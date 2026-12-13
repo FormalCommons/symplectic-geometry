@@ -20,10 +20,11 @@ holomorphic too (`TauCeti.SmoothAlmostComplexStructure.mdifferentiable_symm_of_p
 the inverse of `φ` then pulls `i` back to `i`
 (`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`).
 
-Both directions come from Tau Ceti: a diffeomorphism is pseudoholomorphic from `φ^* i` to `i`
-(`isPseudoholomorphic_pullback`), the pseudoholomorphic maps between complex manifolds are the
-holomorphic ones (`isPseudoholomorphic_ofComplexManifold_iff`), and `φ^* i` is characterized by
-the commutation of the differentials of `φ` with the structures (`eq_pullback_iff`).
+The equivalence combines two results of Tau Ceti: for any almost complex structure `J` on `N`,
+`φ^* J` is the one structure for which `φ` is pseudoholomorphic into `J`
+(`eq_pullback_iff_isPseudoholomorphic`), and the pseudoholomorphic
+maps between complex manifolds are the holomorphic ones
+(`isPseudoholomorphic_ofComplexManifold_iff`).
 
 ## References
 
@@ -46,12 +47,9 @@ almost complex structure of the target back to that of the source exactly when i
 holomorphic. -/
 theorem pullback_ofComplexManifold_eq_iff (φ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E')⟯ N) :
     (ofComplexManifold E' N).pullback φ = ofComplexManifold E M ↔
-      MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E') φ := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have hφ := isPseudoholomorphic_pullback φ (ofComplexManifold E' N)
-    rw [h] at hφ
-    exact isPseudoholomorphic_ofComplexManifold_iff.1 hφ
-  · exact ((eq_pullback_iff φ _).2 fun x v ↦ (h x).mfderiv_ofComplexManifold_apply v).symm
+      MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E') φ :=
+  eq_comm.trans ((eq_pullback_iff_isPseudoholomorphic φ _).trans
+    isPseudoholomorphic_ofComplexManifold_iff)
 
 /-- If a smooth diffeomorphism between the real manifolds underlying two complex manifolds pulls
 the almost complex structure of the target back to that of the source, then its inverse is

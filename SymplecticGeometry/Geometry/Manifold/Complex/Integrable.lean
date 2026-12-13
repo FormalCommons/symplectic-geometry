@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import TauCeti.Geometry.Symplectic.AlmostComplex.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
@@ -757,9 +758,10 @@ theorem isIntegrable_ofTangentCoordChange [ChartedSpace E M] [IsManifold 𝓘(�
     (ofTangentCoordChange 𝓘(ℝ, E) J₀ hJ₀ h).IsIntegrable :=
   isIntegrable_of_forall_mem_maximalAtlas fun x ↦
     ⟨chartAt E x, IsManifold.chart_mem_maximalAtlas x, mem_chart_source E x,
-      ⟨J₀.toLinearMap, LinearMap.ext hJ₀⟩, fun y hy v ↦ by
+      AlmostComplexStructure.ofContinuousLinearMap J₀ hJ₀, fun y hy v ↦ by
         rw [mfderiv_chartAt_eq_tangentCoordChange hy, ofTangentCoordChange_apply]
-        exact h ⟨mem_chart_source E y, hy⟩ v⟩
+        exact (h ⟨mem_chart_source E y, hy⟩ v).trans
+          (AlmostComplexStructure.ofContinuousLinearMap_apply J₀ hJ₀ _).symm⟩
 
 end Constant
 

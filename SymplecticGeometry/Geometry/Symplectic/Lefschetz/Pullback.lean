@@ -338,8 +338,7 @@ theorem IsLefschetzPencil.isLefschetzFibration_of_empty (h : IsLefschetzPencil �
     rw [hφ]
     exact SmoothAlmostComplexStructure.isPseudoholomorphic_subtype_val J _
   have hJ : J.pullback φ = J.restrictOpen _ :=
-    ((SmoothAlmostComplexStructure.eq_pullback_iff φ J).2 fun x v ↦
-      (isPseudoholomorphic_iff.1 hp x).mfderiv_apply_commute v).symm
+    ((SmoothAlmostComplexStructure.eq_pullback_iff_isPseudoholomorphic φ J).2 hp).symm
   have hπ : (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) ∘ φ = π := by
     rw [hφ]
     -- the two sides differ by the eta rule for the subtype
