@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+import TauCeti.Analysis.Real.Sqrt
 public import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Data.ENat.Basic
@@ -609,8 +610,7 @@ def ofPos
     SymplecticFraming hι hP where
   toFun q := ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
       (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm).trans
-    ((ContinuousLinearEquiv.smulLeft (Units.mk0 (√(ι.symplecticNormalForm hι q _ (e q 1)
-      (e q Complex.I)))⁻¹ (inv_ne_zero (Real.sqrt_pos.2 (hpos q)).ne'))).trans (e q))
+    ((ContinuousLinearEquiv.smulLeft (Real.sqrtUnit (hpos q))⁻¹).trans (e q))
   contMDiff_toFun := by
     let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
@@ -628,10 +628,11 @@ def ofPos
     refine (he.comp ((contMDiff_fst.prodMk ((ha.comp contMDiff_fst).smul contMDiff_snd)).comp
       contMDiff_normalSpaceEquivOfLevel_zeroSlice)).congr fun p ↦ ?_
     simp only [Function.comp_apply, Pi.smul_apply', ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0]
+      ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def, Units.val_inv_eq_inv_val,
+      Real.val_sqrtUnit]
   symplecticNormalForm_toFun q v w := by
     simp only [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
-      Units.smul_mk0, symplecticNormalForm_zeroSlice]
+      Units.smul_def, Units.val_inv_eq_inv_val, Real.val_sqrtUnit, symplecticNormalForm_zeroSlice]
     rw [(e q).map_smul, (e q).map_smul]
     -- On the plane `ℂ`, the normal form of `ι` read through `e q` is a multiple of `ω₀`.
     exact LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul _ (hpos q)
@@ -659,7 +660,7 @@ theorem ofPos_apply
         (zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
           (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm v) := by
   simp only [ofPos, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
-    Units.smul_mk0]
+    Units.smul_def, Units.val_inv_eq_inv_val, Real.val_sqrtUnit]
 
 end OfPos
 
@@ -742,8 +743,7 @@ variable {hσ : σ.IsNondegenerate} {ι : SmoothEmbedding J I ∞ Q M}
 `c` times that for `σ` (`TauCeti.SmoothEmbedding.symplecticNormalForm_smul`). -/
 def smul (Φ : SymplecticFraming hι hP) {c : ℝ} (hc : 0 < c) :
     SymplecticFraming ((hσ.hasSymplecticTangentImages_smul_iff c hc.ne').2 hι) hP where
-  toFun q := (ContinuousLinearEquiv.smulLeft
-    (Units.mk0 (√c)⁻¹ (inv_ne_zero (Real.sqrt_pos.2 hc).ne'))).trans (Φ q)
+  toFun q := (ContinuousLinearEquiv.smulLeft (Real.sqrtUnit hc)⁻¹).trans (Φ q)
   contMDiff_toFun := by
     let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
@@ -754,11 +754,12 @@ def smul (Φ : SymplecticFraming hι hP) {c : ℝ} (hc : 0 < c) :
         fun _ : Q × ℂ ↦ (√c)⁻¹).smul contMDiff_snd)).comp
         contMDiff_normalSpaceEquivOfLevel_zeroSlice))).congr fun p ↦ ?_
     simp only [Function.comp_apply, ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0, Pi.smul_apply', map_smul,
+      ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def, Units.val_inv_eq_inv_val,
+      Real.val_sqrtUnit, Pi.smul_apply', map_smul,
       ContinuousLinearEquiv.symm_apply_apply]
   symplecticNormalForm_toFun q v w := by
     simp only [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
-      Units.smul_mk0]
+      Units.smul_def, Units.val_inv_eq_inv_val, Real.val_sqrtUnit]
     -- The normal form of `ι` for `c • σ`, read through `Φ q`, is `c` times `ω₀`.
     refine LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul ((ι.symplecticNormalForm
       ((hσ.hasSymplecticTangentImages_smul_iff c hc.ne').2 hι) q _).toBilinForm.compl₁₂
@@ -776,7 +777,7 @@ theorem smul_apply (Φ : SymplecticFraming hι hP) {c : ℝ} (hc : 0 < c) (q : Q
     (v : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     Φ.smul hc q v = Φ q ((√c)⁻¹ • v) := by
   simp only [smul, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
-    Units.smul_mk0]
+    Units.smul_def, Units.val_inv_eq_inv_val, Real.val_sqrtUnit]
 
 end Smul
 
