@@ -126,7 +126,8 @@ theorem mvfderiv_compatibleCLM_eq_of_inner_eq_trace {J : 𝒥}
       (mfderiv 𝓘(ℝ, ω.compatibleModel) 𝓘(ℝ, V →L[ℝ] V) ω.compatibleCLM J).toLinearMap := by
     rw [range_mfderiv_compatibleCLM]
     exact mem_compatibleTangentSpaceCLM.2 hRm
-  have hde : dι[ω] J e = R := (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans he
+  have hde : dι[ω] J e = R := ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
+      (NormedSpace.fromTangentSpace_apply _ _)).trans he
   -- `e` and `c` pair in the same way with every tangent vector.
   have hec : e = c := by
     refine ext_inner_right ℝ fun w => ?_

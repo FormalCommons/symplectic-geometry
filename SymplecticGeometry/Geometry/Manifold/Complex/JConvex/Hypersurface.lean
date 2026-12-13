@@ -213,7 +213,8 @@ theorem isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas [IsManifold 𝓘(ℂ, E
     rfl
   -- The real differential of `e` at `x` is its complex one, `D`.
   have hDe (v : E) : mvfderiv 𝓘(ℝ, E) e x v = D v :=
-    (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ v).trans <|
+    ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ v).trans
+        (NormedSpace.fromTangentSpace_apply _ _)).trans <|
       (MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ
         (mdifferentiableAt_of_mem_maximalAtlas he1 hx) v).trans <| by
         rw [← hD]

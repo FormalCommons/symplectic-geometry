@@ -289,7 +289,8 @@ theorem contMDiff_cotangentMk :
     (fun _ ↦ by simp) hΨ contMDiff_fst contMDiff_coe_sphere (by simp)).congr fun x ↦ ?_
   rw [CotangentBundle.modelSpaceDiffeomorph_symm_apply, cotangentMk_def]
   exact CotangentBundle.ext rfl fun v ↦
-    congrArg (innerSL ℝ x.2) (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ x.1 v)
+    congrArg (innerSL ℝ x.2) ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ x.1 v).trans
+        (NormedSpace.fromTangentSpace_apply _ _))
 
 /-- In the standard basis `eⱼ` of `ℝⁿ⁺¹`, the `j`-th component of the second coordinate of `z` is
 the value of `z` on the round gradient of the height function `⟪eⱼ, ·⟫`. -/

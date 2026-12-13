@@ -465,7 +465,8 @@ theorem continuousAt_tangentCoordChange_mfderiv_apply {F : Type*} [NormedAddComm
   filter_upwards [hg.continuousAt.preimage_mem_nhds
     ((chartAt E z).open_source.mem_nhds hz)] with y hy
   simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp]
-  exact (mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
+  exact ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ _).trans
+      (NormedSpace.fromTangentSpace_apply _ _)).trans
     ((congrArg (· (mfderiv 𝓘(𝕜, F) 𝓘(𝕜, E) g y (Y y)))
       (mfderiv_chartAt_eq_tangentCoordChange hy)).trans
       (TauCeti.tangentCoordChange_modelWithCornersSelf_restrictScalars_apply 𝕜 (𝕜' := 𝕜')
