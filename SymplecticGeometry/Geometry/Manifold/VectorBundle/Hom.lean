@@ -52,11 +52,12 @@ section that is `C^n` and nowhere zero on `u` (`ContMDiffOn.hom_bundle_of_finran
 A family of bilinear maps `A x : V x →L V x →L V' x` with values in a vector bundle `V'` is a
 `C^n` section on a subset of the base set of a trivialization `e` of `V` as soon as its values
 `A x (e.localFrame b i x) (e.localFrame b j x)` on pairs of local-frame vectors of `e` are `C^n`
-there (`TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame`). This extends Tau Ceti's
-`TauCeti.Manifold.contMDiffOn_bilinear_of_localFrame`, for scalar-valued forms, and its proof
-follows that one: near each point, over the base set of the trivialization of `V'` at that point,
-Tau Ceti's `TauCeti.Manifold.contMDiffOn_hom_of_localFrame` tests the outer and then the inner
-linear maps on the local frame.
+there (`TauCeti.Manifold.contMDiffOn_bilinear_bundle_of_localFrame`). Tau Ceti's
+`TauCeti.Manifold.contMDiffOn_bilinear_of_localFrame` proves this for values in a fixed normed
+space, and along a map into the base; the proof here follows that one: near each point, over the
+base set of the trivialization of `V'` at that point, Tau Ceti's
+`TauCeti.Manifold.contMDiffOn_hom_of_localFrame` tests the outer and then the inner linear maps
+on the local frame.
 -/
 
 public section

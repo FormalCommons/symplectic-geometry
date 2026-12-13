@@ -103,15 +103,9 @@ theorem twistCore_localTriv_localFrame_basisOneI_one (k : ℤ) (y : OnePoint ℂ
     ((twistCore (𝕜 := ℂ) k).localTriv y).localFrame Complex.basisOneI 1 =
       Complex.I • ((twistCore (𝕜 := ℂ) k).localTriv y).localFrame Complex.basisOneI 0 := by
   funext p
-  by_cases hp : p ∈ ((twistCore (𝕜 := ℂ) k).localTriv y).baseSet
-  · rw [Pi.smul_apply, Trivialization.localFrame_apply_of_mem_baseSet _ _ hp,
-      Trivialization.localFrame_apply_of_mem_baseSet _ _ hp, Trivialization.basisAt,
-      Module.Basis.map_apply, Module.Basis.map_apply, Trivialization.linearEquivAt_symm_apply,
-      Trivialization.linearEquivAt_symm_apply, ← Trivialization.symmL_apply (R := ℝ) _ hp,
-      ← Trivialization.symmL_apply (R := ℝ) _ hp, ← twistCore_localTriv_symmL_smul]
-    simp [Complex.coe_basisOneI]
-  · rw [Pi.smul_apply, Trivialization.localFrame_apply_of_notMem _ _ hp,
-      Trivialization.localFrame_apply_of_notMem _ _ hp, smul_zero]
+  rw [Pi.smul_apply, ← symmL_basis_eq_localFrame, ← symmL_basis_eq_localFrame,
+    ← twistCore_localTriv_symmL_smul]
+  simp [Complex.coe_basisOneI]
 
 /-- The flat connection of the frame of the trivialization of `𝒪(k)` at `y` is a covariant
 derivative over the chart at `y`. -/
