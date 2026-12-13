@@ -749,9 +749,7 @@ the same file, for `IsComplexLinearMap.symm_linearEquiv`, and
 `metricComplexStructures_innerSL`; it states its own equivariance with Tau
 Ceti's `transport` directly. *Siegel upper half space* imports `Action.lean`
 and `Standard.lean`. `DESIGN.md` records these two in its build-order table.
-*Standard model* imports `Action.lean` into
-`LinearAlgebra/Symplectic/Standard/Matrix.lean`, for
-`AlmostComplexStructure.toEuclideanLin_symm_mul_self`. *Symplectic group*
+*Symplectic group*
 imports `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean`
 into `Analysis/Matrix/Polar/Deformation.lean`, for
 `Units.polarUnitary_mul_rpow_mul_star_of_mul_self_eq_neg_one`. *First Chern

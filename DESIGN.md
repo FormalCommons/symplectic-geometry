@@ -717,9 +717,6 @@ table may fall behind.
   `LinearAlgebra/Symplectic/Subspace.lean`, none of which imports
   `Matrix.lean`, and it is merged; so there is no cycle, and the files that
   build on the dictionary see no change in order.
-  `Matrix.lean` imports, as well, `LinearAlgebra/ComplexStructure/Action.lean`
-  of *Linear complex structures*, which imports only Tau Ceti and is merged,
-  so the level stays 0.
 - **Milestones:** none. It is the interface the other parts share.
 
 ### 2. Symplectic vector spaces
@@ -1214,9 +1211,7 @@ it into issues; the overview fixes its folders and its dependencies.
   *Compatible complex structures* uses the merged `Action.lean`, `Hom.lean`,
   `Topology/ComplexStructure/Basic.lean`, `Standard.lean` and
   `Topology/ComplexStructure/Orthogonal.lean` of this part, so each of the two
-  parts uses merged files of the other. *Standard model* also uses the merged
-  `Action.lean`, in `LinearAlgebra/Symplectic/Standard/Matrix.lean`;
-  `Action.lean` imports only Tau Ceti, so this makes no cycle.
+  parts uses merged files of the other.
   `Topology/ComplexStructure/Orthogonal.lean` imports the merged
   `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group*, which in
   turn imports this part's merged
@@ -4163,7 +4158,7 @@ behind.
 
 | Level | Part | Builds on |
 |---|---|---|
-| 0 | *Standard model* | — (it imports the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`, and `LinearAlgebra/ComplexStructure/Action.lean` of *Linear complex structures*, which imports only Tau Ceti and is merged) |
+| 0 | *Standard model* | — (it imports the merged `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible complex structures*, which besides `Standard/Basic.lean` imports only merged files that do not import `Standard/Matrix.lean`, among them `LinearAlgebra/ComplexStructure/Action.lean` of *Linear complex structures*, which imports only Tau Ceti) |
 | 0 | *Symplectic group* | — |
 | 0 | *Linear Moser* | — (it imports `Topology/Algebra/Module/BilinearForm.lean` of *Compatible complex structures*, which imports only Mathlib and Tau Ceti and is merged) |
 | 0 | *Smooth families* | — (`Diffeotopy/Real.lean` imports `Geometry/Diffeomorphism/Diffeotopy/Velocity.lean` of *Hamiltonian flows*, which is merged and imports no file of *Smooth families*) |

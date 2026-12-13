@@ -13,7 +13,6 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import SymplecticGeometry.LinearAlgebra.Matrix.PosDef.Block
 import TauCeti.Algebra.Lie.SkewAdjoint
 import TauCeti.Data.Matrix.DotProduct
-import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import TauCeti.LinearAlgebra.Matrix.SesquilinearForm
 
 /-!
