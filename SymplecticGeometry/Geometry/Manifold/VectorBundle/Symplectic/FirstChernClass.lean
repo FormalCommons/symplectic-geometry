@@ -98,8 +98,8 @@ theorem firstChernClass_pushforward
     (continuous_fiberEquivOfIntertwines _ _ _ Φ hc _ hΦ.continuous)).symm
 
 /-- **Negating a complex structure negates the first Chern class.** The complex bundle of `-J`
-has the opposite of the first Chern class of the complex bundle of `J`: through the identity of
-`V`, it is the conjugate of that bundle. -/
+has the opposite of the first Chern class of the complex bundle of `J`: the identity of `V` is a
+conjugate-linear isomorphism between the two bundles. -/
 @[simp]
 theorem firstChernClass_neg (J : ContMDiffComplexStructure I n F V) :
     firstChernClass G (-J).toContinuousComplexStructure.Fiber =
@@ -110,9 +110,8 @@ theorem firstChernClass_neg (J : ContMDiffComplexStructure I n F V) :
     rw [ContinuousLinearEquiv.refl_apply, ContinuousLinearEquiv.refl_apply,
       toContinuousComplexStructure_apply, toContinuousComplexStructure_apply, neg_apply,
       _root_.neg_apply]
-  rw [← TauCeti.firstChernClass_conjugateBundle (F := G)
-    (E := J.toContinuousComplexStructure.Fiber)]
-  exact TauCeti.firstChernClass_eq_of_fiberwise (φ := fiberEquivConjOfAnticommute _ _ _ hc)
+  exact TauCeti.firstChernClass_eq_neg_of_conjugateFiberwise
+    (φ := fiberEquivConjOfAnticommute _ _ _ hc)
     (continuous_fiberEquivConjOfAnticommute _ _ _ hc (continuous_id.congr fun _ ↦ rfl))
 
 end ContMDiffComplexStructure

@@ -249,8 +249,7 @@ one base and fibrewise real-linear equivalences `Φ`:
   `continuous_fiberEquivOfIntertwines` (continuous on total spaces, for any
   complex models, when `Φ` is);
 - `fiberEquivConjOfAnticommute`: if `Φ` intertwines `J₁` with `-J₂`, the
-  complex-linear equivalences from `J₁.Fiber b` to the conjugate
-  `ConjugateBundle J₂.Fiber b`, and
+  conjugate-linear equivalences `J₁.Fiber b ≃L⋆[ℂ] J₂.Fiber b`, and
   `continuous_fiberEquivConjOfAnticommute`.
 
 They turn the real isomorphisms of *Symplectic vector bundles* into the
