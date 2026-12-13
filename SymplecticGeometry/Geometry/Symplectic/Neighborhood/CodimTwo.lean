@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -200,13 +201,12 @@ theorem HasSymplecticTangentImages.exists_symplectomorphism_opens_of_finrank_eq_
   obtain ⟨c, hcs, hc0, hc⟩ := exists_contMDiff_pos_symplecticNormalForm_eq_mul h₀ h₁ hn hP₀ hP₁
     h2 (fun q ↦ (Φ q : f₀.isImmersion.NormalSpace q hn →L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn))
         hΦ hΦσ
-  have hc0' (q : Q₀) : (√(c q))⁻¹ ≠ 0 := inv_ne_zero (Real.sqrt_pos.2 (hc0 q)).ne'
   -- The rescaled isomorphisms.
   let Φ' (q : Q₀) : f₀.isImmersion.NormalSpace q hn ≃L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn :=
-    (Φ q).trans (ContinuousLinearEquiv.smulLeft (Units.mk0 _ (hc0' q)))
+    (Φ q).trans (ContinuousLinearEquiv.smulLeft (Real.sqrtUnit (hc0 q))⁻¹)
   have hΦ' (q : Q₀) (v : f₀.isImmersion.NormalSpace q hn) : Φ' q v = (√(c q))⁻¹ • Φ q v := by
     simp only [Φ', ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
-      Units.smul_mk0]
+      Units.smul_def, Units.val_inv_eq_inv_val, Real.val_sqrtUnit]
   have ha : ContMDiff J₀ 𝓘(ℝ) ∞ fun q ↦ (√(c q))⁻¹ :=
     (hcs.sqrt fun q ↦ (hc0 q).ne').inv₀ fun q ↦ (Real.sqrt_pos.2 (hc0 q)).ne'
   let := f₀.normalSpaceFiberBundle hn hP₀

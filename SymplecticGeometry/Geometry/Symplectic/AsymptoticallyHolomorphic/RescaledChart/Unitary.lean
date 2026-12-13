@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Topology.FiberBundle.Circle
 
@@ -286,7 +287,7 @@ structure RescaledUnitaryCharts (σ : SmoothTwoForm I M) (J : SmoothAlmostComple
 /-- The scale `√(2π k)` as a unit, for `k ≥ 1`. -/
 private theorem exists_unit_eq_sqrt (k : ℕ) : ∃ u : ℝˣ, 1 ≤ k → (u : ℝ) = √(2 * Real.pi * k) := by
   by_cases hk : 1 ≤ k
-  · refine ⟨Units.mk0 _ (Real.sqrt_ne_zero'.2 (by positivity)), fun _ ↦ rfl⟩
+  · exact ⟨Real.sqrtUnit (by positivity), fun _ ↦ Real.val_sqrtUnit _⟩
   · exact ⟨1, fun h ↦ absurd h hk⟩
 
 /-- **Existence of rescaled unitary charts.** On a compact boundaryless manifold `M` of dimension
@@ -482,14 +483,16 @@ theorem isSymplecticBallEmbedding_chart_symm_smul
     {n : ℕ} (D : RescaledUnitaryCharts P σ J α (Fin n) k₀ ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk₁ : 1 ≤ k)
     (x : M) {δ : ℝ} (hδ : √(2 * Real.pi * k) * δ < ρ₀ * √k) :
     IsSymplecticBallEmbedding σ δ fun z ↦ (D.chart k x).symm (√(2 * Real.pi * k) • z) := by
-  set c := √(2 * Real.pi * k)
-  have hc : 0 < c := Real.sqrt_pos.2 (by positivity)
-  have hc2 : c ^ 2 = 2 * Real.pi * k := Real.sq_sqrt (by positivity)
+  have hk₀ : 0 < 2 * Real.pi * k := by positivity
+  rw [← Real.val_sqrtUnit hk₀] at hδ ⊢
+  set c := Real.sqrtUnit hk₀
+  have hc : 0 < (c : ℝ) := Real.sqrtUnit_pos hk₀
+  have hc2 : (c : ℝ) ^ 2 = 2 * Real.pi * k := Real.sq_sqrtUnit hk₀
   -- The chart followed by the dilation by `c⁻¹`, which pulls `ω₀` back to `σ`.
-  set χ := (D.chart k x).transAffine 0 (ContinuousLinearEquiv.smulLeft (Units.mk0 c hc.ne')⁻¹)
-  have hsymm : ⇑χ.symm = fun z ↦ (D.chart k x).symm (c • z) := funext fun z ↦ by
+  set χ := (D.chart k x).transAffine 0 (ContinuousLinearEquiv.smulLeft c⁻¹)
+  have hsymm : ⇑χ.symm = fun z ↦ (D.chart k x).symm ((c : ℝ) • z) := funext fun z ↦ by
     rw [PartialDiffeomorph.transAffine_symm_apply, ContinuousLinearEquiv.smulLeft_symm_apply,
-      inv_inv, add_zero, Units.smul_def, Units.val_mk0]
+      inv_inv, add_zero, Units.smul_def]
   have hχ : ∀ y ∈ χ.source, ∀ v w : TangentSpace I y,
       σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w) := by
     intro y hy v w
@@ -498,13 +501,13 @@ theorem isSymplecticBallEmbedding_chart_symm_smul
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def, map_smul, LinearMap.smul_apply,
       smul_eq_mul, ← D.eval₂_eq hk x y hy v w]
-    rw [Units.val_inv_eq_inv_val, Units.val_mk0, ← hc2]
+    rw [Units.val_inv_eq_inv_val, ← hc2]
     field_simp
   have hball : closedBall (0 : StdSpace (Fin n)) δ ⊆ χ.target := fun z hz ↦ by
     rw [PartialDiffeomorph.mem_transAffine_target_iff]
     refine D.ball_subset_target hk x (mem_ball_zero_iff.2 ?_)
     simp only [ContinuousLinearEquiv.smulLeft_symm_apply, inv_inv, Units.smul_def,
-      Units.val_mk0, add_zero, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
+      add_zero, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
     exact (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hz) hc.le).trans_lt hδ
   rw [← hsymm]
   exact χ.isSymplecticBallEmbedding_symm hχ hball
