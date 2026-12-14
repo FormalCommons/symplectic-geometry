@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.Algebra.Lie.Cohomology.ChevalleyEilenberg
+import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 
 /-!
 # The cohomology class of a Lie algebra `2`-cocycle
@@ -22,9 +23,9 @@ differ by a coboundary `d₁₂ f` of a one-cochain `f`.
 
 The class map is Tau Ceti's `HomologicalComplex.moduleCatKerHomologyClass` on the kernel of the
 Chevalley–Eilenberg differential in degree two, precomposed with the restriction of
-`(twoCochainEquiv R L M).symm` to the `2`-cocycles. Its source is not `twoCocycle R L M` itself:
-an `AddCommGroup` instance on the submodule `twoCocycle R L M` does not synthesize, and a
-linear map out of it needs only its `Module` structure.
+`(twoCochainEquiv R L M).symm` to the `2`-cocycles. The subtraction of `2`-cocycles in
+`twoCocycleClass_eq_iff` uses Tau Ceti's instance `Submodule.addCommGroupOfSubmodule`, since
+`twoCocycle R L M` is a submodule of the submodule `twoCochain R L M`.
 
 ## Main definitions
 
@@ -158,9 +159,7 @@ one-cochain `f`. -/
 theorem twoCocycleClass_eq_iff (c c' : twoCocycle R L M) :
     twoCocycleClass R L M c = twoCocycleClass R L M c' ↔
       ∃ f : oneCochain R L M, (c : twoCochain R L M) = c' + d₁₂ R L M f := by
-  -- `AddCommGroup ↥(twoCocycle R L M)` does not synthesize, see the module docstring
-  let _ : AddCommGroup (twoCocycle R L M) := Submodule.addCommGroup (M := twoCochain R L M) _
-  rw [← sub_eq_zero, ← LinearMap.map_sub, twoCocycleClass_eq_zero_iff]
+  rw [← sub_eq_zero, ← map_sub, twoCocycleClass_eq_zero_iff]
   exact exists_congr fun f ↦ eq_comm.trans sub_eq_iff_eq_add'
 
 /-- Every class in the second cohomology is the class of a `2`-cocycle. -/
