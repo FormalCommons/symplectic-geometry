@@ -66,10 +66,11 @@ theorem bilinear_flat_apply_eq_continuousAlternatingMap (σ : TauCeti.SmoothTwoF
   have h₂ := covT.continuousAlternatingMap_apply (trivial ℝ)
     ((σ.contMDiff x).mdifferentiableAt (by simp)) (s := ![extend E v, extend E w])
     (fun i ↦ by fin_cases i <;> assumption) u
-  simp only [Matrix.vec2_apply_apply, Fin.sum_univ_two, extend_apply_self] at h₁ h₂
+  simp only [Matrix.vec2_apply_apply, Fin.sum_univ_two, extend_apply_self,
+    Matrix.update_vec2_zero, Matrix.update_vec2_one, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at h₁ h₂
   simp only [TauCeti.SmoothTwoForm.flat_apply, TauCeti.SmoothBundleForm.eval₂_apply] at h₁
   rw [bilinear_def, h₁, h₂, sub_sub]
-  congr 2 <;> exact congrArg (σ.val x) (by funext i; fin_cases i <;> rfl)
 
 end CovariantDerivative
 
