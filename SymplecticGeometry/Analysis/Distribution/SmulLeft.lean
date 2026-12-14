@@ -24,7 +24,8 @@ continuous linear map `L` (`TestFunction.fderiv_comp_smul_const_apply`).
 
 The statements follow Tau Ceti's `SchwartzMap.lineDerivOp_smulLeftCLM` and
 `TemperedDistribution.lineDerivOp_smulLeftCLM`, the Leibniz rules for Schwartz functions and
-tempered distributions, and the proof for test functions takes the same steps as the first.
+tempered distributions. The proof for test functions evaluates both sides at a point and applies
+Tau Ceti's pointwise product rule `TestFunction.lineDeriv_fun_smul_of_differentiableOn`.
 
 ## References
 
@@ -47,11 +48,11 @@ theorem lineDerivOp_smulLeftCLM (hg : ContDiff ℝ ∞ g) (φ : 𝓓(Ω, F)) (v 
     ∂_{v} (smulLeftCLM Ω F ⊤ g φ) =
       smulLeftCLM Ω F ⊤ (fun x ↦ fderiv ℝ g x v) φ + smulLeftCLM Ω F ⊤ g (∂_{v} φ) := by
   ext x
-  have hφ : DifferentiableAt ℝ φ x := φ.contDiff.differentiable (by simp) x
-  simp only [lineDerivOp_apply_eq_fderiv, add_apply,
+  simp only [lineDerivOp_apply, add_apply,
     smulLeftCLM_apply_apply (hg.fderiv_apply_const (m := ∞) le_rfl v), smulLeftCLM_apply_apply hg]
-  rw [smulLeftCLM_apply hg, fderiv_fun_smul (hg.differentiable (by simp) x) hφ]
-  simp [add_comm]
+  rw [smulLeftCLM_apply hg, lineDeriv_fun_smul_of_differentiableOn
+    (hg.differentiable (by simp)).differentiableOn φ (by simp)]
+  exact add_comm _ _
 
 /-- The derivative along `u` of `z ↦ ψ (L z) • v`, for a real test function `ψ` and a continuous
 linear map `L`, is `(∂_{L u} ψ) (L y) • v`. -/
