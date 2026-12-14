@@ -17,7 +17,8 @@ inclusion `E ≃ E × F`, `v ↦ (v, 0)` (`Orientation.prod_positiveOrientation_
 case of Tau Ceti's `Orientation.reindex_prod_of_right_eq_zero` where the second orientation is
 the positive one, so that no sign and no reindexing appear. When both
 factors have rank zero, the product of two orientations is positive exactly when they have the
-same sign (`Orientation.prod_eq_positiveOrientation_iff`).
+same sign (`Orientation.prod_eq_positiveOrientation_iff`): the product of the two positive
+orientations is positive, and Tau Ceti's `Orientation.prod_eq_prod_iff` compares two products.
 
 Over a linearly ordered field, a linear equivalence `f : E × F ≃ U × W` that is block lower
 triangular, sending `(x, 0)` to `(e x, *)` and `(0, y)` to `(0, e' y)`, carries the product of
@@ -67,19 +68,7 @@ theorem prod_eq_positiveOrientation_iff {n : ℕ} [IsEmpty (Fin m)] [IsEmpty (Fi
     rw [← (finBasisOfFinrankEq R E hm).orientation_isEmpty,
       ← (finBasisOfFinrankEq R F hn).orientation_isEmpty, prod_basis_orientation,
       Basis.orientation_isEmpty]
-  have hE : -(positiveOrientation : Orientation R E (Fin m)) ≠ positiveOrientation :=
-    (Module.Ray.ne_neg_self _).symm
-  have hF : -(positiveOrientation : Orientation R F (Fin n)) ≠ positiveOrientation :=
-    (Module.Ray.ne_neg_self _).symm
-  have hEF : -(positiveOrientation : Orientation R (E × F) (Fin (m + n))) ≠
-      positiveOrientation := (Module.Ray.ne_neg_self _).symm
-  rcases eq_or_eq_neg_of_isEmpty o with rfl | rfl <;>
-    rcases eq_or_eq_neg_of_isEmpty p with rfl | rfl
-  · simp [hpp]
-  · simp [hpp, hF, hEF]
-  · simp [hpp, hE, hEF]
-  · rw [prod_neg_neg, hpp]
-    simp [hE, hF]
+  rw [← hpp, prod_eq_prod_iff]
 
 end CommRing
 

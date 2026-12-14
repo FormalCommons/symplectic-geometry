@@ -314,7 +314,7 @@ private theorem add (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
   refine ⟨hd₁.add hd₂, (norm_add_le _ _).trans (add_le_add hv₁ hv₂), ?_, ?_⟩
   · rw [fderiv_fun_add hd₁ hd₂]
     exact (norm_add_le _ _).trans (add_le_add hD₁ hD₂)
-  · rw [← Pi.add_def, conjWirtingerDeriv_add hd₁ hd₂, add_mul]
+  · rw [conjWirtingerDeriv_fun_add hd₁ hd₂, add_mul]
     exact (norm_add_le _ _).trans (add_le_add hc₁ hc₂)
 
 private theorem sub (hf : IsApproxHol ε a f₁) (hg : IsApproxHol ε b f₂) :
