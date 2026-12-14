@@ -24,8 +24,8 @@ orientation meets short exact sequences of complex-linear maps.
 
 * `TauCeti.AlmostComplexStructure.orientation_eq_complexOrientation`: the complex orientation of
   `J` is the canonical orientation of the complex vector space `(V, J)`.
-* `TauCeti.AlmostComplexStructure.orientation_eq_reindex_orientation`: the complex orientations
-  of `J` for two equal dimensions differ by reindexing.
+* `TauCeti.AlmostComplexStructure.orientation_eq_reindex`: the complex orientation of `J` for
+  any dimension `k` is the one for `finrank ℝ V`, reindexed along `finCongr`.
 * `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
   real basis `(e, i e)` induces the canonical orientation of the complex vector space.
 * `TauCeti.reindex_complexOrientation_of_isEmpty`: in complex dimension zero, the canonical
@@ -81,14 +81,6 @@ reindexed. -/
 theorem orientation_eq_reindex (J : AlmostComplexStructure V) {k : ℕ} (hk : finrank ℝ V = k) :
     J.orientation hk = Orientation.reindex ℝ V (finCongr hk) (J.orientation rfl) := by
   subst hk
-  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
-
-/-- Tau Ceti's complex orientations of `J` for two dimensions `k'` and `k`, with `k' = k`, differ
-by the reindexing along `finCongr`. -/
-theorem orientation_eq_reindex_orientation (J : AlmostComplexStructure V) {k k' : ℕ}
-    (hk : finrank ℝ V = k) (hk' : finrank ℝ V = k') (h : k' = k) :
-    J.orientation hk = Orientation.reindex ℝ V (finCongr h) (J.orientation hk') := by
-  subst h
   rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
 
 /-- If the complex structure induced by `J` is a given complex module structure on `V`, the

@@ -114,8 +114,11 @@ theorem orientation_ofComplexManifold_eq {r : ℕ} (hE : finrank ℂ E = r + 1)
     orientationAt_complexManifoldOrientation_eq_complexOrientation] at h₀
   rw [orientationAt_orientation,
     SymplecticGeometry.orientationAt_complexManifoldOrientationOfFinrank]
-  exact (AlmostComplexStructure.orientation_eq_reindex_orientation _ hk
-    (finrank_real_of_complex E) (by rw [hE]; ring)).trans (congrArg _ h₀)
+  have h₁ :=
+    (AlmostComplexStructure.orientation_eq_reindex _ (finrank_real_of_complex E)).symm.trans h₀
+  exact (AlmostComplexStructure.orientation_eq_reindex _ hk).trans <|
+    (Orientation.reindex_finCongr_reindex_finCongr (finrank_real_of_complex E)
+      (by rw [hE]; ring) _).symm.trans (congrArg _ h₁)
 
 end ComplexManifold
 
