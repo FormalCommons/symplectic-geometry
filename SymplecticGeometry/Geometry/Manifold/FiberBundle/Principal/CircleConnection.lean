@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
-public import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
@@ -219,14 +218,16 @@ smooth `2`-form on `B` whose pull-back along the projection is `d α`
 McDuff–Salamon is `i` times it. -/
 def IsCircleConnectionForm.curvature (hα : IsCircleConnectionForm α) : SmoothForm IB B ℝ 2 :=
   (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing GroupLieAlgebra.bracketL_apply_eq_lie
-    (apply_adjointContinuousLinearMap_of_isMulCommutative
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
+    (fun g X ↦
+      congrArg (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
+        (adjointContinuousLinearMap_apply_of_isMulCommutative g X))
 
 theorem IsCircleConnectionForm.curvature_def (hα : IsCircleConnectionForm α) :
     hα.curvature = (isConnectionForm_mapCoeff_iff.mpr hα).curvaturePairing
       GroupLieAlgebra.bracketL_apply_eq_lie
-      (apply_adjointContinuousLinearMap_of_isMulCommutative
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)) :=
+      (fun g X ↦
+        congrArg (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
+          (adjointContinuousLinearMap_apply_of_isMulCommutative g X)) :=
   (rfl)
 
 /-- The pull-back of the curvature of a connection form `α` along the projection is `d α`. -/
@@ -236,8 +237,9 @@ theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm
       mextDerivₗ (IB.prod (𝓡 1)) 1 α := by
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback_proj_curvaturePairing_eq_mextDerivₗ
     (hβ := GroupLieAlgebra.bracketL_apply_eq_lie)
-    (hL := apply_adjointContinuousLinearMap_of_isMulCommutative
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ))
+    (hL := fun g X ↦
+      congrArg (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
+        (adjointContinuousLinearMap_apply_of_isMulCommutative g X))
   rw [SmoothForm.mapCoeff_mapCoeff, circleLieGeneratorEquiv_symm_comp_toSpanSingleton,
     SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
   rw [ManifoldTotalSpace.mpullback_projContMDiffMap]

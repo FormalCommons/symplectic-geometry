@@ -48,7 +48,7 @@ For a commutative group, `TauCeti.mfderiv_fundamentalVectorField_eq_of_eventuall
 says that an element `g` fixing `x` fixes the orbit directions `ξ_M(x)`, read through any map
 `f` that turns `y ↦ g • y` into a linear map `L` near `x`: `L (df_x ξ_M(x)) = df_x ξ_M(x)`. It
 follows from Tau Ceti's `TauCeti.mfderiv_smul_fundamentalVectorField`, since `Ad_g` is the
-identity (`TauCeti.Lie.adjointContinuousLinearMap_eq_id`).
+identity (`TauCeti.Lie.adjointContinuousLinearMap_apply_of_isMulCommutative`).
 
 Last, `TauCeti.mfderiv_inv_smul_one_apply` says that the derivative at `1` of `g ↦ g⁻¹ • x`
 sends `ξ` to `-ξ_M(x)`, for any action of a Lie group over a nontrivially normed field. When the
@@ -429,8 +429,8 @@ theorem mfderiv_fundamentalVectorField_eq_of_eventually_smul_eq
       mfderiv I' 𝓘(ℝ, F) (L ∘ f) x := Filter.EventuallyEq.mfderiv_eq hL
   have h := mfderiv_comp_apply_of_eq x hfg hsmul rfl (fundamentalVectorField I' ξ x)
   rw [hcomp, mfderiv_comp x L.mdifferentiableAt hf, ContinuousLinearMap.mfderiv_eq,
-    mfderiv_smul_fundamentalVectorField, Lie.adjointContinuousLinearMap_eq_id,
-    ContinuousLinearMap.id_apply] at h
+    mfderiv_smul_fundamentalVectorField,
+    Lie.adjointContinuousLinearMap_apply_of_isMulCommutative] at h
   -- `h` reads `(L ∘L df_x) (ξ_M x) = df_{g • x} (ξ_M (g • x))`, and `g • x = x`.
   refine h.trans ?_
   rw [hgx]
