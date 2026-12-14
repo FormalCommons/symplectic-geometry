@@ -650,9 +650,8 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
   let M₂ := ∑ m ∈ Finset.range (r + 1), |D.bound (m + 1)|
   have hM₁ : 0 ≤ M₁ := Finset.sum_nonneg fun i _ ↦ hA0 i
   have hM₂ : 0 ≤ M₂ := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-  refine ⟨christoffelSecondKindOfJetBilinNorm (StdSpace ι) * 2 ^ r * M₁ * M₂,
-    mul_nonneg (mul_nonneg (mul_nonneg (christoffelSecondKindOfJetBilinNorm_nonneg _)
-      (by positivity)) hM₁) hM₂, fun j hj k hk x w hw ↦ ?_⟩
+  refine ⟨3 / 2 * 2 ^ r * M₁ * M₂, mul_nonneg (mul_nonneg (by positivity) hM₁) hM₂,
+    fun j hj k hk x w hw ↦ ?_⟩
   have hwt := D.ball_subset_target hk x hw
   have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have hinv {i : ℕ} (hi : i ≤ j) :
@@ -674,15 +673,13 @@ theorem exists_norm_iteratedFDeriv_christoffelSecondKind_associatedBilinFormInCh
     gcongr
     exact (le_abs_self _).trans (Finset.single_le_sum (f := fun m ↦ |D.bound (m + 1)|)
       (fun _ _ ↦ abs_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le (hm.trans hj))))
-  calc _ ≤ christoffelSecondKindOfJetBilinNorm (StdSpace ι) * 2 ^ j * M₁ * (M₂ * (√k)⁻¹) :=
+  calc _ ≤ 3 / 2 * 2 ^ j * M₁ * (M₂ * (√k)⁻¹) :=
         norm_iteratedFDeriv_christoffelSecondKind_le_of_forall_le
-          (D.contDiffAt_associatedBilinFormInChart hwt)
-          ((D.contDiffOn_inverse_associatedBilinFormInChart k x).contDiffAt
-            ((D.chart k x).open_target.mem_nhds hwt)) (by exact_mod_cast le_top)
-          (fun _ hi ↦ hinv hi) fun _ hm ↦ hder hm
-    _ ≤ christoffelSecondKindOfJetBilinNorm (StdSpace ι) * 2 ^ r * M₁ * (M₂ * (√k)⁻¹) := by
+          ((D.contDiffAt_associatedBilinFormInChart hwt).of_le (by exact_mod_cast le_top))
+          (D.isInvertible_associatedBilinFormInChart hwt) (fun _ hi ↦ hinv hi) fun _ hm ↦ hder hm
+    _ ≤ 3 / 2 * 2 ^ r * M₁ * (M₂ * (√k)⁻¹) := by
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-          (pow_le_pow_right₀ one_le_two hj) (christoffelSecondKindOfJetBilinNorm_nonneg _)) hM₁)
+          (pow_le_pow_right₀ one_le_two hj) (by norm_num)) hM₁)
           (mul_nonneg hM₂ (inv_nonneg.2 (Real.sqrt_nonneg _)))
     _ = _ := by ring
 
