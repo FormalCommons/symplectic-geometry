@@ -28,6 +28,13 @@ of a finite family that is `C^n` on the open set. It applies Tau Ceti's
 `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen` to each map and sums the constants, as
 Tau Ceti's `exists_forall_norm_iteratedFDeriv_le_of_isCompact` does for maps `C^n` on the whole
 space.
+
+Finally, `norm_iteratedFDeriv_le_of_forall_clm_apply_le` bounds the `n`-th iterated derivative of a
+map `f : E → F →L[𝕜] G` by a bound on those of its evaluations `y ↦ f y u`, a converse of
+Mathlib's `norm_iteratedFDeriv_clm_apply_const`. Its proof is the step from components to the
+operator norm in Tau Ceti's
+`TauCeti.Manifold.exists_norm_iteratedFDeriv_christoffelSecondKind_opNorm_le`, done for one
+argument.
 -/
 
 public section
@@ -63,6 +70,26 @@ theorem norm_iteratedFDeriv_comp_left_le_of_forall_norm_le (L : F →L[𝕜] G) 
     exact L.opNorm_le_bound hC hL
 
 end ContinuousLinearMap
+
+/-- If `f : E → F →L[𝕜] G` is `C^n` at `x` and, for every `u`, the `n`-th iterated derivative at
+`x` of `y ↦ f y u` has norm at most `C * ‖u‖`, with `0 ≤ C`, then the `n`-th iterated derivative
+of `f` at `x` has norm at most `C`. This is a converse of Mathlib's
+`norm_iteratedFDeriv_clm_apply_const`. -/
+theorem norm_iteratedFDeriv_le_of_forall_clm_apply_le {f : E → F →L[𝕜] G} {x : E} {n : ℕ}
+    {C : ℝ} (hf : ContDiffAt 𝕜 n f x) (hC : 0 ≤ C)
+    (h : ∀ u, ‖iteratedFDeriv 𝕜 n (fun y ↦ f y u) x‖ ≤ C * ‖u‖) :
+    ‖iteratedFDeriv 𝕜 n f x‖ ≤ C := by
+  refine ContinuousMultilinearMap.opNorm_le_bound hC fun m ↦ ?_
+  refine ContinuousLinearMap.opNorm_le_bound _
+    (mul_nonneg hC (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)) fun u ↦ ?_
+  -- The `n`-th derivative of `y ↦ f y u` is that of `f` evaluated at `u`.
+  have heq : iteratedFDeriv 𝕜 n (fun y ↦ f y u) x m = iteratedFDeriv 𝕜 n f x m u :=
+    congrArg (fun L ↦ L m)
+      ((ContinuousLinearMap.apply 𝕜 G u).iteratedFDeriv_comp_left hf le_rfl)
+  rw [← heq]
+  refine ((ContinuousMultilinearMap.le_opNorm _ m).trans
+    (mul_le_mul_of_nonneg_right (h u) (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _))).trans_eq ?_
+  ring
 
 /-- On a compact subset `K` of an open set `s`, one nonnegative constant bounds the norms of the
 iterated derivatives of order at most `n` of every map `u a` of a finite family of maps that are
