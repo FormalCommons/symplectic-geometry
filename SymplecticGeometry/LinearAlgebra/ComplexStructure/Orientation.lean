@@ -123,7 +123,7 @@ theorem shortExact_orientation {U W : Type*} [AddCommGroup U] [Module ℝ U] [Fi
   obtain ⟨s, hs⟩ := g.exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 hg)
   rw [Orientation.shortExact_eq_map_prod _ _ _ _ _ _ _ s hs,
     map_prod_orientation_of_ker_le_range _ (hfg.splitSurjectiveEquiv_symm_apply hf ⟨s, hs⟩)
-      hJf hJg hfg.linearMap_ker_eq.le (fun w ↦ by simpa using LinearMap.congr_fun hs w) rfl rfl
+      hJf hJg hfg.linearMap_ker_eq.le (LinearMap.congr_fun hs) rfl rfl
       (hfg.finrank_eq_add hf hg),
     orientation_eq_reindex]
 

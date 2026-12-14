@@ -412,9 +412,6 @@ Namespace `TauCeti.AlmostComplexStructure`, for an almost complex structure
   `tangentEquiv`, `pullback` and `toContinuousComplexStructure`;
   `ContMDiffTwoForm` with `prod`, `pushforward`, `compMFDeriv`,
   `compatibleForm` and `compatible_compatibleForm`.
-- *Linear complex structures*, merged: `LinearAlgebra/ComplexStructure/Hom.lean`,
-  which `Orientation.lean` imports for
-  `IsComplexLinearMap.exists_rightInverse_of_surjective`.
 - The library's merged `Geometry/Manifold/VectorBundle/Pullback.lean`
   (`contMDiff_totalSpace_mfderiv`) and `Geometry/Manifold/VectorBundle/Orthogonal.lean`.
 - *Projective hypersurfaces*: `Geometry/Manifold/SmoothEmbedding/NormalSpace/Splitting.lean`
