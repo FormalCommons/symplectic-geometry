@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
-public import SymplecticGeometry.Geometry.Lie.Adjoint.Commute
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central
