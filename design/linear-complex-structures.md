@@ -766,9 +766,7 @@ instance. *Lefschetz pencils* imports `Standard.lean` into
 `exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean`. *Complex
 submanifolds* imports `Hom.lean` into
 `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`, for
-`IsComplexLinearMap.exists_leftInverse_of_injective`, and *Adjunction*
-imports it into `LinearAlgebra/ComplexStructure/Orientation.lean`, for
-`IsComplexLinearMap.exists_rightInverse_of_surjective`. Since `Standard.lean`
+`IsComplexLinearMap.exists_leftInverse_of_injective`. Since `Standard.lean`
 in turn imports `LinearAlgebra/Symplectic/Compatible.lean` of *Compatible
 complex structures*, and `Orthogonal.lean` imports `Deformation.lean` of
 *Symplectic group*, as listed above, this part and each of those two uses a
