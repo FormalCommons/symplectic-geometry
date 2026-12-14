@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FrameMap
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Axioms
 import TauCeti.Geometry.Manifold.Riemannian.Basic
-import TauCeti.Analysis.InnerProductSpace.Complex
+import TauCeti.Analysis.InnerProductSpace.Complex.Basic
 
 /-!
 # Line bundles over a surface with equal Chern numbers have diffeomorphic associated bundles

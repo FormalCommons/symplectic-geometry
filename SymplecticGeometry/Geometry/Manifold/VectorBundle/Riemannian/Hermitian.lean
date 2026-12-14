@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
-import TauCeti.Analysis.InnerProductSpace.Complex
+import TauCeti.Analysis.InnerProductSpace.Complex.Basic
 
 /-!
 # Smooth Hermitian metrics and the smoothness of Hermitian products
