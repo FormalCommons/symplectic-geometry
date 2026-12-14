@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.JetBounds
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Within
 
 /-!
 # Bounds on the derivatives of Christoffel symbols
@@ -28,11 +29,6 @@ for each argument of `Γ`.
 
 ## Main results
 
-* `ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKind`: if `g` is `C^m` at `x`
-  and `g x` is invertible, then `Γ` is `C^n` at `x` for `n + 1 ≤ m`. Tau Ceti's
-  `TauCeti.Manifold.contDiffAt_christoffelSecondKind` assumes `E` finite-dimensional and `g x`
-  nondegenerate; this version works on any Banach space and follows from Tau Ceti's
-  `ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKindOfJet`.
 * `SymplecticGeometry.norm_iteratedFDeriv_christoffelSecondKind_le`: the bound above, for the
   operator norm.
 * `SymplecticGeometry.norm_iteratedFDeriv_christoffelSecondKind_le_of_forall_le`: the bound
@@ -53,28 +49,6 @@ namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
--- Synthesis does not reach the norm on the space of first jets of a metric by itself, as in
--- Tau Ceti's `ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKindOfJet`; caching
--- the instances of the space of bilinear forms lets it.
-/-- The normed additive group of bilinear forms on `E`, cached for the spaces built on it. -/
-noncomputable local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-
-/-- The real normed space of bilinear forms on `E`, cached for the spaces built on it. -/
-noncomputable local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
-
-/-- **Smoothness of the Christoffel symbols on a Banach space.** If a field of bilinear forms `g`
-on a real Banach space `E` is `C^m` at `x`, with `n + 1 ≤ m`, and `g x` is invertible, then the
-Christoffel symbols of the second kind of `g` are `C^n` at `x`. -/
-theorem _root_.ContinuousLinearMap.IsInvertible.contDiffAt_christoffelSecondKind
-    {g : E → E →L[ℝ] E →L[ℝ] ℝ} {x : E} {m n : WithTop ℕ∞} (hg : ContDiffAt ℝ m g x)
-    (hnm : n + 1 ≤ m) (hinv : (g x).IsInvertible) :
-    ContDiffAt ℝ n (christoffelSecondKind g) x := by
-  -- `Γ` is the smooth Christoffel formula composed with the `C^n` first jet of `g`.
-  have hg' : ContDiffAt ℝ (n + 1) g x := hg.of_le hnm
-  rw [funext (christoffelSecondKind_def g)]
-  exact (hinv.contDiffAt_christoffelSecondKindOfJet (j := (g x, fderiv ℝ g x))).comp x
-    ((hg'.of_le le_self_add).prodMk hg'.fderiv_right_succ)
-
 /-- **The Leibniz bound for the Christoffel symbols.** If a field of bilinear forms `g` on a real
 Banach space `E` is `C^(n+1)` at `w` and `g w` is invertible, then the `n`-th derivative at `w` of
 the Christoffel symbols `Γ` of `g` satisfies
@@ -85,7 +59,11 @@ theorem norm_iteratedFDeriv_christoffelSecondKind_le {g : E → E →L[ℝ] E �
       3 / 2 * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
         ‖iteratedFDeriv ℝ i (fun y ↦ (g y).inverse) w‖ *
           ‖iteratedFDeriv ℝ (n - i + 1) g w‖ := by
-  have hΓ := hinv.contDiffAt_christoffelSecondKind (n := n) hg le_rfl
+  -- Tau Ceti's regularity of the Christoffel symbols within a set, for the whole space.
+  have hΓ : ContDiffAt ℝ n (christoffelSecondKind g) w := by
+    simpa [← contDiffWithinAt_univ, funext (christoffelSecondKindWithin_univ g)] using
+      hg.contDiffWithinAt.christoffelSecondKindWithin uniqueDiffOn_univ (Set.mem_univ w) le_rfl
+        hinv
   refine norm_iteratedFDeriv_le_of_forall_clm_apply_le hΓ (by positivity) fun u ↦ ?_
   refine norm_iteratedFDeriv_le_of_forall_clm_apply_le (hΓ.clm_apply contDiffAt_const)
     (by positivity) fun v ↦ ?_
