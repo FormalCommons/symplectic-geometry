@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.Foliation.Chart
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Distribution.FlatChart
-import SymplecticGeometry.Geometry.Manifold.Foliation.Constancy
 
 /-!
 # Transport along the leaves of a foliation
@@ -31,9 +30,10 @@ The file then shows that leaves can be followed smoothly
 smooth near `x`, sends `x` to `y` and every nearby point `z` to a point of the leaf of `z`. In a
 foliation chart, translating the image by a vector with second component `0` moves two points of
 the same plaque into each other. Along a curve tangent to `𝓕`, the second coordinate in a
-foliation chart has derivative `0`, so it is constant on a piece of the curve near each parameter
-(`TauCeti.Foliation.apply_eq_of_contMDiffOn_of_tangent`); composing such translations and using
-that `[0, 1]` is connected (`IsPreconnected.induction₂'`) handles one curve, and Tau Ceti's
+foliation chart is constant on a piece of the curve near each parameter (Tau Ceti's
+`TauCeti.Foliation.IsFoliationChart.snd_eq_of_isLeafwisePath`, applied between two parameters as
+in Tau Ceti's `TauCeti.Foliation.IsSliding.eventually_snd_eq`); composing such translations and
+using that `[0, 1]` is connected (`IsPreconnected.induction₂'`) handles one curve, and Tau Ceti's
 `TauCeti.Foliation.sameLeaf_le` handles chains of curves. It follows that the union of the leaves
 through an open set is open (`TauCeti.Foliation.isOpen_saturation`): a point of the union is
 carried back into the open set by such a map, and so are the points near it.
@@ -202,46 +202,38 @@ private theorem transportable_of_snd_eq {φ : PartialDiffeomorph I 𝓘(ℝ, F�
 /-- Along a curve tangent to `𝓕`, each point can be carried to each nearby point of the curve and
 back: in a foliation chart around it, the second coordinate is constant along the curve. -/
 private theorem eventually_transportable_curve (h₁ : finrank ℝ F₁ = k)
-    (h₂ : finrank ℝ E = k + finrank ℝ F₂) {γ : ℝ → M}
-    (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (Icc 0 1))
-    (htan : ∀ t ∈ Icc (0 : ℝ) 1, curveVelocityWithin I γ (Icc 0 1) t ∈ 𝓕.distribution (γ t))
+    (h₂ : finrank ℝ E = k + finrank ℝ F₂) {γ : ℝ → M} (hγ : 𝓕.IsLeafwisePath γ)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ∀ᶠ s in 𝓝[Icc 0 1] t, Transportable 𝓕 (γ t) (γ s) ∧ Transportable 𝓕 (γ s) (γ t) := by
   obtain ⟨φ, -, hφ, hx, -, -⟩ := 𝓕.exists_isFoliationChart_of_boundarylessManifold h₁ h₂ (γ t)
   have hγO : γ ⁻¹' φ.source ∈ 𝓝[Icc 0 1] t :=
-    (hγ t ht).continuousWithinAt.preimage_mem_nhdsWithin (φ.open_source.mem_nhds hx)
+    (hγ.contMDiffOn t ht).continuousWithinAt.preimage_mem_nhdsWithin (φ.open_source.mem_nhds hx)
   obtain ⟨δ, hδ, hδO⟩ := Metric.mem_nhdsWithin_iff.mp hγO
-  set S := Metric.ball t δ ∩ Icc 0 1
-  -- The second coordinate of `φ` has derivative `0` along `𝓕`, so it is constant along `γ`
-  -- on the convex set `S`.
-  have hsnd (y : M) (hy : y ∈ φ.source) :
-      MDifferentiableAt I 𝓘(ℝ, F₂) (fun y ↦ (φ y).2) y :=
-    (ContinuousLinearMap.snd ℝ F₁ F₂).mdifferentiableAt.comp y (φ.mdifferentiableAt (by simp) hy)
-  have hker (y : M) (hy : y ∈ φ.source) :
-      𝓕.distribution y ≤ (mfderiv I 𝓘(ℝ, F₂) (fun y ↦ (φ y).2) y).ker := fun v hv ↦ by
-    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
-    exact ((φ.mdifferentiableAt (by simp) hy).mvfderiv_snd_apply v).trans
-      ((hφ.snd_mfderiv_apply_eq_zero_iff (by simp) hy v).2 hv)
   filter_upwards [inter_mem_nhdsWithin _ (Metric.ball_mem_nhds t hδ)] with s hs
-  have hs' : s ∈ S := ⟨hs.2, hs.1⟩
-  have hst : (φ (γ s)).2 = (φ (γ t)).2 :=
-    apply_eq_of_contMDiffOn_of_tangent hsnd hker hγ ((convex_ball t δ).inter (convex_Icc 0 1))
-      inter_subset_right (fun r hr ↦ hδO hr) (fun r hr ↦ htan r hr.2) hs'
-      ⟨Metric.mem_ball_self hδ, ht⟩
-  exact ⟨transportable_of_snd_eq hφ hx (hδO hs') hst.symm,
-    transportable_of_snd_eq hφ (hδO hs') hx hst⟩
+  -- Between `s` and `t` the curve stays in the source of `φ`, so its second coordinate is the
+  -- same at `s` and at `t`.
+  have hsub : uIcc s t ⊆ Icc 0 1 := uIcc_subset_Icc hs.1 ht
+  have hsrc : MapsTo γ (uIcc s t) φ.source := fun r hr ↦ hδO
+    ⟨(convex_ball t δ).ordConnected.uIcc_subset hs.2 (Metric.mem_ball_self hδ) hr, hsub hr⟩
+  have hst : (φ (γ s)).2 = (φ (γ t)).2 := by
+    rcases le_total s t with hle | hle
+    · rw [uIcc_of_le hle] at hsub hsrc
+      exact hφ.snd_eq_of_isLeafwisePath (by simp) hγ hsub hsrc hle
+    · rw [uIcc_of_ge hle] at hsub hsrc
+      exact (hφ.snd_eq_of_isLeafwisePath (by simp) hγ hsub hsrc hle).symm
+  have hs' : γ s ∈ φ.source := hδO ⟨hs.2, hs.1⟩
+  exact ⟨transportable_of_snd_eq hφ hx hs' hst.symm, transportable_of_snd_eq hφ hs' hx hst⟩
 
 /-- The ends of a curve tangent to `𝓕` can be carried to each other, by connectedness of
 `[0, 1]`. -/
 private theorem JoinedByTangentCurve.transportable (h₁ : finrank ℝ F₁ = k)
     (h₂ : finrank ℝ E = k + finrank ℝ F₂) {x y : M} (h : 𝓕.JoinedByTangentCurve x y) :
     Transportable 𝓕 x y ∧ Transportable 𝓕 y x := by
-  obtain ⟨γ, hγ', rfl, rfl⟩ := joinedByTangentCurve_iff.mp h
-  obtain ⟨hγ, htan⟩ := isLeafwisePath_iff.mp hγ'
+  obtain ⟨γ, hγ, rfl, rfl⟩ := joinedByTangentCurve_iff.mp h
   have key {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1) :
       Transportable 𝓕 (γ s) (γ t) :=
     isPreconnected_Icc.induction₂' (fun s t ↦ Transportable 𝓕 (γ s) (γ t))
-      (fun _ hr ↦ eventually_transportable_curve h₁ h₂ hγ htan hr)
+      (fun _ hr ↦ eventually_transportable_curve h₁ h₂ hγ hr)
       (fun _ _ _ _ _ _ h h' ↦ h.trans h') hs ht
   exact ⟨key (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one),
     key (right_mem_Icc.2 zero_le_one) (left_mem_Icc.2 zero_le_one)⟩
