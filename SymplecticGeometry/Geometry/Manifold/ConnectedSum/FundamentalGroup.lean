@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Neck
 
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import SymplecticGeometry.Geometry.Euclidean.Inversion
-import TauCeti.Geometry.Manifold.Connected
+import TauCeti.Geometry.Manifold.ConnectedSum.Topology
 
 /-!
 # Van Kampen for a connected sum, the neck included
@@ -95,15 +95,13 @@ theorem isPushout_fundamentalGroup (h : 1 < Module.rank ℝ E) (h₁ : IsOpenEmb
       (isOpenEmbedding_inr h₁ h₂).isOpen_range.interior_eq, range_inl_union_range_inr]
   have hA : IsPathConnected (range (inl e₁ e₂)) := by
     rw [← image_univ]
-    have : PathConnectedSpace (puncture e₁ : Set M) := by
-      rw [← isPathConnected_iff_pathConnectedSpace, coe_puncture]
-      exact isPathConnected_compl_of_finite_of_one_lt_rank h (finite_singleton (e₁ 0))
+    have := ChartedSpace.locallyPathConnectedSpace E M
+    have := pathConnectedSpace_puncture h h₁
     exact isPathConnected_univ.image (continuous_inl e₁ e₂)
   have hB : IsPathConnected (range (inr e₁ e₂)) := by
     rw [← image_univ]
-    have : PathConnectedSpace (puncture e₂ : Set N) := by
-      rw [← isPathConnected_iff_pathConnectedSpace, coe_puncture]
-      exact isPathConnected_compl_of_finite_of_one_lt_rank h (finite_singleton (e₂ 0))
+    have := ChartedSpace.locallyPathConnectedSpace E N
+    have := pathConnectedSpace_puncture h h₂
     exact isPathConnected_univ.image (continuous_inr e₁ e₂)
   let σ₀ := neckHomeomorph h₁ h₂
   have hAB : IsPathConnected (range (inl e₁ e₂) ∩ range (inr e₁ e₂)) := by

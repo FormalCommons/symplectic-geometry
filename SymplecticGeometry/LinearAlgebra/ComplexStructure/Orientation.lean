@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Symplectic.Orientation
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
-import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.Algebra.Exact.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
@@ -25,15 +24,17 @@ orientation meets short exact sequences of complex-linear maps.
 
 * `TauCeti.AlmostComplexStructure.orientation_eq_complexOrientation`: the complex orientation of
   `J` is the canonical orientation of the complex vector space `(V, J)`.
-* `TauCeti.AlmostComplexStructure.orientation_eq_reindex_orientation`: the complex orientations
-  of `J` for two equal dimensions differ by reindexing.
+* `TauCeti.AlmostComplexStructure.orientation_eq_reindex`: the complex orientation of `J` for
+  any dimension `k` is the one for `finrank ℝ V`, reindexed along `finCongr`.
 * `Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_smul`: on a complex line, a
   real basis `(e, i e)` induces the canonical orientation of the complex vector space.
 * `TauCeti.reindex_complexOrientation_of_isEmpty`: in complex dimension zero, the canonical
   orientation, reindexed to an empty index type, is the positive orientation.
 * `TauCeti.AlmostComplexStructure.shortExact_orientation`: for a short exact sequence of
   complex-linear maps, Tau Ceti's `Orientation.shortExact` induces the orientation of the middle
-  structure from those of the outer ones.
+  structure from those of the outer ones. It is Tau Ceti's
+  `TauCeti.AlmostComplexStructure.map_prod_orientation_of_ker_le_range` for the splitting given
+  by a real-linear section.
 
 ## References
 
@@ -82,14 +83,6 @@ theorem orientation_eq_reindex (J : AlmostComplexStructure V) {k : ℕ} (hk : fi
   subst hk
   rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
 
-/-- Tau Ceti's complex orientations of `J` for two dimensions `k'` and `k`, with `k' = k`, differ
-by the reindexing along `finCongr`. -/
-theorem orientation_eq_reindex_orientation (J : AlmostComplexStructure V) {k k' : ℕ}
-    (hk : finrank ℝ V = k) (hk' : finrank ℝ V = k') (h : k' = k) :
-    J.orientation hk = Orientation.reindex ℝ V (finCongr h) (J.orientation hk') := by
-  subst h
-  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
-
 /-- If the complex structure induced by `J` is a given complex module structure on `V`, the
 orientation of `J` is the canonical orientation of that complex vector space. -/
 theorem orientation_eq_of_complexModule_eq (J : AlmostComplexStructure V) [m : Module ℂ V]
@@ -124,18 +117,15 @@ theorem shortExact_orientation {U W : Type*} [AddCommGroup U] [Module ℝ U] [Fi
     (hJg : IsComplexLinearMap J J₂ g) :
     Orientation.shortExact hf hfg hg (J₁.orientation rfl) (J₂.orientation rfl) rfl rfl =
       Orientation.reindex ℝ V (finCongr (hfg.finrank_eq_add hf hg)) (J.orientation rfl) := by
-  -- A complex-linear section `s` of `g`.
-  obtain ⟨s, hJs, hs⟩ := hJg.exists_rightInverse_of_surjective hg
-  rw [Orientation.shortExact_eq_map_prod _ _ _ _ _ _ _ s hs]
-  set e := (hfg.splitSurjectiveEquiv hf ⟨s, hs⟩).val.symm
-  have he₁ (u : U) (w : W) : e (u, w) = f u + s w := by
-    simp only [e, Function.Exact.splitSurjectiveEquiv_symm_apply]
-  have he : IsComplexLinearMap (J₁.prod J₂) J e.toLinearMap := by
-    rw [isComplexLinearMap_iff_apply]
-    rintro ⟨u, w⟩
-    simp [he₁, (isComplexLinearMap_iff_apply _ _ _).1 hJf,
-      (isComplexLinearMap_iff_apply _ _ _).1 hJs]
-  rw [← orientation_prod _ _ rfl rfl finrank_prod, map_orientation he, orientation_eq_reindex]
+  -- Any real-linear section `s` of `g` gives a splitting `(u, w) ↦ f u + s w`, which carries the
+  -- product of the complex orientations to that of `J` by Tau Ceti's
+  -- `map_prod_orientation_of_ker_le_range`.
+  obtain ⟨s, hs⟩ := g.exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 hg)
+  rw [Orientation.shortExact_eq_map_prod _ _ _ _ _ _ _ s hs,
+    map_prod_orientation_of_ker_le_range _ (hfg.splitSurjectiveEquiv_symm_apply hf ⟨s, hs⟩)
+      hJf hJg hfg.linearMap_ker_eq.le (LinearMap.congr_fun hs) rfl rfl
+      (hfg.finrank_eq_add hf hg),
+    orientation_eq_reindex]
 
 end TauCeti.AlmostComplexStructure
 

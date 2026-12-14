@@ -17,7 +17,6 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Analysis.Normed.Module.Ball
 import TauCeti.Geometry.Manifold.Instances.AddCircle.Torus
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
-import TauCeti.Geometry.Sphere.Connected
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Homeomorph
 
@@ -56,8 +55,9 @@ with the surface of genus `g`, along its ball `0`. The other balls miss the cent
 and the earlier summands, since a point of the surface of genus `g` is glued to the torus only if
 it lies in the range of the ball `0`. Thus every torus is summed onto the sphere, each along a
 ball of its own. The instances come from Tau Ceti's `TauCeti.ConnectedSum.t2Space`,
-`compactSpace`, `connectedSpace`, `chartedSpace` and `isManifold`. Other files see the recursion
-through `SymplecticGeometry.ClosedSurface.zeroDiffeomorph` and
+`compactSpace`, `chartedSpace` and `isManifold`; connectedness follows from the presentation as
+a connected sum of tori, by Tau Ceti's `TauCeti.IsIteratedConnectedSum.connectedSpace`. Other
+files see the recursion through `SymplecticGeometry.ClosedSurface.zeroDiffeomorph` and
 `SymplecticGeometry.ClosedSurface.succDiffeomorph`, the identity of the points, and the lemmas that
 say where they send the base point, the summands and the balls.
 
@@ -290,7 +290,6 @@ structure ClosedSurfaceData (g : ℕ) where
   [topologicalSpace : TopologicalSpace carrier]
   [t2Space : T2Space carrier]
   [compactSpace : CompactSpace carrier]
-  [connectedSpace : ConnectedSpace carrier]
   [chartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin 2)) carrier]
   [isManifold : IsManifold (𝓡 2) ∞ carrier]
   /-- The coordinate balls along which further tori are summed. -/
@@ -311,8 +310,7 @@ structure ClosedSurfaceData (g : ℕ) where
 
 namespace ClosedSurfaceData
 
-attribute [local instance] topologicalSpace t2Space compactSpace connectedSpace chartedSpace
-  isManifold
+attribute [local instance] topologicalSpace t2Space compactSpace chartedSpace isManifold
 
 /-- The point `(1, 0, 0)` of the unit sphere `S²`. -/
 private def spherePoint : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
@@ -326,7 +324,6 @@ complement of `v`. -/
 def sphere : ClosedSurfaceData 0 :=
   haveI := Fact.mk (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 + 1))
   { carrier := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
-    connectedSpace := connectedSpace_euclideanSphere (by simp)
     ball j := TauCeti.sphereBall spherePoint ∘ univBall (j • EuclideanSpace.single 0 1) (1 / 2)
     isOpenEmbedding_ball _ := (isOpenEmbedding_sphereBall _).comp
       ((univBall _ _).isOpenEmbedding (univBall_source _ _))
@@ -375,8 +372,6 @@ def succ : ClosedSurfaceData (g + 1) :=
     t2Space := ConnectedSum.t2Space EuclideanTorus.isOpenEmbedding_ball (d.isOpenEmbedding_ball 0)
     compactSpace :=
       ConnectedSum.compactSpace EuclideanTorus.isOpenEmbedding_ball (d.isOpenEmbedding_ball 0)
-    connectedSpace := ConnectedSum.connectedSpace (Module.one_lt_rank_of_one_lt_finrank (by simp))
-      EuclideanTorus.isOpenEmbedding_ball (d.isOpenEmbedding_ball 0)
     isManifold := ConnectedSum.isManifold EuclideanTorus.isOpenEmbedding_ball
       (d.isOpenEmbedding_ball 0) EuclideanTorus.isLocalDiffeomorph_ball
       (d.isLocalDiffeomorph_ball 0)
@@ -471,12 +466,14 @@ instance : T2Space (ClosedSurface g) := (closedSurfaceData g).t2Space
 
 instance : CompactSpace (ClosedSurface g) := (closedSurfaceData g).compactSpace
 
-instance : ConnectedSpace (ClosedSurface g) := (closedSurfaceData g).connectedSpace
-
 instance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (ClosedSurface g) :=
   (closedSurfaceData g).chartedSpace
 
 instance : IsManifold (𝓡 2) ∞ (ClosedSurface g) := (closedSurfaceData g).isManifold
+
+/-- The closed surface of genus `g` is connected, as a connected sum of connected surfaces. -/
+instance : ConnectedSpace (ClosedSurface g) :=
+  (closedSurfaceData g).isIteratedConnectedSum.connectedSpace le_rfl
 
 /-- The closed surface of genus `g` is second countable, being compact and charted on the
 plane. -/

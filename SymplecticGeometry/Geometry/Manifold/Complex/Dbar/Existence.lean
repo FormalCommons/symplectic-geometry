@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.ExhaustionCutoff
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearPMap.Hormander
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Closed
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weyl
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.MeasureTheory.Integral.MeanInequalities
 import TauCeti.Topology.Algebra.Module.LinearPMap.Basic
 
@@ -236,9 +237,8 @@ theorem exists_weakDbar_eq_of_mem_ker_weakDbarOne {Ω : Set M} (hΩ : IsOpen Ω)
         rw [← ofReal_norm]
         gcongr
     _ = _ := by
-        rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _),
-          Real.sq_sqrt (mul_nonneg (div_nonneg hC hκ.le) ENNReal.toReal_nonneg),
-          ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal hgfin]
+        rw [ENNReal.ofReal_sqrt_sq, ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_toReal hgfin]
 
 end Kernel
 section Level

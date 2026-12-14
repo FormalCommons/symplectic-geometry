@@ -215,9 +215,7 @@ theorem apply_vecCons_prod_eq_sum (bs : Module.Basis ι R M₁) (T : (M₁ × M�
     have hlin := _root_.map_sum
       (T.toContinuousMultilinearMap.toMultilinearMap.toLinearMap ![a, (u, 0)] 1)
       (fun i ↦ bs.repr u i • ((bs i, 0) : M₁ × M₂)) Finset.univ
-    have h₁ (z : M₁ × M₂) : Function.update ![a, (u, 0)] 1 z = ![a, z] := by
-      funext k; fin_cases k <;> simp
-    simp only [← hu, MultilinearMap.toLinearMap_apply, map_smul, h₁] at hlin
+    simp only [← hu, MultilinearMap.toLinearMap_apply, map_smul, Matrix.update_vec2_one] at hlin
     simpa using hlin
   -- The part along `M₁` is a two-form on `M₁`, expanded in `bs`.
   have hbase : T ![(u₁, 0), (u₂, 0)] = ∑ i, ∑ j with i < j,
