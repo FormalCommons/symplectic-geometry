@@ -556,8 +556,9 @@ def circle : LieComplexification (𝓡 1) Circle 𝓘(ℝ, ℂ) ℂˣ where
     rw [trivial_lie_zero, trivial_lie_zero, AlmostComplexStructure.apply_zero]
   isMaximalTotallyReal_range := isMaximalTotallyReal_range_lieHom
   cplx_tangentAd_toHom u x := by
-    rw [Lie.tangentAd_apply, Lie.tangentAd_apply, Lie.adjointContinuousLinearMap_eq_id,
-      ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]
+    rw [Lie.tangentAd_apply, Lie.tangentAd_apply,
+      Lie.adjointContinuousLinearMap_apply_of_isMulCommutative,
+      Lie.adjointContinuousLinearMap_apply_of_isMulCommutative]
   polar :=
     ((circleLieGeneratorEquiv.symm.trans (ContinuousLinearEquiv.neg ℝ)).toDiffeomorph.prodCongr
         (Diffeomorph.refl (𝓡 1) Circle ∞)).trans

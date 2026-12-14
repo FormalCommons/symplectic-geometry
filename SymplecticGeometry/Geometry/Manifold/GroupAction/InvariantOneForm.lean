@@ -24,7 +24,7 @@ where `X` does. Invariance of `β` comes from that of `g` and of `X`
 (`TauCeti.SmoothForm.mpullback_flat`): the differential of `a • ·` carries `X` at `x` to the
 fundamental vector field of `Ad_a ξ` at `a • x` (`TauCeti.mfderiv_smul_fundamentalVectorField`),
 and `Ad_a` is the identity because `G` is commutative
-(`TauCeti.Lie.adjointContinuousLinearMap_eq_id`).
+(`TauCeti.Lie.adjointContinuousLinearMap_apply_of_isMulCommutative`).
 
 Tau Ceti's invariant metrics need no condition on the boundary, so neither does this form.
 
@@ -90,8 +90,8 @@ theorem exists_invariant_smoothForm_apply_fundamentalVectorField_nonneg
     contMDiff_fundamentalVectorField (by rw [ENat.coe_top_add_one]) ξ
   -- The differential of `a • ·` carries `X` to itself, since `Ad_a = id`.
   have hXa (a : G) (x : M) : mfderiv I I (a • ·) x (X x) = X (a • x) := by
-    rw [mfderiv_smul_fundamentalVectorField, Lie.adjointContinuousLinearMap_eq_id,
-      ContinuousLinearMap.id_apply]
+    rw [mfderiv_smul_fundamentalVectorField,
+      Lie.adjointContinuousLinearMap_apply_of_isMulCommutative]
   refine ⟨SmoothForm.flat X hX, fun a ↦ SmoothForm.mpullback_flat hX _ (hg a) (hXa a), fun x ↦ ?_⟩
   rw [SmoothForm.flat_apply_self]
   exact ⟨sq_nonneg _, by simp⟩
