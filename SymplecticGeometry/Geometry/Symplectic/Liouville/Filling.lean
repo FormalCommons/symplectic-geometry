@@ -19,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.ContactType
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
-import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Flow.Local
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
@@ -282,9 +281,15 @@ private theorem IsStrongFilling.mem_inter_interior_of_eq_collar (h : IsStrongFil
     (hc : ∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1)) (hcU : range c ⊆ U)
     {t : ℝ} (ht : t ∈ Ioo (-ε) 0) (x : (𝓡∂ (n + 1)).boundary W) :
     Φ (t, x) ∈ U ∩ (𝓡∂ (n + 1)).interior W := by
-  refine ⟨?_, (hΦY x).mem_interior_of_isOutwardPointing
-    (fun y hy ↦ h.isOutwardPointingField.isOutwardPointing hy)
-    (nhdsWithin_le_nhds (mem_of_superset (Ioo_mem_nhds ht.1 ht.2) Ioo_subset_Ioc_self))⟩
+  -- Run backwards, the line is an integral curve of the inward field `-Y`.
+  have hmem : Neg.neg ⁻¹' Ioc (-ε) 0 ∈ 𝓝 (-t) :=
+    continuous_neg.continuousAt.preimage_mem_nhds (by
+      rw [neg_neg]; exact mem_of_superset (Ioo_mem_nhds ht.1 ht.2) Ioo_subset_Ioc_self)
+  have hin : Φ (t, x) ∈ (𝓡∂ (n + 1)).interior W := by
+    simpa using (hΦY x).comp_neg.apply_mem_interior_of_isOutwardPointing_neg
+      (nhdsWithin_le_nhds hmem) fun y hy ↦ by
+        simpa using h.isOutwardPointingField.isOutwardPointing hy
+  refine ⟨?_, hin⟩
   rw [← SmoothCollar.apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self ht)]
   exact hcU (mem_range_self _)
 
