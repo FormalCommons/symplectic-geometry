@@ -842,7 +842,7 @@ its blockers are merged.
     lines. Blocked by 5, 9 and 10.
 
 Notes for these issues from the approving review of #838: the layout follows
-`Geometry/Manifold/Instances/LagrangianGrassmannian.lean` (decision 12), and
+`Geometry/Manifold/Instances/LagrangianGrassmannian/Basic.lean` (decision 12), and
 the integrability statement uses `IsIntegrable` from *Nijenhuis tensor*'s
 `Integrable.lean` (issue 6, blocked by #862).
 

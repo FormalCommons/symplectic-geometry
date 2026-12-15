@@ -914,7 +914,7 @@ The topology of the direct sum and of reindexing.
   `coe_reindexHomeomorph`, `reindexHomeomorph_symm` and
   `toEquiv_reindexHomeomorph` (`@[simp]`), and `reindexHomeomorph_apply`.
 
-### `Geometry/Manifold/Instances/LagrangianGrassmannian.lean`
+### `Geometry/Manifold/Instances/LagrangianGrassmannian/Basic.lean`
 
 The manifold structure and the milestone.
 
@@ -1137,7 +1137,7 @@ merged.
     `reindexHomeomorph`. About 100 lines. Blocked by 7 and 11.
 13. **The manifold structure and the milestone.**
     `LinearAlgebra/Matrix/SelfAdjoint.lean` and
-    `Geometry/Manifold/Instances/LagrangianGrassmannian.lean`. About 450
+    `Geometry/Manifold/Instances/LagrangianGrassmannian/Basic.lean`. About 450
     lines. Blocked by 9.
 14. **The range of Tau Ceti's chart.** `LinearAlgebra/TotallyReal/Euclidean.lean`:
     `Matrix.exists_isSymm_eq_lagrangianChart` and its example. About 120

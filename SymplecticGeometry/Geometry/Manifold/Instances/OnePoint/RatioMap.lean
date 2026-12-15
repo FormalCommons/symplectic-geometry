@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Prod

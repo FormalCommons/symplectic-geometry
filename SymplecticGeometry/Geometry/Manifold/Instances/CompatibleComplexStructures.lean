@@ -36,7 +36,8 @@ dimension `n (n + 1)` when `V` has dimension `2 n`. So `𝒥 ω` is a smooth sub
 `J ↦ Ψ J Ψ⁻¹`, through Tau Ceti's `AlmostComplexStructure.transport`; read in `V →L[ℝ] V` this is a
 continuous linear map, so the action is by diffeomorphisms, and it is transitive.
 
-The layout follows `SymplecticGeometry/Geometry/Manifold/Instances/LagrangianGrassmannian.lean`.
+The layout follows
+`SymplecticGeometry/Geometry/Manifold/Instances/LagrangianGrassmannian/Basic.lean`.
 
 ## Main definitions and results
 

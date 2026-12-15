@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Pullback
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ProductCompatible
 
 /-!
@@ -45,8 +45,8 @@ sphere bundle at `f b` reads its image
 
 The form `σ₀` vanishes nowhere (Tau Ceti's `OnePoint.fubiniStudyForm_apply_ne_zero`), is positive
 for the orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the Riemann sphere
-(`OnePoint.isPositive_fubiniStudyForm`, `Instances/OnePoint.lean`), and has integral `1` for it
-(Tau Ceti's `OnePoint.integralTopForm_fubiniStudyForm`).
+(`OnePoint.isPositive_fubiniStudyForm`, `Instances/OnePoint/Basic.lean`), and has integral `1`
+for it (Tau Ceti's `OnePoint.integralTopForm_fubiniStudyForm`).
 
 ## Main definitions
 

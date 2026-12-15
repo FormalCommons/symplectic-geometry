@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian
+public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.UnitarySection
 

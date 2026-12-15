@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace

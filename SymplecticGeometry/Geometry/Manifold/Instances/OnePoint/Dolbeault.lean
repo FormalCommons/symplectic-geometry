@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.ProjectiveLine.Cohomology
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 
 /-!
 # `∂bar` on functions of the Riemann sphere

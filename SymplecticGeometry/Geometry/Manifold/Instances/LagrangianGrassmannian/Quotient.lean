@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian
+public import SymplecticGeometry.Geometry.Manifold.Instances.LagrangianGrassmannian.Basic
 public import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Quotient
 public import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Real
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Quotient
