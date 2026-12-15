@@ -281,7 +281,8 @@ theorem HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two [
     exact hiU hy
   obtain ⟨h, hq, hdψ, hψΦ⟩ := hψ q
   have hΨ₀ : Ψ₀ (f₀ q) = f₁ (φ q) :=
-    (ψ.toPartialDiffeomorph_liftOpens_apply_coe hU₀ ⟨f₀ q, h⟩).trans hq
+    ((ψ.toPartialDiffeomorph.liftOpens_apply_coe ⟨f₀ q, h⟩).trans
+      (by rw [Diffeomorph.coe_toPartialDiffeomorph])).trans hq
   have hd (v : TangentSpace I₀ (f₀ q)) :
       mfderiv I₀ I₁ Ψ₀ (f₀ q) v = mfderiv I₀ I₁ ψ ⟨f₀ q, h⟩ v := by
     rw [← Diffeomorph.coe_toPartialDiffeomorph]

@@ -66,6 +66,8 @@ neighbourhood of the boundary, without σ-compactness of `W`.
   `TauCeti.SmoothCollar.contMDiffOn_of_forall_apply_eq`: when `c (x, t) = Φ (-ε t, x)`, the point
   `Φ (s, x)` for `s ∈ (-ε, 0]` is the point of `c` at depth `-s / ε`, and `Φ` is smooth on
   `(-ε, 0) × ∂W`.
+* `TauCeti.SmoothCollar.apply_mem_interior_of_forall_eq`: in the same setting, `Φ (s, x)` is an
+  interior point of `W` for `s ∈ (-ε, 0)`.
 
 ## References
 
@@ -248,6 +250,19 @@ theorem apply_normalIioRay_eq {ε : ℝ} (hε : 0 < ε) {Φ : ℝ × (𝓡∂ (n
   rw [hc, normalIioRay_coe_apply_of_nonneg _ (div_nonneg (neg_nonneg.2 hs.2) hε.le)]
   congr 2
   field_simp
+
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] in
+/-- If the normal lines of a collar `c` are the lines of `Φ` run at speed `ε`,
+`c (x, t) = Φ (-ε t, x)`, then for `s ∈ (-ε, 0)` the point `Φ (s, x)` is an interior point of
+`W`: it is the point of `c` at the positive depth `-s / ε`. -/
+theorem apply_mem_interior_of_forall_eq {ε : ℝ} (hε : 0 < ε)
+    {Φ : ℝ × (𝓡∂ (n + 1)).boundary W → W} {c : SmoothCollar n ∞ W}
+    (hc : ∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1))
+    {s : ℝ} (hs : s ∈ Ioo (-ε) 0) (x : (𝓡∂ (n + 1)).boundary W) :
+    Φ (s, x) ∈ (𝓡∂ (n + 1)).interior W := by
+  rw [← apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self hs), apply_mem_interior_iff,
+    normalIioRay_coe_apply_of_nonneg _ (div_nonneg (neg_nonneg.2 hs.2.le) hε.le)]
+  exact (div_pos (neg_pos.2 hs.2) hε).ne'
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] in
 /-- If the normal lines of a collar `c` are the lines of `Φ` run at speed `ε`,

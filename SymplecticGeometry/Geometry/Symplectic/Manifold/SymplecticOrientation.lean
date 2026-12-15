@@ -145,12 +145,12 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
   obtain ⟨χ, hpχ, hχp, hχ⟩ := hσ'.exists_darbouxChart_of_symplecticForm_of_finrank_eq hW
     (SymplecticGeometry.stdForm (Fin n)) ⟨p, hp⟩
   -- `χ` as a chart on `M`, with source in `U`, and the change of chart `Θ = φ⁻¹ ∘ χ`.
-  let ι := PartialDiffeomorph.subtypeVal 𝓘(ℝ, E) ∞ U ⟨⟨p, hp⟩⟩
-  let Θ := (ι.symm.trans χ).trans φ.symm
+  obtain ⟨X, hXs, -, hX, -⟩ := χ.exists_ambient_of_opens ⟨⟨p, hp⟩⟩
+  let Θ := X.trans φ.symm
   have hΘ : ⇑Θ ∘ Subtype.val = φ.symm ∘ χ := funext fun y ↦ by
-    simp [Θ, ι, PartialDiffeomorph.subtypeVal_symm_apply_coe]
+    simp [Θ, hX]
   have hmem {y : U} : (y : M) ∈ Θ.source ↔ y ∈ χ.source ∧ χ y ∈ φ.target := by
-    simp [Θ, ι, PartialDiffeomorph.subtypeVal_symm_apply_coe]
+    simp [Θ, hXs, hX]
   have hpΘ : p ∈ Θ.source := hmem.2 ⟨hpχ, by rw [hχp, ← hφp]; exact φ.map_source hpφ⟩
   have hΘp : Θ p = p := by
     rw [show Θ p = (φ.symm ∘ χ) ⟨p, hp⟩ from congrFun hΘ ⟨p, hp⟩, Function.comp_apply, hχp,
@@ -174,8 +174,9 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
   refine ⟨Θ.source, Θ.open_source, hpΘ, fun x hx ↦ ?_, Θ, Θ.contMDiffOn_toFun, hΘp,
     (hσ.isNondegenerate.det_fderiv_pos_iff_orientation_eq hσ'.isNondegenerate hΘd hΘp
       (hpull ⟨p, hp⟩ hpΘ)).2 hor, hpull⟩
-  simp only [Θ, ι, PartialDiffeomorph.trans_source] at hx
-  simpa using hx.1.1
+  simp only [Θ, PartialDiffeomorph.trans_source, hXs] at hx
+  obtain ⟨y, -, rfl⟩ := hx.1
+  exact y.property
 
 end SmoothTwoForm
 

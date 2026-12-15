@@ -331,10 +331,7 @@ def inclusion (p : W) : c.WithEnd :=
 
 private theorem inclusion_apply_collar (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
     inclusion c (c p) = c.endIncl (collarToEnd p) := by
-  simp only [inclusion, mem_range_self, ↓reduceDIte]
-  congr 2
-  apply c.diffeomorphOpensRange.symm_apply_eq.2
-  exact Subtype.ext (c.coe_diffeomorphOpensRange_apply p).symm
+  simp only [inclusion, mem_range_self, ↓reduceDIte, diffeomorphOpensRange_symm_apply]
 
 private theorem inclusion_apply_of_mem_interior {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
     inclusion c p = c.interiorIncl ⟨p, hp⟩ := by
