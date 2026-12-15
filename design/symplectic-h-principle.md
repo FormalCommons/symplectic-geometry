@@ -108,9 +108,9 @@ formulation.
    existence and path statements go in `OpenManifold.lean`, as corollaries
    (parameter spaces a point and $[0,1]$).
 2. **The handle-core lemma is proved by compression**, as a milestone on
-   its own (`HandleCore.lean`), not by the book's induction on $m$, which
+   its own (`HandleCore/Basic.lean`), not by the book's induction on $m$, which
    the source only sketches and whose direct readings fail (the
-   `HandleCore.lean` section says why). For every $m$, holonomic
+   `HandleCore/Basic.lean` section says why). For every $m$, holonomic
    approximation over the cube, relative to the part of the core near the
    attaching faces, gives an exact form close to the given one near the
    displaced core, and pulling back along a compression of the cube
@@ -752,7 +752,7 @@ Proof, from the smooth version, by a partition of unity on `P`:
 
 **The uses.**
 
-- *The handle-core lemma* (step 4 of `HandleCore.lean`) uses the smooth
+- *The handle-core lemma* (step 4 of `HandleCore/Basic.lean`) uses the smooth
   version with its `L` and `K`, `P₀ := ∅`, and
   `B := {u | 1 - 2ε₀ ≤ ‖u‖ ∧ ‖u‖ ≤ 1 + η}`, where `η > 0` is such that
   `B ×ˢ {0} ⊆ W`: the part of norm at most `1` lies in the slab of step 1,
@@ -1292,7 +1292,7 @@ which the datum is holonomic, is what the engine uses; it is
 `HolonomicApproximation/Parametric.lean` with the parameters as the core
 coordinates outside `J`.
 
-### `Geometry/Symplectic/HPrinciple/HandleCore.lean`
+### `Geometry/Symplectic/HPrinciple/HandleCore/Basic.lean`
 
 The second milestone. With $m+k=2n$, $1\le m$, $1\le k$ (so $m<2n$),
 `D := (Fin m → ℝ) × (Fin k → ℝ)` with sup norms, the cube
@@ -2257,7 +2257,7 @@ Each is a few hundred lines; each issue's blockers come before it.
    `exists_isSmoothFamily_mextDerivₗ_eq` over any parameter manifold. It is
    one issue for both parts. Whichever building issue is split first
    creates it, and the other part uses that issue. Blocked by nothing.
-7. **The handle-core lemma.** `Geometry/Symplectic/HPrinciple/HandleCore.lean`.
+7. **The handle-core lemma.** `Geometry/Symplectic/HPrinciple/HandleCore/Basic.lean`.
    Blocked by 6, for the family `β` of primitives, and by 3, for the
    working lemma; its building issues are in the order that the file's
    section gives. It settles step 0, the common collar, first. If it

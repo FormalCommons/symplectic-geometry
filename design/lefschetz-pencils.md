@@ -288,7 +288,7 @@ and `TauCeti.eulerChar_complexProjectiveSpace`.
 | `Analysis/Complex/QuotientDel/` | the local estimate for condition 3 | 6 |
 | `Geometry/Symplectic/Lefschetz/Perturbation/` | the pencil map; the local models near base and critical points; distinct critical values | 7 |
 | `Geometry/Symplectic/Lefschetz/FiberClosure.lean` | the pencil on $M$: base points, fibre closures, genus | 8 |
-| `Geometry/Symplectic/Lefschetz/Pencil.lean` | the fibration on the blowup, the count of singular fibres, the milestone | 9 |
+| `Geometry/Symplectic/Lefschetz/Pencil/Basic.lean` | the fibration on the blowup, the count of singular fibres, the milestone | 9 |
 
 ### `LinearAlgebra/ComplexStructure/Dominant.lean`
 
@@ -1168,7 +1168,7 @@ radius of the corrections.
   that `ERRATA.md` records; it is connected
   over $[0:1]$ and $[1:0]$ by `Connectivity.lean`, restated for the
   changed pair as *What issues 8 and 9 use* under `Perturbation/` says
-  (over every regular value in `Pencil.lean`).
+  (over every regular value in `Pencil/Basic.lean`).
 - `two_mul_genus_sub_two`: for a regular value with connected fibre
   closure $\Sigma$, embedded by `i`,
   $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, with the sign that
@@ -1184,7 +1184,7 @@ radius of the corrections.
   bundle; `Orientation/DualClass.lean`), and the invariance of $c_1$ along
   the path of compatible structures.
 
-### `Geometry/Symplectic/Lefschetz/Pencil.lean`
+### `Geometry/Symplectic/Lefschetz/Pencil/Basic.lean`
 
 - `Projectivization.mkNonzero ℂ 1` is the projection `pr` of *Complex
   blowup*'s incidence set composed with the inverse of its blowdown off
@@ -1273,7 +1273,7 @@ part Lefschetz pencils*.
 | 6 | Transversality of the derivative of the quotient, split into 6a–6g | `Transversality/Derivative/`, `Analysis/Complex/QuotientDel/` | 5; *Stein and Weinstein structures* 25f, 25h, 25i; 6a–6g as in its section | — |
 | 7 | Holomorphic models near base and critical points, split into 7a–7e | `Perturbation/`, `Derivative/CriticalPoints.lean`, `Model.lean` | 3, 6; 7a–7e as in its section | — |
 | 8 | The pencil on $M$ | `FiberClosure.lean` | 7; *Asymptotically holomorphic sections* `ZeroSet.lean`, `Connectivity.lean`; *Poincaré duals of submanifolds* `DualClass/Basic.lean`, `Orientation/DualClass.lean` | 400 |
-| 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil.lean` | 2, 4, 8; *Symplectic blowup* `Normalized/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |
+| 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil/Basic.lean` | 2, 4, 8; *Symplectic blowup* `Normalized/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |
 
 Issues 1, 2 and 3 can start once this design is merged; the issue that splits #3295 names, for each issue
 of another part above, the issue of that part's design that builds it, once
