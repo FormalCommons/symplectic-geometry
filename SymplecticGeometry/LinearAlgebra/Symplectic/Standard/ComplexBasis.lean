@@ -219,7 +219,7 @@ theorem mul_norm_le_norm_stdFrameCoords {F : Type*}
     rw [complexToRealEuclideanIsometry_eq_sum, complexToRealEuclideanIsometry_eq_sum]
     simp only [map_sum, map_add, map_smul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [imPart, EuclideanSpace.ofLp_ofRealCLM, EuclideanSpace.ofLp_imCLM,
+    simp only [imPart, EuclideanSpace.ofRealCLM_apply, EuclideanSpace.imCLM_apply,
       Complex.ofReal_re, Complex.ofReal_im, zero_smul, add_zero,
       hT, sub_apply, map_sub, hℓJ, stdComplexStructureCLM_apply, a]
     rw [← Complex.re_smul_add_im_smul (w i) (a i), smul_sub]

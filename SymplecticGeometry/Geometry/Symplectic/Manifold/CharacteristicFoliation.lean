@@ -420,7 +420,9 @@ theorem exists_partialDiffeomorph_eval₂_eq_stdForm (σ : SmoothForm I M ℝ 2)
     rw [c₀.right_inv hz] at h
     simp [ρ, h, hp_def]
   -- The chart `c` of `M` that agrees with `c₀` near `x`.
-  obtain ⟨c, hcx, -, hcx₀, hct, hcs⟩ := c₀.exists_ambient_of_opens hu₀
+  obtain ⟨c, hcsrc, hct, hcc₀, hcs⟩ := c₀.exists_ambient_of_opens ⟨u₀⟩
+  have hcx : (u₀ : M) ∈ c.source := hcsrc ▸ Set.mem_image_of_mem _ hu₀
+  have hcx₀ : c u₀ = c₀ u₀ := hcc₀ u₀
   have h0 : (0 : E) ∈ c.target := by
     rw [← hc₀0, ← hcx₀]
     exact c.map_source hcx
@@ -436,13 +438,13 @@ theorem exists_partialDiffeomorph_eval₂_eq_stdForm (σ : SmoothForm I M ℝ 2)
   filter_upwards [c.open_target.mem_nhds h0] with s hs a b
   -- Near `s`, `c⁻¹` is `Subtype.val ∘ c₀⁻¹`.
   have heq : (c.symm : E → M) =ᶠ[𝓝 s] Subtype.val ∘ c₀.symm :=
-    Filter.eventually_of_mem (c.open_target.mem_nhds hs) fun z hz ↦ hcs z hz
+    Filter.eventually_of_mem (c.open_target.mem_nhds hs) fun z _ ↦ hcs z
   rw [heq.mfderiv_eq, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
   -- `Filter.EventuallyEq.mfderiv_eq` reads the derivative through `tangentSpaceCast`.
-  refine (SmoothForm.eval₂_tangentSpaceCast σ (hcs s hs).symm _ _).trans ?_
+  refine (SmoothForm.eval₂_tangentSpaceCast σ (hcs s).symm _ _).trans ?_
   refine (eval₂_mfderiv_comp_symm_eq_of_darbouxChart mdifferentiable_subtypeVal
     (fun u ↦ hp.isSubmersion.contMDiff.mdifferentiableAt (by simp)) hgp hd
-    (fun u hu ↦ (hc₀s u).1 hu) hdp (hct hs) a b).trans ?_
+    (fun u hu ↦ (hc₀s u).1 hu) hdp (hct.subset hs) a b).trans ?_
   exact congrArg₂ (stdForm (Fin r) · ·) (hρ a) (hρ b)
 
 end Charts

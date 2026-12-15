@@ -518,7 +518,10 @@ theorem coe_coordinateDisc (i : ι) :
     ⇑(coordinateDisc c γ hγ hinj o hrev i) = inr c γ hγ hinj i := by
   funext z
   rw [coordinateDisc, ofChart_apply, zero_add, div_self two_ne_zero, one_smul]
-  simp [discChart, discPartialDiffeomorph, ← coe_ballDiffeomorph]
+  have h (w : discOpens) : (discOpens.openPartialHomeomorphSubtypeCoe inferInstance).symm
+      (w : EuclideanSpace ℝ (Fin 2)) = w :=
+    (discOpens.openPartialHomeomorphSubtypeCoe _).left_inv (by simp)
+  simp [discChart, discPartialDiffeomorph, ← coe_ballDiffeomorph, h]
 
 end capDiscs
 

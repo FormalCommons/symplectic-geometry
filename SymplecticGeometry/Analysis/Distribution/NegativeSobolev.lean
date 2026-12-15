@@ -146,9 +146,8 @@ theorem isLocallySobolevAt_neg_one_of_norm_le {T : 𝓓'(Ω, ℂ)} {x : E} (hx :
         ∑ i, (eLpNorm ((∂_{v i} φ : 𝓓(Ω, ℝ)) : E → ℝ) 2 volume).toReal)) :
     T.IsLocallySobolevAt (-1) x := by
   -- A cutoff `χ` supported in `V` with `χ x = 1`.
-  obtain ⟨χ, hχV, hχx⟩ := exists_tsupport_subset_apply_eq (n := ⊤)
-    (inter_mem hV (Ω.isOpen.mem_nhds hx)) inter_subset_right (1 : ℂ)
-  obtain ⟨K, hK⟩ := exists_norm_cutoffTempered_le_of_norm_le v hT (hχV.trans inter_subset_left)
+  obtain ⟨χ, hχV, hχx⟩ := exists_tsupport_subset_apply_eq (n := ⊤) hV hx (1 : ℂ)
+  obtain ⟨K, hK⟩ := exists_norm_cutoffTempered_le_of_norm_le v hT hχV
   exact isLocallySobolevAt_iff_exists_memSobolev_cutoffTempered.2
     ⟨χ, by simp [hχx], TemperedDistribution.memSobolev_neg_of_norm_le ENNReal.ofNat_ne_top hK⟩
 

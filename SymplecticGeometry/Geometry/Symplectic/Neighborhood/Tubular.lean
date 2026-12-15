@@ -125,20 +125,18 @@ theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
   · -- Without points to work along, the empty open sets will do.
     exact ⟨⊥, ⊥, Diffeomorph.ofIsEmpty, fun q ↦ (hQ.false q).elim, Subsingleton.elim _ _⟩
   have hU₀ : Nonempty U₀ := ⟨g q₀⟩
-  have hU₁ : Nonempty U₁ := ⟨ψ' (g q₀)⟩
   have hV₀ : Nonempty V₀ := ⟨⟨g q₀, hgV q₀⟩⟩
-  have hV₁ : Nonempty V₁ := ⟨χ ⟨g q₀, hgV q₀⟩⟩
   -- `ψ = ψ' ∘ χ`, first as a partial diffeomorphism of `U₀` into `U₁`, then read in `M₀` and `M₁`,
   -- and finally as a diffeomorphism between the source and the target.
-  let χ' : PartialDiffeomorph I₀ I₀ U₀ U₀ ∞ := χ.toPartialDiffeomorph.liftOpens hV₀ hV₁
+  let χ' : PartialDiffeomorph I₀ I₀ U₀ U₀ ∞ := χ.toPartialDiffeomorph.liftOpens hV₀
   let Θ' : PartialDiffeomorph I₀ I₁ U₀ U₁ ∞ := χ'.trans ψ'.toPartialDiffeomorph
-  let Θ : PartialDiffeomorph I₀ I₁ M₀ M₁ ∞ := Θ'.liftOpens hU₀ hU₁
+  let Θ : PartialDiffeomorph I₀ I₁ M₀ M₁ ∞ := Θ'.liftOpens hU₀
   let ψ := Θ.toDiffeomorphSourceTarget
   have hχχ' : Subtype.val ∘ ⇑χ = ⇑χ' ∘ Subtype.val :=
     funext fun w ↦ by simp [χ']
   have hΘ' : ⇑Θ' = ⇑ψ' ∘ ⇑χ' := by simp [Θ']
   have hχ'source (w : V₀) : (w : U₀) ∈ χ'.source :=
-    (χ.toPartialDiffeomorph_liftOpens_source hV₀ hV₁).symm.subset w.property
+    (χ.toPartialDiffeomorph_liftOpens_source hV₀).symm.subset w.property
   have hΘ'source {y : U₀} (hy : y ∈ χ'.source) : y ∈ Θ'.source := by
     simp [Θ', hy]
   -- At the points of `f₀ (Q)`, `χ'` is the identity, with identity derivative.
@@ -151,7 +149,7 @@ theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
     exact ⟨g q, hΘ'source (hχ'source ⟨g q, hgV q⟩), f₀.val_codRestrict_apply U₀ hfU q⟩
   refine ⟨_, _, ψ, fun q ↦ ⟨hgΘ q, ?_, ?_⟩, ?_⟩
   · -- `ψ (f₀ q) = ψ' (χ' (f₀ q)) = ψ' (f₀ q) = f₁ q`.
-    have h := congrFun (Θ'.liftOpens_comp_subtypeVal hU₀ hU₁) (g q)
+    have h := congrFun (Θ'.liftOpens_comp_subtypeVal hU₀) (g q)
     rw [Function.comp_apply, Function.comp_apply, f₀.val_codRestrict_apply U₀ hfU q] at h
     rw [Θ.toDiffeomorphSourceTarget_apply_coe, h, hΘ', Function.comp_apply, hχ'fix, hg q,
       hψ'f q]
@@ -176,19 +174,19 @@ theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
       -- The two sides differ only in the base points of the tangent spaces, which are `E₁`.
       rfl
     -- The vector `v` is tangent to the source of `Θ`; read it as tangent to `U₀`.
-    rw [h₁, Θ'.mfderiv_liftOpens_apply_coe hU₀ hU₁ ⟨f₀ q, hfU q⟩ v, h₃]
+    rw [h₁, Θ'.mfderiv_liftOpens_apply_coe ⟨f₀ q, hfU q⟩ v, h₃]
     rfl
   · -- At a point `y` of the source of `Θ'`, `Θ'^* ω₁` is `χ^* ψ'^* ω₁` at the point of `V₀`
     -- that `y` is.
-    refine Θ'.mpullback_toDiffeomorphSourceTarget_liftOpens hU₀ hU₁ fun y hy ↦ ?_
+    refine Θ'.mpullback_toDiffeomorphSourceTarget_liftOpens hU₀ fun y hy ↦ ?_
     have hyχ : y ∈ χ'.source := by simpa [Θ'] using hy
     obtain ⟨w, hwy⟩ : ∃ w : V₀, (w : U₀) = y :=
-      ⟨⟨y, (χ.toPartialDiffeomorph_liftOpens_source hV₀ hV₁).subset hyχ⟩, rfl⟩
+      ⟨⟨y, (χ.toPartialDiffeomorph_liftOpens_source hV₀).subset hyχ⟩, rfl⟩
     have h := congrFun (congrArg Subtype.val hχ) w
     rw [SmoothForm.coe_mpullback_subtype_val_apply, SmoothForm.coe_mpullback_subtype_val_apply] at h
     rw [hΘ', mpullback_comp_at (χ'.mdifferentiableAt (by simp) hyχ)
         (ψ'.contMDiff.mdifferentiableAt (by simp)), ← hwy,
-      mpullback_liftOpens_apply_coe χ.toPartialDiffeomorph (by simp) hV₀ hV₁ _ (by simp)]
+      mpullback_liftOpens_apply_coe χ.toPartialDiffeomorph _ w]
     simp only [SmoothForm.coe_mpullback] at h
     rw [Diffeomorph.coe_toPartialDiffeomorph]
     exact h

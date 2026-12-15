@@ -842,18 +842,18 @@ theorem exists_mpullback_dehnTwist_sub_eq [IsManifold I ∞ M] {σ : SmoothTwoFo
   -- The chart `ι`, read as a partial diffeomorphism `e` of the ambient manifolds.
   have hUne : Nonempty U :=
     ⟨⟨_, hι.zeroSection_mem ⟨EuclideanSpace.single 0 1, by simp⟩⟩⟩
-  set e := ι.toPartialDiffeomorph.liftOpens hUne (hUne.map ι)
+  set e := ι.toPartialDiffeomorph.liftOpens hUne
   have hes : (U : Set (𝕋 n)) ⊆ e.source :=
-    (ι.toPartialDiffeomorph_liftOpens_source hUne (hUne.map ι)).symm.subset
-  have himage := ι.toPartialDiffeomorph.image_liftOpens hUne (hUne.map ι) hU
+    (ι.toPartialDiffeomorph_liftOpens_source hUne).symm.subset
+  have himage := ι.toPartialDiffeomorph.image_liftOpens hUne hU
   rw [Set.preimage_ofPred_eq] at himage
   simp only [Diffeomorph.coe_toPartialDiffeomorph] at himage
   -- `e^*θ` is `λ + dg` on `W`.
   have hα (z : 𝕋 n) (hz : z ∈ W) : TauCeti.mpullback (𝓣 n) I e θ.val z =
       (CotangentBundle.liouvilleForm (𝓡 n) (𝕊 n)).val z +
         mextDeriv (RoughForm.ofFunction (𝓣 n) g) z := by
-    have h1 := mpullback_liftOpens_apply_coe ι.toPartialDiffeomorph (by simp) hUne (hUne.map ι)
-      θ.val (x := ⟨z, hWU (subset_closure hz)⟩) (by simp)
+    have h1 := mpullback_liftOpens_apply_coe ι.toPartialDiffeomorph θ.val
+      ⟨z, hWU (subset_closure hz)⟩
     refine eq_add_of_sub_eq' ?_
     rw [hdg z hz, SmoothBundleForm.sub_apply, SmoothForm.coe_mpullback_subtype_val_apply,
       SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]
@@ -879,7 +879,7 @@ theorem exists_mpullback_dehnTwist_sub_eq [IsManifold I ∞ M] {σ : SmoothTwoFo
       TauCeti.mpullback (𝓣 n) I (dehnTwist ι hR hU ∘ e) θ.val z -
           TauCeti.mpullback (𝓣 n) I e θ.val z = mextDeriv (RoughForm.ofFunction (𝓣 n) k) z := by
     have hzU : z ∈ U := hWU (subset_closure hz)
-    have he (w : U) : e w = ι w := ι.toPartialDiffeomorph_liftOpens_apply_coe _ _ w
+    have he (w : U) : e w = ι w := ι.toPartialDiffeomorph_liftOpens_apply_coe _ w
     have hloc : dehnTwist ι hR hU ∘ e =ᶠ[𝓝 z] e ∘ τ := by
       filter_upwards [U.isOpen.mem_nhds hzU] with w hw
       rw [Function.comp_apply, Function.comp_apply, he ⟨w, hw⟩, dehnTwist_apply_val]

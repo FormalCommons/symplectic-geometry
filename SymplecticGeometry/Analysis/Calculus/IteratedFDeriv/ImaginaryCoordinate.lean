@@ -117,7 +117,7 @@ theorem exists_mul_norm_sq_le_of_nonneg_of_eq_zero {r : EuclideanSpace ℂ ι' �
       (Complex.I • ofRealCLM v) (Complex.I • ofRealCLM v)) :
     ∃ U ∈ 𝓝 z₀, ∃ c > 0, ∀ z ∈ U, c * ‖imCLM z‖ ^ 2 ≤ r z := by
   -- The proof works in the coordinates of `TauCeti.complexEuclideanEquivRealProd`.
-  simp only [EuclideanSpace.imCLM_apply] at hre hz₀re ⊢
+  simp only [EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd] at hre hz₀re ⊢
   set e := complexEuclideanEquivRealProd ι'
   have hI (v : EuclideanSpace ℝ ι') : Complex.I • ofRealCLM v = e.symm (0, v) := by
     simpa using ofRealCLM_add_I_smul 0 v

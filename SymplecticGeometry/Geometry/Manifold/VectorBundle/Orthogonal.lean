@@ -33,8 +33,9 @@ form, even where `V x` meets `V^β x`, and it holds when `V x` and `V^β x` meet
 particular when they are complementary, by the dimension count
 `LinearMap.BilinForm.finrank_add_finrank_orthogonal'`
 (`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`). By Tau Ceti's
-`LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate`, they meet only in `0`
-whenever every `β x` is nondegenerate on `V x`, reflexive or not.
+`LinearMap.BilinForm.restrict_separatingRight_iff_disjoint_orthogonal`, applied to the
+right-separating half of nondegeneracy, they meet only in `0` whenever every `β x` is
+nondegenerate on `V x`, reflexive or not.
 
 Near a point, with a `C^n` frame `D₁, …, D_r` of `V`, the subspace `V^β y` is the kernel of the
 pairings `w ↦ (β y (D j y) w)_j`, a `C^n` bundle map to the trivial bundle with fibre
@@ -290,8 +291,9 @@ Let `β` be a `C^n` field of bilinear forms on a `C^n` vector bundle `E` with fi
 model fibre `F`, and `V` a family of subspaces of the fibres with `C^n` local frames of size `r`, on
 which every `β x` is nondegenerate. Then the `β`-orthogonal of `V` has `C^n` local frames of size
 `finrank 𝕜 F - r`. No reflexivity is needed: nondegeneracy on `V x` makes `V x` meet its
-orthogonal only in `0` (`LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate`), so
-the two are complementary in every fibre. -/
+orthogonal only in `0` (`LinearMap.BilinForm.restrict_separatingRight_iff_disjoint_orthogonal`,
+applied to the right-separating half of nondegeneracy), so the two are complementary in every
+fibre. -/
 theorem orthogonal [FiniteDimensional 𝕜 F]
     (hV : HasLocalContMDiffSubbundleFrames IB n F (Fin r) V)
     (hβ : ContMDiff IB (IB.prod 𝓘(𝕜, F →L[𝕜] F →L[𝕜] 𝕜)) n
@@ -300,7 +302,7 @@ theorem orthogonal [FiniteDimensional 𝕜 F]
     HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
   hV.orthogonal_of_disjoint hβ fun x ↦
-    LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate (hnd x)
+    LinearMap.BilinForm.restrict_separatingRight_iff_disjoint_orthogonal.mp (hnd x).2
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 

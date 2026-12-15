@@ -148,7 +148,8 @@ theorem fderiv_taylorExtension_apply_real {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x' (fun _ ↦ y) := by
     funext x'
-    simp [taylorExtension_def, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply, e]
+    simp [taylorExtension_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
+      EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j hj ↦
     (((hf.differentiable_iteratedFDeriv (m := j) (by norm_cast; simp at hj; omega)) x).hasFDerivAt
       |>.continuousMultilinear_apply_const (fun _ ↦ y)).const_smul
@@ -178,7 +179,8 @@ theorem fderiv_taylorExtension_apply_imag {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x (fun _ ↦ y') := by
     funext y'
-    simp [taylorExtension_def, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply, e]
+    simp [taylorExtension_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
+      EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j _ ↦
     (HasFDerivAt.multilinear_comp (f := iteratedFDeriv ℝ j f x) (g := fun _ ↦ id)
       (fun _ ↦ hasFDerivAt_id y)).const_smul (Complex.I ^ j / (j.factorial : ℂ))
@@ -218,7 +220,8 @@ theorem fderiv_taylorExtension_ofReal {N : ℕ} (hN : 1 ≤ N) {f : EuclideanSpa
       rw [(iteratedFDeriv ℝ (k + 2) f x).map_coord_zero (1 : Fin (k + 2)) (by simp), smul_zero]
   ext z
   obtain ⟨⟨u, v⟩, rfl⟩ := e.symm.surjective z
-  rw [ContinuousLinearMap.complexExtension_apply_symm, EuclideanSpace.ofRealCLM_apply,
+  rw [ContinuousLinearMap.complexExtension_apply_symm,
+    EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm,
     show e.symm (u, v) = e.symm (u, 0) + e.symm (0, v) by rw [← map_add]; simp, map_add,
     fderiv_taylorExtension_apply_real hf, fderiv_taylorExtension_apply_imag hf,
     hsum _ _ (Nat.succ_pos N), hsum _ _ hN]
@@ -243,7 +246,8 @@ theorem fderiv_taylorExtension_comp_ofReal {N : ℕ} (hN : 1 ≤ N) {h : Euclide
     EuclideanSpace.ofRealCLM.fderiv]
   -- The derivative of `h ∘ ofReal` is that of `h` in the real directions.
   exact (ContinuousLinearMap.complexExtension_unique _ hI fun u ↦ by
-    rw [ContinuousLinearMap.comp_apply, EuclideanSpace.ofRealCLM_apply u]).symm
+    rw [ContinuousLinearMap.comp_apply,
+      EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm u]).symm
 
 /-- The conjugate Wirtinger derivative of the truncated Taylor extension of a `C^(N + 1)` map
 at `x + i y`, in a real direction `u`: only the term of order `N + 1` survives, and it is
@@ -277,7 +281,8 @@ theorem conjWirtingerDeriv_taylorExtension_apply {N : ℕ} {f : EuclideanSpace �
             (Fin.cons (EuclideanSpace.imCLM v) fun _ ↦ EuclideanSpace.imCLM z)) := by
   conv_lhs => rw [← EuclideanSpace.ofRealCLM_reCLM_add_I_smul v,
     ← EuclideanSpace.ofRealCLM_reCLM_add_I_smul z, EuclideanSpace.ofRealCLM_add_I_smul,
-    map_add, map_smulₛₗ, EuclideanSpace.ofRealCLM_apply, EuclideanSpace.ofRealCLM_apply,
+    map_add, map_smulₛₗ, EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm,
+    EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm,
     conjWirtingerDeriv_taylorExtension_apply_real hf,
     conjWirtingerDeriv_taylorExtension_apply_real hf]
   rw [Complex.conj_I, neg_smul, smul_comm Complex.I, ← sub_eq_add_neg, smul_sub]

@@ -289,7 +289,7 @@ theorem isIntegrable_of_forall_exists_isLocalDiffeomorphAt {G : Type*} [NormedAd
   obtain ⟨φ, s, J₀, hs, hφ, hJ⟩ := h x
   -- A partial diffeomorphism that agrees with `φ` on its source, inside `s`, is the chart.
   obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
-  obtain ⟨Φ, hxΦ, hΦt, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn ht hxt
+  obtain ⟨Φ, hxΦ, hΦt, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn (ht.mem_nhds hxt)
   refine ⟨Φ, J₀, hxΦ, fun y hy v ↦ ?_⟩
   have hd : mfderiv I 𝓘(ℝ, G) Φ y = mfderiv I 𝓘(ℝ, G) φ y :=
     Filter.EventuallyEq.mfderiv_eq <|
@@ -332,16 +332,15 @@ theorem IsIntegrable.exists_partialDiffeomorph_of_restrictOpen {U : Opens M}
       x ∈ ψ.source ∧ ψ.source ⊆ U ∧ ∀ y ∈ ψ.source, ∀ v : TangentSpace I y,
         mfderiv I 𝓘(ℝ, E) ψ y (J y v) = J₀ (mfderiv I 𝓘(ℝ, E) ψ y v) := by
   obtain ⟨Φ, J₀, hxΦ, hΦ⟩ := (J.restrictOpen U).isIntegrable_iff_mfderiv.1 hU ⟨x, hx⟩
-  obtain ⟨ψ, hxψ, hψU, -, hψt, hψs⟩ := Φ.exists_ambient_of_opens hxΦ
-  refine ⟨ψ, J₀, hxψ, hψU, fun y hy v ↦ ?_⟩
+  obtain ⟨ψ, hψsrc, -, hψΦ, -⟩ := Φ.exists_ambient_of_opens ⟨⟨x, hx⟩⟩
+  have hψU : ψ.source ⊆ U := by
+    rw [hψsrc]
+    exact Subtype.coe_image_subset _ _
+  refine ⟨ψ, J₀, hψsrc ▸ Set.mem_image_of_mem _ hxΦ, hψU, fun y hy v ↦ ?_⟩
   -- On the preimage of the source of `ψ` in `U`, `ψ` read on `U` is `Φ`.
   have hΦψ (z : U) (hz : (z : M) ∈ ψ.source) : z ∈ Φ.source ∧ Φ z = ψ z := by
-    have hzt := ψ.map_source hz
-    have hz' : (Φ.symm (ψ z) : M) = z := (hψs _ hzt).symm.trans (ψ.left_inv hz)
-    have hz'' : Φ.symm (ψ z) = z := Subtype.ext hz'
-    refine ⟨hz'' ▸ Φ.map_target (hψt hzt), ?_⟩
-    calc Φ z = Φ (Φ.symm (ψ z)) := by rw [hz'']
-      _ = ψ z := Φ.right_inv (hψt hzt)
+    rw [hψsrc, Subtype.val_injective.mem_set_image] at hz
+    exact ⟨hz, (hψΦ z).symm⟩
   set z : U := ⟨y, hψU hy⟩
   have hd (w : TangentSpace I y) : mfderiv I 𝓘(ℝ, E) ψ y w = mfderiv I 𝓘(ℝ, E) Φ z w := by
     have hev : mfderiv I 𝓘(ℝ, E) (Φ : U → E) z =

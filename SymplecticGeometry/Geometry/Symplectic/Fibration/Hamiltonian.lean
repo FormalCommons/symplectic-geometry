@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
-import SymplecticGeometry.Topology.Path
+import TauCeti.Topology.Path.Basic
 
 /-!
 # Hamiltonian connections and Hamiltonian fibrations

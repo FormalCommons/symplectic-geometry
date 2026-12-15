@@ -118,7 +118,7 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
       iteratedFDerivWithin_zero, hLx, iteratedFDerivWithin_of_isOpen j hU hxU] at h
     -- `ContinuousMultilinearMap.eq_zero_of_map_update_I_smul` is stated with
     -- `TauCeti.complexEuclideanEquivRealProd`.
-    simpa [L, ofRealCLM_apply] using congr($h.symm y)
+    simpa [L, ofRealCLM_eq_complexEuclideanEquivRealProd_symm] using congr($h.symm y)
 
 /-- Under the hypotheses of `iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le`, with
 `1 ≤ N`, the derivative of `D` vanishes at each real point of `U`. -/

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.LinearWid
 public import TauCeti.Geometry.Symplectic.WittExtension
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Sign
+import TauCeti.LinearAlgebra.SesquilinearForm.Separating
 
 /-!
 # Linear symplectic rigidity
@@ -213,7 +214,7 @@ private theorem one_le_abs_stdForm_adjointEquiv {Ψ : StdSpace ι ≃ₗ[ℝ] St
     rw [A.map_eq_zero_iff] at ha0
     simp [ha0] at hab
   obtain ⟨w, hw⟩ : ∃ w, stdForm ι (A a) w ≠ 0 :=
-    (stdForm ι).nondegenerate.exists_apply_ne_zero ha
+    (stdForm ι).nondegenerate.1.exists_apply_ne_zero ha
   set d := (stdForm ι (A a) w)⁻¹ • A.symm w
   have hd : stdForm ι (A a) (A d) = 1 := by
     simp only [d, map_smul, A.apply_symm_apply, smul_eq_mul]

@@ -50,8 +50,10 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
   zero.
 
 Along the way, `TauCeti.I_smul_complexEuclideanEquivRealProd_symm` says how multiplication by
-`i` acts on a point given by its real and imaginary parts. `EuclideanSpace.reCLM_apply`,
-`EuclideanSpace.imCLM_apply` and `EuclideanSpace.ofRealCLM_apply` identify Tau Ceti's maps
+`i` acts on a point given by its real and imaginary parts.
+`EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst`,
+`EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd` and
+`EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm` identify Tau Ceti's maps
 `EuclideanSpace.reCLM`, `EuclideanSpace.imCLM` and `EuclideanSpace.ofRealCLM` with the
 components of `TauCeti.complexEuclideanEquivRealProd` and of its inverse on `(x, 0)`.
 `TauCeti.mem_realSubspace_iff_imCLM_eq_zero` says that the points of Tau Ceti's
@@ -74,25 +76,25 @@ open TauCeti
 
 namespace EuclideanSpace
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*}
 
 /-- Tau Ceti's componentwise real part `EuclideanSpace.reCLM` is the first component of
 `TauCeti.complexEuclideanEquivRealProd`. -/
-theorem reCLM_apply (z : EuclideanSpace ℂ ι) :
+theorem reCLM_eq_complexEuclideanEquivRealProd_fst (z : EuclideanSpace ℂ ι) :
     reCLM z = (complexEuclideanEquivRealProd ι z).1 := by
   ext i
   simp
 
 /-- Tau Ceti's componentwise imaginary part `EuclideanSpace.imCLM` is the second component of
 `TauCeti.complexEuclideanEquivRealProd`. -/
-theorem imCLM_apply (z : EuclideanSpace ℂ ι) :
+theorem imCLM_eq_complexEuclideanEquivRealProd_snd (z : EuclideanSpace ℂ ι) :
     imCLM z = (complexEuclideanEquivRealProd ι z).2 := by
   ext i
   simp
 
 /-- Tau Ceti's embedding `EuclideanSpace.ofRealCLM` sends `x` to the point `x + i 0` of
 `TauCeti.complexEuclideanEquivRealProd`. -/
-theorem ofRealCLM_apply (x : EuclideanSpace ℝ ι) :
+theorem ofRealCLM_eq_complexEuclideanEquivRealProd_symm (x : EuclideanSpace ℝ ι) :
     ofRealCLM x = (complexEuclideanEquivRealProd ι).symm (x, 0) := by
   ext i
   simp
@@ -134,7 +136,8 @@ theorem complexExtensionOf_apply (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι 
     (z : EuclideanSpace ℂ ι) :
     complexExtensionOf ι J f z = f (complexEuclideanEquivRealProd ι z).1 +
       J (f (complexEuclideanEquivRealProd ι z).2) := by
-  simp [complexExtensionOf_def, EuclideanSpace.reCLM_apply, EuclideanSpace.imCLM_apply]
+  simp [complexExtensionOf_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
+    EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd]
 
 /-- The extension of `f` along `J` sends `x + i y` to `f x + J (f y)`. -/
 @[simp]
@@ -187,6 +190,7 @@ theorem complexExtension_apply_symm (f : EuclideanSpace ℝ ι →L[ℝ] F)
       f p.1 + Complex.I • f p.2 := by
   rw [complexExtension_apply, ContinuousLinearEquiv.apply_symm_apply]
 
+omit [Fintype ι] in
 /-- Multiplication by `i` on `ℂⁿ` sends `x + i y` to `-y + i x`. -/
 theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
     (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
@@ -196,6 +200,7 @@ theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
   simp
   linear_combination (↑(p.2.ofLp i) : ℂ) * Complex.I_sq
 
+omit [Fintype ι] in
 /-- A point of `ℂⁿ` lies in the real subspace `ℝⁿ` exactly when its imaginary part is `0`. -/
 theorem _root_.TauCeti.mem_realSubspace_iff_imCLM_eq_zero {z : EuclideanSpace ℂ ι} :
     z ∈ realSubspace ι ↔ EuclideanSpace.imCLM z = 0 := by
@@ -281,7 +286,7 @@ end ContinuousLinearMap
 
 namespace ContinuousMultilinearMap
 
-variable {ι : Type*} [Fintype ι] {κ : Type*} [Finite κ] [DecidableEq κ]
+variable {ι : Type*} [Finite ι] {κ : Type*} [Finite κ] [DecidableEq κ]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 /-- A real-multilinear map on `ℂⁿ` with values in a complex normed space that commutes with
@@ -295,6 +300,7 @@ theorem eq_zero_of_map_update_I_smul
     (hre : ∀ x : κ → EuclideanSpace ℝ ι,
       P (fun i ↦ (complexEuclideanEquivRealProd ι).symm (x i, 0)) = 0) :
     P = 0 := by
+  have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   set e := complexEuclideanEquivRealProd ι
   -- Induction on a set of arguments outside which all arguments are real.

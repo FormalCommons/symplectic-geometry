@@ -11,6 +11,7 @@ public import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
 import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Reduction
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import TauCeti.LinearAlgebra.SesquilinearForm.Orthogonal
 
 /-!
 # An explicit linear symplectic extension
