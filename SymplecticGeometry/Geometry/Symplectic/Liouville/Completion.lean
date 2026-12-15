@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import TauCeti.Geometry.Manifold.IsManifold.Basic
-import TauCeti.Geometry.Manifold.Boundary.Orientation
-import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -214,14 +212,8 @@ theorem contMDiffOn_collarFlow (h : IsStrongFilling σ U Y) :
 /-- At times in `(-ε, 0)` the lines of the collar map lie in the interior of `W`. -/
 theorem collarFlow_mem_interior (h : IsStrongFilling σ U Y) {s : ℝ}
     (hs : s ∈ Ioo (-h.collarWidth) 0) (x : (𝓡∂ (n + 1)).boundary W) :
-    h.collarFlow (s, x) ∈ (𝓡∂ (n + 1)).interior W := by
-  -- Run backwards, the line is an integral curve of the inward field `-Y`.
-  have hmem : Neg.neg ⁻¹' Ioc (-h.collarWidth) 0 ∈ 𝓝 (-s) :=
-    continuous_neg.continuousAt.preimage_mem_nhds (by
-      rw [neg_neg]; exact Filter.mem_of_superset (Ioo_mem_nhds hs.1 hs.2) Ioo_subset_Ioc_self)
-  simpa using (IsMIntegralCurveOn.comp_neg (h.isMIntegralCurveOn_collarFlow x))
-    |>.apply_mem_interior_of_isOutwardPointing_neg (nhdsWithin_le_nhds hmem)
-      fun _ hy ↦ by simpa using h.isOutwardPointingField.isOutwardPointing hy
+    h.collarFlow (s, x) ∈ (𝓡∂ (n + 1)).interior W :=
+  SmoothCollar.apply_mem_interior_of_forall_eq h.collarWidth_pos h.collar_apply hs x
 
 /-- The collar map sends `{0} × ∂W` to the boundary of `W`, so a point `q` whose image is an
 interior point of `W` has `q.1 ≠ 0`. -/

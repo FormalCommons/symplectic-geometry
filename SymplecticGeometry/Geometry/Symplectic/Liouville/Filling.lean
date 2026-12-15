@@ -273,26 +273,6 @@ open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace Fil
 
 variable [T2Space W]
 
-omit [T2Space W] in
-/-- At negative times the lines of `Φ` lie in `U` and in the interior of `W`. -/
-private theorem IsStrongFilling.mem_inter_interior_of_eq_collar (h : IsStrongFilling σ U Y)
-    {ε : ℝ} (hε : 0 < ε) {Φ : ℝ × (𝓡∂ (n + 1)).boundary W → W} {c : SmoothCollar n ∞ W}
-    (hΦY : ∀ x, IsMIntegralCurveOn (fun s ↦ Φ (s, x)) Y (Ioc (-ε) 0))
-    (hc : ∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1)) (hcU : range c ⊆ U)
-    {t : ℝ} (ht : t ∈ Ioo (-ε) 0) (x : (𝓡∂ (n + 1)).boundary W) :
-    Φ (t, x) ∈ U ∩ (𝓡∂ (n + 1)).interior W := by
-  -- Run backwards, the line is an integral curve of the inward field `-Y`.
-  have hmem : Neg.neg ⁻¹' Ioc (-ε) 0 ∈ 𝓝 (-t) :=
-    continuous_neg.continuousAt.preimage_mem_nhds (by
-      rw [neg_neg]; exact mem_of_superset (Ioo_mem_nhds ht.1 ht.2) Ioo_subset_Ioc_self)
-  have hin : Φ (t, x) ∈ (𝓡∂ (n + 1)).interior W := by
-    simpa using (hΦY x).comp_neg.apply_mem_interior_of_isOutwardPointing_neg
-      (nhdsWithin_le_nhds hmem) fun y hy ↦ by
-        simpa using h.isOutwardPointingField.isOutwardPointing hy
-  refine ⟨?_, hin⟩
-  rw [← SmoothCollar.apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self ht)]
-  exact hcU (mem_range_self _)
-
 /-- The pullback of `ι_Y σ` along `Φ`, at `(t, x)` with `t ∈ (-ε, 0)`, is `e^t` times its pullback
 to the boundary. By Liouville scaling, it is `e^(t - t₀)` times the pullback to the slice
 `Φ (t₀, ·)` for every `t₀ ∈ (-ε, 0)`; that pullback depends continuously on `t₀` up to `t₀ = 0`,
@@ -343,7 +323,8 @@ private theorem IsStrongFilling.mpullback_interiorₗ_apply_of_eq_collar
       h.isSymplectic.isClosed hY
       ((𝓡∂ (n + 1)).isOpen_interior one_ne_zero |> h.isOpen.inter) inter_subset_right
       (fun y hy ↦ h.mlieDerivForm_eq y hy.1)
-      (fun t ht x ↦ h.mem_inter_interior_of_eq_collar hε hΦY hc hcU ht x)
+      (fun t ht x ↦ ⟨hcU ⟨_, SmoothCollar.apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self ht) x⟩,
+        SmoothCollar.apply_mem_interior_of_forall_eq hε hc ht x⟩)
       (fun x ↦ (hΦY x).mono Ioo_subset_Ioc_self) (a := -ε) (b := 0)
       ⟨by linarith [ht₀.1], ht₀.2⟩ hΦ₀ ht x
     rw [← fieldSection_def] at hsc
@@ -422,7 +403,8 @@ theorem IsStrongFilling.exists_liouvilleCollar [CompactSpace ((𝓡∂ (n + 1)).
     simp
   · obtain ⟨t, x⟩ := p
     have ht : t ∈ Ioo (-ε) 0 := hp.1
-    have hΦU : Φ (t, x) ∈ U := (h.mem_inter_interior_of_eq_collar hε hΦY hc hcU ht x).1
+    have hΦU : Φ (t, x) ∈ U :=
+      hcU ⟨_, SmoothCollar.apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self ht) x⟩
     -- Cartan's formula: `σ = L_Y σ = d(ι_Y σ)` on `U`.
     have hcart : σ.val (Φ (t, x)) = mextDeriv β.val (Φ (t, x)) := by
       rw [← h.mlieDerivForm_eq _ hΦU, mlieDerivForm_eq_mextDeriv_interior_apply

@@ -721,7 +721,7 @@ In this order; each is blocked by the ones listed. All are parts of #480,
 | 2 | Liouville collars of hypersurfaces, first milestone | `Liouville/Collar.lean` | 1 | 300 |
 | 3 | Stable Hamiltonian structures: wedge criterion, Reeb field, invariance | `Contact/StableHamiltonian.lean` | — | 300 |
 | 4 | The stable Hamiltonian model and its converse, second milestone | `Contact/StableHamiltonian.lean` | 3 | 500 |
-| 5 | Outward fields near the boundary | none: Tau Ceti's `Boundary/Orientation.lean` | — | 500 |
+| 5 | Outward fields near the boundary | `Boundary/Charts.lean`; the rest is Tau Ceti's `Boundary/Orientation.lean` | — | 500 |
 | 6 | The collar along an outward field | `Boundary/Collar/Flow/Basic.lean` | 5 | 400 |
 | 7 | Strong fillings and their Liouville collar | `Liouville/Filling.lean` | 6 | 400 |
 | 8 | Attaching an end along a smooth collar | `Boundary/Collar/End.lean` | — | 600 |

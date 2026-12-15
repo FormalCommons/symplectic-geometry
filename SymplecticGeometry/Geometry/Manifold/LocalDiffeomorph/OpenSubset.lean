@@ -67,10 +67,9 @@ differential of the diffeomorphism itself (`Diffeomorph.mfderiv_subtype_apply`, 
 Tau Ceti reads a partial diffeomorphism `Φ` between open subsets `U` and `V` in the ambient
 manifolds as `PartialDiffeomorph.liftOpens`. The lift maps a subset `C` of `U` onto the image of
 `C` under `Φ` (`PartialDiffeomorph.image_liftOpens`). When `Φ` is a diffeomorphism
-between `U` and `V`, the lift has source `U` and target `V`, and takes the values of `Φ` on `U`
+between `U` and `V`, the lift has source `U` and target `V`
 (`Diffeomorph.toPartialDiffeomorph_liftOpens_source`,
-`Diffeomorph.toPartialDiffeomorph_liftOpens_target`,
-`Diffeomorph.toPartialDiffeomorph_liftOpens_apply_coe`). A diffeomorphism from `M` onto an open
+`Diffeomorph.toPartialDiffeomorph_liftOpens_target`). A diffeomorphism from `M` onto an open
 subset of `N`, followed by the inclusion, is a local diffeomorphism from `M` to `N`
 (`Diffeomorph.isLocalDiffeomorph_subtypeVal_comp`), by the first point above. So a map that
 agrees on an open subset `U` with a diffeomorphism from `U` onto an open subset is a local
@@ -104,10 +103,9 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   `V`, read as a partial diffeomorphism of the ambient manifolds, maps each subset of `U` onto its
   image under it.
 * `Diffeomorph.toPartialDiffeomorph_liftOpens_source`,
-  `Diffeomorph.toPartialDiffeomorph_liftOpens_target`,
-  `Diffeomorph.toPartialDiffeomorph_liftOpens_apply_coe`: a diffeomorphism between open subsets
+  `Diffeomorph.toPartialDiffeomorph_liftOpens_target`: a diffeomorphism between open subsets
   `U` and `V`, read as a partial diffeomorphism of the ambient manifolds, has source `U` and
-  target `V`, and agrees with the diffeomorphism on `U`.
+  target `V`.
 * `Diffeomorph.isLocalDiffeomorph_subtypeVal_comp`: a diffeomorphism onto an open subset,
   followed by the inclusion of that subset, is a local diffeomorphism.
 * `Diffeomorph.isLocalDiffeomorphAt_of_coe_eq`: a map that agrees on an open subset with a
@@ -324,12 +322,6 @@ diffeomorphism from `M` to `N`, has target `V`. -/
 theorem toPartialDiffeomorph_liftOpens_target :
     (Φ.toPartialDiffeomorph.liftOpens hU).target = V := by
   simp
-
-/-- A diffeomorphism `Φ` between open subsets `U` of `M` and `V` of `N`, read as a partial
-diffeomorphism from `M` to `N`, takes the values of `Φ` on `U`. -/
-theorem toPartialDiffeomorph_liftOpens_apply_coe (x : U) :
-    Φ.toPartialDiffeomorph.liftOpens hU x = Φ x := by
-  rw [PartialDiffeomorph.liftOpens_apply_coe, coe_toPartialDiffeomorph]
 
 /-- A diffeomorphism `Ψ` from `M` onto an open subset `V` of `N`, followed by the inclusion of `V`,
 is a `C^n` local diffeomorphism from `M` to `N`. -/
