@@ -170,7 +170,6 @@ Further choices:
 | `Geometry/Manifold/Strip.lean` | the slice maps of the strip as smooth maps, their differential, and slices of two-forms | 4 |
 | `Geometry/Manifold/SmoothEmbedding/Basic.lean` | the right slice `x ↦ (c, x)` of a product as a smooth embedding, beside Tau Ceti's file of that path | 4 |
 | `Geometry/Manifold/Boundary/Charts.lean` | boundary points in the extended charts of the half-space model; outward vectors are not tangent to the boundary | 5 |
-| `Geometry/Manifold/Boundary/Collar/Flow/Local.lean` | integral curves of an outward field are in the interior at times from which they run forward | 5 |
 | `Geometry/Manifold/Boundary/Collar/Flow/Basic.lean` | the collar of a compact boundary along an outward field | 6 |
 | `Topology/Compactness/SigmaCompact.lean` | σ-compact open neighbourhoods of a compact set in a locally compact space (`IsCompact.exists_isOpen_isSigmaCompact_subset`); used in `Flow/Basic.lean` | — |
 | `Geometry/Manifold/Boundary/Collar/Opens.lean` | the diffeomorphism `∂V ≃ ∂W` for an open `V ⊇ ∂W` (`SymplecticGeometry.diffeomorphBoundaryOpens`), and a collar of `∂V` as one of `∂W` (`TauCeti.SmoothCollar.ofOpens`); used in `Flow/Basic.lean` | — |
@@ -410,20 +409,6 @@ Issue 4, in `TauCeti.SmoothForm`:
 
 Expected size: 300 lines for issue 3, 500 for issue 4.
 
-### `Geometry/Manifold/Boundary/Collar/Flow/Local.lean`
-
-For `W` as in *Decisions* (no compactness) and a field `Y` pointing outward
-along the boundary, the backward curves of `Y` from the boundary are Tau
-Ceti's (see `Flow/Basic.lean`). This file adds:
-
-- `IsMIntegralCurveOn.mem_interior_of_isOutwardPointing`: an integral curve
-  of `Y` on `s` is in the interior of `W` at each time `t` with
-  `s ∈ 𝓝[≥] t`, since a curve running forward from a boundary point has no
-  outward velocity there (Tau Ceti's
-  `TauCeti.not_isOutwardPointing_curveVelocityWithin_Ici`).
-
-Expected size: 500 lines.
-
 ### `Geometry/Manifold/Boundary/Collar/Flow/Basic.lean`
 
 In `TauCeti.SmoothCollar`, for `W` with `[CompactSpace ↥((𝓡∂ (n + 1)).boundary W)]`
@@ -625,7 +610,7 @@ Expected size: 300 lines.
 ## What the part uses
 
 - *Smooth families*: `Geometry/Manifold/LocalDiffeomorph/Basic.lean`, in
-  `Collar/Flow/Local.lean` and `Collar/Flow/Basic.lean`
+  `Collar/Flow/Basic.lean`
   (`SymplecticGeometry.isLocalDiffeomorph_id`).
 - *Smooth families*: `Geometry/Manifold/LocalDiffeomorph/OpenSubset.lean`
   (`IsLocalDiffeomorphAt.subtypeVal_comp_iff`,
@@ -736,7 +721,7 @@ In this order; each is blocked by the ones listed. All are parts of #480,
 | 2 | Liouville collars of hypersurfaces, first milestone | `Liouville/Collar.lean` | 1 | 300 |
 | 3 | Stable Hamiltonian structures: wedge criterion, Reeb field, invariance | `Contact/StableHamiltonian.lean` | — | 300 |
 | 4 | The stable Hamiltonian model and its converse, second milestone | `Contact/StableHamiltonian.lean` | 3 | 500 |
-| 5 | Outward fields near the boundary | `Boundary/Collar/Flow/Local.lean` | — | 500 |
+| 5 | Outward fields near the boundary | `Boundary/Charts.lean`; the rest is Tau Ceti's `Boundary/Orientation.lean` | — | 500 |
 | 6 | The collar along an outward field | `Boundary/Collar/Flow/Basic.lean` | 5 | 400 |
 | 7 | Strong fillings and their Liouville collar | `Liouville/Filling.lean` | 6 | 400 |
 | 8 | Attaching an end along a smooth collar | `Boundary/Collar/End.lean` | — | 600 |
