@@ -1388,10 +1388,9 @@ it into issues; the overview fixes its folders and its dependencies.
 
 ### 11. Siegel upper half space
 
-- **Files:** `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean` (the space
-  $\mathcal{S}_n$ of complex symmetric matrices with positive definite
-  imaginary part as an open subset of the symmetric matrices, and for $n=1$
-  its homeomorphism with `UpperHalfPlane`), `.../Action.lean` (for $n=1$,
+- **Files:** `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean` (the
+  `Inhabited` instance of $\mathcal{S}_n$, and for $n=1$ its homeomorphism
+  with `UpperHalfPlane`), `.../Action.lean` (for $n=1$,
   the action of $\mathrm{Sp}(2)$ against Mathlib's action of `SL(2, ℝ)`),
   `.../ComplexStructure.lean` (the equivariant bijection with the compatible
   complex structures on `StdSpace (Fin n)` and its explicit formula). The
