@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Manifold.ConnectedSum.Prime
 public import TauCeti.Geometry.Manifold.ConnectedSum.Topology
+public import TauCeti.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Range
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Analysis.Normed.Module.Ball
@@ -322,7 +323,7 @@ coordinate balls `TauCeti.sphereBall v ∘ OpenPartialHomeomorph.univBall (j •
 these discs are pairwise disjoint, and Tau Ceti's ball `sphereBall v` is injective with range the
 complement of `v`. -/
 def sphere : ClosedSurfaceData 0 :=
-  haveI := Fact.mk (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 + 1))
+  haveI := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
   { carrier := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
     ball j := TauCeti.sphereBall spherePoint ∘ univBall (j • EuclideanSpace.single 0 1) (1 / 2)
     isOpenEmbedding_ball _ := (isOpenEmbedding_sphereBall _).comp
@@ -587,7 +588,7 @@ theorem coe_zeroDiffeomorph_basePoint :
 `v = (1, 0, 0)` and `e = (1, 0)`. -/
 @[simp]
 theorem zeroDiffeomorph_ball (j : ℕ) (w : EuclideanSpace ℝ (Fin 2)) :
-    haveI := Fact.mk (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 + 1))
+    haveI := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
     zeroDiffeomorph (ball 0 j w) = TauCeti.sphereBall (zeroDiffeomorph (basePoint 0))
       (univBall (j • EuclideanSpace.single 0 1) (1 / 2) w) :=
   (rfl)
