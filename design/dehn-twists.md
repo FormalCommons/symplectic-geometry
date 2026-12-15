@@ -111,7 +111,8 @@ theorem on even functions (Tau Ceti's `ContDiff.comp_norm`,
 near `0`), the uniqueness of Lagrangian neighbourhoods up to isotopy
 (Tau Ceti's `zeroSectionRescale`, `Topology/Homotopy/Isotopy/Linearization.lean`,
 is its topological rescaling step for product bundles), or the smoothing
-of a continuous path in `TauCeti.Diff`. The part adds, in order of
+of a continuous path in `TauCeti.Diff` of a manifold other than a sphere.
+The part adds, in order of
 dependence:
 
 1. Whitney's theorem for smooth even and odd functions;
@@ -164,13 +165,13 @@ dependence:
   to a symplectic isotopy of a neighbourhood. A smooth isotopy gives a path
   in the weak Whitney topology (`TauCeti.Diffeotopy.toPath`,
   `Diffeotopy/Path.lean`), so each class of the path reading is a union of
-  classes here. The two readings agree: Tau Ceti's
-  `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
-  (`Diffeomorphism/Sphere/LocalIsotopy.lean`) says that two diffeomorphisms
+  classes here. The two readings agree, by
+  `SymplecticGeometry.framingRel_iff_exists_joined` (`Framing.lean`), from
+  Tau Ceti's `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
+  (`Diffeomorphism/Sphere/LocalIsotopy.lean`): two diffeomorphisms
   of the sphere are joined by a path exactly when they differ by the final
-  diffeomorphism of a diffeotopy. No declaration states the relation of the
-  path reading, so the theorem for it, which would follow from the one here
-  with no further work on twists, is not stated.
+  diffeomorphism of a diffeotopy. So the theorem here also gives invariance
+  under the path reading.
 - **Uniqueness of Lagrangian neighbourhoods.** The page's route needs it
   for the zero section of `T*Sⁿ` only, and the proof works for every `T*L`.
   Let $U\subseteq T^*L$ be open and contain the zero section, and let
