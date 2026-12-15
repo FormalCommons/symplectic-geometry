@@ -300,7 +300,7 @@ theorem orthogonal [FiniteDimensional 𝕜 F]
     HasLocalContMDiffSubbundleFrames IB n F (Fin (finrank 𝕜 F - r))
       fun x ↦ LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂ (V x) :=
   hV.orthogonal_of_disjoint hβ fun x ↦
-    LinearMap.BilinForm.disjoint_orthogonal_of_restrict_nondegenerate (hnd x)
+    LinearMap.BilinForm.restrict_separatingRight_iff_disjoint_orthogonal.mp (hnd x).2
 
 variable [IsRCLikeNormedField 𝕜] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul 𝕜 (E x)]
 

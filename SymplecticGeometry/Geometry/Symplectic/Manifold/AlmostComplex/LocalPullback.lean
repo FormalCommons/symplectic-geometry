@@ -440,7 +440,7 @@ theorem IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt {x 
     ∃ Φ : PartialDiffeomorph I I' X Y ∞, x ∈ Φ.source ∧ Φ.source ⊆ U ∧ EqOn φ Φ Φ.source ∧
       ∀ y ∈ Φ.source, IsPseudoholomorphicAt J₀ J Φ y := by
   obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (inter_mem hU hJ)
-  obtain ⟨Φ, hxΦ, hΦW, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn hWo hxW
+  obtain ⟨Φ, hxΦ, hΦW, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn (hWo.mem_nhds hxW)
   refine ⟨Φ, hxΦ, fun y hy ↦ (hWsub (hΦW hy)).1, hφΦ, fun y hy ↦ ?_⟩
   exact (hWsub (hΦW hy)).2.congr_of_eventuallyEq
     (eventuallyEq_of_mem (Φ.open_source.mem_nhds hy) hφΦ).symm

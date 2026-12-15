@@ -662,7 +662,6 @@ def modelChart :
     (GluedAlong.rangeInrDiffeomorph
       (GluedAlong.isCompatible_glueData (gluingDiffeomorphSymm hψ hl hε))).toPartialDiffeomorph
     ⟨⟨_, GluedAlong.inr_mem_rangeInr _ (zeroSectionOpenNbhd hε (Classical.arbitrary _))⟩⟩
-    ⟨zeroSectionOpenNbhd hε (Classical.arbitrary _)⟩
 
 /-- The source of the model chart is the image of `inr`. -/
 theorem modelChart_source :
@@ -706,7 +705,7 @@ theorem divisor_mem_modelChart_source (q : ℙ ℂ (Fin (n + 1) → ℂ)) :
 theorem isSymplecticMapOn_modelChart :
     (form hψ hl hε).IsSymplecticMapOn (blowupForm n l) (modelChart hψ hl hε)
       (modelChart hψ hl hε).source := by
-  refine Diffeomorph.isSymplecticMapOn_toPartialDiffeomorph_liftOpens _ _ _ ?_
+  refine Diffeomorph.isSymplecticMapOn_toPartialDiffeomorph_liftOpens _ _ ?_
   rw [← SmoothTwoForm.isSymplectomorphism_iff_mpullback_eq,
     ← SmoothTwoForm.isSymplectomorphism_symm_iff (by simp),
     SmoothTwoForm.isSymplectomorphism_iff_mpullback_eq,

@@ -290,14 +290,14 @@ variable {U : Opens M}
 /-- A partial diffeomorphism `Ψ` between open subsets `U` of `M` and `V` of `N`, read as a partial
 diffeomorphism from `M` to `N`, maps a subset `C` of `U` onto the image of `C` under `Ψ`. -/
 theorem image_liftOpens {V : Opens N} (Ψ : PartialDiffeomorph I J U V n) (hU : Nonempty U)
-    (hV : Nonempty V) {C : Set M} (hC : C ⊆ U) :
-    Ψ.liftOpens hU hV '' C = (fun x : U ↦ (Ψ x : N)) '' (Subtype.val ⁻¹' C) := by
+    {C : Set M} (hC : C ⊆ U) :
+    Ψ.liftOpens hU '' C = (fun x : U ↦ (Ψ x : N)) '' (Subtype.val ⁻¹' C) := by
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, hC hx⟩, hx, (Ψ.liftOpens_apply_coe hU hV _).symm⟩
+    exact ⟨⟨x, hC hx⟩, hx, (Ψ.liftOpens_apply_coe _).symm⟩
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, Ψ.liftOpens_apply_coe hU hV x⟩
+    exact ⟨x, hx, Ψ.liftOpens_apply_coe x⟩
 
 end LiftOpens
 
@@ -311,24 +311,24 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
   {J : ModelWithCorners 𝕜 F G} {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
-  {U : Opens M} {V : Opens N} (Φ : U ≃ₘ^n⟮I, J⟯ V) (hU : Nonempty U) (hV : Nonempty V)
+  {U : Opens M} {V : Opens N} (Φ : U ≃ₘ^n⟮I, J⟯ V) (hU : Nonempty U)
 
 /-- A diffeomorphism `Φ` between open subsets `U` of `M` and `V` of `N`, read as a partial
 diffeomorphism from `M` to `N`, has source `U`. -/
 theorem toPartialDiffeomorph_liftOpens_source :
-    (Φ.toPartialDiffeomorph.liftOpens hU hV).source = U := by
+    (Φ.toPartialDiffeomorph.liftOpens hU).source = U := by
   simp
 
 /-- A diffeomorphism `Φ` between open subsets `U` of `M` and `V` of `N`, read as a partial
 diffeomorphism from `M` to `N`, has target `V`. -/
 theorem toPartialDiffeomorph_liftOpens_target :
-    (Φ.toPartialDiffeomorph.liftOpens hU hV).target = V := by
+    (Φ.toPartialDiffeomorph.liftOpens hU).target = V := by
   simp
 
 /-- A diffeomorphism `Φ` between open subsets `U` of `M` and `V` of `N`, read as a partial
 diffeomorphism from `M` to `N`, takes the values of `Φ` on `U`. -/
 theorem toPartialDiffeomorph_liftOpens_apply_coe (x : U) :
-    Φ.toPartialDiffeomorph.liftOpens hU hV x = Φ x := by
+    Φ.toPartialDiffeomorph.liftOpens hU x = Φ x := by
   rw [PartialDiffeomorph.liftOpens_apply_coe, coe_toPartialDiffeomorph]
 
 /-- A diffeomorphism `Ψ` from `M` onto an open subset `V` of `N`, followed by the inclusion of `V`,

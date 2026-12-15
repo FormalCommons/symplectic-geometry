@@ -715,17 +715,17 @@ and its target. If, at every point of the source of `Φ`, `Φ` pulls the restric
 on `M'` to `V` back to the value of a form `τ` on `M`, then `φ` pulls the restriction of `σ` to
 the target of `φ` back to the restriction of `τ` to the source of `φ`. -/
 theorem mpullback_toDiffeomorphSourceTarget_liftOpens {U : Opens M} {V : Opens M'}
-    (Φ : PartialDiffeomorph I I' U V ∞) (hU : Nonempty U) (hV : Nonempty V)
+    (Φ : PartialDiffeomorph I I' U V ∞) (hU : Nonempty U)
     {σ : TauCeti.SmoothForm I' M' F k} {τ : TauCeti.SmoothForm I M F k}
     (h : ∀ x ∈ Φ.source, TauCeti.mpullback I I' Φ
       (TauCeti.mpullback I' I' (Subtype.val : V → M') σ.val) x = τ.val x) :
-    TauCeti.SmoothForm.mpullback (Φ.liftOpens hU hV).toDiffeomorphSourceTarget
-        (Φ.liftOpens hU hV).toDiffeomorphSourceTarget.contMDiff
+    TauCeti.SmoothForm.mpullback (Φ.liftOpens hU).toDiffeomorphSourceTarget
+        (Φ.liftOpens hU).toDiffeomorphSourceTarget.contMDiff
         (TauCeti.SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) =
       TauCeti.SmoothForm.mpullback Subtype.val contMDiff_subtypeVal τ := by
   refine (TauCeti.SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff _).2 fun z hz ↦ ?_
-  obtain ⟨y, hy, rfl⟩ : z ∈ Subtype.val '' Φ.source := Φ.liftOpens_source hU hV ▸ hz
-  rw [TauCeti.mpullback_liftOpens_apply_coe Φ (by simp) hU hV _ hy, h y hy]
+  obtain ⟨y, hy, rfl⟩ : z ∈ Subtype.val '' Φ.source := Φ.liftOpens_source hU ▸ hz
+  rw [TauCeti.mpullback_liftOpens_apply_coe Φ _ y, h y hy]
 
 /-- **Push-forward along a partial diffeomorphism, glued with a global form.** Let `Φ` be a
 partial diffeomorphism from `M` to `M'`, and `C` a closed subset of `M'` inside the target of

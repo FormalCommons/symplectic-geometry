@@ -289,7 +289,7 @@ theorem isIntegrable_of_forall_exists_isLocalDiffeomorphAt {G : Type*} [NormedAd
   obtain ⟨φ, s, J₀, hs, hφ, hJ⟩ := h x
   -- A partial diffeomorphism that agrees with `φ` on its source, inside `s`, is the chart.
   obtain ⟨t, hts, ht, hxt⟩ := mem_nhds_iff.1 hs
-  obtain ⟨Φ, hxΦ, hΦt, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn ht hxt
+  obtain ⟨Φ, hxΦ, hΦt, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn (ht.mem_nhds hxt)
   refine ⟨Φ, J₀, hxΦ, fun y hy v ↦ ?_⟩
   have hd : mfderiv I 𝓘(ℝ, G) Φ y = mfderiv I 𝓘(ℝ, G) φ y :=
     Filter.EventuallyEq.mfderiv_eq <|

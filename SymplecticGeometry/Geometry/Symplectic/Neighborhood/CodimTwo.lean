@@ -262,7 +262,6 @@ theorem HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two [
     exists_symplectomorphism_opens_of_finrank_eq_two hσ₀ hσ₁ h₀ h₁ φ hφ hn hP₀ hP₁ h2 Φ hΦ hΦσ
   obtain ⟨q₀⟩ := ‹Nonempty Q₀›
   have hU₀ : Nonempty U₀ := ⟨⟨f₀ q₀, (hψ q₀).1⟩⟩
-  have hU₁ : Nonempty U₁ := ⟨ψ ⟨f₀ q₀, (hψ q₀).1⟩⟩
   -- `U₁` is an open set containing the image of `f₁`, so it contains some `s i`.
   obtain ⟨i, hi, hiU⟩ := hs.mem_iff.1 <| U₁.isOpen.mem_nhdsSet.2 <| by
     rintro _ ⟨q, rfl⟩
@@ -271,22 +270,22 @@ theorem HasSymplecticTangentImages.exists_partialDiffeomorph_of_finrank_eq_two [
     exact (ψ ⟨_, h⟩).property
   -- Read `ψ` as a partial diffeomorphism from `M₀` to `M₁`, and restrict it to the preimage of
   -- `s i`.
-  let Ψ₀ := ψ.toPartialDiffeomorph.liftOpens hU₀ hU₁
+  let Ψ₀ := ψ.toPartialDiffeomorph.liftOpens hU₀
   have hs' : IsOpen (Ψ₀.source ∩ Ψ₀ ⁻¹' s i) :=
     Ψ₀.isOpen_inter_preimage (hso i hi)
   refine ⟨c, hcs, hc0, hc, i, hi, Ψ₀.restrOpen _ hs', ?_, fun q ↦ ?_,
     Ψ₀.isSymplecticMapOn_restrOpen
-      (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hU₁ hψσ) hs'⟩
+      (ψ.isSymplecticMapOn_toPartialDiffeomorph_liftOpens hU₀ hψσ) hs'⟩
   · refine Ψ₀.restrOpen_target_eq_of_subset (fun y hy ↦ ?_) hs'
     rw [ψ.toPartialDiffeomorph_liftOpens_target]
     exact hiU hy
   obtain ⟨h, hq, hdψ, hψΦ⟩ := hψ q
   have hΨ₀ : Ψ₀ (f₀ q) = f₁ (φ q) :=
-    (ψ.toPartialDiffeomorph_liftOpens_apply_coe hU₀ hU₁ ⟨f₀ q, h⟩).trans hq
+    (ψ.toPartialDiffeomorph_liftOpens_apply_coe hU₀ ⟨f₀ q, h⟩).trans hq
   have hd (v : TangentSpace I₀ (f₀ q)) :
       mfderiv I₀ I₁ Ψ₀ (f₀ q) v = mfderiv I₀ I₁ ψ ⟨f₀ q, h⟩ v := by
     rw [← Diffeomorph.coe_toPartialDiffeomorph]
-    exact ψ.toPartialDiffeomorph.mfderiv_liftOpens_apply_coe hU₀ hU₁ ⟨f₀ q, h⟩ v
+    exact ψ.toPartialDiffeomorph.mfderiv_liftOpens_apply_coe ⟨f₀ q, h⟩ v
   have hsrc : f₀ q ∈ Ψ₀.source := by
     rw [ψ.toPartialDiffeomorph_liftOpens_source]
     exact h

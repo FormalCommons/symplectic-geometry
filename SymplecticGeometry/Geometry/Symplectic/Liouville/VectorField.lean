@@ -254,7 +254,8 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
   -- where `ψ^* σ = σ'`, read as a diffeomorphism `D` from its source onto its target.
   obtain ⟨T, hTσ, hT, hpT⟩ := eventually_nhds_iff.1 hσ'
   obtain ⟨Φ, hpΦ, hΦT, hψΦ⟩ :=
-    hψ.exists_partialDiffeomorph_eqOn (U.isOpen.isOpenMap_subtypeVal T hT) ⟨_, hpT, rfl⟩
+    hψ.exists_partialDiffeomorph_eqOn
+      ((U.isOpen.isOpenMap_subtypeVal T hT).mem_nhds ⟨_, hpT, rfl⟩)
   set U₀ : Opens M := ⟨Φ.source, Φ.open_source⟩
   set U₁ : Opens M' := ⟨Φ.target, Φ.open_target⟩
   have hU₀ : U₀ ≤ U := fun x hx ↦ Subtype.coe_image_subset _ _ (hΦT hx)

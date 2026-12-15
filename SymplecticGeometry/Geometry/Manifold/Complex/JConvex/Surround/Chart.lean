@@ -331,7 +331,7 @@ theorem norm_imCLM_sumEquivProd_symm_le
     ‖EuclideanSpace.imCLM (EuclideanSpace.sumEquivProd.symm p)‖ ≤ √(shape p).2 := by
   refine Real.le_sqrt_of_sq_le ?_
   rw [EuclideanSpace.norm_sq_eq, Fintype.sum_sum_type, shape_snd, EuclideanSpace.norm_sq_eq]
-  simp only [EuclideanSpace.ofLp_imCLM, EuclideanSpace.sumEquivProd_symm_apply_inl,
+  simp only [EuclideanSpace.imCLM_apply, EuclideanSpace.sumEquivProd_symm_apply_inl,
     EuclideanSpace.sumEquivProd_symm_apply_inr, Real.norm_eq_abs, sq_abs]
   refine add_le_add le_rfl (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [sq, ← Complex.normSq_eq_norm_sq]

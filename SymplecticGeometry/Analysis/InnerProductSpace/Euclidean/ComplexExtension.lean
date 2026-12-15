@@ -76,7 +76,7 @@ open TauCeti
 
 namespace EuclideanSpace
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*}
 
 /-- Tau Ceti's componentwise real part `EuclideanSpace.reCLM` is the first component of
 `TauCeti.complexEuclideanEquivRealProd`. -/
@@ -190,6 +190,7 @@ theorem complexExtension_apply_symm (f : EuclideanSpace ℝ ι →L[ℝ] F)
       f p.1 + Complex.I • f p.2 := by
   rw [complexExtension_apply, ContinuousLinearEquiv.apply_symm_apply]
 
+omit [Fintype ι] in
 /-- Multiplication by `i` on `ℂⁿ` sends `x + i y` to `-y + i x`. -/
 theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
     (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
@@ -199,6 +200,7 @@ theorem _root_.TauCeti.I_smul_complexEuclideanEquivRealProd_symm
   simp
   linear_combination (↑(p.2.ofLp i) : ℂ) * Complex.I_sq
 
+omit [Fintype ι] in
 /-- A point of `ℂⁿ` lies in the real subspace `ℝⁿ` exactly when its imaginary part is `0`. -/
 theorem _root_.TauCeti.mem_realSubspace_iff_imCLM_eq_zero {z : EuclideanSpace ℂ ι} :
     z ∈ realSubspace ι ↔ EuclideanSpace.imCLM z = 0 := by
@@ -284,7 +286,7 @@ end ContinuousLinearMap
 
 namespace ContinuousMultilinearMap
 
-variable {ι : Type*} [Fintype ι] {κ : Type*} [Finite κ] [DecidableEq κ]
+variable {ι : Type*} [Finite ι] {κ : Type*} [Finite κ] [DecidableEq κ]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 /-- A real-multilinear map on `ℂⁿ` with values in a complex normed space that commutes with
@@ -298,6 +300,7 @@ theorem eq_zero_of_map_update_I_smul
     (hre : ∀ x : κ → EuclideanSpace ℝ ι,
       P (fun i ↦ (complexEuclideanEquivRealProd ι).symm (x i, 0)) = 0) :
     P = 0 := by
+  have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   set e := complexEuclideanEquivRealProd ι
   -- Induction on a set of arguments outside which all arguments are real.

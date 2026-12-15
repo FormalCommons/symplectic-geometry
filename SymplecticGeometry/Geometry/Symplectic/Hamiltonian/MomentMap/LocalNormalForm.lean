@@ -210,7 +210,7 @@ theorem exists_partialDiffeomorph_momentNormSq_eq_eval (hσc : σ.IsClosed)
     ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪
     D.proj𝔨).contMDiff
   -- Tau Ceti's local normal form: `Φ` from a neighbourhood of `x` into `Y`, with `μ_Y ∘ Φ = μ`.
-  obtain ⟨Φ, hxΦ, hΦx, -, -, hΦμ⟩ := exists_partialDiffeomorph_balancedProductInducedMomentMap_eq
+  obtain ⟨Φ, hxΦ, hΦx, -, -, -, hΦμ⟩ := exists_partialDiffeomorph_balancedProductInducedMomentMap_eq
     (hf := hf) (hfK := D.localModelMap_smul) (hσK := D.mpullback_smul_localModelForm)
     (hμ := D.isMomentMap_localModelForm) hσc hσG hμ (hσ.nondegenerate_bilinFormAt x) rfl hK hj
     hP𝔮 hC hjν e he he𝔪 he𝔮 heK

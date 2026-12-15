@@ -66,7 +66,7 @@ theorem IsLocalDiffeomorphAt.restrict_unitInterval {n : WithTop ℕ∞} {g : ℝ
     (hg : IsLocalDiffeomorphAt (𝓘(ℝ).prod I) (𝓘(ℝ).prod J) n (fun q ↦ (q.1, g q)) ((t : ℝ), x)) :
     IsLocalDiffeomorphAt ((𝓡∂ 1).prod I) ((𝓡∂ 1).prod J) n
       (fun p : unitInterval × M ↦ (p.1, g ((p.1 : ℝ), p.2))) (t, x) := by
-  obtain ⟨Φ, hΦ, -, hgΦ⟩ := hg.exists_partialDiffeomorph_eqOn isOpen_univ (mem_univ _)
+  obtain ⟨Φ, hΦ, -, hgΦ⟩ := hg.exists_partialDiffeomorph_eqOn Filter.univ_mem
   -- The inverse of `Φ` preserves the time.
   have hfst {q : ℝ × N} (hq : q ∈ Φ.target) : (Φ.symm q).1 = q.1 :=
     Φ.toOpenPartialHomeomorph.fst_symm_of_fst_eq (fun p hp ↦ congrArg Prod.fst (hgΦ hp).symm) hq
