@@ -1503,8 +1503,8 @@ it into issues; the overview fixes its folders and its dependencies.
     (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
     `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
     and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
-    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`,
-    which the single chart of the manifold structure needs; and
+    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`;
+    and
     `homeomorphUpperHalfPlane :
     SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
     is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
