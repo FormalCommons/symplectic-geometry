@@ -4007,7 +4007,7 @@ For §7.2 of `atlas/constructing-symplectic-manifolds.md`.
 
 For §7.3 of `atlas/constructing-symplectic-manifolds.md`.
 
-- **Files:** in `Geometry/Symplectic/HPrinciple/`: `HandleCore.lean`
+- **Files:** in `Geometry/Symplectic/HPrinciple/`: `HandleCore/Basic.lean`
   (Lemma 7.3.2: relative extension of exact nondegenerate forms over a
   handle core of dimension $m<2n$, for compact families of parameters,
   with the attaching collars and uniform cut-offs as the page asks) and
@@ -4121,7 +4121,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 - **Files:** in `Geometry/Symplectic/Lefschetz/`: `Basic.lean` (symplectic
   Lefschetz pencils and fibrations over $\mathbb CP^1$, with the local model
-  $z_1^2+z_2^2$) and `Pencil.lean` (Theorem 7.4.12: the fibration on the
+  $z_1^2+z_2^2$) and `Pencil/Basic.lean` (Theorem 7.4.12: the fibration on the
   blowup at the $mk^2$ base points and the number of singular fibres, from
   the files that `design/lefschetz-pencils.md` adds for the pencil as the
   quotient of two asymptotically holomorphic sections, its base points, the
@@ -4464,7 +4464,7 @@ existing inputs.
 | *Fundamental group after summing with the rational elliptic surface* | *Symplectic sums* (`RationalEllipticSurface/Basic.lean`, `FundamentalGroup.lean`). Existing input: `TauCeti.isPushout_fundamentalGroup`. |
 | *Gompf's realization of finitely presented groups* | *Symplectic sums* (`FinitelyPresented.lean`). Existing input: `Group.IsFinitelyPresented.exists_mulEquiv_presentedGroup`. |
 | *Gromov's h-principle for symplectic forms on open manifolds* | *Symplectic h-principle* (`OpenManifold.lean`, `Parametric.lean`). Existing input: `TauCeti.exists_isMorse_isProperMap_bddBelow`. |
-| *Relative extension of exact symplectic forms over a handle core* | *Symplectic h-principle* (`HandleCore.lean`). |
+| *Relative extension of exact symplectic forms over a handle core* | *Symplectic h-principle* (`HandleCore/Basic.lean`). |
 | *Donaldson's symplectic hypersurface theorem* | *Asymptotically holomorphic sections* (`Hypersurface.lean`). |
 | *Symplectic zero set criterion for a line bundle section* | *Asymptotically holomorphic sections* (`ZeroSet.lean`), with *Poincaré duals of submanifolds*. |
 | *Asymptotically holomorphic peak sections* | *Asymptotically holomorphic sections* (`PeakSection.lean`). |
@@ -4473,7 +4473,7 @@ existing inputs.
 | *Lefschetz connectivity of asymptotically holomorphic hypersurfaces* | *Asymptotically holomorphic sections* (`Connectivity.lean`). |
 | *Passage between Stein and Weinstein structures* | *Stein and Weinstein structures* (`Stein/Basic.lean`). |
 | *Stein and Weinstein complements of Donaldson hypersurfaces* | *Stein and Weinstein structures* (`Complement/Basic.lean`). |
-| *Donaldson's Lefschetz pencil theorem in dimension four* | *Lefschetz pencils* (`Pencil.lean`). |
+| *Donaldson's Lefschetz pencil theorem in dimension four* | *Lefschetz pencils* (`Pencil/Basic.lean`). |
 
 ### `auxiliary/first-chern-class.md`
 

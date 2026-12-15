@@ -2525,7 +2525,7 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   only sketches an induction on the dimension $m$ of the core, as the plan
   notes. The design could not complete the sketch and gave it up
   (`design/symplectic-h-principle.md`, Decision 2 and the section on
-  `HandleCore.lean`): applying a lower case to a splitting of the core gives
+  `HandleCore/Basic.lean`): applying a lower case to a splitting of the core gives
   a homotopy fixed only near the faces of the smaller core, so it moves the
   form near the other attaching faces; and the formula along the fibres with
   which the library proves the case $m=1$
@@ -2539,9 +2539,9 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   Eliashberg–Mishachev's argument (EliashbergMishachev2002, §10.2):
   `exists_homotopy_exact_of_exact_near_attaching` and the milestone
   `exists_homotopy_exact_of_forall_exact_near_attaching`
-  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`).
+  (`Geometry/Symplectic/HPrinciple/HandleCore/Basic.lean`).
 - **Compared with:** the plan's account of the source, and the design's
-  (`design/symplectic-h-principle.md`, the section on `HandleCore.lean`);
+  (`design/symplectic-h-principle.md`, the section on `HandleCore/Basic.lean`);
   McDuffSalamon2017 was not read.
 - **Issue:** #16186.
 
@@ -2572,7 +2572,7 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   fibre closures and the number of singular fibres; and, in
   `design/lefschetz-pencils.md`, `two_mul_genus_sub_two` in the section on
   `Lefschetz/FiberClosure.lean`, and `card_criticalPoints` and
-  `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil.lean`.
+  `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil/Basic.lean`.
 - **Difference:** a sign convention, which follows from the one in the
   entry below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$
   for an integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
@@ -2633,7 +2633,7 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   as $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, where
   $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
   the milestone `exists_isLefschetzPencil` in the section on
-  `Lefschetz/Pencil.lean` of that file.
+  `Lefschetz/Pencil/Basic.lean` of that file.
 - **Difference:** a sign convention. The page gives the class of each
   regular fibre closure as $\mathrm{PD}(k[\omega])$; under the library's
   conventions, with the fundamental classes of
@@ -2757,7 +2757,7 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   relative clause is about parameters at which $\tau_\lambda$ is exact on
   the cube. The milestone
   `exists_homotopy_exact_of_forall_exact_near_attaching`
-  (`Geometry/Symplectic/HPrinciple/HandleCore.lean`), like its case
+  (`Geometry/Symplectic/HPrinciple/HandleCore/Basic.lean`), like its case
   $m=1$, `exists_homotopy_exact_of_closed_near_attaching_fin_one`
   (`Geometry/Symplectic/HPrinciple/HandleCore/OneDimensional.lean`),
   which asks for closed forms near the faces, takes forms on all of
