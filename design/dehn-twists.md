@@ -164,10 +164,13 @@ dependence:
   to a symplectic isotopy of a neighbourhood. A smooth isotopy gives a path
   in the weak Whitney topology (`TauCeti.Diffeotopy.toPath`,
   `Diffeotopy/Path.lean`), so each class of the path reading is a union of
-  classes here. The two readings agree once continuous paths in
-  `TauCeti.Diff` can be smoothed, which neither library proves. The theorem
-  for the path reading would then follow from the one here with no further
-  work on twists.
+  classes here. The two readings agree: Tau Ceti's
+  `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
+  (`Diffeomorphism/Sphere/LocalIsotopy.lean`) says that two diffeomorphisms
+  of the sphere are joined by a path exactly when they differ by the final
+  diffeomorphism of a diffeotopy. No declaration states the relation of the
+  path reading, so the theorem for it, which would follow from the one here
+  with no further work on twists, is not stated.
 - **Uniqueness of Lagrangian neighbourhoods.** The page's route needs it
   for the zero section of `T*Sⁿ` only, and the proof works for every `T*L`.
   Let $U\subseteq T^*L$ be open and contain the zero section, and let
