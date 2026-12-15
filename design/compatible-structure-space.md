@@ -63,12 +63,14 @@ Tau Ceti has the space and its linear algebra, but no manifold:
 
 The *Siegel upper half space* part (merged) works on Tau Ceti's
 `TauCeti.SiegelUpperHalfSpace g`, a set of matrices with the subspace
-topology (`DESIGN.md`, §11), and has the open embedding
-`TauCeti.SiegelUpperHalfSpace.toSymm` into the complex symmetric
-matrices, the bijection `SiegelUpperHalfSpace.compatibleEquiv` onto
-`𝒥 (stdForm (Fin g))`, and smoothness of both formulas in matrix coordinates
+topology (`DESIGN.md`, §11), and has the bijection
+`SiegelUpperHalfSpace.compatibleEquiv` onto `𝒥 (stdForm (Fin g))`, and
+smoothness of both formulas in matrix coordinates
 (`contDiffOn_complexStructureMatrix`, `contDiffOn_ofComplexStructureMatrix`).
-It has no manifold structure.
+Tau Ceti's `Analysis/Complex/SiegelUpperHalfSpace/Manifold.lean` makes
+`TauCeti.SiegelUpperHalfSpace g` a complex manifold with one chart,
+modelled on `TauCeti.SiegelUpperHalfSpace.Coordinates g`, that is
+`TauCeti.upperTriangle g → ℂ` (decision 9).
 
 The part adds: the manifold structure on `𝒥 ω` and its embedding in
 `V →L[ℝ] V`; the complex structure
@@ -111,7 +113,7 @@ diffeomorphism. No Mathlib or Tau Ceti notion is redefined.
    alternatives were rejected: an atlas with one chart at each point (the
    models would differ from point to point, and transition maps are not
    needed), and Siegel coordinates through a Darboux basis, which also needs
-   a choice and exists only after a transport to `StdSpace ι`.
+   a choice and exists only after a transport to `StdSpace (Fin n)`.
 3. **The embedding.** `ω.compatibleCLM : 𝒥 ω → V →L[ℝ] V` sends `J` to
    `LinearMap.toContinuousLinearMap J.1.toLinearMap`. It is a smooth
    embedding (`isSmoothEmbedding_compatibleCLM`), so a map into `𝒥 ω` is
@@ -230,22 +232,67 @@ diffeomorphism. No Mathlib or Tau Ceti notion is redefined.
    `EMetricSpace.ofRiemannianMetric`, is Tau Ceti's
    `completeSpace_ofRiemannianMetric_of_isPretransitive_isom`, with
    transitivity of the isometries of decision 10.
-9. **$\mathcal S_n$ as a complex manifold.** Tau Ceti's
-   `TauCeti.SiegelUpperHalfSpace g`, as a subtype, gets the
-   complex manifold structure of an open subset of the complex symmetric
-   matrices, through `IsOpenEmbedding.singletonChartedSpace`. The model is
-   Mathlib's submodule of symmetric matrices,
-   `selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)`, whose
-   membership lemma `mem_selfAdjointMatricesSubmodule` reduces to `IsSymm`
-   by `simp`. The chart is the merged open embedding
-   `TauCeti.SiegelUpperHalfSpace.toSymm`, composed with the homeomorphism
-   of `{Z // Z.IsSymm}` onto that submodule given by Mathlib's
-   `Homeomorph.subtype` of the identity; no second inclusion is added.
-   Matrices carry the $L^\infty$ operator norm
-   `Matrix.Norms.Operator`, which the Siegel part's smoothness lemmas use, so
-   they apply without a change of norm; the smooth structure does not depend
-   on the norm, but an instance must name one. The model is a complex normed
-   space, so Tau Ceti's `ofComplexManifold` gives the almost complex
+9. **$\mathcal S_n$ as a complex manifold.** The manifold structure of
+   `TauCeti.SiegelUpperHalfSpace g` is Tau Ceti's, from
+   `Analysis/Complex/SiegelUpperHalfSpace/Manifold.lean`: the model is
+   `TauCeti.SiegelUpperHalfSpace.Coordinates g = (TauCeti.upperTriangle g
+   → ℂ)`, the single chart is `Z ↦ Matrix.upperEntries Z`
+   (`isOpenEmbedding_upperEntries`, through
+   `IsOpenEmbedding.singletonChartedSpace`), and Tau Ceti has the instances
+   `ChartedSpace (Coordinates g)`, `IsManifold 𝓘(ℂ, Coordinates g) ω` and
+   `LocallyCompactSpace`. Since `ChartedSpace`'s model is an `outParam`, no
+   second charted space can be loaded beside it, so the library declares
+   no `ChartedSpace`, `IsManifold` or `LocallyCompactSpace` instance on
+   $\mathcal S_n$. This settles four points.
+   - *The real structure* is Tau Ceti's scoped instance
+     `TauCeti.ComplexManifold.isManifold_real`, which restricts the scalars
+     of the complex structure (with Mathlib's instances from `ω` down to
+     `∞` and to finite orders it gives `IsManifold 𝓘(ℝ, Coordinates g) n`
+     for every `n ≤ ∞` and for `ω`). A file that uses the real structure
+     writes `open scoped TauCeti.ComplexManifold`; the library adds no real
+     instance of its own.
+   - *Smoothness through the matrices.* Tau Ceti's criteria
+     (`contMDiff_iff_contMDiff_upperEntries`, `contMDiff_of_contDiffAt`)
+     are holomorphic and read the upper-triangular entries. The library
+     keeps, restated on Tau Ceti's chart over every `[NormedAlgebra 𝕜 ℂ]`
+     (so for `ℝ` and `ℂ`), the smoothness of the inclusion into matrices
+     `contMDiff_coe`, its derivative `hasMFDerivAt_coe`, now the continuous
+     linear map `Matrix.ofUpperEntriesCLM` (the map `Matrix.ofUpperEntries`,
+     which is linear, as a continuous linear map), and
+     `contMDiff_iff_coe_comp`. Its `coe_chartAt_apply` and `chartAt_eq`
+     become one lemma `chartAt_apply` (the chart at any point is
+     `upperEntries`). The open embedding
+     `isOpenEmbedding_subtype_comp_toSymm` goes, replaced by Tau Ceti's
+     `isOpenEmbedding_upperEntries`, and so does the library's
+     `LocallyCompactSpace` instance in
+     `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean`; a file that needs
+     local compactness imports Tau Ceti's `Manifold.lean`.
+   - *The milestone* reads a tangent vector `Ẑ : Coordinates g` at `Z` as
+     the symmetric matrix `Matrix.ofUpperEntries Ẑ`, which is its image
+     under the differential of the inclusion (`hasMFDerivAt_coe`). The
+     formula of the pulled-back metric is stated on that matrix (see *The
+     milestone*). This is a change of notation, not of convention: the
+     page's $\hat Z=\hat X+i\hat Y$ is a symmetric matrix, and
+     `ofUpperEntries` identifies the coordinates with the symmetric
+     matrices, with no sign or factor. So it needs no entry in
+     `ERRATA.md`.
+   - *The action.* The library's `instContMDiffSMulGLSymplectic` stays,
+     restated for `𝓘(ℝ, Coordinates g)`: it is joint smoothness of
+     `GLSymplectic (Fin g) ℝ × H_g → H_g` for Tau Ceti's closed-subgroup
+     charts on the group, more than Tau Ceti's `ContMDiffConstSMul`
+     instances, which are for a fixed group element. The files that use the
+     real structure (`Geometry/Manifold/Instances/SiegelUpperHalfSpace/`
+     and `Siegel.lean`) take `𝓘(ℝ, Coordinates g)` as model.
+
+   Matrices still carry the $L^\infty$ operator norm
+   `Matrix.Norms.Operator` where smoothness into matrices is stated, since
+   the Siegel part's smoothness lemmas use it; the smooth structure does
+   not depend on the norm, but an instance must name one. The file keeps
+   its scoped instance `instTopologicalSpaceMatrixSubtype`, which pins the
+   topology of $\mathcal S_n$ to the one Tau Ceti's charted space is
+   stated for, where `Matrix.linftyOpTopologicalSpace` is a local
+   instance. The model is a complex normed space and Tau Ceti's structure
+   is complex, so Tau Ceti's `ofComplexManifold` gives the almost complex
    structure $\hat Z\mapsto i\hat Z$. The milestone's diffeomorphism is
    `compatibleEquiv` with its smooth structure. Holomorphy and the metric
    formula are proved from the derivative of the block formula
@@ -444,8 +491,8 @@ The manifold, in `TauCeti.SymplecticForm`. Besides Mathlib, Tau Ceti,
 
 ### `Geometry/Manifold/ContMDiff/Submodule.lean`
 
-A general file that serves `SiegelUpperHalfSpace.lean`; imports Mathlib and
-Tau Ceti's `Geometry/Manifold/SmoothEmbedding/Basic.lean`.
+A general file; imports Mathlib and Tau Ceti's
+`Geometry/Manifold/SmoothEmbedding/Basic.lean`.
 In `Submodule.ClosedComplemented`:
 
 - `contMDiff_iff_subtypeL_comp` (with its `WithinAt`, `At` and `On` forms):
@@ -453,22 +500,40 @@ In `Submodule.ClosedComplemented`:
   when its composite with `p.subtypeL` is; `p` may be a submodule over a ring
   other than the field of smoothness, through a scalar tower.
 
+### `LinearAlgebra/Matrix/UpperEntries.lean`
+
+In `Matrix`, for `[Semiring S] [AddCommMonoid R] [Module S R]
+[TopologicalSpace R]`, Tau Ceti's `upperEntries` and `ofUpperEntries` as
+continuous linear maps, built from coordinate projections:
+
+- `Matrix.upperEntriesCLM S : Matrix (Fin p) (Fin p) R →L[S]
+  (upperTriangle p → R)` and `Matrix.ofUpperEntriesCLM S :
+  (upperTriangle p → R) →L[S] Matrix (Fin p) (Fin p) R`, with the `@[simp]`
+  lemmas `coe_upperEntriesCLM` and `coe_ofUpperEntriesCLM` (their
+  underlying maps are `upperEntries` and `ofUpperEntries`).
+
+Tau Ceti's `symmetricCoordinates`
+(`MeasureTheory/Measure/SymmetricMatrix/Basic.lean`) is the same reading
+only for real symmetric matrices, as a submodule over `ℝ`, so it does not
+serve complex matrices or the whole matrix space.
+
 ### `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`
 
-With `open scoped Matrix.Norms.Operator` and Tau Ceti's
-`Matrix.linftyOpTopologicalSpace` as a local instance, in
-`TauCeti.SiegelUpperHalfSpace`:
+On Tau Ceti's charted space of decision 9, with `open scoped
+Matrix.Norms.Operator` and Tau Ceti's `Matrix.linftyOpTopologicalSpace` as
+a local instance, in `TauCeti.SiegelUpperHalfSpace`, writing `Coordinates g`
+for Tau Ceti's model; it declares no `ChartedSpace` or `IsManifold`
+instance:
 
-writing `𝒮ι` for `selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)` (a local
-notation of the file), with `ι = Fin g`:
-
-- `instance : ChartedSpace 𝒮ι (TauCeti.SiegelUpperHalfSpace g)`, from
-  `isOpenEmbedding_toSymm` composed with the homeomorphism of decision 9,
-  `instance : IsManifold 𝓘(𝕜, 𝒮ι) n _` for every `n` and every
-  `[NormedAlgebra 𝕜 ℂ]`, which gives the complex and the real structure;
-  `chartAt_eq`;
-- `contMDiff_coe`, `contMDiff_iff_coe_comp` (smoothness of maps in and out,
-  read through the inclusion into matrices).
+- the scoped instance `instTopologicalSpaceMatrixSubtype` (decision 9);
+- `chartAt_apply : chartAt (Coordinates g) Z W = upperEntries (W : Matrix
+  (Fin g) (Fin g) ℂ)`;
+- for every `[NormedAlgebra 𝕜 ℂ]`: `contMDiff_coe` (the inclusion into
+  matrices is `C^n` for `𝓘(𝕜, Coordinates g)`), `hasMFDerivAt_coe` (its
+  derivative at every point is `Matrix.ofUpperEntriesCLM 𝕜`), and
+  `contMDiff_iff_coe_comp` (a map into the Siegel upper half space is `C^n`
+  exactly when its matrix is, from Tau Ceti's
+  `isOpenEmbedding_upperEntries` and `Matrix.upperEntriesCLM`).
 
 ### `Geometry/Symplectic/CompatibleSpace/ComplexStructure.lean`
 
@@ -595,19 +660,20 @@ For `g : ℕ`, `ι = Fin g`, `V = StdSpace ι`, `ω = stdForm ι`:
   the block formula `complexStructureMatrix` at a matrix with invertible
   imaginary part;
 - `SiegelUpperHalfSpace.compatibleDiffeomorph g : TauCeti.SiegelUpperHalfSpace g ≃ₘ⟮𝓘(ℝ,
-  selfAdjointMatricesSubmodule (1 : Matrix ι ι ℂ)),
-  𝓘(ℝ, (stdForm ι).compatibleModel)⟯
+  Coordinates g), 𝓘(ℝ, (stdForm ι).compatibleModel)⟯
   𝒥 (stdForm ι)`, with underlying map `compatibleEquiv`
   (`coe_compatibleDiffeomorph`), smooth in both directions by
-  `contMDiff_compatibleCLM_comp_iff`, `contDiffOn_complexStructureMatrix` and
-  `contDiffOn_ofComplexStructureMatrix`;
+  `contMDiff_compatibleCLM_comp_iff`, `contDiffOn_complexStructureMatrix`,
+  `contDiffOn_ofComplexStructureMatrix`, `contMDiff_coe` and
+  `contMDiff_iff_coe_comp`; the real structure on the source is Tau Ceti's
+  `TauCeti.ComplexManifold.isManifold_real` (decision 9);
 - `isPseudoholomorphic_compatibleDiffeomorph`, with Tau Ceti's
   `ofComplexManifold` on the source;
 - `inner_mfderiv_compatibleDiffeomorph`: the pulled-back metric is
-  `trace ((Y⁻¹ * (Subtype.val Ẑ).map Complex.re) ^ 2 +
-  (Y⁻¹ * (Subtype.val Ẑ).map Complex.im) ^ 2)` for
-  `Y = (Z : Matrix ι ι ℂ).map Complex.im`, as the inner product of
-  the image of `Ẑ` with itself for the global instance, with the real and imaginary parts
+  `trace ((Y⁻¹ * (ofUpperEntries Ẑ).map Complex.re) ^ 2 +
+  (Y⁻¹ * (ofUpperEntries Ẑ).map Complex.im) ^ 2)` for
+  `Y = (Z : Matrix ι ι ℂ).map Complex.im` and `Ẑ : Coordinates g`, as the
+  inner product of the image of `Ẑ` with itself for the global instance, with the real and imaginary parts
   taken entrywise;
 - the milestone,
   `TauCeti.SymplecticForm.isKahler_compatibleSpaceForm_and_compatibleDiffeomorph`,
@@ -663,9 +729,9 @@ theorem isKahler_compatibleSpaceForm_and_compatibleDiffeomorph (ω : SymplecticF
           mfderiv _ _ (SiegelUpperHalfSpace.compatibleDiffeomorph g) Z Ẑ⟫ =
         Matrix.trace
           ((((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-              (Subtype.val Ẑ).map Complex.re) ^ 2 +
+              (Matrix.ofUpperEntries Ẑ).map Complex.re) ^ 2 +
             (((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-              (Subtype.val Ẑ).map Complex.im) ^ 2)
+              (Matrix.ofUpperEntries Ẑ).map Complex.im) ^ 2)
 ```
 
 The `…` in the connection conjunct is the differentiability of `W` at `t` as
@@ -683,7 +749,10 @@ the smooth embedding with the stated tangent spaces, the dimension is that of
 the model, "the metric is complete" is both geodesic completeness and
 completeness of the Riemannian distance, and the curvature sign is decision
 5's. The invariance, which the page derives rather than takes from the book,
-is the conjunct on `compatibleTransport`. No entry in `ERRATA.md` is needed.
+is the conjunct on `compatibleTransport`. In the last item a tangent vector
+`Ẑ` of $\mathcal S_n$ lies in Tau Ceti's `Coordinates g`, and the page's
+symmetric matrix $\hat Z$ is `Matrix.ofUpperEntries Ẑ` (decision 9). No entry
+in `ERRATA.md` is needed.
 
 ## What the part uses
 
@@ -693,12 +762,9 @@ is the conjunct on `compatibleTransport`. No entry in `ERRATA.md` is needed.
   `compatible_iff_exists_isSymplectomorphism_stdForm`
   (`LinearAlgebra/Symplectic/Compatible.lean`).
 - *Siegel upper half space* (merged): Tau Ceti's `TauCeti.SiegelUpperHalfSpace`
-  with the part's `toSymm` and `isOpenEmbedding_toSymm`, `complexStructureMatrix`,
+  with the part's `complexStructureMatrix`,
   `ofComplexStructureMatrix`, `compatibleEquiv` and its two coercion lemmas,
-  `contDiffOn_complexStructureMatrix`, `contDiffOn_ofComplexStructureMatrix`,
-  `Matrix.isSelfAdjoint_one_iff_isSymm` (`LinearAlgebra/Matrix/Symmetric.lean`);
-  and from Mathlib `selfAdjointMatricesSubmodule`,
-  `mem_selfAdjointMatricesSubmodule` and `Homeomorph.subtype`.
+  `contDiffOn_complexStructureMatrix` and `contDiffOn_ofComplexStructureMatrix`.
 - *Nijenhuis tensor* (#862, not merged): `IsIntegrable`,
   `IsIntegrable.nijenhuis_eq_zero` (`Geometry/Manifold/Complex/Integrable.lean`);
   `SmoothAlmostComplexStructure.chartPushforward_apply`
@@ -706,7 +772,13 @@ is the conjunct on `compatibleTransport`. No entry in `ERRATA.md` is needed.
 - *Almost complex manifolds* (#860, not merged):
   `TauCeti.SmoothTwoForm.Compatible.metric` and `Compatible.metric_inner`,
   now Tau Ceti's (`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/CompatibleMetric.lean`).
-- Tau Ceti: the declarations of *What exists* above; also
+- Tau Ceti: the declarations of *What exists* above; also, from
+  `Analysis/Complex/SiegelUpperHalfSpace/Manifold.lean`, the model
+  `SiegelUpperHalfSpace.Coordinates`, `isOpenEmbedding_upperEntries` and the
+  `ChartedSpace`, `IsManifold` and `LocallyCompactSpace` instances on
+  `TauCeti.SiegelUpperHalfSpace g`, with `Matrix.upperEntries` and
+  `Matrix.ofUpperEntries` (`LinearAlgebra/Matrix/UpperEntries.lean`) and the
+  scoped instance `TauCeti.ComplexManifold.isManifold_real`;
   `AlmostComplexStructure.transport`, `compatible_transport_iff`,
   `isSymplectomorphism_iff_transport_eq`, `SymplecticForm.exists_compatible`,
   `SymplecticForm.even_finrank`, `SmoothForm.mpullback` with its naturality
@@ -743,9 +815,9 @@ its blockers are merged.
 4. **The manifold.** `Geometry/Manifold/Instances/CompatibleComplexStructures.lean`.
    About 450 lines. Blocked by 2 and 3.
 5. **The Siegel upper half space as a complex manifold.**
-   `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, modelled on
-   Mathlib's `selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)`
-   through `toSymm` (decision 9). About 200 lines.
+   `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, with
+   `LinearAlgebra/Matrix/UpperEntries.lean`, on Tau Ceti's chart of
+   `Coordinates g` (decision 9). About 200 lines.
    No blockers.
 6. **The complex structure and its integrability.**
    `Geometry/Symplectic/CompatibleSpace/ComplexStructure.lean`. About 350
