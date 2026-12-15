@@ -25,8 +25,8 @@ map induces a homeomorphism from the quotient by that stabilizer onto the Siegel
 shows that this map is a diffeomorphism.
 
 The smooth structures are the following. On the group, Tau Ceti's closed-subgroup charts
-`(TauCeti.Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace`, with their Lie group structure,
-made local instances as in Tau Ceti and in
+`TauCeti.Lie.closedSymplecticChartedSpace`, with their Lie group structure
+`TauCeti.Lie.closedSymplecticLieGroup`, made local instances as in Tau Ceti and in
 `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Action.lean`. The stabilizer of `i𝟙` is closed,
 so Tau Ceti's `Subgroup.quotientChartedSpaceOfIsClosed` makes the quotient a smooth manifold. On
 the Siegel upper half space, Tau Ceti's chart on `TauCeti.SiegelUpperHalfSpace.Coordinates g`,
@@ -86,12 +86,7 @@ variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
 
--- Tau Ceti's closed-subgroup charts on the real symplectic group, as named in `Action.lean`.
-attribute [local instance] instChartedSpaceGLSymplectic
-
-/-- The Lie group structure of the closed-subgroup charts, made an instance in this file only. -/
-local instance : LieGroup 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) ∞ (GLSymplectic (Fin g) ℝ) :=
-  (Lie.symplecticEmbeddedData (Fin g) ℝ).lieGroup
+attribute [local instance] Lie.closedSymplecticChartedSpace Lie.closedSymplecticLieGroup
 
 /-- The real symplectic group is σ-compact for the topology of the `L∞` operator norm: it is a
 closed subgroup of the group of invertible matrices. -/

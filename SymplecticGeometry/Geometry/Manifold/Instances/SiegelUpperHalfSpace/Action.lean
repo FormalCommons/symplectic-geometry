@@ -21,10 +21,9 @@ coordinates `TauCeti.SiegelUpperHalfSpace.Coordinates g`, with the real scalars 
 `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`.
 
 Tau Ceti makes the closed-subgroup charts on `GLSymplectic` instances only locally, in
-`TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. This file does the same: the charted
-space `(TauCeti.Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace` is the local instance
-`TauCeti.SiegelUpperHalfSpace.instChartedSpaceGLSymplectic`, and the statements below are for it.
-A file that uses them makes that declaration a local instance by name, together with
+`TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`, where they are the declaration
+`TauCeti.Lie.closedSymplecticChartedSpace`. This file makes that declaration a local instance,
+and the statements below are for it. A file that uses them does the same, together with
 `Matrix.linftyOpTopologicalSpace` and the scope `TauCeti.SiegelUpperHalfSpace`, as the file of the
 Siegel manifold says.
 
@@ -60,12 +59,7 @@ variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
 
-/-- Tau Ceti's closed-subgroup charts on the real symplectic group, made an instance in this file
-only, as Tau Ceti does. Other files make this declaration a local instance by name, so that all
-of them use the same charts and no two declare a copy. -/
-local instance instChartedSpaceGLSymplectic :
-    ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
-  (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
+attribute [local instance] Lie.closedSymplecticChartedSpace
 
 /-- **The action of the real symplectic group on the Siegel upper half space is smooth**, for
 Tau Ceti's closed-subgroup charts on `GLSymplectic (Fin g) ℝ` and the real manifold structure of
