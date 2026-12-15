@@ -598,15 +598,14 @@ theorem eq_sum_inv_mulVec_formInnerInChart (hn : n ≠ 0) {κ : Type*} [Fintype 
       fun q ↦ formInnerInChart ψ y β (e q)) p • e p := by
   have hM : LinearMap.toMatrix₂ e e (formInnerInChart ψ y).toLinearMap₁₂ =
       Matrix.of fun p q ↦ formInnerInChart ψ y (e p) (e q) := by
-    ext p q
-    rw [LinearMap.toMatrix₂_apply, Matrix.of_apply,
-      ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply]
+    rw [← LinearMap.BilinForm.toMatrix_eq_toMatrix₂, LinearMap.BilinForm.toMatrix_toLinearMap₁₂]
   have hG : IsUnit (LinearMap.toMatrix₂ e e (formInnerInChart ψ y).toLinearMap₁₂).det := by
     rw [hM]
     exact (posDef_formInnerInChart ψ hn e hy).det_pos.ne'.isUnit
   conv_lhs => rw [← e.sum_repr β]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [LinearMap.repr_eq_sum_inv_toMatrix₂_mul_apply _ e e hG β p, hM, Matrix.mulVec, dotProduct]
+  rw [LinearMap.repr_eq_sum_inv_toMatrix₂_mul_apply _ e e hG β p, hM,
+    Matrix.mulVec_apply_eq_sum]
   simp only [ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply,
     formInnerInChart_comm ψ y (e _) β]
 
