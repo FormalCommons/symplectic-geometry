@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartialDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
+import TauCeti.LinearAlgebra.Matrix.BilinearForm
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Basis
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -595,14 +596,18 @@ theorem eq_sum_inv_mulVec_formInnerInChart (hn : n ≠ 0) {κ : Type*} [Fintype 
     (β : E [⋀^Fin k]→L[ℝ] ℝ) :
     β = ∑ p, ((Matrix.of fun p q ↦ formInnerInChart ψ y (e p) (e q))⁻¹ *ᵥ
       fun q ↦ formInnerInChart ψ y β (e q)) p • e p := by
-  have hG : IsUnit (LinearMap.BilinForm.toMatrix e (formInnerInChart ψ y).toLinearMap₁₂).det := by
-    rw [LinearMap.BilinForm.toMatrix_toLinearMap₁₂]
+  have hM : LinearMap.toMatrix₂ e e (formInnerInChart ψ y).toLinearMap₁₂ =
+      Matrix.of fun p q ↦ formInnerInChart ψ y (e p) (e q) := by
+    rw [← LinearMap.BilinForm.toMatrix_eq_toMatrix₂, LinearMap.BilinForm.toMatrix_toLinearMap₁₂]
+  have hG : IsUnit (LinearMap.toMatrix₂ e e (formInnerInChart ψ y).toLinearMap₁₂).det := by
+    rw [hM]
     exact (posDef_formInnerInChart ψ hn e hy).det_pos.ne'.isUnit
-  have h := LinearMap.BilinForm.sum_inv_toMatrix_mulVec_smul _ e hG β
-  simp only [LinearMap.BilinForm.toMatrix_toLinearMap₁₂,
-    ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply,
-    formInnerInChart_comm ψ y (e _) β] at h
-  exact h.symm
+  conv_lhs => rw [← e.sum_repr β]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  rw [LinearMap.repr_eq_sum_inv_toMatrix₂_mul_apply _ e e hG β p, hM,
+    Matrix.mulVec_apply_eq_sum]
+  simp only [ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply,
+    formInnerInChart_comm ψ y (e _) β]
 
 end FormInner
 
