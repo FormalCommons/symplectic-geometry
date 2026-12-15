@@ -85,7 +85,7 @@ theorem nonempty_orientation (g : ℕ) :
     Nonempty (Manifold.Orientation (𝓡 2) (ClosedSurface g) (Fin 2)) := by
   induction g with
   | zero =>
-    have := Fact.mk (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 + 1))
+    have := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
     obtain ⟨⟨o⟩⟩ := orientable_sphere (n := 2) (E := EuclideanSpace ℝ (Fin 3))
     exact ⟨((o.reindex (finCongr (finrank_euclideanSpace_fin))).map zeroDiffeomorph.symm
       (by simp) (by simp))⟩

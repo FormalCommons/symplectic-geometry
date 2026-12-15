@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedTorus
+public import TauCeti.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.FundamentalGroup
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Sphere
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Restrict
@@ -439,8 +440,7 @@ section Sphere
 
 open OpenPartialHomeomorph
 
-local instance : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) :=
-  ⟨finrank_euclideanSpace_fin⟩
+attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 
 /-- The **chart of the sphere opposite its base point**: the point of `ClosedSurface 0` that is `w`
 in Tau Ceti's coordinate ball `sphereBall v` of the round sphere, for its base point `v`. That ball

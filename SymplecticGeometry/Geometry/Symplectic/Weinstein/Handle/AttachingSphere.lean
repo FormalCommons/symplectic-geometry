@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
+import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism
@@ -637,8 +638,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
       range σ ⊆ (hW.flow.stableSet p ∩ f ⁻¹' Ioo a (f p)) \ criticalPoints 𝓘(ℝ, E) f ∧
       (∀ u, X (σ u) ∉ range (mfderiv (𝓡 m) 𝓘(ℝ, E) σ u)) ∧
       ∀ x ∈ hW.flow.stableSet p, x ≠ p → ∃! t, hW.flow t x ∈ range σ := by
-  have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin (m + 1))) = m + 1) :=
-    ⟨finrank_euclideanSpace_fin⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact m
   set V := EuclideanSpace ℝ (Fin (m + 1))
   set A : E →L[ℝ] E := sectionLinearization (F := E) 𝓘(ℝ, E) id X p with hA
   set S := A.stableSubspace

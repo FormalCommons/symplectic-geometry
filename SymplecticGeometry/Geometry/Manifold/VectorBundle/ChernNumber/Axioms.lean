@@ -683,7 +683,7 @@ private theorem ChernNumberAxioms.apply_lineBundle (h : ChernNumberAxioms c)
   let f : ℤ →+ ℤ := AddMonoidHom.mk' (fun k ↦ c S (lineBundle hφ k)) hadd
   -- Normalization: the pull-back of `TS²` along a map of degree one has number `2` for both.
   have h2 : c S (lineBundle hφ 2) = 2 := by
-    have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) := ⟨finrank_euclideanSpace_fin⟩
+    have := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
     let o₃ := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation
     let S₂ : ClosedConnectedOrientedSurface :=
       { carrier := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1

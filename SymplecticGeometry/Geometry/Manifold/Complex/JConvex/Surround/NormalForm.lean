@@ -614,8 +614,7 @@ theorem mvfderiv_eq_mvfderiv_modelLevel_comp_symm (h : IsJOrthogonallyAttached E
       ((h.mdifferentiableAt_apply hx).comp x (h.mdifferentiableAt hx)).differentiableAt
     obtain ⟨l, rfl⟩ : ∃ l, k = l + 1 :=
       Nat.exists_eq_succ_of_ne_zero fun hk ↦ by subst hk; simp [Subsingleton.elim x 0] at hx
-    have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin (l + 1))) = l + 1) :=
-      ⟨finrank_euclideanSpace_fin⟩
+    have := TauCeti.finrank_euclideanSpace_fin_succ_fact l
     have hxs : x ∈ sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1 := by simp [hx]
     have hcrit : (⟨x, hxs⟩ : sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1) ∈
         TauCeti.criticalPoints (𝓡 l)
@@ -1051,7 +1050,7 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
       exacts [hx.elim, hφs x hx]
     · simp only [sub_zero, one_smul, zero_smul, add_zero, sub_self, norm_zero]
       positivity
-  have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin (j + 1))) = j + 1) := ⟨finrank_euclideanSpace_fin⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact j
   have hsrc := hΦ.range_modelDisc_subset_source
   set ψ := modelLevel (j + 1) m ∘ Φ.symm
   -- The model level through `Φ` is strictly plurisubharmonic on an open `V₁ ⊇ ι '' sphere 0 1`.
