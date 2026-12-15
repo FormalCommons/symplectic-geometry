@@ -680,7 +680,8 @@ Each entry has this form:
   $\chi=d^3-4d^2+6d$ and $\sigma=\tfrac13(4-d^2)d$ do hold for $d=0$, all
   being zero. Nor is the empty surface connected or simply connected, as
   the page says when it uses the Lefschetz theorem: both notions ask for a
-  point.
+  point. For the same reason the empty plane curve is not connected, while
+  the example in *Adjunction formula* relies on the curve being connected.
 - **Fix:** the library assumes `d ≠ 0` in `bettiNumber_two_surface`,
   `sigPos_sigNeg_surface` (`Hypersurface/Surface.lean`),
   `bettiNumber_two_threefold`, `bettiNumber_four_threefold`,
@@ -699,8 +700,8 @@ Each entry has this form:
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
   has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`);
   being empty, the surfaces are neither connected nor simply connected,
-  since Mathlib's `ConnectedSpace` and `SimplyConnectedSpace` both imply
-  `Nonempty`.
+  and the curve is not connected, since Mathlib's `ConnectedSpace` and
+  `SimplyConnectedSpace` both imply `Nonempty`.
 - **Compared with:** the plan alone.
 - **Issue:** #1148, #17048.
 
