@@ -316,7 +316,7 @@ Reference: Huybrechts, *Complex Geometry*, §§1.3 and 3.1.
 `ContMDiffWithinAt.restrictScalars'`, `ContMDiffAt.restrictScalars'`,
 `ContMDiffOn.restrictScalars'` and `ContMDiff.restrictScalars'`: Tau Ceti's
 `….restrictScalars` stated for `𝓘(𝕜, E)` and `𝓘(𝕜, E')` rather than for
-`𝓘(𝕜', E).restrictScalars 𝕜`, so that `OnePoint.lean` and `Hopf.lean`
+`𝓘(𝕜', E).restrictScalars 𝕜`, so that `OnePoint/Basic.lean` and `Hopf.lean`
 need no cast by `modelWithCornersSelf_restrictScalars`.
 
 ### `Geometry/Manifold/Diffeomorph/RestrictScalars.lean`
@@ -337,9 +337,9 @@ complex manifold `M` modelled on `𝓘(ℂ, E)` with `h : finrank ℂ E = 1`
 `orientationAt_complexCurveOrientation` (the complex orientation of `E`,
 reindexed), and, in namespace `Diffeomorph`,
 `isOrientationPreservingAt_complexCurveOrientation` (biholomorphisms
-preserve it). `Instances/OnePoint.lean` imports it.
+preserve it). `Instances/OnePoint/Basic.lean` imports it.
 
-### `Geometry/Manifold/Instances/OnePoint.lean`
+### `Geometry/Manifold/Instances/OnePoint/Basic.lean`
 
 In namespace `OnePoint`, for the Riemann sphere read as a real surface:
 `mvfderiv_coe_apply`,

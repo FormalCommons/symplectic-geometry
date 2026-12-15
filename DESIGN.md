@@ -980,7 +980,7 @@ it into issues; the overview fixes its folders and its dependencies.
   `TauCeti.finiteGrassmannian ℝ n (n + n)`, with its range),
   `Topology/Grassmannian/Lagrangian/Graph.lean` (the graph
   charts by symmetric matrices),
-  `Geometry/Manifold/Instances/LagrangianGrassmannian.lean` (the manifold
+  `Geometry/Manifold/Instances/LagrangianGrassmannian/Basic.lean` (the manifold
   structure of dimension $n(n+1)/2$, from the charts of `Graph.lean`),
   `Topology/Grassmannian/Lagrangian/Fibration.lean` (path lifting),
   `Topology/Grassmannian/Lagrangian/Sum.lean` (continuity of the direct sum,
