@@ -148,8 +148,7 @@ theorem fderiv_taylorExtension_apply_real {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x' (fun _ ↦ y) := by
     funext x'
-    simp [taylorExtension_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
-      EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd, e]
+    simp [taylorExtension_def, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j hj ↦
     (((hf.differentiable_iteratedFDeriv (m := j) (by norm_cast; simp at hj; omega)) x).hasFDerivAt
       |>.continuousMultilinear_apply_const (fun _ ↦ y)).const_smul
@@ -179,8 +178,7 @@ theorem fderiv_taylorExtension_apply_imag {N : ℕ} {f : EuclideanSpace ℝ ι' 
       ∑ j ∈ Finset.range (N + 1), (Complex.I ^ j / j.factorial) •
         iteratedFDeriv ℝ j f x (fun _ ↦ y') := by
     funext y'
-    simp [taylorExtension_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
-      EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd, e]
+    simp [taylorExtension_def, e]
   have hsum := HasFDerivAt.fun_sum (u := Finset.range (N + 1)) fun j _ ↦
     (HasFDerivAt.multilinear_comp (f := iteratedFDeriv ℝ j f x) (g := fun _ ↦ id)
       (fun _ ↦ hasFDerivAt_id y)).const_smul (Complex.I ^ j / (j.factorial : ℂ))
