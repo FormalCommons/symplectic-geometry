@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
-import TauCeti.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Analytic
 
 /-!
@@ -51,7 +50,6 @@ noncomputable section
 
 open Matrix
 open scoped Manifold ContDiff Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
-open scoped TauCeti.ComplexManifold
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 

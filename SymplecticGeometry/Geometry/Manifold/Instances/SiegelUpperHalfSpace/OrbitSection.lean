@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
-import TauCeti.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Analysis.Matrix.Sqrt
@@ -120,7 +119,6 @@ theorem orbitSection_smul_basePoint (Z : SiegelUpperHalfSpace g) :
 /-! ### Smoothness -/
 
 open scoped Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
-open scoped TauCeti.ComplexManifold
 
 /-- The matrix `[[√Y, X √Y⁻¹], [0, √Y⁻¹]]` of `orbitSection`, as a function of any complex matrix
 `Z = X + iY`, is smooth where `Y` is positive definite. -/
