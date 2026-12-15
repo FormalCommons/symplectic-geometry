@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import TauCeti.Analysis.Real.Sqrt
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
@@ -130,10 +131,8 @@ the value `a` on `(√c)⁻¹ • x` and `(√c)⁻¹ • y`. -/
 theorem apply_inv_sqrt_smul_inv_sqrt_smul {M : Type*} [AddCommMonoid M] [Module ℝ M]
     (B : M →ₗ[ℝ] M →ₗ[ℝ] ℝ) {c a : ℝ} (hc : 0 < c) {x y : M} (h : B x y = c * a) :
     B ((√c)⁻¹ • x) ((√c)⁻¹ • y) = a := by
-  have hs : (√c)⁻¹ * (√c)⁻¹ * c = 1 := by
-    rw [← mul_inv, Real.mul_self_sqrt hc.le, inv_mul_cancel₀ hc.ne']
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, h]
-  rw [← mul_assoc, ← mul_assoc, hs, one_mul]
+  rw [← mul_assoc, ← mul_assoc, ← sq, Real.inv_sqrt_sq_mul hc, one_mul]
 
 end LinearMap
 
