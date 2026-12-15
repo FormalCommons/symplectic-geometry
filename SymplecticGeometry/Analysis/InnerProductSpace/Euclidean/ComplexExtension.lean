@@ -51,11 +51,12 @@ More generally, for a real normed space `W` with a real-linear endomorphism `J`,
 
 Along the way, `TauCeti.I_smul_complexEuclideanEquivRealProd_symm` says how multiplication by
 `i` acts on a point given by its real and imaginary parts.
-`EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst`,
-`EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd` and
-`EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm` identify Tau Ceti's maps
-`EuclideanSpace.reCLM`, `EuclideanSpace.imCLM` and `EuclideanSpace.ofRealCLM` with the
-components of `TauCeti.complexEuclideanEquivRealProd` and of its inverse on `(x, 0)`.
+`EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm` identifies Tau Ceti's map
+`EuclideanSpace.ofRealCLM` with the inverse of `TauCeti.complexEuclideanEquivRealProd` on
+`(x, 0)`; Tau Ceti's `TauCeti.complexEuclideanEquivRealProd_apply` does the same for
+`EuclideanSpace.reCLM` and `EuclideanSpace.imCLM`, and
+`EuclideanSpace.reCLM_complexEuclideanEquivRealProd_symm` and
+`EuclideanSpace.imCLM_complexEuclideanEquivRealProd_symm` read them off a point `x + i y`.
 `TauCeti.mem_realSubspace_iff_imCLM_eq_zero` says that the points of Tau Ceti's
 `TauCeti.realSubspace` are those with imaginary part `0`,
 `EuclideanSpace.ofRealCLM_reCLM_of_imCLM_eq_zero` that such a point is the point `ofRealCLM x` of
@@ -78,17 +79,18 @@ namespace EuclideanSpace
 
 variable {ι : Type*}
 
-/-- Tau Ceti's componentwise real part `EuclideanSpace.reCLM` is the first component of
-`TauCeti.complexEuclideanEquivRealProd`. -/
-theorem reCLM_eq_complexEuclideanEquivRealProd_fst (z : EuclideanSpace ℂ ι) :
-    reCLM z = (complexEuclideanEquivRealProd ι z).1 := by
+/-- The real part of the point `x + i y` of `TauCeti.complexEuclideanEquivRealProd` is `x`. -/
+@[simp]
+theorem reCLM_complexEuclideanEquivRealProd_symm (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
+    reCLM ((complexEuclideanEquivRealProd ι).symm p) = p.1 := by
   ext i
   simp
 
-/-- Tau Ceti's componentwise imaginary part `EuclideanSpace.imCLM` is the second component of
-`TauCeti.complexEuclideanEquivRealProd`. -/
-theorem imCLM_eq_complexEuclideanEquivRealProd_snd (z : EuclideanSpace ℂ ι) :
-    imCLM z = (complexEuclideanEquivRealProd ι z).2 := by
+/-- The imaginary part of the point `x + i y` of `TauCeti.complexEuclideanEquivRealProd` is
+`y`. -/
+@[simp]
+theorem imCLM_complexEuclideanEquivRealProd_symm (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
+    imCLM ((complexEuclideanEquivRealProd ι).symm p) = p.2 := by
   ext i
   simp
 
@@ -136,8 +138,7 @@ theorem complexExtensionOf_apply (J : W →L[ℝ] W) (f : EuclideanSpace ℝ ι 
     (z : EuclideanSpace ℂ ι) :
     complexExtensionOf ι J f z = f (complexEuclideanEquivRealProd ι z).1 +
       J (f (complexEuclideanEquivRealProd ι z).2) := by
-  simp [complexExtensionOf_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst,
-    EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd]
+  simp [complexExtensionOf_def, complexEuclideanEquivRealProd_apply]
 
 /-- The extension of `f` along `J` sends `x + i y` to `f x + J (f y)`. -/
 @[simp]
