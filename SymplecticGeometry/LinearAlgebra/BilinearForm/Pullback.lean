@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.LinearAlgebra.BilinearForm.LeftAdjoint
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 
@@ -170,12 +171,13 @@ theorem nondegenerate_restrict_orthogonal_ker_comp [FiniteDimensional 𝕜 V] (h
     (hβn : β.Nondegenerate) (hL : Function.Surjective L) :
     ((β.comp L L).restrict (τ.orthogonal (LinearMap.ker L))).Nondegenerate := by
   have hc := τ.isCompl_orthogonal_of_restrict_nondegenerate hτ hτL
-  rw [IsRefl.nondegenerate_restrict_iff (B := β.comp L L) (hβ.compl₁₂ L)]
+  rw [restrict_nondegenerate_iff_disjoint_orthogonal (B := β.comp L L) (hβ.compl₁₂ L),
+    Submodule.disjoint_def]
   intro u hu hP
   have hLu : L u = 0 := hβn.1 _ fun b ↦ by
     obtain ⟨v, rfl⟩ := hL b
     obtain ⟨w, h, hw, hh, rfl⟩ := Submodule.codisjoint_iff_exists_add_eq.1 hc.codisjoint v
-    simpa [LinearMap.mem_ker.1 hw] using hP h hh
+    simpa [LinearMap.mem_ker.1 hw] using (hβ.compl₁₂ L) _ _ (mem_orthogonal_iff.1 hP h hh)
   exact Submodule.disjoint_def.1 hc.disjoint u hLu hu
 
 /-- For `s ≠ 0`, `pullbackProd τ β L s` is nondegenerate exactly when `τ + s⁻¹ • β.comp L L`
@@ -213,7 +215,8 @@ theorem nondegenerate_pullbackProd_zero_iff [FiniteDimensional 𝕜 U] (hτ : τ
     (hβ : β.IsAlt) (hβn : β.Nondegenerate) (hL : Function.Surjective L) :
     (pullbackProd τ β L 0).Nondegenerate ↔ (τ.restrict (LinearMap.ker L)).Nondegenerate := by
   rw [Nondegenerate, (hτ.pullbackProd hβ L 0).isRefl.nondegenerate_iff_separatingLeft,
-    hτ.isRefl.nondegenerate_restrict_iff]
+    restrict_nondegenerate_iff_disjoint_orthogonal hτ.isRefl, Submodule.disjoint_def]
+  simp only [mem_orthogonal_iff]
   constructor
   · intro h u hu hτu
     obtain ⟨g, hg⟩ := L.exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 hL)
@@ -221,12 +224,12 @@ theorem nondegenerate_pullbackProd_zero_iff [FiniteDimensional 𝕜 U] (hτ : τ
       have hv : g (L v) - v ∈ LinearMap.ker L := by
         rw [LinearMap.mem_ker, map_sub, ← LinearMap.comp_apply L g, hg, LinearMap.id_apply,
           sub_self]
-      rw [← sub_eq_zero, ← map_sub, hτu _ hv]
+      rw [← sub_eq_zero, ← map_sub, hτ.isRefl _ _ (hτu _ hv)]
     refine congrArg Prod.fst (h (u, -τ.leftAdjoint g hβn u) fun y ↦ ?_)
     simp [LinearMap.mem_ker.1 hu, hg']
   · rintro h ⟨u, a⟩ hx
     have hLu : L u = 0 := hβn.1 _ fun b ↦ by simpa using hx (0, b)
-    have hu : u = 0 := h u hLu fun w hw ↦ by
+    have hu : u = 0 := h u hLu fun w hw ↦ hτ.isRefl _ _ <| by
       simpa [LinearMap.mem_ker.1 hw] using hx (w, 0)
     subst hu
     have ha : a = 0 := hβn.1 _ fun b ↦ by
