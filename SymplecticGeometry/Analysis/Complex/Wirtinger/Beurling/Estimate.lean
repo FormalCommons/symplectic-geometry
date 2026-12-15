@@ -119,8 +119,7 @@ theorem HasWeakFDerivOn.eLpNorm_complexLinearPart_le_eLpNorm_complexAntilinearPa
   -- Mollify `v` by Tau Ceti's shrinking normalized bumps.
   let φ : ℕ → ContDiffBump (0 : ℂ) := ContDiffBump.shrinking one_pos
   let w : ℕ → ℂ → F := fun n ↦ (φ n).normed volume ⋆[lsmul ℝ ℝ, volume] v
-  have hw (n : ℕ) : ContDiff ℝ ∞ (w n) :=
-    (φ n).hasCompactSupport_normed.contDiff_convolution_left _ (φ n).contDiff_normed hvl
+  have hw (n : ℕ) : ContDiff ℝ ∞ (w n) := (φ n).contDiff_normed_convolution hvl
   have hwc (n : ℕ) : HasCompactSupport (w n) := (φ n).hasCompactSupport_normed.convolution _ hv
   have hdw (n : ℕ) : fderiv ℝ (w n) = (φ n).normed volume ⋆[lsmul ℝ ℝ, volume] D := funext fun z ↦
     h.fderiv_convolution_left hvl hDl _ (φ n).contDiff_normed (φ n).hasCompactSupport_normed z

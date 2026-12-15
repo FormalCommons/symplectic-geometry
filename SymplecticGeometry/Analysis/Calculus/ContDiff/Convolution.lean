@@ -18,7 +18,7 @@ multiplication `lsmul ℝ ℝ`, is the convolution of `φ` with the `k`-th deriv
 with `lsmul ℝ ℝ`. This is Tau Ceti's `HasCompactSupport.iteratedFDeriv_convolution_right`, once
 the bilinear map it gives is identified with `lsmul ℝ ℝ`.
 
-The proof is the first step of Tau Ceti's `HasCompactSupport.iteratedFDeriv_normed_convolution`,
+The proof is the first step of Tau Ceti's `ContDiffBump.iteratedFDeriv_normed_convolution`,
 for normalized bump functions, stated for any locally integrable kernel.
 
 ## Main results
