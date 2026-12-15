@@ -7,7 +7,11 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Diffeomorphism.Sphere
+public import TauCeti.Geometry.Diffeomorphism.Topology
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import TauCeti.Geometry.Diffeomorphism.Composition
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Path
+import TauCeti.Geometry.Diffeomorphism.Sphere.LocalIsotopy
 
 /-!
 # Framings of a sphere
@@ -30,6 +34,9 @@ relation, and defines the type `FramedSphere` of its classes.
 ## Main results
 
 * `SymplecticGeometry.framingRel_iff`: `FramingRel` as an equality of reparametrized embeddings.
+* `SymplecticGeometry.framingRel_iff_exists_joined`: `FramingRel f₁ f₂` holds exactly when
+  `f₁ = f₂ ∘ D` for a smooth diffeomorphism `D` of `Sⁿ` that a continuous path in `Diff(Sⁿ)`, for
+  the weak Whitney topology, joins to an orthogonal transformation.
 * `SymplecticGeometry.FramingRel.range_eq`: related embeddings have the same image.
 * `SymplecticGeometry.framingRel_equivalence`: `FramingRel` is an equivalence relation.
 * `SymplecticGeometry.framingRel_comp_orthogonal`, `SymplecticGeometry.framingRel_comp_final`:
@@ -42,14 +49,17 @@ relation, and defines the type `FramedSphere` of its classes.
 Transitivity rests on the fact that `O(n + 1)` normalizes the final diffeomorphisms of
 diffeotopies: `B * Φ₁ * B⁻¹` is the final diffeomorphism of the diffeotopy `Φ` conjugated by
 `B` (`TauCeti.Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv`). Isotopies are smooth
-diffeotopies (`TauCeti.Diffeotopy`), not continuous paths in the diffeomorphism group.
+diffeotopies (`TauCeti.Diffeotopy`), not continuous paths in the diffeomorphism group. The two
+choices give the same relation (`framingRel_iff_exists_joined`): on a sphere, two diffeomorphisms
+are joined by a path exactly when they differ by the final diffeomorphism of a diffeotopy
+(`TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`).
 
 ## References
 
 * [P. Seidel, *A long exact sequence for symplectic Floer cohomology*][Seidel2003], for framed
   Lagrangian spheres. Seidel asks that `f₂⁻¹ ∘ f₁` can be deformed in `Diff(Sⁿ)` to an element
   of `O(n + 1)`, which can also be read with continuous paths; `FramingRel` asks for a smooth
-  isotopy.
+  isotopy, and `framingRel_iff_exists_joined` shows that the two readings agree.
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, for smooth isotopies.
 -/
 
@@ -60,7 +70,7 @@ noncomputable section
 namespace SymplecticGeometry
 
 open Set TauCeti
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff TauCeti.DiffeomorphWeakWhitney
 
 variable {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ F H}
@@ -97,6 +107,28 @@ theorem framingRel_iff :
         f₁ = f₂.compDiffeomorph (Φ.final * orthogonalToDiffSphere n ∞ A) := by
   simp only [framingRel_def, SmoothEmbedding.ext_iff, SmoothEmbedding.compDiffeomorph_apply,
     Diffeomorph.mul_apply]
+
+/-- Two parametrizations define the same framing exactly when `f₁ = f₂ ∘ D` for a smooth
+diffeomorphism `D` of `Sⁿ` that is joined, by a continuous path in `Diff(Sⁿ)` with the weak
+Whitney topology, to an orthogonal transformation `A ∈ O(n + 1)` acting on `Sⁿ`. This is the
+reading of framings by continuous paths rather than smooth isotopies. -/
+theorem framingRel_iff_exists_joined :
+    FramingRel f₁ f₂ ↔
+      ∃ (D : Diff (𝓡 n) (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ∞)
+        (A : Matrix.orthogonalGroup (Fin (n + 1)) ℝ),
+        Joined D (orthogonalToDiffSphere n ∞ A) ∧ f₁ = f₂.compDiffeomorph D := by
+  rw [framingRel_iff]
+  constructor
+  · rintro ⟨Φ, A, h⟩
+    exact ⟨_, A, by
+      simpa only [one_mul] using
+        Φ.joined_one_final.symm.map (continuous_mul_const (orthogonalToDiffSphere n ∞ A)), h⟩
+  · rintro ⟨D, A, hD, h⟩
+    have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) = n + 1) := ⟨by simp⟩
+    -- `D = A * Ψ₁ = (A * Ψ₁ * A⁻¹) * A` for a diffeotopy `Ψ`.
+    obtain ⟨Ψ, hΨ⟩ := (joined_iff_exists_diffeotopy_mul_final_eq (by simp)).mp hD.symm
+    refine ⟨Ψ.transDiffeomorph (orthogonalToDiffSphere n ∞ A), A, ?_⟩
+    rw [h, Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv, ← hΨ, inv_mul_cancel_right]
 
 /-- Parametrizations that define the same framing have the same image. -/
 theorem FramingRel.range_eq (h : FramingRel f₁ f₂) : range f₁ = range f₂ := by

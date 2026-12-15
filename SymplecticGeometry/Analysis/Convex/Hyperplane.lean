@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import TauCeti.Analysis.Calculus.FDeriv.LevelSet
 
 /-!
 # Convex open sets minus a piece of a hyperplane
@@ -15,7 +17,8 @@ Let `T` be a convex open set in a real topological vector space and `g` a nonzer
 linear functional. Removing from `T` any subset `L` of the hyperplane `g = 0` leaves at most two
 preconnected pieces: the points of `T \ L` where `0 ≤ g`, and those where `g ≤ 0`. Each piece
 lies between the convex set `T ∩ {±g > 0}` and its closure (an open half-space of `g` has the
-closed one as closure, `ContinuousLinearMap.closure_setOfPred_lt_apply`), and the closure of each
+closed one as closure, by Tau Ceti's `IsClosed.closure_setOfPred_lt_eq_of_fderiv_ne_zero`, as
+`g` is its own derivative), and the closure of each
 contains `T ∩ L` (`Convex.exists_isPreconnected_diff_of_subset_ker`). If `T` meets the
 hyperplane outside `L`, the two pieces share a point and `T \ L` is preconnected
 (`Convex.isPreconnected_diff_of_subset_ker`).
@@ -40,22 +43,13 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTop
   [ContinuousSMul ℝ V] {T L : Set V} {g : StrongDual ℝ V}
 
 omit [IsTopologicalAddGroup V] in
-/-- The closure of the open half-space `{z | a < g z}` of a nonzero continuous linear
-functional `g` is the closed half-space `{z | a ≤ g z}`. -/
-theorem _root_.ContinuousLinearMap.closure_setOfPred_lt_apply [ContinuousAdd V] (hg : g ≠ 0)
-    (a : ℝ) :
-    closure {z | a < g z} = {z | a ≤ g z} := by
-  have h := (g.isOpenMap_of_ne_zero hg).preimage_closure_eq_closure_preimage g.continuous (Ioi a)
-  rw [closure_Ioi] at h
-  simpa only [preimage, mem_Ici, mem_Ioi] using h.symm
-
-omit [IsTopologicalAddGroup V] in
 /-- In an open set `T`, the points where a nonzero continuous linear functional `g` is
 nonnegative lie in the closure of those where it is positive. -/
 theorem _root_.IsOpen.inter_setOfPred_nonneg_subset_closure [ContinuousAdd V] (hT : IsOpen T)
     (hg : g ≠ 0) :
     T ∩ {z | 0 ≤ g z} ⊆ closure (T ∩ {z | 0 < g z}) := by
-  rw [← g.closure_setOfPred_lt_apply hg 0]
+  rw [← (isClosed_le continuous_const g.continuous).closure_setOfPred_lt_eq_of_fderiv_ne_zero
+    fun _ _ ↦ by rwa [g.fderiv]]
   exact hT.inter_closure
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
