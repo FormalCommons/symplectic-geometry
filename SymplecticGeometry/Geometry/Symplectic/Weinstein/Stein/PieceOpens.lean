@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Induction
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # The open sets and the levels of the pieces of the recursion
@@ -350,7 +351,7 @@ theorem exists_mem_pieceOpens_of_canStep
 theorem iSup_pieceOpens_of_canStep
     (hcan : ∀ k, (iterate x₀ p u β' k).2.CanStep (p k) (u k) (β' k)) :
     ⨆ n, pieceOpens x₀ p u β' n = ⊤ :=
-  eq_top_iff.2 fun x _ ↦ Opens.mem_iSup.2 (exists_mem_pieceOpens_of_canStep hcan x)
+  (Opens.iSup_eq_top_iff_forall_exists_mem _).2 (exists_mem_pieceOpens_of_canStep hcan)
 
 /-- For `k < n`, piece `n` at every time has on the open set of piece `k` the form of the end of
 piece `k`. -/
