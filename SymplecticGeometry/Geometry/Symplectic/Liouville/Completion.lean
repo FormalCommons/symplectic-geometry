@@ -17,7 +17,6 @@ import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.FiberBundle.Separation
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Flow.Basic
-import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Flow.Local
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -214,9 +213,7 @@ theorem contMDiffOn_collarFlow (h : IsStrongFilling σ U Y) :
 theorem collarFlow_mem_interior (h : IsStrongFilling σ U Y) {s : ℝ}
     (hs : s ∈ Ioo (-h.collarWidth) 0) (x : (𝓡∂ (n + 1)).boundary W) :
     h.collarFlow (s, x) ∈ (𝓡∂ (n + 1)).interior W :=
-  (h.isMIntegralCurveOn_collarFlow x).mem_interior_of_isOutwardPointing
-    (fun _ hy ↦ h.isOutwardPointingField.isOutwardPointing hy)
-    (nhdsWithin_le_nhds (Filter.mem_of_superset (Ioo_mem_nhds hs.1 hs.2) Ioo_subset_Ioc_self))
+  SmoothCollar.apply_mem_interior_of_forall_eq h.collarWidth_pos h.collar_apply hs x
 
 /-- The collar map sends `{0} × ∂W` to the boundary of `W`, so a point `q` whose image is an
 interior point of `W` has `q.1 ≠ 0`. -/

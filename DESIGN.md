@@ -2596,8 +2596,6 @@ complete target and a function on the whole half-space.
   `Topology/Sets/Strip.lean` (the open strip
   $(-\varepsilon,\varepsilon)\times X$ of $\mathbb R\times X$ and the tube
   lemma for it),
-  `Geometry/Manifold/Boundary/Collar/Flow/Local.lean` (integral curves of
-  an outward field in the interior) and
   `Geometry/Manifold/Boundary/Collar/Flow/Basic.lean` (the smooth collar of
   a compact boundary whose normal lines are the integral curves of a given
   outward field),

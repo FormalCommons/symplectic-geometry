@@ -190,7 +190,7 @@ cut the form off. With `mpullback_modelTwist_liouvilleForm_apply` and
 vanishes where `μ ≥ r₀`. Reading `ι` as a partial diffeomorphism of `T*Sⁿ` into `M`
 (`PartialDiffeomorph.liftOpens`), with source `U` and the values of `ι` there
 (`Diffeomorph.toPartialDiffeomorph_liftOpens_source`,
-`Diffeomorph.toPartialDiffeomorph_liftOpens_apply_coe`),
+`PartialDiffeomorph.liftOpens_apply_coe`),
 `TauCeti.SmoothForm.exists_mpullback_sub_eq_mextDerivₗ_of_partialDiffeomorph` carries the identity
 to `M`.
 
@@ -879,7 +879,9 @@ theorem exists_mpullback_dehnTwist_sub_eq [IsManifold I ∞ M] {σ : SmoothTwoFo
       TauCeti.mpullback (𝓣 n) I (dehnTwist ι hR hU ∘ e) θ.val z -
           TauCeti.mpullback (𝓣 n) I e θ.val z = mextDeriv (RoughForm.ofFunction (𝓣 n) k) z := by
     have hzU : z ∈ U := hWU (subset_closure hz)
-    have he (w : U) : e w = ι w := ι.toPartialDiffeomorph_liftOpens_apply_coe _ w
+    have he (w : U) : e w = ι w :=
+      (ι.toPartialDiffeomorph.liftOpens_apply_coe w).trans
+        (by rw [Diffeomorph.coe_toPartialDiffeomorph])
     have hloc : dehnTwist ι hR hU ∘ e =ᶠ[𝓝 z] e ∘ τ := by
       filter_upwards [U.isOpen.mem_nhds hzU] with w hw
       rw [Function.comp_apply, Function.comp_apply, he ⟨w, hw⟩, dehnTwist_apply_val]

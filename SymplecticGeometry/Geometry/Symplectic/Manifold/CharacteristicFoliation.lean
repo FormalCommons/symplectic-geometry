@@ -349,14 +349,12 @@ private theorem exists_partialDiffeomorph_prod_comp {k r : ℕ} {U : Opens M}
       ∀ u, L (c₀ u) = ((Ψ u : EuclideanSpace ℝ (Fin k) × StdSpace (Fin r)).1,
         d ⟨(Ψ u : EuclideanSpace ℝ (Fin k) × StdSpace (Fin r)).2, (Ψ u).property.2⟩) := by
   -- `D` is `d` read on `StdSpace (Fin r)`, and `Θ = id × D` acts on the second component.
-  let D := (PartialDiffeomorph.subtypeVal 𝓘(ℝ, StdSpace (Fin r)) ∞ _
-    ⟨⟨(Ψ u₀ : EuclideanSpace ℝ (Fin k) × StdSpace (Fin r)).2, (Ψ u₀).property.2⟩⟩).symm.trans d
-  have hD (b : (⟨Metric.ball 0 1, Metric.isOpen_ball⟩ : Opens (StdSpace (Fin r)))) :
-      D b = d b := by
-    simp [D]
+  obtain ⟨D, hDsrc, -, hD, -⟩ :=
+    d.exists_ambient_of_opens ⟨⟨(Ψ u₀ : EuclideanSpace ℝ (Fin k) × StdSpace (Fin r)).2,
+      (Ψ u₀).property.2⟩⟩
   have hDs (b : (⟨Metric.ball 0 1, Metric.isOpen_ball⟩ : Opens (StdSpace (Fin r)))) :
       (b : StdSpace (Fin r)) ∈ D.source ↔ b ∈ d.source := by
-    simp [D]
+    rw [hDsrc, Subtype.val_injective.mem_set_image]
   let Θ₀ := (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin k))).prod D.toOpenPartialHomeomorph
   have hDc : ContDiffOn ℝ ∞ D D.source := contMDiffOn_iff_contDiffOn.1 D.contMDiffOn
   have hDsc : ContDiffOn ℝ ∞ D.symm D.target := contMDiffOn_iff_contDiffOn.1 D.symm.contMDiffOn
