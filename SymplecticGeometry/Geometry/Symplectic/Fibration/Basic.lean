@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TwoForm
-import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Orientation.Prod
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
@@ -143,7 +143,11 @@ theorem isVerticallyNondegenerate_iff_forall :
     IsVerticallyNondegenerate IB proj τ ↔
       ∀ x, ∀ u ∈ (mfderiv IM IB proj x).ker,
         (∀ w ∈ (mfderiv IM IB proj x).ker, τ.bilinFormAt x u w = 0) → u = 0 :=
-  forall_congr' fun x ↦ (SmoothForm.isAlt_bilinFormAt τ x).isRefl.nondegenerate_restrict_iff
+  forall_congr' fun x ↦ by
+    have hR := (SmoothForm.isAlt_bilinFormAt τ x).isRefl
+    rw [LinearMap.BilinForm.restrict_nondegenerate_iff_disjoint_orthogonal hR,
+      Submodule.disjoint_def]
+    simp only [LinearMap.BilinForm.mem_orthogonal_iff, hR.eq_iff]
 
 /-- **The fibres of a vertically nondegenerate form.** Let `e` be a trivialization of `proj`
 that is smooth with smooth inverse. If `τ` is vertically
