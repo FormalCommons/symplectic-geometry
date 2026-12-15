@@ -1499,12 +1499,8 @@ it into issues; the overview fixes its folders and its dependencies.
     `complexStructureMatrix_coe` (it is `complexStructureMatrix_def` at a
     point).
   - restated on Tau Ceti's space, in `Basic.lean` and in the namespace
-    `TauCeti.SiegelUpperHalfSpace`, since Tau Ceti has neither: `toSymm`
-    (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
-    `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
-    and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
-    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`;
-    and
+    `TauCeti.SiegelUpperHalfSpace`, since Tau Ceti has neither: the
+    `Inhabited` instance `⟨basePoint⟩`; and
     `homeomorphUpperHalfPlane :
     SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
     is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
