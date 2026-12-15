@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.TangentProjection
 import Mathlib.Geometry.Manifold.WhitneyEmbedding
 import SymplecticGeometry.Analysis.Convex.Deriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # Finite good covers of compact manifolds
@@ -189,9 +190,9 @@ theorem hasFiniteGoodCover_of_compactSpace [CompactSpace M] [T2Space M] :
     (fun x ↦ (V x).isOpen) fun z _ ↦ mem_iUnion.2 ⟨z, (hV z z).2 (by simpa using hρ)⟩
   refine IsFiniteGoodCover.hasFiniteGoodCover (ι := t) (U := fun i ↦ V i)
     ((isFiniteGoodCover_def _).2 ⟨?_, fun s hs hne ↦ ?_⟩)
-  · refine eq_top_iff.2 fun z _ ↦ ?_
+  · refine (Opens.iSup_eq_top_iff_forall_exists_mem _).2 fun z ↦ ?_
     obtain ⟨i, hi, hz⟩ := mem_iUnion₂.1 (ht (mem_univ z))
-    exact Opens.mem_iSup.2 ⟨⟨i, hi⟩, hz⟩
+    exact ⟨⟨i, hi⟩, hz⟩
   set W : Opens M := ⨅ i ∈ s, V i
   have hW : ∀ z, z ∈ W ↔ ∀ i ∈ s, dist (e z) (e (i : M)) < ρ := fun z ↦ by
     rw [← SetLike.mem_coe]

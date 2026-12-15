@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Order.Filter.AtTopBot.Archimedean
+import TauCeti.Topology.Sets.OpenCover
 
 /-!
 # The induction over sublevels
@@ -227,9 +228,8 @@ theorem isWeinsteinStructure (k : ℕ) (t : unitInterval) :
   (S.isWeinsteinHomotopy k).isWeinsteinStructure t
 
 /-- Every point lies in some `G k`. -/
-theorem exists_mem_G (x : M) : ∃ k, x ∈ S.G k := by
-  have hx : x ∈ (⨆ k, S.G k : Opens M) := by rw [S.iSup_G]; trivial
-  simpa [Opens.mem_iSup] using hx
+theorem exists_mem_G (x : M) : ∃ k, x ∈ S.G k :=
+  (Opens.iSup_eq_top_iff_forall_exists_mem _).1 S.iSup_G x
 
 /-- For `k ≤ n`, the end of piece `n` has on `G k` the function of the end of piece `k`. -/
 theorem f_apply_of_le {k n : ℕ} (hkn : k ≤ n) {x : M} (hx : x ∈ S.G k) :
