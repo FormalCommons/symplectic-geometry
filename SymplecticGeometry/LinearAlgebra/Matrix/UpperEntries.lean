@@ -36,11 +36,9 @@ open TauCeti
 
 namespace Matrix
 
-variable {S R : Type*} [Semiring S] [AddCommMonoid R] [Module S R] {p : ℕ}
-
 /-- `Matrix.ofUpperEntries` is additive. -/
 @[simp]
-theorem ofUpperEntries_add (u v : upperTriangle p → R) :
+theorem ofUpperEntries_add {R : Type*} [Add R] {p : ℕ} (u v : upperTriangle p → R) :
     ofUpperEntries (u + v) = ofUpperEntries u + ofUpperEntries v := by
   ext i j
   rcases le_total i j with h | h <;>
@@ -48,13 +46,15 @@ theorem ofUpperEntries_add (u v : upperTriangle p → R) :
 
 /-- `Matrix.ofUpperEntries` commutes with scalar multiplication. -/
 @[simp]
-theorem ofUpperEntries_smul (c : S) (u : upperTriangle p → R) :
+theorem ofUpperEntries_smul {S R : Type*} [SMul S R] {p : ℕ} (c : S)
+    (u : upperTriangle p → R) :
     ofUpperEntries (c • u) = c • ofUpperEntries u := by
   ext i j
   rcases le_total i j with h | h <;>
     simp [ofUpperEntries_apply_of_le, ofUpperEntries_apply_of_ge, h]
 
-variable (S) [TopologicalSpace R]
+variable (S : Type*) {R : Type*} [Semiring S] [AddCommMonoid R] [Module S R]
+  [TopologicalSpace R] {p : ℕ}
 
 /-- The entries on and above the diagonal of a `p × p` matrix (`Matrix.upperEntries`), as a
 continuous linear map. -/
