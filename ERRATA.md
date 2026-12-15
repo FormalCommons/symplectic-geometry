@@ -2828,8 +2828,8 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   topology on the normal bundle
   (`SymplecticGeometry.BlowupModel.continuous_normalSpaceZeroSectionEquiv`).
   No declaration states that they are smooth or holomorphic. In the
-  library the tautological line `Projectivization.Tautological` carries
-  only a topology; the smooth and complex structure is on Tau Ceti's
+  library the tautological line `Projectivization.Tautological` is only a
+  topological vector bundle; the smooth and complex structure is on Tau Ceti's
   `Projectivization.twistCore (-1)`, to which it is identified by the
   continuous `Projectivization.tautologicalTwistCoreEquiv`. That the
   blowup is the total space of that bundle as a complex manifold is proved
