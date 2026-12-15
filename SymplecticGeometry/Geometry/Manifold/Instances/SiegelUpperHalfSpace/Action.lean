@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
-public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
+public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Basic
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Analytic
 
 /-!
@@ -18,12 +18,12 @@ closed-subgroup charts that Tau Ceti builds on `GLSymplectic` (`TauCeti.Lie.symp
 and for the real manifold structure of the Siegel upper half space: Tau Ceti's chart on the
 coordinates `TauCeti.SiegelUpperHalfSpace.Coordinates g`, with the real scalars of
 `TauCeti.ComplexManifold.isManifold_real`, read through the matrices as in
-`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`.
+`Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`.
 
 Tau Ceti makes the closed-subgroup charts on `GLSymplectic` instances only locally, in
-`TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. This file does the same: the charted
-space `(TauCeti.Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace` is a local instance, and the
-statements below are for it. A file that uses them makes the same local instance, together with
+`TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`, where they are the declaration
+`TauCeti.Lie.closedSymplecticChartedSpace`. This file makes that declaration a local instance,
+and the statements below are for it. A file that uses them does the same, together with
 `Matrix.linftyOpTopologicalSpace` and the scope `TauCeti.SiegelUpperHalfSpace`, as the file of the
 Siegel manifold says.
 
@@ -59,10 +59,7 @@ variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
 
-/-- Tau Ceti's closed-subgroup charts on the real symplectic group, made an instance in this file
-only, as Tau Ceti does. -/
-local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
-  (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
+attribute [local instance] Lie.closedSymplecticChartedSpace
 
 /-- **The action of the real symplectic group on the Siegel upper half space is smooth**, for
 Tau Ceti's closed-subgroup charts on `GLSymplectic (Fin g) ℝ` and the real manifold structure of

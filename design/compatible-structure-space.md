@@ -324,7 +324,7 @@ diffeomorphism. No Mathlib or Tau Ceti notion is redefined.
     linear algebra under `LinearAlgebra/Symplectic/CompatibleTangent/` and
     its topology in `Topology/ComplexStructure/Compatible/Cayley.lean`, next
     to *Compatible complex structures*' files there. The complex manifold
-    $\mathcal S_n$ is `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`.
+    $\mathcal S_n$ is `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`.
     `Kahler.lean` and `Geodesic.lean` stay in
     `Geometry/Symplectic/CompatibleSpace/`; their content is split, by size,
     into `ComplexStructure.lean`, `Kahler.lean`, `LeviCivita.lean`,
@@ -517,7 +517,7 @@ Tau Ceti's `symmetricCoordinates`
 only for real symmetric matrices, as a submodule over `ℝ`, so it does not
 serve complex matrices or the whole matrix space.
 
-### `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`
+### `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`
 
 On Tau Ceti's charted space of decision 9, with `open scoped
 Matrix.Norms.Operator` and Tau Ceti's `Matrix.linftyOpTopologicalSpace` as
@@ -815,7 +815,7 @@ its blockers are merged.
 4. **The manifold.** `Geometry/Manifold/Instances/CompatibleComplexStructures.lean`.
    About 450 lines. Blocked by 2 and 3.
 5. **The Siegel upper half space as a complex manifold.**
-   `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, with
+   `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`, with
    `LinearAlgebra/Matrix/UpperEntries.lean`, on Tau Ceti's chart of
    `Coordinates g` (decision 9). About 200 lines.
    No blockers.
