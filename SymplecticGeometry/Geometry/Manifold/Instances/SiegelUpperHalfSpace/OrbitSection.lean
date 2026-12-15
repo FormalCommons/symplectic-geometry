@@ -150,17 +150,15 @@ attribute [local instance] Matrix.linftyOpTopologicalSpace
 
 /-- The closed-subgroup charts on the real symplectic group, which Tau Ceti makes a local instance
 in `TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. -/
-local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
+local instance instChartedSpaceGLSymplecticOrbitSection :
+    ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
   (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
-
-/-- The model space: the complex symmetric matrices. -/
-local notation "𝒮" g => selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)
 
 /-- **The section of the orbit map of the base point is smooth**, for the real manifold structure
 of the Siegel upper half space and Tau Ceti's closed-subgroup charts on the real symplectic
 group. -/
 theorem contMDiff_orbitSection :
-    ContMDiff 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) ∞
+    ContMDiff 𝓘(ℝ, Coordinates g) 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) ∞
       (orbitSection (g := g)) := by
   refine (Lie.symplecticEmbeddedData (Fin g) ℝ).isSmoothEmbedding_subtypeVal.contMDiff_iff_comp.2 ?_
   refine ContMDiff.of_comp_isOpenEmbedding Units.isOpenEmbedding_val ?_

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.ComplexSt
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
 public import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Geodesic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional.Basic
+import TauCeti.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Curvature
 import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.LeviCivita
@@ -30,8 +31,8 @@ the derivative of `J`: `complexStructureMatrixDeriv_I_smul` and
 ## Main definitions
 
 * `SiegelUpperHalfSpace.compatibleDiffeomorph g`: `compatibleEquiv` as a diffeomorphism from the
-  Siegel upper half space, with its manifold structure of
-  `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, onto the manifold of compatible
+  Siegel upper half space, with the real scalars of Tau Ceti's manifold structure
+  (`TauCeti.ComplexManifold.isManifold_real`), onto the manifold of compatible
   complex structures of `Geometry/Manifold/Instances/CompatibleComplexStructures.lean`.
 
 ## Main results
@@ -60,6 +61,7 @@ noncomputable section
 
 open Matrix
 open scoped Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
+open scoped TauCeti.ComplexManifold
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
@@ -73,9 +75,6 @@ variable {g : ℕ}
 
 open scoped Manifold ContDiff RealInnerProductSpace
 open TauCeti TauCeti.SiegelUpperHalfSpace _root_.Bundle
-
-/-- The model space of the Siegel upper half space: the complex symmetric matrices. -/
-local notation "𝒮" g:max => selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)
 
 local notation "𝒥₀" ι:max =>
   {J : AlmostComplexStructure (StdSpace ι) // SymplecticForm.Compatible (stdForm ι) J}
@@ -92,10 +91,10 @@ theorem compatibleCLM_compatibleEquiv (Z : TauCeti.SiegelUpperHalfSpace g) :
 
 /-- `Z ↦ J(Z)` is smooth from the Siegel upper half space to the compatible complex structures. -/
 theorem contMDiff_compatibleEquiv :
-    ContMDiff 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) ∞
+    ContMDiff 𝓘(ℝ, Coordinates g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) ∞
       (compatibleEquiv : TauCeti.SiegelUpperHalfSpace g → 𝒥₀ (Fin g)) := by
   rw [SymplecticForm.contMDiff_compatibleCLM_comp_iff]
-  have h : ContMDiff 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) ∞
+  have h : ContMDiff 𝓘(ℝ, Coordinates g) 𝓘(ℝ, Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ) ∞
       (fun Z : TauCeti.SiegelUpperHalfSpace g ↦
         complexStructureMatrix (Z : Matrix (Fin g) (Fin g) ℂ)) :=
     contDiffOn_complexStructureMatrix.contMDiffOn.comp_contMDiff contMDiff_coe
@@ -107,7 +106,7 @@ theorem contMDiff_compatibleEquiv :
 
 /-- The inverse `J ↦ M₁₁ M₂₁⁻¹ + i M₂₁⁻¹` of `compatibleEquiv` is smooth. -/
 theorem contMDiff_compatibleEquiv_symm :
-    ContMDiff 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) 𝓘(ℝ, 𝒮 g) ∞
+    ContMDiff 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) 𝓘(ℝ, Coordinates g) ∞
       (compatibleEquiv.symm : 𝒥₀ (Fin g) → TauCeti.SiegelUpperHalfSpace g) := by
   rw [contMDiff_iff_coe_comp]
   have h : ContMDiff 𝓘(ℝ, (stdForm (Fin g)).compatibleModel)
@@ -131,7 +130,7 @@ variable (g) in
 /-- The bijection `Z ↦ J(Z)` of the Siegel upper half space onto the `ω₀`-compatible complex
 structures on `StdSpace (Fin g)` (`compatibleEquiv`), as a diffeomorphism. -/
 def compatibleDiffeomorph :
-    TauCeti.SiegelUpperHalfSpace g ≃ₘ⟮𝓘(ℝ, 𝒮 g), 𝓘(ℝ, (stdForm (Fin g)).compatibleModel)⟯
+    TauCeti.SiegelUpperHalfSpace g ≃ₘ⟮𝓘(ℝ, Coordinates g), 𝓘(ℝ, (stdForm (Fin g)).compatibleModel)⟯
       𝒥₀ (Fin g) where
   toEquiv := compatibleEquiv
   contMDiff_toFun := contMDiff_compatibleEquiv
@@ -150,21 +149,22 @@ theorem coe_compatibleDiffeomorph_symm :
 /-- The differential of `compatibleDiffeomorph` at `Z`, read in the endomorphisms of
 `StdSpace (Fin g)`, is the derivative of the block formula: `Ẑ ↦ dJ_Z(Ẑ)`. -/
 theorem mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph (Z : TauCeti.SiegelUpperHalfSpace g)
-    (dZ : TangentSpace 𝓘(ℝ, 𝒮 g) Z) :
+    (dZ : TangentSpace 𝓘(ℝ, Coordinates g) Z) :
     mvfderiv 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (stdForm (Fin g)).compatibleCLM
         (compatibleDiffeomorph g Z)
-        (mfderiv 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g)
-          Z dZ) =
+        (mfderiv 𝓘(ℝ, Coordinates g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel)
+          (compatibleDiffeomorph g) Z dZ) =
       Matrix.toEuclideanCLM (n := Fin g ⊕ Fin g) (𝕜 := ℝ)
-        (complexStructureMatrixDeriv (Z : Matrix (Fin g) (Fin g) ℂ) (Subtype.val dZ)) := by
+        (complexStructureMatrixDeriv (Z : Matrix (Fin g) (Fin g) ℂ)
+          (Matrix.ofUpperEntries dZ)) := by
   have hZ : IsUnit ((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im).det :=
     isUnit_iff_ne_zero.2 (det_im_ne_zero Z.property)
-  have h : HasMFDerivAt 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, StdSpace (Fin g) →L[ℝ] StdSpace (Fin g))
+  have h : HasMFDerivAt 𝓘(ℝ, Coordinates g) 𝓘(ℝ, StdSpace (Fin g) →L[ℝ] StdSpace (Fin g))
       ((stdForm (Fin g)).compatibleCLM ∘ compatibleDiffeomorph g) Z
       ((Matrix.toEuclideanCLMContinuousLinearEquiv (n := Fin g ⊕ Fin g)
           (𝕜 := ℝ)).toContinuousLinearMap ∘L
         complexStructureMatrixDeriv (Z : Matrix (Fin g) (Fin g) ℂ) ∘L
-        (Submodule.subtypeL (𝒮 g)).restrictScalars ℝ) := by
+        Matrix.ofUpperEntriesCLM (R := ℂ) (p := g) ℝ) := by
     have hfun : (stdForm (Fin g)).compatibleCLM ∘ compatibleDiffeomorph g =
         Matrix.toEuclideanCLMContinuousLinearEquiv (n := Fin g ⊕ Fin g) (𝕜 := ℝ) ∘
         complexStructureMatrix ∘
@@ -180,23 +180,26 @@ theorem mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph (Z : TauCeti.Siegel
   have hf := ((compatibleDiffeomorph g).contMDiff Z).mdifferentiableAt (by simp)
   rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
   ← mfderiv_comp_apply Z hc hf, h.mfderiv]
-  -- The tangent space at `Z` is the model `𝒮 g` by definition; `simp` does not see
+  have hdZ : Matrix.ofUpperEntriesCLM (R := ℂ) (p := g) ℝ dZ = Matrix.ofUpperEntries dZ := by
+    rw [Matrix.coe_ofUpperEntriesCLM]
+  rw [← hdZ]
+  -- The tangent space at `Z` is the model `Coordinates g` by definition; `simp` does not see
   -- through it to apply `ContinuousLinearMap.comp_apply`, so `exact` unfolds the composite.
   exact congrFun Matrix.coe_toEuclideanCLMContinuousLinearEquiv _
 
 /-- The diffeomorphism `Z ↦ J(Z)` is holomorphic: it intertwines multiplication by `i` on the
-symmetric matrices, the complex structure of the Siegel upper half space, with the complex
+coordinates `Coordinates g`, the complex structure of the Siegel upper half space, with the complex
 structure `Ĵ ↦ -J Ĵ` of the compatible complex structures. -/
 theorem isPseudoholomorphic_compatibleDiffeomorph :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold (𝒮 g) _)
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold (Coordinates g) _)
       (stdForm (Fin g)).compatibleSpaceComplexStructure (compatibleDiffeomorph g) := by
   rw [isPseudoholomorphic_iff]
   intro Z
   refine isPseudoholomorphicAt_iff_mfderiv.2
     ⟨(compatibleDiffeomorph g).mdifferentiable (by simp) Z, fun dZ ↦ ?_⟩
-  have hI := congrArg Subtype.val
-    (SmoothAlmostComplexStructure.ofComplexManifold_apply (E := 𝒮 g) Z dZ) |>.trans
-      (Submodule.coe_smul_of_tower Complex.I (show 𝒮 g from dZ))
+  have hI := congrArg Matrix.ofUpperEntries
+    (SmoothAlmostComplexStructure.ofComplexManifold_apply (E := Coordinates g) Z dZ) |>.trans
+      (Matrix.ofUpperEntries_smul Complex.I (show Coordinates g from dZ))
   apply SymplecticForm.injective_mvfderiv_compatibleCLM
   rw [SymplecticForm.mvfderiv_compatibleCLM_compatibleSpaceComplexStructure,
     mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph,
@@ -206,17 +209,18 @@ theorem isPseudoholomorphic_compatibleDiffeomorph :
     coe_compatibleDiffeomorph, compatibleCLM_compatibleEquiv, ContinuousLinearMap.mul_def]
 
 /-- The metric of the compatible complex structures pulled back to the Siegel upper half space
-is Siegel's metric: at `Z = X + iY`, the square length of `Ẑ = Ẋ + iẎ` is
-`tr((Y⁻¹ Ẋ)² + (Y⁻¹ Ẏ)²)`. -/
+is Siegel's metric: at `Z = X + iY`, the square length of a tangent vector `Ẑ`, whose symmetric
+matrix is `ofUpperEntries Ẑ = Ẋ + iẎ`, is `tr((Y⁻¹ Ẋ)² + (Y⁻¹ Ẏ)²)`. -/
 theorem inner_mfderiv_compatibleDiffeomorph (Z : TauCeti.SiegelUpperHalfSpace g)
-    (dZ : TangentSpace 𝓘(ℝ, 𝒮 g) Z) :
-    ⟪mfderiv 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g) Z dZ,
-      mfderiv 𝓘(ℝ, 𝒮 g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g)
+    (dZ : TangentSpace 𝓘(ℝ, Coordinates g) Z) :
+    ⟪mfderiv 𝓘(ℝ, Coordinates g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g)
+        Z dZ,
+      mfderiv 𝓘(ℝ, Coordinates g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g)
         Z dZ⟫ =
       trace ((((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-          (Subtype.val dZ).map Complex.re) ^ 2 +
+          (Matrix.ofUpperEntries dZ).map Complex.re) ^ 2 +
         (((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-          (Subtype.val dZ).map Complex.im) ^ 2) := by
+          (Matrix.ofUpperEntries dZ).map Complex.im) ^ 2) := by
   rw [SymplecticForm.inner_compatibleSpace, mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph,
     ← map_mul, Matrix.trace_toEuclideanCLM,
     trace_complexStructureMatrixDeriv_mul_self (isUnit_iff_ne_zero.2 (det_im_ne_zero Z.property))]
@@ -306,22 +310,22 @@ theorem isKahler_compatibleSpaceForm_and_compatibleDiffeomorph {n : ℕ}
       (∀ Z, SiegelUpperHalfSpace.compatibleDiffeomorph g Z =
         SiegelUpperHalfSpace.compatibleEquiv Z) ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold
-          (selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)) _)
+          (SiegelUpperHalfSpace.Coordinates g) _)
         (stdForm (Fin g)).compatibleSpaceComplexStructure
         (SiegelUpperHalfSpace.compatibleDiffeomorph g) ∧
       ∀ (Z : TauCeti.SiegelUpperHalfSpace g)
-        (dZ : TangentSpace 𝓘(ℝ, selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)) Z),
-        ⟪mfderiv 𝓘(ℝ, selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ))
+        (dZ : TangentSpace 𝓘(ℝ, SiegelUpperHalfSpace.Coordinates g) Z),
+        ⟪mfderiv 𝓘(ℝ, SiegelUpperHalfSpace.Coordinates g)
             𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (SiegelUpperHalfSpace.compatibleDiffeomorph g)
               Z dZ,
-          mfderiv 𝓘(ℝ, selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ))
+          mfderiv 𝓘(ℝ, SiegelUpperHalfSpace.Coordinates g)
             𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (SiegelUpperHalfSpace.compatibleDiffeomorph g)
               Z dZ⟫ =
           Matrix.trace
             ((((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-                (Subtype.val dZ).map Complex.re) ^ 2 +
+                (Matrix.ofUpperEntries dZ).map Complex.re) ^ 2 +
               (((Z : Matrix (Fin g) (Fin g) ℂ).map Complex.im)⁻¹ *
-                (Subtype.val dZ).map Complex.im) ^ 2) :=
+                (Matrix.ofUpperEntries dZ).map Complex.im) ^ 2) :=
   ⟨isSmoothEmbedding_compatibleCLM, finrank_compatibleModel hn, range_mfderiv_compatibleCLM,
     mvfderiv_compatibleCLM_compatibleSpaceComplexStructure, compatibleSpaceForm_apply,
     inner_compatibleSpace, isKahler_compatibleSpaceForm,

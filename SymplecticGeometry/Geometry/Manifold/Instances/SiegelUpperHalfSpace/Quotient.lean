@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Quotient
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Action
+import TauCeti.Geometry.Manifold.Complex.Orientation
 import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Homogeneous
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Units
@@ -28,8 +29,9 @@ The smooth structures are the following. On the group, Tau Ceti's closed-subgrou
 made local instances as in Tau Ceti and in
 `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Action.lean`. The stabilizer of `i𝟙` is closed,
 so Tau Ceti's `Subgroup.quotientChartedSpaceOfIsClosed` makes the quotient a smooth manifold. On
-the Siegel upper half space, the real manifold structure modelled on the complex symmetric
-matrices (`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those files, the
+the Siegel upper half space, Tau Ceti's chart on `TauCeti.SiegelUpperHalfSpace.Coordinates g`,
+with the real scalars of `TauCeti.ComplexManifold.isManifold_real`
+(`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those files, the
 matrices carry Tau Ceti's local instance `Matrix.linftyOpTopologicalSpace`.
 
 The proof is general theory. The action is smooth
@@ -73,6 +75,7 @@ noncomputable section
 
 open Matrix
 open scoped Manifold ContDiff Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
+open scoped TauCeti.ComplexManifold
   Module.ComplexToReal
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
@@ -82,9 +85,6 @@ namespace TauCeti
 variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
-
-/-- The model space of the Siegel upper half space: the complex symmetric matrices. -/
-local notation "𝒮" g => selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)
 
 /-- Tau Ceti's closed-subgroup charts on the real symplectic group, made an instance in this file
 only, as Tau Ceti does. -/
@@ -107,7 +107,7 @@ theorem isClosed_stabilizer (Z : SiegelUpperHalfSpace g) :
     IsClosed (MulAction.stabilizer (GLSymplectic (Fin g) ℝ) Z : Set (GLSymplectic (Fin g) ℝ)) :=
   TauCeti.isClosed_stabilizer
     (ContMDiffSMul.contMDiff_smul_const (I := 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ))
-      (I' := 𝓘(ℝ, 𝒮 g)) (n := ∞) Z).continuous
+      (I' := 𝓘(ℝ, Coordinates g)) (n := ∞) Z).continuous
 
 variable (g) in
 /-- The dimension `dim Sp(2g, ℝ) - dim U(g)` of the quotient of the real symplectic group by the
@@ -167,13 +167,14 @@ variable (g) in
 `Ψ ↦ Ψ • i𝟙` induces a smooth diffeomorphism from the quotient of `GLSymplectic (Fin g) ℝ` by
 the stabilizer of `i𝟙`, with Tau Ceti's smooth structure on the quotient of a Lie group by a
 closed subgroup, onto the Siegel upper half space, with its real manifold structure modelled on
-the complex symmetric matrices. Its underlying map is `MulAction.ofQuotientStabilizer`. -/
+Tau Ceti's coordinates `Coordinates g`. Its underlying map is `MulAction.ofQuotientStabilizer`. -/
 def quotientDiffeomorph :
-    Diffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim g))) 𝓘(ℝ, 𝒮 g)
+    Diffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim g))) 𝓘(ℝ, Coordinates g)
       (GLSymplectic (Fin g) ℝ ⧸
         MulAction.stabilizer (GLSymplectic (Fin g) ℝ) (basePoint : SiegelUpperHalfSpace g))
       (SiegelUpperHalfSpace g) ∞ :=
-  quotientStabilizerDiffeomorphOfSigmaCompact 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, 𝒮 g)
+  quotientStabilizerDiffeomorphOfSigmaCompact 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ)
+    𝓘(ℝ, Coordinates g)
     (isClosed_stabilizer basePoint)
 
 /-- The diffeomorphism from `Sp(2g, ℝ)/U(g)` onto the Siegel upper half space sends the coset of
