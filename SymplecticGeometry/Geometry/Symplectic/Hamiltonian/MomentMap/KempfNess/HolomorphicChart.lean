@@ -228,7 +228,8 @@ theorem exists_equivariant_holomorphic_chart {J : SmoothAlmostComplexStructure I
     hψs.integral_apply_inv_smul (IG := IK) (μ := μ) hσ ψ.open_source
   obtain ⟨Φ, hxΦ, hΦS, hAΦ⟩ := (isLocalDiffeomorphAt_of_mfderiv_eq hA hS hxS
     BoundarylessManifold.isInteriorPoint (by exact_mod_cast le_top)
-    (e := ContinuousLinearEquiv.refl ℝ E') hAx.mfderiv.symm).exists_partialDiffeomorph_eqOn (hS.mem_nhds hxS)
+    (e := ContinuousLinearEquiv.refl ℝ E') hAx.mfderiv.symm).exists_partialDiffeomorph_eqOn
+      (hS.mem_nhds hxS)
   have hΦA : EqOn Φ A Φ.source := fun y hy ↦ (hAΦ hy).symm
   -- Restrict `Φ` to the largest `K`-invariant open subset of its source.
   let S' : Set M := {y | ∀ k : K, k • y ∈ Φ.source}

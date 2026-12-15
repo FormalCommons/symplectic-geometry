@@ -753,7 +753,7 @@ theorem exists_smoothForm_mpullback_eq_and_eq_of_notMem (Φ : PartialDiffeomorph
           (TauCeti.SmoothForm.mpullback Subtype.val contMDiff_subtypeVal η)]
       simp only [TauCeti.SmoothForm.coe_mpullback]
       refine TauCeti.mpullback_apply_congr ?_
-      rw [TauCeti.mpullback_toDiffeomorphSourceTarget_apply Φ (by simp),
+      rw [TauCeti.mpullback_toDiffeomorphSourceTarget_apply Φ,
         TauCeti.mpullback_subtype_val_apply]
       exact hα _ (D.symm x).property (Φ.apply_toDiffeomorphSourceTarget_symm x ▸ hx)
   exact ⟨β, (TauCeti.SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff Φ).1

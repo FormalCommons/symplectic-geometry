@@ -209,7 +209,7 @@ The file has the name of Tau Ceti's file with `mpullback_liftOpens_apply_coe`.
 It has `PartialDiffeomorph.mpullback_toDiffeomorphSourceTarget_liftOpens`:
 for `Φ : PartialDiffeomorph I I' U V ∞` between open subsets, if `Φ` pulls
 the restriction of `σ` to `V` back to `τ` at every point of its source, then
-`(Φ.liftOpens hU hV).toDiffeomorphSourceTarget` pulls the restriction of `σ`
+`(Φ.liftOpens hU).toDiffeomorphSourceTarget` pulls the restriction of `σ`
 to its target back to the restriction of `τ` to its source, as smooth forms.
 The neighbourhood theorems may end with it.
 

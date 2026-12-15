@@ -281,7 +281,7 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
       obtain ⟨z, hzT, hz⟩ := hΦT x.property
       have hzx : Opens.inclusion hU₀ x = z := Subtype.ext hz.symm
       simp only [SmoothForm.coe_mpullback]
-      rw [mpullback_toDiffeomorphSourceTarget_apply Φ (by simp),
+      rw [mpullback_toDiffeomorphSourceTarget_apply Φ,
         ← (Filter.eventuallyEq_of_mem (Φ.open_source.mem_nhds x.property) hψΦ).mpullback_eq,
         mpullback_inclusion_apply, hzx, ← hTσ z hzT, hz]
     rwa [← hD, SmoothForm.mpullback_symm_mpullback] at hL
