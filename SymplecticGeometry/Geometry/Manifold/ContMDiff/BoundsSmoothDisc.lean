@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
 import TauCeti.Geometry.Manifold.SmoothApprox.PeriodicLoop
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Path
+import TauCeti.Topology.Path.Basic
 
 /-!
 # Loops that bound smooth discs

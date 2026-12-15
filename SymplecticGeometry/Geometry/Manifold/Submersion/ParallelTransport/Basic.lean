@@ -19,7 +19,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Curve.Lift
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Topology.Path
+import TauCeti.Topology.Path.Basic
 
 /-!
 # Horizontal lifts of curves and parallel transport

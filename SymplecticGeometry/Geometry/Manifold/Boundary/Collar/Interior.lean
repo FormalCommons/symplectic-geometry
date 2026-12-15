@@ -83,11 +83,6 @@ theorem apply_mem_interior_iff_pos (p : ↥((𝓡∂ (n + 1)).boundary W) × nor
     c p ∈ (𝓡∂ (n + 1)).interior W ↔ 0 < (p.2 : EuclideanHalfSpace 1).val 0 := by
   rw [apply_mem_interior_iff, ((p.2 : EuclideanHalfSpace 1).property).lt_iff_ne']
 
-/-- The collar undoes the inverse of its diffeomorphism onto its image. -/
-@[simp] theorem apply_diffeomorphOpensRange_symm (w : c.opensRange) :
-    c (c.diffeomorphOpensRange.symm w) = w := by
-  rw [← coe_diffeomorphOpensRange_apply, Diffeomorph.apply_symm_apply]
-
 /-- The part of the charted interior of `W`, modelled on `ℝⁿ⁺¹`, covered by the
 collar: the points `c (x, t)` with `t > 0`. -/
 def interiorRange : Opens ((𝓡∂ (n + 1)).interior W) :=

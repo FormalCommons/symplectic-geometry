@@ -200,7 +200,7 @@ theorem norm_modelDisc (x : EuclideanSpace ℝ (Fin k)) : ‖modelDisc k m x‖ 
 @[simp]
 theorem complexEuclideanEquivRealProd_modelDisc_fst (x : EuclideanSpace ℝ (Fin k)) :
     complexEuclideanEquivRealProd (Fin k) (modelDisc k m x).1 = (x, 0) := by
-  simp [modelDisc_def, EuclideanSpace.ofRealCLM_apply]
+  simp [modelDisc_def, EuclideanSpace.ofRealCLM_eq_complexEuclideanEquivRealProd_symm]
 
 variable (k m) in
 /-- The projection `π₀ : ℂᵏ × ℂᵐ → ℝᵏ`, `(z, w) ↦ Re z`, onto the core: the real part of the first
@@ -227,7 +227,7 @@ theorem modelDiscProj_apply (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace �
 theorem modelDiscProj_apply_eq_complexEuclideanEquivRealProd
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelDiscProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).1 := by
-  simp [modelDiscProj_def, EuclideanSpace.reCLM_apply]
+  simp [modelDiscProj_def, EuclideanSpace.reCLM_eq_complexEuclideanEquivRealProd_fst]
 
 variable (k m) in
 /-- The projection `(z, w) ↦ Im z` of `ℂᵏ × ℂᵐ` onto `ℝᵏ`, as a real continuous linear map: the
@@ -254,7 +254,7 @@ coordinates `(x, y)` of `ℂᵏ`. -/
 theorem modelImProj_apply_eq_complexEuclideanEquivRealProd
     (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     modelImProj k m p = (complexEuclideanEquivRealProd (Fin k) p.1).2 := by
-  simp [modelImProj_def, EuclideanSpace.imCLM_apply]
+  simp [modelImProj_def, EuclideanSpace.imCLM_eq_complexEuclideanEquivRealProd_snd]
 
 /-- The projection `π₀` does not increase norms: `‖π₀ v‖ ≤ ‖v₁‖`. -/
 theorem norm_modelDiscProj_le (v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
