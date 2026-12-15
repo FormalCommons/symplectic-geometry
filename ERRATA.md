@@ -1112,23 +1112,25 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
   union of classes of `FramingRel`, and the invariance of the twist under
   `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
-  the milestone, says on its face less than invariance under the path
-  reading. Tau Ceti shows that the two readings agree for spheres:
+  the milestone, would on its face say less than invariance under the path
+  reading. The two readings agree:
+  `SymplecticGeometry.framingRel_iff_exists_joined` (`DehnTwist/Framing.lean`)
+  proves that `FramingRel f₁ f₂` holds exactly when $f_1=f_2\circ D$ for a
+  smooth diffeomorphism $D$ of $S^n$ joined, by a path in
+  $\mathrm{Diff}(S^n)$ with the weak Whitney topology, to some
+  $A\in O(n+1)$. Its proof combines Tau Ceti's
   `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
-  (`TauCeti/Geometry/Diffeomorphism/Sphere/LocalIsotopy.lean`) says that,
-  for $1\le k$, two $C^k$ diffeomorphisms $f,g$ of the unit sphere are
-  joined by a path in the weak Whitney topology exactly when
-  $g=f\circ\Phi_1$ for a $C^k$ diffeotopy $\Phi$, and $O(n+1)$ normalizes
-  the final diffeomorphisms of diffeotopies
-  (`TauCeti.Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv`). No
-  declaration states the path reading itself, that is, a relation
-  $f_1=f_2\circ D$ with $D$ joined to some $A\in O(n+1)$, its equivalence
-  with `FramingRel`, or the milestone for it; these two lemmas should give
-  the equivalence in a short proof. The plan can be read both ways; the
-  experts may say which was meant.
+  (`TauCeti/Geometry/Diffeomorphism/Sphere/LocalIsotopy.lean`: for
+  $1\le k$, two $C^k$ diffeomorphisms $f,g$ of the unit sphere are
+  joined by such a path exactly when $g=f\circ\Phi_1$ for a $C^k$
+  diffeotopy $\Phi$) with the fact that $O(n+1)$ normalizes the final
+  diffeomorphisms of diffeotopies
+  (`TauCeti.Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv`). So the
+  invariance of the twist, and the milestone, hold under both readings,
+  and the plan's two readings give the same framings.
 - **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
   [Seidel1997Thesis] was not read.
-- **Issue:** #16182, #17048.
+- **Issue:** #16182, #17048, #17064.
 
 ### Hamiltonian fibrations: independence of the lifting condition from τ
 
