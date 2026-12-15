@@ -231,33 +231,22 @@ Each entry has this form:
   shows that such loops exist, on $\Sigma_1$ as on any compact surface with
   boundary. What remains of the difference: the library does not prove that
   every splitting along a smooth separating curve comes from such a $g$, so
-  the splitting formula covers only splittings by a regular level set. The
+  the splitting formula covers splittings by a regular level set and, in
+  the disc clutching formula
+  `SymplecticGeometry.Bundle.symplecticChernNumber_eq_sum_maslovIndex_clutching`
+  (`ChernNumber/Clutching.lean`), splittings of a compact surface with a
+  homological orientation into a finite union of coordinate discs with
+  pairwise disjoint closed discs and the complement of the open discs,
+  given with no function $g$; it takes symplectic frames on
+  both pieces and sums the Maslov indices of the transition loops on the
+  boundary circles. Splittings along other separating curves are not
+  covered. The
   extension lemma does not ask for a nonempty boundary, which only makes it
   more general.
 - **Compared with:** the plan alone, and `Splitting.lean` and
   `Extension.lean` in `design/first-chern-number.md`; McDuffSalamon2017,
   Theorem 2.7.1 and Lemma 2.7.3, was read in no copy.
-- **Issue:** #16165, #16769.
-
-### Sp(2n)/U(n) and the Siegel space only as topological spaces
-
-- **Kind:** `difference`.
-- **Where:** `atlas/linear-symplectic-geometry.md`, *Siegel upper half
-  space*.
-- **Difference:** the plan concludes from the stabilizer of $i\mathbb{1}$
-  that $\mathrm{Sp}(2n)/\mathrm{U}(n)$ and $\mathcal{S}_n$ are isomorphic, and
-  does not name the category; the identification can be read as a bijection, a
-  homeomorphism or a diffeomorphism. The milestone
-  `SymplecticGeometry.SiegelUpperHalfSpace.mulAction_GLSymplectic_and_compatibleEquiv`
-  states that the stabilizer of `basePoint` in
-  `TauCeti.GLSymplectic (Fin n) ℝ` is the realified unitary group, and that
-  the map `MulAction.ofQuotientStabilizer` from the quotient by it to the
-  Siegel upper half space is a homeomorphism
-  (`TauCeti.quotientStabilizerHomeomorphOfSigmaCompact`). It puts no smooth
-  structure on the quotient, so under the diffeomorphism reading it says
-  less.
-- **Compared with:** the plan alone.
-- **Issue:** #16162, #16249.
+- **Issue:** #16165, #16769, #17048.
 
 ### The fundamental group of U(n) in dimension zero
 
@@ -679,7 +668,8 @@ Each entry has this form:
 - **Where:** `atlas/almost-complex-structures.md`, *Chern classes of
   projective hypersurfaces* (the Betti numbers and $b^\pm$ of
   surfaces in $\mathbb CP^3$, the Betti numbers of threefolds in
-  $\mathbb CP^4$) and the example of plane curves in *Adjunction formula*.
+  $\mathbb CP^4$, and that surfaces in $\mathbb CP^3$ are connected and
+  simply connected) and the example of plane curves in *Adjunction formula*.
 - **Error:** the page allows any degree $d$, and its formulas for these
   numbers are stated with no bound on $d$. For $d=0$ the polynomial is a
   nonzero constant, so the hypersurface is empty and all its Betti numbers,
@@ -688,12 +678,16 @@ Each entry has this form:
   $3b^+=3b^-=-3$; for the empty threefold, $b_2=b_4=1$ and $b_3=4$; for the
   empty plane curve, $g=\tfrac12(d-1)(d-2)=1$. The Chern classes,
   $\chi=d^3-4d^2+6d$ and $\sigma=\tfrac13(4-d^2)d$ do hold for $d=0$, all
-  being zero.
+  being zero. Nor is the empty surface connected or simply connected, as
+  the page says when it uses the Lefschetz theorem: both notions ask for a
+  point.
 - **Fix:** the library assumes `d ≠ 0` in `bettiNumber_two_surface`,
   `sigPos_sigNeg_surface` (`Hypersurface/Surface.lean`),
   `bettiNumber_two_threefold`, `bettiNumber_four_threefold`,
   `bettiNumber_three_threefold` (`Hypersurface/Threefold.lean`) and
-  `two_mul_surfaceGenus` (`Hypersurface/PlaneCurve.lean`), all in the
+  `two_mul_surfaceGenus` (`Hypersurface/PlaneCurve.lean`), and in
+  `pathConnectedSpace`, `connectedSpace` and `simplyConnectedSpace`
+  (`Hypersurface/Lefschetz.lean`), all in the
   namespace `SymplecticGeometry.SmoothProjectiveHypersurface`. The Chern
   classes, `eulerChar_surface` and the formula for $\sigma$
   (`signature_surface`) are stated for every `d`. The
@@ -703,9 +697,12 @@ Each entry has this form:
   (`sigPos_fermat_zero`), the threefold has $b_2=0\neq1$
   (`bettiNumber_two_fermat_zero_threefold`) and $b_3=0\neq4$
   (`bettiNumber_three_fermat_zero_threefold`), and the curve
-  has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`).
+  has genus $0$, while $(d-1)(d-2)=2$ (`surfaceGenus_fermat_zero`);
+  being empty, the surfaces are neither connected nor simply connected,
+  since Mathlib's `ConnectedSpace` and `SimplyConnectedSpace` both imply
+  `Nonempty`.
 - **Compared with:** the plan alone.
-- **Issue:** #1148.
+- **Issue:** #1148, #17048.
 
 ### Lie brackets in the Nijenhuis tensor are Mathlib's
 
@@ -1115,13 +1112,23 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
   union of classes of `FramingRel`, and the invariance of the twist under
   `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
-  the milestone, is weaker than invariance under the path reading. The two
-  agree once a continuous path in the diffeomorphism group can be replaced by
-  a smooth isotopy, which neither Tau Ceti nor the library proves. The plan
-  can be read both ways; the experts may say which was meant.
+  the milestone, says on its face less than invariance under the path
+  reading. Tau Ceti shows that the two readings agree for spheres:
+  `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
+  (`TauCeti/Geometry/Diffeomorphism/Sphere/LocalIsotopy.lean`) says that,
+  for $1\le k$, two $C^k$ diffeomorphisms $f,g$ of the unit sphere are
+  joined by a path in the weak Whitney topology exactly when
+  $g=f\circ\Phi_1$ for a $C^k$ diffeotopy $\Phi$, and $O(n+1)$ normalizes
+  the final diffeomorphisms of diffeotopies
+  (`TauCeti.Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv`). No
+  declaration states the path reading itself, that is, a relation
+  $f_1=f_2\circ D$ with $D$ joined to some $A\in O(n+1)$, its equivalence
+  with `FramingRel`, or the milestone for it; these two lemmas should give
+  the equivalence in a short proof. The plan can be read both ways; the
+  experts may say which was meant.
 - **Compared with:** the plan; [Seidel2003] in arXiv version 2. For $n=2$,
   [Seidel1997Thesis] was not read.
-- **Issue:** #16182.
+- **Issue:** #16182, #17048.
 
 ### Hamiltonian fibrations: independence of the lifting condition from τ
 
@@ -2802,6 +2809,39 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   `references.bib` gives no free one.
 - **Issue:** #16183, #16281.
 
+### The normal bundle of the exceptional divisor is a continuous isomorphism
+
+- **Kind:** `difference`.
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Tautological
+  line bundle and the exceptional divisor*, its clause on the normal bundle
+  of $Z$, after [McDuffSalamon2017], Lemma 7.1.1.
+- **Difference:** the plan identifies the normal bundle of $Z$, the divisor
+  of $\widetilde{\mathbb C}^n$, with $L$; for a complex
+  submanifold this reads most naturally as an isomorphism of holomorphic,
+  or at least smooth complex, line bundles. The library gives, at each line
+  $\ell$, a complex-linear isomorphism from Tau Ceti's normal space of the
+  zero section of the model blowup onto the line $\ell$, induced by the
+  differential of the blowdown
+  (`SymplecticGeometry.BlowupModel.normalSpaceZeroSectionEquiv`,
+  `Geometry/Manifold/Complex/Blowup/Tautological.lean`), and shows that
+  these maps are continuous on total spaces, for Tau Ceti's quotient
+  topology on the normal bundle
+  (`SymplecticGeometry.BlowupModel.continuous_normalSpaceZeroSectionEquiv`).
+  No declaration states that they are smooth or holomorphic. In the
+  library the tautological line `Projectivization.Tautological` is only a
+  topological vector bundle; the smooth and complex structure is on Tau Ceti's
+  `Projectivization.twistCore (-1)`, to which it is identified by the
+  continuous `Projectivization.tautologicalTwistCoreEquiv`. That the
+  blowup is the total space of that bundle as a complex manifold is proved
+  (`SymplecticGeometry.BlowupModel.blowupModelTotalSpaceDiffeomorph`), and
+  for the zero section of a smooth vector bundle the library proves the
+  identification of the normal bundle with the bundle smooth
+  (`SymplecticGeometry.Bundle.contMDiff_normalSpaceZeroSectionEquiv`), but
+  the two are not combined into a statement about $Z$.
+- **Compared with:** the plan alone; [McDuffSalamon2017] was read in no
+  copy, since `references.bib` gives no free one.
+- **Issue:** #17048.
+
 ### The parametric h-principle on open manifolds is a weak equivalence
 
 - **Kind:** `difference`.
@@ -2895,8 +2935,9 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   $T$ and asks that $T$ and $T'$ be identified symplectically once the areas
   agree. This can be read in two ways: for some smooth fibre and some such
   identification, or for every fibre, identification and framing. The
-  library proves the first reading only, for its own model of $E(1)$, and
-  the experts may decide which reading the plan means. Its $E(1)$ is the
+  library proves more than the first reading but not the second, for its
+  own model of $E(1)$, and the experts may decide which reading the plan
+  means. Its $E(1)$ is the
   hypersurface $s(x^3+y^3+z^3)+t\,xyz=0$ of
   $\mathbb CP^2\times\mathbb CP^1$, the total space of the Hesse pencil
   (`SymplecticGeometry.rationalEllipticSurface`, in
@@ -2911,17 +2952,24 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   `SymplecticGeometry.fibreSum_fundamentalGroupMulEquiv` is stated for the
   sum with this framed torus only. It holds for any framing of the torus
   in $X$, any radii $0\le\delta<\varepsilon$, and any product
-  neighbourhoods on both sides. That the total space of a
+  neighbourhoods on both sides. It also holds for every identification of
+  the torus in $X$ with the Fermat fibre: the embedding `ι` of the standard
+  torus in $X$ is arbitrary, so an identification $\psi$ of a torus
+  $T\subset X$ with the fibre is the case of the embedding obtained by
+  composing the fibre's parametrization by the standard torus with
+  $\psi^{-1}$. What is fixed is the fibre of $E(1)$ and its framing on the
+  side of $E(1)$. That the total space of a
   pencil with nine distinct base points is the blowup of $\mathbb CP^2$ at
   them is classical, but the library proves neither this nor a
   diffeomorphism with the surface of another pencil, nor the statement for
-  another fibre, identification or framing. The total space was taken so
+  another fibre of $E(1)$ or another framing of the Fermat fibre. The
+  total space was taken so
   that the part waits for no part on blowups (*The rational elliptic
   surface* in *Departures from the plan's advice* of `DESIGN.md`, and
   Decisions 4 and 6 of `design/symplectic-sums.md`).
 - **Compared with:** the plan alone; McDuffSalamon2017, Exercise 7.2.6 and
   Example 7.1.7, was read in no copy.
-- **Issue:** #16185.
+- **Issue:** #16185, #17048.
 
 ## auxiliary/connected-sums-and-blowups.md
 
@@ -2931,6 +2979,29 @@ Palais1960.
 ## auxiliary/diffeomorphisms-of-the-2-sphere.md
 
 **Sources not read:** EarleEells1967, Smale1959.
+
+### The map from Diff⁺(S²) to the complex structures is not stated to be a fibration
+
+- **Kind:** `difference`.
+- **Where:** `auxiliary/diffeomorphisms-of-the-2-sphere.md`,
+  *Diffeomorphisms of the 2-sphere form a trivial principal bundle over
+  the complex structures*, its last clause.
+- **Difference:** the plan deduces from the product structure of
+  $p\colon\phi\mapsto\phi^*i$, as a principal bundle under the Möbius group,
+  that $p$ is a fibration. The milestone
+  `SymplecticGeometry.exists_continuous_section_homeomorph_prod_mobiusSubgroup`
+  (`Geometry/Diffeomorphism/Sphere/Trivialization.lean`) states the
+  continuous section, its uniqueness property, the invariance of the fibres
+  under the Möbius group and the equivariant homeomorphism over the complex
+  structures, but no declaration states that $p$ on `diffPlus` has a
+  homotopy lifting property. This could be closed by a short proof: Tau
+  Ceti's `TauCeti.isHurewiczFibration_fst` makes the
+  projection of a product a Hurewicz fibration, and
+  `TauCeti.IsHurewiczFibration.comp_homeomorph` carries this through the
+  homeomorphism `SymplecticGeometry.diffPlusTrivialization`, whose first
+  component is $p$.
+- **Compared with:** the plan alone.
+- **Issue:** #17048.
 
 ## auxiliary/first-chern-class.md
 
