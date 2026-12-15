@@ -405,7 +405,8 @@ Issue 7:
   each value is the unique element of `diffPlus` over $J$ fixing `0`, `1`,
   `∞`; and there is a homeomorphism `diffPlus ≃ₜ 𝒥 × mobiusSubgroup`
   whose first component is `complexStructureMap`, whose second is
-  $\phi\,\sigma(\phi^*i)^{-1}$, and whose inverse is $(J,g)\mapsto g\,\sigma(J)$.
+  $\phi\,\sigma(\phi^*i)^{-1}$, and whose inverse is $(J,g)\mapsto g\,\sigma(J)$,
+  and `complexStructureMap` is a Hurewicz fibration.
   Its docstring ends with the milestone line for *Diffeomorphisms of the
   2-sphere form a trivial principal bundle over the complex structures*.
 

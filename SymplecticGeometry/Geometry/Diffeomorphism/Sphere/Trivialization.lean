@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Uniformization
+public import TauCeti.Topology.Homotopy.HurewiczFibration.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Diffeomorphism.Inversion
 
@@ -41,14 +42,18 @@ the stabilizer of `i`, does not change `p`
   `SymplecticGeometry.diffPlusTrivialization_inclusion` and
   `SymplecticGeometry.diffPlusTrivialization_uniformizingDiffeomorph` give its values
   `Φ g = (i, g)` on the Möbius group and `Φ σ(J) = (J, 1)` on the section.
+* `SymplecticGeometry.isHurewiczFibration_complexStructureMap`: `p` is a Hurewicz fibration, as
+  the composite of `diffPlusTrivialization` with the projection `𝒥 × mobiusSubgroup → 𝒥`, by Tau
+  Ceti's `TauCeti.isHurewiczFibration_fst` and `TauCeti.IsHurewiczFibration.comp_homeomorph`.
 * `SymplecticGeometry.diffPlusTrivializationAt`: its case for the frames of the preferred
   trivializations `trivializationAt`, that is, for the topology
   `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology` on `𝒥`, with the same
   lemmas.
 * `SymplecticGeometry.exists_continuous_section_homeomorph_prod_mobiusSubgroup`: the milestone,
   which collects these facts with the uniqueness of `σ(J)`
-  (`SymplecticGeometry.eq_uniformizingDiffeomorph_iff`) and the invariance of the fibres of `p`
-  under the Möbius group (`SymplecticGeometry.complexStructureMap_inclusion_mul`).
+  (`SymplecticGeometry.eq_uniformizingDiffeomorph_iff`), the invariance of the fibres of `p`
+  under the Möbius group (`SymplecticGeometry.complexStructureMap_inclusion_mul`) and the fact
+  that `p` is a Hurewicz fibration.
 
 ## References
 
@@ -74,6 +79,8 @@ theorem mul_inv_uniformizingDiffeomorph_mem_mobiusSubgroup (φ : diffPlus) :
   rw [mem_mobiusSubgroup_iff, SmoothAlmostComplexStructure.pullback_mul]
   exact (SmoothAlmostComplexStructure.pullback_inv_eq_iff _).2
     ((pullback_uniformizingDiffeomorph _).trans (coe_complexStructureMap φ))
+
+universe w
 
 variable {ι : Type*}
   (e : ι → Bundle.Trivialization (ℂ →L[ℝ] ℂ) (Bundle.TotalSpace.proj (F := ℂ →L[ℝ] ℂ)
@@ -164,6 +171,20 @@ theorem diffPlusTrivialization_uniformizingDiffeomorph (J : 𝒥) :
   simp
 
 include hcover in
+/-- For a covering frame system giving the structures tamed by the Fubini–Study form the `C^∞`
+topology, and the weak Whitney topology on diffeomorphisms, the map `complexStructureMap`,
+`φ ↦ φ^* i`, from `Diff⁺(S²)` to `𝒥` is a Hurewicz fibration: it has the homotopy lifting
+property with respect to every space in the universe `w`. -/
+theorem isHurewiczFibration_complexStructureMap :
+    letI := SmoothAlmostComplexStructure.frameTopology e U hU
+    IsHurewiczFibration.{w} complexStructureMap := by
+  let _ := SmoothAlmostComplexStructure.frameTopology e U hU
+  have h := (isHurewiczFibration_fst.{w} mobiusSubgroup).comp_homeomorph
+    (diffPlusTrivialization e U hU hcover)
+  rwa [show Prod.fst ∘ diffPlusTrivialization e U hU hcover = complexStructureMap from
+    funext (diffPlusTrivialization_apply_fst e U hU hcover)] at h
+
+include hcover in
 /-- **`Diff⁺(S²)` is a trivial principal bundle over the tame complex structures.** Give the
 smooth almost complex structures on the Riemann sphere tamed by the Fubini–Study form the `C^∞`
 topology of a covering frame system, and diffeomorphisms the weak Whitney topology. Then:
@@ -175,7 +196,8 @@ topology of a covering frame system, and diffeomorphisms the weak Whitney topolo
   `i`, does not change `p`: `p (g φ) = p φ`;
 * there is a homeomorphism `Φ : Diff⁺(S²) ≃ₜ 𝒥 × mobiusSubgroup` with
   `Φ φ = (φ^* i, φ σ(φ^* i)⁻¹)`, whose inverse is `(J, g) ↦ g σ(J)`, and which turns left
-  multiplication by `g` into left multiplication by `g` on the `mobiusSubgroup` component.
+  multiplication by `g` into left multiplication by `g` on the `mobiusSubgroup` component;
+* in particular `p` is a Hurewicz fibration, for test spaces in the universe `w`.
 
 Milestone: *Diffeomorphisms of the 2-sphere form a trivial principal bundle over the complex
 structures*. -/
@@ -190,6 +212,7 @@ theorem exists_continuous_section_homeomorph_prod_mobiusSubgroup :
       (∀ (g : mobiusSubgroup) (φ : diffPlus),
         complexStructureMap (Subgroup.inclusion mobiusSubgroup_le_diffPlus g * φ) =
           complexStructureMap φ) ∧
+      IsHurewiczFibration.{w} complexStructureMap ∧
       ∃ Φ : diffPlus ≃ₜ 𝒥 × mobiusSubgroup,
         (∀ φ, (Φ φ).1 = complexStructureMap φ) ∧
         (∀ φ, ((Φ φ).2 : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)) =
@@ -199,7 +222,8 @@ theorem exists_continuous_section_homeomorph_prod_mobiusSubgroup :
         ∀ g φ, Φ (Subgroup.inclusion mobiusSubgroup_le_diffPlus g * φ) = ((Φ φ).1, g * (Φ φ).2) :=
   ⟨continuous_uniformizingDiffeomorph e U hU hcover,
     complexStructureMap_uniformizingDiffeomorph, eq_uniformizingDiffeomorph_iff,
-    complexStructureMap_inclusion_mul, diffPlusTrivialization e U hU hcover,
+    complexStructureMap_inclusion_mul, isHurewiczFibration_complexStructureMap e U hU hcover,
+    diffPlusTrivialization e U hU hcover,
     diffPlusTrivialization_apply_fst e U hU hcover,
     coe_diffPlusTrivialization_apply_snd e U hU hcover,
     coe_diffPlusTrivialization_symm_apply e U hU hcover,

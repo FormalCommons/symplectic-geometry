@@ -2980,29 +2980,6 @@ Palais1960.
 
 **Sources not read:** EarleEells1967, Smale1959.
 
-### The map from Diff⁺(S²) to the complex structures is not stated to be a fibration
-
-- **Kind:** `difference`.
-- **Where:** `auxiliary/diffeomorphisms-of-the-2-sphere.md`,
-  *Diffeomorphisms of the 2-sphere form a trivial principal bundle over
-  the complex structures*, its last clause.
-- **Difference:** the plan deduces from the product structure of
-  $p\colon\phi\mapsto\phi^*i$, as a principal bundle under the Möbius group,
-  that $p$ is a fibration. The milestone
-  `SymplecticGeometry.exists_continuous_section_homeomorph_prod_mobiusSubgroup`
-  (`Geometry/Diffeomorphism/Sphere/Trivialization.lean`) states the
-  continuous section, its uniqueness property, the invariance of the fibres
-  under the Möbius group and the equivariant homeomorphism over the complex
-  structures, but no declaration states that $p$ on `diffPlus` has a
-  homotopy lifting property. This could be closed by a short proof: Tau
-  Ceti's `TauCeti.isHurewiczFibration_fst` makes the
-  projection of a product a Hurewicz fibration, and
-  `TauCeti.IsHurewiczFibration.comp_homeomorph` carries this through the
-  homeomorphism `SymplecticGeometry.diffPlusTrivialization`, whose first
-  component is $p$.
-- **Compared with:** the plan alone.
-- **Issue:** #17048.
-
 ## auxiliary/first-chern-class.md
 
 **Sources not read:** BottTu1982.
