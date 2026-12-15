@@ -1388,10 +1388,9 @@ it into issues; the overview fixes its folders and its dependencies.
 
 ### 11. Siegel upper half space
 
-- **Files:** `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean` (the space
-  $\mathcal{S}_n$ of complex symmetric matrices with positive definite
-  imaginary part as an open subset of the symmetric matrices, and for $n=1$
-  its homeomorphism with `UpperHalfPlane`), `.../Action.lean` (for $n=1$,
+- **Files:** `Analysis/Complex/SiegelUpperHalfSpace/Basic.lean` (the
+  `Inhabited` instance of $\mathcal{S}_n$, and for $n=1$ its homeomorphism
+  with `UpperHalfPlane`), `.../Action.lean` (for $n=1$,
   the action of $\mathrm{Sp}(2)$ against Mathlib's action of `SL(2, ℝ)`),
   `.../ComplexStructure.lean` (the equivariant bijection with the compatible
   complex structures on `StdSpace (Fin n)` and its explicit formula). The
@@ -1499,12 +1498,8 @@ it into issues; the overview fixes its folders and its dependencies.
     `complexStructureMatrix_coe` (it is `complexStructureMatrix_def` at a
     point).
   - restated on Tau Ceti's space, in `Basic.lean` and in the namespace
-    `TauCeti.SiegelUpperHalfSpace`, since Tau Ceti has neither: `toSymm`
-    (the point as a symmetric matrix, `⟨Z, transpose_eq Z.property⟩`) with
-    `coe_toSymm`, `toSymm_injective`, `range_toSymm`, `isEmbedding_toSymm`
-    and `isOpenEmbedding_toSymm`, whose step `isOpen_setOfPred_posDef_im`
-    becomes a step of its proof; the `Inhabited` instance `⟨basePoint⟩`;
-    and
+    `TauCeti.SiegelUpperHalfSpace`, since Tau Ceti has neither: the
+    `Inhabited` instance `⟨basePoint⟩`; and
     `homeomorphUpperHalfPlane :
     SiegelUpperHalfSpace 1 ≃ₜ UpperHalfPlane`, whose underlying equivalence
     is Tau Ceti's `siegelUpperHalfSpaceOneEquiv.symm`
