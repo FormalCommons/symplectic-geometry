@@ -42,13 +42,13 @@ the stabilizer of `i`, does not change `p`
   `SymplecticGeometry.diffPlusTrivialization_inclusion` and
   `SymplecticGeometry.diffPlusTrivialization_uniformizingDiffeomorph` give its values
   `Φ g = (i, g)` on the Möbius group and `Φ σ(J) = (J, 1)` on the section.
-* `SymplecticGeometry.isHurewiczFibration_complexStructureMap`: `p` is a Hurewicz fibration, as
-  the composite of `diffPlusTrivialization` with the projection `𝒥 × mobiusSubgroup → 𝒥`, by Tau
-  Ceti's `TauCeti.isHurewiczFibration_fst` and `TauCeti.IsHurewiczFibration.comp_homeomorph`.
 * `SymplecticGeometry.diffPlusTrivializationAt`: its case for the frames of the preferred
   trivializations `trivializationAt`, that is, for the topology
   `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology` on `𝒥`, with the same
   lemmas.
+* `SymplecticGeometry.isHurewiczFibration_complexStructureMap`: `p` is a Hurewicz fibration, as
+  the composite of `diffPlusTrivialization` with the projection `𝒥 × mobiusSubgroup → 𝒥`, by Tau
+  Ceti's `TauCeti.isHurewiczFibration_fst` and `TauCeti.IsHurewiczFibration.comp_homeomorph`.
 * `SymplecticGeometry.exists_continuous_section_homeomorph_prod_mobiusSubgroup`: the milestone,
   which collects these facts with the uniqueness of `σ(J)`
   (`SymplecticGeometry.eq_uniformizingDiffeomorph_iff`), the invariance of the fibres of `p`
