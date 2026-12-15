@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
+import TauCeti.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Analytic
 
 /-!
@@ -48,6 +49,7 @@ noncomputable section
 
 open Matrix
 open scoped Manifold ContDiff Matrix.Norms.Operator TauCeti.SiegelUpperHalfSpace
+open scoped TauCeti.ComplexManifold
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
@@ -56,9 +58,6 @@ namespace TauCeti
 variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
-
-/-- The model space of the Siegel upper half space: the complex symmetric matrices. -/
-local notation "𝒮" g => selfAdjointMatricesSubmodule (1 : Matrix (Fin g) (Fin g) ℂ)
 
 /-- Tau Ceti's closed-subgroup charts on the real symplectic group, made an instance in this file
 only, as Tau Ceti does. -/
@@ -69,13 +68,13 @@ local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplect
 Tau Ceti's closed-subgroup charts on `GLSymplectic (Fin g) ℝ` and the real manifold structure of
 the Siegel upper half space. -/
 instance instContMDiffSMulGLSymplectic :
-    ContMDiffSMul 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, 𝒮 g) ∞
+    ContMDiffSMul 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) 𝓘(ℝ, Coordinates g) ∞
       (GLSymplectic (Fin g) ℝ) (SiegelUpperHalfSpace g) where
   contMDiff_smul := by
     refine contMDiff_iff_coe_comp.2 fun p ↦ ?_
     simp only [coe_GLSymplectic_smul]
     -- The pair of matrices `(Ψ, Z)` depends smoothly on the point `(Ψ, Z)`.
-    have hpair : ContMDiff (𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).prod 𝓘(ℝ, 𝒮 g))
+    have hpair : ContMDiff (𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ).prod 𝓘(ℝ, Coordinates g))
         𝓘(ℝ, Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ × Matrix (Fin g) (Fin g) ℂ) ∞
         (fun q : GLSymplectic (Fin g) ℝ × SiegelUpperHalfSpace g ↦
           (((q.1 : GL (Fin g ⊕ Fin g) ℝ) : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℝ),
