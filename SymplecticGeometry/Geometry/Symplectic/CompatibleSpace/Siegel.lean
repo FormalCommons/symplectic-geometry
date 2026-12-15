@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.ComplexStructure
-public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
+public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Basic
 public import SymplecticGeometry.Geometry.Symplectic.CompatibleSpace.Geodesic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Sectional.Basic
 import TauCeti.Geometry.Manifold.Complex.Orientation

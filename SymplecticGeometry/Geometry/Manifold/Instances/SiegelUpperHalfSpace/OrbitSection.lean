@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Orbit
-public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace
-public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
+public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Action
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Analysis.Matrix.Sqrt
@@ -38,8 +37,10 @@ its inclusion into `GL (Fin g ⊕ Fin g) ℝ` is a smooth embedding
 (`TauCeti.Lie.EmbeddedLieSubgroupData.isSmoothEmbedding_subtypeVal`); with the real manifold
 structure of the Siegel upper half space this gives `contMDiff_orbitSection`.
 
-Tau Ceti makes those charts a local instance only. This file does the same, and so does a file
-that uses `contMDiff_orbitSection`.
+Tau Ceti makes those charts a local instance only. This file does the same, with the declaration
+`TauCeti.SiegelUpperHalfSpace.instChartedSpaceGLSymplectic` of
+`Geometry/Manifold/Instances/SiegelUpperHalfSpace/Action.lean`, and so does a file that uses
+`contMDiff_orbitSection`.
 
 ## Main definitions and results
 
@@ -148,11 +149,9 @@ private theorem contDiffOn_orbitSectionMatrix :
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
-/-- The closed-subgroup charts on the real symplectic group, which Tau Ceti makes a local instance
-in `TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. -/
-local instance instChartedSpaceGLSymplecticOrbitSection :
-    ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
-  (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
+-- The closed-subgroup charts on the real symplectic group, which Tau Ceti makes a local instance
+-- in `TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`, as named in `Action.lean`.
+attribute [local instance] instChartedSpaceGLSymplectic
 
 /-- **The section of the orbit map of the base point is smooth**, for the real manifold structure
 of the Siegel upper half space and Tau Ceti's closed-subgroup charts on the real symplectic

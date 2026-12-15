@@ -31,7 +31,7 @@ made local instances as in Tau Ceti and in
 so Tau Ceti's `Subgroup.quotientChartedSpaceOfIsClosed` makes the quotient a smooth manifold. On
 the Siegel upper half space, Tau Ceti's chart on `TauCeti.SiegelUpperHalfSpace.Coordinates g`,
 with the real scalars of `TauCeti.ComplexManifold.isManifold_real`
-(`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those files, the
+(`Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean`). As in those files, the
 matrices carry Tau Ceti's local instance `Matrix.linftyOpTopologicalSpace`.
 
 The proof is general theory. The action is smooth
@@ -86,10 +86,8 @@ variable {g : ℕ}
 
 namespace SiegelUpperHalfSpace
 
-/-- Tau Ceti's closed-subgroup charts on the real symplectic group, made an instance in this file
-only, as Tau Ceti does. -/
-local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
-  (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
+-- Tau Ceti's closed-subgroup charts on the real symplectic group, as named in `Action.lean`.
+attribute [local instance] instChartedSpaceGLSymplectic
 
 /-- The Lie group structure of the closed-subgroup charts, made an instance in this file only. -/
 local instance : LieGroup 𝓘(ℝ, Lie.SymplecticGroupModel (Fin g) ℝ) ∞ (GLSymplectic (Fin g) ℝ) :=

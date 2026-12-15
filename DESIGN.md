@@ -2845,7 +2845,7 @@ complete target and a function on the whole half-space.
   spaces, charts from Tau Ceti's Cayley chart `compatibleCayleyEquiv`), with
   its algebra in `LinearAlgebra/Symplectic/CompatibleTangent/` and its
   Cayley coordinates in `Topology/ComplexStructure/Compatible/Cayley.lean`;
-  `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean` ($\mathcal S_n$
+  `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Basic.lean` ($\mathcal S_n$
   as a complex manifold); and in `Geometry/Symplectic/CompatibleSpace/`:
   `ComplexStructure.lean` (the structure $\hat J\mapsto-J\hat J$, constant in
   the global Cayley chart, hence integrable), `Kahler.lean` (the
