@@ -20,6 +20,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Analysis.Complex.MeanValue
 import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
+import TauCeti.MeasureTheory.Integral.IntegrableOn
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.OpenPos
 
@@ -92,8 +93,7 @@ theorem DiffContOnCl.norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le
   have hHc : ContinuousOn H (closedBall z r) := by
     simpa [closure_ball z hr.ne'] using hH.continuousOn
   have hi : IntegrableOn (fun y ↦ ‖H y - F₀ y‖ ^ 2) (ball z r) μ :=
-    (((hHc.sub hF₀).norm.pow 2).integrableOn_compact (isCompact_closedBall z r)).mono_set
-      ball_subset_closedBall
+    ((hHc.sub hF₀).norm.pow 2).integrableOn_ball
   have havg : ⨍ y in ball z r, ‖H y - F₀ y‖ ^ 2 ∂μ ≤ Real.exp C * a / μ.real (ball z r) := by
     rw [setAverage_eq, smul_eq_mul, inv_mul_eq_div]
     gcongr

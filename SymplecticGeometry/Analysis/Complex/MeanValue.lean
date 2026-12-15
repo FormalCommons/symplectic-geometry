@@ -15,6 +15,7 @@ import SymplecticGeometry.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.MeasureTheory.Group.Integral
 import TauCeti.MeasureTheory.Integral.Average
+import TauCeti.MeasureTheory.Integral.IntegrableOn
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.OpenPos
 
@@ -160,8 +161,7 @@ theorem DiffContOnCl.dist_setAverage_ball_le (hh : DiffContOnCl ℂ h (ball c r)
       (μ.real (ball (0 : V) r))⁻¹ * ∫ z in ball c r, ‖h z - f z‖ ∂μ := by
   have : ProperSpace V := FiniteDimensional.proper ℂ V
   have hhi : IntegrableOn h (ball c r) μ :=
-    (hh.continuousOn_ball.integrableOn_compact (isCompact_closedBall c r)).mono_set
-      ball_subset_closedBall
+    hh.continuousOn_ball.integrableOn_ball
   rw [hh.eq_setAverage_ball (μ := μ) hr, dist_eq_norm, ← average_sub hf hhi,
     setAverage_eq, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 measureReal_nonneg),
     Measure.addHaar_real_ball_center]
@@ -179,8 +179,7 @@ theorem DiffContOnCl.norm_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h (ball c
         gcongr
         exact hh.norm_le_setAverage_ball hr
     _ ≤ ⨍ z in ball c r, ‖h z‖ ^ 2 ∂μ := TauCeti.sq_setAverage_norm_le_setAverage_norm_sq
-        (((hh.continuousOn_ball.norm.pow 2).integrableOn_compact
-          (isCompact_closedBall c r)).mono_set ball_subset_closedBall)
+        (hh.continuousOn_ball.norm.pow 2).integrableOn_ball
 
 /-- **The Cauchy estimate in `L²` on balls.** If `h` is complex differentiable on `ball c r` and
 continuous on its closure, with `0 < r`, then `‖fderiv ℂ h c‖ ^ 2` is at most
@@ -204,8 +203,7 @@ theorem DiffContOnCl.norm_fderiv_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h 
       _ ≤ (r / (r / 2)) ^ finrank ℝ V * A :=
           μ.setAverage_ball_le_div_pow_mul_setAverage_ball (.of_forall fun _ ↦ sq_nonneg _)
             hr2.le hsub
-            (((hh.continuousOn_ball.norm.pow 2).integrableOn_compact
-              (isCompact_closedBall c r)).mono_set ball_subset_closedBall)
+            (hh.continuousOn_ball.norm.pow 2).integrableOn_ball
       _ = 2 ^ finrank ℝ V * A := by rw [div_div_eq_mul_div, mul_div_cancel_left₀ _ hr.ne']
   have hd : DifferentiableOn ℂ h (ball c (r / 2)) :=
     hh.differentiableOn.mono (ball_subset_ball (by linarith))
