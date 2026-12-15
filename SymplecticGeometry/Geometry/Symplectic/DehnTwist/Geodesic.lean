@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Gradient
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 import TauCeti.Geometry.Manifold.VectorBundle.Cotangent.ModelSpace
 import TauCeti.Topology.Order.Sublevel
+import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Euclidean coordinates and the normalized geodesic flow on the cotangent bundle of the sphere
@@ -336,7 +337,7 @@ theorem contMDiff_of_contMDiff_cotangentCoord_comp {E H M : Type*} [NormedAddCom
     [ChartedSpace H M] [IsManifold I ∞ M] {f : M → CotangentBundle (𝓡 n) (𝕊 n)}
     (hf : ContMDiff I 𝓘(ℝ, (𝔼 n) × 𝔼 n) ∞ (cotangentCoord ∘ f)) :
     ContMDiff I ((𝓡 n).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) ∞ f := by
-  have : Fact (Module.finrank ℝ (𝔼 n) = n + 1) := ⟨finrank_euclideanSpace_fin⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact n
   have hq : ContMDiff I 𝓘(ℝ, 𝔼 n) ∞ (Prod.fst ∘ cotangentCoord ∘ f) :=
     contDiff_fst.contMDiff.comp hf
   have hp : ContMDiff I 𝓘(ℝ, 𝔼 n) ∞ (Prod.snd ∘ cotangentCoord ∘ f) :=

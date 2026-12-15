@@ -283,7 +283,7 @@ theorem deRhamHom_realFirstChernClass_eq_neg_projectiveLine :
     deRhamHom 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2 (g.realFirstChernClass hI) =
       -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyRealImageAddMonoidHom 2
         (complexEulerClass (r := 0) F V Fact.out) := by
-  have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) := ⟨by simp⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
   have := connectedSpace_euclideanSphere (ι := Fin 3) (by simp)
   have := orientable_sphere (E := EuclideanSpace ℝ (Fin 3)) (n := 2)
   exact deRhamHom_realFirstChernClass_eq_neg_of_homotopyEquiv g hI

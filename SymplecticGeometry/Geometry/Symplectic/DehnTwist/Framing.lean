@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Diffeomorphism.Composition
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Path
 import TauCeti.Geometry.Diffeomorphism.Sphere.LocalIsotopy
+import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # Framings of a sphere
@@ -124,7 +125,7 @@ theorem framingRel_iff_exists_joined :
       simpa only [one_mul] using
         Φ.joined_one_final.symm.map (continuous_mul_const (orthogonalToDiffSphere n ∞ A)), h⟩
   · rintro ⟨D, A, hD, h⟩
-    have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) = n + 1) := ⟨by simp⟩
+    have := TauCeti.finrank_euclideanSpace_fin_succ_fact n
     -- `D = A * Ψ₁ = (A * Ψ₁ * A⁻¹) * A` for a diffeotopy `Ψ`.
     obtain ⟨Ψ, hΨ⟩ := (joined_iff_exists_diffeotopy_mul_final_eq (by simp)).mp hD.symm
     refine ⟨Ψ.transDiffeomorph (orthogonalToDiffSphere n ∞ A), A, ?_⟩

@@ -78,8 +78,7 @@ open scoped unitInterval
 
 namespace SymplecticGeometry
 
-local instance : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) :=
-  ⟨by simp⟩
+attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 
 local instance : ConnectedSpace (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
   connectedSpace_euclideanSphere (by norm_num)

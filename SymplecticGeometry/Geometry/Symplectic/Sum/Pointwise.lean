@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Sphere
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import TauCeti.Geometry.Manifold.Instances.Sphere
 
 /-!
 # The pointwise connected-sum obstruction
@@ -269,8 +270,7 @@ theorem exists_isNondegenerate_sphere_of_connectedSum
     hβ₁₀ hβ₁₁
   obtain ⟨τ₂, hτ₂, hG₂⟩ := exists_isNondegenerate_chart d₂ hρ₂.le hρR₂ hρV₂ hα₂ σ _ hβ₂ hβ₂nd
     hβ₂₀ hβ₂₁
-  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin (2 * n + 1))) = 2 * n + 1) :=
-    ⟨finrank_euclideanSpace_fin⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact (2 * n)
   let v : sphere (0 : EuclideanSpace ℝ (Fin (2 * n + 1))) 1 :=
     ⟨EuclideanSpace.single 0 1, by simp⟩
   -- On the shell, `τ₁` and `τ₂` are both read from `σ`, through `w ↦ inl (e₁ w)` and
@@ -351,8 +351,7 @@ theorem not_exists_connectedSum (h₀ : n ≠ 0) (h₁ : n ≠ 1) (h₃ : n ≠ 
   rintro ⟨σ, ⟨β₁, hβ₁, hβ₁nd, hβ₁₀, hβ₁₁⟩, β₂, hβ₂, hβ₂nd, hβ₂₀, hβ₂₁⟩
   obtain ⟨α, hα⟩ := exists_isNondegenerate_sphere_of_connectedSum d₁ d₂ hinl hinr hρ₁ hρ₂ hρ
     hα₁ hα₂ σ hV₁ hV₂ hρV₁ hρV₂ hβ₁ hβ₂ hβ₁nd hβ₂nd hβ₁₀ hβ₂₀ hβ₁₁ hβ₂₁
-  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin (2 * n + 1))) = 2 * n + 1) :=
-    ⟨finrank_euclideanSpace_fin⟩
+  have := TauCeti.finrank_euclideanSpace_fin_succ_fact (2 * n)
   obtain ⟨J, -⟩ := hα.exists_compatible
   exact (isEmpty_smoothAlmostComplexStructure_sphere h₀ h₁ h₃).false J
 
