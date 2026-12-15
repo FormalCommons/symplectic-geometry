@@ -31,8 +31,8 @@ the derivative of `J`: `complexStructureMatrixDeriv_I_smul` and
 ## Main definitions
 
 * `SiegelUpperHalfSpace.compatibleDiffeomorph g`: `compatibleEquiv` as a diffeomorphism from the
-  Siegel upper half space, with its manifold structure of
-  `Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`, onto the manifold of compatible
+  Siegel upper half space, with the real scalars of Tau Ceti's manifold structure
+  (`TauCeti.ComplexManifold.isManifold_real`), onto the manifold of compatible
   complex structures of `Geometry/Manifold/Instances/CompatibleComplexStructures.lean`.
 
 ## Main results
@@ -188,7 +188,7 @@ theorem mvfderiv_compatibleCLM_mfderiv_compatibleDiffeomorph (Z : TauCeti.Siegel
   exact congrFun Matrix.coe_toEuclideanCLMContinuousLinearEquiv _
 
 /-- The diffeomorphism `Z ↦ J(Z)` is holomorphic: it intertwines multiplication by `i` on the
-symmetric matrices, the complex structure of the Siegel upper half space, with the complex
+coordinates `Coordinates g`, the complex structure of the Siegel upper half space, with the complex
 structure `Ĵ ↦ -J Ĵ` of the compatible complex structures. -/
 theorem isPseudoholomorphic_compatibleDiffeomorph :
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold (Coordinates g) _)
@@ -209,8 +209,8 @@ theorem isPseudoholomorphic_compatibleDiffeomorph :
     coe_compatibleDiffeomorph, compatibleCLM_compatibleEquiv, ContinuousLinearMap.mul_def]
 
 /-- The metric of the compatible complex structures pulled back to the Siegel upper half space
-is Siegel's metric: at `Z = X + iY`, the square length of `Ẑ = Ẋ + iẎ` is
-`tr((Y⁻¹ Ẋ)² + (Y⁻¹ Ẏ)²)`. -/
+is Siegel's metric: at `Z = X + iY`, the square length of a tangent vector `Ẑ`, whose symmetric
+matrix is `ofUpperEntries Ẑ = Ẋ + iẎ`, is `tr((Y⁻¹ Ẋ)² + (Y⁻¹ Ẏ)²)`. -/
 theorem inner_mfderiv_compatibleDiffeomorph (Z : TauCeti.SiegelUpperHalfSpace g)
     (dZ : TangentSpace 𝓘(ℝ, Coordinates g) Z) :
     ⟪mfderiv 𝓘(ℝ, Coordinates g) 𝓘(ℝ, (stdForm (Fin g)).compatibleModel) (compatibleDiffeomorph g)

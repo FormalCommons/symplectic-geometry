@@ -152,7 +152,8 @@ attribute [local instance] Matrix.linftyOpTopologicalSpace
 
 /-- The closed-subgroup charts on the real symplectic group, which Tau Ceti makes a local instance
 in `TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. -/
-local instance : ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
+local instance instChartedSpaceGLSymplecticOrbitSection :
+    ChartedSpace (Lie.SymplecticGroupModel (Fin g) ℝ) (GLSymplectic (Fin g) ℝ) :=
   (Lie.symplecticEmbeddedData (Fin g) ℝ).chartedSpace
 
 /-- **The section of the orbit map of the base point is smooth**, for the real manifold structure

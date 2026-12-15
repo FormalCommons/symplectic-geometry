@@ -16,8 +16,10 @@ import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Analytic
 The real symplectic group `TauCeti.GLSymplectic (Fin g) ℝ` acts on Tau Ceti's Siegel upper half
 space by `Ψ • Z = (A Z + B) (C Z + D)⁻¹`. This file proves that this action is smooth, for the
 closed-subgroup charts that Tau Ceti builds on `GLSymplectic` (`TauCeti.Lie.symplecticEmbeddedData`)
-and for the real manifold structure of the Siegel upper half space, modelled on the complex
-symmetric matrices (`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`).
+and for the real manifold structure of the Siegel upper half space: Tau Ceti's chart on the
+coordinates `TauCeti.SiegelUpperHalfSpace.Coordinates g`, with the real scalars of
+`TauCeti.ComplexManifold.isManifold_real`, read through the matrices as in
+`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`.
 
 Tau Ceti makes the closed-subgroup charts on `GLSymplectic` instances only locally, in
 `TauCeti/Geometry/Manifold/Instances/SymplecticGroup.lean`. This file does the same: the charted

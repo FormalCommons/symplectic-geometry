@@ -29,8 +29,9 @@ The smooth structures are the following. On the group, Tau Ceti's closed-subgrou
 made local instances as in Tau Ceti and in
 `Geometry/Manifold/Instances/SiegelUpperHalfSpace/Action.lean`. The stabilizer of `i𝟙` is closed,
 so Tau Ceti's `Subgroup.quotientChartedSpaceOfIsClosed` makes the quotient a smooth manifold. On
-the Siegel upper half space, the real manifold structure modelled on the complex symmetric
-matrices (`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those files, the
+the Siegel upper half space, Tau Ceti's chart on `TauCeti.SiegelUpperHalfSpace.Coordinates g`,
+with the real scalars of `TauCeti.ComplexManifold.isManifold_real`
+(`Geometry/Manifold/Instances/SiegelUpperHalfSpace.lean`). As in those files, the
 matrices carry Tau Ceti's local instance `Matrix.linftyOpTopologicalSpace`.
 
 The proof is general theory. The action is smooth
@@ -166,7 +167,7 @@ variable (g) in
 `Ψ ↦ Ψ • i𝟙` induces a smooth diffeomorphism from the quotient of `GLSymplectic (Fin g) ℝ` by
 the stabilizer of `i𝟙`, with Tau Ceti's smooth structure on the quotient of a Lie group by a
 closed subgroup, onto the Siegel upper half space, with its real manifold structure modelled on
-the complex symmetric matrices. Its underlying map is `MulAction.ofQuotientStabilizer`. -/
+Tau Ceti's coordinates `Coordinates g`. Its underlying map is `MulAction.ofQuotientStabilizer`. -/
 def quotientDiffeomorph :
     Diffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (quotientDim g))) 𝓘(ℝ, Coordinates g)
       (GLSymplectic (Fin g) ℝ ⧸
