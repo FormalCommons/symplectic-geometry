@@ -599,7 +599,7 @@ on the fibres `V [⋀^Fin k]→L[ℝ] ℝ` of the form bundle, beside Tau Ceti's
 - `Orientation.formHodgeStar_fderivCompContinuousLinearMap`: the star commutes
   with the derivation of a skew-adjoint `A`, such as `J`, from
   Tau Ceti's `Orientation.hodgeStar_lieMap` through `alternatingFormEquiv`.
-- `TauCeti.AlmostComplexStructure.formLefschetz_curryLeft_sub`: for every
+- `TauCeti.AlmostComplexStructure.formLefschetzCLM_curryLeft_sub`: for every
   vector $u$, with $\varepsilon_u$ the wedge with $\langle u,\cdot\rangle$
   (`alternatizeUncurryFin` of `(innerSL ℝ u).smulRight`) and $\iota_u$ the
   interior product `curryLeft`,

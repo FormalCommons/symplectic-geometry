@@ -881,8 +881,8 @@ The product of local classes of finite-dimensional real spaces is
 evaluated on local cross products by Tau Ceti's
 `TauCeti.singularKronecker_complZeroPairCross_localHomologyCross`; the
 library has no form of it for other spaces or coefficients. The file is in `Cup/`, next to Tau Ceti's
-`Cup/Relative.lean`, and not in a folder `Cohomology/CrossProduct/`, which
-would be named like Tau Ceti's file `Cohomology/CrossProduct.lean`. Its chain-level
+`Cup/Relative.lean`, and not in Tau Ceti's folder `Cohomology/Cross/`, next to
+its file `Cohomology/Cross/Product.lean`. Its chain-level
 steps, the shuffle map of the pairs into the small chains
 (`TopCat.shuffleSmallPair`) and the relative Eilenberg–Zilber homotopy
 (`TopCat.shuffleAlexanderWhitneyPairHomotopy`), are public and sit in
@@ -984,7 +984,7 @@ boundary of the one of `(ℝ ∙ p)ᗮ` selected by
 `SymplecticGeometry.singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_mayerVietorisδ`
 is the same for the oriented local homology isomorphisms, with any
 coefficients. The file imports Tau Ceti's `Singular/Sphere.lean` and
-`LocalHomology/Orientation/Linear.lean`, and
+`LocalHomology/Orientation/Linear/Basic.lean`, and
 `Topology/Homotopy/PuncturedStarConvex.lean`, which defines
 `SymplecticGeometry.complRay` and `SymplecticGeometry.complZeroOrthogonalInclusion`.
 

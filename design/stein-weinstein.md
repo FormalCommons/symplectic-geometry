@@ -18916,7 +18916,7 @@ from `J'` on `O` by issue 19f1.
    `L₀ '' D` totally real, is integrable on `h⁻¹` of the set of step 7,
    and equals `J₁` off the compact `Z₁'' = h⁻¹ Z₁ ∪ tsupport (h - id)`.
 9. *Back to `V`.* `J'` is `Ψ_* J₁''` on the target of `Ψ` and `J` off
-   `Z = Ψ '' Z₁''`, glued by `glue` for the two-set cover of the target of `Ψ` and the
+   `Z = Ψ '' Z₁''`, glued by `glueOfIsOpenCover` for the two-set cover of the target of `Ψ` and the
    complement of `Z`. `Z` is compact, lies in `Q` and so misses `W`, and
    `O` is the union of `U₀ \ Z` and the image under `Ψ` of the set where
    `J₁''` is integrable.

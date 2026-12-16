@@ -51,9 +51,9 @@ For `TauCeti.Manifold.Orientation.localHomologyMap_sub_toHomologicalOrientation_
 `TauCeti.Manifold.Orientation.toHomologicalOrientation_apply_eq_localOrientationOfOrientedChart`
 reads the local orientation of `M` in the resulting chart, whose derivative is `D` followed by `L`,
 and `OpenPartialHomeomorph.localHomologyMap_chart_localOrientationOfOrientedChart`, from Tau Ceti's
-`TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Linear.lean`, applied to that chart
-and `L⁻¹`, carries it to `F`. The case of the preferred chart followed by `D` follows, since there
-the derivative is `D`.
+`TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Linear/Basic.lean`, applied to
+that chart and `L⁻¹`, carries it to `F`. The case of the preferred chart followed by `D` follows,
+since there the derivative is `D`.
 
 ## References
 

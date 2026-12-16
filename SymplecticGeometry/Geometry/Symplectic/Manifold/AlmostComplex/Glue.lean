@@ -13,10 +13,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 # Gluing smooth almost complex structures
 
 Let `U : ι → Opens M` cover a manifold `M`, and let `J i` be a smooth almost complex structure on
-each open submanifold `U i`, such that `J i` and `J j` take the same value at every point of `U i ⊓
-U j`. Then there is one smooth almost complex structure on `M`,
-`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover hU hJ`, which is `J i` at every point of `U
-i` (`glueOfIsOpenCover_apply`). Its restriction to `U i`, in the sense of Tau Ceti's
+each open submanifold `U i`, such that `J i` and `J j` take the same value at every point of
+`U i ⊓ U j`. Then there is one smooth almost complex structure on `M`,
+`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover hU hJ`, which is `J i` at every point of
+`U i` (`glueOfIsOpenCover_apply`). Its restriction to `U i`, in the sense of Tau Ceti's
 `TauCeti.SmoothAlmostComplexStructure.restrictOpen`, is `J i` (`restrictOpen_glueOfIsOpenCover`),
 and it is the only structure on `M` with these restrictions (`eq_glueOfIsOpenCover_iff`). In
 particular every structure is glued from its restrictions (`glueOfIsOpenCover_restrictOpen`).

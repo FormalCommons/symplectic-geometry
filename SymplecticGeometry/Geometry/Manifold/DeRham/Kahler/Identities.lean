@@ -44,7 +44,7 @@ zero at `ψ x₀` too, so at `x₀` every term is a constant-coefficient operato
 derivative there of `α` read in the chart. That derivative, carried to the tangent space at `x₀`
 along the differential of `ψ`, is a linear map `B` from the tangent space to forms, and the
 identity becomes the linear Kähler identity for `B`,
-`TauCeti.AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub`.
+`TauCeti.AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_sub`.
 
 From this identity, the Hodge Laplacian `Δ = d^* d + d d^*` commutes with `𝒥`. With
 `P = [𝒥, d]` and `Q = [𝒥, d^*]`, the commutator `[𝒥, Δ]` is `(P d^* + d^* P) + (Q d + d Q)`. The
@@ -290,7 +290,7 @@ theorem lefschetz_codifferential_sub (o : Manifold.Orientation I M (Fin m))
     ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart _ hy,
     symbolInChart_lefschetz hg ψ α hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
-  convert AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub
+  convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_sub
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
@@ -327,7 +327,7 @@ theorem lefschetz_codifferential_of_lt (o : Manifold.Orientation I M (Fin m))
   beta_reduce
   rw [ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart α hy,
     ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart _ hy]
-  convert AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_of_lt
+  convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_of_lt
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
@@ -361,7 +361,7 @@ theorem codifferential_lefschetz (o : Manifold.Orientation I M (Fin m))
   rw [ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart f hy,
     symbolInChart_lefschetz hg ψ f hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
-  convert AlmostComplexStructure.smul_formHodgeStar_alternatizeUncurryFin_formLefschetz_fin_zero
+  convert AlmostComplexStructure.smul_formHodgeStar_alternatizeUncurryFin_formLefschetzCLM_fin_zero
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
