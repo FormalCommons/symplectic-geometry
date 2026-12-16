@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 public import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # Curvature of scalar one-forms and the structure equation

@@ -11,7 +11,6 @@ import TauCeti.Geometry.Diffeomorphism.OrientationPreserving
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Euclidean
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
-import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.Homotopy.Homotopic.PathComponent
 import TauCeti.Topology.PathComponent
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
