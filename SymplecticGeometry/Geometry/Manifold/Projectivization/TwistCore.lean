@@ -329,8 +329,8 @@ theorem continuous_twistSumCoreOptionEquiv_symm :
     (h.comp (FiberBundle.continuous_proj _ _)) continuous_id
 
 /-- The fibrewise isomorphism `⨁_{a : κ} 𝒪(k (e a)) ≅ ⨁_{b : κ'} 𝒪(k b)` induced by a bijection
-`e : κ ≃ κ'`, which moves the coordinate at `a` to `e a`. On total spaces it is the map of Tau
-Ceti's `Projectivization.contMDiff_twistSumCore_comp` along `e.symm`, so it is continuous. -/
+`e : κ ≃ κ'`, which moves the coordinate at `a` to `e a`. It is continuous on total spaces
+(`continuous_twistSumCoreCongr`). -/
 def twistSumCoreCongr {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e : κ ≃ κ')
     (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) :
     (twistSumCore fun a ↦ k (e a)).Fiber x ≃L[𝕜] (twistSumCore k).Fiber x :=
@@ -342,6 +342,18 @@ theorem twistSumCoreCongr_apply {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e
     (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) (v : (twistSumCore fun a ↦ k (e a)).Fiber x) (a : κ) :
     twistSumCoreCongr k e x v (e a) = v a :=
   ContinuousLinearEquiv.piCongrLeft_apply_apply (R := 𝕜) (φ := fun _ ↦ 𝕜) e v a
+
+/-- `twistSumCoreCongr` is continuous on total spaces: it is the map of Tau Ceti's
+`Projectivization.contMDiff_twistSumCore_comp` along `e.symm`. -/
+theorem continuous_twistSumCoreCongr {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e : κ ≃ κ') :
+    Continuous fun p : TotalSpace (κ → 𝕜)
+        (twistSumCore (𝕜 := 𝕜) (n := n) fun a ↦ k (e a)).Fiber ↦
+      TotalSpace.mk' (κ' → 𝕜) (E := (twistSumCore k).Fiber) p.proj
+        (twistSumCoreCongr k e p.proj p.snd) :=
+  (contMDiff_twistSumCore_comp (fun a ↦ k (e a)) e.symm (k' := k) (funext fun _ ↦ by simp)
+    (r := 0)).continuous.congr fun p ↦ congrArg (TotalSpace.mk' _ p.proj) <| funext fun b ↦ by
+      obtain ⟨a, rfl⟩ := e.surjective b
+      rw [twistSumCoreCongr_apply, Equiv.symm_apply_apply]
 
 end Sum
 
