@@ -34,7 +34,7 @@ its values on the pairs `(Xⱼ, Xₖ)`, `j < k`
 `ContinuousAlternatingMap.wedgeMul`), have type `(0,2)` and take the value `1` on `(Xⱼ, Xₖ)` and
 `0` on the other increasing pairs; so every form `α` of type `(0,2)` at `x` is
 `∑ j < k, α (Xⱼ, Xₖ) • ω j x ∧ ω k x`. These wedges are orthonormal for the Hermitian Gram product
-(`SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal`), which gives
+(`TauCeti.complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal`), which gives
 Parseval's identity `|α|² = ∑ j < k, ‖α (Xⱼ, Xₖ)‖²`.
 
 ## Main results

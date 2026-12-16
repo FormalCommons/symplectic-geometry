@@ -27,7 +27,7 @@ Let `M` be a manifold with a continuous Riemannian metric. The complex-valued `k
 `TangentSpace I x [⋀^Fin k]→L[ℝ] ℂ` form a complex vector bundle over `M`, with model fibre
 `E [⋀^Fin k]→L[ℝ] ℂ` (`SymplecticGeometry.Topology.VectorBundle.ContinuousAlternatingMap`).
 Its fibres carry the operator norm, while their natural metric is the Hermitian Gram product
-`SymplecticGeometry.complexAlternatingFormInner`, the Hermitian extension of the Gram product of
+`TauCeti.complexAlternatingFormInner`, the Hermitian extension of the Gram product of
 real forms.
 
 `SymplecticGeometry.WithHermitianGram I M k` is a copy of the fibres of this bundle with the same
@@ -109,7 +109,7 @@ continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
   `‖ℓ v‖ ^ 2 ≤ B ‖v‖ ^ 2` for every `v`.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_sq`: the squared norm
   of the wedge of two `1`-forms is their Gram determinant, by
-  `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul`.
+  `TauCeti.complexAlternatingFormInner_wedgeMul_wedgeMul`.
 * `SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_wedgeMul_le`: hence the norm of
   the wedge of two `1`-forms is at most the product of their norms.
 * `SymplecticGeometry.WithHermitianGram.instContinuousFiberNorm`: the fibre norm is continuous.
@@ -144,6 +144,10 @@ open Bundle Complex
 open scoped ComplexConjugate InnerProductSpace Manifold
 
 namespace SymplecticGeometry
+
+open TauCeti (complexAlternatingFormInner complexAlternatingFormInner_self
+  complexAlternatingFormInner_self_pos complexAlternatingFormInner_wedgeMul_wedgeMul
+  isSymm_complexAlternatingFormInner re_complexAlternatingFormInner)
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -303,7 +307,7 @@ variable (I M k) in
 structure. -/
 abbrev innerProductCore (x : M) : InnerProductSpace.Core ℂ (WithHermitianGram I M k x) :=
   (isSymm_complexAlternatingFormInner (TangentSpace I x) k).innerProductCore
-    fun _ hω ↦ re_complexAlternatingFormInner_self_pos hω
+    fun _ hω ↦ (Complex.pos_iff.1 (complexAlternatingFormInner_self_pos hω)).1
 
 omit [IsManifold I 1 M] in
 /-- The inner product of `innerProductCore` is the Hermitian Gram product. -/

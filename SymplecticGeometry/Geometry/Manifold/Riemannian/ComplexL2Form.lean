@@ -20,7 +20,7 @@ import TauCeti.Topology.FiberBundle.Countable
 
 Let `M` be a manifold with a continuous Riemannian metric and `μ` a measure on `M`. The fibres
 of the bundle of complex-valued `k`-forms carry the Hermitian Gram product
-`SymplecticGeometry.complexAlternatingFormInner`, as a complex inner product on the copy
+`TauCeti.complexAlternatingFormInner`, as a complex inner product on the copy
 `SymplecticGeometry.WithHermitianGram I M k` of the bundle. The Hilbert space of square-integrable
 complex-valued `k`-forms for `μ`, `SymplecticGeometry.ComplexL2Form I M k μ`, is the space of
 square-integrable sections of this copy (`TauCeti.LpSection ℂ` of exponent `2`). Any measure is
@@ -284,7 +284,7 @@ theorem coeFn_toComplexL2Form (α : complexCompactlySupportedForms I M k) :
 against `μ` of their pointwise Hermitian Gram product. -/
 theorem inner_toComplexL2Form (α β : complexCompactlySupportedForms I M k) :
     ⟪toComplexL2Form I M k μ α, toComplexL2Form I M k μ β⟫_ℂ =
-      ∫ x, complexAlternatingFormInner (TangentSpace I x) k (α.val.val x)
+      ∫ x, TauCeti.complexAlternatingFormInner (TangentSpace I x) k (α.val.val x)
         (β.val.val x) ∂μ := by
   simp [toComplexL2Form_apply, TauCeti.LpSection.inner_ofCompactlySupported,
     WithHermitianGram.inner_toWithHermitianGram]

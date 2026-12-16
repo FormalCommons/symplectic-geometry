@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
+import TauCeti.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The equations of bad parameters
@@ -385,7 +386,7 @@ theorem quadraticPerturbation_mul_one_sub_eq_of_gaussianDel_eq
       ring
     · refine Fintype.sum_congr _ _ fun j ↦ ?_
       ring
-  rw [hp, EuclideanSpace.sum_conj_mul_self_eq_norm_sq,
+  rw [hp, EuclideanSpace.sum_conj_mul_self, RCLike.ofReal_eq_complex_ofReal,
     quadraticPerturbation_apply_eq_sum_quadraticPerturbationMatrix]
   push_cast
   ring

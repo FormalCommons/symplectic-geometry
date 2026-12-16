@@ -41,7 +41,7 @@ structure `J` and a Riemannian metric; for a complex manifold, `J` is
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M`. For a `1`-form `f` at `x`, let `X`
 and `Y` be the tangent vectors metrically dual to the real and imaginary parts of `f`. Since
 `∂̄u(v) = (du(v) + i du(J v)) / 2`, the degree-one formula
-`SymplecticGeometry.complexAlternatingFormInner_one_eq_conj` gives
+`TauCeti.complexAlternatingFormInner_one_eq_conj` gives
 
 `⟪∂̄u x, f⟫ = conj (du(A) + i du(B))`, with `A = (X + J Y) / 2` and `B = (J X - Y) / 2`.
 

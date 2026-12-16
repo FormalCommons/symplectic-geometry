@@ -265,7 +265,7 @@ theorem setIntegral_sum_conj_conjWirtingerDeriv_mul_exp_eq_adjoint_weakDbar
   have h := congrArg conj (setIntegral_conj_adjoint_weakDbar_mul_exp hΩ hψ₁ hψ₂ hF hgc
     (hgS.trans inter_subset_right) hg)
   rw [← integral_conj, ← integral_conj] at h
-  simp only [map_mul, conj_conj, conj_ofReal, conj_complexAlternatingFormInner] at h
+  simp only [map_mul, conj_conj, conj_ofReal, complexAlternatingFormInner_conj] at h
   -- Almost everywhere on `Ω`, `F` has type `(0,1)`, so the integrand on the right expands in
   -- the unitary coframe on `U`; off `U` it vanishes.
   have hψ₂m := hψ₂.aemeasurable (μ := riemannianVolume 𝓘(ℝ, E) M) hΩ.measurableSet
