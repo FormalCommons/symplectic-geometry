@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.LinearAlgebra.QuadraticForm.Real
+import TauCeti.Data.Matrix.DotProduct
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.PosDef
 
 /-!
@@ -79,7 +80,7 @@ theorem QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace
     QuadraticMap.IsometryEquiv.coe_toLinearEquiv]
   rw [φ.symm.map_app, EuclideanSpace.real_norm_sq_eq]
   simp [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
-    Matrix.toLinearMap₂'_apply', dotProduct, pow_two]
+    Matrix.toLinearMap₂'_apply', Matrix.dotProduct_self_eq_sum_sq]
 
 variable [FiniteDimensional ℝ E]
 
