@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Basic
 import SymplecticGeometry.MeasureTheory.Constructions.UnitInterval
 import TauCeti.Analysis.Calculus.ContDiff.IsOpen
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
+import TauCeti.MeasureTheory.Integral.Circle.Integral
 
 /-!
 # The Cauchy integral in one coordinate
@@ -98,7 +99,7 @@ theorem coordCauchyIntegral_congr {g : (ι → ℂ) → F} (hρ : 0 ≤ ρ)
 theorem coordCauchyIntegral_zero (i : ι) (c : ι → ℂ) (ρ : ℝ) :
     coordCauchyIntegral i c ρ (0 : (ι → ℂ) → F) = 0 := by
   funext z
-  simp [coordCauchyIntegral_def, circleIntegral]
+  simp [coordCauchyIntegral_def]
 
 /-- **The coordinate Cauchy integral on the half radius.** If `‖z i - c i‖ ≤ ρ / 2` and
 `‖f (update z i ζ)‖ ≤ M` for every `ζ` on the circle `C(c i, ρ)`, then the Cauchy integral of
