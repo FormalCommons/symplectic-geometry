@@ -9,7 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -90,7 +90,7 @@ theorem exists_isSmoothEmbedding_eqOn_ball_of_injOn {h : F → M} {O : Set F} (h
   obtain ⟨σ, hσ, hσR, hσr, hσg⟩ :=
     exists_isSmoothEmbedding_range_eq_ball_eqOn_id (E := F) hR hrR
   have hσV (x : F) : σ x ∈ V := hKV (ball_subset_closedBall (hσR ▸ mem_range_self x))
-  exact ⟨σ, hσ, hσR, hσr, hV.comp_of_boundaryless (hσ.codRestrict V hσV) (by simp), hσg⟩
+  exact ⟨σ, hσ, hσR, hσr, hV.comp (hσ.codRestrict V hσV) (by simp), hσg⟩
 
 /-- **A local diffeomorphism of all of `F` that agrees with `h` near a closed ball.** Let
 `M` be a manifold modelled on `F`, and `h : F → M` injective on `closedBall 0 R`, with `0 ≤ R`,

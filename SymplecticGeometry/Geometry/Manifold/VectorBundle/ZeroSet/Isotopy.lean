@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Embedding
 
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Immersion
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.TransverseFamily
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TimeExtension
@@ -156,7 +155,7 @@ theorem exists_contMDiff_forall_range_eq_setOf_eq_zero {σ : ℝ → Π x, E' x}
       hsl.isImmersion_of_isImmersion_comp (by simp) (g := Prod.mk t)
         (fun _ ↦ mdifferentiableAt_const.prodMk mdifferentiableAt_id) <| by
           rw [show (Prod.mk t ∘ fun x ↦ (Ψ (t, x) : ℝ × X).2) = _ from hslice t]
-          exact hval.isImmersion.comp_of_boundaryless (hΨt t).1 (by simp)
+          exact hval.isImmersion.comp (hΨt t).1 (by simp)
     have hinj : Injective fun x ↦ (Ψ (t, x) : ℝ × X).2 := fun x y hxy ↦ by
       have h := congrFun (hslice t) x
       rw [show (Ψ (t, x) : ℝ × X).2 = (Ψ (t, y) : ℝ × X).2 from hxy, congrFun (hslice t) y] at h

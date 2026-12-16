@@ -42,12 +42,10 @@ theorem exists_finite_partialDiffeomorph_cover [IsManifold I ∞ M] [Boundaryles
     [T2Space M] [CompactSpace M] :
     ∃ (N : ℕ) (c : Fin N → M) (ρ : SmoothPartitionOfUnity (Fin N) I M univ),
       ρ.IsSubordinate fun i ↦ (extChartPartialDiffeomorph I ∞ (c i)).source := by
-  have hmem (x : M) : x ∈ (extChartPartialDiffeomorph I ∞ x).source :=
-    (mem_extChartPartialDiffeomorph_source I ∞ x).2 BoundarylessManifold.isInteriorPoint
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun x : M ↦ (extChartPartialDiffeomorph I ∞ x).source)
     (fun x ↦ (extChartPartialDiffeomorph I ∞ x).open_source)
-    fun x _ ↦ mem_iUnion.2 ⟨x, hmem x⟩
+    fun x _ ↦ mem_iUnion.2 ⟨x, mem_extChartPartialDiffeomorph_source_self I ∞ x⟩
   let c : Fin t.card → M := fun i ↦ t.equivFin.symm i
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate I isClosed_univ
     (fun i ↦ (extChartPartialDiffeomorph I ∞ (c i)).source)

@@ -208,12 +208,9 @@ theorem mpullback_div_norm_zpow_planeAngularForm_apply {w : ℂ} (hw : w ≠ 0) 
     ((differentiableAt_zpow.2 (Or.inl (by rintro h; simp [h] at hn))).restrictScalars
       ℝ).mdifferentiableAt
   have hcomp : (fun z : ℂ ↦ (z / ‖z‖) ^ k) = (fun z : ℂ ↦ z ^ k) ∘ fun z : ℂ ↦ z / ‖z‖ := rfl
-  have h : mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z : ℂ ↦ z / ‖z‖)
-      (mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z : ℂ ↦ z ^ k) planeAngularForm) w =
-      mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z : ℂ ↦ z / ‖z‖) ((k : ℝ) • planeAngularForm) w :=
-    mpullback_apply_congr (mpullback_zpow_planeAngularForm_apply hn k)
-  rw [hcomp, mpullback_comp_at hdiv hpow, h, mpullback_smul, Pi.smul_apply,
-    mpullback_div_norm_planeAngularForm_apply hw, mul_smul]
+  rw [hcomp]
+  exact mpullback_comp_apply_eq_smul hdiv hpow (mpullback_zpow_planeAngularForm_apply hn k)
+    (mpullback_div_norm_planeAngularForm_apply hw)
 
 /-! ### The derivative of a circle-valued map -/
 

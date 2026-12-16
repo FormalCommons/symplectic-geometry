@@ -9,7 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Geometry.Manifold.Instances.OpenBall.Reparametrization
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
@@ -108,14 +108,14 @@ theorem exists_cubeChart_of_isSmoothEmbedding {m k : ℕ} (hm : Module.finrank �
   have hLV (x : (Fin m → ℝ) × (Fin k → ℝ)) : (L ∘ ψ) x ∈ V := by
     simpa [hL] using hδV (mk_mem_prod (ball_subset_closedBall (hρb (hψb x).1)) (hψb x).2)
   have hj : IsSmoothEmbedding 𝓘(ℝ, (Fin m → ℝ) × (Fin k → ℝ)) 𝓘(ℝ, N × S) ∞ (L ∘ ψ) :=
-    (TauCeti.isSmoothEmbedding_continuousLinearEquiv L).comp_of_boundaryless hψ (by simp)
+    (TauCeti.isSmoothEmbedding_continuousLinearEquiv L).comp hψ (by simp)
   let j : (Fin m → ℝ) × (Fin k → ℝ) → V := codRestrict (L ∘ ψ) V hLV
   have hjv (x : (Fin m → ℝ) × (Fin k → ℝ)) : (j x : N × S) = (ρ • (ψ x).1, e (ψ x).2) := by
     simp [j, hL]
   -- The points `(x, 0)` go to `(ρ • (ψ (x, 0)).1, 0)`.
   have hj0 (x : Fin m → ℝ) : (j (x, 0) : N × S) = (ρ • (ψ (x, 0)).1, 0) := by
     rw [hjv, hψ2, map_zero]
-  refine ⟨Ψ ∘ j, hΨ.comp_of_boundaryless (hj.codRestrict V hLV) (by simp), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Ψ ∘ j, hΨ.comp (hj.codRestrict V hLV) (by simp), ?_, ?_, ?_, ?_, ?_⟩
   · -- `Ψ` is an open embedding, and the range of `j` is open in `V`.
     rw [range_comp]
     refine (IsOpenEmbedding.isOpenMap ⟨hΨ.isEmbedding, hΨo⟩) _ ?_

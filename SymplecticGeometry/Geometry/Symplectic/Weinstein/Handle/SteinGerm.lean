@@ -40,7 +40,7 @@ import TauCeti.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.DiscGerm
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.DiscNeighborhood
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -781,7 +781,7 @@ theorem IsWeinsteinStructure.exists_isIntegrable_isManifoldStrictlyPlurisubharmo
   obtain ⟨ρ, hρ, hρR, hρ1⟩ :=
     exists_isSmoothEmbedding_range_eq_ball_eqOn_smul (E := F) (by linarith) hr₁R
   set κ : F → M := ι ∘ ρ
-  have hκ : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ κ := hι.comp_of_boundaryless hρ (by simp)
+  have hκ : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ κ := hι.comp hρ (by simp)
   have hκR (x : F) : ‖ρ x‖ < R := mem_ball_zero_iff.1 (hρR ▸ Set.mem_range_self x)
   have hκs : Set.range κ ⊆ hW.flow.stableSet p := by
     rintro _ ⟨x, rfl⟩

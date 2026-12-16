@@ -28,7 +28,7 @@ Since `c` is a regular value of `f`, there is a collar `f⁻¹[c, a]` free of cr
 `ContMDiffMap.exists_isMorseOn_hasCompactSupport_sub_compl`, applied with the compact set
 `f⁻¹[c, ∞)` and the closed set `f⁻¹(-∞, a]`, gives `g` equal to `f` near `f⁻¹(-∞, a]`. The
 neighbourhood is shrunk so that `g > c` on the compact set `f⁻¹[a, ∞)`; it stays a neighbourhood by
-the joint continuity of evaluation (`ContMDiffMap.continuous_eval_manifoldWeakWhitney`). Then
+Tau Ceti's `ContMDiffMap.eventually_mapsTo`. Then
 `g⁻¹[c, ∞) ⊆ f⁻¹[c, ∞)`, and `g` has no critical point at the level `c` nor where `f ≤ a`.
 
 ## References
@@ -76,9 +76,8 @@ theorem exists_isMorse_eqOn_preimage_Iic (f : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯) {
     (isClosed_Ici.preimage (map_continuous f)) (preimage_mono (Ici_subset_Ici.2 hca.le))
   -- Keep `g > c` on the compact set `f⁻¹[a, ∞)`, where `f ≥ a > c`.
   have h𝒱 : ∀ᶠ g : C^∞⟮I, M; 𝓘(ℝ), ℝ⟯ in 𝓝 f, ∀ x ∈ f ⁻¹' Ici a, c < g x :=
-    hKa.eventually_forall_of_forall_eventually fun x hx ↦
-      (continuous_eval_manifoldWeakWhitney.continuousAt (x := (f, x))).eventually
-        (lt_mem_nhds (hca.trans_le hx))
+    (ContMDiffMap.eventually_mapsTo hKa isOpen_Ioi fun x hx ↦ hca.trans_le hx).mono
+      fun _ hg x hx ↦ hg hx
   have hfKC : IsMorseOn I f (f ⁻¹' Ici c ∩ f ⁻¹' Iic a) := isMorseOn_iff_criticalPoints.2
     ⟨f.contMDiff.contMDiffOn, fun x hx hxc ↦ absurd hx.2 (hnc x hxc).not_ge⟩
   obtain ⟨g, ⟨hg𝒰, hg𝒱⟩, hgK, hgc, hgs⟩ :=

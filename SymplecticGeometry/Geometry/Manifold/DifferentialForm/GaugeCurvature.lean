@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 public import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 
 /-!
 # Curvature of scalar one-forms and the structure equation
@@ -26,7 +25,9 @@ file, each statement assumes only the identities of `β` that it uses.
   `β ξ ξ = 0`, the curvature of `α ξ` is `(d α) ξ`, by `TauCeti.mapCoeff_gaugeCurvature` for the
   map `x ↦ x • ξ` from `ℝ` with the zero bracket.
 * `TauCeti.gaugeCurvature_apply_horizontal`: the structure equation `F_A(X, Y) = -A([X, Y])` at a
-  point near which `A` vanishes on the vector fields `X` and `Y`.
+  point near which `A` vanishes on the vector fields `X` and `Y`, from Tau Ceti's
+  `TauCeti.gaugeCurvature_val_eq_mextDeriv_of_apply_eq_zero` and
+  `TauCeti.RoughForm.apply_mlieBracket_eq_neg_mextDeriv_of_eventually_eq_zero`.
   The bracket `[X, Y]` is Mathlib's `VectorField.mlieBracket`, as in Guillemin–Lerman–Sternberg.
   McDuff–Salamon's bracket of vector fields is its negative, so their structure equation has no
   minus sign; the formula `F_A = d A + ½ [A ∧ A]` is the same in both conventions.
@@ -75,14 +76,9 @@ theorem gaugeCurvature_apply_horizontal (A : SmoothForm I M 𝔨 1)
     (hY : MDifferentiableAt I I.tangent (fun y ↦ (Y y : TangentBundle I M)) x)
     (hXh : ∀ᶠ y in 𝓝 x, A.val y ![X y] = 0) (hYh : ∀ᶠ y in 𝓝 x, A.val y ![Y y] = 0) :
     (gaugeCurvature β A).val x ![X x, Y x] = -A.val x ![mlieBracket I X Y x] := by
-  simp only [gaugeCurvature_def, SmoothBundleForm.add_apply, SmoothBundleForm.smul_apply,
-    add_apply, smul_apply,
-    mextDerivₗ_apply, SmoothForm.wedgeWith_apply_one_one]
-  rw [SmoothForm.mextDeriv_apply_one hX hY, hXh.self_of_nhds, hYh.self_of_nhds, map_zero,
-    sub_zero, smul_zero, add_zero,
-    Filter.EventuallyEq.mvfderiv_eq (f := fun _ ↦ (0 : 𝔨)) hYh,
-    Filter.EventuallyEq.mvfderiv_eq (f := fun _ ↦ (0 : 𝔨)) hXh, mvfderiv_const]
-  simp
+  rw [gaugeCurvature_val_eq_mextDeriv_of_apply_eq_zero β A hXh.self_of_nhds,
+    RoughForm.apply_mlieBracket_eq_neg_mextDeriv_of_eventually_eq_zero (A.mdifferentiableAt x)
+      hX hY hXh hYh, neg_neg]
 
 end TauCeti
 

@@ -116,8 +116,8 @@ followed by the translation by `-extChartAt I x₀ x₀` (`PartialDiffeomorph.tr
 theorem exists_partialDiffeomorph_apply_eq_zero (x₀ : M) :
     ∃ c : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞, x₀ ∈ c.source ∧ c x₀ = 0 := by
   refine ⟨(extChartPartialDiffeomorph I ∞ x₀).transSubRight (extChartAt I x₀ x₀), ?_, ?_⟩
-  · rw [PartialDiffeomorph.transSubRight_source, mem_extChartPartialDiffeomorph_source]
-    exact BoundarylessManifold.isInteriorPoint
+  · rw [PartialDiffeomorph.transSubRight_source]
+    exact mem_extChartPartialDiffeomorph_source_self I ∞ x₀
   · rw [PartialDiffeomorph.transSubRight_apply, coe_extChartPartialDiffeomorph, sub_self]
 
 end SymplecticGeometry
