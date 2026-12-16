@@ -597,9 +597,9 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.isTotallyReal_ker_normalMap_co
   set S := tangentCoordChange 𝓘(ℂ, E) (ι y) z (ι y)
   set T := tangentCoordChange 𝓘(ℂ, E) z (ι y) (ι y)
   have hST (b : E) : S (T b) = b :=
-    congrArg (· b) (tangentCoordChange_comp_tangentCoordChange _ hz' hy')
+    TauCeti.tangentCoordChange_tangentCoordChange hz' hy' b
   have hTS (b : E) : T (S b) = b :=
-    congrArg (· b) (tangentCoordChange_comp_tangentCoordChange _ hy' hz')
+    TauCeti.tangentCoordChange_tangentCoordChange hy' hz' b
   -- The kernel is `T⁻¹ (range dι) = S (range dι)`.
   have hker : LinearMap.ker ((h.normalMap (ι y)).comp (T.restrictScalars ℝ)).toLinearMap =
       (LinearMap.range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι y).toLinearMap).map
