@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.PowerSeries.ChernCharacter
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
-import SymplecticGeometry.Algebra.BigOperators.Homogenization
+import TauCeti.Algebra.BigOperators.Ring.Finset
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.OpenCover
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
@@ -30,9 +30,9 @@ exchange of the summands `ProjectiveBundle.prodComm`. The ranges of `inl` and `i
 closed sets, so `U₁` and `U₂` are open and cover `P`, and `r₁ r₂ = 0`
 (`TopCat.evenIntegralCohomology_mul_eq_zero_of_union_eq_univ`). Expanding the product,
 `r₁ r₂ = ∑_{k ≤ n₁ + n₂} π^* aₖ x^{n₁+n₂-k}` with `aₖ = ∑_{i ≤ k} cᵢ(E₁) ⌣ c_{k-i}(E₂)`
-(`Finset.sum_mul_pow_sub_mul_sum_mul_pow_sub`), and `a₀ = 1`. By the uniqueness of the
-coefficients of the relation (`chernClass_eq_of_sum_mul_pow_eq_zero`) the `aₖ` are the Chern
-classes of `E₁ ⊕ E₂`.
+(Tau Ceti's `TauCeti.sum_range_mul_pow_sub_mul_sum_range_mul_pow_sub`), and `a₀ = 1`. By the
+uniqueness of the coefficients of the relation (`chernClass_eq_of_sum_mul_pow_eq_zero`) the `aₖ`
+are the Chern classes of `E₁ ⊕ E₂`.
 
 ## Main results
 
@@ -178,7 +178,7 @@ private theorem sum_mul_pow_mul_sum_mul_pow {R : Type*} [CommRing R]
       ∑ k ∈ Finset.range (finrank ℂ G₁ + finrank ℂ G₂ + 1),
         φ ((TopCat.of B).evenIntegralCohomologyOf k (chernClassCauchy G₁ E₁ G₂ E₂ k)) *
           x ^ (finrank ℂ G₁ + finrank ℂ G₂ - k) := by
-  rw [Finset.sum_mul_pow_sub_mul_sum_mul_pow_sub x
+  rw [TauCeti.sum_range_mul_pow_sub_mul_sum_range_mul_pow_sub x
     (fun i hi ↦ by rw [chernClass_eq_zero_of_finrank_lt G₁ E₁ hi, map_zero, map_zero])
     (fun j hj ↦ by rw [chernClass_eq_zero_of_finrank_lt G₂ E₂ hj, map_zero, map_zero])]
   refine Finset.sum_congr rfl fun k _ ↦ ?_

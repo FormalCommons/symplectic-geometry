@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Trivialization
@@ -25,9 +26,8 @@ This file reads families of continuous linear maps into the tangent spaces of a 
 modelled on `E`, in the tangent coordinates of a chart.
 
 On the overlap of the charts at `x` and `y`, the tangent coordinate changes from `x` to `y` and
-from `y` to `x` are mutually inverse (`tangentCoordChange_comp_tangentCoordChange`,
-`isInvertible_tangentCoordChange`, `inverse_tangentCoordChange`), by Tau Ceti's
-`TauCeti.tangentCoordChange_tangentCoordChange`.
+from `y` to `x` are mutually inverse (`isInvertible_tangentCoordChange`,
+`inverse_tangentCoordChange`), by Tau Ceti's `TauCeti.tangentCoordChange_mul_tangentCoordChange`.
 
 A continuous linear endomorphism `J₀` of `E` gives the constant family `y ↦ J₀` of endomorphisms
 of the tangent spaces `T_x M = E`. Read in the tangent coordinates of the chart at a point `x₀`,
@@ -99,27 +99,24 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H M : Type*} [NormedAd
   [NormedSpace 𝕜 E] [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- On the overlap of the charts at `x` and `y`, the tangent coordinate change from `y` to `x`
-undoes that from `x` to `y`. -/
-theorem tangentCoordChange_comp_tangentCoordChange {x y z : M}
-    (hx : z ∈ (extChartAt I x).source) (hy : z ∈ (extChartAt I y).source) :
-    tangentCoordChange I y x z ∘L tangentCoordChange I x y z = .id 𝕜 E :=
-  ContinuousLinearMap.ext (TauCeti.tangentCoordChange_tangentCoordChange hx hy)
-
 /-- On the overlap of the charts at `x` and `y`, the tangent coordinate change from `x` to `y` is
 invertible. -/
 theorem isInvertible_tangentCoordChange {x y z : M} (hx : z ∈ (extChartAt I x).source)
-    (hy : z ∈ (extChartAt I y).source) : (tangentCoordChange I x y z).IsInvertible :=
-  .of_inverse (tangentCoordChange_comp_tangentCoordChange I hy hx)
-    (tangentCoordChange_comp_tangentCoordChange I hx hy)
+    (hy : z ∈ (extChartAt I y).source) : (tangentCoordChange I x y z).IsInvertible := by
+  refine .of_inverse (g := tangentCoordChange I y x z) ?_ ?_ <;>
+    rw [← ContinuousLinearMap.mul_def, ← ContinuousLinearMap.one_def]
+  exacts [TauCeti.tangentCoordChange_mul_tangentCoordChange hy hx,
+    TauCeti.tangentCoordChange_mul_tangentCoordChange hx hy]
 
 /-- On the overlap of the charts at `x` and `y`, the inverse of the tangent coordinate change from
 `x` to `y` is the tangent coordinate change from `y` to `x`. -/
 theorem inverse_tangentCoordChange {x y z : M} (hx : z ∈ (extChartAt I x).source)
     (hy : z ∈ (extChartAt I y).source) :
-    (tangentCoordChange I x y z).inverse = tangentCoordChange I y x z :=
-  ContinuousLinearMap.inverse_eq (tangentCoordChange_comp_tangentCoordChange I hy hx)
-    (tangentCoordChange_comp_tangentCoordChange I hx hy)
+    (tangentCoordChange I x y z).inverse = tangentCoordChange I y x z := by
+  refine ContinuousLinearMap.inverse_eq ?_ ?_ <;>
+    rw [← ContinuousLinearMap.mul_def, ← ContinuousLinearMap.one_def]
+  exacts [TauCeti.tangentCoordChange_mul_tangentCoordChange hy hx,
+    TauCeti.tangentCoordChange_mul_tangentCoordChange hx hy]
 
 /-- Let `x` be in the source of the chart at `x₀`. If a continuous linear endomorphism `J₀` of the
 model space commutes with the tangent coordinate change at `x` from the chart at `x` to the chart
