@@ -86,7 +86,7 @@ theorem dualForm_balancedProductInducedMomentMap_mk [FiniteDimensional ℝ E] {N
   rw [BalancedProduct.smul_mk_toRightTranslation, mul_one,
     SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm,
     SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm,
-    balancedProductInducedMomentMap_mk (g := 1), map_one] at h
+    balancedProductInducedMomentMap_mk_one] at h
   exact h
 
 end TauCeti.CotangentBundle

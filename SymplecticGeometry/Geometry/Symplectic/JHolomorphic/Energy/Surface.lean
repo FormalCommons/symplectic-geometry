@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Density
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TopForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 
 /-!
@@ -96,7 +95,7 @@ differential of `u` at `c`. -/
 theorem energyForm_apply_eq_energyDensity (h2 : finrank ℝ E' = 2) (c : C) :
     form.energyForm J j u c = form.energyDensity J j (mfderiv I' I u c).toLinearMap := by
   obtain ⟨e, he⟩ := exists_tangent_ne_zero (I' := I') h2 c
-  refine j.topForm_ext h2 he ?_
+  refine j.eq_of_apply_frame_eq he h2 ?_
   rw [energyForm_apply_frame_eq_stdComplexLineEnergyDensity,
     energyDensity_apply_complexFrame_eq_stdComplexLineEnergyDensity]
 
@@ -153,11 +152,9 @@ theorem Invariant.energy_eq_integralTopForm_add [CompactSpace C] (hinv : form.In
         (mfderiv I' I u c).toLinearMap) • dvol.val c) +
       integralTopForm o (mpullback I' I u form.val) := by
   have h2 : finrank ℝ E' = 2 := by simpa using o.card_eq.symm
-  have hpb : IsSmoothForm I' 0 (mpullback I' I u form.val) :=
-    ((SmoothForm.isSmoothForm form).of_le (by simp)).mpullback (by simpa using hu)
   rw [funext (hinv.normSq_complexAntilinearPart_smul_eq h2 hdvol),
     ← sub_eq_add_neg, integralTopForm_sub_of_compactSpace o
-      (isSmoothForm_energyForm (m := 0) hu (zero_add _).le) hpb,
+      (isSmoothForm_energyForm (m := 0) hu (zero_add _).le) (isSmoothForm_mpullback hu),
     sub_add_cancel, energy_def]
 
 /-- **Zero energy.** Under tameness, a `C¹` map from a compact surface, oriented so that the

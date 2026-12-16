@@ -14,12 +14,12 @@ import SymplecticGeometry.LinearAlgebra.Complex.TopForm
 
 Take a manifold `C` modelled on a real plane, with an almost complex structure `j`. For a
 nonzero tangent vector `e`, the pair `(e, j e)` is a basis of the tangent plane. So a top form on
-that plane is determined by its value on `(e, j e)`
-(`TauCeti.SmoothAlmostComplexStructure.topForm_ext`), and the ratio of two top forms takes the
-same value on every such pair (`TauCeti.SmoothAlmostComplexStructure.topForm_apply_div_apply_eq`).
-Neither statement needs an orientation of `C`. Both are the statements of
-`SymplecticGeometry.LinearAlgebra.Complex.TopForm` for the complex structure `j c` on the tangent
-plane at `c`, read for continuous alternating maps.
+that plane is determined by its value on `(e, j e)`, which is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.eq_of_apply_frame_eq`, and the ratio of two top forms takes
+the same value on every such pair
+(`TauCeti.SmoothAlmostComplexStructure.topForm_apply_div_apply_eq`). This needs no orientation of
+`C`. It is the statement of `SymplecticGeometry.LinearAlgebra.Complex.TopForm` for the complex
+structure `j c` on the tangent plane at `c`, read for continuous alternating maps.
 
 ## References
 
@@ -41,15 +41,6 @@ namespace SmoothAlmostComplexStructure
 variable {E H C : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace C] [ChartedSpace H C] [IsManifold I ∞ C]
   (j : SmoothAlmostComplexStructure I C) {c : C}
-
-/-- On a surface, two top forms on a tangent plane that agree on one pair `(e, j e)` with
-`e ≠ 0` are equal. -/
-theorem topForm_ext (h2 : finrank ℝ E = 2) {e : TangentSpace I c} (he : e ≠ 0)
-    {η μ : TangentSpace I c [⋀^Fin 2]→L[ℝ] ℝ} (h : η ![e, j c e] = μ ![e, j c e]) : η = μ := by
-  refine ContinuousAlternatingMap.toAlternatingMap_injective <|
-    (j.almostComplexStructureAt c).alternatingMap_ext h2 he ?_
-  simpa only [ContinuousAlternatingMap.coe_toAlternatingMap, almostComplexStructureAt_apply]
-    using h
 
 /-- On a surface, the ratio of two top forms on a tangent plane takes the same value on all pairs
 `(e, j e)` with `e ≠ 0`. -/

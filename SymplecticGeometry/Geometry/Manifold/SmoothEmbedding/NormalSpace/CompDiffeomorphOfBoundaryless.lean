@@ -31,8 +31,10 @@ The fibrewise identification is Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceE
 square `id ∘ g = f ∘ e`; its continuity and smoothness on total spaces are Tau Ceti's
 `TauCeti.SmoothEmbedding.continuous_normalBundleMap` and
 `TauCeti.SmoothEmbedding.contMDiff_normalBundleMap`, and its inverse is smooth since it is the
-normal map of the square `id ∘ f = g ∘ e⁻¹`. The comparison of normal symplectic forms is Tau
-Ceti's naturality `TauCeti.SmoothEmbedding.symplecticNormalForm_normalMap`, and the comparison of
+normal map of the square `id ∘ f = g ∘ e⁻¹`. The complex linearity of the identification is Tau
+Ceti's `TauCeti.SmoothEmbedding.normalMap_normalComplexStructureAt_of_comp_right` for the square
+`f ∘ e = g`. The comparison of normal symplectic forms is Tau Ceti's naturality
+`TauCeti.SmoothEmbedding.symplecticNormalForm_normalMap`, and the comparison of
 Euler classes is Tau Ceti's `TauCeti.complexEulerClass_eq_singularCohomologyMap_of_fiberwise`.
 
 ## Main definitions
@@ -198,15 +200,12 @@ theorem normalSpaceEquivCompDiffeomorphOfBoundaryless_normalComplexStructureAt [
           (f.mapsTo_tangentRange_compDiffeomorphOfBoundaryless e h1 (A := (J ·)) hJ x) ν) =
       f.normalComplexStructureAt (ENat.one_le_iff_ne_zero_withTop.1 h1) J (e x) (hJ (e x))
         (f.normalSpaceEquivCompDiffeomorphOfBoundaryless e h1 x ν) := by
-  have hn : n ≠ 0 := ENat.one_le_iff_ne_zero_withTop.1 h1
-  obtain ⟨w, rfl⟩ := (f.compDiffeomorphOfBoundaryless e h1).isImmersion.normalClass_surjective
-    x hn ν
-  rw [normalComplexStructureAt_normalClass,
-    normalSpaceEquivCompDiffeomorphOfBoundaryless_normalClass,
-    normalSpaceEquivCompDiffeomorphOfBoundaryless_normalClass, normalComplexStructureAt_normalClass]
-  exact apply_eq_of_tangentSpaceCast
-    (fun y v ↦ f.isImmersion.normalClass (e x) hn (tangentSpaceCast I y (f (e x)) (J y v)))
-    (compDiffeomorphOfBoundaryless_apply f e h1 x) rfl
+  have h := congrArg (fun L : _ →L[ℝ] _ ↦ ⇑L)
+    (f.normalSpaceEquivCompDiffeomorphOfBoundaryless_toContinuousLinearMap e h1 x)
+  simp only [ContinuousLinearEquiv.coe_coe] at h
+  rw [h]
+  exact normalMap_normalComplexStructureAt_of_comp_right _ _
+    (funext fun y ↦ (compDiffeomorphOfBoundaryless_apply f e h1 y).symm) _ _ ν
 
 end Pointwise
 
