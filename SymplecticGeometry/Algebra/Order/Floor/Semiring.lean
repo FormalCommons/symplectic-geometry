@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Field.Defs
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TauCeti.Algebra.Order.Floor.Semifield
 
 /-!
 # The cells of a uniform mesh
@@ -19,6 +20,8 @@ the closed intervals `[a + j h, a + (j + 1) h]`, `j < N`, of the mesh of step `h
 `[a, a + N h]` (`SymplecticGeometry.exists_lt_mem_Icc_add_mul`). Left of `a + N h`, a point lies
 in the cell of index `⌊(x - a) / h⌋₊`; the right end lies in the last cell. For `a < b`, `[a, b]`
 has such a mesh with cells as small as wanted (`SymplecticGeometry.exists_mesh_Icc`).
+Its number of cells and its step come from Tau Ceti's `TauCeti.exists_eq_natCast_mul_of_pos`,
+which writes `(b - a) / h₀` as `N τ` with `0 < τ < 1`.
 -/
 
 public section
@@ -48,17 +51,16 @@ theorem exists_mesh_Icc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRi
     [FloorSemiring K] {a b h₀ : K} (hab : a < b) (hh₀ : 0 < h₀) :
     ∃ N : ℕ, 0 < N ∧ ∃ h : K, 0 < h ∧ h < h₀ ∧ N * h = b - a ∧ ∃ t : ℕ → K,
       (∀ i ≤ N, t i = a + i * h) ∧ ∀ i, t i ∈ Icc a b := by
-  set N := ⌊(b - a) / h₀⌋₊ + 1
-  have hN : (0 : K) < N := Nat.cast_pos.2 (Nat.succ_pos _)
-  have hNh₀ : b - a < h₀ * N := by
-    have := Nat.lt_floor_add_one ((b - a) / h₀)
-    rw [div_lt_iff₀ hh₀] at this
-    push_cast [N]
+  obtain ⟨N, τ, hτ, hτ₁, hN⟩ :=
+    TauCeti.exists_eq_natCast_mul_of_pos (div_pos (sub_pos.2 hab) hh₀)
+  have hNτ : (N : K) * (h₀ * τ) = b - a := by
+    rw [mul_left_comm, ← hN, mul_div_cancel₀ _ hh₀.ne']
+  have hh : 0 < h₀ * τ := mul_pos hh₀ hτ
+  have hN₀ : 0 < N := Nat.pos_of_ne_zero fun h ↦ by
+    simp only [h, Nat.cast_zero, zero_mul] at hNτ
     linarith
-  have hNh : (N : K) * ((b - a) / N) = b - a := mul_div_cancel₀ _ hN.ne'
-  have hh : 0 < (b - a) / N := div_pos (sub_pos.2 hab) hN
-  refine ⟨N, Nat.succ_pos _, (b - a) / N, hh, (div_lt_iff₀ hN).2 hNh₀, hNh,
-    fun i ↦ a + (min i N : ℕ) * ((b - a) / N), fun i hi ↦ by simp only [min_eq_left hi], fun i ↦ ?_⟩
+  refine ⟨N, hN₀, h₀ * τ, hh, mul_lt_of_lt_one_right hh₀ hτ₁, hNτ,
+    fun i ↦ a + (min i N : ℕ) * (h₀ * τ), fun i hi ↦ by simp only [min_eq_left hi], fun i ↦ ?_⟩
   have h₁ : ((min i N : ℕ) : K) ≤ N := Nat.cast_le.2 (min_le_right i N)
   have h₂ : (0 : K) ≤ (min i N : ℕ) := Nat.cast_nonneg _
   exact ⟨le_add_of_nonneg_right (mul_nonneg h₂ hh.le),
