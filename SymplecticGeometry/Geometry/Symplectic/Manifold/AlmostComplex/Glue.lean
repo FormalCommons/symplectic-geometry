@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Topology.Sets.OpenCover
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Glue
 
 /-!
 # Gluing smooth almost complex structures
@@ -23,9 +25,11 @@ particular every structure is glued from its restrictions (`glueOfIsOpenCover_re
 Together with `restrictOpen`, this is the gluing property of smooth almost complex structures over
 the open sets of `M`.
 
-Smoothness is local: at a point of `U i`, the glued field of endomorphisms is smooth because the
-field it induces on `U i` is `J i`, by `TauCeti.Manifold.contMDiffAt_restrictOpen_tangentEnd_iff`
-in `SymplecticGeometry/Geometry/Manifold/VectorBundle/Tangent/Opens.lean`.
+The glued structure is the special case of Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.glue`, which glues along a family of local diffeomorphisms,
+in which the maps are the inclusions `Subtype.val : U i → M`; their differentials are the
+canonical identifications of tangent spaces (`TauCeti.Manifold.mfderiv_subtype_val`). Like
+`glue`, it needs the model space `E` to be finite-dimensional.
 
 For a cover by two open sets, indexed by `Bool`, the agreement is a condition on the one overlap
 (`agreeOnOverlaps_bool_iff`).
@@ -72,62 +76,48 @@ theorem agreeOnOverlaps_iff :
 
 variable {U}
 
-/-- The tangent endomorphism field of the glued structure: at `x`, the value of `J i` for the
-chosen index `i` of a set of the cover containing `x`. -/
-private def glueEnd (hU : IsOpenCover U) (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
-  let y : U (hU.exists_mem x).choose := ⟨x, (hU.exists_mem x).choose_spec⟩
-  (Manifold.tangentSpaceOpenEquiv (I := I) y).toContinuousLinearMap.comp
-    (((J _).toEndomorphism y).comp
-      (Manifold.tangentSpaceOpenEquiv (I := I) y).symm.toContinuousLinearMap)
+/-- The restrictions of one smooth almost complex structure to a family of open sets agree on
+the overlaps. -/
+theorem agreeOnOverlaps_restrictOpen (K : SmoothAlmostComplexStructure I M) :
+    AgreeOnOverlaps U fun i ↦ K.restrictOpen (U i) := by
+  intro i j x hi hj v
+  simp
 
 variable {J}
 
-private theorem glueEnd_apply (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) (x : M)
-    (hi : x ∈ U i) (v : TangentSpace I x) :
-    glueEnd J hU x v = Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)
-      (J i ⟨x, hi⟩ ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)).symm v)) := by
-  rw [glueEnd, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
-  exact hJ _ _ x _ hi v
+section FiniteDimensional
 
-/-- The glued field read on `U i`, through the tangent-space identifications, is `J i`. -/
-private theorem restrictOpenTangentSpaceEnd_glueEnd (hU : IsOpenCover U)
-    (hJ : AgreeOnOverlaps U J) (i : ι) (y : U i) :
-    (Manifold.tangentSpaceOpenEquiv (I := I) y).symm.toContinuousLinearMap.comp
-      ((glueEnd J hU y).comp (Manifold.tangentSpaceOpenEquiv (I := I) y).toContinuousLinearMap) =
-      (J i).toEndomorphism y := by
-  ext v
-  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe,
-    glueEnd_apply hU hJ i y y.property]
-  simp only [ContinuousLinearEquiv.symm_apply_apply]
-
-private theorem contMDiff_glueEnd (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) :
-    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ fun x : M ↦
-      TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x)
-        x (glueEnd J hU x) := by
-  intro x
-  refine (Manifold.contMDiffAt_restrictOpen_tangentEnd_iff (U := U (hU.exists_mem x).choose)
-    (x := ⟨x, (hU.exists_mem x).choose_spec⟩)).1 ?_
-  simpa only [restrictOpenTangentSpaceEnd_glueEnd hU hJ] using (J _).toEndomorphism.contMDiff _
+variable [FiniteDimensional ℝ E]
 
 /-- The smooth almost complex structure on `M` glued from smooth almost complex structures `J i`
-on the sets `U i` of an open cover of `M` that agree on the overlaps `U i ⊓ U j`. -/
+on the sets `U i` of an open cover of `M` that agree on the overlaps `U i ⊓ U j`. It is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.glue` along the inclusions of the sets `U i`. -/
 def glueOfIsOpenCover (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) :
-    SmoothAlmostComplexStructure I M where
-  toEndomorphism := ⟨glueEnd J hU, contMDiff_glueEnd hU hJ⟩
-  square_neg x := by
-    ext v
-    simp only [ContMDiffSection.coeFn_mk, ContinuousLinearMap.comp_apply,
-      glueEnd_apply hU hJ _ x (hU.exists_mem x).choose_spec]
-    simp
+    SmoothAlmostComplexStructure I M :=
+  glue (q := fun i ↦ (Subtype.val : U i → M)) (fun _ ↦ Set.univ)
+    (fun _ ↦ isLocalDiffeomorph_subtype_val.isLocalDiffeomorphOn _)
+    (fun x ↦ (hU.exists_mem x).imp fun _ hi ↦ ⟨⟨x, hi⟩, trivial, rfl⟩) J
+    (by
+      rintro i j ⟨x, hi⟩ ⟨x', hj⟩ - - (rfl : x = x') v v' hvv'
+      simp only [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe] at hvv' ⊢
+      have h := hJ i j x hi hj (Manifold.tangentSpaceOpenEquiv (I := I) _ v)
+      rw [ContinuousLinearEquiv.symm_apply_apply, hvv',
+        ContinuousLinearEquiv.symm_apply_apply] at h
+      exact h)
+    fun _ ↦ isOpen_univ
 
 /-- At a point `x` of `U i`, the glued structure is `J i`, read on the tangent space of `M` at
 `x` through the canonical identification. -/
 theorem glueOfIsOpenCover_apply (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) (x : M)
     (hi : x ∈ U i) (v : TangentSpace I x) :
     glueOfIsOpenCover hU hJ x v = Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)
-      (J i ⟨x, hi⟩ ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)).symm v)) :=
-  glueEnd_apply hU hJ i x hi v
+      (J i ⟨x, hi⟩ ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)).symm v)) := by
+  rw [glueOfIsOpenCover]
+  simpa only [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.apply_symm_apply] using
+    glue_apply_mfderiv (I := I) (I' := I) (q := fun i ↦ (Subtype.val : U i → M))
+      (fun _ ↦ Set.univ) _ _ J _ _ (Set.mem_univ (⟨x, hi⟩ : U i))
+      ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)).symm v)
 
 /-- The restriction of the glued structure to `U i` is `J i`. -/
 @[simp]
@@ -142,17 +132,14 @@ each `U i` is `J i`. -/
 theorem eq_glueOfIsOpenCover_iff (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J)
     (K : SmoothAlmostComplexStructure I M) :
     K = glueOfIsOpenCover hU hJ ↔ ∀ i, K.restrictOpen (U i) = J i := by
-  refine ⟨fun h i ↦ h ▸ restrictOpen_glueOfIsOpenCover hU hJ i, fun h ↦ ?_⟩
-  ext x v
-  rw [glueOfIsOpenCover_apply hU hJ _ x (hU.exists_mem x).choose_spec, ← h, restrictOpen_apply]
-  simp
-
-/-- The restrictions of one smooth almost complex structure to a family of open sets agree on
-the overlaps. -/
-theorem agreeOnOverlaps_restrictOpen (K : SmoothAlmostComplexStructure I M) :
-    AgreeOnOverlaps U fun i ↦ K.restrictOpen (U i) := by
-  intro i j x hi hj v
-  simp
+  rw [glueOfIsOpenCover]
+  refine (eq_glue_iff (I := I) (q := fun i ↦ (Subtype.val : U i → M))
+    (fun _ ↦ Set.univ) _ _ J _ _ K).trans ?_
+  simp only [Set.mem_univ, forall_const, Manifold.mfderiv_subtype_val,
+    ContinuousLinearEquiv.coe_coe]
+  refine forall_congr' fun i ↦ ⟨fun h ↦ ext fun x v ↦ ?_, fun h x v ↦ ?_⟩
+  · simp only [restrictOpen_apply, h, ContinuousLinearEquiv.symm_apply_apply]
+  · simp only [← h, restrictOpen_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- A smooth almost complex structure is glued from its restrictions to the sets of an open
 cover. -/
@@ -160,6 +147,8 @@ cover. -/
 theorem glueOfIsOpenCover_restrictOpen (hU : IsOpenCover U) (K : SmoothAlmostComplexStructure I M) :
     glueOfIsOpenCover hU (agreeOnOverlaps_restrictOpen (U := U) K) = K :=
   ((eq_glueOfIsOpenCover_iff hU _ K).2 fun _ ↦ rfl).symm
+
+end FiniteDimensional
 
 /-- For a cover by two open sets `U false` and `U true`, the structures agree on the overlaps
 exactly when they take the same value at every point of `U false ⊓ U true`. -/
