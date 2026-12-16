@@ -51,7 +51,8 @@ polynomials that express sections of `𝒪(d)` in the standard charts.
   `𝒪(k)^{⊕ r}` is an iterated direct sum (for the Whitney formula).
 * `Projectivization.twistSumCoreCongr k e x`: the isomorphism
   `⨁_{a : κ} 𝒪(k (e a)) ≅ ⨁_{b : κ'} 𝒪(k b)` that reindexes the coordinates along `e : κ ≃ κ'`,
-  continuous on total spaces, so that `Option (Fin r)` above can be read as `Fin (r + 1)`.
+  continuous on total spaces by Tau Ceti's `Projectivization.contMDiff_twistSumCore_comp`, so
+  that `Option (Fin r)` above can be read as `Fin (r + 1)`.
 * `Projectivization.twistCoreZeroTrivialization`: `𝒪(0)` is trivial, by
   `Projectivization.twistTransition_zero` and Tau Ceti's
   `VectorBundleCore.globalTrivializationOfCoordChangeEqId`.
@@ -68,7 +69,7 @@ The proof of `HasMFDerivAt.eval_affineChart_dehomogenize` adapts that of Tau Cet
 The fibres of a vector bundle core are its model fibre under the name `VectorBundleCore.Fiber`,
 and the body of `twistCore` is not visible here. The fibrewise maps are therefore built on the
 model fibres `𝕜` and `𝕜 × (κ → 𝕜)`. Read in the trivializations at a point `x₀`,
-`twistSumCoreOptionEquiv`, its inverse and `twistSumCoreCongr` are one fixed linear map at every
+`twistSumCoreOptionEquiv` and its inverse are one fixed linear map at every
 point near `x₀` (by the library's `ContinuousLinearMap.inCoordinates_eq_of_forall_apply`, and
 for the inverse by Tau Ceti's `ContinuousLinearMap.inCoordinates_inverse`), so their continuity
 on total spaces is Tau Ceti's `TauCeti.continuous_hom_bundle_of_inCoordinates_eq_const` with
@@ -328,8 +329,8 @@ theorem continuous_twistSumCoreOptionEquiv_symm :
     (h.comp (FiberBundle.continuous_proj _ _)) continuous_id
 
 /-- The fibrewise isomorphism `⨁_{a : κ} 𝒪(k (e a)) ≅ ⨁_{b : κ'} 𝒪(k b)` induced by a bijection
-`e : κ ≃ κ'`, which moves the coordinate at `a` to `e a`. It is continuous on total spaces
-(`continuous_twistSumCoreCongr`). -/
+`e : κ ≃ κ'`, which moves the coordinate at `a` to `e a`. On total spaces it is the map of Tau
+Ceti's `Projectivization.contMDiff_twistSumCore_comp` along `e.symm`, so it is continuous. -/
 def twistSumCoreCongr {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e : κ ≃ κ')
     (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) :
     (twistSumCore fun a ↦ k (e a)).Fiber x ≃L[𝕜] (twistSumCore k).Fiber x :=
@@ -341,44 +342,6 @@ theorem twistSumCoreCongr_apply {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e
     (x : ℙ 𝕜 (Fin (n + 1) → 𝕜)) (v : (twistSumCore fun a ↦ k (e a)).Fiber x) (a : κ) :
     twistSumCoreCongr k e x v (e a) = v a :=
   ContinuousLinearEquiv.piCongrLeft_apply_apply (R := 𝕜) (φ := fun _ ↦ 𝕜) e v a
-
-/-- In the trivializations at `x₀` of both bundles, `twistSumCoreCongr k e` is
-`ContinuousLinearEquiv.piCongrLeft`. -/
-private theorem inCoordinates_twistSumCoreCongr {κ' : Type*} [Fintype κ'] (k : κ' → ℤ)
-    (e : κ ≃ κ') (x₀ x : ℙ 𝕜 (Fin (n + 1) → 𝕜))
-    (hx : x ∈ (trivializationAt (κ → 𝕜) (twistSumCore fun a ↦ k (e a)).Fiber x₀).baseSet)
-    (hx' : x ∈ (trivializationAt (κ' → 𝕜) (twistSumCore k).Fiber x₀).baseSet) :
-    ContinuousLinearMap.inCoordinates (κ → 𝕜) (twistSumCore fun a ↦ k (e a)).Fiber (κ' → 𝕜)
-        (twistSumCore k).Fiber x₀ x x₀ x
-        (twistSumCoreCongr k e x : _ →L[𝕜] (twistSumCore k).Fiber x) =
-      (ContinuousLinearEquiv.piCongrLeft 𝕜 (fun _ ↦ 𝕜) e : (κ → 𝕜) →L[𝕜] κ' → 𝕜) := by
-  refine ContinuousLinearMap.inCoordinates_eq_of_forall_apply hx hx' fun v ↦ ?_
-  simp only [ContinuousLinearEquiv.coe_coe]
-  funext b
-  obtain ⟨a, rfl⟩ := e.surjective b
-  -- Each coordinate is read in the trivialization of its summand `𝒪(k (e a))`.
-  refine (twistSumCore_trivializationAt_apply_snd_eq_twistCore k x₀ x _ (e a)).trans ?_
-  rw [ContinuousLinearEquiv.piCongrLeft_apply_apply, twistSumCoreCongr_apply]
-  exact (twistSumCore_trivializationAt_apply_snd_eq_twistCore (fun a ↦ k (e a)) x₀ x _ a).symm
-
-/-- `twistSumCoreCongr` is continuous on total spaces: in every standard chart it is the constant
-map `ContinuousLinearEquiv.piCongrLeft`, which commutes with the diagonal coordinate changes. -/
-theorem continuous_twistSumCoreCongr {κ' : Type*} [Fintype κ'] (k : κ' → ℤ) (e : κ ≃ κ') :
-    Continuous fun p : TotalSpace (κ → 𝕜)
-        (twistSumCore (𝕜 := 𝕜) (n := n) fun a ↦ k (e a)).Fiber ↦
-      TotalSpace.mk' (κ' → 𝕜) (E := (twistSumCore k).Fiber) p.proj
-        (twistSumCoreCongr k e p.proj p.snd) := by
-  have h : Continuous fun x : ℙ 𝕜 (Fin (n + 1) → 𝕜) ↦
-      TotalSpace.mk' ((κ → 𝕜) →L[𝕜] κ' → 𝕜)
-        (E := fun x ↦ (twistSumCore fun a ↦ k (e a)).Fiber x →L[𝕜] (twistSumCore k).Fiber x) x
-        (twistSumCoreCongr k e x : _ →L[𝕜] (twistSumCore k).Fiber x) := by
-    refine TauCeti.continuous_hom_bundle_of_inCoordinates_eq_const
-      (c := fun _ ↦ (ContinuousLinearEquiv.piCongrLeft 𝕜 (fun _ ↦ 𝕜) e :
-        (κ → 𝕜) →L[𝕜] κ' → 𝕜)) ?_
-    exact inCoordinates_twistSumCoreCongr k e
-  exact Continuous.clm_bundle_apply (F₁ := κ → 𝕜) (E₁ := (twistSumCore fun a ↦ k (e a)).Fiber)
-    (F₂ := κ' → 𝕜) (E₂ := (twistSumCore k).Fiber)
-    (h.comp (FiberBundle.continuous_proj _ _)) continuous_id
 
 end Sum
 

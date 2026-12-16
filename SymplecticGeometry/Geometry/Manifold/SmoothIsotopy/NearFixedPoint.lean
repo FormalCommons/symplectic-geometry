@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.CoordinateBall
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.DiscTheorem
@@ -90,7 +90,7 @@ private theorem exists_smoothEmbedding_det_chartAt_mul_pos [T2Space M] {p : M}
       le_rfl
       (hS.mem_nhds ⟨⟨⟨hpW, hpV⟩, mem_chart_source E p⟩, by rw [mem_preimage, hψp]; exact hpV⟩)
   have hg : Manifold.IsSmoothEmbedding 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (ψ ∘ f) :=
-    hW.comp_of_boundaryless (hf.codRestrict W fun x ↦ (hfS x).1.1.1) (by simp)
+    hW.comp (hf.codRestrict W fun x ↦ (hfS x).1.1.1) (by simp)
   let F := (SmoothEmbedding.ofIsSmoothEmbedding f hf).codRestrict V
     fun x ↦ by simpa using (hfS x).1.1.2
   let G := (SmoothEmbedding.ofIsSmoothEmbedding _ hg).codRestrict V

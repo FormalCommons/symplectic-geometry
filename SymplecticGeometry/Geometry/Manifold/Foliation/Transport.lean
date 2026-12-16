@@ -42,8 +42,6 @@ carried back into the open set by such a map, and so are the points near it.
 
 * `TauCeti.Foliation.rank_le_finrank`: the rank of a foliation is at most the dimension of the
   model space.
-* `TauCeti.Foliation.IsFoliationChart.snd_mfderiv_apply_eq_zero_iff`: in a foliation chart, a
-  tangent vector lies in the tangent space of the foliation exactly when its image is horizontal.
 * `TauCeti.Foliation.exists_isFoliationChart_of_boundarylessManifold`: a foliation chart around
   any point of a boundaryless manifold.
 * `TauCeti.Foliation.exists_transverseCoordinate`: the second coordinate of a foliation chart, a
@@ -82,23 +80,6 @@ theorem rank_le_finrank (𝓕 : Foliation I n M k) (x : M) : k ≤ finrank 𝕜 
   𝓕.finrank_distribution x ▸ Submodule.finrank_le _
 
 end Rank
-
-section Chart
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {n m : ℕ∞ω} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (n + 1) M] {k : ℕ} {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
-  [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
-
-/-- At a point `y` of the source of a foliation chart `φ`, a tangent vector `v` lies in the tangent
-space of the foliation exactly when `dφ_y v` is horizontal. -/
-theorem IsFoliationChart.snd_mfderiv_apply_eq_zero_iff {𝓕 : Foliation I n M k}
-    {φ : PartialDiffeomorph I 𝓘(ℝ, F₁ × F₂) M (F₁ × F₂) m} (hφ : 𝓕.IsFoliationChart φ)
-    (hm : m ≠ 0) {y : M} (hy : y ∈ φ.source) (v : TangentSpace I y) :
-    (mfderiv I 𝓘(ℝ, F₁ × F₂) φ y v).2 = 0 ↔ v ∈ 𝓕.distribution y :=
-  φ.snd_mfderiv_apply_eq_zero_iff_of_map_eq_ker_snd hm hy (hφ.map_mfderiv_distribution y hy) v
-
-end Chart
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
@@ -150,7 +131,7 @@ theorem exists_transverseCoordinate (𝓕 : Foliation I ∞ M k)
         (mfderiv I 𝓘(ℝ, EuclideanSpace ℝ (Fin k) × F₂) φ z v).2 :=
       (φ.mdifferentiableAt (by simp) hz).mvfderiv_snd_apply v
     rw [e]
-    exact hφ.snd_mfderiv_apply_eq_zero_iff (by simp) hz v
+    exact (hφ.mem_distribution_iff (by simp) hz).symm
 
 omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] [FiniteDimensional ℝ F₁]
   [FiniteDimensional ℝ F₂] in

@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TopForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
+import TauCeti.Geometry.Manifold.TwoForm.Pullback
 
 /-!
 # The energy of a map from a surface, read through an area form
@@ -153,11 +154,9 @@ theorem Invariant.energy_eq_integralTopForm_add [CompactSpace C] (hinv : form.In
         (mfderiv I' I u c).toLinearMap) • dvol.val c) +
       integralTopForm o (mpullback I' I u form.val) := by
   have h2 : finrank ℝ E' = 2 := by simpa using o.card_eq.symm
-  have hpb : IsSmoothForm I' 0 (mpullback I' I u form.val) :=
-    ((SmoothForm.isSmoothForm form).of_le (by simp)).mpullback (by simpa using hu)
   rw [funext (hinv.normSq_complexAntilinearPart_smul_eq h2 hdvol),
     ← sub_eq_add_neg, integralTopForm_sub_of_compactSpace o
-      (isSmoothForm_energyForm (m := 0) hu (zero_add _).le) hpb,
+      (isSmoothForm_energyForm (m := 0) hu (zero_add _).le) (form.isSmoothForm_mpullback hu),
     sub_add_cancel, energy_def]
 
 /-- **Zero energy.** Under tameness, a `C¹` map from a compact surface, oriented so that the

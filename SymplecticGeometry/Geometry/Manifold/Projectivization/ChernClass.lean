@@ -113,8 +113,16 @@ theorem totalChernClass_twistSumCore {r : ℕ} (k : Fin r → ℤ) :
   | succ r hr =>
     obtain ⟨k, rfl⟩ : ∃ k' : Option (Fin r) → ℤ, k = fun a ↦ k' (finSuccEquiv r a) :=
       ⟨fun a ↦ k ((finSuccEquiv r).symm a), by simp⟩
-    rw [totalChernClass_congr _ (continuous_twistSumCoreCongr (𝕜 := ℂ) (n := m) k
-        (finSuccEquiv r)),
+    -- Reindexing along `finSuccEquiv r` is the map of `contMDiff_twistSumCore_comp` along its
+    -- inverse.
+    have hc := (contMDiff_twistSumCore_comp (𝕜 := ℂ) (n := m) (fun a ↦ k (finSuccEquiv r a))
+      (finSuccEquiv r).symm (k' := k) (funext fun _ ↦ by simp) (r := 0)).continuous.congr
+        (g := fun v ↦ TotalSpace.mk' (Option (Fin r) → ℂ) (E := (twistSumCore k).Fiber) v.proj
+          (twistSumCoreCongr k (finSuccEquiv r) v.proj v.snd))
+        fun v ↦ congrArg (TotalSpace.mk' _ v.proj) <| funext fun b ↦ by
+          obtain ⟨a, rfl⟩ := (finSuccEquiv r).surjective b
+          rw [twistSumCoreCongr_apply, Equiv.symm_apply_apply]
+    rw [totalChernClass_congr _ hc,
       totalChernClass_congr _ (continuous_twistSumCoreOptionEquiv (𝕜 := ℂ) (n := m) k),
       totalChernClass_prod, totalChernClass_twistCore, hr, Fin.prod_univ_succ]
     simp only [finSuccEquiv_zero, finSuccEquiv_succ]

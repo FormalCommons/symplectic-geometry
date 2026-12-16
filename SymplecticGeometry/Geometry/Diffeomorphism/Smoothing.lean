@@ -42,8 +42,8 @@ The proof embeds `F` by `e` in a Euclidean space `V` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_nonempty_euclidean_of_compact`) and takes a smooth retraction
 `r` of an open neighbourhood `W` of the image onto `F` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_contMDiffOn_retraction`). The maps `F → V` with values in `W`
-form an open set, since `F` is compact (Tau Ceti's `TauCeti.isOpen_forall_prodMk_mem`), and on it
-`h ↦ r ∘ h` is continuous for the weak Whitney topologies
+form an open set, since `F` is compact (Tau Ceti's `ContMDiffMap.isOpen_setOf_forall_mem`), and
+on it `h ↦ r ∘ h` is continuous for the weak Whitney topologies
 (Tau Ceti's `ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney`). The maps `h`
 for which `r ∘ h` is a diffeomorphism are therefore open (Tau Ceti's
 `Diffeomorph.isOpen_range_toContMDiffMap`). The family `k ↦ e ∘ γ k` lies in that open set,
@@ -145,8 +145,7 @@ theorem exists_contMDiff_uncurry_homotopyRel_diff (γ : C(K, TauCeti.Diff IF F �
     contMDiffAt_subtype_iff.2 ((hr w w.property).contMDiffAt (hW.mem_nhds w.property))⟩
   -- `Φ` retracts the maps `F → V` with values in `W` to maps `F → F`.
   let S : Set C^∞⟮IF, F; 𝓘(ℝ, V), V⟯ := {h | ∀ x, h x ∈ W}
-  have hSo : IsOpen S := by
-    exact TauCeti.isOpen_forall_prodMk_mem (ι := id) continuous_id (hW.preimage continuous_eval)
+  have hSo : IsOpen S := ContMDiffMap.isOpen_setOf_forall_mem Wo
   let Φ : S → C^∞⟮IF, F; IF, F⟯ := fun h ↦ rW.comp (h.val.codRestrictOpens Wo h.property)
   have hΦ : Continuous Φ :=
     ContMDiffMap.continuous_comp_codRestrictOpens_manifoldWeakWhitney _ _ Wo rW

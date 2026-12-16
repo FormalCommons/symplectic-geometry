@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Opens
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 
 /-!
 # Restricting, precomposing and postcomposing smooth isotopies
@@ -26,12 +26,12 @@ Operations on a smooth isotopy `F : [0, 1] × P → M` of embeddings
   than `M`. Tau Ceti's `TauCeti.SmoothIsotopy.postcomp` needs the same model on both sides, as it
   allows a map `e` that is a local diffeomorphism only along the motion. Here `P` and `Q` are
   boundaryless and `Q` has a finite-dimensional model, so that composites of smooth embeddings are
-  smooth embeddings (`Manifold.IsSmoothEmbedding.comp_of_boundaryless`). As in Tau Ceti's
+  smooth embeddings (`Manifold.IsSmoothEmbedding.comp`). As in Tau Ceti's
   `postcomp`, the endpoints are given as bundled maps that agree with `e ∘ f₀` and `e ∘ f₁`;
 * precomposition with a smooth embedding `χ : Q → P`, where `Q` may be modelled on another model
   than `P`; restriction is the case of the inclusion of an open set. Here `Q` and `M` are
   boundaryless and `M` has a finite-dimensional model, so that the slices `F_t ∘ χ` are smooth
-  embeddings (`Manifold.IsSmoothEmbedding.comp_of_boundaryless`). The endpoints are given as
+  embeddings (`Manifold.IsSmoothEmbedding.comp`). The endpoints are given as
   bundled maps that agree with `f₀ ∘ χ` and `f₁ ∘ χ`.
 
 ## Main definitions
@@ -123,7 +123,8 @@ section Postcomp
 
 variable {E'' H'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [FiniteDimensional ℝ E'']
   [TopologicalSpace H''] {K : ModelWithCorners ℝ E'' H''} {Q : Type*} [TopologicalSpace Q]
-  [ChartedSpace H'' Q] [J.Boundaryless] [K.Boundaryless] [IsManifold J n P] [IsManifold K n Q]
+  [ChartedSpace H'' Q] [J.Boundaryless] [K.Boundaryless] [IsManifold J n P] [IsManifold I n M]
+  [IsManifold K n Q]
   {f₀ f₁ : C^n⟮J, P; I, M⟯}
 
 /-- The **postcomposition** of a smooth isotopy `F` from a boundaryless manifold with a `C^n`
@@ -136,7 +137,7 @@ def postcompSmoothEmbedding (F : SmoothIsotopy f₀ f₁) (e : M → Q)
   toContMDiffMap := ⟨fun p ↦ e (F p), he.contMDiff.comp F.contMDiff⟩
   map_zero_left x := (congrArg e (F.apply_zero x)).trans (hg₀ x).symm
   map_one_left x := (congrArg e (F.apply_one x)).trans (hg₁ x).symm
-  isSmoothEmbedding t := he.comp_of_boundaryless (F.isSmoothEmbedding t) hn
+  isSmoothEmbedding t := he.comp (F.isSmoothEmbedding t) hn
 
 @[simp]
 theorem postcompSmoothEmbedding_apply (F : SmoothIsotopy f₀ f₁) (e : M → Q)
@@ -153,7 +154,8 @@ section Precomp
 
 variable {E'' H'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
   {K : ModelWithCorners ℝ E'' H''} {Q : Type*} [TopologicalSpace Q] [ChartedSpace H'' Q]
-  [FiniteDimensional ℝ E] [I.Boundaryless] [K.Boundaryless] [IsManifold I n M] [IsManifold K n Q]
+  [FiniteDimensional ℝ E] [I.Boundaryless] [K.Boundaryless] [IsManifold I n M] [IsManifold J n P]
+  [IsManifold K n Q]
   {f₀ f₁ : C^n⟮J, P; I, M⟯}
 
 /-- The **precomposition** of a smooth isotopy `F : [0, 1] × P → M` with a `C^n` smooth embedding
@@ -168,7 +170,7 @@ def precompSmoothEmbedding (F : SmoothIsotopy f₀ f₁) (χ : Q → P)
     F.contMDiff.comp (contMDiff_fst.prodMk (hχ.contMDiff.comp contMDiff_snd))⟩
   map_zero_left y := (F.apply_zero (χ y)).trans (hg₀ y).symm
   map_one_left y := (F.apply_one (χ y)).trans (hg₁ y).symm
-  isSmoothEmbedding t := (F.isSmoothEmbedding t).comp_of_boundaryless hχ hn
+  isSmoothEmbedding t := (F.isSmoothEmbedding t).comp hχ hn
 
 @[simp]
 theorem precompSmoothEmbedding_apply (F : SmoothIsotopy f₀ f₁) (χ : Q → P)

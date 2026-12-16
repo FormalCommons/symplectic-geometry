@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.UnitSlope
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
@@ -1062,7 +1062,7 @@ private theorem exists_interpolate_modelLevel {ι : EuclideanSpace ℝ (Fin k) �
   -- The sphere, embedded by `ι`, as a totally real submanifold.
   set ιs : sphere (0 : EuclideanSpace ℝ (Fin (j + 1))) 1 → M := ι ∘ (↑)
   have hιs : IsSmoothEmbedding (𝓡 j) 𝓘(ℝ, E) ∞ ιs :=
-    hι.comp_of_boundaryless isSmoothEmbedding_coe_sphere (by simp)
+    hι.comp isSmoothEmbedding_coe_sphere (by simp)
   have hιsR (y) (_ : y ∈ univ) :
       IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ιs y)).toLinearMap
         (LinearMap.range (mfderiv (𝓡 j) 𝓘(ℝ, E) ιs y).toLinearMap) :=

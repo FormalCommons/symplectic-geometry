@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Union
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Topology.Maps.Proper
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Comp
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.MetricSpace.Thickening
@@ -704,7 +704,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
     obtain rfl : x = p := hc ⟨hxc, by linarith [hx.1], by linarith [hx.2]⟩
     linarith [hx.2]
   have hι'e : Manifold.IsSmoothEmbedding 𝓘(ℝ, EuclideanSpace ℝ (Fin G.k)) 𝓘(ℝ, E) ∞ ι' :=
-    G.isSmoothEmbedding.comp_of_boundaryless hσ' (by simp)
+    G.isSmoothEmbedding.comp hσ' (by simp)
   have hι'W₂ : ∀ x, ι' x ∈ W₂ := fun x ↦ hDW₂ ⟨σ' x,
     ball_subset_closedBall (hσ'r ▸ Set.mem_range_self x), rfl⟩
   have hι'O : ∀ x, ι' x ∈ O₇ := fun x ↦ hW₂O₇ (hι'W₂ x)
