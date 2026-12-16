@@ -180,7 +180,7 @@ private theorem circleIntegral_ite_norm_lt_smul_eq_zero {E : Type*} [NormedAddCo
     [NormedSpace ℂ E] (f : ℂ → E) {ρ r : ℝ} (hρ : 0 ≤ ρ) (hr : ρ < r) :
     ∮ z in C(0, r), (if ‖z‖ < ρ then (1 : ℂ) else 0) • f z = 0 := by
   rw [circleIntegral.integral_congr (by linarith) (g := fun _ ↦ (0 : E))]
-  · simp [circleIntegral]
+  · exact circleIntegral.integral_zero 0 r
   · intro z hz
     rw [mem_sphere_zero_iff_norm] at hz
     simp [hz, hr.not_gt]

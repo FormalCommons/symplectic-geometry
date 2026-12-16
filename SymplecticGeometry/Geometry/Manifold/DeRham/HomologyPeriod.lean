@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.ChainsDesc
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
 import TauCeti.Geometry.Manifold.DifferentialForm.ParametricIntegral
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Periods of smooth families of closed one-forms
@@ -267,13 +268,13 @@ theorem pathIntegral_eq_intervalIntegral {F : Type*} [NormedAddCommGroup F] [Nor
   have e (x : M) : intervalIntegral (E := E [⋀^Fin 1]→L[ℝ] F)
       (fun t ↦ @id (E [⋀^Fin 1]→L[ℝ] F) ((α (u t) : RoughForm I M F 1) x)) a b volume =
         ∫ t in uIcc a b, @id (E [⋀^Fin 1]→L[ℝ] F) ((α (u t) : RoughForm I M F 1) x) := by
-    rw [intervalIntegral.integral_of_le hab, uIcc_of_le hab, integral_Icc_eq_integral_Ioc]
+    rw [uIcc_of_le hab, TauCeti.intervalIntegral.integral_Icc_eq_intervalIntegral hab]
   have hβ : β = RoughForm.parametricIntegral (volume.restrict (uIcc a b))
       fun t ↦ (α (u t) : RoughForm I M F 1) :=
     funext fun x ↦ (h x).trans ((e x).trans (RoughForm.parametricIntegral_def _ _ x).symm)
   rw [hβ, RoughForm.pathIntegral_parametricIntegral isCompact_uIcc
-    isCompact_uIcc.measure_lt_top.ne hθ (hc.of_le (by simp)), intervalIntegral.integral_of_le hab,
-    uIcc_of_le hab, integral_Icc_eq_integral_Ioc]
+    isCompact_uIcc.measure_lt_top.ne hθ (hc.of_le (by simp)), uIcc_of_le hab,
+    TauCeti.intervalIntegral.integral_Icc_eq_intervalIntegral hab]
 
 variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M]
 
