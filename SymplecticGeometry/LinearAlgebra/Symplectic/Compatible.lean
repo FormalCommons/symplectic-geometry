@@ -162,7 +162,7 @@ theorem IsDarbouxBasis.apply_apply_eq_ite {n : ℕ} {b : Basis (Fin n × Fin 2) 
     ω (b x) (J (b y)) = if x = y then 1 else 0 := by
   obtain ⟨i, a⟩ := x
   obtain ⟨j, c⟩ := y
-  have hJ₁ : J (b (j, 1)) = -b (j, 0) := by rw [hbJ, J.apply_apply]
+  have hJ₁ : J (b (j, 1)) = -b (j, 0) := J.apply_eq_neg_of_apply_eq (hbJ j).symm
   fin_cases a <;> fin_cases c
   · simp [← hbJ, hb.apply_fst_snd]
   · simp [hJ₁, hb.apply_fst_fst]
@@ -175,7 +175,7 @@ theorem isDarbouxBasis_iff_apply_apply_eq_ite {n : ℕ} {b : Basis (Fin n × Fin
     (hbJ : ∀ k, b (k, 1) = J (b (k, 0))) :
     ω.IsDarbouxBasis b ↔ ∀ x y, ω (b x) (J (b y)) = if x = y then 1 else 0 := by
   refine ⟨fun hb ↦ hb.apply_apply_eq_ite hbJ, fun h ↦ ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩⟩
-  · have hJ₁ : J (b (j, 1)) = -b (j, 0) := by rw [hbJ, J.apply_apply]
+  · have hJ₁ : J (b (j, 1)) = -b (j, 0) := J.apply_eq_neg_of_apply_eq (hbJ j).symm
     simpa [hJ₁] using h (i, 0) (j, 1)
   · simpa [← hbJ] using h (i, 1) (j, 0)
   · simpa [← hbJ] using h (i, 0) (j, 0)
