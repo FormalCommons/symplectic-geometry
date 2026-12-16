@@ -462,7 +462,7 @@ theorem inner_toLp_exp_sub_mul_dbarFormalAdjointFun_eq_inner (hΩ : IsOpen Ω)
     filter_upwards [hF] with x hx
     rw [hx, ← WithHermitianGram.inner_toWithHermitianGram, ContinuousLinearEquiv.apply_symm_apply]
   rw [hL, hR, ← conj_conj (∫ x in Ω, Real.exp (-ψ₂ x) • _ ∂_), ← integral_conj]
-  simp only [real_smul, map_mul, conj_ofReal, conj_complexAlternatingFormInner]
+  simp only [real_smul, map_mul, conj_ofReal, complexAlternatingFormInner_conj]
   simp only [mul_comm (Real.exp (-ψ₂ _) : ℂ)]
   rw [hid, ← integral_conj]
   refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
