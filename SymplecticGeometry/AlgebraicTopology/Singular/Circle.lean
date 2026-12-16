@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 public import TauCeti.Topology.Circle.Degree
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import SymplecticGeometry.Topology.ContinuousMap.Basic
+import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 
 /-!
 # The generator of the first homology of the circle
@@ -24,9 +25,10 @@ the generator of the reduced homology of the unit circle of `ℂ` selected by th
 orientation `Complex.orientation` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`),
 carried to `Circle` (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). The
 identification of `TopCat.sphere 1` with `Circle` is induced by the linear isometry from the
-Euclidean model to `ℂ` that sends the standard basis to `1, I`, which carries the standard
-orientation of the model to `Complex.orientation`, and oriented sphere generators are natural
-under orientation-preserving linear isometries
+Euclidean model to `ℂ` that sends the standard basis to `1, I`
+(Tau Ceti's `TauCeti.euclideanULiftComplexEquiv`, which preserves the norm), which carries
+the standard orientation of the model to `Complex.orientation`, and oriented sphere generators
+are natural under orientation-preserving linear isometries
 (`TauCeti.reducedSingularHomologySphereIsoOfOrientation_hom_naturality`).
 
 So local orientations of `ℂ` (`OpenPartialHomeomorph.localOrientationOfOrientedChart`), which are
@@ -86,24 +88,35 @@ universe u v
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{0} C] [Abelian C] (A : C)
 
 /-- The linear isometry from the Euclidean model of the plane to `ℂ`, sending the standard basis
-to `1, I`. -/
+to `1, I`: Tau Ceti's `TauCeti.euclideanULiftComplexEquiv`, which preserves the norm. -/
 private def modelEquiv : EuclideanSpace ℝ (ULift.{0} (Fin 2)) ≃ₗᵢ[ℝ] ℂ :=
-  (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ Equiv.ulift).trans
-    Complex.orthonormalBasisOneI.repr.symm
+  { euclideanULiftComplexEquiv.{0}.toLinearEquiv with
+    norm_map' x := by
+      rw [ContinuousLinearEquiv.coe_toLinearEquiv, euclideanULiftComplexEquiv_apply,
+        Complex.norm_add_mul_I, EuclideanSpace.norm_eq,
+        ← Equiv.ulift.symm.sum_comp, Fin.sum_univ_two]
+      simp }
 
-/-- `modelEquiv` carries the standard basis of the model to the basis `1, I` of `ℂ`. -/
-private lemma modelEquiv_basis :
-    (((EuclideanSpace.basisFun (ULift.{0} (Fin 2)) ℝ).reindex Equiv.ulift).toBasis.map
-      modelEquiv.toLinearEquiv) = Complex.basisOneI := by
-  ext i
-  fin_cases i <;> simp [modelEquiv]
+/-- `modelEquiv` is `TauCeti.euclideanULiftComplexEquiv` as a function. -/
+private lemma modelEquiv_apply (x : EuclideanSpace ℝ (ULift.{0} (Fin 2))) :
+    modelEquiv x = euclideanULiftComplexEquiv x :=
+  (rfl)
 
-/-- `modelEquiv` carries the standard orientation of the model to `Complex.orientation`. -/
+/-- `modelEquiv` and `TauCeti.euclideanULiftComplexEquiv` have the same linear equivalence. -/
+private lemma modelEquiv_toLinearEquiv :
+    modelEquiv.toLinearEquiv = euclideanULiftComplexEquiv.{0}.toLinearEquiv :=
+  (rfl)
+
+/-- `modelEquiv` carries the standard orientation of the model to `Complex.orientation`, since
+its inverse carries the basis `1, I` of `ℂ` to the standard basis
+(`TauCeti.basisOneI_map_euclideanULiftComplexEquiv_symm`). -/
 private lemma map_orientation_modelEquiv :
     Orientation.map (Fin 2) modelEquiv.toLinearEquiv
       ((EuclideanSpace.basisFun (ULift.{0} (Fin 2)) ℝ).reindex Equiv.ulift).toBasis.orientation =
       Complex.orientation := by
-  rw [← Module.Basis.orientation_map, modelEquiv_basis]
+  rw [modelEquiv_toLinearEquiv, ← basisOneI_map_euclideanULiftComplexEquiv_symm,
+    Module.Basis.orientation_map, ContinuousLinearEquiv.toLinearEquiv_symm,
+    ← Orientation.map_symm, Equiv.apply_symm_apply]
   -- `Complex.orientation` is by definition the orientation of `Complex.basisOneI`.
   rfl
 
@@ -125,7 +138,7 @@ private lemma sphereOneIsoCircleUnlifted_hom_eq :
     LinearIsometryEquiv.coe_toLinearIsometry]
   -- `x` is a point of `TopCat.sphere 1`, which is `TopCat.diskBoundary 2` only after unfolding.
   erw [coe_diskBoundaryHomeomorph_apply]
-  simp [modelEquiv]
+  simp [modelEquiv_apply]
 
 /-- **The generator of `H₁(Circle)` is the oriented generator of the unit circle of `ℂ`.** The
 inverse of `Circle.singularHomologyOneIso` is the generator of the reduced homology of the unit
