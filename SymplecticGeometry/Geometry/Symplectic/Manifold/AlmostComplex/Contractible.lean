@@ -10,6 +10,7 @@ public import TauCeti.Topology.Homotopy.HomotopyEquiv.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Contractible
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Contractible
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Topology
 
 /-!
 # Contractible spaces of tame and compatible almost complex structures on a manifold
@@ -32,10 +33,11 @@ the bundle of alternating two-forms of `TM`:
 * `M` has a smooth almost complex structure exactly when it has a nondegenerate smooth two-form,
   and `ω ↦ J_{g,ω}` induces a bijection between the path components of the two spaces;
 * for a `σ`-compatible structure `J₀`, Tau Ceti's Cayley path
-  `TauCeti.SmoothTwoForm.Compatible.cayleyPath` from `J₀` to a `σ`-tame structure `J` is jointly
-  continuous in the time and in `J`, so that, run backwards, it contracts the `σ`-tame structures
-  onto `J₀`, relative to `J₀`. This part needs neither the Hausdorff nor the σ-compact
-  hypothesis.
+  `TauCeti.SmoothTwoForm.Compatible.cayleyPath` from `J₀` to a `σ`-tame structure `J`, run
+  backwards, contracts the `σ`-tame structures onto `J₀`, relative to `J₀`; its joint continuity
+  in the time and in `J` is Tau Ceti's
+  `TauCeti.SmoothTwoForm.Compatible.continuous_cayleyPath_family_frameTopology`. This part needs
+  neither the Hausdorff nor the σ-compact hypothesis.
 
 Tau Ceti puts no topology on `TauCeti.SmoothTwoForm`, so the spaces of forms are subtypes of
 this library's `SymplecticGeometry.Bundle.ContMDiffTwoForm I ⊤ EB (TangentSpace I)`, which
@@ -49,9 +51,7 @@ and of the compatible structures is the case `V = TM` of a statement for vector 
 carried over by the homeomorphism
 `SymplecticGeometry.Bundle.ContMDiffComplexStructure.tangentHomeomorph` and the comparisons
 `SymplecticGeometry.Bundle.ContMDiffTwoForm.tames_tangentEquiv_iff` and
-`SymplecticGeometry.Bundle.ContMDiffTwoForm.compatible_tangentEquiv_iff`; for the continuity of
-Tau Ceti's Cayley path it is
-`SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.continuous_cayleyPath`. The contraction is
+`SymplecticGeometry.Bundle.ContMDiffTwoForm.compatible_tangentEquiv_iff`. The contraction is
 built as `SymplecticGeometry.Bundle.ContMDiffTwoForm.Compatible.cayleyContraction` is, with Tau
 Ceti's path and the fixed point `J₀` (`TauCeti.SmoothTwoForm.Compatible.cayleyPath_self`). At
 time `t` it scales the Cayley coordinate at `J₀` by `smoothTransition (1 - t)`, so it is Tau
@@ -78,8 +78,6 @@ contraction of the structures on the sphere in
   `ContinuousMap.HomotopyEquiv.zerothHomotopyCongr`.
 * `SymplecticGeometry.contractibleSpace_compatible_tames_tangent`: the conjunction of these
   statements.
-* `TauCeti.SmoothTwoForm.Compatible.continuous_cayleyPath`: the joint continuity of Tau Ceti's
-  Cayley path from a compatible structure.
 * `TauCeti.SmoothTwoForm.Compatible.cayleyContraction`, with
   `TauCeti.SmoothTwoForm.Compatible.cayleyContraction_apply`: the contraction of the `σ`-tame
   structures onto a `σ`-compatible `J₀`, as a homotopy relative to `{J₀}`.
@@ -119,30 +117,6 @@ namespace TauCeti.SmoothTwoForm.Compatible
 variable {σ : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M}
 
 omit [T2Space M] [SigmaCompactSpace M] in
-/-- For a covering frame system of the endomorphism bundle of `TM`, the Cayley path from a
-`σ`-compatible structure `J₀` to a `σ`-tame structure `J` is jointly continuous in the time and in
-`J`, for the `C^∞` topology `TauCeti.SmoothAlmostComplexStructure.frameTopology`. -/
-theorem continuous_cayleyPath (h₀ : σ.Compatible J₀) (hcover : ∀ x, ∃ i, x ∈ U i) :
-    letI := SmoothAlmostComplexStructure.frameTopology e U hU
-    Continuous fun p : ℝ × {J : SmoothAlmostComplexStructure I M // σ.Tames J} ↦
-      h₀.cayleyPath p.2.property p.1 := by
-  let _ := ContMDiffComplexStructure.frameTopology (I := I) (n := ⊤) e U hU
-  let _ := SmoothAlmostComplexStructure.frameTopology e U hU
-  let H := ContMDiffComplexStructure.tangentHomeomorph e U hU
-  have h₀' : (ContMDiffTwoForm.tangentEquiv.symm σ).Compatible (H.symm J₀) := by
-    rw [← ContMDiffTwoForm.compatible_tangentEquiv_iff]
-    simpa [H] using h₀
-  have hT (J : {J : SmoothAlmostComplexStructure I M // σ.Tames J}) :
-      (ContMDiffTwoForm.tangentEquiv.symm σ).Tames (H.symm J.val) := by
-    rw [← ContMDiffTwoForm.tames_tangentEquiv_iff]
-    simpa [H] using J.property
-  refine (H.continuous.comp ((h₀'.continuous_cayleyPath e U hU hcover).comp
-    (continuous_fst.prodMk ((H.symm.continuous.comp (continuous_subtypeVal.comp
-      continuous_snd)).subtype_mk fun p ↦ hT p.2)))).congr fun p ↦ ?_
-  ext x v
-  simp [H, cayleyPath_toEndomorphism]
-
-omit [T2Space M] [SigmaCompactSpace M] in
 /-- For a covering frame system of the endomorphism bundle of `TM`, the Cayley paths run backwards
 contract the space of `σ`-tame smooth almost complex structures onto a `σ`-compatible structure
 `J₀`, relative to `J₀`: at time `t` the homotopy sends `J` to the Cayley path from `J₀` to `J` at
@@ -154,9 +128,10 @@ noncomputable def cayleyContraction (h₀ : σ.Compatible J₀) (hcover : ∀ x,
       (ContinuousMap.const _ ⟨J₀, h₀.tames⟩) {⟨J₀, h₀.tames⟩} :=
   letI := SmoothAlmostComplexStructure.frameTopology e U hU
   { toFun := fun p ↦ ⟨h₀.cayleyPath p.2.property (1 - p.1), h₀.tames_cayleyPath p.2.property _⟩
-    continuous_toFun := ((h₀.continuous_cayleyPath e U hU hcover).comp
-      ((continuous_const.sub (continuous_subtypeVal.comp continuous_fst)).prodMk
-        continuous_snd)).subtype_mk _
+    continuous_toFun := (continuous_cayleyPath_family_frameTopology e U hU hcover
+      (fun _ ↦ h₀) (fun p ↦ p.2.property)
+      (continuous_const.sub (continuous_subtypeVal.comp continuous_fst)) continuous_const
+      (continuous_subtypeVal.comp continuous_snd)).subtype_mk _
     map_zero_left := fun J ↦ Subtype.ext (h₀.cayleyPath_of_one_le J.property (by simp))
     map_one_left := fun J ↦ Subtype.ext (h₀.cayleyPath_of_nonpos J.property (by simp))
     prop' := fun t J hJ ↦ by

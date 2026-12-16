@@ -107,8 +107,8 @@ the round sphere.
 - **Local diffeomorphisms.** `isLocalDiffeomorphAt_of_injective_mfderiv`
   (`Geometry/Manifold/LocalDiffeomorph/Basic.lean`) and Mathlib's
   `IsLocalDiffeomorph.diffeomorphOfBijective`.
-- **This library.** The continuity of the Cayley path in the frame topology,
-  `Bundle.continuous_fiberwiseMap_cayleyPathFormula`, and its use for the
+- **This library.** The contraction of the tame structures along the Cayley path,
+  continuous by Tau Ceti's `continuous_cayleyPath_family_frameTopology`, for the
   tangent bundle in `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean`
   (*Symplectic vector bundles*); and, from part 45, the operators $D_J$,
   $\dim_{\mathbb C}E_J=2$, the zero count, and the continuous family of the

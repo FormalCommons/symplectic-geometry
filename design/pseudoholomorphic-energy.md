@@ -152,7 +152,7 @@ real singular cohomology.
    $\varepsilon_{du}$ are both alternating and agree on a frame $(e,je)$,
    where each is $\tfrac12\bigl(b(e,e)+b(je,je)\bigr)$; on a plane they are
    therefore equal (`energyForm_apply_eq_energyDensity`, by
-   `SmoothAlmostComplexStructure.topForm_ext`). On a source of another
+   Tau Ceti's `SmoothAlmostComplexStructure.eq_of_apply_frame_eq`). On a source of another
    dimension they differ, and only the four-term form is defined for a
    linear map rather than for a map of manifolds. So the library keeps
    `energyDensity` for the pointwise statements that Tau Ceti lacks (the
@@ -264,7 +264,7 @@ real singular cohomology.
 | `Geometry/Symplectic/JHolomorphic/Energy/Density.lean` | the pointwise density $\varepsilon_L$, the squared norm, the pointwise identity |
 | `LinearAlgebra/Complex/EnergyDensity.lean` | the same for a linear map between vector spaces, from which `Density.lean` reads its statements |
 | `LinearAlgebra/Complex/StdComplexLine.lean` | the images of `stdComplexLineReal` and `stdComplexLineImag` under `(a, s) ↦ a • v + s • w`, used by `Density.lean` |
-| `Geometry/Symplectic/Manifold/AlmostComplex/TopForm.lean` | top forms on a tangent plane of an almost complex surface: equality and ratios read on one frame $(e,je)$, without an orientation |
+| `Geometry/Symplectic/Manifold/AlmostComplex/TopForm.lean` | top forms on a tangent plane of an almost complex surface: ratios read on one frame $(e,je)$, without an orientation |
 | `LinearAlgebra/Complex/TopForm.lean` | the same on a real plane with a complex structure |
 | `Geometry/Symplectic/JHolomorphic/Energy/Metric.lean` | the squared norm read in $g_J$ |
 | `Geometry/Symplectic/JHolomorphic/Energy/Surface.lean` | Tau Ceti's energy form read through `energyDensity`, the energy through an area form, the integrated identity, zero energy and local constancy |
@@ -371,7 +371,7 @@ It imports Tau Ceti's `Manifold/Energy/Surface.lean`, and
   `ω.energyForm J j u c = ω.energyDensity J j (mfderiv I' I u c).toLinearMap`.
   Both sides agree on a frame by `energyForm_apply_frame_eq_stdComplexLineEnergyDensity`
   and `energyDensity_apply_complexFrame_eq_stdComplexLineEnergyDensity`, hence
-  everywhere by `SmoothAlmostComplexStructure.topForm_ext` (Decision 1).
+  everywhere by Tau Ceti's `SmoothAlmostComplexStructure.eq_of_apply_frame_eq` (Decision 1).
 - `energy_eq_half_integralTopForm_normSq`: for `hdvol : dvol.Tames j`,
   `ω.energy J j o u = 1 / 2 * integralTopForm o (fun c ↦ ω.normSq J j dvol (mfderiv I' I u c).toLinearMap • dvol.val c)`.
   This is the independence of the area form: the left side has none.
