@@ -19,7 +19,8 @@ section of `P` at `b'`, the point of `P b` with coordinate `1` in that trivializ
 shows that the preferred trivialization of `P ×_G F` at `b'` gives the class `[σ b, v]` the
 coordinate `v`, so that its inverse sends `v` to `[σ b, v]`, and every point over `b` is the class
 of `σ b` and its coordinate. These follow from Tau Ceti's
-`TauCeti.AssociatedBundle.trivializationAt_mk` and, for the inverse,
+`TauCeti.AssociatedBundle.trivializationAt_mk_symm_one_snd`, which gives the coordinate, and, for
+the inverse,
 `TauCeti.AssociatedBundle.trivializationAt_symm_eq_fiberInclusion`, which states it on total
 spaces; `TauCeti.AssociatedBundle.trivializationAt_symm_eq_mk` is its form in the fibre over `b`.
 
@@ -59,7 +60,10 @@ theorem trivializationAt_mk_localSection {b' b : B}
     (hb : b ∈ (trivializationAt G P b').baseSet) (v : F) :
     trivializationAt F (AssociatedBundle G P F) b' ⟨b, mk G (localSection G P b' b) v⟩ =
       (b, v) := by
-  rw [trivializationAt_mk hb, trivializationAt_localSection hb, one_smul]
+  refine Prod.ext ((trivializationAt F (AssociatedBundle G P F) b').coe_fst' ?_) ?_
+  · rwa [baseSet_trivializationAt]
+  · rw [localSection_def]
+    exact trivializationAt_mk_symm_one_snd hb v
 
 /-- The inverse of the preferred trivialization of `P ×_G F` at `b'` sends `v` over `b` to the
 class `[σ b, v]`, where `σ = localSection G P b'` is the preferred local section of `P` at

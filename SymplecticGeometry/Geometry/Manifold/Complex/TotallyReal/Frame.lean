@@ -255,8 +255,6 @@ private theorem exists_mem_nhds_frame_near
   have hsrc (y : X) (hy : y ∈ Ω) :
       ι y ∈ (extChartAt 𝓘(ℝ, E) (ι x₀)).source ∧ ι y ∈ (extChartAt 𝓘(ℝ, E) (ι y)).source :=
     ⟨by rwa [extChartAt_source], mem_extChartAt_source (ι y)⟩
-  have hRT (y : X) (hy : y ∈ Ω) : R y ∘L T y = .id ℝ E :=
-    tangentCoordChange_comp_tangentCoordChange _ (hsrc y hy).2 (hsrc y hy).1
   have hTinv (y : X) (hy : y ∈ Ω) : (T y).IsInvertible :=
     isInvertible_tangentCoordChange _ (hsrc y hy).2 (hsrc y hy).1
   have hTinverse (y : X) (hy : y ∈ Ω) : (T y).inverse = R y :=
@@ -316,8 +314,8 @@ private theorem exists_mem_nhds_frame_near
   have hPQ : ((L y).coprod (B₀ y)).inverse ∘L (s y - B₀ y) ∘L snd ℝ G₁ G₂ = Q y := by
     simp only [Q, hA' y, (hTinv y hy).inverse_comp_of_left, hTinverse y hy, ← comp_sub,
       ContinuousLinearMap.comp_assoc]
-    have hRTv (w : E) : R y (T y w) = w := by
-      rw [← ContinuousLinearMap.comp_apply, hRT y hy, ContinuousLinearMap.id_apply]
+    have hRTv (w : E) : R y (T y w) = w :=
+      TauCeti.tangentCoordChange_tangentCoordChange (hsrc y hy).2 (hsrc y hy).1 w
     ext p <;> simp [hRTv]
   rw [hPQ]
   exact hQy
