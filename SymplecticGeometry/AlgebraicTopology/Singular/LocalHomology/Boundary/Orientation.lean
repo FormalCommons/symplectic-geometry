@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientat
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Topological
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Suspension
 import TauCeti.Geometry.Manifold.Boundary.Collar.Existence
+import TauCeti.Geometry.Manifold.Boundary.Interior
 
 /-!
 # The homological boundary orientation against the smooth one

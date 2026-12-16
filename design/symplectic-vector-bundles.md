@@ -751,19 +751,12 @@ says so.
 **The helpers.** They are general facts about sections and about
 $C^n$ maps, so they are public and named.
 
-- In `Section/Topology.lean`, namespace `ContMDiffSection`: a section as a
-  $C^n$ map into the total space, and its continuity in the section.
+- In `Section/Topology.lean`, namespace `ContMDiffSection`: the continuity in
+  the section of Tau Ceti's `toContMDiffMap`, a section as a $C^n$ map into
+  the total space, with `toContMDiffMap_apply` and `toContMDiffMap_injective`
+  (`Geometry/Manifold/VectorBundle/Section/ContMDiffMap.lean`).
 
   ```lean
-  def toContMDiffMap (s : Cₛ^n⟮I; F, V⟯) : C^n⟮I, M; I.prod 𝓘(𝕜, F), TotalSpace F V⟯ :=
-    ⟨fun x ↦ TotalSpace.mk' F x (s x), s.contMDiff⟩
-
-  @[simp] theorem toContMDiffMap_apply (s : Cₛ^n⟮I; F, V⟯) (x : M) :
-      toContMDiffMap s x = TotalSpace.mk' F x (s x)
-
-  theorem toContMDiffMap_injective :
-      Function.Injective (toContMDiffMap : Cₛ^n⟮I; F, V⟯ → C^n⟮I, M; I.prod 𝓘(𝕜, F), _⟯)
-
   theorem continuous_toContMDiffMap [LocallyCompactSpace EB] (hcover : ∀ x, ∃ i, x ∈ U i) :
       letI := frameTopology e U hU
       Continuous (toContMDiffMap : Cₛ^n⟮I; F, V⟯ → C^n⟮I, M; I.prod 𝓘(𝕜, F), TotalSpace F V⟯)
@@ -2119,10 +2112,9 @@ of *Constructions* for *First Chern number*.
    that `SmoothForm.ofContMDiffSection` accepts sections with values in
    `Bundle.Trivial M ℝ x`). Blockers: none.
 4. **Continuity of fibrewise maps.** `Section/Topology.lean`:
-   `toContMDiffMap` with `toContMDiffMap_apply` and
-   `continuous_toContMDiffMap`, `fiberwiseMap`, `fiberwiseMap_apply`,
-   `continuous_fiberwiseMap`. Blockers: none. If the issue is long,
-   `toContMDiffMap` with its lemmas becomes a first issue of its own.
+   `continuous_toContMDiffMap` (for Tau Ceti's `toContMDiffMap`),
+   `fiberwiseMap`, `fiberwiseMap_apply`, `continuous_fiberwiseMap`.
+   Blockers: none.
 5. **Tame and compatible pairs.** `Symplectic/ComplexStructure/Basic.lean`:
    `Tames`, `Invariant`, `Compatible` with their unfolding lemmas and
    pointwise characterizations, `Tames.pushforward` and

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Density
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TopForm
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Regularity
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 
 /-!
 # The energy of a map from a surface, read through an area form

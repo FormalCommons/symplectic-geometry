@@ -10,7 +10,7 @@ public import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.TopDegree
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.TopDegree
+import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 /-!

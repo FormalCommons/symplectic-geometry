@@ -11,7 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -30,8 +29,7 @@ not vanish is differentiable there (`MDifferentiableWithinAt.norm_bundle`,
 `MDifferentiableAt.norm_bundle`), by Mathlib's `MDifferentiableWithinAt.inner_bundle`, and
 dividing such a map by its norm gives a map differentiable there
 (`MDifferentiableWithinAt.normalize_bundle`, `MDifferentiableAt.normalize_bundle`),
-by Mathlib's `MDifferentiableWithinAt.inv` and `MDifferentiableWithinAt.smul_totalSpace` from
-`SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar`.
+by Mathlib's `MDifferentiableWithinAt.inv` and Tau Ceti's `MDifferentiableWithinAt.smul_totalSpace`.
 Dividing such a map by its norm, where it does not vanish, gives a `C^n` map
 (`ContMDiffWithinAt.normalize_bundle` and its variants), by Tau Ceti's
 `ContMDiffWithinAt.smul_totalSpace`.

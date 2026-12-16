@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.ContMDiffMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -18,9 +19,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 /-!
 # Sections as maps into the total space, and fibrewise maps of sections
 
-A `C^n` section `s` of a vector bundle `V` is also the `C^n` map `x ↦ ⟨x, s x⟩` into the total
-space (`ContMDiffSection.toContMDiffMap`). For a covering frame system, this map is continuous from
-Tau Ceti's frame topology on sections to the weak Whitney topology on `C^n` maps into the total
+A `C^n` section `s` of a vector bundle `V` is also the `C^n` map `x ↦ ⟨x, s x⟩` into the total space
+(Tau Ceti's `ContMDiffSection.toContMDiffMap`). For a covering frame system, this map is continuous
+from Tau Ceti's frame topology on sections to the weak Whitney topology on `C^n` maps into the total
 space (`ContMDiffSection.continuous_toContMDiffMap`). Read in a chart of the total space, which
 Mathlib builds from a trivialization, a section is the pair of a chart of the base, which does not
 depend on the section, and the coordinates of the section in that trivialization; these are
@@ -106,22 +107,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {V : M → Type*} [∀ x, TopologicalSpace (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] {n : ℕ∞ω}
-
-/-- A `C^n` section, as the `C^n` map `x ↦ ⟨x, s x⟩` from the base into the total space. -/
-def toContMDiffMap (s : Cₛ^n⟮I; F, V⟯) : C^n⟮I, M; I.prod 𝓘(𝕜, F), TotalSpace F V⟯ :=
-  ⟨fun x ↦ TotalSpace.mk' F x (s x), s.contMDiff⟩
-
-/-- The map of a section sends `x` to the point `s x` of the fibre over `x`. -/
-@[simp]
-theorem toContMDiffMap_apply (s : Cₛ^n⟮I; F, V⟯) (x : M) :
-    toContMDiffMap s x = TotalSpace.mk' F x (s x) :=
-  (rfl)
-
-/-- A section is determined by its map into the total space. -/
-theorem toContMDiffMap_injective :
-    Function.Injective (toContMDiffMap : Cₛ^n⟮I; F, V⟯ → C^n⟮I, M; I.prod 𝓘(𝕜, F), _⟯) :=
-  fun s t h ↦ ext fun x ↦ by
-    simpa using (TotalSpace.mk_inj (b := x)).mp (congrArg (· x) h)
 
 section Frames
 

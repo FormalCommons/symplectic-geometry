@@ -8,7 +8,6 @@ module
 public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Pow.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.Basic
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.TopDegree
 import TauCeti.Topology.Algebra.Module.Alternating.TopDegree
 import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Covector
 
@@ -97,7 +96,7 @@ theorem wedgePow_compContinuousLinearMap_eq_det_smul {n : ℕ}
     (ω.compContinuousLinearMap A).wedgePow n = A.toLinearMap.det • ω.wedgePow n := by
   by_cases hfin : Module.Finite ℝ E
   · rw [← wedgePow_compContinuousLinearMap,
-      compContinuousLinearMap_eq_det_smul _ (Module.finBasisOfFinrankEq ℝ E hE)]
+      compContinuousLinearMap_eq_det_smul (Module.finBasisOfFinrankEq ℝ E hE)]
   · -- Otherwise `finrank ℝ E = 0`, so `n = 0`, and `det A = 1`.
     obtain rfl : n = 0 := by rw [Module.finrank_of_not_finite hfin] at hE; omega
     rw [LinearMap.det_eq_one_of_not_module_finite hfin, one_smul]

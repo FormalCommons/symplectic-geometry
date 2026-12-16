@@ -310,8 +310,8 @@ theorem exists_timeDependentField_eqOn_parallelTransport_apply_eq (hn : 1 ≤ n)
         (∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
           EqOn (timeDependentFlowOf X s t) (hD.parallelTransport γ s t) (f ⁻¹' {γ s})) ∧
         X 0 x = h := by
-  obtain ⟨γ, hγ, hγ0, hγv⟩ :=
-    exists_contMDiff_curveVelocity_eq (I := J) (n := ∞) (f x) (mfderiv I J f x h)
+  obtain ⟨γ, hγ0, hγ, hγv⟩ := exists_contMDiff_curveVelocity_eq (I := J) (n := ∞) (f x)
+    (BoundarylessManifold.isInteriorPoint (I := J)) (mfderiv I J f x h) 0
   have hγn : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ := hγ.of_le (by exact_mod_cast le_top)
   -- An interval about `0` that `γ` maps into the base set of the trivialization at `f x`.
   let e := trivializationAt F (TangentSpace J) (f x)

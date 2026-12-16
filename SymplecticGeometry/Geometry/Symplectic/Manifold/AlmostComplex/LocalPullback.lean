@@ -55,33 +55,32 @@ diffeomorphism between open sets that is the inclusion near a point pulls the re
 of a structure back to its restriction at that point
 (`TauCeti.SmoothAlmostComplexStructure.localPullback_restrictOpen_toEndomorphism_of_eventuallyEq`).
 
-A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure
-`K` of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as
-the diffeomorphism `G.toDiffeomorphSourceTarget.symm` from `T` onto the source of `G` followed by
-the inclusion of the source, so no new definition is needed. The differential of `G` is complex
-linear from `K` to the pushforward (`mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm`).
-Read on the tangent spaces of `M`, the pushforward at a point of `T` is the value there of Tau
-Ceti's field `PartialDiffeomorph.pushforwardEndomorphism`
-(`localPullback_toDiffeomorphSourceTarget_symm_apply`), so the results of either side, such as
-Tau Ceti's `PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`, apply to the other.
-Seen from a partial diffeomorphism `Ψ` from `N` to `M` instead, this says that the pullback of a
-structure `J` of `M` to the source of `Ψ` is the field `Ψ⁻¹_* J`
-(`localPullback_toDiffeomorphSourceTarget_apply`), which the differential of `Ψ` carries to `J`
-(`PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_apply`); so does the differential
-of `Ψ` read as a partial diffeomorphism from its source, Tau Ceti's
-`PartialDiffeomorph.subtypeRestr`
-(`mfderiv_subtypeRestr_apply_localPullback_toDiffeomorphSourceTarget`).
-In the same way, a two-form `σ` on `M` read through the differential of `Ψ` at a point `z` of the
-source tames `Ψ⁻¹_* J` at `z` exactly when `σ` tames `J` at `Ψ z`
-(`PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff`).
-At a point where the differential of `G` is also complex linear from `K` to a structure `J` of
-`M`, the pushforward agrees with `J` at the image point
-(`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and
-`J` on an open set `V` agree on the overlap of the two-set cover when `G` is complex linear there
+A partial diffeomorphism `G` from a manifold `N` onto an open set `T` of `M` pushes a structure `K`
+of `N` forward to `T`: the pushforward is the pullback of `K` along the inverse of `G`, read as the
+diffeomorphism `G.toDiffeomorphSourceTarget.symm` from `T` onto the source of `G` followed by the
+inclusion of the source, so no new definition is needed. The differential of `G` is complex linear
+from `K` to the pushforward (`mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm`). Read on
+the tangent spaces of `M`, the pushforward at a point of `T` is the value there of Tau Ceti's field
+`PartialDiffeomorph.pushforwardEndomorphism` (`localPullback_toDiffeomorphSourceTarget_symm_apply`),
+so the results of either side, such as Tau Ceti's
+`PartialDiffeomorph.contMDiffOn_pushforwardEndomorphism`, apply to the other. Seen from a partial
+diffeomorphism `Ψ` from `N` to `M` instead, this says that the pullback of a structure `J` of `M` to
+the source of `Ψ` is the field `Ψ⁻¹_* J` (`localPullback_toDiffeomorphSourceTarget_apply`), which
+the differential of `Ψ` carries to `J`
+(`PartialDiffeomorph.mfderiv_apply_pushforwardEndomorphism_symm_apply`); so does the differential of
+`Ψ` read as a partial diffeomorphism from its source, Tau Ceti's `PartialDiffeomorph.subtypeRestr`
+(`mfderiv_subtypeRestr_apply_localPullback_toDiffeomorphSourceTarget`). In the same way, a two-form
+`σ` on `M` read through the differential of `Ψ` at a point `z` of the source tames `Ψ⁻¹_* J` at `z`
+exactly when `σ` tames `J` at `Ψ z`
+(`PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff`). At a point where
+the differential of `G` is also complex linear from `K` to a structure `J` of `M`, the pushforward
+agrees with `J` at the image point
+(`localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv`). So the pushforward on `T` and `J`
+on an open set `V` agree on the overlap of the two-set cover when `G` is complex linear there
 (`agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm`), and they can be glued by
-`TauCeti.SmoothAlmostComplexStructure.glue`. When `N` is a finite-dimensional normed space and
-`K` is the constant structure of a linear complex structure, the pushforward is integrable, by
-`TauCeti.AlmostComplexStructure.isIntegrable_constSmooth` and
+`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover`. When `N` is a finite-dimensional normed
+space and `K` is the constant structure of a linear complex structure, the pushforward is
+integrable, by `TauCeti.AlmostComplexStructure.isIntegrable_constSmooth` and
 `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.localPullback`.
 
 A smooth map `φ` that is a local diffeomorphism at `x` and pseudoholomorphic near `x` agrees,
@@ -333,7 +332,7 @@ theorem localPullback_toDiffeomorphSourceTarget_symm_apply_of_mfderiv {z : N}
 `V` an open set of `M`, such that the differential of `G` is complex linear from `K` to `J` at
 every point of the source that `G` maps into `V`. Then the pushforward of `K` by `G` on the
 target of `G` and the restriction of `J` to `V` agree on the overlap, so that they can be glued
-(`TauCeti.SmoothAlmostComplexStructure.glue`) when the two sets cover `M`. -/
+(`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover`) when the two sets cover `M`. -/
 theorem agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm
     {J : SmoothAlmostComplexStructure I M} {V : Opens M}
     (hJ : ∀ z ∈ G.source, G z ∈ V → ∀ v : TangentSpace IN z,

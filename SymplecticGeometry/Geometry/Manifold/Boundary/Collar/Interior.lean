@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.Boundary.Interior
 
 /-!
 # Collar coordinates on the interior

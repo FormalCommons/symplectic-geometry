@@ -49,9 +49,9 @@ with `𝒥` (`Orientation.formHodgeStar_fderivCompContinuousLinearMap`); this is
 
 ## Main definitions
 
-* `TauCeti.AlmostComplexStructure.formLefschetz`: the Lefschetz operator `α ↦ α ∧ ω` on continuous
-  alternating forms. Tau Ceti's `TauCeti.AlmostComplexStructure.lefschetz` is left multiplication
-  by `ω` on the exterior power `⋀[ℝ]^k V`, not on forms.
+* `TauCeti.AlmostComplexStructure.formLefschetzCLM`: the Lefschetz operator `α ↦ α ∧ ω` on
+  continuous alternating forms. Tau Ceti's `TauCeti.AlmostComplexStructure.lefschetz` is left
+  multiplication by `ω` on the exterior power `⋀[ℝ]^k V`, not on forms.
 
 ## Main results
 
@@ -107,28 +107,29 @@ variable (J : AlmostComplexStructure V)
 
 /-- The **Lefschetz operator** of an almost complex structure `J` on alternating forms: the wedge
 `α ↦ α ∧ ω` with the Kähler form `ω`, the form of the Kähler two-vector `J.kahlerForm`. As `ω`
-has even degree, this is also `ω ∧ α` (`formLefschetz_apply_apply`). -/
-def formLefschetz {k : ℕ} : (V [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] V [⋀^Fin (k + 2)]→L[ℝ] ℝ :=
+has even degree, this is also `ω ∧ α` (`formLefschetzCLM_apply_apply`). Tau Ceti's
+`TauCeti.AlmostComplexStructure.formLefschetz` is the same map as a linear map of `k`-forms. -/
+def formLefschetzCLM {k : ℕ} : (V [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] V [⋀^Fin (k + 2)]→L[ℝ] ℝ :=
   (pairedWedgeCLM (ContinuousLinearMap.mul ℝ ℝ)).flip (alternatingFormEquiv V 2 J.kahlerForm)
 
 /-- The Lefschetz operator is the wedge with the Kähler form. -/
-theorem formLefschetz_apply {k : ℕ} (α : V [⋀^Fin k]→L[ℝ] ℝ) :
-    J.formLefschetz α = α.wedge (alternatingFormEquiv V 2 J.kahlerForm) := by
-  simp [formLefschetz, wedge_def]
+theorem formLefschetzCLM_apply {k : ℕ} (α : V [⋀^Fin k]→L[ℝ] ℝ) :
+    J.formLefschetzCLM α = α.wedge (alternatingFormEquiv V 2 J.kahlerForm) := by
+  simp [formLefschetzCLM, wedge_def]
 
 /-- The Lefschetz operator is the wedge with the Kähler form on the left, up to the identification
 of the degrees `2 + k` and `k + 2`. -/
-theorem formLefschetz_apply_apply {k : ℕ} (α : V [⋀^Fin k]→L[ℝ] ℝ) (v : Fin (k + 2) → V) :
-    J.formLefschetz α v =
+theorem formLefschetzCLM_apply_apply {k : ℕ} (α : V [⋀^Fin k]→L[ℝ] ℝ) (v : Fin (k + 2) → V) :
+    J.formLefschetzCLM α v =
       (alternatingFormEquiv V 2 J.kahlerForm).wedge α (v ∘ Fin.cast (Nat.add_comm 2 k)) := by
-  rw [formLefschetz_apply, wedge_comm, Even.neg_one_pow (⟨k, by ring⟩ : Even (k * 2)), one_smul]
+  rw [formLefschetzCLM_apply, wedge_comm, Even.neg_one_pow (⟨k, by ring⟩ : Even (k * 2)), one_smul]
 
 /-- On `0`-forms, the Lefschetz operator is multiplication of the Kähler form by the value of the
 form. -/
 theorem formLefschetz_fin_zero (β : V [⋀^Fin 0]→L[ℝ] ℝ) :
-    J.formLefschetz β = β 0 • alternatingFormEquiv V 2 J.kahlerForm := by
+    J.formLefschetzCLM β = β 0 • alternatingFormEquiv V 2 J.kahlerForm := by
   ext v
-  rw [formLefschetz_apply, wedge_def, pairedWedge_apply_zero_left]
+  rw [formLefschetzCLM_apply, wedge_def, pairedWedge_apply_zero_left]
   simp
 
 variable {J} (hJ : ∀ v w, ⟪J v, J w⟫ = ⟪v, w⟫)
@@ -150,7 +151,7 @@ the symbol of `d*` is `-ι_u`
 (Tau Ceti's `Orientation.neg_one_pow_smul_formHodgeStar_wedgeCovector_formHodgeStar`), this is the
 constant-coefficient form of `[L, d*] = -[𝒥, d]`. -/
 theorem formLefschetz_curryLeft_sub {k : ℕ} (u : V) (α : V [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
-    J.formLefschetz (α.curryLeft u) - (J.formLefschetz α).curryLeft u =
+    J.formLefschetzCLM (α.curryLeft u) - (J.formLefschetzCLM α).curryLeft u =
       (alternatizeUncurryFin ((innerSL ℝ u).smulRight α)).fderivCompContinuousLinearMap
           (.id ℝ V) J.toLinearMap.toContinuousLinearMap -
         alternatizeUncurryFin ((innerSL ℝ u).smulRight
@@ -161,9 +162,9 @@ theorem formLefschetz_curryLeft_sub {k : ℕ} (u : V) (α : V [⋀^Fin (k + 1)]�
   have hc : 1 + (k + 1) = k + 1 + 1 := by omega
   ext v
   -- The left side: `ι_u` is an antiderivation, so only `± α ∧ ι_u ω` survives.
-  have hL : (J.formLefschetz α).curryLeft u v =
-      J.formLefschetz (α.curryLeft u) v + (-1 : ℝ) ^ (k + 1) • α.wedge (ω.curryLeft u) v := by
-    simp only [formLefschetz_apply, curryLeft_eq_curryLeftTopological, wedge_def]
+  have hL : (J.formLefschetzCLM α).curryLeft u v =
+      J.formLefschetzCLM (α.curryLeft u) v + (-1 : ℝ) ^ (k + 1) • α.wedge (ω.curryLeft u) v := by
+    simp only [formLefschetzCLM_apply, curryLeft_eq_curryLeftTopological, wedge_def]
     exact curryLeftTopological_pairedWedge (k := k) (l := 1) _ _ α ω u v
   -- The right side: `𝒥` is a derivation, so only `𝒥 ⟪u, ·⟫ ∧ α = -⟪J u, ·⟫ ∧ α` survives.
   have hR (β : V [⋀^Fin (k + 1)]→L[ℝ] ℝ) (w : Fin (k + 1 + 1) → V) :
@@ -194,7 +195,7 @@ theorem formLefschetz_curryLeft_sub {k : ℕ} (u : V) (α : V [⋀^Fin (k + 1)]�
 vector `u` and a `0`-form `β`, `ι_u L β = -𝒥 ε_u β`. This is `formLefschetz_curryLeft_sub`
 one degree lower: there is no interior product of a `0`-form, and `𝒥 β = 0`. -/
 theorem curryLeft_formLefschetz_fin_zero (u : V) (β : V [⋀^Fin 0]→L[ℝ] ℝ) :
-    (J.formLefschetz β).curryLeft u =
+    (J.formLefschetzCLM β).curryLeft u =
       -(alternatizeUncurryFin ((innerSL ℝ u).smulRight β)).fderivCompContinuousLinearMap
           (.id ℝ V) J.toLinearMap.toContinuousLinearMap := by
   have hA := inner_apply_left hJ
@@ -221,13 +222,13 @@ theorem formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub {k l l' : ℕ
     (hkl : k + 1 + l = finrank ℝ V) (hlk : l + 1 + k = finrank ℝ V)
     (hkl' : k + 2 + 1 + l' = finrank ℝ V) (hlk' : l' + 1 + (k + 2) = finrank ℝ V)
     (B : V →L[ℝ] V [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
-    J.formLefschetz ((-1 : ℝ) ^ (finrank ℝ V * (k + 2) + 1) • o.formHodgeStar hlk
+    J.formLefschetzCLM ((-1 : ℝ) ^ (finrank ℝ V * (k + 2) + 1) • o.formHodgeStar hlk
         (alternatizeUncurryFin
           ((o.formHodgeStar hkl).toContinuousLinearEquiv.toContinuousLinearMap ∘L B))) -
       (-1 : ℝ) ^ (finrank ℝ V * (k + 2 + 2) + 1) • o.formHodgeStar hlk'
         (alternatizeUncurryFin
           ((o.formHodgeStar hkl').toContinuousLinearEquiv.toContinuousLinearMap ∘L
-            J.formLefschetz ∘L B)) =
+            J.formLefschetzCLM ∘L B)) =
       -((alternatizeUncurryFin B).fderivCompContinuousLinearMap (.id ℝ V)
           J.toLinearMap.toContinuousLinearMap -
         alternatizeUncurryFin ((fderivCompContinuousLinearMapCLM ℝ (.id ℝ V)).flip
@@ -250,7 +251,7 @@ zero, and `formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub` becomes
 theorem formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_of_lt {k l : ℕ}
     (hkl : k + 1 + l = finrank ℝ V) (hlk : l + 1 + k = finrank ℝ V) (hk : finrank ℝ V < k + 3)
     (B : V →L[ℝ] V [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
-    J.formLefschetz ((-1 : ℝ) ^ (finrank ℝ V * (k + 2) + 1) • o.formHodgeStar hlk
+    J.formLefschetzCLM ((-1 : ℝ) ^ (finrank ℝ V * (k + 2) + 1) • o.formHodgeStar hlk
         (alternatizeUncurryFin
           ((o.formHodgeStar hkl).toContinuousLinearEquiv.toContinuousLinearMap ∘L B))) =
       -((alternatizeUncurryFin B).fderivCompContinuousLinearMap (.id ℝ V)
@@ -265,7 +266,7 @@ theorem formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_of_lt {k l : ℕ}
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have h := formLefschetz_curryLeft_sub hJ (b i) (B (b i))
-  rw [ContinuousAlternatingMap.eq_zero_of_finrank_lt (J.formLefschetz (B (b i)))
+  rw [ContinuousAlternatingMap.eq_zero_of_finrank_lt (J.formLefschetzCLM (B (b i)))
       (by rw [Fintype.card_fin]; omega), curryLeft_zero, zero_apply, sub_zero] at h
   simpa using h
 
@@ -280,7 +281,7 @@ theorem smul_formHodgeStar_alternatizeUncurryFin_formLefschetz_fin_zero {l : ℕ
     (-1 : ℝ) ^ (finrank ℝ V * (1 + 2) + 1) • o.formHodgeStar hlk
         (alternatizeUncurryFin
           ((o.formHodgeStar hkl).toContinuousLinearEquiv.toContinuousLinearMap ∘L
-            J.formLefschetz ∘L B)) =
+            J.formLefschetzCLM ∘L B)) =
       (alternatizeUncurryFin B).fderivCompContinuousLinearMap (.id ℝ V)
         J.toLinearMap.toContinuousLinearMap := by
   set b := stdOrthonormalBasis ℝ V

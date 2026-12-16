@@ -18967,7 +18967,7 @@ asks that.
   carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
   integrability on a union of two open sets from integrability on each,
   which steps 7 and 9 use; the structures step 9 glues come from the
-  library's `SmoothAlmostComplexStructure.glue` (step 7 uses the Cayley cut-off).
+  library's `SmoothAlmostComplexStructure.glueOfIsOpenCover` (step 7 uses the Cayley cut-off).
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
   of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.

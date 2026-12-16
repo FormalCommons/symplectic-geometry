@@ -29,6 +29,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStruc
 import SymplecticGeometry.Topology.VectorBundle.DetBundle.Frame
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import TauCeti.Geometry.Manifold.ModelTransport.Finrank
+import TauCeti.Geometry.Manifold.Boundary.Interior
 
 /-!
 # The first Chern number through a splitting of the surface

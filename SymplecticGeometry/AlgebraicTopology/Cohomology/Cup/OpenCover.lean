@@ -5,29 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cohomology.Cup.Relative
+import TauCeti.AlgebraicTopology.Cohomology.Cup.Relative
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.EvenIntegralCohomology
 
 /-!
-# Cup products of classes vanishing on the sets of an open cover
+# Products of classes vanishing on the sets of an open cover
 
 Let `X = U ∪ V` with `U` and `V` open. If a class `a` restricts to zero on `U` and a class `b`
-restricts to zero on `V`, then `a ⌣ b = 0`. By the long exact sequences of the pairs `(X, U)` and
-`(X, V)`, the classes come from `H*(X, U)` and `H*(X, V)`; their relative cup product
-(`TopCat.singularRelativeCup` of Tau Ceti) lies in `H*(X, U ∪ V) = H*(X, X)` and maps to `a ⌣ b`
-(`TopCat.singularCup_mem_range_singularCohomologyπ`), and the map `H*(X, X) → H*(X)` vanishes
-(`TopPair.eq_zero_of_mem_range_singularCohomologyπ_ofSubset_univ`).
-
-The argument is that of Tau Ceti's `IsPositiveDegreeCupProduct.exists_singularCohomologyπ_eq` and
-`lsCupLength_add_one_le_lsCategoryCount_univ`, for two open sets on which the classes vanish
-instead of open sets with nullhomotopic inclusions.
-
-## Main results
-
-* `TopCat.singularCup_eq_zero_of_union_eq_univ`: the statement for the singular cup product, with
-  any coefficients.
-* `TopCat.evenIntegralCohomology_mul_eq_zero_of_union_eq_univ`: the statement for the product of
-  the even integral cohomology ring.
+restricts to zero on `V`, then `a * b = 0` in the even integral cohomology ring
+(`TopCat.evenIntegralCohomology_mul_eq_zero_of_union_eq_univ`). Each graded piece of the product
+is a cup product, which vanishes by Tau Ceti's `TopCat.singularCup_eq_zero_of_union_eq_univ`.
 
 ## References
 
@@ -39,39 +26,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory
 
-universe w v u
-
 namespace TopCat
-
-section Singular
-
-variable {C : Type u} [Category.{v} C] [Abelian C] [HasCoproducts.{w} C] [MonoidalCategory C]
-  [MonoidalPreadditive C] {R S T M N L : C}
-  (k : Type*) [CommRing k] [Linear k C] [MonoidalLinear k C] {X : TopCat.{w}}
-
-/-- **The cup product of classes vanishing on an open cover vanishes.** If `X = U ∪ V` with `U`
-and `V` open, `a` restricts to zero on `U` and `b` restricts to zero on `V`, then `a ⌣ b = 0`. -/
-theorem singularCup_eq_zero_of_union_eq_univ (u : T ⟶ R ⊗ S) (μ : M ⊗ N ⟶ L) {U V : Set X}
-    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ) {p q n : ℕ} (h : p + q = n)
-    {a : X.singularCohomology R k M p} {b : X.singularCohomology S k N q}
-    (ha : TopCat.singularCohomologyMap (ofHom (ContinuousMap.subtypeVal U)) p a = 0)
-    (hb : TopCat.singularCohomologyMap (ofHom (ContinuousMap.subtypeVal V)) q b = 0) :
-    X.singularCup k u μ p q n h a b = 0 := by
-  -- A class restricting to zero on `A` comes from the cohomology of `(X, A)`.
-  have lift (A : Set X) {R' M' : C} {m : ℕ} (c : X.singularCohomology R' k M' m)
-      (hc : TopCat.singularCohomologyMap (ofHom (ContinuousMap.subtypeVal A)) m c = 0) :
-      c ∈ Set.range ((TopPair.ofSubset A).singularCohomologyπ R' k M' m) :=
-    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1
-      ((TopPair.ofSubset A).singularCohomology_exact_space R' k M' m) c).1
-      (by
-        -- The second map of the exact sequence is the pull-back along `(ofSubset A).map`.
-        change TopCat.singularCohomologyMap (TopPair.ofSubset A).map m c = 0
-        rwa [TopPair.ofSubset_map])
-  exact TopPair.eq_zero_of_mem_range_singularCohomologyπ_ofSubset_univ hUV
-    (singularCup_mem_range_singularCohomologyπ k u μ (hU.preimage continuous_subtypeVal)
-      (hV.preimage continuous_subtypeVal) h (lift U a ha) (lift V b hb))
-
-end Singular
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 

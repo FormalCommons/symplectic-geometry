@@ -592,9 +592,9 @@ Linear algebra for `V` a real inner product space of finite dimension, with
 on the fibres `V [⋀^Fin k]→L[ℝ] ℝ` of the form bundle, beside Tau Ceti's
 `Kahler/Basic.lean`:
 
-- `TauCeti.AlmostComplexStructure.formLefschetz J : (V [⋀^Fin k]→L[ℝ] ℝ)
+- `TauCeti.AlmostComplexStructure.formLefschetzCLM J : (V [⋀^Fin k]→L[ℝ] ℝ)
   →L[ℝ] (V [⋀^Fin (k + 2)]→L[ℝ] ℝ)`, wedge with $\omega$, with
-  `formLefschetz_apply`. Its use is the theorem below; the smooth version is in
+  `formLefschetzCLM_apply`. Its use is the theorem below; the smooth version is in
   `Kahler/Identities.lean`.
 - `Orientation.formHodgeStar_fderivCompContinuousLinearMap`: the star commutes
   with the derivation of a skew-adjoint `A`, such as `J`, from
