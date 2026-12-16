@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Norm
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
@@ -754,8 +755,8 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
     simp only [s', norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
   have hd' : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
       (fun y ↦ TotalSpace.mk' (𝕃 k) y (s' y)) x :=
-    hd.complex_smul_section
-      (((Complex.ofRealCLM.differentiableAt.mul_const Complex.I).cexp).comp_mdifferentiableAt hθ)
+    (((Complex.ofRealCLM.differentiableAt.mul_const Complex.I).cexp).comp_mdifferentiableAt
+      hθ).smul_totalSpace hd
   have hx' : s' x ≠ 0 := smul_ne_zero (Complex.exp_ne_zero _) hx
   -- `s'` is `κ'`-quasiholomorphic at `x`.
   have hJ := J.norm_apply_of_inner_eq_mul hg
