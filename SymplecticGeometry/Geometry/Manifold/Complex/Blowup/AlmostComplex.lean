@@ -23,7 +23,8 @@ standard structure of `E`. This file builds the almost complex structure `J̃` o
 `SymplecticGeometry.Blowup c` of `M` at `p₀` along `c`
 (`SymplecticGeometry.Blowup.almostComplexStructure`), following McDuff–Salamon, §7.1.
 
-The structure is glued, with `TauCeti.SmoothAlmostComplexStructure.glue`, from two pieces:
+The structure is glued, with `TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover`, from two
+pieces:
 
 * off the exceptional divisor, the pullback (Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.localPullback`) of `J` along the blowdown, which is a
@@ -237,7 +238,7 @@ def almostComplexStructure
     (hJ : IsPseudoholomorphicOn J (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)) c
       c.source) :
     SmoothAlmostComplexStructure 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup c) :=
-  glue (isOpenCover_cover c) (agreeOnOverlaps_coverStructure c J hJ)
+  glueOfIsOpenCover (isOpenCover_cover c) (agreeOnOverlaps_coverStructure c J hJ)
 
 variable (hJ : IsPseudoholomorphicOn J (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)) c
   c.source)
@@ -252,8 +253,8 @@ theorem almostComplexStructure_lift {z : Blowup c} (hz : z ∈ range (inr (gluin
       ofComplexManifold (Fin (n + 1) → ℂ) (BlowupModel n) (lift c z)
         (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) (lift c) z v) := by
   have hz' : z ∈ cover c true := (mem_cover_true c).2 hz
-  rw [almostComplexStructure, glue_apply _ _ true z hz', Manifold.tangentSpaceOpenEquiv_apply,
-    Manifold.tangentSpaceOpenEquiv_symm_apply]
+  rw [almostComplexStructure, glueOfIsOpenCover_apply _ _ true z hz',
+    Manifold.tangentSpaceOpenEquiv_apply, Manifold.tangentSpaceOpenEquiv_symm_apply]
   exact mfderiv_lift_rangeInrStructure c ⟨z, hz'⟩ v
 
 /-! ### Holomorphic charts near the exceptional divisor -/
@@ -295,8 +296,8 @@ private theorem isPseudoholomorphicAt_blowdown_of_notMem {z : Blowup c}
   have hz' : z ∈ cover c false := (mem_offDivisorOpens c).2 hz
   refine isPseudoholomorphicAt_iff_mfderiv.2
     ⟨(isLocalDiffeomorphAt_blowdown_real c hz).mdifferentiableAt (by simp), fun v ↦ ?_⟩
-  rw [almostComplexStructure, glue_apply _ _ false z hz', Manifold.tangentSpaceOpenEquiv_apply,
-    Manifold.tangentSpaceOpenEquiv_symm_apply]
+  rw [almostComplexStructure, glueOfIsOpenCover_apply _ _ false z hz',
+    Manifold.tangentSpaceOpenEquiv_apply, Manifold.tangentSpaceOpenEquiv_symm_apply]
   exact mfderiv_blowdown_offDivisorStructure c J ⟨z, hz'⟩ v
 
 /-- On the range of `inr`, the chart `c` composed with the blowdown is the model blowdown composed
@@ -409,7 +410,7 @@ theorem isIntegrable_restrictOpen_rangeInr :
       (GluedAlong.rangeInr (gluingHomeomorph c))).IsIntegrable := by
   -- The open set `cover c true` of the gluing is the range of `inr` by definition.
   rw [show GluedAlong.rangeInr (gluingHomeomorph c) = cover c true from rfl, almostComplexStructure,
-    restrictOpen_glue]
+    restrictOpen_glueOfIsOpenCover]
   -- There the structure is `rangeInrStructure c`, the pullback along the local diffeomorphism
   -- `lift c` of the structure of the complex manifold `BlowupModel n`.
   unfold coverStructure rangeInrStructure

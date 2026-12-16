@@ -72,7 +72,7 @@ theorem prodFiberIntegral_mextDeriv {m : ℕ} (o : Manifold.Orientation J F (Fin
   let ψ := extChartPartialDiffeomorph I ∞ b
   let Φ := ψ.toDiffeomorphSourceTarget
   have hb : b ∈ ψ.source := by
-    simpa [ψ] using BoundarylessManifold.isInteriorPoint (I := I) (x := b)
+    simp [ψ]
   refine SmoothForm.apply_eq_of_mpullback_symm_mpullback_subtypeVal_apply_eq Φ ⟨b, hb⟩ ?_
   -- Both sides pulled back along `f`, the inverse of the chart read in `B`.
   let f : (⟨ψ.target, ψ.open_target⟩ : Opens E) → B := Subtype.val ∘ Φ.symm

@@ -132,9 +132,11 @@ private theorem iteratedFDerivWithin_extChartAt_toContMDiffMap (s : Cₛ^n⟮I; 
       fun v ↦ ((extChartAt I y.proj ∘ φ.symm) v, ((fun p ↦ (t ⟨p, s p⟩).2) ∘ φ.symm) v) := by
     filter_upwards [(continuousOn_extChartAt_symm (I := I) x w hw).eventually
       (t.open_baseSet.mem_nhds hS.1)] with v hv
-    exact Bundle.extChartAt_apply_of_mem_baseSet y (x := toContMDiffMap s (φ.symm v)) hv
+    simp only [Function.comp_apply, toContMDiffMap_apply]
+    exact Bundle.extChartAt_apply_of_mem_baseSet y
+      (x := TotalSpace.mk' F (φ.symm v) (s (φ.symm v))) hv
   have hsrc : toContMDiffMap s (φ.symm w) ∈ (extChartAt (I.prod 𝓘(𝕜, F)) y).source :=
-    (Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [extChartAt_source])
+    (Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [toContMDiffMap_apply, extChartAt_source])
   have hpair := ((toContMDiffMap s).contDiffWithinAt_extChartAt hw hsrc).congr_of_eventuallyEq
     hev.symm (hev.eq_of_nhdsWithin hw).symm
   rw [hev.iteratedFDerivWithin_eq (hev.eq_of_nhdsWithin hw)]
@@ -162,7 +164,7 @@ private theorem eventually_toContMDiffMap_mem (hcover : ∀ x, ∃ i, x ∈ U i)
   let _ := frameTopology (I := I) (n := n) e U hU
   set φ := extChartAt I x
   set t := trivializationAt F V y.proj
-  rw [Bundle.mem_extChartAt_source_iff, extChartAt_source] at h₀
+  rw [Bundle.mem_extChartAt_source_iff, extChartAt_source, toContMDiffMap_apply] at h₀
   have hφ := continuousOn_extChartAt_symm (I := I) x w hw
   have hS : ∀ᶠ q : Cₛ^n⟮I; F, V⟯ × E in 𝓝 s₀ ×ˢ 𝓝[φ.target] w,
       φ.symm q.2 ∈ t.baseSet ∧ φ.symm q.2 ∈ (chartAt H y.proj).source :=
@@ -191,7 +193,8 @@ private theorem eventually_toContMDiffMap_mem (hcover : ∀ x, ∃ i, x ∈ U i)
     _).comp (hA.prodMk_nhds hB)
   rw [iteratedFDerivWithin_extChartAt_toContMDiffMap s₀ x y hw h₀ m hm] at hW
   filter_upwards [hS, hT, hlim.eventually_mem hW] with q hq hqT hqW
-  refine ⟨(Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [extChartAt_source]), ?_⟩
+  refine ⟨(Bundle.mem_extChartAt_source_iff y _).mpr
+    (by rwa [toContMDiffMap_apply, extChartAt_source]), ?_⟩
   rw [iteratedFDerivWithin_extChartAt_toContMDiffMap q.1 x y hqT hq m hm]
   exact hqW
 
