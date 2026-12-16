@@ -18916,7 +18916,7 @@ from `J'` on `O` by issue 19f1.
    `L₀ '' D` totally real, is integrable on `h⁻¹` of the set of step 7,
    and equals `J₁` off the compact `Z₁'' = h⁻¹ Z₁ ∪ tsupport (h - id)`.
 9. *Back to `V`.* `J'` is `Ψ_* J₁''` on the target of `Ψ` and `J` off
-   `Z = Ψ '' Z₁''`, glued by `glue` for the two-set cover of the target of `Ψ` and the
+   `Z = Ψ '' Z₁''`, glued by `glueOfIsOpenCover` for the two-set cover of the target of `Ψ` and the
    complement of `Z`. `Z` is compact, lies in `Q` and so misses `W`, and
    `O` is the union of `U₀ \ Z` and the image under `Ψ` of the set where
    `J₁''` is integrable.
@@ -18967,7 +18967,7 @@ asks that.
   carries `I •` to `J`. Also, in `Geometry/Manifold/Complex/Integrable.lean`,
   integrability on a union of two open sets from integrability on each,
   which steps 7 and 9 use; the structures step 9 glues come from the
-  library's `SmoothAlmostComplexStructure.glue` (step 7 uses the Cayley cut-off).
+  library's `SmoothAlmostComplexStructure.glueOfIsOpenCover` (step 7 uses the Cayley cut-off).
   Expected size: 300 lines.
 - 19f2, `Geometry/Manifold/Complex/TotallyReal/Thickening.lean`: the chart
   of step 1, `exists_partialDiffeomorph_piOfRealCLM_of_isTotallyReal`.

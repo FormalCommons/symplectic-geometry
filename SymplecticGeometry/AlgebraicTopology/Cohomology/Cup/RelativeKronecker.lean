@@ -43,7 +43,7 @@ algebraic identity `ChainComplex.homologyCross_comp_kronecker_cup` applies.
 The proof of the Kronecker pairing adapts that of
 `TopCat.singularHomologyCross_comp_singularKronecker_singularCross` and
 `TauCeti.singularEilenbergZilberCohomologyIso_hom_singularCross` (Tau Ceti,
-`TauCeti/AlgebraicTopology/Cohomology/CrossProduct.lean`) from absolute to relative chains.
+`TauCeti/AlgebraicTopology/Cohomology/Cross/Product.lean`) from absolute to relative chains.
 
 ## References
 

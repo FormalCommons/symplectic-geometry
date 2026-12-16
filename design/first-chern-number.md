@@ -1150,7 +1150,7 @@ issues, in an order where each issue's blockers come before it.
      `AlgebraicTopology/Singular/LocalHomology/Orientation/Chart.lean`
      (`LinearIsometryEquiv.snd_ofSubsetMap_comp_complSingletonHomotopyEquivSphere`,
      linear isometries commute with radial projection) and
-     `AlgebraicTopology/Singular/LocalHomology/Orientation/Linear.lean`
+     `AlgebraicTopology/Singular/LocalHomology/Orientation/Linear/Basic.lean`
      (`Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl`,
      on an inner product space the local orientation that an orientation
      selects is the one of the identity chart; used by `Complex.lean` and

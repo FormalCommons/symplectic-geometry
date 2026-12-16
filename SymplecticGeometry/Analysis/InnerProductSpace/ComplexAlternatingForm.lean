@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.AlternatingForm
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Wedge.Complex
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
+import TauCeti.Topology.Algebra.Module.Alternating.Complex
 
 /-!
 # The Hermitian Gram inner product of complex-valued forms

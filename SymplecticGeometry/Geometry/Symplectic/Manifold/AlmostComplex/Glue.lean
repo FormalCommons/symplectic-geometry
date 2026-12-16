@@ -15,12 +15,13 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 Let `U : ι → Opens M` cover a manifold `M`, and let `J i` be a smooth almost complex structure on
 each open submanifold `U i`, such that `J i` and `J j` take the same value at every point of
 `U i ⊓ U j`. Then there is one smooth almost complex structure on `M`,
-`TauCeti.SmoothAlmostComplexStructure.glue hU hJ`, which is `J i` at every point of `U i`
-(`glue_apply`). Its restriction to `U i`, in the sense of Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.restrictOpen`, is `J i` (`restrictOpen_glue`), and it is the
-only structure on `M` with these restrictions (`eq_glue_iff`). In particular every structure is
-glued from its restrictions (`glue_restrictOpen`). Together with `restrictOpen`, this is the
-gluing property of smooth almost complex structures over the open sets of `M`.
+`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover hU hJ`, which is `J i` at every point of
+`U i` (`glueOfIsOpenCover_apply`). Its restriction to `U i`, in the sense of Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.restrictOpen`, is `J i` (`restrictOpen_glueOfIsOpenCover`),
+and it is the only structure on `M` with these restrictions (`eq_glueOfIsOpenCover_iff`). In
+particular every structure is glued from its restrictions (`glueOfIsOpenCover_restrictOpen`).
+Together with `restrictOpen`, this is the gluing property of smooth almost complex structures over
+the open sets of `M`.
 
 Smoothness is local: at a point of `U i`, the glued field of endomorphisms is smooth because the
 field it induces on `U i` is `J i`, by `TauCeti.Manifold.contMDiffAt_restrictOpen_tangentEnd_iff`
@@ -111,7 +112,8 @@ private theorem contMDiff_glueEnd (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J
 
 /-- The smooth almost complex structure on `M` glued from smooth almost complex structures `J i`
 on the sets `U i` of an open cover of `M` that agree on the overlaps `U i ⊓ U j`. -/
-def glue (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) : SmoothAlmostComplexStructure I M where
+def glueOfIsOpenCover (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) :
+    SmoothAlmostComplexStructure I M where
   toEndomorphism := ⟨glueEnd J hU, contMDiff_glueEnd hU hJ⟩
   square_neg x := by
     ext v
@@ -121,28 +123,28 @@ def glue (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) : SmoothAlmostComplexSt
 
 /-- At a point `x` of `U i`, the glued structure is `J i`, read on the tangent space of `M` at
 `x` through the canonical identification. -/
-theorem glue_apply (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) (x : M) (hi : x ∈ U i)
-    (v : TangentSpace I x) :
-    glue hU hJ x v = Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)
+theorem glueOfIsOpenCover_apply (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) (x : M)
+    (hi : x ∈ U i) (v : TangentSpace I x) :
+    glueOfIsOpenCover hU hJ x v = Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)
       (J i ⟨x, hi⟩ ((Manifold.tangentSpaceOpenEquiv (I := I) (⟨x, hi⟩ : U i)).symm v)) :=
   glueEnd_apply hU hJ i x hi v
 
 /-- The restriction of the glued structure to `U i` is `J i`. -/
 @[simp]
-theorem restrictOpen_glue (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) :
-    (glue hU hJ).restrictOpen (U i) = J i := by
+theorem restrictOpen_glueOfIsOpenCover (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J) (i : ι) :
+    (glueOfIsOpenCover hU hJ).restrictOpen (U i) = J i := by
   ext x v
-  rw [restrictOpen_apply, glue_apply hU hJ i x x.property]
+  rw [restrictOpen_apply, glueOfIsOpenCover_apply hU hJ i x x.property]
   simp only [ContinuousLinearEquiv.symm_apply_apply]
 
 /-- A smooth almost complex structure on `M` is the glued one exactly when its restriction to
 each `U i` is `J i`. -/
-theorem eq_glue_iff (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J)
+theorem eq_glueOfIsOpenCover_iff (hU : IsOpenCover U) (hJ : AgreeOnOverlaps U J)
     (K : SmoothAlmostComplexStructure I M) :
-    K = glue hU hJ ↔ ∀ i, K.restrictOpen (U i) = J i := by
-  refine ⟨fun h i ↦ h ▸ restrictOpen_glue hU hJ i, fun h ↦ ?_⟩
+    K = glueOfIsOpenCover hU hJ ↔ ∀ i, K.restrictOpen (U i) = J i := by
+  refine ⟨fun h i ↦ h ▸ restrictOpen_glueOfIsOpenCover hU hJ i, fun h ↦ ?_⟩
   ext x v
-  rw [glue_apply hU hJ _ x (hU.exists_mem x).choose_spec, ← h, restrictOpen_apply]
+  rw [glueOfIsOpenCover_apply hU hJ _ x (hU.exists_mem x).choose_spec, ← h, restrictOpen_apply]
   simp
 
 /-- The restrictions of one smooth almost complex structure to a family of open sets agree on
@@ -155,9 +157,9 @@ theorem agreeOnOverlaps_restrictOpen (K : SmoothAlmostComplexStructure I M) :
 /-- A smooth almost complex structure is glued from its restrictions to the sets of an open
 cover. -/
 @[simp]
-theorem glue_restrictOpen (hU : IsOpenCover U) (K : SmoothAlmostComplexStructure I M) :
-    glue hU (agreeOnOverlaps_restrictOpen (U := U) K) = K :=
-  ((eq_glue_iff hU _ K).2 fun _ ↦ rfl).symm
+theorem glueOfIsOpenCover_restrictOpen (hU : IsOpenCover U) (K : SmoothAlmostComplexStructure I M) :
+    glueOfIsOpenCover hU (agreeOnOverlaps_restrictOpen (U := U) K) = K :=
+  ((eq_glueOfIsOpenCover_iff hU _ K).2 fun _ ↦ rfl).symm
 
 /-- For a cover by two open sets `U false` and `U true`, the structures agree on the overlaps
 exactly when they take the same value at every point of `U false ⊓ U true`. -/

@@ -23,13 +23,13 @@ Let `σ` be a smooth two-form on a manifold `M`. This file defines the Lefschetz
 `L α = α ∧ σ` on smooth real forms, which raises the degree by two, and proves its zeroth-order
 properties.
 
-When the manifold carries a metric with `⟪v, w⟫ = σ(v, J w)` for a smooth almost complex
-structure `J`, then `σ` is at each point the Kähler form of `J`
+When the manifold carries a metric with `⟪v, w⟫ = σ(v, J w)` for a smooth almost complex structure
+`J`, then `σ` is at each point the Kähler form of `J`
 (`TauCeti.SmoothTwoForm.val_eq_alternatingFormEquiv_kahlerForm`, in
 `SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric`), and so `L` is, at each
-point, the Lefschetz operator `TauCeti.AlmostComplexStructure.formLefschetz` of `J x` on the tangent
-space. When `σ` is closed, `L` commutes with the exterior derivative. Finally, on an oriented
-manifold with a smooth metric, the Hodge star commutes with the derivation
+point, the Lefschetz operator `TauCeti.AlmostComplexStructure.formLefschetzCLM` of `J x` on the
+tangent space. When `σ` is closed, `L` commutes with the exterior derivative. Finally, on an
+oriented manifold with a smooth metric, the Hodge star commutes with the derivation
 `ContMDiffSection.realAlternatingDerivation` of every fibrewise skew-adjoint endomorphism field, in
 particular with the derivation `𝒥` of an orthogonal almost complex structure; this is
 `Orientation.formHodgeStar_fderivCompContinuousLinearMap` at each point.
@@ -44,7 +44,7 @@ zero at `ψ x₀` too, so at `x₀` every term is a constant-coefficient operato
 derivative there of `α` read in the chart. That derivative, carried to the tangent space at `x₀`
 along the differential of `ψ`, is a linear map `B` from the tangent space to forms, and the
 identity becomes the linear Kähler identity for `B`,
-`TauCeti.AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub`.
+`TauCeti.AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_sub`.
 
 From this identity, the Hodge Laplacian `Δ = d^* d + d d^*` commutes with `𝒥`. With
 `P = [𝒥, d]` and `Q = [𝒥, d^*]`, the commutator `[𝒥, Δ]` is `(P d^* + d^* P) + (Q d + d Q)`. The
@@ -131,13 +131,13 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [FiniteDimensional 
   {J : SmoothAlmostComplexStructure I M}
 
 /-- If the metric is `⟪v, w⟫ = σ(v, J w)`, then the value at `x` of the Lefschetz operator of `σ`
-is the Lefschetz operator `TauCeti.AlmostComplexStructure.formLefschetz` of `J x` on the tangent
+is the Lefschetz operator `TauCeti.AlmostComplexStructure.formLefschetzCLM` of `J x` on the tangent
 space, applied to the value of `α`. -/
 theorem val_lefschetz (hg : ∀ x (v w : TangentSpace I x), ⟪v, w⟫ = σ.eval₂ x v (J x w))
     (α : SmoothForm I M ℝ k) (x : M) :
     (σ.lefschetz α).val x =
-      (J.almostComplexStructureAt x).formLefschetz (α.val x) := by
-  rw [lefschetz_apply, SmoothForm.coe_wedge_apply, AlmostComplexStructure.formLefschetz_apply,
+      (J.almostComplexStructureAt x).formLefschetzCLM (α.val x) := by
+  rw [lefschetz_apply, SmoothForm.coe_wedge_apply, AlmostComplexStructure.formLefschetzCLM_apply,
     val_eq_alternatingFormEquiv_kahlerForm hg x]
 
 end SmoothTwoForm
@@ -238,10 +238,10 @@ theorem symbolInChart_lefschetz
     (hy : y ∈ ψ.target)
     (hσ : fderiv ℝ (F := E [⋀^Fin 2]→L[ℝ] ℝ) (mpullback 𝓘(ℝ, E) I ψ.symm σ.val) y = 0) :
     ψ.symbolInChart (σ.lefschetz β).val y =
-      (J.almostComplexStructureAt (ψ.symm y)).formLefschetz ∘L ψ.symbolInChart β.val y := by
+      (J.almostComplexStructureAt (ψ.symm y)).formLefschetzCLM ∘L ψ.symbolInChart β.val y := by
   ext1 v
   rw [symbolInChart_lefschetz_apply ψ σ β hy hσ v, ContinuousLinearMap.comp_apply,
-    AlmostComplexStructure.formLefschetz_apply, val_eq_alternatingFormEquiv_kahlerForm hg]
+    AlmostComplexStructure.formLefschetzCLM_apply, val_eq_alternatingFormEquiv_kahlerForm hg]
 
 /-- To prove that two smooth forms agree, it suffices to compare them at the points of osculating
 holomorphic charts at which the metric in the chart has derivative zero. -/
@@ -290,7 +290,7 @@ theorem lefschetz_codifferential_sub (o : Manifold.Orientation I M (Fin m))
     ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart _ hy,
     symbolInChart_lefschetz hg ψ α hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
-  convert AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_sub
+  convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_sub
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
@@ -327,7 +327,7 @@ theorem lefschetz_codifferential_of_lt (o : Manifold.Orientation I M (Fin m))
   beta_reduce
   rw [ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart α hy,
     ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart _ hy]
-  convert AlmostComplexStructure.formLefschetz_smul_formHodgeStar_alternatizeUncurryFin_of_lt
+  convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_of_lt
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
@@ -361,7 +361,7 @@ theorem codifferential_lefschetz (o : Manifold.Orientation I M (Fin m))
   rw [ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart f hy,
     symbolInChart_lefschetz hg ψ f hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
-  convert AlmostComplexStructure.smul_formHodgeStar_alternatizeUncurryFin_formLefschetz_fin_zero
+  convert AlmostComplexStructure.smul_formHodgeStar_alternatizeUncurryFin_formLefschetzCLM_fin_zero
     (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
       simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
         SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)

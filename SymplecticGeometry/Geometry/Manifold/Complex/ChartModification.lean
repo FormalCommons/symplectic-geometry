@@ -22,9 +22,9 @@ compact set `G '' Z₁` and the pushforward `G_* K` on the target of `G`
 the part of an open set `U₀` outside `G '' Z₁` where `J` is integrable, and on the image of an
 open set where `K` is integrable.
 
-The structure `J'` is glued (`TauCeti.SmoothAlmostComplexStructure.glue`) from the pushforward of
-`K` on the target of `G`, the pullback of `K` along `G⁻¹`, and the restriction of `J` to the
-complement of `G '' Z₁`, which agree on the overlap by
+The structure `J'` is glued (`TauCeti.SmoothAlmostComplexStructure.glueOfIsOpenCover`) from the
+pushforward of `K` on the target of `G`, the pullback of `K` along `G⁻¹`, and the restriction of `J`
+to the complement of `G '' Z₁`, which agree on the overlap by
 `TauCeti.SmoothAlmostComplexStructure.agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm`.
 Integrability on the image of an open set `O₁` is
 `TauCeti.SmoothAlmostComplexStructure.isIntegrable_restrictOpen_of_subset_image`.
@@ -91,13 +91,13 @@ theorem exists_eq_pushforward_of_isCompact [T2Space M] (G : PartialDiffeomorph I
     · exact ⟨false, hy⟩
   have hagree := agreeOnOverlaps_localPullback_toDiffeomorphSourceTarget_symm G K (V := V)
     (J := J) fun z hz hzV ↦ hK z hz fun hzZ ↦ hzV ⟨z, hzZ, rfl⟩
-  set J' := glue hU hagree
+  set J' := glueOfIsOpenCover hU hagree
   have hoff : ∀ y ∉ G '' Z₁, ∀ v : TangentSpace I y, J' y v = J y v := fun y hy v ↦ by
-    rw [glue_apply hU hagree false y hy]
+    rw [glueOfIsOpenCover_apply hU hagree false y hy]
     simp [U]
   have hpush : ∀ z ∈ G.source, ∀ v : TangentSpace IN z,
       mfderiv IN I G z (K z v) = J' (G z) (mfderiv IN I G z v) := fun z hz v ↦ by
-    rw [glue_apply hU hagree true (G z) (G.map_source hz),
+    rw [glueOfIsOpenCover_apply hU hagree true (G z) (G.map_source hz),
       mfderiv_apply_localPullback_toDiffeomorphSourceTarget_symm G K hz,
       Manifold.tangentSpaceOpenEquiv_symm_apply, Manifold.tangentSpaceOpenEquiv_apply]
   refine ⟨J', hoff, hpush, fun {U₀ O₁} hJ hKO ↦ ?_⟩

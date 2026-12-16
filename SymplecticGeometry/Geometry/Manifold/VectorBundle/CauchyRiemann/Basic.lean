@@ -76,6 +76,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {j : SmoothAlmostComplexStructure I M}
   {D : (Π x : M, V x) → Π x : M, TangentSpace I x →L[ℝ] V x}
 
+omit [VectorBundle ℝ F V] in
 /-- Let `D` be a complex linear real Cauchy–Riemann operator for `j`, and `σ` a section that is
 differentiable at `x`, nonzero there, and with `D σ x = 0`. For `f : M → ℂ` real differentiable
 at `x`, `D (f • σ) x = 0` exactly when `f` is pseudoholomorphic at `x` from `j` to the standard

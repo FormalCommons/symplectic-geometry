@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Cohomology.CrossProduct
+public import TauCeti.AlgebraicTopology.Cohomology.Cross.Product
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 

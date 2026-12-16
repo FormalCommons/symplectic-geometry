@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.HalfLine
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
+import TauCeti.Geometry.Manifold.Boundary.Interior
 
 /-!
 # Local orientations along a smooth collar

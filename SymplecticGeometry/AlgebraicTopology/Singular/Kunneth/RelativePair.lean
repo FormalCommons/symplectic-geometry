@@ -73,7 +73,7 @@ two private identities between the projections of tensor products are restated h
 as `TopCat.singularChainComplexπ_tensorHom_singularChainComplexπ_eq_comp` and
 `TopCat.singularChainComplexπ_tensorHom_id_comp_id_tensorHom_chainComplexMap`.
 `TopCat.alexanderWhitneyDiagonal_comp_tensorHom_fst_snd` is a step of the proof of
-`TauCeti.singularCross_eq_singularCup` (Tau Ceti, `Cohomology/CrossProduct.lean`), and the
+`TauCeti.singularCross_eq_singularCup` (Tau Ceti, `Cohomology/Cross/Product.lean`), and the
 descent of the homotopy adapts the use of `SSet.shuffleAlexanderWhitneyHomotopy` in
 `TauCeti.singularEilenbergZilberCohomologyIso_hom_singularCross` (same file) to relative chains.
 

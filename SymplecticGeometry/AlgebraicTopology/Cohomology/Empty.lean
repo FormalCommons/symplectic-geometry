@@ -15,8 +15,8 @@ import TauCeti.AlgebraicTopology.Cohomology.UniversalCoefficient.Field
 # The singular cohomology of an empty space
 
 The singular cohomology of an empty space has a single element in every degree, for any chain
-coefficients `R` and cochain values `M`: `TopCat.subsingleton_singularCohomology_of_isEmpty` is
-this as an instance, read off from Tau Ceti's `TauCeti.isZero_singularCohomology_of_isEmpty`.
+coefficients `R` and cochain values `M`: `TopCat.subsingleton_singularCohomology_degree_of_isEmpty`
+is this as an instance, read off from Tau Ceti's `TauCeti.isZero_singularCohomology_of_isEmpty`.
 Over a field, singular homology has the dimension of singular cohomology (Tau Ceti's
 `TopCat.finrank_singularCohomology`), so every Betti number of an empty space is `0`
 (`TauCeti.bettiNumber_eq_zero_of_isEmpty`), and so is its genus
@@ -41,7 +41,7 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C]
 
 /-- The singular cohomology `Hⁿ(X; R, M)` of an empty space `X` is a subsingleton, in every degree
 and for any coefficients. -/
-instance subsingleton_singularCohomology_of_isEmpty (X : TopCat.{w}) [IsEmpty X] (n : ℕ) :
+instance subsingleton_singularCohomology_degree_of_isEmpty (X : TopCat.{w}) [IsEmpty X] (n : ℕ) :
     Subsingleton (X.singularCohomology R k M n) :=
   ModuleCat.subsingleton_of_isZero (TauCeti.isZero_singularCohomology_of_isEmpty R k M X n)
 

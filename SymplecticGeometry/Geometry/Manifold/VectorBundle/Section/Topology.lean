@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.ContMDiffMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -18,9 +19,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 /-!
 # Sections as maps into the total space, and fibrewise maps of sections
 
-A `C^n` section `s` of a vector bundle `V` is also the `C^n` map `x ↦ ⟨x, s x⟩` into the total
-space (`ContMDiffSection.toContMDiffMap`). For a covering frame system, this map is continuous from
-Tau Ceti's frame topology on sections to the weak Whitney topology on `C^n` maps into the total
+A `C^n` section `s` of a vector bundle `V` is also the `C^n` map `x ↦ ⟨x, s x⟩` into the total space
+(Tau Ceti's `ContMDiffSection.toContMDiffMap`). For a covering frame system, this map is continuous
+from Tau Ceti's frame topology on sections to the weak Whitney topology on `C^n` maps into the total
 space (`ContMDiffSection.continuous_toContMDiffMap`). Read in a chart of the total space, which
 Mathlib builds from a trivialization, a section is the pair of a chart of the base, which does not
 depend on the section, and the coordinates of the section in that trivialization; these are
@@ -107,22 +108,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {V : M → Type*} [∀ x, TopologicalSpace (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] {n : ℕ∞ω}
 
-/-- A `C^n` section, as the `C^n` map `x ↦ ⟨x, s x⟩` from the base into the total space. -/
-def toContMDiffMap (s : Cₛ^n⟮I; F, V⟯) : C^n⟮I, M; I.prod 𝓘(𝕜, F), TotalSpace F V⟯ :=
-  ⟨fun x ↦ TotalSpace.mk' F x (s x), s.contMDiff⟩
-
-/-- The map of a section sends `x` to the point `s x` of the fibre over `x`. -/
-@[simp]
-theorem toContMDiffMap_apply (s : Cₛ^n⟮I; F, V⟯) (x : M) :
-    toContMDiffMap s x = TotalSpace.mk' F x (s x) :=
-  (rfl)
-
-/-- A section is determined by its map into the total space. -/
-theorem toContMDiffMap_injective :
-    Function.Injective (toContMDiffMap : Cₛ^n⟮I; F, V⟯ → C^n⟮I, M; I.prod 𝓘(𝕜, F), _⟯) :=
-  fun s t h ↦ ext fun x ↦ by
-    simpa using (TotalSpace.mk_inj (b := x)).mp (congrArg (· x) h)
-
 section Frames
 
 variable [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
@@ -147,9 +132,11 @@ private theorem iteratedFDerivWithin_extChartAt_toContMDiffMap (s : Cₛ^n⟮I; 
       fun v ↦ ((extChartAt I y.proj ∘ φ.symm) v, ((fun p ↦ (t ⟨p, s p⟩).2) ∘ φ.symm) v) := by
     filter_upwards [(continuousOn_extChartAt_symm (I := I) x w hw).eventually
       (t.open_baseSet.mem_nhds hS.1)] with v hv
-    exact Bundle.extChartAt_apply_of_mem_baseSet y (x := toContMDiffMap s (φ.symm v)) hv
+    simp only [Function.comp_apply, toContMDiffMap_apply]
+    exact Bundle.extChartAt_apply_of_mem_baseSet y
+      (x := TotalSpace.mk' F (φ.symm v) (s (φ.symm v))) hv
   have hsrc : toContMDiffMap s (φ.symm w) ∈ (extChartAt (I.prod 𝓘(𝕜, F)) y).source :=
-    (Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [extChartAt_source])
+    (Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [toContMDiffMap_apply, extChartAt_source])
   have hpair := ((toContMDiffMap s).contDiffWithinAt_extChartAt hw hsrc).congr_of_eventuallyEq
     hev.symm (hev.eq_of_nhdsWithin hw).symm
   rw [hev.iteratedFDerivWithin_eq (hev.eq_of_nhdsWithin hw)]
@@ -177,7 +164,7 @@ private theorem eventually_toContMDiffMap_mem (hcover : ∀ x, ∃ i, x ∈ U i)
   let _ := frameTopology (I := I) (n := n) e U hU
   set φ := extChartAt I x
   set t := trivializationAt F V y.proj
-  rw [Bundle.mem_extChartAt_source_iff, extChartAt_source] at h₀
+  rw [Bundle.mem_extChartAt_source_iff, extChartAt_source, toContMDiffMap_apply] at h₀
   have hφ := continuousOn_extChartAt_symm (I := I) x w hw
   have hS : ∀ᶠ q : Cₛ^n⟮I; F, V⟯ × E in 𝓝 s₀ ×ˢ 𝓝[φ.target] w,
       φ.symm q.2 ∈ t.baseSet ∧ φ.symm q.2 ∈ (chartAt H y.proj).source :=
@@ -206,7 +193,8 @@ private theorem eventually_toContMDiffMap_mem (hcover : ∀ x, ∃ i, x ∈ U i)
     _).comp (hA.prodMk_nhds hB)
   rw [iteratedFDerivWithin_extChartAt_toContMDiffMap s₀ x y hw h₀ m hm] at hW
   filter_upwards [hS, hT, hlim.eventually_mem hW] with q hq hqT hqW
-  refine ⟨(Bundle.mem_extChartAt_source_iff y _).mpr (by rwa [extChartAt_source]), ?_⟩
+  refine ⟨(Bundle.mem_extChartAt_source_iff y _).mpr
+    (by rwa [toContMDiffMap_apply, extChartAt_source]), ?_⟩
   rw [iteratedFDerivWithin_extChartAt_toContMDiffMap q.1 x y hqT hq m hm]
   exact hqW
 
