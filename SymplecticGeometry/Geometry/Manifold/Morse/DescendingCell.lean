@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+import TauCeti.Data.Matrix.DotProduct
 
 /-!
 # Descending cells of a Morse chart in normalized coordinates
@@ -125,8 +126,7 @@ variable [FiniteDimensional ℝ E]
 coordinates of the Morse chart. -/
 theorem norm_normalizedCoord_sq (v : E) :
     ‖φ.normalizedCoord v‖ ^ 2 = 2⁻¹ * ∑ i, φ.coord v i ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, dotProduct]
-  simp_rw [sq]
+  rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, Matrix.dotProduct_self_eq_sum_sq]
 
 /-- The normalized coordinates of index at least the Morse index vanish exactly when the
 coordinates of positive weight do. -/
