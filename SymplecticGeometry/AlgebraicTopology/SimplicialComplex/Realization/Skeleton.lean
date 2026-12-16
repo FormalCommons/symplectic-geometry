@@ -195,8 +195,7 @@ theorem exists_continuous_injective_range_eq_range_faceInclusion (σ : Face K)
 /-- A point of the realization whose support has at most one vertex is a vertex. -/
 theorem Realization.mem_range_vertex_of_card_support_le_one {x : Realization K}
     (hx : x.val.support.card ≤ 1) : x ∈ range (vertex K) := by
-  have hpos : x.val.support.Nonempty := K.isRelLowerSet_faces.prop_of_mem (support_mem K x)
-  obtain ⟨w, hw⟩ := Finset.card_eq_one.1 (le_antisymm hx hpos.card_pos)
+  obtain ⟨w, hw⟩ := Finset.card_eq_one.1 (le_antisymm hx (support_nonempty K x).card_pos)
   exact ⟨w, (Realization.eq_vertex_of_support_eq K x hw).symm⟩
 
 /-- The closed simplices of two distinct edges meet only at vertices. -/
