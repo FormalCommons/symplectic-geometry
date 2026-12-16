@@ -152,9 +152,9 @@ notes of the approving review of #2280.
    `Compatible.cayleyPath compatible_fubiniStudyForm hJ (1 - t)` runs from
    $J$ at $t=0$ to $i$ at $t=1$ inside $\mathcal J$ (`tames_cayleyPath`), and
    is $i$ at every time when $J=i$ (`cayleyPath_self`), as the review note
-   asks. Joint continuity in $(t,J)$ is that of
-   `Bundle.continuous_fiberwiseMap_cayleyPathFormula`, carried to the tangent
-   bundle as `AlmostComplex/Contractible.lean` does.
+   asks. Joint continuity in $(t,J)$ is Tau Ceti's
+   `continuous_cayleyPath_family_frameTopology`, as
+   `AlmostComplex/Contractible.lean` uses it.
 5. **$\sigma(J)$ is built without a complex atlas for $J$.** Tau Ceti's
    `TauCeti.RiemannSurface.biholomorphOfDegreeEqOne` would need $(S^2,J)$
    as a complex manifold, that is, a holomorphic atlas from isothermal

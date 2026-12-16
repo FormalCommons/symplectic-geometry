@@ -364,8 +364,8 @@ pullback as `mpullback I' I u ω.val`, and so does the rest of this design.
 ### `JHolomorphic/Energy/Surface.lean`
 
 It imports Tau Ceti's `Manifold/Energy/Surface.lean`, and
-`Energy/Density.lean`, `Manifold/AlmostComplex/TopForm.lean` and
-`Geometry/Manifold/MFDeriv/Constancy.lean`, and defines nothing.
+`Energy/Density.lean` and `Geometry/Manifold/MFDeriv/Constancy.lean`, and
+defines nothing.
 
 - `energyForm_apply_eq_energyDensity`: on a plane (`h2 : finrank ℝ E' = 2`),
   `ω.energyForm J j u c = ω.energyDensity J j (mfderiv I' I u c).toLinearMap`.
