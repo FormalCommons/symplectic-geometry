@@ -11,6 +11,7 @@ public import TauCeti.Analysis.InnerProductSpace.HodgeStar.AlternatingForm
 import SymplecticGeometry.Analysis.InnerProductSpace.HodgeStar.AlternatingForm
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Uncurry
+import TauCeti.Analysis.InnerProductSpace.HodgeStar.Kahler.AlternatingForm
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Derivation
 
 /-!
@@ -105,17 +106,17 @@ namespace TauCeti.AlmostComplexStructure
 
 variable (J : AlmostComplexStructure V)
 
-/-- The **Lefschetz operator** of an almost complex structure `J` on alternating forms: the wedge
+/-- The **Lefschetz operator** of an almost complex structure `J` on alternating forms, as a
+continuous linear map: Tau Ceti's `TauCeti.AlmostComplexStructure.formLefschetz`, the wedge
 `α ↦ α ∧ ω` with the Kähler form `ω`, the form of the Kähler two-vector `J.kahlerForm`. As `ω`
-has even degree, this is also `ω ∧ α` (`formLefschetzCLM_apply_apply`). Tau Ceti's
-`TauCeti.AlmostComplexStructure.formLefschetz` is the same map as a linear map of `k`-forms. -/
+has even degree, this is also `ω ∧ α` (`formLefschetzCLM_apply_apply`). -/
 def formLefschetzCLM {k : ℕ} : (V [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] V [⋀^Fin (k + 2)]→L[ℝ] ℝ :=
-  (pairedWedgeCLM (ContinuousLinearMap.mul ℝ ℝ)).flip (alternatingFormEquiv V 2 J.kahlerForm)
+  LinearMap.toContinuousLinearMap (J.formLefschetz k)
 
 /-- The Lefschetz operator is the wedge with the Kähler form. -/
 theorem formLefschetzCLM_apply {k : ℕ} (α : V [⋀^Fin k]→L[ℝ] ℝ) :
     J.formLefschetzCLM α = α.wedge (alternatingFormEquiv V 2 J.kahlerForm) := by
-  simp [formLefschetzCLM, wedge_def]
+  rw [formLefschetzCLM, LinearMap.coe_toContinuousLinearMap', formLefschetz_apply]
 
 /-- The Lefschetz operator is the wedge with the Kähler form on the left, up to the identification
 of the degrees `2 + k` and `k + 2`. -/

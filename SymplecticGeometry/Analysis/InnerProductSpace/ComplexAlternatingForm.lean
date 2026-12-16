@@ -22,7 +22,7 @@ imaginary parts `Re ω = Complex.reCLM.compContinuousAlternatingMap ω` and
 `⟨·, ·⟩ = TauCeti.alternatingFormInner V k` of real forms. This file adds lemmas about it that
 Tau Ceti does not have.
 
-The product is Hermitian (`SymplecticGeometry.isSymm_complexAlternatingFormInner`) and positive
+The product is Hermitian (`TauCeti.isSymm_complexAlternatingFormInner`) and positive
 on nonzero forms (`TauCeti.complexAlternatingFormInner_self_pos`), so Tau Ceti's
 `LinearMap.IsSymm.innerProductCore` turns it into an `InnerProductSpace.Core ℂ`. That structure is
 not an instance, and can be installed on a copy of `V [⋀^Fin k]→L[ℝ] ℂ` without clashing with the
@@ -30,15 +30,15 @@ operator norm of continuous alternating maps.
 
 ## Main results
 
-* `SymplecticGeometry.re_complexAlternatingFormInner`,
-  `SymplecticGeometry.im_complexAlternatingFormInner`: its real and imaginary parts.
-* `SymplecticGeometry.isSymm_complexAlternatingFormInner`: it is a Hermitian form.
-* `SymplecticGeometry.complexAlternatingFormInner_one_eq_conj`: in degree one,
+* `TauCeti.re_complexAlternatingFormInner`,
+  `TauCeti.im_complexAlternatingFormInner`: its real and imaginary parts.
+* `TauCeti.isSymm_complexAlternatingFormInner`: it is a Hermitian form.
+* `TauCeti.complexAlternatingFormInner_one_eq_conj`: in degree one,
   `⟪ω, f⟫ = conj (ω X - i ω Y)` for the vectors `X` and `Y` metrically dual to the real and
   imaginary parts of `f`.
-* `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul`: the Gram determinant
+* `TauCeti.complexAlternatingFormInner_wedgeMul_wedgeMul`: the Gram determinant
   for the Hermitian Gram product of wedges of complex `1`-forms, and
-  `SymplecticGeometry.complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal`: the wedges
+  `TauCeti.complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal`: the wedges
   `ω j ∧ ω k`, `j < k`, of an orthonormal family of complex `1`-forms are orthonormal.
 
 ## References
@@ -55,9 +55,9 @@ noncomputable section
 
 open ComplexConjugate
 
-namespace SymplecticGeometry
+namespace TauCeti
 
-open Complex TauCeti
+open Complex
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   {k : ℕ}
@@ -142,4 +142,4 @@ theorem complexAlternatingFormInner_wedgeMul_wedgeMul_of_orthonormal {ι : Type*
   simp only [Subtype.mk.injEq, Prod.mk.injEq]
   split_ifs <;> simp_all
 
-end SymplecticGeometry
+end TauCeti
