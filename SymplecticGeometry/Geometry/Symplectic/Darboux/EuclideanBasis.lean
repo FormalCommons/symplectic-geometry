@@ -45,7 +45,7 @@ theorem isComplexLinearMap_darbouxBasisEquiv {J : TauCeti.AlmostComplexStructure
       (TauCeti.AlmostComplexStructure.product _).toLinearMap ∘ₗ
         b.darbouxBasisEquiv.toLinearMap := by
     refine b.ext fun ⟨k, i⟩ ↦ ?_
-    have hJ₁ : J (b (k, 1)) = -b (k, 0) := by rw [hbJ, J.apply_apply]
+    have hJ₁ : J (b (k, 1)) = -b (k, 0) := J.apply_eq_neg_of_apply_eq (hbJ k).symm
     fin_cases i
     · simp [← hbJ]
     · simp [hJ₁]

@@ -549,8 +549,10 @@ theorem eq_of_apply_eq_of_mem_positiveOrthogonalComplexStructures
   rcases (abs_eq zero_le_one).1 hc with hc | hc
   · refine AlmostComplexStructure.toLinearMap_injective (e.toBasis.ext fun i ↦ ?_)
     rw [hc, one_smul] at hv
-    have h3 : J (e 3) = J' (e 3) := by rw [← h2, J.apply_apply, h2, ← hv, J'.apply_apply]
-    have h1 : J (e 1) = J' (e 1) := by rw [← h0, J.apply_apply, h0, ← h0', J'.apply_apply]
+    have h3 : J (e 3) = J' (e 3) :=
+      (J.apply_eq_neg_of_apply_eq h2).trans (J'.apply_eq_neg_of_apply_eq hv).symm
+    have h1 : J (e 1) = J' (e 1) :=
+      (J.apply_eq_neg_of_apply_eq h0).trans (J'.apply_eq_neg_of_apply_eq h0').symm
     fin_cases i
     · exact h0.trans h0'.symm
     · exact h1
