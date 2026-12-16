@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Algebra.Field.Defs
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 import TauCeti.Algebra.Order.Floor.Semifield
 
 /-!
@@ -17,8 +16,9 @@ import TauCeti.Algebra.Order.Floor.Semifield
 
 A supplement to `Mathlib.Algebra.Order.Floor.Semiring`: in a linearly ordered field with a floor,
 the closed intervals `[a + j h, a + (j + 1) h]`, `j < N`, of the mesh of step `h > 0` cover
-`[a, a + N h]` (`SymplecticGeometry.exists_lt_mem_Icc_add_mul`). Left of `a + N h`, a point lies
-in the cell of index `⌊(x - a) / h⌋₊`; the right end lies in the last cell. For `a < b`, `[a, b]`
+`[a, a + N h]` (`SymplecticGeometry.exists_lt_mem_Icc_add_mul`): this is Tau Ceti's
+`TauCeti.mem_Icc_min_sub_one_natFloor_div`, applied to `x - a` on `[0, N h]` with `N` cells, and
+the cell has index `min (N - 1) ⌊(x - a) / h⌋₊`. For `a < b`, `[a, b]`
 has such a mesh with cells as small as wanted (`SymplecticGeometry.exists_mesh_Icc`).
 Its number of cells and its step come from Tau Ceti's `TauCeti.exists_eq_natCast_mul_of_pos`,
 which writes `(b - a) / h₀` as `N τ` with `0 < τ < 1`.
@@ -35,14 +35,12 @@ open Set
 theorem exists_lt_mem_Icc_add_mul {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     [FloorSemiring K] {a h x : K} {N : ℕ} (hh : 0 < h) (hN : 0 < N)
     (hx : x ∈ Icc a (a + N * h)) : ∃ j < N, x ∈ Icc (a + j * h) (a + (j + 1) * h) := by
-  rcases hx.2.lt_or_eq with hlt | heq
-  · have hx₀ : 0 ≤ (x - a) / h := div_nonneg (by linarith [hx.1]) hh.le
-    refine ⟨⌊(x - a) / h⌋₊, (Nat.floor_lt hx₀).2 ((div_lt_iff₀ hh).2 (by linarith)), ?_, ?_⟩
-    · linarith [(le_div_iff₀ hh).1 (Nat.floor_le hx₀)]
-    · linarith [(div_lt_iff₀ hh).1 (Nat.lt_floor_add_one ((x - a) / h))]
-  · refine ⟨N - 1, Nat.sub_lt hN one_pos, ?_⟩
-    rw [Nat.cast_pred hN, heq]
-    exact ⟨by nlinarith, le_of_eq (by ring)⟩
+  have hxa := TauCeti.mem_Icc_min_sub_one_natFloor_div
+    (mul_nonneg (Nat.cast_nonneg N) hh.le) hN (x := x - a)
+    ⟨sub_nonneg.2 hx.1, sub_le_iff_le_add'.2 hx.2⟩
+  rw [mul_div_cancel_left₀ h (Nat.cast_ne_zero.2 hN.ne')] at hxa
+  exact ⟨_, (min_le_left _ _).trans_lt (Nat.sub_lt hN one_pos),
+    by linarith [hxa.1], by linarith [hxa.2]⟩
 
 /-- For `a < b` and `h₀ > 0`, `[a, b]` has a uniform mesh of `N > 0` cells of size `h < h₀`,
 `N h = b - a`, with a sequence `t` that runs through its points, `t i = a + i h` for `i ≤ N`,

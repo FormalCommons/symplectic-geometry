@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.Topology.MetricSpace.Isometry
+import TauCeti.Data.Fin.Tuple.Basic
 
 /-!
 # The sup norm on a finite product: lower bounds, one index, concatenation
@@ -54,9 +55,6 @@ theorem Fin.dist_append {α : Type*} [PseudoMetricSpace α] {m n : ℕ} (x x' : 
 /-- The sup norm of the concatenation of two tuples is the larger of their sup norms. -/
 theorem Fin.norm_append {α : Type*} [SeminormedAddGroup α] {m n : ℕ} (x : Fin m → α)
     (y : Fin n → α) : ‖Fin.append x y‖ = max ‖x‖ ‖y‖ := by
-  have h0 : Fin.append (0 : Fin m → α) (0 : Fin n → α) = 0 := by
-    ext i
-    induction i using Fin.addCases <;> simp
-  simpa [h0] using Fin.dist_append x 0 y 0
+  simpa using Fin.dist_append x 0 y 0
 
 end
