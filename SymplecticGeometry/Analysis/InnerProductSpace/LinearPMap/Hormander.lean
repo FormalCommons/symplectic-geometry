@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 import TauCeti.Analysis.InnerProductSpace.WeakSolution
+import TauCeti.LinearAlgebra.LinearPMap.Basic
 
 /-!
 # Solving `T u = g` from an estimate for the adjoint
@@ -101,13 +102,9 @@ theorem exists_apply_eq_of_norm_inner_le_mul_norm_adjoint_of_mem (hT : T.IsClose
   have hker : (f : F) - V.starProjection f ∈ T†.ker := by
     rw [← orthogonal_range_eq_ker_adjoint hd]
     exact Submodule.orthogonal_le hV (V.sub_starProjection_mem_orthogonal _)
-  let f₁ : T†.domain := ⟨V.starProjection f, by
-    simpa using T†.domain.sub_mem f.property (T†.ker_le_domain hker)⟩
-  have hf : T† f = T† f₁ := by
-    obtain ⟨y, hy, hy0⟩ := mem_ker_iff.mp hker
-    rw [← sub_eq_zero, ← map_sub, show f - f₁ = y from Subtype.ext (by simpa [f₁] using hy), hy0]
-  rw [← V.inner_orthogonalProjectionOnto_eq_of_mem_left ⟨g, hg⟩ f, hf]
-  exact h f₁ (V.starProjection_apply_mem _)
+  obtain ⟨hf₁, hf⟩ := exists_apply_eq_of_sub_mem_ker f.property hker
+  rw [← V.inner_orthogonalProjectionOnto_eq_of_mem_left ⟨g, hg⟩ f, ← hf]
+  exact h ⟨_, hf₁⟩ (V.starProjection_apply_mem _)
 
 end LinearPMap
 
