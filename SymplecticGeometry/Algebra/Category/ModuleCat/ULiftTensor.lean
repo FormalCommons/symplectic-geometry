@@ -95,6 +95,7 @@ instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
 
 /-- The inverse `a ↦ 1 ⊗ a` of the multiplication of `ULift R` is cocommutative: followed by the
 braiding it is unchanged. -/
+@[reassoc (attr := simp)]
 theorem uliftTensorSelfIso_inv_braiding :
     (uliftTensorSelfIso R).inv ≫ (β_ _ _).hom = (uliftTensorSelfIso R).inv := by
   rw [Iso.inv_comp_eq, Iso.eq_comp_inv, ← mul_ulift, IsCommMonObj.mul_comm]
