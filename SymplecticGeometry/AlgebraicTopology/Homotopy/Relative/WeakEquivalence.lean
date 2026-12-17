@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Homotopy.Relative.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.AlgebraicTopology.Homotopy.Relative.Deformation
 
 /-!
@@ -142,7 +143,7 @@ theorem isWeakHomotopyEquivalence_inclusion_iff_subtypeVal {S W : Set X} (h : S 
       (subtypeVal (Subtype.val ⁻¹' S : Set W)).IsWeakHomotopyEquivalence := by
   rw [← isWeakHomotopyEquivalence_inclusion_preimage_val_iff subset_rfl h]
   let e : (Subtype.val ⁻¹' W : Set W) ≃ₜ W :=
-    (Homeomorph.setCongr (Subtype.coe_preimage_self W)).trans (Homeomorph.Set.univ W)
+    Homeomorph.subtypeUnivEquiv fun x ↦ x.property
   rw [← e.toHomotopyEquiv.isWeakHomotopyEquivalence.postcomp_iff]
   rfl
 

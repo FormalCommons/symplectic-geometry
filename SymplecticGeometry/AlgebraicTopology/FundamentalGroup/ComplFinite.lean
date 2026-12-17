@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.FundamentalGroup.ComplSingleton
 import Mathlib.Geometry.Manifold.HasGroupoid
 import SymplecticGeometry.Topology.Homeomorph.SubtypeCompl
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -58,8 +59,8 @@ theorem fundamentalGroup_map_subtypeVal_compl_bijective_of_finite [ConnectedSpac
     Function.Bijective (FundamentalGroup.map (ContinuousMap.subtypeVal (Sᶜ : Set X)) x) := by
   induction S, hS using Set.Finite.induction_on with
   | empty =>
-    exact ((Homeomorph.setCongr (compl_empty : (∅ : Set X)ᶜ = univ)).trans
-      (Homeomorph.Set.univ X)).toHomotopyEquiv.fundamentalGroup_map_bijective x
+    let e : ((∅ : Set X)ᶜ : Set X) ≃ₜ X := Homeomorph.subtypeUnivEquiv fun x ↦ notMem_empty x
+    exact e.toHomotopyEquiv.fundamentalGroup_map_bijective x
   | @insert a s ha hs ih =>
     -- The open set `U = X \ s` is a connected space charted on `E`, and removing `a` from it
     -- gives a space homeomorphic to `X \ insert a s`.
@@ -97,8 +98,8 @@ theorem simplyConnectedSpace_compl_iff_of_finite (h : 2 < Module.rank ℝ E) {S 
     (hS : S.Finite) : SimplyConnectedSpace (Sᶜ : Set X) ↔ SimplyConnectedSpace X := by
   induction S, hS using Set.Finite.induction_on with
   | empty =>
-    exact ((Homeomorph.setCongr (compl_empty : (∅ : Set X)ᶜ = univ)).trans
-      (Homeomorph.Set.univ X)).toHomotopyEquiv.simplyConnectedSpace_iff
+    let e : ((∅ : Set X)ᶜ : Set X) ≃ₜ X := Homeomorph.subtypeUnivEquiv fun x ↦ notMem_empty x
+    exact e.toHomotopyEquiv.simplyConnectedSpace_iff
   | @insert a s ha hs ih =>
     -- Removing `a` from the open set `U = X \ s` gives a space homeomorphic to
     -- `X \ insert a s`.
