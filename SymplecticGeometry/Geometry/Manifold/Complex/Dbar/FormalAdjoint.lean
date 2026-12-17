@@ -759,7 +759,7 @@ theorem delBar_val_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h 
       exact Filter.EventuallyEq.dbarRoughForm_eq J (hh'h.mono fun y hy ↦ by simp only [hy])
     have key := J.delBar_wedgeWith (μ := ContinuousLinearMap.mul ℝ ℂ)
       (fun c a b ↦ by simp [mul_assoc]) (fun c a b ↦ by simp [mul_left_comm]) φ f
-    rw [J.delBar_congr_of_eventuallyEq hgG]
+    rw [Filter.EventuallyEq.delBar_eq J hgG]
     refine ContinuousAlternatingMap.ext fun v ↦ ?_
     refine (congrArg (fun (η : SmoothForm I M ℂ (0 + 1 + 1)) ↦ η.val x v) key).trans ?_
     simp only [pow_zero, one_smul, Submodule.coe_add, Pi.add_apply,
