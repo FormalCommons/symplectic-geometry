@@ -6,34 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Matrix.Exponential.Log
-import TauCeti.Geometry.Lie.Exponential.OneParameter
 
 /-!
-# Smoothness of real powers in the exponent
+# Smoothness of real powers in the base and the exponent
 
 For a strictly positive element `a` of a complete normed `ℝ`-algebra with a continuous functional
-calculus, Tau Ceti's `CFC.rpow_eq_exp_smul_log` writes `a ^ t` as `exp (t • log a)`. Since the
-exponential curve `t ↦ exp (t • x)` is analytic (`TauCeti.contDiff_exp_smul`), `t ↦ a ^ t` is
-`C^k` for every `k : ℕ∞ω`. This complements Tau Ceti's `CFC.contDiffOn_rpow`, which is
-smoothness in the base for a fixed exponent, and `Matrix.PosDef.continuous_const_rpow`, which is
-continuity in the exponent for matrices.
-
-For a positive definite real or complex matrix `P`, under the operator norm
-`Matrix.Norms.L2Operator`, `CFC.contDiff_const_rpow` applies with
-`Matrix.PosDef.isStrictlyPositive`.
-
-The same identity, with Tau Ceti's smoothness of the logarithm `CFC.contDiffOn_log`, gives
-smoothness in the base and the exponent together, provided the derivative of the exponential is
-invertible at every self-adjoint element, as it is for matrices
-(`Matrix.IsHermitian.isUnit_expFDeriv`). This is the smooth counterpart of Tau Ceti's joint
-continuity `CFC.continuousOn_rpow_prod`, and its proof follows Tau Ceti's
-`Matrix.GeneralLinearGroup.contMDiff_polarDeformation`, which runs the same argument for the
-positive polar factor of an invertible matrix.
+calculus, Tau Ceti's `CFC.rpow_eq_exp_smul_log` writes `a ^ s` as `exp (s • log a)`. With Tau
+Ceti's smoothness of the logarithm `CFC.contDiffOn_log`, this gives smoothness of `(a, s) ↦ a ^ s`
+in the base and the exponent together, provided the derivative of the exponential is invertible
+at every self-adjoint element, as it is for matrices (`Matrix.IsHermitian.isUnit_expFDeriv`). This
+is the smooth counterpart of Tau Ceti's joint continuity `CFC.continuousOn_rpow_prod`, and its
+proof follows Tau Ceti's `Matrix.GeneralLinearGroup.contMDiff_polarDeformation`, which runs the
+same argument for the positive polar factor of an invertible matrix.
 
 ## Main results
 
-* `CFC.contDiff_const_rpow`: for strictly positive `a`, the map `t ↦ a ^ t` is `C^k` for every
-  `k : ℕ∞ω`.
 * `CFC.contDiffOn_rpow_prod`: if the derivative of the exponential is invertible at every
   self-adjoint element, then `(a, s) ↦ a ^ s` is `C^k` on the pairs with `a` strictly positive.
 * `Matrix.contDiff_rpow_of_posDef`: for a `C^k` family `M` of positive definite real matrices and
@@ -46,21 +33,6 @@ open NormedSpace
 open scoped ContDiff
 
 namespace CFC
-
-section Exponent
-
-variable {A : Type*} [NormedRing A] [StarRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
-  [ContinuousFunctionalCalculus ℝ A IsSelfAdjoint] [PartialOrder A] [StarOrderedRing A]
-  [NonnegSpectrumClass ℝ A]
-
-/-- For a strictly positive element `a`, the real power `t ↦ a ^ t` is `C^k` in the exponent, for
-every `k : ℕ∞ω`, the analytic case included. -/
-theorem contDiff_const_rpow {a : A} (ha : IsStrictlyPositive a) {k : ℕ∞ω} :
-    ContDiff ℝ k fun t : ℝ ↦ a ^ t := by
-  simp_rw [rpow_eq_exp_smul_log a _ ha]
-  exact (TauCeti.contDiff_exp_smul _).of_le le_top
-
-end Exponent
 
 section Joint
 
