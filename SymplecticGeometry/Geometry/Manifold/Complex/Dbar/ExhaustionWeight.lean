@@ -153,7 +153,7 @@ theorem exists_pos_forall_mul_le_re_manifoldLeviForm_comp_neg_log_sub {L W : Set
   have hpos : 0 < c - ρ x := sub_pos.2 hxc
   have hf : ContDiffAt ℝ 2 f (ρ x) := Real.contDiffAt_neg_log_sub hxc
   have hf₂ : 0 ≤ iteratedDeriv 2 f (ρ x) := by
-    rw [Real.iteratedDeriv_two_neg_log_sub hxc]
+    rw [Real.iteratedDeriv_two_neg_log_sub]
     positivity
   -- `h'' ≥ 0` by convexity.
   have hh₂ : 0 ≤ iteratedDeriv 2 h (-Real.log (c - ρ x)) := by

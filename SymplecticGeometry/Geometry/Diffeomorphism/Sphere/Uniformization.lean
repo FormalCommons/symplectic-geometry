@@ -446,9 +446,9 @@ theorem eq_uniformizingDiffeomorph_iff (J : 𝒥)
   have hσinf : σ.symm ∞ = (∞ : OnePoint ℂ) := σ.symm_apply_eq.2 (by simp [hσ])
   -- `φ ∘ σ⁻¹` pulls `i` back to itself, so it is a Möbius transformation `g`.
   obtain ⟨g, hg⟩ := (pullback_ofComplexManifold_onePoint_eq_self_iff (φ := σ.symm.trans φ)).1 <| by
-    rw [SmoothAlmostComplexStructure.pullback_trans, hJ,
-      SmoothAlmostComplexStructure.pullback_symm_eq_iff]
-    exact pullback_uniformizingDiffeomorph J
+    rw [SmoothAlmostComplexStructure.pullback_trans, hJ]
+    exact SmoothAlmostComplexStructure.pullback_symm_eq_of_pullback_eq
+      (pullback_uniformizingDiffeomorph J)
   have hg' (x : OnePoint ℂ) : φ (σ.symm x) = g • x := by
     rw [← mobiusHom_apply, ← hg, Diffeomorph.coe_trans, Function.comp_apply]
   -- As `g` fixes `0`, `1` and `∞`, it acts as the identity.

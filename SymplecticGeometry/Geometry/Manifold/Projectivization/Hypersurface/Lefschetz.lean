@@ -5,11 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Veronese
-public import TauCeti.Geometry.Manifold.Projectivization.Lefschetz
+public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
+public import SymplecticGeometry.LinearAlgebra.Projectivization.ZeroLocus
+public import TauCeti.Geometry.Manifold.Projectivization.HypersurfaceSection
 import SymplecticGeometry.AlgebraicTopology.Singular.HomologyMap
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The Lefschetz hyperplane theorems for smooth projective hypersurfaces
@@ -20,13 +22,15 @@ surjection for `k = n`, and isomorphisms on singular homology `H_k(X; R) → H_k
 `k < n`, with coefficients in any object `R` of an abelian category with coproducts. Hence `X` is
 connected for `n ≠ 0` and simply connected for `2 ≤ n`.
 
-These are Tau Ceti's Lefschetz theorems (`TauCeti.bijective_homotopyGroupMap_notMem_affineOpen`,
-`TauCeti.surjective_homotopyGroupMap_notMem_affineOpen`,
-`TauCeti.isIso_homologyMap_notMem_affineOpen`), applied to the hyperplane section `X` of its
-image `Y` under the Veronese embedding as set up in `Hypersurface/Veronese.lean`
-(`SmoothProjectiveHypersurface.exists_homotopyEquiv_nhds` and the manifold structure on the
-affine part of `Y`), and carried back to `X ⊆ ℂℙⁿ⁺¹` along the
-homeomorphisms `veroneseHyperplaneHomeomorph` and `veroneseHomeomorph`.
+These are Tau Ceti's Lefschetz theorems for a transverse hypersurface section
+(`TauCeti.exists_joined_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.bijective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.surjective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.isIso_homologyMap_complexProjectiveZeroLocus_hypersurface`), applied to the zero locus
+of the empty family of polynomials, which is all of `ℂℙⁿ⁺¹`, cut by the hypersurface
+`{X.poly = 0}`. They are carried to the inclusion `X → ℂℙⁿ⁺¹` along the homeomorphisms
+`SmoothProjectiveHypersurface.homeomorphSection` and
+`TauCeti.complexProjectiveZeroLocusHomeomorphOfIsEmpty`.
 
 ## Main results
 
@@ -55,15 +59,52 @@ namespace SmoothProjectiveHypersurface
 
 variable {n d : ℕ} (X : SmoothProjectiveHypersurface n d)
 
-/-- The square relating the inclusion of `X` into `ℂℙⁿ⁺¹` to the inclusion of the hyperplane
-section `Y ∩ {x₀ = 0}` into the Veronese image `Y`. -/
-theorem veroneseHomeomorph_comp_subtypeVal [NeZero d] :
-    X.veroneseHomeomorph.toContinuousMap.comp
+/-- A smooth hypersurface `X` is homeomorphic to the section of the zero locus of the empty
+family, which is all of `ℂℙⁿ⁺¹`, by the hypersurface `{X.poly = 0}`. -/
+noncomputable def homeomorphSection :
+    X ≃ₜ (Subtype.val ⁻¹' complexProjectiveZeroLocus fun _ : Unit ↦ X.poly :
+      Set (complexProjectiveZeroLocus (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ))) :=
+  (Homeomorph.setCongr X.carrier_def).trans (Homeomorph.Set.preimageVal (by simp)).symm
+
+@[simp]
+theorem coe_homeomorphSection_apply (x : X) :
+    ((X.homeomorphSection x : complexProjectiveZeroLocus
+      (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ)) : ℙ ℂ (Fin (n + 2) → ℂ)) = x := by
+  simp [homeomorphSection]
+
+@[simp]
+theorem coe_homeomorphSection_symm_apply
+    (x : (Subtype.val ⁻¹' complexProjectiveZeroLocus fun _ : Unit ↦ X.poly :
+      Set (complexProjectiveZeroLocus (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ)))) :
+    (X.homeomorphSection.symm x : ℙ ℂ (Fin (n + 2) → ℂ)) = x := by
+  simp [homeomorphSection]
+
+/-- The square relating the inclusion of `X` into `ℂℙⁿ⁺¹` to the inclusion of the hypersurface
+section into the zero locus of the empty family. -/
+theorem complexProjectiveZeroLocusHomeomorphOfIsEmpty_symm_comp_subtypeVal :
+    (complexProjectiveZeroLocusHomeomorphOfIsEmpty
+        (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ)).symm.toContinuousMap.comp
         (ContinuousMap.subtypeVal X.carrier) =
-      (ContinuousMap.subtypeVal {y : X.veroneseImage |
-        (y : ℙ ℂ (Fin (veroneseDim (n + 2) d - 1 + 1) → ℂ)) ∉ affineOpen 0}).comp
-        X.veroneseHyperplaneHomeomorph.toContinuousMap :=
-  ContinuousMap.ext fun _ ↦ by simp
+      (ContinuousMap.subtypeVal
+        (Subtype.val ⁻¹' complexProjectiveZeroLocus fun _ : Unit ↦ X.poly :
+          Set (complexProjectiveZeroLocus
+            (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ)))).comp
+        X.homeomorphSection.toContinuousMap :=
+  ContinuousMap.ext fun _ ↦ Subtype.ext (by simp)
+
+/-- The cone Jacobian of the empty family enlarged by the polynomial of `X` is surjective at
+every point of its zero locus: the hypersurface `{X.poly = 0}` is transverse to `ℂℙⁿ⁺¹`. -/
+theorem surjective_jacobiMatrixAt_sumElim :
+    ∀ L ∈ complexProjectiveZeroLocus
+        (Sum.elim (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ) fun _ : Unit ↦ X.poly),
+      Surjective (jacobiMatrixAt
+        (Sum.elim (Empty.elim : Empty → MvPolynomial (Fin (n + 2)) ℂ) fun _ : Unit ↦ X.poly)
+          L.rep).mulVec :=
+  fun L hL ↦
+    letI : Unique (Empty ⊕ Unit) := { default := .inr (), uniq := by rintro (⟨⟨⟩⟩ | ⟨⟨⟩⟩); rfl }
+    mulVec_surjective_jacobiMatrixAt_iff_exists_eval_pderiv_ne_zero.2
+      (X.smooth L (mem_complexProjectiveZeroLocus.2 fun _ v hv ↦
+        mem_complexProjectiveZeroLocus.1 hL (.inr ()) v hv))
 
 /-- **The Lefschetz hyperplane theorem in homotopy, for hypersurfaces.** For `d ≠ 0`, the
 inclusion of a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` is `n`-connected: it induces injections
@@ -71,27 +112,21 @@ inclusion of a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` is `n`-connected: it i
 joined to a point of `X`. -/
 theorem isNConnected_subtypeVal (hd : d ≠ 0) :
     (ContinuousMap.subtypeVal X.carrier).IsNConnected n := by
-  have : NeZero d := ⟨hd⟩
-  obtain ⟨W, hAW, hW_nhds, e, he⟩ := X.exists_homotopyEquiv_nhds
-  have hW : (ContinuousMap.inclusion hAW).IsWeakHomotopyEquivalence :=
-    he ▸ e.isWeakHomotopyEquivalence
-  rw [← X.veroneseHyperplaneHomeomorph.isWeakHomotopyEquivalence.isNConnected_iff_of_comp_eq
-    X.veroneseHomeomorph.isWeakHomotopyEquivalence X.veroneseHomeomorph_comp_subtypeVal]
+  rw [← X.homeomorphSection.isWeakHomotopyEquivalence.isNConnected_iff_of_comp_eq
+    (complexProjectiveZeroLocusHomeomorphOfIsEmpty _).symm.isWeakHomotopyEquivalence
+    X.complexProjectiveZeroLocusHomeomorphOfIsEmpty_symm_comp_subtypeVal]
   refine ⟨fun y ↦ ?_, fun k hk a ↦ ?_, fun k hk a ↦ ?_⟩
-  · -- `Y` is path-connected, as `ℂℙⁿ⁺¹` is, and the hyperplane section is not empty.
-    obtain ⟨x⟩ := X.nonempty hd
-    refine ⟨X.veroneseHyperplaneHomeomorph x, ?_⟩
-    have h := (PathConnectedSpace.joined (x : ℙ ℂ (Fin (n + 2) → ℂ))
-      (X.veroneseHomeomorph.symm y)).map X.veroneseHomeomorph.continuous
-    simpa using h
-  · exact (bijective_homotopyGroupMap_notMem_affineOpen X.isClosed_veroneseImage 0
-      X.veroneseAffine_def.symm (X.contMDiff_coe_veroneseAffine _)
-      X.injective_mfderiv_coe_veroneseAffine hW hW_nhds
-      (by simpa [Module.finrank_fin_fun] using hk) a).injective
-  · exact surjective_homotopyGroupMap_notMem_affineOpen X.isClosed_veroneseImage 0
-      X.veroneseAffine_def.symm (X.contMDiff_coe_veroneseAffine _)
-      X.injective_mfderiv_coe_veroneseAffine hW hW_nhds
-      (by simpa [Module.finrank_fin_fun, Nat.lt_succ_iff] using hk) a
+  · exact exists_joined_complexProjectiveZeroLocus_hypersurface (d := Empty.elim) isEmptyElim
+      X.isHomogeneous hd (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
+      X.surjective_jacobiMatrixAt_sumElim (by simp) y
+  · exact (bijective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
+      isEmptyElim X.isHomogeneous hd
+      (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
+      X.surjective_jacobiMatrixAt_sumElim (by simpa using hk) a).injective
+  · exact surjective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
+      isEmptyElim X.isHomogeneous hd
+      (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
+      X.surjective_jacobiMatrixAt_sumElim (by simpa [Nat.lt_succ_iff] using hk) a
 
 /-- For `d ≠ 0`, the inclusion of a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` induces a bijection
 `π_k(X, x) → π_k(ℂℙⁿ⁺¹, x)` for `k < n`, at every point `x` of `X`. Here `π_k` is indexed by
@@ -111,19 +146,14 @@ theorem isIso_homologyMap_subtypeVal (hd : d ≠ 0) {C : Type*} [Category* C] [A
     [HasCoproducts.{0} C] (R : C) {k : ℕ} (hk : k < n) :
     IsIso (SSet.homologyMap (TopCat.toSSet.map
       (TopCat.ofHom (ContinuousMap.subtypeVal X.carrier))) R k) := by
-  have : NeZero d := ⟨hd⟩
-  obtain ⟨W, hAW, hW_nhds, e, he⟩ := X.exists_homotopyEquiv_nhds
-  have hW : IsIso (SSet.homologyMap (TopCat.toSSet.map
-      (TopCat.ofHom (ContinuousMap.inclusion hAW))) R k) :=
-    he ▸ e.isIso_homologyMap R k
-  have hj := isIso_homologyMap_notMem_affineOpen X.isClosed_veroneseImage 0
-    X.veroneseAffine_def.symm (X.contMDiff_coe_veroneseAffine _)
-    X.injective_mfderiv_coe_veroneseAffine R hW hW_nhds
-    (by simpa [Module.finrank_fin_fun] using hk)
+  have hj := isIso_homologyMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
+    isEmptyElim X.isHomogeneous hd
+    (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
+    X.surjective_jacobiMatrixAt_sumElim R (k := k) (by simpa using hk)
   exact (ContinuousMap.isIso_homologyMap_iff_of_comp_eq R k
-    (X.veroneseHyperplaneHomeomorph.toHomotopyEquiv.isIso_homologyMap R k)
-    (X.veroneseHomeomorph.toHomotopyEquiv.isIso_homologyMap R k)
-    X.veroneseHomeomorph_comp_subtypeVal).1 hj
+    (X.homeomorphSection.toHomotopyEquiv.isIso_homologyMap R k)
+    ((complexProjectiveZeroLocusHomeomorphOfIsEmpty _).symm.toHomotopyEquiv.isIso_homologyMap R k)
+    X.complexProjectiveZeroLocusHomeomorphOfIsEmpty_symm_comp_subtypeVal).1 hj
 
 /-- For `d ≠ 0` and `n ≠ 0`, a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` is path-connected. -/
 theorem pathConnectedSpace (hd : d ≠ 0) (hn : n ≠ 0) : PathConnectedSpace X :=

@@ -205,11 +205,9 @@ Further choices of this design:
 | File | Contents |
 |---|---|
 | `AlgebraicTopology/Singular/NDRPair.lean` | the homological shrinking lemma for the subset of an NDR pair |
-| `Analysis/CStarAlgebra/Exponential.lean` | smoothness of `t ↦ selfAdjoint.expUnitary (t • a)` (named like Mathlib's file) |
 | `Analysis/Matrix/SymplecticGroup/Connected.lean` | smooth paths in `Matrix.symplecticGroup` (named like Tau Ceti's file) |
-| `LinearAlgebra/Symplectic/Standard/Frame.lean` | smooth paths of frames trivializing a path of forms on `StdSpace ι`, from the identity to a given frame (step 1 of `Ball/Isotopy.lean` for radius `0`) |
 | `Analysis/Matrix/L2OpNorm.lean` | `ContDiff` of matrix-valued maps under the ℓ² operator norm, entrywise and against the entrywise norm (named like Tau Ceti's `Analysis/Matrix/L2OpNorm.lean`) |
-| `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean` | smoothness of `t ↦ a ^ t` for strictly positive `a` (named like Tau Ceti's file) |
+| `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean` | joint smoothness of `(a, s) ↦ a ^ s` on strictly positive `a`, and of `x ↦ M x ^ f x` for positive definite real matrices (named like Tau Ceti's file) |
 | `Geometry/Manifold/SmoothEmbedding/Neighborhood.lean` | embeddings near a compact set, uniformly in a compact parameter |
 | `Geometry/Manifold/SmoothIsotopy/Extension.lean` | time extension of an isotopy past its ends (named like Tau Ceti's file) |
 | `Geometry/Symplectic/IsotopyExtension/Velocity.lean` | velocity forms (`SmoothIsotopy.IsSymplectic` is in `Geometry/Manifold/SmoothIsotopy/IsSymplectic.lean`), their closedness, the link with `HasHamiltonian` |
@@ -241,10 +239,6 @@ by #551 (see *What the part uses*). Where a Tau Ceti file has the same
 name (`Extension.lean`, `Connected.lean`, `Poincare.lean`), the two merge upstream, as
 `DESIGN.md`'s *Principles* allow. No folder of this part has the name of a
 Tau Ceti file.
-
-`Standard/Frame.lean` is a file of this part in the folder of *Standard
-model*: its statement is linear algebra on `StdSpace` with `stdForm`, and it
-sits beside the matrix dictionary `Standard/Matrix.lean` that its proof uses.
 
 ### `AlgebraicTopology/Singular/NDRPair.lean`
 
@@ -278,26 +272,15 @@ theorem Matrix.exists_contDiff_path_symplecticGroup {n : Type*} [Fintype n] [Dec
 ```
 
 Tau Ceti's `Matrix.isPathConnected_symplecticGroup` gives only continuous
-paths, and the frames along a path of centres must be smooth. The route
-reduces to `A = 1` by left multiplication. It then writes `B` as its unitary
-factor times its positive factor (`Units.polarUnitary`,
-`SymplecticGroup.polarUnitary_mem`). The unitary factor is the realification
-of `exp (I • H)` for a Hermitian `H` (`Matrix.UnitaryGroup.exists_expUnitary_eq`),
-joined to `1` by `t ↦ realify (exp (t • I • H))`. The positive factor `P` is
-joined to `1` by `t ↦ P ^ t`, which is symplectic by
-`SymplecticGroup.rpow_mem`. The issue checks how Mathlib's continuous
-functional calculus gives smoothness in `t`, for instance by writing `P ^ t`
-as `exp (t • log P)`. Smoothness is stated for the entrywise norm
-`Matrix.Norms.Elementwise`, as for the frames of *Maslov index*. Expected
-size: 150 lines.
-
-The general steps of the proof are public lemmas in files of their own
-topics: `CFC.contDiff_const_rpow`
-(`Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean`),
-`selfAdjoint.contDiff_expUnitary_smul` (`Analysis/CStarAlgebra/Exponential.lean`),
-both files of this part, `Matrix.realifyCLM`, which `Connected.lean` imports from
-`Topology/Algebra/Matrix/Realify.lean` of *Lagrangian Grassmannian*, a merged file,
-and Tau Ceti's `SymplecticGroup.nonsing_inv_mem_iff`.
+paths. The proof derives the smooth path from Tau Ceti's
+`TauCeti.SymplecticForm.exists_contDiff_symplectic_path`, through the matrix
+dictionary `LinearAlgebra/Symplectic/Standard/Matrix.lean`: the map
+`Matrix.toEuclideanCLM (A⁻¹ * B)` preserves `stdForm`
+(`mem_symplecticGroup_iff_forall_stdForm_toEuclideanCLM`), Tau Ceti's theorem
+joins `1` to it by a smooth path `S` of maps preserving `stdForm`, and
+`γ t = A * Matrix.toEuclideanCLM.symm (S t)`. Smoothness is stated for the
+entrywise norm `Matrix.Norms.Elementwise`, as for the frames of *Maslov
+index*.
 
 ### `Geometry/Manifold/SmoothEmbedding/Neighborhood.lean`
 
@@ -706,9 +689,11 @@ The route keeps the times of `e` exactly:
    $(d\Psi_t\,dj_0(0))^{-1}L_t$, where $L_t$ are symplectic frames at the
    centre with $L_0=dj_0(0)$ and $L_1=dj_1(0)$. These are built from
    *Linear Moser* (`Geometry/Symplectic/LinearMoser.lean`, for the path of
-   forms $(d\Psi_t\,dj_0(0))^*\omega$) followed by a smooth path in the
-   symplectic group (`Analysis/Matrix/SymplecticGroup/Connected.lean`) that
-   matches $dj_1(0)$ at $t=1$. In both cases $k_t'^*\omega=\omega_0$ along
+   forms $(d\Psi_t\,dj_0(0))^*\omega$) followed by a smooth path of maps
+   preserving $\omega_0$ (`TauCeti.SymplecticForm.exists_contDiff_symplectic_path`) that
+   matches $dj_1(0)$ at $t=1$
+   (`TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`, in `LinearMoser.lean`).
+   In both cases $k_t'^*\omega=\omega_0$ along
    $B(\lambda)$ as full forms.
 2. *The end $t=1$.* $g=k_1'^{-1}\circ j_1$ is the identity with derivative
    the identity along $B(\lambda)$. With $g_t=(1-t)\,\mathrm{id}+t\,g$, the
@@ -920,9 +905,10 @@ this design already follows. `Ball/Isotopy.lean` cites
 - *Standard model* (merged): `StdSpace`, `stdForm`, the Euclidean norm of
   `StdSpace` for the balls; the matrix dictionary
   `LinearAlgebra/Symplectic/Standard/Matrix.lean`, which
-  `Standard/Frame.lean` imports.
+  `Analysis/Matrix/SymplecticGroup/Connected.lean` imports.
 - *Linear Moser* (merged): `Geometry/Symplectic/LinearMoser.lean`, for the
-  frames along a path of centres (`Standard/Frame.lean`).
+  frames along a path of centres
+  (`TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`).
 - *Smooth families* (`design/smooth-families.md`, merged): Seeley's
   extension in the time variable, of maps in
   `Geometry/Manifold/ContMDiff/TimeExtension.lean` (used by `Extension.lean`)
@@ -1053,7 +1039,7 @@ this design already follows. `Ball/Isotopy.lean` cites
   `TauCeti.NDRPair.ofHomotopyRel`;
   `Matrix.isPathConnected_symplecticGroup` (whose smooth version this part
   adds), `Units.polarUnitary`, `SymplecticGroup.polarUnitary_mem`,
-  `SymplecticGroup.rpow_mem`, `Matrix.UnitaryGroup.exists_expUnitary_eq`.
+  `SymplecticGroup.rpow_mem`, `TauCeti.SymplecticForm.exists_contDiff_symplectic_path`.
 - Mathlib: `SmoothBumpCovering.embeddingPiTangent`, `Real.smoothTransition`,
   `ContinuousMap.HomotopyRel`, `Metric.closedBall`, `Metric.ball`.
 

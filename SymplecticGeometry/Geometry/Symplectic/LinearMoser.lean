@@ -21,6 +21,8 @@ import TauCeti.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.ODE.Regularity
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Topology.Compactness.Compact
+import TauCeti.Geometry.Symplectic.QuasiPeriodicFrame
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # The linear Moser lemma
@@ -81,12 +83,19 @@ an inner product.
   a real Banach algebra.
 * `SymplecticGeometry.exists_contDiff_transport_eq`: the analogue for a path of almost complex
   structures on a finite-dimensional real space.
+* `TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`: a `Cⁿ⁺¹` path `ω t` of nondegenerate
+  skew forms starting at a symplectic form `ω₀` is trivialized by a `Cⁿ⁺¹` path of frames `P t`,
+  `(P t)^* (ω t) = ω₀`, from `P 0 = 1` to any prescribed frame `B` of `ω 1`. Here `P t` is the
+  linear Moser path `Ψ t` composed with a smooth path of linear maps preserving `ω₀` from `1` to
+  `(Ψ 1)⁻¹ B`, which Tau Ceti's `TauCeti.SymplecticForm.exists_contDiff_symplectic_path` gives.
 
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Corollary 2.5.14 and Exercise 2.5.18; Theorem 2.6.3, which applies the linear Moser flow
-  fibrewise, and so uses its naturality and its smooth dependence on parameters.
+  fibrewise, and so uses its naturality and its smooth dependence on parameters. The frames
+  along a path of forms are the linear algebra of Theorem 3.3.1 for a ball of radius zero, that
+  is, along a path of centres.
 -/
 
 public section
@@ -490,6 +499,41 @@ theorem exists_contDiff_transport_eq {n : ℕ∞} {J : ℝ → AlmostComplexStru
 end AlmostComplexStructures
 
 end SymplecticGeometry
+
+namespace TauCeti.SymplecticForm
+
+open SymplecticGeometry
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- **Smooth symplectic frames along a path of forms.** On a finite-dimensional real space `V`,
+let `ω₀` be a symplectic form and `t ↦ ω t` a `Cⁿ⁺¹` path of nondegenerate skew forms with
+`ω 0 = ω₀`. Then a `Cⁿ⁺¹` path `P` of linear maps trivializes it,
+`ω t (P t v) (P t w) = ω₀ v w`, starting at `P 0 = 1` and ending at any given `B` with
+`B^* (ω 1) = ω₀`. The smooth case is `n = ⊤`. -/
+theorem exists_contDiff_path_apply_eq (ω₀ : SymplecticForm V) {n : ℕ∞}
+    {ω : ℝ → V →L[ℝ] V →L[ℝ] ℝ} (hω : ContDiff ℝ (n + 1) ω)
+    (hskew : ∀ t v w, ω t v w = -ω t w v) (hnd : ∀ t, (ω t).toBilinForm.Nondegenerate)
+    (h₀ : ∀ v w, ω 0 v w = ω₀ v w) {B : V →L[ℝ] V} (hB : ∀ v w, ω 1 (B v) (B w) = ω₀ v w) :
+    ∃ P : ℝ → V →L[ℝ] V, ContDiff ℝ (n + 1) P ∧ P 0 = 1 ∧ P 1 = B ∧
+      ∀ t v w, ω t (P t v) (P t w) = ω₀ v w := by
+  obtain ⟨Ψ, hΨ, hΨ0, hΨu, hΨω⟩ := exists_contDiff_isUnit_apply_eq hω hskew hnd
+  obtain ⟨u, hu⟩ := hΨu 1
+  set L : V →L[ℝ] V := ↑u⁻¹ * B
+  have hΨL (v : V) : Ψ 1 (L v) = B v := by
+    rw [← hu, mul_apply_eq_comp, ContinuousLinearMap.units_apply_inv_apply]
+  have hL (v w : V) : ω₀ (L v) (L w) = ω₀ v w :=
+    calc ω₀ (L v) (L w) = ω 1 (Ψ 1 (L v)) (Ψ 1 (L w)) := by rw [hΨω, h₀]
+      _ = ω₀ v w := by rw [hΨL, hΨL, hB]
+  obtain ⟨S, hS, hSω, hS0, hS1⟩ := ω₀.exists_contDiff_symplectic_path L hL
+  refine ⟨fun t ↦ Ψ t * S t, hΨ.mul (hS.of_le (mod_cast le_top)), ?_, ?_, fun t v w ↦ ?_⟩
+  · dsimp only
+    rw [hΨ0, hS0 0 le_rfl, one_mul]
+  · ext1 v
+    rw [mul_apply_eq_comp, hS1 1 le_rfl, hΨL]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hΨω, h₀, hSω]
+
+end TauCeti.SymplecticForm
 
 end
 
