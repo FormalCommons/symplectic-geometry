@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Opens
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # The Gray vector field, the Gray isotopy and Gray stability
@@ -690,9 +691,7 @@ private theorem eulerianField_smoothTransitionFamily_eq (hξ : IsContactFamily �
           (contMDiff_const.prodMk contMDiff_id) β).val y' ![w] = 0 := h
     simpa only [SmoothBundleForm.smul_apply, smul_apply,
       smul_eq_mul] using h
-  rw [← hgray (Real.smoothTransition u)
-    (unitInterval.coe_smoothTransition u ▸ (unitInterval.smoothTransition u).property) a b hab U y
-    hyU β hβ,
+  rw [← hgray (Real.smoothTransition u) (Real.smoothTransition.mem_Icc u) a b hab U y hyU β hβ,
     ← hgv, map_smul, smul_inv_smul₀ hd]
   exact (Manifold.tangentSpaceOpenEquiv_apply _ _).symm
 
