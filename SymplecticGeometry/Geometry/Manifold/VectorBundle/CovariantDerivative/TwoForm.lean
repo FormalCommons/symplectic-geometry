@@ -33,8 +33,7 @@ through the first one.
   agree. The proof evaluates both on extensions of the tangent vectors to vector fields, by
   Tau Ceti's `CovariantDerivative.hom_hom_apply` and
   `CovariantDerivative.continuousAlternatingMap_apply`. For the second reading these are the
-  steps of the proof of Tau Ceti's `CovariantDerivative.continuousAlternatingMap_apply_vecCons`,
-  the evaluation rule behind `CovariantDerivative.mextDeriv_apply_two`.
+  steps of the proof of Tau Ceti's `CovariantDerivative.continuousAlternatingMap_apply_vecCons`.
 -/
 
 public section
