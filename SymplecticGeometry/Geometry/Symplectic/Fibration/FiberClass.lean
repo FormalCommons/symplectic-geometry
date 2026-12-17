@@ -340,7 +340,8 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
   have h₁ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 1 = b₀ := by
     simp [hδ1]
   rw [h.fiberClass_eq hfp hA hL c hb'
-      (hη.curveConcat_comp_smoothTransition hδ (hη₁.trans hδ0.symm)) h₀ h₁,
+      (curveConcatIcc_def η δ ▸ hη.contMDiffOn.curveConcatIcc hδ.contMDiffOn (hη₁.trans hδ0.symm))
+      h₀ h₁,
     h.fiberClass_eq hfp hA hL c hb hδ hδ0 hδ1]
   refine LinearMap.congr_fun (deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id Tη.contMDiff _ _
     (funext fun v ↦ ?_) hid) c

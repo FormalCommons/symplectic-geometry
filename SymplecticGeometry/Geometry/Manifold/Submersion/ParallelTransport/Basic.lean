@@ -926,7 +926,8 @@ theorem exists_parallelTransport_eq_parallelTransport_parallelTransport (hn : 1 
           (∀ t : unitInterval, r t = q t) → r.Homotopic (p₁.trans p₂) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
   refine ⟨curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition),
-    hγ₁.curveConcat_comp_smoothTransition hγ₂ h, ?_, ?_, fun x hx ↦ ?_,
+    curveConcatIcc_def γ₁ γ₂ ▸ hγ₁.contMDiffOn.curveConcatIcc hγ₂.contMDiffOn h,
+    ?_, ?_, fun x hx ↦ ?_,
     fun hp₁ hp₂ hr ↦ homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition hp₁ hp₂ hr⟩
   · rw [curveConcat_zero, comp_apply, Real.smoothTransition.zero]
   · rw [curveConcat_one, comp_apply, Real.smoothTransition.one]

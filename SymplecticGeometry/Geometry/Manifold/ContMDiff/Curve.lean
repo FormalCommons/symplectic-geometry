@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
+public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.PathSpace.CollaredTrans
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
@@ -19,8 +20,9 @@ A complement to Tau Ceti's `TauCeti/Geometry/Manifold/ContMDiff/Curve.lean`, for
 `γ : ℝ → M` that are only asked to satisfy `γ 0 = x` and `γ 1 = y`, without being constant near
 their ends. Composing such a curve with `Real.smoothTransition` keeps its values at `0` and `1`
 and makes it constant on `(-∞, 0]` and on `[1, ∞)`, so two of them that meet can be concatenated
-with `TauCeti.curveConcat`: the curve `curveConcat (γ₁ ∘ smoothTransition) (γ₂ ∘ smoothTransition)`
-is smooth (`ContMDiff.curveConcat_comp_smoothTransition`), starts at `γ₁ 0` and ends at `γ₂ 1`.
+with `TauCeti.curveConcat`. The result is Tau Ceti's `TauCeti.curveConcatIcc γ₁ γ₂`
+(`TauCeti.curveConcatIcc_def`), which is smooth by Tau Ceti's `ContMDiffOn.curveConcatIcc`,
+starts at `γ₁ 0` and ends at `γ₂ 1`.
 
 Hence being joined by a smooth curve is transitive (`TauCeti.exists_contMDiff_curve_trans`) and
 symmetric (`TauCeti.exists_contMDiff_curve_symm`). The concatenation step is the one in the proof
@@ -41,8 +43,8 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 * `ContMDiffOn.curveConcat`: two `C^n` families of curves that rest at a common point near the
   junction concatenate to a `C^n` family. The proof follows that of Tau Ceti's
   `ContMDiff.curveConcat`, gluing smooth pieces over two open intervals of time.
-* `ContMDiff.curveConcat_comp_smoothTransition`: two smooth curves that meet, flattened at their
-  ends and concatenated, give a smooth curve.
+* `TauCeti.curveConcatIcc_def`: Tau Ceti's `TauCeti.curveConcatIcc` concatenates the two curves
+  flattened at their ends by `Real.smoothTransition`.
 * `TauCeti.exists_contMDiff_curve_trans`, `TauCeti.exists_contMDiff_curve_symm`: transitivity and
   symmetry of being joined by a `C^n` curve.
 * `TauCeti.exists_contMDiff_curve_of_isOpen`: two points of a preconnected open set are joined
@@ -109,6 +111,16 @@ theorem apply_curveConcat {Y : Type*} (f : X → Y) (γ₁ γ₂ : ℝ → X) (t
   · rw [curveConcat_of_le ht, curveConcat_of_le ht]
   · rw [curveConcat_of_lt ht, curveConcat_of_lt ht]
 
+/-- Tau Ceti's concatenation `TauCeti.curveConcatIcc γ₁ γ₂` of curves parametrized by `[0, 1]` is
+the concatenation of `γ₁` and `γ₂` flattened at their ends by `Real.smoothTransition`. -/
+theorem curveConcatIcc_def (γ₁ γ₂ : ℝ → X) :
+    curveConcatIcc γ₁ γ₂ =
+      curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) := by
+  funext t
+  rcases le_or_gt t 2⁻¹ with ht | ht
+  · rw [curveConcatIcc_of_le ht, curveConcat_of_le ht, comp_apply]
+  · rw [curveConcatIcc_of_lt ht, curveConcat_of_lt ht, comp_apply]
+
 /-- On `[0, 1]`, the concatenation of two curves `γ₁` and `γ₂` flattened at their ends by
 `Real.smoothTransition` is the concatenation `p₁.trans p₂` of paths that agree with them on
 `[0, 1]`, reparametrized by Tau Ceti's `Path.transReparam id id`. -/
@@ -155,17 +167,6 @@ end Concat
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞}
 
-/-- Two `C^n` curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0`, each composed with
-`Real.smoothTransition` and then concatenated, give a `C^n` curve. -/
-theorem _root_.ContMDiff.curveConcat_comp_smoothTransition {γ₁ γ₂ : ℝ → M}
-    (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) I n γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) I n γ₂) (h : γ₁ 1 = γ₂ 0) :
-    ContMDiff 𝓘(ℝ, ℝ) I n
-      (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) :=
-  (hγ₁.comp Real.smoothTransition.contDiff.contMDiff).curveConcat
-    (hγ₂.comp Real.smoothTransition.contDiff.contMDiff)
-    (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h])
-    fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]
-
 /-- **Joining by smooth curves is transitive.** If a `C^n` curve runs from `x` at time `0` to `y`
 at time `1`, and another from `y` to `z`, then a `C^n` curve runs from `x` to `z`. -/
 theorem exists_contMDiff_curve_trans {x y z : M}
@@ -174,7 +175,7 @@ theorem exists_contMDiff_curve_trans {x y z : M}
     ∃ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I n γ ∧ γ 0 = x ∧ γ 1 = z := by
   obtain ⟨γ₁, hγ₁, h₁₀, h₁₁⟩ := h₁
   obtain ⟨γ₂, hγ₂, h₂₀, h₂₁⟩ := h₂
-  exact ⟨_, hγ₁.curveConcat_comp_smoothTransition hγ₂ (h₁₁.trans h₂₀.symm),
+  exact ⟨_, hγ₁.contMDiffOn.curveConcatIcc hγ₂.contMDiffOn (h₁₁.trans h₂₀.symm),
     by simp [h₁₀], by simp [h₂₁]⟩
 
 /-- **Joining by smooth curves is symmetric.** If a `C^n` curve runs from `x` at time `0` to `y`
