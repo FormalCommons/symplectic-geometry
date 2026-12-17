@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.CategoryTheory.Linear.Int
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import TauCeti.AlgebraicTopology.Cohomology.IntegralCup.ULift
 
 /-!
 # Integral cohomology with values in `ULift ℤ`
@@ -24,10 +25,12 @@ values in `ℤ`. This file identifies the two.
 
 The change of cochain values `TopCat.singularCohomologyValueIso` along
 `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ` gives
-`TopCat.uliftIntegralCohomologyIso X n : Hⁿ(X; ULift ℤ) ≅ Hⁿ(X; ℤ)`. Since `uliftIntIso` carries
-the multiplication `ModuleCat.uliftTensorSelfIso ℤ` of `ULift ℤ` to the multiplication
-`TauCeti.integralCoeffMul` of `ℤ`, this isomorphism carries the cup product with values in
-`ULift ℤ` to the integral cup product, by `TopCat.singularCup_singularCohomologyValueMap`.
+`TopCat.uliftIntegralCohomologyIso X n : Hⁿ(X; ULift ℤ) ≅ Hⁿ(X; ℤ)`. Since `uliftIntIso` is Tau
+Ceti's `TauCeti.integralCoeffIso` (`TauCeti.integralCoeffIso_eq_uliftIntIso`), Tau Ceti's
+`TopCat.singularCohomologyValueMap_integralCoeffIso_hom_singularCup`
+(`TauCeti/AlgebraicTopology/Cohomology/IntegralCup/ULift.lean`) says that this isomorphism
+carries the cup product with values in `ULift ℤ` to the integral cup product
+(`TopCat.uliftIntegralCohomologyIso_singularCup`).
 
 Singular cohomology with chain coefficients and cochain values `ℤ`, in the form that
 `TopCat.lerayHirsch` takes for `k = ℤ`, is also identified with integral cohomology, by
@@ -54,8 +57,8 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 * `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`: the diagonal of `ULift ℤ` is the
   inverse of its multiplication.
-* `TauCeti.integralCoeffIso_inv_eq_uliftIntIso_inv`: Tau Ceti's isomorphisms
-  `TauCeti.integralCoeffIso` and `TauCeti.uliftIntIso` have the same inverse.
+* `TauCeti.integralCoeffIso_eq_uliftIntIso`: Tau Ceti's isomorphisms `TauCeti.integralCoeffIso`
+  and `TauCeti.uliftIntIso` are equal.
 * `TauCeti.integralCoeffIso_inv_eq_one_ulift`: the inverse of `TauCeti.integralCoeffIso` is the
   unit of the monoid object `ULift ℤ` (`ModuleCat.one_ulift`).
 * `TopCat.uliftIntegralCohomologyIso_naturality`: `TopCat.uliftIntegralCohomologyIso` commutes
@@ -109,10 +112,10 @@ theorem integralCoeffComul_eq_uliftTensorSelfIso_inv :
   simp
 
 /-- Tau Ceti's two isomorphisms `ULift ℤ ≅ ℤ`, `TauCeti.integralCoeffIso` (the chain coefficients
-of integral cohomology) and `TauCeti.uliftIntIso`, have the same inverse `n ↦ ⟨n⟩`. -/
-theorem integralCoeffIso_inv_eq_uliftIntIso_inv : integralCoeffIso.inv = uliftIntIso.inv :=
-  ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    (integralCoeffIso_inv_apply x).trans (uliftIntIso_inv_apply x).symm)
+of integral cohomology) and `TauCeti.uliftIntIso`, are equal: both send `⟨n⟩` to `n`. -/
+theorem integralCoeffIso_eq_uliftIntIso : integralCoeffIso = uliftIntIso :=
+  Iso.ext (ModuleCat.hom_ext (LinearMap.ext fun x ↦
+    (integralCoeffIso_hom_apply x).trans (uliftIntIso_hom_apply x).symm))
 
 /-- The inverse of `TauCeti.integralCoeffIso` is the unit `η` of the monoid object `ULift ℤ` of
 `ModuleCat ℤ`, the map `n ↦ ⟨n⟩`. -/
@@ -176,24 +179,22 @@ theorem uliftIntegralCohomologyIso_naturality {X Y : TopCat.{0}} (f : X ⟶ Y) (
   exact singularCohomologyValueMap_naturality f ℤ _ n
 
 /-- **`TopCat.uliftIntegralCohomologyIso` carries cup products to cup products**: the cup product
-with values in `ULift ℤ`, along the diagonal `TauCeti.integralCoeffComul` and the multiplication
-`ModuleCat.uliftTensorSelfIso ℤ`, is carried to the integral cup product `TopCat.integralCup`. -/
+with values in `ULift ℤ`, along the multiplication `ModuleCat.uliftTensorSelfIso ℤ` and its
+inverse, is carried to the integral cup product `TopCat.integralCup`. This is Tau Ceti's
+`TopCat.singularCohomologyValueMap_integralCoeffIso_hom_singularCup`, read through
+`TopCat.uliftIntegralCohomologyIso`. -/
 theorem uliftIntegralCohomologyIso_singularCup (p q n : ℕ) (h : p + q = n)
     (a : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p)
     (b : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) q) :
     (X.uliftIntegralCohomologyIso n).hom
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b) =
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p q n h a b) =
       X.integralCup p q n h ((X.uliftIntegralCohomologyIso p).hom a)
         ((X.uliftIntegralCohomologyIso q).hom b) := by
-  rw [uliftIntegralCohomologyIso_hom, uliftIntegralCohomologyIso_hom,
-    uliftIntegralCohomologyIso_hom, integralCup_def]
-  exact (X.singularCup_singularCohomologyValueMap ℤ integralCoeffComul
-    (by
-      rw [integralCoeffMul_eq_leftUnitor_hom]
-      exact tensorHom_uliftIntIso_hom_comp_leftUnitor_hom)
-    p q n h a b).symm
+  simp only [uliftIntegralCohomologyIso_hom, ← integralCoeffIso_eq_uliftIntIso]
+  exact X.singularCohomologyValueMap_integralCoeffIso_hom_singularCup p q n h a b
 
 /-- The Kronecker pairing of the image of a class `a` under `TopCat.uliftIntegralCohomologyIso` is
 the Kronecker pairing of `a` followed by `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`. -/

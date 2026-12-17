@@ -111,7 +111,6 @@ theorem chernClass_finrank_eq_complexEulerClass {r : ℕ} (hG : finrank ℂ G = 
       chernClass_prod_of_finrank_eq_one (finrank_self ℂ) hQ, ih hQ,
       chernClass_one_eq_complexEulerClass _ _ (finrank_self ℂ),
       ← TopCat.uliftIntegralCohomologyIso_singularCup,
-      integralCoeffComul_eq_uliftTensorSelfIso_inv,
       ← complexEulerClass_prod (finrank_self ℂ) hQ (by rw [finrank_prod, finrank_self, hQ]; omega),
       ← complexEulerClass_eq_of_fiberwise (E' := ⇑(ProjectiveBundle.projection ℂ G E) *ᵖ E) _ _
         ProjectiveBundle.continuous_pullbackEquivTautologicalProdComplement,

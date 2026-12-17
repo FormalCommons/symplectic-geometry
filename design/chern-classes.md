@@ -466,11 +466,10 @@ In the namespace `TopCat`, for `X : TopCat.{0}`, with
 - `uliftIntegralCohomologyIso_naturality`: it commutes with
   `singularCohomologyMap f` for `f : X ⟶ Y`.
 - `uliftIntegralCohomologyIso_singularCup`: the isomorphism carries
-  `X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-  p q n h a b` to `X.integralCup p q n h` of the images of `a` and `b`, since
-  `uliftIntIso` carries Tau Ceti's `ModuleCat.uliftTensorSelfIso ℤ`, the
-  multiplication `a ⊗ b ↦ ⟨a.down * b.down⟩` of the values, to
-  `integralCoeffMul`.
+  `X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv
+  (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b` to `X.integralCup p q n h`
+  of the images of `a` and `b`, by Tau Ceti's
+  `TopCat.singularCohomologyValueMap_integralCoeffIso_hom_singularCup`.
 - the inverse of Tau Ceti's `TopCat.integralCohomologyEquiv X n`, from
   cohomology with chain coefficients and values `ℤ`, in the form
   `TopCat.lerayHirsch` takes for `k = ℤ`, to `X.integralCohomology n`,
