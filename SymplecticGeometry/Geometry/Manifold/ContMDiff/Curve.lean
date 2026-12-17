@@ -11,6 +11,7 @@ public import TauCeti.Topology.PathSpace.CollaredTrans
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Basic
 import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Joining smooth curves end to end
@@ -359,13 +360,12 @@ theorem loopConcat_apply_eq_collaredTrans [TopologicalSpace X] {x y : X} {γ₁ 
     rw [Path.extend_apply _ hr, hp₁]
   have hext₂ (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) : γ₂ r = p₂.extend r := by
     rw [Path.extend_apply _ hr, hp₂]
-  have hβ (r : ℝ) : Real.smoothTransition r ∈ Icc (0 : ℝ) 1 :=
-    unitInterval.coe_smoothTransition r ▸ (unitInterval.smoothTransition r).property
   rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
   · rw [Path.collaredTrans_apply_of_le _ _ ht, loopConcat_of_le _ _ t.property.1 ht,
-      hext₁ _ (hβ _)]
+      hext₁ _ (Real.smoothTransition.mem_Icc _)]
   rcases t.property.2.lt_or_eq with ht₁ | ht₁
-  · rw [Path.collaredTrans_apply_of_lt _ _ ht, loopConcat_of_lt _ _ ht ht₁, hext₂ _ (hβ _)]
+  · rw [Path.collaredTrans_apply_of_lt _ _ ht, loopConcat_of_lt _ _ ht ht₁,
+      hext₂ _ (Real.smoothTransition.mem_Icc _)]
   · rw [show t = 1 from Subtype.ext ht₁, Path.target, Set.Icc.coe_one, loopConcat_one,
       hext₁ 0 ⟨le_rfl, zero_le_one⟩, Path.extend_zero]
 

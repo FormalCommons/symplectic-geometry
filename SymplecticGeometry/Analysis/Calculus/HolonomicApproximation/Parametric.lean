@@ -19,6 +19,7 @@ import TauCeti.Analysis.Calculus.ContDiff.ContinuousLinearMap
 import TauCeti.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Convex.PartitionOfUnity
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Holonomic approximation for families of formal sections
@@ -1049,7 +1050,7 @@ theorem exists_holonomic_approximation_continuous_family [CompactSpace P] [T2Spa
     (hA.fun_sub (hF₀d (σ l) x))).fderiv, show G l x = e l x + fderiv ℝ (f l) x by simp [e]]
   simp only [σ, Fin.cons_succ, Fin.cons_zero, G₀] at h₂ ⊢
   refine norm_add_sub_sum_smul_sub_lt
-    ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩ h₂ (hρe l x hx) fun hc ↦ ?_
+    (Real.smoothTransition.mem_Icc _) h₂ (hρe l x hx) fun hc ↦ ?_
   have hl : l ∈ O₀ := by
     by_contra hl
     refine hc.ne (Real.smoothTransition.one_of_one_le ?_)
