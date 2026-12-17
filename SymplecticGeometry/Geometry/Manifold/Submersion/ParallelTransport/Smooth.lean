@@ -141,9 +141,8 @@ single curve is `TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_e
   (`TauCeti.IsEhresmannConnection.parallelTransportIn_coordChange_left`).
 * `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
   concatenation of two curves, read in trivializations, is the composite of the transports; so is
-  transport along two curves that meet, flattened at their ends by `Real.smoothTransition` before
-  they are concatenated
-  (`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`), and
+  transport along Tau Ceti's concatenation `TauCeti.curveConcatIcc` of two curves that meet
+  (`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcatIcc`), and
   transport around their loop concatenation `SymplecticGeometry.loopConcat`
   (`TauCeti.IsEhresmannConnection.parallelTransportIn_loopConcat`).
 * `TauCeti.IsEhresmannConnection.exists_periodic_parallelTransportIn_eq`: transport along a path
@@ -828,26 +827,24 @@ theorem parallelTransportIn_curveConcat (hn : 1 ≤ n) (hf : ContMDiff I J (n + 
     parallelTransportIn_def, curveConcat_zero,
     hD.parallelTransport_curveConcat hn hf hfp hγ₁ hγ₂ h₁ h₂ (e.proj_symm_apply' hs)]
 
-/-- **Transport along two joined curves, flattened at their ends, read in trivializations.** Let
-`D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂`
-two `C^(n+1)` curves in `B` with `γ₁ 1 = γ₂ 0`. Let `e` and `e'` be trivializations of `f` whose
-base sets contain `γ₁ 0` and `γ₂ 0`. For every trivialization `e''`, transport from `0` to `1`
-along the concatenation of `γ₁ ∘ Real.smoothTransition` and `γ₂ ∘ Real.smoothTransition`, read in
-`e` and `e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed by transport
-along `γ₂` from `0` to `1` read in `e'` and `e''`. -/
-theorem parallelTransportIn_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
+/-- **Transport along two joined curves, read in trivializations.** Let `D` be a `C^n` Ehresmann
+connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)` curves in
+`B` with `γ₁ 1 = γ₂ 0`. Let `e` and `e'` be trivializations of `f` whose base sets contain `γ₁ 0`
+and `γ₂ 0`. For every trivialization `e''`, transport from `0` to `1` along Tau Ceti's
+concatenation `TauCeti.curveConcatIcc γ₁ γ₂`, read in `e` and `e''`, is transport along `γ₁` from
+`0` to `1` read in `e` and `e'`, followed by transport along `γ₂` from `0` to `1` read in `e'` and
+`e''`. -/
+theorem parallelTransportIn_curveConcatIcc (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B}
     (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₂)
     (h : γ₁ 1 = γ₂ 0) {e e' : Trivialization Z f} (e'' : Trivialization Z f)
     (hs : γ₁ 0 ∈ e.baseSet) (hy : γ₂ 0 ∈ e'.baseSet) :
-    hD.parallelTransportIn e e''
-        (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 =
+    hD.parallelTransportIn e e'' (curveConcatIcc γ₁ γ₂) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
   funext v
   rw [comp_apply, hD.parallelTransportIn_parallelTransportIn_of_eq hn hf hfp hγ₁ e'' h hs hy,
-    parallelTransportIn_def, curveConcat_zero, comp_apply, Real.smoothTransition.zero,
-    hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp hγ₁ hγ₂ h
-      (e.proj_symm_apply' hs)]
+    parallelTransportIn_def, curveConcatIcc_zero,
+    hD.parallelTransport_curveConcatIcc hn hf hfp hγ₁ hγ₂ h (e.proj_symm_apply' hs)]
 
 /-- **Transport around a loop concatenation, read in trivializations.** Let `D` be a `C^n`
 Ehresmann connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)`
