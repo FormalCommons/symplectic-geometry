@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
-import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central.Surface
 
 /-!
