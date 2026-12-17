@@ -31,11 +31,10 @@ level (`TauCeti.eventually_flowHittingTime`), and on an orbit that meets the lev
 crossing time is the only time spent on the level (`Flow.levelCrossingTime_eq_of_subsingleton`,
 from Tau Ceti's `Flow.apply_flow_levelCrossingTime`). Tau Ceti's
 `TauCeti.contMDiffAt_flowHittingTime` and `TauCeti.contMDiffAt_flowOf_comp` then give the
-smoothness. In finite dimension, the same eventual equality identifies the map to the level near `x`
-with Tau Ceti's transition `TauCeti.flowTransition v g T x`, so the kernel of its derivative at `x`
-is the line through `v x`: it contains `v x` by `TauCeti.mfderiv_flowTransition_apply_eq_zero`,
-and nothing else, by `TauCeti.mfderiv_flowTransition_apply` and the injectivity of the derivative
-of the time-`T` map (`TauCeti.bijective_mfderiv_flowOf`).
+smoothness. The same eventual equality identifies the map to the level near `x` with Tau Ceti's
+transition `TauCeti.flowTransition v g T x`, so the kernel of its derivative at `x` is the line
+through `v x`: it contains `v x` by `TauCeti.mfderiv_flowTransition_apply_eq_zero`, and nothing
+else, by `TauCeti.ker_mfderiv_flowTransition_le_span`.
 
 When the field crosses the level upwards (`0 < dg (v)` on it), each orbit meets the level at most
 once (`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, from
@@ -43,9 +42,9 @@ once (`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, from
 orbits meet it form an open set: just before and just after its crossing an orbit lies on either
 side of the level, so the nearby orbits do too, and they cross it in between by the intermediate
 value theorem. For a `C^n` function `g`, the crossing time and the crossing point of such a level
-are then `C^n` on that open set, and in finite dimension the kernel of the derivative of the
-map to the level at each of its points is the line through the field. The openness, the
-uniqueness and the smoothness hold as well when the level is crossed upwards only inside an open
+are then `C^n` on that open set, and the kernel of the derivative of the map to the level at
+each of its points is the line through the field. The openness, the uniqueness and the
+smoothness hold as well when the level is crossed upwards only inside an open
 set `O` that the flow preserves, for the points of `O`: their orbits stay in `O`.
 
 The level may also move. Let `U` be an open set of values with `dg (v) > 0` on `g ⁻¹' U`. Then
@@ -69,8 +68,8 @@ to a level that moves.
 
 * `TauCeti.levelCrossingTime_eventuallyEq_flowHittingTime`: near a point whose orbit crosses the
   level transversally, the crossing time is the hitting time of the level.
-* `TauCeti.ker_mfderiv_flow_levelCrossingTime`: in finite dimension, the derivative of the map to
-  the level has kernel the line through the field.
+* `TauCeti.ker_mfderiv_flow_levelCrossingTime`: the derivative of the map to the level has kernel
+  the line through the field.
 * `TauCeti.contMDiffAt_levelCrossingTime`, `TauCeti.contMDiffOn_levelCrossingTime`: the crossing
   time is `C^n` where the crossing is transverse.
 * `TauCeti.contMDiffAt_flow_levelCrossingTime`, `TauCeti.contMDiffOn_flow_levelCrossingTime`: so
@@ -92,8 +91,8 @@ to a level that moves.
   `TauCeti.contMDiffOn_flow_levelCrossingTime_of_isInvariant`: the same when the level is crossed
   upwards only inside an open set `O` invariant under the flow, for the points of `O` whose orbits
   meet it.
-* `TauCeti.ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos`: in finite dimension, the
-  derivative of the map to a level crossed upwards has kernel the line through the field.
+* `TauCeti.ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos`: the derivative of the map to a
+  level crossed upwards has kernel the line through the field.
 * `TauCeti.isCompleteVectorField_verticalField`, `TauCeti.flowOf_verticalField_const`: the
   vertical field of a family of complete fields is complete, and that of a constant family has
   the product flow.
@@ -181,11 +180,11 @@ theorem levelCrossingTime_eventuallyEq_flowHittingTime
   exact Flow.levelCrossingTime_eq_of_subsingleton huniq_y hyc
 
 /-- **The kernel of the derivative of the map to the level.** Let `v` be a complete `C¹` field on a
-finite-dimensional manifold, with flow `Φ`, and let the orbits through a neighbourhood of `x` meet
+manifold without boundary, with flow `Φ`, and let the orbits through a neighbourhood of `x` meet
 the level `{g = c}` at most once. If the orbit of `x` meets the level at a point where `g` is `C¹`
 and `dg (v) ≠ 0`, then the derivative at `x` of `y ↦ Φ (Flow.levelCrossingTime Φ g c y) y` has
 kernel the line spanned by `v x`. -/
-theorem ker_mfderiv_flow_levelCrossingTime [FiniteDimensional ℝ E]
+theorem ker_mfderiv_flow_levelCrossingTime
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
     (hΦ : flowOf v = ⇑Φ) (huniq : ∀ᶠ y in 𝓝 x, {t | g (Φ t y) = c}.Subsingleton)
     (hx : ∃ t, g (Φ t x) = c)
@@ -209,18 +208,10 @@ theorem ker_mfderiv_flow_levelCrossingTime [FiniteDimensional ℝ E]
     rw [(HasMFDerivAt.congr_of_eventuallyEq_abuse
       (mdifferentiableAt_flowTransition hv hT).hasMFDerivAt hF).mfderiv]
     rfl
-  ext w
-  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Submodule.mem_span_singleton, hD]
-  constructor
-  · -- The time-`T` map sends `w` and `-dτ(w) • v x` to the same vector, and is injective.
-    intro h
-    rw [mfderiv_flowTransition_apply hv hT] at h
-    refine ⟨-mvfderiv I (flowHittingTime v g T x) x w,
-      (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain T x)).1 ?_⟩
-    rw [map_smul, mfderiv_flowOf_apply_self hv hT]
-    exact (neg_smul _ _).trans (eq_neg_of_add_eq_zero_right h).symm
-  · rintro ⟨r, rfl⟩
-    rw [map_smul, mfderiv_flowTransition_apply_eq_zero hv hT hg hgv, smul_zero]
+  refine le_antisymm (fun w hw ↦ ker_mfderiv_flowTransition_le_span (g := g) hv hT ?_) ?_
+  · rwa [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ← hD]
+  · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hD,
+      mfderiv_flowTransition_apply_eq_zero hv hT hg hgv]
     rfl
 
 omit [CompleteSpace E] in
@@ -263,10 +254,10 @@ theorem subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
     (fun _ _ _ ↦ trivial) (fun y _ ↦ hgv y) (Set.mem_univ y)
 
 /-- **The kernel of the derivative of the map to an upward level.** Let `v` be a complete `C¹`
-field on a finite-dimensional manifold, with flow `Φ`, and let `g` be `C¹` with `dg (v) > 0` at
+field on a manifold without boundary, with flow `Φ`, and let `g` be `C¹` with `dg (v) > 0` at
 each point of the level `{g = c}`. If the orbit of `x` meets the level, then the derivative at `x`
 of `y ↦ Φ (Flow.levelCrossingTime Φ g c y) y` has kernel the line spanned by `v x`. -/
-theorem ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos [FiniteDimensional ℝ E]
+theorem ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
     (hΦ : flowOf v = ⇑Φ) (hg : ContMDiff I 𝓘(ℝ) 1 g)
     (hgv : ∀ y, g y = c → 0 < mvfderiv I g y (v y)) (hx : ∃ t, g (Φ t x) = c) :
