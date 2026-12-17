@@ -19,7 +19,9 @@ Tau Ceti's `ModuleCat.uliftTensorSelfIso R` identifies `ULift R ⊗ ULift R` wit
 `a ↦ ULift.up a`, and shows that it is commutative (`ModuleCat.instIsCommMonObjULift`). Mathlib's
 API of monoid objects (`MonObj.mul_assoc`, `MonObj.one_mul`, `MonObj.mul_one`,
 `IsCommMonObj.mul_comm` and their `reassoc` forms) then applies to `(uliftTensorSelfIso R).hom`,
-which is `μ` by definition (`ModuleCat.mul_ulift`).
+which is `μ` by definition (`ModuleCat.mul_ulift`). Its inverse `a ↦ 1 ⊗ a`, the diagonal of
+cup products with coefficients `ULift R`, is therefore cocommutative
+(`ModuleCat.uliftTensorSelfIso_inv_braiding`).
 
 Mathlib's `ModuleCat.MonModuleEquivalenceAlgebra.inverseObj` gives `ModuleCat.of R A` a monoid
 structure for every `R`-algebra `A`, but its multiplication is `LinearMap.mul'`, which agrees with
@@ -90,5 +92,12 @@ instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
     rw [mul_ulift, hom_comp, LinearMap.comp_apply,
       ModuleCat.MonoidalCategory.braiding_hom_apply, uliftTensorSelfIso_hom_tmul,
       uliftTensorSelfIso_hom_tmul, _root_.mul_comm]
+
+/-- The inverse `a ↦ 1 ⊗ a` of the multiplication of `ULift R` is cocommutative: followed by the
+braiding it is unchanged. -/
+@[reassoc (attr := simp)]
+theorem uliftTensorSelfIso_inv_braiding :
+    (uliftTensorSelfIso R).inv ≫ (β_ _ _).hom = (uliftTensorSelfIso R).inv := by
+  rw [Iso.inv_comp_eq, Iso.eq_comp_inv, ← mul_ulift, IsCommMonObj.mul_comm]
 
 end ModuleCat

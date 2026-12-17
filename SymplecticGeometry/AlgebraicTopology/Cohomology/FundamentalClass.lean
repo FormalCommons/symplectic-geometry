@@ -124,8 +124,8 @@ theorem evalFundamentalClass_id_injective [ConnectedSpace N] (L : ModuleCat.{0} 
 /-- The **integral cup pairing** on the fundamental class of a compact oriented `n`-manifold
 `N`, for `p + q = n`: the bilinear map `(a, b) ↦ ⟨a ⌣ b, [N]⟩ ∈ ℤ` on classes with chain
 coefficients and cochain values `ULift ℤ`, the cup product taken along the diagonal
-`integralCoeffComul` and the multiplication of `ULift ℤ`, and the value read in `ℤ` through
-`ULift.down`.
+`(ModuleCat.uliftTensorSelfIso ℤ).inv` and the multiplication of `ULift ℤ`, and the value read in
+`ℤ` through `ULift.down`.
 
 Tau Ceti's `TauCeti.HomologicalOrientation.cupPairing` is the analogous pairing on
 `TopCat.integralCohomology`, whose cochain values are `ℤ` rather than `ULift ℤ`; the two agree
@@ -140,16 +140,17 @@ noncomputable def uliftCupPairing {p q : ℕ} (h : p + q = n) :
         (ModuleCat.of ℤ (ULift.{0} ℤ)) q →ₗ[ℤ] ℤ :=
   LinearMap.mk₂ ℤ
     (fun a b ↦ (o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-      ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-        p q n h a b)).down)
+      ((TopCat.of N).singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv
+        (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b)).down)
     (fun a a' b ↦ by simp) (fun c a b ↦ by simp) (fun a b b' ↦ by simp) (fun c a b ↦ by simp)
 
 theorem uliftCupPairing_def {p q : ℕ} (h : p + q = n) :
     o.uliftCupPairing hn h =
       LinearMap.mk₂ ℤ
         (fun a b ↦ (o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (ContinuousMap.id N) ((TopCat.of N).singularCup ℤ integralCoeffComul
-            (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b)).down)
+          (ContinuousMap.id N) ((TopCat.of N).singularCup ℤ
+            (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+            p q n h a b)).down)
         (fun a a' b ↦ by simp) (fun c a b ↦ by simp) (fun a b b' ↦ by simp)
         (fun c a b ↦ by simp) :=
   (rfl)
@@ -162,8 +163,8 @@ theorem uliftCupPairing_apply {p q : ℕ} (h : p + q = n)
       (ModuleCat.of ℤ (ULift.{0} ℤ)) q) :
     o.uliftCupPairing hn h a b =
       (o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p q n h a b)).down :=
+        ((TopCat.of N).singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv
+          (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b)).down :=
   (rfl)
 
 /-- The integral cup pairing in degree `k`, `k + k = n`, is Tau Ceti's cup pairing
@@ -175,7 +176,7 @@ theorem uliftCupPairing_eq_cupPairing {k : ℕ} (h : k + k = n)
     o.uliftCupPairing hn h a b =
       o.cupPairing hn (ContinuousMap.id N) k h (((TopCat.of N).uliftIntegralCohomologyIso k).hom a)
         (((TopCat.of N).uliftIntegralCohomologyIso k).hom b) := by
-  rw [uliftCupPairing_apply, cupPairing_apply, integralCoeffComul_eq_uliftTensorSelfIso_inv,
+  rw [uliftCupPairing_apply, cupPairing_apply,
     ← TopCat.uliftIntegralCohomologyIso_singularCup,
     evalFundamentalClass_uliftIntegralCohomologyIso_hom]
 
@@ -224,7 +225,7 @@ theorem evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq {Z F : Ty
       o.uliftCupPairing hn h b c := by
   rw [uliftCupPairing_apply, evalFundamentalClass_apply, evalFundamentalClass_apply,
     mapFundamentalClass_id, ← hb]
-  exact congrArg ULift.down (TopCat.singularKronecker_singularCup_integralCoeffComul _ h b c _).symm
+  exact congrArg ULift.down (TopCat.singularKronecker_singularCup_uliftTensorSelfIso _ h b c _).symm
 
 end TauCeti.HomologicalOrientation
 

@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import TauCeti.Topology.VectorBundle.Orientation.Complex.Whitney
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
@@ -86,14 +84,13 @@ theorem complexEulerClass_prod_self (k : ℤ) :
     complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
         (PowerBundle P k ×ᵇ PowerBundle P k)
         (by rw [finrank_prod, CharacterLine.finrank_eq_one]) =
-      k ^ 2 • (TopCat.of B).singularCup ℤ integralCoeffComul
-        (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+      k ^ 2 • (TopCat.of B).singularCup ℤ
+        (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
         (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _))
         (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
           (CharacterLine.finrank_eq_one _)) := by
-  rw [integralCoeffComul_eq_uliftTensorSelfIso_inv,
-    complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
+  rw [complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
     complexEulerClass_eq_zsmul, map_zsmul, map_zsmul, ← LinearMap.evalAddMonoidHom_apply,
     map_zsmul, LinearMap.evalAddMonoidHom_apply, smul_smul, ← sq]
 
@@ -156,8 +153,8 @@ theorem complexEulerClass_prod_self_of_metric (g : ContMDiffRiemannianMetric I �
     complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
         (PowerBundle (Fiber ℂ F V ℂ) k ×ᵇ PowerBundle (Fiber ℂ F V ℂ) k)
         (by rw [finrank_prod, CharacterLine.finrank_eq_one]) =
-      k ^ 2 • (TopCat.of B).singularCup ℤ integralCoeffComul
-        (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+      k ^ 2 • (TopCat.of B).singularCup ℤ
+        (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
         (complexEulerClass (r := 0) F V Fact.out) (complexEulerClass (r := 0) F V Fact.out) := by
   let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
   let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
