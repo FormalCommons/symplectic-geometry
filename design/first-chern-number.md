@@ -1296,9 +1296,8 @@ issues, in an order where each issue's blockers come before it.
    that fixes that representation, and by 5. The tangent orientation of
    a restricted orientation `TauCeti.Manifold.Orientation.restrict` at a
    point of an open subset is that of the ambient orientation there
-   (`TauCeti.Manifold.Orientation.orientationAt_restrict`), in
-   `Geometry/Manifold/Orientation/OpenSubset.lean`, the library's
-   counterpart of Tau Ceti's file of that name. The gluing uses polar
+   (`TauCeti.Manifold.Orientation.orientationAt_restrict`), in Tau Ceti's
+   `TauCeti/Geometry/Manifold/Orientation/OpenSubset.lean`. The gluing uses polar
    coordinates on the circle,
    `AddCircle.isLocalDiffeomorphAt_ofReal_mul_toCircle`, in
    `Geometry/Manifold/Instances/AddCircle.lean`. The orientation of the

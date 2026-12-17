@@ -35,8 +35,9 @@ pullback is the restriction of a vector field to `U`.
   along the pulled-back field is the derivative of `g` along `V`.
 * `VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`: a map that is the identity near `x`
   does not change the value of a field at `x`.
-* `VectorField.mpullback_symm_mpullback` and `VectorField.mpullback_symm_mpullback_apply`:
-  pulling back along a diffeomorphism and then along its inverse gives the field back.
+* `VectorField.mpullback_symm_mpullback_apply`: pulling back along a diffeomorphism and then
+  along its inverse gives the value of the field back at each point; Tau Ceti's
+  `Diffeomorph.mpullback_symm_mpullback` states it for the whole field.
 * `VectorField.mpullback_eventuallyEq_of_tendsto`: if `f` tends to `y` at `x`, fields that agree
   near `y` have pullbacks that agree near `x`.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
@@ -152,14 +153,6 @@ theorem mpullback_symm_mpullback_apply (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠
   rw [mpullback_apply_eq_iff (φ.symm.isInvertible_mfderiv hn), eq_comm,
     mpullback_apply_eq_iff (φ.isInvertible_mfderiv hn), φ.symm_apply_apply]
   exact φ.mfderiv_apply_mfderiv_symm_apply hn x _
-
-/-- Pulling a vector field `V` back along a `C^n` diffeomorphism `φ`, `n ≠ 0`, and then along
-its inverse gives `V` back. -/
-@[simp]
-theorem mpullback_symm_mpullback (φ : M ≃ₘ^n⟮I, J⟯ N) (hn : n ≠ 0)
-    (V : Π y : N, TangentSpace J y) :
-    VectorField.mpullback J I φ.symm (VectorField.mpullback I J φ V) = V :=
-  funext (mpullback_symm_mpullback_apply φ hn V)
 
 /-- If `f` tends to `y` at `x`, then vector fields that agree near `y` have pullbacks along `f`
 that agree near `x`. -/

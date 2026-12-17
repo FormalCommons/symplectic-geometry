@@ -372,7 +372,9 @@ theorem curvature_smul_left (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
     (hD.mdifferentiableAt_horizontalLiftField hn hf hv₁)
   have hB := mlieBracket_smul_left (W := v₂) hg (hv₁.mdifferentiableAt one_ne_zero)
   rw [mvfderiv_comp_apply x hg hfx, mfderiv_horizontalLiftField] at hP
-  simp [curvature_apply, horizontalLiftField_smul, hP, hB, smul_sub]
+  simp [curvature_apply, horizontalLiftField_apply _ (mlieBracket J (g • v₁) v₂),
+    horizontalLiftField_apply _ v₁ x, horizontalLiftField_apply _ (mlieBracket J v₁ v₂) x, hP, hB,
+    smul_sub]
 
 /-- The curvature is linear over functions on the base in its second argument: for a function
 `g` on `B` differentiable at `f x`, `g • v₂` has curvature `g (f x) • curvature v₁ v₂` at `x`,

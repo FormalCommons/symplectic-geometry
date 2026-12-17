@@ -338,7 +338,7 @@ turns a Liouville integral over the target of a symplectic chart from
 at each fixed point, with the model integral of `HalfSqRadius.lean`. The file
 also proves that the symplectic volume of
 a nonempty compact manifold is positive,
-`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`.
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos'`.
 
 ### `HalfSqRadius.lean`
 

@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Category.Grp.Injective
 /-!
 # Divisible groups are injective `ℤ`-modules
 
-Mathlib's `AddCommGrpCat.injective_of_divisible` says that a divisible abelian group is an
+Mathlib's `AddCommGrpCat.injective_of_isDivisibleBy` says that a divisible abelian group is an
 injective object of `AddCommGrpCat`. This file records the same fact in `ModuleCat ℤ`, where
 coefficient objects of singular cohomology over `ℤ` live, so that for instance `ℝ` and `ℚ` are
 injective coefficients there.
@@ -30,7 +30,7 @@ public section
 namespace ModuleCat
 
 /-- A divisible abelian group `A` is an injective object of `ModuleCat ℤ`. -/
-instance injective_of_divisible (A : Type*) [AddCommGroup A] [DivisibleBy A ℤ] :
+instance injective_of_divisible (A : Type*) [AddCommGroup A] [IsDivisibleBy A ℕ] :
     CategoryTheory.Injective (ModuleCat.of ℤ A) :=
   (AddCommGrpCat.injective_as_module_iff A).2 inferInstance
 

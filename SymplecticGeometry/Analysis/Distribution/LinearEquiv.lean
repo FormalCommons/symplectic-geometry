@@ -99,10 +99,10 @@ variable {n : ℕ∞} {g : E' → ℝ}
 the product of `T` with `g ∘ e⁻¹`. -/
 theorem smulLeftCLM_transportCLM (e : E' ≃L[ℝ] E) (h : MapsTo e Ω' V) (hg : ContDiff ℝ n g)
     (T : 𝓓'^{n}(V, F)) :
-    smulLeftCLM hg (transportCLM e h T) =
-      transportCLM e h (smulLeftCLM (hg.comp e.symm.contDiff) T) := by
+    smulLeftCLM _ _ n g (transportCLM e h T) =
+      transportCLM e h (smulLeftCLM _ _ n (g ∘ e.symm) T) := by
   ext φ
-  simp only [smulLeftCLM_apply, transportCLM_apply]
+  simp only [smulLeftCLM_apply_apply, transportCLM_apply]
   congr 1
   ext x
   simp [TestFunction.smulLeftCLM_apply_apply hg,

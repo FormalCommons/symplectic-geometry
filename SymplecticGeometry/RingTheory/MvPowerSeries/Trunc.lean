@@ -43,8 +43,8 @@ theorem truncTotal_eq_sum_monomial [Fintype σ] [DecidableEq σ] (p : MvPowerSer
   ext s
   obtain ⟨a, rfl⟩ := Finsupp.equivFunOnFinite.symm.surjective s
   simp only [coeff_truncTotal_eq_ite, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial,
-    Equiv.apply_eq_iff_eq, Finset.sum_ite_eq', mem_piAntidiag, mem_univ, implies_true, and_true,
-    Finsupp.degree_eq_sum, Finsupp.coe_equivFunOnFinite_symm, eq_comm (a := ∑ i, a i), mem_range]
+    Equiv.apply_eq_iff_eq, Finset.sum_ite_eq, mem_piAntidiag, mem_univ, implies_true, and_true,
+    Finsupp.degree_eq_sum, Finsupp.coe_equivFunOnFinite_symm, mem_range]
 
 end MvPowerSeries
 

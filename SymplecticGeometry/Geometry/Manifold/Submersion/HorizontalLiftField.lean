@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
+public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.VectorField
 import TauCeti.Geometry.Manifold.ContMDiff.LeftInverse
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
@@ -18,10 +19,13 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 # Horizontal lifts of vector fields
 
 Let `D` be an Ehresmann connection on a map `f : P → B` (Tau Ceti's
-`TauCeti.IsEhresmannConnection`). Lifting the value of a vector field `V` on `B` at `f x`
-horizontally at every point `x` of `P` gives a vector field on `P`, the horizontal lift of `V`.
-It is horizontal, projects to `V` under the derivative of `f`, and depends linearly on `V`, over
-the functions on `B` pulled back by `f`.
+`TauCeti.IsEhresmannConnection`). Tau Ceti's
+`TauCeti.IsEhresmannConnection.horizontalLiftField`, in
+`TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.VectorField`, lifts a vector field `V`
+on `B` to the vector field on `P` whose value at `x` is the horizontal lift of `V (f x)`, and
+proves its basic API and its regularity. This file adds the horizontal lift of tangent vectors
+along a map, the locality and naturality of the lift, and its consequences for frames and
+families of fields.
 
 Over `ℝ` or `ℂ`, the lift is as smooth as the connection: for a `C^n` connection on a `C^(n+1)`
 map, the horizontal lift at `g q` of a tangent vector `w q` of the base is `C^n` in `q` when `g`
@@ -50,21 +54,9 @@ Tau Ceti's `TauCeti.IsEhresmannConnectionHom.mfderiv_horizontalLift`, here for m
 each other only near a point, such as maps defined on a coordinate patch. So lifts of
 `ψ`-related fields are `Φ`-related. No invertibility of `Φ` or `ψ` is needed.
 
-## Main definitions
-
-* `TauCeti.IsEhresmannConnection.horizontalLiftField`: the horizontal lift of a vector field on
-  the base.
-
 ## Main results
 
 * `TauCeti.IsEhresmannConnection.of_le`: a `C^n` connection is a `C^m` one for `m ≤ n`.
-* `TauCeti.IsEhresmannConnection.horizontalLiftField_mem` and
-  `TauCeti.IsEhresmannConnection.mfderiv_horizontalLiftField`: the lift is horizontal and
-  projects to the field on the base; `TauCeti.IsEhresmannConnection.eq_horizontalLiftField_iff`
-  characterizes it by these two properties.
-* `TauCeti.IsEhresmannConnection.horizontalLiftField_add` and
-  `TauCeti.IsEhresmannConnection.horizontalLiftField_smul`: the lift is additive, and linear over
-  functions on the base.
 * `TauCeti.IsEhresmannConnection.horizontalLiftField_apply_eq_of_eq` and
   `TauCeti.IsEhresmannConnection.horizontalLiftField_eventuallyEq`: horizontal lifts are local
   in the connection and in the field.
@@ -78,10 +70,9 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
   `TauCeti.IsEhresmannConnection.contMDiffAt_horizontalLift_of_le` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLift_of_le` give them as `C^k` for a `C^n`
   connection with `k ≤ n`.
-* `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField` and
-  `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_family`: the horizontal
-  lift of a smooth vector field, or of a smooth family of them indexed by a manifold, such as a
-  time-dependent field, jointly in the parameter and the point, is smooth;
+* `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_family`: the horizontal lift of a
+  smooth family of vector fields indexed by a manifold, such as a time-dependent field, is smooth
+  jointly in the parameter and the point;
   `TauCeti.IsEhresmannConnection.contMDiffAt_horizontalLiftField_of_le` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_of_le` give the lift of a `C^k`
   field as `C^k`, at a point and everywhere, for a `C^n` connection with `k ≤ n`.
@@ -132,85 +123,19 @@ theorem horizontalLift_of_le {m : ℕ∞ω} (hmn : m ≤ n) (x : P) :
     (hD.of_le hmn).horizontalLift x = hD.horizontalLift x :=
   LinearEquiv.ext fun v ↦ hD.eq_horizontalLift_iff.2 ((hD.of_le hmn).mfderiv_horizontalLift x v)
 
-/-- Given an Ehresmann connection `D` on `f : P → B` and a field `V` on the base `B`, the
-**horizontal lift** of `V` is the field on `P` whose value at `x` is the horizontal lift to `D x`
-of `V (f x)`. -/
-def horizontalLiftField (V : Π b : B, TangentSpace J b) : Π x : P, TangentSpace I x :=
-  fun x ↦ (hD.horizontalLift x (V (f x)) : TangentSpace I x)
-
 variable (V W : Π b : B, TangentSpace J b)
-
-theorem horizontalLiftField_def :
-    hD.horizontalLiftField V = fun x ↦ (hD.horizontalLift x (V (f x)) : TangentSpace I x) :=
-  (rfl)
-
-@[simp]
-theorem horizontalLiftField_apply (x : P) :
-    hD.horizontalLiftField V x = hD.horizontalLift x (V (f x)) :=
-  (rfl)
-
-/-- The horizontal lift of a vector field is horizontal. -/
-theorem horizontalLiftField_mem (x : P) : hD.horizontalLiftField V x ∈ D x := by
-  rw [horizontalLiftField_apply]
-  exact (hD.horizontalLift x (V (f x))).property
-
-/-- The derivative of `f` maps the horizontal lift of `V` at `x` to `V (f x)`. -/
-theorem mfderiv_horizontalLiftField (x : P) :
-    mfderiv I J f x (hD.horizontalLiftField V x) = V (f x) := by
-  rw [horizontalLiftField_apply, mfderiv_horizontalLift]
-
-/-- The horizontal lift of `V` is the only vector field on `P` that is horizontal and is mapped
-to `V` by the derivative of `f`. -/
-theorem eq_horizontalLiftField_iff {X : Π x : P, TangentSpace I x} :
-    X = hD.horizontalLiftField V ↔ ∀ x, X x ∈ D x ∧ mfderiv I J f x (X x) = V (f x) := by
-  refine ⟨fun h ↦ h ▸ fun x ↦ ⟨hD.horizontalLiftField_mem V x,
-    hD.mfderiv_horizontalLiftField V x⟩, fun h ↦ funext fun x ↦ ?_⟩
-  rw [horizontalLiftField_apply]
-  exact congrArg Subtype.val
-    ((hD.eq_horizontalLift_iff (w := ⟨X x, (h x).1⟩)).2 (h x).2)
 
 /-- The horizontal lift does not depend on the smoothness index at which the connection is
 seen. -/
 theorem horizontalLiftField_of_le {m : ℕ∞ω} (hmn : m ≤ n) :
     (hD.of_le hmn).horizontalLiftField V = hD.horizontalLiftField V :=
-  (hD.eq_horizontalLiftField_iff V).2 fun x ↦
+  hD.eq_horizontalLiftField_iff.2 fun x ↦
     ⟨(hD.of_le hmn).horizontalLiftField_mem V x, (hD.of_le hmn).mfderiv_horizontalLiftField V x⟩
 
 /-- The horizontal lift of `V` vanishes at the points `x` where `V (f x)` vanishes. -/
 theorem horizontalLiftField_eq_zero {x : P} (hx : V (f x) = 0) :
     hD.horizontalLiftField V x = 0 := by
   rw [horizontalLiftField_apply, hx, map_zero, Submodule.coe_zero]
-
-@[simp]
-theorem horizontalLiftField_zero : hD.horizontalLiftField (0 : Π b : B, TangentSpace J b) = 0 :=
-  funext fun _ ↦ hD.horizontalLiftField_eq_zero _ rfl
-
-theorem horizontalLiftField_add :
-    hD.horizontalLiftField (V + W) = hD.horizontalLiftField V + hD.horizontalLiftField W :=
-  funext fun x ↦ by
-    simp only [horizontalLiftField_apply, Pi.add_apply, map_add, Submodule.coe_add]
-
-theorem horizontalLiftField_neg : hD.horizontalLiftField (-V) = -hD.horizontalLiftField V :=
-  funext fun x ↦ by
-    simp only [horizontalLiftField_apply, Pi.neg_apply, map_neg, Submodule.coe_neg]
-
-theorem horizontalLiftField_sub :
-    hD.horizontalLiftField (V - W) = hD.horizontalLiftField V - hD.horizontalLiftField W :=
-  funext fun x ↦ by
-    simp only [horizontalLiftField_apply, Pi.sub_apply, map_sub, Submodule.coe_sub]
-
-/-- The horizontal lift is linear over functions on the base: lifting `g • V` multiplies the
-lift of `V` by `g ∘ f`. -/
-theorem horizontalLiftField_smul (g : B → 𝕜) :
-    hD.horizontalLiftField (g • V) = (g ∘ f) • hD.horizontalLiftField V :=
-  funext fun x ↦ by
-    simp only [horizontalLiftField_apply, Pi.smul_apply', comp_apply, map_smul,
-      Submodule.coe_smul]
-
-theorem horizontalLiftField_const_smul (c : 𝕜) :
-    hD.horizontalLiftField (c • V) = c • hD.horizontalLiftField V :=
-  funext fun x ↦ by
-    simp only [horizontalLiftField_apply, Pi.smul_apply, map_smul, Submodule.coe_smul]
 
 include hD in
 /-- The derivative of `f` maps linearly independent horizontal vectors to linearly independent
@@ -418,22 +343,15 @@ theorem contMDiff_horizontalLift_of_le {k : ℕ∞ω} (hk : k ≤ n) {g : Q → 
       (fun q ↦ (⟨g q, hD.horizontalLift (g q) (w q).snd⟩ : TangentBundle I P)) :=
   fun q ↦ hD.contMDiffAt_horizontalLift_of_le hk hgw (hf (g q)) (hg q) (hw q)
 
-/-- For a `C^n` Ehresmann connection on `f`, lifting a field `V` on `B` horizontally gives a field
-that is `C^n` at `x`, provided `f` is `C^(n+1)` at `x` and `V` is `C^n` at `f x`. -/
-theorem contMDiffAt_horizontalLiftField {V : Π b : B, TangentSpace J b} {x : P}
-    (hf : ContMDiffAt I J (n + 1) f x) (hV : ContMDiffAt J J.tangent n (T% V) (f x)) :
-    ContMDiffAt I I.tangent n (T% (hD.horizontalLiftField V)) x :=
-  hD.contMDiffAt_horizontalLift (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩) (fun _ ↦ rfl) hf
-    contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
-
 /-- For a `C^n` Ehresmann connection on `f` and `k ≤ n`, lifting a field `V` on `B` horizontally
 gives a field that is `C^k` at `x`, provided `f` is `C^(k+1)` at `x` and `V` is `C^k` at `f x`. -/
 theorem contMDiffAt_horizontalLiftField_of_le {k : ℕ∞ω} (hk : k ≤ n)
     {V : Π b : B, TangentSpace J b} {x : P} (hf : ContMDiffAt I J (k + 1) f x)
     (hV : ContMDiffAt J J.tangent k (T% V) (f x)) :
-    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x :=
-  hD.contMDiffAt_horizontalLift_of_le hk (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩) (fun _ ↦ rfl) hf
-    contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
+    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x := by
+  simp only [horizontalLiftField_apply]
+  exact hD.contMDiffAt_horizontalLift_of_le hk (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩)
+    (fun _ ↦ rfl) hf contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
 
 /-- For a `C^n` Ehresmann connection on `f`, with `1 ≤ n` and `f` of class `C^2` at `x`, the
 horizontal lift of a field that is `C^1` at `f x` is `C^1` at `x`. -/
@@ -448,13 +366,6 @@ theorem mdifferentiableAt_horizontalLiftField (hn : 1 ≤ n) {V : Π b : B, Tang
     {x : P} (hf : ContMDiffAt I J 2 f x) (hV : ContMDiffAt J J.tangent 1 (T% V) (f x)) :
     MDifferentiableAt I I.tangent (T% (hD.horizontalLiftField V)) x :=
   (hD.contMDiffAt_one_horizontalLiftField hn hf hV).mdifferentiableAt one_ne_zero
-
-/-- The horizontal lift of a `C^n` vector field on `B`, for a `C^n` Ehresmann connection on a
-`C^(n+1)` map `f`, is `C^n`. -/
-theorem contMDiff_horizontalLiftField {V : Π b : B, TangentSpace J b}
-    (hf : ContMDiff I J (n + 1) f) (hV : ContMDiff J J.tangent n (T% V)) :
-    ContMDiff I I.tangent n (T% (hD.horizontalLiftField V)) :=
-  fun x ↦ hD.contMDiffAt_horizontalLiftField (hf x) (hV (f x))
 
 /-- The horizontal lift of a `C^k` vector field on `B`, for a `C^n` Ehresmann connection with
 `k ≤ n` on a `C^(k+1)` map `f`, is `C^k`. -/
@@ -471,7 +382,7 @@ theorem isDistributionFrameOn_horizontalLiftField {ι : Type*} [Finite ι]
     {v : ι → Π b : B, TangentSpace J b} {U : Set B} (hU : IsOpen U)
     (hv : IsDistributionFrameOn J n (fun _ ↦ ⊤) v U) (hf : ContMDiff I J (n + 1) f) :
     IsDistributionFrameOn I n D (fun i ↦ hD.horizontalLiftField (v i)) (f ⁻¹' U) where
-  contMDiffOn i y hy := (hD.contMDiffAt_horizontalLiftField (hf y)
+  contMDiffOn i y hy := (hD.contMDiffAt_horizontalLiftField_of_le le_rfl (hf y)
     ((hv.contMDiffOn i).contMDiffAt (hU.mem_nhds hy))).contMDiffWithinAt
   linearIndependent {y} hy := LinearIndependent.of_comp
     (mfderiv I J f y : TangentSpace I y →ₗ[𝕜] TangentSpace J (f y)) <| by
@@ -489,7 +400,7 @@ theorem isDistributionFrameOn_horizontalLiftField {ι : Type*} [Finite ι]
       have h := congrArg Subtype.val (hD.horizontalLift_mfderiv y ⟨w, hw⟩)
       simp only at h
       rw [← h, ← ha, map_sum]
-      simp
+      simp [horizontalLiftField_apply]
     rw [hw']
     exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
@@ -501,8 +412,9 @@ theorem contMDiff_horizontalLiftField_family {V : Q → Π b : B, TangentSpace J
     (hV : ContMDiff (IQ.prod J) J.tangent n
       (fun p : Q × B ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle J B))) :
     ContMDiff (IQ.prod I) I.tangent n
-      (fun p : Q × P ↦ (⟨p.2, hD.horizontalLiftField (V p.1) p.2⟩ : TangentBundle I P)) :=
-  hD.contMDiff_horizontalLift (g := Prod.snd)
+      (fun p : Q × P ↦ (⟨p.2, hD.horizontalLiftField (V p.1) p.2⟩ : TangentBundle I P)) := by
+  simp only [horizontalLiftField_apply]
+  exact hD.contMDiff_horizontalLift (g := Prod.snd)
     (w := fun p : Q × P ↦ ⟨f p.2, V p.1 (f p.2)⟩) (fun _ ↦ rfl) hf contMDiff_snd
     (hV.comp (contMDiff_id.prodMap (hf.of_le le_self_add)))
 

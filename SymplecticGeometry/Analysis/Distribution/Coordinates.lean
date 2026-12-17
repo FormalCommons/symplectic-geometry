@@ -227,9 +227,11 @@ theorem iteratedLineDerivOp_coordOfFun [FiniteDimensional ℝ E] [μ.IsAddHaarMe
 coordinate distributions of `x ↦ g (e x) • w x`. -/
 theorem smulLeftCLM_coordOfFun [FiniteDimensional ℝ E] {g : E' → ℝ} (hg : ContDiff ℝ ∞ g)
     (hw : LocallyIntegrableOn w U μ) (i : ι) :
-    smulLeftCLM hg (coordOfFun e hΩ b w μ i) = coordOfFun e hΩ b (fun x ↦ g (e x) • w x) μ i := by
-  rw [coordOfFun_def, coordOfFun_def, smulLeftCLM_transportCLM,
-    smulLeftCLM_ofFun _ (hw.ofReal_basis_repr b i)]
+    smulLeftCLM _ _ ⊤ g (coordOfFun e hΩ b w μ i) =
+      coordOfFun e hΩ b (fun x ↦ g (e x) • w x) μ i := by
+  rw [coordOfFun_def, coordOfFun_def, smulLeftCLM_transportCLM _ _ hg,
+    ContinuousLinearEquiv.symm_symm,
+    smulLeftCLM_ofFun (hg.comp e.contDiff) (hw.ofReal_basis_repr b i)]
   congr 2
   ext x
   simp [Complex.real_smul]
@@ -245,7 +247,7 @@ theorem coordOfFun_eq_sum_smulLeftCLM [FiniteDimensional ℝ E] {F' ι' : Type*}
     {w' : E → F'} (hw' : LocallyIntegrableOn w' U μ) {c : ι' → E' → ℝ}
     (hc : ∀ j, ContDiff ℝ ∞ (c j)) (i : ι)
     (h : ∀ᵐ x ∂μ.restrict U, b.repr (w x) i = ∑ j, c j (e x) * b'.repr (w' x) j) :
-    coordOfFun e hΩ b w μ i = ∑ j, smulLeftCLM (hc j) (coordOfFun e hΩ b' w' μ j) := by
+    coordOfFun e hΩ b w μ i = ∑ j, smulLeftCLM _ _ ⊤ (c j) (coordOfFun e hΩ b' w' μ j) := by
   set f : ι' → E → ℂ := fun j x ↦ (b'.repr (c j (e x) • w' x) j : ℂ)
   have hf (j : ι') : LocallyIntegrableOn (f j) U μ :=
     (hw'.continuousOn_smul U.isOpen.isLocallyClosed

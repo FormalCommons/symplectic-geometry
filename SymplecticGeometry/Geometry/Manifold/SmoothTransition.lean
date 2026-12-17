@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.Icc
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
-import TauCeti.Geometry.Manifold.Instances.Icc.Curve
+import TauCeti.Geometry.Manifold.Instances.Icc.Curve.Basic
 
 /-!
 # The smooth transition function as a smooth map to the unit interval

@@ -11,20 +11,10 @@ import TauCeti.Geometry.Manifold.Orientation.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Dense
 
 /-!
-# The tangent orientations of a restricted orientation, and extension from a dense open subset
-
-Tau Ceti identifies the tangent space of an open subset `U` of a manifold `M` at a point `x` with
-the tangent space of `M` at `x` through `TauCeti.Manifold.tangentSpaceOpenEquiv x`, which is the
-derivative of the inclusion `U → M` (`TauCeti.Manifold.mfderiv_subtype_val`). Tau Ceti's
-`TauCeti.Manifold.Orientation.restrict` pulls an orientation of `M` back to `U`. Here its
-orientation at each point is computed: through that identification, it is the orientation of `M`
-at the same point.
+# Extending an orientation from a dense open subset
 
 ## Main results
 
-* `TauCeti.Manifold.Orientation.orientationAt_restrict`: Tau Ceti's
-  `TauCeti.Manifold.Orientation.map_orientationAt_restrict` without the transport,
-  which is possible since `tangentSpaceOpenEquiv x` is the identity.
 * `TauCeti.Manifold.Orientation.exists_restrict_eq_of_dense`: if `U` is dense and every point has
   arbitrarily small open neighbourhoods `V` with `V ∩ U` preconnected, every orientation of `U`
   is the restriction of an orientation of `M`. Its tangent orientations, carried to `M`, extend
@@ -49,19 +39,6 @@ namespace TauCeti.Manifold.Orientation
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I 1 M] {ι : Type*} [Fintype ι]
-
-/-- At each point `x` of an open subset `U`, the tangent orientation of the restriction of `o` to
-`U` is that of `o` at `x`, the two tangent spaces being identified through
-`TauCeti.Manifold.tangentSpaceOpenEquiv x`, which is the identity. The two sides have types that
-agree only after unfolding `TangentSpace`; Tau Ceti's `map_orientationAt_restrict` states the
-equality with the identification made explicit. -/
-theorem orientationAt_restrict (o : Orientation I M ι) (U : Opens M) (x : U) :
-    (o.restrict U).orientationAt x = o.orientationAt (x : M) := by
-  have he : (TauCeti.Manifold.tangentSpaceOpenEquiv (I := I) x).toLinearEquiv =
-      LinearEquiv.refl ℝ (TangentSpace I x) :=
-    LinearEquiv.ext (TauCeti.Manifold.tangentSpaceOpenEquiv_apply x)
-  rw [← map_orientationAt_restrict o U x, he]
-  exact (Equiv.ext_iff.mp (_root_.Orientation.map_refl ι) _).symm
 
 /-- **Extending an orientation from a dense open subset.** Let `U` be a dense open subset of `M`
 such that every point `x` has arbitrarily small open neighbourhoods `V` with `V ∩ U`

@@ -71,7 +71,7 @@ private theorem isLocallySobolevAt_coupling (hh : ∀ a b j, ContDiff ℝ ∞ (h
     (hk' : ∀ j ∈ t', k' j < M) {T : ι → 𝓓'(Ω, ℂ)} {x : CoordinateSpace n} (hx : x ∈ Ω) {r : ℝ}
     (hT : ∀ b, (T b).IsLocallySobolevAt r x) (a : ι) :
     IsLocallySobolevAt (r + 1 - M)
-      (∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM (hh a b j) (∂^{m' j} (T b))) x := by
+      (∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM Ω ℂ ⊤ (h a b j) (∂^{m' j} (T b))) x := by
   refine IsLocallySobolevAt.sum hx fun b _ ↦ ?_
   rcases Nat.eq_zero_or_pos M with rfl | hM
   · rw [Finset.sum_eq_zero fun j hj ↦ absurd (hk' j hj) (Nat.not_lt_zero _)]
@@ -87,8 +87,8 @@ private theorem isLocallySobolevAt_ellipticSystem_step (hg : ∀ i, ContDiff ℝ
     (hk' : ∀ j ∈ t', k' j < M) {T : ι → 𝓓'(Ω, ℂ)} {x : CoordinateSpace n} {s : ℝ}
     (hσ : ∀ ξ, ξ ≠ 0 → constCoeffPrincipalSymbol t (fun i ↦ c i * g i x) m M ξ ≠ 0)
     (hPT : ∀ a, IsLocallySobolevAt s
-      (∑ i ∈ t, c i • Distribution.smulLeftCLM (hg i) (∂^{m i} (T a)) +
-        ∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM (hh a b j) (∂^{m' j} (T b))) x)
+      (∑ i ∈ t, c i • Distribution.smulLeftCLM Ω ℂ ⊤ (g i) (∂^{m i} (T a)) +
+        ∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM Ω ℂ ⊤ (h a b j) (∂^{m' j} (T b))) x)
     {r : ℝ} (hT : ∀ b, (T b).IsLocallySobolevAt r x) (a : ι) :
     (T a).IsLocallySobolevAt (min s (r + 1 - M) + M) x := by
   refine IsLocallySobolevAt.of_sum_smul_smulLeftCLM_iteratedLineDerivOp hg hk hσ ?_
@@ -105,8 +105,8 @@ theorem IsLocallySobolevAt.of_ellipticSystem (hg : ∀ i, ContDiff ℝ ∞ (g i)
     (hk' : ∀ j ∈ t', k' j < M) {T : ι → 𝓓'(Ω, ℂ)} {x : CoordinateSpace n} {s : ℝ}
     (hσ : ∀ ξ, ξ ≠ 0 → constCoeffPrincipalSymbol t (fun i ↦ c i * g i x) m M ξ ≠ 0)
     (hPT : ∀ a, IsLocallySobolevAt s
-      (∑ i ∈ t, c i • Distribution.smulLeftCLM (hg i) (∂^{m i} (T a)) +
-        ∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM (hh a b j) (∂^{m' j} (T b))) x)
+      (∑ i ∈ t, c i • Distribution.smulLeftCLM Ω ℂ ⊤ (g i) (∂^{m i} (T a)) +
+        ∑ b, ∑ j ∈ t', c' a b j • Distribution.smulLeftCLM Ω ℂ ⊤ (h a b j) (∂^{m' j} (T b))) x)
     (a : ι) : (T a).IsLocallySobolevAt (s + M) x := by
   -- A common finite order `r₀` of all components near `x`.
   choose r hr using fun b ↦ (T b).exists_forall_isLocallySobolevAt isCompact_singleton

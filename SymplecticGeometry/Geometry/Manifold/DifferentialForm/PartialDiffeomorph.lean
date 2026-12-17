@@ -227,7 +227,7 @@ theorem fderiv_mpullback_symm_wedge_apply {l : ℕ} (ψ : PartialDiffeomorph I �
       funext (RoughForm.wedgeWith_apply' _ _ _)]
   refine (fderiv_pairedWedge_apply (μ := fun _ : D ↦ ContinuousLinearMap.mul ℝ ℝ)
       (differentiableAt_const _) (hd β) (hd σ) v).trans ?_
-  simp only [fderiv_fun_const, Pi.zero_apply, zero_apply]
+  simp only [fderiv_fun_const, zero_apply]
   -- The forms read in the chart have the fibres of the pullback as their types, so the term of
   -- the constant pairing is cleared up to that identification of types.
   erw [ContinuousAlternatingMap.pairedWedge_zero_pairing, zero_add]

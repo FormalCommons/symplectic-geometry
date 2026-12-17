@@ -114,9 +114,9 @@ theorem IsLocallySobolevAt.of_secondOrderSystem (v : ι → CoordinateSpace n)
     (hσ : ∀ ξ, ξ ≠ 0 → ∑ i, ∑ j, g i j x * ⟪v i, ξ⟫_ℝ * ⟪v j, ξ⟫_ℝ ≠ 0)
     {T : κ → 𝓓'(Ω, ℂ)} {s : ℝ}
     (hT : ∀ a, IsLocallySobolevAt s
-      (∑ i, ∑ j, ∂_{v i} (∂_{v j} (Distribution.smulLeftCLM (hg i j) (T a))) +
-        ∑ b, ∑ i, ∂_{v i} (Distribution.smulLeftCLM (hβ a b i) (T b)) +
-        ∑ b, Distribution.smulLeftCLM (hγ a b) (T b)) x)
+      (∑ i, ∑ j, ∂_{v i} (∂_{v j} (Distribution.smulLeftCLM Ω ℂ ⊤ (g i j) (T a))) +
+        ∑ b, ∑ i, ∂_{v i} (Distribution.smulLeftCLM Ω ℂ ⊤ (β a b i) (T b)) +
+        ∑ b, Distribution.smulLeftCLM Ω ℂ ⊤ (γ a b) (T b)) x)
     (a : κ) : (T a).IsLocallySobolevAt (s + 2) x := by
   classical
   /- The Leibniz rule turns the system into one of the form of `EllipticSystem.lean`. Its
@@ -159,7 +159,10 @@ theorem IsLocallySobolevAt.of_secondOrderSystem (v : ι → CoordinateSpace n)
     exact_mod_cast (by simpa only [mul_assoc] using hσ ξ hξ)
   · intro a
     convert hT a using 1
-    simp only [lineDerivOp_smulLeftCLM, LineDeriv.lineDerivOp_add, Finset.sum_add_distrib]
+    simp only [lineDerivOp_smulLeftCLM (hg _ _),
+      lineDerivOp_smulLeftCLM ((hg _ _).fderiv_apply_const le_rfl _),
+      lineDerivOp_smulLeftCLM (hβ _ _ _),
+      LineDeriv.lineDerivOp_add, Finset.sum_add_distrib]
     simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_bool, k', m', h, c', d,
       Sum.elim_inl, Sum.elim_inr, LineDeriv.iteratedLineDerivOp_succ_left,
       LineDeriv.iteratedLineDerivOp_fin_zero, ite_smul, one_smul,
@@ -181,8 +184,9 @@ theorem singularSupport_eq_empty_of_secondOrderSystem (v : ι → CoordinateSpac
     (hβ : ∀ a b i, ContDiff ℝ ∞ (β a b i)) (hγ : ∀ a b, ContDiff ℝ ∞ (γ a b))
     (hσ : ∀ x ∈ Ω, ∀ ξ, ξ ≠ 0 → ∑ i, ∑ j, g i j x * ⟪v i, ξ⟫_ℝ * ⟪v j, ξ⟫_ℝ ≠ 0)
     {T : κ → 𝓓'(Ω, ℂ)}
-    (hT : ∀ a, singularSupport (∑ i, ∑ j, ∂_{v i} (∂_{v j} (smulLeftCLM (hg i j) (T a))) +
-      ∑ b, ∑ i, ∂_{v i} (smulLeftCLM (hβ a b i) (T b)) + ∑ b, smulLeftCLM (hγ a b) (T b)) = ∅)
+    (hT : ∀ a, singularSupport (∑ i, ∑ j, ∂_{v i} (∂_{v j} (smulLeftCLM Ω ℂ ⊤ (g i j) (T a))) +
+      ∑ b, ∑ i, ∂_{v i} (smulLeftCLM Ω ℂ ⊤ (β a b i) (T b)) +
+        ∑ b, smulLeftCLM Ω ℂ ⊤ (γ a b) (T b)) = ∅)
     (a : κ) : (T a).singularSupport = ∅ :=
   singularSupport_eq_empty_of_forall_isLocallySobolevAt hT fun x hx _ hs ↦
     IsLocallySobolevAt.of_secondOrderSystem v hg hβ hγ (hσ x hx) hs a
@@ -219,9 +223,9 @@ theorem secondOrderSystem_coordOfFun_apply (b : Module.Basis ι ℝ E)
     (hgA : ∀ i j, ∀ y ∈ V, g i j (e y) = -A i j y)
     (hβB : ∀ k l i, ∀ y ∈ V, β k l i (e y) = -bF.repr (B i y (bF k)) l)
     (hγC : ∀ k l, ∀ y ∈ V, γ k l (e y) = bF.repr (C y (bF k)) l) (k : κ) (φ : 𝓓(Ω, ℝ)) :
-    (∑ i, ∑ j, ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM (hg i j) (coordOfFun e hΩ bD w μ k))) +
-      ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM (hβ k l i) (coordOfFun e hΩ bD w μ l)) +
-      ∑ l, smulLeftCLM (hγ k l) (coordOfFun e hΩ bD w μ l)) φ =
+    (∑ i, ∑ j, ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM Ω ℂ ⊤ (g i j) (coordOfFun e hΩ bD w μ k))) +
+      ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM Ω ℂ ⊤ (β k l i) (coordOfFun e hΩ bD w μ l)) +
+      ∑ l, smulLeftCLM Ω ℂ ⊤ (γ k l) (coordOfFun e hΩ bD w μ l)) φ =
       ∫ y, ((w y (-∑ i, ∑ j, A i j y •
           fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ φ (e y) • bF k) z (b i)) y (b j) +
         ∑ i, B i y (fderiv ℝ (fun y ↦ φ (e y) • bF k) y (b i)) + C y (φ (e y) • bF k)) : ℝ) : ℂ)
@@ -244,12 +248,13 @@ theorem secondOrderSystem_coordOfFun_apply (b : Module.Basis ι ℝ E)
       else 0) +
       ∑ i, TestFunction.smulLeftCLM Ω ℝ ⊤ (β k l i) (-∂_{e (b i)} φ) +
       TestFunction.smulLeftCLM Ω ℝ ⊤ (γ k l) φ
-  have h₁ : (∑ i, ∑ j, ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM (hg i j) (coordOfFun e hΩ bD w μ k))) +
-      ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM (hβ k l i) (coordOfFun e hΩ bD w μ l)) +
-      ∑ l, smulLeftCLM (hγ k l) (coordOfFun e hΩ bD w μ l)) φ =
+  have h₁ : (∑ i, ∑ j,
+        ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM Ω ℂ ⊤ (g i j) (coordOfFun e hΩ bD w μ k))) +
+      ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM Ω ℂ ⊤ (β k l i) (coordOfFun e hΩ bD w μ l)) +
+      ∑ l, smulLeftCLM Ω ℂ ⊤ (γ k l) (coordOfFun e hΩ bD w μ l)) φ =
       ∑ l, coordOfFun e hΩ bD w μ l (Ψ l) := by
     simp only [add_apply, sum_apply,
-      lineDerivOp_apply_apply, Distribution.smulLeftCLM_apply, LineDeriv.lineDerivOp_neg,
+      lineDerivOp_apply_apply, Distribution.smulLeftCLM_apply_apply, LineDeriv.lineDerivOp_neg,
       neg_neg, Ψ, map_add, map_sum, apply_ite, map_zero, Finset.sum_add_distrib,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [h₁]
@@ -300,15 +305,16 @@ theorem exists_secondOrderSystem_coordOfFun {U : Set E} (hU : IsOpen U)
     (hx : x ∈ U) :
     ∃ V : TopologicalSpace.Opens E, x ∈ V ∧ (V : Set E) ⊆ U ∧
       ∃ (g : ι → ι → CoordinateSpace n → ℝ) (β : κ → κ → ι → CoordinateSpace n → ℝ)
-        (γ : κ → κ → CoordinateSpace n → ℝ) (hg : ∀ i j, ContDiff ℝ ∞ (g i j))
-        (hβ : ∀ k l i, ContDiff ℝ ∞ (β k l i)) (hγ : ∀ k l, ContDiff ℝ ∞ (γ k l)),
+        (γ : κ → κ → CoordinateSpace n → ℝ), (∀ i j, ContDiff ℝ ∞ (g i j)) ∧
+        (∀ k l i, ContDiff ℝ ∞ (β k l i)) ∧ (∀ k l, ContDiff ℝ ∞ (γ k l)) ∧
         (∀ z, e.symm z ∈ V → ∀ ξ, ξ ≠ 0 →
           ∑ i, ∑ j, g i j z * ⟪e (b i), ξ⟫_ℝ * ⟪e (b j), ξ⟫_ℝ ≠ 0) ∧
         ∀ {Ω : TopologicalSpace.Opens (CoordinateSpace n)} (hΩ : MapsTo e.symm Ω V)
           {w : E → F →L[ℝ] ℝ}, LocallyIntegrableOn w V μ → ∀ (k : κ) (φ : 𝓓(Ω, ℝ)),
-          (∑ i, ∑ j, ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM (hg i j) (coordOfFun e hΩ bD w μ k))) +
-            ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM (hβ k l i) (coordOfFun e hΩ bD w μ l)) +
-            ∑ l, smulLeftCLM (hγ k l) (coordOfFun e hΩ bD w μ l)) φ =
+          (∑ i, ∑ j,
+              ∂_{e (b i)} (∂_{e (b j)} (smulLeftCLM Ω ℂ ⊤ (g i j) (coordOfFun e hΩ bD w μ k))) +
+            ∑ l, ∑ i, ∂_{e (b i)} (smulLeftCLM Ω ℂ ⊤ (β k l i) (coordOfFun e hΩ bD w μ l)) +
+            ∑ l, smulLeftCLM Ω ℂ ⊤ (γ k l) (coordOfFun e hΩ bD w μ l)) φ =
           ∫ y, ((w y (-∑ i, ∑ j, A i j y •
               fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ φ (e y) • bF k) z (b i)) y (b j) +
             ∑ i, B i y (fderiv ℝ (fun y ↦ φ (e y) • bF k) y (b i)) + C y (φ (e y) • bF k)) : ℝ) :

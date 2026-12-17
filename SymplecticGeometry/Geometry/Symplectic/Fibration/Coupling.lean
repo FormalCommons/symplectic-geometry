@@ -49,7 +49,7 @@ integrand.
 For compact `F`, the integral is additive in `τ` (`fiberMean_add`), and adding the pull-back of a
 two-form `β` on `B` adds `V • β(w₁, w₂)`, where `V` is the integral of `σᵏ / k!` over `F`
 (`fiberMean_add_mpullback`), since the horizontal lifts project to `w₁` and `w₂`; `V` is positive
-when `F` is nonempty (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`).
+when `F` is nonempty (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos'`).
 
 Let now `τ` restrict to `σ` on the fibres and have `D` as its horizontal distribution, and let
 the atlas preserve the symplectic orientation of `F`. The fibre integral of `τ ^ (k + 1)`, a form
@@ -122,7 +122,7 @@ vanishes at every point of `V`, agree at every point over `V`
 difference takes the same value `c` on the horizontal lifts of `w₁` and `w₂` at every point of the
 fibre (`TauCeti.MapFiber.Atlas.apply_sub_eq_of_horizontalDistribution_eq`), so its `fiberMean`
 is `c` times the symplectic volume of `F` (`fiberMean_eq_mul_of_forall_eq`), which is positive
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`); hence `c = 0`. This
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos'`); hence `c = 0`. This
 needs no orientation hypothesis on `A`.
 
 If moreover the coordinate changes of `A` preserve the symplectic orientation of `σ`, two coupling
@@ -353,7 +353,7 @@ theorem fiberMean_add [CompactSpace F] (hproj : ContMDiff IM IB 1 proj) (A : Map
 two-form `β` on `B`, adding the pull-back of `β` to `τ` adds `V * β(w₁, w₂)` to `fiberMean`,
 where `V` is the integral over `F` of the symplectic volume form `σᵏ / k!`, the symplectic volume
 of `F` (positive when `F` is nonempty, by
-`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). -/
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos'`). -/
 theorem fiberMean_add_mpullback [CompactSpace F] [IsManifold IB ∞ B]
     (hproj : ContMDiff IM IB ∞ proj) (A : MapFiber.Atlas F proj) (hσ : σ.IsNondegenerate)
     (hk : finrank ℝ EF = 2 * k) (τ : SmoothTwoForm IM M) (β : SmoothTwoForm IB B) (b : B)
@@ -712,7 +712,7 @@ theorem val_eq_of_fiberMean_eq_zero [FiniteDimensional ℝ EM] [IM.Boundaryless]
     rw [add_sub_cancel, hτ₂V _ hp, hτ₁V _ hp, zero_add,
       fiberMean_eq_mul_of_forall_eq hD A hσ hk _ w₁ w₂ hy] at h
     exact (mul_eq_zero.1 h.symm).resolve_right
-      (hσ.integralTopForm_volumeForm_pos (M := F) hk).ne'
+      (hσ.integralTopForm_volumeForm_pos' (M := F) hk).ne'
   -- Every pair of vectors at `p` has the same value as the pair of horizontal lifts of its images.
   refine ContinuousAlternatingMap.ext fun u ↦ ?_
   have h := hbasic rfl rfl u
@@ -879,7 +879,7 @@ theorem fiberMean_normalizeTwoForm [Nonempty F] (hD : IsEhresmannConnection IM I
     (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (b : B)
     (w₁ w₂ : TangentSpace IB b) :
     hD.fiberMean A hσ hk (MapFiber.Atlas.normalizeTwoForm hA hσ hk ho τ) b w₁ w₂ = 0 := by
-  have hV := hσ.integralTopForm_volumeForm_pos (M := F) hk
+  have hV := hσ.integralTopForm_volumeForm_pos' (M := F) hk
   rw [MapFiber.Atlas.normalizeTwoForm_eq_add_mpullback,
     fiberMean_add_mpullback hD hA.contMDiff_proj, SmoothBundleForm.neg_apply,
     SmoothBundleForm.smul_apply, neg_apply,

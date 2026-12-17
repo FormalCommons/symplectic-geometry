@@ -36,7 +36,7 @@ Loops are `Path A A`, and two loops `γ : Path A A`, `γ' : Path B B` are *freel
 loops whose base point may move.
 
 * **Classification.** Two loops at the same point are homotopic with fixed ends exactly when they
-  have the same Maslov index (`TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic`), since `ρ` is
+  have the same Maslov index (`TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic'`), since `ρ` is
   an isomorphism on fundamental groups (`TauCeti.GLSymplectic.fundamentalGroupMulEquiv_fromPath`).
   Conjugating along a path between the base points gives the same statement for free homotopy
   (`TauCeti.GLSymplectic.homotopicWith_iff_maslovIndex_eq`); it holds in every dimension,
@@ -74,7 +74,7 @@ loops whose base point may move.
   from the circle.
 * `TauCeti.GLSymplectic.maslovPhase_eq_normalizedDet`: `ρ` of a symplectic matrix that acts on
   `ℝ²ⁿ = ℂⁿ` complex-linearly is its normalized complex determinant.
-* `TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic`,
+* `TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic'`,
   `TauCeti.GLSymplectic.homotopicWith_iff_maslovIndex_eq`: the Maslov index classifies loops up
   to homotopy with fixed ends and up to free homotopy; in particular a loop on the circle of
   Maslov index `0` is null-homotopic
@@ -195,8 +195,9 @@ theorem maslovPhase_eq_normalizedDet {A : GLSymplectic ι ℝ} (T : (ι → ℂ)
 
 /-- **The Maslov index classifies loops up to homotopy with fixed ends.** Two loops of symplectic
 matrices at the same point are homotopic relative to their ends exactly when their Maslov indices
-agree. -/
-theorem maslovIndex_eq_iff_homotopic {A : GLSymplectic ι ℝ} {γ γ' : Path A A} :
+agree. Unlike Tau Ceti's `TauCeti.GLSymplectic.maslovIndex_eq_iff_homotopic`, which is stated for
+`Sp(2, ℝ)` (`[Unique ι]`), this holds for every finite index type `ι`. -/
+theorem maslovIndex_eq_iff_homotopic' {A : GLSymplectic ι ℝ} {γ γ' : Path A A} :
     maslovIndex γ = maslovIndex γ' ↔ γ.Homotopic γ' := by
   refine ⟨fun h ↦ ?_, maslovIndex_eq_of_homotopic⟩
   cases isEmpty_or_nonempty ι
@@ -230,14 +231,14 @@ theorem homotopicWith_iff_maslovIndex_eq {A B : GLSymplectic ι ℝ} (γ : Path 
   let χ : Path A B := PathConnectedSpace.somePath A B
   have hχ := Path.homotopicWith_trans_trans_symm χ γ'
   have hγ : γ.Homotopic ((χ.trans γ').trans χ.symm) :=
-    maslovIndex_eq_iff_homotopic.1 (h.trans (maslovIndex_eq_of_homotopicWith hχ).symm)
+    maslovIndex_eq_iff_homotopic'.1 (h.trans (maslovIndex_eq_of_homotopicWith hχ).symm)
   exact hγ.homotopicWith.trans hχ
 
 /-- A loop of symplectic matrices on the circle whose based loop has Maslov index `0` is
 null-homotopic. -/
 theorem nullhomotopic_of_maslovIndex_toBasedLoop_eq_zero {f : C(Circle, GLSymplectic ι ℝ)}
     (hf : maslovIndex f.toBasedLoop = 0) : f.Nullhomotopic := by
-  have h := (maslovIndex_eq_iff_homotopic (γ' := Path.refl _)).1
+  have h := (maslovIndex_eq_iff_homotopic' (γ' := Path.refl _)).1
     (hf.trans (maslovIndex_refl _).symm)
   simpa using h.nullhomotopic_toCircle
 

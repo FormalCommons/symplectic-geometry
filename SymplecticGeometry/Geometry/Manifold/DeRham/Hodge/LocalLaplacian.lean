@@ -376,7 +376,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_eq
       rfl
     simp only [curryLeft_alternatizeUncurryFin_smulRight_zero, LinearMap.coe_toContinuousLinearMap',
       Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, h0, add_zero]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, h0, add_zero]
     congr 2
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     rw [hsymm α hy]
@@ -394,7 +394,7 @@ theorem exists_mpullback_symm_hodgeLaplacian_eq
       simpa [h0] using curryLeft_alternatizeUncurryFin_smulRight_add
         (LinearMap.toContinuousLinearMap (b.coord i)) w v
     simp only [hι, LinearMap.coe_toContinuousLinearMap', Basis.coord_apply, Basis.repr_self,
-      Finsupp.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ,
+      Finsupp.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
     -- The two sides agree up to reducible unfolding.
     with_reducible rfl
