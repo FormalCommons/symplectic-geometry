@@ -404,7 +404,7 @@ theorem exists_eventually_norm_dbarFunction_sq_le
     simp [h, χ.left_inv hy]
   have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ x :=
     mdifferentiableAt_extChartAt (I := 𝓘(ℂ, E)) (by simpa using hxs)
-  rw [dbarFunction_congr_of_eventuallyEq _ heq,
+  rw [heq.dbarFunction_eq _,
     dbarFunction_ofComplexManifold_comp_apply_of_mdifferentiableAt hχd
       (hxd.differentiableAt (by simp))]
   have hv := hxB v

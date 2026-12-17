@@ -150,7 +150,7 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
   have hle := J.norm_dbarFunction_fun_sum_ofReal_smul_le
     (fun i _ ↦ ((hχ i).mdifferentiable (by simp)) y)
     (fun i hi ↦ (hyF i hi).1.mdifferentiableAt (by simp)) hsum' (F i₀ y) v
-  rw [J.dbarFunction_congr_of_eventuallyEq heq]
+  rw [heq.dbarFunction_eq J]
   set a := ρ₀ y ^ k * g.inner y v v
   -- Each term of the bound is at most `2 (Cᵢ + Bᵢ C'ᵢ) a`, squared.
   have hterm : ∀ i ∈ s, (|χ i y| * ‖J.dbarFunction (F i) y v‖ +

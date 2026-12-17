@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiem
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle.Sections
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
+public import TauCeti.Geometry.Manifold.VectorBundle.Holomorphic.CauchyRiemann
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dolbeault
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Constructions
@@ -30,6 +31,9 @@ every order `k`, the operator `SymplecticGeometry.twistOneDelBarSobolev 𝒊 k` 
 
 ## Main results
 
+* `SymplecticGeometry.twistOneDelBar_ofComplexManifold_eq_dbarSection`: on sections real
+  differentiable at a point, `D_i` agrees there with Tau Ceti's `∂bar` of the holomorphic line
+  bundle `𝒪(1)`.
 * `SymplecticGeometry.twistOneDelBar_ofComplexManifold_eq_zero_iff`: at a point where a section
   of `𝒪(1)` is real differentiable, `D_i` vanishes exactly when the section is holomorphic there.
 * `SymplecticGeometry.twistOneKernel_ofComplexManifold`: the smooth zeros of `D_i` are the
@@ -54,11 +58,11 @@ every order `k`, the operator `SymplecticGeometry.twistOneDelBarSobolev 𝒊 k` 
 ## Proof
 
 In the frame of the chart at a point `x`, the `(0,1)`-part of the connection for `𝒊` is `∂bar` of
-the coordinate of the section (`SymplecticGeometry.twistOneConnection_zeroOnePart_eq`), and
-that frame is an isomorphism at `x`. By Tau Ceti's
-`TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_eq_zero_iff`, `∂bar` of the
-coordinate vanishes at `x` exactly when the coordinate is holomorphic at `x`, that is, when the
-section is holomorphic at `x`. A holomorphic section of `𝒪(1)` is analytic
+the coordinate of the section (`SymplecticGeometry.twistOneConnection_zeroOnePart_eq`). By Tau
+Ceti's `TauCeti.dbarSection_eq_symmL_comp_dbarFunction`, this is Tau Ceti's operator
+`TauCeti.dbarSection` of the holomorphic line bundle `𝒪(1)` (whose holomorphic structure is
+`OnePoint.isContMDiff_twistCore`), so `TauCeti.dbarSection_eq_zero_iff` says that `D_i s`
+vanishes at `x` exactly when `s` is holomorphic at `x`. A holomorphic section of `𝒪(1)` is analytic
 (`OnePoint.contMDiff_section_twistCore_iff_mdifferentiable`), hence smooth for the underlying real
 structure; and Tau Ceti's `OnePoint.finrank_holomorphicTwistSections` gives the dimension.
 
@@ -120,6 +124,18 @@ end OnePoint
 namespace SymplecticGeometry
 
 /-- At a point where a section `s` of `𝒪(1)` is real differentiable, the Cauchy–Riemann operator
+`D_i` of the standard complex structure of the sphere agrees with Tau Ceti's operator `∂bar` of
+the holomorphic line bundle `𝒪(1)`. -/
+theorem twistOneDelBar_ofComplexManifold_eq_dbarSection {s : Π x, (twistCore (𝕜 := ℂ) 1).Fiber x}
+    {x : OnePoint ℂ}
+    (hs : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ))
+      (fun p ↦ TotalSpace.mk' ℂ (E := (twistCore (𝕜 := ℂ) 1).Fiber) p (s p)) x) :
+    twistOneDelBar 𝒊 s x = dbarSection ℂ ℂ s x := by
+  have hx : x ∈ ((twistCore (𝕜 := ℂ) 1).localTriv x).baseSet := by simp
+  rw [twistOneDelBar_def, twistOneConnection_zeroOnePart_eq (mem_chart_source ℂ x) hs,
+    dbarSection_eq_symmL_comp_dbarFunction _ hx hs]
+
+/-- At a point where a section `s` of `𝒪(1)` is real differentiable, the Cauchy–Riemann operator
 `D_i` of the standard complex structure of the sphere vanishes exactly when `s` is holomorphic
 there. -/
 theorem twistOneDelBar_ofComplexManifold_eq_zero_iff {s : Π x, (twistCore (𝕜 := ℂ) 1).Fiber x}
@@ -128,22 +144,8 @@ theorem twistOneDelBar_ofComplexManifold_eq_zero_iff {s : Π x, (twistCore (𝕜
       (fun p ↦ TotalSpace.mk' ℂ (E := (twistCore (𝕜 := ℂ) 1).Fiber) p (s p)) x) :
     twistOneDelBar 𝒊 s x = 0 ↔ MDifferentiableAt 𝓘(ℂ, ℂ) (𝓘(ℂ, ℂ).prod 𝓘(ℂ, ℂ))
       (fun p ↦ TotalSpace.mk' ℂ (E := (twistCore (𝕜 := ℂ) 1).Fiber) p (s p)) x := by
-  have hx : x ∈ ((twistCore (𝕜 := ℂ) 1).localTriv x).baseSet := by simp
-  have hr := ((twistCore (𝕜 := ℂ) 1).localTriv x).mdifferentiableAt_section_iff 𝓘(ℝ, ℂ) s hx
-    |>.1 hs
-  rw [((twistCore (𝕜 := ℂ) 1).localTriv x).mdifferentiableAt_section_iff 𝓘(ℂ, ℂ) s hx,
-    ← SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_eq_zero_iff hr,
-    twistOneDelBar_def, twistOneConnection_zeroOnePart_eq (mem_chart_source ℂ x) hs]
-  -- The frame of the chart at `x` is the identity at `x`.
-  refine ⟨fun h ↦ ContinuousLinearMap.ext fun v ↦ ?_,
-    fun h ↦ by rw [h, ContinuousLinearMap.comp_zero]⟩
-  have h' := congrArg (fun L ↦ L v) h
-  simp only [ContinuousLinearMap.comp_apply, zero_apply] at h'
-  rw [OnePoint.twistCore_localTriv_symmL_apply (mem_chart_source ℂ x),
-    OnePoint.twistTransition_self, one_mul] at h'
-  -- The fibre of `𝒪(1)` at `x` is `ℂ`, in which `h'` is stated.
-  rw [zero_apply]
-  exact h'
+  rw [twistOneDelBar_ofComplexManifold_eq_dbarSection hs]
+  exact dbarSection_eq_zero_iff hs
 
 /-- **The kernel of `D_i` is `H⁰(𝒪(1))`.** The smooth sections of `𝒪(1)` that the Cauchy–Riemann
 operator of the standard complex structure of the sphere sends to zero are exactly the
