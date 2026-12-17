@@ -774,7 +774,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
       exact (SmoothForm.coe_mpullback_subtype_val_apply (U := U)
         (SmoothForm.mpullback (χ.symm.timeSlice 1) (χ.symm.timeSlice 1).contMDiff ω) ⟨x, hxU⟩).symm
     · rw [← hY'X' _ hxU, Diffeotopy.timeSlice_symm, VectorField.mpullback_apply, hXz,
-        ← VectorField.mpullback_apply, VectorField.mpullback_symm_mpullback_apply χ₁ (by simp)]
+        ← VectorField.mpullback_apply, Diffeomorph.mpullback_symm_mpullback χ₁ (by simp)]
     · rw [Function.comp_apply, hχ₁symm, hfz, Function.comp_apply, χ₁.apply_symm_apply,
         hg'U x hxU]
   · -- The critical points: those of step 3 are those of `f`, and `χ` fixes each of them.

@@ -733,7 +733,7 @@ theorem isSteinStructureOn_top_endFunction
   · rw [SmoothForm.coe_mpullback, ← hform, ← TauCeti.mpullback_comp
       (T.symm.contMDiff.mdifferentiable (by simp)) (T.contMDiff.mdifferentiable (by simp)),
       show ⇑T ∘ ⇑T.symm = id from funext T.apply_symm_apply, TauCeti.mpullback_id]
-  · rw [← hfield, VectorField.mpullback_symm_mpullback_apply T (by simp)]
+  · rw [← hfield, Diffeomorph.mpullback_symm_mpullback T (by simp)]
 
 /-- The pulled-back almost complex structure of
 `isSteinStructureOn_top_endFunction` agrees with `J` on `{f ≤ l}`:
