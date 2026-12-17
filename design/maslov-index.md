@@ -29,7 +29,7 @@ forms beyond graphs over $\mathbb{R}^n$.
   `TauCeti.GLSymplectic ι ℝ`, and `maslovPhase` is $\det_{\mathbb{C}}$ of the
   unitary polar factor, the book's $\rho$. Proved: free homotopy invariance
   (`maslovIndex_eq_of_homotopy`) and invariance under homotopy with fixed ends
-  (`maslovIndex_eq_of_homotopic`, the ← half of `maslovIndex_eq_iff_homotopic`
+  (`maslovIndex_eq_of_homotopic`, the ← half of `maslovIndex_eq_iff_homotopic'`
   below), product (`maslovIndex_mul`), direct sum
   (`maslovIndex_sum`, along `TauCeti.GLSymplectic.continuous_sum`), the value
   `Fintype.card ι` on `scalarRotationLoop ι` (`maslovIndex_scalarRotationLoop`,
@@ -329,7 +329,7 @@ three items are in the namespace `TauCeti.GLSymplectic`, the rest in
 
 - `maslovPhase_reindex`: reindexing keeps $\rho$. That it keeps the index of a
   loop is Tau Ceti's `maslovIndex_eq_of_coe_eq_submatrix`.
-- `maslovIndex_eq_iff_homotopic {A} {γ γ' : Path A A} :
+- `maslovIndex_eq_iff_homotopic' {A} {γ γ' : Path A A} :
   maslovIndex γ = maslovIndex γ' ↔ γ.Homotopic γ'`. The ← half is Tau Ceti's
   `maslovIndex_eq_of_homotopic`. For `ι` empty the group is trivial.
   Otherwise, at `A = 1`: Tau Ceti's `polarHomotopy` fixes
@@ -866,7 +866,7 @@ In order; each is a few hundred lines. Blockers are the issues listed and,
 for the Lagrangian ones, the issues of *Lagrangian Grassmannian* that provide
 the interface items named.
 
-1. **Symplectic loops: classification.** `maslovIndex_eq_iff_homotopic`,
+1. **Symplectic loops: classification.** `maslovIndex_eq_iff_homotopic'`,
    `homotopicWith_iff_maslovIndex_eq`. Blocked by #11 and #22. (Part of #34.)
 2. **Symplectic loops: uniqueness.** `GLSymplectic.reindex` with its API and
    continuity (in their own files), `symplecticRotationLoop`,

@@ -24,9 +24,9 @@ Let `M` be a closed connected surface with an orientation `o`, and let `ω₀` a
 two-forms on `M` that are positive for `o`: both take positive values on every positively oriented
 tangent basis. If `∫_M σ = ∫_M ω₀`, then there is a diffeotopy `Ψ` of `M`, which starts at the
 identity, with `Ψ_1^* σ = ω₀`
-(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`). In particular
-its time-one map `ψ = Ψ_1` is a diffeomorphism of `M` with `ψ^* σ = ω₀`
-(`TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq`).
+(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`). Tau Ceti's
+`TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq` gives the time-one
+map alone, for nondegenerate forms.
 
 The same holds with a parameter: a two-form `σ` on `P × M` whose slices `σ_p` are positive for
 `o` with the integral of `ω₀` gives a diffeomorphism `(p, x) ↦ (p, χ_p x)` of `P × M` with
@@ -56,8 +56,6 @@ The proof is Moser's argument along the segment `σ_t = ω₀ + t (σ - ω₀)`,
 * `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`: two area forms of
   equal integral, positive for the same orientation of a closed connected surface, are related by
   the time-one map of a diffeotopy.
-* `TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq`: the same, with
-  only the diffeomorphism.
 * `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq`: the same
   for a family of area forms over a parameter manifold, with orientation-preserving
   diffeomorphisms.
@@ -104,18 +102,6 @@ theorem exists_diffeotopy_mpullback_eq_of_integralTopForm_eq [PreconnectedSpace 
   refine ⟨Diffeotopy.ofReal ψ hψ hψ₀, ?_⟩
   rw [Diffeotopy.final_ofReal]
   simpa [Real.smoothTransition.one] using hψσ.2 1
-
-/-- **Moser's theorem for area forms**, as a diffeomorphism. Let `M` be a closed surface, connected
-or empty, with an orientation `o`, and let `ω₀` and `σ` be smooth two-forms on `M`, both positive
-on every positively oriented tangent basis. If `σ` and `ω₀` have the same integral over `M`, then
-there is a diffeomorphism `ψ` of `M` with `ψ^* σ = ω₀`. -/
-theorem exists_diffeomorph_mpullback_eq_of_integralTopForm_eq [PreconnectedSpace M]
-    (o : Manifold.Orientation I M (Fin 2)) {ω₀ σ : SmoothTwoForm I M}
-    (hω : o.IsPositive ω₀.val) (hσ : o.IsPositive σ.val)
-    (hint : integralTopForm o σ.val = integralTopForm o ω₀.val) :
-    ∃ ψ : M ≃ₘ⟮I, I⟯ M, SmoothForm.mpullback ψ ψ.contMDiff σ = ω₀ :=
-  let ⟨Ψ, hΨ⟩ := exists_diffeotopy_mpullback_eq_of_integralTopForm_eq o hω hσ hint
-  ⟨Ψ.final, hΨ⟩
 
 variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [CompleteSpace EP]
   [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]

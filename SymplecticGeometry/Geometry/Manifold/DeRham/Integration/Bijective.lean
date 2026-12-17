@@ -8,17 +8,13 @@ module
 public import TauCeti.Geometry.Manifold.DeRham.Integration.Bijective
 
 /-!
-# Exactness of differences of top forms on a closed connected manifold
+# Integration on the top de Rham cohomology of a closed connected manifold
 
-On a compact, preconnected, boundaryless, Hausdorff oriented manifold of dimension `k`, two
-smooth `k`-forms differ by an exact form exactly when their oriented integrals agree
-(`TauCeti.sub_mem_exactForms_iff_integralTopForm_eq`). Every form on a compact manifold is
-compactly supported, so this follows from Tau Ceti's top-degree Poincaré lemma
-`TauCeti.mem_exactCompactlySupportedForms_iff_integralTopForm_eq_zero`, together with
-`TauCeti.exactCompactlySupportedForms_eq_exactForms` and
-`TauCeti.integralTopForm_sub_of_mem_compactlySupportedForms`.
+On a compact, preconnected, boundaryless, Hausdorff oriented manifold of dimension `k`, Tau Ceti
+shows that two smooth `k`-forms differ by an exact form exactly when their oriented integrals
+agree (`TauCeti.sub_mem_exactForms_iff_integralTopForm_eq`).
 
-In the same setting, integration `TauCeti.deRhamCohomology.integral o` on top-degree de Rham
+In this setting, integration `TauCeti.deRhamCohomology.integral o` on top-degree de Rham
 cohomology is injective (`TauCeti.deRhamCohomology.injective_integral`): on a compact manifold
 de Rham cohomology is compactly supported de Rham cohomology, where Tau Ceti's
 `TauCeti.compactlySupportedDeRhamCohomology.injective_integral` applies. Hence a top-degree class
@@ -42,19 +38,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] [BoundarylessManifold I M] [T2Space M] [CompactSpace M]
   [PreconnectedSpace M] {k : ℕ}
-
-/-- On a compact, preconnected, boundaryless, Hausdorff manifold of dimension `k` with an
-orientation `o`, the difference `σ - τ` of two smooth top forms is exact exactly when `σ` and `τ`
-have equal integrals over `M`. -/
-theorem sub_mem_exactForms_iff_integralTopForm_eq (o : Manifold.Orientation I M (Fin k))
-    {σ τ : SmoothForm I M ℝ k} :
-    σ - τ ∈ exactForms I M k ↔ integralTopForm o σ.val = integralTopForm o τ.val := by
-  rw [← exactCompactlySupportedForms_eq_exactForms,
-    mem_exactCompactlySupportedForms_iff_integralTopForm_eq_zero o
-      (by simp [compactlySupportedForms_eq_top]),
-    integralTopForm_sub_of_mem_compactlySupportedForms o
-      (by simp [compactlySupportedForms_eq_top]) (by simp [compactlySupportedForms_eq_top]),
-    sub_eq_zero]
 
 /-- On a compact, preconnected, boundaryless, Hausdorff manifold of dimension `k` with an
 orientation `o`, integration `H^k_dR(M) → ℝ` is injective: a top-degree de Rham class is

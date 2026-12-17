@@ -43,7 +43,7 @@ two-forms with the same de Rham class and the same symplectic orientation have t
 Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_univ_eq_of_mk_eq`). With Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, it shows that the
 symplectic volume of a nonempty compact manifold is positive
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). In dimension `4`,
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos'`). In dimension `4`,
 where `σ ∧ σ` is twice the volume form, the integral of `σ ∧ σ` against the orientation
 `TauCeti.SmoothTwoForm.IsNondegenerate.orientation` is positive too
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_wedge_self_pos`). Together with Tau
@@ -233,8 +233,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 /-- **The symplectic volume is positive.** On a nonempty compact manifold modelled on a space of
 dimension `2 * n`, the integral of the volume form `σⁿ / n!` of a fiberwise nondegenerate
 two-form `σ` against its symplectic orientation is positive. This includes `n = 0`, where the
-manifold is a nonempty finite set of points. -/
-theorem IsNondegenerate.integralTopForm_volumeForm_pos [CompactSpace M] [Nonempty M]
+manifold is a nonempty finite set of points; Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos` assumes `n ≠ 0`. -/
+theorem IsNondegenerate.integralTopForm_volumeForm_pos' [CompactSpace M] [Nonempty M]
     (h : σ.IsNondegenerate) (hn : finrank ℝ E = 2 * n) :
     0 < integralTopForm (h.volumeOrientation hn) (σ.volumeForm n).val := by
   borelize M
@@ -253,7 +254,7 @@ theorem IsNondegenerate.integralTopForm_wedge_self_pos [CompactSpace M] [Nonempt
     0 < integralTopForm (h.orientation hE) (SmoothForm.wedge σ σ).val := by
   have hvol := σ.wedgePow_eq_factorial_smul_volumeForm 2
   rw [SmoothForm.wedgePow_succ, SmoothForm.wedgePow_one] at hvol
-  have hpos := h.integralTopForm_volumeForm_pos (n := 2) hE
+  have hpos := h.integralTopForm_volumeForm_pos' (n := 2) hE
   rw [h.volumeOrientation_eq_orientation] at hpos
   rw [hvol, Submodule.coe_smul, integralTopForm_smul]
   -- `hpos` is about the orientation indexed by `Fin (2 * 2)` and the goal about the one indexed

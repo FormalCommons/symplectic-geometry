@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz
+public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
 public import TauCeti.Analysis.Normed.Algebra.Spectrum
 public import TauCeti.MeasureTheory.Integral.DominatedConvergence
 public import TauCeti.MeasureTheory.Integral.Circle.Integral
