@@ -146,7 +146,7 @@ Horizontal lifts of vector fields and their smoothness.
 - `TauCeti.IsEhresmannConnection.horizontalLiftField hD V`, for
   `V : Π b : B, TangentSpace J b`: the field
   `x ↦ (hD.horizontalLift x (V (f x)) : TangentSpace I x)`, with
-  `horizontalLiftField_def`, `horizontalLiftField_mem` (it lies in `D x`),
+  `horizontalLiftField_apply`, `horizontalLiftField_mem` (it lies in `D x`),
   `mfderiv_horizontalLiftField` (`df` maps it to `V (f x)`, so it is
   `f`-related to `V`), `horizontalLiftField_eq_zero` (where `V (f x) = 0`),
   `horizontalLiftField_add`, `horizontalLiftField_smul` (by a function on

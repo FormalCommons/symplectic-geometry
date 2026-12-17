@@ -348,9 +348,10 @@ gives a field that is `C^k` at `x`, provided `f` is `C^(k+1)` at `x` and `V` is 
 theorem contMDiffAt_horizontalLiftField_of_le {k : ℕ∞ω} (hk : k ≤ n)
     {V : Π b : B, TangentSpace J b} {x : P} (hf : ContMDiffAt I J (k + 1) f x)
     (hV : ContMDiffAt J J.tangent k (T% V) (f x)) :
-    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x :=
-  hD.contMDiffAt_horizontalLift_of_le hk (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩) (fun _ ↦ rfl) hf
-    contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
+    ContMDiffAt I I.tangent k (T% (hD.horizontalLiftField V)) x := by
+  simp only [horizontalLiftField_apply]
+  exact hD.contMDiffAt_horizontalLift_of_le hk (g := id) (w := fun y ↦ ⟨f y, V (f y)⟩)
+    (fun _ ↦ rfl) hf contMDiffAt_id (hV.comp x (hf.of_le le_self_add))
 
 /-- For a `C^n` Ehresmann connection on `f`, with `1 ≤ n` and `f` of class `C^2` at `x`, the
 horizontal lift of a field that is `C^1` at `f x` is `C^1` at `x`. -/
@@ -399,7 +400,7 @@ theorem isDistributionFrameOn_horizontalLiftField {ι : Type*} [Finite ι]
       have h := congrArg Subtype.val (hD.horizontalLift_mfderiv y ⟨w, hw⟩)
       simp only at h
       rw [← h, ← ha, map_sum]
-      simp
+      simp [horizontalLiftField_apply]
     rw [hw']
     exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
@@ -411,8 +412,9 @@ theorem contMDiff_horizontalLiftField_family {V : Q → Π b : B, TangentSpace J
     (hV : ContMDiff (IQ.prod J) J.tangent n
       (fun p : Q × B ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle J B))) :
     ContMDiff (IQ.prod I) I.tangent n
-      (fun p : Q × P ↦ (⟨p.2, hD.horizontalLiftField (V p.1) p.2⟩ : TangentBundle I P)) :=
-  hD.contMDiff_horizontalLift (g := Prod.snd)
+      (fun p : Q × P ↦ (⟨p.2, hD.horizontalLiftField (V p.1) p.2⟩ : TangentBundle I P)) := by
+  simp only [horizontalLiftField_apply]
+  exact hD.contMDiff_horizontalLift (g := Prod.snd)
     (w := fun p : Q × P ↦ ⟨f p.2, V p.1 (f p.2)⟩) (fun _ ↦ rfl) hf contMDiff_snd
     (hV.comp (contMDiff_id.prodMap (hf.of_le le_self_add)))
 

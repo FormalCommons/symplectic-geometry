@@ -406,7 +406,7 @@ theorem SymplecticForm.isLiouvilleVectorField_constSmooth_of_fderiv (σ : Symple
     exact (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans (σ.constSmooth_apply y (u 0) (u 1))
   have hc : W = fun _ ↦ W x := funext fun y ↦ by ext u; rw [h, h]
   rw [hc]
-  simp only [fderiv_fun_const, Pi.zero_apply, zero_apply, h]
+  simp only [fderiv_fun_const, zero_apply, h]
   simpa using hZ x (v 0) (v 1)
 
 /-- **Linear Liouville fields.** Let `σ` be a linear symplectic form and `A` an operator with

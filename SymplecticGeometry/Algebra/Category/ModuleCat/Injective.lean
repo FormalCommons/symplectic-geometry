@@ -30,7 +30,7 @@ public section
 namespace ModuleCat
 
 /-- A divisible abelian group `A` is an injective object of `ModuleCat ℤ`. -/
-instance injective_of_divisible (A : Type*) [AddCommGroup A] [DivisibleBy A ℤ] :
+instance injective_of_divisible (A : Type*) [AddCommGroup A] [IsDivisibleBy A ℤ] :
     CategoryTheory.Injective (ModuleCat.of ℤ A) :=
   (AddCommGrpCat.injective_as_module_iff A).2 inferInstance
 

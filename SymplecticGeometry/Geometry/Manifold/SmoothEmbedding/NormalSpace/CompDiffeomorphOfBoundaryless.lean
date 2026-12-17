@@ -204,8 +204,9 @@ theorem normalSpaceEquivCompDiffeomorphOfBoundaryless_normalComplexStructureAt [
     (f.normalSpaceEquivCompDiffeomorphOfBoundaryless_toContinuousLinearMap e h1 x)
   simp only [ContinuousLinearEquiv.coe_coe] at h
   rw [h]
-  exact normalMap_normalComplexStructureAt_of_comp_right _ _
-    (funext fun y ↦ (compDiffeomorphOfBoundaryless_apply f e h1 y).symm) _ _ ν
+  exact normalMap_normalComplexStructureAt _ _
+    (EventuallyEq.of_eq (id_comp_compDiffeomorphOfBoundaryless f e h1))
+    (isPseudoholomorphicAt_id J _) _ _ ν
 
 end Pointwise
 

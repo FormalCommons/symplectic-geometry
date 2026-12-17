@@ -207,14 +207,14 @@ theorem ker_mfderiv_flow_levelCrossingTime [FiniteDimensional ℝ E]
       mfderiv I I (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) x w =
         mfderiv I I (flowTransition v g T x) x w := by
     rw [(HasMFDerivAt.congr_of_eventuallyEq_abuse
-      (mdifferentiableAt_flowTransition hv hT hg hgv).hasMFDerivAt hF).mfderiv]
+      (mdifferentiableAt_flowTransition hv hT).hasMFDerivAt hF).mfderiv]
     rfl
   ext w
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Submodule.mem_span_singleton, hD]
   constructor
   · -- The time-`T` map sends `w` and `-dτ(w) • v x` to the same vector, and is injective.
     intro h
-    rw [mfderiv_flowTransition_apply hv hT hg hgv] at h
+    rw [mfderiv_flowTransition_apply hv hT] at h
     refine ⟨-mvfderiv I (flowHittingTime v g T x) x w,
       (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain T x)).1 ?_⟩
     rw [map_smul, mfderiv_flowOf_apply_self hv hT]
@@ -321,9 +321,8 @@ theorem contMDiffAt_levelCrossingTime
   have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
   have heq := levelCrossingTime_eventuallyEq_flowHittingTime (hv.of_le hn') hcomplete hΦ huniq hx
     (hg.of_le hn') hgv
-  rw [← hΦ] at hg hgv
-  exact (contMDiffAt_flowHittingTime hn hv (hcomplete.mem_flowDomain _ x) hg
-    hgv).congr_of_eventuallyEq heq
+  rw [← hΦ] at hg
+  exact (contMDiffAt_flowHittingTime hn hv hg).congr_of_eventuallyEq heq
 
 /-- **The crossing point is `C^n` where the crossing is transverse.** Under the hypotheses of
 `TauCeti.contMDiffAt_levelCrossingTime`, the map `y ↦ Φ (Flow.levelCrossingTime Φ g c y) y`, which

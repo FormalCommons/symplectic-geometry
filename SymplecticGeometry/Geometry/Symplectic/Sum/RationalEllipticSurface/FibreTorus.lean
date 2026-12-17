@@ -24,7 +24,7 @@ torus `T = ∀ i : Unit ⊕ Unit, AddCircle (p i)`. Pulling the symplectic form 
 tangent basis of `T` that is positive for `TauCeti.torusSymplecticOrientation p`, the orientation of
 `TauCeti.torusSymplecticForm p`. So `σ` and the standard form satisfy the hypotheses on signs of
 Moser's theorem for area forms,
-`TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq`.
+`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`.
 
 The proof compares both forms with the complex structure of `ℂ`. Let `π` be the covering map
 `SymplecticGeometry.latticeTorusCover p b` of `T` by `ℂ`, for the positively oriented basis
@@ -199,8 +199,8 @@ theorem exists_diffeomorph_mpullback_torusScale_smul_eq :
           (fibreEmbedding.contMDiff.comp (fermatCubicTorusDiffeomorph p).symm.contMDiff)
           (torusScale p • symplecticForm)) = torusSymplecticForm p := by
   have hint := integralTopForm_mpullback_fibreEmbedding_comp_fermatCubicTorusDiffeomorph_symm_pos p
-  refine SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq
-    (torusSymplecticOrientation p) ?_ ?_ ?_
+  refine (SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq
+    (torusSymplecticOrientation p) ?_ ?_ ?_).elim fun Ψ hΨ ↦ ⟨Ψ.final, hΨ⟩
   · exact isPositive_torusSymplecticForm p
   · rw [map_smul, SetLike.val_smul]
     exact (isPositive_mpullback_fibreEmbedding_comp_fermatCubicTorusDiffeomorph_symm p).smul
