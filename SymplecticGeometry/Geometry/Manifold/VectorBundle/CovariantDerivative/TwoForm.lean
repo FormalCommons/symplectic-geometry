@@ -32,9 +32,9 @@ through the first one.
 * `CovariantDerivative.bilinear_flat_apply_eq_continuousAlternatingMap`: the two readings of `∇σ`
   agree. The proof evaluates both on extensions of the tangent vectors to vector fields, by
   Tau Ceti's `CovariantDerivative.hom_hom_apply` and
-  `CovariantDerivative.continuousAlternatingMap_apply`, as Tau Ceti's private
-  `continuousAlternatingMap_apply_vecCons` (behind `CovariantDerivative.mextDeriv_apply_two`)
-  does for the second reading.
+  `CovariantDerivative.continuousAlternatingMap_apply`. For the second reading these are the
+  steps of the proof of Tau Ceti's `CovariantDerivative.continuousAlternatingMap_apply_vecCons`,
+  the evaluation rule behind `CovariantDerivative.mextDeriv_apply_two`.
 -/
 
 public section
