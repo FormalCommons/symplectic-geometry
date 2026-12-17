@@ -32,8 +32,7 @@ of a compactly supported form is compactly supported
   at a point near which `φ` vanishes.
 * `TauCeti.SmoothAlmostComplexStructure.delBar_eq_zero_of_notMem_of_isClosed`: `∂bar φ` vanishes
   off a closed set off which `φ` vanishes.
-* `TauCeti.SmoothAlmostComplexStructure.delBar_congr_of_eventuallyEq`: `∂bar φ` at a point only
-  depends on the germ of `φ` there.
+* `Filter.EventuallyEq.delBar_eq`: `∂bar φ` at a point only depends on the germ of `φ` there.
 
 ## References
 
@@ -103,8 +102,9 @@ theorem delBar_eq_zero_of_notMem_of_isClosed {φ : SmoothForm I M F k} {K : Set 
 
 /-- `∂bar φ` at a point `x` only depends on the germ of `φ` at `x`: smooth forms that agree near
 `x` have the same `∂bar` at `x`. -/
-theorem delBar_congr_of_eventuallyEq {φ η : SmoothForm I M F k} {x : M}
-    (h : ∀ᶠ y in 𝓝 x, φ.val y = η.val y) : (J.delBar φ).val x = (J.delBar η).val x := by
+theorem _root_.Filter.EventuallyEq.delBar_eq {φ η : SmoothForm I M F k} {x : M}
+    (h : Filter.EventuallyEq (β := E [⋀^Fin k]→L[ℝ] F) (𝓝 x) φ.val η.val) :
+    (J.delBar φ).val x = (J.delBar η).val x := by
   have h0 := J.delBar_eq_zero_of_eventually_eq_zero (φ := φ - η)
     (h.mono fun y hy ↦ sub_eq_zero.2 hy)
   rw [map_sub] at h0

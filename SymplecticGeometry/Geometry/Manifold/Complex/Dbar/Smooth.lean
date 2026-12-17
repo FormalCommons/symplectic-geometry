@@ -44,7 +44,7 @@ classical one, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.delBar`.
   multiplied by a smooth cut-off equal to `1` near `closure Ω`
   (`IsCompact.exists_contMDiff_one_nhds_tsupport_subset`), which gives it a class
   (`SymplecticGeometry.ComplexL2Form.ofSmoothForm`) and does not change its `∂̄` on `Ω`
-  (`TauCeti.SmoothAlmostComplexStructure.delBar_congr_of_eventuallyEq`). This is the proof of
+  (`Filter.EventuallyEq.delBar_eq`). This is the proof of
   `SymplecticGeometry.weakDbar_apply_of_contMDiffOn` for functions, one degree up.
 * `SymplecticGeometry.norm_weakDbarOne_sq_of_isOfType`: for a smooth form `β` of type `(0,1)` with
   compact support inside `Ω`, the squared norm of its image under `weakDbarOne` is
@@ -252,7 +252,7 @@ theorem weakDbarOne_apply_of_isOfType [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
       (μ := μ.weightedRestrict Ω ψ₃) hβc (measure_ne_top _ _)
         fun _ ↦ J.delBar_eq_zero_of_notMem_tsupport,
     ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
-  rw [hx, J.delBar_congr_of_eventuallyEq (hβα hxΩ)]
+  rw [hx, Filter.EventuallyEq.delBar_eq J (hβα hxΩ)]
 
 /-- For `Ω` open, a weight `ψ₂` almost everywhere measurable on `Ω` and a weight `ψ₃` continuous
 on `Ω`, let `f` be a class of `(0,1)`-forms of weight `ψ₂` represented by a smooth `1`-form `β` of
