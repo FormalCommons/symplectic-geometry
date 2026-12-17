@@ -227,8 +227,10 @@ theorem iteratedLineDerivOp_coordOfFun [FiniteDimensional ℝ E] [μ.IsAddHaarMe
 coordinate distributions of `x ↦ g (e x) • w x`. -/
 theorem smulLeftCLM_coordOfFun [FiniteDimensional ℝ E] {g : E' → ℝ} (hg : ContDiff ℝ ∞ g)
     (hw : LocallyIntegrableOn w U μ) (i : ι) :
-    smulLeftCLM _ _ ⊤ g (coordOfFun e hΩ b w μ i) = coordOfFun e hΩ b (fun x ↦ g (e x) • w x) μ i := by
-  rw [coordOfFun_def, coordOfFun_def, smulLeftCLM_transportCLM _ _ hg, ContinuousLinearEquiv.symm_symm,
+    smulLeftCLM _ _ ⊤ g (coordOfFun e hΩ b w μ i) =
+      coordOfFun e hΩ b (fun x ↦ g (e x) • w x) μ i := by
+  rw [coordOfFun_def, coordOfFun_def, smulLeftCLM_transportCLM _ _ hg,
+    ContinuousLinearEquiv.symm_symm,
     smulLeftCLM_ofFun (hg.comp e.contDiff) (hw.ofReal_basis_repr b i)]
   congr 2
   ext x
