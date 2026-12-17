@@ -48,8 +48,8 @@ and Euler classes, to cohomology with chain coefficients and values `ℤ` and th
 structures of `ModuleCat ℤ` agree by `CategoryTheory.Linear.subsingletonInt`. It commutes with
 the maps induced by maps of pairs (`TopPair.uliftIntegralCohomologyEquiv_naturality`, from Tau
 Ceti's `TopPair.singularCohomologyMap_comp_uliftIntCoeffMap`), and with
-the map to absolute cohomology, followed on the absolute side by
-`TopCat.uliftIntegralCohomologyIso` and Tau Ceti's `TopCat.integralCohomologyEquiv`
+the map to absolute cohomology, followed on the absolute side by Tau Ceti's
+`TopCat.uliftIntegralCohomologyEquiv`
 (`TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv`). This is the
 conversion that the proof of the library's `TauCeti.bijective_integralCup_eulerClass`
 (`Topology/VectorBundle/Thom/CupEulerClass.lean`) makes for a Thom class.
@@ -287,16 +287,15 @@ theorem uliftIntegralCohomologyEquiv_naturality {P P' : TopPair.{0}} (f : P ⟶ 
   exact singularCohomologyLinearCongr_naturality _ f _ _ n _
 
 /-- `TopPair.uliftIntegralCohomologyEquiv` commutes with the map from relative to absolute
-cohomology, followed on the absolute side by `TopCat.uliftIntegralCohomologyIso` and Tau Ceti's
-`TopCat.integralCohomologyEquiv`. -/
+cohomology, followed on the absolute side by Tau Ceti's `TopCat.uliftIntegralCohomologyEquiv`. -/
 theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n : ℕ)
     (u : P.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) n) :
     @TopPair.singularCohomologyπ (ModuleCat.{0} ℤ) _ _ _ P (ModuleCat.of ℤ ℤ) ℤ _
         ModuleCat.instLinear (ModuleCat.of ℤ ℤ) n (P.uliftIntegralCohomologyEquiv n u) =
-      P.fst.integralCohomologyEquiv n
-        ((P.fst.uliftIntegralCohomologyIso n).hom (P.singularCohomologyπ _ ℤ _ n u)) := by
-  rw [uliftIntegralCohomologyEquiv_apply, ← singularCohomologyLinearCongr_singularCohomologyπ,
+      P.fst.uliftIntegralCohomologyEquiv n (P.singularCohomologyπ _ ℤ _ n u) := by
+  rw [TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
+    uliftIntegralCohomologyEquiv_apply,← singularCohomologyLinearCongr_singularCohomologyπ,
     ← ConcreteCategory.comp_apply, ← singularCohomologyπ_comp_singularCohomologyChainCoefficientMap,
     ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
     ← singularCohomologyπ_comp_homologyMap_linearYonedaObjMap, ConcreteCategory.comp_apply,

@@ -327,6 +327,7 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv_modelThomGenerator_zer
       (if ω = positiveOrientation then 1 else -1 : ℤ) •
         (TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).fst.singularCohomologyZeroOne := by
   rw [TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv,
+    TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
     uliftIntegralCohomologyIso_singularCohomologyπ_modelThomGenerator_zero, map_zsmul,
     TopCat.integralCohomologyEquiv_integralCohomologyOne]
 

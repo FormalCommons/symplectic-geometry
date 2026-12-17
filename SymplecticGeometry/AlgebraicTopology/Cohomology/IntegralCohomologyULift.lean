@@ -8,12 +8,10 @@ module
 public import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.LinearCongr
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup.ULift
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
-public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.CategoryTheory.Linear.Int
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-import TauCeti.AlgebraicTopology.Cohomology.IntegralCup.ULift
 
 /-!
 # Integral cohomology with values in `ULift ℤ`
@@ -66,6 +64,9 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
   states it on a class.
 * `TopCat.uliftIntegralCohomologyIso_singularCup`: `TopCat.uliftIntegralCohomologyIso` carries the
   cup product with values in `ULift ℤ` to `TopCat.integralCup`.
+* `TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv`: Tau Ceti's
+  `TopCat.uliftIntegralCohomologyEquiv` is `TopCat.uliftIntegralCohomologyIso` followed by
+  `TopCat.integralCohomologyEquiv`.
 * `TopCat.singularKronecker_uliftIntegralCohomologyIso_hom` and
   `TopCat.singularKronecker_integralCohomologyOne`: Kronecker pairings after
   `TopCat.uliftIntegralCohomologyIso`, and that of the unit class with zeroth homology;
@@ -195,6 +196,17 @@ theorem uliftIntegralCohomologyIso_singularCup (p q n : ℕ) (h : p + q = n)
         ((X.uliftIntegralCohomologyIso q).hom b) := by
   simp only [uliftIntegralCohomologyIso_hom, ← integralCoeffIso_eq_uliftIntIso]
   exact X.singularCohomologyValueMap_integralCoeffIso_hom_singularCup p q n h a b
+
+/-- Tau Ceti's `TopCat.uliftIntegralCohomologyEquiv`, which reads a class with values in
+`ULift ℤ` in unit coefficients, is `TopCat.uliftIntegralCohomologyIso` followed by
+`TopCat.integralCohomologyEquiv`. -/
+theorem uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv (n : ℕ)
+    (a : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) n) :
+    X.uliftIntegralCohomologyEquiv n a =
+      X.integralCohomologyEquiv n ((X.uliftIntegralCohomologyIso n).hom a) := by
+  rw [uliftIntegralCohomologyEquiv_apply, uliftIntegralCohomologyIso_hom,
+    integralCoeffIso_eq_uliftIntIso]
 
 /-- The Kronecker pairing of the image of a class `a` under `TopCat.uliftIntegralCohomologyIso` is
 the Kronecker pairing of `a` followed by `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`. -/

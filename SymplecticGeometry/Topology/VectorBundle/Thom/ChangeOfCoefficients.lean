@@ -118,18 +118,18 @@ variable {B : Type} {F : Type*} {E : B → Type} [TopologicalSpace B] [NormedAdd
 
 /-- **The Euler class commutes with `TopPair.uliftIntegralCohomologyEquiv`**: the Euler class, for
 the structure `ModuleCat.instLinear`, of the image of `u ∈ Hⁿ(E, E₀; ULift ℤ)` under
-`TopPair.uliftIntegralCohomologyEquiv` is the Euler class of `u`, read in integral cohomology
-through `TopCat.uliftIntegralCohomologyIso`, sent by Tau Ceti's `TopCat.integralCohomologyEquiv`
-to cohomology with chain coefficients and values `ℤ`. -/
+`TopPair.uliftIntegralCohomologyEquiv` is the Euler class of `u`, sent by Tau Ceti's
+`TopCat.uliftIntegralCohomologyEquiv` to cohomology with chain coefficients and values `ℤ`. -/
 theorem eulerClass_uliftIntegralCohomologyEquiv (n : ℕ)
     (u : (thomPair F E).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) n) :
     @eulerClass _ _ _ _ (ModuleCat.of ℤ ℤ) ℤ _ ModuleCat.instLinear (ModuleCat.of ℤ ℤ) B _ F _ _ E
         _ _ _ _ _ _ n ((thomPair F E).uliftIntegralCohomologyEquiv n u) =
-      (TopCat.of B).integralCohomologyEquiv n
-        ((TopCat.uliftIntegralCohomologyIso _ n).hom (eulerClass _ ℤ _ F E n u)) := by
+      (TopCat.of B).uliftIntegralCohomologyEquiv n (eulerClass _ ℤ _ F E n u) := by
   simp only [eulerClass_def, ConcreteCategory.comp_apply]
   rw [TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv,
+    TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
+    TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
     ← TopCat.integralCohomologyEquiv_naturality,
     ← TopCat.uliftIntegralCohomologyIso_naturality_apply]
 
