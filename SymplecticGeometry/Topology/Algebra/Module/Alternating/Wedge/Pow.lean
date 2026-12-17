@@ -38,8 +38,8 @@ first vector of the pair pairs to zero with.
   `ContinuousAlternatingMap.compContinuousLinearMap_eq_det_smul`, since `ω ^ n` has top degree.
 * `ContinuousAlternatingMap.wedgePow_succ_apply_append_of_eq_zero`: if `φ(u 0, ·)` vanishes on
   `w : Fin (2 * k) → E`, then `φ ^ (k + 1)` takes the value `(k + 1) φ(u) φ ^ k (w)` on the
-  concatenation of the pair `u` and `w`, by Tau Ceti's
-  `ContinuousAlternatingMap.wedgePow_succ_apply_vecCons_vecCons`.
+  concatenation of the pair `u` and `w`: the case of one pair of Tau Ceti's
+  `ContinuousAlternatingMap.wedgePow_add_apply_append_eq_mul_prod`.
 
 ## References
 
@@ -110,17 +110,20 @@ theorem wedgePow_succ_apply_append_of_eq_zero (φ : E [⋀^Fin 2]→L[ℝ] ℝ) 
     {u : Fin 2 → E} {w : Fin (2 * k) → E} (h : ∀ j, φ ![u 0, w j] = 0) :
     φ.wedgePow (k + 1) (Fin.append u w ∘ Fin.cast (by omega)) =
       (k + 1) * φ u * φ.wedgePow k w := by
-  have hu : Fin.append u w ∘ Fin.cast (by omega) =
-      Matrix.vecCons (u 0) (Matrix.vecCons (u 1) w) := by
-    ext i
-    refine Fin.cases ?_ (fun i ↦ Fin.cases ?_ (fun j ↦ ?_) i) i
-    · exact (congrArg (Fin.append u w) (Fin.ext rfl)).trans (Fin.append_left u w 0)
-    · exact (congrArg (Fin.append u w) (Fin.ext rfl)).trans (Fin.append_left u w 1)
-    · exact (congrArg (Fin.append u w) (Fin.ext (by simp; omega))).trans
-        (Fin.append_right u w j)
-  rw [hu, wedgePow_succ_apply_vecCons_vecCons φ k (u 1) h, ← mul_assoc]
-  congr 2
-  exact congrArg φ (by ext i; fin_cases i <;> simp)
+  -- The case of one pair `b (0, ·) = u` with `c 0 = φ u` of Tau Ceti's splitting rule.
+  have key := wedgePow_add_apply_append_eq_mul_prod φ (m := 1) (fun p ↦ u p.2) (fun _ ↦ φ u) w
+    (fun _ _ ↦ φ.map_eq_zero_of_eq _ (i := 0) (j := 1) rfl Fin.zero_ne_one)
+    (fun i j ↦ by
+      simp only [Subsingleton.elim i j, ↓reduceIte]
+      exact congrArg φ (by ext i; fin_cases i <;> rfl))
+    (fun _ l ↦ h l)
+  convert key using 2
+  · ext t
+    simp only [Function.comp_apply, Fin.cast_eq_self]
+    congr 1
+    funext t'
+    fin_cases t' <;> rfl
+  · simp
 
 end ContinuousAlternatingMap
 

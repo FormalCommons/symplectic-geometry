@@ -607,7 +607,7 @@ them, under *Sufficiency for polystability*. Let `Ad` be `Lie.tangentAd`.
   `momentWeight C μ p ξ = momentWeight C μ x ξ ≤ 0`. If it were `0`, take `q`
   and `x` as above: `X_ξ` vanishes at `x` (`expI_smul_smul_eq_self_iff`),
   and the stabilizer of `x` in `Gc` is discrete, since that of `p` is and
-  `x = q⁻¹ • p` (`MulAction.discreteTopology_stabilizer_smul_iff`). As
+  `x = q⁻¹ • p` (`TauCeti.discreteTopology_stabilizer_of_mem_orbit`). As
   `μ x = 0`, `IsComplexifiedAction.discreteTopology_stabilizer_iff_of_moment_eq_zero`
   then gives `ξ = 0`. That lemma, already in `KempfNess/Basic.lean`, is
   how a trivial isotropy algebra of a zero of `μ` in `G` gives a discrete

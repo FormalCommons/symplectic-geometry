@@ -145,17 +145,14 @@ private theorem isIn_isNullHomologous_circleCycle {σ : Set ℂ} {ρ₁ ρ₂ s 
     Contour.Cycle.windingNumber_circleCycle_eq_one_of_dist_lt (by rwa [dist_zero_right])
   refine ⟨?_, ?_, fun z hz ↦ ?_⟩
   · -- Each of the three circles lies in `U` and misses `σ`.
-    refine ((Contour.Cycle.isIn_iff.mpr ?_).add (Contour.Cycle.isIn_iff.mpr ?_)).sub
-      (Contour.Cycle.isIn_iff.mpr ?_) <;>
-      rw [Contour.Cycle.trace_circleCycle] <;> intro z hz <;>
+    refine (((Contour.Cycle.isIn_circleCycle_iff zero_le_one).mpr ?_).add
+      ((Contour.Cycle.isIn_circleCycle_iff hR0.le).mpr ?_)).sub
+      ((Contour.Cycle.isIn_circleCycle_iff hs0.le).mpr ?_) <;> intro z hz <;>
       rw [mem_sphere_zero_iff_norm] at hz
-    · rw [abs_one] at hz
-      refine ⟨Or.inl (show ‖z‖ < ρ₁ by linarith), fun hσ ↦ ?_⟩
+    · refine ⟨Or.inl (show ‖z‖ < ρ₁ by linarith), fun hσ ↦ ?_⟩
       rcases hgap z hσ with h' | h' <;> linarith
-    · rw [abs_of_pos hR0] at hz
-      exact ⟨Or.inr (show ρ₂ < ‖z‖ by linarith), fun hσ ↦ (hσR z hσ).ne hz⟩
-    · rw [abs_of_pos hs0] at hz
-      refine ⟨Or.inr (show ρ₂ < ‖z‖ by linarith), fun hσ ↦ ?_⟩
+    · exact ⟨Or.inr (show ρ₂ < ‖z‖ by linarith), fun hσ ↦ (hσR z hσ).ne hz⟩
+    · refine ⟨Or.inr (show ρ₂ < ‖z‖ by linarith), fun hσ ↦ ?_⟩
       rcases hgap z hσ with h' | h' <;> linarith
   · -- Off `U`, that is for `ρ₁ ≤ ‖z‖ ≤ ρ₂`, the winding numbers are `0 + 1 - 1`.
     rw [Contour.Cycle.isNullHomologous_iff]

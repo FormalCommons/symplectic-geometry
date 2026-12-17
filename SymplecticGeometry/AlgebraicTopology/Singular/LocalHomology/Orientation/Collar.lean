@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.H
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Geometry.Manifold.Boundary.Interior
+import TauCeti.Topology.Homeomorph.Action
 
 /-!
 # Local orientations along a smooth collar
@@ -307,7 +308,7 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
         {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z} ⊆ {z} :=
     fun w hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)
   have hg : ⇑(homeomorphNormalIioOpens 1).symm.toContinuousMap ⁻¹' {s} ⊆ {CollarModel.half} :=
-    fun w hw ↦ (homeomorphNormalIioOpens 1).symm.injective hw
+    Homeomorph.preimage_singleton_subset_of_apply_eq rfl
   refine Eq.trans (congrArg _
     (localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt_apply _ _ hf hg
       p 1 (p + 1) rfl _).symm) ?_
