@@ -41,11 +41,10 @@ checked against the versions pinned when this file was written (Tau Ceti
   predicate of *Smooth families*, which allows any parameter manifold. Where
   a merged result of *Smooth families* is stated only over `unitInterval`
   (the time extension), the family
-  is reparametrized by Mathlib's affine homeomorphism
-  `iccHomeoI a b : Set.Icc a b ≃ₜ unitInterval`, which is smooth both ways,
-  with `IsSmoothFamily.comp`. If Mathlib has no smoothness lemma for
-  `iccHomeoI` and its inverse, issue 4 adds both, in
-  `Geometry/Manifold/Instances/Icc.lean`.
+  is reparametrized by Tau Ceti's affine diffeomorphism
+  `TauCeti.iccDiffeomorphI a b k : Set.Icc a b ≃ₘ^k⟮𝓡∂ 1, 𝓡∂ 1⟯ unitInterval`,
+  whose homeomorphism is Mathlib's `iccHomeoI a b`, with
+  `IsSmoothFamily.comp`.
 - **The generator and the sign.** The page's circle has period one, so its
   generator is $\xi_1=2\pi\cdot$`circleLieGenerator`, as *Group actions,
   moment maps and periods* in `DESIGN.md` says, and its fundamental vector
@@ -264,7 +263,7 @@ $\iota_X\omega=-d(\iota_XA)=-d(\lambda-a)$. It is symplectic by
 $\pi^*\tau_\lambda+d\lambda\wedge\alpha_\lambda$ with
 $\alpha_\lambda=(2\pi)^{-1}\alpha^0+\pi^*\dot\beta_\lambda$; the proof does
 not need that formula. Milestone line: *Minimal coupling*. About 300
-lines, with the smoothness lemmas of `iccHomeoI` if Mathlib lacks them.
+lines.
 
 ### `Geometry/Symplectic/Moser/Equivariant.lean`
 
@@ -396,8 +395,7 @@ ones it waits for.
 2. **The equivariant relative Moser theorem** (`Moser/Equivariant.lean`).
    Waits for nothing.
 3. **Coupling forms** (`Coupling/Basic.lean`). Waits for 1.
-4. **Existence of coupling forms** (`Coupling/Existence.lean`, and
-   `Instances/Icc.lean` if Mathlib lacks the smoothness of `iccHomeoI`).
+4. **Existence of coupling forms** (`Coupling/Existence.lean`).
    Waits for 3.
 5. **Uniqueness of coupling forms** (`Coupling/Uniqueness.lean`, with
    `mfderiv_moserField` of `Moser/Field.lean`). Waits for 3.
