@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
+public import TauCeti.Geometry.Manifold.MFDeriv.Chart.Slice
 public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
@@ -66,11 +67,15 @@ For `b₀ : B` with chart point `c = extChartAt J b₀ b₀` and a radius `r` su
 radius `2 * r` around `c` lies in the chart target, `chartBall J b₀ r` is the open set of points
 of the chart source whose chart point lies in the ball of radius `r` around `c`
 (`Geometry/Manifold/IsManifold/ChartBall.lean`), and
-`chartRay J b₀ (b, u)` is `(extChartAt J b₀).symm (c + rayParam u • (extChartAt J b₀ b - c))`.
+`chartRay J b₀ (b, u)` is `(extChartAt J b₀).symm (c + rayParam u • (extChartAt J b₀ b - c))`,
+Tau Ceti's displacement map `J.extChartAtSymmAdd b₀` at `rayParam u • (extChartAt J b₀ b - c)`.
 On `chartBall J b₀ r × ℝ` this family is smooth (`contMDiff_chartRay_chartBall`), its curves
 stay in the chart source (`chartRay_mem_source`), where they read as affine rays
 (`extChartAt_chartRay`); they start at `b₀` (`chartRay_zero`), end at `b` (`chartRay_one`) and
-follow the ray on `[0, 1]` (`chartRay_of_mem_Icc`).
+follow the ray on `[0, 1]` (`chartRay_of_mem_Icc`). These come from the API of
+`ModelWithCorners.extChartAtSymmAdd` (`TauCeti.extChartAtSymmAdd_zero`,
+`TauCeti.extChartAtSymmAdd_extChartAt_sub`, `TauCeti.extChartAtSymmAdd_mem_source`,
+`TauCeti.extChartAt_extChartAtSymmAdd`).
 
 `chartRay` adapts the straight lines of Tau Ceti's `OpenPartialHomeomorph.chartBallHomotopy`,
 from an open partial homeomorphism and continuous maps to the extended chart `extChartAt J b₀`
@@ -193,29 +198,29 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- The family of rays of the chart at `b₀`, reparametrized by `SymplecticGeometry.rayParam`:
 the curve `u ↦ chartRay J b₀ (b, u)` is `(extChartAt J b₀).symm (c + rayParam u • (y - c))`,
-where `c` and `y` are the chart points of `b₀` and `b`. -/
+where `c` and `y` are the chart points of `b₀` and `b`; that is, Tau Ceti's displacement map
+`J.extChartAtSymmAdd b₀` at `rayParam u • (y - c)`. -/
 def chartRay (b₀ : B) (p : B × ℝ) : B :=
-  (extChartAt J b₀).symm
-    (extChartAt J b₀ b₀ + rayParam p.2 • (extChartAt J b₀ p.1 - extChartAt J b₀ b₀))
+  J.extChartAtSymmAdd b₀ (rayParam p.2 • (extChartAt J b₀ p.1 - extChartAt J b₀ b₀))
 
 theorem chartRay_def (b₀ : B) (p : B × ℝ) :
-    chartRay J b₀ p = (extChartAt J b₀).symm
-      (extChartAt J b₀ b₀ + rayParam p.2 • (extChartAt J b₀ p.1 - extChartAt J b₀ b₀)) :=
+    chartRay J b₀ p =
+      J.extChartAtSymmAdd b₀ (rayParam p.2 • (extChartAt J b₀ p.1 - extChartAt J b₀ b₀)) :=
   (rfl)
 
 @[simp]
 theorem chartRay_zero (b₀ b : B) : chartRay J b₀ (b, 0) = b₀ := by
-  rw [chartRay_def, rayParam_zero, zero_smul, add_zero, extChartAt_to_inv]
+  rw [chartRay_def, rayParam_zero, zero_smul, TauCeti.extChartAtSymmAdd_zero]
 
 theorem chartRay_one {b₀ b : B} (hb : b ∈ (extChartAt J b₀).source) :
     chartRay J b₀ (b, 1) = b := by
-  rw [chartRay_def, rayParam_one, one_smul, add_sub_cancel, (extChartAt J b₀).left_inv hb]
+  rw [chartRay_def, rayParam_one, one_smul, TauCeti.extChartAtSymmAdd_extChartAt_sub hb]
 
 /-- On `[0, 1]`, the curves of `chartRay J b₀` are the rays of the chart at `b₀`. -/
 theorem chartRay_of_mem_Icc (b₀ b : B) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     chartRay J b₀ (b, t) = (extChartAt J b₀).symm
       (extChartAt J b₀ b₀ + t • (extChartAt J b₀ b - extChartAt J b₀ b₀)) := by
-  rw [chartRay_def, rayParam_of_mem_Icc ht]
+  rw [chartRay_def, rayParam_of_mem_Icc ht, TauCeti.extChartAtSymmAdd_apply]
 
 /-- If the ball of radius `2 * r` around the chart point `c` of `b₀` lies in the chart target,
 then for `b ∈ chartBall J b₀ r` and every `u`, the point `c + rayParam u • (y - c)`, where `y` is
@@ -241,7 +246,7 @@ theorem chartRay_mem_source {b₀ b : B} {r : ℝ}
     (hb : b ∈ chartBall J b₀ r) (u : ℝ) :
     chartRay J b₀ (b, u) ∈ (extChartAt J b₀).source := by
   rw [chartRay_def]
-  exact (extChartAt J b₀).map_target (add_rayParam_smul_sub_mem_extChartAt_target J hr hb u)
+  exact TauCeti.extChartAtSymmAdd_mem_source (add_rayParam_smul_sub_mem_extChartAt_target J hr hb u)
 
 /-- If the ball of radius `2 * r` around the chart point `c` of `b₀` lies in the chart target,
 then for `b ∈ chartBall J b₀ r`, with chart point `y`, the chart reading of the curve
@@ -252,7 +257,7 @@ theorem extChartAt_chartRay {b₀ b : B} {r : ℝ}
     extChartAt J b₀ (chartRay J b₀ (b, u)) =
       extChartAt J b₀ b₀ + rayParam u • (extChartAt J b₀ b - extChartAt J b₀ b₀) := by
   rw [chartRay_def]
-  exact (extChartAt J b₀).right_inv (add_rayParam_smul_sub_mem_extChartAt_target J hr hb u)
+  exact TauCeti.extChartAt_extChartAtSymmAdd (add_rayParam_smul_sub_mem_extChartAt_target J hr hb u)
 
 /-- In a boundaryless manifold, there are radii `r > 0` for which the ball of radius `2 * r`
 around the chart point of `b₀` lies in the chart target. -/
@@ -281,6 +286,9 @@ theorem contMDiffOn_chartRay {b₀ : B} {r : ℝ}
       ((chartBall J b₀ r : Set B) ×ˢ univ) :=
     contMDiffOn_const.add ((hφ.comp contMDiff_snd).contMDiffOn.smul
       (hchart.sub contMDiffOn_const))
+  rw [show chartRay J b₀ = J.extChartAtSymmAdd b₀ ∘ fun p : B × ℝ ↦
+      rayParam p.2 • (extChartAt J b₀ p.1 - extChartAt J b₀ b₀) from funext (chartRay_def J b₀),
+    TauCeti.extChartAtSymmAdd_comp]
   exact (contMDiffOn_extChartAt_symm b₀).comp hin
     fun p hp ↦ add_rayParam_smul_sub_mem_extChartAt_target J hr hp.1 p.2
 
