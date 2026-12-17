@@ -246,9 +246,9 @@ theorem selfIntersectionNumber_eq_of_comp (f : SmoothEmbedding (𝓡 2) I ∞ M 
   let Φ := fun x ↦ f.normalSpaceEquivOfComp f' hn hn hφ x (hφd x)
   have hc : ∀ x v, Φ x (f.normalComplexStructure hn J hdim hJ x v) =
       f'.normalComplexStructure hn J' hdim' hJ' x (Φ x v) := fun x v ↦ by
-    rw [normalComplexStructure_apply, normalComplexStructure_apply]
-    exact normalSpaceEquivOfComp_normalComplexStructureAt f f' hn hn hφ x (hφd x) (hJ x) (hJ' x)
-      (hφJ x) v
+    rw [normalComplexStructure_apply, normalComplexStructure_apply, normalSpaceEquivOfComp_apply,
+      normalSpaceEquivOfComp_apply]
+    exact normalMap_normalComplexStructureAt hn hn _ (hφJ x) (hJ x) (hJ' x) v
   have hcont := (f.normalComplexStructure hn J hdim hJ).continuous_fiberEquivOfIntertwines ℂ
     (f'.normalComplexStructure hn J' hdim' hJ') Φ hc ℂ
     (f.continuous_normalSpaceEquivOfComp_of_contMDiffAt f' hn hn hφ₁ hφd hφ)

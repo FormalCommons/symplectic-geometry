@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.OrbitFiberProduct.Shifting
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.ZeroLevel.Basic
+import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.OrbitPreimage
 import TauCeti.Topology.Homeomorph.IsEmbedding
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Prod
@@ -100,17 +101,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- **The preimage of a coadjoint orbit.** For a covector `η`, the points `x` such that `-μ x`
 lies in the coadjoint orbit of `η`, that is, in the range of the orbit map
-`ι = (Lie.coadjointRepresentation ℝ I G).orbitMap η`, as a `SubMulAction` of `G`: it is invariant
-since `μ` and `ι` are equivariant. The sign is chosen so that this is the preimage of the orbit
+`ι = (Lie.coadjointRepresentation ℝ I G).orbitMap η`, as a `SubMulAction` of `G`. Since the
+coadjoint action is linear, this is the preimage `μ⁻¹(G · (-η))` of the orbit of `-η`, Tau Ceti's
+`orbitPreimageSubMulAction`. The sign is chosen so that this is the preimage of the orbit of `η`
 for the moment map `-μ` of the opposite convention, and so that it is the set of first components
 of the zero level of the product moment map `(x, q) ↦ μ x + ι q` on `M × (G ⧸ G_η)`. -/
 def orbitLevel (h : σ.IsEquivariantMomentMap μ) (η : Module.Dual ℝ (GroupLieAlgebra I G)) :
-    SubMulAction G M where
-  carrier := {x | -μ x ∈ Set.range ((Lie.coadjointRepresentation ℝ I G).orbitMap η)}
-  smul_mem' g x := by
-    rintro ⟨q, hq⟩
-    refine ⟨g • q, ?_⟩
-    rw [Representation.orbitMap_smul, hq, h.apply_smul, map_neg]
+    SubMulAction G M :=
+  h.orbitPreimageSubMulAction (-η)
 
 variable (h : σ.IsEquivariantMomentMap μ) (η : Module.Dual ℝ (GroupLieAlgebra I G))
 
@@ -118,8 +116,9 @@ variable (h : σ.IsEquivariantMomentMap μ) (η : Module.Dual ℝ (GroupLieAlgeb
 orbit map. -/
 @[simp]
 theorem mem_orbitLevel {x : M} :
-    x ∈ h.orbitLevel η ↔ -μ x ∈ Set.range ((Lie.coadjointRepresentation ℝ I G).orbitMap η) :=
-  Iff.rfl
+    x ∈ h.orbitLevel η ↔ -μ x ∈ Set.range ((Lie.coadjointRepresentation ℝ I G).orbitMap η) := by
+  rw [orbitLevel, mem_orbitPreimageSubMulAction, Representation.range_orbitMap]
+  simp only [map_neg, Set.mem_range, neg_eq_iff_eq_neg, eq_comm]
 
 /-- **Freeness on the product's zero level.** If `G` acts freely at every point of the preimage
 of the orbit of `η`, it acts freely at every point of the zero level of the product moment map
@@ -129,7 +128,8 @@ theorem stabilizer_zeroLevel_prod_eq_bot
     (p : M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η))
     (hp : μ p.1 + (Lie.coadjointRepresentation ℝ I G).orbitMap η p.2 = 0) :
     MulAction.stabilizer G p = ⊥ := by
-  rw [eq_bot_iff, ← hfree p.1 ⟨p.2, (neg_eq_of_add_eq_zero_right hp).symm⟩]
+  rw [eq_bot_iff,
+    ← hfree p.1 ((h.mem_orbitLevel η).2 ⟨p.2, (neg_eq_of_add_eq_zero_right hp).symm⟩)]
   intro g hg
   rw [MulAction.mem_stabilizer_iff] at hg ⊢
   rw [← Prod.smul_fst, hg]
@@ -154,7 +154,7 @@ variable {η}
 private def graphSnd (x : h.orbitLevel η) :
     G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η :=
   hemb.toHomeomorph.symm ⟨⇑(-μ x), by
-    obtain ⟨q, hq⟩ := x.property
+    obtain ⟨q, hq⟩ := (h.mem_orbitLevel η).1 x.property
     exact ⟨q, congrArg DFunLike.coe hq⟩⟩
 
 private theorem orbitMap_graphSnd (x : h.orbitLevel η) :
@@ -176,7 +176,7 @@ theorem fst_mem_orbitLevel_of_mem_zeroLevel
     {p : M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η)}
     (hp : p ∈ (h.prod_coadjointOrbitForm η).zeroLevel) :
     p.1 ∈ h.orbitLevel η :=
-  ⟨p.2, (neg_eq_of_add_eq_zero_right
+  (h.mem_orbitLevel η).2 ⟨p.2, (neg_eq_of_add_eq_zero_right
     ((h.prod_coadjointOrbitForm η).mem_zeroLevel.1 hp)).symm⟩
 
 /-- **The graph over the preimage of an embedded orbit.** If the orbit map `ι` of `η` is a
