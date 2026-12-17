@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Sum.FermatCubic
 public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.Torus.Area
-import SymplecticGeometry.Geometry.Symplectic.Moser.Surface
+import TauCeti.Geometry.Symplectic.Manifold.Moser.Surface
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
 import SymplecticGeometry.LinearAlgebra.Alternating.Sign
@@ -22,9 +23,11 @@ cubic, the fibre of the rational elliptic surface `E(1)` over `[1 : 0]`, onto Ta
 torus `T = ∀ i : Unit ⊕ Unit, AddCircle (p i)`. Pulling the symplectic form of `E(1)` back along
 `fibreEmbedding ∘ φ⁻¹` gives a two-form `σ` on `T`. This file shows that `σ` is positive on every
 tangent basis of `T` that is positive for `TauCeti.torusSymplecticOrientation p`, the orientation of
-`TauCeti.torusSymplecticForm p`. So `σ` and the standard form satisfy the hypotheses on signs of
-Moser's theorem for area forms,
-`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`.
+`TauCeti.torusSymplecticForm p`. So `σ` is positive for that orientation, hence symplectic
+(`TauCeti.Manifold.Orientation.IsPositive.isSymplectic`) and nondegenerate, as the standard form
+is. With equal integrals, this is what Moser's theorem for area forms,
+`TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq`, asks of the two
+forms.
 
 The proof compares both forms with the complex structure of `ℂ`. Let `π` be the covering map
 `SymplecticGeometry.latticeTorusCover p b` of `T` by `ℂ`, for the positively oriented basis
@@ -199,10 +202,12 @@ theorem exists_diffeomorph_mpullback_torusScale_smul_eq :
           (fibreEmbedding.contMDiff.comp (fermatCubicTorusDiffeomorph p).symm.contMDiff)
           (torusScale p • symplecticForm)) = torusSymplecticForm p := by
   have hint := integralTopForm_mpullback_fibreEmbedding_comp_fermatCubicTorusDiffeomorph_symm_pos p
-  refine (SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq
-    (torusSymplecticOrientation p) ?_ ?_ ?_).elim fun Ψ hΨ ↦ ⟨Ψ.final, hΨ⟩
-  · exact isPositive_torusSymplecticForm p
-  · rw [map_smul, SetLike.val_smul]
+  refine SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq
+    (isPositive_torusSymplecticForm p).isSymplectic.isNondegenerate ?_
+    (torusSymplecticOrientation p) ?_
+  · refine (Manifold.Orientation.IsPositive.isSymplectic
+      (o := torusSymplecticOrientation p) ?_).isNondegenerate
+    rw [map_smul, SetLike.val_smul]
     exact (isPositive_mpullback_fibreEmbedding_comp_fermatCubicTorusDiffeomorph_symm p).smul
       (torusScale_pos p)
   · rw [map_smul, SetLike.val_smul, integralTopForm_smul, integralTopForm_torusSymplecticForm,

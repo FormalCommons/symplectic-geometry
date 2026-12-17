@@ -9,7 +9,6 @@ public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Ries
 import TauCeti.MeasureTheory.Integral.Circle.Integral
 import TauCeti.Analysis.Normed.Algebra.Spectrum
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz
-import SymplecticGeometry.Analysis.Normed.Group.Sphere
 import SymplecticGeometry.MeasureTheory.Integral.CircleIntegral
 
 /-!
@@ -100,13 +99,13 @@ variable [CompleteSpace A]
 /-- If the spectrum of `a` avoids the unit circle, `unitDiscRieszProjection a` is Tau Ceti's Riesz
 idempotent of the part of the spectrum in the open unit disc. -/
 theorem unitDiscRieszProjection_eq_rieszIdempotent (a : A)
-    (h : ∀ z ∈ spectrum ℂ a, ‖z‖ ≠ 1) :
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ a)) :
     unitDiscRieszProjection a = rieszIdempotent a (spectrumBallClopens a 0 1) := by
-  rw [unitDiscRieszProjection_def, rieszIdempotent_spectrumBallClopens zero_le_one
-    (disjoint_sphere_zero_left_iff.2 h)]
+  rw [unitDiscRieszProjection_def, rieszIdempotent_spectrumBallClopens zero_le_one h]
 
 /-- If the spectrum of `a` avoids the unit circle, `unitDiscRieszProjection a` is idempotent. -/
-theorem isIdempotentElem_unitDiscRieszProjection (a : A) (h : ∀ z ∈ spectrum ℂ a, ‖z‖ ≠ 1) :
+theorem isIdempotentElem_unitDiscRieszProjection (a : A)
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ a)) :
     IsIdempotentElem (unitDiscRieszProjection a) := by
   rw [unitDiscRieszProjection_eq_rieszIdempotent a h]
   exact isIdempotentElem_rieszIdempotent a _
@@ -130,21 +129,21 @@ theorem commute_unitDiscRieszProjection (a : A) : Commute a (unitDiscRieszProjec
   (Commute.refl a).unitDiscRieszProjection_right
 
 /-- The Riesz projection is continuous at every element whose spectrum avoids the unit circle. -/
-theorem continuousAt_unitDiscRieszProjection {a : A} (h : ∀ z ∈ spectrum ℂ a, ‖z‖ ≠ 1) :
+theorem continuousAt_unitDiscRieszProjection {a : A}
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ a)) :
     ContinuousAt unitDiscRieszProjection a := by
   -- Near `a` the spectrum still avoids the unit circle, and there the projection is Tau Ceti's
   -- Riesz idempotent of the part of the spectrum inside it.
-  have hd := disjoint_sphere_zero_left_iff.2 h
-  refine (continuousAt_rieszIdempotent_spectrumBallClopens hd).congr ?_
-  filter_upwards [spectrum.eventually_disjoint_of_isClosed isClosed_sphere hd] with b hb
-  exact (unitDiscRieszProjection_eq_rieszIdempotent b (disjoint_sphere_zero_left_iff.1 hb)).symm
+  refine (continuousAt_rieszIdempotent_spectrumBallClopens h).congr ?_
+  filter_upwards [spectrum.eventually_disjoint_of_isClosed isClosed_sphere h] with b hb
+  exact (unitDiscRieszProjection_eq_rieszIdempotent b hb).symm
 
 /-- The Riesz projection of a family continuous within `s` at `x`, whose spectrum at `x` avoids
 the unit circle, is continuous within `s` at `x`. -/
 @[fun_prop]
 theorem _root_.ContinuousWithinAt.unitDiscRieszProjection {X : Type*} [TopologicalSpace X]
     {f : X → A} {s : Set X} {x : X} (hf : ContinuousWithinAt f s x)
-    (h : ∀ z ∈ spectrum ℂ (f x), ‖z‖ ≠ 1) :
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ (f x))) :
     ContinuousWithinAt (fun y ↦ unitDiscRieszProjection (f y)) s x :=
   (continuousAt_unitDiscRieszProjection h).comp_continuousWithinAt hf
 
@@ -152,7 +151,8 @@ theorem _root_.ContinuousWithinAt.unitDiscRieszProjection {X : Type*} [Topologic
 circle, is continuous at `x`. -/
 @[fun_prop]
 theorem _root_.ContinuousAt.unitDiscRieszProjection {X : Type*} [TopologicalSpace X]
-    {f : X → A} {x : X} (hf : ContinuousAt f x) (h : ∀ z ∈ spectrum ℂ (f x), ‖z‖ ≠ 1) :
+    {f : X → A} {x : X} (hf : ContinuousAt f x)
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ (f x))) :
     ContinuousAt (fun y ↦ unitDiscRieszProjection (f y)) x :=
   (continuousAt_unitDiscRieszProjection h).comp hf
 
@@ -161,7 +161,7 @@ circle, is continuous on `s`. -/
 @[fun_prop]
 theorem _root_.ContinuousOn.unitDiscRieszProjection {X : Type*} [TopologicalSpace X]
     {f : X → A} {s : Set X} (hf : ContinuousOn f s)
-    (h : ∀ x ∈ s, ∀ z ∈ spectrum ℂ (f x), ‖z‖ ≠ 1) :
+    (h : ∀ x ∈ s, Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ (f x))) :
     ContinuousOn (fun x ↦ unitDiscRieszProjection (f x)) s :=
   fun x hx ↦ (hf x hx).unitDiscRieszProjection (h x hx)
 
@@ -169,7 +169,7 @@ theorem _root_.ContinuousOn.unitDiscRieszProjection {X : Type*} [TopologicalSpac
 spectra avoid the unit circle. -/
 @[continuity, fun_prop]
 theorem _root_.Continuous.unitDiscRieszProjection {X : Type*} [TopologicalSpace X] {f : X → A}
-    (hf : Continuous f) (h : ∀ x, ∀ z ∈ spectrum ℂ (f x), ‖z‖ ≠ 1) :
+    (hf : Continuous f) (h : ∀ x, Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ (f x))) :
     Continuous fun x ↦ unitDiscRieszProjection (f x) :=
   continuous_iff_continuousAt.mpr fun x ↦ hf.continuousAt.unitDiscRieszProjection (h x)
 
@@ -191,8 +191,8 @@ theorem unitDiscRieszProjection_conjContinuousAlgEquiv (e : E ≃L[ℂ] F) (T : 
 /-- If the spectrum of `T` avoids the unit circle, no nonzero vector in the kernel of
 `unitDiscRieszProjection T` is an eigenvector of `T` for an eigenvalue `w` with `‖w‖ ≤ 1`. -/
 theorem eq_zero_of_unitDiscRieszProjection_apply_eq_zero {T : E →L[ℂ] E}
-    (h : ∀ z ∈ spectrum ℂ T, ‖z‖ ≠ 1) {v : E} (hP : unitDiscRieszProjection T v = 0) {w : ℂ}
-    (hw : ‖w‖ ≤ 1) (hT : T v = w • v) : v = 0 := by
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ T)) {v : E}
+    (hP : unitDiscRieszProjection T v = 0) {w : ℂ} (hw : ‖w‖ ≤ 1) (hT : T v = w • v) : v = 0 := by
   by_contra hv
   have hP' : rieszIdempotent T (spectrumBallClopens T 0 1)ᶜ v = v := by
     rw [rieszIdempotent_compl, ← unitDiscRieszProjection_eq_rieszIdempotent T h]
@@ -200,15 +200,15 @@ theorem eq_zero_of_unitDiscRieszProjection_apply_eq_zero {T : E →L[ℂ] E}
   obtain ⟨z, hz, rfl⟩ :=
     ContinuousLinearMap.mem_image_of_rieszIdempotent_apply_eq_self _ hv hP' hT
   have hz' : ¬ ‖(z : ℂ)‖ < 1 := by
-    simpa [mem_spectrumBallClopens (disjoint_sphere_zero_left_iff.2 h)] using hz
-  exact h z z.property (le_antisymm hw (not_lt.mp hz'))
+    simpa [mem_spectrumBallClopens h] using hz
+  exact disjoint_right.1 h z.property (mem_sphere_zero_iff_norm.2 (le_antisymm hw (not_lt.mp hz')))
 
 /-- If the spectrum of `T` avoids the unit circle, no nonzero vector `v` in the range of
 `unitDiscRieszProjection T` satisfies `w • T v = v` for a scalar `w` with `‖w‖ ≤ 1`: the
 eigenvalues of `T` on this range have norm `< 1`. -/
 theorem eq_zero_of_unitDiscRieszProjection_apply_eq_self {T : E →L[ℂ] E}
-    (h : ∀ z ∈ spectrum ℂ T, ‖z‖ ≠ 1) {v : E} (hP : unitDiscRieszProjection T v = v) {w : ℂ}
-    (hw : ‖w‖ ≤ 1) (hT : w • T v = v) : v = 0 := by
+    (h : Disjoint (sphere (0 : ℂ) 1) (spectrum ℂ T)) {v : E}
+    (hP : unitDiscRieszProjection T v = v) {w : ℂ} (hw : ‖w‖ ≤ 1) (hT : w • T v = v) : v = 0 := by
   by_contra hv
   have hw0 : w ≠ 0 := by rintro rfl; simp at hT; exact hv hT.symm
   have hT' : T v = w⁻¹ • v := (eq_inv_smul_iff₀ hw0).mpr hT
@@ -216,7 +216,7 @@ theorem eq_zero_of_unitDiscRieszProjection_apply_eq_self {T : E →L[ℂ] E}
   obtain ⟨z, hz, hzw⟩ :=
     ContinuousLinearMap.mem_image_of_rieszIdempotent_apply_eq_self _ hv hP hT'
   have hz' : ‖(z : ℂ)‖ < 1 := by
-    simpa [mem_spectrumBallClopens (disjoint_sphere_zero_left_iff.2 h)] using hz
+    simpa [mem_spectrumBallClopens h] using hz
   rw [hzw, norm_inv] at hz'
   have := (inv_lt_one₀ (norm_pos_iff.mpr hw0)).mp hz'
   linarith

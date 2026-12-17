@@ -12,16 +12,11 @@ import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
 /-!
 # Pulling back almost complex structures and tame forms along diffeomorphisms
 
-For a smooth diffeomorphism `φ : M → N`, an almost complex structure `J` on `N` and one `K` on
-`M`, the inverse `φ⁻¹` pulls `K` back to `J` exactly when `φ` pulls `J` back to `K`
-(`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`). It follows from Tau Ceti's
-`pullback_symm_pullback` and `pullback_pullback_symm`, which say that the two pull-backs undo each
-other.
-
-Tau Ceti's `TauCeti.SmoothTwoForm.Tames.pullback`, `Invariant.pullback` and
-`Compatible.pullback` carry tameness, invariance and compatibility of a two-form `σ` and an almost
-complex structure `J` on `N` to `φ^* σ` and `φ^* J` on `M`. Pulling back along `φ⁻¹` gives the
-converses, so each relation holds on `N` exactly when it holds for the pull-backs on `M`
+For a smooth diffeomorphism `φ : M → N`, Tau Ceti's `TauCeti.SmoothTwoForm.Tames.pullback`,
+`Invariant.pullback` and `Compatible.pullback` carry tameness, invariance and compatibility of a
+two-form `σ` and an almost complex structure `J` on `N` to `φ^* σ` and `φ^* J` on `M`. Pulling
+back along `φ⁻¹` gives the converses, so each relation holds on `N` exactly when it holds for
+the pull-backs on `M`
 (`TauCeti.SmoothTwoForm.tames_mpullback_iff`, `invariant_mpullback_iff`,
 `compatible_mpullback_iff`). For the form alone, Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff` and `isNondegenerate_mpullback_iff` already give
@@ -36,10 +31,6 @@ Since `φ` is pseudoholomorphic from `φ^* J` to `J` (Tau Ceti's
 Ceti's chain rule `IsPseudoholomorphicAt.comp` shows that a map `u` into `M` is pseudoholomorphic
 at a point for `φ^* J` exactly when `φ ∘ u` is for `J`
 (`Diffeomorph.isPseudoholomorphicAt_diffeomorph_comp_iff`).
-
-In the group `TauCeti.Diff I M ∞` of smooth self-diffeomorphisms, where `φ * ψ = ψ.trans φ`,
-Tau Ceti's `pullback_one` and `pullback_mul` say that pulling back is a right action. The group
-form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
 
 The differential of `φ` at a point carries `φ^* J` to `J` (Tau Ceti's `mfderiv_pullback_apply`),
 so a subspace of the tangent space at `x` is (maximal) totally real for `φ^* J` exactly when its
@@ -77,24 +68,10 @@ variable {E H M E' H' N : Type*}
   [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
 
-/-- The inverse of a diffeomorphism `φ` pulls `K` back to `J` exactly when `φ` pulls `J` back
-to `K`. -/
-theorem pullback_symm_eq_iff (φ : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostComplexStructure I' N}
-    {K : SmoothAlmostComplexStructure I M} : K.pullback φ.symm = J ↔ J.pullback φ = K := by
-  constructor <;> rintro rfl
-  · exact pullback_pullback_symm φ K
-  · exact pullback_symm_pullback φ J
-
 /-- The inverse of a diffeomorphism `φ` is pseudoholomorphic from `J` to the pull-back `φ^* J`. -/
 theorem isPseudoholomorphic_symm_pullback (φ : M ≃ₘ⟮I, I'⟯ N)
     (J : SmoothAlmostComplexStructure I' N) : IsPseudoholomorphic J (J.pullback φ) φ.symm := by
   simpa only [pullback_symm_pullback] using isPseudoholomorphic_pullback φ.symm (J.pullback φ)
-
-/-- In the diffeomorphism group, `φ⁻¹` pulls `K` back to `J` exactly when `φ` pulls `J` back to
-`K`. -/
-theorem pullback_inv_eq_iff (φ : TauCeti.Diff I M ∞) {J K : SmoothAlmostComplexStructure I M} :
-    K.pullback φ⁻¹ = J ↔ J.pullback φ = K := by
-  rw [Diffeomorph.inv_def, pullback_symm_eq_iff]
 
 end TauCeti.SmoothAlmostComplexStructure
 

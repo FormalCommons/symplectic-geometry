@@ -32,7 +32,7 @@ square `id ∘ g = f ∘ e`; its continuity and smoothness on total spaces are T
 `TauCeti.SmoothEmbedding.continuous_normalBundleMap` and
 `TauCeti.SmoothEmbedding.contMDiff_normalBundleMap`, and its inverse is smooth since it is the
 normal map of the square `id ∘ f = g ∘ e⁻¹`. The complex linearity of the identification is Tau
-Ceti's `TauCeti.SmoothEmbedding.normalMap_normalComplexStructureAt_of_comp_right` for the square
+Ceti's `TauCeti.SmoothEmbedding.normalMap_normalComplexStructureAt` for the square
 `f ∘ e = g`. The comparison of normal symplectic forms is Tau Ceti's naturality
 `TauCeti.SmoothEmbedding.symplecticNormalForm_normalMap`, and the comparison of
 Euler classes is Tau Ceti's `TauCeti.complexEulerClass_eq_singularCohomologyMap_of_fiberwise`.

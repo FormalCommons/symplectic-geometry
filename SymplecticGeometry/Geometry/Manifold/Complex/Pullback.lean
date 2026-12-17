@@ -17,8 +17,8 @@ and let `i` denote their almost complex structures `ofComplexManifold`. The pull
 `i` exactly when `φ` is holomorphic
 (`TauCeti.SmoothAlmostComplexStructure.pullback_ofComplexManifold_eq_iff`); then its inverse is
 holomorphic too (`TauCeti.SmoothAlmostComplexStructure.mdifferentiable_symm_of_pullback_eq`), since
-the inverse of `φ` then pulls `i` back to `i`
-(`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`).
+the inverse of `φ` then pulls `i` back to `i` (Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_of_pullback_eq`).
 
 The equivalence combines two results of Tau Ceti: for any almost complex structure `J` on `N`,
 `φ^* J` is the one structure for which `φ` is pseudoholomorphic into `J`
@@ -57,7 +57,7 @@ holomorphic. -/
 theorem mdifferentiable_symm_of_pullback_eq (φ : M ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E')⟯ N)
     (h : (ofComplexManifold E' N).pullback φ = ofComplexManifold E M) :
     MDifferentiable 𝓘(ℂ, E') 𝓘(ℂ, E) φ.symm :=
-  (pullback_ofComplexManifold_eq_iff φ.symm).1 ((pullback_symm_eq_iff φ).2 h)
+  (pullback_ofComplexManifold_eq_iff φ.symm).1 (pullback_symm_eq_of_pullback_eq h)
 
 end TauCeti.SmoothAlmostComplexStructure
 

@@ -62,7 +62,7 @@ variable {X : Type*} [TopologicalSpace X] {E : FiniteRankBundleCore ℂ X}
 /-- A step of the definition of `unitDiscRieszProjection`: the Riesz projections of the fibre
 maps of `T` form a continuous section of the Hom bundle. -/
 private theorem continuous_unitDiscRieszProjection_fiberMap (T : E ⟶ E)
-    (h : ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1) :
+    (h : ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x))) :
     Continuous fun x ↦ TotalSpace.mk' ((Fin E.rank → ℂ) →L[ℂ] (Fin E.rank → ℂ))
       (E := fun y ↦ E.core.Fiber y →L[ℂ] E.core.Fiber y) x
       (SymplecticGeometry.unitDiscRieszProjection
@@ -96,7 +96,8 @@ private theorem continuous_unitDiscRieszProjection_fiberMap (T : E ⟶ E)
 /-- The **Riesz projection** of an endomorphism `T` of a complex finite-rank core such that the
 spectrum of no fibre map meets the unit circle: the endomorphism whose fibre map over `x` is the
 Riesz projection `unitDiscRieszProjection (T.fiberMap x)` for the unit circle. -/
-def unitDiscRieszProjection (T : E ⟶ E) (h : ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1) :
+def unitDiscRieszProjection (T : E ⟶ E)
+    (h : ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x))) :
     E ⟶ E :=
   CoordinateHom.ofContinuous _ (continuous_unitDiscRieszProjection_fiberMap T h)
 
@@ -104,12 +105,13 @@ def unitDiscRieszProjection (T : E ⟶ E) (h : ∀ x, ∀ z ∈ spectrum ℂ (T.
 map of `T` over `x`. -/
 @[simp]
 theorem fiberMap_unitDiscRieszProjection (T : E ⟶ E)
-    (h : ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1) (x : X) :
+    (h : ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x))) (x : X) :
     (unitDiscRieszProjection T h).fiberMap x =
       SymplecticGeometry.unitDiscRieszProjection (T.fiberMap x) :=
   congrFun (CoordinateHom.fiberMap_ofContinuous _ _) x
 
-variable (T : E ⟶ E) (h : ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1)
+variable (T : E ⟶ E)
+  (h : ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x)))
 
 /-- The Riesz projection of `T` is idempotent. -/
 @[simp]

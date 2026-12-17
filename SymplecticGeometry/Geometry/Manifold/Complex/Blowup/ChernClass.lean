@@ -46,7 +46,7 @@ exceptional divisor with the complex structure induced by `J̃`, with complex mo
   multiplication by `Complex.I`. Near the divisor `lift c` is pseudoholomorphic
   (`SymplecticGeometry.Blowup.isPseudoholomorphicAt_lift_divisorRealEmbedding`), so its
   differential is complex linear on normal spaces
-  (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp_normalComplexStructureAt`), and on the model
+  (`TauCeti.SmoothEmbedding.normalMap_normalComplexStructureAt`), and on the model
   the normal structure is `Complex.I`
   (`BlowupModel.normalSpaceZeroSectionRealEquiv_contMDiffNormalComplexStructure`).
 * `SymplecticGeometry.Blowup.firstChernClass_normalComplexStructure_divisorRealEmbedding`: so the
@@ -168,9 +168,11 @@ theorem divisorNormalEquiv_normalComplexStructureAt {hn : (∞ : ℕ∞ω) ≠ 0
     (P := ℂ) (Complex.finrank_real_eq_finrank_pi_succ_sub n) ℓ
   simp only [SmoothEmbedding.contMDiffNormalComplexStructure_apply] at h
   rw [divisorNormalEquiv_def, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-    SmoothEmbedding.normalSpaceEquivOfComp_normalComplexStructureAt _ _ _ _ _ ℓ _ _
-      (BlowupModel.mapsTo_ofComplexManifold_tangentRange_zeroSectionRealEmbedding ℓ)
-      (isPseudoholomorphicAt_lift_divisorRealEmbedding c J hJ ℓ), h]
+    SmoothEmbedding.normalSpaceEquivOfComp_apply,
+    SmoothEmbedding.normalMap_normalComplexStructureAt _ _ _
+      (isPseudoholomorphicAt_lift_divisorRealEmbedding c J hJ ℓ) _
+      (BlowupModel.mapsTo_ofComplexManifold_tangentRange_zeroSectionRealEmbedding ℓ),
+    ← SmoothEmbedding.normalSpaceEquivOfComp_apply, h]
 
 /-- **The normal bundle of the exceptional divisor has first Chern class `-h`.** The normal
 bundle of the exceptional divisor `divisorRealEmbedding c`, with model fibre `P` of dimension

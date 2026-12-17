@@ -76,8 +76,9 @@ local notation "𝒥" =>
 theorem mul_inv_uniformizingDiffeomorph_mem_mobiusSubgroup (φ : diffPlus) :
     (φ * (uniformizingDiffeomorph (complexStructureMap φ))⁻¹ :
       TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)) ∈ mobiusSubgroup := by
-  rw [mem_mobiusSubgroup_iff, SmoothAlmostComplexStructure.pullback_mul]
-  exact (SmoothAlmostComplexStructure.pullback_inv_eq_iff _).2
+  rw [mem_mobiusSubgroup_iff, SmoothAlmostComplexStructure.pullback_mul,
+    InvMemClass.coe_inv, Diffeomorph.inv_def]
+  exact SmoothAlmostComplexStructure.pullback_symm_eq_of_pullback_eq
     ((pullback_uniformizingDiffeomorph _).trans (coe_complexStructureMap φ))
 
 universe w
