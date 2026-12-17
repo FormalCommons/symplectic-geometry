@@ -351,7 +351,7 @@ theorem timeExtendSlice_apply_cons (V : Π x : M, TangentSpace I x)
 
 section Icc
 
-variable {a b : ℝ} [hab : Fact (a < b)]
+variable {a b : ℝ} [Fact (a < b)]
 
 /-- **The time extension of forms on `M × [a, b]`.** For a manifold `M` and
 `a < b`, the linear map that sends a smooth form `η` on `M × Icc a b` to a smooth form on
