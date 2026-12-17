@@ -67,11 +67,11 @@ theorem lineDerivOp_ofFun [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddH
 function `g` is the distribution of `g • f`. -/
 theorem smulLeftCLM_ofFun [FiniteDimensional ℝ E] {n : ℕ∞} {g : E → ℝ} (hg : ContDiff ℝ n g)
     (hf : LocallyIntegrableOn f Ω μ) :
-    smulLeftCLM hg (ofFun Ω f μ n) = ofFun Ω (fun x ↦ g x • f x) μ n := by
+    smulLeftCLM _ _ n g (ofFun Ω f μ n) = ofFun Ω (fun x ↦ g x • f x) μ n := by
   ext φ
   have hgf : LocallyIntegrableOn (fun x ↦ g x • f x) Ω μ :=
     hf.continuousOn_smul Ω.isOpen.isLocallyClosed hg.continuous.continuousOn
-  rw [smulLeftCLM_apply, ofFun_apply hf, ofFun_apply hgf]
+  rw [smulLeftCLM_apply_apply, ofFun_apply hf, ofFun_apply hgf]
   simp [TestFunction.smulLeftCLM_apply_apply hg, smul_smul, mul_comm]
 
 /-- The distribution of a finite sum of functions locally integrable on `Ω` is the sum of their

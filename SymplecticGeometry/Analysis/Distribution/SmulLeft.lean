@@ -14,7 +14,7 @@ import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 
 For a smooth function `g : E → ℝ`, a vector `v` and a test function or a distribution `T` on an
 open set `Ω`, the derivative along `v` of the product `g T` (Mathlib's `TestFunction.smulLeftCLM`
-and Tau Ceti's `Distribution.smulLeftCLM`) is `(∂_v g) T + g ∂_v T`:
+and `Distribution.smulLeftCLM`) is `(∂_v g) T + g ∂_v T`:
 
 * `TestFunction.lineDerivOp_smulLeftCLM`: the Leibniz rule for test functions;
 * `Distribution.lineDerivOp_smulLeftCLM`: the Leibniz rule for distributions, its transpose.
@@ -74,10 +74,10 @@ variable [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [IsTopologicalAddG
 
 /-- **The Leibniz rule for distributions**: `∂_v (g T) = (∂_v g) T + g ∂_v T`. -/
 theorem lineDerivOp_smulLeftCLM (hg : ContDiff ℝ ∞ g) (T : 𝓓'(Ω, F)) (v : E) :
-    ∂_{v} (smulLeftCLM hg T) =
-      smulLeftCLM (hg.fderiv_apply_const le_rfl v) T + smulLeftCLM hg (∂_{v} T) := by
+    ∂_{v} (smulLeftCLM Ω F ⊤ g T) =
+      smulLeftCLM Ω F ⊤ (fun x ↦ fderiv ℝ g x v) T + smulLeftCLM Ω F ⊤ g (∂_{v} T) := by
   ext φ
-  simp only [lineDerivOp_apply_apply, smulLeftCLM_apply, add_apply,
+  simp only [lineDerivOp_apply_apply, smulLeftCLM_apply_apply, add_apply,
     map_neg, TestFunction.lineDerivOp_smulLeftCLM hg, map_add]
   abel
 

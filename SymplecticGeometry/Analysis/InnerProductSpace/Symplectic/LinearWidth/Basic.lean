@@ -99,7 +99,7 @@ theorem linearSymplecticWidth_le_iff {A : Set (StdSpace ι)} {c : ℝ≥0∞} :
         f '' closedBall 0 r ⊆ A → ENNReal.ofReal (π * r ^ 2) ≤ c := by
   refine ⟨fun h f hf r hr hA ↦ (le_linearSymplecticWidth hf hr hA).trans h, fun h ↦ ?_⟩
   rw [linearSymplecticWidth_def]
-  exact iSup_le fun r ↦ iSup₂_le fun f hf ↦ iSup_le fun hA ↦ h f hf r r.property hA
+  exact iSup_le fun r ↦ iSup₂_le fun f hf ↦ iSup_le fun hA ↦ h f hf r r.val_nonneg hA
 
 /-- The width is monotone. -/
 theorem linearSymplecticWidth_mono {A B : Set (StdSpace ι)} (h : A ⊆ B) :
