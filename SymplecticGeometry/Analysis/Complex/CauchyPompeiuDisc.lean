@@ -69,7 +69,7 @@ theorem norm_sub_two_pi_I_inv_smul_circleIntegral_le {f : ℂ → F}
         (lt_of_le_of_ne (not_lt.1 (mem_ball.not.1 hzb)) (Ne.symm hz))
   have hP := cauchyPompeiu_smul isOpen_interior isOpen_ball
     (closure_ball_subset_closedBall.trans hΩ) (Contour.circleCycle c r)
-    (Contour.Cycle.isIn_iff.2 (htrace ▸ sphere_subset_closedBall.trans hΩ)) hindex f hfΩ hw
+    ((Contour.Cycle.isIn_circleCycle_iff hr).2 (sphere_subset_closedBall.trans hΩ)) hindex f hfΩ hw
     (htrace ▸ fun h ↦ (mem_ball.1 hw).ne (mem_sphere.1 h))
   rw [Contour.Cycle.integral_circleCycle] at hP
   -- The area term, written with the kernel `(w - z)⁻¹` of Tau Ceti's bound.
