@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.FiniteRank.Basic
-public import SymplecticGeometry.Analysis.Normed.Algebra.UnitDiscRieszProjection
+public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Continuity
+import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
+import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.SpectrumBall
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 
 /-!
@@ -24,7 +26,8 @@ To see that this family is a morphism, we build it with Tau Ceti's
 `i`, `j`. In the chart `i` on both sides, the chart expression of a fibre map is its conjugate
 by a continuous linear automorphism of the model fibre
 (`VectorBundleCore.exists_conjContinuousAlgEquiv_eq_inChartCoordinates`), and the Riesz
-idempotent commutes with such a conjugation (`TauCeti.map_rieszIdempotent_spectrumBallClopens`);
+idempotent commutes with such a conjugation
+(`ContinuousAlgEquiv.map_rieszIdempotent_spectrumBallClopens`);
 so there it is the Riesz idempotent of the chart expression of `T`, which has the spectrum of `T`
 (`AlgEquiv.spectrum_eq`) and is continuous, hence so is its idempotent
 (`ContinuousOn.rieszIdempotent_spectrumBallClopens`). The chart
@@ -75,7 +78,7 @@ private theorem continuous_unitDiscRieszProjection_fiberMap (T : E ⟶ E)
         rieszIdempotent (E.core.inChartCoordinates E.core i i x M)
           (spectrumBallClopens (E.core.inChartCoordinates E.core i i x M) 0 1) := by
     obtain ⟨e, he⟩ := E.core.exists_conjContinuousAlgEquiv_eq_inChartCoordinates hx
-    rw [← he, ← he, map_rieszIdempotent_spectrumBallClopens]
+    rw [← he, ← he, ContinuousAlgEquiv.map_rieszIdempotent_spectrumBallClopens]
   refine E.core.continuous_hom_bundle_iff_forall_continuousOn.2 fun i j ↦ ?_
   have hid := E.core.continuous_hom_bundle_iff_forall_continuousOn.1
     (CoordinateHom.id E.core).continuous_fiberMap i j
@@ -157,13 +160,20 @@ theorem disjoint_ker_id_sub_smul_range_unitDiscRieszProjection (x : X) {w : ℂ}
   refine Submodule.disjoint_def.2 fun v hT hP ↦ ?_
   obtain ⟨u, rfl⟩ := hP
   rw [LinearMap.mem_ker] at hT
-  refine ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self (h x) ?_
-    hw ?_
+  have hT' : w • T.fiberMap x ((unitDiscRieszProjection T h).fiberMap x u) =
+      (unitDiscRieszProjection T h).fiberMap x u := by
+    rw [eq_comm]
+    simpa [sub_eq_zero] using hT
+  rcases eq_or_ne w 0 with rfl | hw0
+  · simpa using hT'.symm
+  refine ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self
+    (T := T.fiberMap x) (μ := 0) (r := 1) (w := w⁻¹) ?_ ?_ ((eq_inv_smul_iff₀ hw0).mpr ?_)
   · simp only [ContinuousLinearMap.coe_coe, fiberMap_unitDiscRieszProjection]
     rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
       (isIdempotentElem_rieszIdempotent _ _).eq]
-  · rw [eq_comm]
-    simpa [sub_eq_zero] using hT
+  · rw [dist_zero_right, norm_inv]
+    exact (one_le_inv₀ (norm_pos_iff.mpr hw0)).mpr hw
+  · simpa only [ContinuousLinearMap.coe_coe, fiberMap_unitDiscRieszProjection] using hT'
 
 end FiniteRankBundleCore
 
