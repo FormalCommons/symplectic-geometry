@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.Algebra.Module.TensorProduct
 import TauCeti.LinearAlgebra.TensorProduct.Separation
 import TauCeti.Geometry.Manifold.VectorBundle.TensorProduct
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Canonical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
 import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminorm
@@ -840,8 +841,7 @@ def canonicalBundleEquiv (z : Blowup c) :
     TauCeti.CanonicalBundle 𝓘(ℂ, Fin (n + 1) → ℂ) (Blowup c) z ≃L[ℂ]
       (Bundle.Pullback (blowdown c) (TauCeti.CanonicalBundle 𝓘(ℂ, Fin (n + 1) → ℂ) M) z ⊗[ℂ]
         ((hypersurfaceData c).lineBundleCore n).Fiber z) :=
-  have hL := isInvertible_chartDeriv c ((hypersurfaceData c).mem_U_indexAt z)
-  (ContinuousLinearEquiv.ofContinuousLinearMap _ _ hL.self_comp_inverse hL.inverse_comp_self)
+  (isInvertible_chartDeriv c ((hypersurfaceData c).mem_U_indexAt z)).toContinuousLinearEquiv
     |>.continuousAlternatingMapCongrLeft.trans (TensorProduct.ridL ℂ
       (Bundle.Pullback (blowdown c) (TauCeti.CanonicalBundle 𝓘(ℂ, Fin (n + 1) → ℂ) M) z)).symm
 
