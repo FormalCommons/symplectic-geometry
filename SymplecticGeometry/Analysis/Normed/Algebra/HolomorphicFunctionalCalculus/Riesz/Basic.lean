@@ -12,19 +12,19 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Basic
 /-!
 # Naturality of Riesz idempotents, and eigenvectors in their range and kernel
 
-For a continuous unital algebra homomorphism `φ : A →A[ℂ] B` between complex Banach algebras,
-`φ` maps Tau Ceti's Riesz idempotent `rieszIdempotent a K` to `rieszIdempotent (φ a) K'` whenever
-the clopen parts `K` and `K'` of the spectra agree on the spectrum of `φ a`
-(`ContinuousAlgHom.map_rieszIdempotent`). This follows from Tau Ceti's
-`ContinuousAlgHom.map_holomorphicCalculus`.
+For a continuous unital algebra homomorphism `φ` between complex Banach algebras, of any type
+with an `AlgHomClass` instance, `φ` maps Tau Ceti's Riesz idempotent `rieszIdempotent a K` to
+`rieszIdempotent (φ a) K'` whenever the clopen parts `K` and `K'` of the spectra agree on the
+spectrum of `φ a` (`AlgHom.map_rieszIdempotent`). This follows from Tau Ceti's
+`AlgHom.map_holomorphicCalculus`.
 
 For an operator `T` on a complex Banach space and a clopen part `K` of its spectrum, an
 eigenvector of `T` that the Riesz idempotent `rieszIdempotent T K` fixes has its eigenvalue in `K`
 (`ContinuousLinearMap.mem_image_of_rieszIdempotent_apply_eq_self`). This follows from Tau Ceti's
 `isUnit_sub_mul_rieszIdempotent_add_iff`. For the part `spectrumBallClopens T μ r` of the spectrum
 inside a circle, an eigenvector in the range of the idempotent has its eigenvalue in the open disc
-(`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self`), and one in
-its kernel has its eigenvalue outside the closed disc
+(`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self`), and, when
+the circle misses the spectrum, one in its kernel has its eigenvalue outside the closed disc
 (`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_zero`).
 
 ## References
@@ -37,7 +37,7 @@ public section
 
 open Metric Set TauCeti TopologicalSpace
 
-namespace ContinuousAlgHom
+namespace AlgHom
 
 variable {A B : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [NormedRing B]
   [NormedAlgebra ℂ B] [CompleteSpace B]
@@ -45,19 +45,20 @@ variable {A B : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [N
 /-- A continuous unital algebra homomorphism `φ` maps the Riesz idempotent of a clopen part `K`
 of the spectrum of `a` to that of a clopen part `K'` of the spectrum of `φ a`, as soon as `K'` is
 the trace of `K` on the spectrum of `φ a`. -/
-theorem map_rieszIdempotent (φ : A →A[ℂ] B) {a : A} (K : Clopens (spectrum ℂ a))
+theorem map_rieszIdempotent {F : Type*} [FunLike F A B] [AlgHomClass F ℂ A B] (φ : F)
+    (hφ : Continuous φ) {a : A} (K : Clopens (spectrum ℂ a))
     (K' : Clopens (spectrum ℂ (φ a)))
     (hK : ∀ (x : ℂ) (hx : x ∈ spectrum ℂ (φ a)),
       (⟨x, hx⟩ : spectrum ℂ (φ a)) ∈ K' ↔
         (⟨x, AlgHom.spectrum_apply_subset φ a hx⟩ : spectrum ℂ a) ∈ K) :
     φ (rieszIdempotent a K) = rieszIdempotent (φ a) K' := by
-  rw [rieszIdempotent_def, rieszIdempotent_def, map_holomorphicCalculus,
+  rw [rieszIdempotent_def, rieszIdempotent_def, map_holomorphicCalculus φ hφ,
     holomorphicGerms.eq_indicator_of_isIdempotentElem
       ((holomorphicGerms.isIdempotentElem_indicator K).map _) (K := K')]
   intro x hx
   rw [holomorphicGerms.eval_restrict, holomorphicGerms.eval_indicator_eq_one_iff, hK]
 
-end ContinuousAlgHom
+end AlgHom
 
 namespace ContinuousLinearMap
 

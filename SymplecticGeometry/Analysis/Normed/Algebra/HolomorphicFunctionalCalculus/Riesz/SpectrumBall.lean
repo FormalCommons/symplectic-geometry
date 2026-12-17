@@ -23,7 +23,7 @@ file adds its naturality and the continuity of the idempotents of a continuous f
 
 * `ContinuousAlgEquiv.map_rieszIdempotent_spectrumBallClopens`: the idempotent is natural under
   continuous algebra isomorphisms, in particular under conjugation of operators by an isomorphism
-  of Banach spaces; from `ContinuousAlgHom.map_rieszIdempotent`.
+  of Banach spaces; from `AlgHom.map_rieszIdempotent`.
 * `ContinuousWithinAt.rieszIdempotent_spectrumBallClopens`,
   `ContinuousAt.rieszIdempotent_spectrumBallClopens`,
   `ContinuousOn.rieszIdempotent_spectrumBallClopens`,
@@ -52,21 +52,12 @@ theorem map_rieszIdempotent_spectrumBallClopens (φ : A ≃A[ℂ] B) (a : A) (μ
     φ (rieszIdempotent a (spectrumBallClopens a μ r)) =
       rieszIdempotent (φ a) (spectrumBallClopens (φ a) μ r) := by
   have hspec : spectrum ℂ (φ a) = spectrum ℂ a := AlgEquiv.spectrum_eq (φ : A ≃ₐ[ℂ] B) a
-  refine ContinuousAlgHom.map_rieszIdempotent (φ : A →A[ℂ] B) _ _ fun x hx ↦ ?_
-  -- The goal's `spectrumBallClopens (φ a) μ r` is indexed by `φ a`, but its points are taken in
-  -- the spectrum of `(φ : A →A[ℂ] B) a`. The two agree only after unfolding the coercion, which
-  -- `rw` and `simp` do not do, so that side is closed by `exact`.
+  refine AlgHom.map_rieszIdempotent φ φ.continuous _ _ fun x hx ↦ ?_
   by_cases h : Disjoint (sphere μ r) (spectrum ℂ a)
-  · have h' : Disjoint (sphere μ r) (spectrum ℂ (φ a)) := hspec ▸ h
-    rw [mem_spectrumBallClopens h]
-    exact mem_spectrumBallClopens h'
-  · have h' : ¬Disjoint (sphere μ r) (spectrum ℂ (φ a)) := hspec ▸ h
-    rw [spectrumBallClopens_eq_bot_of_not_disjoint h]
-    have hbot {s : Set ℂ} (y : s) : y ∉ (⊥ : Clopens s) := fun hy ↦ by
-      rwa [← SetLike.mem_coe, Clopens.coe_bot] at hy
-    exact iff_of_false
-      (fun hm ↦ hbot _ ((SetLike.ext_iff.1 (spectrumBallClopens_eq_bot_of_not_disjoint h') _).1 hm))
-      (hbot _)
+  · simp [h]
+  · rw [spectrumBallClopens_eq_bot_of_not_disjoint h,
+      spectrumBallClopens_eq_bot_of_not_disjoint (hspec ▸ h)]
+    exact iff_of_false id id
 
 end ContinuousAlgEquiv
 
