@@ -363,7 +363,7 @@ moment map `fun p ↦ μ p.1 + ι p.2` of `σ.prod η.coadjointOrbitForm`),
 `hfree : ∀ x ∈ h.orbitLevel η, MulAction.stabilizer G x = ⊥`.
 
 - `def orbitLevel (η) : SubMulAction G M`, carrier `{x | -μ x ∈ Set.range ι}`
-  (invariant since `ι` is equivariant); `@[simp] mem_orbitLevel`;
+  (Tau Ceti's `orbitPreimageSubMulAction (-η)`); `@[simp] mem_orbitLevel`;
   properness from `[ProperSMul G M]` is the instance
   `SubMulAction.properSMul`.
 - `def orbitLevelGraph (hemb) : h.orbitLevel η ≃ₜ hP.zeroLevel`,

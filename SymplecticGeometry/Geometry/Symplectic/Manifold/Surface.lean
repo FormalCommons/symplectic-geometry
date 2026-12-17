@@ -29,9 +29,8 @@ two (`TauCeti.SmoothTwoForm.isSymplectic_iff_forall_ne_zero_of_finrank_eq_two`).
 Positivity is kept along the segment `ω₀ + s (σ - ω₀)`, `s ∈ [0, 1]`, between two forms positive
 for `o` (`TauCeti.Manifold.Orientation.IsPositiveAt.add_smul_sub`). Hence every form of that
 segment is nondegenerate at each point where `ω₀` and `σ` are positive
-(`TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_add_smul_sub`), and symplectic when they are
-positive everywhere (`TauCeti.SmoothTwoForm.isSymplectic_add_smul_sub`). This is the input of
-Moser's argument for area forms along that segment.
+(`TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_add_smul_sub`). This is the input of Moser's
+argument with a parameter for area forms along that segment.
 
 ## Main results
 
@@ -41,9 +40,8 @@ Moser's argument for area forms along that segment.
   an orientation of a surface at `x` is nondegenerate at `x`.
 * `TauCeti.Manifold.Orientation.IsPositive.isSymplectic`: a two-form positive for an orientation
   of a surface is symplectic.
-* `TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_add_smul_sub` and
-  `TauCeti.SmoothTwoForm.isSymplectic_add_smul_sub`: the same for the forms of the segment between
-  two forms positive for the orientation.
+* `TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_add_smul_sub`: the forms of the segment between
+  two forms positive for the orientation at `x` are nondegenerate at `x`.
 
 ## References
 
@@ -100,13 +98,6 @@ theorem nondegenerate_bilinFormAt_add_smul_sub {x : M} (hω : o.IsPositiveAt ω�
     (hσ : o.IsPositiveAt σ.val x) (hs : s ∈ Set.Icc 0 1) :
     ((ω₀ + s • (σ - ω₀)).bilinFormAt x).Nondegenerate :=
   Manifold.Orientation.IsPositiveAt.nondegenerate_bilinFormAt (o := o) <| by
-    simpa using hω.add_smul_sub hσ hs
-
-/-- On a surface with an orientation `o`, if the two-forms `ω₀` and `σ` are positive for `o`, then
-every form `ω₀ + s (σ - ω₀)`, `s ∈ [0, 1]`, of the segment between them is symplectic. -/
-theorem isSymplectic_add_smul_sub (hω : o.IsPositive ω₀.val) (hσ : o.IsPositive σ.val)
-    (hs : s ∈ Set.Icc 0 1) : (ω₀ + s • (σ - ω₀)).IsSymplectic :=
-  Manifold.Orientation.IsPositive.isSymplectic (o := o) <| by
     simpa using hω.add_smul_sub hσ hs
 
 end SmoothTwoForm
