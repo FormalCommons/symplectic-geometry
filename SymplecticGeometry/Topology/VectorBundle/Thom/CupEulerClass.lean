@@ -160,7 +160,8 @@ theorem bijective_integralCup_eulerClass [CompactSpace B] {d p l m : ℕ}
   rw [← unitors_equal] at hbij
   -- Carry the Euler class of the new Thom class back to that of `U`.
   rw [← LinearEquiv.symm_apply_apply ((TopCat.of B).integralCohomologyEquiv _)
-      ((TopCat.uliftIntegralCohomologyIso _ _).hom (eulerClass _ ℤ _ F E _ U))]
+      ((TopCat.uliftIntegralCohomologyIso _ _).hom (eulerClass _ ℤ _ F E _ U)),
+    ← TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv]
   -- The values are written `ModuleCat.of ℤ ℤ` in `hbij` and `𝟙_ (ModuleCat ℤ)`, which Mathlib
   -- defines to be it, in the goal, so `rw` cannot carry one to the other; `exact` matches them.
   refine (TopCat.bijective_integralCup_integralCohomologyEquiv_symm_iff _ p _ m h _).2 ?_

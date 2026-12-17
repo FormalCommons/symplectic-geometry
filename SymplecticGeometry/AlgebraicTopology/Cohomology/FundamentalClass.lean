@@ -175,7 +175,8 @@ theorem uliftCupPairing_eq_cupPairing {k : ℕ} (h : k + k = n)
     o.uliftCupPairing hn h a b =
       o.cupPairing hn (ContinuousMap.id N) k h (((TopCat.of N).uliftIntegralCohomologyIso k).hom a)
         (((TopCat.of N).uliftIntegralCohomologyIso k).hom b) := by
-  rw [uliftCupPairing_apply, cupPairing_apply, ← TopCat.uliftIntegralCohomologyIso_singularCup,
+  rw [uliftCupPairing_apply, cupPairing_apply, integralCoeffComul_eq_uliftTensorSelfIso_inv,
+    ← TopCat.uliftIntegralCohomologyIso_singularCup,
     evalFundamentalClass_uliftIntegralCohomologyIso_hom]
 
 /-- The integral cup pairing is symmetric in even degree: for `k` even and `k + k = n`,
