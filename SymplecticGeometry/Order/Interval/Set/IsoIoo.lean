@@ -9,6 +9,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # The graph of `t ↦ t / (1 + |t|)`

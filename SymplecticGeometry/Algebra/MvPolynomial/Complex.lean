@@ -125,7 +125,7 @@ theorem rePart_eq_sum (P : MvPolynomial σ ℂ) :
     rePart P = ∑ d ∈ P.support, monomial d (P.coeff d).re := by
   classical
   ext d
-  simp only [coeff_rePart, coeff_sum, coeff_monomial, Finset.sum_ite_eq', mem_support_iff]
+  simp only [coeff_rePart, coeff_sum, coeff_monomial, Finset.sum_ite_eq, mem_support_iff]
   split_ifs with h <;> simp_all
 
 /-- `imPart P` as the sum of the monomials of `P` with their coefficients' imaginary parts. -/
@@ -133,7 +133,7 @@ theorem imPart_eq_sum (P : MvPolynomial σ ℂ) :
     imPart P = ∑ d ∈ P.support, monomial d (P.coeff d).im := by
   classical
   ext d
-  simp only [coeff_imPart, coeff_sum, coeff_monomial, Finset.sum_ite_eq', mem_support_iff]
+  simp only [coeff_imPart, coeff_sum, coeff_monomial, Finset.sum_ite_eq, mem_support_iff]
   split_ifs with h <;> simp_all
 
 /-- At a real point `x`, the value of `rePart P` is the real part of the value of `P`. -/
