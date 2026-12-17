@@ -359,7 +359,7 @@ theorem mfderiv_sublevelTimeChangeDiffeomorph_apply_of_le
   have hd : deriv (fun t ↦ Real.log (deriv κ t)) (f x) = 0 := by
     rw [← hdφ.derivWithin (uniqueDiffOn_Iic l _ hx),
       derivWithin_congr (f := fun _ : ℝ ↦ (0 : ℝ)) (s := Iic l) (fun _ ht ↦ hφ ht) (hφ hx),
-      derivWithin_fun_const, Pi.zero_apply]
+      derivWithin_fun_const]
   have hdτ (v : TangentSpace 𝓘(ℝ, E) (x : M)) :
       mvfderiv 𝓘(ℝ, E) (fun z ↦ Real.log (deriv κ (f z))) x v = 0 := by
     rw [show (fun z ↦ Real.log (deriv κ (f z))) = (fun t ↦ Real.log (deriv κ t)) ∘ f from rfl,
