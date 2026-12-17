@@ -263,7 +263,7 @@ theorem mpullback_smul_localModelForm (k : K) :
   haveI := D.smulCommClass_repDistribMulAction
   haveI := D.contMDiffSMul_repDistribMulAction
   haveI := D.contMDiffSMul_strongDual𝔪_prod
-  CotangentBundle.mpullback_smul_localModelForm (F := F) D.σ D.σ_smul_smul k
+  CotangentBundle.mpullback_smul_localModelForm (F := F) D.σ k (D.σ_smul_smul k)
 
 /-- Tau Ceti's fibre moment map `localModelMap σ τ proj𝔪 proj𝔨` of the data, restricted to the
 Lie algebra of `K`, is a moment map for the action of `K` on `(𝔪* × V, localModelForm 𝔪 σ)`.
