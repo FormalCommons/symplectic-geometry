@@ -206,7 +206,6 @@ Further choices of this design:
 |---|---|
 | `AlgebraicTopology/Singular/NDRPair.lean` | the homological shrinking lemma for the subset of an NDR pair |
 | `Analysis/Matrix/SymplecticGroup/Connected.lean` | smooth paths in `Matrix.symplecticGroup` (named like Tau Ceti's file) |
-| `LinearAlgebra/Symplectic/Standard/Frame.lean` | smooth paths of frames trivializing a path of forms on `StdSpace ι`, from the identity to a given frame (step 1 of `Ball/Isotopy.lean` for radius `0`) |
 | `Analysis/Matrix/L2OpNorm.lean` | `ContDiff` of matrix-valued maps under the ℓ² operator norm, entrywise and against the entrywise norm (named like Tau Ceti's `Analysis/Matrix/L2OpNorm.lean`) |
 | `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean` | joint smoothness of `(a, s) ↦ a ^ s` on strictly positive `a`, and of `x ↦ M x ^ f x` for positive definite real matrices (named like Tau Ceti's file) |
 | `Geometry/Manifold/SmoothEmbedding/Neighborhood.lean` | embeddings near a compact set, uniformly in a compact parameter |
@@ -240,9 +239,6 @@ by #551 (see *What the part uses*). Where a Tau Ceti file has the same
 name (`Extension.lean`, `Connected.lean`, `Poincare.lean`), the two merge upstream, as
 `DESIGN.md`'s *Principles* allow. No folder of this part has the name of a
 Tau Ceti file.
-
-`Standard/Frame.lean` is a file of this part in the folder of *Standard
-model*: its statement is linear algebra on `StdSpace` with `stdForm`.
 
 ### `AlgebraicTopology/Singular/NDRPair.lean`
 
@@ -695,7 +691,9 @@ The route keeps the times of `e` exactly:
    *Linear Moser* (`Geometry/Symplectic/LinearMoser.lean`, for the path of
    forms $(d\Psi_t\,dj_0(0))^*\omega$) followed by a smooth path of maps
    preserving $\omega_0$ (`TauCeti.SymplecticForm.exists_contDiff_symplectic_path`) that
-   matches $dj_1(0)$ at $t=1$. In both cases $k_t'^*\omega=\omega_0$ along
+   matches $dj_1(0)$ at $t=1$
+   (`TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`, in `LinearMoser.lean`).
+   In both cases $k_t'^*\omega=\omega_0$ along
    $B(\lambda)$ as full forms.
 2. *The end $t=1$.* $g=k_1'^{-1}\circ j_1$ is the identity with derivative
    the identity along $B(\lambda)$. With $g_t=(1-t)\,\mathrm{id}+t\,g$, the
@@ -909,7 +907,8 @@ this design already follows. `Ball/Isotopy.lean` cites
   `LinearAlgebra/Symplectic/Standard/Matrix.lean`, which
   `Analysis/Matrix/SymplecticGroup/Connected.lean` imports.
 - *Linear Moser* (merged): `Geometry/Symplectic/LinearMoser.lean`, for the
-  frames along a path of centres (`Standard/Frame.lean`).
+  frames along a path of centres
+  (`TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`).
 - *Smooth families* (`design/smooth-families.md`, merged): Seeley's
   extension in the time variable, of maps in
   `Geometry/Manifold/ContMDiff/TimeExtension.lean` (used by `Extension.lean`)
