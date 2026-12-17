@@ -334,7 +334,7 @@ theorem isSteinFunction_neg_log_neg {ψ : M → ℝ}
       exact inv_pos.2 (sub_pos.2 (hneg x))
     rw [hcomp]
     exact (hpsh x).scalar_comp (Real.contDiffAt_neg_log_sub (hneg x)) ((hψ x).of_le (by simp)) h₁
-      (by rw [Real.iteratedDeriv_two_neg_log_sub (hneg x)]; positivity)
+      (by rw [Real.iteratedDeriv_two_neg_log_sub]; positivity)
 
 namespace IsSteinFunction
 

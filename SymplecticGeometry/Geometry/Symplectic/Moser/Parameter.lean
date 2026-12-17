@@ -12,6 +12,7 @@ import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Moser stability on a closed manifold with a parameter in a manifold
@@ -120,7 +121,7 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
       (SmoothTwoForm.flat (SmoothForm.mpullback (Prod.mk q) (contMDiff_const.prodMk contMDiff_id)
         Ω) x).IsInvertible := by
     rw [hΩ, SmoothTwoForm.isInvertible_flat_iff]
-    exact hnd q.1 x _ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
+    exact hnd q.1 x _ (Real.smoothTransition.mem_Icc _)
   -- The Moser fields `Y p s`, jointly smooth in `(p, s, x)`, with no cutoff.
   set Y : P → ℝ → (x : N) → TangentSpace I x := fun p s ↦ moserField Ω B (fun _ ↦ 1) (p, s)
   have hY : ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
@@ -149,7 +150,7 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
     have hσ' (t : ℝ) : IsNondegenerate (SmoothForm.mpullback (Prod.mk t)
         (contMDiff_const.prodMk contMDiff_id) (SmoothForm.lineMapFamily ω₀ (σ' p) hc)) := by
       rw [SmoothForm.mpullback_prodMk_lineMapFamily]
-      exact hndp p _ ⟨Real.smoothTransition.nonneg t, Real.smoothTransition.le_one t⟩
+      exact hndp p _ (Real.smoothTransition.mem_Icc t)
     -- `Y p` is the Moser vector field of the family `ω₀ + c(s) (σ_p - ω₀)`, with the
     -- primitives `c'(s) β_p`.
     have hYp' : Y p = moserVectorField (SmoothForm.lineMapFamily ω₀ (σ' p) hc)
