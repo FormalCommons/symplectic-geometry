@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactification.OnePoint.Sphere
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 
 /-!
 # Stereographic projection and the one-point compactification of a hyperplane
@@ -29,8 +30,8 @@ noncomputable def stereographicHomeomorph (v : sphere (0 : E) 1) :
     ({v}ᶜ : Set (sphere (0 : E) 1)) ≃ₜ (ℝ ∙ (v : E))ᗮ :=
   ((Homeomorph.setCongr (stereographic_source (norm_eq_of_mem_sphere v)).symm).trans
     (stereographic (norm_eq_of_mem_sphere v)).toHomeomorphSourceTarget).trans
-    ((Homeomorph.setCongr (stereographic_target (norm_eq_of_mem_sphere v))).trans
-      (Homeomorph.Set.univ _))
+    (Homeomorph.subtypeUnivEquiv
+      (eq_univ_iff_forall.1 (stereographic_target (norm_eq_of_mem_sphere v))))
 
 @[simp]
 theorem stereographicHomeomorph_apply (v : sphere (0 : E) 1)
