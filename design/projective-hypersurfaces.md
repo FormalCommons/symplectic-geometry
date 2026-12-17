@@ -100,50 +100,22 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
 
 ### The hypothesis of Tau Ceti's Lefschetz theorems
 
-Tau Ceti's theorems in `Geometry/Manifold/Projectivization/Lefschetz.lean`
-(`TauCeti.isIso_homologyMap_notMem_affineOpen`,
-`TauCeti.bijective_homotopyGroupMap_notMem_affineOpen`,
-`TauCeti.joined_notMem_affineOpen_iff`) are about a closed set $Y$ of
-$\mathbb CP^N$ and a coordinate hyperplane $\{x_i=0\}$. They assume that
-the affine part of $Y$ is a complex manifold immersed holomorphically in
-$\mathbb C^N$, and that $Y\cap\{x_i=0\}$ has a neighbourhood $W$ in $Y$ whose
-inclusion is a weak homotopy equivalence (or a homology isomorphism).
-$M$ is not a hyperplane section of $\mathbb CP^{n+1}$, so the theorems are
-applied through the Veronese embedding, as the book does:
-
-- Tau Ceti's `Projectivization.veroneseLinearForm d p` is a linear form on
-  the space of monomials of degree `d`, and
-  `Projectivization.preimage_veronese_complexProjectiveZeroLocus_veroneseLinearForm`
-  says that the Veronese map pulls its zero set back to the zero set of `p`.
-  Choose a linear equivalence of the space of monomials with
-  `Fin (N + 1) → ℂ` whose coordinate `0` is that form (`p ≠ 0`, since `X`
-  is a smooth hypersurface, so the form is nonzero). Composed with it, the
-  Veronese map $v$ is a closed holomorphic embedding
-  (`Projectivization.isSmoothEmbedding_map_comp_veronese`,
-  `Projectivization.isClosedEmbedding_map_comp_veronese`, for `d ≠ 0`), and
-  $Y=v(\mathbb CP^{n+1})$ meets $\{x_0=0\}$ exactly in $v(X)$.
-- The affine part of $Y$ is the image of the open set
-  $\mathbb CP^{n+1}\setminus X$, which is a complex manifold of dimension
-  $n+1$; its charts are carried to $Z=$ `affineChart 0 '' (Y ∩ affineOpen 0)`
-  by the homeomorphism `affineChart 0 ∘ v`, and the inclusion of $Z$ in
-  $\mathbb C^{N}$ is then `affineChart 0 ∘ v` read in those charts, which is
-  holomorphic, with injective differential since $v$ is an immersion
-  (`Projectivization.isImmersion_map_comp_veronese`).
-- The neighbourhood is a tubular one. Tau Ceti's
-  `TauCeti.SmoothEmbedding.exists_homotopyEquiv_subset`
-  (`Geometry/Manifold/TubularNeighborhood/Existence.lean`) gives an open
-  neighbourhood of $\iota(X)$ in $\mathbb CP^{n+1}$ onto which $\iota$ is a
-  homotopy equivalence. It is stated for real models, so $\iota$ is read as a
-  real embedding by `TauCeti.SmoothEmbedding.restrictScalars`
-  (`Geometry/Manifold/SmoothEmbedding/RestrictScalars.lean`).
-  Its image under $v$ is the $W$ wanted: a homotopy equivalence is a weak
-  homotopy equivalence (`ContinuousMap.HomotopyEquiv.isWeakHomotopyEquivalence`)
-  and induces isomorphisms on homology.
-
-So no new neighbourhood theorem is needed: the hypothesis is discharged for
-every smooth hypersurface of positive degree. The affine part has complex
-dimension $n+1$, so for $k+1<n+1$ the inclusion $X\to\mathbb CP^{n+1}$
-induces isomorphisms on $\pi_k$ and on $H_k(\,\cdot\,;R)$. This gives what
+Tau Ceti's theorems in
+`Geometry/Manifold/Projectivization/HypersurfaceSection.lean`
+(`TauCeti.isIso_homologyMap_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.bijective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.surjective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface`,
+`TauCeti.exists_joined_complexProjectiveZeroLocus_hypersurface`) are about
+the section of a zero locus `complexProjectiveZeroLocus p` by a hypersurface
+$\{g=0\}$ of positive degree that is transverse to it, the zero locus being
+smooth off the hypersurface. They do the Veronese reduction of the book
+themselves. $X$ is the case of the empty family `p`, whose zero locus is all
+of $\mathbb CP^{n+1}$, and $g$ the polynomial of $X$: smoothness off $X$
+holds as the Jacobian of the empty family has a trivial target, and
+transversality is the smoothness of $X$, `X.surjective_jacobiMatrixAt`.
+So the hypothesis is discharged for every smooth hypersurface of positive
+degree, and the inclusion $X\to\mathbb CP^{n+1}$
+induces isomorphisms on $\pi_k$ and on $H_k(\,\cdot\,;R)$ for $k<n$. This gives what
 the milestone uses: $X$ is connected for $n\ge1$, simply connected for
 $n\ge2$ (Tau Ceti's `ComplexProjectiveSpace.instSimplyConnectedSpace`,
 through `homeomorphProjectivization`), and $b_k(X)=b_k(\mathbb CP^{n+1})$
@@ -300,14 +272,11 @@ The list is in the order of the paths.
 | `Geometry/Manifold/Projectivization/Hypersurface/PlaneCurve.lean` | the genus of a plane curve | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Surface.lean` | surfaces in $\mathbb CP^3$ | 15 |
 | `Geometry/Manifold/Projectivization/Hypersurface/Threefold.lean` | threefolds in $\mathbb CP^4$ | 15 |
-| `Geometry/Manifold/Projectivization/Hypersurface/Veronese.lean` | $X$ as a hyperplane section of the Veronese image | 12 |
 | `Geometry/Manifold/Projectivization/TwistCore.lean` | sums of the bundles $\mathcal O(k)$, and the trivialization of $\mathcal O(0)$ | 2 |
 | `Geometry/Manifold/SmoothEmbedding/NormalSpace/Splitting.lean` | $TM\oplus\nu\cong f^*TN$ | 4 |
 | `Geometry/Manifold/SmoothEmbedding/RestrictScalars.lean` | a holomorphic embedding is a real smooth embedding | 12 |
-| `LinearAlgebra/Pi/LinearForm.lean` | a nonzero linear form as a coordinate of an automorphism | 12 |
 | `LinearAlgebra/Projectivization/BinaryForm.lean` | a binary form with simple zeros has `d` zeros on $\mathbb CP^1$ | 9 |
 | `LinearAlgebra/Projectivization/HermitianProjector.lean` | the Hermitian projector in the standard affine charts | 3 |
-| `LinearAlgebra/Projectivization/VeroneseLinearForm.lean` | the linear form of a nonzero homogeneous polynomial is nonzero | 12 |
 | `Topology/ComplexProjectiveSpace/SimplyConnected.lean` | `ℙ ℂ V` is simply connected | 12 |
 | `Topology/Homotopy/HomotopyGroup/ConnectedMap/PathConnected.lean` | path-connectedness under `n`-connected maps | 12 |
 | `Topology/VectorBundle/Section.lean` | pointwise continuity of fibrewise scalar multiples and finite sums | 4 |
@@ -525,33 +494,6 @@ For a compact Hausdorff complex manifold `M` modelled on `𝓘(ℂ, E)` with
   `chernClass_tangentSpace` and `evalFundamentalClass_hyperplaneClass_pow`,
   and for every `n`: for `n = 0` it is `eulerChar_eq_of_dim_zero`.
 
-### `Geometry/Manifold/Projectivization/Hypersurface/Veronese.lean`
-
-For `d ≠ 0`, as an instance `[NeZero d]` where it is needed; all of it is the
-setting of Tau Ceti's Lefschetz theorems.
-
-- `X.veroneseEquiv`, the linear equivalence of the space of monomials with
-  `Fin (veroneseDim (n + 2) d - 1 + 1) → ℂ` (the form Tau Ceti's atlas on
-  projective space takes) sending the form to coordinate `0`, and
-  `X.veroneseImage`, the closed set $Y$, with
-  `veroneseImage_inter_hyperplane`: $Y\cap\{x_0=0\}$ is the image of `X`.
-- `X.veroneseHomeomorph : ℙ ℂ (Fin (n + 2) → ℂ) ≃ₜ X.veroneseImage`.
-- The affine part: `X.veroneseAffine`, the set $Z$, with its
-  `ChartedSpace (Fin (n + 1) → ℂ)` and `IsManifold 𝓘(ℂ, _) r` structure, for every `r`,
-  carried from the open set of $\mathbb CP^{n+1}$ outside `X`;
-  `contMDiff_coe_veroneseAffine` and `injective_mfderiv_coe_veroneseAffine`,
-  the hypotheses `hZval` and `hinj` of Tau Ceti's theorems.
-- `exists_homotopyEquiv_nhds`: a neighbourhood $W$ of $Y\cap\{x_0=0\}$ in $Y$
-  whose inclusion is a homotopy equivalence, from
-  `exists_homotopyEquiv_subset` as above.
-- General steps in files of their own: `LinearEquiv.exists_apply_eq_sum_mul`
-  (`LinearAlgebra/Pi/LinearForm.lean`) and
-  `MvPolynomial.IsHomogeneous.veroneseLinearForm_coeff_ne_zero`
-  (`LinearAlgebra/Projectivization/VeroneseLinearForm.lean`) for `veroneseEquiv`;
-  `TauCeti.SmoothEmbedding.restrictScalars`
-  (`Geometry/Manifold/SmoothEmbedding/RestrictScalars.lean`) for the tubular
-  neighbourhood.
-
 ### `Geometry/Manifold/Projectivization/Hypersurface/Lefschetz.lean`
 
 For `d ≠ 0`, with the inclusion `X → ℙ ℂ (Fin (n + 2) → ℂ)`.
@@ -559,11 +501,12 @@ For `d ≠ 0`, with the inclusion `X → ℙ ℂ (Fin (n + 2) → ℂ)`.
 - `isIso_homologyMap_subtypeVal`: for `k < n` and coefficients `R`
   in an abelian category with coproducts, the inclusion induces an
   isomorphism on $H_k$; `bijective_homotopyGroupMap_subtypeVal`: the same
-  for $\pi_k$ at any base point. From Tau Ceti's `isIso_homologyMap_notMem_affineOpen`
-  and `bijective_homotopyGroupMap_notMem_affineOpen`, transported along
-  `veroneseHomeomorph`.
-- `connectedSpace` (for `n ≠ 0`), from `joined_notMem_affineOpen_iff` and
-  `X.nonempty`; `simplyConnectedSpace` (for `2 ≤ n`).
+  for $\pi_k$ at any base point. From Tau Ceti's
+  `isIso_homologyMap_complexProjectiveZeroLocus_hypersurface` and
+  `bijective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface` for the
+  empty family, transported along `X.homeomorphSection`.
+- `connectedSpace` (for `n ≠ 0`), from
+  `exists_joined_complexProjectiveZeroLocus_hypersurface`; `simplyConnectedSpace` (for `2 ≤ n`).
 - General steps in files of their own:
   `ContinuousMap.isIso_homologyMap_iff_of_comp_eq`
   (`AlgebraicTopology/Singular/HomologyMap.lean`),
@@ -689,7 +632,7 @@ waits for another part.
 | 9 | Transverse lines meet a hypersurface in $d$ points; the case `n = 0` of parts 2 and 4 | `Hypersurface/Line.lean` | 1 | 300 |
 | 10 | The degree $\langle\iota^*h^n,[X]\rangle=d$ | `Hypersurface/Degree.lean` | 6, 8, 9 | 400 |
 | 11 | The Euler characteristic of a hypersurface (part 4) | `Hypersurface/EulerCharacteristic.lean` | 7, 8, 10 | 150 |
-| 12 | The Lefschetz theorems for hypersurfaces | `Hypersurface/Veronese.lean`, `Hypersurface/Lefschetz.lean` | 1 | 500 |
+| 12 | The Lefschetz theorems for hypersurfaces | `Hypersurface/Lefschetz.lean` | 1 | 500 |
 | 13 | Poincaré duality for rational Betti numbers | `Cap/PoincareDuality.lean` | #810 | 100 |
 | 14 | Betti numbers of hypersurfaces | `Hypersurface/BettiNumber.lean` | 11, 12, 13 | 250 |
 | 15 | Surfaces, threefolds and plane curves | `Hypersurface/Surface.lean`, `Threefold.lean`, `PlaneCurve.lean`; the `ERRATA.md` entry for `d = 0` | 11, 12, 14 | 350 |
