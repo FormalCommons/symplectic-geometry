@@ -53,9 +53,9 @@ theorem map_rieszIdempotent_spectrumBallClopens (φ : A ≃A[ℂ] B) (a : A) (μ
       rieszIdempotent (φ a) (spectrumBallClopens (φ a) μ r) := by
   have hspec : spectrum ℂ (φ a) = spectrum ℂ a := AlgEquiv.spectrum_eq (φ : A ≃ₐ[ℂ] B) a
   refine ContinuousAlgHom.map_rieszIdempotent (φ : A →A[ℂ] B) _ _ fun x hx ↦ ?_
-  -- In the goal, `spectrumBallClopens (φ a) μ r` is a clopen subset of the spectrum of `φ`
-  -- coerced to a homomorphism and applied to `a`, which `rw` and `simp` do not see through, so
-  -- its side is closed by `exact`.
+  -- The goal's `spectrumBallClopens (φ a) μ r` is indexed by `φ a`, but its points are taken in
+  -- the spectrum of `(φ : A →A[ℂ] B) a`. The two agree only after unfolding the coercion, which
+  -- `rw` and `simp` do not do, so that side is closed by `exact`.
   by_cases h : Disjoint (sphere μ r) (spectrum ℂ a)
   · have h' : Disjoint (sphere μ r) (spectrum ℂ (φ a)) := hspec ▸ h
     rw [mem_spectrumBallClopens h]
