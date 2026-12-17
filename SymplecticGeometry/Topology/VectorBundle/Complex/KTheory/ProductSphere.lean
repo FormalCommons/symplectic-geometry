@@ -131,8 +131,8 @@ For a general linear family `u a + b`, whose leading coefficient need not be inv
 `TauCeti.FiniteRankBundleCore.exists_isIso_nonempty_iso_clutching_linear` first replaces it by
 `u A + B` with `A` invertible. Composing with the pullback of `A⁻¹` does not change the clutching
 (`TauCeti.FiniteRankBundleCore.nonempty_iso_clutching_trans_pullback`) and gives `u + A⁻¹ B`.
-Since this is invertible at every point of the circle, `A⁻¹ B` has no eigenvalue of norm `1`
-(`TauCeti.FiniteRankBundleCore.norm_ne_one_of_mem_spectrum_fiberMap`), and the case
+Since this is invertible at every point of the circle, the spectrum of `A⁻¹ B` misses the unit
+circle (`TauCeti.FiniteRankBundleCore.disjoint_sphere_spectrum_fiberMap`), and the case
 above applies, the ranks being constant over a preconnected base.
 
 For the generators of `K(X × ℂP¹)`, write `F ≅ E.clutching g` with `g` a Laurent family of
@@ -377,7 +377,7 @@ namespace TauCeti.FiniteRankBundleCore
 open MonoidalCategory SymplecticGeometry
 
 variable {X : Type*} [TopologicalSpace X] {E : FiniteRankBundleCore ℂ X}
-  (T : E ⟶ E) (h : ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1)
+  (T : E ⟶ E) (h : ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x)))
 
 /-- With `P` the Riesz projection of `T`, `‖u‖ = 1` and `0 ≤ t ≤ 1`, the map
 `(u + t T) P + (t u + T) (1 - P)` is injective on each fibre: on the range of `P` the
@@ -560,15 +560,16 @@ theorem clutching_smul_add [ParacompactSpace X] [R1Space X] {r s : ℕ}
   exact ⟨i₁.symm ≪≫ i₂ ≪≫ i₃⟩
 
 /-- If an automorphism `g` of the pullback of `E` to `X × Circle` has fibre map `u + T(x)` at
-`(x, u)`, then at no point `x` of `X` does `T(x)` have an eigenvalue of norm `1`. -/
-theorem norm_ne_one_of_mem_spectrum_fiberMap
+`(x, u)`, then at every point `x` of `X` the spectrum of `T(x)` misses the unit circle. -/
+theorem disjoint_sphere_spectrum_fiberMap
     (g : E.circlePullback ≅ E.circlePullback)
     (hg : ∀ w : X × Circle,
       g.hom.fiberMap w = (w.2 : ℂ) • ContinuousLinearMap.id ℂ _ + T.fiberMap w.1) :
-    ∀ x, ∀ z ∈ spectrum ℂ (T.fiberMap x), ‖z‖ ≠ 1 := by
-  intro x z hz hz1
+    ∀ x, Disjoint (Metric.sphere (0 : ℂ) 1) (spectrum ℂ (T.fiberMap x)) := by
+  refine fun x ↦ Set.disjoint_right.2 fun z hz hz1 ↦ ?_
   refine spectrum.notMem_iff_isUnit_smul_one_sub.2 ?_ hz
-  let u : Circle := { val := -z, property := mem_sphere_zero_iff_norm.2 (by rwa [norm_neg]) }
+  let u : Circle := { val := -z, property := mem_sphere_zero_iff_norm.2 (by
+    rw [norm_neg, ← mem_sphere_zero_iff_norm]; exact hz1) }
   have hu : IsUnit ((-z) • ContinuousLinearMap.id ℂ (Fin E.rank → ℂ) + T.fiberMap x) := by
     rw [← hg (x, u)]
     exact isUnit_fiberMap_hom g (x, u)
@@ -610,8 +611,8 @@ theorem exists_nonempty_clutching_iso_whitneySum_of_linear [CompactSpace X] [T2S
       fiberMap_comp, fiberMap_pullbackMap, ContinuousMap.fst_apply, hg',
       ContinuousLinearMap.comp_apply, add_apply, smul_apply, map_add, map_smul, hAA]
     rw [id_apply_coords]
-  -- `u + T` is invertible on the circle, so `T` has no eigenvalue of norm `1`.
-  have h := norm_ne_one_of_mem_spectrum_fiberMap T k hkT
+  -- `u + T` is invertible on the circle, so the spectrum of `T` misses it.
+  have h := disjoint_sphere_spectrum_fiberMap T k hkT
   -- The Riesz projection of `T` and its complement have constant rank.
   set P := unitDiscRieszProjection T h
   have hP : P ≫ P = P := unitDiscRieszProjection_comp_self T h
