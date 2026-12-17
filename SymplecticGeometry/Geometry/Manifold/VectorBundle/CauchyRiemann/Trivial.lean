@@ -18,7 +18,7 @@ space, Tau Ceti's operators `j.delFunction f x` and `j.dbarFunction f x` are the
 (`TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_apply`). Since the differential at
 `x` depends only on the germ of `f` at `x` (`Filter.EventuallyEq.mvfderiv_eq`), so do both
 operators: for `∂̄` this is Tau Ceti's `Filter.EventuallyEq.dbarFunction_eq`, and for `∂` it is
-`TauCeti.SmoothAlmostComplexStructure.delFunction_congr_of_eventuallyEq`.
+`Filter.EventuallyEq.delFunction_eq`.
 
 In particular, `∂̄ f` vanishes off the closed support of `f`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFunction_of_notMem_tsupport`).
@@ -97,7 +97,7 @@ theorem dbarFunction_of_notMem_tsupport (h : x ∉ tsupport f) : j.dbarFunction 
   rw [(notMem_tsupport_iff_eventuallyEq.1 h).dbarFunction_eq j, dbarFunction_zero]
 
 /-- `∂ f` at `x` depends only on the germ of `f` at `x`. -/
-theorem delFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
+theorem _root_.Filter.EventuallyEq.delFunction_eq (h : f =ᶠ[𝓝 x] g) :
     j.delFunction f x = j.delFunction g x := by
   rw [delFunction_eq_sub, delFunction_eq_sub, h.mvfderiv_eq, h.dbarFunction_eq j]
 

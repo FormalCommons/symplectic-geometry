@@ -1064,7 +1064,7 @@ theorem weakDbar_apply_of_contMDiffOn [T2Space M] (hΩ : IsOpen Ω) (hΩc : IsCo
   filter_upwards [ComplexL2Form.coeFn_ofSmoothForm_delBar_ofFunction_eq_dbarRoughForm
     (μ := μ.weightedRestrict Ω ψ₂) (J := J) hGc hGs (measure_ne_top _ _),
     ae_weightedRestrict_mem hΩ.measurableSet] with x hx hxΩ
-  rw [hx, J.dbarRoughForm_congr_of_eventuallyEq (hGF' hxΩ)]
+  rw [hx, (hGF' hxΩ).dbarRoughForm_eq J]
 
 end Operators
 

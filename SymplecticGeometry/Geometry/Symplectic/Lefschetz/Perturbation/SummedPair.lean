@@ -128,7 +128,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum_iff_of_mem (hk : k₀ ≤ 
       ‖J'.dbarFunction (pencilQuotient k (s + t i)) y‖ <
         ‖J'.delFunction (pencilQuotient k (s + t i)) y‖ := by
   have h := pencilQuotient_eventuallyEq (D.eventually_add_sum_apply_eq_of_mem s hk hr ht hd hi hy)
-  rw [h.dbarFunction_eq J', J'.delFunction_congr_of_eventuallyEq h]
+  rw [h.dbarFunction_eq J', h.delFunction_eq J']
 
 /-- **`∂̄ < ∂` for the swapped summed pair on a chart ball.**
 `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_add_sum_iff_of_mem`
@@ -146,7 +146,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum_swap_iff_of_mem (hk : k₀
   have h := pencilQuotient_eventuallyEq
     ((D.eventually_add_sum_apply_eq_of_mem s hk hr ht hd hi hy).mono fun y' hy' ↦
       congrArg Prod.swap hy')
-  rw [h.dbarFunction_eq J', J'.delFunction_congr_of_eventuallyEq h]
+  rw [h.dbarFunction_eq J', h.delFunction_eq J']
 
 /-- **`∂̄ < ∂` for the summed pair away from the chart balls.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_self`, at a point `y` that
@@ -161,7 +161,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum_iff_of_forall_notMem (hk :
         ‖J'.delFunction (pencilQuotient k (s + ∑ i ∈ S, t i)) y‖ ↔
       ‖J'.dbarFunction (pencilQuotient k s) y‖ < ‖J'.delFunction (pencilQuotient k s) y‖ := by
   have h := pencilQuotient_eventuallyEq (D.eventually_add_sum_apply_eq_self s hk hr ht hy)
-  rw [h.dbarFunction_eq J', J'.delFunction_congr_of_eventuallyEq h]
+  rw [h.dbarFunction_eq J', h.delFunction_eq J']
 
 /-- **`∂̄ < ∂` for the swapped summed pair away from the chart balls.**
 `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_add_sum_iff_of_forall_notMem`
@@ -177,7 +177,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum_swap_iff_of_forall_notMem 
         ‖J'.delFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ := by
   have h := pencilQuotient_eventuallyEq
     ((D.eventually_add_sum_apply_eq_self s hk hr ht hy).mono fun y' hy' ↦ congrArg Prod.swap hy')
-  rw [h.dbarFunction_eq J', J'.delFunction_congr_of_eventuallyEq h]
+  rw [h.dbarFunction_eq J', h.delFunction_eq J']
 
 end PencilMap
 
