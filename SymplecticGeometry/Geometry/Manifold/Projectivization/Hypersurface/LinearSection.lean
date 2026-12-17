@@ -9,13 +9,12 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Geometry.Manifold.Projectivization.MFDeriv
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.KerInf
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.LinearAlgebra.Dimension.Submodule
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 import TauCeti.Topology.Algebra.Module.FiniteDimension
-import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 
@@ -423,17 +422,13 @@ private theorem injective_fderiv_chartLift (z : X) :
     Function.Injective
       (fderiv ℂ (chartLift X z) (chartAt (Fin n → ℂ) z z)) := by
   set j := (twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ (Fin (n + 2) → ℂ))
-  -- The differential of `affineChart j` restricted to `X` is injective: that of the chart is
-  -- bijective, and that of the inclusion is injective since `X` is immersed.
+  -- The differential of `affineChart j` restricted to `X` is injective, since `X` is immersed.
   have hinj : Function.Injective (mfderiv 𝓘(ℂ, Fin n → ℂ)
       𝓘(ℂ, Fin (n + 1) → ℂ) (affineChart j ∘ (Subtype.val : X → ℙ ℂ (Fin (n + 2) → ℂ))) z) := by
     have hi := X.embedding.isImmersion.mfderiv_injective WithTop.top_ne_zero z
-    rw [coe_embedding] at hi
-    have hc := TauCeti.isInvertible_mfderiv_chart
-      (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℂ, Fin (n + 1) → ℂ)) (r := 1) j)
-      (y := (z : ℙ ℂ (Fin (n + 2) → ℂ))) (by simp [j])
-    rw [coe_affineOpenPartialHomeomorph] at hc
-    exact TauCeti.injective_mfderiv_comp hc.injective hi
+    have hd := X.embedding.contMDiff.mdifferentiableAt (x := z) WithTop.top_ne_zero
+    rw [coe_embedding] at hi hd
+    exact injective_mfderiv_affineChart_comp hd (by simp [j]) hi
   replace hinj : Function.Injective (fderiv ℂ
       ((affineChart j ∘ (Subtype.val : X → ℙ ℂ (Fin (n + 2) → ℂ))) ∘
         (chartAt (Fin n → ℂ) z).symm)
