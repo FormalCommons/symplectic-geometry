@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Complex.Orientation
-import TauCeti.Analysis.InnerProductSpace.OrientedJacobian
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.LinearAlgebra.Complex.Determinant
 
 /-!
 # The standard orientation of `ℂ` and of `ℝ²`
@@ -17,8 +18,8 @@ The identification `Complex.orthonormalBasisOneI.repr : ℂ ≃ₗᵢ[ℝ] Eucli
 orientation of the standard basis of `ℝ²`.
 
 The area form of `Complex.orientation` is `(a, b) ↦ Im (conj a * b)` (Mathlib's
-`Complex.areaForm`), and an `ℝ`-linear endomorphism `L` of `ℂ` multiplies it by its determinant
-(Tau Ceti's `Orientation.areaForm_comp_eq` with `Orientation.orientedJacobian_self`). So an
+`Complex.areaForm`), and an `ℝ`-linear endomorphism `L` of `ℂ` multiplies it by its determinant;
+on a pair `(c, i c)` this is Tau Ceti's `LinearMap.im_conj_apply_mul_apply_I_mul`. So an
 `ℝ`-linear automorphism `L` has positive determinant, that is, preserves the orientation of `ℂ`,
 exactly when the area form tames the complex structure `L⁻¹ ∘ i ∘ L`.
 
@@ -63,13 +64,10 @@ theorem Complex.det_pos_iff_forall_im_conj_mul_symm_I_mul_pos (L : ℂ ≃ₗ[�
       ∀ v ≠ 0, 0 < (conj v * L.symm (Complex.I * L v)).im := by
   have key (u : ℂ) : (conj (L.symm u) * L.symm (Complex.I * u)).im =
       (LinearMap.det (L : ℂ →ₗ[ℝ] ℂ))⁻¹ * Complex.normSq u := by
-    have h := Complex.orientation.areaForm_comp_eq Complex.orientation
-      (L.symm : ℂ →ₗ[ℝ] ℂ) u (Complex.I * u)
-    rw [Complex.areaForm, Complex.areaForm, Orientation.orientedJacobian_self,
-      LinearEquiv.coe_toLinearMap] at h
+    have h := (L.symm : ℂ →ₗ[ℝ] ℂ).im_conj_apply_mul_apply_I_mul u
+    rw [LinearEquiv.coe_toLinearMap] at h
     rw [h, ← LinearEquiv.coe_det, ← LinearEquiv.coe_det, LinearEquiv.det_symm, map_inv,
       Units.val_inv_eq_inv_val]
-    simp [Complex.normSq_apply]
   refine ⟨fun h v hv ↦ ?_, fun h ↦ ?_⟩
   · have h1 := key (L v)
     rw [L.symm_apply_apply] at h1
