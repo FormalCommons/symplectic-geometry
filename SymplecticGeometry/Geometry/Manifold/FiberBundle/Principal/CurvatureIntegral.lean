@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Curvature.Central.Surface
 
 /-!
 # Integrals of the curvature of circle connections
@@ -28,6 +29,12 @@ connection form `α + π^* a`.
 * `SymplecticGeometry.IsCircleConnectionForm.isCircleConnectionCurvature_of_integralTopForm_eq`:
   over a preconnected base, every top form with that integral is the curvature of a connection
   form.
+
+The first is the case of the group `Circle` of Tau Ceti's
+`TauCeti.PrincipalBundle.IsConnectionForm.integralTopForm_curvaturePairing_eq`, and the second
+one direction of the same case of
+`TauCeti.PrincipalBundle.IsConnectionForm.exists_curvaturePairing_eq_iff`, read through
+`SymplecticGeometry.IsCircleConnectionForm.curvature_def`.
 
 ## References
 
@@ -57,8 +64,9 @@ principal `Circle`-bundle have the same integral. -/
 theorem IsCircleConnectionForm.integralTopForm_curvature_eq (hα : IsCircleConnectionForm α)
     (hβ : IsCircleConnectionForm β) (o : Manifold.Orientation IB B (Fin 2)) :
     integralTopForm o hβ.curvature.val = integralTopForm o hα.curvature.val := by
-  simpa only [deRhamCohomology.integral_mk] using
-    congrArg (deRhamCohomology.integral o) (hα.deRhamCohomology_mk_curvature_eq hβ)
+  simpa only [IsCircleConnectionForm.curvature_def] using
+    PrincipalBundle.IsConnectionForm.integralTopForm_curvaturePairing_eq o
+      (isConnectionForm_mapCoeff_iff.mpr hβ) (isConnectionForm_mapCoeff_iff.mpr hα)
 
 /-- Over a compact, preconnected, boundaryless, oriented base, every smooth `2`-form whose
 integral is that of the curvature of a connection form `α` is the curvature of a connection

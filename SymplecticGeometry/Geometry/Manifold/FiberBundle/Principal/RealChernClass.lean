@@ -59,6 +59,12 @@ of `-(2π)⁻¹ F_α` is the first Chern number of `V`
   `f^* F_α`, and `SymplecticGeometry.IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift`:
   its form `k F = -(2π k) f^* σ` when `F_α = -(2π) σ`.
 
+The criterion `IsCircleConnectionForm.isCircleConnectionCurvature_iff_sub_mem_exactForms` is the
+case of the group `Circle` of Tau Ceti's
+`TauCeti.PrincipalBundle.IsConnectionForm.exists_curvaturePairing_eq_add_iff`; its forward
+direction is Tau Ceti's
+`TauCeti.PrincipalBundle.IsConnectionForm.curvaturePairing_sub_mem_exactForms`.
+
 The pull-back `IsCircleConnectionForm.mpullback` is Tau Ceti's
 `TauCeti.PrincipalBundle.IsConnectionForm.mpullback`, applied to `α ξ₀` through
 `SymplecticGeometry.isConnectionForm_mapCoeff_iff`.
@@ -126,8 +132,9 @@ theorem IsCircleConnectionForm.isCircleConnectionCurvature_iff_sub_mem_exactForm
     IsCircleConnectionCurvature P σ ↔ σ - hα.curvature ∈ exactForms IB B 2 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨β, hβ, rfl⟩ := (isCircleConnectionCurvature_def P σ).1 h
-    have h := hα.deRhamCohomology_mk_curvature_eq hβ
-    rwa [deRhamCohomology.mk_eq_mk_iff, Submodule.coe_mk, Submodule.coe_mk] at h
+    simpa only [IsCircleConnectionForm.curvature_def] using
+      PrincipalBundle.IsConnectionForm.curvaturePairing_sub_mem_exactForms
+        (isConnectionForm_mapCoeff_iff.mpr hβ) (isConnectionForm_mapCoeff_iff.mpr hα)
   · rw [exactForms_succ] at h
     obtain ⟨a, ha⟩ := h
     rw [← add_sub_cancel hα.curvature σ, ← ha, ← hα.curvature_add_mpullback]
