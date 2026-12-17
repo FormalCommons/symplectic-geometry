@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.No
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Stability
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
-import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
+import TauCeti.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
 import TauCeti.Analysis.Calculus.Deriv.Growth
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
@@ -888,7 +888,8 @@ theorem IsStable.momentWeight_neg [CompactSpace G] [T2Space M] [BoundarylessMani
   -- conjugate to that of `p`, is discrete; this forces `ξ = 0`.
   obtain ⟨q, -, x, hx0, hx, rfl⟩ :=
     hp.isPolystable.exists_mem_parabolic_smul_eq_of_momentWeight_eq_zero h hμ hg hw
-  have hd := (MulAction.discreteTopology_stabilizer_smul_iff q x).1 hp.discreteTopology_stabilizer
+  have := hp.discreteTopology_stabilizer
+  have hd := TauCeti.discreteTopology_stabilizer_of_mem_orbit (y := x) ⟨q⁻¹, inv_smul_smul q x⟩
   exact (h.discreteTopology_stabilizer_iff_of_moment_eq_zero hμ hg hx0).1 hd ξ
     ((h.expI_smul_smul_eq_self_iff).1 hx)
 

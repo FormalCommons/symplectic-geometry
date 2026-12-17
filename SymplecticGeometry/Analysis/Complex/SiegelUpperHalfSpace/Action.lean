@@ -7,6 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.RankOne
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Basic
+import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.GenusOne
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence
 
 /-!
@@ -17,7 +18,9 @@ acts by `Z ↦ (AZ + B)(CZ + D)⁻¹` (`TauCeti.SiegelUpperHalfSpace.coe_GLSympl
 one this file compares it with Mathlib's action of `SL(2, ℝ)` on `UpperHalfPlane` by Möbius
 transformations, through Tau Ceti's identification
 `TauCeti.GLSymplecticFin.mulEquivSpecialLinearGroup` of the rank-one symplectic group with
-`SL(2, ℝ)`.
+`SL(2, ℝ)`. The computation of the action is Tau Ceti's
+`TauCeti.siegelUpperHalfSpaceOneEquiv_symm_smul`, for the larger group `GSp⁺_2(ℝ)` acting through
+`GL (Fin 2) ℝ`; this file reads it for the symplectic group and `SL(2, ℝ)`.
 
 ## Main results
 
@@ -48,22 +51,16 @@ theorem homeomorphUpperHalfPlane_smul (Ψ : GLSymplectic (Fin 1) ℝ)
       GLSymplecticFin.mulEquivSpecialLinearGroup ℝ
           ((GLSymplecticFin.mulEquivGLSymplectic 1 ℝ).symm Ψ) •
         homeomorphUpperHalfPlane Z := by
-  have h₀ : (finSumFinEquiv.symm (0 : Fin (1 + 1)) : Fin 1 ⊕ Fin 1) = Sum.inl 0 := rfl
-  have h₁ : (finSumFinEquiv.symm (1 : Fin (1 + 1)) : Fin 1 ⊕ Fin 1) = Sum.inr 0 := rfl
-  -- The element of `SL(2, ℝ)` has the entries of `Ψ`, reindexed along `finSumFinEquiv`.
-  have hΨ (i j : Fin 2) :
-      (GLSymplecticFin.mulEquivSpecialLinearGroup ℝ
-          ((GLSymplecticFin.mulEquivGLSymplectic 1 ℝ).symm Ψ) : Matrix (Fin 2) (Fin 2) ℝ) i j =
-        ((Ψ : GL (Fin 1 ⊕ Fin 1) ℝ) : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ)
-          (finSumFinEquiv.symm i) (finSumFinEquiv.symm j) := by
-    rw [GLSymplecticFin.coe_mulEquivSpecialLinearGroup_apply,
-      GLSymplecticFin.coe_mulEquivGLSymplectic_symm_apply]
-    simp [Equiv.coe_reindexGL]
-  ext1
-  rw [UpperHalfPlane.coe_specialLinearGroup_apply]
-  simp only [coe_homeomorphUpperHalfPlane, hΨ, h₀, h₁]
-  simp [siegelAction_def, siegelNumerator_def, siegelFactor_def, Matrix.mul_apply, toBlocks₁₁,
-    toBlocks₁₂, toBlocks₂₁, toBlocks₂₂, div_eq_mul_inv]
+  -- Tau Ceti computes the action of `GSp⁺_2(ℝ)` as the Möbius action of `GL (Fin 2) ℝ`;
+  -- `SL(2, ℝ)` acts on the upper half plane through `SpecialLinearGroup.mapGL`.
+  rw [← inclusion_smul, coe_homeomorphUpperHalfPlane, siegelUpperHalfSpaceOneEquiv_symm_smul,
+    MulAction.compHom_smul_def]
+  congr 1
+  ext i j
+  simp only [GeneralLinearGroup.reindex_apply, SpecialLinearGroup.mapGL_coe_matrix,
+    SpecialLinearGroup.map_apply_coe, GLSymplecticFin.coe_mulEquivSpecialLinearGroup_apply,
+    GLSymplecticFin.coe_mulEquivGLSymplectic_symm_apply]
+  simp [Equiv.coe_reindexGL]
 
 end TauCeti.SiegelUpperHalfSpace
 
