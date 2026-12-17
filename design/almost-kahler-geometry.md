@@ -232,7 +232,7 @@ For `covT : CovariantDerivative I E (TangentSpace I : M → Type _)`,
 Rewriting Tau Ceti's `mextDeriv_apply_two` and
 `mextDeriv_apply_two_of_torsion_eq_zero` with it gives $d\sigma$ through
 the bilinear reading; the file restates neither. The module docstring
-credits Tau Ceti's private `continuousAlternatingMap_apply_vecCons`, whose
+credits Tau Ceti's `CovariantDerivative.continuousAlternatingMap_apply_vecCons`, whose
 steps the proof follows.
 
 ### `LinearAlgebra/ComplexStructure/Trilinear.lean`
