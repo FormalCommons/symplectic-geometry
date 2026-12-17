@@ -363,8 +363,11 @@ theorem isTotallyReal_range_mfderiv
     (y : N) :
     IsTotallyReal ((ofComplexManifold E M).toEndomorphism (ι y)).toLinearMap
       (LinearMap.range (mfderiv I' 𝓘(ℝ, E) ι y).toLinearMap) := by
-  rw [← almostComplexStructureAt_toLinearMap]
-  exact (isMaximalTotallyRealMap_iff.1 h.isMaximalTotallyRealMap y).isTotallyReal
+  simpa only [toContMDiff_toEndomorphism_apply] using
+    (IsMaximalTotallyRealMap.isMaximalTotallyReal_range_mfderiv
+      (J := (ofComplexManifold E M).toContMDiff 0)
+      (by simpa only [toContMDiff_almostComplexStructureAt] using h.isMaximalTotallyRealMap)
+      y).isTotallyReal
 
 /-- **The squared distance in an adapted chart is strictly plurisubharmonic near a totally real
 submanifold.** Let `ι` be a `C^k` totally real embedding into a complex manifold,

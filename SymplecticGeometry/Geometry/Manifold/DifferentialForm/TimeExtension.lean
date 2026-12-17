@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.MFDeriv.Prod
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed.Basic
+public import TauCeti.Geometry.Manifold.Instances.Icc.Rescale
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -35,8 +36,8 @@ The extension keeps the slices of `Ω`, not its components along the time direct
 `timeExtend Ω` vanishes on that direction.
 
 For `a < b`, the same construction applies to forms on `M × Icc a b`, with the interval as the
-second factor: they are carried to `unitInterval × M` by swapping the factors and Mathlib's affine
-homeomorphism `iccHomeoI a b`, extended, and carried back to `M × ℝ`.
+second factor: they are carried to `unitInterval × M` by swapping the factors and Tau Ceti's
+affine diffeomorphism `TauCeti.iccDiffeomorphI a b`, extended, and carried back to `M × ℝ`.
 
 ## Main definitions
 
@@ -350,12 +351,12 @@ theorem timeExtendSlice_apply_cons (V : Π x : M, TangentSpace I x)
 
 section Icc
 
-variable {a b : ℝ} [hab : Fact (a < b)]
+variable {a b : ℝ} [Fact (a < b)]
 
 /-- **The time extension of forms on `M × [a, b]`.** For a manifold `M` and
 `a < b`, the linear map that sends a smooth form `η` on `M × Icc a b` to a smooth form on
 `M × ℝ` with the same slices at the times of `[a, b]`: `η` is carried to `unitInterval × M` by
-swapping the factors and the affine homeomorphism `iccHomeoI a b`, extended there by
+swapping the factors and the affine diffeomorphism `iccDiffeomorphI a b`, extended there by
 `TauCeti.SmoothForm.timeExtend`, and carried back to `M × ℝ` by `s ↦ (s - a) / (b - a)`. -/
 def timeExtendIcc :
     SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F k →ₗ[ℝ]
@@ -363,19 +364,21 @@ def timeExtendIcc :
   mpullback (fun p : M × ℝ ↦ ((p.2 - a) / (b - a), p.1))
       ((((contDiff_id.sub contDiff_const).div_const _).contMDiff.comp contMDiff_snd).prodMk
         contMDiff_fst) ∘ₗ timeExtend ∘ₗ
-    mpullback (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-      (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst))
+    mpullback (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+      (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst))
 
 /-- `TauCeti.SmoothForm.timeExtendIcc η` is the pullback along `(x, s) ↦ ((s - a) / (b - a), x)`
-of the time extension of the pullback of `η` along `(u, x) ↦ (x, (iccHomeoI a b _).symm u)`. -/
+of the time extension of the pullback of `η` along
+`(u, x) ↦ (x, (iccDiffeomorphI a b ∞).symm u)`. -/
 theorem timeExtendIcc_def (η : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F k) :
     timeExtendIcc η =
       mpullback (fun p : M × ℝ ↦ ((p.2 - a) / (b - a), p.1))
         ((((contDiff_id.sub contDiff_const).div_const _).contMDiff.comp contMDiff_snd).prodMk
           contMDiff_fst)
         (timeExtend (mpullback
-          (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-          (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst)) η)) :=
+          (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+          (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst))
+            η)) :=
   (rfl)
 
 /-- The value of `TauCeti.SmoothForm.timeExtendIcc η` at `p` on vectors `v` is the value at
@@ -385,8 +388,8 @@ theorem timeExtendIcc_apply (η : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b)
     (v : Fin k → TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
     (timeExtendIcc η).val p v =
       (timeExtendSlice (mpullback
-          (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-          (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst)) η)
+          (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+          (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst)) η)
         ((p.2 - a) / (b - a))).val p.1 (fun i ↦ (v i).1) := by
   rw [timeExtendIcc_def, mpullback_apply, timeExtend_def, ofSlices_apply]
   have hc : MDifferentiableAt (I.prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) (fun p : M × ℝ ↦ (p.2 - a) / (b - a)) p :=
@@ -405,11 +408,11 @@ theorem mpullback_prodMk_timeExtendIcc (η : SmoothForm (I.prod (𝓡∂ 1)) (M 
     mpullback (fun x : M ↦ (x, (t : ℝ))) (contMDiff_id.prodMk contMDiff_const)
         (timeExtendIcc η) =
       mpullback (fun x : M ↦ (x, t)) (contMDiff_id.prodMk contMDiff_const) η := by
-  set u := iccHomeoI a b hab.out t
+  set u := iccDiffeomorphI a b ∞ t
   have h₁ : (fun p : M × ℝ ↦ ((p.2 - a) / (b - a), p.1)) ∘ (fun x : M ↦ (x, (t : ℝ))) =
       Prod.mk (u : ℝ) :=
     funext fun x ↦ by simp [u, iccHomeoI_apply_coe]
-  have h₂ : (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1)) ∘
+  have h₂ : (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1)) ∘
       Prod.mk u = fun x : M ↦ (x, t) :=
     funext fun x ↦ by simp [u]
   rw [timeExtendIcc_def, mpullback_mpullback,
@@ -493,11 +496,11 @@ theorem timeExtendIcc_mpullback_prodMap (hg : ContMDiff I I' ∞ g)
       mpullback (Prod.map g id) (hg.prodMap contMDiff_id) (timeExtendIcc η) := by
   rw [timeExtendIcc_def, timeExtendIcc_def,
     mpullback_mpullback_of_comp_eq
-      (f := fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
+      (f := fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
       (g := Prod.map g id) (f' := Prod.map id g)
-      (g' := fun q : unitInterval × M' ↦ (q.2, (iccHomeoI a b hab.out).symm q.1)) _ _
+      (g' := fun q : unitInterval × M' ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1)) _ _
       (contMDiff_id.prodMap hg)
-      (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst))
+      (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst))
       (funext fun _ ↦ rfl) η,
     timeExtend_mpullback_prodMap hg]
   exact mpullback_mpullback_of_comp_eq (f := fun p : M × ℝ ↦ ((p.2 - a) / (b - a), p.1))
@@ -509,45 +512,48 @@ end Naturality
 section Contraction
 
 /-- The slice at a time `t ∈ [0, 1]` of the form `η` on `M × Icc a b` carried to
-`unitInterval × M` is the slice of `η` at `(iccHomeoI a b _).symm t`. -/
-private theorem mpullback_prodMk_mpullback_iccHomeoI
+`unitInterval × M` is the slice of `η` at `(iccDiffeomorphI a b ∞).symm t`. -/
+private theorem mpullback_prodMk_mpullback_iccDiffeomorphI
     (η : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F k) (t : unitInterval) :
     mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (mpullback
-        (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-        (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst)) η) =
-      mpullback (fun y : M ↦ (y, (iccHomeoI a b hab.out).symm t))
+        (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+        (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst)) η) =
+      mpullback (fun y : M ↦ (y, (iccDiffeomorphI a b ∞).symm t))
         (contMDiff_id.prodMk contMDiff_const) η := by
-  have h : (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1)) ∘
-      Prod.mk t = fun y : M ↦ (y, (iccHomeoI a b hab.out).symm t) := rfl
+  have h : (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1)) ∘
+      Prod.mk t = fun y : M ↦ (y, (iccDiffeomorphI a b ∞).symm t) := rfl
   rw [mpullback_mpullback]
   exact mpullback_congr _ _ h η
 
 /-- If `ζ` is the contraction of `η` with `(V, 0)`, the same holds for their slices at each
 time, carried to `unitInterval × M`. -/
-private theorem mpullback_prodMk_mpullback_iccHomeoI_apply_cons (V : Π x : M, TangentSpace I x)
+private theorem mpullback_prodMk_mpullback_iccDiffeomorphI_apply_cons
+    (V : Π x : M, TangentSpace I x)
     {η : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F (k + 1)}
     {ζ : SmoothForm (I.prod (𝓡∂ 1)) (M × Icc a b) F k}
     (h : ∀ (q : M × Icc a b) (w : Fin k → TangentSpace (I.prod (𝓡∂ 1)) q),
       η.val q (Fin.cons (Manifold.prodVectorField V 0 q) w) = ζ.val q w)
     (t : unitInterval) (x : M) (u : Fin k → TangentSpace I x) :
     (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (mpullback
-        (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-        (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst)) η)).val
+        (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+        (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst))
+          η)).val
       x (Fin.cons (V x) u) =
     (mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) (mpullback
-        (fun q : unitInterval × M ↦ (q.2, (iccHomeoI a b hab.out).symm q.1))
-        (contMDiff_snd.prodMk ((contMDiff_iccHomeoI_symm hab.out).comp contMDiff_fst)) ζ)).val
+        (fun q : unitInterval × M ↦ (q.2, (iccDiffeomorphI a b ∞).symm q.1))
+        (contMDiff_snd.prodMk ((iccDiffeomorphI a b ∞).symm.contMDiff.comp contMDiff_fst))
+          ζ)).val
       x u := by
-  rw [mpullback_prodMk_mpullback_iccHomeoI, mpullback_prodMk_mpullback_iccHomeoI, coe_mpullback,
-    coe_mpullback]
+  rw [mpullback_prodMk_mpullback_iccDiffeomorphI, mpullback_prodMk_mpullback_iccDiffeomorphI,
+    coe_mpullback, coe_mpullback]
   -- Pointwise, `h` says that `ζ` is the interior product of `η` with `(V, 0)`.
   have hζ : RoughForm.interior (I := I.prod (𝓡∂ 1)) (F := F) (Manifold.prodVectorField V 0) η.val =
       ζ.val :=
     funext fun q ↦ ContinuousAlternatingMap.ext fun w ↦ by
       rw [RoughForm.interior_apply, Matrix.vecCons, h]
   -- The slice inclusion `y ↦ (y, s)` relates `V` to `(V, 0)`.
-  have hd : mfderiv I (I.prod (𝓡∂ 1)) (fun y : M ↦ (y, (iccHomeoI a b hab.out).symm t)) x (V x) =
-      Manifold.prodVectorField V 0 (x, (iccHomeoI a b hab.out).symm t) := by
+  have hd : mfderiv I (I.prod (𝓡∂ 1)) (fun y : M ↦ (y, (iccDiffeomorphI a b ∞).symm t)) x (V x) =
+      Manifold.prodVectorField V 0 (x, (iccDiffeomorphI a b ∞).symm t) := by
     apply (TauCeti.Manifold.tangentSpaceProdEquiv _).injective
     rw [TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left,
       TauCeti.Manifold.tangentSpaceProdEquiv_prodVectorField, Pi.zero_apply]
@@ -578,7 +584,7 @@ theorem timeExtendIcc_apply_cons_prodVectorField (V : Π x : M, TangentSpace I x
       · rfl
   rw [hcons]
   exact timeExtendSlice_apply_cons V
-    (fun t x u ↦ mpullback_prodMk_mpullback_iccHomeoI_apply_cons V h t x u) _ _ _
+    (fun t x u ↦ mpullback_prodMk_mpullback_iccDiffeomorphI_apply_cons V h t x u) _ _ _
 
 /-- If a smooth `(k + 1)`-form `η` on `M × Icc a b` vanishes as soon as its first argument is
 `(V q.1, 0)`, for a vector field `V` on `M`, then so does its time extension

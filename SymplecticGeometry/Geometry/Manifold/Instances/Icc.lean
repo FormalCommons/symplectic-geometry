@@ -53,10 +53,6 @@ unit vector (`Set.Icc.mfderiv_convexComb_one`); its smoothness is Tau Ceti's
 `ContMDiff.convexComb`. Both derivatives come from Tau Ceti's
 `HasDerivAt.mvfderiv_comp_subtypeVal_Icc_one`, the derivative of `g ∘ Subtype.val` at `1`.
 
-Mathlib's affine homeomorphism `iccHomeoI x y h : [x, y] ≃ₜ [0, 1]` and its inverse are smooth,
-up to both ends (`contMDiff_iccHomeoI`, `contMDiff_iccHomeoI_symm`), since their composites with
-the inclusions into `ℝ` are affine.
-
 For `C^n` functions `u v : M → ℝ`, the straight line `(s, p) ↦ (1 - s) u p + s v p` between them
 is `C^n` on `[0, 1] × M`, ends included (`contMDiff_one_sub_mul_add_mul`).
 
@@ -329,28 +325,6 @@ theorem ContinuousLinearMap.ext_tangentSpace_Icc {F : Type*} [AddCommGroup F] [M
     f = g := by
   ext1 v
   rw [TauCeti.eq_mvfderiv_subtypeVal_smul_one_Icc z v, map_smul, map_smul, h]
-
-/-- Mathlib's affine homeomorphism `iccHomeoI x y h : Icc x y ≃ₜ unitInterval`,
-`z ↦ (z - x) / (y - x)`, is `C^n` for every `n`, up to both ends. -/
-theorem contMDiff_iccHomeoI (h : x < y) :
-    ContMDiff (𝓡∂ 1) (𝓡∂ 1) n (iccHomeoI x y h) := by
-  refine contMDiff_iff_comp_subtypeVal_Icc.mpr ⟨(iccHomeoI x y h).continuous, ?_⟩
-  have hval : Subtype.val ∘ iccHomeoI x y h = (fun z : ℝ ↦ (z - x) / (y - x)) ∘ Subtype.val :=
-    funext (iccHomeoI_apply_coe x y h)
-  rw [hval]
-  exact ((contDiff_id.sub contDiff_const).div_const _).contMDiff.comp contMDiff_subtypeVal_Icc
-
-/-- The inverse `u ↦ (y - x) u + x` of Mathlib's affine homeomorphism
-`iccHomeoI x y h : Icc x y ≃ₜ unitInterval` is `C^n` for every `n`, up to both ends. -/
-theorem contMDiff_iccHomeoI_symm (h : x < y) :
-    ContMDiff (𝓡∂ 1) (𝓡∂ 1) n (iccHomeoI x y h).symm := by
-  refine contMDiff_iff_comp_subtypeVal_Icc.mpr ⟨(iccHomeoI x y h).symm.continuous, ?_⟩
-  have hval : Subtype.val ∘ (iccHomeoI x y h).symm =
-      (fun u : ℝ ↦ (y - x) * u + x) ∘ Subtype.val :=
-    funext (iccHomeoI_symm_apply_coe x y h)
-  rw [hval]
-  exact ((contDiff_const.mul contDiff_id).add contDiff_const).contMDiff.comp
-    contMDiff_subtypeVal_Icc
 
 namespace Set.Icc
 
