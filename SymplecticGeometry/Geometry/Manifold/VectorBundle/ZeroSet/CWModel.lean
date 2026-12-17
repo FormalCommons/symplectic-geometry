@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Tube
 import SymplecticGeometry.Topology.Category.TopCat.Pushout
 import SymplecticGeometry.Topology.CWComplex.Gluing
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.Deformation.Cofibration
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -195,7 +196,7 @@ theorem exists_relCWComplex_homotopyEquiv_nonzeroOpens_of_isComplexNegativeAt
   let eA : A ≃ₜ {x : U | g x ≤ Real.log ε} :=
     (Homeomorph.Set.preimageVal hAU).symm.trans (Homeomorph.setCongr hset.symm)
   let eW : {x : U | g x ≤ b} ≃ₜ (U : Set M) :=
-    (Homeomorph.setCongr hgb).trans (Homeomorph.Set.univ U)
+    Homeomorph.subtypeUnivEquiv (Set.eq_univ_iff_forall.1 hgb)
   have heA (a : A) : ((eA a : U) : M) = a := by
     simp only [eA, Homeomorph.trans_apply, Homeomorph.Set.preimageVal_symm_apply,
       Homeomorph.setCongr_apply]

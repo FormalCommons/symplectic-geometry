@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.Projectivization
 public import Mathlib.Topology.Homeomorph.Defs
 public import TauCeti.LinearAlgebra.Projectivization.ZeroLocus
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 
 /-!
 # The zero locus of an empty family of polynomials
@@ -35,7 +36,8 @@ variable {N : ℕ} {ι : Type*} [IsEmpty ι]
 `ℙ ℂ (Fin N → ℂ)` is a homeomorphism, since the zero locus is the whole space. -/
 noncomputable def complexProjectiveZeroLocusHomeomorphOfIsEmpty (p : ι → MvPolynomial (Fin N) ℂ) :
     complexProjectiveZeroLocus p ≃ₜ ℙ ℂ (Fin N → ℂ) :=
-  (Homeomorph.setCongr (complexProjectiveZeroLocus_of_isEmpty p)).trans (Homeomorph.Set.univ _)
+  Homeomorph.subtypeUnivEquiv
+    (Set.eq_univ_iff_forall.1 (complexProjectiveZeroLocus_of_isEmpty p))
 
 @[simp]
 theorem complexProjectiveZeroLocusHomeomorphOfIsEmpty_apply (p : ι → MvPolynomial (Fin N) ℂ)
