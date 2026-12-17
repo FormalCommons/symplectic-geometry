@@ -205,11 +205,10 @@ Further choices of this design:
 | File | Contents |
 |---|---|
 | `AlgebraicTopology/Singular/NDRPair.lean` | the homological shrinking lemma for the subset of an NDR pair |
-| `Analysis/CStarAlgebra/Exponential.lean` | smoothness of `t ↦ selfAdjoint.expUnitary (t • a)` (named like Mathlib's file) |
 | `Analysis/Matrix/SymplecticGroup/Connected.lean` | smooth paths in `Matrix.symplecticGroup` (named like Tau Ceti's file) |
 | `LinearAlgebra/Symplectic/Standard/Frame.lean` | smooth paths of frames trivializing a path of forms on `StdSpace ι`, from the identity to a given frame (step 1 of `Ball/Isotopy.lean` for radius `0`) |
 | `Analysis/Matrix/L2OpNorm.lean` | `ContDiff` of matrix-valued maps under the ℓ² operator norm, entrywise and against the entrywise norm (named like Tau Ceti's `Analysis/Matrix/L2OpNorm.lean`) |
-| `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean` | smoothness of `t ↦ a ^ t` for strictly positive `a` (named like Tau Ceti's file) |
+| `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean` | joint smoothness of `(a, s) ↦ a ^ s` on strictly positive `a`, and of `x ↦ M x ^ f x` for positive definite real matrices (named like Tau Ceti's file) |
 | `Geometry/Manifold/SmoothEmbedding/Neighborhood.lean` | embeddings near a compact set, uniformly in a compact parameter |
 | `Geometry/Manifold/SmoothIsotopy/Extension.lean` | time extension of an isotopy past its ends (named like Tau Ceti's file) |
 | `Geometry/Symplectic/IsotopyExtension/Velocity.lean` | velocity forms (`SmoothIsotopy.IsSymplectic` is in `Geometry/Manifold/SmoothIsotopy/IsSymplectic.lean`), their closedness, the link with `HasHamiltonian` |
