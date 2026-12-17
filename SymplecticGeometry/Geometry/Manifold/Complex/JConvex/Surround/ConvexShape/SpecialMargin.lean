@@ -75,7 +75,7 @@ theorem isShapeLevelMarginAt_snd (q : ℝ × ℝ) : IsShapeLevelMarginAt (1 / 2)
   have hD : fderiv ℝ (Prod.snd : ℝ × ℝ → ℝ) = fun _ ↦ ContinuousLinearMap.snd ℝ ℝ ℝ :=
     funext fun _ ↦ fderiv_snd
   refine ⟨by simp [hD], fun a b S _ hb _ _ _ ↦ ?_⟩
-  simp only [hD, fderiv_fun_const, ContinuousLinearMap.coe_snd', Pi.zero_apply,
+  simp only [hD, fderiv_fun_const, ContinuousLinearMap.coe_snd',
     zero_apply]
   linarith
 
@@ -94,7 +94,7 @@ theorem isShapeLevelMarginAt_mul_snd_sub_fst {a : ℝ} (ha : 0 < a) (q : ℝ × 
   have h₁ : L (1, 0) = -1 := by simp [L]
   have h₂ : L (0, 1) = a := by simp [L]
   refine ⟨by simp [hD, h₂, ha], fun u v S _ hv _ _ _ ↦ ?_⟩
-  simp only [hD, h₁, h₂, fderiv_fun_const, Pi.zero_apply, zero_apply, mul_zero, add_zero,
+  simp only [hD, h₁, h₂, fderiv_fun_const, zero_apply, mul_zero, add_zero,
     zero_div, zero_mul]
   have hε : (a - 1) / (2 * a) ≤ 1 := by
     rw [div_le_one (by positivity)]
