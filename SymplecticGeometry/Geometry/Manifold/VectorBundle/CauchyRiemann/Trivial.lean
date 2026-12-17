@@ -17,10 +17,8 @@ space, Tau Ceti's operators `j.delFunction f x` and `j.dbarFunction f x` are the
 `dbarFunction_apply` gives `‖∂̄ f x v‖ = 2⁻¹ * ‖df_x v + i df_x (j v)‖`
 (`TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_apply`). Since the differential at
 `x` depends only on the germ of `f` at `x` (`Filter.EventuallyEq.mvfderiv_eq`), so do both
-operators:
-
-* `TauCeti.SmoothAlmostComplexStructure.dbarFunction_congr_of_eventuallyEq`,
-* `TauCeti.SmoothAlmostComplexStructure.delFunction_congr_of_eventuallyEq`.
+operators: for `∂̄` this is Tau Ceti's `Filter.EventuallyEq.dbarFunction_eq`, and for `∂` it is
+`TauCeti.SmoothAlmostComplexStructure.delFunction_congr_of_eventuallyEq`.
 
 In particular, `∂̄ f` vanishes off the closed support of `f`
 (`TauCeti.SmoothAlmostComplexStructure.dbarFunction_of_notMem_tsupport`).
@@ -94,21 +92,14 @@ theorem norm_dbarFunction_apply (v : TangentSpace I x) :
     ‖j.dbarFunction f x v‖ = 2⁻¹ * ‖mvfderiv I f x v + Complex.I • mvfderiv I f x (j x v)‖ := by
   rw [dbarFunction_apply, norm_smul, norm_inv, Real.norm_ofNat]
 
-/-- `∂̄ f` at `x` depends only on the germ of `f` at `x`. -/
-theorem dbarFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
-    j.dbarFunction f x = j.dbarFunction g x := by
-  rw [dbarFunction_eq_zeroOnePart, dbarFunction_eq_zeroOnePart, h.mvfderiv_eq]
-
 /-- `∂̄ f` vanishes at every point outside the closed support of `f`. -/
 theorem dbarFunction_of_notMem_tsupport (h : x ∉ tsupport f) : j.dbarFunction f x = 0 := by
-  rw [j.dbarFunction_congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.1 h),
-    dbarFunction_zero]
+  rw [(notMem_tsupport_iff_eventuallyEq.1 h).dbarFunction_eq j, dbarFunction_zero]
 
 /-- `∂ f` at `x` depends only on the germ of `f` at `x`. -/
 theorem delFunction_congr_of_eventuallyEq (h : f =ᶠ[𝓝 x] g) :
     j.delFunction f x = j.delFunction g x := by
-  rw [delFunction_eq_sub, delFunction_eq_sub, h.mvfderiv_eq,
-    j.dbarFunction_congr_of_eventuallyEq h]
+  rw [delFunction_eq_sub, delFunction_eq_sub, h.mvfderiv_eq, h.dbarFunction_eq j]
 
 /-- `∂̄` of a finite sum of functions differentiable at `x` is the sum of their `∂̄` at `x`. -/
 theorem dbarFunction_fun_sum {ι : Type*} {s : Finset ι} {f : ι → M → F}
@@ -122,7 +113,7 @@ theorem sum_dbarFunction_eq_zero {ι : Type*} {s : Finset ι} {f : ι → M → 
     (hf : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, F) (f i) x) {c : F}
     (hsum : ∀ᶠ y in 𝓝 x, ∑ i ∈ s, f i y = c) :
     ∑ i ∈ s, j.dbarFunction (f i) x = 0 := by
-  rw [← j.dbarFunction_fun_sum hf, j.dbarFunction_congr_of_eventuallyEq hsum,
+  rw [← j.dbarFunction_fun_sum hf, Filter.EventuallyEq.dbarFunction_eq j hsum,
     dbarFunction_const]
 
 /-- The Leibniz rule for `∂̄` of a finite sum `∑ᵢ χᵢ Fᵢ` of products of complex functions `χᵢ`

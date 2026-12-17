@@ -12,9 +12,9 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Existen
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 import SymplecticGeometry.Analysis.Complex.Beltrami.Orientation
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.LocalFrame
+import TauCeti.Geometry.Manifold.VectorBundle.Holomorphic.CauchyRiemann
 
 /-!
 # Cauchy–Riemann operators on `𝒪(1)` over the sphere
@@ -32,9 +32,11 @@ partition of unity subordinate to the two chart domains, the flat connections
 real bundle structure of `L` that this uses is in
 `SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore`. In the frame of a chart
 the flat connection differentiates the coordinate of a section, so its `(0,1)`-part for the
-standard complex structure `i` is `∂bar` of the coordinate. Since the transition functions of
-`L` are holomorphic, these readings agree on the overlap of the charts, and so the `(0,1)`-part
-of `∇` for `i` is `∂bar` of the coordinate in either frame.
+standard complex structure `i` is `∂bar` of the coordinate
+(`TauCeti.Manifold.frameCauchyRiemannOperator_eq_symmL_comp_dbarFunction`). Since the transition
+functions of `L` are holomorphic, these readings agree on the overlap of the charts
+(`Bundle.Trivialization.symmL_comp_dbarFunction_eq`), and so the `(0,1)`-part of `∇` for `i` is
+`∂bar` of the coordinate in either frame.
 
 ## Main definitions and results
 
@@ -42,11 +44,8 @@ of `∇` for `i` is `∂bar` of the coordinate in either frame.
   `OnePoint.contMDiffCovariantDerivativeOn_frameCovariantDerivative_twistCore_localTriv`: the
   flat connection of the frame of the chart at `y` is a smooth covariant derivative over that
   chart, for `𝒪(k)`.
-* `OnePoint.frameCovariantDerivative_twistCore_localTriv` and
-  `OnePoint.frameCauchyRiemannOperator_twistCore_localTriv`: in the frame of the chart at `y`,
-  the flat connection of `𝒪(k)` is the differential of the coordinate, and its `(0,1)`-part for
-  any `J` is `∂bar_J` of the coordinate; `OnePoint.symmL_comp_dbarFunction_twistCore_localTriv_eq`:
-  for `i`, the latter does not depend on the chart.
+* `OnePoint.frameCovariantDerivative_twistCore_localTriv`: in the frame of the chart at `y`, the
+  flat connection of `𝒪(k)` is the differential of the coordinate.
 * `OnePoint.twistCore_localTriv_localFrame_basisOneI_one`: in the real frame of the chart at `y`
   built from the basis `1, i` of `ℂ`, the second section is `i` times the first.
 * `SymplecticGeometry.twistOneConnection`: the connection on `𝒪(1)`, with
@@ -151,61 +150,6 @@ theorem frameCovariantDerivative_twistCore_localTriv {y x : OnePoint ℂ}
   rw [Module.Basis.coord_apply]
   rwa [twistCore_localTriv_apply] at h
 
-/-- In the frame of the chart at `y`, the flat Cauchy–Riemann operator of `𝒪(k)` for an almost
-complex structure `J` is `∂bar_J` of the coordinate `p ↦ twistTransition k p y p * s p` of a
-section `s` differentiable at a point of the chart. -/
-theorem frameCauchyRiemannOperator_twistCore_localTriv
-    {J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)} {y x : OnePoint ℂ}
-    (hx : x ∈ (chartAt ℂ y).source) {s : OnePoint ℂ → ℂ}
-    (hs : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ))
-      (fun p ↦ TotalSpace.mk' ℂ (E := (twistCore (𝕜 := ℂ) k).Fiber) p (s p)) x) :
-    frameCauchyRiemannOperator J Complex.basisOneI ((twistCore k).localTriv y) s x =
-      (((twistCore k).localTriv y).symmL ℝ x).comp
-        (J.dbarFunction (fun p ↦ twistTransition k p y p * s p) x) := by
-  refine (frameCauchyRiemannOperator_apply Complex.basisOneI).trans ?_
-  rw [frameCovariantDerivative_twistCore_localTriv hx hs]
-  ext v
-  simp only [SmoothAlmostComplexStructure.zeroOnePart_apply,
-    SmoothAlmostComplexStructure.dbarFunction_apply, ContinuousLinearMap.comp_apply, map_add,
-    map_smul]
-  rw [twistCore_localTriv_symmL_smul]
-
-/-- The reading of `∂bar` of a section of `𝒪(k)` through the frame of a chart does not depend on
-the chart: the transition functions of `𝒪(k)` are holomorphic. -/
-theorem symmL_comp_dbarFunction_twistCore_localTriv_eq {y y' x : OnePoint ℂ}
-    (hx : x ∈ (chartAt ℂ y).source) (hx' : x ∈ (chartAt ℂ y').source) {s : OnePoint ℂ → ℂ}
-    (hs : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ))
-      (fun p ↦ TotalSpace.mk' ℂ (E := (twistCore (𝕜 := ℂ) k).Fiber) p (s p)) x) :
-    (((twistCore k).localTriv y).symmL ℝ x).comp
-        (𝒊.dbarFunction (fun p ↦ twistTransition k p y p * s p) x) =
-      (((twistCore k).localTriv y').symmL ℝ x).comp
-        (𝒊.dbarFunction (fun p ↦ twistTransition k p y' p * s p) x) := by
-  have hg := ((twistCore (𝕜 := ℂ) k).localTriv y).mdifferentiableAt_section_iff 𝓘(ℝ, ℂ) s
-    (by simpa using hx) |>.1 hs
-  simp only [twistCore_localTriv_apply] at hg
-  have hU : (chartAt ℂ y).source ∩ (chartAt ℂ y').source ∈ 𝓝 x :=
-    ((chartAt ℂ y).open_source.inter (chartAt ℂ y').open_source).mem_nhds ⟨hx, hx'⟩
-  have ht : MDifferentiableAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) (twistTransition k y y') x :=
-    ((contMDiffOn_twistTransition k y y').contMDiffAt hU).mdifferentiableAt (by simp)
-  have ht' : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (twistTransition k y y') x := by
-    simpa only [modelWithCornersSelf_restrictScalars] using MDifferentiableAt.restrictScalars ℝ ht
-  have hcoord : (fun p ↦ twistTransition k p y' p * s p) =ᶠ[𝓝 x]
-      twistTransition k y y' • fun p ↦ twistTransition k p y p * s p := by
-    filter_upwards [hU] with p hp
-    rw [Pi.smul_apply', smul_eq_mul, ← mul_assoc,
-      twistTransition_mul_twistTransition k (mem_chart_source ℂ p) hp.1 hp.2]
-  have hdbar : 𝒊.dbarFunction (fun p ↦ twistTransition k p y' p * s p) x =
-      twistTransition k y y' x • 𝒊.dbarFunction (fun p ↦ twistTransition k p y p * s p) x := by
-    rw [𝒊.dbarFunction_congr_of_eventuallyEq hcoord,
-      SmoothAlmostComplexStructure.dbarFunction_smul _ ht' hg,
-      (SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_eq_zero_iff ht').2 ht]
-    simp
-  rw [hdbar]
-  ext v
-  simp only [ContinuousLinearMap.comp_apply, FunLike.coe_smul, Pi.smul_apply]
-  rw [twistCore_localTriv_symmL_apply hx, twistCore_localTriv_symmL_apply hx', smul_eq_mul,
-    ← mul_assoc, twistTransition_mul_twistTransition k hx hx' (mem_chart_source ℂ x)]
-
 end OnePoint
 
 namespace SymplecticGeometry
@@ -300,28 +244,24 @@ theorem twistOneConnection_zeroOnePart_eq {y x : OnePoint ℂ} (hx : x ∈ (char
     𝒊.zeroOnePart (twistOneConnection s x) =
       (((twistCore 1).localTriv y).symmL ℝ x).comp
         (𝒊.dbarFunction (fun p ↦ ((twistCore (𝕜 := ℂ) 1).localTriv y ⟨p, s p⟩).2) x) := by
-  -- `s'` is `s` as a complex valued function, in which the coordinates are products.
-  let s' : OnePoint ℂ → ℂ := s
-  have hcoord (z : OnePoint ℂ) :
-      (fun p ↦ ((twistCore (𝕜 := ℂ) 1).localTriv z ⟨p, s p⟩).2) =
-        fun p ↦ twistTransition 1 p z p * s' p :=
-    funext fun p ↦ OnePoint.twistCore_localTriv_apply 1 z s' p
   have hfin : (Function.support fun z ↦ onePointChartPartition z x •
       frameCovariantDerivative 𝓘(ℝ, ℂ) Complex.basisOneI ((twistCore 1).localTriv z) s x).Finite :=
     (onePointChartPartition.locallyFinite.point_finite x).subset fun z hz ↦
       left_ne_zero_of_smul hz
-  rw [hcoord, twistOneConnection_def, CovariantDerivative.ofPartitionOfUnity_apply]
+  rw [twistOneConnection_def, CovariantDerivative.ofPartitionOfUnity_apply]
   simp only [SmoothPartitionOfUnity.toPartitionOfUnity_toFun_apply]
   rw [← SmoothAlmostComplexStructure.zeroOnePartLinearMap_apply, map_finsum _ hfin]
   calc ∑ᶠ z, _ = ∑ᶠ z, onePointChartPartition z x • (((twistCore 1).localTriv y).symmL ℝ x).comp
-        (𝒊.dbarFunction (fun p ↦ twistTransition 1 p y p * s' p) x) := by
+        (𝒊.dbarFunction (fun p ↦ ((twistCore (𝕜 := ℂ) 1).localTriv y ⟨p, s p⟩).2) x) := by
         refine finsum_congr fun z ↦ ?_
         rw [SmoothAlmostComplexStructure.zeroOnePartLinearMap_apply,
           SmoothAlmostComplexStructure.zeroOnePart_smul]
         by_cases hz : x ∈ (chartAt ℂ z).source
-        · rw [← frameCauchyRiemannOperator_apply,
-            OnePoint.frameCauchyRiemannOperator_twistCore_localTriv (s := s') hz hs,
-            OnePoint.symmL_comp_dbarFunction_twistCore_localTriv_eq hz hx hs]
+        · have hz' : x ∈ ((twistCore (𝕜 := ℂ) 1).localTriv z).baseSet := by simpa using hz
+          have hx' : x ∈ ((twistCore (𝕜 := ℂ) 1).localTriv y).baseSet := by simpa using hx
+          rw [← frameCauchyRiemannOperator_apply,
+            frameCauchyRiemannOperator_eq_symmL_comp_dbarFunction Complex.basisOneI _ hz' hs,
+            Trivialization.symmL_comp_dbarFunction_eq _ _ hx' hz' hs]
         · simp [onePointChartPartition_eq_zero_of_notMem hz]
     _ = _ := by rw [← finsum_smul, onePointChartPartition.sum_eq_one (mem_univ x), one_smul]
 
