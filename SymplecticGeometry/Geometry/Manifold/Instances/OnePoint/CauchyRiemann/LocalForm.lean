@@ -19,6 +19,7 @@ import TauCeti.Topology.VectorBundle.Orientation.SectionIndex.Holomorphic
 import TauCeti.Topology.DiscreteSubset
 import TauCeti.Geometry.Manifold.VectorBundle.MaximalAtlas
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Smooth
+import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.LocalFrame
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Similarity.Weak
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -280,16 +281,16 @@ theorem twistOneDelBar_eq_symmL_comp_dbarFunction_add_smul {y x : OnePoint ℂ}
     (I := 𝓘(ℝ, ℂ)) (b := Complex.basisOneI) (s := (s : Π p, (twistCore (𝕜 := ℂ) 1).Fiber p))
     (i := i) hb
   rw [(isRealCauchyRiemannOperator_twistOneDelBar J).eq_frameCauchyRiemannOperator_add_sum
-    Complex.basisOneI hb hs, OnePoint.frameCauchyRiemannOperator_twistCore_localTriv hx hs,
+    Complex.basisOneI hb hs,
+    frameCauchyRiemannOperator_eq_symmL_comp_dbarFunction Complex.basisOneI _ hb hs,
     Fin.sum_univ_two, OnePoint.twistCore_localTriv_localFrame_basisOneI_one,
     twistOneDelBar_const_smul J _ hframe,
     hc 0, hc 1]
   congr 1
-  · simp only [OnePoint.twistCore_localTriv_apply]
-  · simp only [Complex.coe_basisOneI_repr, OnePoint.twistCore_localTriv_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    conv_rhs => rw [← Complex.re_add_im (twistTransition 1 x y x * s x)]
-    rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
+  simp only [Complex.coe_basisOneI_repr, OnePoint.twistCore_localTriv_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  conv_rhs => rw [← Complex.re_add_im (twistTransition 1 x y x * s x)]
+  rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
 
 /-- **The zeroth-order term through a chart is smooth.** Let `e = (twistCore 1).localTriv y` and
 let `e₀` be its frame section reading as `1`. For a smooth partial diffeomorphism `ψ` from the

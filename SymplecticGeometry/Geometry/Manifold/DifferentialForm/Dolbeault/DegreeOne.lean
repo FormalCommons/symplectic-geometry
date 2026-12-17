@@ -119,7 +119,7 @@ theorem dbarRoughForm_apply (J : SmoothAlmostComplexStructure I M) (f : M → F)
 theorem dbarRoughForm_congr_of_eventuallyEq (J : SmoothAlmostComplexStructure I M)
     {f g : M → F} {x : M} (h : f =ᶠ[nhds x] g) : J.dbarRoughForm f x = J.dbarRoughForm g x :=
   ContinuousAlternatingMap.ext fun v ↦ by
-    rw [dbarRoughForm_apply, dbarRoughForm_apply, J.dbarFunction_congr_of_eventuallyEq h]
+    rw [dbarRoughForm_apply, dbarRoughForm_apply, h.dbarFunction_eq J]
 
 /-- Off the closed support of `f`, the `1`-form `∂bar_J f` vanishes. -/
 theorem dbarRoughForm_of_notMem_tsupport (J : SmoothAlmostComplexStructure I M) {f : M → F}
