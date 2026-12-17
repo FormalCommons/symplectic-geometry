@@ -27,7 +27,10 @@ set by its degree with Tau Ceti's `SimpleGraph.card_filter_adj_le_degree`.
 
 As an application, a finite set `S` with a symmetric function `d`, with values in a linear
 order, can be coloured so that distinct points of `S` with one colour are at `d`-distance at
-least `R`: colour the graph on `S` joining distinct points at distance less than `R`. Given a
+least `R`: colour the points of `S` greedily for the graph joining distinct points at distance
+less than `R`, with Tau Ceti's `SimpleGraph.exists_extend_of_forall_exists_card_add_card_lt`
+(extending the empty partial colouring, as Tau Ceti's
+`SimpleGraph.Preconnected.exists_coloring_on_of_notMem` does). Given a
 map `f : ℝ → β`, if at most `C * (1 + r) ^ m` points of `S` lie within distance `f r` of each
 point of `S`, then for `R ≥ 1` this takes at most `(2 ^ m * C + 1) * R ^ m` colours, with the
 separation `f R`. Donaldson [Donaldson1996] colours the centres of a cover
@@ -76,25 +79,19 @@ theorem exists_coloring_le_of_card_lt_le {β : Type*} [LinearOrder β] [Decidabl
     {d : α → α → β} (hd : ∀ x y, d x y = d y x) (S : Finset α) {R : β} {K : ℕ}
     (hK : ∀ y ∈ S, #{x ∈ S | x ≠ y ∧ d x y < R} ≤ K) :
     ∃ c : α → Fin (K + 1), (S : Set α).Pairwise fun x x' ↦ c x = c x' → R ≤ d x x' := by
-  classical
-  let G : SimpleGraph S :=
+  let G : SimpleGraph α :=
     { Adj := fun x y ↦ x ≠ y ∧ d x y < R
       symm := ⟨fun x y h ↦ ⟨h.1.symm, hd x y ▸ h.2⟩⟩
       loopless := ⟨fun _ h ↦ h.1 rfl⟩ }
-  obtain ⟨col⟩ := G.colorable_of_forall_degree_le fun y ↦ by
-    rw [← G.card_neighborFinset_eq_degree]
-    refine le_trans ?_ (hK y y.property)
-    rw [← card_map (Function.Embedding.subtype (· ∈ S))]
-    refine card_le_card fun x hx ↦ ?_
-    obtain ⟨x, hxy, rfl⟩ := mem_map.mp hx
-    have hadj : x ≠ y ∧ d x y < R := ((G.mem_neighborFinset y x).mp hxy).symm
-    exact mem_filter.mpr ⟨x.property, fun h ↦ hadj.1 (Subtype.ext h), hadj.2⟩
-  refine ⟨fun a ↦ if h : a ∈ S then col ⟨a, h⟩ else 0, fun x hx x' hx' hne hc ↦ ?_⟩
-  rw [mem_coe] at hx hx'
-  simp only [hx, hx', dite_true] at hc
-  by_contra hlt
-  exact col.valid (v := ⟨x, hx⟩) (w := ⟨x', hx'⟩)
-    ⟨fun h ↦ hne (congrArg Subtype.val h), not_le.mp hlt⟩ hc
+  obtain ⟨c, -, hc⟩ := SimpleGraph.exists_extend_of_forall_exists_card_add_card_lt (G := G)
+    (t := ∅) (f₀ := fun _ ↦ (0 : Fin (K + 1))) (s := S) (by simp) fun r hrS ⟨v, hv⟩ ↦
+      ⟨v, hv, by
+        simp only [filter_empty, image_empty, card_empty, add_zero, Fintype.card_fin]
+        refine Nat.lt_succ_of_le ((card_le_card fun w hw ↦ ?_).trans (hK v (hrS hv)))
+        obtain ⟨hw, hne, hlt⟩ := mem_filter.1 hw
+        exact mem_filter.2 ⟨hrS hw, hne.symm, hd v w ▸ hlt⟩⟩
+  exact ⟨c, fun x hx x' hx' hne hcc ↦ not_lt.1 fun hlt ↦
+    hc (by simpa using hx) (by simpa using hx') ⟨hne, hlt⟩ hcc⟩
 
 /-- Let `d` be a symmetric function on `α` with values in a linear order `β`, let `f : ℝ → β`,
 and let `S` be a finite set with the counting bound `#{x ∈ S | d x y ≤ f r} ≤ C * (1 + r) ^ m`
