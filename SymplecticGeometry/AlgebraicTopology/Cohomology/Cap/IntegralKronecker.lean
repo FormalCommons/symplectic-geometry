@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 
@@ -20,9 +20,8 @@ this file proves
 
 `⟨a ⌣ b, x⟩ = ⟨b, x ⌢ a⟩`
 
-(`TopCat.singularKronecker_singularCup_integralCoeffComul`). The cup product is taken along the
-diagonal `TauCeti.integralCoeffComul`, which is `(ModuleCat.uliftTensorSelfIso ℤ).inv`
-(`TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`), and the multiplication
+(`TopCat.singularKronecker_singularCup_uliftTensorSelfIso`). The cup product is taken along the
+diagonal `(ModuleCat.uliftTensorSelfIso ℤ).inv`, `a ↦ 1 ⊗ a`, and the multiplication
 `ModuleCat.uliftTensorSelfIso ℤ` of `ULift ℤ`, the one that
 `TopCat.uliftIntegralCohomologyIso_singularCup` carries to the integral cup product
 `TopCat.integralCup`; the cap product is taken along the right unitors, as for the dual class of
@@ -69,14 +68,15 @@ classes `a` of degree `p` and `b` of degree `q` with chain coefficients and coch
 `ULift ℤ`, evaluating their cup product along the diagonal and the multiplication of `ULift ℤ` on
 a class `x` of degree `n = p + q` is evaluating `b` on the cap product of `x` with `a` along the
 right unitors. -/
-theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n : ℕ}
+theorem singularKronecker_singularCup_uliftTensorSelfIso (X : TopCat.{0}) {p q n : ℕ}
     (h : p + q = n)
     (a : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) p)
     (b : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) q)
     (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj
       (ModuleCat.of ℤ (ULift.{0} ℤ))).obj X) :
     (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p q n h a b)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p q n h a b)).hom
         x =
       (X.singularKronecker ℤ q b).hom
         ((X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p q n h a).hom x) := by
@@ -93,9 +93,9 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
     exact MonObj.one_mul U
   have hν : ν = (integralCoeffIso.hom ▷ U) ≫ (λ_ U).hom := by
     rw [← hlam, ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight, Category.id_comp]
-  have hcomul : (ρ_ U).inv ≫ (𝟙 U ⊗ₘ integralCoeffIso.inv) = integralCoeffComul := by
-    rw [integralCoeffComul_eq_uliftTensorSelfIso_inv, ← cancel_mono ν, id_tensorHom,
-      Category.assoc, hρ, Iso.inv_hom_id, Iso.inv_hom_id]
+  have hcomul : (ρ_ U).inv ≫ (𝟙 U ⊗ₘ integralCoeffIso.inv) =
+      (ModuleCat.uliftTensorSelfIso ℤ).inv := by
+    rw [← cancel_mono ν, id_tensorHom, Category.assoc, hρ, Iso.inv_hom_id, Iso.inv_hom_id]
   have hkey (i : ℕ) (ψ : ((toSSet.obj X).chainComplex U).X i ⟶ U) :
       ((toSSet.obj X).chainComplexPairing (ρ_ U).hom).f i ≫ ψ =
         (U ◁ ((((SSet.chainComplexFunctor _).map integralCoeffIso.inv).app (toSSet.obj X)).f i ≫
@@ -146,11 +146,12 @@ theorem singularKronecker_singularCup_self_eq_zero_of_odd (X : TopCat.{0}) {p n 
     (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj
       (ModuleCat.of ℤ (ULift.{0} ℤ))).obj X) :
     (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h c c)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h c c)).hom
         x = 0 := by
   have h2 := congrArg (fun c ↦ (X.singularKronecker (R := ModuleCat.of ℤ (ULift.{0} ℤ))
       (M := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ n c).hom x)
-    (X.two_smul_singularCup_self_eq_zero_of_odd ℤ integralCoeffComul_comm
+    (X.two_smul_singularCup_self_eq_zero_of_odd ℤ (ModuleCat.uliftTensorSelfIso_inv_braiding ℤ)
       (IsCommMonObj.mul_comm (ModuleCat.of ℤ (ULift.{0} ℤ))) hp h c)
   simp only [map_smul, map_zero, ModuleCat.hom_smul, LinearMap.smul_apply,
     ModuleCat.hom_zero, LinearMap.zero_apply] at h2
@@ -169,24 +170,28 @@ theorem singularKronecker_singularCup_self_eq_of_singularCap_eq (X : TopCat.{0})
     (hab : (X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h a).hom x =
       (X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h b).hom x) :
     (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h a a)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h a a)).hom
         x =
       (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h b b)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h b b)).hom
         x := by
-  have hcomm := X.singularCup_gradedComm ℤ integralCoeffComul_comm
+  have hcomm := X.singularCup_gradedComm ℤ (ModuleCat.uliftTensorSelfIso_inv_braiding ℤ)
     (μ := (ModuleCat.uliftTensorSelfIso ℤ).hom) (μ' := (ModuleCat.uliftTensorSelfIso ℤ).hom)
     (IsCommMonObj.mul_comm _) h a b
   -- `⟨a ⌣ a, x⟩ = (-1)^(p p) • ⟨b ⌣ b, x⟩`, moving the cap product from `a` to `b` twice
   have key : (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h a a)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h a a)).hom
         x = ((-1 : ℤ) ^ (p * p)) • (X.singularKronecker ℤ n
-        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h b b)).hom
+        (X.singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h b b)).hom
         x := by
-    rw [singularKronecker_singularCup_integralCoeffComul, hab,
-      ← singularKronecker_singularCup_integralCoeffComul, hcomm, map_zsmul, ModuleCat.hom_zsmul,
-      LinearMap.smul_apply, singularKronecker_singularCup_integralCoeffComul, hab,
-      ← singularKronecker_singularCup_integralCoeffComul]
+    rw [singularKronecker_singularCup_uliftTensorSelfIso, hab,
+      ← singularKronecker_singularCup_uliftTensorSelfIso, hcomm, map_zsmul, ModuleCat.hom_zsmul,
+      LinearMap.smul_apply, singularKronecker_singularCup_uliftTensorSelfIso, hab,
+      ← singularKronecker_singularCup_uliftTensorSelfIso]
   rcases Nat.even_or_odd p with hp | hp
   · rwa [(hp.mul_right p).neg_one_pow, one_smul] at key
   · rw [singularKronecker_singularCup_self_eq_zero_of_odd X hp,

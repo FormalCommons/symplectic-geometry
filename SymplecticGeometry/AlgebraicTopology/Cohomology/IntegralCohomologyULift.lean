@@ -53,8 +53,6 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 ## Main results
 
-* `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`: the diagonal of `ULift ℤ` is the
-  inverse of its multiplication.
 * `TauCeti.integralCoeffIso_eq_uliftIntIso`: Tau Ceti's isomorphisms `TauCeti.integralCoeffIso`
   and `TauCeti.uliftIntIso` are equal.
 * `TauCeti.integralCoeffIso_inv_eq_one_ulift`: the inverse of `TauCeti.integralCoeffIso` is the
@@ -100,17 +98,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory MonObj HomologicalComplex
 
 namespace TauCeti
-
-/-- The diagonal `n ↦ n (1 ⊗ 1)` of the integral chain coefficients `ULift ℤ` is the inverse of
-their multiplication `ModuleCat.uliftTensorSelfIso ℤ`. -/
-theorem integralCoeffComul_eq_uliftTensorSelfIso_inv :
-    integralCoeffComul = (ModuleCat.uliftTensorSelfIso ℤ).inv := by
-  ext a
-  rw [integralCoeffComul_apply, ModuleCat.uliftTensorSelfIso_inv_apply,
-    ← TensorProduct.tmul_smul]
-  congr 1
-  ext
-  simp
 
 /-- Tau Ceti's two isomorphisms `ULift ℤ ≅ ℤ`, `TauCeti.integralCoeffIso` (the chain coefficients
 of integral cohomology) and `TauCeti.uliftIntIso`, are equal: both send `⟨n⟩` to `n`. -/

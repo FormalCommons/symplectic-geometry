@@ -996,9 +996,7 @@ for it:
 - `TauCeti.complexEulerClass_prod`: `complexEulerClass (G₁ × G₂) (E₁ ×ᵇ E₂) =
   complexEulerClass G₁ E₁ ⌣ complexEulerClass G₂ E₂`, the cup product being
   `singularCup ℤ (ModuleCat.uliftTensorSelfIso ℤ).inv
-  (ModuleCat.uliftTensorSelfIso ℤ).hom` on classes with values in `ULift ℤ`;
-  the library's `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`
-  gives it with `integralCoeffComul`.
+  (ModuleCat.uliftTensorSelfIso ℤ).hom` on classes with values in `ULift ℤ`.
 
 ### `Topology/VectorBundle/Orientation/Complex/Tensor.lean`
 
