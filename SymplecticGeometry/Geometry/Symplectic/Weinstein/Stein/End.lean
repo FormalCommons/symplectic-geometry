@@ -619,7 +619,7 @@ theorem isGradientLike_endFunction :
       (hκ.of_le (by simp)) hO fun x ↦ zero_lt_one.trans_le (one_le_deriv hκ hκl hmono (hO x))
   -- Pull back along `T⁻¹`.
   have := hκY.mpullback T.symm.contMDiff fun x ↦ T.symm.isInvertible_mfderiv (by simp)
-  rw [VectorField.mpullback_symm_mpullback T (by simp)] at this
+  rw [Diffeomorph.mpullback_symm_mpullback T (by simp)] at this
   simpa only [endFunction_def, Function.comp_def] using this
 
 /-- The end function `κ ∘ f ∘ T⁻¹`, for the time change `T = sublevelTimeChangeDiffeomorph`, has
