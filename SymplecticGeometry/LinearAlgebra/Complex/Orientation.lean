@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Complex.Orientation
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.LinearAlgebra.Complex.Determinant
 
 /-!
@@ -34,8 +33,6 @@ exactly when the area form tames the complex structure `L⁻¹ ∘ i ∘ L`.
 public section
 
 open Module ComplexConjugate
-
-attribute [local instance] Complex.finrank_real_complex_fact
 
 /-- The real basis `(1, i)` of `ℂ` goes to the standard basis of `ℝ²` under
 `Complex.orthonormalBasisOneI.repr`, so this identification carries the standard orientation of
