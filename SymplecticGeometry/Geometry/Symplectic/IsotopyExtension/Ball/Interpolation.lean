@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.RightInverse
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
-import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Frame
+import SymplecticGeometry.Geometry.Symplectic.LinearMoser
 import TauCeti.Analysis.Calculus.TangentCone.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -42,7 +42,7 @@ The proof has two steps.
    (`ContMDiff.exists_contMDiff_diffeomorph_forall_apply_eq`), and the family is
    `ψ t ∘ j₀ ∘ P t`, where `P` is a smooth path of linear maps from `1` to a frame `B` that makes
    the derivative at `0` that of `j₁` at time `1`. The path `P` trivializes the forms
-   `(ψ t ∘ j₀)^* σ` at `0` (`SymplecticGeometry.exists_contDiff_path_apply_eq_stdForm`), which
+   `(ψ t ∘ j₀)^* σ` at `0` (`TauCeti.SymplecticForm.exists_contDiff_path_apply_eq`), which
    needs these forms at all real times near `[0, 1]`.
 2. *The ends* (`SymplecticGeometry.exists_contMDiffOn_forall_eq_mfderiv_eq`, the step of
    McDuff–Salamon's Theorem A.2.1(iii) that keeps both ends). If the slice `k'_0` of such a family
@@ -157,7 +157,7 @@ private theorem exists_contDiff_path_mpullback_eq [FiniteDimensional ℝ E]
       rfl
     rw [heq]
     exact (hσ.nondegenerate_bilinFormAt (F (s, 0))).congr e.symm
-  obtain ⟨P, hP, hP0, hP1, hPκ⟩ := exists_contDiff_path_apply_eq_stdForm (n := ⊤)
+  obtain ⟨P, hP, hP0, hP1, hPκ⟩ := (stdForm (Fin n)).exists_contDiff_path_apply_eq (n := ⊤)
     (hκc.of_le (by simp)) hskew hnd (fun v w ↦ (hκ 0 v w).trans (h₀ v w))
     fun v w ↦ (hκ 1 _ _).trans (hB v w)
   exact ⟨P, hP.of_le (by simp), hP0, hP1, fun t v w ↦ (hκ t _ _).symm.trans (hPκ t v w)⟩
