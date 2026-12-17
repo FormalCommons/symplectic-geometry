@@ -788,8 +788,7 @@ for `det_pos_iff_orientation_eq` (all in `TauCeti.SymplecticForm`).
 `Analysis/InnerProductSpace/SymmetricKernel.lean`, for
 `Matrix.norm_toEuclideanCLM_vecMulVec`; and, for
 `Matrix.toEuclideanCLMContinuousLinearEquiv`, by *Space of compatible
-complex structures* into `Geometry/Symplectic/CompatibleSpace/Siegel.lean`,
-by *Isotopy extension* into `LinearAlgebra/Symplectic/Standard/Frame.lean`
+complex structures* into `Geometry/Symplectic/CompatibleSpace/Siegel.lean`
 and by *Symplectic blowup* into
 `Geometry/Symplectic/IsotopyExtension/Ball/Polar.lean`. Every such import
 on `main` when this list was written is in it; later ones are not recorded.

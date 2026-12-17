@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.FormMetric
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
+import TauCeti.Geometry.Manifold.DifferentialForm.Continuity
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Complex
 import TauCeti.Analysis.InnerProductSpace.Comass
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
@@ -271,11 +272,9 @@ theorem contMDiffOn_totalSpaceMk_toWithHermitianGram_iff {E' H' X : Type*}
 @[simp]
 theorem trivializationAt_baseSet (x₀ : M) :
     (trivializationAt (E [⋀^Fin k]→L[ℝ] ℂ) (WithHermitianGram I M k) x₀).baseSet =
-      (chartAt H x₀).source := by
+      (chartAt H x₀).source :=
   -- The trivializations of the copy are those of the bundle of forms.
-  refine (FiberBundle.trivializationAt_continuousAlternatingMap_baseSet (F₁ := E) (F₂ := ℂ)
-    (E₁ := TangentSpace I) (E₂ := Trivial M ℂ) (𝕜 := ℝ) (ι := Fin k) x₀).trans ?_
-  simp
+  TauCeti.trivializationAt_differentialForm_baseSet (F := ℂ) x₀
 
 /-- The trivialization at `x₀` of the copy reads a form at `x` by precomposing it with the
 inverse, at `x`, of the trivialization at `x₀` of the tangent bundle. -/

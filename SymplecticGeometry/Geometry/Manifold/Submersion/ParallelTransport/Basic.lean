@@ -143,9 +143,8 @@ second one run backwards).
   depend on the parametrization of the curve.
 * `TauCeti.IsEhresmannConnection.parallelTransport_curveConcat`: for a proper map, transport along
   a concatenation of two curves is the composite of the transports along them; so is transport
-  along two curves that meet, flattened at their ends by `Real.smoothTransition` before they are
-  concatenated
-  (`TauCeti.IsEhresmannConnection.parallelTransport_curveConcat_comp_smoothTransition`).
+  along Tau Ceti's concatenation `TauCeti.curveConcatIcc` of two curves that meet
+  (`TauCeti.IsEhresmannConnection.parallelTransport_curveConcatIcc`).
 * `TauCeti.IsEhresmannConnection.exists_parallelTransport_eq_parallelTransport_parallelTransport`:
   for a proper map, two smooth curves that meet are joined by a smooth curve whose transport is
   the composite of the transports along them, and which is homotopic to their concatenation.
@@ -885,19 +884,18 @@ theorem parallelTransport_comp_smoothTransition (hn : 1 ≤ n) (hf : ContMDiff I
   rw [hD.parallelTransport_comp hn hf hfp hγ Real.smoothTransition.contDiff,
     Real.smoothTransition.zero, Real.smoothTransition.one]
 
-/-- **Transport along two joined curves, flattened at their ends.** Let `D` be a `C^n` Ehresmann
-connection, `1 ≤ n`, on a proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)` curves in
-`B` with `γ₁ 1 = γ₂ 0`. On the fibre over `γ₁ 0`, parallel transport from `0` to `1` along the
-concatenation of `γ₁ ∘ Real.smoothTransition` and `γ₂ ∘ Real.smoothTransition` is transport along
-`γ₁` from `0` to `1` followed by transport along `γ₂` from `0` to `1`. -/
-theorem parallelTransport_curveConcat_comp_smoothTransition (hn : 1 ≤ n)
+/-- **Transport along two joined curves.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
+proper `C^(n+1)` map `f : P → B`, and `γ₁ γ₂` two `C^(n+1)` curves in `B` with `γ₁ 1 = γ₂ 0`. On
+the fibre over `γ₁ 0`, parallel transport from `0` to `1` along Tau Ceti's concatenation
+`TauCeti.curveConcatIcc γ₁ γ₂` is transport along `γ₁` from `0` to `1` followed by transport
+along `γ₂` from `0` to `1`. -/
+theorem parallelTransport_curveConcatIcc (hn : 1 ≤ n)
     (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {γ₁ γ₂ : ℝ → B}
     (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ₂)
     (h : γ₁ 1 = γ₂ 0) {x : P} (hx : f x = γ₁ 0) :
-    hD.parallelTransport
-        (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 x =
+    hD.parallelTransport (curveConcatIcc γ₁ γ₂) 0 1 x =
       hD.parallelTransport γ₂ 0 1 (hD.parallelTransport γ₁ 0 1 x) := by
-  rw [hD.parallelTransport_curveConcat hn hf hfp
+  rw [curveConcatIcc_def, hD.parallelTransport_curveConcat hn hf hfp
       (hγ₁.comp Real.smoothTransition.contDiff.contMDiff)
       (hγ₂.comp Real.smoothTransition.contDiff.contMDiff)
       (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h])
@@ -925,13 +923,11 @@ theorem exists_parallelTransport_eq_parallelTransport_parallelTransport (hn : 1 
         (∀ t : unitInterval, p₁ t = γ₁ t) → (∀ t : unitInterval, p₂ t = γ₂ t) →
           (∀ t : unitInterval, r t = q t) → r.Homotopic (p₁.trans p₂) := by
   have hnm' : ((n + 1 : ℕ∞) : ℕ∞ω) ≤ m := mod_cast hnm
-  refine ⟨curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition),
-    hγ₁.curveConcat_comp_smoothTransition hγ₂ h, ?_, ?_, fun x hx ↦ ?_,
-    fun hp₁ hp₂ hr ↦ homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition hp₁ hp₂ hr⟩
-  · rw [curveConcat_zero, comp_apply, Real.smoothTransition.zero]
-  · rw [curveConcat_one, comp_apply, Real.smoothTransition.one]
-  exact hD.parallelTransport_curveConcat_comp_smoothTransition hn hf hfp (hγ₁.of_le hnm')
-    (hγ₂.of_le hnm') h hx
+  exact ⟨curveConcatIcc γ₁ γ₂, hγ₁.contMDiffOn.curveConcatIcc hγ₂.contMDiffOn h,
+    curveConcatIcc_zero, curveConcatIcc_one,
+    fun x hx ↦
+      hD.parallelTransport_curveConcatIcc hn hf hfp (hγ₁.of_le hnm') (hγ₂.of_le hnm') h hx,
+    fun hp₁ hp₂ hr ↦ homotopic_trans_of_apply_eq_curveConcatIcc hp₁ hp₂ hr⟩
 
 /-- **Transport along a periodization.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper `C^(n+1)` map `f : P → B`, and `γ` a `C^(n+1)` curve in `B` with `γ 0 = γ 1`. Parallel

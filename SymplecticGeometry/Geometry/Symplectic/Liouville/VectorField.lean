@@ -290,12 +290,11 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
     -- The differential of `ψ` at `y` is that of `D` at `x`, and `X₁` is `D`-related to `X₀`.
     have key (w : U₁) (hw : D x = w) : mfderiv I I' ψ y (X' y) = X₁ w := by
       subst hw
-      refine ((VectorField.mpullback_apply_eq_iff (D.symm.isInvertible_mfderiv (by simp)) X₀
-        _).2 ?_).symm
       -- `X₀ x` is `X' y`, the point `x` being `y` read in `U₀`.
       have hd : mfderiv I I' ψ y (X' y) = mfderiv I I' D x (X₀ x) :=
         (Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := D) (x := x) hDψ _).symm
-      rw [hd, D.mfderiv_symm_apply_mfderiv_apply (by simp), D.symm_apply_apply]
+      rw [hd, ← D.mpullback_mpullback_symm (by simp) X₀]
+      exact D.mfderiv_apply_mpullback (by simp) X₁ x
     exact ⟨hψΦ hy ▸ Φ.map_source hy,
       key _ (Subtype.ext (congrFun hDψ x))⟩
 

@@ -6,11 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
-import TauCeti.Geometry.Symplectic.Manifold.Moser.Path
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Compact
@@ -18,46 +15,34 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.SmoothFamily.GoodCover
 import SymplecticGeometry.Geometry.Symplectic.Moser.Parameter
 
 /-!
-# Moser's theorem for area forms on closed surfaces
+# Moser's theorem for families of area forms on closed surfaces
 
-Let `M` be a closed connected surface with an orientation `o`, and let `ω₀` and `σ` be smooth
-two-forms on `M` that are positive for `o`: both take positive values on every positively oriented
-tangent basis. If `∫_M σ = ∫_M ω₀`, then there is a diffeotopy `Ψ` of `M`, which starts at the
-identity, with `Ψ_1^* σ = ω₀`
-(`TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`). Tau Ceti's
-`TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq` gives the time-one
-map alone, for nondegenerate forms.
+Let `M` be a closed connected surface with an orientation `o`, and `ω₀` a smooth two-form on `M`
+that is positive for `o`: it takes positive values on every positively oriented tangent basis.
+Tau Ceti's `TauCeti.SmoothTwoForm.exists_diffeomorph_mpullback_eq_of_integralTopForm_eq` is
+Moser's theorem for area forms: a nondegenerate two-form `σ` with the integral of `ω₀` is pulled
+back to `ω₀` by a diffeomorphism of `M`. This file proves it with a parameter: a two-form `σ` on
+`P × M` whose slices `σ_p` are positive for `o` with the integral of `ω₀` gives a diffeomorphism
+`(p, x) ↦ (p, χ_p x)` of `P × M` with `χ_p^* σ_p = ω₀`, and each `χ_p` preserves `o`
+(`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq`).
 
-The same holds with a parameter: a two-form `σ` on `P × M` whose slices `σ_p` are positive for
-`o` with the integral of `ω₀` gives a diffeomorphism `(p, x) ↦ (p, χ_p x)` of `P × M` with
-`χ_p^* σ_p = ω₀`, and each `χ_p` preserves `o`
-(`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq`). Here the
-differences `σ_p - ω₀` are exact, they have a smooth family of primitives since `M` has a finite
-good cover (`SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq`), and Moser's argument with
-a parameter (`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`)
-gives `χ`.
+The proof is Moser's argument along the segments `ω₀ + t (σ_p - ω₀)`, `t ∈ [0, 1]`.
 
-The proof is Moser's argument along the segment `σ_t = ω₀ + t (σ - ω₀)`, `t ∈ [0, 1]`.
-
-1. Every `σ_t` is positive for `o`, as positivity is kept along segments, so it is symplectic
-   (`TauCeti.SmoothTwoForm.isSymplectic_add_smul_sub`): on a surface a nowhere-vanishing
-   two-form is symplectic.
-2. Since `σ` and `ω₀` have the same integral, `σ - ω₀` is exact on the connected closed surface
-   (`TauCeti.sub_mem_exactForms_iff_integralTopForm_eq`); hence so is
-   `σ_t - σ_0 = t (σ - ω₀)`.
-3. For a primitive `β` of `σ - ω₀`, Tau Ceti's Moser theorem along an exact path
-   (`TauCeti.SmoothTwoForm.exists_isotopy_mpullback_add_smoothTransition_smul_eq`) gives an
-   isotopy `ψ_t` with `ψ_t^* σ_{c(t)} = ω₀`, `c = Real.smoothTransition`. Its restriction to
-   `[0, 1]` (`TauCeti.Diffeotopy.ofReal`) is a diffeotopy `Ψ` whose time-one map is `ψ_1`, and
-   `c(1) = 1`.
+1. Every form of these segments is positive for `o`, as positivity is kept along segments, so it
+   is nondegenerate (`TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_add_smul_sub`): on a
+   surface a nowhere-vanishing two-form is nondegenerate.
+2. Since `σ_p` and `ω₀` have the same integral, `σ_p - ω₀` is exact on the connected closed
+   surface (`TauCeti.sub_mem_exactForms_iff_integralTopForm_eq`), and these differences have a
+   smooth family of primitives since `M` has a finite good cover
+   (`SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq`).
+3. Moser's argument with a parameter
+   (`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`) gives `χ`.
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.exists_diffeotopy_mpullback_eq_of_integralTopForm_eq`: two area forms of
-  equal integral, positive for the same orientation of a closed connected surface, are related by
-  the time-one map of a diffeotopy.
-* `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq`: the same
-  for a family of area forms over a parameter manifold, with orientation-preserving
+* `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integralTopForm_eq`: a family of
+  area forms over a parameter manifold, positive for the same orientation of a closed connected
+  surface and of the same integral as `ω₀`, is pulled back to `ω₀` by orientation-preserving
   diffeomorphisms.
 
 ## References
@@ -81,27 +66,6 @@ open SymplecticGeometry
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [CompactSpace M]
-
-/-- **Moser's theorem for area forms.** Let `M` be a closed surface, connected or empty, with an
-orientation `o`, and let `ω₀` and `σ` be smooth two-forms on `M`, both positive on every
-positively oriented tangent basis. If `σ` and `ω₀` have the same integral over `M`, then there is a
-diffeotopy `Ψ` of `M`, which starts at the identity, whose time-one map `Ψ.final` pulls `σ` back
-to `ω₀`. -/
-theorem exists_diffeotopy_mpullback_eq_of_integralTopForm_eq [PreconnectedSpace M]
-    (o : Manifold.Orientation I M (Fin 2)) {ω₀ σ : SmoothTwoForm I M}
-    (hω : o.IsPositive ω₀.val) (hσ : o.IsPositive σ.val)
-    (hint : integralTopForm o σ.val = integralTopForm o ω₀.val) :
-    ∃ Ψ : Diffeotopy I ∞ M, SmoothForm.mpullback Ψ.final Ψ.final.contMDiff σ = ω₀ := by
-  -- Step 1 gives that every form of the segment is symplectic, and step 2 a primitive `β` of
-  -- `σ - ω₀`.
-  obtain ⟨β, hβ⟩ : σ - ω₀ ∈ LinearMap.range (mextDerivₗ I 1) :=
-    exactForms_succ (I := I) (M := M) 1 ▸ (sub_mem_exactForms_iff_integralTopForm_eq o).2 hint
-  -- Step 3: Moser's theorem along the exact path from `ω₀` to `σ`.
-  obtain ⟨ψ, hψ, hψ₀, hψσ⟩ := exists_isotopy_mpullback_add_smoothTransition_smul_eq ω₀ σ β
-    (by rw [← hβ, mextDerivₗ_apply]) fun _ hs ↦ isSymplectic_add_smul_sub hω hσ hs
-  refine ⟨Diffeotopy.ofReal ψ hψ hψ₀, ?_⟩
-  rw [Diffeotopy.final_ofReal]
-  simpa [Real.smoothTransition.one] using hψσ.2 1
 
 variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [CompleteSpace EP]
   [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
