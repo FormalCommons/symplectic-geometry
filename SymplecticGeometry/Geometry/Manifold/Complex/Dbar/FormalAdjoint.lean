@@ -756,8 +756,7 @@ theorem delBar_val_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h 
     have hgG : ∀ᶠ y in 𝓝 x, g.val y = G.val y := hh'h.mono fun y hy ↦ by rw [hg, hG, hy]
     have hdφ : (J.delBar φ).val x = J.dbarRoughForm (fun y ↦ (h y : ℂ)) x := by
       rw [← dbarRoughForm_eq_delBar, funext hφ]
-      exact (J.dbarRoughForm_congr_of_eventuallyEq
-        (hh'h.mono fun y hy ↦ by simp only [hy]))
+      exact Filter.EventuallyEq.dbarRoughForm_eq J (hh'h.mono fun y hy ↦ by simp only [hy])
     have key := J.delBar_wedgeWith (μ := ContinuousLinearMap.mul ℝ ℂ)
       (fun c a b ↦ by simp [mul_assoc]) (fun c a b ↦ by simp [mul_left_comm]) φ f
     rw [J.delBar_congr_of_eventuallyEq hgG]
@@ -974,7 +973,7 @@ theorem setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp {Ω : Set 
   convert key using 2 <;> ext x
   · by_cases hx : x ∈ tsupport (α := E [⋀^Fin 1]→L[ℝ] ℂ) f.val
     · have hdu : J.dbarRoughForm u x = J.dbarRoughForm u' x :=
-        (J.dbarRoughForm_congr_of_eventuallyEq (huu'.filter_mono (nhds_le_nhdsSet hx))).symm
+        ((huu'.filter_mono (nhds_le_nhdsSet hx)).dbarRoughForm_eq J).symm
       congr 3
       · rw [← dbarRoughForm_eq_delBar, hdu]
         simp only [SmoothForm.ofFunction_apply_zero, hU]

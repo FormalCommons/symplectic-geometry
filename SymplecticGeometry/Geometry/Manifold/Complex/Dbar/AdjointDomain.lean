@@ -207,7 +207,7 @@ theorem setIntegral_riemannianJacobian_smul_conj_adjoint_weakDbar_mul_exp {ι : 
         ((extChartAt 𝓘(ℝ, E) x).map_target hz.1)] with y hy
       rw [Function.comp_apply, ← hgφ _ ((extChartAt 𝓘(ℝ, E) x).map_source hy),
         (extChartAt 𝓘(ℝ, E) x).left_inv hy]
-    rw [SmoothAlmostComplexStructure.dbarRoughForm_congr_of_eventuallyEq _ hev]
+    rw [hev.dbarRoughForm_eq]
 
 /-- **The adjoint of the weak `∂̄` in the unitary coframe of a holomorphic chart.** Let `Ω` be
 open, `ψ₁`, `ψ₂` weights continuous on `Ω`, `F` a square-integrable `(0,1)`-form of weight `ψ₂`

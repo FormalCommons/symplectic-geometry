@@ -34,7 +34,7 @@ smooth.
 * `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm`: for any `f : M → F`, the rough
   `1`-form `∂bar_J f`, whose value at `x` is `dbarFunction` of `f` at `x`, as an alternating map
   of one vector.
-* `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm_congr_of_eventuallyEq` and
+* `Filter.EventuallyEq.dbarRoughForm_eq` and
   `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm_of_notMem_tsupport`: `dbarRoughForm f` at
   `x` depends only on the germ of `f` at `x`, and vanishes off the closed support of `f`.
 * `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm_eq_delBar`: for a smooth `0`-form `α`,
@@ -116,7 +116,7 @@ theorem dbarRoughForm_apply (J : SmoothAlmostComplexStructure I M) (f : M → F)
   rw [dbarRoughForm_def, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
 
 /-- `∂bar_J f` at `x` depends only on the germ of `f` at `x`. -/
-theorem dbarRoughForm_congr_of_eventuallyEq (J : SmoothAlmostComplexStructure I M)
+theorem _root_.Filter.EventuallyEq.dbarRoughForm_eq (J : SmoothAlmostComplexStructure I M)
     {f g : M → F} {x : M} (h : f =ᶠ[nhds x] g) : J.dbarRoughForm f x = J.dbarRoughForm g x :=
   ContinuousAlternatingMap.ext fun v ↦ by
     rw [dbarRoughForm_apply, dbarRoughForm_apply, h.dbarFunction_eq J]
@@ -179,7 +179,7 @@ theorem continuousOn_toWithHermitianGram_dbarRoughForm {Ω : Set M}
     (J.delBar (SmoothForm.ofFunction G'))).continuousAt.congr ?_).continuousWithinAt
   filter_upwards [hGη.eventuallyEq_nhds] with y hy
   rw [← dbarRoughForm_eq_delBar, SmoothForm.ofFunction_apply_zero G',
-    J.dbarRoughForm_congr_of_eventuallyEq (f := ⇑G') hy]
+    Filter.EventuallyEq.dbarRoughForm_eq J (f := ⇑G') hy]
 
 end TauCeti.SmoothAlmostComplexStructure
 
