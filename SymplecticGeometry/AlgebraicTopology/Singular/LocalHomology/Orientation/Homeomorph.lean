@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
+import TauCeti.Topology.Homeomorph.Action
 
 /-!
 # Homeomorphisms carrying local orientations carry fundamental classes
@@ -64,7 +65,8 @@ theorem mapFundamentalClass_homeomorph_of_localHomologyMap (e : M ≃ₜ N)
   refine o'.eq_fundamentalClass hF
     (γ := o.mapFundamentalClass hE e.toContinuousMap) fun y ↦ ?_
   obtain ⟨x, rfl⟩ : ∃ x, e.toContinuousMap x = y := e.surjective y
-  have hx : e.toContinuousMap ⁻¹' {e.toContinuousMap x} ⊆ {x} := fun _ hz ↦ e.injective hz
+  have hx : e.toContinuousMap ⁻¹' {e.toContinuousMap x} ⊆ {x} :=
+    Homeomorph.preimage_singleton_subset_of_apply_eq (congrFun e.coe_toContinuousMap x).symm
   rw [mapFundamentalClass_def, singularHomologyFunctor_obj_map_hom_apply,
     singularHomologyToLocalHomology_singularHomologyMap _ _ hx,
     singularHomologyToLocalHomology_fundamentalClass]

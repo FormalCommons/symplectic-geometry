@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Change
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 import TauCeti.Data.Set.Image
+import TauCeti.Topology.Homeomorph.Action
 
 /-!
 # The boundary class of a compact manifold with collared boundary
@@ -162,8 +163,8 @@ theorem localHomologyMap_homeomorph_fundamentalClassRel_comap {d : ℕ}
   refine o'.eq_fundamentalClassRel hd hι' hιf' hf' fun x' ↦ ?_
   obtain ⟨x, rfl⟩ := φ.surjective x'
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
-  have hx : h.toContinuousMap ⁻¹' {ι' (φ x)} ⊆ {ι x} := fun y hy ↦
-    h.injective (hy.trans (congrFun hφ x).symm)
+  have hx : h.toContinuousMap ⁻¹' {ι' (φ x)} ⊆ {ι x} :=
+    Homeomorph.preimage_singleton_subset_of_apply_eq (congrFun hφ x)
   have hφx : (⟨φ, φ.isOpenEmbedding.continuous⟩ : C(M, M')) ⁻¹' {φ x} ⊆ {x} := fun _ hy ↦
     φ.injective hy
   rw [← ConcreteCategory.comp_apply, localHomologyMap_comp_localHomologyRestriction,
