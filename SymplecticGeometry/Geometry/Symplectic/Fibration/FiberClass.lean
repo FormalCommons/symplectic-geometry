@@ -50,9 +50,9 @@ In a fixed chart it is locally constant on the base set
 curve inside the base set (`TauCeti.eventually_exists_contMDiff_curve`), transport along which,
 read in the chart, acts trivially on cohomology
 (`TauCeti.IsEhresmannConnection.deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id`).
-Flattening that curve and one from `b` to `b₀` with `Real.smoothTransition` and concatenating
-them gives a curve from `b'` to `b₀` whose transport is the composite
-(`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`), so the
+Joining that curve and one from `b` to `b₀` by Tau Ceti's `TauCeti.curveConcatIcc` gives a curve
+from `b'` to `b₀` whose transport is the composite
+(`TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcatIcc`), so the
 two classes agree (`TauCeti.deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id`). If `b` is not
 joined to `b₀`, neither is `b'` (`TauCeti.exists_contMDiff_curve_trans`), and both classes are `0`.
 
@@ -335,19 +335,15 @@ theorem IsSymplectic.eventually_fiberClass_eq (h : hD.IsSymplectic A σ) (hfp : 
       hη (hA.isContMDiff_trivAt p) hηe k
   -- Join `η` to a curve `δ` from `b` to `b₀`: transport along the result is the composite.
   obtain ⟨δ, hδ, hδ0, hδ1⟩ := hex
-  have h₀ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 0 = b' := by
-    simp [hη₀]
-  have h₁ : curveConcat (η ∘ Real.smoothTransition) (δ ∘ Real.smoothTransition) 1 = b₀ := by
-    simp [hδ1]
   rw [h.fiberClass_eq hfp hA hL c hb'
-      (curveConcatIcc_def η δ ▸ hη.contMDiffOn.curveConcatIcc hδ.contMDiffOn (hη₁.trans hδ0.symm))
-      h₀ h₁,
+      (hη.contMDiffOn.curveConcatIcc hδ.contMDiffOn (hη₁.trans hδ0.symm)) (by simp [hη₀])
+      (by simp [hδ1]),
     h.fiberClass_eq hfp hA hL c hb hδ hδ0 hδ1]
   refine LinearMap.congr_fun (deRhamCohomology.map_eq_of_eq_comp_of_map_eq_id Tη.contMDiff _ _
     (funext fun v ↦ ?_) hid) c
   rw [comp_apply, hTη, coe_parallelTransportInDiffeomorph, coe_parallelTransportInDiffeomorph,
     coe_parallelTransportInDiffeomorph,
-    hD.parallelTransportIn_curveConcat_comp_smoothTransition le_top
+    hD.parallelTransportIn_curveConcatIcc le_top
       (hA.contMDiff_proj.of_le (by simp)) hfp (hη.of_le (by simp)) (hδ.of_le (by simp))
       (hη₁.trans hδ0.symm) _ (hηe left_mem_uIcc) (hδ0 ▸ hb), comp_apply]
 

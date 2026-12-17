@@ -18,11 +18,11 @@ import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 
 A complement to Tau Ceti's `TauCeti/Geometry/Manifold/ContMDiff/Curve.lean`, for smooth curves
 `γ : ℝ → M` that are only asked to satisfy `γ 0 = x` and `γ 1 = y`, without being constant near
-their ends. Composing such a curve with `Real.smoothTransition` keeps its values at `0` and `1`
-and makes it constant on `(-∞, 0]` and on `[1, ∞)`, so two of them that meet can be concatenated
-with `TauCeti.curveConcat`. The result is Tau Ceti's `TauCeti.curveConcatIcc γ₁ γ₂`
-(`TauCeti.curveConcatIcc_def`), which is smooth by Tau Ceti's `ContMDiffOn.curveConcatIcc`,
-starts at `γ₁ 0` and ends at `γ₂ 1`.
+their ends. Two such curves that meet are joined by Tau Ceti's `TauCeti.curveConcatIcc γ₁ γ₂`,
+which is smooth by Tau Ceti's `ContMDiffOn.curveConcatIcc` and runs from `γ₁ 0` to `γ₂ 1`
+(`TauCeti.curveConcatIcc_zero`, `TauCeti.curveConcatIcc_one`). This file adds the equation
+`TauCeti.curveConcatIcc_def`, which unfolds it into the `TauCeti.curveConcat` of the two curves
+composed with `Real.smoothTransition`, and compares it with the concatenation of paths.
 
 Hence being joined by a smooth curve is transitive (`TauCeti.exists_contMDiff_curve_trans`) and
 symmetric (`TauCeti.exists_contMDiff_curve_symm`). The concatenation step is the one in the proof
@@ -51,9 +51,9 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   by a `C^n` curve inside it, constant near its ends.
 * `TauCeti.exists_contMDiff_unitInterval`: two points of a preconnected manifold are joined by a
   `C^n` path on `[0, 1]`.
-* `TauCeti.curveConcat_comp_smoothTransition_apply_eq_trans_reparam`,
-  `TauCeti.homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition`: on `[0, 1]`, two curves
-  flattened and concatenated as above are the concatenation of paths that agree with them,
+* `TauCeti.curveConcatIcc_apply_eq_trans_reparam`,
+  `TauCeti.homotopic_trans_of_apply_eq_curveConcatIcc`: on `[0, 1]`, the concatenation
+  `TauCeti.curveConcatIcc γ₁ γ₂` is the concatenation of paths that agree with `γ₁` and `γ₂`,
   reparametrized by Tau Ceti's `Path.transReparam id id`, so as a path it is homotopic to that
   concatenation. The first is Tau Ceti's `TauCeti.rectangleTrans_apply_eq_ite` for the maps
   `γ₁ ∘ Prod.fst` and `γ₂ ∘ Prod.fst` of the plane.
@@ -121,14 +121,14 @@ theorem curveConcatIcc_def (γ₁ γ₂ : ℝ → X) :
   · rw [curveConcatIcc_of_le ht, curveConcat_of_le ht, comp_apply]
   · rw [curveConcatIcc_of_lt ht, curveConcat_of_lt ht, comp_apply]
 
-/-- On `[0, 1]`, the concatenation of two curves `γ₁` and `γ₂` flattened at their ends by
-`Real.smoothTransition` is the concatenation `p₁.trans p₂` of paths that agree with them on
-`[0, 1]`, reparametrized by Tau Ceti's `Path.transReparam id id`. -/
-theorem curveConcat_comp_smoothTransition_apply_eq_trans_reparam [TopologicalSpace X]
+/-- On `[0, 1]`, Tau Ceti's concatenation `TauCeti.curveConcatIcc γ₁ γ₂` of two curves is the
+concatenation `p₁.trans p₂` of paths that agree with them on `[0, 1]`, reparametrized by Tau
+Ceti's `Path.transReparam id id`. -/
+theorem curveConcatIcc_apply_eq_trans_reparam [TopologicalSpace X]
     {x y z : X} {γ₁ γ₂ : ℝ → X} {p₁ : Path x y} {p₂ : Path y z}
     (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t) (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
     (t : unitInterval) :
-    curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t =
+    curveConcatIcc γ₁ γ₂ t =
       (p₁.trans p₂).reparam (Path.transReparam id id)
         (Path.continuous_transReparam continuous_id continuous_id (fun _ h ↦ h) fun _ h ↦ h)
         (Path.transReparam_zero le_rfl) (Path.transReparam_one le_rfl) t := by
@@ -137,29 +137,28 @@ theorem curveConcat_comp_smoothTransition_apply_eq_trans_reparam [TopologicalSpa
     simp only [Path.target, Path.source, Set.Icc.coe_one, Set.Icc.coe_zero] at a b
     exact a.symm.trans b
   -- `rectangleTrans` is not exposed, so its value is read off through its public lemmas.
-  have hrect : curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t =
+  have hrect : curveConcatIcc γ₁ γ₂ t =
       rectangleTrans (γ₁ ∘ Prod.fst) (γ₂ ∘ Prod.fst) ((t : ℝ), 0) := by
     rcases le_or_gt (t : ℝ) 2⁻¹ with ht | ht
-    · rw [curveConcat_of_le ht, rectangleTrans_eq_left (fun _ ↦ h1) (by simp only; linarith)]
+    · rw [curveConcatIcc_of_le ht, rectangleTrans_eq_left (fun _ ↦ h1) (by simp only; linarith)]
       simp only [comp_apply, Prod.map_apply, id_eq]
-    · rw [curveConcat_of_lt ht, rectangleTrans_eq_right (fun _ ↦ h1) (by simp only; linarith)]
+    · rw [curveConcatIcc_of_lt ht, rectangleTrans_eq_right (fun _ ↦ h1) (by simp only; linarith)]
       simp only [comp_apply, Prod.map_apply, id_eq]
   refine hrect.trans <| (rectangleTrans_apply_eq_ite (u₁ := γ₁ ∘ Prod.fst)
     (u₂ := γ₂ ∘ Prod.fst) (fun _ ↦ h1) t 0).trans ?_
   simp only [Path.coe_reparam, comp_apply, Path.trans_apply]
   split_ifs <;> simp [hp₁, hp₂]
 
-/-- A path `r` that agrees on `[0, 1]` with the concatenation of two curves `γ₁` and `γ₂`
-flattened at their ends by `Real.smoothTransition` is homotopic, relative to its endpoints, to
-the concatenation `p₁.trans p₂` of paths that agree with `γ₁` and `γ₂` on `[0, 1]`. -/
-theorem homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition [TopologicalSpace X]
+/-- A path `r` that agrees on `[0, 1]` with Tau Ceti's concatenation `TauCeti.curveConcatIcc γ₁ γ₂`
+of two curves is homotopic, relative to its endpoints, to the concatenation `p₁.trans p₂` of paths
+that agree with `γ₁` and `γ₂` on `[0, 1]`. -/
+theorem homotopic_trans_of_apply_eq_curveConcatIcc [TopologicalSpace X]
     {x y z : X} {γ₁ γ₂ : ℝ → X} {p₁ : Path x y} {p₂ : Path y z} {r : Path x z}
     (hp₁ : ∀ t : unitInterval, p₁ t = γ₁ t) (hp₂ : ∀ t : unitInterval, p₂ t = γ₂ t)
-    (hr : ∀ t : unitInterval,
-      r t = curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition) t) :
+    (hr : ∀ t : unitInterval, r t = curveConcatIcc γ₁ γ₂ t) :
     r.Homotopic (p₁.trans p₂) := by
   obtain rfl : r = _ := Path.ext <| funext fun t ↦
-    (hr t).trans (curveConcat_comp_smoothTransition_apply_eq_trans_reparam hp₁ hp₂ t)
+    (hr t).trans (curveConcatIcc_apply_eq_trans_reparam hp₁ hp₂ t)
   exact (Path.Homotopic.reparam _ _ _ _ _).symm
 
 end Concat
