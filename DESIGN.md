@@ -1511,7 +1511,8 @@ it into issues; the overview fixes its folders and its dependencies.
     element of `SL(2, ℝ)` that Tau Ceti's
     `GLSymplecticFin.mulEquivSpecialLinearGroup` and `mulEquivGLSymplectic`
     attach to `Ψ` in place of `exists_specialLinearGroup_coe_eq` (Tau Ceti
-    does not compare the genus-one action with Mathlib's).
+    compares the genus-one action with Mathlib's only for `GSpPos` and
+    `GL (Fin 2) ℝ`, in `siegelUpperHalfSpaceOneEquiv_symm_smul`).
   - restated in `ComplexStructure.lean`, in `SymplecticGeometry.SiegelUpperHalfSpace`,
     for `Z : TauCeti.SiegelUpperHalfSpace g` and `Ψ : GLSymplectic (Fin g) ℝ`
     acting on complex structures through its coercion to

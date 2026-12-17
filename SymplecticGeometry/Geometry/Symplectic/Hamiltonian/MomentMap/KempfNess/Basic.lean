@@ -14,7 +14,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
-import SymplecticGeometry.Topology.Algebra.GroupAction.Stabilizer
+import TauCeti.Topology.Algebra.GroupAction.Stabilizer
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Normed
 import SymplecticGeometry.Geometry.Lie.MaurerCartan
@@ -235,8 +235,10 @@ theorem isPolystable_smul_iff (g : Gc) : IsPolystable C μ (g • p) ↔ IsPolys
 @[simp]
 theorem isStable_smul_iff (g : Gc) : IsStable C μ (g • p) ↔ IsStable C μ p := by
   have := continuousMul_of_contMDiffMul IC ∞ (G := Gc)
-  rw [isStable_iff, isStable_iff, isPolystable_smul_iff,
-    MulAction.discreteTopology_stabilizer_smul_iff]
+  rw [isStable_iff, isStable_iff, isPolystable_smul_iff]
+  exact and_congr_right' ⟨fun _ ↦ TauCeti.discreteTopology_stabilizer_of_mem_orbit
+    ⟨g⁻¹, inv_smul_smul g p⟩, fun _ ↦ TauCeti.discreteTopology_stabilizer_of_mem_orbit
+    (MulAction.mem_orbit p g)⟩
 
 /-- The *polystable locus*: the set of polystable points, as a sub-action of `Gc`. -/
 def polystableLocus (C : LieComplexification I G IC Gc)

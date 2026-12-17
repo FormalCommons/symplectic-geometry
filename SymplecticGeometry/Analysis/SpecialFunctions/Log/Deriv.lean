@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Smoothness of the real logarithm on the positive reals
@@ -19,8 +20,9 @@ It also treats `u ↦ √(log (u / δ))` for `δ > 0`, which vanishes at `δ`: i
 `[δ, ∞)` (`Real.continuousOn_sqrt_log_div`), and its derivative at `u > δ` is
 `1 / (2 u √(log (u / δ)))` (`Real.hasDerivAt_sqrt_log_div`). Finally, `r ↦ -log (c - r)` is
 `C^n` at every `r < c` (`Real.contDiffAt_neg_log_sub`), with derivative `(c - r)⁻¹`
-(`Real.hasDerivAt_neg_log_sub`) and second derivative `((c - r) ^ 2)⁻¹`
-(`Real.iteratedDeriv_two_neg_log_sub`) there.
+(`Real.hasDerivAt_neg_log_sub`) there. Its second derivative is `((c - r) ^ 2)⁻¹` at every `r`
+(`Real.iteratedDeriv_two_neg_log_sub`), read off from Tau Ceti's formula
+`Real.iteratedDeriv_neg_log` for the derivatives of `t ↦ -log t`.
 
 Its sublevel sets are half-lines: for `r < c`, `-log (c - r) ≤ t` iff `r ≤ c - e^{-t}`
 (`Real.neg_log_sub_le_iff`).
@@ -64,14 +66,13 @@ theorem contDiffAt_neg_log_sub {n : ℕ∞ω} {c r : ℝ} (hr : r < c) :
     ContDiffAt ℝ n (fun r ↦ -log (c - r)) r :=
   ((contDiffAt_log.2 (sub_ne_zero.2 hr.ne')).comp r (contDiffAt_const.sub contDiffAt_id)).neg
 
-/-- For `r < c`, the second derivative of `r ↦ -log (c - r)` at `r` is `((c - r) ^ 2)⁻¹`. -/
-theorem iteratedDeriv_two_neg_log_sub {c r : ℝ} (hr : r < c) :
+/-- The second derivative of `r ↦ -log (c - r)` at `r` is `((c - r) ^ 2)⁻¹` (at `r = c` both
+sides vanish). -/
+theorem iteratedDeriv_two_neg_log_sub (c r : ℝ) :
     iteratedDeriv 2 (fun r ↦ -log (c - r)) r = ((c - r) ^ 2)⁻¹ := by
-  have hderiv : deriv (fun r ↦ -log (c - r)) =ᶠ[nhds r] fun r ↦ (c - r)⁻¹ :=
-    Filter.eventually_of_mem (Iio_mem_nhds hr) fun r hr ↦ (hasDerivAt_neg_log_sub hr).deriv
-  have hd : HasDerivAt (fun r ↦ (c - r)⁻¹) (-(-1) / (c - r) ^ 2) r :=
-    ((hasDerivAt_id' r).const_sub c).inv (sub_ne_zero.2 hr.ne')
-  rw [iteratedDeriv_succ, iteratedDeriv_one, hderiv.deriv_eq, hd.deriv, neg_neg, one_div]
+  rw [iteratedDeriv_comp_const_sub 2 (fun t ↦ -log t) c]
+  simp only [iteratedDeriv_neg_log (k := 2) le_add_self]
+  simp
 
 /-- For `r < c`, `-log (c - r) ≤ t` if and only if `r ≤ c - exp (-t)`. -/
 theorem neg_log_sub_le_iff {c r t : ℝ} (hr : r < c) : -log (c - r) ≤ t ↔ r ≤ c - exp (-t) := by

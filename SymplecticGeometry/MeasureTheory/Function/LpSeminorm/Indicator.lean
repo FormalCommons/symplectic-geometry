@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import TauCeti.MeasureTheory.Constructions.BorelSpace.Basic
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
 /-!
@@ -52,9 +53,9 @@ theorem MemLp.exists_isCompact_subset_eLpNorm_indicator_compl_lt (hp_top : p ≠
     (hf : MemLp f p μ) {s : Set α} (hs : IsSigmaCompact s) (hfs : ∀ᵐ x ∂μ, x ∉ s → f x = 0)
     {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ K, IsCompact K ∧ K ⊆ s ∧ eLpNorm (Kᶜ.indicator f) p μ < ε := by
+  have hU := hs.measurableSet
   obtain ⟨L, hL, rfl⟩ := hs
   have hK : ∀ n, IsCompact (accumulate L n) := isCompact_accumulate hL
-  have hU : MeasurableSet (⋃ n, L n) := .iUnion fun m ↦ (hL m).measurableSet
   have hlim := TauCeti.tendsto_eLpNorm_restrict_of_ae_eventually_notMem (l := atTop) hp_top hf
     (s := fun n ↦ (accumulate L n)ᶜ ∩ ⋃ n, L n)
     (.of_forall fun n ↦ ((hK n).measurableSet.compl.inter hU).nullMeasurableSet)

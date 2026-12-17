@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.FirstChernCl
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # The first Chern class of a nondegenerate two-form
@@ -203,8 +204,7 @@ theorem firstChernClass_mpullback_prodMk_eq (σ : SmoothTwoForm (𝓘(ℝ, ℝ).
   have hρ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ Real.smoothTransition :=
     Real.smoothTransition.contDiff.contMDiff
   have hs (t : ℝ) := SmoothForm.mpullback_prodMk_mpullback_prodMap_id σ hρ t
-  have h' (t : ℝ) := hs t ▸
-    h _ (unitInterval.coe_smoothTransition t ▸ (unitInterval.smoothTransition t).property)
+  have h' (t : ℝ) := hs t ▸ h _ (Real.smoothTransition.mem_Icc t)
   rw [IsNondegenerate.firstChernClass_congr G _ (h' 0) (by rw [hs, Real.smoothTransition.zero]),
     firstChernClass_mpullback_prodMk_eq_of_forall G _ h',
     IsNondegenerate.firstChernClass_congr G (h' 1) _ (by rw [hs, Real.smoothTransition.one])]

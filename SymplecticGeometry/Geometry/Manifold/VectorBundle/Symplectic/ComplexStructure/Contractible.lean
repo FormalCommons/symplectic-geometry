@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
 import SymplecticGeometry.Topology.Homotopy.Affine
 import TauCeti.Geometry.Symplectic.Cayley.Bundle.Smooth
 import TauCeti.Topology.Homotopy.DeformationRetract
+import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Tame and compatible structures and forms on a vector bundle: contractibility and the polar map
@@ -139,9 +140,7 @@ theorem contMDiffOn_cayleyPathFormula_of_contMDiffOn
           (cayleyPathFormula (Real.smoothTransition q.1) (A q.2) q.2.snd))
       (univ ×ˢ (W ∩ cayleyPathDomain F V A)) := by
   rintro ⟨t, q⟩ ⟨-, hq₁, hq₂⟩
-  have hb : t.smoothTransition ∈ Icc (0 : ℝ) 1 :=
-    unitInterval.coe_smoothTransition t ▸ (unitInterval.smoothTransition t).property
-  have hu := isUnit_of_mem_cayleyPathDomain hq₂ hb
+  have hu := isUnit_of_mem_cayleyPathDomain hq₂ (Real.smoothTransition.mem_Icc t)
   have hproj : ContMDiff (𝓘(ℝ).prod (I.prod 𝓘(ℝ, F →L[ℝ] F))) I n
       (fun p : ℝ × TotalSpace (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) ↦ p.2.proj) :=
     (contMDiff_proj _).comp contMDiff_snd
