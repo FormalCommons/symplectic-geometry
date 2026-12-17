@@ -10,6 +10,7 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Positivity
 import TauCeti.Combinatorics.SimpleGraph.Coloring.Degeneracy
+import TauCeti.Combinatorics.SimpleGraph.Degree
 
 /-!
 # Greedy colourings of graphs of bounded degree
@@ -21,7 +22,8 @@ Tau Ceti proves the bound for finite graphs, with the maximal degree, as
 `SimpleGraph.colorable_maxDegree_add_one`, and more generally for graphs of degeneracy at
 most `k`, as `SimpleGraph.colorable_succ_of_forall_exists_card_le`. The result here drops the
 finiteness of the vertex type. Its proof follows that of Tau Ceti's
-`SimpleGraph.colorable_maxDegree_add_one`.
+`SimpleGraph.colorable_maxDegree_add_one`, and bounds the neighbours of a vertex in a finite
+set by its degree with Tau Ceti's `SimpleGraph.card_filter_adj_le_degree`.
 
 As an application, a finite set `S` with a symmetric function `d`, with values in a linear
 order, can be coloured so that distinct points of `S` with one colour are at `d`-distance at
@@ -57,12 +59,8 @@ variable {V : Type*} (G : SimpleGraph V) {Δ : ℕ}
 theorem colorable_of_forall_degree_le [G.LocallyFinite] (hdeg : ∀ v, G.degree v ≤ Δ) :
     G.Colorable (Δ + 1) := by
   classical
-  refine colorable_succ_of_forall_exists_card_le fun s ⟨v, hv⟩ ↦ ⟨v, hv, ?_⟩
-  calc
-    _ ≤ (G.neighborFinset v).card := Finset.card_le_card fun w hw ↦
-      (G.mem_neighborFinset v w).mpr (Finset.mem_filter.mp hw).2
-    _ = G.degree v := G.card_neighborFinset_eq_degree v
-    _ ≤ Δ := hdeg v
+  exact colorable_succ_of_forall_exists_card_le fun s ⟨v, hv⟩ ↦
+    ⟨v, hv, (card_filter_adj_le_degree v s).trans (hdeg v)⟩
 
 end SimpleGraph
 
