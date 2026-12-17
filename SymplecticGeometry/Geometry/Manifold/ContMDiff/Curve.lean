@@ -25,8 +25,7 @@ which is smooth by Tau Ceti's `ContMDiffOn.curveConcatIcc` and runs from `γ₁ 
 composed with `Real.smoothTransition`, and compares it with the concatenation of paths.
 
 Hence being joined by a smooth curve is transitive (`TauCeti.exists_contMDiff_curve_trans`) and
-symmetric (`TauCeti.exists_contMDiff_curve_symm`). The concatenation step is the one in the proof
-of Tau Ceti's `TauCeti.exists_contMDiff_curve`, preceded by the flattening.
+symmetric (`TauCeti.exists_contMDiff_curve_symm`).
 
 Two curves `γ₁` and `γ₂` with `γ₁ 1 = γ₂ 0` and `γ₂ 1 = γ₁ 0` form a loop. Their loop
 concatenation `SymplecticGeometry.loopConcat γ₁ γ₂` is Tau Ceti's loopwise concatenation
