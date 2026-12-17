@@ -118,9 +118,9 @@ bracket under related fields
 (`ContMDiffAt.mlieBracket_mem_ker_mfderiv_of_eventually_related`,
 `Distribution/Kernel.lean`, and `VectorField/Related.lean`); involutive and
 smooth distributions with local frames (`Distribution.lean`); and regular
-fibres as manifolds (`RegularValue/ManifoldLevel.lean`). Tau Ceti's Riemannian
-submersions have horizontal lifts of fields for the metric complement only
-(`Riemannian/Submersion/Connection.lean`), not for an arbitrary connection.
+fibres as manifolds (`RegularValue/ManifoldLevel.lean`); and horizontal lifts
+of vector fields for an Ehresmann connection, with their smoothness
+(`EhresmannConnection/VectorField.lean`).
 
 Neither Mathlib nor Tau Ceti has horizontal lifts of curves, parallel
 transport, the curvature of an Ehresmann connection, or the direction of
@@ -143,15 +143,16 @@ Horizontal lifts of vector fields and their smoothness.
   by inverting the matrix of that frame in a chart. Every other smoothness
   statement of the part is a case of this one, with `Q` a product of `P`
   with times and parameters.
-- `TauCeti.IsEhresmannConnection.horizontalLiftField hD V`, for
+- Tau Ceti's `TauCeti.IsEhresmannConnection.horizontalLiftField hD V`, for
   `V : Π b : B, TangentSpace J b`: the field
-  `x ↦ (hD.horizontalLift x (V (f x)) : TangentSpace I x)`, with
+  `x ↦ (hD.horizontalLift x (V (f x)) : TangentSpace I x)`, with Tau Ceti's
   `horizontalLiftField_apply`, `horizontalLiftField_mem` (it lies in `D x`),
   `mfderiv_horizontalLiftField` (`df` maps it to `V (f x)`, so it is
-  `f`-related to `V`), `horizontalLiftField_eq_zero` (where `V (f x) = 0`),
-  `horizontalLiftField_add`, `horizontalLiftField_smul` (by a function on
-  `B` composed with `f`), and `contMDiff_horizontalLiftField` for a smooth
-  `V`, and jointly for a time-dependent `V : ℝ → Π b, TangentSpace J b`.
+  `f`-related to `V`), `horizontalLiftField_add`,
+  `horizontalLiftField_smul` (by a function on `B` composed with `f`) and
+  `contMDiff_horizontalLiftField` for a smooth `V`. This file adds
+  `horizontalLiftField_eq_zero` (where `V (f x) = 0`) and smoothness jointly
+  for a time-dependent `V : ℝ → Π b, TangentSpace J b`.
 - The projection of an integral curve of a lifted time-dependent field is an
   integral curve of the field on `B` (the chain rule and
   `mfderiv_horizontalLiftField`). For `V` vanishing outside a compact `K` at
