@@ -243,8 +243,7 @@ name (`Extension.lean`, `Connected.lean`, `Poincare.lean`), the two merge upstre
 Tau Ceti file.
 
 `Standard/Frame.lean` is a file of this part in the folder of *Standard
-model*: its statement is linear algebra on `StdSpace` with `stdForm`, and it
-sits beside the matrix dictionary `Standard/Matrix.lean` that its proof uses.
+model*: its statement is linear algebra on `StdSpace` with `stdForm`.
 
 ### `AlgebraicTopology/Singular/NDRPair.lean`
 
