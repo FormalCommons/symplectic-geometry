@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.OrbitFiberProduct.Shifting
+public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.OrbitPreimage
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.ZeroLevel.Basic
-import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.OrbitPreimage
 import TauCeti.Topology.Homeomorph.IsEmbedding
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Prod
@@ -112,12 +112,16 @@ def orbitLevel (h : σ.IsEquivariantMomentMap μ) (η : Module.Dual ℝ (GroupLi
 
 variable (h : σ.IsEquivariantMomentMap μ) (η : Module.Dual ℝ (GroupLieAlgebra I G))
 
+/-- The preimage of the coadjoint orbit of `η` is Tau Ceti's preimage `μ⁻¹(G · (-η))` of the orbit
+of `-η`. -/
+theorem orbitLevel_def : h.orbitLevel η = h.orbitPreimageSubMulAction (-η) := (rfl)
+
 /-- A point lies in the preimage of the orbit of `η` exactly when `-μ x` is in the range of the
 orbit map. -/
 @[simp]
 theorem mem_orbitLevel {x : M} :
     x ∈ h.orbitLevel η ↔ -μ x ∈ Set.range ((Lie.coadjointRepresentation ℝ I G).orbitMap η) := by
-  rw [orbitLevel, mem_orbitPreimageSubMulAction, Representation.range_orbitMap]
+  rw [orbitLevel_def, mem_orbitPreimageSubMulAction, Representation.range_orbitMap]
   simp only [map_neg, Set.mem_range, neg_eq_iff_eq_neg, eq_comm]
 
 /-- **Freeness on the product's zero level.** If `G` acts freely at every point of the preimage
