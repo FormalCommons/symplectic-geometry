@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface
 public import SymplecticGeometry.LinearAlgebra.Projectivization.ZeroLocus
 public import TauCeti.Geometry.Manifold.Projectivization.HypersurfaceSection
 import SymplecticGeometry.AlgebraicTopology.Singular.HomologyMap
-import SymplecticGeometry.RingTheory.MvPolynomial.Jacobian
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -118,15 +117,15 @@ theorem isNConnected_subtypeVal (hd : d ≠ 0) :
     X.complexProjectiveZeroLocusHomeomorphOfIsEmpty_symm_comp_subtypeVal]
   refine ⟨fun y ↦ ?_, fun k hk a ↦ ?_, fun k hk a ↦ ?_⟩
   · exact exists_joined_complexProjectiveZeroLocus_hypersurface (d := Empty.elim) isEmptyElim
-      X.isHomogeneous hd (fun L _ _ ↦ mulVec_surjective_jacobiMatrixAt_of_isEmpty _ L.rep)
+      X.isHomogeneous hd (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
       X.surjective_jacobiMatrixAt_sumElim (by simp) y
   · exact (bijective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
       isEmptyElim X.isHomogeneous hd
-      (fun L _ _ ↦ mulVec_surjective_jacobiMatrixAt_of_isEmpty _ L.rep)
+      (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
       X.surjective_jacobiMatrixAt_sumElim (by simpa using hk) a).injective
   · exact surjective_homotopyGroupMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
       isEmptyElim X.isHomogeneous hd
-      (fun L _ _ ↦ mulVec_surjective_jacobiMatrixAt_of_isEmpty _ L.rep)
+      (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
       X.surjective_jacobiMatrixAt_sumElim (by simpa [Nat.lt_succ_iff] using hk) a
 
 /-- For `d ≠ 0`, the inclusion of a smooth hypersurface `X ⊆ ℂℙⁿ⁺¹` induces a bijection
@@ -149,7 +148,7 @@ theorem isIso_homologyMap_subtypeVal (hd : d ≠ 0) {C : Type*} [Category* C] [A
       (TopCat.ofHom (ContinuousMap.subtypeVal X.carrier))) R k) := by
   have hj := isIso_homologyMap_complexProjectiveZeroLocus_hypersurface (d := Empty.elim)
     isEmptyElim X.isHomogeneous hd
-    (fun L _ _ ↦ mulVec_surjective_jacobiMatrixAt_of_isEmpty _ L.rep)
+    (fun _ _ _ ↦ Function.surjective_to_subsingleton _)
     X.surjective_jacobiMatrixAt_sumElim R (k := k) (by simpa using hk)
   exact (ContinuousMap.isIso_homologyMap_iff_of_comp_eq R k
     (X.homeomorphSection.toHomotopyEquiv.isIso_homologyMap R k)
