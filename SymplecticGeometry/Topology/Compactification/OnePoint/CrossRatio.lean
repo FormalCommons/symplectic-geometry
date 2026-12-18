@@ -6,20 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Scalar
 
 /-!
 # Double transpositions and the cross ratio
 
 The three double transpositions of four points, which with the identity form the Klein four-group,
 leave the cross ratio `OnePoint.crossRatio` of four pairwise distinct points unchanged:
-`crossRatio b a d c = crossRatio a b c d` (`OnePoint.crossRatio_swap_swap_of_ne`) and
-`crossRatio c d a b = crossRatio a b c d` (`OnePoint.crossRatio_swap_pairs_of_ne`). Each follows by
-composing two of Tau Ceti's transposition laws (`OnePoint.crossRatio_swap_first_second` with
-`OnePoint.crossRatio_swap_third_fourth`, and `OnePoint.crossRatio_swap_first_third` with
-`OnePoint.crossRatio_swap_second_fourth`), whose actions `t ↦ 1 - t` and `t ↦ t⁻¹` are
-involutions. The hypothesis of distinctness cannot be dropped: `crossRatio a b c a = 0`, while
-`crossRatio b a a c = ∞` by convention. Both use that the cross ratio of four pairwise distinct
-points is a finite point other than `0` and `1` (`OnePoint.exists_crossRatio_eq_coe_of_ne`).
+`crossRatio b a d c = crossRatio a b c d` (`OnePoint.crossRatio_swap_within_pairs_of_ne`) and
+`crossRatio c d a b = crossRatio a b c d` (`OnePoint.crossRatio_swap_pairs_of_ne`). Tau Ceti's
+scalar cross ratio `OnePoint.crossRatioSphere` obeys the corresponding laws on all quadruples
+(`OnePoint.crossRatioSphere_reverse`, `OnePoint.crossRatioSphere_swap_within_pairs`), and agrees
+with `OnePoint.crossRatio`, after a reordering of the points, on pairwise distinct points
+(`OnePoint.coe_crossRatioSphere_eq_crossRatio`). Each law follows by rewriting both of its sides
+with that comparison. The hypothesis of distinctness cannot be dropped: `crossRatio a b c a = 0`,
+while `crossRatio b a a c = ∞` by convention.
 
 ## References
 
@@ -33,38 +34,27 @@ namespace OnePoint
 
 variable {K : Type*} [Field K] [DecidableEq K]
 
-/-- The cross ratio of four pairwise distinct points is a finite point other than `0` and `1`. -/
-theorem exists_crossRatio_eq_coe_of_ne {a b c d : OnePoint K} (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ∃ t : K, crossRatio a b c d = t ∧ t ≠ 0 ∧ t ≠ 1 := by
-  induction h : crossRatio a b c d using OnePoint.rec with
-  | infty => simp [crossRatio_eq_infty_iff, hab, hac, hbc, hcd.symm] at h
-  | coe t =>
-    refine ⟨t, rfl, fun h0 ↦ ?_, fun h1 ↦ ?_⟩
-    · subst h0
-      exact had (crossRatio_eq_zero_iff.1 h).2.symm
-    · subst h1
-      exact hbd (crossRatio_eq_one_iff.1 h).2.symm
-
 /-- **Exchanging the first two points and the last two points leaves the cross ratio of four
 pairwise distinct points unchanged.** -/
-theorem crossRatio_swap_swap_of_ne {a b c d : OnePoint K} (hab : a ≠ b) (hac : a ≠ c)
+theorem crossRatio_swap_within_pairs_of_ne {a b c d : OnePoint K} (hab : a ≠ b) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     crossRatio b a d c = crossRatio a b c d := by
-  obtain ⟨t, ht, h0, h1⟩ := exists_crossRatio_eq_coe_of_ne hab hac had hbc hbd hcd
-  have h := crossRatio_swap_first_second ht
-  rw [crossRatio_swap_third_fourth h (sub_ne_zero.2 (Ne.symm h1)) (by simpa using h0), ht]
-  simp
+  rw [← coe_crossRatioSphere_eq_crossRatio hbd.symm had.symm hab.symm hcd.symm
+      (fun h ↦ hac (h.1.trans h.2.symm)),
+    ← coe_crossRatioSphere_eq_crossRatio hac.symm hbc.symm hab hcd
+      (fun h ↦ hbd (h.1.trans h.2.symm)),
+    crossRatioSphere_reverse]
 
 /-- **Exchanging the first pair of points with the second pair leaves the cross ratio of four
 pairwise distinct points unchanged.** -/
 theorem crossRatio_swap_pairs_of_ne {a b c d : OnePoint K} (hab : a ≠ b) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     crossRatio c d a b = crossRatio a b c d := by
-  obtain ⟨t, ht, h0, -⟩ := exists_crossRatio_eq_coe_of_ne hab hac had hbc hbd hcd
-  have h := crossRatio_swap_first_third ht h0
-  rw [crossRatio_swap_second_fourth h (inv_ne_zero h0), ht]
-  simp
+  rw [← coe_crossRatioSphere_eq_crossRatio hac had hcd hab
+      (fun h ↦ hbd (h.2.trans h.1.symm)),
+    ← coe_crossRatioSphere_eq_crossRatio hac.symm hbc.symm hab hcd
+      (fun h ↦ hbd (h.1.trans h.2.symm)),
+    crossRatioSphere_swap_within_pairs]
 
 end OnePoint
 

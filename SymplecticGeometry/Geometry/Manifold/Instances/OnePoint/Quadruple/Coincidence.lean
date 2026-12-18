@@ -26,7 +26,7 @@ ratio of distinct points nearby converges to `OnePoint.crossRatioOfPair i j`
 and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`. For the pairs that contain the last position this
 is the value of the cross ratio there, by continuity. For the other pairs the convention
 `crossRatio a b c d = ∞` for `a`, `b`, `c` not pairwise distinct gives the limit only for `{0, 1}`;
-a double transposition of the four points (`OnePoint.crossRatio_swap_swap_of_ne`,
+a double transposition of the four points (`OnePoint.crossRatio_swap_within_pairs_of_ne`,
 `OnePoint.crossRatio_swap_pairs_of_ne`) leaves the cross ratio of distinct points unchanged and
 moves the coincidence to a pair that contains the last position. So the values of
 `crossRatioOfPair` on complementary pairs agree. The compactification of the moduli space of
@@ -60,53 +60,73 @@ open scoped MatrixGroups
 
 namespace OnePoint
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+section Field
 
-variable (𝕜) in
+variable {K : Type*} [Field K]
+
+variable (K) in
 /-- The limit of the cross ratio `crossRatio (x 0) (x 1) (x 2) (x 3)` of distinct points at a
 coincidence of the points at the positions `i` and `j`, and nothing else
 (`OnePoint.tendsto_crossRatio_crossRatioOfPair`): `0` for the pairs `{0, 3}` and `{1, 2}`, `1` for
 `{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`, as well as for `i = j`. -/
-noncomputable def crossRatioOfPair (i j : Fin 4) : OnePoint 𝕜 :=
-  ![![∞, ∞, ((1 : 𝕜) : OnePoint 𝕜), ((0 : 𝕜) : OnePoint 𝕜)],
-    ![∞, ∞, ((0 : 𝕜) : OnePoint 𝕜), ((1 : 𝕜) : OnePoint 𝕜)],
-    ![((1 : 𝕜) : OnePoint 𝕜), ((0 : 𝕜) : OnePoint 𝕜), ∞, ∞],
-    ![((0 : 𝕜) : OnePoint 𝕜), ((1 : 𝕜) : OnePoint 𝕜), ∞, ∞]] i j
+noncomputable def crossRatioOfPair (i j : Fin 4) : OnePoint K :=
+  ![![∞, ∞, ((1 : K) : OnePoint K), ((0 : K) : OnePoint K)],
+    ![∞, ∞, ((0 : K) : OnePoint K), ((1 : K) : OnePoint K)],
+    ![((1 : K) : OnePoint K), ((0 : K) : OnePoint K), ∞, ∞],
+    ![((0 : K) : OnePoint K), ((1 : K) : OnePoint K), ∞, ∞]] i j
 
 /-- The values of `crossRatioOfPair`, as a table indexed by the two positions. -/
 theorem crossRatioOfPair_def (i j : Fin 4) :
-    crossRatioOfPair 𝕜 i j =
-      ![![∞, ∞, ((1 : 𝕜) : OnePoint 𝕜), ((0 : 𝕜) : OnePoint 𝕜)],
-        ![∞, ∞, ((0 : 𝕜) : OnePoint 𝕜), ((1 : 𝕜) : OnePoint 𝕜)],
-        ![((1 : 𝕜) : OnePoint 𝕜), ((0 : 𝕜) : OnePoint 𝕜), ∞, ∞],
-        ![((0 : 𝕜) : OnePoint 𝕜), ((1 : 𝕜) : OnePoint 𝕜), ∞, ∞]] i j :=
+    crossRatioOfPair K i j =
+      ![![∞, ∞, ((1 : K) : OnePoint K), ((0 : K) : OnePoint K)],
+        ![∞, ∞, ((0 : K) : OnePoint K), ((1 : K) : OnePoint K)],
+        ![((1 : K) : OnePoint K), ((0 : K) : OnePoint K), ∞, ∞],
+        ![((0 : K) : OnePoint K), ((1 : K) : OnePoint K), ∞, ∞]] i j :=
   (rfl)
 
 /-- `crossRatioOfPair` depends only on the pair of positions. -/
 theorem crossRatioOfPair_comm (i j : Fin 4) :
-    crossRatioOfPair 𝕜 i j = crossRatioOfPair 𝕜 j i := by
+    crossRatioOfPair K i j = crossRatioOfPair K j i := by
   fin_cases i <;> fin_cases j <;> rfl
 
-@[simp] theorem crossRatioOfPair_self (i : Fin 4) : crossRatioOfPair 𝕜 i i = ∞ := by
+@[simp] theorem crossRatioOfPair_self (i : Fin 4) : crossRatioOfPair K i i = ∞ := by
   fin_cases i <;> rfl
 
-@[simp] theorem crossRatioOfPair_zero_one : crossRatioOfPair 𝕜 0 1 = ∞ := (rfl)
+@[simp] theorem crossRatioOfPair_zero_one : crossRatioOfPair K 0 1 = ∞ := (rfl)
 
-@[simp] theorem crossRatioOfPair_zero_two : crossRatioOfPair 𝕜 0 2 = ((1 : 𝕜) : OnePoint 𝕜) :=
+@[simp] theorem crossRatioOfPair_one_zero : crossRatioOfPair K 1 0 = ∞ := (rfl)
+
+@[simp] theorem crossRatioOfPair_zero_two : crossRatioOfPair K 0 2 = ((1 : K) : OnePoint K) :=
   (rfl)
 
-@[simp] theorem crossRatioOfPair_one_two : crossRatioOfPair 𝕜 1 2 = ((0 : 𝕜) : OnePoint 𝕜) :=
+@[simp] theorem crossRatioOfPair_two_zero : crossRatioOfPair K 2 0 = ((1 : K) : OnePoint K) :=
   (rfl)
 
-@[simp] theorem crossRatioOfPair_zero_three : crossRatioOfPair 𝕜 0 3 = ((0 : 𝕜) : OnePoint 𝕜) :=
+@[simp] theorem crossRatioOfPair_one_two : crossRatioOfPair K 1 2 = ((0 : K) : OnePoint K) :=
   (rfl)
 
-@[simp] theorem crossRatioOfPair_one_three : crossRatioOfPair 𝕜 1 3 = ((1 : 𝕜) : OnePoint 𝕜) :=
+@[simp] theorem crossRatioOfPair_two_one : crossRatioOfPair K 2 1 = ((0 : K) : OnePoint K) :=
   (rfl)
 
-@[simp] theorem crossRatioOfPair_two_three : crossRatioOfPair 𝕜 2 3 = ∞ := (rfl)
+@[simp] theorem crossRatioOfPair_zero_three : crossRatioOfPair K 0 3 = ((0 : K) : OnePoint K) :=
+  (rfl)
 
-variable [ProperSpace 𝕜] [DecidableEq 𝕜] [IsAlgClosed 𝕜]
+@[simp] theorem crossRatioOfPair_three_zero : crossRatioOfPair K 3 0 = ((0 : K) : OnePoint K) :=
+  (rfl)
+
+@[simp] theorem crossRatioOfPair_one_three : crossRatioOfPair K 1 3 = ((1 : K) : OnePoint K) :=
+  (rfl)
+
+@[simp] theorem crossRatioOfPair_three_one : crossRatioOfPair K 3 1 = ((1 : K) : OnePoint K) :=
+  (rfl)
+
+@[simp] theorem crossRatioOfPair_two_three : crossRatioOfPair K 2 3 = ∞ := (rfl)
+
+@[simp] theorem crossRatioOfPair_three_two : crossRatioOfPair K 3 2 = ∞ := (rfl)
+
+end Field
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜] [DecidableEq 𝕜] [IsAlgClosed 𝕜]
 
 /-- **The cross ratio is continuous where its first three points are pairwise distinct**, over a
 proper algebraically closed normed field such as `ℂ`, whatever the fourth point is. -/
@@ -180,7 +200,7 @@ theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j :
   -- The two double transpositions that are used.
   have hσ₁ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
       crossRatio (x 1) (x 0) (x 3) (x 2) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
-    crossRatio_swap_swap_of_ne (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
+    crossRatio_swap_within_pairs_of_ne (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
       (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
   have hσ₂ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
       crossRatio (x 2) (x 3) (x 0) (x 1) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
