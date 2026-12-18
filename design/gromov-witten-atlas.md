@@ -428,8 +428,9 @@ and *Virtual fundamental class*.
   (virtualDim m g n β)` for `P = PUnit`; and `atlasWithBoundary`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension `virtualDim m g n β + 1`
   for `P = unitInterval`, whose boundary atlas is the disjoint union
-  (`TauCeti.ImplicitAtlas` sums) of the atlases at the two ends
-  (`boundaryAtlas_iso_sum`). Milestone line on `atlas`,
+  `TauCeti.ImplicitAtlasWithBoundary.union` of *Virtual fundamental class*
+  of the atlases at the two ends, both indexed by `Datum g n`
+  (`boundaryAtlas_iso_union`). Milestone line on `atlas`,
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
@@ -471,7 +472,7 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
 
 ## What the part uses
 
-- **Tau Ceti.** Implicit atlases, with boundary, sums, local orientability
+- **Tau Ceti.** Implicit atlases, with boundary, local orientability
   (`Topology/ImplicitAtlas/`); nodal curves by flag pairs and their
   isomorphisms (`AlgebraicGeometry/Curves/NodalGluing/`); prestable maps,
   their class, stability theorem and energy
@@ -494,9 +495,9 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
 - ***Virtual fundamental class* (part 68).** The orientation sheaves of
   manifolds and the virtual orientation sheaf with its characterizing
   isomorphisms on charts (`OrientationSheaf.lean`); the virtual
-  fundamental class and its pushforward, and its disjoint-union and
-  cobordism properties (`VirtualClass/Basic.lean`,
-  `VirtualClass/Properties.lean`).
+  fundamental class, the union of two atlases with one index set, and the
+  class's disjoint-union and cobordism properties (`VirtualClass/Basic.lean`,
+  `Union.lean`, `VirtualClass/Properties.lean`).
 
 ## Building issues
 
