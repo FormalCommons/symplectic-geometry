@@ -178,8 +178,8 @@ periodic orbits; nothing of this library but *Compatible structure space*
   `pullback`. Main theorem, part of `4CBV7`:
   `Floer.jh_exists_extension : ∀ f : (SSet.boundary n : SSet) ⟶ jh ω, ∃ g : Δ[n] ⟶ jh ω, (SSet.boundary n).ι ≫ g = f`.
   Its proof interpolates on the simplex with a cutoff that keeps the data
-  constant near the vertices, uses that the space of tame structures is
-  contractible (*Compatible structure space*) to fill in `J`, and keeps the
+  constant near the vertices, fills in `J` using contractibility of the tame
+  structures (*Compatible structure space*) and keeps the
   given data on the boundary.
 - The flow on a simplex: `Floer.simplexFlowField n : (Fin n → ℝ) → (Fin n → ℝ)`,
   $x\mapsto(-\pi\sin(\pi x_i))_i$, with `simplexFlowField_eq_zero_iff`
@@ -281,8 +281,9 @@ file states its own data in the same shape.
   isomorphisms use it), `Floer.Trajectory.Iso` (isomorphisms of domains
   fixing $x^\pm$ with $w'\circ\iota=w$), `Floer.Trajectory.IsStable`
   (finite automorphism group), and
-  `Floer.Trajectory.isStable_iff_forall_trivial` (stable exactly when every
-  trivial component has at least three special points), which the plan
+  `Floer.Trajectory.isStable_iff_forall_trivial` (stability holds iff each
+  component on which the data are trivial carries three or more special
+  points), which the plan
   proves in `4YYDM`.
 - `Floer.trajectoryModuli σ p q : Type`, the isomorphism classes of stable
   trajectories (a `Quotient` of `{x // x.IsStable}` by `Iso`). Its topology
@@ -458,8 +459,8 @@ diagrams*.
 - `Floer.trajectoryModuli.compactSpace` (instance), from the previous
   theorem and second countability (`Hausdorff.lean`), which make
   sequential compactness enough.
-- `Floer.finite_setOf_nonempty_action_le`: for each $A$ there are finitely
-  many $q$ with $a(q)\le A$ and a nonempty space. It follows from
+- `Floer.finite_setOf_nonempty_action_le`: only finitely many $q$ of
+  action at most a given bound have a nonempty space. It follows from
   `exists_subseq_eq_tendsto`: infinitely many such $q$ would give a sequence
   of trajectories with pairwise distinct $q_\nu$ and no subsequence with
   constant $q_\nu$. The energy bound alone does not give it, since the
