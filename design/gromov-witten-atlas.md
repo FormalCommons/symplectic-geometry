@@ -497,7 +497,7 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
   isomorphisms on charts (`OrientationSheaf.lean`); the virtual
   fundamental class, the union of two atlases with one index set, and the
   class's disjoint-union and cobordism properties (`VirtualClass/Basic.lean`,
-  `Union.lean`, `VirtualClass/Properties.lean`).
+  `Topology/ImplicitAtlas/Union.lean`, `VirtualClass/Properties.lean`).
 
 ## Building issues
 
@@ -525,7 +525,9 @@ In order; each names what it waits for.
    hypothesis.
 9. `Stabilization.lean`. Waits for 3 and 7.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas`, `atlasWithBoundary`,
-    local orientability and the trivialization. Waits for 7, 8 and 9.
+    local orientability and the trivialization. Waits for 7, 8, 9 and
+    `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
+    (#17430), for the boundary atlas of `atlasWithBoundary`.
 11. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
     `gromovWittenClass_eq`. Waits for 5, 10 and
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
