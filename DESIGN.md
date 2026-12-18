@@ -4343,8 +4343,8 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 - **Builds on:** Mathlib and Tau Ceti only. Neither has these spaces; Tau
   Ceti's `AlgebraicGeometry/Curves/` treats nodal curves algebraically and
   is checked by the design file before it defines anything.
-- **Milestones:** none; the genus-zero spaces are shared by *Floer
-  trajectories* and *Gromov–Witten atlas*.
+- **Milestones:** none; the genus-zero spaces are used by *Floer
+  trajectories*.
 
 ### 73. Floer trajectories (needs `design/floer-trajectories.md`)
 
@@ -4378,14 +4378,14 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 ### 74. Gromov–Witten atlas (needs `design/gromov-witten-atlas.md`)
 
 - **Files:** under `Geometry/Symplectic/StableMap/`: `Basic.lean` (stable
-  maps of type $(g,n)$ in a class $\beta$ with the Gromov topology, and
-  transversality to a codimension-two divisor), `Thickening.lean` (the
-  thickening data $A^{\rm GW}$ and the thickened moduli spaces with their
-  regular loci) and `ImplicitAtlas.lean` (the implicit atlas, its
+  maps of type $(g,n)$ in a class $\beta$, and transversality to a
+  codimension-two divisor), `Thickening.lean` (the thickening data
+  $A^{\rm GW}$, the thickened moduli spaces with their regular loci, and
+  the Gromov topology) and `ImplicitAtlas.lean` (the implicit atlas, its
   dimension and canonical orientation, and the independence of $J$ of the
   Gromov–Witten classes).
-- **Builds on:** *Virtual fundamental class*, *Stable curves*; the merged
-  *Energy of pseudoholomorphic curves* and Tau Ceti's
+- **Builds on:** *Virtual fundamental class*; the merged *Energy of
+  pseudoholomorphic curves* and Tau Ceti's
   `Geometry/Symplectic/JHolomorphic/`. `Basic.lean` can start at once.
 - **Milestones:** *Thickened moduli spaces of stable maps*, *Implicit
   atlas on the space of stable maps*.
@@ -4491,7 +4491,7 @@ behind.
 | 2 | *Symplectic sums* | *Almost complex spheres* (only for `Pointwise.lean`); the other files can start at once |
 | 2 | *Stein and Weinstein structures* | *Asymptotically holomorphic sections* (only for `Complement/`), *Lefschetz pencils* (only its merged files, for `Complement/`); the other files can start at once |
 | 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `OrientationSheaf.lean` and `VirtualCohomology.lean`, and the enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only `IntervalDiagram/Product.lean`, for `VirtualComplex/Prod.lean`) |
-| 2 | *Gromov–Witten atlas* | *Virtual fundamental class*, *Stable curves*; `Basic.lean` can start at once |
+| 2 | *Gromov–Witten atlas* | *Virtual fundamental class*; `Basic.lean` can start at once |
 | 3 | *First Chern number* | *Symplectic vector bundles*, the symplectic-loop issues of *Maslov index* |
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
 | 3 | *Coupling forms* | *Symplectic fibrations*, *Parallel transport*, *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`), *Compatible symplectic forms* (only `Thurston.lean`, for `SimplyConnected.lean`); in `Curvature.lean`, the curvature identity and the local curvature formula wait only for *Symplectic fibrations* and *Parallel transport* (`Curvature.lean`), and the equivalence, in `HamiltonianHolonomy.lean`, also waits for `Holonomy.lean` and *Flux homomorphism* (`Family.lean`) |
