@@ -3081,7 +3081,9 @@ Palais1960.
   `SymplecticGeometry.StableMap.CompactnessHypothesis`, for the moduli
   space of one structure and for that of a path of structures. The
   thickened spaces with a nonempty index set are Hausdorff by their
-  definition, and need no hypothesis.
+  definition, since their topology is induced by an injective map into a
+  product of the Hausdorff parameter space with Hausdorff spaces, and need
+  no hypothesis.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370.
 - **Issue:** #17340.

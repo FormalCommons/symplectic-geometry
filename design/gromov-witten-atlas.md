@@ -43,12 +43,30 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
   once for families avoids proving each step twice.
 - **Domain curves.** A nodal curve is Tau Ceti's presentation by flag
   pairs: finitely many compact connected Riemann surfaces `C i : Type`,
-  `d : TauCeti.NodalGluing.FlagPairData ι Flag C`, and ordered marks
-  `m : TauCeti.NodalGluing.Marking d (Fin n ⊕ L)`. Its arithmetic genus is
-  that of the dual graph with the genera `TauCeti.surfaceGenus (C i)`, and
-  isomorphisms are `TauCeti.NodalGluing.Iso`, exactly as in Tau Ceti's
-  `TauCeti.effectiveClasses` (`Geometry/Symplectic/Manifold/PrestableMap/StableClasses.lean`),
-  whose existential this part bundles into a structure.
+  `d : TauCeti.NodalGluing.FlagPairData ι Flag C`, and marks
+  `m : TauCeti.NodalGluing.Marking d (N ⊕ R)`, ordered ones labelled by
+  `N` and auxiliary ones by `R`. Bundled, this is Tau Ceti's
+  `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ N R`, whose arrows are
+  the mark-preserving isomorphisms `TauCeti.NodalGluing.AuxiliaryIso`
+  (the groupoid `unorderedAuxiliaryIsomorphismGroupoid`,
+  `AlgebraicGeometry/Curves/NodalGluing/AuxiliaryMarks.lean`). Its
+  arithmetic genus is that of the dual graph with the genera
+  `TauCeti.surfaceGenus (C i)`. Stable maps have `N = Fin n` and
+  `R = Empty`, as in Tau Ceti's `TauCeti.effectiveClasses`
+  (`Geometry/Symplectic/Manifold/PrestableMap/StableClasses.lean`), whose
+  existential this part bundles into a structure.
+- **Isomorphisms of maps.** Maps from marked curves to `M`, with the
+  isomorphisms of curves that intertwine them, are the category of
+  elements `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ N R M).Elements` of
+  Tau Ceti's `NodalGluing/MapGroupoid.lean`. Its arrows are built by
+  `AuxiliaryMarkedCurve.mapHomMk`, and the automorphism group of an object
+  is the isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of
+  the map (`AuxiliaryMarkedCurve.autMulEquivIsotropy`). This part defines
+  no isomorphisms of its own: those of stable maps are these arrows, and
+  those of thickened maps are the arrows of Tau Ceti's
+  `AuxiliaryMarkedCurve.partitionedAuxiliaryIsomorphismGroupoid`
+  (`NodalGluing/PartitionedAuxiliaryMarks.lean`), which permute the
+  auxiliary marks only within each colour.
 - **Maps.** A $J$-holomorphic map of type $(g,n)$ is Tau Ceti's
   `TauCeti.IsPrestableMap J d u`: smooth and pseudoholomorphic on every
   component, equal at the two points of each node. Its automorphisms are
@@ -125,17 +143,21 @@ the cobordism argument for the independence of $J$.
 ### Topologies
 
 - **Thickened spaces, $I\ne\varnothing$.** A point of
-  $\overline{\mathcal M}_I$ is determined by the image of its domain in
+  $\overline{\mathcal M}_I$ is determined by its parameter $p$, the image
+  of its domain in
   $M\times\prod_{\alpha\in I}\overline{\mathcal C}_\alpha$ under
-  $(u,(\phi_\alpha))$ and by $(e_\alpha)$: the image is a fibre of the
+  $(u,(\phi_\alpha))$, and $(e_\alpha)$: the image is a fibre of the
   charts, which fixes the curve, and $u$ is the first coordinate. The
-  topology is the one induced by this injective map into
-  `TopologicalSpace.Compacts (M × ∀ α : I, 𝒞 α) × E_I`, with Mathlib's
+  parameter is needed: a constant map can be $J_p$-holomorphic for every
+  $p$ with the same image and the same $e$, so without it the map is not
+  injective once `P` has two points. The topology is the one induced by
+  this injective map into
+  `P × TopologicalSpace.Compacts (M × ∀ α : I, 𝒞 α) × E_I`, with Mathlib's
   Vietoris topology (`Topology/Sets/VietorisTopology.lean`), which agrees
   with the Hausdorff distance on a compact metric space
   (`Topology/UniformSpace/Closeds.lean`). This is Pardon's footnote to
-  Definition 9.2.4 without a choice of metric, and it makes these spaces
-  Hausdorff at once.
+  Definition 9.2.4 without a choice of metric, extended to families by the
+  factor `P`; with `P` Hausdorff, it makes these spaces Hausdorff at once.
 - **The moduli space, $I=\varnothing$.** Pardon defines the Gromov topology
   by a neighbourhood base: add marked points that kill the automorphisms,
   and take the maps whose graphs in $M\times\overline{\mathcal C}_{g,n+\ell}$
@@ -199,23 +221,24 @@ and the declarations about it and about thickenings under
 
 Stable maps and divisors. Imports Tau Ceti only; can start at once.
 
-- `StableMap Jfam g n β`: a structure bundling a parameter `p : P`, the
-  nodal curve (components, flag pairs, ordered marks, as in
-  `TauCeti.effectiveClasses`), a map `u` with
+- `StableMap Jfam g n β`: a structure bundling a parameter `p : P` and an
+  object of `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements`
+  (a marked nodal curve with a map `u`), with the conditions of
+  `TauCeti.effectiveClasses` on the components and the glued curve,
   `TauCeti.IsPrestableMap (Jfam p) d u`, arithmetic genus `g`, finite
   isotropy, and `TauCeti.normalizationClass = β`. API: `p`, `u`,
   `genus_eq`, `finite_isotropy`, `class_eq`.
-- `StableMap.Iso`: isomorphisms (same parameter, a
-  `TauCeti.NodalGluing.Iso` preserving marks and intertwining the maps),
-  with `refl`, `symm`, `trans`; the setoid `StableMap.isoSetoid`.
-- `moduli Jfam g n β := Quotient isoSetoid`, the set
+- The groupoid of stable maps: an arrow is an arrow of the map groupoid
+  between stable maps with the same parameter.
+- `moduli Jfam g n β`, the quotient of the stable maps by
+  `CategoryTheory.isIsomorphicSetoid` of that groupoid, the set
   $\overline{\mathcal M}^\beta_{g,n}$; `moduli.param` to `P`;
   `moduli.eval : moduli → (Fin n → M)`, the values at the marks.
   Milestone line: *Thickened moduli spaces of stable maps* (`Q40JG`,
   `KS994@1`), the moduli space of stable maps.
 - `Divisor`, `IsTransverse`, with `transversePoints u D` finite
   (`finite_transversePoints`, from compactness and transversality),
-  invariance under isomorphisms (`Iso.isTransverse_iff`), and the
+  invariance under arrows of the map groupoid, and the
   milestone line for the transversality part.
 
 ### `Linearization.lean`
@@ -256,8 +279,12 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   for $A^{\rm GW}$.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3, with `e α`, `φ α`, transversality with exactly
-  `r α` points, the marks condition on `φ α`, and the thickened equation;
-  its isomorphisms; `thickened Jfam g n β I`, the classes with finite
+  `r α` points, the marks condition on `φ α`, and the thickened equation.
+  Its curve has the auxiliary labels `Σ α : I, Fin (r α)`, coloured by
+  `Sigma.fst`; its isomorphisms are the arrows of
+  `partitionedAuxiliaryIsomorphismGroupoid Sigma.fst` between thickened
+  maps with the same parameter and the same `e` that intertwine the maps
+  and the `φ α`. `thickened Jfam g n β I`, the classes with finite
   automorphism group, with the topology of *Topologies*
   (`isEmbedding_graph`, `t2Space_thickened` for `I ≠ ∅`) and
   `thickenedEmptyEquiv : thickened ∅ ≃ moduli`; the Gromov topology on
@@ -414,11 +441,12 @@ In order; each names what it waits for.
    cokernel statements. Waits for 2; may be split again if Tau Ceti lacks
    elliptic regularity on closed Riemann surfaces.
 4. `Thickening.lean`: `DomainChart`, `Datum`, thickened maps and spaces
-   with their topology, actions, Kuranishi and footprint maps. Waits for 1
-   and the chart issue of *Stable curves*. *Floer trajectories* waits for
+   with their topology, actions, Kuranishi and footprint maps. Waits for 2,
+   for `delbar`, and the chart issue of *Stable curves*. *Floer trajectories* waits for
    this issue and the next.
 5. `Thickening.lean`: the regular locus. Waits for 2 and 4.
-6. `Gromov.lean`. Waits for 4, and for `OrientationSheaf.lean` of
+6. `Gromov.lean`. Waits for 5, for the regular loci of the gluing
+   hypothesis, and for `OrientationSheaf.lean` of
    *Virtual fundamental class* for the orientation part of the gluing
    hypothesis.
 7. `Stabilization.lean`. Waits for 3 and 5.
