@@ -24,15 +24,16 @@
 // - the export has that revision of the statement;
 // - the statement's current text is the text of that revision. (The texts
 //   are compared, not the revision numbers: a new title or new metadata
-//   makes a new revision with the same text.)
+//   makes a new revision with the same text. Only the statement's own text
+//   is compared: an item that it includes is not followed.)
 //
 // A mark that names this repository and does not hold is refused, with a
 // warning in the workflow's log that gives the item's tag and the reason,
 // unless an issue lists that very release already. Nothing else happens to
 // it: the people who keep the plan correct it there.
 //
-// The script opens one issue for the marks that are new, with one line for
-// each:
+// The script opens an issue for the marks that are new, with one line for
+// each, and further issues when they are more than MAX_LINES:
 //
 //     - `ITEM`: `title` (statement `STATEMENT@REVISION`)
 //
@@ -374,7 +375,8 @@ async function main(argv) {
   const at = argv.indexOf('--issues');
   const issuesFile = at >= 0 ? argv[at + 1] : null;
   if (issuesFile) args.splice(args.indexOf(issuesFile), 1);
-  if (args.length !== 1 || (at >= 0 && !issuesFile)) {
+  const unknown = argv.some(a => a.startsWith('--') && a !== '--dry-run' && a !== '--issues');
+  if (args.length !== 1 || (at >= 0 && !issuesFile) || unknown) {
     console.error('usage: node .github/atlas-intake.mjs EXPORT_DIR [--dry-run] [--issues FILE] | --self-test');
     return 2;
   }

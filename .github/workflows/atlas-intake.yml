@@ -4,7 +4,7 @@ name: atlas-intake
 # (AGENTS.md). A person releases an item of it for formalization
 # by a mark in the item's metadata, which names a revision of the item's
 # statement and the repository to formalize it in. Once an hour, this reads
-# the collection's export and opens one issue for the items that are
+# the collection's export and opens an issue for the items that are
 # released for this repository and have no issue yet.
 # .github/atlas-intake.mjs says which marks it takes, how it knows what has
 # an issue, and what the issue says. How the library is built from such an
