@@ -38,9 +38,9 @@ namespace IsManifoldBoundaryPair
 
 variable {X : Type*} [TopologicalSpace X] {Y B : Set X} {n : ℤ}
 
-/-- **The boundary of a manifold with boundary is a manifold without boundary.** If `(Y, B)` is a
-topological manifold with boundary of dimension `n`, then `B` is a topological manifold of
-dimension `n - 1` with empty boundary. -/
+/-- **The boundary of a manifold with boundary is a manifold without boundary.** If `Y` is an
+`n`-dimensional topological manifold whose boundary is `B`, then `B` is an `(n - 1)`-dimensional
+topological manifold whose boundary is empty. -/
 theorem isManifoldBoundaryPair_boundary (h : IsManifoldBoundaryPair Y B n) :
     IsManifoldBoundaryPair B ∅ (n - 1) := by
   refine isManifoldBoundaryPair_iff.2 ⟨empty_subset _, fun y hy ↦ Or.inl ?_⟩
