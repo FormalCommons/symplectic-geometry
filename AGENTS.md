@@ -537,7 +537,9 @@ the docstring says how, in a sentence.
 None of this lets a milestone be weaker than the plan's statement, in the
 weaker of its readings, or differ from it other than by being more general
 or by a convention that `ERRATA.md` records. That needs an entry of kind
-`error`, as the section above says.
+`error`, as the section above says. Where the mark of a released item has a
+`note`, the plan's statement is here the released one within the limits of
+the note: the part that the note leaves out needs no entry.
 
 ## Reviewing
 
@@ -559,7 +561,8 @@ code, by the rules above:
   with their API, and its supporting lemmas are public and placed by topic.
 - It fits the design (`DESIGN.md`, and the part's file under `design/`): the
   files, the definitions and the names it gives.
-- A milestone's statement matches the plan, is more general, or differs
+- A milestone's statement matches the plan, within the limits of its
+  release where the item's mark has a `note`, is more general, or differs
   only by a convention that an entry of `ERRATA.md` records. If it is
   otherwise weaker or different, the pull request adds an entry of kind
   `error` to `ERRATA.md`. Check
