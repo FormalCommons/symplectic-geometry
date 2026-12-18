@@ -13,10 +13,17 @@ covers four items of #17329:
 The items cite Pardon [Pardon2016], Definitions 10.1.1–10.3.2, Pardon
 [Pardon2019], Definition 2.23, Lemma 2.26, Theorem 2.27 and §2.10, and
 Bourgeois–Eliashberg–Hofer–Wysocki–Zehnder
-[BourgeoisEliashbergHoferWysockiZehnder2003], Theorems 10.1 and 10.2. This
-design compares the milestones with the plan's statements only: none of
-the three sources was read for it, so their keys are under **Sources not
-read** in the section `## Items of the plan` of `ERRATA.md`.
+[BourgeoisEliashbergHoferWysockiZehnder2003], Theorems 10.1 and 10.2. The
+milestones below were compared with these results, read in arXiv
+1309.2370v6 (Pardon2016, §10.1–10.3), arXiv 1508.03873v4 (Pardon2019,
+Definition 2.23 to Theorem 2.27) and arXiv math/0308183, the journal's
+typesetting (BEHWZ, §10). None says less than its source. Pardon works on
+any closed $M$, as this design does. His trajectories run the other way
+in $s$, and he fixes no sign of $X_H$ or of the action; the design follows
+the plan's conventions. Lemma 2.26 of Pardon2019 claims Hausdorffness
+alone, which `F4NH9` contains. The compactness theorems of BEHWZ and
+Pardon2019 give compact moduli spaces and finitely many nonempty types
+below an energy bound, which `Compactness.lean` states.
 
 All Tau Ceti declarations named below were checked against the pinned
 Tau Ceti `ee9a02b7a01f` and its Mathlib. Paths of Tau Ceti files are
@@ -27,11 +34,12 @@ declarations are in the namespace `SymplecticGeometry.Floer`.
 Throughout, `M` is a closed symplectic manifold: a compact boundaryless
 manifold modelled on `I : ModelWithCorners ℝ E E`, `[FiniteDimensional ℝ E]`,
 `[T2Space M]`, with `ω : TauCeti.SmoothTwoForm I M` and `hω : ω.IsSymplectic`.
-`M` is path-connected where a statement needs the torsor structure of caps
-(as Tau Ceti's `CappedOrbit.action_vadd` does); the issues add
-`[PathConnectedSpace M]` only there. The plan does not assume $M$
-connected, so this is recorded as a `difference` in `ERRATA.md`
-(*Capped orbits of Floer trajectories only on a connected manifold*). The dimension of `M` is `2n`, with
+`M` need not be connected: the disc classes of `Orbit.lean` form a torsor
+under all spherical classes for every closed `M`, and the action and the
+grading are defined there without connectedness. Only the map onto Tau
+Ceti's `CappedOrbit` with its translations, whose `VAdd` instance Tau Ceti
+gives only on a path-connected space (`Floer/Cap/Orbit.lean`), takes
+`[PathConnectedSpace M]`. The dimension of `M` is `2n`, with
 `n = finrank ℝ E / 2`.
 
 ## Signs: the plan against Tau Ceti
@@ -116,6 +124,36 @@ window:
   of area at least a fixed quantum; Gromov's graph construction
   (`Floer/Graph/Manifold.lean`, `TauCeti.SmoothTwoForm.floerGraphAlmostComplex`)
   and removable singularities (`Floer/RemovableSingularity/`).
+- **Bubble trees** (`Floer/Rescaling/Tree.lean`, `Floer/Rescaling/Concentration.lean`,
+  `Floer/Compactness/Attachment.lean`, `Neck.lean`, `Sphere.lean`): at a
+  point where the energy of Floer solutions concentrates, a subsequence
+  carries a finite tree of rescaling levels, each a $J_0$-holomorphic sphere
+  for the structure frozen at that point
+  (`TauCeti.SmoothTwoForm.IsBubbleLevel`, `IsBubbleTree`,
+  `IsNondegenerate.exists_pos_forall_exists_isBubbleTree` and
+  `IsNondegenerate.exists_pos_forall_exists_isBubbleTree_of_tendsto_setIntegral_ball`);
+  bubbles for data depending on a parameter, with quanta chosen before the
+  sequence (the `_parametric` theorems of `Concentration.lean`); no energy
+  in the necks and attachment of a bubble at its bubbling point
+  (`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt`,
+  `IsNondegenerate.exists_pos_forall_tendsto_setIntegral_annulus`); and
+  finite-area planes closed up to smooth spheres
+  (`IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint`).
+- **Nodal curves and stability** (`AlgebraicGeometry/Curves/NodalGluing/`,
+  `Geometry/Symplectic/Manifold/PrestableMap/Stability.lean`): nodal curves
+  glued at flag pairs, `TauCeti.NodalGluing.FlagPairData` with `GluedCurve`
+  and marks `Marking` with their special points `Marking.specialPoints`;
+  isomorphisms that fix ordered marks and permute auxiliary ones,
+  `AuxiliaryIso`, `AuxiliaryAut` and `AuxiliaryAut.auxiliaryPerm`, and the
+  colour-preserving ones, `AuxiliaryIso.PreservesColors` and
+  `AuxiliaryAut.partitioned` with `blockPerm`
+  (`PartitionedAuxiliaryMarks.lean`); the isotropy group of a map from such
+  a curve, `AuxiliaryAut.isotropy` (`MapGroupoid.lean`), with
+  `AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`,
+  `finite_fixingSubgroup_of_finite_isotropy` and
+  `two_lt_encard_specialPoints_of_finite_isotropy`; and the stability
+  theorem for prestable maps, `TauCeti.IsPrestableMap.finite_isotropy_iff`.
+  *Stable curves* bundles the genus-zero case as `StableCurve.TreeCurve`.
 - **Breaking** (`Floer/Breaking/Manifold.lean`,
   `Floer/Trajectory/Compactness/Breaking.lean`, `BrokenLimit.lean`,
   `JunctionOrbit.lean`, `Convergence.lean`): translates along a neck
@@ -136,12 +174,15 @@ window:
 
 Missing, and built here: the families of data over simplices; the plan's
 capped orbits with the full group $\pi$ (Tau Ceti's `CappedOrbit` divides
-caps by the kernel of area and $c_1$, a quotient of the plan's); nodal
-domains with trees of spheres; trajectories over a broken flow line on a
-simplex, with $s$-dependent data along each level; their thickenings; the
-Gromov topology; and the compactness theorem with sphere bubbling for a
-general closed $M$ (Tau Ceti has the broken limit only for weakly exact
-$\omega$, and bubbles only as planes at single points).
+caps by the kernel of area and $c_1$, a quotient of the plan's); the
+cylinders of a trajectory's domain with their coordinates, on top of Tau
+Ceti's nodal curves; trajectories over a broken flow line on a simplex,
+with $s$-dependent data along each level; their thickenings; the Gromov
+topology; and the compactness theorem for a general closed $M$. Tau Ceti
+has the broken limit only for weakly exact $\omega$, and its bubble tree
+does not record ghost levels, the absence of energy in the necks between
+levels, or the attachment of each level, nor does it assemble the tree
+into a nodal domain or follow data that vary along a broken flow line.
 
 ## Files
 
@@ -202,17 +243,32 @@ extension theorem; one for the flow and the cube.
 
 Imports Tau Ceti's `Floer/Cap/Orbit.lean`, `Floer/Cap/ConstantOrbit.lean`
 and `Geometry/Symplectic/Hamiltonian/PeriodicOrbit.lean`. It defines no
-second action or grading: both go through Tau Ceti's `CappedOrbit`.
+second action or grading of a cap: both are read off Tau Ceti's
+`CappedOrbit` of a raw cap.
 
-- `Floer.DiscClass x`, for `x : contractiblePeriodicSolutions X 1`: the raw
-  caps of `orbitLoop x` modulo gluing spheres in the kernel of the Hurewicz
-  map `hurewiczIntHom M (x 0) 1`, as an
-  `AddAction.orbitRel.Quotient` like Tau Ceti's `SphericalCapClass`. It is
-  an `AddTorsor` under `sphericalClasses M 1` on a path-connected `M`
-  (instance), with the translation of the plan: `h +ᵥ x̄` is $\bar x-h$.
-  `Floer.DiscClass.toSphericalCapClass` is the projection, with
-  `toSphericalCapClass_vadd` (the translation by the class of `h` in
-  `SphericalPeriodGroup`).
+- `Floer.DiscClass x`, for `x : contractiblePeriodicSolutions X 1`: the
+  pairs `(D, h)` of a raw cap `D : RawCap (orbitLoop x)` and a spherical
+  class `h : sphericalClasses M 1`, modulo the diagonal action of
+  `Additive (π_ 2 M (x 0))` by `a • (D, h) = (a +ᵥ D, h - hurewiczIntHom M (x 0) 1 a)`,
+  as an `AddAction.orbitRel.Quotient` like Tau Ceti's `SphericalCapClass`.
+  The pair stands for the plan's disc class $D-h$: gluing `a` to `D` with
+  the orientation of the cap subtracts its class, as
+  `RawCap.conleyZehnderIndex_vadd` and `SphericalCapClass.action_vadd`
+  show. Here `sphericalClasses M 1` is the plan's $\pi$, the classes
+  generated by the Hurewicz images at all base points, so the construction
+  is the torsor induced from the raw caps along the Hurewicz map at `x 0`,
+  and needs no connectedness. API: `DiscClass.mk D` (the class of `(D, 0)`),
+  the `AddTorsor (sphericalClasses M 1)` instance with the plan's
+  translation, `h +ᵥ ⟦(D, h')⟧ = ⟦(D, h' + h)⟧`, that is $\bar x-h$
+  (`vadd_mk'`), free because Tau Ceti's raw caps are a torsor under
+  $\pi_2(M,x(0))$, and nonempty for a contractible `x`;
+  `DiscClass.mk_vadd` (`mk (a +ᵥ D) = hurewiczIntHom M (x 0) 1 a +ᵥ mk D`)
+  and `DiscClass.exists_vadd_mk` (every class is `h +ᵥ mk D`). On a
+  path-connected `M`, `Floer.DiscClass.toOrbitCapClass : DiscClass x → OrbitCapClass ω c x`
+  sends `⟦(D, h)⟧` to Tau Ceti's translation of the class of `D` by minus
+  the class of `h` in `SphericalPeriodGroup`, with
+  `toOrbitCapClass_vadd`; this is the only place where the part assumes
+  `[PathConnectedSpace M]`.
 - `Floer.DiscCappedOrbit H := Σ x : contractiblePeriodicSolutions X 1, DiscClass x`
   for `X t` the plan's $X_{H_t}$, that is
   `ω.hamiltonianVectorField (-H t)`. The `AddAction (sphericalClasses M 1)` instance acts on the
@@ -220,16 +276,17 @@ second action or grading: both go through Tau Ceti's `CappedOrbit`.
   `Floer.DiscCappedOrbit.vadd_eq_self_iff : h +ᵥ p = p ↔ h = 0`. The name
   differs from Tau Ceti's `CappedOrbit` in its last component, so that a
   file that opens both namespaces stays unambiguous.
-- `Floer.DiscCappedOrbit.toTauCeti : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`,
-  with `c` the first Chern number on spherical classes, and
-  `toTauCeti_vadd` (the translation of the plan's `h` is Tau Ceti's
-  translation by minus its class).
-- `Floer.DiscCappedOrbit.action p := -(toTauCeti p).action (Ham := -H)`, with
-  `action_def`, `action_vadd : action (h +ᵥ p) = action p + ω h` (from
-  `TauCeti.Floer.CappedOrbit.action_vadd`) and
-  `action_mk_disc` (on the class of a smooth cap, the plan's formula).
-- `Floer.DiscCappedOrbit.grading p := n - (toTauCeti p).grading`, with
-  `grading_def`, `grading_vadd : grading (h +ᵥ p) = grading p + 2 * c h`, and
+- `Floer.DiscCappedOrbit.action`: on `⟨x, ⟦(D, h)⟧⟩` it is
+  `-(Tau Ceti's CappedOrbit.action (Ham := -H) of ⟨x, class of D⟩) + ω h`,
+  well defined by Tau Ceti's `RawCap.action_vadd`, which holds on any
+  `M`; with `action_def` (on representatives), `action_vadd :
+  action (h +ᵥ p) = action p + ω h` and `action_mk_disc` (on the class of a
+  smooth cap, the plan's formula).
+- `Floer.DiscCappedOrbit.grading`: on `⟨x, ⟦(D, h)⟧⟩` it is
+  `n - (Tau Ceti's CappedOrbit.grading of ⟨x, class of D⟩) + 2 * c h`,
+  well defined by `RawCap.conleyZehnderIndex_vadd`, with `c` the first
+  Chern number on spherical classes; with `grading_def`,
+  `grading_vadd : grading (h +ᵥ p) = grading p + 2 * c h`, and
   the normalization `Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
   for a Morse function $f$ there is $\varepsilon_0>0$ such that for
   $0<\varepsilon\le\varepsilon_0$ every orbit of $\varepsilon f$ is constant
@@ -241,6 +298,12 @@ second action or grading: both go through Tau Ceti's `CappedOrbit`.
 - `Floer.DiscCappedOrbit.finite_quotient`: for nondegenerate $H$ there are
   finitely many orbits of $\pi$ on `DiscCappedOrbit H`, from Tau Ceti's
   `finite_contractiblePeriodicSolutions_hamiltonianVectorField`.
+- On a path-connected `M`, `Floer.DiscCappedOrbit.toTauCeti : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`
+  (through `DiscClass.toOrbitCapClass`), with `toTauCeti_vadd` (the
+  translation of the plan's `h` is Tau Ceti's translation by minus its
+  class), `action_eq_neg_action_toTauCeti` and
+  `grading_eq_sub_grading_toTauCeti`, which tie the two definitions above
+  to Tau Ceti's on the capped orbits that Tau Ceti has.
 
 Together with `Simplex.lean` this gives the *orbits* clause of `4CBV7`: the
 generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
@@ -258,17 +321,20 @@ $\Gamma_\alpha$ and the whole curve $\overline{\mathcal C}_{0,2+r}$ as base,
 none of which the closed-curve data of `Thickening.lean` there give, so this
 file states its own data in the same shape.
 
-- `Floer.TrajectoryDomain`: a nodal genus-zero curve with two marked points,
-  given combinatorially: a number `k ≥ 1` of cylinders `ℝ × AddCircle 1`
-  in a chain, and a finite forest of spheres (`OnePoint ℂ`) attached to the
-  cylinders and to each other at points that are pairwise distinct on each
-  component. API: the components, the special points of each component
-  (`specialPoints`), the punctured domain $C^\circ$ as a type with its
-  topology, and the coordinates $(s,t)$ on each cylinder, extended to the
-  trees by their value at the root, as in `4YYDM`. The issue checks
-  *Stable curves* and Tau Ceti's `Floer/SphereTree.lean` (whose
-  `parent`, `node` and `root` are this forest's shape) before it defines
-  the forest, and reuses what fits.
+- `Floer.TrajectoryDomain`: a nodal genus-zero curve with the two marks
+  $x^-$, $x^+$, built on Tau Ceti's nodal curves and not from scratch: a
+  `StableCurve.TreeCurve (Fin 2)` of *Stable curves* (Tau Ceti's
+  `FlagPairData` with every component `OnePoint ℂ`, a `Marking` by
+  `Fin 2`, and a tree as dual graph; stability is not asked), together
+  with the condition that on each component of the path from $x^-$ to
+  $x^+$ the special point toward $x^-$ is `0` and the one toward $x^+$ is
+  `∞` (`TreeCurve.pointToward`). These components are the cylinders,
+  with $(s,t)$ given by $z=e^{2\pi(s+it)}$; the others form the trees of
+  spheres. API: `TrajectoryDomain.cylinders` (the path, in its order), the
+  special points (Tau Ceti's `Marking.specialPoints`), the punctured
+  domain $C^\circ$ as an open subset of Tau Ceti's `GluedCurve`, and the
+  coordinates $(s,t)$ on each cylinder, extended to the trees by their
+  value at the root, as in `4YYDM`.
 - `Floer.Trajectory σ p q`, for `σ : JHSimplex ω n`, `p : DiscCappedOrbit (σ.vertexH 0)`
   and `q : DiscCappedOrbit (σ.vertexH n)`: a domain, a broken flow line `ℓ` on
   the simplex with one level per cylinder, a smooth map `u` on the domain
@@ -278,29 +344,44 @@ file states its own data in the same shape.
   of the cylinders running from $q$ to $p$, and the disc classes glued
   along the chain (through `DiscClass`). API: `Floer.Trajectory.map w`
   (the map to $X=M\times S^1\times\Delta^n$ of `4YYDM`, defined here since
-  isomorphisms use it), `Floer.Trajectory.Iso` (isomorphisms of domains
-  fixing $x^\pm$ with $w'\circ\iota=w$), `Floer.Trajectory.IsStable`
-  (finite automorphism group), and
-  `Floer.Trajectory.isStable_iff_forall_trivial` (stability holds iff each
-  component on which the data are trivial carries three or more special
-  points), which the plan
-  proves in `4YYDM`.
+  isomorphisms use it), `Floer.Trajectory.Iso` (a Tau Ceti
+  `NodalGluing.AuxiliaryIso` of the domains, with `x^±` as ordered marks and
+  no auxiliary ones, such that $w'\circ\iota=w$; on a cylinder it is then a
+  translation in $s$, carried along by $\ell_i$), `Floer.Trajectory.IsStable`
+  (finiteness of Tau Ceti's isotropy group `AuxiliaryAut.isotropy` of $w$),
+  and `Floer.Trajectory.isStable_iff_forall_trivial` (stability holds iff
+  each component on which the data are trivial carries three or more
+  special points), which the plan proves in `4YYDM`. Its proof is Tau
+  Ceti's assembly: `AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`
+  for one direction, `finite_fixingSubgroup_of_finite_isotropy` and
+  `two_lt_encard_specialPoints_of_finite_isotropy` for the other. On a
+  sphere where $u$ is not constant the componentwise input is Tau Ceti's
+  `finite_setOf_comp_eq_of_isPseudoholomorphic`; on a cylinder it is
+  proved here: the only translations commuting with $w$ are the
+  identity, unless $u$ is an orbit constant in $s$ and $\ell_i$ is
+  constant.
+  `IsPrestableMap.finite_isotropy_iff` itself does not apply, since the
+  cylinders are not holomorphic for a fixed structure on $M$.
 - `Floer.trajectoryModuli σ p q : Type`, the isomorphism classes of stable
   trajectories (a `Quotient` of `{x // x.IsStable}` by `Iso`). Its topology
   is the Gromov topology of `GromovTopology.lean`; the docstring of
   `trajectoryModuli` carries the milestone line of `4CBV7` for the part
   that it is.
 - `Floer.ThickeningDatum ω n`, a structure for an element of
-  $A^{\rm HF}(\Delta^n)$: a compact codimension-two submanifold with corners
-  $D_\alpha$ of $M\times S^1\times\Delta^n$ of one of the two local models of
-  `D7YBY` (stated as a predicate `Floer.IsDivisorModel` on pairs of sets
-  through charts), `r ≥ 1`, a finite-dimensional real representation of
-  `Equiv.Perm (Fin r)`, and an equivariant linear map to smooth sections
-  of $\Omega^{0,1}\otimes_{\mathbb R}TM$ over
-  $\overline{\mathcal C}_{0,2+r}\times M$ vanishing near nodes and marked
-  points; and `ThickeningDatum.essBoundary`, the points of the second
-  model, with `essBoundary_eq_closure` (the closure of the boundary off
-  $M\times S^1\times\partial\Delta^n$).
+  $A^{\rm HF}(\Delta^n)$, with fields: `divisor`, a compact set
+  $D\subset M\times S^1\times\Delta^n$ satisfying `Floer.IsDivisorModel`,
+  a predicate saying that near each of its points some chart carries the
+  pair (ambient space, $D$) to one of the two corner models of `D7YBY`,
+  of codimension two; `r` with `1 ≤ r`; `E`, a finite-dimensional real
+  vector space with `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and
+  `λ`, a linear map commuting with `ρ` from `E` into the `C^∞` sections of
+  $\Omega^{0,1}\otimes_{\mathbb R}TM$ over
+  $\overline{\mathcal C}_{0,2+r}\times M$, whose values all vanish on a
+  neighbourhood of the nodes and the marked points. With it,
+  `ThickeningDatum.essBoundary`, the set of points of $D$ at which the
+  second model applies, and `essBoundary_eq_closure`: this set is the
+  closure of the part of $\partial D$ lying over the interior of
+  $\Delta^n$ in the last factor.
 - `Floer.ThickenedTrajectory σ p q 𝔰 I`, for a stratum `𝔰` and a finite
   subset `I` of the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$: the
   data of a trajectory broken at least as `𝔰` is,
@@ -308,11 +389,17 @@ file states its own data in the same shape.
   `φ α` of the part $C_\alpha$ with a fibre of the universal curve for every
   `α ∈ I`, subject to the transversality to $D_\alpha$ with exactly
   $r_\alpha$ points, avoidance of `essBoundary`, and `φ α` sending these
-  points to the added marked points. `Floer.thickenedModuli σ p q 𝔰 I` is the
-  quotient of the stable ones by isomorphism.
+  points to the added marked points. The added points are auxiliary marks
+  of Tau Ceti's `Marking`, labelled by `Σ α : I, Fin (r α)` and coloured
+  by `α`, so that isomorphisms are Tau Ceti's colour-preserving
+  `AuxiliaryIso`s (`AuxiliaryIso.PreservesColors`) and their permutations
+  lie in $\Gamma_I$. `Floer.thickenedModuli σ p q 𝔰 I` is the quotient of
+  the stable ones by isomorphism.
 - The atlas data, with the types of the fields of
   `TauCeti.ImplicitAtlas.Core`: the action of $\Gamma_I=\prod_{\alpha\in I}S_{r_\alpha}$
-  (`Floer.thickenedModuli.act`, by homeomorphisms once the topology is
+  (`Floer.thickenedModuli.act`, relabelling the auxiliary marks, as
+  Tau Ceti's `AuxiliaryAut.blockPerm` does on automorphisms; by
+  homeomorphisms once the topology is
   there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
   vector `e α`), the footprint maps `Floer.thickenedModuli.footprintMap`
   (forgetting the data of `J \ I`) on the zero sets
@@ -380,10 +467,10 @@ and continuity of the atlas maps.
 
 ### `Hausdorff.lean`: Hausdorff, countable base, sequences
 
-Imports `GromovTopology.lean`. As `T14QM` says, the proofs use only that
-`w` is continuous and that the trajectories are stable, so the issue may
-first prove them for an abstract space of stable maps with a continuous
-`w` and a graph map, and then apply it twice (to `trajectoryModuli` and to
+Imports `GromovTopology.lean`. Nothing in these arguments needs the Floer
+equation: continuity of `w` and finiteness of automorphisms suffice. So
+the issue may first prove them for an abstract space of stable maps with a
+continuous `w` and a graph map, and then apply it twice (to `trajectoryModuli` and to
 `thickenedModuli`), which avoids proving each step twice.
 
 - `Floer.isOpenMap_forgetMarks`;
@@ -420,17 +507,20 @@ of their own, so that `Compactness.lean` holds only the statements of
   (`Floer/CylinderAction.lean`) on each cylinder, and the gluing of cap
   classes along a cylinder of `Floer/CylinderAction/CapClass.lean` for the
   disc classes along the chain.
-- `Limit/Bubbling.lean`: Gromov compactness of the sphere trees attached
-  to a sequence of cylinders, for any closed $M$: rescaling at the
-  bubbling points of Tau Ceti's `Trajectory/Compactness/Bubble.lean`
-  (built on `Floer/Compactness/` and on Gromov's graph construction of
-  `Floer/Graph/`, which turns the $s$-dependent equation into a
-  holomorphic one),
-  iterated into trees with energy accounted for at each step, and the
-  holomorphic spheres closed up by Tau Ceti's removable singularity
-  theorem (`Floer/RemovableSingularity/`). Uses the sphere compactness of
-  this library's *Energy of pseudoholomorphic curves* and Tau Ceti's
-  `Geometry/Symplectic/JHolomorphic/` where they have it.
+- `Limit/Bubbling.lean`: the sphere trees of the limit, for any closed
+  $M$, starting from Tau Ceti's bubble tree at each bubbling point
+  (`IsNondegenerate.exists_pos_forall_exists_isBubbleTree_of_tendsto_setIntegral_ball`,
+  with the parametric quanta of `Rescaling/Concentration.lean` for data
+  that move with $\ell(s)$) and its spheres closed up by
+  `IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint`. It adds
+  only what that tree does not record: which levels are ghosts and how
+  they are contracted or kept as stable components; that no energy is
+  lost in the necks between consecutive levels and that each level is
+  attached at its bubbling point, from `Compactness/Neck.lean` and
+  `Compactness/Attachment.lean`; the assembly of the tree into a
+  `TrajectoryDomain` with $w$ converging in the graph sense of
+  `GromovTopology.lean`; and the $s$-dependent data along a broken flow
+  line, through Gromov's graph construction of `Floer/Graph/`.
 - `Limit/Breaking.lean`: the broken limit along a sequence of broken flow
   lines on $\Delta^n$: levels at regular action values and their necks,
   from Tau Ceti's `Floer/Breaking/Manifold.lean` (the limit along a neck),
