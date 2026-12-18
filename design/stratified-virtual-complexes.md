@@ -117,7 +117,9 @@ part adds these.
   `ERRATA.md` records this convention.
 - **Condition 3 is stated on orientation K-sheaves.** The orientation sheaves
   of a manifold with boundary and the virtual orientation sheaf are those of
-  *Virtual fundamental class* (`Topology/ImplicitAtlas/OrientationSheaf.lean`),
+  *Virtual fundamental class*
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean` and
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`),
   read as K-sheaves on the closed strata of the regular loci. The boundary
   map of condition 3, from the orientation sheaf of $(X_I^{\rm reg})^{\le t}$
   restricted to $(X_I^{\rm reg})^{\le s}$ to that of
@@ -290,8 +292,10 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
 
 ## What the part uses
 
-- *Virtual fundamental class*: from `OrientationSheaf.lean`, the
-  orientation sheaves of manifolds with boundary and the virtual orientation
+- *Virtual fundamental class*: from
+  `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean`, the
+  orientation sheaves of manifolds with boundary; from
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`, the virtual orientation
   sheaf, with local orientability for atlases with boundary over `k`; from
   `VirtualCohomology.lean`, the purity of the virtual complexes, the
   isomorphism of their degree-zero cohomology with $\mathfrak o_X$ and their
@@ -307,7 +311,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
 
 1. **Orientation data.** `CellLike/Orientation.lean`. About 400 lines.
    Blocked by the issue of *Virtual fundamental class* that builds
-   `OrientationSheaf.lean`.
+   `Topology/ImplicitAtlas/OrientationSheaf.lean` (its issue 3, after those
+   of the manifold orientation sheaves and of local orientability with
+   boundary).
 2. **The boundary of a stratified atlas.** `CellLike/Boundary.lean`, without
    `Orientation.boundary`, which joins it after 1. About 250 lines. No
    blockers.
