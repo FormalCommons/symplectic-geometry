@@ -3223,6 +3223,28 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17336.
 
+### Compact supports in the duality for closed subsets
+
+- **Kind:** `difference`.
+- **Where:** `97HF4` *Poincaré–Lefschetz duality for closed subsets*,
+  statement `7GXWP@1`; [Pardon2016], Lemma A.6.4 (Lemma A.6.3 in
+  arXiv:1309.2370v4).
+- **Difference:** Pardon's Definition A.4.3 takes Čech cohomology with
+  compact supports to be the colimit, over the compact subsets, of Čech
+  cohomology with supports in them, and his proof of Lemma A.6.4 passes to
+  the one-point compactification through his Lemma A.4.7. The plan defines
+  it on the one-point compactification, with the coefficients extended by
+  zero, and `design/homotopy-k-sheaves.md` states the milestone in that
+  form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
+  and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
+  values in the compact-cover Čech cohomology of `OnePoint X`. Lemma A.4.7
+  is proved neither here nor in Tau Ceti, whose
+  `TopologicalSpace.Opens.compactSupportCechCohomologyExtendByZero` is the
+  map but is not shown to be an isomorphism, so the milestone is not
+  related to Pardon's form, `TauCeti.Topology.compactSupportCechCohomology`.
+- **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
+- **Issue:** #17333.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
