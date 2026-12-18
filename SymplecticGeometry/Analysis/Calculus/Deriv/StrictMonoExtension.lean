@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.MetricSpace.Thickening
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem.DomRestrict
 
 /-!
 # Smooth functions with positive derivative extending a given one
@@ -31,9 +32,10 @@ is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theo
 `ContDiffOn.exists_contDiff_deriv_pos_comp_eq`: if `h` and `k` are smooth with positive
 derivative on `Ioo c d`, then on each `Icc a b` inside it `k = F ∘ h` for a smooth `F : ℝ → ℝ`
 with positive derivative everywhere. The inverse `h⁻¹ = Function.invFunOn h (Ioo c d)` is a
-local left inverse of `h`, so by `ContDiffAt.invFunOn_of_injOn` it is smooth at each `h x`, with
-derivative `(h' x)⁻¹` there. By the chain rule `k ∘ h⁻¹` is then smooth at `h x`, with
-derivative `k' x / h' x > 0`. By the intermediate value theorem this holds on an open interval
+local left inverse of `h`, so by `ContDiffAt.invFunOn_of_injOn` it is smooth at each `h x`, and
+by Tau Ceti's `HasStrictFDerivAt.hasStrictFDerivAt_invFunOn` its derivative there is
+`(h' x)⁻¹`. By the chain rule `k ∘ h⁻¹` is then smooth at `h x`, with derivative
+`k' x / h' x > 0`. By the intermediate value theorem this holds on an open interval
 around `Icc (h a) (h b)`, and the first result extends `k ∘ h⁻¹` from there.
 
 ## References
@@ -122,9 +124,10 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_comp_eq {h k : ℝ → ℝ} {c d a 
   have hloc : ∀ x ∈ D, ContDiffAt ℝ ∞ (k ∘ g) (h x) ∧ 0 < deriv (k ∘ g) (h x) := fun x hx ↦ by
     have hD : D ∈ 𝓝 x := isOpen_Ioo.mem_nhds hx
     have hhx := hh.contDiffAt hD
-    obtain ⟨hgc, hgd⟩ := hhx.invFunOn_of_injOn
-      ((hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne') (by simp) hD
-      hmono.injOn
+    have hf' := (hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne'
+    have hgc := hhx.invFunOn_of_injOn hf' (by simp) hD hmono.injOn
+    have hgd :=
+      ((hhx.hasStrictFDerivAt hf' (by simp)).hasStrictFDerivAt_invFunOn hD hmono.injOn).hasFDerivAt
     have hkx := hk.contDiffAt (isOpen_Ioo.mem_nhds hx)
     rw [← hgh x hx] at hkx
     refine ⟨hkx.comp _ hgc, ?_⟩
