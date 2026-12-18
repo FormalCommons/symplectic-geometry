@@ -216,8 +216,8 @@ Under `Topology/ImplicitAtlas/`:
   the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
   `∂S`, with empty boundary faces, and `Orientation.boundary`, its
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
-  lines are ungraded; with `stratum_boundaryStratification` and
-  `baseStratum_boundaryStratification`.
+  lines are ungraded; with `coe_stratum_boundaryStratification` and
+  `coe_baseStratum_boundaryStratification`.
 - `CellLike/Complex.lean`. `stratumVirtualComplex σ s` (the pushforward to
   `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
   `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
