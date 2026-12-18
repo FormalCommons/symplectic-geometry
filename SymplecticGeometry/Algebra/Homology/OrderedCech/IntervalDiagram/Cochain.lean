@@ -306,6 +306,80 @@ instance : (hocolimFunctor S D).PreservesZeroMorphisms where
 
 end Map
 
+section Vertex
+
+/-- The inclusion of `A[m, m]` in the homotopy colimit of an interval diagram, as the summand of the
+one-vertex flag `m`. -/
+def vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) (m : S) :
+    A.obj (op (NonemptyInterval.pure m)) ⟶ hocolim A where
+  f q := (A.map (homOfLE (flagInterval_singleton_toLinearExtension m).le).op).f q ≫
+    A.hocolimι (IsFlag.singleton (toLinearExtension m)) (card_singleton _) q q (by simp)
+  comm' := by
+    rintro q _ rfl
+    rw [Category.assoc, hocolimι_d_of_card_eq_one, HomologicalComplex.Hom.comm_assoc]
+
+lemma vertexHocolimι_f (A : IntervalDiagram S (CochainComplex D ℤ)) (m : S) (q : ℤ) :
+    (A.vertexHocolimι m).f q =
+      (A.map (homOfLE (flagInterval_singleton_toLinearExtension m).le).op).f q ≫
+        A.hocolimι (IsFlag.singleton (toLinearExtension m)) (card_singleton _) q q (by simp) :=
+  (rfl)
+
+/-- The inclusion of the value on a one-point interval in the homotopy colimit is natural in the
+interval diagram. -/
+@[reassoc (attr := simp)]
+lemma vertexHocolimι_hocolimMap {A B : IntervalDiagram S (CochainComplex D ℤ)} (α : A ⟶ B)
+    (m : S) :
+    A.vertexHocolimι m ≫ hocolimMap α = α.app (op (NonemptyInterval.pure m)) ≫ B.vertexHocolimι m := by
+  ext q : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, vertexHocolimι_f, vertexHocolimι_f,
+    Category.assoc, hocolimι_hocolimMap, ← HomologicalComplex.comp_f_assoc, α.naturality,
+    HomologicalComplex.comp_f_assoc]
+
+end Vertex
+
+end IntervalDiagram
+
+end TauCeti
+
+namespace TauCeti
+
+namespace IntervalDiagram
+
+variable {S : Type w} [PartialOrder S] [Finite S] {D : Type u} [Category.{v} D] [Abelian D]
+  [HasCoproducts.{w} D] {A B : IntervalDiagram S (CochainComplex D ℤ)}
+
+/-- **A map of interval diagrams which is a quasi-isomorphism on every interval induces a
+quasi-isomorphism of homotopy colimits** (Pardon, Lemma A.7.4). On a finite partially ordered set,
+a map of interval diagrams of cochain complexes in an abelian category which is a
+quasi-isomorphism on every interval induces a quasi-isomorphism of their homotopy colimits.
+
+Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the first statement. -/
+theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
+    QuasiIso (hocolimMap α) := by
+  have : Fintype (LinearExtension S) := Fintype.ofFinite _
+  -- Each column of the flag complex is a finite coproduct of values of the diagram.
+  have hcol (p : ℕ) : QuasiIso ((flagComplexMap α).f p) :=
+    HomologicalComplex.quasiIso_of_isColimit_cofan (A.isColimitFlagComplexCofan p)
+      (B.isColimitFlagComplexCofan p) (fun s ↦ α.app (op (flagInterval s.2.1))) _
+      fun s ↦ flagComplexι_flagComplexMap_f α s.2.1 s.2.2
+  have hfin (E : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ) :
+      {p : ℤ | ¬ IsZero (((flagBicomplex E).X p).X (n - p))}.Finite :=
+    (Set.finite_Icc (1 - Nat.card S : ℤ) 0).subset fun p hp ↦ by
+      by_contra h
+      exact hp ((HomologicalComplex.eval _ _ _).map_isZero
+        (isZero_flagBicomplex_X E (by simp only [Set.mem_Icc, not_and_or, not_le] at h; omega)))
+  rw [hocolimMap]
+  refine HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals _ (hfin A) (hfin B)
+    (Or.inl fun p ↦ ?_)
+  by_cases hp : 0 < p
+  · have : IsIso ((HomologicalComplex.extendMap (flagComplexMap α)
+        (ComplexShape.embeddingUpIntLE 0)).f p) :=
+      IsZero.isIso (isZero_flagBicomplex_X A (Or.inr hp)) (isZero_flagBicomplex_X B (Or.inr hp)) _
+    infer_instance
+  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = -k := ⟨(-p).toNat, by omega⟩
+    rw [HomologicalComplex.extendMap_f _ _ (embeddingUpIntLE_zero_f k)]
+    infer_instance
+
 end IntervalDiagram
 
 end TauCeti
