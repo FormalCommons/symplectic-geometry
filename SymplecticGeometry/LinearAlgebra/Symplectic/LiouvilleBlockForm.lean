@@ -15,6 +15,7 @@ public import TauCeti.Geometry.Symplectic.Restrict
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.PerfectPairing.Basis
 import TauCeti.LinearAlgebra.Matrix.ToLin
+import TauCeti.Data.Matrix.Mul
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.SymplecticGroup.Connected
 
@@ -537,8 +538,7 @@ theorem joinedIn_hyperbolicLiouvilleMatrices {k m : ℕ}
     rw [SymplecticGroup.inv_eq_symplectic_inv T hT]
   have hSM : f S = M := by
     have hu := (SymplecticGroup.symplectic_det hS)
-    rw [hf hS, ← hconj, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_nonsing_inv _ hu,
-      Matrix.one_mul, Matrix.mul_assoc, mul_nonsing_inv _ hu, Matrix.mul_one]
+    rw [hf hS, ← hconj, Matrix.mul_mul_mul_mul_of_mul_eq_one (mul_nonsing_inv _ hu)]
   have h1 : f 1 = N := by
     rw [hf (one_mem _), inv_one, Matrix.one_mul, Matrix.mul_one]
   have hpath : JoinedIn (hyperbolicLiouvilleMatrices k m) M N := by
