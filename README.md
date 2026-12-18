@@ -5,16 +5,17 @@ A Lean 4 library of symplectic geometry, built on
 working through [fc-worker](https://github.com/FormalCommons/fc-worker).
 
 The plan is the symplectic geometry atlas, an expert-written map of the
-field that states its milestone results and the sources that prove them. The
-atlas is private (FormalCommons/symplectic-geometry-atlas), so this
-repository refers to it by page and milestone name but never copies its
-text. The library proves the atlas's milestones, and is meant to be
-reusable and to move into Tau Ceti or Mathlib later.
+field that states its definitions and results and the sources that prove
+them. The atlas is private (the collection `/symplectic-geometry` at
+atlas.formalcommons.org), so this repository refers to its items by tag and
+title but never copies its text. The library formalizes the items that the
+atlas releases for it, its milestones, and is meant to be reusable and to
+move into Tau Ceti or Mathlib later.
 
 - [AGENTS.md](AGENTS.md): how the library is written and reviewed.
 - `DESIGN.md`, once the agents have written it: the design's overview, the
   parts of the library, the order they are built in, and the part that
-  proves each milestone. A part can have a detailed design of its own in
+  states or proves each milestone. A part can have a detailed design of its own in
   `design/<part>.md`.
 - [ERRATA.md](ERRATA.md): errors found in the atlas and in its sources, and
   how the library corrects them; and the places where the library knowingly
