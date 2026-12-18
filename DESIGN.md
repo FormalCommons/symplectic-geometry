@@ -4376,10 +4376,10 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 ### 74. Gromov–Witten atlas (needs `design/gromov-witten-atlas.md`)
 
 - **Files:** under `Geometry/Symplectic/StableMap/`: `Basic.lean` (stable
-  maps of type $(g,n)$ in a class $\beta$ with the Gromov topology, and
-  transversality to a codimension-two divisor), `Thickening.lean` (the
-  thickening data $A^{\rm GW}$ and the thickened moduli spaces with their
-  regular loci) and `ImplicitAtlas.lean` (the implicit atlas, its
+  maps of type $(g,n)$ in a class $\beta$, and transversality to a
+  codimension-two divisor), `Thickening.lean` (the thickening data
+  $A^{\rm GW}$, the thickened moduli spaces with their regular loci, and
+  the Gromov topology) and `ImplicitAtlas.lean` (the implicit atlas, its
   dimension and canonical orientation, and the independence of $J$ of the
   Gromov–Witten classes).
 - **Builds on:** *Virtual fundamental class*, *Stable curves*; the merged

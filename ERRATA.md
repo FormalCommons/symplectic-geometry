@@ -3065,6 +3065,65 @@ Palais1960.
   was not read.
 - **Issue:** #16191.
 
+## Items of the plan
+
+### Gromov compactness of stable maps is a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, and `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Definition 9.1.3.
+- **Difference:** the plan and the source state that the moduli space of
+  stable maps with the Gromov topology is compact and Hausdorff, and take
+  this from the literature. The design of *Gromov–Witten atlas*
+  (`design/gromov-witten-atlas.md`) does not prove it: the milestone
+  theorems take it as the hypothesis
+  `SymplecticGeometry.StableMap.CompactnessHypothesis`, for the moduli
+  space of one structure and for that of a path of structures. The
+  thickened spaces with a nonempty index set are Hausdorff by their
+  definition, and need no hypothesis.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
+### The gluing proposition for stable maps is a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Proposition 9.2.6 and Appendix B.
+- **Difference:** the source proves that the regular loci of the thickened
+  spaces are open, that the extra Kuranishi maps are locally product
+  projections of the expected dimension over them, and that their
+  orientation sheaves are canonically those of the obstruction spaces, by
+  a gluing analysis at nodal curves. The plan quotes this proposition and
+  notes that a formalization may assume it. The design of *Gromov–Witten
+  atlas* takes the three statements as the hypothesis
+  `SymplecticGeometry.StableMap.GluingHypothesis` of both statements of
+  the item, also for a path of structures; everything else in the
+  source's proof is proved.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
+### The Gromov–Witten class is a functional on Čech cohomology
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`, the second statement; [Pardon2016], Definition
+  9.3.1 and Lemma 9.3.2.
+- **Difference:** the plan and the source place the Gromov–Witten class in
+  the rational homology of $\overline{\mathcal M}_{g,n}\times X^n$. The
+  design of *Gromov–Witten atlas* defines
+  `SymplecticGeometry.StableMap.gromovWittenClass` as the pushforward of
+  the virtual fundamental class, a linear functional on the rational Čech
+  cohomology of that space, and proves its independence of $J$ as an
+  equality of functionals. The two readings agree on a finite CW complex,
+  but no part of the library shows that the Deligne–Mumford spaces are
+  one.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
