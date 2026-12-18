@@ -1,0 +1,350 @@
+# Stratified virtual complexes
+
+This is the detailed design of part 69 of `DESIGN.md`, *Stratified virtual
+complexes*. It covers two items of #17329: *Implicit atlas with cell-like
+stratification* (`M6EWJ`, statement `6DN98@1`) and *Stratified virtual
+cochain complexes* (`AP31C`, statement `QHR06@1`). Both follow Pardon
+[Pardon2016], §6: Definitions 6.1.1, 6.1.2 and 6.1.6, Lemma 6.1.5, Example
+6.2.1, Definition 6.2.2, Proposition 6.2.3, and Definitions 6.3.1 and 6.3.2.
+
+All names below are in the namespace `SymplecticGeometry` unless they are
+written with another one. Paths of new files are under `SymplecticGeometry/`;
+Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, at the
+pinned `ee9a02b7a01f`. Coefficients, gradings and implicit atlases follow
+*Virtual techniques and Floer cohomology* in `DESIGN.md`: a commutative ring
+`k` (the plan's $R$) with Tau Ceti's hypothesis `hΓ` that the orders of the
+isotropy groups are units, `CochainComplex (ModuleCat k) ℤ`, and Tau Ceti's
+atlases, virtual complexes and index sets as they are. A *finite atlas* of the
+items is read as a finite set `B : Finset A` of indices of Tau Ceti's atlas,
+the index set of all of Tau Ceti's virtual complexes; a finite index type with
+`B = Finset.univ` is the plan's case.
+
+## What exists, and what the part adds
+
+Tau Ceti has most of the first item, and the inputs of the second.
+
+- **Stratifications.** `TauCeti.IsStratification` (closed strata
+  $X^{\le s}$ closed), `TauCeti.IsStratification.isClosed_preimage` and
+  `isStratification_iff_continuous` for a finite poset, pullbacks, products
+  and restrictions to lower sets (`Topology/Stratification/CellLike.lean`).
+  The boundary faces are a `LowerSet S`.
+- **Cell-like stratifications.** `TauCeti.IsManifoldBoundaryPair`,
+  `TauCeti.IsCellLikeOn`, `TauCeti.IsCellLike`, with products
+  (`IsCellLike.prodMap`), the corner model `TauCeti.isCellLike_support_pi_nnreal`
+  (`Topology/Stratification/Orthant.lean`) and the interval
+  `TauCeti.isCellLike_unitIntervalStratum`.
+- **Pardon's Lemma 6.1.5.** In `Topology/Stratification/Dimension.lean`:
+  `TauCeti.IsCellLikeOn.dim_lt_of_lt`, `dim_le_of_isManifoldBoundaryPair`,
+  `isOpen_domRestrict_preimage_singleton`, `notMem_of_dim_eq`, and the
+  counts of the strata above a face of codimension one,
+  `TauCeti.IsCellLikeOn.ncard_Ioi_eq_one` (on the boundary) and
+  `ncard_Ioi_eq_two` (in the interior).
+- **Conditions 1 and 2 of the atlas.**
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`
+  (`Topology/ImplicitAtlas/CellLike/Basic.lean`): invariant stratifications
+  of the thickenings with `∂X_I = σ_I⁻¹(∂S)` (`boundary_eq_preimage`), the
+  compatibility with the footprint maps (`stratum_footprintMap`), the
+  cell-like regular loci (`isCellLikeOn_regLocus`) and the cell-like local
+  product models (`exists_openPartialHomeomorph_stratum`). The base
+  stratification is `baseStratum`. The restriction to a closed stratum
+  $(X^{\le s},X^{<s})$ is `restrictAtlas`, cell-like stratified by
+  `restrictCellLikeStratification`. Products are
+  `CellLikeStratification.prod` (`CellLike/Prod.lean`).
+- **Virtual complexes.** `TauCeti.ImplicitAtlas.Core.virtualComplex` (the
+  relative complex $C^\bullet_{\rm vir}(-\,\mathrm{rel}\,\partial;B)$),
+  `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` (the absolute
+  one, as the flag total of the partial cones) with
+  `virtualComplexToAbsolute`, the inclusion along a subthickening
+  `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion`
+  (`VirtualComplex/Restrict.lean`), the reindexing along the virtual
+  dimension `virtualComplexReindexIso`, the boundary chain maps
+  `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualDiagramι`
+  (`Boundary/PartialComplex.lean`), the global trace `globalTrace`, and
+  `isHomotopyKSheaf_virtualComplex`.
+- **Products.** The product atlas `TauCeti.ImplicitAtlasWithBoundary.prod`
+  (`Boundary/Prod.lean`), its deformation spaces
+  `deformationSpaceProdHomeomorph` (`DeformationSpace/Prod.lean`), and the
+  shuffle product of the partial complexes
+  `TauCeti.ImplicitAtlas.Core.partialVirtualShuffle`
+  (`PartialComplex/Prod.lean`).
+- **Homotopy K-sheaves.** `TopCat.KPresheaf.isHomotopyKSheaf_totalComplex`
+  (Pardon's Lemma A.2.11, `Topology/Sheaves/KSheaf/Total.lean`),
+  `TopCat.KPresheaf.IsHomotopyKSheaf.pushforward` (Lemma A.3.3),
+  `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton`
+  (Corollary A.4.19) and `TopCat.KPresheaf.quasiIso_app_of_isPure`
+  (`Topology/Sheaves/KSheaf/QuasiIso.lean`).
+- **Chains.** Multiplication of singular chains by a locally constant
+  function (`AlgebraicTopology/Singular/LocallyConstant.lean`, for values in
+  `ℕ`), and the boundary orientation of a manifold with collared boundary
+  (`AlgebraicTopology/Singular/LocalHomology/Boundary/Orientation.lean`).
+
+Tau Ceti does not have: the orientation data of the strata and condition 3
+of the atlas; the cell-like stratification of the boundary atlas; the
+stratified virtual complex; the absolute virtual complex as a mapping cone of
+totals; the map to the absolute complex and its quasi-isomorphism; and the
+product of virtual complexes, which it has only on partial complexes. The
+part adds these.
+
+## Decisions
+
+- **The first item is Tau Ceti's structure with orientation data.** The
+  library defines no second cell-like stratified atlas. Conditions 1 and 2
+  and the restriction to closed strata are Tau Ceti's. The library adds a
+  structure `CellLikeStratification.Orientation` over Tau Ceti's, with the
+  lines $\mathfrak o_s$, the coboundary maps and condition 3, and the
+  restriction of a stratified atlas to its boundary. The item's milestone
+  line goes on `Orientation`, `boundaryStratification`,
+  `stratifiedVirtualComplex` and `virtualComplexProd`, each naming the part
+  of the item it states.
+- **Stratifications agree with the plan's for finite posets.** The plan asks
+  for the upper preimages $X^{\ge s}$ to be open; Tau Ceti asks for the
+  closed strata $X^{\le s}$ to be closed. For a finite poset these agree,
+  and `TauCeti.isStratification_iff_isOpen_preimage_Ici` says so. For an
+  infinite poset Tau Ceti's condition is the weaker one; the plan's atlases
+  have finite posets, and `ERRATA.md` records the difference.
+- **The lines are ungraded.** A line $\mathfrak o_s$ is a free `ℤ`-module of
+  rank one (`Module.Free ℤ`, `Module.finrank ℤ = 1`), with no parity; the
+  coboundaries are linear isomorphisms. The plan fixes no sign for the
+  differential of the stratified complex. Pardon's convention, with odd
+  coboundaries and a Koszul sign on the stratum maps, and the total complex
+  of Mathlib and Tau Ceti (`CategoryTheory.Functor.totalComplex`, with
+  `ComplexShape.ε₂`), which the design uses, differ by a sign that depends
+  only on $\dim s$ and the degree $q$ of a cochain of the piece of $s$. Such
+  a change of sign is an isomorphism of complexes, so the quasi-isomorphism
+  does not depend on the choice. The exact sign also depends on how the
+  columns are built, since a shift of a complex in Mathlib changes the sign
+  of its differential, and the issue that builds the complex fixes it.
+  `ERRATA.md` records this convention.
+- **Condition 3 is stated on orientation K-sheaves.** The orientation sheaves
+  of a manifold with boundary and the virtual orientation sheaf are those of
+  *Virtual fundamental class*
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean` and
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`),
+  read as K-sheaves on the closed strata of the regular loci. The boundary
+  map of condition 3, from the orientation sheaf of $(X_I^{\rm reg})^{\le t}$
+  restricted to $(X_I^{\rm reg})^{\le s}$ to that of
+  $(X_I^{\rm reg})^{\le s}$ when $\dim t=\dim s+1$, is defined here
+  (`orientationSheafBoundaryIso`), through Tau Ceti's collar suspension
+  `TauCeti.IsCollar.localHomologySuccIso` on the open stratum $X^s$, unless
+  that file of part 68 already has it.
+- **The stratified complex is a total complex.** For a finite poset `S`, the
+  pieces $C^\bullet_{\rm vir}(K\cap X^{\le s}\,\mathrm{rel}\,\partial;B)\otimes
+  \mathfrak o_s$ are the pushforwards along the closed embedding
+  $X^{\le s}\to X$ (`TopCat.KPresheaf.pushforward`) of the virtual complex of
+  `σ.restrictAtlas s`, tensored with `k ⊗[ℤ] o_s`. Their sums over the
+  strata of each dimension are the columns of a K-presheaf of double
+  complexes indexed by $\dim s$, with the stratum maps as horizontal
+  differential, and the stratified complex is its total complex. So it is a
+  homotopy K-sheaf by Tau Ceti's Lemma A.2.11, with no filtration argument of
+  its own.
+- **The stratum maps.** For $\dim t=\dim s+1$ and $s<t$, the closed stratum
+  $X^{\le s}$ lies in the boundary $X^{<t}$ of $X^{\le t}$, and the
+  thickenings $X_I^{\le s}$ form a subthickening of the boundary atlas of
+  `σ.restrictAtlas t`. The map of degree one is
+  `virtualComplexInclusion` for that subthickening, followed by the boundary
+  chain map `boundaryPartialVirtualDiagramι` on totals and the reindexing
+  `virtualComplexReindexIso` from virtual dimension $\dim t-1$ to $\dim t$,
+  tensored with the coboundary. Its square vanishes by Tau Ceti's
+  `ncard_Ioi_eq_two`, applied on the boundary of $X^{\le u}$ when
+  $\dim u=\dim s+2$, and by condition 3, as in Pardon.
+- **The absolute complex is a mapping cone.** The map of the second item
+  takes values in Tau Ceti's `absoluteVirtualComplex`, the flag total of the
+  partial cones. The part first identifies it with the mapping cone of the
+  boundary chain map on flag totals (`absoluteVirtualComplexIsoMappingCone`);
+  the map is then a sum of components into the two summands of the cone. Its
+  components are not chain maps one by one; only the sum is, by Pardon's
+  Lemma 6.1.5 (`ncard_Ioi_eq_one`, `ncard_Ioi_eq_two`). If *Virtual
+  fundamental class* adds this cone identification first, for its boundary
+  sequence, the part uses that one instead.
+- **Top strata carry locally constant signs.** For $\dim t=d$, and for
+  $t\in\partial S$ with $\dim t=d-1$, condition 3 identifies
+  $\mathfrak o_t$ with `ℤ` only locally. The part transports this
+  identification to a locally constant function on the deformation spaces of
+  `σ.restrictAtlas t`, using the compatibility of condition 3 with the
+  footprint maps, and the component of the map multiplies each singular
+  simplex by its value; a simplex is connected, so this commutes with the
+  boundary. This extends Tau Ceti's `ℕ`-valued multiplication of
+  `AlgebraicTopology/Singular/LocallyConstant.lean` to `ℤ`-valued functions;
+  if Tau Ceti's statement generalizes, the generalization is a public lemma
+  in the same namespace, not a copy.
+- **The local argument is separate.** Pardon's Example 6.2.1, the stratified
+  chains of a manifold with a cell-like stratification, their local homology
+  at a point and the cycle built stratum by stratum, is a file of its own
+  about manifolds, with no atlas. The quasi-isomorphism then reduces to it
+  through the local description of the virtual complexes that *Virtual
+  fundamental class* proves for `VirtualCohomology.lean`, the input that
+  Pardon's proof of Proposition 6.2.3 takes from §4.
+- **Products live with the virtual complexes.** The product of virtual
+  complexes is about Tau Ceti's atlases, with no stratification, so it is in
+  `Topology/ImplicitAtlas/VirtualComplex/Prod.lean`, in the namespace
+  `TauCeti.ImplicitAtlas.Core`. It is the product of flag totals of
+  *Homotopy K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`)
+  applied to Tau Ceti's `partialVirtualShuffle`. Its associativity compares
+  the product atlases $(A_1\sqcup A_2)\sqcup A_3$ and
+  $A_1\sqcup(A_2\sqcup A_3)$. These live on $(X_1\times X_2)\times X_3$
+  and $X_1\times(X_2\times X_3)$, while Tau Ceti's relabelling
+  (`TauCeti.ImplicitAtlas.relabel`) and `TauCeti.ImplicitAtlas.Core.Iso` keep
+  the base space fixed, and Tau Ceti has no transport of an atlas along a
+  homeomorphism of its base. So the first atlas is transported to
+  $X_1\times(X_2\times X_3)$ along `Homeomorph.prodAssoc`, by composing its
+  `baseHomeomorph` with it (`TauCeti.ImplicitAtlas.transportBase`); its
+  virtual complexes are the pullback of the original ones along the inverse
+  homeomorphism (`TopCat.KPresheaf.pullback`). The transported atlas is then
+  compared with the second through `relabel` along `Equiv.sumAssoc` and
+  `Core.Iso`. Its compatibility with enlarging the
+  atlas uses the comparison $C^\bullet_{\rm vir}(-;B)\to
+  C^\bullet_{\rm vir}(-;B')$ for $B\subseteq B'$, which *Virtual fundamental
+  class* needs for the independence of the virtual class and builds there.
+
+## Files
+
+Under `Topology/ImplicitAtlas/`:
+
+- `CellLike/Orientation.lean`. `TauCeti.isStratification_iff_isOpen_preimage_Ici`;
+  `orientationSheafBoundaryIso`; the structure
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
+  with fields `line : S → ModuleCat ℤ`, `free_line`, `finrank_line`,
+  `coboundary` (for `s < t` with `dim t = dim s + 1`, an isomorphism
+  `line s ≅ line t`), `normalIso` (for each `I` and `s`, the isomorphism of
+  K-sheaves of condition 3 on $(X_I^{\rm reg})^{\le s}$),
+  `normalIso_footprintMap` (its compatibility with $\psi_{IJ}$) and
+  `normalIso_coboundary` (the square with the boundary map); `@[ext]`;
+  its restriction to a closed stratum, `Orientation.restrict s`, with lines
+  `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`; and the
+  orientation data of Tau Ceti's interval atlas
+  `TauCeti.ImplicitAtlasWithBoundary.unitIntervalCellLikeStratification`, as
+  the example of the structure.
+- `CellLike/Boundary.lean`. `CellLikeStratification.boundaryStratification`:
+  the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
+  `∂S`, with empty boundary faces, and `Orientation.boundary`, its
+  orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
+  lines are ungraded; with `stratum_boundaryStratification` and
+  `baseStratum_boundaryStratification`.
+- `CellLike/Complex.lean`. `stratumVirtualComplex σ s` (the pushforward to
+  `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
+  `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
+  `stratumVirtualComplexMap_comp` (the vanishing of the square), the double
+  complex `stratifiedVirtualDoubleComplex`, `stratifiedVirtualComplex` (its
+  total) with `stratifiedVirtualComplex_obj_X` (its degree $q$ is the sum
+  over `s` of the degree-$q$ pieces), and
+  `isHomotopyKSheaf_stratifiedVirtualComplex`.
+- `CellLike/Sign.lean`. The locally constant identifications of the top
+  lines on the deformation spaces, `topLineSign`, with its compatibility with
+  the comparison maps and the restrictions in `K`; the multiplication of
+  invariant chains by a locally constant `ℤ`-valued function, as a chain
+  map, at its natural generality in the namespace of Tau Ceti's file.
+- `VirtualComplex/Cone.lean`. `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplexIsoMappingCone`:
+  the absolute virtual complex is the mapping cone of the boundary chain map
+  of flag totals, with the compatibility of `virtualComplexToAbsolute` with
+  the inclusion of the cone.
+- `CellLike/Map.lean`. `stratifiedVirtualComplexToAbsolute`, the map of
+  K-presheaves of the second item, with `stratifiedVirtualComplexToAbsolute_app_f`
+  (its components: the top strata into the relative summand, the boundary
+  strata of dimension $d-1$ into the boundary summand, zero elsewhere).
+- `CellLike/Local.lean`. For a manifold with boundary carrying a cell-like
+  stratification by a finite poset: the stratified relative chains at a point
+  (Pardon's Example 6.2.1), their map to the relative chains, that this map
+  is a quasi-isomorphism, and the cycle built stratum by stratum
+  (`exists_stratifiedCycle`), whose image generates the local homology. No
+  atlas here.
+- `CellLike/QuasiIso.lean`. The main results below.
+- `VirtualComplex/Prod.lean`. `TauCeti.ImplicitAtlas.Core.virtualComplexProd`:
+  for compact $K_1\subseteq X_1$, $K_2\subseteq X_2$ and finite
+  $B\subseteq A_1\sqcup A_2$, the chain map
+  $C^\bullet_{\rm vir}(K_1;B_1)\otimes C^\bullet_{\rm vir}(K_2;B_2)\to
+  C^\bullet_{\rm vir}(K_1\times K_2;B)$ of the relative complexes of the
+  product atlas, natural in $K_1$ and $K_2$ (`virtualComplexProd_naturality`);
+  `virtualComplexProd_globalTrace` (with the product of the global traces).
+- `VirtualComplex/ProdAssoc.lean`. `TauCeti.ImplicitAtlas.transportBase`,
+  the transport of an atlas along a homeomorphism of its base, with its
+  virtual complexes as a pullback; `virtualComplexProd_assoc` and
+  `virtualComplexProd_enlarge`.
+
+## Main results
+
+In the namespace `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`,
+for `σ` with orientation data `o`, `X` compact Hausdorff, `S` finite,
+virtual dimension `d`, a finite `B` and units `hΓ`:
+
+- `quasiIso_stratifiedVirtualComplexToAbsolute_app`: for every compact
+  `K ⊆ X`, `(σ.stratifiedVirtualComplexToAbsolute o k hΓ B).app K` is a
+  quasi-isomorphism, for an atlas that is locally orientable in the sense of
+  *Virtual fundamental class* (`2JTFD`, `TRYF2@1`). Milestone: *Stratified
+  virtual cochain complexes* (`AP31C`, `QHR06@1`), the quasi-isomorphism.
+- `isPure_stratifiedVirtualComplex` and
+  `stratifiedVirtualComplexHomologyIso`: the stratified complex is a pure
+  homotopy K-sheaf (`TopCat.KPresheaf.IsPure`) and its degree-zero cohomology
+  is the virtual orientation sheaf $\mathfrak o_X$ of *Virtual fundamental
+  class*, through the map above. Same milestone, the purity.
+- `stratifiedVirtualComplexHomologyIso_restrict`: on a closed stratum
+  $X^{\le s}$ the isomorphism with $\mathfrak o_X$ is carried, by the
+  restriction to the piece of `s`, to the isomorphism
+  $\mathfrak o_X|_{X^{\le s}}\cong\mathfrak o_{X^{\le s}}\otimes\mathfrak o_s$
+  that `normalIso` induces on the virtual orientation sheaves. Same
+  milestone, the closed strata; this is the commuting diagram of Pardon's
+  Proposition 6.2.3.
+- `Orientation`, `boundaryStratification`, `stratifiedVirtualComplex` and
+  `virtualComplexProd` each end their docstring with the line Milestone:
+  *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`),
+  naming the part of the definition they give. Tau Ceti's
+  `CellLikeStratification`, `restrictAtlas` and
+  `CellLikeStratification.prod` give the rest.
+
+## What the part uses
+
+- *Virtual fundamental class*: from
+  `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean`, the
+  orientation sheaves of manifolds with boundary; from
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`, the virtual orientation
+  sheaf, with local orientability for atlases with boundary over `k`; from
+  `VirtualCohomology.lean`, the purity of the virtual complexes, the
+  isomorphism of their degree-zero cohomology with $\mathfrak o_X$ and their
+  local description at a point; and the enlargement map, for
+  `VirtualComplex/ProdAssoc.lean` only.
+- *Homotopy K-sheaves*: the product of flag totals
+  (`IntervalDiagram/Product.lean`), for `VirtualComplex/Prod.lean` only.
+- Tau Ceti and Mathlib, as listed above.
+
+## Building issues
+
+Each is a few hundred lines; each is blocked by the issues it names.
+
+1. **Orientation data.** `CellLike/Orientation.lean`. About 400 lines.
+   Blocked by the issue of *Virtual fundamental class* that builds
+   `Topology/ImplicitAtlas/OrientationSheaf.lean` (its issue 3, after those
+   of the manifold orientation sheaves and of local orientability with
+   boundary).
+2. **The boundary of a stratified atlas.** `CellLike/Boundary.lean`, without
+   `Orientation.boundary`, which joins it after 1. About 250 lines. No
+   blockers.
+3. **The stratified complex.** `CellLike/Complex.lean`. About 450 lines.
+   Blocked by 1.
+4. **The absolute complex as a cone.** `VirtualComplex/Cone.lean`. About
+   250 lines. No blockers.
+5. **Signs of the top strata.** `CellLike/Sign.lean`. About 300 lines.
+   Blocked by 1.
+6. **The map.** `CellLike/Map.lean`. About 400 lines. Blocked by 3, 4
+   and 5.
+7. **Stratified chains of a manifold.** `CellLike/Local.lean`. About 500
+   lines; split it at the cycle construction if it grows. No blockers.
+8. **The quasi-isomorphism.** `CellLike/QuasiIso.lean`. About 350 lines.
+   Blocked by 6, 7 and the issue of *Virtual fundamental class* that builds
+   `VirtualCohomology.lean`.
+9. **The product of virtual complexes.** `VirtualComplex/Prod.lean`. About
+   350 lines. Blocked by the issue of *Homotopy K-sheaves* that builds
+   `IntervalDiagram/Product.lean`.
+10. **Associativity and enlargement.** `VirtualComplex/ProdAssoc.lean`. About
+    300 lines. Transports one product atlas along `Homeomorph.prodAssoc`
+    before comparing it with the other. Blocked by 9 and by the issue of
+    *Virtual fundamental class* that builds the enlargement map.
+
+Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 8
+and 10.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli
+  spaces of pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016),
+  779–1034: §6.1 (Definitions 6.1.1, 6.1.2 and 6.1.6, Lemma 6.1.5), §6.2
+  (Example 6.2.1, Definition 6.2.2, Proposition 6.2.3), §6.3 (Definitions
+  6.3.1 and 6.3.2); Appendix A (Lemmas A.2.11 and A.3.3, Corollary A.4.19).
