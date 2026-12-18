@@ -37,9 +37,12 @@ A person releases an item for formalization by the mark `ready` in its
 `metadata.formalization`. The mark names a statement, which is the item
 itself or an item that it includes, a revision of that statement, and a
 repository. It may have a `note` that limits the release, such as to a
-part of the statement; then only what the note releases is asked for. The
-workflow `atlas-intake` opens an issue that lists the items
-released for this repository, each with its statement and revision;
+part of the statement; then only what the note releases is asked for.
+Wherever these instructions compare a milestone, a design or an issue with
+the plan's statement, that statement is then the released part, and the
+part that the note leaves out needs no entry in `ERRATA.md`. The workflow
+`atlas-intake` opens an issue that lists the items released for this
+repository, each with its statement and revision;
 *Issues from the plan*, below, says what to do with it. Only a released
 item becomes a milestone. What its statement uses from the rest of the plan
 is built with it where the library does not have it, like any supporting
@@ -537,9 +540,7 @@ the docstring says how, in a sentence.
 None of this lets a milestone be weaker than the plan's statement, in the
 weaker of its readings, or differ from it other than by being more general
 or by a convention that `ERRATA.md` records. That needs an entry of kind
-`error`, as the section above says. Where the mark of a released item has a
-`note`, the plan's statement is here the released one within the limits of
-the note: the part that the note leaves out needs no entry.
+`error`, as the section above says.
 
 ## Reviewing
 
@@ -561,8 +562,7 @@ code, by the rules above:
   with their API, and its supporting lemmas are public and placed by topic.
 - It fits the design (`DESIGN.md`, and the part's file under `design/`): the
   files, the definitions and the names it gives.
-- A milestone's statement matches the plan, within the limits of its
-  release where the item's mark has a `note`, is more general, or differs
+- A milestone's statement matches the plan, is more general, or differs
   only by a convention that an entry of `ERRATA.md` records. If it is
   otherwise weaker or different, the pull request adds an entry of kind
   `error` to `ERRATA.md`. Check
