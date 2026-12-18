@@ -135,7 +135,10 @@ jobs:
       # security-audit marks how far along the first-parent history of its
       # main branch the audit has come (docs/security-audit.md there), and the
       # new rev must be on that history, after the base branch's rev and at or
-      # behind the branch. This reads files and runs nothing from them.
+      # behind the branch. It must also be a snapshot: the commit that one of
+      # Tau Ceti's tags main-YYYY-MM-DD names, which its nightly build
+      # verified (docs/toolchain-tags.md there). This reads files and runs
+      # nothing from them.
       - name: check the setup
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
@@ -171,6 +174,12 @@ jobs:
             git -C "$RUNNER_TEMP/tauceti.git" rev-list --first-parent FETCH_HEAD |
               awk -v pin="$pin" -v was="$was" '$0 == pin { p = NR } $0 == was { w = NR } END { exit !(p && w && p < w) }' ||
               { echo "::error::Tau Ceti's rev $pin is not on the first-parent history of Tau Ceti's branch security-audit after the base branch's rev $was"; exit 1; }
+            # The snapshot tags are annotated: the line with ^{} has the
+            # commit that the tag names.
+            snapshots=$(git ls-remote --tags https://github.com/TauCetiProject/TauCeti 'refs/tags/main-*') ||
+              { echo "::error::could not list Tau Ceti's tags"; exit 1; }
+            grep -qE "^$pin"$'\t''refs/tags/main-[0-9]{4}-[0-9]{2}-[0-9]{2}\^\{\}$' <<<"$snapshots" ||
+              { echo "::error::Tau Ceti's rev $pin is not the commit of one of Tau Ceti's snapshot tags main-YYYY-MM-DD"; exit 1; }
             # The audit reads Tau Ceti's library, not its Lake configuration,
             # and Lake would run a lakefile.lean of Tau Ceti's.
             files=$(gh api "repos/TauCetiProject/TauCeti/contents?ref=$pin" --jq '.[].name') ||
