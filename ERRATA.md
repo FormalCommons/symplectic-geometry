@@ -3104,7 +3104,8 @@ Palais1960.
   of *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`) defines the
   set of stable marked nodal curves up to isomorphism, the charts as
   structures (a manifold of dimension $6g-6+2(n+r)$ with a finite group
-  action and a family of such curves over it, whose stabilizers are the
+  action and a family of such curves over it, with the marks as smooth
+  sections that avoid the nodes, whose stabilizers are the
   automorphism groups of the fibres), the topology on curves induced by
   all charts, and the stabilization of a domain. The milestone theorems
   take as the hypothesis

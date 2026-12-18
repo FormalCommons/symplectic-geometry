@@ -276,7 +276,14 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   finite group; a family over `B` of stable curves of type $(g, n+r)$,
   given by a Hausdorff total space that is a smooth manifold off the
   nodes, mapping properly onto `B`, whose fibre over `b` is the glued curve of a curve
-  `fibre b`, with the complex structures of the fibres smooth in `b`; a
+  `fibre b`, with the complex structures of the fibres smooth in `b`.
+  The identification of the glued curve of `fibre b` with the fibre
+  over `b` is a homeomorphism that is holomorphic off the nodes for the
+  complex structure that the fibre gets from the total space, so that
+  `fibre b` changes with `b` only as the total space does. The `n + r`
+  marks are smooth sections of the total space over `B` that avoid the
+  nodes, and their values at `b` are the images of the marks of
+  `fibre b`. It also has a
   lift of the action to the total space by isomorphisms of fibres; two
   fibres isomorphic exactly when their points lie in one orbit; stabilizers equal to the
   automorphism groups of the fibres (not necessarily effective, as for
@@ -298,8 +305,13 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   chart; for every chart, `classify` is an open map and induces a
   homeomorphism from the quotient of `B` onto its range; and
   `curveModuli g n 0` is compact and Hausdorff, and `forgetStabilize`
-  is continuous. The dimension condition on `B` is what makes the open
-  map condition true for every chart.
+  is continuous. The open-map clause can hold for every chart only
+  because each chart has all of these: the dimension of `B`, a total
+  space whose fibres carry the curves `fibre b` holomorphically, marks
+  that are smooth sections, and an action that lifts to the total
+  space. If the marks were only required pointwise, a trivial family
+  with one mark moved by an arbitrary bijection of `B` would be a chart,
+  and the topology would not be Hausdorff.
 
 ### `Linearization.lean`
 
