@@ -20,11 +20,15 @@ Floer-type homology groups from flow category diagrams needs [Pardon2016, §7].
 
 ## Main definitions
 
+* `SemiSimplexCategory.δ i`: the face maps `⦋n⦌ₛ ⟶ ⦋n + 1⦌ₛ`, with the simplicial identity
+  `SemiSimplexCategory.δ_comp_δ`.
 * `SemiSSet`: semisimplicial sets, with the face `SemiSSet.face σ e` of a simplex `σ` along an
   order embedding `e`, its vertices `SemiSSet.vertex σ i` and its faces `SemiSSet.δ i σ`.
 * `SemiSSet.stdSimplex n`: the standard `n`-simplex, the presheaf represented by `⦋n⦌ₛ`, with
   Yoneda's bijection `SemiSSet.stdSimplex.yonedaEquiv`.
-* `SemiSSet.boundary n`: its boundary, the subfunctor of the simplices that miss a vertex.
+* `SemiSSet.boundary n`: its boundary, the subfunctor of the simplices that miss a vertex, with
+  the map `SemiSSet.boundary.desc` out of the boundary of `stdSimplex (n + 1)` given by a family
+  of `n`-simplices that agree on common faces.
 * `SSet.toSemiSSet`: the underlying semisimplicial set of a simplicial set.
 * `SemiSSet.IsTrivialFibration p`: the right lifting property of `p` with respect to every
   inclusion `boundary n ⟶ stdSimplex n`.
@@ -32,7 +36,9 @@ Floer-type homology groups from flow category diagrams needs [Pardon2016, §7].
 ## Main results
 
 * `SemiSSet.boundary.hom_ext_iff`: maps out of the boundary of `stdSimplex (n + 1)` are
-  determined by their values on its `n + 2` faces.
+  determined by their values on its `n + 2` faces; with `SemiSSet.boundary.desc_app_face`,
+  `SemiSSet.boundary.map_eq_map_zero` and `SemiSSet.boundary.map_eq_map_of_δ_δ`, such maps are
+  the families of `n`-simplices that satisfy the simplicial identities on their faces.
 * `SemiSSet.isTrivialFibration_iff_exists_lift`: `p` is a trivial fibration if and only if
   every `n`-simplex of the target whose boundary lifts has a lift with that boundary, the form
   of the lifting property used for the resolution of [Pardon2016, §7.5].
@@ -42,7 +48,9 @@ Floer-type homology groups from flow category diagrams needs [Pardon2016, §7].
 
 The standard simplex and its boundary follow Mathlib's `SSet.stdSimplex` and `SSet.boundary`;
 a simplex of the boundary is written as a face of a face of the simplex through
-`SimplexCategory.eq_comp_δ_of_not_surjective`, as in Mathlib's `SSet.boundary_obj_eq_univ`.
+`SimplexCategory.eq_comp_δ_of_not_surjective'` (in `SemiSimplexCategory.exists_eq_comp_δ`),
+as Mathlib's `SSet.boundary_obj_eq_univ` does through
+`SimplexCategory.eq_comp_δ_of_not_surjective`.
 
 ## References
 
@@ -67,6 +75,41 @@ lemma hom_eq_id {a : SemiSimplexCategory} (g : a ⟶ a) : g = 𝟙 a :=
   toSimplexCategory.map_injective
     ((SimplexCategory.eq_id_of_mono (toSimplexCategory.map g)).trans
       (toSimplexCategory.map_id a).symm)
+
+lemma toSimplexCategory_map_apply {a b : SemiSimplexCategory} (g : a ⟶ b) (k : Fin (a.len + 1)) :
+    (toSimplexCategory.map g).toOrderHom k = homEquiv g k := (rfl)
+
+/-- The `i`-th face map `⦋n⦌ₛ ⟶ ⦋n + 1⦌ₛ`, the order embedding whose image misses `i`. -/
+def δ {n : ℕ} (i : Fin (n + 2)) : ⦋n⦌ₛ ⟶ ⦋n + 1⦌ₛ :=
+  @homOfMono ⦋n⦌ₛ ⦋n + 1⦌ₛ (SimplexCategory.δ i) (inferInstanceAs (Mono (SimplexCategory.δ i)))
+
+@[simp]
+lemma toSimplexCategory_map_δ {n : ℕ} (i : Fin (n + 2)) :
+    toSimplexCategory.map (δ i) = SimplexCategory.δ i :=
+  @toSimplexCategory_map_homOfMono ⦋n⦌ₛ ⦋n + 1⦌ₛ _ (inferInstanceAs (Mono (SimplexCategory.δ i)))
+
+@[simp]
+lemma homEquiv_δ {n : ℕ} (i : Fin (n + 2)) : homEquiv (δ i) = Fin.succAboveOrderEmb i := by
+  ext j : 1
+  rw [← toSimplexCategory_map_apply, toSimplexCategory_map_δ]
+  exact SimplexCategory.δ_apply i j
+
+/-- The simplicial identity `δ i ≫ δ j.succ = δ j ≫ δ i.castSucc` for `i ≤ j`. -/
+lemma δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (h : i ≤ j) :
+    δ i ≫ δ j.succ = δ j ≫ δ i.castSucc :=
+  toSimplexCategory.map_injective (by simpa using SimplexCategory.δ_comp_δ h)
+
+/-- A morphism into `⦋n + 1⦌ₛ` whose image misses `i` factors through `δ i`. -/
+lemma exists_eq_comp_δ {a : SemiSimplexCategory} {n : ℕ} (g : a ⟶ ⦋n + 1⦌ₛ) (i : Fin (n + 2))
+    (hi : ∀ k, homEquiv g k ≠ i) : ∃ g' : a ⟶ ⦋n⦌ₛ, g = g' ≫ δ i := by
+  obtain ⟨θ, hθ⟩ := SimplexCategory.eq_comp_δ_of_not_surjective' (toSimplexCategory.map g) i
+    fun k ↦ (toSimplexCategory_map_apply g k).trans_ne (hi k)
+  have hm : Mono (toSimplexCategory.map g) := inferInstance
+  rw [hθ] at hm
+  have : Mono θ := @mono_of_mono _ _ _ _ _ θ (SimplexCategory.δ i) hm
+  refine ⟨@homOfMono a ⦋n⦌ₛ θ this, toSimplexCategory.map_injective ?_⟩
+  rw [Functor.map_comp, toSimplexCategory_map_δ, @toSimplexCategory_map_homOfMono a ⦋n⦌ₛ θ this]
+  exact hθ
 
 end SemiSimplexCategory
 
@@ -144,29 +187,31 @@ lemma map_vertex {n : ℕ} (f : X ⟶ Y) (σ : X.obj (op ⦋n⦌ₛ)) (i : Fin (
 /-- The `i`-th face `δ i σ` of an `(n + 1)`-simplex `σ`: the face opposite to its `i`-th
 vertex. -/
 def δ {n : ℕ} (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1⦌ₛ)) : X.obj (op ⦋n⦌ₛ) :=
-  face σ (Fin.succAboveOrderEmb i)
+  X.map (SemiSimplexCategory.δ i).op σ
 
 lemma δ_def {n : ℕ} (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1⦌ₛ)) :
-    δ i σ = face σ (Fin.succAboveOrderEmb i) := (rfl)
+    δ i σ = X.map (SemiSimplexCategory.δ i).op σ := (rfl)
+
+lemma δ_eq_face {n : ℕ} (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1⦌ₛ)) :
+    δ i σ = face σ (Fin.succAboveOrderEmb i) := by
+  rw [δ_def, face_def, ← SemiSimplexCategory.homEquiv_δ, Equiv.symm_apply_apply]
 
 /-- The simplicial identity `δ i ∘ δ j.succ = δ j ∘ δ i.castSucc` for `i ≤ j`. -/
 lemma δ_δ {n : ℕ} {i j : Fin (n + 2)} (h : i ≤ j) (σ : X.obj (op ⦋n + 2⦌ₛ)) :
     δ i (δ j.succ σ) = δ j (δ i.castSucc σ) := by
-  simp only [δ_def, face_face]
-  congr 1
-  ext k : 1
-  exact congrArg (fun f ↦ f.toOrderHom k) (SimplexCategory.δ_comp_δ (n := n) h)
+  simp only [δ_def, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp,
+    SemiSimplexCategory.δ_comp_δ h]
 
 @[simp]
 lemma map_δ {n : ℕ} (f : X ⟶ Y) (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1⦌ₛ)) :
-    f.app _ (δ i σ) = δ i (f.app _ σ) :=
-  map_face f σ _
+    f.app _ (δ i σ) = δ i (f.app _ σ) := by
+  rw [δ_def, δ_def, NatTrans.naturality_apply]
 
 /-! ### Standard simplices and their boundaries -/
 
 /-- The standard `n`-simplex, the semisimplicial set represented by `⦋n⦌ₛ`: its `m`-simplices
 are the order embeddings `Fin (m + 1) ↪o Fin (n + 1)`. -/
-abbrev stdSimplex (n : ℕ) : SemiSSet.{u} := uliftYoneda.{u}.obj ⦋n⦌ₛ
+@[expose] def stdSimplex (n : ℕ) : SemiSSet.{u} := uliftYoneda.{u}.obj ⦋n⦌ₛ
 
 /-- The morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` of a simplex of `stdSimplex n`. -/
 def stdSimplex.hom {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} (s : (stdSimplex.{u} n).obj m) :
@@ -186,10 +231,19 @@ lemma stdSimplex.hom_ofHom {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} (g : m.unop
 lemma stdSimplex.ofHom_hom {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} (s : (stdSimplex.{u} n).obj m) :
     stdSimplex.ofHom (stdSimplex.hom s) = s := (rfl)
 
+@[simp]
 lemma stdSimplex.hom_map {m m' : SemiSimplexCategoryᵒᵖ} {n : ℕ} (g : m ⟶ m')
     (s : (stdSimplex.{u} n).obj m) :
     stdSimplex.hom ((stdSimplex n).map g s) = g.unop ≫ stdSimplex.hom s := by
-  simp [stdSimplex.hom]
+  simp only [stdSimplex, uliftYoneda_obj_map]
+  rfl
+
+@[simp]
+lemma stdSimplex.map_ofHom {m m' : SemiSimplexCategoryᵒᵖ} {n : ℕ} (g : m ⟶ m')
+    (f : m.unop ⟶ ⦋n⦌ₛ) :
+    (stdSimplex.{u} n).map g (stdSimplex.ofHom f) = stdSimplex.ofHom (g.unop ≫ f) := by
+  simp only [stdSimplex, uliftYoneda_obj_map]
+  rfl
 
 lemma stdSimplex.hom_injective {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} :
     Function.Injective (stdSimplex.hom (m := m) (n := n) : (stdSimplex.{u} n).obj m → _) :=
@@ -199,6 +253,9 @@ lemma stdSimplex.hom_injective {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} :
 `n`-simplices of `X`. -/
 def stdSimplex.yonedaEquiv {n : ℕ} : (stdSimplex.{u} n ⟶ X) ≃ X.obj (op ⦋n⦌ₛ) :=
   uliftYonedaEquiv
+
+lemma stdSimplex.yonedaEquiv_apply {n : ℕ} (f : stdSimplex.{u} n ⟶ X) :
+    stdSimplex.yonedaEquiv f = f.app _ (stdSimplex.ofHom (𝟙 _)) := (rfl)
 
 @[simp]
 lemma stdSimplex.yonedaEquiv_symm_app {m : SemiSimplexCategoryᵒᵖ} {n : ℕ}
@@ -240,20 +297,23 @@ lemma mem_boundary_iff_len_lt {m : SemiSimplexCategoryᵒᵖ} {n : ℕ}
     simp only [Fintype.card_fin] at this
     omega
 
-/-- The inclusion of the boundary into the standard simplex. -/
-abbrev boundary.ι (n : ℕ) : (boundary.{u} n).toFunctor ⟶ stdSimplex n := (boundary n).ι
-
 /-- The `i`-th face of the standard `(n + 1)`-simplex, as an `n`-simplex of its boundary. -/
 def boundary.face {n : ℕ} (i : Fin (n + 2)) : (boundary.{u} (n + 1)).toFunctor.obj (op ⦋n⦌ₛ) :=
-  ⟨stdSimplex.ofHom (SemiSimplexCategory.homEquiv.symm (Fin.succAboveOrderEmb i)), by
-    rw [mem_boundary_iff, stdSimplex.hom_ofHom, Equiv.apply_symm_apply]
+  ⟨stdSimplex.ofHom (SemiSimplexCategory.δ i), by
+    rw [mem_boundary_iff, stdSimplex.hom_ofHom, SemiSimplexCategory.homEquiv_δ]
     intro h
     obtain ⟨j, hj⟩ := h i
     exact Fin.succAbove_ne i j hj⟩
 
-lemma boundary.ι_app_face {n : ℕ} (i : Fin (n + 2)) :
-    (boundary.ι.{u} (n + 1)).app _ (boundary.face i) =
-      stdSimplex.ofHom (SemiSimplexCategory.homEquiv.symm (Fin.succAboveOrderEmb i)) := (rfl)
+@[simp]
+lemma boundary.coe_face {n : ℕ} (i : Fin (n + 2)) :
+    (boundary.face.{u} i : (stdSimplex (n + 1)).obj (op ⦋n⦌ₛ)) =
+      stdSimplex.ofHom (SemiSimplexCategory.δ i) := (rfl)
+
+lemma boundary_ι_app_face {n : ℕ} (i : Fin (n + 2)) :
+    (boundary.{u} (n + 1)).ι.app _ (boundary.face i) =
+      stdSimplex.ofHom (SemiSimplexCategory.δ i) := by
+  simp
 
 /-- A simplex of the boundary of `stdSimplex (n + 1)` is a face of one of the
 `boundary.face i`. -/
@@ -262,32 +322,137 @@ lemma boundary.exists_eq_map_face {m : SemiSimplexCategoryᵒᵖ} {n : ℕ}
     ∃ (i : Fin (n + 2)) (g : op ⦋n⦌ₛ ⟶ m),
       s = (boundary (n + 1)).toFunctor.map g (boundary.face i) := by
   obtain ⟨s, hs⟩ := s
-  have hm : Mono (SemiSimplexCategory.toSimplexCategory.map (stdSimplex.hom s)) := by
-    rw [SimplexCategory.mono_iff_injective]
-    exact (SemiSimplexCategory.homEquiv (stdSimplex.hom s)).injective
-  obtain ⟨i, θ, hθ⟩ := SimplexCategory.eq_comp_δ_of_not_surjective
-    (SemiSimplexCategory.toSimplexCategory.map (stdSimplex.hom s)) (fun h ↦ hs h)
-  have : Mono (θ ≫ SimplexCategory.δ i) := hθ ▸ hm
-  have : Mono θ := mono_of_mono θ (SimplexCategory.δ i)
-  refine ⟨i, (@SemiSimplexCategory.homOfMono m.unop ⦋n⦌ₛ θ this).op, ?_⟩
-  apply Subtype.ext
-  apply stdSimplex.hom_injective
-  apply SemiSimplexCategory.toSimplexCategory.map_injective
-  refine hθ.trans ?_
-  simp [boundary.face]
-  -- both sides are `θ ≫ δ i`, the right one written through `homOfMono θ` and the
-  -- embedding `Fin.succAboveOrderEmb i`, which `SimplexCategory.δ i` is by definition
-  rfl
+  rw [mem_boundary_iff, Function.Surjective, not_forall] at hs
+  obtain ⟨i, hi⟩ := hs
+  obtain ⟨g, hg⟩ := SemiSimplexCategory.exists_eq_comp_δ (stdSimplex.hom s) i
+    (fun k hk ↦ hi ⟨k, hk⟩)
+  refine ⟨i, g.op, Subtype.ext (stdSimplex.hom_injective ?_)⟩
+  simp [boundary.face, hg]
 
 /-- Two maps out of the boundary of `stdSimplex (n + 1)` agree if they agree on each of its
 `n + 2` faces. -/
-lemma boundary.hom_ext_iff {n : ℕ} {f g : (boundary.{u} (n + 1)).toFunctor ⟶ X} :
-    f = g ↔ ∀ i, f.app _ (boundary.face i) = g.app _ (boundary.face i) := by
-  refine ⟨fun h i ↦ h ▸ rfl, fun h ↦ ?_⟩
+@[ext]
+lemma boundary.hom_ext {n : ℕ} {f g : (boundary.{u} (n + 1)).toFunctor ⟶ X}
+    (h : ∀ i, f.app _ (boundary.face i) = g.app _ (boundary.face i)) : f = g := by
   ext m s
   obtain ⟨i, g', rfl⟩ := boundary.exists_eq_map_face s
   exact (NatTrans.naturality_apply f g' _).trans
     ((congrArg _ (h i)).trans (NatTrans.naturality_apply g g' _).symm)
+
+/-- The two ways of writing a simplex of the boundary as a face of a `boundary.face i` differ
+by morphisms `g`, `g'` with `g ≫ δ i = g' ≫ δ j`. -/
+private lemma boundary.comp_δ_eq_of_map_face_eq {m : SemiSimplexCategoryᵒᵖ} {n : ℕ}
+    {i j : Fin (n + 2)} {g g' : op ⦋n⦌ₛ ⟶ m}
+    (h : (boundary.{u} (n + 1)).toFunctor.map g (boundary.face i) =
+      (boundary (n + 1)).toFunctor.map g' (boundary.face j)) :
+    g.unop ≫ SemiSimplexCategory.δ i = g'.unop ≫ SemiSimplexCategory.δ j := by
+  simpa [boundary.face] using congrArg (fun t ↦ stdSimplex.hom t.val) h
+
+/-- The function underlying `boundary.desc`: on a simplex of the boundary, written as a face
+along `g` of the `i`-th face, the face of `x i` along `g`. -/
+private noncomputable def boundary.descApp {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+    (m : SemiSimplexCategoryᵒᵖ) (s : (boundary.{u} (n + 1)).toFunctor.obj m) : X.obj m :=
+  X.map (boundary.exists_eq_map_face s).choose_spec.choose
+    (x (boundary.exists_eq_map_face s).choose)
+
+private lemma boundary.descApp_eq {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+    (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
+      g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
+        X.map g.op (x i) = X.map g'.op (x j))
+    {m : SemiSimplexCategoryᵒᵖ} (i : Fin (n + 2)) (g : op ⦋n⦌ₛ ⟶ m) :
+    boundary.descApp x m ((boundary.{u} (n + 1)).toFunctor.map g (boundary.face i)) =
+      X.map g (x i) := by
+  have h := (boundary.exists_eq_map_face
+    ((boundary.{u} (n + 1)).toFunctor.map g (boundary.face i))).choose_spec.choose_spec
+  have := hx _ _ _ _ (boundary.comp_δ_eq_of_map_face_eq h.symm)
+  rw [boundary.descApp]
+  simpa only [Quiver.Hom.op_unop] using this
+
+/-- The map out of the boundary of `stdSimplex (n + 1)` with value `x i` on the `i`-th face,
+for a family `x` of `n`-simplices that agree on the common faces: whenever two faces
+`g ≫ δ i` and `g' ≫ δ j` of the simplex coincide, the faces of `x i` along `g` and of `x j`
+along `g'` agree. See `boundary.map_eq_map_zero` and `boundary.map_eq_map_of_δ_δ` for this
+condition in terms of the faces `δ` of the `x i`. -/
+noncomputable def boundary.desc {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+    (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
+      g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
+        X.map g.op (x i) = X.map g'.op (x j)) :
+    (boundary.{u} (n + 1)).toFunctor ⟶ X where
+  app m := ↾boundary.descApp x m
+  naturality m m' f := by
+    ext s
+    obtain ⟨i, g, rfl⟩ := boundary.exists_eq_map_face s
+    have h := boundary.descApp_eq x hx i (g ≫ f)
+    rw [Functor.map_comp, ConcreteCategory.comp_apply, Functor.map_comp,
+      ConcreteCategory.comp_apply, ← boundary.descApp_eq x hx i g] at h
+    exact h
+
+/-- The value of `boundary.desc x hx` on a face of the `i`-th face is the same face of
+`x i`. -/
+lemma boundary.desc_app_map_face {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+    (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
+      g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
+        X.map g.op (x i) = X.map g'.op (x j))
+    {m : SemiSimplexCategoryᵒᵖ} (i : Fin (n + 2)) (g : op ⦋n⦌ₛ ⟶ m) :
+    (boundary.desc x hx).app m ((boundary (n + 1)).toFunctor.map g (boundary.face i)) =
+      X.map g (x i) :=
+  boundary.descApp_eq x hx i g
+
+/-- The value of `boundary.desc x hx` on the `i`-th face is `x i`. -/
+lemma boundary.desc_app_face {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+    (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
+      g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
+        X.map g.op (x i) = X.map g'.op (x j))
+    (i : Fin (n + 2)) : (boundary.desc x hx).app _ (boundary.face i) = x i := by
+  simpa using boundary.desc_app_map_face x hx i (𝟙 _)
+
+/-- Any pair of vertices satisfies the condition of `boundary.desc`: two faces `g ≫ δ i` and
+`g' ≫ δ j` of the standard `1`-simplex coincide only if `i = j` and `g = g'`. -/
+lemma boundary.map_eq_map_zero (x : Fin 2 → X.obj (op ⦋0⦌ₛ)) ⦃a : SemiSimplexCategory⦄
+    (i j : Fin 2) (g g' : a ⟶ ⦋0⦌ₛ)
+    (h : g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j) :
+    X.map g.op (x i) = X.map g'.op (x j) := by
+  obtain rfl : i = j := by
+    have := congrArg (fun f ↦ SemiSimplexCategory.homEquiv f 0) h
+    simp only [SemiSimplexCategory.homEquiv_comp, SemiSimplexCategory.homEquiv_δ,
+      RelEmbedding.coe_trans, Function.comp_apply, Fin.succAboveOrderEmb_apply,
+      Fin.fin_one_eq_zero] at this
+    revert this
+    fin_cases i <;> fin_cases j <;> simp
+  rw [cancel_mono] at h
+  rw [h]
+
+/-- The simplicial identities `δ i (x j.succ) = δ j (x i.castSucc)` for `i ≤ j` give the
+condition of `boundary.desc`. -/
+lemma boundary.map_eq_map_of_δ_δ {n : ℕ} (x : Fin (n + 3) → X.obj (op ⦋n + 1⦌ₛ))
+    (hx : ∀ i j : Fin (n + 2), i ≤ j → δ i (x j.succ) = δ j (x i.castSucc))
+    ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 3)) (g g' : a ⟶ ⦋n + 1⦌ₛ)
+    (h : g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j) :
+    X.map g.op (x i) = X.map g'.op (x j) := by
+  -- the case `i < j`, to which the others reduce
+  have key : ∀ (i j : Fin (n + 3)) (g g' : a ⟶ ⦋n + 1⦌ₛ), i < j →
+      g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
+        X.map g.op (x i) = X.map g'.op (x j) := by
+    intro i j g g' hij h
+    obtain ⟨b, rfl⟩ := Fin.exists_succ_eq.2 (Fin.ne_zero_of_lt hij)
+    obtain ⟨c, rfl⟩ := Fin.exists_castSucc_eq.2 (Fin.ne_last_of_lt hij)
+    have hcb : c ≤ b := Fin.castSucc_lt_succ_iff.1 hij
+    obtain ⟨k, rfl⟩ := SemiSimplexCategory.exists_eq_comp_δ g b fun l hl ↦ by
+      have := congrArg (fun f ↦ SemiSimplexCategory.homEquiv f l) h
+      simp only [SemiSimplexCategory.homEquiv_comp, SemiSimplexCategory.homEquiv_δ,
+        RelEmbedding.coe_trans, Function.comp_apply, Fin.succAboveOrderEmb_apply, hl,
+        Fin.succAbove_of_le_castSucc _ _ (Fin.castSucc_le_castSucc_iff.2 hcb)] at this
+      exact Fin.succAbove_ne _ _ this.symm
+    have hg' : g' = k ≫ SemiSimplexCategory.δ c := by
+      rw [← cancel_mono (SemiSimplexCategory.δ b.succ), ← h, Category.assoc, Category.assoc,
+        SemiSimplexCategory.δ_comp_δ hcb]
+    subst hg'
+    simp only [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, ← δ_def, hx c b hcb]
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · exact key i j g g' hij h
+  · rw [cancel_mono] at h
+    rw [h]
+  · exact (key j i g' g hij h.symm).symm
 
 end SemiSSet
 
@@ -329,15 +494,21 @@ variable {X Y : SemiSSet.{u}}
 
 /-- The boundary inclusions `boundary n ⟶ stdSimplex n` of semisimplicial sets. -/
 def boundaryInclusions : MorphismProperty SemiSSet.{u} :=
-  MorphismProperty.ofHoms fun n : ℕ ↦ boundary.ι.{u} n
+  MorphismProperty.ofHoms fun n : ℕ ↦ (boundary.{u} n).ι
+
+lemma boundary_ι_mem_boundaryInclusions (n : ℕ) : boundaryInclusions (boundary.{u} n).ι :=
+  MorphismProperty.ofHoms.mk n
 
 /-- A trivial fibration of semisimplicial sets: a map with the right lifting property with
 respect to every boundary inclusion `boundary n ⟶ stdSimplex n`. -/
 def IsTrivialFibration (p : X ⟶ Y) : Prop := boundaryInclusions.rlp p
 
+lemma isTrivialFibration_def (p : X ⟶ Y) : IsTrivialFibration p ↔ boundaryInclusions.rlp p :=
+  Iff.rfl
+
 lemma isTrivialFibration_iff (p : X ⟶ Y) :
-    IsTrivialFibration p ↔ ∀ n, HasLiftingProperty (boundary.ι n) p :=
-  ⟨fun h n ↦ h _ ⟨n⟩, fun h _ _ _ ⟨n⟩ ↦ h n⟩
+    IsTrivialFibration p ↔ ∀ n, HasLiftingProperty (boundary n).ι p :=
+  ⟨fun h n ↦ h _ (boundary_ι_mem_boundaryInclusions n), fun h _ _ _ ⟨n⟩ ↦ h n⟩
 
 /-- A map `p` is a trivial fibration if and only if, for every map `f` from the boundary of
 `stdSimplex n` to `X` and every `n`-simplex `y` of `Y` whose boundary is `p ∘ f`, there is an
@@ -345,12 +516,12 @@ lemma isTrivialFibration_iff (p : X ⟶ Y) :
 lemma isTrivialFibration_iff_exists_lift (p : X ⟶ Y) :
     IsTrivialFibration p ↔
       ∀ (n : ℕ) (f : (boundary.{u} n).toFunctor ⟶ X) (y : Y.obj (op ⦋n⦌ₛ)),
-        f ≫ p = boundary.ι n ≫ stdSimplex.yonedaEquiv.symm y →
+        f ≫ p = (boundary n).ι ≫ stdSimplex.yonedaEquiv.symm y →
           ∃ x : X.obj (op ⦋n⦌ₛ),
-            boundary.ι n ≫ stdSimplex.yonedaEquiv.symm x = f ∧ p.app _ x = y := by
+            (boundary n).ι ≫ stdSimplex.yonedaEquiv.symm x = f ∧ p.app _ x = y := by
   rw [isTrivialFibration_iff]
   refine ⟨fun h n f y hy ↦ ?_, fun h n ↦ ⟨fun {f g} sq ↦ ?_⟩⟩
-  · have sq : CommSq f (boundary.ι n) p (stdSimplex.yonedaEquiv.symm y) := ⟨hy⟩
+  · have sq : CommSq f (boundary n).ι p (stdSimplex.yonedaEquiv.symm y) := ⟨hy⟩
     refine ⟨stdSimplex.yonedaEquiv sq.lift, by simp, ?_⟩
     rw [← stdSimplex.yonedaEquiv.symm.injective.eq_iff, ← stdSimplex.yonedaEquiv_symm_comp]
     simp
@@ -389,11 +560,11 @@ private def PartialSection.boundaryMap {n : ℕ} (s : PartialSection p n) (k : �
     symm
     have hK := (mem_boundary_iff_len_lt _).1 ((boundary k).toFunctor.map g t).property
     refine (s.naturality _ _ _ (lt_of_lt_of_le hK hk) g.unop _).trans ?_
-    simp [stdSimplex.hom]
+    simp
 
 private lemma PartialSection.boundaryMap_comp {n : ℕ} (s : PartialSection p n) (k : ℕ)
     (hk : k ≤ n) (y : Y.obj (op ⦋k⦌ₛ)) :
-    s.boundaryMap k hk y ≫ p = boundary.ι k ≫ stdSimplex.yonedaEquiv.symm y := by
+    s.boundaryMap k hk y ≫ p = (boundary k).ι ≫ stdSimplex.yonedaEquiv.symm y := by
   ext K t
   exact s.app_comp _ _ _
 
@@ -401,7 +572,7 @@ private lemma PartialSection.boundaryMap_comp {n : ℕ} (s : PartialSection p n)
 section below `n ≥ k` gives. -/
 private lemma PartialSection.exists_lift (hp : IsTrivialFibration p) {n : ℕ}
     (s : PartialSection p n) (k : ℕ) (hk : k ≤ n) (y : Y.obj (op ⦋k⦌ₛ)) :
-    ∃ x : X.obj (op ⦋k⦌ₛ), boundary.ι k ≫ stdSimplex.yonedaEquiv.symm x = s.boundaryMap k hk y ∧
+    ∃ x : X.obj (op ⦋k⦌ₛ), (boundary k).ι ≫ stdSimplex.yonedaEquiv.symm x = s.boundaryMap k hk y ∧
       p.app _ x = y :=
   (isTrivialFibration_iff_exists_lift p).1 hp k _ y (s.boundaryMap_comp k hk y)
 
