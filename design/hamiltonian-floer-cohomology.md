@@ -73,8 +73,9 @@ part's design file once it is merged.
   Its action and grading homomorphisms (area and $2c_1$) and its free
   action on capped orbits $\mathcal P_H$ are those of *Floer trajectories*
   (`Moduli/Orbit.lean`). $\mathbb Q[[\pi]]$ is the completion
-  $R[[T]]$ of *Flow category diagrams* (`Homology.lean`) for $R=\mathbb Q$
-  and $T=\pi$. That part compares it with Tau Ceti's
+  $R[[T]]$ of *Flow category diagrams* (`Novikov.lean`) for $R=\mathbb Q$:
+  `novikovCompletion ℚ …` on capped orbits, and `novikovRing` over
+  $T=\pi$ for the ring itself. That part compares it with Tau Ceti's
   `TauCeti.NovikovSeries`; this part defines no ring. Tau Ceti's
   `TauCeti.Floer.NovikovRing` is not this ring: it is built on the period
   group `TauCeti.Floer.PeriodGroup`, the quotient of $\pi$ by the joint
@@ -426,7 +427,7 @@ of a flow space with $\mathfrak o_\sigma\otimes\mathfrak o_{p,q}$, the
 maps of Floer and Hofer $\mathfrak o_{p,q}\otimes\mathfrak o_{q,r}\cong
 \mathfrak o_{p,r}$, and `Floer.exists_coherentOrientation`: $\pi$-invariant
 coherent orientations of `Floer.trajectoryAtlas ω` in the sense of *Flow
-category diagrams* (`ImplicitAtlas.lean`).
+category diagrams* (`Orientation.lean`).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Degenerate.lean`
 
@@ -591,11 +592,11 @@ second is the plan's "in particular".
 ## What the part uses
 
 - *Flow category diagrams* (part 70): flow category diagrams and their
-  equivariance (`Basic.lean`), implicit atlases and coherent orientations
-  on them (`ImplicitAtlas.lean`), the completion $R[[T]]$, the homology
-  groups with their uniqueness and invariance under shrinking and
-  subatlases (`Homology.lean`), and the transverse count
-  (`Transverse.lean`).
+  equivariance (`Basic.lean`), implicit atlases (`ImplicitAtlas.lean`),
+  coherent orientations on them (`Orientation.lean`), the completion
+  $R[[T]]$ (`Novikov.lean`), the homology groups with their uniqueness
+  and invariance under shrinking and subatlases (`Homology.lean`), and
+  the transverse count (`Transverse.lean`).
 - *Circle actions on implicit atlases* (part 71): equivariant atlases
   (`Topology/ImplicitAtlas/Circle/Basic.lean`) and the theorem on homology
   groups with a circle action (`AlgebraicTopology/FlowCategory/Circle.lean`).
@@ -634,7 +635,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8 | 500 |
-| 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9 | 600 |
+| 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
 | 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |
 | 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, P70 `Homology.lean` | 400 |
 | 13 | Generators for small Hamiltonians | `SmallHamiltonian/Generators.lean` | 3, P73 `Orbit.lean` | 300 |
