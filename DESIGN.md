@@ -4234,9 +4234,10 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 68. Virtual fundamental class (needs `design/virtual-fundamental-class.md`)
 
-- **Files:** under `Topology/ImplicitAtlas/`: `OrientationSheaf.lean` (the
-  orientation sheaves $\mathfrak o_M$ and $\mathfrak o_{M\,\mathrm{rel}\,\partial}$
-  of a manifold with boundary, and the virtual orientation sheaf
+- **Files:** `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean`
+  (the orientation sheaves $\mathfrak o_M$ and $\mathfrak o_{M\,\mathrm{rel}\,\partial}$
+  of a manifold with boundary); under `Topology/ImplicitAtlas/`: `OrientationSheaf.lean`
+  (the virtual orientation sheaf
   $\mathfrak o_X$ of a locally orientable atlas with its characterizing
   isomorphisms on the charts), `VirtualCohomology.lean` (the virtual
   cochain complexes are pure, and their cohomology is the Čech cohomology

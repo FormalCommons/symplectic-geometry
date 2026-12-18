@@ -3065,6 +3065,66 @@ Palais1960.
   was not read.
 - **Issue:** #16191.
 
+## Items of the plan
+
+### Index type of the atlas of a section
+
+- **Kind:** `difference`.
+- **Where:** `Z9RRD` *The zero set of a section as a space with an implicit
+  atlas*, statement `TDZSB@1`; [Pardon2016], Definition 5.3.1.
+- **Difference:** the plan, like Pardon, indexes the atlas of a section by
+  all triples of an open set of the base, a finite-dimensional real vector
+  space $E_\alpha$ and a bundle map, which do not form a type. The design
+  (`design/virtual-fundamental-class.md`, `ZeroSet/Atlas.lean`) indexes
+  `sectionZeroSetAtlas` by `SectionThickeningIndex`, the triples with
+  $E_\alpha$ = `EuclideanSpace ℝ (Fin n)` for some `n`. Every
+  finite-dimensional space is isomorphic to one of these, so the library's
+  atlas contains a copy of each of the plan's indices, and the virtual
+  class does not depend on the choice of atlas
+  (`virtualClass_restrict`); but the two atlases are not the same.
+- **Compared with:** the plan and [Pardon2016], arXiv:1309.2370.
+- **Issue:** #17334.
+
+### The map $s_*$ of the virtual complexes needs weights
+
+- **Kind:** `error`.
+- **Where:** `XZYGS` *Virtual cochain complexes*, statement `CF3FA@1`, the
+  map to the obstruction space; [Pardon2016], Definition 4.2.6, map
+  (4.2.12).
+- **Error:** the plan takes the homotopy colimit with the arrows from the
+  interval $(I,J)$ to $(I',J')$ weighted by $1/\#\Gamma_{J\setminus J'}$,
+  and defines $s_*$ as the pushforward along $(e,t,x)\mapsto e$ on the
+  flags of length zero, without weights, and as zero on the longer flags.
+  Pardon writes that (4.2.12) "is given by (4.2.7) on the $p = 0$ part of
+  the hocolim and is zero on the rest". This is not a chain map once a
+  group is nontrivial. On the summand of a flag $I_0\subsetneq I_1$ the
+  differential has a component to $(I_1,I_1)$ with weight $1$ and one to
+  $(I_0,I_0)$ with weight $1/\#\Gamma_{I_1\setminus I_0}$, both followed by
+  the same pushforward, so $s_*\circ d$ is $\pm(1-1/\#\Gamma_{I_1\setminus
+  I_0})$ times the pushforward, while $d\circ s_*$ vanishes there.
+  Counterexample: $X$ a point, one index $\alpha$, $E_\alpha=0$,
+  $\Gamma_\alpha=\mathbb Z/2$ acting trivially on $X_\alpha$ a point,
+  $X^{\rm reg}_\varnothing=X_\varnothing$, $X^{\rm reg}_\alpha=X_\alpha$,
+  $d=0$, $R=\mathbb Q$. The point $(0,0,x)$ of $X_{\varnothing,\{\alpha\},
+  \{\alpha\}}$ is an invariant $0$-chain on the flag
+  $\varnothing\subsetneq\{\alpha\}$ whose pushforward is the point $0$ of
+  $E_\alpha$, nonzero in $C_0(E_\alpha,E_\alpha\setminus0)$, so the
+  defect is $\tfrac12$ of a nonzero chain.
+- **Fix:** the library uses Tau Ceti's `TauCeti.ImplicitAtlas.Core.globalTrace`,
+  which weights the pushforward on the interval $(I,J)$ by
+  $1/\#\Gamma_J$; since $\#\Gamma_{J'}\cdot\#\Gamma_{J\setminus J'}=
+  \#\Gamma_J$ these legs form a cocone
+  (`partialVirtualComplexArrow_app_comp_partialVirtualTrace`), and the
+  induced map of flag totals is a chain map. It agrees with the plan's map
+  on the interval $(\varnothing,\varnothing)$, and everywhere when all
+  groups are trivial, as in the atlas of a section (`TDZSB@1`). The virtual
+  class (`K62P0@1`) is read off from this map, with $[E_B]\mapsto1$ as in
+  the plan; the maps for larger atlases keep $J$, so they commute with it.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, Definition 4.2.6, and
+  Tau Ceti's docstring of `Topology/ImplicitAtlas/Trace/Basic.lean`, which
+  notes the same defect.
+- **Issue:** #17334.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
