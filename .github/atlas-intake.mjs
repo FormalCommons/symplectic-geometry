@@ -45,8 +45,11 @@
 // that took it before. Only a workflow of this repository can open issues
 // as github-actions[bot], but everyone in the project can edit them: if a
 // line is removed from an issue, the next run takes that release again.
-// AGENTS.md has the agents remove the line of an item that they find no
-// longer released, so that a later release of the same text is taken.
+// AGENTS.md has the job on an issue of this workflow remove the line of an
+// item that it finds no longer released, so that a later release of the
+// same text is taken. With that line gone, an earlier issue's line for the
+// item is the last again: if the plan has gone back to the very text of
+// that earlier release, the release counts as taken.
 //
 // While a new mark, its item or its statement changed in the last
 // SETTLE_MINUTES minutes, a run opens nothing. So the copies of the plan
@@ -165,7 +168,7 @@ function plainTitle(title) {
 function exportInfo(dir, env = {}) {
   const info = readJson(dir, 'EXPORT.json');
   if (!isObject(info)) throw new Problem('EXPORT.json is not an object');
-  const { identifier, collection, site } = info;
+  const { identifier, collection, site, moment } = info;
   if (typeof identifier !== 'string' || !/^[0-9A-Za-z-]{1,80}$/.test(identifier)) {
     throw new Problem('EXPORT.json names no identifier');
   }
@@ -175,19 +178,22 @@ function exportInfo(dir, env = {}) {
   if (typeof site !== 'string' || !/^https:\/\/[0-9A-Za-z.-]{1,200}(:[0-9]{1,5})?$/.test(site)) {
     throw new Problem('EXPORT.json names no site');
   }
+  if (typeof moment !== 'string' || !Number.isFinite(Date.parse(moment))) {
+    throw new Problem('EXPORT.json names no moment');
+  }
   if (env.ATLAS_SITE && env.ATLAS_SITE !== site) throw new Problem('the export is not of the site ATLAS_SITE');
   if (env.ATLAS_COLLECTION && env.ATLAS_COLLECTION !== collection) {
     throw new Problem('the export is not of the collection ATLAS_COLLECTION');
   }
-  return { identifier, collection, site };
+  return { identifier, collection, site, moment: Date.parse(moment) };
 }
 
 // The marks of the export that name `repository`: those that hold, as
 // releases {item, title, statement, revision, at}, `at` being the time of
 // the last change to the item or to its statement, and those that do not,
 // as {item, statement, revision, why}. `elsewhere` counts the marks that
-// name another repository or none.
-function readMarks(dir, repository, now) {
+// name another repository or none. `moment` is the export's own time.
+function readMarks(dir, repository, now, moment) {
   const index = readJson(dir, 'index.json');
   if (!isObject(index) || index.format !== 1 || !Array.isArray(index.items)) {
     throw new Problem('index.json is not the index of an export in format 1');
@@ -226,10 +232,12 @@ function readMarks(dir, repository, now) {
       if (current !== approved) return 'the statement has changed since the revision that it names';
       // The time decides when the issue is opened and what it tells the
       // jobs, so a mark without one, or with one that has not come, is not
-      // taken.
+      // taken; nor with one after the export's moment, which no copy of
+      // the plan could then reach.
       const at = changed(item, stated);
       if (!Number.isFinite(at)) return 'the export does not say when the item and its statement last changed';
       if (at > now + SETTLE_MINUTES * 60000) return 'the export dates the last change of the item or its statement in the future';
+      if (at > moment) return 'the export dates the last change of the item or its statement after its own moment';
       return null;
     })();
     if (why) refused.push({ item: tag, statement, revision, why });
@@ -277,7 +285,7 @@ In a line "ITEM: title (statement STATEMENT@N)", \`/atlas/items/ITEM.md\` is the
 
 The list was read from the export \`${info.identifier}\` of the collection \`${info.collection}\` at ${info.site}. The items of the list, their marks and their statements last changed at \`${changed}\`. If \`moment\` in \`/atlas/EXPORT.json\` is earlier than that, or the file is not there, your copy of the plan is behind this issue: change nothing, and say so here.
 
-The workflow reads the lines of the list to know which releases have an issue, and lists a release again only when it has no line. So leave the lines as they are, except that the line of an item that is no longer released is taken out, as \`AGENTS.md\` says. Closing this issue without the work skips the items whose lines it has.
+The workflow reads the lines of the list to know which releases have an issue, and lists a release again only when it has no line. So the lines stay as they are, except that the job on this issue takes out the line of an item that is no longer released, as \`AGENTS.md\` says. Closing this issue without the work skips the items whose lines it has.
 
 Opened by the atlas-intake workflow.
 `;
@@ -380,7 +388,7 @@ async function main(argv) {
 
   const info = exportInfo(dir, process.env);
   const now = Date.now();
-  const marks = readMarks(dir, address, now);
+  const marks = readMarks(dir, address, now, info.moment);
   console.log(`export ${info.identifier} of ${info.collection}: ${marks.items} items; ` +
     `${marks.releases.length + marks.refused.length} marks name ${address}, ${marks.elsewhere} name another repository or none`);
 
@@ -474,18 +482,22 @@ function selfTest() {
     put('R0013', 'Thirteen', ['![[S0013]]'], { contents: ['S0013'], ...ready('S0013', 1) });
     put('R0014', 'Fourteen', ['t'], { ...ready('R0014', 1), revisedAt: undefined });             // no time
     put('R0015', 'Fifteen', ['t'], { ...ready('R0015', 1), revisedAt: '2026-06-02T12:00:00Z' }); // a time to come
+    put('R0016', 'Sixteen', ['t'], { ...ready('R0016', 1), revisedAt: '2026-06-01T11:59:30Z' }); // after the export's moment
     fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ format: 1, items }));
-    const exportJson = { identifier: '20260101T000000Z-0123456789abcdef', collection: '/c', site: 'https://atlas.example.org' };
+    const exportJson = {
+      identifier: '20260601T115900Z-0123456789abcdef', collection: '/c', site: 'https://atlas.example.org',
+      moment: '2026-06-01T11:59:00.000Z',
+    };
     fs.writeFileSync(path.join(dir, 'EXPORT.json'), JSON.stringify(exportJson));
 
     const info = exportInfo(dir, { ATLAS_SITE: 'https://atlas.example.org', ATLAS_COLLECTION: '/c' });
-    const marks = readMarks(dir, here, now);
+    const marks = readMarks(dir, here, now, info.moment);
     check('the marks that hold', marks.releases.map(r => r.item).join() === 'R0001,R0003,R0004,R0010,R0013');
-    check('the marks refused', marks.refused.map(r => r.item).join() === 'R0002,R0005,R0006,R0007,R0009,R0012,R0014,R0015');
+    check('the marks refused', marks.refused.map(r => r.item).join() === 'R0002,R0005,R0006,R0007,R0009,R0012,R0014,R0015,R0016');
     check('a changed statement', marks.refused[0].why.includes('has changed') &&
       marks.refused[0].statement === 'S0002' && marks.refused[0].revision === 1);
-    check('a mark without a time, and one from the future', marks.refused[6].why.includes('does not say when') &&
-      marks.refused[7].why.includes('in the future'));
+    check('a mark without a time, one from the future, one after the export', marks.refused[6].why.includes('does not say when') &&
+      marks.refused[7].why.includes('in the future') && marks.refused[8].why.includes('after its own moment'));
     check('marks elsewhere', marks.elsewhere === 2);
     check('a title as code', marks.releases[1].title === "Three 'x' @some one");
     check('the time of a release is its statement\'s too', marks.releases[4].at === Date.parse('2026-06-01T11:55:00Z'));
@@ -544,6 +556,7 @@ function selfTest() {
       return false;
     };
     check('an identifier with a space', refuses({ ...exportJson, identifier: 'a b' }, {}));
+    check('no moment', refuses({ ...exportJson, moment: undefined }, {}) && refuses({ ...exportJson, moment: 'soon' }, {}));
     check('another site', refuses(exportJson, { ATLAS_SITE: 'https://other.example.org' }));
     check('another collection', refuses(exportJson, { ATLAS_COLLECTION: '/d' }));
   } finally {
