@@ -59,10 +59,8 @@ theorem contMDiffOn_of_isLocalDiffeomorphOn_symm (e : OpenPartialHomeomorph M N)
   have hinj : InjOn e.symm e.target := e.symm_source ▸ e.symm.injOn
   have key := he.contMDiffOn_invFunOn e.open_target hinj
   rw [e.symm_image_target_eq_source] at key
-  have h := e.toPartialEquiv.symm.eqOn_symm_invFunOn
-  rw [PartialEquiv.symm_symm, PartialEquiv.symm_source, PartialEquiv.symm_target,
-    OpenPartialHomeomorph.coe_toPartialEquiv,
-    OpenPartialHomeomorph.coe_toPartialEquiv_symm] at h
+  have h : EqOn e (invFunOn e.symm e.target) e.source := by
+    simpa using e.toPartialEquiv.symm.eqOn_symm_invFunOn
   exact key.congr h x hx
 
 end OpenPartialHomeomorph
