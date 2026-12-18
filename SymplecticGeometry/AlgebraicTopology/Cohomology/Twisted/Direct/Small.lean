@@ -376,7 +376,8 @@ theorem quasiIso_cochainComplexToSmallOfFamily (hU : ∀ i, IsOpen (U i))
       (cochainComplexToSmallOfFamily L U).f n (pathChainHomCochain (𝟭 _) L φ) :=
     congrArg ((cochainComplexToSmallOfFamily L U).f n)
       (pathChainLinearYonedaObjIso_hom_f_apply _ L n φ)
-  have hq (n : ℕ) (φ) : q.f n φ = (smallPathChainι.{u, v, w} (R := R) U).f n ≫ φ := rfl
+  have hq (n : ℕ) (φ) : q.f n φ = (smallPathChainι.{u, v, w} (R := R) U).f n ≫ φ :=
+    ChainComplex.linearYonedaFunctor_map_f_hom_apply ℤ L _ n φ
   have hker (n : ℕ) (φ) : p.f n φ = 0 ↔ q.f n φ = 0 := by
     constructor
     · intro h
