@@ -65,8 +65,6 @@ theorem pair_vadd_def [AddAction A P] (a : A) (x : Pair φ P) :
 
 end InducedAddTorsor
 
-
-
 /-- The **torsor induced along `φ`** from an `A`-set `P`: the pairs `(p, g)` of `P × G` modulo
 `(a +ᵥ p, g - φ a) ∼ (p, g)`. When `P` is a torsor under `A`, it is a torsor under `G`
 (`SymplecticGeometry.InducedAddTorsor.instAddTorsor`). -/
@@ -97,8 +95,8 @@ theorem mk_vadd_left (a : A) (p : P) (g : G) : mk φ (a +ᵥ p) g = mk φ p (g +
 
 /-- Two pairs have the same class exactly when one is the other glued with an element of `A`. -/
 theorem mk_eq_mk_iff {p p' : P} {g g' : G} :
-    mk φ p g = mk φ p' g' ↔ ∃ a : A, a +ᵥ p' = p ∧ g' - φ a = g := by
-  exact Quotient.eq''.trans (by
+    mk φ p g = mk φ p' g' ↔ ∃ a : A, a +ᵥ p' = p ∧ g' - φ a = g :=
+  Quotient.eq''.trans (by
     simp [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, pair_vadd_def, Pair.ext_iff])
 
 instance : VAdd G (InducedAddTorsor φ P) where
