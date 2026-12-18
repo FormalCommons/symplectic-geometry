@@ -3088,6 +3088,36 @@ Palais1960.
   arXiv:1309.2370.
 - **Issue:** #17340.
 
+### The Deligne–Mumford spaces are a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, item 4 of the thickening data, and `3Q19D` *Implicit atlas on
+  the space of stable maps*, statement `ACZV4@1`; [Pardon2016], §9.1 and
+  Definition 9.2.1.
+- **Difference:** the plan and the source use the Deligne–Mumford space
+  $\overline{\mathcal M}_{g,n}$ as a compact orbifold with its universal
+  curve, taken from the literature: the charts of the thickening data are
+  orbifold charts of $\overline{\mathcal M}_{g,n+r}/S_r$, and the
+  Gromov–Witten class lives over $\overline{\mathcal M}_{g,n}\times X^n$.
+  The library does not build these spaces in positive genus. The design
+  of *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`) defines the
+  set of stable marked nodal curves up to isomorphism, the charts as
+  structures (a manifold of dimension $6g-6+2(n+r)$ with a finite group
+  action and a family of such curves over it, whose stabilizers are the
+  automorphism groups of the fibres), the topology on curves induced by
+  all charts, and the stabilization of a domain. The milestone theorems
+  take as the hypothesis
+  `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
+  exist around every curve, that every chart is an open embedding of its
+  quotient, that the space of curves is compact and Hausdorff, and that
+  forgetting extra marks and stabilizing is continuous. The smooth
+  structure of the orbifold enters only through the smoothness of each
+  chart's family.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
 ### The gluing proposition for stable maps is a hypothesis
 
 - **Kind:** `difference`.

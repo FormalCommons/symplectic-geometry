@@ -63,10 +63,13 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
   is the isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of
   the map (`AuxiliaryMarkedCurve.autMulEquivIsotropy`). This part defines
   no isomorphisms of its own: those of stable maps are these arrows, and
-  those of thickened maps are the arrows of Tau Ceti's
-  `AuxiliaryMarkedCurve.partitionedAuxiliaryIsomorphismGroupoid`
-  (`NodalGluing/PartitionedAuxiliaryMarks.lean`), which permute the
-  auxiliary marks only within each colour.
+  those of thickened maps are the arrows among them that also preserve
+  the parameter, the vectors $e_\alpha$ and the maps $\phi_\alpha$. The
+  extra marks of a thickened map are not added to its marking: Tau Ceti's
+  `TauCeti.NodalGluing.Marking` asks its points to be distinct, while the
+  sets $u^{-1}(D_\alpha)$ of two data may meet. An arrow that intertwines
+  $u$ preserves each $u^{-1}(D_\alpha)$, so no condition on the extra
+  marks is needed.
 - **Maps.** A $J$-holomorphic map of type $(g,n)$ is Tau Ceti's
   `TauCeti.IsPrestableMap J d u`: smooth and pseudoholomorphic on every
   component, equal at the two points of each node. Its automorphisms are
@@ -99,8 +102,21 @@ The plan quotes four results from the source: Gromov compactness, the
 Hausdorff property of the Gromov topology, the Deligne–Mumford spaces as
 orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
 
-- **Deligne–Mumford spaces.** *Stable curves* builds them (part 72); this
-  part uses the interface listed under *What the part uses*.
+- **Deligne–Mumford spaces.** Neither Tau Ceti nor the library builds
+  $\overline{\mathcal M}_{g,n}$ in positive genus, and *Stable curves*
+  (part 72) builds only genus zero (decision 8 of
+  `design/stable-curves.md`). This part works with Tau Ceti's marked nodal
+  curves instead (`DomainCurve.lean`): it defines the set of stable
+  curves of type $(g,n)$ up to isomorphism, the charts of item 4 of the
+  thickening data as structures, the topology on stable curves that the
+  charts induce, and the map that stabilizes a domain. What it cannot
+  prove without the deformation theory of nodal curves is the
+  `Prop`-valued structure `StableMap.DeligneMumfordHypothesis g n`: that
+  charts exist around every curve, that each chart is an open embedding of
+  its quotient, that the space is compact Hausdorff, and that forgetting
+  the extra marks and stabilizing is continuous. It is a third hypothesis
+  of the milestone theorems. ERRATA entry: *The Deligne–Mumford spaces
+  are a hypothesis*.
 - **Compactness and the Hausdorff property.** Neither Tau Ceti nor the
   library has Gromov compactness for stable maps of positive genus with
   nodal limits. Tau Ceti has its ingredients in part (energy quantization
@@ -132,7 +148,7 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   nodal curves in any case. ERRATA entry: *The gluing proposition for
   stable maps is a hypothesis*.
 
-Both are hypotheses of the milestone theorems, never fields of the atlas,
+All three are hypotheses of the milestone theorems, never fields of the atlas,
 so that a later part that proves them discharges them without changing a
 statement. Everything else in the plan's proof is proved here: the
 compatibility axioms, freeness, the stabilization lemmas, the covering
@@ -165,9 +181,10 @@ the cobordism argument for the independence of $J$.
   footprint maps $\psi_{\varnothing\{\alpha\}}$ from the zero sets of the
   one-element thickened spaces, which uses a divisor instead of chosen
   points to pick the extra marks on nearby curves. `Gromov.lean` proves
-  that the two agree: at every stable map, Pardon's sets form a basis of
-  the neighbourhood filter (`StableMap.nhds_hasBasis_graph`), so the
-  definition is the plan's.
+  that the two agree under `DeligneMumfordHypothesis g n`, with the
+  universal curve read through the charts of `DomainCurve.lean`: at every
+  stable map, Pardon's sets form a basis of the neighbourhood filter
+  (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
 
 ### Regular locus
 
@@ -205,8 +222,8 @@ in charts before writing its own condition, and reuses it if it applies.
 footprints and regular loci. The datum structure is therefore written over
 an abstract family of domain charts (a structure `DomainChart` with the
 base, the group, the family and its relative antilinear forms), and the
-Gromov–Witten data are its instance for the charts of
-$\overline{\mathcal M}_{g,n+r}/S_r$. The design of *Floer trajectories*
+Gromov–Witten data are its instance for the charts `CurveChart g n r` of
+`DomainCurve.lean`. The design of *Floer trajectories*
 (#17339) instantiates it with its own domains; the two designs agree on
 this structure before either is built.
 
@@ -241,6 +258,49 @@ Stable maps and divisors. Imports Tau Ceti only; can start at once.
   invariance under arrows of the map groupoid, and the
   milestone line for the transversality part.
 
+### `DomainCurve.lean`
+
+Stable domain curves, their charts and the Deligne–Mumford hypothesis
+(*Decisions*). Imports Tau Ceti only; can start at once.
+
+- `curveModuli g n r`: the stable objects of
+  `AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)` (finite
+  `TauCeti.NodalGluing.AuxiliaryAut.ordered`), with compact connected
+  components, a connected glued curve and arithmetic genus `g`, up to
+  isomorphism (`CategoryTheory.isIsomorphicSetoid`). Since an
+  `AuxiliaryIso` may permute the auxiliary marks, this is
+  $\overline{\mathcal M}_{g,n+r}/S_r$ as a set, and $\overline{\mathcal
+  M}_{g,n}$ for `r = 0`.
+- `CurveChart g n r`: the data of item 4 of the thickening data. A
+  manifold `B` of real dimension $6g-6+2(n+r)$ with a smooth action of a
+  finite group; a family over `B` of stable curves of type $(g, n+r)$,
+  given by a Hausdorff total space that is a smooth manifold off the
+  nodes, mapping properly onto `B`, whose fibre over `b` is the glued curve of a curve
+  `fibre b`, with the complex structures of the fibres smooth in `b`; a
+  lift of the action to the total space by isomorphisms of fibres; two
+  fibres isomorphic exactly when their points lie in one orbit; stabilizers equal to the
+  automorphism groups of the fibres (not necessarily effective, as for
+  $\overline{\mathcal M}_{1,1}$); and the bundle of relative antilinear
+  forms on the smooth locus. API: `classify : B → curveModuli g n r`,
+  `classify_eq_iff`, `stabilizer_eq`.
+- The topology on `curveModuli g n r`: the final topology of the maps
+  `classify` of all charts.
+- `stabilize`: forget the auxiliary marks, if any (`TauCeti.NodalGluing.Marking.reindex`)
+  and contract the unstable components one by one with Tau Ceti's
+  contractions of tails and bridges (`NodalGluing/Contraction.lean`:
+  `FlagPairData.deleteComponent`, `Marking.contractTail`,
+  `FlagPairData.contractBridge`, `Marking.contractBridge`), for
+  $2g+n>2$; the class of the result does not depend on the order
+  (`stabilize_iso`), which gives
+  `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
+- `DeligneMumfordHypothesis g n`: for every `r` with $2g+n+r>2$, every
+  point of `curveModuli g n r` is in the range of `classify` of some
+  chart; for every chart, `classify` is an open map and induces a
+  homeomorphism from the quotient of `B` onto its range; and
+  `curveModuli g n 0` is compact and Hausdorff, and `forgetStabilize`
+  is continuous. The dimension condition on `B` is what makes the open
+  map condition true for every chart.
+
 ### `Linearization.lean`
 
 The thickened Cauchy–Riemann operator on a fixed nodal curve and its
@@ -264,27 +324,30 @@ vertical linearization. Imports `Basic.lean` and Tau Ceti.
 ### `Thickening.lean`
 
 The thickening data and the thickened spaces. Imports `Basic.lean`,
-`Linearization.lean` and the charts of *Stable curves*.
+`DomainCurve.lean` and `Linearization.lean`.
 
-- `DomainChart` (the generic chart structure, *Decisions*), and
-  `gwChart g n r`, a chart of $\overline{\mathcal M}_{g,n+r}/S_r$ from
-  *Stable curves*.
+- `DomainChart` (the generic chart structure, *Decisions*), and its
+  instance for `CurveChart g n r`.
 - `Datum g n`: Pardon's Definition 9.2.1, the plan's six items: `divisor`,
   `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `Γ` with `[Group]`,
-  `[Finite]`, `chart : gwChart g n r` with the action of `Γ`, the
+  `[Finite]`, `chart : CurveChart g n r` with the action of `Γ`, the
   representation `ρ : Representation ℝ Γ E` on a finite-dimensional `E`,
   and the equivariant linear `perturbation : E →ₗ[ℝ] _` into the smooth
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
   antilinear forms, supported away from nodes and marks. Milestone line
   for $A^{\rm GW}$.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
-  Definition 9.2.3, with `e α`, `φ α`, transversality with exactly
-  `r α` points, the marks condition on `φ α`, and the thickened equation.
-  Its curve has the auxiliary labels `Σ α : I, Fin (r α)`, coloured by
-  `Sigma.fst`; its isomorphisms are the arrows of
-  `partitionedAuxiliaryIsomorphismGroupoid Sigma.fst` between thickened
-  maps with the same parameter and the same `e` that intertwine the maps
-  and the `φ α`. `thickened Jfam g n β I`, the classes with finite
+  Definition 9.2.3. Its curve and map are an object of the map groupoid
+  with marks `Fin n` and `R = Empty`, as for stable maps. For each
+  `α ∈ I` it has `e α`, transversality to the divisor of `α` with exactly
+  `r α` points, a marking `m α : Marking d (Fin n ⊕ Fin (r α))` that
+  extends the ordered marks by these points, a point `b α` of the base of
+  the chart of `α` and an `AuxiliaryIso` `φ α` from `m α` to the fibre
+  over `b α`; and the thickened equation. Each `α` has its own marking, so
+  the extra points of two data may coincide. Its isomorphisms are the
+  arrows of the map groupoid between thickened maps with the same
+  parameter and the same `e` that intertwine the `φ α` on the glued
+  curves. `thickened Jfam g n β I`, the classes with finite
   automorphism group, with the topology of *Topologies*
   (`isEmbedding_graph`, `t2Space_thickened` for `I ≠ ∅`) and
   `thickenedEmptyEquiv : thickened ∅ ≃ moduli`; the Gromov topology on
@@ -308,7 +371,8 @@ The properties of the Gromov topology, and the hypotheses. Imports
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
   homeomorphism axiom, from the stability of transverse intersections and
-  the étaleness of the charts (the plan's Step 1).
+  the open-embedding part of `DeligneMumfordHypothesis g n`, which takes
+  the place of the étaleness of orbifold charts (the plan's Step 1).
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` and `GluingHypothesis Jfam g n β`
   (*Decisions*), with the boundary version of the product model when `P`
@@ -330,7 +394,7 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening.lean`.
   discrete set
   (`TauCeti.setOf_mfderiv_ne_zero_mem_codiscrete_of_isPseudoholomorphic`).
 - `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): with a
-  chart at the stabilized curve, $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$
+  chart at the stabilized curve, which `DeligneMumfordHypothesis` gives, $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$
   from `exists_finite_span_cokernel`, the point lies in the regular
   footprint of $\{\alpha\}$.
 
@@ -346,7 +410,8 @@ and *Virtual fundamental class*.
   `Algebra/Homology/Kronecker.lean`; the building issue first looks for
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
-- `atlas (hc : CompactnessHypothesis …) (hg : GluingHypothesis …) :
+- `atlas (hdm : DeligneMumfordHypothesis g n) (hc : CompactnessHypothesis …)
+  (hg : GluingHypothesis …) :
   TauCeti.ImplicitAtlas Datum.Γ Datum.E Datum.ρ (thickened …) act (moduli …)
   (virtualDim m g n β)` for `P = PUnit`; and `atlasWithBoundary`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension `virtualDim m g n β + 1`
@@ -365,14 +430,17 @@ and *Virtual fundamental class*.
   *Virtual fundamental class* is isomorphic to the constant sheaf, built
   from the orientation part of `GluingHypothesis`.
 - `gromovWittenClass (h : 2 < 2 * g + n)`: the pushforward of the virtual
-  fundamental class along `stabilizedEval : moduli → StableCurve.moduli g n × (Fin n → M)`,
-  which forgets the map and stabilizes the domain (from *Stable curves*),
-  with `continuous_stabilizedEval`.
+  fundamental class along `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
+  which forgets the map and stabilizes the domain (`stabilize` of
+  `DomainCurve.lean`), with `continuous_stabilizedEval` under
+  `DeligneMumfordHypothesis g n`: on the zero set of a one-element
+  thickening it is `forgetStabilize` of the chart point and the values at
+  the marks.
 - `gromovWittenClass_eq` (Lemma 9.3.2): for tame `J₀`, `J₁`, a smooth path
   of tame structures between them (through a compatible structure, along
   Tau Ceti's contraction
   `TauCeti.ContMDiffAlmostComplexStructure.tameCayleyContraction`, which
-  scales the Cayley coordinate linearly), and the two hypotheses for the
+  scales the Cayley coordinate linearly), and the three hypotheses for the
   path, the classes agree, by the disjoint-union and cobordism properties
   of *Virtual fundamental class*. Milestone line: the second statement.
 
@@ -407,22 +475,10 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
 - **The library.** `TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`
   (part 31); the merged *Energy of pseudoholomorphic curves* where a
   statement needs the energy of a map.
-- ***Stable curves* (part 72).** The space `StableCurve.moduli g n` of
-  stable curves of type $(g,n)$, $2g+n>2$, compact Hausdorff, with the
-  action of $S_r$ on the last $r$ marks; around every point in
-  $\overline{\mathcal M}_{g,n+r}/S_r$, a chart: a smooth manifold with a
-  finite group action, a family of nodal curves of type $(g,n+r)$ over it
-  presented as Tau Ceti's flag-pair curves on each fibre, whose classifying
-  map induces a homeomorphism from the quotient onto an open set and whose
-  stabilizers are the automorphism groups of the fibres (the orbifold
-  isomorphism of the plan; the action need not be effective, as for
-  $\overline{\mathcal M}_{1,1}$), with the étale property that nearby curves
-  with nearby marks are fibres near the base point, uniquely up to the
-  stabilizer; the relative antilinear forms on the smooth locus of the
-  family; and the map that forgets a stable map's map and stabilizes its
-  domain, continuous for the Gromov topology. The design of *Stable
-  curves* (#17338) provides this interface, or this design is changed to
-  what it provides.
+- ***Stable curves* (part 72).** Nothing. That part builds only genus
+  zero (decision 8 of `design/stable-curves.md`); this part defines its
+  curves, charts and stabilization in `DomainCurve.lean`, on Tau Ceti's
+  nodal curves, and does not use the genus-zero trees.
 - ***Virtual fundamental class* (part 68).** The orientation sheaves of
   manifolds and the virtual orientation sheaf with its characterizing
   isomorphisms on charts (`OrientationSheaf.lean`); the virtual
@@ -440,22 +496,26 @@ In order; each names what it waits for.
 3. `Linearization.lean`: the Sobolev comparison and the Fredholm and
    cokernel statements. Waits for 2; may be split again if Tau Ceti lacks
    elliptic regularity on closed Riemann surfaces.
-4. `Thickening.lean`: `DomainChart`, `Datum`, thickened maps and spaces
+4. `DomainCurve.lean`: `curveModuli`, `CurveChart`, the topology and
+   `DeligneMumfordHypothesis` without its clause on `forgetStabilize`.
+   Tau Ceti only; can start at once.
+5. `DomainCurve.lean`: `stabilize`, `forgetStabilize` and the last clause
+   of `DeligneMumfordHypothesis`. Waits for 4.
+6. `Thickening.lean`: `DomainChart`, `Datum`, thickened maps and spaces
    with their topology, actions, Kuranishi and footprint maps. Waits for 2,
-   for `delbar`, and the chart issue of *Stable curves*. *Floer trajectories* waits for
+   for `delbar`, and 4, for the charts. *Floer trajectories* waits for
    this issue and the next.
-5. `Thickening.lean`: the regular locus. Waits for 2 and 4.
-6. `Gromov.lean`. Waits for 5, for the regular loci of the gluing
+7. `Thickening.lean`: the regular locus. Waits for 2 and 6.
+8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
    hypothesis, and for `OrientationSheaf.lean` of
    *Virtual fundamental class* for the orientation part of the gluing
    hypothesis.
-7. `Stabilization.lean`. Waits for 3 and 5.
-8. `ImplicitAtlas.lean`: `virtualDim`, `atlas`, `atlasWithBoundary`,
-   local orientability and the trivialization. Waits for 5, 6 and 7.
-9. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
-   `gromovWittenClass_eq`. Waits for 8, the forgetful map of *Stable
-   curves*, and `VirtualClass/Properties.lean` of *Virtual fundamental
-   class*.
+9. `Stabilization.lean`. Waits for 3 and 7.
+10. `ImplicitAtlas.lean`: `virtualDim`, `atlas`, `atlasWithBoundary`,
+    local orientability and the trivialization. Waits for 7, 8 and 9.
+11. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
+    `gromovWittenClass_eq`. Waits for 5, 10 and
+    `VirtualClass/Properties.lean` of *Virtual fundamental class*.
 
 ## References
 
