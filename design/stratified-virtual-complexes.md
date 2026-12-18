@@ -104,13 +104,16 @@ part adds these.
   have finite posets, and `ERRATA.md` records the difference.
 - **The lines are ungraded.** A line $\mathfrak o_s$ is a free `ℤ`-module of
   rank one (`Module.Free ℤ`, `Module.finrank ℤ = 1`), with no parity; the
-  coboundaries are linear isomorphisms. The plan's odd coboundary puts the
-  Koszul sign $(-1)^q$, on a cochain of degree $q$, on the stratum maps; the
-  total complex of Mathlib and Tau Ceti (`CategoryTheory.Functor.totalComplex`,
-  with `ComplexShape.ε₂`) puts the sign $(-1)^{\dim s}$ on the internal
-  differential of the piece of $s$ instead. The two complexes are isomorphic
-  by the sign $(-1)^{q\dim s+\dim s(\dim s+1)/2}$ on the degree-$q$ cochains
-  of the piece of $s$, so the quasi-isomorphism does not depend on the choice.
+  coboundaries are linear isomorphisms. The plan fixes no sign for the
+  differential of the stratified complex. Pardon's convention, with odd
+  coboundaries and a Koszul sign on the stratum maps, and the total complex
+  of Mathlib and Tau Ceti (`CategoryTheory.Functor.totalComplex`, with
+  `ComplexShape.ε₂`), which the design uses, differ by a sign that depends
+  only on $\dim s$ and the degree $q$ of a cochain of the piece of $s$. Such
+  a change of sign is an isomorphism of complexes, so the quasi-isomorphism
+  does not depend on the choice. The exact sign also depends on how the
+  columns are built, since a shift of a complex in Mathlib changes the sign
+  of its differential, and the issue that builds the complex fixes it.
   `ERRATA.md` records this convention.
 - **Condition 3 is stated on orientation K-sheaves.** The orientation sheaves
   of a manifold with boundary and the virtual orientation sheaf are those of
@@ -176,9 +179,17 @@ part adds these.
   *Homotopy K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`)
   applied to Tau Ceti's `partialVirtualShuffle`. Its associativity compares
   the product atlases $(A_1\sqcup A_2)\sqcup A_3$ and
-  $A_1\sqcup(A_2\sqcup A_3)$ through Tau Ceti's relabelling
-  (`TauCeti.ImplicitAtlas.relabel` along `Equiv.sumAssoc`) and
-  `TauCeti.ImplicitAtlas.Core.Iso`. Its compatibility with enlarging the
+  $A_1\sqcup(A_2\sqcup A_3)$. These live on $(X_1\times X_2)\times X_3$
+  and $X_1\times(X_2\times X_3)$, while Tau Ceti's relabelling
+  (`TauCeti.ImplicitAtlas.relabel`) and `TauCeti.ImplicitAtlas.Core.Iso` keep
+  the base space fixed, and Tau Ceti has no transport of an atlas along a
+  homeomorphism of its base. So the first atlas is transported to
+  $X_1\times(X_2\times X_3)$ along `Homeomorph.prodAssoc`, by composing its
+  `baseHomeomorph` with it (`TauCeti.ImplicitAtlas.transportBase`); its
+  virtual complexes are the pullback of the original ones along the inverse
+  homeomorphism (`TopCat.KPresheaf.pullback`). The transported atlas is then
+  compared with the second through `relabel` along `Equiv.sumAssoc` and
+  `Core.Iso`. Its compatibility with enlarging the
   atlas uses the comparison $C^\bullet_{\rm vir}(-;B)\to
   C^\bullet_{\rm vir}(-;B')$ for $B\subseteq B'$, which *Virtual fundamental
   class* needs for the independence of the virtual class and builds there.
@@ -242,7 +253,9 @@ Under `Topology/ImplicitAtlas/`:
   C^\bullet_{\rm vir}(K_1\times K_2;B)$ of the relative complexes of the
   product atlas, natural in $K_1$ and $K_2$ (`virtualComplexProd_naturality`);
   `virtualComplexProd_globalTrace` (with the product of the global traces).
-- `VirtualComplex/ProdAssoc.lean`. `virtualComplexProd_assoc` and
+- `VirtualComplex/ProdAssoc.lean`. `TauCeti.ImplicitAtlas.transportBase`,
+  the transport of an atlas along a homeomorphism of its base, with its
+  virtual complexes as a pullback; `virtualComplexProd_assoc` and
   `virtualComplexProd_enlarge`.
 
 ## Main results
@@ -315,8 +328,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
    350 lines. Blocked by the issue of *Homotopy K-sheaves* that builds
    `IntervalDiagram/Product.lean`.
 10. **Associativity and enlargement.** `VirtualComplex/ProdAssoc.lean`. About
-    300 lines. Blocked by 9 and by the issue of *Virtual fundamental class*
-    that builds the enlargement map.
+    300 lines. Transports one product atlas along `Homeomorph.prodAssoc`
+    before comparing it with the other. Blocked by 9 and by the issue of
+    *Virtual fundamental class* that builds the enlargement map.
 
 Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 8
 and 10.

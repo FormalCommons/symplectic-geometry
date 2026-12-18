@@ -3073,18 +3073,19 @@ Palais1960.
 - **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
   statement `6DN98@1`, and `AP31C` *Stratified virtual cochain complexes*,
   statement `QHR06@1`; [Pardon2016], Definitions 6.1.6 and 6.2.2.
-- **Difference:** the plan and Pardon give each stratum $s$ a rank-one line
+- **Difference:** Pardon gives each stratum $s$ a rank-one line
   $\mathfrak o_s$ with a parity, and odd coboundary maps
   $\mathfrak o_s\to\mathfrak o_t$, whose Koszul sign enters the differential
-  of the stratified complex. The design of *Stratified virtual complexes*
-  takes ungraded lines and coboundary isomorphisms
+  of the stratified complex; the plan fixes no sign for that differential.
+  The design of *Stratified virtual complexes* takes ungraded lines and
+  coboundary isomorphisms
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`),
-  and the sign of the stratified complex is that of Mathlib's total complex,
-  $(-1)^{\dim s}$ on the internal differential of the piece of $s$, in place
-  of $(-1)^q$ on the stratum maps. A datum of the plan gives one of the
-  library by forgetting the parities. The two complexes are isomorphic by
-  the sign $(-1)^{q\dim s+\dim s(\dim s+1)/2}$ on the cochains of degree $q$
-  of the piece of $s$, so the quasi-isomorphism of `QHR06@1` holds for both.
+  and the signs of the stratified complex are those of Mathlib's total
+  complex. A datum of the plan gives one of the library by forgetting the
+  parities. Pardon's convention and the library's differ by a sign that
+  depends only on $\dim s$ and the degree of a cochain of the piece of $s$;
+  such a change of sign is an isomorphism of complexes, so the
+  quasi-isomorphism of `QHR06@1` holds for both.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
   its latest arXiv version; and the plan.
 - **Issue:** #17335.
