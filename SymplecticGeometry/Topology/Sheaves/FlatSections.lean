@@ -1,0 +1,342 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
+public import Mathlib.Topology.Sheaves.LocalPredicate
+public import TauCeti.AlgebraicTopology.LocalCoefficient
+public import Mathlib.Topology.Subpath
+import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+import SymplecticGeometry.Topology.Path
+import TauCeti.Topology.Homotopy.Path
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
+
+/-!
+# The sheaf of flat sections of a local system
+
+Let `L` be a local coefficient system of `k`-modules on a space `Y`, a functor from the
+fundamental groupoid of `Y` to `k`-modules (Tau Ceti's `TauCeti.LocalCoefficientSystem`). A flat
+section of `L` over a subset `U ⊆ Y` is a family `s x ∈ L(x)`, `x ∈ U`, such that transport along
+every path `γ` in `U` sends `s (γ 0)` to `s (γ 1)`. Flat sections over the open subsets of `Y`
+form a sheaf of `k`-modules, the sheaf of locally constant sections of `L`.
+
+Flatness is a local condition: a family that is flat on each open set of a cover of `U` is flat
+on `U`. The proof follows a path `γ` in `U`: the set of times `t` at which transport along the
+part of `γ` before `t` gives the value of the family at `γ t` is open and closed in the unit
+interval, since near each time the path stays in one open set of the cover, and it contains `0`
+(`TauCeti.LocalCoefficientSystem.transport_subpath_eq_of_eventually`).
+
+A morphism of local systems acts on flat sections pointwise, which makes the sheaf of flat
+sections a functor from local systems to sheaves. Over a subset `U`, a flat section is the same as
+what Tau Ceti calls a flat section of the pullback of `L` to `U` with values in `k`: a morphism
+from a constant system on `U` to the pullback of `L` is a linear map from its fibre to the flat
+sections of `L` over `U` (`TauCeti.LocalCoefficientSystem.constHomEquivFlatSubmodule`).
+
+## Main definitions
+
+* `TauCeti.LocalCoefficientSystem.flatSubmodule L U`: the flat sections of `L` over a subset `U`.
+* `TauCeti.LocalCoefficientSystem.flatLocalPredicate L`: flatness, as a local predicate.
+* `TauCeti.LocalCoefficientSystem.flatSectionsSheaf L`: the sheaf of `k`-modules of flat sections.
+* `TauCeti.LocalCoefficientSystem.flatSectionsMap η`: the morphism of sheaves given by a morphism
+  of local systems, and `TauCeti.LocalCoefficientSystem.flatSectionsFunctor k Y`, the functor.
+
+## Main results
+
+* `TauCeti.LocalCoefficientSystem.isSheaf_flatSectionsPresheaf`: flat sections glue.
+* `TauCeti.LocalCoefficientSystem.constHomEquivFlatSubmodule`: morphisms from a constant system
+  to the pullback of `L` to `U` are linear maps to the flat sections over `U`.
+
+## References
+
+* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+  Section 3.H, for local coefficient systems.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Opposite TopologicalSpace Topology
+open scoped unitInterval
+
+universe u v w
+
+namespace TauCeti.LocalCoefficientSystem
+
+variable {k : Type u} [Ring k] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} k Y)
+
+section Path
+
+/-- **Flatness along a path is local in time.** Let `f t` be a vector in the fibre of `L` over
+`δ t` for each time `t`. If near each time `t₀` transport along the subpath of `δ` from `t₀` to
+`t` sends `f t₀` to `f t`, then transport along the subpath from `0` to `t` sends `f 0` to `f t`,
+for every `t`. -/
+theorem transport_subpath_eq_of_eventually {a b : Y} (δ : Path a b)
+    (f : ∀ t : I, L.obj (FundamentalGroupoid.mk (δ t)))
+    (h : ∀ t₀, ∀ᶠ t in 𝓝 t₀,
+      transport L (Path.Homotopic.Quotient.mk (δ.subpath t₀ t)) (f t₀) = f t) (t : I) :
+    transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t := by
+  set S : Set I :=
+    {t | transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t} with hS
+  -- Near each time `t₀`, a time lies in `S` exactly when `t₀` does.
+  have hloc (t₀ : I) : ∀ᶠ t in 𝓝 t₀, (t ∈ S ↔ t₀ ∈ S) := by
+    filter_upwards [h t₀] with t ht
+    simp only [hS, Set.mem_ofPred_eq, ← Path.Homotopic.mk_subpath_trans_mk_subpath δ 0 t₀ t,
+      transport_trans, LinearEquiv.trans_apply, ← ht]
+    exact (transport L _).injective.eq_iff
+  have hopen : IsOpen S := isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
+    (hloc t₀).mono fun _ h ↦ h.mpr ht₀
+  have hclosed : IsClosed S := isOpen_compl_iff.mp <| isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
+    (hloc t₀).mono fun _ h ↦ mt h.mp ht₀
+  have h0 : (0 : I) ∈ S := by
+    rw [hS, Set.mem_ofPred_eq, Path.subpath_self]; simp
+  rw [IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨0, h0⟩] at hS
+  exact (hS ▸ Set.mem_univ t :)
+
+end Path
+
+section FlatSubmodule
+
+variable (U : Set Y)
+
+/-- The flat sections of a local system `L` over a subset `U`: the families `s x ∈ L(x)`,
+`x ∈ U`, such that transport along every path `γ` in `U` sends `s (γ 0)` to `s (γ 1)`. -/
+def flatSubmodule : Submodule k (∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y))) where
+  carrier := {s | ∀ (x y : U) (γ : Path x y),
+    transport L (Path.Homotopic.Quotient.mk (γ.map continuous_subtypeVal)) (s x) = s y}
+  add_mem' hs ht x y γ := by rw [Pi.add_apply, Pi.add_apply, map_add, hs x y γ, ht x y γ]
+  zero_mem' x y γ := by simp
+  smul_mem' c s hs x y γ := by rw [Pi.smul_apply, Pi.smul_apply, map_smul, hs x y γ]
+
+variable {L U} in
+theorem mem_flatSubmodule_iff (s : ∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y))) :
+    s ∈ L.flatSubmodule U ↔ ∀ (x y : U) (γ : Path x y),
+      transport L (Path.Homotopic.Quotient.mk (γ.map continuous_subtypeVal)) (s x) = s y :=
+  Iff.rfl
+
+variable {L U}
+
+/-- A flat section is transported along a path in `U` to its value at the end of the path. -/
+theorem transport_flatSubmodule (s : L.flatSubmodule U) {x y : U} (γ : Path x y) :
+    transport L (Path.Homotopic.Quotient.mk (γ.map continuous_subtypeVal)) (s.val x) = s.val y :=
+  s.property x y γ
+
+/-- **Flatness is local.** A family over `U` is flat when each point of `U` has a neighbourhood
+`V` such that transport along each path in `U` that stays in `V` sends the value of the family at
+its start to its value at its end. -/
+theorem mem_flatSubmodule_of_forall_nhds (s : ∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y)))
+    (hs : ∀ x : U, ∃ V ∈ 𝓝 (x : Y), ∀ (a b : U) (γ : Path a b), (∀ t, (γ t : Y) ∈ V) →
+      transport L (Path.Homotopic.Quotient.mk (γ.map continuous_subtypeVal)) (s a) = s b) :
+    s ∈ L.flatSubmodule U := by
+  rintro x y ⟨⟨g, hg⟩, rfl, rfl⟩
+  set γ : Path (g 0) (g 1) := ⟨⟨g, hg⟩, rfl, rfl⟩
+  have key := transport_subpath_eq_of_eventually L (γ.map continuous_subtypeVal)
+    (fun t ↦ s (g t)) (fun t₀ ↦ ?_) 1
+  · rwa [Path.subpath_zero_one] at key
+  obtain ⟨V, hV, hsV⟩ := hs (g t₀)
+  -- Near `t₀`, the path stays in `V` between `t₀` and `t`.
+  have hev : ∀ᶠ t in 𝓝 t₀, Set.uIcc t₀ t ⊆ g ⁻¹' {y | (y : Y) ∈ V} := by
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp <|
+      (continuous_subtypeVal.comp hg).continuousAt.preimage_mem_nhds hV
+    filter_upwards [Metric.ball_mem_nhds t₀ hε] with t ht t' ht'
+    refine hball ?_
+    rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at ht ⊢
+    have : (t' : ℝ) ∈ Set.uIcc (t₀ : ℝ) t := by
+      simp only [Set.mem_uIcc] at ht' ⊢
+      exact_mod_cast ht'
+    exact (Set.abs_sub_left_of_mem_uIcc this).trans_lt ht
+  filter_upwards [hev] with t ht
+  rw [← Path.map_subpath]
+  refine hsV (g t₀) (g t) (γ.subpath t₀ t) fun t' ↦ ht ?_
+  rw [← Path.range_subpathAux]
+  exact Set.mem_range_self t'
+
+variable {V : Set Y}
+
+variable (L) in
+/-- Restriction of flat sections over `U` to a subset `V ⊆ U`. -/
+def flatSubmoduleRestrict (h : V ⊆ U) : L.flatSubmodule U →ₗ[k] L.flatSubmodule V where
+  toFun s := ⟨fun x ↦ s.val (Set.inclusion h x), fun x y γ ↦ by
+    simpa [Path.map_map] using s.property _ _ (γ.map (continuous_inclusion h))⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+@[simp]
+theorem flatSubmoduleRestrict_apply (h : V ⊆ U) (s : L.flatSubmodule U) (x : V) :
+    (L.flatSubmoduleRestrict h s).val x = s.val (Set.inclusion h x) :=
+  (rfl)
+
+end FlatSubmodule
+
+section Sheaf
+
+/-- Flatness, as a local predicate on families `s x ∈ L(x)` over the open subsets of `Y`. -/
+def flatLocalPredicate : TopCat.LocalPredicate fun x : Y ↦ L.obj (FundamentalGroupoid.mk x) where
+  pred {U} s := s ∈ L.flatSubmodule (U : Set Y)
+  res {U V} i s hs := (L.flatSubmoduleRestrict i.le ⟨s, hs⟩).property
+  locality {U} s hs := mem_flatSubmodule_of_forall_nhds s fun x ↦ by
+    obtain ⟨V, hxV, i, hV⟩ := hs x
+    refine ⟨V, V.isOpen.mem_nhds hxV, fun a b γ hγ ↦ ?_⟩
+    have := hV _ _ (Path.codRestrict (s := (V : Set Y)) (x := ⟨a, γ.source ▸ hγ 0⟩)
+      (y := ⟨b, γ.target ▸ hγ 1⟩) (γ.map continuous_subtypeVal) hγ)
+    erw [Path.map_codRestrict] at this
+    exact this
+
+theorem flatLocalPredicate_pred_iff {U : Opens Y}
+    (s : ∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y))) :
+    L.flatLocalPredicate.pred s ↔ s ∈ L.flatSubmodule (U : Set Y) :=
+  Iff.rfl
+
+/-- The presheaf of `k`-modules of flat sections of `L`: its sections over an open `U` are the
+flat sections of `L` over `U`, and its maps are restrictions. -/
+@[expose] def flatSectionsPresheaf : Y.Presheaf (ModuleCat.{max v w} k) where
+  obj U := ModuleCat.of k (L.flatSubmodule (U.unop : Set Y))
+  map i := ModuleCat.ofHom (L.flatSubmoduleRestrict i.unop.le)
+
+@[simp]
+theorem flatSectionsPresheaf_obj (U : (Opens Y)ᵒᵖ) :
+    L.flatSectionsPresheaf.obj U = ModuleCat.of k (L.flatSubmodule (U.unop : Set Y)) :=
+  rfl
+
+@[simp]
+theorem flatSectionsPresheaf_map_apply {U V : (Opens Y)ᵒᵖ} (i : U ⟶ V)
+    (s : L.flatSubmodule (U.unop : Set Y)) :
+    L.flatSectionsPresheaf.map i s = L.flatSubmoduleRestrict i.unop.le s :=
+  rfl
+
+/-- **Flat sections glue**: the presheaf of flat sections of a local system is a sheaf. -/
+theorem isSheaf_flatSectionsPresheaf : L.flatSectionsPresheaf.IsSheaf :=
+  (Presheaf.isSheaf_iff_isSheaf_comp (P := L.flatSectionsPresheaf) _
+      (forget (ModuleCat.{max v w} k))).mpr <|
+    TopCat.Presheaf.isSheaf_of_iso
+      (NatIso.ofComponents (F := TopCat.subpresheafToTypes L.flatLocalPredicate.toPrelocalPredicate)
+        (G := L.flatSectionsPresheaf ⋙ forget _) (fun _ ↦ Iso.refl _) fun _ ↦ rfl)
+      (TopCat.subpresheafToTypes.isSheaf L.flatLocalPredicate)
+
+/-- The sheaf of `k`-modules of flat sections of a local system `L` on `Y`: its sections over an
+open `U` are the families `s x ∈ L(x)`, `x ∈ U`, such that transport along every path in `U` sends
+the value of `s` at its start to its value at its end. -/
+@[expose] def flatSectionsSheaf : TopCat.Sheaf (ModuleCat.{max v w} k) Y :=
+  ⟨L.flatSectionsPresheaf, L.isSheaf_flatSectionsPresheaf⟩
+
+@[simp]
+theorem flatSectionsSheaf_presheaf : L.flatSectionsSheaf.presheaf = L.flatSectionsPresheaf :=
+  (rfl)
+
+end Sheaf
+section Functoriality
+
+variable {L} {L' L'' : LocalCoefficientSystem.{u, v, w} k Y}
+
+/-- A morphism of local systems sends flat sections over `U` to flat sections over `U`, by
+applying it pointwise. -/
+def flatSubmoduleMap (η : L ⟶ L') (U : Set Y) : L.flatSubmodule U →ₗ[k] L'.flatSubmodule U where
+  toFun s := ⟨fun x ↦ η.app _ (s.val x), fun x y γ ↦ by
+    rw [← transport_naturality, transport_flatSubmodule]⟩
+  map_add' _ _ := Subtype.ext <| funext fun _ ↦ map_add _ _ _
+  map_smul' _ _ := Subtype.ext <| funext fun _ ↦ map_smul _ _ _
+
+@[simp]
+theorem flatSubmoduleMap_apply (η : L ⟶ L') (U : Set Y) (s : L.flatSubmodule U) (x : U) :
+    (flatSubmoduleMap η U s).val x = η.app _ (s.val x) :=
+  (rfl)
+
+/-- The morphism of sheaves of flat sections given by a morphism of local systems, applied
+pointwise to sections. -/
+def flatSectionsMap (η : L ⟶ L') : L.flatSectionsSheaf ⟶ L'.flatSectionsSheaf where
+  hom :=
+    { app U := ModuleCat.ofHom (flatSubmoduleMap η (U.unop : Set Y))
+      naturality _ _ _ := rfl }
+
+@[simp]
+theorem flatSectionsMap_hom_app_apply (η : L ⟶ L') (U : (Opens Y)ᵒᵖ)
+    (s : L.flatSubmodule (U.unop : Set Y)) :
+    (flatSectionsMap η).hom.app U s = flatSubmoduleMap η (U.unop : Set Y) s :=
+  (rfl)
+
+@[simp]
+theorem flatSectionsMap_id : flatSectionsMap (𝟙 L) = 𝟙 L.flatSectionsSheaf :=
+  (rfl)
+
+@[simp]
+theorem flatSectionsMap_comp (η : L ⟶ L') (θ : L' ⟶ L'') :
+    flatSectionsMap (η ≫ θ) = flatSectionsMap η ≫ flatSectionsMap θ :=
+  (rfl)
+
+variable (k Y) in
+/-- The sheaf of flat sections, as a functor from local systems of `k`-modules on `Y` to sheaves
+of `k`-modules on `Y`. -/
+@[expose] def flatSectionsFunctor :
+    LocalCoefficientSystem.{u, v, w} k Y ⥤ TopCat.Sheaf (ModuleCat.{max v w} k) Y where
+  obj L := L.flatSectionsSheaf
+  map := flatSectionsMap
+  map_id _ := flatSectionsMap_id
+  map_comp := flatSectionsMap_comp
+
+variable (L) in
+@[simp]
+theorem flatSectionsFunctor_obj :
+    (flatSectionsFunctor k Y).obj L = L.flatSectionsSheaf :=
+  (rfl)
+
+@[simp]
+theorem flatSectionsFunctor_map (η : L ⟶ L') :
+    (flatSectionsFunctor k Y).map η = flatSectionsMap η :=
+  (rfl)
+
+end Functoriality
+
+section Pullback
+
+variable (U : Set Y) (M : ModuleCat.{w} k)
+
+/-- **Flat sections over `U` and Tau Ceti's flat sections of the pullback.** A morphism from the
+constant local system with fibre `M` on `U` to the pullback of `L` to `U`, a family of linear
+maps `M ⟶ L(x)` compatible with transport, is the same as a linear map from `M` to the flat
+sections of `L` over `U`: the image of `m` is the family of the values at `m`. -/
+def constHomEquivFlatSubmodule :
+    ((constantFunctor (TopCat.of U)).obj M ⟶
+        (pullback ⟨Subtype.val, continuous_subtypeVal⟩).obj L) ≃
+      (M →ₗ[k] L.flatSubmodule U) where
+  toFun φ :=
+    { toFun m := ⟨fun x ↦ φ.app (FundamentalGroupoid.mk x) m, fun x y γ ↦ by
+        have := transport_naturality φ (Path.Homotopic.Quotient.mk γ) m
+        simp only [transport_constantFunctor, pullback_transport] at this
+        rw [← Path.Homotopic.Quotient.mk_map] at this
+        exact this.symm⟩
+      map_add' _ _ := Subtype.ext <| funext fun _ ↦ map_add _ _ _
+      map_smul' _ _ := Subtype.ext <| funext fun _ ↦ map_smul _ _ _ }
+  invFun f :=
+    { app x := ModuleCat.ofHom
+        { toFun m := (f m).val x.as
+          map_add' _ _ := by rw [map_add]; rfl
+          map_smul' _ _ := by rw [map_smul]; rfl }
+      naturality x y p := by
+        induction p using Path.Homotopic.Quotient.ind with | mk γ => ?_
+        ext m
+        have h := transport_flatSubmodule (f m) γ
+        rw [transport_apply,
+          Path.Homotopic.Quotient.mk_map (f := ⟨Subtype.val, continuous_subtypeVal⟩)] at h
+        simp only [pullback_obj_obj, constantFunctor_obj_obj, constantFunctor_obj_map,
+          Category.id_comp, ConcreteCategory.hom_ofHom, pullback_obj_map,
+          FundamentalGroupoid.map_map, ModuleCat.hom_comp]
+        exact h.symm }
+  left_inv φ := by ext; rfl
+  right_inv f := by ext; rfl
+
+end Pullback
+/-! The orientation local system of a manifold with corners, Tau Ceti's
+`ModelWithCorners.orientationLocalSystem` in degree `dim E`, has a sheaf of flat sections: its
+sections over an open `U` are the families of local orientations at the points of `U` that are
+compatible with transport along paths in `U`. -/
+example {E : Type v} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] (J : ModelWithCorners ℝ E H) (M : Type v) [TopologicalSpace M]
+    [ChartedSpace H M] [T2Space M] : TopCat.Sheaf (ModuleCat.{v} ℤ) (TopCat.of M) :=
+  (J.orientationLocalSystem M (Module.finrank ℝ E)).flatSectionsSheaf
+
+end TauCeti.LocalCoefficientSystem
+
+end
