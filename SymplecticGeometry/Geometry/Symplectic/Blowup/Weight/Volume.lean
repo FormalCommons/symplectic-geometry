@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Basic
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Volume
 import SymplecticGeometry.Analysis.Real.Sqrt
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.MeasureTheory.Measure.Map.Basic
 
 /-!
 # The volume of the blowup of weight `λ`
@@ -121,10 +122,10 @@ theorem liouvilleMeasure_form_complDivisor :
     (τ := form hψ hl hε) (σ := SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ)
     (by rw [← mpullback_inl_form hψ hl hε, SmoothForm.coe_mpullback])
   rw [← Measure.restrict_apply_univ, coe_complDivisor, ← hmap,
-    Measure.map_apply hinl.measurable MeasurableSet.univ, preimage_univ,
+    Measure.map_apply_univ hinl.measurable.aemeasurable,
     ← Measure.restrict_apply_univ (s := (outerPiece hψ : Set M)),
     ← SmoothTwoForm.map_liouvilleMeasure_mpullback_subtypeVal,
-    Measure.map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ]
+    Measure.map_apply_univ measurable_subtypeVal.aemeasurable]
 
 omit [MeasurableSpace M] [BorelSpace M] in
 /-- The divisor of the blowup is null for the Liouville measure of `ω̃_ψ`. -/

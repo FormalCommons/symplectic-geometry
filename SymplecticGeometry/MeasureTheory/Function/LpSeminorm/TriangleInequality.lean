@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import TauCeti.MeasureTheory.Function.Lp.FiniteFamily
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
@@ -15,7 +16,7 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.TriangleInequality
 For functions `f i` in `L²(μ)`, indexed by a finite set `s`, the integral of
 `(∑ i ∈ s, ‖f i x‖) ^ 2` is at most `(∑ i ∈ s, ‖f i‖_{L²(μ)}) ^ 2`
 (`MeasureTheory.integral_sum_norm_sq_le`): the integral is the square of the `L²` norm of the sum
-of the norms, which the triangle inequality `MeasureTheory.eLpNorm_sum_le` bounds.
+of the norms, which Tau Ceti's `TauCeti.eLpNorm_sum_norm_le` bounds.
 
 If `‖c‖ ≤ m` almost everywhere and `‖g‖_p ≤ ‖f‖_p < ∞`, then `(1 - m) ‖f‖_p ≤ ‖f + c g‖_p`
 (`MeasureTheory.one_sub_mul_eLpNorm_le_eLpNorm_add_smul`). An inequality `‖a n‖_p ≤ ‖b n‖_p`
@@ -42,13 +43,8 @@ theorem integral_sum_norm_sq_le {ι : Type*} (s : Finset ι) {f : ι → α → 
     simpa only [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _), N] using
       integral_norm_sq_eq_toReal_eLpNorm_sq hN.aestronglyMeasurable
   have hne (i : ι) (hi : i ∈ s) : eLpNorm (f i) 2 μ ≠ ∞ := (hf i hi).eLpNorm_ne_top
-  have hle : eLpNorm N 2 μ ≤ ∑ i ∈ s, eLpNorm (f i) 2 μ := by
-    have hfun : N = ∑ i ∈ s, fun x ↦ ‖f i x‖ := by
-      ext x
-      simp [N]
-    rw [hfun]
-    exact (eLpNorm_sum_le one_le_two).trans_eq
-      (Finset.sum_congr rfl fun i hi ↦ eLpNorm_norm (f i) (hf i hi).aestronglyMeasurable)
+  have hle : eLpNorm N 2 μ ≤ ∑ i ∈ s, eLpNorm (f i) 2 μ :=
+    TauCeti.eLpNorm_sum_norm_le s fun i hi ↦ (hf i hi).aestronglyMeasurable
   rw [hint, ← ENNReal.toReal_sum hne]
   exact pow_le_pow_left₀ ENNReal.toReal_nonneg
     (ENNReal.toReal_mono (ENNReal.sum_ne_top.2 hne) hle) 2
