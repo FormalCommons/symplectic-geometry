@@ -222,12 +222,17 @@ part's design file once it is merged.
     needed. At such a vertex $-\nabla_{g_J}H_0$ is in general not an
     adapted pseudo-gradient, so Tau Ceti's broken trajectory spaces
     (`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace`) and
-    Morse orientations (`TauCeti.MorseOrientation`) do not apply to it,
-    and Tau Ceti has no stable manifold theorem for hyperbolic zeros
-    (`Dynamics/HadamardPerron/` has only cone fields and rates). The
-    regularity, the corners and the Morse orientations of `EZVVT` need all
-    three, so `Morse/GradientTrajectories.lean` proves them for the
-    negative gradient of a Morse function for any smooth metric, and its
+    Morse orientations (`TauCeti.MorseOrientation`) do not apply to it.
+    Tau Ceti does have the stable and unstable sets of a hyperbolic zero,
+    locally as graphs and globally as unions of flow images of an
+    injectively immersed ball (`VectorField/HyperbolicZero.lean`,
+    `VectorField/HyperbolicZero/Global.lean`), but it leaves their
+    embeddedness open, since it assumes no Lyapunov function. The
+    regularity, the corners and the Morse orientations of `EZVVT` need
+    embedded stable and unstable manifolds, broken trajectories with
+    corners and orientations, so `Morse/GradientTrajectories.lean`
+    supplies them for the negative gradient of a Morse function for any
+    smooth metric, and its
     issue blocks those of `Regular.lean`, `Corners.lean` and
     `SmallHamiltonian/Atlas.lean`.
     Tau Ceti's Morse complex needs an adapted pseudo-gradient. The calculation may use any vertex, since
@@ -314,8 +319,20 @@ charts:
 - the stable and unstable sets of each critical point are embedded
   submanifolds, of dimension the coindex and the index, whose tangent
   spaces are the spans of the tangent cones used in
-  `IsMorseSmaleGradient` (the stable manifold theorem for a hyperbolic
-  zero, [BanyagaHurtubise2004], Chapter 4);
+  `IsMorseSmaleGradient`. The sets themselves, and their local and
+  global description, come from Tau Ceti: a nondegenerate critical point
+  is a hyperbolic zero of $-\nabla f$ for every metric
+  (`TauCeti.inner_vectorFieldChartDerivative_mgradient`), so
+  `ContinuousLinearMap.exists_localStableGraph_of_contMDiffAt`,
+  `exists_localUnstableGraph_of_contMDiffAt`,
+  `exists_stableSet_globalFlow_eq_iUnion_image` and
+  `exists_unstableSet_globalFlow_eq_iUnion_image` apply to
+  `TauCeti.globalFlow`. What the file proves is their embeddedness on a
+  compact `M`, with `f` as a Lyapunov function, as
+  `TauCeti.IsNondegenerateCriticalPoint.exists_stableSet_chart_neg_metricGradient`
+  does on a vector space, together with their dimensions and the
+  identification of their tangent spaces ([BanyagaHurtubise2004],
+  Chapter 4);
 - if `IsMorseSmaleGradient f` holds, the spaces of broken trajectories
   between two critical points are compact topological manifolds with
   corners, the corner strata being the breakings ([Wehrheim2012]);
@@ -323,10 +340,14 @@ charts:
   the spaces of trajectories, the data behind Tau Ceti's
   `TauCeti.MorseOrientation` for this field.
 
-The building issue first checks how far Tau Ceti's adapted versions
-(`Stable/Broken/TrajectorySpace.lean`,
-`Boundary/Integral.lean`) extend, and may split the file into these three
-steps.
+The building issue first checks how far Tau Ceti's files extend: the
+adapted versions (`Stable/Broken/TrajectorySpace.lean`,
+`Boundary/Integral.lean`), the hyperbolic zeros
+(`Geometry/Manifold/VectorField/HyperbolicZero.lean` and
+`HyperbolicZero/Global.lean`), the gradient flow
+(`Geometry/Manifold/Morse/GradientFlow.lean`) and the metric gradient
+(`Analysis/Calculus/Morse/MetricGradient/`). It may split the file into
+these three steps.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 
@@ -607,7 +628,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 1 | The rank of homology; the milestone `V8GAY` | `HomologyRank.lean` | — | 150 |
 | 2 | Morse homology and singular homology (may be split) | `Morse/SingularCohomology.lean` | — | 900 |
 | 3 | Morse–Smale negative gradients | `Morse/GradientMorseSmale.lean` | — | 200 |
-| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | 1200 |
+| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | 800 |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
