@@ -178,8 +178,8 @@ Tau Ceti's `IsLocallyOrientable` is stated for an atlas without boundary, with
 integral coefficients, through the local homology
 $H_n(X_I,X_I\setminus\{x\};\mathbb Z)$. At a boundary point of $X_I^{\rm
 reg}$ this group is zero, so the same condition on an atlas with boundary
-says nothing there, while the plan's condition uses the stalk of
-$\mathfrak o_{X_I^{\rm reg}}=j_*\mathfrak o$, which is a line. At a
+says nothing there. The plan instead asks for the action on a germ of
+$\mathfrak o_{X_I^{\rm reg}}=j_*\mathfrak o$ at $x$, a line. At a
 boundary point that stalk maps isomorphically and equivariantly to the
 stalk of $\mathfrak o_{\partial X_I^{\rm reg}}$ by the boundary map of the
 pair (Pardon's (A.6.3)), and every element of the stabilizer keeps the
@@ -381,8 +381,8 @@ orientable `𝒜`, a finite subatlas `B` and $I\subset J\subset B$:
 
 The proof uses *Homotopy K-sheaves*' duality
 (`AlgebraicTopology/Singular/LocalHomology/Duality.lean`) on the deformation
-space, a manifold with boundary of dimension $d+\dim E_B+|I|$ by the
-submersion axiom (Tau Ceti's `DeformationSpace/Chart.lean` and
+space, which the submersion axiom makes a topological manifold with
+boundary, $d+\dim E_B+|I|$-dimensional (Tau Ceti's `DeformationSpace/Chart.lean` and
 `DeformationSpace/LocalHomology.lean`), and averaging over $\Gamma_B$ for
 the invariants (`supportPairInvariantChainsRetract`). About 700 lines.
 
@@ -536,9 +536,9 @@ compact zero set `X`:
 - `sectionZeroSetAtlas s hX : TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of
   $s+\sum_{\alpha\in I}\lambda_\alpha$, Kuranishi maps the coordinates
-  $e_\alpha$, footprint maps forgetting coordinates, regular loci where the
-  thickened section is transverse and, over $\partial B$, also its
-  restriction to $\partial B$, and boundary the part over $\partial B$;
+  $e_\alpha$, footprint maps forgetting coordinates, regular loci the points at which
+  the thickened section is transverse, together with its restriction to
+  $\partial B$ at points of $\partial B$, and boundary the part over $\partial B$;
   `@[simp]` lemmas for each datum;
 - `isLocallyOrientable_sectionZeroSetAtlas`, from
   `isLocallyOrientable_of_subsingleton`.
