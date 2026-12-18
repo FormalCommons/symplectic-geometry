@@ -132,28 +132,37 @@ in this order:
    that follow the design's order. Each sub-issue names the files it works
    in and gives the lines of the items that it covers, as the list has
    them.
-3. **Close-out.** When every part is done, propose closing the issue with a
+3. **Close-out.** When every part is done, go through the list once more.
+   Take out the line of each item that is no longer released, as said
+   below. An item that is released and that no part covered gets a
+   sub-issue now. When neither is left, propose closing the issue with a
    table of every item in its list: the declaration and file that states
    or proves it, or the existing declaration, and the pull request.
 
-An item of the list stays released while `index.json` has a mark on it that
-names this repository and the statement of its line, and
-`items/<statement>.md` has the same text as
-`revisions/<statement>@<revision>.md`, after their headers. If your copy of
-the plan shows otherwise, first see whether the copy is behind the issue.
-The workflow's issue gives the time at which its items, their marks and
-their statements last changed. If `moment` in `/atlas/EXPORT.json` is
-earlier than that, or the file is not there, the copy is behind: change
-nothing, and say so on the issue. If the copy is not behind, the item is no
-longer released: do not formalize it, in the issue or in one split from
-it; take its line out of the list of the workflow's issue; and say so
-there. Where that leaves an issue nothing to do, propose closing it
-(`close-proposed`), with the reason. When the plan releases the item again,
-the workflow lists it in a later issue.
+A line that ends by naming an earlier issue, "#N took …", is of an item
+that the library may have as that release stated it: bring it to the text
+released now.
 
-Apart from that, leave the lines of the workflow's issue as they are: the
-workflow reads them to know which releases have an issue, and lists a
-release again only when it has no line.
+An item of the list stays released while `index.json` has a mark on it that
+names this repository and the statement of its line, neither the item nor
+the statement is retired there, and `items/<statement>.md` has the same
+text as `revisions/<statement>@<revision>.md`, after their headers. If your
+copy of the plan shows otherwise, first see whether the copy is behind the
+issue. The workflow's issue gives the time at which its items, their marks
+and their statements last changed. If `moment` in `/atlas/EXPORT.json` is
+earlier than that, or the file is not there, the copy is behind: change
+nothing, and say so on the issue you work on. If the copy is not behind,
+the item is no longer released: do not formalize it, and say so on the
+issue you work on; where that leaves the issue nothing to do, propose
+closing it (`close-proposed`), with the reason.
+
+The lines of items that are no longer released are taken out of the list
+by the job that works on the workflow's issue itself, when it splits the
+issue and at the close-out; no other job changes that issue. Apart from
+that, its lines stay as they are: the workflow reads them to know which
+releases have an issue, and lists a release again only when it has no
+line. So an item that the plan releases again is found by the close-out
+while its line stands, and is listed in a later issue after that.
 
 ## Building
 
