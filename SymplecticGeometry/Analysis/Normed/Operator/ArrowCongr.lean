@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import TauCeti.Analysis.Normed.Operator.Spectrum
 
 /-!
 # The norm of conjugation by continuous linear equivalences
@@ -18,16 +19,14 @@ bounds its operator norm.
 It also shows that conjugating a field of endomorphisms `J : E → (E →L[𝕜] E)` by equivalences
 close to the identity, and evaluating it at points close to a compact set `K`, stays inside a
 given set that is a neighbourhood of each point of the graph of `J` over `K`, with a margin that
-is uniform on `K`. The inverse of an equivalence `A` with `‖A - 1‖ ≤ r < 1` is bounded by
-`(1 - r)⁻¹` directly, without completeness of `E`; the uniformity over `K` comes from Mathlib's
-`IsCompact.eventually_forall_of_forall_eventually`.
+is uniform on `K`. The inverse of an equivalence `A` with `‖A - 1‖ ≤ 1 / 2` has norm at most `2`
+by Tau Ceti's `ContinuousLinearMap.norm_inverse_one_sub_le`, which needs no completeness of `E`;
+the uniformity over `K` comes from Mathlib's `IsCompact.eventually_forall_of_forall_eventually`.
 
 ## Main results
 
 * `ContinuousLinearEquiv.norm_arrowCongr_le`: the operator norm of `e₁.arrowCongr e₂` is at most
   `‖e₂‖ * ‖e₁⁻¹‖`.
-* `ContinuousLinearEquiv.norm_symm_le_of_norm_sub_id_le`: if `‖A - 1‖ ≤ r < 1`, then
-  `‖A⁻¹‖ ≤ (1 - r)⁻¹`.
 * `IsCompact.exists_pos_forall_symm_comp_comp_mem`: the uniform margin for `A⁻¹ ∘ J z ∘ A`.
 -/
 
@@ -51,21 +50,6 @@ theorem norm_arrowCongr_le (e₁ : E ≃L[𝕜] F) (e₂ : E' ≃L[𝕜] F') :
         (e₂ : E' →L[𝕜] F').le_opNorm_of_le
           (X.le_opNorm_of_le ((e₁.symm : F →L[𝕜] E).le_opNorm w))
     _ = ‖(e₂ : E' →L[𝕜] F')‖ * ‖(e₁.symm : F →L[𝕜] E)‖ * ‖X‖ * ‖w‖ := by ring
-
-/-- An equivalence within `r < 1` of the identity has an inverse of norm at most `(1 - r)⁻¹`. -/
-theorem norm_symm_le_of_norm_sub_id_le {A : E ≃L[𝕜] E} {r : ℝ}
-    (hA : ‖(A : E →L[𝕜] E) - ContinuousLinearMap.id 𝕜 E‖ ≤ r) (hr : r < 1) :
-    ‖(A.symm : E →L[𝕜] E)‖ ≤ (1 - r)⁻¹ := by
-  have h1 : 0 < 1 - r := sub_pos.2 hr
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_
-  rw [ContinuousLinearEquiv.coe_coe, inv_mul_eq_div, le_div_iff₀ h1]
-  have hx : ‖A.symm w - w‖ ≤ r * ‖A.symm w‖ := by
-    calc ‖A.symm w - w‖ = ‖((A : E →L[𝕜] E) - ContinuousLinearMap.id 𝕜 E) (A.symm w)‖ := by
-          simp [norm_sub_rev]
-      _ ≤ ‖(A : E →L[𝕜] E) - ContinuousLinearMap.id 𝕜 E‖ * ‖A.symm w‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ r * ‖A.symm w‖ := mul_le_mul_of_nonneg_right hA (norm_nonneg _)
-  nlinarith [norm_le_norm_add_norm_sub' (A.symm w) w]
 
 end ContinuousLinearEquiv
 
@@ -100,9 +84,12 @@ theorem IsCompact.exists_pos_forall_symm_comp_comp_mem {𝕜 E : Type*} [Nontriv
   refine ⟨min (ε / 3) (1 / 2), by positivity, fun y hy z hz A hA ↦ ?_⟩
   have hη₁ := min_le_left (ε / 3) (1 / 2)
   have hη₂ := min_le_right (ε / 3) (1 / 2)
-  have hsymm : ‖(A.symm : E →L[𝕜] E)‖ ≤ 2 :=
-    (A.norm_symm_le_of_norm_sub_id_le hA (by linarith)).trans (by
-      rw [inv_le_comm₀ (by linarith) two_pos]; linarith)
+  have hsymm : ‖(A.symm : E →L[𝕜] E)‖ ≤ 2 := by
+    have h := ContinuousLinearMap.norm_inverse_one_sub_le (A := 1 - (A : E →L[𝕜] E))
+      (q := min (ε / 3) (1 / 2)) (by rw [norm_sub_rev, ContinuousLinearMap.one_def]; exact hA)
+      (by linarith)
+    rw [sub_sub_cancel, ContinuousLinearMap.inverse_equiv] at h
+    exact h.trans (by rw [inv_le_comm₀ (by linarith) two_pos]; linarith)
   have hsymm' : ‖(A.symm : E →L[𝕜] E) - I‖ < ε := by
     have hrw : (A.symm : E →L[𝕜] E) - I = -((A.symm : E →L[𝕜] E) ∘L ((A : E →L[𝕜] E) - I)) := by
       ext x

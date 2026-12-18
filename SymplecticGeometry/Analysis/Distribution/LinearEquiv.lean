@@ -19,8 +19,6 @@ open set `Ω' ⊆ E'` along a continuous linear equivalence `e : E' ≃L[ℝ] E`
 `φ ↦ T (φ ∘ e⁻¹)`. This file shows that it commutes with the operations of differential
 operators:
 
-* `ContinuousLinearEquiv.transportTestFunction_lineDerivOp`: transporting a test function along
-  `e` turns the derivative along `v` into the derivative along `e v`;
 * `Distribution.lineDerivOp_transportCLM`, `Distribution.iteratedLineDerivOp_transportCLM`: the
   derivative of the transport along `v` is the transport of the derivative along `e v`, and
   likewise for iterated derivatives along `m`, which become derivatives along `e ∘ m`;
@@ -54,21 +52,6 @@ open scoped Distributions LineDeriv ContDiff
 variable {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
   [NormedSpace ℝ E']
 
-namespace ContinuousLinearEquiv
-
-variable {V : Opens E} {Ω : Opens E'} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- Transporting a test function along `e` turns its derivative along `v` into the derivative of
-the transported test function along `e v`. -/
-theorem transportTestFunction_lineDerivOp (e : E ≃L[ℝ] E') (h : MapsTo e V Ω) (φ : 𝓓(V, F))
-    (v : E) :
-    e.transportTestFunction ℝ h (∂_{v} φ) = ∂_{e v} (e.transportTestFunction ℝ h φ) := by
-  ext y
-  simp only [TestFunction.lineDerivOp_apply, transportTestFunction_apply,
-    lineDeriv_transportTestFunction, symm_apply_apply]
-
-end ContinuousLinearEquiv
-
 namespace Distribution
 
 variable {V : Opens E} {Ω' : Opens E'} {F : Type*} [AddCommGroup F] [Module ℝ F]
@@ -80,7 +63,7 @@ theorem lineDerivOp_transportCLM (e : E' ≃L[ℝ] E) (h : MapsTo e Ω' V) (T : 
     ∂_{v} (transportCLM e h T) = transportCLM e h (∂_{e v} T) := by
   ext φ
   simp only [lineDerivOp_apply_apply, transportCLM_apply, map_neg,
-    ContinuousLinearEquiv.transportTestFunction_lineDerivOp]
+    ContinuousLinearEquiv.lineDerivOp_transportTestFunction, ContinuousLinearEquiv.symm_apply_apply]
 
 /-- The iterated derivative along `m` of the transport of `T` along `e` is the transport of the
 iterated derivative of `T` along `e ∘ m`. -/

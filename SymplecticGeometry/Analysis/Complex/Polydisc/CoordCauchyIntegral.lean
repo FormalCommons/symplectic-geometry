@@ -10,9 +10,9 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Pi
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Basic
-import SymplecticGeometry.MeasureTheory.Constructions.UnitInterval
 import TauCeti.Analysis.Calculus.ContDiff.IsOpen
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
+import TauCeti.MeasureTheory.Constructions.UnitInterval
 import TauCeti.MeasureTheory.Integral.Circle.Integral
 
 /-!
@@ -213,7 +213,9 @@ theorem contDiffAt_coordCauchyIntegral (hzi : z i ∈ ball (c i) ρ)
   have hzU : z ∈ U := fun t ↦ mem_goodSet hzi hf _
   refine ((hI.contDiffAt (hU.mem_nhds hzU)).const_smul (2 * π * I : ℂ)⁻¹).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [coordCauchyIntegral_eq_integral, intervalIntegral_eq_integral_unitInterval_smul, ι']
+  simp only [coordCauchyIntegral_eq_integral,
+    TauCeti.intervalIntegral_eq_smul_integral_unitInterval, integral_smul, ι', sub_zero, zero_add,
+    smul_eq_mul, mul_comm]
 
 omit [Fintype ι] in
 /-- Along a real line `s ↦ z + s • v` with `v i = 0`, the derivative at `s = 0` of the integrand
