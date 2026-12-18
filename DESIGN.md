@@ -4267,13 +4267,17 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 69. Stratified virtual complexes (needs `design/stratified-virtual-complexes.md`)
 
-- **Files:** `Topology/ImplicitAtlas/CellLike/VirtualComplex.lean` (the
-  stratified virtual cochain complex of an atlas with a cell-like
-  stratification, its differential, its product map, and the
+- **Files:** under `Topology/ImplicitAtlas/`: `CellLike/` (the
+  orientation data of the strata, the boundary of a stratified atlas, the
+  stratified virtual cochain complex with its differential, and the
   quasi-isomorphism to the virtual cochain complex that keeps the top
-  strata).
+  strata), `VirtualComplex/Cone.lean`, and `VirtualComplex/Prod.lean` and
+  `VirtualComplex/ProdAssoc.lean` (the product map); the design file lists
+  them.
 - **Builds on:** *Virtual fundamental class* (only `OrientationSheaf.lean`
-  and `VirtualCohomology.lean`). Tau Ceti has stratifications and cell-like
+  and `VirtualCohomology.lean`, and the enlargement map for
+  `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only
+  `IntervalDiagram/Product.lean`, for `VirtualComplex/Prod.lean`). Tau Ceti has stratifications and cell-like
   stratifications (`Topology/Stratification/`), implicit atlases with
   cell-like stratification (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`,
   `Topology/ImplicitAtlas/CellLike/`) and their products.
@@ -4489,7 +4493,7 @@ behind.
 | 2 | *Symplectic blowup* | *Complex blowup* (`Model.lean` for `Model.lean` and `Profile.lean`; `Lift.lean` for `Area.lean`; `Tautological.lean` for `Weight/Basic.lean` and `DivisorNeighborhood.lean`; `Basic.lean` and `AlmostComplex.lean` for `Normalized/`; `ExceptionalClass.lean` and `ChernClass.lean` for the class and the Chern class) |
 | 2 | *Symplectic sums* | *Almost complex spheres* (only for `Pointwise.lean`); the other files can start at once |
 | 2 | *Stein and Weinstein structures* | *Asymptotically holomorphic sections* (only for `Complement/`), *Lefschetz pencils* (only its merged files, for `Complement/`); the other files can start at once |
-| 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `OrientationSheaf.lean` and `VirtualCohomology.lean`) |
+| 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `OrientationSheaf.lean` and `VirtualCohomology.lean`, and the enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only `IntervalDiagram/Product.lean`, for `VirtualComplex/Prod.lean`) |
 | 2 | *Gromov–Witten atlas* | *Virtual fundamental class*; `Basic.lean` can start at once |
 | 3 | *First Chern number* | *Symplectic vector bundles*, the symplectic-loop issues of *Maslov index* |
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
@@ -4807,7 +4811,7 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 | *Properties of the virtual fundamental class* (`F4776`, `R7AS3@1`) | *Virtual fundamental class* (`VirtualClass/Properties.lean`). Existing inputs: Tau Ceti's subatlases, shrinkings and disjoint unions (`Topology/ImplicitAtlas/Subatlas.lean`, `Shrinking.lean`, `Sum.lean`). |
 | *The zero set of a section as a space with an implicit atlas* (`Z9RRD`, `TDZSB@1`) | *Virtual fundamental class* (`ZeroSet/EulerClass.lean`). Existing in part: Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.zeroSetAtlas` (`Topology/ImplicitAtlas/ZeroSet.lean`) is the atlas of a map between vector spaces, without boundary; the part builds the atlas of a section of a bundle over a manifold with boundary from it, with the regular locus of the released statement over the boundary. |
 | *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`) | *Stratified virtual complexes*. Existing in part: `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` and the cell-like stratifications of `Topology/Stratification/CellLike.lean`, with products in `Topology/ImplicitAtlas/CellLike/Prod.lean`. |
-| *Stratified virtual cochain complexes* (`AP31C`, `QHR06@1`) | *Stratified virtual complexes* (`CellLike/VirtualComplex.lean`). |
+| *Stratified virtual cochain complexes* (`AP31C`, `QHR06@1`) | *Stratified virtual complexes* (`CellLike/QuasiIso.lean`). |
 | *Flow category diagram* (`21FF4`, `C7JTZ@1`) | *Flow category diagrams* (`Basic.lean`). |
 | *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | *Flow category diagrams* (`ImplicitAtlas.lean`). |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | *Flow category diagrams* (`Resolution.lean`). |
