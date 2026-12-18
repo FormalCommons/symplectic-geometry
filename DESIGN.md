@@ -29,7 +29,12 @@ Auroux [Auroux2002] and Giroux [Giroux2017] for §7.4), with parts 61–66,
 together with the auxiliary pages `auxiliary/first-chern-class.md` and
 `auxiliary/connected-sums-and-blowups.md`, with parts 57–59 and an
 extension of part 33; part 60 proves a fact that the page on almost
-complex structures only quotes. The parts are named after
+complex structures only quotes. Parts 67–75 cover the items that #17329
+releases from the plan's page *Virtual Techniques* (`VVR8A`), which follows
+Pardon [Pardon2016]: homotopy K-sheaves, implicit atlases and the virtual
+fundamental class, flow category diagrams, circle actions, and their use
+for Gromov–Witten classes, Hamiltonian Floer cohomology and the Arnold
+conjecture. The parts are named after
 their mathematics, not after a page, so that the next pages extend them or
 add parts beside them.
 
@@ -39,7 +44,7 @@ were written, against the versions then pinned: at first Tau Ceti
 to `c9d170eed5a8` (#2025) was the first of several; since the latest,
 to `2843bb3f0450` (#15508), `lakefile.toml` pins Tau Ceti `2843bb3f0450`.
 Parts 57–66 were checked against Tau Ceti `0651fdbae946` and the
-Mathlib it pins.
+Mathlib it pins, and parts 67–75 against Tau Ceti `ee9a02b7a01f`.
 Paths of Tau Ceti files are given
 relative to `.lake/packages/TauCeti/TauCeti/`.
 
@@ -553,6 +558,41 @@ the library.
   functions, and *Stein and Weinstein structures* relates the two only if
   a milestone needs it.
 
+### Virtual techniques and Floer cohomology
+
+These conventions serve parts 67–75.
+
+- **Coefficients.** $R$ is a commutative ring, and the orders of the
+  finite groups of an atlas are invertible in it, as hypotheses on the
+  statements that need them. The applications to Floer cohomology and
+  Gromov–Witten classes take $R=\mathbb Q$.
+- **Čech cohomology.** The Čech cohomology of a compact Hausdorff space in
+  the items is that of Tau Ceti's K-sheaves, read through Tau Ceti's
+  equivalence of K-sheaves with sheaves (`Topology/Sheaves/KSheaf/Equivalence.lean`).
+  *Homotopy K-sheaves* compares Tau Ceti's compact-cover Čech cohomology
+  with the Čech cohomology of the sheaf where a statement needs the latter.
+- **Gradings.** The complexes of the items are $\mathbb Z$-graded cochain
+  complexes, `CochainComplex R ℤ`. Tau Ceti states its interval diagrams,
+  their totals and its purity results for `ChainComplex R ℕ`, read in
+  cochain degrees $N-\bullet$ through
+  `(ComplexShape.embeddingUpIntLE N).extendFunctor`. A statement about
+  complexes bounded in this way uses Tau Ceti's results through that
+  reading; a statement about arbitrary complexes uses the $\mathbb Z$-graded
+  versions of *Homotopy K-sheaves*.
+- **Implicit atlases.** The library uses Tau Ceti's implicit atlases,
+  deformation spaces and virtual cochain complexes as they are, with their
+  index sets of finite subsets including the empty one, and adds no second
+  definition. Where Tau Ceti's objects differ from a released statement,
+  the design file of the part shows that they agree with it, or records
+  the difference as `AGENTS.md` says.
+- **Signs.** The Floer items use the plan's sign page (`RASC0`),
+  $\iota(X_H)\omega=-dH$, so their $X_H$ is
+  `TauCeti.SmoothTwoForm.hamiltonianVectorField` of $-H$, as
+  *Departures* says for such pages. The equation of a trajectory, the
+  action functional and the way the differential runs are taken from the
+  plan's definition of trajectories (`D7YBY`). *Floer trajectories* compares them with Tau
+  Ceti's Floer files before it uses them.
+
 ## Shared definitions
 
 These notions are used by several parts. All are reused from Tau Ceti or
@@ -560,7 +600,8 @@ Mathlib, except the three definitions of *Standard model* and the bundle
 complex structures of *Symplectic vector bundles*, which *First Chern number*
 also uses, the integrability predicate of *Nijenhuis tensor*, and the fibrations,
 parallel transport, principal connections and fibre integrals of parts
-47, 48, 50 and 51.
+47, 48, 50 and 51, and the virtual orientation sheaf and class, flow
+category diagrams and stable curves of parts 68, 70 and 72.
 
 | Notion | Representation | Where |
 |---|---|---|
@@ -607,6 +648,12 @@ parallel transport, principal connections and fibre integrals of parts
 | Flux, flux group, endpoint flux | `TauCeti.Diffeotopy.flux`, `TauCeti.fluxGroup`, `TauCeti.endpointFlux` | Tau Ceti |
 | Integration over the fibre | `TauCeti.MapFiber.Atlas.fiberIntegral` | *Integration over the fibre* |
 | Diffeomorphism group with the $C^\infty$ topology | `TauCeti.Diff` with `Diffeomorph.weakWhitneyTopology` | Tau Ceti |
+| Implicit atlas, with boundary, with a cell-like stratification; local orientability | `TauCeti.ImplicitAtlas`, `TauCeti.ImplicitAtlasWithBoundary`, `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`, `TauCeti.ImplicitAtlas.IsLocallyOrientable` (`Topology/ImplicitAtlas/`) | Tau Ceti |
+| Virtual cochain complexes, the map $s_*$ | `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`, `TauCeti.ImplicitAtlas.Core.globalTrace` | Tau Ceti |
+| Homotopy K-sheaf, pure homotopy K-sheaf; homotopy colimit over a finite poset | `TopCat.KPresheaf.IsHomotopyKSheaf`, `TopCat.KPresheaf.IsPure`; `TauCeti.IntervalDiagram.total` | Tau Ceti |
+| Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
+| Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
+| Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `Geometry/Manifold/StableCurve/` | *Stable curves* |
 
 ### Standard model: the definitions and their API
 
@@ -4141,6 +4188,234 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   *Adjunction*.
 - **Milestones:** *Donaldson's Lefschetz pencil theorem in dimension four*.
 
+### 67. Homotopy K-sheaves (needs `design/homotopy-k-sheaves.md`)
+
+- **Files:** `Topology/Sheaves/KSheaf/Pure/Complex.lean` (the cohomology of
+  the total complex of a finite complex of pure homotopy K-sheaves, and the
+  criterion that a map of homotopy K-sheaves bounded below is a
+  quasi-isomorphism on every compact set exactly when it is one on every
+  stalk), `Topology/Sheaves/KSheaf/Pure/GluingIso.lean` (the identification
+  of the degree-zero cohomology of a glued pure homotopy K-sheaf with the
+  sheaf glued from the pieces, and the purity of the glued total for
+  diagrams of $\mathbb Z$-graded cochain complexes),
+  `Algebra/Homology/OrderedCech/IntervalDiagram/Cochain.lean` (the flag
+  total of an interval diagram of $\mathbb Z$-graded cochain complexes over
+  a finite poset, its invariance under quasi-isomorphisms of diagrams and
+  the quasi-isomorphism from the top vertex, and its agreement with Tau
+  Ceti's total on diagrams of $\mathbb N$-graded chain complexes read in
+  degrees $N-\bullet$), `Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`
+  (the associative product of flag totals over $\mathcal S$ and
+  $\mathcal T$ into the flag total over $\mathcal S\times\mathcal T$), and
+  `AlgebraicTopology/Singular/LocalHomology/Duality.lean` (duality between
+  local homology along a closed subset of a topological manifold with
+  boundary and compactly supported Čech cohomology, absolute and relative
+  to a part of the boundary).
+- **Builds on:** Tau Ceti only. Tau Ceti has the framework: K-presheaves
+  and K-sheaves (`Topology/Sheaves/KSheaf/`), `TopCat.KPresheaf.IsHomotopyKSheaf`,
+  `TopCat.KPresheaf.IsPure` with
+  `IsPure.exactAt_of_neg`, `IsPure.isKSheaf_homology_zero` and
+  `IsPure.homologyIsoCompactCoverCechCohomology`, the interval diagrams of
+  `Algebra/Homology/OrderedCech/IntervalDiagram.lean` with their flag total
+  `TauCeti.IntervalDiagram.total`, `IntervalDiagram.quasiIso_totalMap` and
+  `IntervalDiagram.quasiIso_vertexι_top`, the purity of a glued total
+  (`Topology/Sheaves/KSheaf/Pure/Gluing.lean`), all of them for diagrams
+  of $\mathbb N$-graded chain complexes only, the purity of local chains
+  on a manifold (`AlgebraicTopology/Singular/LocalHomology/PureKSheaf.lean`)
+  and Čech cohomology of sheaves (`Topology/Sheaves/Cech/`). The part adds
+  only what these do not prove: the $\mathbb Z$-graded versions of the
+  interval-diagram results, whose proofs follow Tau Ceti's and use the
+  finiteness of the poset where Tau Ceti uses the bound in degree, and the
+  comparison of Tau Ceti's
+  compact-cover Čech cohomology of a K-sheaf with the Čech cohomology of the
+  corresponding sheaf, where a statement needs the latter.
+- **Milestones:** *Cohomology of a pure homotopy sheaf*, *Poincaré–Lefschetz
+  duality for closed subsets*, *Homotopy colimit over a finite partially
+  ordered set*, *Gluing pure homotopy sheaves*.
+
+### 68. Virtual fundamental class (needs `design/virtual-fundamental-class.md`)
+
+- **Files:** under `Topology/ImplicitAtlas/`: `OrientationSheaf.lean` (the
+  orientation sheaves $\mathfrak o_M$ and $\mathfrak o_{M\,\mathrm{rel}\,\partial}$
+  of a manifold with boundary, and the virtual orientation sheaf
+  $\mathfrak o_X$ of a locally orientable atlas with its characterizing
+  isomorphisms on the charts), `VirtualCohomology.lean` (the virtual
+  cochain complexes are pure, and their cohomology is the Čech cohomology
+  of $\mathfrak o_X$ and of $\mathfrak o_{X\,\mathrm{rel}\,\partial}$, with
+  the boundary sequence), `VirtualClass/Basic.lean` (the virtual
+  fundamental class and its pushforward to a finite CW complex),
+  `VirtualClass/Properties.lean` (independence, shrinking, disjoint unions,
+  boundary, cobordism, transversality) and `ZeroSet/EulerClass.lean` (the
+  class of the zero-set atlas of a section of a vector bundle, through the
+  Euler class with compact support).
+- **Builds on:** *Homotopy K-sheaves* (for `VirtualCohomology.lean` and
+  after). Tau Ceti has the implicit atlases themselves
+  (`TauCeti.ImplicitAtlas`, `TauCeti.ImplicitAtlasWithBoundary`,
+  `Topology/ImplicitAtlas/`), with subatlases, shrinkings, products and
+  disjoint unions, local orientability (`TauCeti.ImplicitAtlas.IsLocallyOrientable`),
+  the deformation spaces, the virtual cochain complexes
+  (`TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`) as
+  homotopy K-sheaves, the global trace $s_*$ with its map on cohomology
+  (`TauCeti.ImplicitAtlas.Core.globalTrace`, `globalTraceHomology`), the
+  zero-set atlas of a map between vector spaces (`Topology/ImplicitAtlas/ZeroSet.lean`), and Thom and
+  Euler classes of vector bundles (`Topology/VectorBundle/`). The
+  orientation file can start at once.
+- **Milestones:** *Virtual orientation sheaf*, *Virtual cochain complexes*,
+  *Calculation of virtual cohomology*, *Virtual fundamental class*,
+  *Properties of the virtual fundamental class*, *The zero set of a section
+  as a space with an implicit atlas*.
+
+### 69. Stratified virtual complexes (needs `design/stratified-virtual-complexes.md`)
+
+- **Files:** `Topology/ImplicitAtlas/CellLike/VirtualComplex.lean` (the
+  stratified virtual cochain complex of an atlas with a cell-like
+  stratification, its differential, its product map, and the
+  quasi-isomorphism to the virtual cochain complex that keeps the top
+  strata).
+- **Builds on:** *Virtual fundamental class* (only `OrientationSheaf.lean`
+  and `VirtualCohomology.lean`). Tau Ceti has stratifications and cell-like
+  stratifications (`Topology/Stratification/`), implicit atlases with
+  cell-like stratification (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`,
+  `Topology/ImplicitAtlas/CellLike/`) and their products.
+- **Milestones:** *Implicit atlas with cell-like stratification*,
+  *Stratified virtual cochain complexes*.
+
+### 70. Flow category diagrams (needs `design/flow-category-diagrams.md`)
+
+- **Files:** under `AlgebraicTopology/FlowCategory/`: `Basic.lean` (sets of
+  generators over a semisimplicial set, flow modules, their strata and
+  supports, flow category diagrams and their equivariance),
+  `ImplicitAtlas.lean` (implicit atlases and coherent orientations on a
+  flow category diagram), `Resolution.lean` (augmented virtual complexes
+  and the resolution $\tilde Z\to Z$ by coherent choices), `Extension.lean`
+  (the resolution is a trivial Kan fibration), `Homology.lean` (the
+  Novikov completion and the homology groups $\mathbb H(\mathcal X)$ with
+  their uniqueness) and `Transverse.lean` (the count when every flow space
+  is regular).
+- **Builds on:** *Homotopy K-sheaves* (the homotopy colimit and its
+  product), *Virtual fundamental class*, *Stratified virtual complexes*.
+  `Basic.lean` can start at once. Mathlib and Tau Ceti have simplicial sets,
+  trivial Kan fibrations (Tau Ceti's
+  `AlgebraicTopology/SimplicialSet/KanComplex/TrivialFibration.lean`) and
+  Tau Ceti's Novikov series (`RingTheory/NovikovSeries/`), which
+  `Homology.lean` compares with the completion $R[[T]]$ before it defines
+  anything new.
+- **Milestones:** *Flow category diagram*, *Implicit atlas on a flow
+  category diagram*, *Coherent choices of virtual cycles: the resolution*,
+  *Coherent choices of virtual cycles extend*, *Homology groups of a flow
+  category diagram*, *Flow spaces that are cut out transversely*.
+
+### 71. Circle actions on implicit atlases (needs `design/circle-implicit-atlases.md`)
+
+- **Files:** under `Topology/ImplicitAtlas/Circle/`: `Basic.lean`
+  (almost free circle actions, equivariant implicit atlases, local
+  $S^1$-orientability), `Chains.lean` (a model of equivariant chains with
+  the transfer to ordinary chains, and the equivariant virtual cochain
+  complexes with their comparison maps) and `Localization.lean` (their
+  cohomology on the quotient, and the vanishing of the virtual class on
+  classes pulled back from the quotient and in dimension zero); and
+  `AlgebraicTopology/FlowCategory/Circle.lean` (the homology groups of a
+  flow category diagram with a circle action are those of its fixed part).
+- **Builds on:** *Virtual fundamental class*; *Flow category diagrams*
+  (only for `AlgebraicTopology/FlowCategory/Circle.lean`). Tau Ceti's
+  invariant chains of $G$-spaces
+  (`AlgebraicTopology/Singular/EquivariantChains.lean`) and its Gysin
+  sequences (`Topology/VectorBundle/Thom/Gysin.lean`) are the inputs to
+  compare with. The localization in homology needs the adapted chain
+  models that the plan describes for each triple; the design file decides
+  how *Flow category diagrams* carries that choice in the data of a
+  simplex, so that the two parts agree before either builds its resolution.
+- **Milestones:** *Circle-equivariant implicit atlas*, *Circle actions and
+  the virtual fundamental class*, *Circle actions and homology groups*.
+
+### 72. Stable curves (needs `design/stable-curves.md`)
+
+- **Files:** under `Geometry/Manifold/StableCurve/`: the spaces
+  $\overline{\mathcal M}_{0,N}$ of stable genus-zero curves with their
+  universal curves and the maps that forget marked points, as compact
+  metrizable spaces (built with cross ratios, after McDuff–Salamon
+  [McDuffSalamon2012], Appendix D), and the Deligne–Mumford spaces
+  $\overline{\mathcal M}_{g,n}$ with their universal curves, in the form
+  that *Gromov–Witten atlas* needs.
+- **Builds on:** Mathlib and Tau Ceti only. Neither has these spaces; Tau
+  Ceti's `AlgebraicGeometry/Curves/` treats nodal curves algebraically and
+  is checked by the design file before it defines anything.
+- **Milestones:** none; the genus-zero spaces are shared by *Floer
+  trajectories* and *Gromov–Witten atlas*.
+
+### 73. Floer trajectories (needs `design/floer-trajectories.md`)
+
+- **Files:** under `Geometry/Symplectic/Floer/Moduli/`: `Simplex.lean`
+  (the simplicial set $\mathcal{JH}$ of families of almost complex
+  structures and Hamiltonians, and the broken flow lines on a simplex),
+  `Orbit.lean` (capped periodic orbits $\mathcal P_H$ with their action
+  and grading, and the free action of the spherical classes $\pi$),
+  `Trajectory.lean` (stable trajectories over a simplex, their thickenings
+  and thickening data), `GromovTopology.lean` (the topology through marked
+  trajectories and Hausdorff distance of graphs), `Hausdorff.lean` (the
+  topology is Hausdorff with a countable base, also for thickenings) and
+  `Compactness.lean` (the energy bound, compactness, and the finiteness of
+  orbits and strata).
+- **Builds on:** *Stable curves* (only the genus-zero spaces); *Flow
+  category diagrams* (only `Basic.lean`, for the strata in
+  `Compactness.lean`, and `ImplicitAtlas.lean`, for the index sets of the
+  thickenings in `Trajectory.lean`); *Gromov–Witten atlas* (only
+  `Thickening.lean`, whose thickening data `Trajectory.lean` uses for its
+  groups, maps, footprints and regular loci). Tau Ceti has
+  a large part of the analysis of Floer solutions
+  (`Geometry/Symplectic/Floer/`: action, energy, the compactness of Floer
+  solutions off bubbling points in `Floer/Compactness/`, breaking in
+  `Floer/Breaking/`, removable singularities, the Conley–Zehnder index in
+  `Geometry/Symplectic/ConleyZehnder/`), which `Compactness.lean` uses.
+  `Simplex.lean` and `Orbit.lean` can start at once; `Hausdorff.lean` uses
+  nothing of the theory of holomorphic curves.
+- **Milestones:** *Thickened moduli spaces of Floer trajectories*, *Gromov
+  topology on the space of Floer trajectories*, *The space of Floer
+  trajectories is Hausdorff*, *Compactness of the space of Floer
+  trajectories*.
+
+### 74. Gromov–Witten atlas (needs `design/gromov-witten-atlas.md`)
+
+- **Files:** under `Geometry/Symplectic/StableMap/`: `Basic.lean` (stable
+  maps of type $(g,n)$ in a class $\beta$ with the Gromov topology, and
+  transversality to a codimension-two divisor), `Thickening.lean` (the
+  thickening data $A^{\rm GW}$ and the thickened moduli spaces with their
+  regular loci) and `ImplicitAtlas.lean` (the implicit atlas, its
+  dimension and canonical orientation, and the independence of $J$ of the
+  Gromov–Witten classes).
+- **Builds on:** *Virtual fundamental class*, *Stable curves*; the merged
+  *Energy of pseudoholomorphic curves* and Tau Ceti's
+  `Geometry/Symplectic/JHolomorphic/`. `Basic.lean` can start at once.
+- **Milestones:** *Thickened moduli spaces of stable maps*, *Implicit
+  atlas on the space of stable maps*.
+
+### 75. Hamiltonian Floer cohomology (needs `design/hamiltonian-floer-cohomology.md`)
+
+- **Files:** under `Geometry/Symplectic/Floer/Cohomology/`: `Basic.lean`
+  (the flow category diagram of stable trajectories over $\mathcal{JH}$,
+  its implicit atlas and coherent orientations, and $HF^\bullet(M)$ with
+  its invariance), `SmallHamiltonian.lean` (for a small multiple of a
+  Morse–Smale function: the generators, the circle action on the
+  trajectories over the degenerate simplices, its fixed points, and the
+  equivariant atlas) and `Calculation.lean` ($HF^\bullet(M)$ as
+  $H^\bullet(M;\mathbb Z)\otimes\mathbb Q[[\pi]]$); `Geometry/Symplectic/Floer/Arnold.lean`
+  (the Arnold conjecture for nondegenerate Hamiltonians); and
+  `LinearAlgebra/Dimension/HomologyRank.lean` (the rank of the homology
+  of a free module with a differential).
+- **Builds on:** *Flow category diagrams*, *Circle actions on implicit
+  atlases*, *Floer trajectories*; Tau Ceti's Morse theory
+  (`Geometry/Manifold/Morse/`) for the gradient flow lines.
+  `HomologyRank.lean` can start at once: its first statement is Mathlib's
+  strong rank condition for commutative rings (`le_of_fin_injective` with
+  `commRing_strongRankCondition`). Tau Ceti's chain-rank inequality
+  `TauCeti.NovikovSeries.sum_finrank_homology_le_card_of_homotopyEquiv`
+  holds over a Novikov field, which $\mathbb Q[[\pi]]$ need not be, so the
+  Arnold conjecture goes through `HomologyRank.lean`.
+- **Milestones:** *Hamiltonian Floer cohomology for closed symplectic
+  manifolds*, *The circle action for small Hamiltonian functions*,
+  *Calculation of Hamiltonian Floer cohomology*, *The Arnold conjecture for
+  nondegenerate Hamiltonian functions*, *Rank of the homology of a free
+  module with a differential*.
+
 ## Dependencies and build order
 
 Each part depends only on the parts listed, besides Mathlib and Tau Ceti.
@@ -4177,6 +4452,8 @@ behind.
 | 0 | *Poincaré duals of submanifolds* | — |
 | 0 | *Almost complex spheres* | — (it uses only merged files of *Chern classes*) |
 | 0 | *Symplectic h-principle* | — (it uses merged files of *Smooth families*, *Moser isotopy* and *Symplectic vector bundles*) |
+| 0 | *Homotopy K-sheaves* | — |
+| 0 | *Stable curves* | — |
 | 1 | *Unitary group topology* | *Symplectic group* (only the file on $\mathrm{Sp}(2n)$; the other files can start at once) |
 | 1 | *Symplectic vector spaces* | *Standard model*, *Symplectic group* |
 | 1 | *Lagrangian Grassmannian* | *Standard model*, *Symplectic vector spaces* (only `Subspace.lean`, which is merged) |
@@ -4199,6 +4476,7 @@ behind.
 | 1 | *Symplectic fibrations* | *Parallel transport* (only for `Connection.lean` and `SymplecticFibres.lean`; `Basic.lean` and `LocalForm.lean` can start at once) |
 | 1 | *Complex blowup* | *Connected sums* (only for `ConnectedSum/Basic.lean`), *Poincaré duals of submanifolds* (only for `ExceptionalClass.lean` and `ChernClass.lean`), *Chern classes* (only the issues of its extension for `auxiliary/first-chern-class.md`, which wait for no part, for `ChernClass.lean`); `Model.lean`, `Lift.lean`, `Basic.lean` and `SelfIntersection.lean` can start at once |
 | 1 | *Asymptotically holomorphic sections* | *Poincaré duals of submanifolds* (only its zero-set file, for `ZeroSet.lean`); the other files can start at once |
+| 1 | *Virtual fundamental class* | *Homotopy K-sheaves* (only for `VirtualCohomology.lean` and the files after it; `OrientationSheaf.lean` can start at once) |
 | 2 | *Compatible complex structures* | *Standard model*, *Symplectic vector spaces*; *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `Topology/ComplexStructure/Basic.lean`, which besides it imports only Tau Ceti and merged files that import no file of this part, and `LinearAlgebra/ComplexStructure/Standard.lean`, which besides `Action.lean` imports only `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Compatible.lean` of this part, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, the library's `Geometry/Symplectic/Orientation.lean`, a merged file that imports no file of this part, and Tau Ceti; and `Topology/ComplexStructure/Orthogonal.lean`, which besides `Topology/ComplexStructure/Basic.lean` imports only `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*, `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group* and Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged, and `Analysis/Matrix/Polar/Deformation.lean`, through `Orthogonal.lean`, which is merged) |
 | 2 | *Maslov index* | *Standard model*, *Symplectic group*, *Unitary group topology*; its Lagrangian issues also *Lagrangian Grassmannian* |
 | 2 | *Isotopy extension* | *Hamiltonian flows* (only `DeRham/FamilyPrimitive.lean`, `Flux/Hamiltonian.lean` and `Flux/CompactSupport.lean`), *Smooth families* (only `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `DeRham/SmoothFamily/GoodCover.lean`), *Moser isotopy* (only `Moser/Field.lean`); the merged *Standard model* and *Linear Moser*; the issues of its design file that use none of these can start at once |
@@ -4210,15 +4488,21 @@ behind.
 | 2 | *Symplectic blowup* | *Complex blowup* (`Model.lean` for `Model.lean` and `Profile.lean`; `Lift.lean` for `Area.lean`; `Tautological.lean` for `Weight/Basic.lean` and `DivisorNeighborhood.lean`; `Basic.lean` and `AlmostComplex.lean` for `Normalized/`; `ExceptionalClass.lean` and `ChernClass.lean` for the class and the Chern class) |
 | 2 | *Symplectic sums* | *Almost complex spheres* (only for `Pointwise.lean`); the other files can start at once |
 | 2 | *Stein and Weinstein structures* | *Asymptotically holomorphic sections* (only for `Complement/`), *Lefschetz pencils* (only its merged files, for `Complement/`); the other files can start at once |
+| 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `OrientationSheaf.lean` and `VirtualCohomology.lean`) |
+| 2 | *Gromov–Witten atlas* | *Virtual fundamental class*, *Stable curves*; `Basic.lean` can start at once |
 | 3 | *First Chern number* | *Symplectic vector bundles*, the symplectic-loop issues of *Maslov index* |
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
 | 3 | *Coupling forms* | *Symplectic fibrations*, *Parallel transport*, *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`), *Compatible symplectic forms* (only `Thurston.lean`, for `SimplyConnected.lean`); in `Curvature.lean`, the curvature identity and the local curvature formula wait only for *Symplectic fibrations* and *Parallel transport* (`Curvature.lean`), and the equivalence, in `HamiltonianHolonomy.lean`, also waits for `Holonomy.lean` and *Flux homomorphism* (`Family.lean`) |
 | 3 | *Lefschetz pencils* | *Asymptotically holomorphic sections*, *Symplectic blowup* (only `Weight/Basic.lean` and `Normalized/Weight.lean`, for the blowup at the base points), *Complex blowup* (only `Model.lean` and `ConnectedSum/Basic.lean`), *Poincaré duals of submanifolds*, *Parallel transport* (only `RadialTrivialization.lean`), *Stein and Weinstein structures* (only issues 25f, 25h and 25i of its design, for issue 6); `Basic.lean` can start at once |
+| 3 | *Flow category diagrams* | *Homotopy K-sheaves*, *Virtual fundamental class*, *Stratified virtual complexes*; `Basic.lean` can start at once |
 | 4 | *First Chern class of nondegenerate forms* | *First Chern number* (only `FirstChernClass.lean`, #784); merged files of *Symplectic vector bundles*; `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` of *Moser isotopy*, which is merged |
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
+| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`), *Gromov–Witten atlas* (only `Thickening.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
+| 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for `AlgebraicTopology/FlowCategory/Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
+| 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
 
 The design issues of the parts marked as needing one can start at once, in
 parallel with the level-0 parts.
@@ -4496,6 +4780,62 @@ Both milestones, proved in full. Their parts wait for no part of
 |---|---|
 | *Disc theorem* | *Connected sums* (`ClosedBall.lean`, `BallExtension.lean`). Existing input: `TauCeti.SmoothEmbedding.exists_diffeotopy_eqOn_of_isOrientationPreservingAt`, which takes embeddings of all of the model space. |
 | *First Chern class of a blowup at a point* | *Complex blowup* (`ChernClass.lean`, `CanonicalBundle.lean`), with *Poincaré duals of submanifolds* and *Chern classes*. |
+
+### Items of #17329: virtual techniques and Hamiltonian Floer cohomology
+
+The 32 items that #17329 lists, each with its released statement. They
+follow Pardon [Pardon2016], except three Floer items: *Gromov topology on
+the space of Floer trajectories* cites Pardon [Pardon2019] besides it, *The
+space of Floer trajectories is Hausdorff* cites only Pardon [Pardon2019],
+and *Compactness of the space of Floer trajectories* cites Pardon
+[Pardon2019] and Bourgeois–Eliashberg–Hofer–Wysocki–Zehnder
+[BourgeoisEliashbergHoferWysockiZehnder2003]. "Existing in part" names
+what Tau Ceti or Mathlib already proves; the part named proves the rest.
+None is existing in full at the pinned Tau Ceti and Mathlib.
+
+| Item | Where |
+|---|---|
+| *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | *Homotopy K-sheaves* (`Pure/Complex.lean`). Existing in part: the vanishing in negative degrees and the sheaf property, `TopCat.KPresheaf.IsPure.exactAt_of_neg` and `IsPure.isKSheaf_homology_zero`; the isomorphism with Čech cohomology, `IsPure.homologyIsoCompactCoverCechCohomology`, in Tau Ceti's compact-cover Čech cohomology. |
+| *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | *Homotopy K-sheaves* (`LocalHomology/Duality.lean`). Existing inputs: `TauCeti.isHomotopyKSheaf_localChainKPresheaf_coe`, `TauCeti.isPure_localChainKPresheaf_coe_halfSpace`. |
+| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the homotopy colimit of $\mathbb Z$-graded complexes; `IntervalDiagram/Product.lean`, for the product). Existing in part: the diagrams are `TauCeti.IntervalDiagram`, and the homotopy colimit of diagrams of $\mathbb N$-graded chain complexes, the bounded case, is `TauCeti.IntervalDiagram.total`. |
+| *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the first two statements; `Pure/GluingIso.lean`, for the purity and the isomorphism with $H^0$). Existing in part, in the bounded case of diagrams of $\mathbb N$-graded chain complexes: the first two statements are `TauCeti.IntervalDiagram.quasiIso_totalMap` and `TauCeti.IntervalDiagram.quasiIso_vertexι_top`, and the purity in the third is `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`. |
+| *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`) | *Virtual fundamental class* (`OrientationSheaf.lean`). Existing in part: local orientability is `TauCeti.ImplicitAtlas.IsLocallyOrientable`. |
+| *Virtual cochain complexes* (`XZYGS`, `CF3FA@1`) | *Virtual fundamental class*. Existing in part: the deformation spaces, the complexes and the map $s_*$ are `Topology/ImplicitAtlas/DeformationSpace/`, `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` and `TauCeti.ImplicitAtlas.Core.globalTrace`; the design file checks them against the released statement. |
+| *Calculation of virtual cohomology* (`C5TRZ`, `NHFBJ@1`) | *Virtual fundamental class* (`VirtualCohomology.lean`). Existing input: `TauCeti.ImplicitAtlas.Core.isHomotopyKSheaf_virtualComplex`. |
+| *Virtual fundamental class* (`2CW15`, `K62P0@1`) | *Virtual fundamental class* (`VirtualClass/Basic.lean`). Existing input: `TauCeti.ImplicitAtlas.Core.globalTraceHomology`. |
+| *Properties of the virtual fundamental class* (`F4776`, `R7AS3@1`) | *Virtual fundamental class* (`VirtualClass/Properties.lean`). Existing inputs: Tau Ceti's subatlases, shrinkings and disjoint unions (`Topology/ImplicitAtlas/Subatlas.lean`, `Shrinking.lean`, `Sum.lean`). |
+| *The zero set of a section as a space with an implicit atlas* (`Z9RRD`, `TDZSB@1`) | *Virtual fundamental class* (`ZeroSet/EulerClass.lean`). Existing in part: Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.zeroSetAtlas` (`Topology/ImplicitAtlas/ZeroSet.lean`) is the atlas of a map between vector spaces, without boundary; the part builds the atlas of a section of a bundle over a manifold with boundary from it, with the regular locus of the released statement over the boundary. |
+| *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`) | *Stratified virtual complexes*. Existing in part: `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` and the cell-like stratifications of `Topology/Stratification/CellLike.lean`, with products in `Topology/ImplicitAtlas/CellLike/Prod.lean`. |
+| *Stratified virtual cochain complexes* (`AP31C`, `QHR06@1`) | *Stratified virtual complexes* (`CellLike/VirtualComplex.lean`). |
+| *Flow category diagram* (`21FF4`, `C7JTZ@1`) | *Flow category diagrams* (`Basic.lean`). |
+| *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | *Flow category diagrams* (`ImplicitAtlas.lean`). |
+| *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | *Flow category diagrams* (`Resolution.lean`). |
+| *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | *Flow category diagrams* (`Extension.lean`). |
+| *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | *Flow category diagrams* (`Homology.lean`). |
+| *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | *Flow category diagrams* (`Transverse.lean`). |
+| *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains.lean`). |
+| *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
+| *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex.lean`, `Orbit.lean`, `Trajectory.lean`). |
+| *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`) | *Floer trajectories* (`GromovTopology.lean`). |
+| *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`) | *Floer trajectories* (`Hausdorff.lean`). |
+| *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`) | *Floer trajectories* (`Compactness.lean`). Existing inputs: Tau Ceti's `Geometry/Symplectic/Floer/Compactness/` and `Floer/Breaking/`. |
+| *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`) | *Gromov–Witten atlas* (`Basic.lean`, `Thickening.lean`). |
+| *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`) | *Gromov–Witten atlas* (`ImplicitAtlas.lean`). |
+| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@1`) | *Hamiltonian Floer cohomology* (`Cohomology/Basic.lean`). |
+| *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`) | *Hamiltonian Floer cohomology* (`Cohomology/SmallHamiltonian.lean`). |
+| *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@1`) | *Hamiltonian Floer cohomology* (`Cohomology/Calculation.lean`). |
+| *The Arnold conjecture for nondegenerate Hamiltonian functions* (`DJ9XR`, `JBC45@1`) | *Hamiltonian Floer cohomology* (`Floer/Arnold.lean`). Tau Ceti records the degenerate form only as a statement, `TauCeti.SmoothTwoForm.DegenerateArnoldCriticalNumberStatement`. |
+| *Rank of the homology of a free module with a differential* (`V8GAY`, `T3M1K@1`) | *Hamiltonian Floer cohomology* (`HomologyRank.lean`, the second statement). Existing in part: the first statement is Mathlib's `le_of_fin_injective`, through the instance `commRing_strongRankCondition`. |
+
+The plan takes some results of the source as given rather than proved: the
+gluing propositions behind the atlases of parts 74 and 75, Gromov
+compactness for stable maps, the existence of the Deligne–Mumford spaces,
+and the adapted chain models of the localization in homology. Each design
+file says how its part proves or replaces them; where a milestone would
+take one as a hypothesis, that is an entry of kind `error` or `difference`
+in `ERRATA.md`, as `AGENTS.md` says, made in the pull request that states
+the milestone.
 
 ## Departures from the plan's advice
 
