@@ -3,22 +3,85 @@
 This repository builds a Lean 4 library on top of Tau Ceti and Mathlib. It
 covers the subject of the plan that [README.md](README.md) links to: the plan
 describes the subject, states its milestones, gives the sources, and may say
-how the library should be built. Read the plan's pages for the work you do.
+how the library should be built. Read the plan's items for the work you do.
 
-The plan is the atlas, which is private: do not look for it on GitHub. Every
-job's container has a read-only copy at `/atlas`, with its pages under
-`/atlas/atlas/` and `/atlas/auxiliary/`, and the atlas commit it was copied
-from in `/atlas/COMMIT`. This repository is public and the atlas is not, so
-never copy text from the atlas into the repository or into its issues, pull
-requests and comments. Write statements in Lean and explanations in your own
-words, and refer to the atlas by page and milestone name, such as
-`atlas/linear-symplectic-geometry.md`, *milestone name*. A milestone's name
-is the only prose of the atlas that you may repeat. The names of Mathlib and
-Tau Ceti declarations, formulas, and citations of published sources are not
-copies, even where the atlas has them too.
+The plan is an atlas: a collection of items on a site, which is private. Do
+not look for it on GitHub or on the web. Every job's container has a
+read-only copy at `/atlas`, as the site exports it:
 
-The milestones are results that the library must prove, and they measure how
-much of the subject it covers. But the library is more than its milestones: it
+- `index.json` lists every item with its tag, title, labels and metadata,
+  the items that it uses, mentions and includes (`uses`, `mentions`,
+  `contents`), and the items that use, mention and include it. These are
+  recorded for the item whose text has the link: for a definition or a
+  result, read them under its statement and the other items it includes.
+- `items/<tag>.md` is an item's text, after a header, and
+  `revisions/<tag>@<n>.md` is its text at revision `n`. In a text,
+  `![[TAG]]` stands for the text of the item `TAG`, and `![[TAG|words]]`
+  for the same with `words` shown in place of its title; `[[TAG|words]]`
+  links to an item that the text uses, and `[[see:TAG|words]]` to one that
+  it only mentions. A `#` and a name after the tag point at a place in the
+  item.
+- `EXPORT.json` says which export the copy is. Its `moment` is the time of
+  the site's latest change when the copy was made.
+
+An item is known by its tag, a few characters that never change, such as
+`21FF4`. A definition or a result of the plan is an item that includes its
+statement, and often its proof and its sources, as items of their own. A
+page is an item that includes or links to the items of its subject. An
+item's `metadata` gives its sources, under `references`, and what is
+recorded about it in Lean, under `formalization`.
+
+A person releases an item for formalization by the mark `ready` in its
+`metadata.formalization`. The mark names a statement, which is the item
+itself or an item that it includes, a revision of that statement, and a
+repository. The workflow `atlas-intake` opens an issue that lists the items
+released for this repository, each with its statement and revision;
+*Issues from the plan*, below, says what to do with it. Only a released
+item becomes a milestone. What its statement uses from the rest of the plan
+is built with it where the library does not have it, like any supporting
+material.
+
+This repository is public and the plan is not, so never copy text from the
+plan into the repository or into its issues, pull requests and comments.
+Write statements in Lean and explanations in your own words, and refer to
+the plan by tag and title, such as `21FF4`, *Flow category diagram*. An
+item's title is the only prose of the plan that you may repeat; the notes
+in its metadata are text of the plan like its body. The names of
+Mathlib and Tau Ceti declarations, formulas, and citations of published
+sources are not copies, even where the plan has them too.
+
+Until December 2026 the plan was a repository of pages, and its milestones
+had no marks: what is said here of releases does not apply to them.
+`ERRATA.md`, the designs and older issues name those pages by file, their
+milestones by name, and their bibliography as `references.bib`. Each of
+those milestones is an item now, with its name as title, and the
+bibliography's entries are the `references` of the items. The pages are
+these items, in the order that the plan had:
+
+| Former page | Item |
+|---|---|
+| `atlas/linear-symplectic-geometry.md` | `BC6WX` |
+| `atlas/symplectic-manifolds.md` | `4BE7T` |
+| `atlas/symplectic-manifolds-lean.md` | `7R4NF` |
+| `atlas/almost-complex-structures.md` | `RS93K` |
+| `atlas/almost-complex-structures-lean.md` | `70VZR` |
+| `atlas/symplectic-group-actions.md` | `JNDXH` |
+| `atlas/group-actions-correspondence.md` | `FNBQ7` |
+| `atlas/symplectic-toric-manifolds.md` | `JJ1D0` |
+| `atlas/symplectic-fibrations.md` | `FE36S` |
+| `atlas/symplectic-fibrations-lean.md` | `6CADW` |
+| `atlas/constructing-symplectic-manifolds.md` | `RPTKT` |
+| `auxiliary/01-conventions.md` | `EEZ4H` |
+| `auxiliary/02-signs.md` | `ZJZR2` |
+| `auxiliary/connected-sums-and-blowups.md` | `VVHDY` |
+| `auxiliary/diffeomorphisms-of-the-2-sphere.md` | `PJQ4V` |
+| `auxiliary/first-chern-class.md` | `87QQY` |
+| `auxiliary/smooth-primitives.md` | `HKP13` |
+
+The milestones are the items of the plan that the library was asked to
+formalize: results that it must prove and definitions that it must have.
+They measure how much of the subject it covers. But the library is more than
+its milestones: it
 is meant to be used, by later work here, by other projects, and eventually as
 part of Tau Ceti or Mathlib. Write it so that moving it there needs little
 more than a new namespace and copyright header.
@@ -42,6 +105,55 @@ issue is open, mark it as blocking the issue you work on and stop, so that
 your issue waits for it. If the design is wrong, propose a change to it in an
 issue, labelled `proposed`, instead of working around it. Keep changes to
 `DESIGN.md` itself small, since every part shares it.
+
+## Issues from the plan
+
+An issue of the workflow `atlas-intake` lists items that the plan releases
+for this repository, each in a line with its tag, its title and the
+released statement, `<statement>@<revision>`. Build them into the library,
+on top of what the library, Tau Ceti and Mathlib have, so that each is a
+definition or a theorem of the library that says what
+`/atlas/revisions/<statement>@<revision>.md` says. An item that Mathlib,
+Tau Ceti or the library already has in full needs no new declaration. Work
+in this order:
+
+1. **Design.** Split the issue by creating one sub-issue, "Extend the
+   design to the items of #<the issue's number>", and nothing else yet. Its
+   pull request extends `DESIGN.md`: the parts that these items add and the
+   existing parts that they extend, with the folders and files each owns;
+   the new core definitions, how each is represented on top of what
+   exists, and its API; which parts build on which; and for every item of
+   the list, the part that states or proves it, or the existing
+   declaration that already does. Keep the dependencies between parts
+   shallow, so that parts can be built side by side.
+2. **Parts.** Once the design is merged, the issue comes back to an agent.
+   Split it along `DESIGN.md`: one sub-issue for each new or extended part,
+   small enough for one pull request or to be split again, with blockers
+   that follow the design's order. Each sub-issue names the files it works
+   in and gives the lines of the items that it covers, as the list has
+   them.
+3. **Close-out.** When every part is done, propose closing the issue with a
+   table of every item in its list: the declaration and file that states
+   or proves it, or the existing declaration, and the pull request.
+
+An item of the list stays released while `index.json` has a mark on it that
+names this repository and the statement of its line, and
+`items/<statement>.md` has the same text as
+`revisions/<statement>@<revision>.md`, after their headers. If your copy of
+the plan shows otherwise, first see whether the copy is behind the issue.
+The workflow's issue gives the time at which its items, their marks and
+their statements last changed. If `moment` in `/atlas/EXPORT.json` is
+earlier than that, or the file is not there, the copy is behind: change
+nothing, and say so on the issue. If the copy is not behind, the item is no
+longer released: do not formalize it, in the issue or in one split from
+it; take its line out of the list of the workflow's issue; and say so
+there. Where that leaves an issue nothing to do, propose closing it
+(`close-proposed`), with the reason. When the plan releases the item again,
+the workflow lists it in a later issue.
+
+Apart from that, leave the lines of the workflow's issue as they are: the
+workflow reads them to know which releases have an issue, and lists a
+release again only when it has no line.
 
 ## Building
 
@@ -181,11 +293,12 @@ end
   a definition `foo` a lemma `foo_def` that states its body, proved by
   `(rfl)`, and unfold it with that lemma elsewhere. Use `@[expose]` only for a
   definition that other files must compute with, by `rfl` or `decide`.
-- Cite sources in the module docstring's `## References`, with the key that
-  the plan's `references.bib` gives the source. In a file taken from Tau
-  Ceti, the entries copied from Tau Ceti's file stay as they are (see
-  *Files*); an entry that the copy adds cites with the `references.bib` key,
-  if there is one.
+- Cite sources in the module docstring's `## References`, with a key made
+  of the authors' surnames and the year that the plan's reference gives,
+  such as `McDuffSalamon2017`: the key that a file of the library or
+  `ERRATA.md` already has for the work, if one does. In a file taken from
+  Tau Ceti, the entries copied from Tau Ceti's file stay as they are (see
+  *Files*); an entry that the copy adds cites with such a key.
 
 ## Rules for the source
 
@@ -246,10 +359,18 @@ line of a comment with `axiom`.
   could use is public, named after what it says, and placed with its topic,
   not in the file of the theorem that first needed it. Keep `private` for
   steps of one proof.
-- **Milestones are theorems of the library.** A theorem that proves a
-  milestone sits where its subject belongs. Its docstring ends with a line
-  that names the milestone, such as "Milestone: *Bézout's theorem for plane
-  curves*." That line is the only place a docstring mentions the plan. It has
+- **Milestones are theorems and definitions of the library.** A theorem
+  that proves a milestone, or a definition that a milestone asks for, sits
+  where its subject belongs. Its docstring ends with a line that names the
+  milestone: its title, then one parenthesis with the item's tag and the
+  released statement, such as "Milestone: *Flow category diagram* (`21FF4`,
+  `C7JTZ@1`)." An item that is its own
+  statement has its tag twice, as in (`ABCDE`, `ABCDE@3`). A docstring for
+  several milestones begins the line with "Milestones:" and gives each
+  title its parenthesis. A declaration that states a part of an item says
+  which, in words, after the parenthesis. A milestone of the former pages
+  has its name alone, without a parenthesis. That line is the only place a
+  docstring mentions the plan. A milestone has
   the plan's hypotheses and conclusion, in the plan's generality or more, up
   to a convention that `ERRATA.md` records. If the library proves a more
   general result, the milestone is that result, or
@@ -364,21 +485,21 @@ difference outside your issue gets an issue of its own, labelled `proposed`.
 
 Every entry says what the statement was compared with: the source itself; an
 account of it in the plan, the design or a comment; or the plan alone. Name
-a source by its key in the plan's `references.bib`, and do not paste the
-bibliography's text.
+a source by the key that the library cites it with, and do not paste what
+the plan says of it.
 
-When you add a milestone's theorem, change its statement, or state it in a
-design, first read each result that the plan cites for it, wherever
-`references.bib` gives a `url` or an `eprint` (an arXiv number) that leads to
-a free copy of the source, and compare the statements. Say in the pull
-request's description in which copy you read it. If the bibliography leads
-to no free copy of a source, and you read it in no other copy, add its key
-to the line that begins the page's section of `ERRATA.md`,
+When you add a milestone's theorem or definition, change its statement, or
+state it in a design, first read each result that the plan cites for it,
+wherever the `references` of its item give a link that leads to a free copy
+of the source, and compare the statements. Say in the pull request's
+description in which copy you read it. If they lead to no free copy of a
+source, and you read it in no other copy, add its key to the line that
+begins the milestone's section of `ERRATA.md`,
 `**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
-sources of the page's milestones that were read in no copy when those
+sources of the section's milestones that were read in no copy when those
 milestones were stated: they were compared with the plan, or with an
 account of the source, and not with the source. Take a key off the line when
-you have read the source and compared every milestone of the page that
+you have read the source and compared every milestone of the section that
 cites it. Never write, in a design or
 a pull request, that a later issue will compare a statement with a source:
 compare it, or say that it was not compared.
@@ -434,9 +555,10 @@ code, by the rules above:
   that a weaker milestone needs; but where the plan's wording admits a
   weaker reading and the source's, and the theorem proves the weaker one,
   an entry of kind `difference` that says so is enough. Where a pull
-  request adds a milestone's theorem or changes its statement, or a design
-  states one, its description says in which copy each cited result was
-  read: read it there yourself and compare. A source is under
+  request adds a milestone's theorem or definition or changes its
+  statement, or a design states one, its description says in which copy
+  each cited result was read: read it there yourself and compare. A
+  milestone's line names the release that its issue lists. A source is under
   **Sources not read** only as *Differences from the plan and its sources*
   says.
 

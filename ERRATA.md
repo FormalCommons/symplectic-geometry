@@ -23,11 +23,15 @@ An entry without a **Kind** line was added before the kinds existed, and may
 lack **Compared with**. Read it by what it says: as an `error` only if it
 shows one.
 
-There is a section for each page of the plan, in the plan's order, headed
-with the page's file name, such as `## atlas/linear-symplectic-geometry.md`,
-and `## Other sources` last, for entries on sources that no page covers. Add
-a missing section in its place in that order. A section can begin with the
-line `**Sources not read:** Key1, Key2.`, with `references.bib` keys;
+There is a section for each page that the plan had while it was a
+repository of pages, headed with the page's file name, such as
+`## atlas/linear-symplectic-geometry.md`, in the order of the table of
+those pages in `AGENTS.md`. After them comes `## Items of the plan`, for
+entries on items of the plan that no page's section covers, and
+`## Other sources` last, for entries on sources that none of these covers.
+Add a missing section in its place in that order. A section can begin with the
+line `**Sources not read:** Key1, Key2.`, with the keys that the library
+cites the sources with;
 `AGENTS.md` says which sources it lists (*Differences from the plan and its
 sources*). Within a section, entries go in alphabetical order of their
 titles, ignoring case, with a blank line between them, so that two pull
@@ -39,7 +43,10 @@ Each entry has this form:
 ### <A short title>
 
 - **Kind:** `error`, `reported error` or `difference`.
-- **Where:** the plan's page and milestone, or the source and its location.
+- **Where:** the plan's item: its tag, its title, and the statement with
+  its revision, such as `21FF4` *Flow category diagram*, statement
+  `C7JTZ@1`; for an entry on a former page, the page and milestone; or the
+  source and its location.
 - **Error:** for an `error`: what the plan or the source says, in your own
   words for the atlas, which is private and must not be quoted, or quoted
   for a published source; and why that is wrong: a counterexample, or the
@@ -54,7 +61,7 @@ Each entry has this form:
   takes, naming the declarations.
   Or, while there is none, **Unresolved:** the routes tried, and where each
   failed.
-- **Compared with:** the source itself, named by its `references.bib` key,
+- **Compared with:** the source itself, named by the library's key for it,
   in the published copy or a free one; or an account of it, and where that
   is; or the plan alone.
 - **Issue:** #<number>.
