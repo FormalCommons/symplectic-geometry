@@ -38,6 +38,10 @@ The orientation data of the boundary stratification are not part of this file ye
 
 ## Main results
 
+* `TauCeti.ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary` and
+  `TauCeti.ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas`: the base
+  homeomorphisms of an implicit atlas viewed as one with boundary, and of a boundary atlas.
+
 * `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.coe_stratum_boundaryStratification`
   and `coe_baseStratum_boundaryStratification`: the strata of the boundary stratification are
   those of `σ`.
@@ -63,6 +67,21 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
 
+/-- An implicit atlas, viewed as an atlas with boundary, has the same homeomorphism from its zero
+set over the empty index set onto the base. -/
+theorem ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary
+    (𝒜 : ImplicitAtlas Γ E ρ T act X d) :
+    𝒜.toImplicitAtlasWithBoundary.baseHomeomorph = 𝒜.baseHomeomorph :=
+  congrArg ImplicitAtlas.Core.baseHomeomorph (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _)
+
+/-- The inverse of the base homeomorphism of the boundary atlas, at a point `y` of `∂X`, is the
+inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
+theorem ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas
+    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (y : bd) :
+    (𝒜.boundaryAtlas.baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
+  rw [Homeomorph.eq_symm_apply, ← ImplicitAtlasWithBoundary.coe_baseHomeomorph_boundaryAtlas,
+    Homeomorph.apply_symm_apply]
+
 namespace ImplicitAtlasWithBoundary.CellLikeStratification
 
 variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
@@ -80,11 +99,8 @@ of the atlas to `∂X`, without its orientation lines. -/
 noncomputable def boundaryStratification :
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.CellLikeStratification bdS (fun t ↦ dim t) ⊥ where
   stratum I x := ⟨σ.stratum I x, σ.mem_boundary_iff.1 x.property⟩
-  isStratification_stratum I := isStratification_iff.2 fun t ↦ by
-    convert (isStratification_iff.1 (σ.isStratification_stratum I) t).preimage
-      continuous_subtypeVal using 1
-    ext x
-    simp [← Subtype.coe_le_coe]
+  isStratification_stratum I := ((σ.isStratification_stratum I).restrictPreimage _).comp
+    (continuous_inclusion (σ.boundary_eq_preimage I).subset)
   stratum_act I g x := Subtype.ext <| by
     simp [σ.stratum_act]
   boundary_eq_preimage I := by
@@ -140,12 +156,7 @@ theorem coe_stratum_boundaryStratification (I : Finset A) (x : 𝒜.boundary I) 
 @[simp]
 theorem coe_baseStratum_boundaryStratification (y : bd) :
     (σ.boundaryStratification.baseStratum y : S) = σ.baseStratum y := by
-  have hb : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.baseHomeomorph =
-      𝒜.boundaryAtlas.baseHomeomorph :=
-    congrArg ImplicitAtlas.Core.baseHomeomorph (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _)
-  rw [baseStratum_apply, coe_stratum_boundaryStratification, baseStratum_apply, hb]
-  congr 1
-  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_boundaryAtlas, Homeomorph.apply_symm_apply]
+  simp [baseStratum_apply, coe_baseHomeomorph_symm_boundaryAtlas]
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 
