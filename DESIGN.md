@@ -41,8 +41,9 @@ add parts beside them.
 All statements about Tau Ceti and Mathlib below were checked, when they
 were written, against the versions then pinned: at first Tau Ceti
 `v4.37.0-rc1` (commit `e0e414c`) and the Mathlib it pins. The move
-to `c9d170eed5a8` (#2025) was the first of several; since the latest,
-to `2843bb3f0450` (#15508), `lakefile.toml` pins Tau Ceti `2843bb3f0450`.
+to `c9d170eed5a8` (#2025) was the first of several, each made by an
+issue "Move Tau Ceti to `<commit>`"; `lakefile.toml` gives the commit
+pinned now.
 Parts 57–66 were checked against Tau Ceti `0651fdbae946` and the
 Mathlib it pins, and parts 67–75 against Tau Ceti `ee9a02b7a01f`.
 Paths of Tau Ceti files are given
@@ -653,7 +654,7 @@ category diagrams and stable curves of parts 68, 70 and 72.
 | Homotopy K-sheaf, pure homotopy K-sheaf; homotopy colimit over a finite poset | `TopCat.KPresheaf.IsHomotopyKSheaf`, `TopCat.KPresheaf.IsPure`; `TauCeti.IntervalDiagram.total` | Tau Ceti |
 | Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
 | Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
-| Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `Geometry/Manifold/StableCurve/` | *Stable curves* |
+| Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 
 ### Standard model: the definitions and their API
 
@@ -4330,13 +4331,13 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 72. Stable curves (needs `design/stable-curves.md`)
 
-- **Files:** under `Geometry/Manifold/StableCurve/`: the spaces
+- **Files:** under `AlgebraicGeometry/Curves/StableCurve/`: the spaces
   $\overline{\mathcal M}_{0,N}$ of stable genus-zero curves with their
   universal curves and the maps that forget marked points, as compact
   metrizable spaces (built with cross ratios, after McDuff–Salamon
-  [McDuffSalamon2012], Appendix D), and the Deligne–Mumford spaces
-  $\overline{\mathcal M}_{g,n}$ with their universal curves, in the form
-  that *Gromov–Witten atlas* needs.
+  [McDuffSalamon2012], Appendix D). The Deligne–Mumford spaces
+  $\overline{\mathcal M}_{g,n}$ of higher genus are not built: *Gromov–Witten
+  atlas* takes their charts as given, on Tau Ceti's nodal curves.
 - **Builds on:** Mathlib and Tau Ceti only. Neither has these spaces; Tau
   Ceti's `AlgebraicGeometry/Curves/` treats nodal curves algebraically and
   is checked by the design file before it defines anything.
