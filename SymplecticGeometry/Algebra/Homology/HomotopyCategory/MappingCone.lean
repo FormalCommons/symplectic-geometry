@@ -1,0 +1,149 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+import Mathlib.Algebra.Homology.HomologicalComplexLimits
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+
+/-!
+# Mapping cones commute with coproducts
+
+Let `C` be a preadditive category with binary biproducts, `φ j : X j ⟶ Y j` a family of maps of
+cochain complexes indexed by `J`, `cX` and `cY` colimit cofans of the families `X` and `Y`, and
+`g : cX.pt ⟶ cY.pt` a map that is compatible with the `φ j` and the injections. Then the mapping
+cone of `g`, with the maps `mappingCone (φ j) ⟶ mappingCone g` that the commutative squares
+induce, is a coproduct of the mapping cones of the `φ j`:
+
+* `CochainComplex.mappingCone.cofan`: the cofan with point `mappingCone g`;
+* `CochainComplex.mappingCone.isColimitCofanMkXOfIsColimit`: its terms of a given degree form a
+  colimit cofan when the terms of the relevant degrees of `cX` and `cY` do;
+* `CochainComplex.mappingCone.isColimitCofan`: it is a colimit cofan, when `C` has coproducts of
+  shape `J`;
+* `CochainComplex.mappingCone.coproductIso`: the resulting isomorphism from any colimit cofan of
+  the `mappingCone (φ j)` to `mappingCone g`, with its compatibility with the injections, with
+  `mappingCone.inr` and with the third map of `mappingCone.triangle`.
+
+The proof is degreewise: in each degree, the mapping cone is a binary biproduct of a term of the
+source and a term of the target, and evaluation in a degree preserves coproducts
+(`HomologicalComplex.isColimitOfEval`). The components of `mappingCone.map` on the two
+summands are Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f` and `inr_f_map_f`.
+-/
+
+public section
+
+open CategoryTheory Limits
+
+namespace CochainComplex.mappingCone
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {J : Type*} {X Y : J → CochainComplex C ℤ} (φ : ∀ j, X j ⟶ Y j)
+  {cX : Cofan X} {cY : Cofan Y} (g : cX.pt ⟶ cY.pt) (hg : ∀ j, φ j ≫ cY.inj j = cX.inj j ≫ g)
+
+/-- The cofan of the mapping cones of a family of maps `φ j : X j ⟶ Y j` with point the mapping
+cone of a map `g : cX.pt ⟶ cY.pt` between the points of cofans of `X` and `Y` that is
+compatible with the `φ j`; its injections are the maps of mapping cones `mappingCone.map`
+induced by the commutative squares. -/
+@[expose] noncomputable def cofan : Cofan (fun j ↦ mappingCone (φ j)) :=
+  Cofan.mk (mappingCone g) (fun j ↦ map (φ j) g (cX.inj j) (cY.inj j) (hg j))
+
+@[simp]
+lemma cofan_pt : (cofan φ g hg).pt = mappingCone g := rfl
+
+@[simp]
+lemma cofan_inj (j : J) : (cofan φ g hg).inj j = map (φ j) g (cX.inj j) (cY.inj j) (hg j) := rfl
+
+variable {φ g hg} in
+/-- In each degree `n`, the cofan of the terms of degree `n` of the mapping cones of the `φ j`
+with point the term of degree `n` of `mappingCone g` is a colimit cofan, when the cofans of the
+terms of degree `n + 1` of the `X j` and of degree `n` of the `Y j` are. -/
+noncomputable def isColimitCofanMkXOfIsColimit (n m : ℤ) (hnm : n + 1 = m)
+    (hX : IsColimit (Cofan.mk (cX.pt.X m) fun j ↦ (cX.inj j).f m))
+    (hY : IsColimit (Cofan.mk (cY.pt.X n) fun j ↦ (cY.inj j).f n)) :
+    IsColimit (Cofan.mk ((mappingCone g).X n) fun j ↦
+      (map (φ j) g (cX.inj j) (cY.inj j) (hg j)).f n) :=
+  Cofan.IsColimit.mk _
+    (fun s ↦ (fst g).val.v n m hnm ≫
+        Cofan.IsColimit.desc hX (fun j ↦ (inl (φ j)).v m n (by omega) ≫ s.inj j) +
+      (snd g).v n n (add_zero n) ≫ Cofan.IsColimit.desc hY (fun j ↦ (inr (φ j)).f n ≫ s.inj j))
+    (fun s j ↦ by
+      have hX' := Cofan.IsColimit.fac hX (fun j ↦ (inl (φ j)).v m n (by omega) ≫ s.inj j) j
+      have hY' := Cofan.IsColimit.fac hY (fun j ↦ (inr (φ j)).f n ≫ s.inj j) j
+      simp only [cofan_mk_inj] at hX' hY'
+      refine ext_from (φ j) m n hnm ?_ ?_
+      · simp [hX']
+      · simp [hY'])
+    (fun s m' hm' ↦ by
+      have hX' := Cofan.IsColimit.fac hX (fun j ↦ (inl (φ j)).v m n (by omega) ≫ s.inj j)
+      have hY' := Cofan.IsColimit.fac hY (fun j ↦ (inr (φ j)).f n ≫ s.inj j)
+      simp only [cofan_mk_inj] at hX' hY' hm'
+      refine ext_from g m n hnm ?_ ?_
+      · refine Cofan.IsColimit.hom_ext hX _ _ fun j ↦ ?_
+        simp only [cofan_mk_inj, ← inl_v_map_f_assoc (φ j) g (cX.inj j) (cY.inj j) (hg j), hm' j]
+        simp [hX']
+      · refine Cofan.IsColimit.hom_ext hY _ _ fun j ↦ ?_
+        simp only [cofan_mk_inj, ← inr_f_map_f_assoc (φ j) g (cX.inj j) (cY.inj j) (hg j), hm' j]
+        simp [hY'])
+variable [HasCoproductsOfShape J C]
+
+variable {g} in
+/-- Mapping cones commute with coproducts: for colimit cofans `cX` and `cY` of families of
+cochain complexes `X` and `Y`, maps `φ j : X j ⟶ Y j` and a map `g : cX.pt ⟶ cY.pt` with
+`φ j ≫ cY.inj j = cX.inj j ≫ g` for every `j`, the mapping cone of `g`, with the maps
+`mappingCone.map (φ j) g (cX.inj j) (cY.inj j)`, is a coproduct of the mapping cones of the
+`φ j`. -/
+noncomputable def isColimitCofan (hX : IsColimit cX) (hY : IsColimit cY) :
+    IsColimit (cofan φ g hg) := by
+  have h {K : J → CochainComplex C ℤ} {c : Cofan K} (hc : IsColimit c) (n : ℤ) :
+      IsColimit (Cofan.mk (c.pt.X n) fun j ↦ (c.inj j).f n) :=
+    (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C _ n) K c.inj).toFun
+      (isColimitOfPreserves (HomologicalComplex.eval C _ n)
+        (hc.ofIsoColimit (Cofan.ext (Iso.refl _) (by simp))))
+  refine HomologicalComplex.isColimitOfEval _ _ fun n ↦ ?_
+  exact (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C _ n) _ _).invFun
+    (isColimitCofanMkXOfIsColimit (hg := hg) n (n + 1) rfl (h hX (n + 1)) (h hY n))
+
+variable {g} (hX : IsColimit cX) (hY : IsColimit cY) {c : Cofan (fun j ↦ mappingCone (φ j))}
+  (hc : IsColimit c)
+
+/-- The isomorphism from a coproduct of the mapping cones of the `φ j : X j ⟶ Y j` to the
+mapping cone of a map `g : cX.pt ⟶ cY.pt` between coproducts of the `X j` and of the `Y j` that
+is compatible with the `φ j`. -/
+noncomputable def coproductIso : c.pt ≅ mappingCone g :=
+  hc.coconePointUniqueUpToIso (isColimitCofan φ hg hX hY)
+
+@[reassoc (attr := simp)]
+lemma inj_coproductIso_hom (j : J) :
+    c.inj j ≫ (coproductIso φ hg hX hY hc).hom = map (φ j) g (cX.inj j) (cY.inj j) (hg j) :=
+  hc.comp_coconePointUniqueUpToIso_hom (isColimitCofan φ hg hX hY) ⟨j⟩
+
+@[reassoc (attr := simp)]
+lemma map_coproductIso_inv (j : J) :
+    map (φ j) g (cX.inj j) (cY.inj j) (hg j) ≫ (coproductIso φ hg hX hY hc).inv = c.inj j := by
+  rw [← inj_coproductIso_hom φ hg hX hY hc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+/-- Under `coproductIso`, the inclusion `mappingCone.inr g` restricts on the `j`-th summand to
+the inclusion `mappingCone.inr (φ j)` followed by the injection of the coproduct. -/
+@[reassoc (attr := simp)]
+lemma inj_inr_coproductIso_inv (j : J) :
+    cY.inj j ≫ inr g ≫ (coproductIso φ hg hX hY hc).inv = inr (φ j) ≫ c.inj j := by
+  rw [← map_coproductIso_inv φ hg hX hY hc j, ← Category.assoc, ← Category.assoc]
+  congr 1
+  simpa using ((triangleMap _ _ _ _ (hg j)).comm₂).symm
+
+/-- Under `coproductIso`, the third map of the triangle of `g` restricts on the `j`-th summand
+to the third map of the triangle of `φ j` followed by the shift of the injection of `X j`. -/
+@[reassoc]
+lemma inj_coproductIso_hom_triangle_mor₃ (j : J) :
+    c.inj j ≫ (coproductIso φ hg hX hY hc).hom ≫ (triangle g).mor₃ =
+      (triangle (φ j)).mor₃ ≫ (cX.inj j)⟦(1 : ℤ)⟧' := by
+  rw [inj_coproductIso_hom_assoc]
+  simpa using ((triangleMap _ _ _ _ (hg j)).comm₃).symm
+
+end CochainComplex.mappingCone
+
+end
