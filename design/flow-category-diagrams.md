@@ -237,7 +237,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    vertex complexes use the chains of Decision 9. On these chains Pardon
    forms the product with $[E_\alpha]$ by the same Eilenberg–Zilber
    subdivision at the index $\alpha$ [Pardon2016, §8.7.4], so
-   `virtualComplexEnlarge` has to apply to them as well.
+   `virtualComplexEnlarge` has to apply to them as well; #17365 asks part
+   68's design for that.
 9. **The chain models are part 71's, and each simplex carries one.** This
    is Decision 3 of the design of *Circle actions on implicit atlases*
    (`design/circle-implicit-atlases.md`, #17359). A simplex of the
