@@ -135,8 +135,8 @@ theorem exists_symplectomorphism_extension [SecondCountableTopology M₀]
   obtain ⟨Jc₁, hc₁⟩ := (hω₁.mpullback_subtype_val U).isNondegenerate.exists_compatible
   -- The data along `g`, which is `f₁` with image in `U`.
   let g := f₁.codRestrict U fun q ↦ hfU (Set.mem_range_self q)
-  have hgd (q : Q) (v : TangentSpace J q) : mfderiv J I₁ g q v = mfderiv J I₁ f₁ q v := by
-    rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, val_comp_codRestrict]
+  have hgd (q : Q) (v : TangentSpace J q) : mfderiv J I₁ g q v = mfderiv J I₁ f₁ q v :=
+    f₁.mfderiv_codRestrict_apply U _ q v
   have hform (q : Q) (v w : TangentSpace I₁ (f₁ q)) :
       hc₁.isNondegenerate.symplecticFormAt (g q) v w =
         hω₁.isNondegenerate.symplecticFormAt (f₁ q) v w :=
