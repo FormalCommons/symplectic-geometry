@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+import TauCeti.Logic.Equiv.PartialEquiv
 
 /-!
 # Injective local diffeomorphisms
@@ -14,7 +15,8 @@ If `e` is an open partial homeomorphism from `M` to `N` whose inverse `e.symm` i
 diffeomorphism on `e.target`, then `e` itself is `C^n` on `e.source`
 (`OpenPartialHomeomorph.contMDiffOn_of_isLocalDiffeomorphOn_symm`). The inverse is injective on
 `e.target` and maps it onto `e.source`, and on `e.source` the map `e` is the inverse of `e.symm`
-on `e.target` in the sense of `Function.invFunOn`, so this is Tau Ceti's
+on `e.target` in the sense of `Function.invFunOn` (Tau Ceti's
+`PartialEquiv.eqOn_symm_invFunOn` for `e.symm`), so this is Tau Ceti's
 `IsLocalDiffeomorphOn.contMDiffOn_invFunOn`.
 
 The same Tau Ceti lemma, on the whole domain, shows that the left inverse
@@ -57,10 +59,9 @@ theorem contMDiffOn_of_isLocalDiffeomorphOn_symm (e : OpenPartialHomeomorph M N)
   have hinj : InjOn e.symm e.target := e.symm_source ▸ e.symm.injOn
   have key := he.contMDiffOn_invFunOn e.open_target hinj
   rw [e.symm_image_target_eq_source] at key
-  refine (key.congr fun y hy ↦ ?_) x hx
-  calc e y = invFunOn e.symm e.target (e.symm (e y)) :=
-        (hinj.leftInvOn_invFunOn (e.map_source hy)).symm
-    _ = invFunOn e.symm e.target y := by rw [e.left_inv hy]
+  have h : EqOn e (invFunOn e.symm e.target) e.source := by
+    simpa using e.toPartialEquiv.symm.eqOn_symm_invFunOn
+  exact key.congr h x hx
 
 end OpenPartialHomeomorph
 
