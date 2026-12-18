@@ -32,8 +32,10 @@ of `L` at its first vertex. These are the cochains with values in `L` itself, wh
 sheaf of locally constant sections of `L` gives on the Čech side. Tau Ceti's other twisted
 cohomology, `TauCeti.LocalCoefficientSystem.twistedCohomology`, takes values in a fixed module
 `M` and applies `Hom(-, M)` to chains twisted by `L`, so it uses coefficients in the dual system
-of `L` instead; the two agree when `L` is replaced by that dual system and its fibres are
-dualizable. Restriction to a subset is Tau Ceti's
+of `L` instead. For `M = R`, Tau Ceti's
+`TauCeti.LocalCoefficientSystem.cohomologyDualIso` identifies it with the cohomology of these
+cochains with values in the dual system of `L`, with no hypothesis on the fibres. Restriction to
+a subset is Tau Ceti's
 `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback`.
 
 ## Main definitions
