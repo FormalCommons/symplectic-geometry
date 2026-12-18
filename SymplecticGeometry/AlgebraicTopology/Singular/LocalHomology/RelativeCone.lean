@@ -221,7 +221,7 @@ theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf (hX : IsClose
 `M`, with `X` Hausdorff and weakly locally compact, and any `N ⊆ M`, the K-presheaf on
 `OnePoint X` that sends `K` to the mapping cone of `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)`,
 with `K` standing for `K ∩ X`, satisfies Pardon's homotopy K-sheaf axioms (Definition A.2.5 of
-[Pardon2016]). -/
+[Pardon2016]), when filtered colimits exist and are exact in the category of coefficients. -/
 theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w} A]
     [AB5OfSize.{w, w} A] (hX : IsClosed X) :
     (relativeConeKPresheaf R X N p).IsHomotopyKSheaf :=
