@@ -10,7 +10,7 @@ Techniques* (`VVR8A`):
 | `XZYGS` *Virtual cochain complexes* | `CF3FA@1` | Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`, `TauCeti.ImplicitAtlas.Core.globalTrace`; the library's `virtualComplexEnlarge` |
 | `C5TRZ` *Calculation of virtual cohomology* | `NHFBJ@1` | `isPure_virtualComplex`, `isPure_absoluteVirtualComplex`, `virtualComplexHomologyZeroIso`, `absoluteVirtualComplexHomologyZeroIso`, `virtualCohomologyIso`, `absoluteVirtualCohomologyIso`, `virtualCohomologyIso_comp_δ` |
 | `2CW15` *Virtual fundamental class* | `K62P0@1` | `virtualClassOf`, `virtualClass`, `virtualClassPushforward` |
-| `F4776` *Properties of the virtual fundamental class* | `R7AS3@1` | `virtualClass_restrict`, `virtualClass_restrictRegLocus`, `virtualClass_restrictThickening`, `virtualClass_union`, `virtualClass_boundaryAtlas`, `virtualClass_boundaryAtlas_comp_restrict`, `virtualClass_eq_fundamentalClass` |
+| `F4776` *Properties of the virtual fundamental class* | `R7AS3@1` | `virtualClass_restrict`, `TauCeti.ImplicitAtlas.Core.Shrinking`, `virtualClass_shrinking`, `virtualClass_restrictRegLocus`, `virtualClass_restrictThickening`, `virtualClass_union`, `virtualClass_boundaryAtlas`, `virtualClass_boundaryAtlas_comp_restrict`, `virtualClass_eq_fundamentalClass` |
 | `Z9RRD` *The zero set of a section as a space with an implicit atlas* | `TDZSB@1` | `sectionZeroSetAtlas`, `virtualOrientationSheafSectionZeroSetIso`, `virtualClass_sectionZeroSetAtlas` |
 
 All six follow Pardon [Pardon2016]: Definitions 4.1.1–4.1.3 and A.6.2,
@@ -44,14 +44,15 @@ The conventions are those of *Virtual techniques and Floer cohomology* in
   compact. The plan's finite atlas $A$ is such a `B`: Tau Ceti builds the
   virtual complexes of `B` inside the atlas indexed by `A`, with the same
   deformation spaces as those of the subatlas.
-- Sheaves are `TopCat.Sheaf (ModuleCat k) (TopCat.of X)`. Čech cohomology of
-  a compact Hausdorff space is Tau Ceti's compact-cover Čech cohomology
-  (`compactCoverCechCohomology`) of the K-sheaf of a sheaf, through
-  `sheafEquivKSheaf` (`Topology/Sheaves/KSheaf/Equivalence.lean`); this
-  design writes it $\check H^n(X;\mathcal F)$ and, in Lean,
-  `cechCohomology X 𝓕 n` for that composite, an `abbrev` in
-  `Topology/ImplicitAtlas/OrientationSheaf.lean` if *Homotopy K-sheaves* has
-  not given it a name first.
+- Sheaves are `TopCat.Sheaf (ModuleCat k) (TopCat.of X)`. The Čech
+  cohomology $\check H^n(X;\mathcal F)$ of a sheaf `𝓕` is Tau Ceti's,
+  `(TauCeti.Topology.cechCohomology (TopCat.of X) (ModuleCat k) n).obj 𝓕.val`
+  (`Topology/Sheaves/Cech/Colimit.lean`). Tau Ceti's
+  `TopCat.Presheaf.compactCoverCechCohomologyIso` (Pardon, Lemma A.4.11),
+  natural in the sheaf as `compactCoverCechCohomologyNatIso`, identifies it
+  with the compact-cover Čech cohomology of the K-presheaf of germs
+  `𝓕.val.toKPresheaf`, in which Tau Ceti states its purity results. The
+  part gives neither a name of its own.
 - The virtual dimension enters Čech degrees as `n : ℕ` with
   `hn : (n : ℤ) = d`. For negative `d` the Čech groups vanish and the class
   is zero; no declaration is needed for that case.
@@ -143,11 +144,13 @@ $\mathfrak o_M$ and $\mathfrak o_{M\,\mathrm{rel}\,\partial}$ of a manifold
 with boundary as $j_*$ and $j_!$; local orientability of an atlas with
 boundary; the virtual orientation sheaf; the purity of the virtual
 complexes and the identification of their cohomology; the enlargement maps
-(4.2.13)–(4.2.14); the virtual class as a map out of Čech cohomology, and
+(4.2.13)–(4.2.14); shrinkings other than Tau Ceti's two, as maps of
+atlases; the virtual class as a map out of Čech cohomology, and
 its properties; the atlas of a section of a bundle over a manifold with
 boundary; and a comparison of singular with Čech cohomology. Searches of
 Tau Ceti, Mathlib and the library for `virtualOrientation`,
-`virtualClass`, `fundamentalCycle`, `singularCohomology` next to `Cech`, and for maps of the virtual complexes
+`virtualClass`, `fundamentalCycle`, `singularCohomology` next to `Cech`,
+`Shrinking` in `Topology/ImplicitAtlas/`, and for maps of the virtual complexes
 from `B` to `B'` found only the declarations listed above.
 
 ## Decisions
@@ -257,12 +260,16 @@ as the definition of local orientability does. Defining $\mathfrak o_X$ as $H^0$
 finite subatlas and a compact $X$, which `TRYF2` does not assume.
 
 **The two cohomologies.** `NHFBJ` identifies virtual cohomology with Čech
-cohomology; the library states it with Tau Ceti's compact-cover Čech
-cohomology, as the conventions say, and *Homotopy K-sheaves* compares that
-with the Čech cohomology of the sheaf where a statement needs it. The
-properties of `R7AS3` and the pushforward of `K62P0` use Tau Ceti's Čech
-cohomology of sheaves for disjoint unions and closed embeddings, through
-that comparison.
+cohomology. The library states it, the class and its properties in Tau
+Ceti's Čech cohomology of sheaves, `TauCeti.Topology.cechCohomology`, which
+has the connecting maps (`cechCohomologyδ`), disjoint unions
+(`Cech/DisjointUnion.lean`) and closed embeddings
+(`cechCohomologyPushforwardIso`, `Cech/ClosedEmbedding.lean`) that `R7AS3`
+and `K62P0` use. Purity computes the cohomology of a virtual complex as
+compact-cover Čech cohomology (`IsPure.homologyIsoCompactCoverCechCohomology`),
+and Tau Ceti's `compactCoverCechCohomologyIso` carries that to the Čech
+cohomology of the sheaf. The comparison is Tau Ceti's, not *Homotopy
+K-sheaves*'.
 
 **Singular cohomology enters only through a comparison.** The pushforward
 of `K62P0` and the class $c\in H^d(B;\mathfrak o_B\otimes\mathfrak
@@ -288,6 +295,29 @@ Tau Ceti's `sum` indexes the union by $A_1\oplus A_2$ instead, a different
 atlas. The library adds the union with one index set,
 `TauCeti.ImplicitAtlasWithBoundary.union`, in
 `Topology/ImplicitAtlas/Union.lean`, with its local orientability.
+
+**Shrinkings are maps of atlases.** The shrinking property of `R7AS3`
+(Pardon, Lemma 5.2.3) compares `𝒜` with any atlas `𝒜'` on the same `X`,
+with the same index set, groups and obstruction spaces, whose $X'_I$,
+$U'_{IJ}$ and $X'^{\rm reg}_I$ are open subsets of those of `𝒜`. Tau Ceti's
+two shrinkings do not reach all of these, nor does their composite:
+`restrictThickening` asks for $\psi_{IJ}^{-1}(O_I)=Z_{IJ}\cap O_J$, which on a
+fixed base makes $U'_{IJ}=U_{IJ}\cap O_I$, while a shrinking may make
+$U'_{IJ}$ smaller by removing zeros of $s_{J\setminus I}$ from $X_J$ whose
+images stay in $X'_I$. So the library states the property for a map of
+atlases, `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`, modelled on Tau
+Ceti's `TauCeti.ImplicitAtlas.Core.Iso`: open embeddings
+$\iota_I:X'_I\to X_I$, equivariant, compatible with the Kuranishi maps and
+the footprint maps, with $X'^{\rm reg}_I\subseteq\iota_I^{-1}(X^{\rm
+reg}_I)$, and over the identity of `X` at $I=\varnothing$. In Tau Ceti's
+atlases $U'_{IJ}$ is the image of $\psi'_{IJ}$, so its being open in
+$U_{IJ}$ follows from the embeddings, and the axioms of `𝒜'` are those of an
+atlas, as Pardon assumes. The maps $\iota_J$ embed the deformation spaces of
+`𝒜'` in those of `𝒜` over the same compact sets of `X`, which gives the map
+of virtual complexes of Pardon's proof; Tau Ceti's maps for
+`restrictThickening` and `restrictRegLocus`
+(`partialVirtualComplexInclusion`, `virtualComplexInclusionTop`) are the
+model for it.
 
 **The atlas of a section has indices with $E_\alpha=\mathbb R^n$.** The
 plan's index set ranges over all finite-dimensional vector spaces, which is
@@ -380,10 +410,9 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   o_{\partial X}\to0$, with $\mathfrak o_{\partial X}$ the virtual
   orientation sheaf of `𝒜.boundaryAtlas`, from `orientationSheaf_shortExact`
   on the charts;
-- `virtualOrientationSheafRestrictIso`, `virtualOrientationSheafShrinkIso`:
-  a subatlas and a shrinking with the same base have the same virtual
-  orientation sheaf, through the unique isomorphism;
-- `cechCohomology`, if *Homotopy K-sheaves* has not named it.
+- `virtualOrientationSheafRestrictIso`: a subatlas has the same virtual
+  orientation sheaf, through the unique isomorphism (shrinkings are in
+  `Shrinking.lean`);
 
 Milestone line, on `virtualOrientationSheaf`,
 `virtualOrientationSheafChartIso`, `existsUnique_virtualOrientationSheafIso`
@@ -427,12 +456,13 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
   `footprint_inter_footprint_subset_footprint` and
   `footprint_inter_footprint_subset_footprint_union`;
 - `virtualComplexHomologyZeroIso`, `absoluteVirtualComplexHomologyZeroIso`:
-  their $H^0$ is the K-sheaf of $\mathfrak o_{X\,\mathrm{rel}\,\partial}$
+  their $H^0$ is the K-presheaf of germs (`toKPresheaf`) of $\mathfrak o_{X\,\mathrm{rel}\,\partial}$
   and of $\mathfrak o_X$;
 - `virtualCohomologyIso 𝒜 k B n`, `absoluteVirtualCohomologyIso 𝒜 k B n`:
   $H^n$ of the complex at `⊤` is $\check H^n(X;\mathfrak o_{X\,\mathrm{rel}
-  \,\partial})$, resp. $\check H^n(X;\mathfrak o_X)$, from Tau Ceti's
-  `IsPure.homologyIsoCompactCoverCechCohomology`;
+  \,\partial})$, resp. $\check H^n(X;\mathfrak o_X)$, as Tau Ceti's
+  `IsPure.homologyIsoCompactCoverCechCohomology ≪≫
+  compactCoverCechCohomologyIso`, after the $H^0$ isomorphisms above;
 - `virtualCohomologyIso_naturality_toAbsolute`: the isomorphisms carry the
   map of Tau Ceti's `virtualComplexToAbsolute` to the map induced by
   $\mathfrak o_{X\,\mathrm{rel}\,\partial}\to\mathfrak o_X$;
@@ -487,8 +517,9 @@ coefficients.
 For compact Hausdorff `X`, a locally orientable `𝒜`, `hΓ`, and
 `hn : (n : ℤ) = d`:
 
-- `virtualClassOf 𝒜 k B hB hn : Module.Dual k (cechCohomology X
-  (virtualOrientationRelBoundary 𝒜 k) n)`, the composite of the inverse of
+- `virtualClassOf 𝒜 k B hB hn : Module.Dual k ((TauCeti.Topology.cechCohomology
+  (TopCat.of X) (ModuleCat k) n).obj (virtualOrientationRelBoundary 𝒜 k).val)`,
+  the composite of the inverse of
   `virtualCohomologyIso`, Tau Ceti's `globalTraceHomology` and
   `obstructionComplexHomologyZeroEquiv`; `virtualClassOf_def`;
 - `virtualClass 𝒜 k hn`, `virtualClassOf` of the finite subatlas chosen by
@@ -512,6 +543,36 @@ About 300 lines.
   `virtualOrientationSheafUnionIso` with the sheaf on the sum. About 400
   lines.
 
+### `Topology/ImplicitAtlas/Shrinking.lean`
+
+For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`,
+`ρ` and `d`, and thickenings `T'` and `T`:
+
+- `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`, as in *Decisions*: fields
+  `thickeningMap I : T' I → T I` with `isOpenEmbedding_thickeningMap`,
+  `thickeningMap_act`, `kuranishi_thickeningMap`,
+  `regLocus_subset_preimage_regLocus`, `thickeningMap_footprintMap` and
+  `baseHomeomorph_thickeningMap`; for atlases with boundary,
+  `TauCeti.ImplicitAtlasWithBoundary.Shrinking` adds
+  $\partial X'_I=\iota_I^{-1}(\partial X_I)$;
+- `Shrinking.refl`, `Shrinking.trans`, and `Shrinking.restrictRegLocus`
+  from Tau Ceti's `restrictRegLocus`, the examples;
+- `Shrinking.thickeningMap_mem_kuranishiZeroSet`, `Shrinking.footprint_subset`
+  (the regular footprints of `𝒜'` lie in those of `𝒜`), and
+  `IsLocallyOrientable.of_shrinking`;
+- `Shrinking.deformationEmbedding`, the embedding of deformation spaces
+  induced by $\iota_J$, and `virtualComplexShrinking hS k hΓ d B`, the map
+  of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
+  vir}(-;B)_{\mathcal A}$ with its absolute form, adapted from Tau Ceti's
+  `partialVirtualComplexInclusion` and `virtualComplexInclusion`;
+  `virtualComplexShrinking_comp_globalTrace`, adapted from Tau Ceti's
+  `virtualComplexInclusionTop_comp_globalTrace`;
+- `virtualOrientationSheafShrinkingIso hS k`: `𝒜'` and `𝒜` have the same
+  virtual orientation sheaf, through `existsUnique_virtualOrientationSheafIso`.
+
+Sources: Pardon, Section 5.2. About 600 lines; its issue may put the map of
+complexes in a second file.
+
 ### `Topology/ImplicitAtlas/VirtualClass/Properties.lean`
 
 Pardon, Lemmas 5.2.1–5.2.6:
@@ -522,9 +583,15 @@ Pardon, Lemmas 5.2.1–5.2.6:
   `virtualClass_eq_virtualClassOf` for every finite subatlas; `virtualClass_restrict`: a
   subatlas `𝒜.restrict S h` gives the class of `𝒜`, through
   `virtualOrientationSheafRestrictIso`;
-- `virtualClass_restrictRegLocus`, `virtualClass_restrictThickening`: the
-  shrinkings give the same class, from Tau Ceti's
-  `homologyMap_virtualComplexInclusionTop_comp_globalTraceHomology`;
+- `virtualClass_shrinking`: for `hS : 𝒜'.Shrinking 𝒜`, the class of `𝒜'` is
+  that of `𝒜` through `virtualOrientationSheafShrinkingIso`; on $H^0$ the
+  map `virtualComplexShrinking` is that isomorphism, so by purity of both
+  complexes it is a quasi-isomorphism, and it commutes with the traces
+  (Pardon's proof of Lemma 5.2.3);
+- `virtualClass_restrictRegLocus`, from `virtualClass_shrinking`, and
+  `virtualClass_restrictThickening`, from Tau Ceti's
+  `homologyMap_virtualComplexInclusionTop_comp_globalTraceHomology`: Tau
+  Ceti's two shrinkings give the same class;
 - `virtualClass_union`: the class of `𝒜₁.union 𝒜₂` is the sum of the two
   classes through Tau Ceti's Čech cohomology of a disjoint union
   (`Topology/Sheaves/Cech/DisjointUnion.lean`);
@@ -612,11 +679,12 @@ with an implicit atlas* (`Z9RRD`, `TDZSB@1`), the class. About 700 lines.
 
 From *Homotopy K-sheaves*: the gluing of pure homotopy K-sheaves with its
 $H^0$ (`Pure/GluingIso.lean`), the duality of
-`LocalHomology/Duality.lean`, the comparison of compact-cover Čech
-cohomology with Čech cohomology of sheaves, and the $\mathbb Z$-graded
+`LocalHomology/Duality.lean`, and the $\mathbb Z$-graded
 interval-diagram results where a complex is not bounded. From the library:
 `Geometry/Manifold/VectorBundle/ZeroSet/DualClass.lean` (merged). The rest
-is Tau Ceti and Mathlib, as listed above.
+is Tau Ceti and Mathlib, as listed above, the comparison of compact-cover
+Čech cohomology with Čech cohomology of sheaves
+(`compactCoverCechCohomologyIso`) included.
 
 ## Issues
 
@@ -638,13 +706,14 @@ In an order in which they can be done, each with what it waits for:
    for nothing; `virtualCohomologyIso_enlarge` waits for 6.
 8. **The virtual class.** `VirtualClass/Basic.lean`. Waits for 4 and 6.
 9. **Unions of atlases with one index set.** `Union.lean`. Waits for 3.
-10. **Properties of the class.** `VirtualClass/Properties.lean`. Waits for 7,
-    8 and 9.
-11. **The half-space implicit function theorem.** `HalfSpace.lean`. Waits
+10. **Shrinkings.** `Shrinking.lean`. Waits for 3.
+11. **Properties of the class.** `VirtualClass/Properties.lean`. Waits for 7,
+    8, 9 and 10.
+12. **The half-space implicit function theorem.** `HalfSpace.lean`. Waits
     for nothing.
-12. **The atlas of a section.** `ZeroSet/Atlas.lean`. Waits for 11.
-13. **The class of a zero set.** `ZeroSet/EulerClass.lean`. Waits for 10 and
-    12.
+13. **The atlas of a section.** `ZeroSet/Atlas.lean`. Waits for 12.
+14. **The class of a zero set.** `ZeroSet/EulerClass.lean`. Waits for 11 and
+    13.
 
 ## References
 
