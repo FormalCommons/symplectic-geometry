@@ -4312,14 +4312,15 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 - **Files:** under `Topology/ImplicitAtlas/Circle/`: `Basic.lean`
   (almost free circle actions, equivariant implicit atlases, local
   $S^1$-orientability), `Chains.lean` (a model of equivariant chains with
-  the transfer to ordinary chains, and the equivariant virtual cochain
-  complexes with their comparison maps) and `Localization.lean` (their
+  the transfer to ordinary chains), `VirtualComplex.lean` (the equivariant
+  virtual cochain complexes with their comparison maps) and
+  `Localization.lean` (their
   cohomology on the quotient, and the vanishing of the virtual class on
   classes pulled back from the quotient and in dimension zero); and
   `AlgebraicTopology/FlowCategory/Circle.lean` (the homology groups of a
   flow category diagram with a circle action are those of its fixed part).
 - **Builds on:** *Virtual fundamental class*; *Flow category diagrams*
-  (only for `AlgebraicTopology/FlowCategory/Circle.lean`). Tau Ceti's
+  (only for the files under `AlgebraicTopology/FlowCategory/`). Tau Ceti's
   invariant chains of $G$-spaces
   (`AlgebraicTopology/Singular/EquivariantChains.lean`) and its Gysin
   sequences (`Topology/VectorBundle/Thom/Gysin.lean`) are the inputs to
@@ -4501,7 +4502,7 @@ behind.
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
 | 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
-| 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for `AlgebraicTopology/FlowCategory/Circle.lean`) |
+| 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
 
@@ -4814,7 +4815,7 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | *Flow category diagrams* (`Extension.lean`). |
 | *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | *Flow category diagrams* (`Novikov.lean`, `Homology.lean`). |
 | *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | *Flow category diagrams* (`Transverse.lean`). |
-| *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains.lean`). |
+| *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains.lean`, `Circle/VirtualComplex.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
 | *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
 | *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex.lean`, `Orbit.lean`, `Trajectory.lean`). |
