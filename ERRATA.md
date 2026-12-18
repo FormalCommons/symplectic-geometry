@@ -3065,6 +3065,30 @@ Palais1960.
   was not read.
 - **Issue:** #16191.
 
+## Items of the plan
+
+**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, Pardon2016,
+Pardon2019.
+
+### Capped orbits of Floer trajectories only on a connected manifold
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@4`, its clause on orbits with discs.
+- **Difference:** the plan takes any closed symplectic manifold, with disc
+  classes as homology classes on which every element of the image $\pi$ of
+  $\pi_2(M)\to H_2(M;\mathbb Z)$ acts freely. The design
+  (`design/floer-trajectories.md`, `Orbit.lean`) builds the disc classes
+  from Tau Ceti's raw caps, as `SymplecticGeometry.Floer.DiscClass`, and
+  they form a torsor under the spherical classes only when $M$ is
+  path-connected, as for Tau Ceti's `TauCeti.Floer.CappedOrbit.action_vadd`.
+  So the part assumes `[PathConnectedSpace M]` wherever it uses the action
+  of $\pi$, and says nothing for a disconnected $M$, where a sphere in
+  another component does not change the disc of an orbit in Tau Ceti's
+  sense but does change its class in the plan's.
+- **Compared with:** the plan alone.
+- **Issue:** #17339.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
