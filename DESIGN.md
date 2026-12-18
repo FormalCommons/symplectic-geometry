@@ -580,9 +580,9 @@ These conventions serve parts 67–75.
 - **Signs.** The Floer items use the plan's sign page (`RASC0`),
   $\iota(X_H)\omega=-dH$, so their $X_H$ is
   `TauCeti.SmoothTwoForm.hamiltonianVectorField` of $-H$, as
-  *Departures* says for such pages; the Floer equation, the action and the
-  direction of the differential are those that the plan states with its
-  definition of trajectories. *Floer trajectories* compares them with Tau
+  *Departures* says for such pages. The equation of a trajectory, the
+  action functional and the way the differential runs are taken from the
+  plan's definition of trajectories (`D7YBY`). *Floer trajectories* compares them with Tau
   Ceti's Floer files before it uses them.
 
 ## Shared definitions
