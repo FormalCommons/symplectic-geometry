@@ -177,14 +177,14 @@ part's design file once it is merged.
    The file is Morse theory and uses nothing symplectic, so it is placed
    with Tau Ceti's Morse files' topic, under the library's own path (it is
    not a copy of a Tau Ceti file).
-6. **The rank lemma is stated for projective homology of any rank.**
+6. **The rank lemma is stated for any homology of any rank.**
    Pardon's Lemma 10.8.1 has free modules of any rank, and the plan's
    second statement has finite rank. The library proves the inequality of
-   `Module.rank` for any ring, any module $F$ and projective homology,
-   since the proof (a section of $\ker d\to H$, then
-   `LinearMap.rank_le_of_injective`) needs no more, and derives the
-   finite-rank form of the plan with `Module.finrank` for a nontrivial
-   commutative ring. The first statement of `T3M1K` is Mathlib's
+   `Module.rank` for any ring, any module $F$ and any square-zero $d$,
+   since the proof (`rank_quotient_le`, then `Submodule.rank_le`) needs
+   no more, and derives the finite-rank form of the plan with
+   `Module.finrank` for a ring with the strong rank condition and $F$
+   finitely generated. The first statement of `T3M1K` is Mathlib's
    `le_of_fin_injective` with the instance `commRing_strongRankCondition`,
    and needs no new declaration; Pardon's Lemma 10.8.2, for index sets of
    any cardinality, is Mathlib's `LinearMap.lift_rank_le_of_injective`
@@ -253,21 +253,15 @@ part's design file once it is merged.
 
 ### `LinearAlgebra/Dimension/HomologyRank.lean`
 
-Imports Mathlib only. For a ring `R`, an `R`-module `F` and
-`d : F →ₗ[R] F` with `d ∘ₗ d = 0`, the homology is
-`LinearMap.ker d ⧸ (LinearMap.range d).comap (LinearMap.ker d).subtype`,
-written out, with no new definition.
+Imports Tau Ceti's `Algebra/Homology/SquareZero.lean`. For a ring `R`, an
+`R`-module `F` and `d : F →ₗ[R] F` with `hd : d ∘ₗ d = 0`, the homology
+is Tau Ceti's `LinearMap.homology d hd`, with no new definition.
 
-- `LinearMap.exists_injective_homology_to` (or the name that reads its
-  statement): if the homology is projective, there is an injective linear
-  map from it to `F` (a section of the quotient map by
-  `Module.projective_lifting_property`, followed by the inclusion of
-  `ker d`).
-- `LinearMap.rank_homology_le`: if the homology is projective, its
-  `Module.rank` is at most that of `F`.
-- `LinearMap.finrank_homology_le`: for a nontrivial commutative ring, `F`
-  free of finite rank and the homology free of finite rank, its
-  `Module.finrank` is at most that of `F`. Milestone: *Rank of the homology
+- `LinearMap.rank_homology_le`: its `Module.rank` is at most that of
+  `F`.
+- `LinearMap.finrank_homology_le`: for a ring with the strong rank
+  condition and `F` finitely generated, its `Module.finrank` is at most
+  that of `F`. Milestone: *Rank of the homology
   of a free module with a differential* (`V8GAY`, `T3M1K@1`), the second
   statement. The docstring says that the first statement is Mathlib's
   `le_of_fin_injective`.
@@ -614,7 +608,7 @@ second is the plan's "in particular".
   gradients as adapted pseudo-gradients and global flows (Decision 10),
   Darboux charts, compatible almost complex structures.
 - Mathlib: `le_of_fin_injective`, `commRing_strongRankCondition`,
-  `LinearMap.rank_le_of_injective`, `Module.projective_lifting_property`,
+  `rank_quotient_le`, `Submodule.rank_le`,
   `Module.Flat`, homology of complexes and exact functors.
 
 ## Building issues
