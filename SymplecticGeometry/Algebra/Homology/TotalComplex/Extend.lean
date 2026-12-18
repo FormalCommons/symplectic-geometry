@@ -7,11 +7,51 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.TotalComplex
+import Mathlib.Tactic.Ring
 
 /-!
 # Totals of bicomplexes commute with extension along embeddings
 
-TODO
+Let `K` be a bicomplex over complex shapes `c₁` and `c₂`, and let `e₁ : c₁.Embedding c₁'` and
+`e₂ : c₂.Embedding c₂'` be embeddings of complex shapes. Extending every column of `K` along `e₂`
+and then the complex of columns along `e₁` gives a bicomplex over `c₁'` and `c₂'`
+(`HomologicalComplex₂.extendFunctor`), whose term in bidegree `(e₁.f i, e₂.f j)` is `(K.X i).X j`
+(`HomologicalComplex₂.extendFunctorObjXXIso`) and whose other terms are zero.
+
+Given total complex shapes `c₁₂` for `c₁, c₂` and `c₁₂'` for `c₁', c₂'`, and an embedding
+`e₁₂ : c₁₂.Embedding c₁₂'`, the total complex of the extension of `K` is the extension along `e₁₂`
+of the total complex of `K` (`HomologicalComplex₂.totalExtendIso`), as soon as `π` maps images to
+images and the signs agree on images (`ComplexShape.Embedding.AreTotalCompatible`). No
+hypothesis of the kind `ComplexShape.Embedding.IsRelIff` is needed.
+
+## Signs
+
+The signs `ε₂` need not agree on the images: they may differ by a factor `t j₁ / t j` along a
+vertical differential from row `j` to row `j₁`, for a family of units `t : ι₂ → ℤˣ`, and then the
+isomorphism multiplies the summand in bidegree `(i, j)` by `(t j)⁻¹`. This is needed for the
+embeddings `ComplexShape.embeddingUpIntLE` of `down ℕ` into `up ℤ`: the sign `ε₂` of `down ℕ` in
+bidegree `(i, j)` is `(-1) ^ i`, while that of `up ℤ` in bidegree `(N - i, M - j)` is
+`(N - i).negOnePow`, so for odd `N` they differ, and
+`ComplexShape.areTotalCompatible_embeddingUpIntLE` takes `t j = (N * j).negOnePow`.
+
+## Main definitions
+
+* `HomologicalComplex₂.extendFunctor`: the extension of bicomplexes along two embeddings.
+* `ComplexShape.Embedding.AreTotalCompatible`: compatibility of three embeddings with total
+  complex shapes, up to signs.
+* `HomologicalComplex₂.totalExtendIso`: the isomorphism
+  `(K.total c₁₂).extend e₁₂ ≅ ((extendFunctor C e₁ e₂).obj K).total c₁₂'`.
+
+## Main results
+
+* `HomologicalComplex₂.hasTotal_extendFunctor_obj`: the extension of `K` has a total complex if
+  `K` has one.
+* `HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f`,
+  `HomologicalComplex₂.ιTotal_totalExtendIso_inv_f`: the isomorphism on summands.
+* `HomologicalComplex₂.totalExtendIso_hom_naturality`: its naturality in `K`.
+
+The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.TotalComplex`
+and `Mathlib.Algebra.Homology.Embedding.Extend`.
 -/
 
 public section
@@ -85,7 +125,8 @@ lemma extendFunctorObjXXIso_hom_naturality (φ : K ⟶ L) {i : ι₁} {j : ι₂
     (hi : e₁.f i = i') (hj : e₂.f j = j') :
     (((extendFunctor C e₁ e₂).map φ).f i').f j' ≫ (L.extendFunctorObjXXIso hi hj).hom =
       (K.extendFunctorObjXXIso hi hj).hom ≫ (φ.f i).f j := by
-  unfold extendFunctor; dsimp only
+  unfold extendFunctor
+  dsimp only
   rw [extendFunctorObjXXIso_hom, extendFunctorObjXXIso_hom]
   rw [HomologicalComplex.extendMap_f _ e₁ hi]
   simp only [HomologicalComplex.comp_f, Category.assoc, Functor.mapHomologicalComplex_map_f,
@@ -105,7 +146,8 @@ lemma extendFunctorObjXXIso_inv_d_f {i i₁ : ι₁} {j : ι₂} {i' i₁' : ι�
     (hi : e₁.f i = i') (hi₁ : e₁.f i₁ = i₁') (hj : e₂.f j = j') :
     (K.extendFunctorObjXXIso hi hj).inv ≫ (((extendFunctor C e₁ e₂).obj K).d i' i₁').f j' =
       (K.d i i₁).f j ≫ (K.extendFunctorObjXXIso hi₁ hj).inv := by
-  unfold extendFunctor; dsimp only
+  unfold extendFunctor
+  dsimp only
   rw [extendFunctorObjXXIso_inv, extendFunctorObjXXIso_inv]
   rw [HomologicalComplex.extend_d_eq _ e₁ hi hi₁]
   simp only [HomologicalComplex.comp_f, Category.assoc, Functor.mapHomologicalComplex_obj_d,
@@ -121,7 +163,8 @@ lemma extendFunctorObjXXIso_inv_X_d {i : ι₁} {j j₁ : ι₂} {i' : ι₁'} {
     (hi : e₁.f i = i') (hj : e₂.f j = j') (hj₁ : e₂.f j₁ = j₁') :
     (K.extendFunctorObjXXIso hi hj).inv ≫ (((extendFunctor C e₁ e₂).obj K).X i').d j' j₁' =
       (K.X i).d j j₁ ≫ (K.extendFunctorObjXXIso hi hj₁).inv := by
-  unfold extendFunctor; dsimp only
+  unfold extendFunctor
+  dsimp only
   rw [extendFunctorObjXXIso_inv, extendFunctorObjXXIso_inv]
   rw [Category.assoc, HomologicalComplex.Hom.comm, ← Category.assoc, ← Category.assoc]
   congr 1
@@ -223,12 +266,14 @@ lemma totalExtendCofan_inj {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n
     (hk : (e₁.f i, e₂.f j) ∈ ComplexShape.π c₁' c₂' c₁₂' ⁻¹' {n'}) :
     (K.totalExtendCofan h hn).inj ⟨⟨e₁.f i, e₂.f j⟩, hk⟩ =
       t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
-        K.ιTotal c₁₂ i j n (π_eq_of_f_f h hn (Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
+        K.ιTotal c₁₂ i j n
+          (π_eq_of_f_f h hn (Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
   have key : ∀ (i₀ : ι₁) (j₀ : ι₂) (hi₀ : e₁.f i₀ = e₁.f i) (hj₀ : e₂.f j₀ = e₂.f j)
       (hπ : ComplexShape.π c₁ c₂ c₁₂ (i₀, j₀) = n),
       t j₀ • ((K.extendFunctorObjXXIso hi₀ hj₀).hom ≫ K.ιTotal c₁₂ i₀ j₀ n hπ) =
         t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
-          K.ιTotal c₁₂ i j n (π_eq_of_f_f h hn (Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
+          K.ιTotal c₁₂ i j n
+            (π_eq_of_f_f h hn (Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
     intro i₀ j₀ hi₀ hj₀ _
     obtain rfl := e₁.injective_f hi₀
     obtain rfl := e₂.injective_f hj₀
@@ -243,7 +288,8 @@ lemma totalExtendCofan_inj {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n
 def isColimitTotalExtendCofan {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') :
     IsColimit (K.totalExtendCofan h hn) :=
   Cofan.IsColimit.mk _
-    (fun s ↦ K.totalDesc fun i j hij ↦ (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
+    (fun s ↦ K.totalDesc fun i j hij ↦
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
       s.inj ⟨⟨e₁.f i, e₂.f j⟩, by simp [h.π_f_f, hij, hn]⟩))
     (fun s x ↦ by
       obtain ⟨⟨i', j'⟩, hk⟩ := x
@@ -252,7 +298,6 @@ def isColimitTotalExtendCofan {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n 
         by_cases hj : ∃ j, e₂.f j = j'
         · obtain ⟨j, rfl⟩ := hj
           rw [totalExtendCofan_inj]
-          dsimp only [GradedObject.mapObjFun, toGradedObject]
           simp only [Linear.units_smul_comp, Category.assoc, ι_totalDesc,
             Linear.comp_units_smul, Iso.hom_inv_id_assoc, smul_smul, mul_inv_cancel, one_smul]
         · exact (K.isZero_extendFunctor_obj_X_X_of_snd _ _
@@ -266,10 +311,12 @@ def isColimitTotalExtendCofan {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n 
         Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, inv_mul_cancel, one_smul,
         Category.assoc, Iso.inv_hom_id_assoc])
 
+omit [DecidableEq ι₁₂] in
 include h in
 /-- The extension of a bicomplex has a total complex if `K` has one. -/
 lemma hasTotal_extendFunctor_obj :
     ((extendFunctor C e₁ e₂).obj K).HasTotal c₁₂' := fun n' ↦ by
+  classical
   by_cases hn : ∃ n, e₁₂.f n = n'
   · obtain ⟨n, hn⟩ := hn
     exact ⟨_, K.isColimitTotalExtendCofan h hn⟩
@@ -294,7 +341,8 @@ lemma ιTotal_totalExtendXIso_hom {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.
       t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
         K.ιTotal c₁₂ i j n (π_eq_of_f_f h hn hk)) := by
   rw [totalExtendXIso, Iso.symm_hom, ιTotal]
-  exact (GradedObject.CofanMapObjFun.ιMapObj_iso_inv _ _ _).trans (K.totalExtendCofan_inj h hn i j hk)
+  exact (GradedObject.CofanMapObjFun.ιMapObj_iso_inv _ _ _).trans
+    (K.totalExtendCofan_inj h hn i j hk)
 
 @[reassoc]
 lemma ιTotal_totalExtendXIso_inv {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
@@ -389,7 +437,8 @@ def totalExtendIso :
     (fun n' m' _ ↦ by
       by_cases hn : ∃ n, e₁₂.f n = n'
       · by_cases hm : ∃ m, e₁₂.f m = m'
-        · rw [dite_eq_left_of_eq_true (eq_true hn), dite_eq_left_of_eq_true (eq_true hm), HomologicalComplex.extend_d_eq _ e₁₂ hn.choose_spec
+        · rw [dite_eq_left_of_eq_true (eq_true hn), dite_eq_left_of_eq_true (eq_true hm),
+            HomologicalComplex.extend_d_eq _ e₁₂ hn.choose_spec
             hm.choose_spec]
           simp [totalExtendXIso_inv_d h K hn.choose_spec hm.choose_spec]
         · exact (K.isZero_total_extendFunctor_obj_X h m' (fun m h' ↦ hm ⟨m, h'⟩)).eq_of_tgt _ _
@@ -405,7 +454,8 @@ lemma totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n
     intro n₀ hn₀
     obtain rfl := e₁₂.injective_f (hn₀.trans hn.symm)
     rfl
-  simp only [totalExtendIso, HomologicalComplex.Hom.isoOfComponents_hom_f, dite_eq_left_of_eq_true (eq_true hn'),
+  simp only [totalExtendIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
+    dite_eq_left_of_eq_true (eq_true hn'),
     Iso.trans_hom, Iso.symm_hom]
   exact key _ _
 
@@ -465,3 +515,25 @@ lemma totalExtendIso_hom_naturality (φ : K ⟶ L) :
 end Total
 
 end HomologicalComplex₂
+
+namespace ComplexShape
+
+/-- The embeddings `ComplexShape.embeddingUpIntLE` of `down ℕ` into `up ℤ` with bounds `N`, `M`
+and `N + M` are compatible with the total complex shapes of `down ℕ` and `up ℤ`, with the signs
+`t j = (N * j).negOnePow`: the sign `ε₂` of `up ℤ` in bidegree `(N - i, M - j)` is
+`(N - i).negOnePow`, while that of `down ℕ` in bidegree `(i, j)` is `(-1) ^ i`. -/
+lemma areTotalCompatible_embeddingUpIntLE (N M : ℤ) :
+    (embeddingUpIntLE N).AreTotalCompatible (embeddingUpIntLE M) (embeddingUpIntLE (N + M))
+      (fun j ↦ (N * j).negOnePow) where
+  π_f_f i j := by
+    simp
+    lia
+  ε₁_f_f _ _ := by simp
+  ε₂_f_f i j j₁ h := by
+    obtain rfl : j₁ + 1 = j := h
+    simp only [embeddingUpIntLE_f, Nat.cast_add, Nat.cast_one, ε₂_def, ε_up_ℤ, ε_down_ℕ]
+    rw [← Int.negOnePow_add, show ((-1 : ℤˣ) ^ i) = (i : ℤ).negOnePow by
+      rw [Int.negOnePow_def, zpow_natCast], ← Int.negOnePow_add, Int.negOnePow_eq_iff]
+    exact ⟨-(i : ℤ), by ring⟩
+
+end ComplexShape
