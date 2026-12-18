@@ -76,6 +76,7 @@ theorem ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary
 
 /-- The inverse of the base homeomorphism of the boundary atlas, at a point `y` of `∂X`, is the
 inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
+@[simp]
 theorem ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (y : bd) :
     (𝒜.boundaryAtlas.baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
@@ -156,7 +157,7 @@ theorem coe_stratum_boundaryStratification (I : Finset A) (x : 𝒜.boundary I) 
 @[simp]
 theorem coe_baseStratum_boundaryStratification (y : bd) :
     (σ.boundaryStratification.baseStratum y : S) = σ.baseStratum y := by
-  simp [baseStratum_apply, coe_baseHomeomorph_symm_boundaryAtlas]
+  simp [baseStratum_apply]
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 
