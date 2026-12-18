@@ -12,8 +12,10 @@ It covers four items of #17329:
 - *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`): Pardon, Lemmas
   A.7.3, A.7.4, A.8.1 and A.8.2.
 
-The numbering is that of the published version of [Pardon2016], which
-the arXiv version 4 (arXiv:1309.2370) has too.
+The numbering is that of the published version of [Pardon2016]. The
+arXiv version 4 (arXiv:1309.2370) has the same numbers except in §A.6,
+where its counter runs one lower: the two results of §A.6 cited here,
+A.6.3 and A.6.4, are Lemmas A.6.2 and A.6.3 there.
 
 All statements about Tau Ceti and Mathlib below were checked against the
 Tau Ceti `ee9a02b7a01f` pinned when this file was written, and the Mathlib
@@ -364,7 +366,7 @@ The K-presheaf of the duality and its purity. `M` is an
 `[ChartedSpace (EuclideanHalfSpace (n + 1)) M]`,
 `[T2Space M]`, with boundary `(𝓡∂ (n + 1)).boundary M` and interior
 `(𝓡∂ (n + 1)).interior M` (Mathlib), and Tau Ceti's charted space on the
-boundary (`TauCeti.halfSpaceBoundaryChartedSpace`). No second
+boundary (`TauCeti.boundaryChartedSpace`). No second
 countability is assumed, as in the plan. `X ⊆ M` is closed and
 `N ⊆ ∂M`.
 

@@ -3071,7 +3071,8 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `97HF4` *Poincaré–Lefschetz duality for closed subsets*,
-  statement `7GXWP@1`; [Pardon2016], Lemma A.6.4.
+  statement `7GXWP@1`; [Pardon2016], Lemma A.6.4 (Lemma A.6.3 in
+  arXiv:1309.2370v4).
 - **Difference:** Pardon's Definition A.4.3 takes Čech cohomology with
   compact supports to be the colimit, over the compact subsets, of Čech
   cohomology with supports in them, and his proof of Lemma A.6.4 passes to
