@@ -536,8 +536,8 @@ then pinned.
 
 ### `Compactness.lean`: the statements of `P9E7N`
 
-Imports `Hausdorff.lean`, `Limit/` and `Basic.lean` of *Flow category
-diagrams*.
+Imports `Hausdorff.lean`, `Limit/`, and `Module.lean` and `Basic.lean` of
+*Flow category diagrams*.
 
 - `Floer.Trajectory.energy_le`: $0\le E\le a(q)-a(p)+c(\sigma)$ for every
   trajectory, with `Floer.JHSimplex.variation σ` the plan's $c(\sigma)$
@@ -571,8 +571,8 @@ for the genus-zero curves of *Stable curves* and for `ImplicitAtlas.lean` of
 *Flow category diagrams*; `GromovTopology.lean` and `Hausdorff.lean` follow
 it; `Limit/Energy.lean` needs only `Trajectory.lean`, and `Limit/Bubbling.lean`
 and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
-needs `Basic.lean` of *Flow category diagrams*. The part does not build on
-*Gromov–Witten atlas*.
+needs `Module.lean` and `Basic.lean` of *Flow category diagrams*. The part
+does not build on *Gromov–Witten atlas*.
 
 ## References
 
