@@ -435,8 +435,7 @@ theorem mfderiv_polarZeroSlice_apply
     (w : TangentSpace (IB.prod (𝓡 1)) φ) :
     mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (polarZeroSlice Ψ hs h0 hX) φ w =
       (w, (0 : ℝ)) := by
-  rw [← Manifold.mfderiv_subtype_val_comp_apply, polarZeroSlice,
-    SmoothEmbedding.val_comp_codRestrict]
+  rw [polarZeroSlice, SmoothEmbedding.mfderiv_codRestrict_apply]
   exact SmoothEmbedding.mfderiv_prodMkLeftOfExtChartAt_apply _ _ φ w
 
 end Opens
