@@ -145,7 +145,15 @@ part's design file once it is merged.
    `Boundary/Gluing.lean` in index difference two, and
    `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace`,
    `Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`) and extends
-   them rather than starting anew. Invariance of domain, which the
+   them rather than starting anew. Those Tau Ceti files take an adapted
+   pseudo-gradient, and the negative gradient of $H_0$ for $g_J$ is in
+   general not one (Decision 10). So the Morse theory of that field for
+   any metric (its stable and unstable manifolds, its broken trajectories
+   as manifolds with corners, and the orientations of its unstable
+   manifolds) is a file of its own,
+   `Geometry/Manifold/Morse/GradientTrajectories.lean`, which the
+   regularity, the corners and the Morse orientations of the equivariant
+   atlas use. Invariance of domain, which the
    openness of the fixed points needs, is looked up in Mathlib and Tau
    Ceti (`Topology/EuclideanNeighborhood.lean`) before it is proved.
 5. **Morse cohomology computes singular cohomology.** The calculation uses
@@ -211,7 +219,18 @@ part's design file once it is merged.
     gradient for $g_J$ is Morse–Smale, so its hypothesis is stated in that
     generality, with `IsMorseSmaleGradient`
     (`Morse/GradientMorseSmale.lean`), and no entry in `ERRATA.md` is
-    needed. Tau Ceti's Morse complex needs an adapted pseudo-gradient. The calculation may use any vertex, since
+    needed. At such a vertex $-\nabla_{g_J}H_0$ is in general not an
+    adapted pseudo-gradient, so Tau Ceti's broken trajectory spaces
+    (`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace`) and
+    Morse orientations (`TauCeti.MorseOrientation`) do not apply to it,
+    and Tau Ceti has no stable manifold theorem for hyperbolic zeros
+    (`Dynamics/HadamardPerron/` has only cone fields and rates). The
+    regularity, the corners and the Morse orientations of `EZVVT` need all
+    three, so `Morse/GradientTrajectories.lean` proves them for the
+    negative gradient of a Morse function for any smooth metric, and its
+    issue blocks those of `Regular.lean`, `Corners.lean` and
+    `SmallHamiltonian/Atlas.lean`.
+    Tau Ceti's Morse complex needs an adapted pseudo-gradient. The calculation may use any vertex, since
     $HF^\bullet(M)$ does not depend on it (`Floer.floerCohomologyIso`), and
     the plan's proof leaves `J` free. So it takes a vertex $(J,\varepsilon
     H_0)$ for which $g_J$ is Euclidean in a Morse chart of $H_0$ at each
@@ -284,6 +303,30 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
   conditions for `IsMorseSmale` (such as
   `IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`) this gives
   examples of the predicate.
+
+### `Geometry/Manifold/Morse/GradientTrajectories.lean`
+
+Morse theory only (Decisions 4 and 10). For a Morse function `f` on a
+compact boundaryless manifold and any smooth Riemannian metric, for the
+global flow of $-\nabla f$, with no adaptedness and no Euclidean Morse
+charts:
+
+- the stable and unstable sets of each critical point are embedded
+  submanifolds, of dimension the coindex and the index, whose tangent
+  spaces are the spans of the tangent cones used in
+  `IsMorseSmaleGradient` (the stable manifold theorem for a hyperbolic
+  zero, [BanyagaHurtubise2004], Chapter 4);
+- if `IsMorseSmaleGradient f` holds, the spaces of broken trajectories
+  between two critical points are compact topological manifolds with
+  corners, the corner strata being the breakings ([Wehrheim2012]);
+- orientations of the unstable manifolds, and from them orientations of
+  the spaces of trajectories, the data behind Tau Ceti's
+  `TauCeti.MorseOrientation` for this field.
+
+The building issue first checks how far Tau Ceti's adapted versions
+(`Stable/Broken/TrajectorySpace.lean`,
+`Boundary/Integral.lean`) extend, and may split the file into these three
+steps.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 
@@ -433,10 +476,12 @@ $H=\varepsilon H_0$:
   off the fixed points are finite.
 - `SmallHamiltonian/Regular.lean`: the fixed points lie in the regular
   locus (Decision 4, [SalamonZehnder1992], Theorem 7.3, for the vertex,
-  and the splitting of the linearization over a degenerate simplex).
+  with the stable and unstable manifolds of
+  `Morse/GradientTrajectories.lean`, and the splitting of the
+  linearization over a degenerate simplex).
 - `SmallHamiltonian/Corners.lean`: the spaces of broken gradient lines on
   $M\times\Delta^i$ are compact topological manifolds with corners
-  (Decision 4), and the fixed points are open and closed, by invariance of
+  (Decision 4, from those on $M$ of `Morse/GradientTrajectories.lean`), and the fixed points are open and closed, by invariance of
   domain after reflection in the corner coordinates.
 - `SmallHamiltonian/Thickening.lean`: the modified thickenings that allow
   unstabilized gradient-line components, and the invariant stabilizing
@@ -448,7 +493,8 @@ $H=\varepsilon H_0$:
   groups with those of `Floer.trajectoryAtlas` (invariance under
   shrinking and subatlases, *Flow category diagrams*, `Homology.lean`),
   and the Morse orientations on the fixed points (equivariant gluing,
-  `Gluing/Equivariant.lean`).
+  `Gluing/Equivariant.lean`, with the orientations of the unstable
+  manifolds of `Morse/GradientTrajectories.lean`).
 - `SmallHamiltonian/Existence.lean` (Decision 10): a compatible `J` and a
   Morse function $H_0$ such that $g_J$ is Euclidean in a Morse chart of
   $H_0$ at each critical point and `IsMorseSmaleGradient H₀` holds for
@@ -561,26 +607,27 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 1 | The rank of homology; the milestone `V8GAY` | `HomologyRank.lean` | — | 150 |
 | 2 | Morse homology and singular homology (may be split) | `Morse/SingularCohomology.lean` | — | 900 |
 | 3 | Morse–Smale negative gradients | `Morse/GradientMorseSmale.lean` | — | 200 |
-| 4 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
-| 5 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
-| 6 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 5 | 900 |
-| 7 | The local model of the thickenings | `Gluing/LocalModel.lean` | 6, P70 `ImplicitAtlas.lean` | 500 |
-| 8 | The implicit atlas | `Cohomology/Atlas.lean` | 4, 7 | 500 |
-| 9 | Coherent orientations | `Cohomology/Orientation.lean` | 5, 8 | 600 |
-| 10 | The degenerate simplices | `Cohomology/Degenerate.lean` | 8, 9 | 300 |
-| 11 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 10, P70 `Homology.lean` | 400 |
-| 12 | Generators for small Hamiltonians | `SmallHamiltonian/Generators.lean` | 3, P73 `Orbit.lean` | 300 |
-| 13 | The circle action and its fixed points | `SmallHamiltonian/Circle.lean` | 4, 12 | 400 |
-| 14 | Regularity of the fixed points | `SmallHamiltonian/Regular.lean` | 5, 13 | 600 |
-| 15 | Broken gradient lines with corners; openness | `SmallHamiltonian/Corners.lean` | 13, 14 | 600 |
-| 16 | Modified thickenings and invariant divisors | `SmallHamiltonian/Thickening.lean` | 8, 13 | 400 |
-| 17 | The equivariant gluing proposition | `Gluing/Equivariant.lean` | 7, 14, 16 | 500 |
-| 18 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 9, 15, 17, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
-| 19 | A Morse–Smale small Hamiltonian with Euclidean Morse charts (may be split) | `SmallHamiltonian/Existence.lean` | 3 | 800 |
-| 20 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 11, 18, 19, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
-| 21 | The Arnold conjecture; the milestone `DJ9XR` | `Floer/Arnold.lean` | 1, 20 | 200 |
+| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | 1200 |
+| 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
+| 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
+| 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
+| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean` | 500 |
+| 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8 | 500 |
+| 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9 | 600 |
+| 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |
+| 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, P70 `Homology.lean` | 400 |
+| 13 | Generators for small Hamiltonians | `SmallHamiltonian/Generators.lean` | 3, P73 `Orbit.lean` | 300 |
+| 14 | The circle action and its fixed points | `SmallHamiltonian/Circle.lean` | 5, 13 | 400 |
+| 15 | Regularity of the fixed points | `SmallHamiltonian/Regular.lean` | 4, 6, 14 | 600 |
+| 16 | Broken gradient lines with corners; openness | `SmallHamiltonian/Corners.lean` | 4, 14, 15 | 600 |
+| 17 | Modified thickenings and invariant divisors | `SmallHamiltonian/Thickening.lean` | 9, 14 | 400 |
+| 18 | The equivariant gluing proposition | `Gluing/Equivariant.lean` | 8, 15, 17 | 500 |
+| 19 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 4, 10, 16, 18, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
+| 20 | A Morse–Smale small Hamiltonian with Euclidean Morse charts (may be split) | `SmallHamiltonian/Existence.lean` | 3 | 800 |
+| 21 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 12, 19, 20, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
+| 22 | The Arnold conjecture; the milestone `DJ9XR` | `Floer/Arnold.lean` | 1, 21 | 200 |
 
-Issues 1, 2 and 3 can start at once. Issues 6, 14 and 19, and issue 2, are
+Issues 1, 2 and 3 can start at once. Issues 7, 15 and 20, and issues 2 and 4, are
 the ones most likely to need a further split.
 
 ## References
@@ -593,5 +640,7 @@ the ones most likely to need a further split.
 * [D. Salamon, E. Zehnder, *Morse theory for periodic solutions of
   Hamiltonian systems and the Maslov index*][SalamonZehnder1992], Theorem
   7.3.
+* [A. Banyaga, D. Hurtubise, *Lectures on Morse homology*][BanyagaHurtubise2004],
+  Chapter 4.
 * [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring
   finite ends and associative gluing*][Wehrheim2012].
