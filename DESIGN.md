@@ -3,9 +3,10 @@
 This is the overview of the library's design, as `AGENTS.md` describes it: the
 parts of the library, the folders and files each part owns, the definitions
 that several parts share, which parts build on which, and the part (or the
-existing Mathlib or Tau Ceti declaration) that proves each milestone of the
-plan. A part may have a detailed design of its own in `design/<part>.md`,
-where `<part>` is the part's name below; the parts that need one are marked.
+existing Mathlib or Tau Ceti declaration) that states or proves each
+milestone of the plan. A part may have a detailed design of its own in
+`design/<part>.md`, where `<part>` is the part's name below; the parts that
+need one are marked.
 
 The first page of the plan that this design covers is
 `atlas/linear-symplectic-geometry.md` (McDuff–Salamon [McDuffSalamon2017],
