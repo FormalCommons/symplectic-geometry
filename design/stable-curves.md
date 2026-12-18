@@ -242,10 +242,12 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 - `crossRatios (p : L ↪ OnePoint ℂ) : (Fin 4 ↪ L) → OnePoint ℂ`, with
   `crossRatios_apply` and invariance under Möbius maps,
   `crossRatios_smul` (from `OnePoint.crossRatio_psl_smul`).
-- `crossRatioOfPair` (decision 3) with the lemma that it is the limit of
-  `cr` at a quadruple with exactly one coincidence, from
-  `OnePoint.continuousOn_crossRatio` and the affine formula
-  `OnePoint.crossRatio_coe`.
+- `OnePoint.crossRatioOfPair` (decision 3), outside this folder in
+  `SymplecticGeometry/Geometry/Manifold/Instances/OnePoint/Quadruple/Coincidence.lean`,
+  with `OnePoint.tendsto_crossRatio_crossRatioOfPair`, the lemma that it is
+  the limit of `cr` at a quadruple with exactly one coincidence, from
+  `OnePoint.continuousOn_crossRatio_of_pairwise_ne` and the invariance of
+  `cr` under double transpositions.
 - `moduliSet L : Set ((Fin 4 ↪ L) → OnePoint ℂ)` and
   `Moduli L := ↥(moduliSet L)`, with `moduliSet_def`, `isClosed_moduliSet`,
   `crossRatios_mem_moduliSet` (for `3 ≤ Fintype.card L`),
