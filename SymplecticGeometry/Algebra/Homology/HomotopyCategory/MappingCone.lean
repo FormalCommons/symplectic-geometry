@@ -88,6 +88,7 @@ noncomputable def isColimitCofanMkXOfIsColimit (n m : ℤ) (hnm : n + 1 = m)
       · refine Cofan.IsColimit.hom_ext hY _ _ fun j ↦ ?_
         simp only [cofan_mk_inj, ← inr_f_map_f_assoc (φ j) g (cX.inj j) (cY.inj j) (hg j), hm' j]
         simp [hY'])
+
 variable [HasCoproductsOfShape J C]
 
 variable {g} in
@@ -97,15 +98,12 @@ cochain complexes `X` and `Y`, maps `φ j : X j ⟶ Y j` and a map `g : cX.pt �
 `mappingCone.map (φ j) g (cX.inj j) (cY.inj j)`, is a coproduct of the mapping cones of the
 `φ j`. -/
 noncomputable def isColimitCofan (hX : IsColimit cX) (hY : IsColimit cY) :
-    IsColimit (cofan φ g hg) := by
-  have h {K : J → CochainComplex C ℤ} {c : Cofan K} (hc : IsColimit c) (n : ℤ) :
-      IsColimit (Cofan.mk (c.pt.X n) fun j ↦ (c.inj j).f n) :=
-    (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C _ n) K c.inj).toFun
-      (isColimitOfPreserves (HomologicalComplex.eval C _ n)
-        (hc.ofIsoColimit (Cofan.ext (Iso.refl _) (by simp))))
-  refine HomologicalComplex.isColimitOfEval _ _ fun n ↦ ?_
-  exact (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C _ n) _ _).invFun
-    (isColimitCofanMkXOfIsColimit (hg := hg) n (n + 1) rfl (h hX (n + 1)) (h hY n))
+    IsColimit (cofan φ g hg) :=
+  HomologicalComplex.isColimitOfEval _ _ fun n ↦
+    (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C _ n) _ _).symm
+      (isColimitCofanMkXOfIsColimit (hg := hg) n (n + 1) rfl
+        (isColimitCofanMkObjOfIsColimit (HomologicalComplex.eval C _ (n + 1)) _ _ hX)
+        (isColimitCofanMkObjOfIsColimit (HomologicalComplex.eval C _ n) _ _ hY))
 
 variable {g} (hX : IsColimit cX) (hY : IsColimit cY) {c : Cofan (fun j ↦ mappingCone (φ j))}
   (hc : IsColimit c)
