@@ -361,6 +361,107 @@ lemma d₂_totalExtendXIso_inv {m : ι₁₂} {m' : ι₁₂'} (hm : e₁₂.f m
   · rw [d₂_eq_zero _ _ _ _ _ hr, d₂, K.extendFunctor_obj_X_d_eq_zero rfl rfl hr]
     simp
 
+include h in
+@[reassoc]
+lemma totalExtendXIso_inv_d {n m : ι₁₂} {n' m' : ι₁₂'} (hn : e₁₂.f n = n') (hm : e₁₂.f m = m') :
+    (K.totalExtendXIso h hn).inv ≫ (((extendFunctor C e₁ e₂).obj K).total c₁₂').d n' m' =
+      (K.total c₁₂).d n m ≫ (K.totalExtendXIso h hm).inv := by
+  ext i j hij
+  simp only [total_d, Preadditive.comp_add, Preadditive.add_comp, Category.assoc, ι_D₁_assoc,
+    ι_D₂_assoc, ι_D₁, ι_D₂, ιTotal_totalExtendXIso_inv_assoc, d₁_totalExtendXIso_inv h K hm,
+    d₂_totalExtendXIso_inv h K hm, Linear.units_smul_comp]
+
+open Classical in
+/-- **Totals of bicomplexes commute with extension.** For embeddings `e₁`, `e₂`, `e₁₂` that
+are compatible with the signs `t` (`ComplexShape.Embedding.AreTotalCompatible`), the extension
+along `e₁₂` of the total complex of a bicomplex `K` is isomorphic to the total complex of the
+extension of `K` along `e₁` and `e₂`. On the summand in bidegree `(i, j)` it is the
+multiplication by `(t j)⁻¹` (`HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f`).
+-/
+def totalExtendIso :
+    (K.total c₁₂).extend e₁₂ ≅ ((extendFunctor C e₁ e₂).obj K).total c₁₂' :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun n' ↦ if hn : ∃ n, e₁₂.f n = n' then
+        (K.total c₁₂).extendXIso e₁₂ hn.choose_spec ≪≫ (K.totalExtendXIso h hn.choose_spec).symm
+      else
+        ((K.total c₁₂).isZero_extend_X e₁₂ n' (fun n h' ↦ hn ⟨n, h'⟩)).iso
+          (K.isZero_total_extendFunctor_obj_X h n' (fun n h' ↦ hn ⟨n, h'⟩)))
+    (fun n' m' _ ↦ by
+      by_cases hn : ∃ n, e₁₂.f n = n'
+      · by_cases hm : ∃ m, e₁₂.f m = m'
+        · rw [dite_eq_left_of_eq_true (eq_true hn), dite_eq_left_of_eq_true (eq_true hm), HomologicalComplex.extend_d_eq _ e₁₂ hn.choose_spec
+            hm.choose_spec]
+          simp [totalExtendXIso_inv_d h K hn.choose_spec hm.choose_spec]
+        · exact (K.isZero_total_extendFunctor_obj_X h m' (fun m h' ↦ hm ⟨m, h'⟩)).eq_of_tgt _ _
+      · exact ((K.total c₁₂).isZero_extend_X e₁₂ n' (fun n h' ↦ hn ⟨n, h'⟩)).eq_of_src _ _)
+
+lemma totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') :
+    (K.totalExtendIso h).hom.f n' =
+      ((K.total c₁₂).extendXIso e₁₂ hn).hom ≫ (K.totalExtendXIso h hn).inv := by
+  have hn' : ∃ n₀, e₁₂.f n₀ = n' := ⟨n, hn⟩
+  have key : ∀ (n₀ : ι₁₂) (hn₀ : e₁₂.f n₀ = n'),
+      ((K.total c₁₂).extendXIso e₁₂ hn₀).hom ≫ (K.totalExtendXIso h hn₀).inv =
+        ((K.total c₁₂).extendXIso e₁₂ hn).hom ≫ (K.totalExtendXIso h hn).inv := by
+    intro n₀ hn₀
+    obtain rfl := e₁₂.injective_f (hn₀.trans hn.symm)
+    rfl
+  simp only [totalExtendIso, HomologicalComplex.Hom.isoOfComponents_hom_f, dite_eq_left_of_eq_true (eq_true hn'),
+    Iso.trans_hom, Iso.symm_hom]
+  exact key _ _
+
+lemma totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') :
+    (K.totalExtendIso h).inv.f n' =
+      (K.totalExtendXIso h hn).hom ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv := by
+  rw [← cancel_epi ((K.totalExtendIso h).hom.f n'), ← HomologicalComplex.comp_f,
+    Iso.hom_inv_id, HomologicalComplex.id_f, totalExtendIso_hom_f h K hn]
+  simp
+
+/-- On the summand of `K` in bidegree `(i, j)`, the isomorphism
+`HomologicalComplex₂.totalExtendIso` is the multiplication by `(t j)⁻¹` followed by the
+inclusion of the summand of the extension of `K` in bidegree `(e₁.f i, e₂.f j)`. -/
+@[reassoc]
+lemma ιTotal_extendXIso_inv_totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n')
+    (i : ι₁) (j : ι₂) (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) :
+    K.ιTotal c₁₂ i j n hij ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv ≫
+        (K.totalExtendIso h).hom.f n' =
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
+        ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n'
+          (by rw [h.π_f_f, hij, hn])) := by
+  rw [totalExtendIso_hom_f h K hn, Iso.inv_hom_id_assoc, ιTotal_totalExtendXIso_inv]
+
+/-- On the summand of the extension of `K` in bidegree `(e₁.f i, e₂.f j)`, the inverse of
+`HomologicalComplex₂.totalExtendIso` is the multiplication by `t j` followed by the inclusion
+of the summand of `K` in bidegree `(i, j)`. -/
+@[reassoc]
+lemma ιTotal_totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
+    (hk : ComplexShape.π c₁' c₂' c₁₂' (e₁.f i, e₂.f j) = n') :
+    ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n' hk ≫
+        (K.totalExtendIso h).inv.f n' =
+      t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
+        K.ιTotal c₁₂ i j n (π_eq_of_f_f h hn hk) ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv) := by
+  rw [totalExtendIso_inv_f h K hn, ιTotal_totalExtendXIso_hom_assoc, Linear.units_smul_comp,
+    Category.assoc]
+
+variable {K L} [L.HasTotal c₁₂] [((extendFunctor C e₁ e₂).obj L).HasTotal c₁₂']
+
+/-- `HomologicalComplex₂.totalExtendIso` is natural in the bicomplex. -/
+@[reassoc]
+lemma totalExtendIso_hom_naturality (φ : K ⟶ L) :
+    HomologicalComplex.extendMap (total.map φ c₁₂) e₁₂ ≫ (L.totalExtendIso h).hom =
+      (K.totalExtendIso h).hom ≫ total.map ((extendFunctor C e₁ e₂).map φ) c₁₂' := by
+  ext n'
+  by_cases hn : ∃ n, e₁₂.f n = n'
+  · obtain ⟨n, hn⟩ := hn
+    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ hn,
+      totalExtendIso_hom_f h K hn, totalExtendIso_hom_f h L hn, Category.assoc, Category.assoc,
+      Iso.inv_hom_id_assoc]
+    rw [Category.assoc, cancel_epi]
+    refine total.hom_ext (K := K) (c₁₂ := c₁₂) (fun i j hij ↦ ?_)
+    rw [ιTotal_map_assoc, ιTotal_totalExtendXIso_inv, ιTotal_totalExtendXIso_inv_assoc,
+      Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc, ιTotal_map,
+      extendFunctorObjXXIso_inv_naturality_assoc]
+  · exact ((K.total c₁₂).isZero_extend_X e₁₂ n' (fun n h' ↦ hn ⟨n, h'⟩)).eq_of_src _ _
+
 end Total
 
 end HomologicalComplex₂
