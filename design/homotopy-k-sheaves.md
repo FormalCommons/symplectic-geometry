@@ -269,7 +269,8 @@ semilattice (the subsets of a finite set, `Finset A`, in the plan),
 - `SymplecticGeometry.IsConvexSupCover U : Prop`, a structure with fields
   `iSup_eq_top : ⨆ s, U s = ⊤`, `inf_le_of_le_of_le : s ≤ t → t ≤ u →
   U s ⊓ U u ≤ U t` and `inf_le_sup : U s ⊓ U t ≤ U (s ⊔ t)`; the two
-  conditions of the plan and the covering. Used by both theorems below;
+  conditions of the plan and the covering. Used by
+  `extendByZeroIntervalDiagram` and the last two theorems below;
   `isConvexSupCover_const_top` is an example.
 - `TopCat.Sheaf.extendByZeroIntervalDiagram (G : TopCat.Sheaf (ModuleCat R) X)
   (hU : IsConvexSupCover U) : IntervalDiagram S (TopCat.Sheaf (ModuleCat R) X)`,
@@ -279,10 +280,12 @@ semilattice (the subsets of a finite set, `Finset A`, in the plan),
   `G_IJ = j_! j^* G`. API: `extendByZeroIntervalDiagram_obj`,
   `extendByZeroIntervalDiagram_map`, and its stalks
   (`stalk_extendByZeroIntervalDiagram`, zero off `U s ⊓ U t`, `G_x` on it).
-- `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_isConvexSupCover`: the
+- `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup`: the
   ℤ-graded counterpart of Tau Ceti's
   `isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`,
-  with the same hypotheses on the stalks (acyclic off `U s ⊓ U t`,
+  with Tau Ceti's hypotheses: the two inclusions of `IsConvexSupCover`
+  as separate hypotheses, without the covering, which purity does not
+  need, and the same hypotheses on the stalks (acyclic off `U s ⊓ U t`,
   quasi-isomorphisms on the arrows shrinking an interval at its upper
   end). Proof as Tau Ceti's: at `x`, the indices `s` with `x ∈ U s` are
   order-connected with a greatest element, and
@@ -322,14 +325,14 @@ the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan.
   (G ⋙ (homologyFunctor (ModuleCat R) (up ℤ) 0).mapHomologicalComplex (up ℤ))`,
   the right side being the hypercohomology of `[H⁰F₀ ⟶ ⋯ ⟶ H⁰Fₙ]`.
   Pardon's three steps:
-  1. the total is a homotopy K-sheaf (`isHomotopyKSheaf_totalComplex`), so
-     global sections compute its hypercohomology
-     (`isIso_compactCoverCechHypercohomologyAugmentation`); this is done
-     for the total of the columns truncated to degrees `≥ 0`, which is a
-     homotopy K-sheaf too, since global sections of the two totals are
-     quasi-isomorphic (`quasiIso_total_map_of_finite_antidiagonals`) and
-     the augmentation is natural
-     (`compactCoverCechHypercohomologyAugmentation_naturality`);
+  1. truncating every column to degrees `≥ 0` changes the cohomology of
+     the global sections of the total by an isomorphism, since it is a
+     quasi-isomorphism on each column (`IsPure.exactAt_of_neg`) and
+     `quasiIso_total_map_of_finite_antidiagonals` applies; the truncated
+     columns are homotopy K-sheaves, so their total is one
+     (`isHomotopyKSheaf_totalComplex`) and its global sections compute
+     its hypercohomology
+     (`isIso_compactCoverCechHypercohomologyAugmentation`);
   2. the inclusion of the columns truncated to degree `0` into the
      columns truncated to degrees `≥ 0` is a quasi-isomorphism on stalks,
      and both totals vanish below degree `0`, so
@@ -357,7 +360,8 @@ by its definition, so this is the plan's statement.
 ### `AlgebraicTopology/Singular/LocalHomology/RelativeCone.lean`
 
 The K-presheaf of the duality and its purity. `M` is an
-`(n + 1)`-dimensional topological manifold with boundary, `[ChartedSpace (EuclideanHalfSpace (n + 1)) M]`,
+`(n + 1)`-dimensional topological manifold with boundary,
+`[ChartedSpace (EuclideanHalfSpace (n + 1)) M]`,
 `[T2Space M]`, with boundary `(𝓡∂ (n + 1)).boundary M` and interior
 `(𝓡∂ (n + 1)).interior M` (Mathlib), and Tau Ceti's charted space on the
 boundary (`TauCeti.halfSpaceBoundaryChartedSpace`). No second
@@ -420,8 +424,9 @@ Pardon's Lemma A.6.4.
   the plan, on `X`) is isomorphic to
   `(compactCoverCechCohomology (OnePoint X) _ k).obj` of the K-presheaf
   of `f_! i^* j_! j^* 𝔬_M`: the plan's `Ȟ^k_c(X; i^* j_! j^* 𝔬_M)`, which
-  `034B1` defines on `OnePoint X`, with coefficients extended by zero. By `IsPure.homologyIsoCompactCoverCechCohomology`
-  and `relativeConeHomologyZeroIso`. In negative degrees the left side
+  `034B1` defines on `OnePoint X`, with coefficients extended by zero.
+  By `IsPure.homologyIsoCompactCoverCechCohomology` and
+  `relativeConeHomologyZeroIso`. In negative degrees the left side
   vanishes (`IsPure.exactAt_of_neg`).
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology (k : ℕ)`:
   the case `N = ∅`, `H_(n+1-k)(M, M ∖ X) ≅ Ȟ^k_c(X; i^* 𝔬_(M rel ∂))`, with
