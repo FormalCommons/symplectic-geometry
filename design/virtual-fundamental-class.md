@@ -73,10 +73,25 @@ Tau Ceti `ee9a02b7a01f` formalizes most of Pardon's Sections 3 and 4:
   (`Topology/ImplicitAtlas/Subatlas.lean`), the two shrinkings
   `restrictThickening` and `restrictRegLocus` (`Shrinking.lean`), sums of
   atlases over `A₁ ⊕ A₂` (`Sum.lean`) and products (`Prod.lean`);
+- the regular footprints `TauCeti.ImplicitAtlas.Core.footprint`, with
+  `isOpen_footprint`, `iUnion_footprint`,
+  `footprint_inter_footprint_subset_footprint` and
+  `footprint_inter_footprint_subset_footprint_union` (`Basic.lean`), and the
+  local homeomorphism property of the footprint maps
+  (`isLocalHomeomorphOn_footprintMap`, `LocalHomeomorph.lean`);
 - local orientability of an atlas without boundary, with integral
   coefficients (`TauCeti.ImplicitAtlas.IsLocallyOrientable`,
   `LocallyOrientable/Basic.lean`), with its behaviour under subatlases,
-  shrinkings, sums and products (`LocallyOrientable/`);
+  shrinkings, sums and products (`LocallyOrientable/`); the transport of
+  local orientation lines between the lifts of a point of $V_I$,
+  `TauCeti.ImplicitAtlas.orientationTransport` and `liftTransport`, with
+  `IsLocallyOrientable.liftTransport_comp` and
+  `isLocallyOrientable_iff_orientationTransport_eq_id`
+  (`LocallyOrientable/Transport.lean`); and the sign of the normal
+  directions of a coordinate change,
+  `localHomologyMap_act_eq_sign_det_smul_of_kuranishiZeroSet`
+  (`LocallyOrientable/CoordinateChange.lean`). Tau Ceti's docstrings say
+  that the line of $\mathfrak o_X$ and the sheaf itself are not built;
 - the deformation spaces `D_(I,J,B)` (`DeformationSpace/Basic.lean`), with
   the maps `deformationMap` for $I\subset I'\subset J'\subset J\subset
   B\subset B'$, which are Pardon's (4.2.1);
@@ -112,6 +127,11 @@ Tau Ceti `ee9a02b7a01f` formalizes most of Pardon's Sections 3 and 4:
   (`compactCoverCechCohomologyδ`); purity, with
   `TopCat.KPresheaf.IsPure.homologyIsoCompactCoverCechCohomology`
   (Pardon, Proposition A.5.4);
+- extension by zero along an open inclusion,
+  `TopologicalSpace.Opens.extendByZero`, with the restriction
+  `TopologicalSpace.Opens.sheafRestrict` and their adjunction
+  (`Topology/Sheaves/ExtensionByZero.lean`), which the part uses for every
+  $j_!$ and $j^*$ below;
 - twisted Thom classes `TauCeti.twistedThomClass`
   (`Topology/VectorBundle/Thom/Sign/Class.lean`), the orientation local
   system of a bundle `TauCeti.VectorBundleOrientationCover.signLocalSystem`,
@@ -127,8 +147,7 @@ complexes and the identification of their cohomology; the enlargement maps
 its properties; the atlas of a section of a bundle over a manifold with
 boundary; and a comparison of singular with Čech cohomology. Searches of
 Tau Ceti, Mathlib and the library for `virtualOrientation`,
-`virtualClass`, `fundamentalCycle`, `j_!`, `extendByZero`,
-`singularCohomology` next to `Cech`, and for maps of the virtual complexes
+`virtualClass`, `fundamentalCycle`, `singularCohomology` next to `Cech`, and for maps of the virtual complexes
 from `B` to `B'` found only the declarations listed above.
 
 ## Decisions
@@ -211,20 +230,30 @@ open. These files go under `AlgebraicTopology/Singular/LocalHomology/`, as
 the review of #17332 asked.
 
 **The virtual orientation sheaf is glued from the charts.** For each finite
-$I$, let $V_I\subset X$ be the regular footprint, the image of the regular
-zeros $Z_I=\{x\in X_I^{\rm reg}:s_I(x)=0\}$, which is open, and let
+$I$, let $V_I\subset X$ be Tau Ceti's regular footprint
+`TauCeti.ImplicitAtlas.Core.footprint`, the image of the regular zeros
+$Z_I=\{x\in X_I^{\rm reg}:s_I(x)=0\}$, open by `isOpen_footprint`, and let
 $\mathcal L_I$ be the sheaf on $V_I$ of $\Gamma_I$-invariant sections of the
 pushforward along $Z_I\to V_I$ of $\mathfrak o_{X_I^{\rm reg}}\otimes
 \mathfrak o_{E_I}^\vee$. The footprint maps give isomorphisms $\mathcal
-L_I\cong\mathcal L_J$ on $V_I\cap V_J$ for $I\subset J$ (Step 1 of the
-plan's proof of `NHFBJ` shows $V_I\cap U_{\varnothing J}\subset V_J$), and
+L_I\cong\mathcal L_J$ on $V_I\cap V_J$ for $I\subset J$ (the footprint maps are local
+homeomorphisms on the regular zeros, Tau Ceti's
+`isLocalHomeomorphOn_footprintMap`), and
 `virtualOrientationSheaf` is the sheaf of compatible families: the limit,
 over the pairs $I\subset J$ of finite sets, of the pushforwards of the
 $\mathcal L_I$, which Mathlib's limits of sheaves make a sheaf. Local
 orientability and the invertibility of the orders make $\mathcal L_I$ a
 line bundle on $V_I$ whose pullback to $Z_I$ is $\mathfrak o_{X_I^{\rm
 reg}}\otimes\mathfrak o_{E_I}^\vee$; that is the chart isomorphism of
-`TRYF2`. Defining $\mathfrak o_X$ as $H^0$ of a virtual complex would need a
+`TRYF2`. On stalks these are Tau Ceti's lift transports, which local
+orientability makes independent of the group element, and the comparison
+for $I\subset J$ is the footprint map on $Z_{IJ}$ with the normal sign of
+`CoordinateChange.lean`; the library builds only the sheaves and their
+gluing from them. These Tau Ceti results are stated for atlases without boundary;
+for an atlas with boundary the file applies them off $\partial X_I$, where
+the stalk of $j_*\mathfrak o$ is the local homology, and to
+`𝒜.boundaryAtlas` at boundary points, through `orientationSheafStalkIso`,
+as the definition of local orientability does. Defining $\mathfrak o_X$ as $H^0$ of a virtual complex would need a
 finite subatlas and a compact $X$, which `TRYF2` does not assume.
 
 **The two cohomologies.** `NHFBJ` identifies virtual cohomology with Čech
@@ -324,12 +353,11 @@ orientability. About 300 lines.
 For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
 `hΓ`:
 
-- `regularFootprint 𝒜 I : Opens X`, the set $V_I$, with
-  `mem_regularFootprint_iff`, `regularFootprint_inter_subset` (the inclusion
-  $V_I\cap U_{\varnothing J}\subset V_J$ for $I\subset J$), `regularFootprint_inter`
-  ($V_I\cap V_{I'}\subset V_{I\cup I'}$) and `iSup_regularFootprint`
-  ($\bigcup_IV_I=X$, the covering axiom);
-- `chartOrientationSheaf 𝒜 k I`, the sheaf $\mathcal L_I$ on $V_I$, and
+- `chartOrientationSheaf 𝒜 k I`, the sheaf $\mathcal L_I$ on Tau Ceti's
+  open set `𝒜.footprint I` (Step 1 of the plan's proof of `NHFBJ` is Tau
+  Ceti's: `isOpen_footprint`, `iUnion_footprint`,
+  `footprint_inter_footprint_subset_footprint` and
+  `footprint_inter_footprint_subset_footprint_union`), and
   `chartOrientationSheafIso 𝒜 k h` for `h : I ⊆ J` on $V_I\cap V_J$, with
   the cocycle identity `chartOrientationSheafIso_trans`;
 - `virtualOrientationSheaf 𝒜 k`, the sheaf $\mathfrak o_X$ of compatible
@@ -381,8 +409,9 @@ orientable `𝒜`, a finite subatlas `B` and $I\subset J\subset B$:
 
 The proof uses *Homotopy K-sheaves*' duality
 (`AlgebraicTopology/Singular/LocalHomology/Duality.lean`) on the deformation
-space, which the submersion axiom makes a topological manifold with
-boundary, $d+\dim E_B+|I|$-dimensional (Tau Ceti's `DeformationSpace/Chart.lean` and
+space, which Tau Ceti's `exists_homeomorph_deformationSpace` shows is
+locally a $d+\dim E_B+|I|$-dimensional manifold with corners, hence
+topologically one with boundary (Tau Ceti's `DeformationSpace/Chart.lean` and
 `DeformationSpace/LocalHomology.lean`), and averaging over $\Gamma_B$ for
 the invariants (`supportPairInvariantChainsRetract`). About 700 lines.
 
@@ -394,8 +423,9 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
 - `isPure_virtualComplex`, `isPure_absoluteVirtualComplex`: Tau Ceti's
   complexes are pure, by *Homotopy K-sheaves*' gluing
   (`Topology/Sheaves/KSheaf/Pure/GluingIso.lean`) applied to the cover by
-  the $V_I$, $I\subset B$, with `regularFootprint_inter_subset` and
-  `regularFootprint_inter`;
+  the $V_I$, $I\subset B$, with Tau Ceti's
+  `footprint_inter_footprint_subset_footprint` and
+  `footprint_inter_footprint_subset_footprint_union`;
 - `virtualComplexHomologyZeroIso`, `absoluteVirtualComplexHomologyZeroIso`:
   their $H^0$ is the K-sheaf of $\mathfrak o_{X\,\mathrm{rel}\,\partial}$
   and of $\mathfrak o_X$;
