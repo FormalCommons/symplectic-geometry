@@ -32,9 +32,9 @@ Chern number, a quotient of these classes; this file builds the classes with the
   `TauCeti.Floer.OrbitCapClass`, which carries the opposite sign to that of
   `TauCeti.Floer.SphericalCapClass` (`TauCeti.Floer.OrbitCapClass.toSphericalCapClass_vadd`).
 * **Capped orbits.** `SymplecticGeometry.Floer.DiscCappedOrbit ω H` is the type of pairs of a
-  contractible one-periodic orbit of the field `X_{H_t}` with `ι(X_{H_t}) ω = -dH_t`, which is
-  Tau Ceti's Hamiltonian vector field of `-H_t`, and a disc class of it. The spherical classes act
-  on the second component, freely.
+  contractible one-periodic orbit of `X_{H_t}`, Tau Ceti's Hamiltonian vector field of `-H_t`
+  (so that `ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`), and a disc class of it. The spherical
+  classes act on the second component, freely.
 
 ## Main definitions
 
@@ -190,9 +190,9 @@ end DiscClass
 variable [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M]
 
 /-- The **capped orbits** of a time-dependent Hamiltonian `H`: the pairs of a contractible
-`1`-periodic orbit `x` of the vector field `X_{H_t}` with `ι(X_{H_t}) ω = -dH_t`, which is Tau
-Ceti's Hamiltonian vector field of `-H_t`, and a disc class of `x`. The spherical classes act on the
-disc class. -/
+`1`-periodic orbit `x` of `X_{H_t}`, Tau Ceti's Hamiltonian vector field of `-H_t` (so that
+`ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`), and a disc class of `x`. The spherical classes act
+on the disc class. -/
 abbrev DiscCappedOrbit (ω : SmoothTwoForm I M) (H : ℝ → M → ℝ) : Type :=
   Σ x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1, DiscClass x
 
