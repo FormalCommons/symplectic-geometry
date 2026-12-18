@@ -137,8 +137,8 @@ jobs:
       # new rev must be on that history, after the base branch's rev and at or
       # behind the branch. It must also be a snapshot: the commit that one of
       # Tau Ceti's tags main-YYYY-MM-DD names, which its nightly build
-      # verified (docs/toolchain-tags.md there). This reads files and runs
-      # nothing from them.
+      # verified (docs/toolchain-tags.md there). This reads files, and of the
+      # tree it runs only .github/tauceti-tags.sh, which lists those tags.
       - name: check the setup
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
