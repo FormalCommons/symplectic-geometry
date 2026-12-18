@@ -161,8 +161,8 @@ jobs:
             # The commits of security-audit, without their files. Those
             # along the first parents that come after the base branch's rev
             # are the audited commits, and a move can go to one of them that
-            # a snapshot tag names (below): not a commit of a
-            # branch that main merged, which the audit did not inspect as it
+            # a snapshot tag names (below): not a commit of a branch that
+            # main merged, which the audit did not inspect as it
             # is, and not an earlier commit. The list has the latest first,
             # and its order decides: commit dates do not always follow it.
             git init -q --bare "$RUNNER_TEMP/tauceti.git"
@@ -176,12 +176,12 @@ jobs:
             # commit that the tag names.
             listed=false
             for try in 1 2 3; do
-              if snapshots=$(timeout 60 git ls-remote --tags https://github.com/TauCetiProject/TauCeti 'refs/tags/main-*'); then
+              if snapshots=$(timeout -k 10 60 git ls-remote --tags https://github.com/TauCetiProject/TauCeti 'refs/tags/main-*'); then
                 listed=true
                 break
               fi
               echo "listing Tau Ceti's tags failed (try $try of 3)"
-              sleep 10
+              [ "$try" = 3 ] || sleep 10
             done
             [ "$listed" = true ] || { echo "::error::could not list Tau Ceti's tags"; exit 1; }
             grep -qE "^$pin"$'\t''refs/tags/main-[0-9]{4}-[0-9]{2}-[0-9]{2}\^\{\}$' <<<"$snapshots" ||
@@ -203,6 +203,11 @@ jobs:
             and ([.packages[] | select(.name != "TauCeti") | del(.inherited)] | sort_by(.name))
               == ([$up[0].packages[] | del(.inherited)] | sort_by(.name))' lake-manifest.json >/dev/null ||
             { echo "::error::lake-manifest.json does not pin Tau Ceti at $pin and the other packages as Tau Ceti does"; exit 1; }
+      # The script that opens issues for the plan's released items runs
+      # once an hour on main (atlas-intake.yml). Its self-test here tests a
+      # change to it before it merges; it needs no network and no secret.
+      - name: test the script that opens issues from the plan
+        run: node .github/atlas-intake.mjs --self-test
       # Tau Ceti's rules for source text (see AGENTS.md), so that the library
       # can move there. This reads the files and runs nothing from them.
       - name: check the source
@@ -243,11 +248,6 @@ jobs:
         uses: ./.github/actions/setup-lean
         with:
           bucket: true
-      # The script that opens issues for the plan's released items runs
-      # once an hour on main (atlas-intake.yml). Its self-test here tests a
-      # change to it before it merges; it needs no network and no secret.
-      - name: test the script that opens issues from the plan
-        run: node .github/atlas-intake.mjs --self-test
       # A declaration of the library with the full name of one of Tau Ceti's
       # stops every file that imports both modules from loading, unless both
       # are theorems with the same statement, and then the library repeats
