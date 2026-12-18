@@ -3111,6 +3111,60 @@ Palais1960.
   its latest arXiv version; and the plan.
 - **Issue:** #17335.
 
+### Homology groups of flow category diagrams use Pardon's chain models
+
+- **Kind:** `difference`.
+- **Where:** `9YXA1` *Coherent choices of virtual cycles: the resolution*,
+  statement `ESXPA@1`; `YD5ZR` *Coherent choices of virtual cycles extend*,
+  statement `RXHGW@1`; `N2992` *Homology groups of a flow category
+  diagram*, statement `HMKGQ@1`; `YFXCD` *Flow spaces that are cut out
+  transversely*, statement `N63NH@1`.
+- **Difference:** The plan builds the augmented complexes, the resolution
+  $\tilde Z\to Z$ and $\mathbb H(\mathcal X)$ from singular chains, as
+  [Pardon2016, §7] does. The design of *Flow category diagrams*
+  (`design/flow-category-diagrams.md`, Decision 9) states these milestones
+  for Pardon's second construction [Pardon2016, §8.7.4–8.7.5]. There, each
+  simplex of `SymplecticGeometry.FlowCategoryDiagram.resolution` also
+  carries flow modules of MF-sets and $S^1$-MF-sets
+  (`SymplecticGeometry.FlowChainModel`, from *Circle actions on implicit
+  atlases*), and the augmented complexes use the chains of these models in
+  place of singular chains. The reason is that the localization of *Circle
+  actions and homology groups* needs these models, and Pardon proves it
+  only for the groups of §8.7.5. Pardon expects the two constructions to
+  give canonically isomorphic groups, but does not prove it (the remark
+  at the end of §8.7.5). The library does not prove it either, so its
+  $\mathbb H(\mathcal X)$ is Pardon's group of §8.7.5. The four milestones,
+  their hypotheses and their conclusions are otherwise the plan's.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, §7 and §8.7.4–8.7.5.
+- **Issue:** #17336.
+
+### Transverse counts are maps of semisimplicial sets
+
+- **Kind:** `difference`.
+- **Where:** `YFXCD` *Flow spaces that are cut out transversely*, statement
+  `N63NH@1`; [Pardon2016], Proposition 7.8.4.
+- **Difference:** Pardon defines the counts $f_\sigma$ of zero-dimensional
+  flow spaces as a diagram from the simplicial set $Z$ to the differential
+  graded nerve, and shows that $\mathbb H(\mathcal X)$ is this diagram read
+  in $H^0$. A map of simplicial sets needs $f_\sigma=0$ on every degenerate
+  simplex of dimension at least two. The hypotheses constrain only the
+  totally degenerate simplices $z^i$. For example, take a nondegenerate
+  edge $e$ and generators with $\operatorname{gr}q-\operatorname{gr}p=-1$.
+  Then $\mathcal X(s_0e,p,q)$ has dimension zero, and its boundary strata
+  have negative dimension, so they are empty when every flow space is
+  regular. Nothing in the hypotheses makes the signed count of
+  $\mathcal X(s_0e,p,q)$ vanish. So the library's
+  `SymplecticGeometry.FlowCategoryDiagram.countDiagram` is a map of
+  semisimplicial sets into the differential graded nerve. Its image in
+  $H^0$, `countHomology`, sends degenerate edges to identities by the
+  hypotheses on vertices, and so it is a map of simplicial sets.
+  `homologyDescentIsoCount` compares it with $\mathbb H(\mathcal X)$ there.
+  This is all that the plan's statement asks; the library does not claim
+  that the counts form a map of simplicial sets into the nerve.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, Proposition 7.8.4,
+  and the plan's statement.
+- **Issue:** #17336.
+
 ### Compact supports in the duality for closed subsets
 
 - **Kind:** `difference`.
