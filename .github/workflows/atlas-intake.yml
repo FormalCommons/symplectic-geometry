@@ -1,0 +1,135 @@
+name: atlas-intake
+
+# The plan that the library is built from is a collection of an atlas site
+# (AGENTS.md). A person releases an item of it for formalization
+# by a mark in the item's metadata, which names a revision of the item's
+# statement and the repository to formalize it in. Once an hour, this reads
+# the collection's export and opens an issue for the items that are
+# released for this repository and have no issue yet.
+# .github/atlas-intake.mjs says which marks it takes, how it knows what has
+# an issue, and what the issue says. How the library is built from such an
+# issue is in AGENTS.md, under *Issues from the plan*.
+#
+# ATLAS_SITE and ATLAS_COLLECTION below name the site and the collection: a
+# library built from another collection changes those two lines, and
+# neither this file nor the script says anything else of this library.
+#
+# The token for the site is the secret ATLAS_TOKEN of the environment
+# `atlas`, which only the branch main may use: a workflow file pushed to
+# another branch cannot name it. It must be a token that can only read: on
+# the site's account page, one made with only the `read` permission. It
+# goes to curl on standard input, in the first step only, which drops it
+# before it unpacks anything; the step that runs the script is not given it.
+# The export is the plan's text, which is private. It stays in the runner's
+# temporary folder, and no step prints or uploads any of it.
+#
+# fc-worker counts this workflow's issues as the project's own: its config
+# lists github-actions[bot] under `apps`. So everything in an issue is fixed
+# text or a checked value; of the plan it has only tags, revision numbers
+# and titles, the titles as code.
+#
+# A token that the site refuses, or an export that fails its checks, fails
+# the run. A scheduled run that has no token, or cannot reach the site, ends
+# with a warning and opens nothing, since the next one tries again; a run
+# started by hand (Run workflow) fails then, so that whoever started it
+# sees it. GitHub starts a scheduled run late, at times by hours; Run
+# workflow starts one at once. GitHub turns scheduled workflows off after 60
+# days without activity in the repository.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: atlas-intake
+  cancel-in-progress: false
+
+env:
+  ATLAS_SITE: https://atlas.formalcommons.org
+  ATLAS_COLLECTION: /symplectic-geometry
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: atlas
+    steps:
+      - uses: actions/checkout@v7
+      - name: fetch the export of the plan
+        id: fetch
+        env:
+          ATLAS_TOKEN: ${{ secrets.ATLAS_TOKEN }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          # What the next run may cure: a warning on the timer, a failure
+          # for a run started by hand.
+          later() {
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo "::error::$1"
+              exit 1
+            fi
+            echo "::warning::$1; the next run tries again"
+            exit 0
+          }
+          [ -n "$ATLAS_TOKEN" ] || later "the environment atlas has no secret ATLAS_TOKEN, so the plan cannot be read"
+          [[ $ATLAS_SITE =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ && $ATLAS_COLLECTION =~ ^/[A-Za-z0-9/._~-]*$ ]] ||
+            { echo "::error::ATLAS_SITE or ATLAS_COLLECTION is not an address of a site or a path of a collection"; exit 1; }
+          case $ATLAS_TOKEN in
+            *[!A-Za-z0-9._~+/=-]*) echo "::error::the secret ATLAS_TOKEN has a character that no token has"; exit 1 ;;
+          esac
+          archive=$RUNNER_TEMP/export.tar.gz
+          # The header goes to curl on standard input, so that the token is
+          # in no command line.
+          status=0
+          code=$(printf 'header = "Authorization: Bearer %s"\n' "$ATLAS_TOKEN" |
+            curl -q --config - --silent --show-error --max-time 300 --max-filesize 209715200 \
+              --output "$archive" --write-out '%{http_code}' \
+              "$ATLAS_SITE/export.tar.gz?collection=$ATLAS_COLLECTION&revisions=all") || status=$?
+          unset ATLAS_TOKEN
+          # 63: larger than --max-filesize.
+          [ "$status" != 63 ] || { echo "::error::the export is larger than this reads"; exit 1; }
+          [ "$status" = 0 ] || later "the request to $ATLAS_SITE failed"
+          case $code in
+            200) ;;
+            401 | 403) echo "::error::$ATLAS_SITE answered $code: it does not accept the secret ATLAS_TOKEN"; exit 1 ;;
+            429 | 5??) later "$ATLAS_SITE answered $code" ;;
+            *) echo "::error::$ATLAS_SITE answered $code"; exit 1 ;;
+          esac
+          # Nothing but plain files and folders; SHA256SUMS lists every file
+          # but itself and EXPORT.json, and each is as it says; and the
+          # export is of this collection, with every revision.
+          kinds=$(tar -tvzf "$archive" | cut -c1 | sort -u | tr -d '\n') ||
+            { echo "::error::the export cannot be read"; exit 1; }
+          case $kinds in
+            - | d | -d) ;;
+            *) echo "::error::the export has entries that are neither plain files nor folders"; exit 1 ;;
+          esac
+          mkdir "$RUNNER_TEMP/atlas"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/atlas" --no-same-owner --no-same-permissions
+          cd "$RUNNER_TEMP/atlas"
+          if ! [ -s SHA256SUMS ] || ! sha256sum --quiet --strict -c SHA256SUMS >/dev/null 2>&1; then
+            echo "::error::a file of the export does not agree with its SHA256SUMS"
+            exit 1
+          fi
+          if ! diff -q <(sed 's/^[0-9a-f]\{64\}  //' SHA256SUMS | sort) \
+            <(find . -type f ! -path ./SHA256SUMS ! -path ./EXPORT.json | sed 's/^\.\///' | sort) >/dev/null ||
+            ! grep -qx '[0-9a-f]\{64\}  index\.json' SHA256SUMS; then
+            echo "::error::SHA256SUMS of the export does not list the files that the export has"
+            exit 1
+          fi
+          jq -e -s --arg c "$ATLAS_COLLECTION" \
+            'length == 1 and (.[0] | type == "object" and .collection == $c and .revisions == "all")' EXPORT.json >/dev/null 2>&1 ||
+            { echo "::error::the export is not of the collection $ATLAS_COLLECTION with every revision"; exit 1; }
+          echo "have=true" >>"$GITHUB_OUTPUT"
+      - name: open an issue for the items released for this repository
+        if: steps.fetch.outputs.have == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .github/atlas-intake.mjs --self-test
+          node .github/atlas-intake.mjs "$RUNNER_TEMP/atlas"
