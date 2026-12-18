@@ -425,9 +425,11 @@ line of a comment with `axiom`.
   `lake-manifest.json`, `lean-toolchain`, `LICENSE` or anything under
   `.github/`, nor add a `lakefile.lean`, unless the issue you work on asks
   for it and a person in the project opened it. The one other exception is an
-  issue "Move Tau Ceti to `<commit>`", which `github-actions[bot]` opens when
-  Tau Ceti's security audit has passed commits that change what the library
-  builds on. Whoever works on it changes the first three
+  issue "Move Tau Ceti to `<commit>`", which `github-actions[bot]` opens, once
+  a week at most, when Tau Ceti has tagged a later snapshot of its main
+  branch, a commit that its nightly build verified and its security audit
+  covers, and what the library builds on has changed on the way. Whoever
+  works on it changes the first three
   files as the issue says, fixes in the same pull request whatever breaks
   in the library, and creates the issues that remove from the library what
   Tau Ceti now has. A move is never split, and may go over the 2000 lines of
