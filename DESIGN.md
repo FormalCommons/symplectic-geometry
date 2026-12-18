@@ -4309,14 +4309,15 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 - **Files:** under `Topology/ImplicitAtlas/Circle/`: `Basic.lean`
   (almost free circle actions, equivariant implicit atlases, local
   $S^1$-orientability), `Chains.lean` (a model of equivariant chains with
-  the transfer to ordinary chains, and the equivariant virtual cochain
-  complexes with their comparison maps) and `Localization.lean` (their
+  the transfer to ordinary chains), `VirtualComplex.lean` (the equivariant
+  virtual cochain complexes with their comparison maps) and
+  `Localization.lean` (their
   cohomology on the quotient, and the vanishing of the virtual class on
   classes pulled back from the quotient and in dimension zero); and
   `AlgebraicTopology/FlowCategory/Circle.lean` (the homology groups of a
   flow category diagram with a circle action are those of its fixed part).
 - **Builds on:** *Virtual fundamental class*; *Flow category diagrams*
-  (only for `AlgebraicTopology/FlowCategory/Circle.lean`). Tau Ceti's
+  (only for the files under `AlgebraicTopology/FlowCategory/`). Tau Ceti's
   invariant chains of $G$-spaces
   (`AlgebraicTopology/Singular/EquivariantChains.lean`) and its Gysin
   sequences (`Topology/VectorBundle/Thom/Gysin.lean`) are the inputs to
