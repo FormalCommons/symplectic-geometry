@@ -35,7 +35,7 @@ Floer-type homology groups from flow category diagrams needs [Pardon2016, §7].
   determined by their values on its `n + 2` faces.
 * `SemiSSet.isTrivialFibration_iff_exists_lift`: `p` is a trivial fibration if and only if
   every `n`-simplex of the target whose boundary lifts has a lift with that boundary, the form
-  in which [Pardon2016, Proposition 7.5.5] states the property.
+  of the lifting property used for the resolution of [Pardon2016, §7.5].
 * `SemiSSet.IsTrivialFibration.exists_section`: a trivial fibration has a section, built by
   lifting the simplices of the target one dimension after the other.
 * `SemiSSet.IsTrivialFibration.pullback`: trivial fibrations are stable under base change.
@@ -168,8 +168,6 @@ lemma map_δ {n : ℕ} (f : X ⟶ Y) (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1�
 are the order embeddings `Fin (m + 1) ↪o Fin (n + 1)`. -/
 abbrev stdSimplex (n : ℕ) : SemiSSet.{u} := uliftYoneda.{u}.obj ⦋n⦌ₛ
 
-lemma stdSimplex_def (n : ℕ) : stdSimplex.{u} n = uliftYoneda.{u}.obj ⦋n⦌ₛ := (rfl)
-
 /-- The morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` of a simplex of `stdSimplex n`. -/
 def stdSimplex.hom {m : SemiSimplexCategoryᵒᵖ} {n : ℕ} (s : (stdSimplex.{u} n).obj m) :
     m.unop ⟶ ⦋n⦌ₛ :=
@@ -299,10 +297,6 @@ end SemiSSet
 `SemiSimplexCategory.toSimplexCategory`. -/
 abbrev SSet.toSemiSSet : SSet.{u} ⥤ SemiSSet.{u} :=
   (Functor.whiskeringLeft _ _ _).obj SemiSimplexCategory.toSimplexCategory.op
-
-lemma SSet.toSemiSSet_def :
-    SSet.toSemiSSet.{u} =
-      (Functor.whiskeringLeft _ _ _).obj SemiSimplexCategory.toSimplexCategory.op := (rfl)
 
 @[simp]
 lemma SSet.toSemiSSet_obj_obj (X : SSet.{u}) (n : ℕ) :
