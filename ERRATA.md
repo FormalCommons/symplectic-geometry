@@ -3065,6 +3065,51 @@ Palais1960.
   was not read.
 - **Issue:** #16191.
 
+## Items of the plan
+
+### Orientation lines of strata without parity
+
+- **Kind:** `difference`.
+- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
+  statement `6DN98@1`, and `AP31C` *Stratified virtual cochain complexes*,
+  statement `QHR06@1`; [Pardon2016], Definitions 6.1.6 and 6.2.2.
+- **Difference:** the plan and Pardon give each stratum $s$ a rank-one line
+  $\mathfrak o_s$ with a parity, and odd coboundary maps
+  $\mathfrak o_s\to\mathfrak o_t$, whose Koszul sign enters the differential
+  of the stratified complex. The design of *Stratified virtual complexes*
+  takes ungraded lines and coboundary isomorphisms
+  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`),
+  and the sign of the stratified complex is that of Mathlib's total complex,
+  $(-1)^{\dim s}$ on the internal differential of the piece of $s$, in place
+  of $(-1)^q$ on the stratum maps. A datum of the plan gives one of the
+  library by forgetting the parities. The two complexes are isomorphic by
+  the sign $(-1)^{q\dim s+\dim s(\dim s+1)/2}$ on the cochains of degree $q$
+  of the piece of $s$, so the quasi-isomorphism of `QHR06@1` holds for both.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
+  its latest arXiv version; and the plan.
+- **Issue:** #17335.
+
+### Stratifications are compared with the plan's for finite posets only
+
+- **Kind:** `difference`.
+- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
+  statement `6DN98@1`; [Pardon2016], Definition 6.1.1.
+- **Difference:** the plan and Pardon call a map $X\to\mathcal S$ a
+  stratification when every upper preimage $X^{\ge s}$ is open. The library
+  uses Tau Ceti's `TauCeti.IsStratification`, which asks every closed
+  stratum $X^{\le s}$ to be closed. For a finite poset the two agree
+  (`TauCeti.isStratification_iff_isOpen_preimage_Ici`, planned in
+  `design/stratified-virtual-complexes.md`). For any poset the plan's
+  condition implies Tau Ceti's, since the complement of $X^{\le s}$ is the
+  union of the sets $X^{\ge t}$ over $t\not\le s$. The converse fails for
+  infinite posets: the identity of $[0,1]$, read as a map to the antichain
+  on $[0,1]$, has closed but not open fibres. So for infinite posets the
+  library's notion is the weaker one. The atlases of the plan and the
+  results built on them use finite posets only.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
+  its latest arXiv version; and the plan.
+- **Issue:** #17335.
+
 ## Other sources
 
 ### Bott's integrality on spheres without its converse
