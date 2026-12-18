@@ -238,15 +238,22 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    forms the product with $[E_\alpha]$ by the same Eilenberg–Zilber
    subdivision at the index $\alpha$ [Pardon2016, §8.7.4], so
    `virtualComplexEnlarge` has to apply to them as well; #17365 asks part
-   68's design for that. The product maps of the augmented virtual flow
-   module, and the product of the cycles $[E_\alpha]$, use the product of
-   virtual complexes `virtualComplexProd` of *Stratified virtual complexes*
-   (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), with its
-   associativity and its compatibility with enlargement
+   68's design for that. The cycles $[E_\alpha]$ are relative singular
+   cycles of $(E_\alpha,E_\alpha\setminus 0)$ and lie in no virtual
+   complex: their product, in $C_{-\bullet}(E;B'\setminus B)$, is Tau
+   Ceti's relative cross product `TopCat.shufflePair`
+   (`TauCeti/AlgebraicTopology/Singular/Kunneth/Pair.lean`), iterated with
+   the library's `TopCat.shufflePairAssocHomotopy`
+   (`AlgebraicTopology/Singular/Kunneth/Assoc.lean`). The product maps of
+   the augmented virtual flow module use the product of virtual complexes
+   `virtualComplexProd` of *Stratified virtual complexes*
+   (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), with
+   `virtualComplexProd_assoc` and `virtualComplexProd_enlarge`
    (`VirtualComplex/ProdAssoc.lean`); this part defines no product of its
-   own. As planned there, the product is for singular chains, so it has to
-   apply to the chains of Decision 9 as well, in the same way as the
-   enlargement map; #17403 asks part 69's design for that.
+   own. As planned there, `virtualComplexProd` is for singular chains, so
+   it has to apply to the chains of Decision 9 as well, in the same way as
+   the enlargement map; #17403 asks part 69's design for that. That
+   question concerns the product maps only, not the product of the cycles.
 9. **The chain models are part 71's, and each simplex carries one.** This
    is Decision 3 of the design of *Circle actions on implicit atlases*
    (`design/circle-implicit-atlases.md`, #17359). A simplex of the
@@ -458,7 +465,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `virtualComplexEnlargeBy`, the composite of part 68's
   `virtualComplexEnlarge` with the product of the cycles `E α`, with
   `virtualComplexEnlargeBy_trans` for $B\subseteq B'\subseteq B''$.
-  The product of the cycles, and the product maps below, are
+  The product of the cycles is `TopCat.shufflePair`, iterated with
+  `TopCat.shufflePairAssocHomotopy`; the product maps below are
   `virtualComplexProd` of *Stratified virtual complexes* (Decision 8).
 - `augmentedVirtualComplex 𝒜 B E M t`, `augmentedBoundaryComplex` and
   `augmentedObstructionComplex`, for finite index sets `B`, fixed cycles
