@@ -216,17 +216,6 @@ which is neither a node nor a mark, $du(T_zC)+d\iota(T N)=T_{u(z)}M$
 `TauCeti.IsTransverseAt` (`Geometry/Manifold/Transversality/Basic.lean`)
 in charts before writing its own condition, and reuses it if it applies.
 
-### One datum structure for both moduli problems
-
-*Floer trajectories* builds on `Thickening.lean` for its groups, maps,
-footprints and regular loci. The datum structure is therefore written over
-an abstract family of domain charts (a structure `DomainChart` with the
-base, the group, the family and its relative antilinear forms), and the
-Gromov–Witten data are its instance for the charts `CurveChart g n r` of
-`DomainCurve.lean`. The design of *Floer trajectories*
-(#17339) instantiates it with its own domains; the two designs agree on
-this structure before either is built.
-
 ## Files
 
 All files are under `SymplecticGeometry/Geometry/Symplectic/StableMap/`,
@@ -338,8 +327,6 @@ vertical linearization. Imports `Basic.lean` and Tau Ceti.
 The thickening data and the thickened spaces. Imports `Basic.lean`,
 `DomainCurve.lean` and `Linearization.lean`.
 
-- `DomainChart` (the generic chart structure, *Decisions*), and its
-  instance for `CurveChart g n r`.
 - `Datum g n`: Pardon's Definition 9.2.1, the plan's six items: `divisor`,
   `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `Γ` with `[Group]`,
   `[Finite]`, `chart : CurveChart g n r` with the action of `Γ`, the
@@ -514,10 +501,9 @@ In order; each names what it waits for.
    Tau Ceti only; can start at once.
 5. `DomainCurve.lean`: `stabilize`, `forgetStabilize` and the last clause
    of `DeligneMumfordHypothesis`. Waits for 4.
-6. `Thickening.lean`: `DomainChart`, `Datum`, thickened maps and spaces
-   with their topology, actions, Kuranishi and footprint maps. Waits for 2,
-   for `delbar`, and 4, for the charts. *Floer trajectories* waits for
-   this issue and the next.
+6. `Thickening.lean`: `Datum`, thickened maps and spaces with their
+   topology, actions, Kuranishi and footprint maps. Waits for 2, for
+   `delbar`, and 4, for the charts.
 7. `Thickening.lean`: the regular locus. Waits for 2 and 6.
 8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
    hypothesis, and for `OrientationSheaf.lean` of
