@@ -569,8 +569,9 @@ These conventions serve parts 67–75.
 - **Čech cohomology.** The Čech cohomology of a compact Hausdorff space in
   the items is that of Tau Ceti's K-sheaves, read through Tau Ceti's
   equivalence of K-sheaves with sheaves (`Topology/Sheaves/KSheaf/Equivalence.lean`).
-  *Homotopy K-sheaves* compares Tau Ceti's compact-cover Čech cohomology
-  with the Čech cohomology of the sheaf where a statement needs the latter.
+  Tau Ceti's `TopCat.Presheaf.compactCoverCechCohomologyIso` compares its
+  compact-cover Čech cohomology with the Čech cohomology of the sheaf where
+  a statement needs the latter.
 - **Gradings.** The complexes of the items are $\mathbb Z$-graded cochain
   complexes, `CochainComplex R ℤ`. Tau Ceti states its interval diagrams,
   their totals and its purity results for `ChainComplex R ℕ`, read in
@@ -4191,10 +4192,8 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 ### 67. Homotopy K-sheaves (needs `design/homotopy-k-sheaves.md`)
 
 - **Files:** `Topology/Sheaves/KSheaf/Pure/Complex.lean` (the cohomology of
-  the total complex of a finite complex of pure homotopy K-sheaves, and the
-  criterion that a map of homotopy K-sheaves bounded below is a
-  quasi-isomorphism on every compact set exactly when it is one on every
-  stalk), `Topology/Sheaves/KSheaf/Pure/GluingIso.lean` (the identification
+  the total complex of a finite complex of pure homotopy K-sheaves),
+  `Topology/Sheaves/KSheaf/Pure/GluingIso.lean` (the identification
   of the degree-zero cohomology of a glued pure homotopy K-sheaf with the
   sheaf glued from the pieces, and the purity of the glued total for
   diagrams of $\mathbb Z$-graded cochain complexes),
@@ -4224,10 +4223,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   and Čech cohomology of sheaves (`Topology/Sheaves/Cech/`). The part adds
   only what these do not prove: the $\mathbb Z$-graded versions of the
   interval-diagram results, whose proofs follow Tau Ceti's and use the
-  finiteness of the poset where Tau Ceti uses the bound in degree, and the
-  comparison of Tau Ceti's
-  compact-cover Čech cohomology of a K-sheaf with the Čech cohomology of the
-  corresponding sheaf, where a statement needs the latter.
+  finiteness of the poset where Tau Ceti uses the bound in degree.
 - **Milestones:** *Cohomology of a pure homotopy sheaf*, *Poincaré–Lefschetz
   duality for closed subsets*, *Homotopy colimit over a finite partially
   ordered set*, *Gluing pure homotopy sheaves*.
