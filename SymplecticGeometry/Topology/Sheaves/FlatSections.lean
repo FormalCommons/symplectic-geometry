@@ -92,9 +92,10 @@ theorem transport_subpath_eq_of_eventually {a b : Y} (δ : Path a b)
   have hclosed : IsClosed S := isOpen_compl_iff.mp <| isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
     (hloc t₀).mono fun _ h ↦ mt h.mp ht₀
   have h0 : (0 : I) ∈ S := by
-    rw [hS, Set.mem_ofPred_eq, Path.subpath_self]; simp
-  rw [IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨0, h0⟩] at hS
-  exact (hS ▸ Set.mem_univ t :)
+    rw [hS, Set.mem_ofPred_eq, Path.subpath_self]
+    simp
+  have ht : t ∈ S := IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨0, h0⟩ ▸ Set.mem_univ t
+  rwa [hS, Set.mem_ofPred_eq] at ht
 
 end Path
 
@@ -112,6 +113,8 @@ def flatSubmodule : Submodule k (∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y
   smul_mem' c s hs x y γ := by rw [Pi.smul_apply, Pi.smul_apply, map_smul, hs x y γ]
 
 variable {L U} in
+/-- A family is a flat section over `U` when transport along each path in `U` sends its value at
+the start of the path to its value at the end. -/
 theorem mem_flatSubmodule_iff (s : ∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y))) :
     s ∈ L.flatSubmodule U ↔ ∀ (x y : U) (γ : Path x y),
       transport L (Path.Homotopic.Quotient.mk (γ.map continuous_subtypeVal)) (s x) = s y :=
@@ -135,7 +138,8 @@ theorem mem_flatSubmodule_of_forall_nhds (s : ∀ x : U, L.obj (FundamentalGroup
   set γ : Path (g 0) (g 1) := ⟨⟨g, hg⟩, rfl, rfl⟩
   have key := transport_subpath_eq_of_eventually L (γ.map continuous_subtypeVal)
     (fun t ↦ s (g t)) (fun t₀ ↦ ?_) 1
-  · rwa [Path.subpath_zero_one] at key
+  · -- The subpath from `0` to `1` is `γ`, cast along the equalities of its ends with themselves.
+    rwa [Path.subpath_zero_one] at key
   obtain ⟨V, hV, hsV⟩ := hs (g t₀)
   -- Near `t₀`, the path stays in `V` between `t₀` and `t`.
   have hev : ∀ᶠ t in 𝓝 t₀, Set.uIcc t₀ t ⊆ g ⁻¹' {y | (y : Y) ∈ V} := by
@@ -180,11 +184,15 @@ def flatLocalPredicate : TopCat.LocalPredicate fun x : Y ↦ L.obj (FundamentalG
   locality {U} s hs := mem_flatSubmodule_of_forall_nhds s fun x ↦ by
     obtain ⟨V, hxV, i, hV⟩ := hs x
     refine ⟨V, V.isOpen.mem_nhds hxV, fun a b γ hγ ↦ ?_⟩
-    have := hV _ _ (Path.codRestrict (s := (V : Set Y)) (x := ⟨a, γ.source ▸ hγ 0⟩)
-      (y := ⟨b, γ.target ▸ hγ 1⟩) (γ.map continuous_subtypeVal) hγ)
-    erw [Path.map_codRestrict] at this
-    exact this
+    -- The path `γ` stays in `V`, so it comes from a path in `V`.
+    obtain ⟨δ, hδ⟩ : ∃ δ : Path (⟨a, γ.source ▸ hγ 0⟩ : (V : Set Y)) ⟨b, γ.target ▸ hγ 1⟩,
+        δ.map continuous_subtypeVal = γ.map continuous_subtypeVal :=
+      ⟨_, Path.map_codRestrict _ hγ⟩
+    have := hV _ _ δ
+    rwa [hδ] at this
 
+/-- A family over an open `U` satisfies the local predicate of flatness when it is a flat section
+over `U`. -/
 theorem flatLocalPredicate_pred_iff {U : Opens Y}
     (s : ∀ x : U, L.obj (FundamentalGroupoid.mk (x : Y))) :
     L.flatLocalPredicate.pred s ↔ s ∈ L.flatSubmodule (U : Set Y) :=
@@ -196,7 +204,6 @@ flat sections of `L` over `U`, and its maps are restrictions. -/
   obj U := ModuleCat.of k (L.flatSubmodule (U.unop : Set Y))
   map i := ModuleCat.ofHom (L.flatSubmoduleRestrict i.unop.le)
 
-@[simp]
 theorem flatSectionsPresheaf_obj (U : (Opens Y)ᵒᵖ) :
     L.flatSectionsPresheaf.obj U = ModuleCat.of k (L.flatSubmodule (U.unop : Set Y)) :=
   rfl
@@ -227,6 +234,7 @@ theorem flatSectionsSheaf_presheaf : L.flatSectionsSheaf.presheaf = L.flatSectio
   (rfl)
 
 end Sheaf
+
 section Functoriality
 
 variable {L} {L' L'' : LocalCoefficientSystem.{u, v, w} k Y}
@@ -310,10 +318,7 @@ def constHomEquivFlatSubmodule :
       map_add' _ _ := Subtype.ext <| funext fun _ ↦ map_add _ _ _
       map_smul' _ _ := Subtype.ext <| funext fun _ ↦ map_smul _ _ _ }
   invFun f :=
-    { app x := ModuleCat.ofHom
-        { toFun m := (f m).val x.as
-          map_add' _ _ := by rw [map_add]; rfl
-          map_smul' _ _ := by rw [map_smul]; rfl }
+    { app x := ModuleCat.ofHom (LinearMap.proj x.as ∘ₗ (L.flatSubmodule U).subtype ∘ₗ f)
       naturality x y p := by
         induction p using Path.Homotopic.Quotient.ind with | mk γ => ?_
         ext m
@@ -328,10 +333,12 @@ def constHomEquivFlatSubmodule :
   right_inv f := by ext; rfl
 
 end Pullback
+
 /-! The orientation local system of a manifold with corners, Tau Ceti's
 `ModelWithCorners.orientationLocalSystem` in degree `dim E`, has a sheaf of flat sections: its
-sections over an open `U` are the families of local orientations at the points of `U` that are
-compatible with transport along paths in `U`. -/
+sections over an open `U` are the families of elements of the local homology groups at the points
+of `U`, local orientations when they are generators, that are compatible with transport along
+paths in `U`. -/
 example {E : Type v} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [TopologicalSpace H] (J : ModelWithCorners ℝ E H) (M : Type v) [TopologicalSpace M]
     [ChartedSpace H M] [T2Space M] : TopCat.Sheaf (ModuleCat.{v} ℤ) (TopCat.of M) :=
