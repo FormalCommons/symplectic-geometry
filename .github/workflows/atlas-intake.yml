@@ -87,7 +87,7 @@ jobs:
           # in no command line.
           status=0
           code=$(printf 'header = "Authorization: Bearer %s"\n' "$ATLAS_TOKEN" |
-            curl --config - --silent --show-error --max-time 300 --max-filesize 209715200 \
+            curl -q --config - --silent --show-error --max-time 300 --max-filesize 209715200 \
               --output "$archive" --write-out '%{http_code}' \
               "$ATLAS_SITE/export.tar.gz?collection=$ATLAS_COLLECTION&revisions=all") || status=$?
           unset ATLAS_TOKEN
