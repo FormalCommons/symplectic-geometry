@@ -4281,16 +4281,17 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 70. Flow category diagrams (needs `design/flow-category-diagrams.md`)
 
-- **Files:** under `AlgebraicTopology/FlowCategory/`: `Basic.lean` (sets of
-  generators over a semisimplicial set, flow modules, their strata and
-  supports, flow category diagrams and their equivariance),
-  `ImplicitAtlas.lean` (implicit atlases and coherent orientations on a
-  flow category diagram), `Resolution.lean` (augmented virtual complexes
-  and the resolution $\tilde Z\to Z$ by coherent choices), `Extension.lean`
-  (the resolution is a trivial Kan fibration), `Homology.lean` (the
-  Novikov completion and the homology groups $\mathbb H(\mathcal X)$ with
-  their uniqueness) and `Transverse.lean` (the count when every flow space
-  is regular).
+- **Files:** under `AlgebraicTopology/FlowCategory/`: `Module.lean` (sets
+  of generators over a semisimplicial set, flow modules, their strata and
+  supports), `Basic.lean` (flow category diagrams and their equivariance),
+  `ImplicitAtlas.lean` (implicit atlases on a flow category diagram),
+  `Orientation.lean` (coherent orientations), `Augmented.lean` (augmented
+  virtual complexes), `Cofibrant.lean` (cofibrant replacement),
+  `Resolution.lean` (the resolution $\tilde Z\to Z$ by coherent choices),
+  `Extension.lean` (the resolution is a trivial Kan fibration),
+  `Novikov.lean` (the Novikov completion), `Homology.lean` (the homology
+  groups $\mathbb H(\mathcal X)$ with their uniqueness) and
+  `Transverse.lean` (the count when every flow space is regular).
 - **Builds on:** *Homotopy K-sheaves* (the homotopy colimit and its
   product), *Virtual fundamental class*, *Stratified virtual complexes*.
   `Basic.lean` can start at once. Mathlib and Tau Ceti have simplicial sets,
@@ -4356,7 +4357,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `Compactness.lean` (the energy bound, compactness, and the finiteness of
   orbits and strata).
 - **Builds on:** *Stable curves* (only the genus-zero spaces); *Flow
-  category diagrams* (only `Basic.lean`, for the strata in
+  category diagrams* (only `Module.lean` and `Basic.lean`, for the strata in
   `Compactness.lean`, and `ImplicitAtlas.lean`, for the index sets of the
   thickenings in `Trajectory.lean`); *Gromov–Witten atlas* (only
   `Thickening.lean`, whose thickening data `Trajectory.lean` uses for its
@@ -4499,7 +4500,7 @@ behind.
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
-| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`), *Gromov–Witten atlas* (only `Thickening.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
+| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`), *Gromov–Witten atlas* (only `Thickening.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for `AlgebraicTopology/FlowCategory/Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
@@ -4808,10 +4809,10 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 | *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`) | *Stratified virtual complexes*. Existing in part: `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` and the cell-like stratifications of `Topology/Stratification/CellLike.lean`, with products in `Topology/ImplicitAtlas/CellLike/Prod.lean`. |
 | *Stratified virtual cochain complexes* (`AP31C`, `QHR06@1`) | *Stratified virtual complexes* (`CellLike/VirtualComplex.lean`). |
 | *Flow category diagram* (`21FF4`, `C7JTZ@1`) | *Flow category diagrams* (`Basic.lean`). |
-| *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | *Flow category diagrams* (`ImplicitAtlas.lean`). |
+| *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | *Flow category diagrams* (`ImplicitAtlas.lean`, `Orientation.lean`). |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | *Flow category diagrams* (`Resolution.lean`). |
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | *Flow category diagrams* (`Extension.lean`). |
-| *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | *Flow category diagrams* (`Homology.lean`). |
+| *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | *Flow category diagrams* (`Novikov.lean`, `Homology.lean`). |
 | *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | *Flow category diagrams* (`Transverse.lean`). |
 | *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
