@@ -253,6 +253,15 @@ private theorem continuous_markSectionFun (i : L) : Continuous (markSectionFun i
   · simpa only [markSectionFun, dite_eq_right h] using continuous_const
 
 omit [Fintype L] in
+private theorem markSectionFun_of_eq_none_of_eq_some {i : L} {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    {q : Fin 4 ↪ Option L} {a b : Fin 4} (ha : q a = none) (hb : q b = Option.some i) :
+    markSectionFun i w q = crossRatioOfPair ℂ a b := by
+  have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
+  have h : ¬Injective fun k ↦ (q k).getD i := fun h ↦ hab (h (by simp [ha, hb]))
+  rw [markSectionFun, dite_eq_right h, ← ha, ← hb, leftInverse_invFun q.injective a,
+    leftInverse_invFun q.injective b]
+
+omit [Fintype L] in
 /-- If replacing `none` by `i` in a quadruple `q` of distinct labels of `Option L` does not give
 distinct labels, then `q` has `none` and `some i` at two distinct positions. -/
 private theorem exists_eq_none_eq_some_of_not_injective {i : L} {q : Fin 4 ↪ Option L}
@@ -313,8 +322,6 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
           ⟨hp.ne (by decide), hp.ne (by decide), hp.ne (by decide)⟩)
       exact (hc.tendsto.mono_left nhdsWithin_le_nhds).comp hq
     · obtain ⟨a, b, ha, hb⟩ := exists_eq_none_eq_some_of_not_injective h
-      have hinv {o : Option L} {k : Fin 4} (hk : q k = o) : invFun q o = k :=
-        q.injective ((invFun_eq ⟨k, hk⟩).trans hk.symm)
       have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
       have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ := by
         intro k hk l hl hkl
@@ -324,7 +331,7 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
         obtain ⟨y, hy⟩ := Option.ne_none_iff_exists'.mp hl'
         simp only [hx, hy, Option.getD_some, p.injective.eq_iff] at hkl
         exact q.injective (hx.trans (hkl ▸ hy.symm))
-      simp only [markSectionFun, dite_eq_right h, hinv ha, hinv hb]
+      rw [markSectionFun_of_eq_none_of_eq_some ha hb]
       exact (tendsto_crossRatio_crossRatioOfPair hab (by simp [ha, hb]) hinj).comp hq
   refine mem_closure_of_tendsto hlim ?_
   filter_upwards [hev] with z hz
@@ -350,13 +357,8 @@ theorem markSection_apply_of_injective (i : L) (w : Moduli L) {q : Fin 4 ↪ Opt
 
 theorem markSection_apply_of_eq_none_of_eq_some (i : L) (w : Moduli L) {q : Fin 4 ↪ Option L}
     {a b : Fin 4} (ha : q a = none) (hb : q b = Option.some i) :
-    (markSection i w : (Fin 4 ↪ Option L) → OnePoint ℂ) q = crossRatioOfPair ℂ a b := by
-  have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
-  have h : ¬Injective fun k ↦ (q k).getD i := fun h ↦ hab (h (by simp [ha, hb]))
-  have hinv {o : Option L} {k : Fin 4} (hk : q k = o) : invFun q o = k :=
-    q.injective ((invFun_eq ⟨k, hk⟩).trans hk.symm)
-  rw [← hinv ha, ← hinv hb]
-  exact dite_eq_right h
+    (markSection i w : (Fin 4 ↪ Option L) → OnePoint ℂ) q = crossRatioOfPair ℂ a b :=
+  markSectionFun_of_eq_none_of_eq_some ha hb
 
 @[fun_prop]
 theorem continuous_markSection (i : L) : Continuous (markSection i) :=
