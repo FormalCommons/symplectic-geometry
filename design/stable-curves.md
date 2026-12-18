@@ -24,7 +24,7 @@ declarations are in the namespace `SymplecticGeometry.StableCurve`.
   of `PSL(2, ℂ)`.
 - $L$ is a finite type of labels, `[Fintype L] [DecidableEq L]`. The plan's
   $\overline{\mathcal M}_{0,N}$ is $L=$ `Fin N`; the curves of *Floer
-  trajectories*, with the marked points $x^-,x^+,z_1,\dots,z_r$, use
+  trajectories*, whose marks are the two ends and $r$ further points, use
   $L=$ `Fin 2 ⊕ Fin r`. Labels rather than $\{1,\dots,N\}$ make the maps
   that forget points maps along embeddings `e : L' ↪ L`, with no
   renumbering.
