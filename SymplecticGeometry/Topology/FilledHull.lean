@@ -23,9 +23,10 @@ for compact `K` (`IsCompact.isCompact_setOf_isCompact_closure_connectedComponent
 these two identifications this file adds what an exhaustion by such sets needs: every component of
 its complement has noncompact closure
 (`not_isCompact_closure_connectedComponentIn_compl_setOfPred_isCompact_closure`, from
-`TauCeti.isFilledIn_fillIn`), and for closed `K` it is closed, its part outside `K` is open, it
-lies in the interior of the set built from any `L` with `K ⊆ interior L`, and its frontier lies in
-that of `K`.
+`TauCeti.isFilledIn_fillIn`), and for closed `K` it is closed, its part outside `K` is open, and it
+lies in the interior of the set built from any `L` with `K ⊆ interior L`. That its frontier lies
+in that of `K` is Tau Ceti's `TauCeti.frontier_filledHull_subset_frontier`, through the second
+identification.
 
 For a function `h : X → ℝ` and a level `c`, `SymplecticGeometry.filledSublevel h c` is this set
 for the sublevel set `{x | h x ≤ c}`. For continuous `h` with compact sublevel sets these sets
@@ -47,7 +48,8 @@ These sets are the compact exhaustion along which proper rays are built in
 `SymplecticGeometry/Geometry/Manifold/ProperRay.lean`.
 
 Closedness, openness of the filled-in part and the frontier bound come from Tau Ceti's
-`IsClosed.isClosed_filledHull` and `IsClosed.isOpen_filledHull_sdiff`, through the bornology of
+`IsClosed.isClosed_filledHull`, `IsClosed.isOpen_filledHull_sdiff` and
+`TauCeti.frontier_filledHull_subset_frontier`, through the bornology of
 relatively compact sets, as in the proof of
 `IsCompact.isCompact_setOf_isCompact_closure_connectedComponentIn_compl`.
 
@@ -58,8 +60,7 @@ relatively compact sets, as in the proof of
   `not_isCompact_closure_connectedComponentIn_compl_setOfPred_isCompact_closure`,
   `IsClosed.isClosed_setOfPred_isCompact_closure_connectedComponentIn_compl`,
   `IsClosed.isOpen_setOfPred_isCompact_closure_connectedComponentIn_compl_sdiff`,
-  `IsClosed.setOfPred_isCompact_closure_connectedComponentIn_compl_subset_interior`,
-  `IsClosed.frontier_setOfPred_isCompact_closure_connectedComponentIn_compl_subset`.
+  `IsClosed.setOfPred_isCompact_closure_connectedComponentIn_compl_subset_interior`.
 * `IsClosed.exists_mem_Ico_image_Icc_subset_mem_frontier`: where a curve first leaves a closed
   set.
 * `SymplecticGeometry.isCompact_filledSublevel`, `SymplecticGeometry.filledSublevel_eq_empty`,
@@ -147,24 +148,6 @@ theorem IsClosed.setOfPred_isCompact_closure_connectedComponentIn_compl_subset_i
   · exact interior_mono hmono <|
       hK.isOpen_setOfPred_isCompact_closure_connectedComponentIn_compl_sdiff.subset_interior_iff.2
         sdiff_subset ⟨hx, hxK⟩
-
-/-- For a closed set `K`, the frontier of the set of points whose component in `Kᶜ` has compact
-closure lies in the frontier of `K`. -/
-theorem IsClosed.frontier_setOfPred_isCompact_closure_connectedComponentIn_compl_subset
-    (hK : IsClosed K) :
-    frontier {x | IsCompact (closure (connectedComponentIn Kᶜ x))} ⊆ frontier K := by
-  intro x hx
-  have hKH : K ⊆ {x | IsCompact (closure (connectedComponentIn Kᶜ x))} :=
-    fun _ ↦ TauCeti.isCompact_closure_connectedComponentIn_compl_of_mem
-  have hxH := hK.isClosed_setOfPred_isCompact_closure_connectedComponentIn_compl.frontier_subset hx
-  have hxK : x ∈ K := by
-    by_contra hxK
-    have hint : x ∈ interior ({x | IsCompact (closure (connectedComponentIn Kᶜ x))} \ K) := by
-      rw [hK.isOpen_setOfPred_isCompact_closure_connectedComponentIn_compl_sdiff.interior_eq]
-      exact ⟨hxH, hxK⟩
-    exact hx.2 (interior_mono sdiff_subset hint)
-  rw [hK.frontier_eq]
-  exact ⟨hxK, fun hint ↦ hx.2 (interior_mono hKH hint)⟩
 
 end Closed
 
@@ -291,9 +274,10 @@ theorem filledSublevel_subset_interior (hh : Continuous h) (hcc : c < c') :
 /-- The frontier of a filled sublevel set lies on the level set. -/
 theorem frontier_filledSublevel_subset (hh : Continuous h) :
     frontier (filledSublevel h c) ⊆ {x | h x = c} := by
-  rw [filledSublevel_def]
-  exact (IsClosed.frontier_setOfPred_isCompact_closure_connectedComponentIn_compl_subset
-    (isClosed_le hh continuous_const)).trans (frontier_le_subset_eq hh continuous_const)
+  let : Bornology X := .relativelyCompact X
+  rw [filledSublevel_def, setOfPred_isCompact_closure_connectedComponentIn_compl_eq_filledHull]
+  exact TauCeti.frontier_filledHull_subset_frontier.trans
+    (frontier_le_subset_eq hh continuous_const)
 
 /-- A preconnected set on which `h` never takes the value `c` lies in `filledSublevel h c` or
 misses it, since the frontier of that set lies on the level `c`. -/
