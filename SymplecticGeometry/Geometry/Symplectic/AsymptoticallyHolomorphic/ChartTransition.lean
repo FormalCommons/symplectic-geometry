@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Char
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Basic
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
 import SymplecticGeometry.Analysis.Real.Sqrt
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Koszul
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Christoffel.Transition
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Christoffel
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
@@ -150,7 +150,7 @@ for it, for `k ≥ k₀`:
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 open TauCeti Metric MulOpposite
 
 namespace SymplecticGeometry
@@ -862,8 +862,8 @@ theorem bijective_fderiv_chartTransition {k : ℕ} (hk : k₀ ≤ k) {x y : M} {
 with `J`, then for `k ≥ k₀` and `w` in the source of the transition `τ` from the chart centred at
 `y` to the chart centred at `x`, `D²τ(w) = Dτ(w) ∘ Γ_y(w) - Γ_x(τ w) ∘ (Dτ(w) × Dτ(w))`, where
 `Γ_y` and `Γ_x` are the Christoffel symbols of the second kind of the forms `g_{k,y}` and
-`g_{k,x}` read in the two charts. This is the Koszul formula
-`SymplecticGeometry.fderiv_fderiv_eq_sub_christoffelSecondKind`, for the map `τ` that carries
+`g_{k,x}` read in the two charts. This is Tau Ceti's
+`DifferentiableAt.fderiv_fderiv_eq_christoffelSecondKind_sub`, for the map `τ` that carries
 `g_{k,y}` to `g_{k,x}`; compatibility makes `g_{k,x}` symmetric. -/
 theorem fderiv_fderiv_chartTransition [I.Boundaryless] (hJ : σ.Compatible J) {k : ℕ}
     (hk : k₀ ≤ k) {x y : M} {w : StdSpace ι} (hw : w ∈ (D.chartTransition k x y).source) :
@@ -877,17 +877,19 @@ theorem fderiv_fderiv_chartTransition [I.Boundaryless] (hJ : σ.Compatible J) {k
   have hτx : D.chartTransition k x y w ∈ (D.chart k x).target := by
     rw [chartTransition_apply]
     exact (D.chart k x).map_source (D.mem_chartTransition_source_iff.1 hw).2
-  refine fderiv_fderiv_eq_sub_christoffelSecondKind (D.chartTransition k x y).open_source
-    D.contDiffOn_chartTransition (fun w' hw' u v ↦ ?_) hw
-    (D.bijective_fderiv_chartTransition hk hw).2
+  have hmetric : ∀ᶠ w' in 𝓝 w, ∀ u v, D.associatedBilinFormInChart k y w' u v =
+      D.associatedBilinFormInChart k x (D.chartTransition k x y w')
+        (fderiv ℝ (D.chartTransition k x y) w' u) (fderiv ℝ (D.chartTransition k x y) w' v) := by
+    filter_upwards [(D.chartTransition k x y).open_source.mem_nhds hw] with w' hw' u v
+    exact (DFunLike.congr_fun (DFunLike.congr_fun
+      (D.associatedBilinFormInChart_chartTransition_bilinearComp hk hw') u) v).symm
+  refine ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_
+  simpa using DifferentiableAt.fderiv_fderiv_eq_christoffelSecondKind_sub
+    ((D.contDiffAt_associatedBilinFormInChart hτx).differentiableAt (by simp))
     (ContinuousLinearMap.isInvertible_iff_nondegenerate_toBilinForm.1
       (D.isInvertible_associatedBilinFormInChart hwy))
-    ((D.contDiffAt_associatedBilinFormInChart hτx).differentiableAt (by simp)) ?_
-  · exact DFunLike.congr_fun (DFunLike.congr_fun
-      (D.associatedBilinFormInChart_chartTransition_bilinearComp hk hw') u) v
-  · filter_upwards [(D.chart k x).open_target.mem_nhds hτx] with w' hw'
-    exact ContinuousLinearMap.isSymm_toBilinForm_iff.2
-      (D.associatedBilinFormInChart_apply_swap hJ hk x hw')
+    (D.associatedBilinFormInChart_apply_swap hJ hk x hτx) (D.contDiffAt_chartTransition hw)
+    (D.bijective_fderiv_chartTransition hk hw).2 hmetric u v
 
 /-- The right side of the Koszul formula for the transitions, as a function of the Christoffel
 symbols `G` and `G'` of the source and target forms and of the derivative `L`:
