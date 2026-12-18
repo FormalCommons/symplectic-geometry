@@ -156,8 +156,6 @@ theorem IsComplexifiedAction.exists_mem_nonzeroPeriods_tendsto_sliceRepresentati
     (MulAction.isClosed_ambientConnectedComponentOfOne_stabilizer
       (ContMDiffSMul.contMDiff_smul_const (I := I) (I' := I') (n := ∞) (G := G) x).continuous)
     (Subgroup.ambientConnectedComponentOfOne_le _))
-  have : ConnectedSpace H₀ := isConnected_iff_connectedSpace.1
-    ⟨⟨1, one_mem _⟩, Subgroup.isPreconnected_ambientConnectedComponentOfOne _⟩
   let w := (b.repr v).ofLp
   have hw : w ≠ 0 := by simpa [w] using hv
   have hcoord (g : Gc₀) :
