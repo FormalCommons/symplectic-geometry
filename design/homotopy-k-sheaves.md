@@ -45,8 +45,8 @@ and repeats none of it.
   plan's (`034B1`). Global sections compute the hypercohomology of a
   K-presheaf with the first two homotopy axioms
   (`TopCat.KPresheaf.isIso_compactCoverCechHypercohomologyAugmentation`,
-  Pardon A.4.14), and a map of bounded-below K-presheaves that is a
-  quasi-isomorphism on stalks induces isomorphisms on it
+  Pardon A.4.14), and it is unchanged by a map of bounded-below
+  K-presheaves whose stalk maps are all quasi-isomorphisms
   (`TopCat.KPresheaf.isIso_compactCoverCechHypercohomology_map_of_forall_quasiIso_app_singleton`,
   Pardon A.4.18).
 - **Čech cohomology of sheaves.** For a presheaf `P` on a compact
@@ -221,8 +221,8 @@ The product of homotopy colimits (Pardon, Definition A.7.5), in
   flag `σ` of `S` with `p + 1` vertices and a flag `τ` of `T` with
   `q + 1` vertices, the signed sum over the `(p, q)`-shuffles of the
   staircase flags of `S × T` from `(s₀, t₀)` to `(sₚ, t_q)`, each with
-  the identity of `A[s₀, sₚ] ⊗ B[t₀, t_q]`. These are the simplices of the
-  standard subdivision of the product of the two nerves, as in Pardon.
+  the identity of `A[s₀, sₚ] ⊗ B[t₀, t_q]`. The staircase flags are the
+  simplices into which Pardon subdivides a product of two simplices.
   Shuffles are Tau Ceti's (`GroupTheory/Perm/Shuffle.lean`) if they fit,
   and the sign is that of the Eilenberg–Zilber shuffle map.
   - `ι_hocolimTensor`: its value on a summand;
@@ -356,8 +356,8 @@ by its definition, so this is the plan's statement.
 
 ### `AlgebraicTopology/Singular/LocalHomology/RelativeCone.lean`
 
-The K-presheaf of the duality and its purity. `M` is a topological
-manifold of dimension `n + 1` with boundary, `[ChartedSpace (EuclideanHalfSpace (n + 1)) M]`,
+The K-presheaf of the duality and its purity. `M` is an
+`(n + 1)`-dimensional topological manifold with boundary, `[ChartedSpace (EuclideanHalfSpace (n + 1)) M]`,
 `[T2Space M]`, with boundary `(𝓡∂ (n + 1)).boundary M` and interior
 `(𝓡∂ (n + 1)).interior M` (Mathlib), and Tau Ceti's charted space on the
 boundary (`TauCeti.halfSpaceBoundaryChartedSpace`). No second
@@ -420,8 +420,7 @@ Pardon's Lemma A.6.4.
   the plan, on `X`) is isomorphic to
   `(compactCoverCechCohomology (OnePoint X) _ k).obj` of the K-presheaf
   of `f_! i^* j_! j^* 𝔬_M`: the plan's `Ȟ^k_c(X; i^* j_! j^* 𝔬_M)`, which
-  `034B1` defines as Čech cohomology of the one-point compactification
-  with the extension by zero. By `IsPure.homologyIsoCompactCoverCechCohomology`
+  `034B1` defines on `OnePoint X`, with coefficients extended by zero. By `IsPure.homologyIsoCompactCoverCechCohomology`
   and `relativeConeHomologyZeroIso`. In negative degrees the left side
   vanishes (`IsPure.exactAt_of_neg`).
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology (k : ℕ)`:
