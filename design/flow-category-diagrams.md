@@ -11,8 +11,8 @@ milestones are:
 | *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | `FlowCategoryDiagram.ImplicitAtlas`, `FlowCategoryDiagram.ImplicitAtlas.CoherentOrientation` | `ImplicitAtlas.lean`, `Orientation.lean` |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | `FlowCategoryDiagram.resolution`, `FlowCategoryDiagram.resolutionπ` | `Resolution.lean` |
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | `FlowCategoryDiagram.resolutionπ_isTrivialFibration` | `Extension.lean` |
-| *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | `FlowCategoryDiagram.homology`, `FlowCategoryDiagram.existsUnique_homology` | `Homology.lean` |
-| *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | `FlowCategoryDiagram.homology_eq_count` | `Transverse.lean` |
+| *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | `FlowCategoryDiagram.homology`, `FlowCategoryDiagram.homologyDescent`, `FlowCategoryDiagram.homologyDescent.uniqueIso` | `Homology.lean` |
+| *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | `FlowCategoryDiagram.homologyDescentIsoCount` | `Transverse.lean` |
 
 All names are in the namespace `SymplecticGeometry` unless written with
 another one. Paths of new files are under `SymplecticGeometry/`; Tau Ceti
@@ -192,14 +192,28 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    the identity on the base spaces. The local model near a stratum is a
    field: the stratification of each thickening over the regular locus is
    locally that of $[0,\infty)^G\times\mathbb R^N$, stated through
-   `TauCeti.isCellLike_support_pi_nnreal`.
+   `TauCeti.isCellLike_support_pi_nnreal`. Tau Ceti's
+   `CellLikeStratification` carries no orientation lines, so each atlas
+   also carries the orientation data of *Stratified virtual complexes*
+   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`,
+   `Topology/ImplicitAtlas/CellLike/Orientation.lean`), and a field asks
+   that its lines and coboundaries be those of the model, as the plan and
+   [Pardon2016, Definition 7.2.4] ask. For $\mathfrak s'\preceq\mathfrak s$,
+   the line attached to $\mathfrak s'$ is that of $\mathbb R^G$, the space
+   normal to the face of the model, and the normal isomorphisms
+   (`normalIso`) are read through the local charts. This fixes the boundary orientation $d\omega$ of
+   `Orientation.lean`.
 7. **Coherent orientations use the orientation sheaf of part 68.** The
    orientation $\omega(\sigma,p,q)$ is a global section of the virtual
    orientation sheaf of *Virtual fundamental class*
-   (`Topology/ImplicitAtlas/OrientationSheaf.lean`), and the boundary
-   orientation $d\omega$ and the identifications of orientation sheaves
-   along product and face maps come from there and from the product of
-   orientation sheaves that part provides; the two sign laws of the plan
+   (`Topology/ImplicitAtlas/OrientationSheaf.lean`). The boundary
+   orientation $d\omega$ is the image of $\omega$ under the boundary map
+   of part 68's `virtualOrientationSheaf_shortExact`, with the normal lines
+   of the strata given by the orientation data of Decision 6
+   (`CellLikeStratification.Orientation.boundary` of *Stratified virtual
+   complexes*). The identifications of orientation sheaves along product
+   and face maps come from part 68 and from the product of orientation
+   sheaves; the two sign laws of the plan
    are the fields, with the signs $(-1)^{k+\operatorname{gr}p}$ as written.
    The file `Orientation.lean` holds them, separate from the atlases, so
    that the atlases do not wait for part 68.
@@ -207,40 +221,47 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    poset of pairs $\mathfrak s\preceq\mathfrak t$ is finite, and the
    augmented complex is the $\mathbb Z$-graded flag total of *Homotopy
    K-sheaves* of the interval diagram whose vertex $(\mathfrak s,\mathfrak t)$
-   is Tau Ceti's virtual complex of $X^{\le\mathfrak s}$ for the finite set
+   is the virtual complex of $X^{\le\mathfrak s}$, built as Tau Ceti's
+   with the chains of Decision 9, for the finite set
    of indices of $\mathcal B^{\ge\mathfrak t}$, shifted by
    $\operatorname{codim}\mathfrak s$. Its structure maps are the
    pushforwards along inclusions of strata and the enlargement maps by the
-   fixed cycles $[E_\alpha]$. Tau Ceti has no enlargement map: its
-   `obstructionComplex` file leaves the compatibility of $[E_B]$ with the
-   product by $[E_{B'\setminus B}]$ open. The part adds it, as the chain
-   map $C^\bullet_{\rm vir}(X;B)\to C^\bullet_{\rm vir}(X;B')$ of
-   [Pardon2016, §4.2], the product with a cycle of
-   $C_\bullet(E;B'\setminus B)$ representing the canonical generator, in
-   `Topology/ImplicitAtlas/VirtualComplex/Enlarge.lean`, with Tau Ceti's
-   names and conventions, unless *Virtual fundamental class* has added it
-   first, in which case this part uses that one.
-9. **Chain models are a parameter of the resolution.** The localization in
-   homology of *Circle actions on implicit atlases* replaces singular chains
-   by other chain models chosen triple by triple [Pardon2016, §8.7, where
-   they are built by induction on triples], and the resolution must record
-   that choice in its simplices, so that it is not rebuilt. The augmented complexes are
-   therefore built from a structure `ChainModel X 𝒜`, a flow module of
-   chain functors with the comparison to singular chains that the
-   constructions need: for each triple a functor from pairs of spaces over
-   the thickenings to complexes, natural in the triple through the product
-   and face maps, with a natural quasi-isomorphism to Tau Ceti's singular
-   chains. The simplices of the resolution carry a field `model` of the
-   type `ChainModelChoice` that a `ChainModelSystem` gives over each
-   simplex, with its pullback along faces and an extension property over
-   $\partial\Delta^n\subset\Delta^n$. This part supplies the trivial
-   system `ChainModelSystem.singular`, with one choice, singular chains,
-   for which the resolution is literally the plan's; *Circle actions on
-   implicit atlases* supplies the equivariant one and proves that its
-   homology groups agree with those of the singular system. The plan's
-   milestones `9YXA1`, `YD5ZR`, `N2992` and `YFXCD` are stated for
-   `ChainModelSystem.singular`; `YD5ZR` is proved for every system with the
-   extension property.
+   fixed cycles $[E_\alpha]$. Tau Ceti has no enlargement map. *Virtual
+   fundamental class* plans it, as `virtualComplexEnlarge` in
+   `Topology/ImplicitAtlas/VirtualComplex/Enlarge.lean`: the map
+   $C^\bullet_{\rm vir}(X;B)\otimes C_{-\bullet}(E;B'\setminus B)\to
+   C^\bullet_{\rm vir}(X;B')$ of [Pardon2016, (4.2.14)]. This part
+   defines no enlargement of its own. `Augmented.lean` writes the map by
+   the fixed cycles as the composite of `virtualComplexEnlarge` with the
+   product of the cycles $[E_\alpha]$ for $\alpha\in B'\setminus B$. The
+   vertex complexes use the chains of Decision 9. On these chains Pardon
+   forms the product with $[E_\alpha]$ by the same Eilenberg–Zilber
+   subdivision at the index $\alpha$ [Pardon2016, §8.7.4], so
+   `virtualComplexEnlarge` has to apply to them as well.
+9. **The chain models are part 71's, and each simplex carries one.** This
+   is Decision 3 of the design of *Circle actions on implicit atlases*
+   (`design/circle-implicit-atlases.md`, #17359). A simplex of the
+   resolution over $f\colon\Delta^n\to Z$ has a field `model`, a
+   `FlowChainModel (X.pullback f)` of part 71
+   (`AlgebraicTopology/FlowCategory/ChainModel.lean`): flow modules of
+   MF-sets $\mathcal Y$ and of $S^1$-MF-sets $\mathcal Y_{S^1}$ with a map
+   $\mathcal Y_{S^1}\to\mathcal Y$, saturated, and with injective maps from
+   the boundary colimits [Pardon2016, §8.7.4]. The augmented complexes of
+   the simplex use part 71's chains of a triple in place of singular
+   chains from the start. These chains are generated by maps from a cell
+   of $\mathcal Y(\sigma,p,q)$ times simplices indexed by the atlas indices
+   over the triple. The cycles $[E_\alpha]$ stay singular. The vertex
+   complexes are built as Tau Ceti builds its virtual complexes, with this
+   chain functor in place of `TopPair.diagonalChainAction`, and go into
+   the same `TauCeti.IntervalDiagram.total`. In the extension, the step
+   that chooses the model is part 71's `FlowChainModel.exists_extension`
+   [Pardon2016, Proposition 8.7.11]. The milestones `9YXA1`, `YD5ZR`,
+   `N2992` and `YFXCD` are stated for this resolution, which is Pardon's
+   of §8.7.5. So the resolution is built once, and $\mathbb H(\mathcal X)$
+   is the group that part 71's localization compares. This part does not
+   build the resolution of §7 with singular chains, and plans no
+   comparison with it; Pardon leaves that comparison open (the remark
+   at the end of §8.7.5), and `ERRATA.md` records the difference.
 10. **Cofibrant replacement is built by well-founded induction.** The
     order on triples in which a triple precedes those whose strata contain
     it as a factor is well-founded (`FlowCategoryDiagram.wellFounded_factorLT`,
@@ -269,9 +290,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
     defines it coefficientwise by convolution and proves that it agrees
     with Tau Ceti's on finitely many orbits
     (`novikovCompletion.smul_eq_module_smul`).
-12. **The homology groups are a map into the nerve of $H^0$.** The plan's
-    "functorial assignment" with the three listed properties is a map of
-    simplicial sets $Z\to N(H^0(\mathrm{Ch}_{R[[H]]}))$, the nerve
+12. **The homology groups are a descent, unique up to unique
+    isomorphism.** The plan's assignment is a map of simplicial sets $Z\to N(H^0(\mathrm{Ch}_{R[[H]]}))$, the nerve
     `CategoryTheory.nerve` of `TauCeti.DGHomotopyCategory` of right DG
     modules over the Novikov ring: vertices are objects, edges morphisms,
     2-simplices commuting triangles, and degenerate edges identities. The
@@ -281,9 +301,18 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
     one map $f_\sigma$ per simplex: the coherence of a
     `TauCeti.DGNerve.Simplex` at vertices $i<j$ and a set $S$ between them
     is the map $f$ of the face on $\{i\}\cup S\cup\{j\}$, up to the Koszul
-    sign of Tau Ceti's order of composition. Uniqueness is
-    equality of maps of simplicial sets, which is the plan's "unique up to
-    unique isomorphism" in its strictest form: `existsUnique_homology`.
+    sign of Tau Ceti's order of composition. Each vertex of the resolution
+    over $z$ carries its own differential on $R[[\mathcal P_z]]$. Two lifts
+    of $z$ therefore give objects that are only isomorphic in $H^0$, and no
+    map $Z\to N(H^0)$ composes with $\pi$ to $\tilde{\mathbb H}$ on the
+    nose. Uniqueness is therefore Pardon's [Pardon2016, Lemma 7.7.5]. A
+    *descent* of $\tilde{\mathbb H}$ is a map $\mathbb H\colon Z\to N(H^0)$
+    together with an isomorphism $\tilde{\mathbb H}(v)\cong\mathbb H(\pi v)$
+    at each vertex $v$ of the resolution, compatible with its edges. A
+    descent exists, and between any two there is exactly one isomorphism of
+    descents. The library's descent is $\tilde{\mathbb H}\circ s$ for a
+    section $s$ of $\pi$, so the object at $z$ has underlying graded module
+    $R[[\mathcal P_z]]$, as the plan asks.
 
 ## Files
 
@@ -294,13 +323,12 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
-| `Topology/ImplicitAtlas/VirtualComplex/Enlarge.lean` | the enlargement map by a fixed cycle (Decision 8) | 300 lines |
-| `Augmented.lean` | chain models, augmented complexes, their flow module structure, $s_*$ | 700 lines |
+| `Augmented.lean` | vertex complexes with model chains, enlargement by fixed cycles, augmented complexes, their flow module structure, $s_*$ | 700 lines |
 | `Cofibrant.lean` | cofibrant flow modules, the replacement $Q$, lifting lemmas | 500 lines |
-| `Resolution.lean` | systems of chains, chain model systems, the resolution | 450 lines |
+| `Resolution.lean` | systems of chains, the resolution | 450 lines |
 | `Extension.lean` | the resolution is a trivial fibration | 700 lines |
 | `Novikov.lean` | the Novikov completion of a graded set, and of a group | 450 lines |
-| `Homology.lean` | the diagram on the resolution, descent, the homology groups and their properties | 700 lines |
+| `Homology.lean` | the diagram on the resolution, descents, the homology groups and their properties | 700 lines |
 | `Transverse.lean` | the count when every flow space is regular | 450 lines |
 
 ## Definitions and their API
@@ -385,9 +413,12 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `Abar : Triple P → Type w`, groups, obstruction spaces and thickenings as
   Tau Ceti's atlases ask, for every `t` and `s` a
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` on
-  `stratum ⁻¹' Set.Iic s` as in Decision 6, the local model, and the three
-  compatibilities as isomorphisms with subatlases and products. Milestone
-  `3CR0Y`, the atlases.
+  `stratum ⁻¹' Set.Iic s` as in Decision 6, the local model, the
+  orientation data `CellLikeStratification.Orientation` of each atlas with
+  the field `orientation_model` (its lines and normal isomorphisms are
+  those of $[0,\infty)^G\times\mathbb R^N$ through the local charts), and
+  the three compatibilities as isomorphisms with subatlases and products.
+  Milestone `3CR0Y`, the atlases.
 - `ImplicitAtlas.IsEquivariant`: a lift of the action of `H` to the index
   sets and atlases, compatible with the identifications.
 - `ImplicitAtlas.pullback`, and `ImplicitAtlas.restrict` to a family of
@@ -410,21 +441,14 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   which [Pardon2016, Definition 7.2.6] checks and which the construction of
   $\lambda$ uses.
 
-### `Topology/ImplicitAtlas/VirtualComplex/Enlarge.lean`
-
-- `TauCeti.ImplicitAtlas.Core.virtualComplexEnlarge 𝒜 c hBB'` for `B ⊆ B'`
-  and a cycle `c` of `obstructionComplex ρ k (B' \ B)` in degree zero: the
-  map of K-presheaves $C^\bullet_{\rm vir}(\cdot;B)\to C^\bullet_{\rm vir}(\cdot;B')$,
-  with `virtualComplexEnlarge_trans` (for $B\subseteq B'\subseteq B''$
-  and the product cycle), `quasiIso_virtualComplexEnlarge` when `c`
-  represents `obstructionComplexGenerator`, and
-  `globalTrace_comp_virtualComplexEnlarge` (the trace of the enlargement is
-  the trace times `c`). This is Tau Ceti's subject; the file is written to
-  move there unchanged.
-
 ### `Augmented.lean`
 
-- `structure ChainModel X 𝒜` (Decision 9) and `ChainModel.singular`.
+- The vertex complexes of Decision 8 for a `FlowChainModel` `M` of part 71:
+  Tau Ceti's virtual complexes with the chains of `M` in place of singular
+  chains (Decision 9), and the map by fixed cycles
+  `virtualComplexEnlargeBy`, the composite of part 68's
+  `virtualComplexEnlarge` with the product of the cycles `E α`, with
+  `virtualComplexEnlargeBy_trans` for $B\subseteq B'\subseteq B''$.
 - `augmentedVirtualComplex 𝒜 B E M t`, `augmentedBoundaryComplex` and
   `augmentedObstructionComplex`, for finite index sets `B`, fixed cycles
   `E` and a chain model `M`: the flag totals of Decision 8; their
@@ -458,19 +482,17 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   parity condition, and `dλ = μ` with `systemOfChains.μ` the plan's sum;
   `SystemOfChains.map` along a map of flow modules, and `μ_eq` on the
   triples where the sum has finitely many terms.
-- `structure ChainModelSystem X 𝒜`: the choices over each simplex
-  $f\colon\Delta^n\to Z$, their pullback along faces, the chain model each
-  gives, and the extension property; `ChainModelSystem.singular`.
-- `structure ResolutionSimplex X 𝒜 ω S f`: for `f : stdSimplex n ⟶ Z`, the
+- `structure ResolutionSimplex X 𝒜 ω f`: for `f : stdSimplex n ⟶ Z`, the
   data of the plan: finite sub-index-sets `B` forming a subatlas, the
-  cycles `E`, a chain model choice `model`, the system `λ` with the class
+  cycles `E`, the chain model `model : FlowChainModel (X.pullback f)` of
+  Decision 9, the system `λ` with the class
   of $(\mu,\lambda)$ equal to $\omega$, the system `λ̃` lifting $s_*\lambda$,
   and the map `ε` to the unit flow module $R_0$ sending the generator to
   $1$, all $H$-invariant.
-- `FlowCategoryDiagram.resolution X 𝒜 ω S : SemiSSet`, whose $n$-simplices
+- `FlowCategoryDiagram.resolution X 𝒜 ω : SemiSSet`, whose $n$-simplices
   are the pairs of `f` and a `ResolutionSimplex`, with faces by
-  restriction, and `resolutionπ`. Milestone `9YXA1` (with
-  `S := ChainModelSystem.singular`).
+  restriction, and `resolutionπ`. Milestone `9YXA1`, for Pardon's
+  resolution of §8.7.5 (Decision 9).
 - `resolution_pullback`: the resolution commutes with pullback, as a
   pullback square of semisimplicial sets.
 
@@ -482,9 +504,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   on the boundary is $d\omega$, from the purity results of *Virtual
   fundamental class* and *Stratified virtual complexes*), of `λ̃` (the
   surjective quasi-isomorphism `π` of the replacement), and of the chain
-  model (the extension property of `S`).
-- `FlowCategoryDiagram.resolutionπ_isTrivialFibration`, for every chain
-  model system with the extension property, and
+  model (part 71's `FlowChainModel.exists_extension`).
+- `FlowCategoryDiagram.resolutionπ_isTrivialFibration` and
   `exists_section_resolutionπ`. Milestone `YD5ZR`.
 
 ### `Novikov.lean`
@@ -512,21 +533,37 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `novikovCompletion R gr a` on `P z` and $f_\sigma$ the plan's formula; the
   well-definedness of the sum (`finite_lt_action`) and the identity of
   [Pardon2016, Definition 7.7.3].
-- `resolutionDiagram_degenerate`: degenerate edges give the identity up to
-  homotopy, under the plan's two hypotheses on vertices [Pardon2016,
-  Proposition 7.7.4].
-- `SemiSSet.IsTrivialFibration.descend`: a map from the total space of a
-  trivial fibration of a simplicial set to the nerve of a category that
-  sends degenerate edges to identities descends uniquely [Pardon2016,
-  Lemma 7.7.5].
-- `FlowCategoryDiagram.homology X 𝒜 ω : Z ⟶ nerve (TauCeti.DGHomotopyCategory _)`
-  for a simplicial set `Z` and a diagram over `SSet.toSemiSSet.obj Z`,
-  under the plan's hypotheses; `homology_comp_resolutionπ` and
-  `existsUnique_homology` (the unique map whose composite with
-  `resolutionπ` is the class of `resolutionDiagram`). Milestone `N2992`,
-  the theorem.
-- `homology_subatlas`, `homology_shrink` and `homology_baseChange`: the
-  plan's last sentence [Pardon2016, Lemmas 7.8.1–7.8.3].
+- `resolutionDiagramH0`: its composite with the map from
+  `TauCeti.dgNerve` to the nerve of its homotopy category, read through
+  `TauCeti.dgNerve.homotopyCategoryEquiv`; a map of semisimplicial sets
+  into `nerve (TauCeti.DGHomotopyCategory _)`.
+- `resolutionDiagram_degenerate`: for an edge of the resolution whose two
+  endpoints are the same vertex and which lies over a degenerate edge of
+  `Z`, `resolutionDiagramH0` gives the identity, under the plan's two
+  hypotheses on vertices [Pardon2016, Proposition 7.7.4].
+- `SemiSSet.IsTrivialFibration.Descent p F`, for a trivial fibration
+  `p : Z̃ ⟶ SSet.toSemiSSet.obj Z` and a map `F` of semisimplicial sets from
+  `Z̃` to the nerve of a category `C`: a map `G : Z ⟶ nerve C` of simplicial
+  sets with isomorphisms `iso v : F.obj v ≅ G.obj (p v)` at the vertices,
+  compatible with every edge of `Z̃`. Its isomorphisms `Descent.Iso`: an
+  isomorphism of the maps `G` (isomorphisms at the vertices of `Z`
+  compatible with its edges) that commutes with the `iso`.
+  `IsTrivialFibration.descent`: if `F` sends to identities the edges whose
+  endpoints agree and which lie over degenerate edges of `Z`, a descent
+  exists, built as `F` composed with a section, and
+  `Descent.uniqueIso`: between two descents there is exactly one
+  isomorphism [Pardon2016, Lemma 7.7.5].
+- `FlowCategoryDiagram.homologyDescent X 𝒜 ω`, the descent of
+  `resolutionDiagramH0` along `resolutionπ`, for a simplicial set `Z` and a
+  diagram over `SSet.toSemiSSet.obj Z`, under the plan's hypotheses, and
+  `FlowCategoryDiagram.homology X 𝒜 ω : Z ⟶ nerve (TauCeti.DGHomotopyCategory _)`,
+  its map; `homology_obj`: the underlying graded module at `z` is
+  `novikovCompletion R gr a` on `P z`. With `homologyDescent.uniqueIso`,
+  every descent has exactly one isomorphism to `homologyDescent`.
+  Milestone `N2992`, the theorem.
+- `homology_subatlas`, `homology_shrink` and `homology_baseChange`:
+  canonical isomorphisms of descents, the plan's last sentence
+  [Pardon2016, Lemmas 7.8.1–7.8.3].
 
 ### `Transverse.lean`
 
@@ -536,17 +573,27 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   with dimension $\operatorname{gr}q-\operatorname{gr}p+n-1-\operatorname{codim}$,
   locally homeomorphic to $[0,\infty)^G\times\mathbb R^N$. Milestone
   `YFXCD`, the first conclusion.
-- `FlowCategoryDiagram.countDiagram`: the map of simplicial sets into the
-  differential graded nerve given by the signed counts of the
+- `FlowCategoryDiagram.countDiagram`: the map of semisimplicial sets from
+  `SSet.toSemiSSet.obj Z` into the underlying semisimplicial set of the
+  differential graded nerve, given by the signed counts of the
   zero-dimensional spaces, each point counted with the pairing of $\omega$
   and the fundamental class of the finite set (part 68's virtual class of a
   regular atlas of dimension zero, which for a finite set is the sum of
   its local orientations, Tau Ceti's
   `HomologicalOrientation.fundamentalClassOn_eq_sum_localOrientationAlong`).
-- `FlowCategoryDiagram.homology_eq_count`: the homology groups are the
-  class of `countDiagram`. Milestone `YFXCD`, the second conclusion. The
-  proof is Pardon's: the coefficients of $\tilde\lambda$ on
-  zero-dimensional triples are the counts [Pardon2016, Proposition 7.8.4].
+  It is not a map of simplicial sets: nothing in the hypotheses makes
+  $f_\sigma$ vanish on the degenerate simplices of dimension at least two
+  other than the $z^i$, as `ERRATA.md` records.
+- `FlowCategoryDiagram.countHomology : Z ⟶ nerve (TauCeti.DGHomotopyCategory _)`:
+  `countDiagram` read in $H^0$. It sends degenerate edges to identities by
+  the two hypotheses on vertices, and so it is a map of simplicial sets.
+- `FlowCategoryDiagram.homologyDescentIsoCount`: `countHomology`, with the
+  identity of $R[[\mathcal P_z]]$ at each vertex, is a descent of
+  `resolutionDiagramH0`, and `homologyDescent` is canonically isomorphic to
+  it. Milestone `YFXCD`, the second conclusion. The proof is Pardon's: the
+  coefficients of $\tilde\lambda$ on zero-dimensional triples are the
+  counts, so `resolutionDiagram` is `countDiagram` composed with
+  `resolutionπ` [Pardon2016, Proposition 7.8.4].
 
 ## Main results and their sources
 
@@ -556,10 +603,14 @@ Definitions 7.1.1–7.1.4, 7.1.6, 7.1.7 and 7.2.1 for `21FF4`; Definitions
 7.2.4 and 7.2.6 for `3CR0Y`; Definitions 7.3.1–7.3.3, 7.4.1, 7.4.2, 7.4.5,
 7.5.1 and 7.5.3 for `9YXA1`; Proposition 7.5.5 for `YD5ZR`; Definitions
 7.7.2, 7.7.3 and 7.7.6, Proposition 7.7.4, Lemma 7.7.5 and Lemmas
-7.8.1–7.8.3 for `N2992`; and Proposition 7.8.4 for `YFXCD`. The design
-states each as the plan does. The plan takes $\varepsilon$ over $R_0$ where
-Pardon takes it over $\mathbb Z$, and notes it itself; no other difference
-arises in the design.
+7.8.1–7.8.3 for `N2992`; and Proposition 7.8.4 for `YFXCD`; and §8.7.4–8.7.5
+for the chain models of Decision 9. The plan takes $\varepsilon$ over $R_0$
+where Pardon takes it over $\mathbb Z$, and notes it itself. `ERRATA.md`
+records the two other differences: the milestones are stated for the
+resolution with part 71's chain models (Decision 9), and the count of
+`YFXCD` is a map of semisimplicial sets into the differential graded
+nerve, compared with $\mathbb H(\mathcal X)$ in $H^0$, where Pardon's
+Proposition 7.8.4 calls it a diagram of simplicial sets.
 
 ## What it uses
 
@@ -570,7 +621,12 @@ arises in the design.
   fundamental class*) for `Orientation.lean`, `Extension.lean` and
   `Transverse.lean`; the stratified virtual complexes and their
   quasi-isomorphism to the top strata (*Stratified virtual complexes*) for
-  `Extension.lean`.
+  `Extension.lean`, and its orientation data of cell-like stratified atlases
+  for `ImplicitAtlas.lean`; the enlargement map `virtualComplexEnlarge`
+  (*Virtual fundamental class*) for `Augmented.lean`; the chain models
+  `FlowChainModel` and their chains (*Circle actions on implicit atlases*,
+  `AlgebraicTopology/FlowCategory/ChainModel.lean`) for `Augmented.lean`,
+  `Resolution.lean` and `Extension.lean`.
 - From Tau Ceti: the declarations named in *What exists* above.
 - From Mathlib: `SemiSimplexCategory`, `SSet`, `CategoryTheory.nerve`,
   `CompHaus`, `CochainComplex.mappingCone`, `Module.Projective`,
@@ -584,30 +640,30 @@ Each is a few hundred lines; each is blocked by the issues it names.
    No blockers.
 2. **Flow modules and strata.** `Module.lean`. Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
-4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3.
+4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
+   and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4 and by
    `OrientationSheaf.lean` of *Virtual fundamental class*.
-6. **The enlargement map.** `Topology/ImplicitAtlas/VirtualComplex/Enlarge.lean`.
-   No blockers; dropped if *Virtual fundamental class* adds it.
-7. **Augmented complexes.** `Augmented.lean`. Blocked by 4, 6, the design
-   of *Circle actions on implicit atlases* (#17337, for the interface of
-   `ChainModel`), and `IntervalDiagram/Cochain.lean` and `Product.lean` of
-   *Homotopy K-sheaves*.
-8. **Cofibrant replacement.** `Cofibrant.lean`. Blocked by 2.
-9. **The resolution.** `Resolution.lean`. Blocked by 5, 7 and 8, and by the
-   design of *Circle actions on implicit atlases* (#17337), so that the
-   chain model systems agree with that part before the resolution is built.
-10. **The resolution is a trivial fibration.** `Extension.lean`. Blocked by
-    9, by `VirtualCohomology.lean` of *Virtual fundamental class* and by
-    *Stratified virtual complexes*. If it exceeds a few hundred lines, the
-    step that chooses $\lambda$ becomes an issue of its own.
-11. **The finitely-graded Novikov ring and completion.** `Novikov.lean`.
+6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by
+   `VirtualComplex/Enlarge.lean` of *Virtual fundamental class*, by
+   `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
+   implicit atlases*, and by `IntervalDiagram/Cochain.lean` and
+   `Product.lean` of *Homotopy K-sheaves*.
+7. **Cofibrant replacement.** `Cofibrant.lean`. Blocked by 2.
+8. **The resolution.** `Resolution.lean`. Blocked by 5, 6 and 7, and by
+   `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
+   implicit atlases*.
+9. **The resolution is a trivial fibration.** `Extension.lean`. Blocked by
+   8, by `VirtualCohomology.lean` of *Virtual fundamental class* and by
+   *Stratified virtual complexes*. If it exceeds a few hundred lines, the
+   step that chooses $\lambda$ becomes an issue of its own.
+10. **The finitely-graded Novikov ring and completion.** `Novikov.lean`.
     No blockers.
-12. **Homology groups.** `Homology.lean`. Blocked by 10 and 11.
-13. **Transverse flow spaces.** `Transverse.lean`. Blocked by 12 and by
+11. **Homology groups.** `Homology.lean`. Blocked by 9 and 10.
+12. **Transverse flow spaces.** `Transverse.lean`. Blocked by 11 and by
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
 
-Issues 1, 6, 8 (after 2) and 11 can start at once.
+Issues 1 and 10 can start at once, and 7 once 2 is done.
 
 ## References
 

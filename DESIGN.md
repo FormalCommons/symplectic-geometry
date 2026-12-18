@@ -4295,11 +4295,11 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `Transverse.lean` (the count when every flow space is regular).
 - **Builds on:** *Homotopy K-sheaves* (the homotopy colimit and its
   product), *Virtual fundamental class*, *Stratified virtual complexes*.
-  `Basic.lean` can start at once. Mathlib and Tau Ceti have simplicial sets,
+  `Novikov.lean` can start at once. Mathlib and Tau Ceti have simplicial sets,
   trivial Kan fibrations (Tau Ceti's
   `AlgebraicTopology/SimplicialSet/KanComplex/TrivialFibration.lean`) and
   Tau Ceti's Novikov series (`RingTheory/NovikovSeries/`), which
-  `Homology.lean` compares with the completion $R[[T]]$ before it defines
+  `Novikov.lean` compares with the completion $R[[T]]$ before it defines
   anything new.
 - **Milestones:** *Flow category diagram*, *Implicit atlas on a flow
   category diagram*, *Coherent choices of virtual cycles: the resolution*,
@@ -4496,7 +4496,7 @@ behind.
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
 | 3 | *Coupling forms* | *Symplectic fibrations*, *Parallel transport*, *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`), *Compatible symplectic forms* (only `Thurston.lean`, for `SimplyConnected.lean`); in `Curvature.lean`, the curvature identity and the local curvature formula wait only for *Symplectic fibrations* and *Parallel transport* (`Curvature.lean`), and the equivalence, in `HamiltonianHolonomy.lean`, also waits for `Holonomy.lean` and *Flux homomorphism* (`Family.lean`) |
 | 3 | *Lefschetz pencils* | *Asymptotically holomorphic sections*, *Symplectic blowup* (only `Weight/Basic.lean` and `Normalized/Weight.lean`, for the blowup at the base points), *Complex blowup* (only `Model.lean` and `ConnectedSum/Basic.lean`), *Poincaré duals of submanifolds*, *Parallel transport* (only `RadialTrivialization.lean`), *Stein and Weinstein structures* (only issues 25f, 25h and 25i of its design, for issue 6); `Basic.lean` can start at once |
-| 3 | *Flow category diagrams* | *Homotopy K-sheaves*, *Virtual fundamental class*, *Stratified virtual complexes*; `Basic.lean` can start at once |
+| 3 | *Flow category diagrams* | *Homotopy K-sheaves*, *Virtual fundamental class*, *Stratified virtual complexes*; `Novikov.lean` can start at once |
 | 4 | *First Chern class of nondegenerate forms* | *First Chern number* (only `FirstChernClass.lean`, #784); merged files of *Symplectic vector bundles*; `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` of *Moser isotopy*, which is merged |
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
