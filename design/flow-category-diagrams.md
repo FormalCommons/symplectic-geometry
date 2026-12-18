@@ -238,7 +238,15 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    forms the product with $[E_\alpha]$ by the same Eilenberg–Zilber
    subdivision at the index $\alpha$ [Pardon2016, §8.7.4], so
    `virtualComplexEnlarge` has to apply to them as well; #17365 asks part
-   68's design for that.
+   68's design for that. The product maps of the augmented virtual flow
+   module, and the product of the cycles $[E_\alpha]$, use the product of
+   virtual complexes `virtualComplexProd` of *Stratified virtual complexes*
+   (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), with its
+   associativity and its compatibility with enlargement
+   (`VirtualComplex/ProdAssoc.lean`); this part defines no product of its
+   own. As planned there, the product is for singular chains, so it has to
+   apply to the chains of Decision 9 as well, in the same way as the
+   enlargement map; #17403 asks part 69's design for that.
 9. **The chain models are part 71's, and each simplex carries one.** This
    is Decision 3 of the design of *Circle actions on implicit atlases*
    (`design/circle-implicit-atlases.md`, #17359). A simplex of the
@@ -450,6 +458,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `virtualComplexEnlargeBy`, the composite of part 68's
   `virtualComplexEnlarge` with the product of the cycles `E α`, with
   `virtualComplexEnlargeBy_trans` for $B\subseteq B'\subseteq B''$.
+  The product of the cycles, and the product maps below, are
+  `virtualComplexProd` of *Stratified virtual complexes* (Decision 8).
 - `augmentedVirtualComplex 𝒜 B E M t`, `augmentedBoundaryComplex` and
   `augmentedObstructionComplex`, for finite index sets `B`, fixed cycles
   `E` and a chain model `M`: the flag totals of Decision 8; their
@@ -622,9 +632,13 @@ Proposition 7.8.4 calls it a diagram of simplicial sets.
   fundamental class*) for `Orientation.lean`, `Extension.lean` and
   `Transverse.lean`; the stratified virtual complexes and their
   quasi-isomorphism to the top strata (*Stratified virtual complexes*) for
-  `Extension.lean`, and its orientation data of cell-like stratified atlases
-  for `ImplicitAtlas.lean`; the enlargement map `virtualComplexEnlarge`
-  (*Virtual fundamental class*) for `Augmented.lean`; the chain models
+  `Extension.lean`, its orientation data of cell-like stratified atlases
+  for `ImplicitAtlas.lean`, the boundary orientation data
+  `CellLikeStratification.Orientation.boundary` for `Orientation.lean`, and
+  the product of virtual complexes `virtualComplexProd` with its
+  associativity and enlargement for `Augmented.lean`; the enlargement map
+  `virtualComplexEnlarge` (*Virtual fundamental class*) for
+  `Augmented.lean`; the chain models
   `FlowChainModel` and their chains (*Circle actions on implicit atlases*,
   `AlgebraicTopology/FlowCategory/ChainModel.lean`) for `Augmented.lean`,
   `Resolution.lean` and `Extension.lean`.
@@ -643,10 +657,14 @@ Each is a few hundred lines; each is blocked by the issues it names.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
    and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
-5. **Coherent orientations.** `Orientation.lean`. Blocked by 4 and by
-   `OrientationSheaf.lean` of *Virtual fundamental class*.
+5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
+   `OrientationSheaf.lean` of *Virtual fundamental class*, and by the issue
+   of *Stratified virtual complexes* that adds `Orientation.boundary` to
+   `CellLike/Boundary.lean`.
 6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by
    `VirtualComplex/Enlarge.lean` of *Virtual fundamental class*, by
+   `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean` of
+   *Stratified virtual complexes*, by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
    implicit atlases*, and by `IntervalDiagram/Cochain.lean` and
    `Product.lean` of *Homotopy K-sheaves*.
@@ -656,8 +674,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
    implicit atlases*.
 9. **The resolution is a trivial fibration.** `Extension.lean`. Blocked by
    8, by `VirtualCohomology.lean` of *Virtual fundamental class* and by
-   *Stratified virtual complexes*. If it exceeds a few hundred lines, the
-   step that chooses $\lambda$ becomes an issue of its own.
+   `CellLike/QuasiIso.lean` of *Stratified virtual complexes*. If it
+   exceeds a few hundred lines, the step that chooses $\lambda$ becomes an issue of its own.
 10. **The finitely-graded Novikov ring and completion.** `Novikov.lean`.
     No blockers.
 11. **Homology groups.** `Homology.lean`. Blocked by 9 and 10.
