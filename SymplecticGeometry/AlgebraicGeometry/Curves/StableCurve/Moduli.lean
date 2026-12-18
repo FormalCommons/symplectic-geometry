@@ -86,6 +86,7 @@ theorem crossRatios_smul (g : PSL(2, ℂ)) (p : L ↪ OnePoint ℂ) :
 
 /-- `crossRatios` of the composite of an embedding of labels with a configuration: the cross
 ratios of the configuration restricted to the quadruples in the range of `e`. -/
+@[simp]
 theorem crossRatios_trans (e : L' ↪ L) (p : L ↪ OnePoint ℂ) (q : Fin 4 ↪ L') :
     crossRatios (e.trans p) q = crossRatios p (q.trans e) := by
   simp [crossRatios_apply]
@@ -186,7 +187,7 @@ theorem forget_crossRatios (e : L' ↪ L) (h : 3 ≤ Fintype.card L') (p : L ↪
         crossRatios_mem_moduliSet (h.trans (Fintype.card_le_of_embedding e)) p⟩ =
       ⟨crossRatios (e.trans p), crossRatios_mem_moduliSet h _⟩ := by
   ext q
-  simp [crossRatios_trans]
+  simp
 
 /-- Forgetting marked points is surjective: its image is compact, hence closed, and contains
 the dense smooth locus. -/

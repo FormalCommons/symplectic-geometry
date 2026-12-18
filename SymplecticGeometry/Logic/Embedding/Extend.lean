@@ -10,13 +10,16 @@ public import Mathlib.Basic.Finite.Defs
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Set.Finite.Range
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Logic.Embedding.Set
 
 /-!
 # Extending an embedding into an infinite type
 
 An embedding `f : α ↪ β` into an infinite type extends along any embedding `e : α ↪ γ` of `α`
 into a finite type: there is `g : γ ↪ β` with `e.trans g = f`. The points of `γ` outside the
-range of `e` are sent injectively into the complement of the range of `f`, which is infinite.
+range of `e` are sent injectively into the complement of the range of `f`, which is infinite,
+and the two embeddings are glued along `Set.range e` and its complement with
+`Function.Embedding.sumSet`, as in the proof of `Cardinal.extend_function`.
 
 ## Main results
 
@@ -35,29 +38,15 @@ theorem exists_trans_eq_of_infinite {α β γ : Type*} [Finite γ] [Infinite β]
   have : Finite α := Finite.of_injective e e.injective
   have : Infinite ((Set.range f)ᶜ : Set β) :=
     Set.infinite_coe_iff.mpr (Set.finite_range f).infinite_compl
-  obtain ⟨n, ⟨u⟩⟩ := Finite.exists_equiv_fin ((Set.range e)ᶜ : Set γ)
+  have : Fintype ((Set.range e)ᶜ : Set γ) := Fintype.ofFinite _
   let k : ((Set.range e)ᶜ : Set γ) ↪ ((Set.range f)ᶜ : Set β) :=
-    u.toEmbedding.trans (Fin.valEmbedding.trans (Infinite.natEmbedding _))
-  let g : γ → β := fun c ↦
-    if h : c ∈ Set.range e then f h.choose else (k ⟨c, h⟩ : β)
-  have hg : ∀ a, g (e a) = f a := fun a ↦ by
-    have h : e a ∈ Set.range e := ⟨a, rfl⟩
-    simp only [g, dite_eq_left h]
-    exact congrArg f (e.injective h.choose_spec)
-  refine ⟨⟨g, fun c c' hcc' ↦ ?_⟩, ext hg⟩
-  by_cases hc : c ∈ Set.range e <;> by_cases hc' : c' ∈ Set.range e
-  · obtain ⟨a, rfl⟩ := hc
-    obtain ⟨a', rfl⟩ := hc'
-    rw [hg, hg] at hcc'
-    rw [f.injective hcc']
-  · obtain ⟨a, rfl⟩ := hc
-    rw [hg] at hcc'
-    exact absurd ⟨a, hcc'.trans (dite_eq_right hc')⟩ (k ⟨c', hc'⟩).property
-  · obtain ⟨a', rfl⟩ := hc'
-    rw [hg] at hcc'
-    exact absurd ⟨a', hcc'.symm.trans (dite_eq_right hc)⟩ (k ⟨c, hc⟩).property
-  · simp only [g, dite_eq_right hc, dite_eq_right hc'] at hcc'
-    simpa using k.injective (Subtype.ext hcc')
+    (Fintype.equivFin _).toEmbedding.trans (Fin.valEmbedding.trans (Infinite.natEmbedding _))
+  let r : Set.range e ↪ Set.range f :=
+    ((Equiv.ofInjective e e.injective).symm.trans (Equiv.ofInjective f f.injective)).toEmbedding
+  refine ⟨(Equiv.Set.sumCompl (Set.range e)).symm.toEmbedding.trans
+    ((r.sumMap k).trans (sumSet disjoint_compl_right)), ?_⟩
+  ext a
+  simp [r, Equiv.Set.sumCompl_symm_apply_of_mem]
 
 end Function.Embedding
 
