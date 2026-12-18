@@ -4361,14 +4361,12 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 - **Builds on:** *Stable curves* (only the genus-zero spaces); *Flow
   category diagrams* (only `Module.lean` and `Basic.lean`, for the strata in
   `Compactness.lean`, and `ImplicitAtlas.lean`, for the index sets of the
-  thickenings in `Trajectory.lean`); *Gromov–Witten atlas* (only
-  `Thickening.lean`, whose thickening data `Trajectory.lean` uses for its
-  groups, maps, footprints and regular loci). Tau Ceti has
+  thickenings in `Trajectory.lean`). Tau Ceti has
   a large part of the analysis of Floer solutions
   (`Geometry/Symplectic/Floer/`: action, energy, the compactness of Floer
   solutions off bubbling points in `Floer/Compactness/`, breaking in
   `Floer/Breaking/`, removable singularities, the Conley–Zehnder index in
-  `Geometry/Symplectic/ConleyZehnder/`), which `Compactness.lean` uses.
+  `Geometry/Symplectic/ConleyZehnder/`), which the compactness proof uses.
   `Simplex.lean` and `Orbit.lean` can start at once; `Hausdorff.lean` uses
   nothing of the theory of holomorphic curves.
 - **Milestones:** *Thickened moduli spaces of Floer trajectories*, *Gromov
@@ -4502,7 +4500,7 @@ behind.
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
-| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`), *Gromov–Witten atlas* (only `Thickening.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
+| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for `AlgebraicTopology/FlowCategory/Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
