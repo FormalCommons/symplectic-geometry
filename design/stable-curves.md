@@ -98,9 +98,9 @@ the space with isomorphism classes of stable trees, and the universal curve.
 
 ## Decisions
 
-1. **The space is a closure.** Let `config L` be the configurations
-   `p : L ↪ OnePoint ℂ` of distinct points, and
-   `crossRatios p : (Fin 4 ↪ L) → OnePoint ℂ` the map
+1. **The space is a closure.** For a configuration
+   `p : L ↪ OnePoint ℂ` of distinct points, let
+   `crossRatios p : (Fin 4 ↪ L) → OnePoint ℂ` be the map
    `q ↦ cr (p (q 0)) (p (q 1)) (p (q 2)) (p (q 3))`. The library defines
    `moduliSet L` as the closure of the range of `crossRatios`, intersected
    with the condition `3 ≤ Fintype.card L` (so that it is empty when there
@@ -146,7 +146,7 @@ the space with isomorphism classes of stable trees, and the universal curve.
    `crossRatioOfPair` gives it for the other three pairs ($\infty$, $1$
    and $0$ for the positions $\{0,1\}$, $\{0,2\}$ and $\{1,2\}$), which is
    the continuous extension of `cr` to quadruples with exactly one
-   coincidence. The two theorems that identify the space are:
+   coincidence. The theorems that identify the space are
    `TreeCurve.crossRatios_mem_moduliSet` (every stable tree is a limit of
    configurations, by smoothing its nodes) and
    `TreeCurve.exists_crossRatios_eq` (every point of `moduliSet L` is the
