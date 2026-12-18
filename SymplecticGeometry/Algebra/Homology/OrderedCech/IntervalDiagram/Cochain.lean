@@ -88,24 +88,15 @@ def flagBicomplexXIso (A : IntervalDiagram S (CochainComplex D ℤ)) (p : ℕ) :
     (flagBicomplex A).X (-p) ≅ A.flagComplex.X p :=
   A.flagComplex.extendXIso _ (embeddingUpIntLE_zero_f p)
 
-/-- A term of the flag complex in a degree at least the number of elements of `S` vanishes, as a
-flag has at most `Nat.card S` vertices. -/
-lemma isZero_flagComplex_X [Finite S] {C : Type*} [Category C] [Preadditive C]
-    [HasCoproducts.{w} C] (A : IntervalDiagram S C) {p : ℕ} (hp : Nat.card S ≤ p) :
-    IsZero (A.flagComplex.X p) := by
-  have : Fintype (LinearExtension S) := Fintype.ofFinite _
-  refine (IsZero.iff_id_eq_zero _).2 (A.flagComplex_hom_ext fun s _ hs ↦ ?_)
-  have h₁ := s.card_le_univ
-  have h₂ : Fintype.card (LinearExtension S) = Nat.card S := by
-    rw [Fintype.card_eq_nat_card, Nat.card_congr (linearExtensionEquiv (S := S)).symm]
-  omega
-
 /-- The columns of the flag bicomplex vanish outside `[1 - Nat.card S, 0]`. -/
 lemma isZero_flagBicomplex_X [Finite S] (A : IntervalDiagram S (CochainComplex D ℤ)) {p : ℤ}
     (hp : p < 1 - Nat.card S ∨ 0 < p) : IsZero ((flagBicomplex A).X p) := by
   rcases hp with hp | hp
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = -k := ⟨(-p).toNat, by omega⟩
-    exact (isZero_flagComplex_X A (by omega)).of_iso (flagBicomplexXIso A k)
+    have := Fintype.ofFinite (LinearExtension S)
+    refine (A.flagFunctor.isZero_orderedCechComplex_X ?_).of_iso (flagBicomplexXIso A k)
+    rw [Fintype.card_eq_nat_card, Nat.card_congr (linearExtensionEquiv (S := S)).symm]
+    omega
   · exact A.flagComplex.isZero_extend_X _ _ fun i h ↦ by
       rw [embeddingUpIntLE_zero_f] at h
       omega
