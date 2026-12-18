@@ -254,8 +254,7 @@ coefficients by cutoffs.
 Named like Tau Ceti's file. Tau Ceti's `Distribution.transportCLM` along
 `e : E' ≃L[ℝ] E` commutes with the operations of `EllipticSystem.lean`:
 
-- `ContinuousLinearEquiv.transportTestFunction_lineDerivOp`,
-  `Distribution.lineDerivOp_transportCLM` and
+- `Distribution.lineDerivOp_transportCLM` and
   `Distribution.iteratedLineDerivOp_transportCLM`: `∂^{m}` of the transport
   is the transport of `∂^{e ∘ m}`.
 - `Distribution.smulLeftCLM_transportCLM`: multiplication by `g` becomes
