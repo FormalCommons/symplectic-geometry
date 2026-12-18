@@ -55,7 +55,13 @@
 // gives the time of the last such change, and the jobs compare it with
 // `moment` in their copy's EXPORT.json, the time of the site's latest
 // change when the copy was made: a copy with an earlier moment is behind
-// the issue.
+// the issue. That much is exact: the site takes both times from one clock,
+// and an export's moment is never before a change that it contains. The
+// converse is not: while the site publishes a change, for a second or so,
+// an export can get a later moment and not have the change yet. A server
+// replaces such a copy at its next fetch, minutes before the wait above
+// ends; and an agent that still met one would take the item's line out,
+// so that the next run lists the item again.
 //
 // The plan is private and this repository is public (AGENTS.md). Of the
 // plan, an issue and this script's output carry only tags, revision
