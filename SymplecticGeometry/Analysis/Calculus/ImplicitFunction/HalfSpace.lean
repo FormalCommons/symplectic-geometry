@@ -34,6 +34,8 @@ boundary hyperplane both be submersions, jointly with `g`.
 ## Main results
 
 * `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_halfSpace`: the chart above.
+* `ContinuousLinearMap.range_prod_eq_top_of_surjective_comp_ker`: a linear map onto on the
+  kernel of a nonzero functional `ℓ` stays onto when `ℓ` is added as a coordinate.
 
 ## References
 
