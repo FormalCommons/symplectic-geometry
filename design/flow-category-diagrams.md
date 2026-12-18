@@ -242,9 +242,15 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    cycles of $(E_\alpha,E_\alpha\setminus 0)$ and lie in no virtual
    complex: their product, in $C_{-\bullet}(E;B'\setminus B)$, is Tau
    Ceti's relative cross product `TopCat.shufflePair`
-   (`TauCeti/AlgebraicTopology/Singular/Kunneth/Pair.lean`), iterated with
-   the library's `TopCat.shufflePairAssocHomotopy`
-   (`AlgebraicTopology/Singular/Kunneth/Assoc.lean`). The product maps of
+   (`TauCeti/AlgebraicTopology/Singular/Kunneth/Pair.lean`), iterated over
+   the indices. The interval diagram is a strict functor, so
+   `virtualComplexEnlargeBy_trans` is an equation, and the iterated product
+   has to be associative on the nose: this needs the chain-level
+   associativity of the shuffle map as an equation, for `SSet.shuffle` and
+   `TopCat.shufflePair`, which #17530 asks for; the homotopy
+   `TopCat.shufflePairAssocHomotopy` is not enough. Reordering the factors
+   uses the exact graded commutativity
+   `TopCat.tensorBraiding_hom_comp_shufflePair`. The product maps of
    the augmented virtual flow module use the product of virtual complexes
    `virtualComplexProd` of *Stratified virtual complexes*
    (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), with
@@ -465,8 +471,10 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `virtualComplexEnlargeBy`, the composite of part 68's
   `virtualComplexEnlarge` with the product of the cycles `E α`, with
   `virtualComplexEnlargeBy_trans` for $B\subseteq B'\subseteq B''$.
-  The product of the cycles is `TopCat.shufflePair`, iterated with
-  `TopCat.shufflePairAssocHomotopy`; the product maps below are
+  The product of the cycles is `TopCat.shufflePair`, iterated, which
+  needs its chain-level associativity as an equation (#17530), and
+  reordered by `TopCat.tensorBraiding_hom_comp_shufflePair`; the product
+  maps below are
   `virtualComplexProd` of *Stratified virtual complexes* (Decision 8).
 - `augmentedVirtualComplex 𝒜 B E M t`, `augmentedBoundaryComplex` and
   `augmentedObstructionComplex`, for finite index sets `B`, fixed cycles
@@ -672,7 +680,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by
    `VirtualComplex/Enlarge.lean` of *Virtual fundamental class*, by
    `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean` of
-   *Stratified virtual complexes*, by
+   *Stratified virtual complexes*, by #17530 (the chain-level
+   associativity of the shuffle map), by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
    implicit atlases*, and by `IntervalDiagram/Cochain.lean` and
    `Product.lean` of *Homotopy K-sheaves*.
