@@ -283,10 +283,8 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
   -- Every small simplex comes from a simplex of some member of the family.
   have hex (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
       ∃ i, ∃ τ : (TopCat.toSSet.obj (TopCat.of ↥(U i))) _⦋n⦌,
-      (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U i)))).app _ τ = σ.val := by
-    obtain ⟨i, hi⟩ := (TopCat.mem_smallSingularSubcomplex_iff X U σ.val).1 σ.property
-    exact ⟨i, ((hind (U i)).mem_range_toSSet_map_app_iff _ _).2
-      (hi.trans Subtype.range_coe.symm.le)⟩
+      (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U i)))).app _ τ = σ.val :=
+    (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U σ.val).1 σ.property
   have hr (S : Set X) : Set.range (TopCat.ofHom (ContinuousMap.subtypeVal S)) = S :=
     Subtype.range_coe
   have hmem (k : ι) (x : (TopCat.toSSet.obj (TopCat.of ↥(U k))) _⦋n⦌) : Set.range
@@ -319,7 +317,9 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
   exact ⟨fun σ ↦ eqToHom (congrArg (fun ρ ↦ L.obj (initialVertex ρ)) (hτ σ))
     (cochainComplexEval _ n (τ σ) (c (i σ))),
     fun j τ' hτ' ↦ key _ j _ τ' (hτ ⟨_, hτ'⟩)⟩
+
 end Definitions
+
 section QuasiIso
 
 variable (L : LocalCoefficientSystem.{u, v, max u v w} R X) {ι : Type*} (U : ι → Set X)
@@ -330,15 +330,11 @@ private lemma smallPathChainι_f_comp_eq_zero_iff {n : ℕ}
     (φ : (pathChainComplex.{u, v, w} (R := R) (𝟭 (FundamentalGroupoid X))).X n ⟶ L) :
     (smallPathChainι.{u, v, w} (R := R) U).f n ≫ φ = 0 ↔
       (cochainComplexToSmallOfFamily L U).f n (pathChainHomCochain (𝟭 _) L φ) = 0 := by
-  have hind (i : ι) : Topology.IsInducing (TopCat.ofHom (ContinuousMap.subtypeVal (U i))) :=
-    Topology.IsInducing.subtypeVal
   constructor
   · intro h
     refine smallCochainComplexOfFamily_ext L U fun ⟨σ, hσ⟩ ↦ ?_
-    obtain ⟨i, hi⟩ := (TopCat.mem_smallSingularSubcomplex_iff X U σ).1 hσ
+    obtain ⟨i, τ, rfl⟩ := (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U σ).1 hσ
     rw [smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily, map_zero]
-    obtain ⟨τ, rfl⟩ := ((hind i).mem_range_toSSet_map_app_iff _ σ).2
-      (hi.trans Subtype.range_coe.symm.le)
     refine (cochainComplexEval_pathChainHomCochain (𝟭 _) L φ _).trans ?_
     rw [← smallPathChainι_f_app_subspaceSmallPathChainMap_f_app_pathChainGen i τ]
     exact congrArg
@@ -353,8 +349,7 @@ private lemma smallPathChainι_f_comp_eq_zero_iff {n : ℕ}
     refine cochainComplex_ext _ fun τ ↦ ?_
     have hτ : (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U i)))).app _ τ ∈
         (X.smallSingularSubcomplex U).obj _ :=
-      (TopCat.mem_smallSingularSubcomplex_iff X U _).2 ⟨i,
-        (((hind i).mem_range_toSSet_map_app_iff _ _).1 ⟨τ, rfl⟩).trans Subtype.range_coe.le⟩
+      (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U _).2 ⟨i, τ, rfl⟩
     have := congrArg (smallCochainComplexOfFamilyEval L U n ⟨_, hτ⟩) h
     rw [smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily, map_zero] at this
     exact (cochainComplexPullback_eval _ L n _ τ).trans (this.trans (map_zero _).symm)
