@@ -23,9 +23,10 @@ for compact `K` (`IsCompact.isCompact_setOf_isCompact_closure_connectedComponent
 these two identifications this file adds what an exhaustion by such sets needs: every component of
 its complement has noncompact closure
 (`not_isCompact_closure_connectedComponentIn_compl_setOfPred_isCompact_closure`, from
-`TauCeti.isFilledIn_fillIn`), and for closed `K` it is closed, its part outside `K` is open, it
-lies in the interior of the set built from any `L` with `K ⊆ interior L`, and its frontier lies in
-that of `K`.
+`TauCeti.isFilledIn_fillIn`), and for closed `K` it is closed, its part outside `K` is open, and it
+lies in the interior of the set built from any `L` with `K ⊆ interior L`. That its frontier lies
+in that of `K` is Tau Ceti's `TauCeti.frontier_filledHull_subset_frontier`, through the second
+identification.
 
 For a function `h : X → ℝ` and a level `c`, `SymplecticGeometry.filledSublevel h c` is this set
 for the sublevel set `{x | h x ≤ c}`. For continuous `h` with compact sublevel sets these sets
