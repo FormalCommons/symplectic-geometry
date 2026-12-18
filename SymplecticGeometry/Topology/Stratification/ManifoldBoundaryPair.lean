@@ -14,7 +14,7 @@ import TauCeti.Geometry.Manifold.Boundary.Model
 For a topological manifold with boundary `(Y, B)` of dimension `n` inside a space `X`
 (`TauCeti.IsManifoldBoundaryPair`), the boundary `B` is itself a topological manifold of
 dimension `n - 1` with empty boundary
-(`TauCeti.IsManifoldBoundaryPair.isManifoldBoundaryPair_boundary`). Near a point of `B`, a
+(`TauCeti.IsManifoldBoundaryPair.boundary`). Near a point of `B`, a
 boundary chart of `Y` reads `B` as the hyperplane `x₀ = 0` of the half-space; deleting the
 coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `B` into a chart of
 `B` with values in `ℝ^(n - 1)`. The restriction is `OpenPartialHomeomorph.subtypeCoord`.
@@ -41,7 +41,7 @@ variable {X : Type*} [TopologicalSpace X] {Y B : Set X} {n : ℤ}
 /-- **The boundary of a manifold with boundary is a manifold without boundary.** If `Y` is an
 `n`-dimensional topological manifold whose boundary is `B`, then `B` is an `(n - 1)`-dimensional
 topological manifold whose boundary is empty. -/
-theorem isManifoldBoundaryPair_boundary (h : IsManifoldBoundaryPair Y B n) :
+theorem boundary (h : IsManifoldBoundaryPair Y B n) :
     IsManifoldBoundaryPair B ∅ (n - 1) := by
   refine isManifoldBoundaryPair_iff.2 ⟨empty_subset _, fun y hy ↦ Or.inl ?_⟩
   rcases (isManifoldBoundaryPair_iff.1 h).2 y (h.subset hy) with

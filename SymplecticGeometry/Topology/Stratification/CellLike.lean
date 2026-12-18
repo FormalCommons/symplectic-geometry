@@ -26,7 +26,7 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
 For the count, restrict `σ` to the boundary `X^<u` of the closed stratum of `u`, stratified by
 `Iio u` (`TauCeti.IsCellLikeOn.restrictPreimage`). This boundary is a manifold of dimension
 `dim u - 1` without boundary
-(`TauCeti.IsManifoldBoundaryPair.isManifoldBoundaryPair_boundary`), in which the stratum of `x`
+(`TauCeti.IsManifoldBoundaryPair.boundary`), in which the stratum of `x`
 has codimension one, so Tau Ceti's `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two` (Pardon, Lemma 6.1.5)
 counts the strata above it. The same statements hold for a cell-like stratification of the whole
 space (`TauCeti.IsCellLike.ncard_Ioo_eq_two` and its companions).
@@ -80,15 +80,13 @@ theorem ncard_Ioo_eq_two [Finite S] (h : IsCellLikeOn σ U dim) (hσ : IsStratif
   -- Restrict to the boundary `X^<u` of the closed stratum of `u`, stratified by `Iio u`.
   let x' : σ ⁻¹' Iio u := ⟨x, hu⟩
   have hU : IsManifoldBoundaryPair (Subtype.val ⁻¹' U : Set (σ ⁻¹' Iio u)) ∅ (dim u - 1) := by
-    have := ((isCellLikeOn_iff.1 h u).isManifoldBoundaryPair_boundary).preimage_subtypeVal
+    simpa using ((isCellLikeOn_iff.1 h u).boundary).preimage_subtypeVal
       (Z := σ ⁻¹' Iio u) inter_subset_right
-    rwa [preimage_empty, preimage_inter, Subtype.coe_preimage_self, inter_univ] at this
   have hcount := (h.restrictPreimage (IsLowerSet.Iio u)).ncard_Ioi_eq_two
     (hσ.restrictPreimage (Iio u)) hU (x := x') hx (notMem_empty _) (by simp [x']; omega)
   -- The strata above `σ x` in `Iio u` are those strictly between `σ x` and `u`.
-  have himage : Subtype.val '' Ioi ((Iio u).restrictPreimage σ x') = Ioo (σ x) u := by
-    ext r
-    exact ⟨fun ⟨r', hr', hr⟩ ↦ hr ▸ ⟨hr', r'.property⟩, fun hr ↦ ⟨⟨r, hr.2⟩, hr.1, rfl⟩⟩
+  have himage : Subtype.val '' Ioi ((Iio u).restrictPreimage σ x') = Ioo (σ x) u :=
+    image_subtype_val_Iio_Ioi _
   rw [← himage, ncard_image_of_injective _ Subtype.val_injective, hcount]
 
 end IsCellLikeOn
