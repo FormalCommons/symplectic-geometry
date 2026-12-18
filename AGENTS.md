@@ -29,12 +29,16 @@ An item is known by its tag, a few characters that never change, such as
 statement, and often its proof and its sources, as items of their own. A
 page is an item that includes or links to the items of its subject. An
 item's `metadata` gives its sources, under `references`, and what is
-recorded about it in Lean, under `formalization`.
+recorded about it in Lean, under `formalization`. The plan also cites
+sources in the text of items; what is said below of a source that the plan
+cites holds for those too.
 
 A person releases an item for formalization by the mark `ready` in its
 `metadata.formalization`. The mark names a statement, which is the item
 itself or an item that it includes, a revision of that statement, and a
-repository. The workflow `atlas-intake` opens an issue that lists the items
+repository. It may have a `note` that limits the release, such as to a
+part of the statement; then only what the note releases is asked for. The
+workflow `atlas-intake` opens an issue that lists the items
 released for this repository, each with its statement and revision;
 *Issues from the plan*, below, says what to do with it. Only a released
 item becomes a milestone. What its statement uses from the rest of the plan
@@ -55,8 +59,8 @@ had no marks: what is said here of releases does not apply to them.
 `ERRATA.md`, the designs and older issues name those pages by file, their
 milestones by name, and their bibliography as `references.bib`. Each of
 those milestones is an item now, with its name as title, and the
-bibliography's entries are the `references` of the items. The pages are
-these items, in the order that the plan had:
+bibliography's entries are in the `references` of the items or cited in
+their text. The pages are these items, in the order that the plan had:
 
 | Former page | Item |
 |---|---|
@@ -78,6 +82,9 @@ these items, in the order that the plan had:
 | `auxiliary/first-chern-class.md` | `87QQY` |
 | `auxiliary/smooth-primitives.md` | `HKP13` |
 
+The last of these pages and the item of its milestone, `PM73F`, have the
+same title: tell them apart by tag.
+
 The milestones are the items of the plan that the library was asked to
 formalize: results that it must prove and definitions that it must have.
 They measure how much of the subject it covers. But the library is more than
@@ -90,9 +97,10 @@ The design describes how the library is organized: its folders and files,
 its core definitions and their API, and which parts build on which. Follow
 it. `DESIGN.md`, once it exists, is its overview: the parts, the folders each
 owns, which parts build on which, the definitions several parts share, and
-the part that proves each milestone. A part can have a detailed design of its
-own in `design/<part>.md`, `<part>` being its name in `DESIGN.md`; adding one
-does not change `DESIGN.md`. A part's design gives its files, its
+the part that states or proves each milestone. A part can have a detailed
+design of its own in `design/<part>.md`, `<part>` being its name in
+`DESIGN.md`; adding one does not change `DESIGN.md`. A part's design gives
+its files, its
 definitions with their API, its main results and their names, and what it
 uses from other parts.
 
@@ -113,19 +121,21 @@ for this repository, each in a line with its tag, its title and the
 released statement, `<statement>@<revision>`. Build them into the library,
 on top of what the library, Tau Ceti and Mathlib have, so that each is a
 definition or a theorem of the library that says what
-`/atlas/revisions/<statement>@<revision>.md` says. An item that Mathlib,
+`/atlas/revisions/<statement>@<revision>.md` says, within the limits of the
+mark's `note` if it has one. An item that Mathlib,
 Tau Ceti or the library already has in full needs no new declaration. Work
 in this order:
 
 1. **Design.** Split the issue by creating one sub-issue, "Extend the
    design to the items of #<the issue's number>", and nothing else yet. Its
-   pull request extends `DESIGN.md`: the parts that these items add and the
-   existing parts that they extend, with the folders and files each owns;
-   the new core definitions, how each is represented on top of what
-   exists, and its API; which parts build on which; and for every item of
-   the list, the part that states or proves it, or the existing
-   declaration that already does. Keep the dependencies between parts
-   shallow, so that parts can be built side by side.
+   pull request extends `DESIGN.md`, which stays an overview: the parts
+   that these items add and the existing parts that they extend, with the
+   folders each owns; the definitions that several parts share; which
+   parts build on which; and for every item of the list, the part that
+   states or proves it, or the existing declaration that already does. A
+   part's own definitions and their API belong to its design under
+   `design/`, which gets its issue as said above. Keep the dependencies
+   between parts shallow, so that parts can be built side by side.
 2. **Parts.** Once the design is merged, the issue comes back to an agent.
    Split it along `DESIGN.md`: one sub-issue for each new or extended part,
    small enough for one pull request or to be split again, with blockers
@@ -137,11 +147,13 @@ in this order:
    below. An item that is released and that no part covered gets a
    sub-issue now. When neither is left, propose closing the issue with a
    table of every item in its list: the declaration and file that states
-   or proves it, or the existing declaration, and the pull request.
+   or proves it, or the existing declaration, and the pull request; and,
+   where a note limits the release, which part was built, in your own
+   words.
 
-A line that ends by naming an earlier issue, "#N took …", is of an item
-that the library may have as that release stated it: bring it to the text
-released now.
+A line that names an earlier issue, "#N took …", is of an item that the
+library may have as that release stated it: bring it to the text released
+now.
 
 An item of the list stays released while `index.json` has a mark on it that
 names this repository and the statement of its line, neither the item nor
@@ -303,11 +315,14 @@ end
   `(rfl)`, and unfold it with that lemma elsewhere. Use `@[expose]` only for a
   definition that other files must compute with, by `rfl` or `decide`.
 - Cite sources in the module docstring's `## References`, with a key made
-  of the authors' surnames and the year that the plan's reference gives,
-  such as `McDuffSalamon2017`: the key that a file of the library or
-  `ERRATA.md` already has for the work, if one does. In a file taken from
-  Tau Ceti, the entries copied from Tau Ceti's file stay as they are (see
-  *Files*); an entry that the copy adds cites with such a key.
+  of the authors' surnames and the year that the plan gives for the work,
+  such as `McDuffSalamon2017`: in ASCII letters, without accents, spaces
+  and hyphens, with the particles of a name kept (`CannasdaSilva2001`),
+  and with a word of the title after the year where another work has the
+  key (`CannasdaSilva2001Lectures`). Use the key that a file of the
+  library or `ERRATA.md` already has for the work, if one does. In a file
+  taken from Tau Ceti, the entries copied from Tau Ceti's file stay as they
+  are (see *Files*); an entry that the copy adds cites with such a key.
 
 ## Rules for the source
 
@@ -379,9 +394,12 @@ line of a comment with `axiom`.
   title its parenthesis. A declaration that states a part of an item says
   which, in words, after the parenthesis. A milestone of the former pages
   has its name alone, without a parenthesis. That line is the only place a
-  docstring mentions the plan. A milestone has
+  docstring mentions the plan. A milestone that is a theorem has
   the plan's hypotheses and conclusion, in the plan's generality or more, up
-  to a convention that `ERRATA.md` records. If the library proves a more
+  to a convention that `ERRATA.md` records. One that is a definition is
+  the plan's object, up to such a convention; where the library represents
+  it otherwise, a theorem shows that it agrees with the plan's description.
+  If the library proves a more
   general result, the milestone is that result, or
   a corollary of it in the plan's form. If the plan's statement is wrong, see
   the next section.
@@ -499,11 +517,11 @@ the plan says of it.
 
 When you add a milestone's theorem or definition, change its statement, or
 state it in a design, first read each result that the plan cites for it,
-wherever the `references` of its item give a link that leads to a free copy
-of the source, and compare the statements. Say in the pull request's
-description in which copy you read it. If they lead to no free copy of a
-source, and you read it in no other copy, add its key to the line that
-begins the milestone's section of `ERRATA.md`,
+wherever the `references` of its item, or its text, give a link that leads
+to a free copy of the source, and compare the statements. Say in the pull
+request's description in which copy you read it. If they lead to no free
+copy of a source, and you read it in no other copy, add its key to the line
+that begins the milestone's section of `ERRATA.md`,
 `**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
 sources of the section's milestones that were read in no copy when those
 milestones were stated: they were compared with the plan, or with an
