@@ -79,7 +79,7 @@ private lemma embeddingUpIntLE_zero_f (p : ℕ) : (ComplexShape.embeddingUpIntLE
 /-- The *flag bicomplex* of an interval diagram `A` of cochain complexes: Tau Ceti's flag complex
 `IntervalDiagram.flagComplex A`, whose term in degree `p` collects the flags with `p + 1`
 vertices, placed in the column `-p` and extended by zero to the positive columns. -/
-def flagBicomplex (A : IntervalDiagram S (CochainComplex D ℤ)) :
+abbrev flagBicomplex (A : IntervalDiagram S (CochainComplex D ℤ)) :
     HomologicalComplex₂ D (ComplexShape.up ℤ) (ComplexShape.up ℤ) :=
   A.flagComplex.extend (ComplexShape.embeddingUpIntLE 0)
 
@@ -87,11 +87,6 @@ def flagBicomplex (A : IntervalDiagram S (CochainComplex D ℤ)) :
 def flagBicomplexXIso (A : IntervalDiagram S (CochainComplex D ℤ)) (p : ℕ) :
     (flagBicomplex A).X (-p) ≅ A.flagComplex.X p :=
   A.flagComplex.extendXIso _ (embeddingUpIntLE_zero_f p)
-
-/-- The flag bicomplex is the extension of the flag complex. -/
-lemma flagBicomplex_def (A : IntervalDiagram S (CochainComplex D ℤ)) :
-    flagBicomplex A = A.flagComplex.extend (ComplexShape.embeddingUpIntLE 0) :=
-  (rfl)
 
 /-- A term of the flag complex in a degree at least the number of elements of `S` vanishes, as a
 flag has at most `Nat.card S` vertices. -/
@@ -171,6 +166,145 @@ lemma hocolim_hom_ext {A : IntervalDiagram S (CochainComplex D ℤ)} {n : ℤ} {
     refine Cofan.IsColimit.hom_ext (isColimitFlagComplexXCofan A p b) _ _ fun s ↦ ?_
     have := h s.1 s.2.1 p s.2.2 b (by omega)
     simpa only [hocolimι, Category.assoc, cofan_mk_inj] using this
+
+/-- The morphism out of the degree `n` term of the homotopy colimit given on the term
+`A[s₀, sₚ]^q` of every flag `s` with `p + 1` vertices, where `n + p = q`. -/
+def hocolimDesc (A : IntervalDiagram S (CochainComplex D ℤ)) {n : ℤ} {Y : D}
+    (f : ∀ (s : Finset (LinearExtension S)) (hs : IsFlag s) (p : ℕ) (_ : #s = p + 1) (q : ℤ),
+      n + p = q → ((A.obj (op (flagInterval hs))).X q ⟶ Y)) :
+    (hocolim A).X n ⟶ Y :=
+  (flagBicomplex A).totalDesc fun a b hab ↦
+    if ha : a ≤ 0 then
+      (A.flagComplex.extendXIso _ (show (ComplexShape.embeddingUpIntLE 0).f (-a).toNat = a by
+          simp; omega)).hom.f b ≫
+        Cofan.IsColimit.desc (isColimitFlagComplexXCofan A _ b) fun s ↦
+          f s.1 s.2.1 _ s.2.2 b (by simp only [ComplexShape.π_def] at hab; omega)
+    else 0
+
+@[reassoc (attr := simp)]
+lemma hocolimι_hocolimDesc (A : IntervalDiagram S (CochainComplex D ℤ)) {n : ℤ} {Y : D}
+    (f : ∀ (s : Finset (LinearExtension S)) (hs : IsFlag s) (p : ℕ) (_ : #s = p + 1) (q : ℤ),
+      n + p = q → ((A.obj (op (flagInterval hs))).X q ⟶ Y))
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) (q : ℤ)
+    (h : n + p = q) :
+    A.hocolimι hs hp n q h ≫ A.hocolimDesc f = f s hs p hp q h := by
+  rw [hocolimι, hocolimDesc, Category.assoc, Category.assoc, HomologicalComplex₂.ι_totalDesc,
+    dite_eq_left_of_eq_true (eq_true (by omega))]
+  -- The column `-p` is reached through `(-(-p)).toNat`, which is `p` only propositionally.
+  have key : ∀ (k : ℕ) (hk : k = p) (e : (ComplexShape.embeddingUpIntLE 0).f k = -p),
+      (A.flagComplexι hs hp).f q ≫ (flagBicomplexXIso A p).inv.f q ≫
+        (A.flagComplex.extendXIso _ e).hom.f q ≫
+          Cofan.IsColimit.desc (isColimitFlagComplexXCofan A k q)
+            (fun t ↦ f t.1 t.2.1 k t.2.2 q (by omega)) = f s hs p hp q h := by
+    rintro k rfl e
+    have hinv : (flagBicomplexXIso A k).inv.f q ≫ (A.flagComplex.extendXIso _ e).hom.f q = 𝟙 _ := by
+      rw [← HomologicalComplex.comp_f, flagBicomplexXIso, Iso.inv_hom_id, HomologicalComplex.id_f]
+    rw [reassoc_of% hinv]
+    exact Cofan.IsColimit.fac (isColimitFlagComplexXCofan A k q) _ ⟨s, hs, hp⟩
+  exact key (-(-(p : ℤ))).toNat (by omega) _
+
+/-- The differential of the homotopy colimit on the summand of a flag `s` with `p + 2` vertices:
+the alternating sum of the arrows of `A` to the flags `s ∖ {sₖ}`, with sign `(-1)ᵏ`, plus
+`(-1)ᵖ⁺¹` times the differential of `A[s₀, sₚ₊₁]`. -/
+@[reassoc]
+lemma hocolimι_d (A : IntervalDiagram S (CochainComplex D ℤ)) {s : Finset (LinearExtension S)}
+    (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1 + 1) (n q : ℤ) (h : n + (p + 1 : ℕ) = q) :
+    A.hocolimι hs hp n q h ≫ (hocolim A).d n (n + 1) =
+      ∑ i : s, ((-1 : ℤ) ^ #{j ∈ s | j < i.val}) •
+        ((A.map (homOfLE (flagInterval_mono hs (hs.erase (by omega) i.val)
+          (erase_subset _ _))).op).f q ≫
+          A.hocolimι (hs.erase (by omega) i.val) (p := p)
+            (by rw [card_erase_of_mem i.property, hp, Nat.add_sub_cancel]) (n + 1) q
+            (by omega)) +
+      ((-1 : ℤ) ^ (p + 1)) • ((A.obj (op (flagInterval hs))).d q (q + 1) ≫
+        A.hocolimι hs hp (n + 1) (q + 1) (by omega)) := by
+  simp only [hocolimι, Category.assoc, HomologicalComplex₂.total_d, Preadditive.comp_add,
+    HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+  rw [HomologicalComplex₂.d₁_eq _ _
+      (show (ComplexShape.up ℤ).Rel (-((p + 1 : ℕ) : ℤ)) (-(p : ℤ)) by simp) _ _
+      (by simp; omega),
+    HomologicalComplex₂.d₂_eq _ _ _ (show (ComplexShape.up ℤ).Rel q (q + 1) by simp) _
+      (by simp; omega),
+    HomologicalComplex.extend_d_eq _ _ (embeddingUpIntLE_zero_f (p + 1)) (embeddingUpIntLE_zero_f p),
+    ← HomologicalComplex.comp_f_assoc, ← HomologicalComplex.comp_f_assoc]
+  simp [flagBicomplexXIso]
+  congr 1
+  · rw [← HomologicalComplex.comp_f_assoc, flagComplexι_d]
+    simp [Preadditive.sum_comp]
+  · rw [show (-1 + -(p : ℤ)).negOnePow = ((p + 1 : ℕ) : ℤ).negOnePow by
+        rw [← Int.negOnePow_neg]; congr 1; push_cast; ring,
+      Units.smul_def, Int.coe_negOnePow_natCast]
+
+/-- The differential of the homotopy colimit on the summand of a one-vertex flag is the
+differential of its value. -/
+@[reassoc]
+lemma hocolimι_d_of_card_eq_one (A : IntervalDiagram S (CochainComplex D ℤ))
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = 0 + 1) (n q : ℤ)
+    (h : n + (0 : ℕ) = q) :
+    A.hocolimι hs hp n q h ≫ (hocolim A).d n (n + 1) =
+      (A.obj (op (flagInterval hs))).d q (q + 1) ≫ A.hocolimι hs hp (n + 1) (q + 1) (by omega) := by
+  simp only [hocolimι, Category.assoc, HomologicalComplex₂.total_d, Preadditive.comp_add,
+    HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+  rw [HomologicalComplex₂.d₁_eq _ _ (show (ComplexShape.up ℤ).Rel (-((0 : ℕ) : ℤ)) 1 by simp) _ _
+      (by simp; omega),
+    HomologicalComplex₂.d₂_eq _ _ _ (show (ComplexShape.up ℤ).Rel q (q + 1) by simp) _
+      (by simp; omega),
+    HomologicalComplex.extend_d_from_eq_zero _ _ _ _ 0 (by simp) (by simp)]
+  simp
+
+section Map
+
+variable {A B E : IntervalDiagram S (CochainComplex D ℤ)}
+
+/-- The map of homotopy colimits induced by a map of interval diagrams. -/
+def hocolimMap (α : A ⟶ B) : hocolim A ⟶ hocolim B :=
+  HomologicalComplex₂.total.map
+    (HomologicalComplex.extendMap (flagComplexMap α) (ComplexShape.embeddingUpIntLE 0) :
+      flagBicomplex A ⟶ flagBicomplex B) _
+
+/-- The map of homotopy colimits induced by `α` acts on each summand by the component of `α`. -/
+@[reassoc (attr := simp)]
+lemma hocolimι_hocolimMap (α : A ⟶ B) {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ}
+    (hp : #s = p + 1) (n q : ℤ) (h : n + p = q) :
+    A.hocolimι hs hp n q h ≫ (hocolimMap α).f n =
+      (α.app (op (flagInterval hs))).f q ≫ B.hocolimι hs hp n q h := by
+  rw [hocolimι, hocolimι, hocolimMap, Category.assoc, Category.assoc,
+    HomologicalComplex₂.ιTotal_map, ← HomologicalComplex.comp_f_assoc,
+    HomologicalComplex.extendMap_f _ _ (embeddingUpIntLE_zero_f p)]
+  rw [← HomologicalComplex.comp_f_assoc]
+  simp [flagBicomplexXIso]
+
+@[simp]
+lemma hocolimMap_id (A : IntervalDiagram S (CochainComplex D ℤ)) :
+    hocolimMap (𝟙 A) = 𝟙 (hocolim A) := by
+  ext n : 1
+  exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
+
+@[simp]
+lemma hocolimMap_comp (α : A ⟶ B) (β : B ⟶ E) :
+    hocolimMap (α ≫ β) = hocolimMap α ≫ hocolimMap β := by
+  ext n : 1
+  exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
+
+@[simp]
+lemma hocolimMap_zero : hocolimMap (0 : A ⟶ B) = 0 := by
+  ext n : 1
+  exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
+
+variable (S D) in
+/-- **The homotopy colimit, as a functor** on interval diagrams of cochain complexes over a finite
+partially ordered set. -/
+-- The body is exposed so that its values and maps are definitionally the homotopy colimits and the
+-- maps of homotopy colimits (`hocolimFunctor_obj`, `hocolimFunctor_map`).
+@[expose, simps]
+def hocolimFunctor : IntervalDiagram S (CochainComplex D ℤ) ⥤ CochainComplex D ℤ where
+  obj := hocolim
+  map := hocolimMap
+
+instance : (hocolimFunctor S D).PreservesZeroMorphisms where
+  map_zero _ _ := hocolimMap_zero
+
+end Map
 
 end IntervalDiagram
 
