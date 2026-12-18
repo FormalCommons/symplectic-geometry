@@ -117,9 +117,10 @@ for it, for `k ≥ k₀`:
 * the derivative of a transition is bijective at each point of its source
   (`SymplecticGeometry.RescaledUnitaryCharts.bijective_fderiv_chartTransition`, from
   `TauCeti.SymplecticForm.bijective_of_forall_apply_eq_or_forall_apply_eq_neg`), so, if `σ` is
-  compatible with `J`, the Koszul formula writes its second derivative through its first and the
-  Christoffel symbols of the forms read in the two charts
-  (`SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_chartTransition`); then `(τ, Dτ)`
+  compatible with `J`, Tau Ceti's formula for Christoffel symbols under a change of coordinates
+  writes its second derivative through its first and the Christoffel symbols of the forms read in
+  the two charts (`SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_chartTransition`, from
+  `DifferentiableAt.fderiv_fderiv_eq_christoffelSecondKind_sub`); then `(τ, Dτ)`
   solves a first-order system, and the uniform bounds above on the Christoffel symbols bound
   every derivative of the transition at each point `w` of `D.chartTransitionDomain k x y` by a
   constant that depends only on the order and on a bound for `‖Dτ(w)‖`
@@ -891,28 +892,28 @@ theorem fderiv_fderiv_chartTransition [I.Boundaryless] (hJ : σ.Compatible J) {k
     (D.associatedBilinFormInChart_apply_swap hJ hk x hτx) (D.contDiffAt_chartTransition hw)
     (D.bijective_fderiv_chartTransition hk hw).2 hmetric u v
 
-/-- The right side of the Koszul formula for the transitions, as a function of the Christoffel
+/-- The right side of `fderiv_fderiv_chartTransition`, as a function of the Christoffel
 symbols `G` and `G'` of the source and target forms and of the derivative `L`:
 `(G, G', L) ↦ L ∘ G - G' ∘ (L × L)`. -/
-private noncomputable def koszulRHS
+private noncomputable def hessianRHS
     (q : (StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) ×
       (StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) × (StdSpace ι →L[ℝ] StdSpace ι)) :
     StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι :=
   ContinuousLinearMap.compL ℝ _ _ _ q.2.2 ∘L q.1 -
     (ContinuousLinearMap.compL ℝ _ _ _).flip q.2.2 ∘L (q.2.1 ∘L q.2.2)
 
-/-- The map `koszulRHS` is `(G, G', L) ↦ L ∘ G - G'.bilinearComp L L`. -/
-private theorem koszulRHS_apply
+/-- The map `hessianRHS` is `(G, G', L) ↦ L ∘ G - G'.bilinearComp L L`. -/
+private theorem hessianRHS_apply
     (q : (StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) ×
       (StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) × (StdSpace ι →L[ℝ] StdSpace ι)) :
-    koszulRHS q =
+    hessianRHS q =
       ContinuousLinearMap.compL ℝ _ _ _ q.2.2 ∘L q.1 - q.2.1.bilinearComp q.2.2 q.2.2 := by
   refine ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_
-  simp [koszulRHS]
+  simp [hessianRHS]
 
-/-- The map `koszulRHS` is smooth: it is a polynomial in its arguments. -/
-private theorem contDiff_koszulRHS : ContDiff ℝ ∞ (koszulRHS (ι := ι)) := by
-  unfold koszulRHS
+/-- The map `hessianRHS` is smooth: it is a polynomial in its arguments. -/
+private theorem contDiff_hessianRHS : ContDiff ℝ ∞ (hessianRHS (ι := ι)) := by
+  unfold hessianRHS
   fun_prop
 
 /-- **Uniform bounds on the derivatives of the transitions.** On a boundaryless manifold, if `σ` is
@@ -945,7 +946,7 @@ theorem exists_forall_norm_iteratedFDeriv_chartTransition_le [I.Boundaryless]
     Metric.isCompact_of_isClosed_isBounded (isClosed_le continuous_norm continuous_const)
       (isBounded_iff_forall_norm_le.2 ⟨R, fun _ h ↦ h⟩)
   obtain ⟨K, hK0, hK⟩ := exists_forall_norm_iteratedFDeriv_le_of_fderiv_fderiv_eq (r := r)
-    ((contDiff_koszulRHS (ι := ι)).of_le (by simp))
+    ((contDiff_hessianRHS (ι := ι)).of_le (by simp))
     (hRc.prod (hRc.prod hRc)) R
   refine ⟨K, hK0, fun {k} hk x y w hw hB j hj₁ hj ↦ ?_⟩
   obtain ⟨hwB, hws, hτB⟩ := D.mem_chartTransitionDomain_iff.1 hw
@@ -971,7 +972,7 @@ theorem exists_forall_norm_iteratedFDeriv_chartTransition_le [I.Boundaryless]
       ((D.chart k x).open_target.mem_nhds hτt)).of_le (by simp))
     ?_ ?_ (fun i _ hi ↦ hΓ y hwB i hi) (fun i _ hi ↦ hΓ x hτB i hi) j hj₁ (by omega))
   · filter_upwards [(D.chartTransition k x y).open_source.mem_nhds hws] with w hw
-    rw [koszulRHS_apply]
+    rw [hessianRHS_apply]
     exact D.fderiv_fderiv_chartTransition hJ hk hw
   · refine Set.mk_mem_prod ?_ (Set.mk_mem_prod ?_ ?_)
     · simpa using hΓ y hwB 0 (Nat.zero_le _)
