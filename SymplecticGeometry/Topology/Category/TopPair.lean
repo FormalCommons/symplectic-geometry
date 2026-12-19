@@ -36,6 +36,8 @@ send points.
   is the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`. It is built from Tau Ceti's
   `TopPair.ofSubsetIso` and `TopPair.ofSubsetPreimageValIso`, and like them it is the identity
   on points (`TopPair.ofSubsetComplSingletonIso_hom_fst_apply` and its companions).
+* `TopPair.ofSubsetComplSingletonPreimageValIso`: for `y ∈ Y ⊆ W ⊆ X`, the same pair is the pair
+  of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`.
 * `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
   inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
 
@@ -169,6 +171,58 @@ lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
   simp only [Homeomorph.refl_symm, TopCat.hom_ofHom, Homeomorph.toContinuousMap_refl,
     ContinuousMap.id_apply]
   exact ofSubsetPreimageValIso_inv_snd_apply x
+
+variable {W : Set X}
+
+/-- For `y ∈ Y ⊆ W ⊆ X`, the pair of the space `Y` and the complement of `y` in it is the pair of
+the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`. -/
+noncomputable def ofSubsetComplSingletonPreimageValIso (hYW : Y ⊆ W) (hy : y ∈ Y) :
+    ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
+      ofInclusion (X := TopCat.of W)
+        (Set.inter_subset_left :
+          ((↑) : W → X) ⁻¹' Y ∩ {⟨y, Set.mem_of_subset_of_mem hYW hy⟩}ᶜ ⊆ (↑) ⁻¹' Y) :=
+  ofSubsetComplSingletonIso hy ≪≫
+    { hom := ofInclusionMap _ _ ⟨fun x ↦ ⟨Set.inclusion hYW x, x.property⟩, by fun_prop⟩
+        fun _ hx ↦ Set.mem_inter (Subtype.property _) fun h ↦ hx.2 (congrArg Subtype.val h)
+      inv := ofInclusionMap _ _ ⟨fun x ↦ ⟨x.val.val, x.property⟩, by fun_prop⟩
+        fun _ hx ↦ Set.mem_inter (Subtype.property _) fun h ↦ hx.2 (Subtype.ext h)
+      hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
+      inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
+
+/-- The map of spaces of `ofSubsetComplSingletonPreimageValIso` is the inclusion of `Y` into the
+preimage of `Y` in `W`. -/
+@[simp]
+lemma ofSubsetComplSingletonPreimageValIso_hom_fst (hYW : Y ⊆ W) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).hom =
+      TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, hYW x.property⟩, x.property⟩, by fun_prop⟩ := by
+  ext x
+  rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_hom, Hom.fst_comp,
+    ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_hom_fst_apply]
+  dsimp only
+  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+
+/-- The map of spaces of the inverse of `ofSubsetComplSingletonPreimageValIso` sends a point of
+the preimage of `Y` in `W` to the same point of `Y`. -/
+@[simp]
+lemma ofSubsetComplSingletonPreimageValIso_inv_fst (hYW : Y ⊆ W) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).inv =
+      TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, x.property⟩, by fun_prop⟩ := by
+  ext x
+  rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_inv, Hom.fst_comp,
+    ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_inv_fst_apply]
+  dsimp only
+  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+
+/-- `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+lemma ofSubsetComplSingletonPreimageValIso_hom_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y) (x : Y) :
+    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).hom x).val.val = x.val := by
+  rw [ofSubsetComplSingletonPreimageValIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+
+/-- The inverse of `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+lemma ofSubsetComplSingletonPreimageValIso_inv_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y)
+    (x : ((↑) : W → X) ⁻¹' Y) :
+    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).inv x).val = x.val.val := by
+  rw [ofSubsetComplSingletonPreimageValIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 end ComplSingleton
 
