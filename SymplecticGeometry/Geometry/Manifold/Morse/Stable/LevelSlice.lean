@@ -305,7 +305,9 @@ their inclusions into `M` are `C^n` smooth embeddings. Then the level point on `
 diffeomorphism from the first slice onto the second
 (`TauCeti.IsAdaptedPseudoGradient.coe_levelSliceDiffeomorph_apply`), whose inverse is the level
 point on `c` (`TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph_symm`). It is
-`Flow.levelSliceDiffeomorph` for the flow of `X`, with the smoothness of the level point from
+`Flow.levelSliceDiffeomorph` for the flow of `X`, so its underlying homeomorphism is Tau Ceti's
+`Flow.levelSliceHomeomorph` (`TauCeti.IsAdaptedPseudoGradient.toHomeomorph_levelSliceDiffeomorph`),
+with the smoothness of the level point from
 `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`. -/
 noncomputable def levelSliceDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f)
     (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
@@ -345,6 +347,20 @@ theorem coe_levelSliceDiffeomorph_apply
     (y : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})) :
     (hX.levelSliceDiffeomorph hn hf hc hc' hι hι' y : M) = hX.levelPoint c' y := by
   rw [levelSliceDiffeomorph, Flow.coe_levelSliceDiffeomorph_apply, levelPoint_def]
+
+/-- The homeomorphism underlying the flow diffeomorphism between level slices of a connecting set
+is Tau Ceti's `Flow.levelSliceHomeomorph` for the flow of `X`. -/
+theorem toHomeomorph_levelSliceDiffeomorph :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι').toHomeomorph =
+      Flow.levelSliceHomeomorph (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
+        hf.continuous.continuousOn
+        (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+          (ne_of_apply_ne f (hc.1.trans hc.2).ne') hy)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc.1 hc.2).exists)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc'.1 hc'.2).exists) := by
+  rw [levelSliceDiffeomorph, Flow.toHomeomorph_levelSliceDiffeomorph]
 
 /-- The inverse of the flow diffeomorphism from the level slice at `c` of a connecting set to the
 one at `c'` is the flow diffeomorphism from the slice at `c'` to the one at `c`. -/

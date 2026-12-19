@@ -560,17 +560,19 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   (hd' : ∀ x ∈ S ∩ {x | f x = c'},
     ContMDiffAt I I n (fun y ↦ φ (levelCrossingTime φ f c y) y) x)
 
-include hι hι' hd in
+include hι' hd in
 /-- **Following the flow between embedded level slices is smooth.** Give the level slices
-`S ∩ {f = c}` and `S ∩ {f = c'}` of an invariant set `S` manifold structures for which their
-inclusions into `M` are `C^n` smooth embeddings. If the map `y ↦ φ (levelCrossingTime φ f c' y) y`
-of `M`, which follows each orbit to the level `c'`, is `C^n` at each point of the first slice, then
-Tau Ceti's `Flow.levelSliceHomeomorph` from the first slice to the second is `C^n`. -/
-theorem contMDiff_levelSliceHomeomorph :
+`S ∩ {f = c}` and `S ∩ {f = c'}` of an invariant set `S` manifold structures for which the
+inclusion of the first into `M` is `C^n` and that of the second is a `C^n` smooth embedding. If the
+map `y ↦ φ (levelCrossingTime φ f c' y) y` of `M`, which follows each orbit to the level `c'`, is
+`C^n` at each point of the first slice, then Tau Ceti's `Flow.levelSliceHomeomorph` from the first
+slice to the second is `C^n`. -/
+theorem contMDiff_levelSliceHomeomorph
+    (hι : ContMDiff J I n (Subtype.val : ↥(S ∩ {x | f x = c}) → M)) :
     ContMDiff J J' n (levelSliceHomeomorph hS hf hanti hex hex') := by
   rw [hι'.contMDiff_iff_comp]
   intro y
-  exact ((hd y y.property).comp y (hι.contMDiff y)).congr_of_eventuallyEq
+  exact ((hd y y.property).comp y (hι y)).congr_of_eventuallyEq
     (Eventually.of_forall fun x ↦ coe_levelSliceHomeomorph hS hf hanti hex hex' x)
 
 /-- **The flow between two embedded level slices is a diffeomorphism.** Let `S` be a set invariant
@@ -587,10 +589,10 @@ same construction from `c'` to `c` (`Flow.levelSliceDiffeomorph_symm`). -/
 noncomputable def levelSliceDiffeomorph :
     ↥(S ∩ {x | f x = c}) ≃ₘ^n⟮J, J'⟯ ↥(S ∩ {x | f x = c'}) where
   toEquiv := (levelSliceHomeomorph hS hf hanti hex hex').toEquiv
-  contMDiff_toFun := contMDiff_levelSliceHomeomorph hS hf hanti hex hex' hι hι' hd
+  contMDiff_toFun := contMDiff_levelSliceHomeomorph hS hf hanti hex hex' hι' hd hι.contMDiff
   contMDiff_invFun := by
     rw [Homeomorph.coe_symm_toEquiv, levelSliceHomeomorph_symm]
-    exact contMDiff_levelSliceHomeomorph hS hf hanti hex' hex hι' hι hd'
+    exact contMDiff_levelSliceHomeomorph hS hf hanti hex' hex hι hd' hι'.contMDiff
 
 /-- The flow diffeomorphism between level slices sends a point of the slice at `c` to the point of
 its orbit on the level `c'`. -/
@@ -617,10 +619,8 @@ theorem levelSliceDiffeomorph_symm :
     (levelSliceDiffeomorph hS hf hanti hex hex' hι hι' hd hd').symm =
       levelSliceDiffeomorph hS hf hanti hex' hex hι' hι hd' hd :=
   Diffeomorph.ext fun y ↦ by
-    rw [← Diffeomorph.coe_toHomeomorph, Diffeomorph.symm_toHomeomorph,
-      toHomeomorph_levelSliceDiffeomorph, levelSliceHomeomorph_symm,
-      ← toHomeomorph_levelSliceDiffeomorph hS hf hanti hex' hex hι' hι hd' hd,
-      Diffeomorph.coe_toHomeomorph]
+    rw [← Diffeomorph.coe_toHomeomorph_symm]
+    simp [levelSliceHomeomorph_symm, Subtype.ext_iff]
 
 end LevelSliceDiffeomorph
 
