@@ -3264,6 +3264,33 @@ Palais1960.
   notes the same defect.
 - **Issue:** #17334.
 
+### Normalization of the Floer grading for small multiples of one Morse function
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@4`, the normalization of the grading of capped orbits;
+  [Pardon2016], §10.2 and §10.5.
+- **Difference:** the plan fixes the grading by asking that a Morse
+  Hamiltonian $H$ which is small in $C^2$ give each critical point, capped
+  by the constant disc, its Morse index. This admits two readings. In the
+  uniform one, a single bound on the $C^2$ norm works for every Morse
+  function below it. In the other, which is the one Pardon uses in §10.5,
+  one fixes a Morse function $H_0$ and takes $H=\varepsilon H_0$ for every
+  small enough $\varepsilon>0$, the bound depending on $H_0$; §10.2 itself
+  only says that the grading is the usual Conley–Zehnder index. The
+  library proves the second reading:
+  `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
+  gives, for a Morse function $f$ on a compact $M$, a bound $\varepsilon_0>0$
+  such that for $0<\varepsilon\le\varepsilon_0$ every contractible orbit of
+  $\varepsilon f$ is constant at a critical point $p$ and has grading
+  $\operatorname{ind}_p(f)$ with the constant disc. It does not prove one
+  bound for all Morse functions of small $C^2$ norm. It follows Tau Ceti's
+  `TauCeti.Floer.CappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex_sub`,
+  which has the same form.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its LaTeX source),
+  §10.2 and §10.5, and the plan's statement.
+- **Issue:** #17680.
+
 ### Novikov completions are right modules over the ring of the opposite group
 
 - **Kind:** `difference`.

@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Algebra.Torsor.Induced
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
+public import TauCeti.Geometry.Symplectic.Floer.Cap.ConstantOrbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
+import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
 # Disc classes and capped orbits, their action and their grading
@@ -55,7 +57,16 @@ Chern number, a quotient of these classes; this file builds the classes with the
   `round_intCast_add` for the well-definedness of the lift. It adapts Tau Ceti's
   `TauCeti.Floer.SphericalCapClass.conleyZehnderIndex`, `TauCeti.Floer.SphericalCapClass.grading`
   and `TauCeti.Floer.SphericalCapClass.grading_vadd`, which instead lift the real index and round
-  it afterwards.
+  it afterwards. On the class of a raw cap the grading is `n` minus Tau Ceti's grading of the
+  same cap class for `-H` (`SymplecticGeometry.Floer.DiscCappedOrbit.grading_discClass_mk`).
+* **The normalization.** For a Morse function `f` on a compact `M` and small `ε > 0`, every
+  contractible orbit of `H = ε f` is constant at a critical point `p` of `f`, and capped by the
+  constant disc it has grading `ind_p(f)`. This is Tau Ceti's
+  `TauCeti.Floer.CappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex_sub` for the
+  Morse function `-f`, which gives `ind_p(-f) - n` for Tau Ceti's grading, together with
+  `ind_p(-f) + ind_p(f) = 2 n` at a nondegenerate critical point
+  (`manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank` in the namespace
+  `TauCeti.IsManifoldNondegenerateCriticalPoint`).
 
 ## Main definitions
 
@@ -95,12 +106,16 @@ Chern number, a quotient of these classes; this file builds the classes with the
   cap.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`: translating a capped orbit by a spherical
   class `h` raises its grading by `2 c₁(h)`.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
+  for a small multiple `ε f` of a Morse function, the orbits are the critical points of `f`, and
+  with the constant disc each has its Morse index as grading.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.1 (the abelian cover of the space of contractible
-  loops, the capped orbits `𝒫_H` and their action)
+  loops, the capped orbits `𝒫_H` and their action), §10.5 (the Hamiltonian `ε H₀` for a Morse
+  function `H₀`, whose generators are graded by the Morse index)
 -/
 
 public section
@@ -448,6 +463,24 @@ theorem grading_mk (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianV
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
   ring
 
+/-- **The grading of the class of a raw cap** `D` is `n` minus Tau Ceti's grading
+`TauCeti.Floer.CappedOrbit.grading` of the capped orbit of `D` for the Hamiltonian `-H`, for any
+area homomorphism `area` of its period group. -/
+theorem grading_discClass_mk
+    (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of M) →+ ℝ)
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (D : RawCap (orbitLoop x)) :
+    grading hX hω hH chern hc ⟨x, DiscClass.mk D⟩ =
+      ((Module.finrank ℝ E / 2 : ℕ) : ℤ) -
+        CappedOrbit.grading hX hω
+          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+          (fun t ↦ (hH t).neg) hc
+          ⟨x, OrbitCapClass.toSphericalCapClass.symm (SphericalCapClass.mk area chern D)⟩ := by
+  rw [DiscClass.mk_def, grading_mk, ZeroMemClass.coe_zero, map_zero, mul_zero, add_zero,
+    CappedOrbit.grading_def, Equiv.apply_symm_apply, SphericalCapClass.grading_def,
+    SphericalCapClass.conleyZehnderIndex_mk, rawCapConleyZehnderIndex_def]
+
 /-- **The recapping law of the grading.** Translating a capped orbit by a spherical class `h`
 raises its grading by `2 c₁(h)`. -/
 @[simp]
@@ -457,6 +490,47 @@ theorem grading_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
   rw [Sigma.vadd_mk, grading, grading, InducedAddTorsor.lift_vadd, vadd_eq_add]
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
   ring
+
+/-- **The normalization of the grading.** Let `ω` be a symplectic form on a compact boundaryless
+manifold `M` and `f` a Morse function on `M`. There is `ε₀ > 0` such that for `0 < ε ≤ ε₀` and
+the Hamiltonian `H t = ε f`, every contractible `1`-periodic orbit `x` of
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)` stays at a critical point `p = x 0` of `f`, and the
+capped orbit of `x` with the class of the constant disc at `p` has grading the Morse index
+`ind_p(f)`.
+
+The bound `ε₀` depends on `f`: the statement is for the multiples `ε f` of one Morse function, not
+for all Morse functions that are small in `C²` with one bound.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+normalization of the grading. -/
+theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] {f : M → ℝ}
+    (hf : IsMorse I f) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ →
+      ∀ {H : ℝ → M → ℝ}
+        (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+        (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t)), (∀ t, H t = ε • f) →
+        ∀ x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+          ∃ hx : ∀ t, x.val t = x.val 0, x.val 0 ∈ criticalPoints I f ∧
+            grading hX hω hH chern hc
+                ⟨x, DiscClass.mk (isSmoothBasedCap_orbitLoop_const hx).homotopyClass⟩ =
+              manifoldMorseIndex I f (x.val 0) := by
+  -- Tau Ceti's normalization for `-f`, whose Hamiltonian `ε (-f) = -H` has the fields `X_{H_t}`.
+  obtain ⟨ε₀, hε₀, hTC⟩ := CappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex_sub
+    (ω := 0) hω hc hf.neg
+  refine ⟨ε₀, hε₀, fun ε hε hεle H hX hH hHε x ↦ ?_⟩
+  obtain ⟨hx, hcrit, hgr⟩ := hTC ε hε hεle hX (Ham := fun t ↦ -H t)
+    (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+    (fun t ↦ (hH t).neg) (fun t ↦ by rw [hHε, smul_neg]) x
+  rw [criticalPoints_neg] at hcrit
+  refine ⟨hx, hcrit, ?_⟩
+  -- `ind_p(-f) + ind_p(f) = 2 n` turns Tau Ceti's `ind_p(-f) - n` into `n - ind_p(f)`.
+  have hsum := (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+    hcrit).manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank
+  have hev : 2 ∣ Module.finrank ℝ E := even_iff_two_dvd.1
+    (SymplecticForm.even_finrank (V := E) (hω.isNondegenerate.symplecticFormAt (x.val 0)))
+  rw [grading_discClass_mk hX hω hH chern hc 0, ← OrbitCapClass.const_def 0 chern hx, hgr]
+  omega
 
 end grading
 
