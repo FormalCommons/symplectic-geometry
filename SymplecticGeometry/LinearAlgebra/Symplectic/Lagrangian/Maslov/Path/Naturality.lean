@@ -60,7 +60,7 @@ lemma, catenation, and the zero axiom on both edges.
 The converse half of `pathMaslovIndex_eq_and_finrank_eq_iff_homotopicWith` follows the proof in
 [RobbinSalamon1993], §4: the ends of the first path are moved
 along paths inside their strata, which are path connected
-(`isPathConnected_setOf_finrank_inf_eq_iff`), onto the ends of the second path
+(`isPathConnected_setOfPred_finrank_inf_eq_iff`), onto the ends of the second path
 (`Path.homotopicWith_symm_trans_trans`); by the zero axiom the moved path keeps its index, and
 the homotopy classification with fixed ends concludes.
 
@@ -239,7 +239,7 @@ theorem pathMaslovIndex_eq_and_finrank_eq_iff_homotopicWith {Λ₀ Λ₁ Λ₀' 
   · rintro ⟨hμ, h₀, h₁⟩
     -- Move the ends of `γ` onto those of `γ'` inside their strata, which are path connected.
     have hstratum (Λ : ℒ ι) :=
-      (isPathConnected_setOf_finrank_inf_eq_iff V).2 (finrank_inf_le Λ V)
+      (isPathConnected_setOfPred_finrank_inf_eq_iff V).2 (finrank_inf_le Λ V)
     obtain ⟨α, hα⟩ := (hstratum Λ₀).joinedIn Λ₀ rfl Λ₀' h₀
     obtain ⟨β, hβ⟩ := (hstratum Λ₁).joinedIn Λ₁ rfl Λ₁' h₁
     -- The moved path keeps its index, by the zero axiom on `α` and `β`.

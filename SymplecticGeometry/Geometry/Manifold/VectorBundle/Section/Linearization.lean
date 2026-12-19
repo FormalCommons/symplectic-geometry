@@ -55,11 +55,11 @@ Since an invertible derivative keeps a function away from its value near the poi
 `HasFDerivAt.eventually_ne`), a zero at which the linearization is a linear isomorphism is
 isolated (`TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`), and on a compact manifold
 a section with only such zeros has finitely many
-(`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`, with
+(`TauCeti.finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization`, with
 `IsClosed.finite_inter_of_forall_eventually_notMem`). When the model space and the fibre have the
 same finite dimension, a surjective linearization is invertible (Tau Ceti's
 `TauCeti.exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective`), so surjectivity at
-each zero also suffices (`TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`).
+each zero also suffices (`TauCeti.finite_setOfPred_eq_zero_of_surjective_sectionLinearization`).
 Tau Ceti's
 `TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
 `𝓘(𝕜, X)`.
@@ -114,9 +114,9 @@ one map follow from these.
   in the chart of a boundaryless model followed by a linear equivalence that agrees with the
   linearization, the fibre coordinate of the section has derivative the identity at the zero.
 * `TauCeti.eventually_ne_zero_of_coe_eq_sectionLinearization`,
-  `TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`: on a boundaryless model, zeros
+  `TauCeti.finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization`: on a boundaryless model, zeros
   with invertible linearization are isolated, and finitely many on a compact manifold.
-* `TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`: the same finiteness for
+* `TauCeti.finite_setOfPred_eq_zero_of_surjective_sectionLinearization`: the same finiteness for
   zeros with surjective linearization, the model space and the fibre having equal finite
   dimension.
 * `TauCeti.sectionLinearization_id_pullback`: the linearization of any section of a pull-back
@@ -243,7 +243,7 @@ compact manifold with a boundaryless model `I`: let `s` be a continuous section 
 `b : M → B` such that at each zero `z` its fibre coordinate in the trivialization at `b z` is
 differentiable at `z` and its linearization is a linear isomorphism. Then the zero set of `s` is
 finite. -/
-theorem finite_setOf_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M] {b : M → B}
+theorem finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M] {b : M → B}
     {s : ∀ y, E (b y)} (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E))
     (hsd : ∀ z, s z = 0 →
       MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b z) ⟨b y, s y⟩).2) z)
@@ -262,7 +262,7 @@ compact manifold with a boundaryless model `I` on a finite-dimensional space `EM
 dimension as the fibre `F`: let `s` be a continuous section along `b : M → B` such that at each
 zero `z` its fibre coordinate in the trivialization at `b z` is differentiable at `z` and its
 linearization is surjective. Then the zero set of `s` is finite. -/
-theorem finite_setOf_eq_zero_of_surjective_sectionLinearization [CompactSpace M]
+theorem finite_setOfPred_eq_zero_of_surjective_sectionLinearization [CompactSpace M]
     [CompleteSpace 𝕜] [FiniteDimensional 𝕜 EM] [FiniteDimensional 𝕜 F]
     (hfin : Module.finrank 𝕜 EM = Module.finrank 𝕜 F) {b : M → B} {s : ∀ y, E (b y)}
     (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E))
@@ -270,7 +270,7 @@ theorem finite_setOf_eq_zero_of_surjective_sectionLinearization [CompactSpace M]
       MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b z) ⟨b y, s y⟩).2) z)
     (hreg : ∀ z, s z = 0 → Surjective (sectionLinearization (F := F) I b s z)) :
     {x | s x = 0}.Finite :=
-  finite_setOf_eq_zero_of_coe_eq_sectionLinearization hs hsd fun z hz ↦
+  finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization hs hsd fun z hz ↦
     exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective hfin (hreg z hz)
 
 end Derivative

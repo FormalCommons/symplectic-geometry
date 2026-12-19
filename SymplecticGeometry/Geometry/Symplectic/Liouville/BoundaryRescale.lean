@@ -34,7 +34,7 @@ less than `1` along the Liouville fields on `K`
 `TauCeti.SmoothForm.nondegenerate_bilinFormAt_mextDerivₗ_funSMulₗ` gives the nondegeneracy at
 each point of `K`. The fields `Z r` are jointly smooth on `[0, 1] × U`, where `U` is the open set
 of points at which every `d(Λ r)` is nondegenerate
-(`SymplecticGeometry.IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat`). The function `w r`
+(`SymplecticGeometry.IsSmoothFamily.isOpen_setOfPred_forall_isInvertible_flat`). The function `w r`
 is Tau Ceti's bundled exponential `ContMDiffMap.expMul (g r) 1`.
 
 ## Main results
@@ -83,7 +83,7 @@ theorem exists_funSMulₗ_eq_along_of_isSmoothFamily
         ((mextDerivₗ I 1 (SmoothForm.funSMulₗ (w r) (Λ r))).bilinFormAt x).Nondegenerate := by
   -- The open set `U ⊇ K` of points at which every `d(Λ r)` has an invertible flat map.
   set U : Set M := {x | ∀ r, (SmoothTwoForm.flat (mextDerivₗ I 1 (Λ r)) x).IsInvertible}
-  have hU : IsOpen U := hΛ.mextDeriv.isOpen_setOf_forall_isInvertible_flat
+  have hU : IsOpen U := hΛ.mextDeriv.isOpen_setOfPred_forall_isInvertible_flat
   have hKU : ρ ⁻¹' Iic 0 ⊆ U := fun x hx r ↦
     SmoothTwoForm.isInvertible_flat_iff.2 (hnd r x hx)
   -- The Liouville fields are jointly smooth on `unitInterval × U`.

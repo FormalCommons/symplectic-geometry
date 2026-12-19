@@ -18,13 +18,14 @@ Let `E → B` be a vector bundle with continuously varying fibre norms.
   `TauCeti.LpSection 𝕜 F E p μ` that converges in `Lᵖ` has a subsequence that converges at almost
   every point, as for functions (Mathlib's `MeasureTheory.TendstoInMeasure.exists_seq_tendsto_ae`,
   through `MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm`).
-* `TauCeti.LpSection.isClosed_setOf_ae_mem`: given a closed subset `C x` of each fibre `E x`, the
-  classes whose values lie in `C x` for almost every `x` form a closed set, since along such a
+* `TauCeti.LpSection.isClosed_setOfPred_ae_mem`: given a closed subset `C x` of each fibre `E x`,
+  the classes whose values lie in `C x` for almost every `x` form a closed set, since along such a
   subsequence each `C x` contains the limit of the values. For closed subspaces `C x` of the
   fibres, this gives closed subspaces of `Lᵖ` sections, such as the forms of a given type.
 
-The proof of `isClosed_setOf_ae_mem` follows Tau Ceti's `MeasureTheory.Lp.isClosed_setOf_ae_mem`,
-which does the same for `Lᵖ` functions and a single closed set.
+The proof of `isClosed_setOfPred_ae_mem` follows Tau Ceti's
+`MeasureTheory.Lp.isClosed_setOf_ae_mem`, which does the same for `Lᵖ` functions and a single
+closed set.
 -/
 
 public section
@@ -59,7 +60,7 @@ theorem exists_seq_strictMono_ae_tendsto {f : ℕ → LpSection 𝕜 F E p μ} {
 
 /-- The `Lᵖ` sections whose values lie, almost everywhere, in given closed subsets of the fibres
 form a closed set. -/
-theorem isClosed_setOf_ae_mem {C : ∀ x, Set (E x)} (hC : ∀ x, IsClosed (C x)) :
+theorem isClosed_setOfPred_ae_mem {C : ∀ x, Set (E x)} (hC : ∀ x, IsClosed (C x)) :
     IsClosed {f : LpSection 𝕜 F E p μ | ∀ᵐ x ∂μ, f x ∈ C x} := by
   refine IsSeqClosed.isClosed fun f g hf hfg ↦ ?_
   obtain ⟨ns, -, hns⟩ := exists_seq_strictMono_ae_tendsto hfg

@@ -41,7 +41,7 @@ submersion (`ZeroSet/SpaceTime.lean`). Parallel transport along the time axis fo
 connection of that submersion carries the fibre over `0` onto the fibre over `t`, smoothly in
 `t`, through injective immersions
 (`TauCeti.IsEhresmannConnection.exists_contMDiff_forall_range_eq_preimage_singleton`); read in
-`X`, it is the isotopy (`SymplecticGeometry.exists_contMDiff_forall_range_eq_setOf_eq_zero`).
+`X`, it is the isotopy (`SymplecticGeometry.exists_contMDiff_forall_range_eq_setOfPred_eq_zero`).
 Each slice read in `X` is again an injective immersion, since its pairing with the time is the
 slice in `P` followed by the inclusion of `P`, and a smooth embedding since its source is compact.
 
@@ -51,7 +51,7 @@ axis; Giroux uses its conclusion for the zero sets of a homotopy of sections in 
 
 ## Main results
 
-* `SymplecticGeometry.exists_contMDiff_forall_range_eq_setOf_eq_zero`: for a family over `ℝ`,
+* `SymplecticGeometry.exists_contMDiff_forall_range_eq_setOfPred_eq_zero`: for a family over `ℝ`,
   transverse at every time, a smooth motion of the zero set at time `0` through smooth
   embeddings, whose slice at `t` has image the zero set at time `t`.
 * `TauCeti.SmoothEmbedding.exists_smoothIsotopy_ofTransverseSection`: for a family over
@@ -91,7 +91,7 @@ the zero section, and let `s₀ = σ 0`. For the atlas
 `dim E + rank E' = dim V`, there is a smooth map `Φ : ℝ × {x | s₀ x = 0} → X` with
 `Φ (0, x) = x` whose every slice `Φ (t, ·)` is a smooth embedding with image `{x | σ t x = 0}`.
 -/
-theorem exists_contMDiff_forall_range_eq_setOf_eq_zero {σ : ℝ → Π x, E' x} {s₀ : Π x, E' x}
+theorem exists_contMDiff_forall_range_eq_setOfPred_eq_zero {σ : ℝ → Π x, E' x} {s₀ : Π x, E' x}
     (hσm : ContMDiff (𝓘(ℝ, ℝ).prod J) (J.prod 𝓘(ℝ, F')) ∞
       fun p : ℝ × X ↦ TotalSpace.mk' F' p.2 (σ p.1 p.2))
     (hσs : ∀ t x, σ t x = 0 → Surjective (sectionLinearization (F := F') J _root_.id (σ t) x))
@@ -216,8 +216,8 @@ theorem exists_smoothIsotopy_ofTransverseSection {s : unitInterval → Π x, E' 
   have hσI (t : unitInterval) : σ t = s t := by
     simp only [σ, hcI ⟨t.property.1, t.property.2⟩, id_eq, hŝI]
   -- Step 2: transport along the time axis of the zero set in space-time.
-  obtain ⟨Φ, hΦ, hΦ0, hemb, hrange⟩ := exists_contMDiff_forall_range_eq_setOf_eq_zero (s₀ := s 0)
-    hσm hσs (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) (hσI 0) hE
+  obtain ⟨Φ, hΦ, hΦ0, hemb, hrange⟩ := exists_contMDiff_forall_range_eq_setOfPred_eq_zero
+    (s₀ := s 0) hσm hσs (hsm.comp (contMDiff_const.prodMk contMDiff_id)) (hs 0) (hσI 0) hE
   refine ⟨(⟨fun x ↦ Φ (1, x), (hemb 1).contMDiff⟩ : C^∞⟮𝓘(ℝ, E), ↥{x | s 0 x = 0}; J, X⟯),
     ⟨⟨fun p ↦ Φ (p.1, p.2), hΦ.comp ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).prodMk
       contMDiff_snd)⟩, fun x ↦ ?_, fun x ↦ ?_, fun t ↦ hemb t⟩, fun t ↦ ?_⟩

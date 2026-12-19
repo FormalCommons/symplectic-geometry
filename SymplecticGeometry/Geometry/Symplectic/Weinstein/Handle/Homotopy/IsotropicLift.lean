@@ -808,7 +808,7 @@ theorem exists_nhds_isGradientLike_isotropicLiftField
         (fun p ↦ isotropicLiftField m Y p :
           (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →
             TangentSpace 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) p) p := by
-  refine ⟨_, isOpen_setOf_isGradientLikeAt, ?_, fun p hp ↦ hp⟩
+  refine ⟨_, isOpen_setOfPred_isGradientLikeAt, ?_, fun p hp ↦ hp⟩
   rintro _ ⟨x, hx, rfl⟩
   exact isGradientLikeAt_isotropicLiftField_modelDisc hY hψ hPsymm (hP x hx) (hYψ x hx)
 

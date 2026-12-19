@@ -39,8 +39,8 @@ orbits, which gives the image of the sublevel.
 The field near a compact set of regular slices is built here, by
 `SymplecticGeometry.exists_timeDependentVectorField_mvfderiv_timeDependentSuspensionField_eq_zero`.
 The other steps are the library's: the band is compact by
-`IsProperMap.isCompact_setOf_abs_sub_le`, and `TauCeti.apply_timeDependentFlowOf_eq_of_abs_lt` and
-`TauCeti.apply_timeDependentFlowOf_nonpos_iff`
+`IsProperMap.isCompact_setOfPred_abs_sub_le`, and `TauCeti.apply_timeDependentFlowOf_eq_of_abs_lt`
+and `TauCeti.apply_timeDependentFlowOf_nonpos_iff`
 (in `SymplecticGeometry/Geometry/Manifold/Flow/TimeDependent.lean`) give the conservation of `Φ`
 along the orbits that meet the band and the constancy of its sign along all orbits.
 
@@ -140,7 +140,7 @@ theorem exists_diffeotopy_comp_eq_add_of_isRegularValue
   have hΦc : Continuous Φ := hΦ.continuous
   set B := {p : ℝ × M | p.1 ∈ T ∧ |Φ p| ≤ 1}
   have hB : IsCompact B :=
-    hF₀.isCompact_setOf_abs_sub_le hF.continuous isCompact_Icc hK hFK hd.continuous 1
+    hF₀.isCompact_setOfPred_abs_sub_le hF.continuous isCompact_Icc hK hFK hd.continuous 1
   set L := {p : ℝ × M | p.1 ∈ T ∧ Φ p = 0}
   have hL : IsCompact L := hB.of_isClosed_subset
     ((isClosed_Icc.preimage continuous_fst).inter (isClosed_eq hΦc continuous_const))

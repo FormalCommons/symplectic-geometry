@@ -666,7 +666,7 @@ theorem exists_convexShapeFamily_surround {γ : ℝ} (hγ : 0 < γ) (N : ℝ) :
     have := lt_surroundFamily_self (L := L) hδ hℓ₀' hM₀ hℓₜ hFS'
       (fun ℓ h r hr ↦ (hFℓ ℓ h.1 r hr).le) ⟨h.le, hℓ.2⟩
     linarith
-  · refine ((isOpen_setOf_lt_snd_and_abs_fst_lt δ).inter
+  · refine ((isOpen_setOfPred_lt_snd_and_abs_fst_lt δ).inter
       (isOpen_lt continuous_fst continuous_const)).mem_nhdsSet.2 ?_
     rintro ⟨ℓ, r⟩ ⟨hℓ, hr⟩
     rw [mem_Ioi] at hr

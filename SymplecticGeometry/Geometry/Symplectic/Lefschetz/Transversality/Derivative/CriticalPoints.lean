@@ -130,7 +130,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `quotientDelReading_eq_zero_iff` carries the zeros of `u` to those of `∂f`. This follows the
   proof of `IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero`.
 * `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
-  `IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero` and
+  `IsUniformlyTransverseQuotientDel.eventually_finite_setOfPred_delFunction_eq_zero` and
   `IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`:
   on a closed manifold, if the pair is uniformly transverse with constant `η`, and in the sense
   of `∂` of the pencil quotient with constants `η` and `η'`,
@@ -1141,7 +1141,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
 of `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
 for `k` large, the set of points `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
 `∂f a = 0` is finite. -/
-theorem IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero
+theorem IsUniformlyTransverseQuotientDel.eventually_finite_setOfPred_delFunction_eq_zero
     [PreconnectedSpace M] :
     ∀ᶠ k : ℕ in Filter.atTop, {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
       J.delFunction (pencilQuotient k (s k)) a = 0}.Finite := by
@@ -1252,7 +1252,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
     D.exists_eventually_le_rescaledDist_of_le_norm_prod hg hJ hα hρ₀ hs₀ hs₁ hη
   refine ⟨ρ₁, hρ₁, c, hc, fun ρ hρ ↦ ?_⟩
   filter_upwards [hsep, hcB,
-    IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero D hg hJ hα hρ₀
+    IsUniformlyTransverseQuotientDel.eventually_finite_setOfPred_delFunction_eq_zero D hg hJ hα hρ₀
       hη hη' hs₀ hs₁ ht₁ ht,
     IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero D hJ hα hρ₀ hη
       hs₀ hs₁ ht₁,

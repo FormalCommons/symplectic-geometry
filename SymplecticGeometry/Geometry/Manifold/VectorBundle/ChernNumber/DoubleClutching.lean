@@ -175,7 +175,7 @@ theorem boundaryMaslovIndex_eq_sublevelBoundaryMaslovIndex_height
         inl c (ContinuousMap.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset z) :=
       coe_homeomorphSublevel c _
     rw [hz, bandProj_inl_coe]
-  have := (contMDiff_height c).continuous.compactSpace_setOf_le 0
+  have := (contMDiff_height c).continuous.compactSpace_setOfPred_le 0
   rw [boundaryMaslovIndex_def, ← ho, HomologicalOrientation.sublevelBoundaryMaslovIndex_def, hΨ]
   exact HomologicalOrientation.boundaryMaslovIndex_comp_homeomorph _ _ _ _ _ _ _ _
     (homeomorphSublevel c) φ

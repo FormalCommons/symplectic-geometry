@@ -19,7 +19,7 @@ let `s : N → Π x, E' x` be a family of sections, parametrized by a manifold `
 `C¹` as a map `N × X → TotalSpace F' E'`. The pairs `(a, x)` such that `s a` is transverse to the
 zero section at `x`, that is, `s a x = 0` implies that the linearization
 `TauCeti.sectionLinearization J id (s a) x` is onto, form an open subset of `N × X`
-(`SymplecticGeometry.isOpen_setOf_eq_zero_imp_surjective_sectionLinearization`).
+(`SymplecticGeometry.isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization`).
 
 Near a point `(a₀, x₀)`, read the family in the trivialization `e` of `E'` at `x₀`: this gives a
 jointly `C¹` family of maps `X → F'`. At a zero, the linearization is onto exactly when the
@@ -63,7 +63,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
 `s` of sections of a vector bundle with finite-dimensional fibre, parametrized by a manifold `N`
 and jointly `C¹` on `N × X`, the pairs `(a, x)` at which `s a x = 0` implies that the
 linearization of `s a` at `x` is onto form an open subset of `N × X`. -/
-theorem isOpen_setOf_eq_zero_imp_surjective_sectionLinearization {s : N → Π x, E' x}
+theorem isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization {s : N → Π x, E' x}
     (hsm : ContMDiff (IN.prod J) (J.prod 𝓘(𝕜, F')) 1
       fun p : N × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2)) :
     IsOpen {p : N × X | s p.1 p.2 = 0 →
@@ -126,7 +126,7 @@ theorem exists_pos_forall_surjective_sectionLinearization [CompactSpace X]
       Surjective (sectionLinearization (F := F') J id (s t) x) := by
   set U := {p : ℝ × X | s p.1 p.2 = 0 →
     Surjective (sectionLinearization (F := F') J id (s p.1) p.2)}
-  have hU : IsOpen U := isOpen_setOf_eq_zero_imp_surjective_sectionLinearization hsm
+  have hU : IsOpen U := isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization hsm
   -- The times of transversality form an open set, since `X` is compact.
   have hW : IsOpen {t : ℝ | ∀ x, (t, x) ∈ U} := by
     refine isOpen_iff_eventually.2 fun t ht ↦ ?_

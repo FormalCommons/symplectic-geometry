@@ -30,10 +30,10 @@ A first step: for each finite set `s` of indices, the Lagrangians `Λ` with
 
 * `SymplecticGeometry.LagrangianGrassmannian.continuous_graphYOn`: the Lagrangian
   `graphYOn s S` depends continuously on the symmetric matrix `S`.
-* `SymplecticGeometry.LagrangianGrassmannian.isPathConnected_setOf_inf_horizontal_eq`: the
+* `SymplecticGeometry.LagrangianGrassmannian.isPathConnected_setOfPred_inf_horizontal_eq`: the
   Lagrangians that meet `{y = 0}` in `StdSpace.horizontalOn s` form a nonempty path-connected
   set.
-* `SymplecticGeometry.LagrangianGrassmannian.isPathConnected_setOf_finrank_inf_eq_iff`: the
+* `SymplecticGeometry.LagrangianGrassmannian.isPathConnected_setOfPred_finrank_inf_eq_iff`: the
   stratum `Σ_k(V)` is path connected (so nonempty) iff `k ≤ Fintype.card ι`.
 
 The first set is the image of the vector space of symmetric matrices under
@@ -78,7 +78,7 @@ theorem continuous_graphYOn (s : Finset ι) :
 /-- **Lagrangians with a fixed intersection with `{y = 0}`.** For every finite set `s` of indices,
 the Lagrangian subspaces `Λ` with `Λ ∩ {y = 0} = span {eᵢ | i ∈ s}` form a nonempty
 path-connected subset of the Lagrangian Grassmannian. -/
-theorem isPathConnected_setOf_inf_horizontal_eq (s : Finset ι) :
+theorem isPathConnected_setOfPred_inf_horizontal_eq (s : Finset ι) :
     IsPathConnected
       {Λ : ℒ ι | (Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι = horizontalOn s} := by
   have : PathConnectedSpace (selfAdjoint (Matrix ι ι ℝ)) := isPathConnected_iff_pathConnectedSpace.1
@@ -88,7 +88,7 @@ theorem isPathConnected_setOf_inf_horizontal_eq (s : Finset ι) :
 
 /-- For `k ≤ n`, the stratum `Σ_k({y = 0})` of the Lagrangians meeting `{y = 0}` in dimension `k`
 is path connected. -/
-theorem isPathConnected_setOf_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fintype.card ι) :
+theorem isPathConnected_setOfPred_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fintype.card ι) :
     IsPathConnected
       {Λ : ℒ ι | Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) = k} := by
   classical
@@ -96,7 +96,7 @@ theorem isPathConnected_setOf_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fi
   have hsub : {Λ : ℒ ι | (Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι = horizontalOn s} ⊆
       {Λ : ℒ ι | Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) = s.card} :=
     fun Λ hΛ ↦ by simp only [Set.mem_ofPred_eq] at hΛ ⊢; rw [hΛ, finrank_horizontalOn]
-  obtain ⟨Λ₀, hΛ₀, hjoin⟩ := isPathConnected_setOf_inf_horizontal_eq s
+  obtain ⟨Λ₀, hΛ₀, hjoin⟩ := isPathConnected_setOfPred_inf_horizontal_eq s
   refine ⟨Λ₀, hsub hΛ₀, fun {Λ} hΛ ↦ ?_⟩
   obtain ⟨Λ', hΛΛ', hΛ'⟩ := exists_joinedIn_inf_horizontal_eq_span Λ hΛ
   have hΛ's : (Λ' : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι = horizontalOn s := by
@@ -107,7 +107,7 @@ theorem isPathConnected_setOf_finrank_inf_horizontal_eq {k : ℕ} (hk : k ≤ Fi
 stratum `Σ_k(V) = {Λ | dim (Λ ∩ V) = k}` is path connected, and in particular nonempty, if and
 only if `k ≤ n`; for `k > n` it is empty, by `finrank_inf_le`. This is the connectedness of
 the strata in [RobbinSalamon1993], §4; it says nothing of their smooth structure. -/
-theorem isPathConnected_setOf_finrank_inf_eq_iff (V : ℒ ι) {k : ℕ} :
+theorem isPathConnected_setOfPred_finrank_inf_eq_iff (V : ℒ ι) {k : ℕ} :
     IsPathConnected {Λ : ℒ ι |
         Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ (V : Submodule ℝ (StdSpace ι))) = k} ↔
       k ≤ Fintype.card ι := by
@@ -116,7 +116,7 @@ theorem isPathConnected_setOf_finrank_inf_eq_iff (V : ℒ ι) {k : ℕ} :
   simp only [finrank_inf_unitaryFrame]
   refine ⟨fun ⟨Λ, hΛ, _⟩ ↦ hΛ ▸ finrank_inf_le _ _, fun hk ↦ ?_⟩
   exact (Homeomorph.smul U⁻¹).isPathConnected_preimage.2
-    (isPathConnected_setOf_finrank_inf_horizontal_eq hk)
+    (isPathConnected_setOfPred_finrank_inf_horizontal_eq hk)
 
 end LagrangianGrassmannian
 

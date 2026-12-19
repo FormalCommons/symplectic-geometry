@@ -200,8 +200,8 @@ theorem mem_ofType_iff {f : ComplexL2Form I M (p + q) μ} :
 variable (J p q μ) in
 /-- The square-integrable forms of type `(p,q)` form a closed subspace. -/
 theorem isClosed_ofType : IsClosed (ofType J p q μ : Set (ComplexL2Form I M (p + q) μ)) :=
-  TauCeti.LpSection.isClosed_setOf_ae_mem fun x ↦
-    (ContinuousAlternatingMap.isClosed_setOf_isOfType (J.toEndomorphism x) (p + q) p q).preimage
+  TauCeti.LpSection.isClosed_setOfPred_ae_mem fun x ↦
+    (ContinuousAlternatingMap.isClosed_setOfPred_isOfType (J.toEndomorphism x) (p + q) p q).preimage
       (WithHermitianGram.toWithHermitianGram I M (p + q) x).symm.continuous
 
 /-- The square-integrable forms of type `(p,q)` form a Hilbert space. -/

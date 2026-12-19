@@ -85,7 +85,7 @@ basis is nonzero.
   coordinate `k` of largest norm is `v k • u` with `u k = 1` and `‖u j‖ ≤ 1` for every `j`, one
   chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`, by
   the library's `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`.
-* `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
+* `OrthonormalBasis.toFinset_setOfPred_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
   along an isometric ring homomorphism `𝕜 →+* 𝕜₂` such as the conjugation of `ℂ`, has operator
@@ -369,7 +369,7 @@ end EuclideanSpace
 namespace OrthonormalBasis
 
 /-- A vector is nonzero exactly when some coordinate of it in an orthonormal basis is nonzero. -/
-theorem toFinset_setOf_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι] [RCLike 𝕜]
+theorem toFinset_setOfPred_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι] [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] (b : OrthonormalBasis ι 𝕜 E) {x : E}
     [Fintype {i | b.repr x i ≠ 0}] :
     {i | b.repr x i ≠ 0}.toFinset.Nonempty ↔ x ≠ 0 := by

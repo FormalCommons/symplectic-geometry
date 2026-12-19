@@ -862,7 +862,7 @@ omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [T2Space G] in
 /-- The set of the points of `K × K × S` whose last component lies in the target of a
 linearizing chart `e` at `x` is open: it is where the complex slice map is smooth
 (`SymplecticGeometry.contMDiffOn_complexSliceMap`). -/
-theorem isOpen_setOf_mem_chart_target (J : SmoothAlmostComplexStructure I' M) {x : M}
+theorem isOpen_setOfPred_mem_chart_target (J : SmoothAlmostComplexStructure I' M) {x : M}
     (e : LinearizingChart G I' x) (K : Submodule ℝ E) :
     IsOpen {p : K × K × complexOrbitNormal I G J x |
       (p.2.2 : TangentSpace I' x) ∈ e.chart.target} :=
@@ -1005,7 +1005,7 @@ theorem hasStrictFDerivAt_chart_complexSliceMap {C : LieComplexification I G IC 
     refine contMDiffAt_iff_contDiffAt.1 ?_
     refine (e.contMDiffOn_chart.contMDiffAt (e.chart.open_source.mem_nhds ?_)).comp 0
       ((contMDiffOn_complexSliceMap C J e K).contMDiffAt
-        ((isOpen_setOf_mem_chart_target J e K).mem_nhds e.zero_mem_target))
+        ((isOpen_setOfPred_mem_chart_target J e K).mem_nhds e.zero_mem_target))
     rw [complexSliceMap_zero]
     exact e.mem_chart_source
   exact hcd.hasStrictFDerivAt hfd (by simp)
@@ -1026,7 +1026,7 @@ theorem isLocalDiffeomorphAt_complexSliceMap {C : LieComplexification I G IC Gc}
     IsLocalDiffeomorphAt 𝓘(ℝ, K × K × complexOrbitNormal I G J x) I' ∞
       (complexSliceMap C J e K) 0 :=
   isLocalDiffeomorphAt_of_mfderiv_eq (contMDiffOn_complexSliceMap C J e K)
-    (isOpen_setOf_mem_chart_target J e K) e.zero_mem_target BoundarylessManifold.isInteriorPoint
+    (isOpen_setOfPred_mem_chart_target J e K) e.zero_mem_target BoundarylessManifold.isInteriorPoint
     (by simp) (hasMFDerivAt_complexSliceMap_complexOrbitSliceEquiv h hμ hg hx e hK).mfderiv.symm
 
 /-- **A curve tending to `x`, in slice coordinates.** Let `Gc` act as a complexified action, let

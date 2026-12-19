@@ -69,7 +69,7 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   `C^k` when `g` is `C^k` and constant on `(-∞, -ε / 2]`.
 * `SymplecticGeometry.IsStrongFilling.mvfderiv_endCoordComp_completionEnd`: its derivative along
   the Liouville field of the completion at `(s, x)` is `g' s`.
-* `SymplecticGeometry.IsStrongFilling.setOf_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
+* `SymplecticGeometry.IsStrongFilling.setOfPred_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
   image of `W` when, on `(-ε, ∞)`, `g s ≤ 0` holds exactly for `s ≤ 0`.
 * `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`: a curve in the
   interior of `W` is an integral curve of the restriction of `Y` exactly when its image in the
@@ -326,7 +326,7 @@ theorem mvfderiv_endCoordComp_completionEnd {g : ℝ → ℝ} {q : ℝ × (𝓡�
 
 /-- The sublevel `{· ≤ 0}` of the function `g s` of the end coordinate is the image of `W`, when
 on `(-ε, ∞)` the function `g` is nonpositive exactly on `(-ε, 0]`. -/
-theorem setOf_endCoordComp_nonpos {g : ℝ → ℝ}
+theorem setOfPred_endCoordComp_nonpos {g : ℝ → ℝ}
     (hg : ∀ s, -h.collarWidth < s → (g s ≤ 0 ↔ s ≤ 0)) :
     {z | h.endCoordComp g z ≤ 0} = range h.toCompletion := by
   have hε := h.collarWidth_pos
@@ -351,7 +351,7 @@ variable (h)
 /-! ### The function cutting out `W` -/
 
 /-- The function `max s (-ε / 2)` of the end coordinate `s` cuts `W` out of its completion
-(`SymplecticGeometry.IsStrongFilling.setOf_endCoordComp_nonpos`). At its level `0`, the boundary
+(`SymplecticGeometry.IsStrongFilling.setOfPred_endCoordComp_nonpos`). At its level `0`, the boundary
 of `W`, it is smooth and its derivative along the Liouville field of the completion is `1`. -/
 private theorem contMDiffAt_endCoordComp_max_and_mvfderiv {z : h.Completion}
     (hz : h.endCoordComp (max · (-h.collarWidth / 2)) z = 0) :
@@ -493,7 +493,7 @@ theorem isLiouvilleCompletion_completion (h : IsStrongFilling σ univ Y) :
     h.interior_completionField_completionForm, h.endCoordComp (max · (-h.collarWidth / 2)), 0,
     (h.contMDiff_endCoordComp (k := 0) (contDiff_zero.2 (by fun_prop))
       fun _ hs ↦ (max_eq_right hs).trans (max_self _).symm).continuous,
-    (h.setOf_endCoordComp_nonpos fun _ _ ↦ by
+    (h.setOfPred_endCoordComp_nonpos fun _ _ ↦ by
       simp only [max_le_iff, and_iff_left_iff_imp]
       intro
       linarith [h.collarWidth_pos]).symm, fun _ hz ↦

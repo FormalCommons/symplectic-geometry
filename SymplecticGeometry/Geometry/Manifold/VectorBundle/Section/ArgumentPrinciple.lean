@@ -217,7 +217,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
       (oL.eulerClass hF)).down =
       oM.sublevelBoundaryDegree hn hg h0 u := by
   rw [HomologicalOrientation.sublevelBoundaryDegree_def]
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
   let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- A section `t` extending `s`, with finitely many zeros, all in `{g < 0}`.

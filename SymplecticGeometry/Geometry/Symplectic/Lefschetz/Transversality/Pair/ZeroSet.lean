@@ -32,7 +32,7 @@ linearization has a right inverse `g` with `‖∂̄‖ * ‖g‖ < 1`
 (`SymplecticGeometry.IsUniformlyTransversePair.eventually_exists_rightInverse_complexLinearPart`).
 Under this domination, the zeros of a section of a complex vector bundle of rank two over a
 compact four-manifold are finite in number
-(`TauCeti.SmoothTwoForm.Tames.finite_setOf_eq_zero`), all positive, and as many as the Euler
+(`TauCeti.SmoothTwoForm.Tames.finite_setOfPred_eq_zero`), all positive, and as many as the Euler
 number of the bundle
 (`TauCeti.SmoothTwoForm.Tames.evalFundamentalClass_complexEulerClass_eq_ncard`). For the bundle
 `PowerBundle P k ×ᵇ PowerBundle P k`, this Euler number is `k ^ 2 * m`
@@ -81,7 +81,7 @@ theorem IsUniformlyTransversePair.finite_zeroSet
     ∀ᶠ k : ℕ in Filter.atTop, {x | s k x = 0}.Finite := by
   filter_upwards [ht.eventually_exists_rightInverse_complexLinearPart D hc hα hρ₀ hη hs₁ hs₂]
     with k ⟨hsm, hdom⟩
-  exact hc.tames.finite_setOf_eq_zero (r := 1) hE
+  exact hc.tames.finite_setOfPred_eq_zero (r := 1) hE
     (by rw [finrank_prod, CharacterLine.finrank_eq_one]) (hsm.of_le (by simp)) hdom
 
 /-- **The number of zeros of a uniformly transverse pair.** Let `M` be a compact Hausdorff

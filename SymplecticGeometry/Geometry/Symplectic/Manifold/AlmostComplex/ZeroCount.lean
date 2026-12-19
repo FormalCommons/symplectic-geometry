@@ -36,7 +36,7 @@ Then:
 * every zero is positive: the linearization is an isomorphism `T_z M ≃ L z` that carries the
   symplectic orientation of `σ` to the complex orientation of `L z`
   (`TauCeti.SmoothTwoForm.Tames.exists_orientation_map_eq_complex`);
-* the zero set of `s` is finite (`TauCeti.SmoothTwoForm.Tames.finite_setOf_eq_zero`);
+* the zero set of `s` is finite (`TauCeti.SmoothTwoForm.Tames.finite_setOfPred_eq_zero`);
 * the Euler number of `L`, the Euler class `TauCeti.complexEulerClass` evaluated on the
   fundamental class of the symplectic orientation, is the number of zeros of `s`
   (`TauCeti.SmoothTwoForm.Tames.evalFundamentalClass_complexEulerClass_eq_ncard`).
@@ -54,7 +54,7 @@ and `TauCeti.VectorBundleOrientation.complex_apply`). The count is then
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless`
 (`Geometry/Manifold/VectorBundle/Section/TransverseZeroCount.lean`), every term being `1`.
 Finiteness comes from the invertibility of the linearization at each zero
-(`TauCeti.finite_setOf_eq_zero_of_coe_eq_sectionLinearization`).
+(`TauCeti.finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization`).
 
 ## References
 
@@ -126,7 +126,7 @@ boundaryless model, and let `L` be a complex vector bundle of complex rank `r + 
 fibres. Let `s` be a `C¹` section of `L` such that at every zero the complex-linear part of its
 linearization, for `J` and multiplication by `i`, has a right inverse `g` with
 `‖∂̄‖ * ‖g‖ < 1`, `∂̄` being the complex-antilinear part. Then `s` has finitely many zeros. -/
-theorem Tames.finite_setOf_eq_zero (hJ : σ.Tames J) (hE : finrank ℝ E = 2 * (r + 1))
+theorem Tames.finite_setOfPred_eq_zero (hJ : σ.Tames J) (hE : finrank ℝ E = 2 * (r + 1))
     (hG : finrank ℂ G = r + 1)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, G)) 1 fun x ↦ TotalSpace.mk' G x (s x))
     (hdom : ∀ z, s z = 0 → ∃ g : L z →L[ℝ] TangentSpace I z,
@@ -137,7 +137,7 @@ theorem Tames.finite_setOf_eq_zero (hJ : σ.Tames J) (hE : finrank ℝ E = 2 * (
           (Complex.smulIEquiv (L z) : L z →L[ℝ] L z) (sectionLinearization (F := G) I id s z)‖ *
         ‖g‖ < 1) :
     {x | s x = 0}.Finite :=
-  finite_setOf_eq_zero_of_coe_eq_sectionLinearization hs.continuous
+  finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization hs.continuous
     (fun z _ ↦ ((mdifferentiableAt_totalSpace_iff I _).1
       ((hs z).mdifferentiableAt one_ne_zero)).2) fun z hz ↦ by
       obtain ⟨g, hg, hgn⟩ := hdom z hz
@@ -164,7 +164,7 @@ theorem Tames.evalFundamentalClass_complexEulerClass_eq_ncard [T2Space M] (hJ : 
     (((hJ.isNondegenerate.volumeOrientation hE).toHomologicalOrientation hE).evalFundamentalClass
         hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
         (complexEulerClass G L hG)).down = {x | s x = 0}.ncard := by
-  have hZ := hJ.finite_setOf_eq_zero hE hG hs hdom
+  have hZ := hJ.finite_setOfPred_eq_zero hE hG hs hdom
   rw [complexEulerClass_def,
     VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless hE _ _ _
       hs.continuous (fun z _ ↦ (hs z).mdifferentiableAt one_ne_zero) ?_,

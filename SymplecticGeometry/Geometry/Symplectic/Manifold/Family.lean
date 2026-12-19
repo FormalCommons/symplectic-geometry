@@ -64,7 +64,7 @@ point thus gives one `K₀` such that `τ + K f^* β` is nondegenerate on all of
 * `TauCeti.SmoothTwoForm.exists_forall_ge_forall_nondegenerate_add_smul_comp`: for compact `M`
   and `β` nondegenerate along `f`, if these forms are nondegenerate at `s = 0` at every point,
   then `τ + K f^* β` is nondegenerate at every point for all large `K`.
-* `SymplecticGeometry.IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat`: for a smooth family
+* `SymplecticGeometry.IsSmoothFamily.isOpen_setOfPred_forall_isInvertible_flat`: for a smooth family
   of two-forms over a compact manifold, the set of points at which every member of the family
   has an invertible flat map is open.
 
@@ -334,7 +334,7 @@ variable {E H M EN HN N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Top
 a smooth family `σ` of two-forms on `M` over a compact manifold `N`, the set of points `x` of `M`
 at which every `σ t` has an invertible flat map `T_x M → T_x^* M` is open. The model space of
 `M` is assumed complete. -/
-theorem IsSmoothFamily.isOpen_setOf_forall_isInvertible_flat [CompleteSpace E] [CompactSpace N]
+theorem IsSmoothFamily.isOpen_setOfPred_forall_isInvertible_flat [CompleteSpace E] [CompactSpace N]
     {σ : N → SmoothTwoForm I M} (hσ : IsSmoothFamily J σ) :
     IsOpen {x : M | ∀ t, (SmoothTwoForm.flat (σ t) x).IsInvertible} := by
   obtain ⟨Ω, hΩ⟩ := isSmoothFamily_def.1 hσ

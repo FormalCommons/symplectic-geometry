@@ -87,7 +87,7 @@ on its compact sublevel `K = {g ≤ c₀}`. If `X' = X` over an open set `O` tha
 points of `g` in `K` with their stable sets for `φ`, then for every large `T` the flow `φ'_{-T}`
 is defined on `K` and maps it into `K ∩ O`, and `φ_T '' (φ'_{-T} '' K)` is compact. The proof runs
 on a flow `Φ` on `W` of a field equal to `X'` near `K`, such as a cut-off of `X'`. `Φ` keeps `K`
-backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`), so it agrees there with
+backwards (`SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOfPred_le`), so it agrees there with
 `φ'` (`IsMIntegralCurve.flowOf_eq_of_eqOn`), and it pushes `K` into `O` for large times, by the
 comparison of its trapped orbits with the orbits of `φ` on `M`
 (`SymplecticGeometry.exists_forall_ge_mapsTo_flow_neg_preimage_val`). That comparison needs the
@@ -638,7 +638,7 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
     (hgX' x hx).congr_field (hYX' x hx)
   -- Step 1: the backward flow of `Φ` keeps `K`, since `g` does not increase along it.
   have hmaps : ∀ t, 0 ≤ t → MapsTo (Φ (-t)) K K := fun t ht ↦
-    mapsTo_flow_neg_of_eq_inter_setOf_le hΦ isOpen_univ (isClosed_le hg.continuous
+    mapsTo_flow_neg_of_eq_inter_setOfPred_le hΦ isOpen_univ (isClosed_le hg.continuous
       continuous_const) (univ_inter _).symm (fun y _ ↦ hg y) hY ht
   -- Step 2: for `T ≥ 0`, on `K` the backward flow of `Φ` is that of `X'`, since its orbit
   -- stays in `K`, near which `Y = X'`.

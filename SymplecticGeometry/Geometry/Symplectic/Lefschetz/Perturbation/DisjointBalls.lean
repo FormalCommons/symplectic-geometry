@@ -40,9 +40,9 @@ For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is closed in a Hausdorff `M`
   set (`SymplecticGeometry.RescaledUnitaryCharts.eventually_nhdsSet_add_sum_apply_eq_self`);
   and, when the `K j` are pairwise disjoint and `s + t i` vanishes on the image of the open ball
   of `i` exactly where `s` does, for each `i`, then `s + ∑ j ∈ S, t j` has the zeros of `s`
-  (`SymplecticGeometry.RescaledUnitaryCharts.setOf_add_sum_apply_eq_zero_of_forall_mem_ball`),
+  (`SymplecticGeometry.RescaledUnitaryCharts.setOfPred_add_sum_apply_eq_zero_of_forall_mem_ball`),
   in particular when the `K j` miss the zeros of `s` and no `s + t i` vanishes on `K i`
-  (`SymplecticGeometry.RescaledUnitaryCharts.setOf_add_sum_apply_eq_zero`);
+  (`SymplecticGeometry.RescaledUnitaryCharts.setOfPred_add_sum_apply_eq_zero`);
 * when the `K i` are pairwise disjoint, the sum is `t i` on `K i`
   (`SymplecticGeometry.RescaledUnitaryCharts.sum_apply_eq_of_mem`), so on the closed ball of
   radius `r` the reading at `x i` of `u + ∑ j ∈ S, t j` is that of `u + t i`, and the same holds
@@ -186,7 +186,7 @@ each `t i`, `i ∈ S`, vanish off the image under `(D.chart k (x i)).symm` of th
 `r`, the images of the closed balls of radius `r` being pairwise disjoint. If, for each `i ∈ S`,
 the sections `s + t i` and `s` vanish at the same points of the image of the ball of `i`, then
 `s + ∑ i ∈ S, t i` and `s` have the same zero set. -/
-theorem setOf_add_sum_apply_eq_zero_of_forall_mem_ball (s : Π y, V y)
+theorem setOfPred_add_sum_apply_eq_zero_of_forall_mem_ball (s : Π y, V y)
     (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
     (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
     (hst : ∀ i ∈ S, ∀ y ∈ (D.chart k (x i)).symm '' ball 0 r, (s + t i) y = 0 ↔ s y = 0) :
@@ -208,13 +208,13 @@ omit [T2Space M] in
 the images `K i` of the closed balls of radius `r` be pairwise disjoint and miss the zero set of
 `s`. If, for each `i ∈ S`, the section `s + t i` has no zero on `K i`, then `s + ∑ i ∈ S, t i`
 and `s` have the same zero set. -/
-theorem setOf_add_sum_apply_eq_zero (s : Π y, V y)
+theorem setOfPred_add_sum_apply_eq_zero (s : Π y, V y)
     (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
     (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
     (hZ : ∀ i ∈ S, Disjoint ((D.chart k (x i)).symm '' closedBall 0 r) {y | s y = 0})
     (hne : ∀ i ∈ S, ∀ y ∈ (D.chart k (x i)).symm '' closedBall 0 r, (s + t i) y ≠ 0) :
     {y | (s + ∑ i ∈ S, t i) y = 0} = {y | s y = 0} :=
-  D.setOf_add_sum_apply_eq_zero_of_forall_mem_ball s ht hd fun i hi y hy ↦
+  D.setOfPred_add_sum_apply_eq_zero_of_forall_mem_ball s ht hd fun i hi y hy ↦
     have hy' := Set.image_mono ball_subset_closedBall hy
     iff_of_false (hne i hi y hy') fun h ↦ Set.disjoint_left.1 (hZ i hi) hy' h
 

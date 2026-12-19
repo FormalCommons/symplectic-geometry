@@ -165,7 +165,7 @@ end SelfIndexingValues
 
 /-- The sublevels `{f ≤ q + 1/2}`, `q : ℤ`, of a real function form an increasing family of
 subsets. -/
-theorem monotone_setOf_le_intCast_add_half (f : M → ℝ) :
+theorem monotone_setOfPred_le_intCast_add_half (f : M → ℝ) :
     Monotone fun q : ℤ ↦ ({x | f x ≤ (q : ℝ) + 1 / 2} : Set (TopCat.of M)) :=
   fun _ _ h ↦ sublevel_mono f (by gcongr)
 
@@ -345,9 +345,9 @@ def IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex (h
     (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
     {R : Type*} [CommRing R] [∀ W : ModuleCat.{u} R, HasProjectiveDimensionLE W 1]
     (V N : ModuleCat.{u} R) [Module.Projective R V] (n : ℕ) :
-    (filteredSpaceCochainComplex V R N (monotone_setOf_le_intCast_add_half f)).homology n ≅
+    (filteredSpaceCochainComplex V R N (monotone_setOfPred_le_intCast_add_half f)).homology n ≅
       (TopCat.of M).singularCohomology V R N n :=
-  filteredSpaceCochainComplexHomologyIso (monotone_setOf_le_intCast_add_half f)
+  filteredSpaceCochainComplexHomologyIso (monotone_setOfPred_le_intCast_add_half f)
     (fun j _ hn ↦ hf.isZero_singularCohomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
       hself j V N hn)
     -- Membership in a sublevel is, by definition, the inequality on the value.

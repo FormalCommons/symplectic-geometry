@@ -927,7 +927,7 @@ theorem notMem_image_discBundleEmbedding_iff
   -- The point `z` of the completion that corresponds to `x`, below the height `T`.
   set z := j (q.symm x)
   have hlt (w) : hW.completionHeight (j w) < -log (1 - π * k * ε ^ 2) :=
-    (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).1 w.property
+    (IsStrongFilling.mem_interior_setOfPred_completionHeight_le_iff hT.le _).1 w.property
   -- A point of the end at a height `u ≥ T` is not below `T`.
   have hend (b : (𝓡∂ (n + 1)).boundary W) {u : ℝ} (hu : -log (1 - π * k * ε ^ 2) ≤ u) :
       ¬ hW.completionHeight (flowOf hW.completionField u (hW.completionEnd (0, b))) <
@@ -960,7 +960,7 @@ theorem notMem_image_discBundleEmbedding_iff
     -- The forward orbit of `z`, frozen at negative times, as a curve in the interior.
     set L : ℝ → (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
       fun t ↦ ⟨⟨flowOf hW.completionField (max t 0) z, (hlt' t).le⟩,
-        (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 (hlt' t)⟩
+        (IsStrongFilling.mem_interior_setOfPred_completionHeight_le_iff hT.le _).2 (hlt' t)⟩
     have hjL : j ∘ L = fun t ↦ flowOf hW.completionField (max t 0) z := rfl
     have hLc : Continuous L :=
       ((((hflow z).continuous.comp (continuous_id.max continuous_const)).subtype_mk _).subtype_mk _)

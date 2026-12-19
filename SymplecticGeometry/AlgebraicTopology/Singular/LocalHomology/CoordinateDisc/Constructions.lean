@@ -188,7 +188,7 @@ theorem scale_apply (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) (z : ball) :
 
 /-- For `ρ < 2`, the image under `φ.scale r` of the points of norm at most `ρ` is the image
 under `φ` of the points of norm at most `r * ρ`. -/
-theorem image_scale_setOf_norm_le (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ < 2) :
+theorem image_scale_setOfPred_norm_le (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ < 2) :
     φ.scale r hr hr1 '' {z | ‖(z : ℂ)‖ ≤ ρ} = φ '' {w | ‖(w : ℂ)‖ ≤ r * ρ} := by
   ext x
   constructor
@@ -206,7 +206,7 @@ theorem image_scale_setOf_norm_le (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : �
 
 /-- For `ρ ≤ 2`, the image under `φ.scale r` of the points of norm less than `ρ` is the image
 under `φ` of the points of norm less than `r * ρ`. -/
-theorem image_scale_setOf_norm_lt (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ ≤ 2) :
+theorem image_scale_setOfPred_norm_lt (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : ℝ} (hρ : ρ ≤ 2) :
     φ.scale r hr hr1 '' {z | ‖(z : ℂ)‖ < ρ} = φ '' {w | ‖(w : ℂ)‖ < r * ρ} := by
   ext x
   constructor
@@ -225,12 +225,12 @@ theorem image_scale_setOf_norm_lt (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) {ρ : �
 /-- The closed disc of `φ.scale r` is the image under `φ` of the closed disc of radius `r`. -/
 theorem disc_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
     (φ.scale r hr hr1).disc = φ '' {z | ‖(z : ℂ)‖ ≤ r} := by
-  rw [disc_def, image_scale_setOf_norm_le φ r hr hr1 one_lt_two, mul_one]
+  rw [disc_def, image_scale_setOfPred_norm_le φ r hr hr1 one_lt_two, mul_one]
 
 /-- The open disc of `φ.scale r` is the image under `φ` of the open disc of radius `r`. -/
 theorem openDisc_scale (r : ℝ) (hr : 0 < r) (hr1 : r ≤ 1) :
     (φ.scale r hr hr1).openDisc = φ '' {z | ‖(z : ℂ)‖ < r} := by
-  rw [openDisc_def, image_scale_setOf_norm_lt φ r hr hr1 one_le_two, mul_one]
+  rw [openDisc_def, image_scale_setOfPred_norm_lt φ r hr hr1 one_le_two, mul_one]
 
 /-- For `r < 1`, the closed disc of `φ.scale r` lies in the open disc of `φ`. -/
 theorem disc_scale_subset_openDisc (r : ℝ) (hr : 0 < r) (hr1 : r < 1) :

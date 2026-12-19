@@ -499,7 +499,7 @@ private theorem isManifoldStrictlyPlurisubharmonicAt_comp_of_eventuallyEq
 `Φ ∘ modelDisc k m = ι'`, let `f` be `(1 + Ψ) ∘ Φ.symm` near the points of `Φ '' H γ` for some
 `γ ≥ 0`, and let `Ψ < -1` on `modelDisc k m '' closedBall 0 1`. Then `f < 0` on
 `ι' '' closedBall 0 1`. -/
-private theorem image_closedBall_subset_setOf_lt_zero
+private theorem image_closedBall_subset_setOfPred_lt_zero
     {Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞}
     (hsrc : range (modelDisc k m) ⊆ Φ.source) {ι' : EuclideanSpace ℝ (Fin k) → M}
@@ -634,7 +634,7 @@ private theorem exists_join_modelSurround [T2Space M]
     (eq_or_mem_criticalPoints_of_eventuallyEq hθφ hθc hθ'θ hθ'c hΨcrit hxc
       (hcases₀ x hx)).imp_left fun hx0 ↦ hx0.trans (by simpa using hval 0)
   have hfdisc : ι' '' closedBall 0 1 ⊆ {x | f x < 0} :=
-    image_closedBall_subset_setOf_lt_zero hsrc hval hγ.le hfΨ hΨdisc
+    image_closedBall_subset_setOfPred_lt_zero hsrc hval hγ.le hfΨ hΨdisc
   refine ⟨f, hfsm, fun x hx ↦ ?_, fun _ ⟨p, hp, hx⟩ ↦ hx ▸ (hfΨ p hp).eq_of_nhds, ⟨c, hc, hcases⟩,
     hcrit, ?_, hfdisc,
     fun x ↦ neg_of_one_lt_norm hθφ hθb hθ'b hβ01

@@ -21,7 +21,7 @@ collects what the pencil map of `s` does away from these centres:
 
 * it is smooth wherever `s₀ k` does not vanish: the readings of the components of `s` are smooth
   (`IsUniformlyTransversePair.contDiffAt_reading_add_sum`), `s` vanishes exactly where `s₀ k`
-  does (`IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`), and
+  does (`IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero`), and
   `RescaledUnitaryCharts.contMDiffAt_pencilMap` applies;
 * at a point that is neither a zero of `s₀ k` nor a critical point, it is regular, and `σ` is
   nondegenerate on the kernel of its derivative. There `s y ≠ 0`, and `∂` dominates `∂̄` for the
@@ -70,9 +70,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 namespace IsUniformlyTransversePair
 
 /-- **The pencil map of the summed pair is smooth off the base locus.** With the hypotheses of
-`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
-that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres `x i`,
-shifts `c i` and corrections `t i` of `s₀ k` at `x i` with radius `r` and shift `c i` (in the
+`SymplecticGeometry.IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero`, there is `R > 0`
+such that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres
+`x i`, shifts `c i` and corrections `t i` of `s₀ k` at `x i` with radius `r` and shift `c i` (in the
 sense of `RescaledUnitaryCharts.IsPairCorrection`), such that the images under
 `(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint, the pencil map
 of the summed pair `s₀ k + ∑ i ∈ S, t i` is smooth, for the real structure of the projective
@@ -91,7 +91,7 @@ theorem contMDiffAt_pencilMap_add_sum
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       ∀ y, s₀ k y ≠ 0 →
         ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) (pencilMap k (s₀ k + ∑ i ∈ S, t i)) y := by
-  obtain ⟨R₁, hR₁, hzero⟩ := setOf_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
+  obtain ⟨R₁, hR₁, hzero⟩ := setOfPred_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
   obtain ⟨R₂, hR₂, hsmooth⟩ := contDiffAt_reading_add_sum D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
   refine ⟨min R₁ R₂, by positivity, fun r hr hrR ↦ ?_⟩
   obtain ⟨hr₁, hr₂⟩ : r ≤ R₁ ∧ r ≤ R₂ := by simpa only [le_min_iff] using hrR
@@ -138,7 +138,7 @@ theorem isRegularPoint_and_isNondegenerate_ker_pencilMap_add_sum [PreconnectedSp
   obtain ⟨R₀, hR₀, c₀, hc₀, hdom⟩ :=
     norm_dbarFunction_lt_norm_delFunction_add_sum D hg hJ hα hρ₀ hη hη' hs₁ hs₂ hs ht (κ := κ)
   obtain ⟨R₁, hR₁, hzero⟩ :=
-    IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
+    IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
   obtain ⟨R₂, hR₂, hsmooth⟩ :=
     IsUniformlyTransversePair.contMDiffAt_pencilMap_add_sum D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := κ)
   refine ⟨min R₀ (min R₁ R₂), by positivity, c₀, hc₀, fun r hr hrR ↦ ?_⟩

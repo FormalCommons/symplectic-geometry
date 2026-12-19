@@ -126,7 +126,7 @@ about `c`. -/
 theorem image_norm_lt_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r) {s : ℝ}
     (hs : s ≤ 2) : φ '' {z | ‖(z : ℂ)‖ < s} = e.symm '' Metric.ball c (s * r) := by
   rw [show ⇑φ = e.symm ∘ (fun w ↦ c + r • L w) ∘ (↑) from funext hφ, Set.image_comp,
-    Set.image_comp, image_val_setOf_norm_lt hs, L.image_add_smul_ball c hr]
+    Set.image_comp, image_val_setOfPred_norm_lt hs, L.image_add_smul_ball c hr]
 
 /-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, then for `s < 2` the image under
 `φ` of the points `‖z‖ ≤ s` is the image under `e.symm` of the closed ball of radius `s * r`
@@ -134,7 +134,7 @@ about `c`. -/
 theorem image_norm_le_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 0 < r) {s : ℝ}
     (hs : s < 2) : φ '' {z | ‖(z : ℂ)‖ ≤ s} = e.symm '' Metric.closedBall c (s * r) := by
   rw [show ⇑φ = e.symm ∘ (fun w ↦ c + r • L w) ∘ (↑) from funext hφ, Set.image_comp,
-    Set.image_comp, image_val_setOf_norm_le hs, L.image_add_smul_closedBall c hr]
+    Set.image_comp, image_val_setOfPred_norm_le hs, L.image_add_smul_closedBall c hr]
 
 /-- If `φ z = e.symm (c + r • L z)` for a linear isometry `L`, then the image of `φ` is the image
 under `e.symm` of the open ball of radius `2 * r` about `c`. -/

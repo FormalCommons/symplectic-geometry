@@ -28,7 +28,7 @@ on the frontier of `W` (Tau Ceti's `IsCompact.exists_contMDiff_one_nhds_tsupport
 `ρ = ρ₀ + ε • χ` with `ε > 0` so small that strict plurisubharmonicity survives on the closure
 of `W` (`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.eventually_add_smul` and compactness). Then
 `ρ > 0` on the frontier of `W`, a level `c` below its minimum there is chosen, and
-`Ω = W ∩ {ρ < c}`, on whose frontier `ρ = c` by `frontier_inter_setOf_lt_subset`.
+`Ω = W ∩ {ρ < c}`, on whose frontier `ρ = c` by `frontier_inter_setOfPred_lt_subset`.
 
 ## References
 
@@ -115,7 +115,7 @@ theorem exists_isOpen_eqOn_frontier_of_isManifoldStrictlyPlurisubharmonicAt
   have hclW := hcl.trans inter_subset_left
   refine ⟨hΩ, fun x hx ↦ ⟨hPW hx, ?_⟩, hWc.of_isClosed_subset isClosed_closure hclW,
     hclW.trans hWV, b / 2, by positivity, fun x hx ↦ hx.2,
-    fun x hx ↦ frontier_inter_setOf_lt_subset hρ.continuous
+    fun x hx ↦ frontier_inter_setOfPred_lt_subset hρ.continuous
       (fun y hy ↦ by linarith [hbW y hy]) hx,
     fun x hx ↦ hεW x (hclW hx)⟩
   rw [mem_ofPred_eq, hρ_apply, hρ₀P x hx, (hχ0.self_of_nhdsSet hx : χ x = 0)]

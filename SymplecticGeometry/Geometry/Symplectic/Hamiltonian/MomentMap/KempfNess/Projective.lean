@@ -428,7 +428,7 @@ theorem tendsto_smul_zero_of_momentWeight_pos (C : LieComplexification I G IC Gc
   have hA : (Complex.I • X).IsHermitian := isHermitian_I_smul_coe_unitaryLieAlgebra Y
   set x := WithLp.toLp 2 v
   have hs : {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset.Nonempty :=
-    hA.eigenvectorBasis.toFinset_setOf_repr_ne_zero_nonempty_iff.mpr (by simpa [x] using hv)
+    hA.eigenvectorBasis.toFinset_setOfPred_repr_ne_zero_nonempty_iff.mpr (by simpa [x] using hv)
   rw [momentWeight_projectivizationMoment_mk C ρ φ hφ hρ hsmul ξ hv hA hs] at hpos
   have hlt (i) (hi : hA.eigenvectorBasis.repr x i ≠ 0) : hA.eigenvalues i < 0 :=
     (Finset.le_sup' (s := {i | hA.eigenvectorBasis.repr x i ≠ 0}.toFinset) hA.eigenvalues

@@ -43,7 +43,7 @@ clash where both exist: install this one with `letI := NovikovModule.convolution
 
 ## Main results
 
-* `TauCeti.NovikovModule.finite_setOf_coeff_ne_zero_and_ne_zero`: the finiteness behind the
+* `TauCeti.NovikovModule.finite_setOfPred_coeff_ne_zero_and_ne_zero`: the finiteness behind the
   convolution.
 * `TauCeti.NovikovModule.convolutionModule_smul_val`,
   `TauCeti.NovikovModule.convolutionModule_single_smul_val`: the coefficients of `b • x`, and of
@@ -84,7 +84,7 @@ theorem potential_neg_vadd (h : H) (p : S) : F (-h +ᵥ p) = F p + N h := by
 
 /-- For a Novikov series `b`, a completed combination `x` and a generator `p`, only finitely many
 `h` have both `b.coeff h` and the coefficient of `x` at `-h +ᵥ p` nonzero. -/
-theorem finite_setOf_coeff_ne_zero_and_ne_zero (b : NovikovSeries R H N)
+theorem finite_setOfPred_coeff_ne_zero_and_ne_zero (b : NovikovSeries R H N)
     (x : NovikovModule R F) (p : S) :
     {h | b.coeff h ≠ 0 ∧ x.val (-h +ᵥ p) ≠ 0}.Finite := by
   obtain ⟨M, hM⟩ := bddAbove_image_support x
@@ -96,7 +96,7 @@ theorem finite_setOf_coeff_ne_zero_and_ne_zero (b : NovikovSeries R H N)
 /-- The terms of the convolution sum at a generator have finite support. -/
 theorem hasFiniteSupport_coeff_mul (b : NovikovSeries R H N) (x : NovikovModule R F) (p : S) :
     Function.HasFiniteSupport fun h => b.coeff h * x.val (-h +ᵥ p) :=
-  (finite_setOf_coeff_ne_zero_and_ne_zero hF b x p).subset fun _ hh =>
+  (finite_setOfPred_coeff_ne_zero_and_ne_zero hF b x p).subset fun _ hh =>
     ⟨left_ne_zero_of_mul hh, right_ne_zero_of_mul hh⟩
 
 /-- The convolution of a Novikov series with a completed combination is again a completed
@@ -131,7 +131,7 @@ private theorem convolutionSMul_smul_val (b : NovikovSeries R H N) (x : NovikovM
 
 /-- The pairs of exponents that contribute to the coefficient at `p` of an iterated convolution
 `b • c • x` are finitely many. -/
-private theorem finite_setOf_mul_smul (b c : NovikovSeries R H N) (x : NovikovModule R F)
+private theorem finite_setOfPred_mul_smul (b c : NovikovSeries R H N) (x : NovikovModule R F)
     (p : S) :
     {uv : H × H | b.coeff uv.1 ≠ 0 ∧ c.coeff uv.2 ≠ 0 ∧ x.val (-(uv.1 + uv.2) +ᵥ p) ≠ 0}.Finite :=
   by
@@ -158,7 +158,7 @@ def convolutionModule : Module (NovikovSeries R H N) (NovikovModule R F) :=
     mul_smul b c x := Subtype.ext <| funext fun p => by
       simp only [convolutionSMul_smul_val hF, vadd_vadd, ← neg_add_rev]
       exact NovikovSeries.finsum_coeff_mul_mul b c (fun h => x.val (-h +ᵥ p))
-        (finite_setOf_mul_smul hF b c x p)
+        (finite_setOfPred_mul_smul hF b c x p)
     smul_zero b := Subtype.ext <| funext fun p => by
       simp [convolutionSMul_smul_val hF]
     smul_add b x y := Subtype.ext <| funext fun p => by
@@ -232,7 +232,7 @@ theorem convolutionModule_eq_module :
   have hc := congrArg (fun y : ι → NovikovSeries R H N => (y i).coeff (p -ᵥ r i))
     (coordinates_smul hF r b x)
   simp only [coordinates_coeff, vsub_vadd, Pi.smul_apply, smul_eq_mul] at hc
-  have hfin := finite_setOf_coeff_ne_zero_and_ne_zero hF' b x ⟨i, p⟩
+  have hfin := finite_setOfPred_coeff_ne_zero_and_ne_zero hF' b x ⟨i, p⟩
   rw [convolutionModule_smul_val hF', hc, finsum_eq_sum_of_support_subset _ (s := hfin.toFinset)
     fun h hh => hfin.mem_toFinset.2 ⟨left_ne_zero_of_mul hh, right_ne_zero_of_mul hh⟩,
     NovikovSeries.coeff_mul_eq_sum_of_injOn (f := fun h => (h, -h + (p -ᵥ r i)))

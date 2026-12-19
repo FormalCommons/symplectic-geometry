@@ -16,7 +16,7 @@ import Mathlib.Analysis.Normed.Operator.Basic
 
 For a continuous real-linear endomorphism `J` of `V`, the complex-valued `k`-forms on `V` of type
 `(p,q)` for `J` (Tau Ceti's `ContinuousAlternatingMap.IsOfType`) form a closed subset of
-`V [⋀^Fin k]→L[ℝ] F` (`ContinuousAlternatingMap.isClosed_setOf_isOfType`): the defining equation
+`V [⋀^Fin k]→L[ℝ] F` (`ContinuousAlternatingMap.isClosed_setOfPred_isOfType`): the defining equation
 `J.alternatingDerivation ω = ((p - q) * I) • ω` is, at each family of vectors, an equation
 between continuous functions of `ω`.
 
@@ -60,7 +60,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [Conti
   [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousConstSMul ℂ F] [T2Space F]
 
 /-- The complex-valued `k`-forms of type `(p,q)` for `J` form a closed set. -/
-theorem isClosed_setOf_isOfType (J : V →L[ℝ] V) (k p q : ℕ) :
+theorem isClosed_setOfPred_isOfType (J : V →L[ℝ] V) (k p q : ℕ) :
     IsClosed {ω : V [⋀^Fin k]→L[ℝ] F | ω.IsOfType J p q} := by
   by_cases hpq : p + q = k
   · have h : {ω : V [⋀^Fin k]→L[ℝ] F | ω.IsOfType J p q} =

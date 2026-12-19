@@ -27,7 +27,7 @@ import Mathlib.Topology.Maps.Proper.Basic
   `IsCompact.exists_forall_le'` on `K` minus an open set between `K ∩ {f = g}` and `O`.
 * For a compact space `X` and a linearly ordered additive group `α` whose closed intervals are
   compact, such as `ℝ`, the band `{p : X × α | |p.2| ≤ r}` is compact
-  (`isCompact_setOf_abs_snd_le`). It is the preimage of `[-r, r]` under the projection
+  (`isCompact_setOfPred_abs_snd_le`). It is the preimage of `[-r, r]` under the projection
   `Prod.snd`, which is proper by Mathlib's `isProperMap_snd_of_compactSpace`.
 * For a family `V` of compact sets in a Hausdorff space, monotone on an open interval `(a, b)` of
   a densely ordered index set, a neighbourhood of `⋂ ε ∈ (a, b), V ε` contains `V ε` for some `ε`
@@ -83,7 +83,7 @@ theorem IsCompact.exists_pos_forall_le_abs_sub_of_mem_nhdsSet {X : Type*} [Topol
 
 /-- For a compact space `X` and a linearly ordered additive group `α` whose closed intervals are
 compact, the band `{p : X × α | |p.2| ≤ r}` is compact. -/
-theorem isCompact_setOf_abs_snd_le {X α : Type*} [TopologicalSpace X] [CompactSpace X]
+theorem isCompact_setOfPred_abs_snd_le {X α : Type*} [TopologicalSpace X] [CompactSpace X]
     [AddCommGroup α] [LinearOrder α] [IsOrderedAddMonoid α] [TopologicalSpace α]
     [CompactIccSpace α] (r : α) : IsCompact {p : X × α | |p.2| ≤ r} := by
   convert (isProperMap_snd_of_compactSpace (X := X) (Y := α)).isCompact_preimage

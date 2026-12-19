@@ -73,7 +73,7 @@ the image of each point at which the differential of `G` is complex linear for `
 `PartialDiffeomorph.eq_pushforwardEndomorphism_of_mfderiv_apply`, with the differential of the
 restriction from Tau Ceti's `OpenPartialHomeomorph.mfderiv_subtypeRestr_symm_apply`). Since
 tameness by a smooth two-form of a continuous field is an open condition
-(`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`), a two-form on `S` that tames `J₁`, such
+(`TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_eval₂_pos`), a two-form on `S` that tames `J₁`, such
 as one compatible with it from `TauCeti.SmoothAlmostComplexStructure.exists_compatible`, also
 tames this field on an open set of the target of `G` around those points.
 
@@ -426,7 +426,7 @@ theorem exists_isOpen_forall_eval₂_pos_pushforwardEndomorphism_subtypeRestr_sy
           (AlmostComplexStructure.product V).constSmooth y v) := by
   have hU : IsOpen (Subtype.val ⁻¹' G.target : Set S) :=
     G.open_target.preimage continuous_subtypeVal
-  refine ⟨_, σ.isOpen_setOf_forall_eval₂_pos hU
+  refine ⟨_, σ.isOpen_setOfPred_forall_eval₂_pos hU
     (contMDiffOn_pushforwardEndomorphism_subtypeRestr_symm_product G S hS).continuousOn,
     fun y hy ↦ hy.1, fun p hp hpS hG ↦ ⟨G.map_source hp, fun v hv ↦ ?_⟩, fun y hy ↦ hy.2⟩
   rw [pushforwardEndomorphism_subtypeRestr_symm_product_apply_of_fderiv G S hS hJ hp hpS hG v]

@@ -63,8 +63,8 @@ theorem contMDiff_levelFlowOut {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
     ContMDiff I 𝓘(ℝ) n (Flow.levelFlowOut Φ G O f β) := by
   have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
   set W := O ∩ {x | ∃ t, G (Φ t x) = 0}
-  have hWinv : IsInvariant Φ W := hOinv.inter (Flow.isInvariant_setOf_exists_apply_eq Φ G 0)
-  have hWopen : IsOpen W := isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant
+  have hWinv : IsInvariant Φ W := hOinv.inter (Flow.isInvariant_setOfPred_exists_apply_eq Φ G 0)
+  have hWopen : IsOpen W := isOpen_inter_setOfPred_exists_flow_apply_eq_of_isInvariant
     (hv.of_le hn') hcomplete hΦ ((hG.of_le hn').mdifferentiable one_ne_zero) hO hOinv hGv
   have hπ := contMDiffOn_flow_levelCrossingTime_of_isInvariant hn hv hcomplete hΦ hG hO hOinv hGv
   have hs := contMDiffOn_levelCrossingTime_of_isInvariant hn hv hcomplete hΦ hG hO hOinv hGv

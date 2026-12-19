@@ -81,7 +81,7 @@ flow-out at `x` with the weight shifted by `t`. -/
 theorem levelFlowOut_flow_apply (hOinv : IsInvariant Φ O)
     (huniq : ∀ y ∈ O, {t | G (Φ t y) = 0}.Subsingleton) (t : ℝ) (x : M) :
     levelFlowOut Φ G O f β (Φ t x) = levelFlowOut Φ G O f (fun r ↦ β (t + r)) x := by
-  have hWinv := hOinv.inter (isInvariant_setOf_exists_apply_eq Φ G 0)
+  have hWinv := hOinv.inter (isInvariant_setOfPred_exists_apply_eq Φ G 0)
   by_cases hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}
   · rw [levelFlowOut_of_mem (hWinv t hx), levelFlowOut_of_mem hx,
       flow_levelCrossingTime_flow_of_subsingleton (huniq x hx.1) hx.2,

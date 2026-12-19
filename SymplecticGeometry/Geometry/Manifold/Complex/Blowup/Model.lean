@@ -484,7 +484,7 @@ theorem mem_openNbhdOpens_iff {ε : ℝ} {p : BlowupModel n} :
 
 /-- Over a compact space `X`, for a continuous radius `c` with `c x < r`, the pairs `(x, p)` of
 `X × openNbhdOpens n r` with `p ∈ closedNbhd n (c x)` form a compact set. -/
-theorem isCompact_setOf_mem_closedNbhd_openNbhdOpens {X : Type*} [TopologicalSpace X]
+theorem isCompact_setOfPred_mem_closedNbhd_openNbhdOpens {X : Type*} [TopologicalSpace X]
     [CompactSpace X] {c : X → ℝ} {r : ℝ} (hc : Continuous c) (hcr : ∀ x, c x < r) :
     IsCompact {q : X × openNbhdOpens n r | (q.2 : BlowupModel n) ∈ closedNbhd n (c q.1)} := by
   rw [(IsEmbedding.id.prodMap IsEmbedding.subtypeVal).isCompact_iff]

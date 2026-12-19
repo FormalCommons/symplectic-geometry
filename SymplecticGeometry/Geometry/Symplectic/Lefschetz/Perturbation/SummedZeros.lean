@@ -46,7 +46,7 @@ In the namespace `SymplecticGeometry.IsUniformlyTransversePair`:
   `exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet`: at a point of the critical
   set, the reading of the component that carries at least half of the norm does not vanish on a
   ball of fixed radius.
-* `setOf_add_sum_apply_eq_zero`: the zero set of the summed pair is that of `s₀ k`.
+* `setOfPred_add_sum_apply_eq_zero`: the zero set of the summed pair is that of `s₀ k`.
 * `contDiffAt_reading_add_sum`: the readings of the components of the summed pair are smooth.
 
 ## References
@@ -135,7 +135,7 @@ base-point corrections at a zero of `s₀ k`, or minus the critical-point correc
 component at a point of `pencilCriticalSet J k (s₀ k)`), and such that the images under
 `(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint. Then the summed
 pair `s₀ k + ∑ i ∈ S, t i` vanishes exactly where `s₀ k` does. -/
-theorem setOf_add_sum_apply_eq_zero
+theorem setOfPred_add_sum_apply_eq_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
     (hη : 0 < η) {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
@@ -159,7 +159,7 @@ theorem setOf_add_sum_apply_eq_zero
   filter_upwards [hzero, hne₁, hne₂] with k hzk hn₁ hn₂ S x c t hS hd
   have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 :=
     fun i hi _ hy ↦ (hS i hi).apply_eq_zero hr hy
-  refine D.setOf_add_sum_apply_eq_zero_of_forall_mem_ball (s₀ k) htv hd ?_
+  refine D.setOfPred_add_sum_apply_eq_zero_of_forall_mem_ball (s₀ k) htv hd ?_
   rintro i hi _ ⟨z, hz, rfl⟩
   rw [Pi.add_apply]
   rcases isPairCorrection_iff.1 (hS i hi) with
@@ -182,8 +182,8 @@ theorem setOf_add_sum_apply_eq_zero
     simpa only [hti, Prod.snd_add, add_zero, Prod.snd_zero] using congrArg Prod.snd h
 
 /-- **The summed pair is smooth.** With the hypotheses of
-`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
-that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres
+`SymplecticGeometry.IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero`, there is `R > 0`
+such that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres
 `x i`, shifts `c i` and pairs `t i` that are corrections of `s₀ k` at `x i` with radius `r` and
 shift `c i` in the sense of `IsPairCorrection`, the readings of both components of the summed
 pair `s₀ k + ∑ i ∈ S, t i` in the chart at every point `y` are smooth at the centre. The balls

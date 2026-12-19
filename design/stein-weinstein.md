@@ -16788,7 +16788,7 @@ the homotopy (`IsWeinsteinHomotopy.isWeinsteinStructure`).
   the field is tangent to the disc
   (`mem_range_mfderiv_of_image_subset_stableSet`) and `f ∘ ι` decreases
   along it outward, and it meets the level `f y` once
-  (`subsingleton_setOf_flow_apply_eq`), so at `y`. This gives the
+  (`subsingleton_setOfPred_flow_apply_eq`), so at `y`. This gives the
   hypothesis `hKι` of 19h6 for `K = Δ⁻`. Expected size: 150 lines.
 - **Row 19h7** (`JConvex/Surround/Relative/OfIntegrable.lean`):
   `exists_surround_eqOn_steinGerm_of_isIntegrable`, the statement of
@@ -18867,7 +18867,7 @@ from `J'` on `O` by issue 19f1.
    which `J₁` is orthogonal (Tau Ceti's `compatibleAverage` of any
    smooth metric, `kahlerTwoForm` and `compatible_kahlerTwoForm`), so
    that `σ.Compatible J₁`. Tameness is open
-   (`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`, in
+   (`TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_eval₂_pos`, in
    `Geometry/Symplectic/Manifold/AlmostComplex/Tames.lean`), so `σ` tames
    `J_G` on an open `T ⊆ G '' N` containing `ρ '' (B₀ ∩ closure P₄)`.
    With `K = B₀ ∩ closure P₃`, compact, choose `δ > 0` with
@@ -21441,7 +21441,7 @@ on `X` and needs no finite dimension.
   (fun p : N × X ↦ TotalSpace.mk' F' p.2 (s p.1 p.2))`:
 
   ```lean
-  theorem isOpen_setOf_eq_zero_imp_surjective_sectionLinearization :
+  theorem isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization :
       IsOpen {p : N × X | s p.1 p.2 = 0 →
         Surjective (sectionLinearization (F := F') J id (s p.1) p.2)}
   ```

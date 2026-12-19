@@ -37,7 +37,7 @@ through `v x`: it contains `v x` by `TauCeti.mfderiv_flowTransition_apply_eq_zer
 else, by `TauCeti.ker_mfderiv_flowTransition_le_span`.
 
 When the field crosses the level upwards (`0 < dg (v)` on it), each orbit meets the level at most
-once (`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, from
+once (`TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos`, from
 `IsMIntegralCurve.subsingleton_setOfPred_apply_eq_of_mvfderiv_pos`), and the points whose
 orbits meet it form an open set: just before and just after its crossing an orbit lies on either
 side of the level, so the nearby orbits do too, and they cross it in between by the intermediate
@@ -74,9 +74,9 @@ to a level that moves.
   time is `C^n` where the crossing is transverse.
 * `TauCeti.contMDiffAt_flow_levelCrossingTime`, `TauCeti.contMDiffOn_flow_levelCrossingTime`: so
   is the map that flows each point to the point where its orbit crosses the level.
-* `TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`: each orbit meets a level crossed
+* `TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos`: each orbit meets a level crossed
   upwards at most once.
-* `TauCeti.isOpen_setOf_exists_flow_apply_eq`: the points whose orbits meet a level crossed
+* `TauCeti.isOpen_setOfPred_exists_flow_apply_eq`: the points whose orbits meet a level crossed
   upwards form an open set.
 * `TauCeti.contMDiffAt_levelCrossingTime_of_mvfderiv_pos`,
   `TauCeti.contMDiffOn_levelCrossingTime_of_mvfderiv_pos`,
@@ -84,9 +84,9 @@ to a level that moves.
   `TauCeti.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos`: for a `C^n` function, the crossing
   time and the crossing point of a level crossed upwards are `C^n` at each point of that open
   set, and on it.
-* `TauCeti.isOpen_inter_setOf_exists_flow_apply_eq`,
-  `TauCeti.isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant`,
-  `TauCeti.subsingleton_setOf_flow_apply_eq_of_isInvariant`,
+* `TauCeti.isOpen_inter_setOfPred_exists_flow_apply_eq`,
+  `TauCeti.isOpen_inter_setOfPred_exists_flow_apply_eq_of_isInvariant`,
+  `TauCeti.subsingleton_setOfPred_flow_apply_eq_of_isInvariant`,
   `TauCeti.contMDiffOn_levelCrossingTime_of_isInvariant` and
   `TauCeti.contMDiffOn_flow_levelCrossingTime_of_isInvariant`: the same when the level is crossed
   upwards only inside an open set `O` invariant under the flow, for the points of `O` whose orbits
@@ -124,7 +124,7 @@ omit [CompleteSpace E] [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
 orbits of the flow `Φ` be integral curves of `v`, let `O` be an open set invariant under `Φ`, and
 let `g` be continuous, and differentiable with `dg (v) > 0` at each point of `O` on the level
 `{g = c}`. Then the set of points of `O` whose orbits meet that level is open. -/
-theorem isOpen_inter_setOf_exists_flow_apply_eq {O : Set M} (hO : IsOpen O)
+theorem isOpen_inter_setOfPred_exists_flow_apply_eq {O : Set M} (hO : IsOpen O)
     (hOinv : IsInvariant Φ O) (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) v)
     (hg : Continuous g)
     (hgv : ∀ x ∈ O, g x = c → MDifferentiableAt I 𝓘(ℝ) g x ∧ 0 < mvfderiv I g x (v x)) :
@@ -150,11 +150,11 @@ omit [CompleteSpace E] [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
 /-- **Orbits that cross an upward level form an open set.** Let the orbits of the flow `Φ` be
 integral curves of `v`, and let `g` be continuous, and differentiable with `dg (v) > 0` at each
 point of the level `{g = c}`. Then the set of points whose orbits meet that level is open. -/
-theorem isOpen_setOf_exists_flow_apply_eq (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) v)
+theorem isOpen_setOfPred_exists_flow_apply_eq (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) v)
     (hg : Continuous g)
     (hgv : ∀ x, g x = c → MDifferentiableAt I 𝓘(ℝ) g x ∧ 0 < mvfderiv I g x (v x)) :
     IsOpen {x | ∃ t, g (Φ t x) = c} := by
-  simpa using isOpen_inter_setOf_exists_flow_apply_eq isOpen_univ (fun _ _ _ ↦ trivial) hΦ hg
+  simpa using isOpen_inter_setOfPred_exists_flow_apply_eq isOpen_univ (fun _ _ _ ↦ trivial) hΦ hg
     fun x _ ↦ hgv x
 
 /-- **The crossing time is a hitting time.** Let `v` be a complete `C¹` field with flow `Φ`, and
@@ -219,7 +219,7 @@ omit [CompleteSpace E] in
 `C¹` field with flow `Φ`, `O` a set invariant under `Φ`, and let `g` be differentiable with
 `dg (v) > 0` at each point of `O` on the level `{g = c}`. Then the orbit of each point `y ∈ O`
 meets that level at most once. -/
-theorem subsingleton_setOf_flow_apply_eq_of_isInvariant
+theorem subsingleton_setOfPred_flow_apply_eq_of_isInvariant
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
     (hΦ : flowOf v = ⇑Φ) (hg : MDifferentiable I 𝓘(ℝ) g) {O : Set M} (hOinv : IsInvariant Φ O)
     (hgv : ∀ y ∈ O, g y = c → 0 < mvfderiv I g y (v y)) {y : M} (hy : y ∈ O) :
@@ -230,14 +230,14 @@ theorem subsingleton_setOf_flow_apply_eq_of_isInvariant
 
 omit [CompleteSpace E] in
 /-- **Orbits in an invariant open set that cross an upward level form an open set.** The form
-of `TauCeti.isOpen_inter_setOf_exists_flow_apply_eq` for the flow `Φ` of a complete `C¹` field
+of `TauCeti.isOpen_inter_setOfPred_exists_flow_apply_eq` for the flow `Φ` of a complete `C¹` field
 `v` and a differentiable function `g`. -/
-theorem isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant
+theorem isOpen_inter_setOfPred_exists_flow_apply_eq_of_isInvariant
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
     (hΦ : flowOf v = ⇑Φ) (hg : MDifferentiable I 𝓘(ℝ) g) {O : Set M} (hO : IsOpen O)
     (hOinv : IsInvariant Φ O) (hgv : ∀ y ∈ O, g y = c → 0 < mvfderiv I g y (v y)) :
     IsOpen (O ∩ {x | ∃ t, g (Φ t x) = c}) := by
-  exact isOpen_inter_setOf_exists_flow_apply_eq hO hOinv
+  exact isOpen_inter_setOfPred_exists_flow_apply_eq hO hOinv
     (isMIntegralCurve_flow_of_flowOf_eq hv hcomplete hΦ) hg.continuous
     fun x hx hxc ↦ ⟨hg x, hgv x hx hxc⟩
 
@@ -245,12 +245,12 @@ omit [CompleteSpace E] in
 /-- **Orbits cross an upward level at most once.** Let `v` be a complete `C¹` field with flow
 `Φ`, and let `g` be differentiable with `dg (v) > 0` at each point of the level `{g = c}`.
 Then the orbit of each point `y` meets that level at most once. -/
-theorem subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+theorem subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
     (hΦ : flowOf v = ⇑Φ) (hg : MDifferentiable I 𝓘(ℝ) g)
     (hgv : ∀ y, g y = c → 0 < mvfderiv I g y (v y)) (y : M) :
     {t | g (Φ t y) = c}.Subsingleton :=
-  subsingleton_setOf_flow_apply_eq_of_isInvariant hv hcomplete hΦ hg (O := Set.univ)
+  subsingleton_setOfPred_flow_apply_eq_of_isInvariant hv hcomplete hΦ hg (O := Set.univ)
     (fun _ _ _ ↦ trivial) (fun y _ ↦ hgv y) (Set.mem_univ y)
 
 /-- **The kernel of the derivative of the map to an upward level.** Let `v` be a complete `C¹`
@@ -263,7 +263,7 @@ theorem ker_mfderiv_flow_levelCrossingTime_of_mvfderiv_pos
     (hgv : ∀ y, g y = c → 0 < mvfderiv I g y (v y)) (hx : ∃ t, g (Φ t x) = c) :
     (mfderiv I I (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) x).ker = ℝ ∙ v x :=
   ker_mfderiv_flow_levelCrossingTime hv hcomplete hΦ
-    (Eventually.of_forall (subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos hv hcomplete hΦ
+    (Eventually.of_forall (subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos hv hcomplete hΦ
       (hg.mdifferentiable one_ne_zero) hgv))
     hx (hg _) (hgv _ (Flow.apply_flow_levelCrossingTime hx)).ne'
 
@@ -360,7 +360,7 @@ theorem contMDiffOn_flow_levelCrossingTime {U : Set M} (hU : IsOpen U)
 complete `C^n` field (`1 ≤ n`) with flow `Φ`, `O` an open set invariant under `Φ`, and let `g` be
 `C^n` with `dg (v) > 0` at each point of `O` on the level `{g = c}`. Then the crossing time
 `Flow.levelCrossingTime Φ g c` is `C^n` on the set of points of `O` whose orbits meet the level,
-which is open by `TauCeti.isOpen_inter_setOf_exists_flow_apply_eq`. -/
+which is open by `TauCeti.isOpen_inter_setOfPred_exists_flow_apply_eq`. -/
 theorem contMDiffOn_levelCrossingTime_of_isInvariant (hg : ContMDiff I 𝓘(ℝ) n g) {O : Set M}
     (hO : IsOpen O) (hOinv : IsInvariant Φ O)
     (hgv : ∀ y ∈ O, g y = c → 0 < mvfderiv I g y (v y)) :
@@ -368,9 +368,9 @@ theorem contMDiffOn_levelCrossingTime_of_isInvariant (hg : ContMDiff I 𝓘(ℝ)
   have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
   have hg' := (hg.of_le hn').mdifferentiable one_ne_zero
   exact contMDiffOn_levelCrossingTime hn hv hcomplete hΦ
-    (isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ hg' hO
+    (isOpen_inter_setOfPred_exists_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ hg' hO
       hOinv hgv)
-    (fun x hx ↦ subsingleton_setOf_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ hg'
+    (fun x hx ↦ subsingleton_setOfPred_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ hg'
       hOinv hgv hx.1)
     (fun x hx ↦ hx.2) (fun x _ ↦ hg _)
     (fun x hx ↦ (hgv _ (hOinv _ hx.1) (Flow.apply_flow_levelCrossingTime hx.2)).ne')
@@ -385,7 +385,7 @@ theorem contMDiffOn_flow_levelCrossingTime_of_isInvariant (hg : ContMDiff I 𝓘
     ContMDiffOn I I n (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y)
       (O ∩ {x | ∃ t, g (Φ t x) = c}) := fun x hx ↦ by
   have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
-  have hW := isOpen_inter_setOf_exists_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ
+  have hW := isOpen_inter_setOfPred_exists_flow_apply_eq_of_isInvariant (hv.of_le hn') hcomplete hΦ
     ((hg.of_le hn').mdifferentiable one_ne_zero) hO hOinv hgv
   have h := contMDiffAt_flowOf_comp hn hv
     ((contMDiffOn_levelCrossingTime_of_isInvariant hn hv hcomplete hΦ hg hO hOinv hgv).contMDiffAt
@@ -402,14 +402,14 @@ theorem contMDiffAt_levelCrossingTime_of_mvfderiv_pos (hg : ContMDiff I 𝓘(ℝ
     ContMDiffAt I 𝓘(ℝ) n (Flow.levelCrossingTime Φ g c) x := by
   have hn' : ((1 : ℕ∞) : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
   exact contMDiffAt_levelCrossingTime hn hv hcomplete hΦ
-    (Eventually.of_forall (subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos (hv.of_le hn')
+    (Eventually.of_forall (subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos (hv.of_le hn')
       hcomplete hΦ ((hg.of_le hn').mdifferentiable one_ne_zero) hgv))
     hx (hg _) (hgv _ (Flow.apply_flow_levelCrossingTime hx)).ne'
 
 /-- **The crossing time of an upward level is `C^n` where the level is met.** Under the
 hypotheses of `TauCeti.contMDiffAt_levelCrossingTime_of_mvfderiv_pos`, the crossing time
 `Flow.levelCrossingTime Φ g c` is `C^n` on the set of points whose orbits meet the level
-`{g = c}`, which is open by `TauCeti.isOpen_setOf_exists_flow_apply_eq`. -/
+`{g = c}`, which is open by `TauCeti.isOpen_setOfPred_exists_flow_apply_eq`. -/
 theorem contMDiffOn_levelCrossingTime_of_mvfderiv_pos (hg : ContMDiff I 𝓘(ℝ) n g)
     (hgv : ∀ y, g y = c → 0 < mvfderiv I g y (v y)) :
     ContMDiffOn I 𝓘(ℝ) n (Flow.levelCrossingTime Φ g c) {x | ∃ t, g (Φ t x) = c} := by
@@ -461,7 +461,7 @@ theorem contMDiffAt_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
       Flow.levelCrossingTime Ψ G 0 ∘ Prod.swap :=
     funext fun q ↦ (Flow.levelCrossingTime_congr fun t ↦ hGΨ t q.swap).symm
   have hsub {z : ℝ × M} (hz : z.1 ∈ U) : {t | G (Ψ t z) = 0}.Subsingleton := fun s hs s' hs' ↦
-    subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos (hv.of_le hn') hcomplete hΦ
+    subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos (hv.of_le hn') hcomplete hΦ
       ((hg.of_le hn').mdifferentiable one_ne_zero) (fun y hy ↦ hgv y (hy ▸ hz)) z.2
       ((hGΨ s z).1 hs) ((hGΨ s' z).1 hs')
   have hGd (w : ℝ × M) : mvfderiv (𝓘(ℝ).prod I) G w (verticalField 𝓘(ℝ) (fun _ : ℝ ↦ v) w) =

@@ -32,7 +32,7 @@ function `modelHandle k m 1 b`, for any `b`, have the same differential
 (`SymplecticGeometry.fderiv_modelHandle_one_modelDisc`), which is not zero
 (`SymplecticGeometry.fderiv_modelLevel_ne_zero`, as `p ≠ 0`). If `φ ∘ Φ` has that differential
 too, then `Φ p` is a regular point of `φ` on the level `0`, so `φ'` and `φ` have the same
-differential there (`SymplecticGeometry.mfderiv_eq_of_eqOn_setOf_le`), and so do `φ' ∘ Φ` and
+differential there (`SymplecticGeometry.mfderiv_eq_of_eqOn_setOfPred_le`), and so do `φ' ∘ Φ` and
 `φ ∘ Φ`. By `SymplecticGeometry.exists_isOpen_norm_fderiv_sub_lt`, the differentials of `φ ∘ Φ`,
 of the model level and of the model handle function then lie within `‖v‖ / 8` of
 `v = d(φ' ∘ Φ)` on an open set around the sphere of the core, which depends on `φ`, `φ'`, `D`
@@ -122,7 +122,7 @@ theorem exists_isOpen_mfderiv_ne_neg_smul_of_near_segments
       rw [← (Φ.isLocalDiffeomorphAt _ _ _ hp.1).mem_criticalPoints_comp_iff (by simp),
         TauCeti.mem_criticalPoints_iff_fderiv_eq_zero, hφL x hx]
       exact fderiv_modelLevel_ne_zero (hK0' hx)
-    have heq := mfderiv_eq_of_eqOn_setOf_le
+    have heq := mfderiv_eq_of_eqOn_setOfPred_le
       ((hφ'D.contMDiffAt (hD.mem_nhds hp.2)).mdifferentiableAt one_ne_zero) hreg (by
         intro y hy
         exact hφ'φ (by simpa [hΦK hx] using hy))

@@ -18,9 +18,9 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 Let `g : E → ℝ` on a real normed space have a nonzero derivative `ℓ` at `x`. Every direction `v`
 with `ℓ v < 0` is tangent at `x` to the sublevel set `{y | g y ≤ g x}`, since `g (x + t • v) < g x`
 for small `t > 0`; it is even in the positive tangent cone
-(`HasFDerivAt.mem_posTangentConeAt_setOf_le`, `HasFDerivAt.mem_tangentConeAt_setOf_le`).
+(`HasFDerivAt.mem_posTangentConeAt_setOfPred_le`, `HasFDerivAt.mem_tangentConeAt_setOfPred_le`).
 These directions form a nonempty open half-space, which spans `E`, so the sublevel set is a set
-of unique differentiability at `x` (`HasFDerivAt.uniqueDiffWithinAt_setOf_le`).
+of unique differentiability at `x` (`HasFDerivAt.uniqueDiffWithinAt_setOfPred_le`).
 
 So two functions that are differentiable at `x` and agree on `{g ≤ g x}` have the same
 derivative at `x`.
@@ -43,7 +43,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {g : E → ℝ} 
 
 /-- If `g` has derivative `ℓ` at `x`, every direction `v` with `ℓ v < 0` is in the positive
 tangent cone at `x` of the sublevel set `{y | g y ≤ g x}`. -/
-theorem HasFDerivAt.mem_posTangentConeAt_setOf_le (hg : HasFDerivAt g ℓ x) {v : E}
+theorem HasFDerivAt.mem_posTangentConeAt_setOfPred_le (hg : HasFDerivAt g ℓ x) {v : E}
     (hv : ℓ v < 0) : v ∈ posTangentConeAt {y | g y ≤ g x} x := by
   have hline : HasDerivAt (fun t : ℝ ↦ x + t • v) v 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
@@ -61,13 +61,13 @@ theorem HasFDerivAt.mem_posTangentConeAt_setOf_le (hg : HasFDerivAt g ℓ x) {v 
 
 /-- If `g` has derivative `ℓ` at `x`, every direction `v` with `ℓ v < 0` is tangent at `x` to the
 sublevel set `{y | g y ≤ g x}`. -/
-theorem HasFDerivAt.mem_tangentConeAt_setOf_le (hg : HasFDerivAt g ℓ x) {v : E} (hv : ℓ v < 0) :
+theorem HasFDerivAt.mem_tangentConeAt_setOfPred_le (hg : HasFDerivAt g ℓ x) {v : E} (hv : ℓ v < 0) :
     v ∈ tangentConeAt ℝ {y | g y ≤ g x} x :=
-  tangentConeAt_mono_field (hg.mem_posTangentConeAt_setOf_le hv)
+  tangentConeAt_mono_field (hg.mem_posTangentConeAt_setOfPred_le hv)
 
 /-- If `g` has a nonzero derivative at `x`, the sublevel set `{y | g y ≤ g x}` is a set of unique
 differentiability at `x`. -/
-theorem HasFDerivAt.uniqueDiffWithinAt_setOf_le (hg : HasFDerivAt g ℓ x) (hℓ : ℓ ≠ 0) :
+theorem HasFDerivAt.uniqueDiffWithinAt_setOfPred_le (hg : HasFDerivAt g ℓ x) (hℓ : ℓ ≠ 0) :
     UniqueDiffWithinAt ℝ {y | g y ≤ g x} x := by
   obtain ⟨w, hw⟩ : ∃ w, ℓ w ≠ 0 := by
     by_contra! h
@@ -78,7 +78,7 @@ theorem HasFDerivAt.uniqueDiffWithinAt_setOf_le (hg : HasFDerivAt g ℓ x) (hℓ
   have hopen : IsOpen {v | ℓ v < 0} := isOpen_lt ℓ.continuous continuous_const
   have htop : Submodule.span ℝ (tangentConeAt ℝ {y | g y ≤ g x} x) = ⊤ :=
     Submodule.eq_top_of_nonempty_interior' _ ⟨_, interior_mono (s := {v | ℓ v < 0})
-      (fun v (hv : ℓ v < 0) ↦ Submodule.subset_span (hg.mem_tangentConeAt_setOf_le hv))
+      (fun v (hv : ℓ v < 0) ↦ Submodule.subset_span (hg.mem_tangentConeAt_setOfPred_le hv))
       (by rw [hopen.interior_eq]; exact hneg)⟩
   refine ⟨?_, subset_closure (le_refl (g x))⟩
   rw [htop, Submodule.top_coe]
@@ -93,7 +93,7 @@ theorem HasFDerivAt.pos_of_pos_of_eventually_le_imp_le {f : E → ℝ} {f' g' : 
   have hmax : IsLocalMaxOn g {y | f y ≤ f x} x := by
     filter_upwards [nhdsWithin_le_nhds hfg, self_mem_nhdsWithin] with y h hy using h hy
   have key (w : E) (hw : f' w < 0) : g' w ≤ 0 :=
-    hmax.hasFDerivWithinAt_nonpos hg.hasFDerivWithinAt (hf.mem_posTangentConeAt_setOf_le hw)
+    hmax.hasFDerivWithinAt_nonpos hg.hasFDerivWithinAt (hf.mem_posTangentConeAt_setOfPred_le hw)
   obtain ⟨u, hu⟩ : ∃ u, f' u < 0 := by
     by_contra! h
     exact hf' (ContinuousLinearMap.ext fun u ↦ le_antisymm (by simpa using h (-u)) (h u))
