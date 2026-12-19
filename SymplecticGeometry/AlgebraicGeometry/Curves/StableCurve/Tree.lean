@@ -467,14 +467,18 @@ theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
       ((pointToward_eq_flagPoint_iff hev).1 h.symm)).not_crosses_rev
       (hv.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
 
-/-- **A component on which three projections are distinct.** For three distinct labels, there is a
-component onto which the projections of their marks are pairwise distinct; the median of the
-components of the three marks in the tree is one. -/
-theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
-    ∃ v, Function.Injective fun k ↦ C.pointToward v (q k) := by
-  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
-    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
-  refine ⟨m, fun k l hkl ↦ ?_⟩
+/-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
+the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
+pairwise distinct points. -/
+theorem injective_pointToward_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
+    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 1)).1)
+    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
+      (C.marking.point (q 2)).1)
+    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 2)).1) :
+    Function.Injective fun k ↦ C.pointToward m (q k) := by
+  intro k l hkl
   by_contra hne
   have hq := q.injective.ne hne
   fin_cases k <;> fin_cases l
@@ -486,6 +490,15 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
     | exact pointToward_ne_of_isBetween hq h01.symm hkl
     | exact pointToward_ne_of_isBetween hq h12.symm hkl
     | exact pointToward_ne_of_isBetween hq h02.symm hkl
+
+/-- **A component on which three projections are distinct.** For three distinct labels, there is a
+component onto which the projections of their marks are pairwise distinct; the median of the
+components of the three marks in the tree is one. -/
+theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
+    ∃ v, Function.Injective fun k ↦ C.pointToward v (q k) := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
 
 /-- **A component on which three of four projections are distinct.** For four distinct labels,
 there is a component onto which the projections of the first three marks are pairwise distinct;
