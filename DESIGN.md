@@ -4826,7 +4826,7 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 | *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains.lean`, `Circle/VirtualComplex.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
 | *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
-| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex/Basic.lean`, `Orbit.lean`, `Trajectory.lean`). |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex/`, `Orbit.lean`, `Trajectory.lean`). |
 | *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`) | *Floer trajectories* (`GromovTopology.lean`). |
 | *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`) | *Floer trajectories* (`Hausdorff.lean`). |
 | *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`) | *Floer trajectories* (`Compactness.lean`). Existing inputs: Tau Ceti's `Geometry/Symplectic/Floer/Compactness/` and `Floer/Breaking/`. |

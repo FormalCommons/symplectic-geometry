@@ -191,6 +191,13 @@ lemma relativeConeSupportOf_apply (K : Compacts Y) :
     relativeConeSupportOf N Z K = (↑) ⁻¹' Z K :=
   (rfl)
 
+omit [TopologicalSpace M] in
+variable {N Z} in
+/-- The subset `N ∩ Z K` of `N` is empty if and only if `N` does not meet `Z K`. -/
+lemma relativeConeSupportOf_eq_empty_iff {K : Compacts Y} :
+    relativeConeSupportOf N Z K = ∅ ↔ Disjoint N (Z K) := by
+  rw [relativeConeSupportOf_apply, preimage_eq_empty_iff, Subtype.range_coe, disjoint_comm]
+
 /-- The preimage of `Z K` under the inclusion of `N` in `M` lies in
 `relativeConeSupportOf N Z K`. -/
 lemma subtypeVal_preimage_subset_relativeConeSupportOf (K : Compacts Y) :
@@ -453,11 +460,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
     rw [unop_op]
     obtain h | h := subset_singleton_iff_eq.1 hZ
     · exact h ▸ isZero_localHomology_empty R k
-    · rw [h]
-      refine isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero R
-        (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _) ?_ k
-      simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
-        (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hxb
+    · exact h ▸ isZero_localHomology_singleton_of_mem_boundary R hxb k
   · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k _ ↦ ?_
     rw [unop_op, relativeConeSupportOf_apply]
     obtain h | ⟨x', h⟩ := ((subsingleton_singleton.anti hZ).preimage
@@ -628,10 +631,9 @@ of `OnePoint X` is empty. -/
 lemma relativeConeSupportOf_singleton_coe_of_notMem {x : X} (hx : (x : M) ∉ N) :
     relativeConeSupportOf N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X)
       {(x : OnePoint X)} = ∅ :=
-  eq_empty_of_forall_notMem fun y hy ↦ hx <| by
-    rw [relativeConeSupportOf_apply, mem_preimage, relativeConeSupport_singleton_coe,
-      mem_singleton_iff] at hy
-    exact hy ▸ y.property
+  relativeConeSupportOf_eq_empty_iff.2 <| by
+    rw [relativeConeSupport_singleton_coe]
+    exact disjoint_singleton_right.2 hx
 
 /-- The support `K ∩ X` of a singleton of `OnePoint X` has at most one point. -/
 lemma subsingleton_relativeConeSupport_singleton (x : OnePoint X) :

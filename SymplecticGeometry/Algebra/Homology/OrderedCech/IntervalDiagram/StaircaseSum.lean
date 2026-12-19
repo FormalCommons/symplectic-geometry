@@ -7,6 +7,8 @@ module
 
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.Data.Fin.Finset
 
 /-!
 # The signed sum of staircase flags and its faces
@@ -43,6 +45,10 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
+* `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_fst`: the terms of that sum at the vertices
+  `k` whose neighbouring steps are all taken in the first factor add up to
+  `∑ i, (-1) ^ i • staircaseSum (σ.erase sᵢ) τ`. Such a face is the staircase flag of a face of `σ`
+  along the shuffle without the step before `k` (or the first step, for `k = 0`).
 
 ## References
 
@@ -154,6 +160,197 @@ theorem flagFaceSum_staircaseSum {σ : Finset (LinearExtension S)}
     ← staircaseFlag_def]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [← orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ c.property, card_filter_lt_orderEmbOfFin]
+
+/-! ### Faces at vertices inside runs of steps in the first factor -/
+
+section Fst
+
+variable {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)} {p q : ℕ}
+
+/-- A `(p + 1, q)`-shuffle that has the position `k`, renamed along `finCongr`, is obtained from
+a `(p, q)`-shuffle by inserting the step `k`. -/
+private lemma exists_map_insert_map_succAboveEmb
+    (c : {c : Finset (Fin (p + 1 + q)) // #c = p + 1}) (k : Fin (p + q + 1))
+    (hk : finCongr (Nat.add_right_comm p q 1) k ∈ c.val) :
+    ∃ c' : {c : Finset (Fin (p + q)) // #c = p},
+      (insert k (c'.val.map k.succAboveEmb)).map
+        (finCongr (Nat.add_right_comm p q 1)).toEmbedding = c.val ∧
+      ∀ l, l ∈ c'.val ↔ finCongr (Nat.add_right_comm p q 1) (k.succAbove l) ∈ c.val := by
+  set c₀ := c.val.map (finCongr (Nat.add_right_comm p q 1)).symm.toEmbedding
+  have hk₀ : k ∈ c₀ := by simpa [c₀] using hk
+  have h₀ := insert_map_preimage_succAbove c₀ hk₀
+  have hcard : #(c₀.preimage k.succAbove Fin.succAbove_right_injective.injOn) = p := by
+    have := card_insert_map_succAboveEmb (c₀.preimage k.succAbove
+      Fin.succAbove_right_injective.injOn) k
+    rw [h₀] at this
+    have hc₀ : #c₀ = p + 1 := by rw [card_map, c.property]
+    omega
+  refine ⟨⟨_, hcard⟩, ?_, fun l ↦ ?_⟩
+  · rw [h₀]
+    ext x
+    simp [c₀]
+  · simp [c₀]
+
+/-- The faces of the staircase flags at their first vertex, when the first step is taken in the
+first factor: inserting a first step in `S` into a `(p, q)`-shuffle and removing the first
+vertex gives the staircase flag of the face of `σ` without `s₀`, with the same sign. -/
+private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1)
+    (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1) :
+    ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+      ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+        Finsupp.single (staircaseFlag (hσ' 0) hτ c.property) (1 : ℤ) =
+    ∑ c : {c : Finset (Fin (p + 1 + q)) // #c = p + 1} with
+        ∀ l : Fin (p + 1 + q), (l.val + 1 = 0 ∨ l.val = 0) → l ∈ c.val,
+      ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+        Finsupp.single ((staircaseFlag hσ hτ c.property).erase
+          (staircaseVertex hσ hτ c.property 0)) 1 := by
+  refine sum_nbij (fun c ↦ ⟨(insert 0 (c.val.map (0 : Fin (p + q + 1)).succAboveEmb)).map
+    (finCongr (Nat.add_right_comm p q 1)).toEmbedding,
+      by rw [card_map, card_insert_map_succAboveEmb, c.property]⟩) ?_ ?_ ?_ ?_
+  · intro c _
+    refine mem_filter.2 ⟨mem_univ _, fun l hl ↦ mem_map_equiv.2
+      (mem_insert.2 (Or.inl (Fin.ext ?_)))⟩
+    simp only [finCongr_symm, finCongr_apply, Fin.val_cast, Fin.val_zero]
+    omega
+  · intro a _ b _ h
+    have h' := congrArg Subtype.val h
+    simp only [map_inj] at h'
+    exact Subtype.ext (insert_map_succAboveEmb_injective 0 h')
+  · intro c hc
+    obtain ⟨c', h₁, -⟩ := exists_map_insert_map_succAboveEmb c 0
+      (by simpa using (mem_filter.1 hc).2 ⟨0, by omega⟩ (Or.inr rfl))
+    exact ⟨c', by simp, Subtype.ext h₁⟩
+  · intro c _
+    dsimp only
+    rw [staircaseFlag_insert_map_succAboveEmb_zero_erase_zero hσ hτ c.property _ (hσ' 0),
+      sign_shufflePerm_map_finCongr, sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
+    simp
+
+/-- The sign of a face of a staircase flag after a step: inserting a step in `S` at the position
+`k = staircaseStep hc j` of the `j`-th step in `S` multiplies the sign of the shuffle by
+`(-1) ^ (k - j)`, which with the sign `(-1) ^ (k + 1)` of the face leaves `(-1) ^ (j + 1)`; the
+face is the staircase flag of the face of `σ` without `s_(j + 1)`. -/
+private lemma sign_smul_erase_staircaseVertex_staircaseStep (hσ : #σ = p + 1 + 1)
+    (hτ : #τ = q + 1) (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1)
+    (c : {c : Finset (Fin (p + q)) // #c = p}) (j : Fin (p + 1))
+    (hc : #((insert (staircaseStep c.property j)
+      (c.val.map (staircaseStep c.property j).succAboveEmb)).map
+        (finCongr (Nat.add_right_comm p q 1)).toEmbedding) = p + 1) :
+    ((Equiv.Perm.sign ((insert (staircaseStep c.property j)
+      (c.val.map (staircaseStep c.property j).succAboveEmb)).map
+        (finCongr (Nat.add_right_comm p q 1)).toEmbedding).shufflePerm : ℤˣ) : ℤ) •
+      ((-1 : ℤ) ^ ((staircaseStep c.property j : ℕ) + 1) •
+        Finsupp.single ((staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc
+          (finCongr (Nat.add_right_comm p q 1) (staircaseStep c.property j)).succ)) (1 : ℤ)) =
+    (-1 : ℤ) ^ ((j : ℕ) + 1) • (((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+      Finsupp.single (staircaseFlag (hσ' j.succ) hτ c.property) (1 : ℤ)) := by
+  rw [show (finCongr (Nat.add_right_comm p q 1) (staircaseStep c.property j)).succ =
+      Fin.cast (by omega) (staircaseStep c.property j).succ from Fin.ext (by simp),
+    staircaseFlag_insert_map_succAboveEmb_staircaseStep_erase_succ hσ hτ c.property j _
+      (hσ' j.succ), smul_smul, smul_smul, sign_shufflePerm_map_finCongr,
+    sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
+  congr 1
+  have hK := staircaseFst_add_staircaseSnd c.val (staircaseStep c.property j)
+  rw [staircaseFst_staircaseStep] at hK
+  have h2 : ((-1 : ℤ) ^ staircaseSnd c.val (staircaseStep c.property j)) *
+      (-1) ^ staircaseSnd c.val (staircaseStep c.property j) = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
+  generalize staircaseSnd c.val (staircaseStep c.property j) = s at hK h2 ⊢
+  rw [← hK]
+  linear_combination ((-1 : ℤ) ^ ((j : ℕ) + 1) *
+    ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ)) * h2
+
+/-- The faces of the staircase flags at a vertex `k + 1` between two steps in the first factor
+(or after a last step in it): they correspond to the pairs of a vertex `s_(j + 1)` of `σ` and a
+`(p, q)`-shuffle, by inserting a step in `S` at the position of the `j`-th step in `S`. -/
+private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1)
+    (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1) :
+    ∑ x : Fin (p + 1) × {c : Finset (Fin (p + q)) // #c = p},
+      (-1 : ℤ) ^ ((x.1 : ℕ) + 1) • (((Equiv.Perm.sign x.2.val.shufflePerm : ℤˣ) : ℤ) •
+        Finsupp.single (staircaseFlag (hσ' x.1.succ) hτ x.2.property) (1 : ℤ)) =
+    ∑ x : {c : Finset (Fin (p + 1 + q)) // #c = p + 1} × Fin (p + 1 + q) with
+        ∀ l : Fin (p + 1 + q), (l.val = x.2.val ∨ l.val = x.2.val + 1) → l ∈ x.1.val,
+      ((Equiv.Perm.sign x.1.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ ((x.2 : ℕ) + 1) •
+        Finsupp.single ((staircaseFlag hσ hτ x.1.property).erase
+          (staircaseVertex hσ hτ x.1.property x.2.succ)) (1 : ℤ)) := by
+  refine sum_nbij (fun x ↦ (⟨(insert (staircaseStep x.2.property x.1)
+    (x.2.val.map (staircaseStep x.2.property x.1).succAboveEmb)).map
+      (finCongr (Nat.add_right_comm p q 1)).toEmbedding,
+        by rw [card_map, card_insert_map_succAboveEmb, x.2.property]⟩,
+    finCongr (Nat.add_right_comm p q 1) (staircaseStep x.2.property x.1))) ?_ ?_ ?_ ?_
+  · rintro ⟨j, c⟩ -
+    refine mem_filter.2 ⟨mem_univ _, fun l hl ↦ mem_map_equiv.2
+      (mem_insert_map_succAboveEmb_staircaseStep _ _ ?_)⟩
+    simp only [finCongr_apply, Fin.val_cast] at hl
+    simp only [finCongr_symm, finCongr_apply, Fin.val_cast]
+    omega
+  · rintro ⟨j₁, c₁⟩ - ⟨j₂, c₂⟩ - h
+    simp only [Prod.mk.injEq, Subtype.mk.injEq, map_inj, EmbeddingLike.apply_eq_iff_eq] at h
+    obtain ⟨h₁, h₂⟩ := h
+    rw [h₂] at h₁
+    obtain rfl : c₁ = c₂ := Subtype.ext (insert_map_succAboveEmb_injective _ h₁)
+    have h₃ := congrArg (fun k : Fin (p + q + 1) ↦ staircaseFst c₁.val k) h₂
+    simp only [staircaseFst_staircaseStep] at h₃
+    exact Prod.ext (Fin.ext h₃) rfl
+  · rintro ⟨c, K⟩ hcK
+    have hP := (mem_filter.1 hcK).2
+    set K₀ := (finCongr (Nat.add_right_comm p q 1)).symm K with hK₀
+    obtain ⟨c', h₁, h₂⟩ := exists_map_insert_map_succAboveEmb c K₀
+      (by simpa [K₀] using hP K (Or.inl rfl))
+    have hstep := staircaseStep_staircaseFst c'.property K₀ fun l hl ↦ (h₂ l).2 (hP _ (Or.inr (by
+      rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def, Fin.val_castSucc, hl])]
+      simp [K₀, hl])))
+    refine ⟨(⟨staircaseFst c'.val K₀, Nat.lt_succ_of_le
+      ((staircaseFst_le_card c'.val K₀).trans_eq c'.property)⟩, c'), by simp,
+      Prod.ext (Subtype.ext ?_) ?_⟩
+    · dsimp only
+      rw [hstep, h₁]
+    · dsimp only
+      rw [hstep, hK₀, Equiv.apply_symm_apply]
+  · rintro ⟨j, c⟩ -
+    exact (sign_smul_erase_staircaseVertex_staircaseStep hσ hτ hσ' c j _).symm
+
+/-- The faces of the staircase flags of flags `σ` and `τ` with `p + 1` and `q + 1` vertices,
+`1 ≤ p + q`, at the vertices `k` whose neighbouring steps (those of the positions `k - 1` and `k`
+that exist) are all taken in the first factor, summed with the signs of
+`flagFaceSum_staircaseSum`, form the alternating sum of the signed staircase sums of the faces of
+`σ` with `τ`. For `p = 0` there is no such vertex, and both sides vanish.
+
+The face at such a vertex `k` is the staircase flag of the face of `σ` without its vertex `sᵢ`,
+`i = staircaseFst c k`, along the shuffle that loses the step before `k` (the first step if
+`k = 0`), and the signs agree: removing that step changes the sign of the shuffle by
+`(-1) ^ (k - i)`. -/
+theorem sum_erase_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hpq : 1 ≤ p + q) :
+    ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+      ∑ k : Fin (p + q + 1) with ∀ l : Fin (p + q), (l.val + 1 = k.val ∨ l.val = k.val) → l ∈ c.val,
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ (k : ℕ) •
+          Finsupp.single ((staircaseFlag hσ hτ c.property).erase
+            (staircaseVertex hσ hτ c.property k)) 1) =
+      ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) •
+        staircaseSum (σ.erase (σ.orderEmbOfFin hσ i)) τ := by
+  obtain _ | p := p
+  · have hσ₀ : σ.erase (σ.orderEmbOfFin hσ 0) = ∅ := by
+      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ]
+    rw [Fin.sum_univ_one, hσ₀, staircaseSum_empty_left, smul_zero]
+    refine sum_eq_zero fun c _ ↦ sum_eq_zero fun k hk ↦ ?_
+    have hc : c.val = ∅ := card_eq_zero.1 c.property
+    obtain ⟨-, hk⟩ := mem_filter.1 hk
+    by_cases h : k.val < 0 + q
+    · simpa [hc] using hk ⟨k, h⟩ (Or.inr rfl)
+    · simpa [hc] using hk ⟨k.val - 1, by omega⟩ (Or.inl (by simp; omega))
+  have hσ' (i : Fin (p + 1 + 1)) : #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1 := by
+    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, Nat.add_sub_cancel]
+  conv_lhs => enter [2, c]; rw [sum_filter, Fin.sum_univ_succ]
+  rw [sum_add_distrib, Fin.sum_univ_succ]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · rw [← sum_filter, staircaseSum_eq (hσ' 0) hτ]
+    simpa using (sum_erase_staircaseVertex_zero hσ hτ hσ').symm
+  · conv_rhs => enter [2, j]; rw [staircaseSum_eq (hσ' j.succ) hτ, smul_sum]
+    rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type', ← sum_filter]
+    simpa using (sum_erase_staircaseVertex_succ hσ hτ hσ').symm
+
+end Fst
 
 end IntervalDiagram
 
