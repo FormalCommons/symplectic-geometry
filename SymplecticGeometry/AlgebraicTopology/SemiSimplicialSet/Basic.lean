@@ -405,6 +405,7 @@ lemma boundary.desc_app_ofHom_comp_δ {n : ℕ} (x : Fin (n + 2) → X.obj (op �
     ConcreteCategory.hom (X := ((boundary.{u} (n + 1)).obj m : Type u))
         ((boundary.desc x hx).app m) ⟨stdSimplex.ofHom (g ≫ SemiSimplexCategory.δ i), h⟩ =
       X.map g.op (x i) := by
+  -- the component of `boundary.desc` is `boundary.descApp` by definition
   have : (boundary.desc x hx).app m ((boundary (n + 1)).toFunctor.map g.op (boundary.face i)) =
       X.map g.op (x i) := boundary.descApp_eq x hx i g.op
   simpa using this
