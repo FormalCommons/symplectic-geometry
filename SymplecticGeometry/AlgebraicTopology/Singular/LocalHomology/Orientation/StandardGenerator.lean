@@ -93,7 +93,7 @@ theorem coe_euclideanSpace_succ_apply_zero (n : ℕ) :
 
 /-- **The standard local orientation of `ℝ⁰` at `0` is the class of the point.** The local
 orientation at `0` of the standard homological orientation of `EuclideanSpace ℝ (Fin 0)` is the
-image of the point class `0` of `H₀(ℝ⁰; ℤ)` in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ℤ)`, with sign `+1`. -/
+image in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ℤ)` of the class of the point `0` in `H₀(ℝ⁰; ℤ)`, with sign `+1`. -/
 theorem coe_euclideanSpace_zero_apply_zero :
     (euclideanSpace 0 0 : localHomology (A := ModuleCat.{0} ℤ)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0) =
