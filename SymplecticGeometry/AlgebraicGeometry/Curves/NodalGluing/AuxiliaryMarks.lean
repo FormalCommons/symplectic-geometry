@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+
+/-!
+# Arrows with no auxiliary labels
+
+Complements to Tau Ceti's arrows `TauCeti.NodalGluing.AuxiliaryIso` of marked nodal curves with
+unordered auxiliary marks. When the type `R` of auxiliary labels is empty, an arrow is just an
+isomorphism of nodal curves that carries each distinguished mark to the distinguished mark of the
+same label: the permutation of `R` is the identity, and there is no auxiliary mark to match. The
+file has the name of Tau Ceti's file on the same subject, so that the two can merge.
+
+## Main definitions
+
+* `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
+  given by an isomorphism of nodal curves that fixes every distinguished label.
+* `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
+  labels, as an arrow between markings with the same distinguished marks and no auxiliary label.
+-/
+
+public section
+
+open scoped ContDiff
+
+namespace TauCeti.NodalGluing
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
+  {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+  [∀ i, ChartedSpace H (X' i)]
+  {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+
+namespace AuxiliaryIso
+
+variable {N R : Type*} [IsEmpty R] {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- **An arrow with no auxiliary labels.** When the type `R` of auxiliary labels is empty, an
+isomorphism `f` of nodal curves that carries the mark of each distinguished label of `m` to the
+mark of the same label of `m'` is an arrow from `m` to `m'`, with the identity permutation. -/
+def ofIsEmpty (f : Iso I n d d') (hf : ∀ a, f (m.point (.inl a)) = m'.point (.inl a)) :
+    AuxiliaryIso I n m m' where
+  toIso := f
+  perm := Equiv.refl R
+  apply_inl' := hf
+  apply_inr' j := isEmptyElim j
+
+variable (f : Iso I n d d') (hf : ∀ a, f (m.point (.inl a)) = m'.point (.inl a))
+
+/-- The underlying isomorphism of `AuxiliaryIso.ofIsEmpty f hf` is `f`. -/
+@[simp]
+theorem toIso_ofIsEmpty : (ofIsEmpty f hf).toIso = f :=
+  (rfl)
+
+/-- The arrow `AuxiliaryIso.ofIsEmpty f hf` acts as `f`. -/
+@[simp]
+theorem coe_ofIsEmpty : ⇑(ofIsEmpty f hf) = f :=
+  (rfl)
+
+/-- The permutation of `AuxiliaryIso.ofIsEmpty f hf` is the identity. -/
+@[simp]
+theorem perm_ofIsEmpty : (ofIsEmpty f hf).perm = Equiv.refl R :=
+  (rfl)
+
+variable {R₁ : Type*} {m₁ : Marking d (N ⊕ R₁)} {m₁' : Marking d' (N ⊕ R₁)}
+
+/-- **Forgetting the auxiliary marks of an arrow.** An arrow `e` from `m₁` to `m₁'`, markings with
+auxiliary labels `R₁`, is an arrow from `m` to `m'`, markings with an empty type `R` of auxiliary
+labels, when `m` and `m₁`, and `m'` and `m₁'`, have the same distinguished marks. Its isomorphism
+of nodal curves is that of `e`. -/
+def forgetAuxiliary (e : AuxiliaryIso I n m₁ m₁') (hm : ∀ a, m₁.point (.inl a) = m.point (.inl a))
+    (hm' : ∀ a, m₁'.point (.inl a) = m'.point (.inl a)) : AuxiliaryIso I n m m' :=
+  ofIsEmpty e.toIso fun a ↦ by rw [← hm, ← hm', coe_toIso, apply_inl]
+
+variable (e : AuxiliaryIso I n m₁ m₁') (hm : ∀ a, m₁.point (.inl a) = m.point (.inl a))
+  (hm' : ∀ a, m₁'.point (.inl a) = m'.point (.inl a))
+
+/-- The arrow with the auxiliary marks forgotten has the isomorphism of nodal curves of `e`. -/
+@[simp]
+theorem toIso_forgetAuxiliary : (forgetAuxiliary (m := m) (m' := m') e hm hm').toIso = e.toIso :=
+  toIso_ofIsEmpty ..
+
+/-- The arrow with the auxiliary marks forgotten acts as `e`. -/
+@[simp]
+theorem coe_forgetAuxiliary : ⇑(forgetAuxiliary (m := m) (m' := m') e hm hm') = e :=
+  coe_ofIsEmpty ..
+
+/-- The arrow with the auxiliary marks forgotten has the identity permutation. -/
+@[simp]
+theorem perm_forgetAuxiliary :
+    (forgetAuxiliary (m := m) (m' := m') e hm hm').perm = Equiv.refl R :=
+  perm_ofIsEmpty ..
+
+end AuxiliaryIso
+
+end TauCeti.NodalGluing
+
+end
