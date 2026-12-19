@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-public import Mathlib.CategoryTheory.Whiskering
 import TauCeti.AlgebraicTopology.AlternatingCofaceMapComplex
 
 /-!
@@ -16,15 +15,14 @@ For an additive functor `F : C ⥤ D` between preadditive categories, forming th
 coface map complex of a cosimplicial object commutes with applying `F`:
 `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso` is a natural
 isomorphism between `alternatingCofaceMapComplex C ⋙ F.mapHomologicalComplex _` and
-`(Functor.whiskeringRight SimplexCategory C D).obj F ⋙ alternatingCofaceMapComplex D`, whose
+`(CosimplicialObject.whiskering C D).obj F ⋙ alternatingCofaceMapComplex D`, whose
 components in each degree are identities
 (`AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_hom_app_f`,
 `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_inv_app_f`).
 
 This is the cosimplicial counterpart of Mathlib's
 `AlgebraicTopology.alternatingFaceMapComplexCompMapHomologicalComplexIso`, and its proof is the
-same. Mathlib has `CosimplicialObject.whiskering` only for augmented cosimplicial objects, so the
-statement uses `Functor.whiskeringRight`.
+same.
 -/
 
 public section
@@ -39,7 +37,7 @@ variable {C : Type*} [Category* C] [Preadditive C] {D : Type*} [Category* D] [Pr
 complex of `X ⋙ F` is the image under `F` of the complex of `X`, with identity components. -/
 def alternatingCofaceMapComplexCompMapHomologicalComplexIso (F : C ⥤ D) [F.Additive] :
     alternatingCofaceMapComplex C ⋙ F.mapHomologicalComplex _ ≅
-      (Functor.whiskeringRight SimplexCategory C D).obj F ⋙ alternatingCofaceMapComplex D :=
+      (CosimplicialObject.whiskering C D).obj F ⋙ alternatingCofaceMapComplex D :=
   NatIso.ofComponents
     (fun X ↦ HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _)
       fun i j (hij : i + 1 = j) ↦ by
