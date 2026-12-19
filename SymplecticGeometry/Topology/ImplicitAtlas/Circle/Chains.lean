@@ -985,11 +985,17 @@ lemma chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
         (ComplexShape.embeddingUpIntLE N) :=
   rfl
 
+/-- The image under `chainsFunctor C N` of a map of coefficient objects and pairs is the extension,
+along `ComplexShape.embeddingUpIntLE N`, of the map of relative singular chains that it induces. -/
+-- Proved by `rfl` and tagged `@[simp]` for the same reason as `chainsFunctor_obj`: with both,
+-- `simp` brings the components of `sectRCompChainsFunctorIso` and the maps of `chainsFunctor`
+-- to the same extended complexes, and closes their composites.
+@[simp]
 lemma chainsFunctor_map (N : ℤ) {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
     (chainsFunctor C N).map f = HomologicalComplex.extendMap
       ((Functor.uncurry.obj (TopPair.singularChainComplexFunctor C)).map f)
       (ComplexShape.embeddingUpIntLE N) :=
-  (rfl)
+  rfl
 
 /-- With the identity on coefficients, `chainsFunctor` sends a map of pairs `g` to the extension of
 the map of relative singular chains that `g` induces. -/
