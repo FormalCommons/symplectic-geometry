@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Homology.TotalComplex
+public import TauCeti.Algebra.Homology.TotalComplex.UpInt
+public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 import Mathlib.Tactic.Ring
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
@@ -44,18 +46,35 @@ bidegree `(i, j)` is `(-1) ^ i`, while that of `up ℤ` in bidegree `(N - i, M -
   complex shapes, up to signs.
 * `HomologicalComplex₂.totalExtendIso`: the isomorphism
   `(K.total c₁₂).extend e₁₂ ≅ ((extendFunctor C e₁ e₂).obj K).total c₁₂'`.
+* `HomologicalComplex₂.extendColumnMap`: a morphism `E ⟶ K.X i` to a column of `K`, extended to a
+  morphism from `E.extend e₂` to a column of the extension of `K`.
 
 ## Main results
 
 * `HomologicalComplex₂.hasTotal_extendFunctor_obj`: the extension of `K` has a total complex if
   `K` has one; `HomologicalComplex₂.hasTotal_extendFunctor_obj_embeddingUpIntLE` is the instance
-  for the embeddings `ComplexShape.embeddingUpIntLE`.
+  for the embeddings `ComplexShape.embeddingUpIntLE`, and
+  `HomologicalComplex₂.hasTotal_extendFunctor_obj_embeddingUpNat` the one for
+  `ComplexShape.embeddingUpNat`.
 * `HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f`,
   `HomologicalComplex₂.ιTotal_totalExtendIso_inv_f`: the isomorphism on summands.
 * `HomologicalComplex₂.totalExtendIso_hom_naturality`: its naturality in `K`.
 * `HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc`:
   extending the flip of a bicomplex whose inner complexes are restricted along `e₁` gives a
   stupid truncation (`HomologicalComplex.stupidTrunc`).
+
+## Cochain bicomplexes indexed by `ℕ`
+
+For the embedding `ComplexShape.embeddingUpNat` of `up ℕ` into `up ℤ`, the signs of the total
+complex shapes of `up ℕ` (Tau Ceti's `ComplexShape.ε_up_ℕ`) and of `up ℤ` agree, so
+`ComplexShape.areTotalCompatible_embeddingUpNat` takes `t = 1`, and `totalExtendIso` then
+identifies the extension to `ℤ` of the total complex of a first-quadrant cochain bicomplex with
+the total complex over `up ℤ` of its extension, with no signs on the summands.
+`HomologicalComplex₂.extendMap_totalCoaugmentation_comp_totalExtendIso_hom` shows that it carries
+the extension of Tau Ceti's `HomologicalComplex₂.totalCoaugmentation` to
+`HomologicalComplex₂.totalCoaugmentationUpInt` of the extended coaugmentation.
+
+## References
 
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.TotalComplex`
 and `Mathlib.Algebra.Homology.Embedding.Extend`.
@@ -230,6 +249,69 @@ lemma extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc [e₁.IsRelIf
       (((e₂.extendFunctor C).mapHomologicalComplex c₁').obj
         ((flipFunctor C _ _).obj K)).stupidTrunc e₁ :=
   rfl
+
+section ColumnMap
+
+variable {K} {E : HomologicalComplex C c₂}
+
+variable (e₁ e₂) in
+/-- A morphism `φ : E ⟶ K.X i` to a column of a bicomplex `K` gives, after extension along `e₂`,
+a morphism from `E.extend e₂` to the column `e₁.f i` of the extension of `K`. -/
+def extendColumnMap {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') (φ : E ⟶ K.X i) :
+    E.extend e₂ ⟶ ((extendFunctor C e₁ e₂).obj K).X i' :=
+  HomologicalComplex.extendMap φ e₂ ≫
+    ((((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K).extendXIso e₁ hi).inv
+
+lemma extendColumnMap_def {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') (φ : E ⟶ K.X i) :
+    extendColumnMap e₁ e₂ hi φ =
+      HomologicalComplex.extendMap φ e₂ ≫
+        ((((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K).extendXIso e₁ hi).inv :=
+  (rfl)
+
+/-- In degree `e₂.f j`, the extension of a morphism to a column is its component in degree `j`. -/
+@[reassoc]
+lemma extendXIso_inv_extendColumnMap_f {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') (φ : E ⟶ K.X i)
+    {j : ι₂} {j' : ι₂'} (hj : e₂.f j = j') :
+    (E.extendXIso e₂ hj).inv ≫ (extendColumnMap e₁ e₂ hi φ).f j' =
+      φ.f j ≫ (K.extendFunctorObjXXIso hi hj).inv := by
+  rw [extendFunctorObjXXIso_inv, extendColumnMap_def, HomologicalComplex.comp_f,
+    HomologicalComplex.extendMap_f _ _ hj, Category.assoc]
+  exact (Iso.inv_hom_id_assoc (E.extendXIso e₂ hj) _).trans (Category.assoc _ _ _)
+
+@[simp]
+lemma extendColumnMap_zero {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') :
+    extendColumnMap e₁ e₂ hi (0 : E ⟶ K.X i) = 0 := by
+  ext j'
+  by_cases hj : ∃ j, e₂.f j = j'
+  · obtain ⟨j, hj⟩ := hj
+    rw [← cancel_epi (E.extendXIso e₂ hj).inv, extendXIso_inv_extendColumnMap_f]
+    simp
+  · exact (E.isZero_extend_X e₂ j' (fun j h ↦ hj ⟨j, h⟩)).eq_of_src _ _
+
+/-- The extension of a morphism to a column, followed by the horizontal differential of the
+extension of `K`, is the extension of the morphism followed by the horizontal differential
+of `K`. -/
+@[reassoc]
+lemma extendColumnMap_comp_d {i i₁ : ι₁} {i' i₁' : ι₁'} (hi : e₁.f i = i') (hi₁ : e₁.f i₁ = i₁')
+    (φ : E ⟶ K.X i) :
+    extendColumnMap e₁ e₂ hi φ ≫ ((extendFunctor C e₁ e₂).obj K).d i' i₁' =
+      extendColumnMap e₁ e₂ hi₁ (φ ≫ K.d i i₁) := by
+  ext j'
+  by_cases hj : ∃ j, e₂.f j = j'
+  · obtain ⟨j, hj⟩ := hj
+    rw [← cancel_epi (E.extendXIso e₂ hj).inv, HomologicalComplex.comp_f,
+      extendXIso_inv_extendColumnMap_f_assoc, extendFunctorObjXXIso_inv_d_f _ hi hi₁,
+      extendXIso_inv_extendColumnMap_f, HomologicalComplex.comp_f, Category.assoc]
+  · exact (E.isZero_extend_X e₂ j' (fun j h ↦ hj ⟨j, h⟩)).eq_of_src _ _
+
+/-- The extension of a morphism to a column that the horizontal differential of `K` kills is
+killed by the horizontal differential of the extension of `K`. -/
+lemma extendColumnMap_comp_d_eq_zero {i i₁ : ι₁} {i' i₁' : ι₁'} (hi : e₁.f i = i')
+    (hi₁ : e₁.f i₁ = i₁') (φ : E ⟶ K.X i) (hφ : φ ≫ K.d i i₁ = 0) :
+    extendColumnMap e₁ e₂ hi φ ≫ ((extendFunctor C e₁ e₂).obj K).d i' i₁' = 0 := by
+  rw [extendColumnMap_comp_d hi hi₁, hφ, extendColumnMap_zero]
+
+end ColumnMap
 
 end Extend
 
@@ -604,5 +686,64 @@ instance hasTotal_extendFunctor_obj_embeddingUpIntLE
     ((extendFunctor C (ComplexShape.embeddingUpIntLE N) (ComplexShape.embeddingUpIntLE M)).obj
       K).HasTotal (ComplexShape.up ℤ) :=
   hasTotal_extendFunctor_obj (ComplexShape.areTotalCompatible_embeddingUpIntLE N M) K
+
+end HomologicalComplex₂
+
+/-! ### Extension from `ℕ` to `ℤ` of cochain bicomplexes -/
+
+namespace ComplexShape
+
+/-- The embedding `ComplexShape.embeddingUpNat` of `up ℕ` into `up ℤ`, taken three times, is
+compatible with the total complex shapes of `up ℕ` and `up ℤ` with the trivial signs: in
+bidegree `(p, q)` the sign `ε₂` is `(-1) ^ p` for both shapes, and `ε₁` is `1`. -/
+lemma areTotalCompatible_embeddingUpNat :
+    embeddingUpNat.AreTotalCompatible embeddingUpNat embeddingUpNat (fun _ ↦ 1) where
+  π_f_f i j := by simp
+  ε₁_f_f _ _ := by simp
+  ε₂_f_f i j j₁ _ := by simp [Int.negOnePow_def]
+
+end ComplexShape
+
+namespace HomologicalComplex₂
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C]
+  (K : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ))
+  [K.HasTotal (ComplexShape.up ℕ)]
+
+/-- The extension along `ComplexShape.embeddingUpNat` of a bicomplex over `up ℕ` that has a total
+complex has a total complex over `up ℤ`. -/
+instance hasTotal_extendFunctor_obj_embeddingUpNat :
+    ((extendFunctor C ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat).obj K).HasTotal
+      (ComplexShape.up ℤ) :=
+  hasTotal_extendFunctor_obj ComplexShape.areTotalCompatible_embeddingUpNat K
+
+variable {E : CochainComplex C ℕ} (η : E ⟶ K.X 0) (hη : η ≫ K.d 0 1 = 0)
+
+/-- The isomorphism `HomologicalComplex₂.totalExtendIso` for `ComplexShape.embeddingUpNat`
+identifies the extension to `ℤ` of the coaugmentation `HomologicalComplex₂.totalCoaugmentation`
+of the total complex of `K` induced by `η` with the coaugmentation
+`HomologicalComplex₂.totalCoaugmentationUpInt` of the total complex of the extension of `K`
+induced by the extension of `η`. -/
+@[reassoc]
+lemma extendMap_totalCoaugmentation_comp_totalExtendIso_hom :
+    HomologicalComplex.extendMap (K.totalCoaugmentation η hη) ComplexShape.embeddingUpNat ≫
+        (K.totalExtendIso ComplexShape.areTotalCompatible_embeddingUpNat).hom =
+      ((extendFunctor C ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat).obj
+          K).totalCoaugmentationUpInt
+        (extendColumnMap ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat (i := 0) rfl η)
+        (extendColumnMap_comp_d_eq_zero (i₁ := 1) rfl rfl η hη) := by
+  ext n
+  by_cases hn : ∃ m : ℕ, ComplexShape.embeddingUpNat.f m = n
+  · obtain ⟨m, hm⟩ := hn
+    rw [← cancel_epi (E.extendXIso ComplexShape.embeddingUpNat hm).inv, HomologicalComplex.comp_f,
+      HomologicalComplex.extendMap_f _ _ hm, totalCoaugmentationUpInt_f,
+      extendXIso_inv_extendColumnMap_f_assoc, totalCoaugmentation_f]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    rw [ιTotal_extendXIso_inv_totalExtendIso_hom_f _ _ hm 0 m (by simp), inv_one, one_smul]
+    subst hm
+    -- The two sides differ only in the column index, `embeddingUpNat.f 0` against `0`, which
+    -- agree by definition.
+    rfl
+  · exact (E.isZero_extend_X _ n (fun m h ↦ hn ⟨m, h⟩)).eq_of_src _ _
 
 end HomologicalComplex₂
