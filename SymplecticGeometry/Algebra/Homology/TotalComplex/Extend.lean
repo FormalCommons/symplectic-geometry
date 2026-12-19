@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.TotalComplex
 import Mathlib.Tactic.Ring
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
@@ -377,10 +378,8 @@ include h in
 /-- The total complex of the extension of `K` vanishes outside the image of `e₁₂`. -/
 lemma isZero_total_extendFunctor_obj_X (n' : ι₁₂') (hn : ∀ n, e₁₂.f n ≠ n') :
     IsZero ((((extendFunctor C e₁ e₂).obj K).total c₁₂').X n') :=
-  (IsZero.iff_id_eq_zero _).2 (by
-    ext i' j' hk
-    exact (K.isZero_extendFunctor_obj_X_X_of_π h i' j'
-      (fun n hn' ↦ hn n (by rw [← hn', hk]))).eq_of_src _ _)
+  isZero_total_X _ _ fun i' j' hk ↦
+    K.isZero_extendFunctor_obj_X_X_of_π h i' j' fun n hn' ↦ hn n (by rw [← hn', hk])
 
 include h in
 /-- The horizontal differentials of `K` and of its extension agree through
