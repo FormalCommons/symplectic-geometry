@@ -115,8 +115,7 @@ lemma totalProdIso_hom_comp_associator :
             (fun x hx ↦ (mem_totalSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
         TopPair.ofSubsetMap (α_ (totalSpace P) Q.fst Q'.fst).hom (by
           rw [TopPair.range_ofSubset_map]
-          exact fun x hx ↦
-            (Set.ext_iff.1 (TopCat.preimage_associator_hom_preimage_union _ _ _ _ _ _) x).2 hx) =
+          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) =
       forget.map (total.map (prodAssoc P Q Q').hom) ≫
         (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
   refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
@@ -152,8 +151,7 @@ lemma baseProdIso_hom_comp_associator :
             (fun x hx ↦ (mem_baseSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
         TopPair.ofSubsetMap (α_ (baseSpace P) Q.fst Q'.fst).hom (by
           rw [TopPair.range_ofSubset_map]
-          exact fun x hx ↦
-            (Set.ext_iff.1 (TopCat.preimage_associator_hom_preimage_union _ _ _ _ _ _) x).2 hx) =
+          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) =
       base.map (prodAssoc P Q Q').hom ≫
         (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
   refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun b ↦ ?_)
