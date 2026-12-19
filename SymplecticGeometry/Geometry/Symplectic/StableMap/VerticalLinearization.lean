@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.CurveFamily
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The vertical linearization at a fixed point as a linear map
@@ -155,25 +154,6 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     -- The two sides use the scalar actions on two tangent spaces of `M`, both that of `E'`.
     rfl
   · rw [deriv_comp_mul_left, mul_zero, hė, Prod.smul_snd]
-
-/-- **The variation of a smooth family is a smooth section.** On each component `C i`, the
-variation of a smooth family, as a vector field along `u 0`, is a smooth map into the tangent
-bundle of `M`: it is the partial derivative in `t` of the jointly smooth map
-`(t, y) ↦ u t ⟨i, y⟩` at `t = 0`. -/
-theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
-    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (i : ι) :
-    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
-      (⟨u 0 ⟨i, y⟩, variation I u ⟨i, y⟩⟩ : TangentBundle I M) := by
-  -- the partial derivative in the second factor of `(y, t) ↦ u t ⟨i, y⟩` on the constant unit
-  -- vector of `ℝ`, restricted to `t = 0`
-  have hf : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ)) I ∞ fun q : C i × ℝ ↦ u q.2 ⟨i, q.1⟩ :=
-    (isSmoothFamily_iff.1 hu i).comp (contMDiff_snd.prodMk contMDiff_fst)
-  have h := (hf.contMDiffOn (s := Set.univ)).contMDiffOn_totalSpaceMk_mfderiv_snd_apply
-    isOpen_univ (A := fun _ ↦ (1 : ℝ))
-    (((contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℝ ↦ (1 : ℝ))).2 contDiff_const).comp
-      contMDiff_snd).contMDiffOn (m := ∞) le_rfl
-  simp only [variation_def]
-  exact (contMDiffOn_univ.1 h).comp (contMDiff_id.prodMk contMDiff_const)
 
 /-- The vector field of a realized pair is, on each component `C i`, a smooth section of the
 tangent bundle of `M` along `u₀`. -/
