@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Combinatorics.Graph.Serre.Tree
+public import TauCeti.Combinatorics.Graph.Serre.Subdivide
+import Mathlib.Basic.Finite.Sum
 import TauCeti.Combinatorics.Graph.Serre.Cycle.FiniteBasis
 
 /-!
@@ -18,11 +20,16 @@ Ceti's count of the darts of an orientation outside a spanning tree,
 `TauCeti.SerreGraph.SpanningTree.card_diff_add_card`, shows that a spanning tree has no chord: it
 contains every dart, and the graph is acyclic since the spanning tree is.
 
+Subdividing an edge of a finite tree gives a tree (`TauCeti.SerreGraph.IsTree.subdivide`): the
+subdivision is connected (Tau Ceti's `TauCeti.SerreGraph.Connected.subdivide`) and has one more
+vertex and one more geometric edge.
+
 ## Main results
 
 * `TauCeti.SerreGraph.Connected.isTree_of_card_geomEdge_add_one`,
   `TauCeti.SerreGraph.Connected.isTree_iff_card_geomEdge_add_one`: a connected graph with finitely
   many darts is a tree exactly when it has one geometric edge fewer than vertices.
+* `TauCeti.SerreGraph.IsTree.subdivide`: subdividing an edge of a finite tree gives a tree.
 
 ## References
 
@@ -63,6 +70,15 @@ when it has finitely many vertices and darts. -/
 theorem Connected.isTree_iff_card_geomEdge_add_one [Finite Γ.V] [Finite Γ.E] (h : Γ.Connected) :
     Γ.IsTree ↔ Nat.card Γ.GeomEdge + 1 = Nat.card Γ.V :=
   ⟨IsTree.card_geomEdge_add_one, h.isTree_of_card_geomEdge_add_one⟩
+
+/-- **Subdividing an edge of a finite tree gives a tree.** -/
+theorem IsTree.subdivide [Finite Γ.V] [DecidableEq Γ.E] (h : Γ.IsTree) (a : Γ.E) :
+    (Γ.subdivide a).IsTree := by
+  have := h.isAcyclic.finite_E
+  have hcard := h.card_geomEdge_add_one
+  have : Finite (Γ.subdivide a).E := inferInstanceAs (Finite (Γ.E ⊕ Bool))
+  refine (h.connected.subdivide a).isTree_of_card_geomEdge_add_one ?_
+  rw [card_subdivide_V, Nat.card_congr (Γ.subdivideGeomEdgeEquiv a), Finite.card_option, hcard]
 
 end TauCeti.SerreGraph
 
