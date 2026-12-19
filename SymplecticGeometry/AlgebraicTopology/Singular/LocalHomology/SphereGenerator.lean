@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Sphere
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.PointClass
+import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 
 /-!
@@ -83,10 +84,7 @@ theorem isFundamentalClass_reducedSingularHomologyTopCatSphereIso_inv (n : ℕ) 
   refine (isFundamentalClass_iff _).2 fun x ↦ ?_
   cases n with
   | zero =>
-    have h0 := congrArg (fun φ ↦ φ.hom g) (reducedSingularHomologyTopCatSphereIso_zero_inv_ι.{w} N)
-    -- `h0` is stated over `TopCat.sphere 0` with the poles of `TopCat.diskBoundary 1`, which is the
-    -- same space only up to unfolding.
-    erw [h0]
+    rw [reducedSingularHomologyTopCatSphereIso_zero_inv_ι.{w} N]
     exact span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top N
       sphereMinus_ne_spherePlus (eq_sphereMinus_or_eq_spherePlus x) hg
   | succ d =>
@@ -95,8 +93,8 @@ theorem isFundamentalClass_reducedSingularHomologyTopCatSphereIso_inv (n : ℕ) 
     -- `congrArg`.
     refine (congrArg (Λ ∙ · = ⊤)
       (singularHomologyToLocalHomology_reducedSingularHomologyTopCatSphereIso_inv N d x g)).mpr ?_
-    have h := isIso_diskBoundaryFundamentalClass_compl_singleton N d x
-    exact (@asIso _ _ _ _ _ h).toLinearEquiv.span_singleton_apply_eq_top_iff.2 hg
+    have := isIso_diskBoundaryFundamentalClass_compl_singleton N d x
+    exact (ModuleCat.span_singleton_apply_eq_top_iff _).2 hg
 
 end TauCeti
 
