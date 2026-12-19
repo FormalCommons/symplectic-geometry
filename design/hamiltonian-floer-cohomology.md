@@ -384,9 +384,10 @@ Theorem 10.3.5):
 - `Floer.exists_stabilizing_divisor`: every unstable component of a stable
   trajectory has a point where the derivative of $(u,t,\ell)$ is injective
   (the plan's Step 3, Pardon's Lemma 10.3.4), and the covering axiom that
-  follows from it as for stable maps, through the thickening data of
-  *Floer trajectories* (`Trajectory.lean`), which takes them from
-  *Gromov–Witten atlas*.
+  follows from it as for stable maps. Both are proved in this file, for
+  the thickening data `Floer.ThickeningDatum` that *Floer trajectories*
+  states itself in `Trajectory.lean`; that part leaves the axioms of the
+  atlas to this one, and neither part uses *Gromov–Witten atlas*.
 - The openness and submersion axioms, from `Gluing/`.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Gluing/`
@@ -603,10 +604,9 @@ second is the plan's "in particular".
 - *Floer trajectories* (part 73): $\mathcal{JH}$ and the flow lines on a
   simplex (`Simplex.lean`), capped orbits, action, grading and the action
   of $\pi$ (`Orbit.lean`), stable and thickened trajectories
-  (`Trajectory.lean`), the Gromov topology, Hausdorffness and compactness.
-- *Gromov–Witten atlas* (part 74), through *Floer trajectories*: the
-  thickening data and the covering argument for stable maps
-  (`Thickening.lean`).
+  (`Trajectory.lean`) with their thickening data `Floer.ThickeningDatum`,
+  the Gromov topology, Hausdorffness and compactness. The part does not
+  use *Gromov–Witten atlas*.
 - Tau Ceti: implicit atlases (`Topology/ImplicitAtlas/`), the Floer
   analysis of Decision 2, periodic solutions and nondegenerate fixed
   points, small autonomous Hamiltonians, spherical classes, Betti numbers,
