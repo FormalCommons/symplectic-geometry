@@ -97,8 +97,9 @@ for derivatives within a set, with the same proof, from Tau Ceti's
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp`.
 
 For a family `V b` of vector fields indexed by a normed space, jointly `C^m` as a map into the
-tangent bundle, `ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm` says that the
-coordinate fields form a jointly `C^m` map of the parameter and the point of the chart's target.
+tangent bundle, `ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm_of_mem_target` says
+that the coordinate fields form a jointly `C^m` map of the parameter and the point, at every point
+of the chart's target.
 Its proof adapts that of Tau Ceti's
 `ContMDiffAt.contDiffAt_uncurry_mpullbackWithin_extChartAt_symm`, which is the case of a
 time-dependent field, from the parameter space `𝕜` to any normed space.
@@ -163,8 +164,8 @@ boundaryless model, let `V a` be a family of vector fields indexed by a normed s
 jointly `C^m` at `(a, e.symm q)`, as a map into the tangent bundle, where `e` is the extended
 chart at `x`, `q` lies in its target and `m + 1 ≤ n`. Then the coordinate fields
 `(b, w) ↦ (V b)^e(w)` form a map that is jointly `C^m` at `(a, q)`. -/
-theorem ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm {Λ : Type*}
-    [NormedAddCommGroup Λ] [NormedSpace 𝕜 Λ] {m n : WithTop ℕ∞} [IsManifold I n M]
+theorem ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm_of_mem_target
+    {Λ : Type*} [NormedAddCommGroup Λ] [NormedSpace 𝕜 Λ] {m n : WithTop ℕ∞} [IsManifold I n M]
     {V : Λ → (x : M) → TangentSpace I x} {a : Λ} {q : E}
     (hV : ContMDiffAt (𝓘(𝕜, Λ).prod I) I.tangent m
       (fun p : Λ × M ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle I M)) (a, (extChartAt I x).symm q))

@@ -30,14 +30,15 @@ whose forcing term is the parameter derivative of the coordinate field
 `G(u, b) = e(flowOf (V b) u x)`, which is `C¹` near `(t, a)` by Tau Ceti's
 `TauCeti.contMDiffAt_flowOf_param`, and whose velocity in `u` is `Vᵇ(G(u, b))`; that velocity is
 `C¹`, since the coordinate fields of the family are jointly `C¹`
-(`ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm`). Tau Ceti's
+(`ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm_of_mem_target`). Tau Ceti's
 `TauCeti.hasDerivAt_fderiv_slice_of_contDiffAt_velocity` then exchanges the derivatives in `u` and
 in `b`. Tau Ceti's `TauCeti.hasFDerivAt_extChartAt_flowOf_param` is the first-order statement in
 the same setting, and Tau Ceti's `TauCeti.hasDerivAt_mfderiv_extChartAt_flowOf_apply` is the
 homogeneous equation for the derivative of the flow of one field in the point.
 
-For the family `X₀ + ∑ i, s i • Y i` of `ContMDiff.add_sum_smul_param` on a compact manifold, at
-`s = 0`, the forcing term in the direction `w` is `∑ i, w i • (Y i)ᵉ(q)`
+For the family `X₀ + ∑ i, s i • Y i` of `ContMDiff.add_sum_smul_param`, with `C¹` fields `X₀` and
+`Y i` and `(t, x)` in the flow domain of `X₀`, the forcing term at `s = 0` in the direction `w` is
+`∑ i, w i • (Y i)ᵉ(q)`
 (`TauCeti.hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul`).
 
 ## Main declarations
@@ -107,8 +108,8 @@ theorem hasDerivAt_fderiv_extChartAt_flowOf_param [IsManifold I 2 M] {Λ : Type*
       (hfl.comp (t, a) (hin.contMDiffAt.of_le (by simp)))
     exact contMDiffAt_iff_contDiffAt.1 h
   have hF : ContDiffAt ℝ 1 F (a, q₀) := by
-    refine ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm ?_ (n := 2) (by norm_num)
-      (e.map_source hz)
+    refine ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm_of_mem_target ?_ (n := 2)
+      (by norm_num) (e.map_source hz)
     rw [e.left_inv hz]
     exact hV.contMDiffAt
   have hg : ContDiffAt ℝ 1 g (t, a) :=
@@ -122,43 +123,32 @@ theorem hasDerivAt_fderiv_extChartAt_flowOf_param [IsManifold I 2 M] {Λ : Type*
     (hG.differentiableAt one_ne_zero).comp a
       (differentiableAt_const t |>.prodMk differentiableAt_id)
   refine (hasDerivAt_fderiv_slice_of_contDiffAt_velocity hGt hg hvel).congr_deriv ?_
-  -- The chain rule for `b ↦ F (b, G (t, b))`, split along the two factors of `Λ × E`.
+  -- The chain rule for `b ↦ F (b, G (t, b))`, whose two terms are the slices of `F` at
+  -- `(a, q₀)`, those of the statement.
   have hFd : DifferentiableAt ℝ F (a, q₀) := hF.differentiableAt one_ne_zero
-  have hchain : HasFDerivAt (fun b ↦ g (t, b))
-      ((fderiv ℝ F (a, q₀)).comp ((ContinuousLinearMap.id ℝ Λ).prod
-        (fderiv ℝ (fun b ↦ G (t, b)) a))) a :=
-    HasFDerivAt.comp (g := F) a hFd.hasFDerivAt ((hasFDerivAt_id a).prodMk hGt.hasFDerivAt)
-  rw [hchain.fderiv]
-  have hl : fderiv ℝ (fun b ↦ F (b, q₀)) a = (fderiv ℝ F (a, q₀)).comp
-      (ContinuousLinearMap.inl ℝ Λ E) := fderiv_slice_left hFd
-  have hr : fderiv ℝ (fun w ↦ F (a, w)) q₀ = (fderiv ℝ F (a, q₀)).comp
-      (ContinuousLinearMap.inr ℝ Λ E) := fderiv_slice_right hFd
-  -- The two terms of the statement are the slices of `F` at `(a, q₀)`, written out.
   change _ = fderiv ℝ (fun b ↦ F (b, q₀)) a + (fderiv ℝ (fun w ↦ F (a, w)) q₀).comp
     (fderiv ℝ (fun b ↦ G (t, b)) a)
-  rw [hl, hr]
-  ext w
-  simp only [ContinuousLinearMap.comp_apply, add_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.id_apply, ContinuousLinearMap.inl_apply, ContinuousLinearMap.inr_apply]
-  rw [← map_add]
-  simp
+  rw [fderiv_slice_left hFd, fderiv_slice_right hFd]
+  exact (HasFDerivAt.superposition (A := fun b w ↦ F (b, w)) (u := fun b ↦ G (t, b)) (a := a)
+    hFd.hasFDerivAt hGt.hasFDerivAt).fderiv
 
-variable [IsManifold I ∞ M] [CompactSpace M] {ι : Type*} [Fintype ι]
-  {X₀ : (x : M) → TangentSpace I x} {Y : ι → (x : M) → TangentSpace I x}
+variable {ι : Type*} [Fintype ι] {X₀ : (x : M) → TangentSpace I x}
+  {Y : ι → (x : M) → TangentSpace I x}
 
-/-- **The variational equation of a finite family of perturbations, in a chart.** In the setting
-of `TauCeti.contMDiff_flowOf_add_sum_smul`, write `φₛ = flowOf (X₀ + ∑ i, s i • Y i)` and let
-`D u` be the derivative of `s ↦ φₛ(u, x)` at `s = 0` (it exists by
-`TauCeti.mdifferentiable_flowOf_add_sum_smul`). Let `e = extChartAt I z` be an extended chart
-whose source contains `φ₀(t, x) = flowOf X₀ t x`, and `w : ι → ℝ` a direction. Then the chart
-reading `J(u) = de(D u w)` satisfies, at time `t`, the inhomogeneous linear equation
+/-- **The variational equation of a finite family of perturbations, in a chart.** On a Hausdorff
+`C²` manifold with a boundaryless model in a Banach space, let `X₀` and every `Y i` be `C¹`
+vector fields, write `φₛ = flowOf (X₀ + ∑ i, s i • Y i)`, and let `D u` be the manifold
+derivative of `s ↦ φₛ(u, x)` at `s = 0`. Let `(t, x)` lie in the flow domain of `X₀`, let
+`e = extChartAt I z` be an extended chart whose source contains `φ₀(t, x) = flowOf X₀ t x`, and
+let `w : ι → ℝ` be a direction. Then the chart reading `J(u) = de(D u w)` satisfies, at time `t`,
+the inhomogeneous linear equation
 `J'(t) = D(X₀ᵉ)(e(φ₀(t, x))) J(t) + ∑ i, w i • (Y i)ᵉ(e(φ₀(t, x)))`, where `Vᵉ` is the
-coordinate field of a field `V`, its pullback along `e.symm`. Since `φₛ(0, x) = x`, also
-`J(0) = 0`. -/
-theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
-    (hX₀ : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
-    (hY : ∀ i, ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) {t : ℝ}
-    {x z : M} (hz : flowOf X₀ t x ∈ (extChartAt I z).source) (w : ι → ℝ) :
+coordinate field of a field `V`, its pullback along `e.symm`. -/
+theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul [IsManifold I 2 M]
+    (hX₀ : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
+    (hY : ∀ i, ContMDiff I I.tangent 1 (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) {t : ℝ}
+    {x z : M} (hP : (t, x) ∈ flowDomain X₀) (hz : flowOf X₀ t x ∈ (extChartAt I z).source)
+    (w : ι → ℝ) :
     HasDerivAt (fun u ↦ (mfderiv I 𝓘(ℝ, E) (extChartAt I z) (flowOf X₀ u x)
         (mfderiv 𝓘(ℝ, ι → ℝ) I (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) u x) 0 w) : E))
       ((fderiv ℝ (mpullback 𝓘(ℝ, E) I (extChartAt I z).symm X₀) (extChartAt I z (flowOf X₀ t x))
@@ -167,40 +157,42 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
               w)) : E) +
         ∑ i, w i • (show E from mpullback 𝓘(ℝ, E) I (extChartAt I z).symm (Y i)
           (extChartAt I z (flowOf X₀ t x)))) t := by
+  have : IsManifold I ((1 : ℕ∞) : WithTop ℕ∞) M := IsManifold.of_le (n := 2) (by norm_num)
   set e := extChartAt I z
   set V : (ι → ℝ) → (y : M) → TangentSpace I y := fun s ↦ X₀ + ∑ i, s i • Y i
   have hV0 : V 0 = X₀ := by simp [V]
-  have hv := hX₀.add_sum_smul_param hY
   have hv1 : ContMDiff (𝓘(ℝ, ι → ℝ).prod I) I.tangent 1
-      (fun p : (ι → ℝ) × M ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle I M)) := hv.of_le (by simp)
-  have hP : (t, x) ∈ flowDomain (V 0) :=
-    (isCompleteVectorField_of_compactSpace (hv1.apply_param 0)).mem_flowDomain t x
-  have h := hasDerivAt_fderiv_extChartAt_flowOf_param hv1 hP (by rwa [hV0])
+      (fun p : (ι → ℝ) × M ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle I M)) :=
+    hX₀.add_sum_smul_param hY
+  have hP0 : (t, x) ∈ flowDomain (V 0) := by rwa [hV0]
+  have h := hasDerivAt_fderiv_extChartAt_flowOf_param hv1 hP0 (by rwa [hV0])
   have hw := h.clm_apply (hasDerivAt_const t w)
   -- The coordinate field of `V s` is that of `X₀` plus the combination of those of the `Y i`.
   have hpull : ∀ (s : ι → ℝ) (q : E), mpullback 𝓘(ℝ, E) I e.symm (V s) q =
       mpullback 𝓘(ℝ, E) I e.symm X₀ q + ∑ i, s i • mpullback 𝓘(ℝ, E) I e.symm (Y i) q :=
     fun s q ↦ by simp [V, mpullback_apply, Finset.sum_apply, map_sum]
-  -- Read in the chart, the parameter derivative on the manifold is the derivative in `E`.
-  have hJ : ∀ u, flowOf X₀ u x ∈ e.source →
+  -- Read in the chart, the parameter derivative on the manifold is the derivative in `E`, at
+  -- every time where the flow of `X₀` from `x` is defined and stays in the chart source.
+  have hJ : ∀ u, (u, x) ∈ flowDomain X₀ → flowOf X₀ u x ∈ e.source →
       (mfderiv I 𝓘(ℝ, E) e (flowOf X₀ u x)
         (mfderiv 𝓘(ℝ, ι → ℝ) I (fun s : ι → ℝ ↦ flowOf (V s) u x) 0 w) : E) =
         fderiv ℝ (fun s ↦ e (flowOf (V s) u x)) 0 w := by
-    intro u hu
-    have hf : MDifferentiableAt 𝓘(ℝ, ι → ℝ) I (fun s ↦ flowOf (V s) u x) 0 :=
-      (mdifferentiable_flowOf_add_sum_smul hX₀ hY u x) 0
-    have he : MDifferentiableAt I 𝓘(ℝ, E) e (flowOf (V 0) u x) :=
-      mdifferentiableAt_extChartAt (by rwa [hV0, ← extChartAt_source I])
-    have hc := mfderiv_comp_apply (x := (0 : ι → ℝ)) he hf w
-    rw [mfderiv_eq_fderiv] at hc
+    intro u hu hs
+    rw [← hV0] at hu hs ⊢
+    have hc : ContinuousAt (fun s : ι → ℝ ↦ flowOf (V s) u x) 0 :=
+      (contMDiffAt_flowOf_param (n := 1) le_rfl hv1 hu).continuousAt.comp
+        (f := fun s : ι → ℝ ↦ (s, u, x)) (by fun_prop)
+    exact (hc.fderiv_extChartAt_comp_apply hs w).symm
+  have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source := by
     rw [← hV0]
-    exact hc.symm
+    have hc : Tendsto (fun u : ℝ ↦ ((0 : ι → ℝ), u, x)) (𝓝 t) (𝓝 (0, t, x)) :=
+      (continuous_const.prodMk (continuous_id.prodMk continuous_const)).tendsto' _ _ rfl
+    exact (hc.eventually (eventually_mem_flowDomain_param hv1 hP0)).and
+      ((isMIntegralCurveAt_flowOf (hv1.apply_param 0) hP0).continuousAt.preimage_mem_nhds
+        ((isOpen_extChartAt_source z).mem_nhds (by rwa [hV0])))
   refine (hw.congr_of_eventuallyEq ?_).congr_deriv ?_
-  · have hc := (isMIntegralCurveAt_flowOf (hv1.apply_param 0) hP).continuousAt
-    rw [hV0] at hc
-    filter_upwards [hc.preimage_mem_nhds
-      ((isOpen_extChartAt_source z).mem_nhds hz)] with u hu using hJ u hu
-  · rw [hJ t hz, map_zero, add_zero, add_apply, ContinuousLinearMap.comp_apply, hV0, add_comm]
+  · filter_upwards [hnear] with u hu using hJ u hu.1 hu.2
+  · rw [hJ t hP hz, map_zero, add_zero, add_apply, ContinuousLinearMap.comp_apply, hV0, add_comm]
     congr 1
     -- The parameter derivative of the coordinate field of `V s`, at `s = 0`.
     set q := e (flowOf X₀ t x)

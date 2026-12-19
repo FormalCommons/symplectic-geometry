@@ -33,7 +33,7 @@ It also gives the simplest such family: a field perturbed by a finite family of 
 * `TauCeti.contMDiff_flowOf_param_of_compactSpace`: the same on a compact manifold, with no
   completeness hypothesis.
 * `TauCeti.contMDiff_flowOf_add_sum_smul`: on a compact manifold, the flow of the family
-  `X₀ + ∑ i, s i • Y i` is smooth in the parameter, the time and the point.
+  `X₀ + ∑ i, s i • Y i` of `C^n` fields is `C^n` in the parameter, the time and the point.
 * `TauCeti.mdifferentiable_flowOf_add_sum_smul`: for fixed time and point, that flow is
   differentiable in the parameter.
 -/
@@ -100,32 +100,33 @@ theorem contMDiff_flowOf_param_of_compactSpace [CompactSpace M] (hn : 1 ≤ n)
 
 section AddSumSmul
 
-variable [IsManifold I ∞ M] [CompactSpace M] {ι : Type*} [Fintype ι]
-  {X₀ : (x : M) → TangentSpace I x} {Y : ι → (x : M) → TangentSpace I x}
+variable [CompactSpace M] {ι : Type*} [Fintype ι] {X₀ : (x : M) → TangentSpace I x}
+  {Y : ι → (x : M) → TangentSpace I x}
 
-/-- **The flow of a finite family of perturbations is smooth in the parameter.** On a compact
-Hausdorff boundaryless manifold, let `X₀` and every `Y i` be smooth vector fields. Each field
-`X₀ + ∑ i, s i • Y i` is complete by `isCompleteVectorField_of_compactSpace`, so its flow is
-defined everywhere; the flow `(s, t, x) ↦ flowOf (X₀ + ∑ i, s i • Y i) t x` is smooth on
-`(ι → ℝ) × ℝ × M`. -/
-theorem contMDiff_flowOf_add_sum_smul
-    (hX₀ : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
-    (hY : ∀ i, ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) :
-    ContMDiff (𝓘(ℝ, ι → ℝ).prod (𝓘(ℝ).prod I)) I ∞
+/-- **The flow of a finite family of perturbations is `C^n` in the parameter.** On a compact
+Hausdorff boundaryless `C^n` manifold, with `1 ≤ n`, let `X₀` and every `Y i` be `C^n` vector
+fields. Each field `X₀ + ∑ i, s i • Y i` is complete by `isCompleteVectorField_of_compactSpace`,
+so its flow is defined everywhere; the flow `(s, t, x) ↦ flowOf (X₀ + ∑ i, s i • Y i) t x` is
+`C^n` on `(ι → ℝ) × ℝ × M`. -/
+theorem contMDiff_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
+    (hX₀ : ContMDiff I I.tangent n (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
+    (hY : ∀ i, ContMDiff I I.tangent n (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) :
+    ContMDiff (𝓘(ℝ, ι → ℝ).prod (𝓘(ℝ).prod I)) I n
       (fun y : (ι → ℝ) × ℝ × M ↦ flowOf (X₀ + ∑ i, y.1 i • Y i) y.2.1 y.2.2) := by
   let v : (ι → ℝ) → (x : M) → TangentSpace I x := fun s ↦ X₀ + ∑ i, s i • Y i
-  exact contMDiff_flowOf_param_of_compactSpace (v := v) le_top (hX₀.add_sum_smul_param hY)
+  exact contMDiff_flowOf_param_of_compactSpace (v := v) hn (hX₀.add_sum_smul_param hY)
 
 /-- **The flow of a finite family of perturbations is differentiable in the parameter.** In the
 setting of `TauCeti.contMDiff_flowOf_add_sum_smul`, for each time `t` and point `x` the map
 `s ↦ flowOf (X₀ + ∑ i, s i • Y i) t x` is differentiable on `ι → ℝ`. -/
-theorem mdifferentiable_flowOf_add_sum_smul
-    (hX₀ : ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
-    (hY : ∀ i, ContMDiff I I.tangent ∞ (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) (t : ℝ)
+theorem mdifferentiable_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
+    (hX₀ : ContMDiff I I.tangent n (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
+    (hY : ∀ i, ContMDiff I I.tangent n (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M))) (t : ℝ)
     (x : M) :
     MDifferentiable 𝓘(ℝ, ι → ℝ) I (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) t x) :=
-  ((contMDiff_flowOf_add_sum_smul hX₀ hY).comp
-    (contMDiff_id.prodMk (contMDiff_const.prodMk contMDiff_const))).mdifferentiable (by simp)
+  ((contMDiff_flowOf_add_sum_smul hn hX₀ hY).comp
+    (contMDiff_id.prodMk (contMDiff_const.prodMk contMDiff_const))).mdifferentiable
+      (ENat.one_le_iff_ne_zero_withTop.1 (mod_cast hn))
 
 end AddSumSmul
 
