@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Monoidal.Category
 public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import TauCeti.Order.Interval.Set.Fin
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
@@ -40,6 +41,10 @@ come from the faces of `σ` omitting an interior vertex.
   `f : Y ⟶ Z` of semisimplicial sets.
 * `FlowModule.support W empty`: the least set of triples that contains those whose object is
   not `empty` and is closed under the product and face maps.
+* `Stratum t`: a stratum of a triple `t`, given by vertices `j` of `t.σ` that contain the
+  first and last one, cut points `a` among them and generators `p` at the cut points.
+  `Stratum.factors` is the list of triples it is made of, `Stratum.codim` its codimension, and
+  `Stratum.top` the stratum with all vertices and the single factor `t`.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -654,6 +659,190 @@ lemma isLeast_support :
     fun _ ⟨hS, hprod, hface⟩ ↦ W.support_subset empty hS hprod hface⟩
 
 end FlowModule
+
+/-! ### Strata of a triple -/
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z}
+
+/-- A stratum of a triple `t = (σ, p, q)` [Pardon2016, §7.1]: vertices
+`0 = j 0 < ⋯ < j ℓ = n` of `σ`, cut points `0 = a 0 ≤ ⋯ ≤ a m = ℓ` with `1 ≤ m`, and generators
+`p i` over the vertices `σ (j (a i))` with `p 0 = p` and `p m = q`. Its factors are the triples
+`(σ|[j (a (i - 1)) … j (a i)], p (i - 1), p i)` for `1 ≤ i ≤ m`; so that each of them is a triple,
+the action increases strictly from `p (i - 1)` to `p i` whenever `a (i - 1) = a i`.
+
+Pardon also asks that the factors lie in the support of a flow module; that condition is not part
+of this structure. -/
+@[ext]
+structure Stratum (t : Triple P) where
+  /-- The number of vertices, minus one. -/
+  ℓ : ℕ
+  /-- The vertices of `t.σ` that the stratum keeps. -/
+  j : Fin (ℓ + 1) ↪o Fin (t.n + 1)
+  /-- The first vertex is the first vertex of `t.σ`. -/
+  j_zero : j 0 = 0
+  /-- The last vertex is the last vertex of `t.σ`. -/
+  j_last : j (Fin.last ℓ) = Fin.last t.n
+  /-- The number of factors. -/
+  m : ℕ
+  /-- There is at least one factor. -/
+  one_le_m : 1 ≤ m
+  /-- The cut points, as indices of the vertices `j`. -/
+  a : Fin (m + 1) →o Fin (ℓ + 1)
+  /-- The first cut point is the first vertex. -/
+  a_zero : a 0 = 0
+  /-- The last cut point is the last vertex. -/
+  a_last : a (Fin.last m) = Fin.last ℓ
+  /-- The generator at each cut point. -/
+  p (i : Fin (m + 1)) : P.P (vertex t.σ (j (a i)))
+  /-- The first generator is that of `t` at its first vertex. -/
+  p_zero : p 0 ≍ t.p
+  /-- The last generator is that of `t` at its last vertex. -/
+  p_last : p (Fin.last m) ≍ t.q
+  /-- On a factor with a single vertex, the action increases strictly. -/
+  lt (i : Fin m) : a i.castSucc = a i.succ → P.a (p i.castSucc) < P.a (p i.succ)
+
+namespace Stratum
+
+variable {t : Triple P} (s : Stratum t)
+
+/-- A stratum keeps at most the `n + 1` vertices of `t.σ`. -/
+lemma ℓ_le : s.ℓ ≤ t.n := by simpa using Fintype.card_le_of_embedding s.j.toEmbedding
+
+lemma a_castSucc_le_succ (i : Fin s.m) : (s.a i.castSucc : ℕ) ≤ s.a i.succ :=
+  Fin.le_def.1 (s.a.monotone (Fin.castSucc_le_succ i))
+
+/-- The embedding of the vertices of the `i`-th factor of a stratum into those of `t.σ`. -/
+def factorEmb (i : Fin s.m) :
+    Fin ((s.a i.succ : ℕ) - s.a i.castSucc + 1) ↪o Fin (t.n + 1) :=
+  (Fin.intervalOrderEmb (m := s.ℓ + 1) (s.a i.castSucc : ℕ)
+    (by have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; omega)).trans s.j
+
+lemma factorEmb_apply (i : Fin s.m) (k : Fin ((s.a i.succ : ℕ) - s.a i.castSucc + 1)) :
+    s.factorEmb i k = s.j ⟨s.a i.castSucc + k, by
+      have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; omega⟩ := by
+  simp only [factorEmb, RelEmbedding.coe_trans, Function.comp_apply]
+  congr 1; ext; simp [Fin.intervalOrderEmb_apply_val]
+
+lemma factorEmb_zero (i : Fin s.m) : s.factorEmb i 0 = s.j (s.a i.castSucc) := by
+  rw [factorEmb_apply]; congr 1
+
+lemma factorEmb_last (i : Fin s.m) :
+    s.factorEmb i (Fin.last _) = s.j (s.a i.succ) := by
+  rw [factorEmb_apply]; congr 1; ext
+  have := s.a_castSucc_le_succ i; simp; omega
+
+/-- The `i`-th factor of a stratum, for `i < m`: the triple on the face of `t.σ` with the
+vertices `j (a i) < ⋯ < j (a (i + 1))` and the generators `p i` and `p (i + 1)`. -/
+@[expose] def factor (i : Fin s.m) : Triple P :=
+  t.restrict (s.factorEmb i) (s.factorEmb_zero i) (s.factorEmb_last i) (s.p i.castSucc)
+    (s.p i.succ) fun h ↦ s.lt i (by
+      have := s.a_castSucc_le_succ i; ext; omega)
+
+@[simp]
+lemma n_factor (i : Fin s.m) : (s.factor i).n = (s.a i.succ : ℕ) - s.a i.castSucc := (rfl)
+
+@[simp]
+lemma σ_factor (i : Fin s.m) : (s.factor i).σ = face t.σ (s.factorEmb i) := (rfl)
+
+lemma p_factor_heq (i : Fin s.m) : (s.factor i).p ≍ s.p i.castSucc :=
+  Triple.p_restrict_heq ..
+
+lemma q_factor_heq (i : Fin s.m) : (s.factor i).q ≍ s.p i.succ :=
+  Triple.q_restrict_heq ..
+
+/-- The factors of a stratum, in order: the triples `(σ|[j (a (i - 1)) … j (a i)], p (i - 1), p i)`
+for `1 ≤ i ≤ m`. -/
+def factors : List (Triple P) := List.ofFn s.factor
+
+@[simp]
+lemma length_factors : s.factors.length = s.m := List.length_ofFn
+
+lemma getElem_factors (i : ℕ) (hi : i < s.factors.length) :
+    s.factors[i] = s.factor ⟨i, by simpa using hi⟩ := List.getElem_ofFn ..
+
+lemma mem_factors {t' : Triple P} : t' ∈ s.factors ↔ ∃ i, s.factor i = t' := List.mem_ofFn' ..
+
+/-- The dimensions of the factors of a stratum add up to `ℓ`. -/
+lemma sum_map_n_factors : (s.factors.map Triple.n).sum = s.ℓ := by
+  rw [factors, List.map_ofFn, List.sum_ofFn]
+  have h (i : Fin s.m) :
+      (((Triple.n ∘ s.factor) i : ℕ) : ℤ) = (s.a i.succ : ℕ) - (s.a i.castSucc : ℕ) := by
+    rw [Function.comp_apply, n_factor, Nat.cast_sub (s.a_castSucc_le_succ i)]
+  apply Nat.cast_injective (R := ℤ)
+  rw [Nat.cast_sum, Finset.sum_congr rfl fun i _ ↦ h i, Finset.sum_sub_distrib]
+  have h₁ := Fin.sum_univ_succ fun i ↦ ((s.a i : ℕ) : ℤ)
+  have h₂ := Fin.sum_univ_castSucc fun i ↦ ((s.a i : ℕ) : ℤ)
+  simp only [s.a_zero, s.a_last, Fin.val_zero, Fin.val_last, Nat.cast_zero] at h₁ h₂
+  omega
+
+/-- The codimension `(m - 1) + (n - ℓ)` of a stratum, with `m` factors on `ℓ + 1` of the
+`n + 1` vertices of `t.σ`. -/
+def codim : ℕ := (s.m - 1) + (t.n - s.ℓ)
+
+lemma codim_def : s.codim = (s.m - 1) + (t.n - s.ℓ) := (rfl)
+
+variable (t) in
+/-- The top stratum of a triple: all the vertices of `t.σ` and a single factor, `t` itself. -/
+@[expose] def top : Stratum t where
+  ℓ := t.n
+  j := RelEmbedding.refl _
+  j_zero := rfl
+  j_last := rfl
+  m := 1
+  one_le_m := le_rfl
+  a := ⟨fun i ↦ if i = 0 then 0 else Fin.last t.n, by
+    intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all⟩
+  a_zero := rfl
+  a_last := rfl
+  p i := if h : i = 0 then
+      P.cast (by simp [h]) t.p
+    else P.cast (by simp [h]) t.q
+  p_zero := by simp only [dite_true]; exact Generators.cast_heq _ _
+  p_last := by
+    simp only [Fin.last_eq_zero_iff, one_ne_zero, dite_false]; exact Generators.cast_heq _ _
+  lt i h := by
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    have hn : t.n = 0 := by
+      have := congrArg Fin.val h
+      simp at this
+      omega
+    simpa using t.lt hn
+
+@[simp]
+lemma ℓ_top : (top t).ℓ = t.n := (rfl)
+
+@[simp]
+lemma m_top : (top t).m = 1 := (rfl)
+
+@[simp]
+lemma val_j_top (k : Fin ((top t).ℓ + 1)) : ((top t).j k : ℕ) = k := (rfl)
+
+lemma a_top_apply (i : Fin ((top t).m + 1)) :
+    (top t).a i = if i = 0 then 0 else Fin.last t.n := (rfl)
+
+@[simp]
+lemma codim_top : (top t).codim = 0 := by simp [codim_def]
+
+lemma factor_top (i : Fin (top t).m) : (top t).factor i = t := by
+  rcases i with ⟨_ | k, hk⟩
+  swap; · simp at hk
+  have hn : ((top t).factor ⟨0, hk⟩).n = t.n := by simp [a_top_apply, Fin.ext_iff]
+  have hσ : ∀ (d : ℕ) (e : Fin (d + 1) ↪o Fin (t.n + 1)), d = t.n → (∀ k, (e k : ℕ) = k) →
+      face t.σ e ≍ t.σ := by
+    rintro d e rfl he
+    obtain rfl : e = RelEmbedding.refl _ := by ext k; simp [he]
+    rw [face_id]
+  refine Triple.ext hn (hσ _ _ hn fun k ↦ ?_) (((top t).p_factor_heq _).trans (top t).p_zero)
+    (((top t).q_factor_heq _).trans (top t).p_last)
+  rw [factorEmb_apply, val_j_top]
+  simp [a_top_apply]
+
+@[simp]
+lemma factors_top : (top t).factors = [t] := by
+  simp [factors, List.ofFn_succ, factor_top]
+
+end Stratum
 
 end SymplecticGeometry
 

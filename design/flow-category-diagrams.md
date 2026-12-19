@@ -152,7 +152,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    the structure small and makes the strata, which index these composites,
    a derived notion.
 3. **Strata are data, the order is generated.** A stratum of a triple is a
-   structure `Stratum P σ p q` with the vertices $j$, the cut points $a$ and
+   structure `Stratum t`, for a triple `t`, with the vertices $j$, the cut points $a$ and
    the generators $p_i$ of the plan; `Stratum.codim` is
    $(m-1)+(n-\ell)$. The order $\mathfrak s\preceq\mathfrak t$ is the
    reflexive-transitive closure of the one-step product and face
