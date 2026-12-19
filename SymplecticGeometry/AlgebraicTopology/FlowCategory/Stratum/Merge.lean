@@ -25,7 +25,9 @@ generator. This is one of the one-step operations that generate the order on str
 * `Stratum.factors_merge`, `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
   of the merged stratum are those of `s`, except that the merged factor (of index
   `Stratum.mergeIndex`) replaces the factors `i - 1` and `i`; `Stratum.isProd_factor_merge`: the
-  merged factor is the target of a product map from these two factors.
+  merged factor is the target of a product map from these two factors, which are its sources
+  `Triple.prodLeft` and `Triple.prodRight` (`Stratum.factor_eq_prodLeft_factor_merge`,
+  `Stratum.factor_eq_prodRight_factor_merge`).
 
 ## References
 
@@ -171,6 +173,92 @@ lemma factor_merge_of_le (k : Fin (s.merge i h₀ h₁).m) (hk : i ≤ (k : ℕ)
 /-- The index of the merged factor of `s.merge i h₀ h₁`. -/
 abbrev mergeIndex : Fin (s.merge i h₀ h₁).m := ⟨i - 1, by simp; omega⟩
 
+/-- The merged factor of `s.merge i h₀ h₁` starts at the cut point `i - 1` of `s`. -/
+lemma val_a_merge_castSucc_mergeIndex :
+    ((s.merge i h₀ h₁).a (s.mergeIndex i h₀ h₁).castSucc : ℕ) = s.a ⟨i - 1, by omega⟩ := by
+  rw [val_a_merge]; congr 2; ext
+  rw [Fin.val_omitOrderEmb_of_lt _ (by simp; omega)]; simp
+
+/-- The merged factor of `s.merge i h₀ h₁` ends at the cut point `i + 1` of `s`. -/
+lemma val_a_merge_succ_mergeIndex :
+    ((s.merge i h₀ h₁).a (s.mergeIndex i h₀ h₁).succ : ℕ) = s.a ⟨i + 1, by omega⟩ := by
+  rw [val_a_merge]; congr 2; ext
+  rw [Fin.val_omitOrderEmb_of_le _ (by simp; omega)]; simp; omega
+
+/-- The merged factor of `s.merge i h₀ h₁` starts at the generator `i - 1` of `s`. -/
+lemma p_merge_castSucc_mergeIndex_heq :
+    (s.merge i h₀ h₁).p (s.mergeIndex i h₀ h₁).castSucc ≍ s.p ⟨i - 1, by omega⟩ :=
+  (p_merge_heq ..).trans (congr_arg_heq s.p (Fin.ext (by
+    rw [Fin.val_omitOrderEmb_of_lt _ (by simp; omega)]; simp)))
+
+/-- The merged factor of `s.merge i h₀ h₁` ends at the generator `i + 1` of `s`. -/
+lemma p_merge_succ_mergeIndex_heq :
+    (s.merge i h₀ h₁).p (s.mergeIndex i h₀ h₁).succ ≍ s.p ⟨i + 1, by omega⟩ :=
+  (p_merge_heq ..).trans (congr_arg_heq s.p (Fin.ext (by
+    rw [Fin.val_omitOrderEmb_of_le _ (by simp; omega)]; simp; omega)))
+
+/-- The factor `i - 1` of `s` is the left source `Triple.prodLeft` of the merged factor of
+`s.merge i h₀ h₁`, broken at the position `k` of the cut point `i` of `s` with a generator `q`
+there that is `s.p i`. -/
+lemma factor_eq_prodLeft_factor_merge {k : ℕ}
+    (hk' : k = (s.a ⟨i, by omega⟩ : ℕ) - s.a ⟨i - 1, by omega⟩)
+    (hk : k ≤ ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).n)
+    (q : P.P (vertex ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).σ ⟨k, by omega⟩))
+    (hq : q ≍ s.p ⟨i, by omega⟩) (hl) :
+    s.factor ⟨i - 1, by omega⟩ =
+      ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).prodLeft k hk q hl := by
+  subst hk'
+  have ha₀ := s.val_a_merge_castSucc_mergeIndex i h₀ h₁
+  refine s.factor_eq_of_σ_heq_face _
+    (by rw [n_factor, Triple.n_prodLeft]; congr 3; ext; simp; omega)
+    (Triple.n_prodLeft ..) _ (heq_of_eq (face_face ..)) (fun x _ ↦ ?_)
+    ((p_merge_castSucc_mergeIndex_heq ..).symm.trans
+      (((s.merge i h₀ h₁).p_factor_heq _).symm.trans (Triple.p_prodLeft_heq ..).symm))
+    ((congr_arg_heq s.p (Fin.ext (by simp; omega))).trans
+      (hq.symm.trans (Triple.q_prodLeft_heq ..).symm))
+  refine (s.factorEmb_apply _ _).trans
+    (Eq.trans ?_ ((s.merge i h₀ h₁).factorEmb_apply _ _).symm)
+  rw [j_merge_apply]
+  refine congrArg s.j (Fin.ext ?_)
+  simp only [Fin.val_cast, ha₀, RelEmbedding.coe_toEmbedding, Fin.coe_castLEOrderEmb,
+    Fin.val_castLE]
+  rw [Fin.castSucc_mk]
+
+/-- The factor `i` of `s` is the right source `Triple.prodRight` of the merged factor of
+`s.merge i h₀ h₁`, broken at the position `k` of the cut point `i` of `s` with a generator `q`
+there that is `s.p i`. -/
+lemma factor_eq_prodRight_factor_merge {k : ℕ}
+    (hk' : k = (s.a ⟨i, by omega⟩ : ℕ) - s.a ⟨i - 1, by omega⟩)
+    (hk : k ≤ ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).n)
+    (q : P.P (vertex ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).σ ⟨k, by omega⟩))
+    (hq : q ≍ s.p ⟨i, by omega⟩) (hr) :
+    s.factor ⟨i, h₁⟩ =
+      ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).prodRight k hk q hr := by
+  subst hk'
+  have ha₀ := s.val_a_merge_castSucc_mergeIndex i h₀ h₁
+  have ha₁ := s.val_a_merge_succ_mergeIndex i h₀ h₁
+  have hle₀ := s.a.monotone (show (⟨i - 1, by omega⟩ : Fin (s.m + 1)) ≤ ⟨i, by omega⟩ from
+    Fin.le_def.2 (by simp))
+  have hle₁ := s.a.monotone (show (⟨i, by omega⟩ : Fin (s.m + 1)) ≤ ⟨i + 1, by omega⟩ from
+    Fin.le_def.2 (by simp))
+  rw [Fin.le_def] at hle₀ hle₁
+  refine s.factor_eq_of_σ_heq_face _ (by
+      rw [n_factor, Triple.n_prodRight, n_factor, ha₀, ha₁]
+      simp only [Fin.succ_mk, Fin.castSucc_mk]; omega)
+    (Triple.n_prodRight ..) _ (heq_of_eq (face_face ..)) (fun x _ ↦ ?_)
+    ((congr_arg_heq s.p (Fin.ext (by simp))).trans
+      (hq.symm.trans (Triple.p_prodRight_heq ..).symm))
+    ((congr_arg_heq s.p (Fin.ext (by simp))).trans ((p_merge_succ_mergeIndex_heq ..).symm.trans
+      (((s.merge i h₀ h₁).q_factor_heq _).symm.trans (Triple.q_prodRight_heq ..).symm)))
+  refine (s.factorEmb_apply _ _).trans
+    (Eq.trans ?_ ((s.merge i h₀ h₁).factorEmb_apply _ _).symm)
+  rw [j_merge_apply]
+  refine congrArg s.j (Fin.ext ?_)
+  simp only [Fin.val_cast, ha₀, RelEmbedding.coe_toEmbedding,
+    Fin.intervalOrderEmb_apply_val]
+  rw [Fin.castSucc_mk]
+  omega
+
 /-- The merged factor of `s.merge i h₀ h₁` is the target of a product map from the factors
 `i - 1` and `i` of `s`. -/
 lemma isProd_factor_merge :
@@ -178,13 +266,9 @@ lemma isProd_factor_merge :
       (s.factor ⟨i, h₁⟩) := by
   set M := s.merge i h₀ h₁
   set c := s.mergeIndex i h₀ h₁
-  have hc₀ : Fin.omitOrderEmb s.m i h₁ (c.castSucc.cast (by simp)) = ⟨i - 1, by omega⟩ := by
-    ext; rw [Fin.val_omitOrderEmb_of_lt _ (by simp [c, mergeIndex]; omega)]; simp [c, mergeIndex]
-  have hc₁ : Fin.omitOrderEmb s.m i h₁ (c.succ.cast (by simp)) = ⟨i + 1, by omega⟩ := by
-    ext; rw [Fin.val_omitOrderEmb_of_le _ (by simp [c, mergeIndex]; omega)]
-    simp [c, mergeIndex]; omega
-  have ha₀ : (M.a c.castSucc : ℕ) = s.a ⟨i - 1, by omega⟩ := by rw [val_a_merge, hc₀]
-  have ha₁ : (M.a c.succ : ℕ) = s.a ⟨i + 1, by omega⟩ := by rw [val_a_merge, hc₁]
+  have ha₀ : (M.a c.castSucc : ℕ) = s.a ⟨i - 1, by omega⟩ :=
+    s.val_a_merge_castSucc_mergeIndex i h₀ h₁
+  have ha₁ : (M.a c.succ : ℕ) = s.a ⟨i + 1, by omega⟩ := s.val_a_merge_succ_mergeIndex i h₀ h₁
   have hle₀ := s.a.monotone (show (⟨i - 1, by omega⟩ : Fin (s.m + 1)) ≤ ⟨i, by omega⟩ from
     Fin.le_def.2 (by simp))
   have hle₁ := s.a.monotone (show (⟨i, by omega⟩ : Fin (s.m + 1)) ≤ ⟨i + 1, by omega⟩ from
@@ -195,55 +279,28 @@ lemma isProd_factor_merge :
   have hv : M.factorEmb c ⟨k, by omega⟩ = s.j (s.a ⟨i, by omega⟩) := by
     rw [factorEmb_apply, j_merge_apply]
     exact congrArg s.j (Fin.ext (by simp only [Fin.val_cast, ha₀]; omega))
-  have hq : vertex (M.factor c).σ ⟨k, by omega⟩ = vertex t.σ (s.j (s.a ⟨i, by omega⟩)) := by
-    exact (vertex_face t.σ (M.factorEmb c) _).trans (congrArg _ hv)
+  have hq : vertex (M.factor c).σ ⟨k, by omega⟩ = vertex t.σ (s.j (s.a ⟨i, by omega⟩)) :=
+    (vertex_face t.σ (M.factorEmb c) _).trans (congrArg _ hv)
   have hv₀ : vertex (M.factor c).σ 0 = vertex t.σ (s.j (s.a ⟨i - 1, by omega⟩)) :=
     (vertex_face t.σ (M.factorEmb c) 0).trans (congrArg _ ((M.factorEmb_zero c).trans
       (congrArg s.j (Fin.ext ha₀))))
   have hv₁ : vertex (M.factor c).σ (Fin.last _) = vertex t.σ (s.j (s.a ⟨i + 1, by omega⟩)) :=
     (vertex_face t.σ (M.factorEmb c) _).trans (congrArg _ ((M.factorEmb_last c).trans
       (congrArg s.j (Fin.ext ha₁))))
-  have hp₀ : (M.factor c).p ≍ s.p ⟨i - 1, by omega⟩ :=
-    (M.p_factor_heq c).trans ((p_merge_heq ..).trans (by rw [hc₀]))
-  have hp₁ : (M.factor c).q ≍ s.p ⟨i + 1, by omega⟩ :=
-    (M.q_factor_heq c).trans ((p_merge_heq ..).trans (by rw [hc₁]))
-  have hn₁ : (s.factor ⟨i - 1, by omega⟩).n = k := by
-    rw [n_factor, hk_def]; congr 3; ext; simp; omega
-  have hn₂ : (s.factor ⟨i, h₁⟩).n = (M.factor c).n - k := by
-    rw [n_factor, n_factor, ha₀, ha₁]; simp only [Fin.succ_mk, Fin.castSucc_mk]; omega
   have hl : k = 0 → P.a (M.factor c).p < P.a (P.cast hq.symm (s.p ⟨i, by omega⟩)) := by
     intro h0
-    rw [Generators.a_cast, Generators.a_eq_of_heq hv₀ hp₀]
+    rw [Generators.a_cast, Generators.a_eq_of_heq hv₀
+      ((M.p_factor_heq c).trans (s.p_merge_castSucc_mergeIndex_heq i h₀ h₁))]
     exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simp; omega)) (Fin.ext (by omega))
   have hr : k = (M.factor c).n →
       P.a (P.cast hq.symm (s.p ⟨i, by omega⟩)) < P.a (M.factor c).q := by
     intro hn
-    rw [Generators.a_cast, Generators.a_eq_of_heq hv₁ hp₁]
+    rw [Generators.a_cast, Generators.a_eq_of_heq hv₁
+      ((M.q_factor_heq c).trans (s.p_merge_succ_mergeIndex_heq i h₀ h₁))]
     exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simp))
       (Fin.ext (by rw [n_factor, ha₀, ha₁] at hn; omega))
-  have e₁ : s.factor ⟨i - 1, by omega⟩ = (M.factor c).prodLeft k hk _ hl := by
-    refine Triple.ext hn₁ ?_ ?_ ?_
-    · refine (face_heq_face t.σ _ ((_ : _ ↪o _).trans (M.factorEmb c)) hn₁ fun x ↦ ?_).trans
-        (heq_of_eq (face_face t.σ (M.factorEmb c) _).symm)
-      refine (s.factorEmb_apply _ x).trans (Eq.trans ?_ (M.factorEmb_apply c _).symm)
-      exact congrArg s.j (Fin.ext (by simp [ha₀]; rfl))
-    · exact (s.p_factor_heq _).trans (hp₀.symm.trans (Triple.p_prodLeft_heq ..).symm)
-    · refine (s.q_factor_heq _).trans (HEq.trans ?_ (Triple.q_prodLeft_heq ..).symm)
-      exact (congr_arg_heq s.p (Fin.ext (by simp; omega))).trans (Generators.cast_heq _ _).symm
-  have e₂ : s.factor ⟨i, h₁⟩ = (M.factor c).prodRight k hk _ hr := by
-    refine Triple.ext hn₂ ?_ ?_ ?_
-    · refine (face_heq_face t.σ _ ((_ : _ ↪o _).trans (M.factorEmb c)) hn₂ fun x ↦ ?_).trans
-        (heq_of_eq (face_face t.σ (M.factorEmb c) _).symm)
-      refine (s.factorEmb_apply _ x).trans (Eq.trans ?_ (M.factorEmb_apply c _).symm)
-      -- the embedding is applied through its underlying `Function.Embedding`, which `rw` and
-      -- `simp` do not see through
-      exact congrArg s.j (Fin.ext (by
-        dsimp only; erw [Fin.intervalOrderEmb_apply_val]; simp [ha₀]; omega))
-    · refine (s.p_factor_heq _).trans (HEq.trans ?_ (Triple.p_prodRight_heq ..).symm)
-      exact (congr_arg_heq s.p (Fin.ext (by simp))).trans (Generators.cast_heq _ _).symm
-    · refine (s.q_factor_heq _).trans (HEq.trans ?_ (Triple.q_prodRight_heq ..).symm)
-      exact (congr_arg_heq s.p (Fin.ext (by simp))).trans hp₁.symm
-  rw [e₁, e₂]
+  rw [s.factor_eq_prodLeft_factor_merge i h₀ h₁ hk_def hk _ (Generators.cast_heq _ _) hl,
+    s.factor_eq_prodRight_factor_merge i h₀ h₁ hk_def hk _ (Generators.cast_heq _ _) hr]
   exact Triple.isProd_prodLeft_prodRight ..
 
 /-- The factors of `s`, around the two factors `i - 1` and `i` that a merge at `i` joins. -/

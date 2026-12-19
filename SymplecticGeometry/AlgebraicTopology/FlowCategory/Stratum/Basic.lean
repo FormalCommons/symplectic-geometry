@@ -176,6 +176,19 @@ lemma gr_p_factor (i : Fin s.m) : P.gr (s.factor i).p = P.gr (s.p i.castSucc) :=
 lemma gr_q_factor (i : Fin s.m) : P.gr (s.factor i).q = P.gr (s.p i.succ) :=
   Triple.gr_q_restrict ..
 
+/-- A factor of a stratum is a triple `t'` on the face of `t.σ` along an embedding `f`, when they
+have the same dimension, `f` takes the same vertices of `t.σ` as the factor, and they have the
+same generators at their ends. -/
+lemma factor_eq_of_σ_heq_face {t' : Triple P} {m : ℕ} (i : Fin s.m) (hn : (s.factor i).n = t'.n)
+    (hm : t'.n = m) (f : Fin (m + 1) ↪o Fin (t.n + 1)) (hσ : t'.σ ≍ face t.σ f)
+    (hf : ∀ x (hx : x ≤ (s.factor i).n), s.factorEmb i ⟨x, Nat.lt_succ_of_le hx⟩ =
+      f ⟨x, Nat.lt_succ_of_le (hx.trans_eq (hn.trans hm))⟩)
+    (hp : s.p i.castSucc ≍ t'.p) (hq : s.p i.succ ≍ t'.q) :
+    s.factor i = t' :=
+  Triple.ext hn ((face_heq_face _ _ _ (hn.trans hm) fun x ↦
+      hf x (Nat.lt_succ_iff.1 x.isLt)).trans hσ.symm)
+    ((s.p_factor_heq i).trans hp) ((s.q_factor_heq i).trans hq)
+
 /-- Two factors of strata of the same triple are equal when they have the same dimension, take
 the same vertices of `t.σ`, and have the same generators at their ends. -/
 lemma factor_eq_factor {s' : Stratum t} (i : Fin s.m) (i' : Fin s'.m)
@@ -184,9 +197,9 @@ lemma factor_eq_factor {s' : Stratum t} (i : Fin s.m) (i' : Fin s'.m)
       s'.factorEmb i' ⟨x, Nat.lt_succ_of_le (hx.trans_eq hn)⟩)
     (hp : s.p i.castSucc ≍ s'.p i'.castSucc) (hq : s.p i.succ ≍ s'.p i'.succ) :
     s.factor i = s'.factor i' :=
-  Triple.ext hn (face_heq_face _ _ _ hn fun x ↦ he x (Nat.lt_succ_iff.1 x.isLt))
-    ((s.p_factor_heq i).trans (hp.trans (s'.p_factor_heq i').symm))
-    ((s.q_factor_heq i).trans (hq.trans (s'.q_factor_heq i').symm))
+  s.factor_eq_of_σ_heq_face i hn (s'.n_factor i') (s'.factorEmb i') (heq_of_eq (s'.σ_factor i'))
+    he
+    (hp.trans (s'.p_factor_heq i').symm) (hq.trans (s'.q_factor_heq i').symm)
 
 /-- The factors of a stratum, in order: the triples `(σ|[j (a (i - 1)) … j (a i)], p (i - 1), p i)`
 for `1 ≤ i ≤ m`. -/

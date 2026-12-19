@@ -23,18 +23,16 @@ These are the maps that the coherence of a flow module composes.
 * `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
-  identity on the others.
+  identity on the others. The `_nil` and `_cons` lemmas compute them by recursion on the prefix.
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
   `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
   map on the factors `i - 1` and `i`, and
   `FlowModule.addVertexMap W s hv : totalObj W s ⟶ totalObj W (s.addVertex hv)`, the face map
   on the factor that receives the added vertex.
-* `Stratum.Chain s s'`: a chain of merges and added vertices from `s` to `s'`, as data, with
-  `Stratum.Chain.append` and `Stratum.nonempty_chain_iff_le`: there is a chain from `s` to
-  `s'` exactly when `s ≤ s'`. `FlowModule.chainMap W c` is the composite of the one-step
-  maps along a chain `c`, and `FlowModule.chainMap_append` says that it turns concatenation
-  into composition.
+* `FlowModule.chainMap W c`: the composite of the one-step maps along a chain `c` of strata
+  (`Stratum.Chain`, in `SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order`), and
+  `FlowModule.chainMap_append`: it turns concatenation into composition.
 
 ## Implementation notes
 
@@ -84,6 +82,17 @@ lemma listProdMap_def (pre post : List (Triple P)) {t t₁ t₂ : Triple P} (h :
         (listTensorAppendIso W.obj pre (t :: post)).inv :=
   (rfl)
 
+@[simp]
+lemma listProdMap_nil (post : List (Triple P)) {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    W.listProdMap [] post h = (α_ _ _ _).inv ≫ (W.prod h ▷ listTensor W.obj post) := by
+  simp [listProdMap_def]
+
+@[simp]
+lemma listProdMap_cons (a : Triple P) (pre post : List (Triple P)) {t t₁ t₂ : Triple P}
+    (h : t.IsProd t₁ t₂) :
+    W.listProdMap (a :: pre) post h = W.obj a ◁ W.listProdMap pre post h := by
+  simp [listProdMap_def]
+
 /-- The face map `W.face h` on one entry `t'` of a list of triples, which it replaces by `t`,
 with the identity on the other entries. -/
 def listFaceMap (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
@@ -99,6 +108,17 @@ lemma listFaceMap_def (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ}
         (listTensor W.obj pre ◁ (W.face h ▷ listTensor W.obj post)) ≫
         (listTensorAppendIso W.obj pre (t :: post)).inv :=
   (rfl)
+
+@[simp]
+lemma listFaceMap_nil (post : List (Triple P)) {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    W.listFaceMap [] post h = W.face h ▷ listTensor W.obj post := by
+  simp [listFaceMap_def]
+
+@[simp]
+lemma listFaceMap_cons (a : Triple P) (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ}
+    (h : t.IsFace k t') :
+    W.listFaceMap (a :: pre) post h = W.obj a ◁ W.listFaceMap pre post h := by
+  simp [listFaceMap_def]
 
 /-! ### Products along a stratum -/
 
@@ -162,88 +182,7 @@ lemma addVertexMap_def (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertice
       (W.totalObj_def _).symm) :=
   (rfl)
 
-end FlowModule
-
-/-! ### Chains of steps -/
-
-namespace Stratum
-
-variable {t : Triple P}
-
-/-- A chain of one-step operations from a stratum `s` to a stratum `s'`: a list of merges of
-adjacent factors and additions of vertices that leads from `s` to `s'`. Unlike `Stratum.Step`
-and the order, a chain is data, so that maps can be defined along it. -/
-inductive Chain : Stratum t → Stratum t → Type (max u v)
-  /-- The empty chain from a stratum to itself. -/
-  | nil (s : Stratum t) : Chain s s
-  /-- Merge the factors `i - 1` and `i` of `s`, then follow a chain. -/
-  | merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
-      (c : Chain (s.merge i h₀ h₁) s') : Chain s s'
-  /-- Add a vertex `v` to `s`, then follow a chain. -/
-  | addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
-      (c : Chain (s.addVertex hv) s') : Chain s s'
-
-namespace Chain
-
-/-- The concatenation of a chain from `s` to `s'` and a chain from `s'` to `s''`. -/
-def append {s s' s'' : Stratum t} : Chain s s' → Chain s' s'' → Chain s s''
-  | nil _, c' => c'
-  | merge i h₀ h₁ c, c' => merge i h₀ h₁ (c.append c')
-  | addVertex hv c, c' => addVertex hv (c.append c')
-
-@[simp]
-lemma nil_append {s s' : Stratum t} (c : Chain s s') : (nil s).append c = c := (rfl)
-
-@[simp]
-lemma merge_append {s s' s'' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
-    (c : Chain (s.merge i h₀ h₁) s') (c' : Chain s' s'') :
-    (merge i h₀ h₁ c).append c' = merge i h₀ h₁ (c.append c') := (rfl)
-
-@[simp]
-lemma addVertex_append {s s' s'' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
-    (c : Chain (s.addVertex hv) s') (c' : Chain s' s'') :
-    (addVertex hv c).append c' = addVertex hv (c.append c') := (rfl)
-
-@[simp]
-lemma append_nil {s s' : Stratum t} (c : Chain s s') : c.append (nil s') = c := by
-  induction c with
-  | nil => rfl
-  | merge i h₀ h₁ c ih => rw [merge_append, ih]
-  | addVertex hv c ih => rw [addVertex_append, ih]
-
-lemma append_assoc {s₁ s₂ s₃ s₄ : Stratum t} (c₁ : Chain s₁ s₂) (c₂ : Chain s₂ s₃)
-    (c₃ : Chain s₃ s₄) : (c₁.append c₂).append c₃ = c₁.append (c₂.append c₃) := by
-  induction c₁ with
-  | nil => rfl
-  | merge i h₀ h₁ c ih => simp only [merge_append, ih]
-  | addVertex hv c ih => simp only [addVertex_append, ih]
-
-/-- A chain goes up in the order on strata. -/
-lemma le {s s' : Stratum t} (c : Chain s s') : s ≤ s' := by
-  induction c with
-  | nil => exact le_rfl
-  | merge i h₀ h₁ _ ih => exact (le_merge _ i h₀ h₁).trans ih
-  | addVertex hv _ ih => exact (le_addVertex _ hv).trans ih
-
-end Chain
-
-/-- There is a chain of merges and added vertices from `s` to `s'` exactly when `s ≤ s'`. -/
-theorem nonempty_chain_iff_le {s s' : Stratum t} : Nonempty (Chain s s') ↔ s ≤ s' := by
-  refine ⟨fun ⟨c⟩ ↦ c.le, fun h ↦ ?_⟩
-  rw [le_def] at h
-  induction h using Relation.ReflTransGen.head_induction_on with
-  | refl => exact ⟨.nil _⟩
-  | head hstep _ ih =>
-    obtain ⟨c⟩ := ih
-    cases hstep with
-    | merge i h₀ h₁ => exact ⟨.merge i h₀ h₁ c⟩
-    | addVertex hv => exact ⟨.addVertex hv c⟩
-
-end Stratum
-
-namespace FlowModule
-
-variable (W : FlowModule P C) {t : Triple P}
+/-! ### Maps along chains of steps -/
 
 open Stratum
 
