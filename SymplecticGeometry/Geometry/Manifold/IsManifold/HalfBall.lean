@@ -213,7 +213,8 @@ theorem halfBallKerChart_source :
   unfold halfBallKerChart
   exact (subtypeCoord_source ..).trans (by rw [trans_ofSet_ball_source])
 
-/-- The target of `φ.halfBallKerChart` is the ball of `ker f` of radius `r` about `c`. -/
+/-- The target of `φ.halfBallKerChart` is the set of points of `ker f` at distance less than `r`
+from `c`. -/
 @[simp]
 theorem halfBallKerChart_target :
     (φ.halfBallKerChart hcφ hN x v hv).target = Subtype.val ⁻¹' ball (c : E) r := by
