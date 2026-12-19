@@ -349,7 +349,6 @@ lemma mapBifunctorMappingCone₁Iso_hom_associator :
   rw [reassoc_of% hK, reassoc_of% hL, associator_naturality_left_assoc,
     associator_naturality_left_assoc, whisker_exchange_assoc, whisker_exchange_assoc]
 
-
 /-- Associativity of products into mapping cones. Let `φᵢ : Kᵢ ⟶ Lᵢ` for `i = 1, …, 4` and
 `f : M ⊗ N ⟶ M'`. Suppose given three maps of mapping cones, induced by commutative squares:
 `(a₁, b₁)` from `φ₁ ▷ M` to `φ₂`, `(a₂, b₂)` from `φ₂ ▷ N` to `φ₃` and `(a₃, b₃)` from `φ₃` to

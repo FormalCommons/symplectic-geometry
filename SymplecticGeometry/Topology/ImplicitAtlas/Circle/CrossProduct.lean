@@ -70,7 +70,7 @@ degrees with no sign, and the cross product with the chains of the product pair.
 the cone this is the associativity of the shuffle map with topological pairs,
 `TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit`, moved along the Borel
 homeomorphisms (`circleChains.totalShuffle_assoc`, `circleChains.baseShuffle_assoc`) and read in
-cochain degrees through `ChainComplex.extendTensorObjExtendZeroIso_associativity`
+cochain degrees by `ChainComplex.extendCross_assoc`
 (`circleChains.totalCross_assoc`, `circleChains.baseCross_assoc`); the cones are then put together
 by `CochainComplex.mapBifunctorMappingCone₁Iso_hom_map_associativity`. No sign appears: the
 Koszul signs $(-1)^q$ and $(-1)^r$ of the two cross products on $C_q(Q) \otimes C_r(Q')$ multiply to
@@ -692,32 +692,49 @@ lemma baseShuffle_assoc :
 
 /-- The cross product $C(Z, Z') \otimes C(W, W') \to C(Z \times W, Z' \times W \cup Z \times W')$
 of the chains of `circleChains.chainsFunctorZero` for pairs `Q` and `Q'`: the shuffle map
-`TopPair.singularChainComplexFunctorShuffle` with the coefficients `R ⊗ R ≅ R`, through
-`ChainComplex.extendZeroTensorObjExtendIso`. On the summand $C_p(Z, Z') \otimes C_q(W, W')$ it is
-the shuffle map, with no sign
-(`ChainComplex.ιTensorObj_extendZeroTensorObjExtendIso_hom_f`). -/
+`TopPair.singularChainComplexFunctorShuffle` with the coefficients `R ⊗ R ≅ R`, read in cochain
+degrees by `ChainComplex.extendZeroCross 0`. On the summand $C_p(Z, Z') \otimes C_q(W, W')$ it is
+the shuffle map, with no sign (`ChainComplex.ιTensorObj_extendZeroCross_f`). -/
 def chainsZeroCross :
     (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⊗
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ⟶
       (chainsFunctorZero (ModuleCat.{u} R)).obj
         (ModuleCat.of R R, TopPair.ofSubset (Q.prodSubspace Q')) :=
-  (ChainComplex.extendZeroTensorObjExtendIso 0 _ _).hom ≫
-    extendMap (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R) Q
-      Q' (λ_ (ModuleCat.of R R)).hom) _
+  ChainComplex.extendZeroCross 0 (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R)
+    (ModuleCat.of R R) Q Q' (λ_ (ModuleCat.of R R)).hom)
 
 lemma chainsZeroCross_def :
     chainsZeroCross R Q Q' =
-      (ChainComplex.extendZeroTensorObjExtendIso 0 _ _).hom ≫
-        extendMap (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R)
-          Q Q' (λ_ (ModuleCat.of R R)).hom) _ :=
+      ChainComplex.extendZeroCross 0 (TopPair.singularChainComplexFunctorShuffle
+        (ModuleCat.of R R) (ModuleCat.of R R) Q Q' (λ_ (ModuleCat.of R R)).hom) :=
   (rfl)
+
+/-- `circleChains.chainsZeroCross` is natural in the two pairs. -/
+@[reassoc]
+lemma chainsZeroCross_naturality {Q₁ Q₂ Q₁' Q₂' : TopPair.{u}} (f : Q₁ ⟶ Q₂) (g : Q₁' ⟶ Q₂') :
+    ((chainsFunctorZero (ModuleCat.{u} R)).map
+        ((𝟙 _, f) : (ModuleCat.of R R, Q₁) ⟶ (ModuleCat.of R R, Q₂)) ⊗ₘ
+        (chainsFunctorZero (ModuleCat.{u} R)).map
+          ((𝟙 _, g) : (ModuleCat.of R R, Q₁') ⟶ (ModuleCat.of R R, Q₂'))) ≫
+      chainsZeroCross R Q₂ Q₂' =
+    chainsZeroCross R Q₁ Q₁' ≫ (chainsFunctorZero (ModuleCat.{u} R)).map
+      ((𝟙 _, TopPair.ofSubsetMap (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst g)
+          (TopCat.mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_range_map f)
+            (TopPair.mapsTo_range_map g))) :
+        (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
+  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
+    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
+    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, chainsZeroCross_def,
+    chainsZeroCross_def, tensorHom_eq_mapBifunctorMap]
+  exact ChainComplex.extendZeroCross_naturality 0
+    (TopPair.singularChainComplexFunctorShuffle_naturality _ _ _ f g)
 
 /-- The product `circleChains.totalCross` is associative: taking the product with the chains of
 `Q` and then with those of `Q'`, followed by the map that `CirclePair.prodAssoc` induces, is the
 associator followed by `circleChains.chainsZeroCross` of `Q` and `Q'` and the product with the
-chains of the product pair. It is `circleChains.totalShuffle_assoc` read in cochain degrees
-through `ChainComplex.extendTensorObjExtendZeroIso_associativity`; on the summand
-$C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both sides are $(-1)^{q+r}$ times the shuffle maps. -/
+chains of the product pair. It is `circleChains.totalShuffle_assoc` read in cochain degrees by
+`ChainComplex.extendCross_assoc`; on the summand $C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both
+sides are $(-1)^{q+r}$ times the shuffle maps. -/
 lemma totalCross_assoc :
     totalCross R P Q ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ≫
       totalCross R (prodObj P Q) Q' ≫
@@ -726,43 +743,16 @@ lemma totalCross_assoc :
             (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       totalCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  have hA := ChainComplex.extendTensorObjExtendZeroIso_associativity 1
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-      (forget.obj (total.obj P)))
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q)
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q')
-  have hn₁ := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1 (totalShuffle R P Q)
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q'))
-  have hn₂ := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-      (forget.obj (total.obj P))))
-    (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R) Q
-      Q' (λ_ (ModuleCat.of R R)).hom)
-  have hS := totalShuffle_assoc R P Q Q'
-  rw [whiskerRight_eq_mapBifunctorMap, whiskerLeft_eq_mapBifunctorMap] at hS
-  rw [extendMap_id] at hn₁ hn₂
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def,
-    totalCross_def, totalCross_def, ChainComplex.extendCross_def, ChainComplex.extendCross_def,
-    ChainComplex.extendCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
-  dsimp only [HomologicalComplex.tensorHom] at hn₁ hn₂ hA ⊢
-  simp only [Category.assoc]
-  rw [← tensorHom_id, ← tensorHom_id, ← id_tensorHom, ← id_tensorHom]
-  simp only [tensorHom_eq_mapBifunctorMap]
-  -- `erw`: the identities of the extended complexes are written with `chainsFunctorZero` in the
-  -- goal and with `HomologicalComplex.extend` in `hn₁` and `hn₂`, and the associators with
-  -- `α_` in the goal and `HomologicalComplex.associator` in `hA`.
-  erw [reassoc_of% hn₁]
-  rw [← extendMap_comp_assoc, ← extendMap_comp, Category.assoc, hS, extendMap_comp, extendMap_comp]
-  erw [reassoc_of% hA, ← reassoc_of% hn₂]
-  -- Both sides now agree up to the identification of `α_` with `HomologicalComplex.associator`.
-  rfl
+    totalCross_def, totalCross_def, chainsZeroCross_def]
+  exact ChainComplex.extendCross_assoc _ _ _ _ _ (totalShuffle_assoc R P Q Q')
 
 /-- The product `circleChains.baseCross` is associative: taking the product with the chains of
 `Q` and then with those of `Q'`, followed by the map that `CirclePair.prodAssoc` induces, is the
 associator followed by `circleChains.chainsZeroCross` of `Q` and `Q'` and the product with the
-chains of the product pair. It is `circleChains.baseShuffle_assoc` read in cochain degrees
-through `ChainComplex.extendTensorObjExtendZeroIso_associativity`; on the summand
-$C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both sides are $(-1)^{q+r}$ times the shuffle maps. -/
+chains of the product pair. It is `circleChains.baseShuffle_assoc` read in cochain degrees by
+`ChainComplex.extendCross_assoc`; on the summand $C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both
+sides are $(-1)^{q+r}$ times the shuffle maps. -/
 lemma baseCross_assoc :
     baseCross R P Q ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ≫
       baseCross R (prodObj P Q) Q' ≫
@@ -771,36 +761,9 @@ lemma baseCross_assoc :
             (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       baseCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  have hA := ChainComplex.extendTensorObjExtendZeroIso_associativity 1
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-      (base.obj P))
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q)
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q')
-  have hn₁ := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1 (baseShuffle R P Q)
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q'))
-  have hn₂ := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-      (base.obj P)))
-    (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R) Q
-      Q' (λ_ (ModuleCat.of R R)).hom)
-  have hS := baseShuffle_assoc R P Q Q'
-  rw [whiskerRight_eq_mapBifunctorMap, whiskerLeft_eq_mapBifunctorMap] at hS
-  rw [extendMap_id] at hn₁ hn₂
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def,
-    baseCross_def, baseCross_def, ChainComplex.extendCross_def, ChainComplex.extendCross_def,
-    ChainComplex.extendCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
-  dsimp only [HomologicalComplex.tensorHom] at hn₁ hn₂ hA ⊢
-  simp only [Category.assoc]
-  rw [← tensorHom_id, ← tensorHom_id, ← id_tensorHom, ← id_tensorHom]
-  simp only [tensorHom_eq_mapBifunctorMap]
-  -- `erw`: the identities of the extended complexes are written with `chainsFunctorZero` in the
-  -- goal and with `HomologicalComplex.extend` in `hn₁` and `hn₂`, and the associators with
-  -- `α_` in the goal and `HomologicalComplex.associator` in `hA`.
-  erw [reassoc_of% hn₁]
-  rw [← extendMap_comp_assoc, ← extendMap_comp, Category.assoc, hS, extendMap_comp, extendMap_comp]
-  erw [reassoc_of% hA, ← reassoc_of% hn₂]
-  -- Both sides now agree up to the identification of `α_` with `HomologicalComplex.associator`.
-  rfl
+    baseCross_def, baseCross_def, chainsZeroCross_def]
+  exact ChainComplex.extendCross_assoc _ _ _ _ _ (baseShuffle_assoc R P Q Q')
 
 /-- **Associativity of the cross product**: for a circle pair `P` with pair $(Y, Y')$ and pairs
 `Q`, `Q'` with pairs $(Z, Z')$, $(W, W')$ and the trivial action, taking the cross product with
