@@ -885,7 +885,7 @@ For a smooth manifold `B` with boundary over a model with boundary, a
 smooth vector bundle `V → B` of rank `r` and a smooth section `s` with
 compact zero set `X`:
 
-- `SectionThickeningIndex B V`: triples of an open set, a natural number
+- `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
 - `sectionZeroSetAtlas s hX : TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of
