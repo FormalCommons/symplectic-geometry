@@ -30,13 +30,16 @@ broken trajectory formed by the others.
 The definitions and the proofs follow Tau Ceti's, for the flow of an adapted pseudo-gradient, in
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean` and
 `TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`, with rest points of the flow in place
-of critical points of `f`: `Flow.exists_apply_append_eq_concatLevelRecords`,
-`Flow.chain_append`, `Flow.chain_concatLevelRecords` and
+of critical points of `f`: `Flow.chain_append`, `Flow.chain_concatLevelRecords` and
 `Flow.concatLevelRecords_mem_brokenTrajectoryRecords` adapt
-`TauCeti.IsAdaptedPseudoGradient.exists_flow_append_eq_concatLevelRecords`,
 `TauCeti.IsAdaptedPseudoGradient.chain_append`,
 `TauCeti.IsAdaptedPseudoGradient.chain_concatLevelRecords` and
-`TauCeti.IsAdaptedPseudoGradient.concatLevelRecords_mem`, and the spaces, their concatenation
+`TauCeti.IsAdaptedPseudoGradient.concatLevelRecords_mem`;
+`Flow.chain_append_of_domRestrict` glues any record whose parts above and below the level of
+`q` lie on the two broken trajectories, by the argument of
+`TauCeti.IsAdaptedPseudoGradient.exists_flow_append_eq_concatLevelRecords`, and
+`Flow.chain_concatLevelRecords` and `Flow.mem_brokenTrajectoryRecords_of_domRestrict` are
+deduced from it. The spaces, their concatenation
 and its lemmas adapt `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace`,
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceConcat` and their lemmas. The boundary
 differs from Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary`, the
@@ -58,6 +61,8 @@ points in place of critical points.
 
 In the namespace `Flow`:
 
+* `chain_append_of_domRestrict`: a record whose parts above and below `f q` lie on broken
+  trajectories that meet at `q` lies on the glued broken trajectory.
 * `chain_concatLevelRecords`, `concatLevelRecords_mem_brokenTrajectoryRecords`: the
   concatenation of records of broken trajectories records the glued broken trajectory.
 * `mem_brokenTrajectoryRecords_of_domRestrict`: gluing at a rest point `q`, for a record whose
@@ -127,17 +132,6 @@ section Concat
 variable {p q r : M} {c : ι → ℝ} (hq : ∀ i, c i ≠ f q) {w₁ : c ⁻¹' Ioo (f q) (f p) → M}
   {w₂ : c ⁻¹' Ioo (f r) (f q) → M}
 
-/-- **The concatenation of records lies on the glued broken trajectory.** If the points of `w₁`
-lie on the orbits of the points `z₁ j` and those of `w₂` on the orbits of the points `z₂ j`, the
-points of their concatenation at `q` lie on the orbits of the points `Fin.append z₁ z₂ j`. -/
-theorem exists_apply_append_eq_concatLevelRecords {k₁ k₂ : ℕ} {z₁ : Fin k₁ → M} {z₂ : Fin k₂ → M}
-    (h₁ : ∀ i, ∃ j t, φ t (z₁ j) = w₁ i) (h₂ : ∀ i, ∃ j t, φ t (z₂ j) = w₂ i)
-    (i : c ⁻¹' Ioo (f r) (f p)) :
-    ∃ j t, φ t (Fin.append z₁ z₂ j) = concatLevelRecords c hq w₁ w₂ i :=
-  concatLevelRecords_induction (P := fun _ m ↦ ∃ j t, φ t (Fin.append z₁ z₂ j) = m) hq w₁ w₂
-    (fun i ↦ (h₁ i).elim fun j h ↦ ⟨Fin.castAdd k₂ j, by rwa [Fin.append_left]⟩)
-    (fun i ↦ (h₂ i).elim fun j h ↦ ⟨Fin.natAdd k₁ j, by rwa [Fin.append_right]⟩) i
-
 /-- **Two chains of rest points joined by trajectories, put end to end, form such a chain.** If
 the chain `x₁` is joined by the orbits of the points `z₁ j`, the chain `x₂` by the orbits of the
 points `z₂ j`, and `x₁` ends where `x₂` starts, then the chain `Fin.append (Fin.init x₁) x₂`
@@ -167,6 +161,43 @@ theorem chain_append {k₁ : ℕ} {x₁ : Fin (k₁ + 1) → M}
   · exact h ▸ hxc₁ l₁
   · exact h ▸ hxc₂ l₂
 
+include hq in
+/-- **Gluing two broken trajectories along a record.** Let no level of `c` be `f q`. If the
+points of `w` on the levels above `f q` are recorded along the chain `x₁` of rest points from `p`
+to `q`, joined by the orbits of the points `z₁ j`, and those on the levels below `f q` along the
+chain `x₂` from `q` to `r`, joined by the orbits of the points `z₂ j`, then `w` is recorded
+along the chain `Fin.append (Fin.init x₁) x₂` from `p` to `r`, joined by the orbits of the
+points `Fin.append z₁ z₂ j`. -/
+theorem chain_append_of_domRestrict {w : ι → M} {k₁ : ℕ} {x₁ : Fin (k₁ + 1) → M}
+    {z₁ : Fin k₁ → M} (hx0₁ : x₁ 0 = p) (hxk₁ : x₁ (Fin.last k₁) = q)
+    (hxc₁ : ∀ j t, φ t (x₁ j) = x₁ j) (hxne₁ : ∀ j : Fin k₁, x₁ j.castSucc ≠ x₁ j.succ)
+    (hz₁ : ∀ j : Fin k₁, z₁ j ∈ φ.unstableSet (x₁ j.castSucc) ∩ φ.stableSet (x₁ j.succ))
+    (hw₁ : ∀ i : c ⁻¹' Ioi (f q), f (w i) = c i ∧ ∃ j t, φ t (z₁ j) = w i)
+    {k₂ : ℕ} {x₂ : Fin (k₂ + 1) → M} {z₂ : Fin k₂ → M} (hx0₂ : x₂ 0 = q)
+    (hxk₂ : x₂ (Fin.last k₂) = r) (hxc₂ : ∀ j t, φ t (x₂ j) = x₂ j)
+    (hxne₂ : ∀ j : Fin k₂, x₂ j.castSucc ≠ x₂ j.succ)
+    (hz₂ : ∀ j : Fin k₂, z₂ j ∈ φ.unstableSet (x₂ j.castSucc) ∩ φ.stableSet (x₂ j.succ))
+    (hw₂ : ∀ i : c ⁻¹' Iio (f q), f (w i) = c i ∧ ∃ j t, φ t (z₂ j) = w i) :
+    Fin.append (Fin.init x₁) x₂ (0 : Fin (k₁ + k₂ + 1)) = p ∧
+      Fin.append (Fin.init x₁) x₂ (Fin.last (k₁ + k₂)) = r ∧
+      (∀ (j : Fin (k₁ + k₂ + 1)) t,
+        φ t (Fin.append (Fin.init x₁) x₂ j) = Fin.append (Fin.init x₁) x₂ j) ∧
+      (∀ j : Fin (k₁ + k₂),
+        Fin.append (Fin.init x₁) x₂ j.castSucc ≠ Fin.append (Fin.init x₁) x₂ j.succ) ∧
+      (∀ j : Fin (k₁ + k₂), Fin.append z₁ z₂ j ∈
+        φ.unstableSet (Fin.append (Fin.init x₁) x₂ j.castSucc) ∩
+          φ.stableSet (Fin.append (Fin.init x₁) x₂ j.succ)) ∧
+      ∀ i, f (w i) = c i ∧ ∃ j t, φ t (Fin.append z₁ z₂ j) = w i := by
+  -- The broken trajectory runs through the first one up to `q`, and then through the second one.
+  obtain ⟨h0, hxc, hxne, hz⟩ :=
+    chain_append (hxk₁.trans hx0₂.symm) hxc₁ hxne₁ hz₁ hxc₂ hxne₂ hz₂
+  refine ⟨h0.trans hx0₁, Fin.append_init_last.trans hxk₂, hxc, hxne, hz, fun i ↦ ?_⟩
+  rcases (hq i).lt_or_gt with h | h
+  · obtain ⟨hwc, j, t, ht⟩ := hw₂ ⟨i, h⟩
+    exact ⟨hwc, Fin.natAdd k₁ j, t, by rwa [Fin.append_right]⟩
+  · obtain ⟨hwc, j, t, ht⟩ := hw₁ ⟨i, h⟩
+    exact ⟨hwc, Fin.castAdd k₂ j, t, by rwa [Fin.append_left]⟩
+
 /-- **The glued chain of two broken trajectories records their concatenation.** If `w₁` is
 recorded along the chain `x₁` of rest points from `p` to `q`, joined by the orbits of the points
 `z₁ j`, and `w₂` along the chain `x₂` from `q` to `r`, joined by the orbits of the points `z₂ j`,
@@ -194,13 +225,12 @@ theorem chain_concatLevelRecords {k₁ : ℕ} {x₁ : Fin (k₁ + 1) → M} {z�
           φ.stableSet (Fin.append (Fin.init x₁) x₂ j.succ)) ∧
       ∀ i, f (concatLevelRecords c hq w₁ w₂ i) = c i ∧
         ∃ j t, φ t (Fin.append z₁ z₂ j) = concatLevelRecords c hq w₁ w₂ i := by
-  -- The broken trajectory runs through the first one up to `q`, and then through the second one.
-  obtain ⟨h0, hxc, hxne, hz⟩ :=
-    chain_append (hxk₁.trans hx0₂.symm) hxc₁ hxne₁ hz₁ hxc₂ hxne₂ hz₂
-  exact ⟨h0.trans hx0₁, Fin.append_init_last.trans hxk₂, hxc, hxne, hz,
-    fun i ↦ ⟨concatLevelRecords_induction (P := fun i m ↦ f m = c i) hq w₁ w₂
-      (fun i ↦ (hw₁ i).1) (fun i ↦ (hw₂ i).1) i,
-      exists_apply_append_eq_concatLevelRecords hq (fun i ↦ (hw₁ i).2) (fun i ↦ (hw₂ i).2) i⟩⟩
+  refine chain_append_of_domRestrict (c := (c ⁻¹' Ioo (f r) (f p)).domRestrict c)
+    (fun i ↦ hq i) hx0₁ hxk₁ hxc₁ hxne₁ hz₁ (fun i ↦ ?_) hx0₂ hxk₂ hxc₂ hxne₂ hz₂ fun i ↦ ?_
+  · rw [concatLevelRecords_of_lt hq w₁ w₂ i.property]
+    exact hw₁ _
+  · rw [concatLevelRecords_of_gt hq w₁ w₂ i.property]
+    exact hw₂ _
 
 /-- **The concatenation of records of broken trajectories records a broken trajectory**, through
 the two chains of rest points put end to end. -/
@@ -227,15 +257,8 @@ theorem mem_brokenTrajectoryRecords_of_domRestrict {w : ι → M}
     w ∈ φ.brokenTrajectoryRecords f p r c := by
   obtain ⟨k₁, x₁, z₁, hx0₁, hxk₁, hxc₁, hxne₁, hz₁, hrec₁⟩ := mem_brokenTrajectoryRecords.1 h₁
   obtain ⟨k₂, x₂, z₂, hx0₂, hxk₂, hxc₂, hxne₂, hz₂, hrec₂⟩ := mem_brokenTrajectoryRecords.1 h₂
-  obtain ⟨h0, hxc, hxne, hz⟩ :=
-    chain_append (hxk₁.trans hx0₂.symm) hxc₁ hxne₁ hz₁ hxc₂ hxne₂ hz₂
-  refine mem_brokenTrajectoryRecords.2 ⟨k₁ + k₂, _, _, h0.trans hx0₁,
-    Fin.append_init_last.trans hxk₂, hxc, hxne, hz, fun i ↦ ?_⟩
-  rcases (hq i).lt_or_gt with h | h
-  · obtain ⟨hwc, j, t, ht⟩ := hrec₂ ⟨i, h⟩
-    exact ⟨hwc, Fin.natAdd k₁ j, t, by rwa [Fin.append_right]⟩
-  · obtain ⟨hwc, j, t, ht⟩ := hrec₁ ⟨i, h⟩
-    exact ⟨hwc, Fin.castAdd k₂ j, t, by rwa [Fin.append_left]⟩
+  exact mem_brokenTrajectoryRecords.2 ⟨k₁ + k₂, _, _, chain_append_of_domRestrict hq hx0₁ hxk₁
+    hxc₁ hxne₁ hz₁ hrec₁ hx0₂ hxk₂ hxc₂ hxne₂ hz₂ hrec₂⟩
 
 end Concat
 
@@ -310,11 +333,9 @@ theorem mem_brokenTrajectorySpaceBoundary_of_notMem_trajectoryRecords
       φ.trajectoryRecords f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c)) :
     w ∈ φ.brokenTrajectorySpaceBoundary f c x y := by
   obtain ⟨hxy, hw'⟩ := w.property
-  obtain ⟨k, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw'
-  obtain _ | _ | k := k
-  · exact absurd (hx0.symm.trans hxk) hxy
-  · exact absurd (mem_trajectoryRecords_of_chain_one hx0 hxk hz hrec) hw
-  · exact ⟨k + 2, by omega, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩
+  obtain ⟨k, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩ :=
+    (mem_trajectoryRecords_or_exists_chain hxy hw').resolve_left hw
+  exact ⟨k + 2, by omega, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩
 
 variable [T1Space M] (hf : Continuous f) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
   (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y)

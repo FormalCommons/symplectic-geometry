@@ -46,6 +46,8 @@ pairs.
 * `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
   subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
   two iterated products of three pairs.
+* `TopCat.mapsTo_associator_hom_preimage_union`: hence the associator is a map of pairs from
+  the first of these iterated products to the second.
 
 ## References
 
@@ -282,6 +284,16 @@ lemma preimage_associator_hom_preimage_union (X Y Z : TopCat.{w}) (A : Set X) (B
       fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D := by
   ext ⟨⟨x, y⟩, z⟩
   exact or_assoc.symm
+
+/-- The associator `(X × Y) × Z ≅ X × (Y × Z)` carries the subspace
+`((A × Y ∪ X × B) × Z) ∪ (X × Y) × D` of the product of three pairs to
+`A × (Y × Z) ∪ X × (B × Z ∪ Y × D)`. -/
+theorem mapsTo_associator_hom_preimage_union (X Y Z : TopCat.{w}) (A : Set X) (B : Set Y)
+    (D : Set Z) :
+    Set.MapsTo (α_ X Y Z).hom
+      (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)
+      (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) :=
+  Set.mapsTo_iff_subset_preimage.2 (preimage_associator_hom_preimage_union X Y Z A B D).ge
 
 end TopCat
 
