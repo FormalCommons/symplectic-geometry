@@ -262,6 +262,11 @@ theorem isStable_reindex_equiv_iff [Fintype L] [Fintype L'] (e : L' ≃ L) :
   exact forall_congr' fun v ↦ iff_of_eq
     (congrArg (2 < Set.encard ·) (Marking.specialPoints_reindex C.marking e v))
 
+/-- **Relabelling the marks along a surjective embedding keeps stability.** -/
+theorem isStable_reindex_iff_of_surjective [Fintype L] [Fintype L'] (he : Function.Surjective e) :
+    (C.reindex e).IsStable ↔ C.IsStable :=
+  isStable_reindex_equiv_iff C (e.equivOfSurjective he)
+
 /-! ### Contracting a tail -/
 
 section ContractTail
@@ -522,6 +527,24 @@ theorem exists_tail_or_bridge_of_not_isStable [Fintype L] (hL : 3 ≤ Fintype.ca
   · exact ((isRationalTail_dualGraph_and_numMarkings_le_one_iff _ _).mp (not_not.mp ht)).2
   · exact ((isRationalBridge_dualGraph_and_forall_marking_ne_iff _ _).mp (not_not.mp hb)).2
 
+variable {C}
+
+/-- **A stable tree of spheres has no tail to contract**: no component is a tail carrying at most
+one mark. Contracting one would be a stabilization step of the dual graph, which a stable graph
+does not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). -/
+theorem IsStable.not_isContractibleTail [Fintype L] (hC : C.IsStable) (v : C.V) :
+    ¬ C.marking.IsContractibleTail v := fun h ↦
+  ((isStable_def C).1 hC).not_stabilizationStep
+    (stabilizationStep_dualGraph_contractTail (fun _ ↦ 0) C.marking h rfl)
+
+/-- **A stable tree of spheres has no bridge to contract**: no component is a bridge carrying no
+mark. Contracting one would be a stabilization step of the dual graph, which a stable graph does
+not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). -/
+theorem IsStable.not_isUnmarkedBridge [Fintype L] (hC : C.IsStable) (v : C.V) :
+    ¬ C.marking.IsUnmarkedBridge v := fun h ↦
+  ((isStable_def C).1 hC).not_stabilizationStep
+    (stabilizationStep_dualGraph_contractBridge (fun _ ↦ 0) C.marking h rfl)
+
 end TailBridge
 
 /-! ### Stabilization and forgetting marks -/
@@ -660,6 +683,24 @@ theorem isStable_stabilize [Fintype L] (hL : 3 ≤ Fintype.card L) (C : TreeCurv
     C.stabilize.IsStable := by
   rw [stabilize_def]
   exact isStable_stabilizeAux hL _ C le_rfl
+
+/-- **The stabilization takes no step on a stable tree**: for a stable tree of spheres `C`, any
+number of steps of the stabilization give `C` itself, with the identity map of glued curves. -/
+theorem stabilizeAux_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable) (n : ℕ) :
+    stabilizeAux n C = ⟨C, id⟩ := by
+  cases n with
+  | zero => rw [stabilizeAux]
+  | succ n =>
+    rw [stabilizeAux]
+    split_ifs with ht hb
+    · exact absurd ht.choose_spec (hC.not_isContractibleTail _)
+    · exact absurd hb.choose_spec (hC.not_isUnmarkedBridge _)
+    · rfl
+
+/-- **The stabilization of a stable tree is the tree itself.** -/
+theorem stabilize_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable) :
+    C.stabilize = C := by
+  rw [stabilize_def, stabilizeAux_of_isStable hC]
 
 /-- **The stabilization keeps the cross ratios.** -/
 @[simp]
@@ -862,44 +903,11 @@ theorem eq_of_contraction_mk_eq {v v' : C.V} {w : (C.forget e).V}
 
 end Components
 
-/-! ### Stabilizing a stable tree -/
+/-! ### Forgetting no mark of a stable tree -/
 
 section Stable
 
 variable {C}
-
-/-- **A stable tree of spheres has no tail to contract**: no component is a tail carrying at most
-one mark. Contracting one would be a stabilization step of the dual graph, which a stable graph
-does not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). -/
-theorem IsStable.not_isContractibleTail [Fintype L] (hC : C.IsStable) (v : C.V) :
-    ¬ C.marking.IsContractibleTail v := fun h ↦
-  ((isStable_def C).1 hC).not_stabilizationStep
-    (stabilizationStep_dualGraph_contractTail (fun _ ↦ 0) C.marking h rfl)
-
-/-- **A stable tree of spheres has no bridge to contract**: no component is a bridge carrying no
-mark. Contracting one would be a stabilization step of the dual graph, which a stable graph does
-not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). -/
-theorem IsStable.not_isUnmarkedBridge [Fintype L] (hC : C.IsStable) (v : C.V) :
-    ¬ C.marking.IsUnmarkedBridge v := fun h ↦
-  ((isStable_def C).1 hC).not_stabilizationStep
-    (stabilizationStep_dualGraph_contractBridge (fun _ ↦ 0) C.marking h rfl)
-
-/-- **The stabilization takes no step on a stable tree**: for a stable tree of spheres `C`, any
-number of steps of the stabilization give `C` itself, with the identity map of glued curves. -/
-theorem stabilizeAux_of_isStable [Fintype L] (hC : C.IsStable) (n : ℕ) :
-    stabilizeAux n C = ⟨C, id⟩ := by
-  cases n with
-  | zero => rw [stabilizeAux]
-  | succ n =>
-    rw [stabilizeAux]
-    split_ifs with ht hb
-    · exact absurd ht.choose_spec (hC.not_isContractibleTail _)
-    · exact absurd hb.choose_spec (hC.not_isUnmarkedBridge _)
-    · rfl
-
-/-- **The stabilization of a stable tree is the tree itself.** -/
-theorem stabilize_of_isStable [Fintype L] (hC : C.IsStable) : C.stabilize = C := by
-  rw [stabilize_def, stabilizeAux_of_isStable hC]
 
 /-- A map of glued curves out of `C` that is the identity of `C` keeps every component in
 coordinates, as itself. -/
@@ -911,22 +919,12 @@ private theorem exists_mk_sigmaMk_of_eq_id
 
 variable [Fintype L]
 
-/-- **Relabelling the marks of a stable tree along a surjective embedding keeps stability.** -/
-theorem isStable_reindex_of_surjective [Fintype L'] (hC : C.IsStable)
-    (he : Function.Surjective e) : (C.reindex e).IsStable := by
-  have h : (Equiv.ofBijective e ⟨e.injective, he⟩).toEmbedding = e := by
-    ext
-    exact Equiv.ofBijective_apply _ _ _
-  rw [← h, isStable_reindex_equiv_iff]
-  exact hC
-
-/-- **Forgetting no mark of a stable tree contracts nothing.** If `C` is stable and the embedding
-of labels `e : L' ↪ L` is surjective, then forgetting marks along `e` only relabels the marks:
-`C.forget e` is `C.reindex e`. -/
+/-- **Forgetting no mark of a stable tree only relabels the marks.** If `C` is stable and the
+embedding of labels `e : L' ↪ L` is surjective, then `C.forget e` is `C.reindex e`. -/
 theorem forget_eq_reindex_of_surjective (hC : C.IsStable) (he : Function.Surjective e) :
     C.forget e = C.reindex e := by
   have := Fintype.ofInjective e e.injective
-  rw [forget_def, stabilize_of_isStable (isStable_reindex_of_surjective e hC he)]
+  rw [forget_def, stabilize_of_isStable ((isStable_reindex_iff_of_surjective C e he).2 hC)]
 
 /-- **Forgetting no mark of a stable tree contracts no component.** If `C` is stable and the
 embedding of labels `e : L' ↪ L` is surjective, then no component of `C` is contracted by
@@ -938,7 +936,7 @@ theorem not_isContractedBy_of_surjective (hC : C.IsStable) (he : Function.Surjec
   -- As in `not_isContractedBy_iff`, `C.forget e` is the first component of the steps of the
   -- stabilization of `C.reindex e` by `forget_def` and `stabilize_def`.
   exact exists_mk_sigmaMk_of_eq_id
-    (stabilizeAux_of_isStable (isStable_reindex_of_surjective e hC he) _) v
+    (stabilizeAux_of_isStable ((isStable_reindex_iff_of_surjective C e he).2 hC) _) v
 
 end Stable
 
