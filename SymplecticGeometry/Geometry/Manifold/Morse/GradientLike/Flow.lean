@@ -45,8 +45,7 @@ point at `-∞`, by the library's `Flow.apply_flow_eq_of_mapClusterPt_atBot_of_a
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Proposition 2.1.6.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Proposition 2.1.6.
 -/
 
 public section
