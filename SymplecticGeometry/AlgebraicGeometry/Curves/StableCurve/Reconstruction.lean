@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
-import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 
 /-!
@@ -47,6 +47,11 @@ when `i` is not among the labels of `q`, and `0`, `1`, `∞` when it is `q 0`, `
 the cross ratio of the four projections onto `v`, so two marks project to the same point of `v`
 exactly when these values agree. Finally, the mark of `i` lies on `v` exactly when no other mark
 projects onto `v` where it does (`TreeCurve.fst_marking_point_eq_iff`).
+
+The proof of `TreeCurve.exists_ne_crosses` adapts that of Tau Ceti's
+`TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree` to the set of components beyond a
+branch: a farthest component of the set has at most one branch
+(`TauCeti.SerreGraph.IsTree.exists_crosses_degree_le_one`), so stability puts two marks on it.
 
 These are the first steps of the reconstruction in McDuff–Salamon, Appendix D. Their cross ratio
 is normalized differently: their `w_{ijkl}` is `OnePoint.crossRatio z_i z_k z_j z_l`, so a
@@ -231,24 +236,8 @@ theorem exists_ne_crosses [Fintype L] (hC : C.IsStable) (e : (serreGraph C.data)
     ∃ i j, i ≠ j ∧ (serreGraph C.data).Crosses ((serreGraph C.data).src e)
       (C.marking.point i).1 e ∧
       (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point j).1 e := by
-  have hpath := C.isTree.nonempty_path
-  obtain ⟨w, hw, g, -, hg⟩ := C.isTree.exists_mem_forall_tgt_notMem
-    (S := {w | (serreGraph C.data).Crosses ((serreGraph C.data).src e) w e})
-    (SerreGraph.not_crosses_self _ e) ⟨_, C.isTree.isAcyclic.crosses_src_tgt e⟩
-  -- Only the branch `g` leaves `w`: another one would lead back towards the source of `e`.
-  have hdeg : (serreGraph C.data).degree w ≤ 1 := by
-    have hd : ∀ d, (serreGraph C.data).src d = w → d = g := fun d hd ↦ by
-      by_contra hdg
-      obtain ⟨hdv, hdS⟩ := hg d hd hdg
-      refine (C.isTree.isAcyclic.crosses_or_crosses hw (hpath _ ((serreGraph C.data).tgt d))).elim
-        hdS fun hc ↦ ?_
-      have h1 : (serreGraph C.data).dist ((serreGraph C.data).tgt d) w ≤ 1 := by
-        simpa [hd] using (serreGraph C.data).dist_src_tgt_le_one ((serreGraph C.data).rev d)
-      refine (hc.isBetween_src.eq_or_eq_of_dist_le_one h1).elim (fun h ↦ hdv h.symm)
-        fun h ↦ ?_
-      exact SerreGraph.not_crosses_self _ e (h ▸ hw)
-    exact SerreGraph.degree_le_one_iff.2 fun d d' h h' ↦ (hd d h).trans (hd d' h').symm
-  -- So `w` carries at least two marks.
+  obtain ⟨w, hw, hdeg⟩ := C.isTree.exists_crosses_degree_le_one e
+  -- `w` has at most one branch, so it carries at least two marks.
   have hmarks : 1 < {l | (C.marking.point l).1 = w}.encard := by
     by_contra hle
     have h := ((C.isStable_iff_forall_two_lt_encard.1 hC w).trans_le
@@ -322,15 +311,8 @@ of `i` lies on the component `v` exactly when the mark of every other label proj
 point other than the projection of the mark of `i`. -/
 theorem fst_marking_point_eq_iff [Fintype L] (hC : C.IsStable) {v : C.V} {i : L} :
     (C.marking.point i).1 = v ↔ ∀ j, j ≠ i → C.pointToward v j ≠ C.pointToward v i := by
-  refine ⟨fun hi j hji h ↦ ?_, fun h ↦ ?_⟩
-  · rw [pointToward_of_fst_eq hi] at h
-    by_cases hj : (C.marking.point j).1 = v
-    · rw [pointToward_of_fst_eq hj] at h
-      exact hji (C.marking.point_injective (Sigma.ext (hj.trans hi.symm) (heq_of_eq h)))
-    · obtain ⟨e, hes, he⟩ := exists_crosses_of_fst_ne hj
-      rw [pointToward_eq_flagPoint hes he] at h
-      exact C.marking.point_notMem_flagPointSet i (flagPointSet_eq_range C.data ▸ ⟨e,
-        Sigma.ext (hes.trans hi.symm) (heq_of_eq h)⟩)
+  refine ⟨fun hi j hji ↦ pointToward_ne_of_isBetween hji
+    (hi ▸ SerreGraph.isBetween_right (C.isTree.nonempty_path _ _)), fun h ↦ ?_⟩
   by_contra hi
   -- Otherwise the mark of `i` lies beyond a branch `e` out of `v`, and so does another mark.
   obtain ⟨e, hes, he⟩ := exists_crosses_of_fst_ne hi
