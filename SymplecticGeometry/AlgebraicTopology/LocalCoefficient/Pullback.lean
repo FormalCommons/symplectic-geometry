@@ -47,12 +47,13 @@ fundamental groupoid, whose type `simp` brings to `L.obj (FundamentalGroupoid.mk
 Their operands have the type `L.obj (FundamentalGroupoid.mk (f x))` of the fibre of `L`, as the
 values of sections of `L` do. They do not apply to variables whose type is the fibre of the
 pullback itself: `pullback` is not reducible, so such a variable does not match an operand of the
-pattern, and `simp` leaves, for instance, `v + w = (v : L.obj _) + (w : L.obj _)` unproved.
+pattern. For such `v w`, an equation between `v + w` and the same sum taken in the fibre
+`L.obj (FundamentalGroupoid.mk (f x))` of `L`, with `v` and `w` read there by `show`, is brought
+by `simp` to `v + w = v + w` and left unproved.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.H, for local coefficient systems.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.H, for local coefficient systems.
 -/
 
 public section
