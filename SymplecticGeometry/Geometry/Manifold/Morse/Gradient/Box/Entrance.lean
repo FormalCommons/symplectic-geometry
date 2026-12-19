@@ -168,16 +168,11 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
   -- By `hL₁A` and `hL₂A`, `L₁` and `L₂` vanish on no nonzero vector of the range of `P` and of
   -- `1 - P` respectively.
-  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 := by
-    have h' := hL₁A v
-    rw [h, inner_zero_left] at h'
-    exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
-      le_antisymm (by nlinarith) (sq_nonneg _)
-  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 := by
-    have h' := hL₂A v
-    rw [h, inner_zero_left] at h'
-    exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
-      le_antisymm (by nlinarith) (sq_nonneg _)
+  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner (w := -L₁ (A (P v))) hc
+      (by rw [inner_neg_right]; linarith [hL₁A v]) h
+  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
   -- The two norms against the norm of `E`.
   obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_norm_apply_le_mul_norm_apply_apply
     (P : E →ₗ[ℝ] E) (by simpa using hL₁)

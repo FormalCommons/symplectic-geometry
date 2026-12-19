@@ -36,6 +36,8 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 
 ## Main results
 
+* `eq_zero_of_mul_norm_sq_le_inner`: a bound `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` with `0 < c` and `u = 0`
+  forces `x = 0`; it turns the definiteness bounds below into injectivity.
 * `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
   form is a Lyapunov bilinear form of `A`.
 * `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le`: the points `z`
@@ -56,6 +58,16 @@ public section
 open Set
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- If `0 < c`, `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` and `u = 0`, then `x = 0`. So a definiteness bound such
+as `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` shows that `L₂` vanishes on no
+nonzero vector of the range of `1 - P`. -/
+theorem eq_zero_of_mul_norm_sq_le_inner {X F : Type*} [NormedAddGroup X] [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] {c : ℝ} {x : X} {u w : F} (hc : 0 < c)
+    (h : c * ‖x‖ ^ 2 ≤ inner ℝ u w) (hu : u = 0) : x = 0 := by
+  rw [hu, inner_zero_left] at h
+  exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
+    le_antisymm (by nlinarith) (sq_nonneg _)
 
 namespace ContinuousLinearMap
 
@@ -188,11 +200,8 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
         StrictAntiOn (fun s ↦ ‖L₁ (P (γ s))‖ ^ 2) (Icc a b)) := by
   -- By `hL₂A`, `L₂` vanishes on no nonzero vector of the range of `1 - P`. So it is bounded
   -- below there, and `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
-  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 := by
-    have h' := hL₂A v
-    rw [h, inner_zero_left] at h'
-    exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
-      le_antisymm (by nlinarith) (sq_nonneg _)
+  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
   obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
     ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
   have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by simpa using hCL v
