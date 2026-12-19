@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import SymplecticGeometry.Order.Interval.Finset.Fin
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -708,6 +709,9 @@ end Flow
 
 section FlowLine
 
+open Filter
+open scoped Topology
+
 variable {n : ℕ}
 
 /-- A **flow line on the simplex**: a curve `ℝ → Fin n → ℝ` that is the flow line
@@ -837,6 +841,145 @@ theorem vadd_through (a : ℝ) (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fi
     a +ᵥ through x hx = through (simplexFlow n a x) (simplexFlow_mem_orderPolytope a hx) :=
   ext fun s ↦ by simp [simplexFlow_simplexFlow s a hx]
 
+/-! #### The end vertices of a flow line -/
+
+/-- Along a flow line, a coordinate is positive at one time exactly when it is positive at time
+`0`. -/
+theorem apply_pos_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : 0 < ℓ s k ↔ 0 < ℓ 0 k := by
+  have h0 := ((mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k).1
+  have h0' := ((mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k).1
+  rw [h0.lt_iff_ne', h0'.lt_iff_ne', ne_eq, ne_eq, ℓ.apply_eq_simplexFlow s,
+    simplexFlow_apply_eq_zero_iff s (ℓ.apply_mem_orderPolytope 0)]
+
+/-- Along a flow line, a coordinate is `1` at one time exactly when it is `1` at time `0`. -/
+theorem apply_eq_one_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : ℓ s k = 1 ↔ ℓ 0 k = 1 := by
+  rw [ℓ.apply_eq_simplexFlow s, simplexFlow_apply_eq_one_iff s (ℓ.apply_mem_orderPolytope 0)]
+
+/-- The **start vertex** of a flow line on the simplex: the number of positive coordinates of its
+points, which does not depend on the point (`val_startVertex`). The line tends to the vertex
+`simplexVertex n ℓ.startVertex` as the time goes to `-∞` (`tendsto_atBot`). -/
+noncomputable def startVertex (ℓ : SimplexFlowLine n) : Fin (n + 1) :=
+  ⟨#{k | 0 < ℓ 0 k}, Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin n))⟩
+
+/-- The **end vertex** of a flow line on the simplex: the number of coordinates of its points
+that are equal to `1`, which does not depend on the point (`val_endVertex`). The line tends to
+the vertex `simplexVertex n ℓ.endVertex` as the time goes to `∞` (`tendsto_atTop`). -/
+noncomputable def endVertex (ℓ : SimplexFlowLine n) : Fin (n + 1) :=
+  ⟨#{k | ℓ 0 k = 1}, Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin n))⟩
+
+/-- The start vertex of a flow line is the number of positive coordinates of any of its
+points. -/
+theorem val_startVertex (ℓ : SimplexFlowLine n) (s : ℝ) :
+    (ℓ.startVertex : ℕ) = #{k | 0 < ℓ s k} := by
+  simp only [apply_pos_iff]
+  rfl
+
+/-- The end vertex of a flow line is the number of coordinates equal to `1` of any of its
+points. -/
+theorem val_endVertex (ℓ : SimplexFlowLine n) (s : ℝ) :
+    (ℓ.endVertex : ℕ) = #{k | ℓ s k = 1} := by
+  simp only [apply_eq_one_iff]
+  rfl
+
+/-- The coordinate `k` of a point of a flow line is positive exactly when the coordinate `k` of
+the start vertex is `1`. -/
+theorem apply_pos_iff_le_startVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
+    0 < ℓ s k ↔ n ≤ ℓ.startVertex + k := by
+  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
+  rw [val_startVertex ℓ s, ← Fin.mem_iff_le_card_add_of_isUpperSet, mem_filter]
+  · simp
+  · intro i j hij hi
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi ⊢
+    exact hi.trans_le (hx.2 hij)
+
+/-- The coordinate `k` of a point of a flow line is `1` exactly when the coordinate `k` of the
+end vertex is `1`. -/
+theorem apply_eq_one_iff_le_endVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
+    ℓ s k = 1 ↔ n ≤ ℓ.endVertex + k := by
+  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
+  rw [val_endVertex ℓ s, ← Fin.mem_iff_le_card_add_of_isUpperSet, mem_filter]
+  · simp
+  · intro i j hij hi
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi ⊢
+    exact le_antisymm (hx.1 j).2 (hi ▸ hx.2 hij)
+
+/-- As the time goes to `-∞`, a flow line tends to the vertex `simplexVertex n ℓ.startVertex`. -/
+theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ atBot (𝓝 (simplexVertex n ℓ.startVertex)) := by
+  refine tendsto_pi_nhds.2 fun k ↦ ?_
+  rw [ℓ.coe_eq_simplexFlow]
+  simp only [simplexFlow_apply, simplexVertex_apply,
+    ← ℓ.apply_pos_iff_le_startVertex_add 0 k]
+  have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k
+  split_ifs with h
+  · exact tendsto_simplexFlowCoord_atBot ⟨h, hk.2⟩
+  · rw [le_antisymm (not_lt.1 h) hk.1]
+    simp
+
+/-- As the time goes to `∞`, a flow line tends to the vertex `simplexVertex n ℓ.endVertex`. -/
+theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ atTop (𝓝 (simplexVertex n ℓ.endVertex)) := by
+  refine tendsto_pi_nhds.2 fun k ↦ ?_
+  rw [ℓ.coe_eq_simplexFlow]
+  simp only [simplexFlow_apply, simplexVertex_apply,
+    ← ℓ.apply_eq_one_iff_le_endVertex_add 0 k]
+  have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)).1 k
+  split_ifs with h
+  · simp [h]
+  · exact tendsto_simplexFlowCoord_atTop ⟨hk.1, lt_of_le_of_ne hk.2 h⟩
+
+/-- A flow line ends at a vertex no larger than the one it starts from. -/
+theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by
+  rw [Fin.le_iff_val_le_val, val_endVertex ℓ 0, val_startVertex ℓ 0]
+  exact card_le_card fun k hk ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
+    exact hk ▸ one_pos
+
+@[simp]
+theorem startVertex_vadd (a : ℝ) (ℓ : SimplexFlowLine n) :
+    (a +ᵥ ℓ).startVertex = ℓ.startVertex :=
+  Fin.ext <| by rw [val_startVertex _ 0, val_startVertex ℓ a, vadd_apply, zero_add]
+
+@[simp]
+theorem endVertex_vadd (a : ℝ) (ℓ : SimplexFlowLine n) :
+    (a +ᵥ ℓ).endVertex = ℓ.endVertex :=
+  Fin.ext <| by rw [val_endVertex _ 0, val_endVertex ℓ a, vadd_apply, zero_add]
+
+/-- The two end vertices of a flow line agree exactly when a point of it, or equivalently each
+point of it, is a vertex of the simplex. -/
+theorem startVertex_eq_endVertex_iff_exists_simplexVertex_eq (ℓ : SimplexFlowLine n) (s : ℝ) :
+    ℓ.startVertex = ℓ.endVertex ↔ ∃ i, simplexVertex n i = ℓ s := by
+  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
+  rw [exists_simplexVertex_eq_iff, Fin.ext_iff]
+  simp only [ℓ.apply_mem_orderPolytope s, true_and]
+  constructor
+  · intro h k
+    by_contra! hk
+    have := (ℓ.apply_pos_iff_le_startVertex_add s k).1 (lt_of_le_of_ne (hx.1 k).1 hk.1.symm)
+    rw [h, ← ℓ.apply_eq_one_iff_le_endVertex_add s k] at this
+    exact hk.2 this
+  · intro h
+    refine Nat.le_antisymm ?_ (Fin.le_iff_val_le_val.1 ℓ.endVertex_le_startVertex)
+    rw [val_endVertex ℓ s, val_startVertex ℓ s]
+    exact card_le_card fun k hk ↦ by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
+      exact (h k).resolve_left hk.ne'
+
+/-- A flow line is constant exactly when its two end vertices agree. -/
+theorem startVertex_eq_endVertex_iff_forall_apply_eq (ℓ : SimplexFlowLine n) :
+    ℓ.startVertex = ℓ.endVertex ↔ ∀ s, ℓ s = ℓ 0 := by
+  constructor
+  · intro h s
+    obtain ⟨i, hi⟩ := (ℓ.startVertex_eq_endVertex_iff_exists_simplexVertex_eq 0).1 h
+    rw [ℓ.apply_eq_simplexFlow, ← hi, simplexFlow_simplexVertex]
+  · intro h
+    have hc : ⇑ℓ = fun _ ↦ ℓ 0 := funext h
+    have hbot := ℓ.tendsto_atBot
+    have htop := ℓ.tendsto_atTop
+    rw [hc] at hbot htop
+    exact simplexVertex_injective n
+      ((tendsto_nhds_unique tendsto_const_nhds hbot).symm.trans
+        (tendsto_nhds_unique tendsto_const_nhds htop))
 end SimplexFlowLine
 
 end FlowLine
