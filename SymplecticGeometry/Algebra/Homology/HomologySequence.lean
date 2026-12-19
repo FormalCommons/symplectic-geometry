@@ -44,10 +44,10 @@ additive functor `F` between abelian categories that preserves homology and a sh
 sequence `S` of complexes whose image under `F` is short exact, the connecting morphism of the
 image, followed by the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` in the
 target degree, is the comparison in the source degree followed by `F` applied to the connecting
-morphism of `S`. The image of `S` is always short exact, since `F` is exact; the proof `hS'` is
-an argument because deriving it with `ShortComplex.ShortExact.map_of_exact` would need instances
-saying that `F.mapHomologicalComplex c` preserves finite limits and colimits, which are not
-available. -/
+morphism of `S`. The image of `S` is always short exact: `hS'` is `hS.map_of_exact _` once
+`Functor.preservesFiniteLimits_of_preservesHomology` and
+`Functor.preservesFiniteColimits_of_preservesHomology` are local instances. It is taken as an
+argument so that the statement needs only `[F.PreservesHomology]`. -/
 @[reassoc]
 theorem δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app :
     hS'.δ i j hij ≫ (F.mapHomologicalComplexCompHomologyFunctorIso c j).hom.app S.X₁ =

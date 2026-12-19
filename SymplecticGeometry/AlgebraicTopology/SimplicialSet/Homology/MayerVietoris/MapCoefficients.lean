@@ -57,8 +57,8 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
 is the one with coefficients `F R`: Mathlib's `SSet.chainComplexFunctorObjCompMapIso` on the
 outer terms, and on the middle one after the biproduct comparison of `F`. Up to these
 identifications this is Tau Ceti's `CategoryTheory.CommSq.shortComplexMapIso`; it is not used
-here because the components of that iso are not visible outside its file, and the lemmas below
-need them. -/
+here because that iso is not exposed and Tau Ceti gives no projection lemmas for it, while the
+lemmas below need its components. -/
 def mayerVietorisShortComplexMapIso :
     (sq.map ((chainComplexFunctor C).obj R)).shortComplex.map (F.mapHomologicalComplex _) ≅
       (sq.map ((chainComplexFunctor D).obj (F.obj R))).shortComplex :=
