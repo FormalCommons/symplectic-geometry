@@ -72,7 +72,7 @@ to `w ↦ s (quadric w) • w`.
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4.
-* J. Milnor, *Morse Theory*, Princeton University Press, 1963.
+* [J. Milnor, *Morse Theory*][Milnor1963], Princeton University Press, 1963.
 -/
 
 public section

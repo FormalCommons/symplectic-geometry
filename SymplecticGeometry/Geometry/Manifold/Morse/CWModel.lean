@@ -25,7 +25,8 @@ structure, is a model. The case split follows Tau Ceti's `TauCeti.FiniteCWType.o
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.5 (the CW model of a manifold from a Morse function).
 -/
 
