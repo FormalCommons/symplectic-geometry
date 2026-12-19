@@ -3528,8 +3528,8 @@ Palais1960.
   (`SymplecticGeometry.IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`,
   `Geometry/Manifold/Morse/Gradient/Transversality.lean`), and that the
   quotient by the flow admits some smooth structure, of dimension
-  `ind a - ind b - 1`, pulled back from the slice at the middle value
-  $(f(a)+f(b))/2$ along a homeomorphism
+  `ind a - ind b - 1`, pulled back from the slice at the value $f(z)$
+  of a point $z$ of some trajectory along a homeomorphism
   (`SymplecticGeometry.IsMorseSmaleGradient.exists_isManifold_orbitQuotient`,
   `Geometry/Manifold/Morse/Gradient/Trajectory.lean`). It does not show
   that this structure does not depend on the level, that is, that the
