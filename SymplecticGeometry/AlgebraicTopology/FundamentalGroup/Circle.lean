@@ -33,8 +33,8 @@ image has degree zero, hence a null-homotopic loop.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Theorem 1.7
-  (`π₁(S¹) ≅ ℤ`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 1.7 (`π₁(S¹) ≅ ℤ`).
 -/
 
 public section

@@ -35,8 +35,9 @@ the exact sequence of that triple identifies with `Hₙ(X (n + 2), X 0)`.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2, Lemma 2.34 and the proof of
-  Theorem 2.35.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2, Lemma 2.34 and the
+  proof of Theorem 2.35.
 * [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], Section 7.
 -/
 

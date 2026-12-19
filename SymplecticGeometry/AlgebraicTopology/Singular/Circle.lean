@@ -71,10 +71,10 @@ remaining basis vector `1`, while Tau Ceti's generator of the equator is `[-b] -
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (local
-  orientations and the generators of the homology of spheres), and Section 2.2 (the
-  Mayer–Vietoris sequence and its connecting morphism, Example 2.46 for spheres) and Section 2.A
-  (`H₁` and loops).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations and
+  the generators of the homology of spheres), and Section 2.2 (the Mayer–Vietoris sequence and its
+  connecting morphism, Example 2.46 for spheres) and Section 2.A (`H₁` and loops).
 -/
 
 public section

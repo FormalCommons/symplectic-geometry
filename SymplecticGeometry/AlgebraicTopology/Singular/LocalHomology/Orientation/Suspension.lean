@@ -46,9 +46,9 @@ isomorphism and the generator of the equator.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 2.2 (Example 2.46: the homology of spheres by the Mayer–Vietoris sequence) and
-  Section 3.3 (local orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (Example 2.46: the
+  homology of spheres by the Mayer–Vietoris sequence) and Section 3.3 (local orientations).
 -/
 
 public section
