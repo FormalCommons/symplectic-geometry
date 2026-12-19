@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
@@ -18,7 +20,8 @@ flag-pair data, when the normalization components are connected.
 
 An isomorphism `e` carries the component `i` onto the component `e.vertexEquiv i`, and its
 restriction is a diffeomorphism `e.componentDiffeomorph i : X i ≃ₘ^n⟮I, I⟯ X' (e.vertexEquiv i)`;
-over `ℂ` with `n = ∞` it is a biholomorphism. The construction follows Tau Ceti's
+over `ℂ` with `n = ∞` it is a biholomorphism. Hence a component and its image have the same
+genus `TauCeti.surfaceGenus`, a homotopy invariant. The construction follows Tau Ceti's
 `Diffeomorph.sigmaFiber`, which restricts a diffeomorphism of disjoint unions that fixes every
 index, with the index moved by `e.vertexEquiv`.
 
@@ -33,6 +36,11 @@ it takes identities, inverses and composites to the same, and on an automorphism
 * `TauCeti.NodalGluing.Iso.componentDiffeomorph`: the restriction of an isomorphism to a component.
 * `TauCeti.NodalGluing.Iso.toSerreGraphIso`: the isomorphism of Serre graphs that an isomorphism of
   nodal curves induces.
+
+## Main results
+
+* `TauCeti.NodalGluing.Iso.surfaceGenus_vertexEquiv`: an isomorphism keeps the genus of each
+  component.
 
 ## References
 
@@ -97,6 +105,15 @@ theorem mk_componentDiffeomorph_symm_apply (e : Iso I n d d') (i : ι)
     (y : X' (e.vertexEquiv i)) :
     (⟨i, (e.componentDiffeomorph i).symm y⟩ : Σ j, X j) = e.symm ⟨e.vertexEquiv i, y⟩ :=
   (e.symm_apply_eq.2 (by rw [← mk_componentDiffeomorph_apply, Diffeomorph.apply_symm_apply])).symm
+
+/-- **An isomorphism keeps the genus of each component.** The component `e.vertexEquiv i` has the
+same genus `TauCeti.surfaceGenus` as the component `i`. -/
+theorem surfaceGenus_vertexEquiv {X : ι → Type} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace H (X i)] [∀ i, ConnectedSpace (X i)] {X' : ι' → Type}
+    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
+    {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'} (e : Iso I n d d') (i : ι) :
+    surfaceGenus (X' (e.vertexEquiv i)) = surfaceGenus (X i) :=
+  (e.componentDiffeomorph i).toHomeomorph.toHomotopyEquiv.surfaceGenus_eq.symm
 
 /-! ### The isomorphism of Serre graphs -/
 
