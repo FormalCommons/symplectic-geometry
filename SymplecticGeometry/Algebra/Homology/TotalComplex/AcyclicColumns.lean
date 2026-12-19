@@ -22,26 +22,27 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   `HomologicalComplex₂.totalFlipIso`, Tau Ceti's `HomologicalComplex₂.quasiIso_total_map_flip_iff`).
 * `HomologicalComplex₂.exactAt_total_of_acyclic_of_lt`: the total complex is exact in every
   degree `n < i₀`; this needs only the columns `i < i₀` to be acyclic.
-* `HomologicalComplex₂.quasiIso_total_map_mkHomToSingle`: if `K.d (i₀ + 1) i₀ = 0`, a
-  quasi-isomorphism from the column `i₀` to a complex `A` defines, by Mathlib's
+* `HomologicalComplex₂.quasiIso_total_map_mkHomToSingle`: a quasi-isomorphism `φ` from the
+  column `i₀` to a complex `A` with `K.d i i₀ ≫ φ = 0` for all `i` defines, by Mathlib's
   `HomologicalComplex.mkHomToSingle`, a map from `K` to the double complex whose only column is
-  `A`, in position `i₀`, and this map induces a quasi-isomorphism of total complexes. For the
-  identity of `K.X i₀` it is the projection of `K` onto its column `i₀`;
-  `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism from the
-  homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
-* `HomologicalComplex₂.quasiIso_total_map_mkHomFromSingle`: dually, if `K.d i₀ (i₀ - 1) = 0`, a
-  quasi-isomorphism from `A` to the column `i₀` defines a map to `K`
-  (`HomologicalComplex.mkHomFromSingle`) which induces a quasi-isomorphism of total complexes. For
-  the identity of `K.X i₀` it is the inclusion of the column;
+  `A`, in position `i₀`, and this map induces a quasi-isomorphism of total complexes. When
+  `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection of `K` onto its column
+  `i₀`; `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
+  from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
+* `HomologicalComplex₂.quasiIso_total_map_mkHomFromSingle`: dually, a quasi-isomorphism `φ`
+  from `A` to the column `i₀` with `φ ≫ K.d i₀ k = 0` for all `k` defines a map to `K`
+  (`HomologicalComplex.mkHomFromSingle`) which induces a quasi-isomorphism of total complexes.
+  When `K.d i₀ (i₀ - 1) = 0`, the identity of `K.X i₀` gives the inclusion of the column;
   `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDFromEqZero` is the resulting isomorphism, which
   sends the class of a cycle of `K.X i₀` in degree `j` to `(-1) ^ (i₀ * j)` times the class of its
   image under `HomologicalComplex₂.ιTotal`
   (`HomologicalComplex₂.homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom`); that image is a
   cycle by `HomologicalComplex₂.iCycles_ιTotal_d_of_d_eq_zero`.
 
-The conditions on the differentials are what `mkHomToSingle` and `mkHomFromSingle` need: the
-projection onto the column `i₀` is a map of double complexes when `K.d (i₀ + 1) i₀ = 0`, and the
-inclusion of that column when `K.d i₀ (i₀ - 1) = 0`.
+The conditions on `φ` are those of `mkHomToSingle` and `mkHomFromSingle`. For the identity of
+`K.X i₀` they follow from `K.d (i₀ + 1) i₀ = 0`, respectively `K.d i₀ (i₀ - 1) = 0`
+(`HomologicalComplex.d_eq_zero_of_d_add_one_eq_zero`,
+`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`).
 
 ## Proof
 
@@ -62,6 +63,27 @@ public section
 
 open CategoryTheory Limits ComplexShape HomologicalComplex
 
+namespace HomologicalComplex
+
+variable {V : Type*} [Category* V] [HasZeroMorphisms V] (K : HomologicalComplex V (down ℕ))
+  (i₀ : ℕ)
+
+/-- If the differential `K.d (i₀ + 1) i₀` of a complex indexed by `down ℕ` vanishes, then so does
+every differential `K.d k i₀`. -/
+lemma d_eq_zero_of_d_add_one_eq_zero (h : K.d (i₀ + 1) i₀ = 0) (k : ℕ) (hk : (down ℕ).Rel k i₀) :
+    K.d k i₀ = 0 := by
+  obtain rfl : i₀ + 1 = k := hk
+  exact h
+
+/-- If the differential `K.d i₀ (i₀ - 1)` of a complex indexed by `down ℕ` vanishes, then so does
+every differential `K.d i₀ k`. -/
+lemma d_eq_zero_of_d_sub_one_eq_zero (h : K.d i₀ (i₀ - 1) = 0) (k : ℕ) (hk : (down ℕ).Rel i₀ k) :
+    K.d i₀ k = 0 := by
+  obtain rfl : k + 1 = i₀ := hk
+  simpa using h
+
+end HomologicalComplex
+
 namespace HomologicalComplex₂
 
 section Preadditive
@@ -78,9 +100,7 @@ lemma iCycles_ιTotal_d_of_d_eq_zero (K : HomologicalComplex₂ C (down ℕ) (do
   have hd₁ : K.d₁ (down ℕ) i₀ j m = 0 := by
     by_cases hr : (down ℕ).Rel i₀ ((down ℕ).next i₀)
     · rw [d₁_eq' _ _ hr]
-      rw [down_Rel] at hr
-      have hk : ∀ k, k + 1 = i₀ → K.d i₀ k = 0 := by rintro k rfl; simpa using h
-      simp [hk _ hr]
+      simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h _ hr]
     · exact d₁_eq_zero _ _ _ _ _ hr
   rw [total_d, Preadditive.comp_add, ι_D₁, ι_D₂, hd₁, zero_add]
   by_cases hj : (down ℕ).Rel j ((down ℕ).next j)
@@ -125,11 +145,12 @@ section ToSingle
 variable (h : K.d (i₀ + 1) i₀ = 0)
 
 include hK in
-/-- If `K.d (i₀ + 1) i₀ = 0` and the columns `i ≠ i₀` of `K` are acyclic, a quasi-isomorphism
-`φ` from the column `i₀` to a complex `A` induces a quasi-isomorphism from the total complex of
-`K` to that of the double complex whose only column is `A`, in position `i₀`. -/
-theorem quasiIso_total_map_mkHomToSingle {A : ChainComplex C ℕ} (φ : K.X i₀ ⟶ A) [QuasiIso φ] :
-    QuasiIso (total.map (mkHomToSingle φ (by rintro _ rfl; simp [h])) (down ℕ)) := by
+/-- If the columns `i ≠ i₀` of `K` are acyclic, a quasi-isomorphism `φ` from the column `i₀` to a
+complex `A` with `K.d i i₀ ≫ φ = 0` for all `i` induces a quasi-isomorphism from the total complex
+of `K` to that of the double complex whose only column is `A`, in position `i₀`. -/
+theorem quasiIso_total_map_mkHomToSingle {A : ChainComplex C ℕ} (φ : K.X i₀ ⟶ A) [QuasiIso φ]
+    (hφ : ∀ i, (down ℕ).Rel i i₀ → K.d i i₀ ≫ φ = 0) :
+    QuasiIso (total.map (mkHomToSingle φ hφ) (down ℕ)) := by
   refine quasiIso_total_map_of_columns _ fun p ↦ ?_
   by_cases hp : p = i₀
   · subst hp
@@ -143,10 +164,12 @@ inverse is induced by the projection of `K` onto its column `i₀`
 (`homologyIsoTotalOfAcyclicOfDToEqZero_inv`). -/
 noncomputable def homologyIsoTotalOfAcyclicOfDToEqZero (j : ℕ) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
-  have := K.quasiIso_total_map_mkHomToSingle i₀ hK h (𝟙 _)
+  have := K.quasiIso_total_map_mkHomToSingle i₀ hK (𝟙 _) fun i hi ↦ by
+    simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
     homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
-    (asIso (homologyMap (total.map (mkHomToSingle (𝟙 _) (by rintro _ rfl; simp [h]))
+    (asIso (homologyMap (total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+      simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi])
       (down ℕ)) (i₀ + j))).symm
 
 /-- The inverse of `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the
@@ -154,7 +177,8 @@ projection of `K` onto its column `i₀`, followed by the identification of the 
 total complex of that one-column double complex with the homology of the column. -/
 lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
     (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
-      homologyMap (total.map (mkHomToSingle (𝟙 _) (by rintro _ rfl; simp [h])) (down ℕ))
+      homologyMap (total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+          simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ))
           (i₀ + j) ≫
         (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).inv ≫
           homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom j := by
@@ -167,13 +191,12 @@ section FromSingle
 variable (h : K.d i₀ (i₀ - 1) = 0)
 
 include hK in
-/-- If `K.d i₀ (i₀ - 1) = 0` and the columns `i ≠ i₀` of `K` are acyclic, a quasi-isomorphism
-`φ` from a complex `A` to the column `i₀` induces a quasi-isomorphism from the total complex of the
-double complex whose only column is `A`, in position `i₀`, to that of `K`. -/
+/-- If the columns `i ≠ i₀` of `K` are acyclic, a quasi-isomorphism `φ` from a complex `A` to the
+column `i₀` with `φ ≫ K.d i₀ k = 0` for all `k` induces a quasi-isomorphism from the total complex
+of the double complex whose only column is `A`, in position `i₀`, to that of `K`. -/
 theorem quasiIso_total_map_mkHomFromSingle {A : ChainComplex C ℕ} (φ : A ⟶ K.X i₀)
-    [QuasiIso φ] :
-    QuasiIso (total.map (mkHomFromSingle φ (by
-      rintro k (rfl : k + 1 = i₀); rw [Nat.add_sub_cancel] at h; simp [h])) (down ℕ)) := by
+    [QuasiIso φ] (hφ : ∀ k, (down ℕ).Rel i₀ k → φ ≫ K.d i₀ k = 0) :
+    QuasiIso (total.map (mkHomFromSingle φ hφ) (down ℕ)) := by
   refine quasiIso_total_map_of_columns _ fun p ↦ ?_
   by_cases hp : p = i₀
   · subst hp
@@ -188,11 +211,12 @@ map that the inclusion of the column `i₀` into `K` induces
 `homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom`). -/
 noncomputable def homologyIsoTotalOfAcyclicOfDFromEqZero (j : ℕ) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
-  have := K.quasiIso_total_map_mkHomFromSingle i₀ hK h (𝟙 _)
+  have := K.quasiIso_total_map_mkHomFromSingle i₀ hK (𝟙 _) fun k hk ↦ by
+    simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h k hk]
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
     homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
-    asIso (homologyMap (total.map (mkHomFromSingle (𝟙 _) (by
-      rintro k (rfl : k + 1 = i₀); rw [Nat.add_sub_cancel] at h; simp [h])) (down ℕ)) (i₀ + j))
+    asIso (homologyMap (total.map (mkHomFromSingle (𝟙 _) fun k hk ↦ by
+      simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h k hk]) (down ℕ)) (i₀ + j))
 
 /-- The isomorphism `homologyIsoTotalOfAcyclicOfDFromEqZero` is the identification of the
 homology of the column `i₀` with that of the total complex of the one-column double complex,
@@ -201,8 +225,8 @@ lemma homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j : ℕ) :
     (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j).hom =
       homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).inv j ≫
         (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).hom ≫
-          homologyMap (total.map (mkHomFromSingle (𝟙 _) (by
-            rintro k (rfl : k + 1 = i₀); rw [Nat.add_sub_cancel] at h; simp [h])) (down ℕ))
+          homologyMap (total.map (mkHomFromSingle (𝟙 _) fun k hk ↦ by
+            simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h k hk]) (down ℕ))
             (i₀ + j) := by
   simp [homologyIsoTotalOfAcyclicOfDFromEqZero]
 
