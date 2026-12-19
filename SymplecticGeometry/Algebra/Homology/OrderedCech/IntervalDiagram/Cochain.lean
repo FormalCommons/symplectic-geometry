@@ -10,11 +10,11 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Homotopy
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
+public import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
-import SymplecticGeometry.Order.Extension.Linear
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
 import TauCeti.Algebra.Homology.Embedding.TruncLE
@@ -64,16 +64,17 @@ rows.
 * `TauCeti.IntervalDiagram.hocolimMap`, `TauCeti.IntervalDiagram.hocolimFunctor`: functoriality.
 * `TauCeti.IntervalDiagram.vertexHocolimι`: the inclusion of `A[m, m]` in the homotopy colimit.
 * `TauCeti.IntervalDiagram.homotopyMapVertexHocolimι`: along an edge `s ≤ t`, the restrictions
-  of `A[s, t]` to its two vertices, followed by the vertex inclusions, are homotopic.
+  of `A[s, t]` to its two vertices, followed by the vertex inclusions, are homotopic. For `s < t`
+  the homotopy is minus the inclusion of the summand of the two-vertex flag `{s, t}`
+  (`TauCeti.IntervalDiagram.homotopyMapVertexHocolimι_hom_of_lt`): on it the differential is the
+  restriction to `t` minus the restriction to `s`, minus the internal differential.
 * `TauCeti.IntervalDiagram.hocolimExtendIso`: the comparison with Tau Ceti's total.
 
 ## Main results
 
 * `TauCeti.IntervalDiagram.hocolimι_d`: the differential on a summand.
-* `TauCeti.IntervalDiagram.homologyMap_map_vertexHocolimι_eq`: hence they agree on cohomology.
-  For `s < t` the homotopy is, up to sign, the inclusion of the summand of the two-vertex flag
-  `{s, t}`: on it the differential is the restriction to `t` minus the restriction to `s`, minus
-  the internal differential.
+* `TauCeti.IntervalDiagram.homologyMap_map_vertexHocolimι_eq`: along an edge `s ≤ t`, the two
+  vertex inclusions, restricted from `A[s, t]`, induce the same maps on cohomology.
 * `TauCeti.IntervalDiagram.hocolimExtendIso_hom_naturality`,
   `TauCeti.IntervalDiagram.hocolimι_hocolimExtendIso_hom_f`,
   `TauCeti.IntervalDiagram.vertexHocolimι_hocolimExtendIso_hom`: the comparison with Tau Ceti's
@@ -500,8 +501,8 @@ private def homotopyMapVertexHocolimιOfLT (A : IntervalDiagram S (CochainComple
 /-- Along an edge `s ≤ t` of `S`, the two vertex inclusions of the homotopy colimit agree up to
 homotopy after restriction from `A[s, t]`: restricting to `A[s, s]` and including by
 `vertexHocolimι s` is homotopic to restricting to `A[t, t]` and including by `vertexHocolimι t`.
-For `s < t` the homotopy is, up to sign, the restriction of `A[s, t]` to the summand of the flag
-`{s, t}` (Pardon, Appendix A.7). -/
+For `s < t` the homotopy is minus the restriction of `A[s, t]` to the summand of the flag
+`{s, t}`, as `homotopyMapVertexHocolimι_hom_of_lt` states (Pardon, Appendix A.7). -/
 def homotopyMapVertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
     (h : s ≤ t) :
     Homotopy (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨le_rfl, h⟩ :
@@ -512,6 +513,19 @@ def homotopyMapVertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) {s
   if hst : s = t then Homotopy.ofEq (by subst hst; rfl)
   else homotopyMapVertexHocolimιOfLT A (h.lt_of_ne hst)
 
+/-- Along an edge `s < t`, the component `A[s, t]^(q + 1) ⟶ (hocolim A)^q` of
+`homotopyMapVertexHocolimι` is minus the restriction of `A[s, t]` to the summand of the two-vertex
+flag `{s, t}`. -/
+lemma homotopyMapVertexHocolimι_hom_of_lt (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
+    (h : s < t) (q : ℤ) :
+    (A.homotopyMapVertexHocolimι h.le).hom (q + 1) q =
+      -((A.map (homOfLE (flagInterval_pair h.le).le).op).f (q + 1) ≫
+        A.hocolimι (IsFlag.pair h.le) (card_pair (strictMono_toLinearExtension h).ne) q (q + 1)
+          rfl) := by
+  rw [homotopyMapVertexHocolimι, dite_eq_right h.ne]
+  dsimp only [homotopyMapVertexHocolimιOfLT]
+  rw [dite_eq_left rfl]
+
 /-- Along an edge `s ≤ t` of `S`, the two vertex inclusions of the homotopy colimit, restricted
 from `A[s, t]`, induce the same maps on cohomology. -/
 lemma homologyMap_map_vertexHocolimι_eq (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
@@ -521,6 +535,7 @@ lemma homologyMap_map_vertexHocolimι_eq (A : IntervalDiagram S (CochainComplex 
       HomologicalComplex.homologyMap (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨h, le_rfl⟩ :
         NonemptyInterval.pure t ≤ ⟨(s, t), h⟩)).op ≫ A.vertexHocolimι t) n :=
   (A.homotopyMapVertexHocolimι h).homologyMap_eq n
+
 end Vertex
 
 section Extend
