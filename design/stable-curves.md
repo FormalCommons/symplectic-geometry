@@ -333,8 +333,8 @@ maps and `NodalGluing`. It uses no other part.
   $x^\pm$ and the points $P$, is a `TreeCurve (Fin 2 ⊕ Fin r)`, and its
   graph lies in `Moduli (Option (Fin 2 ⊕ Fin r))` times the target through
   `fiberHomeomorph`.
-- *Gromov–Witten atlas*: in genus zero, `TreeCurve`; in higher genus, Tau
-  Ceti's nodal curves as decision 8 says, and nothing of this part.
+- *Gromov–Witten atlas*: nothing of this part; it uses Tau Ceti's nodal
+  curves in every genus, as decision 8 says.
 
 ## Building issues
 
