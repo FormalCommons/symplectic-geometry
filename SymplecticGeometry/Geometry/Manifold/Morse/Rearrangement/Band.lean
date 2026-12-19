@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Closure
 public import TauCeti.Geometry.Manifold.RegularValue
+import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Shift
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import TauCeti.Data.Set.Card
@@ -493,6 +495,105 @@ theorem exists_contMDiffOn_mvfderiv_eq_zero_separating (hf : IsMorse 𝓘(ℝ, E
       (hUP.mem_nhdsSet.2 fun x hx ↦ ⟨hKNP hx, disjoint_left.1 hSP hx⟩) hμP
   · exact Filter.eventually_of_mem
       (hUQ.mem_nhdsSet.2 fun x hx ↦ ⟨hKNQ hx, disjoint_left.1 hSQ hx⟩) hμQ
+
+
+/-- **Milnor's rearrangement of critical levels in a band.** Let `f` be a Morse function with an
+adapted pseudo-gradient `X`, let `a < b` be regular values of `f`, and split the critical points in
+the open band `f⁻¹(a, b)` into two sets `P` and `Q` such that no trajectory runs between a point of
+`P` and a point of `Q`, in either direction. Given reals `s` and `t` that keep the values
+`f p + s`, `p ∈ P`, and `f q + t`, `q ∈ Q`, inside `(a, b)`, there is a smooth `g : M → ℝ` equal
+to `f` on a neighbourhood of the complement of the open band, equal to `f + s` near each point of
+`P` and to `f + t` near each point of `Q`, and strictly decreasing along `X` wherever `df ≠ 0`.
+
+The function is `g = G (f, μ)` for the function `μ` of
+`TauCeti.IsAdaptedPseudoGradient.exists_contMDiffOn_mvfderiv_eq_zero_separating` and
+`G (y, m) = y + (1 - m) φ y + m ψ y`, where `y ↦ y + φ y` and `y ↦ y + ψ y` have positive
+derivative and translate the values of `f` on `P` by `s` and on `Q` by `t`. Milnor (§4) proves
+this for a cobordism with one critical point in each of `P` and `Q`; here the setting is a band of
+a closed manifold with two finite sets of critical points. -/
+theorem exists_contMDiff_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q)
+    (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hQ : Q ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
+    (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) {s t : ℝ}
+    (hs : ∀ p ∈ P, f p + s ∈ Ioo a b) (ht : ∀ q ∈ Q, f q + t ∈ Ioo a b) :
+    ∃ g : M → ℝ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g ∧ (∀ᶠ x in 𝓝ˢ (f ⁻¹' (Ioo a b)ᶜ), g x = f x) ∧
+      (∀ p ∈ P, g =ᶠ[𝓝 p] fun x ↦ f x + s) ∧ (∀ q ∈ Q, g =ᶠ[𝓝 q] fun x ↦ f x + t) ∧
+      ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0 := by
+  obtain ⟨U, hU, hbandU, μ, hμ, hμ01, hdμ, hμP, hμQ⟩ :=
+    exists_contMDiffOn_mvfderiv_eq_zero_separating hf ha hb hcrit hP hQ hPQ hQP
+  have hfc : Continuous f := hf.contMDiff.continuous
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
+    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  obtain ⟨φ, hφ, hφ0, hφP, hφ'⟩ :=
+    SymplecticGeometry.exists_contDiff_eventually_eq_const_neg_one_lt_deriv
+    ((hfin.subset (hP.trans inter_subset_left)).image f).isCompact
+    (by rintro _ ⟨p, hp, rfl⟩; exact ⟨(hP hp).2, hs p hp⟩)
+  obtain ⟨ψ, hψ, hψ0, hψQ, hψ'⟩ :=
+    SymplecticGeometry.exists_contDiff_eventually_eq_const_neg_one_lt_deriv
+    ((hfin.subset (hQ.trans inter_subset_left)).image f).isCompact
+    (by rintro _ ⟨q, hq, rfl⟩; exact ⟨(hQ hq).2, ht q hq⟩)
+  set g : M → ℝ := fun x ↦ f x + φ (f x) + μ x * (ψ (f x) - φ (f x))
+  -- Near the complement of the open band, `φ ∘ f` and `ψ ∘ f` vanish, so `g = f`.
+  have hgf : ∀ᶠ x in 𝓝ˢ (f ⁻¹' (Ioo a b)ᶜ), g x = f x := by
+    refine ((hfc.tendsto_nhdsSet (mapsTo_preimage f _)).eventually (hφ0.and hψ0)).mono
+      fun x hx ↦ ?_
+    simp [g, hx.1, hx.2]
+  have hgf_nhds {x : M} (hx : f x ∉ Ioo a b) : g =ᶠ[𝓝 x] f :=
+    (eventually_nhdsSet_iff_forall.1 hgf) x hx
+  have hφd : ∀ y, DifferentiableAt ℝ φ y := hφ.differentiable (by simp)
+  have hψd : ∀ y, DifferentiableAt ℝ ψ y := hψ.differentiable (by simp)
+  have hfd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) f := hf.contMDiff.mdifferentiable (by simp)
+  have hband {x : M} (hx : f x ∈ Ioo a b) : U ∈ 𝓝 x :=
+    hU.mem_nhds (hbandU (Ioo_subset_Icc_self hx))
+  -- Near `K P`, `μ = 0`; near `K Q`, `μ = 1`.
+  have hμp {p : M} (hp : p ∈ P) : ∀ᶠ x in 𝓝 p, μ x = 0 :=
+    (eventually_nhdsSet_iff_forall.1 hμP) p (mem_bandTrajectorySet_iff.2
+      ⟨Ioo_subset_Icc_self (hP hp).2, p, hp, .inl (hX.mem_unstableSet_self (hP hp).1)⟩)
+  have hμq {q : M} (hq : q ∈ Q) : ∀ᶠ x in 𝓝 q, μ x = 1 :=
+    (eventually_nhdsSet_iff_forall.1 hμQ) q (mem_bandTrajectorySet_iff.2
+      ⟨Ioo_subset_Icc_self (hQ hq).2, q, hq, .inl (hX.mem_unstableSet_self (hQ hq).1)⟩)
+  refine ⟨g, fun x ↦ ?_, hgf, fun p hp ↦ ?_, fun q hq ↦ ?_, fun x hx ↦ ?_⟩
+  · by_cases hx : f x ∈ Ioo a b
+    · have hμx := hμ.contMDiffAt (hband hx)
+      have hfx := hf.contMDiff x
+      exact (hfx.add ((hφ.contMDiff (f x)).comp x hfx)).add
+        (hμx.mul (((hψ.contMDiff (f x)).comp x hfx).sub ((hφ.contMDiff (f x)).comp x hfx)))
+    · exact (hf.contMDiff x).congr_of_eventuallyEq (hgf_nhds hx)
+  · filter_upwards [hμp hp, hfc.continuousAt.eventually
+      ((eventually_nhdsSet_iff_forall.1 hφP) (f p) (mem_image_of_mem f hp))] with x hx hφx
+    simp [g, hx, hφx]
+  · filter_upwards [hμq hq, hfc.continuousAt.eventually
+      ((eventually_nhdsSet_iff_forall.1 hψQ) (f q) (mem_image_of_mem f hq))] with x hx hψx
+    simp [g, hx, hψx]
+  · by_cases hxb : f x ∈ Ioo a b
+    · have hμx : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) μ x :=
+        (hμ.contMDiffAt (hband hxb)).mdifferentiableAt (by simp)
+      have hφf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (φ ∘ f) x :=
+        (hφd (f x)).comp_mdifferentiableAt (hfd x)
+      have hψf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (ψ ∘ f) x :=
+        (hψd (f x)).comp_mdifferentiableAt (hfd x)
+      have hg : g = f + φ ∘ f + μ * (ψ ∘ f - φ ∘ f) := rfl
+      have hlt := hX.mvfderiv_apply_lt_zero x hx
+      rw [hg, mvfderiv_add ((hfd x).add hφf) (hμx.mul (hψf.sub hφf)),
+        mvfderiv_add (hfd x) hφf, mvfderiv_mul hμx (hψf.sub hφf), mvfderiv_sub hψf hφf,
+        mvfderiv_scalar_comp (hfd x) (hφd (f x)), mvfderiv_scalar_comp (hfd x) (hψd (f x))]
+      simp only [Pi.sub_apply, Function.comp_apply, add_apply, smul_apply, smul_eq_mul, sub_apply,
+        hdμ x (hbandU (Ioo_subset_Icc_self hxb))]
+      obtain ⟨h0, h1⟩ := hμ01 x
+      have hA := hφ' (f x)
+      have hB := hψ' (f x)
+      -- The coefficient of `df (X)` is `(1 - μ) (1 + φ') + μ (1 + ψ') > 0`.
+      have hpos : 0 < (1 - μ x) * (1 + deriv φ (f x)) + μ x * (1 + deriv ψ (f x)) := by
+        rcases h1.lt_or_eq with h1 | h1
+        · nlinarith [mul_pos (sub_pos.2 h1) (show 0 < 1 + deriv φ (f x) by linarith),
+            mul_nonneg h0 (show 0 ≤ 1 + deriv ψ (f x) by linarith)]
+        · rw [h1]; linarith
+      nlinarith [mul_neg_of_pos_of_neg hpos hlt]
+    · rw [(hgf_nhds hxb).mvfderiv_eq]
+      exact hX.mvfderiv_apply_lt_zero x hx
 
 end IsAdaptedPseudoGradient
 
