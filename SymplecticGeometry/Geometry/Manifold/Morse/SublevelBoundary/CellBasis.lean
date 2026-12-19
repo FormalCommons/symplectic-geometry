@@ -45,6 +45,23 @@ sign of `𝔬` at `p`, to `Finsupp.single p 1`
 coefficients is identified with finitely supported functions by Tau Ceti's
 `ModuleCat.coprodLinearEquivFinsupp`.
 
+## Independence of the choices
+
+The class of the cell of `p`, and so the isomorphism, does not depend on the choices
+(`TauCeti.MorseOrientation.bandCellClass_eq`, `TauCeti.MorseOrientation.bandCellEquiv_eq`). The
+restriction of the chart does not matter at all, since the restricted charts have the inverse of
+the normalized chart (`TauCeti.MorseOrientation.BandCellChoice.coe_chart_symm`), and the
+characteristic map only uses that inverse. For two widths `ε' ≤ ε`, the cells cannot be compared
+in `(M_{c+ε}, M_{c-ε})`, but they can be compared in `Hₘ(M_b, M_{c-ε'}; ℤ)`, which the inclusion
+`(M_b, M_a) ⟶ (M_b, M_{c-ε'})` identifies with `Hₘ(M_b, M_a; ℤ)`. There the cell of width `ε` is
+`w ↦ ψ⁻¹(√ε • (w, 0))` and that of width `ε'` is the same map precomposed with the scaling by
+`√(ε' / ε)` (`OpenPartialHomeomorph.morseCellMap_smul`). Shrinking the scaling factor from `1` to
+`√(ε' / ε)` is a homotopy of maps of pairs into `(M_b, M_{c-ε'})`, since at the factor `s` the
+boundary sphere lies on the level `c - ε s² ≤ c - ε'`
+(`TauCeti.MorseOrientation.bandCellMap_comp_singularHomologyMap_sublevelPairInclusion`).
+The homotopy of pairs is built as in Tau Ceti's `TauCeti.projectiveMomentCellPairHomotopy`, which
+moves a Morse characteristic map by rescaling its disc.
+
 Homology is taken with coefficients in `ModuleCat.of ℤ (ULift.{u} ℤ)`, in the universe `u` of `M`,
 since singular homology of spaces in `Type u` needs coproducts indexed by `Type u`.
 
@@ -74,6 +91,8 @@ critical level is Milnor's Theorem 3.2 of *Morse Theory*.
   `TauCeti.MorseOrientation.eq_bandCellClass_iff`, which characterize it.
 * `TauCeti.MorseOrientation.bandCellEquiv` and
   `TauCeti.MorseOrientation.bandCellEquiv_symm_single`: the oriented cell basis.
+* `TauCeti.MorseOrientation.bandCellClass_eq` and `TauCeti.MorseOrientation.bandCellEquiv_eq`:
+  the class of a cell and the oriented cell basis do not depend on the choices.
 
 ## References
 
@@ -92,6 +111,28 @@ open scoped ContDiff Manifold Topology
 universe u
 
 namespace TauCeti
+
+section SublevelPair
+
+/-- For a map of pairs `φ` into the pair `(t, s)` of nested subsets `s ⊆ t` of `Y`, the image of a
+point `x` of the second space of the source, as a point of `Y`, is the image of `x` in the first
+space. -/
+theorem _root_.TopPair.coe_hom_snd_apply_ofInclusion {P : TopPair.{u}} {Y : _root_.TopCat.{u}}
+    {s t : Set Y} {hst : s ⊆ t} (φ : P ⟶ TopPair.ofInclusion hst) (x : P.snd) :
+    (TopPair.Hom.snd φ x).val = (TopPair.Hom.fst φ (P.map x)).val :=
+  congrArg Subtype.val (TopPair.Hom.w_apply φ x)
+
+/-- Followed by an inclusion of sublevel pairs, a map of pairs into a sublevel pair takes the same
+values. -/
+theorem coe_hom_fst_comp_sublevelPairInclusion_apply {X : Type u} [TopologicalSpace X]
+    {β : Type*} [Preorder β] {f : X → β} {P : TopPair.{u}} {a b a' b' : β} (h : a ≤ b)
+    (h' : a' ≤ b') (ha : a ≤ a') (hb : b ≤ b') (φ : P ⟶ sublevelPair f h) (x : P.fst) :
+    (TopPair.Hom.fst (φ ≫ sublevelPairInclusion f h h' ha hb) x).val =
+      (TopPair.Hom.fst φ x).val := by
+  rw [TopPair.Hom.fst_comp, sublevelPairInclusion_fst, ConcreteCategory.comp_apply]
+  exact Set.coe_inclusion (sublevel_mono f hb) _
+
+end SublevelPair
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type u} [TopologicalSpace M]
   [ChartedSpace E M] [FiniteDimensional ℝ E] {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
@@ -147,6 +188,14 @@ theorem chart_target (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
 theorem coe_chart (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     ⇑(D.chart p) = (𝔬.chart p).normalizedChart := by
   rw [chart, PartialDiffeomorph.coe_restrOpen]
+
+/-- The chart of a choice at `p` has the inverse of the normalized Morse chart of `𝔬` at `p`:
+restricting the chart does not change its inverse. -/
+@[simp]
+theorem coe_chart_symm (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
+    ⇑(D.chart p).toPartialEquiv.symm = ⇑(𝔬.chart p).normalizedChart.toPartialEquiv.symm := by
+  rw [chart]
+  exact PartialDiffeomorph.coe_restrOpen_symm _ _
 
 theorem sub_ε_le_add_ε : c - D.ε ≤ c + D.ε := by linarith [D.ε_pos]
 
@@ -386,6 +435,203 @@ theorem bandCellEquiv_symm_single
     LinearMap.map_smul, bandCellClass, asIso_inv, diskFundamentalClass_def]
   -- The left side multiplies by the module structure, the right side by `zsmul`.
   exact int_smul_eq_zsmul _ _ _
+
+/-! ### Independence of the choices -/
+
+/-- The scaling factor `1 - t (1 - √(ε' / ε))` of the radial homotopy from the cell of width `ε` to
+the cell of width `ε'`: it runs from `1` at `t = 0` to `√(ε' / ε)` at `t = 1`. -/
+private def bandCellScale (ε ε' : ℝ) (t : unitInterval) : ℝ :=
+  1 - t * (1 - √(ε' / ε))
+
+private theorem bandCellScale_mem {ε ε' : ℝ} (hε' : 0 ≤ ε') (hε : ε' ≤ ε) (t : unitInterval) :
+    √(ε' / ε) ≤ bandCellScale ε ε' t ∧ bandCellScale ε ε' t ≤ 1 := by
+  have hr : √(ε' / ε) ≤ 1 := Real.sqrt_le_one.2 (div_le_one_of_le₀ hε (hε'.trans hε))
+  have ht0 := unitInterval.nonneg t
+  have ht1 := unitInterval.le_one t
+  constructor <;> simp only [bandCellScale] <;> nlinarith
+
+private theorem le_mul_bandCellScale_sq {ε ε' : ℝ} (hε' : 0 < ε') (hε : ε' ≤ ε)
+    (t : unitInterval) : ε' ≤ ε * bandCellScale ε ε' t ^ 2 := by
+  have h := (bandCellScale_mem hε'.le hε t).1
+  calc ε' = ε * √(ε' / ε) ^ 2 := by
+        rw [Real.sq_sqrt (div_nonneg hε'.le (hε'.le.trans hε)),
+          mul_div_cancel₀ _ (hε'.trans_le hε).ne']
+    _ ≤ ε * bandCellScale ε ε' t ^ 2 := by
+        gcongr
+        exact (hε'.trans_le hε).le
+
+variable {m}
+
+/-- The radial homotopy between the cells of a critical point `p` for two choices `D` and `D'`
+with `D'.ε ≤ D.ε`, as maps of pairs `(Dᵐ, ∂Dᵐ) → (M_b, M_{c-ε'})`: at time `t` it sends `w` to
+`ψ⁻¹(√ε • (s w, 0))`, where `ψ` is the normalized Morse chart at `p` and `s` runs from `1` to
+`√(ε' / ε)`. Its boundary spheres stay in `M_{c-ε'}`, since `f = c - ε s²` there. -/
+private def bandCellHomotopy (D D' : 𝔬.BandCellChoice a b c) (hε : D'.ε ≤ D.ε)
+    (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
+    TopPair.Homotopy
+      ((D.chart p).toOpenPartialHomeomorph.morseCharacteristicPairMap
+          (k := manifoldMorseIndex 𝓘(ℝ, E) f (p : M))
+          (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+            (D.closedBall_subset_chart_target p)) (D.eq_quadratic p) manifoldMorseIndex_le_finrank
+          D.ε_pos.le ≫
+        sublevelPairInclusion f D.sub_ε_le_add_ε D.sub_ε_le le_rfl D.add_ε_le ≫
+        sublevelPairInclusion f D.sub_ε_le D'.sub_ε_le (by linarith) le_rfl)
+      ((D'.chart p).toOpenPartialHomeomorph.morseCharacteristicPairMap
+          (k := manifoldMorseIndex 𝓘(ℝ, E) f (p : M))
+          (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+            (D'.closedBall_subset_chart_target p)) (D'.eq_quadratic p)
+          manifoldMorseIndex_le_finrank D'.ε_pos.le ≫
+        sublevelPairInclusion f D'.sub_ε_le_add_ε D'.sub_ε_le le_rfl D'.add_ε_le) :=
+  have hdisc := closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+    (s := {y : EuclideanSpace ℝ (Fin (finrank ℝ E)) |
+      ∀ j : Fin (finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f (p : M) ≤ j.val → y j = 0})
+    (D.closedBall_subset_chart_target p)
+  have hk : manifoldMorseIndex 𝓘(ℝ, E) f (p : M) ≤ finrank ℝ E := manifoldMorseIndex_le_finrank
+  have hnorm (t : unitInterval) (w : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f
+      (p : M)))) (hw : ‖w‖ ≤ 1) : ‖bandCellScale D.ε D'.ε t • w‖ ≤ 1 := by
+    have h := bandCellScale_mem D'.ε_pos.le hε t
+    rw [norm_smul, Real.norm_of_nonneg ((Real.sqrt_nonneg _).trans h.1)]
+    nlinarith [norm_nonneg w, (Real.sqrt_nonneg _).trans h.1]
+  have hcont : Continuous fun q : unitInterval × TopCat.disk.{u}
+      (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) ↦
+      (D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+        (bandCellScale D.ε D'.ε q.1 • q.2.down.val) :=
+    (OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).comp_continuous
+      (by unfold bandCellScale; fun_prop)
+      fun q ↦ mem_closedBall_zero_iff.2 (hnorm q.1 _ (mem_closedBall_zero_iff.1 q.2.down.property))
+  have hcont' : Continuous fun q : unitInterval × TopCat.diskBoundary.{u}
+      (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) ↦
+      (D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+        (bandCellScale D.ε D'.ε q.1 • q.2.down.val) :=
+    (OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).comp_continuous
+      (by unfold bandCellScale; fun_prop) fun q ↦ mem_closedBall_zero_iff.2
+        (hnorm q.1 _ (mem_sphere_zero_iff_norm.1 q.2.down.property).le)
+  have hend (w : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)))) :
+      (D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+          (bandCellScale D.ε D'.ε 1 • w) =
+        (D'.chart p).toOpenPartialHomeomorph.morseCellMap hk D'.ε w := by
+    have hr : bandCellScale D.ε D'.ε 1 = √(D'.ε / D.ε) := by simp [bandCellScale]
+    rw [hr, OpenPartialHomeomorph.morseCellMap_smul hk (Real.sqrt_nonneg _),
+      Real.sq_sqrt (div_nonneg D'.ε_pos.le D.ε_pos.le), mul_div_cancel₀ _ D.ε_pos.ne',
+      OpenPartialHomeomorph.morseCellMap_def, OpenPartialHomeomorph.morseCellMap_def]
+    -- The open partial homeomorphism of a chart has the inverse of its partial equivalence.
+    exact congrFun ((D.coe_chart_symm p).trans (D'.coe_chart_symm p).symm) _
+  have hsnd (q : unitInterval × TopCat.diskBoundary.{u}
+      (manifoldMorseIndex 𝓘(ℝ, E) f (p : M))) :
+      (D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+        (bandCellScale D.ε D'.ε q.1 • q.2.down.val) ∈ {x | f x ≤ c - D'.ε} := by
+    have h := bandCellScale_mem D'.ε_pos.le hε q.1
+    have hw : ‖bandCellScale D.ε D'.ε q.1 • q.2.down.val‖ = bandCellScale D.ε D'.ε q.1 := by
+      rw [norm_smul, Real.norm_of_nonneg ((Real.sqrt_nonneg _).trans h.1),
+        mem_sphere_zero_iff_norm.1 q.2.down.property, mul_one]
+    rw [mem_ofPred_eq, OpenPartialHomeomorph.apply_morseCellMap_eq_sub_mul_norm_sq
+      (ψ := (D.chart p).toOpenPartialHomeomorph) hdisc (D.eq_quadratic p)
+      hk D.ε_pos.le (hw.le.trans h.2), hw]
+    linarith [le_mul_bandCellScale_sq D'.ε_pos hε q.1]
+  { fst :=
+      { toFun q := ⟨(D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+            (bandCellScale D.ε D'.ε q.1 • q.2.down.val),
+          (OpenPartialHomeomorph.apply_morseCellMap_le hdisc (D.eq_quadratic p) hk
+            (hnorm q.1 _ (mem_closedBall_zero_iff.1 q.2.down.property))).trans
+            (by linarith [D.add_ε_le, D.ε_pos])⟩
+        continuous_toFun := hcont.subtype_mk _
+        map_zero_left w := by
+          apply Subtype.ext
+          rw [sublevelPairInclusion_comp_sublevelPairInclusion,
+            coe_hom_fst_comp_sublevelPairInclusion_apply]
+          refine Eq.trans ?_ ((congrArg Subtype.val (ConcreteCategory.congr_hom
+            (OpenPartialHomeomorph.morseCharacteristicPairMap_fst _ _ _ _) _)).trans
+            (OpenPartialHomeomorph.coe_morseCharacteristicMap_apply _ _ _ _ _)).symm
+          simp only [bandCellScale, Set.Icc.coe_zero, zero_mul, sub_zero, one_smul]
+        map_one_left w := by
+          apply Subtype.ext
+          rw [coe_hom_fst_comp_sublevelPairInclusion_apply]
+          exact (hend _).trans ((congrArg Subtype.val (ConcreteCategory.congr_hom
+            (OpenPartialHomeomorph.morseCharacteristicPairMap_fst _ _ _ _) _)).trans
+            (OpenPartialHomeomorph.coe_morseCharacteristicMap_apply _ _ _ _ _)).symm }
+    snd :=
+      { toFun q := ⟨(D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε
+            (bandCellScale D.ε D'.ε q.1 • q.2.down.val), hsnd q⟩
+        continuous_toFun := hcont'.subtype_mk hsnd
+        map_zero_left w := by
+          apply Subtype.ext
+          rw [TopPair.coe_hom_snd_apply_ofInclusion,
+            sublevelPairInclusion_comp_sublevelPairInclusion,
+            coe_hom_fst_comp_sublevelPairInclusion_apply]
+          refine Eq.trans ?_ ((congrArg Subtype.val (ConcreteCategory.congr_hom
+            (OpenPartialHomeomorph.morseCharacteristicPairMap_fst _ _ _ _) _)).trans
+            (OpenPartialHomeomorph.coe_morseCharacteristicMap_apply _ _ _ _ _)).symm
+          simp only [bandCellScale, Set.Icc.coe_zero, zero_mul, sub_zero, one_smul]
+          exact congrArg (OpenPartialHomeomorph.morseCellMap _ _ D.ε)
+            (TauCeti.TopCat.coe_diskBoundaryInclusion_apply_down _ w).symm
+        map_one_left w := by
+          apply Subtype.ext
+          rw [TopPair.coe_hom_snd_apply_ofInclusion, coe_hom_fst_comp_sublevelPairInclusion_apply]
+          refine Eq.trans ?_ ((congrArg Subtype.val (ConcreteCategory.congr_hom
+            (OpenPartialHomeomorph.morseCharacteristicPairMap_fst _ _ _ _) _)).trans
+            (OpenPartialHomeomorph.coe_morseCharacteristicMap_apply _ _ _ _ _)).symm
+          exact (hend _).trans (congrArg (OpenPartialHomeomorph.morseCellMap _ _ D'.ε)
+            (TauCeti.TopCat.coe_diskBoundaryInclusion_apply_down _ w).symm) }
+    w := by
+      ext x
+      exact Subtype.ext (congrArg ((fun (t : unitInterval) (v : EuclideanSpace ℝ
+        (Fin (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)))) ↦
+          (D.chart p).toOpenPartialHomeomorph.morseCellMap hk D.ε (bandCellScale D.ε D'.ε t • v)) _)
+        (TauCeti.TopCat.coe_diskBoundaryInclusion_apply_down _ x.1)) }
+
+variable (m)
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+/-- **The map of a cell does not depend on the width.** For two choices `D` and `D'` with
+`D'.ε ≤ D.ε`, the map of the cell of `p` for `D`, followed by the map induced by the inclusion
+`(M_b, M_{c-ε}) ⟶ (M_b, M_{c-ε'})`, is the map of the cell of `p` for `D'`. -/
+theorem bandCellMap_comp_singularHomologyMap_sublevelPairInclusion
+    (D D' : 𝔬.BandCellChoice a b c) (hε : D'.ε ≤ D.ε)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellMap D m p ≫ TopPair.singularHomologyMap
+        (sublevelPairInclusion f D.sub_ε_le D'.sub_ε_le (by linarith) le_rfl)
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) m =
+      bandCellMap D' m p := by
+  obtain ⟨p, rfl⟩ := p
+  rw [bandCellMap, bandCellMap, Category.assoc, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
+  exact (bandCellHomotopy D D' hε p).congr_singularHomologyMap _ _
+
+/-- The class of the cell of `p` for a choice of smaller width is the class for the larger one. -/
+theorem bandCellClass_eq_of_ε_le (D D' : 𝔬.BandCellChoice a b c) (hε : D'.ε ≤ D.ε)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellClass D' m hfs hcompact hcrit p = bandCellClass D m hfs hcompact hcrit p := by
+  refine ((eq_bandCellClass_iff D' m hfs hcompact hcrit p _).2 ?_).symm
+  have h : bandLowerInclusion D' = bandLowerInclusion D ≫
+      sublevelPairInclusion f D.sub_ε_le D'.sub_ε_le (by linarith) le_rfl :=
+    (sublevelPairInclusion_comp_sublevelPairInclusion _ _ _ _ _ _ _ _).symm
+  rw [h, TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply,
+    singularHomologyMap_bandCellClass, ← ConcreteCategory.comp_apply,
+    bandCellMap_comp_singularHomologyMap_sublevelPairInclusion m D D' hε p]
+
+/-- **The class of a cell does not depend on the choices**: neither on the width nor on the
+restrictions of the normalized Morse charts. -/
+theorem bandCellClass_eq (D D' : 𝔬.BandCellChoice a b c)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellClass D' m hfs hcompact hcrit p = bandCellClass D m hfs hcompact hcrit p := by
+  rcases le_total D'.ε D.ε with h | h
+  · exact bandCellClass_eq_of_ε_le m hfs hcompact hcrit D D' h p
+  · exact (bandCellClass_eq_of_ε_le m hfs hcompact hcrit D' D h p).symm
+
+/-- **The oriented cell basis does not depend on the choices**: the isomorphism
+`TauCeti.MorseOrientation.bandCellEquiv` is the same for any two choices of a width and of
+restrictions of the normalized Morse charts. -/
+theorem bandCellEquiv_eq (D D' : 𝔬.BandCellChoice a b c) :
+    bandCellEquiv D' m hcompact hcrit hf = bandCellEquiv D m hcompact hcrit hf := by
+  refine LinearEquiv.symm_bijective.injective (LinearEquiv.toLinearMap_injective ?_)
+  ext p
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
+    LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, bandCellEquiv_symm_single, bandCellEquiv_symm_single,
+    bandCellClass_eq m hf.contMDiff hcompact hcrit D D' p]
 
 end MorseOrientation
 
