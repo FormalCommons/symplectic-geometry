@@ -827,16 +827,11 @@ theorem continuousAt_sigmaCylinderCoord {x : Σ _ : D.V, OnePoint ℂ}
 /-- **The coordinates are continuous on the punctured domain.** -/
 theorem continuousOn_cylinderCoord :
     ContinuousOn D.cylinderCoord (D.punctured : Set (GluedCurve D.data)) := by
-  rw [continuousOn_iff_continuous_domRestrict]
-  -- The quotient map, restricted to the preimage of the open set `C°`, is a quotient map.
-  have hq := (isQuotientMap_quotient_mk' (s := gluedRelSetoid D.data)).restrictPreimage_isOpen
-    D.punctured.isOpen
-  refine hq.continuous_iff.2 ((continuousOn_iff_continuous_domRestrict.1 fun x hx ↦
-    (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt).congr fun x ↦ ?_)
-  rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply, Set.restrictPreimage_coe]
-  -- `Quotient.mk'` is `Quotient.mk` with the setoid passed as an instance, which Mathlib does
-  -- not state as a lemma.
-  exact (D.cylinderCoord_mk x.val).symm
+  rw [isQuotientMap_quotient_mk'.continuousOn_isOpen_iff D.punctured.isOpen]
+  -- `Quotient.mk'` is `Quotient.mk` with the setoid found as an instance; core Lean states
+  -- no lemma for this, so `cylinderCoord_mk` is matched up to unfolding it.
+  exact fun x hx ↦ (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt.congr
+    (fun y _ ↦ D.cylinderCoord_mk y) (D.cylinderCoord_mk x)
 
 /-! ### The domain with one cylinder -/
 
