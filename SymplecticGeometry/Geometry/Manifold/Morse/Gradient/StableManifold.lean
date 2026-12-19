@@ -96,10 +96,10 @@ with `‖Q (e y - e a)‖ ≤ ρ`, and `q y` lies in the range of `Q` if and onl
 graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`. -/
 theorem exists_mem_maximalAtlas_mem_range_iff_mem_image {n : ℕ} [IsManifold 𝓘(ℝ, E) n M] (a : M)
     {Q : E →L[ℝ] E} (hQ : IsIdempotentElem Q) {G : E → E} (hGc : Continuous G)
-    (hQG : ∀ v, Q (G v) = 0) (hGd : HasFDerivAt G (0 : E →L[ℝ] E) 0) {r ρ : ℝ} (hρ : 0 < ρ)
+    (hQG : ∀ v, Q (G v) = 0) (hGd : HasFDerivAt G (0 : E →L[ℝ] E) 0) {ρ : ℝ} (hρ : 0 < ρ)
     (hGn : ∀ v ∈ closedBall (0 : E) ρ, ContDiffAt ℝ n G v)
-    (hrt : closedBall (extChartAt 𝓘(ℝ, E) a a) r ⊆ (extChartAt 𝓘(ℝ, E) a).target)
-    (hnorm : ∀ z ∈ range Q ∩ closedBall 0 ρ, ‖z + G z‖ ≤ r) :
+    (htgt : ∀ z ∈ range Q ∩ closedBall 0 ρ,
+      extChartAt 𝓘(ℝ, E) a a + (z + G z) ∈ (extChartAt 𝓘(ℝ, E) a).target) :
     ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M, a ∈ q.source ∧ ∀ y ∈ q.source,
       y ∈ (extChartAt 𝓘(ℝ, E) a).source ∧
       ‖Q (extChartAt 𝓘(ℝ, E) a y - extChartAt 𝓘(ℝ, E) a a)‖ ≤ ρ ∧
@@ -139,10 +139,8 @@ theorem exists_mem_maximalAtlas_mem_range_iff_mem_image {n : ℕ} [IsManifold �
     beta_reduce
     rw [show z + G z = κ y from hzy, hκy, add_sub_cancel, e.left_inv hye]
   · rintro ⟨z, hz, rfl⟩
-    have hmem : e a + (z + G z) ∈ e.target :=
-      hrt (by simpa [dist_eq_norm] using hnorm z hz)
     refine ⟨z, hz, ?_⟩
-    rw [hκy, e.right_inv hmem, add_sub_cancel_left]
+    rw [hκy, e.right_inv (htgt z hz), add_sub_cancel_left]
 
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
@@ -152,9 +150,9 @@ variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace
 a smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^(n+1)` function with
 `n ≥ 1`, and `a` a nondegenerate critical point of `f`. Let `A` be the chart derivative at `a` of
 `-∇f`, and `P` a projection commuting with `A` such that `exp (t • A)` contracts the range of `P`
-forward in time and the kernel of `P` backward in time. Then there is a chart `q` of the maximal
-`C^n` atlas with `a` in its source such that a point `y` of the source lies in the stable set of
-`a` for the flow of `-∇f` if and only if `q y` lies in the range of `P`. -/
+exponentially forward in time and the kernel of `P` exponentially backward in time. Then some
+chart `q` of the maximal `C^n` atlas has `a` in its source, and a point `y` of that source belongs
+to the stable set of `a` under the flow of `-∇f` exactly when `q y` is in the range of `P`. -/
 theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
@@ -188,7 +186,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_mem_range_iff_mem_image (n := n) a hP
-    hGL.continuous hPG hGd hρ hGn hrt hnorm
+    hGL.continuous hPG hGd hρ hGn fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz)
   -- The open set of points near `a`, in the chart, at which `f` is close to `f a`.
   set D : Set M := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f y < f a + ε}
   have hD : IsOpen D := (chartBall 𝓘(ℝ, E) a _).isOpen.inter
@@ -230,8 +228,8 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
 
 /-- **The unstable set of a negative gradient flow is a slice near the critical point.** Under the
 hypotheses of `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`, there is
-a chart `q` of the maximal `C^n` atlas with `a` in its source such that a point `y` of the source
-lies in the unstable set of `a` for the flow of `-∇f` if and only if `q y` lies in the range of
+a chart `q` of the maximal `C^n` atlas with `a` in its source, and a point `y` of that source
+belongs to the unstable set of `a` under the flow of `-∇f` exactly when `q y` is in the range of
 `1 - P`. -/
 theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
@@ -269,7 +267,8 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
   obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_mem_range_iff_mem_image (n := n) a
-    hP.one_sub hGL.continuous hPG hGd hρ hGn hrt hnorm
+    hP.one_sub hGL.continuous hPG hGd hρ hGn fun z hz ↦
+      hrt (by simpa [dist_eq_norm] using hnorm z hz)
   -- The open set of points near `a`, in the chart, at which `f` is close to `f a`.
   set D : Set M := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f a - ε < f y}
   have hD : IsOpen D := (chartBall 𝓘(ℝ, E) a _).isOpen.inter
