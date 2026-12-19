@@ -152,8 +152,9 @@ in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u 
   no zero is needed;
 * `SymplecticGeometry.StableMap.linearization_eq_of_eq`: along smooth families it depends only on
   `u 0`, `e 0`, the variation of `u` and `∂_t e t` at `t = 0`;
-  `SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`: it is real-linear in the last
-  two;
+  it is real-linear in the last two
+  (`SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`, in
+  `SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv`);
 * `SymplecticGeometry.StableMap.isComplexAntilinear_linearization`: at a zero of the thickened
   operator its values are antilinear (`isComplexAntilinear_sectionDeriv`).
 * `SymplecticGeometry.StableMap.Perturbation.comp` and the sum of two perturbation terms: a term
@@ -1192,8 +1193,9 @@ variable {J : SmoothAlmostComplexStructure I M}
 normalization: the derivative at `t = 0` (`sectionDeriv`) of the family of sections
 `t ↦ ∂bar_J (u t) (z) + η (u t) z (e t)`, a map `T_z C →L[ℝ] T_{u 0 z} M`. Along a smooth family
 it depends only on `u 0`, `e 0`, the variation `∂_t u t` and `∂_t e t` at `t = 0`
-(`linearization_eq_of_eq`), linearly in the last two (`linearization_eq_smul_add_smul`); at a
-zero of the thickened operator its values are antilinear (`isComplexAntilinear_linearization`). -/
+(`linearization_eq_of_eq`), linearly in the last two (`linearization_eq_smul_add_smul`, in a
+later file); at a zero of the thickened operator its values are antilinear
+(`isComplexAntilinear_linearization`). -/
 def linearization (η : Perturbation C E J) (u : ℝ → (Σ i, C i) → M) (e : ℝ → E)
     (z : Σ i, C i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z) :=
   sectionDeriv u (fun t w ↦ delbar J (u t) w + η.toFun (u t) w (e t)) z
@@ -1234,42 +1236,6 @@ theorem linearization_eq_of_eq [I.Boundaryless] (η : Perturbation C E J)
   · exact sectionDeriv_delbar_eq_of_eventuallyEq J (hu.contMDiffAt i (0, x))
       (hu'.contMDiffAt i (0, x)) (.of_forall fun y ↦ ⟨congrFun h0 _, hξ _⟩)
   · exact η.sectionDeriv_eq_of_eq hu hu' he he' h0 he0 hξ hė _
-
-/-- **The vertical linearization is linear in the variation.** Let `t ↦ (u t, e t)`,
-`t ↦ (u₁ t, e₁ t)` and `t ↦ (u₂ t, e₂ t)` be smooth families with `u₁ 0 = u 0 = u₂ 0` and
-`e₁ 0 = e 0 = e₂ 0`, such that the variation of `u` is `a` times that of `u₁` plus `b` times that
-of `u₂` at every point, and `∂_t e t = a ∂_t e₁ t + b ∂_t e₂ t` at `t = 0`. Then the vertical
-linearization along the first is `a` times that along the second plus `b` times that along the
-third. -/
-theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J) (a b : ℝ)
-    (hu : IsSmoothFamily I u) (hu₁ : IsSmoothFamily I u₁) (hu₂ : IsSmoothFamily I u₂)
-    (he : ContDiff ℝ ∞ e) (he₁ : ContDiff ℝ ∞ e₁) (he₂ : ContDiff ℝ ∞ e₂) (h₁ : u₁ 0 = u 0)
-    (h₂ : u₂ 0 = u 0) (he₁0 : e₁ 0 = e 0) (he₂0 : e₂ 0 = e 0)
-    (hξ : ∀ z, variation I u z = HAdd.hAdd (α := TangentSpace I (u 0 z))
-      (β := TangentSpace I (u 0 z)) (a • variation I u₁ z) (b • variation I u₂ z))
-    (hė : deriv e 0 = a • deriv e₁ 0 + b • deriv e₂ 0) (z : Σ i, C i) :
-    linearization η u e z =
-      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
-        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
-        (a • linearization η u₁ e₁ z) (b • linearization η u₂ e₂ z) := by
-  obtain ⟨i, x⟩ := z
-  obtain ⟨L, hL⟩ := η.exists_linearMap_sectionDeriv_eq (u 0) (e 0) ⟨i, x⟩
-  rw [linearization_eq_add η hu he, linearization_eq_add η hu₁ he₁,
-    linearization_eq_add η hu₂ he₂, hL u e hu he rfl rfl, hL u₁ e₁ hu₁ he₁ h₁ he₁0,
-    hL u₂ e₂ hu₂ he₂ h₂ he₂0]
-  have hd := sectionDeriv_delbar_eq_smul_add_smul J a b (hu.contMDiffAt i (0, x))
-    (hu₁.contMDiffAt i (0, x)) (hu₂.contMDiffAt i (0, x))
-    (.of_forall fun y ↦ ⟨congrFun h₁ _, congrFun h₂ _, hξ _⟩)
-  have hp : ((variation I u, deriv e 0) : (∀ w, TangentSpace I (u 0 w)) × E) =
-      a • ((variation I u₁, deriv e₁ 0) : (∀ w, TangentSpace I (u 0 w)) × E) +
-        b • ((variation I u₂, deriv e₂ 0) : (∀ w, TangentSpace I (u 0 w)) × E) :=
-    Prod.ext (funext hξ) hė
-  -- All the maps below are maps `ℂ →L[ℝ] E'` by definition of the tangent spaces.
-  have key (D₁ D₂ N₁ N₂ : TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace I (u 0 ⟨i, x⟩)) :
-      (a • D₁ + b • D₂) + (a • N₁ + b • N₂) = a • (D₁ + N₁) + b • (D₂ + N₂) := by
-    module
-  rw [hd, hp, map_add, map_smul, map_smul]
-  exact key _ _ _ _
 
 /-- **The vertical linearization at a zero is antilinear.** If the thickened operator
 `∂bar_J (u 0) + η (u 0) (e 0)` vanishes at `z`, and `t ↦ u t z` is continuous at `0`, the
