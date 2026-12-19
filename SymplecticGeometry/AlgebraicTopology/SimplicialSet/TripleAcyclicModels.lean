@@ -152,23 +152,6 @@ end Chain
 
 end stdSimplex
 
-section ChainMap
-
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] (T : C)
-
-/-- If maps `g : A ⟶ B` and `g' : A' ⟶ B'` of simplicial sets correspond under isomorphisms
-`e : A ≅ A'` and `e' : B ≅ B'`, then the chain map of `g` is that of `g'` conjugated by the chain
-maps of `e` and `e'`. -/
-@[reassoc]
-lemma chainComplexMap_conj_f {A B A' B' : SSet.{w}} (e : A ≅ A') (e' : B ≅ B')
-    {g : A ⟶ B} {g' : A' ⟶ B'} (hg : g ≫ e'.hom = e.hom ≫ g') (m : ℕ) :
-    (chainComplexMap e.hom T).f m ≫ (chainComplexMap g' T).f m ≫
-        (chainComplexMap e'.inv T).f m = (chainComplexMap g T).f m := by
-  rw [chainComplexMap_f_comp, chainComplexMap_f_comp, ← Category.assoc, ← hg, Category.assoc,
-    Iso.hom_inv_id, Category.comp_id]
-
-end ChainMap
-
 section TripleTensor
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] [MonoidalCategory C]

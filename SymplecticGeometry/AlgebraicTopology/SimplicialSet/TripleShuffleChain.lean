@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.TripleAcyclicModels
 public import TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
 import all TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # The triple shuffle chain
@@ -613,7 +614,7 @@ theorem ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f (R S T : 
 of degree `m`. -/
 private def topShuffle {K : SSet.{w}} {R S A : C} {m : ℕ} (c : A ⟶ (K.chainComplex S).X m)
     (p n : ℕ) (h : p + m = n) : R ⊗ A ⟶ (((Δ[p] : SSet.{w}) ⊗ K).chainComplex (R ⊗ S)).X n :=
-  ((Δ[p] : SSet.{w}).ιChainComplex (topSimplex p) ⊗ₘ c) ≫
+  ((Δ[p] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _)) ⊗ₘ c) ≫
     ιTensorObj ((Δ[p] : SSet.{w}).chainComplex R) (K.chainComplex S) p m n h ≫
       (shuffle Δ[p] K R S).f n
 
