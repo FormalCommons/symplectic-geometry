@@ -64,6 +64,23 @@ lemma localChainMap_def {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) :
           (TopCat.ofHom j) ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 h))) R :=
   (rfl)
 
+/-- The chain map induced by the identity is the restriction map. -/
+lemma localChainMap_id {S T : Set M} (h : ContinuousMap.id M ⁻¹' T ⊆ S) :
+    localChainMap R (ContinuousMap.id M) h = localChainRestriction R h := by
+  rw [localChainMap_def, localChainRestriction_def]
+  exact congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ (rfl))
+
+/-- The chain maps induced by `j` and `j'` compose to the chain map induced by `j' ∘ j`. -/
+@[reassoc]
+lemma localChainMap_comp {P : Type w} [TopologicalSpace P] (j' : C(N, P)) {S : Set M}
+    {T : Set N} {W : Set P} (h : j ⁻¹' T ⊆ S) (h' : j' ⁻¹' W ⊆ T) :
+    localChainMap R j h ≫ localChainMap R j' h' =
+      localChainMap R (j'.comp j) ((preimage_mono h').trans h) := by
+  rw [localChainMap_def, localChainMap_def, localChainMap_def,
+    ← TopPair.singularChainComplexMap_comp]
+  exact congrArg (TopPair.singularChainComplexMap · R)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (rfl))
+
 /-- The chain maps induced by `j` commute with the restriction maps. -/
 @[reassoc]
 lemma localChainMap_comp_localChainRestriction {S S' : Set M} {T T' : Set N} (hS : S ⊆ S')

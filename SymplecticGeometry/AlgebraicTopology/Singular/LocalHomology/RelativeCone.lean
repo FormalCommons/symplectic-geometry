@@ -205,7 +205,8 @@ lemma exists_mem_compactNhds_disjoint_relativeConeSupport (hX : IsClosed X)
   rw [relativeConeSupport_apply]
   exact (disjoint_image_left.2 (disjoint_image_right.1 hLT)).symm
 
-/-- `K ↦ C_(p - •)(M, M ∖ (K ∩ X))` is a homotopy K-sheaf on `OnePoint X` for `X` closed. -/
+/-- `K ↦ C_(p - •)(M, M ∖ (K ∩ X))` is a homotopy K-sheaf on `OnePoint X` for `X` closed,
+Hausdorff and weakly locally compact. -/
 theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupport (hX : IsClosed X) :
     TopCat.KPresheaf.IsHomotopyKSheaf
       (localChainKPresheaf (X := TopCat.of (OnePoint X)) R (relativeConeSupport X) p) :=
@@ -214,7 +215,8 @@ theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupport (hX : IsClosed 
     (fun K L ↦ (relativeConeSupport_inf K L).symm.subset) (isClosed_relativeConeSupport hX)
     fun K _ hT hTK ↦ exists_mem_compactNhds_disjoint_relativeConeSupport hX K hT hTK
 
-/-- `K ↦ C_(p - •)(N, N ∖ (K ∩ X))` is a homotopy K-sheaf on `OnePoint X` for `X` closed. -/
+/-- `K ↦ C_(p - •)(N, N ∖ (K ∩ X))` is a homotopy K-sheaf on `OnePoint X` for `X` closed,
+Hausdorff and weakly locally compact. -/
 theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf (hX : IsClosed X) :
     TopCat.KPresheaf.IsHomotopyKSheaf
       (localChainKPresheaf (X := TopCat.of (OnePoint X)) R (relativeConeSupportOf X N) p) :=
