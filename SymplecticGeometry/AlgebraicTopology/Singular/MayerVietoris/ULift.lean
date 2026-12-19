@@ -16,9 +16,10 @@ Let `X : TopCat.{v}` be covered by open sets `U` and `V`. The universe lift
 `TopCat.uliftFunctor.{u}.obj X` is covered by the preimages `U'` and `V'` of `U` and `V` under the
 inverse of the homeomorphism `X.uliftFunctorObjHomeo : X ≃ₜ TopCat.uliftFunctor.obj X`, and the
 lift of a subspace `S` of `X` maps to each subspace of the lift containing the image of `S`
-(`TopCat.uliftFunctorObjSubtypeHom`). This file shows that the comparison of singular homology
-across universes `TopCat.uliftSingularHomologyIso` commutes with Tau Ceti's Mayer–Vietoris
-connecting morphism `TopCat.mayerVietorisδ`
+(`TopCat.uliftFunctorObjSubtypeHom`, from `SymplecticGeometry.AlgebraicTopology.Singular.ULift`).
+This file shows that the comparison of singular homology across universes
+`TopCat.uliftSingularHomologyIso` commutes with Tau Ceti's Mayer–Vietoris connecting morphism
+`TopCat.mayerVietorisδ`
 (`TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom`), and with the reduced one
 `TopCat.reducedMayerVietorisδ` followed by the inclusion `TauCeti.reducedSingularHomologyι` of
 reduced into ordinary homology
@@ -32,8 +33,12 @@ pushout (`TopCat.uliftSmallSingularSubcomplexHom`), and it is compatible with th
 the singular simplicial sets (`TopCat.uliftSmallSingularSubcomplexHom_ι`). The result then follows
 from the library's simplicial statement `SSet.map_mayerVietorisδ_comp_uliftHomologyIso_hom` and
 Tau Ceti's naturality of the connecting morphism in maps of squares,
-`SSet.mayerVietorisδ_naturality`. The proof follows that of Tau Ceti's
-`TopCat.mayerVietorisδ_naturality`, where both covers lie in one universe.
+`SSet.mayerVietorisδ_naturality`. The proof adapts two of Tau Ceti's proofs, in which everything
+lies in one universe: from `TopCat.mayerVietorisδ_coefficient_naturality` it takes its structure,
+which cancels the isomorphism on the homology of small chains, rewrites both sides with
+`TopCat.homologyMap_ι_comp_mayerVietorisδ` and ends with a simplicial naturality statement; from
+`TopCat.mayerVietorisδ_naturality` it takes the application of `SSet.mayerVietorisδ_naturality`
+to a map of pushout squares.
 
 ## References
 
@@ -52,79 +57,6 @@ universe w v u
 
 namespace TopCat
 variable {X : TopCat.{v}}
-
-/-- The homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X` maps a subset `S` of `X` into the preimage of
-`S` under its inverse. -/
-lemma mapsTo_uliftFunctorObjHomeo_preimage_symm (S : Set X) :
-    Set.MapsTo X.uliftFunctorObjHomeo.{u} S (X.uliftFunctorObjHomeo.symm ⁻¹' S) :=
-  fun _ hx ↦ by rwa [Set.mem_preimage, Homeomorph.symm_apply_apply]
-
-/-- For a subset `S` of a space `X` and a subset `T` of the universe lift of `X` containing the
-image of `S`, the map from the universe lift of the subspace `S` to the subspace `T` that the
-homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X` induces. -/
-def uliftFunctorObjSubtypeHom {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) : uliftFunctor.{u}.obj (of S) ⟶ of T :=
-  ofHom ⟨fun x ↦ ⟨X.uliftFunctorObjHomeo ((of S).uliftFunctorObjHomeo.symm x).val,
-    h ((of S).uliftFunctorObjHomeo.symm x).property⟩, by fun_prop⟩
-
-/-- The map `TopCat.uliftFunctorObjSubtypeHom` followed by the inclusion of `T` is the universe
-lift of the inclusion of `S`. -/
-@[reassoc]
-lemma uliftFunctorObjSubtypeHom_comp_subtypeVal {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
-    uliftFunctorObjSubtypeHom h ≫ ofHom (ContinuousMap.subtypeVal T) =
-      uliftFunctor.{u}.map (ofHom (ContinuousMap.subtypeVal S)) :=
-  (rfl)
-
-/-- The maps `TopCat.uliftFunctorObjSubtypeHom` are natural in inclusions of subsets. -/
-@[reassoc]
-lemma uliftFunctor_map_inclusion_comp_uliftFunctorObjSubtypeHom {S S' : Set X}
-    {T T' : Set (uliftFunctor.{u}.obj X)} (hS : S ⊆ S') (hT : T ⊆ T')
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (h' : Set.MapsTo X.uliftFunctorObjHomeo S' T') :
-    uliftFunctor.{u}.map (ofHom (ContinuousMap.inclusion hS)) ≫ uliftFunctorObjSubtypeHom h' =
-      uliftFunctorObjSubtypeHom h ≫ ofHom (ContinuousMap.inclusion hT) :=
-  (rfl)
-
-/-- The map from the universe lift of the singular simplicial set of a subspace `S` of `X` to the
-singular simplicial set of a subspace `T` of the lift of `X` containing the image of `S`:
-the inverse of the comparison `TopCat.toSSetUliftIso` followed by the singular map of
-`TopCat.uliftFunctorObjSubtypeHom`. -/
-def uliftToSSetSubtypeHom {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
-    SSet.uliftFunctor.{u}.obj (toSSet.obj (of S)) ⟶ toSSet.obj (of T) :=
-  (toSSetUliftIso (of S)).inv ≫ toSSet.map (uliftFunctorObjSubtypeHom h)
-
-/-- The definition of `TopCat.uliftToSSetSubtypeHom`. -/
-lemma uliftToSSetSubtypeHom_def {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
-    uliftToSSetSubtypeHom h =
-      (toSSetUliftIso (of S)).inv ≫ toSSet.map (uliftFunctorObjSubtypeHom h) :=
-  (rfl)
-
-/-- The map `TopCat.uliftToSSetSubtypeHom` followed by the singular map of the inclusion of `T` is
-the inverse of `TopCat.toSSetUliftIso` followed by the singular map of the universe lift of the
-inclusion of `S`. -/
-@[reassoc]
-lemma uliftToSSetSubtypeHom_comp_toSSet_map_subtypeVal {S : Set X}
-    {T : Set (uliftFunctor.{u}.obj X)} (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
-    uliftToSSetSubtypeHom h ≫ toSSet.map (ofHom (ContinuousMap.subtypeVal T)) =
-      (toSSetUliftIso (of S)).inv ≫
-        toSSet.map (uliftFunctor.{u}.map (ofHom (ContinuousMap.subtypeVal S))) := by
-  rw [uliftToSSetSubtypeHom_def, Category.assoc, ← Functor.map_comp,
-    uliftFunctorObjSubtypeHom_comp_subtypeVal]
-
-/-- The maps `TopCat.uliftToSSetSubtypeHom` are natural in inclusions of subsets. -/
-@[reassoc]
-lemma uliftFunctor_map_toSSet_map_inclusion_comp_uliftToSSetSubtypeHom {S S' : Set X}
-    {T T' : Set (uliftFunctor.{u}.obj X)} (hS : S ⊆ S') (hT : T ⊆ T')
-    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (h' : Set.MapsTo X.uliftFunctorObjHomeo S' T') :
-    SSet.uliftFunctor.{u}.map (toSSet.map (ofHom (ContinuousMap.inclusion hS))) ≫
-        uliftToSSetSubtypeHom h' =
-      uliftToSSetSubtypeHom h ≫ toSSet.map (ofHom (ContinuousMap.inclusion hT)) := by
-  rw [uliftToSSetSubtypeHom_def, uliftToSSetSubtypeHom_def,
-    uliftFunctor_map_toSSet_map_comp_toSSetUliftIso_inv_assoc, Category.assoc,
-    ← Functor.map_comp, ← Functor.map_comp,
-    uliftFunctor_map_inclusion_comp_uliftFunctorObjSubtypeHom hS hT h h']
 
 variable (U V : Set X)
 
@@ -180,7 +112,7 @@ lemma map_toSmallSingularSubcomplex_right_comp_uliftSmallSingularSubcomplexHom :
 /-- The map `TopCat.uliftSmallSingularSubcomplexHom` followed by the inclusion of the small
 subcomplex of the lift is the universe lift of the inclusion of the small subcomplex of `X`,
 followed by the inverse of `TopCat.toSSetUliftIso`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma uliftSmallSingularSubcomplexHom_ι :
     uliftSmallSingularSubcomplexHom U V ≫ (smallSingularSubcomplex _ _).ι =
       SSet.uliftFunctor.{u}.map (X.smallSingularSubcomplex ![U, V]).ι ≫
@@ -223,7 +155,7 @@ theorem map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom (M : ModuleCat.{v}
     rw [SSet.homologyMap, ← TauCeti.smallSingularHomologyIso_hom M ![U, V] (hU.vecCons hV)
       ((U.iUnion_vecCons_pair V).trans hUV)]
     infer_instance
-  -- Both sides are determined on the homology of the singular simplices lying in `U` or in `V`.
+  -- The map from small-chain homology is an isomorphism, so it suffices to compare after it.
   rw [← cancel_epi ((ModuleCat.uliftFunctor.{u} k).map
       (SSet.homologyMap (X.smallSingularSubcomplex ![U, V]).ι M n)),
     ← Functor.map_comp_assoc, homologyMap_ι_comp_mayerVietorisδ M hU hV hUV n m h,
@@ -244,8 +176,8 @@ theorem map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom (M : ModuleCat.{v}
     (n := n) (m := m) (h := h)
 
 /-- The comparison of singular homology across universes commutes with the reduced Mayer–Vietoris
-connecting morphism `Hₖ₊₁(X; M) ⟶ H̃ₖ(U ∩ V; M)` followed by the inclusion of reduced into ordinary
-homology, in every degree `k`, in the form of
+connecting morphism `Hₙ₊₁(X; M) ⟶ H̃ₙ(U ∩ V; M)` followed by the inclusion of reduced into ordinary
+homology, in every degree `n`, in the form of
 `TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom`. -/
 @[reassoc]
 theorem map_reducedMayerVietorisδ_ι_comp_uliftSingularHomologyIso_hom (M : ModuleCat.{v} k)
