@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Algebra.MulAction
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Basic
 
 /-!
@@ -13,9 +14,9 @@ public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Basic
 Tau Ceti's `TauCeti.MilnorTotalSpace G` carries a right action of `G`, written as a left action
 of `Gᵐᵒᵖ` that multiplies every vertex label on the right
 (`TauCeti.MilnorTotalSpace.instMulActionOp`). When `G` is commutative, `MulOpposite.op` is an
-isomorphism `G ≃* Gᵐᵒᵖ` (`MulOpposite.opMulEquiv`), and composing with it gives a left action of
-`G` itself. This file puts that action on `MilnorTotalSpace G`, and transfers to it the joint
-continuity (`TauCeti.MilnorTotalSpace.instContinuousSMul`) and the freeness
+isomorphism `G ≃* Gᵐᵒᵖ`, and composing with it gives a left action of `G` itself
+(`MulAction.ofMulOpposite`). This file puts that action on `MilnorTotalSpace G`, and transfers to
+it the joint continuity (`TauCeti.MilnorTotalSpace.instContinuousSMul`) and the freeness
 (`TauCeti.MilnorTotalSpace.instIsCancelSMulOp`) of the right action.
 
 ## Main definitions and results
@@ -48,11 +49,11 @@ variable [CommMonoid G]
 /-- For a commutative monoid `G`, the left action of `G` on `MilnorTotalSpace G` through the
 isomorphism `op : G ≃* Gᵐᵒᵖ`: `g • p` multiplies every vertex label of `p` by `g`. -/
 instance instMulActionOfComm : MulAction G (MilnorTotalSpace G) :=
-  MulAction.compHom _ (opMulEquiv : G ≃* Gᵐᵒᵖ).toMonoidHom
+  MulAction.ofMulOpposite G _
 
 /-- The left action of a commutative monoid is its right action. -/
-instance instIsCentralScalar : IsCentralScalar G (MilnorTotalSpace G) where
-  op_smul_eq_smul _ _ := rfl
+instance instIsCentralScalar : IsCentralScalar G (MilnorTotalSpace G) :=
+  MulAction.isCentralScalar_ofMulOpposite
 
 /-- The left action of a commutative monoid preserves the weights. -/
 @[simp] theorem weight_smul' (g : G) (i : ℕ) (p : MilnorTotalSpace G) :
@@ -81,14 +82,13 @@ theorem smul_mem_coordSet_iff' (g : G) {i : ℕ} {p : MilnorTotalSpace G} :
 continuous. -/
 instance instContinuousSMulOfComm [TopologicalSpace G] [ContinuousMul G] :
     ContinuousSMul G (MilnorTotalSpace G) :=
-  MulAction.continuousSMul_compHom (f := (opMulEquiv : G ≃* Gᵐᵒᵖ).toMonoidHom) continuous_op
+  MulAction.continuousSMul_ofMulOpposite
 
 end CommMonoid
 
 /-- The left action of a commutative group on `MilnorTotalSpace G` is free. -/
 instance instIsCancelSMulOfComm [CommGroup G] : IsCancelSMul G (MilnorTotalSpace G) :=
-  isCancelSMul_iff_eq_one_of_smul_eq.mpr fun g p h ↦
-    op_injective (IsCancelSMul.eq_one_of_smul (G := Gᵐᵒᵖ) ((op_smul_eq_smul g p).trans h))
+  MulAction.isCancelSMul_ofMulOpposite
 
 end TauCeti.MilnorTotalSpace
 
