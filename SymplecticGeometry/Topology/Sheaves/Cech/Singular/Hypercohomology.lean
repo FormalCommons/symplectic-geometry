@@ -17,8 +17,8 @@ import TauCeti.Topology.Sets.Opens
 /-!
 # The total Čech complex and the Čech hypercohomology of the presheaf of twisted cochains
 
-For a local system `L` on a space `Y` and a family `U : ι → Opens Y`, Tau Ceti's Čech complex
-`TauCeti.CategoryTheory.cechComplexFunctor U` of the presheaf of cochain complexes
+For a local system `L` on a space `Y` and a family `U : ι → Opens Y`, Mathlib's Čech complex
+`CategoryTheory.cechComplexFunctor U` of the presheaf of cochain complexes
 `V ↦ C^•(V; L|V)` has, in Čech degree `p`, the product over tuples `a` of the cochains of the
 categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`. The library's double complex
 `SymplecticGeometry.cechSingularBicomplex L U` takes the cochains of the intersections
@@ -32,7 +32,7 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
 
 ## Main definitions
 
-* `SymplecticGeometry.cechComplexRestrictCochainComplexPresheafIso L U`: Tau Ceti's Čech complex
+* `SymplecticGeometry.cechComplexRestrictCochainComplexPresheafIso L U`: Mathlib's Čech complex
   of `TauCeti.LocalCoefficientSystem.restrictCochainComplexPresheaf L` is
   `cechSingularBicomplex L U`, with the identification of the cochains of the categorical
   product with those of the intersection as components.
@@ -138,7 +138,7 @@ private lemma cechComplexRestrictCochainComplexPresheafXIso_hom_π (n : ℕ)
   exact congrArg _ (Pi.map_π (fun a ↦ eqToHom (congrArg L.restrictCochainComplex
     (coe_piObj_eq_openCoverTupleIntersection U a))) a)
 
-/-- Tau Ceti's Čech complex of the presheaf `V ↦ C^•(V; L|V)` for the family `U` is the
+/-- Mathlib's Čech complex of the presheaf `V ↦ C^•(V; L|V)` for the family `U` is the
 Čech–singular double complex `cechSingularBicomplex L U`: on the factor of each tuple, the
 isomorphism identifies the cochains of the categorical product of the selected members with
 those of their intersection. -/
@@ -201,7 +201,7 @@ lemma restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp :
       (cochainComplexPullback_subtypeVal_comp_eqToHom L
         (coe_piObj_eq_openCoverTupleIntersection U a)))
 
-/-- Tau Ceti's Čech complex of the presheaf of `ℤ`-indexed cochain complexes
+/-- Mathlib's Čech complex of the presheaf of `ℤ`-indexed cochain complexes
 `V ↦ C^•(V; L|V)` is `cechSingularBicomplex L U` with each column extended by zero to `ℤ`: Tau
 Ceti's `cechComplexFunctorMapIso` for the extension functor, which preserves products, followed
 by `cechComplexRestrictCochainComplexPresheafIso`. -/
