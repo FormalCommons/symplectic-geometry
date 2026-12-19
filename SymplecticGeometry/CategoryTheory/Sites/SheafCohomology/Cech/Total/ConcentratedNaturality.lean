@@ -19,7 +19,11 @@ degree `k` with the Čech cohomology of its presheaf `P ⋙ eval k` of degree `k
 `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero` of its total Čech complex on each family.
 This file shows that both identifications are natural in `P`:
 `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero_hom_naturality` and
-`TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero_hom_naturality`.
+`TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero_hom_naturality`. It also describes the
+inverse of `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero` in each degree: it sends the
+Čech cochains of degree `p` of `P ⋙ eval k` to the term of bidegree `(p, k)` of the total
+complex, with the sign `(-1) ^ (p * k)` of the flip of the bicomplex
+(`TauCeti.CategoryTheory.extendXIso_inv_comp_cechTotalComplexIsoOfIsZero_inv_f`).
 
 The naturality of the row comparison `TauCeti.CategoryTheory.extendedCechRowIso` comes from
 Tau Ceti's `HomologicalComplex.mapExtendIso_hom_naturality` and the naturality of
@@ -95,6 +99,66 @@ lemma cechTotalComplexIsoOfIsZero_hom_naturality :
     cechTotalComplexFunctor_map, total_map_totalFlipIso_inv_assoc, Category.assoc]
   rw [shiftIsoTotalOfIsZero_inv_naturality_assoc, ← Functor.map_comp,
     extendedCechRowIso_hom_naturality, Functor.map_comp]
+
+/-- In total degree `n = p + k`, the inverse of `cechTotalComplexIsoOfIsZero` sends the Čech
+cochains of degree `p` of the presheaf `P ⋙ eval k` to the term of bidegree `(p, k)` of the
+Čech bicomplex, through the comparison `cechComplexFunctorMapIso`, with the sign `(-1) ^ (p * k)`.
+-/
+lemma extendXIso_inv_comp_cechTotalComplexIsoOfIsZero_inv_f (p : ℕ) (n : ℤ) (h : p + k = n) :
+    (((cechComplexFunctor U).obj (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k)).extendXIso
+        ComplexShape.embeddingUpNat (i := p) rfl).inv ≫
+        (CochainComplex.shiftFunctorObjXIso
+          (((cechComplexFunctor U).obj (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k)).extend
+            ComplexShape.embeddingUpNat) (-k) n p (by omega)).inv ≫
+        (cechTotalComplexIsoOfIsZero U P k hP).inv.f n =
+      ((p : ℤ) * k).negOnePow • (((cechComplexFunctorMapIso U
+          (HomologicalComplex.eval A (ComplexShape.up ℤ) k)).inv.app P).f p ≫
+        (((cechComplexFunctor U).obj P).extendXIso ComplexShape.embeddingUpNat
+          (i := p) rfl).inv.f k ≫
+        ιTotal (((cechComplexFunctor U).obj P).extend ComplexShape.embeddingUpNat)
+          (ComplexShape.up ℤ) p k n h) := by
+  simp only [cechTotalComplexIsoOfIsZero, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
+    HomologicalComplex.comp_f, CochainComplex.shiftFunctor_map_f', shiftIsoTotalOfIsZero_hom_f,
+    CochainComplex.shiftFunctorObjXIso, Category.assoc]
+  -- the index `n + -k` of the row is `p` only propositionally
+  have key (q : ℤ) (hq : q = p) (h' : k + q = n) :
+      (((cechComplexFunctor U).obj
+          (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k)).extendXIso
+          ComplexShape.embeddingUpNat (i := p) rfl).inv ≫
+        (HomologicalComplex.XIsoOfEq _ hq).inv ≫ (extendedCechRowIso U P k).inv.f q ≫
+        ((HomologicalComplex₂.flipFunctor A (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj
+          (((cechComplexFunctor U).obj P).extend ComplexShape.embeddingUpNat)).ιTotal
+          (ComplexShape.up ℤ) k q n h' ≫
+        (totalFlipIso (((cechComplexFunctor U).obj P).extend ComplexShape.embeddingUpNat)
+          (ComplexShape.up ℤ)).hom.f n =
+      ((p : ℤ) * k).negOnePow • (((cechComplexFunctorMapIso U
+          (HomologicalComplex.eval A (ComplexShape.up ℤ) k)).inv.app P).f p ≫
+        (((cechComplexFunctor U).obj P).extendXIso ComplexShape.embeddingUpNat
+          (i := p) rfl).inv.f k ≫
+        ιTotal (((cechComplexFunctor U).obj P).extend ComplexShape.embeddingUpNat)
+          (ComplexShape.up ℤ) p k n h) := by
+    subst hq
+    have hrow : (((cechComplexFunctor U).obj
+          (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k)).extendXIso
+          ComplexShape.embeddingUpNat (i := p) rfl).inv ≫ (extendedCechRowIso U P k).inv.f p =
+        ((cechComplexFunctorMapIso U
+          (HomologicalComplex.eval A (ComplexShape.up ℤ) k)).inv.app P).f p ≫
+        (((cechComplexFunctor U).obj P).extendXIso ComplexShape.embeddingUpNat
+          (i := p) rfl).inv.f k := by
+      have e := congrArg (fun f ↦ f.f (p : ℤ)) (extendedCechRowIso U P k).inv_hom_id
+      simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at e
+      rw [← cancel_mono ((extendedCechRowIso U P k).hom.f p), Category.assoc, e,
+        extendedCechRowIso_hom_f]
+      simp only [HomologicalComplex.eval_map, ← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id,
+        HomologicalComplex.id_f, Category.id_comp, ← NatTrans.comp_app, Category.assoc,
+        NatTrans.id_app]
+      erw [Category.comp_id]
+    simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv]
+    erw [Category.id_comp]
+    simp only [reassoc_of% hrow, HomologicalComplex₂.flipFunctor_obj]
+    rw [ιTotal_totalFlipIso_f_hom]
+    simp
+  exact key (n + -k) (by omega) (by omega)
 
 end FixedFamily
 
