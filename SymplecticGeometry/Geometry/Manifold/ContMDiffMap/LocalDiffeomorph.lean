@@ -125,7 +125,7 @@ theorem isOpen_setOfPred_isLocalDiffeomorph (hn : 1 ≤ n) :
     isOpen_iff_mem_nhds.2 fun ⟨_, _⟩ hp ↦ by
       rw [nhds_prod_eq]
       exact eventually_isInvertible_mfderiv hn hp
-  filter_upwards [(TauCeti.isOpen_forall_prodMk_mem (ι := _root_.id) continuous_id hW).mem_nhds
+  filter_upwards [(TauCeti.isOpen_forall_prodMk_mem continuous_id hW).mem_nhds
     fun x ↦ (hf₀ x).isInvertible_mfderiv hn0] with f hf
   exact TauCeti.isLocalDiffeomorph_of_mfderiv_eq f.contMDiff hn hf
 
