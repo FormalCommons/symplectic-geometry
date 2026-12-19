@@ -97,6 +97,13 @@ through the braiding (`TauCeti.IntervalDiagram.hocolimWhiskerRightDesc`).
   is `TauCeti.IntervalDiagram.hocolimFlagSum` of the signed staircase sum, up to the Koszul sign.
 * `TauCeti.IntervalDiagram.tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum`: restricting
   along the arrows of `A` and `B` moves that flag sum to a larger interval.
+* `TauCeti.IntervalDiagram.hocolimFlagSum_tensorHom_hocolimFlagSum_hocolimTensor`: the shuffle map
+  on the tensor product of two flag sums is the flag sum of the staircase sums, up to the Koszul
+  sign.
+* `TauCeti.IntervalDiagram.hocolimFlagSum_tensorHom_hocolimι_hocolimTensor` and
+  `TauCeti.IntervalDiagram.hocolimι_tensorHom_hocolimFlagSum_hocolimTensor`: the shuffle map on
+  a flag sum in the first or the second factor, tensored with a summand of the other, is the
+  flag sum of the staircase sums, up to the Koszul sign.
 * `TauCeti.IntervalDiagram.δ_hocolimTensorCochain`: the shuffle map commutes with the
   differentials.
 * `TauCeti.IntervalDiagram.hocolimTensor_naturality`: the shuffle map is natural in both interval
@@ -812,6 +819,98 @@ lemma ι_hocolimTensor {σ : Finset (LinearExtension S)} (hσ' : IsFlag σ) {p :
   rw [hocolimTensor_f, ι_hocolimTensorCochain]
 
 end Cocycle
+
+/-- The shuffle map on the tensor product of flag sums `hocolimFlagSum A I p i a ha g` and
+`hocolimFlagSum B J q j b hb g'`, for `g` supported on flags of `S` with `p + 1` vertices whose
+interval lies in `I` and `g'` supported on flags of `T` with `q + 1` vertices whose interval lies
+in `J`: it is `(-1) ^ (q * a)` times `hocolimFlagSum` of
+`∑ σ, ∑ τ, (g σ * g' τ) • staircaseSum σ τ` on the interval of `S × T` with factors `I` and `J`,
+after the identification `tensor_obj_prodEquiv_symm`. The Koszul sign is the same for every pair
+of flags in the supports, since the numbers of their vertices are fixed. -/
+@[reassoc]
+lemma hocolimFlagSum_tensorHom_hocolimFlagSum_hocolimTensor {I : NonemptyInterval S} {p : ℕ}
+    {g : Finset (LinearExtension S) →₀ ℤ}
+    (hg : ∀ σ ∈ g.support, ∃ hσ' : IsFlag σ, #σ = p + 1 ∧ flagInterval hσ' ≤ I)
+    {J : NonemptyInterval T} {q : ℕ} {g' : Finset (LinearExtension T) →₀ ℤ}
+    (hg' : ∀ τ ∈ g'.support, ∃ hτ' : IsFlag τ, #τ = q + 1 ∧ flagInterval hτ' ≤ J)
+    (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) :
+    (hocolimFlagSum A I p i a ha g ⊗ₘ hocolimFlagSum B J q j b hb g') ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫ (hocolimTensor A B).f n =
+      ((q : ℤ) * a).negOnePow •
+        (HomologicalComplex.ιTensorObj _ _ a b (a + b) rfl ≫
+          (eqToHom (tensor_obj_prodEquiv_symm A B I J).symm).f (a + b) ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (I, J)) (p + q) n (a + b)
+            (by push_cast; omega)
+            (g.sum fun σ k ↦ g'.sum fun τ l ↦ (k * l) • staircaseSum σ τ)) := by
+  have hA : hocolimFlagSum A I p i a ha g =
+      ∑ σ ∈ g.support, hocolimFlagSum A I p i a ha (Finsupp.single σ (g σ)) := by
+    conv_lhs => rw [← g.sum_single]
+    rw [Finsupp.sum, map_sum]
+  have hB : hocolimFlagSum B J q j b hb g' =
+      ∑ τ ∈ g'.support, hocolimFlagSum B J q j b hb (Finsupp.single τ (g' τ)) := by
+    conv_lhs => rw [← g'.sum_single]
+    rw [Finsupp.sum, map_sum]
+  rw [hA, hB, sum_tensor, Preadditive.sum_comp, Finsupp.sum, map_sum, Preadditive.comp_sum,
+    Preadditive.comp_sum, smul_sum]
+  refine sum_congr rfl fun σ hσg ↦ ?_
+  rw [tensor_sum, Preadditive.sum_comp, Finsupp.sum, map_sum, Preadditive.comp_sum,
+    Preadditive.comp_sum, smul_sum]
+  refine sum_congr rfl fun τ hτg ↦ ?_
+  obtain ⟨hσ', hσ, hσI⟩ := hg σ hσg
+  obtain ⟨hτ', hτ, hτJ⟩ := hg' τ hτg
+  rw [hocolimFlagSum_single A I hσ' hσ hσI, hocolimFlagSum_single B J hτ' hτ hτJ,
+    zsmul_tensorHom, tensorHom_zsmul, Preadditive.zsmul_comp, Preadditive.zsmul_comp,
+    hocolimTensor_f, map_tensorHom_map_comp_ι_hocolimTensorCochain hσ' hσ hτ' hτ i j n a b (a + b)
+      hn ha hb rfl hσI hτJ, map_zsmul, Preadditive.comp_zsmul, Preadditive.comp_zsmul]
+  simp only [Units.smul_def, smul_smul]
+  congr 1
+  ring
+
+/-- The shuffle map on the tensor product of `hocolimFlagSum A I p i a ha g`, for a function `g`
+supported on flags of `S` with `p + 1` vertices whose interval lies in an interval `I`, and the
+summand of a flag `τ = {t₀ < ⋯ < t_q}` of `T`: it is `(-1) ^ (q * a)` times `hocolimFlagSum` of
+`∑ σ, g σ • staircaseSum σ τ` on the interval of `S × T` with factors `I` and `[t₀, t_q]`, after
+the identification `tensor_obj_prodEquiv_symm`. -/
+@[reassoc]
+lemma hocolimFlagSum_tensorHom_hocolimι_hocolimTensor {I : NonemptyInterval S} {p : ℕ}
+    {g : Finset (LinearExtension S) →₀ ℤ}
+    (hg : ∀ σ ∈ g.support, ∃ hσ' : IsFlag σ, #σ = p + 1 ∧ flagInterval hσ' ≤ I)
+    {τ : Finset (LinearExtension T)} (hτ' : IsFlag τ) {q : ℕ} (hτ : #τ = q + 1)
+    (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) :
+    (hocolimFlagSum A I p i a ha g ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫ (hocolimTensor A B).f n =
+      ((q : ℤ) * a).negOnePow •
+        (HomologicalComplex.ιTensorObj _ _ a b (a + b) rfl ≫
+          (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f (a + b) ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (I, flagInterval hτ')) (p + q) n (a + b)
+            (by push_cast; omega) (g.sum fun σ k ↦ k • staircaseSum σ τ)) := by
+  rw [hocolimι_eq_hocolimFlagSum_single B hτ' hτ,
+    hocolimFlagSum_tensorHom_hocolimFlagSum_hocolimTensor hg (by simp [hτ', hτ]) i j n a b hn ha
+      hb]
+  simp [Finsupp.sum_single_index]
+
+/-- The shuffle map on the tensor product of the summand of a flag `σ = {s₀ < ⋯ < sₚ}` of `S` and
+`hocolimFlagSum B J q j b hb g`, for a function `g` supported on flags of `T` with `q + 1` vertices
+whose interval lies in an interval `J`: it is `(-1) ^ (q * a)` times `hocolimFlagSum` of
+`∑ τ, g τ • staircaseSum σ τ` on the interval of `S × T` with factors `[s₀, sₚ]` and `J`, after
+the identification `tensor_obj_prodEquiv_symm`. -/
+@[reassoc]
+lemma hocolimι_tensorHom_hocolimFlagSum_hocolimTensor {σ : Finset (LinearExtension S)}
+    (hσ' : IsFlag σ) {p : ℕ} (hσ : #σ = p + 1) {J : NonemptyInterval T} {q : ℕ}
+    {g : Finset (LinearExtension T) →₀ ℤ}
+    (hg : ∀ τ ∈ g.support, ∃ hτ' : IsFlag τ, #τ = q + 1 ∧ flagInterval hτ' ≤ J)
+    (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) :
+    (A.hocolimι hσ' hσ i a ha ⊗ₘ hocolimFlagSum B J q j b hb g) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫ (hocolimTensor A B).f n =
+      ((q : ℤ) * a).negOnePow •
+        (HomologicalComplex.ιTensorObj _ _ a b (a + b) rfl ≫
+          (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f (a + b) ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', J)) (p + q) n (a + b)
+            (by push_cast; omega) (g.sum fun τ k ↦ k • staircaseSum σ τ)) := by
+  rw [hocolimι_eq_hocolimFlagSum_single A hσ' hσ,
+    hocolimFlagSum_tensorHom_hocolimFlagSum_hocolimTensor (by simp [hσ', hσ]) hg i j n a b hn ha
+      hb]
+  simp [Finsupp.sum_single_index]
 
 /-- The shuffle map is natural in both interval diagrams: for maps `α : A ⟶ A'` and
 `β : B ⟶ B'`, it intertwines `hocolimMap α ⊗ hocolimMap β` with the map induced by their product
