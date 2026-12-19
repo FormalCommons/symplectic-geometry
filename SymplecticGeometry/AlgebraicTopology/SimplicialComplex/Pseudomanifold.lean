@@ -60,13 +60,13 @@ dimension this adds no simplex of the dimension of the orientation.
   empty boundary.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_map`,
   `PreAbstractSimplicialComplex.isPseudomanifold_map_iff`: an injective relabeling carries the
-  boundary subcomplex to the boundary subcomplex, and a strictly monotone one keeps and reflects
-  the pseudomanifold conditions.
+  boundary subcomplex to the boundary subcomplex, and keeps and reflects the pseudomanifold
+  conditions.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_map_iff`: a coherent orientation moves
-  along a strictly monotone relabeling by Tau Ceti's `TauCeti.OrderedSimplicialChain.map` of
+  along an injective relabeling by Tau Ceti's `TauCeti.OrderedSimplicialChain.map` of
   `PreAbstractSimplicialComplex.addSingletonsMap`, which commutes with the boundary and sends
-  each cell to its image cell
-  (`TauCeti.OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain`).
+  each cell to its image cell up to a sign
+  (`TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`).
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
@@ -352,79 +352,79 @@ end Simplex
 
 section OrderedMap
 
-/-! ### Strictly monotone relabelings and restrictions -/
+/-! ### Injective relabelings of coherent orientations and restrictions -/
 
 open AbstractSimplicialComplex
 
 variable {K k} {κ : Type*} [LinearOrder κ] {f : ι → κ}
 
-/-- A strictly monotone relabeling moves a chain `c` of `K` to a coherent orientation of
-`K.map f` exactly when `c` is a coherent orientation of `K`. -/
-theorem isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ)
+/-- An injective relabeling moves a chain `c` of `K` to a coherent orientation of `K.map f`
+exactly when `c` is a coherent orientation of `K`. The chain map may change the sign of each
+cell, by the permutation that sorts its image vertices; coherence does not see these signs. -/
+theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
     (c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) :
     (K.map f).IsCoherentOrientation n
         (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c) ↔
       K.IsCoherentOrientation n c := by
-  have hinj := addSingletonsCellMap_injective (K := K) hf.injective
+  have hg : Function.Injective (addSingletonsMap K f) := by rwa [coe_addSingletonsMap]
+  have hF (m : ℕ) (σ : RealizationCell (addSingletons ι K) m) :
+      σ.map (addSingletonsMap K f) hg.injOn = addSingletonsCellMap hf m σ :=
+    (addSingletonsCellMap_apply hf m σ).symm
+  have hunit (σ : RealizationCell (addSingletons ι K) (n + 1)) :
+      IsUnit (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c
+        (addSingletonsCellMap hf (n + 1) σ)) ↔ IsUnit (c σ) := by
+    obtain ⟨u, hu⟩ := OrderedSimplicialChain.exists_map_apply_map_eq_units_smul (R := ℤ) hg σ
+    rw [← hF, hu, Units.smul_def, smul_eq_mul, Units.isUnit_units_mul]
   rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
     OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply,
-    OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf,
-    OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf, Finsupp.lmapDomain_apply,
-    Finsupp.lmapDomain_apply, Finsupp.mapDomain_support_of_injective (hinj n)]
-  refine and_congr ⟨fun h σ => ?_, fun h d => ?_⟩ ?_
-  · simpa only [Finsupp.mapDomain_apply_of_injective (hinj _)] using
-      h (addSingletonsCellMap hf.injective _ σ)
-  · obtain ⟨σ, rfl⟩ := addSingletonsCellMap_surjective hf.injective n d
-    rw [Finsupp.mapDomain_apply_of_injective (hinj _)]
-    exact h σ
+    OrderedSimplicialChain.support_map_of_injective hg]
+  refine and_congr ⟨fun h σ => (hunit σ).mp (h _), fun h d => ?_⟩ ?_
+  · obtain ⟨σ, rfl⟩ := addSingletonsCellMap_surjective hf n d
+    exact (hunit σ).mpr (h σ)
   · simp only [Finset.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     refine forall₂_congr fun τ _ => ?_
-    rw [val_val_addSingletonsCellMap, pseudomanifoldBoundary_map hf.injective,
-      image_mem_map_iff hf.injective]
+    rw [hF, val_val_addSingletonsCellMap, pseudomanifoldBoundary_map hf, image_mem_map_iff hf]
 
-/-- A strictly monotone relabeling has a coherent orientation exactly when the complex has one. -/
-theorem exists_isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ) :
+/-- An injective relabeling has a coherent orientation exactly when the complex has one. -/
+theorem exists_isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ) :
     (∃ c, (K.map f).IsCoherentOrientation n c) ↔ ∃ c, K.IsCoherentOrientation n c := by
   refine ⟨fun ⟨c', h⟩ => ?_, fun ⟨c, h⟩ => ⟨_, (isCoherentOrientation_map_iff hf n c).mpr h⟩⟩
-  refine ⟨Finsupp.comapDomain (addSingletonsCellMap hf.injective (n + 1)) c'
-      (addSingletonsCellMap_injective hf.injective _).injOn,
-    (isCoherentOrientation_map_iff hf n _).mp ?_⟩
-  rwa [OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf,
-    Finsupp.lmapDomain_apply,
-    Finsupp.mapDomain_comapDomain _ (addSingletonsCellMap_injective hf.injective _) c'
-      fun d _ => addSingletonsCellMap_surjective hf.injective n d]
+  obtain ⟨c, rfl⟩ := OrderedSimplicialChain.map_surjective (R := ℤ) (f := addSingletonsMap K f)
+    (fun d => by
+      obtain ⟨σ, rfl⟩ := addSingletonsCellMap_surjective hf n d
+      exact ⟨σ, _, (addSingletonsCellMap_apply hf (n + 1) σ).symm⟩) c'
+  exact ⟨c, (isCoherentOrientation_map_iff hf n c).mp h⟩
 
-/-- A strictly monotone relabeling of `K` is a pseudomanifold of dimension `k` exactly when `K`
+/-- An injective relabeling of `K` is a pseudomanifold of dimension `k` exactly when `K`
 is. Its boundary is the relabeled boundary of `K` (`pseudomanifoldBoundary_map`). -/
-theorem isPseudomanifold_map_iff (hf : StrictMono f) :
+theorem isPseudomanifold_map_iff (hf : Function.Injective f) :
     (K.map f).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
-  have hcard (σ : Finset ι) : (σ.image f).card = σ.card := Finset.card_image_of_injective _
-    hf.injective
-  have hmem (σ : Finset ι) : σ.image f ∈ K.map f ↔ σ ∈ K := image_mem_map_iff hf.injective
+  have hcard (σ : Finset ι) : (σ.image f).card = σ.card := Finset.card_image_of_injective _ hf
+  have hmem (σ : Finset ι) : σ.image f ∈ K.map f ↔ σ ∈ K := image_mem_map_iff hf
   constructor
   · intro h
-    refine ⟨(isPure_map_iff f hf.injective).mp h.isPure, ?_, fun τ hτ hτk => ?_,
+    refine ⟨(isPure_map_iff f hf).mp h.isPure, ?_, fun τ hτ hτk => ?_,
       fun σ hσ hσk σ' hσ' hσ'k => ?_, fun n hn => ?_⟩
     · obtain ⟨σ', hσ', hc⟩ := h.exists_facet
       obtain ⟨σ, hσ, rfl⟩ := mem_map_iff.mp hσ'
       exact ⟨σ, hσ, hcard σ ▸ hc⟩
-    · simpa only [ncard_cofacets_map_image hf.injective] using
+    · simpa only [ncard_cofacets_map_image hf] using
         h.ncard_cofacets _ ((hmem τ).mpr hτ) ((hcard τ).trans hτk)
-    · exact (reflTransGen_facetAdj_map_image_iff hf.injective).mp
+    · exact (reflTransGen_facetAdj_map_image_iff hf).mp
         (h.facets_connected _ ((hmem σ).mpr hσ) ((hcard σ).trans hσk) _ ((hmem σ').mpr hσ')
           ((hcard σ').trans hσ'k))
     · exact (exists_isCoherentOrientation_map_iff hf n).mp (h.exists_isCoherentOrientation n hn)
   · intro h
-    refine ⟨(isPure_map_iff f hf.injective).mpr h.isPure, ?_, fun τ' hτ' hτk => ?_,
+    refine ⟨(isPure_map_iff f hf).mpr h.isPure, ?_, fun τ' hτ' hτk => ?_,
       fun σ₁ hσ₁ hσk σ₂ hσ₂ hσ'k => ?_, fun n hn => ?_⟩
     · obtain ⟨σ, hσ, hc⟩ := h.exists_facet
       exact ⟨σ.image f, (hmem σ).mpr hσ, (hcard σ).trans hc⟩
     · obtain ⟨τ, hτ, rfl⟩ := mem_map_iff.mp hτ'
-      simpa only [ncard_cofacets_map_image hf.injective] using
+      simpa only [ncard_cofacets_map_image hf] using
         h.ncard_cofacets τ hτ ((hcard τ).symm.trans hτk)
     · obtain ⟨σ, hσ, rfl⟩ := mem_map_iff.mp hσ₁
       obtain ⟨σ', hσ', rfl⟩ := mem_map_iff.mp hσ₂
-      exact (reflTransGen_facetAdj_map_image_iff hf.injective).mpr
+      exact (reflTransGen_facetAdj_map_image_iff hf).mpr
         (h.facets_connected σ hσ ((hcard σ).symm.trans hσk) σ' hσ' ((hcard σ').symm.trans hσ'k))
     · exact (exists_isCoherentOrientation_map_iff hf n).mpr (h.exists_isCoherentOrientation n hn)
 
@@ -438,7 +438,7 @@ variable {K k} {S : Set ι}
 `ι`, is a pseudomanifold of dimension `k` exactly when `K` is. -/
 theorem isPseudomanifold_restrict_iff (hS : ∀ v, {v} ∈ K → v ∈ S) :
     (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
-  rw [← isPseudomanifold_map_iff (Subtype.val_strictMono (· ∈ S)),
+  rw [← isPseudomanifold_map_iff Subtype.val_injective,
     map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
 
 end Restrict
