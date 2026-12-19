@@ -268,6 +268,110 @@ variable (he : ∀ i, K.d (i + 2) (i + 1) ≫ (e i).hom = (e (i + 1)).hom ≫ K'
     (ComplexShape.down ℕ) (i + 1, j) = n),
       K'.ιTotal (ComplexShape.down ℕ) (i + 1) j n h ≫ φ.f n = 0)
 
+include he in
+omit [K.HasTotal (ComplexShape.down ℕ)] [K'.HasTotal (ComplexShape.down ℕ)] in
+private lemma d_f_comp_hom_f (i q : ℕ) :
+    (K.d (i + 1 + 1) (i + 1)).f q ≫ (e i).hom.f q =
+      (e (i + 1)).hom.f q ≫ (K'.d (i + 1) i).f q := by
+  rw [← HomologicalComplex.comp_f, he, HomologicalComplex.comp_f]
+
+include hφ₀ in
+omit [K.HasTotal (ComplexShape.down ℕ)] [HasHomotopyCofiber φ] in
+private lemma hom_f_ιTotal_zero_φ_f (q : ℕ) :
+    (e 0).hom.f q ≫ K'.ιTotal (ComplexShape.down ℕ) 0 q q (zero_add q) ≫ φ.f q =
+      (K.d 1 0).f q ≫ g.hom.f q := by
+  rw [hφ₀, ← HomologicalComplex.comp_f_assoc, Iso.hom_inv_id, HomologicalComplex.id_f,
+    Category.id_comp]
+
+/-- `totalIsoHomotopyCofiberHomX` commutes with the differentials on the column `0`. -/
+private lemma ιTotal_d_totalIsoHomotopyCofiberHomX_zero (n : ℕ) :
+    K.ιTotal (ComplexShape.down ℕ) 0 (n + 1) (n + 1) (zero_add _) ≫
+        (K.total (ComplexShape.down ℕ)).d (n + 1) n ≫ totalIsoHomotopyCofiberHomX e g φ n =
+      K.ιTotal (ComplexShape.down ℕ) 0 (n + 1) (n + 1) (zero_add _) ≫
+        totalIsoHomotopyCofiberHomX e g φ (n + 1) ≫ (homotopyCofiber φ).d (n + 1) n := by
+  rw [total_d, Preadditive.add_comp, Preadditive.comp_add, ι_D₁_assoc, ι_D₂_assoc,
+    reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_zero, d₁_eq_zero _ _ _ _ _ (by simp),
+    zero_comp, zero_add, d₂_eq K _ 0 (ComplexShape.down_mk _ _ rfl) n (by simp)]
+  simp [ιTotal_totalIsoHomotopyCofiberHomX_zero]
+
+include hφ₀ in
+/-- `totalIsoHomotopyCofiberHomX` commutes with the differentials on the column `1`, which goes
+to the column `0` of `K'`. -/
+private lemma ιTotal_d_totalIsoHomotopyCofiberHomX_one (q n : ℕ)
+    (h : ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (0 + 1, q) = n + 1) :
+    K.ιTotal (ComplexShape.down ℕ) (0 + 1) q (n + 1) h ≫
+        (K.total (ComplexShape.down ℕ)).d (n + 1) n ≫ totalIsoHomotopyCofiberHomX e g φ n =
+      K.ιTotal (ComplexShape.down ℕ) (0 + 1) q (n + 1) h ≫
+        totalIsoHomotopyCofiberHomX e g φ (n + 1) ≫ (homotopyCofiber φ).d (n + 1) n := by
+  have hφ₀' := hom_f_ιTotal_zero_φ_f e g φ hφ₀
+  rw [total_d, Preadditive.add_comp, Preadditive.comp_add, ι_D₁_assoc, ι_D₂_assoc]
+  rcases q with _ | q
+  · obtain rfl : n = 0 := by simp at h; omega
+    rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 0 0 (0 + 1) h rfl rfl,
+      d₁_eq K _ (ComplexShape.down_mk (0 + 1) 0 rfl) 0 0 rfl, d₂_eq_zero _ _ _ _ _ (by simp)]
+    simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
+    rw [homotopyCofiber.inlX_d' φ (0 + 1) 0 rfl (by simp)]
+    simp [reassoc_of% hφ₀', ιTotal_totalIsoHomotopyCofiberHomX_zero, add_comm]
+  · obtain rfl : n = q + 1 := by simp at h; omega
+    rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 (q + 1) (q + 1) (q + 1 + 1)
+        h (by simp) rfl,
+      d₁_eq K _ (ComplexShape.down_mk (0 + 1) 0 rfl) (q + 1) (q + 1) (by simp),
+      d₂_eq K _ (0 + 1) (ComplexShape.down_mk (q + 1) q rfl) (q + 1) (by simp; omega)]
+    simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
+    rw [homotopyCofiber.inlX_d φ (q + 1 + 1) (q + 1) q rfl rfl]
+    simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
+      ι_D₁_assoc, ι_D₂_assoc]
+    rw [d₁_eq_zero _ _ _ _ _ (by simp), d₂_eq K' _ 0 (ComplexShape.down_mk (q + 1) q rfl) q
+        (by simp),
+      ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 q q (q + 1) _ (by simp) rfl]
+    simp [reassoc_of% hφ₀', ιTotal_totalIsoHomotopyCofiberHomX_zero, add_comm]
+
+include he hφ in
+/-- `totalIsoHomotopyCofiberHomX` commutes with the differentials on the column `i + 2`, which
+goes to the column `i + 1` of `K'`. -/
+private lemma ιTotal_d_totalIsoHomotopyCofiberHomX_succ_succ (i q n : ℕ)
+    (h : ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (i + 1 + 1, q) = n + 1) :
+    K.ιTotal (ComplexShape.down ℕ) (i + 1 + 1) q (n + 1) h ≫
+        (K.total (ComplexShape.down ℕ)).d (n + 1) n ≫ totalIsoHomotopyCofiberHomX e g φ n =
+      K.ιTotal (ComplexShape.down ℕ) (i + 1 + 1) q (n + 1) h ≫
+        totalIsoHomotopyCofiberHomX e g φ (n + 1) ≫ (homotopyCofiber φ).d (n + 1) n := by
+  have he' := d_f_comp_hom_f e he
+  rw [total_d, Preadditive.add_comp, Preadditive.comp_add, ι_D₁_assoc, ι_D₂_assoc]
+  rcases q with _ | q
+  · obtain rfl : n = i + 1 := by simp at h; omega
+    rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) 0 (i + 1) (i + 1 + 1)
+        h (by simp) rfl,
+      d₁_eq K _ (ComplexShape.down_mk (i + 1 + 1) (i + 1) rfl) 0 (i + 1) (by simp),
+      d₂_eq_zero _ _ _ _ _ (by simp)]
+    simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
+    rw [homotopyCofiber.inlX_d φ (i + 1 + 1) (i + 1) i rfl rfl]
+    simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
+      ι_D₁_assoc, ι_D₂_assoc]
+    rw [d₂_eq_zero _ _ _ _ _ (by simp),
+      d₁_eq K' _ (ComplexShape.down_mk (i + 1) i rfl) 0 i (by simp),
+      ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ i 0 i (i + 1) _ (by simp) rfl]
+    simp [reassoc_of% hφ, reassoc_of% he', pow_succ, Units.smul_def]
+  · obtain rfl : n = i + q + 2 := by simp at h; omega
+    rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) (q + 1) (i + q + 2)
+        (i + q + 2 + 1) h (by simp; omega) rfl,
+      d₁_eq K _ (ComplexShape.down_mk (i + 1 + 1) (i + 1) rfl) (q + 1) (i + q + 2)
+        (by simp; omega),
+      d₂_eq K _ (i + 1 + 1) (ComplexShape.down_mk (q + 1) q rfl) (i + q + 2) (by simp; omega)]
+    simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
+    rw [homotopyCofiber.inlX_d φ (i + q + 2 + 1) (i + q + 2) (i + q + 1) rfl rfl]
+    simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
+      ι_D₁_assoc, ι_D₂_assoc]
+    rw [d₁_eq K' _ (ComplexShape.down_mk (i + 1) i rfl) (q + 1) (i + q + 1) (by simp; omega),
+      d₂_eq K' _ (i + 1) (ComplexShape.down_mk (q + 1) q rfl) (i + q + 1) (by simp; omega),
+      ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ i (q + 1) (i + q + 1) (i + q + 2) _
+        (by simp; omega) rfl,
+      ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) q (i + q + 1) (i + q + 2) _
+        (by simp; omega) rfl]
+    simp [reassoc_of% hφ, reassoc_of% he', pow_succ, Units.smul_def, smul_smul]
+    abel
+
 /-- Let `K` and `K'` be first-quadrant double complexes, with isomorphisms
 `e i : K.X (i + 1) ≅ K'.X i` of columns that commute with the horizontal differentials, an
 isomorphism `g : K.X 0 ≅ G`, and a chain map `φ` from the total complex of `K'` to `G` that vanishes
@@ -277,78 +381,14 @@ total complex of `K` is isomorphic to the homotopy cofiber of `φ`: the column `
 the total complex of `K'`, by `(-1) ^ i • e i`. -/
 def totalIsoHomotopyCofiber : K.total (ComplexShape.down ℕ) ≅ homotopyCofiber φ :=
   HomologicalComplex.Hom.isoOfComponents (totalIsoHomotopyCofiberXIso e g φ) (by
-    have he' (i q : ℕ) : (K.d (i + 1 + 1) (i + 1)).f q ≫ (e i).hom.f q =
-        (e (i + 1)).hom.f q ≫ (K'.d (i + 1) i).f q := by
-      rw [← HomologicalComplex.comp_f, he, HomologicalComplex.comp_f]
-    have hφ₀' (q : ℕ) :
-        (e 0).hom.f q ≫ K'.ιTotal (ComplexShape.down ℕ) 0 q q (zero_add q) ≫ φ.f q =
-        (K.d 1 0).f q ≫ g.hom.f q := by
-      rw [hφ₀, ← HomologicalComplex.comp_f_assoc, Iso.hom_inv_id, HomologicalComplex.id_f,
-        Category.id_comp]
     rintro _ n rfl
     simp only [totalIsoHomotopyCofiberXIso_hom]
     refine total.hom_ext _ fun p q h ↦ ?_
-    rw [total_d, Preadditive.add_comp, Preadditive.comp_add, ι_D₁_assoc, ι_D₂_assoc]
-    rcases p with _ | i
+    rcases p with _ | _ | i
     · obtain rfl : q = n + 1 := by simpa using h
-      rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_zero, d₁_eq_zero _ _ _ _ _ (by simp),
-        zero_comp, zero_add, d₂_eq K _ 0 (ComplexShape.down_mk _ _ rfl) n (by simp)]
-      simp [ιTotal_totalIsoHomotopyCofiberHomX_zero]
-    rcases i with _ | i <;> rcases q with _ | q
-    · obtain rfl : n = 0 := by simp at h; omega
-      rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 0 0 (0 + 1) h rfl rfl,
-        d₁_eq K _ (ComplexShape.down_mk (0 + 1) 0 rfl) 0 0 rfl, d₂_eq_zero _ _ _ _ _ (by simp)]
-      simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
-      rw [homotopyCofiber.inlX_d' φ (0 + 1) 0 rfl (by simp)]
-      simp [reassoc_of% hφ₀', ιTotal_totalIsoHomotopyCofiberHomX_zero, add_comm]
-    · obtain rfl : n = q + 1 := by simp at h; omega
-      rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 (q + 1) (q + 1) (q + 1 + 1)
-          h (by simp) rfl,
-        d₁_eq K _ (ComplexShape.down_mk (0 + 1) 0 rfl) (q + 1) (q + 1) (by simp),
-        d₂_eq K _ (0 + 1) (ComplexShape.down_mk (q + 1) q rfl) (q + 1) (by simp; omega)]
-      simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
-      rw [homotopyCofiber.inlX_d φ (q + 1 + 1) (q + 1) q rfl rfl]
-      simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
-        ι_D₁_assoc, ι_D₂_assoc]
-      rw [d₁_eq_zero _ _ _ _ _ (by simp), d₂_eq K' _ 0 (ComplexShape.down_mk (q + 1) q rfl) q
-          (by simp),
-        ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ 0 q q (q + 1) _ (by simp) rfl]
-      simp [reassoc_of% hφ₀', ιTotal_totalIsoHomotopyCofiberHomX_zero, add_comm]
-    · obtain rfl : n = i + 1 := by simp at h; omega
-      rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) 0 (i + 1) (i + 1 + 1)
-          h (by simp) rfl,
-        d₁_eq K _ (ComplexShape.down_mk (i + 1 + 1) (i + 1) rfl) 0 (i + 1) (by simp),
-        d₂_eq_zero _ _ _ _ _ (by simp)]
-      simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
-      rw [homotopyCofiber.inlX_d φ (i + 1 + 1) (i + 1) i rfl rfl]
-      simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
-        ι_D₁_assoc, ι_D₂_assoc]
-      rw [d₂_eq_zero _ _ _ _ _ (by simp),
-        d₁_eq K' _ (ComplexShape.down_mk (i + 1) i rfl) 0 i (by simp),
-        ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ i 0 i (i + 1) _ (by simp) rfl]
-      simp [reassoc_of% hφ, reassoc_of% he', pow_succ, Units.smul_def]
-    · obtain rfl : n = i + q + 2 := by simp at h; omega
-      rw [reassoc_of% ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) (q + 1) (i + q + 2)
-          (i + q + 2 + 1) h (by simp; omega) rfl,
-        d₁_eq K _ (ComplexShape.down_mk (i + 1 + 1) (i + 1) rfl) (q + 1) (i + q + 2)
-          (by simp; omega),
-        d₂_eq K _ (i + 1 + 1) (ComplexShape.down_mk (q + 1) q rfl) (i + q + 2) (by simp; omega)]
-      simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, homotopyCofiber_d]
-      rw [
-        homotopyCofiber.inlX_d φ (i + q + 2 + 1) (i + q + 2) (i + q + 1) rfl rfl]
-      simp only [Preadditive.comp_add, Preadditive.comp_neg, Preadditive.add_comp, total_d,
-        ι_D₁_assoc, ι_D₂_assoc]
-      rw [d₁_eq K' _ (ComplexShape.down_mk (i + 1) i rfl) (q + 1) (i + q + 1) (by simp; omega),
-        d₂_eq K' _ (i + 1) (ComplexShape.down_mk (q + 1) q rfl) (i + q + 1) (by simp; omega),
-        ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ i (q + 1) (i + q + 1) (i + q + 2) _
-          (by simp; omega) rfl,
-        ιTotal_totalIsoHomotopyCofiberHomX_succ e g φ (i + 1) q (i + q + 1) (i + q + 2) _
-          (by simp; omega) rfl]
-      have hs : ((-1 : ℤ) ^ (1 + (i + 1)) * (-1) ^ i) = 1 := by
-        rw [← pow_add]
-        exact Even.neg_one_pow ⟨i + 1, by omega⟩
-      simp [reassoc_of% hφ, reassoc_of% he', pow_succ, Units.smul_def, smul_smul, ← mul_pow,
-        add_comm, hs])
+      exact (ιTotal_d_totalIsoHomotopyCofiberHomX_zero e g φ n).symm
+    · exact (ιTotal_d_totalIsoHomotopyCofiberHomX_one e g φ hφ₀ q n h).symm
+    · exact (ιTotal_d_totalIsoHomotopyCofiberHomX_succ_succ e g φ he hφ i q n h).symm)
 
 /-- On the summand `(K.X 0).X q`, the isomorphism `totalIsoHomotopyCofiber` is `g` followed by
 the inclusion of `G`. -/
