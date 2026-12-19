@@ -191,12 +191,8 @@ theorem IsChain.image_fst_eq_of_card_add_one_eq [DecidableEq α] {s : Finset α}
   classical
   rcases s.eq_empty_or_nonempty with rfl | hs
   · simp_all
-  have hfst : σ.image Prod.fst ⊆ s := fun x hx => by
-    obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-    exact (mem_product.mp (hσst hp)).1
-  have hsnd : σ.image Prod.snd ⊆ t := fun y hy => by
-    obtain ⟨p, hp, rfl⟩ := mem_image.mp hy
-    exact (mem_product.mp (hσst hp)).2
+  have hfst : σ.image Prod.fst ⊆ s := (image_subset_image hσst).trans subset_product_image_fst
+  have hsnd : σ.image Prod.snd ⊆ t := (image_subset_image hσst).trans subset_product_image_snd
   have hσne : σ.Nonempty := card_pos.mp (by have := hs.card_pos; have := ht.card_pos; omega)
   have := hσ.card_le_of_subset_product (subset_product (s := σ))
   have := (hσne.image Prod.fst).card_pos
