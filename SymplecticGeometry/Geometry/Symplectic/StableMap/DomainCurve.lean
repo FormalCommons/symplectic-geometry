@@ -109,6 +109,10 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   resulting isomorphism of the stabilizer with the automorphism group.
 * `SymplecticGeometry.CurveChart.markSet`: the marks of the fibres of a chart, as a set of points
   of its total space.
+* `SymplecticGeometry.CurveChart.normalizationLift`: a chosen lift of the normalization of a
+  fibre to the smooth locus, as in the field `exists_normalizationLift`; its differential is
+  vertical off the flag points (`CurveChart.mfderiv_normalizationLift_mem_verticalSpace`), and
+  `CurveChart.verticalDeriv` is that differential with values in the vertical tangent spaces.
 * The topology on `SymplecticGeometry.curveModuli g n r`: the final topology of the classifying
   maps of all charts.
 * `SymplecticGeometry.CurveChart.classifyQuotient`: the injective map from the quotient of the
@@ -1070,6 +1074,89 @@ theorem mem_markSet_iff {x : c.X} :
 theorem incl_markSection_mem_markSet (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.incl (c.markSection k b) ∈ c.markSet :=
   c.mem_markSet_iff.mpr ⟨k, b, rfl⟩
+
+section NormalizationLift
+
+open scoped Topology
+
+/-- **The lift of the normalization of a fibre to the smooth locus**: a map from the
+normalization of `c.fibre b` to the smooth locus of the chart which, off the flag points, is the
+quotient map onto the glued curve followed by `c.fibreHomeomorph b`, real differentiable, with a
+complex linear differential (`CurveChart.exists_normalizationLift`). Its values at the flag
+points are not specified. -/
+def normalizationLift (b : c.B) : (Σ i, (c.fibre b).X i) → c.Y :=
+  (c.exists_normalizationLift b).choose
+
+/-- Off the flag points, `CurveChart.normalizationLift` has the properties that
+`CurveChart.exists_normalizationLift` asks for. -/
+theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.family.incl (c.normalizationLift b z) = c.fibreHomeomorph b (Quotient.mk _ z) ∧
+      MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (c.normalizationLift b) z ∧
+      ∀ (v : ℂ) (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (c.normalizationLift b) z v ∈ c.family.verticalSpace (c.normalizationLift b z)),
+        (c.family.verticalStructure (c.normalizationLift b z) ⟨_, hv⟩ :
+            TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b z)) =
+          mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z
+            (Complex.I * v) :=
+  (c.exists_normalizationLift b).choose_spec z hz
+
+/-- Off the flag points, the lift of the normalization lands in the fibre over `b`. -/
+theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.family.proj (c.family.incl (c.normalizationLift b z)) = b := by
+  rw [(c.normalizationLift_spec b hz).1]
+  exact (c.family.mem_fibre_iff).mp (c.fibreHomeomorph b _).property
+
+/-- **The differential of the lift of the normalization is vertical** off the flag points: the
+lift stays in one fibre near such a point, so its differential takes values in the tangent
+spaces of the fibres. -/
+theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v ∈
+      c.family.verticalSpace (c.normalizationLift b z) := by
+  obtain ⟨_, _, _, _, _, -⟩ :=
+    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
+  have hev : (c.family.proj ∘ c.family.incl) ∘ c.normalizationLift b =ᶠ[𝓝 z] fun _ ↦ b :=
+    Filter.eventually_of_mem
+      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
+      fun _ hz' ↦ c.proj_incl_normalizationLift b hz'
+  have hcomp := mfderiv_comp z
+    (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+    (c.normalizationLift_spec b hz).2.1
+  rw [hev.mfderiv_eq, mfderiv_const] at hcomp
+  rw [NodalCurveFamily.mem_verticalSpace_iff]
+  exact (congrArg (fun L ↦ L v) hcomp).symm
+
+/-- **The vertical differential of the lift of the normalization** at a point `z` of the
+normalization of `c.fibre b`: off the flag points, the differential of
+`CurveChart.normalizationLift`, with values in the vertical tangent space; zero at the flag
+points. -/
+def verticalDeriv (b : c.B) (z : Σ i, (c.fibre b).X i) :
+    TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] c.family.verticalSpace (c.normalizationLift b z) :=
+  haveI := Classical.dec
+  if hz : z ∈ flagPointSet (c.fibre b).data then 0 else
+    LinearMap.codRestrict _
+      (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z :
+        TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _)
+      (c.mfderiv_normalizationLift_mem_verticalSpace b hz)
+
+/-- Off the flag points, the vertical differential is the differential of the lift. -/
+theorem coe_verticalDeriv_apply (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    (c.verticalDeriv b z v :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b z)) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v := by
+  simp only [verticalDeriv, hz, ↓reduceDIte, LinearMap.codRestrict_apply,
+    ContinuousLinearMap.coe_coe]
+
+/-- At the flag points, the vertical differential is zero. -/
+theorem verticalDeriv_of_mem (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∈ flagPointSet (c.fibre b).data) : c.verticalDeriv b z = 0 := by
+  simp only [verticalDeriv, hz, ↓reduceDIte]
+
+end NormalizationLift
 
 end CurveChart
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Analysis.Sobolev.Wkp.Hilbert
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import SymplecticGeometry.Analysis.InnerProductSpace.ContinuousLinearEquiv
@@ -47,7 +48,7 @@ public section
 noncomputable section
 
 open MeasureTheory Module
-open scoped Manifold ContDiff ENNReal
+open scoped Manifold ContDiff ENNReal VectorBundle.ComplexToReal
 
 universe u
 
@@ -103,11 +104,6 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] [IsManifold 𝓘(
   [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)] [∀ x, IsScalarTower ℝ ℂ (V x)]
   [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
   [FiberBundle F V] [VectorBundle ℂ F V]
-
-/-- The real vector bundle underlying the complex vector bundle `V`, as in
-`TauCeti.zeroOneSobolevSections`. -/
-local instance instVectorBundleRealHilbert : VectorBundle ℝ F V :=
-  VectorBundle.restrictScalars ℝ ℂ F V
 
 /-- **The Sobolev `(0,1)`-forms at exponent two are a Hilbert space up to isomorphism.** For a
 finite bundle atlas `A` of a complex vector bundle `V` over a complex curve, a Haar measure `μ` on

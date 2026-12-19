@@ -47,9 +47,11 @@ equivariance of the footprint maps
 * `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryCircleAction`: the restriction of
   that action to Tau Ceti's physical boundary `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)`,
   which is invariant since the boundaries of the thickenings are; it is jointly continuous and
-  commutes with the action of `Γ_B` and with Tau Ceti's `deformationBoundaryMap`. As a continuous
-  `MulAction` it is `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryMulAction`, with
-  `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryContinuousSMul`.
+  commutes with Tau Ceti's `deformationBoundaryMap`. As a continuous `MulAction` it is
+  `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryMulAction`, with
+  `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryContinuousSMul`, and it commutes
+  with the action of `Γ_B`
+  (`SymplecticGeometry.CircleEquivariantAtlas.deformationBoundarySMulCommClass`).
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
   structure on an implicit atlas without boundary to its relabellings
@@ -357,13 +359,6 @@ theorem continuous_deformationBoundaryCircleAction (I : Finset A) {J B : Finset 
   ((𝒮.continuous_deformationCircleAction I hJB).comp
     (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
 
-/-- The actions of the circle and of `Γ_B` on the physical boundary commute. -/
-theorem deformationBoundaryCircleAction_smul {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
-    (g : (α : B) → Γ α) (p : 𝒜.deformationBoundary I hJB) :
-    𝒮.deformationBoundaryCircleAction I hJB z (g • p) =
-      g • 𝒮.deformationBoundaryCircleAction I hJB z p :=
-  Subtype.ext (𝒮.deformationCircleAction_deformationAction z g p.val)
-
 /-- The comparison map of physical boundary pieces commutes with the action of the circle
 (`deformationMap_deformationCircleAction`). -/
 theorem deformationBoundaryMap_deformationBoundaryCircleAction {I I' J J' B : Finset A}
@@ -398,6 +393,14 @@ theorem deformationBoundaryContinuousSMul (I : Finset A) {J B : Finset A} (hJB :
     ContinuousSMul Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   ⟨𝒮.continuous_deformationBoundaryCircleAction I hJB⟩
+
+/-- The action `deformationBoundaryMulAction` of the circle on the physical boundary commutes with
+the action of `Γ_B` (`deformationCircleAction_deformationAction`). -/
+theorem deformationBoundarySMulCommClass (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    letI := 𝒮.deformationBoundaryMulAction I hJB
+    SMulCommClass ((α : B) → Γ α) Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  ⟨fun g z p ↦ Subtype.ext (𝒮.deformationCircleAction_deformationAction z g p.val).symm⟩
 
 /-- For a set `K` invariant under the circle, the circle preserves the complement of the support
 `Z_K ∩ ∂ₓD` of `K` on the physical boundary. -/
