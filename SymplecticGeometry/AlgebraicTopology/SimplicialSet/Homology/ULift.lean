@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
@@ -22,11 +21,7 @@ simplicial chains and homology commute with this change of universe.
 
 * The chains of `X` with coefficients in an object `M` of a preadditive category are the chains of
   the lifted simplicial set, whose simplices are those of `X` (`SSet.chainComplexUliftIso`).
-* The universe lift of modules preserves coproducts, so it carries the chains of `X` with
-  coefficients in `M` to the chains of `X` with coefficients in the lift of `M` (Mathlib's
-  `SSet.chainComplexFunctorObjCompMapIso`). With the previous step this gives
-  `SSet.mapChainComplexUliftIso`.
-* Since the lift of modules is also exact, it commutes with homology
+* The universe lift of modules preserves coproducts and is exact, so it commutes with homology
   (`SSet.homologyMapCoefficientsIso`); followed by the map on homology of
   `SSet.chainComplexUliftIso`, this gives the comparison of homology `SSet.uliftHomologyIso`,
   natural in the simplicial set (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`).
@@ -111,47 +106,6 @@ lemma chainComplexMap_comp_chainComplexUliftIso_hom {X Y : SSet.{v}} (f : X ⟶ 
 section Module
 
 variable {k : Type w} [Ring k]
-
-/-- The universe lift of the chains of `X : SSet.{v}` with coefficients in `M : ModuleCat.{v} k`
-is the chain complex of the universe lift of `X` with coefficients in the universe lift of `M`. -/
-def mapChainComplexUliftIso (X : SSet.{v}) (M : ModuleCat.{v} k) :
-    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).obj (X.chainComplex M) ≅
-      (uliftFunctor.{u}.obj X).chainComplex ((ModuleCat.uliftFunctor.{u} k).obj M) :=
-  (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).app X ≪≫
-    X.chainComplexUliftIso.{v, u} _
-
-/-- The comparison `SSet.mapChainComplexUliftIso` is Mathlib's
-`SSet.chainComplexFunctorObjCompMapIso` for the universe lift of modules, followed by
-`SSet.chainComplexUliftIso`. -/
-lemma mapChainComplexUliftIso_hom (X : SSet.{v}) (M : ModuleCat.{v} k) :
-    (X.mapChainComplexUliftIso M).hom =
-      (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).hom.app X ≫
-        (X.chainComplexUliftIso.{v, u} _).hom :=
-  (rfl)
-
-/-- On the summand of an `n`-simplex `x` of `X`, the comparison `SSet.mapChainComplexUliftIso` is
-the inclusion of the summand of `ULift.up x`. -/
-@[reassoc]
-lemma map_ιChainComplex_mapChainComplexUliftIso_hom_f (X : SSet.{v}) (M : ModuleCat.{v} k)
-    {n : ℕ} (x : X _⦋n⦌) :
-    (ModuleCat.uliftFunctor.{u} k).map (X.ιChainComplex x) ≫
-        (X.mapChainComplexUliftIso M).hom.f n =
-      (uliftFunctor.{u}.obj X).ιChainComplex (X.uliftFunctorObjEquiv _ x) := by
-  rw [mapChainComplexUliftIso_hom, HomologicalComplex.comp_f,
-    map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f_assoc,
-    ιChainComplex_chainComplexUliftIso_hom_f]
-
-/-- The comparison `SSet.mapChainComplexUliftIso` is natural in the simplicial set. -/
-@[reassoc]
-lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {X Y : SSet.{v}} (f : X ⟶ Y)
-    (M : ModuleCat.{v} k) :
-    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (chainComplexMap f M) ≫
-        (Y.mapChainComplexUliftIso M).hom =
-      (X.mapChainComplexUliftIso M).hom ≫ chainComplexMap (uliftFunctor.{u}.map f) _ := by
-  rw [mapChainComplexUliftIso_hom, mapChainComplexUliftIso_hom, Category.assoc]
-  rw [← chainComplexMap_comp_chainComplexUliftIso_hom]
-  exact (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).hom.naturality_assoc
-    f _
 
 /-- The universe lift of the homology of `X : SSet.{v}` with coefficients in `M` is the homology
 of the universe lift of `X` with coefficients in the universe lift of `M`. -/
