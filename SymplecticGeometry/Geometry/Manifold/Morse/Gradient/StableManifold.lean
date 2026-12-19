@@ -82,7 +82,11 @@ and
 gradient flow on a vector space, on a manifold through the extended chart at `a`. The passage from
 confined integral curves to the stable set follows Tau Ceti's private
 `TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
-(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`).
+(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). The transport of the chart at `a`
+to every point of the set follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_stableSet_chart`
+(`TauCeti.Geometry.Manifold.Morse.Stable.Manifold`), for the negative gradient of any metric in
+place of an adapted pseudo-gradient.
 
 ## References
 
