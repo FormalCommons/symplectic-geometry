@@ -15,9 +15,11 @@ public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
--- Public, so that files importing this one have `FundamentalGroupoid.map_obj` in `simp`, which
--- the value lemmas of flat sections of a pullback need (see the implementation notes).
+-- Public, so that files importing this one have `FundamentalGroupoid.map_obj` and the lemmas on
+-- the operations of the fibres of a pullback in `simp`, which the value lemmas of flat sections of
+-- a pullback need (see the implementation notes).
 public import SymplecticGeometry.AlgebraicTopology.FundamentalGroupoid.Basic
+public import SymplecticGeometry.AlgebraicTopology.LocalCoefficient.Pullback
 import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
@@ -127,7 +129,13 @@ their left-hand sides. Their left-hand sides mention the fibres `((pullback f).o
 their types, and Tau Ceti's `pullback_obj_obj` rewrites these to `L.obj ((map f).obj x)` only where
 they are not instance arguments, so that an ordinary `@[simp]` lemma no longer matches once `simp`
 has visited the subterms. After the rewrite, `FundamentalGroupoid.map_obj` brings the fibre types
-of the two sides to the same form, and `simp` can close the goal.
+of the two sides to the same form, so `simp` closes an equation between such a value and a value
+of a flat section of `L`. The same holds when `+`, `-` or `•` is applied to values on both
+sides: these operations keep their instance on the fibre of the pullback, which `simp` does not
+rewrite, and the `@[simp]` lemmas `pullback_obj_obj_add`, `pullback_obj_obj_neg`,
+`pullback_obj_obj_sub` and `pullback_obj_obj_smul` replace it by that of the fibre of `L`. Other
+terms whose instance arguments mention a fibre of the pullback, such as `0` in that fibre, are
+not covered.
 
 ## References
 
@@ -628,6 +636,19 @@ theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f)
     ((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
       t.val x := by
   rw [← flatSubmodulePullbackEquiv_apply hf V, LinearEquiv.apply_symm_apply]
+
+-- `simp` closes equations between values of flat sections of a pullback with `•` and `+` applied
+-- (see the implementation notes).
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (c : k) (x : V) :
+    c • (flatSubmodulePullback f h s).val x = (c • s).val ⟨f x, h x.property⟩ := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s t : L.flatSubmodule U)
+    (x : V) :
+    (flatSubmodulePullback f h s).val x + (flatSubmodulePullback f h t).val x =
+      (s + t).val ⟨f x, h x.property⟩ := by
+  simp
 
 end Submodule
 
