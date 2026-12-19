@@ -21,6 +21,10 @@ pairs.
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
 * `TopPair.mapsTo_fst_of_hom`: a map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`, and
   `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
+* `TopPair.ofSubsetIso_hom_fst_apply`: the isomorphism of pairs that Tau Ceti's
+  `TopPair.ofSubsetIso` builds from a homeomorphism is that homeomorphism on points, and
+  `TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply` says the same after
+  `TopPair.isoOfSubsetRange`.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
   computes it for a pair of the form `(X, A)`.
@@ -106,6 +110,24 @@ theorem mapsTo_fst_of_hom {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
 theorem ofSubsetMap_hom_fst {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
     (f : ofSubset A ⟶ ofSubset B) : ofSubsetMap (Hom.fst f) (mapsTo_fst_of_hom f) = f :=
   hom_ext_of_fst _ (ofSubsetMap_fst _ _)
+
+/-- The isomorphism of pairs `(X, A) ≅ (Y, B)` that a homeomorphism `e : X ≃ₜ Y` induces is `e`
+on points. -/
+theorem ofSubsetIso_hom_fst_apply {X Y : TopCat.{w}} {A : Set X} {B : Set Y} (e : X ≃ₜ Y)
+    (h : ∀ x, x ∈ A ↔ e x ∈ B) (x : X) : Hom.fst (ofSubsetIso e h).hom x = e x := by
+  rw [ofSubsetIso_hom]
+  -- Not a `rw`: `TopPair.ofSubsetMap_fst_apply` reads the point in `(ofSubset A).fst`, which is
+  -- `X` only after unfolding the abbreviation `TopPair.ofSubset`.
+  exact ofSubsetMap_fst_apply _ _ x
+
+/-- A pair `P` is isomorphic to `(Y, B)` through `TopPair.isoOfSubsetRange` and the isomorphism
+that a homeomorphism `e : P.fst ≃ₜ Y` carrying the range of `P.map` onto `B` induces; on points of
+the ambient space this isomorphism is `e`. -/
+theorem isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply {P : TopPair.{w}} {Y : TopCat.{w}}
+    {B : Set Y} (e : P.fst ≃ₜ Y) (h : ∀ x, x ∈ Set.range P.map ↔ e x ∈ B) (x : P.fst) :
+    Hom.fst (isoOfSubsetRange P ≪≫ ofSubsetIso e h).hom x = e x := by
+  rw [Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply, isoOfSubsetRange_hom_fst_apply,
+    ofSubsetIso_hom_fst_apply]
 
 /-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
 range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
