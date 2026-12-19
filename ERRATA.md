@@ -3121,15 +3121,17 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
-  `KS994@1`, the moduli space of stable maps; [Pardon2016], Definitions
-  9.1.1–9.1.3.
+  `KS994@1`, the moduli space of stable maps and the thickened maps;
+  [Pardon2016], Definitions 9.1.1–9.1.3 and 9.2.3.
 - **Difference:** the plan and the source ask the domain of a stable map
   to be a compact nodal Riemann surface of arithmetic genus $g$, and say
   nothing explicit about connectedness. The library's
   `SymplecticGeometry.StableMap` asks the glued curve to be connected, and
   each normalization component to be connected, as Tau Ceti's
   `TauCeti.effectiveClasses` does, so its moduli set
-  `SymplecticGeometry.StableMap.moduli` has only connected domains. This
+  `SymplecticGeometry.StableMap.moduli` has only connected domains;
+  `SymplecticGeometry.StableMap.ThickenedMap` asks the same of the domains
+  of thickened maps (the source's Definition 9.2.3). This
   is the usual reading, under which the arithmetic genus is that of the
   dual graph and the domains stabilize to points of the Deligne–Mumford
   space $\overline{\mathcal M}_{g,n}$ that the source uses; but the wording
