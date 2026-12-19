@@ -231,10 +231,8 @@ of the map to the component `C i`. -/
 theorem delbar_congr_of_eventuallyEq {u u' : (Σ i, C i) → M} {i : ι} {x : C i}
     (h : ∀ᶠ y in nhds x, u ⟨i, y⟩ = u' ⟨i, y⟩) :
     delbar J u ⟨i, x⟩ = delbar J u' ⟨i, x⟩ := by
-  rw [delbar_def, delbar_def, cauchyRiemannSection_def, cauchyRiemannSection_def,
-    Filter.EventuallyEq.mfderiv_eq h]
-  congr
-  exact h.self_of_nhds
+  rw [delbar_def, delbar_def]
+  exact Filter.EventuallyEq.cauchyRiemannSection_eq _ J h
 
 /-- **The Cauchy–Riemann operator in charts.** At a point `⟨i, x⟩` where the restriction of `u`
 to the component `C i` is differentiable, Tau Ceti's coordinate Cauchy–Riemann operator of that
