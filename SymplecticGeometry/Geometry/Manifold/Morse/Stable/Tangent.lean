@@ -10,11 +10,12 @@ public import TauCeti.Geometry.Manifold.TangentCone.Basic
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Geometry.Manifold.TangentCone.Diffeomorph
 
 /-!
-# Derivatives of maps onto and into stable and unstable sets
+# Tangent spaces of stable, unstable and invariant sets
 
-Two facts about the tangent spaces of the stable and unstable sets of an adapted pseudo-gradient
+Facts about the tangent spaces of the stable and unstable sets of an adapted pseudo-gradient
 `X` for `f` on a compact boundaryless manifold, read through derivatives of maps:
 
 * `TauCeti.IsAdaptedPseudoGradient.range_mfderiv_eq_span_mtangentConeAt_stableSet`: if `e : L → M`
@@ -28,6 +29,18 @@ Two facts about the tangent spaces of the stable and unstable sets of an adapted
   if `g` sends an open set `U` into the unstable set of `a`, the derivative of
   `v ↦ flowOf X T (g v)` at a point of `U` lies in the tangent space of that set, since the flow
   preserves it (`TauCeti.range_mfderiv_le_span_mtangentConeAt_of_preimage_mem_nhds`).
+* `TauCeti.IsAdaptedPseudoGradient.span_mtangentConeAt_flow_apply`: the differential of the
+  time-`t` map of the flow carries the tangent space at `y` of a set invariant under the flow,
+  such as a stable or unstable set, onto its tangent space at `hX.flow t y`.
+* `IsAdaptedPseudoGradient.span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff`:
+  two invariant sets are transverse at `hX.flow t y` if and only if they are transverse at `y`.
+
+The last two are the manifold forms of Tau Ceti's `Flow.span_tangentConeAt_apply` and
+`Flow.span_tangentConeAt_sup_span_tangentConeAt_apply_eq_top_iff`, stated there for a flow on a
+normed space. They follow from the diffeomorphism forms
+`Diffeomorph.map_span_mtangentConeAt_of_preimage_eq` and
+`Diffeomorph.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff`, applied to
+`TauCeti.IsAdaptedPseudoGradient.flowDiffeomorph`.
 
 The passage from the range of the derivative of an embedding to the tangent cone of its range
 follows the proof of Tau Ceti's
@@ -95,6 +108,43 @@ theorem range_mfderiv_flowOf_comp_le_span_mtangentConeAt_unstableSet
     (mem_of_superset (hU.mem_nhds hu) fun v hv ↦ ?_)
   rw [mem_preimage, hX.flowOf_eq_flow]
   exact Flow.isInvariant_unstableSet _ a T (hgU v hv)
+
+
+/-- An invariant set of the flow of an adapted pseudo-gradient is its own preimage under each
+time map `flowDiffeomorph t`. -/
+theorem preimage_flowDiffeomorph_of_isInvariant (hX : IsAdaptedPseudoGradient f X) {S : Set M}
+    (hS : IsInvariant hX.flow S) (t : ℝ) : hX.flowDiffeomorph t ⁻¹' S = S :=
+  Set.ext fun z ↦ by rw [mem_preimage, hX.flowDiffeomorph_apply]; exact hS.flow_apply_mem_iff t
+
+/-- **The flow carries the tangent space of an invariant set along itself.** For an adapted
+pseudo-gradient `X` and a set `S` invariant under its flow, the differential of the time-`t` map at
+`y` carries the span of the tangent cone of `S` at `y` onto the span of the tangent cone of `S` at
+`hX.flow t y`. -/
+theorem span_mtangentConeAt_flow_apply (hX : IsAdaptedPseudoGradient f X) {S : Set M}
+    (hS : IsInvariant hX.flow S) (t : ℝ) (y : M) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S (hX.flow t y)) =
+      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y)).map
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.flow t) y).toLinearMap : E →ₗ[ℝ] E) := by
+  have hcoe : ⇑(hX.flowDiffeomorph t) = hX.flow t := funext (hX.flowDiffeomorph_apply t)
+  have h := (hX.flowDiffeomorph t).map_span_mtangentConeAt_of_preimage_eq (by simp)
+    (hX.preimage_flowDiffeomorph_of_isInvariant hS t) y
+  rw [hcoe] at h
+  exact h.symm
+
+/-- **Transversality of invariant sets propagates along the flow.** For an adapted pseudo-gradient
+`X` and sets `S`, `S'` invariant under its flow, the tangent spaces of `S` and `S'` span the
+tangent space of `M` at `hX.flow t y` if and only if they span it at `y`. -/
+theorem span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff
+    (hX : IsAdaptedPseudoGradient f X) {S S' : Set M} (hS : IsInvariant hX.flow S)
+    (hS' : IsInvariant hX.flow S') (t : ℝ) (y : M) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S (hX.flow t y)) ⊔
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S' (hX.flow t y)) = ⊤ ↔
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y) ⊔
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S' y) = ⊤ := by
+  rw [← hX.flowDiffeomorph_apply]
+  exact (hX.flowDiffeomorph t).span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff
+    (by simp) (hX.preimage_flowDiffeomorph_of_isInvariant hS t)
+    (hX.preimage_flowDiffeomorph_of_isInvariant hS' t) y
 
 end IsAdaptedPseudoGradient
 
