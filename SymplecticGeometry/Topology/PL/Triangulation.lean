@@ -235,6 +235,17 @@ theorem simplex_eq_map (n : ℕ) :
       realizationTopHomeomorphStdSimplex :=
   (rfl)
 
+/-- The barycentric coordinates of a point of the standard simplex, for the triangulation
+`simplex n`, are its weights. -/
+@[simp]
+theorem coe_simplex_e_symm_apply (n : ℕ) (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+    (((simplex n).e.symm x).val : Fin (n + 1) →₀ ℝ) = x.weights := by
+  ext i
+  -- `simplex_eq_map` cannot be rewritten here, since the vertex type of `simplex n` occurs in
+  -- the type of the statement. The triangulation homeomorphism of `simplex n` is, by its
+  -- exposed definition, `realizationTopHomeomorphStdSimplex` composed with an identity.
+  exact realizationTopHomeomorphStdSimplex_symm_apply_val x i
+
 variable {M : Type u} {N : Type v} {P : Type w} [TopologicalSpace M] [TopologicalSpace N]
   [TopologicalSpace P]
 
