@@ -275,12 +275,9 @@ theorem nonempty_iso_of_reflTransGen_contractionStep [Finite N] [Finite R]
   have := hE₁'.connectedSpace
   have := hE₂'.connectedSpace
   obtain ⟨S₂, hS₂, ⟨f'⟩⟩ := AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso hS₁ f
-  have hS₂' (D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R) :
-      ¬ AuxiliaryMarkedCurve.ContractionStep S₂ D := fun hD ↦ by
-    have := (hE₁'.of_reflTransGen_contractionStep hS₁).connectedSpace
-    have := (hE₂'.of_reflTransGen_contractionStep hS₂).connectedSpace
-    obtain ⟨D', hD'⟩ := (AuxiliaryMarkedCurve.exists_contractionStep_congr f').mpr ⟨D, hD⟩
-    exact hS₁' D' hD'
+  have := (hE₁'.of_reflTransGen_contractionStep hS₁).connectedSpace
+  have := (hE₂'.of_reflTransGen_contractionStep hS₂).connectedSpace
+  have hS₂' := (AuxiliaryMarkedCurve.forall_not_contractionStep_congr f').mp hS₁'
   obtain ⟨a⟩ := ih _ (hk ▸ hC₁.natCard_ι_lt) h₁' hC₁D₁ (hE₁.to_reflTransGen.trans hS₁) hD₁ hS₁'
     rfl
   obtain ⟨b⟩ := ih _ (hk ▸ hC₂.natCard_ι_lt) h₂' hC₂D₂ (hE₂.to_reflTransGen.trans hS₂) hD₂ hS₂'
@@ -340,10 +337,8 @@ theorem nonempty_stabilize_hom_stabilize [Finite N]
   have hDp := h'.forgetAuxiliary.of_reflTransGen_contractionStep hD
   have := (h.stabilize (R' := R')).connectedSpace
   have := hDp.connectedSpace
-  have hD' (D' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R') :
-      ¬ AuxiliaryMarkedCurve.ContractionStep D D' := fun hs ↦ by
-    obtain ⟨D'', hD''⟩ := (AuxiliaryMarkedCurve.exists_contractionStep_congr f).mpr ⟨D', hs⟩
-    exact C.not_contractionStep_stabilize R' D'' hD''
+  have hD' := (AuxiliaryMarkedCurve.forall_not_contractionStep_congr f).mp
+    (C.not_contractionStep_stabilize R')
   obtain ⟨f'⟩ := h'.nonempty_hom_stabilize hr hD hD'
   exact ⟨f ≫ f'⟩
 
