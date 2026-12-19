@@ -878,23 +878,33 @@ theorem locallyConstantToFlatSections_hom_app_apply (U : (Opens Y)ᵒᵖ)
         ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) :=
   (rfl)
 
-/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends the section of a locally
-constant function `f` to `f`. -/
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a section `t` to a flat
+section whose function is the function of `t`. -/
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
-theorem coe_locallyConstantToFlatSections_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
-    (f : LocallyConstant U.unop M) :
+theorem coe_locallyConstantToFlatSections_hom_app (U : (Opens Y)ᵒᵖ)
+    (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
+    ((locallyConstantToFlatSections Y M).hom.app U t).val =
+      ⇑((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) := by
+  rw [locallyConstantToFlatSections_hom_app_apply, coe_locallyConstantToFlatSubmodule_apply]
+
+example (U : (Opens Y)ᵒᵖ) (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U)
+    (x : U.unop) :
+    ((locallyConstantToFlatSections Y M).hom.app U t).val x =
+      (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t x := by
+  simp
+
+example (U : (Opens Y)ᵒᵖ) (f : LocallyConstant U.unop M) :
     ((locallyConstantToFlatSections Y M).hom.app U
         (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U f)).val = ⇑f := by
-  rw [locallyConstantToFlatSections_hom_app_apply, LinearEquiv.symm_apply_apply,
-    coe_locallyConstantToFlatSubmodule_apply]
+  simp
 
 variable [LocallyPathConnectedSpace Y]
 
 variable (Y) in
 /-- **Flat sections of a constant local system.** On a locally path-connected space `Y`, the sheaf
 of flat sections of the constant local system with fibre `M` is the sheaf of locally constant
-`M`-valued functions: a flat section over an open `U` is sent to the same function on `U`. -/
+`M`-valued functions: a flat section over an open `U` is sent to the section of its function. -/
 def flatSectionsConstantIso :
     ((constantFunctor Y).obj M).flatSectionsSheaf ≅ TopCat.locallyConstantModuleCatSheaf Y k M :=
   ObjectProperty.isoMk _ <| NatIso.ofComponents
