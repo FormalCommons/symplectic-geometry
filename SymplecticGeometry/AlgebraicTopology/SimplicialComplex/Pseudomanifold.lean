@@ -62,6 +62,9 @@ dimension this adds no simplex of the dimension of the orientation.
   boundary subcomplex to the boundary subcomplex, and a strictly monotone one keeps and reflects
   the pseudomanifold conditions. The orientation condition is moved along Tau Ceti's
   `TauCeti.OrderedSimplicialChain.map`, which commutes with the boundary.
+  The step that writes this chain map as `Finsupp.lmapDomain` of the map on cells follows
+  Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, which does the same
+  for the inclusion of a subcomplex.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
@@ -220,6 +223,15 @@ theorem reflTransGen_facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' 
     obtain ⟨τ, hτ, hτk, hc, hb⟩ := hadj
     obtain ⟨c, -, rfl⟩ := mem_map_iff.mp hc.1
     exact (ih c rfl).tail ((facetAdj_map_image_iff hf).mp ⟨τ, hτ, hτk, hc, hb⟩)
+
+/-- If `S` contains every vertex of `K`, the boundary subcomplex of `K.restrict S` is the
+restriction of that of `K`. -/
+theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : ∀ v, {v} ∈ K → v ∈ S) :
+    (K.restrict S).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).restrict S := by
+  classical
+  rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
+    ← pseudomanifoldBoundary_map Subtype.val_injective,
+    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
 
 end Map
 
@@ -461,23 +473,6 @@ end OrderedMap
 section Restrict
 
 variable {K k} {S : Set ι}
-
-omit [LinearOrder ι] in
-/-- Relabeling a precomplex on `S` into `ι` and restricting back to `S` gives it back. -/
-@[simp]
-theorem restrict_map_val [DecidableEq ι] (L : PreAbstractSimplicialComplex S) :
-    (L.map Subtype.val).restrict S = L :=
-  SetLike.ext fun σ => by rw [mem_restrict_iff, image_mem_map_iff Subtype.val_injective]
-
-omit [LinearOrder ι] in
-/-- If `S` contains every vertex of `K`, the boundary subcomplex of `K.restrict S` is the
-restriction of that of `K`. -/
-theorem pseudomanifoldBoundary_restrict (hS : ∀ v, {v} ∈ K → v ∈ S) :
-    (K.restrict S).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).restrict S := by
-  classical
-  rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
-    ← pseudomanifoldBoundary_map Subtype.val_injective,
-    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
 
 /-- If `S` contains every vertex of `K`, then `K.restrict S`, with the order of `S` induced from
 `ι`, is a pseudomanifold of dimension `k` exactly when `K` is. -/
