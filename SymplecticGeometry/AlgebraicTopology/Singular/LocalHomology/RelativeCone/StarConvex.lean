@@ -29,11 +29,11 @@ not change from a compact star-convex set in a chart to its centre
   `K ⊆ φ.target` star-convex about `φ q` with `φ.symm '' K` disjoint from `N`, the restriction of
   the cohomology in degree `0` of the cone from `φ.symm '' K` to `{q}` is an isomorphism.
 * `SymplecticGeometry.isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChart`:
-  the same for `φ` with values in a half-space `{x | 0 ≤ f x}` of a real normed space, where `q`
+  the same for `φ` with values in a half-space `{x | 0 ≤ f x}` of a real normed space, where `φ q`
   and `K` lie in the open part `0 < f`, and `K` is star-convex in the ambient space.
 * `SymplecticGeometry.isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary`: the
   case of a chart of a manifold with boundary to such a half-space, in which the points of the
-  open part are the interior points of `M`, and `N` lies in the boundary.
+  source over the open part are interior points of `M`, and `N` lies in the boundary.
 
 ## Implementation notes
 
@@ -86,13 +86,13 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_chart
 
 /-- **The relative cone along a star-convex set in a chart to a half-space.** Let `φ` be an open
 partial homeomorphism from a Hausdorff space `M` to the half-space `{x | 0 ≤ f x}` of a real
-normed space, for a continuous `f`; let `q ∈ φ.source` with `0 < f (φ q)`, and let `K ⊆ φ.target`
-be compact, with `0 < f` on `K` and `φ q ∈ K`, whose image in the ambient space is star-convex
+normed space, for a continuous `f`; let `q ∈ φ.source`, and let `K ⊆ φ.target` be compact,
+with `0 < f` on `K` and `φ q ∈ K`, whose image in the ambient space is star-convex
 about `φ q`. If the compact set `L = φ.symm '' K` does not meet `N`, the restriction of the
 cohomology in degree `0` of the relative cone on `M` from `L` to `{q}` is an isomorphism. -/
 theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChart {f : E → ℝ}
     (hf : Continuous f) (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x}) {q : M}
-    (hq : q ∈ φ.source) (hfq : 0 < f (φ q)) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
+    (hq : q ∈ φ.source) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
     (hKφ : K ⊆ φ.target) (hfK : ∀ x ∈ K, 0 < f x) (hqK : φ q ∈ K)
     (hK : StarConvex ℝ (φ q : E) (Subtype.val '' K)) {L : Compacts M}
     (hL : (L : Set M) = φ.symm '' K) (hN : Disjoint N L) (k : ℕ) :
@@ -134,7 +134,7 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChar
     exact image_congr fun y hy ↦ congrArg φ.symm (hψs y (hfK y hy))
   have hq' : q ∈ χ.source := by
     rw [OpenPartialHomeomorph.trans_source, hψsrc]
-    exact ⟨hq, hfq⟩
+    exact ⟨hq, hfK _ hqK⟩
   have hKχ : Subtype.val '' K ⊆ χ.target := by
     rintro _ ⟨y, hy, rfl⟩
     rw [OpenPartialHomeomorph.trans_target, hψt]
@@ -147,16 +147,16 @@ open scoped Manifold in
 /-- **The relative cone along a star-convex set in an interior part of a boundary chart.** Let
 `M` be a Hausdorff manifold with boundary modelled on `EuclideanHalfSpace (n + 1)`, `N` a subset
 of its boundary, and `φ` an open partial homeomorphism from `M` to a half-space
-`{x | 0 ≤ f x}` of a real normed space, for a continuous `f`, such that a point `y ∈ φ.source` is
-an interior point of `M` exactly when `0 < f (φ y)`. Let `q ∈ φ.source` with `0 < f (φ q)`, and
+`{x | 0 ≤ f x}` of a real normed space, for a continuous `f`, such that each point
+`y ∈ φ.source` with `0 < f (φ y)` is an interior point of `M`. Let `q ∈ φ.source`, and
 `K ⊆ φ.target` compact, with `0 < f` on `K` and `φ q ∈ K`, whose image in the ambient space is
 star-convex about `φ q`. Then the restriction of the cohomology in degree `0` of the relative cone
 on `M` from `φ.symm '' K` to `{q}` is an isomorphism. -/
 theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary {n : ℕ}
     [ChartedSpace (EuclideanHalfSpace (n + 1)) M] (hNb : N ⊆ (𝓡∂ (n + 1)).boundary M)
     {f : E → ℝ} (hf : Continuous f) (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
-    (hφ : ∀ y ∈ φ.source, y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < f (φ y)) {q : M}
-    (hq : q ∈ φ.source) (hfq : 0 < f (φ q)) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
+    (hφ : ∀ y ∈ φ.source, 0 < f (φ y) → y ∈ (𝓡∂ (n + 1)).interior M) {q : M}
+    (hq : q ∈ φ.source) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
     (hKφ : K ⊆ φ.target) (hfK : ∀ x ∈ K, 0 < f x) (hqK : φ q ∈ K)
     (hK : StarConvex ℝ (φ q : E) (Subtype.val '' K)) {L : Compacts M}
     (hL : (L : Set M) = φ.symm '' K) (k : ℕ) :
@@ -164,13 +164,13 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary {n :
       (k + 1)).map (homOfLE (Compacts.singleton_le_iff.2
         (by rw [← SetLike.mem_coe, hL]; exact ⟨φ q, hqK, φ.left_inv hq⟩) :
           {q} ≤ L)).op) 0) := by
-  refine isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChart R hf φ hq hfq
-    hKc hKφ hfK hqK hK hL ?_ k
+  refine isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChart R hf φ hq hKc
+    hKφ hfK hqK hK hL ?_ k
   rw [hL]
   refine (disjoint_of_subset_left hNb (𝓡∂ (n + 1)).disjoint_interior_boundary.symm).mono_right ?_
   rintro _ ⟨y, hy, rfl⟩
   have hys : φ.symm y ∈ φ.source := φ.map_target (hKφ hy)
-  exact (hφ _ hys).2 (by rw [φ.right_inv (hKφ hy)]; exact hfK y hy)
+  exact hφ _ hys (by rw [φ.right_inv (hKφ hy)]; exact hfK y hy)
 
 end SymplecticGeometry
 
