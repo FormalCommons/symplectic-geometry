@@ -12,6 +12,7 @@ public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
+public import TauCeti.Topology.Closure
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
@@ -556,20 +557,21 @@ def stableDiscExcisionIso (n : ℕ) :
     (D.stableDiscNeighborhoodPair q).singularHomology R n ≅
       (D.complStableDiscPair q).singularHomology R n :=
   singularHomologyExcisionIso R (X := TopCat.of {y | f y ≤ c + D.ε})
-    (D.isOpen_stableDiscNeighborhood q) ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
-    (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)) n
+    (interior_union_interior_compl_eq_univ (D.isOpen_stableDiscNeighborhood q)
+      ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
+      (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n
 
 theorem stableDiscExcisionIso_def (n : ℕ) :
     D.stableDiscExcisionIso q R n =
       singularHomologyExcisionIso R (X := TopCat.of {y | f y ≤ c + D.ε})
-        (D.isOpen_stableDiscNeighborhood q)
-        ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
-        (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)) n :=
+        (interior_union_interior_compl_eq_univ (D.isOpen_stableDiscNeighborhood q)
+          ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
+          (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n :=
   (rfl)
 
 theorem stableDiscExcisionIso_hom (n : ℕ) :
     (D.stableDiscExcisionIso q R n).hom = TopPair.singularHomologyMap (excisionMap _ _) R n :=
-  singularHomologyExcisionIso_hom R _ _ _ n
+  singularHomologyExcisionIso_hom R _ n
 
 /-- The **normal-slice map of the narrow band**
 `ρ'_q : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})` of a critical point `q` of index `m` on the

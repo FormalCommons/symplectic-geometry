@@ -108,22 +108,23 @@ closed and `K ⊆ W`. -/
 def preimageStableDiscExcisionIso (n : ℕ) :
     (D.preimageStableDiscPair q g).singularHomology R n ≅
       (D.preimageComplStableDiscPair q g).singularHomology R n :=
-  singularHomologyExcisionIso R ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
+  singularHomologyExcisionIso R (interior_union_interior_compl_eq_univ
+    ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
     (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage g.hom.continuous)
-    (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n
+    (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)))) n
 
 theorem preimageStableDiscExcisionIso_def (n : ℕ) :
     D.preimageStableDiscExcisionIso q R g n =
-      singularHomologyExcisionIso R
+      singularHomologyExcisionIso R (interior_union_interior_compl_eq_univ
         ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
         (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage g.hom.continuous)
-        (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n :=
+        (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)))) n :=
   (rfl)
 
 theorem preimageStableDiscExcisionIso_hom (n : ℕ) :
     (D.preimageStableDiscExcisionIso q R g n).hom =
       TopPair.singularHomologyMap (excisionMap _ _) R n :=
-  singularHomologyExcisionIso_hom R _ _ _ n
+  singularHomologyExcisionIso_hom R _ n
 
 /-- The inverse of the excision onto `(W, W ∖ K)`, followed by the map of `g` into
 `(V_q, V_q ∖ S_q)`, is the map of `g` into `(M_{c+ε}, M_{c+ε} ∖ S_q)`, followed by the inverse of
@@ -135,7 +136,7 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap (n : ℕ) :
       TopPair.singularHomologyMap (D.preimageComplStableDiscPairMap q g) R n ≫
         (D.stableDiscExcisionIso q R n).inv := by
   rw [preimageStableDiscPairMap_def, preimageStableDiscExcisionIso_def, stableDiscExcisionIso_def]
-  exact singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap R _ _ _ _ _ _ g _ _ n
+  exact singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap R _ _ g _ _ n
 
 /-- **The normal-slice map of the narrow band on a class pushed into it.** For a map
 `g : Y ⟶ M_{c+ε}`, the map `Hₘ(Y) ⟶ Hₘ(M_{c+ε}, M_{c-ε})` of `g`, followed by `ρ'_q`, is the map
