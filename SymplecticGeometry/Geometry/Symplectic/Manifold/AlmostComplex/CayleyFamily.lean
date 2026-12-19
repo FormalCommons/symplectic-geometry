@@ -232,7 +232,6 @@ theorem Compatible.tames_of_mem_cayleyBall (h₀ : ω.Compatible J₀)
   rw [hJx]
   exact (hx.cayleyEquiv.symm _).property
 
-
 /-- **A chart-smooth family of endomorphisms in the Cayley balls parametrizes a chart-smooth
 family of tame structures.** Let `J₀` be compatible with `ω`, and let `η z`, `z ∈ P`, be
 endomorphisms of the tangent spaces of `M` whose expression in the trivialization of `End(TM)` at
@@ -260,9 +259,10 @@ theorem Compatible.exists_cayleyParam_family {P : Type*} [NormedAddCommGroup P] 
   have hs : ∀ z ∈ S, ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun x ↦
       Bundle.TotalSpace.mk' (E →L[ℝ] E)
         (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x (η z x) := fun z hz α ↦
-    Bundle.contMDiffAt_section_of_contDiffOn <| ((hη α).comp
-      (contDiff_const.prodMk contDiff_id).contDiffOn fun _ hy ↦ ⟨hz, hy⟩).congr fun y _ ↦ by
-        simp only [hom_trivializationAt_apply, Function.comp_apply, id]
+    Bundle.contMDiffAt_section_of_contDiffOn <| (((hη α).comp
+      (contDiff_const.prodMk contDiff_id).contDiffOn fun _ hy ↦ ⟨hz, hy⟩).mono
+        Set.inter_subset_left).congr fun y _ ↦ by
+          simp only [hom_trivializationAt_apply, Function.comp_apply, id]
   let ηs : ∀ z ∈ S, ContMDiffSection I (E →L[ℝ] E) (⊤ : ℕ∞)
       fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x := fun z hz ↦ ⟨η z, hs z hz⟩
   have hu : ∀ z (hz : z ∈ S) x, IsUnit (1 + ηs z hz x) := fun z hz x ↦
