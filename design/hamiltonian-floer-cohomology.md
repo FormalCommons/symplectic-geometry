@@ -665,7 +665,7 @@ simplices of a vertex.
   (it does not depend on the edge), `Floer.floerComplexIso_trans` and
   `Floer.floerComplexIso_symm`, from the extension of maps
   $\partial\Delta^n\to\mathcal{JH}$ (*Floer trajectories*,
-  `Simplex/Basic.lean`).
+  `Simplex/`).
 - `Floer.floerCohomology ω`: $HF^\bullet(M)$, the cohomology of the object
   of a chosen vertex, with `Floer.floerCohomologyIso ω z`: its
   isomorphism with the cohomology at any vertex `z`.
