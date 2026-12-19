@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Half-ball neighbourhoods of boundary points
@@ -34,6 +36,11 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   such as a finite-dimensional space, the preimages of closed balls `closedBall c s` with
   `0 ≤ s < r` are compact subsets of the preimage of a ball `ball c r` in the target, and every
   compact subset of it lies in one.
+* `OpenPartialHomeomorph.halfBallKerChart`: if the points of a set `N` in a half-ball are those
+  that `φ` sends to the hyperplane `f = 0`, then `φ` restricts to a chart of `N` to `ker f` on
+  that half-ball, built by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord` with the projection
+  `ContinuousLinearMap.projKerAlong`. In this chart the trace on `N` of a closed half-ball is a
+  closed ball (`OpenPartialHomeomorph.halfBallKerChart_symm_image_closedBall`).
 * `SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens`: in an
   `(n + 1)`-manifold with boundary `M : Type w`, every neighbourhood of a point `p` of
   `M° ∪ int N` that is not interior to `M` contains a half-ball about `p` inside `M° ∪ int N`,
@@ -41,6 +48,19 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   `ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))` cut out by the first coordinate.
   In that chart a point is interior to `M` exactly when its first coordinate is positive (Tau
   Ceti's `TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`).
+* `OpenPartialHomeomorph.mem_iff_apply_eq_zero_of_mem_chartBall`: for a chart `φ` to `{x | 0 ≤ f x}`
+  of a manifold over any finite-dimensional model that reads the interior points as those with
+  `f > 0`, a half-ball of `φ` inside `M° ∪ int N`, as above, and a set `N` of boundary points,
+  the points of `N` in the half-ball are those that `φ` sends to the hyperplane `f = 0`, which is
+  what `OpenPartialHomeomorph.halfBallKerChart` asks of `N`. It rests on
+  `OpenPartialHomeomorph.mem_boundary_iff_apply_eq_zero`: such a chart reads the boundary points
+  in its source as those on the hyperplane.
+
+The chart `halfBallKerChart` follows Tau Ceti's
+`OpenPartialHomeomorph.hyperplaneChart`, which restricts a chart to `EuclideanHalfSpace (n + 1) × F`
+to the set it reads as the hyperplane by `OpenPartialHomeomorph.subtypeCoord`. Here the chart takes
+values in the half-space of a functional, it is first restricted to a half-ball, and the hyperplane
+is `ker f`.
 
 ## References
 
@@ -132,6 +152,141 @@ theorem exists_subset_symm_image_closedBall_halfSpace [ProperSpace E] (hr : 0 < 
   · rw [← φ.symm_image_eq_source_inter_preimage hc]
     exact image_mono (closedBall_subset_ball (max_lt hsr hr))
 
+/-- `φ` restricted to the half-ball `φ.source ∩ φ ⁻¹' ball c r`. -/
+private theorem trans_ofSet_ball_source :
+    (φ.trans (ofSet (ball c r) isOpen_ball)).source = φ.source ∩ φ ⁻¹' ball c r := by
+  simp
+
+private theorem trans_ofSet_ball_target (hcφ : ball c r ⊆ φ.target) :
+    (φ.trans (ofSet (ball c r) isOpen_ball)).target = ball c r := by
+  simp only [trans_target, ofSet_target, ofSet_symm]
+  exact inter_eq_left.2 hcφ
+
+/-- The inclusion of the hyperplane `ker f` in the half-space `{x | 0 ≤ f x}`. -/
+private def kerToHalfSpace (z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) : {x : E | 0 ≤ f x} :=
+  ⟨z, (LinearMap.mem_ker.1 z.property).ge⟩
+
+private theorem continuous_kerToHalfSpace :
+    Continuous (kerToHalfSpace : LinearMap.ker (f : E →ₗ[ℝ] ℝ) → {x : E | 0 ≤ f x}) :=
+  continuous_subtypeVal.subtype_mk _
+
+variable {φ} in
+private theorem symm_kerToHalfSpace_mem (hcφ : ball c r ⊆ φ.target) {N : Set M}
+    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0)
+    {z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
+    (hz : kerToHalfSpace z ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).target) :
+    (φ.trans (ofSet (ball c r) isOpen_ball)).symm (kerToHalfSpace z) ∈ N := by
+  rw [trans_ofSet_ball_target φ hcφ] at hz
+  have hzt : kerToHalfSpace z ∈ φ.target := hcφ hz
+  refine (hN _ ⟨φ.map_target hzt, by rw [mem_preimage, φ.right_inv hzt]; exact hz⟩).2 ?_
+  rw [φ.right_inv hzt]
+  exact LinearMap.mem_ker.1 z.property
+
+variable {φ} in
+private theorem kerToHalfSpace_projKerAlong_of_mem {N : Set M}
+    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) {v : E} (hv : f v ≠ 0) {y : M}
+    (hy : y ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).source) (hyN : y ∈ N) :
+    kerToHalfSpace (f.projKerAlong v hv (φ.trans (ofSet (ball c r) isOpen_ball) y)) =
+      φ.trans (ofSet (ball c r) isOpen_ball) y := by
+  rw [trans_ofSet_ball_source] at hy
+  ext1
+  simp [kerToHalfSpace, (hN y hy).1 hyN]
+
+/-- **The boundary trace of a half-ball, as a chart to the hyperplane.** Let
+`φ : M → {x | 0 ≤ f x}` be a chart with `ball c r` in its target, and let `N ⊆ M` be a set whose
+points in the half-ball `φ.source ∩ φ ⁻¹' ball c r` are those that `φ` sends to the hyperplane
+`f = 0`. Then `φ` restricts to a chart of `N` to `ker f`: read a point of `N` in the half-ball
+through `φ`, and project it to `ker f` along a vector `v` with `f v ≠ 0`, which does not move it.
+The point `x` only witnesses that `N` is nonempty. -/
+noncomputable def halfBallKerChart (hcφ : ball c r ⊆ φ.target) {N : Set M}
+    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) (x : N) (v : E) (hv : f v ≠ 0) :
+    OpenPartialHomeomorph N (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :=
+  (φ.trans (ofSet (ball c r) isOpen_ball)).subtypeCoord N ⟨x⟩ kerToHalfSpace
+    (fun x ↦ f.projKerAlong v hv x) (symm_kerToHalfSpace_mem hcφ hN)
+    (kerToHalfSpace_projKerAlong_of_mem hN hv) (fun z _ ↦ by simp [kerToHalfSpace])
+    continuous_kerToHalfSpace
+    ((f.projKerAlong v hv).continuous.comp continuous_subtypeVal).continuousOn
+
+variable (hcφ : ball c r ⊆ φ.target) {N : Set M}
+  (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) (x : N) {v : E} (hv : f v ≠ 0)
+
+/-- The source of `φ.halfBallKerChart` is the trace of the half-ball on `N`. -/
+@[simp]
+theorem halfBallKerChart_source :
+    (φ.halfBallKerChart hcφ hN x v hv).source = Subtype.val ⁻¹' (φ.source ∩ φ ⁻¹' ball c r) := by
+  unfold halfBallKerChart
+  exact (subtypeCoord_source ..).trans (by rw [trans_ofSet_ball_source])
+
+/-- The target of `φ.halfBallKerChart` is the set of points of `ker f` at distance less than `r`
+from `c`. -/
+@[simp]
+theorem halfBallKerChart_target :
+    (φ.halfBallKerChart hcφ hN x v hv).target = Subtype.val ⁻¹' ball (c : E) r := by
+  unfold halfBallKerChart
+  refine (subtypeCoord_target ..).trans ?_
+  rw [trans_ofSet_ball_target φ hcφ]
+  ext z
+  simp [kerToHalfSpace, Subtype.dist_eq]
+
+/-- `φ.halfBallKerChart` reads a point through `φ` and projects it to `ker f` along `v`. -/
+@[simp]
+theorem halfBallKerChart_apply (y : N) :
+    φ.halfBallKerChart hcφ hN x v hv y = f.projKerAlong v hv (φ y) := by
+  unfold halfBallKerChart
+  exact (subtypeCoord_apply ..).trans (by simp)
+
+/-- On its source, `φ.halfBallKerChart` agrees with `φ`. -/
+theorem coe_halfBallKerChart_apply {y : N} (hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r) :
+    (φ.halfBallKerChart hcφ hN x v hv y : E) = φ y := by
+  rw [halfBallKerChart_apply, ContinuousLinearMap.coe_projKerAlong_apply, (hN y hy).1 y.property,
+    zero_div, zero_smul, sub_zero]
+
+/-- On its target, the inverse of `φ.halfBallKerChart` is the inverse of `φ`. -/
+theorem coe_halfBallKerChart_symm_apply {z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
+    (hz : (z : E) ∈ ball (c : E) r) :
+    ((φ.halfBallKerChart hcφ hN x v hv).symm z : M) =
+      φ.symm ⟨z, (LinearMap.mem_ker.1 z.property).ge⟩ := by
+  have hz' : kerToHalfSpace z ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).target := by
+    rw [trans_ofSet_ball_target φ hcφ, mem_ball, Subtype.dist_eq]
+    exact hz
+  unfold halfBallKerChart
+  exact (coe_subtypeCoord_symm_apply (hz := hz') ..).trans (by simp [kerToHalfSpace])
+
+/-- In `φ.halfBallKerChart`, the trace on `N` of the preimage under `φ` of a closed ball about
+the image of a point `q` of `N` in the half-ball, inside `ball c r`, is the closed ball of `ker f`
+about the image of `q`. -/
+theorem halfBallKerChart_symm_image_closedBall {q : N}
+    (hq : (q : M) ∈ φ.source ∩ φ ⁻¹' ball c r) {s : ℝ} (hs : closedBall (φ q) s ⊆ ball c r) :
+    (φ.halfBallKerChart hcφ hN x v hv).symm ''
+        closedBall (φ.halfBallKerChart hcφ hN x v hv q) s =
+      Subtype.val ⁻¹' (φ.symm '' closedBall (φ q) s) := by
+  set ψ := φ.halfBallKerChart hcφ hN x v hv
+  have hdist {y : N} (hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r)
+      (z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) : dist z (ψ y) = dist (z : E) (φ y) := by
+    rw [Subtype.dist_eq, coe_halfBallKerChart_apply φ hcφ hN x hv hy]
+  ext y
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    have hzs : (⟨z, (LinearMap.mem_ker.1 z.property).ge⟩ : {x : E | 0 ≤ f x}) ∈
+        closedBall (φ q) s := by
+      rw [mem_closedBall, Subtype.dist_eq, ← hdist hq]
+      exact hz
+    have hzc : (z : E) ∈ ball (c : E) r := by
+      have := hs hzs
+      rwa [mem_ball, Subtype.dist_eq] at this
+    exact ⟨_, hzs, (coe_halfBallKerChart_symm_apply φ hcφ hN x hv hzc).symm⟩
+  · rintro ⟨w, hw, hwy⟩
+    have hwc := hs hw
+    have hwt : w ∈ φ.target := hcφ hwc
+    have hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r := by
+      rw [← hwy]
+      exact ⟨φ.map_target hwt, by rwa [mem_preimage, φ.right_inv hwt]⟩
+    have hyψ : y ∈ ψ.source := by rwa [halfBallKerChart_source]
+    refine ⟨ψ y, ?_, ψ.left_inv hyψ⟩
+    rw [mem_closedBall, hdist hq, coe_halfBallKerChart_apply φ hcφ hN x hv hy, ← hwy,
+      φ.right_inv hwt, ← Subtype.dist_eq]
+    exact hw
+
 end OpenPartialHomeomorph
 
 /-! ### Half-balls in `M° ∪ int N` -/
@@ -141,6 +296,8 @@ namespace SymplecticGeometry
 open scoped Manifold
 
 universe w
+
+section EuclideanHalfSpace
 
 variable {n : ℕ} {M : Type w} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
@@ -189,6 +346,46 @@ theorem exists_halfBall_subset_interiorUnionInteriorOpens {N : Set M} {p : M}
   rw [φ.mem_chartBall] at hy
   exact hrB ⟨φ y, ball_subset_closedBall hy.2, φ.left_inv hy.1⟩
 
+end EuclideanHalfSpace
+
 end SymplecticGeometry
+
+/-! ### The boundary trace of a half-ball -/
+
+namespace OpenPartialHomeomorph
+
+section BoundaryTrace
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E' H : Type*} [NormedAddCommGroup E']
+  [NormedSpace 𝕜 E'] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E' H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E}
+
+/-- Let `φ : M → {x | 0 ≤ f x}` be a chart that reads the interior points of `M` in its source as
+the points sent to the open half-space `f > 0`. Then a point of the source of `φ` is a boundary
+point of `M` exactly when `φ` sends it to the hyperplane `f = 0`. -/
+theorem mem_boundary_iff_apply_eq_zero (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
+    (hint : ∀ y ∈ φ.source, y ∈ I.interior M ↔ 0 < f (φ y)) {y : M}
+    (hy : y ∈ φ.source) : y ∈ I.boundary M ↔ f (φ y) = 0 := by
+  rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
+  exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
+
+/-- **The boundary trace of a half-ball in `M° ∪ int N`.** Let `N` be a set of boundary points of
+`M`, and `φ : M → {x | 0 ≤ f x}` a chart that reads the interior points of `M` in its source as
+the points sent to `f > 0`, with a half-ball `φ.chartBall p r` inside `M° ∪ int N`, as
+`SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens` gives. Then a point of the
+half-ball lies in `N` exactly when `φ` sends it to the hyperplane `f = 0`. -/
+theorem mem_iff_apply_eq_zero_of_mem_chartBall [FiniteDimensional 𝕜 E']
+    (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
+    (hint : ∀ y ∈ φ.source, y ∈ I.interior M ↔ 0 < f (φ y)) {N : Set M}
+    (hN : N ⊆ I.boundary M) {p : M} {r : ℝ}
+    (hW : φ.chartBall p r ⊆ I.interiorUnionInteriorOpens M N) {y : M}
+    (hy : y ∈ φ.chartBall p r) : y ∈ N ↔ f (φ y) = 0 := by
+  rw [← φ.mem_boundary_iff_apply_eq_zero hint (φ.mem_chartBall.1 hy).1]
+  exact ⟨fun h ↦ hN h, fun h ↦ I.interiorUnionInteriorOpens_inter_boundary_subset N ⟨hW hy, h⟩⟩
+
+end BoundaryTrace
+
+end OpenPartialHomeomorph
 
 end
