@@ -477,12 +477,16 @@ lemma baseCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
 /-- **Naturality of the cross product** in the circle pair and in the pair with the trivial
 action: for an equivariant map of pairs `f : P ⟶ P'` and a map of pairs `f' : Q ⟶ Q'`, the cross
 product intertwines the maps they induce with the map that `CirclePair.prodMap f f'` induces. -/
--- The ascriptions write the objects of both sides as the mapping cones of the type of
--- `crossProduct`, which the maps `(circleChains R).map _` alone would present as
--- `(circleChains R).obj _`; `rw` then matches the lemmas about mapping cones.
 @[reassoc]
 theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
     ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
+        ((𝟙 _, f') : (ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q'))) ≫
+        crossProduct R P' Q' =
+      crossProduct R P Q ≫ (circleChains R).map (prodMap f f') := by
+  -- The same equation, with its objects written as the mapping cones of the type of
+  -- `crossProduct` rather than as `(circleChains R).obj _`, so that `rw` matches the lemmas
+  -- about mapping cones.
+  have h : ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
         ((𝟙 _, f') : (ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q')) :
         CochainComplex.mappingCone ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) ⊗
             _ ⟶
@@ -492,12 +496,14 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       (crossProduct R P Q ≫ (circleChains R).map (prodMap f f') : _ ⟶
         CochainComplex.mappingCone
           ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P' Q'))) := by
-  rw [circleChains_map, circleChains_map, bifunctor_map, bifunctor_map, crossProduct_def,
-    crossProduct_def, CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
-    Category.assoc, ← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
-  congr 2
-  · exact totalCross_naturality R f f'
-  · exact baseCross_naturality R f f'
+    rw [circleChains_map, circleChains_map, bifunctor_map, bifunctor_map, crossProduct_def,
+      crossProduct_def, CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
+      Category.assoc, ← CochainComplex.mappingCone.map_comp,
+      ← CochainComplex.mappingCone.map_comp]
+    congr 2
+    · exact totalCross_naturality R f f'
+    · exact baseCross_naturality R f f'
+  exact h
 
 end Naturality
 
@@ -666,8 +672,8 @@ theorem transfer_crossProduct :
   rw [transfer_app, transfer_app, bifunctorTransfer_app, bifunctorTransfer_app]
   -- Reduce the projections `(M, P).1` and `(M, P).2` that `bifunctorTransfer_app` leaves.
   dsimp only
-  -- The cone is presented as `(bifunctor _).obj (M, P)` here and as `(circleChains R).obj P` in
-  -- `crossProduct_triangle_mor₃`, so `rw` cannot match it.
+  -- The cone is presented as `(bifunctor _).obj (M, P)` here and as the mapping cone of the
+  -- Borel projection in `crossProduct_triangle_mor₃`, so `rw` cannot match it.
   erw [comp_whiskerRight, Category.assoc, crossProduct_triangle_mor₃_assoc, Category.assoc,
     Category.assoc]
   rw [← CategoryTheory.Functor.map_comp, totalCross_comp_chainsFunctor_map_proj,
