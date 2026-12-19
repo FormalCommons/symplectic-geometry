@@ -46,7 +46,7 @@ the construction, and `orientationSheafPushforwardIso_hom_app` gives the map of 
 compact set `K ⊆ N` that it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`.
 
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
-and its inclusion is a homeomorphism (`Homeomorph.subtypeUnivEquiv`). Then
+and its inclusion is a homeomorphism (`isHomeomorph_subtypeVal_interior`). Then
 `SymplecticGeometry.orientationSheafIso` identifies `orientationSheaf k M 𝓘(ℝ, E)` with the sheaf
 of the orientation K-sheaf of `M` itself: it is `orientationSheafPushforwardIso` for that
 inclusion (`orientationSheafIso_def`), and `orientationSheafIso_hom_app` reduces its maps of germs
@@ -249,6 +249,14 @@ section Boundaryless
 
 variable [ChartedSpace E M]
 
+omit [T2Space M] [FiniteDimensional ℝ E] in
+/-- For a manifold `M` without boundary charted on `E`, the interior of `M` for the model
+`𝓘(ℝ, E)` is all of `M`, so its inclusion into `M` is a homeomorphism. -/
+theorem isHomeomorph_subtypeVal_interior :
+    IsHomeomorph (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M)) :=
+  (Homeomorph.subtypeUnivEquiv
+    (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph
+
 /-- For a Hausdorff space `M` charted on a finite-dimensional real normed space `E`, a manifold
 without boundary, the orientation sheaf of `M` for the model `𝓘(ℝ, E)` is isomorphic to the sheaf
 that corresponds, under the equivalence of sheaves and K-sheaves, to the orientation K-sheaf
@@ -260,9 +268,7 @@ def orientationSheafIso :
         (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) :=
   eqToIso (by exact orientationSheaf_def k M _) ≪≫
     orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
-      -- the interior is all of `M`, so its inclusion is a homeomorphism
-      (Homeomorph.subtypeUnivEquiv
-        (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph
+      (isHomeomorph_subtypeVal_interior M)
 
 /-- The isomorphism `orientationSheafIso` unfolds `orientationSheaf` into the pushforward along
 the inclusion of the interior, which is a homeomorphism since the interior is all of `M`, and
@@ -271,8 +277,7 @@ theorem orientationSheafIso_def :
     orientationSheafIso k M (E := E) =
       eqToIso (by exact orientationSheaf_def k M _) ≪≫
         orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
-          (Homeomorph.subtypeUnivEquiv
-            (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph :=
+          (isHomeomorph_subtypeVal_interior M) :=
   (rfl)
 
 /-- At a compact set `K ⊆ M`, the map of germs along `K` that `orientationSheafIso` induces is
@@ -285,9 +290,7 @@ theorem orientationSheafIso_hom_app (K : Compacts (TopCat.of M)) :
       eqToHom (by rw [orientationSheaf_def]; rfl) ≫
         TopCat.Presheaf.toKPresheafFunctorMapApp
           (orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
-            (Homeomorph.subtypeUnivEquiv
-              (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph).hom.hom
-          K := by
+            (isHomeomorph_subtypeVal_interior M)).hom.hom K := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
   rw [← TopCat.Presheaf.toKPresheafFunctorMap_app, ← TopCat.Presheaf.toKPresheafFunctorMap_app,
