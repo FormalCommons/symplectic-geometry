@@ -60,9 +60,11 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).toPLHomeomorph = f.toPLHomeomorph.prod g.toPLHomeomorph :=
   (rfl)
 
--- `coe_prod` and `prod_idxIso` are not `@[simp]`: rewriting the coercion first would keep
--- `Iso.symm_apply_apply` from applying. The `@[simp]` lemmas below give the coordinates of the
--- images instead.
+-- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
+-- apply at the type `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell.lean`. `coe_prod` is not
+-- `@[simp]` either: with the `@[simp]` lemma `prod_symm` left out, rewriting the coercion first
+-- would keep `Iso.symm_apply_apply` from applying. The `@[simp]` lemmas below give the
+-- coordinates of the images instead.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -73,8 +75,7 @@ theorem coe_prod (f : Iso X X') (g : Iso Y Y') : ⇑(f.prod g) = Prod.map f g :=
   rw [coe_toPLHomeomorph, coe_toPLHomeomorph]
 
 /-- The product of isomorphisms of cells at a pair: `f.prod g (x, y) = (f x, g y)`, the analogue of
-`Equiv.prodCongr_apply`. The `@[simp]` lemmas on the coordinates below do not apply to an explicit
-pair, which has type `X × Y` and not the carrier of `X.prod Y`. -/
+`Equiv.prodCongr_apply`. -/
 @[simp]
 theorem prod_apply_mk (f : Iso X X') (g : Iso Y Y') (x : X) (y : Y) :
     f.prod g (x, y) = (f x, g y) := by
