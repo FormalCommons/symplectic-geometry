@@ -833,6 +833,11 @@ def classifyQuotient : MulAction.orbitRel.Quotient c.Γ c.B → curveModuli g n 
 theorem classifyQuotient_mk (b : c.B) : c.classifyQuotient (Quotient.mk'' b) = c.classify b :=
   (rfl)
 
+/-- The classifying map of a chart factors through the quotient of the base by its group. -/
+theorem classifyQuotient_comp_mk :
+    c.classifyQuotient ∘ Quotient.mk'' = c.classify :=
+  funext c.classifyQuotient_mk
+
 /-- The map induced on the quotient of the base by the group of the chart is injective. -/
 theorem injective_classifyQuotient : Function.Injective c.classifyQuotient := by
   refine Quotient.ind₂ (s₁ := MulAction.orbitRel c.Γ c.B) (s₂ := MulAction.orbitRel c.Γ c.B)
@@ -841,12 +846,16 @@ theorem injective_classifyQuotient : Function.Injective c.classifyQuotient := by
   obtain ⟨γ, hγ⟩ := h
   exact ⟨γ⁻¹, by simp [← hγ]⟩
 
+/-- The map induced on the quotient of the base by the group of the chart is continuous. -/
 theorem continuous_classifyQuotient : Continuous c.classifyQuotient :=
-  isQuotientMap_quotient_mk'.continuous_iff.mpr c.continuous_classify
+  isQuotientMap_quotient_mk'.continuous_iff.mpr <| by
+    convert c.continuous_classify using 1
+    -- `isQuotientMap_quotient_mk'` is stated for `Quotient.mk'`, which is `Quotient.mk''` here
+    exact c.classifyQuotient_comp_mk
 
 @[simp]
-theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.classify :=
-  Set.range_quot_lift _
+theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.classify := by
+  rw [← Quotient.mk''_surjective.range_comp, classifyQuotient_comp_mk]
 
 end CurveChart
 
@@ -885,7 +894,8 @@ open. -/
 theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQuotient := by
   refine .of_continuous_injective_isOpenMap c.continuous_classifyQuotient
     c.injective_classifyQuotient fun U hU ↦ ?_
-  rw [← Set.image_preimage_eq U Quotient.mk''_surjective, Set.image_image]
+  rw [← Set.image_preimage_eq U Quotient.mk''_surjective, ← Set.image_comp,
+    CurveChart.classifyQuotient_comp_mk]
   exact h.isOpenMap_classify c _ (hU.preimage continuous_quotient_mk')
 
 /-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
