@@ -3067,6 +3067,96 @@ Palais1960.
 
 ## Items of the plan
 
+### Gromov compactness of stable maps is a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, and `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Definition 9.1.3.
+- **Difference:** the plan and the source state that the moduli space of
+  stable maps with the Gromov topology is compact and Hausdorff, and take
+  this from the literature. The design of *Gromov–Witten atlas*
+  (`design/gromov-witten-atlas.md`) does not prove it: the milestone
+  theorems take it as the hypothesis
+  `SymplecticGeometry.StableMap.CompactnessHypothesis`, for the moduli
+  space of one structure and for that of a path of structures. The
+  thickened spaces with a nonempty index set are Hausdorff by their
+  definition, since their topology is induced by an injective map into a
+  product of the Hausdorff parameter space with Hausdorff spaces, and need
+  no hypothesis.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
+### The Deligne–Mumford spaces are a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, item 4 of the thickening data, and `3Q19D` *Implicit atlas on
+  the space of stable maps*, statement `ACZV4@1`; [Pardon2016], §9.1 and
+  Definition 9.2.1.
+- **Difference:** the plan and the source use the Deligne–Mumford space
+  $\overline{\mathcal M}_{g,n}$ as a compact orbifold with its universal
+  curve, taken from the literature: the charts of the thickening data are
+  orbifold charts of $\overline{\mathcal M}_{g,n+r}/S_r$, and the
+  Gromov–Witten class lives over $\overline{\mathcal M}_{g,n}\times X^n$.
+  The library does not build these spaces in positive genus. The design
+  of *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`) defines the
+  set of stable marked nodal curves up to isomorphism, the charts as
+  structures (a manifold of dimension $6g-6+2(n+r)$ with a finite group
+  action and a family of such curves over it, with the marks as smooth
+  sections that avoid the nodes, whose stabilizers are the
+  automorphism groups of the fibres), the topology on curves induced by
+  all charts, and the stabilization of a domain. The milestone theorems
+  take as the hypothesis
+  `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
+  exist around every curve, that every chart is an open embedding of its
+  quotient, that the space of curves is compact and Hausdorff, and that
+  forgetting extra marks and stabilizing is continuous. The smooth
+  structure of the orbifold enters only through the smoothness of each
+  chart's family.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
+### The gluing proposition for stable maps is a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Proposition 9.2.6 and Appendix B.
+- **Difference:** the source proves that the regular loci of the thickened
+  spaces are open, that the extra Kuranishi maps are locally product
+  projections of the expected dimension over them, and that their
+  orientation sheaves are canonically those of the obstruction spaces, by
+  a gluing analysis at nodal curves. The plan quotes this proposition and
+  notes that a formalization may assume it. The design of *Gromov–Witten
+  atlas* takes the three statements as the hypothesis
+  `SymplecticGeometry.StableMap.GluingHypothesis` of both statements of
+  the item, also for a path of structures; everything else in the
+  source's proof is proved.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
+### The Gromov–Witten class is a functional on Čech cohomology
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`, the second statement; [Pardon2016], Definition
+  9.3.1 and Lemma 9.3.2.
+- **Difference:** the plan and the source place the Gromov–Witten class in
+  the rational homology of $\overline{\mathcal M}_{g,n}\times X^n$. The
+  design of *Gromov–Witten atlas* defines
+  `SymplecticGeometry.StableMap.gromovWittenClass` as the pushforward of
+  the virtual fundamental class, a linear functional on the rational Čech
+  cohomology of that space, and proves its independence of $J$ as an
+  equality of functionals. The two readings agree on a finite CW complex,
+  but no part of the library shows that the Deligne–Mumford spaces are
+  one.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370.
+- **Issue:** #17340.
+
 ### Index type of the atlas of a section
 
 - **Kind:** `difference`.
