@@ -332,7 +332,8 @@ open cover. Take a class in degree `n` of the Čech complex of `V ↦ H^0(Q(V))`
 `cechComplexHomologyZeroToCechTotalComplex` to the total Čech cohomology of `Q` on `U`, then by
 `toCechHypercohomology` to the Čech hypercohomology of `Q`, and then by the isomorphism
 `cechHypercohomologyIsoCechCohomologyHomologyZero`: the result is the image of the class under
-`toCechCohomology` of `U`. -/
+`toCechCohomology` of `U`, once the cohomology of the Čech complex extended to `ℤ` is identified
+with that of the Čech complex (`HomologicalComplex.extendHomologyIso`). -/
 @[reassoc]
 lemma toCechHypercohomology_app_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom
     (hH : ∀ q : ℤ, 0 < q → ∀ m : ℕ, IsZero ((cechCohomology X (ModuleCat.{u} R) m).obj
