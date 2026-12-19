@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
+import Mathlib.Topology.LocalAtTarget
 
 /-!
 # An inducing map cut out by a chart
@@ -43,16 +44,10 @@ preimage `f ⁻¹' s`, stated pointwise as `f x ∈ s ↔ x ∈ t`. Unlike
 `Topology.IsOpenEmbedding.restrict`, this does not ask `t` to be open. -/
 theorem Topology.IsOpenEmbedding.restrict_of_mem_iff {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) {s : Set Y} {t : Set X}
-    (h : ∀ x, f x ∈ s ↔ x ∈ t) : IsOpenEmbedding fun x : t ↦ (⟨f x, (h x).2 x.property⟩ : s) := by
-  refine ⟨hf.isEmbedding.restrict fun x hx ↦ (h x).2 hx, ?_⟩
-  -- The range is the trace on `s` of the open set `range f`.
-  convert hf.isOpen_range.preimage continuous_subtypeVal using 1
-  ext ⟨y, hy⟩
-  constructor
-  · rintro ⟨x, hx⟩
-    exact ⟨x, congrArg Subtype.val hx⟩
-  · rintro ⟨x, rfl⟩
-    exact ⟨⟨x, (h x).1 hy⟩, rfl⟩
+    (h : ∀ x, f x ∈ s ↔ x ∈ t) :
+    IsOpenEmbedding (MapsTo.restrict f t s fun x hx ↦ (h x).2 hx) := by
+  obtain rfl : t = f ⁻¹' s := Set.ext fun x ↦ (h x).symm
+  exact hf.restrictPreimage s
 
 /-- A continuous map `f` with a left inverse `g` that is continuous on the range of `f` is an
 embedding. -/
