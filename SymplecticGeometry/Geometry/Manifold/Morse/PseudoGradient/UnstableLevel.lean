@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Closure
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -21,15 +22,14 @@ finitely many critical points of one value `v`.
 
 A compact set `C` of regular points on the level `c₃` descends strictly along the flow, and for a
 short time it stays above a given level `c < c₃`. So there are a time `T > 0` and a level `c₁`
-strictly between `c` and `c₃` such that the flow at time `T` carries `C` into `{c < f < c₁}`:
-take `T` so small that the flow keeps `C` above `c`, then `c₁` between the maximum of `f` on the
-image of `C` and `c₃`.
+strictly between `c` and `c₃` such that the flow at time `T` carries `C` into `{c < f < c₁}`.
+This is `Flow.exists_pos_exists_forall_apply_mem_Ioo`, for any flow and any continuous function
+decreasing strictly along the orbits of `C`.
 
 These are the inputs of the slab step of Smale's induction that chooses its levels and its time.
-The proofs follow, on a manifold and for an adapted pseudo-gradient, those of Tau Ceti's
-`TauCeti.isCompact_unstableSet_inter_level_of_isCompact_sublevel`,
-`TauCeti.isCompact_biUnion_unstableSet_inter_level` and
-`TauCeti.exists_pos_exists_forall_value_negativeGradientFlow_mem_Ioo`
+The proofs of the compactness results follow, on a manifold and for an adapted pseudo-gradient,
+those of Tau Ceti's `TauCeti.isCompact_unstableSet_inter_level_of_isCompact_sublevel` and
+`TauCeti.isCompact_biUnion_unstableSet_inter_level`
 (`TauCeti/Analysis/Calculus/Morse/CompactSublevel.lean`), stated there for the negative gradient
 flow of a function on a vector space with compact sublevels.
 
@@ -43,13 +43,13 @@ flow of a function on a vector space with compact sublevels.
   regular points on the level `c₃` is carried by a time `T > 0` into `{c < f < c₁}`, for some
   `c₁ ∈ (c, c₃)`.
 * `exists_pos_exists_forall_biUnion_unstableSet_inter_level_apply_flow_mem_Ioo`, in the namespace
-  `TauCeti.IsAdaptedPseudoGradient`: the two combined, for the union of the levels `c₃` of the
-  unstable manifolds of the critical points of value `v`, when no critical value lies in `[c, v)`.
+  `TauCeti.IsAdaptedPseudoGradient`: a time `T > 0` carries the union of the levels `c₃` of the
+  unstable manifolds of the critical points of value `v` into `{c < f < c₁}`, for some
+  `c₁ ∈ (c, c₃)`, when no critical value lies in `[c, v)`.
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Chapter 3.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
 -/
 
 public section
@@ -109,47 +109,25 @@ point with value strictly between `c` and `c₁`. -/
 theorem exists_pos_exists_forall_apply_flow_mem_Ioo {C : Set M} (hC : IsCompact C) {c c₃ : ℝ}
     (hc : c < c₃) (hCc : ∀ x ∈ C, f x = c₃)
     (hcrit : ∀ x ∈ C, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0) :
-    ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧ ∀ x ∈ C, f (hX.flow T x) ∈ Ioo c c₁ := by
-  have hcont : Continuous fun z : ℝ × M ↦ f (hX.flow z.1 z.2) :=
-    hX.mdifferentiable.continuous.comp (hX.flow.continuous continuous_fst continuous_snd)
-  -- For a short time the points of `C` stay above the level `c`.
-  have hev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ C, c < f (hX.flow t x) :=
-    hC.eventually_forall_of_forall_eventually fun x hx ↦
-      hcont.continuousAt.eventually (lt_mem_nhds (by simpa [hCc x hx] using hc))
-  obtain ⟨T, hTC, hT⟩ :=
-    ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
-  -- The value strictly decreases along the orbit of a regular point.
-  have hlt : ∀ x ∈ C, f (hX.flow T x) < c₃ := fun x hx ↦ by
-    simpa [Flow.map_zero_apply, hCc x hx] using
-      hX.strictAnti_flow_of_mfderiv_ne_zero (hcrit x hx) hT
-  obtain rfl | hne := C.eq_empty_or_nonempty
-  · exact ⟨T, hT, (c + c₃) / 2, by linarith, by linarith, by simp⟩
-  obtain ⟨x₀, hx₀, hmax⟩ := hC.exists_isMaxOn hne
-    (hcont.comp (continuous_const.prodMk continuous_id)).continuousOn
-  have hmax' : ∀ x ∈ C, f (hX.flow T x) ≤ f (hX.flow T x₀) := fun x hx ↦ hmax hx
-  refine ⟨T, hT, (f (hX.flow T x₀) + c₃) / 2, ?_, ?_, fun x hx ↦ ⟨hTC x hx, ?_⟩⟩
-  · linarith [hTC x₀ hx₀, hlt x₀ hx₀]
-  · linarith [hlt x₀ hx₀]
-  · linarith [hlt x₀ hx₀, hmax' x hx]
+    ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧ ∀ x ∈ C, f (hX.flow T x) ∈ Ioo c c₁ :=
+  hX.flow.exists_pos_exists_forall_apply_mem_Ioo hX.mdifferentiable.continuous hC hc hCc
+    fun x hx _ ht ↦ by
+      simpa [Flow.map_zero_apply] using hX.strictAnti_flow_of_mfderiv_ne_zero (hcrit x hx) ht
 
 /-- **A short time carries the levels below a critical value through a slab.** Let `f` be a Morse
 function, `v` a value and `c < c₃ < v` levels such that no critical value of `f` lies in `[c, v)`.
 Write `C` for the union of the levels `c₃` of the unstable manifolds of the critical points of
-value `v`. Then `C` is compact, and there are a time `T > 0` and a level `c₁` with `c < c₁ < c₃`
-such that the flow at time `T` carries every point of `C` to a point with value strictly between
-`c` and `c₁`. -/
+value `v`. There are a time `T > 0` and a level `c₁` with `c < c₁ < c₃` such that the flow at
+time `T` carries every point of `C` to a point with value strictly between `c` and `c₁`. -/
 theorem exists_pos_exists_forall_biUnion_unstableSet_inter_level_apply_flow_mem_Ioo
     (hf : IsMorse 𝓘(ℝ, E) f) {c c₃ v : ℝ} (hc : c < c₃) (hc₃ : c₃ < v)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Ico c v) :
-    IsCompact (⋃ p ∈ {p ∈ criticalPoints 𝓘(ℝ, E) f | f p = v},
-        hX.flow.unstableSet p ∩ {z | f z = c₃}) ∧
-      ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧
-        ∀ x ∈ ⋃ p ∈ {p ∈ criticalPoints 𝓘(ℝ, E) f | f p = v},
-          hX.flow.unstableSet p ∩ {z | f z = c₃}, f (hX.flow T x) ∈ Ioo c c₁ := by
+    ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧
+      ∀ x ∈ ⋃ p ∈ {p ∈ criticalPoints 𝓘(ℝ, E) f | f p = v},
+        hX.flow.unstableSet p ∩ {z | f z = c₃}, f (hX.flow T x) ∈ Ioo c c₁ := by
   have hC := hX.isCompact_biUnion_unstableSet_inter_level hf fun q hq hqv ↦
     lt_of_lt_of_le (lt_of_not_ge fun hcq ↦ hgap q hq ⟨hcq, hqv⟩) hc.le
-  refine ⟨hC, hX.exists_pos_exists_forall_apply_flow_mem_Ioo hC hc (fun x hx ↦ ?_)
-    fun x hx hx0 ↦ ?_⟩
+  refine hX.exists_pos_exists_forall_apply_flow_mem_Ioo hC hc (fun x hx ↦ ?_) fun x hx hx0 ↦ ?_
   · obtain ⟨p, -, -, hxc⟩ := mem_iUnion₂.1 hx
     exact hxc
   · obtain ⟨p, -, -, hxc⟩ := mem_iUnion₂.1 hx
