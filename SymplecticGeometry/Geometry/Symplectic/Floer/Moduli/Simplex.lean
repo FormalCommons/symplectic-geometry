@@ -676,6 +676,21 @@ theorem apply_eq_simplexFlow (ℓ : SimplexFlowLine n) (s : ℝ) :
   obtain ⟨x, hx, h⟩ := ℓ.exists_eq_simplexFlow
   rw [h, h, simplexFlow_simplexFlow s 0 hx, add_zero]
 
+theorem coe_eq_simplexFlow (ℓ : SimplexFlowLine n) : ⇑ℓ = fun s ↦ simplexFlow n s (ℓ 0) :=
+  funext ℓ.apply_eq_simplexFlow
+
+/-- A flow line on the simplex is a flow line of `simplexFlowField n`. -/
+theorem hasDerivAt (ℓ : SimplexFlowLine n) (s : ℝ) :
+    HasDerivAt ℓ (simplexFlowField n (ℓ s)) s := by
+  have h := hasDerivAt_simplexFlow (ℓ.apply_mem_orderPolytope 0) s
+  rwa [← ℓ.apply_eq_simplexFlow, ← ℓ.coe_eq_simplexFlow] at h
+
+theorem differentiable (ℓ : SimplexFlowLine n) : Differentiable ℝ ℓ :=
+  fun s ↦ (ℓ.hasDerivAt s).differentiableAt
+
+theorem continuous (ℓ : SimplexFlowLine n) : Continuous ℓ :=
+  ℓ.differentiable.continuous
+
 /-- A flow line is determined by its point at time `0`. -/
 theorem ext_apply_zero {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁ 0 = ℓ₂ 0) : ℓ₁ = ℓ₂ :=
   ext fun s ↦ by rw [apply_eq_simplexFlow, h, ← apply_eq_simplexFlow]
@@ -694,6 +709,7 @@ theorem through_apply (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) (s 
     through x hx s = simplexFlow n s x :=
   (rfl)
 
+@[simp high]
 theorem through_apply_zero (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) :
     through x hx 0 = x := by
   rw [through_apply, simplexFlow_zero hx]
