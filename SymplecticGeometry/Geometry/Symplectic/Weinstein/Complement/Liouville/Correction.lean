@@ -121,7 +121,7 @@ same identity for `X₀`.
   `r = 0` that it contains, and
   `SymplecticGeometry.PowerBundle.mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame`:
   those where the Hadamard quotient is a nonzero real multiple of a unitary frame.
-* `SymplecticGeometry.PowerBundle.exists_pos_setOf_abs_lt_subset_polarQuotientOpens`: over a
+* `SymplecticGeometry.PowerBundle.exists_pos_setOfPred_abs_lt_subset_polarQuotientOpens`: over a
   compact base, it contains a band `|r| < r₁`.
 * `SymplecticGeometry.PowerBundle.contMDiff_hadamardQuotient_tubePolarMap`: the Hadamard quotient
   is a smooth section along `tubePolarMap`.
@@ -238,7 +238,7 @@ theorem mk_zero_mem_polarQuotientOpens_iff
 `v` of the disc bundle with `‖v‖ < r₀`, for some `r₀ > 0`, and the Hadamard quotient of
 `p ↦ s (Ψ (discBundlePolar Q k p))` does not vanish on the slice `r = 0`, then
 `polarQuotientOpens` contains the points `(φ, r)` with `|r| < r₁`, for some `r₁ > 0`. -/
-theorem exists_pos_setOf_abs_lt_subset_polarQuotientOpens [CompactSpace B]
+theorem exists_pos_setOfPred_abs_lt_subset_polarQuotientOpens [CompactSpace B]
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hΨ : {x : discBundleOpens Q k |
@@ -799,7 +799,7 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
       (mpullback_polarZeroSlice_polarPrimitiveDifference f hf hα hs h0 hX hc hŝ)
   refine ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, hg₀0, fun r₃ hr₃ ↦ ?_⟩
   -- The bounds hold on the compact band `|r| ≤ r₃`, inside the open band `|r| < r₂`.
-  have hK := isCompact_setOf_abs_snd_le (X := ManifoldTotalSpace Circle
+  have hK := isCompact_setOfPred_abs_snd_le (X := ManifoldTotalSpace Circle
       (Fiber ℂ (𝕃 k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) r₃
   have hKW : {p : ManifoldTotalSpace Circle
       (Fiber ℂ (𝕃 k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₃} ⊆

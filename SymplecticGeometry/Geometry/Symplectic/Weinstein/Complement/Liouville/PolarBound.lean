@@ -35,7 +35,7 @@ on `M`.
 
 ## Main results
 
-* `SymplecticGeometry.PowerBundle.isCompact_setOf_abs_le_polarQuotientOpens`: the closed band
+* `SymplecticGeometry.PowerBundle.isCompact_setOfPred_abs_le_polarQuotientOpens`: the closed band
   `|r| ≤ r₃`, when it lies in `polarQuotientOpens`, is compact there.
 * `SymplecticGeometry.PowerBundle.exists_norm_apply_tubePolarMap_le`: the bound
   `‖s (g p)‖ ≤ C |r|` on that closed band.
@@ -79,14 +79,14 @@ attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circle
 /-- Over a compact base, if the closed band `|r| ≤ r₃` of `S × ℝ` lies in
 `polarQuotientOpens Ψ hs h0`, then that band, seen as a subset of `polarQuotientOpens`, is
 compact. -/
-theorem isCompact_setOf_abs_le_polarQuotientOpens [CompactSpace B]
+theorem isCompact_setOfPred_abs_le_polarQuotientOpens [CompactSpace B]
     (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
     (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0) :
     IsCompact {p : polarQuotientOpens Ψ hs h0 | |p.val.2| ≤ r₃} :=
   (Topology.IsEmbedding.subtypeVal.isCompact_preimage_iff fun p hp ↦
-    ⟨⟨p, hband hp⟩, rfl⟩).2 (isCompact_setOf_abs_snd_le r₃)
+    ⟨⟨p, hband hp⟩, rfl⟩).2 (isCompact_setOfPred_abs_snd_le r₃)
 
 /-- **A linear bound on `s` along the polar map.** Over a compact base, if the closed band
 `|r| ≤ r₃` of `S × ℝ` lies in `polarQuotientOpens Ψ hs h0`, then there is `C ≥ 0` with
@@ -107,7 +107,7 @@ theorem exists_norm_apply_tubePolarMap_le [CompactSpace B] [ContinuousFiberNorm 
     (ContinuousFiberNorm.continuous_norm (F := F) (E := V)).comp
       (contMDiff_hadamardQuotient_tubePolarMap hs h0).continuous
   obtain ⟨C, hC⟩ :=
-    (isCompact_setOf_abs_le_polarQuotientOpens hs h0 hband).bddAbove_image hq.continuousOn
+    (isCompact_setOfPred_abs_le_polarQuotientOpens hs h0 hband).bddAbove_image hq.continuousOn
   refine ⟨max C 0, le_max_right _ _, fun p hp ↦ ?_⟩
   calc ‖s (tubePolarMap Ψ hs h0 p)‖ = ‖p.val.2 • q p‖ :=
         congrArg Norm.norm (apply_tubePolarMap_eq_smul hs h0 p)
@@ -156,7 +156,7 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
       |p.2| ≤ r₃} ⊆ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := fun p hp ↦
     ⟨(mem_polarQuotientOpens.1 (hband hp)).1, (mem_polarQuotientOpens.1 (hband hp)).2.1⟩
   -- The bound on the duals of `(v, t) ↦ dg_p v + t • q p`, onto at every point of the band.
-  obtain ⟨C, hC, hCK⟩ := (isCompact_setOf_abs_snd_le r₃).exists_norm_le_mul_norm_comp_bundle
+  obtain ⟨C, hC, hCK⟩ := (isCompact_setOfPred_abs_snd_le r₃).exists_norm_le_mul_norm_comp_bundle
       (L := fun p ↦ (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
         (fun p ↦ Ψ (discBundlePolar Q k p)) p).coprod
         (ContinuousLinearMap.toSpanSingleton ℝ

@@ -391,7 +391,7 @@ theorem exists_norm_sub_badParameterMap_le_and_norm_conjWirtingerDeriv_le {A : �
       simp [S]
     rw [hS]
     exact (Φ a).toHomeomorph.isCompact_preimage.2
-      ((isCompact_closedBall 0 r₀).prod (PiLp.isCompact_setOf_forall_norm_apply_le B))
+      ((isCompact_closedBall 0 r₀).prod (PiLp.isCompact_setOfPred_forall_norm_apply_le B))
   · -- the bad parameters
     obtain ⟨a, y, hyB, hwy⟩ := hCN g h hgh z (closedBall_subset_closedBall (min_le_left _ _) hz)
       w hw θ hu v hv hv'
