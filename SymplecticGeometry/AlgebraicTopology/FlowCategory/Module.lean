@@ -945,10 +945,12 @@ lemma ℓ_face : (s.face h).ℓ = s.ℓ := (rfl)
 lemma m_face : (s.face h).m = s.m := (rfl)
 
 /-- The vertices of `s.face h` are those of `s`, carried into `t.σ` by `h.emb`. -/
+@[simp]
 lemma j_face (i : Fin ((s.face h).ℓ + 1)) :
     (s.face h).j i = h.emb (s.j (Fin.cast (congrArg (· + 1) (s.ℓ_face h)) i)) := (rfl)
 
 /-- The cut points of `s.face h` are those of `s`. -/
+@[simp]
 lemma val_a_face (i : Fin ((s.face h).m + 1)) :
     ((s.face h).a i : ℕ) = s.a (Fin.cast (congrArg (· + 1) (s.m_face h)) i) := (rfl)
 
