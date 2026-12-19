@@ -54,8 +54,9 @@ otherwise, so `0`.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7,
   where the first Chern number of a bundle over a surface is computed from trivializations over
   discs and over their complement.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, Proposition 2.6,
-  for the first homology of a disjoint union of circles.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, Proposition 2.6, for the
+  first homology of a disjoint union of circles.
 -/
 
 public section

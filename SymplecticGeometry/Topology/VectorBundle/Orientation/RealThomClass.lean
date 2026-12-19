@@ -58,7 +58,8 @@ by `TauCeti.isThomClass_of_forall_span_fiber`, as for the integral class.
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §9 and §10 (the Thom class with coefficients in a ring).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.1 (change of
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (change of
   coefficients).
 -/
 

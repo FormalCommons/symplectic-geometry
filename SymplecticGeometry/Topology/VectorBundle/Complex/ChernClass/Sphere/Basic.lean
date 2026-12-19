@@ -24,7 +24,8 @@ on `S^{2m}` reduces to `s_m(V) = (-1)^(m-1) m c_m(V)`
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.2 (the cohomology of
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.2 (the cohomology of
   spheres).
 -/
 

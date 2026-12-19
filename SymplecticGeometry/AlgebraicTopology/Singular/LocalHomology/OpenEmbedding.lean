@@ -46,8 +46,9 @@ homology of `M` along compact subsets of the source of `c`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: local
-  homology, computed by excision in a neighbourhood.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
+  computed by excision in a neighbourhood.
 -/
 
 public section

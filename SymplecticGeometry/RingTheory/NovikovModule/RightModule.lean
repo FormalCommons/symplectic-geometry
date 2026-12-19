@@ -236,17 +236,17 @@ theorem coe_decompose_apply (x : novikovCompletion R gr a) (k : ℤ) :
     ((DirectSum.decompose (grading R gr a) x k : novikovCompletion R gr a) :
         NovikovModule R (-a)) =
       NovikovModule.homogeneousComponent R (-a) gr k x := by
-  classical
-  conv_rhs => rw [← DirectSum.sum_support_decompose (grading R gr a) x]
-  rw [Submodule.coe_sum, map_sum, Finset.sum_eq_single k]
-  · exact (NovikovModule.homogeneousComponent_of_mem_gradeBy
-      (mem_grading_iff.1 (DirectSum.decompose (grading R gr a) x k).property)).symm
-  · intro i _ hik
-    exact NovikovModule.homogeneousComponent_eq_zero_of_mem_gradeBy
-      (mem_grading_iff.1 (DirectSum.decompose (grading R gr a) x i).property) hik
-  · intro hk
-    rw [DFinsupp.notMem_support_iff.1 hk, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero,
-      map_zero]
+  have h := (InternalGrading.ofDecomposition (grading R gr a)).map_eq_map_decompose
+    ((NovikovModule.homogeneousComponent R (-a) gr k).comp
+      (novikovCompletion R gr a).subtype).toAddMonoidHom
+    (fun j y hy hjk => by
+      rw [InternalGrading.ofDecomposition_piece, mem_grading_iff] at hy
+      exact NovikovModule.homogeneousComponent_eq_zero_of_mem_gradeBy hy hjk) x
+  simp only [InternalGrading.coe_decompose_ofDecomposition_piece_apply,
+    LinearMap.toAddMonoidHom_coe, LinearMap.coe_comp, Function.comp_apply,
+    Submodule.coe_subtype] at h
+  rw [h, NovikovModule.homogeneousComponent_of_mem_gradeBy
+    (mem_grading_iff.1 (DirectSum.decompose (grading R gr a) x k).property)]
 
 variable (hN : ∀ h, N' (op h) = N h) (ha : ∀ (h : H) (p : T), a (h +ᵥ p) = a p + N h)
   (hgr : ∀ (h : H) (p : T), gr (h +ᵥ p) = G (op h) + gr p)

@@ -88,8 +88,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1: relative
-  homology and excision.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1: relative homology and
+  excision.
 -/
 
 public section

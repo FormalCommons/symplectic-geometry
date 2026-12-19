@@ -80,6 +80,13 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   lemmas take: Tau Ceti's `OpenPartialHomeomorph.rangeChart` restricts the charts of `∂M` that
   the definition provides, with the model `ContinuousLinearMap.halfSpaceModelWithCorners` or the
   whole space.
+* `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_singleton` and
+  `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_singleton_of_notMem_interior`:
+  for `x ∈ N`, the local homology `Hₖ(N, N ∖ {x})` vanishes for `k ≠ n`, and in every degree if
+  `x` is not interior to `N` in `∂M`. Through the local models, these are Tau Ceti's
+  `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace`,
+  `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero` and
+  `TauCeti.isZero_singularHomology_complSingleton_of_ne`.
 * `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isCompact` and
   `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed`: with coefficients
   in a module, `Hₖ(N, N ∖ K)` vanishes for `k > n` when `K ⊆ N` is compact, and for `k > n + 1`
@@ -239,6 +246,33 @@ theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySu
     hxe, (lt_of_le_of_ne (?_) (Ne.symm hfx))⟩
   · exact (he hy.1).1 fun _ ↦ hy.2.le
   · exact (he hxe).2 x.property hn
+
+/-! ### Local homology of a tame boundary subset at a point -/
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A) [T2Space M]
+
+/-- **The local homology of a tame boundary subset at a point vanishes outside the dimension.**
+For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary `M`, seen as a
+space of its own, and `x ∈ N`, the local homology `Hₖ(N, N ∖ {x})` vanishes for `k ≠ n`. -/
+theorem IsTameBoundarySubset.isZero_localHomology_singleton (hN : IsTameBoundarySubset n N)
+    (x : N) {k : ℕ} (hk : k ≠ n) : IsZero (localHomology R {x} k) := by
+  have hE : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n := by simp
+  rcases hN.exists_openPartialHomeomorph x with ⟨f, φ, hf, hx, -⟩ | ⟨⟨φ, hx⟩, -⟩
+  · exact isZero_localHomology_singleton_of_mem_source_halfSpace R φ hf hE hx hk
+  · exact isZero_singularHomology_complSingleton_of_ne R φ hx hE hk
+
+/-- **The local homology of a tame boundary subset vanishes off its interior.** For a tame
+boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary `M`, seen as a space of its
+own, and a point `x ∈ N` that is not in the interior of `N` in `∂M`, the local homology
+`Hₖ(N, N ∖ {x})` vanishes in every degree `k`. -/
+theorem IsTameBoundarySubset.isZero_localHomology_singleton_of_notMem_interior
+    (hN : IsTameBoundarySubset n N) (x : N)
+    (hx : inclusion hN.subset_boundary x ∉ interior ((↑) ⁻¹' N)) (k : ℕ) :
+    IsZero (localHomology R {x} k) := by
+  rcases hN.exists_openPartialHomeomorph x with ⟨f, φ, hf, hxφ, hint⟩ | ⟨-, hint⟩
+  · exact isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero R φ hf hxφ
+      (not_not.1 (mt hint hx)) k
+  · exact absurd hint hx
 
 end LocalModel
 
