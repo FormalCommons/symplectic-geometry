@@ -22,7 +22,9 @@ embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
 `TauCeti.NodalGluing.Marking.reindex_reindex`).
 It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
-to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), and that the points of the
+to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), that two points form a flag pair
+exactly when they are the flag points of the two branches of one node
+(`TauCeti.NodalGluing.flagRel_iff_exists_flagPoint`), and that the points of the
 normalization that are not flag points are dense when the components have no isolated points
 (`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
 -/
@@ -58,6 +60,15 @@ theorem mk_eq_mk_flagPoint_iff {x : Σ i, X i} {p : Flag × Bool} :
   · rintro (rfl | rfl)
     · rfl
     · rw [mk_flagPoint, mk_flagPoint]
+
+/-- Two points are the two points of a flag pair exactly when they are the flag points of some
+branch and of the other branch of its node. -/
+theorem flagRel_iff_exists_flagPoint {x y : Σ i, X i} :
+    flagRel d x y ↔ ∃ p : Flag × Bool, x = flagPoint d p ∧ y = flagPoint d (p.1, !p.2) := by
+  refine ⟨fun h ↦ ?_, fun ⟨p, hx, hy⟩ ↦ by rw [hx, hy, flagRel_flagPoint_iff]⟩
+  obtain ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩ := (flagRel_def d x y).mp h
+  · exact ⟨(f, false), by simpa using hx, by simpa using hy⟩
+  · exact ⟨(f, true), by simpa using hx, by simpa using hy⟩
 
 namespace Marking
 
