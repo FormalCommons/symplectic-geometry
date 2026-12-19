@@ -238,35 +238,35 @@ theorem mem_brokenTrajectorySpaceBoundary_of_notMem_trajectoryRecords
   · exact absurd (mem_trajectoryRecords_of_chain_one hx0 hxk hz hrec) hw
   · exact ⟨k + 2, by omega, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩
 
-variable [T1Space M] (hf : Continuous f)
-  (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
-include hf hstrict
+variable [T1Space M] (hf : Continuous f) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+  (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y)
+include hf hanti hrest
 
 /-- Along a space of broken trajectories, `f` decreases strictly from the source to the target. -/
 theorem value_lt_of_mem_brokenTrajectorySpace {w : c ⁻¹' Ioo (f y) (f x) → M}
     (hw : w ∈ φ.brokenTrajectorySpace f c x y) : f y < f x :=
-  value_lt_of_mem_brokenTrajectoryRecords hf hstrict hw.1 hw.2
+  value_lt_of_mem_brokenTrajectoryRecords hf hanti hrest hw.1 hw.2
 
 /-- The space of broken trajectories from `x` to `y` is empty when `f x ≤ f y`, since `f`
 decreases strictly along it. -/
 theorem brokenTrajectorySpace_eq_empty_of_value_le (hxy : f x ≤ f y) :
     φ.brokenTrajectorySpace f c x y = ∅ :=
   eq_empty_of_forall_notMem fun _ hw ↦
-    (value_lt_of_mem_brokenTrajectorySpace hf hstrict hw).not_ge hxy
+    (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest hw).not_ge hxy
 
 /-- **Without an intermediate value of a rest point the boundary is empty.** If no rest point of
 `φ` takes a value strictly between `f y` and `f x`, no broken trajectory from `x` to `y` has two
 components: `f` decreases strictly along its chain, so the rest point after the first step would
 take such a value. -/
 theorem brokenTrajectorySpaceBoundary_eq_empty_of_forall_notMem
-    (hrest : ∀ z, (∀ t, φ t z = z) → f z ∉ Ioo (f y) (f x)) :
+    (hval : ∀ z, (∀ t, φ t z = z) → f z ∉ Ioo (f y) (f x)) :
     φ.brokenTrajectorySpaceBoundary f c x y = ∅ := by
   refine eq_empty_of_forall_notMem fun w hw ↦ ?_
   obtain ⟨k, hk, x', z, hx0, hxk, hxc, hxne, hz, -⟩ := hw
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  refine hrest (x' 1) (hxc 1) ?_
+  refine hval (x' 1) (hxc 1) ?_
   rw [← hx0, ← hxk]
-  exact value_apply_one_mem_Ioo_of_chain hf hstrict hxne hz
+  exact value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz
 
 variable {z : M}
 
@@ -277,8 +277,8 @@ noncomputable def brokenTrajectorySpaceConcat (hz : ∀ i, c i ≠ f z) :
     C(φ.brokenTrajectorySpace f c x z × φ.brokenTrajectorySpace f c z y,
       φ.brokenTrajectorySpace f c x y) where
   toFun w := ⟨concatLevelRecords c hz w.1.val w.2.val,
-    fun h ↦ ((value_lt_of_mem_brokenTrajectorySpace hf hstrict w.2.property).trans
-      (value_lt_of_mem_brokenTrajectorySpace hf hstrict w.1.property)).ne' (congrArg f h),
+    fun h ↦ ((value_lt_of_mem_brokenTrajectorySpace hf hanti hrest w.2.property).trans
+      (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest w.1.property)).ne' (congrArg f h),
     concatLevelRecords_mem_brokenTrajectoryRecords hz w.1.property.2 w.2.property.2⟩
   continuous_toFun := ((continuous_concatLevelRecords hz).comp
     (continuous_subtypeVal.prodMap continuous_subtypeVal)).subtype_mk _
@@ -287,7 +287,7 @@ noncomputable def brokenTrajectorySpaceConcat (hz : ∀ i, c i ≠ f z) :
 @[simp]
 theorem coe_brokenTrajectorySpaceConcat_apply (hz : ∀ i, c i ≠ f z)
     (w : φ.brokenTrajectorySpace f c x z × φ.brokenTrajectorySpace f c z y) :
-    (brokenTrajectorySpaceConcat hf hstrict hz w : c ⁻¹' Ioo (f y) (f x) → M) =
+    (brokenTrajectorySpaceConcat hf hanti hrest hz w : c ⁻¹' Ioo (f y) (f x) → M) =
       concatLevelRecords c hz w.1.val w.2.val :=
   (rfl)
 
@@ -295,21 +295,21 @@ theorem coe_brokenTrajectorySpaceConcat_apply (hz : ∀ i, c i ≠ f z)
 theorem brokenTrajectorySpaceConcat_assoc {s : M} (hz : ∀ i, c i ≠ f z) (hs : ∀ i, c i ≠ f s)
     (a : φ.brokenTrajectorySpace f c x z) (b : φ.brokenTrajectorySpace f c z s)
     (d : φ.brokenTrajectorySpace f c s y) :
-    brokenTrajectorySpaceConcat hf hstrict hs
-        (brokenTrajectorySpaceConcat hf hstrict hz (a, b), d) =
-      brokenTrajectorySpaceConcat hf hstrict hz
-        (a, brokenTrajectorySpaceConcat hf hstrict hs (b, d)) :=
+    brokenTrajectorySpaceConcat hf hanti hrest hs
+        (brokenTrajectorySpaceConcat hf hanti hrest hz (a, b), d) =
+      brokenTrajectorySpaceConcat hf hanti hrest hz
+        (a, brokenTrajectorySpaceConcat hf hanti hrest hs (b, d)) :=
   Subtype.ext <| by
     simpa only [coe_brokenTrajectorySpaceConcat_apply] using
       concatLevelRecords_assoc hz hs
-        (value_lt_of_mem_brokenTrajectorySpace hf hstrict b.property).le _ _ _
+        (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest b.property).le _ _ _
 
 /-- **Concatenations lie in the boundary.** A concatenation at `z` of broken trajectories from `x`
 to `z` and from `z` to `y` comes from a broken trajectory with at least two components: each
 factor has at least one, since `x ≠ z` and `z ≠ y`. -/
 theorem brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary (hz : ∀ i, c i ≠ f z)
     (w : φ.brokenTrajectorySpace f c x z × φ.brokenTrajectorySpace f c z y) :
-    brokenTrajectorySpaceConcat hf hstrict hz w ∈ φ.brokenTrajectorySpaceBoundary f c x y := by
+    brokenTrajectorySpaceConcat hf hanti hrest hz w ∈ φ.brokenTrajectorySpaceBoundary f c x y := by
   obtain ⟨⟨w₁, hxz, hw₁⟩, ⟨w₂, hzy, hw₂⟩⟩ := w
   obtain ⟨k₁, x₁, z₁, hx0₁, hxk₁, hxc₁, hxne₁, hz₁, hrec₁⟩ := mem_brokenTrajectoryRecords.1 hw₁
   obtain ⟨k₂, x₂, z₂, hx0₂, hxk₂, hxc₂, hxne₂, hz₂, hrec₂⟩ := mem_brokenTrajectoryRecords.1 hw₂
