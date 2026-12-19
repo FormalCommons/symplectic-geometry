@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import TauCeti.Algebra.Group.Semiconj
 
 /-!
 # A cone condition near a hyperbolic zero of a vector field
@@ -33,8 +34,9 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 
 * `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
   form is a Lyapunov bilinear form of `A`.
-* `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_apply_le`: the set `{ν₂ ≤ ν₁}`
-  lies in a cone around the range of `P`.
+* `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le`: the points `z`
+  with `c * ‖(1 - P) z‖ ^ 2 ≤ B₁ (P z) (P z)` lie in a cone around the range of `P`; so does
+  `{ν₂ ≤ ν₁}`, since `ν₂` is coercive on the kernel of `P`.
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn`: the cone condition.
 -/
 
@@ -56,7 +58,7 @@ theorem half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply {A P : E →L[�
     (hB₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ B₂ ((1 - P) v) (A ((1 - P) v))) (v : E) :
     c / 2 * ‖v‖ ^ 2 ≤
       (B₂.bilinearComp (1 - P) (1 - P) - B₁.bilinearComp P P : E →L[ℝ] E →L[ℝ] ℝ) v (A v) := by
-  have hPA : P (A v) = A (P v) := by simpa using DFunLike.congr_fun hAP.eq.symm v
+  have hPA : P (A v) = A (P v) := (hAP.apply_apply v).symm
   have hQA : (1 - P) (A v) = A ((1 - P) v) := by simp [hPA]
   have hnorm : ‖v‖ ≤ ‖P v‖ + ‖(1 - P) v‖ :=
     calc ‖v‖ = ‖P v + (1 - P) v‖ := by simp
@@ -67,13 +69,12 @@ theorem half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply {A P : E →L[�
   nlinarith [mul_le_mul hnorm hnorm (norm_nonneg v) (by positivity),
     sq_nonneg (‖P v‖ - ‖(1 - P) v‖), mul_nonneg hc (sq_nonneg (‖P v‖ - ‖(1 - P) v‖))]
 
-/-- If `c * ‖(1 - P) z‖ ^ 2 ≤ B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)` with `c > 0`, then
-`‖z‖ ≤ (2 + ‖B₁‖ / c) * ‖P z‖`. So where `B₂` is coercive on the range of `1 - P`, the points
-with `B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)` lie in a cone around the range of `P`. -/
-theorem norm_le_two_add_div_mul_norm_apply_of_apply_le {P : E →L[ℝ] E}
-    {B₁ B₂ : E →L[ℝ] E →L[ℝ] ℝ} {c : ℝ} (hc : 0 < c) {z : E}
-    (hB₂c : c * ‖(1 - P) z‖ ^ 2 ≤ B₂ ((1 - P) z) ((1 - P) z))
-    (hz : B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)) :
+/-- If `c * ‖(1 - P) z‖ ^ 2 ≤ B₁ (P z) (P z)` with `c > 0`, then `‖z‖ ≤ (2 + ‖B₁‖ / c) * ‖P z‖`.
+So if a form `B₂` is coercive on the range of `1 - P` with constant `c`, the points with
+`B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)` lie in this cone around the range of `P`. -/
+theorem norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le {P : E →L[ℝ] E}
+    {B₁ : E →L[ℝ] E →L[ℝ] ℝ} {c : ℝ} (hc : 0 < c) {z : E}
+    (hz : c * ‖(1 - P) z‖ ^ 2 ≤ B₁ (P z) (P z)) :
     ‖z‖ ≤ (2 + ‖B₁‖ / c) * ‖P z‖ := by
   have hle : B₁ (P z) (P z) ≤ ‖B₁‖ * ‖P z‖ ^ 2 := by
     rw [sq, ← mul_assoc]
@@ -140,7 +141,7 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
     have h : B (γ s) (γ s) ≤ B (γ b) (γ b) :=
       hmono.monotoneOn hs ⟨hs.1.trans hs.2, le_rfl⟩ hs.2
     rw [hB, hB] at h
-    exact norm_le_two_add_div_mul_norm_apply_of_apply_le hc (hB₂c _) (by linarith)
+    exact norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le hc ((hB₂c _).trans (by linarith))
   refine .of_forall_hasDerivAt_neg (convex_Icc a b) fun s hs ↦
     ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, by
     convert (hasDerivAt_neg_apply_self_comp hB₁ P (hγ s hs)).neg using 1
