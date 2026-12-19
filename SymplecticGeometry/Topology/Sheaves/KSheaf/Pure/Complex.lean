@@ -21,6 +21,7 @@ import TauCeti.Algebra.Homology.Functor.QuasiIso
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncAdditive
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Row
 
 /-!
 # Canonical truncations of a pure homotopy K-sheaf
@@ -58,7 +59,7 @@ K-sheaf); the proofs here follow those steps, for a locally compact rather than 
 
 public section
 
-open CategoryTheory Limits Opposite TopologicalSpace HomologicalComplex
+open CategoryTheory Limits Opposite TopologicalSpace HomologicalComplex TauCeti.Topology
 
 universe w
 
@@ -234,6 +235,56 @@ private lemma isZero_total_X {B : HomologicalComplex₂ (ModuleCat.{w} R) (up �
   · exact (HomologicalComplex.eval _ _ q).map_isZero (hB p (Or.inl hp))
   · exact hB' p q (by omega)
 
+/-- A double complex with its columns truncated to degree `0`. -/
+private abbrev truncCols (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) :
+    HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ) :=
+  (((embeddingUpIntLE 0).truncLEFunctor _).mapHomologicalComplex (up ℤ)).obj
+    ((((embeddingUpIntGE 0).truncGEFunctor _).mapHomologicalComplex (up ℤ)).obj B)
+
+/-- The terms of a double complex whose columns are truncated to degree `0` vanish outside the
+row `0`. -/
+private lemma isZero_flip_X_truncCols (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ))
+    {q : ℤ} (hq : q ≠ 0) : IsZero ((truncCols B).flip.X q) := by
+  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun p ↦ ?_)
+  exact (CochainComplex.isZero_truncLE_X_of_ne (CochainComplex.truncGE (B.X p) 0) 0 q hq).eq_of_src _ _
+
+/-- The total complex of a double complex whose columns are truncated to degree `0` is the
+complex of the cohomology in degree `0` of its columns. -/
+private def totalTruncColsIso (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) :
+    (truncCols B).total (up ℤ) ≅
+      ((homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)).obj B :=
+  (HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero _ 0 fun _ ↦ isZero_flip_X_truncCols B).symm ≪≫
+    (shiftFunctorZero' _ (-0 : ℤ) (by simp)).app _ ≪≫
+    HomologicalComplex.Hom.isoOfComponents
+      (fun p ↦ CochainComplex.truncLETruncGEXIsoHomology (B.X p) 0)
+      (fun p p' _ ↦ (CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (B.d p p') 0).symm)
+
+private lemma totalTruncColsIso_hom_naturality
+    {B B' : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)} (f : B ⟶ B') :
+    HomologicalComplex₂.total.map ((((embeddingUpIntLE 0).truncLEFunctor _).mapHomologicalComplex
+        (up ℤ)).map ((((embeddingUpIntGE 0).truncGEFunctor _).mapHomologicalComplex
+          (up ℤ)).map f)) (up ℤ) ≫ (totalTruncColsIso B').hom =
+      (totalTruncColsIso B).hom ≫
+        ((homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)).map f := by
+  rw [← cancel_epi (HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero _ 0
+    fun _ ↦ isZero_flip_X_truncCols B).hom]
+  simp only [totalTruncColsIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Category.assoc,
+    Iso.hom_inv_id_assoc]
+  rw [← HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero_hom_naturality_assoc _ _
+    (fun _ ↦ isZero_flip_X_truncCols B'), Iso.hom_inv_id_assoc]
+  erw [NatTrans.naturality_assoc]
+  congr 1
+  ext p : 1
+  exact CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (f.f p) 0
+
+/-- The total complex of the columns of `G` truncated to degree `0` is the complex of
+K-presheaves of the cohomology in degree `0` of the columns of `G`. -/
+private def totalComplexTruncLEColsIso :
+    (truncLECols G).totalComplex (up ℤ) ≅
+      G ⋙ (homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ) :=
+  NatIso.ofComponents (fun K ↦ totalTruncColsIso (G.obj K))
+    fun f ↦ totalTruncColsIso_hom_naturality (G.map f)
+
 variable [CompactSpace X] [T2Space X] {a b : ℤ}
   (hG : ∀ K p, p < a ∨ b < p → IsZero ((G.obj K).X p))
   (hpure : ∀ p, a ≤ p → p ≤ b → IsPure (G ⋙ HomologicalComplex.eval _ _ p))
@@ -275,6 +326,52 @@ private lemma quasiIso_totalComplex_ιCols_app (K : (Compacts X)ᵒᵖ)
   · exact quasiIso_of_isZero _ (isZero_truncLECols_X (hG K p hp))
       (isZero_truncGECols_X (hG K p hp))
   · exact hK p (by omega) (by omega)
+
+
+omit [CompactSpace X] [T2Space X] in
+private lemma isZero_totalComplex_truncGECols_X (K : (Compacts X)ᵒᵖ) {m : ℤ} (hm : m < a) :
+    IsZero ((((truncGECols G).totalComplex (up ℤ)).obj K).X m) :=
+  isZero_total_X (fun p hp ↦ isZero_truncGECols_X (hG K p hp))
+    (fun p q hq ↦ CochainComplex.isZero_of_isStrictlyGE
+      (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q hq) hm
+
+omit [CompactSpace X] [T2Space X] in
+private lemma isZero_totalComplex_truncLECols_X (K : (Compacts X)ᵒᵖ) {m : ℤ} (hm : m < a) :
+    IsZero ((((truncLECols G).totalComplex (up ℤ)).obj K).X m) :=
+  isZero_total_X (fun p hp ↦ isZero_truncLECols_X (hG K p hp))
+    (fun p q hq ↦ CochainComplex.isZero_truncLE_X_of_ne
+      (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q (by omega)) hm
+
+include hpure in
+/-- **Pardon, Proposition A.5.4, for a complex of pure homotopy K-sheaves.** Let `G` be a
+K-presheaf of double complexes of modules on a compact Hausdorff space `X`, that is a complex
+`⋯ ⟶ F_p ⟶ F_(p+1) ⟶ ⋯` of K-presheaves of cochain complexes `F_p = (G -).X p`, with `F_p = 0`
+for `p ∉ [a, b]` and `F_p` pure for `a ≤ p ≤ b`. Then the cohomology of the total complex of the
+global sections `F_a(X) ⟶ ⋯ ⟶ F_b(X)` is the compact-cover Čech hypercohomology of the complex of
+K-sheaves `H⁰F_a ⟶ ⋯ ⟶ H⁰F_b`.
+
+Milestone: *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`), the third statement. -/
+def homologyTotalComplexIsoCompactCoverCechHypercohomology (m : ℤ) :
+    ((G.totalComplex (up ℤ)).obj (op ⊤)).homology m ≅
+      (compactCoverCechHypercohomology X (ModuleCat.{w} R) m).obj
+        (G ⋙ (homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)) :=
+  have hGe := isHomotopyKSheaf_totalComplex_truncGECols hG hpure
+  have := quasiIso_totalComplex_πCols_app hG hpure (op ⊤)
+  have := isIso_compactCoverCechHypercohomologyAugmentation _ hGe.acyclic_bot
+    (fun _ _ _ _ h ↦ hGe.quasiIso_mayerVietorisDesc h) m
+  have := isIso_compactCoverCechHypercohomology_map_of_forall_quasiIso_app_singleton
+    (NatTrans.totalComplex (up ℤ) (ιCols G)) a
+    (fun K _ hq ↦ isZero_totalComplex_truncLECols_X hG K hq)
+    (fun K _ hq ↦ isZero_totalComplex_truncGECols_X hG K hq)
+    ((colimitAxiomProperty_iff _).1 (colimitAxiomProperty_totalComplex_truncLECols hG hpure)) hGe.exists_isColimit_quasiIso_desc
+    (quasiIso_totalComplex_ιCols_app hG _ fun p hp hp' ↦ (hpure p hp hp').quasiIso_ιTruncLE_app_bot)
+    (fun x ↦ quasiIso_totalComplex_ιCols_app hG _ fun p hp hp' ↦
+      (hpure p hp hp').quasiIso_ιTruncLE_app_singleton x) m
+  asIso (homologyMap ((NatTrans.totalComplex (up ℤ) (πCols G)).app (op ⊤)) m) ≪≫
+    asIso (compactCoverCechHypercohomologyAugmentation _ m) ≪≫
+    (asIso ((compactCoverCechHypercohomology X (ModuleCat.{w} R) m).map
+      (NatTrans.totalComplex (up ℤ) (ιCols G)))).symm ≪≫
+    (compactCoverCechHypercohomology X (ModuleCat.{w} R) m).mapIso totalComplexTruncLEColsIso
 
 end Complex
 
