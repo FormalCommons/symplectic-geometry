@@ -39,6 +39,8 @@ simplicial maps.
 ## Main results
 
 * `AbstractSimplicialComplex.mem_orderedProdLex_iff`: the faces of `K.orderedProdLex L`.
+* `PreAbstractSimplicialComplex.singleton_mem_orderedProdLex_iff`: the vertices of
+  `K.orderedProdLex L` are the pairs of vertices of `K` and of `L`.
 * `PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff`,
   `PreAbstractSimplicialComplex.map_orderedProd_swap`: swapping the coordinates exchanges the
   factors of the staircase product of pre-complexes.
@@ -93,6 +95,13 @@ when it is a face of the ordered product. -/
 theorem image_toLex_mem_orderedProdLex_iff {σ : Finset (α × β)} :
     σ.image toLex ∈ K.orderedProdLex L ↔ σ ∈ K.orderedProd L :=
   image_mem_map_iff toLex.injective
+
+/-- A vertex `v` is a vertex of `K.orderedProdLex L` exactly when its two coordinates are
+vertices of `K` and of `L`. -/
+theorem singleton_mem_orderedProdLex_iff {v : α ×ₗ β} :
+    ({v} : Finset (α ×ₗ β)) ∈ K.orderedProdLex L ↔
+      ({(ofLex v).1} : Finset α) ∈ K ∧ ({(ofLex v).2} : Finset β) ∈ L := by
+  simp [mem_orderedProdLex_iff, mem_orderedProd_iff]
 
 /-- The staircase product on `α ×ₗ β` is monotone in both factors. -/
 theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
