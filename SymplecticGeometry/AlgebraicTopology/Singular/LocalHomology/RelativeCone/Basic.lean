@@ -453,11 +453,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
     rw [unop_op]
     obtain h | h := subset_singleton_iff_eq.1 hZ
     · exact h ▸ isZero_localHomology_empty R k
-    · rw [h]
-      refine isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero R
-        (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _) ?_ k
-      simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
-        (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hxb
+    · exact h ▸ isZero_localHomology_singleton_of_mem_boundary R hxb k
   · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k _ ↦ ?_
     rw [unop_op, relativeConeSupportOf_apply]
     obtain h | ⟨x', h⟩ := ((subsingleton_singleton.anti hZ).preimage
