@@ -364,8 +364,11 @@ theorem exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq
       ContractionStep (C.contractBridge hbridge₂ hp₂ hm₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) :=
   C.exists_contractionStep_contractBridge_iso_of_adjacent hne hbridge₁ hp₁ hm₁ hg₁ hbridge₂ hp₂
-    hm₂ hg₂ ⟨j, hj⟩ (exists_fst_flagPoint_ne_of_bridge_of_bridge _ C.marking hrange hne hbridge₁
-      hp₁ hm₁ hg₁ hbridge₂ hp₂ hm₂ hg₂)
+    hm₂ hg₂ ⟨j, hj⟩ <| by
+      obtain ⟨q, hq, hq'⟩ := exists_fst_flagPoint_ne_of_bridge_of_bridge _ C.marking hrange hne
+        ⟨⟨p₁, hbridge₁, hp₁⟩, hm₁⟩ hg₁ ⟨⟨p₂, hbridge₂, hp₂⟩, hm₂⟩ hg₂
+      rcases (hbridge₁ q).mp hq with rfl | rfl
+      exacts [⟨0, hq'⟩, ⟨1, hq'⟩]
 
 end AuxiliaryMarkedCurve
 

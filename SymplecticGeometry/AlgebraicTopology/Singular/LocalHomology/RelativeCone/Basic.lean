@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
@@ -61,9 +62,10 @@ subset of a space in place of an implicit atlas. In the same way,
 `SymplecticGeometry.isClosed_relativeConeSupport` and
 `SymplecticGeometry.exists_mem_compactNhds_disjoint_relativeConeSupport` follow
 `TauCeti.ImplicitAtlas.Core.isClosed_deformationSupport` and
-`TauCeti.ImplicitAtlas.Core.exists_mem_compactNhds_disjoint_deformationSupport`, and
-`SymplecticGeometry.isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf` follows
-`TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_boundaryPartialComplex`.
+`TauCeti.ImplicitAtlas.Core.exists_mem_compactNhds_disjoint_deformationSupport`. The chains of
+`N` along its support map `SymplecticGeometry.relativeConeSupportOf N Z`, the preimage of `Z`
+under the inclusion of `N`, form a homotopy K-sheaf by
+`TauCeti.isHomotopyKSheaf_localChainKPresheaf_of_preimage`.
 
 The subsets `N` for which the cone is pure are the *tame boundary subsets*
 (`SymplecticGeometry.IsTameBoundarySubset`), the condition on `N` in [Pardon2016, Lemma A.6.4].
@@ -274,27 +276,6 @@ lemma isIso_inr_relativeConeInclusion_app_of_disjoint {L : Compacts Y} (hL : Dis
 
 variable {Z} [T2Space Y]
 
-/-- `K ↦ C_(p - •)(N, N ∖ Z K)` is a homotopy K-sheaf on `Y` whenever `Z` satisfies the
-hypotheses of Tau Ceti's `TauCeti.isHomotopyKSheaf_localChainKPresheaf`, for any `N ⊆ M`. -/
-theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf (hbot : Z ⊥ = ∅)
-    (hsup : ∀ K L, Z (K ⊔ L) ⊆ Z K ∪ Z L) (hinf : ∀ K L, Z K ∩ Z L ⊆ Z (K ⊓ L))
-    (hclosed : ∀ K, IsClosed (Z K))
-    (hnhds : ∀ (K : Compacts Y) (T : Set M), IsCompact T → Disjoint T (Z K) →
-      ∃ L ∈ K.compactNhds, Disjoint T (Z L)) :
-    (localChainKPresheaf R (relativeConeSupportOf N Z) p).IsHomotopyKSheaf :=
-  isHomotopyKSheaf_localChainKPresheaf R _ p (by rw [relativeConeSupportOf_apply, hbot,
-      preimage_empty])
-    (fun K L ↦ by simpa only [relativeConeSupportOf_apply, preimage_union] using
-      preimage_mono (hsup K L))
-    (fun K L ↦ by simpa only [relativeConeSupportOf_apply, preimage_inter] using
-      preimage_mono (hinf K L))
-    (fun K ↦ (hclosed K).preimage continuous_subtypeVal)
-    fun K T hT hTK ↦ by
-      rw [relativeConeSupportOf_apply] at hTK
-      obtain ⟨L, hL, hTL⟩ := hnhds K _ (hT.image continuous_subtypeVal)
-        (disjoint_image_left.2 hTK)
-      exact ⟨L, hL, by rw [relativeConeSupportOf_apply]; exact disjoint_image_left.1 hTL⟩
-
 /-- **Relative cone K-presheaves are homotopy K-sheaves.** For `N ⊆ M` and a monotone map `Z`
 from the compact subsets of a space `Y` to the subsets of `M` that satisfies the hypotheses of Tau
 Ceti's `TauCeti.isHomotopyKSheaf_localChainKPresheaf`, the K-presheaf on `Y` that sends `K` to the
@@ -309,8 +290,8 @@ theorem isHomotopyKSheaf_relativeConeKPresheafOf [HasFilteredColimitsOfSize.{w, 
       ∃ L ∈ K.compactNhds, Disjoint T (Z L)) :
     (relativeConeKPresheafOf R N Z p).IsHomotopyKSheaf :=
   TopCat.KPresheaf.isHomotopyKSheaf_mappingConeFunctor _
-    (isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf R N p hbot hsup hinf hclosed
-      hnhds)
+    (isHomotopyKSheaf_localChainKPresheaf_of_preimage R p continuous_subtypeVal
+      relativeConeSupportOf_apply hbot hsup hinf hclosed hnhds)
     (isHomotopyKSheaf_localChainKPresheaf R Z p hbot hsup hinf hclosed hnhds)
 
 /-- **The relative cone K-presheaf on `M` is a homotopy K-sheaf.** For a Hausdorff, weakly
