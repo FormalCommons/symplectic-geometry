@@ -26,9 +26,8 @@ first term, on cohomology in degree `0`, is a morphism of K-presheaves from the 
 cone to `K ↦ H_k(N, N ∖ Z K)`, `SymplecticGeometry.relativeConeHomologyZeroδ`. Topologically it is
 the boundary map `H_p(M, (M ∖ Z K) ∪ N) ⟶ H_k(N, N ∖ Z K)`, with the sign of the connecting
 morphisms of pairs and triples. Nothing here needs a manifold. The identification of the
-cohomology of `K ↦ C_(p - •)(M, M ∖ Z K)` with local homology,
-`SymplecticGeometry.localChainKPresheafHomologyIsoOf`, extends Tau Ceti's
-`TauCeti.localChainKPresheafHomologyIso` from `Compacts.coeOrderHom` to any `Z`, by its proof.
+cohomology of `K ↦ C_(p - •)(M, M ∖ Z K)` with local homology is
+`TauCeti.localChainKPresheafHomologyIsoOf`, from the file of the morphisms of local chains.
 
 When `M` is a Hausdorff `(n + 1)`-manifold with boundary and `p` a point of `N` in `∂M`, the local
 homology of `M` at `p` vanishes in every degree
@@ -38,8 +37,6 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
 
 ## Main definitions
 
-* `SymplecticGeometry.localChainKPresheafHomologyIsoOf`: the cohomology in degree `p - k` of
-  `K ↦ C_(p - •)(M, M ∖ Z K)` is `K ↦ H_k(M, M ∖ Z K)`, for any support map `Z`.
 * `SymplecticGeometry.relativeConeHomologyZeroδ R N Z k`: the connecting morphism of the relative
   cone, from its cohomology in degree `0` to `K ↦ H_k(N, N ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroBoundaryIso`: for `p ∈ N` a boundary point of `M`,
@@ -83,39 +80,7 @@ section General
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] {Y : TopCat.{w}}
-
-/-- **The cohomology of local chains along a support map is local homology.** For a monotone map
-`Z` from the compact subsets of `Y` to the subsets of `M`, the cohomology in degree `i = p - k` of
-the K-presheaf `K ↦ C_(p - •)(M, M ∖ Z K)` is the K-presheaf `K ↦ Hₖ(M, M ∖ Z K)`. Tau Ceti's
-`TauCeti.localChainKPresheafHomologyIso` is the case of `Compacts.coeOrderHom`; the proof is
-its proof. -/
-def localChainKPresheafHomologyIsoOf (Z : Compacts Y →o Set M) (p : ℤ) (k : ℕ) {i : ℤ}
-    (hi : p - k = i) :
-    localChainKPresheaf R Z p ⋙ homologyFunctor A (ComplexShape.up ℤ) i ≅
-      Z.monotone.functor.op ⋙ localHomologyFunctor R M k :=
-  NatIso.ofComponents
-    (fun K ↦ (localChainComplex R (Z K.unop)).extendHomologyIso
-      (ComplexShape.embeddingUpIntLE p) hi)
-    fun _ ↦ (extendHomologyIso_hom_naturality _ _ hi).trans
-      (by rw [homologyMap_localChainRestriction]; rfl)
-
-@[simp]
-lemma localChainKPresheafHomologyIsoOf_hom_app (Z : Compacts Y →o Set M) (p : ℤ) (k : ℕ) {i : ℤ}
-    (hi : p - k = i) (K : (Compacts Y)ᵒᵖ) :
-    (localChainKPresheafHomologyIsoOf R Z p k hi).hom.app K =
-      ((localChainComplex R (Z K.unop)).extendHomologyIso
-        (ComplexShape.embeddingUpIntLE p) hi).hom :=
-  (rfl)
-
-@[simp]
-lemma localChainKPresheafHomologyIsoOf_inv_app (Z : Compacts Y →o Set M) (p : ℤ) (k : ℕ) {i : ℤ}
-    (hi : p - k = i) (K : (Compacts Y)ᵒᵖ) :
-    (localChainKPresheafHomologyIsoOf R Z p k hi).inv.app K =
-      ((localChainComplex R (Z K.unop)).extendHomologyIso
-        (ComplexShape.embeddingUpIntLE p) hi).inv :=
-  (rfl)
-
-variable (N : Set M) (Z : Compacts Y →o Set M) (k : ℕ)
+  (N : Set M) (Z : Compacts Y →o Set M) (k : ℕ)
 
 /-- **The connecting morphism of the relative cone.** For `N ⊆ M`, a monotone map `Z` from the
 compact subsets of `Y` to the subsets of `M`, and `p = k + 1`, the morphism of K-presheaves on `Y`
@@ -159,8 +124,12 @@ lemma relativeConeHomologyZeroδ_app (K : (Compacts Y)ᵒᵖ) :
           ((relativeConeInclusion R N Z (k + 1)).app K)).mor₃ 0 ≫
         ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
         ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-          (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)).hom :=
-  (rfl)
+          (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)).hom := by
+  -- `rw` and `simp` with `NatTrans.comp_app` fail here, since the third term of
+  -- `mappingConeInrShortComplex` is only definitionally the shifted complex: `rfl` splits the
+  -- components of the composite and of the projection `(triangle _).mor₃`
+  rw [relativeConeHomologyZeroδ_def, ← localChainKPresheafHomologyIsoOf_hom_app]
+  rfl
 
 /-- **Exactness at the cohomology of the relative cone.** The inclusion of
 `C_(p - •)(M, M ∖ Z K)` into the cone, on cohomology in degree `0`, followed by
@@ -207,17 +176,16 @@ theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
     (h : IsZero (localHomology R (Z K.unop) (k + 1)))
     (h' : IsZero (localHomology R (Z K.unop) k)) :
     IsIso ((relativeConeHomologyZeroδ R N Z k).app K) := by
-  rw [relativeConeHomologyZeroδ_app]
-  set φ := (relativeConeInclusion R N Z (k + 1)).app K
-  have hT : (CochainComplex.mappingCone.triangleRotateShortComplex φ).ShortExact :=
-    shortExact_of_degreewise_shortExact _ fun i ↦
-      (CochainComplex.mappingCone.triangleRotateShortComplexSplitting φ i).shortExact
+  have hS := (NatTrans.shortExact_mappingConeInrShortComplex
+    (relativeConeInclusion R N Z (k + 1))).map_of_exact ((evaluation _ _).obj K)
   have hL (i : ℤ) (hi : i = 0 ∨ i = 1) : ((localChainKPresheaf R Z (k + 1)).obj K).ExactAt i :=
     (localChainComplex_extend_exactAt_iff R _ _ _).2 fun j hj ↦ by
       obtain rfl | rfl : j = k + 1 ∨ j = k := by omega
       exacts [h, h']
   have := (quasiIsoAt_iff_isIso_homologyMap _ _).1
-    (hT.quasiIsoAt_g 0 (hL 0 (.inl rfl)) fun j hj ↦ hL j (.inr (by simp at hj; omega)))
+    (hS.quasiIsoAt_g 0 (hL 0 (.inl rfl)) fun j hj ↦ hL j (.inr (by simp at hj; omega)))
+  rw [ShortComplex.map_g, evaluation_obj_map, NatTrans.mappingConeInrShortComplex_g_app] at this
+  rw [relativeConeHomologyZeroδ_app]
   exact IsIso.comp_isIso' this (IsIso.comp_isIso' inferInstance (Iso.isIso_hom _))
 
 end General

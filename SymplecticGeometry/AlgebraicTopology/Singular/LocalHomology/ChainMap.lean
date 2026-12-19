@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!
@@ -25,13 +27,18 @@ and of `N`, with `j ⁻¹' Z' K ⊆ Z K` for every `K`, these chain maps form a 
 `C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(N, N ∖ Z' K)` of the K-presheaves of relative chains of Tau
 Ceti's `TauCeti.localChainKPresheaf` (`TauCeti.localChainKPresheafMap`). The pullback of that
 K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
-(`TauCeti.pullback_obj_localChainKPresheaf`).
+(`TauCeti.pullback_obj_localChainKPresheaf`), and its cohomology in degree `p - k` is the
+K-presheaf `K ↦ H_k(M, M ∖ Z K)` of local homology (`TauCeti.localChainKPresheafHomologyIsoOf`).
+This extends Tau Ceti's `TauCeti.localChainKPresheafHomologyIso` from `Compacts.coeOrderHom` to
+any `Z`, and its proof is the proof of that declaration.
 
 ## Main definitions
 
 * `TauCeti.localChainMap R j h`: the chain map `C(M, M ∖ S) ⟶ C(N, N ∖ T)` induced by `j`.
 * `TauCeti.localChainKPresheafMap R j hZ p`: the morphism of K-presheaves of relative chains
   induced by `j`.
+* `TauCeti.localChainKPresheafHomologyIsoOf R Z p k hi`: the cohomology of the K-presheaf of
+  relative chains along `Z` is local homology along `Z`.
 
 ## References
 
@@ -111,6 +118,37 @@ lemma pullback_obj_localChainKPresheaf {X Y : TopCat.{w}} (Z : Compacts X →o S
     (f : Y ⟶ X) :
     (TopCat.KPresheaf.pullback f).obj (localChainKPresheaf R Z p) =
       localChainKPresheaf R (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p :=
+  (rfl)
+
+/-- **The cohomology of local chains along a support map is local homology.** For a monotone map
+`Z` from the compact subsets of `X` to the subsets of `M`, the cohomology in degree `i = p - k` of
+the K-presheaf `K ↦ C_(p - •)(M, M ∖ Z K)` is the K-presheaf `K ↦ Hₖ(M, M ∖ Z K)`. Tau Ceti's
+`TauCeti.localChainKPresheafHomologyIso` is the case of `Compacts.coeOrderHom`; the proof is
+its proof. -/
+def localChainKPresheafHomologyIsoOf {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ) (k : ℕ)
+    {i : ℤ} (hi : p - k = i) :
+    localChainKPresheaf R Z p ⋙ homologyFunctor A (ComplexShape.up ℤ) i ≅
+      Z.monotone.functor.op ⋙ localHomologyFunctor R M k :=
+  NatIso.ofComponents
+    (fun K ↦ (localChainComplex R (Z K.unop)).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE p) hi)
+    fun _ ↦ (extendHomologyIso_hom_naturality _ _ hi).trans
+      (congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ k))
+
+@[simp]
+lemma localChainKPresheafHomologyIsoOf_hom_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
+    (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
+    (localChainKPresheafHomologyIsoOf R Z p k hi).hom.app K =
+      ((localChainComplex R (Z K.unop)).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE p) hi).hom :=
+  (rfl)
+
+@[simp]
+lemma localChainKPresheafHomologyIsoOf_inv_app {X : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
+    (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
+    (localChainKPresheafHomologyIsoOf R Z p k hi).inv.app K =
+      ((localChainComplex R (Z K.unop)).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE p) hi).inv :=
   (rfl)
 
 variable {X : TopCat.{w}} {Z : Compacts X →o Set M} {Z' : Compacts X →o Set N}

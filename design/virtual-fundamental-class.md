@@ -486,7 +486,7 @@ lines; the issues may move a declaration to the file of its topic.
      short exact sequence of the cone (Tau Ceti's
      `CategoryTheory.NatTrans.mappingConeInrShortComplex` and
      `shortExact_mappingConeInrShortComplex`), read in homology through
-     `localChainKPresheafHomologyIsoOf` (Tau Ceti's
+     `TauCeti.localChainKPresheafHomologyIsoOf` (Tau Ceti's
      `TauCeti.localChainKPresheafHomologyIso` for any `Z`), with the sign that makes
      the collar lemma below hold as stated, so that it agrees with the
      connecting morphisms of pairs and triples
