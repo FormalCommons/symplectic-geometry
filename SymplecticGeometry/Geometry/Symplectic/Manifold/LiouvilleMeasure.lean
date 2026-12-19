@@ -83,7 +83,8 @@ an extended chart whose image is null for an additive Haar measure on the model
 
 * D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University
   Press (2017), §5.6.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 16.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 16.
 -/
 
 public section

@@ -73,8 +73,8 @@ The gluing follows that of `SymplecticGeometry.capDiscs.orientation` in
   §2.7 (the first Chern number of bundles over surfaces).
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Chapter 15 (orientations and their pullbacks).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218,
+  2013, Chapter 15 (orientations and their pullbacks).
 -/
 
 public section

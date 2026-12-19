@@ -36,8 +36,8 @@ and of the tangent map of `v` taken pointwise, at the points over the image of `
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 6 (normal bundles).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 6 (normal bundles).
 -/
 
 public section

@@ -46,7 +46,7 @@ along a flow on a normed space.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 9 (flows of complete vector fields and their time maps).
 -/
 
