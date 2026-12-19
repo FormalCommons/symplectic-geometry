@@ -370,12 +370,8 @@ gives: the same cut points and generators, with the vertices of `s` carried into
 def face (h : t.IsFace k t') (s : Stratum t') : Stratum t where
   ℓ := s.ℓ
   j := s.j.trans h.emb
-  j_zero := by ext; simp [s.j_zero, Triple.IsFace.val_emb, h.pos]
-  j_last := by
-    have := h.n_eq; have := h.lt_n
-    ext; simp only [RelEmbedding.coe_trans, Function.comp_apply, s.j_last,
-      Triple.IsFace.val_emb, Fin.val_last]
-    split_ifs <;> omega
+  j_zero := by rw [RelEmbedding.trans_apply, s.j_zero, h.emb_zero]
+  j_last := by rw [RelEmbedding.trans_apply, s.j_last, h.emb_last]
   m := s.m
   one_le_m := s.one_le_m
   a := s.a
