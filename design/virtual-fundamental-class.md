@@ -814,9 +814,10 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
   $\partial X'_I=\iota_I^{-1}(\partial X_I)$;
 - `Shrinking.refl`, `Shrinking.trans`, and `Shrinking.restrictRegLocus`
   from Tau Ceti's `restrictRegLocus`, the examples;
-- `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`, `Shrinking.footprint_subset`
-  (the regular footprints of `𝒜'` lie in those of `𝒜`), and
-  `IsLocallyOrientable.of_shrinking`;
+- `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff` and `Shrinking.footprint_subset`
+  (the regular footprints of `𝒜'` lie in those of `𝒜`);
+- `IsLocallyOrientable.of_shrinking`, in
+  `Topology/ImplicitAtlas/LocallyOrientable/Shrinking.lean`;
 - `Shrinking.deformationEmbedding`, the embedding of deformation spaces
   induced by $\iota_J$, and `virtualComplexShrinking hS k hΓ d B`, the map
   of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
@@ -885,7 +886,7 @@ For a smooth manifold `B` with boundary over a model with boundary, a
 smooth vector bundle `V → B` of rank `r` and a smooth section `s` with
 compact zero set `X`:
 
-- `SectionThickeningIndex B V`: triples of an open set, a natural number
+- `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
 - `sectionZeroSetAtlas s hX : TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of

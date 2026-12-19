@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Group.Action.Opposite
+public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import TauCeti.Topology.Algebra.GroupAction.OrbitTrivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
@@ -33,18 +33,13 @@ the action of `G` itself read through `MulOpposite.opMulEquiv` (`MulAction.toMul
 `SymplecticGeometry.Algebra.Group.Action.Opposite`), since `G` is commutative; and the charts are
 equivariant for it (`TauCeti.MapFiber.Atlas.principalBundle`). The orbit projection preserves
 this right action (`MulAction.quotientMk_toMulOpposite_smul`, from the same file), so it restricts
-to the fibres. The family of fibres `SymplecticGeometry.OrbitFiber G X` carries this restricted
-action as an instance, so that statements about the principal bundle need only the fibre bundle
-structure of the atlas as a local instance. Tau Ceti's `TauCeti.orbitRelFiber` is the analogous
-family for a group that need not be commutative; it lives on a type copy of `X`, with the right
-action `x · g = g⁻¹ • x`, and so is not the family of fibres of `Quotient.mk (orbitRel G X)` that
-the charts here trivialize.
+to the fibres. The family of fibres `SymplecticGeometry.OrbitFiber G X`, from
+`SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber`, carries this restricted action as
+an instance, so that statements about the principal bundle need only the fibre bundle structure
+of the atlas as a local instance.
 
 ## Main definitions and results
 
-* `SymplecticGeometry.OrbitFiber`: the fibres of the orbit projection `X → X ⧸ G`, with the right
-  action of `G` as an instance, by which `g : Gᵐᵒᵖ` acts as `unop g` acts on `X`
-  (`SymplecticGeometry.OrbitFiber.coe_smul`, `SymplecticGeometry.OrbitFiber.coe_op_smul`).
 * `SymplecticGeometry.milnorOrbitBaseSet`: the open set of orbits with positive `i`-th weight.
 * `SymplecticGeometry.milnorOrbitTrivialization`: the chart over it.
 * `SymplecticGeometry.milnorOrbitAtlas`: the atlas of these charts, which at an orbit takes the
@@ -63,34 +58,11 @@ public section
 
 noncomputable section
 
-open Bundle MulAction MulOpposite Set TauCeti
+open Bundle MulAction Set TauCeti
 
 namespace SymplecticGeometry
 
 variable {G X : Type*} [CommGroup G] [MulAction G X] {f : X → MilnorTotalSpace G}
-
-variable (G X) in
-/-- The fibres of the orbit projection `X → X ⧸ G` of an action of a commutative group `G`: the
-fibre over an orbit is the orbit itself, as a subtype of `X`. It carries, as an instance, the
-right action of `G` by `op g • x = g • x`. -/
-abbrev OrbitFiber : Quotient (orbitRel G X) → Type _ :=
-  MapFiber (Quotient.mk (orbitRel G X))
-
-/-- The right action of a commutative group `G` on the fibres of the orbit projection
-`X → X ⧸ G`, by `op g • x = g • x`. -/
-instance (b : Quotient (orbitRel G X)) : MulAction Gᵐᵒᵖ (OrbitFiber G X b) :=
-  letI := toMulOpposite G X
-  MapFiber.mulAction quotientMk_toMulOpposite_smul b
-
-/-- On the fibres of the orbit projection, `g : Gᵐᵒᵖ` acts as `unop g` acts on `X`. -/
-@[simp high] theorem OrbitFiber.coe_smul {b : Quotient (orbitRel G X)} (g : Gᵐᵒᵖ)
-    (x : OrbitFiber G X b) : ((g • x : OrbitFiber G X b) : X) = g.unop • (x : X) := by
-  simp [toMulOpposite_smul_def]
-
-/-- On the fibres of the orbit projection, `G` acts on the right as it acts on `X`. -/
-theorem OrbitFiber.coe_op_smul {b : Quotient (orbitRel G X)} (g : G) (x : OrbitFiber G X b) :
-    ((op g • x : OrbitFiber G X b) : X) = g • (x : X) := by
-  simp only [OrbitFiber.coe_smul, unop_op]
 
 variable (f) in
 /-- The set of orbits of `X` whose points have positive `i`-th Milnor weight under `f`: the image

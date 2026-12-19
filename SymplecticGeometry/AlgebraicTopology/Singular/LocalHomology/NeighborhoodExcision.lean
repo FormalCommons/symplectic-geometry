@@ -5,27 +5,23 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.Topology.Category.TopPair
 import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
 # Excision of a neighbourhood of a point
 
-Let `M` be a `T₁` space and `Y ⊆ M` a neighbourhood of a point `y`, not necessarily open. Then the
-inclusion `(Y, Y ∖ {y}) ⟶ (M, M ∖ {y})` induces an isomorphism on relative singular homology in
-every degree, with coefficients in an object of an abelian category. This is excision of the
-closed set `M ∖ int Y` from `M ∖ {y}`: both `Y` and `M` contain the open neighbourhood `int Y` of
-`y`, whose inclusions are excisions by Tau Ceti's
-`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
-
-The result is stated for the local homology of the subspace `Y`
-(`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`), and for the pair of a preimage
-`π ⁻¹' T` and its complement of `y`, included into `(M, M ∖ {y})` by Tau Ceti's
-`TopCat.restrictPreimagePairMap`, both on relative singular homology
+Let `M` be a `T₁` space and `π ⁻¹' T ⊆ M` a preimage that is a neighbourhood of a point `y`, not
+necessarily open. Then the inclusion of pairs `(π ⁻¹' T, π ⁻¹' T ∩ {y}ᶜ) ⟶ (M, M ∖ {y})`, Tau
+Ceti's `TopCat.restrictPreimagePairMap`, induces an isomorphism in every degree, with
+coefficients in an object of an abelian category. On the local homology of the subspace
+`π ⁻¹' T` this is `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`, applied to the
+inclusion of a subspace that is a neighbourhood of `y`; this file reads it on the pair of
+subsets of `M`, both on relative singular homology
 (`TopCat.isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds`) and on the homology of
 the chains of the relative singular chain functor
 (`TopCat.isIso_homologyMap_restrictPreimagePairMap_of_mem_nhds`). The last form is the one in
@@ -48,22 +44,6 @@ universe w v u
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] [T1Space M]
 
-namespace TauCeti
-
-/-- **Excision of a neighbourhood of a point.** If `Y` is a neighbourhood of `y` in a `T₁` space
-`M`, the inclusion of `Y` induces an isomorphism `Hₖ(Y, Y ∖ {y}) ≅ Hₖ(M, M ∖ {y})`. -/
-theorem isIso_localHomologyMap_subtypeVal_of_mem_nhds {Y : Set M} {y : M} (hY : Y ∈ 𝓝 y)
-    (h : ContinuousMap.subtypeVal Y ⁻¹' {y} ⊆ {⟨y, mem_of_mem_nhds hY⟩}) (k : ℕ) :
-    IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y) h k) :=
-  -- The interior of `Y` is an open neighbourhood of `y` in both `Y` and `M`.
-  isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
-    (ContinuousMap.inclusion interior_subset)
-    (IsOpenEmbedding.inclusion interior_subset (isOpen_interior.preimage continuous_subtypeVal))
-    (ContinuousMap.subtypeVal Y) isOpen_interior.isOpenEmbedding_subtypeVal
-    ⟨y, mem_interior_iff_mem_nhds.2 hY⟩ h k
-
-end TauCeti
-
 namespace TopCat
 
 variable {S : Type*} (π : M → S) {T : Set S} {y : M}
@@ -78,7 +58,12 @@ theorem isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds (hT : π �
       (restrictPreimagePairMap (X := TopCat.of M) π ({y}ᶜ : Set M) T) R k) := by
   have hy : y ∈ π ⁻¹' T := mem_of_mem_nhds hT
   have h : ContinuousMap.subtypeVal (π ⁻¹' T) ⁻¹' {y} ⊆ {⟨y, hy⟩} := fun _ hz ↦ Subtype.ext hz
-  have := TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds R hT h k
+  -- The ascription states the map at `{y}` rather than at `{(subtypeVal _) ⟨y, hy⟩}`, so that
+  -- `localHomologyMap_def` rewrites it and its target pair is the one of `e` below.
+  have : IsIso (TauCeti.localHomologyMap R (ContinuousMap.subtypeVal (π ⁻¹' T)) h k) :=
+    TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding R
+      (g := ContinuousMap.subtypeVal (π ⁻¹' T)) IsEmbedding.subtypeVal (x := ⟨y, hy⟩)
+      (Subtype.range_coe ▸ hT) h k
   rw [TauCeti.localHomologyMap_def] at this
   -- The inclusion of pairs is that of the local homology of the subspace `π ⁻¹' T`, read through
   -- the identification of `(π ⁻¹' T, π ⁻¹' T ∖ {y})` with the pair of subsets of `M`.
