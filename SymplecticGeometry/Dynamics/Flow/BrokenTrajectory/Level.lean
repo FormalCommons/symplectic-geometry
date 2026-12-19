@@ -97,6 +97,9 @@ In the namespace `Flow`:
   trajectory contains the orbit of each of its points that `φ` moves, so two records with the same
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
+* `value_apply_flow_mem_Ioo_ends_of_chain`, `mem_of_forall_apply_flow_mem_of_chain`: the orbits of
+  a broken trajectory lie strictly between the levels of its ends, and the recorded points on the
+  levels that a piece of an orbit crosses lie on that piece.
 * `continuousOn_brokenTrajectoryLevelPoint`: for isolated rest points on a compact Hausdorff
   space, it is continuous in the record and the level together.
 * `continuous_brokenTrajectoryLevelPoint`: for a fixed record, it is continuous in the level.
