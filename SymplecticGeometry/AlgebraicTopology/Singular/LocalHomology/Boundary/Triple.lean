@@ -31,9 +31,8 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
   induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`;
 * for `D` a neighbourhood of `z` in a subset `B ⊇ D` of `X`, and `σ` meeting `B` at most in `z`,
   the inclusion `(B, B ∖ {z}) ⟶ (X ∖ {p}, X ∖ σ)` induces isomorphisms on singular homology too;
-  when `D` is open in `B`, followed by the inverse of the connecting morphism of the triple it
-  gives the collar suspension
-  `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {p})`, natural in the coefficients.
+  followed by the inverse of the connecting morphism of the triple, it gives the collar
+  suspension `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {p})`, natural in the coefficients.
 
 Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` is built from this triple,
 but its construction is not visible from outside Tau Ceti's file, so computations of it in
