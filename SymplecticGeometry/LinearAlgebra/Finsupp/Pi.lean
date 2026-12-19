@@ -12,7 +12,8 @@ public import Mathlib.LinearAlgebra.Finsupp.Pi
 
 Mathlib's `FunOnFinite.linearMap R M f : (X → M) →ₗ[R] (Y → M)`, for `f : X → Y`, sums the values
 of a function over the fibres of `f`. This file adds that it keeps the sum of all values
-(`FunOnFinite.sum_linearMap_apply`).
+(`FunOnFinite.sum_linearMap_apply`), and that on finitely supported functions it is
+`Finsupp.mapDomain f` (`FunOnFinite.linearMap_coe`).
 -/
 
 public section
@@ -28,5 +29,12 @@ theorem FunOnFinite.sum_linearMap_apply {R M X Y : Type*} [Semiring R] [AddCommM
   classical
   simp only [FunOnFinite.linearMap_apply_apply]
   exact sum_fiberwise univ f s
+
+/-- On finitely supported functions, `FunOnFinite.linearMap R M f` is `Finsupp.mapDomain f`. -/
+theorem FunOnFinite.linearMap_coe (R : Type*) {M : Type*} [Semiring R] [AddCommMonoid M]
+    [Module R M] {X Y : Type*} [Finite X] [Finite Y] (f : X → Y) (x : X →₀ M) :
+    FunOnFinite.linearMap R M f ⇑x = ⇑(Finsupp.mapDomain f x) := by
+  ext y
+  simp [FunOnFinite.linearMap]
 
 end
