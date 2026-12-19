@@ -28,8 +28,9 @@ the same cut pairs [Pardon2016, §7.1].
 * `Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`: its vertices are those of `s` and `v`,
   and its cut pairs are those of `s`; `Stratum.codim_addVertex`: its codimension is one less.
 * `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`,
-  characterized by `Stratum.addVertexIndex_eq_iff`; `Stratum.factors_addVertex`: the factors of
-  `s.addVertex hv` are those of `s`, except at that index, where `Stratum.isFace_factor_addVertex`
+  characterized by `Stratum.addVertexIndex_eq_iff`; `Stratum.factors_addVertex` (through a given
+  split: `Stratum.factors_addVertex_of_eq_append`): the factors of `s.addVertex hv` are those of
+  `s`, except at that index, where `Stratum.isFace_factor_addVertex`
   makes the factor of `s` the source of a face map into the factor of `s.addVertex hv`, its source
   `Triple.face` (`Stratum.factor_eq_face_factor_addVertex`).
 
@@ -368,6 +369,15 @@ lemma factors_addVertex :
       List.getElem_drop, getElem_factors]
     refine (s.factor_addVertex_of_gt hv (c := ⟨k, hk⟩) h).trans ?_
     congr 2; omega
+
+/-- `Stratum.factors_addVertex` through a given split of the factors of `s` around the factor
+that receives `v`: the factor of `s.addVertex hv` with the same index replaces it. -/
+lemma factors_addVertex_of_eq_append {pre post : List (Triple P)} {u : Triple P}
+    (hs : s.factors = pre ++ u :: post) (hpre : pre.length = s.addVertexIndex hv) :
+    (s.addVertex hv).factors =
+      pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) :: post := by
+  rw [factors_addVertex, hs, ← hpre, List.take_left' rfl, List.drop_length_add_append,
+    List.drop_succ_cons, List.drop_zero]
 
 end Stratum
 

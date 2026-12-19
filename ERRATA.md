@@ -3396,6 +3396,30 @@ Palais1960.
   and the plan.
 - **Issue:** #17335, #17402.
 
+### Regularity over a path of structures is taken at a fixed parameter
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`, the second statement; [Pardon2016], Definition
+  9.2.5 and the proof of Lemma 9.3.2.
+- **Difference:** for the independence of $J$, the source builds the atlas
+  of the space of stable maps over a path $(J_t)$ by the same
+  construction, and leaves open what its regular locus is: the most direct
+  reading lets the linearization vary $t$ together with the map and the
+  obstruction vectors. The library defines
+  `SymplecticGeometry.StableMap.IsRegularAt` for one structure, and for a
+  family of structures takes it at the structure of the point's
+  parameter, so that $t$ is not varied. This asks for more at each point.
+  It is what the covering argument of the source's Lemma 9.2.9 gives,
+  since that argument covers the cokernel at a fixed structure; it
+  implies the surjectivity with $t$ varied; and at the ends of the path
+  the regular points are those of the atlases for $J_0$ and $J_1$, so that
+  the atlas over the path restricts to theirs on its boundary, as that
+  proof needs, and transversality along the boundary holds.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370 (its TeX source).
+- **Issue:** #18674.
+
 ### Stratifications are compared with the plan's for finite posets only
 
 - **Kind:** `difference`.
