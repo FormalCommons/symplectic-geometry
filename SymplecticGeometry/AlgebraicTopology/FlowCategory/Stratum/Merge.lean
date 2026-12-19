@@ -140,7 +140,7 @@ lemma cut_notMem_cuts_merge : s.cut ⟨i, by omega⟩ ∉ (s.merge i h₀ h₁).
 
 /-- A factor of the merged stratum is the factor `k'` of `s` when its cut points are those
 around `k'`. -/
-private lemma factor_merge_eq (k : Fin (s.merge i h₀ h₁).m) (k' : Fin s.m)
+lemma factor_merge_eq (k : Fin (s.merge i h₀ h₁).m) (k' : Fin s.m)
     (hc : Fin.omitOrderEmb s.m i h₁ (k.castSucc.cast (by simp)) = k'.castSucc)
     (hs : Fin.omitOrderEmb s.m i h₁ (k.succ.cast (by simp)) = k'.succ) :
     (s.merge i h₀ h₁).factor k = s.factor k' := by

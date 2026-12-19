@@ -170,7 +170,7 @@ lemma cuts_addVertex : (s.addVertex hv).cuts = s.cuts := by
 
 /-- A kept vertex of `s` is a kept vertex of `s.addVertex hv`, at the same index if it lies below
 `v` and at the next one otherwise. -/
-private lemma j_addVertex_mk (y : ℕ) (hy : y < s.ℓ + 1) :
+lemma j_addVertex_mk (y : ℕ) (hy : y < s.ℓ + 1) :
     (s.addVertex hv).j ⟨if y < s.indexAbove hv then y else y + 1, by split_ifs <;> simp <;> omega⟩ =
       s.j ⟨y, hy⟩ := by
   rw [← s.j_addVertex_succAbove hv ⟨y, hy⟩]
@@ -214,15 +214,15 @@ lemma val_a_addVertex (x : Fin (s.m + 1)) :
 /-- `val_a_addVertex` for indices that are equal as natural numbers, but may be stated as
 indices of different types: inside proofs, the indices of `s.addVertex hv` are those of `s`
 only up to unfolding `m_addVertex`. -/
-private lemma val_a_addVertex_of_val_eq {x : Fin (s.m + 1)} {y : Fin ((s.addVertex hv).m + 1)}
+lemma val_a_addVertex_of_val_eq {x : Fin (s.m + 1)} {y : Fin ((s.addVertex hv).m + 1)}
     (h : (x : ℕ) = y) : ((s.addVertex hv).a y : ℕ) =
       if (s.a x : ℕ) < s.indexAbove hv then (s.a x : ℕ) else (s.a x : ℕ) + 1 := by
   obtain rfl : y = x := Fin.ext h.symm
   exact s.val_a_addVertex hv y
 
-/-- A factor of `s.addVertex hv` that does not receive `v` is the factor of `s` with the same
-index. -/
-private lemma factor_addVertex_eq (c : Fin s.m)
+/-- A factor of `s.addVertex hv` whose cut points both lie below the index of `v`, or both at
+or above it, is the factor of `s` with the same index. -/
+lemma factor_addVertex_eq (c : Fin s.m)
     (hc : (s.a c.succ : ℕ) < s.indexAbove hv ∨ s.indexAbove hv ≤ (s.a c.castSucc : ℕ)) :
     (s.addVertex hv).factor c = s.factor c := by
   have hle := s.a_castSucc_le_succ c
