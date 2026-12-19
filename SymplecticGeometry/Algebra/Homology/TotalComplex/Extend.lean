@@ -281,10 +281,12 @@ lemma extendXIso_inv_extendColumnMap_f {i : ι₁} {i' : ι₁'} (hi : e₁.f i 
 @[simp]
 lemma extendColumnMap_zero {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') :
     extendColumnMap e₁ e₂ hi (0 : E ⟶ K.X i) = 0 := by
-  rw [extendColumnMap_def, HomologicalComplex.extendMap_zero]
-  -- `zero_comp` gives the zero morphism of `HasZeroMorphisms`, while the statement's `0` is that
-  -- of the preadditive structure on morphisms of complexes; they agree by definition.
-  exact zero_comp
+  ext j'
+  by_cases hj : ∃ j, e₂.f j = j'
+  · obtain ⟨j, hj⟩ := hj
+    rw [← cancel_epi (E.extendXIso e₂ hj).inv, extendXIso_inv_extendColumnMap_f]
+    simp
+  · exact (E.isZero_extend_X e₂ j' (fun j h ↦ hj ⟨j, h⟩)).eq_of_src _ _
 
 /-- The extension of a morphism to a column, followed by the horizontal differential of the
 extension of `K`, is the extension of the morphism followed by the horizontal differential
