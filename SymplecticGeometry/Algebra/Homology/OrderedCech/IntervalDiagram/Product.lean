@@ -16,6 +16,10 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Co
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
 public import SymplecticGeometry.Order.Interval.Basic
+import Mathlib.Tactic.LinearCombination
+import TauCeti.Algebra.Homology.Monoidal.Summand
+import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
 # The product of interval diagrams
@@ -463,6 +467,325 @@ lemma tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum {σ : Finset (LinearExte
     ← HomologicalComplex.comp_f_assoc]
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
+
+/-! ### The shuffle map is a map of complexes -/
+
+section Cocycle
+
+variable {σ : Finset (LinearExtension S)} (hσ' : IsFlag σ) {p : ℕ} (hσ : #σ = p + 1)
+  {τ : Finset (LinearExtension T)} (hτ' : IsFlag τ) {q : ℕ} (hτ : #τ = q + 1)
+include hσ' hσ hτ' hτ
+
+/-- `ι_hocolimTensorCochain_eq_hocolimFlagSum`, precomposed with morphisms `f` and `g` into the
+two summands, in a total degree `c` given by an equation. -/
+private lemma tensorHom_comp_ι_hocolimTensorCochain (i j n a b c : ℤ) (hn : i + j = n)
+    (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) {X Y : ModuleCat.{v} R}
+    (f : X ⟶ (A.obj (op (flagInterval hσ'))).X a) (g : Y ⟶ (B.obj (op (flagInterval hτ'))).X b) :
+    ((f ≫ A.hocolimι hσ' hσ i a ha) ⊗ₘ (g ≫ B.hocolimι hτ' hτ j b hb)) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫
+        (hocolimTensorCochain A B).v n n (add_zero n) =
+      ((q : ℤ) * a).negOnePow • ((f ⊗ₘ g) ≫ HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            (p + q) n c (by push_cast; omega) (staircaseSum σ τ)) := by
+  subst hc
+  rw [← tensorHom_comp_tensorHom, Category.assoc, ι_hocolimTensorCochain_eq_hocolimFlagSum,
+    Linear.comp_units_smul]
+
+/-- The shuffle map on the summands of `σ` and `τ`, precomposed with the arrows of `A` and `B`
+from intervals `I` and `J` containing those of `σ` and `τ`: the flag sum of `staircaseSum σ τ` on
+the interval of `S × T` with factors `I` and `J`. -/
+private lemma map_tensorHom_map_comp_ι_hocolimTensorCochain (i j n a b c : ℤ) (hn : i + j = n)
+    (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) {I : NonemptyInterval S}
+    {J : NonemptyInterval T} (h₁ : flagInterval hσ' ≤ I) (h₂ : flagInterval hτ' ≤ J) :
+    (((A.map (homOfLE h₁).op).f a ≫ A.hocolimι hσ' hσ i a ha) ⊗ₘ
+        ((B.map (homOfLE h₂).op).f b ≫ B.hocolimι hτ' hτ j b hb)) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫
+        (hocolimTensorCochain A B).v n n (add_zero n) =
+      ((q : ℤ) * a).negOnePow • (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B I J).symm).f c ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (I, J)) (p + q) n c (by push_cast; omega)
+            (staircaseSum σ τ)) := by
+  rw [tensorHom_comp_ι_hocolimTensorCochain hσ' hσ hτ' hτ i j n a b c hn ha hb hc,
+    ← HomologicalComplex.ι_tensorHom_f_assoc,
+    tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum hσ' hτ' hσ hτ]
+
+omit [Finite S] [Finite T] in
+private lemma exists_isFlag_of_mem_support_staircaseSum {m : ℕ} (hm : p + q = m) :
+    ∀ s ∈ (staircaseSum σ τ).support, ∃ hs : IsFlag s, #s = m + 1 ∧
+      flagInterval hs ≤ prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
+  intro s hs
+  obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσ hτ hs
+  exact ⟨isFlag_staircaseFlag hσ' hτ' hσ hτ hc, by rw [card_staircaseFlag, hm],
+    (flagInterval_staircaseFlag hσ' hτ' hσ hτ hc).le⟩
+
+/-- The faces of `σ` in the differential of the homotopy colimit of `A`, followed by the shuffle
+map, give the first sum of the boundary formula `flagFaceSum_staircaseSum_eq_sum_add_sum`. -/
+private lemma faces_fst_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
+    (i j n a b c : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) :
+    ((A.hocolimι hσ' hσ i a ha ≫ (hocolim A).d i (i + 1) -
+        (p : ℤ).negOnePow • ((A.obj (op (flagInterval hσ'))).d a (a + 1) ≫
+          A.hocolimι hσ' hσ (i + 1) (a + 1) (by omega))) ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) (i + 1) j (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _) =
+      ((q : ℤ) * a).negOnePow • (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            r (n + 1) c (by omega) (∑ k : Fin (p + 1), (-1 : ℤ) ^ (k : ℕ) •
+              staircaseSum (σ.erase (σ.orderEmbOfFin hσ k)) τ)) := by
+  rcases p with _ | p
+  · -- A one-vertex flag has no faces, on either side.
+    have h : ∀ k : Fin (0 + 1), σ.erase (σ.orderEmbOfFin hσ k) = ∅ := fun k ↦ by
+      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ]
+    rw [hocolimι_d_of_card_eq_one]
+    simp only [h, staircaseSum_empty_left, smul_zero, sum_const_zero]
+    rw [map_zero, comp_zero, comp_zero, smul_zero]
+    simp [MonoidalPreadditive.zero_tensor]
+  obtain rfl : r = p + q := by omega
+  have hd := hocolimFlagSum_d A (flagInterval hσ') i a ha (Finsupp.single σ 1) fun s hs ↦ by
+    obtain rfl := ((Finsupp.mem_support_single _ _ _).1 hs).1
+    exact ⟨hσ', hσ, le_rfl⟩
+  rw [hocolimι_eq_hocolimFlagSum_single A hσ' hσ i a ha,
+    hocolimι_eq_hocolimFlagSum_single A hσ' hσ (i + 1) (a + 1), hd, Units.smul_def,
+    Int.coe_negOnePow_natCast, add_sub_cancel_right,
+    flagFaceSum_single_eq_sum_fin hσ (by omega), one_smul, map_sum,
+    sum_tensor, Preadditive.sum_comp, map_sum, Preadditive.comp_sum,
+    Preadditive.comp_sum, smul_sum]
+  refine sum_congr rfl fun k _ ↦ ?_
+  have hk : #(σ.erase (σ.orderEmbOfFin hσ k)) = p + 1 := by
+    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, Nat.add_sub_cancel]
+  have hk' := hσ'.erase (by omega) (σ.orderEmbOfFin hσ k)
+  have hle := flagInterval_mono hσ' hk' (erase_subset _ _)
+  have hB : B.hocolimι hτ' hτ j b hb =
+      (B.map (homOfLE (le_refl (flagInterval hτ'))).op).f b ≫ B.hocolimι hτ' hτ j b hb := by
+    simp
+  rw [map_zsmul, map_zsmul, hocolimFlagSum_single A _ hk' hk hle, one_smul, zsmul_tensorHom,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Preadditive.comp_zsmul, hB,
+    map_tensorHom_map_comp_ι_hocolimTensorCochain hk' hk hτ' hτ (i + 1) j (n + 1) a b c
+      (by omega) (by omega) hb hc hle le_rfl, smul_comm]
+
+/-- The faces of `τ` in the differential of the homotopy colimit of `B`, followed by the shuffle
+map, give the second sum of the boundary formula `flagFaceSum_staircaseSum_eq_sum_add_sum`, with
+its sign `(-1) ^ p`. -/
+private lemma faces_snd_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
+    (i j n a b c : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) :
+    i.negOnePow • ((A.hocolimι hσ' hσ i a ha ⊗ₘ (B.hocolimι hτ' hτ j b hb ≫
+        (hocolim B).d j (j + 1) - (q : ℤ).negOnePow •
+          ((B.obj (op (flagInterval hτ'))).d b (b + 1) ≫
+            B.hocolimι hτ' hτ (j + 1) (b + 1) (by omega)))) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i (j + 1) (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _)) =
+      ((q : ℤ) * a).negOnePow • (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            r (n + 1) c (by omega) ((-1 : ℤ) ^ p • ∑ l : Fin (q + 1), (-1 : ℤ) ^ (l : ℕ) •
+              staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ l)))) := by
+  rcases q with _ | q
+  · -- A one-vertex flag has no faces, on either side.
+    have h : ∀ l : Fin (0 + 1), τ.erase (τ.orderEmbOfFin hτ l) = ∅ := fun l ↦ by
+      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ]
+    rw [hocolimι_d_of_card_eq_one]
+    simp only [h, staircaseSum_empty_right, smul_zero, sum_const_zero]
+    rw [map_zero, comp_zero, comp_zero, smul_zero]
+    simp [MonoidalPreadditive.tensor_zero]
+  obtain rfl : r = p + q := by omega
+  have hd := hocolimFlagSum_d B (flagInterval hτ') j b hb (Finsupp.single τ 1) fun s hs ↦ by
+    obtain rfl := ((Finsupp.mem_support_single _ _ _).1 hs).1
+    exact ⟨hτ', hτ, le_rfl⟩
+  rw [hocolimι_eq_hocolimFlagSum_single B hτ' hτ j b hb,
+    hocolimι_eq_hocolimFlagSum_single B hτ' hτ (j + 1) (b + 1), hd,
+    Units.smul_def (((q + 1 : ℕ) : ℤ).negOnePow), Int.coe_negOnePow_natCast, add_sub_cancel_right,
+    flagFaceSum_single_eq_sum_fin hτ (by omega), one_smul, map_sum,
+    tensor_sum, Preadditive.sum_comp, smul_sum, map_zsmul, map_sum,
+    Preadditive.comp_zsmul, Preadditive.comp_zsmul, Preadditive.comp_sum, Preadditive.comp_sum,
+    smul_sum, smul_sum]
+  refine sum_congr rfl fun l _ ↦ ?_
+  have hl : #(τ.erase (τ.orderEmbOfFin hτ l)) = q + 1 := by
+    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  have hl' := hτ'.erase (by omega) (τ.orderEmbOfFin hτ l)
+  have hle := flagInterval_mono hτ' hl' (erase_subset _ _)
+  have hA : A.hocolimι hσ' hσ i a ha =
+      (A.map (homOfLE (le_refl (flagInterval hσ'))).op).f a ≫ A.hocolimι hσ' hσ i a ha := by
+    simp
+  rw [map_zsmul, map_zsmul, hocolimFlagSum_single B _ hl' hl hle, one_smul, tensorHom_zsmul,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Preadditive.comp_zsmul, hA,
+    map_tensorHom_map_comp_ι_hocolimTensorCochain hσ' hσ hl' hl i (j + 1) (n + 1) a b c
+      (by omega) ha (by omega) hc le_rfl hle]
+  simp only [Units.smul_def, smul_smul]
+  congr 1
+  -- The signs agree as `a = i + p`.
+  have h : i.negOnePow * ((q : ℤ) * a).negOnePow =
+      (((q + 1 : ℕ) : ℤ) * a).negOnePow * (p : ℤ).negOnePow := by
+    rw [← Int.negOnePow_add, ← Int.negOnePow_add, Int.negOnePow_eq_iff]
+    exact ⟨-p, by subst ha; push_cast; ring⟩
+  have h' := congrArg Units.val h
+  push_cast [Int.coe_negOnePow_natCast] at h' ⊢
+  linear_combination (-1 : ℤ) ^ (l : ℕ) * h'
+
+/-- The internal differentials of `A` and `B`, followed by the shuffle map, give the
+differential of `A[s₀, sₚ] ⊗ B[t₀, t_q]` followed by the flag sum of `staircaseSum σ τ`, with
+the sign `(-1) ^ (p + q)` of the homotopy colimit of `tensor A B`. -/
+private lemma internal_comp_hocolimTensorCochain {m : ℕ} (hm : p + q = m) (i j n a b c : ℤ)
+    (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) :
+    (((p : ℤ).negOnePow • ((A.obj (op (flagInterval hσ'))).d a (a + 1) ≫
+          A.hocolimι hσ' hσ (i + 1) (a + 1) (by omega))) ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) (i + 1) j (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _) +
+    i.negOnePow • ((A.hocolimι hσ' hσ i a ha ⊗ₘ
+        (q : ℤ).negOnePow • ((B.obj (op (flagInterval hτ'))).d b (b + 1) ≫
+          B.hocolimι hτ' hτ (j + 1) (b + 1) (by omega))) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i (j + 1) (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _)) =
+      ((q : ℤ) * a).negOnePow • (m : ℤ).negOnePow •
+        (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+          (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          ((tensor A B).obj (op (prodEquiv.symm (flagInterval hσ', flagInterval hτ')))).d c
+            (c + 1) ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            m (n + 1) (c + 1) (by omega) (staircaseSum σ τ)) := by
+  subst hm
+  rw [HomologicalComplex.Hom.comm_assoc, HomologicalComplex.ιTensorObj_tensor_d_assoc,
+    ← tensorHom_id, ← id_tensorHom, ← Category.id_comp (B.hocolimι hτ' hτ j b hb),
+    ← Category.id_comp (A.hocolimι hσ' hσ i a ha)]
+  simp only [Units.smul_def, zsmul_tensorHom, tensorHom_zsmul, Preadditive.zsmul_comp]
+  rw [tensorHom_comp_ι_hocolimTensorCochain hσ' hσ hτ' hτ (i + 1) j (n + 1) (a + 1) b (c + 1)
+      (by omega) (by omega) hb (by omega),
+    tensorHom_comp_ι_hocolimTensorCochain hσ' hσ hτ' hτ i (j + 1) (n + 1) a (b + 1) (c + 1)
+      (by omega) ha (by omega) (by omega)]
+  simp only [Units.smul_def, smul_smul, Preadditive.add_comp, Preadditive.zsmul_comp,
+    Category.assoc, smul_add]
+  -- The signs agree as `a = i + p`.
+  congr 1 <;> congr 1 <;> simp only [← Units.val_mul, ← Int.negOnePow_add] <;> congr 1 <;>
+    rw [Int.negOnePow_eq_iff]
+  · exact ⟨0, by push_cast; ring⟩
+  · exact ⟨-p, by subst ha; push_cast; ring⟩
+
+/-- The shuffle map on the summands of `σ` and `τ`, as a flag sum, followed by the differential
+of the homotopy colimit of `tensor A B`, split by the boundary formula
+`flagFaceSum_staircaseSum_eq_sum_add_sum` into the terms that the differential of
+`hocolim A ⊗ hocolim B` followed by the shuffle map gives. -/
+private lemma hocolimFlagSum_staircaseSum_d {m : ℕ} (hm : p + q = m) (i j n a b c : ℤ)
+    (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) (hc : a + b = c) (h : n + m = c) :
+    ((q : ℤ) * a).negOnePow • (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            m n c h (staircaseSum σ τ) ≫ (hocolim (tensor A B)).d n (n + 1)) =
+    ((A.hocolimι hσ' hσ i a ha ≫ (hocolim A).d i (i + 1) -
+        (p : ℤ).negOnePow • ((A.obj (op (flagInterval hσ'))).d a (a + 1) ≫
+          A.hocolimι hσ' hσ (i + 1) (a + 1) (by omega))) ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) (i + 1) j (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _) +
+    i.negOnePow • ((A.hocolimι hσ' hσ i a ha ⊗ₘ (B.hocolimι hτ' hτ j b hb ≫
+        (hocolim B).d j (j + 1) - (q : ℤ).negOnePow •
+          ((B.obj (op (flagInterval hτ'))).d b (b + 1) ≫
+            B.hocolimι hτ' hτ (j + 1) (b + 1) (by omega)))) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i (j + 1) (n + 1) (by omega) ≫
+        (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _)) +
+    ((q : ℤ) * a).negOnePow • (m : ℤ).negOnePow •
+      (HomologicalComplex.ιTensorObj _ _ a b c hc ≫
+        (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f c ≫
+          ((tensor A B).obj (op (prodEquiv.symm (flagInterval hσ', flagInterval hτ')))).d c
+            (c + 1) ≫
+          hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
+            m (n + 1) (c + 1) (by omega) (staircaseSum σ τ)) := by
+  rcases m with _ | r
+  · obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
+    rw [hocolimFlagSum_d_of_card_eq_one _ _ _ _ _ _
+        (exists_isFlag_of_mem_support_staircaseSum hσ' hσ hτ' hτ hm),
+      hocolimι_d_of_card_eq_one, hocolimι_d_of_card_eq_one]
+    simp [MonoidalPreadditive.zero_tensor, MonoidalPreadditive.tensor_zero]
+  rw [hocolimFlagSum_d _ _ _ _ _ _ (exists_isFlag_of_mem_support_staircaseSum hσ' hσ hτ' hτ hm),
+    flagFaceSum_staircaseSum_eq_sum_add_sum hσ' hτ' hσ hτ, map_add]
+  simp only [Preadditive.comp_add, smul_add, Preadditive.comp_zsmul]
+  rw [faces_fst_comp_hocolimTensorCochain hσ' hσ hτ' hτ hm i j n a b c hn ha hb hc,
+    faces_snd_comp_hocolimTensorCochain hσ' hσ hτ' hτ hm i j n a b c hn ha hb hc,
+    ← Int.coe_negOnePow_natCast (r + 1), ← Units.smul_def (((r + 1 : ℕ) : ℤ).negOnePow)]
+
+/-- The shuffle map commutes with the differentials on the tensor product of the summands of
+`σ` and `τ`. -/
+private lemma hocolimTensorCochain_d_comm (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a)
+    (hb : j + q = b) :
+    (A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫
+        (hocolimTensorCochain A B).v n n (add_zero n) ≫ (hocolim (tensor A B)).d n (n + 1) =
+    (A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫
+        (hocolim A ⊗ hocolim B).d n (n + 1) ≫
+          (hocolimTensorCochain A B).v (n + 1) (n + 1) (add_zero _) := by
+  rw [ι_hocolimTensorCochain_eq_hocolimFlagSum_assoc, Linear.units_smul_comp, Category.assoc,
+    Category.assoc, hocolimFlagSum_staircaseSum_d hσ' hσ hτ' hτ rfl i j n a b (a + b) hn ha hb rfl,
+    HomologicalComplex.ιTensorObj_tensor_d_assoc, ← tensorHom_id, ← id_tensorHom]
+  conv_rhs => simp only [Preadditive.add_comp, Preadditive.comp_add, Linear.units_smul_comp,
+    Linear.comp_units_smul, Category.assoc, tensorHom_comp_tensorHom_assoc, Category.comp_id]
+  -- Split each differential into its faces and its internal part.
+  conv_rhs => rw [← sub_add_cancel (A.hocolimι hσ' hσ i a ha ≫ (hocolim A).d i (i + 1))
+      ((p : ℤ).negOnePow • ((A.obj (op (flagInterval hσ'))).d a (a + 1) ≫
+        A.hocolimι hσ' hσ (i + 1) (a + 1) (by omega))),
+    ← sub_add_cancel (B.hocolimι hτ' hτ j b hb ≫ (hocolim B).d j (j + 1))
+      ((q : ℤ).negOnePow • ((B.obj (op (flagInterval hτ'))).d b (b + 1) ≫
+        B.hocolimι hτ' hτ (j + 1) (b + 1) (by omega)))]
+  rw [MonoidalPreadditive.add_tensor, MonoidalPreadditive.tensor_add, Preadditive.add_comp,
+    Preadditive.add_comp, smul_add, add_add_add_comm,
+    internal_comp_hocolimTensorCochain hσ' hσ hτ' hτ rfl i j n a b (a + b) hn ha hb rfl]
+
+omit hσ' hσ hτ' hτ
+
+/-- The shuffle map `hocolimTensorCochain A B` is a cocycle: it commutes with the differentials.
+On the summands of flags `σ` and `τ`, the faces of the staircase flags give the faces of `σ` and
+of `τ`, by the boundary formula `flagFaceSum_staircaseSum_eq_sum_add_sum`, and the internal
+differentials match by the Koszul sign `(-1) ^ (q * a)`. -/
+theorem δ_hocolimTensorCochain : δ 0 1 (hocolimTensorCochain A B) = 0 := by
+  refine Cochain.ext _ _ fun n m hnm ↦ ?_
+  obtain rfl : m = n + 1 := by omega
+  rw [δ_zero_cochain_v, Cochain.zero_v, sub_eq_zero]
+  refine HomologicalComplex.mapBifunctor.hom_ext fun i j hij ↦ ?_
+  refine hocolim_tensor_hom_ext fun σ hσ' p hσ a ha τ hτ' q hτ b hb ↦ ?_
+  simpa only [Category.assoc] using hocolimTensorCochain_d_comm hσ' hσ hτ' hτ i j n a b hij ha hb
+
+variable (A B) in
+/-- The *shuffle map* `hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B)`, the map of complexes given
+by the cocycle `hocolimTensorCochain A B` (Pardon, Appendix A.7). On the summand
+`A[s₀, sₚ]^a ⊗ B[t₀, t_q]^b` of flags `σ = {s₀ < ⋯ < sₚ}` and `τ = {t₀ < ⋯ < t_q}`, it is the sum
+over the `(p, q)`-shuffles `c` of `(-1) ^ (q * a) * sign c.shufflePerm` times the inclusion of
+`(A[s₀, sₚ] ⊗ B[t₀, t_q])^(a + b)` as the summand of the staircase flag of `σ` and `τ` along `c`
+(`ι_hocolimTensor`).
+
+Milestone: *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`), the
+chain map of the products, without its naturality and its associativity. -/
+def hocolimTensor : hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B) :=
+  Cocycle.homOf (Cocycle.mk (hocolimTensorCochain A B) 1 (zero_add 1) δ_hocolimTensorCochain)
+
+variable (A B) in
+/-- The components of the shuffle map are those of the cochain `hocolimTensorCochain A B`. -/
+lemma hocolimTensor_f (n : ℤ) :
+    (hocolimTensor A B).f n = (hocolimTensorCochain A B).v n n (add_zero n) :=
+  (rfl)
+
+variable (A B) in
+/-- The shuffle map, as a cochain of degree `0`, is `hocolimTensorCochain A B`. -/
+@[simp]
+lemma ofHom_hocolimTensor : Cochain.ofHom (hocolimTensor A B) = hocolimTensorCochain A B :=
+  Cocycle.cochain_ofHom_homOf_eq_coe _
+
+/-- The shuffle map on the tensor product of the summands of flags `σ = {s₀ < ⋯ < sₚ}` of `S`
+and `τ = {t₀ < ⋯ < t_q}` of `T`: the sum over the `(p, q)`-shuffles `c` of
+`(-1) ^ (q * a) * sign c.shufflePerm` times the inclusion of `(A[s₀, sₚ] ⊗ B[t₀, t_q])^(a + b)`
+as the summand of the staircase flag of `σ` and `τ` along `c`. -/
+@[reassoc]
+lemma ι_hocolimTensor {σ : Finset (LinearExtension S)} (hσ' : IsFlag σ) {p : ℕ}
+    (hσ : #σ = p + 1) {τ : Finset (LinearExtension T)} (hτ' : IsFlag τ) {q : ℕ}
+    (hτ : #τ = q + 1) (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a) (hb : j + q = b) :
+    (A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ≫
+      HomologicalComplex.ιTensorObj (hocolim A) (hocolim B) i j n hn ≫ (hocolimTensor A B).f n =
+      ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+        (((q : ℤ) * a).negOnePow * Equiv.Perm.sign c.val.shufflePerm) •
+          (HomologicalComplex.ιTensorObj _ _ a b (a + b) rfl ≫
+            (eqToHom (tensor_obj_staircaseFlag A B hσ' hτ' hσ hτ c.property).symm).f (a + b) ≫
+            (tensor A B).hocolimι (isFlag_staircaseFlag hσ' hτ' hσ hτ c.property)
+              (card_staircaseFlag hσ hτ c.property) n (a + b) (by push_cast; omega)) := by
+  rw [hocolimTensor_f, ι_hocolimTensorCochain]
+
+end Cocycle
 end Shuffle
 
 end IntervalDiagram
