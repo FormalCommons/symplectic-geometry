@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
