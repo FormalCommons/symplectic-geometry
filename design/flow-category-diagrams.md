@@ -362,7 +362,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   an order embedding `e : Fin (m+1) ↪o Fin (n+1)`, with `face_face` and
   `face_id`.
 - `SemiSSet.stdSimplex n`, with `stdSimplex.yonedaEquiv : (stdSimplex n ⟶ Z) ≃ Z _⦋n⦌`;
-  `SemiSSet.boundary n` with `boundary.ι`, and
+  `SemiSSet.boundary n` with `(boundary n).ι` (Mathlib's `Subfunctor.ι`), and
   `boundary.hom_ext_iff` (a map out of the boundary is a compatible family
   of $(n-1)$-simplices).
 - `SSet.toSemiSSet : SSet ⥤ SemiSSet`, with simp lemmas on its vertices
