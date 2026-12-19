@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
+public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
@@ -105,6 +106,22 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   charts `chartedSpaceHalfSpace`, and of `Hₖ(N, N ∖ {x})` for `k ≠ n`, through Tau Ceti's
   `TauCeti.localChainComplex_extend_exactAt_iff`; at the point at infinity both supports are
   empty.
+* `SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace`: for a Hausdorff
+  `m`-manifold with boundary `M` and a closed `Z ⊆ M`, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`,
+  with coefficients in a module. It is Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed` with
+  `TauCeti.isZero_localHomology_of_isCompact_halfSpace` in the charts `chartedSpaceHalfSpace`.
+* `SymplecticGeometry.exactAt_localChainKPresheaf_relativeConeSupport_obj` and
+  `SymplecticGeometry.exactAt_localChainKPresheaf_relativeConeSupportOf_obj`: for `X` closed, with
+  coefficients in a module, the cohomology of the K-presheaves of relative chains of `M` and of
+  `N` vanishes on every compact set in degrees `≤ -2` and `≤ -1` respectively, since `K ∩ X` is
+  closed and local homology along closed sets vanishes above the dimension plus one
+  (`SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace` for `M`, and
+  `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed` for `N`).
+* `SymplecticGeometry.isPure_relativeConeKPresheaf`: for `X` closed and `N` a tame boundary
+  subset, the relative cone K-presheaf `relativeConeKPresheaf R X N (n + 1)`, with coefficients
+  in a module, is pure (Tau Ceti's `TopCat.KPresheaf.IsPure`). The bound below is uniform, from
+  the two previous results and `TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor`, as in
+  Tau Ceti's `TauCeti.ImplicitAtlas.locallyBoundedBelow_partialVirtualComplex`.
 
 ## References
 
@@ -485,6 +502,28 @@ theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w}
 
 end Homotopy
 
+/-! ### Local homology of a manifold with boundary along closed sets -/
+
+section ClosedBound
+
+open scoped Manifold
+
+variable {m : ℕ} [NeZero m] {M : Type w} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanHalfSpace m) M] {Λ : Type w} [Ring Λ] (R : ModuleCat.{w} Λ)
+
+attribute [local instance] chartedSpaceHalfSpace in
+/-- **Local homology of a manifold with boundary along closed sets vanishes above one more than
+its dimension.** For a Hausdorff `m`-manifold with boundary `M` and a closed `Z ⊆ M`, compact or
+not, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`, with coefficients in a module. -/
+theorem isZero_localHomology_of_isClosed_euclideanHalfSpace {Z : Set M} (hZ : IsClosed Z)
+    {k : ℕ} (hk : m + 1 < k) : IsZero (localHomology R Z k) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ m) (M := M)
+  isZero_localHomology_of_isClosed (n := m) R
+    (fun _ hK _ hk ↦ isZero_localHomology_of_isCompact_halfSpace R
+      (euclideanHalfSpaceFunctional_ne_zero m) (by simp) hK hk) hZ hk
+
+end ClosedBound
+
 /-! ### Stalks of the relative cone K-presheaf -/
 
 section Stalk
@@ -558,6 +597,72 @@ theorem exactAt_relativeConeKPresheaf_obj_singleton (hN : IsTameBoundarySubset n
         exact isZero_localHomology_empty R k
 
 end Stalk
+
+/-! ### Purity of the relative cone K-presheaf -/
+
+section Pure
+
+open scoped Manifold
+
+variable {X N} {n : ℕ} [T2Space M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
+
+/-- For a closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients
+in a module, the cohomology of `K ↦ C_(n + 1 - •)(M, M ∖ (K ∩ X))` vanishes in degrees `≤ -2` on
+every compact subset `K` of `OnePoint X`, since `Hₖ(M, M ∖ Z)` vanishes for `k > n + 2` and every
+closed `Z ⊆ M` (`isZero_localHomology_of_isClosed_euclideanHalfSpace`). -/
+theorem exactAt_localChainKPresheaf_relativeConeSupport_obj (hX : IsClosed X)
+    (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) {i : ℤ} (hi : i ≤ -2) :
+    ((localChainKPresheaf (X := TopCat.of (OnePoint X)) S (relativeConeSupport X)
+      (n + 1)).obj K).ExactAt i := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
+  intro k hk
+  exact isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) S
+    (isClosed_relativeConeSupport hX K.unop) (by omega)
+
+/-- For a closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary
+subset `N` and coefficients in a module, the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ (K ∩ X))`
+vanishes in degrees `≤ -1` on every compact subset `K` of `OnePoint X`, since `Hₖ(N, N ∖ Z)`
+vanishes for `k > n + 1` and every closed `Z ⊆ N`. -/
+theorem exactAt_localChainKPresheaf_relativeConeSupportOf_obj (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) {i : ℤ}
+    (hi : i ≤ -1) :
+    ((localChainKPresheaf (X := TopCat.of (OnePoint X)) S (relativeConeSupportOf X N)
+      (n + 1)).obj K).ExactAt i := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
+  intro k hk
+  exact hN.isZero_localHomology_of_isClosed S
+    ((isClosed_relativeConeSupport hX K.unop).preimage continuous_subtypeVal) (by omega)
+
+variable [WeaklyLocallyCompactSpace X]
+
+/-- **The relative cone K-presheaf is pure.** Let `M` be a Hausdorff `(n + 1)`-manifold with
+boundary, `X ⊆ M` closed (hence weakly locally compact, which the instance argument records) and
+`N` a tame boundary subset of `M`. With coefficients in a module `S`, the relative cone
+K-presheaf `relativeConeKPresheaf S X N (n + 1)` on `OnePoint X` is pure in the sense of
+Definition A.5.1 of [Pardon2016] (`TopCat.KPresheaf.IsPure`): it is a homotopy K-sheaf, its
+stalks are exact outside degree `0`, and its cohomology is locally bounded below.
+
+So the cohomology of a stalk is concentrated in degree `0`. At a point `x` of `X` the stalk is the
+mapping cone of `C_(n + 1 - •)(N, N ∖ {x}) ⟶ C_(n + 1 - •)(M, M ∖ {x})`, whose cohomology in
+degree `0` is `S` when `x` lies in the interior of `M` or in the interior of `N` in `∂M`, and zero
+otherwise; this statement does not say what it is. -/
+theorem isPure_relativeConeKPresheaf (hX : IsClosed X) (hN : IsTameBoundarySubset n N) :
+    (relativeConeKPresheaf S X N (n + 1)).IsPure where
+  toIsHomotopyKSheaf := isHomotopyKSheaf_relativeConeKPresheaf S N _ hX
+  exactAt_singleton x _ hi := exactAt_relativeConeKPresheaf_obj_singleton S hN x hi
+  locallyBoundedBelow := TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor _
+    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
+      fun K _ _ hi ↦ exactAt_localChainKPresheaf_relativeConeSupportOf_obj S hX hN (op K)
+        (by omega)⟩)
+    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
+      fun K _ _ hi ↦ exactAt_localChainKPresheaf_relativeConeSupport_obj S hX (op K) hi⟩)
+
+end Pure
 
 end SymplecticGeometry
 
