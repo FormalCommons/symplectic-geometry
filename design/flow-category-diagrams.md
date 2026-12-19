@@ -422,11 +422,14 @@ Imports `Stratum/Order.lean`.
   `FlowModule.strata W t`, with `Stratum.prod` and `Stratum.face` into the
   strata of the target, and `strata.Iic_prod`: the strata below a product
   stratum are the products of strata.
-- `FlowModule.totalObj W s` (the product of the objects of the factors) and
-  `FlowModule.totalMap W s : totalObj W s ⟶ W.obj t`, with
-  `FlowModule.totalMap_eq` (Decision 2) and `totalMap_top`.
+- `FlowModule.totalObj W s` (the product of the objects of the factors).
 - `FlowModule.strataFlowModule`: the strata as a flow module of posets
   [Pardon2016, Definition 7.1.7].
+
+### `Stratum/TotalMap.lean`
+
+- `FlowModule.totalMap W s : totalObj W s ⟶ W.obj t`, with
+  `FlowModule.totalMap_eq` (Decision 2) and `totalMap_top`.
 
 ### `Basic.lean`
 
