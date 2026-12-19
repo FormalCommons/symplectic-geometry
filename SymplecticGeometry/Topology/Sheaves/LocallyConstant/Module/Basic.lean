@@ -41,6 +41,15 @@ comes from Tau Ceti's local predicate of local constancy,
 ## Main results
 
 * `TopCat.isSheaf_locallyConstantModuleCatPresheaf`: locally constant functions glue.
+
+## Implementation notes
+
+In the `simp` lemmas whose left-hand side applies a morphism to the section
+`locallyConstantModuleCatPresheafObjEquiv X k M U f` (or its sheaf version), that section is
+marked `no_index`. Its coercion to a function carries the type `LocallyConstant U.unop M`, and at a
+section over `op V` simp reduces `(op V).unop` to `V` inside that type before it looks the lemma
+up, so a key that indexed the section would never match there. The morphism alone still indexes
+the lemma, and the lemma then fires over `U` and over `op V` alike.
 -/
 
 public section
@@ -76,7 +85,7 @@ restriction of `f`. -/
 theorem locallyConstantModuleCatPresheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     (f : LocallyConstant U.unop M) :
     (locallyConstantModuleCatPresheaf X k M).map i
-        (locallyConstantModuleCatPresheafObjEquiv X k M U f) =
+        (no_index (locallyConstantModuleCatPresheafObjEquiv X k M U f)) =
       locallyConstantModuleCatPresheafObjEquiv X k M V
         (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
   (rfl)
@@ -143,7 +152,7 @@ restriction of `f`. -/
 theorem locallyConstantModuleCatSheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     (f : LocallyConstant U.unop M) :
     (locallyConstantModuleCatSheaf X k M).presheaf.map i
-        (locallyConstantModuleCatSheafObjEquiv X k M U f) =
+        (no_index (locallyConstantModuleCatSheafObjEquiv X k M U f)) =
       locallyConstantModuleCatSheafObjEquiv X k M V
         (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
   (rfl)
@@ -175,7 +184,7 @@ of `f ∘ g`. -/
 theorem locallyConstantModuleCatSheafMap_hom_app_objEquiv (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
     (locallyConstantModuleCatSheafMap X f).hom.app U
-        (locallyConstantModuleCatSheafObjEquiv X k M U g) =
+        (no_index (locallyConstantModuleCatSheafObjEquiv X k M U g)) =
       locallyConstantModuleCatSheafObjEquiv X k N U (g.map f) :=
   (rfl)
 

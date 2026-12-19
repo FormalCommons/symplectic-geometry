@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
@@ -35,6 +36,12 @@ points and the marks on it to a tail or a bridge of the image, with the same gen
 `TauCeti.DualGraph.LabelledStabilizationStep.exists_iso`, whose case split on tails and bridges the
 proof follows.
 
+Two steps that contract the same component give isomorphic curves: two tail contractions of one
+component are equal, and two bridge contractions of one component, which may list its two nodes
+in either order, are isomorphic by the identity of the normalization, an arrow built with
+`TauCeti.NodalGluing.AuxiliaryIso.ofMatching`. No component is both a tail and a bridge. This is
+the case of the diamond of two steps in which both steps contract the same component.
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail`: the curve with a tail contracted, on
@@ -54,6 +61,8 @@ proof follows.
   bridge and its image contracted, between the data `FlagPairData.contractBridge`. It acts on
   components and old nodes as `Iso.deleteComponent` does, and carries the new node to the new
   node (`Iso.edgeEquiv_contractBridge_none`).
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractBridgeCongr`: the arrow between two
+  contractions of the same bridge, the identity on the normalization.
 
 ## Main results
 
@@ -81,6 +90,8 @@ proof follows.
   curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
   `C' ⟶ D'`. Hence isomorphic curves admit steps together
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`).
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTail`: two contractions of
+  the same tail are equal.
 
 ## References
 
@@ -164,6 +175,93 @@ theorem natCard_ι_contractBridge_add_one [Finite C.ι] :
   Nat.card_subtype_ne_add_one v
 
 end Bridge
+
+/-! ### Two contractions of the same component -/
+
+section SameComponent
+
+variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
+
+/-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
+two flag points of different nodes. -/
+theorem _root_.TauCeti.NodalGluing.false_of_tail_of_bridge {ι Flag : Type*} {X : ι → Type*}
+    {d : FlagPairData ι Flag X} {v : ι} {p₀ : Flag × Bool} {p : Fin 2 → Flag × Bool}
+    (htail : ∀ q, (flagPoint d q).1 = v ↔ q = p₀)
+    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
+    False :=
+  hp <| congrArg Prod.fst <| ((htail _).mp ((hbridge _).mpr (.inl rfl))).trans
+    ((htail _).mp ((hbridge _).mpr (.inr rfl))).symm
+
+/-- **The attaching points of a bridge do not depend on the order of its nodes.** If `p` and `p'`
+list the flag points of the same bridge, each attaching point for `p` is an attaching point for
+`p'`. -/
+theorem _root_.TauCeti.NodalGluing.exists_bridgeAttachPoint_eq {ι Flag : Type*} {X : ι → Type*}
+    {d : FlagPairData ι Flag X} {v : ι} {p p' : Fin 2 → Flag × Bool}
+    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+    (hbridge' : ∀ q, (flagPoint d q).1 = v ↔ q = p' 0 ∨ q = p' 1) (hp' : (p' 0).1 ≠ (p' 1).1)
+    (k : Fin 2) : ∃ k', bridgeAttachPoint d hbridge hp k = bridgeAttachPoint d hbridge' hp' k' := by
+  have hk : (flagPoint d (p k)).1 = v := (hbridge _).mpr (by fin_cases k <;> simp)
+  have hinj : Function.Injective
+      (Sigma.map (Subtype.val : {i // i ≠ v} → ι) fun i ↦ (id : X i → X i)) :=
+    Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+  rcases (hbridge' _).mp hk with h | h
+  · exact ⟨0, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
+  · exact ⟨1, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
+
+/-- **Two tail contractions of the same component are equal.** A tail carries a single flag
+point, so the flag point of the contraction is determined by the component. -/
+theorem contractTail_eq_contractTail {p₀ p₀' : C.Flag × Bool}
+    (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
+    (htail' : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀')
+    (hm hm' : {l | (C.marking.point l).1 = v}.Subsingleton) :
+    C.contractTail htail hm = C.contractTail htail' hm' := by
+  obtain rfl : p₀ = p₀' := (htail' p₀).mp ((htail p₀).mpr rfl)
+  rfl
+
+variable {p p' : Fin 2 → C.Flag × Bool}
+  (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+  (hbridge' : ∀ q, (flagPoint C.data q).1 = v ↔ q = p' 0 ∨ q = p' 1) (hp' : (p' 0).1 ≠ (p' 1).1)
+  (hm : ∀ l, (C.marking.point l).1 ≠ v)
+
+/-- **Two bridge contractions of the same component are isomorphic.** When `p` and `p'` list the
+two flag points of the same bridge, possibly in the other order (`p' = p ∘ Fin.rev`), the two
+contracted curves have the same components and marks, and their new nodes join the same two
+points. The arrow is the identity on the normalization, with the identity permutation of the
+auxiliary labels, built by `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`; as an arrow of
+`unorderedAuxiliaryIsomorphismGroupoid`, it goes from the first contracted curve to the second. -/
+def contractBridgeCongr :
+    AuxiliaryIso I n (C.contractBridge hbridge hp hm).marking
+      (C.contractBridge hbridge' hp' hm).marking :=
+  AuxiliaryIso.ofMatching (Equiv.refl _) (fun i ↦ Diffeomorph.refl I (C.X i) n) (Equiv.refl _)
+    (fun
+      | (some f, b) => ⟨b, by simp⟩
+      | (none, b) => by
+        obtain ⟨k, hk⟩ : ∃ k, flagPoint (C.data.contractBridge hbridge hp) (none, b) =
+            bridgeAttachPoint C.data hbridge' hp' k := by
+          cases b
+          · simpa using exists_bridgeAttachPoint_eq hbridge hp hbridge' hp' 0
+          · simpa using exists_bridgeAttachPoint_eq hbridge hp hbridge' hp' 1
+        fin_cases k
+        · exact ⟨false, by simpa using hk⟩
+        · exact ⟨true, by simpa using hk⟩)
+    (Equiv.refl R) (fun _ ↦ by simp [Marking.point_contractBridge])
+    (fun _ ↦ by simp [Marking.point_contractBridge])
+
+/-- The arrow between two bridge contractions of the same component is the identity on the
+normalization. -/
+@[simp]
+theorem contractBridgeCongr_apply (x : Σ i : {i // i ≠ v}, C.X i) :
+    C.contractBridgeCongr hbridge hp hbridge' hp' hm x = x :=
+  AuxiliaryIso.ofMatching_apply ..
+
+/-- The arrow between two bridge contractions of the same component does not permute the
+auxiliary labels. -/
+@[simp]
+theorem perm_contractBridgeCongr :
+    (C.contractBridgeCongr hbridge hp hbridge' hp' hm).perm = Equiv.refl R :=
+  AuxiliaryIso.perm_ofMatching ..
+
+end SameComponent
 
 /-! ### Forgetting the auxiliary marks -/
 
