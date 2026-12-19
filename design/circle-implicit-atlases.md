@@ -481,9 +481,10 @@ namespace is named.
   `TopPair.diagonalChainAction`).
 - `circleChains.transfer`, from `circleChains R` to the singular chains
   of `CirclePair.forget`, the transfer $\pi^!$ (`transfer_naturality`).
-- `circleChains.crossProduct`, the product with the singular chains of a
-  trivial $S^1$-space, with `crossProduct_assoc` (against Tau Ceti's cross
-  product) and `transfer_crossProduct`.
+- `circleChains.crossProduct` (in `Circle/CrossProduct.lean`), the product
+  with the singular chains of a trivial $S^1$-space, with
+  `crossProduct_assoc` (against Tau Ceti's cross product) and
+  `transfer_crossProduct`.
 - `circleChains.mono_map_of_subset`: injectivity for invariant subpairs.
 - `circleChains.homologyIso`: the isomorphism of its homology in chain
   degree $j$ with the singular homology of the pair of Borel constructions
