@@ -108,45 +108,9 @@ theorem apply_mem_cubeCurve (ℓ : SimplexFlowLine n) {x : Fin (n - 1) → ℝ}
 
 end SimplexFlowLine
 
-namespace SimplexFlowLineClass
-
-theorem isConnected_closedRange (c : SimplexFlowLineClass n) : IsConnected c.closedRange :=
-  c.ind fun ℓ h ↦ (closedRange_mk ℓ h).symm ▸ (isConnected_range ℓ.continuous).closure
-
-/-- The closed ranges of the classes of a chain from `a`, together with the vertices `a` and `0`,
-form a connected set: each class meets the next at a vertex. -/
-theorem IsChainFrom.isConnected {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
-    (h : IsChainFrom a l) :
-    IsConnected (insert (simplexVertex n a) (insert (simplexVertex n 0)
-      (⋃ c ∈ l, c.closedRange))) := by
-  induction l generalizing a with
-  | nil =>
-    rw [isChainFrom_nil.1 h]
-    simpa using isConnected_singleton
-  | cons c l ih =>
-    obtain ⟨rfl, hl⟩ := isChainFrom_cons.1 h
-    have hs := c.simplexVertex_startVertex_mem_closedRange
-    have he := c.simplexVertex_endVertex_mem_closedRange
-    convert c.isConnected_closedRange.union ⟨_, he, mem_insert _ _⟩ (ih hl) using 1
-    ext y
-    simp only [mem_insert_iff, mem_union, List.mem_cons, iUnion_iUnion_eq_or_left]
-    constructor
-    · rintro (rfl | h | h | h)
-      exacts [Or.inl hs, Or.inr (Or.inr (Or.inl h)), Or.inl h, Or.inr (Or.inr (Or.inr h))]
-    · rintro (h | rfl | h | h)
-      exacts [Or.inr (Or.inr (Or.inl h)), Or.inr (Or.inr (Or.inl he)), Or.inr (Or.inl h),
-        Or.inr (Or.inr (Or.inr h))]
-
-end SimplexFlowLineClass
-
 namespace BrokenSimplexFlowLine
 
 open SimplexFlowLineClass TopologicalSpace
-
-theorem isConnected_toNonemptyCompacts (γ : BrokenSimplexFlowLine n) :
-    IsConnected (γ.toNonemptyCompacts : Set (Fin n → ℝ)) := by
-  rw [coe_toNonemptyCompacts]
-  exact γ.isChainFrom_levels.isConnected
 
 /-- The closed range of a level of a broken flow line lies on the curve of its cube
 coordinates. -/
