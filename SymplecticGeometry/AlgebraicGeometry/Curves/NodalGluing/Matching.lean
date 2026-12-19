@@ -125,7 +125,7 @@ def ofMatching (σ : ι ≃ ι') (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ X' (σ i)) (
       have hq : q = (φ p.1, matchBranch h p) :=
         flagPoint_injective d' (by rw [← sigmaCongr_flagPoint h, hp])
       obtain rfl := EquivLike.injective (Diffeomorph.sigmaCongr σ e) (hx.trans hp.symm)
-      refine (flagRel_iff_exists_flagPoint.mpr ⟨p, rfl, ?_⟩)
+      refine flagRel_iff_exists_flagPoint.mpr ⟨p, rfl, ?_⟩
       refine EquivLike.injective (Diffeomorph.sigmaCongr σ e) (hy.trans ?_)
       rw [sigmaCongr_flagPoint h, matchBranch_not h, hq]
     · obtain ⟨p, rfl, rfl⟩ := flagRel_iff_exists_flagPoint.mp hxy
@@ -157,8 +157,9 @@ theorem edgeEquiv_ofMatching
       flagPoint d' (φ p.1, b)) :
     (ofMatching σ e φ h).edgeEquiv = φ :=
   Equiv.ext fun f ↦ by
-    rw [edgeEquiv_apply _ f false, ((ofMatching σ e φ h).branchEquiv_apply_eq_iff _
-      (φ f, matchBranch h (f, false))).mpr (sigmaCongr_flagPoint h (f, false))]
+    obtain ⟨b, hb⟩ := h (f, false)
+    rw [edgeEquiv_apply _ f false,
+      ((ofMatching σ e φ h).branchEquiv_apply_eq_iff _ (φ f, b)).mpr hb]
 
 /-- When the components are connected, the isomorphism from a matching acts on the components
 by `σ`. -/
