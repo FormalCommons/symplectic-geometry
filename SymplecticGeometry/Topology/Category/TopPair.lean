@@ -15,10 +15,16 @@ pairs, and where isomorphisms of pairs of the form `(X, A)` send points.
 
 ## Main results
 
+* `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
+  one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
+  relations that Mathlib's `TopPair.Homotopy.comp` gives.
 * `TopPair.homotopic_of_homotopy_fst`: two maps of pairs `P ⟶ (X, A)` are homotopic once their
   maps of ambient spaces are homotopic through maps sending the subspace of `P` into `A`. It
   combines `TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap` with `TopPair.ofSubsetHomotopy`, so
   that the source may be any pair and not only one of the form `(X, A)`.
+* `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given by
+  nested subsets `s ⊆ t`, which `TopPair.ofSubsetPreimageValIso` identifies with a pair of the
+  form `(t, A)`.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
   `X ∖ A` into `Y ∖ B`.
 * `TopPair.iso_ofSubset_compl_singleton_hom_fst_apply`: in particular, an isomorphism of pairs
@@ -38,6 +44,28 @@ universe w
 
 namespace TopPair
 
+namespace Homotopic
+
+variable {P Q R : TopPair.{w}}
+
+/-- If `g₀` and `g₁` are homotopic maps of pairs, and so are `f₀` and `f₁`, then so are the
+composites `f₀ ≫ g₀` and `f₁ ≫ g₁`. -/
+theorem comp {f₀ f₁ : P ⟶ Q} {g₀ g₁ : Q ⟶ R} (hg : Homotopic g₀ g₁) (hf : Homotopic f₀ f₁) :
+    Homotopic (f₀ ≫ g₀) (f₁ ≫ g₁) :=
+  hg.map2 Homotopy.comp hf
+
+/-- Precomposing homotopic maps of pairs `f` and `g` with a map of pairs `e` gives homotopic maps
+`e ≫ f` and `e ≫ g`. -/
+theorem comp_left {f g : Q ⟶ R} (h : Homotopic f g) (e : P ⟶ Q) : Homotopic (e ≫ f) (e ≫ g) :=
+  h.comp ⟨Homotopy.refl e⟩
+
+/-- Postcomposing homotopic maps of pairs `e` and `f` with a map of pairs `g` gives homotopic maps
+`e ≫ g` and `f ≫ g`. -/
+theorem comp_right {e f : P ⟶ Q} (h : Homotopic e f) (g : Q ⟶ R) : Homotopic (e ≫ g) (f ≫ g) :=
+  Homotopic.comp ⟨Homotopy.refl g⟩ h
+
+end Homotopic
+
 variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
 
 /-- Two maps of pairs `φ ψ : P ⟶ (X, A)` are homotopic as maps of pairs as soon as their maps of
@@ -48,6 +76,19 @@ theorem homotopic_of_homotopy_fst {φ ψ : P ⟶ ofSubset A}
     Homotopic φ ψ := by
   rw [← isoOfSubsetRange_hom_comp_ofSubsetMap φ, ← isoOfSubsetRange_hom_comp_ofSubsetMap ψ]
   exact ⟨(ofSubsetHomotopy F hF).comp (Homotopy.refl _)⟩
+
+/-- Two maps of pairs `φ ψ : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are homotopic as maps
+of pairs as soon as their maps of ambient spaces are homotopic through maps which send the
+subspace of `P` into `s`. -/
+theorem homotopic_of_homotopy_fst_ofInclusion {s t : Set X} {hst : s ⊆ t}
+    {φ ψ : P ⟶ ofInclusion hst} (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (τ : unitInterval) (x : P.fst), x ∈ Set.range P.map → (F (τ, x)).val ∈ s) :
+    Homotopic φ ψ := by
+  let e := ofSubsetPreimageValIso hst
+  have h : Homotopic (φ ≫ e.inv) (ψ ≫ e.inv) := by
+    refine homotopic_of_homotopy_fst (F.cast ?_ ?_) hF <;>
+      rw [Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, Category.comp_id]
+  simpa only [Category.assoc, e.inv_hom_id, Category.comp_id] using h.comp_right e.hom
 
 /-- An isomorphism of pairs `e : (X, A) ≅ (Y, B)` maps the complement of `A` into the
 complement of `B`, since its inverse maps `B` into `A`. -/
