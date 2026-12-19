@@ -45,6 +45,20 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
 * `SymplecticGeometry.CirclePair.homMk`: the morphism of circle pairs given by an equivariant map
   of the underlying pairs, and `SymplecticGeometry.CirclePair.ofHom`, the morphism
   `of X S hS ⟶ of Y T hT` given by an equivariant continuous map `X → Y` sending `S` into `T`.
+* `SymplecticGeometry.CirclePair.ofActionFunctor X S hS hGS`: for a further action of a monoid
+  `G` on `X` by continuous maps, commuting with that of `Circle` and preserving `S`, the circle
+  pair `of X S hS` with the action of `G` by `ofHom`, as a functor `SingleObj G ⥤ CirclePair`,
+  the counterpart of Tau Ceti's `TopPair.ofSubsetActionFunctor`; and
+  `SymplecticGeometry.CirclePair.ofActionFunctorMap`, the map of these functors induced by the
+  identity of `X` for `S ⊆ T`.
+* `SymplecticGeometry.CirclePair.supportPairPresheaf X Z hZ hGZ`: for a monotone family
+  `K ↦ Z_K` of subsets of `X`, indexed by a preorder, whose complements both actions preserve,
+  the functors `ofActionFunctor` of the pairs `(X, X ∖ Z_K)`, contravariant in `K`. It is the
+  circle-pair counterpart of Tau Ceti's `TauCeti.ImplicitAtlas.supportPairPresheaf`, whose
+  construction it follows, indexed by any preorder rather than by the compact sets of a space;
+  equivariant presheaves of circle pairs, such as the deformation circle pairs of
+  `SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex`, take their functor and
+  presheaf laws from it.
 * `SymplecticGeometry.CirclePair.prod`: the product functor `CirclePair × TopPair ⥤ CirclePair`.
   It sends a circle pair `P` with pair `(Y, Y')` and a pair `Q` with pair `(Z, Z')` to the circle
   pair `(Y × Z, Y' × Z ∪ Y × Z')` (`prodObj`), on which `Circle` acts on `Y` as on `P` and
@@ -365,6 +379,14 @@ variable (S T U : Set X) (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
 lemma ofActionFunctor_obj (Y : SingleObj G) : (ofActionFunctor X S hS hGS).obj Y = of X S hS :=
   (rfl)
 
+/-- An element `g` of `G` acts on the circle pair `(X, S)` by the morphism `ofHom` induced by
+`g • ·`. -/
+lemma ofActionFunctor_map (g : G) :
+    (ofActionFunctor X S hS hGS).map (X := SingleObj.star _) (Y := SingleObj.star _) g =
+      ofHom (hS := hS) (hT := hS) (TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩)
+        (fun z x ↦ smul_comm g z x) (hGS g) :=
+  (rfl)
+
 /-- An element `g` of `G` acts on the pair `(X, S)` underlying the circle pair by the map of
 pairs induced by `g • ·`. -/
 -- Not `@[simp]`: it changes the type of the map to one out of `TopPair.ofSubset S`, after which
@@ -393,30 +415,24 @@ lemma forget_map_ofActionFunctor_map_fst_apply' (g : G)
 
 variable {S T U}
 
-omit [ContinuousSMul Circle X] in
-/-- The identity of `X` commutes with the action of `Circle`, in the form that `ofHom` asks. -/
-private lemma id_comm_smul (g : Circle) (x : X) : (𝟙 X : X ⟶ X) (g • x) = g • (𝟙 X : X ⟶ X) x :=
-  rfl
-
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- An inclusion `S ⊆ T` says that the identity of `X` maps `S` into `T`, in the form that `ofHom`
-asks. -/
-private lemma mapsTo_id (h : S ⊆ T) : Set.MapsTo (𝟙 X : X ⟶ X) S T :=
-  h
-
 /-- For subsets `S ⊆ T` that both actions preserve, the identity of `X`, as a morphism of circle
 pairs `(X, S) ⟶ (X, T)` that commutes with the actions of `G`. -/
 def ofActionFunctorMap (h : S ⊆ T) : ofActionFunctor X S hS hGS ⟶ ofActionFunctor X T hT hGT where
-  app _ := ofHom (𝟙 X) (id_comm_smul X) (mapsTo_id X h)
+  app _ := ofHom (𝟙 X) (fun _ _ ↦ rfl) h
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
+    rw [ofActionFunctor_map, ofActionFunctor_map]
     -- Both composites are `ofHom` of the map `g • ·` of `X`, as the restriction is the identity.
     let f := TopCat.ofHom ⟨((g : G) • · : X → X), continuous_const_smul (g : G)⟩
     have hf (z : Circle) (x : X) : f (z • x) = z • f x := smul_comm (g : G) z x
-    refine (ofHom_comp f hf (hGS g) (𝟙 X) (id_comm_smul X) (mapsTo_id X h)).trans
-      (Eq.trans ?_ (ofHom_comp (𝟙 X) (id_comm_smul X) (mapsTo_id X h) f hf (hGT g)).symm)
+    refine (ofHom_comp f hf (hGS g) (𝟙 X) (fun _ _ ↦ rfl) h).trans
+      (Eq.trans ?_ (ofHom_comp (𝟙 X) (fun _ _ ↦ rfl) h f hf (hGT g)).symm)
     simp only [Category.comp_id, Category.id_comp]
+
+lemma ofActionFunctorMap_app (h : S ⊆ T) (Y : SingleObj G) :
+    (ofActionFunctorMap X hS hT hGS hGT h).app Y = ofHom (𝟙 X) (fun _ _ ↦ rfl) h :=
+  (rfl)
 
 /-- The map of pairs underlying `ofActionFunctorMap` is the one induced by the identity of `X`. -/
 -- Not `@[simp]`: it changes the type of the map to one out of `TopPair.ofSubset S`, after which
@@ -443,15 +459,17 @@ lemma forget_map_ofActionFunctorMap_app_fst_apply' (h : S ⊆ T) (Y : SingleObj 
 
 @[simp]
 lemma ofActionFunctorMap_refl : ofActionFunctorMap X hS hS hGS hGS subset_rfl = 𝟙 _ := by
-  ext : 2
-  exact ofHom_id (id_comm_smul X) (mapsTo_id X subset_rfl)
+  ext Y : 2
+  rw [NatTrans.id_app, ofActionFunctorMap_app]
+  exact ofHom_id _ _
 
 @[reassoc (attr := simp)]
 lemma ofActionFunctorMap_comp_ofActionFunctorMap (h : S ⊆ T) (h' : T ⊆ U) :
     ofActionFunctorMap X hS hT hGS hGT h ≫ ofActionFunctorMap X hT hU hGT hGU h' =
       ofActionFunctorMap X hS hU hGS hGU (h.trans h') := by
-  ext : 2
-  exact ofHom_comp (𝟙 X) (id_comm_smul X) (mapsTo_id X h) (𝟙 X) (id_comm_smul X) (mapsTo_id X h')
+  ext Y : 2
+  rw [NatTrans.comp_app, ofActionFunctorMap_app, ofActionFunctorMap_app, ofActionFunctorMap_app]
+  exact ofHom_comp (𝟙 X) (fun _ _ ↦ rfl) h (𝟙 X) (fun _ _ ↦ rfl) h'
 
 /-- **The circle pairs along an equivariant family of supports.** For a space `X` with a jointly
 continuous action of `Circle` and a commuting action of a monoid `G` by continuous maps, and a

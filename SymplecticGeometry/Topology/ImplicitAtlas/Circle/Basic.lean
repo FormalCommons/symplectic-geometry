@@ -41,7 +41,8 @@ equivariance of the footprint maps
   commute with it (`deformationMap_deformationCircleAction`).
 * `SymplecticGeometry.CircleEquivariantAtlas.deformationMulAction` and
   `SymplecticGeometry.CircleEquivariantAtlas.deformationContinuousSMul`: that action as a
-  continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance.
+  continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance, which commutes
+  with the action of `Γ_B` (`SymplecticGeometry.CircleEquivariantAtlas.deformationSMulCommClass`).
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
   structure on an implicit atlas without boundary to its relabellings

@@ -26,11 +26,16 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   carries the action of the circle `deformationCircleAction` (from `Circle/Basic.lean`), which
   commutes with the action of `Γ_B`. So `Γ_B` acts on it by maps of circle pairs:
   `SymplecticGeometry.CircleEquivariantAtlas.deformationCirclePairFunctor`, a functor
-  `SingleObj Γ_B ⥤ CirclePair`. Tau Ceti's restrictions `deformationPairRestriction` and
-  comparisons `deformationPairArrow` commute with the circle too, and are maps of these functors
-  (`deformationCirclePairRestriction`, `deformationCirclePairArrow`). Each of these is built with
-  `CirclePair.homMk` from Tau Ceti's map, which is its image under the faithful functor
-  `CirclePair.forget`, so their laws are Tau Ceti's. As in `Topology/Category/CirclePair.lean`,
+  `SingleObj Γ_B ⥤ CirclePair`, the functor `CirclePair.ofActionFunctor` of the two actions.
+  Tau Ceti's restrictions `deformationPairRestriction` and comparisons `deformationPairArrow`
+  commute with the circle too, and are maps of these functors
+  (`deformationCirclePairRestriction`, `deformationCirclePairArrow`). The restrictions are
+  `CirclePair.ofActionFunctorMap`, and on compact sets of `X/S¹` the deformation circle pairs
+  form the K-presheaf `deformationCirclePairPresheaf`, which is `CirclePair.supportPairPresheaf`
+  of the supports in `D_(I,J,B)`, so that their functor and presheaf laws are those of
+  `Topology/Category/CirclePair.lean`. The comparisons are built with `CirclePair.homMk` from
+  Tau Ceti's map, which is their image under the faithful functor `CirclePair.forget`, so their
+  laws are Tau Ceti's. As in `Topology/Category/CirclePair.lean`,
   each pointwise `simp` lemma about them comes in two forms: one for points typed as
   `D_(I,J,B)`, and a primed one for points typed as the ambient space of the circle pair, which
   goes through the identifications `deformationCirclePairHomeomorph` and
@@ -308,6 +313,16 @@ def deformationCirclePairRestriction (I : Finset A) {J B : Finset A} (hJB : J �
     (𝒮.deformationSMulCommClass I hJB) _ _ _ _ _ _
     (Set.compl_subset_compl.2 (Core.deformationSupport_mono h))
 
+include hL in
+theorem deformationCirclePairRestriction_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (h : K ⊆ L) :
+    𝒮.deformationCirclePairRestriction hK hL I hJB h =
+      @CirclePair.ofActionFunctorMap _ _ (TopCat.of (𝒜.deformationSpace I hJB))
+        (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
+        (𝒮.deformationSMulCommClass I hJB) _ _ _ _ _ _
+        (Set.compl_subset_compl.2 (Core.deformationSupport_mono h)) :=
+  (rfl)
+
 /-- The restriction of the deformation circle pairs is Tau Ceti's restriction of the deformation
 pairs. -/
 -- Not `@[simp]`: the pair underlying the right side is typed as Tau Ceti's, so that Tau Ceti's
@@ -422,25 +437,25 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 
 @[simp]
 theorem deformationCirclePairRestriction_refl (hJB : J ⊆ B) :
-    𝒮.deformationCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (𝒮.forget_map_deformationCirclePairRestriction_app hK hK I hJB subset_rfl Y).trans <|
-      (NatTrans.congr_app (Core.deformationPairRestriction_refl (𝒜 := 𝒜.toCore) (I := I) hJB K)
-        Y).trans (CirclePair.forget.map_id (𝒮.deformationCirclePair hK I hJB)).symm
+    𝒮.deformationCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
+  rw [deformationCirclePairRestriction_def]
+  exact @CirclePair.ofActionFunctorMap_refl _ _ (TopCat.of (𝒜.deformationSpace I hJB))
+    (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
+    (𝒮.deformationSMulCommClass I hJB) _ _ _
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (hJB : J ⊆ B)
     (h₁ : K ⊆ L) (h₂ : L ⊆ M) :
     𝒮.deformationCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationCirclePairRestriction hK hL I hJB h₁ =
-      𝒮.deformationCirclePairRestriction hK hM I hJB (h₁.trans h₂) :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (CirclePair.forget.map_comp _ _).trans <|
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairRestriction_app hL hM I hJB h₂ Y)
-        (𝒮.forget_map_deformationCirclePairRestriction_app hK hL I hJB h₁ Y)).trans <|
-      (NatTrans.congr_app (Core.deformationPairRestriction_comp_deformationPairRestriction
-        (𝒜 := 𝒜.toCore) (I := I) hJB h₁ h₂) Y).trans
-      (𝒮.forget_map_deformationCirclePairRestriction_app hK hM I hJB (h₁.trans h₂) Y).symm
+      𝒮.deformationCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
+  rw [deformationCirclePairRestriction_def, deformationCirclePairRestriction_def,
+    deformationCirclePairRestriction_def]
+  exact @CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap _ _
+    (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.deformationMulAction I hJB)
+    (𝒮.deformationContinuousSMul I hJB) _ _ (𝒮.deformationSMulCommClass I hJB) _ _ _ _ _ _ _ _ _
+    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₂))
+    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₁))
 
 @[reassoc]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' : I ⊆ I')
@@ -493,21 +508,23 @@ variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 
 /-- **The deformation circle pairs as a K-presheaf on `X/S¹`**: on a compact set `K` of the
 quotient, the deformation circle pair of its preimage `π⁻¹(K) ⊆ X`, which is invariant, with the
-action of `Γ_B`; the restrictions are `deformationCirclePairRestriction`. -/
+action of `Γ_B`; the restrictions are `deformationCirclePairRestriction`. It is
+`CirclePair.supportPairPresheaf` of the supports `Z_(π⁻¹(K))` in `D_(I,J,B)`, as Tau Ceti's
+`deformationPairPresheaf` is `supportPairPresheaf` of the supports `Z_K`. -/
 -- Exposed so that its values are definitionally the deformation circle pairs: the partial virtual
 -- complex is defined through it, and its values typecheck against those pairs only then.
 @[expose]
 def deformationCirclePairPresheaf :
     (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ ⥤
-      (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) where
-  obj K :=
-    𝒮.deformationCirclePairFunctor (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB
-  map h := 𝒮.deformationCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
-    (MulAction.smul_preimage_orbitRel_mk _) I hJB
-    (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
-  map_id _ := 𝒮.deformationCirclePairRestriction_refl _ hJB
-  map_comp _ _ :=
-    (𝒮.deformationCirclePairRestriction_comp_deformationCirclePairRestriction _ _ _ hJB _ _).symm
+      (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) :=
+  @CirclePair.supportPairPresheaf _ _ (TopCat.of (𝒜.deformationSpace I hJB))
+    (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
+    (𝒮.deformationSMulCommClass I hJB) _ _
+    ⟨fun K ↦ 𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K),
+      fun _ _ h ↦ Core.deformationSupport_mono (Set.preimage_mono h)⟩
+    (fun z K ↦ 𝒮.mapsTo_smul_compl_deformationSupport
+      (MulAction.smul_preimage_orbitRel_mk (K : Set _)) I hJB z)
+    fun g _ p hp ↦ (Core.deformationAction_mem_deformationSupport_iff g p).not.2 hp
 
 @[simp]
 theorem deformationCirclePairPresheaf_obj
