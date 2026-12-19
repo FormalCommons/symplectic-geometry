@@ -54,6 +54,8 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.isPseudomanifold_simplex`,
   `PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`: a simplex on `k + 1` vertices is
   a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`.
+* `PreAbstractSimplicialComplex.isPseudomanifold_zero_iff`: a pseudomanifold of dimension `0` is
+  a single vertex.
 * `AbstractSimplicialComplex.isPseudomanifold_standardSuccSimplexBoundary_one`,
   `AbstractSimplicialComplex.pseudomanifoldBoundary_standardSuccSimplexBoundary_one`: the boundary
   of the standard `2`-simplex, a triangulated circle, is a pseudomanifold of dimension `1` with
@@ -342,18 +344,41 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
     refine ⟨single e 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have hσ : σ = e := by
         refine AbstractSimplicialComplex.RealizationCell.ext ?_
-        rcases (mem_addSingletons _).mp σ.val.property with h | ⟨v, hv⟩
-        · exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
-            rw [σ.property]; exact hV.le)
-        · have := σ.property
-          rw [hv, Finset.card_singleton] at this
-          omega
+        have h := mem_of_mem_addSingletons_of_one_lt_card σ.val.property
+          (by rw [σ.property]; omega)
+        exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
+          rw [σ.property]; exact hV.le)
       simp [hσ]
     · rw [OrderedSimplicialChain.boundary_single_one, OrderedSimplicialChain.support_boundaryCell,
         Finset.mem_image] at hτ
       obtain ⟨j, -, rfl⟩ := hτ
       rw [pseudomanifoldBoundary_simplex hV, mem_simplexBoundary]
       exact ⟨Finset.card_pos.mp (by rw [(e.face j).property]; omega), e.face_val_ssubset j⟩
+
+variable {K} in
+/-- A pseudomanifold of dimension `0` is a single vertex: no two `0`-simplices share a
+`(-1)`-simplex, since faces are nonempty, so connectedness leaves only one of them. -/
+theorem isPseudomanifold_zero_iff : K.IsPseudomanifold 0 ↔ ∃ v, K = simplex {v} := by
+  refine ⟨fun h => ?_, fun ⟨v, hv⟩ => hv ▸ isPseudomanifold_simplex (Finset.card_singleton v)⟩
+  obtain ⟨σ, hσ, hσc⟩ := h.exists_facet
+  obtain ⟨v, rfl⟩ := Finset.card_eq_one.mp hσc
+  refine ⟨v, SetLike.ext fun τ => ⟨fun hτ => ?_, fun hτ => ?_⟩⟩
+  · have hτc : τ.card = 0 + 1 := le_antisymm (h.isPure.card_le hτ)
+      (Finset.card_pos.mpr (K.isRelLowerSet_faces hτ).1)
+    have hnot : ∀ ρ, ¬ K.FacetAdj 0 τ ρ := fun ρ ⟨ρ', hρ', hρ'c, _⟩ =>
+      Finset.card_ne_zero.mpr (K.isRelLowerSet_faces hρ').1 hρ'c
+    rw [← (Relation.reflTransGen_iff_eq hnot).mp (h.facets_connected τ hτ hτc _ hσ hσc)]
+    exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
+  · obtain ⟨hne, hsub⟩ := mem_simplex.mp hτ
+    rwa [(Finset.Nonempty.subset_singleton_iff hne).mp hsub]
+
+variable {K} in
+/-- A pseudomanifold of dimension `0` has finitely many vertices. -/
+theorem IsPseudomanifold.finite_vertices_of_zero (h : K.IsPseudomanifold 0) :
+    {v | {v} ∈ K}.Finite := by
+  obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
+  refine (Set.finite_singleton w).subset fun v hv => ?_
+  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp hv).2
 
 end Simplex
 

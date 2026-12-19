@@ -44,7 +44,8 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
   (`SymplecticGeometry.eq_of_mem_unstableSet_inter_stableSet_negGradientFlow`). Its rest points are
   the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`), so they are
   isolated when the critical points are
-  (`SymplecticGeometry.eventually_forall_negGradientFlow_eq_self_imp_eq`); a point along
+  (`SymplecticGeometry.eventually_forall_negGradientFlow_eq_self_imp_eq`,
+  `SymplecticGeometry.forall_eventually_forall_negGradientFlow_eq_self_imp_eq`); a point along
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
@@ -207,6 +208,16 @@ theorem eventually_forall_negGradientFlow_eq_self_imp_eq (hf : ContMDiff 𝓘(�
     {q : M} (hq : ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
     ∀ᶠ y in 𝓝 q, (∀ t, negGradientFlow g hf t y = y) → y = q :=
   hq.mono fun _ h h' ↦ h ((forall_negGradientFlow_eq_self_iff g hf).1 h')
+
+/-- **If the critical points of `f` are isolated, so are the rest points of the negative gradient
+flow**: near each rest point `q` lies no other rest point. -/
+theorem forall_eventually_forall_negGradientFlow_eq_self_imp_eq
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (q : M) (hq : ∀ t, negGradientFlow g hf t q = q) :
+    ∀ᶠ y in 𝓝 q, (∀ t, negGradientFlow g hf t y = y) → y = q :=
+  eventually_forall_negGradientFlow_eq_self_imp_eq g hf
+    (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq))
 
 /-- **The source of a trajectory of the negative gradient flow is critical**: a point `x` whose
 unstable set for the flow contains some point is a rest point of the flow, hence a critical point

@@ -151,11 +151,7 @@ theorem mem_and_card_of_mem_support_toFinsetFinsupp {K : PreAbstractSimplicialCo
     σ ∈ K ∧ #σ = n + 1 + 1 := by
   obtain ⟨hσK, hσc⟩ := (TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff.1
     (LinearMap.mem_range_self _ c)) σ hσ
-  refine ⟨?_, hσc⟩
-  rcases (mem_addSingletons K).1 hσK with h | ⟨v, rfl⟩
-  · exact h
-  · rw [card_singleton] at hσc
-    omega
+  exact ⟨mem_of_mem_addSingletons_of_one_lt_card hσK (by omega), hσc⟩
 
 end PreAbstractSimplicialComplex
 
