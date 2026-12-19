@@ -9,11 +9,14 @@ public import Mathlib.Logic.Embedding.Basic
 public import Mathlib.Data.Set.Operations
 
 /-!
-# Filling the gap of an embedding into `Option α`
+# Embeddings into `Option α`
 
 For an embedding `q : ι ↪ Option α` and a point `i : α`, the map `fun k ↦ (q k).getD i` replaces
 the value `none` by `i`. It can fail to be injective only where `q` takes both values `none` and
 `some i`, and it is injective off the position at which `q` takes the value `none`.
+
+In the other direction, an embedding `q : ι ↪ β` that takes at most one value outside a predicate
+`p` gives an embedding `ι ↪ Option {b // p b}`, which sends the position of that value to `none`.
 
 ## Main results
 
@@ -21,6 +24,8 @@ the value `none` by `i`. It can fail to be injective only where `q` takes both v
   is not injective, then `q` takes the values `none` and `some i`.
 * `Function.Embedding.injOn_getD_of_eq_none`: replacing `none` by `i` is injective off the
   position of `none`.
+* `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
+  gives an embedding into `Option {b // p b}`.
 -/
 
 public section
@@ -55,6 +60,19 @@ theorem injOn_getD_of_eq_none {a : ι} (ha : q a = none) :
   obtain ⟨y, hy⟩ := Option.ne_none_iff_exists'.mp fun h ↦ hl (q.injective (h.trans ha.symm))
   simp only [hx, hy, Option.getD_some] at hkl
   exact q.injective (hx.trans (hkl ▸ hy.symm))
+
+/-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
+to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding
+`ι ↪ Option {b // p b}`. -/
+theorem exists_option_subtype {β : Type*} (q : ι ↪ β) (p : β → Prop) [DecidablePred p]
+    (h : ∀ k l, ¬p (q k) → ¬p (q l) → k = l) :
+    ∃ q' : ι ↪ Option {b // p b}, ∀ k, q' k = if hk : p (q k) then some ⟨q k, hk⟩ else none :=
+  ⟨⟨fun k ↦ if hk : p (q k) then some ⟨q k, hk⟩ else none, fun k l hkl ↦ by
+    by_cases hk : p (q k) <;> by_cases hl : p (q l) <;>
+      simp only [hk, hl, ↓reduceDIte, reduceCtorEq, Option.some.injEq, Subtype.ext_iff,
+        EmbeddingLike.apply_eq_iff_eq] at hkl
+    · exact hkl
+    · exact h k l hk hl⟩, fun k ↦ congrFun (coeFn_mk _ _) k⟩
 
 end Function.Embedding
 

@@ -198,6 +198,13 @@ theorem pseudomanifoldBoundary_map (hf : Function.Injective f) :
       by rwa [Finset.card_image_of_injective _ hf], by rwa [ncard_cofacets_map_image hf],
       Finset.image_subset_image hστ⟩
 
+/-- Under an injective relabeling, the image of a finite set lies in the boundary subcomplex of
+the relabeled complex exactly when the set lies in the boundary subcomplex of `K`. -/
+@[simp]
+theorem image_mem_pseudomanifoldBoundary_map_iff (hf : Function.Injective f) {σ : Finset ι} :
+    σ.image f ∈ (K.map f).pseudomanifoldBoundary k ↔ σ ∈ K.pseudomanifoldBoundary k := by
+  rw [pseudomanifoldBoundary_map hf, image_mem_map_iff hf]
+
 /-- Under an injective relabeling, the images of two finite sets are adjacent exactly when the
 sets are. -/
 theorem facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' : Finset ι} :
@@ -383,7 +390,7 @@ theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
     exact (hunit σ).mpr (h σ)
   · simp only [Finset.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     refine forall₂_congr fun τ _ => ?_
-    rw [hF, val_val_addSingletonsCellMap, pseudomanifoldBoundary_map hf, image_mem_map_iff hf]
+    rw [hF, val_val_addSingletonsCellMap, image_mem_pseudomanifoldBoundary_map_iff hf]
 
 /-- An injective relabeling has a coherent orientation exactly when the complex has one. -/
 theorem exists_isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ) :
