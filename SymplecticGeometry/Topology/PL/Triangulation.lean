@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 
 /-!
-# Ordered triangulations, piecewise-linear maps, products and retriangulations
+# Ordered triangulations, piecewise-linear maps, products, the circle and retriangulations
 
 An **ordered triangulation** of a topological space `M` is a finite, linearly ordered vertex type
 `ι`, an abstract simplicial complex `K` on `ι`, and a homeomorphism from the weak realization of
@@ -57,6 +57,17 @@ the associator of products. These are realized by the simplicial isomorphisms
 `AbstractSimplicialComplex.orderedProdLexComm` and `AbstractSimplicialComplex.orderedProdLexAssoc`,
 which keep the order of the vertices of each simplex.
 
+The circle `AddCircle 1` is triangulated by the boundary of the standard `2`-simplex
+(`OrderedTriangulation.addCircle`), through the homeomorphism `addCircleHomeomorph` that maps
+the arc `[k/3, (k+1)/3]` affinely onto the edge from the vertex `k mod 3` to the next one. Near
+a vertex `j`, the point of the circle is then an affine function `addCircleLift j` of the
+barycentric coordinates, and the coordinates of the point `θ` are a piecewise-linear function
+`addCircleCoord` of `θ ∈ ℝ`. So a map into the circle that lifts, locally in barycentric
+coordinates, to a piecewise-linear map into `ℝ` is piecewise linear
+(`OrderedTriangulation.isPLMap_addCircle_of_locally`); this gives the translations and the
+subtraction of the circle. Piecewise linearity is local in this sense for every target
+(`OrderedTriangulation.isPLMap_of_locally`).
+
 A **retriangulation** of an ordered triangulation `s` (`OrderedTriangulation.Retriangulation`)
 is a finite geometric simplicial complex in the coordinate space `s.ι → ℝ` that subdivides the
 coordinate complex of `s.K` (`AbstractSimplicialComplex.coordComplex`, whose simplices are
@@ -83,6 +94,8 @@ retriangulations have a common refinement.
 * `OrderedTriangulation.prod`: the product of two ordered triangulations.
 * `OrderedTriangulation.prodComm`, `OrderedTriangulation.prodAssoc`: the symmetry and the
   associator of products, as piecewise-linear homeomorphisms.
+* `OrderedTriangulation.addCircle`: the circle `AddCircle 1`, triangulated by the boundary of
+  the standard `2`-simplex.
 * `OrderedTriangulation.Retriangulation`: retriangulations, with
   `Retriangulation.toOrderedTriangulation` and `Retriangulation.toPLHomeomorph`.
 
@@ -97,6 +110,11 @@ retriangulations have a common refinement.
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
 * `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
   product are piecewise linear.
+* `OrderedTriangulation.isPLMap_of_locally`: piecewise linearity is a local condition in
+  barycentric coordinates.
+* `OrderedTriangulation.isPLMap_addCircle_add_const`, `OrderedTriangulation.isPLMap_addCircle_sub`:
+  the translations of the circle, and its subtraction for the product triangulation, are
+  piecewise linear.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_restrict_eq`: a retriangulation
   subdividing a given one and extending a given finite subdivision of a subcomplex.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrict_eq`: the same for
@@ -118,7 +136,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
-from Tau Ceti, nor are the products.
+from Tau Ceti, nor are the products, the circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -716,11 +734,13 @@ private theorem addCircleCoord_div_three (k : ℤ) {u : ℝ} (hu : u ∈ Icc (0 
     rw [addCircleCoord_def, h3, hfl, Int.fract, hfl, addCircleVertex_add_one]
     simp [edgePoint]
 
+/-- `addCircleCoord` has period `1`. -/
 theorem addCircleCoord_add_one (θ : ℝ) : addCircleCoord (θ + 1) = addCircleCoord θ := by
   have h3 : 3 * (θ + 1) = 3 * θ + (3 : ℤ) := by push_cast; ring
   rw [addCircleCoord_def, addCircleCoord_def, h3, Int.floor_add_intCast,
     addCircleVertex_add_three, Int.fract_add_intCast]
 
+/-- `addCircleCoord` is periodic of period `1`. -/
 theorem addCircleCoord_periodic : Function.Periodic addCircleCoord 1 :=
   addCircleCoord_add_one
 
@@ -809,13 +829,14 @@ theorem isPLOn_addCircleCoord (s : Set ℝ) : TauCeti.IsPLOn addCircleCoord s :=
     edgePoint a u (a + 2) = 0 := by
   fin_cases a <;> simp [edgePoint]
 
-/-- On the closed star of the vertex `j` of the boundary of the standard `2`-simplex, an affine
+/-- On the open star of the vertex `j` of the boundary of the standard `2`-simplex, an affine
 lift to `ℝ` of the point of the circle with barycentric coordinates `z`. -/
 def addCircleLift (j : Fin 3) : (Fin 3 → ℝ) →ᴬ[ℝ] ℝ :=
   ContinuousAffineMap.const ℝ (Fin 3 → ℝ) ((j.val : ℝ) / 3) +
     ((1 / 3 : ℝ) • (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) (j + 1) -
       ContinuousLinearMap.proj (j + 2))).toContinuousAffineMap
 
+/-- The affine lift at the vertex `j` in coordinates. -/
 theorem addCircleLift_apply (j : Fin 3) (z : Fin 3 → ℝ) :
     addCircleLift j z = (j.val + z (j + 1) - z (j + 2)) / 3 := by
   simp [addCircleLift]
@@ -826,6 +847,8 @@ private theorem coe_eq_coe_of_sub_eq_intCast {x y : ℝ} {m : ℤ} (h : x - y = 
   rw [QuotientAddGroup.eq_iff_sub_mem]
   exact ⟨m, by simp [h]⟩
 
+/-- On the open star of the vertex `j`, the affine lift `addCircleLift j` is a right inverse of
+`addCircleCoord`. -/
 theorem addCircleCoord_addCircleLift {z : Fin 3 → ℝ}
     (hz : z ∈ range fun y : Realization (standardSuccSimplexBoundary 1) => (y.val : Fin 3 → ℝ))
     {j : Fin 3} (hj : 0 < z j) : addCircleCoord (addCircleLift j z) = z := by
@@ -888,6 +911,8 @@ private theorem coe_addCircleLift_edgePoint (k : ℤ) {u : ℝ} {j : Fin 3}
     linarith
   · simp at hj
 
+/-- Where the coordinate `j` of `addCircleCoord θ` is positive, the affine lift `addCircleLift j`
+recovers `θ` up to an integer. -/
 theorem coe_addCircleLift_addCircleCoord (θ : ℝ) {j : Fin 3} (hj : 0 < addCircleCoord θ j) :
     ((addCircleLift j (addCircleCoord θ) : ℝ) : AddCircle (1 : ℝ)) = θ := by
   rw [addCircleCoord_def] at hj ⊢
@@ -902,16 +927,17 @@ theorem addCircleCoord_mem_range (θ : ℝ) :
       (y.val : Fin 3 → ℝ) :=
   edgePoint_mem_range _ ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩
 
-/-- Every point of the boundary of the standard `2`-simplex has a positive barycentric
+/-- Every point of the realization of a complex on a finite vertex type has a positive barycentric
 coordinate. -/
-theorem exists_pos_of_mem_range {z : Fin 3 → ℝ}
-    (hz : z ∈ range fun y : Realization (standardSuccSimplexBoundary 1) => (y.val : Fin 3 → ℝ)) :
-    ∃ j, 0 < z j := by
-  rw [mem_range_realization_coe_iff, Fin.sum_univ_three] at hz
-  obtain ⟨-, hsum, -⟩ := hz
+theorem _root_.AbstractSimplicialComplex.exists_pos_of_mem_range_realization_coe {ι : Type*}
+    [Finite ι] {K : AbstractSimplicialComplex ι} {z : ι → ℝ}
+    (hz : z ∈ range fun y : Realization K => (y.val : ι → ℝ)) : ∃ j, 0 < z j := by
+  have := Fintype.ofFinite ι
+  obtain ⟨-, hsum, -⟩ := mem_range_realization_coe_iff.mp hz
   by_contra h
   simp only [not_exists, not_lt] at h
-  linarith [h 0, h 1, h 2]
+  have := Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) => h i
+  linarith
 
 /-- The coordinate image of the realization of the boundary of the standard `2`-simplex. -/
 private abbrev addCircleRange : Set (Fin 3 → ℝ) :=
@@ -939,11 +965,11 @@ private theorem bijective_addCircleToRange : Function.Bijective addCircleToRange
     have h : addCircleCoord θ = addCircleCoord θ' := by
       rw [← coe_addCircleToRange_coe, ← coe_addCircleToRange_coe]
       exact congrArg Subtype.val hab
-    obtain ⟨j, hj⟩ := exists_pos_of_mem_range (addCircleCoord_mem_range θ)
+    obtain ⟨j, hj⟩ := exists_pos_of_mem_range_realization_coe (addCircleCoord_mem_range θ)
     rw [← coe_addCircleLift_addCircleCoord θ hj, ← coe_addCircleLift_addCircleCoord θ' (h ▸ hj),
       h]
   · rintro ⟨z, hz⟩
-    obtain ⟨j, hj⟩ := exists_pos_of_mem_range hz
+    obtain ⟨j, hj⟩ := exists_pos_of_mem_range_realization_coe hz
     exact ⟨_, Subtype.ext ((coe_addCircleToRange_coe _).trans (addCircleCoord_addCircleLift hz hj))⟩
 
 /-- The realization of the boundary of the standard `2`-simplex is homeomorphic to the circle
@@ -963,7 +989,7 @@ theorem coe_addCircleHomeomorph_symm_coe (θ : ℝ) :
     coe_realizationHomeomorphRange_symm_apply]
   exact coe_addCircleToRange_coe θ
 
-/-- On the closed star of a vertex `j`, the circle is read through the affine lift
+/-- On the open star of a vertex `j`, the circle is read through the affine lift
 `addCircleLift j`. -/
 theorem addCircleHomeomorph_apply (y : Realization (standardSuccSimplexBoundary 1)) {j : Fin 3}
     (hj : 0 < (y.val : Fin 3 → ℝ) j) : addCircleHomeomorph y = (addCircleLift j y.val : ℝ) := by
@@ -977,13 +1003,18 @@ theorem addCircleHomeomorph_apply (y : Realization (standardSuccSimplexBoundary 
 @[expose] def addCircle : OrderedTriangulation (AddCircle (1 : ℝ)) :=
   (ofRealization (standardSuccSimplexBoundary 1)).map addCircleHomeomorph
 
+/-- `OrderedTriangulation.addCircle` is the realization of the boundary of the standard
+`2`-simplex, transported along `addCircleHomeomorph`. -/
 theorem addCircle_eq_map :
     addCircle = (ofRealization (standardSuccSimplexBoundary 1)).map addCircleHomeomorph :=
   (rfl)
 
+/-- The triangulation homeomorphism of `OrderedTriangulation.addCircle` is
+`addCircleHomeomorph`. -/
 theorem addCircle_e_apply (y : Realization addCircle.K) : addCircle.e y = addCircleHomeomorph y :=
   (rfl)
 
+/-- The inverse of the triangulation homeomorphism of `OrderedTriangulation.addCircle`. -/
 theorem addCircle_e_symm_apply (x : AddCircle (1 : ℝ)) :
     addCircle.e.symm x = addCircleHomeomorph.symm x :=
   (rfl)
@@ -1009,13 +1040,14 @@ theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
     addCircle.IsPLMap addCircle (· + a) := by
   induction a using QuotientAddGroup.induction_on with | H a => ?_
   refine isPLMap_addCircle_of_locally fun y => ?_
-  obtain ⟨j, hj⟩ := exists_pos_of_mem_range (mem_range_self y)
+  obtain ⟨j, hj⟩ := exists_pos_of_mem_range_realization_coe (mem_range_self y)
   refine ⟨{z | 0 < z j}, isOpen_lt continuous_const (continuous_apply j), hj,
     fun z => addCircleLift j z + a, ?_, fun y' hy' => ?_⟩
   · exact (TauCeti.isPLOn_continuousAffineMap
       (addCircleLift j + ContinuousAffineMap.const ℝ (Fin 3 → ℝ) a) _).congr fun z _ => by simp
-  · rw [addCircle_e_apply, addCircleHomeomorph_apply y' hy']
-    rw [AddCircle.coe_add]
+  · rw [addCircle_e_apply, addCircleHomeomorph_apply y' hy', AddCircle.coe_add]
+    -- `QuotientAddGroup.induction_on` writes `a` through the quotient map of `ℝ ⧸ zmultiples 1`,
+    -- which is the coercion to `AddCircle 1` by definition.
     rfl
 
 /-- Subtraction on the triangulated circle is piecewise linear for the product triangulation. -/
@@ -1044,9 +1076,9 @@ theorem isPLMap_addCircle_sub :
     conv_lhs => rw [← addCircle.e.apply_symm_apply x]
     exact addCircleHomeomorph_apply _ hi
   refine isPLMap_addCircle_of_locally fun y => ?_
-  obtain ⟨i, hi⟩ := exists_pos_of_mem_range
+  obtain ⟨i, hi⟩ := exists_pos_of_mem_range_realization_coe
     (mem_range_self (addCircle.e.symm ((addCircle.prod addCircle).e y).1))
-  obtain ⟨j, hj⟩ := exists_pos_of_mem_range
+  obtain ⟨j, hj⟩ := exists_pos_of_mem_range_realization_coe
     (mem_range_self (addCircle.e.symm ((addCircle.prod addCircle).e y).2))
   refine ⟨{z | 0 < A₁ z i} ∩ {z | 0 < A₂ z j},
     (isOpen_lt continuous_const ((continuous_apply i).comp A₁.continuous)).inter
