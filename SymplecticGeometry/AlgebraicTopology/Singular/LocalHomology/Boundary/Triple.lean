@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 import all SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
+import SymplecticGeometry.Topology.Category.TopTriple
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -252,16 +253,14 @@ into the inner pair of `TauCeti.IsCollar.collarSegmentTriple`. -/
 def collarSegmentTripleInnerMap :
     TopPair.ofSubset ({z}ᶜ : Set (TopCat.of D)) ⟶
       TopTriple.innerPair.obj (collarSegmentTriple c z) :=
-  TopPair.ofHom
-    (TopCat.ofHom ⟨fun w : D ↦ ⟨w, fun h ↦ hc.apply_half_notMem z (h ▸ w.property)⟩,
-      by fun_prop⟩)
-    (TopCat.ofHom ⟨fun w : ↥({z}ᶜ : Set D) ↦
-      ⟨(w : D), notMem_collarSegment hc z w.property⟩, by fun_prop⟩) rfl
+  TopTriple.ofSubsetInnerPairMap _ (TopCat.ofHom (ContinuousMap.subtypeVal D))
+    (fun w h ↦ hc.apply_half_notMem z (h ▸ w.property)) (fun _ hw ↦ notMem_collarSegment hc z hw)
 
 /-- The inclusion `TauCeti.IsCollar.collarSegmentTripleInnerMap` sends `w ∈ D` to `w`. -/
 lemma collarSegmentTripleInnerMap_fst_apply (w : D) :
-    (TopPair.Hom.fst (collarSegmentTripleInnerMap hc z) w).val = w :=
-  (rfl)
+    (TopPair.Hom.fst (collarSegmentTripleInnerMap hc z) w).val = w := by
+  rw [collarSegmentTripleInnerMap]
+  exact TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _
 
 -- `CollarModel.boundaryTripleMap hc z` is a map into `CollarModel.spaceTriple z`, which is
 -- `collarSegmentTriple c z` after unfolding `collarSegment` and `CollarModel.segment`; its source
@@ -270,7 +269,10 @@ lemma collarSegmentTripleInnerMap_fst_apply (w : D) :
 private lemma innerPair_map_boundaryTripleMap :
     TopTriple.innerPair.map (CollarModel.boundaryTripleMap hc z) =
       collarSegmentTripleInnerMap hc z :=
-  TopPair.hom_ext_of_fst _ rfl
+  TopPair.hom_ext_of_fst _ (by
+    ext w
+    rw [← Subtype.coe_inj, collarSegmentTripleInnerMap_fst_apply]
+    rfl)
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 
@@ -344,18 +346,16 @@ include hc
 def collarSlicePairHom (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) :
     TopPair.ofSubset ({z}ᶜ : Set (TopCat.of D)) ⟶
       TopTriple.innerPair.obj (collarSegmentTriple c z) :=
-  TopPair.ofHom
-    (TopCat.ofHom ⟨fun m : D ↦ (⟨c (m, t), hc.apply_ne_apply_half z ht⟩ :
-      ↥({c (z, CollarModel.half)}ᶜ : Set X)), by
-        have := hc.isOpenEmbedding.continuous; fun_prop⟩)
-    (TopCat.ofHom ⟨fun m : ↥({z}ᶜ : Set D) ↦ (⟨c (m.val, t), fun h ↦
-      m.property ((apply_mem_collarSegment_iff hc z).1 h).1⟩ : ↥(collarSegment c z)ᶜ), by
-        have := hc.isOpenEmbedding.continuous; fun_prop⟩) rfl
+  TopTriple.ofSubsetInnerPairMap _
+    (TopCat.ofHom ⟨fun m : D ↦ c (m, t), by have := hc.isOpenEmbedding.continuous; fun_prop⟩)
+    (fun _ ↦ hc.apply_ne_apply_half z ht)
+    (fun _ hm h ↦ hm ((apply_mem_collarSegment_iff hc z).1 h).1)
 
 /-- The slice `TauCeti.IsCollar.collarSlicePairHom` at `t` sends `m` to `c (m, t)`. -/
 lemma collarSlicePairHom_fst_apply (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) ≠ 1 / 2) (m : D) :
-    (TopPair.Hom.fst (collarSlicePairHom hc z t ht) m).val = c (m, t) :=
-  (rfl)
+    (TopPair.Hom.fst (collarSlicePairHom hc z t ht) m).val = c (m, t) := by
+  rw [collarSlicePairHom]
+  exact TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 
@@ -369,7 +369,10 @@ lemma singularHomologyMap_collarSlicePairHom_of_gt (t : Ico (0 : ℝ) 1) (ht : 1
     (TopCat.ofHom ⟨fun m : D ↦ (⟨c (m, t), fun h ↦
       ht.not_ge ((apply_mem_collarSegment_iff hc z).1 h).2⟩ : ↥(collarSegment c z)ᶜ), by
         have := hc.isOpenEmbedding.continuous; fun_prop⟩)
-    rfl k
+    (by
+      ext m
+      rw [← Subtype.coe_inj, collarSlicePairHom_fst_apply]
+      rfl) k
 
 /-- The slice `m ↦ c (m, t)` at a depth `t < 1 / 2` induces the same map on singular homology as
 the inclusion `TauCeti.IsCollar.collarSegmentTripleInnerMap`. -/
@@ -386,7 +389,10 @@ lemma singularHomologyMap_collarSlicePairHom_of_lt (t : Ico (0 : ℝ) 1) (ht : (
     -- The first components agree pointwise by definition, once `lowerPairMap_fst` exposes the
     -- inclusion that `TopPair.ofInclusionMap` hides.
     TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst]; rfl)
+      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst]
+      ext m
+      rw [← Subtype.coe_inj, collarSlicePairHom_fst_apply]
+      rfl)
   have e₀ : collarSegmentTripleInnerMap hc z =
       CategoryStruct.comp (Z := TopTriple.innerPair.obj (collarSegmentTriple c z))
         (CollarModel.toLower z)

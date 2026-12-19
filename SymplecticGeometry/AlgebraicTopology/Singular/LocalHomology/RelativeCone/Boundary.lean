@@ -13,6 +13,7 @@ import TauCeti.Algebra.Homology.ShortComplex.FunctorCategory
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Sequence
+import SymplecticGeometry.Topology.Category.TopTriple
 
 /-!
 # The connecting morphism of the relative cone
@@ -255,19 +256,17 @@ def relativeConeTripleInnerMap {K L : Compacts Y} (hLK : L ≤ K) (hL : Disjoint
     TopPair.ofSubset (Sᶜ : Set (TopCat.of N)) ⟶
       TopTriple.innerPair.obj
         (TopTriple.ofSubset (X := TopCat.of M) (compl_subset_compl.2 (Z.monotone hLK))) :=
-  TopPair.ofHom
-    (TopCat.ofHom ⟨fun x : N ↦ (⟨x, hL.notMem_of_mem_left x.property⟩ : ↥(Z L)ᶜ),
-      by fun_prop⟩)
-    (TopCat.ofHom ⟨fun x : ↥(Sᶜ : Set N) ↦
-      (⟨(x : N), fun hx ↦ x.property
-        (hS (by rw [relativeConeSupportOf_apply]; exact hx))⟩ : ↥(Z K)ᶜ), by fun_prop⟩) rfl
+  TopTriple.ofSubsetInnerPairMap _ (TopCat.ofHom (ContinuousMap.subtypeVal N))
+    (fun x ↦ hL.notMem_of_mem_left x.property)
+    (fun _ hx hxK ↦ hx (hS (by rw [relativeConeSupportOf_apply]; exact hxK)))
 
 variable {N Z} in
 /-- The inclusion `relativeConeTripleInnerMap` sends `x ∈ N` to `x`. -/
 lemma relativeConeTripleInnerMap_fst_apply {K L : Compacts Y} (hLK : L ≤ K)
     (hL : Disjoint N (Z L)) {S : Set N} (hS : relativeConeSupportOf N Z K ⊆ S) (x : N) :
-    (TopPair.Hom.fst (relativeConeTripleInnerMap hLK hL hS) x).val = x :=
-  (rfl)
+    (TopPair.Hom.fst (relativeConeTripleInnerMap hLK hL hS) x).val = x := by
+  rw [relativeConeTripleInnerMap]
+  exact TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _
 
 variable {N Z} in
 /-- Changing the subset `S` of `relativeConeTripleInnerMap` along an equality is the identification
@@ -330,8 +329,9 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
     refine congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ ?_)
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
       TopTriple.ofSubsetTotalPairIso_hom_fst, TopTriple.innerToTotal_app_fst]
-    -- both sides send `x ∈ N` to `x ∈ M`, by the definition of `relativeConeTripleInnerMap`
-    rfl
+    -- both sides send `x ∈ N` to `x ∈ M`, by `relativeConeTripleInnerMap_fst_apply`
+    ext x
+    exact (relativeConeTripleInnerMap_fst_apply hLK hL subset_rfl x).symm
   have e₂ : localChainRestriction R (Z.monotone hLK) =
       TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R ≫
         TopPair.singularChainComplexMap (TopTriple.totalToOuter.app (TopTriple.ofSubset h)) R := by

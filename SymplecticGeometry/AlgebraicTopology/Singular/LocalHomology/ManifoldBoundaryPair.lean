@@ -234,8 +234,7 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
   obtain ⟨D, c, hDB, hpD, hDo, hc, hcV, hcB⟩ := h.exists_isCollar_of_mem_nhds hp hV
   set z : D := ⟨p, hpD⟩
   have hcz : c (z, ⟨0, by norm_num⟩) = p := hc.apply_zero z
-  have hpK : p ∈ IsCollar.collarSegment c z :=
-    (IsCollar.mem_collarSegment_iff c z).2 ⟨⟨0, by norm_num⟩, by norm_num, hcz⟩
+  have hpK : p ∈ IsCollar.collarSegment c z := IsCollar.coe_mem_collarSegment hc z
   have hqB : c (z, CollarModel.half) ∉ B := fun hq ↦ by
     have := hcB _ hq
     rw [CollarModel.coe_half] at this

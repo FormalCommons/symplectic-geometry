@@ -11,6 +11,7 @@ public import SymplecticGeometry.Data.Set.Prod
 public import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import SymplecticGeometry.Topology.Category.TopTriple
 
 /-!
 # The connecting morphism on a local cross product with a path class
@@ -81,13 +82,14 @@ def slicePairHom (x : M) (y : N) (t : N) (ht : t ≠ y) :
       TopTriple.innerPair.obj (TopTriple.ofSubset (X := TopCat.of (M × N))
         (A := {(x, y)}ᶜ) (B := Prod.fst ⁻¹' {x}ᶜ)
         (preimage_fst_compl_singleton_subset_compl_singleton x y)) :=
-  TopPair.ofHom (TopCat.ofHom ⟨fun m ↦ ⟨(m, t), fun h ↦ ht (congrArg Prod.snd h)⟩, by fun_prop⟩)
-    (TopCat.ofHom ⟨fun m ↦ ⟨(m.val, t), m.property⟩, by fun_prop⟩) (by ext; rfl)
+  TopTriple.ofSubsetInnerPairMap _ (TopCat.ofHom ⟨fun m ↦ (m, t), by fun_prop⟩)
+    (fun _ h ↦ ht (congrArg Prod.snd h)) (fun _ hm ↦ hm)
 
 /-- The slice at `t` sends `m` to `(m, t)`. -/
 theorem slicePairHom_fst_apply (x : M) (y : N) (t : N) (ht : t ≠ y) (m : M) :
-    (TopPair.Hom.fst (slicePairHom x y t ht) m).val = ((m, t) : M × N) :=
-  (rfl)
+    (TopPair.Hom.fst (slicePairHom x y t ht) m).val = ((m, t) : M × N) := by
+  rw [slicePairHom]
+  exact TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _
 
 /-- The triple `(M × N, (M ∖ {x}) × N ∪ M × (N ∖ {y}), (M ∖ {x}) × N)` of
 `TopPair.prodUnionTripleFst` maps to `(M × N, M × N ∖ {(x, y)}, (M ∖ {x}) × N)` by the identity
@@ -134,7 +136,7 @@ theorem ofSubsetMap_comp_prodExcisionFst_comp_map_prodUnionTripleFstHom (x : M) 
   refine TopPair.hom_ext_of_fst _ ?_
   simp only [TopPair.Hom.fst_comp]
   ext m
-  apply Subtype.ext
+  rw [← Subtype.coe_inj, slicePairHom_fst_apply]
   refine (TopCat.tensorObjIsoProd_hom_apply M N _).trans (Prod.ext ?_ ?_)
   all_goals
     have hl := TopCat.lift_apply (f := 𝟙 (TopCat.of M))
