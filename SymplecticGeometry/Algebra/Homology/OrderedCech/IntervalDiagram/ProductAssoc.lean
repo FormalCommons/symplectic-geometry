@@ -65,12 +65,13 @@ variable {S : Type w} [PartialOrder S] [Finite S] {D : Type u} [Category.{v} D] 
 /-- `hocolimFlagSum` on equal intervals and in equal degrees agree, up to the identification of
 the values of the diagram. -/
 lemma hocolimFlagSum_congr (E : IntervalDiagram S (CochainComplex D ℤ)) {I I' : NonemptyInterval S}
-    (hI : I = I') {p : ℕ} (n : ℤ) {q q' : ℤ} (hq : q = q') (h : n + p = q) (h' : n + p = q')
+    (hI : I = I') {p p' : ℕ} (hp : p = p') (n : ℤ) {q q' : ℤ} (hq : q = q') (h : n + p = q)
+    (h' : n + p' = q')
     (f : Finset (LinearExtension S) →₀ ℤ) :
     hocolimFlagSum E I p n q h f =
       (eqToHom (congrArg (fun J ↦ E.obj (op J)) hI)).f q ≫ ((E.obj (op I')).XIsoOfEq hq).hom ≫
-        hocolimFlagSum E I' p n q' h' f := by
-  subst hI hq
+        hocolimFlagSum E I' p' n q' h' f := by
+  subst hI hp hq
   simp
 
 end FlagSum
@@ -83,6 +84,36 @@ variable {R : Type v} [CommRing R] {S T U : Type v} [PartialOrder S] [PartialOrd
 variable (A : IntervalDiagram S (CochainComplex (ModuleCat.{v} R) ℤ))
   (B : IntervalDiagram T (CochainComplex (ModuleCat.{v} R) ℤ))
   (C : IntervalDiagram U (CochainComplex (ModuleCat.{v} R) ℤ))
+
+/-- The inclusions of the summand `(X^a ⊗ Y^b) ⊗ Z^c` into `(X ⊗ Y) ⊗ Z` and of
+`X^a ⊗ (Y^b ⊗ Z^c)` into `X ⊗ (Y ⊗ Z)` commute with the associators, also after replacing the
+complexes `X ⊗ Y`, `(X ⊗ Y) ⊗ Z`, `Y ⊗ Z` and `X ⊗ (Y ⊗ Z)` by equal ones. -/
+private lemma ιTensorObj_eqToHom_associator
+    {X Y Z XY XYZ YZ W W' : CochainComplex (ModuleCat.{v} R) ℤ} (h₁ : X ⊗ Y = XY)
+    (h₂ : XY ⊗ Z = XYZ) (h₃ : Y ⊗ Z = YZ) (h₄ : X ⊗ YZ = W') (h₅ : XYZ = (X ⊗ Y) ⊗ Z)
+    (h₆ : X ⊗ (Y ⊗ Z) = W) (h₇ : W = W') (a b c : ℤ) :
+    (HomologicalComplex.ιTensorObj X Y a b (a + b) rfl ▷ Z.X c) ≫
+        ((eqToHom h₁).f (a + b) ▷ Z.X c) ≫
+          HomologicalComplex.ιTensorObj XY Z (a + b) c (a + b + c) rfl ≫
+            (eqToHom h₂).f (a + b + c) ≫
+              (eqToHom h₅ ≫ (α_ X Y Z).hom ≫ eqToHom h₆).f (a + b + c) ≫
+                (eqToHom h₇).f (a + b + c) ≫ (W'.XIsoOfEq (add_assoc a b c)).hom =
+      (α_ (X.X a) (Y.X b) (Z.X c)).hom ≫
+        (X.X a ◁ HomologicalComplex.ιTensorObj Y Z b c (b + c) rfl) ≫
+          (X.X a ◁ (eqToHom h₃).f (b + c)) ≫
+            HomologicalComplex.ιTensorObj X YZ a (b + c) (a + (b + c)) rfl ≫
+              (eqToHom h₄).f (a + (b + c)) := by
+  subst h₂ h₁ h₇ h₃ h₄
+  simp only [eqToHom_refl, HomologicalComplex.id_f, MonoidalCategory.id_whiskerRight]
+  -- The identities are those of the terms of `X ⊗ Y` and `Y ⊗ Z` written through the monoidal
+  -- structure, while the inclusions land in `HomologicalComplex.tensorObj`, which is the same
+  -- complex by definition, so `simp` does not cancel them.
+  repeat erw [Category.id_comp]
+  erw [Category.comp_id]
+  rw [HomologicalComplex.ι_ι_associator_hom_assoc X Y Z a b c (a + b) (b + c) (a + b + c) rfl rfl
+    rfl (add_assoc a b c).symm]
+  erw [HomologicalComplex.ιTensorObj_comp_XIsoOfEq_hom, MonoidalCategory.whiskerLeft_id,
+    Category.id_comp, Category.comp_id]
 
 theorem hocolimTensor_assoc :
     (hocolimTensor A B ▷ hocolim C) ≫ hocolimTensor (tensor A B) C ≫
@@ -125,7 +156,40 @@ theorem hocolimTensor_assoc :
     ring
   rw [hs, hocolimFlagSum_hocolimMap_f_assoc, hocolimReindexIso_hom, hocolimFlagSum_hocolimReindex_f]
   congr 1
-  done
+  have hI : (prodEquiv.symm (prodEquiv.symm (flagInterval hσ', flagInterval hτ'),
+      flagInterval hυ')).map (OrderIso.prodAssoc S T U).toOrderHom =
+        prodEquiv.symm (flagInterval hσ', prodEquiv.symm (flagInterval hτ', flagInterval hυ')) :=
+    prodEquiv.injective (by simp [prodEquiv_map_prodAssoc])
+  have hg : Finsupp.mapDomain (Finset.map (flagEmbedding (OrderIso.prodAssoc S T U).toOrderHom
+      fun _ _ h ↦ (OrderIso.prodAssoc S T U).le_iff_le.1 h))
+        ((staircaseSum σ τ).sum fun ρ k ↦ k • staircaseSum ρ υ) =
+      (staircaseSum τ υ).sum fun ρ k ↦ k • staircaseSum σ ρ := by
+    rw [← staircaseSum_assoc hσ' hτ' hυ', Finsupp.domCongr_apply,
+      Finsupp.equivMapDomain_eq_mapDomain]
+    congr 1
+    ext s : 1
+    rw [Equiv.finsetCongr_apply]
+    refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
+    simp [flagEmbedding_apply]
+  rw [hg, hocolimFlagSum_congr _ hI (add_assoc p q r) n (add_assoc a b c) _
+    (by push_cast; omega)]
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc]
+  have hφ : (tensorAssocIso A B C).hom.app (op (prodEquiv.symm (prodEquiv.symm
+      (flagInterval hσ', flagInterval hτ'), flagInterval hυ'))) =
+      eqToHom (by rw [tensor_obj_prodEquiv_symm, tensor_obj_prodEquiv_symm]) ≫
+        (α_ (A.obj (op (flagInterval hσ'))) (B.obj (op (flagInterval hτ')))
+          (C.obj (op (flagInterval hυ')))).hom ≫
+        eqToHom (by
+          dsimp only [Functor.comp_obj, Functor.op_obj, Monotone.functor_obj, unop_op]
+          rw [hI, tensor_obj_prodEquiv_symm, tensor_obj_prodEquiv_symm]) := by
+    rw [tensorAssocIso_hom_app]
+    -- The three factors of the interval are those of `σ`, `τ` and `υ` up to unfolding
+    -- `prodEquiv`, so both identifications are identities by definition.
+    exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+  rw [hφ]
+  exact ιTensorObj_eqToHom_associator _ _ _ _ _ _ _ a b c
 
 end Assoc
 
