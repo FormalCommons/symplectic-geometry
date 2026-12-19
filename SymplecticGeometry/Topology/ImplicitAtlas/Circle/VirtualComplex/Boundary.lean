@@ -500,12 +500,7 @@ theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArr
       𝒮.deformationBoundaryCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J)
         hJB := by
   ext Y p
-  simp only [NatTrans.comp_app, Functor.map_comp, TopPair.Hom.fst_comp, TopCat.hom_comp,
-    ContinuousMap.comp_apply, forget_map_deformationBoundaryCirclePairArrow_app_fst_apply',
-    Homeomorph.apply_symm_apply, EmbeddingLike.apply_eq_iff_eq]
-  exact ContinuousMap.congr_fun
-    (ImplicitAtlasWithBoundary.deformationBoundaryMap_comp_deformationBoundaryMap hII' hI'J' hJ'J
-      hI'I'' hI''J'' hJ''J' hJB) _
+  simp [← ContinuousMap.comp_apply]
 
 /-- **The comparison of the boundary circle pairs commutes with their inclusion**: on the physical
 boundary of `D_(I,J,B)`, the comparison of deformation circle pairs is the comparison of the

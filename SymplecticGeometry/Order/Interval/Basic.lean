@@ -13,7 +13,8 @@ public import Mathlib.Order.Interval.Basic
 A nonempty interval `[(a, b), (a', b')]` of a product `α × β` is the same as a pair of nonempty
 intervals `[a, a']` of `α` and `[b, b']` of `β`, and inclusion of intervals of the product is
 inclusion in both factors. This file records this as an order isomorphism, and that the
-pushforward `NonemptyInterval.map` of a monotone map is monotone.
+pushforward `NonemptyInterval.map` of a monotone map is monotone, and reflects inclusion when the
+map reflects the order.
 
 For a family `U : S → α` in a meet-semilattice, indexed by a partial order, with
 `U s ⊓ U u ≤ U t` whenever `s ≤ t ≤ u`, it also shows that the meet `U I.fst ⊓ U I.snd` over the
@@ -27,7 +28,8 @@ endpoints of a nonempty interval `I` is antitone in `I`.
 ## Main results
 
 * `NonemptyInterval.monotone_map`: the pushforward of intervals along a monotone map is monotone
-  for inclusion.
+  for inclusion; `NonemptyInterval.map_le_map_iff`: if the map reflects the order, so does the
+  pushforward.
 * `NonemptyInterval.prodEquiv_map_prodAssoc`: `NonemptyInterval.prodEquiv` is compatible with
   `OrderIso.prodAssoc`; `prodEquiv_map_prodAssoc_fst`, `prodEquiv_map_prodAssoc_snd_fst` and
   `prodEquiv_map_prodAssoc_snd_snd` state this factor by factor.
@@ -95,6 +97,12 @@ variable [Preorder α] [Preorder β] [Preorder γ]
 /-- The pushforward of nonempty intervals along a monotone map preserves inclusion. -/
 theorem monotone_map (f : α →o β) : Monotone (map f) := fun _ _ h ↦
   le_def.2 ⟨f.mono (le_def.1 h).1, f.mono (le_def.1 h).2⟩
+
+/-- The pushforward of nonempty intervals along a monotone map that reflects the order preserves
+and reflects inclusion. -/
+theorem map_le_map_iff (f : α →o β) (hf : ∀ ⦃a b⦄, f a ≤ f b → a ≤ b)
+    {I J : NonemptyInterval α} : I.map f ≤ J.map f ↔ I ≤ J :=
+  ⟨fun h ↦ le_def.2 ⟨hf (le_def.1 h).1, hf (le_def.1 h).2⟩, fun h ↦ monotone_map f h⟩
 
 /-- The first component of `NonemptyInterval.prodEquiv` is the pushforward along the first
 projection. -/

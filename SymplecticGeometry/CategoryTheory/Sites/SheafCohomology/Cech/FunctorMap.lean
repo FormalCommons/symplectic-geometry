@@ -27,6 +27,10 @@ transformation `F ⋙ G ⟶ H`, such as extension from `ℕ` to `ℤ` followed b
 (`TauCeti.CategoryTheory.cechComplexFunctorMap_app_f_comp_map_whiskerLeft`). The first two are
 checked on the factors of the products, through
 `TauCeti.CategoryTheory.cechComplexFunctorMap_app_f_π` and `CategoryTheory.Limits.Pi.hom_ext`.
+
+On the factors of the products, the inverse of the coefficient isomorphism
+`TauCeti.CategoryTheory.cechComplexFunctorMapIso`, followed by `F` applied to a projection, is
+the projection (`TauCeti.CategoryTheory.cechComplexFunctorMapIso_inv_app_f_comp_map_π`).
 -/
 
 public section
@@ -85,6 +89,25 @@ theorem cechComplexFunctorMap_app_f_comp_map_whiskerLeft (F : A ⥤ B) (G : B �
         ((cechComplexFunctor U).map (Functor.whiskerLeft P τ)).f n =
       τ.app (((cechComplexFunctor U).obj P).X n) ≫ ((cechComplexFunctorMap U H).app P).f n := by
   rw [← cechComplexFunctorMap_comp_app_f_assoc, cechComplexFunctorMap_app_f_naturality]
+
+/-- The inverse of the Čech coefficient isomorphism on the factors: the inverse comparison from
+`Č(U, P ⋙ F)` to `F` applied to `Č(U, P)`, followed by `F` applied to the projection to the
+factor of a tuple `a`, is the projection of `Č(U, P ⋙ F)` to that factor. -/
+@[reassoc]
+theorem cechComplexFunctorMapIso_inv_app_f_comp_map_π (F : A ⥤ B) [F.Additive]
+    [∀ n : ℕ, PreservesLimitsOfShape (Discrete (Fin (n + 1) → ι)) F] (P : Cᵒᵖ ⥤ A) (n : ℕ)
+    (a : Fin (n + 1) → ι) :
+    ((cechComplexFunctorMapIso U F).inv.app P).f n ≫
+        F.map (Pi.π (fun a : Fin (n + 1) → ι ↦ P.obj (op (∏ᶜ fun j ↦ U (a j)))) a) =
+      Pi.π _ a := by
+  have h : ((cechComplexFunctorMapIso U F).inv.app P).f n ≫
+      ((cechComplexFunctorMap U F).app P).f n = 𝟙 _ := by
+    rw [← cechComplexFunctorMapIso_hom, ← HomologicalComplex.comp_f, ← NatTrans.comp_app,
+      Iso.inv_hom_id, NatTrans.id_app, HomologicalComplex.id_f]
+  -- the projections of the Čech terms agree with `Pi.π` only up to unfolding, so the steps are
+  -- composed as terms
+  exact (_ ≫= (cechComplexFunctorMap_app_f_π U F P n a).symm).trans
+    ((Category.assoc _ _ _).symm.trans ((h =≫ _).trans (Category.id_comp _)))
 
 end TauCeti.CategoryTheory
 

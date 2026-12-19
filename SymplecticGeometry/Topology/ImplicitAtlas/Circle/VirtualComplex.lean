@@ -506,11 +506,9 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' :
 
 @[simp]
 theorem deformationCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    𝒮.deformationCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (𝒮.forget_map_deformationCirclePairArrow_app hK subset_rfl hIJ subset_rfl hJB Y).trans <|
-      (NatTrans.congr_app (Core.deformationPairArrow_self (𝒜 := 𝒜.toCore) hIJ hJB K) Y).trans
-        (CirclePair.forget.map_id (𝒮.deformationCirclePair hK I hJB)).symm
+    𝒮.deformationCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
+  ext Y p
+  simp [Core.deformationMap_self]
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆ I')
@@ -518,16 +516,9 @@ theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆
     (hJ''J' : J'' ⊆ J') (hJB : J ⊆ B) :
     𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
         𝒮.deformationCirclePairArrow hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
-      𝒮.deformationCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (CirclePair.forget.map_comp _ _).trans <|
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairArrow_app hK hII' hI'J' hJ'J hJB Y)
-        (𝒮.forget_map_deformationCirclePairArrow_app hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB)
-          Y)).trans <|
-      (NatTrans.congr_app (Core.deformationPairArrow_comp_deformationPairArrow (𝒜 := 𝒜.toCore)
-        hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB K) Y).trans
-      (𝒮.forget_map_deformationCirclePairArrow_app hK (hII'.trans hI'I'') hI''J''
-        (hJ''J'.trans hJ'J) hJB Y).symm
+      𝒮.deformationCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB := by
+  ext Y p
+  simp [Core.deformationMap_deformationMap]
 
 end PairLaws
 

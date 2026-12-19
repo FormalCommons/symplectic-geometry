@@ -40,6 +40,9 @@ differential of `E[I]` (`TauCeti.IntervalDiagram.hocolimFlagSum_d`), by
 * `TauCeti.IntervalDiagram.map_f_hocolimFlagSum`: precomposition with the arrow `E[J] ⟶ E[I]` of
   `E`, for `I ≤ J`, turns `hocolimFlagSum E I` into `hocolimFlagSum E J` on functions such that
   each flag with `p + 1` vertices in their support has its interval in `I`.
+* `TauCeti.IntervalDiagram.hocolimFlagSum_hocolimMap_f`: a map `α : E ⟶ E'` of interval diagrams
+  commutes with `hocolimFlagSum`, through its component at `I` and the induced map
+  `TauCeti.IntervalDiagram.hocolimMap α` of homotopy colimits.
 * `TauCeti.IntervalDiagram.hocolimFlagSum_d`,
   `TauCeti.IntervalDiagram.hocolimFlagSum_d_of_card_eq_one`: the differential of the homotopy
   colimit after `hocolimFlagSum`, on functions supported on flags with `p + 2` vertices, and with
@@ -128,6 +131,27 @@ lemma map_f_hocolimFlagSum {I J : NonemptyInterval S} (hIJ : I ≤ J) {p : ℕ} 
       ← HomologicalComplex.comp_f_assoc, ← Functor.map_comp, ← op_comp, homOfLE_comp]
   · rw [hocolimFlagSum_single_eq_zero E I (fun hs' hp _ ↦ hflag ⟨hs', hp⟩),
       hocolimFlagSum_single_eq_zero E J (fun hs' hp _ ↦ hflag ⟨hs', hp⟩), comp_zero]
+
+/-- A map of interval diagrams `α : E ⟶ E'` commutes with `hocolimFlagSum`: `hocolimFlagSum E I`
+followed by the map of homotopy colimits induced by `α` is the component of `α` at `I` followed by
+`hocolimFlagSum E' I`. -/
+@[reassoc]
+lemma hocolimFlagSum_hocolimMap_f {E' : IntervalDiagram S (CochainComplex D ℤ)} (α : E ⟶ E')
+    {p : ℕ} (n q : ℤ) (h : n + p = q) (f : Finset (LinearExtension S) →₀ ℤ) :
+    hocolimFlagSum E I p n q h f ≫ (hocolimMap α).f n =
+      (α.app (op I)).f q ≫ hocolimFlagSum E' I p n q h f := by
+  induction f using Finsupp.induction_linear with
+  | zero => simp
+  | add f g hf hg => rw [map_add, map_add, Preadditive.add_comp, hf, hg, Preadditive.comp_add]
+  | single s k =>
+    by_cases hflag : ∃ hs : IsFlag s, #s = p + 1 ∧ flagInterval hs ≤ I
+    · obtain ⟨hs, hp, hsI⟩ := hflag
+      rw [hocolimFlagSum_single E I hs hp hsI, hocolimFlagSum_single E' I hs hp hsI,
+        Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc, hocolimι_hocolimMap,
+        ← HomologicalComplex.comp_f_assoc, ← HomologicalComplex.comp_f_assoc, α.naturality]
+    · rw [hocolimFlagSum_single_eq_zero E I (fun hs hp hsI ↦ hflag ⟨hs, hp, hsI⟩),
+        hocolimFlagSum_single_eq_zero E' I (fun hs hp hsI ↦ hflag ⟨hs, hp, hsI⟩), zero_comp,
+        comp_zero]
 
 /-- The differential of the homotopy colimit after `hocolimFlagSum`, on a function `f` supported
 on flags with `p + 2` vertices whose interval lies in `I`: it is `hocolimFlagSum` of the faces
