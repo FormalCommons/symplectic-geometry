@@ -15,6 +15,7 @@ public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.ShiftSequence
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality
 import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
+import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.Concentrated
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.CohomologyPresheaves
 
@@ -82,8 +83,10 @@ complexes is the step of its private `isZero_cechHypercohomology_obj_of_lt_add`.
 * `homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercohomology_app_comp_hom`
   and `homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercohomology_app`:
   on the classes of a small open cover `U`, the isomorphism and its inverse are induced by the
-  chain map. The proof computes both structure maps through a point-neighbourhood cover refining
-  `U`, as Tau Ceti's `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` is defined.
+  chain map. The proof computes Tau Ceti's `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero`
+  on the classes of `U` by
+  `TauCeti.Topology.toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom`
+  (`SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.Concentrated`).
 
 ## References
 
@@ -129,6 +132,26 @@ private lemma isZero_homology_truncLESequence_X₃ (V : (Opens X)ᵒᵖ) {q : �
     (Q.obj V).isGE_shortComplexTruncLE_X₃ 0
   (CochainComplex.exactAt_of_isGE _ (0 + 1) q (by omega)).isZero_homology
 
+section
+
+variable {Q} {Q' : (Opens X)ᵒᵖ ⥤ CochainComplex (ModuleCat.{u} R) ℤ}
+
+/-- The map `τ^{≤0} Q ⟶ τ^{≤0} Q'` of truncations induced by a morphism `φ : Q ⟶ Q'`: the first
+component of the map of cokernel sequences. -/
+private def truncLEMap (φ : Q ⟶ Q') : (truncLESequence Q).X₁ ⟶ (truncLESequence Q').X₁ :=
+  ((ShortComplex.functorEquivalence _ _).inverse.map
+    (Functor.whiskerRight φ ((ComplexShape.embeddingUpIntLE 0).shortComplexTruncLEFunctor _))).τ₁
+
+/-- The inclusion of the truncations is natural in the presheaf of complexes. -/
+@[reassoc]
+private lemma truncLEMap_comp_truncLEι (φ : Q ⟶ Q') :
+    truncLEMap φ ≫ truncLEι Q' = truncLEι Q ≫ φ := by
+  ext V : 2
+  -- on `V`, `truncLEMap φ` and `truncLEι` are `truncLEMap (φ.app V)` and `ιTruncLE`, by definition
+  exact CochainComplex.ιTruncLE_naturality (φ.app V) 0
+
+end
+
 variable [∀ V, (Q.obj V).IsStrictlyGE 0]
 
 /-- The truncations `τ^{≤0} Q(V)` are concentrated in degree `0`. -/
@@ -159,10 +182,11 @@ private lemma isZero_cechHypercohomology_truncLESequence_X₃
   exact (hH q (by omega) m).of_iso ((cechCohomology X (ModuleCat.{u} R) m).mapIso (asIso π).symm)
 
 /-- The inclusion of the truncations induces isomorphisms on Čech hypercohomology. -/
-private lemma isIso_cechHypercohomology_map_truncLESequence_f
+private lemma isIso_cechHypercohomology_map_truncLEι
     (hH : ∀ q : ℤ, 0 < q → ∀ m : ℕ, IsZero ((cechCohomology X (ModuleCat.{u} R) m).obj
       (Q ⋙ homologyFunctor _ _ q))) (n : ℤ) :
-    IsIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f) :=
+    IsIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLEι Q)) :=
+  -- `truncLEι Q` is the first map `(truncLESequence Q).f` of the cokernel sequences
   TauCeti.CategoryTheory.isIso_cechHypercohomology_map_f_of_isZero
     PointOpenCover.toFormalCoproduct (fun _ _ h ↦ h)
     (fun _ ↦ TauCeti.CategoryTheory.shortExact_map_cechTotalComplexFunctor _ (truncLESequence Q)
@@ -176,6 +200,19 @@ private def truncLESequenceX₁IsoHomologyZero :
   NatIso.ofComponents (fun V ↦ (Q.obj V).truncLEXIsoHomology 0)
     fun f ↦ CochainComplex.truncLEXIsoHomology_hom_naturality _ (Q.map f) 0
 
+variable {Q} in
+/-- The identification of the degree `0` terms of the truncations with `V ↦ H^0(Q(V))` is
+natural in the presheaf of complexes. -/
+private lemma truncLESequenceX₁IsoHomologyZero_hom_naturality
+    {Q' : (Opens X)ᵒᵖ ⥤ CochainComplex (ModuleCat.{u} R) ℤ} [∀ V, (Q'.obj V).IsStrictlyGE 0]
+    (φ : Q ⟶ Q') :
+    Functor.whiskerRight (truncLEMap φ) (HomologicalComplex.eval _ _ 0) ≫
+        (truncLESequenceX₁IsoHomologyZero Q').hom =
+      (truncLESequenceX₁IsoHomologyZero Q).hom ≫
+        Functor.whiskerRight φ (homologyFunctor _ _ 0) := by
+  ext V : 2
+  exact CochainComplex.truncLEXIsoHomology_hom_naturality _ (φ.app V) 0
+
 /-- **Čech hypercohomology of a complex with Čech-acyclic higher cohomology.** Let `Q` be a
 presheaf of complexes of modules on `X` whose values vanish in negative degrees, and whose
 cohomology presheaves `V ↦ H^q(Q(V))` in positive degrees have zero Čech cohomology in every
@@ -186,8 +223,8 @@ def cechHypercohomologyIsoCechCohomologyHomologyZero
       (Q ⋙ homologyFunctor _ _ q))) (n : ℕ) :
     (cechHypercohomology X (ModuleCat.{u} R) n).obj Q ≅
       (cechCohomology X (ModuleCat.{u} R) n).obj (Q ⋙ homologyFunctor _ _ 0) :=
-  have := isIso_cechHypercohomology_map_truncLESequence_f Q hH n
-  (asIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)).symm ≪≫
+  have := isIso_cechHypercohomology_map_truncLEι Q hH n
+  (asIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLEι Q))).symm ≪≫
     TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero _ _ (truncLESequence Q).X₁ 0
       (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq) n n (zero_add _) ≪≫
     (cechCohomology X (ModuleCat.{u} R) n).mapIso (truncLESequenceX₁IsoHomologyZero Q)
@@ -196,6 +233,7 @@ def cechHypercohomologyIsoCechCohomologyHomologyZero
 `cechHypercohomologyIsoCechCohomologyHomologyZero`, is Tau Ceti's
 `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` for the truncations, followed by the
 identification of their degree `0` terms with `V ↦ H^0(Q(V))`. -/
+@[reassoc]
 private lemma map_truncLEι_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom
     (hH : ∀ q : ℤ, 0 < q → ∀ m : ℕ, IsZero ((cechCohomology X (ModuleCat.{u} R) m).obj
       (Q ⋙ homologyFunctor _ _ q))) (n : ℕ) :
@@ -204,10 +242,9 @@ private lemma map_truncLEι_comp_cechHypercohomologyIsoCechCohomologyHomologyZer
       (TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero _ _ (truncLESequence Q).X₁ 0
           (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq) n n (zero_add _)).hom ≫
         (cechCohomology X (ModuleCat.{u} R) n).map (truncLESequenceX₁IsoHomologyZero Q).hom := by
-  have := isIso_cechHypercohomology_map_truncLESequence_f Q hH n
-  -- the definition of the isomorphism uses `(truncLESequence Q).f`, which is `truncLEι Q`
-  exact Iso.hom_inv_id_assoc
-    (asIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)) _
+  have := isIso_cechHypercohomology_map_truncLEι Q hH n
+  rw [cechHypercohomologyIsoCechCohomologyHomologyZero, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    asIso_inv, IsIso.hom_inv_id_assoc, Functor.mapIso_hom]
 
 /-- The isomorphism `cechHypercohomologyIsoCechCohomologyHomologyZero` is natural in the presheaf
 of complexes. -/
@@ -224,32 +261,13 @@ lemma cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
       (cechHypercohomologyIsoCechCohomologyHomologyZero Q hH n).hom ≫
         (cechCohomology X (ModuleCat.{u} R) n).map
           (Functor.whiskerRight φ (homologyFunctor _ _ 0)) := by
-  -- the map of cokernel sequences induced by `φ`
-  let ψ : truncLESequence Q ⟶ truncLESequence Q' :=
-    (ShortComplex.functorEquivalence _ _).inverse.map
-      (Functor.whiskerRight φ ((ComplexShape.embeddingUpIntLE 0).shortComplexTruncLEFunctor _))
-  have hi := isIso_cechHypercohomology_map_truncLESequence_f Q hH n
-  have hi' := isIso_cechHypercohomology_map_truncLESequence_f Q' hH' n
-  have key : (cechHypercohomology X (ModuleCat.{u} R) n).map ψ.τ₂ ≫
-      (@asIso _ _ _ _
-        ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q').f) hi').inv =
-      (@asIso _ _ _ _ ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)
-        hi).inv ≫
-        (cechHypercohomology X (ModuleCat.{u} R) n).map ψ.τ₁ := by
-    rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq, asIso_hom, asIso_hom,
-      ← Functor.map_comp, ← Functor.map_comp, ψ.comm₁₂]
-  simp only [cechHypercohomologyIsoCechCohomologyHomologyZero]
-  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.trans_hom,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  simp only [Category.assoc]
-  erw [reassoc_of% key]
-  erw [TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero_hom_naturality_assoc]
-  rotate_left
-  · exact fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  congr 3
-  ext V : 2
-  exact CochainComplex.truncLEXIsoHomology_hom_naturality _ (φ.app V) 0
+  have := isIso_cechHypercohomology_map_truncLEι Q hH n
+  rw [← cancel_epi ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLEι Q)),
+    ← Functor.map_comp_assoc, ← truncLEMap_comp_truncLEι, Functor.map_comp_assoc,
+    map_truncLEι_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom,
+    map_truncLEι_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom_assoc,
+    TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero_hom_naturality_assoc,
+    ← Functor.map_comp, ← Functor.map_comp, truncLESequenceX₁IsoHomologyZero_hom_naturality]
 
 /-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` of the degree `0` cohomology, which is the kernel of the
 first differential since `Q(V)` vanishes in negative degrees, as a morphism of presheaves. On an
@@ -366,25 +384,11 @@ lemma homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercoho
       (((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extendHomologyIso
           ComplexShape.embeddingUpNat (j := n) rfl).hom ≫
         (toCechCohomology (ModuleCat.{u} R) n U hU).app (Q ⋙ homologyFunctor _ _ 0) := by
-  obtain ⟨V, ⟨φ⟩⟩ := PointOpenCover.exists_refinement U hU
   have hP₁ : ∀ V q, q ≠ 0 → IsZero ((((truncLESequence Q).X₁).obj V).X q) :=
     fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq
   -- the inclusion of the truncations commutes with `toCechHypercohomology`
   have h₂ := (toCechHypercohomology (ModuleCat.{u} R) n U hU).naturality (truncLEι Q)
   simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map] at h₂
-  have h₃ := homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app (ModuleCat.{u} R) n φ
-    hU V.isOpenCover (truncLESequence Q).X₁
-  rw [toCechHypercohomology_opens] at h₃
-  have h₄ := TauCeti.CategoryTheory.cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom
-    PointOpenCover.toFormalCoproduct (fun _ _ h ↦ h) (truncLESequence Q).X₁ 0 hP₁ n n
-    (zero_add _) V
-  rw [← toCechCohomology_opens] at h₄
-  have h₅ := (HomologicalComplex.homologyFunctor _ _ (n : ℤ)).congr_map
-    (TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom
-      V.toFormalCoproduct.obj (truncLESequence Q).X₁ 0 hP₁ φ)
-  simp only [HomologicalComplex.homologyFunctor_map, HomologicalComplex.homologyMap_comp] at h₅
-  have h₆ := homologyMap_cechComplexMap_comp_toCechCohomology_app (ModuleCat.{u} R) n φ hU
-    V.isOpenCover ((truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0)
   have h₇ : ∀ {Z} (g : _ ⟶ Z), HomologicalComplex.homologyMap
       (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0 hP₁).inv n ≫
       HomologicalComplex.homologyMap
@@ -397,11 +401,9 @@ lemma homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercoho
   rw [cechComplexHomologyZeroToCechTotalComplex_def]
   simp only [HomologicalComplex.homologyMap_comp, Category.assoc]
   rw [reassoc_of% h₂, map_truncLEι_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom Q hH n,
-    ← reassoc_of% h₃, reassoc_of% h₄, reassoc_of% h₅, h₇,
-    CochainComplex.homologyMap_shift_comp_homologyFunctor_shiftIso_hom_app_assoc,
+    toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom_assoc, h₇,
     CochainComplex.homologyMap_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app_assoc,
     HomologicalComplex.extendHomologyIso_hom_naturality_assoc,
-    HomologicalComplex.extendHomologyIso_hom_naturality_assoc, reassoc_of% h₆,
     ← NatTrans.naturality, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
     ← HomologicalComplex.homologyMap_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id, HomologicalComplex.homologyMap_id, Category.id_comp]
