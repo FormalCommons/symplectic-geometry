@@ -20,6 +20,10 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.restrict_map_val`: relabeling a precomplex on a set `S` into the
   ambient type and restricting back to `S` gives it back; Tau Ceti's
   `PreAbstractSimplicialComplex.map_val_restrict` is the other composite.
+* `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` as a simplicial map from
+  `addSingletons ι K` to `addSingletons κ (K.map f)`.
+* `PreAbstractSimplicialComplex.addSingletonsCellMap`: for injective `f`, its injective map on
+  cells, which is onto in positive degree.
 -/
 
 public section
@@ -40,6 +44,78 @@ theorem mem_addSingletons (K : PreAbstractSimplicialComplex ι) {t : Finset ι} 
 theorem restrict_map_val [DecidableEq ι] {S : Set ι} (L : PreAbstractSimplicialComplex S) :
     (L.map Subtype.val).restrict S = L :=
   SetLike.ext fun σ => by rw [mem_restrict_iff, image_mem_map_iff Subtype.val_injective]
+
+section AddSingletonsMap
+
+variable {κ : Type*} [DecidableEq κ]
+
+/-- The image of `addSingletons ι K` under a vertex map `f` lies in
+`addSingletons κ (K.map f)`. -/
+theorem map_addSingletons_le (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+    (addSingletons ι K).toPreAbstractSimplicialComplex.map f ≤
+      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  rcases (mem_addSingletons K).mp hσ with h | ⟨v, rfl⟩
+  · exact (mem_addSingletons _).mpr (Or.inl ⟨σ, h, rfl⟩)
+  · exact (mem_addSingletons _).mpr (Or.inr ⟨f v, Finset.image_singleton f v⟩)
+
+/-- A vertex map `f`, as a simplicial map from `addSingletons ι K` to
+`addSingletons κ (K.map f)`. -/
+def addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+    SimplicialMap (addSingletons ι K).toPreAbstractSimplicialComplex
+      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex :=
+  SimplicialMap.ofMapLE f (map_addSingletons_le K f)
+
+@[simp]
+theorem coe_addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+    ⇑(addSingletonsMap K f) = f :=
+  SimplicialMap.coe_ofMapLE f _
+
+open AbstractSimplicialComplex
+
+variable {K : PreAbstractSimplicialComplex ι} {f : ι → κ}
+
+/-- The image of an `m`-cell of `addSingletons ι K` under an injective vertex map `f`, as an
+`m`-cell of `addSingletons κ (K.map f)`. -/
+def addSingletonsCellMap (hf : Function.Injective f) (m : ℕ) :
+    RealizationCell (addSingletons ι K) m → RealizationCell (addSingletons κ (K.map f)) m :=
+  fun c => c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injOn)
+
+theorem addSingletonsCellMap_apply (hf : Function.Injective f) (m : ℕ)
+    (c : RealizationCell (addSingletons ι K) m) :
+    addSingletonsCellMap hf m c =
+      c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injOn) :=
+  (rfl)
+
+/-- The vertices of the image cell are the images of the vertices of the cell. -/
+@[simp]
+theorem val_val_addSingletonsCellMap (hf : Function.Injective f) (m : ℕ)
+    (c : RealizationCell (addSingletons ι K) m) :
+    (addSingletonsCellMap hf m c).val.val = c.val.val.image f := by
+  rw [addSingletonsCellMap_apply, RealizationCell.map_face,
+    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply,
+    coe_addSingletonsMap]
+
+theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
+    Function.Injective (addSingletonsCellMap (K := K) hf m) := fun c d h =>
+  RealizationCell.ext (Finset.image_injective hf (by
+    rw [← val_val_addSingletonsCellMap hf, ← val_val_addSingletonsCellMap hf, h]))
+
+/-- In positive degree, every cell of `addSingletons κ (K.map f)` is the image of a cell of
+`addSingletons ι K`: the singletons that `addSingletons` adds are `0`-cells. -/
+theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
+    Function.Surjective (addSingletonsCellMap (K := K) hf (n + 1)) := by
+  intro d
+  rcases (mem_addSingletons _).mp d.val.property with h | ⟨v, hv⟩
+  · obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp h
+    refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
+    · rw [← Finset.card_image_of_injective σ hf, he, d.property]
+    · rw [val_val_addSingletonsCellMap, he]
+  · have := d.property
+    rw [hv, Finset.card_singleton] at this
+    omega
+
+end AddSingletonsMap
 
 end PreAbstractSimplicialComplex
 

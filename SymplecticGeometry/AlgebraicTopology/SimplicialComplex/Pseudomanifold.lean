@@ -10,8 +10,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Pseudomanifold conditions on simplicial complexes
@@ -60,11 +59,11 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_map`,
   `PreAbstractSimplicialComplex.isPseudomanifold_map_iff`: an injective relabeling carries the
   boundary subcomplex to the boundary subcomplex, and a strictly monotone one keeps and reflects
-  the pseudomanifold conditions. The orientation condition is moved along Tau Ceti's
-  `TauCeti.OrderedSimplicialChain.map`, which commutes with the boundary.
-  The step that writes this chain map as `Finsupp.lmapDomain` of the map on cells follows
-  Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, which does the same
-  for the inclusion of a subcomplex.
+  the pseudomanifold conditions.
+* `PreAbstractSimplicialComplex.isCoherentOrientation_map_iff`: a coherent orientation moves
+  along a strictly monotone relabeling by Tau Ceti's `TauCeti.OrderedSimplicialChain.map` of
+  `PreAbstractSimplicialComplex.addSingletonsMap`, which commutes with the boundary and sends
+  each cell to its image cell (`PreAbstractSimplicialComplex.map_addSingletonsMap`).
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
@@ -350,89 +349,39 @@ open AbstractSimplicialComplex
 
 variable {K k} {κ : Type*} [LinearOrder κ] {f : ι → κ}
 
-/-- A vertex map `f`, as a simplicial map from the complex that carries the ordered chains of `K`
-to the one that carries those of `K.map f`. -/
-private def addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
-    SimplicialMap (addSingletons ι K).toPreAbstractSimplicialComplex
-      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex where
-  toFun := f
-  map_face' σ hσ := by
-    rcases (mem_addSingletons K).mp hσ with h | ⟨v, rfl⟩
-    · exact (mem_addSingletons _).mpr (Or.inl (mem_map_iff.mpr ⟨σ, h, rfl⟩))
-    · exact (mem_addSingletons _).mpr (Or.inr ⟨f v, Finset.image_singleton f v⟩)
-
-omit [LinearOrder ι] in
-private theorem coe_addSingletonsMap : ⇑(addSingletonsMap K f) = f := (rfl)
-
-/-- The image of a cell under a strictly monotone vertex map. -/
-private abbrev cellMap (hf : StrictMono f) (m : ℕ) (c : RealizationCell (addSingletons ι K) m) :
-    RealizationCell (addSingletons κ (K.map f)) m :=
-  c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injective.injOn)
-
-private theorem val_cellMap (hf : StrictMono f) (m : ℕ)
-    (c : RealizationCell (addSingletons ι K) m) :
-    (cellMap hf m c).val.val = c.val.val.image f := by
-  rw [RealizationCell.map_face,
-    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply,
-    coe_addSingletonsMap]
-
-private theorem cellMap_injective (hf : StrictMono f) (m : ℕ) :
-    Function.Injective (cellMap (K := K) hf m) := fun c d h =>
-  RealizationCell.ext (Finset.image_injective hf.injective (by
-    rw [← val_cellMap hf, ← val_cellMap hf, h]))
-
-/-- In positive degree, every cell of `K.map f` is the image of a cell of `K`. -/
-private theorem cellMap_surjective (hf : StrictMono f) (n : ℕ) :
-    Function.Surjective (cellMap (K := K) hf (n + 1)) := by
-  intro d
-  rcases (mem_addSingletons _).mp d.val.property with h | ⟨v, hv⟩
-  · obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp h
-    refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
-    · rw [← Finset.card_image_of_injective σ hf.injective, he, d.property]
-    · rw [val_cellMap, he]
-  · have := d.property
-    rw [hv, Finset.card_singleton] at this
-    omega
-
-/-- The chain map of `addSingletonsMap K f` moves each cell to its image cell. -/
-private theorem map_addSingletonsMap (hf : StrictMono f) (m : ℕ) :
-    OrderedSimplicialChain.map ℤ (addSingletonsMap K f) m =
-      Finsupp.lmapDomain ℤ ℤ (cellMap hf m) := by
-  refine Finsupp.lhom_ext' fun c => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Finsupp.lmapDomain_apply,
-    Finsupp.mapDomain_single]
-  refine OrderedSimplicialChain.map_single_of_strictMonoOn _ c ?_ 1
-  rw [coe_addSingletonsMap]
-  exact hf.strictMonoOn _
-
-private theorem isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ)
+/-- A strictly monotone relabeling moves a chain `c` of `K` to a coherent orientation of
+`K.map f` exactly when `c` is a coherent orientation of `K`. -/
+theorem isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ)
     (c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) :
     (K.map f).IsCoherentOrientation n
         (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c) ↔
       K.IsCoherentOrientation n c := by
+  have hinj := addSingletonsCellMap_injective (K := K) hf.injective
   rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
-    OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply, map_addSingletonsMap hf,
-    map_addSingletonsMap hf, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
-    Finsupp.mapDomain_support_of_injective (cellMap_injective hf n)]
+    OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply, map_addSingletonsMap ℤ hf,
+    map_addSingletonsMap ℤ hf, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
+    Finsupp.mapDomain_support_of_injective (hinj n)]
   refine and_congr ⟨fun h σ => ?_, fun h d => ?_⟩ ?_
-  · simpa only [Finsupp.mapDomain_apply_of_injective (cellMap_injective hf _)] using
-      h (cellMap hf _ σ)
-  · obtain ⟨σ, rfl⟩ := cellMap_surjective hf n d
-    rw [Finsupp.mapDomain_apply_of_injective (cellMap_injective hf _)]
+  · simpa only [Finsupp.mapDomain_apply_of_injective (hinj _)] using
+      h (addSingletonsCellMap hf.injective _ σ)
+  · obtain ⟨σ, rfl⟩ := addSingletonsCellMap_surjective hf.injective n d
+    rw [Finsupp.mapDomain_apply_of_injective (hinj _)]
     exact h σ
   · simp only [Finset.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
     refine forall₂_congr fun τ _ => ?_
-    rw [val_cellMap, pseudomanifoldBoundary_map hf.injective, image_mem_map_iff hf.injective]
+    rw [val_val_addSingletonsCellMap, pseudomanifoldBoundary_map hf.injective,
+      image_mem_map_iff hf.injective]
 
 /-- A strictly monotone relabeling has a coherent orientation exactly when the complex has one. -/
 theorem exists_isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ) :
     (∃ c, (K.map f).IsCoherentOrientation n c) ↔ ∃ c, K.IsCoherentOrientation n c := by
   refine ⟨fun ⟨c', h⟩ => ?_, fun ⟨c, h⟩ => ⟨_, (isCoherentOrientation_map_iff hf n c).mpr h⟩⟩
-  refine ⟨Finsupp.comapDomain (cellMap hf (n + 1)) c' (cellMap_injective hf _).injOn,
+  refine ⟨Finsupp.comapDomain (addSingletonsCellMap hf.injective (n + 1)) c'
+      (addSingletonsCellMap_injective hf.injective _).injOn,
     (isCoherentOrientation_map_iff hf n _).mp ?_⟩
-  rwa [map_addSingletonsMap hf, Finsupp.lmapDomain_apply,
-    Finsupp.mapDomain_comapDomain _ (cellMap_injective hf _) c'
-      fun d _ => cellMap_surjective hf n d]
+  rwa [map_addSingletonsMap ℤ hf, Finsupp.lmapDomain_apply,
+    Finsupp.mapDomain_comapDomain _ (addSingletonsCellMap_injective hf.injective _) c'
+      fun d _ => addSingletonsCellMap_surjective hf.injective n d]
 
 /-- A strictly monotone relabeling of `K` is a pseudomanifold of dimension `k` exactly when `K`
 is. Its boundary is the relabeled boundary of `K` (`pseudomanifoldBoundary_map`). -/
