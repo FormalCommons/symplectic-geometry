@@ -236,6 +236,23 @@ theorem flagPoint_bubbleMark_none_true :
   rw [marking_point_ofConfig, bubbleMarkConfig_none]
   rfl
 
+/-- The first point of the new node `none` of `C.bubbleMark i` is the mark of `i` of `C`, on the
+image of its component: `flagPoint_bubbleMark_none_false` in the simp normal form that Tau Ceti's
+`flagPoint_false` gives. -/
+@[simp]
+theorem fstPoint_bubbleMark_none :
+    fstPoint (C.bubbleMark i).data none =
+      ⟨.inl (C.marking.point i).1, (C.marking.point i).2⟩ :=
+  (flagPoint_false _ _).symm.trans (flagPoint_bubbleMark_none_false C i)
+
+/-- The second point of the new node `none` of `C.bubbleMark i` is the point `∞` of the new
+component: `flagPoint_bubbleMark_none_true` in the simp normal form that Tau Ceti's
+`flagPoint_true` gives. -/
+@[simp]
+theorem sndPoint_bubbleMark_none :
+    sndPoint (C.bubbleMark i).data none = ⟨.inr default, ∞⟩ :=
+  (flagPoint_true _ _).symm.trans (flagPoint_bubbleMark_none_true C i)
+
 /-! ### The old nodes -/
 
 /-- Each node `f` of `C` is the node `some (.inl f)` of `C.bubbleMark i`, with both its points at
@@ -249,6 +266,24 @@ theorem flagPoint_bubbleMark_some_inl (f : C.Flag) (b : Bool) :
   exact flagPoint_clutch_some_inl (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
     (ofConfig bubbleMarkConfig) f b
 
+/-- The first point of the node `some (.inl f)` of `C.bubbleMark i` is the first point of the node
+`f` of `C`, on the image of its component. -/
+@[simp]
+theorem fstPoint_bubbleMark_some_inl (f : C.Flag) :
+    fstPoint (C.bubbleMark i).data (some (.inl f)) =
+      ⟨.inl (fstPoint C.data f).1, (fstPoint C.data f).2⟩ :=
+  (flagPoint_false _ _).symm.trans <| (flagPoint_bubbleMark_some_inl C i f false).trans <| by
+    rw [flagPoint_false]
+
+/-- The second point of the node `some (.inl f)` of `C.bubbleMark i` is the second point of the
+node `f` of `C`, on the image of its component. -/
+@[simp]
+theorem sndPoint_bubbleMark_some_inl (f : C.Flag) :
+    sndPoint (C.bubbleMark i).data (some (.inl f)) =
+      ⟨.inl (sndPoint C.data f).1, (sndPoint C.data f).2⟩ :=
+  (flagPoint_true _ _).symm.trans <| (flagPoint_bubbleMark_some_inl C i f true).trans <| by
+    rw [flagPoint_true]
+
 /-! ### Stability -/
 
 /-- **Bubbling off a mark keeps stability.** If `C` is stable, so is `C.bubbleMark i`: the
@@ -256,8 +291,7 @@ components of `C` keep their special points, the mark `i` being replaced by the 
 new component has three special points. -/
 theorem IsStable.bubbleMark [Fintype L] {C : TreeCurve L} (hC : C.IsStable) (i : L) :
     (C.bubbleMark i).IsStable := by
-  delta bubbleMark
-  rw [isStable_reindex_equiv_iff]
+  rw [bubbleMark_def, isStable_reindex_equiv_iff]
   refine IsStable.clutch _ _ ((isStable_reindex_equiv_iff C _).2 hC) (isStable_ofConfig _ ?_)
   simp
 
