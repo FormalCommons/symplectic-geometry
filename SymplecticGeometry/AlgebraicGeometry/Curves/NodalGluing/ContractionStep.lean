@@ -28,6 +28,13 @@ many components end. On dual graphs, a step is a stabilization step of Tau Ceti'
 `DualGraph/Contraction.lean`, up to isomorphism, and a curve admits a step exactly when its dual
 graph admits one.
 
+Steps can be carried along isomorphisms of curves whose components are connected. An isomorphism
+restricts to the components other than a given one, and carries a tail or a bridge, its attaching
+points and the marks on it to a tail or a bridge of the image, with the same genus, by
+`Iso.componentDiffeomorph`. This is the curve version of Tau Ceti's
+`TauCeti.DualGraph.LabelledStabilizationStep.exists_iso`, whose case split on tails and bridges the
+proof follows.
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail`: the curve with a tail contracted, on
@@ -39,6 +46,10 @@ graph admits one.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep C C'`: the curve `C'` is obtained from
   `C` by contracting a genus-zero tail carrying at most one mark, or a genus-zero bridge carrying
   no mark.
+* `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
+  other than `v`, between the data `FlagPairData.deleteComponent`.
+* `TauCeti.NodalGluing.Iso.contractBridge`: the restriction of an isomorphism to the curves with a
+  bridge and its image contracted, between the data `FlagPairData.contractBridge`.
 
 ## Main results
 
@@ -56,6 +67,11 @@ graph admits one.
   bridges of the dual graph into tails and bridges of the curve is
   `TauCeti.NodalGluing.isRationalTail_dualGraph_iff` and
   `TauCeti.NodalGluing.isRationalBridge_dualGraph_iff`.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_iso`: if `C` has a step to `C'`
+  and `e : C ⟶ D` is an arrow of the groupoid `unorderedAuxiliaryIsomorphismGroupoid` between
+  curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
+  `C' ⟶ D'`. Hence isomorphic curves admit steps together
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`).
 
 ## References
 
@@ -389,7 +405,7 @@ components other than `j`. -/
 theorem symm_vertexEquiv_ne (e : Iso I n d d') {v : ι} (j : {j // j ≠ e.vertexEquiv v}) :
     e.symm.vertexEquiv j ≠ v := by
   rw [vertexEquiv_symm, Ne, Equiv.symm_apply_eq]
-  exact j.2
+  exact j.property
 
 /-- **The restriction of an isomorphism to the other components.** An isomorphism `e` carries the
 components other than `v` onto the components other than `e.vertexEquiv v`, and restricts to an
@@ -397,21 +413,23 @@ isomorphism of the curves with these components deleted, `FlagPairData.deleteCom
 def deleteComponent (e : Iso I n d d') (v : ι) :
     Iso I n (d.deleteComponent v) (d'.deleteComponent (e.vertexEquiv v)) where
   toDiffeomorph :=
-    { toFun := Sigma.map (fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩)
+    { toFun := Sigma.map (fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩)
         fun i ↦ e.componentDiffeomorph i
       invFun := Sigma.map (fun j ↦ ⟨e.symm.vertexEquiv j, e.symm_vertexEquiv_ne j⟩)
         fun j ↦ e.symm.componentDiffeomorph j
-      left_inv := fun ⟨i, a⟩ ↦ Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
-        simp only [Sigma.map, id]
-        rw [e.symm.mk_componentDiffeomorph_apply, e.mk_componentDiffeomorph_apply,
-          symm_apply_apply]
-      right_inv := fun ⟨j, b⟩ ↦ Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
-        simp only [Sigma.map, id]
-        rw [e.mk_componentDiffeomorph_apply, e.symm.mk_componentDiffeomorph_apply,
-          apply_symm_apply]
+      left_inv := fun ⟨i, a⟩ ↦
+        Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
+          simp only [Sigma.map, id]
+          rw [e.symm.mk_componentDiffeomorph_apply, e.mk_componentDiffeomorph_apply,
+            symm_apply_apply]
+      right_inv := fun ⟨j, b⟩ ↦
+        Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
+          simp only [Sigma.map, id]
+          rw [e.mk_componentDiffeomorph_apply, e.symm.mk_componentDiffeomorph_apply,
+            apply_symm_apply]
       contMDiff_toFun := ContMDiff.sigmaMap (M := fun i : {i // i ≠ v} ↦ X i)
         (M' := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
-        (f := fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩)
+        (f := fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩)
         fun i ↦ (e.componentDiffeomorph i).contMDiff
       contMDiff_invFun := ContMDiff.sigmaMap (M := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
         (M' := fun i : {i // i ≠ v} ↦ X i)
@@ -420,8 +438,8 @@ def deleteComponent (e : Iso I n d d') (v : ι) :
   flagRel_apply_iff' x y := by
     have h (z : Σ i : {i // i ≠ v}, X i) :
         Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map (fun i : {i // i ≠ v} ↦
-          (⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩ : {j // j ≠ e.vertexEquiv v}))
-          (fun i ↦ e.componentDiffeomorph i.1) z) = e (Sigma.map Subtype.val (fun _ ↦ id) z) :=
+          (⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩ : {j // j ≠ e.vertexEquiv v}))
+          (fun i ↦ e.componentDiffeomorph i.val) z) = e (Sigma.map Subtype.val (fun _ ↦ id) z) :=
       e.mk_componentDiffeomorph_apply z.1 z.2
     rw [flagRel_deleteComponent_iff, flagRel_deleteComponent_iff, ← e.flagRel_apply_iff]
     exact Iff.of_eq (congrArg₂ _ (h x) (h y))
@@ -445,7 +463,6 @@ theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
   rw [← sigmaMap_deleteComponent_apply,
     (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
 
-
 /-! #### Tails and bridges along an isomorphism -/
 
 section Tail
@@ -463,7 +480,7 @@ theorem fst_flagPoint_eq_vertexEquiv_iff_of_tail (q : Flag' × Bool) :
 
 /-- The restriction of an isomorphism to the components other than a tail carries the attaching
 point of the tail to the attaching point of its image. -/
-theorem deleteComponent_attachPoint :
+theorem deleteComponent_apply_attachPoint :
     e.deleteComponent v (attachPoint d htail) =
       attachPoint d' (e.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) := by
   rw [deleteComponent_apply_eq_iff, sigmaMap_attachPoint, sigmaMap_attachPoint,
@@ -472,7 +489,8 @@ theorem deleteComponent_attachPoint :
 /-- The restriction of an isomorphism to the components other than a tail carries the marks of
 the curve with the tail contracted to the marks of the curve with its image contracted: a mark
 `l` carried to the mark `l'` stays carried to it. -/
-theorem deleteComponent_point_contractTail {L L' : Type*} {m : Marking d L} {m' : Marking d' L'}
+theorem deleteComponent_apply_point_contractTail {L L' : Type*} {m : Marking d L}
+    {m' : Marking d' L'}
     (hm : {l | (m.point l).1 = v}.Subsingleton)
     (hm' : {l | (m'.point l).1 = e.vertexEquiv v}.Subsingleton) {l : L} {l' : L'}
     (h : e (m.point l) = m'.point l') :
@@ -480,8 +498,9 @@ theorem deleteComponent_point_contractTail {L L' : Type*} {m : Marking d L} {m' 
       (m'.contractTail (e.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) hm').point l' := by
   by_cases hl : (m.point l).1 = v
   · have hl' : (m'.point l').1 = e.vertexEquiv v := by rw [← h, fst_apply, hl]
-    rw [Marking.point_contractTail_of_fst_eq _ _ _ hl, Marking.point_contractTail_of_fst_eq _ _ _ hl',
-      deleteComponent_attachPoint]
+    rw [Marking.point_contractTail_of_fst_eq _ _ _ hl,
+      Marking.point_contractTail_of_fst_eq _ _ _ hl',
+      deleteComponent_apply_attachPoint]
   · have hl' : (m'.point l').1 ≠ e.vertexEquiv v := by
       rw [← h, fst_apply]
       exact e.vertexEquiv.injective.ne hl
@@ -514,7 +533,7 @@ theorem fst_branchEquiv_ne_of_bridge : (e.branchEquiv (p 0)).1 ≠ (e.branchEqui
 
 /-- The restriction of an isomorphism to the components other than a bridge carries each
 attaching point of the bridge to the corresponding attaching point of its image. -/
-theorem deleteComponent_bridgeAttachPoint (k : Fin 2) :
+theorem deleteComponent_apply_bridgeAttachPoint (k : Fin 2) :
     e.deleteComponent v (bridgeAttachPoint d hbridge hp k) =
       bridgeAttachPoint d' (p := fun k ↦ e.branchEquiv (p k))
         (e.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hbridge) (e.fst_branchEquiv_ne_of_bridge hp)
@@ -531,18 +550,18 @@ def contractBridge :
         (e.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hbridge)
         (e.fst_branchEquiv_ne_of_bridge hp)) :=
   (e.deleteComponent v).selfClutch <| by
-    simp only [point_bridgeAttachMarking_inr, deleteComponent_bridgeAttachPoint]
+    simp only [point_bridgeAttachMarking_inr, deleteComponent_apply_bridgeAttachPoint]
 
 /-- The restriction of an isomorphism to the curves with a bridge contracted acts as the
 restriction to the components other than the bridge. -/
 @[simp]
 theorem contractBridge_apply (x : Σ i : {i // i ≠ v}, X i) :
     e.contractBridge v hbridge hp x = e.deleteComponent v x :=
-    selfClutch_apply _ _ x
+  selfClutch_apply _ _ x
 
 /-- The restriction of an isomorphism to the curves with a bridge contracted carries the marks to
 the marks: a mark `l` carried to the mark `l'` stays carried to it. -/
-theorem contractBridge_point_contractBridge {L L' : Type*} {m : Marking d L}
+theorem contractBridge_apply_point_contractBridge {L L' : Type*} {m : Marking d L}
     {m' : Marking d' L'} (hm : ∀ l, (m.point l).1 ≠ v)
     (hm' : ∀ l, (m'.point l).1 ≠ e.vertexEquiv v) {l : L} {l' : L'}
     (h : e (m.point l) = m'.point l') :
@@ -559,14 +578,12 @@ end Iso
 
 namespace AuxiliaryMarkedCurve
 
-
 variable {N R : Type*} {C C' D : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R}
   [∀ i, ConnectedSpace (C.X i)] [∀ i, ConnectedSpace (D.X i)]
 
 /-- **Contraction steps along isomorphisms.** If `C'` is obtained from `C` by a contraction step and
-`e : C ⟶ D` is an isomorphism of curves whose components are connected, then `D` admits a
-contraction step, of the component `e.toIso.vertexEquiv v` when the step on `C` contracts `v`, to a
-curve `D'` isomorphic to `C'`. The isomorphism `C' ⟶ D'` is the restriction of `e`. -/
+`e : C ⟶ D` is an arrow of curves whose components are connected, then `D` admits a contraction
+step to a curve `D'` with an arrow `C' ⟶ D'`. -/
 theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
     ∃ D', ContractionStep D D' ∧ Nonempty (C' ⟶ D') := by
   -- A mark of `D` on the image of a component `v` is the image of a mark of `C` on `v`, the one
@@ -579,6 +596,8 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
       Iso.symm_apply_eq] at h
     refine ⟨_, ?_, h.symm⟩
     rw [← e.toIso.vertexEquiv.apply_eq_iff_eq, ← Iso.fst_apply, ← h, hl]
+  -- `D'` contracts the image of the component that the step on `C` contracts, and the arrow
+  -- `C' ⟶ D'` is the restriction of `e`, with the same permutation of the auxiliary labels.
   cases h with
   | @tail v p₀ htail hm hg =>
     have hm' : {l | (D.marking.point l).1 = e.toIso.vertexEquiv v}.Subsingleton := by
@@ -591,8 +610,9 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
     refine ⟨_, .tail D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) hm' hg',
       ⟨{ toIso := e.toIso.deleteComponent v
          perm := e.perm
-         apply_inl' a := e.toIso.deleteComponent_point_contractTail v htail hm hm' (e.apply_inl a)
-         apply_inr' j := e.toIso.deleteComponent_point_contractTail v htail hm hm'
+         apply_inl' a := e.toIso.deleteComponent_apply_point_contractTail v htail hm hm'
+          (e.apply_inl a)
+         apply_inr' j := e.toIso.deleteComponent_apply_point_contractTail v htail hm hm'
           (e.apply_inr j) }⟩⟩
   | @bridge v p hbridge hp hm hg =>
     have hm' (l : N ⊕ R) : (D.marking.point l).1 ≠ e.toIso.vertexEquiv v := fun hl ↦ by
@@ -604,10 +624,17 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
       (e.toIso.fst_branchEquiv_ne_of_bridge hp) hm' hg',
       ⟨{ toIso := e.toIso.contractBridge v hbridge hp
          perm := e.perm
-         apply_inl' a := e.toIso.contractBridge_point_contractBridge v hbridge hp hm hm'
+         apply_inl' a := e.toIso.contractBridge_apply_point_contractBridge v hbridge hp hm hm'
           (e.apply_inl a)
-         apply_inr' j := e.toIso.contractBridge_point_contractBridge v hbridge hp hm hm'
+         apply_inr' j := e.toIso.contractBridge_apply_point_contractBridge v hbridge hp hm hm'
           (e.apply_inr j) }⟩⟩
+
+/-- **Isomorphic curves admit contraction steps together.** If `e : C ⟶ D` is an arrow of curves
+whose components are connected, then `C` admits a contraction step exactly when `D` does. -/
+theorem exists_contractionStep_congr (e : C ⟶ D) :
+    (∃ C', ContractionStep C C') ↔ ∃ D', ContractionStep D D' :=
+  ⟨fun ⟨_, h⟩ ↦ (h.exists_iso e).imp fun _ ↦ And.left,
+    fun ⟨_, h⟩ ↦ (h.exists_iso (CategoryTheory.Groupoid.inv e)).imp fun _ ↦ And.left⟩
 
 end AuxiliaryMarkedCurve
 
