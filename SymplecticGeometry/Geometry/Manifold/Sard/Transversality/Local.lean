@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import TauCeti.Geometry.Manifold.Measure
+import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
@@ -20,8 +21,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Parametric transversality for a family defined on an open set
 
 Let `M`, `S`, `N` and `Z` be manifolds without boundary over finite-dimensional models, with `M`
-and `S` second countable, and `g : Z → N` a `C^n` map that is a topological embedding. Let
-`F : M × S → N` be `C^n` on an open set `W ⊆ M × S`, and transverse to `g` at the points of `W`.
+Lindelöf, and `g : Z → N` a `C^n` map that is a topological embedding. Let `F : M × S → N` be
+`C^n` on an open set `W ⊆ M × S`, and transverse to `g` at the points of `W`.
 If `n > dim M + dim Z - dim N` and `n ≥ 1`, then the parameters `s` whose slice `F (·, s)` fails
 to be transverse to `g` at some point `x` with `(x, s) ∈ W` form a null set of `S`.
 
@@ -47,11 +48,15 @@ others are manifold forms of Tau Ceti's flat theorem
 
 ## Proof
 
-The open set `W` is a countable union of products `U ×ˢ P` of open sets, so it suffices to treat
-one such product. There, restrict `F` to the product of the open submanifolds `U` and `P`; the
-restriction is `C^n`, and since the inclusion of that product is a local diffeomorphism
-(`TauCeti.isLocalDiffeomorph_subtype_val`, `IsLocalDiffeomorph.prodMap`) its derivatives
-have the same ranges as those of `F` (`IsLocalDiffeomorphAt.range_mfderiv_comp`), so Tau Ceti's
+Nullity is local (`TauCeti.isNullSet_iff_forall_exists_nhds`), so it suffices to treat the
+parameters in a chart domain `C` of `S`, which is second countable, as Tau Ceti's proof of
+`ContMDiff.isNullSet_setOf_exists_not_transverse` does. Since `M` and `C` are second countable,
+the part of `W` over `C` is a countable union of products `U ×ˢ P` of open sets with `P ⊆ C`
+Lindelöf, so it suffices to treat one such product. There, restrict `F` to the product of the
+open submanifolds `U` and `P`; the restriction is `C^n`, and since the inclusion of that product
+is a local diffeomorphism (`TauCeti.isLocalDiffeomorph_subtype_val`,
+`IsLocalDiffeomorph.prodMap`) its derivatives have the same ranges as those of `F`
+(`IsLocalDiffeomorphAt.range_mfderiv_comp`), so Tau Ceti's
 `ContMDiff.isNullSet_setOf_exists_not_transverse` shows that the bad parameters form a null set of
 `P`. Its image in `S` is null (`TauCeti.IsNullSet.image_of_mdifferentiableOn`). On `Λ`, a null set
 is `ν`-null (`TauCeti.isNullSet_modelWithCornersSelf_iff`). Finally the range of the derivative of
@@ -89,13 +94,14 @@ variable {EM HM M ES HS S EN HN N EZ HZ Z : Type*}
   [FiniteDimensional ℝ EM] [FiniteDimensional ℝ ES] [FiniteDimensional ℝ EN]
   [FiniteDimensional ℝ EZ]
   {n : ℕ∞ω} [IsManifold IM n M] [IsManifold IS n S] [IsManifold IN n N] [IsManifold IZ n Z]
-  [SecondCountableTopology M] [SecondCountableTopology S] [MeasurableSpace ES] [BorelSpace ES]
+  [LindelofSpace M] [MeasurableSpace ES] [BorelSpace ES]
   {F : M × S → N} {g : Z → N}
 
 /-- The case of `ContMDiffOn.isNullSet_setOf_exists_not_transverse` where `W` is a product
-`U ×ˢ P` of open sets. -/
+`U ×ˢ P` of open sets, with `P` Lindelöf. -/
 private theorem isNullSet_setOf_exists_not_transverse_of_prod {U : Set M} {P : Set S}
-    (hU : IsOpen U) (hP : IsOpen P) (hF : ContMDiffOn (IM.prod IS) IN n F (U ×ˢ P))
+    (hU : IsOpen U) (hP : IsOpen P) (hPL : IsLindelof P)
+    (hF : ContMDiffOn (IM.prod IS) IN n F (U ×ˢ P))
     (hg : ContMDiff IZ IN n g) (hgi : IsEmbedding g)
     (hk : ((finrank ℝ EM + finrank ℝ EZ - finrank ℝ EN + 1 : ℕ) : ℕ∞ω) ≤ n)
     (htrans : ∀ x ∈ U, ∀ s ∈ P, ∀ z, F (x, s) = g z →
@@ -109,6 +115,10 @@ private theorem isNullSet_setOf_exists_not_transverse_of_prod {U : Set M} {P : S
   have hn : 1 ≤ n := le_trans (by exact_mod_cast Nat.le_add_left 1 _) hk
   have := IsManifold.of_le (I := IM) (M := M) hn
   have := IsManifold.of_le (I := IS) (M := S) hn
+  -- `M` is second countable, so its open subset `U` is Lindelöf.
+  have := IM.secondCountableTopology
+  have := ChartedSpace.secondCountable_of_lindelof HM M
+  have := isLindelof_iff_lindelofSpace.1 hPL
   let U' : Opens M := ⟨U, hU⟩
   let P' : Opens S := ⟨P, hP⟩
   -- The restriction of `F` to the product of the open submanifolds `U` and `P`, which is
@@ -138,9 +148,9 @@ private theorem isNullSet_setOf_exists_not_transverse_of_prod {U : Set M} {P : S
   simpa only [hsr] using hne
 
 /-- **Parametric transversality for a family on an open set.** Let `M`, `S`, `N` and `Z` be
-manifolds without boundary over finite-dimensional models, with `M` and `S` second countable, and
-`g : Z → N` a `C^n` map that is a topological embedding. Let `F : M × S → N` be `C^n` on an open
-set `W ⊆ M × S`, where `n > dim M + dim Z - dim N` and `n ≥ 1`, and suppose that at each point
+manifolds without boundary over finite-dimensional models, with `M` Lindelöf, and `g : Z → N` a
+`C^n` map that is a topological embedding. Let `F : M × S → N` be `C^n` on an open set
+`W ⊆ M × S`, where `n > dim M + dim Z - dim N` and `n ≥ 1`, and suppose that at each point
 `p ∈ W` with `F p = g z` the ranges of the derivatives of `F` at `p` and of `g` at `z` span the
 tangent space. Then the parameters `s` for which there are `x` with `(x, s) ∈ W` and `z` with
 `F (x, s) = g z` at which the ranges of the derivatives of `F (·, s)` at `x` and of `g` at `z`
@@ -156,18 +166,36 @@ theorem ContMDiffOn.isNullSet_setOf_exists_not_transverse {W : Set (M × S)} (hW
       (mfderiv IM IN (fun x ↦ F (x, s)) x).range ⊔
         (((tangentSpaceCast IN (g z) (F (x, s))).toContinuousLinearMap).comp
           (mfderiv IZ IN g z)).range ≠ ⊤} := by
-  -- The products of basic open sets contained in `W`, countably many, cover `W`.
-  have hb := (isBasis_countableBasis M).prod (isBasis_countableBasis S)
-  let T : Set (Set M × Set S) :=
-    {q | q ∈ countableBasis M ×ˢ countableBasis S ∧ q.1 ×ˢ q.2 ⊆ W}
+  have := IS.secondCountableTopology
+  -- Nullity is local, so it suffices to look at the parameters in a chart domain `C` of `S`,
+  -- which is second countable.
+  rw [isNullSet_iff_forall_exists_nhds]
+  rintro s₀ -
+  let C := (chartAt HS s₀).source
+  refine ⟨C, chart_source_mem_nhds HS s₀, ?_⟩
+  have : SecondCountableTopology C := (chartAt HS s₀).secondCountableTopology_source
+  have := IM.secondCountableTopology
+  have := ChartedSpace.secondCountable_of_lindelof HM M
+  -- The products of a basic open set of `M` and the image of a basic open set of `C` that are
+  -- contained in `W`, countably many, cover the part of `W` over `C`.
+  have hb := (isBasis_countableBasis M).prod (isBasis_countableBasis C)
+  let T : Set (Set M × Set C) :=
+    {q | q ∈ countableBasis M ×ˢ countableBasis C ∧ q.1 ×ˢ ((↑) '' q.2) ⊆ W}
   have hT : T.Countable :=
-    ((countable_countableBasis M).prod (countable_countableBasis S)).mono fun _ h ↦ h.1
+    ((countable_countableBasis M).prod (countable_countableBasis C)).mono fun _ h ↦ h.1
   refine (IsNullSet.biUnion hT fun q hq ↦ isNullSet_setOf_exists_not_transverse_of_prod
-    (isOpen_of_mem_countableBasis hq.1.1) (isOpen_of_mem_countableBasis hq.1.2)
+    (isOpen_of_mem_countableBasis hq.1.1)
+    ((chartAt HS s₀).open_source.isOpenMap_subtypeVal _ (isOpen_of_mem_countableBasis hq.1.2))
+    ((HereditarilyLindelofSpace.isLindelof _).image continuous_subtypeVal)
     (hF.mono hq.2) hg hgi hk fun x hx s hs z hz ↦ htrans _ (hq.2 ⟨hx, hs⟩) z hz).mono ?_
-  rintro s ⟨x, z, hxW, hz, hne⟩
-  obtain ⟨_, ⟨u, hu, p, hp, rfl⟩, hxs, hsub⟩ := hb.exists_subset_of_mem_open hxW hW
-  exact mem_biUnion (x := (u, p)) ⟨⟨hu, hp⟩, hsub⟩ ⟨x, z, hxs, hz, hne⟩
+  rintro s ⟨⟨x, z, hxW, hz, hne⟩, hsC⟩
+  have hW' : IsOpen (Prod.map id Subtype.val ⁻¹' W : Set (M × C)) :=
+    hW.preimage (continuous_id.prodMap continuous_subtypeVal)
+  obtain ⟨_, ⟨u, hu, p, hp, rfl⟩, hxs, hsub⟩ :=
+    hb.exists_subset_of_mem_open (a := (x, ⟨s, hsC⟩)) hxW hW'
+  refine mem_biUnion (x := (u, p)) ⟨⟨hu, hp⟩, ?_⟩ ⟨x, z, ⟨hxs.1, ⟨s, hsC⟩, hxs.2, rfl⟩, hz, hne⟩
+  rintro ⟨y, _⟩ ⟨hy, t, ht, rfl⟩
+  exact hsub (a := (y, t)) ⟨hy, ht⟩
 
 end Manifold
 
