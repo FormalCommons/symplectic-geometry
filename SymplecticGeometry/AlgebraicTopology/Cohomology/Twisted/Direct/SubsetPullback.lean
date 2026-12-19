@@ -15,7 +15,8 @@ cochains with values in a local system `L` from a subset `B` of a space to a sub
 file names the cochain complex of a subset with values in the restriction of `L`,
 `TauCeti.LocalCoefficientSystem.restrictCochainComplex`, and shows that these restrictions form
 a functor of the subset: restriction from a subset to itself is the identity, and two
-restrictions compose to one. Both follow from the evaluation lemma
+restrictions compose to one. It also shows that these restrictions commute with the coefficient
+maps of a morphism of local systems. All three follow from the evaluation lemma
 `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_eval`.
 -/
 
@@ -55,6 +56,26 @@ lemma subsetCochainComplexPullback_comp {A B C : Set X} (hAB : A ⊆ B) (hBC : B
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, subsetCochainComplexPullback_eval,
     subsetCochainComplexPullback_eval, subsetCochainComplexPullback_eval]
   -- The two composed inclusions are the inclusion of `A` into `C` once unfolded.
+  rfl
+
+variable {L} in
+/-- Restriction of cochains from `B` to `A ⊆ B` is natural in the local coefficient system: it
+commutes with the coefficient maps of the restrictions of `η` to `B` and to `A`. -/
+@[reassoc]
+lemma subsetCochainComplexPullback_coefficient_naturality
+    {K : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) {A B : Set X} (h : A ⊆ B) :
+    cochainComplexCoefficientMap
+          ((pullback (X := TopCat.of ↥B) (ContinuousMap.subtypeVal B)).map η) ≫
+        subsetCochainComplexPullback K h =
+      subsetCochainComplexPullback L h ≫ cochainComplexCoefficientMap
+        ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).map η) := by
+  ext n c : 3
+  refine cochainComplex_ext _ fun σ ↦ ?_
+  rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, subsetCochainComplexPullback_eval,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply, cochainComplexCoefficientMap_eval,
+    cochainComplexCoefficientMap_eval, subsetCochainComplexPullback_eval, pullback_map_app,
+    pullback_map_app]
+  -- The initial vertex of the image of `σ` in `B` is the image of the initial vertex of `σ`.
   rfl
 
 end TauCeti.LocalCoefficientSystem
