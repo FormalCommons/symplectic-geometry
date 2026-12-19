@@ -18,7 +18,7 @@ neighbourhoods inside `V` suffice, as `W ⊓ V` is one for every neighbourhood `
 final subdiagram. So a morphism of presheaves that is an isomorphism on every open subset of `V`
 is an isomorphism on the values of the K-presheaves on every compact subset of `V`
 (`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le`), by
-`CategoryTheory.Functor.Final.isIso_colimMap`.
+`CategoryTheory.Functor.Final.isIso_of_isColimit`.
 
 ## Main results
 
@@ -55,25 +55,11 @@ theorem isIso_toKPresheafFunctorMapApp_of_le {P Q : Presheaf C X} (φ : P ⟶ Q)
     exact ⟨op ⟨W.unop.val ⊓ V, Set.subset_inter W.unop.property hK⟩, inf_le_right,
       ⟨(homOfLE (show (⟨W.unop.val ⊓ V, Set.subset_inter W.unop.property hK⟩ : K.openNhds) ≤
         W.unop from Subtype.coe_le_coe.mp inf_le_left)).op⟩⟩
-  let β := Functor.whiskerLeft (Set.subtypeVal_monotone K.openNhds).functor.op φ
-  have : IsIso (Functor.whiskerLeft S.ι β) :=
-    have (W : S.FullSubcategory) : IsIso ((Functor.whiskerLeft S.ι β).app W) := hφ _ W.property
-    NatIso.isIso_of_isIso_app _
-  have := Functor.Final.isIso_colimMap S.ι β
-  -- compare the values of the K-presheaves with the colimits of `colimit.isColimit`
-  let eP := (P.isColimitToKPresheafObjCocone K).coconePointUniqueUpToIso (colimit.isColimit _)
-  let eQ := (Q.isColimitToKPresheafObjCocone K).coconePointUniqueUpToIso (colimit.isColimit _)
-  have e : toKPresheafFunctorMapApp φ K = eP.hom ≫ colimMap β ≫ eQ.inv := by
-    refine P.toKPresheafObj_hom_ext _ _ fun W ↦ ?_
-    have hP := IsColimit.comp_coconePointUniqueUpToIso_hom (P.isColimitToKPresheafObjCocone K)
-      (colimit.isColimit _) (op W)
-    have hQ := IsColimit.comp_coconePointUniqueUpToIso_hom (Q.isColimitToKPresheafObjCocone K)
-      (colimit.isColimit _) (op W)
-    rw [toKPresheafObjCocone_ι_app, colimit.cocone_ι] at hP hQ
-    rw [ι_toKPresheafFunctorMapApp, reassoc_of% hP, ι_colimMap_assoc, ← hQ, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
-    simp [β]
-  rw [e]
-  infer_instance
+  refine Functor.Final.isIso_of_isColimit S.ι (P.isColimitToKPresheafObjCocone K)
+    (Q.isColimitToKPresheafObjCocone K)
+    (Functor.whiskerLeft (Set.subtypeVal_monotone K.openNhds).functor.op φ) _ (fun W ↦ ?_)
+    fun W ↦ hφ _ W.property
+  rw [toKPresheafObjCocone_ι_app, toKPresheafObjCocone_ι_app, Functor.whiskerLeft_app]
+  exact ι_toKPresheafFunctorMapApp φ W.unop
 
 end TopCat.Presheaf
