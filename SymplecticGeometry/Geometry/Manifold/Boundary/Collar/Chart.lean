@@ -107,22 +107,12 @@ theorem OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [Topologic
   have hc₁S (q) : c₁ q ∈ e.target ∩ e.symm ⁻¹' interior V := hc₁W (mem_range_self q)
   -- A point `e.symm (c₁ q)` lies in `B` exactly when its depth is `0`.
   have hc₁B (q) : e.symm (c₁ q) ∈ B ↔ (q.2 : ℝ) = 0 := by
-    rw [hB _ (e.map_target (hc₁S q).1), e.right_inv (hc₁S q).1]
+    rw [hB _ (e.map_target (hc₁S q).1), e.right_inv (hc₁S q).1, ← hc₁.apply_mem_range_iff]
     obtain ⟨t, ht⟩ := hc₁κ q
     rw [ht, EuclideanHalfSpace.boundaryCollar_apply_zero]
-    refine ⟨fun ht₀ ↦ ?_, fun hq ↦ ?_⟩
-    · -- At depth `0` the model collar is the boundary, which `c₁` meets only at depth `0`.
-      have hq : q = (q.1, ⟨0, by norm_num⟩) := hc₁.isOpenEmbedding.injective <| by
-        rw [ht, hc₁.apply_zero, Function.comp_apply, ← hκ.apply_zero]
-        exact congrArg _ (Prod.ext rfl (Subtype.ext ht₀))
-      exact congrArg (fun q : U × Ico (0 : ℝ) 1 ↦ (q.2 : ℝ)) hq
-    · -- At depth `0`, `c₁` is the boundary, which the model collar meets only at depth `0`.
-      have hq₀ : q = (q.1, ⟨0, by norm_num⟩) := Prod.ext rfl (Subtype.ext hq)
-      have h₀ : c₁ q = EuclideanHalfSpace.boundaryCollar m ((q.1 : _), ⟨0, by norm_num⟩) := by
-        conv_lhs => rw [hq₀]
-        rw [hc₁.apply_zero, Function.comp_apply, hκ.apply_zero]
-      exact congrArg (fun q : _ × Ico (0 : ℝ) 1 ↦ (q.2 : ℝ))
-        (hκ.isOpenEmbedding.injective (ht.symm.trans h₀))
+    refine ⟨fun ht₀ ↦ ⟨q.1, ?_⟩, fun ⟨u, hu⟩ ↦ hκ.apply_mem_range_iff.1 ⟨u, hu⟩⟩
+    rw [Function.comp_apply, ← hκ.apply_zero]
+    exact congrArg _ (Prod.ext rfl (Subtype.ext ht₀.symm))
   -- Carry the collar into `M` by `e.symm`, and reparametrize its base by its image `D`.
   have hc₂ := hc₁.openPartialHomeomorph_comp e.symm (range_subset_iff.2 fun q ↦ (hc₁S q).1)
   let ψ := hc₂.isEmbedding.toHomeomorph
@@ -143,8 +133,8 @@ theorem OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [Topologic
     ext y
     refine ⟨fun hy ↦ hc.range_subset_range ⟨⟨y, hy⟩, rfl⟩, ?_⟩
     rintro ⟨q, hq⟩
-    have hq₀ : q = (q.1, ⟨0, by norm_num⟩) := Prod.ext rfl (Subtype.ext (hcB q (hq ▸ y.property)))
-    rw [mem_preimage, ← hq, hq₀, hc.apply_zero]
-    exact q.1.property
+    obtain ⟨d, hd⟩ := hc.apply_mem_range_iff.2 (hcB q (hq ▸ y.property))
+    rw [mem_preimage, ← hq, ← hd]
+    exact d.property
 
 end
