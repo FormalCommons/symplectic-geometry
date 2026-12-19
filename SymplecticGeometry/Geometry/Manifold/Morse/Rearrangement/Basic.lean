@@ -81,6 +81,10 @@ variable {x : M} (φ : MorseChart E f x) {c : ℝ} (h : ∀ y ∈ φ.toChart.sou
 
 /-- A Morse chart of `f` at `x` is a Morse chart of every function `g` that differs from `f` by a
 constant `c` on its source, with the same chart, coordinates and weights. -/
+-- Exposed and reducible, as Tau Ceti's `TauCeti.MorseChart.pullback`: the types of the unstable
+-- frame and of the normal coordinates of a chart depend on its weights, which must reduce to
+-- those of `φ` for the comparison lemmas of `Rearrangement/Frame.lean` to be stated and used.
+@[expose, reducible]
 noncomputable def congrAddConst : MorseChart E g x where
   toChart := φ.toChart
   mem_maximalAtlas := φ.mem_maximalAtlas
