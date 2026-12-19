@@ -18,8 +18,6 @@ chain.
 
 ## Main results
 
-* `FlowModule.chainMap_eq_eqToHom_of_codim_eq`: a chain between strata of the same codimension is
-  empty, so its map is an `eqToHom`.
 * `FlowModule.exists_chainMap_comp_eq`: two chains of one step each from a stratum `s` (chains
   that lower the codimension by one) have chains to a common stratum along which the two
   composite maps agree.
@@ -55,22 +53,6 @@ variable (W : FlowModule P C)
 open Stratum
 
 variable {t : Triple P}
-
-/-- A chain between two strata of the same codimension is empty: the strata are equal, and the
-map along the chain is the identification of their objects. -/
-lemma chainMap_eq_eqToHom_of_codim_eq {s s' : Stratum t} (c : Chain s s')
-    (h : s'.codim = s.codim) :
-    ∃ e : s = s', W.chainMap c = eqToHom (congrArg W.totalObj e) := by
-  cases c with
-  | nil => exact ⟨rfl, by simp⟩
-  | merge i h₀ h₁ c =>
-    have := codim_le_of_le c.le
-    have := s.codim_merge i h₀ h₁
-    omega
-  | addVertex hv c =>
-    have := codim_le_of_le c.le
-    have := s.codim_addVertex hv
-    omega
 
 /-- A square of chains whose sides end at equal strata, and whose composites agree along the
 identification of their ends, gives a square of chains with a common end. -/
@@ -131,11 +113,11 @@ private lemma chainMap_eq_of_codim_add_one {s s' : Stratum t} (c : Chain s s')
   cases c with
   | nil => omega
   | merge i h₀ h₁ c =>
-    obtain ⟨e, he⟩ := W.chainMap_eq_eqToHom_of_codim_eq c (by have := s.codim_merge i h₀ h₁; omega)
-    exact .inl ⟨i, h₀, h₁, e, by rw [chainMap_merge, he]⟩
+    obtain rfl := eq_of_le_of_codim_le c.le (by have := s.codim_merge i h₀ h₁; omega)
+    exact .inl ⟨i, h₀, h₁, rfl, by simp⟩
   | addVertex hv c =>
-    obtain ⟨e, he⟩ := W.chainMap_eq_eqToHom_of_codim_eq c (by have := s.codim_addVertex hv; omega)
-    exact .inr ⟨_, hv, e, by rw [chainMap_addVertex, he]⟩
+    obtain rfl := eq_of_le_of_codim_le c.le (by have := s.codim_addVertex hv; omega)
+    exact .inr ⟨_, hv, rfl, by simp⟩
 
 /-- Local confluence of the one-step maps of a flow module: two chains `c₁` and `c₂` from a
 stratum `s` that each lower the codimension by one, that is, each a single merge of two adjacent
