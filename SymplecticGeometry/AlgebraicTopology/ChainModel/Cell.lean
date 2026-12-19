@@ -1315,6 +1315,15 @@ theorem coe_prod (f : Iso X X') (g : Iso Y Y') : ⇑(f.prod g) = Prod.map f g :=
   -- by definition (`prod_triangulation`), which a rewrite cannot reach.
   OrderedTriangulation.PLHomeomorph.coe_prod f.toPLHomeomorph g.toPLHomeomorph
 
+/-- The product of isomorphisms of cells at a pair: `f.prod g (x, y) = (f x, g y)`, the analogue of
+`Equiv.prodCongr_apply`. The `@[simp]` lemmas on the coordinates below do not apply to an explicit
+pair, which has type `X × Y` and not the carrier of `X.prod Y`. -/
+@[simp]
+theorem prod_apply_mk (f : Iso X X') (g : Iso Y Y') (x : X) (y : Y) :
+    f.prod g (x, y) = (f x, g y) := by
+  rw [coe_prod]
+  exact Prod.map_apply f g x y
+
 @[simp]
 theorem fst_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X.prod Y) : (f.prod g p).1 = f p.1 := by
   rw [coe_prod]
