@@ -110,8 +110,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   between two others exactly when its flag points toward them differ.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
-  component onto which three of the projections are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
+  is a component onto which the projections of the first three are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
   `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
   the flag point of the branch towards `v`.
@@ -545,34 +545,31 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
   exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
 
 /-- **A component on which three of four projections are distinct.** For four distinct labels,
-there is a component onto which the projections of the first three marks are pairwise distinct;
-the median of the components of these three marks in the tree is one. -/
-theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {0, 1, 2} := by
+there is a component onto which the projections of the marks are injective away from the last
+position, that is, the projections of the first three marks are pairwise distinct; the median of
+the components of these three marks in the tree is one. This is the form that
+`crossRatios_eq_crossRatioExtend` takes. -/
+theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
   obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
   refine ⟨v, ?_⟩
-  have : ({0, 1, 2} : Set (Fin 4)) = range Fin.castSucc := by
+  have : ({3}ᶜ : Set (Fin 4)) = range Fin.castSucc := by
     ext k
     fin_cases k <;> simp [Fin.ext_iff]
   exact this ▸ hv.injOn_range
 
-/-- For four distinct labels, there is a component onto which the projections of the marks are
-injective away from the last position: `exists_injOn_pointToward` in the form that
-`crossRatios_eq_crossRatioExtend` takes. -/
-theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  exact ⟨v, hv.mono fun m hm ↦ by fin_cases m <;> simp_all⟩
-
 /-- For four distinct labels, there is a component onto which the projections of the first three
-marks are pairwise distinct: `exists_injOn_pointToward` as three inequalities. -/
+marks are pairwise distinct: `exists_injective_pointToward` as three inequalities. -/
 theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
     ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
       C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
       C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  exact ⟨v, hv.ne (by simp) (by simp) (by decide), hv.ne (by simp) (by simp) (by decide),
-    hv.ne (by simp) (by simp) (by decide)⟩
+  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
+  have h01 := hv.ne (show (0 : Fin 3) ≠ 1 by decide)
+  have h02 := hv.ne (show (0 : Fin 3) ≠ 2 by decide)
+  have h12 := hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+  simp only [Function.Embedding.trans_apply, Fin.castSuccEmb_apply] at h01 h02 h12
+  exact ⟨v, h01, h02, h12⟩
 
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
