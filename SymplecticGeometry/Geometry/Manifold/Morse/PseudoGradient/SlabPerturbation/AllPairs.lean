@@ -165,8 +165,8 @@ theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_stableSet_add_s
   -- The parameters of the slab family, extended by zero to the whole family.
   let R : (κ → ℝ) →L[ℝ] (ι ⊕ κ → ℝ) :=
     ContinuousLinearMap.pi (Sum.elim (fun _ ↦ 0) ContinuousLinearMap.proj)
-  have hRl : ∀ r i, R r (Sum.inl i) = 0 := fun _ _ ↦ rfl
-  have hRr : ∀ r j, R r (Sum.inr j) = r j := fun _ _ ↦ rfl
+  have hRl : ∀ r i, R r (Sum.inl i) = 0 := fun _ _ ↦ by simp [R]
+  have hRr : ∀ r j, R r (Sum.inr j) = r j := fun _ _ ↦ by simp [R]
   have hR : ∀ r : κ → ℝ, ∑ j, r j • Y (Sum.inr j) = ∑ i, R r i • Y i := fun r ↦ by
     simp [Fintype.sum_sum_type, hRl, hRr]
   -- Small parameters keep the field adapted, the spanning at the time `T` in the slab directions,
