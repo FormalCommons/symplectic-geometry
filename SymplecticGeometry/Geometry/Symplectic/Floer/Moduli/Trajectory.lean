@@ -9,6 +9,7 @@ public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
