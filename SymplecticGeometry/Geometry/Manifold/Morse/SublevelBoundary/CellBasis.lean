@@ -333,15 +333,17 @@ abbrev bandLowerInclusion (D : 𝔬.BandCellChoice a b c) :
     sublevelPair f (D.le_sub_ε.trans D.sub_ε_le) ⟶ sublevelPair f D.sub_ε_le :=
   sublevelPairInclusion f _ _ D.le_sub_ε le_rfl
 
-/-- The inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, when `f` is
-smooth, its band `f⁻¹[a, b]` is compact, and its critical points in the band lie on the level
-`c`. -/
-theorem isIso_singularHomologyMap_bandLowerInclusion (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+/-- The inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, with any
+coefficients, when `f` is smooth, its band `f⁻¹[a, b]` is compact, and its critical points in the
+band lie on the level `c`
+(`TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue`). -/
+theorem isIso_singularHomologyMap_bandLowerInclusion {A : Type*} [Category A] [Abelian A]
+    [HasCoproducts.{u} A] (R : A) (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
     (hcompact : IsCompact (f ⁻¹' Icc a b))
-    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) :
-    IsIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :=
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (bandLowerInclusion D) R n) :=
   isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue hfs hcompact hcrit
-    D.ε_pos D.ε_le _ m
+    D.ε_pos D.ε_le R n
 
 /-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, with
 any coefficients, when `f` is smooth, its band `f⁻¹[a, b]` is compact, and its critical points in
@@ -380,7 +382,8 @@ def bandCellClass (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hcompact : IsC
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
     (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
       (ModuleCat.of ℤ (ULift.{u} ℤ)) m :=
-  haveI := isIso_singularHomologyMap_bandLowerInclusion D m hfs hcompact hcrit
+  haveI := isIso_singularHomologyMap_bandLowerInclusion D (ModuleCat.of ℤ (ULift.{u} ℤ))
+    hfs hcompact hcrit m
   (asIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m)).inv
     (bandCellMap D m p (diskFundamentalClass.{u} m))
 
@@ -395,7 +398,8 @@ theorem singularHomologyMap_bandCellClass
     TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m
         (bandCellClass D m hfs hcompact hcrit p) =
       bandCellMap D m p (diskFundamentalClass.{u} m) := by
-  have := isIso_singularHomologyMap_bandLowerInclusion D m hfs hcompact hcrit
+  have := isIso_singularHomologyMap_bandLowerInclusion D (ModuleCat.of ℤ (ULift.{u} ℤ))
+    hfs hcompact hcrit m
   rw [bandCellClass]
   exact Iso.inv_hom_id_apply
     (asIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m)) _
@@ -409,7 +413,8 @@ theorem eq_bandCellClass_iff
     x = bandCellClass D m hfs hcompact hcrit p ↔
       TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m x =
         bandCellMap D m p (diskFundamentalClass.{u} m) := by
-  have := isIso_singularHomologyMap_bandLowerInclusion D m hfs hcompact hcrit
+  have := isIso_singularHomologyMap_bandLowerInclusion D (ModuleCat.of ℤ (ULift.{u} ℤ))
+    hfs hcompact hcrit m
   rw [← singularHomologyMap_bandCellClass D m hfs hcompact hcrit p]
   exact ⟨congrArg _, fun h ↦ ((ModuleCat.mono_iff_injective _).1 inferInstance) h⟩
 
@@ -429,7 +434,8 @@ def bandCellEquiv :
         (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≃ₗ[ℤ]
       ({p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
         manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m} →₀ ℤ) :=
-  haveI := isIso_singularHomologyMap_bandLowerInclusion D m hf.contMDiff hcompact hcrit
+  haveI := isIso_singularHomologyMap_bandLowerInclusion D (ModuleCat.of ℤ (ULift.{u} ℤ))
+    hf.contMDiff hcompact hcrit m
   haveI := isIso_sigmaDesc_bandCellMap D m hf hcompact hcrit
   (asIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) ≪≫
     (asIso (Sigma.desc (bandCellMap D m))).symm ≪≫
