@@ -12,8 +12,8 @@ public import Mathlib.Order.Interval.Set.Defs
 # Functions that agree on or off a set, and sequences of maps that agree with their successors
 
 Supplements to `Mathlib/Data/Set/Function.lean`: about two functions that agree on or off a
-set, and about a sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `f j` on
-a set `S j`.
+set, about a function that is injective off one point, and about a sequence of maps
+`f : ℕ → α → β` in which each `f (j + 1)` agrees with `f j` on a set `S j`.
 
 ## Main results
 
@@ -23,6 +23,8 @@ a set `S j`.
   zero of `Y` in `W` and the only zero of `X` in `U`, then it is the only zero of `Y` in `U`.
 * `Set.EqOn.preimage_eq_of_subset`: if `g` agrees with `f` on `f ⁻¹' s`, and `g` takes no value
   in `T ⊆ s` where `f` takes none in `s`, then `g ⁻¹' T = f ⁻¹' T`.
+* `Set.InjOn.ne_of_eq_of_compl_singleton`: if `f` is injective off `i` and `f i = f j` for
+  `j ≠ i`, then `f m ≠ f n` for all distinct `m`, `n` other than the pair `i`, `j`.
 
 * `Set.eqOn_of_eqOn_succ`: if the sets `S j` increase, every later map agrees with `f j` on `S j`.
 * `Set.mapsTo_Icc_compl_of_eqOn_succ`: if `f (j + 1)` agrees with `f j` on `(-∞, T j]` and maps
@@ -58,6 +60,20 @@ theorem EqOn.preimage_eq_of_subset {α β : Type*} {f g : α → β} {s T : Set 
   by_cases h : f x ∈ s
   · rw [mem_preimage, mem_preimage, heq h]
   · exact iff_of_false (hg x h) fun hx ↦ h (hT hx)
+
+/-- If `f` is injective off `i` and `f i = f j` for some `j ≠ i`, then `f` takes distinct values
+at any two distinct points `m`, `n` that are not the pair `i`, `j` in either order. -/
+theorem InjOn.ne_of_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i j m n : ι}
+    (hinj : InjOn f {i}ᶜ) (hij : i ≠ j) (hp : f i = f j) (hmn : m ≠ n)
+    (h₁ : m ≠ i ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ i) : f m ≠ f n := by
+  intro h
+  by_cases hm : m = i
+  · subst hm
+    exact h₁.resolve_left (not_not.2 rfl) (hinj (Ne.symm hij) (Ne.symm hmn) (hp.symm.trans h)).symm
+  by_cases hn : n = i
+  · subst hn
+    exact h₂.resolve_right (not_not.2 rfl) (hinj hm (Ne.symm hij) (h.trans hp))
+  exact hmn (hinj hm hn h)
 
 variable {α β : Type*} {f : ℕ → α → β}
 
