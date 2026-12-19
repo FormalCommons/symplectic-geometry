@@ -294,10 +294,9 @@ the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ Z' K)` vanishes in degrees `�
 theorem IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed
     (hN : IsTameBoundarySubset n N) (Z' : Compacts Y →o Set N) (K : (Compacts Y)ᵒᵖ)
     (hZ' : IsClosed (Z' K.unop)) {i : ℤ} (hi : i ≤ -1) :
-    ((localChainKPresheaf S Z' (n + 1)).obj K).ExactAt i := by
-  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
-  intro k hk
-  exact hN.isZero_localHomology_of_isClosed S hZ' (by omega)
+    ((localChainKPresheaf S Z' (n + 1)).obj K).ExactAt i :=
+  (localChainComplex_extend_exactAt_iff S _ _ _).2 fun _ hk ↦
+    hN.isZero_localHomology_of_isClosed S hZ' (by omega)
 
 end Presheaf
 
