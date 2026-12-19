@@ -14,7 +14,8 @@ public import TauCeti.Combinatorics.Graph.Serre.Iso
 An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the same length, and its
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
 between the images is the distance between the vertices, and `φ` preserves the relations
-`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`.
+`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. In an acyclic graph, each dart
+is crossed from its source to its target.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof.
@@ -24,6 +25,8 @@ automorphisms to isomorphisms between two graphs, with the same proof.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_src_tgt`: a dart of an acyclic graph is crossed from its
+  source to its target.
 
 ## References
 
@@ -66,5 +69,18 @@ theorem crosses_equivV_iff {a b : Γ.V} {e : Γ.E} :
   simp only [crosses_iff, map_src, map_tgt, isBetween_equivV_iff, dist_equivV]
 
 end TauCeti.SerreGraph.Iso
+
+namespace TauCeti.SerreGraph
+
+/-- **A dart of an acyclic graph is crossed from its source to its target.** -/
+theorem IsAcyclic.crosses_src_tgt {Γ : SerreGraph} (h : Γ.IsAcyclic) (e : Γ.E) :
+    Γ.Crosses (Γ.src e) (Γ.tgt e) e := by
+  refine Path.crosses_of_length_eq_dist (p := (Γ.dart e).toPath) ?_ (by simp)
+  refine le_antisymm ?_ (Γ.dist_src_tgt_le_one e)
+  rw [Quiver.Path.length_toPath, Nat.one_le_iff_ne_zero, Ne,
+    dist_eq_zero_iff ⟨(Γ.dart e).toPath⟩]
+  exact h.src_ne_tgt e
+
+end TauCeti.SerreGraph
 
 end
