@@ -139,7 +139,9 @@ smooth families (`SymplecticGeometry.StableMap.IsSmoothFamily`). Its derivative 
 families through `(u₀, e₀)` is a real-linear function of the variation of `u`
 (`SymplecticGeometry.StableMap.variation`) and of `∂_t e t` at `t = 0`; since `η u z` is linear
 in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u z) conj`, on maps to
-`ℂ`, is an example.
+`ℂ`, is an example. Reparametrizing a smooth family as `t ↦ u (c * t)` keeps it smooth
+(`SymplecticGeometry.StableMap.IsSmoothFamily.comp_mul`) and multiplies its variation by `c`
+(`SymplecticGeometry.StableMap.variation_comp_mul`), by the chain rule.
 
 * `SymplecticGeometry.StableMap.linearization`: the vertical linearization along a family
   `t ↦ (u t, e t)`, the derivative `sectionDeriv` of `t ↦ ∂bar_J (u t) + η (u t) (e t)`.
@@ -915,6 +917,37 @@ omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
 theorem variation_def (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
     variation I u z = mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ) :=
   (rfl)
+
+/-- Reparametrizing a smooth family linearly in time, `t ↦ u (c * t)`, gives a smooth family. -/
+theorem IsSmoothFamily.comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (c : ℝ) :
+    IsSmoothFamily I fun t ↦ u (c * t) := fun i ↦
+  (hu i).comp ((((contDiff_const (c := c)).mul contDiff_id).contMDiff.comp contMDiff_fst).prodMk
+    contMDiff_snd)
+
+/-- The variation of the reparametrized family `t ↦ u (c * t)` is `c` times that of `u`. -/
+theorem variation_comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (c : ℝ)
+    (z : Σ i, C i) :
+    variation I (fun t ↦ u (c * t)) z = c • variation I u z := by
+  obtain ⟨i, x⟩ := z
+  have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ⟨i, x⟩) 0 :=
+    (((hu i).comp (contMDiff_id.prodMk contMDiff_const)) 0).mdifferentiableAt (by simp)
+  have hf : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ c * t) 0 :=
+    ((contDiff_const.mul contDiff_id : ContDiff ℝ 1 fun t : ℝ ↦ c * t).contMDiff.mdifferentiable
+      one_ne_zero) 0
+  have hc :
+      mfderiv 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ c * t) 0 ((1 : ℝ) : TangentSpace 𝓘(ℝ) (0 : ℝ)) = c := by
+    rw [mfderiv_eq_fderiv, fderiv_const_mul differentiableAt_id, fderiv_fun_id]
+    -- `NormedSpace.fromTangentSpace` is the identity of `ℝ`, by definition.
+    exact mul_one c
+  rw [variation_def, variation_def]
+  have h := mfderiv_comp_apply_of_eq (x := (0 : ℝ)) (g := fun t ↦ u t ⟨i, x⟩) hg hf (mul_zero c)
+    ((1 : ℝ) : TangentSpace 𝓘(ℝ) (0 : ℝ))
+  rw [Function.comp_def] at h
+  refine h.trans ?_
+  rw [hc]
+  have h1 :=
+    (mfderiv 𝓘(ℝ) I (fun t ↦ u t ⟨i, x⟩) 0).map_smul c ((1 : ℝ) : TangentSpace 𝓘(ℝ) (0 : ℝ))
+  exact (congrArg _ (mul_one c).symm).trans h1
 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
 
