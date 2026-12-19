@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # Common ground for the diamonds of contraction steps
@@ -15,16 +16,14 @@ Each case of the diamond of two contraction steps
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep`) contracts two different components
 `v₁` and `v₂` of a curve `C` in the two orders, and compares the two curves reached. Both have the
 components of `C` other than `v₁` and `v₂`, nested as subtypes in the two orders, and their
-normalizations map to that of `C`. This file gathers what the cases share:
+normalizations map to that of `C`. The components left over in one order and in the other are
+matched by `Equiv.subtypeNeSubtypeNeComm`, under which the underlying component of the image of
+`i` is `i.val.val` by definition; a point of either normalization is determined by its image in
+the normalization of `C` (`Sigma.map_val_map_val_injective`), and the identity of the components
+left over lies over the identity there
+(`Diffeomorph.sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm`). This file gathers
+what the cases share on top of these:
 
-* `Equiv.subtypeNeSubtypeNeComm`: the components left over, in one order and in the other. It
-  is Tau Ceti's `Equiv.subtypeSubtypeComm` for the predicates `· ≠ v₁` and `· ≠ v₂`, written out
-  so that the underlying component of the image of `i` is `i.val.val` by definition; the identity
-  diffeomorphism of `C.X i.val.val` then has the type that `Diffeomorph.sigmaCongr` needs.
-* `Sigma.map_val_map_val_injective` and
-  `Diffeomorph.sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm`: a point of either
-  normalization is determined by its image in the normalization of `C`, and the identity of the
-  components left over lies over the identity there.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe`: the arrow between two curves on the
   components left over that is the identity on the normalization of `C`, from a matching of flag
   pairs and of marks checked in that normalization. It plays the part of Tau Ceti's
@@ -48,80 +47,6 @@ normalizations map to that of `C`. This file gathers what the cases share:
 public noncomputable section
 
 open scoped Manifold ContDiff
-
-/-! ### The components left over -/
-
-namespace Equiv
-
-variable {α : Type*} {a b : α}
-
-/-- **Deleting two different elements in either order.** The elements of `α` other than `a` and
-`b`, as a subtype of `{x // x ≠ a}` and as a subtype of `{x // x ≠ b}`. This is
-`Equiv.subtypeSubtypeComm` for these predicates, with a body that keeps the underlying element of
-`α` by definition. -/
-@[expose]
-def subtypeNeSubtypeNeComm (h : a ≠ b) :
-    {x : {x // x ≠ a} // x ≠ ⟨b, h.symm⟩} ≃ {x : {x // x ≠ b} // x ≠ ⟨a, h⟩} where
-  toFun x := ⟨⟨x.val.val, fun h' ↦ x.property (Subtype.ext h')⟩,
-    fun h' ↦ x.val.property (congrArg Subtype.val h')⟩
-  invFun x := ⟨⟨x.val.val, fun h' ↦ x.property (Subtype.ext h')⟩,
-    fun h' ↦ x.val.property (congrArg Subtype.val h')⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- Deleting two elements in either order keeps the underlying element. -/
-@[simp]
-theorem coe_coe_subtypeNeSubtypeNeComm_apply (h : a ≠ b) (x) :
-    ((subtypeNeSubtypeNeComm h x : {x // x ≠ b}) : α) = x.val.val :=
-  rfl
-
-/-- The inverse of deleting `a` and then `b` is deleting `b` and then `a`. -/
-@[simp]
-theorem symm_subtypeNeSubtypeNeComm (h : a ≠ b) :
-    (subtypeNeSubtypeNeComm h).symm = subtypeNeSubtypeNeComm h.symm :=
-  rfl
-
-end Equiv
-
-namespace Sigma
-
-/-- **A point of a twice restricted disjoint union is determined by its image in the original
-one.** -/
-theorem map_val_map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Prop}
-    {Q : Subtype P → Prop} :
-    Function.Injective fun x : Σ j : Subtype Q, X j.val.val ↦
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ j : Subtype P, X j) :=
-  (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
-
-end Sigma
-
-namespace Diffeomorph
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-  {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
-  {v₁ v₂ : ι}
-
-/-- **The identity of the components left over lies over the identity.** Matching the components
-other than `v₁` and `v₂` in the two nested orders, by the identity of each, does not move the
-underlying point of `Σ i, X i`. -/
-theorem sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm (hne : v₁ ≠ v₂)
-    (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, X i.val.val) :
-    Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        (sigmaCongr (Equiv.subtypeNeSubtypeNeComm hne)
-          (fun i ↦ Diffeomorph.refl I (X i.val.val) n) x) : Σ i : {i // i ≠ v₂}, X i) =
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ i : {i // i ≠ v₁}, X i) := by
-  -- `Diffeomorph.sigmaCongr_apply` cannot be rewritten under `Sigma.map`, whose type depends on
-  -- the indices; both sides are `⟨x.1.1.1, x.2⟩` once it is applied.
-  exact (congrArg
-    (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id)
-      (Sigma.map Subtype.val (fun _ ↦ id) z : Σ i : {i // i ≠ v₂}, X i))
-    (sigmaCongr_apply _ _ x)).trans rfl
-
-end Diffeomorph
 
 namespace TauCeti.NodalGluing
 
@@ -225,47 +150,39 @@ def ofSubtypeNeSubtypeNe (φ : Flag ≃ Flag')
       (Diffeomorph.sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm hne _).trans
         (hinr j))
 
-variable {hne} {φ : Flag ≃ Flag'}
-  {h : ∀ q : Flag × Bool, ∃ b,
-    Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (flagPoint d q) : Σ i : {i // i ≠ v₁}, X i) =
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (flagPoint d' (φ q.1, b)) :
-          Σ i : {i // i ≠ v₂}, X i)}
-  {π : Equiv.Perm R}
-  {hinl : ∀ a,
-    Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (m.point (.inl a)) : Σ i : {i // i ≠ v₁}, X i) =
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (m'.point (.inl a)) : Σ i : {i // i ≠ v₂}, X i)}
-  {hinr : ∀ j,
-    Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (m.point (.inr j)) : Σ i : {i // i ≠ v₁}, X i) =
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) (m'.point (.inr (π j))) :
-          Σ i : {i // i ≠ v₂}, X i)}
+variable {hne}
+
+/-- The arrow that is the identity over the original curve sends the point `x` of a component to
+the same point of the same component, seen in the other order. -/
+@[simp]
+theorem ofSubtypeNeSubtypeNe_apply (φ : Flag ≃ Flag') (h : _) (π : Equiv.Perm R) (hinl : _)
+    (hinr : _) (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, X i.val.val) :
+    ofSubtypeNeSubtypeNe (I := I) (n := n) (m := m) (m' := m') hne φ h π hinl hinr x =
+      ⟨Equiv.subtypeNeSubtypeNeComm hne x.1, x.2⟩ :=
+  ofMatching_apply _ _ _ _ x
 
 /-- The arrow that is the identity over the original curve permutes the auxiliary labels by
 `π`. -/
 @[simp]
-theorem perm_ofSubtypeNeSubtypeNe :
-    (ofSubtypeNeSubtypeNe (I := I) (n := n) hne φ h π hinl hinr).perm = π :=
+theorem perm_ofSubtypeNeSubtypeNe (φ : Flag ≃ Flag') (h : _) (π : Equiv.Perm R) (hinl : _)
+    (hinr : _) :
+    (ofSubtypeNeSubtypeNe (I := I) (n := n) (m := m) (m' := m') hne φ h π hinl hinr).perm = π :=
   perm_ofMatching ..
 
 /-- The arrow that is the identity over the original curve keeps the underlying point of
 `Σ i, X i`. -/
-theorem sigmaMap_val_sigmaMap_val_ofSubtypeNeSubtypeNe_apply
+theorem sigmaMap_val_sigmaMap_val_ofSubtypeNeSubtypeNe_apply (φ : Flag ≃ Flag') (h : _)
+    (π : Equiv.Perm R) (hinl : _) (hinr : _)
     (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, X i.val.val) :
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        (ofSubtypeNeSubtypeNe (I := I) (n := n) hne φ h π hinl hinr x) :
+        (ofSubtypeNeSubtypeNe (I := I) (n := n) (m := m) (m' := m') hne φ h π hinl hinr x) :
           Σ i : {i // i ≠ v₂}, X i) =
       Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ i : {i // i ≠ v₁}, X i) :=
-  -- `ofMatching_apply` cannot be rewritten under `Sigma.map`, whose type depends on the indices;
-  -- both sides are `⟨x.1.1.1, x.2⟩` once it is applied.
-  (congrArg (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id)
-      (Sigma.map Subtype.val (fun _ ↦ id) z : Σ i : {i // i ≠ v₂}, X i))
-    (ofMatching_apply _ _ _ _ x)).trans rfl
+        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ i : {i // i ≠ v₁}, X i) := by
+  rw [ofSubtypeNeSubtypeNe_apply]
+  -- `simp` cannot reduce `Sigma.map` on the pair `x`, which is not written out; both sides are
+  -- `⟨x.1.1.1, x.2⟩` by the definitions of `Sigma.map` and `Equiv.subtypeNeSubtypeNeComm`.
+  rfl
 
 end AuxiliaryIso
 

@@ -286,7 +286,7 @@ def contractTailBridgeIso :
 @[simp]
 theorem perm_contractTailBridgeIso :
     (C.contractTailBridgeIso htail hm₁ hbridge hp hm₂ hk).perm = Equiv.refl R :=
-  AuxiliaryIso.perm_ofSubtypeNeSubtypeNe
+  AuxiliaryIso.perm_ofSubtypeNeSubtypeNe ..
 
 /-- The arrow between the two curves reached is the identity on the normalization: a point and its
 image are the same point of the normalization of `C`. -/
@@ -295,7 +295,7 @@ theorem sigmaMap_sigmaMap_contractTailBridgeIso_apply (x) :
       (C.contractTailBridgeIso htail hm₁ hbridge hp hm₂ hk x)) =
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) := by
   rw [contractTailBridgeIso]
-  exact AuxiliaryIso.sigmaMap_val_sigmaMap_val_ofSubtypeNeSubtypeNe_apply x
+  exact AuxiliaryIso.sigmaMap_val_sigmaMap_val_ofSubtypeNeSubtypeNe_apply _ _ _ _ _ x
 
 /-! ### The diamond -/
 
