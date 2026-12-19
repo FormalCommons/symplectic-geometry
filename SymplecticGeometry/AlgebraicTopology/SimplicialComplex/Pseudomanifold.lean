@@ -72,34 +72,23 @@ open Finsupp
 
 namespace TauCeti.OrderedSimplicialChain
 
+open _root_.AbstractSimplicialComplex
+
 variable {ι : Type*} [LinearOrder ι] {K : AbstractSimplicialComplex ι} (R : Type*) [Ring R]
 
 /-- The ordered boundary of an edge with vertices `a < b` is `[b] - [a]`. -/
-theorem boundary_single_of_val_eq_pair {c : AbstractSimplicialComplex.RealizationCell K 1}
+theorem boundary_single_of_val_eq_pair {c : RealizationCell K 1}
     {a b : ι} (hc : c.val.val = {a, b}) (hab : a < b) :
     boundary R 0 (single c 1) =
-      single (AbstractSimplicialComplex.RealizationCell.vertex K b) 1 -
-        single (AbstractSimplicialComplex.RealizationCell.vertex K a) 1 := by
-  have h0 := c.vertexEmbedding_mem 0
-  have h1 := c.vertexEmbedding_mem 1
-  have hlt : c.vertexEmbedding 0 < c.vertexEmbedding 1 :=
-    c.strictMono_vertexEmbedding (by decide)
-  rw [hc, Finset.mem_insert, Finset.mem_singleton] at h0 h1
-  have hv : c.vertexEmbedding 0 = a ∧ c.vertexEmbedding 1 = b := by
-    rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [h0, h1] at hlt ⊢ <;>
-      first | exact ⟨rfl, rfl⟩ | exact absurd hlt (lt_irrefl _) | exact absurd hlt (lt_asymm hab)
-  have hf0 : c.face 0 = AbstractSimplicialComplex.RealizationCell.vertex K b :=
-    AbstractSimplicialComplex.RealizationCell.ext (by
-      rw [AbstractSimplicialComplex.RealizationCell.face_val, hc, hv.1,
-        AbstractSimplicialComplex.RealizationCell.vertex_val,
-        Finset.erase_insert (by simpa using hab.ne)])
-  have hf1 : c.face 1 = AbstractSimplicialComplex.RealizationCell.vertex K a :=
-    AbstractSimplicialComplex.RealizationCell.ext (by
-      rw [AbstractSimplicialComplex.RealizationCell.face_val, hc, hv.2,
-        AbstractSimplicialComplex.RealizationCell.vertex_val, Finset.pair_comm,
-        Finset.erase_insert (by simpa using hab.ne')])
-  rw [boundary_single, Fin.sum_univ_two, ← hf0, ← hf1]
-  simp [sub_eq_add_neg]
+      single (RealizationCell.vertex K b) 1 - single (RealizationCell.vertex K a) 1 := by
+  have hlt : ∀ w ∈ (RealizationCell.vertex K a).val.val, w < b := by simpa using hab
+  have hK : insert b (RealizationCell.vertex K a).val.val ∈ K := by
+    simpa [hc, Finset.pair_comm] using c.val.property
+  obtain rfl : c = (RealizationCell.vertex K a).cone b hlt hK :=
+    RealizationCell.ext (by simp [hc, Finset.pair_comm])
+  rw [boundary_single, Fin.sum_univ_two]
+  have := RealizationCell.face_cone_last _ b hlt hK
+  simp_all [sub_eq_add_neg]
 
 end TauCeti.OrderedSimplicialChain
 
@@ -131,10 +120,8 @@ theorem mem_pseudomanifoldBoundary {σ : Finset ι} :
   simp [pseudomanifoldBoundary, and_assoc]
 
 /-- The boundary subcomplex is a subcomplex. -/
-theorem pseudomanifoldBoundary_le : K.pseudomanifoldBoundary k ≤ K := by
-  intro σ hσ
-  obtain ⟨hne, τ, hτ, -, -, hστ⟩ := mem_pseudomanifoldBoundary.mp hσ
-  exact (K.isRelLowerSet_faces hτ).2 hστ hne
+theorem pseudomanifoldBoundary_le : K.pseudomanifoldBoundary k ≤ K :=
+  TauCeti.PreAbstractSimplicialComplex.ofGenerators_le_iff.mpr fun _ ht _ => ht.1
 
 /-- Two `k`-simplices of `K` are adjacent when they share a `(k - 1)`-simplex of `K`. -/
 def FacetAdj (σ σ' : Finset ι) : Prop :=
