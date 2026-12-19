@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.GradedAlgebra.Basic
 public import SymplecticGeometry.RingTheory.NovikovSeries.Opposite
 public import TauCeti.RingTheory.GradedAlgebra.Subalgebra
 public import TauCeti.RingTheory.NovikovSeries.Grading
+import SymplecticGeometry.Algebra.DirectSum.Comap
 import TauCeti.Algebra.Homology.DG.Algebra.Defs
 
 /-!
@@ -28,6 +29,8 @@ of the Novikov series.
 
 ## Main results
 
+* `TauCeti.NovikovSeries.coeAddMonoidHom_gradeBy_injective`: a sum of homogeneous Novikov series,
+  one of each degree, determines its summands.
 * `SymplecticGeometry.mem_novikovRing_iff`: a series lies in the ring exactly when its support
   meets finitely many degrees.
 * `SymplecticGeometry.novikovRing.gradedAlgebra`: the degrees make `novikovRing R gr a` a graded
@@ -42,9 +45,9 @@ of the Novikov series.
 With zero differential the ring is a differential graded algebra, by Tau Ceti's
 `TauCeti.isDGAlgebra_zero` applied to this grading (see the `example` at the end of the file).
 
-The proof of `SymplecticGeometry.novikovRing.isInternal_grading` follows that of the reverse
-direction of Tau Ceti's `TauCeti.NovikovSeries.isInternal_gradeBy_iff`, for the pieces of the
-subalgebra.
+The internal grading `SymplecticGeometry.novikovRing.isInternal_grading` comes from
+`DirectSum.isInternal_submodule_comap_of_injective`, since the sum of Tau Ceti's homogeneous pieces
+is direct over any semiring (`TauCeti.NovikovSeries.coeAddMonoidHom_gradeBy_injective`).
 
 ## References
 
@@ -58,6 +61,19 @@ noncomputable section
 
 open TauCeti TauCeti.NovikovSeries
 open scoped DirectSum
+
+namespace TauCeti.NovikovSeries
+
+variable {R H ι : Type*} [Semiring R] [AddZeroClass H] {N : H →+ ℝ} [DecidableEq ι]
+
+/-- A sum of homogeneous Novikov series, one of each degree, determines its summands: the sum of
+the homogeneous pieces is direct. -/
+theorem coeAddMonoidHom_gradeBy_injective (f : H → ι) :
+    Function.Injective (DirectSum.coeAddMonoidHom (gradeBy R N f)) := fun x y hxy =>
+  DirectSum.ext fun i => Subtype.ext <| by
+    rw [← gradeProj_coeAddMonoidHom, ← gradeProj_coeAddMonoidHom, hxy]
+
+end TauCeti.NovikovSeries
 
 namespace SymplecticGeometry
 
@@ -111,43 +127,18 @@ theorem single_mem_novikovRing (h : H) (r : R) : single h r ∈ novikovRing R gr
 
 namespace novikovRing
 
-/-- Taking Tau Ceti's homogeneous component of degree `k` of a sum of elements of the finitely
-graded Novikov ring, one of each degree, gives the summand of degree `k`. -/
-theorem gradeProj_coe_coeAddMonoidHom
-    (x : ⨁ k, (novikovRing R gr a).grading (gradeBy R a gr) k) (k : ℤ) :
-    gradeProj R a gr k
-        (DirectSum.coeAddMonoidHom ((novikovRing R gr a).grading (gradeBy R a gr)) x :
-          NovikovSeries R H a) =
-      ((x k : novikovRing R gr a) : NovikovSeries R H a) := by
-  let φ : ∀ k, (novikovRing R gr a).grading (gradeBy R a gr) k →+ gradeBy R a gr k := fun k =>
-    { toFun := fun y => ⟨y, (Subalgebra.mem_grading_iff _ _).1 y.property⟩,
-      map_zero' := rfl, map_add' := fun _ _ => rfl }
-  have h : (novikovRing R gr a).val.toAddMonoidHom.comp (DirectSum.coeAddMonoidHom _) =
-      (DirectSum.coeAddMonoidHom (gradeBy R a gr)).comp (DirectSum.map φ) :=
-    DirectSum.addHom_ext fun _ _ => by simp [φ]
-  have hx : ((DirectSum.coeAddMonoidHom _ x : novikovRing R gr a) : NovikovSeries R H a) =
-      DirectSum.coeAddMonoidHom (gradeBy R a gr) (DirectSum.map φ x) := by
-    simpa using DFunLike.congr_fun h x
-  rw [hx, gradeProj_coeAddMonoidHom, DirectSum.map_apply]
-  simp [φ]
-
 /-- The finitely graded Novikov ring is the internal direct sum of its elements of each degree. -/
 theorem isInternal_grading :
     DirectSum.IsInternal ((novikovRing R gr a).grading (gradeBy R a gr)) := by
-  refine ⟨fun x y hxy => DirectSum.ext fun k => Subtype.ext (Subtype.ext ?_), fun x => ?_⟩
-  · rw [← gradeProj_coe_coeAddMonoidHom, ← gradeProj_coe_coeAddMonoidHom]
-    exact congrArg (fun z : novikovRing R gr a => gradeProj R a gr k (z : NovikovSeries R H a)) hxy
-  · have hfin := mem_novikovRing_iff.1 x.property
-    refine ⟨∑ k ∈ hfin.toFinset,
-      DirectSum.of (fun k => (novikovRing R gr a).grading (gradeBy R a gr) k) k
-        ⟨⟨_, gradeProj_mem_novikovRing k (x : NovikovSeries R H a)⟩,
-          (Subalgebra.mem_grading_iff _ _).2
-            (gradeProj_mem_gradeBy gr k (x : NovikovSeries R H a))⟩,
-      ?_⟩
-    rw [map_sum]
-    refine Subtype.ext ?_
-    simp only [DirectSum.coeAddMonoidHom_of, AddSubmonoidClass.coe_finsetSum]
-    exact sum_gradeProj_eq_self (by simp)
+  have hg : (novikovRing R gr a).grading (gradeBy R a gr) =
+      fun k => (gradeBy R a gr k).comap (novikovRing R gr a).val.toLinearMap :=
+    funext fun _ => Submodule.ext fun _ => by simp
+  rw [hg]
+  exact DirectSum.isInternal_submodule_comap_of_injective
+    (coeAddMonoidHom_gradeBy_injective gr) (f := (novikovRing R gr a).val.toLinearMap)
+    Subtype.val_injective (by
+      rw [AlgHom.toLinearMap_eq_coe, ← Subalgebra.toSubmodule_subtype, Submodule.range_subtype,
+        toSubmodule_novikovRing])
 
 /-- The degrees make the finitely graded Novikov ring a graded algebra. -/
 instance gradedAlgebra : GradedAlgebra ((novikovRing R gr a).grading (gradeBy R a gr)) where
@@ -160,10 +151,19 @@ theorem coe_decompose_apply (x : novikovRing R gr a) (k : ℤ) :
     ((DirectSum.decompose ((novikovRing R gr a).grading (gradeBy R a gr)) x k :
         novikovRing R gr a) : NovikovSeries R H a) =
       gradeProj R a gr k x := by
-  have hx := DirectSum.Decomposition.left_inv
-    (ℳ := (novikovRing R gr a).grading (gradeBy R a gr)) x
-  rw [DirectSum.Decomposition.decompose'_eq] at hx
-  rw [← gradeProj_coe_coeAddMonoidHom, hx]
+  classical
+  conv_rhs =>
+    rw [← DirectSum.sum_support_decompose ((novikovRing R gr a).grading (gradeBy R a gr)) x]
+  simp only [AddSubmonoidClass.coe_finsetSum]
+  rw [map_sum, Finset.sum_eq_single k]
+  · exact (gradeProj_eq_self_of_mem_gradeBy ((Subalgebra.mem_grading_iff _ _).1
+      (DirectSum.decompose ((novikovRing R gr a).grading (gradeBy R a gr)) x k).property)).symm
+  · intro i _ hik
+    exact gradeProj_eq_zero_of_mem_gradeBy hik ((Subalgebra.mem_grading_iff _ _).1
+      (DirectSum.decompose ((novikovRing R gr a).grading (gradeBy R a gr)) x i).property)
+  · intro hk
+    rw [DFinsupp.notMem_support_iff.1 hk, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero,
+      map_zero]
 
 section Opposite
 
