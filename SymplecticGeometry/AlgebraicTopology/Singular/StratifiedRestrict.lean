@@ -1,0 +1,276 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
+public import SymplecticGeometry.Data.Set.Restrict
+public import TauCeti.Data.Set.Restrict
+
+/-!
+# Stratified chains on the preimage of a lower set of strata
+
+Let `σ : M → S` be a stratification with a dimension function `dim : S → ℤ`, and let `T : Set S`.
+The preimage `σ ⁻¹' T` is stratified by `T` through `T.restrictPreimage σ`; when `σ` is cell-like
+for `dim` and `T` is a lower set, so is this restriction, for the dimension function
+`fun t ↦ dim t` (Tau Ceti's `TauCeti.IsCellLike.restrictPreimage`). The cases used in Pardon's
+proof of Proposition 6.2.3 are `T = Iic t`, the closed stratum `M^{≤t}`, and `T = Iio t`, its
+boundary `M^{<t}`. This file passes the data of the stratified chains of
+`SymplecticGeometry.stratifiedChains` from `M` to `σ ⁻¹' T`.
+
+* `SymplecticGeometry.StratumLines.restrictPreimage L T`: the lines of `L` on the strata in `T`,
+  with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
+  nonempty exactly when the stratum of `M` is (`Set.nonempty_preimage_restrictPreimage_iff`).
+* `SymplecticGeometry.stratumPairRestrictPreimageIso`: for `T` a lower set, a point `p` of
+  `σ ⁻¹' T` and `s ∈ T`, the closed stratum of `s` in `σ ⁻¹' T` and its complement of `p` are
+  homeomorphic to the closed stratum of `s` in `M` and its complement of `p`, as pairs, since the
+  closed stratum lies in `σ ⁻¹' T`. The isomorphism commutes with the inclusions of closed strata
+  (`SymplecticGeometry.stratumPairRestrictPreimageIso_hom_comp_stratumPairMap`), and with the
+  inclusions into `(M, M \ {p})`
+  (`SymplecticGeometry.stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap`).
+  Tau Ceti's `TopCat.restrictPreimagePairRestrictPreimageIso` is the same isomorphism for pairs
+  whose subspaces are written as preimages under the inclusion of `σ ⁻¹' T`, which those of
+  `SymplecticGeometry.stratumPair` are not.
+* `SymplecticGeometry.stratumChainsRestrictPreimageIso`: the induced isomorphism of the relative
+  chains `SymplecticGeometry.stratumChains`, with any coefficients, the image of the isomorphism
+  of pairs under Tau Ceti's `TopPair.singularChainComplexFunctor`. It commutes with the stratum
+  maps `SymplecticGeometry.stratumChainsMap` of `L` and of its restriction
+  (`SymplecticGeometry.stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap`), and turns the
+  maps `SymplecticGeometry.stratumChainsToPair` along maps of pairs out of the closed strata of
+  `M` into those along their composites with the isomorphism of pairs
+  (`SymplecticGeometry.stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair`); in
+  particular, followed by the map into the relative chains of `(M, M \ {p})`, it is the map of
+  the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by the
+  inclusion into `(M, M \ {p})`
+  (`stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), Example 6.2.1 and the proof of
+  Proposition 6.2.3][Pardon2016]
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Set
+
+universe w v u
+
+namespace SymplecticGeometry
+
+variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
+  {M : Type w} {σ : M → S}
+
+section Lines
+
+variable [Preadditive C]
+
+/-- The restriction of coefficient lines on the strata of `σ : M → S` to the stratification
+`T.restrictPreimage σ` of `σ ⁻¹' T` by `T`: the lines of the strata in `T`, with the same
+coboundaries. It is exposed so that the lines and coboundaries of the restriction are those of `L`
+by definition, as the chains of the restriction are compared with those of `M`. -/
+@[expose]
+def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
+    StratumLines (T.restrictPreimage σ) (fun t ↦ dim t) C where
+  line t := L.line t
+  coboundary _ _ hst hdim := L.coboundary (Subtype.coe_lt_coe.2 hst) hdim
+  coboundary_comp_coboundary _ _ _ _ hs₀ hst htu hst' ht'u hne hs hu hs' hu' :=
+    L.coboundary_comp_coboundary (nonempty_preimage_restrictPreimage_singleton_iff T |>.1 hs₀)
+      (Subtype.coe_lt_coe.2 hst) (Subtype.coe_lt_coe.2 htu) (Subtype.coe_lt_coe.2 hst')
+      (Subtype.coe_lt_coe.2 ht'u) (Subtype.coe_injective.ne hne) hs hu hs' hu'
+
+variable (L : StratumLines σ dim C) (T : Set S)
+
+@[simp]
+theorem StratumLines.restrictPreimage_line (t : T) : (L.restrictPreimage T).line t = L.line t :=
+  (rfl)
+
+@[simp]
+theorem StratumLines.restrictPreimage_coboundary {s t : T} (hst : s < t)
+    (hdim : dim t = dim s + 1) :
+    (L.restrictPreimage T).coboundary hst hdim = L.coboundary (Subtype.coe_lt_coe.2 hst) hdim :=
+  (rfl)
+
+end Lines
+
+variable [TopologicalSpace M] {T : Set S} (hT : IsLowerSet T) (p : σ ⁻¹' T)
+
+section Pairs
+
+include hT in
+/-- For a lower set `T`, a point `p` of `σ ⁻¹' T` and `s ∈ T`, the isomorphism of the pair of the
+closed stratum of `s` in `σ ⁻¹' T` and its complement of `p` with the pair of the closed stratum of
+`s` in `M` and its complement of `p`, given by the inclusion of `σ ⁻¹' T` into `M`. -/
+def stratumPairRestrictPreimageIso (s : T) :
+    stratumPair (T.restrictPreimage σ) p s ≅ stratumPair σ p.val s where
+  hom := TopPair.ofInclusionMap _ _
+    ⟨fun x ↦ ⟨x.val.val, mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩,
+      by fun_prop⟩
+    fun _ hx ↦ ⟨Subtype.property _, fun h ↦ hx.2 (Subtype.ext h)⟩
+  inv := TopPair.ofInclusionMap _ _
+    ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
+      (preimage_restrictPreimage_Iic T s).superset (mem_preimage.2 x.property)⟩, by fun_prop⟩
+    fun _ hx ↦ ⟨Subtype.property _, fun h ↦ hx.2 (congrArg Subtype.val h)⟩
+  hom_inv_id := (TopPair.ofInclusionMap_comp ..).symm.trans TopPair.ofInclusionMap_id
+  inv_hom_id := (TopPair.ofInclusionMap_comp ..).symm.trans TopPair.ofInclusionMap_id
+
+/-- The map of ambient spaces of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the
+inclusion of `σ ⁻¹' T` into `M`, on the closed stratum of `s`. -/
+theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
+    TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom =
+      TopCat.ofHom
+        ⟨fun x ↦ ⟨x.val.val,
+          mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩, by fun_prop⟩ :=
+  TopPair.ofInclusionMap_fst _ _
+
+theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
+    TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv =
+      TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
+        (preimage_restrictPreimage_Iic T s).superset (mem_preimage.2 x.property)⟩,
+        by fun_prop⟩ :=
+  TopPair.ofInclusionMap_fst _ _
+
+@[simp]
+theorem stratumPairRestrictPreimageIso_hom_fst_apply (s : T)
+    (x : (T.restrictPreimage σ ⁻¹' Iic s : Set (σ ⁻¹' T))) :
+    (TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom x).val = x.val.val := by
+  rw [stratumPairRestrictPreimageIso_hom_fst]
+  rfl
+
+@[simp]
+theorem stratumPairRestrictPreimageIso_inv_fst_apply (s : T) (x : (σ ⁻¹' Iic (s : S) : Set M)) :
+    ((TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv x).val).val = x.val := by
+  rw [stratumPairRestrictPreimageIso_inv_fst]
+  rfl
+
+/-- The isomorphism of pairs of closed strata commutes with the inclusions of closed strata. -/
+@[reassoc (attr := simp)]
+theorem stratumPairRestrictPreimageIso_hom_comp_stratumPairMap {s t : T} (hst : s ≤ t) :
+    (stratumPairRestrictPreimageIso hT p s).hom ≫
+        stratumPairMap σ p.val (Subtype.coe_le_coe.2 hst) =
+      stratumPairMap (T.restrictPreimage σ) p hst ≫
+        (stratumPairRestrictPreimageIso hT p t).hom := by
+  rw [stratumPairMap_def, stratumPairMap_def]
+  exact TopPair.ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl
+
+/-- The inclusion of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` into `(M, M \ {p})`. -/
+def restrictPreimagePointComplPairMap :
+    TopPair.ofSubset (X := TopCat.of (σ ⁻¹' T)) ({p}ᶜ : Set (σ ⁻¹' T)) ⟶
+      TopPair.ofSubset (X := TopCat.of M) ({p.val}ᶜ : Set M) :=
+  TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal _))
+    fun _ hx h ↦ hx (Subtype.ext h)
+
+omit [PartialOrder S] in
+/-- The map of ambient spaces of `SymplecticGeometry.restrictPreimagePointComplPairMap` is the
+inclusion of `σ ⁻¹' T` into `M`. -/
+theorem restrictPreimagePointComplPairMap_fst :
+    TopPair.Hom.fst (restrictPreimagePointComplPairMap p) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' T)) :=
+  TopPair.ofSubsetMap_fst _ _
+
+omit [PartialOrder S] in
+@[simp]
+theorem restrictPreimagePointComplPairMap_fst_apply (x : σ ⁻¹' T) :
+    TopPair.Hom.fst (restrictPreimagePointComplPairMap p) x = x.val := by
+  rw [restrictPreimagePointComplPairMap_fst]
+  rfl
+
+/-- The isomorphism of pairs of closed strata, followed by the inclusion of the pair of the closed
+stratum of `s` in `M` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum of
+`s` in `σ ⁻¹' T` into `(σ ⁻¹' T, σ ⁻¹' T \ {p})`, followed by the inclusion into
+`(M, M \ {p})`. -/
+@[reassoc]
+theorem stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap (s : T) :
+    (stratumPairRestrictPreimageIso hT p s).hom ≫
+        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p.val}ᶜ : Set M) (Iic (s : S)) =
+      TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+          ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s) ≫
+        restrictPreimagePointComplPairMap p :=
+  TopPair.hom_ext_of_fst _ (by
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.restrictPreimagePairMap_fst,
+      TopCat.restrictPreimagePairMap_fst, restrictPreimagePointComplPairMap_fst,
+      stratumPairRestrictPreimageIso_hom_fst]
+    rfl)
+
+end Pairs
+
+section Chains
+
+variable [HasCoproducts.{w} C] [Preadditive C]
+
+/-- For a lower set `T`, a point `p` of `σ ⁻¹' T` and `s ∈ T`, the isomorphism of the relative
+chains of the closed stratum of `s` in `σ ⁻¹' T` with those of the closed stratum of `s` in `M`,
+both relative to the complement of `p` and with coefficients in `R`, induced by the isomorphism of
+pairs `SymplecticGeometry.stratumPairRestrictPreimageIso`. -/
+def stratumChainsRestrictPreimageIso (R : C) (s : T) :
+    stratumChains C (T.restrictPreimage σ) p R s ≅ stratumChains C σ p.val R s :=
+  ((TopPair.singularChainComplexFunctor C).obj R).mapIso (stratumPairRestrictPreimageIso hT p s)
+
+theorem stratumChainsRestrictPreimageIso_hom (R : C) (s : T) :
+    (stratumChainsRestrictPreimageIso hT p R s).hom =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (stratumPairRestrictPreimageIso hT p s).hom :=
+  (rfl)
+
+theorem stratumChainsRestrictPreimageIso_inv (R : C) (s : T) :
+    (stratumChainsRestrictPreimageIso hT p R s).inv =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (stratumPairRestrictPreimageIso hT p s).inv :=
+  (rfl)
+
+/-- The isomorphism of chains of closed strata, followed by the map from the chains of the closed
+stratum of `s` in `M` along a map of pairs `g` and a morphism `f` of coefficients, is the map from
+the chains of the closed stratum of `s` in `σ ⁻¹' T` along the isomorphism of pairs followed by
+`g`, and `f`. -/
+@[reassoc]
+theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair {s : T} {P : TopPair.{w}}
+    (g : stratumPair σ p.val s ⟶ P) {X R : C} (f : X ⟶ R) :
+    (stratumChainsRestrictPreimageIso hT p X s).hom ≫ stratumChainsToPair p.val g f =
+      stratumChainsToPair p ((stratumPairRestrictPreimageIso hT p s).hom ≫ g) f := by
+  rw [stratumChainsRestrictPreimageIso_hom, stratumChainsToPair_def, stratumChainsToPair_def,
+    NatTrans.naturality_assoc, Functor.map_comp]
+
+/-- The isomorphism of chains of closed strata, followed by the map from the chains of the closed
+stratum of `s` in `M` to the relative chains of `(M, M \ {p})` along the inclusion and a morphism
+`f` of coefficients, is the map from the chains of the closed stratum of `s` in `σ ⁻¹' T` to the
+relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` along the inclusion and `f`, followed by the map
+induced by the inclusion of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` into `(M, M \ {p})`. -/
+@[reassoc]
+theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap
+    (s : T) {X R : C} (f : X ⟶ R) :
+    (stratumChainsRestrictPreimageIso hT p X s).hom ≫
+        stratumChainsToPair p.val
+          (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p.val}ᶜ : Set M) (Iic (s : S)))
+          f =
+      stratumChainsToPair p
+          (TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+            ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s)) f ≫
+        ((TopPair.singularChainComplexFunctor C).obj R).map
+          (restrictPreimagePointComplPairMap p) := by
+  rw [stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair,
+    stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap, stratumChainsToPair_comp_map]
+
+/-- The isomorphisms of chains of closed strata commute with the stratum maps of the restricted
+lines `L.restrictPreimage T` and of `L`, which have the same coboundaries. -/
+@[reassoc]
+theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap (L : StratumLines σ dim C)
+    {s t : T} (hst : s < t) (hdim : dim t = dim s + 1) :
+    (stratumChainsRestrictPreimageIso hT p (L.line s) s).hom ≫
+        stratumChainsMap p.val L (Subtype.coe_lt_coe.2 hst) hdim =
+      stratumChainsMap p (L.restrictPreimage T) hst hdim ≫
+        (stratumChainsRestrictPreimageIso hT p (L.line t) t).hom := by
+  rw [stratumChainsMap_def, stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair,
+    stratumPairRestrictPreimageIso_hom_comp_stratumPairMap hT p hst.le, stratumChainsMap_def,
+    stratumChainsRestrictPreimageIso_hom]
+  exact (stratumChainsToPair_comp_map ..).symm
+
+end Chains
+
+end SymplecticGeometry
+
+end
