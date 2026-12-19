@@ -13,7 +13,7 @@ import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 /-!
 # Homology of the homotopy cofiber at a boundary point
 
-Let `M` be a topological manifold of dimension `d` with boundary `B`, in the sense of Tau Ceti's
+Suppose that `M` is, as a whole, a `d`-dimensional topological manifold with boundary `B`, as in
 `TauCeti.IsManifoldBoundaryPair univ B d`, and let `p ∈ B`. The map of relative chains
 `SymplecticGeometry.boundaryPointChainsMap p B R : C(B, B \ {p}) ⟶ C(M, M \ {p})`, with
 coefficients in an object `R` of an abelian category, is the map whose homotopy cofiber is the

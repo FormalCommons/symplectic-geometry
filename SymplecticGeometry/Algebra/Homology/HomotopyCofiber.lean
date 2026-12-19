@@ -59,8 +59,8 @@ theorem homologyZeroIso_hom (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.R
     (homologyZeroIso F hc i j hij).hom = (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij :=
   (rfl)
 
-/-- The cone of `F ⟶ 0` vanishes in a degree `i` which is the source of no relation, and so does
-its homology. -/
+/-- The homology of the cone of `F ⟶ 0` vanishes in a degree `i` which is the source of no
+relation, since the cone itself is zero there. -/
 theorem isZero_homology_zero_of_not_rel (i : ι) (hi : ¬ c.Rel i (c.next i)) :
     IsZero ((homotopyCofiber (0 : F ⟶ 0)).homology i) :=
   ShortComplex.isZero_homology_of_isZero_X₂ _
