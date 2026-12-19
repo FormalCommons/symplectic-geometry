@@ -9,6 +9,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Products
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.BandCells
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
+import SymplecticGeometry.Geometry.Manifold.Morse.CellWidth
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
@@ -45,6 +46,21 @@ sign of `𝔬` at `p`, to `Finsupp.single p 1`
 coefficients is identified with finitely supported functions by Tau Ceti's
 `ModuleCat.coprodLinearEquivFinsupp`.
 
+## Independence of the choices
+
+The class of the cell of `p`, and so the isomorphism, does not depend on the choices
+(`TauCeti.MorseOrientation.bandCellClass_eq`, `TauCeti.MorseOrientation.bandCellEquiv_eq`). The
+restriction of the chart does not matter at all, since the restricted charts have the inverse of
+the normalized chart (`TauCeti.MorseOrientation.BandCellChoice.coe_chart_symm`), and the
+characteristic map only uses that inverse
+(`OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm`). For two widths `ε' ≤ ε`, the
+cells cannot be compared in `(M_{c+ε}, M_{c-ε})`, but they can be compared in
+`Hₘ(M_b, M_{c-ε'}; ℤ)`, which the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε'})` identifies with
+`Hₘ(M_b, M_a; ℤ)`. There the characteristic maps of one chart at the two widths are homotopic
+(`OpenPartialHomeomorph.homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion`, in
+`SymplecticGeometry/Geometry/Manifold/Morse/CellWidth.lean`), so the cells give the same map on
+homology (`TauCeti.MorseOrientation.bandCellMap_comp_singularHomologyMap_sublevelPairInclusion`).
+
 Homology is taken with coefficients in `ModuleCat.of ℤ (ULift.{u} ℤ)`, in the universe `u` of `M`,
 since singular homology of spaces in `Type u` needs coproducts indexed by `Type u`.
 
@@ -74,6 +90,8 @@ critical level is Milnor's Theorem 3.2 of *Morse Theory*.
   `TauCeti.MorseOrientation.eq_bandCellClass_iff`, which characterize it.
 * `TauCeti.MorseOrientation.bandCellEquiv` and
   `TauCeti.MorseOrientation.bandCellEquiv_symm_single`: the oriented cell basis.
+* `TauCeti.MorseOrientation.bandCellClass_eq` and `TauCeti.MorseOrientation.bandCellEquiv_eq`:
+  the class of a cell and the oriented cell basis do not depend on the choices.
 
 ## References
 
@@ -147,6 +165,14 @@ theorem chart_target (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
 theorem coe_chart (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     ⇑(D.chart p) = (𝔬.chart p).normalizedChart := by
   rw [chart, PartialDiffeomorph.coe_restrOpen]
+
+/-- The chart of a choice at `p` has the inverse of the normalized Morse chart of `𝔬` at `p`:
+restricting the chart does not change its inverse. -/
+@[simp]
+theorem coe_chart_symm (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
+    ⇑(D.chart p).toPartialEquiv.symm = ⇑(𝔬.chart p).normalizedChart.toPartialEquiv.symm := by
+  rw [chart]
+  exact PartialDiffeomorph.coe_restrOpen_symm _ _
 
 theorem sub_ε_le_add_ε : c - D.ε ≤ c + D.ε := by linarith [D.ε_pos]
 
@@ -386,6 +412,82 @@ theorem bandCellEquiv_symm_single
     LinearMap.map_smul, bandCellClass, asIso_inv, diskFundamentalClass_def]
   -- The left side multiplies by the module structure, the right side by `zsmul`.
   exact int_smul_eq_zsmul _ _ _
+
+/-! ### Independence of the choices -/
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+/-- **The map of a cell does not depend on the width.** For two choices `D` and `D'` with
+`D'.ε ≤ D.ε`, the map of the cell of `p` for `D`, followed by the map induced by the inclusion
+`(M_b, M_{c-ε}) ⟶ (M_b, M_{c-ε'})`, is the map of the cell of `p` for `D'`. -/
+theorem bandCellMap_comp_singularHomologyMap_sublevelPairInclusion
+    (D D' : 𝔬.BandCellChoice a b c) (hε : D'.ε ≤ D.ε)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellMap D m p ≫ TopPair.singularHomologyMap
+        (sublevelPairInclusion f D.sub_ε_le D'.sub_ε_le (by linarith) le_rfl)
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) m =
+      bandCellMap D' m p := by
+  obtain ⟨p, rfl⟩ := p
+  have hdisc := closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+    (s := {y : EuclideanSpace ℝ (Fin (finrank ℝ E)) |
+      ∀ j : Fin (finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f (p : M) ≤ j.val → y j = 0})
+    (D.closedBall_subset_chart_target p)
+  -- The width-`ε` cell of the chart of `D` is homotopic, in `(M_{c+ε}, M_{c-ε'})`, to its
+  -- width-`ε'` cell, which is the width-`ε'` cell of the chart of `D'`.
+  obtain ⟨G⟩ :=
+    OpenPartialHomeomorph.homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion
+      (ψ := (D.chart p).toOpenPartialHomeomorph) hdisc (D.eq_quadratic p)
+      manifoldMorseIndex_le_finrank D'.ε_pos.le hε
+  -- The open partial homeomorphism of a chart has the inverse of its partial equivalence.
+  have hψ : ⇑(D.chart p).toOpenPartialHomeomorph.symm =
+      ⇑(D'.chart p).toOpenPartialHomeomorph.symm :=
+    (D.coe_chart_symm p).trans (D'.coe_chart_symm p).symm
+  rw [bandCellMap, bandCellMap, Category.assoc, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
+  convert ((TopPair.Homotopy.refl (sublevelPairInclusion f _ D'.sub_ε_le le_rfl D.add_ε_le)).comp
+    G).congr_singularHomologyMap
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) using 2
+  · simp only [Category.assoc, sublevelPairInclusion_comp_sublevelPairInclusion]
+  · simp only [Category.assoc, sublevelPairInclusion_comp_sublevelPairInclusion]
+    congr 1
+    exact (OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm _ _ hψ
+      (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+        (D'.closedBall_subset_chart_target p)) (D'.eq_quadratic p) _ _).symm
+
+/-- The class of the cell of `p` for a choice of smaller width is the class for the larger one. -/
+theorem bandCellClass_eq_of_ε_le (D D' : 𝔬.BandCellChoice a b c) (hε : D'.ε ≤ D.ε)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellClass D' m hfs hcompact hcrit p = bandCellClass D m hfs hcompact hcrit p := by
+  refine ((eq_bandCellClass_iff D' m hfs hcompact hcrit p _).2 ?_).symm
+  have h : bandLowerInclusion D' = bandLowerInclusion D ≫
+      sublevelPairInclusion f D.sub_ε_le D'.sub_ε_le (by linarith) le_rfl :=
+    (sublevelPairInclusion_comp_sublevelPairInclusion _ _ _ _ _ _ _ _).symm
+  rw [h, TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply,
+    singularHomologyMap_bandCellClass, ← ConcreteCategory.comp_apply,
+    bandCellMap_comp_singularHomologyMap_sublevelPairInclusion m D D' hε p]
+
+/-- **The class of a cell does not depend on the choices**: neither on the width nor on the
+restrictions of the normalized Morse charts. -/
+theorem bandCellClass_eq (D D' : 𝔬.BandCellChoice a b c)
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellClass D' m hfs hcompact hcrit p = bandCellClass D m hfs hcompact hcrit p := by
+  rcases le_total D'.ε D.ε with h | h
+  · exact bandCellClass_eq_of_ε_le m hfs hcompact hcrit D D' h p
+  · exact (bandCellClass_eq_of_ε_le m hfs hcompact hcrit D' D h p).symm
+
+/-- **The oriented cell basis does not depend on the choices**: the isomorphism
+`TauCeti.MorseOrientation.bandCellEquiv` is the same for any two choices of a width and of
+restrictions of the normalized Morse charts. -/
+theorem bandCellEquiv_eq (D D' : 𝔬.BandCellChoice a b c) :
+    bandCellEquiv D' m hcompact hcrit hf = bandCellEquiv D m hcompact hcrit hf := by
+  refine LinearEquiv.symm_bijective.injective (LinearEquiv.toLinearMap_injective ?_)
+  ext p
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
+    LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, bandCellEquiv_symm_single, bandCellEquiv_symm_single,
+    bandCellClass_eq m hf.contMDiff hcompact hcrit D D' p]
 
 end MorseOrientation
 
