@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
+import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
@@ -84,9 +85,10 @@ The constructions follow those of Tau Ceti's file
 `partialVirtualComplexArrow_comp_partialVirtualComplexArrow`) and `partialVirtualDiagram` are
 adapted here, with circle pairs and the equivariant chains `circleChains.diagonalAction` in place
 of topological pairs and `TopPair.diagonalChainAction`. Those of `partialVirtualChainDiagram`,
-`virtualComplex` and `virtualComplexTopι` (with its proof of naturality) are adapted from Tau
-Ceti's file `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree
-`d + m_B + 1` in place of `d + m_B`.
+`virtualComplex` and `virtualComplexTopι` are adapted from Tau Ceti's file
+`TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree `d + m_B + 1` in
+place of `d + m_B`; `virtualComplexTopι` is the instance of the generic inclusion of a vertex
+`TopCat.KPresheaf.intervalDiagramTotalVertexι`, at the top vertex `⊤ = B`.
 
 ## References
 
@@ -873,29 +875,15 @@ theorem virtualComplex_map
   (rfl)
 
 variable (B) in
-/-- **The inclusion of the top equivariant partial complex** `R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`, as
-the summand of the one-vertex flag `(B)` (`TauCeti.IntervalDiagram.vertexι`), read in cochain
-degrees through the projection of `R_BB(K)` onto the extension of its restriction to chain degrees
-(`HomologicalComplex.πStupidTrunc`), as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`.
--/
+/-- **The inclusion of the top equivariant partial complex** `R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`: the
+inclusion of the vertex `⊤ = B` into the flag total
+(`TopCat.KPresheaf.intervalDiagramTotalVertexι`), that is, the summand of the one-vertex flag `(B)`
+read in cochain degrees through the projection of `R_BB(K)` onto the extension of its restriction
+to chain degrees, as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`. -/
 def virtualComplexTopι :
-    𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ where
-  app K := ((𝒮.partialVirtualComplex B (subset_refl B) k).obj K).πStupidTrunc
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
-    HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
-  naturality K L h := by
-    -- As in Tau Ceti's proof: `πStupidTrunc` is natural, `vertexι` is natural in the diagram, and
-    -- the restriction of `R_BB` is, definitionally, the component of the map of diagrams at the
-    -- top interval `(⊤, ⊤) = (B, B)`.
-    have hTop := congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))
-      (IntervalDiagram.vertexι_totalMap ((𝒮.partialVirtualChainDiagram B k hΓ).map h) ⊤)
-    simp only [HomologicalComplex.extendMap_comp] at hTop
-    -- The goal typechecks only up to unfolding `stupidTrunc` and the diagram, so `rw` and `simp`
-    -- cannot rewrite in it; the two naturality squares are pasted by unification instead.
-    exact (HomologicalComplex.πStupidTrunc_naturality_assoc _ _ _).symm.trans <|
-      (_ ≫= hTop.symm).trans (Category.assoc _ _ _).symm
+    𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ :=
+  TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒮.partialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) ⊤
 
 /-- The component of the inclusion of the top equivariant partial complex at `K`. -/
 theorem virtualComplexTopι_app
@@ -905,7 +893,7 @@ theorem virtualComplexTopι_app
           (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
         HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
           (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
-  (rfl)
+  TopCat.KPresheaf.intervalDiagramTotalVertexι_app _ _ _ K
 
 end CircleEquivariantAtlas
 
