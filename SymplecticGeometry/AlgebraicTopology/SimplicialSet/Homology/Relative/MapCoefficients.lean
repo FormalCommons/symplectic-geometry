@@ -34,11 +34,9 @@ simplicial sets.
   (`SSetPair.map_homologyπ_comp_homologyMapCoefficientsIso_hom`) and with the connecting morphism
   (`SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom`).
 
-The last statement combines the naturality of the connecting morphism,
-`HomologicalComplex.HomologySequence.δ_naturality`, with
-`HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`;
-its proof follows that of `SSet.mayerVietorisδ_functor_naturality`, with the short exact sequence
-of a pair in place of the Mayer–Vietoris sequence.
+The last statement applies
+`HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`
+to the short exact sequence of a pair and `SSetPair.chainComplexShortComplexMapIso`.
 
 ## References
 
@@ -218,20 +216,12 @@ theorem map_homologyδ_comp_homologyMapCoefficientsIso_hom (P : SSetPair.{w}) (n
     (h : m + 1 = n) :
     F.map (P.homologyδ R n m h) ≫ (SSet.homologyMapCoefficientsIso F R P.left m).hom =
       (P.homologyMapCoefficientsIso F R n).hom ≫ P.homologyδ (F.obj R) n m h := by
-  rw [homologyMapCoefficientsIso_hom, SSet.homologyMapCoefficientsIso_hom, Category.assoc]
-  have hnm : (ComplexShape.down ℕ).Rel n m := by simpa using h
-  have hT := P.shortExact_chainComplexShortComplex (F.obj R)
-  have hS' := ShortComplex.shortExact_of_iso (P.chainComplexShortComplexMapIso F R).symm hT
-  have h₁ :=
-    HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-      F (P.shortExact_chainComplexShortComplex R) hS' n m hnm
-  have h₂ := HomologicalComplex.HomologySequence.δ_naturality
-    (P.chainComplexShortComplexMapIso F R).hom hS' hT n m hnm
-  rw [chainComplexShortComplexMapIso_hom_τ₁, chainComplexShortComplexMapIso_hom_τ₃] at h₂
-  rw [homologyδ, homologyδ,
-    ← cancel_epi ((F.mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app (P.chainComplex R)),
-    ← reassoc_of% h₁, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app_assoc]
-  exact h₂
+  rw [homologyMapCoefficientsIso_hom, SSet.homologyMapCoefficientsIso_hom, Category.assoc,
+    homologyδ, homologyδ]
+  open HomologicalComplex.HomologySequence in
+  exact map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap F
+    (P.shortExact_chainComplexShortComplex R) n m (by simpa using h)
+    (P.shortExact_chainComplexShortComplex (F.obj R)) (P.chainComplexShortComplexMapIso F R)
 
 end Homology
 

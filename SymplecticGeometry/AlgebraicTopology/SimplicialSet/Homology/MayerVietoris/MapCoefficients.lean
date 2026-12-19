@@ -22,9 +22,8 @@ one with coefficients `F R` (`SSet.mayerVietorisδ_functor_naturality`).
 
 The proof maps the Mayer–Vietoris short exact sequence of chain complexes along `F`, identifies
 the result with the Mayer–Vietoris sequence for `F R` (`SSet.mayerVietorisShortComplexMapIso`),
-and combines Mathlib's naturality of the connecting morphism
-`HomologicalComplex.HomologySequence.δ_naturality` with
-`HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`.
+and applies
+`HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`.
 The proof follows that of Tau Ceti's `SSet.mayerVietorisδ_coefficient_naturality`, which compares
 the sequences for two coefficient objects of one category by a map of short complexes.
 
@@ -107,20 +106,11 @@ coefficients `F R`. -/
 theorem mayerVietorisδ_functor_naturality (n m : ℕ) (h : m + 1 = n) :
     F.map (mayerVietorisδ R sq n m h) ≫ (homologyMapCoefficientsIso F R X₁ m).hom =
       (homologyMapCoefficientsIso F R X₄ n).hom ≫ mayerVietorisδ (F.obj R) sq n m h := by
-  rw [homologyMapCoefficientsIso_hom, homologyMapCoefficientsIso_hom, Category.assoc]
-  have hT := shortExact_mayerVietorisShortComplex (F.obj R) sq
-  have hS' := ShortComplex.shortExact_of_iso (mayerVietorisShortComplexMapIso F R sq).symm hT
-  have h₁ :=
-    HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-      F (shortExact_mayerVietorisShortComplex R sq) hS' n m h
-  rw [← mayerVietorisδ_def R sq n m h] at h₁
-  dsimp only [CommSq.shortComplex_X₁, CommSq.shortComplex_X₃] at h₁
-  have h₂ := HomologicalComplex.HomologySequence.δ_naturality
-    (mayerVietorisShortComplexMapIso F R sq).hom hS' hT n m h
-  rw [mayerVietorisShortComplexMapIso_hom_τ₁, mayerVietorisShortComplexMapIso_hom_τ₃] at h₂
-  rw [← cancel_epi ((F.mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
-      (X₄.chainComplex R)), ← reassoc_of% h₁, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app_assoc,
-    mayerVietorisδ_def (F.obj R) sq n m h]
-  exact h₂
+  rw [homologyMapCoefficientsIso_hom, homologyMapCoefficientsIso_hom, Category.assoc,
+    mayerVietorisδ_def R sq n m h, mayerVietorisδ_def (F.obj R) sq n m h]
+  open HomologicalComplex.HomologySequence in
+  exact map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap F
+    (shortExact_mayerVietorisShortComplex R sq) n m h
+    (shortExact_mayerVietorisShortComplex (F.obj R) sq) (mayerVietorisShortComplexMapIso F R sq)
 
 end SSet
