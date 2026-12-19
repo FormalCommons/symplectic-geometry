@@ -107,9 +107,10 @@ loops about a puncture of the thrice-punctured sphere in the same way.
 ## References
 
 * [A. A. Kosinski, *Differential Manifolds*][Kosinski1993] (the two charts of the sphere).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Theorem 1.7, Proposition 1.14 and Proposition 1.18 (the fundamental group of the circle, the
-  simple connectivity of the sphere `S²`, and the use of the circle for the degree of a loop).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 1.7, Proposition 1.14 and
+  Proposition 1.18 (the fundamental group of the circle, the simple connectivity of the sphere `S²`,
+  and the use of the circle for the degree of a loop).
 -/
 
 public section

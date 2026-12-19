@@ -96,8 +96,9 @@ orientation of `M`.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the
   Poincaré dual of a closed oriented submanifold restricts to the Euler class of its normal
   bundle).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (cap products and Poincaré duality).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (cap products and
+  Poincaré duality).
 -/
 
 public section
