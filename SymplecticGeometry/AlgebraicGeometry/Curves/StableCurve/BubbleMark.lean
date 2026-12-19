@@ -58,6 +58,16 @@ not compare them, nor rewrite them by Tau Ceti's `flagPoint_false` and `flagPoin
   the mark `i` of `C` to the point `∞` of the new component.
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMarkNode`: the nodes of `C` stay
   where they are.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleMarkComponent_some`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleMarkComponent_none`: onto a
+  component of `C`, the marks `some j` project as the marks `j` of `C` do, and `none` as the mark
+  `i` does.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleMarkNewComponent_some_self`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleMarkNewComponent_none`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleMarkNewComponent_some_of_ne`: onto
+  the new component, `some i` projects to `0`, `none` to `1`, and the other marks to `∞`.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_bubbleMark_some`: bubbling off a mark
+  keeps the cross ratios of the old marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleMark`: `C.bubbleMark i` is stable when
   `C` is.
 
@@ -418,6 +428,87 @@ theorem sndPoint_bubbleMarkNode (f : C.Flag) :
     sndPoint (C.bubbleMark i).data (C.bubbleMarkNode i f) =
       ⟨C.bubbleMarkComponent i (sndPoint C.data f).1, (sndPoint C.data f).2⟩ := by
   rw [← flagPoint_true, flagPoint_bubbleMarkNode, flagPoint_true]
+
+/-! ### Projections and cross ratios -/
+
+section PointToward
+
+/-- The projections of the marks of `C.bubbleMark i` onto its components are those of the
+clutching, at the labels that `bubbleMarkEquiv i` relabels them as. -/
+theorem pointToward_bubbleMark (w : (C.bubbleMark i).V) (l : Option L) :
+    (C.bubbleMark i).pointToward w l =
+      ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch
+        (ofConfig bubbleMarkConfig)).pointToward w (bubbleMarkEquiv i l) :=
+  -- `C.bubbleMark i` is this clutching with its marks relabelled, by definition.
+  pointToward_reindex ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch
+    (ofConfig bubbleMarkConfig)) (bubbleMarkEquiv i).toEmbedding w l
+
+/-- **Onto a component of `C`, the new mark projects as the mark of `i`.** The projection of the
+new mark `none` of `C.bubbleMark i` onto the component `v` of `C` is the projection of the mark
+`i` of `C`. -/
+@[simp]
+theorem pointToward_bubbleMarkComponent_none (v : C.V) :
+    (C.bubbleMark i).pointToward (C.bubbleMarkComponent i v) none = C.pointToward v i := by
+  rw [pointToward_bubbleMark, bubbleMarkComponent_def, bubbleMarkEquiv_none]
+  -- The components of `C.reindex _` are those of `C`, by the definition of `reindex`.
+  refine (pointToward_clutch_inl_inr (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
+    (ofConfig bubbleMarkConfig) v true).trans ?_
+  rw [pointToward_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_none]
+
+/-- **Onto a component of `C`, the marks `some j` project as in `C`.** The projection of the mark
+`some j` of `C.bubbleMark i` onto the component `v` of `C` is the projection of the mark `j` of
+`C`; this holds for `j = i` too, since the new component is glued at the mark of `i`. -/
+@[simp]
+theorem pointToward_bubbleMarkComponent_some (v : C.V) (j : L) :
+    (C.bubbleMark i).pointToward (C.bubbleMarkComponent i v) (some j) = C.pointToward v j := by
+  rw [pointToward_bubbleMark, bubbleMarkComponent_def]
+  by_cases h : j = i
+  · subst h
+    rw [bubbleMarkEquiv_some_self]
+    -- The components of `C.reindex _` are those of `C`, by the definition of `reindex`.
+    refine (pointToward_clutch_inl_inr (C.reindex (Equiv.optionSubtypeNe j).toEmbedding)
+      (ofConfig bubbleMarkConfig) v false).trans ?_
+    rw [pointToward_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_none]
+  · rw [bubbleMarkEquiv_some_of_ne h]
+    -- The components of `C.reindex _` are those of `C`, by the definition of `reindex`.
+    refine (pointToward_clutch_inl_inl (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
+      (ofConfig bubbleMarkConfig) v ⟨j, h⟩).trans ?_
+    rw [pointToward_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_some]
+
+/-- The projection of the mark `some i` onto the new component of `C.bubbleMark i` is its
+position `0`. -/
+@[simp]
+theorem pointToward_bubbleMarkNewComponent_some_self :
+    (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i) (some i) =
+      ((0 : ℂ) : OnePoint ℂ) := by
+  rw [pointToward_bubbleMark, bubbleMarkNewComponent_def, bubbleMarkEquiv_some_self,
+    pointToward_clutch_inr_inr, pointToward_ofConfig, bubbleMarkConfig_some_false]
+
+/-- The projection of the new mark `none` onto the new component of `C.bubbleMark i` is its
+position `1`. -/
+@[simp]
+theorem pointToward_bubbleMarkNewComponent_none :
+    (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i) none = ((1 : ℂ) : OnePoint ℂ) := by
+  rw [pointToward_bubbleMark, bubbleMarkNewComponent_def, bubbleMarkEquiv_none,
+    pointToward_clutch_inr_inr, pointToward_ofConfig, bubbleMarkConfig_some_true]
+
+/-- The projection of a mark `some j`, for `j ≠ i`, onto the new component of `C.bubbleMark i` is
+the node point `∞`, since the mark lies on a component of `C`. -/
+@[simp]
+theorem pointToward_bubbleMarkNewComponent_some_of_ne {j : L} (h : j ≠ i) :
+    (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i) (some j) = ∞ := by
+  rw [pointToward_bubbleMark, bubbleMarkNewComponent_def, bubbleMarkEquiv_some_of_ne h,
+    pointToward_clutch_inr_inl, pointToward_ofConfig, bubbleMarkConfig_none]
+
+/-- **Bubbling off a mark keeps the cross ratios of the old marks.** The cross ratio of a
+quadruple of old marks `some ∘ q` in `C.bubbleMark i` is the cross ratio of `q` in `C`. -/
+@[simp]
+theorem crossRatios_bubbleMark_some (q : Fin 4 ↪ L) :
+    (C.bubbleMark i).crossRatios (q.trans Function.Embedding.some) = C.crossRatios q :=
+  C.crossRatios_eq_of_pointToward_eq (C' := C.bubbleMark i) (C.bubbleMarkComponent i)
+    fun v k ↦ pointToward_bubbleMarkComponent_some C i v (q k)
+
+end PointToward
 
 /-! ### Stability -/
 
