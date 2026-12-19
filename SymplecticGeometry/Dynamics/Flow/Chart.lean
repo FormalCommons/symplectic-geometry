@@ -47,7 +47,7 @@ which is what makes the time maps defined and well behaved near `0`.
   group law of `φ` gives `Φ (a + b) x = Φ a (Φ b x)` for all real `a` and `b`.
 
 The main example is the negative gradient flow of a function in the box chart at a critical point
-(`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap` and
+(`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne` and
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow`).
 
 ## Main results
