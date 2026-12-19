@@ -19,11 +19,11 @@ Ceti's flag total `TauCeti.IntervalDiagram.total` is formed on chain complexes i
 in Tau Ceti's `TopCat.KPresheaf.intervalDiagramTotal`, a cochain complex is read in the degrees
 `N - •` by restriction along `ComplexShape.embeddingUpIntLE N`, and the total is extended back to
 `ℤ`. This file shows that this extended flag total commutes with mapping cones: the extended flag
-total of the interval diagram of pointwise mapping cones `CategoryTheory.NatTrans.mappingConeFunctor
-φ` is isomorphic to the mapping cone of the extended map of flag totals induced by `φ`
-(`TauCeti.IntervalDiagram.extendTotalMappingConeIso`). This is the statement of Pardon,
-Appendix A.7, that homotopy colimits over finite partially ordered sets commute with mapping
-cones, at the level of the flag totals that model them.
+total of the interval diagram of pointwise mapping cones,
+`CategoryTheory.NatTrans.mappingConeFunctor φ`, is isomorphic to the mapping cone of the extended
+map of flag totals induced by `φ` (`TauCeti.IntervalDiagram.extendTotalMappingConeIso`). The
+flag totals model homotopy colimits over finite partially ordered sets (Pardon, Appendix A.7),
+so this says that such homotopy colimits commute with mapping cones, at the level of the models.
 
 The isomorphism is a composite of results proved elsewhere:
 
