@@ -12,9 +12,11 @@ public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 
 Tau Ceti's `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback` restricts singular
 cochains with values in a local system `L` from a subset `B` of a space to a subset `A ⊆ B`. This
-file shows that these restrictions form a functor of the subset: restriction from a subset to
-itself is the identity, and two restrictions compose to one. Both follow from the evaluation
-lemma `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_eval`.
+file names the cochain complex of a subset with values in the restriction of `L`,
+`TauCeti.LocalCoefficientSystem.restrictCochainComplex`, and shows that these restrictions form
+a functor of the subset: restriction from a subset to itself is the identity, and two
+restrictions compose to one. Both follow from the evaluation lemma
+`TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_eval`.
 -/
 
 public section
@@ -26,6 +28,12 @@ universe u v w
 namespace TauCeti.LocalCoefficientSystem
 
 variable {R : Type u} [Ring R] {X : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} R X)
+
+/-- The singular cochains of a subset `A` of `X`, with values in the restriction of `L` to `A`:
+the source and target of `subsetCochainComplexPullback`. -/
+noncomputable abbrev restrictCochainComplex (A : Set X) :
+    CochainComplex (ModuleCat.{max v w} R) ℕ :=
+  ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).cochainComplex
 
 /-- Restricting cochains from a subset to itself is the identity. -/
 @[simp]
