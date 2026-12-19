@@ -206,8 +206,8 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁
     ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp) hm₂
   have hm₁' := C.subsingleton_point_contractTail_of_tail htail₂ hm₂ hne.symm
     ((fst_ne_fst_iff_of_tail_of_tail htail₂ htail₁ hne.symm).mp hp.symm) hm₁
-  refine ⟨_, _, .tail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
-    .tail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
+  refine ⟨_, _, .of_contractTail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
+    .of_contractTail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
   -- The flag pairs left over are the same subtype of `C.Flag` in the two nested orders.
   let φ := Equiv.subtypeSubtypeComm (E := C.Flag)
     (p := fun f ↦ C.data.fst f ≠ v₁ ∧ C.data.snd f ≠ v₁)

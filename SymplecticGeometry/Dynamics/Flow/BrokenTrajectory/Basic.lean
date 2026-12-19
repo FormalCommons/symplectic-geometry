@@ -403,11 +403,7 @@ theorem value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Con
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (i : ι) : f (w i) ∈ Ioo (f r) (f p) := by
   obtain ⟨k, x, z, rfl, rfl, -, hxne, hz, hrec⟩ := hw
   obtain ⟨-, j, t, ht⟩ := hrec i
-  rw [← ht]
-  have hj := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
-  have hanti := antitone_apply_of_strictAnti hstrict
-  exact ⟨(value_mem_Icc_of_chain hf hanti hz (Or.inl ⟨_, rfl⟩)).1.trans_lt hj.1,
-    hj.2.trans_le (value_mem_Icc_of_chain hf hanti hz (Or.inl ⟨_, rfl⟩)).2⟩
+  exact ht ▸ value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz rfl rfl j t
 
 /-- The levels of a record of a broken trajectory from `p` to `r`, for a continuous function on a
 `T₁` space that decreases strictly along the orbit of each point that `φ` moves, lie strictly
