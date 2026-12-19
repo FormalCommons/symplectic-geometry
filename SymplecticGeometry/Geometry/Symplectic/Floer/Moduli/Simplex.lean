@@ -639,6 +639,13 @@ theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
     tan (π * (2 / π * arctan u) / 2) = u := by
   rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
 
+/-- For `y ∈ [0, 1)`, the number `π y / 2` lies in `(-(π / 2), π / 2)`, the interval on which
+`tan` is strictly increasing and `arctan` inverts it. -/
+theorem pi_mul_div_two_mem_Ioo_of_mem_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
+  have := pi_pos
+  constructor <;> nlinarith [hy.1, hy.2]
+
 /-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
 with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
 `(2 / π) arctan (exp (-π² s) tan (π y / 2))` for `y ≠ 1`, and the constant `1` for `y = 1`, where
@@ -664,10 +671,11 @@ theorem simplexFlowCoord_zero_right (s : ℝ) : simplexFlowCoord s 0 = 0 := by
 
 theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Ico (0 : ℝ) 1 := by
-  have hpi := pi_pos
+  have := hy.1
   rw [simplexFlowCoord_of_ne_one s hy.2.ne]
   exact two_div_pi_mul_arctan_mem_Ico (mul_nonneg (exp_pos _).le
-    (tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [hy.1]) (by nlinarith [hy.2])))
+    (tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity)
+      (pi_mul_div_two_mem_Ioo_of_mem_Ico hy).2.le))
 
 theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Icc (0 : ℝ) 1 := by
@@ -684,10 +692,9 @@ theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
   rcases eq_or_ne y 1 with rfl | h1
   · exact simplexFlowCoord_one_right 0
-  have hpi := pi_pos
-  have hy1 := lt_of_le_of_ne hy.2 h1
-  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
-    arctan_tan (by nlinarith [hy.1]) (by nlinarith)]
+  have hy' := pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1, lt_of_le_of_ne hy.2 h1⟩
+  have := pi_pos
+  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul, arctan_tan hy'.1 hy'.2]
   field_simp
 
 /-- Following the flow for time `t` and then for time `s` is following it for time `s + t`. -/
@@ -709,13 +716,11 @@ theorem strictMonoOn_simplexFlowCoord (s : ℝ) :
   rcases eq_or_ne b 1 with rfl | hb1
   · rw [simplexFlowCoord_one_right]
     exact (simplexFlowCoord_mem_Ico s ha').2
-  have hpi := pi_pos
-  have hb1' := lt_of_le_of_ne hb.2 hb1
   rw [simplexFlowCoord_of_ne_one s ha'.2.ne, simplexFlowCoord_of_ne_one s hb1]
   refine mul_lt_mul_of_pos_left (arctan_strictMono (mul_lt_mul_of_pos_left ?_ (exp_pos _)))
     (by positivity)
-  exact strictMonoOn_tan ⟨by nlinarith [ha.1], by nlinarith [ha'.2]⟩
-    ⟨by nlinarith [hb.1], by nlinarith⟩ (by nlinarith)
+  exact strictMonoOn_tan (pi_mul_div_two_mem_Ioo_of_mem_Ico ha')
+    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hb.1, lt_of_le_of_ne hb.2 hb1⟩) (by gcongr)
 
 theorem simplexFlowCoord_eq_zero_iff (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y = 0 ↔ y = 0 := by
@@ -832,8 +837,9 @@ theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
   · simp
   simp only [simplexFlowCoord_of_ne_one _ h1]
   have hpi := pi_pos
-  have hT : 0 < tan (π * y / 2) :=
-    tan_pos_of_pos_of_lt_pi_div_two (by nlinarith [hy.1]) (by nlinarith [lt_of_le_of_ne hy.2 h1])
+  have := hy.1
+  have hT : 0 < tan (π * y / 2) := tan_pos_of_pos_of_lt_pi_div_two (by positivity)
+    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1.le, lt_of_le_of_ne hy.2 h1⟩).2
   have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s) * tan (π * y / 2)) atBot atTop :=
     (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
   have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
@@ -1200,9 +1206,7 @@ strictly increasing. -/
 theorem pi_mul_apply_div_two_mem_Ioo (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fin n}
     (h1 : ℓ s k ≠ 1) : π * ℓ s k / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
   have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
-  have := lt_of_le_of_ne hk.2 h1
-  have := pi_pos
-  constructor <;> nlinarith [hk.1]
+  exact pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hk.1, lt_of_le_of_ne hk.2 h1⟩
 
 /-- The ratios of a flow line lie in `[0, 1]`. -/
 theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j ∈ Icc (0 : ℝ) 1 := by
@@ -1215,10 +1219,10 @@ theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j 
     exact ⟨le_rfl, zero_le_one⟩
   have hA := ℓ.pi_mul_apply_div_two_mem_Ioo (hle.trans_lt (lt_of_le_of_ne (hx.1 _).2 h)).ne
   have hB := ℓ.pi_mul_apply_div_two_mem_Ioo h
-  have := pi_pos
+  have := (hx.1 ⟨j, by omega⟩).1
   have h0 : 0 ≤ tan (π * ℓ 0 ⟨j, by omega⟩ / 2) :=
-    tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [(hx.1 ⟨j, by omega⟩).1]) hA.2.le
-  have hAB := strictMonoOn_tan.monotoneOn hA hB (by nlinarith)
+    tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity) hA.2.le
+  have hAB := strictMonoOn_tan.monotoneOn hA hB (by gcongr)
   exact ⟨div_nonneg h0 (h0.trans hAB), div_le_one_of_le₀ hAB (h0.trans hAB)⟩
 
 theorem ratio_nonneg (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : 0 ≤ ℓ.ratio j :=
