@@ -420,6 +420,20 @@ theorem simplex_subcomplex {n : ℕ} (V : (simplex n).Idx) :
 theorem simplex_dim {n : ℕ} (V : (simplex n).Idx) : (simplex n).dim V = V.val.card - 1 :=
   (rfl)
 
+/-- `simplex_subcomplex` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
+`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
+@[simp]
+theorem simplex_subcomplex_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
+    (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) = PreAbstractSimplicialComplex.simplex V :=
+  simplex_subcomplex _
+
+/-- `simplex_dim` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
+`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
+@[simp]
+theorem simplex_dim_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
+    (simplex n).dim (⟨V, hV⟩ : (simplex n).Idx) = V.card - 1 :=
+  simplex_dim _
+
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
   rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel]
