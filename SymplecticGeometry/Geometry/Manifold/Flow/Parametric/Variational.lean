@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.Flow.Parametric
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Calculus.FDeriv.Prod
@@ -184,9 +185,7 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul [IsManifold I 2 M]
         (f := fun s : ι → ℝ ↦ (s, u, x)) (by fun_prop)
     exact (hc.fderiv_extChartAt_comp_apply hs w).symm
   have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source :=
-    (Continuous.prodMk_left x).continuousAt.preimage_mem_nhds
-      ((isOpen_setOf_mem_flowDomain_and_flowOf_mem hX₀ (isOpen_extChartAt_source z)).mem_nhds
-        ⟨hP, hz⟩)
+    eventually_mem_flowDomain_and_flowOf_mem hX₀ hP ((isOpen_extChartAt_source z).mem_nhds hz)
   refine (hw.congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [hnear] with u hu using hJ u hu.1 hu.2
   · rw [hJ t hP hz, map_zero, add_zero, add_apply, ContinuousLinearMap.comp_apply, hV0, add_comm]
