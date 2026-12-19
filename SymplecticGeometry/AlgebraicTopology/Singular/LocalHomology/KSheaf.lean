@@ -23,6 +23,10 @@ set: for an open embedding `j : M → N` into a Hausdorff space, the pullback
 of `N` is that of `M`, by excision (`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`) at
 each compact set.
 
+For Hausdorff spaces charted on a finite-dimensional real normed space `E`, this gives
+excision for Tau Ceti's orientation K-sheaf `TauCeti.orientationKSheaf`, the local homology
+K-presheaf in the dimension of `E`.
+
 ## Main results
 
 * `TauCeti.isIso_localHomologyMap_of_isHomeomorph`: the map of local homology induced by a
@@ -35,6 +39,8 @@ each compact set.
   K-presheaf along a homeomorphism is the local homology K-presheaf of the target.
 * `TauCeti.localHomologyKPresheafPullbackIso`: the pullback of the local homology K-presheaf
   along an open embedding into a Hausdorff space is the local homology K-presheaf of the source.
+* `TauCeti.orientationKSheafPullbackIso`: the same for the orientation K-sheaves of spaces
+  charted on `E`.
 
 ## References
 
@@ -254,6 +260,81 @@ lemma localHomologyMap_comp_localHomologyKPresheafPullbackIso_hom_app_assoc {j :
     (localHomologyKPresheafPullbackIso R hj k).inv_hom_id_app_assoc K g
 
 end OpenEmbedding
+
+section Orientation
+
+variable {Λ : Type w} [Ring Λ] (V : ModuleCat.{w} Λ) {M N : Type w} [TopologicalSpace M]
+  [T2Space M] [TopologicalSpace N] [T2Space N] (E : Type w) [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E M] [ChartedSpace E N]
+
+/-- **Excision for the orientation K-sheaf.** For Hausdorff spaces `M` and `N` charted on a
+finite-dimensional real normed space `E` and an open embedding `j : M → N`, the pullback along `j`
+of the orientation K-sheaf of `N` is the orientation K-sheaf of `M`. It is
+`TauCeti.localHomologyKPresheafPullbackIso` in the dimension `n` of `E`, read through
+`TauCeti.orientationKSheaf_obj`. -/
+def orientationKSheafPullbackIso {j : C(M, N)} (hj : IsOpenEmbedding j) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (TopCat.KSheaf.pullback (TopCat.ofHom j) hj.injective).obj (orientationKSheaf V N E) ≅
+      orientationKSheaf V M E :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  ObjectProperty.isoMk _
+    (eqToIso (by rw [TopCat.KSheaf.pullback_obj_obj, orientationKSheaf_obj]) ≪≫
+      localHomologyKPresheafPullbackIso V hj _ ≪≫ eqToIso (orientationKSheaf_obj V M E).symm)
+
+/-- The component at a compact `K ⊆ M` of `orientationKSheafPullbackIso` is that of
+`TauCeti.localHomologyKPresheafPullbackIso`, between the objects of the orientation K-sheaves. -/
+lemma orientationKSheafPullbackIso_hom_hom_app {j : C(M, N)} (hj : IsOpenEmbedding j)
+    (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafPullbackIso V E hj).hom.hom.app K =
+      eqToHom (by rw [TopCat.KSheaf.pullback_obj_obj, orientationKSheaf_obj]) ≫
+        (localHomologyKPresheafPullbackIso V hj (Module.finrank ℝ E)).hom.app K ≫
+        eqToHom (by rw [orientationKSheaf_obj]) := by
+  simp only [orientationKSheafPullbackIso, ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom,
+    Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app]
+
+/-- The component at a compact `K ⊆ M` of `orientationKSheafPullbackIso`, followed by the map
+`Hₙ(M, M ∖ K) → Hₙ(N, N ∖ j(K))` induced by `j`, `n = dim E`, is the identity, read between the
+objects of the two orientation K-sheaves and those of the local homology K-presheaves. -/
+lemma orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafPullbackIso V E hj).hom.hom.app K ≫
+        CategoryStruct.comp (Y := (localHomologyKPresheaf V M (Module.finrank ℝ E)).obj K)
+          (eqToHom (congrArg (fun P ↦ P.obj K) (orientationKSheaf_obj V M E)))
+          (localHomologyMap V j (T := j '' (K.unop : Set M)) (hj.injective.preimage_image _).subset
+            (Module.finrank ℝ E)) =
+      eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj P).obj K)
+        (orientationKSheaf_obj V N E)) := by
+  rw [orientationKSheafPullbackIso_hom_hom_app]
+  simp only [Category.assoc]
+  -- `erw`: the map of local homology starts at `Hₙ(M, M ∖ K)`, which is the object of the local
+  -- homology K-presheaf at `K` only by `TauCeti.localHomologyKPresheaf_obj`
+  erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap]
+  -- both sides are identities, on objects that are equal by `TopCat.KSheaf.pullback_obj_obj` and
+  -- `TauCeti.orientationKSheaf_obj`
+  rfl
+
+lemma orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap_assoc {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (K : (Compacts (TopCat.of M))ᵒᵖ) {Z : ModuleCat.{w} Λ}
+    (g : ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+      (localHomologyKPresheaf V N (Module.finrank ℝ E))).obj K ⟶ Z) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafPullbackIso V E hj).hom.hom.app K ≫
+        CategoryStruct.comp (Y := (localHomologyKPresheaf V M (Module.finrank ℝ E)).obj K)
+          (eqToHom (congrArg (fun P ↦ P.obj K) (orientationKSheaf_obj V M E)))
+          (CategoryStruct.comp
+            (Y := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+              (localHomologyKPresheaf V N (Module.finrank ℝ E))).obj K)
+            (localHomologyMap V j (T := j '' (K.unop : Set M))
+              (hj.injective.preimage_image _).subset (Module.finrank ℝ E)) g) =
+      eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj P).obj K)
+        (orientationKSheaf_obj V N E)) ≫ g := by
+  simp only [← Category.assoc]
+  exact orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap V E hj K =≫ g
+
+end Orientation
 
 end TauCeti
 
