@@ -232,10 +232,10 @@ periodic orbits; nothing of this library but *Compatible structure space*
   flow is global and preserves the order of the coordinates; the issue
   proves it from this formula rather than from a general ODE theorem.
 - `Floer.SimplexFlowLine n` (a flow line, possibly constant at a vertex)
-  and `Floer.BrokenSimplexFlowLine n` (a finite chain of flow lines from
-  vertex `n` to vertex `0`, each ending where the next starts, non-constant
-  ones counted up to translation), with the quotient by translations and
-  the topology of convergence of chains. Main theorem, part of `4CBV7`:
+  and `Floer.BrokenSimplexFlowLine n` (in `BrokenFlowLine.lean`: a finite
+  chain of non-constant flow lines from vertex `n` to vertex `0`, each ending
+  where the next starts and counted up to translation), with the quotient
+  by translations and the topology of convergence of chains. Main theorem, part of `4CBV7`:
   `Floer.brokenSimplexFlowLineHomeomorphCube (hn : 1 ≤ n) : BrokenSimplexFlowLine n ≃ₜ (Fin (n - 1) → unitInterval)`.
 
 Issues: one for the coordinates, `JHSimplex` and `jh`; one for the

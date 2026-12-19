@@ -88,6 +88,10 @@ and `TangentBundle.mem_chart_source_iff`.
   charts (`SymplecticGeometry.C1CloseInCharts`), for a map `g` into a manifold that is `C¹` near
   the image of `a`. It applies `IsCompact.exists_pos_forall_mem_and_norm_comp_sub_lt` to `a` and
   to the expression `e k ∘ g` of `g` in each chart.
+* `ContMDiffAt.eventually_deriv_extChartAt_apply_eq`: for a family of maps `f s` jointly `C¹` at
+  `(t, x)`, near `x` the `s`-derivative at `t` of the reading of `f s y` in a chart is the
+  manifold derivative of `s ↦ f s y` carried by the derivative of the chart. Pointwise it is Tau
+  Ceti's `ContinuousAt.fderiv_extChartAt_comp_apply`; the joint regularity makes it hold near `x`.
 
 ## References
 
@@ -430,5 +434,34 @@ theorem SymplecticGeometry.exists_pos_c1CloseInCharts_comp {κ : Type*} [Finite 
   exact ⟨hTW.2, h0, h1⟩
 
 end CompNear
+
+section Family
+
+/-! ### The variation of a family of maps, read in a chart -/
+
+open Filter Topology
+
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners 𝕜 EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+
+/-- Let `f : 𝕜 → N → M` be a family of maps, jointly `C¹` at `(t, x)`, and let `f t x` lie in the
+source of the extended chart of `M` at `p`. Then for `y` near `x`, the derivative at `t` of the
+reading `s ↦ extChartAt I p (f s y)` is the variation `∂ₛ f s y` at `s = t` (the manifold
+derivative of `s ↦ f s y` on the unit vector) carried by the derivative of the chart. -/
+theorem ContMDiffAt.eventually_deriv_extChartAt_apply_eq [IsManifold I 1 M] [IsManifold IN 1 N]
+    {f : 𝕜 → N → M} {t : 𝕜} {x : N} {p : M}
+    (hf : ContMDiffAt (𝓘(𝕜).prod IN) I 1 (Function.uncurry f) (t, x))
+    (hp : f t x ∈ (extChartAt I p).source) :
+    ∀ᶠ y in 𝓝 x, deriv (fun s ↦ extChartAt I p (f s y)) t =
+      mfderiv I 𝓘(𝕜, E) (extChartAt I p) (f t y) (mfderiv 𝓘(𝕜) I (fun s ↦ f s y) t (1 : 𝕜)) := by
+  have ht : Tendsto (fun y : N ↦ (t, y)) (𝓝 x) (𝓝 (t, x)) :=
+    (continuous_const.prodMk continuous_id).tendsto' _ _ rfl
+  filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hf),
+    hf.curry_right.continuousAt.preimage_mem_nhds
+      ((isOpen_extChartAt_source p).mem_nhds hp)] with y hy hs
+  rw [← fderiv_apply_one_eq_deriv]
+  exact hy.curry_left.continuousAt.fderiv_extChartAt_comp_apply hs 1
+
+end Family
 
 end

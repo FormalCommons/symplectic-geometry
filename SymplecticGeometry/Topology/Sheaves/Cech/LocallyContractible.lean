@@ -22,7 +22,7 @@ cohomology of this presheaf vanishes in every degree when `q > 0`:
 `TauCeti.LocalCoefficientSystem.isZero_cechCohomology_restrictCohomologyPresheaf`.
 
 This is the vanishing of the higher rows of the Čech–singular double complex of
-`SymplecticGeometry.Topology.Sheaves.Cech.Singular` after refinement, which underlies the
+`SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic` after refinement, which underlies the
 comparison of Čech and singular cohomology with values in `L`.
 
 ## References

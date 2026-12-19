@@ -488,6 +488,23 @@ def circle : PLCell.{0} where
       pseudomanifoldBoundary_standardSuccSimplexBoundary_one
     simp [h, PreAbstractSimplicialComplex.notMem_bot]
 
+/-- Every point of the model circle lies in its single stratum, the top one. -/
+@[simp]
+theorem circle_stratum (x : circle) : circle.stratum x = ⊤ :=
+  (rfl)
+
+/-- The closed stratum of the model circle is triangulated by the whole boundary of the standard
+`2`-simplex. -/
+@[simp]
+theorem circle_subcomplex (s : circle.Idx) :
+    circle.subcomplex s = OrderedTriangulation.addCircle.K.toPreAbstractSimplicialComplex :=
+  (rfl)
+
+/-- The stratum of the model circle has dimension `1`. -/
+@[simp]
+theorem circle_dim (s : circle.Idx) : circle.dim s = 1 :=
+  (rfl)
+
 end PLCell
 
 end SymplecticGeometry
