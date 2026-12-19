@@ -34,6 +34,9 @@ chart of the maximal atlas.
   inclusion of the interior is a homeomorphism.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset, for a
   finite-dimensional model, with no smoothness. It is locally compact.
+* `ModelWithCorners.interiorUnionInteriorOpens`: for a finite-dimensional model and a set
+  `N ⊆ M`, the union of the interior of `M` and of the interior of `N ∩ ∂M` in `∂M`, as an open
+  subset of `M`.
 * `ModelWithCorners.isOpenEmbedding_subtypeVal_interior`: for a finite-dimensional model, the
   inclusion of the interior is an open embedding.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M`, as an open subset, has no
@@ -153,6 +156,50 @@ smoothness. -/
 instance connectedSpace_interiorOpens [ConnectedSpace M] :
     ConnectedSpace (I.interiorOpens M) :=
   inferInstanceAs (ConnectedSpace (I.interior M))
+
+variable (I M) in
+/-- For a model on a finite-dimensional space and a set `N ⊆ M`, the union of the interior of `M`
+and of the image in `M` of the interior of `N ∩ ∂M` in the boundary `∂M`, as an open subset of
+`M`: its complement is the image of a closed subset of `∂M`, which is closed in `M`. -/
+def interiorUnionInteriorOpens (N : Set M) : Opens M where
+  carrier := I.interior M ∪ (↑) '' interior (((↑) : I.boundary M → M) ⁻¹' N)
+  is_open' := by
+    rw [← isClosed_compl_iff]
+    suffices h : (I.interior M ∪ (↑) '' interior (((↑) : I.boundary M → M) ⁻¹' N))ᶜ =
+        (↑) '' (interior (((↑) : I.boundary M → M) ⁻¹' N))ᶜ by
+      rw [h]
+      exact (I.isClosed_boundary_of_finiteDimensional M).isClosedEmbedding_subtypeVal
+        |>.isClosedMap _ isOpen_interior.isClosed_compl
+    ext x
+    simp only [mem_compl_iff, mem_union, mem_image, not_or, not_exists, not_and]
+    constructor
+    · rintro ⟨hx, h⟩
+      have hb : x ∈ I.boundary M := by
+        rw [← ModelWithCorners.compl_interior]
+        exact hx
+      exact ⟨⟨x, hb⟩, fun hm ↦ h _ hm rfl, rfl⟩
+    · rintro ⟨b, hb, rfl⟩
+      exact ⟨fun hi ↦ (ModelWithCorners.disjoint_interior_boundary (I := I)).le_bot
+        ⟨hi, b.property⟩, fun c hc hcb ↦ hb (Subtype.ext hcb ▸ hc)⟩
+
+@[simp]
+theorem coe_interiorUnionInteriorOpens (N : Set M) :
+    (I.interiorUnionInteriorOpens M N : Set M) =
+      I.interior M ∪ (↑) '' interior (((↑) : I.boundary M → M) ⁻¹' N) :=
+  (rfl)
+
+/-- A point lies in `I.interiorUnionInteriorOpens M N` if and only if it lies in the interior of
+`M`, or is the image of a point of the interior of `N ∩ ∂M` in `∂M`. -/
+theorem mem_interiorUnionInteriorOpens_iff {N : Set M} {x : M} :
+    x ∈ I.interiorUnionInteriorOpens M N ↔
+      x ∈ I.interior M ∨ x ∈ (↑) '' interior (((↑) : I.boundary M → M) ⁻¹' N) :=
+  (Iff.rfl)
+
+variable (I M) in
+/-- The interior of `M` lies in `I.interiorUnionInteriorOpens M N`. -/
+theorem interiorOpens_le_interiorUnionInteriorOpens (N : Set M) :
+    I.interiorOpens M ≤ I.interiorUnionInteriorOpens M N :=
+  fun _ ↦ Or.inl
 
 end FiniteDimensional
 

@@ -154,11 +154,28 @@ in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u 
   two;
 * `SymplecticGeometry.StableMap.isComplexAntilinear_linearization`: at a zero of the thickened
   operator its values are antilinear (`isComplexAntilinear_sectionDeriv`).
+* `SymplecticGeometry.StableMap.Perturbation.comp` and the sum of two perturbation terms: a term
+  read on other parameters through a continuous linear map, and the pointwise sum, which makes
+  the perturbation terms an additive commutative monoid, so that the terms of several thickening
+  data become one term on the product of their parameter spaces.
+
+## Regular points
+
+`SymplecticGeometry.StableMap.IsRegularAt d η u₀ e₀`, for the nodes `d` of the curve: `u₀` is
+smooth on each component, `(u₀, e₀)` is a zero of the thickened operator, and every smooth
+section along `u₀` with antilinear values
+is the vertical linearization along a smooth family through `(u₀, e₀)` whose maps agree at the
+two points of each node. Its docstring says how smoothness of a section is read and why the
+structure is fixed, so that for a family of structures the parameter is not varied.
+`SymplecticGeometry.StableMap.isRegularAt_iff` unfolds it, and
+`SymplecticGeometry.StableMap.IsRegularAt.comp_fst_add_comp_snd` shows that a regular point stays
+regular when a second term is added on new parameters set to `0`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.5.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.5, the proofs of
+  Lemmas 9.2.9 and 9.3.2.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Section 3.1 and Appendix A.3.
 -/
@@ -953,6 +970,93 @@ theorem toFun_zero (u : (Σ i, C i) → M) (z : Σ i, C i) :
     (0 : Perturbation C E J).toFun u z = 0 :=
   (rfl)
 
+/-- The sum of two perturbation terms with the same parameters:
+`(η + η') u z e = η u z e + η' u z e`.
+The thickened equation of several thickening data sums their terms, after each is read on the
+product of all the parameter spaces (`Perturbation.comp`). -/
+instance : Add (Perturbation C E J) where
+  add η η' :=
+    { toFun := fun u z ↦ η.toFun u z + η'.toFun u z
+      isComplexAntilinear := fun u z e ↦ by
+        rw [add_apply, ContinuousLinearMap.toLinearMap_add]
+        exact (η.isComplexAntilinear u z e).add (η'.isComplexAntilinear u z e)
+      differentiableAt_sectionInChart := fun u e z hu he ↦ by
+        simp only [add_apply]
+        rw [sectionInChart_add]
+        exact (η.differentiableAt_sectionInChart u e z hu he).add
+          (η'.differentiableAt_sectionInChart u e z hu he)
+      exists_linearMap_sectionDeriv_eq := fun u₀ e₀ z ↦ by
+        obtain ⟨L, hL⟩ := η.exists_linearMap_sectionDeriv_eq u₀ e₀ z
+        obtain ⟨L', hL'⟩ := η'.exists_linearMap_sectionDeriv_eq u₀ e₀ z
+        refine ⟨L + L', fun u e hu he h0 he0 ↦ ?_⟩
+        subst h0 he0
+        simp only [add_apply]
+        rw [sectionDeriv_add (hu.continuous z).continuousAt
+          (η.differentiableAt_sectionInChart u e z hu he)
+          (η'.differentiableAt_sectionInChart u e z hu he), hL u e hu he rfl rfl,
+          hL' u e hu he rfl rfl, LinearMap.add_apply] }
+
+/-- The sum of two perturbation terms is the pointwise sum. -/
+@[simp]
+theorem toFun_add (η η' : Perturbation C E J) (u : (Σ i, C i) → M) (z : Σ i, C i) :
+    (η + η').toFun u z = η.toFun u z + η'.toFun u z :=
+  (rfl)
+
+/-- The perturbation terms with parameters in `E` form an additive commutative monoid under the
+pointwise sum, so that finite sums of terms can be written. -/
+instance : AddCommMonoid (Perturbation C E J) where
+  add_assoc η η' η'' := by ext1; funext u z; simp [add_assoc]
+  zero_add η := by ext1; funext u z; simp
+  add_zero η := by ext1; funext u z; simp
+  add_comm η η' := by ext1; funext u z; simp [add_comm]
+  nsmul := nsmulRec
+
+/-- A perturbation term read on other parameters: for a continuous linear map `f : E₁ →L[ℝ] E`,
+the term `(η.comp f) u z e = η u z (f e)`. With the projections of a product of parameter
+spaces, it reads the term of one thickening datum on the parameters of several. -/
+def comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (η : Perturbation C E J)
+    (f : E₁ →L[ℝ] E) : Perturbation C E₁ J where
+  toFun u z := (η.toFun u z).comp f
+  isComplexAntilinear u z e := by
+    rw [ContinuousLinearMap.comp_apply]
+    exact η.isComplexAntilinear u z (f e)
+  differentiableAt_sectionInChart u e z hu he := by
+    simp only [ContinuousLinearMap.comp_apply]
+    exact η.differentiableAt_sectionInChart u (fun t ↦ f (e t)) z hu (f.contDiff.comp he)
+  exists_linearMap_sectionDeriv_eq u₀ e₀ z := by
+    obtain ⟨L, hL⟩ := η.exists_linearMap_sectionDeriv_eq u₀ (f e₀) z
+    refine ⟨L ∘ₗ LinearMap.prodMap LinearMap.id f.toLinearMap, fun u e hu he h0 he0 ↦ ?_⟩
+    have hd : deriv (fun t ↦ f (e t)) 0 = f (deriv e 0) :=
+      (f.hasFDerivAt.comp_hasDerivAt 0 (he.differentiable (by simp) 0).hasDerivAt).deriv
+    simp only [ContinuousLinearMap.comp_apply]
+    rw [hL u (fun t ↦ f (e t)) hu (f.contDiff.comp he) h0 (by rw [he0]), hd,
+      LinearMap.comp_apply, LinearMap.prodMap_apply, LinearMap.id_apply,
+      ContinuousLinearMap.coe_coe]
+
+/-- A perturbation term read on other parameters is the term at the image of the parameter. -/
+@[simp]
+theorem toFun_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
+    (η : Perturbation C E J) (f : E₁ →L[ℝ] E) (u : (Σ i, C i) → M) (z : Σ i, C i) :
+    (η.comp f).toFun u z = (η.toFun u z).comp f :=
+  (rfl)
+
+/-- Reading a sum of perturbation terms on other parameters reads each term. -/
+@[simp]
+theorem add_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
+    (η η' : Perturbation C E J) (f : E₁ →L[ℝ] E) : (η + η').comp f = η.comp f + η'.comp f := by
+  ext1; funext u z; simp [ContinuousLinearMap.add_comp]
+
+/-- The zero perturbation term read on other parameters is zero. -/
+@[simp]
+theorem zero_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (f : E₁ →L[ℝ] E) :
+    (0 : Perturbation C E J).comp f = 0 := by
+  ext1; funext u z; simp
+
+/-- Reading a perturbation term through the identity of its parameter space changes nothing. -/
+@[simp]
+theorem comp_id (η : Perturbation C E J) : η.comp (.id ℝ E) = η := by
+  ext1; funext u z; simp
+
 /-- **The derivative of a perturbation term depends only on the first-order data.** Along two
 smooth families `t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the
 same variation of the map at every point and the same `∂_t e t` at `t = 0`, the derivatives of
@@ -1132,6 +1236,103 @@ theorem isComplexAntilinear_linearization (η : Perturbation C E J) {z : Σ i, C
   isComplexAntilinear_sectionDeriv J hu h0 (.of_forall fun t ↦ by
     rw [ContinuousLinearMap.toLinearMap_add]
     exact (isComplexAntilinear_delbar J (u t) z).add (η.isComplexAntilinear (u t) z (e t)))
+
+
+section Regular
+
+variable {Flag : Type*}
+
+/-- A point `(u₀, e₀)` of the thickened Cauchy–Riemann operator `(u, e) ↦ ∂bar_J u + η u e` on
+the nodal curve with nodes `d` is **regular** when `u₀` is smooth on each component, `(u₀, e₀)`
+is a zero of the operator and its vertical linearization is onto: every smooth section
+`s z : T_z C →L[ℝ] T_{u₀ z} M` along `u₀` whose values are antilinear, for the complex
+structure of the component of `z` and `J (u₀ z)`, is the vertical linearization
+`linearization η u e` along a smooth family `t ↦ (u t, e t)` through
+`(u₀, e₀)` whose maps take equal values at the two points of each node.
+
+*Domain and codomain.* This is Pardon's surjectivity of the vertical linearization on smooth
+sections, for a fixed domain curve. When `M` has no boundary, the linearization along a smooth
+family depends only on its first-order data, linearly (`linearization_eq_of_eq`,
+`linearization_eq_smul_add_smul`): on `u₀`, `e₀`, the variation `ξ = ∂_t u t` at `t = 0`, a
+vector field along `u₀` on the normalization that agrees at the two points of each node, and
+`∂_t e t` at `t = 0`. So the domain is read through families, and no connection is chosen. The
+smoothness of a section `s` along `u₀` is the smoothness, on each component `C i`, of the map
+of total spaces `v ↦ (u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd)` from the
+tangent bundle of `C i` to that of `M`. A fibrewise linear map of vector bundles is smooth
+exactly when it is a smooth section of the bundle of linear maps between them (in local
+trivializations both say that the matrix entries are smooth), so this is the usual smoothness
+of a section of `Hom(TC, u₀*TM)`. The smoothness of `u₀` is assumed separately, as in Pardon's
+definition: without it, the condition on sections would hold vacuously at a map that is not
+smooth, since no section along such a map is smooth in this sense.
+
+*The parameter direction.* The structure `J` is fixed. For a family `Jfam : P → _` of
+structures, regularity of a point with parameter `p` is `IsRegularAt` for `J := Jfam p`: the
+variation of `p` is not part of the domain. This asks for more than the surjectivity of the
+linearization in `(p, u, e)`, but it is what the construction needs: Pardon's covering argument
+(the proof of his Lemma 9.2.9) chooses the obstruction space to cover the cokernel at a fixed
+structure, so it gives this stronger condition; at a regular point the operator with the
+parameter is onto as well, so over `P = unitInterval` the zero set near it has one more
+dimension; and at the ends `p = 0, 1` the regular points are those of the atlases for
+`Jfam 0` and `Jfam 1`, so the atlas over the path restricts to theirs on the boundary, as the
+proof of Pardon's Lemma 9.3.2 asks, with transversality along the boundary included. -/
+def IsRegularAt (d : NodalGluing.FlagPairData ι Flag C) (η : Perturbation C E J)
+    (u₀ : (Σ i, C i) → M) (e₀ : E) : Prop :=
+  (∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) ∧
+  (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
+    ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
+      (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
+      (∀ z, IsComplexAntilinear
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        (J.almostComplexStructureAt (u₀ z)).toLinearMap (s z).toLinearMap) →
+      ∃ (u : ℝ → (Σ i, C i) → M) (e : ℝ → E), u 0 = u₀ ∧ e 0 = e₀ ∧ IsSmoothFamily I u ∧
+        ContDiff ℝ ∞ e ∧ (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
+        ∀ z, linearization η u e z = s z
+
+/-- The characterization of a regular point: a zero of the thickened operator, smooth on each
+component, at which every smooth antilinear section along the map is the vertical linearization
+along a smooth family through the point that respects the nodes. -/
+theorem isRegularAt_iff {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbation C E J}
+    {u₀ : (Σ i, C i) → M} {e₀ : E} :
+    IsRegularAt d η u₀ e₀ ↔ (∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) ∧
+      (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
+      ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
+        (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+          (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
+        (∀ z, IsComplexAntilinear
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+            z.2).toLinearMap
+          (J.almostComplexStructureAt (u₀ z)).toLinearMap (s z).toLinearMap) →
+        ∃ (u : ℝ → (Σ i, C i) → M) (e : ℝ → E), u 0 = u₀ ∧ e 0 = e₀ ∧ IsSmoothFamily I u ∧
+          ContDiff ℝ ∞ e ∧
+          (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
+          ∀ z, linearization η u e z = s z :=
+  Iff.rfl
+
+/-- **Regularity survives more parameters at zero.** If `(u₀, e₀)` is a regular point for the
+perturbation term `η` with parameters in `E`, and `η'` is another term with parameters in `E₁`,
+then `(u₀, (e₀, 0))` is a regular point for their sum on `E × E₁`: the families of the first,
+with the second parameter kept at `0`, still reach every section. This is the first
+transversality axiom of an implicit atlas, for the data in a larger index set whose new
+obstruction vectors vanish. -/
+theorem IsRegularAt.comp_fst_add_comp_snd {d : NodalGluing.FlagPairData ι Flag C}
+    {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E} (h : IsRegularAt d η u₀ e₀)
+    {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (η' : Perturbation C E₁ J) :
+    IsRegularAt d (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)) u₀ (e₀, 0) := by
+  -- With the second parameter at `0`, the sum is the first term.
+  have key (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
+      (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)).toFun u z (e, 0) = η.toFun u z e := by
+    simp
+  obtain ⟨hsmooth, h0, hs⟩ := h
+  refine ⟨hsmooth, fun z ↦ by rw [key]; exact h0 z, fun s hsm hsa ↦ ?_⟩
+  obtain ⟨u, e, hu0, he0, hu, he, hnode, hlin⟩ := hs s hsm hsa
+  refine ⟨u, fun t ↦ (e t, 0), hu0, Prod.ext he0 rfl, hu, he.prodMk contDiff_const, hnode,
+    fun z ↦ ?_⟩
+  rw [← hlin z, linearization_def, linearization_def]
+  simp only [key]
+
+end Regular
 
 end Thickened
 

@@ -28,8 +28,8 @@ the total complex is a quasi-isomorphism when the family covers the space.
   `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv` for the extra
   codegeneracy `cechSingularSmallAugmentedRowExtraCodegeneracy` of the augmented row
   `cechSingularSmallAugmentedRow`. That extra codegeneracy chooses for every small simplex a member
-  of `U` containing it (`cechSingularSmallIndex`) and puts its index in front of each tuple; its
-  components are written through values of cochains on simplices of `Y`
+  of `U` containing it (`SymplecticGeometry.cechSingularSmallIndex`) and puts its index in front
+  of each tuple; its components are written through values of cochains on simplices of `Y`
   (`TauCeti.LocalCoefficientSystem.restrictCochainComplexValue`).
 * `TauCeti.LocalCoefficientSystem.quasiIso_cechSingularAugmentation L U hU`: when `U` covers `Y`,
   the augmentation `cechSingularAugmentation L U` is a quasi-isomorphism. Tau Ceti's

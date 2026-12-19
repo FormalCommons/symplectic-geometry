@@ -135,15 +135,13 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p ≤ manifoldMorseIndex 𝓘(ℝ, E) f r + 1) (c : ι → ℝ) :
     (negGradientFlow g hf).brokenTrajectoryRecords f p r c =
       (negGradientFlow g hf).trajectoryRecords f p r c := by
-  refine Subset.antisymm (fun w hw ↦ ?_)
+  refine Subset.antisymm
+    (fun w hw ↦ (Flow.mem_trajectoryRecords_or_exists_chain hpr hw).resolve_right ?_)
     (trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf hpr c)
-  obtain ⟨k, x, z, hx0, hxk, -, hxne, hz, hw⟩ := Flow.mem_brokenTrajectoryRecords.1 hw
-  have hk := h.add_manifoldMorseIndex_le_of_chain hf hmorse hx0 hxk hxne hz
-  -- A chain without steps would make `p = r`, and one with two steps would drop the index by two.
-  obtain _ | _ | k := k
-  · exact absurd (hx0.symm.trans hxk) hpr
-  · exact Flow.mem_trajectoryRecords_of_chain_one hx0 hxk hz hw
-  · omega
+  -- A chain with two steps or more would drop the index by two.
+  rintro ⟨k, x, z, hx0, hxk, -, hxne, hz, -⟩
+  have := h.add_manifoldMorseIndex_le_of_chain hf hmorse hx0 hxk hxne hz
+  omega
 
 end IsMorseSmaleGradient
 

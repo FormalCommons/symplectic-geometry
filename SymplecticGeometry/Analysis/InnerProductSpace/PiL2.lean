@@ -9,11 +9,14 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -44,7 +47,9 @@ at the standard basis vectors has the operator norm of the functional, by the Fr
 theorem. A nonzero vector, divided by a coordinate of largest norm, has all coordinates of norm
 at most one. The first `m` coordinates of a point vanish exactly when its coordinates of index
 below `m` do. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
-basis is nonzero.
+basis is nonzero. A nonzero continuous linear functional on a space of dimension `n + 1` is
+the first coordinate of some continuous linear isomorphism of the space with
+`EuclideanSpace 𝕜 (Fin (n + 1))`.
 
 ## Main results
 
@@ -102,6 +107,11 @@ basis is nonzero.
   spaces whose matrix entries have norm at most `c` has operator norm at most
   `card ι * card σ * c`, by `ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le`
   and the library's `PiLp.norm_le_card_mul_of_norm_apply_le`.
+* `ContinuousLinearMap.exists_continuousLinearEquiv_euclideanSpace_apply_zero`: for a nonzero
+  `f : StrongDual 𝕜 E` with `finrank 𝕜 E = n + 1`, some
+  `L : E ≃L[𝕜] EuclideanSpace 𝕜 (Fin (n + 1))` has `L x 0 = f x` for every `x`, built with
+  Mathlib's `ContinuousLinearEquiv.equivOfRightInverse` and Tau Ceti's
+  `EuclideanSpace.consEquivL`.
 * `EuclideanSpace.clm_eq_sum_smulRightL_apply_single`: a linear map `L` on
   `EuclideanSpace 𝕜 ι` is the sum of the rank-one maps `v ↦ v k • L eₖ`, by Tau Ceti's
   `Module.Basis.sum_coord_smulRight` for the standard basis.
@@ -442,6 +452,27 @@ theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike �
     ‖L‖ ≤ Fintype.card ι * Fintype.card σ * c :=
   (L.opNorm_le_card_mul_of_norm_apply_single_le fun j ↦
     PiLp.norm_le_card_mul_of_norm_apply_le (h · j)).trans_eq (by ring)
+
+/-- A nonzero continuous linear functional `f` on a normed space of dimension `n + 1` is the first
+coordinate of some continuous linear isomorphism of the space with
+`EuclideanSpace 𝕜 (Fin (n + 1))`. -/
+theorem exists_continuousLinearEquiv_euclideanSpace_apply_zero {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {f : StrongDual 𝕜 E} {n : ℕ} (hf : f ≠ 0)
+    (hn : Module.finrank 𝕜 E = n + 1) :
+    ∃ L : E ≃L[𝕜] EuclideanSpace 𝕜 (Fin (n + 1)), ∀ x, L x 0 = f x := by
+  have : FiniteDimensional 𝕜 E := Module.finite_of_finrank_eq_succ hn
+  obtain ⟨v, hv⟩ := DFunLike.ne_iff.mp hf
+  have hk : Module.finrank 𝕜 (LinearMap.ker (f : E →ₗ[𝕜] 𝕜)) =
+      Module.finrank 𝕜 (EuclideanSpace 𝕜 (Fin n)) := by
+    have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[𝕜] 𝕜))
+      (fun h => hf (coe_injective h))
+    rw [finrank_euclideanSpace_fin]
+    omega
+  refine ⟨((ContinuousLinearEquiv.equivOfRightInverse f _
+    (f.rightInverse_toSpanSingleton_inv_smul hv)).trans
+      ((ContinuousLinearEquiv.refl 𝕜 𝕜).prodCongr (ContinuousLinearEquiv.ofFinrankEq hk))).trans
+    (EuclideanSpace.consEquivL 𝕜 n), fun x => ?_⟩
+  simp
 
 end ContinuousLinearMap
 
