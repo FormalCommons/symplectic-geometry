@@ -3304,10 +3304,10 @@ Palais1960.
   definition of local orientability; [Pardon2016], Definition 4.1.2.
 - **Difference:** the plan fixes a ring $R$ in which the orders of the
   groups $\Gamma_\alpha$ are units, and asks that the stabilizer of each
-  regular zero act trivially on the stalk of $\mathfrak o_{X_I^{\rm
-  reg}}\otimes\mathfrak o_{E_I}^\vee$ with coefficients in $R$; Pardon
-  remarks that the condition does not depend on $R$. The library's
-  `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable` takes no ring:
+  regular zero fix every element of the germ there, with coefficients in
+  $R$, of the line $\mathfrak o_{X_I^{\rm reg}}\otimes\mathfrak
+  o_{E_I}^\vee$; Pardon remarks that the condition does not depend on $R$.
+  The library's `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable` takes no ring:
   off $\partial X_I$ it asks Tau Ceti's condition on the integral local
   homology $H_n(X_I,X_I\setminus x;\mathbb Z)$, and on the boundary it asks
   Tau Ceti's predicate for the boundary atlas, whose local orientation line
