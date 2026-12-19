@@ -34,8 +34,8 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
 
 ## References
 
-* S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*, Chapters I–III, the exact
-  sequence of a triple.
+* [S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
+  Chapters I–III, the exact sequence of a triple.
 -/
 
 public section
