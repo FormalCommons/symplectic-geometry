@@ -571,6 +571,11 @@ theorem prodComm_toHomeomorph :
 theorem coe_prodComm : ⇑(prodComm s t) = Prod.swap :=
   (rfl)
 
+/-- The inverse of the symmetry `prodComm s t` is the symmetry `prodComm t s`. -/
+@[simp]
+theorem prodComm_symm : (prodComm s t).symm = prodComm t s :=
+  PLHomeomorph.toHomeomorph_injective (by simp)
+
 /-- The associator `(M' × N') × P' ≃ₜ M' × (N' × P')` as a piecewise-linear homeomorphism of
 products of ordered triangulations. In barycentric coordinates it is the realization of the
 simplicial isomorphism `AbstractSimplicialComplex.orderedProdLexAssoc`, whose vertex map is the
@@ -597,6 +602,11 @@ theorem prodAssoc_toHomeomorph :
 
 @[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc s t r) = Equiv.prodAssoc M' N' P' :=
+  (rfl)
+
+@[simp]
+theorem coe_prodAssoc_symm :
+    ⇑(prodAssoc s t r).symm = (Equiv.prodAssoc M' N' P').symm :=
   (rfl)
 
 end ProductIso

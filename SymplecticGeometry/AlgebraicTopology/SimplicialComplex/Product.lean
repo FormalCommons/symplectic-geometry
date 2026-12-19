@@ -263,9 +263,7 @@ def orderedProdLexAssocSymm :
       ((K.orderedProdLex L).orderedProdLex R).toPreAbstractSimplicialComplex where
   toFun := (Prod.Lex.prodLexAssoc α β γ).symm
   map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
-    -- Mathlib's `Prod.Lex.prodLexAssoc_symm_apply` is stated for `RelIso.symm`, so
-    -- `OrderIso.symm` is unfolded for it to apply.
-    simpa [Finset.image_image, Function.comp_def, OrderIso.symm] using
+    simpa [Finset.image_image, Function.comp_def] using
       image_assoc_symm_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
 
 @[simp]
@@ -283,14 +281,14 @@ theorem coe_orderedProdLexAssocSymm :
 theorem orderedProdLexAssocSymm_comp_orderedProdLexAssoc :
     (orderedProdLexAssocSymm K L R).comp (orderedProdLexAssoc K L R) =
       PreAbstractSimplicialComplex.SimplicialMap.id _ :=
-  DFunLike.ext _ _ fun p => by simp [-Prod.Lex.prodLexAssoc_apply]
+  DFunLike.ext _ _ fun p => by simp
 
 /-- The inverse of the associator is a right inverse. -/
 @[simp]
 theorem orderedProdLexAssoc_comp_orderedProdLexAssocSymm :
     (orderedProdLexAssoc K L R).comp (orderedProdLexAssocSymm K L R) =
       PreAbstractSimplicialComplex.SimplicialMap.id _ :=
-  DFunLike.ext _ _ fun p => by simp [-Prod.Lex.prodLexAssoc_apply]
+  DFunLike.ext _ _ fun p => by simp
 
 end AbstractSimplicialComplex
 
