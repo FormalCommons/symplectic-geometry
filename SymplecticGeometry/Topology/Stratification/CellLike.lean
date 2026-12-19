@@ -229,8 +229,8 @@ stratification by a finite poset on a manifold with boundary `(U, B)` of dimensi
 `x ∈ B` lie in a stratum of dimension `n - 2`. Then exactly two strata `t` above `σ x` have
 dimension `n - 1` and a point in `B`.
 
-The boundary `B` is a manifold of dimension `n - 1` without boundary
-(`TauCeti.IsManifoldBoundaryPair.boundary`), and it is the part of `U` lying over the lower set of
+As `TauCeti.IsManifoldBoundaryPair.boundary` shows, `B` has dimension `n - 1` and empty boundary
+itself, and it is the part of `U` lying over the lower set of
 strata below such boundary faces (`TauCeti.IsCellLikeOn.inter_preimage_Iic_subset_of_mem` and
 `TauCeti.IsCellLikeOn.exists_mem_le_of_mem`). Restricted to it, the stratification stays
 cell-like (`TauCeti.IsCellLikeOn.restrictPreimage`), so `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two`
