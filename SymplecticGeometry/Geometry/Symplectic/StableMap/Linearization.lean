@@ -878,6 +878,11 @@ jointly smooth on each component: `(t, y) ↦ u t ⟨i, y⟩` is smooth on `ℝ 
 def IsSmoothFamily (u : ℝ → (Σ i, C i) → M) : Prop :=
   ∀ i, ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I ∞ fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩
 
+/-- The definition of a smooth family: it is jointly smooth on each component. -/
+theorem isSmoothFamily_iff {u : ℝ → (Σ i, C i) → M} :
+    IsSmoothFamily I u ↔ ∀ i, ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I ∞ fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩ :=
+  Iff.rfl
+
 /-- The constant family at a map that is smooth on each component is smooth. -/
 theorem isSmoothFamily_const {u₀ : (Σ i, C i) → M}
     (h : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) :
