@@ -58,6 +58,11 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   total complex, restriction to each `U i` in Čech degree zero. It is Tau Ceti's
   `HomologicalComplex₂.totalCoaugmentation` of the column map `cechSingularCoaugmentation`, which
   vanishes after the Čech differential (`cechSingularCoaugmentation_d`).
+* `SymplecticGeometry.cechSingularBicomplexRefinement L U V r h` and
+  `SymplecticGeometry.cechSingularTotalRefinement L U V r h`: for a family `V : κ → Opens Y` and
+  `r : κ → ι` with `V j ≤ U (r j)`, the maps of double and total complexes from `U` to `V` that
+  restrict the factor of `r ∘ b` to the factor of `b`. They commute with the coaugmentations and
+  augmentations, are the identity for `r = id`, and compose along `r ∘ s`.
 
 ## Implementation notes
 
@@ -80,6 +85,13 @@ complex is the unfolded body of its alternating coface map complex (`cechSingula
 The formula for the Čech differential, `cechSingularBicomplex_d_π`, and its proof follow Tau
 Ceti's `TauCeti.CategoryTheory.cechComplexFunctor_obj_d_comp_π`.
 
+The refinement maps, their identity and composition lemmas, and the map of total complexes
+follow Tau Ceti's `TauCeti.TopCat.openCoverSingularBicomplexMap`,
+`TauCeti.TopCat.openCoverSingularTotalMap` and their `_id` and `_comp` lemmas. Tau Ceti obtains its
+map from the functoriality of the Čech nerve; here the map is assembled factor by factor with
+`cechSingularBicomplexLift`, and it commutes with the Čech differential by
+`cechSingularBicomplex_d_π`.
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.H, for cohomology with local
@@ -96,6 +108,20 @@ open CategoryTheory Limits TopologicalSpace TauCeti TauCeti.TopCat
 open scoped Simplicial
 
 universe u v w
+
+namespace TauCeti.TopCat
+
+/-- If every member `V j` of a family lies in the member `U (r j)` of another, the intersection
+of the members of `V` selected by a tuple `b` lies in that of the members of `U` selected by
+`r ∘ b`. -/
+lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Type u}
+    {U : ι → Opens X} {V : κ → Opens X} {r : κ → ι} (h : ∀ j, V j ≤ U (r j)) {J : Type}
+    (b : J → κ) :
+    openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) :=
+  fun x hx ↦ (mem_openCoverTupleIntersection U (r ∘ b) x).2 fun j ↦
+    h (b j) ((mem_openCoverTupleIntersection V b x).1 hx j)
+
+end TauCeti.TopCat
 
 namespace SymplecticGeometry
 
@@ -311,5 +337,112 @@ lemma cechSingularAugmentation_f (n : ℕ) :
     (cechSingularAugmentation L U).f n = (cechSingularCoaugmentation L U).f n ≫
       (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) 0 n n (zero_add n) := by
   rw [cechSingularAugmentation_eq, HomologicalComplex₂.totalCoaugmentation_f]
+
+section Refinement
+
+variable {κ : Type v} (V : κ → Opens Y) (r : κ → ι) (h : ∀ j, V j ≤ U (r j))
+
+/-- The refinement map of twisted Čech–singular double complexes, from the family `U` to a
+family `V` with `V j ≤ U (r j)` for every `j`: its factor at a tuple `b` of indices of `V` is
+restriction from the factor of the tuple `r ∘ b` of indices of `U`
+(`cechSingularBicomplexRefinement_π`). -/
+def cechSingularBicomplexRefinement : cechSingularBicomplex L U ⟶ cechSingularBicomplex L V where
+  f p := cechSingularBicomplexLift L V p fun b ↦ cechSingularBicomplexπ L U p (r ∘ b) ≫
+    subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp_of_le h b)
+  comm' := by
+    rintro p _ rfl
+    ext b : 1
+    simp only [Category.assoc, cechSingularBicomplex_d_π, cechSingularBicomplexLift_π_assoc,
+      cechSingularBicomplexLift_π, Preadditive.comp_sum, Preadditive.comp_zsmul,
+      cechSingularBicomplex_d_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp,
+      subsetCochainComplexPullback_comp, Function.comp_assoc]
+
+/-- On the factor of a tuple `b` of indices of `V`, the refinement map is restriction from the
+factor of `r ∘ b`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexRefinement_π (p : ℕ) (b : Fin (p + 1) → κ) :
+    (cechSingularBicomplexRefinement L U V r h).f p ≫ cechSingularBicomplexπ L V p b =
+      cechSingularBicomplexπ L U p (r ∘ b) ≫
+        subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp_of_le h b) :=
+  cechSingularBicomplexLift_π L V p _ b
+
+/-- The refinement map of double complexes along the identity of `U` is the identity. -/
+@[simp]
+lemma cechSingularBicomplexRefinement_id :
+    cechSingularBicomplexRefinement L U U id (fun _ ↦ le_rfl) = 𝟙 _ := by
+  ext p a : 2
+  simp
+
+/-- Refinement maps of double complexes compose: refining `U` to `V` along `r` and then `V` to
+`W` along `s` is refining `U` to `W` along `r ∘ s`. -/
+lemma cechSingularBicomplexRefinement_comp {τ : Type v} (W : τ → Opens Y) (s : τ → κ)
+    (hs : ∀ k, W k ≤ V (s k)) :
+    cechSingularBicomplexRefinement L U W (r ∘ s) (fun k ↦ (hs k).trans (h (s k))) =
+      cechSingularBicomplexRefinement L U V r h ≫
+        cechSingularBicomplexRefinement L V W s hs := by
+  ext p a : 2
+  simp only [cechSingularBicomplexRefinement_π, HomologicalComplex.comp_f, Category.assoc,
+    cechSingularBicomplexRefinement_π_assoc, subsetCochainComplexPullback_comp, Function.comp_assoc]
+
+/-- The refinement map commutes with the coaugmentations: restricting the cochains of `Y` to the
+members of `U` and then to those of `V` is restricting them to the members of `V`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularCoaugmentation_comp_cechSingularBicomplexRefinement :
+    cechSingularCoaugmentation L U ≫ (cechSingularBicomplexRefinement L U V r h).f 0 =
+      cechSingularCoaugmentation L V := by
+  ext a : 1
+  simp
+
+/-- The refinement map of twisted Čech–singular total complexes, induced by
+`cechSingularBicomplexRefinement`. -/
+def cechSingularTotalRefinement : cechSingularTotal L U ⟶ cechSingularTotal L V :=
+  HomologicalComplex₂.total.map (cechSingularBicomplexRefinement L U V r h) (ComplexShape.up ℕ)
+
+/-- The refinement map of total complexes is the map of total complexes induced by the refinement
+map of double complexes. -/
+lemma cechSingularTotalRefinement_def :
+    cechSingularTotalRefinement L U V r h =
+      HomologicalComplex₂.total.map (cechSingularBicomplexRefinement L U V r h)
+        (ComplexShape.up ℕ) := (rfl)
+
+/-- On the summand of bidegree `(p, q)`, the refinement map of total complexes is the refinement
+map of double complexes in that bidegree. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_cechSingularTotalRefinement (p q n : ℕ) (hn : p + q = n) :
+    (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p q n hn ≫
+        (cechSingularTotalRefinement L U V r h).f n =
+      ((cechSingularBicomplexRefinement L U V r h).f p).f q ≫
+        (cechSingularBicomplex L V).ιTotal (ComplexShape.up ℕ) p q n hn := by
+  rw [cechSingularTotalRefinement_def, HomologicalComplex₂.ιTotal_map]
+
+/-- The refinement map of total complexes along the identity of `U` is the identity. -/
+@[simp]
+lemma cechSingularTotalRefinement_id :
+    cechSingularTotalRefinement L U U id (fun _ ↦ le_rfl) = 𝟙 _ := by
+  rw [cechSingularTotalRefinement_def, cechSingularBicomplexRefinement_id,
+    HomologicalComplex₂.total.map_id]
+
+/-- Refinement maps of total complexes compose: refining `U` to `V` along `r` and then `V` to `W`
+along `s` is refining `U` to `W` along `r ∘ s`. -/
+lemma cechSingularTotalRefinement_comp {τ : Type v} (W : τ → Opens Y) (s : τ → κ)
+    (hs : ∀ k, W k ≤ V (s k)) :
+    cechSingularTotalRefinement L U W (r ∘ s) (fun k ↦ (hs k).trans (h (s k))) =
+      cechSingularTotalRefinement L U V r h ≫ cechSingularTotalRefinement L V W s hs := by
+  rw [cechSingularTotalRefinement_def, cechSingularBicomplexRefinement_comp,
+    HomologicalComplex₂.total.map_comp, cechSingularTotalRefinement_def,
+    cechSingularTotalRefinement_def]
+
+/-- The refinement map of total complexes commutes with the augmentations from the cochains of
+`Y`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularAugmentation_comp_cechSingularTotalRefinement :
+    cechSingularAugmentation L U ≫ cechSingularTotalRefinement L U V r h =
+      cechSingularAugmentation L V := by
+  ext n : 1
+  rw [HomologicalComplex.comp_f, cechSingularAugmentation_f, cechSingularAugmentation_f,
+    Category.assoc, ιTotal_cechSingularTotalRefinement, ← Category.assoc,
+    ← HomologicalComplex.comp_f, cechSingularCoaugmentation_comp_cechSingularBicomplexRefinement]
+
+end Refinement
 
 end SymplecticGeometry
