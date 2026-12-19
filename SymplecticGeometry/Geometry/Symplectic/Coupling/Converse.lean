@@ -147,8 +147,8 @@ of the integral first Chern class of `P` over a general base.
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Proposition 5.1.9 (the band of a free Hamiltonian circle action as a product).
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 9 (flows) and Chapter 20 (infinitesimal generators of actions).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 9 (flows) and Chapter 20 (infinitesimal generators of actions).
 -/
 
 public section

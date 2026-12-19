@@ -35,7 +35,8 @@ fibre isomorphisms over the identity of the base.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer (2013), Chapters 10 and 13.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer (2013), Chapters 10
+  and 13.
 -/
 
 public section

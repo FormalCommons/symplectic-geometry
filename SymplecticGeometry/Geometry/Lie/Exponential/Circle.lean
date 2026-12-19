@@ -50,8 +50,8 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`. This agreement i
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 20 (one-parameter subgroups
-  and the exponential map of a Lie group).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Chapter 20 (one-parameter
+  subgroups and the exponential map of a Lie group).
 -/
 
 public section

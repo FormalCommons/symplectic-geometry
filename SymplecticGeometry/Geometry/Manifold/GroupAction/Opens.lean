@@ -37,7 +37,7 @@ an invariant open subset of its space, and Tau Ceti's
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem 5.29
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Theorem 5.29
   (restricting the codomain of a smooth map to an embedded submanifold).
 -/
 

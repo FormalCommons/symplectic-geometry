@@ -79,7 +79,7 @@ differential given by `IsLocalDiffeomorph.isInvertible_mfderiv` and
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Chapter 8.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Chapter 8.
 -/
 
 public section

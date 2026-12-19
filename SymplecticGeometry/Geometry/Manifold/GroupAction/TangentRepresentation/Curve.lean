@@ -61,8 +61,8 @@ follow from it, applied to `k` and to `k⁻¹`. For the last result, by the prod
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapters 20
-  and 21.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapters 20 and 21.
 -/
 
 public section

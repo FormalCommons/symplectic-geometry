@@ -60,8 +60,8 @@ The proofs about integration follow Tau Ceti's `TauCeti.smoothMayerVietorisδ_ι
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 18, proof of Theorem 18.14.
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 18, proof of Theorem 18.14.
 -/
 
 public section
