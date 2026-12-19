@@ -10,7 +10,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
