@@ -23,13 +23,14 @@ public section
 
 open CategoryTheory Category Limits
 
-namespace HomologicalComplex
+namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] (F : C ⥤ D)
   [F.Additive] [F.PreservesHomology] {ι : Type*} {c : ComplexShape ι}
 
 /-- The class of a cycle `z` of `K`, carried along `F`, is the class of the cycle `F z` of the
 image of `K`. -/
+@[reassoc]
 lemma liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app
     (K : HomologicalComplex C c) {A : C} {i j : ι} (z : A ⟶ K.X i) (hj : c.next i = j)
     (hz : z ≫ K.d i j = 0) :
@@ -41,11 +42,10 @@ lemma liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app
   rw [F.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app, F.map_comp,
     ← assoc]
   congr 1
-  rw [← cancel_mono (F.map (K.iCycles i)), assoc, ← F.map_comp, liftCycles_i]
-  -- `K.iCycles i` is the inclusion of the cycles of the short complex `K.sc i`
-  exact (congrArg (_ ≫ ·) ((K.sc i).mapCyclesIso_hom_iCycles F)).trans (liftCycles_i _ _ _ _ _)
+  rw [← cancel_mono (F.map (K.iCycles i)), assoc, ← F.map_comp, HomologicalComplex.liftCycles_i,
+    F.mapCyclesIso_hom_comp_map_iCycles, HomologicalComplex.liftCycles_i]
 
-end HomologicalComplex
+end CategoryTheory.Functor
 
 namespace CategoryTheory.ShortComplex.ShortExact
 
@@ -97,11 +97,10 @@ lemma map_δ :
   rw [← cancel_epi ((F.mapHomologicalComplexCompHomologyFunctorIso c i).inv.app S.X₃),
     Iso.inv_hom_id_app_assoc,
     ← cancel_epi (F.map (S.X₃.liftCycles x₃ j hj hx₃ ≫ S.X₃.homologyπ i)), ← F.map_comp, assoc, key,
-    ← HomologicalComplex.liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-      F S.X₃ x₃ hj hx₃,
-    ← HomologicalComplex.liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-      F S.X₁ x₁ rfl,
-    assoc, assoc, Iso.hom_inv_id_app_assoc]
+    ← F.liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app_assoc S.X₃ x₃ hj
+      hx₃,
+    ← F.liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app S.X₁ x₁ rfl,
+    Iso.hom_inv_id_app_assoc]
   exact ((reassoc_of% key') _).symm
 
 end CategoryTheory.ShortComplex.ShortExact
