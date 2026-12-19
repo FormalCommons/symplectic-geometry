@@ -5,12 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
 public import Mathlib.Topology.Subpath
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
 public import TauCeti.Topology.Homotopy.Path
+import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
@@ -58,6 +60,15 @@ the wedge point vanishes at it, and the stalk there is zero.
 The stalk is defined only for local systems of modules in the universe of the space, as Mathlib's
 stalks require.
 
+Flat sections pull back along a continuous map `f : X ⟶ Y`: a flat section `s` of `L` over `U`
+gives the flat section `x ↦ s (f x)` of the pullback of `L` along `f` (Tau Ceti's
+`TauCeti.LocalCoefficientSystem.pullback`) over `f ⁻¹' U`. This is a morphism from the sheaf of
+flat sections of `L` to the pushforward along `f` of that of the pullback. Along an embedding the
+map from flat sections over `f '' V` to those over `V` is bijective: a flat section over `V` is
+carried to `f '' V` by the homeomorphism `V ≃ₜ f '' V`. So for an open embedding, such as the
+inclusion of an open subset, the presheaf of flat sections of the pullback is the restriction of
+that of `L`.
+
 ## Main definitions
 
 * `TauCeti.LocalCoefficientSystem.flatSubmodule L U`: the flat sections of `L` over a subset `U`.
@@ -69,6 +80,12 @@ stalks require.
 * `TauCeti.LocalCoefficientSystem.flatSectionsStalkIso`: on a locally path-connected space that is
   semilocally simply connected at `y`, the stalk at `y` of the sheaf of flat sections is the fibre
   of `L` at `y`.
+* `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap L f`: the comparison morphism from the
+  sheaf of flat sections of `L` to the pushforward along `f` of that of the pullback of `L`.
+* `TauCeti.LocalCoefficientSystem.flatSubmodulePullbackEquiv`: along an embedding `f`, the flat
+  sections of `L` over `f '' V` are those of the pullback over `V`.
+* `TauCeti.LocalCoefficientSystem.flatSectionsPullbackIso L hf`: along an open embedding, the
+  restriction of the presheaf of flat sections of `L` is that of the pullback.
 
 ## Main results
 
@@ -78,6 +95,8 @@ stalks require.
 * `TauCeti.LocalCoefficientSystem.isIso_flatSectionsStalkToFiber`: evaluation of germs is an
   isomorphism, and `stalkFunctor_map_flatSectionsMap_comp_flatSectionsStalkToFiber`, its naturality
   in `L`.
+* `TauCeti.LocalCoefficientSystem.bijective_flatSubmodulePullback`: along an embedding `f`,
+  pulling flat sections back from `f '' V` to `V` is bijective.
 
 ## References
 
@@ -93,7 +112,7 @@ noncomputable section
 open CategoryTheory Limits Opposite TopologicalSpace Topology
 open scoped unitInterval
 
-universe u v w
+universe u v v' w
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -120,6 +139,20 @@ theorem transport_subpath_eq_of_eventually {a b : Y} (δ : Path a b)
     exact propext (transport L _).injective.eq_iff
   refine (hP.apply_eq_of_preconnectedSpace 0 t).mp ?_
   rw [Path.subpath_self]
+  simp
+
+/-- **Transport along pointwise equal paths.** Let `P` and `Q` be paths with the same values,
+whose ends are equal points, `a = a'` and `b = b'`. Moving a vector from `a` to `a'` along the
+constant class and then transporting it along `Q` is transporting it along `P` and then moving
+it from `b` to `b'`. -/
+theorem transport_mk_transport_refl_cast {a b a' b' : Y} (P : Path a b) (Q : Path a' b')
+    (ha : a = a') (hb : b = b') (hPQ : ∀ t, P t = Q t) (m : L.obj (FundamentalGroupoid.mk a)) :
+    transport L (Path.Homotopic.Quotient.mk Q)
+        (transport L ((Path.Homotopic.Quotient.refl a).cast rfl ha.symm) m) =
+      transport L ((Path.Homotopic.Quotient.refl b).cast rfl hb.symm)
+        (transport L (Path.Homotopic.Quotient.mk P) m) := by
+  subst ha hb
+  obtain rfl : P = Q := Path.ext (funext hPQ)
   simp
 
 end Path
@@ -535,6 +568,147 @@ theorem stalkFunctor_map_flatSectionsMap_comp_flatSectionsStalkToFiber (η : L �
     (congrArg (η.app _).hom (L.flatSectionsStalkToFiber_germ y V hy s)).symm
 
 end Stalk
+
+section PullbackAlongMaps
+
+variable {L}
+
+section Submodule
+
+variable {X : TopCat.{v'}}
+
+/-- Pulling back flat sections along a continuous map `f`: a flat section `s` of `L` over `U`
+gives the flat section `x ↦ s (f x)` of the pullback of `L` along `f` over any `V` that `f` maps
+into `U`. -/
+def flatSubmodulePullback (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) :
+    L.flatSubmodule U →ₗ[k] ((pullback f).obj L).flatSubmodule V where
+  toFun s := ⟨fun x ↦ s.val ⟨f x, h x.property⟩, fun x y γ ↦ by
+    rw [pullback_transport, ← Path.Homotopic.Quotient.mk_map]
+    -- The two paths in `Y` are `γ` followed by `f ∘ (↑)` and by `(↑) ∘ h.restrict`, which agree
+    -- by definition, and the fibre of the pullback at `y` is by definition that of `L` at `f y`.
+    exact s.property _ _ (γ.map (f.continuous.restrict h))⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- The value of a pulled-back flat section at `x` is the value of the section at `f x`. This is not
+a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its left-hand
+side, by `pullback_obj_obj`, and then no longer matches it. -/
+theorem flatSubmodulePullback_apply (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U)
+    (s : L.flatSubmodule U) (x : V) :
+    (flatSubmodulePullback f h s).val x = s.val ⟨f x, h x.property⟩ :=
+  (rfl)
+
+/-- **Flat sections under an embedding.** Along an embedding `f`, pulling back is a bijection
+from the flat sections of `L` over `f '' V` to the flat sections of the pullback of `L` over
+`V`. -/
+theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
+    Function.Bijective (flatSubmodulePullback (L := L) f (Set.mapsTo_image f V)) := by
+  refine ⟨fun s s' hss' ↦ Subtype.ext <| funext fun y ↦ ?_, fun t ↦ ?_⟩
+  · obtain ⟨_, x, hx, rfl⟩ := y
+    exact congr_fun (congrArg Subtype.val hss') ⟨x, hx⟩
+  · -- The homeomorphism `e : V ≃ₜ f '' V` lifts points and paths of `f '' V` to `V`.
+    set e := hf.homeomorphImage V
+    have he := hf.apply_homeomorphImage_symm_apply V
+    -- The flat section of `L` over `f '' V`: the value of `t` at the lift, moved to `y`.
+    let s : ∀ y : f '' V, L.obj (FundamentalGroupoid.mk (y : Y)) := fun y ↦
+      transport L ((Path.Homotopic.Quotient.refl _).cast rfl (he y).symm) (t.val (e.symm y))
+    refine ⟨⟨s, fun y y' δ ↦ ?_⟩, Subtype.ext <| funext fun x ↦ ?_⟩
+    · have ht := t.property _ _ (δ.map e.symm.continuous)
+      rw [pullback_transport, ← Path.Homotopic.Quotient.mk_map] at ht
+      exact (transport_mk_transport_refl_cast L
+        (((δ.map e.symm.continuous).map continuous_subtypeVal).map f.continuous)
+        (δ.map continuous_subtypeVal) (he y) (he y') (fun τ ↦ he (δ τ)) _).trans
+          (congrArg _ ht)
+    · -- The lift of `f x` is `x`, so the cast is along `rfl`.
+      have key (z : V) (hz : z = x) (h : f z = f x) :
+          transport L ((Path.Homotopic.Quotient.refl (f z)).cast rfl h.symm) (t.val z) =
+            t.val x := by
+        subst hz
+        simp only [Path.Homotopic.Quotient.cast_rfl_rfl, transport_refl]
+        exact LinearEquiv.refl_apply _
+      rw [flatSubmodulePullback_apply]
+      exact key _ (e.symm_apply_eq.mpr (Subtype.ext rfl)) (he _)
+
+/-- Along an embedding `f`, the flat sections of `L` over `f '' V` are the flat sections of the
+pullback of `L` along `f` over `V`, by `s ↦ (x ↦ s (f x))`. -/
+def flatSubmodulePullbackEquiv {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
+    L.flatSubmodule (f '' V) ≃ₗ[k] ((pullback f).obj L).flatSubmodule V :=
+  LinearEquiv.ofBijective _ (bijective_flatSubmodulePullback hf V)
+
+/-- The value of `flatSubmodulePullbackEquiv hf V s` at `x` is the value of `s` at `f x`. This is
+not a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its
+left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+theorem flatSubmodulePullbackEquiv_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
+    (s : L.flatSubmodule (f '' V)) (x : V) :
+    (flatSubmodulePullbackEquiv hf V s).val x = s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
+  (rfl)
+
+/-- The inverse of `flatSubmodulePullbackEquiv hf V` takes a flat section `t` of the pullback
+over `V` to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp`
+lemma, for the same reason as `flatSubmodulePullbackEquiv_apply`. -/
+theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
+    (t : ((pullback f).obj L).flatSubmodule V) (x : V) :
+    ((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
+      t.val x := by
+  rw [← flatSubmodulePullbackEquiv_apply hf V, LinearEquiv.apply_symm_apply]
+
+end Submodule
+
+variable {X : TopCat.{v}}
+
+variable (L)
+
+/-- The comparison morphism from the sheaf of flat sections of `L` on `Y` to the pushforward
+along `f : X ⟶ Y` of the sheaf of flat sections of the pullback of `L` along `f`: a flat section
+`s` over `U` goes to `x ↦ s (f x)` over `f ⁻¹' U`. -/
+def flatSectionsPullbackMap (f : X ⟶ Y) :
+    L.flatSectionsSheaf ⟶
+      (TopCat.Sheaf.pushforward _ f).obj ((pullback f.hom).obj L).flatSectionsSheaf where
+  hom :=
+    { app U := ModuleCat.ofHom
+        (flatSubmodulePullback f.hom (fun _ hx ↦ hx : Set.MapsTo f.hom (f ⁻¹' U.unop) U.unop))
+      naturality _ _ _ := rfl }
+
+/-- The comparison morphism sends a flat section `s` over `U` to `x ↦ s (f x)` over `f ⁻¹' U`. This
+is not a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its
+left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+theorem flatSectionsPullbackMap_hom_app_apply_coe (f : X ⟶ Y) (U : (Opens Y)ᵒᵖ)
+    (s : L.flatSubmodule (U.unop : Set Y)) (x : f ⁻¹' U.unop) :
+    ((L.flatSectionsPullbackMap f).hom.app U s).val x = s.val ⟨f x, x.property⟩ :=
+  (rfl)
+
+/-- **Flat sections restricted along an open embedding.** For an open embedding `f : X ⟶ Y`, the
+restriction of the presheaf of flat sections of `L` along `f`, whose sections over `V` are the
+flat sections of `L` over `f '' V`, is isomorphic to the presheaf of flat sections of the
+pullback of `L` along `f`, by `s ↦ (x ↦ s (f x))`. -/
+def flatSectionsPullbackIso {f : X ⟶ Y} (hf : IsOpenEmbedding f) :
+    hf.functor.op ⋙ L.flatSectionsPresheaf ≅ ((pullback f.hom).obj L).flatSectionsPresheaf :=
+  NatIso.ofComponents
+    (fun V ↦ (flatSubmodulePullbackEquiv (L := L) hf.isEmbedding (V.unop : Set X)).toModuleIso)
+    fun _ ↦ rfl
+
+/-- The isomorphism `flatSectionsPullbackIso` sends a flat section `s` over `f '' V` to
+`x ↦ s (f x)` over `V`. This is not a `simp` lemma: `simp` rewrites the fibres of the pullback that
+appear in the types of its left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+theorem flatSectionsPullbackIso_hom_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
+    (V : (Opens X)ᵒᵖ) (s : L.flatSubmodule (f '' V.unop)) (x : V.unop) :
+    ((L.flatSectionsPullbackIso hf).hom.app V s).val x =
+      s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
+  (rfl)
+
+/-- The inverse of `flatSectionsPullbackIso` takes a flat section `t` of the pullback over `V`
+to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp` lemma, for
+the same reason as `flatSectionsPullbackIso_hom_app_apply_coe`. -/
+theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
+    (V : (Opens X)ᵒᵖ) (t : ((pullback f.hom).obj L).flatSubmodule V.unop) (x : V.unop) :
+    ((L.flatSectionsPullbackIso hf).inv.app V t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
+      t.val x :=
+  -- The components of `flatSectionsPullbackIso` are by definition those of
+  -- `flatSubmodulePullbackEquiv`; a rewrite cannot reach them, since the point of `f '' V.unop`
+  -- on the left is in the open set `hf.functor.obj V.unop` only by unfolding.
+  flatSubmodulePullbackEquiv_symm_apply hf.isEmbedding _ t x
+
+end PullbackAlongMaps
 
 /-! The orientation local system of a manifold with corners, Tau Ceti's
 `ModelWithCorners.orientationLocalSystem` in degree `dim E`, has a sheaf of flat sections: its

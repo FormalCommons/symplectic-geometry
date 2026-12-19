@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+import SymplecticGeometry.Algebra.Group.Action.Opposite
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -406,11 +407,11 @@ attribute [local instance] intervalRightAction
 
 /-- The left action of `Circle` on the total space, `z • x = x • z`. -/
 private abbrev totalSpaceLeftAction : MulAction Circle (ManifoldTotalSpace Circle P) :=
-  MulAction.compHom _ (opMulEquiv : Circle ≃* Circleᵐᵒᵖ).toMonoidHom
+  MulAction.ofMulOpposite _ _
 
 /-- The left action of `Circle` on `P × [a, b]`, `z • (x, t) = (x • z, t)`. -/
 private abbrev prodLeftAction : MulAction Circle (ManifoldTotalSpace Circle P × Set.Icc a b) :=
-  MulAction.compHom _ (opMulEquiv : Circle ≃* Circleᵐᵒᵖ).toMonoidHom
+  MulAction.ofMulOpposite _ _
 
 attribute [local instance] totalSpaceLeftAction prodLeftAction
 
@@ -419,14 +420,14 @@ omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P]
 /-- The left action on the total space is by the maps of the right one. -/
 private theorem isCentralScalar_totalSpace :
     IsCentralScalar Circle (ManifoldTotalSpace Circle P) :=
-  ⟨fun _ _ ↦ rfl⟩
+  MulAction.isCentralScalar_ofMulOpposite
 
 omit [TopologicalSpace B] [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P] [Fact (a < b)]
   [IsManifold IB ∞ B] [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
 /-- The left action on `P × [a, b]` is by the maps of the right one. -/
 private theorem isCentralScalar_prod :
     IsCentralScalar Circle (ManifoldTotalSpace Circle P × Set.Icc a b) :=
-  ⟨fun _ _ ↦ rfl⟩
+  MulAction.isCentralScalar_ofMulOpposite
 
 attribute [local instance] isCentralScalar_totalSpace isCentralScalar_prod
 
