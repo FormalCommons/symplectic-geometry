@@ -224,12 +224,8 @@ of spheres with the components, nodes and gluing data of `C`, and with the mark 
 the mark of `e l` of `C`: the marks of the labels outside the range of `e` are forgotten.
 Its components are those of `C`, by definition, so that statements can use a component of `C`
 as one of `C.reindex e`. -/
-@[expose] def reindex : TreeCurve L' where
-  V := C.V
-  Flag := C.Flag
-  data := C.data
-  marking := C.marking.reindex e
-  isTree := C.isTree
+@[expose] def reindex : TreeCurve L' :=
+  C.withMarking (C.marking.reindex e)
 
 /-- Forgetting no mark gives the same tree of spheres. -/
 @[simp]
@@ -262,20 +258,17 @@ theorem marking_point_reindex (l : L') : (C.reindex e).marking.point l = C.marki
 @[simp]
 theorem flagPointToward_reindex (u w : C.V) :
     (C.reindex e).flagPointToward u w = C.flagPointToward u w :=
-  -- The two unfolded sides agree because `C.reindex e` has the gluing data of `C`.
-  (flagPointToward_def (C.reindex e) u w).trans (flagPointToward_def C u w).symm
+  -- `C.reindex e` unfolds to `C.withMarking _`, which a rewrite cannot reach: the components
+  -- `u` and `w` are typed by those of `C.reindex e`.
+  flagPointToward_withMarking C _ u w
 
 /-- **Forgetting marks keeps the projections.** The projection of the mark of `l` onto a
 component after forgetting is the projection of the mark of `e l` of `C`. -/
 @[simp]
 theorem pointToward_reindex (v : C.V) (l : L') :
-    (C.reindex e).pointToward v l = C.pointToward v (e l) := by
-  refine (pointToward_def (C.reindex e) v l).trans ?_
-  simp only [marking_point_reindex, flagPointToward_reindex, pointToward_def C v (e l)]
-  -- The decidability instance of the condition blocks `simp`; compare the conditions alone.
-  congr 1
-  simp only [marking_point_reindex]
-  rfl
+    (C.reindex e).pointToward v l = C.pointToward v (e l) :=
+  -- `C.reindex e` unfolds to `C.withMarking _`, as in `flagPointToward_reindex`.
+  pointToward_withMarking_of_point_eq C (marking_point_reindex C e l) v
 
 /-- **Forgetting marks keeps the cross ratios.** The cross ratio of a quadruple `q` of remaining
 labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
