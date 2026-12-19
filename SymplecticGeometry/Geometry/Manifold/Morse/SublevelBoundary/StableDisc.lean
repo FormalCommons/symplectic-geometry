@@ -66,7 +66,7 @@ points on the level `c`.
 The cells of the band are defined in `Hₘ(M_b, M_{c-ε})`
 (`TauCeti.MorseOrientation.bandCellMap`), so `ρ_q` is also read there. The inclusion
 `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology
-(`TauCeti.MorseOrientation.BandCellChoice.isIso_singularHomologyMap_bandUpperInclusion`), and
+(`TauCeti.MorseOrientation.isIso_singularHomologyMap_bandUpperInclusion`), and
 `σ_q : Hₘ(M_b, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`
 (`TauCeti.MorseOrientation.BandCellChoice.upperBandNormalSliceMap`) is its inverse followed by
 `ρ'_q`. Then `ρ_q` is the map of the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` followed by `σ_q`
@@ -450,30 +450,21 @@ theorem normalSliceMap_def :
         D.symmetricBandNormalSliceMap q R :=
   (rfl)
 
-include hfs hcompact hcrit in
-/-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, when
-`f` is smooth, its band `f⁻¹[a, b]` is compact, and its critical points in the band lie on the
-level `c` (`TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue`). -/
-theorem isIso_singularHomologyMap_bandUpperInclusion (n : ℕ) :
-    IsIso (TopPair.singularHomologyMap (bandUpperInclusion D) R n) :=
-  isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue hfs hcompact hcrit D.ε_pos
-    D.ε_le R n
-
 /-- The **normal-slice map of the band above `M_{c-ε}`**,
 `σ_q : Hₘ(M_b, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`, of a critical point `q` of index `m` on the level
 `c`: the inverse of the isomorphism induced by the inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`
-(`TauCeti.MorseOrientation.BandCellChoice.isIso_singularHomologyMap_bandUpperInclusion`), followed
+(`TauCeti.MorseOrientation.isIso_singularHomologyMap_bandUpperInclusion`), followed
 by the normal-slice map `ρ'_q` of the narrow band. -/
 def upperBandNormalSliceMap :
     (sublevelPair f D.sub_ε_le).singularHomology R m ⟶
       (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m)))))).singularHomology
         R m :=
-  haveI := D.isIso_singularHomologyMap_bandUpperInclusion R hfs hcompact hcrit m
+  haveI := isIso_singularHomologyMap_bandUpperInclusion D R hfs hcompact hcrit m
   inv (TopPair.singularHomologyMap (bandUpperInclusion D) R m) ≫ D.symmetricBandNormalSliceMap q R
 
 theorem upperBandNormalSliceMap_def :
     D.upperBandNormalSliceMap q R hfs hcompact hcrit =
-      haveI := D.isIso_singularHomologyMap_bandUpperInclusion R hfs hcompact hcrit m
+      haveI := isIso_singularHomologyMap_bandUpperInclusion D R hfs hcompact hcrit m
       inv (TopPair.singularHomologyMap (bandUpperInclusion D) R m) ≫
         D.symmetricBandNormalSliceMap q R :=
   (rfl)

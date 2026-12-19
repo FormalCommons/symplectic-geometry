@@ -284,6 +284,19 @@ def bandCellCharacteristicMap
     (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
     D.ε_pos.le
 
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+theorem bandCellCharacteristicMap_def
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellCharacteristicMap D m p =
+      (D.chart p.val).toOpenPartialHomeomorph.morseCharacteristicPairMap (k := m)
+        (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+          (D.closedBall_subset_chart_target p.val))
+        (by obtain ⟨p, rfl⟩ := p; exact D.eq_quadratic p)
+        (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
+        D.ε_pos.le :=
+  (rfl)
+
 variable {D m} in
 /-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` of the narrow band into the band. -/
 abbrev bandUpperInclusion (D : 𝔬.BandCellChoice a b c) :
@@ -328,6 +341,18 @@ theorem isIso_singularHomologyMap_bandLowerInclusion (hfs : ContMDiff 𝓘(ℝ, 
     IsIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :=
   isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue hfs hcompact hcrit
     D.ε_pos D.ε_le _ m
+
+/-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, with
+any coefficients, when `f` is smooth, its band `f⁻¹[a, b]` is compact, and its critical points in
+the band lie on the level `c`
+(`TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue`). -/
+theorem isIso_singularHomologyMap_bandUpperInclusion {A : Type*} [Category A] [Abelian A]
+    [HasCoproducts.{u} A] (R : A) (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+    (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (bandUpperInclusion D) R n) :=
+  isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue hfs hcompact hcrit D.ε_pos
+    D.ε_le R n
 
 /-- The maps of the cells of index `m` together give an isomorphism
 `∐ Hₘ(Dᵐ, ∂Dᵐ; ℤ) ≅ Hₘ(M_b, M_{c-ε}; ℤ)`. -/
@@ -471,7 +496,8 @@ theorem bandCellMap_comp_singularHomologyMap_sublevelPairInclusion
   have hψ : ⇑(D.chart p).toOpenPartialHomeomorph.symm =
       ⇑(D'.chart p).toOpenPartialHomeomorph.symm :=
     (D.coe_chart_symm p).trans (D'.coe_chart_symm p).symm
-  rw [bandCellMap_def, bandCellMap_def, bandCellCharacteristicMap, bandCellCharacteristicMap,
+  rw [bandCellMap_def, bandCellMap_def, bandCellCharacteristicMap_def,
+    bandCellCharacteristicMap_def,
     Category.assoc, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
   convert G.congr_singularHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
