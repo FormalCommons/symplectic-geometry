@@ -205,7 +205,7 @@ periodic orbits; nothing of this library but *Compatible structure space*
 - `Floer.JHSimplex ω n`, a structure: a family `J` over `simplexCoords n` of
   smooth almost complex structures on `M` tamed by `ω`
   (`TauCeti.SmoothAlmostComplexStructure` with `TauCeti.SmoothTwoForm.Tames`),
-  and a family `H : (Fin n → ℝ) → ℝ → M → ℝ`, `1`-periodic in time, both
+  and a family `H : simplexCoords n → ℝ → M → ℝ`, `1`-periodic in time, both
   smooth on `simplexCoords n × M` jointly; both locally constant near each
   vertex; `J` compatible with `ω` at the vertices; and the time-one map of
   the plan's $X_H$ (Tau Ceti's field of $-H$) with only nondegenerate fixed
