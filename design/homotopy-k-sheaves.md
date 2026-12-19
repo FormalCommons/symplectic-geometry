@@ -211,12 +211,13 @@ Names avoid Tau Ceti's `total`, `totalMap`, `totalFunctor`, `vertexι` and
 The product of homotopy colimits (Pardon, Definition A.7.5), in
 `ModuleCat R`, `R` commutative, with `S`, `T`, `U` finite posets.
 
-- `TauCeti.IntervalDiagram.tensor (A : IntervalDiagram S (CochainComplex (ModuleCat R) ℤ))
-  (B : IntervalDiagram T …) : IntervalDiagram (S × T) …`, notation-free,
+- `TauCeti.IntervalDiagram.tensor (A : IntervalDiagram S D) (B : IntervalDiagram T D) :
+  IntervalDiagram (S × T) D` for any monoidal category `D`, here
+  `CochainComplex (ModuleCat R) ℤ`, notation-free,
   with value `A[s, s'] ⊗ B[t, t']` on the interval
   `[(s, t), (s', t')]` (`tensor_obj`, `tensor_map`), built from the
   order isomorphism of the intervals of `S × T` with pairs of intervals
-  (`NonemptyInterval.prodEquiv`, added here if neither library has it);
+  (`NonemptyInterval.prodEquiv`, in `Order/Interval/Basic.lean`);
   functorial in `A` and `B` (`tensorMap`).
 - `TauCeti.IntervalDiagram.hocolimTensor A B :
   hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B)`: on the summand of a
