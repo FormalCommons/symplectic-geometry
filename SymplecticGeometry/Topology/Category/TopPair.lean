@@ -11,8 +11,9 @@ public import TauCeti.Topology.Category.TopPair
 # Maps of topological pairs
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
-pairs, where maps of pairs send subspaces, and where isomorphisms of pairs of the form `(X, A)`
-send points.
+pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
+send points, and how the associator of `TopCat` matches the subspaces of iterated products of
+pairs.
 
 ## Main results
 
@@ -40,6 +41,9 @@ send points.
   of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`.
 * `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
   inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
+* `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
+  subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
+  two iterated products of three pairs.
 
 ## References
 
@@ -250,5 +254,21 @@ theorem ofSubsetComplSingletonSubtypeValMap_fst_apply (p x : A) :
 end ComplSingletonSubtypeVal
 
 end TopPair
+
+namespace TopCat
+
+open MonoidalCategory CartesianMonoidalCategory
+
+/-- The associator `(X × Y) × Z ≅ X × (Y × Z)` of `TopCat` identifies the subspaces of the two
+iterated products of three pairs: the preimage of `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` under it is
+`(A × Y ∪ X × B) × Z ∪ (X × Y) × D`. -/
+lemma preimage_associator_hom_preimage_union (X Y Z : TopCat.{w}) (A : Set X) (B : Set Y)
+    (D : Set Z) :
+    (α_ X Y Z).hom ⁻¹' (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) =
+      fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D := by
+  ext ⟨⟨x, y⟩, z⟩
+  exact or_assoc.symm
+
+end TopCat
 
 end
