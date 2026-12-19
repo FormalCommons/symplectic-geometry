@@ -248,32 +248,28 @@ theorem pullback_zero (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} 
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) : α.pullback 0 φ u z = 0 := by
   ext v
-  rw [pullback_apply, map_zero, ZeroMemClass.coe_zero, Pi.zero_apply, LinearMap.zero_apply,
-    LinearMap.zero_apply]
+  simp [pullback_apply]
 
 /-- The pullback is additive in the vector of the obstruction space. -/
 theorem pullback_add (α : Datum I M g n) (e e' : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) : α.pullback (e + e') φ u z = α.pullback e φ u z + α.pullback e' φ u z := by
   ext v
-  rw [pullback_apply, map_add, Submodule.coe_add, Pi.add_apply, LinearMap.add_apply,
-    LinearMap.add_apply, pullback_apply, pullback_apply]
+  simp [pullback_apply]
 
 /-- The pullback is homogeneous in the vector of the obstruction space. -/
 theorem pullback_smul (α : Datum I M g n) (t : ℝ) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) : α.pullback (t • e) φ u z = t • α.pullback e φ u z := by
   ext v
-  rw [pullback_apply, map_smul, Submodule.coe_smul, Pi.smul_apply, LinearMap.smul_apply,
-    LinearMap.smul_apply, pullback_apply]
+  simp [pullback_apply]
 
 /-- The pullback vanishes at the points that `φ` sends to flag points of the fibre. -/
 theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
   ext v
-  rw [pullback_apply, α.chart.verticalDeriv_of_mem b hz, LinearMap.zero_apply, map_zero,
-    LinearMap.zero_apply]
+  simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
 
 end Datum
 
@@ -479,16 +475,12 @@ theorem homToElements_hom (f : x ⟶ y) :
 @[simp]
 theorem homToElements_id (x : ThickenedMap Jfam β A) :
     homToElements (𝟙 x) = 𝟙 x.toElements :=
-  Functor.Elements.Hom.ext (by
-    rw [homToElements_hom, homToChartElements_id, Functor.Elements.id_hom,
-      Functor.Elements.id_hom])
+  Functor.Elements.Hom.ext (by simp [homToElements_hom])
 
 @[simp]
 theorem homToElements_comp (f : x ⟶ y) (f' : y ⟶ z) :
     homToElements (f ≫ f') = homToElements f ≫ homToElements f' :=
-  Functor.Elements.Hom.ext (by
-    rw [homToElements_hom, homToChartElements_comp, Functor.Elements.comp_hom,
-      Functor.Elements.comp_hom, homToElements_hom, homToElements_hom])
+  Functor.Elements.Hom.ext (by simp [homToElements_hom])
 
 variable (Jfam β A) in
 -- Exposed and reducible as `StableMap.toElementsFunctor`, so that `simp` sees its object and
@@ -574,9 +566,7 @@ theorem homToElements_homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p)
     (hf : ∀ α w, y.chartPoint α (DFunLike.coe
       (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) = x.chartPoint α w) :
     homToElements (homMk f hp he hf) = f :=
-  Functor.Elements.Hom.ext (by
-    rw [homToElements_hom, homMk, homToChartElements_def, InducedCategory.homMk_hom,
-      AuxiliaryMarkedCurve.mapHomMk_hom])
+  Functor.Elements.Hom.ext (by simp [homToElements_hom, homMk, homToChartElements_def])
 
 /-- **Arrows of thickened maps from isomorphisms of curves.** An isomorphism `e` of the marked
 curves of two thickened maps with the same parameter and the same vectors, such that
