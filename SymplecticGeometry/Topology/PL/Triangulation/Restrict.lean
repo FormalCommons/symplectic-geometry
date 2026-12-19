@@ -80,7 +80,6 @@ and the complex are these by definition. -/
 @[expose] def restrict (s : OrderedTriangulation M) (P : PreAbstractSimplicialComplex s.ι)
     (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (A : Set M)
     (hA : ∀ x, x ∈ A ↔ (s.e.symm x).val.support ∈ P) : OrderedTriangulation A :=
-  letI := Classical.decEq s.ι
   { ι := {v : s.ι | ({v} : Finset s.ι) ∈ P}
     K := PreAbstractSimplicialComplex.toAbstractSimplicialComplex _
       (P.restrict {v : s.ι | ({v} : Finset s.ι) ∈ P}) fun v => by
@@ -106,10 +105,9 @@ theorem mem_restrict_K_iff (σ : Finset {v : s.ι | ({v} : Finset s.ι) ∈ P}) 
 
 /-- The point of `M` given by a point `y` of the realization of the restricted complex has the
 barycentric coordinates of `y`, pushed forward along the inclusion of vertices. -/
-theorem restrict_e_val (y : Realization (s.restrict P hP A hA).K) :
+theorem symm_restrict_e_val (y : Realization (s.restrict P hP A hA).K) :
     (s.e.symm ((s.restrict P hP A hA).e y).val).val =
       Finsupp.mapDomain (Subtype.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} → s.ι) y.val := by
-  let := Classical.decEq s.ι
   -- By definition, `(s.restrict P hP A hA).e y` is `s.e` applied to the relabeling of `y`.
   exact (congrArg Subtype.val (s.e.symm_apply_apply _)).trans
     ((P.restrict _).realizationRelabelingHomeomorph_val (Function.Embedding.subtype _) _ rfl hP y)
@@ -120,12 +118,12 @@ of `x` for `s`. -/
 theorem restrict_e_symm_val (x : A) :
     Finsupp.mapDomain (Subtype.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} → s.ι)
         ((s.restrict P hP A hA).e.symm x).val = (s.e.symm x).val := by
-  rw [← restrict_e_val, Homeomorph.apply_symm_apply]
+  rw [← symm_restrict_e_val, Homeomorph.apply_symm_apply]
 
 /-- The inclusion of `A` into `M` is piecewise linear from the restriction of `s` to `P`
 to `s`. -/
 theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
-  isPLMap_of_mapDomain Subtype.val (s.restrict_e_val hP hA)
+  isPLMap_of_mapDomain Subtype.val (s.symm_restrict_e_val hP hA)
 
 /-- For subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the
 inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P` to that to
@@ -136,7 +134,7 @@ theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
     fun _ hv => hPQ hv
   refine isPLMap_of_mapDomain (Set.inclusion hV) fun y => ?_
   apply Finsupp.mapDomain_injective Subtype.val_injective
-  rw [restrict_e_symm_val, Set.coe_inclusion hAB, restrict_e_val]
+  rw [restrict_e_symm_val, Set.coe_inclusion hAB, symm_restrict_e_val]
   exact (congrArg (Finsupp.mapDomain · (y.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} →₀ ℝ))
     (Set.val_comp_inclusion hV)).symm.trans Finsupp.mapDomain_comp
 
