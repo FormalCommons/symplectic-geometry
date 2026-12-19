@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
 public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Chart.Restriction
+import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Opens
@@ -207,12 +208,16 @@ theorem continuous_toContMDiffMap (hcover : ∀ x, ∃ i, x ∈ U i) :
   refine continuous_iff_continuousAt.mpr fun s₀ ↦ ?_
   refine ContMDiffMap.tendsto_manifoldWeakWhitney_iff.mpr fun x y m hm K hK W hW h₀ ↦ ?_
   simp only [ContMDiffMap.mem_chartJetSet]
-  refine hK.eventually_forall_of_forall_eventually fun w hw ↦ ?_
-  have h := eventually_toContMDiffMap_mem e U hU hcover w.property
-    ((ContMDiffMap.mem_chartJetSet.mp h₀) w hw).1 hm
-    (hW.mem_nhds ((ContMDiffMap.mem_chartJetSet.mp h₀) w hw).2)
-  rw [nhds_prod_eq]
-  exact (tendsto_id.prodMap (map_nhds_subtypeVal w).le).eventually h
+  -- The pairs of a section and a chart point that meet the condition form an open set.
+  have hO : IsOpen {q : Cₛ^n⟮I; F, V⟯ × (extChartAt I x).target |
+      toContMDiffMap q.1 ((extChartAt I x).symm q.2) ∈ (extChartAt (I.prod 𝓘(𝕜, F)) y).source ∧
+        iteratedFDerivWithin 𝕜 m (extChartAt (I.prod 𝓘(𝕜, F)) y ∘ toContMDiffMap q.1 ∘
+          (extChartAt I x).symm) (extChartAt I x).target q.2 ∈ W} :=
+    isOpen_iff_mem_nhds.2 fun ⟨_, w⟩ hq ↦ by
+      rw [nhds_prod_eq]
+      exact (tendsto_id.prodMap (map_nhds_subtypeVal w).le).eventually
+        (eventually_toContMDiffMap_mem e U hU hcover w.property hq.1 hm (hW.mem_nhds hq.2))
+  exact (hK.isOpen_setOfPred_forall_prodMk_mem hO).mem_nhds (ContMDiffMap.mem_chartJetSet.mp h₀)
 
 end Frames
 

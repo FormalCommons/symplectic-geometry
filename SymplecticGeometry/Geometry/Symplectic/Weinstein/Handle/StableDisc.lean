@@ -41,6 +41,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Opens
 import TauCeti.Geometry.Manifold.ExtChartAt
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import TauCeti.Geometry.Manifold.VectorField.Immersion
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # Stable sets of the flow of a Weinstein structure
@@ -268,7 +269,8 @@ private theorem eq_add_of_mem_localStableGraph {P : E →L[ℝ] E} (hP : IsIdemp
   obtain ⟨w, ⟨⟨v, hv⟩, -⟩, hw⟩ := hmem
   simp only at hw
   have hPu : P u = w := by
-    rw [← hw, map_add, hPg, add_zero, ← hv, ← mul_apply_eq_comp, hP.eq]
+    rw [← hw, map_add, hPg, add_zero, ← hv]
+    exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P v, v, rfl⟩
   rw [hPu, hw]
 
 namespace IsWeinsteinStructure
@@ -451,8 +453,7 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
   set κ := centeredExtChartAt 𝓘(ℝ, E) p with hκ
   set S := A.stableSubspace
   have hPz (z : S) : P z = z :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP)).1 (hPS.ge z.property)
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨z, hPS.ge z.property⟩
   have hball (z : S) (hz : z ∈ ball (0 : S) ρ) : (z : E) ∈ Set.range P ∩ closedBall 0 ρ :=
     ⟨⟨z, hPz z⟩, by simpa using (mem_ball_zero_iff.1 hz).le⟩
   set ι : S → M := fun z ↦ e.symm (e p + ((z : E) + g z)) with hι
