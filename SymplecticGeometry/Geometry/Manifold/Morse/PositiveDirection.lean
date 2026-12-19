@@ -40,7 +40,8 @@ tested together, and only on the part of each compact set that lies over `A`.
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Theorem 7.3.1.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §2, for the Hessian at a critical point and its index.
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 2, §1, for the strong topology.
 -/

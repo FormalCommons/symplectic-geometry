@@ -23,7 +23,10 @@ file names the cochain complex of a subset with values in the restriction of `L`
 a functor of the subset: restriction from a subset to itself is the identity, and two
 restrictions compose to one. It also shows that these restrictions commute with the coefficient
 maps of a morphism of local systems. All three follow from the evaluation lemma
-`TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_eval`.
+`TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_eval`. For equal subsets, the
+identification `eqToHom` of their cochain complexes commutes with restriction
+(`subsetCochainComplexPullback_comp_eqToHom`,
+`cochainComplexPullback_subtypeVal_comp_eqToHom`).
 
 More generally, for a continuous map `f : Y ⟶ X` and subsets `A` of `X` and `B` of `Y` with
 `B ⊆ f ⁻¹' A`, `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback` pulls the cochains of
@@ -107,6 +110,24 @@ lemma subsetCochainComplexPullback_comp {A B C : Set X} (hAB : A ⊆ B) (hBC : B
     subsetCochainComplexPullback_eval, subsetCochainComplexPullback_eval]
   -- The two composed inclusions are the inclusion of `A` into `C` once unfolded.
   rfl
+
+/-- Restriction of cochains commutes with the identifications `eqToHom` of the cochain complexes
+of equal subsets. -/
+lemma subsetCochainComplexPullback_comp_eqToHom {A A' B B' : Set X} (hA : A = A') (hB : B = B')
+    (h : A ⊆ B) (h' : A' ⊆ B') :
+    subsetCochainComplexPullback L h ≫ eqToHom (congrArg L.restrictCochainComplex hA) =
+      eqToHom (congrArg L.restrictCochainComplex hB) ≫ subsetCochainComplexPullback L h' := by
+  subst hA hB
+  simp
+
+/-- Restriction of the cochains of `X` to a subset commutes with the identification `eqToHom` of
+the cochain complexes of equal subsets. -/
+lemma cochainComplexPullback_subtypeVal_comp_eqToHom {A A' : Set X} (hA : A = A') :
+    cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal A)) L ≫
+        eqToHom (congrArg L.restrictCochainComplex hA) =
+      cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal A')) L := by
+  subst hA
+  simp
 
 variable {L} in
 /-- Restriction of cochains from `B` to `A ⊆ B` is natural in the local coefficient system: it

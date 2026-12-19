@@ -46,7 +46,8 @@ along the orbits that meet the band and the constancy of its sign along all orbi
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.1.
 -/
 
