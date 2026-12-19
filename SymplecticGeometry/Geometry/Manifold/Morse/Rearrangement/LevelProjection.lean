@@ -9,7 +9,10 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Topology.ContinuousOn
+import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import TauCeti.Geometry.Manifold.Morse.PseudoGradient.ExitTime
 
 /-!
 # Following the orbits of an adapted pseudo-gradient to a regular level
@@ -30,7 +33,9 @@ point is `TauCeti.contMDiffOn_flow_levelCrossingTime`. An adapted pseudo-gradien
 differentiable, so the smoothness statements take the smoothness of `f` as a hypothesis.
 
 Points of the band `{a ≤ f ≤ b}` whose orbits do not meet the lower level converge to a critical
-point strictly inside the band, when `a` and `b` are regular values.
+point strictly inside the band, when `a` and `b` are regular values. This follows from Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exitTime_preimage_Icc_eq_top_iff`, since such orbits never leave
+the band.
 
 ## Main results
 
@@ -170,13 +175,8 @@ theorem closure_inter_preimage_levelPoint_inter (ha : IsRegularValue 𝓘(ℝ, E
     {D : Set M} (hD : IsClosed D) :
     closure ({x | ∃ t, f (hX.flow t x) = a} ∩ hX.levelPoint a ⁻¹' D) ∩
         {x | ∃ t, f (hX.flow t x) = a} =
-      {x | ∃ t, f (hX.flow t x) = a} ∩ hX.levelPoint a ⁻¹' D := by
-  set O := {x | ∃ t, f (hX.flow t x) = a}
-  obtain ⟨u, hu, hDu⟩ := continuousOn_iff_isClosed.1 (hX.continuousOn_levelPoint ha) D hD
-  refine Subset.antisymm (fun y ⟨hy, hyO⟩ ↦ ?_) fun y hy ↦ ⟨subset_closure hy, hy.1⟩
-  have hsub : O ∩ hX.levelPoint a ⁻¹' D ⊆ u := fun z hz ↦ (hDu ▸ ⟨hz.2, hz.1⟩ : z ∈ u ∩ O).1
-  have hyD : y ∈ hX.levelPoint a ⁻¹' D ∩ O := hDu ▸ ⟨hu.closure_subset_iff.2 hsub hy, hyO⟩
-  exact ⟨hyD.2, hyD.1⟩
+      {x | ∃ t, f (hX.flow t x) = a} ∩ hX.levelPoint a ⁻¹' D :=
+  (hX.continuousOn_levelPoint ha).closure_inter_preimage_inter hD
 
 /-- **Points of a band whose orbits miss the lower level.** Let `a` and `b` be regular values of
 `f`. A point `x` with `a ≤ f x ≤ b` whose orbit never meets the level `{f = a}` lies on the
@@ -185,29 +185,15 @@ theorem exists_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq {b : ℝ}
     (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
     (hx : x ∈ f ⁻¹' Icc a b) (hxO : x ∉ {x | ∃ t, f (hX.flow t x) = a}) :
     ∃ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∈ Ioo a b ∧ x ∈ hX.flow.stableSet r := by
-  obtain ⟨r, hr, hlim⟩ := hX.exists_tendsto_atTop x
-  have hcont : Continuous fun t ↦ f (hX.flow t x) :=
-    hX.mdifferentiable.continuous.comp (hX.flow.continuous continuous_id continuous_const)
-  have hflim : Tendsto (fun t ↦ f (hX.flow t x)) atTop (𝓝 (f r)) :=
-    (hX.mdifferentiable.continuous.tendsto r).comp hlim
-  -- The orbit stays above the level `a`: otherwise it would cross it, by the intermediate value
-  -- theorem, since it starts above it.
-  have habove (t : ℝ) : a ≤ f (hX.flow t x) := by
-    by_contra! hlt
-    obtain ⟨s, -, hs⟩ := intermediate_value_uIcc (a := 0) (b := t) hcont.continuousOn
-      (show a ∈ uIcc (f (hX.flow 0 x)) (f (hX.flow t x)) by
-        rw [Flow.map_zero_apply]; exact Set.mem_uIcc.2 (Or.inr ⟨hlt.le, hx.1⟩))
-    exact hxO ⟨s, hs⟩
-  have hra : a ≤ f r := ge_of_tendsto' hflim habove
-  have hrb : f r ≤ b := le_of_tendsto hflim (eventually_atTop.2 ⟨0, fun t ht ↦ by
-    have h := hX.antitone_flow x ht
-    beta_reduce at h
-    rw [Flow.map_zero_apply] at h
-    exact h.trans hx.2⟩)
-  have hne (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) : f r ≠ c := fun h ↦
-    hc.mfderiv_ne_zero h hr
+  -- The orbit never leaves the band: it would leave it through the level `a`.
+  have htop : hX.flow.exitTime (f ⁻¹' Icc a b) x = ⊤ := by
+    by_contra h
+    exact hxO ⟨_, hX.apply_flow_exitTime_preimage_Icc ha hx h⟩
+  obtain ⟨r, hr, hra, hxr⟩ := (hX.exitTime_preimage_Icc_eq_top_iff ha hx).1 htop
+  have hrb : f r ≤ b := (Flow.le_of_mem_stableSet_of_antitone hxr
+    hX.mdifferentiable.continuous.continuousAt (hX.antitone_flow x)).trans hx.2
   exact ⟨r, mem_criticalPoints_iff_mfderiv_eq_zero.2 hr,
-    ⟨hra.lt_of_ne (hne a ha).symm, hrb.lt_of_ne (hne b hb)⟩, Flow.mem_stableSet.2 hlim⟩
+    ⟨hra, hrb.lt_of_ne fun h ↦ hb.mfderiv_ne_zero h hr⟩, hxr⟩
 
 end IsAdaptedPseudoGradient
 
