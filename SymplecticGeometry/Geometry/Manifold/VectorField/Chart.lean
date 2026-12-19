@@ -10,6 +10,9 @@ import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
@@ -89,6 +92,21 @@ extended charts `extChartAt` to a chart of the maximal atlas. For the model `E` 
 `e.extend 𝓘(𝕜, E)` is `e` (Tau Ceti's `OpenPartialHomeomorph.extend_modelWithCornersSelf`), and
 `MDifferentiableAt.hasFDerivAt_mpullback_symm_of_mem_maximalAtlas` is the derivative of the
 coordinate field in `e` itself.
+
+At a zero `c` of `V`, a `C¹` chart `q` of the maximal atlas of a manifold modelled on `E` needs no
+second derivative if its derivative at `c`, read in the extended chart `e` at `c`, is the
+identity. By `OpenPartialHomeomorph.hasFDerivAt_extChartAt_comp_symm`, from Mathlib's
+`OpenPartialHomeomorph.hasFDerivAt_symm`, the change of charts `e ∘ q.symm` is then tangent to
+the identity at `q c`, and `MDifferentiableAt.hasFDerivAt_mpullback_symm_of_eq_zero` says that
+the coordinate field of `V` in `q` has at `q c` the chart derivative
+`TauCeti.vectorFieldChartDerivative` of `V` at `c`. Its proof adapts that of Tau Ceti's
+`TauCeti.hasFDerivAt_mpullback_extChartAt_symm_of_eq_zero` from two extended charts `extChartAt`
+to such a chart: as the coordinate field in `e` vanishes at `e c`, only the continuity of the
+derivative of `q ∘ e.symm` enters (Tau Ceti's `HasFDerivWithinAt.clm_apply_of_eq_zero`).
+For any chart `q` of the `C¹` maximal atlas,
+`HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas` says that a curve moving with
+the velocity of `V` moves, read in `q`, with the coordinate field of `V` in `q`, at each time
+at which it lies in the source of `q`.
 
 Away from the centre, and over any model with corners,
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp_mpullbackWithin` says that a curve moving
@@ -448,6 +466,93 @@ theorem MDifferentiableAt.hasFDerivAt_mpullback_symm_of_mem_maximalAtlas {n : Wi
   -- For the model `E` itself, `e.extend 𝓘(𝕜, E)` is `e`.
   rwa [e.extend_modelWithCornersSelf, OpenPartialHomeomorph.coe_toPartialEquiv_symm,
     OpenPartialHomeomorph.coe_toPartialEquiv] at h
+
+/-- **The change of charts to the extended chart is tangent to the identity.** On a manifold
+modelled on `E`, let `q` be a partial homeomorphism with `c` in its source whose derivative at `c`,
+read in the extended chart `e` at `c`, is the identity. Then the change of charts `e ∘ q.symm` has
+derivative the identity at `q c`: near `q c` it is a local inverse of `q ∘ e.symm`. -/
+theorem OpenPartialHomeomorph.hasFDerivAt_extChartAt_comp_symm {q : OpenPartialHomeomorph M' E}
+    {c : M'} (hcq : c ∈ q.source)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(𝕜, E) c).symm) (ContinuousLinearMap.id 𝕜 E)
+      (extChartAt 𝓘(𝕜, E) c c)) :
+    HasFDerivAt (extChartAt 𝓘(𝕜, E) c ∘ q.symm) (ContinuousLinearMap.id 𝕜 E) (q c) := by
+  have h := ((chartAt E c).symm.trans q).hasFDerivAt_symm (f' := ContinuousLinearEquiv.refl 𝕜 E)
+    (a := q c) (by simp [q.map_source hcq, q.left_inv hcq])
+    (by simpa [q.left_inv hcq, Function.comp_def] using hqd)
+  simpa [Function.comp_def] using h
+
+/-- **The coordinate field at a zero, in a chart tangent to the extended chart.** On a manifold
+modelled on `E`, let `X` be a vector field vanishing at `c` and differentiable there, with chart
+derivative `A` at `c`, and let `q` be a chart of the `C¹` maximal atlas with `c` in its source
+whose derivative at `c`, read in the extended chart at `c`, is the identity. Then the coordinate
+field `VectorField.mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X` of `X` in `q` has derivative `A` at
+`q c`. -/
+theorem MDifferentiableAt.hasFDerivAt_mpullback_symm_of_eq_zero [IsManifold 𝓘(𝕜, E) 1 M']
+    {X : (x : M') → TangentSpace 𝓘(𝕜, E) x} {c : M'}
+    (hX : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E).tangent
+      (fun y ↦ (X y : TangentBundle 𝓘(𝕜, E) M')) c)
+    (hXc : X c = 0) {A : E →L[𝕜] E}
+    (hA : (A : E →ₗ[𝕜] E) = TauCeti.vectorFieldChartDerivative 𝓘(𝕜, E) X c)
+    {q : OpenPartialHomeomorph M' E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M')
+    (hcq : c ∈ q.source)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(𝕜, E) c).symm) (ContinuousLinearMap.id 𝕜 E)
+      (extChartAt 𝓘(𝕜, E) c c)) :
+    HasFDerivAt (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X) A (q c) := by
+  set e := extChartAt 𝓘(𝕜, E) c
+  set W : E → E := mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm X
+  set T : E → E →L[𝕜] E := fderiv 𝕜 (q ∘ e.symm)
+  have hcs : q.symm (q c) = c := q.left_inv hcq
+  -- The coordinate field `W` of `X` in `e` vanishes at `e c`, with derivative `A` there.
+  have hW : HasFDerivAt W A (e c) := by
+    have h := hX.differentiableAt_mpullbackWithin_extChartAt_symm
+    rw [modelWithCornersSelf_coe, range_id, mpullbackWithin_univ] at h
+    convert h.hasFDerivAt
+    exact ContinuousLinearMap.coe_injective
+      (by rw [hA, TauCeti.vectorFieldChartDerivative_def])
+  have hW₀ : W (e c) = 0 := (mpullback_extChartAt_symm_self X c).trans hXc
+  -- The change of charts `q ∘ e.symm` is `C¹` at `e c`, with derivative the identity there.
+  have hT : ContDiffAt 𝕜 1 (q ∘ e.symm) (e c) := by
+    have h := TauCeti.contDiffAt_symm_trans_of_mem_maximalAtlas
+      (IsManifold.chart_mem_maximalAtlas c) hq (z := e c)
+      (by simp [e, hcq])
+    rwa [OpenPartialHomeomorph.coe_trans,
+      ← TauCeti.extChartAt_model_symm_eq_chartAt_symm (𝕜 := 𝕜)] at h
+  have hTc : ContinuousAt T (e c) := (hT.fderiv_right (m := 0) (by norm_num)).continuousAt
+  -- As `W (e c) = 0`, only the continuity of `T` at `e c` enters the derivative of
+  -- `w ↦ T w (W w)` there.
+  have h₁ := (HasFDerivWithinAt.clm_apply_of_eq_zero hTc.continuousWithinAt
+    hW.hasFDerivWithinAt hW₀).hasFDerivAt Filter.univ_mem
+  have hTc₀ : T (e c) = ContinuousLinearMap.id 𝕜 E := hqd.fderiv
+  rw [hTc₀, ContinuousLinearMap.id_comp] at h₁
+  have h₁' : HasFDerivAt (fun w ↦ T w (W w)) A ((e ∘ q.symm) (q c)) := by
+    rwa [Function.comp_apply, hcs]
+  refine (h₁'.comp (q c) (q.hasFDerivAt_extChartAt_comp_symm hcq hqd)).congr_of_eventuallyEq ?_
+  -- Near `q c`, the coordinate field in `q` is `z ↦ T w (W w)` with `w = e (q.symm z)`.
+  filter_upwards [q.open_target.mem_nhds (q.map_source hcq),
+    (q.continuousAt_symm (q.map_source hcq)).preimage_mem_nhds
+      (by rw [hcs]; exact extChartAt_source_mem_nhds (I := 𝓘(𝕜, E)) c)]
+    with z hz (hze : q.symm z ∈ e.source)
+  have h := mpullback_extend_symm_apply_eq_fderiv X hq (q.map_target hz) hze
+  rw [q.extend_modelWithCornersSelf, OpenPartialHomeomorph.coe_toPartialEquiv_symm,
+    OpenPartialHomeomorph.coe_toPartialEquiv, q.right_inv hz] at h
+  simp only [Function.comp_apply]
+  exact h
+
+/-- **A curve moving with a vector field, read in a chart of the maximal atlas.** On a manifold
+modelled on `E`, let `q` be a chart of the `C¹` maximal atlas. If a curve `γ` has velocity
+`X (γ t)` at a time `t` with `γ t ∈ q.source`, then `q ∘ γ` has derivative at `t` the value at
+`q (γ t)` of the coordinate field `VectorField.mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X` of `X`
+in `q`. -/
+theorem HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas
+    [IsManifold 𝓘(𝕜, E) 1 M'] {X : (x : M') → TangentSpace 𝓘(𝕜, E) x}
+    {q : OpenPartialHomeomorph M' E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M')
+    {γ : 𝕜 → M'} {t : 𝕜}
+    (hγ : HasMFDerivAt 𝓘(𝕜, 𝕜) 𝓘(𝕜, E) γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (X (γ t))))
+    (ht : γ t ∈ q.source) :
+    HasDerivAt (q ∘ γ) (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X (q (γ t))) t := by
+  rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X hq (q.map_source ht), q.left_inv ht]
+  exact TauCeti.Manifold.hasDerivAt_comp_curve (((contMDiffOn_of_mem_maximalAtlas hq).contMDiffAt
+    (q.open_source.mem_nhds ht)).mdifferentiableAt one_ne_zero) hγ
 
 /-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
 open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of

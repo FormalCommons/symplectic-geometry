@@ -226,7 +226,7 @@ theorem IsContractibleTail.contractBridge :
     · exact ⟨_, tail_contractBridge_of_tail hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
         hv₂.fst_flags_zero_ne_fst_flags_one hatt⟩
   subsingleton_marks := by
-    rw [setOf_fst_point_contractBridge_eq]
+    rw [setOf_fst_point_contractBridge_eq hv₂]
     exact hv₁.subsingleton_marks
 
 end Marking
