@@ -69,6 +69,7 @@ theorem coe_tensorUnit : (𝟙_ PartOrd.{u} : PartOrd.{u}) = PUnit.{u + 1} :=
   rfl
 
 /-- The order on `X ⊗ Y` is the product order. -/
+@[simp]
 theorem tensorObj_le_iff {X Y : PartOrd.{u}} {p q : ↑(X ⊗ Y)} : p ≤ q ↔ p.1 ≤ q.1 ∧ p.2 ≤ q.2 :=
   Iff.rfl
 
@@ -100,6 +101,11 @@ theorem snd_apply (X Y : PartOrd.{u}) (p : ↑(X ⊗ Y)) :
 @[simp]
 protected theorem lift_apply {X Y Z : PartOrd.{u}} (f : X ⟶ Y) (g : X ⟶ Z) (x : X) :
     CartesianMonoidalCategory.lift f g x = (f x, g x) :=
+  rfl
+
+@[simp]
+theorem toUnit_apply (X : PartOrd.{u}) (x : X) :
+    CartesianMonoidalCategory.toUnit X x = PUnit.unit :=
   rfl
 
 @[simp]
