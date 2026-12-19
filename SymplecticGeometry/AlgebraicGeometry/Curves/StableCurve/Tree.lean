@@ -54,7 +54,7 @@ three of them are distinct: the cross ratio where the first three are distinct, 
 `OnePoint.crossRatioOfPair` at a coincidence among them. It does not depend on the component.
 For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the branch out of
 `w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w` at the flag
-point of `f` (`TauCeti.SerreGraph.IsAcyclic.crosses_or_crosses`), and
+point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`), and
 `OnePoint.crossRatioExtend_eq_of_forall_or` gives the equality. On the curve of a configuration,
 the cross ratios are those of the configuration.
 
@@ -82,6 +82,9 @@ the cross ratios are those of the configuration.
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
   component onto which three of the projections are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
+  `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
+  the flag point of the branch towards `v`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
   can be computed on any component on which three of the four projections are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
@@ -418,6 +421,24 @@ theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
     fin_cases k <;> simp [Fin.ext_iff]
   exact this ▸ hv.injOn_range
 
+/-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
+`w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
+at the flag point of `e`, or onto `w` at the flag point of `f`. -/
+theorem pointToward_eq_flagPoint_or {v w : C.V} {e f : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses v w e) (hes : (serreGraph C.data).src e = v)
+    (hf : (serreGraph C.data).Crosses w v f) (hfs : (serreGraph C.data).src f = w) (i : L) :
+    C.pointToward v i = (flagPoint C.data e).2 ∨ C.pointToward w i = (flagPoint C.data f).2 := by
+  have hpath := C.isTree.nonempty_path
+  set c := (C.marking.point i).1
+  refine (C.isTree.isAcyclic.crosses_or_crosses he (hpath v c)).imp
+    (pointToward_eq_flagPoint hes) fun hce ↦ ?_
+  refine pointToward_eq_flagPoint hfs <|
+    (C.isTree.isAcyclic.crosses_or_crosses hf (hpath w c)).resolve_right fun hcf ↦ ?_
+  -- Otherwise `w` lies between the mark and `v`, so the path from the mark to `v` crosses `e`,
+  -- which leaves from `v`.
+  have hcv := (hfs ▸ hcf.isBetween_src).crosses_of_crosses_left hce
+  exact SerreGraph.not_crosses_self _ e (hes ▸ hcv.crosses_src)
+
 end PointToward
 
 /-! ### Cross ratios -/
@@ -444,7 +465,7 @@ variable {C}
 /-- **The cross ratio does not depend on the component.** If the projections of the marks of a
 quadruple `q` onto `v` are injective away from one position, and so are those onto `w`, the
 extended cross ratios of the two quadruples of projections agree. -/
-theorem crossRatioExtend_pointToward_eq {q : Fin 4 ↪ L} {v w : C.V} {k l : Fin 4}
+theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V} {k l : Fin 4}
     (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ)
     (hw : InjOn (fun m ↦ C.pointToward w (q m)) {l}ᶜ) :
     OnePoint.crossRatioExtend (fun m ↦ C.pointToward v (q m)) =
@@ -457,18 +478,8 @@ theorem crossRatioExtend_pointToward_eq {q : Fin 4 ↪ L} {v w : C.V} {k l : Fin
     (SerreGraph.isBetween_left (hpath v w)) hvw
   obtain ⟨f, hf, hfs⟩ := SerreGraph.exists_crosses_of_isBetween
     (SerreGraph.isBetween_left (hpath w v)) hvw.symm
-  refine OnePoint.crossRatioExtend_eq_of_forall_or (a := (flagPoint C.data e).2)
-    (b := (flagPoint C.data f).2) (fun m ↦ ?_) hv hw
-  -- Every mark lies beyond `e` seen from `v`, or beyond `f` seen from `w`.
-  set c := (C.marking.point (q m)).1
-  refine (C.isTree.isAcyclic.crosses_or_crosses he (hpath v c)).imp
-    (pointToward_eq_flagPoint hes) fun hce ↦ ?_
-  refine pointToward_eq_flagPoint hfs <|
-    (C.isTree.isAcyclic.crosses_or_crosses hf (hpath w c)).resolve_right fun hcf ↦ ?_
-  -- Otherwise `w` lies between the mark and `v`, so the path from the mark to `v` crosses `e`,
-  -- which leaves from `v`.
-  have hcv := (hfs ▸ hcf.isBetween_src).crosses_of_crosses_left hce
-  exact SerreGraph.not_crosses_self _ e (hes ▸ hcv.crosses_src)
+  exact OnePoint.crossRatioExtend_eq_of_forall_or
+    (fun m ↦ pointToward_eq_flagPoint_or he hes hf hfs (q m)) hv hw
 
 /-- **The cross ratios of a tree of spheres on any component.** On a component `v` onto which the
 projections of the marks of `q` are injective away from one position, `C.crossRatios q` is the

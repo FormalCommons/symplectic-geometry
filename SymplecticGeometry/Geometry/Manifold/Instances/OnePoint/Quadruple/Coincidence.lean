@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+import SymplecticGeometry.Data.Set.Finite
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
@@ -194,16 +196,8 @@ theorem crossRatioExtend_eq_crossRatioOfPair {x : Fin 4 → OnePoint K} {i j k :
     exact hij (hinj (Ne.symm hk) (Ne.symm hkj) hp)
   subst hk
   -- Two points of `x` differ unless their positions are `k` and `j`.
-  have hd (m n : Fin 4) (hmn : m ≠ n) (h₁ : m ≠ k ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ k) : x m ≠ x n := by
-    intro h
-    by_cases hm : m = k
-    · subst hm
-      exact h₁.resolve_left (not_not.2 rfl)
-        (hinj (Ne.symm hij) (Ne.symm hmn) (hp.symm.trans h)).symm
-    by_cases hn : n = k
-    · subst hn
-      exact h₂.resolve_right (not_not.2 rfl) (hinj hm (Ne.symm hij) (h.trans hp))
-    exact hmn (hinj hm hn h)
+  have hd (m n : Fin 4) (hmn : m ≠ n) (h₁ : m ≠ k ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ k) : x m ≠ x n :=
+    hinj.ne_of_eq_of_compl_singleton hij hp hmn h₁ h₂
   fin_cases k <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
   all_goals first
     | exact absurd rfl hij
@@ -217,35 +211,26 @@ theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : One
     (h : ∀ k, x k = a ∨ y k = b) {k l : Fin 4} (hx : InjOn x {k}ᶜ) (hy : InjOn y {l}ᶜ) :
     crossRatioExtend x = crossRatioExtend y := by
   classical
-  -- A quadruple that is injective away from one position takes a value at most twice.
-  have hcard {z : Fin 4 → OnePoint K} {c : OnePoint K} {m : Fin 4} (hz : InjOn z {m}ᶜ) :
-      (Finset.univ.filter (z · = c)).card ≤ 2 := by
-    refine (Finset.card_le_card (Finset.insert_erase_subset m _)).trans
-      ((Finset.card_insert_le _ _).trans (Nat.succ_le_succ (Finset.card_le_one.2 ?_)))
-    intro n hn n' hn'
-    simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and] at hn hn'
-    exact hz hn.1 hn'.1 (hn.2.trans hn'.2.symm)
   set A := Finset.univ.filter (x · = a)
   set B := Finset.univ.filter (y · = b)
   have hAB : A ∪ B = Finset.univ := Finset.eq_univ_of_forall fun m ↦ by simpa [A, B] using h m
   have hsum := Finset.card_union_add_card_inter A B
   rw [hAB, Finset.card_univ, Fintype.card_fin] at hsum
-  have hA : A.card ≤ 2 := hcard hx
-  have hB : B.card ≤ 2 := hcard hy
+  have hA : A.card ≤ 2 := hx.card_filter_eq_le_two _ _
+  have hB : B.card ≤ 2 := hy.card_filter_eq_le_two _ _
   obtain ⟨a₁, a₂, ha, hA'⟩ := Finset.card_eq_two.1 (show A.card = 2 by omega)
   obtain ⟨b₁, b₂, hb, hB'⟩ := Finset.card_eq_two.1 (show B.card = 2 by omega)
   have hint : (A ∩ B).card = 0 := by omega
   rw [hA', hB', Finset.card_eq_zero] at hint
-  have hxa : x a₁ = x a₂ := by
-    have h₁ : a₁ ∈ A := by simp [hA']
-    have h₂ : a₂ ∈ A := by simp [hA']
-    simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
-    exact h₁.trans h₂.symm
-  have hyb : y b₁ = y b₂ := by
-    have h₁ : b₁ ∈ B := by simp [hB']
-    have h₂ : b₂ ∈ B := by simp [hB']
-    simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
-    exact h₁.trans h₂.symm
+  -- A quadruple takes the same value at the two positions where it takes a given value.
+  have hpair {z : Fin 4 → OnePoint K} {c : OnePoint K} {m n : Fin 4}
+      (hz : Finset.univ.filter (z · = c) = {m, n}) : z m = z n := by
+    have hm : m ∈ Finset.univ.filter (z · = c) := by simp [hz]
+    have hn : n ∈ Finset.univ.filter (z · = c) := by simp [hz]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm hn
+    exact hm.trans hn.symm
+  have hxa : x a₁ = x a₂ := hpair hA'
+  have hyb : y b₁ = y b₂ := hpair hB'
   -- The two pairs are disjoint.
   have hne {m n : Fin 4} (hm : m = a₁ ∨ m = a₂) (hn : n = b₁ ∨ n = b₂) : m ≠ n := by
     rintro rfl
@@ -321,16 +306,8 @@ theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j :
     Tendsto (fun x : Fin 4 → OnePoint 𝕜 ↦ crossRatio (x 0) (x 1) (x 2) (x 3))
       (𝓝[{x | Injective x}] p) (𝓝 (crossRatioOfPair 𝕜 i j)) := by
   -- Two points of `p` differ unless their positions are `i` and `j`.
-  have hd (k l : Fin 4) (hkl : k ≠ l) (h₁ : k ≠ i ∨ l ≠ j) (h₂ : k ≠ j ∨ l ≠ i) : p k ≠ p l := by
-    intro h
-    by_cases hk : k = i
-    · have hl : l ≠ j := h₁.resolve_left (not_not.2 hk)
-      have hli : l ≠ i := hk ▸ Ne.symm hkl
-      exact hl (hinj (Ne.symm hij) hli (hp.symm.trans (hk ▸ h))).symm
-    by_cases hl : l = i
-    · have hk' : k ≠ j := h₂.resolve_right (not_not.2 hl)
-      exact hk' (hinj hk (Ne.symm hij) (h.trans (hl ▸ hp)))
-    exact hkl (hinj hk hl h)
+  have hd (k l : Fin 4) (hkl : k ≠ l) (h₁ : k ≠ i ∨ l ≠ j) (h₂ : k ≠ j ∨ l ≠ i) : p k ≠ p l :=
+    hinj.ne_of_eq_of_compl_singleton hij hp hkl h₁ h₂
   -- The two double transpositions that are used.
   have hσ₁ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
       crossRatio (x 1) (x 0) (x 3) (x 2) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
