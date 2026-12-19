@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
@@ -53,6 +54,14 @@ the same parameter and vectors that intertwine the `φ α`. As for
 with the map groupoid, here with target `M` times the total spaces of the charts
 (`SymplecticGeometry.StableMap.ThickenedMap.toChartElements`); its API is `homMk`,
 `homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `isIsomorphic_iff`.
+
+A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
+instance): it moves `b α` by `γ α`, composes `φ α` with the isomorphism of fibres
+`CurveChart.fibreIso (γ α) (b α)` and applies `α.ρ (γ α)` to `e α`. The thickened equation is
+kept because the pullback of the perturbation is invariant
+(`SymplecticGeometry.StableMap.Datum.pullback_trans_fibreIso`). The action carries arrows to
+arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`), and its laws hold up to the arrows
+`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
 
 The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
 isomorphism classes of the `A`-thickened maps of class `β` with finite automorphism group, with
@@ -294,6 +303,54 @@ theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (
     {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
   ext v
   simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
+
+/-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
+the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
+`α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
+along `φ`. -/
+@[simp]
+theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) :
+    α.pullback (α.ρ γ e) (φ.trans (α.chart.fibreIso γ b)) u z = α.pullback e φ u z := by
+  have hψ (w : Σ i, X i) :
+      (φ.trans (α.chart.fibreIso γ b)) w = (α.chart.fibreIso γ b).toIso (φ w) := by
+    rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
+  by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
+  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u (by
+      rwa [hψ z, Iso.apply_mem_flagPointSet_iff])]
+  obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
+  ext v
+  -- Generalize the point over `γ • b` and the vector there, which the dependent types fix.
+  have key : ∀ w, w = (α.chart.fibreIso γ b).toIso (φ z) → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) w.2,
+      v' = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (α.chart.fibreIso γ b).toIso (φ z)
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) →
+      (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M)
+          (α.chart.normalizationLift (γ • b) w, u z) (α.chart.verticalDeriv (γ • b) w v') =
+        α.pullback e φ u z v := by
+    rintro _ rfl _ rfl
+    have key' : ∀ y', y' = f (α.chart.normalizationLift b (φ z)) →
+        ∀ w' : α.chart.family.verticalSpace y',
+        (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) y') =
+          mfderiv (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+            (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) f (α.chart.normalizationLift b (φ z))
+            (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
+        (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M) (y', u z) w' =
+          α.pullback e φ u z v := by
+      rintro _ rfl w' hw'
+      rw [pullback_apply]
+      exact α.perturbation_apply_eq γ hf e (u z) hw'
+    exact key' _ (α.chart.normalizationLift_fibreIso γ b hf hz) _
+      (α.chart.coe_verticalDeriv_fibreIso γ b hf hz _)
+  have hcomp : (⇑(φ.trans (α.chart.fibreIso γ b)) : (Σ i, X i) → _) =
+      (α.chart.fibreIso γ b).toIso ∘ φ :=
+    funext hψ
+  rw [pullback_apply]
+  refine key _ (hψ z) _ ?_
+  rw [hcomp]
+  exact mfderiv_comp_apply z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
 
 end Datum
 
@@ -768,6 +825,132 @@ theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) 
   rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
   exact thickened.mk_eq_mk_iff.mpr (ThickenedMap.isIsomorphic_of_chartImage_le
     (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le)
+
+/-! ### The action of the groups of the data -/
+
+namespace ThickenedMap
+
+/-- **The action of the groups of the data on thickened maps.** A family `γ` of elements of the
+groups of the data of `A` moves the point `b α` of the base of the chart of `α` to
+`γ α • b α`, the isomorphism `φ α` to `φ α` followed by the isomorphism `fibreIso (γ α) (b α)`
+of fibres, and the vector `e α` to `α.ρ (γ α) (e α)`, and keeps the map, the parameter and the
+markings. The action laws hold up to the arrows
+`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, since `fibreIso` need not be
+multiplicative. -/
+instance : SMul ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
+  smul γ x :=
+    { x with
+      e := fun α ↦ α.val.ρ (γ α) (x.e α)
+      b := fun α ↦ γ α • x.b α
+      φ := fun α ↦ (x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α))
+      delbar_add_sum_eq_zero := fun z ↦ by
+        simpa only [Datum.pullback_trans_fibreIso] using x.delbar_add_sum_eq_zero z }
+
+section Fields
+
+variable (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
+
+@[simp]
+theorem smul_toSmoothNodalMap : (γ • x).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+theorem smul_curve : (γ • x).curve = x.curve :=
+  (rfl)
+
+@[simp]
+theorem smul_u : (γ • x).u = x.u :=
+  (rfl)
+
+@[simp]
+theorem smul_p : (γ • x).p = x.p :=
+  (rfl)
+
+@[simp]
+theorem smul_e (α : A) : (γ • x).e α = α.val.ρ (γ α) (x.e α) :=
+  (rfl)
+
+@[simp]
+theorem smul_marking : (γ • x).marking = x.marking :=
+  (rfl)
+
+@[simp]
+theorem smul_b (α : A) : (γ • x).b α = γ α • x.b α :=
+  (rfl)
+
+@[simp]
+theorem smul_φ (α : A) :
+    (γ • x).φ α = (x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α)) :=
+  (rfl)
+
+/-- The point that `γ • x` assigns to `z` in the chart of `α` is the image under `γ α` of the
+point that `x` assigns to it. -/
+@[simp]
+theorem chartPoint_smul (α : A) (z : Σ i, x.curve.X i) :
+    (γ • x).chartPoint α z = γ α • x.chartPoint α z := by
+  -- Generalize the point of the base and the isomorphism, which the dependent types fix.
+  have key : ∀ q : Σ b', AuxiliaryIso 𝓘(ℂ) ∞ (x.marking α) (α.val.chart.fibre b').marking,
+      q = ⟨γ α • x.b α, (x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α))⟩ →
+      (α.val.chart.fibreHomeomorph q.1 (Quotient.mk _ (q.2 z)) : α.val.chart.X) =
+        γ α • x.chartPoint α z := by
+    rintro _ rfl
+    rw [chartPoint_def, α.val.chart.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
+      AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
+  rw [chartPoint_def]
+  exact key ⟨(γ • x).b α, (γ • x).φ α⟩ (Sigma.ext (smul_b γ x α) (heq_of_eq (smul_φ γ x α)))
+
+end Fields
+
+variable {x y z : ThickenedMap Jfam β A}
+
+/-- **The action is compatible with arrows**: an arrow `f : x ⟶ y` of thickened maps gives an
+arrow `γ • x ⟶ γ • y` with the same isomorphism of curves. -/
+def smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) : γ • x ⟶ γ • y :=
+  homMkOfAuxiliaryIso ((smul_p γ x).trans ((p_eq_of_hom f).trans (smul_p γ y).symm))
+    (funext fun α ↦ by simp [e_eq_of_hom f])
+    (homToElements f).hom (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w)
+    fun α w ↦ by rw [chartPoint_smul, chartPoint_smul, chartPoint_map_hom_apply]
+
+@[simp]
+theorem homToElements_smulHom_hom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) :
+    (homToElements (smulHom γ f)).hom = (homToElements f).hom :=
+  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+
+@[simp]
+theorem smulHom_id (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
+    smulHom γ (𝟙 x) = 𝟙 (γ • x) :=
+  hom_ext (Functor.Elements.Hom.ext (by
+    rw [homToElements_smulHom_hom, homToElements_id, homToElements_id]
+    -- The identity of `x.curve` is that of `(γ • x).curve` (`smul_curve`); the curve occurs in
+    -- the type of the identity, so `smul_curve` cannot rewrite it.
+    rfl))
+
+@[simp]
+theorem smulHom_comp (γ : (α : A) → α.val.Γ) (f : x ⟶ y) (f' : y ⟶ z) :
+    smulHom γ (f ≫ f') = smulHom γ f ≫ smulHom γ f' :=
+  hom_ext (Functor.Elements.Hom.ext (by simp))
+
+/-- The arrow `1 • x ⟶ x`, with the identity of the curve. -/
+def oneSmulHom (x : ThickenedMap Jfam β A) : (1 : (α : A) → α.val.Γ) • x ⟶ x :=
+  homMkOfAuxiliaryIso (smul_p 1 x) (funext fun α ↦ by simp) (AuxiliaryIso.refl _ _ _)
+    (funext fun _ ↦ by simp) fun α w ↦ by simp [chartPoint_smul]
+
+@[simp]
+theorem homToElements_oneSmulHom_hom (x : ThickenedMap Jfam β A) :
+    (homToElements (oneSmulHom x)).hom = AuxiliaryIso.refl 𝓘(ℂ) ∞ x.curve.marking :=
+  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+
+/-- The arrow `(γ * δ) • x ⟶ γ • δ • x`, with the identity of the curve. -/
+def mulSmulHom (γ δ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) : (γ * δ) • x ⟶ γ • δ • x :=
+  homMkOfAuxiliaryIso (smul_p _ x) (funext fun α ↦ by simp)
+    (AuxiliaryIso.refl _ _ _) (funext fun _ ↦ by simp) fun α w ↦ by
+      simp [chartPoint_smul, mul_smul]
+
+@[simp]
+theorem homToElements_mulSmulHom_hom (γ δ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
+    (homToElements (mulSmulHom γ δ x)).hom = AuxiliaryIso.refl 𝓘(ℂ) ∞ x.curve.marking :=
+  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+
+end ThickenedMap
 
 end ThickenedMap
 
