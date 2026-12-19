@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
-import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
+public import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
@@ -29,7 +29,8 @@ simplicial chains and homology commute with this change of universe.
   (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`).
 
 The universe lift of simplicial sets also preserves monomorphisms (`SSet.mono_uliftFunctor_map`),
-so that it lifts pairs of simplicial sets.
+so that it lifts pairs of simplicial sets, and colimits of shapes in `Type`, such as pushouts
+(`SSet.preservesSmallestColimits_uliftFunctor`).
 
 ## References
 
@@ -57,6 +58,13 @@ instance mono_uliftFunctor_map {X Y : SSet.{v}} (f : X ⟶ Y) [Mono f] :
   have := (NatTrans.mono_iff_mono_app f).1 inferInstance n
   rw [mono_iff_injective] at this
   exact ULift.ext (this (by simpa using congrArg ULift.down h))
+
+/-- The universe lift of simplicial sets preserves colimits of shapes in `Type`, such as pushouts.
+Tau Ceti gives this for shapes in the source universe
+(`SSet.preservesColimitsOfSize_uliftFunctor`). -/
+instance preservesSmallestColimits_uliftFunctor :
+    PreservesColimitsOfSize.{0, 0} uliftFunctor.{u, v} :=
+  preservesSmallestColimits_of_preservesColimits _
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{v} C]
   [HasCoproducts.{max v u} C]
@@ -109,6 +117,15 @@ def mapChainComplexUliftIso (X : SSet.{v}) (M : ModuleCat.{v} k) :
   (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).app X ≪≫
     X.chainComplexUliftIso.{v, u} _
 
+/-- The comparison `SSet.mapChainComplexUliftIso` is Mathlib's
+`SSet.chainComplexFunctorObjCompMapIso` for the lift of modules,
+followed by the relabelling `SSet.chainComplexUliftIso`. -/
+lemma mapChainComplexUliftIso_hom (X : SSet.{v}) (M : ModuleCat.{v} k) :
+    (X.mapChainComplexUliftIso M).hom =
+      (chainComplexFunctorObjCompMapIso.{v} (ModuleCat.uliftFunctor.{u} k) M).hom.app X ≫
+        (X.chainComplexUliftIso.{v, u} _).hom :=
+  (rfl)
+
 /-- On the summand of an `n`-simplex `x` of `X`, the comparison `SSet.mapChainComplexUliftIso` is
 the inclusion of the summand of `ULift.up x`. -/
 @[reassoc]
@@ -117,7 +134,7 @@ lemma map_ιChainComplex_mapChainComplexUliftIso_hom_f (X : SSet.{v}) (M : Modul
     (ModuleCat.uliftFunctor.{u} k).map (X.ιChainComplex x) ≫
         (X.mapChainComplexUliftIso M).hom.f n =
       (uliftFunctor.{u}.obj X).ιChainComplex (X.uliftFunctorObjEquiv _ x) := by
-  rw [mapChainComplexUliftIso, Iso.trans_hom, HomologicalComplex.comp_f, Iso.app_hom,
+  rw [mapChainComplexUliftIso_hom, HomologicalComplex.comp_f,
     map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f_assoc,
     ιChainComplex_chainComplexUliftIso_hom_f]
 
@@ -128,7 +145,7 @@ lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {X Y : SSet.{v}} (f :
     ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (chainComplexMap f M) ≫
         (Y.mapChainComplexUliftIso M).hom =
       (X.mapChainComplexUliftIso M).hom ≫ chainComplexMap (uliftFunctor.{u}.map f) _ := by
-  simp only [mapChainComplexUliftIso, Iso.trans_hom, Iso.app_hom, Category.assoc]
+  simp only [mapChainComplexUliftIso_hom, Category.assoc]
   rw [← chainComplexMap_comp_chainComplexUliftIso_hom]
   exact (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).hom.naturality_assoc
     f _
