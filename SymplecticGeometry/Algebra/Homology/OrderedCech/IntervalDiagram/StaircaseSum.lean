@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 
 /-!
@@ -562,8 +563,7 @@ theorem sum_erase_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q + 1) (h
       ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) •
         staircaseSum (σ.erase (σ.orderEmbOfFin hσ i)) τ := by
   obtain _ | p := p
-  · have hσ₀ : σ.erase (σ.orderEmbOfFin hσ 0) = ∅ := by
-      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ]
+  · have hσ₀ : σ.erase (σ.orderEmbOfFin hσ 0) = ∅ := card_eq_zero.1 (card_erase_orderEmbOfFin hσ _)
     rw [Fin.sum_univ_one, hσ₀, staircaseSum_empty_left, smul_zero]
     refine sum_eq_zero fun c _ ↦ sum_eq_zero fun k hk ↦ ?_
     have hc : c.val = ∅ := card_eq_zero.1 c.property
@@ -571,8 +571,8 @@ theorem sum_erase_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q + 1) (h
     by_cases h : k.val < 0 + q
     · simpa [hc] using hk ⟨k, h⟩ (Or.inr rfl)
     · simpa [hc] using hk ⟨k.val - 1, by omega⟩ (Or.inl (by simp; omega))
-  have hσ' (i : Fin (p + 1 + 1)) : #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1 := by
-    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, Nat.add_sub_cancel]
+  have hσ' (i : Fin (p + 1 + 1)) : #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1 :=
+    card_erase_orderEmbOfFin hσ _
   conv_lhs => enter [2, c]; rw [sum_filter, Fin.sum_univ_succ]
   rw [sum_add_distrib, Fin.sum_univ_succ]
   refine congrArg₂ (· + ·) ?_ ?_
@@ -598,8 +598,7 @@ private lemma sum_erase_staircaseVertex_zero_snd (hσ : #σ = p + 1) (hτ : #τ 
         Finsupp.single ((staircaseFlag hσ hτ c.property).erase
           (staircaseVertex hσ hτ c.property 0)) 1 =
       (-1 : ℤ) ^ p • staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ 0)) := by
-  have hτ' : #(τ.erase (τ.orderEmbOfFin hτ 0)) = q + 1 := by
-    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  have hτ' : #(τ.erase (τ.orderEmbOfFin hτ 0)) = q + 1 := card_erase_orderEmbOfFin hτ _
   rw [staircaseSum_eq hσ hτ', smul_sum]
   symm
   refine sum_bij'
@@ -627,8 +626,8 @@ private lemma sum_erase_staircaseVertex_succ_snd (hσ : #σ = p + 1) (hτ : #τ 
           (staircaseVertex hσ hτ x.1.property x.2.succ)) 1) =
       ∑ j : Fin (q + 1), (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
         staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j.succ))) := by
-  have hτ' (j : Fin (q + 1 + 1)) : #(τ.erase (τ.orderEmbOfFin hτ j)) = q + 1 := by
-    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  have hτ' (j : Fin (q + 1 + 1)) : #(τ.erase (τ.orderEmbOfFin hτ j)) = q + 1 :=
+    card_erase_orderEmbOfFin hτ _
   have e : ∀ j : Fin (q + 1), (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
       staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j.succ))) =
       ∑ c : {c : Finset (Fin (p + q)) // #c = p}, (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
@@ -805,10 +804,10 @@ theorem flagFaceSum_staircaseSum_eq_sum_add_sum {σ : Finset (LinearExtension S)
       ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) • staircaseSum (σ.erase (σ.orderEmbOfFin hσ i)) τ +
         (-1 : ℤ) ^ p • ∑ j : Fin (q + 1), (-1 : ℤ) ^ (j : ℕ) •
           staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j)) := by
-  have hσ₀ (h : p = 0) (i : Fin (p + 1)) : σ.erase (σ.orderEmbOfFin hσ i) = ∅ := by
-    rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, h]
-  have hτ₀ (h : q = 0) (j : Fin (q + 1)) : τ.erase (τ.orderEmbOfFin hτ j) = ∅ := by
-    rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, h]
+  have hσ₀ (h : p = 0) (i : Fin (p + 1)) : σ.erase (σ.orderEmbOfFin hσ i) = ∅ :=
+    card_eq_zero.1 ((card_erase_orderEmbOfFin hσ _).trans h)
+  have hτ₀ (h : q = 0) (j : Fin (q + 1)) : τ.erase (τ.orderEmbOfFin hτ j) = ∅ :=
+    card_eq_zero.1 ((card_erase_orderEmbOfFin hτ _).trans h)
   rcases Nat.eq_zero_or_pos (p + q) with hpq | hpq
   · obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
     rw [staircaseSum_eq hσ hτ, map_sum, sum_eq_zero fun c _ ↦ by

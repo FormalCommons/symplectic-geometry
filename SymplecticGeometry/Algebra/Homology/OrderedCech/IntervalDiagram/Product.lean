@@ -17,6 +17,7 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Fl
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
 public import SymplecticGeometry.Order.Interval.Basic
 import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.Data.Finset.Sort
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 import TauCeti.CategoryTheory.Monoidal.Preadditive
@@ -539,8 +540,8 @@ private lemma faces_fst_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
               staircaseSum (σ.erase (σ.orderEmbOfFin hσ k)) τ)) := by
   rcases p with _ | p
   · -- A one-vertex flag has no faces, on either side.
-    have h : ∀ k : Fin (0 + 1), σ.erase (σ.orderEmbOfFin hσ k) = ∅ := fun k ↦ by
-      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ]
+    have h : ∀ k : Fin (0 + 1), σ.erase (σ.orderEmbOfFin hσ k) = ∅ := fun k ↦
+      card_eq_zero.1 (card_erase_orderEmbOfFin hσ _)
     rw [hocolimι_d_of_card_eq_one]
     simp only [h, staircaseSum_empty_left, smul_zero, sum_const_zero]
     rw [map_zero, comp_zero, comp_zero, smul_zero]
@@ -556,8 +557,7 @@ private lemma faces_fst_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
     sum_tensor, Preadditive.sum_comp, map_sum, Preadditive.comp_sum,
     Preadditive.comp_sum, smul_sum]
   refine sum_congr rfl fun k _ ↦ ?_
-  have hk : #(σ.erase (σ.orderEmbOfFin hσ k)) = p + 1 := by
-    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, Nat.add_sub_cancel]
+  have hk : #(σ.erase (σ.orderEmbOfFin hσ k)) = p + 1 := card_erase_orderEmbOfFin hσ _
   have hk' := hσ'.erase (by omega) (σ.orderEmbOfFin hσ k)
   have hle := flagInterval_mono hσ' hk' (erase_subset _ _)
   have hB : B.hocolimι hτ' hτ j b hb =
@@ -586,8 +586,8 @@ private lemma faces_snd_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
               staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ l)))) := by
   rcases q with _ | q
   · -- A one-vertex flag has no faces, on either side.
-    have h : ∀ l : Fin (0 + 1), τ.erase (τ.orderEmbOfFin hτ l) = ∅ := fun l ↦ by
-      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ]
+    have h : ∀ l : Fin (0 + 1), τ.erase (τ.orderEmbOfFin hτ l) = ∅ := fun l ↦
+      card_eq_zero.1 (card_erase_orderEmbOfFin hτ _)
     rw [hocolimι_d_of_card_eq_one]
     simp only [h, staircaseSum_empty_right, smul_zero, sum_const_zero]
     rw [map_zero, comp_zero, comp_zero, smul_zero]
@@ -604,8 +604,7 @@ private lemma faces_snd_comp_hocolimTensorCochain {r : ℕ} (hr : p + q = r + 1)
     Preadditive.comp_zsmul, Preadditive.comp_zsmul, Preadditive.comp_sum, Preadditive.comp_sum,
     smul_sum, smul_sum]
   refine sum_congr rfl fun l _ ↦ ?_
-  have hl : #(τ.erase (τ.orderEmbOfFin hτ l)) = q + 1 := by
-    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  have hl : #(τ.erase (τ.orderEmbOfFin hτ l)) = q + 1 := card_erase_orderEmbOfFin hτ _
   have hl' := hτ'.erase (by omega) (τ.orderEmbOfFin hτ l)
   have hle := flagInterval_mono hτ' hl' (erase_subset _ _)
   have hA : A.hocolimι hσ' hσ i a ha =
