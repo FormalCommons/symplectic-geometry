@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
+public import Mathlib.Topology.Sets.Opens
+import Mathlib.Topology.Category.TopCat.Opens
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import TauCeti.Topology.Category.TopCat.Subspace
 
@@ -34,6 +36,13 @@ and is compatible with composition of maps, up to Tau Ceti's identifications
 of pulled back systems. Its definition follows Tau Ceti's `subsetCochainComplexPullback`, and
 these lemmas are proved, like those above, from its evaluation lemma
 `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback_eval`.
+
+Pullback of cochains along an isomorphism of spaces is an isomorphism
+(`TauCeti.LocalCoefficientSystem.isIso_cochainComplexPullback_of_isIso`): it is a split
+monomorphism, by Tau Ceti's `cochainComplexPullback_comp_eqToHom` applied to the inverse, and an
+epimorphism, by Tau Ceti's `epi_cochainComplexPullback`. For the inclusion of the open set `⊤`
+into `X`, this identifies the cochains of `X` with those of `⊤`,
+`TauCeti.LocalCoefficientSystem.restrictCochainComplexTopIso`, naturally in the local system.
 
 Finally, `TauCeti.LocalCoefficientSystem.restrictCochainComplexValue` evaluates a cochain of a
 subset `A` on a singular simplex of `X` whose image lies in `A`, through the unique simplex of `A`
@@ -276,6 +285,57 @@ lemma restrictCochainComplexPullback_comp {Z : TopCat.{v}} (g : X ⟶ Z)
   rfl
 
 end Along
+
+/-! ### Pullback along an isomorphism, and the cochains of the whole space -/
+
+section Iso
+
+open TopologicalSpace
+
+variable {Y : TopCat.{v}}
+
+/-- Pullback of cochains along an isomorphism of spaces is an isomorphism of cochain complexes. -/
+instance isIso_cochainComplexPullback_of_isIso (f : Y ⟶ X) [IsIso f] :
+    IsIso (cochainComplexPullback f L) := by
+  have e : (pullback (inv f).hom).obj ((pullback f.hom).obj L) =
+      (pullback (TopCat.Hom.hom (𝟙 X))).obj L := by
+    rw [← pullback_obj_comp, ← TopCat.hom_comp, IsIso.inv_hom_id]
+  have h := cochainComplexPullback_comp_eqToHom (IsIso.inv_hom_id f) L e
+  rw [cochainComplexPullback_id] at h
+  have : IsSplitMono (cochainComplexPullback f L) :=
+    IsSplitMono.mk' ⟨_ ≫ inv (cochainComplexCoefficientMap ((pullbackIdIso (R := R) X).inv.app L)),
+      by rw [← Category.assoc, h, IsIso.hom_inv_id]⟩
+  exact isIso_of_epi_of_isSplitMono _
+
+/-- The cochain complex of `X` with values in `L` is that of the open set `⊤` with values in the
+restriction of `L`: the pullback of cochains along the inclusion of `⊤` into `X`, a
+homeomorphism. -/
+noncomputable def restrictCochainComplexTopIso :
+    L.cochainComplex ≅ L.restrictCochainComplex ((⊤ : Opens X) : Set X) :=
+  -- The `hom` of Mathlib's `Opens.inclusionTopIso X` is `Opens.inclusion' ⊤`, which is this
+  -- inclusion by definition.
+  haveI : IsIso (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) :=
+    (Opens.inclusionTopIso X).isIso_hom
+  asIso (cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal _)) L)
+
+@[simp]
+lemma restrictCochainComplexTopIso_hom :
+    (restrictCochainComplexTopIso L).hom =
+      cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal _)) L :=
+  (rfl)
+
+/-- The identification `restrictCochainComplexTopIso` is natural in the local system. -/
+@[reassoc]
+lemma restrictCochainComplexTopIso_hom_naturality {K : LocalCoefficientSystem.{u, v, w} R X}
+    (η : L ⟶ K) :
+    cochainComplexCoefficientMap η ≫ (restrictCochainComplexTopIso K).hom =
+      (restrictCochainComplexTopIso L).hom ≫ cochainComplexCoefficientMap
+        ((pullback (X := TopCat.of ↥((⊤ : Opens X) : Set X)) (ContinuousMap.subtypeVal _)).map
+          η) := by
+  rw [restrictCochainComplexTopIso_hom, restrictCochainComplexTopIso_hom]
+  exact cochainComplexPullback_coefficient_naturality _ _ η
+
+end Iso
 
 section Value
 

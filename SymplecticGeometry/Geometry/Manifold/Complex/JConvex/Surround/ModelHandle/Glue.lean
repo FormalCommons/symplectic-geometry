@@ -33,7 +33,7 @@ plurisubharmonic on all of `ℂᵏ × ℂᵐ`.
 
 ## Main results
 
-* `SymplecticGeometry.isClosed_setOf_mem_le_comp_shape`: above the frontier value `-u₃`, the
+* `SymplecticGeometry.isClosed_setOfPred_mem_le_comp_shape`: above the frontier value `-u₃`, the
   superlevel sets of `H ∘ shape` within `Ω` are closed.
 * `SymplecticGeometry.exists_modelHandle_glue`: the reparametrization `g₀` with its bounds, the
   strict plurisubharmonicity of `g₀ ∘ H ∘ shape` on `V'`, and the glued function `F`, by
@@ -57,7 +57,7 @@ variable {k m : ℕ}
 /-- Let `H` be continuous at the points of the closure of `Ω₀` in the closed quadrant, with the
 value `-u₃` at those of its frontier. Then for `c > -u₃` the set of the `p` with `shape p ∈ Ω₀`
 and `c ≤ H (shape p)` is closed. -/
-theorem isClosed_setOf_mem_le_comp_shape {H : ℝ × ℝ → ℝ} {Ω₀ : Set (ℝ × ℝ)} {u₃ c : ℝ}
+theorem isClosed_setOfPred_mem_le_comp_shape {H : ℝ × ℝ → ℝ} {Ω₀ : Set (ℝ × ℝ)} {u₃ c : ℝ}
     (hcl : ∀ q ∈ closure Ω₀, 0 ≤ q.1 → 0 ≤ q.2 →
       ContinuousAt H q ∧ (q ∈ frontier Ω₀ → H q = -u₃))
     (hc : -u₃ < c) :
@@ -131,7 +131,7 @@ theorem exists_modelHandle_glue {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ × �
     {p | shape p ∈ Ω₀ ∧ c₀ ≤ H (shape p)} ∩ {p | (shape p).2 ≤ γ ^ 2}
   have hK : IsCompact K := by
     refine (isCompact_setOfPred_shape_le (k := k) (m := m) (γ ^ 2) μ).of_isClosed_subset
-      ((isClosed_setOf_mem_le_comp_shape hcl hc₀u).inter
+      ((isClosed_setOfPred_mem_le_comp_shape hcl hc₀u).inter
         (isClosed_le (continuous_snd.comp continuous_shape) continuous_const)) ?_
     intro p ⟨⟨hp, _⟩, ht⟩
     exact ⟨ht, (hs p hp ht).le⟩
@@ -182,7 +182,7 @@ theorem exists_modelHandle_glue {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ × �
   have hfr : ∀ x ∉ V', ∀ᶠ y in 𝓝 x, y ∈ V' →
       g₀ (H (shape y)) + d ≤ modelHandle k m 1 a y := by
     intro x hx
-    have hcl' := isClosed_setOf_mem_le_comp_shape (k := k) (m := m) hcl
+    have hcl' := isClosed_setOfPred_mem_le_comp_shape (k := k) (m := m) hcl
       (c := c₀ + η) (by linarith)
     have hxK : x ∉ {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
         shape p ∈ Ω₀ ∧ c₀ + η ≤ H (shape p)} := fun ⟨h1, h2⟩ ↦ hx ⟨h1, by linarith⟩

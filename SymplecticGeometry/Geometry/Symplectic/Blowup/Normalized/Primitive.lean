@@ -345,7 +345,7 @@ theorem exists_isSmoothFamily_mextDeriv_eq_normalizedBlowupForm_sub
       (continuous_const.add hε.continuous) (fun t ↦ (hψ t).weight_add_width_lt) 0 hBΦ hB0
   set C : Set (unitInterval × openNbhdOpens n r) :=
     {q | (q.2 : BlowupModel n) ∈ closedNbhd n (l + ε q.1)}
-  have hC : IsCompact C := isCompact_setOf_mem_closedNbhd_openNbhdOpens
+  have hC : IsCompact C := isCompact_setOfPred_mem_closedNbhd_openNbhdOpens
     (continuous_const.add hε.continuous) fun t ↦ (hψ t).weight_add_width_lt
   have he := contMDiff_ballLift_family hψ hψf hε.continuous
   refine ⟨fun t ↦ B t - B 0, hBs.sub (isSmoothFamily_const _), fun t ↦ ?_,
