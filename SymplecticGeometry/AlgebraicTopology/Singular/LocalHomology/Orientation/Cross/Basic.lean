@@ -90,9 +90,10 @@ reassociation is derived there from that of the ordered product.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Sections 3.2 and 3.3 (cross products, local orientations) and Section 3.B (the relative cross
-  product and the Künneth formula).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 3.2 and 3.3 (cross
+  products, local orientations) and Section 3.B (the relative cross product and the Künneth
+  formula).
 -/
 
 public section

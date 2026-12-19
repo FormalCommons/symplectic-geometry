@@ -41,8 +41,8 @@ from Tau Ceti's `ContinuousMap.isWeakHomotopyEquivalence_inclusion_preimage_val_
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 4.1, Theorem 4.3.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 4.1, Theorem 4.3.
 -/
 
 public section
