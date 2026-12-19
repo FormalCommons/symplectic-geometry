@@ -47,7 +47,7 @@ the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/Pr
   `S × T` that corresponds to the pair of intervals spanned by `σ` and `τ`.
 * `TauCeti.IntervalDiagram.staircaseFlag_inj`: distinct shuffles give distinct staircase flags.
 * `TauCeti.IntervalDiagram.staircaseFst_map_swap`, `TauCeti.IntervalDiagram.staircaseSnd_map_swap`:
-  exchanging the steps `k` and `k + 1` changes the counts only after `k + 1` steps; with
+  exchanging the steps `k` and `k + 1` keeps the counts after `j` steps for `j ≠ k + 1`; with
   `Finset.sign_shufflePerm_map_swap`, it changes the sign of a shuffle whose steps `k` and `k + 1`
   are taken in different factors.
 * `TauCeti.IntervalDiagram.staircaseFst_insert_map_succAboveEmb` and its three companions: the
@@ -180,8 +180,8 @@ section Shuffle
 
 variable {n : ℕ}
 
-/-- Exchanging the positions `k` and `k + 1` changes the count of the first factor only after
-exactly `k + 1` steps. -/
+/-- Exchanging the positions `k` and `k + 1` keeps the count of the first factor after `j` steps
+for every `j ≠ k + 1`. -/
 lemma staircaseFst_map_swap (c : Finset (Fin (n + 1))) (k : Fin n) {j : ℕ}
     (hj : j ≠ k.val + 1) :
     staircaseFst (c.map (Equiv.swap k.castSucc k.succ).toEmbedding) j = staircaseFst c j := by
@@ -190,8 +190,8 @@ lemma staircaseFst_map_swap (c : Finset (Fin (n + 1))) (k : Fin n) {j : ℕ}
   simp only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.swap_apply_def]
   split_ifs <;> subst_vars <;> simp only [Fin.val_castSucc, Fin.val_succ] <;> omega
 
-/-- Exchanging the positions `k` and `k + 1` changes the count of the second factor only after
-exactly `k + 1` steps. -/
+/-- Exchanging the positions `k` and `k + 1` keeps the count of the second factor after `j` steps
+for every `j ≠ k + 1`. -/
 lemma staircaseSnd_map_swap (c : Finset (Fin (n + 1))) (k : Fin n) {j : ℕ}
     (hj : j ≠ k.val + 1) :
     staircaseSnd (c.map (Equiv.swap k.castSucc k.succ).toEmbedding) j = staircaseSnd c j := by
