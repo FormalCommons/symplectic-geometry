@@ -33,13 +33,16 @@ consequence of the basic commutation identities `FlowModule.prod_assoc`,
 ## Implementation notes
 
 The independence of the chain is proved by strong induction on `Stratum.codim`, from the local
-confluence `FlowModule.exists_chainMap_comp_eq`, as in the proof of Newman's lemma: the top
-stratum is the only stratum that no step leaves, and every stratum has a chain to it.
+confluence `FlowModule.exists_chainMap_comp_eq`, as in the proof of Newman's lemma
+[Newman1942]: the top stratum is the only stratum that no step leaves, and every stratum has a
+chain to it.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
+* [M. H. A. Newman, *On theories with a combinatorial definition of "equivalence"*, Ann. of Math.
+  43 (1942), 223–243][Newman1942]
 -/
 
 public section
@@ -97,6 +100,7 @@ stratum, the map of `W` along `c`, followed by `FlowModule.totalObjTopIso`, is t
 along `s`. Such a chain composes, in some order, the `m - 1` product maps that merge the `m`
 factors of `s` into one and the `n - ℓ` face maps that add the vertices of `t` that `s` lacks;
 so all these composites agree [Pardon2016, Definition 7.1.4]. -/
+@[reassoc (attr := simp)]
 theorem totalMap_eq {s : Stratum t} (c : Chain s (top t)) :
     W.chainMap c ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
   rw [totalMap, W.chainMap_eq_chainMap_of_top c]
