@@ -29,7 +29,7 @@ of `H`; the two rings differ when `H` is not commutative.
 
 * `TauCeti.NovikovSeries.coeff_opAlgEquiv`, `TauCeti.NovikovSeries.coeff_unop_opAlgEquiv_symm`:
   the isomorphism and its inverse keep the coefficients, read through `op` and `unop`.
-* `TauCeti.NovikovSeries.opAlgEquiv_op_single`,
+* `TauCeti.NovikovSeries.opAlgEquiv_single`,
   `TauCeti.NovikovSeries.opAlgEquiv_symm_single`: the monomial `r e^h` corresponds to
   `r e^(op h)`.
 * `TauCeti.NovikovSeries.opAlgEquiv_mem_gradeBy_iff`: the isomorphism matches Tau Ceti's
@@ -122,20 +122,18 @@ theorem coeff_unop_opAlgEquiv_symm (a : NovikovSeries R Hᵃᵒᵖ N') (h : H) :
 
 /-- The monomial `r e^h` on `H` corresponds to the monomial `r e^(op h)` on `Hᵃᵒᵖ`. -/
 @[simp]
-theorem opAlgEquiv_op_single (h : H) (r : R) :
+theorem opAlgEquiv_single (h : H) (r : R) :
     opAlgEquiv hN (MulOpposite.op (single h r)) = single (op h) r := by
   classical
   ext g
-  rw [coeff_opAlgEquiv, MulOpposite.unop_op, coeff_single, coeff_single]
-  rcases eq_or_ne g (op h) with rfl | hg
-  · simp
-  · rw [Pi.single_eq_of_ne hg, Pi.single_eq_of_ne fun h' => hg (by rw [← h', op_unop])]
+  obtain ⟨g, rfl⟩ := op_surjective g
+  simp [coeff_single, Pi.single_apply]
 
 /-- The monomial `r e^g` on `Hᵃᵒᵖ` corresponds to the monomial `r e^(unop g)` on `H`. -/
 @[simp]
 theorem opAlgEquiv_symm_single (g : Hᵃᵒᵖ) (r : R) :
     (opAlgEquiv hN).symm (single g r) = MulOpposite.op (single g.unop r) := by
-  rw [AlgEquiv.symm_apply_eq, opAlgEquiv_op_single, op_unop]
+  rw [AlgEquiv.symm_apply_eq, opAlgEquiv_single, op_unop]
 
 /-- The isomorphism matches homogeneous pieces: a series lies in the piece of degree `i` for a
 degree map `f` on `Hᵃᵒᵖ` exactly when the series it comes from lies in the piece of degree `i`
