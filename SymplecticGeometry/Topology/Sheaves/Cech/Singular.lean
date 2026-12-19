@@ -48,8 +48,10 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   `HomologicalComplex₂` indexed by `ℕ × ℕ`, whose first differential is the Čech differential
   (the alternating sum of the restrictions, `cechSingularBicomplex_d_π`) and whose second is the
   singular coboundary of each factor. Its columns are used through the projections
-  `cechSingularBicomplexπ` to the factors and the extensionality lemma
-  `cechSingularBicomplex_hom_ext`.
+  `cechSingularBicomplexπ` to the factors, the maps `cechSingularBicomplexLift` built from
+  factors, and the extensionality lemma `cechSingularBicomplex_hom_ext`. The projections are
+  chain maps, so they commute with the second differential; on elements, Tau Ceti's
+  `HomologicalComplex.Hom.comm_apply` says so.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -184,6 +186,42 @@ def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplex L U).X p ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) :=
   Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a
 
+/-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product that
+`cechSingularBicomplex_X` identifies with the column. -/
+lemma cechSingularBicomplexπ_eq (p : ℕ) (a : Fin (p + 1) → ι) :
+    cechSingularBicomplexπ L U p a = eqToHom (cechSingularBicomplex_X L U p) ≫
+      Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a := by
+  -- Here `cechSingularBicomplex` unfolds, so `cechSingularBicomplex_X L U p` is `rfl`, and
+  -- `eqToHom` of it is the identity; a `rw` would leave a goal that is ill-typed at reducible
+  -- transparency.
+  exact (Category.id_comp _).symm
+
+/-- The map into the column of Čech degree `p` whose factor at each tuple `a` is `φ a`. -/
+def cechSingularBicomplexLift (p : ℕ) {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
+    (φ : ∀ a : Fin (p + 1) → ι, Z ⟶ restrictCochainComplex L (openCoverTupleIntersection U a)) :
+    Z ⟶ (cechSingularBicomplex L U).X p :=
+  Pi.lift φ
+
+/-- The factor of `cechSingularBicomplexLift L U p φ` at the tuple `a` is `φ a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexLift_π (p : ℕ) {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
+    (φ : ∀ a : Fin (p + 1) → ι, Z ⟶ restrictCochainComplex L (openCoverTupleIntersection U a))
+    (a : Fin (p + 1) → ι) :
+    cechSingularBicomplexLift L U p φ ≫ cechSingularBicomplexπ L U p a = φ a :=
+  Pi.lift_comp_π φ a
+
+/-- The map `cechSingularBicomplexLift` is `Pi.lift` into the product that
+`cechSingularBicomplex_X` identifies with the column. -/
+lemma cechSingularBicomplexLift_eq (p : ℕ) {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
+    (φ : ∀ a : Fin (p + 1) → ι, Z ⟶ restrictCochainComplex L (openCoverTupleIntersection U a)) :
+    cechSingularBicomplexLift L U p φ =
+      Pi.lift φ ≫ eqToHom (cechSingularBicomplex_X L U p).symm := by
+  -- Here `cechSingularBicomplex` unfolds, so `cechSingularBicomplex_X L U p` is `rfl`, and
+  -- `eqToHom` of it is the identity; a `rw` would leave a goal that is ill-typed at reducible
+  -- transparency.
+  exact (Category.comp_id _).symm
+
 /-- Maps into a column of the double complex agree if they agree on every factor. -/
 @[ext]
 lemma cechSingularBicomplex_hom_ext {p : ℕ} {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
@@ -234,7 +272,7 @@ abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=
 /-- The coaugmentation of the Čech–singular construction: restriction of the cochains of `Y` to
 every member `U (a 0)` of the family, into the column of Čech degree zero. -/
 def cechSingularCoaugmentation : L.cochainComplex ⟶ (cechSingularBicomplex L U).X 0 :=
-  Pi.lift fun a ↦ cochainComplexPullback
+  cechSingularBicomplexLift L U 0 fun a ↦ cochainComplexPullback
     (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a))) L
 
 /-- On the factor of `a`, the coaugmentation is restriction to
@@ -244,7 +282,7 @@ lemma cechSingularCoaugmentation_π (a : Fin 1 → ι) :
     cechSingularCoaugmentation L U ≫ cechSingularBicomplexπ L U 0 a =
       cochainComplexPullback
         (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a))) L :=
-  Pi.lift_comp_π _ _
+  cechSingularBicomplexLift_π L U 0 _ a
 
 /-- The coaugmentation followed by the Čech differential vanishes: on the factor of `b`, both
 terms restrict the cochains of `Y` to `U (b 0) ∩ U (b 1)`. -/
