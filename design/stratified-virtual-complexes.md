@@ -218,8 +218,8 @@ Under `Topology/ImplicitAtlas/`:
   the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
   `∂S`, with empty boundary faces, and `Orientation.boundary`, its
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
-  lines are ungraded; with `stratum_boundaryStratification` and
-  `baseStratum_boundaryStratification`.
+  lines are ungraded; with `coe_stratum_boundaryStratification` and
+  `coe_baseStratum_boundaryStratification`.
 - `CellLike/Complex.lean`. `stratumVirtualComplex σ s` (the pushforward to
   `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
   `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
@@ -338,8 +338,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
     before comparing it with the other. Blocked by 9 and by the issue of
     *Virtual fundamental class* that builds the enlargement map.
 
-Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 8
-and 10.
+Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 1
+(its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9
+and 10 (its augmented complexes) and 8 (the extension of its resolution).
 
 ## References
 
