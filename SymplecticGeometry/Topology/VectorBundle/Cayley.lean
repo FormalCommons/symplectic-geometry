@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Topology.VectorBundle.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Cayley.Domain
+public import TauCeti.Algebra.Ring.CayleyChart
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -31,11 +32,19 @@ continuous, for a complete `F` (`Bundle.isOpen_cayleyPathDomain`), and contains 
 `A q` is compatible with, and `q` tamed by, a linear symplectic form on the fibre
 (`TauCeti.SymplecticForm.Compatible.mem_cayleyPathDomain`).
 
+Reading an endomorphism of a fibre in a trivialization commutes with Tau Ceti's Cayley coordinate
+`TauCeti.cayleyCoord` and Cayley parametrization `TauCeti.cayleyParam`
+(`ContinuousLinearMap.inCoordinates_cayleyCoord`, `ContinuousLinearMap.inCoordinates_cayleyParam`),
+as Tau Ceti's `ContinuousLinearMap.inCoordinates_cayleyPathFormula` shows for the Cayley path: on
+the base set, reading in coordinates is conjugation by a linear isomorphism, and both maps commute
+with it (`TauCeti.map_cayleyCoord`, `TauCeti.map_cayleyParam`).
+
 ## Main definitions and results
 
 * `Bundle.cayleyPathDomain`, with `Bundle.mem_cayleyPathDomain_iff`,
   `Bundle.mem_cayleyPathDomain_iff_of_mem_baseSet`, `Bundle.isUnit_of_mem_cayleyPathDomain`,
   `Bundle.isOpen_cayleyPathDomain` and `TauCeti.SymplecticForm.Compatible.mem_cayleyPathDomain`.
+* `ContinuousLinearMap.inCoordinates_cayleyCoord`, `ContinuousLinearMap.inCoordinates_cayleyParam`.
 
 ## References
 
@@ -167,5 +176,32 @@ theorem Compatible.mem_cayleyPathDomain (h₀ : ω.Compatible J₀) (h : ω.Tame
       (abs_le.2 ⟨by linarith [hb.1], hb.2⟩)
 
 end TauCeti.SymplecticForm
+
+namespace ContinuousLinearMap
+
+variable {M : Type*} [TopologicalSpace M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+  [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
+  [∀ x, ContinuousSMul ℝ (V x)] [TopologicalSpace (TotalSpace F V)]
+  [FiberBundle F V] [VectorBundle ℝ F V] {b₀ b : M}
+
+/-- On the base set of the trivialization at `b₀`, reading endomorphisms of the fibre at `b` in
+coordinates commutes with the Cayley coordinate `(A - B)(A + B)⁻¹`. -/
+theorem inCoordinates_cayleyCoord (hb : b ∈ (trivializationAt F V b₀).baseSet)
+    (A B : V b →L[ℝ] V b) :
+    inCoordinates F V F V b₀ b b₀ b (cayleyCoord A B) =
+      cayleyCoord (inCoordinates F V F V b₀ b b₀ b A) (inCoordinates F V F V b₀ b b₀ b B) := by
+  simp only [inCoordinates_eq_conjContinuousAlgEquiv hb, TauCeti.map_cayleyCoord]
+
+/-- On the base set of the trivialization at `b₀`, reading endomorphisms of the fibre at `b` in
+coordinates commutes with the Cayley parametrization `(1 + η)⁻¹ A (1 + η)`. -/
+theorem inCoordinates_cayleyParam (hb : b ∈ (trivializationAt F V b₀).baseSet)
+    (A η : V b →L[ℝ] V b) :
+    inCoordinates F V F V b₀ b b₀ b (cayleyParam A η) =
+      cayleyParam (inCoordinates F V F V b₀ b b₀ b A) (inCoordinates F V F V b₀ b b₀ b η) := by
+  simp only [inCoordinates_eq_conjContinuousAlgEquiv hb, TauCeti.map_cayleyParam]
+
+end ContinuousLinearMap
 
 end
