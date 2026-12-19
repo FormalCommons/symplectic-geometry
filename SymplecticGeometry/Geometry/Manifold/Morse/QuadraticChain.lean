@@ -9,7 +9,6 @@ public import Mathlib.Algebra.CharP.Invertible
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Morse.LinearGradientLike
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.DefiniteSplitting
 import TauCeti.LinearAlgebra.Submodule.CommonComplement
@@ -31,9 +30,6 @@ finitely many steps.
 
 ## Main results
 
-* `SymplecticGeometry.exists_pos_mul_le_fderiv_apply_of_isCompl₂`: two quadratic forms that are
-  both positive definite on `U` and negative definite on a complement `W` of `U` have a common
-  gradient-like linear field, with one constant.
 * `SymplecticGeometry.exists_gradientLike_chain_of_sigNeg_eq`: the chain.
 
 ## Implementation notes
@@ -47,8 +43,8 @@ chain is `Q₀, P₁, P₂, P₃, Q₁`, where `P₁` is adapted to `(U₀, W₀
 (`QuadraticForm.exists_posDef_negDef_posDef`, `QuadraticForm.exists_posDef_negDef_negDef`).
 Consecutive forms are adapted to a common splitting, whose linear field (identity on the first
 summand, minus the identity on the second) is gradient-like for both
-(`SymplecticGeometry.exists_pos_mul_le_fderiv_apply_of_isCompl`). No case distinction on the
-index or on the dimension of `E` is needed.
+(`SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair`). No case
+distinction on the index or on the dimension of `E` is needed.
 -/
 
 public section
@@ -58,23 +54,6 @@ namespace SymplecticGeometry
 open Module
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- **A common gradient-like field for two adapted forms.** Let `E = U ⊕ W`. If the quadratic
-forms `Q` and `Q'` are both positive definite on `U` and negative definite on `W`, there are a
-continuous linear field `A` and `c > 0` with `c * (‖A z‖ ^ 2 + ‖dQ_z‖ ^ 2) ≤ dQ_z (A z)` and
-`c * (‖A z‖ ^ 2 + ‖dQ'_z‖ ^ 2) ≤ dQ'_z (A z)` at every point `z`. -/
-theorem exists_pos_mul_le_fderiv_apply_of_isCompl₂ {U W : Submodule ℝ E} (h : IsCompl U W)
-    {Q Q' : QuadraticForm ℝ E} (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef)
-    (hU' : (Q'.restrict U).PosDef) (hW' : ((-Q').restrict W).PosDef) :
-    ∃ A : E →L[ℝ] E, ∃ c > 0, ∀ z,
-      c * (‖A z‖ ^ 2 + ‖fderiv ℝ Q z‖ ^ 2) ≤ fderiv ℝ Q z (A z) ∧
-      c * (‖A z‖ ^ 2 + ‖fderiv ℝ Q' z‖ ^ 2) ≤ fderiv ℝ Q' z (A z) := by
-  obtain ⟨c, hc, H⟩ := exists_pos_mul_le_fderiv_apply_projection_sub_projection h hU hW
-  obtain ⟨c', hc', H'⟩ := exists_pos_mul_le_fderiv_apply_projection_sub_projection h hU' hW'
-  refine ⟨LinearMap.toContinuousLinearMap (U.projection W h - W.projection U h.symm),
-    min c c', lt_min hc hc', fun z ↦ ⟨?_, ?_⟩⟩
-  · exact (mul_le_mul_of_nonneg_right (min_le_left c c') (by positivity)).trans (H z)
-  · exact (mul_le_mul_of_nonneg_right (min_le_right c c') (by positivity)).trans (H' z)
 
 /-- **Nondegenerate quadratic forms of one index are joined by a gradient-like chain.** Let
 `Q₀` and `Q₁` be nondegenerate quadratic forms on a finite-dimensional real normed space `E`
@@ -107,10 +86,14 @@ theorem exists_gradientLike_chain_of_sigNeg_eq {Q₀ Q₁ : QuadraticForm ℝ E}
     · exact QuadraticForm.nondegenerate_associated_of_codisjoint h₁.codisjoint hP₃U₁ hP₃W₁
     · exact hQ₁
   · interval_cases j
-    · exact exists_pos_mul_le_fderiv_apply_of_isCompl₂ h₀ hU₀ hW₀ hP₁U₀ hP₁W₀
-    · exact exists_pos_mul_le_fderiv_apply_of_isCompl₂ hC₀.symm hP₁C hP₁W₀ hP₂C hP₂W₀
-    · exact exists_pos_mul_le_fderiv_apply_of_isCompl₂ hC₁.symm hP₂C hP₂W₁ hP₃C hP₃W₁
-    · exact exists_pos_mul_le_fderiv_apply_of_isCompl₂ h₁ hP₃U₁ hP₃W₁ hU₁ hW₁
+    · exact ⟨_, exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair h₀ hU₀ hW₀
+        hP₁U₀ hP₁W₀⟩
+    · exact ⟨_, exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair hC₀.symm hP₁C hP₁W₀
+        hP₂C hP₂W₀⟩
+    · exact ⟨_, exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair hC₁.symm hP₂C hP₂W₁
+        hP₃C hP₃W₁⟩
+    · exact ⟨_, exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair h₁ hP₃U₁ hP₃W₁
+        hU₁ hW₁⟩
 
 end SymplecticGeometry
 
