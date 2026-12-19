@@ -615,6 +615,7 @@ theorem mem_chartImage_iff (x : ThickenedMap Jfam β A) {q : M × ((α : A) → 
     q ∈ x.chartImage ↔ ∃ w, (x.u w, fun α ↦ x.chartPoint α w) = q :=
   Set.mem_range
 
+@[simp high]
 theorem mk_mem_chartImage (x : ThickenedMap Jfam β A) (w : Σ i, x.curve.X i) :
     (x.u w, fun α ↦ x.chartPoint α w) ∈ x.chartImage :=
   x.mem_chartImage_iff.mpr ⟨w, rfl⟩
