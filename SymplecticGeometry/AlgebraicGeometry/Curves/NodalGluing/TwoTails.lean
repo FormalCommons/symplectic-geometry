@@ -16,10 +16,13 @@ Let `v₁ ≠ v₂` be two components of a marked nodal curve that are tails, ca
 points `p₁` and `p₂`, and that are not attached to each other: their nodes differ,
 `p₁.1 ≠ p₂.1`, or equivalently the attaching point of `v₁` does not lie on `v₂`. Then `v₂` is
 still a tail of the curve with `v₁` contracted, carrying the flag point that `p₂` becomes and the
-marks that it carried before, and symmetrically. Contracting both tails, in either order, gives
-isomorphic curves: the isomorphism is the identity on the components left over and on their
-normalization, and it does not permute the auxiliary labels. A mark of `v₁` moves to the
-attaching point of `v₁`, which lies off `v₂`, so it lands at the same point in both orders.
+marks that it carried before, and symmetrically. So each of the two curves with one tail
+contracted has a contraction step out of it, and the results of these two steps are isomorphic.
+
+The proof contracts the remaining tail in each order and builds the isomorphism as the identity
+on the components left over and on their normalization, with no permutation of the auxiliary
+labels. A mark of `v₁` moves to the attaching point of `v₁`, which lies off `v₂`, so it lands at
+the same point in both orders. The theorem itself only asserts that some isomorphism exists.
 
 This is the case of two tails in the diamond of contraction steps, under the assumption that the
 two tails are not attached to each other. Two tails of a curve in the stable range are never
@@ -33,11 +36,12 @@ attached to each other; that argument is not made here.
   tail not attached to it is deleted.
 * `TauCeti.NodalGluing.Marking.fst_point_contractTail_eq_iff`: contracting a tail does not change
   which marks lie on a component that the tail is not attached to.
-* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.subsingleton_point_contractTail_of_tail`: a tail
-  keeps at most one mark when a tail with another node is contracted.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.subsingleton_point_contractTail_of_tail`: a
+  component keeps at most one mark when a tail not attached to it is contracted.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_contractTail_iso`: two tails of
   genus zero carrying at most one mark each, with different nodes, can be contracted in either
-  order by contraction steps, with isomorphic results.
+  order: there are contraction steps out of the two curves with one tail contracted whose results
+  are isomorphic.
 
 The last proof adapts Tau Ceti's `TauCeti.DualGraph.exists_iso_contractTail_contractTail`
 (`DualGraph/Stabilization.lean`) from dual graphs to curves: the isomorphism is built with
@@ -130,22 +134,27 @@ universe u₁ u₂
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-  {N R : Type*} (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v₁ v₂ : C.ι}
+  {N R : Type*}
+
+/-- **A component keeps at most one mark when a tail not attached to it is contracted.** Let `v₁`
+be a tail of `C` with flag point `p₁`, carrying at most one mark, and let `v₂ ≠ v₁` be a component
+that does not contain the attaching point of `v₁` and carries at most one mark. Then `v₂` carries
+at most one mark of the curve with `v₁` contracted. -/
+theorem subsingleton_point_contractTail_of_tail (C : AuxiliaryMarkedCurve I n N R) {v₁ v₂ : C.ι}
+    {p₁ : C.Flag × Bool} (htail₁ : ∀ p, (flagPoint C.data p).1 = v₁ ↔ p = p₁)
+    (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton) (hne : v₁ ≠ v₂)
+    (hatt : (flagPoint C.data (p₁.1, !p₁.2)).1 ≠ v₂)
+    (hm₂ : {l | (C.marking.point l).1 = v₂}.Subsingleton) :
+    {l | ((C.contractTail htail₁ hm₁).marking.point l).1 = ⟨v₂, hne.symm⟩}.Subsingleton := by
+  simp only [Marking.fst_point_contractTail_eq_iff htail₁ C.marking hm₁ hne.symm hatt]
+  exact hm₂
+
+variable (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v₁ v₂ : C.ι}
   {p₁ p₂ : C.Flag × Bool}
   (htail₁ : ∀ p, (flagPoint C.data p).1 = v₁ ↔ p = p₁)
   (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton)
   (htail₂ : ∀ p, (flagPoint C.data p).1 = v₂ ↔ p = p₂)
   (hm₂ : {l | (C.marking.point l).1 = v₂}.Subsingleton)
-
-include htail₂ hm₂ in
-/-- **A tail keeps at most one mark when another tail is contracted.** If `v₁ ≠ v₂` are tails with
-flag points `p₁` and `p₂` of different nodes, each carrying at most one mark, then `v₂` carries at
-most one mark of the curve with `v₁` contracted. -/
-theorem subsingleton_point_contractTail_of_tail (hne : v₁ ≠ v₂) (hp : p₁.1 ≠ p₂.1) :
-    {l | ((C.contractTail htail₁ hm₁).marking.point l).1 = ⟨v₂, hne.symm⟩}.Subsingleton := by
-  simp only [Marking.fst_point_contractTail_eq_iff htail₁ C.marking hm₁ hne.symm
-      ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp)]
-  exact hm₂
 
 open scoped Classical in
 include htail₂ hm₂ in
@@ -157,7 +166,8 @@ private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ �
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
       (((C.contractTail htail₁ hm₁).contractTail
         (fst_flagPoint_deleteComponent_eq_iff_of_tail htail₁ htail₂ hne hp)
-        (C.subsingleton_point_contractTail_of_tail htail₁ hm₁ htail₂ hm₂ hne hp)).marking.point
+        (C.subsingleton_point_contractTail_of_tail htail₁ hm₁ hne
+          ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp) hm₂)).marking.point
           l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data (p₁.1, !p₁.2)
       else if (C.marking.point l).1 = v₂ then flagPoint C.data (p₂.1, !p₂.2)
@@ -187,9 +197,12 @@ private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ �
 
 /-- **Two tails not attached to each other can be contracted in either order.** Let `v₁ ≠ v₂` be
 components of genus zero of `C` that are tails, with flag points `p₁` and `p₂` of different nodes,
-each carrying at most one mark. Then contracting `v₂` after `v₁`, and `v₁` after `v₂`, are
-contraction steps, and the two curves obtained are isomorphic, by an arrow that is the identity on
-the normalization of the components left over and that does not permute the auxiliary labels. -/
+each carrying at most one mark. Then there are contraction steps out of `C` with `v₁` contracted
+and out of `C` with `v₂` contracted whose results are isomorphic.
+
+The proof takes the steps that contract `v₂` and `v₁` respectively, and builds the isomorphism as
+the identity on the normalization of the components left over, with no permutation of the
+auxiliary labels; the statement keeps none of this. -/
 theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁.1 ≠ p₂.1)
     (hg₁ : surfaceGenus (C.X v₁) = 0) (hg₂ : surfaceGenus (C.X v₂) = 0) :
     ∃ D₁ D₂, ContractionStep (C.contractTail htail₁ hm₁) D₁ ∧
@@ -197,8 +210,10 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have htail₂' := fst_flagPoint_deleteComponent_eq_iff_of_tail htail₁ htail₂ hne hp
   have htail₁' := fst_flagPoint_deleteComponent_eq_iff_of_tail htail₂ htail₁ hne.symm hp.symm
-  have hm₂' := C.subsingleton_point_contractTail_of_tail htail₁ hm₁ htail₂ hm₂ hne hp
-  have hm₁' := C.subsingleton_point_contractTail_of_tail htail₂ hm₂ htail₁ hm₁ hne.symm hp.symm
+  have hm₂' := C.subsingleton_point_contractTail_of_tail htail₁ hm₁ hne
+    ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp) hm₂
+  have hm₁' := C.subsingleton_point_contractTail_of_tail htail₂ hm₂ hne.symm
+    ((fst_ne_fst_iff_of_tail_of_tail htail₂ htail₁ hne.symm).mp hp.symm) hm₁
   refine ⟨_, _, .tail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
     .tail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
   -- The components left over are the same subtype of `C.ι` in the two nested orders, and so are
