@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import SymplecticGeometry.Algebra.Homology.Embedding.MapBifunctor
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
+import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
 # Tensor products of chain complexes over `ℕ` extended to `ℤ`
@@ -44,6 +46,11 @@ summands (`HomologicalComplex.ιTensorObj`) and their naturality are those of
   on summands.
 * `ChainComplex.extendTensorObjExtendZeroIso_hom_naturality`,
   `ChainComplex.extendZeroTensorObjExtendIso_hom_naturality`: their naturality.
+* `ChainComplex.extendTensorObjExtendZeroIso_associativity`: their compatibility with the
+  associators, from `(ext N K₁ ⊗ ext 0 K₂) ⊗ ext 0 K₃` to `ext N (K₁ ⊗ (K₂ ⊗ K₃))`. It is checked
+  on each summand `K₁_p ⊗ K₂_q ⊗ K₃_r`, where both sides are the associator times
+  `(N * (q + r)).negOnePow`; the associator of complexes on a summand is
+  `HomologicalComplex.ιTensorObj_ιTensorObj_associator_hom_f`.
 -/
 
 public section
@@ -183,6 +190,84 @@ lemma extendZeroTensorObjExtendIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') 
   mapBifunctorExtendIso_hom_naturality _ _ f g
 
 end ExtendZeroTensorObjExtend
+
+section Associator
+
+variable (K₁ K₂ K₃ : ChainComplex C ℕ)
+  [HasTensor K₁ K₂] [HasTensor K₂ K₃] [HasTensor (tensorObj K₁ K₂) K₃]
+  [HasTensor K₁ (tensorObj K₂ K₃)] [HasGoodTensor₁₂ K₁ K₂ K₃] [HasGoodTensor₂₃ K₁ K₂ K₃]
+  [HasTensor (tensorObj (K₁.extend (ComplexShape.embeddingUpIntLE N))
+    (K₂.extend (ComplexShape.embeddingUpIntLE 0))) (K₃.extend (ComplexShape.embeddingUpIntLE 0))]
+  [HasTensor (K₁.extend (ComplexShape.embeddingUpIntLE N))
+    (tensorObj (K₂.extend (ComplexShape.embeddingUpIntLE 0))
+      (K₃.extend (ComplexShape.embeddingUpIntLE 0)))]
+  [HasGoodTensor₁₂ (K₁.extend (ComplexShape.embeddingUpIntLE N))
+    (K₂.extend (ComplexShape.embeddingUpIntLE 0)) (K₃.extend (ComplexShape.embeddingUpIntLE 0))]
+  [HasGoodTensor₂₃ (K₁.extend (ComplexShape.embeddingUpIntLE N))
+    (K₂.extend (ComplexShape.embeddingUpIntLE 0)) (K₃.extend (ComplexShape.embeddingUpIntLE 0))]
+
+/-- The isomorphisms `ChainComplex.extendTensorObjExtendZeroIso` and
+`ChainComplex.extendZeroTensorObjExtendIso` are compatible with the associators: the two ways of
+going from `(ext N K₁ ⊗ ext 0 K₂) ⊗ ext 0 K₃` to `ext N (K₁ ⊗ (K₂ ⊗ K₃))`, where `ext k` is the
+extension along `ComplexShape.embeddingUpIntLE k`, agree. The first goes through
+`ext N ((K₁ ⊗ K₂) ⊗ K₃)` and ends with the extension of the associator of `K₁`, `K₂`, `K₃`; the
+second starts with the associator of the extensions and goes through `ext N K₁ ⊗ ext 0 (K₂ ⊗ K₃)`.
+On the summand `K₁_p ⊗ K₂_q ⊗ K₃_r` both are the associator there, multiplied by
+`(N * (q + r)).negOnePow`, up to the identifications of the terms. For `N = 0` there is no sign. -/
+theorem extendTensorObjExtendZeroIso_associativity :
+    tensorHom (extendTensorObjExtendZeroIso N K₁ K₂).hom
+        (𝟙 (K₃.extend (ComplexShape.embeddingUpIntLE 0))) ≫
+      (extendTensorObjExtendZeroIso N (tensorObj K₁ K₂) K₃).hom ≫
+        extendMap (associator K₁ K₂ K₃).hom (ComplexShape.embeddingUpIntLE N) =
+    (associator (K₁.extend (ComplexShape.embeddingUpIntLE N))
+        (K₂.extend (ComplexShape.embeddingUpIntLE 0))
+        (K₃.extend (ComplexShape.embeddingUpIntLE 0))).hom ≫
+      tensorHom (𝟙 (K₁.extend (ComplexShape.embeddingUpIntLE N)))
+        (extendZeroTensorObjExtendIso 0 K₂ K₃).hom ≫
+        (extendTensorObjExtendZeroIso N K₁ (tensorObj K₂ K₃)).hom := by
+  ext j : 1
+  apply mapBifunctor₁₂.hom_ext
+  intro i₁ i₂ i₃ h
+  by_cases hi : (∃ p, (ComplexShape.embeddingUpIntLE N).f p = i₁) ∧
+    (∃ q, (ComplexShape.embeddingUpIntLE 0).f q = i₂) ∧
+    ∃ r, (ComplexShape.embeddingUpIntLE 0).f r = i₃
+  swap
+  · apply IsZero.eq_of_src
+    by_cases h₁₂ : (∃ p, (ComplexShape.embeddingUpIntLE N).f p = i₁) ∧
+        ∃ q, (ComplexShape.embeddingUpIntLE 0).f q = i₂
+    · exact ((curriedTensor C).obj _).map_isZero
+        (K₃.isZero_extend_X _ i₃ fun r hr ↦ hi ⟨h₁₂.1, h₁₂.2, r, hr⟩)
+    · exact ((curriedTensor C).map_isZero (isZero_mapBifunctorHomologicalComplex_extend_X_X
+        (curriedTensor C) _ _ K₁ K₂ i₁ i₂ h₁₂)).obj _
+  obtain ⟨⟨p, rfl⟩, ⟨q, rfl⟩, ⟨r, rfl⟩⟩ := hi
+  have hj : (ComplexShape.embeddingUpIntLE N).f (p + q + r) = j := by
+    simp [ComplexShape.r] at h ⊢; lia
+  simp only [comp_f]
+  rw [mapBifunctor₁₂.ι_eq _ _ _ _ _ _ _ _ _ _ ((ComplexShape.embeddingUpIntLE N).f (p + q)) j
+    (by simp; lia) (by simp [ComplexShape.r] at h ⊢; lia)]
+  simp only [curriedTensor_map_app, Category.assoc]
+  rw [ιTensorObj_ιTensorObj_associator_hom_f_assoc _ _ _ _ _ _ _
+    ((ComplexShape.embeddingUpIntLE 0).f (q + r)) _ _ (by simp; lia) _
+    (by simp [ComplexShape.r] at h ⊢; lia)]
+  simp only [ι_mapBifunctorMap_assoc, HomologicalComplex.id_f, curriedTensor_map_app,
+    curriedTensor_obj_map, curriedTensor_obj_obj, MonoidalCategory.whiskerLeft_id,
+    MonoidalCategory.id_whiskerRight, Category.id_comp]
+  rw [← comp_whiskerRight_assoc, ιTensorObj_extendTensorObjExtendZeroIso_hom_f N K₁ K₂ rfl,
+    ιTensorObj_extendTensorObjExtendZeroIso_hom_f_assoc N _ K₃ hj, extendMap_f _ _ hj]
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc,
+    ιTensorObj_extendZeroTensorObjExtendIso_hom_f 0 K₂ K₃ rfl,
+    ιTensorObj_extendTensorObjExtendZeroIso_hom_f N K₁ _ hj]
+  have hs : (N * r).negOnePow * (N * q).negOnePow = (N * ↑(q + r)).negOnePow := by
+    rw [← Int.negOnePow_add, Nat.cast_add, mul_add, add_comm]
+  simp only [Units.smul_def, zsmul_whiskerRight, Preadditive.zsmul_comp,
+    Preadditive.comp_zsmul, smul_smul, ← Units.val_mul, hs, Category.assoc, Iso.inv_hom_id_assoc]
+  congr 1
+  simp only [whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
+  rw [← tensorHom_comp_whiskerRight_assoc, ← tensorHom_comp_whiskerLeft_assoc,
+    ← associator_naturality_assoc, ιTensorObj_ιTensorObj_associator_hom_f_assoc]
+
+end Associator
 
 end ChainComplex
 

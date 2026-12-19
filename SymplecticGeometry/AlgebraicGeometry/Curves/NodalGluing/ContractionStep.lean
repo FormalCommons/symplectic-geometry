@@ -44,6 +44,11 @@ graph admits one.
   exactly one component.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.wellFounded_contractionStep`: there is no infinite
   sequence of steps through curves with finitely many components.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_forall_not`: from
+  a curve with finitely many components, iterated steps reach a curve that admits no step. The
+  proof adapts Tau Ceti's
+  `TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_forall_not`, by well-founded
+  induction along `wellFounded_contractionStep` in place of induction on the number of vertices.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_stabilizationStep_iso`: a step
   gives a `TauCeti.DualGraph.StabilizationStep` of the dual graph, labelled by the genera of the
   components, to a graph isomorphic to the dual graph of the contracted curve. The graph is Tau
@@ -211,6 +216,25 @@ theorem wellFounded_contractionStep :
   Subrelation.wf (fun {_ _} h ↦ haveI := h.2; h.1.natCard_ι_lt)
     (InvImage.wf (fun C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R ↦ Nat.card C.ι)
       wellFounded_lt)
+
+/-- **Iterated contraction steps reach a curve admitting none.** From a curve with finitely many
+components, contraction steps can be run until a curve is reached that admits no contraction
+step. -/
+theorem exists_reflTransGen_contractionStep_forall_not
+    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) [Finite C.ι] :
+    ∃ C', Relation.ReflTransGen ContractionStep C C' ∧ ∀ C'', ¬ ContractionStep C' C'' := by
+  -- The finiteness of the components goes into the motive: the induction runs along steps out of
+  -- curves with finitely many components.
+  revert ‹Finite C.ι›
+  induction C using wellFounded_contractionStep.induction with
+  | _ C ih =>
+    intro hC
+    by_cases hs : ∃ C', ContractionStep C C'
+    · obtain ⟨C', h⟩ := hs
+      have := h.finite_ι
+      obtain ⟨D, hD, hDs⟩ := ih C' ⟨h, hC⟩
+      exact ⟨D, .head h hD, hDs⟩
+    · exact ⟨C, .refl, fun C' h ↦ hs ⟨C', h⟩⟩
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
