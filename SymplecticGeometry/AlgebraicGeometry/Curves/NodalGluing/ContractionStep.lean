@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.Data.Sigma.Basic
@@ -361,17 +362,15 @@ variable {C C' : AuxiliaryMarkedCurve I n N R} {R'}
 /-- **An arrow of curves after forgetting the auxiliary marks.** An arrow `C ⟶ C'` of the groupoid
 `unorderedAuxiliaryIsomorphismGroupoid` fixes the distinguished marks, so its isomorphism of nodal
 curves is an arrow between the curves with the auxiliary marks forgotten. -/
-def forgetAuxiliaryHom (e : C ⟶ C') : C.forgetAuxiliary R' ⟶ C'.forgetAuxiliary R' where
-  toIso := e.toIso
-  perm := Equiv.refl R'
-  apply_inl' a := by simp [Marking.point_reindex, e.apply_inl a]
-  apply_inr' j := isEmptyElim j
+def forgetAuxiliaryHom (e : C ⟶ C') : C.forgetAuxiliary R' ⟶ C'.forgetAuxiliary R' :=
+  AuxiliaryIso.forgetAuxiliary (m₁ := C.marking) (m₁' := C'.marking) e
+    (fun _ ↦ by simp [Marking.point_reindex]) (fun _ ↦ by simp [Marking.point_reindex])
 
 /-- The arrow after forgetting the auxiliary marks has the same isomorphism of nodal curves. -/
 @[simp]
 theorem toIso_forgetAuxiliaryHom (e : C ⟶ C') :
     (forgetAuxiliaryHom (R' := R') e).toIso = e.toIso :=
-  (rfl)
+  AuxiliaryIso.toIso_forgetAuxiliary ..
 
 /-- The arrow after forgetting the auxiliary marks acts on the normalization as the arrow does. -/
 -- The arrows `C ⟶ C'` have no coercion to functions of their own, so the statement names the type
@@ -385,7 +384,7 @@ theorem forgetAuxiliaryHom_apply (e : C ⟶ C') (x : Σ i, C.X i) :
         (C'.marking.reindex ((Function.Embedding.refl N).sumMap (.ofIsEmpty (α := R')))))
         (forgetAuxiliaryHom e) x =
       DFunLike.coe (F := AuxiliaryIso I n C.marking C'.marking) e x :=
-  (rfl)
+  congrFun (AuxiliaryIso.coe_forgetAuxiliary ..) x
 
 example (e : C ⟶ C') (x : Σ i, C.X i) :
     DFunLike.coe (F := AuxiliaryIso I n (C.forgetAuxiliary R').marking
@@ -397,7 +396,7 @@ example (e : C ⟶ C') (x : Σ i, C.X i) :
 @[simp]
 theorem perm_forgetAuxiliaryHom (e : C ⟶ C') :
     (forgetAuxiliaryHom (R' := R') e).perm = Equiv.refl R' :=
-  (rfl)
+  AuxiliaryIso.perm_forgetAuxiliary ..
 
 end Forget
 
