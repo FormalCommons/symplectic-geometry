@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DiamondBridgeBridge.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.StableRange
 
 /-!
@@ -307,8 +308,7 @@ private theorem exists_contractionStep_contractBridge_iso_of_eq
     all_goals cases b
   all_goals
     try intro l
-    simp [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent, adjacentBridgeFlagPoints,
-      Marking.sigmaMap_point_contractBridge]
+    simp [adjacentBridgeFlagPoints, Marking.sigmaMap_point_contractBridge]
 
 /-- **Two adjacent bridges can be contracted in either order.** Let `v₁ ≠ v₂` be bridges of genus
 zero of `C`, carrying no mark, such that one attaching point of `v₁` lies on `v₂` and the other

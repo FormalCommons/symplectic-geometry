@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 
 /-!
 # Contracting a tail and a bridge apart from it, in either order
@@ -204,7 +205,7 @@ theorem exists_iso_contractTail_contractBridge_of_ne
         Subtype.ext (by rw [Marking.point_contractBridge]; exact hl)
       rw [contractTail_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl,
         Marking.point_contractTail_of_fst_eq _ _ _ hl', sigmaMap_attachPoint, sigmaMap_attachPoint,
-        flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+        sigmaMap_flagPoint_contractBridge_some]
     · have hl' : ((C.marking.contractBridge hbridge hp hm₂).point l).1 ≠ ⟨v₁, hne⟩ :=
         fun h ↦ hl (by simpa [Marking.point_contractBridge] using congrArg Subtype.val h)
       rw [contractTail_marking, Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl,

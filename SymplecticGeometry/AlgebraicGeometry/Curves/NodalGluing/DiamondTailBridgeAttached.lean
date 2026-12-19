@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 
 /-!
 # The diamond of contraction steps: a tail attached to a bridge

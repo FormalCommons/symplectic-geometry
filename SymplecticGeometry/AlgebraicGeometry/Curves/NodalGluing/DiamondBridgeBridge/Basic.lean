@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 
 /-!
 # Contracting two bridges that are not adjacent, in either order
@@ -244,7 +245,7 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
   on_goal 1 => rintro ⟨_ | ⟨_ | f, hf⟩, b⟩ <;> refine ⟨b, ?_⟩
   all_goals
     try intro l
-    simp only [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent,
+    simp only [sigmaMap_flagPoint_contractBridge_some,
       flagPoint_contractBridge_none,
       sigmaMap_bridgeAttachPoint, contractBridgeContractBridgeFlagEquiv_none,
       contractBridgeContractBridgeFlagEquiv_some_none,

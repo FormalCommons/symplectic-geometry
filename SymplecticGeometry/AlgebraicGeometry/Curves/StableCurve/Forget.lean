@@ -386,10 +386,7 @@ theorem flagPointToward_contractBridge {u w : (C.contractBridge hbridge hp hm).V
       (congrArg Sigma.snd (sigmaMap_bridgeAttachPoint hbridge hp _))
   · -- A branch of an old node, with the same flag point in `C`.
     have he' := (crosses_serreGraph_contractBridge_some_iff C.isTree.isAcyclic).1 he
-    have hflag : Sigma.map Subtype.val (fun _ ↦ id)
-        (flagPoint (C.data.contractBridge hbridge hp) (some f, c)) =
-          flagPoint C.data (f.val, c) := by
-      rw [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+    have hflag := sigmaMap_flagPoint_contractBridge_some hbridge hp f c
     rw [flagPointToward_eq_flagPoint hu he, flagPointToward_eq_flagPoint (e := (f.val, c))
       ((congrArg Sigma.fst hflag).symm.trans (congrArg Subtype.val hu)) he']
     exact congrArg Sigma.snd hflag
