@@ -39,8 +39,8 @@ is the inclusion of the group into the matrices, whose differential at `1` is
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 20
-  (fundamental vector fields of a Lie group action).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 20 (fundamental vector fields of a Lie group action).
 -/
 
 public section

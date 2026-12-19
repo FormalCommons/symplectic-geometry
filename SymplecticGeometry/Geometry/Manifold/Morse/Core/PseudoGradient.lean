@@ -40,7 +40,7 @@ inside `U`. Then `dg(X) = χ · dg(X₀)`, which is `≤ 0` since
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014],
   Proposition 2.2.3 and its proof.
 -/
 

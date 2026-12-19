@@ -235,6 +235,14 @@ theorem simplex_eq_map (n : ℕ) :
       realizationTopHomeomorphStdSimplex :=
   (rfl)
 
+/-- The vertex type of `OrderedTriangulation.simplex n` is `Fin (n + 1)`. As a `dsimp` lemma, it
+lets `simp` match statements over the vertex type of `simplex n` with statements over
+`Fin (n + 1)`. -/
+@[simp]
+theorem simplex_ι (n : ℕ) : (simplex n).ι = Fin (n + 1) :=
+  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
+  rfl
+
 /-- The barycentric coordinates of a point of the standard simplex, for the triangulation
 `simplex n`, are its weights. -/
 @[simp]

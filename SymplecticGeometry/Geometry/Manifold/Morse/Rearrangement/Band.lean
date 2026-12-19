@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Shift
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.RegularLevel
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import TauCeti.Data.Set.Card

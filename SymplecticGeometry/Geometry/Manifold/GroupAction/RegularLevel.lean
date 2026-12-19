@@ -74,8 +74,8 @@ topological and a smooth embedding (`FreeRegularLevel.isEmbedding_val`,
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §5.1
   (the circle bundle of a regular level of a free circle action, in minimal coupling).
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Corollary 5.14 (regular level sets) and Theorem 21.10 (the quotient manifold
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Corollary 5.14 (regular level sets) and Theorem 21.10 (the quotient manifold
   theorem).
 -/
 
