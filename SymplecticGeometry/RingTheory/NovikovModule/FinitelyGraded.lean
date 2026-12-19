@@ -92,22 +92,26 @@ theorem mem_map_subtype_novikovCompletion_iff {c : T → R} :
       (ha (-C)).subset fun t ht => ⟨ht.1, lt_neg.1 (by simpa only [Pi.neg_apply] using ht.2)⟩
     exact ⟨⟨c, hc⟩, mem_novikovCompletion_iff.2 hgr, rfl⟩
 
-namespace novikovCompletion
-
 /-- Each homogeneous piece lies in the Novikov completion. -/
-theorem gradeBy_le (k : ℤ) : NovikovModule.gradeBy R (-a) gr k ≤ novikovCompletion R gr a :=
+@[simp]
+theorem gradeBy_le_novikovCompletion (k : ℤ) :
+    NovikovModule.gradeBy R (-a) gr k ≤ novikovCompletion R gr a :=
   le_iSup (fun k => NovikovModule.gradeBy R (-a) gr k) k
 
 /-- The homogeneous components of an element of `NovikovModule R (-a)` lie in the Novikov
 completion. -/
-theorem homogeneousComponent_mem (k : ℤ) (x : NovikovModule R (-a)) :
+@[simp]
+theorem homogeneousComponent_mem_novikovCompletion (k : ℤ) (x : NovikovModule R (-a)) :
     NovikovModule.homogeneousComponent R (-a) gr k x ∈ novikovCompletion R gr a :=
-  gradeBy_le k (NovikovModule.homogeneousComponent_mem_gradeBy gr k x)
+  gradeBy_le_novikovCompletion k (NovikovModule.homogeneousComponent_mem_gradeBy gr k x)
 
 /-- A point mass at a generator lies in the Novikov completion. -/
-theorem single_mem [DecidableEq T] (t : T) (r : R) :
+@[simp]
+theorem single_mem_novikovCompletion [DecidableEq T] (t : T) (r : R) :
     (NovikovModule.single t r : NovikovModule R (-a)) ∈ novikovCompletion R gr a :=
-  gradeBy_le (gr t) (NovikovModule.single_mem_gradeBy gr t r)
+  gradeBy_le_novikovCompletion (gr t) (NovikovModule.single_mem_gradeBy gr t r)
+
+namespace novikovCompletion
 
 /-- Every element of the Novikov completion is the sum of its homogeneous components over the
 finitely many degrees in which it has nonzero coefficients. -/
