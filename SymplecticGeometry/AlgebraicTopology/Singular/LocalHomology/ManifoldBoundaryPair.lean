@@ -62,9 +62,10 @@ at `p`. The homology of `(X, X ∖ K)` vanishes, the connecting morphism of the 
 `TauCeti.IsCollar.isIso_singularHomologyδ_collarSegmentTriple` and
 `TauCeti.IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap`, proved in
 `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/Triple.lean` for any
-Hausdorff space and a collar of a subset `D ⊆ B` open in `B`; the last of them also gives the
-collar suspension isomorphism `TauCeti.IsCollar.localHomologyCollarSuspensionIso` for a given
-local collar, natural in the coefficients. They adapt the steps of Tau Ceti's collar suspension
+Hausdorff space and a collar of a subset `D ⊆ B`, the third for `D` a neighbourhood of the base
+point in `B`. The third also gives the collar suspension isomorphism
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` for a given local collar, natural in the
+coefficients. They adapt the steps of Tau Ceti's collar suspension
 `TauCeti.IsCollar.localHomologySuccIso` for a global collar. This is
 the boundary step in Pardon's proof of Proposition 6.2.3 [Pardon2016]. The Hausdorff hypothesis
 is needed: in the half-line with a doubled origin, the homology of `(X, X ∖ K)` does not vanish

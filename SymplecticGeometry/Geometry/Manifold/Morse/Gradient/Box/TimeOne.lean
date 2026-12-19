@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -52,6 +53,9 @@ positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
   map in the box chart satisfies the hypotheses of the `C¹` λ-lemma.
 * `SymplecticGeometry.exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm`: the
   λ-lemma for the time-one map in the box chart.
+* `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_one_comp_symm`: the time-one map
+  in the box chart satisfies the box estimates of the λ-lemma in Lipschitz form
+  (`ContDiffAt.exists_box_estimates`), with constants chosen from a slope bound.
 
 ## References
 
@@ -224,6 +228,66 @@ theorem exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm
   refine ⟨F, hF, fun σ ↦ ?_⟩
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   exact hFc.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn hFd hFs hFu hS hT σ
+
+/-- **The box estimates of the λ-lemma for the time-one map of the negative gradient flow in the
+box chart.** With the hypotheses and notation of
+`exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, let `F : Eₛ × Eᵤ → Eₛ × Eᵤ` be
+the time-one map read on the range `Eₛ` and the kernel `Eᵤ` of `P`, with the norm of the metric
+at `c`, and `T` the restriction of `exp A` to `Eᵤ`. For every slope bound `σ` there are constants
+`k < 1 < m`, `ε` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`,
+such that on every box of radius `0 < r ≤ r₀`, `F` keeps both axes and satisfies the estimates
+of `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound
+`L`. -/
+theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c))
+    {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        P z = 0)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
+      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
+      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
+        (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
+          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+        ∃ T : Eᵤ ≃L[ℝ] Eᵤ,
+          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) = exp A (y : TangentSpace 𝓘(ℝ, E) c)) ∧
+          ∀ σ : ℝ≥0, ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧
+            m + ε * (1 + L) ≤ ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
+            ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) ∧
+              (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) ∧
+              (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+                ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+                  ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖) ∧
+              (∀ η : ℝ≥0, 0 < η → ∃ δ > 0,
+                ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+                  ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
+                    ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖) ∧
+              (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+                ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+                  ‖(F p).2 - (F q).2 - T (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖)) := by
+  intro Eₛ Eᵤ hEₛ hEᵤ
+  obtain ⟨F, hF, hFc, S, T, -, hTA, hFd, hFs, hFu, hS, hT⟩ :=
+    exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf hn hfn hc hind hA hP hAP hα
+      hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact ⟨F, hF, T, hTA, hFc.exists_box_estimates hFd hFs hFu hS hT⟩
 
 end SymplecticGeometry
 
