@@ -24,7 +24,9 @@ index, with the index moved by `e.vertexEquiv`.
 
 An isomorphism also gives an isomorphism of Serre graphs, `e.toSerreGraphIso`, by the component
 map on the vertices and the branch map on the darts. This extends Tau Ceti's
-`TauCeti.NodalGluing.Aut.toSerreGraphAut` from automorphisms to isomorphisms between two curves.
+`TauCeti.NodalGluing.Aut.toSerreGraphAut` from automorphisms to isomorphisms between two curves:
+it takes identities, inverses and composites to the same, and on an automorphism it is
+`toSerreGraphAut` (`TauCeti.NodalGluing.Aut.toSerreGraphAut_apply`).
 
 ## Main definitions
 
@@ -42,7 +44,7 @@ public noncomputable section
 
 open scoped Manifold ContDiff
 
-namespace TauCeti.NodalGluing.Iso
+namespace TauCeti.NodalGluing
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
@@ -50,7 +52,11 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
   [∀ i, ConnectedSpace (X i)]
   {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
   [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
-  {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+  {ι'' Flag'' : Type*} {X'' : ι'' → Type*} [∀ i, TopologicalSpace (X'' i)]
+  [∀ i, ChartedSpace H (X'' i)] [∀ i, ConnectedSpace (X'' i)]
+  {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'} {d'' : FlagPairData ι'' Flag'' X''}
+
+namespace Iso
 
 /-! ### The restriction to a component -/
 
@@ -84,6 +90,14 @@ theorem mk_componentDiffeomorph_apply (e : Iso I n d d') (i : ι) (x : X i) :
   congrArg Subtype.val
     ((Equiv.sigmaSubtype (e.vertexEquiv i)).symm_apply_apply ⟨e ⟨i, x⟩, e.fst_apply _⟩)
 
+/-- The inverse of the restriction of an isomorphism to the component `i`, followed by the
+inclusion of the component `i`, is the inverse isomorphism on the component `e.vertexEquiv i`. -/
+@[simp]
+theorem mk_componentDiffeomorph_symm_apply (e : Iso I n d d') (i : ι)
+    (y : X' (e.vertexEquiv i)) :
+    (⟨i, (e.componentDiffeomorph i).symm y⟩ : Σ j, X j) = e.symm ⟨e.vertexEquiv i, y⟩ :=
+  (e.symm_apply_eq.2 (by rw [← mk_componentDiffeomorph_apply, Diffeomorph.apply_symm_apply])).symm
+
 /-! ### The isomorphism of Serre graphs -/
 
 /-- **An isomorphism of nodal curves induces an isomorphism of Serre graphs**, by the component
@@ -96,15 +110,33 @@ def toSerreGraphIso (e : Iso I n d d') : (serreGraph d).Iso (serreGraph d') wher
 
 /-- The isomorphism of Serre graphs acts on the vertices by the component map. -/
 @[simp]
-theorem toSerreGraphIso_equivV_apply (e : Iso I n d d') (i : (serreGraph d).V) :
-    e.toSerreGraphIso.equivV i = e.vertexEquiv i :=
+theorem toSerreGraphIso_equivV (e : Iso I n d d') : e.toSerreGraphIso.equivV = e.vertexEquiv :=
   (rfl)
 
 /-- The isomorphism of Serre graphs acts on the darts by the branch map. -/
 @[simp]
-theorem toSerreGraphIso_equivE_apply (e : Iso I n d d') (p : (serreGraph d).E) :
-    e.toSerreGraphIso.equivE p = e.branchEquiv p :=
+theorem toSerreGraphIso_equivE (e : Iso I n d d') : e.toSerreGraphIso.equivE = e.branchEquiv :=
   (rfl)
+
+/-- The identity of a curve induces the identity of its Serre graph. -/
+@[simp]
+theorem toSerreGraphIso_refl : (Iso.refl I n d).toSerreGraphIso = SerreGraph.Iso.refl _ :=
+  SerreGraph.Iso.ext (fun i ↦ congrArg (· i) (vertexEquiv_refl (I := I) (n := n) (d := d)))
+    fun p ↦ congrArg (· p) (branchEquiv_refl (I := I) (n := n) (d := d))
+
+/-- The inverse of an isomorphism induces the inverse isomorphism of Serre graphs. -/
+@[simp]
+theorem toSerreGraphIso_symm (e : Iso I n d d') :
+    e.symm.toSerreGraphIso = e.toSerreGraphIso.symm :=
+  SerreGraph.Iso.ext (fun i ↦ congrArg (· i) e.vertexEquiv_symm)
+    fun p ↦ congrArg (· p) e.branchEquiv_symm
+
+/-- A composite of isomorphisms induces the composite of the isomorphisms of Serre graphs. -/
+@[simp]
+theorem toSerreGraphIso_trans (e : Iso I n d d') (e' : Iso I n d' d'') :
+    (e.trans e').toSerreGraphIso = e.toSerreGraphIso.trans e'.toSerreGraphIso :=
+  SerreGraph.Iso.ext (fun i ↦ congrArg (· i) (vertexEquiv_trans e e'))
+    fun p ↦ congrArg (· p) (branchEquiv_trans e e')
 
 /-- **An isomorphism preserves crossings in the Serre graphs.** The image of a branch `p` is crossed
 from the image of `a` to the image of `b` exactly when `p` is crossed from `a` to `b`. -/
@@ -113,6 +145,16 @@ theorem crosses_branchEquiv_iff (e : Iso I n d d') {a b : ι} {p : Flag × Bool}
       (serreGraph d).Crosses a b p :=
   e.toSerreGraphIso.crosses_equivV_iff
 
-end TauCeti.NodalGluing.Iso
+end Iso
+
+/-- The action of an automorphism of a curve on its Serre graph is the isomorphism of Serre graphs
+that the automorphism induces. -/
+@[simp]
+theorem Aut.toSerreGraphAut_apply (e : Aut I n d) :
+    Aut.toSerreGraphAut I n d e = e.toSerreGraphIso :=
+  SerreGraph.Iso.ext (fun i ↦ congrArg (· i) (Aut.toSerreGraphAut_equivV e))
+    fun p ↦ congrArg (· p) (Aut.toSerreGraphAut_equivE e)
+
+end TauCeti.NodalGluing
 
 end

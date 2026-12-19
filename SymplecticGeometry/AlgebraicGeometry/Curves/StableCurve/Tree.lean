@@ -565,9 +565,9 @@ theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
     rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
   obtain ⟨b, hb, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = v ∧
       (serreGraph C.data).Crosses v (C.marking.point i).1 b := exists_crosses_of_fst_ne hi
-  have hb' : (serreGraph C'.data).src (e.toIso.branchEquiv b) = e.toIso.vertexEquiv v :=
-    (serreGraph_src _).trans ((e.toIso.fst_flagPoint_branchEquiv b).trans
-      (congrArg e.toIso.vertexEquiv ((serreGraph_src b).symm.trans hb)))
+  have hb' : (serreGraph C'.data).src (e.toIso.branchEquiv b) = e.toIso.vertexEquiv v := by
+    have h := e.toIso.toSerreGraphIso.map_src b
+    rwa [NodalGluing.Iso.toSerreGraphIso_equivE, NodalGluing.Iso.toSerreGraphIso_equivV, hb] at h
   have hc' : (serreGraph C'.data).Crosses (e.toIso.vertexEquiv v) (C'.marking.point i).1
       (e.toIso.branchEquiv b) := by
     rw [hmark, NodalGluing.Iso.fst_apply]
