@@ -5,16 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import TauCeti.Geometry.Manifold.Flow.Parametric
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric
-import TauCeti.Geometry.Manifold.Flow.Complete
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The flow of a finite-dimensional family of perturbations of a vector field
