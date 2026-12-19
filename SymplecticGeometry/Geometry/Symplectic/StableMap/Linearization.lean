@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -1387,13 +1388,8 @@ theorem IsRegularAt.sum_comp_proj {d : NodalGluing.FlagPairData ι Flag C} {κ :
     {e₀ : F k} (h : IsRegularAt d (η k) u₀ e₀) :
     IsRegularAt d (∑ l, (η l).comp (.proj l)) u₀ (Pi.single k e₀) := by
   have hη : (∑ l, (η l).comp (.proj l)).comp (.single ℝ F k) = η k := by
-    have hne (l : κ) (hl : l ≠ k) : (ContinuousLinearMap.proj l).comp (.single ℝ F k) = 0 := by
-      ext1 e; simp [Pi.single_eq_of_ne hl]
-    have hk : (ContinuousLinearMap.proj k).comp (.single ℝ F k) = .id ℝ (F k) := by
-      ext1 e; simp
-    rw [Perturbation.sum_comp, Finset.sum_eq_single k
-      (fun l _ hl ↦ by rw [Perturbation.comp_comp, hne l hl, Perturbation.comp_zero])
-      (by simp), Perturbation.comp_comp, hk, Perturbation.comp_id]
+    rw [Perturbation.sum_comp, Finset.sum_eq_single k (fun l _ hl ↦ by simp [hl]) (by simp)]
+    simp
   rw [← hη] at h
   exact h.of_comp
 
