@@ -15,6 +15,7 @@ public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.AlgebraicTopology.FundamentalGroupoid.Basic
 import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
@@ -115,6 +116,16 @@ isomorphism, natural in `M`.
   pulling flat sections back from `f '' V` to `V` is bijective.
 * `TauCeti.LocalCoefficientSystem.mem_flatSubmodule_constantFunctor_iff`: flat sections of a
   constant system are the functions that are constant along paths.
+
+## Implementation notes
+
+The lemmas that give the values of flat sections of a pulled-back system, such as
+`flatSubmodulePullback_apply`, are `@[simp↓]`: `simp` tries them before it visits the subterms of
+their left-hand sides. Their left-hand sides mention the fibres `((pullback f).obj L).obj x` in
+their types, and Tau Ceti's `pullback_obj_obj` rewrites these to `L.obj ((map f).obj x)` only where
+they are not instance arguments, so that an ordinary `@[simp]` lemma no longer matches once `simp`
+has visited the subterms. After the rewrite, `FundamentalGroupoid.map_obj` brings the fibre types
+of the two sides to the same form, and `simp` can close the goal.
 
 ## References
 
@@ -413,9 +424,9 @@ theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
   (rfl)
 
 /-- The inverse of `constHomEquivFlatSubmodule`, evaluated at a point `x` and at `m`: the value
-at `x` of the flat section `f m`. This is not a `simp` lemma: `simp` first rewrites the source
-and target of the component, here `((constantFunctor _).obj M).obj x` and the fibre of the
-pullback, and no longer finds this left-hand side. -/
+at `x` of the flat section `f m`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem constHomEquivFlatSubmodule_symm_apply_app (f : M →ₗ[k] L.flatSubmodule U)
     (x : FundamentalGroupoid (TopCat.of U)) (m : M) :
     ((L.constHomEquivFlatSubmodule U M).symm f).app x m = (f m).val x.as :=
@@ -608,9 +619,9 @@ def flatSubmodulePullback (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo 
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The value of a pulled-back flat section at `x` is the value of the section at `f x`. This is not
-a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its left-hand
-side, by `pullback_obj_obj`, and then no longer matches it. -/
+/-- The value of a pulled-back flat section at `x` is the value of the section at `f x`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSubmodulePullback_apply (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U)
     (s : L.flatSubmodule U) (x : V) :
     (flatSubmodulePullback f h s).val x = s.val ⟨f x, h x.property⟩ :=
@@ -653,17 +664,18 @@ def flatSubmodulePullbackEquiv {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
     L.flatSubmodule (f '' V) ≃ₗ[k] ((pullback f).obj L).flatSubmodule V :=
   LinearEquiv.ofBijective _ (bijective_flatSubmodulePullback hf V)
 
-/-- The value of `flatSubmodulePullbackEquiv hf V s` at `x` is the value of `s` at `f x`. This is
-not a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its
-left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+/-- The value of `flatSubmodulePullbackEquiv hf V s` at `x` is the value of `s` at `f x`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSubmodulePullbackEquiv_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
     (s : L.flatSubmodule (f '' V)) (x : V) :
     (flatSubmodulePullbackEquiv hf V s).val x = s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
   (rfl)
 
 /-- The inverse of `flatSubmodulePullbackEquiv hf V` takes a flat section `t` of the pullback
-over `V` to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp`
-lemma, for the same reason as `flatSubmodulePullbackEquiv_apply`. -/
+over `V` to the flat section over `f '' V` whose value at `f x` is `t x`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
     (t : ((pullback f).obj L).flatSubmodule V) (x : V) :
     ((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
@@ -687,9 +699,9 @@ def flatSectionsPullbackMap (f : X ⟶ Y) :
         (flatSubmodulePullback f.hom (fun _ hx ↦ hx : Set.MapsTo f.hom (f ⁻¹' U.unop) U.unop))
       naturality _ _ _ := rfl }
 
-/-- The comparison morphism sends a flat section `s` over `U` to `x ↦ s (f x)` over `f ⁻¹' U`. This
-is not a `simp` lemma: `simp` rewrites the fibres of the pullback that appear in the types of its
-left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+/-- The comparison morphism sends a flat section `s` over `U` to `x ↦ s (f x)` over `f ⁻¹' U`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSectionsPullbackMap_hom_app_apply_coe (f : X ⟶ Y) (U : (Opens Y)ᵒᵖ)
     (s : L.flatSubmodule (U.unop : Set Y)) (x : f ⁻¹' U.unop) :
     ((L.flatSectionsPullbackMap f).hom.app U s).val x = s.val ⟨f x, x.property⟩ :=
@@ -706,8 +718,9 @@ def flatSectionsPullbackIso {f : X ⟶ Y} (hf : IsOpenEmbedding f) :
     fun _ ↦ rfl
 
 /-- The isomorphism `flatSectionsPullbackIso` sends a flat section `s` over `f '' V` to
-`x ↦ s (f x)` over `V`. This is not a `simp` lemma: `simp` rewrites the fibres of the pullback that
-appear in the types of its left-hand side, by `pullback_obj_obj`, and then no longer matches it. -/
+`x ↦ s (f x)` over `V`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSectionsPullbackIso_hom_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
     (V : (Opens X)ᵒᵖ) (s : L.flatSubmodule (f '' V.unop)) (x : V.unop) :
     ((L.flatSectionsPullbackIso hf).hom.app V s).val x =
@@ -715,8 +728,9 @@ theorem flatSectionsPullbackIso_hom_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbe
   (rfl)
 
 /-- The inverse of `flatSectionsPullbackIso` takes a flat section `t` of the pullback over `V`
-to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp` lemma, for
-the same reason as `flatSectionsPullbackIso_hom_app_apply_coe`. -/
+to the flat section over `f '' V` whose value at `f x` is `t x`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
     (V : (Opens X)ᵒᵖ) (t : ((pullback f.hom).obj L).flatSubmodule V.unop) (x : V.unop) :
     ((L.flatSectionsPullbackIso hf).inv.app V t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
