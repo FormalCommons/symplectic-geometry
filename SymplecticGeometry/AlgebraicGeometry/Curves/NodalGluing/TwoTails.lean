@@ -109,8 +109,7 @@ carrying at most one mark, and `v₁ ≠ v₂` is another such tail whose flag p
 different node, then `v₂` is still a tail carrying at most one mark after `v₁` is contracted. -/
 theorem IsContractibleTail.contractTail {v₁ v₂ : ι} (hv₂ : m.IsContractibleTail v₂)
     (hv₁ : m.IsContractibleTail v₁) (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1) :
-    (m.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).IsContractibleTail
-      ⟨v₂, hne.symm⟩ where
+    (m.contractTailOf hv₁).IsContractibleTail ⟨v₂, hne.symm⟩ where
   exists_flagPoint_fst_eq_iff := ⟨_, fst_flagPoint_deleteComponent_eq_iff_of_tail
     hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff hne hp⟩
   subsingleton_marks := by
@@ -139,7 +138,7 @@ they are. -/
 private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ ≠ v₂)
     (hp : hv₁.flag.1 ≠ hv₂.flag.1) (l : N ⊕ R) :
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-      (((C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).contractTail
+      (((C.contractTailOf hv₁).contractTail
         (fst_flagPoint_deleteComponent_eq_iff_of_tail hv₁.flagPoint_fst_eq_iff
           hv₂.flagPoint_fst_eq_iff hne hp)
         (hv₂.contractTail hv₁ hne hp).subsingleton_marks).marking.point l)) =
@@ -149,8 +148,7 @@ private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ �
   have hatt := (fst_ne_fst_iff_of_tail_of_tail hv₁.flagPoint_fst_eq_iff
     hv₂.flagPoint_fst_eq_iff hne).mp hp
   by_cases h₁ : (C.marking.point l).1 = v₁
-  · have h₁' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
-        l).1 ≠ ⟨v₂, hne.symm⟩ := by
+  · have h₁' : ((C.marking.contractTailOf hv₁).point l).1 ≠ ⟨v₂, hne.symm⟩ := by
       rw [Marking.point_contractTail_of_fst_eq _ _ _ h₁, fst_attachPoint, Ne, Subtype.mk.injEq]
       exact hatt
     rw [Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ h₁',
@@ -159,15 +157,13 @@ private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ �
   · have h₁' := Marking.sigmaMap_point_contractTail_of_fst_ne hv₁.flagPoint_fst_eq_iff C.marking
       hv₁.subsingleton_marks h₁
     by_cases h₂ : (C.marking.point l).1 = v₂
-    · have h₂' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
-          l).1 = ⟨v₂, hne.symm⟩ := by
+    · have h₂' : ((C.marking.contractTailOf hv₁).point l).1 = ⟨v₂, hne.symm⟩ := by
         rw [Marking.fst_point_contractTail_eq_iff hv₁ hne.symm hatt]
         exact h₂
       rw [Marking.point_contractTail_of_fst_eq _ _ _ h₂', sigmaMap_attachPoint,
         sigmaMap_flagPoint_deleteComponent]
       simp [h₂, hne.symm]
-    · have h₂' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
-          l).1 ≠ ⟨v₂, hne.symm⟩ := by
+    · have h₂' : ((C.marking.contractTailOf hv₁).point l).1 ≠ ⟨v₂, hne.symm⟩ := by
         rw [Ne, Marking.fst_point_contractTail_eq_iff hv₁ hne.symm hatt]
         exact h₂
       rw [Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ h₂', h₁']
@@ -183,8 +179,8 @@ the identity on the normalization of the components left over, with no permutati
 auxiliary labels; the statement keeps none of this. -/
 theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1)
     (hg₁ : surfaceGenus (C.X v₁) = 0) (hg₂ : surfaceGenus (C.X v₂) = 0) :
-    ∃ D₁ D₂, ContractionStep (C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks) D₁ ∧
-      ContractionStep (C.contractTail hv₂.flagPoint_fst_eq_iff hv₂.subsingleton_marks) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractTailOf hv₁) D₁ ∧
+      ContractionStep (C.contractTailOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have htail₂' := fst_flagPoint_deleteComponent_eq_iff_of_tail hv₁.flagPoint_fst_eq_iff
     hv₂.flagPoint_fst_eq_iff hne hp
@@ -206,12 +202,10 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : hv�
   -- The marks of the twice contracted curves, compared in the normalization of `C`.
   have hmark (l : N ⊕ R) :
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        ((C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks |>.contractTail htail₂'
-          hm₂').marking.point l) :
+        ((C.contractTailOf hv₁ |>.contractTail htail₂' hm₂').marking.point l) :
           Σ i : {i // i ≠ v₁}, C.X i) =
         Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-          ((C.contractTail hv₂.flagPoint_fst_eq_iff hv₂.subsingleton_marks |>.contractTail htail₁'
-            hm₁').marking.point l) :
+          ((C.contractTailOf hv₂ |>.contractTail htail₁' hm₁').marking.point l) :
             Σ i : {i // i ≠ v₂}, C.X i) := by
     have h₁ := C.sigmaMap_sigmaMap_point_contractTail_contractTail hv₁ hv₂ hne hp l
     have h₂ := C.sigmaMap_sigmaMap_point_contractTail_contractTail hv₂ hv₁ hne.symm hp.symm l
