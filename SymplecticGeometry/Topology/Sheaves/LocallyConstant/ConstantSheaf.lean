@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Sites.ConstantSheaf
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Trivialization
 import Mathlib.Topology.Sheaves.LocallySurjective
+import TauCeti.CategoryTheory.Sites.ConstantSheaf
 import TauCeti.CategoryTheory.Sites.LocallyBijective
 
 /-!
@@ -52,6 +53,9 @@ sheafification of presheaves of modules on `X`.
   the comparison sends the class of `m` to the constant function `m` on `U`.
 * `TopCat.constantSheafIsoLocallyConstantModuleCat_inv_hom_app_objEquiv_const`: its inverse sends
   the constant function `m` on `U` to the class of `m`.
+* `TopCat.constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_unit_app`: on
+  global sections, the comparison sends the image of `m` under the unit of `constantSheafAdj` to
+  the constant function `m` on `X`.
 
 ## References
 
@@ -78,14 +82,10 @@ def constToLocallyConstantModuleCat :
       (locallyConstantModuleCatSheaf X k M).presheaf where
   app U := ModuleCat.ofHom (LocallyConstant.constₗ k) ≫
     (locallyConstantModuleCatSheafObjEquiv X k M U).toModuleIso.hom
-  naturality U V i := by
+  -- Restricting the constant function `m` gives the constant function `m`.
+  naturality _ _ i := by
     ext m
-    simp only [ConcreteCategory.comp_apply, Functor.const_obj_map, LinearEquiv.toModuleIso_hom,
-      ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap,
-      locallyConstantModuleCatSheaf_map_objEquiv]
-    -- Both sides are the section of the function with constant value `m` on `V`; `congr 1` closes
-    -- the goal by unfolding `LocallyConstant.constₗ` and `LocallyConstant.comap` on constants.
-    congr 1
+    exact (locallyConstantModuleCatSheaf_map_objEquiv i (LocallyConstant.const _ m)).symm
 
 variable {X k M} in
 /-- The component of `constToLocallyConstantModuleCat` over `U` sends `m` to the section given by
@@ -93,10 +93,8 @@ the constant function `m` on `U`. This is not a `simp` lemma: `simp` rewrites th
 `CategoryTheory.Functor.const_obj_obj`. -/
 theorem constToLocallyConstantModuleCat_app_apply (U : (Opens X)ᵒᵖ) (m : M) :
     (constToLocallyConstantModuleCat X k M).app U m =
-      locallyConstantModuleCatSheafObjEquiv X k M U (LocallyConstant.const U.unop m) := by
-  simp only [constToLocallyConstantModuleCat, ConcreteCategory.comp_apply,
-    LinearEquiv.toModuleIso_hom, ConcreteCategory.hom_ofHom]
-  exact congrArg _ (LocallyConstant.ext fun _ ↦ LocallyConstant.constₗ_apply_apply k m _)
+      locallyConstantModuleCatSheafObjEquiv X k M U (LocallyConstant.const U.unop m) :=
+  (rfl)
 
 /-- Constant sections that agree are locally equal: two constants that agree at a point of `U`
 are equal. -/
@@ -205,6 +203,18 @@ theorem constantSheafIsoLocallyConstantModuleCat_inv_hom_app_objEquiv_const
   rw [← constToLocallyConstantModuleCat_app_apply, ← ConcreteCategory.comp_apply,
     ← NatTrans.comp_app,
     constToLocallyConstantModuleCat_comp_constantSheafIsoLocallyConstantModuleCat_inv_hom]
+
+/-- On global sections, the comparison isomorphism sends the image of `m` under the unit of the
+adjunction `constantSheafAdj` to the constant function `m` on `X`. -/
+theorem constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_unit_app
+    (m : M) :
+    (constantSheafIsoLocallyConstantModuleCat X k M).hom.hom.app (op ⊤)
+        ((constantSheafAdj (Opens.grothendieckTopology X) (ModuleCat.{u} k)
+          isTerminalTop).unit.app (ModuleCat.of k M) m) =
+      locallyConstantModuleCatSheafObjEquiv X k M (op ⊤)
+        (LocallyConstant.const (⊤ : Opens X) m) := by
+  rw [constantSheafAdj_unit_app,
+    constantSheafIsoLocallyConstantModuleCat_hom_hom_app_toSheafify_app]
 
 namespace Sheaf
 
