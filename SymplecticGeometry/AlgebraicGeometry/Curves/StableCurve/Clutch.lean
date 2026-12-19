@@ -155,7 +155,7 @@ theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
   have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
       ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inl e.1), e.2) := by
     rw [fst_marking_point_clutch_inl]
-    exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree).2 hec
+    exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree.isAcyclic).2 hec
   rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
     flagPoint_clutch_some_inl]
   -- The two sides agree once `Sigma.map` is unfolded.
@@ -177,7 +177,7 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
   have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
       ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inr e.1), e.2) := by
     rw [fst_marking_point_clutch_inr]
-    exact (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree C₂.isTree).2 hec
+    exact (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree).2 hec
   rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
     flagPoint_clutch_some_inr]
   -- The two sides agree once `Sigma.map` is unfolded.

@@ -17,30 +17,31 @@ and composition lemmas and their compatibility with the coaugmentations and augm
 
 ## Main definitions
 
-* `SymplecticGeometry.cechSingularBicomplexCoefficientMap U η` and
-  `SymplecticGeometry.cechSingularTotalCoefficientMap U η`: for a morphism `η : L ⟶ K` of local
-  systems, the maps of double and total complexes that apply, on the factor of each tuple `a`, Tau
-  Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexCoefficientMap` of the restriction of `η`
-  to `openCoverTupleIntersection U a`. They are functorial in `η`, and the coaugmentation and the
-  augmentation are natural in `η`
+* `TauCeti.LocalCoefficientSystem.cechSingularBicomplexCoefficientMap U η` and
+  `TauCeti.LocalCoefficientSystem.cechSingularTotalCoefficientMap U η`: for a morphism `η : L ⟶ K`
+  of local systems, the maps of double and total complexes that apply, on the factor of each tuple
+  `a`, Tau Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexCoefficientMap` of the restriction
+  of `η` to `openCoverTupleIntersection U a`. They are functorial in `η`, and the coaugmentation and
+  the augmentation are natural in `η`
   (`cochainComplexCoefficientMap_comp_cechSingularCoaugmentation`,
   `cochainComplexCoefficientMap_comp_cechSingularAugmentation`), through Tau Ceti's
   `TauCeti.LocalCoefficientSystem.cochainComplexPullback_coefficient_naturality` on each factor.
-* `SymplecticGeometry.cechSingularBicomplexRefinement L U V r h` and
-  `SymplecticGeometry.cechSingularTotalRefinement L U V r h`: for a family `V : κ → Opens Y` and
-  `r : κ → ι` with `V j ≤ U (r j)`, the maps of double and total complexes from `U` to `V` that
-  restrict the factor of `r ∘ b` to the factor of `b`. They commute with the coaugmentations and
-  augmentations, are the identity for `r = id`, and compose along `r ∘ s`.
-* `SymplecticGeometry.cechSingularBicomplexPullback L U V f r h` and
-  `SymplecticGeometry.cechSingularTotalPullback L U V f r h`: for a continuous map `f : X ⟶ Y`, a
-  family `V : κ → Opens X` and `r : κ → ι` with `V j` in the preimage of `U (r j)`, the maps of
-  double and total complexes from `U` with values in `L` to `V` with values in the pullback of
-  `L` along `f`, that pull the factor of `r ∘ b` back to the factor of `b` along the restriction
-  of `f` (`TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback`). With Tau Ceti's
-  `TauCeti.LocalCoefficientSystem.cochainComplexPullback` on the cochains of `Y`, they commute
-  with the coaugmentations and augmentations. Along `𝟙 Y` they are the refinement maps followed by
-  the coefficient maps of `TauCeti.LocalCoefficientSystem.pullbackIdIso`, and along a composite
-  they compose up to the coefficient maps of `TauCeti.LocalCoefficientSystem.pullbackCompIso`.
+* `TauCeti.LocalCoefficientSystem.cechSingularBicomplexRefinement L U V r h` and
+  `TauCeti.LocalCoefficientSystem.cechSingularTotalRefinement L U V r h`: for a family
+  `V : κ → Opens Y` and `r : κ → ι` with `V j ≤ U (r j)`, the maps of double and total complexes
+  from `U` to `V` that restrict the factor of `r ∘ b` to the factor of `b`. They commute with the
+  coaugmentations and augmentations, are the identity for `r = id`, and compose along `r ∘ s`.
+* `TauCeti.LocalCoefficientSystem.cechSingularBicomplexPullback L U V f r h` and
+  `TauCeti.LocalCoefficientSystem.cechSingularTotalPullback L U V f r h`: for a continuous map
+  `f : X ⟶ Y`, a family `V : κ → Opens X` and `r : κ → ι` with `V j` in the preimage of `U (r j)`,
+  the maps of double and total complexes from `U` with values in `L` to `V` with values in the
+  pullback of `L` along `f`, that pull the factor of `r ∘ b` back to the factor of `b` along the
+  restriction of `f` (`TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback`). With Tau
+  Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexPullback` on the cochains of `Y`, they
+  commute with the coaugmentations and augmentations. Along `𝟙 Y` they are the refinement maps
+  followed by the coefficient maps of `TauCeti.LocalCoefficientSystem.pullbackIdIso`, and along a
+  composite they compose up to the coefficient maps of
+  `TauCeti.LocalCoefficientSystem.pullbackCompIso`.
 
 ## Implementation notes
 
@@ -99,9 +100,7 @@ lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Typ
 
 end TauCeti.TopCat
 
-namespace SymplecticGeometry
-
-open LocalCoefficientSystem
+namespace TauCeti.LocalCoefficientSystem
 
 variable {R : Type u} [Ring R] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} R Y)
 variable {ι : Type v} (U : ι → Opens Y)
@@ -535,4 +534,4 @@ lemma cechSingularTotalPullback_comp {T : TopCat.{v}} {τ : Type v} (W : τ → 
 
 end Pullback
 
-end SymplecticGeometry
+end TauCeti.LocalCoefficientSystem

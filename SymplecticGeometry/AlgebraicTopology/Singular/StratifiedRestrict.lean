@@ -173,6 +173,7 @@ def stratumPairRestrictPreimageIso (s : T) :
 
 /-- The map of ambient spaces of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the
 inclusion of `σ ⁻¹' T` into `M`, on the closed stratum of `s`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom =
       TopCat.ofHom
@@ -180,6 +181,9 @@ theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
           mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩, by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
+/-- The map of ambient spaces of the inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso`
+sends a point of the closed stratum of `s` in `M` to the same point of `σ ⁻¹' T`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv =
       TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
@@ -187,18 +191,16 @@ theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
         by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
-@[simp]
+/-- `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_hom_fst_apply (s : T)
     (x : (T.restrictPreimage σ ⁻¹' Iic s : Set (σ ⁻¹' T))) :
     (TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom x).val = x.val.val := by
-  rw [stratumPairRestrictPreimageIso_hom_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
-@[simp]
+/-- The inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_inv_fst_apply (s : T) (x : (σ ⁻¹' Iic (s : S) : Set M)) :
     ((TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv x).val).val = x.val := by
-  rw [stratumPairRestrictPreimageIso_inv_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 /-- The isomorphism of pairs of closed strata commutes with the inclusions of closed strata. -/
 @[reassoc (attr := simp)]
