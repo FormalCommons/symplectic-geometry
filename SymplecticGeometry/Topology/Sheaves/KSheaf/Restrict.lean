@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
-public import TauCeti.Topology.Category.TopCat.Opens
 public import TauCeti.Topology.Sets.Opens
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
@@ -166,27 +165,40 @@ variable {C : Type u} [Category.{v} C] [HasLimitsOfSize.{w, w} C] [HasColimitsOf
   [T2Space X] [LocallyCompactSpace X] (U : Opens X)
 
 /-- **Restricting the sheaf of a K-sheaf to an open subset.** Let `X` be Hausdorff and locally
-compact, and let `j` be the inclusion of an open `U ⊆ X`. Restricting to `U` the sheaf of a
-K-sheaf `F` on `X` gives, naturally in `F`, the sheaf of the K-sheaf `j^* F` on `U`. -/
+compact, and let `j : U → X` be the inclusion of an open `U ⊆ X`. Restricting to `U` the sheaf of
+a K-sheaf `F` on `X` gives, naturally in `F`, the sheaf of the K-sheaf `j^* F` on `U`.
+
+The subspace is `TopCat.of U` on both sides, and `j` is `Subtype.val` as a morphism
+`TopCat.of U ⟶ X`, as in `TopologicalSpace.Opens.sheafRestrict`: so both functors land in
+sheaves on the same space, not on `(Opens.toTopCat X).obj U`, which agrees with `TopCat.of U`
+only by unfolding `Opens.toTopCat`. -/
 noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
     (sheafEquivKSheaf C X).inverse ⋙ U.sheafRestrict ≅
-      KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective ⋙
+      KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+          Subtype.val_injective ⋙
         (sheafEquivKSheaf C (TopCat.of U)).inverse :=
   NatIso.ofComponents
-    (fun F ↦ ObjectProperty.isoMk _ (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding F.obj))
+    (fun F ↦ ObjectProperty.isoMk _ (KPresheaf.toPresheafPullbackIso
+      (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding' F.obj))
     fun φ ↦ ObjectProperty.hom_ext _
-      ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding).hom.naturality φ.hom)
+      ((KPresheaf.pullbackToPresheafFunctorIso C
+        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+          U.isOpenEmbedding').hom.naturality φ.hom)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding F.obj).hom :=
+      (KPresheaf.toPresheafPullbackIso
+        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding'
+        F.obj).hom :=
   (rfl)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_inv_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).inv.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding F.obj).inv :=
+      (KPresheaf.toPresheafPullbackIso
+        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding'
+        F.obj).inv :=
   (rfl)
 
 variable {F : KSheaf C X} {G : KSheaf C (TopCat.of U)} (V : Opens U) (L : Compacts U)
@@ -195,38 +207,37 @@ variable {F : KSheaf C X} {G : KSheaf C (TopCat.of U)} (V : Opens U) (L : Compac
 /-- Let `φ : j^* F ⟶ G` be a morphism of K-sheaves on `U`, `j` the inclusion of `U`. Composing
 the comparison `sheafEquivKSheafInverseSheafRestrictIso` with the morphism of sheaves that `φ`
 gives sends a section over an open `V ⊆ U` to a section of the sheaf of `G` whose component on a
-compact `L ⊆ V` is the component of the given section on `j(L)` followed by `φ` on `L`.
-
-The source of the composite is a sheaf on `(Opens.toTopCat X).obj U` and its target one on
-`TopCat.of U`, and the two spaces agree only up to unfolding. Once `simp` splits the composite
-into its two factors, the result is well typed only up to that unfolding and no lemma about it
-applies, so this lemma is not a `simp` lemma: rewrite with it before splitting. -/
+compact `L ⊆ V` is the component of the given section on `j(L)` followed by `φ` on `L`. -/
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
-    (φ : (KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj F ⟶ G) :
+    (φ : (KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+      Subtype.val_injective).obj F ⟶ G) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
         G.obj.kRestrict V L hL =
-      F.obj.kRestrict (U.isOpenEmbedding.isOpenMap.functor.obj V)
+      F.obj.kRestrict ((IsOpenMap.functor (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
+          C(U, X))) U.isOpenEmbedding'.isOpenMap).obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) := by
-  rw [ObjectProperty.FullSubcategory.comp_hom, sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom]
-  -- past this point the goal is well typed only up to unfolding the two forms of the subspace,
-  -- which `rw` does not do, so the steps are chained by hand
-  refine (congrArg (· ≫ G.obj.kRestrict V L hL) (NatTrans.comp_app _ _ (op V))).trans ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   refine (Category.assoc _ _ _).trans ?_
+  -- past this point the goal is well typed only up to unfolding the inverse of
+  -- `sheafEquivKSheaf`, which `rw` does not do, so the last steps are chained by hand
   refine (whisker_eq _ ((congrArg (fun ψ ↦ ψ.app (op V) ≫ G.obj.kRestrict V L hL)
     (sheafEquivKSheaf_inverse_map_hom C _ φ)).trans
     (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom V L hL))).trans ?_
   exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _
 
--- `reassoc` cannot reassociate the composite of morphisms of sheaves on the two forms of the
--- subspace, so the `_assoc` forms are stated by hand
+-- The objects of the composite above agree with those of `G.obj.kRestrict` only by unfolding the
+-- inverse of `sheafEquivKSheaf`. So `reassoc` cannot reassociate it, and once `simp` splits it,
+-- no lemma applies to the factors: the lemma is not a `simp` lemma, and its `_assoc` form is
+-- stated by hand.
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
-    (φ : (KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj F ⟶ G) {Z : C}
-    (h : G.obj.obj (op L) ⟶ Z) :
+    (φ : (KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+      Subtype.val_injective).obj F ⟶ G) {Z : C} (h : G.obj.obj (op L) ⟶ Z) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
         G.obj.kRestrict V L hL ≫ h =
-      F.obj.kRestrict (U.isOpenEmbedding.isOpenMap.functor.obj V)
+      F.obj.kRestrict ((IsOpenMap.functor (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
+          C(U, X))) U.isOpenEmbedding'.isOpenMap).obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) ≫ h :=
   (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ h)
     (sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL φ)).trans
