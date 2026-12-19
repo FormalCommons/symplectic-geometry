@@ -37,10 +37,16 @@ Tau Ceti's section along the components, and derives its properties from Tau Cet
 
 The half-normalized convention is that of McDuff–Salamon and of Tau Ceti; Pardon's operator in
 the thickened equation is read through it (the factor `1/2` changes nothing there, since the
-perturbations are arbitrary). The coordinate results of Tau Ceti's
-`TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann`, such as
-`TauCeti.IsPseudoholomorphicAt.cauchyRiemannOperator_writtenInExtChartAt_eq_zero`, apply to
-`∂bar_J u` through `SymplecticGeometry.StableMap.delbar_def`.
+perturbations are arbitrary).
+
+Tau Ceti's coordinate results in `TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann` are about
+the zeros of `∂bar_J u` only, since they assume that the map is pseudoholomorphic. For its other
+values,
+`SymplecticGeometry.StableMap.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar`
+reads `∂bar_J u` in the extended charts at `x` and at `u z`: at the chart centre, Tau Ceti's
+coordinate operator `TauCeti.cauchyRiemannOperator` (`du ∘ j - J ∘ du`) of the restriction is
+`-2 J ∘ ∂bar_J u (z)`, so the local results of
+`TauCeti.Geometry.Symplectic.JHolomorphic.Linearization` apply to it.
 
 ## References
 
@@ -152,6 +158,45 @@ theorem forall_delbar_eq_zero_iff {u : (Σ i, C i) → M}
         fun y ↦ u ⟨i, y⟩ := by
   rw [Sigma.forall]
   exact forall_congr' fun i ↦ forall_delbar_mk_eq_zero_iff (hu i)
+
+/-- **The Cauchy–Riemann operator in charts.** At a point `⟨i, x⟩` where the restriction of `u`
+to the component `C i` is differentiable, Tau Ceti's coordinate Cauchy–Riemann operator of that
+restriction, written in the extended charts at `x` and at `u ⟨i, x⟩` and taken at the chart
+centre, is `-2 J ∘ ∂bar_J u (⟨i, x⟩)`. The factor `-2 J` converts between the two
+normalizations: `cauchyRiemannOperator` is `du ∘ j - J ∘ du`, while `∂bar_J u` is
+`(du + J ∘ du ∘ j) / 2`. At the chart centre the derivatives of both charts are the identity, so
+the two sides are maps between the same spaces. -/
+theorem cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar
+    {u : (Σ i, C i) → M} {i : ι} {x : C i}
+    (hu : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u ⟨i, y⟩) x) :
+    cauchyRiemannOperator
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).inChart x
+          (extChartAt 𝓘(ℝ, ℂ) x x))
+        (J.inChart (u ⟨i, x⟩)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u ⟨i, y⟩)
+        (extChartAt 𝓘(ℝ, ℂ) x x) =
+      (-2 : ℝ) • (J.toEndomorphism (u ⟨i, x⟩)).comp (delbar J u ⟨i, x⟩) := by
+  have hop : cauchyRiemannOperator
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).inChart x
+          (extChartAt 𝓘(ℝ, ℂ) x x))
+        (J.inChart (u ⟨i, x⟩)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u ⟨i, y⟩)
+        (extChartAt 𝓘(ℝ, ℂ) x x) =
+      (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u ⟨i, y⟩) x).comp
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).toEndomorphism x) -
+        (J.toEndomorphism (u ⟨i, x⟩)).comp (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u ⟨i, y⟩) x) := by
+    ext v
+    rw [cauchyRiemannOperator_apply, hu.fderiv_writtenInExtChartAt,
+      writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x), J.inChart_extChartAt_self,
+      SmoothAlmostComplexStructure.inChart_extChartAt_self]
+    -- `ext` reads `v` in the model space `ℂ`, while the right side is typed on the tangent spaces,
+    -- which are definitionally `ℂ` and `E'`; so `sub_apply` and `comp_apply` do not match.
+    rfl
+  rw [hop, delbar_def, cauchyRiemannSection_def, ContinuousLinearMap.comp_smul,
+    ContinuousLinearMap.comp_add, ← ContinuousLinearMap.comp_assoc, J.square_neg,
+    ContinuousLinearMap.neg_comp, ContinuousLinearMap.id_comp]
+  -- reduces the projections `⟨i, x⟩.1` and `⟨i, x⟩.2` that `delbar_def` leaves
+  dsimp only
+  rw [smul_smul, show (-2 : ℝ) * 2⁻¹ = -1 by norm_num, neg_one_smul, neg_add, neg_neg,
+    sub_eq_neg_add]
 
 end StableMap
 
