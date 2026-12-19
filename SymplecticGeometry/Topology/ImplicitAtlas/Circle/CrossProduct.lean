@@ -406,7 +406,7 @@ section Transfer
 
 /-- The shuffle map $C(Y, Y') \otimes C(Z, Z') \to C(Y \times Z, Y' \times Z \cup Y \times Z')$
 of relative singular chains with coefficients in `R`, for the pair underlying `P`:
-`TopCat.singularChainComplexFunctorShuffleTopPairs` with the coefficients `R ⊗ R ≅ R`, whose
+`TopPair.singularChainComplexFunctorShuffle` with the coefficients `R ⊗ R ≅ R`, whose
 target is the pair underlying `CirclePair.prodObj P Q` (`CirclePair.forget_obj_prodObj`). -/
 def pairShuffle :
     ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
@@ -414,12 +414,12 @@ def pairShuffle :
         ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q ⟶
       ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         (forget.obj (prodObj P Q)) :=
-  TopCat.singularChainComplexFunctorShuffleTopPairs (ModuleCat.of R R) (ModuleCat.of R R)
+  TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R)
     (forget.obj P) Q (λ_ (ModuleCat.of R R)).hom
 
 lemma pairShuffle_def :
     pairShuffle R P Q =
-      TopCat.singularChainComplexFunctorShuffleTopPairs (ModuleCat.of R R) (ModuleCat.of R R)
+      TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R) (ModuleCat.of R R)
         (forget.obj P) Q (λ_ (ModuleCat.of R R)).hom :=
   (rfl)
 
@@ -452,7 +452,7 @@ lemma pairShuffle_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
     pairShuffle R P Q ≫ ((TopPair.singularChainComplexFunctor _).obj _).map
       (forget.map (prodMap f f')) := by
   rw [pairShuffle_def, pairShuffle_def, forget_map_prodMap]
-  exact TopCat.singularChainComplexFunctorShuffleTopPairs_naturality _ _ _ (forget.map f) f'
+  exact TopPair.singularChainComplexFunctorShuffle_naturality _ _ _ (forget.map f) f'
 
 /-- `circleChains.pairCross` is natural in the circle pair and the pair. -/
 @[reassoc]
@@ -484,14 +484,14 @@ lemma totalShuffle_comp_map_proj :
       ((TopPair.singularChainComplexFunctor _).obj _).map
           (forget.map (proj.app P) : _ ⟶ forget.obj P) ▷ _ ≫
         pairShuffle R P Q := by
-  have h := TopCat.singularChainComplexFunctorShuffleTopPairs_naturality (ModuleCat.of R R)
+  have h := TopPair.singularChainComplexFunctorShuffle_naturality (ModuleCat.of R R)
     (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
     (forget.map (proj.app P) : forget.obj (total.obj P) ⟶ forget.obj P) (𝟙 Q)
   simp only [CategoryTheory.Functor.map_id, tensorHom_id] at h
   -- `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)` only by definition
   -- (`circleBorel.forget_obj_total`), so `rw` cannot match the source of `h`, nor reassociate
   -- after that.
-  erw [TopCat.singularChainComplexFunctorShuffleTopPairs_ofSubset, Category.assoc,
+  erw [TopPair.singularChainComplexFunctorShuffle_ofSubset_left, Category.assoc,
     ← CategoryTheory.Functor.map_comp] at h
   rw [totalShuffle_def, pairShuffle_def]
   -- The goal is presented with `forget.obj (total.obj P)` and `forget.obj (prodObj P Q)`, and `h`

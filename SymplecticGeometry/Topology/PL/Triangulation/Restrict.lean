@@ -120,6 +120,16 @@ theorem restrict_e_symm_val (x : A) :
         ((s.restrict P hP A hA).e.symm x).val = (s.e.symm x).val := by
   rw [← symm_restrict_e_val, Homeomorph.apply_symm_apply]
 
+/-- The face that supports the barycentric coordinates of a point `x` of `A` for the restriction
+of `s`, mapped into the vertices of `s`, is the face that supports those of `x` for `s`. -/
+theorem map_support_restrict_e_symm (x : A) :
+    ((s.restrict P hP A hA).e.symm x).val.support.map (Function.Embedding.subtype _) =
+      (s.e.symm x).val.support := by
+  classical
+  refine (Finset.map_eq_image _ _).trans ?_
+  rw [← s.restrict_e_symm_val hP hA x]
+  exact (Finsupp.mapDomain_support_of_injective Subtype.val_injective _).symm
+
 /-- The inclusion of `A` into `M` is piecewise linear from the restriction of `s` to `P`
 to `s`. -/
 theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
