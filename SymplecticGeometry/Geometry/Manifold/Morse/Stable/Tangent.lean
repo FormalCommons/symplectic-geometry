@@ -128,9 +128,8 @@ theorem span_mtangentConeAt_flow_apply (hX : IsBottAdaptedPseudoGradient f X) {S
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S (hX.flow t y)) =
       (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y)).map
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.flow t) y).toLinearMap : E →ₗ[ℝ] E) := by
-  have hcoe : ⇑(hX.flowDiffeomorph t) = hX.flow t := funext (hX.flowDiffeomorph_apply t)
   have h := (hX.flowDiffeomorph t).map_span_mtangentConeAt_preimage (by simp) S y
-  rw [hcoe, hS.preimage_flow_eq t] at h
+  rw [hX.coe_flowDiffeomorph, hS.preimage_flow_eq t] at h
   exact h.symm
 
 /-- **Transversality of invariant sets propagates along the flow.** For a pseudo-gradient `X`
@@ -143,10 +142,9 @@ theorem span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S' (hX.flow t y)) = ⊤ ↔
       Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y) ⊔
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S' y) = ⊤ := by
-  have hcoe : ⇑(hX.flowDiffeomorph t) = hX.flow t := funext (hX.flowDiffeomorph_apply t)
   have h := (hX.flowDiffeomorph t).span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff
     (by simp) S S' y
-  rwa [hcoe, hS.preimage_flow_eq t, hS'.preimage_flow_eq t] at h
+  rwa [hX.coe_flowDiffeomorph, hS.preimage_flow_eq t, hS'.preimage_flow_eq t] at h
 
 end IsBottAdaptedPseudoGradient
 

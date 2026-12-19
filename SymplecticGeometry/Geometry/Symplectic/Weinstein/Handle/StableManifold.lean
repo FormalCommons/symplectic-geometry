@@ -167,8 +167,7 @@ theorem exists_isSmoothEmbedding_iUnion_range_eq_stableSet {p : M}
   have hd (j : ℕ) :
       IsSmoothEmbedding (𝓡 manifoldMorseIndex 𝓘(ℝ, E) f p) 𝓘(ℝ, E) (⊤ : ℕ∞) (d j) := by
     have h := (hW.flowDiffeomorph (-j)).isSmoothEmbedding_comp (by simp) hemb₀
-    rwa [show ⇑(hW.flowDiffeomorph (-j)) ∘ d₀ = d j from
-      funext fun v ↦ hW.flowDiffeomorph_apply _ _] at h
+    rwa [hW.coe_flowDiffeomorph] at h
   have hrange (j : ℕ) : range (d j) ⊆ hW.flow.stableSet p := by
     rintro _ ⟨v, rfl⟩
     exact (Flow.apply_mem_stableSet_iff _ _).2 (hrange₀ ⟨v, rfl⟩)
