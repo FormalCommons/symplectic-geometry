@@ -36,8 +36,7 @@ The proof in dimension `m = 0` follows the class of the centre of the disc, whic
 `TopPair.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom` carries
 across universes. In dimension `m = n + 1` it maps both sides into `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` by
 Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`, which induces an isomorphism there
-(`TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`, from Tau Ceti's
-`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`).
+(`TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`).
 There the generator of the disc pair becomes Tau Ceti's standard local generator
 (`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`), and the
 standard local generators correspond across universes
@@ -49,8 +48,6 @@ This follows the proof of
 
 * `TauCeti.diskBoundaryPairULiftHom`: the map of pairs from the universe lift of the disc pair to
   the disc pair of the larger universe.
-* `TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`: in positive dimension `n + 1`,
-  the inclusion `(Dⁿ⁺¹, ∂Dⁿ⁺¹) ⟶ (ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`.
 * `TauCeti.diskFundamentalClass_eq_uliftSingularHomologyIso_hom`: the fixed generator of the disc
   pair is the universe lift of the one of a smaller universe.
 * `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`: the same for
@@ -67,9 +64,9 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory
 
-universe w v u
+universe v u
 
 namespace TauCeti
 
@@ -115,18 +112,6 @@ private lemma diskBoundaryPairULiftHom_comp_diskBoundaryPairToComplZero (m : ℕ
     Equiv.ulift_apply, Equiv.ulift_symm_apply]
   exact (diskBoundaryPairToComplZero_fst_apply_ofLp.{v} m
     ((TopCat.disk m).uliftFunctorObjHomeo.symm x) ⟨i.down⟩).symm
-
-
-/-- In positive dimension, the inclusion of the disc pair `(Dⁿ⁺¹, ∂Dⁿ⁺¹)` into
-`(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`: it sends the generator of the disc pair to
-the standard local generator. -/
-instance isIso_singularHomologyMap_diskBoundaryPairToComplZero {C : Type*} [Category C]
-    [HasCoproducts.{w} C] [Abelian C] (R : C) (n : ℕ) :
-    IsIso (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{w} (n + 1)) R (n + 1)) := by
-  rw [← Iso.hom_inv_id_assoc (singularHomologyDiskBoundaryPairIso R (n + 1))
-      (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{w} (n + 1)) R (n + 1)),
-    singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
-  infer_instance
 
 private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_succ (n : ℕ) :
     diskFundamentalClass.{max v u} (n + 1) =

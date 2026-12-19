@@ -56,6 +56,9 @@ The proof puts together three comparisons, each with sign `+1`:
   `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`: the disk
   generator is the class of the point `0` in dimension `0`, and the generator of
   `TauCeti.stdULiftLocalHomologyIso` at `1` in dimension `n + 1`.
+* `TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`: in dimension `n + 1`, the
+  inclusion `(Dⁿ⁺¹, Sⁿ) ⟶ (ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`, for coefficients
+  in any abelian category.
 
 ## References
 
@@ -104,6 +107,17 @@ theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_suc
       (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
   rw [diskFundamentalClass_def, ← ConcreteCategory.comp_apply,
     singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
+
+/-- In positive dimension, the inclusion of the disk pair `(Dⁿ⁺¹, Sⁿ)` into
+`(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`, with coefficients in any abelian
+category. -/
+instance isIso_singularHomologyMap_diskBoundaryPairToComplZero {C : Type*} [Category C]
+    [Limits.HasCoproducts.{u} C] [Abelian C] (R : C) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} (n + 1)) R (n + 1)) := by
+  rw [← Iso.hom_inv_id_assoc (singularHomologyDiskBoundaryPairIso R (n + 1))
+      (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} (n + 1)) R (n + 1)),
+    singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
+  infer_instance
 
 /-- In dimension `0`, the local orientation at `0` of `euclideanSpace 0`, carried to universe `u`
 by `LinearIsometry.uliftComplZeroHomologyMap`, is the class of the point `0`. -/
