@@ -182,6 +182,12 @@ theorem simplexCoordsToBary_apply (n : ℕ) (x : Fin n → ℝ) (i : Fin (n + 1)
     simplexCoordsToBary n x i = tupleSpacings 0 1 x i.rev :=
   (rfl)
 
+/-- The linear part of `simplexCoordsToBary n` sends `v` to its gaps between the endpoints `0`
+and `0`, read in the reverse order. -/
+theorem simplexCoordsToBary_linear_apply (n : ℕ) (v : Fin n → ℝ) (i : Fin (n + 1)) :
+    (simplexCoordsToBary n).linear v i = tupleSpacings 0 0 v i.rev :=
+  (rfl)
+
 /-- The point of `Fin n → ℝ` with barycentric coordinates `y`: its coordinate `k` is the sum of
 the `y i` with `n ≤ i + k`. It is linear, also off the hyperplane of sum one. -/
 noncomputable def baryToSimplexCoords (n : ℕ) : (Fin (n + 1) → ℝ) →ₗ[ℝ] (Fin n → ℝ) where
@@ -203,24 +209,15 @@ theorem sum_simplexCoordsToBary (n : ℕ) (x : Fin n → ℝ) : ∑ i, simplexCo
   simpa only [Fin.revPerm_apply, sum_tupleSpacings, sub_zero] using
     Equiv.sum_comp Fin.revPerm (tupleSpacings 0 1 x)
 
-/-- The initial sums of the barycentric coordinates `y`, taken in the reverse order, are the
-coordinates of `baryToSimplexCoords n y`, followed by the sum of all of them. -/
-private theorem sum_Iic_rev {n : ℕ} (y : Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
-    ∑ l ∈ Iic j, y l.rev = (Fin.snoc (baryToSimplexCoords n y) (∑ i, y i) : Fin (n + 1) → ℝ) j := by
-  induction j using Fin.lastCases with
-  | last =>
-    rw [Fin.snoc_last, Finset.eq_univ_of_forall fun l ↦ Finset.mem_Iic.2 (Fin.le_last l)]
-    simpa only [Fin.revPerm_apply] using Equiv.sum_comp Fin.revPerm y
-  | cast k =>
-    rw [Fin.snoc_castSucc, baryToSimplexCoords_apply]
-    refine sum_nbij' Fin.rev Fin.rev (fun l hl ↦ ?_) (fun i hi ↦ ?_) (fun _ _ ↦ Fin.rev_rev _)
-      (fun _ _ ↦ Fin.rev_rev _) fun _ _ ↦ rfl
-    · rw [Finset.mem_Iic, Fin.le_def, Fin.val_castSucc] at hl
-      simp only [mem_filter, Finset.mem_univ, true_and, Fin.val_rev]
-      omega
-    · simp only [mem_filter, Finset.mem_univ, true_and] at hi
-      rw [Finset.mem_Iic, Fin.le_def, Fin.val_castSucc, Fin.val_rev]
-      omega
+/-- The coordinate `k` of `baryToSimplexCoords n y` is the sum of the first `k + 1` barycentric
+coordinates of `y`, taken in the reverse order. -/
+theorem baryToSimplexCoords_apply_eq_sum_Iic (n : ℕ) (y : Fin (n + 1) → ℝ) (k : Fin n) :
+    baryToSimplexCoords n y k = ∑ l ∈ Iic k.castSucc, y l.rev := by
+  have h : ({i : Fin (n + 1) | n ≤ i.val + k.val} : Finset _) = Finset.Ici k.castSucc.rev := by
+    ext i
+    simp [Fin.le_def]
+  simp only [baryToSimplexCoords_apply, h, ← Fin.map_revPerm_Iic, sum_map, Equiv.coe_toEmbedding,
+    Fin.revPerm_apply]
 
 /-- On the hyperplane of sum one, `simplexCoordsToBary n` undoes `baryToSimplexCoords n`. -/
 theorem simplexCoordsToBary_baryToSimplexCoords {n : ℕ} {y : Fin (n + 1) → ℝ}
@@ -231,16 +228,19 @@ theorem simplexCoordsToBary_baryToSimplexCoords {n : ℕ} {y : Fin (n + 1) → �
     simpa using congrFun h i.rev
   refine (partialSumsLinearEquiv ℝ (n + 1)).injective (funext fun j ↦ ?_)
   simp only [partialSumsLinearEquiv_apply_eq_sum_Iic, simplexCoordsToBary_apply, Fin.rev_rev,
-    sum_Iic_tupleSpacings, sub_zero, sum_Iic_rev, hy]
+    sum_Iic_tupleSpacings, sub_zero]
+  induction j using Fin.lastCases with
+  | last =>
+    rw [Fin.snoc_last, ← hy, Finset.eq_univ_of_forall fun l ↦ Finset.mem_Iic.2 (Fin.le_last l)]
+    simpa only [Fin.revPerm_apply] using (Equiv.sum_comp Fin.revPerm y).symm
+  | cast k => rw [Fin.snoc_castSucc, baryToSimplexCoords_apply_eq_sum_Iic]
 
 @[simp]
 theorem baryToSimplexCoords_simplexCoordsToBary (n : ℕ) (x : Fin n → ℝ) :
     baryToSimplexCoords n (simplexCoordsToBary n x) = x := by
   ext k
-  have h := sum_Iic_rev (simplexCoordsToBary n x) k.castSucc
-  simp only [simplexCoordsToBary_apply, Fin.rev_rev, sum_Iic_tupleSpacings, Fin.snoc_castSucc,
-    sub_zero] at h
-  exact h.symm
+  simp only [baryToSimplexCoords_apply_eq_sum_Iic, simplexCoordsToBary_apply, Fin.rev_rev,
+    sum_Iic_tupleSpacings, Fin.snoc_castSucc, sub_zero]
 
 @[simp]
 theorem baryToSimplexCoords_single (n : ℕ) (i : Fin (n + 1)) :
@@ -305,7 +305,7 @@ theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     classical
     rw [FunOnFinite.linearMap_apply_apply]
     exact sum_nonneg fun j _ ↦ simplexCoordsToBary_nonneg hx j)
-    (by rw [FunOnFinite.sum_linearMap_apply, sum_simplexCoordsToBary])
+    (by simp)
 
 @[simp]
 theorem simplexCoordsMap_id (n : ℕ) :
@@ -320,7 +320,7 @@ theorem simplexCoordsMap_comp {m n p : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     simplexCoordsMap (f ≫ g) = (simplexCoordsMap g).comp (simplexCoordsMap f) := by
   ext x : 1
   have hsum : ∑ i, FunOnFinite.linearMap ℝ ℝ f.toOrderHom (simplexCoordsToBary m x) i = 1 := by
-    rw [FunOnFinite.sum_linearMap_apply, sum_simplexCoordsToBary]
+    simp
   rw [AffineMap.comp_apply, simplexCoordsMap_apply f, simplexCoordsMap_apply g,
     simplexCoordsToBary_baryToSimplexCoords hsum, simplexCoordsMap_apply,
     SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, FunOnFinite.linearMap_comp,

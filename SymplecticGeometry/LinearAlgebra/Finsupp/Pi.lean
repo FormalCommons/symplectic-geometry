@@ -21,6 +21,7 @@ open Finset
 
 /-- The linear map `(X → M) →ₗ[R] (Y → M)` induced by a map `X → Y` preserves the sum of all
 values. -/
+@[simp]
 theorem FunOnFinite.sum_linearMap_apply {R M X Y : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] [Fintype X] [Fintype Y] (f : X → Y) (s : X → M) :
     ∑ y, FunOnFinite.linearMap R M f s y = ∑ x, s x := by
