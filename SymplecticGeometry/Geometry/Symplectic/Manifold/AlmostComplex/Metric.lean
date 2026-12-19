@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import TauCeti.Topology.VectorBundle.Riemannian.Comparison
 
 /-!
@@ -43,6 +44,8 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
 * `TauCeti.SmoothTwoForm.Compatible.metric_eq_tangentEquiv_symm_metric`: Tau Ceti's metric of a
   compatible pair is the metric of this library's bundle construction.
 * `TauCeti.SmoothTwoForm.Compatible.metric_inner_apply_apply`: `g_J` is invariant under `J`.
+* `TauCeti.SmoothTwoForm.Compatible.metric_inner_of_apply_eq_neg`: where `J Y = -X`,
+  `g_J(X, ·) = -σ(Y, ·)` and `g_J(Y, ·) = σ(X, ·)`.
 * `TauCeti.SmoothTwoForm.Compatible.symplecticFormAt_almostComplexStructureAt`: with `g_J`
   installed on the tangent spaces as `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`, the
   pointwise symplectic form and almost complex structure satisfy `ω_x(u, J_x w) = ⟪u, w⟫`; Tau
@@ -70,6 +73,14 @@ For any `RiemannianBundle` metric on `TM` with `⟪u, v⟫ = σ(u, J v)`, the hy
 * `TauCeti.SmoothTwoForm.val_eq_alternatingFormEquiv_kahlerForm`: at each point, `σ` is the
   Kähler form of `J`.
 
+For a nondegenerate `σ` and any smooth `RiemannianBundle` metric on `TM`, two pointwise facts on
+Tau Ceti's polar normalization `TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure`:
+
+* `TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply_eq_of_inner_eq`: if
+  `⟪u, v⟫ = σ(u, J v)` at a point `x`, the polar normalization is `J x` at `x`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply_eq_neg`: if
+  `⟪X, ·⟫ = -σ(Y, ·)` and `⟪Y, ·⟫ = σ(X, ·)` at `x`, the polar normalization sends `Y` to `-X`.
+
 ## Implementation notes
 
 The skew-adjointness uses `TauCeti.SmoothAlmostComplexStructure.inner_apply_left_of_inner_eq`
@@ -79,6 +90,10 @@ from Tau Ceti's `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Metric.lean`
 The gradient lemma `TauCeti.SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq` follows
 Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.apply_hamiltonianVectorField_eq_mgradient`,
 testing the gradient against `df` through `Manifold.eq_mgradient_iff`.
+The proof of `TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply_eq_of_inner_eq`
+is that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_eq_of_inner_eq`
+(`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Polar.lean`), with its hypothesis at one
+point.
 
 ## References
 
@@ -153,6 +168,18 @@ theorem Compatible.eq_riemannianBundle [g : RiemannianBundle (fun x : M ↦ Tang
   ext y v w
   -- `toRiemannianMetric` keeps the inner product of `hc.metric`.
   exact (hg y v w).trans (hc.metric_inner y v w).symm
+
+/-- If `J Y = -X` at the point `x`, then the metric `g_J` of a compatible pair `(σ, J)` pairs `X`
+with `u` to `-σ(Y, u)` and `Y` with `u` to `σ(X, u)`. -/
+theorem Compatible.metric_inner_of_apply_eq_neg (hc : σ.Compatible J) {x : M}
+    {X Y : TangentSpace I x} (h : J x Y = -X) (u : TangentSpace I x) :
+    hc.metric.inner x X u = -σ.eval₂ x Y u ∧ hc.metric.inner x Y u = σ.eval₂ x X u := by
+  have hJX : J x X = Y := by
+    simpa [h] using J.apply_apply x Y
+  rw [hc.metric_inner, hc.metric_inner, hc.invariant.eval₂_apply_comm u X,
+    hc.invariant.eval₂_apply_comm u Y, hJX, h, SmoothBundleForm.eval₂_swap σ x u,
+    SmoothBundleForm.eval₂_swap σ x u, SmoothBundleForm.eval₂_neg_left, neg_neg]
+  exact ⟨rfl, rfl⟩
 
 /-- **The metric of a compatible pair is bounded on a compact set by any continuous metric.** If
 `σ` is compatible with `J` and `TM` carries a continuous Riemannian metric, then on a compact set
@@ -331,6 +358,39 @@ theorem val_eq_alternatingFormEquiv_kahlerForm (hJ : ∀ x u v, ⟪u, v⟫ = σ.
     LinearEquiv.apply_symm_apply]
 
 end SmoothTwoForm
+
+namespace SmoothTwoForm.IsNondegenerate
+
+variable [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+
+/-- **Polar normalization fixes a metric structure at a point.** If at the point `x` the metric is
+`⟪u, v⟫ = σ(u, J v)` for a smooth almost complex structure `J`, then the polar normalization of
+`σ` is `J x` at `x`. The pointwise form of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_eq_of_inner_eq`. -/
+theorem polarComplexStructure_apply_eq_of_inner_eq (h : σ.IsNondegenerate) {x : M}
+    (hJ : ∀ u v : TangentSpace I x, ⟪u, v⟫ = σ.eval₂ x u (J x v)) (v : TangentSpace I x) :
+    h.polarComplexStructure x v = J x v := by
+  rw [polarComplexStructure_apply,
+    (h.symplecticFormAt x).polarComplexStructure_eq_of_apply_eq_inner
+      (J := J.almostComplexStructureAt x) fun u w ↦ by
+        rw [symplecticFormAt_apply, SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+          hJ]]
+  exact J.almostComplexStructureAt_apply x v
+
+/-- If at the point `x` the metric pairs `X` with `v` to `-σ(Y, v)` and `Y` with `v` to `σ(X, v)`,
+then the polar normalization of `σ` sends `Y` to `-X`. The form on manifolds, with the constant
+`1`, of Tau Ceti's `TauCeti.SymplecticForm.polarComplexStructure_apply_eq_neg`. -/
+theorem polarComplexStructure_apply_eq_neg (h : σ.IsNondegenerate) {x : M}
+    {X Y : TangentSpace I x} (hX : ∀ v, ⟪X, v⟫ = -σ.eval₂ x Y v)
+    (hY : ∀ v, ⟪Y, v⟫ = σ.eval₂ x X v) :
+    h.polarComplexStructure x Y = -X := by
+  rw [polarComplexStructure_apply]
+  refine (h.symplecticFormAt x).polarComplexStructure_apply_eq_neg one_pos (fun w ↦ ?_)
+    fun w ↦ ?_
+  · rw [symplecticFormAt_apply, one_mul, hX, neg_neg]
+  · rw [symplecticFormAt_apply, one_mul, hY]
+
+end SmoothTwoForm.IsNondegenerate
 
 end InnerEq
 

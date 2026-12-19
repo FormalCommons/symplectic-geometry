@@ -1,0 +1,660 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Category
+public import Mathlib.Basic.Real.Basic
+public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
+public import TauCeti.Order.Interval.Set.Fin
+import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
+
+/-!
+# Flow modules
+
+Pardon's machine for Floer-type homology groups [Pardon2016, §7.1] starts from a semisimplicial
+set `Z`, a set of generators over each vertex of `Z`, and objects attached to *triples*
+`(σ, p, q)`: a simplex `σ` of `Z` with a generator `p` over its first vertex and a generator `q`
+over its last one. A flow module (Pardon's `F`-module) assigns an object of a monoidal category
+to every triple, with product maps that break a triple at a vertex `k` of `σ` and face maps that
+come from the faces of `σ` omitting an interior vertex.
+
+## Main definitions
+
+* `Fin.omitOrderEmb n k`: the order embedding onto `[0 … k̂ … n]`; together with Mathlib's
+  `Fin.castLEOrderEmb` (onto `[0 … k]`) and Tau Ceti's `Fin.intervalOrderEmb` (onto `[k … n]`)
+  it gives the faces of a simplex that the product and face maps use.
+* `Generators Z`: a type `P z` of generators over each vertex `z`, with a grading `gr` and an
+  action `a`.
+* `Triple P`: a simplex `σ` with generators `p` over its first and `q` over its last vertex,
+  with `a p < a q` when `σ` is a vertex. `Triple.prodLeft`, `Triple.prodRight` and
+  `Triple.face` are the triples that the product and face maps start from, and
+  `Triple.IsProd`, `Triple.IsFace` say that given triples are these.
+* `FlowModule P C`: a flow module in a monoidal category `C`, given by its objects, its product
+  and face maps, and the three kinds of commutation identities among them: two products
+  (`FlowModule.prod_assoc`), two faces (`FlowModule.face_face`), and a product with a face
+  (`FlowModule.prod_face_left`, `FlowModule.prod_face_right`).
+* `FlowModule.Hom` and the category of flow modules; `FlowModule.pullback f` along a map
+  `f : Y ⟶ Z` of semisimplicial sets.
+* `FlowModule.support W empty`: the least set of triples that contains those whose object is
+  not `empty` and is closed under the product and face maps.
+
+The product and face maps take their source triples as arguments, with a proof that they are the
+ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
+between the same objects, with no transport along equalities of triples.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
+-/
+
+public section
+
+open CategoryTheory MonoidalCategory Opposite Simplicial
+
+universe v u
+
+namespace Fin
+
+/-! ### The faces of a simplex used by flow modules -/
+
+/-- The order embedding `Fin (n - 1 + 1) ↪o Fin (n + 1)` onto `{0, …, n} \ {k}`, for
+`k < n`: Mathlib's `Fin.succAboveOrderEmb k` after the identification
+`Fin (n - 1 + 1) ≃ Fin n`. -/
+def omitOrderEmb (n k : ℕ) (h : k < n) : Fin (n - 1 + 1) ↪o Fin (n + 1) :=
+  (Fin.castOrderIso (by omega)).toOrderEmbedding.trans (Fin.succAboveOrderEmb ⟨k, by omega⟩)
+
+lemma val_omitOrderEmb (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
+    (omitOrderEmb n k h i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
+  simp only [omitOrderEmb, RelEmbedding.coe_trans, Function.comp_apply,
+    Fin.succAboveOrderEmb_apply, Fin.succAbove, Fin.lt_def]
+  split_ifs <;> simp_all
+
+lemma val_omitOrderEmb_of_lt {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
+    (hi : (i : ℕ) < k) : (omitOrderEmb n k h i : ℕ) = i := by simp [val_omitOrderEmb, hi]
+
+lemma val_omitOrderEmb_of_le {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
+    (hi : k ≤ (i : ℕ)) : (omitOrderEmb n k h i : ℕ) = i + 1 := by
+  simp [val_omitOrderEmb, Nat.not_lt.2 hi]
+
+/-- The back part of the front part `[0 … k]` is the front part of the back part `[l … n]`:
+both are `[l … k]`. -/
+lemma intervalOrderEmb_trans_castLEOrderEmb {n k l : ℕ} (hlk : l ≤ k) (hkn : k ≤ n) :
+    (intervalOrderEmb (m := k + 1) (d := k - l) l (by omega)).trans
+        (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
+      (Fin.castLEOrderEmb (by omega : k - l + 1 ≤ n - l + 1)).trans
+        (intervalOrderEmb (m := n + 1) (d := n - l) l (by omega)) := by
+  ext i; simp
+
+/-- The simplicial identity for the faces omitting two vertices `j < k` of `[0 … n - 1]`. -/
+lemma omitOrderEmb_trans_omitOrderEmb {n j k : ℕ} (hjk : j < k) (hk : k < n) :
+    (omitOrderEmb (n - 1) j (by omega)).trans (omitOrderEmb n k hk) =
+      (omitOrderEmb (n - 1) (k - 1) (by omega)).trans (omitOrderEmb n j (by omega)) := by
+  ext i
+  simp only [RelEmbedding.coe_trans, Function.comp_apply, val_omitOrderEmb]
+  split_ifs <;> omega
+
+/-- Omitting a vertex `j < k` of the front part `[0 … k]` is restricting the face omitting
+`j` to its front part. -/
+lemma omitOrderEmb_trans_castLEOrderEmb {n j k : ℕ} (hjk : j < k) (hk : k ≤ n) :
+    (omitOrderEmb k j hjk).trans (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
+      (Fin.castLEOrderEmb (by omega : k - 1 + 1 ≤ n - 1 + 1)).trans
+        (omitOrderEmb n j (by omega)) := by
+  ext i; simp [val_omitOrderEmb]
+
+end Fin
+
+namespace SymplecticGeometry
+
+open SemiSSet
+
+/-! ### Generators and triples -/
+
+/-- A set of generators over a semisimplicial set `Z`: a type `P z` for every vertex `z`, with a
+grading `gr` and an action `a`. -/
+structure Generators (Z : SemiSSet.{u}) where
+  /-- The generators over a vertex. -/
+  P : Z.obj (op ⦋0⦌ₛ) → Type v
+  /-- The grading. -/
+  gr {z : Z.obj (op ⦋0⦌ₛ)} : P z → ℤ
+  /-- The action. -/
+  a {z : Z.obj (op ⦋0⦌ₛ)} : P z → ℝ
+
+namespace Generators
+
+variable {Z : SemiSSet.{u}} (P : Generators.{v, u} Z)
+
+/-- Transport of a generator along an equality of vertices. -/
+def cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.P z' :=
+  _root_.cast (congrArg P.P h) x
+
+variable {P}
+
+lemma cast_heq {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.cast h x ≍ x :=
+  _root_.cast_heq _ _
+
+@[simp]
+lemma cast_rfl {z : Z.obj (op ⦋0⦌ₛ)} (x : P.P z) : P.cast rfl x = x := (rfl)
+
+@[simp]
+lemma cast_cast {z z' z'' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (h' : z' = z'') (x : P.P z) :
+    P.cast h' (P.cast h x) = P.cast (h.trans h') x := by
+  subst h h'; rfl
+
+@[simp]
+lemma gr_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.gr (P.cast h x) = P.gr x := by
+  subst h; rfl
+
+@[simp]
+lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.cast h x) = P.a x := by
+  subst h; rfl
+
+/-- The generators over `Y` pulled back along a map `f : Y ⟶ Z`: over a vertex `y`, those of
+`P` over `f y`. -/
+@[expose] def pullback {Y : SemiSSet.{u}} (f : Y ⟶ Z) (P : Generators.{v, u} Z) :
+    Generators.{v, u} Y where
+  P y := P.P (f.app _ y)
+  gr := P.gr
+  a := P.a
+
+@[simp]
+lemma pullback_P {Y : SemiSSet.{u}} (f : Y ⟶ Z) (y : Y.obj (op ⦋0⦌ₛ)) :
+    (P.pullback f).P y = P.P (f.app _ y) := (rfl)
+
+@[simp]
+lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
+    (x : (P.pullback f).P y) : (P.pullback f).gr x = P.gr (z := f.app _ y) x := (rfl)
+
+@[simp]
+lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
+    (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
+
+end Generators
+
+/-- A triple `(σ, p, q)` over a set of generators `P`: an `n`-simplex `σ`, a generator `p` over
+its first vertex and a generator `q` over its last vertex, with `a p < a q` if `n = 0`. -/
+@[ext]
+structure Triple {Z : SemiSSet.{u}} (P : Generators.{v, u} Z) where
+  /-- The dimension of the simplex. -/
+  n : ℕ
+  /-- The simplex. -/
+  σ : Z.obj (op ⦋n⦌ₛ)
+  /-- The generator over the first vertex. -/
+  p : P.P (vertex σ 0)
+  /-- The generator over the last vertex. -/
+  q : P.P (vertex σ (Fin.last n))
+  /-- Over a vertex, the action increases strictly. -/
+  lt : n = 0 → P.a p < P.a q
+
+namespace Triple
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z}
+
+/-- The triple on the face of `t.σ` along an order embedding `e`, with a generator `p` over the
+vertex `i = e 0` and a generator `q` over the vertex `j = e m` of `t.σ`. -/
+@[expose] def restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi : e 0 = i) (hj : e (Fin.last m) = j) (p : P.P (vertex t.σ i))
+    (q : P.P (vertex t.σ j)) (h : m = 0 → P.a p < P.a q) : Triple P where
+  n := m
+  σ := face t.σ e
+  p := P.cast (by rw [vertex_face, hi]) p
+  q := P.cast (by rw [vertex_face, hj]) q
+  lt hm := by simpa using h hm
+
+@[simp]
+lemma n_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1)) {i j : Fin (t.n + 1)}
+    (hi hj p q h) : (t.restrict e (i := i) (j := j) hi hj p q h).n = m := (rfl)
+
+@[simp]
+lemma σ_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1)) {i j : Fin (t.n + 1)}
+    (hi hj p q h) : (t.restrict e (i := i) (j := j) hi hj p q h).σ = face t.σ e := (rfl)
+
+lemma p_restrict_heq (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) : (t.restrict e (i := i) (j := j) hi hj p q h).p ≍ p :=
+  by dsimp only [restrict, Generators.cast]; exact cast_heq _ _
+
+lemma q_restrict_heq (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) : (t.restrict e (i := i) (j := j) hi hj p q h).q ≍ q :=
+  by dsimp only [restrict, Generators.cast]; exact cast_heq _ _
+
+@[simp]
+lemma a_p_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) :
+    P.a (t.restrict e (i := i) (j := j) hi hj p q h).p = P.a p :=
+  by dsimp only [restrict]; exact Generators.a_cast _ _
+
+@[simp]
+lemma a_q_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) :
+    P.a (t.restrict e (i := i) (j := j) hi hj p q h).q = P.a q :=
+  by dsimp only [restrict]; exact Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) :
+    P.gr (t.restrict e (i := i) (j := j) hi hj p q h).p = P.gr p :=
+  by dsimp only [restrict]; exact Generators.gr_cast _ _
+
+@[simp]
+lemma gr_q_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1))
+    {i j : Fin (t.n + 1)} (hi hj p q h) :
+    P.gr (t.restrict e (i := i) (j := j) hi hj p q h).q = P.gr q :=
+  by dsimp only [restrict]; exact Generators.gr_cast _ _
+
+/-- The source of the product map that breaks `t` at the vertex `k` on the left: the triple
+`(σ|[0 … k], p, q)` for a generator `q` over `σ(k)`. -/
+@[expose] def prodLeft (t : Triple P) (k : ℕ) (hk : k ≤ t.n)
+    (q : P.P (vertex t.σ ⟨k, by omega⟩)) (hl : k = 0 → P.a t.p < P.a q) : Triple P :=
+  t.restrict (Fin.castLEOrderEmb (by omega : k + 1 ≤ t.n + 1)) (by ext; simp) (by ext; simp)
+    t.p q hl
+
+/-- The source of the product map that breaks `t` at the vertex `k` on the right: the triple
+`(σ|[k … n], q, r)` for a generator `q` over `σ(k)`. -/
+@[expose] def prodRight (t : Triple P) (k : ℕ) (hk : k ≤ t.n)
+    (q : P.P (vertex t.σ ⟨k, by omega⟩)) (hr : k = t.n → P.a q < P.a t.q) : Triple P :=
+  t.restrict (Fin.intervalOrderEmb (m := t.n + 1) (d := t.n - k) k (by omega)) (by ext; simp)
+    (by ext; simp; omega) q t.q
+    (fun h ↦ hr (by omega))
+
+/-- The source of the face map of `t` at the interior vertex `k`: the triple
+`(σ|[0 … k̂ … n], p, q)`. -/
+@[expose] def face (t : Triple P) (k : ℕ) (h₀ : 0 < k) (h₁ : k < t.n) : Triple P :=
+  t.restrict (Fin.omitOrderEmb t.n k h₁) (by ext; simp [Fin.val_omitOrderEmb, h₀])
+    (by ext; simp only [Fin.val_omitOrderEmb, Fin.val_last]; split_ifs <;> omega) t.p t.q
+    (fun h ↦ absurd h (by omega))
+
+@[simp]
+lemma n_prodLeft (t : Triple P) (k hk q hl) : (t.prodLeft k hk q hl).n = k := (rfl)
+
+@[simp]
+lemma n_prodRight (t : Triple P) (k hk q hr) : (t.prodRight k hk q hr).n = t.n - k := (rfl)
+
+@[simp]
+lemma n_face (t : Triple P) (k h₀ h₁) : (t.face k h₀ h₁).n = t.n - 1 := (rfl)
+
+@[simp]
+lemma σ_prodLeft (t : Triple P) (k hk q hl) :
+    (t.prodLeft k hk q hl).σ =
+      SemiSSet.face t.σ (Fin.castLEOrderEmb (by omega : k + 1 ≤ t.n + 1)) := (rfl)
+
+@[simp]
+lemma σ_prodRight (t : Triple P) (k hk q hr) :
+    (t.prodRight k hk q hr).σ =
+      SemiSSet.face t.σ (Fin.intervalOrderEmb (m := t.n + 1) (d := t.n - k) k (by omega)) := (rfl)
+
+@[simp]
+lemma σ_face (t : Triple P) (k h₀ h₁) :
+    (t.face k h₀ h₁).σ = SemiSSet.face t.σ (Fin.omitOrderEmb t.n k h₁) := (rfl)
+
+lemma p_prodLeft_heq (t : Triple P) (k hk q hl) : (t.prodLeft k hk q hl).p ≍ t.p :=
+  p_restrict_heq _ _ _ _ _ _ _
+
+lemma q_prodLeft_heq (t : Triple P) (k hk q hl) : (t.prodLeft k hk q hl).q ≍ q :=
+  q_restrict_heq _ _ _ _ _ _ _
+
+lemma p_prodRight_heq (t : Triple P) (k hk q hr) : (t.prodRight k hk q hr).p ≍ q :=
+  p_restrict_heq _ _ _ _ _ _ _
+
+lemma q_prodRight_heq (t : Triple P) (k hk q hr) : (t.prodRight k hk q hr).q ≍ t.q :=
+  q_restrict_heq _ _ _ _ _ _ _
+
+lemma p_face_heq (t : Triple P) (k h₀ h₁) : (t.face k h₀ h₁).p ≍ t.p :=
+  p_restrict_heq _ _ _ _ _ _ _
+
+lemma q_face_heq (t : Triple P) (k h₀ h₁) : (t.face k h₀ h₁).q ≍ t.q :=
+  q_restrict_heq _ _ _ _ _ _ _
+
+@[simp]
+lemma a_p_prodLeft (t : Triple P) (k hk q hl) : P.a (t.prodLeft k hk q hl).p = P.a t.p := by
+  exact a_p_restrict ..
+
+@[simp]
+lemma a_q_prodLeft (t : Triple P) (k hk q hl) : P.a (t.prodLeft k hk q hl).q = P.a q := by
+  exact a_q_restrict ..
+
+@[simp]
+lemma a_p_prodRight (t : Triple P) (k hk q hr) : P.a (t.prodRight k hk q hr).p = P.a q := by
+  exact a_p_restrict ..
+
+@[simp]
+lemma a_q_prodRight (t : Triple P) (k hk q hr) : P.a (t.prodRight k hk q hr).q = P.a t.q := by
+  exact a_q_restrict ..
+
+@[simp]
+lemma gr_p_prodLeft (t : Triple P) (k hk q hl) : P.gr (t.prodLeft k hk q hl).p = P.gr t.p := by
+  exact gr_p_restrict ..
+
+@[simp]
+lemma gr_q_prodLeft (t : Triple P) (k hk q hl) : P.gr (t.prodLeft k hk q hl).q = P.gr q := by
+  exact gr_q_restrict ..
+
+@[simp]
+lemma gr_p_prodRight (t : Triple P) (k hk q hr) : P.gr (t.prodRight k hk q hr).p = P.gr q := by
+  exact gr_p_restrict ..
+
+@[simp]
+lemma gr_q_prodRight (t : Triple P) (k hk q hr) :
+    P.gr (t.prodRight k hk q hr).q = P.gr t.q := by
+  exact gr_q_restrict ..
+
+@[simp]
+lemma a_p_face (t : Triple P) (k h₀ h₁) : P.a (t.face k h₀ h₁).p = P.a t.p := by
+  exact a_p_restrict ..
+
+@[simp]
+lemma a_q_face (t : Triple P) (k h₀ h₁) : P.a (t.face k h₀ h₁).q = P.a t.q := by
+  exact a_q_restrict ..
+
+@[simp]
+lemma gr_p_face (t : Triple P) (k h₀ h₁) : P.gr (t.face k h₀ h₁).p = P.gr t.p := by
+  exact gr_p_restrict ..
+
+@[simp]
+lemma gr_q_face (t : Triple P) (k h₀ h₁) : P.gr (t.face k h₀ h₁).q = P.gr t.q := by
+  exact gr_q_restrict ..
+
+/-- `t.IsProd t₁ t₂`: the triples `t₁` and `t₂` are the two sources of a product map into `t`,
+that is, `t₁ = (σ|[0 … k], p, q)` and `t₂ = (σ|[k … n], q, r)` for `t = (σ, p, r)`, a vertex
+`k` of `σ` and a generator `q` over `σ(k)`. The vertex `k` is the dimension of `t₁`. -/
+def IsProd (t t₁ t₂ : Triple P) : Prop :=
+  ∃ (k : ℕ) (hk : k ≤ t.n) (q : P.P (vertex t.σ ⟨k, by omega⟩)) (hl : k = 0 → P.a t.p < P.a q)
+    (hr : k = t.n → P.a q < P.a t.q), t₁ = t.prodLeft k hk q hl ∧ t₂ = t.prodRight k hk q hr
+
+/-- `t.IsFace k t'`: the triple `t'` is the source of the face map of `t` at the interior
+vertex `k`. -/
+def IsFace (t : Triple P) (k : ℕ) (t' : Triple P) : Prop :=
+  ∃ (h₀ : 0 < k) (h₁ : k < t.n), t' = t.face k h₀ h₁
+
+lemma isProd_prodLeft_prodRight (t : Triple P) (k hk q hl hr) :
+    t.IsProd (t.prodLeft k hk q hl) (t.prodRight k hk q hr) :=
+  ⟨k, hk, q, hl, hr, rfl, rfl⟩
+
+lemma isFace_face (t : Triple P) (k h₀ h₁) : t.IsFace k (t.face k h₀ h₁) := ⟨h₀, h₁, rfl⟩
+
+lemma IsProd.n_eq {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) : t₁.n + t₂.n = t.n := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  simp only [n_prodLeft, n_prodRight]; omega
+
+lemma IsFace.n_eq {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') : t'.n + 1 = t.n := by
+  obtain ⟨h₀, h₁, rfl⟩ := h
+  simp only [n_face]; omega
+
+/-- The image of a triple over the pulled-back generators `P.pullback f` under `f`. -/
+@[expose] def map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : Triple P where
+  n := t.n
+  σ := f.app _ t.σ
+  p := P.cast (map_vertex f t.σ 0) t.p
+  q := P.cast (map_vertex f t.σ (Fin.last t.n)) t.q
+  lt h := (Generators.a_cast (map_vertex f t.σ 0) t.p).trans_lt ((t.lt h).trans_eq
+    (Generators.a_cast (map_vertex f t.σ (Fin.last t.n)) t.q).symm)
+
+@[simp]
+lemma n_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).n = t.n :=
+  (rfl)
+
+@[simp]
+lemma σ_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    (t.map f).σ = f.app _ t.σ := (rfl)
+
+lemma p_map_heq {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).p ≍ t.p :=
+  Generators.cast_heq (map_vertex f t.σ 0) t.p
+
+lemma q_map_heq {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).q ≍ t.q :=
+  Generators.cast_heq (map_vertex f t.σ (Fin.last t.n)) t.q
+
+@[simp]
+lemma a_p_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.a (t.map f).p = P.a (z := f.app _ (vertex t.σ 0)) t.p :=
+  Generators.a_cast (map_vertex f t.σ 0) t.p
+
+@[simp]
+lemma a_q_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.a (t.map f).q = P.a (z := f.app _ (vertex t.σ (Fin.last t.n))) t.q :=
+  Generators.a_cast (map_vertex f t.σ (Fin.last t.n)) t.q
+
+@[simp]
+lemma gr_p_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.gr (t.map f).p = P.gr (z := f.app _ (vertex t.σ 0)) t.p :=
+  Generators.gr_cast (map_vertex f t.σ 0) t.p
+
+@[simp]
+lemma gr_q_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.gr (t.map f).q = P.gr (z := f.app _ (vertex t.σ (Fin.last t.n))) t.q :=
+  Generators.gr_cast (map_vertex f t.σ (Fin.last t.n)) t.q
+
+lemma map_prodLeft {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (k hk q hl) :
+    (t.prodLeft k hk q hl).map f =
+      (t.map f).prodLeft k hk (P.cast (map_vertex f t.σ ⟨k, by omega⟩) q)
+        (fun h ↦ (a_p_map f t).trans_lt ((hl h).trans_eq
+          (Generators.a_cast (map_vertex f t.σ ⟨k, by omega⟩) q).symm)) :=
+  Triple.ext rfl (heq_of_eq (SemiSSet.map_face _ _ _))
+    ((p_map_heq _ _).trans ((p_prodLeft_heq _ _ _ _ _).trans
+      ((p_prodLeft_heq _ _ _ _ _).trans (p_map_heq _ _)).symm))
+    ((q_map_heq _ _).trans ((q_prodLeft_heq _ _ _ _ _).trans
+      ((q_prodLeft_heq _ _ _ _ _).trans
+        (Generators.cast_heq (map_vertex f t.σ ⟨k, by omega⟩) q)).symm))
+
+lemma map_prodRight {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (k hk q hr) :
+    (t.prodRight k hk q hr).map f =
+      (t.map f).prodRight k hk (P.cast (map_vertex f t.σ ⟨k, by omega⟩) q)
+        (fun h ↦ (Generators.a_cast (map_vertex f t.σ ⟨k, by omega⟩) q).trans_lt
+          ((hr h).trans_eq (a_q_map f t).symm)) :=
+  Triple.ext rfl (heq_of_eq (SemiSSet.map_face _ _ _))
+    ((p_map_heq _ _).trans ((p_prodRight_heq _ _ _ _ _).trans
+      ((p_prodRight_heq _ _ _ _ _).trans
+        (Generators.cast_heq (map_vertex f t.σ ⟨k, by omega⟩) q)).symm))
+    ((q_map_heq _ _).trans ((q_prodRight_heq _ _ _ _ _).trans
+      ((q_prodRight_heq _ _ _ _ _).trans (q_map_heq _ _)).symm))
+
+lemma map_face {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (k h₀ h₁) :
+    (t.face k h₀ h₁).map f = (t.map f).face k h₀ h₁ :=
+  Triple.ext rfl (heq_of_eq (SemiSSet.map_face _ _ _))
+    ((p_map_heq _ _).trans ((p_face_heq _ _ _ _).trans
+      ((p_face_heq _ _ _ _).trans (p_map_heq _ _)).symm))
+    ((q_map_heq _ _).trans ((q_face_heq _ _ _ _).trans
+      ((q_face_heq _ _ _ _).trans (q_map_heq _ _)).symm))
+
+lemma IsProd.map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t t₁ t₂ : Triple (P.pullback f)}
+    (h : t.IsProd t₁ t₂) : (t.map f).IsProd (t₁.map f) (t₂.map f) := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  rw [map_prodLeft, map_prodRight]
+  exact isProd_prodLeft_prodRight _ _ _ _ _ _
+
+lemma IsFace.map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t t' : Triple (P.pullback f)} {k : ℕ}
+    (h : t.IsFace k t') : (t.map f).IsFace k (t'.map f) := by
+  obtain ⟨h₀, h₁, rfl⟩ := h
+  rw [map_face]
+  exact isFace_face _ _ _ _
+
+end Triple
+
+/-! ### Flow modules -/
+
+/-- A flow module over the generators `P` in a monoidal category `C` [Pardon2016, Definition
+7.1.4]: an object `obj t` for every triple, product maps `obj t₁ ⊗ obj t₂ ⟶ obj t` that break
+`t = (σ, p, r)` at a vertex `k` of `σ` (for `0 ≤ k ≤ n`), and face maps `obj t' ⟶ obj t` from the
+face of `σ` that omits an interior vertex `k` (for `0 < k < n`), such that two products, two
+faces, and a product and a face commute. Pardon asks that every composite of product and face
+maps be independent of the order in which they are applied, and remarks that this comes down to
+three basic commutation identities; these are the identities asked for here, with the one for a
+product and a face split by the factor that carries the face.
+
+The maps take their source triples as arguments, with a proof (`Triple.IsProd`, `Triple.IsFace`)
+that they are the sources; the identities are stated for any triples that satisfy these
+relations. -/
+structure FlowModule {Z : SemiSSet.{u}} (P : Generators.{v, u} Z) (C : Type*) [Category C]
+    [MonoidalCategory C] where
+  /-- The object of a triple. -/
+  obj : Triple P → C
+  /-- The product map that breaks `t` at the vertex `t₁.n`. -/
+  prod {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) : obj t₁ ⊗ obj t₂ ⟶ obj t
+  /-- The face map of `t` at the interior vertex `k`. -/
+  face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') : obj t' ⟶ obj t
+  /-- Breaking `t` at the two vertices `t₁.n` and `t₁.n + t₂.n`, first at the second and then
+  the front part at the first, or first at the first and then the back part at the second, gives
+  the same map. -/
+  prod_assoc {t t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) :
+    (prod h₁₂ ▷ obj t₃) ≫ prod h = (α_ _ _ _).hom ≫ (obj t₁ ◁ prod h₂₃) ≫ prod h'
+  /-- Omitting two interior vertices `j < k` in either order gives the same map. -/
+  face_face {t t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) :
+    face h₂ ≫ face h₁ = face h₄ ≫ face h₃
+  /-- A face of the left factor of a product is a face of the product. -/
+  prod_face_left {t t₁ t₂ t' t₁' : Triple P} {j : ℕ} (h₁ : t₁.IsFace j t₁')
+    (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁' t₂) (hf : t.IsFace j t') :
+    (face h₁ ▷ obj t₂) ≫ prod h = prod h' ≫ face hf
+  /-- A face of the right factor of a product is a face of the product. -/
+  prod_face_right {t t₁ t₂ t' t₂' : Triple P} {j : ℕ} (h₂ : t₂.IsFace j t₂')
+    (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁ t₂') (hf : t.IsFace (t₁.n + j) t') :
+    (obj t₁ ◁ face h₂) ≫ prod h = prod h' ≫ face hf
+
+namespace FlowModule
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
+  [MonoidalCategory C]
+
+/-- The flow module with every object the monoidal unit, the product maps the unitor, and the
+face maps the identity. -/
+@[expose, simps]
+def trivial (P : Generators.{v, u} Z) (C : Type*) [Category C] [MonoidalCategory C] :
+    FlowModule P C where
+  obj _ := 𝟙_ C
+  prod _ := (λ_ _).hom
+  face _ := 𝟙 _
+  prod_assoc _ _ _ _ := by monoidal_coherence
+  face_face _ _ _ _ _ := rfl
+  prod_face_left _ _ _ _ := by simp
+  prod_face_right _ _ _ _ := by simp
+
+instance : Inhabited (FlowModule P C) := ⟨trivial P C⟩
+
+/-- A map of flow modules: maps of the objects of every triple that commute with the product and
+the face maps. -/
+@[ext]
+structure Hom (W W' : FlowModule P C) where
+  /-- The map at a triple. -/
+  app (t : Triple P) : W.obj t ⟶ W'.obj t
+  /-- The maps commute with the product maps. -/
+  prod {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    (app t₁ ⊗ₘ app t₂) ≫ W'.prod h = W.prod h ≫ app t := by cat_disch
+  /-- The maps commute with the face maps. -/
+  face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    app t' ≫ W'.face h = W.face h ≫ app t := by cat_disch
+
+attribute [reassoc] Hom.prod Hom.face
+
+instance : Category (FlowModule P C) where
+  Hom := Hom
+  id W := { app _ := 𝟙 _ }
+  comp f g :=
+    { app t := f.app t ≫ g.app t
+      prod h := by
+        rw [← tensorHom_comp_tensorHom, Category.assoc, g.prod, f.prod_assoc]
+      face h := by rw [Category.assoc, g.face, f.face_assoc] }
+
+@[simp]
+lemma id_app (W : FlowModule P C) (t : Triple P) : Hom.app (𝟙 W) t = 𝟙 _ := (rfl)
+
+@[simp, reassoc]
+lemma comp_app {W W' W'' : FlowModule P C} (f : W ⟶ W') (g : W' ⟶ W'') (t : Triple P) :
+    Hom.app (f ≫ g) t = f.app t ≫ g.app t := (rfl)
+
+@[ext]
+lemma hom_ext {W W' : FlowModule P C} {f g : W ⟶ W'} (h : ∀ t, f.app t = g.app t) : f = g :=
+  Hom.ext (funext h)
+
+/-- The pullback of a flow module along a map `f : Y ⟶ Z`: a flow module over the generators
+`P.pullback f`, whose object at a triple is that of its image under `f`. -/
+@[expose, implicit_reducible]
+def pullback {Y : SemiSSet.{u}} (f : Y ⟶ Z) (W : FlowModule P C) :
+    FlowModule (P.pullback f) C where
+  obj t := W.obj (t.map f)
+  prod h := W.prod (h.map f)
+  face h := W.face (h.map f)
+  prod_assoc _ _ _ _ := W.prod_assoc _ _ _ _
+  face_face hjk _ _ _ _ := W.face_face hjk _ _ _ _
+  prod_face_left _ _ _ _ := W.prod_face_left _ _ _ _
+  prod_face_right _ _ _ _ := W.prod_face_right _ _ _ _
+
+@[simp]
+lemma pullback_obj {Y : SemiSSet.{u}} (f : Y ⟶ Z) (W : FlowModule P C)
+    (t : Triple (P.pullback f)) : (W.pullback f).obj t = W.obj (t.map f) := (rfl)
+
+@[simp]
+lemma pullback_prod {Y : SemiSSet.{u}} (f : Y ⟶ Z) (W : FlowModule P C)
+    {t t₁ t₂ : Triple (P.pullback f)} (h : t.IsProd t₁ t₂) :
+    (W.pullback f).prod h = W.prod (h.map f) := (rfl)
+
+@[simp]
+lemma pullback_face {Y : SemiSSet.{u}} (f : Y ⟶ Z) (W : FlowModule P C)
+    {t t' : Triple (P.pullback f)} {k : ℕ} (h : t.IsFace k t') :
+    (W.pullback f).face h = W.face (h.map f) := (rfl)
+
+/-! ### The support -/
+
+/-- The triples in the support of a flow module, for a predicate `empty` on the objects of `C`:
+the least predicate that holds for every triple whose object is not `empty`, and for the target of
+a product or face map whenever it holds for all of its sources. -/
+inductive MemSupport (W : FlowModule P C) (empty : C → Prop) : Triple P → Prop
+  /-- A triple whose object is not `empty` is in the support. -/
+  | of_not_empty {t : Triple P} : ¬ empty (W.obj t) → MemSupport W empty t
+  /-- The target of a product map whose two sources are in the support is in it. -/
+  | prod {t t₁ t₂ : Triple P} : t.IsProd t₁ t₂ → MemSupport W empty t₁ →
+      MemSupport W empty t₂ → MemSupport W empty t
+  /-- The target of a face map whose source is in the support is in it. -/
+  | face {t t' : Triple P} {k : ℕ} : t.IsFace k t' → MemSupport W empty t' →
+      MemSupport W empty t
+
+/-- The support of a flow module, for a predicate `empty` on the objects of `C` (emptiness for
+spaces and posets, being zero for complexes): the least set of triples that contains every triple
+whose object is not `empty`, and that contains the target of a product or face map whenever it
+contains all of its sources. -/
+def support (W : FlowModule P C) (empty : C → Prop) : Set (Triple P) :=
+  {t | W.MemSupport empty t}
+
+variable (W : FlowModule P C) (empty : C → Prop)
+
+@[simp]
+lemma mem_support_iff {t : Triple P} : t ∈ W.support empty ↔ W.MemSupport empty t := Iff.rfl
+
+lemma subset_support : {t | ¬ empty (W.obj t)} ⊆ W.support empty :=
+  fun _ ht ↦ MemSupport.of_not_empty ht
+
+lemma prod_mem_support {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
+    (h₂ : t₂ ∈ W.support empty) : t ∈ W.support empty :=
+  MemSupport.prod h h₁ h₂
+
+lemma face_mem_support {t t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+    (h' : t' ∈ W.support empty) : t ∈ W.support empty :=
+  MemSupport.face h h'
+
+/-- The support is contained in every set of triples that contains the triples whose object is
+not `empty` and is closed under the product and face maps. -/
+lemma support_subset {S : Set (Triple P)} (hS : {t | ¬ empty (W.obj t)} ⊆ S)
+    (hprod : ∀ {t t₁ t₂ : Triple P}, t.IsProd t₁ t₂ → t₁ ∈ S → t₂ ∈ S → t ∈ S)
+    (hface : ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t' ∈ S → t ∈ S) :
+    W.support empty ⊆ S := by
+  intro t ht
+  induction ht with
+  | of_not_empty h => exact hS h
+  | prod h _ _ ih₁ ih₂ => exact hprod h ih₁ ih₂
+  | face h _ ih => exact hface h ih
+
+/-- The support is the least set of triples that contains the triples whose object is not
+`empty` and is closed under the product and face maps. -/
+lemma isLeast_support :
+    IsLeast {S : Set (Triple P) | {t | ¬ empty (W.obj t)} ⊆ S ∧
+      (∀ {t t₁ t₂ : Triple P}, t.IsProd t₁ t₂ → t₁ ∈ S → t₂ ∈ S → t ∈ S) ∧
+      ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t' ∈ S → t ∈ S} (W.support empty) :=
+  ⟨⟨W.subset_support empty, W.prod_mem_support empty, W.face_mem_support empty⟩,
+    fun _ ⟨hS, hprod, hface⟩ ↦ W.support_subset empty hS hprod hface⟩
+
+end FlowModule
+
+end SymplecticGeometry
+
+end
