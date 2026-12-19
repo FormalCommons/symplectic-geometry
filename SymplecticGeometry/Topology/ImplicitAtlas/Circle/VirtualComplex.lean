@@ -93,7 +93,10 @@ The constructions follow those of Tau Ceti's file
 `partialVirtualComplexArrow_self` and
 `partialVirtualComplexArrow_comp_partialVirtualComplexArrow`) and `partialVirtualDiagram` are
 adapted here, with circle pairs and the equivariant chains `circleChains.diagonalAction` in place
-of topological pairs and `TopPair.diagonalChainAction`. Those of `partialVirtualChainDiagram`,
+of topological pairs and `TopPair.diagonalChainAction`; so is that of Tau Ceti's
+`TauCeti.ImplicitAtlas.isZero_invariantChainsFunctor_obj_of_surjective`, the vanishing of the
+invariant chains of a pair whose subspace is everything, as
+`circleChains.isZero_invariantFunctor_obj_of_surjective`. Those of `partialVirtualChainDiagram`,
 `virtualComplex` and `virtualComplexTopι` are adapted from Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree `d + m_B + 1` in
 place of `d + m_B`; `virtualComplexTopι` is the instance of the generic inclusion of a vertex
@@ -161,6 +164,16 @@ instance isStrictlyLE_invariantFunctor_obj (P : SingleObj G ⥤ CirclePair.{u}) 
     rw [diagonalAction_obj]
     infer_instance
   infer_instance
+
+/-- The complex of invariant equivariant chains vanishes on an action of `G` on a circle pair whose
+subspace is everything, since the cone of the Borel projection does
+(`circleChains.isZero_bifunctor_obj_of_surjective`). -/
+lemma isZero_invariantFunctor_obj_of_surjective {P : SingleObj G ⥤ CirclePair.{u}}
+    (hP : Function.Surjective (CirclePair.forget.obj (P.obj (SingleObj.star G))).map) :
+    IsZero ((invariantFunctor C L).obj P) := by
+  rw [invariantFunctor_obj]
+  exact (IsZero.iff_id_eq_zero _).2 <| limit.hom_ext fun j ↦ IsZero.eq_of_tgt
+    (isZero_bifunctor_obj_of_surjective (L.obj j) hP) _ _
 
 end circleChains
 
@@ -481,12 +494,8 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 @[simp]
 theorem deformationCirclePairRestriction_refl (hJB : J ⊆ B) :
     𝒮.deformationCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
-  let := 𝒮.deformationMulAction I hJB
-  have := 𝒮.deformationContinuousSMul I hJB
-  have := 𝒮.deformationSMulCommClass I hJB
-  rw [deformationCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_refl (TopCat.of (𝒜.deformationSpace I hJB))
-    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _
+  ext Y p
+  simp
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (hJB : J ⊆ B)
@@ -494,17 +503,8 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (
     𝒮.deformationCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationCirclePairRestriction hK hL I hJB h₁ =
       𝒮.deformationCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
-  let := 𝒮.deformationMulAction I hJB
-  have := 𝒮.deformationContinuousSMul I hJB
-  have := 𝒮.deformationSMulCommClass I hJB
-  rw [deformationCirclePairRestriction_def, deformationCirclePairRestriction_def,
-    deformationCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap
-    (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.mapsTo_smul_compl_deformationSupport hM I hJB)
-    (𝒮.mapsTo_smul_compl_deformationSupport hL I hJB)
-    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ _ _
-    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₂))
-    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₁))
+  ext Y p
+  simp
 
 @[reassoc]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' : I ⊆ I')

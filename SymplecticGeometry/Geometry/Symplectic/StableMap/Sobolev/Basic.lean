@@ -23,8 +23,10 @@ so it has no Sobolev extension of its own. This file gives the data, at a point 
 `(ξ, ė) ↦ D_i (ξ|_{C_i}) + K_i ((ξ x)_{x ∈ P}, ė)` on `C i`: an elliptic part plus a part of finite
 rank.
 
-* `SymplecticGeometry.StableMap.componentMap hu₀ i`: the restriction `f i` of `u₀` to the
-  component `C i`, as a smooth map.
+Write `f i` for the restriction of `u₀` to the component `C i`, as a smooth map
+(`SymplecticGeometry.StableMap.componentMap hu₀ i`, from
+`SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization`).
+
 * `SymplecticGeometry.StableMap.LinearizationSplitting G d η u₀ e₀ hu₀`: on each component a
   smooth real Cauchy–Riemann operator `D i` on the complex bundle
   `V i = (f i)^*(TM, J)`
@@ -143,18 +145,6 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M] [ChartedSpace H' M]
   {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   {u₀ : (Σ i, C i) → M}
-
-/-- The restriction of a map `u₀` on the normalization to the component `C i`, as a smooth map,
-for `u₀` smooth on each component (`hu₀`). -/
-def componentMap (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) (i : ι) :
-    C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯ :=
-  ⟨fun y ↦ u₀ ⟨i, y⟩, hu₀ i⟩
-
-/-- The restriction of `u₀` to `C i`, at a point `y`, is `u₀ ⟨i, y⟩`. -/
-@[simp]
-theorem componentMap_apply (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) (i : ι)
-    (y : C i) : componentMap hu₀ i y = u₀ ⟨i, y⟩ :=
-  (rfl)
 
 section SobolevDomain
 
