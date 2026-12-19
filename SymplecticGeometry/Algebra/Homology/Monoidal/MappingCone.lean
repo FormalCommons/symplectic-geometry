@@ -239,7 +239,7 @@ variable {C : Type*} [Category* C] [MonoidalCategory C] [Preadditive C] [HasZero
 
 /-- In a monoidal category of cochain complexes, `mapBifunctorMappingCone₁Iso` for the tensor
 product is compatible with the associator. For `φ : K ⟶ L` and complexes `M`, `N`, the two
-isomorphisms from `(mappingCone φ ⊗ M) ⊗ N` to `mappingCone (φ ▷ (M ⊗ N))` agree: the first
+morphisms from `(mappingCone φ ⊗ M) ⊗ N` to `mappingCone (φ ▷ (M ⊗ N))` agree: the first
 moves `M` and then `N` into the cone, giving `mappingCone ((φ ▷ M) ▷ N)`, and ends with the map of
 mapping cones induced by the associators of `K` and `L`; the second is the associator followed
 by moving `M ⊗ N` into the cone. No sign appears. -/
