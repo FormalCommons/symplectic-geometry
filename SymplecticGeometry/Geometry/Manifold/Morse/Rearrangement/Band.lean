@@ -39,8 +39,8 @@ stays in `P`. The stable sets are treated in the same way, with
 
 ## Main results
 
-* `TauCeti.IsAdaptedPseudoGradient.apply_le_apply_of_flowsTo`: `f` does not increase along a
-  trajectory.
+* `TauCeti.IsAdaptedPseudoGradient.apply_le_apply_of_reflTransGen`: `f` does not increase along
+  a chain of trajectories.
 * `TauCeti.IsAdaptedPseudoGradient.mem_of_reflTransGen_of_lt_apply` and
   `TauCeti.IsAdaptedPseudoGradient.mem_of_reflTransGen_of_apply_lt`: a chain of trajectories that
   starts (respectively ends) in `P` and stays above `a` (respectively below `b`) stays in `P`.
@@ -84,6 +84,7 @@ theorem bandTrajectorySet_def (a b : ℝ) (S : Set M) :
 
 /-- A point lies on `K S` when it is in the band and on the unstable or stable set of a point
 of `S`. -/
+@[simp]
 theorem mem_bandTrajectorySet_iff :
     x ∈ hX.bandTrajectorySet a b S ↔
       f x ∈ Icc a b ∧ ∃ p ∈ S, x ∈ hX.flow.unstableSet p ∨ x ∈ hX.flow.stableSet p := by
@@ -100,12 +101,13 @@ theorem bandTrajectorySet_mono (h : S ⊆ T) :
   let ⟨hx, p, hp, hxp⟩ := mem_bandTrajectorySet_iff.1 hx
   mem_bandTrajectorySet_iff.2 ⟨hx, p, h hp, hxp⟩
 
-/-- **The function does not increase along a trajectory.** If a trajectory runs from `c` to `d`,
-then `f d ≤ f c`. -/
-theorem apply_le_apply_of_flowsTo {c d : M} (h : hX.FlowsTo c d) : f d ≤ f c := by
+/-- **The function does not increase along a chain of trajectories.** If a chain of trajectories
+runs from `c` to `d`, then `f d ≤ f c`. -/
+theorem apply_le_apply_of_reflTransGen {c d : M} (h : Relation.ReflTransGen hX.FlowsTo c d) :
+    f d ≤ f c := by
   rcases eq_or_ne d c with rfl | hdc
   · exact le_rfl
-  · exact (apply_lt_apply_of_reflTransGen (.single h) hdc).le
+  · exact (apply_lt_apply_of_reflTransGen h hdc).le
 
 /-- **A chain of trajectories from `P` that stays above `a` stays in `P`.** Suppose that the
 critical points of `f` in `f⁻¹(a, b)` lie in `P ∪ Q`, that `f < b` on `P`, and that no trajectory
@@ -118,7 +120,7 @@ theorem mem_of_reflTransGen_of_lt_apply
   induction hpq with
   | refl => exact hp
   | @tail c d _ hcd ih =>
-    have hdc := apply_le_apply_of_flowsTo hcd
+    have hdc := apply_le_apply_of_reflTransGen (.single hcd)
     have hc : c ∈ P := ih (hq.trans_le hdc)
     obtain ⟨y, hy⟩ := flowsTo_iff.1 hcd
     have hd : d ∈ criticalPoints 𝓘(ℝ, E) f :=
@@ -137,7 +139,7 @@ theorem mem_of_reflTransGen_of_apply_lt
   induction hqp using Relation.ReflTransGen.head_induction_on with
   | refl => exact hp
   | @head c d hcd _ ih =>
-    have hdc := apply_le_apply_of_flowsTo hcd
+    have hdc := apply_le_apply_of_reflTransGen (.single hcd)
     have hd : d ∈ P := ih (hdc.trans_lt hq)
     obtain ⟨y, hy⟩ := flowsTo_iff.1 hcd
     have hc : c ∈ criticalPoints 𝓘(ℝ, E) f :=
@@ -209,9 +211,8 @@ theorem isCompact_bandTrajectorySet_inter_preimage_singleton (hf : IsMorse 𝓘(
 
 /-- **The trajectories of `P` and of `Q` through the band are disjoint.** If `P` consists of
 critical points and no trajectory runs between a point of `P` and a point of `Q`, in either
-direction, then no point lies on the unstable or stable set of a point of `P` and on the unstable
-or stable set of a point of `Q`; in particular `K P` and `K Q` are disjoint, and so are their
-traces on every level. -/
+direction, then `K P` and `K Q` are disjoint. Their traces on any level are then disjoint too, by
+`Disjoint.mono`. -/
 theorem disjoint_bandTrajectorySet (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f)
     (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
     (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) :
