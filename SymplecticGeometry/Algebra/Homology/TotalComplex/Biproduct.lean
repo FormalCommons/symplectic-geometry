@@ -11,8 +11,8 @@ public import Mathlib.Algebra.Homology.TotalComplex
 /-!
 # Total complexes of double complexes with biproduct columns
 
-Morphisms out of a degree of the total complex of a double complex are determined by their
-restrictions to its pieces `K.ιTotal c₁₂ i j n h` (Mathlib's
+For a double complex `K`, a morphism out of `(K.total c₁₂).X n` is determined by its
+restrictions to the pieces `K.ιTotal c₁₂ i j n h` (Mathlib's
 `HomologicalComplex₂.total.hom_ext`). When each column `K.X i` is, up to an isomorphism, a finite
 biproduct `⨁ F i` of complexes, each such piece is in turn the biproduct of the degrees
 `(F i s).X j`. This file states the resulting extensionality principle:
