@@ -27,8 +27,9 @@ are abbreviations of `mapBifunctor` and `mapBifunctorMap`) this is an isomorphis
 `mapBifunctorMap φ (𝟙 M) (curriedTensor C)`, so that the lemmas below apply to it.
 
 The isomorphism is put together from existing comparisons. Write `G` for the functor
-`X ↦ F(X, M)` to cochain complexes (`CategoryTheory.Functor.mapHomologicalComplexFlipObj`), so
-that the bicomplex `F(K, M)` is the image of `K` by `G`
+`X ↦ F(X, M)` to cochain complexes, `((F.flip.mapHomologicalComplex _).obj M).asFunctor`
+built from Mathlib's `HomologicalComplex.asFunctor`, so that the bicomplex `F(K, M)` is the
+image of `K` by `G`
 (`CategoryTheory.Functor.mapBifunctorHomologicalComplexObjObjIso`). Then
 * Mathlib's `CochainComplex.mappingCone.mapHomologicalComplexIso` identifies the image of
   `mappingCone φ` by `G` with the horizontal mapping cone of the image of `φ`;
@@ -71,10 +72,11 @@ variable {K L : CochainComplex C₁ ℤ} (φ : K ⟶ L) (M : CochainComplex C₂
   [HasMapBifunctor K M F] [HasMapBifunctor L M F] [HasMapBifunctor (mappingCone φ) M F]
 
 instance : HomologicalComplex₂.HasTotal
-    (mappingCone (((F.mapHomologicalComplexFlipObj _ M).mapHomologicalComplex _).map φ))
+    (mappingCone
+      ((((F.flip.mapHomologicalComplex _).obj M).asFunctor.mapHomologicalComplex _).map φ))
       (.up ℤ) :=
   HomologicalComplex₂.hasTotal_of_iso
-    (mapHomologicalComplexIso φ (F.mapHomologicalComplexFlipObj _ M)) _
+    (mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor) _
 
 /-- The isomorphism `mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F)`;
 for the tensor product, `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`. -/
@@ -82,9 +84,10 @@ def mapBifunctorMappingCone₁Iso :
     mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F (.up ℤ)) :=
   HomologicalComplex₂.total.mapIso
       (F.mapBifunctorHomologicalComplexObjObjIso _ _ M (mappingCone φ) ≪≫
-        mapHomologicalComplexIso φ (F.mapHomologicalComplexFlipObj _ M)) _ ≪≫
+        mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor) _ ≪≫
     (HomologicalComplex₂.totalMappingConeIso
-      (((F.mapHomologicalComplexFlipObj _ M).mapHomologicalComplex _).map φ)).symm ≪≫
+      ((((F.flip.mapHomologicalComplex _).obj M).asFunctor.mapHomologicalComplex _).map
+        φ)).symm ≪≫
     mappingCone.mapIso
       (HomologicalComplex₂.total.mapIso (F.mapBifunctorHomologicalComplexObjObjIso _ _ M K).symm _)
       (HomologicalComplex₂.total.mapIso (F.mapBifunctorHomologicalComplexObjObjIso _ _ M L).symm _)
@@ -118,7 +121,7 @@ lemma ι_mapBifunctorMappingCone₁Iso_hom_f (p q n : ℤ) (h : p + q = n) :
       (by omega),
     HomologicalComplex₂.inr_f_f_ιTotal_totalMappingConeIso_inv_f_assoc, inl_v_map_f, inr_f_map_f]
   simp only [Functor.mapBifunctorHomologicalComplexObjObjIso_hom_f_f,
-    Functor.mapHomologicalComplexFlipObj_map, NatTrans.mapHomologicalComplex_app_f,
+    HomologicalComplex.asFunctor_map_f, Functor.mapHomologicalComplex_obj_X,
     ιTotal_total_map_mapBifunctorHomologicalComplexObjObjIso_inv_f_assoc]
   -- the identity is that of the summand `F((mappingCone φ)^p, M^q)`
   exact id_comp _
