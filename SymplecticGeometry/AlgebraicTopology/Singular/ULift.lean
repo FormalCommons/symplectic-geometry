@@ -13,6 +13,7 @@ public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
+import SymplecticGeometry.Algebra.Homology.HomologySequence
 
 /-!
 # Singular homology across universes
@@ -297,6 +298,38 @@ lemma map_homologyMap_comp_uliftHomologyIso_hom {P Q : SSetPair.{v}} (f : P ⟶ 
     ← map_chainComplexMap_comp_mapChainComplexUliftIso_hom, HomologicalComplex.homologyMap_comp]
   exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _
     n).inv.naturality_assoc (chainComplexMap f M) _
+
+/-- The comparison `SSetPair.uliftHomologyIso` commutes with the connecting morphisms, the
+homology of the smaller simplicial set being compared by `SSet.uliftHomologyIso`. -/
+@[reassoc]
+lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat.{v} k)
+    (n m : ℕ) (h : m + 1 = n) :
+    (ModuleCat.uliftFunctor.{u} k).map (P.homologyδ M n m h) ≫
+        (SSet.uliftHomologyIso.{w, v, u} P.left M m).hom =
+      (P.uliftHomologyIso M n).hom ≫ (uliftFunctor.{v, u}.obj P).homologyδ _ n m h := by
+  have hS := P.shortExact_chainComplexShortComplex M
+  have hnm : (ComplexShape.down ℕ).Rel n m := by simpa using h
+  let φ : (P.chainComplexShortComplex M).map
+        ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex (ComplexShape.down ℕ)) ⟶
+      (uliftFunctor.{v, u}.obj P).chainComplexShortComplex ((ModuleCat.uliftFunctor.{u} k).obj M) :=
+    { τ₁ := (SSet.mapChainComplexUliftIso.{w, v, u} P.left M).hom
+      τ₂ := (SSet.mapChainComplexUliftIso.{w, v, u} P.right M).hom
+      τ₃ := (P.mapChainComplexUliftIso M).hom
+      comm₁₂ := (SSet.map_chainComplexMap_comp_mapChainComplexUliftIso_hom P.hom M).symm
+      comm₂₃ := (map_chainComplexπ_comp_mapChainComplexUliftIso_hom P M).symm }
+  have hδ := HomologicalComplex.HomologySequence.δ_naturality φ
+    (hS.map_of_exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _))
+    ((uliftFunctor.{v, u}.obj P).shortExact_chainComplexShortComplex _) n m hnm
+  have hF := hS.map_δ (ModuleCat.uliftFunctor.{u} k) n m hnm
+  simp only [uliftHomologyIso, SSet.uliftHomologyIso, Iso.trans_hom, Iso.app_hom, Iso.symm_hom,
+    Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
+  rw [homologyδ, homologyδ, ← cancel_epi
+      (((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
+        (P.chainComplex M)),
+    Category.assoc, Iso.hom_inv_id_app_assoc]
+  refine ((reassoc_of% hF) _).trans ?_
+  rw [Iso.hom_inv_id_app_assoc]
+  exact hδ
 
 end SSetPair
 
