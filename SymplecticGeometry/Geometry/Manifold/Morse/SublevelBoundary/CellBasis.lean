@@ -298,6 +298,20 @@ theorem bandCellCharacteristicMap_def
         D.ε_pos.le :=
   (rfl)
 
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+/-- The characteristic map of the cell of `p` takes its values in the source of the chart
+`D.chart p`. -/
+theorem bandCellCharacteristicMap_fst_apply_mem_chart_source
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) (w : TopCat.disk.{u} m) :
+    (TopPair.Hom.fst (bandCellCharacteristicMap D m p) w).val ∈
+      (D.chart p.val).source := by
+  rw [bandCellCharacteristicMap_def, OpenPartialHomeomorph.morseCharacteristicPairMap_fst,
+    OpenPartialHomeomorph.coe_morseCharacteristicMap_apply]
+  exact OpenPartialHomeomorph.morseCellMap_mem_source (ψ := (D.chart p.val).toOpenPartialHomeomorph)
+    (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+      (D.closedBall_subset_chart_target p.val)) _ (mem_closedBall_zero_iff.1 w.down.property)
+
 variable {D m} in
 /-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` of the narrow band into the band. -/
 abbrev bandUpperInclusion (D : 𝔬.BandCellChoice a b c) :

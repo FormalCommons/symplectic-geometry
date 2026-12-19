@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AddVertex
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Merge
+import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
 # The order on the strata of a triple
@@ -32,12 +33,17 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   strata form an `OrderTop` whose `⊤` is `top t`; `Stratum.isGreatest_top`. Since `simp`
   rewrites `⊤` to `top t`, `Stratum.le_top`, `Stratum.top_le_iff` and `Stratum.not_top_lt`
   state the basic order facts about `top t` in that form.
+* `Stratum.ext_of_vertices_cuts`: a stratum is determined by its vertices and its cut pairs.
+* `Stratum.le_iff` (reverse direction: `Stratum.le_of_vertices_subset_of_cuts_subset`): the order
+  is refinement, `s ≤ s'` exactly when `s'` keeps the vertices of `s` and its cut pairs are cut
+  pairs of `s`.
 
 ## Implementation notes
 
 The order is defined by its generating steps rather than by refinement of the data, as in
 Decision 3 of `design/flow-category-diagrams.md`; antisymmetry comes from the codimension count,
-so it needs no description of the order by refinement.
+so it does not need `Stratum.le_iff`, which is proved afterwards. That proof adds the missing
+vertices one at a time and then merges away the extra cut pairs, an induction on the codimension.
 
 ## References
 
@@ -198,6 +204,69 @@ instance instOrderTop : OrderTop (Stratum t) where
 /-- The top stratum is the greatest stratum of a triple. -/
 theorem isGreatest_top : IsGreatest Set.univ (top t) :=
   top_eq (t := t) ▸ isGreatest_univ
+
+/-- A stratum is determined by its vertices and its cut pairs: the vertices, listed in increasing
+order, give `ℓ` and `j`, and the cut pairs, listed in the lexicographic order of vertex and action
+(`strictMono_toLex_cut`), give `m`, `a` and `p`. -/
+theorem ext_of_vertices_cuts (hv : s.vertices = s'.vertices) (hc : s.cuts = s'.cuts) : s = s' := by
+  obtain ⟨hℓ, hj⟩ :=
+    Fin.exists_eq_cast_of_strictMono_of_range_eq s.j.strictMono s'.j.strictMono
+      (by rwa [vertices_def, vertices_def] at hv)
+  obtain ⟨hm, hk⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq s.strictMono_toLex_cut
+    s'.strictMono_toLex_cut <| by
+      simpa only [cuts_def, ← Set.range_comp, Function.comp_def] using
+        congrArg (Set.image fun x : Σ v, P.P (SemiSSet.vertex t.σ v) ↦ toLex (x.1, P.a x.2)) hc
+  -- each cut pair of `s` is the cut pair of `s'` at the same index
+  have hcut (i : Fin (s.m + 1)) : s.cut i = s'.cut (i.cast hm) := by
+    obtain ⟨k, hk'⟩ := s'.mem_cuts.1 (hc ▸ s.cut_mem_cuts i)
+    rw [← hk', s'.strictMono_toLex_cut.injective
+      ((congrArg (fun x ↦ toLex (x.1, P.a x.2)) hk').trans (hk i))]
+  clear hk hc hv
+  revert hℓ hj hm hcut
+  obtain ⟨ℓ, j, -, -, m, -, a, -, -, p, -, -, -⟩ := s
+  obtain ⟨ℓ', j', -, -, m', -, a', -, -, p', -, -, -⟩ := s'
+  intro hℓ hj hm hcut
+  dsimp only at hℓ hm
+  obtain rfl : ℓ = ℓ' := Nat.add_right_cancel hℓ
+  obtain rfl : m = m' := Nat.add_right_cancel hm
+  simp only [Fin.cast_eq_self, cut_def, Sigma.mk.injEq] at hj hcut
+  obtain rfl : j = j' := DFunLike.ext _ _ hj
+  obtain rfl : a = a' := OrderHom.ext _ _ (funext fun i ↦ j.injective (hcut i).1)
+  obtain rfl : p = p' := funext fun i ↦ eq_of_heq (hcut i).2
+  rfl
+
+/-- If the vertices of `s` are vertices of `s'` and the cut pairs of `s'` are cut pairs of `s`,
+then `s ≤ s'`: add the missing vertices one at a time, then merge away the extra cut pairs. -/
+lemma le_of_vertices_subset_of_cuts_subset (hv : s.vertices ⊆ s'.vertices)
+    (hc : s'.cuts ⊆ s.cuts) : s ≤ s' := by
+  induction hcd : s.codim using Nat.strong_induction_on generalizing s with | _ c ih
+  by_cases hv' : s'.vertices ⊆ s.vertices
+  · by_cases hc' : s.cuts ⊆ s'.cuts
+    · exact (ext_of_vertices_cuts (hv.antisymm hv') (hc'.antisymm hc)).le
+    obtain ⟨x, hxs, hxs'⟩ := Set.not_subset.1 hc'
+    obtain ⟨i, rfl⟩ := s.mem_cuts.1 hxs
+    -- the first and the last cut pairs are those of every stratum, so `0 < i < s.m`
+    have h₀ : 0 < (i : ℕ) := Nat.pos_of_ne_zero fun h ↦
+      hxs' (by rw [show i = 0 from Fin.ext h, cut_zero]; exact s'.zero_mem_cuts)
+    have h₁ : (i : ℕ) < s.m := lt_of_le_of_ne (Nat.lt_succ_iff.1 i.isLt) fun h ↦
+      hxs' (by rw [show i = Fin.last _ from Fin.ext h, cut_last]; exact s'.last_mem_cuts)
+    refine (s.le_merge i h₀ h₁).trans
+      (ih _ (by have := s.codim_merge i h₀ h₁; omega) (by rwa [vertices_merge]) ?_ rfl)
+    intro y hy
+    have hy' := hc hy
+    rw [← s.insert_cut_cuts_merge i h₀ h₁] at hy'
+    exact hy'.resolve_left (by rintro rfl; exact hxs' hy)
+  · obtain ⟨v, hvs', hvs⟩ := Set.not_subset.1 hv'
+    refine (s.le_addVertex hvs).trans
+      (ih _ (by have := s.codim_addVertex hvs; omega) ?_ (by rwa [cuts_addVertex]) rfl)
+    rw [vertices_addVertex]
+    exact Set.insert_subset hvs' hv
+
+/-- The order on strata is refinement [Pardon2016, §7.1]: `s ≤ s'` when the vertices of `s` are
+vertices of `s'` and the cut pairs of `s'` are cut pairs of `s`. -/
+theorem le_iff : s ≤ s' ↔ s.vertices ⊆ s'.vertices ∧ s'.cuts ⊆ s.cuts :=
+  ⟨fun h ↦ ⟨vertices_subset_of_le h, cuts_subset_of_le h⟩,
+    fun h ↦ le_of_vertices_subset_of_cuts_subset h.1 h.2⟩
 
 end Stratum
 
