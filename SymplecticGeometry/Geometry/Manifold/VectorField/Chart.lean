@@ -550,17 +550,9 @@ theorem HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas
     (hγ : HasMFDerivAt 𝓘(𝕜, 𝕜) 𝓘(𝕜, E) γ t ((1 : 𝕜 →L[𝕜] 𝕜).smulRight (X (γ t))))
     (ht : γ t ∈ q.source) :
     HasDerivAt (q ∘ γ) (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X (q (γ t))) t := by
-  have hqd := (((contMDiffOn_of_mem_maximalAtlas hq).contMDiffAt
-    (q.open_source.mem_nhds ht)).mdifferentiableAt one_ne_zero).hasMFDerivAt
-  have h : HasFDerivAt (q ∘ γ) ((1 : 𝕜 →L[𝕜] 𝕜).smulRight
-      (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q (γ t) (X (γ t)) : E)) t := by
-    refine (hasMFDerivAt_iff_hasFDerivAt.1 (hqd.comp t hγ)).congr_fderiv ?_
-    ext
-    -- `L (1 • v) = 1 • L v` for `L` the derivative of `q`, typed with tangent spaces.
-    exact ContinuousLinearMap.map_smul _ _ _
-  refine (hasDerivAt_iff_hasFDerivAt.2 h).congr_deriv ?_
-  rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X hq (q.map_source ht), q.left_inv ht,
-    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+  rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X hq (q.map_source ht), q.left_inv ht]
+  exact TauCeti.Manifold.hasDerivAt_comp_curve (((contMDiffOn_of_mem_maximalAtlas hq).contMDiffAt
+    (q.open_source.mem_nhds ht)).mdifferentiableAt one_ne_zero) hγ
 
 /-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
 open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of
