@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.Shrinking
-import Mathlib.Topology.LocalAtTarget
+import SymplecticGeometry.Topology.Maps.Embedding
 
 /-!
 # Shrinkings of implicit atlases as maps of atlases
@@ -365,11 +365,9 @@ and their restrictions form a shrinking of the boundary atlas `𝒜.boundaryAtla
 noncomputable def boundaryAtlas (S : 𝒜'.Shrinking 𝒜) :
     𝒜'.boundaryAtlas.toCore.Shrinking 𝒜.boundaryAtlas.toCore where
   thickeningMap I x := ⟨S.thickeningMap I x, S.thickeningMap_mem_boundary_iff.2 x.property⟩
-  -- The map is `restrictPreimage` of `ι_I`, after the identification `∂X'_I = ι_I⁻¹(∂X_I)`;
-  -- the two agree pointwise by definition.
   isOpenEmbedding_thickeningMap I :=
-    ((S.isOpenEmbedding_thickeningMap I).restrictPreimage (𝒜.boundary I)).comp
-      (Homeomorph.setCongr (S.boundary_eq_preimage I)).isOpenEmbedding
+    (S.isOpenEmbedding_thickeningMap I).restrict_of_mem_iff fun _ ↦
+      S.thickeningMap_mem_boundary_iff
   thickeningMap_act I g x := Subtype.ext <| by
     simp only [coe_restrictAct_apply, S.thickeningMap_act]
   baseHomeomorph_thickeningMap x := Subtype.ext <| by
