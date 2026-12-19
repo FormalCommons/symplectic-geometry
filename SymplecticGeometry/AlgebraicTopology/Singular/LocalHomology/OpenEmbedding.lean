@@ -43,6 +43,10 @@ homology of `M` along compact subsets of the source of `c`.
 * `OpenPartialHomeomorph.isZero_localHomology_of_isCompact_of_subset_source`: local homology
   along compact subsets of the source of an open partial homeomorphism `M → Q` vanishes above
   any degree above which it vanishes along compact subsets of `Q`.
+* `OpenPartialHomeomorph.isZero_localHomology_symm_image_iff`: for a compact set `K` in the
+  target of an open partial homeomorphism `c : M → Q`, local homology of `M` along `c.symm '' K`
+  vanishes exactly when that of `Q` along `K` does. Its proof is the excision step of Tau Ceti's
+  `TauCeti.isZero_localHomology_symm_image_halfSpace`, for any open partial homeomorphism.
 
 ## References
 
@@ -166,6 +170,31 @@ theorem isZero_localHomology_of_isCompact_of_subset_source (c : OpenPartialHomeo
   refine isZero_localHomology_of_isOpenEmbedding_of_isCompact R c.sourceRestrict
     c.isOpenEmbedding_sourceRestrict h ?_ hk
   rwa [hj.isInducing.isCompact_iff, image_preimage_eq_of_subset hKj]
+
+/-- **Local homology along a compact set, read in an open partial homeomorphism.** For an open
+partial homeomorphism `c : M → Q` between Hausdorff spaces and a compact set `K` in the target
+of `c`, `Hₖ(M, M ∖ c.symm '' K)` vanishes exactly when `Hₖ(Q, Q ∖ K)` does: excision along the
+inclusion of the source of `c` and along `c.sourceRestrict` identifies both with the local
+homology of the source along `c.symm '' K`. This is the excision step of the proof of Tau
+Ceti's `TauCeti.isZero_localHomology_symm_image_halfSpace`, for any open partial
+homeomorphism. -/
+theorem isZero_localHomology_symm_image_iff (c : OpenPartialHomeomorph M Q) {K : Set Q}
+    (hK : IsCompact K) (hKc : K ⊆ c.target) (k : ℕ) :
+    IsZero (localHomology R (c.symm '' K) k) ↔ IsZero (localHomology R K k) := by
+  have hL : c.symm '' K = c.source ∩ c ⁻¹' K := c.symm_image_eq_source_inter_preimage hKc
+  have hLc : IsCompact (c.symm '' K) := hK.image_of_continuousOn (c.continuousOn_symm.mono hKc)
+  have hKj : ContinuousMap.subtypeVal c.source ⁻¹' (c.symm '' K) = c.sourceRestrict ⁻¹' K := by
+    ext z
+    simp only [mem_preimage, ContinuousMap.subtypeVal_apply, hL, mem_inter_iff,
+      c.sourceRestrict_apply]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨z.property, h⟩⟩
+  refine (isZero_localHomology_iff_of_isOpenEmbedding R (ContinuousMap.subtypeVal c.source)
+    c.open_source.isOpenEmbedding_subtypeVal rfl hLc.isClosed
+    (fun x hx ↦ ⟨⟨x, (hL ▸ hx).1⟩, rfl⟩) k).symm.trans ?_
+  exact isZero_localHomology_iff_of_isOpenEmbedding R c.sourceRestrict
+    c.isOpenEmbedding_sourceRestrict hKj.symm hK.isClosed
+    (fun y hy ↦ ⟨⟨c.symm y, c.map_target (hKc hy)⟩,
+      (c.sourceRestrict_apply _).trans (c.right_inv (hKc hy))⟩) k
 
 end OpenPartialHomeomorph
 
