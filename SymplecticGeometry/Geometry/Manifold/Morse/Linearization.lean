@@ -687,7 +687,7 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
   exact inner_vectorFieldChartDerivative_mgradient_comm (mdifferentiableAt_mgradient hf.neg)
     hf.neg hcrit' u v
 
-/-- **The flow generator of the negative gradient at every time is symmetric for the metric.**
+/-- **Multiples of the chart derivative of the negative gradient are symmetric for the metric.**
 Under the hypotheses of `inner_apply_comm_neg_mgradient`, every multiple `s • A` of the chart
 derivative `A` at `p` of the negative gradient of `f` is symmetric for the inner product of `g`
 at `p`: `g_p (v, (s • A) u) = g_p (u, (s • A) v)`. -/
