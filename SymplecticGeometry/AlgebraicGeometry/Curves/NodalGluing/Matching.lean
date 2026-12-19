@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # Isomorphisms of nodal curves from a matching of components, flag pairs and marks
@@ -45,15 +46,6 @@ open scoped Manifold ContDiff
 namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
-
-/-- Two points are the two points of a flag pair exactly when they are the flag points of some
-branch and of the other branch of its node. -/
-theorem flagRel_iff_exists_flagPoint {x y : Σ i, X i} :
-    flagRel d x y ↔ ∃ p : Flag × Bool, x = flagPoint d p ∧ y = flagPoint d (p.1, !p.2) := by
-  refine ⟨fun h ↦ ?_, fun ⟨p, hx, hy⟩ ↦ by rw [hx, hy, flagRel_flagPoint_iff]⟩
-  obtain ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩ := (flagRel_def d x y).mp h
-  · exact ⟨(f, false), by simpa using hx, by simpa using hy⟩
-  · exact ⟨(f, true), by simpa using hx, by simpa using hy⟩
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
