@@ -342,10 +342,11 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
     rw [Fintype.card_option]
     omega
   obtain ⟨C₁, hC₁, hw₁⟩ := ih _ (by rw [Fintype.card_option]; omega)
-    (forget ((Function.Embedding.subtype _).optionElim j₁ (by simpa using hj₁)) h₁
+    (StableCurve.forget ((Function.Embedding.subtype _).optionElim j₁ (by simpa using hj₁)) h₁
       ⟨w, hw⟩).property rfl
   obtain ⟨C₂, hC₂, hw₂⟩ := ih _ (by rw [Fintype.card_option]; omega)
-    (forget ((Function.Embedding.subtype _).optionElim a (by simp)) h₂ ⟨w, hw⟩).property rfl
+    (StableCurve.forget ((Function.Embedding.subtype _).optionElim a (by simp)) h₂
+      ⟨w, hw⟩).property rfl
   exact ⟨_, (isStable_reindex_equiv_iff _ _).2 (IsStable.clutch C₁ C₂ hC₁ hC₂),
     crossRatios_reindex_clutch hw rfl hj₁ C₁ C₂ (fun q ↦ by rw [hw₁, forget_apply])
       fun q ↦ by rw [hw₂, forget_apply]⟩
