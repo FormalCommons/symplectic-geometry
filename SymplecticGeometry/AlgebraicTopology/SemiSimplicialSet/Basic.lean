@@ -153,6 +153,15 @@ lemma face_face {k m n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (m + 1) ↪o
     SemiSimplexCategory.homEquiv.injective (by simp)
   simp [face_def, this]
 
+/-- Faces of a simplex along embeddings of possibly different, but equal, dimensions agree
+when the embeddings take the same values. -/
+lemma face_heq_face {n d d' : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (d + 1) ↪o Fin (n + 1))
+    (e' : Fin (d' + 1) ↪o Fin (n + 1)) (hd : d = d')
+    (he : ∀ x, e x = e' (Fin.cast (by omega) x)) :
+    face σ e ≍ face σ e' := by
+  subst hd
+  exact heq_of_eq (congrArg _ (by ext x; simp [he]))
+
 @[simp]
 lemma map_face {m n : ℕ} (f : X ⟶ Y) (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (m + 1) ↪o Fin (n + 1)) :
     f.app _ (face σ e) = face (f.app _ σ) e :=
