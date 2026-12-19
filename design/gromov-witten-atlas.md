@@ -34,10 +34,14 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
   with `ω.Tames J` (Tau Ceti's `TauCeti.SmoothTwoForm.Tames`). The class
   $\beta$ lies in Tau Ceti's `TauCeti.secondHomology M`, integral singular
   homology, where Tau Ceti's classes of prestable maps live.
-- **Families of structures.** Every file is written for a smooth family
-  `Jfam : P → TauCeti.SmoothAlmostComplexStructure I M` of $\omega$-tame
-  structures over a parameter space `P`, and a stable map remembers its
-  parameter $p$. The plan's spaces are the case `P = PUnit`; the
+- **Families of structures.** Every file is written for a family
+  `Jfam : P → TauCeti.SmoothAlmostComplexStructure I M` over a parameter
+  space `P`, and a stable map remembers its parameter $p$. A file whose
+  statements use smoothness in $p$ or tameness assumes
+  `TauCeti.SmoothTwoForm.TamesSmoothFamily ω IP Jfam`: `Jfam` is the
+  family of frozen structures of a smooth
+  `TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤`, and $\omega$
+  tames each `Jfam p`. A file that uses neither takes any `Jfam`. The plan's spaces are the case `P = PUnit`; the
   independence of $J$ (Pardon, Lemma 9.3.2) uses `P = unitInterval` and
   the same construction, as the plan's proof says. Doing the construction
   once for families avoids proving each step twice.
@@ -227,9 +231,10 @@ and the declarations about it and about thickenings under
 
 Stable maps and divisors. Imports Tau Ceti only; can start at once.
 
-- `StableMap Jfam g n β`: a structure bundling a parameter `p : P` and an
-  object of `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements`
-  (a marked nodal curve with a map `u`), with the conditions of
+- `StableMap Jfam g n β`: a structure bundling a parameter `p : P`, a
+  marked nodal curve `curve` and a map `u` from it, which form the object
+  `toElements` of
+  `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements`, with the conditions of
   `TauCeti.effectiveClasses` on the components and the glued curve,
   `TauCeti.IsPrestableMap (Jfam p) d u`, arithmetic genus `g`, finite
   isotropy, and `TauCeti.normalizationClass = β`. API: `p`, `u`,

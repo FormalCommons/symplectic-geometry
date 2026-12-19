@@ -248,13 +248,13 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    `virtualComplexEnlargeBy_trans` is an equation; it follows from
    `virtualComplexEnlargeAt_comm`, which is exact. The product maps of
    the augmented virtual flow module use the product of virtual complexes
-   `virtualComplexProd` of *Stratified virtual complexes*
-   (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), with
-   `virtualComplexProd_assoc` and `virtualComplexProd_enlarge`
+   `virtualComplexProdWith` of *Stratified virtual complexes*
+   (`Topology/ImplicitAtlas/VirtualComplex/Prod.lean`), for an
+   `IndexedChains.Product` of the chains of Decision 9, with
+   `virtualComplexProdWith_assoc` and `virtualComplexProdWith_enlargeAt`
    (`VirtualComplex/ProdAssoc.lean`); this part defines no product of its
-   own. As planned there, `virtualComplexProd` is for singular chains, so
-   it has to apply to the chains of Decision 9 as well; #17403 asks part
-   69's design for that.
+   own. `Augmented.lean` builds that `IndexedChains.Product`, and its
+   `IsAssoc`, from the products of the chain models.
 9. **The chain models are part 71's, and each simplex carries one.** This
    is Decision 3 of the design of *Circle actions on implicit atlases*
    (`design/circle-implicit-atlases.md`, #17359). A simplex of the
@@ -468,8 +468,9 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   map by fixed cycles `virtualComplexEnlargeBy`, the composite of part
   68's `virtualComplexEnlargeAt` applied to the cycles `E α`, with
   `virtualComplexEnlargeBy_trans` for $B\subseteq B'\subseteq B''$.
-  The product maps below are `virtualComplexProd` of *Stratified virtual
-  complexes* (Decision 8).
+  The product maps below are `virtualComplexProdWith` of *Stratified
+  virtual complexes* for the `IndexedChains.Product` of these chains,
+  which this file builds with its `IsAssoc` (Decision 8).
 - `augmentedVirtualComplex 𝒜 B E M t`, `augmentedBoundaryComplex` and
   `augmentedObstructionComplex`, for finite index sets `B`, fixed cycles
   `E` and a chain model `M`: the flag totals of Decision 8; their
@@ -649,7 +650,7 @@ Proposition 7.8.4 calls it a diagram of simplicial sets.
   `Extension.lean`, its orientation data of cell-like stratified atlases
   for `ImplicitAtlas.lean`, the boundary orientation data
   `CellLikeStratification.Orientation.boundary` for `Orientation.lean`, and
-  the product of virtual complexes `virtualComplexProd` with its
+  the product of virtual complexes `virtualComplexProdWith` with its
   associativity and enlargement for `Augmented.lean`; `IndexedChains`, its
   virtual complexes and the enlargement map `virtualComplexEnlargeAt`
   (*Virtual fundamental class*) for `Augmented.lean`; the chain models

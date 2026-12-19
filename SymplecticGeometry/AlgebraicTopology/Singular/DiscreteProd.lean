@@ -48,8 +48,8 @@ transported along the same isomorphism.
 
 ## References
 
-* S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*, Princeton University Press,
-  1952, Chapter I, Section 3 (the additivity axiom).
+* [S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
+  Princeton University Press, 1952, Chapter I, Section 3 (the additivity axiom).
 * A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, Proposition 2.6
   (homology of a disjoint union).
 -/
