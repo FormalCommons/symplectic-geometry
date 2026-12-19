@@ -44,7 +44,10 @@ partial virtual complexes, with circle pairs and the equivariant chains
   inclusion, and `boundaryPartialComplexMap` the unweighted comparison, which commutes with the
   inclusion (`boundaryPartialComplexInclusion_comp_partialVirtualComplexMap`). When the
   boundary `∂X_J` is empty, so is `∂ₓD`, and the boundary complex vanishes
-  (`isZero_boundaryPartialComplex_obj_of_boundary_eq_empty`).
+  (`isZero_boundaryPartialComplex_obj_of_boundary_eq_empty`). It vanishes too when the boundary
+  `bd` of `X` is empty (`isZero_boundaryPartialComplex_obj_of_bd_eq_empty`): `∂ₓD` then misses
+  every support (`disjoint_deformationBoundary_deformationSupport_of_bd_eq_empty`, in the
+  namespace `TauCeti.ImplicitAtlasWithBoundary`), so each boundary circle pair is `(∂ₓD, ∂ₓD)`.
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`: the definitions and proofs of
@@ -98,6 +101,21 @@ theorem mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport {I I' J 
   rw [mem_preimage, coe_deformationBoundaryMap_apply,
     ImplicitAtlas.Core.deformationMap_mem_deformationSupport_iff] at h
   exact hp h.1
+
+/-- If `X` has empty boundary `bd`, the physical boundary `∂ₓD` of `D_(I,J,B)` misses the support
+`Z_K` of every subset `K ⊆ X`: the footprint of a point of `Z_K ∩ ∂ₓD` would lie in `∂X_∅`, the
+preimage of `bd` (`boundary_empty`, `footprintMap_mem_boundary_iff`). Unlike
+`isEmpty_deformationBoundary_of_boundary_eq_empty`, `∂ₓD` itself may be nonempty. -/
+theorem disjoint_deformationBoundary_deformationSupport_of_bd_eq_empty (hbd : bd = ∅)
+    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
+    Disjoint (𝒜.deformationBoundary I hJB : Set (𝒜.deformationSpace I hJB))
+      (𝒜.deformationSupport I hJB K) := by
+  refine Set.disjoint_left.2 fun p hp hK ↦ ?_
+  obtain ⟨-, hx, -⟩ := ImplicitAtlas.Core.mem_deformationSupport.1 hK
+  have := (𝒜.footprintMap_mem_boundary_iff (Finset.empty_subset J) ⟨_, hx⟩).2
+    (mem_deformationBoundary.1 hp)
+  rw [𝒜.boundary_empty] at this
+  exact hbd.subset this
 
 end TauCeti.ImplicitAtlasWithBoundary
 
@@ -737,6 +755,20 @@ theorem isZero_boundaryPartialComplex_obj_of_boundary_eq_empty (hJ : 𝒜.bounda
   have := 𝒜.isEmpty_deformationBoundary_of_boundary_eq_empty I hJB hJ
   exact (shiftFunctor _ _).map_isZero
     (circleChains.isZero_invariantFunctor_obj_of_surjective _ fun p ↦ (this.false p).elim)
+
+/-- If `X` has empty boundary `bd`, as for an implicit atlas without boundary, the equivariant
+boundary complex vanishes: the physical boundary `∂ₓD` may be nonempty, but it misses the support
+`Z_(π⁻¹(K))` (`disjoint_deformationBoundary_deformationSupport_of_bd_eq_empty`), so the subspace
+`∂ₓD ∖ Z_(π⁻¹(K))` of the boundary circle pair is everything. -/
+theorem isZero_boundaryPartialComplex_obj_of_bd_eq_empty (hbd : bd = ∅)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsZero ((𝒮.boundaryPartialComplex I hJB k).obj K) :=
+  -- The boundary circle pair is exposed as `CirclePair.of` of the complement of the support, whose
+  -- embedding is the inclusion of a subtype (`TopPair.ofSubset_map`); `rfl` sees through both.
+  (shiftFunctor _ _).map_isZero (circleChains.isZero_invariantFunctor_obj_of_surjective _
+    fun p ↦ ⟨⟨p, Set.disjoint_left.1
+      (𝒜.disjoint_deformationBoundary_deformationSupport_of_bd_eq_empty hbd I hJB _)
+        p.property⟩, rfl⟩)
 
 variable {I}
 
