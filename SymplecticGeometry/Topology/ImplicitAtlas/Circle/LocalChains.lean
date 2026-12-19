@@ -239,17 +239,11 @@ private lemma isHomotopyKSheaf_of_iso_complPairDiagram {N : Type u} [Topological
     (e : G ⋙ Φ ≅ TauCeti.complPairDiagram (K := fun K : (Compacts X)ᵒᵖ ↦ W K.unop)
       (fun _ _ h ↦ W.monotone (leOfHom h.unop))) :
     TopCat.KPresheaf.IsHomotopyKSheaf ((G ⋙ Prod.sectR (ModuleCat.of R R) _) ⋙ (𝟭 _).prod Φ ⋙
-      circleChains.chainsFunctor (ModuleCat.{u} R)) := by
-  refine ((hW.of_iso (TauCeti.complPairDiagramChainsIso _ W 1).symm).of_iso
+      circleChains.chainsFunctor (ModuleCat.{u} R)) :=
+  ((hW.of_iso (TauCeti.complPairDiagramChainsIso _ W 1).symm).of_iso
     (Functor.isoWhiskerRight e.symm _)).of_iso
-    (NatIso.ofComponents (F := (G ⋙ Φ) ⋙ (TopPair.singularChainComplexFunctor _).obj
-      (ModuleCat.of R R) ⋙ (ComplexShape.embeddingUpIntLE 1).extendFunctor _)
-      (fun _ ↦ Iso.refl _) fun h ↦ ?_)
-  simp only [Functor.comp_map, Functor.prod_map, Functor.id_map, Prod.sectR_map,
-    circleChains.chainsFunctor_map_id_prod, Iso.refl_hom]
-  -- The identities are typed by `chainsFunctor`'s values, which `simp` does not see as the
-  -- extended singular chains of the other side, so `Category.comp_id` is applied by hand.
-  exact (Category.comp_id _).trans (Category.id_comp _).symm
+    (Functor.isoWhiskerLeft (G ⋙ Φ)
+      (circleChains.sectRCompChainsFunctorIso (ModuleCat.{u} R) _).symm)
 
 variable [WeaklyLocallyCompactSpace X]
 
