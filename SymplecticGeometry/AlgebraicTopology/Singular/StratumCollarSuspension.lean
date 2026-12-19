@@ -100,7 +100,9 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     base := z
     coe_base := rfl
     subset_preimage := hDB
-    isOpen_preimage := hDo
+    domain_mem_nhdsWithin :=
+      (preimage_coe_mem_nhds_subtype (a := ⟨(z : Y), hDB z.property⟩)).1
+        (hDo.mem_nhds z.property)
     inter_collarSegment_subset := hKB
     mem_nhds := hqY
     chart := φ
