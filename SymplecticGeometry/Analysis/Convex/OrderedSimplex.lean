@@ -27,7 +27,8 @@ polytope `TauCeti.orderPolytope (Fin n)`, the set of `x : Fin n → ℝ` with
 `TauCeti.interior_orderPolytope_nonempty`, in `SymplecticGeometry.Analysis.Convex.OrderPolytope`).
 Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates equal
 to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
-all coordinates `1`.
+all coordinates `1`, and the vertices are the points of the simplex whose coordinates are all `0`
+or `1` (`exists_simplexVertex_eq_iff`).
 
 A morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory` gives the affine map
 `simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
@@ -103,6 +104,48 @@ theorem simplexVertex_injective (n : ℕ) : Function.Injective (simplexVertex n)
   have := congrFun h ⟨n - j, hk⟩
   simp only [simplexVertex_apply] at this
   split_ifs at this <;> first | omega | norm_num at this
+
+/-- The vertices of the simplex `orderPolytope (Fin n)` are its points whose coordinates are all
+`0` or `1`. -/
+theorem exists_simplexVertex_eq_iff {n : ℕ} {x : Fin n → ℝ} :
+    (∃ i, simplexVertex n i = x) ↔ x ∈ orderPolytope (Fin n) ∧ ∀ k, x k = 0 ∨ x k = 1 := by
+  classical
+  refine ⟨?_, fun ⟨hx, h01⟩ ↦ ?_⟩
+  · rintro ⟨i, rfl⟩
+    refine ⟨simplexVertex_mem n i, fun k ↦ ?_⟩
+    rw [simplexVertex_apply]
+    split_ifs <;> simp
+  rw [mem_orderPolytope] at hx
+  set S : Finset (Fin n) := {k | x k = 1} with hS
+  have hup {k l : Fin n} (hk : x k = 1) (hkl : k ≤ l) : x l = 1 :=
+    le_antisymm (hx.1 l).2 (hk ▸ hx.2 hkl)
+  refine ⟨⟨#S, Nat.lt_succ_of_le ((card_le_univ S).trans (by simp))⟩, funext fun k ↦ ?_⟩
+  rw [simplexVertex_apply]
+  rcases h01 k with hk | hk
+  · -- every coordinate equal to `1` comes after `k`, so `#S + k < n`
+    have hsub : S ⊆ Finset.Ioi k := fun l hl ↦ by
+      rw [hS, mem_filter] at hl
+      rw [Finset.mem_Ioi]
+      by_contra! hlk
+      have := hup hl.2 hlk
+      rw [hk] at this
+      norm_num at this
+    have := (Finset.card_le_card hsub).trans_eq (Fin.card_Ioi k)
+    rw [hk]
+    split_ifs with h
+    · simp only at h
+      omega
+    · rfl
+  · -- every coordinate from `k` on is `1`, so `n ≤ #S + k`
+    have hsub : Finset.Ici k ⊆ S := fun l hl ↦ by
+      rw [hS, mem_filter]
+      exact ⟨mem_univ _, hup hk (Finset.mem_Ici.1 hl)⟩
+    have := (Fin.card_Ici k).symm.trans_le (Finset.card_le_card hsub)
+    rw [hk]
+    split_ifs with h
+    · rfl
+    · simp only at h
+      omega
 
 /-! ### Barycentric coordinates -/
 
