@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
-import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
 /-!
@@ -224,9 +223,9 @@ chart. -/
 theorem apply_eq_add_norm_sq {y : M} (hy : y ∈ (D.chart q.val).source)
     (h0 : 𝔬.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
   rw [chart_source] at hy
-  rw [D.negativeCoord_eq_take q, coe_chart] at h0
-  rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_take_eq_zero q.property _ hy.1 h0,
-    q.val.property]
+  rw [negativeCoord_def] at h0
+  rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero _ q.property
+    hy.1 h0, q.val.property]
 
 /-- The **stable disc** `S_q` of a critical point `q` of index `m` on the level `c`: the points of
 the source of `D.chart q` where `ν_q` vanishes and the chart has norm at most `√ε`. -/
