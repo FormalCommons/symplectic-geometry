@@ -163,9 +163,7 @@ theorem isClosed_brokenTrajectorySpaceBoundary_negGradientFlow (x y : M) :
   Flow.isClosed_brokenTrajectorySpaceBoundary (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
-    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩)
-    (antitone_negGradientFlow g hf)
-    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) x y
+    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) x y
 
 end SymplecticGeometry
 

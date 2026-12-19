@@ -249,9 +249,10 @@ proves this for its boundary, a different set (see `Flow.brokenTrajectorySpaceBo
 flow of an adapted Morse–Smale pseudo-gradient of a Morse function, on levels dense between the
 critical values; here none of these is assumed. -/
 theorem isClosed_brokenTrajectorySpaceBoundary {c : ι → ℝ}
-    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
-    (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y) (x y : M) :
+    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (x y : M) :
     IsClosed (φ.brokenTrajectorySpaceBoundary f c x y) := by
+  have hanti := antitone_apply_of_strictAnti hstrict
+  have hrest y := apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y)
   rw [brokenTrajectorySpaceBoundary_eq_iUnion_range hf hanti hrest fun z hz i ↦ hcrest i z hz]
   have := hfin.to_subtype
   convert isClosed_iUnion_of_finite fun q : {z | ∀ t, φ t z = z} ↦
