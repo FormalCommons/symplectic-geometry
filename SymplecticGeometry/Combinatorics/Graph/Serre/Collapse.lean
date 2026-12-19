@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Collapse
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # Crossings in a collapse of a Serre graph
@@ -22,11 +23,12 @@ uses. The second (`TauCeti.SerreGraph.exists_path_forall_mem_darts_of_collapse`)
 of paths in the proof of Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`, which is the private
 lemma `exists_isReduced_path_of_collapse` of Tau Ceti's file.
 
-In a forest, the reduced path between two vertices passes through the darts of every path between
-them (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.darts_sublist`), and the collapse is again a forest
-(Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Comparing reduced paths through these two
-constructions shows that collapsing darts of a forest does not change which of the other darts are
-crossed between two vertices (`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`).
+In a forest, a dart is crossed between two joined vertices exactly when every path between them
+passes through it (`TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`), and the collapse
+is again a forest (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Carrying paths back and
+forth through these two constructions shows that collapsing darts of a forest does not change
+which of the other darts are crossed between two vertices
+(`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`).
 
 ## Main results
 
@@ -114,17 +116,15 @@ theorem IsAcyclic.crosses_collapse_iff (h : Γ.IsAcyclic) {a b : Γ.V}
   · intro he
     obtain ⟨P⟩ := he.isBetween_src.nonempty_path
     obtain ⟨p, -⟩ := exists_path_forall_mem_darts_of_collapse hS P
-    obtain ⟨Q, hQ⟩ := exists_collapse_path_forall_mem_darts hS (Path.reduce Γ p)
-    rw [h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)]
-    exact hQ e ((hC.darts_sublist (Path.isReduced_reduce _ P) Q).subset
-      ((hC.crosses_iff_mem_darts (Path.isReduced_reduce _ P)).1 he))
+    refine (h.crosses_iff_forall_mem_darts ⟨p⟩).2 fun p ↦ ?_
+    obtain ⟨Q, hQ⟩ := exists_collapse_path_forall_mem_darts hS p
+    exact hQ e ((hC.crosses_iff_forall_mem_darts ⟨Q⟩).1 he Q)
   · intro he
     obtain ⟨p⟩ := he.isBetween_src.nonempty_path
     obtain ⟨P, -⟩ := exists_collapse_path_forall_mem_darts hS p
-    obtain ⟨q, hq⟩ := exists_path_forall_mem_darts_of_collapse hS (Path.reduce _ P)
-    rw [hC.crosses_iff_mem_darts (Path.isReduced_reduce _ P)]
-    rcases hq e.val ((h.darts_sublist (Path.isReduced_reduce Γ p) q).subset
-        ((h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)).1 he)) with h' | ⟨f, hf, hfe⟩
+    refine (hC.crosses_iff_forall_mem_darts ⟨P⟩).2 fun P ↦ ?_
+    obtain ⟨q, hq⟩ := exists_path_forall_mem_darts_of_collapse hS P
+    rcases hq e.val ((h.crosses_iff_forall_mem_darts ⟨q⟩).1 he q) with h' | ⟨f, hf, hfe⟩
     · exact absurd h' e.property
     · rwa [← Subtype.ext hfe]
 
