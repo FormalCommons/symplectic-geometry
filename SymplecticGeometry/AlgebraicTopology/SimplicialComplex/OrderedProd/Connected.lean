@@ -303,22 +303,10 @@ theorem reflTransGen_facetAdj_orderedProd {k l : ℕ} (hK : ∀ s ∈ K, s.card 
     {σ σ' : Finset (α × β)} (hσ : σ ∈ K.orderedProd L) (hσc : σ.card = k + l + 1)
     (hσ' : σ' ∈ K.orderedProd L) (hσ'c : σ'.card = k + l + 1) :
     ReflTransGen ((K.orderedProd L).FacetAdj (k + l)) σ σ' := by
-  -- The projections of a `(k + l)`-simplex are a `k`-simplex and an `l`-simplex.
-  have proj : ∀ σ ∈ K.orderedProd L, σ.card = k + l + 1 →
-      σ ⊆ σ.image Prod.fst ×ˢ σ.image Prod.snd ∧ IsChain (· ≤ ·) (σ : Set (α × β)) ∧
-        (σ.image Prod.fst).card = k + 1 ∧ (σ.image Prod.snd).card = l + 1 := by
-    intro σ hσ hσc
-    obtain ⟨h₁, h₂, hch⟩ := mem_orderedProd_iff.mp hσ
-    have hsub : σ ⊆ σ.image Prod.fst ×ˢ σ.image Prod.snd := fun p hp =>
-      mem_product.mpr ⟨mem_image_of_mem _ hp, mem_image_of_mem _ hp⟩
-    have := hch.card_le_of_subset_product hsub
-    have := hK _ h₁
-    have := hL _ h₂
-    exact ⟨hsub, hch, by omega, by omega⟩
-  obtain ⟨hσst, hσch, hσ₁, hσ₂⟩ := proj σ hσ hσc
-  obtain ⟨hσ'st, hσ'ch, hσ'₁, hσ'₂⟩ := proj σ' hσ' hσ'c
-  obtain ⟨h₁, h₂, -⟩ := mem_orderedProd_iff.mp hσ
-  obtain ⟨h'₁, h'₂, -⟩ := mem_orderedProd_iff.mp hσ'
+  obtain ⟨hσ₁, hσ₂⟩ := card_image_fst_snd_eq_of_mem_orderedProd hK hL hσ hσc
+  obtain ⟨hσ'₁, hσ'₂⟩ := card_image_fst_snd_eq_of_mem_orderedProd hK hL hσ' hσ'c
+  obtain ⟨h₁, h₂, hσch⟩ := mem_orderedProd_iff.mp hσ
+  obtain ⟨h'₁, h'₂, hσ'ch⟩ := mem_orderedProd_iff.mp hσ'
   -- Move the first projection along `K`, then the second along `L`.
   have hpath : ReflTransGen (FactorAdj K L k l) (σ.image Prod.fst, σ.image Prod.snd)
       (σ'.image Prod.fst, σ'.image Prod.snd) :=
@@ -326,7 +314,8 @@ theorem reflTransGen_facetAdj_orderedProd {k l : ℕ} (hK : ∀ s ∈ K, s.card 
       Or.inl ⟨h, rfl, h₂, hσ₂⟩).trans
     ((hLc _ h₂ hσ₂ _ h'₂ hσ'₂).lift (fun t => (σ'.image Prod.fst, t)) fun _ _ h =>
       Or.inr ⟨h, rfl, h'₁, hσ'₁⟩)
-  exact reflTransGen_of_factorAdj h₁ h₂ hσ₁ hσ₂ hpath hσst hσch hσc hσ'st hσ'ch hσ'c
+  exact reflTransGen_of_factorAdj h₁ h₂ hσ₁ hσ₂ hpath subset_product hσch hσc subset_product hσ'ch
+    hσ'c
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, any two `k`-simplices
 of `K` are joined by a chain of `k`-simplices in which consecutive ones share a `(k - 1)`-simplex,

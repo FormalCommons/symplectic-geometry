@@ -9,23 +9,36 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
+import TauCeti.Algebra.Homology.ShortComplex.FunctorCategory
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 
 /-!
-# The cohomology sheaf of the relative cone at a point of the boundary subset
+# The connecting morphism of the relative cone
 
-Let `M` be a Hausdorff `(n + 1)`-manifold with boundary and `N ⊆ M` a subset. At a point `p` of
-`M`, the relative cone is the mapping cone of the map
-`C_(n + 1 - •)(N, N ∖ {p}) ⟶ C_(n + 1 - •)(M, M ∖ {p})` induced by the inclusion of `N`. Its
-mapping cone sequence `C(M, M ∖ {p}) ⟶ cone ⟶ C(N, N ∖ {p})⟦1⟧` is short exact. When `p` lies
-in `∂M`, the local homology of `M` at `p` vanishes in every degree
-(`SymplecticGeometry.isZero_localHomology_singleton_of_mem_boundary`), so the projection of the
-cone onto `C(N, N ∖ {p})⟦1⟧` is an isomorphism on cohomology in degree `0`. This identifies the
-cohomology of the cone with `H_n(N, N ∖ {p})`; topologically, the map is the boundary map
-`H_(n+1)(M, (M ∖ {p}) ∪ N) ⟶ H_n(N, N ∖ {p})`.
+Let `N` be a subset of a space `M`, `Z` a monotone map from the compact subsets of a space `Y` to
+the subsets of `M`, and `p = k + 1`. On a compact set `K`, the relative cone
+`relativeConeKPresheafOf R N Z p` is the mapping cone of the map
+`C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)` induced by the inclusion of `N`, and its mapping
+cone sequence `C(M, M ∖ Z K) ⟶ cone ⟶ C(N, N ∖ Z K)⟦1⟧` is short exact (Tau Ceti's
+`CategoryTheory.NatTrans.mappingConeInrShortComplex` and
+`CategoryTheory.NatTrans.shortExact_mappingConeInrShortComplex`). The projection onto the shifted
+first term, on cohomology in degree `0`, is a morphism of K-presheaves from the cohomology of the
+cone to `K ↦ H_k(N, N ∖ Z K)`, `SymplecticGeometry.relativeConeHomologyZeroδ`. Topologically it is
+the boundary map `H_p(M, (M ∖ Z K) ∪ N) ⟶ H_k(N, N ∖ Z K)`, with the sign of the connecting
+morphisms of pairs and triples. Nothing here needs a manifold. The identification of the
+cohomology of `K ↦ C_(p - •)(M, M ∖ Z K)` with local homology is
+`TauCeti.localChainKPresheafHomologyIsoOf`, from the file of the morphisms of local chains.
+
+When `M` is a Hausdorff `(n + 1)`-manifold with boundary and `p` a point of `N` in `∂M`, the local
+homology of `M` at `p` vanishes in every degree
+(`SymplecticGeometry.isZero_localHomology_singleton_of_mem_boundary`), so the component of this
+morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone with
+`H_n(N, N ∖ {p})`.
 
 ## Main definitions
 
+* `SymplecticGeometry.relativeConeHomologyZeroδ R N Z k`: the connecting morphism of the relative
+  cone, from its cohomology in degree `0` to `K ↦ H_k(N, N ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroBoundaryIso`: for `p ∈ N` a boundary point of `M`,
   the cohomology in degree `0` of the cone at `{p}` is `H_n(N, N ∖ {p}; S)`.
 * `SymplecticGeometry.relativeConeHomologyZeroSheafStalkBoundaryIso`: for a tame boundary subset
@@ -33,6 +46,15 @@ cohomology of the cone with `H_n(N, N ∖ {p})`; topologically, the map is the b
   `H_n(N, N ∖ {p}; S)`. The lemma
   `SymplecticGeometry.germ_relativeConeHomologyZeroSheafStalkBoundaryIso_hom` computes it on
   germs.
+
+## Main results
+
+* `SymplecticGeometry.relativeConeHomologyZeroδ_exact`: the inclusion of the second term into the
+  cone, on cohomology in degree `0`, followed by `relativeConeHomologyZeroδ`, is exact.
+* `SymplecticGeometry.mono_relativeConeHomologyZeroδ_app` and
+  `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
+  monomorphism when `H_p(M, M ∖ Z K)` vanishes, and an isomorphism when `H_k(M, M ∖ Z K)` vanishes
+  too.
 
 ## References
 
@@ -48,9 +70,127 @@ noncomputable section
 open CategoryTheory Limits Opposite Set TopologicalSpace HomologicalComplex TauCeti
 open scoped Manifold
 
-universe w
+universe w v u
 
 namespace SymplecticGeometry
+
+/-! ### The connecting morphism of the relative cone along a support map -/
+
+section General
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  {M : Type w} [TopologicalSpace M] {Y : TopCat.{w}}
+  (N : Set M) (Z : Compacts Y →o Set M) (k : ℕ)
+
+/-- **The connecting morphism of the relative cone.** For `N ⊆ M`, a monotone map `Z` from the
+compact subsets of `Y` to the subsets of `M`, and `p = k + 1`, the morphism of K-presheaves on `Y`
+from the cohomology in degree `0` of `relativeConeKPresheafOf R N Z p` to `K ↦ H_k(N, N ∖ Z K)`:
+the projection of the cone onto its shifted first term `C_(p - •)(N, N ∖ Z K)⟦1⟧` (the second map
+of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`) on cohomology in degree `0`,
+followed by the identification of the cohomology of the shift in degree `0` with that of
+`C_(p - •)(N, N ∖ Z K)` in degree `1`, which is `H_k(N, N ∖ Z K)`
+(`localChainKPresheafHomologyIsoOf`).
+
+A cocycle of the cone in degree `0` is a pair `(x, y)` of a `k`-cycle `x` of `(N, N ∖ Z K)` and a
+`(k + 1)`-chain `y` of `(M, M ∖ Z K)` with `∂y = -x`; it is sent to the class of `-x = ∂y`. This is
+the sign of the connecting morphisms of pairs and triples (`TopTriple.singularHomologyδ`), applied
+to the class of `y`. -/
+def relativeConeHomologyZeroδ :
+    relativeConeKPresheafOf R N Z (k + 1) ⋙ homologyFunctor A (ComplexShape.up ℤ) 0 ⟶
+      (relativeConeSupportOf N Z).monotone.functor.op ⋙ localHomologyFunctor R N k :=
+  Functor.whiskerRight (NatTrans.mappingConeInrShortComplex
+      (relativeConeInclusion R N Z (k + 1))).g (homologyFunctor A (ComplexShape.up ℤ) 0) ≫
+    Functor.whiskerLeft (localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1))
+      ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom ≫
+    (localChainKPresheafHomologyIsoOf R (relativeConeSupportOf N Z) (k + 1) k
+      (by ring)).hom
+
+lemma relativeConeHomologyZeroδ_def :
+    relativeConeHomologyZeroδ R N Z k =
+      Functor.whiskerRight (NatTrans.mappingConeInrShortComplex
+          (relativeConeInclusion R N Z (k + 1))).g (homologyFunctor A (ComplexShape.up ℤ) 0) ≫
+        Functor.whiskerLeft (localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1))
+          ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom ≫
+        (localChainKPresheafHomologyIsoOf R (relativeConeSupportOf N Z) (k + 1) k
+          (by ring)).hom :=
+  (rfl)
+
+/-- The component of `relativeConeHomologyZeroδ` at `K`: the projection of the cone at `K` onto
+`C_(p - •)(N, N ∖ Z K)⟦1⟧` on cohomology in degree `0`, followed by the identification of the
+cohomology of the shift with `H_k(N, N ∖ Z K)`. -/
+lemma relativeConeHomologyZeroδ_app (K : (Compacts Y)ᵒᵖ) :
+    (relativeConeHomologyZeroδ R N Z k).app K =
+      homologyMap (CochainComplex.mappingCone.triangle
+          ((relativeConeInclusion R N Z (k + 1)).app K)).mor₃ 0 ≫
+        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
+        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)).hom := by
+  -- `rw` and `simp` with `NatTrans.comp_app` fail here, since the third term of
+  -- `mappingConeInrShortComplex` is only definitionally the shifted complex: `rfl` splits the
+  -- components of the composite and of the projection `(triangle _).mor₃`
+  rw [relativeConeHomologyZeroδ_def, ← localChainKPresheafHomologyIsoOf_hom_app]
+  rfl
+
+/-- **Exactness at the cohomology of the relative cone.** The inclusion of
+`C_(p - •)(M, M ∖ Z K)` into the cone, on cohomology in degree `0`, followed by
+`relativeConeHomologyZeroδ`, is exact at the cohomology in degree `0` of the cone. -/
+theorem relativeConeHomologyZeroδ_exact :
+    (ShortComplex.mk (Functor.whiskerRight (NatTrans.mappingConeInrShortComplex
+        (relativeConeInclusion R N Z (k + 1))).f (homologyFunctor A (ComplexShape.up ℤ) 0))
+      (relativeConeHomologyZeroδ R N Z k) (by
+        rw [relativeConeHomologyZeroδ_def, ← Category.assoc, ← Functor.whiskerRight_comp,
+          ShortComplex.zero, Functor.whiskerRight_zero, zero_comp])).Exact := by
+  rw [ShortComplex.exact_iff_evaluation]
+  intro K
+  have hS := ((NatTrans.shortExact_mappingConeInrShortComplex
+    (relativeConeInclusion R N Z (k + 1))).map_of_exact ((evaluation _ _).obj K)).homology_exact₂ 0
+  refine ShortComplex.exact_of_iso ?_ hS
+  refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
+    (((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).app
+        ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj K) ≪≫
+      (localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)) ?_ ?_
+  · simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
+    exact homologyFunctor_map ..
+  · rw [Iso.refl_hom, Category.id_comp]
+    -- both sides are those of `relativeConeHomologyZeroδ_app`, up to the components of a short
+    -- complex mapped by `evaluation` and of a composite of isomorphisms
+    exact relativeConeHomologyZeroδ_app R N Z k K
+
+/-- The component of `relativeConeHomologyZeroδ` at `K` is a monomorphism when
+`H_p(M, M ∖ Z K)` vanishes, `p = k + 1`. -/
+theorem mono_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
+    (h : IsZero (localHomology R (Z K.unop) (k + 1))) :
+    Mono ((relativeConeHomologyZeroδ R N Z k).app K) := by
+  have hL : ((localChainKPresheaf R Z (k + 1)).obj K).ExactAt 0 :=
+    (localChainComplex_extend_exactAt_iff R _ _ _).2 fun j hj ↦ by
+      obtain rfl : j = k + 1 := by omega
+      exact h
+  exact ((ShortComplex.exact_iff_evaluation _).1 (relativeConeHomologyZeroδ_exact R N Z k) K).mono_g
+    (hL.isZero_homology.eq_of_src _ _)
+
+/-- **The connecting morphism of the relative cone is an isomorphism where `M` has no local
+homology.** The component of `relativeConeHomologyZeroδ` at `K` is an isomorphism when
+`H_p(M, M ∖ Z K)` and `H_k(M, M ∖ Z K)` both vanish, `p = k + 1`. -/
+theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
+    (h : IsZero (localHomology R (Z K.unop) (k + 1)))
+    (h' : IsZero (localHomology R (Z K.unop) k)) :
+    IsIso ((relativeConeHomologyZeroδ R N Z k).app K) := by
+  have hS := (NatTrans.shortExact_mappingConeInrShortComplex
+    (relativeConeInclusion R N Z (k + 1))).map_of_exact ((evaluation _ _).obj K)
+  have hL (i : ℤ) (hi : i = 0 ∨ i = 1) : ((localChainKPresheaf R Z (k + 1)).obj K).ExactAt i :=
+    (localChainComplex_extend_exactAt_iff R _ _ _).2 fun j hj ↦ by
+      obtain rfl | rfl : j = k + 1 ∨ j = k := by omega
+      exacts [h, h']
+  have := (quasiIsoAt_iff_isIso_homologyMap _ _).1
+    (hS.quasiIsoAt_g 0 (hL 0 (.inl rfl)) fun j hj ↦ hL j (.inr (by simp at hj; omega)))
+  rw [ShortComplex.map_g, evaluation_obj_map, NatTrans.mappingConeInrShortComplex_g_app] at this
+  rw [relativeConeHomologyZeroδ_app]
+  exact IsIso.comp_isIso' this (IsIso.comp_isIso' inferInstance (Iso.isIso_hom _))
+
+end General
+
+/-! ### The relative cone at a point of the boundary -/
 
 variable {M : Type w} [TopologicalSpace M] {N : Set M} {Λ : Type w} [Ring Λ]
   (S : ModuleCat.{w} Λ)
@@ -62,75 +202,40 @@ lemma relativeConeSupportOf_coeOrderHom_singleton_of_mem {p : M} (hp : p ∈ N) 
   rw [relativeConeSupportOf_apply, mem_preimage, Compacts.coeOrderHom_apply, Compacts.coe_singleton,
     mem_singleton_iff, mem_singleton_iff, Subtype.ext_iff]
 
-variable (N) in
-/-- The projection of the relative cone at a point `p` onto the shifted relative chains of `N`,
-`cone(C_(n + 1 - •)(N, N ∖ {p}) ⟶ C_(n + 1 - •)(M, M ∖ {p})) ⟶ C_(n + 1 - •)(N, N ∖ {p})⟦1⟧`,
-on cohomology in degree `0`. -/
-def relativeConeHomologyZeroToShift (n : ℕ) (p : M) :
-    ((relativeConeKPresheafOf S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).obj
-        (op {p})).homology 0 ⟶
-      (((localChainKPresheaf S (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
-        (n + 1)).obj (op {p}))⟦(1 : ℤ)⟧).homology 0 :=
-  homologyMap (CochainComplex.mappingCone.triangleRotateShortComplex
-    ((relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).app
-      (op {p}))).g 0
-
-variable (N) in
-lemma relativeConeHomologyZeroToShift_def (n : ℕ) (p : M) :
-    relativeConeHomologyZeroToShift N S n p =
-      homologyMap (CochainComplex.mappingCone.triangleRotateShortComplex
-        ((relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).app
-          (op {p}))).g 0 :=
-  (rfl)
-
 variable {n : ℕ} [T2Space M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
-/-- At a boundary point `p` of `M`, the projection of the relative cone onto the shifted relative
-chains of `N` is an isomorphism on cohomology in degree `0`: the relative chains of `M` at `p`
-are acyclic. -/
-theorem isIso_relativeConeHomologyZeroToShift {p : M} (hp : p ∈ (𝓡∂ (n + 1)).boundary M) :
-    IsIso (relativeConeHomologyZeroToShift N S n p) := by
-  let φ := (relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).app (op {p})
-  have hT : (CochainComplex.mappingCone.triangleRotateShortComplex φ).ShortExact :=
-    shortExact_of_degreewise_shortExact _ fun i ↦
-      (CochainComplex.mappingCone.triangleRotateShortComplexSplitting φ i).shortExact
-  have hL (i : ℤ) : ((localChainKPresheaf S (Compacts.coeOrderHom (TopCat.of M))
-      (n + 1)).obj (op {p})).ExactAt i :=
-    (localChainComplex_extend_exactAt_iff S _ _ _).2 fun k _ ↦ by
-      rw [unop_op, Compacts.coeOrderHom_apply, Compacts.coe_singleton]
-      exact isZero_localHomology_singleton_of_mem_boundary S hp k
-  rw [relativeConeHomologyZeroToShift_def]
-  exact (quasiIsoAt_iff_isIso_homologyMap _ _).1 (hT.quasiIsoAt_g 0 (hL 0) fun j _ ↦ hL j)
+variable (N) in
+/-- At a boundary point `p` of a Hausdorff `(n + 1)`-manifold with boundary `M`, the component at
+`{p}` of the connecting morphism of the relative cone on `M` is an isomorphism: the local homology
+of `M` at `p` vanishes. -/
+theorem isIso_relativeConeHomologyZeroδ_app_singleton {p : M}
+    (hp : p ∈ (𝓡∂ (n + 1)).boundary M) :
+    IsIso ((relativeConeHomologyZeroδ S N (Compacts.coeOrderHom (TopCat.of M)) n).app
+      (op {p})) := by
+  refine isIso_relativeConeHomologyZeroδ_app S N _ n ?_ ?_ <;>
+  · rw [unop_op, Compacts.coeOrderHom_apply, Compacts.coe_singleton]
+    exact isZero_localHomology_singleton_of_mem_boundary S hp _
 
 /-- **The cohomology of the relative cone at a boundary point.** Let `M` be a Hausdorff
 `(n + 1)`-manifold with boundary, `N ⊆ M`, and `p ∈ N` a point of `∂M`. The cohomology in degree
 `0` of the mapping cone of `C_(n + 1 - •)(N, N ∖ {p}) ⟶ C_(n + 1 - •)(M, M ∖ {p})` is
-`H_n(N, N ∖ {p}; S)`: the projection of the cone onto `C_(n + 1 - •)(N, N ∖ {p})⟦1⟧` is an
-isomorphism on cohomology (`isIso_relativeConeHomologyZeroToShift`), and the cohomology in degree
-`0` of the shift is that of `C_(n + 1 - •)(N, N ∖ {p})` in degree `1`, which is
-`H_n(N, N ∖ {p})`. -/
+`H_n(N, N ∖ {p}; S)`, by the component at `{p}` of `relativeConeHomologyZeroδ`
+(`isIso_relativeConeHomologyZeroδ_app_singleton`). -/
 def relativeConeHomologyZeroBoundaryIso {p : M} (hpb : p ∈ (𝓡∂ (n + 1)).boundary M)
     (hp : p ∈ N) :
     ((relativeConeKPresheafOf S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).obj
         (op {p})).homology 0 ≅ localHomology S {(⟨p, hp⟩ : N)} n :=
-  haveI := isIso_relativeConeHomologyZeroToShift S (N := N) hpb
-  asIso (relativeConeHomologyZeroToShift N S n p) ≪≫
-    ((HomologicalComplex.homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0).shiftIso
-      1 0 1 (add_zero 1)).app _ ≪≫
-    (localChainComplex S _).extendHomologyIso (ComplexShape.embeddingUpIntLE (n + 1))
-      (j := n) (j' := 1) (by simp) ≪≫
+  haveI := isIso_relativeConeHomologyZeroδ_app_singleton N S hpb
+  asIso ((relativeConeHomologyZeroδ S N (Compacts.coeOrderHom (TopCat.of M)) n).app (op {p})) ≪≫
     eqToIso (congrArg (fun s ↦ localHomology S s n)
       (relativeConeSupportOf_coeOrderHom_singleton_of_mem hp))
 
 lemma relativeConeHomologyZeroBoundaryIso_def {p : M} (hpb : p ∈ (𝓡∂ (n + 1)).boundary M)
     (hp : p ∈ N) :
     relativeConeHomologyZeroBoundaryIso S hpb hp =
-      haveI := isIso_relativeConeHomologyZeroToShift S (N := N) hpb
-      asIso (relativeConeHomologyZeroToShift N S n p) ≪≫
-        ((HomologicalComplex.homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0).shiftIso
-          1 0 1 (add_zero 1)).app _ ≪≫
-        (localChainComplex S _).extendHomologyIso (ComplexShape.embeddingUpIntLE (n + 1))
-          (j := n) (j' := 1) (by simp) ≪≫
+      haveI := isIso_relativeConeHomologyZeroδ_app_singleton N S hpb
+      asIso ((relativeConeHomologyZeroδ S N (Compacts.coeOrderHom (TopCat.of M)) n).app
+          (op {p})) ≪≫
         eqToIso (congrArg (fun s ↦ localHomology S s n)
           (relativeConeSupportOf_coeOrderHom_singleton_of_mem hp)) :=
   (rfl)

@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
 
 /-!
 # Contracting two bridges that are not adjacent, in either order
@@ -35,8 +34,8 @@ bridge, and the two results are isomorphic.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_contractBridge_iso`: after
   contracting either of two non-adjacent bridges of genus zero carrying no mark, the other one can
   be contracted, and the two results are isomorphic. The isomorphism is built with
-  `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`, from the identity of each remaining component and
-  the identity permutation of the auxiliary labels.
+  `TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe`, from the identity of each remaining
+  component and the identity permutation of the auxiliary labels.
 
 The argument follows the proof of Tau Ceti's private lemma
 `TauCeti.DualGraph.exists_iso_contractBridge_contractBridge_of_forall_ne` in
@@ -144,19 +143,6 @@ theorem fst_ne_and_snd_ne_contractBridge_none
   refine (fst_ne_and_snd_ne_iff_forall_flagPoint _).mpr fun b h ↦ hnb₁ (bif b then 1 else 0) ?_
   simpa [Subtype.ext_iff] using h
 
-/-- The components left after deleting two components, in one order and in the other. This is
-Tau Ceti's `Equiv.subtypeSubtypeComm`, written out so that the underlying component of the image
-of `i` is `i.val.val` by definition, which the identity diffeomorphisms of the components need. It
-is reducible, so that `rw` sees the identity diffeomorphisms as a valid family along it. -/
-private abbrev subtypeNeSubtypeNeEquiv (hne : v₁ ≠ v₂) :
-    {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩} ≃ {i : {i // i ≠ v₂} // i ≠ ⟨v₁, hne⟩} where
-  toFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-    fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-  invFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-    fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 /-- The flag pairs left after contracting two bridges that are not adjacent, in one order and in
 the other: the new node of each contraction is the older new node in the other order, and the
 flag pairs touching neither bridge are kept. -/
@@ -224,20 +210,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
   {N R : Type*}
 
-/-- The identity of the components left after contracting two bridges, in the two orders, does not
-move the underlying points of the normalization of `C`. -/
-private theorem sigmaMap_sigmaMap_sigmaCongr_subtypeNeSubtypeNeEquiv
-    (C : AuxiliaryMarkedCurve I n N R) {v₁ v₂ : C.ι} (hne : v₁ ≠ v₂)
-    (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, C.X i.val.val) :
-    Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        (Diffeomorph.sigmaCongr (subtypeNeSubtypeNeEquiv hne)
-          (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n) x)) =
-      Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) := by
-  rw [Diffeomorph.sigmaMap_sigmaCongr_apply]
-  -- Both sides are `⟨x.1.1.1, x.2⟩` by the definitions of `subtypeNeSubtypeNeEquiv` and
-  -- `Sigma.map`, on a point `x` that need not be a pair.
-  rfl
-
 /-- **Two bridges that are not adjacent can be contracted in either order.** Let `v₁ ≠ v₂` be
 bridges of genus zero of `C`, carrying no mark, such that no node of `v₁` has its other branch on
 `v₂`. After contracting either of them, a contraction step contracts the other one, and the two
@@ -264,9 +236,7 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
       fst_ne_and_snd_ne_of_bridge_of_forall_ne hbridge₂ hbridge₁ hne.symm hnb₂ k⟩, (p₁ k).2)) hb₁
       (by simpa [Subtype.ext_iff] using hp₁)
       (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁,
-    ⟨AuxiliaryIso.ofMatching
-      (subtypeNeSubtypeNeEquiv hne)
-      (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n)
+    ⟨AuxiliaryIso.ofSubtypeNeSubtypeNe hne
       (contractBridgeContractBridgeFlagEquiv hbridge₁ hp₁ hbridge₂ hp₂ hne hnb₁)
       ?_ (Equiv.refl R) ?_ ?_⟩⟩
   -- Each condition is checked on the images of the points in the normalization of `C`, on which
@@ -274,10 +244,6 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
   on_goal 1 => rintro ⟨_ | ⟨_ | f, hf⟩, b⟩ <;> refine ⟨b, ?_⟩
   all_goals
     try intro l
-    refine (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
-      (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id) ?_
-    rw [Function.comp_apply, Function.comp_apply,
-      sigmaMap_sigmaMap_sigmaCongr_subtypeNeSubtypeNeEquiv]
     simp only [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent,
       flagPoint_contractBridge_none,
       sigmaMap_bridgeAttachPoint, contractBridgeContractBridgeFlagEquiv_none,
