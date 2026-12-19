@@ -124,17 +124,14 @@ noncomputable def congrAddConst : MorseChart E g x where
     exact φ.ncard_weight_neg
 
 /-- The chart of `φ.congrAddConst h` is the chart of `φ`. -/
-@[simp]
 theorem congrAddConst_toChart : (φ.congrAddConst h).toChart = φ.toChart := by
   rw [congrAddConst]
 
 /-- The coordinates of `φ.congrAddConst h` are those of `φ`. -/
-@[simp]
 theorem congrAddConst_coord : (φ.congrAddConst h).coord = φ.coord := by
   rw [congrAddConst]
 
 /-- The weights of `φ.congrAddConst h` are those of `φ`. -/
-@[simp]
 theorem congrAddConst_weight : (φ.congrAddConst h).weight = φ.weight := by
   rw [congrAddConst]
 
