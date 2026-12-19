@@ -55,6 +55,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`: every set in
+  the support of the signed staircase sum is a staircase flag.
 * `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
   in the support of the signed staircase sum is a flag.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
@@ -234,18 +236,26 @@ lemma staircaseSum_eq {σ : Finset (LinearExtension S)} {τ : Finset (LinearExte
   obtain rfl : q = #τ - 1 := by omega
   rw [staircaseSum, dite_eq_left (by omega)]
 
+/-- Each set in the support of the signed staircase sum of sets `σ` and `τ` with `p + 1` and
+`q + 1` elements is the staircase flag of `σ` and `τ` along some `(p, q)`-shuffle. -/
+lemma exists_eq_staircaseFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} {p q : ℕ} (hσ : #σ = p + 1) (hτ : #τ = q + 1)
+    {ρ : Finset (LinearExtension (S × T))} (hρ : ρ ∈ (staircaseSum σ τ).support) :
+    ∃ (c : Finset (Fin (p + q))) (hc : #c = p), ρ = staircaseFlag hσ hτ hc := by
+  classical
+  rw [staircaseSum_eq hσ hτ] at hρ
+  obtain ⟨c, -, hc⟩ := mem_biUnion.1 (Finsupp.support_finsetSum hρ)
+  exact ⟨c, c.property,
+    mem_singleton.1 (Finsupp.support_single_subset (Finsupp.support_smul hc))⟩
+
 /-- Each set in the support of a signed staircase sum is a flag. -/
 lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
     {τ : Finset (LinearExtension T)} (hσ : IsFlag σ) (hτ : IsFlag τ)
     {ρ : Finset (LinearExtension (S × T))} (hρ : ρ ∈ (staircaseSum σ τ).support) : IsFlag ρ := by
-  classical
   obtain ⟨p, hp⟩ := Nat.exists_eq_add_one.2 hσ.nonempty.card_pos
   obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 hτ.nonempty.card_pos
-  rw [staircaseSum_eq hp hq] at hρ
-  obtain ⟨c, -, hc⟩ := mem_biUnion.1 (Finsupp.support_finsetSum hρ)
-  have hc' := Finsupp.support_smul hc
-  rw [mem_singleton.1 (Finsupp.support_single_subset hc')]
-  exact isFlag_staircaseFlag hσ hτ hp hq c.property
+  obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hp hq hρ
+  exact isFlag_staircaseFlag hσ hτ hp hq hc
 
 /-- The signed staircase sum vanishes when the first set is empty. -/
 @[simp]
