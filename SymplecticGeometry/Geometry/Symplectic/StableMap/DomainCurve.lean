@@ -7,10 +7,8 @@ module
 
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
-public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 
 /-!
 # Stable domain curves
@@ -21,10 +19,11 @@ nodes, and pairwise distinct marks, `n` of them ordered and `r` auxiliary, bundl
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)`. This file defines the set of
 stable such curves up to isomorphism.
 
-A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) when it has
-finitely many components and flag pairs, its components are Hausdorff, compact and connected
-complex manifolds, the glued curve is connected, the dual graph with the component genera
-`TauCeti.surfaceGenus` has arithmetic genus `g`, and the group of automorphisms fixing every mark
+A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) when it is a
+prestable domain of genus `g` (`SymplecticGeometry.IsPrestableDomain g C`: finitely many
+components and flag pairs, Hausdorff, compact and connected complex manifolds as components, a
+connected glued curve, and arithmetic genus `g` of the dual graph with the component genera
+`TauCeti.surfaceGenus`) and the group of automorphisms fixing every mark
 (`TauCeti.NodalGluing.AuxiliaryAut.ordered`) is finite. The conditions follow the pattern of the
 existential in Tau Ceti's `TauCeti.effectiveClasses`, with the map dropped and with the finiteness
 of the map's isotropy group (`TauCeti.NodalGluing.AuxiliaryAut.isotropy`) replaced by the
@@ -57,8 +56,8 @@ in the sense of `TauCeti.DualGraph.IsStable`
 * `SymplecticGeometry.curveModuli.mk_eq_mk_of_hom`: an arrow of the groupoid does not change the
   class.
 * `SymplecticGeometry.curveModuli.ind`: induction on the classes.
-* `SymplecticGeometry.IsStableDomainCurve.arithmeticGenus_eq`: the arithmetic genus of a stable
-  domain curve of genus `g` is `g`, for any choice of the finiteness and decidability instances.
+* `SymplecticGeometry.IsStableDomainCurve.isPrestableDomain`: a stable domain curve of genus `g`
+  is a prestable domain of genus `g`.
 
 ## References
 
@@ -77,35 +76,25 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-/-- **A stable domain curve of arithmetic genus `g`.** The marked nodal curve `C` has finitely
-many components and flag pairs; its components are Hausdorff, compact and connected complex
-manifolds; its glued curve is connected; the dual graph, with the component genera
-`TauCeti.surfaceGenus`, has arithmetic genus `g`; and it has finitely many automorphisms fixing
-every mark. These follow the existential of Tau Ceti's `TauCeti.effectiveClasses`, with the map
-dropped and the finiteness of its isotropy group replaced by that of the curve's own ordered
-automorphisms; the domain of a stable map need not be a stable curve. -/
+/-- **A stable domain curve of arithmetic genus `g`.** The marked nodal curve `C` is a prestable
+domain of genus `g` (`SymplecticGeometry.IsPrestableDomain`: finitely many components and flag
+pairs, Hausdorff, compact and connected complex manifolds as components, a connected glued curve,
+and arithmetic genus `g`), and it has finitely many automorphisms fixing every mark. This follows
+the existential of Tau Ceti's `TauCeti.effectiveClasses`, with the map dropped and the finiteness
+of its isotropy group replaced by that of the curve's own ordered automorphisms; the domain of a
+stable map need not be a stable curve. -/
 def IsStableDomainCurve {n r : ℕ} (g : ℕ)
     (C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)) : Prop :=
-  ∃ (_ : Fintype C.ι) (_ : DecidableEq C.ι) (_ : Fintype C.Flag) (_ : DecidableEq C.Flag)
-    (_ : ∀ i, T2Space (C.X i)) (_ : ∀ i, IsManifold 𝓘(ℂ) ∞ (C.X i))
-    (_ : ∀ i, CompactSpace (C.X i)) (_ : ∀ i, ConnectedSpace (C.X i))
-    (_ : ConnectedSpace (GluedCurve C.data)),
-    (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g ∧
-      Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)
+  IsPrestableDomain g C ∧ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)
 
 section IsStableDomainCurve
 
 variable {g n r : ℕ} {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
 
-/-- A curve is a stable domain curve of genus `g` exactly when, for some choice of the finiteness
-and decidability instances, it satisfies the conditions of `IsStableDomainCurve`. -/
+/-- A curve is a stable domain curve of genus `g` exactly when it is a prestable domain of genus
+`g` with finitely many automorphisms fixing every mark. -/
 theorem isStableDomainCurve_iff : IsStableDomainCurve g C ↔
-    ∃ (_ : Fintype C.ι) (_ : DecidableEq C.ι) (_ : Fintype C.Flag) (_ : DecidableEq C.Flag)
-      (_ : ∀ i, T2Space (C.X i)) (_ : ∀ i, IsManifold 𝓘(ℂ) ∞ (C.X i))
-      (_ : ∀ i, CompactSpace (C.X i)) (_ : ∀ i, ConnectedSpace (C.X i))
-      (_ : ConnectedSpace (GluedCurve C.data)),
-      (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g ∧
-        Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
+    IsPrestableDomain g C ∧ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
   Iff.rfl
 
 /-- **Building a stable domain curve** from instances on its components and its glued curve. -/
@@ -115,51 +104,17 @@ theorem IsStableDomainCurve.mk [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag
     [ConnectedSpace (GluedCurve C.data)]
     (hg : (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g)
     (hfin : Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)) : IsStableDomainCurve g C :=
-  ⟨_, _, _, _, inferInstance, inferInstance, inferInstance, inferInstance, _, hg, hfin⟩
+  isStableDomainCurve_iff.mpr ⟨.mk hg, hfin⟩
 
-/-- The components of a stable domain curve are Hausdorff. -/
-theorem IsStableDomainCurve.t2Space (h : IsStableDomainCurve g C) (i : C.ι) : T2Space (C.X i) := by
-  obtain ⟨_, _, _, _, h, -⟩ := h
-  exact h i
-
-/-- The components of a stable domain curve are complex manifolds. -/
-theorem IsStableDomainCurve.isManifold (h : IsStableDomainCurve g C) (i : C.ι) :
-    IsManifold 𝓘(ℂ) ∞ (C.X i) := by
-  obtain ⟨_, _, _, _, _, h, -⟩ := h
-  exact h i
-
-/-- The components of a stable domain curve are compact. -/
-theorem IsStableDomainCurve.compactSpace (h : IsStableDomainCurve g C) (i : C.ι) :
-    CompactSpace (C.X i) := by
-  obtain ⟨_, _, _, _, _, _, h, -⟩ := h
-  exact h i
-
-/-- The components of a stable domain curve are connected. -/
-theorem IsStableDomainCurve.connectedSpace (h : IsStableDomainCurve g C) (i : C.ι) :
-    ConnectedSpace (C.X i) := by
-  obtain ⟨_, _, _, _, _, _, _, h, -⟩ := h
-  exact h i
-
-/-- The glued curve of a stable domain curve is connected. -/
-theorem IsStableDomainCurve.connectedSpace_gluedCurve (h : IsStableDomainCurve g C) :
-    ConnectedSpace (GluedCurve C.data) := by
-  obtain ⟨_, _, _, _, _, _, _, _, h, -⟩ := h
-  exact h
-
-/-- **A stable domain curve of genus `g` has arithmetic genus `g`**, computed with any choice of
-the finiteness and decidability instances on its components and flag pairs. -/
-theorem IsStableDomainCurve.arithmeticGenus_eq [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag]
-    [DecidableEq C.Flag] [∀ i, ConnectedSpace (C.X i)] [ConnectedSpace (GluedCurve C.data)]
-    (h : IsStableDomainCurve g C) :
-    (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, hg, -⟩ := h
-  convert hg
+/-- A stable domain curve of genus `g` is a prestable domain of genus `g`. -/
+theorem IsStableDomainCurve.isPrestableDomain (h : IsStableDomainCurve g C) :
+    IsPrestableDomain g C :=
+  (isStableDomainCurve_iff.mp h).1
 
 /-- A stable domain curve has finitely many automorphisms fixing every mark. -/
 theorem IsStableDomainCurve.finite_ordered (h : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, -, hfin⟩ := h
-  exact hfin
+    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
+  (isStableDomainCurve_iff.mp h).2
 
 /-- A stable domain curve has finitely many automorphisms, the auxiliary marks being finitely
 many (`TauCeti.NodalGluing.AuxiliaryIso.finite`). -/
