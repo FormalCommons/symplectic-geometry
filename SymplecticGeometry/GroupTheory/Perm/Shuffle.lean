@@ -322,6 +322,7 @@ private lemma rightEquiv_shuffleAssocEquiv
 
 /-- The set `X` of the splitting of a pair `(c, d)`: the image of `c` under the increasing
 enumeration of `d` is `d'`. -/
+@[simp]
 theorem shuffleAssocEquiv_snd
     (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
     (shuffleAssocEquiv p q r x).2.val =
