@@ -207,8 +207,8 @@ theorem card_image_fst_snd_of_mem_orderedProdLex (hK : ∀ s ∈ K, s.card ≤ k
   card_image_fst_snd_of_mem_orderedProd hK hL (mem_orderedProdLex_iff.mp hτ)
     (by rwa [card_image_of_injective _ ofLex.injective])
 
-/-- A face `τ` of `K.orderedProdLex L` lies in as many `n`-simplices of `K.orderedProdLex L` as
-`τ.image ofLex` lies in `n`-simplices of `K.orderedProd L`. -/
+/-- A finite set `τ` of vertices of `K.orderedProdLex L` lies in as many `n`-simplices of
+`K.orderedProdLex L` as `τ.image ofLex` lies in `n`-simplices of `K.orderedProd L`. -/
 theorem ncard_cofacets_orderedProdLex (n : ℕ) (τ : Finset (α ×ₗ β)) :
     ((K.orderedProdLex L).cofacets n τ).ncard =
       ((K.orderedProd L).cofacets n (τ.image ofLex)).ncard := by
