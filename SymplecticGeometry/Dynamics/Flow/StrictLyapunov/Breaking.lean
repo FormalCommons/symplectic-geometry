@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Metrizable.Basic
 public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.Topology.Metrizable.Uniformity
-import Mathlib.Topology.Order.MonotoneConvergence
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.Breaking
 import TauCeti.Dynamics.Flow.Lyapunov
 
@@ -16,36 +16,17 @@ import TauCeti.Dynamics.Flow.Lyapunov
 # Breaking and sequential compactness for a flow with a strict Lyapunov function
 
 Let `φ` be a flow of `ℝ` on a compact space and `g` a continuous real function that never
-increases along the orbits of `φ`, and that is constant only along the orbits of rest points.
-This file shows that the orbits of `φ` converge, up to time shifts and a subsequence, to broken
-trajectories, as for the negative gradient flow of a Morse function.
-
-These two hypotheses, `hanti : ∀ y, Antitone fun t ↦ g (φ t y)` and
-`hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y`, are the convention of the library for a
-strict Lyapunov function. A function that strictly decreases along the orbit of each point that
-`φ` moves, `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both
-(`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`).
-Only the strict bounds on a connecting orbit need `hstrict` itself:
-
-* Along an orbit from `a` to `b ≠ a` such a function decreases strictly
-  (`Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`), and, if it is continuous at
-  `a` and `b`, takes there only values strictly between `g b` and `g a`
-  (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`), by Mathlib's `StrictAnti.lt_of_tendsto`
-  and `StrictAnti.gt_of_tendsto`. The first follows the proof of Tau Ceti's
-  `strictAnti_flow_of_mem_biUnion_unstableSet_inter_biUnion_stableSet`, in the namespace
-  `TauCeti.IsBottAdaptedPseudoGradient` (`TauCeti/Geometry/Manifold/Morse/Bott/LevelCrossing.lean`),
-  for any flow and a function that decreases strictly off the rest points in place of an adapted
-  pseudo-gradient.
-
-Under `hanti` and `hrest`:
+increases along the orbits of `φ`, and that is constant only along the orbits of rest points: a
+strict Lyapunov function, in the convention of
+`SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Basic.lean`, which also has the elementary
+facts about the values of `g` along connecting orbits. This file shows that the orbits of `φ`
+converge, up to time shifts and a subsequence, to broken trajectories, as for the negative
+gradient flow of a Morse function.
 
 * An orbit that stays, forward or backward in time, in a closed set holding only finitely many rest
   points converges to one of them (`Flow.exists_mem_stableSet_of_forall_mem_of_antitone`,
   `Flow.exists_mem_unstableSet_of_forall_mem_of_antitone`), by Tau Ceti's
   `Flow.exists_tendsto_atTop_of_antitone`.
-* An orbit from `a` to `b` is a rest point if `g a ≤ g b`
-  (`Flow.eq_of_mem_unstableSet_inter_stableSet_of_le`); so an orbit from a point to itself is
-  that point, and `g b < g a` along an orbit from `a` to `b ≠ a`.
 * On a compact metric space, an isolated rest point `x` is the centre of a closed ball in which
   every orbit trapped forward (backward) in time converges to `x` forward (backward) in time
   (`Flow.exists_pos_forall_mem_closedBall_of_antitone`), by the first item.
@@ -60,12 +41,11 @@ Under `hanti` and `hrest`:
   (`Flow.exists_subseq_tendsto_broken_of_antitone`).
 
 The proofs adapt Tau Ceti's proofs for the flow of an adapted pseudo-gradient to any flow with a
-strict Lyapunov function: `TauCeti.IsAdaptedPseudoGradient.mem_stableSet_of_forall_mem`,
-`TauCeti.IsAdaptedPseudoGradient.mem_unstableSet_of_forall_mem` and
-`TauCeti.IsAdaptedPseudoGradient.eq_of_mem_unstableSet_inter_stableSet` for the first two items,
+strict Lyapunov function: `TauCeti.IsAdaptedPseudoGradient.mem_stableSet_of_forall_mem` and
+`TauCeti.IsAdaptedPseudoGradient.mem_unstableSet_of_forall_mem` for the first item,
 `TauCeti.IsAdaptedPseudoGradient.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet` and
 `TauCeti.IsAdaptedPseudoGradient.exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet` for the
-third and fourth, and
+second and third, and
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_subseq_tendsto_broken_of_tendsto_mem_stableSet`
 and `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_subseq_tendsto_broken` for the last.
 Where those order the chain by the Morse index, which decreases by the Morse–Smale condition, the
@@ -88,31 +68,7 @@ namespace Flow
 
 variable {α : Type*} [TopologicalSpace α] {φ : Flow ℝ α} {g : α → ℝ}
 
-/-! ### Strict decrease off the rest points -/
-
-section Strict
-
-/-- **A function strictly decreasing off the rest points never increases along the orbits.** If
-`g` strictly decreases along the orbit of every point that `φ` moves, then `g` is antitone along
-every orbit. This is Tau Ceti's `Flow.antitone_apply_of_lt` for this form of the hypothesis. -/
-theorem antitone_apply_of_strictAnti
-    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (y : α) :
-    Antitone fun t ↦ g (φ t y) :=
-  antitone_apply_of_lt (fun x t ht hne ↦ by
-    simpa only [map_zero_apply] using hstrict x ⟨t, hne⟩ ht) y
-
-/-- **A function strictly decreasing off the rest points is constant only along rest points.** If
-`g` strictly decreases along the orbit of `y` whenever `φ` moves `y`, and `g` is constant along
-the orbit of `y`, then `y` is a rest point. -/
-theorem apply_eq_self_of_forall_apply_eq_of_strictAnti {y : α}
-    (hstrict : (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y))
-    (hy : ∀ t, g (φ t y) = g y) (t : ℝ) : φ t y = y := by
-  by_contra hne
-  exact zero_ne_one ((hstrict ⟨t, hne⟩).injective (by simp only [hy]))
-
-end Strict
-
-/-! ### Trapped orbits and the strict decrease of `g` -/
+/-! ### Trapped orbits -/
 
 section Trapped
 
@@ -145,75 +101,6 @@ theorem exists_mem_unstableSet_of_forall_mem_of_antitone (hg : Continuous g) {w 
   exact ⟨p, hp, mem_unstableSet.2 hlim⟩
 
 end Trapped
-
-section Order
-
-variable [T1Space α]
-
-/-- **An orbit from `a` to `b` with `g a ≤ g b` is a rest point.** Let `g` be continuous at `a` and
-at `b`, antitone along the orbits, and constant only along the orbits of rest points. If the orbit
-of `y` converges to `a` in backward time and to `b` in forward time, and `g a ≤ g b`, then
-`y = a` and `y = b`. -/
-theorem eq_of_mem_unstableSet_inter_stableSet_of_le {a b y : α} (hga : ContinuousAt g a)
-    (hgb : ContinuousAt g b) (hanti : ∀ y, Antitone fun t ↦ g (φ t y))
-    (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y)
-    (hy : y ∈ unstableSet φ a ∩ stableSet φ b) (hab : g a ≤ g b) : y = a ∧ y = b := by
-  have hle_a (t : ℝ) : g (φ t y) ≤ g a :=
-    le_of_mem_unstableSet_of_antitone ((apply_mem_unstableSet_iff φ t).2 hy.1) hga (hanti _)
-  have hle_b (t : ℝ) : g b ≤ g (φ t y) :=
-    le_of_mem_stableSet_of_antitone ((apply_mem_stableSet_iff φ t).2 hy.2) hgb (hanti _)
-  have hy0 (t : ℝ) : g (φ t y) = g (φ 0 y) :=
-    le_antisymm ((hle_a t).trans (hab.trans (hle_b 0))) ((hle_a 0).trans (hab.trans (hle_b t)))
-  have hfix := hrest y fun t ↦ by rw [hy0 t, map_zero_apply]
-  exact ⟨eq_of_mem_unstableSet hfix hy.1, eq_of_mem_stableSet hfix hy.2⟩
-
-/-- **An orbit from a point back to itself is that point.** If `g` is continuous at `x`, antitone
-along the orbits and constant only along the orbits of rest points, and the orbit of `y` converges
-to `x` in backward and in forward time, then `y = x`. -/
-theorem eq_of_mem_unstableSet_inter_stableSet_of_antitone {x y : α} (hg : ContinuousAt g x)
-    (hanti : ∀ y, Antitone fun t ↦ g (φ t y))
-    (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y)
-    (hy : y ∈ unstableSet φ x ∩ stableSet φ x) : y = x :=
-  (eq_of_mem_unstableSet_inter_stableSet_of_le hg hg hanti hrest hy le_rfl).1
-
-/-- **`g` drops strictly along an orbit between distinct points.** If `g` is continuous at `a` and
-at `b`, antitone along the orbits and constant only along the orbits of rest points, and the orbit
-of `y` converges to `a` in backward time and to `b ≠ a` in forward time, then `g b < g a`. -/
-theorem lt_of_mem_unstableSet_inter_stableSet_of_antitone {a b y : α} (hab : a ≠ b)
-    (hga : ContinuousAt g a) (hgb : ContinuousAt g b) (hanti : ∀ y, Antitone fun t ↦ g (φ t y))
-    (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y)
-    (hy : y ∈ unstableSet φ a ∩ stableSet φ b) : g b < g a :=
-  lt_of_not_ge fun h ↦ hab <| by
-    obtain ⟨ha, hb⟩ := eq_of_mem_unstableSet_inter_stableSet_of_le hga hgb hanti hrest hy h
-    exact ha.symm.trans hb
-
-/-- **A function strictly decreasing off the rest points decreases strictly along a connecting
-orbit.** Let `g` strictly decrease along the orbit of every point that the flow `φ` moves. Then
-`g` strictly decreases along the orbit of a point of `Wᵘ(a) ∩ Wˢ(b)` with `a ≠ b`. -/
-theorem strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet {a b x : α}
-    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hab : a ≠ b)
-    (hx : x ∈ unstableSet φ a ∩ stableSet φ b) : StrictAnti fun t ↦ g (φ t x) := by
-  refine hstrict x (not_forall.1 fun hfix ↦ hab ?_)
-  -- A rest point is the limit of its own orbit in both directions of time.
-  exact (eq_of_mem_unstableSet hfix hx.1).symm.trans (eq_of_mem_stableSet hfix hx.2)
-
-/-- **A connecting orbit lies strictly between the values at its ends.** Let `g` strictly decrease
-along the orbit of every point that the flow `φ` moves, and be continuous at `a` and `b`. Then a
-point `x` of `Wᵘ(a) ∩ Wˢ(b)` with `a ≠ b` satisfies `g b < g x < g a`.
-
-The hypotheses of `Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone` give `g b < g a` but
-not these strict bounds, since they allow `g` to be constant on a half-orbit. -/
-theorem mem_Ioo_of_mem_unstableSet_inter_stableSet {a b x : α}
-    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
-    (hgb : ContinuousAt g b) (hab : a ≠ b) (hx : x ∈ unstableSet φ a ∩ stableSet φ b) :
-    g x ∈ Ioo (g b) (g a) := by
-  have hanti := strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict hab hx
-  exact ⟨by simpa only [map_zero_apply] using
-      hanti.lt_of_tendsto (hgb.tendsto.comp (mem_stableSet.1 hx.2)) 0,
-    by simpa only [map_zero_apply] using
-      hanti.gt_of_tendsto (hga.tendsto.comp (mem_unstableSet.1 hx.1)) 0⟩
-
-end Order
 
 /-! ### Breaking at an isolated rest point -/
 
