@@ -305,13 +305,12 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   `FlagPairData.contractBridge`, `Marking.contractBridge`), for
   $2g+n>2$. The result is stable by the combinatorics of dual graphs alone:
   the contraction steps of curves are the stabilization steps of their
-  dual graphs, and Tau Ceti's
-  `TauCeti.DualGraph.IsStable.exists_reflGen_stabilizationStep_reindex_some_isStable`
-  and `TauCeti.DualGraph.nonempty_iso_of_reflTransGen_of_isStable` give a
-  stable graph; no analytic input is needed. The class of the result does not depend on the order
+  dual graphs, and in the stable range a dual graph that admits no step is
+  stable (Tau Ceti's `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`);
+  no analytic input is needed. The class of the result does not depend on the order
   (`stabilize_iso`), which gives
   `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
-- `DeligneMumfordHypothesis g n`: for every `r` with $2g+n+r>2$, every
+- `DeligneMumfordHypothesis g n`: for every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
   homeomorphism from the quotient of `B` onto its range; and
