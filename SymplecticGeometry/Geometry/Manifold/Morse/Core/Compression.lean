@@ -117,8 +117,7 @@ orbits of `X` and `Y` where the two fields agree is Tau Ceti's `TauCeti.flowOf_e
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
   Part I, §3.
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Proposition 2.1.6.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Proposition 2.1.6.
 -/
 
 public section
