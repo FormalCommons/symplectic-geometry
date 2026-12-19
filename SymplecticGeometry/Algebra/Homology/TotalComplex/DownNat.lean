@@ -183,16 +183,11 @@ private lemma isIso_totalToExtendOfIsZero : IsIso (K.totalToExtendOfIsZero i₀ 
     · exact isIso_of_source_target_iso_zero _
         (K.isZero_total_X_of_isZero_of_lt i₀ (fun i hi ↦ hK i (by omega)) hn).isoZero
         ((K.X i₀).isZero_extend_embeddingDownNatAdd_X hn).isoZero
-    · obtain ⟨j, rfl⟩ : ∃ j, i₀ + j = n := ⟨n - i₀, by omega⟩
-      have := K.isIso_ιTotal_of_isZero (down ℕ) i₀ hK (fun _ _ h ↦ by simpa using h)
-        (q := j) rfl
-      rw [(IsIso.eq_inv_comp _).2 (K.ιTotal_totalToExtendOfIsZero_f i₀ hK j _ rfl)]
-      set e := (K.X i₀).extendXIso (embeddingDownNatAdd i₀) (i := j) (i' := i₀ + j)
-        (by simp [add_comm])
-      have : IsIso (((-1 : ℤˣ) ^ (i₀ * j)) • e.inv) :=
-        ⟨((-1 : ℤˣ) ^ (i₀ * j)) • e.hom, by simp [Units.smul_def, smul_smul, ← mul_pow],
-          by simp [Units.smul_def, smul_smul, ← mul_pow]⟩
-      infer_instance
+    · rw [totalToExtendOfIsZero,
+        ChainComplex.isIso_liftExtendDownNatAdd_f_iff _ _ _ (Nat.sub_add_cancel (not_lt.1 hn))]
+      exact ⟨((-1 : ℤˣ) ^ (i₀ * (n - i₀))) • (K.xIso i₀ hK _ _ (add_comm _ _)).hom,
+        by simp [totalToXf, Units.smul_def, smul_smul, ← mul_pow],
+        by simp [totalToXf, Units.smul_def, smul_smul, ← mul_pow]⟩
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- The total complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish is the
