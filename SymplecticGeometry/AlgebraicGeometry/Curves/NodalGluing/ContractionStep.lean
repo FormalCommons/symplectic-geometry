@@ -324,12 +324,24 @@ theorem toIso_forgetAuxiliaryHom (e : C ⟶ C') :
   (rfl)
 
 /-- The arrow after forgetting the auxiliary marks acts on the normalization as the arrow does. -/
+-- The arrows `C ⟶ C'` have no coercion to functions of their own, so the statement names the type
+-- `AuxiliaryIso` of the coercion. Its marks are written as `Marking.reindex`, which is what the
+-- reducible `forgetAuxiliary` unfolds to: written as `(C.forgetAuxiliary R').marking`, the key of
+-- the lemma for `simp` holds the unfolded structure and matches no goal.
 @[simp]
 theorem forgetAuxiliaryHom_apply (e : C ⟶ C') (x : Σ i, C.X i) :
-    DFunLike.coe (F := AuxiliaryIso I n (C.forgetAuxiliary R').marking
-        (C'.forgetAuxiliary R').marking) (forgetAuxiliaryHom e) x =
+    DFunLike.coe (F := AuxiliaryIso I n
+        (C.marking.reindex ((Function.Embedding.refl N).sumMap (.ofIsEmpty (α := R'))))
+        (C'.marking.reindex ((Function.Embedding.refl N).sumMap (.ofIsEmpty (α := R')))))
+        (forgetAuxiliaryHom e) x =
       DFunLike.coe (F := AuxiliaryIso I n C.marking C'.marking) e x :=
   (rfl)
+
+example (e : C ⟶ C') (x : Σ i, C.X i) :
+    DFunLike.coe (F := AuxiliaryIso I n (C.forgetAuxiliary R').marking
+        (C'.forgetAuxiliary R').marking) (forgetAuxiliaryHom e) x =
+      DFunLike.coe (F := AuxiliaryIso I n C.marking C'.marking) e x := by
+  simp
 
 /-- The arrow after forgetting the auxiliary marks does not permute the auxiliary labels. -/
 @[simp]
