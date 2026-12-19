@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.SecondOrderLowerBound
+import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.Morse.Bott
 
@@ -24,7 +25,7 @@ some `c > 0`. This is a lower companion of Tau Ceti's upper bound
 
 The critical value is constant along the slice near `a₀` (Tau Ceti's
 `TauCeti.eventually_apply_mk_zero_eq`). The coercivity of the Hessian on the fibre at `(a₀, 0)` is
-Tau Ceti's `IsCompact.exists_pos_forall_mul_norm_sq_le`, for a single form, and it persists, with
+`ContinuousLinearMap.exists_pos_forall_mul_norm_sq_le`, for a single form, and it persists, with
 half the constant, near `(a₀, 0)` by continuity of the Hessian. The rest restricts `f` to the
 segments `t ↦ (a, t • b)`, `t ∈ [0, 1]`, and bounds it from below with the second-order lower
 bound `SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le`. That segment argument adapts the
@@ -55,10 +56,10 @@ theorem ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub {f : E × F → 
     ∃ c > 0, ∀ᶠ p in 𝓝 (a₀, 0), c * ‖p.2‖ ^ 2 ≤ f p - f (a₀, 0) := by
   set B₀ := fderiv ℝ (fderiv ℝ f) (a₀, 0)
   -- The Hessian is coercive on the fibre directions at `(a₀, 0)`.
-  obtain ⟨c, hc, hcB⟩ := (isCompact_singleton (x := ())).exists_pos_forall_mul_norm_sq_le
-    (b := fun _ ↦ B₀.bilinearComp (ContinuousLinearMap.inr ℝ E F)
-      (ContinuousLinearMap.inr ℝ E F)) continuousOn_const fun _ _ w hw ↦ by simpa using hpos w hw
-  have hc₀ (w : F) : c * ‖w‖ ^ 2 ≤ B₀ (0, w) (0, w) := by simpa using hcB () rfl w
+  obtain ⟨c, hc, hcB⟩ := (B₀.bilinearComp (ContinuousLinearMap.inr ℝ E F)
+    (ContinuousLinearMap.inr ℝ E F)).exists_pos_forall_mul_norm_sq_le
+      fun w hw ↦ by simpa using hpos w hw
+  have hc₀ (w : F) : c * ‖w‖ ^ 2 ≤ B₀ (0, w) (0, w) := by simpa using hcB w
   -- Near `(a₀, 0)`, `f` stays `C²` and its Hessian stays `c / 2`-coercive on the fibre.
   have hC2 : ∀ᶠ q in 𝓝 ((a₀, 0) : E × F), ContDiffAt ℝ 2 f q := hf.eventually (by simp)
   have hnear : ∀ᶠ q in 𝓝 ((a₀, 0) : E × F), ContDiffAt ℝ 2 f q ∧ ‖fderiv ℝ (fderiv ℝ f) q - B₀‖ <
