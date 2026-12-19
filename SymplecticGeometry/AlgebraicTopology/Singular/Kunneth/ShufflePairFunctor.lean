@@ -302,8 +302,9 @@ theorem _root_.TopPair.singularChainComplexFunctorShuffle_naturality {Q₁ Q₂ 
 /-- For a first pair of the form `(X, A)`, `TopPair.singularChainComplexFunctorShuffle` is
 `TopCat.singularChainComplexFunctorShuffleTopPair` for `X` and `A`, followed by the map of pairs
 that the identity of `X × Q.fst` induces: the subspace of `TopPair.prodSubspace` is written with
-`Set.range (TopPair.ofSubset A).map`, which is `A` (`TopPair.range_ofSubset_map`). The case of a
-second pair of the form `(Y, B)` is `TopCat.singularChainComplexFunctorShuffleTopPair_ofSubset`. -/
+`Set.range (TopPair.ofSubset A).map`, which is `A` (`TopPair.range_ofSubset_map`). When the second
+pair is also of this form, it combines with
+`TopCat.singularChainComplexFunctorShuffleTopPair_ofSubset`. -/
 theorem _root_.TopPair.singularChainComplexFunctorShuffle_ofSubset_left (Q : TopPair.{u}) {T : C}
     (μ : R ⊗ S ⟶ T) :
     TopPair.singularChainComplexFunctorShuffle R S (TopPair.ofSubset A) Q μ =
