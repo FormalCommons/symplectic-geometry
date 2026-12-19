@@ -196,9 +196,8 @@ private lemma isIso_totalToExtendOfIsZero : IsIso (K.totalToExtendOfIsZero i₀ 
         ((K.X i₀).isZero_extend_embeddingDownNatAdd_X hn).isoZero
     · rw [totalToExtendOfIsZero,
         ChainComplex.isIso_liftExtendDownNatAdd_f_iff _ _ _ (Nat.sub_add_cancel (not_lt.1 hn))]
-      exact ⟨((-1 : ℤˣ) ^ (i₀ * (n - i₀))) • (K.xIso i₀ hK _ _ (add_comm _ _)).hom,
-        by simp [totalToXf, Units.smul_def, smul_smul, ← mul_pow],
-        by simp [totalToXf, Units.smul_def, smul_smul, ← mul_pow]⟩
+      rw [totalToXf, ← Iso.symm_hom, ← Preadditive.smul_iso_hom]
+      infer_instance
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- The total complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish is the

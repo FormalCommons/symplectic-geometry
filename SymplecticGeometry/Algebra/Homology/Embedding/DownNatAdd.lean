@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import Mathlib.CategoryTheory.Comma.Arrow
+import Mathlib.CategoryTheory.MorphismProperty.Basic
+import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Homology.Embedding.HomEquiv
 import TauCeti.Algebra.Homology.Embedding.HomEquiv
 
@@ -22,12 +25,20 @@ in degree `n + k` is `f n` followed by the identification of that degree of the 
 `L.X n` (`ChainComplex.liftExtendDownNatAdd_f`).
 
 A chain map into `L.extend (embeddingDownNatAdd k)` is determined by its components in the
-degrees `n + k` (`ChainComplex.hom_ext_extendDownNatAdd`), so `liftExtendDownNatAdd` is the only
+degrees `n + k` (`HomologicalComplex.hom_ext_extend`), so `liftExtendDownNatAdd` is the only
 chain map with components `f n` (`ChainComplex.eq_liftExtendDownNatAdd`), and it is natural in
 `K` and `L` (`ChainComplex.comp_liftExtendDownNatAdd`,
-`ChainComplex.liftExtendDownNatAdd_comp_extendMap`). Its component in a degree `m = n + k` is an
+`ChainComplex.liftExtendDownNatAdd_comp_extendMap`). In a degree `m = n + k` its component is
+isomorphic, as an arrow, to `f n` (`ChainComplex.liftExtendDownNatAddfArrowIso`), so it is an
 isomorphism, a monomorphism or an epimorphism exactly when `f n` is
 (`ChainComplex.isIso_liftExtendDownNatAdd_f_iff` and its variants).
+
+These lemmas are the counterparts, for `liftExtendDownNatAdd`, of Mathlib's
+`ComplexShape.Embedding.liftExtend_f`, `ComplexShape.Embedding.liftExtendfArrowIso`,
+`ComplexShape.Embedding.isIso_liftExtend_f_iff`, `ComplexShape.Embedding.mono_liftExtend_f_iff`,
+`ComplexShape.Embedding.epi_liftExtend_f_iff`, `ComplexShape.Embedding.homRestrict_precomp` and
+`ComplexShape.Embedding.homRestrict_comp_extendMap`; the three criteria are proved from the arrow
+isomorphism, as Mathlib proves its own.
 
 It is Mathlib's `ComplexShape.Embedding.liftExtend` of the chain map from the restriction of `K`
 along `embeddingDownNatAdd k` to `L`; the lifting condition holds by Tau Ceti's
@@ -66,17 +77,6 @@ noncomputable def liftExtendDownNatAdd : K ⟶ L.extend (embeddingDownNatAdd k) 
   (embeddingDownNatAdd k).liftExtend (restrictionHomOfDownNatAdd k f comm)
     ((embeddingDownNatAdd k).hasLift_of_isTruncLE _)
 
-variable {k} in
-/-- Two chain maps into `L` placed `k` degrees higher are equal if they agree in every degree
-`n + k`: the degrees below `k` of the target are zero. -/
-lemma hom_ext_extendDownNatAdd {φ ψ : K ⟶ L.extend (embeddingDownNatAdd k)}
-    (h : ∀ n, φ.f (n + k) = ψ.f (n + k)) : φ = ψ := by
-  ext m
-  by_cases hm : m < k
-  · exact (L.isZero_extend_embeddingDownNatAdd_X hm).eq_of_tgt _ _
-  · obtain ⟨n, rfl⟩ : ∃ n, n + k = m := ⟨m - k, by omega⟩
-    exact h n
-
 /-- In a degree `m = n + k`, the chain map `liftExtendDownNatAdd k f comm` is `f n`, between the
 identifications of `K.X m` with `K.X (n + k)` and of `L.X n` with the degree `m` of `L` placed
 `k` degrees higher. -/
@@ -111,8 +111,9 @@ lemma eq_liftExtendDownNatAdd {ψ : K ⟶ L.extend (embeddingDownNatAdd k)}
     (h : ∀ n, ψ.f (n + k) ≫
       (L.extendXIso (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)).hom = f n) :
     ψ = liftExtendDownNatAdd k f comm :=
-  hom_ext_extendDownNatAdd fun n ↦ by
-    rw [← cancel_mono (L.extendXIso (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)).hom, h,
+  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+    rw [embeddingDownNatAdd_f,
+      ← cancel_mono (L.extendXIso (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)).hom, h,
       liftExtendDownNatAdd_f_comp_extendXIso_hom]
 
 /-- Precomposing `liftExtendDownNatAdd k f comm` with a chain map `α : K' ⟶ K` gives the chain map
@@ -122,7 +123,9 @@ lemma comp_liftExtendDownNatAdd {K' : ChainComplex C ℕ} (α : K' ⟶ K) :
     α ≫ liftExtendDownNatAdd k f comm =
       liftExtendDownNatAdd k (fun n ↦ α.f (n + k) ≫ f n)
         (fun n ↦ by rw [← α.comm_assoc, comm, Category.assoc]) :=
-  hom_ext_extendDownNatAdd fun n ↦ by simp [liftExtendDownNatAdd_f]
+  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+    rw [embeddingDownNatAdd_f]
+    simp [liftExtendDownNatAdd_f]
 
 /-- Following `liftExtendDownNatAdd k f comm` by the map that a chain map `β : L ⟶ L'` induces
 between the complexes placed `k` degrees higher gives the chain map of the maps `f n ≫ β.f n`. -/
@@ -131,33 +134,37 @@ lemma liftExtendDownNatAdd_comp_extendMap {L' : ChainComplex C ℕ} (β : L ⟶ 
     liftExtendDownNatAdd k f comm ≫ HomologicalComplex.extendMap β (embeddingDownNatAdd k) =
       liftExtendDownNatAdd k (fun n ↦ f n ≫ β.f n)
         (fun n ↦ by rw [reassoc_of% (comm n), Category.assoc, β.comm]) :=
-  hom_ext_extendDownNatAdd fun n ↦ by
+  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+    rw [embeddingDownNatAdd_f]
     simp [liftExtendDownNatAdd_f,
       HomologicalComplex.extendMap_f β (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)]
+
+/-- In a degree `m = n + k`, the component of `liftExtendDownNatAdd k f comm`, as an arrow, is
+isomorphic to `f n`, through the identifications of `K.X m` with `K.X (n + k)` and of the degree
+`m` of `L` placed `k` degrees higher with `L.X n`. -/
+noncomputable def liftExtendDownNatAddfArrowIso {n m : ℕ} (h : n + k = m) :
+    Arrow.mk ((liftExtendDownNatAdd k f comm).f m) ≅ Arrow.mk (f n) :=
+  Arrow.isoMk (K.XIsoOfEq h).symm
+    (L.extendXIso (embeddingDownNatAdd k) ((embeddingDownNatAdd_f k n).trans h))
+    (by simp [liftExtendDownNatAdd_f_of_eq k f comm h])
 
 /-- In a degree `m = n + k`, the chain map `liftExtendDownNatAdd k f comm` is an isomorphism if and
 only if `f n` is. -/
 lemma isIso_liftExtendDownNatAdd_f_iff {n m : ℕ} (h : n + k = m) :
-    IsIso ((liftExtendDownNatAdd k f comm).f m) ↔ IsIso (f n) := by
-  rw [liftExtendDownNatAdd_f_of_eq k f comm h]
-  exact ((MorphismProperty.isomorphisms C).cancel_left_of_respectsIso _ _).trans
-    ((MorphismProperty.isomorphisms C).cancel_right_of_respectsIso _ _)
+    IsIso ((liftExtendDownNatAdd k f comm).f m) ↔ IsIso (f n) :=
+  (MorphismProperty.isomorphisms C).arrow_mk_iso_iff (liftExtendDownNatAddfArrowIso k f comm h)
 
 /-- In a degree `m = n + k`, the chain map `liftExtendDownNatAdd k f comm` is a monomorphism if
 and only if `f n` is. -/
 lemma mono_liftExtendDownNatAdd_f_iff {n m : ℕ} (h : n + k = m) :
-    Mono ((liftExtendDownNatAdd k f comm).f m) ↔ Mono (f n) := by
-  rw [liftExtendDownNatAdd_f_of_eq k f comm h]
-  exact ((MorphismProperty.monomorphisms C).cancel_left_of_respectsIso _ _).trans
-    ((MorphismProperty.monomorphisms C).cancel_right_of_respectsIso _ _)
+    Mono ((liftExtendDownNatAdd k f comm).f m) ↔ Mono (f n) :=
+  (MorphismProperty.monomorphisms C).arrow_mk_iso_iff (liftExtendDownNatAddfArrowIso k f comm h)
 
 /-- In a degree `m = n + k`, the chain map `liftExtendDownNatAdd k f comm` is an epimorphism if
 and only if `f n` is. -/
 lemma epi_liftExtendDownNatAdd_f_iff {n m : ℕ} (h : n + k = m) :
-    Epi ((liftExtendDownNatAdd k f comm).f m) ↔ Epi (f n) := by
-  rw [liftExtendDownNatAdd_f_of_eq k f comm h]
-  exact ((MorphismProperty.epimorphisms C).cancel_left_of_respectsIso _ _).trans
-    ((MorphismProperty.epimorphisms C).cancel_right_of_respectsIso _ _)
+    Epi ((liftExtendDownNatAdd k f comm).f m) ↔ Epi (f n) :=
+  (MorphismProperty.epimorphisms C).arrow_mk_iso_iff (liftExtendDownNatAddfArrowIso k f comm h)
 
 end ChainComplex
 
