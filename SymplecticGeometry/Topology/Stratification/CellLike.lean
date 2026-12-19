@@ -356,6 +356,15 @@ theorem preimage_Iic_subset_of_mem (h : IsCellLike σ dim) (hM : IsManifoldBound
   simpa using h.isCellLikeOn_univ.inter_preimage_Iic_subset_of_mem h.isStratification hM hzB hdim
 
 /-- In a cell-like stratification by a finite poset of a manifold with boundary `(X, B)` of
+dimension `n`, the closed stratum `X^≤s` of a stratum `s` of dimension `n - 1` with a point in
+`B` lies in `B`. -/
+theorem preimage_Iic_subset_of_exists_mem (h : IsCellLike σ dim)
+    (hM : IsManifoldBoundaryPair univ B n) {s : S} (hs : ∃ z ∈ B, σ z = s)
+    (hdim : dim s + 1 = n) : σ ⁻¹' Iic s ⊆ B := by
+  obtain ⟨z, hzB, rfl⟩ := hs
+  exact h.preimage_Iic_subset_of_mem hM hzB hdim
+
+/-- In a cell-like stratification by a finite poset of a manifold with boundary `(X, B)` of
 dimension `n`, let `z ∈ B` lie in a stratum of dimension `n - 1`. Then no point off `B` lies in the
 closed stratum of `z`. -/
 theorem not_le_of_notMem (h : IsCellLike σ dim) (hM : IsManifoldBoundaryPair univ B n)

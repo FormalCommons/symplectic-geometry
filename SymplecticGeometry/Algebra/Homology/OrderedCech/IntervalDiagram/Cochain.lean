@@ -87,6 +87,8 @@ rows.
   `p + 1` vertices shifting its value by `p ≤ Nat.card S - 1`. For the second, the truncations
   `πTruncGE` form a map of interval diagrams that is a quasi-isomorphism on every interval, so
   `quasiIso_hocolimMap` reduces it to the first applied to the truncated diagram.
+* `TauCeti.IntervalDiagram.acyclic_hocolim`: the homotopy colimit of acyclic values is acyclic,
+  the counterpart of Tau Ceti's `TauCeti.IntervalDiagram.exactAt_extend_total`.
 * `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι`,
   `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι_top`: the value at a greatest vertex
   computes the homotopy colimit (Pardon, Lemma A.7.3), in the relative form of Tau Ceti's
@@ -717,6 +719,15 @@ theorem isGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
   have := isStrictlyGE_hocolim (A ⋙ e.truncGEFunctor D) n fun I ↦
     inferInstanceAs (CochainComplex.IsStrictlyGE ((A.obj I).truncGE n) n)
   exact (HomologicalComplex.isSupported_iff_of_quasiIso (hocolimMap α) _).2 inferInstance
+
+/-- **Acyclic values give an acyclic homotopy colimit.** If every value of an interval
+diagram `A` of cochain complexes on a finite partially ordered set is acyclic, so is its homotopy
+colimit. This is `isGE_hocolim` with the bound taken above the given degree. -/
+theorem acyclic_hocolim (A : IntervalDiagram S (CochainComplex D ℤ))
+    (hA : ∀ I, (A.obj I).Acyclic) : (hocolim A).Acyclic := fun i ↦
+  have := isGE_hocolim A (i + Nat.card S) fun I ↦
+    (CochainComplex.isGE_iff _ _).2 fun j _ ↦ hA I j
+  CochainComplex.exactAt_of_isGE _ (i + Nat.card S + 1 - Nat.card S) i (by omega)
 
 end IntervalDiagram
 
