@@ -220,6 +220,16 @@ lemma take_append_factor_cons_drop (c : Fin s.m) :
   conv_rhs => rw [← List.take_append_drop c s.factors]
   rw [List.drop_eq_getElem_cons (i := c) (by simp), getElem_factors]
 
+/-- A splitting of the factors of `s` into a prefix of length `c`, one factor, and the rest is the
+one around the factor `c` of `Stratum.take_append_factor_cons_drop`. -/
+lemma eq_take_factors_of_factors_eq_append_cons {pre post : List (Triple P)} {t' : Triple P}
+    {c : Fin s.m} (hs : s.factors = pre ++ t' :: post) (hl : pre.length = c) :
+    pre = s.factors.take c ∧ t' = s.factor c ∧ post = s.factors.drop (c + 1) := by
+  rw [← s.take_append_factor_cons_drop c] at hs
+  obtain ⟨h₁, h₂⟩ := List.append_inj hs.symm (by simp [hl])
+  obtain ⟨h₃, h₄⟩ := List.cons.inj h₂
+  exact ⟨h₁, h₃, h₄⟩
+
 /-- The factors of a stratum, split at two factors `c < d`: those before the `c`-th, the
 `c`-th, those between the two, the `d`-th, and those after it. -/
 lemma take_append_factor_cons_append_factor_cons_drop {c d : Fin s.m} (h : c < d) :
