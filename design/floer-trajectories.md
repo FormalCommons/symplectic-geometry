@@ -243,8 +243,8 @@ extension theorem; one for the flow and the cube.
 
 Imports Tau Ceti's `Floer/Cap/Orbit.lean`, `Floer/Cap/ConstantOrbit.lean`
 and `Geometry/Symplectic/Hamiltonian/PeriodicOrbit.lean`. It defines no
-second action or grading of a cap: both are read off Tau Ceti's
-`CappedOrbit` of a raw cap.
+second action or grading of a cap: the action is read off Tau Ceti's
+`RawCap.action`, and the grading off its `CappedOrbit` of a raw cap.
 
 - `Floer.DiscClass x`, for `x : contractiblePeriodicSolutions X 1`: the
   pairs `(D, h)` of a raw cap `D : RawCap (orbitLoop x)` and a spherical
@@ -277,10 +277,10 @@ second action or grading of a cap: both are read off Tau Ceti's
   differs from Tau Ceti's `CappedOrbit` in its last component, so that a
   file that opens both namespaces stays unambiguous.
 - `Floer.DiscCappedOrbit.action`: on `⟨x, ⟦(D, h)⟧⟩` it is
-  `-(Tau Ceti's CappedOrbit.action (Ham := -H) of ⟨x, class of D⟩) + ω h`,
+  `-(Tau Ceti's RawCap.action (Ham := -H) of D) + ω h`,
   well defined by Tau Ceti's `RawCap.action_vadd`, which holds on any
-  `M`; with `action_def` (on representatives), `action_vadd :
-  action (h +ᵥ p) = action p + ω h` and `action_mk_disc` (on the class of a
+  `M`; with `action_mk` (on representatives), `action_vadd :
+  action ⟨x, h +ᵥ q⟩ = action ⟨x, q⟩ + ω h` and `action_mk_disc` (on the class of a
   smooth cap, the plan's formula).
 - `Floer.DiscCappedOrbit.grading`: on `⟨x, ⟦(D, h)⟧⟩` it is
   `n - (Tau Ceti's CappedOrbit.grading of ⟨x, class of D⟩) + 2 * c h`,
