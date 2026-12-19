@@ -928,7 +928,7 @@ theorem norm_exp_apply_projection_le_neg_mgradient
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
   exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_apply_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
+    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
     (fun u w ↦ by
       rw [real_inner_comm]
       exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
@@ -956,7 +956,7 @@ theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
   exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
+    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
     (fun u w ↦ by
       rw [real_inner_comm]
       exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
