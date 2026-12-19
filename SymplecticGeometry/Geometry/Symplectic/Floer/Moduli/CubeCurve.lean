@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Topology.MetricSpace.Closeds
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 import TauCeti.Topology.ContinuousOn.ClosedGraph
 
 /-!
@@ -59,10 +59,11 @@ applies.
 
 For `x` in the cube, the curve is therefore the image of `[0, n]` under `Floer.cubeCurvePoint x`
 (`Floer.cubeCurve_eq_image`). As a nonempty compact set, `Floer.cubeCurveNonemptyCompacts x`, it
-depends continuously on `x` in the cube for the Hausdorff distance
-(`Floer.continuousOn_cubeCurveNonemptyCompacts`): on the compact set cube times `[0, n]` the point
-is uniformly continuous, so the images of `[0, n]` for nearby `x` are close
-(`TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image`).
+depends continuously on `x` in the cube (`Floer.continuousOn_cubeCurveNonemptyCompacts`), for the
+Vietoris topology, which is that of the Hausdorff distance: the point is jointly continuous in `x`
+and the sum, and images of the fixed compact set `[0, n]` under a jointly continuous family of
+maps vary continuously (`TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image`, from
+Mathlib's `Continuous.nonemptyCompacts_map'`).
 
 ## References
 
@@ -523,6 +524,7 @@ theorem continuousOn_cubeCurveNonemptyCompacts :
     ContinuousOn (cubeCurveNonemptyCompacts (n := n)) {x | ∀ j, x j ∈ Icc 0 1} :=
   TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image isCompact_Icc
     continuousOn_cubeCurvePoint fun _ hx ↦ cubeCurve_eq_image hx
+
 end Floer
 
 end SymplecticGeometry
