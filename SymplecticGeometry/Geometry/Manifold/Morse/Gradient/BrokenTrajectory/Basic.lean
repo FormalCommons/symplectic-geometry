@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
 
 /-!
 # Records of broken trajectories of a negative gradient flow
@@ -83,7 +84,9 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
     (negGradientFlow g hf).brokenTrajectoryRecords f p r c =
       (negGradientFlow g hf).trajectoryRecords f p r c :=
   Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
-    (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
+    (fun _ ↦ Flow.apply_eq_of_forall_apply_eq_of_strictAnti fun _ ↦
+      strictAnti_negGradientFlow g hf)
     (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c
 
