@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import Mathlib.CategoryTheory.Comma.Arrow
 import Mathlib.CategoryTheory.MorphismProperty.Basic
-import SymplecticGeometry.Algebra.Homology.Embedding.Extend
+import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported
 import Mathlib.Algebra.Homology.Embedding.HomEquiv
 import TauCeti.Algebra.Homology.Embedding.HomEquiv
 
@@ -25,9 +25,10 @@ in degree `n + k` is `f n` followed by the identification of that degree of the 
 `L.X n` (`ChainComplex.liftExtendDownNatAdd_f`).
 
 A chain map into `L.extend (embeddingDownNatAdd k)` is determined by its components in the
-degrees `n + k` (`HomologicalComplex.hom_ext_of_isStrictlySupported`), so `liftExtendDownNatAdd`
-is the only chain map with components `f n` (`ChainComplex.eq_liftExtendDownNatAdd`), and it is
-natural in `K` and `L` (`ChainComplex.comp_liftExtendDownNatAdd`,
+degrees `n + k`, since Mathlib's instance makes it strictly supported on the embedding
+(`HomologicalComplex.hom_ext_of_isStrictlySupported`), so `liftExtendDownNatAdd` is the only
+chain map with components `f n` (`ChainComplex.eq_liftExtendDownNatAdd`), and it is natural in
+`K` and `L` (`ChainComplex.comp_liftExtendDownNatAdd`,
 `ChainComplex.liftExtendDownNatAdd_comp_extendMap`). In a degree `m = n + k` its component is
 isomorphic, as an arrow, to `f n` (`ChainComplex.liftExtendDownNatAddfArrowIso`), so it is an
 isomorphism, a monomorphism or an epimorphism exactly when `f n` is
