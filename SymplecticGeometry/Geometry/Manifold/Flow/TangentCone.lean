@@ -34,7 +34,9 @@ These are the statements, for any flow whose orbits are integral curves of `X`, 
 `TauCeti.IsBottAdaptedPseudoGradient.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant` and
 `TauCeti.IsBottAdaptedPseudoGradient.finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant`
 (`TauCeti.Geometry.Manifold.Morse.Bott.LevelCrossing`), which are stated for the flow of an
-adapted Morse–Bott pseudo-gradient; the proofs are theirs.
+adapted Morse–Bott pseudo-gradient; the proofs are theirs. The first is also
+`TauCeti.IsAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`
+(`TauCeti.Geometry.Manifold.Morse.Stable.Transversality`), for an adapted pseudo-gradient.
 -/
 
 public section
