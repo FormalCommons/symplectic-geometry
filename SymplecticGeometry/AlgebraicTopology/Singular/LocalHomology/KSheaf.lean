@@ -311,9 +311,28 @@ lemma orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap {j : C(M, N
   -- `erw`: the map of local homology starts at `Hₙ(M, M ∖ K)`, which is the object of the local
   -- homology K-presheaf at `K` only by `TauCeti.localHomologyKPresheaf_obj`
   erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap, Category.comp_id]
-  -- the two sides differ only in the proofs of the equalities in `eqToHom`
-  congr 1
+    localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap]
+  -- both sides are identities, on objects that are equal by `TopCat.KSheaf.pullback_obj_obj` and
+  -- `TauCeti.orientationKSheaf_obj`
+  rfl
+
+lemma orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap_assoc {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (K : (Compacts (TopCat.of M))ᵒᵖ) {Z : ModuleCat.{w} Λ}
+    (g : ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+      (localHomologyKPresheaf V N (Module.finrank ℝ E))).obj K ⟶ Z) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafPullbackIso V E hj).hom.hom.app K ≫
+        CategoryStruct.comp (Y := (localHomologyKPresheaf V M (Module.finrank ℝ E)).obj K)
+          (eqToHom (congrArg (fun P ↦ P.obj K) (orientationKSheaf_obj V M E)))
+          (CategoryStruct.comp
+            (Y := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+              (localHomologyKPresheaf V N (Module.finrank ℝ E))).obj K)
+            (localHomologyMap V j (T := j '' (K.unop : Set M))
+              (hj.injective.preimage_image _).subset (Module.finrank ℝ E)) g) =
+      eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj P).obj K)
+        (orientationKSheaf_obj V N E)) ≫ g := by
+  simp only [← Category.assoc]
+  exact orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap V E hj K =≫ g
 
 end Orientation
 

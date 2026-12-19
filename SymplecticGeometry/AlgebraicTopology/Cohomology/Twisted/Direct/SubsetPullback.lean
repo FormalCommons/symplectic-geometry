@@ -36,6 +36,24 @@ noncomputable abbrev restrictCochainComplex (A : Set X) :
     CochainComplex (ModuleCat.{max v w} R) ℕ :=
   ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).cochainComplex
 
+/-- Restricting cochains from `B` to `A ⊆ B` is pulling them back along the inclusion of `A` into
+`B`, followed by the coefficient map that identifies the pullback of `L|B` to `A` with `L|A`. -/
+lemma subsetCochainComplexPullback_eq {A B : Set X} (h : A ⊆ B) :
+    subsetCochainComplexPullback L h =
+      cochainComplexPullback (TopCat.ofHom (ContinuousMap.inclusion h)) _ ≫
+        cochainComplexCoefficientMap
+          ((pullbackCompIso (TopCat.ofHom (ContinuousMap.inclusion h)).hom
+            (TopCat.ofHom (ContinuousMap.subtypeVal B)).hom).inv.app L) := by
+  ext n c : 3
+  refine cochainComplex_ext _ fun σ ↦ ?_
+  -- The composite is applied to `c` one map at a time, as `cochainComplexCoefficientMap_eval`
+  -- expects; `rw` cannot split it, since the two restrictions of `L` to `A` only agree up to
+  -- unfolding.
+  refine (subsetCochainComplexPullback_eval L h n c σ).trans (Eq.symm ?_)
+  refine (cochainComplexCoefficientMap_eval _ n _ σ).trans ?_
+  rw [pullbackCompIso_inv_app_app]
+  exact cochainComplexPullback_eval _ _ n c σ
+
 /-- Restricting cochains from a subset to itself is the identity. -/
 @[simp]
 lemma subsetCochainComplexPullback_refl (A : Set X) :
