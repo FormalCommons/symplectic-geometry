@@ -118,7 +118,7 @@ theorem variation_fstPoint_eq {d : NodalGluing.FlagPairData ι Flag C}
       (mfderiv 𝓘(ℝ) I g 0 (1 : ℝ) : E') = mfderiv 𝓘(ℝ) I g' 0 (1 : ℝ) := by
     subst hg
     rfl
-  rw [variation_def, variation_def]
+  rw [variation_eq_mfderiv, variation_eq_mfderiv]
   exact key _ _ h
 
 /-- The vector field of a realized pair agrees at the two points of each node. -/
@@ -138,7 +138,7 @@ theorem isRealizedAt_zero {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     IsRealizedAt I d u₀ e₀ 0 := by
   refine isRealizedAt_iff.2 ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀,
     contDiff_const, fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
-  rw [variation_def, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
+  rw [variation_eq_mfderiv, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
   exact zero_apply _
 
 /-- The realized pairs are closed under scalars: if `(ξ, ė)` is realized by `t ↦ (u t, e t)`,
@@ -185,8 +185,8 @@ theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold
     (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i)
   refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
     funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
-    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_, fun z ↦ (variation_def _ z).trans
-    (hF1 _), ?_⟩
+    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
+    fun z ↦ (variation_eq_mfderiv _ z).trans (hF1 _), ?_⟩
   · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
       congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
     exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))
