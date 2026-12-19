@@ -414,4 +414,43 @@ lemma map_singularHomologyMap_comp_uliftSingularHomologyIso_hom {P Q : TopPair.{
 
 end TopPair
 
+namespace TopCat
+
+variable {k : Type w} [Ring k]
+
+/-- **Singular homology across universes.** The universe lift of the singular homology of a space
+`X : TopCat.{v}` with coefficients in `M : ModuleCat.{v} k` is the singular homology of the
+universe lift of `X` with coefficients in the universe lift of `M`. -/
+def uliftSingularHomologyIso (X : TopCat.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).obj ((toSSet.obj X).homology M n) ≅
+      (toSSet.obj (uliftFunctor.{u}.obj X)).homology ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+  (toSSet.obj X).uliftHomologyIso M n ≪≫
+    (SSet.homologyFunctor ((ModuleCat.uliftFunctor.{u} k).obj M) n).mapIso
+      (toSSetUliftIso X).symm
+
+end TopCat
+
+namespace TopPair
+
+variable {k : Type w} [Ring k]
+
+/-- The comparison `TopPair.uliftSingularHomologyIso` commutes with the connecting morphisms of
+the long exact sequences of the pairs, the singular homology of the subspaces being compared by
+`TopCat.uliftSingularHomologyIso`. -/
+@[reassoc]
+lemma map_singularHomologyδ_comp_uliftSingularHomologyIso_hom (P : TopPair.{v})
+    (M : ModuleCat.{v} k) (n m : ℕ) (h : m + 1 = n) :
+    (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyδ M n m h) ≫
+        (TopCat.uliftSingularHomologyIso.{w, v, u} P.snd M m).hom =
+      (P.uliftSingularHomologyIso M n).hom ≫
+        (uliftFunctor.{v, u}.obj P).singularHomologyδ _ n m h := by
+  have h₁ := SSetPair.map_homologyδ_comp_uliftHomologyIso_hom (toSSetPair.obj P) M n m h
+  have h₂ := SSetPair.homologyδ_naturality (toSSetPairUliftIso.{v, u} P).inv
+    ((ModuleCat.uliftFunctor.{u} k).obj M) n m h
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans
+    ((Category.assoc _ _ _).trans ((congrArg (((toSSetPair.obj P).uliftHomologyIso M n).hom ≫ ·)
+      h₂).trans (Category.assoc _ _ _).symm)))
+
+end TopPair
+
 end
