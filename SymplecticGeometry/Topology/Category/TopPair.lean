@@ -11,10 +11,13 @@ public import TauCeti.Topology.Category.TopPair
 # Maps of topological pairs
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
-pairs, and where isomorphisms of pairs of the form `(X, A)` send points.
+pairs, where maps of pairs send subspaces, and where isomorphisms of pairs of the form `(X, A)`
+send points.
 
 ## Main results
 
+* `TopPair.mapsTo_range_map`: a map of pairs `P ⟶ Q` sends the subspace of `P` into that of `Q`.
+  Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -65,6 +68,13 @@ theorem comp_right {e f : P ⟶ Q} (h : Homotopic e f) (g : Q ⟶ R) : Homotopic
   Homotopic.comp ⟨Homotopy.refl g⟩ h
 
 end Homotopic
+
+/-- A map of pairs `f : P ⟶ Q` sends the subspace of `P`, the range of its embedding, into that
+of `Q`. -/
+theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
+    Set.MapsTo (Hom.fst f) (Set.range P.map) (Set.range Q.map) := by
+  rintro _ ⟨a, rfl⟩
+  exact ⟨Hom.snd f a, Hom.w_apply f a⟩
 
 variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
 
