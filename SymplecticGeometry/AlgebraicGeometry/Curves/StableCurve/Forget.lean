@@ -9,8 +9,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComponent
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 

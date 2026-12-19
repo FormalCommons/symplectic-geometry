@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.Hom.Lex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
+import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Order.Prod.Lex.Basic
 
 /-!
@@ -80,8 +81,8 @@ theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
   rw [orderedProdLex_def, mem_map_iff]
   refine ⟨fun ⟨τ, hτ, h⟩ => ?_, fun h => ⟨σ.image ofLex, h, ?_⟩⟩
   · subst h
-    simpa [Finset.image_image, Function.comp_def] using hτ
-  · simp [Finset.image_image, Function.comp_def]
+    simpa using hτ
+  · simp
 
 /-- A finite set of pairs, relabelled through `toLex`, is a face of `K.orderedProdLex L` exactly
 when it is a face of the ordered product. -/
@@ -163,8 +164,7 @@ def orderedProdToLex :
     PreAbstractSimplicialComplex.SimplicialMap (K.orderedProd L).toPreAbstractSimplicialComplex
       (K.orderedProdLex L).toPreAbstractSimplicialComplex where
   toFun := toLex
-  map_face' _ hσ := mem_orderedProdLex_iff.mpr (by
-    simpa [Finset.image_image, Function.comp_def] using hσ)
+  map_face' _ hσ := mem_orderedProdLex_iff.mpr (by simpa using hσ)
 
 /-- The relabelling `ofLex`, as a simplicial map from `K.orderedProdLex L` to the ordered
 product. -/
