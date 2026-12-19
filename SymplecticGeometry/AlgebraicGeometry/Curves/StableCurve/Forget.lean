@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 
 /-!
 # Forgetting marks on trees of spheres
@@ -24,6 +25,13 @@ the projections of the remaining marks onto the components, do not change
 quadruples of remaining labels (`TreeCurve.crossRatios_reindex`). The curve `C.reindex e` need
 not be stable even when `C` is.
 
+A tree of spheres with at least three labels that is not stable always has a component to
+contract (`TreeCurve.exists_tail_or_bridge_of_not_isStable`): a tail, attached by a single node,
+with at most one mark, or a bridge, attached by two different nodes, with no mark. This is Tau
+Ceti's criterion
+`TauCeti.DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge` in the
+stable range, applied to the dual graph of the curve, whose components all have genus zero.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex`: a tree of spheres with the marks outside the
@@ -38,6 +46,9 @@ not be stable even when `C` is.
   change the projections of the remaining marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_reindex`: forgetting marks does not change
   the cross ratios of the remaining labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
+  tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
+  mark.
 
 ## References
 
@@ -124,6 +135,29 @@ theorem crossRatios_reindex (q : Fin 4 ↪ L') :
   rw [crossRatios_eq_crossRatioExtend hv,
     crossRatios_eq_crossRatioExtend (C := C.reindex e) (v := v) (k := 3) (by simpa using hv)]
   simp
+
+/-- **An unstable tree of spheres has a component to contract.** If a tree of spheres with at least
+three labels is not stable, it has a component `v` that is either a tail carrying at most one mark,
+`p₀` being the only flag point on `v`, or a bridge carrying no mark, `p 0` and `p 1` being the
+only flag points on `v`, of two different nodes. These are the hypotheses of Tau Ceti's
+`TauCeti.NodalGluing.Marking.contractTail` and `TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem exists_tail_or_bridge_of_not_isStable [Fintype L] (hL : 3 ≤ Fintype.card L)
+    (hC : ¬ C.IsStable) :
+    ∃ v : C.V,
+      (∃ p₀ : C.Flag × Bool, (∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) ∧
+        {l | (C.marking.point l).1 = v}.Subsingleton) ∨
+      ∃ p : Fin 2 → C.Flag × Bool, (∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) ∧
+        (p 0).1 ≠ (p 1).1 ∧ ∀ l, (C.marking.point l).1 ≠ v := by
+  rw [isStable_def, DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge
+    (by omega)] at hC
+  obtain ⟨v, hv⟩ := not_forall.mp hC
+  refine ⟨v, (not_and_or.mp hv).imp (fun ht ↦ ?_) fun hb ↦ ?_⟩
+  · obtain ⟨ht, hm⟩ := not_not.mp ht
+    obtain ⟨-, p₀, htail⟩ := (isRationalTail_dualGraph_iff _ _).mp ht
+    exact ⟨p₀, htail, (numMarkings_dualGraph_le_one_iff _ _).mp hm⟩
+  · obtain ⟨hb, hm⟩ := not_not.mp hb
+    obtain ⟨-, p, hbridge, hp⟩ := (isRationalBridge_dualGraph_iff _ _).mp hb
+    exact ⟨p, hbridge, hp, fun l ↦ (marking_dualGraph _ C.marking l).symm.trans_ne (hm l)⟩
 
 end TreeCurve
 
