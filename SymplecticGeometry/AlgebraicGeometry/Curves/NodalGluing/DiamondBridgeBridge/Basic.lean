@@ -227,18 +227,24 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
   have hnb₂ := fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁
   have hb₂ := fst_flagPoint_contractBridge_eq_iff_of_bridge hbridge₁ hp₁ hbridge₂ hne hnb₁
   have hb₁ := fst_flagPoint_contractBridge_eq_iff_of_bridge hbridge₂ hp₂ hbridge₁ hne.symm hnb₂
-  refine ⟨_, _,
-    .bridge _ (p := fun k ↦ (some ⟨(p₂ k).1,
+  -- The steps contract the bridges at their chosen flag points; the arrows `e₁` and `e₂` compare
+  -- them with the contractions at the flag points coming from `p₂` and `p₁`.
+  obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ :=
+    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₁ hp₁ hm₁)
+    (p := fun k ↦ (some ⟨(p₂ k).1,
       fst_ne_and_snd_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hne hnb₁ k⟩, (p₂ k).2)) hb₂
       (by simpa [Subtype.ext_iff] using hp₂)
-      (fun l h ↦ hm₂ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂,
-    .bridge _ (p := fun k ↦ (some ⟨(p₁ k).1,
+      (fun l h ↦ hm₂ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂
+  obtain ⟨D₂, hD₂, ⟨e₂⟩⟩ :=
+    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₂ hp₂ hm₂)
+    (p := fun k ↦ (some ⟨(p₁ k).1,
       fst_ne_and_snd_ne_of_bridge_of_forall_ne hbridge₂ hbridge₁ hne.symm hnb₂ k⟩, (p₁ k).2)) hb₁
       (by simpa [Subtype.ext_iff] using hp₁)
-      (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁,
-    ⟨AuxiliaryIso.ofSubtypeNeSubtypeNe hne
+      (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁
+  refine ⟨D₁, D₂, hD₁, hD₂, ⟨(AuxiliaryIso.symm e₁).trans (AuxiliaryIso.trans ?_ e₂)⟩⟩
+  refine AuxiliaryIso.ofSubtypeNeSubtypeNe hne
       (contractBridgeContractBridgeFlagEquiv hbridge₁ hp₁ hbridge₂ hp₂ hne hnb₁)
-      ?_ (Equiv.refl R) ?_ ?_⟩⟩
+      ?_ (Equiv.refl R) ?_ ?_
   -- Each condition is checked on the images of the points in the normalization of `C`, on which
   -- the arrow is the identity. Every flag pair keeps its branches in order.
   on_goal 1 => rintro ⟨_ | ⟨_ | f, hf⟩, b⟩ <;> refine ⟨b, ?_⟩

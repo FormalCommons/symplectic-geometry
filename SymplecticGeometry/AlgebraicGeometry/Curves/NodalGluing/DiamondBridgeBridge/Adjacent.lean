@@ -278,20 +278,26 @@ private theorem exists_contractionStep_contractBridge_iso_of_eq
     hp₁ hne
   have hb₁ := fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge hbridge₂ hbridge₁ hp₁ hjk'
     hB hp₂ hne.symm
-  refine ⟨_, _,
-    .bridge _ (p := adjacentBridgeFlagPoints hbridge₁ hbridge₂ hp₂ hjk hA hne)
+  -- The steps contract the bridges at their chosen flag points; the arrows `e₁` and `e₂` compare
+  -- them with the contractions at the flag points `adjacentBridgeFlagPoints`.
+  obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ :=
+    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₁ hp₁ hm₁)
+      (p := adjacentBridgeFlagPoints hbridge₁ hbridge₂ hp₂ hjk hA hne)
       (fst_flagPoint_contractBridge_eq_iff_adjacentBridgeFlagPoints hbridge₁ hbridge₂ hp₂ hjk hA
         hp₁ hne)
       (fst_adjacentBridgeFlagPoints_ne hbridge₁ hbridge₂ hp₂ hjk hA hne)
-      (fun l h ↦ hm₂ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂,
-    .bridge _ (p := adjacentBridgeFlagPoints hbridge₂ hbridge₁ hp₁ hjk' hB hne.symm)
+      (fun l h ↦ hm₂ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂
+  obtain ⟨D₂, hD₂, ⟨e₂⟩⟩ :=
+    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₂ hp₂ hm₂)
+      (p := adjacentBridgeFlagPoints hbridge₂ hbridge₁ hp₁ hjk' hB hne.symm)
       (fst_flagPoint_contractBridge_eq_iff_adjacentBridgeFlagPoints hbridge₂ hbridge₁ hp₁ hjk' hB
         hp₂ hne.symm)
       (fst_adjacentBridgeFlagPoints_ne hbridge₂ hbridge₁ hp₁ hjk' hB hne.symm)
-      (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁,
-    ⟨AuxiliaryIso.ofSubtypeNeSubtypeNe hne
+      (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁
+  refine ⟨D₁, D₂, hD₁, hD₂, ⟨(AuxiliaryIso.symm e₁).trans (AuxiliaryIso.trans ?_ e₂)⟩⟩
+  refine AuxiliaryIso.ofSubtypeNeSubtypeNe hne
       (contractBridgeContractBridgeFlagEquivOfAdjacent hbridge₁ hbridge₂ hp₂ hjk hA hp₁ hne)
-      ?_ (Equiv.refl R) ?_ ?_⟩⟩
+      ?_ (Equiv.refl R) ?_ ?_
   -- Each condition is checked on the images of the points in the normalization of `C`, on which
   -- the arrow is the identity.
   on_goal 1 => rintro ⟨_ | ⟨_ | f, hf⟩, b⟩
