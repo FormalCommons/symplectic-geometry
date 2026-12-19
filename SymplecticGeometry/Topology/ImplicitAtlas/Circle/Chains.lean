@@ -881,10 +881,10 @@ lemma chainsFunctor_map_id_prod (N : ℤ) (M : C) {P P' : TopPair.{u}} (g : P �
   -- `rw [chainsFunctor_def]` fails here, since the right side is typed by the unfolded functor.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
 
-/-- The complexes of `chainsFunctor`, with chain degree $n$ in cochain degree $1 - n$, are zero in
-the cochain degrees `≥ 2`. -/
-instance isStrictlyLE_chainsFunctor_obj (X : C × TopPair.{u}) :
-    CochainComplex.IsStrictlyLE ((chainsFunctor C).obj X) 1 := by
+/-- The complexes of `chainsFunctor C N`, with chain degree $n$ in cochain degree $N - n$, are zero
+in the cochain degrees above `N`. -/
+instance isStrictlyLE_chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
+    CochainComplex.IsStrictlyLE ((chainsFunctor C N).obj X) N := by
   rw [chainsFunctor_obj]
   infer_instance
 
@@ -930,8 +930,8 @@ instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
   rw [bifunctor_obj]
   -- `K` and `L` are given so that instance search sees `isStrictlyLE_chainsFunctor_obj` through
   -- the composite functors of `borelChainMap`.
-  exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C).obj _)
-    (L := (chainsFunctor C).obj _) _ 1 1 1
+  exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C 1).obj _)
+    (L := (chainsFunctor C 1).obj _) _ 1 1 1
 
 end circleChains
 
