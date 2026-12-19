@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarChart
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
@@ -20,14 +20,15 @@ The stratified chains of `SymplecticGeometry.stratifiedChains` are built from th
 chains at `p` when every `K s` contains `p`. It is meant for a step of the proof of Pardon's
 Proposition 6.2.3 here: for a stratum `t` above `σ p`, the summand of `t` is taken relative to
 the complement of the segment of a collar of `M^{<t}` in `M^{≤t}`, in place of the complement
-of `p`, and the other summands are unchanged.
+of `p`, and on the other summands the map to the stratified chains at `p` is an isomorphism.
 
 * `SymplecticGeometry.stratumPairAlong σ K s`: the pair `(M^{≤s}, M^{≤s} \ K s)`;
   `SymplecticGeometry.stratumPairAlongMap`: for `s ≤ t` and families `K`, `K'` with
   `M^{≤s} ∩ K' t ⊆ K s`, the inclusion of pairs
   `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤t}, M^{≤t} \ K' t)`; and
   `SymplecticGeometry.stratumPairAlongToStratumPair`: for `p ∈ K s`, the inclusion of pairs
-  `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`.
+  `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`, an isomorphism where `K s = {p}`
+  (`SymplecticGeometry.isIso_stratumPairAlongToStratumPair`).
 * `SymplecticGeometry.stratumChainsAlong`: the relative singular chains of that pair, and
   `SymplecticGeometry.stratumChainsAlongMap`: for `s < t` with `dim t = dim s + 1` and
   `M^{≤s} ∩ K t ⊆ K s`, the map of the inclusion of pairs with the coboundary on the
@@ -49,15 +50,17 @@ of `p`, and the other summands are unchanged.
   each summand by the inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`, and
   `SymplecticGeometry.stratifiedChainsAlongToStratifiedChains`, its map of total complexes
   (`HomologicalComplex₂.total.map`), described on each piece by
-  `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongToStratifiedChains_f`.
+  `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongToStratifiedChains_f`. On the
+  summand of `s` it is `SymplecticGeometry.stratumChainsAlongToStratumChains`, an isomorphism
+  where `K s = {p}` (`SymplecticGeometry.isIso_stratumChainsAlongToStratumChains`).
 * `SymplecticGeometry.CollarChartData.segmentFamily`: for collar data `c` of `M^{<t}` in
   `Y = M^{≤t}` at `p`, the family that is the collar segment `c.segment` at `t` and `{p}` at
   every other stratum. It satisfies `hK` (`CollarChartData.inter_segmentFamily_subset`) by
   `CollarChartData.preimage_Iic_inter_segment_subset`, and contains `p` everywhere. So the
   double complex along it agrees with `stratifiedChainsDoubleComplex` except in the summand of
   `t`, which is the relative chains of `(Y, Y \ c.segment)` (`CollarChartData.segmentFamily_self`);
-  on the summands of the other strata the morphism to `stratifiedChainsDoubleComplex` is induced
-  by an inclusion of pairs between pairs with the same sets.
+  on the summands of the other strata the morphism to `stratifiedChainsDoubleComplex` is an
+  isomorphism (`CollarChartData.isIso_stratumChainsAlongToStratumChains_segmentFamily`).
 
 ## References
 
@@ -147,6 +150,17 @@ theorem stratumPairAlongToStratumPair_comp_stratumPairMap (K : S → Set M) (p :
     simp only [TopPair.Hom.fst_comp, stratumPairAlongToStratumPair_fst, stratumPairMap_def,
       TopPair.ofInclusionMap_fst, stratumPairAlongMap_fst]
     rfl)
+
+/-- Where `K s = {p}`, the inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`
+is an isomorphism. -/
+theorem isIso_stratumPairAlongToStratumPair (K : S → Set M) (p : M) {s : S} (hp : p ∈ K s)
+    (hKs : K s = {p}) : IsIso (stratumPairAlongToStratumPair (σ := σ) K p hp) := by
+  have : IsIso (TopPair.Hom.fst (stratumPairAlongToStratumPair (σ := σ) K p hp)) := by
+    rw [stratumPairAlongToStratumPair_fst, TopCat.ofHom_id]
+    exact IsIso.id _
+  refine TopPair.isIso_of_isIso_fst_of_surjective_snd _ fun y ↦
+    ⟨⟨y.val, y.property.1, by rw [hKs]; exact y.property.2⟩, Subtype.ext ?_⟩
+  simp [stratumPairAlongToStratumPair_def]
 
 section Preadditive
 
@@ -522,6 +536,14 @@ theorem stratumChainsAlongToStratumChains_def (R : C) (s : S) :
         (stratumPairAlongToStratumPair K p (hp s)) :=
   (rfl)
 
+/-- Where `K s = {p}`, the map of the chains along `K` of `s` to its chains at `p` is an
+isomorphism. -/
+theorem isIso_stratumChainsAlongToStratumChains (R : C) {s : S} (hKs : K s = {p}) :
+    IsIso (stratumChainsAlongToStratumChains σ p hp R s) := by
+  have := isIso_stratumPairAlongToStratumPair (σ := σ) K p (hp s) hKs
+  rw [stratumChainsAlongToStratumChains_def]
+  infer_instance
+
 /-- The maps of the chains along `K` to the chains at `p` commute with the stratum maps. -/
 @[reassoc]
 theorem stratumChainsAlongToStratumChains_comp_stratumChainsMap {s t : S} (hst : s < t)
@@ -669,6 +691,13 @@ theorem inter_segmentFamily_subset ⦃s s' : S⦄ (hss' : s < s') :
   · rw [c.segmentFamily_of_ne hs']
     rintro x ⟨-, rfl⟩
     exact c.mem_segmentFamily s
+
+/-- Away from `t`, the map of the chains along the family of the collar segment to the chains at
+`p` is an isomorphism: there both are the chains of `(M^{≤s}, M^{≤s} \ {p})`. -/
+theorem isIso_stratumChainsAlongToStratumChains_segmentFamily [HasCoproducts.{w} C] [Abelian C]
+    (R : C) {s : S} (hs : s ≠ t) :
+    IsIso (stratumChainsAlongToStratumChains σ p c.mem_segmentFamily R s) :=
+  isIso_stratumChainsAlongToStratumChains p c.mem_segmentFamily R (c.segmentFamily_of_ne hs)
 
 end CollarChartData
 

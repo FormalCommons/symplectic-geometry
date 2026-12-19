@@ -3404,7 +3404,7 @@ Palais1960.
   quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
   chains at a point of a manifold of dimension $d$ (Pardon's Example 6.2.1,
   `SymplecticGeometry.stratifiedChains` in
-  `AlgebraicTopology/Singular/StratifiedChains.lean`), the columns are
+  `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`), the columns are
   indexed by the codimension $i=d-\dim s$, and the differential of the total
   complex is, on the chains of degree $j$ of a stratum $s$, the sum of the
   stratum maps with the sign $+1$ (`stratifiedChainsι_D₁`) and of $(-1)^i$
