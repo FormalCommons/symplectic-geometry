@@ -92,7 +92,8 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   type `(g, n + r)` over a manifold of dimension `6g - 6 + 2(n + r)` with a finite group action.
 * `SymplecticGeometry.CurveChart.classify`: the map from the base of a chart to `curveModuli`.
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
-  element of a stabilizer.
+  element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
+  resulting isomorphism of the stabilizer with the automorphism group.
 
 ## Main results
 
@@ -114,7 +115,9 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.CurveChart.classify_eq_iff`: two points of the base of a chart have the same
   class exactly when they lie in one orbit.
 * `SymplecticGeometry.CurveChart.bijective_stabilizerToAut`: the stabilizer of a point of the base
-  is in bijection with the automorphisms of the curve over it.
+  is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it.
+* `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
+  stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
 
 ## References
 
@@ -539,9 +542,10 @@ quotient of `B` onto its image.
 * Over each `b` there is a stable curve `fibre b` of genus `g` and a homeomorphism
   `fibreHomeomorph b` from its glued curve onto the fibre of the family over `b`, matching the
   nodes. Off the flag points, the quotient map of the normalization followed by this
-  homeomorphism factors through the smooth locus by `normalizationLift b`, which is real
-  differentiable there, with a differential that is complex linear for the complex structure of
-  the fibre. So the complex structure of `fibre b` is the one its fibre gets from the total space.
+  homeomorphism factors through the smooth locus by a map that is real differentiable there
+  (`exists_normalizationLift`), with a differential that is complex linear for the complex
+  structure of the fibre. So the complex structure of `fibre b` is the one its fibre gets from
+  the total space.
 * The marks are smooth sections `markSection k` of the smooth locus over `B`, whose values at `b`
   are the images of the marks of `fibre b`.
 * The action of `Γ` lifts to a continuous action on the total space, covers the action on `B`, is
@@ -590,26 +594,22 @@ structure CurveChart (g n r : ℕ) where
   /-- The homeomorphism matches the nodes of the glued curve with those of the family. -/
   fibreHomeomorph_mem_nodes_iff : ∀ b z,
     ((fibreHomeomorph b z : X) ∈ family.nodes ↔ z ∈ nodeSet (fibre b).data)
-  /-- The normalization of `fibre b` mapped to the smooth locus; only its values off the flag
-  points matter. -/
-  normalizationLift : ∀ b, (Σ i, (fibre b).X i) → Y
-  /-- Off the flag points, `normalizationLift b` is the quotient map followed by
-  `fibreHomeomorph b`. -/
-  incl_normalizationLift : ∀ b z, z ∉ flagPointSet (fibre b).data →
-    family.incl (normalizationLift b z) = fibreHomeomorph b (Quotient.mk _ z)
-  /-- Off the flag points, `normalizationLift b` is real differentiable. -/
-  mdifferentiableAt_normalizationLift : ∀ b z, z ∉ flagPointSet (fibre b).data →
-    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z
-  /-- Off the flag points, the differential of `normalizationLift b` is complex linear, from
-  multiplication by `i` on the normalization to the complex structure of the fibre. Its values
-  are vertical, since the map stays in one fibre; the condition is stated for vertical values. -/
-  verticalStructure_mfderiv : ∀ b z, z ∉ flagPointSet (fibre b).data → ∀ (v : ℂ)
-    (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z v ∈
-      family.verticalSpace (normalizationLift b z)),
-    (family.verticalStructure (normalizationLift b z) ⟨_, hv⟩ :
-        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b z)) =
-      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z
-        (Complex.I * v)
+  /-- Off the flag points, the quotient map of the normalization of `fibre b` followed by
+  `fibreHomeomorph b` factors through the smooth locus by a map `f` that is real differentiable
+  there, with a differential that is complex linear, from multiplication by `i` on the
+  normalization to the complex structure of the fibre. The values of the differential are
+  vertical, since `f` stays in one fibre; the condition is stated for vertical values. Only
+  the existence of `f` is asked: off the flag points it is determined, since `family.incl` is
+  injective. -/
+  exists_normalizationLift : ∀ b, ∃ f : (Σ i, (fibre b).X i) → Y,
+    ∀ z ∉ flagPointSet (fibre b).data,
+      family.incl (f z) = fibreHomeomorph b (Quotient.mk _ z) ∧
+      MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z ∧
+      ∀ (v : ℂ) (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z v ∈
+        family.verticalSpace (f z)),
+      (family.verticalStructure (f z) ⟨_, hv⟩ :
+          TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f z)) =
+        mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z (Complex.I * v)
   /-- The marks, as sections of the smooth locus over the base. -/
   markSection : Fin n ⊕ Fin r → B → Y
   /-- The marks are smooth. -/
@@ -669,27 +669,86 @@ theorem classify_eq_iff {b b' : c.B} : c.classify b = c.classify b' ↔ ∃ γ :
 theorem classify_smul (γ : c.Γ) (b : c.B) : c.classify (γ • b) = c.classify b :=
   c.classify_eq_iff.mpr ⟨γ⁻¹, inv_smul_smul γ b⟩
 
-/-- The automorphism of the curve over `b` induced by an element of the stabilizer of `b`. -/
-def stabilizerToAut (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
-    AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
-  c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property))
+/-- Transporting a point of the glued curve of `fibre b₁` along an equality `b₁ = b₂` does not
+move its image in the total space. -/
+private theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
+    (z : GluedCurve (c.fibre b₁).data) :
+    (c.fibreHomeomorph b₂ ((eqToHom (congrArg c.fibre h)).toIso.gluedCurveHomeomorph z) : c.X) =
+      c.fibreHomeomorph b₁ z := by
+  subst h
+  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.toIso_refl,
+    Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply, id_eq]
+
+/-- The arrow `fibreIso γ b`, for `γ` in the stabilizer of `b`, read as an automorphism of
+`fibre b`, acts on the fibre over `b` as `γ` does. -/
+private theorem smul_fibreHomeomorph_of_mem_stabilizer' (b : c.B)
+    (γ : MulAction.stabilizer c.Γ b) (z : GluedCurve (c.fibre b).data) :
+    (γ : c.Γ) • (c.fibreHomeomorph b z : c.X) = c.fibreHomeomorph b
+      ((c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)) :
+        AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking).toIso.gluedCurveHomeomorph z) := by
+  rw [c.smul_fibreHomeomorph, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
+    Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply,
+    c.coe_fibreHomeomorph_eqToHom (MulAction.mem_stabilizer_iff.mp γ.property)]
+
+/-- An automorphism of the curve over `b` is determined by its action on the fibre of the
+family over `b`. -/
+theorem aut_ext {b : c.B} {e e' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking}
+    (h : ∀ z, (c.fibreHomeomorph b (e.toIso.gluedCurveHomeomorph z) : c.X) =
+      c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' := by
+  have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
+  have := hC.t2Space
+  exact hC.injective_gluedCurveHomeomorph <| Homeomorph.ext fun z ↦
+    (c.fibreHomeomorph b).injective (Subtype.ext (h z))
+
+/-- **The automorphism of the curve over `b` induced by an element of the stabilizer of `b`**,
+as a homomorphism of groups: the arrow `fibreIso γ b`, read as an automorphism of `fibre b`. -/
+def stabilizerToAut (b : c.B) :
+    MulAction.stabilizer c.Γ b →* AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
+  MonoidHom.mk' (fun γ ↦
+    c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)))
+    fun γ δ ↦ c.aut_ext fun z ↦ by
+      rw [AuxiliaryAut.mul_def, AuxiliaryIso.toIso_trans, Iso.gluedCurveHomeomorph_trans,
+        Homeomorph.trans_apply, ← c.smul_fibreHomeomorph_of_mem_stabilizer',
+        ← c.smul_fibreHomeomorph_of_mem_stabilizer', ← c.smul_fibreHomeomorph_of_mem_stabilizer',
+        Subgroup.coe_mul, mul_smul]
 
 theorem stabilizerToAut_def (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
     c.stabilizerToAut b γ =
       c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)) :=
   (rfl)
 
+/-- **An element of the stabilizer of `b` acts on the fibre over `b` by the automorphism
+`stabilizerToAut b γ`** of the curve over `b`. -/
+theorem smul_fibreHomeomorph_of_mem_stabilizer (b : c.B) (γ : MulAction.stabilizer c.Γ b)
+    (z : GluedCurve (c.fibre b).data) :
+    (γ : c.Γ) • (c.fibreHomeomorph b z : c.X) =
+      c.fibreHomeomorph b ((c.stabilizerToAut b γ).toIso.gluedCurveHomeomorph z) := by
+  rw [stabilizerToAut_def]
+  exact c.smul_fibreHomeomorph_of_mem_stabilizer' b γ z
+
+/-- `stabilizerToAut b γ` is the only automorphism of the curve over `b` that acts on the fibre
+over `b` as `γ` does. -/
+theorem stabilizerToAut_eq_iff (b : c.B) (γ : MulAction.stabilizer c.Γ b)
+    (e : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :
+    c.stabilizerToAut b γ = e ↔
+      ∀ z, (γ : c.Γ) • (c.fibreHomeomorph b z : c.X) =
+        c.fibreHomeomorph b (e.toIso.gluedCurveHomeomorph z) := by
+  refine ⟨?_, fun h ↦ c.aut_ext fun z ↦ ?_⟩
+  · rintro rfl
+    exact c.smul_fibreHomeomorph_of_mem_stabilizer b γ
+  · rw [← h, c.smul_fibreHomeomorph_of_mem_stabilizer]
+
 /-- **The stabilizer of a point of the base is the automorphism group of the curve over it**:
-`stabilizerToAut b` is a bijection onto all of `TauCeti.NodalGluing.AuxiliaryAut`, whose
-automorphisms may permute the auxiliary marks. -/
+the homomorphism `stabilizerToAut b` is a bijection onto all of
+`TauCeti.NodalGluing.AuxiliaryAut`, whose automorphisms may permute the auxiliary marks. -/
 theorem bijective_stabilizerToAut (b : c.B) : Function.Bijective (c.stabilizerToAut b) :=
   c.bijective_fibreIso b
 
-/-- The bijection `stabilizerToAut b` from the stabilizer of `b` onto the automorphisms of the
-curve over `b`. -/
+/-- The isomorphism `stabilizerToAut b` from the stabilizer of `b` onto the automorphism group of
+the curve over `b`. -/
 def stabilizerEquiv (b : c.B) :
-    MulAction.stabilizer c.Γ b ≃ AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
-  Equiv.ofBijective _ (c.bijective_stabilizerToAut b)
+    MulAction.stabilizer c.Γ b ≃* AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
+  MulEquiv.ofBijective _ (c.bijective_stabilizerToAut b)
 
 @[simp]
 theorem stabilizerEquiv_apply (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
@@ -700,7 +759,7 @@ theorem stabilizerEquiv_apply (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
 automorphisms. -/
 theorem card_stabilizer (b : c.B) :
     Nat.card (MulAction.stabilizer c.Γ b) = Nat.card (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
-  Nat.card_congr (c.stabilizerEquiv b)
+  Nat.card_congr (c.stabilizerEquiv b).toEquiv
 
 /-- The value of a mark at `b` lies over `b`. -/
 @[simp]
