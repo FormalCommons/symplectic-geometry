@@ -45,7 +45,8 @@ where the pullback within the model range is the pullback, together with
 source, Tau Ceti's `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` gives the value of
 the coordinate field through the derivative of `e`;
 `VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv` is its form at a point of the chart's
-target, with `mvfderiv`. On a manifold modelled on `E` itself,
+target, with `mvfderiv`, and `VectorField.sum_smul_mpullbackWithin_extChartAt_symm_apply` is its
+form for a linear combination of fields. On a manifold modelled on `E` itself,
 `MDifferentiableAt.hasFDerivAt_mpullback_chartAt_symm` is
 `MDifferentiableAt.hasFDerivAt_mpullback_extChartAt_symm` for the chart at `x`, which is there its
 own extended chart, and `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas` gives
@@ -149,6 +150,18 @@ theorem VectorField.mpullback_extChartAt_symm_apply_eq_mvfderiv (V : (x : M) →
   rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
   -- The two sides are stated in `E` and in the tangent space at `u`, which is `E`.
   exact h
+
+/-- On a boundaryless model, let `e` be the extended chart at `x` and `y` a point of its source.
+The coordinate fields in `e` of vector fields `Y i`, combined at `e y` with coefficients `w i`,
+give the image of `∑ i, w i • Y i y` under the differential of `e` at `y`. -/
+theorem VectorField.sum_smul_mpullbackWithin_extChartAt_symm_apply {ι : Type*} [Fintype ι]
+    (w : ι → 𝕜) (Y : ι → (x : M) → TangentSpace I x) {y : M} (hy : y ∈ (extChartAt I x).source) :
+    ∑ i, w i • (show E from mpullbackWithin 𝓘(𝕜, E) I (extChartAt I x).symm (Y i) (range I)
+        (extChartAt I x y)) =
+      mfderiv I 𝓘(𝕜, E) (extChartAt I x) y (∑ i, w i • Y i y) := by
+  simp only [map_sum, map_smul, I.range_eq_univ, mpullbackWithin_univ]
+  exact Finset.sum_congr rfl fun i _ ↦ congrArg (w i • ·)
+    (mpullback_extChartAt_symm_apply_eq_mfderiv _ hy (by simp [I.range_eq_univ]))
 
 /-- On a boundaryless model, if the vector field `V` is `C^n` at `x` as a section of the tangent
 bundle, its coordinate field in the extended chart at `x` is `C^n` at the chart image of `x`. -/
