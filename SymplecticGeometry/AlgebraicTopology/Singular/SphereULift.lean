@@ -1,0 +1,267 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Singular.Sphere
+public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
+import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.ULift
+
+/-!
+# The generators of the homology of spheres across universes
+
+Let `E : Type v` and `F : Type (max v u)` be real inner product spaces, `f : E →ₗᵢ[ℝ] F` a linear
+isometry, and `b`, `c` orthonormal bases of `E` and `F`, indexed by `Fin (n + 1)`, with
+`f (b i) = c i`. Tau Ceti identifies the reduced homology of the unit sphere of `E` in degree `n`
+with the coefficient module `M : ModuleCat.{v} k` by the basis `b`
+(`TauCeti.reducedSingularHomologySphereIso`), and that of the unit sphere of `F` with the lifted
+module by `c`. This file shows that the comparison of singular homology across universes
+`TopCat.uliftSingularHomologyIso`, followed by the map that `f` induces from the lift of the unit
+sphere of `E` to the unit sphere of `F`, carries the first generator, read in ordinary homology, to
+the second, with sign `+1`
+(`TauCeti.map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom`).
+
+The proof is by induction on `n`, along the definition of the generators. In degree zero the
+generator is the class `[-b 0] - [b 0]`, and the comparison carries the class of a point to the
+class of its lift (`TopCat.map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom`). In
+positive degree the generator is carried by the Mayer–Vietoris connecting morphism of the cover of
+the sphere by the complements of the poles `± b (Fin.last _)`, followed by the projection onto the
+equator, to the generator of the equator
+(`TauCeti.reducedSingularHomologySphereIso_inv_ι_mayerVietorisδ_homologyMap`), and the comparison
+commutes with both (`TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom`,
+`TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom`). The structure of the induction
+follows Tau Ceti's `TauCeti.reducedSingularHomologySphereIso_hom_naturality` and
+`TauCeti.reducedSingularHomologySphereSuccIso_hom_naturality`, which compare the generators along
+a linear isometry within one universe.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2, the homology of
+  spheres by the Mayer–Vietoris sequence.
+-/
+
+public section
+
+open CategoryTheory Limits Metric Module AlgebraicTopology
+
+universe w v u u' v'
+
+namespace TauCeti
+
+-- Fix the scalar field when synthesizing torsion-freeness for the cover of a sphere by the
+-- complements of two antipodal points, as Tau Ceti's `TauCeti.AlgebraicTopology.Singular.Sphere`
+-- does.
+local instance {E : Type*} [AddCommGroup E] [Module ℝ E] : HasUniqueDiv E :=
+  .of_isTorsionFree ℝ E
+
+section Suspension
+
+variable {C : Type u'} [Category.{v'} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
+  {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The suspension isomorphism `H̃ₖ₊₁(S) ≅ H̃ₖ(S ∩ pᗮ)`, read in ordinary homology: followed by the
+inclusion of reduced homology, it is the inclusion of reduced homology followed by the
+Mayer–Vietoris connecting morphism of the cover of `S` by the complements of `p` and `-p` and by
+the map induced by the projection onto the equator. -/
+@[reassoc]
+lemma reducedSingularHomologySphereSuccIso_hom_comp_ι (p : sphere (0 : E) 1) (k : ℕ) :
+    (reducedSingularHomologySphereSuccIso R p k).hom ≫
+        (reducedSingularHomologyι R k).app (TopCat.of (sphere (0 : (ℝ ∙ (p : E))ᗮ) 1)) =
+      (reducedSingularHomologyι R (k + 1)).app (TopCat.of (sphere (0 : E) 1)) ≫
+        TopCat.mayerVietorisδ R (X := TopCat.of (sphere (0 : E) 1))
+          isOpen_compl_singleton isOpen_compl_singleton
+          (compl_singleton_union_compl_singleton_neg one_ne_zero p) (k + 1) k rfl ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv p).toFun)) R k := by
+  have hι := (reducedSingularHomologyι R k).naturality
+    (TopCat.ofHom (equatorHomotopyEquiv p).toFun)
+  rw [reducedSingularHomologySphereSuccIso_hom, Category.assoc]
+  -- The naturality square of the inclusion ends in ordinary homology, which is the source of the
+  -- connecting morphism only up to unfolding, so the squares are composed as terms.
+  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hι).trans
+    (TopCat.reducedMayerVietorisδ_comp_ι_assoc ..)))
+
+/-- The generator of the homology of a sphere selected by an orthonormal basis `b`, read in
+ordinary homology, is carried by the Mayer–Vietoris connecting morphism of the cover of the sphere
+by the complements of `± b (Fin.last _)`, followed by the projection onto the equator, to the
+generator of the equator selected by the remaining basis vectors `b.orthogonalLast`. -/
+@[reassoc]
+lemma reducedSingularHomologySphereIso_inv_ι_mayerVietorisδ_homologyMap {n : ℕ}
+    (b : OrthonormalBasis (Fin (n + 2)) ℝ E) :
+    (reducedSingularHomologySphereIso R b).inv ≫
+        (reducedSingularHomologyι R (n + 1)).app (TopCat.of (sphere (0 : E) 1)) ≫
+        TopCat.mayerVietorisδ R (X := TopCat.of (sphere (0 : E) 1))
+          isOpen_compl_singleton isOpen_compl_singleton
+          (compl_singleton_union_compl_singleton_neg one_ne_zero ⟨b (Fin.last _), by simp⟩)
+          (n + 1) n rfl ≫
+        SSet.homologyMap (TopCat.toSSet.map
+          (TopCat.ofHom (equatorHomotopyEquiv ⟨b (Fin.last _), by simp⟩).toFun)) R n =
+      (reducedSingularHomologySphereIso R b.orthogonalLast).inv ≫
+        (reducedSingularHomologyι R n).app _ := by
+  rw [← reducedSingularHomologySphereSuccIso_hom_comp_ι, reducedSingularHomologySphereIso_succ,
+    Iso.trans_inv]
+  -- The suspension isomorphism ends in reduced homology, and the inclusion into ordinary homology
+  -- in its `toSSet` form only up to unfolding, so the cancellation is composed as a term.
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))
+
+end Suspension
+
+variable {k : Type w} [Ring k] (M : ModuleCat.{v} k)
+
+/-- **The generators of the homology of spheres correspond across universes.** Let
+`f : E →ₗᵢ[ℝ] F` be a linear isometry from a real inner product space `E : Type v` to one
+`F : Type (max v u)`, and let `b` and `c` be orthonormal bases of `E` and `F`, indexed by
+`Fin (n + 1)`, with `f (b i) = c i` for every `i`. Then the universe lift of the generator of
+`H̃ₙ(S(E); M)` selected by `b`, read in ordinary homology, followed by the comparison
+`TopCat.uliftSingularHomologyIso` and by the map induced by `f` from the lift of the unit sphere of
+`E` to the unit sphere of `F`, is the generator of `H̃ₙ(S(F); M')` selected by `c`, read in
+ordinary homology, where `M'` is the universe lift of `M`. For `c` one may take `b.map e`, for a
+linear isometry equivalence `e : E ≃ₗᵢ[ℝ] F`. -/
+@[reassoc]
+theorem map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom
+    {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {F : Type (max v u)}
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] {n : ℕ}
+    (b : OrthonormalBasis (Fin (n + 1)) ℝ E) (c : OrthonormalBasis (Fin (n + 1)) ℝ F)
+    (f : E →ₗᵢ[ℝ] F) (hf : ∀ i, f (b i) = c i) :
+    (ModuleCat.uliftFunctor.{u} k).map ((reducedSingularHomologySphereIso M b).inv ≫
+        (reducedSingularHomologyι M n).app (TopCat.of (sphere (0 : E) 1))) ≫
+        ((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M n).hom ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom
+          ((⟨f.unitSphereMap, f.continuous_unitSphereMap⟩ :
+              C(sphere (0 : E) 1, sphere (0 : F) 1)).comp
+            (TopCat.of (sphere (0 : E) 1)).uliftFunctorObjHomeo.{u}.symm.toContinuousMap) :
+          TopCat.uliftFunctor.{u}.obj (TopCat.of (sphere (0 : E) 1)) ⟶
+            TopCat.of (sphere (0 : F) 1))) _ n =
+      (reducedSingularHomologySphereIso ((ModuleCat.uliftFunctor.{u} k).obj M) c).inv ≫
+        (reducedSingularHomologyι _ n).app (TopCat.of (sphere (0 : F) 1)) := by
+  induction n generalizing E F with
+  | zero =>
+    rw [reducedSingularHomologySphereIso_inv_ι, reducedSingularHomologySphereIso_inv_ι,
+      Functor.map_sub, Preadditive.sub_comp]
+    -- The comparison and the map of spheres carry the class of a point to the class of its image.
+    -- Singular homology is the homology of the singular simplicial set only up to unfolding, so
+    -- the two steps are composed as terms.
+    congr 1
+    · refine (TopCat.map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom_assoc
+        _ M _ _).trans ((singularHomology₀Section_naturality _ _ _).trans
+          (congrArg _ (Subtype.ext ?_)))
+      refine (f.coe_unitSphereMap_apply (-⟨b 0, by simp⟩)).trans ?_
+      simp [hf]
+    · refine (TopCat.map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom_assoc
+        _ M _ _).trans ((singularHomology₀Section_naturality _ _ _).trans
+          (congrArg _ (Subtype.ext ?_)))
+      refine (f.coe_unitSphereMap_apply ⟨b 0, by simp⟩).trans ?_
+      simp [hf]
+  | succ n ih =>
+    set X := TopCat.of (sphere (0 : E) 1)
+    set Y := TopCat.of (sphere (0 : F) 1)
+    set M' := (ModuleCat.uliftFunctor.{u} k).obj M
+    set p : sphere (0 : E) 1 := ⟨b (Fin.last _), by simp⟩
+    set q : sphere (0 : F) 1 := ⟨c (Fin.last _), by simp⟩
+    have hpq : f p = q := hf _
+    set g : TopCat.uliftFunctor.{u}.obj X ⟶ Y := TopCat.ofHom
+      ((⟨f.unitSphereMap, f.continuous_unitSphereMap⟩ : C(sphere (0 : E) 1, sphere (0 : F) 1)).comp
+        X.uliftFunctorObjHomeo.{u}.symm.toContinuousMap)
+    have hgx (x : TopCat.uliftFunctor.{u}.obj X) : (g x : F) = f (X.uliftFunctorObjHomeo.symm x) :=
+      f.coe_unitSphereMap_apply _
+    have hU : Set.MapsTo g (X.uliftFunctorObjHomeo.symm ⁻¹' ({p}ᶜ : Set (sphere (0 : E) 1)))
+        {q}ᶜ := fun x hx h ↦ hx (Subtype.ext (f.injective (by
+      rw [← hgx, Set.mem_singleton_iff.1 h, hpq])))
+    have hV : Set.MapsTo g (X.uliftFunctorObjHomeo.symm ⁻¹' ({-p}ᶜ : Set (sphere (0 : E) 1)))
+        {-q}ᶜ := fun x hx h ↦ hx (Subtype.ext (f.injective (by
+      rw [← hgx, Set.mem_singleton_iff.1 h, coe_neg_sphere, coe_neg_sphere, map_neg, hpq])))
+    have h1 := reducedSingularHomologySphereSuccIso_hom_comp_ι M' q n
+    have hι : IsIso ((reducedSingularHomologyι M' (n + 1)).app (TopCat.of (sphere (0 : F) 1))) := by
+      have := ((reducedSingularHomologySuccIso M' n).app (TopCat.of (sphere (0 : F) 1))).isIso_hom
+      rwa [Iso.app_hom, reducedSingularHomologySuccIso_hom] at this
+    have hmono : Mono (TopCat.mayerVietorisδ M' (X := Y)
+        isOpen_compl_singleton isOpen_compl_singleton
+        (compl_singleton_union_compl_singleton_neg one_ne_zero q) (n + 1) n rfl ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv q).toFun))
+          M' n) := by
+      have hm := (inferInstance : Mono ((reducedSingularHomologySphereSuccIso M' q n).hom ≫
+        (reducedSingularHomologyι M' n).app (TopCat.of (sphere (0 : (ℝ ∙ (q : F))ᗮ) 1))))
+      rw [h1] at hm
+      exact (@mono_comp_iff_of_isIso _ _ _ _ _ _ hι _).1 hm
+    set f' := f.orthogonalComplementSingletonMap hpq
+    have hf' (i : Fin (n + 1)) : f' (b.orthogonalLast i) = c.orthogonalLast i :=
+      Subtype.ext (by simp [f', hf])
+    set g' : TopCat.uliftFunctor.{u}.obj (TopCat.of (sphere (0 : (ℝ ∙ (p : E))ᗮ) 1)) ⟶
+        TopCat.of (sphere (0 : (ℝ ∙ (q : F))ᗮ) 1) := TopCat.ofHom
+      ((⟨f'.unitSphereMap, f'.continuous_unitSphereMap⟩ :
+          C(sphere (0 : (ℝ ∙ (p : E))ᗮ) 1, sphere (0 : (ℝ ∙ (q : F))ᗮ) 1)).comp
+        (TopCat.of (sphere (0 : (ℝ ∙ (p : E))ᗮ) 1)).uliftFunctorObjHomeo.{u}.symm.toContinuousMap)
+      with hg'
+    have hC : SSet.homologyMap (TopCat.toSSet.map (TopCat.uliftFunctorObjSubtypeHom
+          ((TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm.{v, u} ({p}ᶜ : Set X)).inter_inter
+            (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm ({-p}ᶜ : Set X))))) M' n ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom ⟨(hU.inter_inter hV).restrict,
+          g.hom.continuous.restrict (hU.inter_inter hV)⟩)) M' n ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv q).toFun)) M' n =
+      SSet.homologyMap (TopCat.toSSet.map (TopCat.uliftFunctor.{u}.map
+          (TopCat.ofHom (equatorHomotopyEquiv p).toFun))) M' n ≫
+        SSet.homologyMap (TopCat.toSSet.map g') M' n := by
+      rw [← SSet.homologyMap_comp, ← SSet.homologyMap_comp, ← SSet.homologyMap_comp,
+        ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp]
+      congr 2
+      ext x
+      obtain ⟨x, rfl⟩ := (TopCat.of ↥(({p}ᶜ : Set X) ∩ {-p}ᶜ)).uliftFunctorObjHomeo.{u}.surjective x
+      simp only [CategoryTheory.comp_apply, TopCat.uliftFunctorObjSubtypeHom_apply,
+        Homeomorph.symm_apply_apply, hg', TopCat.hom_ofHom]
+      -- On the right, the composite starts at the lift of a space whose carrier `simp` does not
+      -- match syntactically, so it is split, and the lift is moved past the equator map, by `erw`.
+      erw [CategoryTheory.comp_apply, TopCat.uliftFunctorObjHomeo_naturality_apply]
+      -- Both sides are the radial projection of `f x` onto the equator of `q`, written through the
+      -- lifts of the spaces, so the goal is first restated on the underlying vectors.
+      change ((equatorHomotopyEquiv q ⟨f.unitSphereMap x.val, _⟩ : (ℝ ∙ (q : F))ᗮ) : F) =
+        ((f'.unitSphereMap (equatorHomotopyEquiv p x) : (ℝ ∙ (q : F))ᗮ) : F)
+      simp only [f', coe_equatorHomotopyEquiv_apply, LinearIsometry.coe_unitSphereMap_apply,
+        LinearIsometry.coe_orthogonalComplementSingletonMap_apply, NormedSpace.normalize, ← hpq,
+        Submodule.starProjection_orthogonal_val, Submodule.starProjection_singleton,
+        LinearIsometry.inner_map_map, LinearIsometry.norm_map, norm_eq_of_mem_sphere, one_pow,
+        RCLike.ofReal_real_eq_id, id_eq, div_one, map_smul, map_sub]
+      rw [← f.map_smul, ← f.map_sub, f.norm_map]
+    have hUo : IsOpen (X.uliftFunctorObjHomeo.{u}.symm ⁻¹' ({p}ᶜ : Set (sphere (0 : E) 1))) :=
+      isOpen_compl_singleton.preimage X.uliftFunctorObjHomeo.symm.continuous
+    have hVo : IsOpen (X.uliftFunctorObjHomeo.{u}.symm ⁻¹' ({-p}ᶜ : Set (sphere (0 : E) 1))) :=
+      isOpen_compl_singleton.preimage X.uliftFunctorObjHomeo.symm.continuous
+    have key : (((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M (n + 1)).hom ≫
+          SSet.homologyMap (TopCat.toSSet.map g) M' (n + 1)) ≫
+        (TopCat.mayerVietorisδ M' (X := TopCat.of (sphere (0 : F) 1))
+          isOpen_compl_singleton isOpen_compl_singleton
+          (compl_singleton_union_compl_singleton_neg one_ne_zero q) (n + 1) n rfl ≫
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv q).toFun)) M' n) =
+      (ModuleCat.uliftFunctor.{u} k).map
+        (TopCat.mayerVietorisδ M (X := TopCat.of (sphere (0 : E) 1))
+          isOpen_compl_singleton isOpen_compl_singleton
+          (compl_singleton_union_compl_singleton_neg one_ne_zero p) (n + 1) n rfl ≫
+          SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv p).toFun)) M n) ≫
+        ((TopCat.of (sphere (0 : (ℝ ∙ (p : E))ᗮ) 1)).uliftSingularHomologyIso M n).hom ≫
+        SSet.homologyMap (TopCat.toSSet.map g') M' n := by
+      rw [Category.assoc, ← TopCat.mayerVietorisδ_naturality_assoc M' hUo hVo
+          (by rw [← Set.preimage_union, compl_singleton_union_compl_singleton_neg one_ne_zero p,
+            Set.preimage_univ])
+          isOpen_compl_singleton isOpen_compl_singleton
+          (compl_singleton_union_compl_singleton_neg one_ne_zero q) g hU hV (n + 1) n rfl,
+        ← TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom_assoc
+          (isOpen_compl_singleton : IsOpen ({p}ᶜ : Set X))
+          (isOpen_compl_singleton : IsOpen ({-p}ᶜ : Set X))
+          (compl_singleton_union_compl_singleton_neg one_ne_zero p) M (n + 1) n rfl,
+        hC, ← TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc,
+        ← Functor.map_comp_assoc]
+    have hE := congrArg (ModuleCat.uliftFunctor.{u} k).map ((Category.assoc _ _ _).trans
+      (reducedSingularHomologySphereIso_inv_ι_mayerVietorisδ_homologyMap M b))
+    refine (@cancel_mono _ _ _ _ _ _ hmono _ _).1 ?_
+    -- The composites meet ordinary homology in its two definitionally equal forms, so the steps
+    -- are composed as terms.
+    exact ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) key)).trans
+      ((Category.assoc _ _ _).symm.trans ((((Functor.map_comp _ _ _).symm.trans hE) =≫ _).trans
+        ((ih b.orthogonalLast c.orthogonalLast f' hf').trans
+          ((Category.assoc _ _ _).trans
+            (reducedSingularHomologySphereIso_inv_ι_mayerVietorisδ_homologyMap M' c)).symm)))
+
+end TauCeti
+
+end
