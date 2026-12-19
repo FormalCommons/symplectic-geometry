@@ -254,6 +254,24 @@ lemma relativeConeKPresheafOf_map {K L : (Compacts Y)ᵒᵖ} (h : K ⟶ L) :
         ((relativeConeInclusion R N Z p).naturality h).symm :=
   (rfl)
 
+variable {N Z} in
+/-- At a compact set `L` with `Z L` disjoint from `N`, the chains `C_(p - •)(N, N ∖ Z L)` of the
+first term of the relative cone vanish. -/
+lemma isZero_localChainKPresheaf_relativeConeSupportOf_obj {L : Compacts Y}
+    (hL : Disjoint N (Z L)) :
+    IsZero ((localChainKPresheaf R (relativeConeSupportOf N Z) p).obj (op L)) := by
+  rw [localChainKPresheaf_obj, unop_op, (relativeConeSupportOf_eq_empty_iff).2 hL]
+  exact ((ComplexShape.embeddingUpIntLE p).extendFunctor A).map_isZero
+    (isZero_localChainComplex_empty R)
+
+variable {N Z} in
+/-- At a compact set `L` with `Z L` disjoint from `N`, the first term of the relative cone
+vanishes, so the inclusion of the second term into the cone is an isomorphism. -/
+lemma isIso_inr_relativeConeInclusion_app_of_disjoint {L : Compacts Y} (hL : Disjoint N (Z L)) :
+    IsIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z p).app (op L))) :=
+  CochainComplex.mappingCone.isIso_inr_of_isZero _
+    (isZero_localChainKPresheaf_relativeConeSupportOf_obj R p hL)
+
 variable {Z} [T2Space Y]
 
 /-- `K ↦ C_(p - •)(N, N ∖ Z K)` is a homotopy K-sheaf on `Y` whenever `Z` satisfies the

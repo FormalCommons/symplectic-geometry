@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import SymplecticGeometry.Algebra.Homology.Additive
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import SymplecticGeometry.Algebra.Homology.Additive
+import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
 /-!
 # Change of coefficients on relative simplicial chains along restriction of scalars
@@ -17,16 +18,18 @@ public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 Let `f : R →+* S` be a ring homomorphism, `M` an `R`-module, `N` an `S`-module and
 `g : M ⟶ f^* N` an `R`-linear map. For a pair `P` of simplicial sets, the change of coefficients
 `SSet.restrictScalarsChainMap f g` on the chains of the ambient simplicial set descends to the
-relative chains, a map of complexes of `R`-modules `C(P; M) ⟶ f^* C(P; N)`. Its case along the
-cast of integers into a ring `k` casts integral relative chains to `k`; integral chains have
-coefficients `ModuleCat.of ℤ (ULift ℤ)`. The rings `R` and `S` may live in universes other than
-that of the modules and of the simplicial sets.
+relative chains (`SSetPair.chainComplexπ_restrictScalarsChainMap`), a map of complexes of
+`R`-modules `C(P; M) ⟶ f^* C(P; N)`. Its case along the cast of integers into a ring `k` casts
+integral relative chains to `k`; integral chains have coefficients `ModuleCat.of ℤ (ULift ℤ)`.
+The rings `R` and `S` may live in universes other than that of the modules and of the simplicial
+sets.
 
 ## Main declarations
 
 * `SSetPair.restrictScalarsChainMap f g P : C(P; M) ⟶ f^* C(P; N)`: the change of coefficients
-  on relative chains, obtained from `SSet.restrictScalarsChainMap` of the ambient simplicial set
-  by passing to the cokernel `SSetPair.isColimitCokernelCoforkChainComplex`.
+  on relative chains: the map induced by `g` on relative chains, followed by the inverse of the
+  identification `SSetPair.mapChainComplexIso` for the restriction of scalars, as
+  `SSet.restrictScalarsChainMap` is built from Mathlib's `SSet.chainComplexFunctorObjCompMapIso`.
 * `SSetPair.chainComplexπ_restrictScalarsChainMap`: it is characterized by its composite with
   the quotient map from ambient chains.
 * `SSetPair.chainComplexMap_f_restrictScalarsChainMap`: it commutes with the chain maps of maps
@@ -38,10 +41,7 @@ that of the modules and of the simplicial sets.
   `SSetPair.restrictScalarsHomologyMap_naturality` says that it commutes with maps of pairs.
 * `SSetPair.restrictScalarsChainIso f e P : C(P; M) ≅ f^* C(P; N)`: for an isomorphism
   `e : M ≅ f^* N`, the isomorphism whose forward map is `SSetPair.restrictScalarsChainMap f e.hom P`
-  (`SSetPair.restrictScalarsChainIso_hom`), the map of cokernels induced by the isomorphisms
-  `SSet.restrictScalarsChainIso` on the chains of the subcomplex and of the ambient simplicial
-  set. The target is a cokernel because restriction of scalars preserves cokernels
-  (`SSetPair.isColimitCokernelCoforkMapChainComplex`). Hence the change of coefficients along an
+  (`SSetPair.restrictScalarsChainIso_hom`). Hence the change of coefficients along an
   isomorphism `g` is an isomorphism on relative chains and on relative homology (the instances
   `SSetPair.isIso_restrictScalarsChainMap` and `SSetPair.isIso_restrictScalarsHomologyMap`).
 * `SSetPair.intCastChainMap k P : C(P; ℤ) ⟶ F (C(P; k))`: for `F` the restriction of scalars
@@ -74,38 +74,22 @@ section RestrictScalars
 variable {R : Type v} {S : Type w} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{u} R}
   {N : ModuleCat.{u} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N)
 
-/-- Changing the coefficients of the chains of the subspace of a pair `P` of simplicial sets
-along `g`, and then sending them to relative chains, gives zero. -/
-theorem chainComplexMap_restrictScalarsChainMap_chainComplexπ (P : SSetPair.{u}) :
-    SSet.chainComplexMap P.hom M ≫ SSet.restrictScalarsChainMap f g P.right ≫
-      ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N) = 0 := by
-  ext n : 1
-  have h := SSet.chainComplexMap_f_restrictScalarsChainMap f g P.hom n
-  simp only [Functor.id_obj] at h
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-    ← Category.assoc, h, Category.assoc, ← Functor.map_comp, SSetPair.chainComplex_condition_f,
-    Functor.map_zero, comp_zero, HomologicalComplex.zero_f]
-
 /-- The change of coefficients on the relative chains of a pair `P` of simplicial sets along
-`g : M ⟶ f^* N`: the map of complexes of `R`-modules `C(P; M) ⟶ f^* C(P; N)` induced by
-`SSet.restrictScalarsChainMap f g` on the chains of the ambient simplicial set. -/
+`g : M ⟶ f^* N`: the map of complexes of `R`-modules `C(P; M) ⟶ f^* C(P; N)` induced by `g` on
+relative chains, followed by the inverse of the identification `SSetPair.mapChainComplexIso` of
+the relative chains with coefficients `f^* N` with the restriction of scalars of the relative
+chains with coefficients `N`. -/
 def restrictScalarsChainMap (P : SSetPair.{u}) :
     P.chainComplex M ⟶
       ((ModuleCat.restrictScalars f).mapHomologicalComplex _).obj (P.chainComplex N) :=
-  (P.isColimitCokernelCoforkChainComplex _).desc (CokernelCofork.ofπ
-    (SSet.restrictScalarsChainMap f g P.right ≫
-      ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N))
-    (chainComplexMap_restrictScalarsChainMap_chainComplexπ f g P))
+  ((chainComplexFunctor _).map g).app P ≫ (P.mapChainComplexIso (ModuleCat.restrictScalars f) N).inv
 
-/-- The change of coefficients on relative chains is the map out of the cokernel presentation
-of the relative chains induced by the change of coefficients on the ambient chains followed by
-the quotient map to relative chains. -/
+/-- The change of coefficients on relative chains is the map induced by `g` on relative chains,
+followed by the inverse of `SSetPair.mapChainComplexIso` for the restriction of scalars. -/
 theorem restrictScalarsChainMap_def (P : SSetPair.{u}) :
     restrictScalarsChainMap f g P =
-      (P.isColimitCokernelCoforkChainComplex _).desc (CokernelCofork.ofπ
-        (SSet.restrictScalarsChainMap f g P.right ≫
-          ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N))
-        (chainComplexMap_restrictScalarsChainMap_chainComplexπ f g P)) :=
+      ((chainComplexFunctor _).map g).app P ≫
+        (P.mapChainComplexIso (ModuleCat.restrictScalars f) N).inv :=
   (rfl)
 
 /-- Changing the coefficients of relative chains after the quotient map from ambient chains is
@@ -114,8 +98,16 @@ changing the coefficients of the ambient chains, followed by the quotient map. -
 theorem chainComplexπ_restrictScalarsChainMap (P : SSetPair.{u}) :
     P.chainComplexπ M ≫ restrictScalarsChainMap f g P =
       SSet.restrictScalarsChainMap f g P.right ≫
-        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N) :=
-  Cofork.IsColimit.π_desc (P.isColimitCokernelCoforkChainComplex _)
+        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N) := by
+  have h : P.chainComplexπ M ≫ ((chainComplexFunctor _).map g).app P =
+      ((SSet.chainComplexFunctor _).map g).app P.right ≫
+        P.chainComplexπ ((ModuleCat.restrictScalars f).obj N) := by
+    simpa using (chainComplexShortComplexCoefficientMap g P).comm₂₃.symm
+  rw [restrictScalarsChainMap_def, reassoc_of% h, SSet.restrictScalarsChainMap_def,
+    Category.assoc]
+  congr 1
+  rw [Iso.comp_inv_eq, Category.assoc, map_chainComplexπ_comp_mapChainComplexIso_hom,
+    Iso.inv_hom_id_app_assoc]
 
 /-- `SSetPair.chainComplexπ_restrictScalarsChainMap` in degree `n`. -/
 @[reassoc (attr := simp)]
@@ -217,18 +209,6 @@ section Iso
 
 variable (e : M ≅ (ModuleCat.restrictScalars f).obj N)
 
-/-- The relative chains of a pair `P` with coefficients in `N`, with scalars restricted along
-`f`, are the cokernel of the restriction of scalars of the chain map from the chains of the
-subcomplex to the chains of the ambient simplicial set. -/
-def isColimitCokernelCoforkMapChainComplex (P : SSetPair.{u}) :
-    IsColimit (CokernelCofork.ofπ
-      (((ModuleCat.restrictScalars f).mapHomologicalComplex _).map (P.chainComplexπ N))
-      (by rw [← Functor.map_comp, SSetPair.chainComplex_condition, Functor.map_zero]) :
-        CokernelCofork (((ModuleCat.restrictScalars f).mapHomologicalComplex _).map
-          (SSet.chainComplexMap P.hom N))) :=
-  isColimitCoforkMapOfIsColimit' _ (P.chainComplex_condition N)
-    (P.isColimitCokernelCoforkChainComplex N)
-
 /-- The change of coefficients on the relative chains of a pair `P` of simplicial sets along an
 isomorphism `e : M ≅ f^* N`: an isomorphism of complexes of `R`-modules `C(P; M) ≅ f^* C(P; N)`,
 whose forward map is `SSetPair.restrictScalarsChainMap f e.hom P`
@@ -236,25 +216,14 @@ whose forward map is `SSetPair.restrictScalarsChainMap f e.hom P`
 def restrictScalarsChainIso (P : SSetPair.{u}) :
     P.chainComplex M ≅
       ((ModuleCat.restrictScalars f).mapHomologicalComplex _).obj (P.chainComplex N) :=
-  CokernelCofork.mapIsoOfIsColimit (P.isColimitCokernelCoforkChainComplex M)
-    (isColimitCokernelCoforkMapChainComplex f P)
-    (Arrow.isoMk (SSet.restrictScalarsChainIso f e P.left)
-      (SSet.restrictScalarsChainIso f e P.right) (by
-        ext n : 1
-        simp only [Arrow.mk_hom, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-          SSet.restrictScalarsChainIso_hom]
-        exact (SSet.chainComplexMap_f_restrictScalarsChainMap f e.hom P.hom n).symm))
+  ((chainComplexFunctor _).mapIso e).app P ≪≫
+    (P.mapChainComplexIso (ModuleCat.restrictScalars f) N).symm
 
 /-- The forward map of the change of coefficients on relative chains along `e` is the change of
 coefficients along `e.hom`. -/
 theorem restrictScalarsChainIso_hom (P : SSetPair.{u}) :
-    (restrictScalarsChainIso f e P).hom = restrictScalarsChainMap f e.hom P := by
-  refine (cancel_epi (P.chainComplexπ M)).1 ?_
-  rw [chainComplexπ_restrictScalarsChainMap, restrictScalarsChainIso,
-    CokernelCofork.mapIsoOfIsColimit_hom]
-  refine (CokernelCofork.π_mapOfIsColimit _ (P.isColimitCokernelCoforkChainComplex M) _).trans ?_
-  simp only [Functor.id_obj, Cofork.ofπ_pt, Arrow.mk_right, Arrow.isoMk_hom_right,
-    SSet.restrictScalarsChainIso_hom, Cofork.π_ofπ]
+    (restrictScalarsChainIso f e P).hom = restrictScalarsChainMap f e.hom P :=
+  (rfl)
 
 end Iso
 
