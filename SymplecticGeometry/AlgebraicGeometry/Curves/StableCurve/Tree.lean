@@ -107,6 +107,10 @@ the previous paragraph.
   condition that the identity is the only automorphism fixing every label.
 * `SymplecticGeometry.StableCurve.TreeCurve.arithmeticGenus_dualGraph`: a tree of spheres has
   arithmetic genus `0`.
+* `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
+  component of a tree of spheres embeds in its glued curve as a closed subset;
+  `SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_mk_sigmaMk_eq`: two components whose
+  spheres have the same image point by point are equal.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_card_of_isStable`: a stable tree has at
   least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
@@ -189,6 +193,48 @@ instance : Nonempty C.V :=
 /-- The glued curve of a tree of spheres is connected. -/
 instance : ConnectedSpace (GluedCurve C.data) :=
   connectedSpace_gluedCurve_of_connected C.isTree.connected
+
+/-! ### The components of a tree of spheres -/
+
+section Components
+
+variable {C}
+
+/-- In a tree of spheres no node joins a component to itself. -/
+theorem data_fst_ne_data_snd (f : C.Flag) : C.data.fst f ≠ C.data.snd f := by
+  have h := C.isTree.isAcyclic.src_ne_tgt (f, false)
+  rwa [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
+    serreGraph_src, Bool.not_false, flagPoint_false, flagPoint_true, fstPoint_def,
+    sndPoint_def] at h
+
+variable (C) in
+/-- **A component of a tree of spheres embeds in its glued curve**, as a closed subset. -/
+theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
+    Topology.IsClosedEmbedding
+      fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) :=
+  NodalGluing.isClosedEmbedding_mk_sigmaMk (d := C.data) w fun f h ↦
+    h ▸ (data_fst_ne_data_snd f).symm
+
+/-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
+theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
+    ¬ ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) = x := fun h ↦
+  OnePoint.coe_ne_infty 0
+    ((C.isClosedEmbedding_mk_sigmaMk w).injective ((h _).trans (h OnePoint.infty).symm))
+
+/-- Two components of a tree of spheres whose spheres have the same image in the glued curve, point
+by point, are equal. -/
+theorem eq_of_forall_mk_sigmaMk_eq {v w : C.V}
+    (h : ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨v, z⟩ : GluedCurve C.data) = Quotient.mk _ ⟨w, z⟩) :
+    v = w := by
+  by_contra hvw
+  -- Otherwise every point of the sphere of `v` would be a flag point.
+  refine Set.infinite_univ (α := OnePoint ℂ) (((flagPointSet_finite C.data).preimage
+    (sigma_mk_injective (i := v)).injOn).subset fun z _ ↦ ?_)
+  rcases eq_or_mem_flagPointSet_of_gluedRel C.data
+    ((gluedRelSetoid_r _ _ _).1 (Quotient.exact (h z))) with h | h
+  exacts [(hvw (Sigma.mk.inj h).1).elim, h.1]
+
+end Components
 
 /-! ### Marks with no auxiliary labels -/
 
