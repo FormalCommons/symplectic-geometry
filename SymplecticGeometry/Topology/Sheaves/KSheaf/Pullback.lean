@@ -17,7 +17,7 @@ of the presheaf `F.toPresheaf` is a compatible family of values of `F` on the co
 `U`; reading it on the images `f(L)` of the compact subsets `L ⊆ f⁻¹(U)` gives a section over
 `f⁻¹(U)` of the presheaf of Tau Ceti's pullback `f^* F`, whose value on `L` is `F(f(L))`. This is
 a morphism of presheaves `F.toPresheaf ⟶ f_* (f^* F).toPresheaf`
-(`TopCat.KPresheaf.toPresheafPushforwardPullback`).
+(`TopCat.KPresheaf.toPresheafPushforwardPullback`), natural in `F`.
 
 For a K-sheaf `G` on `Y`, with `X` and `Y` Hausdorff and locally compact and `f` injective, the
 adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` turns this morphism into a morphism from
@@ -25,9 +25,10 @@ Mathlib's sheaf pullback of the sheaf of `G` to the sheaf of the K-sheaf `f^* G`
 the stalk of the first is the stalk of the sheaf of `G` at `f x`
 (`TopCat.Sheaf.stalkPullbackIso`), which is `G({f x})` (`TopCat.KSheaf.stalkIso`), and the stalk
 of the second is `(f^* G)({x}) = G(f({x}))`; the morphism is the identity of `G({f x})` between
-them. So it is an isomorphism on stalks, hence an isomorphism of sheaves
-(`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`): the sheaf of the K-sheaf pullback is the
-sheaf pullback. In particular this holds for the inclusion of a closed subset.
+them. So it is an isomorphism on stalks, hence an isomorphism of sheaves, natural in `G`
+(`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`): the sheaf pullback of the sheaf of a K-sheaf
+is the sheaf of the K-sheaf pullback. In particular this holds for the inclusion of a closed
+subset.
 
 This is the analogue, for injective maps, of the comparison for open embeddings
 `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso` (`KSheaf/Restrict.lean`).
@@ -37,14 +38,16 @@ This is the analogue, for injective maps, of the comparison for open embeddings
 * `TopCat.KPresheaf.toPresheafPushforwardPullback`: the morphism
   `F.toPresheaf ⟶ f_* (f^* F).toPresheaf` reading a section on the images of compact sets.
 * `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`: for an injective continuous map `f` of
-  locally compact Hausdorff spaces and a K-sheaf `G` on `Y`, the sheaf of `f^* G` is isomorphic
-  to the sheaf pullback along `f` of the sheaf of `G`.
+  locally compact Hausdorff spaces, the sheaf pullback along `f` of the sheaf of a K-sheaf `G` on
+  `Y` is, naturally in `G`, the sheaf of `f^* G`.
 
 ## Main results
 
-* `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_inv_kRestrict`: the inverse of the
-  isomorphism sends the image under the unit `P ⟶ f_* f^* P` of a section `s` over `U` of the
-  sheaf `P` of `G` to the section of the sheaf of `f^* G` whose component on a compact
+* `TopCat.KPresheaf.toPresheafPushforwardPullback_naturality`: the morphism
+  `F.toPresheaf ⟶ f_* (f^* F).toPresheaf` is natural in `F`.
+* `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict`: the component of the
+  isomorphism at `G` sends the image under the unit `P ⟶ f_* f^* P` of a section `s` over `U`
+  of the sheaf `P` of `G` to the section of the sheaf of `f^* G` whose component on a compact
   `L ⊆ f⁻¹(U)` is the component of `s` on `f(L)`.
 
 ## References
@@ -115,6 +118,24 @@ theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts 
         (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
   toPresheafPushforwardPullbackApp_kRestrict f F U L hL
 
+variable {F} in
+/-- `toPresheafPushforwardPullback` is natural in the K-presheaf: for a morphism `φ : F ⟶ F'`,
+the map of presheaves that `φ` gives, followed by the comparison for `F'`, is the comparison for
+`F` followed by the pushforward of the map of presheaves that `f^* φ` gives. -/
+@[reassoc]
+theorem toPresheafPushforwardPullback_naturality {F' : KPresheaf C Y} (φ : F ⟶ F') :
+    toPresheafFunctorMap φ ≫ toPresheafPushforwardPullback f F' =
+      toPresheafPushforwardPullback f F ≫
+        (Presheaf.pushforward C f).map (toPresheafFunctorMap ((pullback f).map φ)) :=
+  NatTrans.ext <| funext fun ⟨U⟩ ↦ ((pullback f).obj F').toPresheaf_hom_ext fun L hL ↦ by
+    -- both sides are the component of a section of `F` on `f(L)`, followed by `φ` there
+    refine (Category.assoc _ _ _).trans <| (whisker_eq _
+      (toPresheafPushforwardPullback_app_kRestrict f F' U L hL)).trans <|
+        (toPresheafFunctorMap_app_kRestrict φ U _ _).trans ?_
+    exact ((Category.assoc _ _ _).trans <| (whisker_eq _
+      (toPresheafFunctorMap_app_kRestrict ((pullback f).map φ) _ L hL)).trans
+        (toPresheafPushforwardPullback_app_kRestrict_assoc f F U L hL _)).symm
+
 end KPresheaf
 
 namespace Sheaf
@@ -134,6 +155,12 @@ private noncomputable abbrev toPushforwardPullback :
       (pushforward C f).obj ((sheafEquivKSheaf C X).inverse.obj ((KSheaf.pullback f hf).obj G)) :=
   ObjectProperty.homMk (KPresheaf.toPresheafPushforwardPullback f G.obj)
 
+private lemma toPushforwardPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶ G') :
+    (sheafEquivKSheaf C Y).inverse.map φ ≫ toPushforwardPullback hf G' =
+      toPushforwardPullback hf G ≫ (pushforward C f).map
+        ((sheafEquivKSheaf C X).inverse.map ((KSheaf.pullback f hf).map φ)) :=
+  ObjectProperty.hom_ext _ (KPresheaf.toPresheafPushforwardPullback_naturality f φ.hom)
+
 /-- The comparison morphism from the sheaf pullback of the sheaf of `G` to the sheaf of `f^* G`,
 transposed from `toPushforwardPullback` by the adjunction. -/
 private noncomputable abbrev pullbackToSheafPullback :
@@ -141,29 +168,30 @@ private noncomputable abbrev pullbackToSheafPullback :
       (sheafEquivKSheaf C X).inverse.obj ((KSheaf.pullback f hf).obj G) :=
   ((pullbackPushforwardAdjunction C f).homEquiv _ _).symm (toPushforwardPullback hf G)
 
-private lemma pullbackPushforwardUnit_comp_pullbackToSheafPullback :
-    pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G) ≫
-        (Presheaf.pushforward C f).map (pullbackToSheafPullback hf G).hom =
-      KPresheaf.toPresheafPushforwardPullback f G.obj := by
-  have h := congrArg (fun φ ↦ φ.hom)
-    (((pullbackPushforwardAdjunction C f).homEquiv _ _).apply_symm_apply
-      (toPushforwardPullback hf G))
-  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom] at h
-  rw [pullbackPushforwardUnit_def]
-  exact h
+private lemma pullbackToSheafPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶ G') :
+    (pullback C f).map ((sheafEquivKSheaf C Y).inverse.map φ) ≫ pullbackToSheafPullback hf G' =
+      pullbackToSheafPullback hf G ≫
+        (sheafEquivKSheaf C X).inverse.map ((KSheaf.pullback f hf).map φ) := by
+  rw [pullbackToSheafPullback, pullbackToSheafPullback,
+    ← Adjunction.homEquiv_naturality_left_symm, ← Adjunction.homEquiv_naturality_right_symm,
+    toPushforwardPullback_naturality]
 
-/-- `pullbackPushforwardUnit_comp_pullbackToSheafPullback` on the sections over an open `U`. -/
+/-- `pullbackPushforwardUnit_comp_homEquiv_symm` for `pullbackToSheafPullback`, on the sections
+over an open `U`. -/
 private lemma pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app (U : Opens Y) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
         (pullbackToSheafPullback hf G).hom.app (op ((Opens.map f).obj U)) =
       (KPresheaf.toPresheafPushforwardPullback f G.obj).app (op U) := by
   have h := congrArg (fun φ ↦ φ.app (op U))
-    (pullbackPushforwardUnit_comp_pullbackToSheafPullback hf G)
-  simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using h
+    (pullbackPushforwardUnit_comp_homEquiv_symm f (toPushforwardPullback hf G))
+  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
+  -- `h` states the right side as the component of `toPushforwardPullback hf G`, whose underlying
+  -- morphism is `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
+  exact h
 
 private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom) := by
-  have he : Compacts.map f f.hom.continuous {x} = {f x} := Compacts.ext Set.image_singleton
+  have he : Compacts.map f f.hom.continuous {x} = {f x} := Compacts.map_singleton _ x
   have key : (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.stalkIso ((KSheaf.pullback f hf).obj G) x).hom =
@@ -198,32 +226,34 @@ private lemma isIso_pullbackToSheafPullback : IsIso (pullbackToSheafPullback hf 
   have := isIso_stalkFunctor_map_pullbackToSheafPullback hf G
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
 
+
 /-- **The sheaf of a pulled-back K-sheaf is the sheaf pullback.** Let `f : X ⟶ Y` be an injective
-continuous map of locally compact Hausdorff spaces, such as a closed embedding, and `G` a K-sheaf
-on `Y`. The sheaf of the K-sheaf `f^* G`, whose value on a compact `L ⊆ X` is `G(f(L))`, is
-isomorphic to the sheaf pullback along `f` of the sheaf of `G`.
+continuous map of locally compact Hausdorff spaces, such as a closed embedding. The sheaf
+pullback along `f` of the sheaf of a K-sheaf `G` on `Y` is, naturally in `G`, the sheaf of the
+K-sheaf `f^* G`, whose value on a compact `L ⊆ X` is `G(f(L))`.
 
-Its inverse is described on sections by
-`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_inv_kRestrict`. -/
+Its components are described on sections by
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict`. -/
 noncomputable def sheafEquivKSheafInversePullbackIso :
-    (sheafEquivKSheaf C X).inverse.obj ((KSheaf.pullback f hf).obj G) ≅
-      (pullback C f).obj ((sheafEquivKSheaf C Y).inverse.obj G) :=
-  haveI := isIso_pullbackToSheafPullback hf G
-  (asIso (pullbackToSheafPullback hf G)).symm
+    (sheafEquivKSheaf C Y).inverse ⋙ pullback C f ≅
+      KSheaf.pullback f hf ⋙ (sheafEquivKSheaf C X).inverse :=
+  NatIso.ofComponents
+    (fun G ↦ haveI := isIso_pullbackToSheafPullback hf G; asIso (pullbackToSheafPullback hf G))
+    fun φ ↦ pullbackToSheafPullback_naturality hf φ
 
-/-- The inverse of `sheafEquivKSheafInversePullbackIso` on sections. Let `P` be the sheaf of
-`G`. For a section `s` of `P` over an open `U ⊆ Y`, the inverse sends the image of `s` in
-`f^* P` over `f⁻¹(U)`, under the unit `P ⟶ f_* f^* P` of the adjunction, to the section of the
-sheaf of `f^* G` whose component on a compact `L ⊆ f⁻¹(U)` is the component of `s` on
-`f(L)`. -/
-theorem sheafEquivKSheafInversePullbackIso_inv_kRestrict (U : Opens Y) (L : Compacts X)
+/-- `sheafEquivKSheafInversePullbackIso` on sections. Let `P` be the sheaf of `G`. For a section
+`s` of `P` over an open `U ⊆ Y`, the component at `G` sends the image of `s` in `f^* P` over
+`f⁻¹(U)`, under the unit `P ⟶ f_* f^* P` of the adjunction, to the section of the sheaf of
+`f^* G` whose component on a compact `L ⊆ f⁻¹(U)` is the component of `s` on `f(L)`. -/
+@[reassoc]
+theorem sheafEquivKSheafInversePullbackIso_hom_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
-        (sheafEquivKSheafInversePullbackIso hf G).inv.hom.app (op ((Opens.map f).obj U)) ≫
+        ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom.app (op ((Opens.map f).obj U)) ≫
         ((KSheaf.pullback f hf).obj G).obj.kRestrict ((Opens.map f).obj U) L hL =
       G.obj.kRestrict U (Compacts.map f f.hom.continuous L)
-        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) := by
-  exact ((reassoc_of% pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app hf G U)
+        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
+  ((reassoc_of% pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app hf G U)
     _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
 
 end Sheaf
