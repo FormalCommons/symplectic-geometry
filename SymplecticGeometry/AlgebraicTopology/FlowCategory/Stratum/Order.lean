@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AddVertex
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Merge
-import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
 # The order on the strata of a triple
@@ -33,7 +32,6 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   strata form an `OrderTop` whose `⊤` is `top t`; `Stratum.isGreatest_top`. Since `simp`
   rewrites `⊤` to `top t`, `Stratum.le_top`, `Stratum.top_le_iff` and `Stratum.not_top_lt`
   state the basic order facts about `top t` in that form.
-* `Stratum.ext_of_vertices_cuts`: a stratum is determined by its vertices and its cut pairs.
 * `Stratum.le_iff` (reverse direction: `Stratum.le_of_vertices_subset_of_cuts_subset`): the order
   is refinement, `s ≤ s'` exactly when `s'` keeps the vertices of `s` and its cut pairs are cut
   pairs of `s`.
@@ -204,36 +202,6 @@ instance instOrderTop : OrderTop (Stratum t) where
 /-- The top stratum is the greatest stratum of a triple. -/
 theorem isGreatest_top : IsGreatest Set.univ (top t) :=
   top_eq (t := t) ▸ isGreatest_univ
-
-/-- A stratum is determined by its vertices and its cut pairs: the vertices, listed in increasing
-order, give `ℓ` and `j`, and the cut pairs, listed in the lexicographic order of vertex and action
-(`strictMono_toLex_cut`), give `m`, `a` and `p`. -/
-theorem ext_of_vertices_cuts (hv : s.vertices = s'.vertices) (hc : s.cuts = s'.cuts) : s = s' := by
-  obtain ⟨hℓ, hj⟩ :=
-    Fin.exists_eq_cast_of_strictMono_of_range_eq s.j.strictMono s'.j.strictMono
-      (by rwa [vertices_def, vertices_def] at hv)
-  obtain ⟨hm, hk⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq s.strictMono_toLex_cut
-    s'.strictMono_toLex_cut <| by
-      simpa only [cuts_def, ← Set.range_comp, Function.comp_def] using
-        congrArg (Set.image fun x : Σ v, P.P (SemiSSet.vertex t.σ v) ↦ toLex (x.1, P.a x.2)) hc
-  -- each cut pair of `s` is the cut pair of `s'` at the same index
-  have hcut (i : Fin (s.m + 1)) : s.cut i = s'.cut (i.cast hm) := by
-    obtain ⟨k, hk'⟩ := s'.mem_cuts.1 (hc ▸ s.cut_mem_cuts i)
-    rw [← hk', s'.strictMono_toLex_cut.injective
-      ((congrArg (fun x ↦ toLex (x.1, P.a x.2)) hk').trans (hk i))]
-  clear hk hc hv
-  revert hℓ hj hm hcut
-  obtain ⟨ℓ, j, -, -, m, -, a, -, -, p, -, -, -⟩ := s
-  obtain ⟨ℓ', j', -, -, m', -, a', -, -, p', -, -, -⟩ := s'
-  intro hℓ hj hm hcut
-  dsimp only at hℓ hm
-  obtain rfl : ℓ = ℓ' := Nat.add_right_cancel hℓ
-  obtain rfl : m = m' := Nat.add_right_cancel hm
-  simp only [Fin.cast_eq_self, cut_def, Sigma.mk.injEq] at hj hcut
-  obtain rfl : j = j' := DFunLike.ext _ _ hj
-  obtain rfl : a = a' := OrderHom.ext _ _ (funext fun i ↦ j.injective (hcut i).1)
-  obtain rfl : p = p' := funext fun i ↦ eq_of_heq (hcut i).2
-  rfl
 
 /-- If the vertices of `s` are vertices of `s'` and the cut pairs of `s'` are cut pairs of `s`,
 then `s ≤ s'`: add the missing vertices one at a time, then merge away the extra cut pairs. -/
