@@ -15,6 +15,8 @@ normalization component that are flag points or marks: its unfolding
 (`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
+It also records that a mark is never a flag point
+(`TauCeti.NodalGluing.Marking.point_ne_flagPoint`).
 -/
 
 public section
@@ -26,6 +28,11 @@ namespace TauCeti.NodalGluing
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
 
 namespace Marking
+
+/-- A mark is never a flag point. -/
+theorem point_ne_flagPoint (m : Marking d L) (l : L) (p : Flag × Bool) :
+    m.point l ≠ flagPoint d p :=
+  fun h ↦ m.point_notMem_flagPointSet l (h ▸ (flagPointSet_eq_range d).symm ▸ ⟨p, rfl⟩)
 
 /-- The special points of the component `i` are the points of `X i` whose image in the disjoint
 union is a flag point or a mark. -/
