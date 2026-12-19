@@ -24,6 +24,13 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
 * `SymplecticGeometry.StratumLines.restrictPreimage L T`: the lines of `L` on the strata in `T`,
   with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
   nonempty exactly when the stratum of `M` is (`Set.nonempty_preimage_restrictPreimage_iff`).
+* `SymplecticGeometry.StratumLines.coboundaryToTop L t`: the coboundaries of `L` from the strata
+  of dimension `dim t - 1` below `t` into the line of `t`, as morphisms out of the lines of
+  `L.restrictPreimage (Iio t)`. They satisfy the sign condition
+  `SymplecticGeometry.StratumLines.IsTopSignCompatible` on the boundary `M^{<t}` at every point
+  (`SymplecticGeometry.StratumLines.isTopSignCompatible_coboundaryToTop`), by the sign condition
+  of `L` for the diamonds with top `t`. This is the sign that lets the chains of `M^{≤t}` be
+  compared with those of `M^{<t}`, as in the proof of Proposition 6.2.3.
 * `SymplecticGeometry.stratumPairRestrictPreimageIso`: for `T` a lower set, a point `p` of
   `σ ⁻¹' T` and `s ∈ T`, the closed stratum of `s` in `σ ⁻¹' T` and its complement of `p` are
   homeomorphic to the closed stratum of `s` in `M` and its complement of `p`, as pairs, since the
@@ -96,6 +103,28 @@ theorem StratumLines.restrictPreimage_coboundary {s t : T} (hst : s < t)
     (hdim : dim t = dim s + 1) :
     (L.restrictPreimage T).coboundary hst hdim = L.coboundary (Subtype.coe_lt_coe.2 hst) hdim :=
   (rfl)
+
+/-- The coboundaries into the line of a stratum `t` from the lines of the strata `s < t` of one
+dimension less, as morphisms out of the lines of the restriction of `L` to the boundary
+`σ ⁻¹' Iio t` of the closed stratum of `t`. -/
+def StratumLines.coboundaryToTop (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
+    (L.restrictPreimage (Iio t)).line s ⟶ L.line t :=
+  (L.coboundary (mem_Iio.1 s.property) (by omega)).hom
+
+theorem StratumLines.coboundaryToTop_def (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
+    L.coboundaryToTop t s hs = (L.coboundary (mem_Iio.1 s.property) (by omega)).hom :=
+  (rfl)
+
+/-- The coboundaries into the line of `t` satisfy the sign condition, for the strata of dimension
+`dim t - 1` of the boundary `σ ⁻¹' Iio t` of the closed stratum of `t`, at every point of that
+boundary. This is `StratumLines.coboundary_comp_coboundary` for the diamonds with top `t`. -/
+theorem StratumLines.isTopSignCompatible_coboundaryToTop (t : S) (p : σ ⁻¹' Iio t) :
+    (L.restrictPreimage (Iio t)).IsTopSignCompatible p (dim t - 1) (L.coboundaryToTop t) := by
+  refine (isTopSignCompatible_iff ..).2 fun s u u' _ hs₀ hsu hsu' hne hu hu' hud hu'd ↦ ?_
+  simp only [restrictPreimage_coboundary, coboundaryToTop_def]
+  exact L.coboundary_comp_coboundary (nonempty_preimage_restrictPreimage_singleton_iff _ |>.1 hs₀)
+    (Subtype.coe_lt_coe.2 hsu) (mem_Iio.1 u.property) (Subtype.coe_lt_coe.2 hsu')
+    (mem_Iio.1 u'.property) (Subtype.coe_injective.ne hne) hu (by omega) hu' (by omega)
 
 end Lines
 

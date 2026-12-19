@@ -77,7 +77,8 @@ they lie in the open set is open in the compact-open topology.
 ## References
 
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §2, for the Hessian at a critical point.
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 2, §1, for the weak topology.
 -/

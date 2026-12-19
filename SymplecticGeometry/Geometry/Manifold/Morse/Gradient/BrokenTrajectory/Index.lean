@@ -79,9 +79,9 @@ theorem strictAnti_manifoldMorseIndex_of_chain (h : IsMorseSmaleGradient g f)
   refine Fin.strictAnti_iff_succ_lt.2 fun j ↦ h.manifoldMorseIndex_lt hf ?_ ?_ (hxne j) (hz j)
   · -- `x j` is a rest point of the flow, being the limit in backward time of a trajectory.
     exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints <|
-      (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_unstableSet (hz j).1)
+      mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz j).1
   · exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints <|
-      (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_stableSet (hz j).2)
+      mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz j).2
 
 /-- **A broken trajectory from `p` to `r` has at most `ind p - ind r` components.** Let `f` be a
 Morse function whose negative gradient for `g` is Morse–Smale. A chain `p = x 0, …, x k = r` as in
@@ -135,20 +135,15 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p ≤ manifoldMorseIndex 𝓘(ℝ, E) f r + 1) (c : ι → ℝ) :
     (negGradientFlow g hf).brokenTrajectoryRecords f p r c =
       (negGradientFlow g hf).trajectoryRecords f p r c := by
-  refine Subset.antisymm (fun w hw ↦ ?_) fun w hw ↦ ?_
-  · obtain ⟨k, x, z, hx0, hxk, -, hxne, hz, hw⟩ := Flow.mem_brokenTrajectoryRecords.1 hw
-    have hk := h.add_manifoldMorseIndex_le_of_chain hf hmorse hx0 hxk hxne hz
-    -- A chain without steps would make `p = r`, and one with two steps would drop the index by
-    -- two.
-    obtain _ | _ | k := k
-    · exact absurd (hx0.symm.trans hxk) hpr
-    · exact Flow.mem_trajectoryRecords_of_chain_one hx0 hxk hz hw
-    · omega
-  · -- A trajectory from `p` to `r` makes `p` and `r` rest points of the flow.
-    obtain ⟨y, hy, -⟩ := Flow.mem_trajectoryRecords.1 hw
-    exact trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf
-      ((forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_unstableSet hy.1))
-      ((forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_stableSet hy.2)) hpr c hw
+  refine Subset.antisymm (fun w hw ↦ ?_)
+    (trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf hpr c)
+  obtain ⟨k, x, z, hx0, hxk, -, hxne, hz, hw⟩ := Flow.mem_brokenTrajectoryRecords.1 hw
+  have hk := h.add_manifoldMorseIndex_le_of_chain hf hmorse hx0 hxk hxne hz
+  -- A chain without steps would make `p = r`, and one with two steps would drop the index by two.
+  obtain _ | _ | k := k
+  · exact absurd (hx0.symm.trans hxk) hpr
+  · exact Flow.mem_trajectoryRecords_of_chain_one hx0 hxk hz hw
+  · omega
 
 end IsMorseSmaleGradient
 

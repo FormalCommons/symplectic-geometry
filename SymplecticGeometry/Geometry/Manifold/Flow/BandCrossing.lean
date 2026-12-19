@@ -55,7 +55,7 @@ The proofs of the band-crossing results follow those of Tau Ceti's
 
 * M. W. Hirsch, S. Smale and R. L. Devaney, *Differential Equations, Dynamical Systems, and an
   Introduction to Chaos*, second edition, Academic Press, 2004, Chapter 9 (gradient systems).
-* J. Milnor, *Morse Theory*, Princeton University Press, 1963, Theorem 3.1.
+* [J. Milnor, *Morse Theory*][Milnor1963], Princeton University Press, 1963, Theorem 3.1.
 -/
 
 public section

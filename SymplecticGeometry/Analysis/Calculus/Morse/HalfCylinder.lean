@@ -47,7 +47,8 @@ below by `Λ / (t + 3/4)`). This last case analysis is a statement about real nu
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Theorem 7.3.1.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963.
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963.
 -/
 
 public section

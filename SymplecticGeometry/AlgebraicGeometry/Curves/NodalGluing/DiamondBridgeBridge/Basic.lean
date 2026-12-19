@@ -109,16 +109,6 @@ theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
   fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne hbridge₂ hne k
     (fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁ k)
 
-/-- The new node `none` of the curve with a bridge contracted has the two attaching points of the
-bridge as its flag points. -/
-@[simp]
-theorem flagPoint_contractBridge_none
-    {v : ι} {p : Fin 2 → Flag × Bool} (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1)
-    (hp : (p 0).1 ≠ (p 1).1) (b : Bool) :
-    flagPoint (d.contractBridge hbridge hp) (none, b) =
-      bridgeAttachPoint d hbridge hp (bif b then 1 else 0) := by
-  cases b <;> simp [fstPoint_selfClutch_none, sndPoint_selfClutch_none]
-
 /-- **A bridge not adjacent to a contracted bridge is still a bridge.** If no node of the bridge
 `v₁` has its other branch on the bridge `v₂`, then `v₂` is a bridge of the curve with `v₁`
 contracted, whose two flag points are those of `v₂`, on flag pairs that survive the

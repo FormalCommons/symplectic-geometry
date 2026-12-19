@@ -55,6 +55,9 @@ stable range, applied to the dual graph of the curve, whose components all have 
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq`: two trees of
+  spheres whose projections agree along a map of components and an embedding of labels have the
+  same cross ratios along that embedding; each step below keeps the cross ratios by this lemma.
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex_refl`,
   `SymplecticGeometry.StableCurve.TreeCurve.reindex_reindex`: forgetting no mark changes
   nothing, and forgetting marks twice is forgetting them along the composite embedding.
@@ -91,6 +94,20 @@ namespace TreeCurve
 universe u v
 
 variable {L : Type u} {L' : Type v} (C : TreeCurve L) (e : L' ↪ L)
+
+/-- **Cross ratios are unchanged where the projections are.** Let `C'` be a tree of spheres with
+labels `L'`, `e : L' ↪ L` an embedding of labels and `f` a map from the components of `C'` to
+those of `C` such that the projection of the mark of each `l` onto each component `u` of `C'` is
+the projection of the mark of `e l` onto `f u` in `C`. Then the cross ratio of `C'` of a
+quadruple `q` is the cross ratio of `C` of `q.trans e`. -/
+theorem crossRatios_eq_of_pointToward_eq {C' : TreeCurve L'} (f : C'.V → C.V)
+    (h : ∀ u l, C'.pointToward u l = C.pointToward (f u) (e l)) (q : Fin 4 ↪ L') :
+    C'.crossRatios q = C.crossRatios (q.trans e) := by
+  obtain ⟨u, hu⟩ := C'.exists_injOn_compl_pointToward q
+  have hu' : InjOn (fun m ↦ C.pointToward (f u) (q.trans e m)) {3}ᶜ := by
+    simpa only [h, Function.Embedding.trans_apply] using hu
+  rw [crossRatios_eq_crossRatioExtend hu, crossRatios_eq_crossRatioExtend hu']
+  simp only [h, Function.Embedding.trans_apply]
 
 /-- **Forgetting marks without contracting.** For an embedding of labels `e : L' ↪ L`, the tree
 of spheres with the components, nodes and gluing data of `C`, and with the mark of `l : L'` at
@@ -154,11 +171,8 @@ theorem pointToward_reindex (v : C.V) (l : L') :
 labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
 @[simp]
 theorem crossRatios_reindex (q : Fin 4 ↪ L') :
-    (C.reindex e).crossRatios q = C.crossRatios (q.trans e) := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward (q.trans e)
-  rw [crossRatios_eq_crossRatioExtend hv,
-    crossRatios_eq_crossRatioExtend (C := C.reindex e) (v := v) (k := 3) (by simpa using hv)]
-  simp
+    (C.reindex e).crossRatios q = C.crossRatios (q.trans e) :=
+  C.crossRatios_eq_of_pointToward_eq e id (pointToward_reindex C e) q
 
 /-! ### Contracting a tail -/
 
@@ -284,11 +298,9 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
 /-- **Contracting a tail keeps the cross ratios.** -/
 @[simp]
 theorem crossRatios_contractTail (q : Fin 4 ↪ L) :
-    (C.contractTail htail hm).crossRatios q = C.crossRatios q := by
-  obtain ⟨u, hu⟩ := (C.contractTail htail hm).exists_injOn_compl_pointToward q
-  rw [crossRatios_eq_crossRatioExtend hu,
-    crossRatios_eq_crossRatioExtend (C := C) (v := u.val) (k := 3) (by simpa using hu)]
-  simp
+    (C.contractTail htail hm).crossRatios q = C.crossRatios q :=
+  (C.crossRatios_eq_of_pointToward_eq (.refl L) Subtype.val pointToward_contractTail q).trans
+    (congrArg C.crossRatios (Function.Embedding.trans_refl q))
 
 end ContractTail
 
