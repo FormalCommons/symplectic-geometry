@@ -94,8 +94,9 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
   (rfl)
 
 /-- **Excision at a point along an embedding onto a neighbourhood.** An embedding `g : M → N`
-into a `T₁` space whose image is a neighbourhood of `g x`, and which sends no other point to
-`g x`, induces an isomorphism `Hₖ(M, M ∖ {x}) ≅ Hₖ(N, N ∖ {g x})`. -/
+into a `T₁` space whose image is a neighbourhood of `g x` induces an isomorphism
+`Hₖ(M, M ∖ {x}) ≅ Hₖ(N, N ∖ {g x})`. The hypothesis `h : g ⁻¹' {g x} ⊆ {x}` always holds for an
+embedding; it is taken only because `TauCeti.localHomologyMap` needs it to define the map. -/
 theorem isIso_localHomologyMap_singleton_of_isEmbedding [T1Space N] {g : C(M, N)}
     (hg : IsEmbedding g) {x : M} (hx : range g ∈ 𝓝 (g x)) (h : g ⁻¹' {g x} ⊆ {x}) (k : ℕ) :
     IsIso (localHomologyMap R g h k) := by

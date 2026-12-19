@@ -467,7 +467,7 @@ theorem relativeConeHomologyZeroδ_collarSegment (hc : IsCollar (Subtype.val : D
 /-- The inclusion `(D, D ∖ z) ⟶ (N, N ∖ z)` followed by the inclusion `(N, N ∖ z) ⟶ (M ∖ p, M ∖ σ)`
 of `relativeConeTripleInnerMap` is `TauCeti.IsCollar.collarSegmentTripleInnerMap c z`, on singular
 homology. -/
-lemma localHomologyMap_inclusion_comp_singularHomologyMap_relativeConeTripleInnerMap
+lemma localHomologyMap_inclusion_comp_singularHomologyMap_relativeConeTripleInnerMap_collarSegment
     (hc : IsCollar (Subtype.val : D → M) c) (z : D) (hDN : D ⊆ N)
     (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)}) :
     localHomologyMap R ⟨inclusion hDN, continuous_inclusion hDN⟩ (S := ({z} : Set D))
@@ -500,7 +500,7 @@ inclusion `(D, D ∖ z) ⟶ (N, N ∖ z)`, an isomorphism by excision, is
 theorem isIso_singularHomologyMap_relativeConeTripleInnerMap_collarSegment
     (hc : IsCollar (Subtype.val : D → M) c) (z : D) (hDN : D ⊆ N)
     (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)})
-    (hD : Subtype.val ⁻¹' D ∈ 𝓝 (⟨z, hDN z.property⟩ : N)) :
+    (hD : D ∈ 𝓝[N] (z : M)) :
     IsIso (TopPair.singularHomologyMap (relativeConeTripleInnerMap
       (Compacts.singleton_le_iff.2 (IsCollar.apply_half_mem_collarSegment c z) :
         {c (z, CollarModel.half)} ≤
@@ -509,11 +509,12 @@ theorem isIso_singularHomologyMap_relativeConeTripleInnerMap_collarSegment
       (relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hN).subset) R k) := by
   have hincl := isIso_localHomologyMap_singleton_of_isEmbedding R
     (g := ⟨inclusion hDN, continuous_inclusion hDN⟩) (IsEmbedding.inclusion hDN) (x := z)
-    (by rw [ContinuousMap.coe_mk, range_inclusion]; exact hD)
+    (by rw [ContinuousMap.coe_mk, range_inclusion]; exact preimage_coe_mem_nhds_subtype.2 hD)
     (fun w (hw : inclusion hDN w = inclusion hDN z) ↦ inclusion_injective hDN hw) k
   have hψ := IsCollar.isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
   exact IsIso.of_isIso_fac_left (hh := hψ)
-    (localHomologyMap_inclusion_comp_singularHomologyMap_relativeConeTripleInnerMap R k hc z hDN hN)
+    (localHomologyMap_inclusion_comp_singularHomologyMap_relativeConeTripleInnerMap_collarSegment
+      R k hc z hDN hN)
 
 /-- **The cohomology of the relative cone along the segment of a collar.** Let `M` be Hausdorff,
 `c` a collar of `D ⊆ N` in `M`, `z ∈ D` with `D` a neighbourhood of `z` in `N`,
@@ -523,7 +524,7 @@ the cohomology in degree `0` of the relative cone `relativeConeKPresheafOf R N _
 theorem isIso_homologyMap_relativeConeKPresheafOf_map_collarSegment
     (hc : IsCollar (Subtype.val : D → M) c) (z : D) (hDN : D ⊆ N)
     (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)})
-    (hD : Subtype.val ⁻¹' D ∈ 𝓝 (⟨z, hDN z.property⟩ : N)) :
+    (hD : D ∈ 𝓝[N] (z : M)) :
     IsIso (homologyMap ((relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M))
       (k + 1)).map (homOfLE (Compacts.singleton_le_iff.2
         (IsCollar.apply_half_mem_collarSegment c z) : {c (z, CollarModel.half)} ≤
