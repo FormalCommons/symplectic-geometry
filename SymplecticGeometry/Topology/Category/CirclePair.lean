@@ -501,10 +501,31 @@ lemma supportPairPresheaf_obj (K : ιᵒᵖ) :
       ofActionFunctor X (Z K.unop)ᶜ (hZ · K.unop) (hGZ · K.unop) :=
   (rfl)
 
+-- Not `@[simp]`: it changes the type of the map to one between the functors `ofActionFunctor`,
+-- after which `simp` applies neither the pointwise lemmas below nor those of
+-- `ofActionFunctorMap`, and no longer simplifies `f ≫ 𝟙 _` either.
 lemma supportPairPresheaf_map {K L : ιᵒᵖ} (h : K ⟶ L) :
     (supportPairPresheaf X Z hZ hGZ).map h =
       ofActionFunctorMap X _ _ _ _ (Set.compl_subset_compl.2 (Z.monotone (leOfHom h.unop))) :=
   (rfl)
+
+/-- On ambient spaces, the maps of `supportPairPresheaf` are the identity of `X`. -/
+@[simp]
+lemma forget_map_supportPairPresheaf_map_app_fst_apply {K L : ιᵒᵖ} (h : K ⟶ L)
+    (Y : SingleObj G) (x : X) :
+    TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x = x :=
+  forget_map_ofActionFunctorMap_app_fst_apply X _ _ _ _ _ Y x
+
+/-- On ambient spaces, the maps of `supportPairPresheaf` are the identity of `X`, read through
+`ofHomeomorph`. Unlike `forget_map_supportPairPresheaf_map_app_fst_apply`, this applies to `x`
+typed as a point of the ambient space of the value of the source functor. -/
+@[simp]
+lemma forget_map_supportPairPresheaf_map_app_fst_apply' {K L : ιᵒᵖ} (h : K ⟶ L)
+    (Y : SingleObj G) (x : (forget.obj (((supportPairPresheaf X Z hZ hGZ).obj K).obj Y)).fst) :
+    TopPair.Hom.fst (forget.map (((supportPairPresheaf X Z hZ hGZ).map h).app Y)) x =
+      (ofHomeomorph X (Z L.unop)ᶜ (hZ · L.unop)).symm
+        (ofHomeomorph X (Z K.unop)ᶜ (hZ · K.unop) x) :=
+  forget_map_supportPairPresheaf_map_app_fst_apply X Z hZ hGZ h Y x
 
 end OfAction
 

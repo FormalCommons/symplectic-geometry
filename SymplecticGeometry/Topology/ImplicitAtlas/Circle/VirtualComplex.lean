@@ -270,9 +270,12 @@ theorem forget_map_deformationCirclePairFunctor_map (I : Finset A) {J B : Finset
     CirclePair.forget.map ((𝒮.deformationCirclePairFunctor hK I hJB).map (X := SingleObj.star _)
       (Y := SingleObj.star _) g) =
       (𝒜.deformationPairFunctor I hJB K).map (X := SingleObj.star _) (Y := SingleObj.star _) g :=
-  (@CirclePair.forget_map_ofActionFunctor_map _ _ (TopCat.of (𝒜.deformationSpace I hJB))
-    (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
-    (𝒮.deformationSMulCommClass I hJB) _ _ _ g).trans (𝒜.deformationPairFunctor_map I hJB K g).symm
+  letI := 𝒮.deformationMulAction I hJB
+  haveI := 𝒮.deformationContinuousSMul I hJB
+  haveI := 𝒮.deformationSMulCommClass I hJB
+  (CirclePair.forget_map_ofActionFunctor_map (TopCat.of (𝒜.deformationSpace I hJB)) _
+    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ g).trans
+    (𝒜.deformationPairFunctor_map I hJB K g).symm
 
 /-- The element `g` of `Γ_B` acts on the deformation circle pair of `K` by
 `deformationAction g`. -/
@@ -331,9 +334,12 @@ theorem forget_map_deformationCirclePairRestriction_app (I : Finset A) {J B : Fi
     (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α)) :
     CirclePair.forget.map ((𝒮.deformationCirclePairRestriction hK hL I hJB h).app Y) =
       (𝒜.deformationPairRestriction I hJB h).app Y :=
-  (@CirclePair.forget_map_ofActionFunctorMap_app _ _ (TopCat.of (𝒜.deformationSpace I hJB))
-    (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
-    (𝒮.deformationSMulCommClass I hJB) _ _ _ _ _ _ _ Y).trans
+  letI := 𝒮.deformationMulAction I hJB
+  haveI := 𝒮.deformationContinuousSMul I hJB
+  haveI := 𝒮.deformationSMulCommClass I hJB
+  (CirclePair.forget_map_ofActionFunctorMap_app (TopCat.of (𝒜.deformationSpace I hJB))
+    (𝒮.mapsTo_smul_compl_deformationSupport hL I hJB)
+    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ _ _ Y).trans
     (𝒜.deformationPairRestriction_app I hJB h Y).symm
 
 /-- The restriction of the deformation circle pairs is the identity on `D_(I,J,B)`. -/
@@ -438,10 +444,12 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 @[simp]
 theorem deformationCirclePairRestriction_refl (hJB : J ⊆ B) :
     𝒮.deformationCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
+  let := 𝒮.deformationMulAction I hJB
+  have := 𝒮.deformationContinuousSMul I hJB
+  have := 𝒮.deformationSMulCommClass I hJB
   rw [deformationCirclePairRestriction_def]
-  exact @CirclePair.ofActionFunctorMap_refl _ _ (TopCat.of (𝒜.deformationSpace I hJB))
-    (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
-    (𝒮.deformationSMulCommClass I hJB) _ _ _
+  exact CirclePair.ofActionFunctorMap_refl (TopCat.of (𝒜.deformationSpace I hJB))
+    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (hJB : J ⊆ B)
@@ -449,11 +457,15 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (
     𝒮.deformationCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationCirclePairRestriction hK hL I hJB h₁ =
       𝒮.deformationCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
+  let := 𝒮.deformationMulAction I hJB
+  have := 𝒮.deformationContinuousSMul I hJB
+  have := 𝒮.deformationSMulCommClass I hJB
   rw [deformationCirclePairRestriction_def, deformationCirclePairRestriction_def,
     deformationCirclePairRestriction_def]
-  exact @CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap _ _
-    (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.deformationMulAction I hJB)
-    (𝒮.deformationContinuousSMul I hJB) _ _ (𝒮.deformationSMulCommClass I hJB) _ _ _ _ _ _ _ _ _
+  exact CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap
+    (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.mapsTo_smul_compl_deformationSupport hM I hJB)
+    (𝒮.mapsTo_smul_compl_deformationSupport hL I hJB)
+    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ _ _
     (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₂))
     (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₁))
 
