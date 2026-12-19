@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.Cell.Band
 public import TauCeti.Geometry.Manifold.Morse.TopHomology
 public import TauCeti.AlgebraicTopology.Singular.Sublevel
 public import SymplecticGeometry.AlgebraicTopology.Singular.FilteredSpace.Concentrated
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.CellularFiltration
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FilteredSpace.Concentrated
 
 /-!
 # Relative (co)homology of consecutive sublevels of a Morse function ordered by index
@@ -59,11 +59,11 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   `ModuleCat.instLinear`. The sublevels `M_{q+1/2}`, `q : ℤ`, form a filtration of `M` that starts
   empty at `q = -1` and ends at `M`, whose steps have cohomology in one degree, so this is
   `TauCeti.filteredSpaceCochainComplexHomologyIso`
-  (`SymplecticGeometry.AlgebraicTopology.Cohomology.CellularFiltration`), the argument by which
-  cellular cohomology computes singular cohomology.
+  (`SymplecticGeometry.AlgebraicTopology.Cohomology.FilteredSpace.Concentrated`), the argument by
+  which cellular cohomology computes singular cohomology.
 
 The chain groups assemble into the **sublevel complex** `TauCeti.sublevelChainComplex`, the step
-complex `TauCeti.filtrationChainComplex` of the filtration of `M` by the sublevels `{f ≤ a n}`:
+complex `TauCeti.filteredSpaceChainComplex` of the filtration of `M` by the sublevels `{f ≤ a n}`:
 in degree `n` it is `Hₙ({f ≤ a (n + 1)}, {f ≤ a n})`, with the connecting morphisms of triples of
 consecutive sublevels as differentials.
 
@@ -72,7 +72,7 @@ consecutive sublevels as differentials.
   step carries homology only in degree `n`.
 * `TauCeti.IsMorse.sublevelHomologyIso`: under these hypotheses, if moreover `a 0 < f ≤ a N`, the
   homology of the sublevel complex in degree `n ≤ N - 2` is the singular homology `Hₙ(M)`. This
-  is `TauCeti.filtrationHomologyIsoOfLE` for the sublevels, followed by Tau Ceti's
+  is `TauCeti.filteredSpaceChainComplexHomologyIsoOfLE` for the sublevels, followed by Tau Ceti's
   `TauCeti.singularHomologyIsoSublevelPair`.
 * `TauCeti.IsMorse.nonempty_homology_sublevelChainComplex_iso_of_apply_eq_manifoldMorseIndex`: for a
   self-indexing Morse function on a compact manifold, cut at the values `n - 1/2`, the homology of
@@ -365,12 +365,12 @@ def IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex (h
 /-! ### The sublevel complex -/
 
 /-- The **sublevel complex** of a function `f` cut at the values `a 0 ≤ a 1 ≤ ⋯`: the step complex
-(`TauCeti.filtrationChainComplex`) of the filtration of `M` by the sublevels `{f ≤ a n}`. In
+(`TauCeti.filteredSpaceChainComplex`) of the filtration of `M` by the sublevels `{f ≤ a n}`. In
 degree `n` it is `Hₙ({f ≤ a (n + 1)}, {f ≤ a n}; R)`, and its differential is the connecting
 morphism of the triple `({f ≤ a (n + 2)}, {f ≤ a (n + 1)}, {f ≤ a n})`. -/
 abbrev sublevelChainComplex (f : M → ℝ) {a : ℕ → ℝ} (ha : Monotone a) {A : Type v}
     [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) : ChainComplex A ℕ :=
-  filtrationChainComplex R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+  filteredSpaceChainComplex R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
     fun _ _ h ↦ sublevel_mono f (ha h)
 
 /-- **The steps of the sublevel complex carry homology in one degree.** If `f` is a Morse function
@@ -401,13 +401,13 @@ def IsMorse.sublevelHomologyIso (hf : IsMorse I f) {a : ℕ → ℝ} (ha : Monot
     (hN : n + 2 ≤ N) :
     (sublevelChainComplex f ha R).homology n ≅
       ((AlgebraicTopology.singularHomologyFunctor A n).obj R).obj (TopCat.of M) :=
-  filtrationHomologyIsoOfLE R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+  filteredSpaceChainComplexHomologyIsoOfLE R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
       (fun _ _ h ↦ sublevel_mono f (ha h))
       (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n hN ≪≫
     (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).symm
 
-/-- Under `TauCeti.filtrationCyclesIso` and `TauCeti.IsMorse.sublevelHomologyIso`, the projection
-from the cycles to the homology of the sublevel complex is the map
+/-- Under `TauCeti.filteredSpaceChainComplexCyclesIso` and `TauCeti.IsMorse.sublevelHomologyIso`,
+the projection from the cycles to the homology of the sublevel complex is the map
 `Hₙ({f ≤ a (n + 1)}, {f ≤ a 0}) ⟶ Hₙ({f ≤ a N}, {f ≤ a 0})` induced by the inclusion, followed by
 the inverse of `TauCeti.singularHomologyIsoSublevelPair`. -/
 @[reassoc (attr := simp)]
@@ -420,14 +420,14 @@ lemma IsMorse.homologyπ_comp_sublevelHomologyIso_hom (hf : IsMorse I f) {a : �
     (hN : n + 2 ≤ N) :
     (sublevelChainComplex f ha R).homologyπ n ≫
         (hf.sublevelHomologyIso ha hreg hidx hbot htop R n hN).hom =
-      (filtrationCyclesIso R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+      (filteredSpaceChainComplexCyclesIso R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
           (fun _ _ h ↦ sublevel_mono f (ha h))
           (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n).hom ≫
-        filtrationBaseMap R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+        filteredSpaceBaseMap R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
           (fun _ _ h ↦ sublevel_mono f (ha h)) (by lia : n + 1 ≤ N) n ≫
         (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).inv := by
   rw [IsMorse.sublevelHomologyIso, Iso.trans_hom, Iso.symm_hom,
-    homologyπ_comp_filtrationHomologyIsoOfLE_hom_assoc]
+    homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfLE_hom_assoc]
 
 /-- The cut values `n - 1/2` of a self-indexing function increase with `n`. -/
 theorem monotone_natCast_sub_half : Monotone fun n : ℕ ↦ (n : ℝ) - 1 / 2 :=
