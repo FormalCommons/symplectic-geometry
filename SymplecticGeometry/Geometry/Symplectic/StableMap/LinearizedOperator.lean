@@ -14,9 +14,9 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 Let `u` be a smooth family of maps from the normalization `Σ i, C i` of a nodal curve to `M`
 (`SymplecticGeometry.StableMap.IsSmoothFamily`), and let `f : C i → M` be a smooth map that
-agrees with `u 0` on the component `C i`, such as the restriction
-`SymplecticGeometry.StableMap.IsSmoothFamily.restrictZero`. At a point `x` of `C i` where
-`∂bar_J (u 0)` vanishes, the derivative at `t = 0` of `∂bar_J (u t)` at `⟨i, x⟩`
+agrees with `u 0` on the component `C i`, such as its restriction
+`SymplecticGeometry.StableMap.componentMap (hu.contMDiff_apply 0) i`. At a point `x` of `C i`
+where `∂bar_J (u 0)` vanishes, the derivative at `t = 0` of `∂bar_J (u t)` at `⟨i, x⟩`
 (`SymplecticGeometry.StableMap.sectionDeriv`) is Tau Ceti's linearized operator of `f`, applied
 to the variation `∂_t u t` at `t = 0` along `C i`, read as a section `ξ` of the pullback of `TM`
 along `f`:
@@ -78,18 +78,6 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   {u : ℝ → (Σ i, C i) → M}
 
-/-- The restriction of `u 0` to the component `C i` of a smooth family `u`, as a smooth map.
-It is a map `f` as in the theorems below, with `hf` given by `restrictZero_apply`. -/
-def IsSmoothFamily.restrictZero (hu : IsSmoothFamily I u) (i : ι) :
-    C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯ :=
-  ⟨fun y ↦ u 0 ⟨i, y⟩, (isSmoothFamily_iff.1 hu i).comp (contMDiff_const.prodMk contMDiff_id)⟩
-
-/-- The restriction of `u 0` to `C i`, at a point `y`, is `u 0 ⟨i, y⟩`. -/
-@[simp]
-theorem IsSmoothFamily.restrictZero_apply (hu : IsSmoothFamily I u) (i : ι) (y : C i) :
-    hu.restrictZero i y = u 0 ⟨i, y⟩ :=
-  (rfl)
-
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
 
 /-- **The derivative of `∂bar_J` at a zero is Tau Ceti's linearization.** Let `u` be a smooth
@@ -104,22 +92,20 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
     (hξ : ∀ y, ξ y = variation I u ⟨i, y⟩) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
       normalizedManifoldCauchyRiemannLinearization f J ξ x := by
-  obtain rfl : f = hu.restrictZero i := ContMDiffMap.ext hf
   set ψ := extChartAt 𝓘(ℝ, ℂ) x
   have hψ : Tendsto ψ.symm (𝓝 (ψ x)) (𝓝 x) := by
     simpa only [ψ, extChartAt_to_inv] using
       (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
   have hu2 := hu.contMDiffAt (n := 2) i (0, x)
-  -- Near `x`, the restriction stays in the chart of `M` at `u 0 ⟨i, x⟩`.
-  have hsrc : ∀ᶠ y in 𝓝 x, hu.restrictZero i y ∈ (chartAt H' (hu.restrictZero i x)).source :=
-    (hu.restrictZero i).contMDiff.continuous.continuousAt.preimage_mem_nhds
-      (chart_source_mem_nhds H' _)
+  -- Near `x`, `f` stays in the chart of `M` at `f x = u 0 ⟨i, x⟩`.
+  have hsrc : ∀ᶠ y in 𝓝 x, f y ∈ (chartAt H' (u 0 ⟨i, x⟩)).source :=
+    f.contMDiff.continuous.continuousAt.preimage_mem_nhds (hf x ▸ chart_source_mem_nhds H' _)
   -- Near `ψ x`, the library's direction is the coordinate reading of `ξ`, since the tangent
   -- trivialization at `u 0 ⟨i, x⟩` is the derivative of the chart there.
   have hdir : (fun w ↦ deriv (fun t ↦
         extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, ψ.symm w⟩)) 0) =ᶠ[𝓝 (ψ x)]
-      Manifold.sectionCoord ℝ (F := E') (V := TangentSpace I) (hu.restrictZero i) ξ
-        (hu.restrictZero i x) ∘ ψ.symm := by
+      Manifold.sectionCoord ℝ (F := E') (V := TangentSpace I) f ξ
+        (u 0 ⟨i, x⟩) ∘ ψ.symm := by
     filter_upwards [hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
       (f := fun t y ↦ u t ⟨i, y⟩) (hu2.of_le one_le_two) (mem_extChartAt_source _)),
       hψ.eventually hsrc] with w h1 h2
@@ -127,9 +113,10 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
     rw [← Manifold.curveVelocity_apply, ← variation_apply, ← hξ]
     -- The coordinate reading of `ξ` is its image under the trivialization at `u 0 ⟨i, x⟩`.
     have hc := DFunLike.congr_fun (TangentBundle.continuousLinearMapAt_trivializationAt (𝕜 := ℝ)
-      (I := I) (x₀ := hu.restrictZero i x) h2) (ξ (ψ.symm w))
+      (I := I) (x₀ := u 0 ⟨i, x⟩) h2) (ξ (ψ.symm w))
+    rw [Function.comp_apply, ← hf]
     exact ((Manifold.sectionCoord_apply (𝕜 := ℝ) (F := E') (V := TangentSpace I)
-      (hu.restrictZero i) ξ (hu.restrictZero i x) (ψ.symm w)).trans hc).symm
+      f ξ (u 0 ⟨i, x⟩) (ψ.symm w)).trans hc).symm
   have hj : (ContinuousLinearMap.lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
       Complex.I • ContinuousLinearMap.id ℝ ℂ := by
     ext v
@@ -137,10 +124,10 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
   rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J hu2 h0,
     normalizedManifoldCauchyRiemannLinearization_def, hdir.normalizedCauchyRiemannLinearization_eq,
     hj]
-  -- Both sides are the same coordinate linearization: `hu.restrictZero i` is `u 0 ⟨i, ·⟩` by
-  -- definition, and `normalizedManifoldCauchyRiemannLinearization_def` reads its value in the
-  -- fibre `(f *ᵖ TM) x`, which is `E'` by definition.
-  rfl
+  have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =
+      writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩ := by
+    rw [funext hf]
+  rw [hf x, hw]
 
 /-- **The vertical linearization at a zero is Tau Ceti's linearized operator.** Let `u` be a
 smooth family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` the
