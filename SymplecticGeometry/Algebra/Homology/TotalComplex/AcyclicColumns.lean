@@ -29,6 +29,15 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection of `K` onto its column
   `i₀`; `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
   from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
+* `HomologicalComplex₂.totalToExtendOfDToEqZero`: when `K.d (i₀ + 1) i₀ = 0`, the projection of
+  the total complex onto the column `i₀` placed `i₀` degrees higher, as a chain map, with no
+  condition on the other columns. On the term `(i₀, j)` it is `(-1) ^ (i₀ * j)` times the
+  identification of the extension with `(K.X i₀).X j`
+  (`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
+  (`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_of_ne`). The inverse of
+  `homologyIsoTotalOfAcyclicOfDToEqZero` is the map that it induces in homology, followed by
+  Mathlib's `HomologicalComplex.extendHomologyIso`
+  (`HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq`).
 * `HomologicalComplex₂.quasiIso_total_map_mkHomFromSingle`: dually, a quasi-isomorphism `φ`
   from `A` to the column `i₀` with `φ ≫ K.d i₀ k = 0` for all `k` defines a map to `K`
   (`HomologicalComplex.mkHomFromSingle`) which induces a quasi-isomorphism of total complexes.
@@ -139,6 +148,65 @@ lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
         (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).inv ≫
           homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom j := by
   simp [homologyIsoTotalOfAcyclicOfDToEqZero]
+
+/-- If `K.d (i₀ + 1) i₀ = 0`, the projection of the total complex of `K` onto its column `i₀`,
+placed `i₀` degrees higher: the map of total complexes induced by the projection of `K` onto the
+one-column double complex on `K.X i₀`, followed by the inverse of `extendIsoTotalOfIsZero` for that
+double complex and by the identification of its column with `K.X i₀`. On the term `(i₀, j)` it is
+`(-1) ^ (i₀ * j)` times the identification of the extension in degree `i₀ + j` with `(K.X i₀).X j`
+(`ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
+(`ιTotal_totalToExtendOfDToEqZero_f_of_ne`). -/
+noncomputable def totalToExtendOfDToEqZero :
+    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
+  total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+      simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ) ≫
+    (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
+      extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀)
+
+lemma totalToExtendOfDToEqZero_def :
+    K.totalToExtendOfDToEqZero i₀ h =
+      total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+          simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ) ≫
+        (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
+          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀) :=
+  (rfl)
+
+/-- On the term `(i₀, j)`, the projection `totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times
+the identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f (j n : ℕ) (hn : i₀ + j = n) :
+    K.ιTotal (down ℕ) i₀ j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) •
+        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).inv := by
+  subst hn
+  simp only [totalToExtendOfDToEqZero_def, comp_f, ιTotal_map_assoc, mkHomToSingle_f,
+    Category.id_comp, ιTotal_extendIsoTotalOfIsZero_inv_f_assoc]
+  rw [extendMap_f _ _ (i := j) (by simp [add_comm])]
+  simp
+
+/-- On a term `(i, j)` with `i ≠ i₀`, the projection `totalToExtendOfDToEqZero` vanishes. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n : ℕ) (hn : i + j = n) :
+    K.ιTotal (down ℕ) i j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n = 0 := by
+  simp [totalToExtendOfDToEqZero_def, (isZero_single_obj_X _ _ _ _ hi).eq_of_tgt
+    ((mkHomToSingle (𝟙 (K.X i₀)) _).f i) 0]
+
+/-- The inverse of `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the
+projection `totalToExtendOfDToEqZero`, followed by Mathlib's identification
+`HomologicalComplex.extendHomologyIso` of the homology of the extended column with that of
+`K.X i₀`. -/
+lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j : ℕ) :
+    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
+      homologyMap (K.totalToExtendOfDToEqZero i₀ h) (i₀ + j) ≫
+        ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).hom := by
+  rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_def, homologyMap_comp,
+    homologyMap_comp, Category.assoc, Category.assoc, extendHomologyIso_hom_naturality]
+  congr 1
+  rw [← Category.assoc]
+  congr 1
+  refine Iso.inv_ext ?_
+  rw [homologyIsoTotalOfIsZero_hom, Category.assoc, ← homologyMap_comp_assoc, Iso.hom_inv_id,
+    homologyMap_id, Category.id_comp, Iso.inv_hom_id]
 
 end ToSingle
 
