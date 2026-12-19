@@ -183,13 +183,10 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul [IsManifold I 2 M]
       (contMDiffAt_flowOf_param (n := 1) le_rfl hv1 hu).continuousAt.comp
         (f := fun s : ι → ℝ ↦ (s, u, x)) (by fun_prop)
     exact (hc.fderiv_extChartAt_comp_apply hs w).symm
-  have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source := by
-    rw [← hV0]
-    have hc : Tendsto (fun u : ℝ ↦ ((0 : ι → ℝ), u, x)) (𝓝 t) (𝓝 (0, t, x)) :=
-      (continuous_const.prodMk (continuous_id.prodMk continuous_const)).tendsto' _ _ rfl
-    exact (hc.eventually (eventually_mem_flowDomain_param hv1 hP0)).and
-      ((isMIntegralCurveAt_flowOf (hv1.apply_param 0) hP0).continuousAt.preimage_mem_nhds
-        ((isOpen_extChartAt_source z).mem_nhds (by rwa [hV0])))
+  have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source :=
+    (Continuous.prodMk_left x).continuousAt.preimage_mem_nhds
+      ((isOpen_setOf_mem_flowDomain_and_flowOf_mem hX₀ (isOpen_extChartAt_source z)).mem_nhds
+        ⟨hP, hz⟩)
   refine (hw.congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [hnear] with u hu using hJ u hu.1 hu.2
   · rw [hJ t hP hz, map_zero, add_zero, add_apply, ContinuousLinearMap.comp_apply, hV0, add_comm]
