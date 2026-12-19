@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # A cone condition near a hyperbolic zero of a vector field
@@ -29,6 +31,10 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 
 ## Main results
 
+* `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
+  form is a Lyapunov bilinear form of `A`.
+* `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_apply_le`: the set `{ν₂ ≤ ν₁}`
+  lies in a cone around the range of `P`.
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn`: the cone condition.
 -/
 
@@ -39,6 +45,53 @@ open Set
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 namespace ContinuousLinearMap
+
+/-- Let `P` commute with `A`, and let `c ≥ 0` with `B₁ (P v) (A (P v)) ≤ -c * ‖P v‖ ^ 2` and
+`c * ‖(1 - P) v‖ ^ 2 ≤ B₂ ((1 - P) v) (A ((1 - P) v))` for every `v`. Then the form
+`B₂ ((1 - P) u) ((1 - P) v) - B₁ (P u) (P v)` satisfies the Lyapunov bound for `A` on the whole
+space with constant `c / 2`. -/
+theorem half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply {A P : E →L[ℝ] E}
+    {B₁ B₂ : E →L[ℝ] E →L[ℝ] ℝ} {c : ℝ} (hc : 0 ≤ c) (hAP : Commute A P)
+    (hB₁A : ∀ v, B₁ (P v) (A (P v)) ≤ -c * ‖P v‖ ^ 2)
+    (hB₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ B₂ ((1 - P) v) (A ((1 - P) v))) (v : E) :
+    c / 2 * ‖v‖ ^ 2 ≤
+      (B₂.bilinearComp (1 - P) (1 - P) - B₁.bilinearComp P P : E →L[ℝ] E →L[ℝ] ℝ) v (A v) := by
+  have hPA : P (A v) = A (P v) := by simpa using DFunLike.congr_fun hAP.eq.symm v
+  have hQA : (1 - P) (A v) = A ((1 - P) v) := by simp [hPA]
+  have hnorm : ‖v‖ ≤ ‖P v‖ + ‖(1 - P) v‖ :=
+    calc ‖v‖ = ‖P v + (1 - P) v‖ := by simp
+      _ ≤ ‖P v‖ + ‖(1 - P) v‖ := norm_add_le _ _
+  rw [sub_apply, sub_apply, bilinearComp_apply, bilinearComp_apply, hPA, hQA]
+  have h₁ := hB₁A v
+  have h₂ := hB₂A v
+  nlinarith [mul_le_mul hnorm hnorm (norm_nonneg v) (by positivity),
+    sq_nonneg (‖P v‖ - ‖(1 - P) v‖), mul_nonneg hc (sq_nonneg (‖P v‖ - ‖(1 - P) v‖))]
+
+/-- If `c * ‖(1 - P) z‖ ^ 2 ≤ B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)` with `c > 0`, then
+`‖z‖ ≤ (2 + ‖B₁‖ / c) * ‖P z‖`. So where `B₂` is coercive on the range of `1 - P`, the points
+with `B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)` lie in a cone around the range of `P`. -/
+theorem norm_le_two_add_div_mul_norm_apply_of_apply_le {P : E →L[ℝ] E}
+    {B₁ B₂ : E →L[ℝ] E →L[ℝ] ℝ} {c : ℝ} (hc : 0 < c) {z : E}
+    (hB₂c : c * ‖(1 - P) z‖ ^ 2 ≤ B₂ ((1 - P) z) ((1 - P) z))
+    (hz : B₂ ((1 - P) z) ((1 - P) z) ≤ B₁ (P z) (P z)) :
+    ‖z‖ ≤ (2 + ‖B₁‖ / c) * ‖P z‖ := by
+  have hle : B₁ (P z) (P z) ≤ ‖B₁‖ * ‖P z‖ ^ 2 := by
+    rw [sq, ← mul_assoc]
+    exact (le_abs_self _).trans (B₁.le_opNorm₂ _ _)
+  set K := ‖B₁‖ / c
+  have hK : 0 ≤ K := by positivity
+  have hcK : c * K = ‖B₁‖ := by simp only [K]; field_simp
+  have hq : ‖(1 - P) z‖ ^ 2 ≤ K * ‖P z‖ ^ 2 := by
+    refine le_of_mul_le_mul_left ?_ hc
+    nlinarith
+  have hq' : ‖(1 - P) z‖ ≤ (1 + K) * ‖P z‖ := by
+    by_contra h
+    replace h := not_le.1 h
+    nlinarith [mul_self_lt_mul_self (by positivity) h, sq_nonneg K,
+      mul_nonneg hK (sq_nonneg ‖P z‖)]
+  calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
+    _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
+    _ ≤ (2 + K) * ‖P z‖ := by linarith
 
 /-- **A cone condition near a hyperbolic zero.** Let `V` vanish at `0` with derivative `A`, let
 `P` be an idempotent operator commuting with `A`, and let `B₁`, `B₂` be symmetric continuous
@@ -62,85 +115,45 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
         (Icc a b) ∧
       (B₂ ((1 - P) (γ b)) ((1 - P) (γ b)) < B₁ (P (γ b)) (P (γ b)) →
         StrictAntiOn (fun s ↦ B₁ (P (γ s)) (P (γ s))) (Icc a b)) := by
-  set Q : E →L[ℝ] E := 1 - P with hQ
-  have hPP (v : E) : P (P v) = P v := by simpa using DFunLike.congr_fun hP.eq v
-  have hQP (v : E) : Q (P v) = 0 := by simp [hQ, hPP]
-  have hPA (v : E) : P (A v) = A (P v) := by simpa using DFunLike.congr_fun hAP.eq.symm v
-  have hQA (v : E) : Q (A v) = A (Q v) := by simp [hQ, hPA]
-  have hnorm (v : E) : ‖v‖ ≤ ‖P v‖ + ‖Q v‖ :=
-    calc ‖v‖ = ‖P v + Q v‖ := by simp [hQ]
-      _ ≤ ‖P v‖ + ‖Q v‖ := norm_add_le _ _
-  -- The form `B₂ (Q u) (Q v) - B₁ (P u) (P v)` is a Lyapunov bilinear form of `A`.
-  set B : E →L[ℝ] E →L[ℝ] ℝ := B₂.bilinearComp Q Q - B₁.bilinearComp P P with hBdef
-  have hB (u v : E) : B u v = B₂ (Q u) (Q v) - B₁ (P u) (P v) := by simp [hBdef]
-  have hBsymm (u v : E) : B u v = B v u := by rw [hB, hB, hB₁, hB₂]
-  have hBA (v : E) : c / 2 * ‖v‖ ^ 2 ≤ B v (A v) := by
-    rw [hB, hPA, hQA]
-    have h₁ := hB₁A v
-    have h₂ := hB₂A v
-    have h₃ := hnorm v
-    nlinarith [mul_le_mul h₃ h₃ (norm_nonneg v) (by positivity), sq_nonneg (‖P v‖ - ‖Q v‖)]
+  -- The form `B₂ ((1 - P) u) ((1 - P) v) - B₁ (P u) (P v)` is a Lyapunov bilinear form of `A`.
+  set B : E →L[ℝ] E →L[ℝ] ℝ := B₂.bilinearComp (1 - P) (1 - P) - B₁.bilinearComp P P with hBdef
+  have hB (u v : E) : B u v = B₂ ((1 - P) u) ((1 - P) v) - B₁ (P u) (P v) := by simp [hBdef]
+  have hBA := half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply hc.le hAP hB₁A hB₂A
   obtain ⟨δ₁, hδ₁, h₁⟩ :=
     exists_forall_half_mul_norm_sq_le_apply (half_pos hc) hBA (Commute.one_right A) hV0 hV 1
   obtain ⟨δ₂, hδ₂, h₂⟩ :=
     exists_forall_half_mul_norm_sq_le_apply (half_pos hc) hBA hAP hV0 hV (2 + ‖B₁‖ / c)
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun γ a b hγ hR h0 ↦ ?_⟩
   -- Item 1: the derivative of `B (γ s) (γ s)` is `2 * B (γ s) (V (γ s)) > 0`.
-  have hd (s : ℝ) (hs : s ∈ Icc a b) :
-      HasDerivAt (fun s ↦ B (γ s) (γ s)) (2 * B (γ s) (V (γ s))) s := by
-    simpa using (hasDerivAt_neg_apply_self_comp (B := -B) (fun u v ↦ by simp [hBsymm u v]) 1
-      (hγ s hs))
   have hmono : StrictMonoOn (fun s ↦ B (γ s) (γ s)) (Icc a b) := by
-    refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc a b)
-      (f' := fun s ↦ 2 * B (γ s) (V (γ s)))
-      (fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt) (fun s hs ↦ ?_) fun s hs ↦ ?_
-    · exact (hd s (interior_subset hs)).hasDerivWithinAt
-    · have hs' := interior_subset hs
-      have h := h₁ (γ s) ((hR s hs').trans_le (min_le_left _ _)) (by simp)
-      simp only [one_apply_eq_self] at h
-      have := mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos (norm_pos_iff.2 (h0 s hs')) 2)
-      nlinarith
+    refine .of_forall_hasDerivAt_pos (convex_Icc a b) fun s hs ↦ ⟨2 * B (γ s) (V (γ s)), ?_,
+      by simpa using (hasDerivAt_neg_apply_self_comp (B := -B)
+        (fun u v ↦ by rw [neg_apply, neg_apply, neg_apply, neg_apply, hB, hB, hB₁, hB₂]) 1
+        (hγ s hs))⟩
+    have h := h₁ (γ s) ((hR s hs).trans_le (min_le_left _ _)) (by simp)
+    simp only [one_apply_eq_self] at h
+    nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos (norm_pos_iff.2 (h0 s hs)) 2)]
   refine ⟨by simpa only [hB] using hmono, fun hb ↦ ?_⟩
-  -- Item 2: on the cone `B (γ s) (γ s) < 0`, the norm of `γ s` is controlled by `‖P (γ s)‖`.
+  -- Item 2: by item 1, `γ` stays in the cone `ν₂ < ν₁`, where `‖γ s‖` is controlled by
+  -- `‖P (γ s)‖`, and there the derivative `2 * B₁ (P (γ s)) (P (V (γ s)))` is negative.
   have hcone (s : ℝ) (hs : s ∈ Icc a b) : ‖γ s‖ ≤ (2 + ‖B₁‖ / c) * ‖P (γ s)‖ := by
-    have hbs : b ∈ Icc a b := ⟨hs.1.trans hs.2, le_rfl⟩
-    have hlt : B₂ (Q (γ s)) (Q (γ s)) < B₁ (P (γ s)) (P (γ s)) := by
-      have h : B (γ s) (γ s) ≤ B (γ b) (γ b) := hmono.monotoneOn hs hbs hs.2
-      rw [hB, hB] at h
-      linarith
-    have hle : B₁ (P (γ s)) (P (γ s)) ≤ ‖B₁‖ * ‖P (γ s)‖ ^ 2 := by
-      rw [sq, ← mul_assoc]
-      exact (le_abs_self _).trans (B₁.le_opNorm₂ _ _)
-    set K := ‖B₁‖ / c
-    have hK : 0 ≤ K := by positivity
-    have hcK : c * K = ‖B₁‖ := by simp only [K]; field_simp
-    have hq : ‖Q (γ s)‖ ^ 2 ≤ K * ‖P (γ s)‖ ^ 2 := by
-      have := hB₂c (γ s)
-      refine le_of_mul_le_mul_left ?_ hc
-      nlinarith
-    have hq' : ‖Q (γ s)‖ ≤ (1 + K) * ‖P (γ s)‖ := by
-      by_contra h
-      replace h := not_le.1 h
-      nlinarith [mul_self_lt_mul_self (by positivity) h, sq_nonneg K,
-        mul_nonneg hK (sq_nonneg ‖P (γ s)‖)]
-    linarith [hnorm (γ s)]
-  -- The derivative of `B₁ (P (γ s)) (P (γ s))` is `2 * B₁ (P (γ s)) (P (V (γ s))) < 0`.
-  have hd₁ (s : ℝ) (hs : s ∈ Icc a b) :
-      HasDerivAt (fun s ↦ B₁ (P (γ s)) (P (γ s))) (2 * B₁ (P (γ s)) (P (V (γ s)))) s := by
+    have h : B (γ s) (γ s) ≤ B (γ b) (γ b) :=
+      hmono.monotoneOn hs ⟨hs.1.trans hs.2, le_rfl⟩ hs.2
+    rw [hB, hB] at h
+    exact norm_le_two_add_div_mul_norm_apply_of_apply_le hc (hB₂c _) (by linarith)
+  refine .of_forall_hasDerivAt_neg (convex_Icc a b) fun s hs ↦
+    ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, by
     convert (hasDerivAt_neg_apply_self_comp hB₁ P (hγ s hs)).neg using 1
     · ext; simp
-    · ring
-  refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc a b)
-    (f' := fun s ↦ 2 * B₁ (P (γ s)) (P (V (γ s))))
-    (fun s hs ↦ (hd₁ s hs).continuousAt.continuousWithinAt) (fun s hs ↦ ?_) fun s hs ↦ ?_
-  · exact (hd₁ s (interior_subset hs)).hasDerivWithinAt
-  · have hs' := interior_subset hs
-    have h := h₂ (γ s) ((hR s hs').trans_le (min_le_right _ _)) (hcone s hs')
-    rw [hB, hQP, hQP, hPP, hPP, map_zero, zero_sub] at h
-    have hP0 : 0 < ‖P (γ s)‖ := by
-      refine (norm_nonneg _).lt_of_ne fun h' ↦ h0 s hs' (norm_eq_zero.1 ?_)
-      simpa [← h'] using hcone s hs'
-    nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos hP0 2)]
+    · ring⟩
+  have h := h₂ (γ s) ((hR s hs).trans_le (min_le_right _ _)) (hcone s hs)
+  rw [hB] at h
+  simp only [sub_apply, one_apply_eq_self, IsIdempotentElem.apply_apply hP, sub_self, map_zero,
+    zero_sub] at h
+  have hP0 : 0 < ‖P (γ s)‖ := by
+    refine (norm_nonneg _).lt_of_ne fun h' ↦ h0 s hs (norm_eq_zero.1 ?_)
+    simpa [← h'] using hcone s hs
+  nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos hP0 2)]
 
 end ContinuousLinearMap
 
