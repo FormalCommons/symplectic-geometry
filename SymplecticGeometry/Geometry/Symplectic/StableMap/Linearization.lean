@@ -114,16 +114,45 @@ For a family `u t` of maps from the normalization, jointly `C²` near `(0, x)` o
   `SymplecticGeometry.StableMap.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar`.
 * `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_of_eventuallyEq`: two such families that
   agree at `t = 0` near `x` on `C i`, and whose variations `∂_t u t ⟨i, y⟩` at `t = 0` agree
-  there, give the same derivative of `∂bar_J` at `z`.
+  there, give the same derivative of `∂bar_J` at `z`;
+  `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_smul_add_smul`: it is real-linear in that
+  variation, among families that agree at `t = 0` near `x`.
 
 At a zero of `∂bar_J`, this is the linearized operator `D_u` of McDuff and Salamon, Section 3.1,
 written in local coordinates; away from a zero it is the derivative of `∂bar_J` read in the
 chart at `u 0 z` (`SymplecticGeometry.StableMap.sectionDeriv_eq_deriv_self`).
 
+## The thickened operator and its vertical linearization
+
+The thickened Cauchy–Riemann operator is `(u, e) ↦ ∂bar_J u + η u e`, for a parameter `e` in a
+real normed space `E` and a perturbation term `η`
+(`SymplecticGeometry.StableMap.Perturbation`). This file does not see the thickening data, so `η`
+is abstract: for each map `u` and point `z`, a real-linear map `e ↦ η u z e` whose values are
+antilinear for `J (u z)`, which may depend on all of `u`, and which is differentiable along
+smooth families (`SymplecticGeometry.StableMap.IsSmoothFamily`). Its derivative along the smooth
+families through `(u₀, e₀)` is a real-linear function of the variation of `u`
+(`SymplecticGeometry.StableMap.variation`) and of `∂_t e t` at `t = 0`; since `η u z` is linear
+in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u z) conj`, on maps to
+`ℂ`, is an example.
+
+* `SymplecticGeometry.StableMap.linearization`: the vertical linearization along a family
+  `t ↦ (u t, e t)`, the derivative `sectionDeriv` of `t ↦ ∂bar_J (u t) + η (u t) (e t)`.
+  Restricting to families that take equal values at the two points of each node is left to the
+  domain on which regularity is asked;
+* `SymplecticGeometry.StableMap.linearization_eq_add`: along a smooth family it is the derivative
+  of `∂bar_J` plus that of `η`, by `sectionDeriv_add`, read in the chart at `u 0 z`, so that
+  no zero is needed;
+* `SymplecticGeometry.StableMap.linearization_eq_of_eq`: along smooth families it depends only on
+  `u 0`, `e 0`, the variation of `u` and `∂_t e t` at `t = 0`;
+  `SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`: it is real-linear in the last
+  two;
+* `SymplecticGeometry.StableMap.isComplexAntilinear_linearization`: at a zero of the thickened
+  operator its values are antilinear (`isComplexAntilinear_sectionDeriv`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.3.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.5.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Section 3.1 and Appendix A.3.
 -/
@@ -688,6 +717,90 @@ theorem sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization [I.Boundaryl
   rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu,
     normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization hhol]
 
+/-- **The derivative of `∂bar_J` is linear in the variation.** Let `u`, `u₁` and `u₂` be families
+of maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. If, for
+`y` near `x` in `C i`, the three agree at `t = 0` and the variation `∂_t u t ⟨i, y⟩` at `t = 0` is
+`a` times that of `u₁` plus `b` times that of `u₂`, then the derivative at `t = 0` of
+`∂bar_J (u t)` at `⟨i, x⟩` is `a` times that of `∂bar_J (u₁ t)` plus `b` times that of
+`∂bar_J (u₂ t)`. `∂bar_J (u 0)` need not vanish at `⟨i, x⟩`. -/
+theorem sectionDeriv_delbar_eq_smul_add_smul [I.Boundaryless]
+    (J : SmoothAlmostComplexStructure I M) {u₁ u₂ : ℝ → (Σ i, C i) → M} (a b : ℝ)
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x))
+    (hu₁ : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u₁ p.1 ⟨i, p.2⟩) (0, x))
+    (hu₂ : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u₂ p.1 ⟨i, p.2⟩) (0, x))
+    (heq : ∀ᶠ y in 𝓝 x, u₁ 0 ⟨i, y⟩ = u 0 ⟨i, y⟩ ∧ u₂ 0 ⟨i, y⟩ = u 0 ⟨i, y⟩ ∧
+      mfderiv 𝓘(ℝ) I (fun t ↦ u t ⟨i, y⟩) 0 (1 : ℝ) =
+        HAdd.hAdd (α := TangentSpace I (u 0 ⟨i, y⟩)) (β := TangentSpace I (u 0 ⟨i, y⟩))
+          (a • mfderiv 𝓘(ℝ) I (fun t ↦ u₁ t ⟨i, y⟩) 0 (1 : ℝ))
+          (b • mfderiv 𝓘(ℝ) I (fun t ↦ u₂ t ⟨i, y⟩) 0 (1 : ℝ))) :
+    sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace I (u 0 ⟨i, x⟩))
+        (β := TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace I (u 0 ⟨i, x⟩))
+        (a • sectionDeriv u₁ (fun t z ↦ delbar J (u₁ t) z) ⟨i, x⟩)
+        (b • sectionDeriv u₂ (fun t z ↦ delbar J (u₂ t) z) ⟨i, x⟩) := by
+  set ψ := extChartAt 𝓘(ℝ, ℂ) x
+  have hψ : Tendsto ψ.symm (𝓝 (ψ x)) (𝓝 x) := by
+    simpa only [ψ, extChartAt_to_inv] using
+      (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
+  -- The reading `w ↦ ∂_t (φ ∘ u' t ∘ ψ⁻¹) w` of the variation of a family `u'` jointly `C²` near
+  -- `(0, x)`, in the chart `φ` at `u' 0 ⟨i, x⟩`, is differentiable at `ψ x`.
+  have hdir {u' : ℝ → (Σ i, C i) → M}
+      (hu' : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u' p.1 ⟨i, p.2⟩) (0, x)) :
+      DifferentiableAt ℝ (fun w ↦ deriv (fun t ↦
+        extChartAt I (u' 0 ⟨i, x⟩) (u' t ⟨i, ψ.symm w⟩)) 0) (ψ x) :=
+    (contDiffAt_uncurry_extChartAt hu').differentiableAt_timeFDeriv.congr_of_eventuallyEq
+      (contDiffAt_uncurry_extChartAt hu' |>.of_le
+        one_le_two).deriv_parameterCurve_eventuallyEq_timeFDeriv
+  -- Near `ψ x`, that reading is the variation carried by the derivative of the chart at `u 0`.
+  have hread {u' : ℝ → (Σ i, C i) → M}
+      (hu' : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u' p.1 ⟨i, p.2⟩) (0, x))
+      (h0 : ∀ᶠ y in 𝓝 x, u' 0 ⟨i, y⟩ = u 0 ⟨i, y⟩) :
+      ∀ᶠ w in 𝓝 (ψ x), deriv (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u' t ⟨i, ψ.symm w⟩)) 0 =
+        mfderiv I 𝓘(ℝ, E') (extChartAt I (u 0 ⟨i, x⟩)) (u 0 ⟨i, ψ.symm w⟩)
+          (mfderiv 𝓘(ℝ) I (fun t ↦ u' t ⟨i, ψ.symm w⟩) 0 (1 : ℝ)) := by
+    have hs : u' 0 ⟨i, x⟩ ∈ (extChartAt I (u 0 ⟨i, x⟩)).source := by
+      rw [h0.self_of_nhds]
+      exact mem_extChartAt_source _
+    filter_upwards [hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
+      (f := fun t y ↦ u' t ⟨i, y⟩) (hu'.of_le one_le_two) hs), hψ.eventually h0] with w h1 h2
+    rw [h1, h2]
+  -- The reading of `u' 0` in charts agrees near `ψ x` with that of `u 0`.
+  have hW {u' : ℝ → (Σ i, C i) → M} (h0 : ∀ᶠ y in 𝓝 x, u' 0 ⟨i, y⟩ = u 0 ⟨i, y⟩) :
+      (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u' 0 ⟨i, y⟩)
+        =ᶠ[𝓝 (ψ x)] writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩ := by
+    filter_upwards [hψ.eventually h0] with w hw
+    simp only [writtenInExtChartAt, Function.comp_apply, h0.self_of_nhds]
+    exact congrArg (extChartAt I (u 0 ⟨i, x⟩)) hw
+  have h₁ := heq.mono fun _ h ↦ h.1
+  have h₂ := heq.mono fun _ h ↦ h.2.1
+  have hd₁ := hdir hu₁
+  have hd₂ := hdir hu₂
+  rw [h₁.self_of_nhds] at hd₁
+  rw [h₂.self_of_nhds] at hd₂
+  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu,
+    sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu₁,
+    sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu₂, h₁.self_of_nhds, h₂.self_of_nhds,
+    (hW h₁).normalizedCauchyRiemannDeriv_eq_of_map, (hW h₂).normalizedCauchyRiemannDeriv_eq_of_map]
+  -- The direction of `u` is `a` times that of `u₁` plus `b` times that of `u₂` near `ψ x`.
+  have hξ : (fun w ↦ deriv (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, ψ.symm w⟩)) 0)
+      =ᶠ[𝓝 (ψ x)] a • (fun w ↦ deriv (fun t ↦
+          extChartAt I (u 0 ⟨i, x⟩) (u₁ t ⟨i, ψ.symm w⟩)) 0) +
+        b • fun w ↦ deriv (fun t ↦ extChartAt I (u 0 ⟨i, x⟩) (u₂ t ⟨i, ψ.symm w⟩)) 0 := by
+    filter_upwards [hread hu (.of_forall fun _ ↦ rfl), hread hu₁ h₁, hread hu₂ h₂,
+      hψ.eventually heq] with w h h1 h2 h3
+    rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, h, h1, h2, h3.2.2]
+    -- The chart derivative is a map between tangent spaces that are `E'` by definition.
+    have key (L : E' →L[ℝ] E') (X Y : E') : L (a • X + b • Y) = a • L X + b • L Y := by
+      rw [map_add, map_smul, map_smul]
+    exact key _ _ _
+  rw [hξ.normalizedCauchyRiemannDeriv_eq, normalizedCauchyRiemannDeriv_add _ _ _ _ _ _
+    (hd₁.const_smul a) (hd₂.const_smul b), normalizedCauchyRiemannDeriv_smul,
+    normalizedCauchyRiemannDeriv_smul]
+  -- The two sides differ only in the name `ψ` of the chart and in the tangent spaces at
+  -- `u₁ 0 ⟨i, x⟩` and `u 0 ⟨i, x⟩` in which the sum is taken, which are `E'` by definition.
+  rfl
+
+
 /-- **The derivative of `∂bar_J` depends only on the variation.** Let `u` and `u'` be families of
 maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. If, for
 `y` near `x` in `C i`, they agree at `t = 0` and their variations `∂_t u t ⟨i, y⟩` and
@@ -702,32 +815,305 @@ theorem sectionDeriv_delbar_eq_of_eventuallyEq [I.Boundaryless]
         mfderiv 𝓘(ℝ) I (fun t ↦ u' t ⟨i, y⟩) 0 (1 : ℝ)) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
       sectionDeriv u' (fun t z ↦ delbar J (u' t) z) ⟨i, x⟩ := by
-  have hx0 : u 0 ⟨i, x⟩ = u' 0 ⟨i, x⟩ := heq.self_of_nhds.1
-  have hψ : Tendsto (extChartAt 𝓘(ℝ, ℂ) x).symm (𝓝 (extChartAt 𝓘(ℝ, ℂ) x x)) (𝓝 x) := by
-    simpa only [extChartAt_to_inv] using
-      (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
-  have hw : (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩)
-      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, ℂ) x x)] writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u' 0 ⟨i, y⟩ := by
-    filter_upwards [hψ.eventually heq] with w hw
-    simp only [writtenInExtChartAt, Function.comp_apply, hw.1, hx0]
-  have hξ : (fun w ↦ deriv (fun t ↦
-        extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩)) 0)
-      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, ℂ) x x)] fun w ↦ deriv (fun t ↦
-        extChartAt I (u' 0 ⟨i, x⟩) (u' t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩)) 0 := by
-    filter_upwards [hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
-        (f := fun t y ↦ u t ⟨i, y⟩) (hu.of_le one_le_two) (mem_extChartAt_source _)),
-      hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
-        (f := fun t y ↦ u' t ⟨i, y⟩) (hu'.of_le one_le_two) (mem_extChartAt_source _)),
-      hψ.eventually heq] with w h1 h2 h3
-    rw [h1, h2, h3.2, ← hx0, h3.1]
-  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu,
-    sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu', hξ.normalizedCauchyRiemannDeriv_eq]
-  ext v
-  simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
-    cauchyRiemannLinearization_apply, hw.fderiv_eq, hw.self_of_nhds]
-  rw [hx0]
+  -- This is the case `a = 1`, `b = 0` of `sectionDeriv_delbar_eq_smul_add_smul`. The sums there
+  -- are taken in the tangent spaces at `u 0` and `u' 0`, which are `E'` by definition, so
+  -- `add_zero` is applied by `exact` rather than by `rw`.
+  have h := sectionDeriv_delbar_eq_smul_add_smul J 1 0 hu' hu hu
+    (heq.mono fun _ h ↦ ⟨h.1, h.1, by rw [one_smul, zero_smul, h.2]; exact (add_zero _).symm⟩)
+  rw [h, one_smul, zero_smul]
+  exact (add_zero _).symm
 
 end DelbarDeriv
+
+section Thickened
+
+open Filter
+open scoped Topology
+
+variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M] [ChartedSpace H' M]
+  {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+variable (I) in
+/-- A family `t ↦ u t` of maps from the normalization `Σ i, C i` to `M` is **smooth** when it is
+jointly smooth on each component: `(t, y) ↦ u t ⟨i, y⟩` is smooth on `ℝ × C i` for every `i`. -/
+def IsSmoothFamily (u : ℝ → (Σ i, C i) → M) : Prop :=
+  ∀ i, ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I ∞ fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩
+
+/-- The constant family at a map that is smooth on each component is smooth. -/
+theorem isSmoothFamily_const {u₀ : (Σ i, C i) → M}
+    (h : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) :
+    IsSmoothFamily I fun _ : ℝ ↦ u₀ :=
+  fun i ↦ (h i).comp contMDiff_snd
+
+/-- A smooth family is jointly `Cⁿ` on each component `C i`, at every point of `ℝ × C i`. -/
+theorem IsSmoothFamily.contMDiffAt {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
+    {n : ℕ∞} (i : ι) (p : ℝ × C i) :
+    ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I n (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) p :=
+  (hu i p).of_le (WithTop.coe_le_coe.2 le_top)
+
+/-- Along a smooth family, the value at each point of the normalization is continuous in `t`. -/
+theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
+    (z : Σ i, C i) : Continuous fun t ↦ u t z :=
+  (hu z.1).continuous.comp (continuous_id.prodMk continuous_const)
+
+variable (I) in
+/-- The **variation** `∂_t u t z` at `t = 0` of a family of maps from the normalization: the
+derivative of `t ↦ u t z` at `0` on the unit vector, a tangent vector of `M` at `u 0 z`. -/
+def variation (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) : TangentSpace I (u 0 z) :=
+  mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ)
+
+omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
+/-- The definition of the variation of a family of maps. -/
+theorem variation_def (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
+    variation I u z = mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ) :=
+  (rfl)
+
+variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
+
+variable (J : SmoothAlmostComplexStructure I M) (C E) in
+/-- A **perturbation term** of the Cauchy–Riemann equation on the normalization `Σ i, C i`, with
+parameters in the real normed space `E`: for each map `u : (Σ i, C i) → M` and point `z`, a map
+`η u z`, real-linear in the parameter `e : E`, whose values `η u z e : T_z C →L[ℝ] T_{u z} M` are
+complex antilinear for `J (u z)`. It may depend on all of `u`. Along smooth families
+`t ↦ (u t, e t)` it is differentiable: in the extended chart of `M` at `u 0 z`, the reading of
+`t ↦ η (u t) z (e t)` is differentiable at `0`, and for each map `u₀`, parameter `e₀` and point
+`z` there is a real-linear map `L` such that the derivative (`sectionDeriv`) of
+`t ↦ η (u t) z (e t)` is `L (ξ, ė)` along every smooth family with `u 0 = u₀` and `e 0 = e₀`, for
+the variation `ξ = ∂_t u t` and `ė = ∂_t e t` at `t = 0`. Since `η u z` is linear in `e` and may
+depend on `u`, `L` depends on `e₀` as well as on `u₀`. -/
+@[ext]
+structure Perturbation where
+  /-- The perturbation term `η u z e` at the map `u`, the point `z` and the parameter `e`. -/
+  toFun (u : (Σ i, C i) → M) (z : Σ i, C i) :
+    E →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z)
+  /-- The values of the perturbation term are complex antilinear for `J (u z)`. -/
+  isComplexAntilinear (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt (u z)).toLinearMap (toFun u z e).toLinearMap
+  /-- Along a smooth family, the chart reading of the perturbation term is differentiable. -/
+  differentiableAt_sectionInChart (u : ℝ → (Σ i, C i) → M) (e : ℝ → E) (z : Σ i, C i) :
+    IsSmoothFamily I u → ContDiff ℝ ∞ e →
+      DifferentiableAt ℝ (sectionInChart (u 0 z) u (fun t w ↦ toFun (u t) w (e t)) z) 0
+  /-- Along the smooth families through `(u₀, e₀)`, the derivative of the perturbation term at
+  `z` is a real-linear function of the variation of the map and of `∂_t e t` at `t = 0`. -/
+  exists_linearMap_sectionDeriv_eq (u₀ : (Σ i, C i) → M) (e₀ : E) (z : Σ i, C i) :
+    ∃ L : ((∀ w, TangentSpace I (u₀ w)) × E) →ₗ[ℝ]
+        TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
+      ∀ (u : ℝ → (Σ i, C i) → M) (e : ℝ → E), IsSmoothFamily I u → ContDiff ℝ ∞ e →
+        u 0 = u₀ → e 0 = e₀ →
+          sectionDeriv u (fun t w ↦ toFun (u t) w (e t)) z = L (variation I u, deriv e 0)
+
+namespace Perturbation
+
+variable {J : SmoothAlmostComplexStructure I M}
+
+/-- The zero perturbation term. -/
+instance : Zero (Perturbation C E J) where
+  zero :=
+    { toFun := fun _ _ ↦ 0
+      isComplexAntilinear := fun _ _ _ ↦ by
+        rw [zero_apply, ContinuousLinearMap.toLinearMap_zero]
+        exact isComplexAntilinear_zero
+      differentiableAt_sectionInChart := fun u e z _ _ ↦
+        (differentiableAt_const (0 : ℂ →L[ℝ] E')).congr_of_eventuallyEq
+          (.of_forall fun t ↦ by
+            rw [sectionInChart_def, zero_apply]
+            exact ContinuousLinearMap.comp_zero _)
+      exists_linearMap_sectionDeriv_eq := fun _ _ z ↦ ⟨0, fun u e hu _ _ _ ↦ by
+        simp only [zero_apply, LinearMap.zero_apply]
+        exact sectionDeriv_zero (hu.continuous z).continuousAt⟩ }
+
+/-- The zero perturbation term vanishes. -/
+@[simp]
+theorem toFun_zero (u : (Σ i, C i) → M) (z : Σ i, C i) :
+    (0 : Perturbation C E J).toFun u z = 0 :=
+  (rfl)
+
+/-- **The derivative of a perturbation term depends only on the first-order data.** Along two
+smooth families `t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the
+same variation of the map at every point and the same `∂_t e t` at `t = 0`, the derivatives of
+`t ↦ η (u t) z (e t)` and `t ↦ η (u' t) z (e' t)` agree. -/
+theorem sectionDeriv_eq_of_eq (η : Perturbation C E J) {u u' : ℝ → (Σ i, C i) → M}
+    {e e' : ℝ → E} (hu : IsSmoothFamily I u) (hu' : IsSmoothFamily I u') (he : ContDiff ℝ ∞ e)
+    (he' : ContDiff ℝ ∞ e') (h0 : u 0 = u' 0) (he0 : e 0 = e' 0)
+    (hξ : ∀ z, variation I u z = variation I u' z) (hė : deriv e 0 = deriv e' 0)
+    (z : Σ i, C i) :
+    sectionDeriv u (fun t w ↦ η.toFun (u t) w (e t)) z =
+      sectionDeriv u' (fun t w ↦ η.toFun (u' t) w (e' t)) z := by
+  obtain ⟨L, hL⟩ := η.exists_linearMap_sectionDeriv_eq (u 0) (e 0) z
+  have hv : variation I u = variation I u' := funext hξ
+  rw [hL u e hu he rfl rfl, hL u' e' hu' he' h0.symm he0.symm, hv, hė]
+
+/-- A perturbation term that depends on the map and on the parameter: on maps to `ℂ`, with its
+standard complex structure, and parameters `e : ℝ`, the term `η u z e = e Re (u z) conj`. Its
+derivative along a smooth family is `(Re (u 0 z) ė + e 0 Re (ξ z)) conj`, which depends on `e 0`
+as well as on `u 0`. -/
+example : ∃ η : Perturbation C ℝ (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ),
+    ∀ u z e, η.toFun u z e = (e * (u z).re) • (Complex.conjCLE : ℂ →L[ℝ] ℂ) := by
+  -- The reading of `t ↦ η (u t) z (e t)` in the chart of `ℂ`, which is the identity.
+  have hread (u : ℝ → (Σ i, C i) → ℂ) (e : ℝ → ℝ) (z : Σ i, C i) :
+      sectionInChart (I := 𝓘(ℝ, ℂ)) (u 0 z) u (fun t w ↦
+        (ContinuousLinearMap.id ℝ ℝ).smulRight ((u t w).re • (Complex.conjCLE : ℂ →L[ℝ] ℂ))
+          (e t)) z =
+        fun t ↦ (e t * (u t z).re) • (Complex.conjCLE : ℂ →L[ℝ] ℂ) := by
+    funext t
+    ext v
+    refine (sectionInChart_apply _ _ _ _ _ v).trans ?_
+    rw [extChartAt_model_space_eq_id, PartialEquiv.refl_coe, mfderiv_id, mul_smul]
+    rfl
+  have hderiv (u : ℝ → (Σ i, C i) → ℂ) (e : ℝ → ℝ) (z : Σ i, C i) (hu : IsSmoothFamily 𝓘(ℝ, ℂ) u)
+      (he : ContDiff ℝ ∞ e) :
+      HasDerivAt (fun t ↦ (e t * (u t z).re) • (Complex.conjCLE : ℂ →L[ℝ] ℂ))
+        (((u 0 z).re * deriv e 0 + e 0 * (variation 𝓘(ℝ, ℂ) u z).re) •
+          (Complex.conjCLE : ℂ →L[ℝ] ℂ)) 0 := by
+    have huz : ContDiff ℝ ∞ fun t ↦ u t z :=
+      contMDiff_iff_contDiff.1 ((hu z.1).comp (contMDiff_id.prodMk contMDiff_const))
+    have h1 := (huz.differentiable (by simp) 0).hasDerivAt
+    have h2 := Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1
+    have h3 := ((he.differentiable (by simp) 0).hasDerivAt.mul h2).smul_const
+      (Complex.conjCLE : ℂ →L[ℝ] ℂ)
+    -- The model-space tangent identifications are the identity by definition.
+    have hvar : variation 𝓘(ℝ, ℂ) u z = deriv (fun t ↦ u t z) 0 :=
+      (h1.hasFDerivAt.mfderiv_apply (1 : ℝ)).trans (one_smul ℝ _)
+    rw [hvar]
+    simpa [add_comm, mul_comm] using h3
+  have hanti (a e : ℝ) (v : ℂ) :
+      (ContinuousLinearMap.id ℝ ℝ).smulRight (a • (Complex.conjCLE : ℂ →L[ℝ] ℂ)) e
+          (Complex.I • v) =
+        -(Complex.I • (ContinuousLinearMap.id ℝ ℝ).smulRight
+          (a • (Complex.conjCLE : ℂ →L[ℝ] ℂ)) e v) := by
+    simp [Complex.real_smul]
+    ring
+  refine ⟨{
+    toFun := fun u w ↦
+      (ContinuousLinearMap.id ℝ ℝ).smulRight ((u w).re • (Complex.conjCLE : ℂ →L[ℝ] ℂ))
+    -- Both almost complex structures are multiplication by `i`.
+    isComplexAntilinear := fun u z e ↦ isComplexAntilinear_of_apply fun v ↦ by
+      simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+        ContinuousLinearMap.coe_coe]
+      exact
+        (congrArg _ (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace z.2 v)).trans
+          ((hanti _ e v).trans (congrArg Neg.neg
+            (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (u z) _).symm))
+    differentiableAt_sectionInChart := fun u e z hu he ↦
+      (congrArg (DifferentiableAt ℝ · 0) (hread u e z)).mpr (hderiv u e z hu he).differentiableAt
+    exists_linearMap_sectionDeriv_eq := fun u₀ e₀ z ↦ ⟨
+      LinearMap.smulRight ((u₀ z).re • LinearMap.snd ℝ (∀ w, TangentSpace 𝓘(ℝ, ℂ) (u₀ w)) ℝ +
+        e₀ • (Complex.reLm ∘ₗ LinearMap.proj z ∘ₗ LinearMap.fst ℝ _ ℝ))
+        (Complex.conjCLE : ℂ →L[ℝ] ℂ),
+      fun u e hu he h0 he0 ↦ by
+        subst h0 he0
+        exact (sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt).trans
+          ((congrArg (deriv · 0) (hread u e z)).trans (hderiv u e z hu he).deriv)⟩ },
+    fun u z e ↦ (mul_smul e (u z).re _).symm⟩
+
+end Perturbation
+
+variable {J : SmoothAlmostComplexStructure I M}
+
+/-- The **vertical linearization** of the thickened Cauchy–Riemann operator
+`(u, e) ↦ ∂bar_J u + η u e` along a family `t ↦ (u t, e t)`, at the point `z` of the
+normalization: the derivative at `t = 0` (`sectionDeriv`) of the family of sections
+`t ↦ ∂bar_J (u t) (z) + η (u t) z (e t)`, a map `T_z C →L[ℝ] T_{u 0 z} M`. Along a smooth family
+it depends only on `u 0`, `e 0`, the variation `∂_t u t` and `∂_t e t` at `t = 0`
+(`linearization_eq_of_eq`), linearly in the last two (`linearization_eq_smul_add_smul`); at a
+zero of the thickened operator its values are antilinear (`isComplexAntilinear_linearization`). -/
+def linearization (η : Perturbation C E J) (u : ℝ → (Σ i, C i) → M) (e : ℝ → E)
+    (z : Σ i, C i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z) :=
+  sectionDeriv u (fun t w ↦ delbar J (u t) w + η.toFun (u t) w (e t)) z
+
+/-- The definition of the vertical linearization. -/
+theorem linearization_def (η : Perturbation C E J) (u : ℝ → (Σ i, C i) → M) (e : ℝ → E)
+    (z : Σ i, C i) :
+    linearization η u e z = sectionDeriv u (fun t w ↦ delbar J (u t) w + η.toFun (u t) w (e t)) z :=
+  (rfl)
+
+variable {u u' u₁ u₂ : ℝ → (Σ i, C i) → M} {e e' e₁ e₂ : ℝ → E}
+
+/-- Along a smooth family, the vertical linearization is the derivative of `∂bar_J` plus that of
+the perturbation term. No zero of `∂bar_J` or of the thickened operator is needed. -/
+theorem linearization_eq_add [I.Boundaryless] (η : Perturbation C E J) (hu : IsSmoothFamily I u)
+    (he : ContDiff ℝ ∞ e) (z : Σ i, C i) :
+    linearization η u e z = sectionDeriv u (fun t w ↦ delbar J (u t) w) z +
+      sectionDeriv u (fun t w ↦ η.toFun (u t) w (e t)) z := by
+  obtain ⟨i, x⟩ := z
+  rw [linearization_def, sectionDeriv_add (s := fun t w ↦ delbar J (u t) w)
+    (s' := fun t w ↦ η.toFun (u t) w (e t)) (hu.continuous _).continuousAt
+    (differentiableAt_sectionInChart_delbar J (hu.contMDiffAt i (0, x)))
+    (η.differentiableAt_sectionInChart u e _ hu he)]
+
+/-- **The vertical linearization depends only on the first-order data.** Two smooth families
+`t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the same variation
+`∂_t u t` at `t = 0` at every point of the normalization, and the same `∂_t e t` at `t = 0`, have
+the same vertical linearization. This holds at every point, not only at a zero of the thickened
+operator. -/
+theorem linearization_eq_of_eq [I.Boundaryless] (η : Perturbation C E J)
+    (hu : IsSmoothFamily I u) (hu' : IsSmoothFamily I u') (he : ContDiff ℝ ∞ e)
+    (he' : ContDiff ℝ ∞ e') (h0 : u 0 = u' 0) (he0 : e 0 = e' 0)
+    (hξ : ∀ z, variation I u z = variation I u' z) (hė : deriv e 0 = deriv e' 0) (z : Σ i, C i) :
+    linearization η u e z = linearization η u' e' z := by
+  rw [linearization_eq_add η hu he, linearization_eq_add η hu' he']
+  obtain ⟨i, x⟩ := z
+  congr 1
+  · exact sectionDeriv_delbar_eq_of_eventuallyEq J (hu.contMDiffAt i (0, x))
+      (hu'.contMDiffAt i (0, x)) (.of_forall fun y ↦ ⟨congrFun h0 _, hξ _⟩)
+  · exact η.sectionDeriv_eq_of_eq hu hu' he he' h0 he0 hξ hė _
+
+/-- **The vertical linearization is linear in the variation.** Let `t ↦ (u t, e t)`,
+`t ↦ (u₁ t, e₁ t)` and `t ↦ (u₂ t, e₂ t)` be smooth families with `u₁ 0 = u 0 = u₂ 0` and
+`e₁ 0 = e 0 = e₂ 0`, such that the variation of `u` is `a` times that of `u₁` plus `b` times that
+of `u₂` at every point, and `∂_t e t = a ∂_t e₁ t + b ∂_t e₂ t` at `t = 0`. Then the vertical
+linearization along the first is `a` times that along the second plus `b` times that along the
+third. -/
+theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J) (a b : ℝ)
+    (hu : IsSmoothFamily I u) (hu₁ : IsSmoothFamily I u₁) (hu₂ : IsSmoothFamily I u₂)
+    (he : ContDiff ℝ ∞ e) (he₁ : ContDiff ℝ ∞ e₁) (he₂ : ContDiff ℝ ∞ e₂) (h₁ : u₁ 0 = u 0)
+    (h₂ : u₂ 0 = u 0) (he₁0 : e₁ 0 = e 0) (he₂0 : e₂ 0 = e 0)
+    (hξ : ∀ z, variation I u z = HAdd.hAdd (α := TangentSpace I (u 0 z))
+      (β := TangentSpace I (u 0 z)) (a • variation I u₁ z) (b • variation I u₂ z))
+    (hė : deriv e 0 = a • deriv e₁ 0 + b • deriv e₂ 0) (z : Σ i, C i) :
+    linearization η u e z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (a • linearization η u₁ e₁ z) (b • linearization η u₂ e₂ z) := by
+  obtain ⟨i, x⟩ := z
+  obtain ⟨L, hL⟩ := η.exists_linearMap_sectionDeriv_eq (u 0) (e 0) ⟨i, x⟩
+  rw [linearization_eq_add η hu he, linearization_eq_add η hu₁ he₁,
+    linearization_eq_add η hu₂ he₂, hL u e hu he rfl rfl, hL u₁ e₁ hu₁ he₁ h₁ he₁0,
+    hL u₂ e₂ hu₂ he₂ h₂ he₂0]
+  have hd := sectionDeriv_delbar_eq_smul_add_smul J a b (hu.contMDiffAt i (0, x))
+    (hu₁.contMDiffAt i (0, x)) (hu₂.contMDiffAt i (0, x))
+    (.of_forall fun y ↦ ⟨congrFun h₁ _, congrFun h₂ _, hξ _⟩)
+  have hp : ((variation I u, deriv e 0) : (∀ w, TangentSpace I (u 0 w)) × E) =
+      a • ((variation I u₁, deriv e₁ 0) : (∀ w, TangentSpace I (u 0 w)) × E) +
+        b • ((variation I u₂, deriv e₂ 0) : (∀ w, TangentSpace I (u 0 w)) × E) :=
+    Prod.ext (funext hξ) hė
+  -- All the maps below are maps `ℂ →L[ℝ] E'` by definition of the tangent spaces.
+  have key (D₁ D₂ N₁ N₂ : TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace I (u 0 ⟨i, x⟩)) :
+      (a • D₁ + b • D₂) + (a • N₁ + b • N₂) = a • (D₁ + N₁) + b • (D₂ + N₂) := by
+    module
+  rw [hd, hp, map_add, map_smul, map_smul]
+  exact key _ _ _ _
+
+/-- **The vertical linearization at a zero is antilinear.** If the thickened operator
+`∂bar_J (u 0) + η (u 0) (e 0)` vanishes at `z`, and `t ↦ u t z` is continuous at `0`, the
+vertical linearization at `z` is complex antilinear from the complex structure of the component
+of `z` to `J (u 0 z)`. -/
+theorem isComplexAntilinear_linearization (η : Perturbation C E J) {z : Σ i, C i}
+    (hu : ContinuousAt (fun t ↦ u t z) 0) (h0 : delbar J (u 0) z + η.toFun (u 0) z (e 0) = 0) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt (u 0 z)).toLinearMap (linearization η u e z).toLinearMap :=
+  isComplexAntilinear_sectionDeriv J hu h0 (.of_forall fun t ↦ by
+    rw [ContinuousLinearMap.toLinearMap_add]
+    exact (isComplexAntilinear_delbar J (u t) z).add (η.isComplexAntilinear (u t) z (e t)))
+
+end Thickened
 
 end StableMap
 
