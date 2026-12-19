@@ -73,9 +73,17 @@ The cone `circleChains` has the equivariant chains `C^{S¹}_{j-1}` in cochain de
 cochain degree `d + m_B - n`, where Tau Ceti's partial complex has the singular chains `C_n`.
 Before `Γ_B`-invariants are taken, the cohomology in degree `q` is thus the equivariant homology
 `H^{S¹}_{d + m_B - q - 1}` of the deformation pair. The complexes are zero above degree
-`d + m_B + 1`, one degree higher than Tau Ceti's. So the totals are truncated at
-`N = d + m_B + 1` rather than at Tau Ceti's `d + m_B`: restricting the partial complexes to the
-cochain degrees `≤ N` then loses nothing.
+`d + m_B + 1`, one degree higher than Tau Ceti's
+(`SymplecticGeometry.CircleEquivariantAtlas.isZero_partialVirtualComplex_obj_X`). So the totals
+are truncated at `N = d + m_B + 1` rather than at Tau Ceti's `d + m_B`: restricting the partial
+complexes to the cochain degrees `≤ N` then loses nothing. The instance
+`isStrictlyLE_partialVirtualComplex_obj`, as Tau Ceti's
+`isStrictlySupported_invariantChainsFunctor_obj`, says that they are `IsStrictlyLE N`, so that
+their projections `HomologicalComplex.πStupidTrunc` are isomorphisms. It comes through
+Mathlib's `CochainComplex.isStrictlyLE_shift` from the instances
+`circleChains.isStrictlyLE_chainsFunctor_obj`, `circleChains.isStrictlyLE_bifunctor_obj` and
+`circleChains.isStrictlyLE_invariantFunctor_obj`, which say that the complexes before the shift are
+`IsStrictlyLE 1`.
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic`: the definitions and proofs of
@@ -138,6 +146,16 @@ lemma invariantFunctor_map {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q)
     (invariantFunctor C L).map τ =
       lim.map (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C)) :=
   (rfl)
+
+/-- The complex of invariant equivariant chains is zero in the cochain degrees `n ≥ 2`, as the cone
+`circleChains.bifunctor` is (`circleChains.isStrictlyLE_bifunctor_obj`): evaluation in a degree
+preserves limits, and a limit of zero objects is zero. -/
+instance isStrictlyLE_invariantFunctor_obj (P : SingleObj G ⥤ CirclePair.{u}) :
+    CochainComplex.IsStrictlyLE ((invariantFunctor C L).obj P) 1 := by
+  rw [CochainComplex.isStrictlyLE_iff]
+  intro n hn
+  exact (isLimitOfPreserves (HomologicalComplex.eval C _ n) (limit.isLimit _)).isZero_pt
+    (Functor.isZero _ fun _ ↦ CochainComplex.isZero_of_isStrictlyLE ((bifunctor C).obj _) 1 n)
 
 end circleChains
 
@@ -665,6 +683,32 @@ theorem partialVirtualComplex_map
         (MulAction.smul_preimage_orbitRel_mk _) I hJB
         (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
   (rfl)
+
+/-- The equivariant partial virtual complexes are concentrated in the cochain degrees
+`≤ d + m_B + 1`, `m_B = dim E_B`: the complex of invariant equivariant chains is concentrated in
+the cochain degrees `≤ 1` (`circleChains.isStrictlyLE_invariantFunctor_obj`), and the shift by
+`-(d + m_B)` moves these to the degrees `≤ d + m_B + 1`. So the projection
+`HomologicalComplex.πStupidTrunc` onto the extension of their restriction to chain degrees, through
+which `virtualComplexTopι` reads `R_BB`, is an isomorphism (Mathlib's instance for strictly
+supported complexes). -/
+instance isStrictlyLE_partialVirtualComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    CochainComplex.IsStrictlyLE ((𝒮.partialVirtualComplex I hJB k).obj K)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  CochainComplex.isStrictlyLE_shift _ 1 _ _ (by lia)
+
+/-- **The equivariant partial virtual complexes vanish above degree `d + m_B + 1`**,
+`m_B = dim E_B` (`isStrictlyLE_partialVirtualComplex_obj`). -/
+theorem isZero_partialVirtualComplex_obj_X
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) {q : ℤ}
+    (hq : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1 < q) :
+    IsZero (((𝒮.partialVirtualComplex I hJB k).obj K).X q) :=
+  CochainComplex.isZero_of_isStrictlyLE _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) q
+
+example (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsIso (((𝒮.partialVirtualComplex I hJB k).obj K).πStupidTrunc
+      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) :=
+  inferInstance
 
 variable {I}
 
