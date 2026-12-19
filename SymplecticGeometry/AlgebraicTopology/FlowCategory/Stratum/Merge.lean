@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Order.Prod.Lex.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
-import Mathlib.Order.SuccPred.Archimedean
-import Mathlib.Order.SuccPred.Fin
 
 /-!
 # Merging two adjacent factors of a stratum
@@ -20,9 +18,8 @@ generator. This is one of the one-step operations that generate the order on str
 
 ## Main definitions and results
 
-* `Stratum.a_p_lt_of_a_eq`: the action increases strictly between two cut points at the same
-  vertex; hence `Stratum.strictMono_toLex_cut`, the cut pairs increase strictly in the
-  lexicographic order of vertex and action, and `Stratum.cut_injective`.
+* `Stratum.strictMono_toLex_cut`: the cut pairs increase strictly in the lexicographic order of
+  vertex and action (by `Stratum.a_p_lt_of_a_eq`), hence `Stratum.cut_injective`.
 * `Stratum.merge s i h₀ h₁`: the merged stratum, with its cut points and generators along
   `Fin.omitOrderEmb s.m i`.
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
@@ -44,17 +41,6 @@ universe v u
 namespace Stratum
 
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t : Triple P} (s : Stratum t)
-
-/-- On a stratum, the action of the generators increases strictly between two cut points that
-are the same vertex: then every factor between them has a single vertex. -/
-lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
-    P.a (s.p k) < P.a (s.p k') := by
-  refine strictMonoOn_of_lt_succ (f := fun k ↦ P.a (s.p k))
-    ((Set.ordConnected_singleton (a := s.a k)).preimage_mono s.a.monotone) ?_ rfl h.symm hk
-  intro x hx hxs hsx
-  obtain ⟨y, rfl⟩ := (Fin.exists_castSucc_eq (i := x)).2 (by rintro rfl; exact hx isMax_top)
-  rw [Fin.orderSucc_castSucc] at hsx ⊢
-  exact s.lt y (hxs.trans hsx.symm)
 
 /-- Listed by index, the cut pairs of a stratum increase strictly when ordered lexicographically
 by their vertex and then by the action of their generator: at a vertex that is cut several times,

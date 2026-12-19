@@ -18,6 +18,9 @@ each point where `f` is `C¹`. The proof is that of `TauCeti.Manifold.continuous
 with `TauCeti.Manifold.contMDiffAt_mgradient` in place of its global form. It also states Tau
 Ceti's pointwise `TauCeti.Manifold.mgradient_neg` for whole functions.
 
+It shows that `f` decreases strictly in the direction of `-grad f` exactly away from its critical
+points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mgradient_pos_iff`.
+
 It also states Tau Ceti's `TauCeti.Manifold.contMDiff_neg_mgradient_one` for a metric given as an
 explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
 
@@ -26,6 +29,8 @@ explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
 * `SymplecticGeometry.continuousAt_norm_sq_mgradient`: `‖grad f‖²` is continuous at a point
   where `f` is `C¹`.
 * `SymplecticGeometry.mgradient_neg'`: `grad (-f) = -grad f` as vector fields.
+* `TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`: `df_x (-grad f x) < 0` exactly
+  where `df_x ≠ 0`.
 * `Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`: for a smooth metric `g`, the
   negative gradient of a `C²` function is a `C¹` vector field.
 -/
@@ -64,6 +69,21 @@ theorem mgradient_neg' {f : M → ℝ} : mgradient I (-f) = -mgradient I f :=
   funext fun _ ↦ mgradient_neg
 
 end SymplecticGeometry
+
+namespace TauCeti.Manifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {f : M → ℝ} {x : M}
+
+/-- The differential of `f` in the direction of its negative gradient is negative exactly where
+the differential does not vanish. -/
+theorem mvfderiv_apply_neg_mgradient_lt_zero_iff :
+    mvfderiv I f x (-mgradient I f x) < 0 ↔ mvfderiv I f x ≠ 0 := by
+  rw [map_neg, neg_lt_zero, mvfderiv_apply_mgradient_pos_iff]
+
+end TauCeti.Manifold
 
 namespace Bundle.ContMDiffRiemannianMetric
 
