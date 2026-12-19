@@ -448,7 +448,7 @@ theorem negativeCoordPairMap_fst_apply_ofLp
 /-- **`ν_q` on the cell of `q`**: the characteristic map of the cell of `q`, followed by `ν_q`, is
 the dilation `w ↦ √ε • w` of the unit disc. -/
 theorem negativeCoord_bandCellCharacteristicMap (w : TopCat.disk.{u} m) :
-    D.negativeCoord q (Hom.fst (bandCellCharacteristicMap D m q) w).val =
+    𝔬.negativeCoord q (Hom.fst (bandCellCharacteristicMap D m q) w).val =
       √D.ε • (w.down : EuclideanSpace ℝ (Fin m)) := by
   ext j
   rw [negativeCoord_apply, chart_bandCellCharacteristicMap_fst_apply, PiLp.smul_apply,
