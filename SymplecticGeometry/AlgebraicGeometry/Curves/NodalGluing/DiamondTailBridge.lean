@@ -199,13 +199,7 @@ theorem IsUnmarkedBridge.contractTail (hatt : (flagPoint d (hv₁.flag.1, !hv₁
     ⟨fun k ↦ (⟨(hv₂.flags k).1, h k⟩, (hv₂.flags k).2),
       bridge_deleteComponent hv₂.flagPoint_fst_eq_iff _ h,
       fun h' ↦ hv₂.fst_flags_zero_ne_fst_flags_one (congrArg Subtype.val h')⟩
-  point_fst_ne l h := by
-    replace h := congrArg Subtype.val h
-    by_cases hl : (m.point l).1 = v₁
-    · rw [point_contractTail_of_fst_eq _ m _ hl] at h
-      exact hatt (by simpa using h)
-    · rw [point_contractTail_of_fst_ne _ m _ hl] at h
-      exact hv₂.point_fst_ne l h
+  point_fst_ne l h := hv₂.point_fst_ne l ((fst_point_contractTail_eq_iff hv₁ _ hatt l).mp h)
 
 /-- **A tail stays a tail when an unmarked bridge is contracted.** If `v₁` is a tail carrying at
 most one mark and `v₂` an unmarked bridge, then `v₁` is still a tail carrying at most one mark
