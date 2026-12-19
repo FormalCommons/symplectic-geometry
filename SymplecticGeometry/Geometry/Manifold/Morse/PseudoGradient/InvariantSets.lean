@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
-# Pseudo-gradients that agree above or below a critical level
+# Pseudo-gradients that agree above or below a level
 
 Let `X` be a pseudo-gradient adapted to `f` on a compact boundaryless manifold. Since `f`
 decreases along the flow, an orbit that tends to a point `b` in forward time stays in
@@ -22,6 +22,12 @@ same stable set; and one that agrees with `X` on the second set, and near `a`, g
 unstable set. Neither function needs to be Morse: the statements hold for pseudo-gradients adapted
 in the Morse–Bott sense, and follow for adapted pseudo-gradients.
 
+The same argument gives local forms on one side of any level `c`. If the two fields agree on
+`{x | f x < c}`, then the flow of `X` keeps the forward orbit of a point of that set inside it, so
+the two flows agree there at nonnegative times, and the stable sets of any point meet
+`{x | f x < c}` in the same set. If they agree on `{x | c < f x}`, the same holds for backward
+orbits and unstable sets.
+
 ## Main results
 
 * `TauCeti.IsBottAdaptedPseudoGradient.stableSet_eq_of_eqOn` and
@@ -30,6 +36,14 @@ in the Morse–Bott sense, and follow for adapted pseudo-gradients.
 * `TauCeti.IsBottAdaptedPseudoGradient.unstableSet_eq_of_eqOn` and
   `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_of_eqOn`: two adapted pseudo-gradients that agree
   on `{x | f x ≤ f a}` and near `a` give `a` the same unstable set.
+* `TauCeti.IsBottAdaptedPseudoGradient.flow_apply_eq_of_eqOn_of_lt` and
+  `TauCeti.IsBottAdaptedPseudoGradient.flow_apply_eq_of_eqOn_of_gt`, with their versions for
+  adapted pseudo-gradients: two such fields that agree on `{x | f x < c}` have flows that agree at
+  nonnegative times on that set; two that agree on `{x | c < f x}`, at nonpositive times on it.
+* `TauCeti.IsBottAdaptedPseudoGradient.stableSet_inter_eq_of_eqOn` and
+  `TauCeti.IsBottAdaptedPseudoGradient.unstableSet_inter_eq_of_eqOn`, with their versions for
+  adapted pseudo-gradients: the stable sets then agree on `{x | f x < c}`, and the unstable sets on
+  `{x | c < f x}`.
 
 ## Implementation notes
 
@@ -41,6 +55,15 @@ the fields `-X`, adapted to `-f`, whose flows are the reversed flows
 for adapted pseudo-gradients go through
 `TauCeti.IsAdaptedPseudoGradient.isBottAdaptedPseudoGradient_flow`.
 
+For the local forms, `f` is antitone along the flow of `X`, and the orbit of a point of
+`{x | f x < c}` at nonnegative times, which stays in that set, is one of the flow of `X'`
+(`TauCeti.globalFlow_apply_eq_of_forall_eq`). The statements on `{x | c < f x}` again follow by
+negation. These adapt Tau Ceti's `TauCeti.negativeGradientFlow_perturb_apply_eq`,
+`TauCeti.mem_stableSet_perturb_iff`, `TauCeti.mem_unstableSet_perturb_iff`,
+`TauCeti.stableSet_perturb_inter_preimage_Iic` and
+`TauCeti.unstableSet_perturb_inter_preimage_Ici`, for negative gradients of perturbed functions
+on a vector space, to two adapted pseudo-gradients on a manifold.
+
 ## References
 
 * [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Theorem 2.2.5
@@ -49,7 +72,7 @@ for adapted pseudo-gradients go through
 
 public section
 
-open Set
+open Filter Set
 open scoped ContDiff Manifold Topology
 
 namespace TauCeti
@@ -89,6 +112,57 @@ theorem unstableSet_eq_of_eqOn (hX : IsBottAdaptedPseudoGradient f X)
     (fun x hx ↦ by rw [Pi.neg_apply, Pi.neg_apply, hXX' (neg_le_neg_iff.1 hx)])
     (ha.mono fun x hx ↦ by rw [Pi.neg_apply, Pi.neg_apply, hx])
 
+/-- **Forward orbits below a level see only the field there.** Let `X` be adapted to `f` and `X'`
+adapted to some function, both in the Morse–Bott sense. If `X' = X` on `{x | f x < c}`, then the
+flows of `X'` and `X` agree at every time `t ≥ 0` at each point `x` with `f x < c`. -/
+theorem flow_apply_eq_of_eqOn_of_lt (hX : IsBottAdaptedPseudoGradient f X)
+    (hX' : IsBottAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) {x : M}
+    (hx : f x < c) {t : ℝ} (ht : 0 ≤ t) :
+    hX'.flow t x = hX.flow t x := by
+  have hlt (r : ℝ) (hr : r ∈ Ici 0) : f (hX.flow r x) < c :=
+    (hX.antitone_flow x hr).trans_lt (by rwa [Flow.map_zero_apply] : f (hX.flow 0 x) < c)
+  rw [hX.flow_eq_globalFlow] at hlt ⊢
+  rw [hX'.flow_eq_globalFlow]
+  exact globalFlow_apply_eq_of_forall_eq _ _ _ _ isPreconnected_Ici self_mem_Ici
+    (fun r hr ↦ hXX' (hlt r hr)) ht
+
+/-- **Backward orbits above a level see only the field there.** Let `X` be adapted to `f` and
+`X'` adapted to some function, both in the Morse–Bott sense. If `X' = X` on `{x | c < f x}`, then
+the flows of `X'` and `X` agree at every time `t ≤ 0` at each point `x` with `c < f x`. -/
+theorem flow_apply_eq_of_eqOn_of_gt (hX : IsBottAdaptedPseudoGradient f X)
+    (hX' : IsBottAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | c < f x}) {x : M}
+    (hx : c < f x) {t : ℝ} (ht : t ≤ 0) :
+    hX'.flow t x = hX.flow t x := by
+  have h := hX.neg.flow_apply_eq_of_eqOn_of_lt hX'.neg (c := -c)
+    (fun y hy ↦ by rw [Pi.neg_apply, Pi.neg_apply, hXX' (neg_lt_neg_iff.1 hy)])
+    (neg_lt_neg hx) (neg_nonneg.2 ht)
+  rwa [hX'.neg_flow, hX.neg_flow, Flow.reverse_apply, Flow.reverse_apply, neg_neg] at h
+
+/-- **Stable sets of adapted pseudo-gradients that agree below a level, below it.** Let `X` be
+adapted to `f` and `X'` adapted to some function, both in the Morse–Bott sense. If `X' = X` on
+`{x | f x < c}`, then for every point `b`, its stable sets for the flows of `X'` and of `X` meet
+`{x | f x < c}` in the same set. -/
+theorem stableSet_inter_eq_of_eqOn (hX : IsBottAdaptedPseudoGradient f X)
+    (hX' : IsBottAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) (b : M) :
+    hX'.flow.stableSet b ∩ {x | f x < c} = hX.flow.stableSet b ∩ {x | f x < c} := by
+  ext x
+  refine and_congr_left fun hx ↦ ?_
+  simp only [Flow.mem_stableSet]
+  exact tendsto_congr' (eventuallyEq_of_mem (Ici_mem_atTop 0) fun _ ht ↦
+    hX.flow_apply_eq_of_eqOn_of_lt hX' hXX' hx ht)
+
+/-- **Unstable sets of adapted pseudo-gradients that agree above a level, above it.** Let `X` be
+adapted to `f` and `X'` adapted to some function, both in the Morse–Bott sense. If `X' = X` on
+`{x | c < f x}`, then for every point `a`, its unstable sets for the flows of `X'` and of `X` meet
+`{x | c < f x}` in the same set. -/
+theorem unstableSet_inter_eq_of_eqOn (hX : IsBottAdaptedPseudoGradient f X)
+    (hX' : IsBottAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | c < f x}) (a : M) :
+    hX'.flow.unstableSet a ∩ {x | c < f x} = hX.flow.unstableSet a ∩ {x | c < f x} := by
+  have hc : {x | c < f x} = {x | (-f) x < -c} := by ext; simp
+  rw [← Flow.stableSet_reverse, ← Flow.stableSet_reverse, ← hX'.neg_flow, ← hX.neg_flow, hc]
+  exact hX.neg.stableSet_inter_eq_of_eqOn hX'.neg
+    (fun y hy ↦ by rw [Pi.neg_apply, Pi.neg_apply, hXX' (hc ▸ hy)]) a
+
 end IsBottAdaptedPseudoGradient
 
 namespace IsAdaptedPseudoGradient
@@ -113,6 +187,50 @@ theorem unstableSet_eq_of_eqOn (hX : IsAdaptedPseudoGradient f X)
   rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
   exact hX.isBottAdaptedPseudoGradient.unstableSet_eq_of_eqOn hX'.isBottAdaptedPseudoGradient hXX'
     ha
+
+/-- **Forward orbits below a level see only the field there.** Let `X` be adapted to `f` and `X'`
+adapted to some function. If `X' = X` on `{x | f x < c}`, then the flows of `X'` and `X` agree at
+every time `t ≥ 0` at each point `x` with `f x < c`. -/
+theorem flow_apply_eq_of_eqOn_of_lt (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) {x : M}
+    (hx : f x < c) {t : ℝ} (ht : 0 ≤ t) :
+    hX'.flow t x = hX.flow t x := by
+  rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
+  exact hX.isBottAdaptedPseudoGradient.flow_apply_eq_of_eqOn_of_lt hX'.isBottAdaptedPseudoGradient
+    hXX' hx ht
+
+/-- **Backward orbits above a level see only the field there.** Let `X` be adapted to `f` and
+`X'` adapted to some function. If `X' = X` on `{x | c < f x}`, then the flows of `X'` and `X`
+agree at every time `t ≤ 0` at each point `x` with `c < f x`. -/
+theorem flow_apply_eq_of_eqOn_of_gt (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | c < f x}) {x : M}
+    (hx : c < f x) {t : ℝ} (ht : t ≤ 0) :
+    hX'.flow t x = hX.flow t x := by
+  rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
+  exact hX.isBottAdaptedPseudoGradient.flow_apply_eq_of_eqOn_of_gt hX'.isBottAdaptedPseudoGradient
+    hXX' hx ht
+
+/-- **Stable sets of adapted pseudo-gradients that agree below a level, below it.** Let `X` be
+adapted to `f` and `X'` adapted to some function. If `X' = X` on `{x | f x < c}`, then for every
+point `b`, its stable sets for the flows of `X'` and of `X` meet `{x | f x < c}` in the same
+set. -/
+theorem stableSet_inter_eq_of_eqOn (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) (b : M) :
+    hX'.flow.stableSet b ∩ {x | f x < c} = hX.flow.stableSet b ∩ {x | f x < c} := by
+  rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
+  exact hX.isBottAdaptedPseudoGradient.stableSet_inter_eq_of_eqOn hX'.isBottAdaptedPseudoGradient
+    hXX' b
+
+/-- **Unstable sets of adapted pseudo-gradients that agree above a level, above it.** Let `X` be
+adapted to `f` and `X'` adapted to some function. If `X' = X` on `{x | c < f x}`, then for every
+point `a`, its unstable sets for the flows of `X'` and of `X` meet `{x | c < f x}` in the same
+set. -/
+theorem unstableSet_inter_eq_of_eqOn (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | c < f x}) (a : M) :
+    hX'.flow.unstableSet a ∩ {x | c < f x} = hX.flow.unstableSet a ∩ {x | c < f x} := by
+  rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
+  exact hX.isBottAdaptedPseudoGradient.unstableSet_inter_eq_of_eqOn
+    hX'.isBottAdaptedPseudoGradient hXX' a
 
 end IsAdaptedPseudoGradient
 

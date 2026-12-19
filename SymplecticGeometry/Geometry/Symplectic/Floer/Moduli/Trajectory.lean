@@ -32,6 +32,13 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders`: the cylinders in their order from `x⁻`
   to `x⁺`, indexed by `Fin (length + 1)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.punctured`: the punctured domain `C°`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex`: the cylinder to which a component is
+  attached, and its index. It is the median in the dual tree of the component and of the
+  components of `x⁻` and `x⁺` (Tau Ceti's `TauCeti.SerreGraph.IsTree.existsUnique_isBetween`).
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint`: for a component that is not a
+  cylinder, the point of its attached cylinder at which the branch of the dual tree leading to the
+  component leaves that cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
   and `x⁺` at `∞`.
 
@@ -62,6 +69,18 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_cylinders`: a cylinder is attached
+  to itself.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_tgt` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_tgt`: the two components joined by a
+  node, the first not a cylinder, are attached to the same cylinder, and at the same point when
+  neither is a cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_tgt_of_src_mem_range` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_tgt_of_src_mem_range`: a component
+  that is not a cylinder, joined by a node to a cylinder, is attached to that cylinder at the flag
+  point of the node.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_attachmentPoint_eq_coe`: the point of
+  attachment is a nonzero complex number.
 
 ## References
 
@@ -387,6 +406,254 @@ theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
   D.mk_mem_punctured_iff.2 fun _ ↦
     ⟨fun h ↦ hz (OnePoint.coe_injective (eq_of_heq (Sigma.mk.inj h).2)),
       fun h ↦ OnePoint.coe_ne_infty z (eq_of_heq (Sigma.mk.inj h).2)⟩
+
+/-! ### The cylinder and the point to which a component is attached -/
+
+/-- **The cylinder to which a component is attached.** The median in the dual tree of the
+components of `x⁻` and `x⁺` and of `v`: the cylinder that lies between `v` and the components of
+both marks (`isBetween_attachedCylinder`, `isBetween_fst_marking_attachedCylinder`). It is `v`
+itself exactly when `v` is a cylinder (`attachedCylinder_eq_self_iff`). -/
+def attachedCylinder (v : D.V) : D.V :=
+  (D.isTree.existsUnique_isBetween (D.marking.point 0).1 (D.marking.point 1).1 v).exists.choose
+
+/-- The cylinder to which a component is attached lies between the components of `x⁻` and
+`x⁺`. -/
+theorem isBetween_attachedCylinder (v : D.V) : (serreGraph D.data).IsBetween
+    (D.marking.point 0).1 (D.attachedCylinder v) (D.marking.point 1).1 :=
+  (D.isTree.existsUnique_isBetween _ _ v).exists.choose_spec.1
+
+/-- The cylinder to which a component `v` is attached lies between the component of either mark
+and `v`. -/
+theorem isBetween_fst_marking_attachedCylinder (v : D.V) (l : Fin 2) :
+    (serreGraph D.data).IsBetween (D.marking.point l).1 (D.attachedCylinder v) v := by
+  have h := (D.isTree.existsUnique_isBetween (D.marking.point 0).1 (D.marking.point 1).1 v).exists
+    |>.choose_spec
+  fin_cases l
+  exacts [h.2.2, h.2.1]
+
+/-- **The attached cylinder is the median.** A component between the components of `x⁻` and
+`x⁺`, and between `v` and the component of either mark, is the cylinder to which `v` is
+attached. -/
+theorem attachedCylinder_eq_of_isBetween {v m : D.V}
+    (h : (serreGraph D.data).IsBetween (D.marking.point 0).1 m (D.marking.point 1).1)
+    (h₀ : (serreGraph D.data).IsBetween (D.marking.point 0).1 m v)
+    (h₁ : (serreGraph D.data).IsBetween (D.marking.point 1).1 m v) : D.attachedCylinder v = m :=
+  (D.isTree.existsUnique_isBetween _ _ v).unique
+    (D.isTree.existsUnique_isBetween _ _ v).exists.choose_spec ⟨h, h₁, h₀⟩
+
+/-- A component is attached to a cylinder. -/
+theorem attachedCylinder_mem_range (v : D.V) : D.attachedCylinder v ∈ range D.cylinders :=
+  D.mem_range_cylinders_iff.2 (D.isBetween_attachedCylinder v)
+
+/-- A cylinder is attached to itself. -/
+@[simp]
+theorem attachedCylinder_cylinders (i : Fin (D.length + 1)) :
+    D.attachedCylinder (D.cylinders i) = D.cylinders i :=
+  D.attachedCylinder_eq_of_isBetween (D.isBetween_cylinders i)
+    (SerreGraph.isBetween_right (D.isTree.nonempty_path _ _))
+    (SerreGraph.isBetween_right (D.isTree.nonempty_path _ _))
+
+/-- A component is attached to itself exactly when it is a cylinder. -/
+theorem attachedCylinder_eq_self_iff {v : D.V} :
+    D.attachedCylinder v = v ↔ v ∈ range D.cylinders := by
+  refine ⟨fun h ↦ h ▸ D.attachedCylinder_mem_range v, ?_⟩
+  rintro ⟨i, rfl⟩
+  exact D.attachedCylinder_cylinders i
+
+/-- The index of the cylinder to which a component is attached: its distance from the component
+of `x⁻` (`cylinders_attachedIndex`). -/
+def attachedIndex (v : D.V) : Fin (D.length + 1) :=
+  ⟨(serreGraph D.data).dist (D.marking.point 0).1 (D.attachedCylinder v), by
+    have := (D.isBetween_attachedCylinder v).dist_add_dist
+    rw [length_def]
+    lia⟩
+
+/-- The index of the cylinder to which `v` is attached is its distance from the component of
+`x⁻`. -/
+theorem val_attachedIndex (v : D.V) : (D.attachedIndex v : ℕ) =
+    (serreGraph D.data).dist (D.marking.point 0).1 (D.attachedCylinder v) :=
+  (rfl)
+
+/-- The cylinder of index `attachedIndex v` is the cylinder to which `v` is attached. -/
+@[simp]
+theorem cylinders_attachedIndex (v : D.V) :
+    D.cylinders (D.attachedIndex v) = D.attachedCylinder v :=
+  D.cylinders_eq_of_isBetween (D.isBetween_attachedCylinder v) (D.val_attachedIndex v).symm
+
+/-- The index of the cylinder to which `v` is attached is `i` exactly when that cylinder is the
+`i`-th. -/
+theorem attachedIndex_eq_iff {v : D.V} {i : Fin (D.length + 1)} :
+    D.attachedIndex v = i ↔ D.attachedCylinder v = D.cylinders i := by
+  rw [← cylinders_attachedIndex, D.cylinders_injective.eq_iff]
+
+/-- The `i`-th cylinder is attached to the cylinder of index `i`. -/
+@[simp]
+theorem attachedIndex_cylinders (i : Fin (D.length + 1)) : D.attachedIndex (D.cylinders i) = i :=
+  D.attachedIndex_eq_iff.2 (D.attachedCylinder_cylinders i)
+
+/-- Out of the cylinder to which a component `v` that is not a cylinder is attached, some branch of
+the dual tree lies on the path toward `v`. -/
+theorem exists_crosses_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) :
+    ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
+      (serreGraph D.data).Crosses (D.attachedCylinder v) v e :=
+  TreeCurve.exists_crosses_of_ne (mt D.attachedCylinder_eq_self_iff.1 hv)
+
+/-- **The point of attachment of a component.** For a component `v` that is not a cylinder, the
+flag point, on the cylinder to which `v` is attached, of the branch of the dual tree out of that
+cylinder toward `v` (`attachmentPoint_eq_flagPoint`). On a cylinder its value `∞` carries no
+meaning. -/
+def attachmentPoint (v : D.V) : OnePoint ℂ :=
+  D.flagPointToward (D.attachedCylinder v) v
+
+/-- The definition of the point of attachment. -/
+theorem attachmentPoint_def (v : D.V) :
+    D.attachmentPoint v = D.flagPointToward (D.attachedCylinder v) v :=
+  (rfl)
+
+/-- If a branch `e` out of the cylinder to which `v` is attached leads toward `v`, the point of
+attachment of `v` is the flag point of `e`. -/
+theorem attachmentPoint_eq_flagPoint {v : D.V} {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e = D.attachedCylinder v)
+    (he : (serreGraph D.data).Crosses (D.attachedCylinder v) v e) :
+    D.attachmentPoint v = (flagPoint D.data e).2 := by
+  rw [attachmentPoint_def, TreeCurve.flagPointToward_eq_flagPoint hs he]
+
+/-- **The point of attachment differs from the projections of the marks.** On the cylinder to
+which a component `v` that is not a cylinder is attached, the point of attachment of `v` is not
+the projection of either mark. -/
+theorem attachmentPoint_ne_pointToward {v : D.V} (hv : v ∉ range D.cylinders) (l : Fin 2) :
+    D.attachmentPoint v ≠ D.pointToward (D.attachedCylinder v) l := by
+  obtain ⟨e, hs, he⟩ := D.exists_crosses_attachedCylinder hv
+  rw [D.attachmentPoint_eq_flagPoint hs he, ne_comm, Ne, TreeCurve.pointToward_eq_flagPoint_iff hs]
+  intro hl
+  -- The branch `e` would be crossed in both directions from the mark to `v`.
+  have hm := D.isBetween_fst_marking_attachedCylinder v l
+  exact (hm.crosses_of_crosses_right he).not_crosses_rev
+    (hm.crosses_of_crosses_left (SerreGraph.crosses_rev.2 hl))
+
+/-- The point of attachment of a component that is not a cylinder is not `0`. -/
+theorem attachmentPoint_ne_zero {v : D.V} (hv : v ∉ range D.cylinders) :
+    D.attachmentPoint v ≠ ((0 : ℂ) : OnePoint ℂ) := by
+  simpa [← cylinders_attachedIndex] using D.attachmentPoint_ne_pointToward hv 0
+
+/-- The point of attachment of a component that is not a cylinder is not `∞`. -/
+theorem attachmentPoint_ne_infty {v : D.V} (hv : v ∉ range D.cylinders) :
+    D.attachmentPoint v ≠ ∞ := by
+  simpa [← cylinders_attachedIndex] using D.attachmentPoint_ne_pointToward hv 1
+
+/-- **The point of attachment is a nonzero complex number.** -/
+theorem exists_attachmentPoint_eq_coe {v : D.V} (hv : v ∉ range D.cylinders) :
+    ∃ z : ℂ, z ≠ 0 ∧ D.attachmentPoint v = z := by
+  obtain ⟨z, hz⟩ := OnePoint.ne_infty_iff_exists.1 (D.attachmentPoint_ne_infty hv)
+  exact ⟨z, by rintro rfl; exact D.attachmentPoint_ne_zero hv hz.symm, hz.symm⟩
+
+/-- **A component next to a cylinder is attached to it.** If a branch `e` of the dual tree goes
+from a cylinder to a component that is not a cylinder, that component is attached to the source
+of `e`. -/
+theorem attachedCylinder_tgt_of_src_mem_range {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∈ range D.cylinders)
+    (ht : (serreGraph D.data).tgt e ∉ range D.cylinders) :
+    D.attachedCylinder ((serreGraph D.data).tgt e) = (serreGraph D.data).src e := by
+  have hsb := D.mem_range_cylinders_iff.1 hs
+  -- From the component of either mark, the path to the target of `e` goes through `e`.
+  have hl (l : Fin 2) : (serreGraph D.data).IsBetween (D.marking.point l).1
+      ((serreGraph D.data).src e) ((serreGraph D.data).tgt e) := by
+    refine ((D.isTree.isAcyclic.crosses_or_crosses
+      (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+      (D.isTree.nonempty_path _ (D.marking.point l).1)).resolve_left fun h ↦ ht ?_).isBetween_src
+    refine D.mem_range_cylinders_iff.2 ?_
+    fin_cases l
+    · exact hsb.trans_left h.isBetween_tgt.symm
+    · exact (hsb.symm.trans_left h.isBetween_tgt.symm).symm
+  exact D.attachedCylinder_eq_of_isBetween hsb (hl 0) (hl 1)
+
+/-- **A component next to a cylinder is attached at the flag point of the node.** If a branch `e`
+of the dual tree goes from a cylinder to a component that is not a cylinder, the point of
+attachment of that component is the flag point of `e`, on the source of `e`. -/
+theorem attachmentPoint_tgt_of_src_mem_range {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∈ range D.cylinders)
+    (ht : (serreGraph D.data).tgt e ∉ range D.cylinders) :
+    D.attachmentPoint ((serreGraph D.data).tgt e) = (flagPoint D.data e).2 := by
+  have hc := D.attachedCylinder_tgt_of_src_mem_range hs ht
+  exact D.attachmentPoint_eq_flagPoint hc.symm
+    (hc ▸ SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+
+/-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: when the paths from the
+components of both marks to the target of a branch `e` go through `e`, the two ends of `e` are
+attached to the same cylinder, and at the same point if the source of `e` is not a cylinder. -/
+private theorem attached_tgt_of_crosses {e : (serreGraph D.data).E}
+    (h : ∀ l : Fin 2, (serreGraph D.data).Crosses (D.marking.point l).1
+      ((serreGraph D.data).tgt e) e) :
+    D.attachedCylinder ((serreGraph D.data).tgt e) = D.attachedCylinder ((serreGraph D.data).src e)
+      ∧ ((serreGraph D.data).src e ∉ range D.cylinders →
+        D.attachmentPoint ((serreGraph D.data).tgt e) =
+          D.attachmentPoint ((serreGraph D.data).src e)) := by
+  have hm (l : Fin 2) := (h l).isBetween_src.trans_left
+    (D.isBetween_fst_marking_attachedCylinder ((serreGraph D.data).src e) l)
+  have hc := D.attachedCylinder_eq_of_isBetween (D.isBetween_attachedCylinder _) (hm 0) (hm 1)
+  refine ⟨hc, fun hv ↦ ?_⟩
+  obtain ⟨f, hfs, hf⟩ := D.exists_crosses_attachedCylinder hv
+  have hst := (h 0).isBetween_src.trans_left_right
+    (D.isBetween_fst_marking_attachedCylinder ((serreGraph D.data).src e) 0)
+  rw [D.attachmentPoint_eq_flagPoint hfs hf]
+  exact D.attachmentPoint_eq_flagPoint (hfs.trans hc.symm) (hc ▸ hst.crosses_of_crosses_left hf)
+
+/-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: the two ends of a branch out of a
+component that is not a cylinder are attached to the same cylinder, and at the same point if
+neither is a cylinder. -/
+private theorem attached_tgt {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∉ range D.cylinders) :
+    D.attachedCylinder ((serreGraph D.data).tgt e) = D.attachedCylinder ((serreGraph D.data).src e)
+      ∧ ((serreGraph D.data).tgt e ∉ range D.cylinders →
+        D.attachmentPoint ((serreGraph D.data).tgt e) =
+          D.attachmentPoint ((serreGraph D.data).src e)) := by
+  -- For each mark, the dart `e` leads toward the mark or away from it.
+  have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
+    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+    (D.isTree.nonempty_path _ (D.marking.point l).1)
+  -- It cannot lead toward one mark and away from the other, since its source is not a cylinder.
+  have hmix (l l' : Fin 2) (hll' : l ≠ l')
+      (h : (serreGraph D.data).Crosses (D.marking.point l).1 ((serreGraph D.data).tgt e) e)
+      (h' : (serreGraph D.data).Crosses ((serreGraph D.data).src e) (D.marking.point l').1 e) :
+      False := by
+    rcases D.isTree.isAcyclic.crosses_or_crosses h (D.isTree.nonempty_path _
+      (D.marking.point l').1) with h'' | h''
+    · refine hs (D.mem_range_cylinders_iff.2 ?_)
+      fin_cases l <;> fin_cases l'
+      exacts [absurd rfl hll', h''.isBetween_src, h''.isBetween_src.symm, absurd rfl hll']
+    · exact h''.not_crosses_rev (SerreGraph.crosses_rev.2 h')
+  rcases hor 0 with h0 | h0 <;> rcases hor 1 with h1 | h1
+  · -- The dart `e` leads toward both marks: apply the first step to its reverse.
+    have h (l : Fin 2) : (serreGraph D.data).Crosses (D.marking.point l).1
+        ((serreGraph D.data).tgt ((serreGraph D.data).rev e)) ((serreGraph D.data).rev e) := by
+      rw [SerreGraph.tgt_rev]
+      fin_cases l
+      exacts [SerreGraph.crosses_rev.2 h0, SerreGraph.crosses_rev.2 h1]
+    have := D.attached_tgt_of_crosses h
+    rw [SerreGraph.tgt_rev, SerreGraph.src_rev] at this
+    exact ⟨this.1.symm, fun ht ↦ (this.2 ht).symm⟩
+  · exact (hmix 1 0 (by decide) h1 h0).elim
+  · exact (hmix 0 1 (by decide) h0 h1).elim
+  · exact (D.attached_tgt_of_crosses fun l ↦ by fin_cases l; exacts [h0, h1]).imp_right
+      fun h _ ↦ h hs
+
+/-- **Neighbouring components are attached to the same cylinder.** The two ends of a branch `e`
+of the dual tree out of a component that is not a cylinder are attached to the same cylinder. -/
+theorem attachedCylinder_tgt {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∉ range D.cylinders) :
+    D.attachedCylinder ((serreGraph D.data).tgt e) =
+      D.attachedCylinder ((serreGraph D.data).src e) :=
+  (D.attached_tgt hs).1
+
+/-- **Neighbouring components in a tree of spheres have the same point of attachment.** If
+neither end of a branch `e` of the dual tree is a cylinder, both are attached at the same
+point. -/
+theorem attachmentPoint_tgt {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∉ range D.cylinders)
+    (ht : (serreGraph D.data).tgt e ∉ range D.cylinders) :
+    D.attachmentPoint ((serreGraph D.data).tgt e) =
+      D.attachmentPoint ((serreGraph D.data).src e) :=
+  (D.attached_tgt hs).2 ht
 
 /-! ### The domain with one cylinder -/
 
