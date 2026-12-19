@@ -18,15 +18,16 @@ of Tau Ceti's `CochainComplex.isStrictlyLE_truncGE`, which is about the terms of
 
 public section
 
-open CategoryTheory
+open CategoryTheory Limits
 
 namespace CochainComplex
 
-variable {C : Type*} [Category* C] [Abelian C]
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
 
 /-- The canonical truncation `K.truncGE a` of a complex whose cohomology vanishes above `b` has no
 cohomology above `b` either. -/
-instance isLE_truncGE (K : CochainComplex C ℤ) (a b : ℤ) [K.IsLE b] : (K.truncGE a).IsLE b := by
+instance isLE_truncGE (K : CochainComplex C ℤ) [∀ i, K.HasHomology i] (a b : ℤ) [K.IsLE b] :
+    (K.truncGE a).IsLE b := by
   rw [isLE_iff]
   intro i hi
   rcases le_or_gt a i with h | h
