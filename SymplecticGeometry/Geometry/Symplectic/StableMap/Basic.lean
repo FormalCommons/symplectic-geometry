@@ -58,8 +58,11 @@ in that universe; every curve of the source is isomorphic to one of them.
 
 * `SymplecticGeometry.StableMap Jfam g n β`: stable maps of type `(g, n)` in the class `β`.
 * `SymplecticGeometry.StableMap.toElements`: the underlying object of the map groupoid.
-* The groupoid of stable maps, with `SymplecticGeometry.StableMap.homMk`.
-* `SymplecticGeometry.StableMap.moduli Jfam g n β`: the moduli set.
+* The groupoid of stable maps, with `SymplecticGeometry.StableMap.homMk`,
+  `SymplecticGeometry.StableMap.homMkOfAuxiliaryIso`, and the forgetful functor
+  `SymplecticGeometry.StableMap.toElementsFunctor` to the map groupoid.
+* `SymplecticGeometry.StableMap.moduli Jfam g n β`: the moduli set, with
+  `SymplecticGeometry.StableMap.moduli.lift` and `SymplecticGeometry.StableMap.moduli.ind`.
 * `SymplecticGeometry.StableMap.moduli.param`, `SymplecticGeometry.StableMap.moduli.eval`: the
   parameter of a class and the values at its marks.
 
@@ -165,7 +168,10 @@ instance : Groupoid.{0} (StableMap Jfam g n β) :=
 
 variable {x y z : StableMap Jfam g n β}
 
-/-- The underlying arrow of the map groupoid of an arrow of stable maps. -/
+/-- The underlying arrow of the map groupoid of an arrow of stable maps. Its isomorphism of
+curves is a `TauCeti.NodalGluing.AuxiliaryIso`, so it sends the mark labelled `i` to the mark
+labelled `i` for each `i : Fin n` (`TauCeti.NodalGluing.AuxiliaryIso.apply_inl`); since there
+are no auxiliary marks, it permutes no labels. -/
 def homToElements (f : x ⟶ y) : x.toElements ⟶ y.toElements :=
   (InducedCategory.Hom.hom f).2
 
@@ -177,6 +183,33 @@ theorem homToElements_id (x : StableMap Jfam g n β) : homToElements (𝟙 x) = 
 theorem homToElements_comp (f : x ⟶ y) (f' : y ⟶ z) :
     homToElements (f ≫ f') = homToElements f ≫ homToElements f' :=
   (rfl)
+
+variable (Jfam g n β) in
+-- Exposed so that the statements of `toElementsFunctor_obj` and `toElementsFunctor_map` see that
+-- its object and arrow maps are `toElements` and `homToElements`, and reducible so that `simp`
+-- identifies `(toElementsFunctor Jfam g n β).obj x` with `x.toElements` when it closes a goal.
+/-- The forgetful functor from stable maps to Tau Ceti's map groupoid, which forgets the
+parameter. -/
+@[expose, reducible] def toElementsFunctor : StableMap Jfam g n β ⥤
+    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements where
+  obj x := x.toElements
+  map f := homToElements f
+  map_id := homToElements_id
+  map_comp := homToElements_comp
+
+@[simp]
+theorem toElementsFunctor_obj (x : StableMap Jfam g n β) :
+    (toElementsFunctor Jfam g n β).obj x = x.toElements :=
+  (rfl)
+
+@[simp]
+theorem toElementsFunctor_map (f : x ⟶ y) :
+    (toElementsFunctor Jfam g n β).map f = homToElements f :=
+  (rfl)
+
+@[simp]
+theorem homToElements_inv (f : x ⟶ y) : homToElements (inv f) = inv (homToElements f) :=
+  (toElementsFunctor Jfam g n β).map_inv f
 
 /-- An arrow of stable maps preserves the parameter. -/
 theorem p_eq_of_hom (f : x ⟶ y) : x.p = y.p :=
@@ -192,6 +225,20 @@ theorem homToElements_homMk (h : x.p = y.p) (f : x.toElements ⟶ y.toElements) 
     homToElements (homMk h f) = f :=
   (rfl)
 
+/-- **Arrows of stable maps from isomorphisms of curves.** An isomorphism `e` of the marked curves
+of two stable maps with the same parameter such that `y.u ∘ e = x.u` is an arrow `x ⟶ y`. -/
+def homMkOfAuxiliaryIso (h : x.p = y.p)
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) : x ⟶ y :=
+  homMk h (AuxiliaryMarkedCurve.mapHomMk (p := x.toElements) (q := y.toElements) e he)
+
+/-- The isomorphism of curves underlying `homMkOfAuxiliaryIso h e he` is `e`. -/
+@[simp]
+theorem homToElements_homMkOfAuxiliaryIso_hom (h : x.p = y.p)
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) :
+    (homToElements (homMkOfAuxiliaryIso h e he)).hom = e := by
+  rw [homMkOfAuxiliaryIso, homToElements_homMk]
+  exact AuxiliaryMarkedCurve.mapHomMk_hom (p := x.toElements) (q := y.toElements) e he
+
 /-- Two arrows of stable maps are equal when their arrows of the map groupoid are. -/
 @[ext]
 theorem hom_ext {f f' : x ⟶ y} (h : homToElements f = homToElements f') :
@@ -205,13 +252,6 @@ theorem u_map_hom_apply (f : x ⟶ y) (w : Σ i, x.curve.X i) :
     y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
       (homToElements f).hom w) = x.u w :=
   AuxiliaryMarkedCurve.val_hom_apply (homToElements f) w
-
-/-- An arrow of stable maps sends the mark labelled `i` to the mark labelled `i`. -/
-theorem map_hom_apply_point (f : x ⟶ y) (i : Fin n) :
-    DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom (x.curve.marking.point (.inl i)) =
-      y.curve.marking.point (.inl i) :=
-  AuxiliaryIso.apply_inl _ i
 
 /-- Two stable maps are isomorphic exactly when they have the same parameter and isomorphic
 underlying maps in the map groupoid. -/
@@ -235,6 +275,25 @@ def moduli : Type 1 :=
 def moduli.mk (x : StableMap Jfam g n β) : moduli Jfam g n β :=
   Quotient.mk _ x
 
+/-- A function on stable maps that takes the same value on isomorphic stable maps, as a function
+on the moduli set. -/
+def moduli.lift {α : Sort*} (f : StableMap Jfam g n β → α)
+    (hf : ∀ x y, IsIsomorphic x y → f x = f y) : moduli Jfam g n β → α :=
+  Quotient.lift f hf
+
+@[simp]
+theorem moduli.lift_mk {α : Sort*} (f : StableMap Jfam g n β → α)
+    (hf : ∀ x y, IsIsomorphic x y → f x = f y) (x : StableMap Jfam g n β) :
+    moduli.lift f hf (moduli.mk x) = f x :=
+  (rfl)
+
+/-- **Induction on the moduli set**: a property that holds for the class of every stable map
+holds for every element of the moduli set. -/
+@[elab_as_elim, induction_eliminator]
+theorem moduli.ind {motive : moduli Jfam g n β → Prop} (h : ∀ x, motive (moduli.mk x))
+    (c : moduli Jfam g n β) : motive c :=
+  Quotient.ind h c
+
 theorem moduli.mk_surjective : Function.Surjective (moduli.mk : StableMap Jfam g n β → _) :=
   Quotient.mk_surjective
 
@@ -247,31 +306,33 @@ theorem moduli.mk_eq_mk_of_iso (e : x ≅ y) : moduli.mk x = moduli.mk y :=
 
 /-- The parameter of a class of stable maps. -/
 def moduli.param : moduli Jfam g n β → P :=
-  Quotient.lift StableMap.p fun _ _ ⟨e⟩ ↦ p_eq_of_hom e.hom
+  moduli.lift StableMap.p fun _ _ ⟨e⟩ ↦ p_eq_of_hom e.hom
 
 @[simp]
 theorem moduli.param_mk (x : StableMap Jfam g n β) : (moduli.mk x).param = x.p :=
-  (rfl)
+  moduli.lift_mk _ _ x
 
 /-- The values of a stable map at its marks, in the order of their labels. -/
 def eval (x : StableMap Jfam g n β) : Fin n → M :=
   fun i ↦ x.u (x.curve.marking.point (.inl i))
 
+@[simp]
 theorem eval_apply (x : StableMap Jfam g n β) (i : Fin n) :
     x.eval i = x.u (x.curve.marking.point (.inl i)) :=
   (rfl)
 
 /-- An arrow of stable maps preserves the values at the marks. -/
 theorem eval_eq_of_hom (f : x ⟶ y) : x.eval = y.eval :=
-  funext fun i ↦ by rw [eval_apply, eval_apply, ← map_hom_apply_point f i, u_map_hom_apply]
+  funext fun i ↦ (u_map_hom_apply f _).symm.trans
+    (congrArg y.u (AuxiliaryIso.apply_inl (homToElements f).hom i))
 
 /-- The values at the marks of a class of stable maps. -/
 def moduli.eval : moduli Jfam g n β → (Fin n → M) :=
-  Quotient.lift StableMap.eval fun _ _ ⟨e⟩ ↦ eval_eq_of_hom e.hom
+  moduli.lift StableMap.eval fun _ _ ⟨e⟩ ↦ eval_eq_of_hom e.hom
 
 @[simp]
 theorem moduli.eval_mk (x : StableMap Jfam g n β) : (moduli.mk x).eval = x.eval :=
-  (rfl)
+  moduli.lift_mk _ _ x
 
 end StableMap
 
