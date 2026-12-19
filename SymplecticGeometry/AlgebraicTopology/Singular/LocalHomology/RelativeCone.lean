@@ -15,8 +15,6 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Geometry.Manifold.Corners.RangeChart
-import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -70,18 +68,6 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)` of K-presheaves on `OnePoint X` induced by the
   inclusion of `N`.
 * `SymplecticGeometry.relativeConeKPresheaf R X N p`: its mapping cone.
-* `SymplecticGeometry.euclideanHalfSpaceFunctional m`: the first coordinate on
-  `ULift (EuclideanSpace ℝ (Fin m))`, whose half-space `{x | 0 ≤ x 0}` is Mathlib's
-  `EuclideanHalfSpace m` up to `ULift`. It is the functional of the half-space models of tame
-  boundary subsets.
-* `SymplecticGeometry.chartedSpaceHalfSpace m M`: the charts of an `m`-manifold with boundary,
-  modelled on Mathlib's `EuclideanHalfSpace m`, read in the half-space cut out by
-  `SymplecticGeometry.euclideanHalfSpaceFunctional m`. Used as a local instance, it lets Tau
-  Ceti's local homology lemmas for spaces charted on `{x : E | 0 ≤ f x}` apply to `M` as they
-  are. The transport adapts the one inside the proof of Tau Ceti's
-  `TauCeti.isZero_localHomology_of_isCompact_euclideanHalfSpace`, with `ULift` so that the model
-  can live in the universe of `M`.
-
 ## Main results
 
 * `SymplecticGeometry.IsTameBoundarySubset.exists_openPartialHomeomorph`: the local models of a
@@ -179,30 +165,6 @@ theorem isTameBoundarySubset_boundary : IsTameBoundarySubset n ((𝓡∂ (n + 1)
     Or.inr <| Or.inr fun y _ ↦ iff_of_true (mem_univ _) y.property⟩
 
 end Tame
-
-/-! ### The first coordinate functional -/
-
-section Functional
-
-variable (m : ℕ) [NeZero m]
-
-/-- The first coordinate `x ↦ x 0` on `ULift (EuclideanSpace ℝ (Fin m))`, a continuous linear
-functional whose half-space `{x | 0 ≤ x 0}` is Mathlib's `EuclideanHalfSpace m`, up to
-`ULift`. -/
-def euclideanHalfSpaceFunctional : StrongDual ℝ (ULift.{w} (EuclideanSpace ℝ (Fin m))) :=
-  (EuclideanSpace.proj (0 : Fin m)).comp
-    (ContinuousLinearEquiv.ulift (R₁ := ℝ) (M₁ := EuclideanSpace ℝ (Fin m))).toContinuousLinearMap
-
-variable {m} in
-@[simp]
-lemma euclideanHalfSpaceFunctional_apply (x : ULift.{w} (EuclideanSpace ℝ (Fin m))) :
-    euclideanHalfSpaceFunctional m x = x.down 0 := by
-  simp [euclideanHalfSpaceFunctional]
-
-lemma euclideanHalfSpaceFunctional_ne_zero : euclideanHalfSpaceFunctional.{w} m ≠ 0 := fun h ↦ by
-  simpa using congr($h (ULift.up (EuclideanSpace.single (0 : Fin m) 1)))
-
-end Functional
 
 /-! ### Local models of a tame boundary subset -/
 
@@ -522,52 +484,6 @@ theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w}
     (isHomotopyKSheaf_localChainKPresheaf_relativeConeSupport R p hX)
 
 end Homotopy
-
-/-! ### Charts in a half-space cut out by a functional -/
-
-section HalfSpace
-
-open scoped Manifold
-
-variable (m : ℕ) [NeZero m] (M : Type*) [TopologicalSpace M]
-  [ChartedSpace (EuclideanHalfSpace m) M]
-
-/-- The charts of an `m`-manifold `M` with boundary, modelled on `EuclideanHalfSpace m`, read in
-the half-space `{x | 0 ≤ euclideanHalfSpaceFunctional m x}` of
-`ULift.{w} (EuclideanSpace ℝ (Fin m))`: each chart is followed by the homeomorphism
-`x ↦ ULift.up x` between the two half-spaces. With it as a local instance, Tau Ceti's local
-homology lemmas for spaces charted on a half-space `{x : E | 0 ≤ f x}`, which ask for `E` in the
-universe of the space, apply to `M : Type w`. -/
-@[instance_reducible]
-def chartedSpaceHalfSpace :
-    ChartedSpace {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
-      0 ≤ euclideanHalfSpaceFunctional m x} M :=
-  let e : EuclideanHalfSpace m ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
-      0 ≤ euclideanHalfSpaceFunctional m x} := Homeomorph.ulift.symm.subtype fun x ↦ by simp
-  e.chartedSpaceComp M
-
-variable {m M}
-
-/-- The chart at `x` of `chartedSpaceHalfSpace m M` has the source of the chart at `x` of `M`. -/
-lemma chartedSpaceHalfSpace_chartAt_source (x : M) :
-    (@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x).source =
-      (chartAt (EuclideanHalfSpace m) x).source := by
-  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp,
-    OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source, preimage_univ,
-    inter_univ]
-
-/-- The chart at `x` of `chartedSpaceHalfSpace m M` is the chart at `x` of `M`, followed by
-`ULift.up`. -/
-@[simp]
-lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
-    ((@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x y : ULift _).down :
-      EuclideanSpace ℝ (Fin m)) =
-      Subtype.val (chartAt (EuclideanHalfSpace m) x y) := by
-  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp, OpenPartialHomeomorph.coe_trans,
-    Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply, Homeomorph.subtype_apply_coe]
-  simp
-
-end HalfSpace
 
 /-! ### Stalks of the relative cone K-presheaf -/
 

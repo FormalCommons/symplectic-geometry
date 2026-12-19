@@ -80,6 +80,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * `SymplecticGeometry.Floer.DiscClass`: the disc classes of a contractible orbit, a torsor under
   the spherical classes.
 * `SymplecticGeometry.Floer.DiscClass.mk`: the disc class of a raw cap.
+* `SymplecticGeometry.Floer.DiscClass.const`: the disc class of the constant disc of a constant
+  orbit.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`: the map to Tau Ceti's cap classes.
 * `SymplecticGeometry.Floer.DiscCappedOrbit`: the capped orbits with the action of the spherical
   classes.
@@ -197,6 +199,15 @@ theorem mk_vadd (a : Additive (π_ 2 M (x.val 0))) (D : RawCap (orbitLoop x)) :
     mk (a +ᵥ D) = hurewiczSphericalHom (x.val 0) 1 a +ᵥ mk D :=
   InducedAddTorsor.mk_vadd _ a D 0
 
+/-- The **constant disc class** of a contractible `1`-periodic orbit `x` that stays at `x 0`: the
+disc class of the constant disc at `x 0` (`TauCeti.Floer.isSmoothBasedCap_orbitLoop_const`). -/
+def const (hx : ∀ t, x.val t = x.val 0) : DiscClass x :=
+  mk (isSmoothBasedCap_orbitLoop_const hx).homotopyClass
+
+theorem const_def (hx : ∀ t, x.val t = x.val 0) :
+    const hx = mk (isSmoothBasedCap_orbitLoop_const hx).homotopyClass :=
+  (rfl)
+
 /-- **Every disc class is the translate of the class of a raw cap** by a spherical class. -/
 theorem exists_vadd_mk (q : DiscClass x) : ∃ (h : sphericalClasses M 1) (D : RawCap (orbitLoop x)),
     q = h +ᵥ mk D := by
@@ -250,6 +261,13 @@ theorem toOrbitCapClass_vadd (h : sphericalClasses M 1) (q : DiscClass x) :
   rw [OrbitCapClass.toSphericalCapClass_vadd, neg_neg, toOrbitCapClass_def, toOrbitCapClass_def,
     Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   exact (InducedAddTorsor.lift_vadd _ _ _ _ h q).trans (by rw [QuotientAddGroup.mk'_apply])
+
+/-- The comparison sends the constant disc class of a constant orbit to Tau Ceti's constant cap
+class. -/
+@[simp]
+theorem toOrbitCapClass_const (hx : ∀ t, x.val t = x.val 0) :
+    toOrbitCapClass area chern (const hx) = OrbitCapClass.const area chern hx := by
+  rw [const_def, toOrbitCapClass_mk, OrbitCapClass.const_def]
 
 end toOrbitCapClass
 
@@ -581,7 +599,7 @@ theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] {
         ∀ x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
           ∃ hx : ∀ t, x.val t = x.val 0, x.val 0 ∈ criticalPoints I f ∧
             grading hX hω hH chern hc
-                ⟨x, DiscClass.mk (isSmoothBasedCap_orbitLoop_const hx).homotopyClass⟩ =
+                ⟨x, DiscClass.const hx⟩ =
               manifoldMorseIndex I f (x.val 0) := by
   -- Tau Ceti's normalization for `-f`, whose Hamiltonian `ε (-f) = -H` has the fields `X_{H_t}`.
   obtain ⟨ε₀, hε₀, hTC⟩ := CappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex_sub
@@ -597,7 +615,8 @@ theorem exists_pos_forall_grading_const_eq_manifoldMorseIndex [CompactSpace M] {
     hcrit).manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank
   have hev : 2 ∣ Module.finrank ℝ E := even_iff_two_dvd.1
     (SymplecticForm.even_finrank (V := E) (hω.isNondegenerate.symplecticFormAt (x.val 0)))
-  rw [grading_discClass_mk hX hω hH chern hc 0, ← OrbitCapClass.const_def 0 chern hx, hgr]
+  rw [DiscClass.const_def, grading_discClass_mk hX hω hH chern hc 0,
+    ← OrbitCapClass.const_def 0 chern hx, hgr]
   omega
 
 end grading
