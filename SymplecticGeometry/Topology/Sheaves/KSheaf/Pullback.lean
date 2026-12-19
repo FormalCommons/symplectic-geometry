@@ -226,7 +226,6 @@ private lemma isIso_pullbackToSheafPullback : IsIso (pullbackToSheafPullback hf 
   have := isIso_stalkFunctor_map_pullbackToSheafPullback hf G
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
 
-
 /-- **The sheaf of a pulled-back K-sheaf is the sheaf pullback.** Let `f : X ⟶ Y` be an injective
 continuous map of locally compact Hausdorff spaces, such as a closed embedding. The sheaf
 pullback along `f` of the sheaf of a K-sheaf `G` on `Y` is, naturally in `G`, the sheaf of the
