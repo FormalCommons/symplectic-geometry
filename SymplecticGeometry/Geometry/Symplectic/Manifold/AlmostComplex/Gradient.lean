@@ -18,9 +18,9 @@ import TauCeti.Topology.Algebra.Module.BilinearForm
 /-!
 # Compatible almost complex structures with a prescribed negative gradient
 
-Let `ω` be a two-form on a manifold `M` that is compatible with a smooth almost complex
-structure `J₀`. We show that a compatible `J` may be taken to send one given smooth vector field
-to minus another while agreeing with `J₀` where prescribed.
+Let `ω` be a two-form on a Hausdorff σ-compact manifold `M` that is compatible with a smooth
+almost complex structure `J₀`. We show that a compatible `J` may be taken to send one given smooth
+vector field to minus another while agreeing with `J₀` where prescribed.
 
 * `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eq_and_apply_eq_neg`: let `X` and `Y` be
   smooth vector fields and `U` an open set such that `J₀ Y = -X` on `U` and `ω(X, Y) > 0` off `U`.
@@ -322,9 +322,10 @@ private theorem polarComplexStructure_apply_eq_neg' (hω : ω.IsNondegenerate) {
 
 end Polar
 
-/-- **A compatible almost complex structure sending one vector field to minus another.** Let
-`J₀` be a smooth almost complex structure compatible with `ω`, `X` and `Y` smooth vector fields,
-and `U` an open set with `J₀ Y = -X` on `U` and `ω(X, Y) > 0` off `U`. For every closed `K ⊆ U`
+/-- **A compatible almost complex structure sending one vector field to minus another.** On a
+Hausdorff σ-compact manifold, let `J₀` be a smooth almost complex structure compatible with `ω`,
+`X` and `Y` smooth vector fields, and `U` an open set with `J₀ Y = -X` on `U` and `ω(X, Y) > 0`
+off `U`. For every closed `K ⊆ U`
 there is a smooth almost complex structure `J` compatible with `ω` which equals `J₀` on `K` and
 sends `Y` to `-X` everywhere. -/
 theorem exists_compatible_eq_and_apply_eq_neg [T2Space M] [SigmaCompactSpace M]
@@ -383,9 +384,10 @@ theorem exists_compatible_eq_and_apply_eq_neg [T2Space M] [SigmaCompactSpace M]
       (fun v ↦ (hinner _ _ _).trans (bilin_apply_X_Y hJ₀ hψ hx v).1)
       fun v ↦ (hinner _ _ _).trans (bilin_apply_X_Y hJ₀ hψ hx v).2
 
-/-- **A compatible almost complex structure with a prescribed negative gradient.** Let `J₀` be a
-smooth almost complex structure compatible with `ω`, `f` a smooth function and `V` a smooth
-vector field with `df(V) < 0` wherever `df ≠ 0`. Suppose that `V = -∇f` for the metric
+/-- **A compatible almost complex structure with a prescribed negative gradient.** On a Hausdorff
+σ-compact manifold, let `J₀` be a smooth almost complex structure compatible with `ω`, `f` a
+smooth function and `V` a smooth vector field with `df(V) < 0` wherever `df ≠ 0`. Suppose that
+`V = -∇f` for the metric
 `g_{J₀} = ω(·, J₀ ·)` on an open set `U` that contains the critical points of `f`. Then for every
 closed `K ⊆ U` there is a smooth almost complex structure `J` compatible with `ω` which equals
 `J₀` on `K` and for whose metric `g_J = ω(·, J ·)` the negative gradient of `f` is `V`. -/
