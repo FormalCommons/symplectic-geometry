@@ -72,10 +72,12 @@ def toOptionSigma (x : Σ _ : C.V, OnePoint ℂ) : Σ _ : Option C.V, OnePoint �
   ⟨some x.1, x.2⟩
 
 variable {C} in
+/-- The point `z` of the sphere `v` of `C` is the point `z` of the sphere `some v`. -/
 @[simp]
 theorem toOptionSigma_mk (v : C.V) (z : OnePoint ℂ) : C.toOptionSigma ⟨v, z⟩ = ⟨some v, z⟩ :=
   (rfl)
 
+/-- Distinct points of the spheres of `C` stay distinct. -/
 theorem toOptionSigma_injective : Function.Injective C.toOptionSigma := by
   rintro ⟨v, z⟩ ⟨w, y⟩ h
   simp only [toOptionSigma_mk, Sigma.mk.injEq, Option.some.injEq, heq_eq_eq] at h
@@ -83,6 +85,7 @@ theorem toOptionSigma_injective : Function.Injective C.toOptionSigma := by
   rfl
 
 variable {C} in
+/-- No point of a sphere of `C` lies on the new sphere. -/
 @[simp]
 theorem toOptionSigma_ne_mk_none (x : Σ _ : C.V, OnePoint ℂ) (z : OnePoint ℂ) :
     C.toOptionSigma x ≠ ⟨none, z⟩ :=
@@ -97,6 +100,7 @@ def bubbleNodeFlagPoint : Option C.Flag × Bool → Σ _ : Option C.V, OnePoint 
   | (none, false) => ⟨none, OnePoint.infty⟩
   | (none, true) => C.toOptionSigma (flagPoint C.data (f, true))
 
+/-- The flag points of `C.bubbleNode f` are pairwise distinct. -/
 theorem bubbleNodeFlagPoint_injective : Function.Injective (C.bubbleNodeFlagPoint f) := by
   have hinj := @C.toOptionSigma_injective.eq_iff
   have hfp := @(flagPoint_injective C.data).eq_iff
@@ -235,25 +239,31 @@ def bubbleNodeDartEquiv :
     · rfl
 
 variable {C f} in
+/-- A branch `(some g, b)` with `g ≠ f` is the branch `(g, b)` of `C`. -/
 theorem bubbleNodeDartEquiv_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
     C.bubbleNodeDartEquiv f (some g, b) = .inl (g, b) := by
   simp [bubbleNodeDartEquiv, hg]
 
 variable {C} in
+/-- A branch `(some g, false)` is the branch `(g, false)` of `C`, or for `g = f` its half
+that ends on the new sphere. -/
 @[simp]
 theorem bubbleNodeDartEquiv_some_false (g : C.Flag) :
     C.bubbleNodeDartEquiv f (some g, false) = .inl (g, false) := by
   simp [bubbleNodeDartEquiv]
 
+/-- The branch `(some f, true)` runs from the new vertex to the source of `(f, false)`. -/
 @[simp]
 theorem bubbleNodeDartEquiv_some_self_true :
     C.bubbleNodeDartEquiv f (some f, true) = .inr false := by
   simp [bubbleNodeDartEquiv]
 
+/-- The branch `(none, false)` runs from the new vertex to the target of `(f, false)`. -/
 @[simp]
 theorem bubbleNodeDartEquiv_none_false : C.bubbleNodeDartEquiv f (none, false) = .inr true :=
   (rfl)
 
+/-- The branch `(none, true)` is the half of `(f, true)` that ends on the new vertex. -/
 @[simp]
 theorem bubbleNodeDartEquiv_none_true : C.bubbleNodeDartEquiv f (none, true) = .inl (f, true) :=
   (rfl)
