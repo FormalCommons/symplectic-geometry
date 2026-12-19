@@ -31,7 +31,8 @@ come from the faces of `σ` omitting an interior vertex.
   `Triple.face` are the triples that the product and face maps start from, and
   `Triple.IsProd`, `Triple.IsFace` say that given triples are these. The embeddings
   `Triple.IsProd.embLeft`, `Triple.IsProd.embRight` and `Triple.IsFace.emb` carry the vertices
-  of the source triples into those of the target.
+  of the source triples into those of the target; `Triple.IsProd.embLeft_embLeft` and the
+  lemmas after it say how they compose in the identities of a flow module.
 * `FlowModule P C`: a flow module in a monoidal category `C`, given by its objects, its product
   and face maps, and the three kinds of commutation identities among them: two products
   (`FlowModule.prod_assoc`), two faces (`FlowModule.face_face`), and a product with a face
@@ -95,6 +96,28 @@ lemma cast_rfl {z : Z.obj (op ⦋0⦌ₛ)} (x : P.P z) : P.cast rfl x = x := (rf
 lemma cast_cast {z z' z'' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (h' : z' = z'') (x : P.P z) :
     P.cast h' (P.cast h x) = P.cast (h.trans h') x := by
   subst h h'; rfl
+
+/-- Carrying a vertex with a generator over it along `f` and then along `g`, transporting the
+generator each time, is carrying it along a map `k` that agrees with `g ∘ f`. -/
+lemma sigma_map_cast_sigma_map_cast {α β γ : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
+    {v : β → Z.obj (op ⦋0⦌ₛ)} {w : γ → Z.obj (op ⦋0⦌ₛ)} {f : α → β} {g : β → γ} {k : α → γ}
+    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hk : ∀ x, u x = w (k x))
+    (hgf : ∀ x, g (f x) = k x) (x : Σ a, P.P (u a)) :
+    Sigma.map g (fun y ↦ P.cast (hg y)) (Sigma.map f (fun a ↦ P.cast (hf a)) x) =
+      (Sigma.map k (fun a ↦ P.cast (hk a)) x : Σ c, P.P (w c)) :=
+  Sigma.ext (hgf x.1)
+    ((cast_heq (hg _) _).trans ((cast_heq (hf _) _).trans (cast_heq (hk _) _).symm))
+
+/-- A set of vertices with generators over them, carried along `f` and then along `g`, is the
+set carried along a map `k` that agrees with `g ∘ f`. -/
+lemma image_sigma_map_cast_image {α β γ : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
+    {v : β → Z.obj (op ⦋0⦌ₛ)} {w : γ → Z.obj (op ⦋0⦌ₛ)} {f : α → β} {g : β → γ} {k : α → γ}
+    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hk : ∀ x, u x = w (k x))
+    (hgf : ∀ x, g (f x) = k x) (S : Set (Σ a, P.P (u a))) :
+    Sigma.map g (fun y ↦ P.cast (hg y)) '' (Sigma.map f (fun a ↦ P.cast (hf a)) '' S) =
+      Sigma.map (β₂ := fun c ↦ P.P (w c)) k (fun a ↦ P.cast (hk a)) '' S := by
+  rw [Set.image_image]
+  exact Set.image_congr fun x _ ↦ sigma_map_cast_sigma_map_cast hf hg hk hgf x
 
 @[simp]
 lemma gr_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.gr (P.cast h x) = P.gr x := by
@@ -521,6 +544,76 @@ lemma IsProd.q_heq (h : t.IsProd t₁ t₂) : t₂.q ≍ t.q := by
 lemma IsProd.q_heq_p (h : t.IsProd t₁ t₂) : t₁.q ≍ t₂.p := by
   obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
   exact (q_prodLeft_heq ..).trans (p_prodRight_heq ..).symm
+
+/-! #### The embeddings in the identities of a flow module -/
+
+section Identities
+
+variable {t₃ t₁₂ t₂₃ t₁' t₂' : Triple P} {j : ℕ}
+
+/-- For the two ways of writing a triple as a product of three, the first source sits in `t` in
+the same way. -/
+lemma IsProd.embLeft_embLeft (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h' : t.IsProd t₁ t₂₃) (i : Fin (t₁.n + 1)) : h.embLeft (h₁₂.embLeft i) = h'.embLeft i :=
+  Fin.ext (by simp)
+
+/-- For the two ways of writing a triple as a product of three, the middle source sits in `t` in
+the same way. -/
+lemma IsProd.embLeft_embRight (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) (i : Fin (t₂.n + 1)) :
+    h.embLeft (h₁₂.embRight i) = h'.embRight (h₂₃.embLeft i) :=
+  Fin.ext (by simp)
+
+/-- For the two ways of writing a triple as a product of three, the last source sits in `t` in
+the same way. -/
+lemma IsProd.embRight_embRight (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) (i : Fin (t₃.n + 1)) :
+    h'.embRight (h₂₃.embRight i) = h.embRight i :=
+  Fin.ext (by simp [← h₁₂.n_eq, Nat.add_assoc])
+
+/-- If `t₁'` is the face of `t₁` at `j`, the vertices of `t₁'` sit in `t` in the same way
+through the product `t'` of `t₁'` and `t₂` and its face map at `j`, as through the face map and
+the product `t` of `t₁` and `t₂`. -/
+lemma IsFace.emb_embLeft_of_isFace_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁' t₂) (hf : t.IsFace j t') (i : Fin (t₁'.n + 1)) :
+    hf.emb (h'.embLeft i) = h.embLeft (h₁.emb i) :=
+  Fin.ext (by simp [IsFace.val_emb])
+
+/-- If `t₁'` is the face of `t₁` at `j`, the vertices of `t₂` sit in `t` in the same way through
+the product `t'` of `t₁'` and `t₂` and its face map at `j`, as through the product `t` of `t₁`
+and `t₂`. -/
+lemma IsFace.emb_embRight_of_isFace_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁' t₂) (hf : t.IsFace j t') (i : Fin (t₂.n + 1)) :
+    hf.emb (h'.embRight i) = h.embRight i := by
+  have := h₁.n_eq
+  have := h₁.lt_n
+  refine Fin.ext ?_
+  simp only [IsFace.val_emb, IsProd.val_embRight]
+  split_ifs <;> omega
+
+/-- If `t₂'` is the face of `t₂` at `j`, the vertices of `t₁` sit in `t` in the same way through
+the product `t'` of `t₁` and `t₂'` and its face map at `t₁.n + j`, as through the product `t` of
+`t₁` and `t₂`. -/
+lemma IsFace.emb_embLeft_of_isFace_right (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁ t₂') (hf : t.IsFace (t₁.n + j) t') (i : Fin (t₁.n + 1)) :
+    hf.emb (h'.embLeft i) = h.embLeft i := by
+  have := h₂.pos
+  have := i.isLt
+  refine Fin.ext ?_
+  simp only [IsFace.val_emb, IsProd.val_embLeft]
+  split_ifs <;> omega
+
+/-- If `t₂'` is the face of `t₂` at `j`, the vertices of `t₂'` sit in `t` in the same way
+through the product `t'` of `t₁` and `t₂'` and its face map at `t₁.n + j`, as through the face
+map and the product `t` of `t₁` and `t₂`. -/
+lemma IsFace.emb_embRight_of_isFace_right (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁ t₂') (hf : t.IsFace (t₁.n + j) t') (i : Fin (t₂'.n + 1)) :
+    hf.emb (h'.embRight i) = h.embRight (h₂.emb i) := by
+  refine Fin.ext ?_
+  simp only [IsFace.val_emb, IsProd.val_embRight]
+  split_ifs <;> omega
+
+end Identities
 
 end Embeddings
 

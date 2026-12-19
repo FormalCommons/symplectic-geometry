@@ -14,7 +14,8 @@ For a product map with sources `t₁` and `t₂` into a triple `t` (`h : t.IsPro
 stratum `Stratum.prod h s₁ s₂` of `t` glues strata `s₁` of `t₁` and `s₂` of `t₂` at the vertex
 `t₁.n` [Pardon2016, §7.1]. This file shows that `s₁` and `s₂` can be read off from the product,
 so that `Stratum.prod h` is injective, and that the strata of `t` that are products are exactly
-those that have the cut pair of `h` among their cut pairs.
+those that have the cut pair of `h` among their cut pairs. It also proves the identities between
+products and faces of strata that the flow module of strata needs.
 
 ## Main definitions and results
 
@@ -34,6 +35,10 @@ those that have the cut pair of `h` among their cut pairs.
   cut pair into a stratum of `t₁`, which keeps its vertices up to `t₁.n` and its cut pairs up to
   the cut pair of `h`, and one of `t₂`, which keeps the rest from that cut pair on, with its
   vertices shifted back by `t₁.n`.
+* `Stratum.prod_assoc`, `Stratum.prod_face_left`, `Stratum.prod_face_right`: the products and
+  faces of strata satisfy the identities `FlowModule.prod_assoc`, `FlowModule.prod_face_left`
+  and `FlowModule.prod_face_right` of a flow module, with the same hypotheses; these are the
+  identities that the flow module of strata [Pardon2016, Definition 7.1.7] needs.
 
 ## References
 
@@ -470,6 +475,61 @@ theorem cut_mem_cuts_iff_exists_prod : h.cut ∈ s.cuts ↔ ∃ s₁ s₂, prod 
     (s.cuts_prod_split hi)⟩, ?_⟩
   rintro ⟨s₁, s₂, rfl⟩
   exact ⟨_, cut_prod_m h s₁ s₂⟩
+
+/-! ### The identities of products and faces of strata -/
+
+variable {t' t₃ t₁₂ t₂₃ t₁' t₂' : Triple P} {j : ℕ}
+
+/-- Products of strata are associative: for the two ways of writing a triple `t` as a product of
+`t₁`, `t₂` and `t₃`, the products of three strata agree [Pardon2016, Definition 7.1.7]. -/
+theorem prod_assoc (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃) (h₂₃ : t₂₃.IsProd t₂ t₃)
+    (h' : t.IsProd t₁ t₂₃) (s₁ : Stratum t₁) (s₂ : Stratum t₂) (s₃ : Stratum t₃) :
+    prod h (prod h₁₂ s₁ s₂) s₃ = prod h' s₁ (prod h₂₃ s₂ s₃) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · simp only [vertices_prod, Set.image_union, Set.image_image, Set.union_assoc,
+      h₁₂.embLeft_embLeft h h', h₁₂.embLeft_embRight h h₂₃ h', h₁₂.embRight_embRight h h₂₃ h']
+  · rw [cuts_prod, cuts_prod, cuts_prod, cuts_prod, Set.image_union, Set.image_union,
+      Set.union_assoc,
+      Generators.image_sigma_map_cast_image _ _ h'.vertex_left (h₁₂.embLeft_embLeft h h'),
+      Generators.image_sigma_map_cast_image _ _ h.vertex_right (h₁₂.embRight_embRight h h₂₃ h'),
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₂₃.vertex_left v).trans (h'.vertex_right _)) (h₁₂.embLeft_embRight h h₂₃ h'),
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₂₃.vertex_left v).trans (h'.vertex_right _)) fun _ ↦ rfl]
+
+/-- A product of strata with a face of the first one is a face of a product of strata
+[Pardon2016, Definition 7.1.7]. -/
+theorem prod_face_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁' t₂)
+    (hf : t.IsFace j t') (s₁ : Stratum t₁') (s₂ : Stratum t₂) :
+    prod h (s₁.face h₁) s₂ = (prod h' s₁ s₂).face hf := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · simp only [vertices_prod, vertices_face, Set.image_union, Set.image_image,
+      h₁.emb_embLeft_of_isFace_left h h' hf, h₁.emb_embRight_of_isFace_left h h' hf]
+  · rw [cuts_prod, cuts_face, cuts_face, cuts_prod, Set.image_union,
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₁.vertex_eq v).trans (h.vertex_left _)) fun _ ↦ rfl,
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₁.vertex_eq v).trans (h.vertex_left _))
+        (h₁.emb_embLeft_of_isFace_left h h' hf),
+      Generators.image_sigma_map_cast_image _ _ h.vertex_right
+        (h₁.emb_embRight_of_isFace_left h h' hf)]
+
+/-- A product of strata with a face of the second one is a face of a product of strata
+[Pardon2016, Definition 7.1.7]. -/
+theorem prod_face_right (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁ t₂')
+    (hf : t.IsFace (t₁.n + j) t') (s₁ : Stratum t₁) (s₂ : Stratum t₂') :
+    prod h s₁ (s₂.face h₂) = (prod h' s₁ s₂).face hf := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · simp only [vertices_prod, vertices_face, Set.image_union, Set.image_image,
+      h₂.emb_embLeft_of_isFace_right h h' hf, h₂.emb_embRight_of_isFace_right h h' hf]
+  · rw [cuts_prod, cuts_face, cuts_face, cuts_prod, Set.image_union,
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₂.vertex_eq v).trans (h.vertex_right _)) fun _ ↦ rfl,
+      Generators.image_sigma_map_cast_image _ _
+        (fun v ↦ (h₂.vertex_eq v).trans (h.vertex_right _))
+        (h₂.emb_embRight_of_isFace_right h h' hf),
+      Generators.image_sigma_map_cast_image _ _ h.vertex_left
+        (h₂.emb_embLeft_of_isFace_right h h' hf)]
 
 end Stratum
 
