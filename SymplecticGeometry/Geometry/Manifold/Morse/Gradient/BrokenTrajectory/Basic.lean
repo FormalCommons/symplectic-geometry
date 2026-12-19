@@ -18,7 +18,8 @@ rest points of that flow are the critical points of `f`
 (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). So the records of trajectories and of
 broken trajectories `Flow.trajectoryRecords` and `Flow.brokenTrajectoryRecords` of that flow on
 levels `c : ι → ℝ` have the properties proved in
-`SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic` for any such flow: `f` decreases strictly along the chain of a broken trajectory, and the points
+`SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic` for any such flow: `f` decreases strictly
+along the chain of a broken trajectory, and the points
 and levels of a record from `p` to `r` lie in `Ioo (f r) (f p)`. This file states in terms of
 critical points the facts that involve the rest points of the flow, as Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords` does for the flow of an adapted
@@ -29,7 +30,8 @@ It then specializes to the negative gradient flow the spaces of broken trajector
 boundary and their concatenation, built for any flow with a continuous strict Lyapunov function in
 `SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space`. Indexed by the critical points of `f`,
 the concatenations are the composition maps
-`SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` of the negative gradient flow; they adapt Tau Ceti's
+`SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` of the negative gradient flow; they
+adapt Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceComp` and its lemmas
 (`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`).
 
