@@ -129,6 +129,10 @@ they are not instance arguments, so that an ordinary `@[simp]` lemma no longer m
 has visited the subterms. After the rewrite, `FundamentalGroupoid.map_obj` brings the fibre types
 of the two sides to the same form, and `simp` can close the goal.
 
+The lemmas that give the values of flat sections of the constant system, such as
+`coe_locallyConstantToFlatSubmodule_apply`, are `@[simp↓]` for the same reason: there Tau Ceti's
+`constantFunctor_obj_obj` rewrites the fibres `((constantFunctor Y).obj M).obj x` to `M`.
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
@@ -727,9 +731,9 @@ def locallyConstantToFlatSubmodule :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The flat section given by a locally constant function `f` is `f`. This is not a `simp` lemma:
-`simp` first rewrites the fibres of the constant system to `M`, and no longer finds this left-hand
-side. -/
+/-- The flat section given by a locally constant function `f` is `f`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem coe_locallyConstantToFlatSubmodule_apply (f : LocallyConstant U M) :
     (locallyConstantToFlatSubmodule M U f).val = ⇑f :=
   (rfl)
@@ -743,16 +747,16 @@ def locallyConstantEquivFlatSubmodule [LocallyPathConnectedSpace U] :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The flat section given by a locally constant function `f` is `f`. This is not a `simp` lemma:
-`simp` first rewrites the fibres of the constant system to `M`, and no longer finds this left-hand
-side. -/
+/-- The flat section given by a locally constant function `f` is `f`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem coe_locallyConstantEquivFlatSubmodule_apply [LocallyPathConnectedSpace U]
     (f : LocallyConstant U M) : (locallyConstantEquivFlatSubmodule M U f).val = ⇑f :=
   (rfl)
 
-/-- The locally constant function given by a flat section `s` is `s`. This is not a `simp`
-lemma: `simp` first rewrites the fibres of the constant system to `M`, and no longer finds this
-left-hand side. -/
+/-- The locally constant function given by a flat section `s` is `s`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem coe_locallyConstantEquivFlatSubmodule_symm_apply [LocallyPathConnectedSpace U]
     (s : ((constantFunctor Y).obj M).flatSubmodule U) :
     ⇑((locallyConstantEquivFlatSubmodule M U).symm s) = s.val :=
@@ -769,8 +773,9 @@ def locallyConstantToFlatSections :
       naturality _ _ _ := rfl }
 
 /-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a locally constant
-function `f` to `f`. This is not a `simp` lemma: `simp` first rewrites the fibres of the constant
-system to `M`, and no longer finds this left-hand side. -/
+function `f` to `f`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem coe_locallyConstantToFlatSections_hom_app_apply (U : (Opens Y)ᵒᵖ)
     (f : LocallyConstant U.unop M) :
     ((locallyConstantToFlatSections Y M).hom.app U f).val = ⇑f :=
@@ -791,8 +796,9 @@ def flatSectionsConstantIso :
     fun _ ↦ rfl
 
 /-- Over an open `U`, the isomorphism `flatSectionsConstantIso` sends a flat section `s` to the
-function `s`. This is not a `simp` lemma: `simp` first rewrites the type of the image, and no
-longer finds this left-hand side. -/
+function `s`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
 theorem flatSectionsConstantIso_hom_hom_app_apply (U : (Opens Y)ᵒᵖ)
     (s : ((constantFunctor Y).obj M).flatSubmodule (U.unop : Set Y))
     (x : U.unop) :
