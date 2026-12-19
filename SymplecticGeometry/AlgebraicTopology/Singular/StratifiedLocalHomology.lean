@@ -42,9 +42,14 @@ first step of his proof of Proposition 6.2.3: it is the line `L.line (σ p)` in 
   (`HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero`), the homology of the chains of
   `σ p` in degree `j` is that of the stratified chains in degree `i₀ + j`, where
   `i₀ = d - dim (σ p)` (`SymplecticGeometry.stratifiedChainsHomologyIso`). Its inverse is induced
-  by the projection of the double complex onto its column `i₀`. The inclusion of that column is
-  not a chain map in general, since on it the total differential also has the stratum maps to the
-  strata above `σ p`. In degrees below `i₀` the stratified chains are exact
+  by the projection of the double complex onto its column `i₀`. On the chains of a stratum `s` of
+  codimension `i₀` in degree `j`, the projection
+  `HomologicalComplex₂.totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times the inclusion of the
+  summand of `s` (`SymplecticGeometry.stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom`),
+  and it vanishes on the other columns
+  (`SymplecticGeometry.stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne`). The inclusion of
+  that column is not a chain map in general, since on it the total differential also has the
+  stratum maps to the strata above `σ p`. In degrees below `i₀` the stratified chains are exact
   (`SymplecticGeometry.exactAt_stratifiedChains_of_lt`), and when `dim (σ p) > d` they are acyclic
   (`SymplecticGeometry.acyclic_stratifiedChains_of_lt`).
 
@@ -227,6 +232,38 @@ theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : �
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
             ⟨σ p, by omega⟩) j := by
   simp [stratifiedChainsHomologyIso]
+
+/-- If the differential of the double complex into its column `i` vanishes, then on the
+degree-`j` chains of a stratum `s` of codimension `i`, the projection
+`HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains onto that column, followed
+by the identification of the extended column in degree `i + j` with the column in degree `j`, is
+`(-1) ^ (i * j)` times the inclusion of the summand of `s`. -/
+@[reassoc]
+theorem stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom
+    (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ) (hs : dim s = d - i) (hn : i + j = n)
+    (hd : (stratifiedChainsDoubleComplex p L d h).d (i + 1) i = 0) :
+    stratifiedChainsι p L d h s i j n hs hn ≫
+        ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i hd).f n ≫
+        (((stratifiedChainsDoubleComplex p L d h).X i).extendXIso
+          (ComplexShape.embeddingDownNatAdd i) (by simp [← hn, add_comm])).hom =
+      ((-1 : ℤ) ^ (i * j)) •
+        ((biproduct.ι (fun t : {t : S // dim t = d - i} ↦
+            stratumChains C σ p (L.line t.val) t.val) ⟨s, hs⟩).f j ≫
+          (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j) := by
+  rw [stratifiedChainsι_def, Category.assoc, Category.assoc,
+    HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_assoc, Units.smul_def]
+  simp
+
+/-- The projection `HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains onto a
+column `i₀` vanishes on the chains of the strata of codimension `i ≠ i₀`. -/
+@[reassoc]
+theorem stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne (h : TauCeti.IsCellLike σ dim)
+    (s : S) {i i₀ : ℕ} (hi : i ≠ i₀) (j n : ℕ) (hs : dim s = d - i) (hn : i + j = n)
+    (hd : (stratifiedChainsDoubleComplex p L d h).d (i₀ + 1) i₀ = 0) :
+    stratifiedChainsι p L d h s i j n hs hn ≫
+        ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i₀ hd).f n = 0 := by
+  rw [stratifiedChainsι_def, Category.assoc, Category.assoc,
+    HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_of_ne _ _ _ hi, comp_zero, comp_zero]
 
 /-- The stratified chains are exact in degrees below `d - dim (σ p)`. -/
 theorem exactAt_stratifiedChains_of_lt (h : TauCeti.IsCellLike σ dim) {n : ℕ}

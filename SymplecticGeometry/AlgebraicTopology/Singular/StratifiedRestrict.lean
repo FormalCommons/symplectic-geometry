@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.Data.Set.Restrict
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
@@ -65,6 +66,12 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces
   it is zero (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le`,
   `SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not`).
+* `SymplecticGeometry.stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f`: the
+  restriction is compatible with the projections of the stratified chains of `M` and of `M^{≤t}`
+  onto the columns that hold the stratum of `p` (`HomologicalComplex₂.totalToExtendOfDToEqZero`,
+  used for the inverse of `SymplecticGeometry.stratifiedChainsHomologyIso`), followed by the
+  projections onto the summand of that stratum, up to
+  `SymplecticGeometry.stratumChainsRestrictPreimageIso` and with no sign.
 * `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
   `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
   the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
@@ -717,6 +724,89 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n :
   rw [stratifiedChainsRestrictIic_f,
     stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j n hs hn hst,
     zero_comp]
+
+/-- **The restriction against the projections onto the column of `σ p`** (Pardon, Example 6.2.1
+and the proof of Proposition 6.2.3). Let `i' = dim t - dim (σ p)`, so that the stratum of `p`
+has codimension `i' + k` in `M` and `i'` in `M^{≤t}`, where it is `⟨σ p, p.property⟩`, that is
+`(Iic t).restrictPreimage σ p` (`Set.restrictPreimage_mk`). In degree `n = (i' + j) + k`, the
+restriction to the closed stratum, followed by the projection
+`HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains of `M^{≤t}` onto their
+column `i'` and then by the projection of that column onto the summand of the stratum of `p`,
+is the projection of the stratified chains of `M` onto their column `i' + k` and then onto the
+summand of the stratum of `p`, followed by the inverse of `stratumChainsRestrictPreimageIso`.
+
+No sign remains: the sign `(-1) ^ (k * j)` of the restriction and the sign `(-1) ^ (i' * j)` of
+the projection for `M^{≤t}` multiply to the sign `(-1) ^ ((i' + k) * j)` of the projection for
+`M`. -/
+theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
+    (hi' : (i' : ℤ) = dim t - dim (σ p)) (j n : ℕ) (hn : i' + j + k = n) :
+    (stratifiedChainsRestrictIic L d h p hk).f n ≫
+        ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
+            (by simp [← hn])).hom ≫
+        ((stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).totalToExtendOfDToEqZero i'
+            (((isZero_stratifiedChainsColumn_of_lt p (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t)) (by simp; omega)).of_iso
+              (stratifiedChainsDoubleComplexXIso p (L.restrictPreimage (Iic t)) (dim t)
+                (h.restrictPreimage (IsLowerSet.Iic t)) (i' + 1))).eq_of_src _ _)).f (i' + j) ≫
+        (((stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).X i').extendXIso (embeddingDownNatAdd i')
+            (by simp [add_comm])).hom ≫
+        ((stratifiedChainsDoubleComplexXIso p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t)) i').hom ≫
+          biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - i'} ↦
+            stratumChains C ((Iic t).restrictPreimage σ) p (L.line s.val.val) s.val)
+            ⟨⟨σ p, p.property⟩, by dsimp only; omega⟩).f j =
+      ((stratifiedChainsDoubleComplex p.val L d h).totalToExtendOfDToEqZero (i' + k)
+          (((isZero_stratifiedChainsColumn_of_lt p.val L d h (by omega)).of_iso
+            (stratifiedChainsDoubleComplexXIso p.val L d h (i' + k + 1))).eq_of_src _ _)).f n ≫
+        (((stratifiedChainsDoubleComplex p.val L d h).X (i' + k)).extendXIso
+          (embeddingDownNatAdd (i' + k)) (by simp [← hn]; omega)).hom ≫
+        ((stratifiedChainsDoubleComplexXIso p.val L d h (i' + k)).hom ≫
+          biproduct.π (fun s : {s : S // dim s = d - ↑(i' + k)} ↦
+            stratumChains C σ p.val (L.line s.val) s.val) ⟨σ p, by push_cast; omega⟩).f j ≫
+        (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
+          ⟨σ p, p.property⟩).inv.f j := by
+  subst hn
+  refine stratifiedChains_hom_ext p.val L d h fun s i j₁ hs hn ↦ ?_
+  by_cases hi : i = i' + k
+  · subst hi
+    obtain rfl : j = j₁ := by omega
+    rw [stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc, Preadditive.zsmul_comp,
+      Category.assoc, ← HomologicalComplex.comp_f_assoc
+        (stratifiedChainsDoubleComplexXIso p.val L d h (i' + k)).inv, Iso.inv_hom_id_assoc]
+    by_cases hst : s ≤ t
+    · rw [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j _ hs hn i'
+          rfl hst, Preadditive.zsmul_comp, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+        stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc, Preadditive.zsmul_comp,
+        Category.assoc,
+        ← HomologicalComplex.comp_f (stratifiedChainsDoubleComplexXIso p
+          (L.restrictPreimage (Iic t)) (dim t) (h.restrictPreimage (IsLowerSet.Iic t)) i').inv,
+        Iso.inv_hom_id_assoc, Preadditive.comp_zsmul, smul_smul, ← pow_add,
+        ← add_mul, add_comm k i', ← HomologicalComplex.comp_f (biproduct.ι _ _),
+        ← HomologicalComplex.comp_f_assoc (biproduct.ι _ _)]
+      by_cases hsp : s = σ p
+      · subst hsp
+        rw [biproduct.ι_π_self, biproduct.ι_π_self, HomologicalComplex.id_f,
+          HomologicalComplex.id_f, Category.comp_id, Category.id_comp]
+      · rw [biproduct.ι_π_ne _ fun e ↦ hsp (congrArg (fun x ↦ x.val.val) e),
+          biproduct.ι_π_ne _ fun e ↦ hsp (congrArg Subtype.val e), HomologicalComplex.zero_f,
+          HomologicalComplex.zero_f, comp_zero, zero_comp]
+    · have hsp : s ≠ σ p := fun e ↦ hst (e ▸ p.property)
+      rw [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j _ hs hn
+          (fun h' ↦ hst h'.1), zero_comp, ← HomologicalComplex.comp_f_assoc (biproduct.ι _ _),
+        biproduct.ι_π_ne _ fun e ↦ hsp (congrArg Subtype.val e), HomologicalComplex.zero_f,
+        zero_comp, smul_zero]
+  · rw [stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _ hi, zero_comp]
+    by_cases hst : s ≤ t ∧ k ≤ i
+    · obtain ⟨i₁, rfl⟩ : ∃ i₁, i = i₁ + k := ⟨i - k, by omega⟩
+      rw [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j₁ _ hs hn i₁
+          rfl hst.1, Preadditive.zsmul_comp, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+        stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _ (by omega), zero_comp,
+        comp_zero, smul_zero]
+    · rw [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j₁ _ hs hn
+        hst, zero_comp]
 
 end Restriction
 
