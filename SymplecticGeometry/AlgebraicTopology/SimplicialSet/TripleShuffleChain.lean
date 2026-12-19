@@ -49,9 +49,9 @@ vertex `0` is `(0, 0)` carries the cone from `(0, 0)` on `Δ[p] × Δ[a]` to the
 
 The definition of the triple shuffle chain and its naturality in the coefficient object follow
 Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
-on cones `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone` adapts Tau Ceti's
-`SSet.stdSimplex.map_cone`, its analogue for the second factor applies it, and their chain-level
-forms adapt
+on cones `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone` and its analogue for the
+second factor apply Tau Ceti's `SSet.stdSimplex.map_cone` to each component, and their
+chain-level forms adapt
 `SSet.stdSimplex.chainComplexMap_f_prodConeChain`.  Tau Ceti's module does not
 expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` both key steps
 read; this file imports it with `import all` for that reason.
