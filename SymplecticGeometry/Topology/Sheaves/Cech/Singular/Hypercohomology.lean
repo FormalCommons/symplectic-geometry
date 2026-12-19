@@ -42,7 +42,8 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
   `ℤ`-indexed cochain complexes `TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheaf L`
   is the extension to `ℤ` of `cechSingularTotal L U`. It combines the isomorphism above, Tau Ceti's
   change of coefficients `TauCeti.CategoryTheory.cechComplexFunctorMapIso` for extension by zero,
-  and the comparison of totals `HomologicalComplex₂.totalExtendIso`.
+  and the comparison of totals `HomologicalComplex₂.totalExtendIso`. On each summand it is given by
+  `ιTotal_cechTotalComplexRestrictIntCochainComplexPresheafIso_hom_f`.
 * `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology L n`: `H^n(Y; L)` is the Čech
   hypercohomology `TauCeti.Topology.cechHypercohomology` in degree `n` of the presheaf of
   `ℤ`-indexed cochain complexes, through Tau Ceti's comparison
@@ -246,6 +247,39 @@ lemma cechTotalComplexRestrictIntCochainComplexPresheafIso_hom :
         ((cechSingularBicomplex L U).totalExtendIso
           ComplexShape.areTotalCompatible_embeddingUpNat).inv :=
   (rfl)
+
+/-- On the summand of bidegree `(p, q)` of the total complex over `ℤ` (written `(p', q')`,
+of total degree `n'`), `cechTotalComplexRestrictIntCochainComplexPresheafIso` is the term
+`((cechComplexRestrictIntCochainComplexPresheafIso L U).hom.f p).f q'`, between the
+identifications of the bidegree `(p, q)` terms of the two extensions to `ℤ` with the
+`ℕ`-indexed terms, followed by the inclusion of the summand of bidegree `(p, q)` of
+`cechSingularTotal L U`. -/
+@[reassoc]
+lemma ιTotal_cechTotalComplexRestrictIntCochainComplexPresheafIso_hom_f (p q n : ℕ)
+    (h : p + q = n) {p' q' n' : ℤ} (hp : (p : ℤ) = p') (hq : (q : ℤ) = q') (hn : (n : ℤ) = n') :
+    HomologicalComplex₂.ιTotal (((cechComplexFunctor U).obj
+        (restrictIntCochainComplexPresheaf L)).extend ComplexShape.embeddingUpNat)
+        (ComplexShape.up ℤ) p' q' n' (by simp [← hp, ← hq, ← hn, ← h]) ≫
+      (cechTotalComplexRestrictIntCochainComplexPresheafIso L U).hom.f n' =
+    (((cechComplexFunctor U).obj (restrictIntCochainComplexPresheaf L)).extendXIso
+        ComplexShape.embeddingUpNat hp).hom.f q' ≫
+      ((cechComplexRestrictIntCochainComplexPresheafIso L U).hom.f p).f q' ≫
+      (((cechSingularBicomplex L U).X p).extendXIso ComplexShape.embeddingUpNat hq).hom ≫
+      (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p q n h ≫
+      ((cechSingularTotal L U).extendXIso ComplexShape.embeddingUpNat hn).inv := by
+  subst hp hq hn
+  rw [cechTotalComplexRestrictIntCochainComplexPresheafIso_hom]
+  -- `erw`: the extension to `ℤ` of the columns and then of the rows of `cechSingularBicomplex L U`
+  -- is its image under `HomologicalComplex₂.extendFunctor` only after unfolding that functor
+  erw [HomologicalComplex.comp_f, HomologicalComplex₂.ιTotal_map_assoc,
+    HomologicalComplex₂.ιTotal_totalExtendIso_inv_f ComplexShape.areTotalCompatible_embeddingUpNat
+      _ (n := n) rfl p q rfl rfl]
+  rw [one_smul, ← HomologicalComplex₂.extendXIso_inv_f_extendMap_f_f_extendFunctorObjXXIso_hom_assoc
+    (e₁ := ComplexShape.embeddingUpNat) (e₂ := ComplexShape.embeddingUpNat) (i' := (p : ℤ))
+    (j' := (q : ℤ)) _ _ rfl rfl, HomologicalComplex.hom_inv_id_f_assoc]
+  -- `rw [Category.assoc]` does not see the composite, whose middle term is the same object
+  -- written in the two forms above
+  exact (Category.assoc _ _ _).symm
 
 /-- On the column of Čech degree zero, `cechComplexRestrictIntCochainComplexPresheafIso` takes
 Tau Ceti's Čech augmentation to the extension to `ℤ` of `cechSingularCoaugmentation L U`. -/
