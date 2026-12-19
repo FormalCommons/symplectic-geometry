@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
-import Mathlib.Analysis.Calculus.FDeriv.Linear
-import TauCeti.Analysis.Calculus.FDeriv.LevelSet
+import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 
 /-!
 # Convex open sets minus a piece of a hyperplane
@@ -17,8 +16,7 @@ Let `T` be a convex open set in a real topological vector space and `g` a nonzer
 linear functional. Removing from `T` any subset `L` of the hyperplane `g = 0` leaves at most two
 preconnected pieces: the points of `T \ L` where `0 ≤ g`, and those where `g ≤ 0`. Each piece
 lies between the convex set `T ∩ {±g > 0}` and its closure (an open half-space of `g` has the
-closed one as closure, by Tau Ceti's `IsClosed.closure_setOfPred_lt_eq_of_fderiv_ne_zero`, as
-`g` is its own derivative), and the closure of each
+closed one as closure, `ContinuousLinearMap.closure_setOfPred_pos`), and the closure of each
 contains `T ∩ L` (`Convex.exists_isPreconnected_diff_of_subset_ker`). If `T` meets the
 hyperplane outside `L`, the two pieces share a point and `T \ L` is preconnected
 (`Convex.isPreconnected_diff_of_subset_ker`).
@@ -48,8 +46,7 @@ nonnegative lie in the closure of those where it is positive. -/
 theorem _root_.IsOpen.inter_setOfPred_nonneg_subset_closure [ContinuousAdd V] (hT : IsOpen T)
     (hg : g ≠ 0) :
     T ∩ {z | 0 ≤ g z} ⊆ closure (T ∩ {z | 0 < g z}) := by
-  rw [← (isClosed_le continuous_const g.continuous).closure_setOfPred_lt_eq_of_fderiv_ne_zero
-    fun _ _ ↦ by rwa [g.fderiv]]
+  rw [← g.closure_setOfPred_pos hg]
   exact hT.inter_closure
 
 omit [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] in
