@@ -124,7 +124,7 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
       (f := fun t y ↦ u t ⟨i, y⟩) (hu2.of_le one_le_two) (mem_extChartAt_source _)),
       hψ.eventually hsrc] with w h1 h2
     refine h1.trans ?_
-    rw [← variation_eq_mfderiv, ← hξ]
+    rw [← Manifold.curveVelocity_apply, ← variation_apply, ← hξ]
     -- The coordinate reading of `ξ` is its image under the trivialization at `u 0 ⟨i, x⟩`.
     have hc := DFunLike.congr_fun (TangentBundle.continuousLinearMapAt_trivializationAt (𝕜 := ℝ)
       (I := I) (x₀ := hu.restrictZero i x) h2) (ξ (ψ.symm w))

@@ -144,6 +144,15 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
   `f` with $Y' = f^{-1}(Z')$, such as the inclusion of an invariant subpair, induces a
   monomorphism of cones in each degree.
 
+## Implementation notes
+
+A map of pairs `(ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)` is written
+`𝟙 (ModuleCat.of R R) ×ₘ f` (`Prod.mkHom`) rather than as an ascribed pair
+`((𝟙 _, f) : _ ⟶ _)`. Whatever form a lemma is stated in, `simp` can fail to rewrite with it a
+map of pairs that the goal writes as an ascribed pair: `simp only [← circleChains_map]` leaves
+`(circleChains.bifunctor _).map ((𝟙 _, f) : _ ⟶ _)` unchanged. It rewrites one written with
+`×ₘ`. So statements, and the terms they produce, write maps of pairs with `×ₘ`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -972,9 +981,10 @@ lemma circleChains_obj (R : Type u) [Ring R] (P : CirclePair.{u}) :
   (rfl)
 
 open CategoryTheory in
+open scoped CategoryTheory.Prod in
 lemma circleChains_map (R : Type u) [Ring R] {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (circleChains R).map f = (circleChains.bifunctor (ModuleCat.{u} R)).map
-      ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)) :=
+      (𝟙 (ModuleCat.of R R) ×ₘ f) :=
   (rfl)
 
 namespace circleChains
@@ -1024,7 +1034,7 @@ lemma inr_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
     inr R P ≫ (circleChains R).map f =
       (chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ≫ inr R P' :=
   ((NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).f.naturality
-    ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, P'))).symm
+    (𝟙 (ModuleCat.of R R) ×ₘ f)).symm
 
 variable {R P} in
 /-- **Naturality of `circleChains.triangleMor₃`**: for an equivariant map of pairs `f : P ⟶ P'`,
@@ -1036,7 +1046,7 @@ lemma triangleMor₃_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)))⟦(1 : ℤ)⟧' :=
   (NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).g.naturality
-    ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, P'))
+    (𝟙 (ModuleCat.of R R) ×ₘ f)
 
 /-- The inclusion `circleChains.inr` followed by the third map `circleChains.triangleMor₃` of the
 cone triangle is zero. -/
@@ -1201,6 +1211,7 @@ end circleChains
 namespace circleChains
 
 open CategoryTheory Limits CirclePair circleBorel
+open scoped CategoryTheory.Prod
 
 variable (R : Type u) [Ring R]
 
@@ -1225,9 +1236,7 @@ followed by the map that the projection $E(Y) \to Y$ induces on chains, shifted 
 lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
     (transfer R).app P =
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
-        ((𝟙 (ModuleCat.of R R), forget.map (proj.app P)) :
-          (ModuleCat.of R R, forget.obj (total.obj P)) ⟶
-            (ModuleCat.of R R, forget.obj P)))⟦(1 : ℤ)⟧' := by
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' := by
   rw [transfer_app, triangleMor₃_def]
   -- `bifunctorTransfer_app` writes the middle object as the shifted source of the Borel
   -- projection's chain map, a composite of functors applied to `(R, P)`, which is the shifted
@@ -1240,8 +1249,7 @@ with the map of cones and the map of chains that `f` induces. -/
 lemma transfer_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (circleChains R).map f ≫ (transfer R).app Q =
       (transfer R).app P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
-        ((𝟙 _, forget.map f) :
-          (ModuleCat.of R R, forget.obj P) ⟶ (ModuleCat.of R R, forget.obj Q)))⟦(1 : ℤ)⟧' := by
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map f))⟦(1 : ℤ)⟧' := by
   rw [(transfer R).naturality, Functor.comp_map, Functor.comp_map, Functor.comp_map,
     Prod.sectR_map]
 
