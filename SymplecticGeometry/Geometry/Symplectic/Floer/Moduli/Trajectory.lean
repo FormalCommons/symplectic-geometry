@@ -108,6 +108,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   continuous on the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
   `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_spherePoint`: a point of a tree of
+  spheres has the coordinates of its point of attachment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_flagPoint_not`: the two sides of a
   node in the punctured domain are attached to the same cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
@@ -115,6 +117,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_of_notMem_range`: the values of a
   family of curves read along the cylinders on the punctured domain, on a cylinder, and on a tree
   of spheres.
+* `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_spherePoint`: the same values at
+  `cylinderPoint i (s, t)` and at `spherePoint`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_alongCylinders`: a family of continuous
   curves read along the cylinders is continuous on the punctured domain.
 
@@ -906,6 +911,13 @@ theorem coe_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint �
     (D.spherePoint hv z : GluedCurve D.data) = Quotient.mk _ ⟨v, z⟩ :=
   (rfl)
 
+/-- The coordinates at the point `z` of a component `v` that is not a cylinder are those of the
+point of attachment of `v`. -/
+@[simp]
+theorem cylinderCoord_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    D.cylinderCoord (D.spherePoint hv z) = OnePoint.cylinderCoord (D.attachmentPoint v) := by
+  rw [coe_spherePoint, cylinderCoord_mk, D.sigmaCylinderCoord_of_notMem_range (x := ⟨v, z⟩) hv]
+
 /-- The point `z` of a component that is not a cylinder depends continuously on `z`. -/
 @[fun_prop]
 theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
@@ -1068,6 +1080,26 @@ theorem alongCylinders_mk_of_notMem_range (c : Fin (D.length + 1) → ℝ → X)
   rw [D.alongCylinders_mk_eq c (D.mk_mem_punctured_of_notMem_range hv z),
     D.alongCylinders_mk_eq c hm, D.cylinderCoord_mk_of_notMem_range hv,
     ← cylinders_attachedIndex, attachedIndex_cylinders]
+
+/-- At the point with coordinates `(s, t)` of the cylinder `i`, a family of curves read along the
+cylinders takes the value `c i s`. -/
+@[simp]
+theorem alongCylinders_cylinderPoint (c : Fin (D.length + 1) → ℝ → X) (i : Fin (D.length + 1))
+    (p : ℝ × ℝ) : D.alongCylinders c (D.cylinderPoint i p) = c i p.1 := by
+  rw [coe_cylinderPoint, D.alongCylinders_mk_cylinders c i (Complex.cylinderExp_ne_zero _),
+    Complex.cylinderCoord_cylinderExp]
+
+/-- At the point `z` of a component `v` that is not a cylinder, a family of curves read along the
+cylinders takes the value of the curve of the cylinder to which `v` is attached, at the first
+cylindrical coordinate of the point of attachment of `v`. -/
+@[simp]
+theorem alongCylinders_spherePoint (c : Fin (D.length + 1) → ℝ → X) {v : D.V}
+    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    D.alongCylinders c (D.spherePoint hv z) =
+      c (D.attachedIndex v) (OnePoint.cylinderCoord (D.attachmentPoint v)).1 := by
+  rw [coe_spherePoint, D.alongCylinders_mk_of_mem_punctured c
+      (D.mk_mem_punctured_of_notMem_range hv z),
+    D.sigmaAlongCylinders_of_notMem_range c (x := ⟨v, z⟩) hv]
 
 /-- A family of continuous curves read along the cylinders is continuous, on the normalization, at
 every point whose class lies in the punctured domain. -/
