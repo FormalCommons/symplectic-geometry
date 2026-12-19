@@ -174,7 +174,7 @@ of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of 
 trajectory. Then the space of unparametrized trajectories from `a` to `b` carries the structure of
 a smooth manifold modelled on a subspace `L` of `E` of dimension `ind a - ind b - 1`. The
 statement records only that such a structure exists; the one built is that of the level slice at
-`c = (f a + f b) / 2`
+the value `f z` of a point `z` of such a trajectory
 (`IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`),
 carried over by the homeomorphism
 `SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`. -/
@@ -191,17 +191,10 @@ theorem exists_isManifold_orbitQuotient (h : IsMorseSmaleGradient g f)
         IsManifold 𝓘(ℝ, L) ∞
           (Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b)) := by
   obtain ⟨z, hz⟩ := hne
-  have hfz := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
-  -- The orbit of `z` crosses the level halfway between `f b` and `f a`, so its slice is nonempty.
-  have hc : f b < (f a + f b) / 2 ∧ (f a + f b) / 2 < f a := by
-    constructor <;> linarith [hfz.1, hfz.2]
-  obtain ⟨t, ht⟩ :=
-    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc).exists
-  have hzt : negGradientFlow g hf t z ∈
-      (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b :=
-    (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b t hz
+  -- Slice at the level of `z` itself, which lies strictly between `f b` and `f a`.
+  have hc := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
   obtain ⟨L, hL, C, hC, -⟩ :=
-    h.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level hf ha hb hab ⟨_, hzt, ht⟩
+    h.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level hf ha hb hab ⟨z, hz, rfl⟩
   obtain ⟨e, -⟩ := exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice g hf hab hc
   let := C
   exact ⟨L, hL, e.pullbackChartedSpace, e.pullback_isManifold _ _⟩
