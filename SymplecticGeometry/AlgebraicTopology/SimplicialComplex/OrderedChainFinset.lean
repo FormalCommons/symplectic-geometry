@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
-import TauCeti.Data.Finset.Sort
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
 # Ordered simplicial chains as functions on finite sets
@@ -33,7 +33,8 @@ finite sets, where no complex and no dimension is fixed.
   functions supported on faces of `K` with `n + 1` elements.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: it carries the boundary
   `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
-  face of a cell removes the vertex with exactly `j` smaller vertices in the cell.
+  face of a cell removes the vertex with exactly `j` smaller vertices in the cell
+  (`AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`).
 
 ## References
 
@@ -47,11 +48,6 @@ noncomputable section
 open Finset
 
 variable {ι : Type*} {K : AbstractSimplicialComplex ι}
-
-/-- A cell of an abstract simplicial complex is determined by its vertex set. -/
-lemma AbstractSimplicialComplex.RealizationCell.val_val_injective {n : ℕ} :
-    Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
-  fun _ _ ↦ RealizationCell.ext
 
 namespace TauCeti
 
@@ -134,10 +130,8 @@ theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n 
       (by rw [c.property]; omega), boundary_single, map_sum, smul_sum,
       ← c.map_vertexEmbedding, sum_map, c.map_vertexEmbedding]
     refine sum_congr rfl fun j _ ↦ ?_
-    have hv : ⇑c.vertexEmbedding = c.val.val.orderEmbOfFin c.property :=
-      orderEmbOfFin_unique _ c.vertexEmbedding_mem c.strictMono_vertexEmbedding
-    rw [map_zsmul, toFinsetFinsupp_single, RealizationCell.face_val, hv,
-      card_filter_lt_orderEmbOfFin]
+    rw [map_zsmul, toFinsetFinsupp_single, RealizationCell.face_val,
+      RealizationCell.card_filter_lt_vertexEmbedding]
     simp only [Finsupp.smul_single, smul_eq_mul, one_mul, mul_comm]
 
 end OrderedSimplicialChain
