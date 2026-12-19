@@ -426,7 +426,7 @@ Imports `Stratum/Order.lean`.
 
 Imports `Stratum/Order.lean`.
 
-- `strata.Iic_prod`: the strata below a product stratum are the products of
+- `FlowModule.Iic_prod_inter_strata`: the strata below a product stratum are the products of
   strata.
 - `FlowModule.totalObj W s` (the product of the objects of the factors).
 - `FlowModule.strataFlowModule`: the strata as a flow module of posets

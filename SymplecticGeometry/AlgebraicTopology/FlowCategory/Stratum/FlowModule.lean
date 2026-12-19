@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
 public import TauCeti.CategoryTheory.Monoidal.ListTensor
 
 /-!
@@ -20,6 +20,8 @@ These are the maps that the coherence of a flow module composes.
 
 ## Main definitions and results
 
+* `FlowModule.Iic_prod_inter_strata`: the strata of `W` (`FlowModule.strata`) below a product
+  `Stratum.prod h s₁ s₂` are the products of strata of `W` below `s₁` and below `s₂`.
 * `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
@@ -78,6 +80,26 @@ variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
 namespace FlowModule
 
 variable (W : FlowModule P C)
+
+/-! ### The strata of a flow module below a product stratum -/
+
+/-- The strata of a flow module `W` at `t` below the product `Stratum.prod h s₁ s₂` of strata
+along a product map `h : t.IsProd t₁ t₂` are the products `Stratum.prod h s₁' s₂'` of strata
+`s₁' ≤ s₁` and `s₂' ≤ s₂` of `W` [Pardon2016, §7.1]. Here `s₁` and `s₂` need not be strata of
+`W` themselves. -/
+theorem Iic_prod_inter_strata (empty : C → Prop) {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+    (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    Set.Iic (Stratum.prod h s₁ s₂) ∩ W.strata empty t =
+      Set.image2 (Stratum.prod h) (Set.Iic s₁ ∩ W.strata empty t₁)
+        (Set.Iic s₂ ∩ W.strata empty t₂) := by
+  ext s
+  rw [Stratum.Iic_prod, Set.mem_inter_iff]
+  constructor
+  · rintro ⟨⟨s₁', h₁, s₂', h₂, rfl⟩, hs⟩
+    obtain ⟨hs₁, hs₂⟩ := (prod_mem_strata_iff h).1 hs
+    exact ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
+  · rintro ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
+    exact ⟨⟨s₁', h₁, s₂', h₂, rfl⟩, prod_mem_strata h hs₁ hs₂⟩
 
 /-! ### One-step maps on products along a list of triples -/
 
