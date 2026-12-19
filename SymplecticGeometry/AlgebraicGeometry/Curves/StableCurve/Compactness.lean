@@ -5,10 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
+import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -35,6 +39,23 @@ the same holds for a single label of `q` outside the cluster and the labels outs
 has exactly two labels in the cluster, at the positions `k` and `l`, then `w q` is
 `crossRatioOfPair ℂ k l`, the value of the cross ratio at a coincidence of those two points.
 
+The cross ratios of a clutching satisfy the same constraints (`Clutch.lean`), and this gives every
+point of `moduliSet L` as the cross ratios of a stable tree of spheres
+(`TreeCurve.exists_crossRatios_eq`). The proof is by strong induction on the number of labels. If
+the normalized coordinates are distinct, a tree with one component does. Otherwise take a cluster
+`I`; it and its complement `J` each have at least two labels, since the labels of `t` have the
+distinct coordinates `0`, `1`, `∞`. Restrict `w` to the labels of `I` together with one label of
+`J`, and to those of `J` together with one label of `I`. By induction these restrictions are the
+cross ratios of stable trees, and their clutching, relabelled by `L`, is a stable tree whose cross
+ratios are `w`. Together with the reconstruction of a stable tree from its cross ratios
+(`Reconstruction.lean`), this identifies the isomorphism classes of stable trees of spheres with
+`Moduli L` (`TreeCurve.isoClassEquiv`).
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.TreeCurve.isoClassEquiv`: the bijection from the isomorphism
+  classes of stable trees of spheres to `Moduli L`.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.exists_tendsto_crossRatios_of_mem_moduliSet`: normalized
@@ -49,6 +70,8 @@ has exactly two labels in the cluster, at the positions `k` and `l`, then `w q` 
   `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_ne`,
   `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_normalizedCoords_eq`: the
   constraints on `w` at quadruples that meet a cluster.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
+  is the vector of cross ratios of a stable tree of spheres.
 
 ## References
 
@@ -184,6 +207,173 @@ theorem apply_eq_crossRatioOfPair_of_normalizedCoords_eq {w : (Fin 4 ↪ L) → 
   exact tendsto_nhds_unique (hpw q) (tendsto_crossRatio_crossRatioOfPair_of_tendsto hkl
     (.of_forall fun n ↦ (p n).injective.comp q.injective) (fun m ↦ hpc (q m))
     (hk.trans hl.symm) (fun m hm₁ hm₂ ↦ hk ▸ hne m hm₁ hm₂))
+
+/-! ### Every point of the space comes from a stable tree -/
+
+namespace TreeCurve
+
+/-- **The clutching along a cluster has the cross ratios `w`.** Let `w ∈ moduliSet L`, let `I` be
+the labels whose normalized coordinate is `c` and `J` the others, and let `i₀ ∈ I`, `j₀ ∈ J`. If
+`C₁` has the cross ratios of `w` on `I`, with its mark `none` standing for `j₀`, and `C₂` those of
+`w` on `J`, with `none` standing for `i₀`, then the clutching of `C₁` and `C₂`, relabelled by `L`,
+has the cross ratios `w`. -/
+private theorem crossRatios_reindex_clutch {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L)
+    {t : Fin 3 ↪ L} {c : OnePoint ℂ} [DecidablePred fun l ↦ normalizedCoords w t l = c]
+    {i₀ j₀ : L} (hi₀ : normalizedCoords w t i₀ = c) (hj₀ : normalizedCoords w t j₀ ≠ c)
+    (C₁ : TreeCurve (Option {l // normalizedCoords w t l = c}))
+    (C₂ : TreeCurve (Option {l // ¬normalizedCoords w t l = c}))
+    (h₁ : ∀ q, C₁.crossRatios q = w (q.trans ((Function.Embedding.subtype _).optionElim j₀
+      (by simpa using hj₀))))
+    (h₂ : ∀ q, C₂.crossRatios q = w (q.trans ((Function.Embedding.subtype _).optionElim i₀
+      (by simpa using hi₀)))) :
+    ((C₁.clutch C₂).reindex (Equiv.sumCompl _).symm.toEmbedding).crossRatios = w := by
+  funext q
+  rw [crossRatios_reindex]
+  by_cases hI : ∀ k l, normalizedCoords w t (q k) = c → normalizedCoords w t (q l) = c → k = l
+  · -- At most one label of `q` lies in the cluster: the cross ratio is read off from `C₂`.
+    obtain ⟨q', hq'⟩ := q.exists_option_subtype (fun l ↦ ¬normalizedCoords w t l = c)
+      fun k l hk hl ↦ hI k l (not_not.1 hk) (not_not.1 hl)
+    have hq (k : Fin 4) : q' k =
+        Sum.elim (fun _ ↦ none) Option.some ((q.trans (Equiv.sumCompl _).symm.toEmbedding) k) := by
+      by_cases hk : normalizedCoords w t (q k) = c <;>
+        simp [hq', hk, Equiv.sumCompl_symm_apply_of_pos, Equiv.sumCompl_symm_apply_of_neg]
+    have hval (k : Fin 4) : (q'.trans ((Function.Embedding.subtype _).optionElim i₀
+        (by simpa using hi₀))) k = if normalizedCoords w t (q k) = c then i₀ else q k := by
+      by_cases hk : normalizedCoords w t (q k) = c <;> simp [hq', hk]
+    rw [crossRatios_clutch_of_inr C₁ C₂ hq, h₂]
+    by_cases hk : ∃ k, normalizedCoords w t (q k) = c
+    · obtain ⟨k, hk⟩ := hk
+      exact apply_eq_apply_of_normalizedCoords_eq hw
+        (fun j hj ↦ by
+          simp [hval, show ¬normalizedCoords w t (q j) = c from fun h ↦ hj (hI j k h hk)]) hk
+        (by simp [hval, hk, hi₀]) fun j hj h ↦ hj (hI j k h hk)
+    · push Not at hk
+      congr 1
+      ext k
+      simp [hval, hk k]
+  by_cases hJ : ∀ k l, normalizedCoords w t (q k) ≠ c → normalizedCoords w t (q l) ≠ c → k = l
+  · -- At most one label of `q` lies outside the cluster: the cross ratio is read off from `C₁`.
+    obtain ⟨q', hq'⟩ := q.exists_option_subtype (fun l ↦ normalizedCoords w t l = c) hJ
+    have hq (k : Fin 4) : q' k =
+        Sum.elim Option.some (fun _ ↦ none) ((q.trans (Equiv.sumCompl _).symm.toEmbedding) k) := by
+      by_cases hk : normalizedCoords w t (q k) = c <;>
+        simp [hq', hk, Equiv.sumCompl_symm_apply_of_pos, Equiv.sumCompl_symm_apply_of_neg]
+    have hval (k : Fin 4) : (q'.trans ((Function.Embedding.subtype _).optionElim j₀
+        (by simpa using hj₀))) k = if normalizedCoords w t (q k) = c then q k else j₀ := by
+      by_cases hk : normalizedCoords w t (q k) = c <;> simp [hq', hk]
+    rw [crossRatios_clutch_of_inl C₁ C₂ hq, h₁]
+    by_cases hk : ∃ k, normalizedCoords w t (q k) ≠ c
+    · obtain ⟨k, hk⟩ := hk
+      exact apply_eq_apply_of_normalizedCoords_ne hw
+        (fun j hj ↦ by simp [hval, not_not.1 fun h ↦ hj (hJ j k h hk)]) hk
+        (by simpa [hval, hk] using hj₀) fun j hj ↦ not_not.1 fun h ↦ hj (hJ j k h hk)
+    · push Not at hk
+      congr 1
+      ext k
+      simp [hval, hk k]
+  -- Two labels of `q` lie in the cluster and two outside it.
+  push Not at hI hJ
+  obtain ⟨k, l, hk, hl, hkl⟩ := hI
+  obtain ⟨m, n, hm, hn, hmn⟩ := hJ
+  have hne (r : Fin 4) (hrk : r ≠ k) (hrl : r ≠ l) : normalizedCoords w t (q r) ≠ c := by
+    -- Otherwise `k`, `l`, `r`, `m`, `n` would be five distinct positions.
+    intro hr
+    have hmk : m ≠ k := by rintro rfl; exact hm hk
+    have hml : m ≠ l := by rintro rfl; exact hm hl
+    have hmr : m ≠ r := by rintro rfl; exact hm hr
+    have hnk : n ≠ k := by rintro rfl; exact hn hk
+    have hnl : n ≠ l := by rintro rfl; exact hn hl
+    have hnr : n ≠ r := by rintro rfl; exact hn hr
+    omega
+  rw [crossRatios_clutch_eq_crossRatioOfPair C₁ C₂ hkl (a := ⟨q k, hk⟩) (b := ⟨q l, hl⟩)
+    (by simp [Equiv.sumCompl_symm_apply_of_pos, hk])
+    (by simp [Equiv.sumCompl_symm_apply_of_pos, hl])
+    fun r hrk hrl ↦ ⟨⟨q r, hne r hrk hrl⟩, by
+      simp [Equiv.sumCompl_symm_apply_of_neg, hne r hrk hrl]⟩,
+    apply_eq_crossRatioOfPair_of_normalizedCoords_eq hw hkl hk hl hne]
+
+/-- **Every point of the space of stable curves comes from a stable tree.** Every point `w` of
+`moduliSet L` is the vector of cross ratios of a stable tree of spheres with marks labelled by
+`L`. -/
+theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L) :
+    ∃ C : TreeCurve L, C.IsStable ∧ C.crossRatios = w := by
+  classical
+  induction hn : Fintype.card L using Nat.strong_induction_on generalizing L with
+  | _ n ih =>
+  subst hn
+  have hL : 3 ≤ Fintype.card L := by
+    rw [moduliSet_def] at hw
+    exact hw.1
+  obtain ⟨t⟩ : Nonempty (Fin 3 ↪ L) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using hL)
+  by_cases hinj : Injective (normalizedCoords w t)
+  · -- Distinct normalized coordinates: a tree with one component.
+    exact ⟨ofConfig ⟨_, hinj⟩, isStable_ofConfig _ hL,
+      by rw [crossRatios_ofConfig, ← eq_crossRatios_normalizedCoords hw hinj]⟩
+  -- A cluster of at least two labels: those with the normalized coordinate of `a`.
+  obtain ⟨a, b, hab, hne⟩ := not_injective_iff.1 hinj
+  -- Two labels of `t` lie outside the cluster, since their normalized coordinates are distinct.
+  have ht : Injective fun k ↦ normalizedCoords w t (t k) := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;> simp_all
+  obtain ⟨j₁, j₂, hj, hj₁, hj₂⟩ : ∃ j₁ j₂, j₁ ≠ j₂ ∧ normalizedCoords w t j₁ ≠
+      normalizedCoords w t a ∧ normalizedCoords w t j₂ ≠ normalizedCoords w t a := by
+    by_cases h0 : normalizedCoords w t (t 0) = normalizedCoords w t a
+    · exact ⟨t 1, t 2, t.injective.ne (by decide),
+        fun h ↦ ht.ne (by decide : (1 : Fin 3) ≠ 0) (h.trans h0.symm),
+        fun h ↦ ht.ne (by decide : (2 : Fin 3) ≠ 0) (h.trans h0.symm)⟩
+    by_cases h1 : normalizedCoords w t (t 1) = normalizedCoords w t a
+    · exact ⟨t 0, t 2, t.injective.ne (by decide), h0,
+        fun h ↦ ht.ne (by decide : (2 : Fin 3) ≠ 1) (h.trans h1.symm)⟩
+    exact ⟨t 0, t 1, t.injective.ne (by decide), h0, h1⟩
+  have hcard : Fintype.card {l // normalizedCoords w t l = normalizedCoords w t a} +
+      Fintype.card {l // ¬normalizedCoords w t l = normalizedCoords w t a} = Fintype.card L := by
+    rw [← Fintype.card_sum]
+    exact Fintype.card_congr (Equiv.sumCompl _)
+  have hI : 1 < Fintype.card {l // normalizedCoords w t l = normalizedCoords w t a} :=
+    Fintype.one_lt_card_iff.2 ⟨⟨a, rfl⟩, ⟨b, hab.symm⟩, by simpa [Subtype.ext_iff] using hne⟩
+  have hJ : 1 < Fintype.card {l // ¬normalizedCoords w t l = normalizedCoords w t a} :=
+    Fintype.one_lt_card_iff.2 ⟨⟨j₁, hj₁⟩, ⟨j₂, hj₂⟩, by simpa [Subtype.ext_iff] using hj⟩
+  -- The restrictions of `w` to the cluster and to its complement come from stable trees.
+  have h₁ : 3 ≤ Fintype.card (Option {l // normalizedCoords w t l = normalizedCoords w t a}) := by
+    rw [Fintype.card_option]
+    omega
+  have h₂ : 3 ≤ Fintype.card (Option {l // ¬normalizedCoords w t l = normalizedCoords w t a}) := by
+    rw [Fintype.card_option]
+    omega
+  obtain ⟨C₁, hC₁, hw₁⟩ := ih _ (by rw [Fintype.card_option]; omega)
+    (forget ((Function.Embedding.subtype _).optionElim j₁ (by simpa using hj₁)) h₁
+      ⟨w, hw⟩).property rfl
+  obtain ⟨C₂, hC₂, hw₂⟩ := ih _ (by rw [Fintype.card_option]; omega)
+    (forget ((Function.Embedding.subtype _).optionElim a (by simp)) h₂ ⟨w, hw⟩).property rfl
+  exact ⟨_, (isStable_reindex_equiv_iff _ _).2 (IsStable.clutch C₁ C₂ hC₁ hC₂),
+    crossRatios_reindex_clutch hw rfl hj₁ C₁ C₂ (fun q ↦ by rw [hw₁, forget_apply])
+      fun q ↦ by rw [hw₂, forget_apply]⟩
+
+/-! ### Isomorphism classes of stable trees -/
+
+variable (L) in
+/-- **The space of stable curves is the set of isomorphism classes of stable trees of spheres.**
+The bijection from the isomorphism classes of stable trees of spheres with marks labelled by `L`
+to `Moduli L` that sends the class of a tree to its cross ratios. -/
+noncomputable def isoClassEquiv : Quotient (isoSetoid L) ≃ Moduli L :=
+  Equiv.ofBijective
+    (Quotient.lift (fun C ↦ C.val.toModuli C.property) fun _ _ h ↦
+      let ⟨e⟩ := isoSetoid_apply.1 h
+      toModuli_eq_of_iso _ e _ _)
+    ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound <| isoSetoid_apply.2
+      ((nonempty_iso_iff_crossRatios_eq C.property C'.property).2
+        (by simpa using congrArg Subtype.val h)),
+    fun w ↦ let ⟨C, hC, h⟩ := exists_crossRatios_eq w.property
+      ⟨⟦⟨C, hC⟩⟧, Subtype.ext (by simpa using h)⟩⟩
+
+/-- The class of a stable tree of spheres goes to its point of `Moduli L`. -/
+@[simp]
+theorem isoClassEquiv_mk (C : TreeCurve L) (hC : C.IsStable) :
+    isoClassEquiv L ⟦⟨C, hC⟩⟧ = C.toModuli hC :=
+  (rfl)
+
+end TreeCurve
 
 end StableCurve
 

@@ -7,28 +7,26 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 import SymplecticGeometry.Algebra.Homology.HomologySequence
 
 /-!
 # The Mayer–Vietoris connecting morphism and exact functors of coefficients
 
 Let `F : C ⥤ D` be an additive functor between abelian categories with coproducts that preserves
-coproducts and homology, and let `R : C`. Mathlib's `SSet.chainComplexFunctorObjCompMapIso`
-identifies `F` applied to the chains `C(X; R)` of a simplicial set with the chains
-`C(X; F R)`; with the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` it
-identifies `F (Hₙ(X; R))` with `Hₙ(X; F R)`. This file shows that these identifications carry
-`F` applied to Tau Ceti's Mayer–Vietoris connecting morphism `SSet.mayerVietorisδ` with
-coefficients `R` to the one with coefficients `F R` (`SSet.mayerVietorisδ_functor_naturality`).
+coproducts and homology, and let `R : C`. The identification `SSet.homologyMapCoefficientsIso` of
+`F (Hₙ(X; R))` with `Hₙ(X; F R)`, built from Mathlib's `SSet.chainComplexFunctorObjCompMapIso`
+and the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso`, carries `F` applied to
+Tau Ceti's Mayer–Vietoris connecting morphism `SSet.mayerVietorisδ` with coefficients `R` to the
+one with coefficients `F R` (`SSet.mayerVietorisδ_functor_naturality`).
 
 The proof maps the Mayer–Vietoris short exact sequence of chain complexes along `F`, identifies
 the result with the Mayer–Vietoris sequence for `F R` (`SSet.mayerVietorisShortComplexMapIso`),
 and combines Mathlib's naturality of the connecting morphism
 `HomologicalComplex.HomologySequence.δ_naturality` with
 `HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`.
-The comparison of homology is that of Tau Ceti's
-`CategoryTheory.Functor.singularHomologyFunctorObjCompIso`, read on simplicial sets. The proof
-follows that of Tau Ceti's `SSet.mayerVietorisδ_coefficient_naturality`, which compares the
-sequences for two coefficient objects of one category by a map of short complexes.
+The proof follows that of Tau Ceti's `SSet.mayerVietorisδ_coefficient_naturality`, which compares
+the sequences for two coefficient objects of one category by a map of short complexes.
 
 ## References
 
@@ -102,18 +100,14 @@ variable [F.PreservesHomology] [Mono t]
 /-- **The Mayer–Vietoris connecting morphism commutes with an exact functor of coefficients.**
 For an additive functor `F` between abelian categories with coproducts that preserves coproducts
 and homology, `F` applied to the connecting morphism `Hₙ(X₄; R) ⟶ Hₘ(X₁; R)`, followed by the
-identification of `F (Hₘ(X₁; R))` with `Hₘ(X₁; F R)`, is the identification of `F (Hₙ(X₄; R))`
-with `Hₙ(X₄; F R)` followed by the connecting morphism with coefficients `F R`. The
-identification is the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` followed
-by the map that Mathlib's `SSet.chainComplexFunctorObjCompMapIso` induces on homology. -/
+identification `SSet.homologyMapCoefficientsIso` of `F (Hₘ(X₁; R))` with `Hₘ(X₁; F R)`, is the
+identification of `F (Hₙ(X₄; R))` with `Hₙ(X₄; F R)` followed by the connecting morphism with
+coefficients `F R`. -/
 @[reassoc]
 theorem mayerVietorisδ_functor_naturality (n m : ℕ) (h : m + 1 = n) :
-    F.map (mayerVietorisδ R sq n m h) ≫
-        (F.mapHomologicalComplexCompHomologyFunctorIso _ m).inv.app (X₁.chainComplex R) ≫
-          HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X₁) m =
-      (F.mapHomologicalComplexCompHomologyFunctorIso _ n).inv.app (X₄.chainComplex R) ≫
-        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X₄) n ≫
-          mayerVietorisδ (F.obj R) sq n m h := by
+    F.map (mayerVietorisδ R sq n m h) ≫ (homologyMapCoefficientsIso F R X₁ m).hom =
+      (homologyMapCoefficientsIso F R X₄ n).hom ≫ mayerVietorisδ (F.obj R) sq n m h := by
+  rw [homologyMapCoefficientsIso_hom, homologyMapCoefficientsIso_hom, Category.assoc]
   have hT := shortExact_mayerVietorisShortComplex (F.obj R) sq
   have hS' := ShortComplex.shortExact_of_iso (mayerVietorisShortComplexMapIso F R sq).symm hT
   have h₁ :=
