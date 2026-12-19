@@ -456,10 +456,11 @@ trajectory to a point whose depth is its number of breaks.
   factor at most once (the argument of Tau Ceti's
   `TauCeti.IsAdaptedPseudoGradient.eq_of_flow_eq_of_norm_fst_eq`, which
   uses only that `f` is a Lyapunov function). About 400 lines.
-- `Passage.lean`: gluing through one box. The λ-lemma in continuous time,
-  for the flow and for the reversed flow, uniformly over a compact family
-  of discs with a common Lipschitz bound. Tau Ceti states it for one disc,
-  so the uniform form is proved from its graph transform. With it, for
+- `Passage.lean`: gluing through one box. It uses the λ-lemma in
+  continuous time, for the flow and for the reversed flow, uniformly over
+  the discs with a common Lipschitz bound, which is proved from Tau Ceti's
+  graph transform, since Tau Ceti states it for one disc, under
+  `Dynamics/LambdaLemma/` (`Flow.lean`). With it, for
   entrance discs that are Lipschitz graphs over $E_u$ and exit discs that
   are Lipschitz graphs over $E_s$, and each long transit time `t`, there is
   exactly one orbit segment of time `t` between them, depending
@@ -468,8 +469,7 @@ trajectory to a point whose depth is its number of breaks.
   `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` for a field
   that is not linear, with $e^{-t}$ as gluing parameter. The contraction of
   Tau Ceti's proof stays; the exit point comes from the λ-lemma instead of
-  `splitPassage_toLp_smul`. About 800 lines; it may be split into the
-  uniform λ-lemma and the gluing.
+  `splitPassage_toLp_smul`.
 - `CornerModel.lean`: gluing through `k` boxes. The exits of the glued
   segments of one box, together with the unstable set at $t=\infty$, form
   a family of Lipschitz graphs whose constants tend to zero; the flow

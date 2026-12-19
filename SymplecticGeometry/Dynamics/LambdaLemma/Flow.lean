@@ -1,0 +1,412 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
+import Mathlib.Topology.Order.IntermediateValue
+
+/-!
+# A uniform λ-lemma in continuous time
+
+Let `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` be a flow, read on the box `‖x‖ ≤ r`, `‖y‖ ≤ r` around a
+hyperbolic fixed point, whose time-one map `Φ 1` satisfies the hypotheses of Tau Ceti's λ-lemma
+`TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, and whose time-`s`
+maps, `0 < s ≤ 1`, keep both axes, do not expand the stable coordinate and strictly expand the
+unstable one, in the same sense. This file proves the λ-lemma for `Φ` at all real times, uniformly
+over the discs that are graphs of `S`-Lipschitz maps over a ball of `Eᵤ`, with the orbit segment
+of every point used kept in the box, and the same for the reversed flow.
+
+## Main results
+
+* `SymplecticGeometry.forall_mem_box_of_mem_box`: an orbit segment of length at most one whose
+  two ends lie in the box lies in the box, when the time-`s` maps, `0 < s ≤ 1`, do not expand the
+  stable coordinate on the box and strictly expand its nonzero unstable coordinates.
+* `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`: the λ-lemma in continuous time,
+  uniform in the disc. For every `τ > 0` there is `T` such that, for every entrance disc that is
+  the graph of an `S`-Lipschitz map `g₀` over the ball of radius `ρ₀` with values in the ball of
+  radius `r`, and every real `t ≥ T`, the points of the disc whose orbit segment over `[0, t]`
+  stays in the box are carried by `Φ t` onto a set that contains the graph of a `τ`-Lipschitz map
+  over the whole ball of radius `r` with sup norm at most `τ`.
+* `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`: the same for the reversed flow
+  `t ↦ Φ (-t)`, with exit discs that are graphs over `Eₛ`, under the hypotheses of the first
+  theorem for its conjugate by `Prod.swap`.
+
+## Implementation notes
+
+For `t = n + s` with `n` a natural number and `0 < s ≤ 1`, the time-`t` image of a disc is the
+`n`-th image under `Φ 1` of its time-`s` image. One step of Tau Ceti's graph transform
+`TauCeti.graphTransform` for `Φ s` takes the disc to the graph of an `S`-Lipschitz map over a ball
+at least as large, and the uniform λ-lemma at integer times
+`SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith`, whose threshold does not depend on
+the disc, finishes the proof. The orbit segments between integer times are kept in the box by
+`SymplecticGeometry.forall_mem_box_of_mem_box`, a continuity argument on the first exit time.
+
+## References
+
+* [J. Palis, W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 2,
+  §7.
+-/
+
+public section
+
+open Filter Function Metric Set Topology TauCeti
+open scoped NNReal
+
+namespace SymplecticGeometry
+
+variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
+  {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
+
+/-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
+when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a semiflow on the box, and the time-`v` maps,
+`0 < v ≤ 1`, send points of the box into the slab `‖x‖ ≤ r`, keep the stable axis `y = 0` and
+strictly increase the norm of a nonzero unstable coordinate. -/
+theorem forall_mem_box_of_mem_box {q : Eₛ × Eᵤ}
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hΦ₀ : Φ 0 q = q)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ContinuousOn (fun t ↦ Φ t q) (Icc 0 1))
+    (hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖(Φ v x).1‖ ≤ r)
+    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0)
+    (hexp : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖)
+    {T : ℝ} (hT : T ∈ Icc (0 : ℝ) 1)
+    (hqT : Φ T q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ∀ u ∈ Icc 0 T, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hK : IsClosed K := isClosed_closedBall.prod isClosed_closedBall
+  have hTI : Icc 0 T ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc_right hT.2
+  have hcl : IsClosed ((fun t ↦ Φ t q) ⁻¹' K ∩ Icc 0 T) := by
+    rw [inter_comm]
+    exact (hcont.mono hTI).preimage_isClosed_of_isClosed isClosed_Icc hK
+  intro u hu
+  refine hcl.Icc_subset_of_forall_mem_nhdsWithin (by simpa [hΦ₀] using hq)
+    (fun x ⟨hxK, hx0, hxT'⟩ ↦ ?_) hu
+  -- From a point `x` of the segment that lies in the box, the segment stays in the box for a while.
+  have hxK : Φ x q ∈ K := hxK
+  by_contra hns
+  have hfreq : ∃ᶠ v in 𝓝[Ioo x T] x, Φ v q ∉ K := by
+    rw [nhdsWithin_Ioo_eq_nhdsGT hxT']
+    exact not_eventually.1 hns
+  -- After `x`, a point of the segment out of the box has its unstable coordinate out of the ball.
+  have hout : ∀ v ∈ Ioo x T, Φ v q ∉ K → r < ‖(Φ v q).2‖ ∧ Φ v q = Φ (v - x) (Φ x q) := by
+    intro v hv hvK
+    have hv' : v - x ∈ Ioc (0 : ℝ) 1 := ⟨sub_pos.2 hv.1, by linarith [hv.2, hT.2]⟩
+    have heq : Φ v q = Φ (v - x) (Φ x q) := by
+      rw [← hadd _ hv'.1.le _ hx0 _ hq hxK, sub_add_cancel]
+    refine ⟨?_, heq⟩
+    by_contra hle
+    exact hvK ⟨by simpa [heq] using hstab _ hv' _ hxK, by simpa using not_lt.1 hle⟩
+  have hxT1 : T - x ∈ Ioc (0 : ℝ) 1 := ⟨sub_pos.2 hxT', by linarith [hT.2]⟩
+  have hTeq : Φ T q = Φ (T - x) (Φ x q) := by
+    rw [← hadd _ hxT1.1.le _ hx0 _ hq hxK, sub_add_cancel]
+  by_cases h0 : (Φ x q).2 = 0
+  · -- On the stable axis, the flow keeps the unstable coordinate zero.
+    obtain ⟨v, hvK, hv⟩ := (hfreq.and_eventually self_mem_nhdsWithin).exists
+    obtain ⟨hlt, heq⟩ := hout v hv hvK
+    have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hq.2)
+    rw [heq, hax _ ⟨sub_pos.2 hv.1, by linarith [hv.2, hT.2]⟩ _ hxK h0, norm_zero] at hlt
+    exact absurd hlt (not_lt.2 hr)
+  · -- Off the stable axis, the unstable coordinate at `x` has norm at least `r`, and the flow
+    -- strictly increases it up to time `T`.
+    have hcw : ContinuousWithinAt (fun t ↦ ‖(Φ t q).2‖) (Ioo x T) x :=
+      (continuous_norm.comp continuous_snd).continuousAt.comp_continuousWithinAt
+        ((hcont x ⟨hx0, hxT'.le.trans hT.2⟩).mono
+          fun v hv ↦ ⟨hx0.trans hv.1.le, hv.2.le.trans hT.2⟩)
+    have hge : r ≤ ‖(Φ x q).2‖ :=
+      isClosed_Ici.mem_of_frequently_of_tendsto
+        ((hfreq.and_eventually self_mem_nhdsWithin).mono fun v h ↦ (hout v h.2 h.1).1.le) hcw
+    have := hexp _ hxT1 _ hxK h0
+    rw [← hTeq] at this
+    exact absurd (mem_closedBall_zero_iff.1 hqT.2) (not_le.2 (hge.trans_lt this))
+
+/-- Along a semiflow on the box, the time-`(j + b)` map is the `j`-th iterate of the time-one map
+after the time-`b` map, as long as the intermediate points `(Φ 1)^[j] (Φ b p)` stay in the box. -/
+theorem flow_natCast_add_eq_iterate
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b)
+    {n : ℕ} (h : ∀ j ≤ n, (Φ 1)^[j] (Φ b p) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ∀ j ≤ n, Φ (j + b) p = (Φ 1)^[j] (Φ b p) := by
+  intro j
+  induction j with
+  | zero => intro _; simp
+  | succ j ih =>
+    intro hj
+    have hjb : Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+      rw [ih (by omega)]; exact h j (by omega)
+    rw [Nat.cast_succ, add_comm (j : ℝ) 1, add_assoc,
+      hadd 1 zero_le_one _ (add_nonneg j.cast_nonneg hb) p hp hjb,
+      ih (by omega), iterate_succ_apply']
+
+/-- An orbit segment over `[0, n + b]`, `0 ≤ b ≤ 1`, lies in the box when it starts in the box and
+its points at the times `j + b`, `j ≤ n`, lie in the box, under the hypotheses of
+`SymplecticGeometry.forall_mem_box_of_mem_box` at every point of the box. -/
+theorem forall_mem_box_of_iterate_mem_box
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
+    (hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖(Φ v x).1‖ ≤ r)
+    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0)
+    (hexp : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖)
+    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ}
+    (hb : b ∈ Icc (0 : ℝ) 1) {n : ℕ}
+    (h : ∀ j ≤ n, (Φ 1)^[j] (Φ b p) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ∀ u ∈ Icc 0 (n + b), Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  have hit := flow_natCast_add_eq_iterate hadd hp hb.1 h
+  have hseg : ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ T ∈ Icc (0 : ℝ) 1,
+      Φ T q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
+        ∀ u ∈ Icc 0 T, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    fun q hq _ hT hqT ↦ forall_mem_box_of_mem_box hq (hΦ₀ q hq) hadd (hcont q hq) hstab hax hexp
+      hT hqT
+  rintro u ⟨hu0, hu⟩
+  rcases le_or_gt u b with hub | hbu
+  · exact hseg p hp b hb (by simpa using h 0 (Nat.zero_le _)) u ⟨hu0, hub⟩
+  have hj : (⌊u - b⌋₊ : ℝ) ≤ u - b := Nat.floor_le (by linarith)
+  have hj' : u - b < ⌊u - b⌋₊ + 1 := Nat.lt_floor_add_one _
+  have hjn : ⌊u - b⌋₊ ≤ n := Nat.floor_le_of_le (by linarith)
+  rcases hjn.lt_or_eq with hjn | hjn
+  · -- Between the times `j + b` and `j + 1 + b`, with `j = ⌊u - b⌋₊ < n`.
+    set j := ⌊u - b⌋₊
+    have hjb : (0 : ℝ) ≤ j + b := add_nonneg j.cast_nonneg hb.1
+    have hq : Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+      rw [hit j hjn.le]; exact h j hjn.le
+    have hq1 : Φ 1 (Φ (j + b) p) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+      rw [← hadd 1 zero_le_one _ hjb p hp hq, ← add_assoc, add_comm 1 (j : ℝ),
+        ← Nat.cast_succ, hit (j + 1) hjn]
+      exact h (j + 1) hjn
+    have := hseg _ hq 1 ⟨zero_le_one, le_rfl⟩ hq1 (u - (j + b)) ⟨by linarith, by linarith⟩
+    rwa [← hadd _ (by linarith) _ hjb p hp hq, sub_add_cancel] at this
+  · -- At the end of the segment.
+    have hun : u = n + b := by rw [hjn] at hj; linarith
+    rw [hun, hit n le_rfl]
+    exact h n le_rfl
+
+/-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
+is `k`-Lipschitz in the stable coordinate, up to an error in the unstable one, multiplies the norm
+of the stable coordinate of a point of the box by at most `k`. -/
+theorem norm_fst_apply_le {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {k ε : ℝ≥0}
+    (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
+    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
+    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ‖(F x).1‖ ≤ k * ‖x.1‖ := by
+  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
+  simpa [hF₁₀ x.2 hx.2] using hF₁ x hx (0, x.2) ⟨mem_closedBall_self hr, hx.2⟩
+
+/-- A map of `Eₛ × Eᵤ` that keeps the stable axis `y = 0` of the box and expands the unstable
+coordinate like `B`, under the hypotheses of `TauCeti.mul_norm_sub_le_and_exists_snd_eq`,
+multiplies the norm of the unstable coordinate of a point of the box by at least `m`. -/
+theorem mul_norm_snd_le_norm_snd_apply [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ] {F : Eₛ × Eᵤ → Eₛ × Eᵤ}
+    {B : Eᵤ ≃L[ℝ] Eᵤ} {ε : ℝ≥0}
+    (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
+    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    {m S : ℝ≥0} (hm : 0 < m) (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    m * ‖x.2‖ ≤ ‖(F x).2‖ := by
+  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
+  have := (mul_norm_sub_le_and_exists_snd_eq (g := fun _ ↦ x.1) hF₂₀ hF₂ hm hmS hr le_rfl
+    ((LipschitzWith.const x.1).lipschitzOnWith.weaken (by simp)) (fun _ _ ↦ hx.1)).1
+    x.2 hx.2 0 (mem_closedBall_self hr)
+  simpa [hF₂₀ x.1 hx.1] using this
+
+/-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
+`SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` (with `k < 1 < m` and a slope bound
+`S`), and whose time-`s` maps, `0 < s ≤ 1`, keep both axes and satisfy the same estimates with
+constants `k' ≤ 1 < m'` and `ε'` that may depend on `s`, for the same `S`. Then for every `τ > 0`
+there is `T` such that, for every `S`-Lipschitz map `g₀` on the ball of radius `ρ₀` with values in
+the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of
+radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph is `Φ t` of a point of
+the graph of `g₀` whose orbit segment over `[0, t]` stays in the box.
+
+Palis and de Melo state the λ-lemma for a diffeomorphism and for one disc, and deduce the case of
+a flow from that of its time-one map; here the threshold is uniform over the discs and the orbit
+segments are kept in the box. -/
+theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
+    (hF₁₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0)
+    (hF₂₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0)
+    {S : ℝ≥0}
+    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
+      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+          ‖(Φ s p).1 - (Φ s q).1‖ ≤ k' * ‖p.1 - q.1‖ + ε' * ‖p.2 - q.2‖) ∧
+      ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+          ‖(Φ s p).2 - (Φ s q).2 - B' (p.2 - q.2)‖ ≤ ε' * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ}
+    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(Φ 1 p).1 - (Φ 1 q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
+    (hF₁' : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
+        ‖(Φ 1 p).1 - (Φ 1 q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖)
+    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(Φ 1 p).2 - (Φ 1 q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
+    ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
+      MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∃ g : Eᵤ → Eₛ,
+        (∀ z ∈ closedBall (0 : Eᵤ) r, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+          (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+            Φ t (g₀ w, w) = (g z, z)) ∧
+        LipschitzOnWith τ g (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖g z‖ ≤ τ := by
+  have hr : 0 ≤ r := hρ₀.le.trans hρ₀r
+  -- The time-`v` maps, `0 < v ≤ 1`, keep orbit segments with both ends in the box in the box.
+  have hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖(Φ v x).1‖ ≤ r := fun v hv x hx ↦ by
+    obtain ⟨k', _, _, _, hk', _, _, _, hF₁s, _⟩ := hΦs v hv
+    exact (norm_fst_apply_le (hF₁₀ v hv) hF₁s hx).trans
+      ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk')).trans
+        (mem_closedBall_zero_iff.1 hx.1))
+  have hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0 := fun v hv x hx h0 ↦ by
+    rw [← Prod.mk.eta (p := x), h0]
+    exact hF₂₀ v hv x.1 hx.1
+  have hexp : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖ := fun v hv x hx h0 ↦ by
+    obtain ⟨_, m', _, _, _, hm', hmS', _, _, hF₂s⟩ := hΦs v hv
+    exact (lt_mul_of_one_lt_left (norm_pos_iff.2 h0) (by exact_mod_cast hm')).trans_le
+      (mul_norm_snd_le_norm_snd_apply (hF₂₀ v hv) hF₂s (zero_lt_one.trans hm') hmS' hx)
+  have h1 : (1 : ℝ) ∈ Ioc 0 1 := ⟨zero_lt_one, le_rfl⟩
+  obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith (hF₁₀ 1 h1) (hF₂₀ 1 h1) hF₁ hF₁' hF₂
+    hk hm hmS hS hρ₀ hρ₀r hτ
+  refine ⟨N + 1, fun g₀ hg₀ hg₀r t ht ↦ ?_⟩
+  -- Write `t = n + s` with `n ≥ N` a natural number and `0 < s ≤ 1`.
+  have ht0 : 0 ≤ t := le_trans (by positivity) ht
+  have hceil : (⌈t⌉₊ : ℝ) < t + 1 := Nat.ceil_lt_add_one ht0
+  have hle : t ≤ ⌈t⌉₊ := Nat.le_ceil t
+  have hNc : N + 1 ≤ ⌈t⌉₊ := by
+    exact_mod_cast (show ((N + 1 : ℕ) : ℝ) ≤ ⌈t⌉₊ by push_cast; linarith)
+  set n := ⌈t⌉₊ - 1 with hn_def
+  have hn : (n : ℝ) = ⌈t⌉₊ - 1 := by rw [hn_def, Nat.cast_sub (by omega), Nat.cast_one]
+  set s := t - n with hs_def
+  have hs : s ∈ Ioc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hts : t = n + s := by rw [hs_def]; ring
+  -- One step of the graph transform for the time-`s` map.
+  obtain ⟨k', m', ε', B', hk', hm', hmS', hS', hF₁s, hF₂s⟩ := hΦs s hs
+  obtain ⟨h₁, h₂, h₃⟩ := graphTransform_spec (L := S) (hF₁₀ s hs) (hF₂₀ s hs) hr
+    (fun p hp q hq _ _ ↦ hF₁s p hp q hq) hF₂s (zero_lt_one.trans hm') hmS' hρ₀.le hρ₀r le_rfl
+    le_rfl hg₀ hg₀ fun y hy ↦ mem_closedBall_zero_iff.1 (hg₀r hy)
+  have hsub : closedBall (0 : Eᵤ) ρ₀ ⊆ closedBall 0 (m' * ρ₀) :=
+    closedBall_subset_closedBall (le_mul_of_one_le_left hρ₀.le (by exact_mod_cast hm'.le))
+  have hg₁ : LipschitzOnWith S (graphTransform (Φ s) ρ₀ g₀) (closedBall 0 ρ₀) := by
+    refine (h₂.mono hsub).weaken ?_
+    rw [div_le_iff₀ (zero_lt_one.trans hm'), mul_comm S]
+    exact hS'
+  have hg₁r : MapsTo (graphTransform (Φ s) ρ₀ g₀) (closedBall 0 ρ₀) (closedBall 0 r) :=
+    fun z hz ↦ mem_closedBall_zero_iff.2 ((h₃ z (hsub hz)).trans
+      (mul_le_of_le_one_left hr (by exact_mod_cast hk')))
+  -- Then `n` steps of the time-one map.
+  obtain ⟨horb, hlip, hsup⟩ := hN _ hg₁ hg₁r n (by omega)
+  refine ⟨_, fun z hz ↦ ?_, hlip, hsup⟩
+  obtain ⟨w₁, hw₁, hbox, heq⟩ := horb z hz
+  obtain ⟨w, hw, hws⟩ := h₁ w₁ (hsub hw₁)
+  have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
+  have hbox' : ∀ j ≤ n, (Φ 1)^[j] (Φ s (g₀ w, w)) ∈
+      closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by rwa [hws]
+  refine ⟨w, hw, ?_, ?_⟩
+  · rw [hts]
+    exact forall_mem_box_of_iterate_mem_box hΦ₀ hadd hcont hstab hax hexp hp
+      ⟨hs.1.le, hs.2⟩ hbox'
+  · rw [hts, flow_natCast_add_eq_iterate hadd hp hs.1.le hbox' n le_rfl, hws, heq]
+
+/-- **The λ-lemma in continuous time for the reversed flow, uniform in the disc.** This is
+`SymplecticGeometry.exists_forall_flow_lipschitzOnWith` for the flow `t ↦ Φ (-t)`, with the roles
+of the two factors exchanged: its hypotheses say that the time-`(-s)` maps, `0 < s ≤ 1`, keep both
+axes, do not expand the coordinate in `Eᵤ` and strictly expand the one in `Eₛ`, and that `Φ (-1)`
+satisfies the hypotheses of the uniform λ-lemma at integer times in these roles. Then for every
+`τ > 0` there is `T` such that, for every exit disc that is the graph `{(w, h₀ w)}` of an
+`S`-Lipschitz map `h₀` over the ball of radius `ρ₀` of `Eₛ`, with values in the ball of radius `r`,
+and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of radius `r` of `Eₛ`, with
+sup norm at most `τ`, each point `(z, g z)` of whose graph is `Φ (-t)` of a point of the disc whose
+backward orbit segment over `[-t, 0]` stays in the box. It is proved by conjugating the reversed
+flow with `Prod.swap`. -/
+theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteSpace Eₛ]
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ (-b) x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
+        Φ (-(a + b)) x = Φ (-a) (Φ (-b) x))
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun t ↦ Φ (-t) x) (Icc 0 1))
+    (hF₁₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ (-s) (x, 0)).2 = 0)
+    (hF₂₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ (-s) (0, y)).1 = 0)
+    {S : ℝ≥0}
+    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eₛ ≃L[ℝ] Eₛ), k' ≤ 1 ∧ 1 < m' ∧
+      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+          ‖(Φ (-s) p).2 - (Φ (-s) q).2‖ ≤ k' * ‖p.2 - q.2‖ + ε' * ‖p.1 - q.1‖) ∧
+      ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+          ‖(Φ (-s) p).1 - (Φ (-s) q).1 - B' (p.1 - q.1)‖ ≤ ε' * (‖p.2 - q.2‖ + ‖p.1 - q.1‖))
+    {k ε : ℝ≥0} {B : Eₛ ≃L[ℝ] Eₛ}
+    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(Φ (-1) p).2 - (Φ (-1) q).2‖ ≤ k * ‖p.2 - q.2‖ + ε * ‖p.1 - q.1‖)
+    (hF₁' : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.2‖ ≤ δ → ‖q.2‖ ≤ δ →
+        ‖(Φ (-1) p).2 - (Φ (-1) q).2‖ ≤ k * ‖p.2 - q.2‖ + η * ‖p.1 - q.1‖)
+    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(Φ (-1) p).1 - (Φ (-1) q).1 - B (p.1 - q.1)‖ ≤ ε * (‖p.2 - q.2‖ + ‖p.1 - q.1‖))
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
+    ∃ T : ℝ, ∀ h₀ : Eₛ → Eᵤ, LipschitzOnWith S h₀ (closedBall 0 ρ₀) →
+      MapsTo h₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∃ g : Eₛ → Eᵤ,
+        (∀ z ∈ closedBall (0 : Eₛ) r, ∃ w ∈ closedBall (0 : Eₛ) ρ₀,
+          (∀ u ∈ Icc 0 t, Φ (-u) (w, h₀ w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+            Φ (-t) (w, h₀ w) = (z, g z)) ∧
+        LipschitzOnWith τ g (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eₛ) r, ‖g z‖ ≤ τ := by
+  have hsw : ∀ {p : Eᵤ × Eₛ}, p ∈ closedBall (0 : Eᵤ) r ×ˢ closedBall (0 : Eₛ) r →
+      p.swap ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := fun hp ↦ ⟨hp.2, hp.1⟩
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith (Φ := fun t p ↦ (Φ (-t) p.swap).swap)
+    (fun x hx ↦ by simp [hΦ₀ x.swap (hsw hx)])
+    (fun a ha b hb x hx h ↦ by
+      simp only [Prod.swap_swap]
+      rw [hadd a ha b hb x.swap (hsw hx) (by simpa using hsw h)])
+    (fun x hx ↦ continuous_swap.comp_continuousOn (hcont x.swap (hsw hx)))
+    (fun s hs y hy ↦ hF₁₀ s hs y hy) (fun s hs x hx ↦ hF₂₀ s hs x hx)
+    (fun s hs ↦ by
+      obtain ⟨k', m', ε', B', hk', hm', hmS', hS', h₁, h₂⟩ := hΦs s hs
+      exact ⟨k', m', ε', B', hk', hm', hmS', hS', fun p hp q hq ↦ h₁ _ (hsw hp) _ (hsw hq),
+        fun p hp q hq ↦ h₂ _ (hsw hp) _ (hsw hq)⟩)
+    (fun p hp q hq ↦ hF₁ _ (hsw hp) _ (hsw hq))
+    (fun η hη ↦ by
+      obtain ⟨δ, hδ, h⟩ := hF₁' η hη
+      exact ⟨δ, hδ, fun p hp q hq ↦ h _ (hsw hp) _ (hsw hq)⟩)
+    (fun p hp q hq ↦ hF₂ _ (hsw hp) _ (hsw hq)) hk hm hmS hS hρ₀ hρ₀r hτ
+  refine ⟨T, fun h₀ hh₀ hh₀r t ht ↦ ?_⟩
+  obtain ⟨g, hg, hlip, hsup⟩ := hT h₀ hh₀ hh₀r t ht
+  refine ⟨g, fun z hz ↦ ?_, hlip, hsup⟩
+  obtain ⟨w, hw, hseg, heq⟩ := hg z hz
+  refine ⟨w, hw, fun u hu ↦ ⟨(hseg u hu).2, (hseg u hu).1⟩, ?_⟩
+  simpa using congrArg Prod.swap heq
+
+end SymplecticGeometry
+
+end
