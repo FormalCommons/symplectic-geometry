@@ -261,7 +261,7 @@ lemma borelChainMap_whiskerRight_comp_baseCross :
       totalCross R P Q ≫
         (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P Q) := by
   have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
-    ((congrArg (· ≫ _) (tensorHom_id _ _)).trans (whiskerRight_comp_baseShuffle R P Q))
+    (whiskerRight_comp_baseShuffle R P Q)
   rw [extendMap_id] at h
   rw [borelChainMap_app, borelChainMap_app,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
