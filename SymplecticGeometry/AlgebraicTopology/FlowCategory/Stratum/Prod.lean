@@ -87,20 +87,6 @@ lemma cut_eq_map_embRight :
   rw [Sigma.snd_map, Sigma.snd_map]
   exact (Generators.cast_heq _ _).trans (h.q_heq_p.trans (Generators.cast_heq _ _).symm)
 
-/-- Carrying the pairs of a vertex and a generator of `t₁.σ` into `t.σ` is injective. -/
-lemma map_embLeft_injective :
-    Function.Injective (Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) :
-      (Σ v, P.P (vertex t₁.σ v)) → Σ v, P.P (vertex t.σ v)) :=
-  h.embLeft.injective.sigma_map (β₂ := fun v ↦ P.P (vertex t.σ v))
-    fun v ↦ Generators.cast_injective (h.vertex_left v)
-
-/-- Carrying the pairs of a vertex and a generator of `t₂.σ` into `t.σ` is injective. -/
-lemma map_embRight_injective :
-    Function.Injective (Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) :
-      (Σ v, P.P (vertex t₂.σ v)) → Σ v, P.P (vertex t.σ v)) :=
-  h.embRight.injective.sigma_map (β₂ := fun v ↦ P.P (vertex t.σ v))
-    fun v ↦ Generators.cast_injective (h.vertex_right v)
-
 end Triple.IsProd
 
 namespace Stratum
@@ -161,7 +147,7 @@ theorem preimage_map_embLeft_cuts_prod :
     rw [← hi] at hle
     have hi' := (toLex_cut_prod_le_iff h s₁ s₂ i).1 hle
     rw [cut_prod_of_le h s₁ s₂ hi'] at hi
-    exact ⟨_, h.map_embLeft_injective hi⟩
+    exact ⟨_, Generators.sigma_map_cast_injective h.embLeft.injective h.vertex_left hi⟩
   · rintro ⟨i, rfl⟩
     have hi : ((⟨i, by simp; omega⟩ : Fin ((prod h s₁ s₂).m + 1)) : ℕ) ≤ s₁.m :=
       Nat.lt_succ_iff.1 i.isLt
@@ -183,7 +169,7 @@ theorem preimage_map_embRight_cuts_prod :
     rw [← hi] at hle
     have hi' := (le_toLex_cut_prod_iff h s₁ s₂ i).1 hle
     rw [cut_prod_of_ge h s₁ s₂ hi'] at hi
-    exact ⟨_, h.map_embRight_injective hi⟩
+    exact ⟨_, Generators.sigma_map_cast_injective h.embRight.injective h.vertex_right hi⟩
   · rintro ⟨i, rfl⟩
     have hi :
         s₁.m ≤ ((⟨s₁.m + i, by simp only [m_prod]; omega⟩ : Fin ((prod h s₁ s₂).m + 1)) : ℕ) :=
