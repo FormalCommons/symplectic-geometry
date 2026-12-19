@@ -23,8 +23,8 @@ surface the symplectic volume form `σ¹ / 1!` of a two-form `σ` is `σ`.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 14 (the wedge product in the determinant normalization).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 14 (the wedge product in the determinant normalization).
 -/
 
 public section

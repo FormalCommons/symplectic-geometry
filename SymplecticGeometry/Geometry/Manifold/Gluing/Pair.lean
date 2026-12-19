@@ -146,7 +146,7 @@ The cover argument of `compactSpace_of_isCompact` is that of Tau Ceti's
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
   Mathematics 218, Springer, 2013, Chapter 1 (the smooth manifold chart lemma) and
   Chapter 2, Corollary 2.8 (the gluing lemma for smooth maps).
 -/

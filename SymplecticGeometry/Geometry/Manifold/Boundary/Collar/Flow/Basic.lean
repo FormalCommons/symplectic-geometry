@@ -72,7 +72,8 @@ neighbourhood of the boundary, without σ-compactness of `W`.
 ## References
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, Theorem 6.1.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218, 2013, Theorem 9.25.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218, 2013, Theorem
+  9.25.
 -/
 
 public section

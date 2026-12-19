@@ -88,8 +88,8 @@ charts instead.
 
 * [P. Griffiths and J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
   Chapter 0, §2, for complex submanifolds cut out by equations of maximal rank.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 5.8 and Corollary 5.14, for slice charts and regular level sets.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorem 5.8 and Corollary 5.14, for slice charts and regular level sets.
 -/
 
 public section

@@ -75,10 +75,9 @@ map `Z` from the compact subsets of a space `Y` to the subsets of `M`, the cohom
 theorem exactAt_localChainKPresheaf_obj_of_isClosed {n : ℕ}
     [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {Y : TopCat.{w}} (Z : Compacts Y →o Set M)
     (K : (Compacts Y)ᵒᵖ) (hZ : IsClosed (Z K.unop)) {i : ℤ} (hi : i ≤ -2) :
-    ((localChainKPresheaf R Z (n + 1)).obj K).ExactAt i := by
-  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
-  intro k hk
-  exact isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) R hZ (by omega)
+    ((localChainKPresheaf R Z (n + 1)).obj K).ExactAt i :=
+  (localChainComplex_extend_exactAt_iff R _ _ _).2 fun _ hk ↦
+    isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) R hZ (by omega)
 
 end SymplecticGeometry
 
