@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
+import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # Local cohomology only depends on a neighbourhood of the point
@@ -112,12 +113,12 @@ theorem injective_singularCohomologyMap_ofSubsetMap_subtypeVal_univ_comp {Y : Ty
     rw [Iso.trans_hom]
     congr 1
     refine hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun w ↦ ?_)
-    rw [ofSubsetIso_hom]
-    -- The `MapsTo` proofs inside the `ofSubsetMap` terms are lambdas whose type is
+    rw [ofSubsetIso_hom_fst_apply]
+    -- The `MapsTo` proof inside the `ofSubsetMap` term is a lambda whose type is
     -- `Set.MapsTo …` only up to unfolding, so the goal fails `rw`'s type check;
-    -- `generalize_proofs` replaces them by hypotheses.
+    -- `generalize_proofs` replaces it by a hypothesis.
     generalize_proofs
-    rw [ofSubsetMap_fst_apply, ofSubsetMap_fst_apply]
+    rw [ofSubsetMap_fst_apply]
     simp only [ConcreteCategory.hom_ofHom]
     exact (ContinuousMap.subtypeVal_apply univ w).symm
   have hinj := ConcreteCategory.injective_of_mono_of_preservesPullback

@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Associated.Metric
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
-import TauCeti.Topology.VectorBundle.Associated.EulerClass
+import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 
 /-!
 # Powers of a principal circle bundle: smooth structure and Euler classes
@@ -41,15 +41,13 @@ and `SymplecticGeometry.PowerBundle.powerOneEquiv_symm_apply` adapt Tau Ceti's
 follows the continuity proof of `TauCeti.OrthonormalFrameBundle.associatedBundleHomeomorph`; the
 continuity of the inverse comes from Tau Ceti's `TauCeti.continuous_bundle_symm`.
 
-The bundle of weight `k` is the associated bundle of Tau Ceti's line of the character `z ↦ zᵏ` of
-`Circle`, so its Euler class (`TauCeti.complexEulerClass`) is Tau Ceti's
-`TauCeti.PrincipalBundle.characterFirstChernClass` of that character
-(`TauCeti.PrincipalBundle.complexEulerClass_associatedBundle_characterLine`), and Tau Ceti's
-`TauCeti.PrincipalBundle.characterFirstChernClass_zpow` makes it `k` times the class of
-`PowerBundle P 1`, over every base. Through `powerOneEquiv`, for the unitary frames of a Hermitian
-line bundle `V`, the class of `PowerBundle P 1` is that of `V`
-(`SymplecticGeometry.PowerBundle.complexEulerClass_one`), so the class of weight `k` is `k` times
-the class of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
+The Euler class of the bundle of weight `k` is `k` times that of `PowerBundle P 1`, over every
+base (`SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`, in
+`SymplecticGeometry/Topology/VectorBundle/Associated/Circle/EulerClass.lean`). Through
+`powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, the class of
+`PowerBundle P 1` is that of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_one`), so the
+class of weight `k` is `k` times the class of `V`
+(`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
 When the Hermitian structure of `V` comes from a smooth metric `g` invariant under `i`, rather
 than from instances, the same holds with `e(V)` taken for `V`'s own vector bundle structure
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`); for `k = 1`, the class
@@ -70,8 +68,6 @@ The file checks the smooth structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv`,
   `SymplecticGeometry.PowerBundle.continuous_powerOneEquiv_symm`: `powerOneEquiv` and its inverse
   are continuous on total spaces.
-* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`:
-  `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_one`: for the unitary frames of a Hermitian
   line bundle `V`, the Euler class of the bundle of weight one is `e(V)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_power`: for the unitary frames of a Hermitian
@@ -197,23 +193,6 @@ end PowerBundle
 /-! ### The Euler classes of the bundles of weight `k` -/
 
 namespace PowerBundle
-
-section EulerClass
-
-variable {B : Type} [TopologicalSpace B]
-  (P : B → Type) [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
-  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
-
-/-- The Euler class of `PowerBundle P k` is `k` times that of `PowerBundle P 1`. -/
-theorem complexEulerClass_eq_zsmul (k : ℤ) :
-    complexEulerClass (r := 0) (𝕃 k) (PowerBundle P k) (CharacterLine.finrank_eq_one _) =
-      k • complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
-        (CharacterLine.finrank_eq_one _) := by
-  rw [PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
-    PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
-    PrincipalBundle.characterFirstChernClass_zpow, zpow_one]
-
-end EulerClass
 
 section PowerOneEulerClass
 
