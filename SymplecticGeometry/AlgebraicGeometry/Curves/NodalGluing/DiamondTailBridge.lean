@@ -19,18 +19,21 @@ curves: both delete the two components, move a mark of the tail to its attaching
 the two attaching points of the bridge to each other. The isomorphism is the identity on the
 normalization, built with `TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe`. This is the
 case of the diamond of two contraction steps in which the two contracted components are a tail
-and a bridge that do not meet.
+and a bridge that do not meet. The facts that a tail stays contractible after a bridge is
+contracted are stated here also for a tail attached to the bridge, the case of
+`DiamondTailBridgeAttached.lean`.
 
 ## Main results
 
 * `TauCeti.NodalGluing.bridge_deleteComponent`: a bridge whose two nodes have no branch on `v₁`
   is still a bridge of the data with `v₁` deleted.
-* `TauCeti.NodalGluing.tail_contractBridge_of_tail`: a tail whose attaching point is not on a
-  bridge is still a tail of the data with the bridge contracted.
-* `TauCeti.NodalGluing.Marking.IsUnmarkedBridge.contractTail` and
-  `TauCeti.NodalGluing.Marking.IsContractibleTail.contractBridge`: the same on markings, for
-  `Marking.IsUnmarkedBridge` and `Marking.IsContractibleTail`: contracting either component leaves
-  the other one contractible.
+* `TauCeti.NodalGluing.tail_contractBridge_of_tail` and
+  `TauCeti.NodalGluing.tail_contractBridge_of_attach`: a tail is still a tail of the data with a
+  bridge contracted, whether its attaching point is off the bridge or on it.
+* `TauCeti.NodalGluing.Marking.IsUnmarkedBridge.contractTail`: an unmarked bridge is still one
+  after a tail not attached to it is contracted.
+* `TauCeti.NodalGluing.Marking.IsContractibleTail.contractBridge`: a tail carrying at most one mark
+  is still one after any unmarked bridge is contracted, attached to it or not.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_iso_contractTail_contractBridge_of_ne`:
   contracting such a tail and such a bridge in either order gives two contraction steps to
   isomorphic curves. The proof adapts Tau Ceti's
@@ -136,20 +139,57 @@ theorem tail_contractBridge_of_tail
 
 end Data
 
+/-! ### A tail attached to a bridge -/
+
+section Attached
+
+variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {v₁ v₂ : ι}
+  {p₀ : Flag × Bool} {p : Fin 2 → Flag × Bool}
+
+/-- **A tail attached to a bridge stays a tail when the bridge is contracted.** If `v₁` is a tail
+of `d` with flag point `p₀`, attached to the bridge `v₂` at the node `k` of the bridge, then `v₁`
+is a tail of `d.contractBridge hbridge hp`, whose flag point is the branch on `v₁` of the node that
+replaces the bridge. -/
+theorem tail_contractBridge_of_attach (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₀)
+    (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+    {k : Fin 2} (hk : p k = (p₀.1, !p₀.2))
+    (q : Option {f : Flag // d.fst f ≠ v₂ ∧ d.snd f ≠ v₂} × Bool) :
+    (flagPoint (d.contractBridge hbridge hp) q).1 =
+        ⟨v₁, ne_of_tail_of_bridge htail hbridge hp⟩ ↔
+      q = (none, finTwoEquiv k) := by
+  obtain ⟨_ | ⟨f, hf⟩, b⟩ := q
+  · obtain ⟨j, rfl⟩ := finTwoEquiv.surjective b
+    rw [flagPoint_contractBridge_none,
+      show (bif finTwoEquiv j then (1 : Fin 2) else 0) = j by fin_cases j <;> rfl,
+      Subtype.ext_iff, coe_fst_bridgeAttachPoint, htail]
+    simp only [Prod.mk.injEq, true_and, EmbeddingLike.apply_eq_iff_eq]
+    refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, hk]; simp⟩
+    have hj : p j = p k := by rw [hk, ← h]; simp
+    fin_cases j <;> fin_cases k <;> simp_all
+  · have hq : f ≠ p₀.1 := by
+      have h := (fst_ne_and_snd_ne_iff_of_bridge hbridge f).mp hf
+      rw [← congrArg Prod.fst hk]
+      fin_cases k
+      exacts [h.1, h.2]
+    have hv := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
+    simp only [Sigma.map] at hv
+    rw [Subtype.ext_iff, hv, htail]
+    simp [Prod.ext_iff, hq]
+
+end Attached
+
 /-! ### Marks -/
 
 namespace Marking
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {v₁ v₂ : ι} {L : Type*}
   {m : Marking d L} (hv₁ : m.IsContractibleTail v₁) (hv₂ : m.IsUnmarkedBridge v₂)
-  (hatt : (flagPoint d (hv₁.flag.1, !hv₁.flag.2)).1 ≠ v₂)
-include hatt
 
 /-- **An unmarked bridge stays one when a tail not attached to it is contracted.** If `v₁` is a
 tail carrying at most one mark, attached at a point off the unmarked bridge `v₂`, then `v₂` is
 still an unmarked bridge after `v₁` is contracted: it keeps its two nodes, and the mark of the
 tail moves to the attaching point of the tail, which is not on `v₂`. -/
-theorem IsUnmarkedBridge.contractTail :
+theorem IsUnmarkedBridge.contractTail (hatt : (flagPoint d (hv₁.flag.1, !hv₁.flag.2)).1 ≠ v₂) :
     (m.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).IsUnmarkedBridge
       ⟨v₂, (ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
         hv₂.fst_flags_zero_ne_fst_flags_one).symm⟩ where
@@ -167,17 +207,24 @@ theorem IsUnmarkedBridge.contractTail :
     · rw [point_contractTail_of_fst_ne _ m _ hl] at h
       exact hv₂.point_fst_ne l h
 
-/-- **A tail stays a tail when an unmarked bridge that it is not attached to is contracted.** If
-`v₁` is a tail carrying at most one mark, attached at a point off the unmarked bridge `v₂`, then
-`v₁` is still a tail carrying at most one mark after `v₂` is contracted: its flag point is the one
-it had, on its old node, and it carries the same marks. -/
+/-- **A tail stays a tail when an unmarked bridge is contracted.** If `v₁` is a tail carrying at
+most one mark and `v₂` an unmarked bridge, then `v₁` is still a tail carrying at most one mark
+after `v₂` is contracted, with the same marks. Its flag point is the one it had if it is not
+attached to the bridge, and a branch of the node that replaces the bridge if it is. -/
 theorem IsContractibleTail.contractBridge :
     (m.contractBridge hv₂.flagPoint_fst_eq_iff hv₂.fst_flags_zero_ne_fst_flags_one
         hv₂.point_fst_ne).IsContractibleTail
       ⟨v₁, ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
         hv₂.fst_flags_zero_ne_fst_flags_one⟩ where
-  exists_flagPoint_fst_eq_iff := ⟨_, tail_contractBridge_of_tail hv₁.flagPoint_fst_eq_iff
-    hv₂.flagPoint_fst_eq_iff hv₂.fst_flags_zero_ne_fst_flags_one hatt⟩
+  exists_flagPoint_fst_eq_iff := by
+    by_cases hatt : (flagPoint d (hv₁.flag.1, !hv₁.flag.2)).1 = v₂
+    · obtain ⟨k, hk⟩ : ∃ k, hv₂.flags k = (hv₁.flag.1, !hv₁.flag.2) := by
+        rcases (hv₂.flagPoint_fst_eq_iff _).mp hatt with h | h
+        exacts [⟨0, h.symm⟩, ⟨1, h.symm⟩]
+      exact ⟨_, tail_contractBridge_of_attach hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
+        hv₂.fst_flags_zero_ne_fst_flags_one hk⟩
+    · exact ⟨_, tail_contractBridge_of_tail hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
+        hv₂.fst_flags_zero_ne_fst_flags_one hatt⟩
   subsingleton_marks := by
     rw [setOf_fst_point_contractBridge_eq]
     exact hv₁.subsingleton_marks
@@ -216,7 +263,7 @@ theorem exists_iso_contractTail_contractBridge_of_ne
   have hp' : (⟨(hv₂.flags 0).1, h₁ 0⟩ : {f // C.data.fst f ≠ v₁ ∧ C.data.snd f ≠ v₁}) ≠
       ⟨(hv₂.flags 1).1, h₁ 1⟩ := fun h ↦ hp (congrArg Subtype.val h)
   have hm₂' := (hv₂.contractTail hv₁ hatt).point_fst_ne
-  have hv₁' := hv₁.contractBridge hv₂ hatt
+  have hv₁' := hv₁.contractBridge hv₂
   have htail' := tail_contractBridge_of_tail htail hbridge hp hatt
   -- The step contracts the bridge at its chosen flag points; the arrow `e₁` compares it with the
   -- contraction at the flag points of `v₂` in `C`.
