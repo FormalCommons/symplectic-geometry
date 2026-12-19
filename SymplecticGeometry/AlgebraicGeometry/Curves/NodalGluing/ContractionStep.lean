@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
 # Contraction steps on bundled marked nodal curves
@@ -74,8 +75,11 @@ variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι} {p₀ : C.Flag × Bool}
 /-- **Contracting a tail.** When the component `v` of `C` is a tail, carrying exactly the flag
 point `p₀`, and carries at most one mark, this is the curve on the other components, with their
 topologies and charts, the gluing data with `v` and its node deleted, and the marks of `C` with a
-mark on `v` moved to the point where the tail was attached. -/
-@[expose, simps]
+mark on `v` moved to the point where the tail was attached.
+
+It is exposed so that other files see its components and flag pairs as those of Tau Ceti's
+`FlagPairData.deleteComponent`, and can apply Tau Ceti's lemmas about these data to it. -/
+@[expose, simps -isSimp X data marking]
 def contractTail : AuxiliaryMarkedCurve I n N R where
   ι := {i // i ≠ v}
   Flag := {f : C.Flag // C.data.fst f ≠ v ∧ C.data.snd f ≠ v}
@@ -88,9 +92,29 @@ instance [Finite C.ι] : Finite (C.contractTail htail hm).ι :=
 
 /-- Contracting a tail removes exactly one component. -/
 theorem natCard_ι_contractTail_add_one [Finite C.ι] :
-    Nat.card (C.contractTail htail hm).ι + 1 = Nat.card C.ι := by
-  classical
-  exact Finite.card_option.symm.trans (Nat.card_congr (Equiv.optionSubtypeNe v))
+    Nat.card (C.contractTail htail hm).ι + 1 = Nat.card C.ι :=
+  Nat.card_subtype_ne_add_one v
+
+/-- A mark on the contracted tail moves to the point where the tail was attached. -/
+@[simp]
+theorem marking_point_contractTail_of_fst_eq {l : N ⊕ R} (hl : (C.marking.point l).1 = v) :
+    (C.contractTail htail hm).marking.point l = attachPoint C.data htail :=
+  C.marking.point_contractTail_of_fst_eq htail hm hl
+
+/-- A mark off the contracted tail stays where it is. -/
+@[simp]
+theorem sigmaMap_marking_point_contractTail_of_fst_ne {l : N ⊕ R}
+    (hl : (C.marking.point l).1 ≠ v) :
+    Sigma.map Subtype.val (fun _ ↦ id) ((C.contractTail htail hm).marking.point l) =
+      C.marking.point l :=
+  C.marking.sigmaMap_point_contractTail_of_fst_ne htail hm hl
+
+/-- The flag points of the curve with a tail contracted are flag points of `C`. -/
+@[simp]
+theorem sigmaMap_flagPoint_data_contractTail (q : (C.contractTail htail hm).Flag × Bool) :
+    Sigma.map Subtype.val (fun _ ↦ id) (flagPoint (C.contractTail htail hm).data q) =
+      flagPoint C.data (q.1.val, q.2) :=
+  sigmaMap_flagPoint_deleteComponent q
 
 end Tail
 
@@ -105,8 +129,11 @@ variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι} {p : Fin 2 → C.Flag × 
 /-- **Contracting a bridge.** When the component `v` of `C` is a bridge, carrying exactly the flag
 points `p 0` and `p 1` of two different nodes, and carries no mark, this is the curve on the other
 components, with their topologies and charts, the gluing data with `v` deleted and its two
-attaching points glued to each other, and the marks of `C`. -/
-@[expose, simps]
+attaching points glued to each other, and the marks of `C`.
+
+It is exposed so that other files see its components and flag pairs as those of Tau Ceti's
+`FlagPairData.contractBridge`, and can apply Tau Ceti's lemmas about these data to it. -/
+@[expose, simps -isSimp X data marking]
 def contractBridge : AuxiliaryMarkedCurve I n N R where
   ι := {i // i ≠ v}
   Flag := Option {f : C.Flag // C.data.fst f ≠ v ∧ C.data.snd f ≠ v}
@@ -119,9 +146,48 @@ instance [Finite C.ι] : Finite (C.contractBridge hbridge hp hm).ι :=
 
 /-- Contracting a bridge removes exactly one component. -/
 theorem natCard_ι_contractBridge_add_one [Finite C.ι] :
-    Nat.card (C.contractBridge hbridge hp hm).ι + 1 = Nat.card C.ι := by
-  classical
-  exact Finite.card_option.symm.trans (Nat.card_congr (Equiv.optionSubtypeNe v))
+    Nat.card (C.contractBridge hbridge hp hm).ι + 1 = Nat.card C.ι :=
+  Nat.card_subtype_ne_add_one v
+
+/-- The marks of the curve with a bridge contracted are the marks of `C`, as points of the
+components other than the bridge. -/
+theorem marking_point_contractBridge (l : N ⊕ R) :
+    (C.contractBridge hbridge hp hm).marking.point l =
+      ⟨⟨(C.marking.point l).1, hm l⟩, (C.marking.point l).2⟩ :=
+  C.marking.point_contractBridge hbridge hp hm l
+
+/-- The marks of the curve with a bridge contracted are the marks of `C`. -/
+@[simp]
+theorem sigmaMap_marking_point_contractBridge (l : N ⊕ R) :
+    Sigma.map Subtype.val (fun _ ↦ id) ((C.contractBridge hbridge hp hm).marking.point l) =
+      C.marking.point l :=
+  C.marking.sigmaMap_point_contractBridge hbridge hp hm l
+
+/-- The flag points of the old nodes of the curve with a bridge contracted are flag points
+of `C`. -/
+@[simp]
+theorem sigmaMap_flagPoint_data_contractBridge_some
+    (f : {f : C.Flag // C.data.fst f ≠ v ∧ C.data.snd f ≠ v}) (b : Bool) :
+    Sigma.map Subtype.val (fun _ ↦ id)
+        (flagPoint (C.contractBridge hbridge hp hm).data (some f, b)) =
+      flagPoint C.data (f.val, b) :=
+  (congrArg (Sigma.map Subtype.val fun _ ↦ id)
+    (flagPoint_selfClutch_some (m := bridgeAttachMarking C.data hbridge hp) f b)).trans
+    (sigmaMap_flagPoint_deleteComponent (f, b))
+
+/-- The first branch of the new node of the curve with a bridge contracted is the attaching point
+`0` of the bridge. -/
+@[simp]
+theorem fstPoint_data_contractBridge_none :
+    fstPoint (C.contractBridge hbridge hp hm).data none = bridgeAttachPoint C.data hbridge hp 0 :=
+  fstPoint_selfClutch_none.trans (point_bridgeAttachMarking_inr hbridge hp 0)
+
+/-- The second branch of the new node of the curve with a bridge contracted is the attaching
+point `1` of the bridge. -/
+@[simp]
+theorem sndPoint_data_contractBridge_none :
+    sndPoint (C.contractBridge hbridge hp hm).data none = bridgeAttachPoint C.data hbridge hp 1 :=
+  sndPoint_selfClutch_none.trans (point_bridgeAttachMarking_inr hbridge hp 1)
 
 end Bridge
 
@@ -133,13 +199,19 @@ variable (C : AuxiliaryMarkedCurve I n N R)
 
 /-- **Forgetting the auxiliary marks.** The same curve with the distinguished marks of `C` only,
 as a curve with no auxiliary label. -/
-@[expose, simps]
+@[expose, simps -isSimp X data marking]
 def forgetAuxiliary : AuxiliaryMarkedCurve I n N Empty where
   ι := C.ι
   Flag := C.Flag
   X := C.X
   data := C.data
   marking := C.marking.reindex ((Function.Embedding.refl N).sumMap Function.Embedding.ofIsEmpty)
+
+/-- Forgetting the auxiliary marks keeps each distinguished mark. -/
+@[simp]
+theorem marking_point_forgetAuxiliary_inl (a : N) :
+    C.forgetAuxiliary.marking.point (.inl a) = C.marking.point (.inl a) :=
+  C.marking.point_reindex _ (Sum.inl a : N ⊕ Empty)
 
 end Forget
 
