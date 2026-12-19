@@ -338,6 +338,11 @@ lemma coe_totalSpaceMulActionHom (f : P ⟶ Q) :
     ⇑(totalSpaceMulActionHom f) = totalSpaceMap f :=
   (rfl)
 
+/-- The equivariant map $E(Y) \to E(Z)$ of a morphism of circle pairs is continuous. -/
+lemma continuous_totalSpaceMulActionHom (f : P ⟶ Q) : Continuous (totalSpaceMulActionHom f) := by
+  rw [coe_totalSpaceMulActionHom]
+  exact (totalSpaceMap f).hom.continuous
+
 /-- The map $B(Y) \to B(Z)$ induced on orbit spaces by a morphism of circle pairs `f`. -/
 def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
   TopCat.ofHom ⟨(totalSpaceMulActionHom f).orbitRelQuotientMap,
@@ -346,6 +351,12 @@ def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
 lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
     baseSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
   (rfl)
+
+/-- The map of orbit spaces sends the orbit of `x` to the orbit of its image under the
+equivariant map `totalSpaceMulActionHom f`. -/
+lemma baseSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
+    baseSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) := by
+  rw [baseSpaceMap_apply, MulActionHom.orbitRelQuotientMap_mk]
 
 @[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :

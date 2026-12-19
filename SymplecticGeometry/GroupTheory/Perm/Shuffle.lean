@@ -7,6 +7,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import TauCeti.GroupTheory.Perm.Shuffle
+import SymplecticGeometry.Data.Fin.Count
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finset.Prod
 import SymplecticGeometry.Data.Finset.Sort
@@ -216,16 +217,12 @@ private noncomputable def leftEquiv :
   left_inv _ := splittingLeft_injective (splittingLeft_splittingLeftInv _)
   right_inv := splittingLeft_splittingLeftInv
 
-private lemma card_compl_of_card_eq {d : Finset (Fin (p + q + r))} (h : #d = p) :
-    #dᶜ = q + r := by
-  rw [card_compl, Fintype.card_fin, h]
-  omega
-
 /-- The image of a set of positions under the increasing enumeration of `d'ᶜ` is disjoint from
 `d'`. -/
 private lemma disjoint_map_orderEmbOfFin_compl {d' : Finset (Fin (p + q + r))} (h : #d' = p)
     (c' : Finset (Fin (q + r))) :
-    Disjoint d' (c'.map (d'ᶜ.orderEmbOfFin (card_compl_of_card_eq h)).toEmbedding) :=
+    Disjoint d'
+      (c'.map (d'ᶜ.orderEmbOfFin (card_compl_of_card_eq h (add_assoc ..))).toEmbedding) :=
   disjoint_of_subset_right (map_orderEmbOfFin_subset _ c') disjoint_compl_right
 
 /-- Pairs `(c', d')` with `#c' = q` and `#d' = p` are the splittings of `Fin (p + q + r)`:
@@ -234,12 +231,15 @@ private noncomputable def rightEquiv :
     {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p} ≃
       Splitting p q r where
   toFun y := ⟨(y.2.val,
-      y.1.val.map (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property)).toEmbedding),
+      y.1.val.map
+        (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property (add_assoc ..))).toEmbedding),
     disjoint_map_orderEmbOfFin_compl y.2.property _, y.2.property, by simp [y.1.property]⟩
-  invFun s := (⟨s.val.2.preimage (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1))
+  invFun s := (⟨s.val.2.preimage
+      (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1 (add_assoc ..)))
       (s.val.1ᶜ.orderEmbOfFin _).injective.injOn, by
-      rw [← card_map (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1)).toEmbedding,
-        map_preimage_orderEmbOfFin (card_compl_of_card_eq s.property.2.1)
+      rw [← card_map (s.val.1ᶜ.orderEmbOfFin
+          (card_compl_of_card_eq s.property.2.1 (add_assoc ..))).toEmbedding,
+        map_preimage_orderEmbOfFin (card_compl_of_card_eq s.property.2.1 (add_assoc ..))
           (subset_compl_iff_disjoint_left.2 s.property.1), s.property.2.2]⟩,
     ⟨s.val.1, s.property.2.1⟩)
   left_inv y := by
@@ -276,7 +276,8 @@ private lemma sign_mul_sign_eq_of_splittingLeft
 private lemma rightEquiv_apply_val
     (y : {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p}) :
     (rightEquiv y).val = (y.2.val,
-      y.1.val.map (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property)).toEmbedding) :=
+      y.1.val.map
+        (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property (add_assoc ..))).toEmbedding) :=
   (rfl)
 
 /-- The sign of `c'` and `d'` for the splitting of a pair `(c', d')`. -/
@@ -288,7 +289,7 @@ private lemma sign_mul_sign_eq_of_rightEquiv
         #{z ∈ (rightEquiv y).val.2 ×ˢ ((rightEquiv y).val.1 ∪ (rightEquiv y).val.2)ᶜ |
           z.2 < z.1}) := by
   obtain ⟨⟨c', hc'⟩, ⟨d', hd'⟩⟩ := y
-  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq hd')
+  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq hd' (add_assoc ..))
   have hY : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.2 = c'.map f.toEmbedding := by
     rw [rightEquiv_apply_val]
   have hX : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.1 = d' := by

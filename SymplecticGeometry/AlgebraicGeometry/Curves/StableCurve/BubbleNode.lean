@@ -214,9 +214,12 @@ def bubbleNodeMarking : Marking (C.bubbleNodeData f) (Option L) where
 /-- The branches of `C.bubbleNode f` as the darts of the Serre graph of `C` with the edge of `f`
 subdivided: the branch `(some f, true)` runs from the new sphere to `C.data.fst f`, the branch
 `(none, false)` from the new sphere to `C.data.snd f`, the branch `(none, true)` is the half of
-`(f, true)` that ends on the new sphere, and every other branch is the same branch of `C`. -/
+`(f, true)` that ends on the new sphere, and every other branch is the same branch of `C`.
+
+The codomain `(serreGraph C.data).E ⊕ Bool` is the dart type of
+`(serreGraph C.data).subdivide (f, false)` unfolded; in this form `simp` uses the lemmas below. -/
 def bubbleNodeDartEquiv :
-    (serreGraph (C.bubbleNodeData f)).E ≃ ((serreGraph C.data).subdivide (f, false)).E where
+    (serreGraph (C.bubbleNodeData f)).E ≃ (serreGraph C.data).E ⊕ Bool where
   toFun
     | (some g, b) => if g = f ∧ b = true then .inr false else .inl (g, b)
     | (none, false) => .inr true
@@ -324,8 +327,9 @@ def serreGraphBubbleNodeIso :
         exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, true))
           (hne hg) fun h ↦ hne hg (h.trans hrev)).symm
 
-/-- On vertices, `C.serreGraphBubbleNodeIso f` is the identity of `Option C.V`. -/
-@[simp]
+/-- On vertices, `C.serreGraphBubbleNodeIso f` is the identity of `Option C.V`. It is not a
+`simp` lemma: `simp` cannot finish from `(Equiv.refl _) v`, since the types of the two sides agree
+only after unfolding `serreGraph`. -/
 theorem serreGraphBubbleNodeIso_equivV : (C.serreGraphBubbleNodeIso f).equivV = Equiv.refl _ :=
   (rfl)
 
