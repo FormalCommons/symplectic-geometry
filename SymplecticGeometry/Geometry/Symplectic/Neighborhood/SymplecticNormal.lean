@@ -699,8 +699,6 @@ theorem IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift
       orthogonalRangeMFDeriv J₁ hσ₁ f₁ (φ q)) : ((f₁ : Q₁ → M₁) *ᵖ (TangentSpace I₁)) (φ q))) hP
   -- `L` is smooth: its map of total spaces is a composite of smooth maps.
   have hgs : ContMDiff J₀ I₁ ∞ g := (hf₁.comp hφ).congr fun q ↦ hg q
-  have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E₁) (E := TangentSpace I₁)
-    (IB := I₁) (IB' := J₀) hgs
   refine (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := (f₀ : Q₀ → M₀) *ᵖ
     (TangentSpace I₀)) (W := TangentSpace I₁) g hgs L).2 ?_
   let := (hV₀.quotientPrebundle hκ₀).totalSpaceTopology

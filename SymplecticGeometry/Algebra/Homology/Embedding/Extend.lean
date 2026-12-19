@@ -25,6 +25,10 @@ and in the other degrees it is zero. The proof is that of Tau Ceti's instance fo
 For a functor `F` of two variables to complexes, the functor `Functor.uncurry.obj F` followed by
 the extension along `e` sends a map `(𝟙 M, g)` to the extension of `(F.obj M).map g`
 (`ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod`).
+
+A chain map into the extension of a complex along `e` is determined by its components in the
+degrees `e.f i`, since the other degrees of the extension are zero
+(`HomologicalComplex.hom_ext_extend`).
 -/
 
 public section
@@ -46,6 +50,17 @@ lemma mono_extendMap_f [∀ i, Mono (φ.f i)] (i' : ι') : Mono ((extendMap φ e
     infer_instance
   · simp only [not_exists] at hi'
     exact ⟨fun g h _ ↦ (K.isZero_extend_X e i' hi').eq_of_tgt g h⟩
+
+/-- Two chain maps into the extension of `L` along an embedding of complex shapes `e` are equal if
+they agree in every degree `e.f i`: the other degrees of the extension are zero. -/
+lemma hom_ext_extend {M : HomologicalComplex C c'} {α β : M ⟶ L.extend e}
+    (h : ∀ i, α.f (e.f i) = β.f (e.f i)) : α = β := by
+  ext i'
+  by_cases hi' : ∃ i, e.f i = i'
+  · obtain ⟨i, rfl⟩ := hi'
+    exact h i
+  · simp only [not_exists] at hi'
+    exact (L.isZero_extend_X e i' hi').eq_of_tgt _ _
 
 end HomologicalComplex
 

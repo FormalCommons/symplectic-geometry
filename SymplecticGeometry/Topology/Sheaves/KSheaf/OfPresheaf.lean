@@ -6,17 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.KPresheaf
-import TauCeti.Topology.Sheaves.KSheaf.OfPresheaf
+import Mathlib.CategoryTheory.Filtered.Final
+import SymplecticGeometry.CategoryTheory.Limits.Final
 
 /-!
 # Local isomorphisms of presheaves on compact sets
 
 The value of the K-presheaf `P.toKPresheaf` of a presheaf `P` on a compact set `K` is the colimit
 of the values of `P` on the open neighbourhoods of `K`. When `K` lies in an open set `V`, the
-neighbourhoods inside `V` suffice, as `W ⊓ V` is one for every neighbourhood `W`. So a morphism of
-presheaves that is an isomorphism on every open subset of `V` is an isomorphism on the values of
-the K-presheaves on every compact subset of `V`
-(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le`).
+neighbourhoods inside `V` suffice, as `W ⊓ V` is one for every neighbourhood `W`: they form a
+final subdiagram. So a morphism of presheaves that is an isomorphism on every open subset of `V`
+is an isomorphism on the values of the K-presheaves on every compact subset of `V`
+(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le`), by
+`CategoryTheory.Functor.Final.isIso_of_isColimit`.
 
 ## Main results
 
@@ -45,41 +47,19 @@ variable {C : Type u} [Category.{v} C] [HasColimitsOfSize.{w, w} C] {X : TopCat.
 theorem isIso_toKPresheafFunctorMapApp_of_le {P Q : Presheaf C X} (φ : P ⟶ Q) {V : Opens X}
     (hφ : ∀ W : Opens X, W ≤ V → IsIso (φ.app (op W))) {K : Compacts X}
     (hK : (K : Set X) ⊆ V) : IsIso (toKPresheafFunctorMapApp φ K) := by
-  -- the inverse sends the germ of `t ∈ Q(W)` to the germ of `φ⁻¹ (t|_{W ⊓ V})`
-  let ψ (W : Opens X) : Q.obj (op W) ⟶ P.obj (op (W ⊓ V)) :=
-    have := hφ (W ⊓ V) inf_le_right
-    Q.map (homOfLE inf_le_left).op ≫ inv (φ.app (op (W ⊓ V)))
-  have hψ {W W' : Opens X} (i : W ⟶ W') :
-      Q.map i.op ≫ ψ W = ψ W' ≫ P.map (homOfLE (inf_le_inf_right V i.le)).op := by
-    have := hφ (W ⊓ V) inf_le_right
-    have := hφ (W' ⊓ V) inf_le_right
-    have key : inv (φ.app (op (W' ⊓ V))) ≫ P.map (homOfLE (inf_le_inf_right V i.le)).op =
-        Q.map (homOfLE (inf_le_inf_right V i.le)).op ≫ inv (φ.app (op (W ⊓ V))) := by
-      rw [IsIso.inv_comp_eq, ← φ.naturality_assoc, IsIso.hom_inv_id, Category.comp_id]
-    simp only [ψ, Category.assoc, key, ← Q.map_comp_assoc]
-    rfl
-  let c : Cocone (openNhdsDiagram Q K) :=
-    { pt := P.toKPresheaf.obj (op K)
-      ι :=
-        { app W := ψ W.unop.val ≫ P.kGerm K _ (Set.subset_inter W.unop.property hK)
-          naturality W W' i := by
-            dsimp
-            rw [Category.comp_id, reassoc_of% (hψ _), kGerm_res] } }
-  have hc (W : Opens X) (hW : (K : Set X) ⊆ W) :
-      Q.kGerm K W hW ≫ (Q.isColimitToKPresheafObjCocone K).desc c =
-        ψ W ≫ P.kGerm K _ (Set.subset_inter hW hK) :=
-    Q.toKPresheafObj_ι_desc c ⟨W, hW⟩
-  refine ⟨(Q.isColimitToKPresheafObjCocone K).desc c, ?_, ?_⟩
-  · refine P.toKPresheaf_hom_ext fun W hW ↦ ?_
-    have := hφ (W ⊓ V) inf_le_right
-    rw [kGerm_toKPresheafFunctorMapApp_assoc, hc]
-    simp only [ψ, Category.assoc, ← φ.naturality_assoc, IsIso.hom_inv_id_assoc, kGerm_res]
-    exact (Category.comp_id _).symm
-  · refine Q.toKPresheaf_hom_ext fun W hW ↦ ?_
-    have := hφ (W ⊓ V) inf_le_right
-    rw [reassoc_of% (hc W hW)]
-    simp only [ψ, Category.assoc, kGerm_toKPresheafFunctorMapApp, IsIso.inv_hom_id_assoc,
-      kGerm_res]
-    exact (Category.comp_id _).symm
+  -- the open neighbourhoods of `K` inside `V` are final among all of them, as `W ⊓ V` is one
+  let S : ObjectProperty (K.openNhds)ᵒᵖ := fun W ↦ W.unop.val ≤ V
+  have : S.ι.Final := by
+    rw [ObjectProperty.final_ι_iff_of_isFilteredOrEmpty]
+    intro W
+    exact ⟨op ⟨W.unop.val ⊓ V, Set.subset_inter W.unop.property hK⟩, inf_le_right,
+      ⟨(homOfLE (show (⟨W.unop.val ⊓ V, Set.subset_inter W.unop.property hK⟩ : K.openNhds) ≤
+        W.unop from Subtype.coe_le_coe.mp inf_le_left)).op⟩⟩
+  refine Functor.Final.isIso_of_isColimit S.ι (P.isColimitToKPresheafObjCocone K)
+    (Q.isColimitToKPresheafObjCocone K)
+    (Functor.whiskerLeft (Set.subtypeVal_monotone K.openNhds).functor.op φ) _ (fun W ↦ ?_)
+    fun W ↦ hφ _ W.property
+  rw [toKPresheafObjCocone_ι_app, toKPresheafObjCocone_ι_app, Functor.whiskerLeft_app]
+  exact ι_toKPresheafFunctorMapApp φ W.unop
 
 end TopCat.Presheaf

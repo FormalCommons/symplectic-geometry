@@ -46,7 +46,8 @@ These are the maps that the coherence of a flow module composes.
   equality `Stratum.merge_merge` of the strata they lead to.
 * `FlowModule.chainMap W c`: the composite of the one-step maps along a chain `c` of strata
   (`Stratum.Chain`, in `SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order`), and
-  `FlowModule.chainMap_append`: it turns concatenation into composition.
+  `FlowModule.chainMap_append`: it turns concatenation into composition;
+  `FlowModule.chainMap_self`: along a chain from a stratum to itself, it is the identity.
 
 ## Implementation notes
 
@@ -379,12 +380,9 @@ lemma addVertexMap_eq_listFaceMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v �
         W.listFaceMap pre post h ≫
         eqToHom ((congrArg (listTensor W.obj) hs'.symm).trans (W.totalObj_def _).symm) := by
   subst hk
-  have hlen : (s.factors.take (s.addVertexIndex hv)).length = pre.length := by simp [hpre]
-  obtain ⟨rfl, h₂⟩ := List.append_inj
-    ((s.take_append_factor_cons_drop (s.addVertexIndex hv)).trans hs) hlen
-  obtain ⟨rfl, rfl⟩ := List.cons.inj h₂
-  obtain ⟨-, h₃⟩ := List.append_inj ((s.factors_addVertex hv).symm.trans hs') rfl
-  obtain ⟨rfl, -⟩ := List.cons.inj h₃
+  obtain ⟨rfl, rfl, rfl⟩ := s.eq_take_factors_of_factors_eq_append_cons hs hpre
+  obtain ⟨-, rfl, -⟩ := (s.addVertex hv).eq_take_factors_of_factors_eq_append_cons
+    (c := s.addVertexIndex hv) hs' hpre
   rw [addVertexMap_def]
 
 /-! ### Two added vertices commute -/
@@ -669,7 +667,6 @@ def chainMap : {s s' : Stratum t} → Chain s s' → (W.totalObj s ⟶ W.totalOb
   | s, _, .merge i h₀ h₁ c => W.mergeMap s i h₀ h₁ ≫ chainMap c
   | s, _, .addVertex hv c => W.addVertexMap s hv ≫ chainMap c
 
-@[simp]
 lemma chainMap_nil (s : Stratum t) : W.chainMap (.nil s) = 𝟙 _ := (rfl)
 
 @[simp]
@@ -681,6 +678,11 @@ lemma chainMap_merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m
 lemma chainMap_addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
     (c : Chain (s.addVertex hv) s') :
     W.chainMap (.addVertex hv c) = W.addVertexMap s hv ≫ W.chainMap c := (rfl)
+
+/-- The map along a chain from a stratum to itself is the identity, since the chain is empty. -/
+@[simp]
+lemma chainMap_self {s : Stratum t} (c : Chain s s) : W.chainMap c = 𝟙 _ := by
+  rw [c.eq_nil, chainMap_nil]
 
 /-- The map along a concatenation of chains is the composite of the maps along them. -/
 @[simp, reassoc]
