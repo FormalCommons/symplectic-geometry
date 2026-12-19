@@ -40,8 +40,8 @@ component of `C` keeps its special points, and the new sphere has the three spec
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNode_some`,
-  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNode_none`: the special points of
+* `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_some`,
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_none`: the special points of
   the components.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_bubbleNode_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleNode`: inserting the new sphere at a
@@ -200,7 +200,8 @@ def bubbleNodeMarking : Marking (C.bubbleNodeData f) (Option L) where
 subdivided: the branch `(some f, true)` runs from the new sphere to `C.data.fst f`, the branch
 `(none, false)` from the new sphere to `C.data.snd f`, the branch `(none, true)` is the half of
 `(f, true)` that ends on the new sphere, and every other branch is the same branch of `C`. -/
-def bubbleNodeDartEquiv : Option C.Flag × Bool ≃ (C.Flag × Bool) ⊕ Bool where
+def bubbleNodeDartEquiv :
+    (serreGraph (C.bubbleNodeData f)).E ≃ ((serreGraph C.data).subdivide (f, false)).E where
   toFun
     | (some g, b) => if g = f ∧ b = true then .inr false else .inl (g, b)
     | (none, false) => .inr true
@@ -210,13 +211,50 @@ def bubbleNodeDartEquiv : Option C.Flag × Bool ≃ (C.Flag × Bool) ⊕ Bool wh
     | .inr true => (none, false)
     | .inr false => (some f, true)
   left_inv := by
-    rintro ⟨_ | g, _ | _⟩ <;> simp only [Bool.false_eq_true, and_false, and_true, ite_false,
-      ite_true]
-    split_ifs with h <;> simp [h]
+    rintro ⟨_ | g, _ | b⟩
+    · rfl
+    · simp only [and_self, ↓reduceIte]
+      rfl
+    · simp only [Bool.false_eq_true, and_false, ↓reduceIte]
+      rfl
+    · by_cases hg : g = f
+      · subst hg
+        simp only [and_self, ↓reduceIte]
+        rfl
+      · simp only [hg, false_and, ↓reduceIte]
+        rfl
   right_inv := by
-    rintro (⟨g, _ | _⟩ | _ | _) <;> simp only [Bool.false_eq_true, and_false, and_true, ite_false,
-      ite_true]
-    split_ifs with h <;> simp [h]
+    rintro (⟨g, _ | _⟩ | _ | _)
+    · simp only [Bool.false_eq_true, and_false, ↓reduceIte]
+    · by_cases hg : g = f
+      · subst hg
+        simp only [and_self, ↓reduceIte]
+      · simp only [hg, and_true, ↓reduceIte]
+    · simp only [and_self, ↓reduceIte]
+    · rfl
+
+variable {C f} in
+theorem bubbleNodeDartEquiv_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
+    C.bubbleNodeDartEquiv f (some g, b) = .inl (g, b) := by
+  simp [bubbleNodeDartEquiv, hg]
+
+variable {C} in
+@[simp]
+theorem bubbleNodeDartEquiv_some_false (g : C.Flag) :
+    C.bubbleNodeDartEquiv f (some g, false) = .inl (g, false) := by
+  simp [bubbleNodeDartEquiv]
+
+@[simp]
+theorem bubbleNodeDartEquiv_some_self_true : C.bubbleNodeDartEquiv f (some f, true) = .inr false := by
+  simp [bubbleNodeDartEquiv]
+
+@[simp]
+theorem bubbleNodeDartEquiv_none_false : C.bubbleNodeDartEquiv f (none, false) = .inr true :=
+  (rfl)
+
+@[simp]
+theorem bubbleNodeDartEquiv_none_true : C.bubbleNodeDartEquiv f (none, true) = .inl (f, true) :=
+  (rfl)
 
 /-- **The Serre graph of `C.bubbleNode f` is the Serre graph of `C` with the edge of `f`
 subdivided**, the new sphere being the new vertex. -/
@@ -225,9 +263,163 @@ def serreGraphBubbleNodeIso :
   equivV := Equiv.refl _
   equivE := C.bubbleNodeDartEquiv f
   map_src := by
-    rintro ⟨_ | g, _ | _⟩ <;> sorry
+    rintro ⟨_ | g, _ | _⟩ <;> simp only [serreGraph_src, flagPoint_bubbleNodeData]
+    · rfl
+    · rfl
+    · rw [bubbleNodeDartEquiv_some_false]
+      simp only [bubbleNodeFlagPoint, Bool.false_eq_true, and_false, ↓reduceIte]
+      rfl
+    · by_cases hg : g = f
+      · subst hg
+        rw [bubbleNodeDartEquiv_some_self_true]
+        simp only [bubbleNodeFlagPoint, and_self, ↓reduceIte]
+        rfl
+      · rw [bubbleNodeDartEquiv_some_of_ne hg]
+        simp only [bubbleNodeFlagPoint, hg, false_and, ↓reduceIte]
+        rfl
   map_rev := by
-    rintro ⟨_ | g, _ | _⟩ <;> sorry
+    let Γ := serreGraph C.data
+    have hrev : Γ.rev (f, false) = (f, true) := serreGraph_rev _
+    rintro ⟨_ | g, _ | _⟩ <;> simp only [serreGraph_rev, Bool.not_false, Bool.not_true]
+    · rw [bubbleNodeDartEquiv_none_true, bubbleNodeDartEquiv_none_false]
+      exact (SerreGraph.subdivideRev_inr (Γ := Γ) (f, false) true).symm
+    · rw [bubbleNodeDartEquiv_none_true, bubbleNodeDartEquiv_none_false]
+      exact (SerreGraph.subdivideRev_inl_rev (Γ := Γ) (f, false)).symm
+    · by_cases hg : g = f
+      · subst hg
+        rw [bubbleNodeDartEquiv_some_self_true, bubbleNodeDartEquiv_some_false]
+        exact (SerreGraph.subdivideRev_inl_self (Γ := Γ) (g, false)).symm
+      · rw [bubbleNodeDartEquiv_some_of_ne hg true, bubbleNodeDartEquiv_some_false]
+        exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, false))
+          (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) h)) (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) (h.trans hrev)))).symm
+    · by_cases hg : g = f
+      · subst hg
+        rw [bubbleNodeDartEquiv_some_self_true, bubbleNodeDartEquiv_some_false]
+        exact (SerreGraph.subdivideRev_inr (Γ := Γ) (g, false) false).symm
+      · rw [bubbleNodeDartEquiv_some_false, bubbleNodeDartEquiv_some_of_ne hg true]
+        exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, true))
+          (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) h)) (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) (h.trans hrev)))).symm
+
+/-- The Serre graph of `C.bubbleNodeData f` is a tree. -/
+theorem isTree_serreGraph_bubbleNodeData : (serreGraph (C.bubbleNodeData f)).IsTree :=
+  (C.serreGraphBubbleNodeIso f).isTree_iff.2 (C.isTree.subdivide _)
+
+/-! ### The tree with a new sphere at a node -/
+
+/-- **A new sphere, carrying the new mark, inserted at a node.** The tree of spheres obtained from
+`C` by inserting at the node `f` a new sphere `none` that carries the mark `none` at `1`: the
+node `f` is replaced by the node `some f`, joining the point of `f` on `C.data.fst f` to the
+point `0` of the new sphere, and the node `none`, joining the point `∞` of the new sphere to the
+point of `f` on `C.data.snd f`. The other components, nodes and marks are those of `C`. It is
+reducible so that its components are seen to be `Option C.V`, also by instances. -/
+abbrev bubbleNode : TreeCurve (Option L) where
+  V := Option C.V
+  Flag := Option C.Flag
+  data := C.bubbleNodeData f
+  marking := C.bubbleNodeMarking f
+  isTree := C.isTree_serreGraph_bubbleNodeData f
+
+/-- The gluing data of `C.bubbleNode f`. -/
+theorem bubbleNode_data : (C.bubbleNode f).data = C.bubbleNodeData f :=
+  (rfl)
+
+/-- The marks of `C.bubbleNode f`. -/
+theorem bubbleNode_marking : (C.bubbleNode f).marking = C.bubbleNodeMarking f :=
+  (rfl)
+
+/-- The mark `some j` of `C.bubbleNode f` is the mark `j` of `C`, on the same component and
+at the same position. -/
+@[simp]
+theorem bubbleNodeMarking_point_some (j : L) :
+    (C.bubbleNodeMarking f).point (some j) = C.toOptionSigma (C.marking.point j) :=
+  (rfl)
+
+/-- The mark `none` of `C.bubbleNode f` is the point `1` of the new sphere. -/
+@[simp]
+theorem bubbleNodeMarking_point_none :
+    (C.bubbleNodeMarking f).point none = ⟨none, ((1 : ℂ) : OnePoint ℂ)⟩ :=
+  (rfl)
+
+/-- A node `g ≠ f` of `C` is the node `some g` of `C.bubbleNode f`, with the same points. -/
+theorem flagPoint_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
+    flagPoint (C.bubbleNodeData f) (some g, b) = C.toOptionSigma (flagPoint C.data (g, b)) := by
+  rw [flagPoint_bubbleNodeData]
+  simp only [bubbleNodeFlagPoint, hg, false_and, ↓reduceIte]
+
+/-- The node `some f` of `C.bubbleNode f` has the point of `f` on `C.data.fst f` as first
+point. -/
+@[simp]
+theorem flagPoint_bubbleNodeData_some_self_false :
+    flagPoint (C.bubbleNodeData f) (some f, false) = C.toOptionSigma (flagPoint C.data (f, false))
+    := by
+  rw [flagPoint_bubbleNodeData]
+  simp only [bubbleNodeFlagPoint, Bool.false_eq_true, and_false, ↓reduceIte]
+
+/-- The node `some f` of `C.bubbleNode f` has the point `0` of the new sphere as second
+point. -/
+@[simp]
+theorem flagPoint_bubbleNodeData_some_self_true :
+    flagPoint (C.bubbleNodeData f) (some f, true) = ⟨none, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  rw [flagPoint_bubbleNodeData]
+  simp only [bubbleNodeFlagPoint, and_self, ↓reduceIte]
+
+/-- The node `none` of `C.bubbleNode f` has the point `∞` of the new sphere as first point. -/
+@[simp]
+theorem flagPoint_bubbleNodeData_none_false :
+    flagPoint (C.bubbleNodeData f) (none, false) = ⟨none, OnePoint.infty⟩ := by
+  rw [flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+
+/-- The node `none` of `C.bubbleNode f` has the point of `f` on `C.data.snd f` as second
+point. -/
+@[simp]
+theorem flagPoint_bubbleNodeData_none_true :
+    flagPoint (C.bubbleNodeData f) (none, true) = C.toOptionSigma (flagPoint C.data (f, true)) := by
+  rw [flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+
+/-! ### Special points and stability -/
+
+/-- **Each component of `C` keeps its special points in `C.bubbleNode f`.** -/
+@[simp]
+theorem specialPoints_bubbleNodeMarking_some (v : C.V) :
+    (C.bubbleNodeMarking f).specialPoints (some v) = C.marking.specialPoints v := by
+  ext z
+  rw [Marking.mem_specialPoints_iff, Marking.mem_specialPoints_iff,
+    mk_some_mem_flagPointSet_bubbleNodeData_iff, Option.exists, bubbleNodeMarking_point_none,
+    ← toOptionSigma_mk]
+  simp only [bubbleNodeMarking_point_some, C.toOptionSigma_injective.eq_iff]
+  have : (⟨none, ((1 : ℂ) : OnePoint ℂ)⟩ : Σ _ : Option C.V, OnePoint ℂ) ≠ C.toOptionSigma ⟨v, z⟩ :=
+    (toOptionSigma_ne_mk_none _ _).symm
+  simp only [this, false_or]
+
+/-- **The new sphere of `C.bubbleNode f` has the three special points `0`, `∞` and `1`.** -/
+@[simp]
+theorem specialPoints_bubbleNodeMarking_none :
+    (C.bubbleNodeMarking f).specialPoints none =
+      {((0 : ℂ) : OnePoint ℂ), OnePoint.infty, ((1 : ℂ) : OnePoint ℂ)} := by
+  ext z
+  rw [Marking.mem_specialPoints_iff, mk_none_mem_flagPointSet_bubbleNodeData_iff,
+    Option.exists, bubbleNodeMarking_point_none]
+  simp only [bubbleNodeMarking_point_some, toOptionSigma_ne_mk_none, exists_false, or_false,
+    Sigma.mk.injEq, heq_eq_eq, true_and, mem_insert_iff, mem_singleton_iff, or_assoc]
+  tauto
+
+/-- **Inserting a new sphere at a node keeps stability**, and `C` is stable exactly when
+`C.bubbleNode f` is: the components of `C` keep their special points, and the new sphere has
+three. -/
+theorem isStable_bubbleNode_iff [Fintype L] : (C.bubbleNode f).IsStable ↔ C.IsStable := by
+  have h3 : 2 < ({((0 : ℂ) : OnePoint ℂ), OnePoint.infty, ((1 : ℂ) : OnePoint ℂ)} :
+      Set (OnePoint ℂ)).encard := by
+    rw [encard_insert_of_notMem (by simp [OnePoint.coe_ne_infty]),
+      encard_pair (OnePoint.infty_ne_coe 1)]
+    norm_num
+  rw [isStable_iff_forall_two_lt_encard, isStable_iff_forall_two_lt_encard, Option.forall,
+    specialPoints_bubbleNodeMarking_none]
+  simp only [specialPoints_bubbleNodeMarking_some, h3, true_and]
+
+/-- **A new sphere, carrying the new mark, inserted at a node of a stable tree of spheres gives a
+stable tree of spheres.** -/
+theorem IsStable.bubbleNode [Fintype L] (h : C.IsStable) : (C.bubbleNode f).IsStable :=
+  (isStable_bubbleNode_iff C f).2 h
 
 end TreeCurve
 
