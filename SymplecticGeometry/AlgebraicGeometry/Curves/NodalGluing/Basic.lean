@@ -17,6 +17,9 @@ normalization component that are flag points or marks: its unfolding
 (`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
+A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
+embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
+`TauCeti.NodalGluing.Marking.reindex_reindex`).
 It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
 to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), and that the points of the
@@ -57,6 +60,25 @@ theorem mk_eq_mk_flagPoint_iff {x : Σ i, X i} {p : Flag × Bool} :
     · rw [mk_flagPoint, mk_flagPoint]
 
 namespace Marking
+
+/-- A marking is determined by its marks. -/
+@[ext]
+theorem ext {m m' : Marking d L} (h : ∀ l, m.point l = m'.point l) : m = m' := by
+  cases m
+  cases m'
+  congr
+  exact funext h
+
+/-- Relabelling along the identity of the labels does not change the marks. -/
+@[simp]
+theorem reindex_refl (m : Marking d L) : m.reindex (Function.Embedding.refl L) = m :=
+  ext fun _ ↦ point_reindex _ _ _
+
+/-- Relabelling twice is relabelling along the composite embedding of labels. -/
+@[simp]
+theorem reindex_reindex {L' L'' : Type*} (m : Marking d L) (e : L' ↪ L) (e' : L'' ↪ L') :
+    (m.reindex e).reindex e' = m.reindex (e'.trans e) :=
+  ext fun l ↦ by simp only [point_reindex, Function.Embedding.trans_apply]
 
 /-- A mark is never a flag point. -/
 theorem point_ne_flagPoint (m : Marking d L) (l : L) (p : Flag × Bool) :

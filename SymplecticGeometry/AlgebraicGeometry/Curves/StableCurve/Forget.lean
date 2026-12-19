@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # Forgetting marks on trees of spheres
@@ -30,6 +31,9 @@ not be stable even when `C` is.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.reindex_refl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.reindex_reindex`: forgetting no mark changes
+  nothing, and forgetting marks twice is forgetting them along the composite embedding.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_reindex`: forgetting marks does not
   change the projections of the remaining marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_reindex`: forgetting marks does not change
@@ -64,6 +68,19 @@ as one of `C.reindex e`. -/
   data := C.data
   marking := C.marking.reindex e
   isTree := C.isTree
+
+/-- Forgetting no mark gives the same tree of spheres. -/
+@[simp]
+theorem reindex_refl : C.reindex (Function.Embedding.refl L) = C := by
+  cases C
+  simp only [reindex, Marking.reindex_refl]
+
+/-- Forgetting marks twice is forgetting the marks outside the range of the composite embedding
+of labels. -/
+@[simp]
+theorem reindex_reindex {L'' : Type*} (e' : L'' ↪ L') :
+    (C.reindex e).reindex e' = C.reindex (e'.trans e) := by
+  simp only [reindex, Marking.reindex_reindex]
 
 /-- Forgetting marks keeps the gluing data. -/
 @[simp]
@@ -103,11 +120,7 @@ labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
 @[simp]
 theorem crossRatios_reindex (q : Fin 4 ↪ L') :
     (C.reindex e).crossRatios q = C.crossRatios (q.trans e) := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward (q.trans e)
-  have hc : ({3}ᶜ : Set (Fin 4)) = {0, 1, 2} := by
-    ext m
-    fin_cases m <;> simp
-  rw [← hc] at hv
+  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward (q.trans e)
   rw [crossRatios_eq_crossRatioExtend hv,
     crossRatios_eq_crossRatioExtend (C := C.reindex e) (v := v) (k := 3) (by simpa using hv)]
   simp
