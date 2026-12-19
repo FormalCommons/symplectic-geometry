@@ -178,8 +178,7 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
   obtain rfl : L = {c (z, CollarModel.half)} :=
     Compacts.ext (by rw [hL, hqc, Compacts.coe_singleton])
   have := isIso_homologyMap_relativeConeKPresheafOf_map_collarSegment S n hc z hDN hNσ hDnhds
-  rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN) (homOfLE _).op, Functor.comp_map,
-    HomologicalComplex.homologyFunctor_map]
+  rw [isIso_relativeConeHomologyZeroKSheaf_obj_map_iff]
   infer_instance
 
 end SymplecticGeometry

@@ -31,6 +31,9 @@ derivative and a slope bound. The estimates are stated as `SymplecticGeometry.Sl
 
 ## Main results
 
+* `SymplecticGeometry.BoxEstimates.of_approximatesLinearOn`: a map that keeps both axes of the box
+  and approximates `A × B` on it with constant `ε` satisfies the box estimates with constants
+  `‖A‖₊ + ε` and `ε`.
 * `ContDiffAt.exists_box_estimates_of_hasFDerivAt_prodMap`: for every `ε > 0` there is `R > 0`
   such that on every box of radius `r < R`, `F` keeps both axes, its stable component contracts
   with constant `‖S‖₊ + ε` up to an error `ε` in `y` (an arbitrarily small error near the unstable
@@ -70,6 +73,26 @@ public section
 open Filter Function Metric Set Topology
 open scoped NNReal
 
+namespace SymplecticGeometry
+
+variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ]
+  [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
+
+/-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` and the stable axis `y = 0` of the box
+`‖x‖, ‖y‖ ≤ r` and approximates `A × B` on it with constant `ε` satisfies the box estimates
+`SymplecticGeometry.BoxEstimates F r (‖A‖₊ + ε) ε B`. -/
+theorem BoxEstimates.of_approximatesLinearOn {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
+    {A : Eₛ →L[ℝ] Eₛ} {B : Eᵤ ≃L[ℝ] Eᵤ} {ε : ℝ≥0}
+    (hF : ApproximatesLinearOn F (A.prodMap (B : Eᵤ →L[ℝ] Eᵤ))
+      (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ε)
+    (hFs : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
+    (hFu : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) :
+    BoxEstimates F r (‖A‖₊ + ε) ε B :=
+  ⟨hFs, hFu, fun _ hp _ hq ↦ hF.norm_fst_sub_le hp hq,
+    fun _ hp _ hq ↦ hF.norm_snd_sub_sub_le hp hq⟩
+
+end SymplecticGeometry
+
 namespace ContDiffAt
 
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ]
@@ -104,8 +127,7 @@ theorem exists_box_estimates_of_hasFDerivAt_prodMap (hF : ContDiffAt ℝ 1 F 0)
   have hbox : closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ⊆ s := fun p hp ↦
     (hRp p (hball p.1 p.2 (mem_closedBall_zero_iff.1 hp.1) (mem_closedBall_zero_iff.1 hp.2))).1
   have happrox' := happrox.mono_set hbox
-  refine ⟨⟨fun y hy ↦ ?_, fun x hx ↦ ?_, fun p hp q hq ↦ happrox'.norm_fst_sub_le hp hq,
-    fun p hp q hq ↦ happrox'.norm_snd_sub_sub_le hp hq⟩, fun η hη ↦ ?_⟩
+  refine ⟨.of_approximatesLinearOn happrox' (fun y hy ↦ ?_) (fun x hx ↦ ?_), fun η hη ↦ ?_⟩
   · have hy' := mem_closedBall_zero_iff.1 hy
     exact (hRp _ (hball 0 y (by simpa using (norm_nonneg y).trans hy') hy')).2.2.1
   · have hx' := mem_closedBall_zero_iff.1 hx
@@ -236,8 +258,7 @@ theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 
     linarith [Real.add_one_le_exp (α * s)]
   have hm0 : (0 : ℝ) < 1 + α * s / 2 := by positivity
   refine ⟨‖L‖₊ + η * s.toNNReal, (1 + α * s / 2).toNNReal, η * s.toNNReal, ?_, ?_, ?_, ?_,
-    ⟨hFs, hFu, fun p hp q hq ↦ hF.norm_fst_sub_le hp hq,
-      fun p hp q hq ↦ hF.norm_snd_sub_sub_le hp hq⟩⟩
+    .of_approximatesLinearOn hF hFs hFu⟩
   · rw [← NNReal.coe_le_coe]
     simp only [NNReal.coe_add, NNReal.coe_mul, Real.coe_toNNReal _ hs0.le,
       coe_nnNorm, NNReal.coe_one]

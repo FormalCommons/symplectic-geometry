@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
@@ -45,6 +46,9 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.mdifferentiableAt_trivializationAt_thickenedSection_iff`: when
   `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of `s_I` is differentiable at `(b, v)`
   exactly when `s` is differentiable at `b`.
+* `SectionThickeningIndex.contMDiffAt_trivializationAt_thickenedSection`: for a model `IB` of
+  any kind and `n ≤ ∞`, if `s` is `Cⁿ` at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre
+  coordinate of `s_I` in the trivialization of `V` at `b` is `Cⁿ` at every point `(b, v)`.
 * `SectionThickeningIndex.regLocus`, with `SectionThickeningIndex.mem_regLocus`.
 * `SectionThickeningIndex.mem_regLocus_iff_of_mem_baseSet`: in a trivialization of `V` in which
   the fibre coordinate of `s_I` is differentiable at `x`, regularity is the same condition for the
@@ -61,6 +65,10 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.mem_regLocus_of_footprintMap_mem`: a point of `Z_IJ` whose footprint is
   a regular point of `X_I` is a regular point of `X_J`, the condition over the boundary of `B`
   included.
+* `SectionThickeningIndex.isOpen_regLocus`: for a `C¹` manifold `B` and a `C¹` section `s`, the
+  regular locus is open in `X_I`, as Tau Ceti's
+  `TauCeti.ImplicitAtlas.ThickeningData.isOpen_regLocus` is for a map on an open subset of a vector
+  space.
 
 The regular locus is the analogue for sections of a vector bundle over a manifold with boundary of
 Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocus`, for a map on an open subset of a vector
@@ -148,6 +156,25 @@ theorem mvfderiv_trivializationAt_thickenedSection_zero_apply
     NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
   simp
 
+/-- **The thickened section in the standard bases.** Near a point `p = (b, v)`, the fibre
+coordinate of `s_I` in the trivialization `e` of `V` at `b` is
+`e(s(b')) + ∑_(α ∈ I) ∑_i v'_(α,i) · e(λ_α(b')(e_i))`, where `e_i` is the standard basis of
+`ℝ^{n_α}`. -/
+theorem trivializationAt_thickenedSection_eventuallyEq (p : B × ((α : I) → Obstruction α.val)) :
+    (fun q : B × ((α : I) → Obstruction α.val) ↦
+        (trivializationAt F V p.1 ⟨q.1, thickenedSection s I q⟩).2) =ᶠ[𝓝 p]
+      fun q ↦ (trivializationAt F V p.1 ⟨q.1, s q.1⟩).2 + ∑ α : I, ∑ i, q.2 α i •
+        (trivializationAt F V p.1 ⟨q.1, α.val.map q.1 (EuclideanSpace.single i 1)⟩).2 := by
+  set e := trivializationAt F V p.1
+  filter_upwards [continuousAt_fst.preimage_mem_nhds
+    (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V p.1))] with q hq
+  rw [trivialization_thickenedSection_snd _ hq]
+  congr 1
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  conv_lhs => rw [← (EuclideanSpace.basisFun (Fin α.val.rank) ℝ).sum_repr (q.2 α)]
+  simp only [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr, map_sum, map_smul]
+  simp only [e.continuousLinearMapAt_apply_of_mem (R := ℝ) hq]
+
 /-- If `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the
 thickened section in the trivialization of `V` at `b` is differentiable at every point `(b, v)`.
 -/
@@ -156,12 +183,11 @@ theorem mdifferentiableAt_trivializationAt_thickenedSection
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
     MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
       (fun q ↦ (trivializationAt F V p.1 ⟨q.1, thickenedSection s I q⟩).2) p := by
-  set e := trivializationAt F V p.1
-  -- The term of `α` is linear in `v_α`; expand it in the standard basis of `ℝ^{n_α}`.
   have hα : ∀ (α : I) (i : Fin α.val.rank),
       MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
         (fun q : B × ((α : I) → Obstruction α.val) ↦
-          q.2 α i • (e ⟨q.1, α.val.map q.1 (EuclideanSpace.single i 1)⟩).2) p := by
+          q.2 α i • (trivializationAt F V p.1
+            ⟨q.1, α.val.map q.1 (EuclideanSpace.single i 1)⟩).2) p := by
     intro α i
     have h1 : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F))
         (fun b' ↦ TotalSpace.mk' F b' (α.val.map b' (EuclideanSpace.single i 1))) p.1 :=
@@ -171,19 +197,31 @@ theorem mdifferentiableAt_trivializationAt_thickenedSection
       (φ := fun α : I ↦ Obstruction α.val) α)).mdifferentiableAt).comp _
         mdifferentiableAt_snd).smul
       (((mdifferentiableAt_totalSpace_iff _ _).1 h1).2.comp _ mdifferentiableAt_fst)
-  refine ((((mdifferentiableAt_totalSpace_iff _ _).1 hs).2.comp _ mdifferentiableAt_fst).add
+  exact ((((mdifferentiableAt_totalSpace_iff _ _).1 hs).2.comp _ mdifferentiableAt_fst).add
     (MDifferentiableAt.sum (t := Finset.univ) fun α _ ↦
       MDifferentiableAt.sum (t := Finset.univ) fun i _ ↦ hα α i)).congr_of_eventuallyEq
-    ?_
-  filter_upwards [continuousAt_fst.preimage_mem_nhds
-    (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V p.1))] with q hq
-  rw [trivialization_thickenedSection_snd _ hq]
-  simp only [Pi.add_apply, Finset.sum_apply, Function.comp_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun α _ ↦ ?_
-  conv_lhs => rw [← (EuclideanSpace.basisFun (Fin α.val.rank) ℝ).sum_repr (q.2 α)]
-  simp only [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr, map_sum, map_smul]
-  simp only [e.continuousLinearMapAt_apply_of_mem (R := ℝ) hq]
+    ((trivializationAt_thickenedSection_eventuallyEq p).trans (.of_forall fun q ↦ by
+      simp only [Pi.add_apply, Finset.sum_apply, Function.comp_apply]))
+
+/-- If `s` is `Cⁿ` at `b`, for some `n ≤ ∞`, and `b ∈ U_α` for every `α ∈ I`, the fibre
+coordinate of the thickened section in the trivialization of `V` at `b` is `Cⁿ` at every point
+`(b, v)`. -/
+theorem contMDiffAt_trivializationAt_thickenedSection {n : WithTop ℕ∞} (hn : n ≤ ∞)
+    {p : B × ((α : I) → Obstruction α.val)} (hb : ∀ α : I, p.1 ∈ α.val.domain)
+    (hs : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
+    ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) n
+      (fun q ↦ (trivializationAt F V p.1 ⟨q.1, thickenedSection s I q⟩).2) p := by
+  -- The fibre coordinates of `λ_α` on the standard basis vectors.
+  have hg (α : I) (i : Fin α.val.rank) : ContMDiffAt IB 𝓘(ℝ, F) n
+      (fun b' ↦ (trivializationAt F V p.1 ⟨b', α.val.map b' (EuclideanSpace.single i 1)⟩).2)
+      p.1 :=
+    (contMDiffAt_totalSpace_iff.1 (((α.val.contMDiffOn_map _).contMDiffAt
+      (α.val.isOpen_domain.mem_nhds (hb α))).of_le hn)).2
+  exact (((contMDiffAt_totalSpace_iff.1 hs).2.comp p contMDiffAt_fst).add
+    (contMDiffAt_finsetSum fun α _ ↦ contMDiffAt_finsetSum fun i _ ↦
+      ((((EuclideanSpace.proj i).comp (ContinuousLinearMap.proj α)).contMDiff.contMDiffAt.comp
+        p contMDiffAt_snd).smul ((hg α i).comp p contMDiffAt_fst)))).congr_of_eventuallyEq
+    (trivializationAt_thickenedSection_eventuallyEq p)
 
 /-- If `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the thickened section in the
 trivialization of `V` at `b` is differentiable at a point `(b, v)` exactly when `s` is
@@ -435,6 +473,49 @@ theorem mem_regLocus_of_footprintMap_mem
       obtain ⟨t, ht⟩ := hsurj f
       rw [← ht, h0, zero_apply]
     exact ⟨fun f ↦ ⟨0, Subsingleton.elim _ _⟩, fun _ f ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+
+/-! ### Openness of the regular loci -/
+
+/-- **The regular loci are open.** If `B` is a `C¹` manifold and the section `s` is `C¹`, the
+regular locus of `X_I` is open in `X_I`, also near points over the boundary of `B`.
+
+In the trivialization of `V` at the base point of a regular point, the fibre coordinate of `s_I`
+is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), and both conditions of regularity
+persist for it (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). -/
+theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
+    (hs : ContMDiff (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
+      (fun b ↦ TotalSpace.mk' F b (s b)))
+    (I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) :
+    IsOpen (regLocus s I) := by
+  refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
+  set e := trivializationAt F V x.val.1
+  set f : B × ((α : I) → Obstruction α.val) → F :=
+    fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2
+  have hf : ContMDiffAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) 1 f
+      x.val :=
+    contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (mem_thickening.1 x.property).1
+      (hs _)
+  have hbe : x.val.1 ∈ e.baseSet := mem_baseSet_trivializationAt F V x.val.1
+  have hdiff : ∀ᶠ p in 𝓝 x.val,
+      MDifferentiableAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) f p := by
+    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf] with p hp
+    exact hp.mdifferentiableAt one_ne_zero
+  have hbase : ∀ᶠ p : B × ((α : I) → Obstruction α.val) in 𝓝 x.val, p.1 ∈ e.baseSet :=
+    continuousAt_fst.preimage_mem_nhds (e.open_baseSet.mem_nhds hbe)
+  rw [mem_regLocus_iff_of_mem_baseSet e hbe hdiff.self_of_nhds] at hx
+  -- The fibre is finite-dimensional, as the image of the tangent space of `B × ∏ ℝ^{n_α}`.
+  have : Module.Finite ℝ
+      (TangentSpace ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) x.val) :=
+    inferInstanceAs
+      (Module.Finite ℝ (EuclideanSpace ℝ (Fin (d + 1)) × ((α : I) → Obstruction α.val)))
+  have : FiniteDimensional ℝ F := Module.Finite.of_surjective
+    (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f x.val).toLinearMap hx.1
+  have hev : ∀ᶠ p in 𝓝 x.val, ∀ hp : p ∈ thickening s I,
+      (⟨p, hp⟩ : thickening s I) ∈ regLocus s I := by
+    filter_upwards [hf.eventually_surjective_mvfderiv_boundaryTangentSpace_prod hx.1 hx.2, hdiff,
+      hbase] with p hp hpd hpe hpt
+    exact (mem_regLocus_iff_of_mem_baseSet e (x := ⟨p, hpt⟩) hpe hpd).2 hp
+  exact (mem_nhds_subtype _ _ _).2 ⟨_, hev, fun y hy ↦ hy y.property⟩
 
 end SectionThickeningIndex
 
