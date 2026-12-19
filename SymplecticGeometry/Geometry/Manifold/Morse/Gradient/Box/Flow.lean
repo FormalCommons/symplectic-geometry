@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import Mathlib.LinearAlgebra.Projection
 
 /-!
@@ -26,7 +27,7 @@ This is the case of the negative gradient flow of `Flow.exists_semiflow_prod_of_
 (`SymplecticGeometry.Dynamics.Flow.Chart`), which holds for any flow fixing `c` whose time maps,
 `|t| ≤ 1`, keep two complementary subspaces near `0`. The time maps of the negative gradient flow
 keep the range and the kernel of `P` near `0`, uniformly in `|t| ≤ 1`, by
-`Flow.eventually_forall_comp_comp_symm_mem_range_and_eq_zero`.
+`Flow.eventually_forall_comp_comp_symm_mem_and_mem`.
 
 ## Main results
 
@@ -108,12 +109,13 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
   -- The tangent space at `c` is `E` with the norm of `g` at `c`; read `q` there.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) c).toContinuousLinearEquiv
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   let q' := q.transHomeomorph ι.toHomeomorph
   have hq' (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
-      (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z :=
-    -- `ι` is the identity map of `E`.
+      (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z := by
+    simp [q', ι, tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+    -- `simp` leaves the right side folded, since `z` is a tangent vector while `q.symm` takes a
+    -- vector of `E`; `rfl` closes it through the definitional equality `TangentSpace _ c = E`.
     rfl
   have hE : IsCompl Eₛ Eᵤ := by
     have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
@@ -122,17 +124,17 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     rw [h₁, h₂]
     exact LinearMap.IsIdempotentElem.isCompl
       (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
-  obtain ⟨hax₁, hax₂⟩ := φ.eventually_forall_comp_comp_symm_mem_range_and_eq_zero
-    (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr hPq isCompact_Icc (K := Icc (-1) 1)
+  obtain ⟨hax₁, hax₂⟩ := φ.eventually_forall_comp_comp_symm_mem_and_mem
+    (A := (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)))
+    (B := (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c))) (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
+    (by simpa only [hEₛ, hEᵤ, mem_ofPred_eq] using hPq) isCompact_Icc (K := Icc (-1) 1)
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
   obtain ⟨Φ, hΦ⟩ := φ.exists_semiflow_prod_of_isCompl (negGradientFlow_eq_self g hf hc) (q := q')
     (by simpa [q'] using hcq) (by simp [q', hqc, ContinuousLinearEquiv.coe_toHomeomorph]) hE
     ((hι.eventually hax₁).mono fun z hz t ht hzs ↦ by
-      rw [← SetLike.mem_coe, hEₛ, hq']
-      exact hz t ht (by rwa [← SetLike.mem_coe, hEₛ] at hzs))
+      rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzs))
     ((hι.eventually hax₂).mono fun z hz t ht hzu ↦ by
-      rw [← SetLike.mem_coe, hEᵤ, hq']
-      exact hz t ht (by rwa [← SetLike.mem_coe, hEᵤ] at hzu))
+      rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzu))
   refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦ ⟨h₀, fun a _ b _ ↦ hadd a b,
     fun a _ b _ x hx hb ↦ by rw [neg_add]; exact hadd _ _ x hx hb,
     fun x hx ↦ (hcont x hx).mono (Icc_subset_Icc (by norm_num) le_rfl),
