@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
 public import Mathlib.Topology.Subpath
+import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 import SymplecticGeometry.Topology.Path
 import TauCeti.Topology.Homotopy.Path
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
@@ -80,7 +81,7 @@ noncomputable section
 open CategoryTheory Opposite TopologicalSpace Topology
 open scoped unitInterval
 
-universe u v w
+universe u v v' w
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -375,7 +376,11 @@ end Pullback
 
 section PullbackAlongMaps
 
-variable {X : TopCat.{v}} {L}
+variable {L}
+
+section Submodule
+
+variable {X : TopCat.{v'}}
 
 /-- Pulling back flat sections along a continuous map `f`: a flat section `s` of `L` over `U`
 gives the flat section `x ↦ s (f x)` of the pullback of `L` along `f` over any `V` that `f` maps
@@ -408,7 +413,7 @@ theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) (V : 
     exact congr_fun (congrArg Subtype.val hss') ⟨x, hx⟩
   · -- The homeomorphism `e : V ≃ₜ f '' V` lifts points and paths of `f '' V` to `V`.
     set e := hf.homeomorphImage V
-    have he (y : f '' V) : f (e.symm y) = y := congrArg Subtype.val (e.apply_symm_apply y)
+    have he := hf.apply_homeomorphImage_symm_apply V
     -- The flat section of `L` over `f '' V`: the value of `t` at the lift, moved to `y`.
     let s : ∀ y : f '' V, L.obj (FundamentalGroupoid.mk (y : Y)) := fun y ↦
       transport L ((Path.Homotopic.Quotient.refl _).cast rfl (he y).symm) (t.val (e.symm y))
@@ -442,6 +447,19 @@ theorem flatSubmodulePullbackEquiv_apply {f : C(X, Y)} (hf : IsEmbedding f) (V :
     (s : L.flatSubmodule (f '' V)) (x : V) :
     (flatSubmodulePullbackEquiv hf V s).val x = s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
   (rfl)
+
+/-- The inverse of `flatSubmodulePullbackEquiv hf V` takes a flat section `t` of the pullback
+over `V` to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp`
+lemma, for the same reason as `flatSubmodulePullbackEquiv_apply`. -/
+theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X)
+    (t : ((pullback f).obj L).flatSubmodule V) (x : V) :
+    ((flatSubmodulePullbackEquiv hf V).symm t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
+      t.val x := by
+  rw [← flatSubmodulePullbackEquiv_apply hf V, LinearEquiv.apply_symm_apply]
+
+end Submodule
+
+variable {X : TopCat.{v}}
 
 variable (L)
 
@@ -482,6 +500,18 @@ theorem flatSectionsPullbackIso_hom_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbe
     ((L.flatSectionsPullbackIso hf).hom.app V s).val x =
       s.val ⟨f x, Set.mem_image_of_mem f x.property⟩ :=
   (rfl)
+
+/-- The inverse of `flatSectionsPullbackIso` takes a flat section `t` of the pullback over `V`
+to the flat section over `f '' V` whose value at `f x` is `t x`. This is not a `simp` lemma, for
+the same reason as `flatSectionsPullbackIso_hom_app_apply_coe`. -/
+theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbedding f)
+    (V : (Opens X)ᵒᵖ) (t : ((pullback f.hom).obj L).flatSubmodule V.unop) (x : V.unop) :
+    ((L.flatSectionsPullbackIso hf).inv.app V t).val ⟨f x, Set.mem_image_of_mem f x.property⟩ =
+      t.val x :=
+  -- The components of `flatSectionsPullbackIso` are by definition those of
+  -- `flatSubmodulePullbackEquiv`; a rewrite cannot reach them, since the point of `f '' V.unop`
+  -- on the left is in the open set `hf.functor.obj V.unop` only by unfolding.
+  flatSubmodulePullbackEquiv_symm_apply hf.isEmbedding _ t x
 
 end PullbackAlongMaps
 
