@@ -148,9 +148,10 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 
 A map of pairs `(ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)` is written
 `𝟙 (ModuleCat.of R R) ×ₘ f` (`Prod.mkHom`) rather than as an ascribed pair
-`((𝟙 _, f) : _ ⟶ _)`. Whatever form a lemma is stated in, `simp` does not rewrite with it a map
-of pairs that the goal writes as an ascribed pair, but it does rewrite one written with `×ₘ`.
-So statements, and the terms they produce, write maps of pairs with `×ₘ`.
+`((𝟙 _, f) : _ ⟶ _)`. Whatever form a lemma is stated in, `simp` can fail to rewrite with it a
+map of pairs that the goal writes as an ascribed pair: `simp only [← circleChains_map]` leaves
+`(circleChains.bifunctor _).map ((𝟙 _, f) : _ ⟶ _)` unchanged. It rewrites one written with
+`×ₘ`. So statements, and the terms they produce, write maps of pairs with `×ₘ`.
 
 ## References
 
