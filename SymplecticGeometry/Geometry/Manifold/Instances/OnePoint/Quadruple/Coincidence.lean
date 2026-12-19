@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
-import SymplecticGeometry.Data.Set.Finite
+import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 

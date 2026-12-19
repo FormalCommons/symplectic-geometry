@@ -10,9 +10,7 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Choosing parameters that give pairwise distinct values off a finite set
 
-Supplements to `Mathlib/Data/Set/Finite/Basic.lean`: choosing parameters that give pairwise
-distinct values, and counting the points at which a function that is injective off one point
-takes a value.
+Supplements to `Mathlib/Data/Set/Finite/Basic.lean`.
 
 ## Main results
 
@@ -21,8 +19,6 @@ takes a value.
   that the values `g a (c a)` avoid `F` and are pairwise distinct. The parameters are chosen one
   after another, by induction on the finite index set: at each step only finitely many points of
   `T` are excluded.
-* `Set.InjOn.card_filter_eq_le_two`: a function that is injective off one point takes each value
-  at most twice.
 -/
 
 public section
@@ -64,16 +60,6 @@ theorem Infinite.exists_injOn_apply_notMem {κ α β : Type*} {T : Set α} (hT :
       rintro ⟨a, ha, h⟩
       refine hxG' (Or.inr ⟨a, ha, ?_⟩)
       simpa [hS a ha] using h
-
-/-- A function that is injective off one point takes each value at most twice. -/
-theorem InjOn.card_filter_eq_le_two {ι α : Type*} {f : ι → α} {i : ι} (hf : InjOn f {i}ᶜ)
-    (s : Finset ι) (c : α) [DecidablePred (f · = c)] : (s.filter (f · = c)).card ≤ 2 := by
-  classical
-  refine (Finset.card_le_card (Finset.insert_erase_subset i _)).trans
-    ((Finset.card_insert_le _ _).trans (Nat.succ_le_succ (Finset.card_le_one.2 ?_)))
-  intro m hm n hn
-  simp only [Finset.mem_erase, Finset.mem_filter] at hm hn
-  exact hf hm.1 hn.1 (hm.2.2.trans hn.2.2.symm)
 
 end Set
 
