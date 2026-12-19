@@ -157,6 +157,15 @@ theorem crossRatios_reindex (q : Fin 4 ↪ L') :
     (C.reindex e).crossRatios q = C.crossRatios (q.trans e) :=
   C.crossRatios_eq_of_pointToward_eq (C' := C.reindex e) id fun v k ↦ by simp
 
+/-- **Relabelling the marks along a bijection keeps stability.** -/
+@[simp]
+theorem isStable_reindex_equiv_iff [Fintype L] [Fintype L'] (e : L' ≃ L) :
+    (C.reindex e.toEmbedding).IsStable ↔ C.IsStable := by
+  rw [isStable_iff_forall_two_lt_encard, isStable_iff_forall_two_lt_encard]
+  -- The components and the gluing data of `C.reindex e.toEmbedding` are those of `C`.
+  exact forall_congr' fun v ↦ iff_of_eq
+    (congrArg (2 < Set.encard ·) (Marking.specialPoints_reindex C.marking e v))
+
 /-! ### Contracting a tail -/
 
 section ContractTail
