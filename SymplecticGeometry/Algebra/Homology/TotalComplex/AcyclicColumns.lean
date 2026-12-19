@@ -163,7 +163,7 @@ lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j : ℕ) :
     (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
       homologyMap (K.totalToExtendOfDToEqZero i₀ h) (i₀ + j) ≫
         ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).hom := by
-  rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_def, homologyMap_comp,
+  rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_eq, homologyMap_comp,
     homologyMap_comp, Category.assoc, Category.assoc, extendHomologyIso_hom_naturality]
   congr 1
   rw [← Category.assoc]
