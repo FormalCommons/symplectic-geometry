@@ -433,10 +433,8 @@ theorem shufflePair_assoc :
   have : Epi ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
       TopPair.singularChainComplexπOfSubset S B) ⊗ₘ TopPair.singularChainComplexπOfSubset T D) := by
     rw [← singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularChainComplexπ_comp]
-    -- the three factors are the maps `g` of the short complexes, which instance search does not
-    -- see through the abbreviations, so the instances are passed by hand
-    exact @epi_comp _ _ _ _ _ _ (shortExact_shortComplex₁ X Z A R S T Y).epi_g _
-      (@epi_comp _ _ _ _ _ _ (shortExact_shortComplex₂ X Y A B R S T Z).epi_g _
+    exact epi_comp' (shortExact_shortComplex₁ X Z A R S T Y).epi_g
+      (epi_comp' (shortExact_shortComplex₂ X Y A B R S T Z).epi_g
         (shortExact_shortComplex₃ X Y Z A B D R S T).epi_g)
   rw [← cancel_epi ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
       TopPair.singularChainComplexπOfSubset S B) ⊗ₘ TopPair.singularChainComplexπOfSubset T D),
