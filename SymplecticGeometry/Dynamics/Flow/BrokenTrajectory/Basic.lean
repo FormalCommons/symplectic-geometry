@@ -6,21 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
-import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
 
 Let `φ` be a flow of `ℝ` on a topological space `M` and `f : M → ℝ` a continuous *strict Lyapunov
-function*, in the convention of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov.lean`: `f` never
-increases along the orbits, and is constant only along the orbits of rest points. Along a
-trajectory from a point `a` to a point `b`, that is a point `y` of `W^u(a) ∩ W^s(b)`, the value
-`f y` lies in `[f b, f a]` (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`), and
-`f b < f a` when `a ≠ b` and `M` is `T₁`
-(`Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone`). If `f` moreover decreases strictly along
-the orbit of each point that `φ` moves, `f y` lies in `(f b, f a)`
+function*, in the convention of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Basic.lean`:
+`f` never increases along the orbits, and is constant only along the orbits of rest points. That
+file bounds `f` along trajectories. Along a trajectory from a point `a` to a point `b`, that is
+a point `y` of `W^u(a) ∩ W^s(b)`, the value `f y` lies in `[f b, f a]`
+(`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`), and `f b < f a` when `a ≠ b`
+and `M` is `T₁` (`Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone`). If `f` moreover
+decreases strictly along the orbit of each point that `φ` moves, `f y` lies in `(f b, f a)`
 (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`).
 
 A *broken trajectory* from `p` to `r` is a chain of rest points `p = x 0, …, x k = r` of `φ`,
@@ -82,19 +81,6 @@ open Filter Set Topology
 namespace Flow
 
 variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {ι : Type*}
-
-section Lyapunov
-
-variable {a b y : M}
-
-/-- **Trajectories lie between the values of their ends.** If `f` is antitone along the orbit of a
-point `y` of `W^u(a) ∩ W^s(b)` and continuous at `a` and `b`, then `f b ≤ f y ≤ f a`. -/
-theorem mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-    (hy : y ∈ φ.unstableSet a ∩ φ.stableSet b) (ha : ContinuousAt f a) (hb : ContinuousAt f b)
-    (hanti : Antitone fun t ↦ f (φ t y)) : f y ∈ Icc (f b) (f a) :=
-  ⟨le_of_mem_stableSet_of_antitone hy.2 hb hanti, le_of_mem_unstableSet_of_antitone hy.1 ha hanti⟩
-
-end Lyapunov
 
 variable (φ f) in
 /-- The trajectories from `p` to `r` recorded on the levels `c`: the families `w` of points with
