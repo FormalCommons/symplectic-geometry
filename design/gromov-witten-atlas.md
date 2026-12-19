@@ -425,12 +425,12 @@ the comparison of #19138 and Tau Ceti's
 - `LinearizationSplitting.ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
   (hη : ∀ e, η.toFun u₀ · e smooth on each component) :
   LinearizationSplitting G d η u₀ 0 hu₀`.
-- `LinearizationSplitting.sobolevDomain S A p k hkp`, for
+- `sobolevDomain E A p k d hkp`, for
   `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
   `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose
   sections agree at the nodes; `isClosed_sobolevDomain`.
 - `LinearizationSplitting.sobolevL S A p k hkp :
-  S.sobolevDomain A p k hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k`,
+  sobolevDomain E A p k d hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k`,
   `(w, ė) ↦ fun i ↦ sobolevSuccL (D i) (w i) + K i (evaluations of w, ė)`,
   with `K`'s smooth forms read as Sobolev forms
   (`TauCeti.SobolevSection.ofContMDiffSection`); `sobolevL_apply`, and
