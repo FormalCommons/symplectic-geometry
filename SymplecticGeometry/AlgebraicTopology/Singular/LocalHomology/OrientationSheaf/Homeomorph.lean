@@ -14,19 +14,29 @@ Let `M` and `N` be Hausdorff spaces charted with corners on the same finite-dime
 normed space `E`, with models `I` and `I'`, and let `f : M → N` be a homeomorphism with
 `x ∈ M°` if and only if `f x ∈ N°`, the interiors being taken for `I` and `I'`.
 `SymplecticGeometry.orientationSheafPushforwardIsoOfInterior` identifies the pushforward along `f`
-of `orientationSheaf k M I` with `orientationSheaf k N I'`.
+of `orientationSheaf k M I` with `orientationSheaf k N I'`, with its definition lemma
+`orientationSheafPushforwardIsoOfInterior_def`.
 
-Both orientation sheaves are pushforwards from the interiors (`orientationSheaf_def`), and `f`
-restricts to a homeomorphism `M° → N°` (`Homeomorph.subtype`), which commutes with the
-inclusions of the interiors. So the pushforward along `f` of `orientationSheaf k M I` is the
-pushforward along `N° → N` of the pushforward along `M° → N°` of the sheaf of the orientation
-K-sheaf of `M°`, and `orientationSheafPushforwardIso` for the restriction identifies that with
-the sheaf of the orientation K-sheaf of `N°`.
+Both orientation sheaves are pushforwards from the interiors
+(`SymplecticGeometry.orientationSheaf_eq_pushforward_subtypeVal`, a form of `orientationSheaf_def`).
+The map `f` restricts to a continuous map `M° → N°` (`ContinuousMap.restrictInterior`), which is a
+homeomorphism (`ContinuousMap.isHomeomorph_restrictInterior`) and commutes with the inclusions of
+the interiors (`ContinuousMap.ofHom_subtypeVal_comp_ofHom`). So the pushforward along `f` of
+`orientationSheaf k M I` is the pushforward along `N° → N` of the pushforward along `M° → N°` of
+the sheaf of the orientation K-sheaf of `M°`
+(`ContinuousMap.pushforward_obj_pushforward_obj_restrictInterior`), and
+`orientationSheafPushforwardIso` for the restriction identifies that with the sheaf of the
+orientation K-sheaf of `N°`.
 
 `orientationSheafPushforwardIsoOfInterior_hom_comp` and
 `orientationSheafPushforwardIsoOfInterior_hom_id` say that the transport respects composition and
-the identity; they follow from `orientationSheafPushforwardIso_hom_comp` and
-`orientationSheafPushforwardIso_hom_id`.
+the identity. They follow from `orientationSheafPushforwardIso_hom_comp` and
+`orientationSheafPushforwardIso_hom_id`, through `orientationSheafPushforwardIso_congr`.
+
+Tau Ceti's `Homeomorph.restrictInterior` restricts a homeomorphism between spaces charted on the
+same model with corners, where it preserves the interior by the topological invariance of the
+interior. Here the two models may differ, so the preservation of the interior is a hypothesis,
+and the restriction is taken of a continuous map.
 
 ## References
 
@@ -55,11 +65,13 @@ def ContinuousMap.restrictInterior (f : C(M, N)) (hfI : ∀ x ∈ I.interior M, 
 
 namespace ContinuousMap
 
+/-- The restriction to the interiors has the same values as the map. -/
 @[simp]
 theorem coe_restrictInterior_apply (f : C(M, N)) (hfI : ∀ x ∈ I.interior M, f x ∈ I'.interior N)
     (x : I.interior M) : (f.restrictInterior I I' hfI x : N) = f x :=
   (rfl)
 
+/-- The restriction of a composite to the interiors is the composite of the restrictions. -/
 theorem restrictInterior_comp {P : Type w} [TopologicalSpace P] {H'' : Type*}
     [TopologicalSpace H''] (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N))
     (hfI : ∀ x ∈ I.interior M, f x ∈ I'.interior N) (g : C(N, P))
@@ -68,6 +80,7 @@ theorem restrictInterior_comp {P : Type w} [TopologicalSpace P] {H'' : Type*}
       (g.restrictInterior I' I'' hgI).comp (f.restrictInterior I I' hfI) :=
   (rfl)
 
+/-- The restriction of the identity to the interior is the identity. -/
 @[simp]
 theorem restrictInterior_id (h : ∀ x ∈ I.interior M, ContinuousMap.id M x ∈ I.interior M) :
     (ContinuousMap.id M).restrictInterior I I h = ContinuousMap.id _ :=
@@ -160,15 +173,6 @@ theorem orientationSheafPushforwardIsoOfInterior_def (f : C(M, N)) (hf : IsHomeo
         eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm :=
   (rfl)
 
-/-- `orientationSheafPushforwardIso` depends on the homeomorphism only, not on the proof that it
-is one, and can be transported along an equality of homeomorphisms. -/
-theorem orientationSheafPushforwardIso_congr {M N : Type w} [TopologicalSpace M] [T2Space M]
-    [TopologicalSpace N] [T2Space N] [ChartedSpace E M] [ChartedSpace E N] {f g : C(M, N)}
-    (h : f = g) (hf : IsHomeomorph f) (hg : IsHomeomorph g) :
-    orientationSheafPushforwardIso k (E := E) f hf =
-      eqToIso (by rw [h]) ≪≫ orientationSheafPushforwardIso k g hg := by
-  subst h
-  simp
 
 /-- **The transport respects composition.** For homeomorphisms `f : M → N` and `g : N → P` that
 preserve the interiors, the isomorphism for `g ∘ f` is the pushforward along `g` of the
@@ -203,6 +207,8 @@ theorem orientationSheafPushforwardIsoOfInterior_hom_comp {P : Type w}
   simp only [Functor.comp_map] at key
   rw [orientationSheafPushforwardIsoOfInterior_def, orientationSheafPushforwardIsoOfInterior_def,
     orientationSheafPushforwardIsoOfInterior_def]
+  -- `erw`: the homeomorphism in `orientationSheafPushforwardIso` is the restriction of `g ∘ f`,
+  -- which is the composite of the restrictions only up to unfolding `restrictInterior`
   erw [orientationSheafPushforwardIso_congr k
     (ContinuousMap.restrictInterior_comp I I' I'' f _ g fun y => (hgI y).1) _
     ((g.isHomeomorph_restrictInterior I' I'' hg hgI).comp
@@ -211,8 +217,12 @@ theorem orientationSheafPushforwardIsoOfInterior_hom_comp {P : Type w}
     Category.assoc, eqToHom_trans_assoc]
   rw [orientationSheafPushforwardIso_hom_comp k _ (f.isHomeomorph_restrictInterior I I' hf hfI) _
     (g.isHomeomorph_restrictInterior I' I'' hg hgI), key]
+  -- `erw`: the source of the composite is a pushforward along a composite of restrictions, which
+  -- is the iterated pushforward only by definition
   erw [Functor.map_comp]
-  simp
+  simp only [TopCat.ofHom_comp, Category.assoc, Functor.comp_obj, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp]
+  -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
 
 /-- **The transport respects the identity.** The isomorphism for the identity of `M` is the
@@ -223,13 +233,16 @@ theorem orientationSheafPushforwardIsoOfInterior_hom_id
     (hI : ∀ x, x ∈ I.interior M ↔ ContinuousMap.id M x ∈ I.interior M) :
     (orientationSheafPushforwardIsoOfInterior k I I (ContinuousMap.id M) hid hI).hom = 𝟙 _ := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  erw [orientationSheafPushforwardIsoOfInterior_def,
-    orientationSheafPushforwardIso_congr k (ContinuousMap.restrictInterior_id I _) _
-      IsHomeomorph.id]
+  rw [orientationSheafPushforwardIsoOfInterior_def]
+  -- `erw`: the restriction of the identity is the identity of `M°` only up to unfolding
+  -- `restrictInterior`
+  erw [orientationSheafPushforwardIso_congr k (ContinuousMap.restrictInterior_id I _) _
+    IsHomeomorph.id]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc]
-  erw [orientationSheafPushforwardIso_hom_id]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  erw [eqToHom_trans, eqToHom_refl]
+  -- `erw`: the pushforward along `𝟙` is the sheaf itself only by definition, so the identities
+  -- and the `eqToHom`s below are between objects that agree only up to unfolding
+  erw [orientationSheafPushforwardIso_hom_id, CategoryTheory.Functor.map_id, Category.id_comp,
+    eqToHom_trans, eqToHom_refl]
 
 end SymplecticGeometry

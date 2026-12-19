@@ -75,7 +75,8 @@ along `g` of the one for `f` followed by the one for `g`, and
 `orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. Both
 follow from the corresponding lemmas for `TauCeti.orientationKSheafPushforwardIso`, which come
 from the functoriality of the maps of local homology, and for
-`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`.
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`. `orientationSheafPushforwardIso_congr` moves
+the isomorphism along an equality of homeomorphisms.
 
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
 and its inclusion is a homeomorphism (`ModelWithCorners.isHomeomorph_subtypeVal_interior`). Then
@@ -429,6 +430,16 @@ theorem orientationSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap
   erw [CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).trans
     (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_id _)
+
+/-- For equal homeomorphisms `f = g`, `orientationSheafPushforwardIso` for `f` is the
+identification of the pushforwards along `f` and along `g`, followed by
+`orientationSheafPushforwardIso` for `g`. -/
+theorem orientationSheafPushforwardIso_congr {f g : C(M, N)} (h : f = g) (hf : IsHomeomorph f)
+    (hg : IsHomeomorph g) :
+    orientationSheafPushforwardIso k (E := E) f hf =
+      eqToIso (by rw [h]) ≪≫ orientationSheafPushforwardIso k g hg := by
+  subst h
+  simp
 
 end Homeomorph
 
