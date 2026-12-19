@@ -1105,6 +1105,27 @@ theorem zero_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁
 theorem comp_id (η : Perturbation C E J) : η.comp (.id ℝ E) = η := by
   ext1; funext u z; simp
 
+/-- A finite sum of perturbation terms read on other parameters is the sum of the terms read
+there. -/
+@[simp]
+theorem sum_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] {κ : Type*}
+    (s : Finset κ) (η : κ → Perturbation C E J) (f : E₁ →L[ℝ] E) :
+    (∑ k ∈ s, η k).comp f = ∑ k ∈ s, (η k).comp f := by
+  ext1; funext u z; simp [ContinuousLinearMap.finsetSum_comp]
+
+/-- A perturbation term read through the zero map of parameters is zero. -/
+@[simp]
+theorem comp_zero {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
+    (η : Perturbation C E J) : η.comp (0 : E₁ →L[ℝ] E) = 0 := by
+  ext1; funext u z; simp
+
+/-- Reading a perturbation term through `f` and then through `g` reads it through `f ∘L g`. -/
+@[simp]
+theorem comp_comp {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
+    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] (η : Perturbation C E J) (f : E₁ →L[ℝ] E)
+    (g : E₂ →L[ℝ] E₁) : (η.comp f).comp g = η.comp (f.comp g) := by
+  ext1; funext u z; simp [ContinuousLinearMap.comp_assoc]
+
 /-- **The derivative of a perturbation term depends only on the first-order data.** Along two
 smooth families `t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the
 same variation of the map at every point and the same `∂_t e t` at `t = 0`, the derivatives of
@@ -1386,7 +1407,7 @@ theorem IsRegularAt.comp_fst_add_comp_snd {d : NodalGluing.FlagPairData ι Flag 
     {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (η' : Perturbation C E₁ J) :
     IsRegularAt d (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)) u₀ (e₀, 0) := by
   have hη : (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)).comp (.inl ℝ E E₁) = η := by
-    ext1; funext u z; ext1 e; simp
+    simp
   rw [← hη] at h
   exact h.of_comp
 
@@ -1400,12 +1421,13 @@ theorem IsRegularAt.sum_comp_proj {d : NodalGluing.FlagPairData ι Flag C} {κ :
     {e₀ : F k} (h : IsRegularAt d (η k) u₀ e₀) :
     IsRegularAt d (∑ l, (η l).comp (.proj l)) u₀ (Pi.single k e₀) := by
   have hη : (∑ l, (η l).comp (.proj l)).comp (.single ℝ F k) = η k := by
-    ext1; funext u z; ext1 e
-    simp only [Perturbation.toFun_comp, Perturbation.toFun_sum, ContinuousLinearMap.comp_apply,
-      sum_apply, ContinuousLinearMap.proj_apply,
-      ContinuousLinearMap.single_apply]
-    rw [Finset.sum_eq_single k (fun l _ hl ↦ by rw [Pi.single_eq_of_ne hl, map_zero])
-      (by simp), Pi.single_eq_same]
+    have hne (l : κ) (hl : l ≠ k) : (ContinuousLinearMap.proj l).comp (.single ℝ F k) = 0 := by
+      ext1 e; simp [Pi.single_eq_of_ne hl]
+    have hk : (ContinuousLinearMap.proj k).comp (.single ℝ F k) = .id ℝ (F k) := by
+      ext1 e; simp
+    rw [Perturbation.sum_comp, Finset.sum_eq_single k
+      (fun l _ hl ↦ by rw [Perturbation.comp_comp, hne l hl, Perturbation.comp_zero])
+      (by simp), Perturbation.comp_comp, hk, Perturbation.comp_id]
   rw [← hη] at h
   exact h.of_comp
 
