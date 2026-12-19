@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import TauCeti.Topology.VectorBundle.Orientation.Complex.Whitney
+import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
 /-!

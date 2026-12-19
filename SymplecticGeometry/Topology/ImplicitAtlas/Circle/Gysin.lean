@@ -60,6 +60,7 @@ universe u
 namespace SymplecticGeometry
 
 open CategoryTheory CirclePair
+open scoped CategoryTheory.Prod
 
 namespace circleBorel
 
@@ -151,8 +152,7 @@ lemma homologyMap_transfer_app (n : ℤ) :
       homologyMap (mappingCone.triangle
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
       homologyMap (((chainsFunctor (ModuleCat.{u} R)).map
-        ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
-          (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)))⟦(1 : ℤ)⟧') n := by
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (circleBorel.proj.app P)))⟦(1 : ℤ)⟧') n := by
   rw [transfer_app]
   -- `rw [bifunctorTransfer_app, homologyMap_comp]` fails: the composite on the right of
   -- `bifunctorTransfer_app` has the source and target of the transfer only up to unfolding.
@@ -166,12 +166,9 @@ chain model `circleChains R`. -/
 theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙 _) (n : ℤ) :
     homologyMap ((transfer R).app P) n = 0 := by
   have hφ : (chainsFunctor (ModuleCat.{u} R)).map
-      ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
-        (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) =
+      (𝟙 (ModuleCat.of R R) ×ₘ forget.map (circleBorel.proj.app P)) =
       (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ≫
-        (chainsFunctor (ModuleCat.{u} R)).map
-          ((𝟙 (ModuleCat.of R R), circleBorel.baseProj h) :
-            (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
+        (chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ circleBorel.baseProj h) := by
     rw [borelChainMap_app, ← Functor.map_comp, ← circleBorel.app_comp_baseProj h]
     simp only [prod_comp, Category.id_comp]
   rw [homologyMap_transfer_app, hφ, Functor.map_comp, homologyMap_comp,

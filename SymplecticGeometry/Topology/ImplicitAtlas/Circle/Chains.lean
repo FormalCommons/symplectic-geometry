@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.CategoryTheory.Products.Basic
@@ -20,6 +21,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
 public import TauCeti.AlgebraicTopology.Singular.Relative
@@ -146,8 +148,8 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 
 ## Implementation notes
 
-A map of pairs `(ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)` is written
-`𝟙 (ModuleCat.of R R) ×ₘ f` (`Prod.mkHom`) rather than as an ascribed pair
+A map of pairs `(M, P) ⟶ (M, Q)` with the identity on the coefficient object `M`, such as
+`ModuleCat.of R R`, is written `𝟙 M ×ₘ f` (`Prod.mkHom`) rather than as an ascribed pair
 `((𝟙 _, f) : _ ⟶ _)`. Whatever form a lemma is stated in, `simp` can fail to rewrite with it a
 map of pairs that the goal writes as an ascribed pair: `simp only [← circleChains_map]` leaves
 `(circleChains.bifunctor _).map ((𝟙 _, f) : _ ⟶ _)` unchanged. It rewrites one written with
@@ -691,26 +693,26 @@ def baseProdIso : base.obj (prodObj P Q) ≅
 lemma totalProdIso_hom_fst :
     TopPair.Hom.fst (totalProdIso P Q).hom =
       TopCat.ofHom (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
-        (totalSpaceProdHomeomorph P Q).toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (totalSpaceProdHomeomorph P Q).toContinuousMap :=
+  TopPair.ofSubsetIso_hom_fst _ _
 
 lemma totalProdIso_inv_fst :
     TopPair.Hom.fst (totalProdIso P Q).inv =
       TopCat.ofHom (X := (totalSpace P ⊗ Q.fst : TopCat.{u}))
-        (totalSpaceProdHomeomorph P Q).symm.toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (totalSpaceProdHomeomorph P Q).symm.toContinuousMap :=
+  TopPair.ofSubsetIso_inv_fst _ _
 
 lemma baseProdIso_hom_fst :
     TopPair.Hom.fst (baseProdIso P Q).hom =
       TopCat.ofHom (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
-        (baseSpaceProdHomeomorph P Q).toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (baseSpaceProdHomeomorph P Q).toContinuousMap :=
+  TopPair.ofSubsetIso_hom_fst _ _
 
 lemma baseProdIso_inv_fst :
     TopPair.Hom.fst (baseProdIso P Q).inv =
       TopCat.ofHom (X := (baseSpace P ⊗ Q.fst : TopCat.{u}))
-        (baseSpaceProdHomeomorph P Q).symm.toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (baseSpaceProdHomeomorph P Q).symm.toContinuousMap :=
+  TopPair.ofSubsetIso_inv_fst _ _
 
 lemma totalProdIso_hom_fst_apply (x : (forget.obj (total.obj (prodObj P Q))).fst) :
     TopPair.Hom.fst (totalProdIso P Q).hom x = totalSpaceProdHomeomorph P Q x :=
@@ -839,6 +841,7 @@ end circleBorel
 namespace circleChains
 
 open CategoryTheory Limits CirclePair
+open scoped CategoryTheory.Prod
 
 variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
 
@@ -873,11 +876,18 @@ lemma chainsFunctor_map {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
 /-- With the identity on coefficients, `chainsFunctor` sends a map of pairs `g` to the extension of
 the map of relative singular chains that `g` induces. -/
 lemma chainsFunctor_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
-    (chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) = HomologicalComplex.extendMap
+    (chainsFunctor C).map (𝟙 M ×ₘ g) = HomologicalComplex.extendMap
       (((TopPair.singularChainComplexFunctor C).obj M).map g)
       (ComplexShape.embeddingUpIntLE 1) :=
   -- `rw [chainsFunctor_def]` fails here, since the right side is typed by the unfolded functor.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
+
+/-- The complexes of `chainsFunctor`, with chain degree $n$ in cochain degree $1 - n$, are zero in
+the cochain degrees `≥ 2`. -/
+instance isStrictlyLE_chainsFunctor_obj (X : C × TopPair.{u}) :
+    CochainComplex.IsStrictlyLE ((chainsFunctor C).obj X) 1 := by
+  rw [chainsFunctor_obj]
+  infer_instance
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
@@ -888,8 +898,7 @@ def borelChainMap :
   Functor.whiskerRight (NatTrans.prod (𝟙 _) circleBorel) (chainsFunctor C)
 
 lemma borelChainMap_app (X : C × CirclePair.{u}) :
-    (borelChainMap C).app X = (chainsFunctor C).map
-      ((𝟙 X.1, circleBorel.app X.2) : (X.1, _) ⟶ (X.1, _)) :=
+    (borelChainMap C).app X = (chainsFunctor C).map (𝟙 X.1 ×ₘ circleBorel.app X.2) :=
   (rfl)
 
 /-- The relative singular chains, as a functor of the coefficient object and the pair, with chain
@@ -923,7 +932,7 @@ lemma chainsFunctorZero_map {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
 /-- With the identity on coefficients, `chainsFunctorZero` sends a map of pairs `g` to the
 extension of the map of relative singular chains that `g` induces. -/
 lemma chainsFunctorZero_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
-    (chainsFunctorZero C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) = HomologicalComplex.extendMap
+    (chainsFunctorZero C).map (𝟙 M ×ₘ g) = HomologicalComplex.extendMap
       (((TopPair.singularChainComplexFunctor C).obj M).map g)
       (ComplexShape.embeddingUpIntLE 0) :=
   -- As in `chainsFunctor_map_id_prod`.
@@ -950,6 +959,16 @@ lemma bifunctor_map {X Y : C × CirclePair.{u}} (f : X ⟶ Y) :
       (((𝟭 C).prod circleBorel.base ⋙ chainsFunctor C).map f)
       ((borelChainMap C).naturality f).symm :=
   (rfl)
+
+/-- The cone of the Borel projection is zero in the cochain degrees `n ≥ 2`, since both of its
+complexes are (`circleChains.isStrictlyLE_chainsFunctor_obj`). -/
+instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
+    CochainComplex.IsStrictlyLE ((bifunctor C).obj X) 1 := by
+  rw [bifunctor_obj]
+  -- `K` and `L` are given so that instance search sees `isStrictlyLE_chainsFunctor_obj` through
+  -- the composite functors of `borelChainMap`.
+  exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C).obj _)
+    (L := (chainsFunctor C).obj _) _ 1 1 1
 
 end circleChains
 
@@ -1092,6 +1111,7 @@ end circleChains
 namespace circleChains
 
 open CategoryTheory Limits CirclePair circleBorel
+open scoped CategoryTheory.Prod
 
 attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 
@@ -1102,7 +1122,7 @@ to a monomorphism. -/
 private lemma mono_chainsFunctor_map_f (M : C) {P P' : TopPair.{u}} (g : P ⟶ P')
     (hg : Function.Injective (TopPair.Hom.fst g))
     (hA : ∀ x, TopPair.Hom.fst g x ∈ Set.range P'.map → x ∈ Set.range P.map) (i : ℤ) :
-    Mono (((chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P'))).f i) := by
+    Mono (((chainsFunctor C).map (𝟙 M ×ₘ g)).f i) := by
   have := TopPair.mono_singularChainComplexFunctor_obj_map_f g M hg hA
   rw [chainsFunctor_map_id_prod]
   exact HomologicalComplex.mono_extendMap_f _ _ i
@@ -1145,14 +1165,14 @@ theorem mono_bifunctor_map_f (M : C)
     (hf : Function.Injective (TopPair.Hom.fst (forget.map f)))
     (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
       y ∈ Set.range (forget.obj P).map) (n : ℤ) :
-    Mono (((bifunctor C).map ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f n) := by
-  -- `Functor.prod` maps `(𝟙 M, f)` to `(𝟙 M, forget.map (total.map f))` and `(𝟙 M, base.map f)`
+    Mono (((bifunctor C).map (𝟙 M ×ₘ f)).f n) := by
+  -- `Functor.prod` maps `𝟙 M ×ₘ f` to `𝟙 M ×ₘ forget.map (total.map f)` and `𝟙 M ×ₘ base.map f`
   -- by definition.
   have : ∀ i, Mono ((((𝟭 C).prod (total ⋙ forget) ⋙ chainsFunctor C).map
-      ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f i) := mono_chainsFunctor_map_f M (forget.map (total.map f))
+      (𝟙 M ×ₘ f)).f i) := mono_chainsFunctor_map_f M (forget.map (total.map f))
     (by rw [total_map_fst]; exact totalSpaceMap_injective hf) (mem_range_total_of_mem_range hA)
   have : ∀ i, Mono ((((𝟭 C).prod base ⋙ chainsFunctor C).map
-      ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f i) := mono_chainsFunctor_map_f M (base.map f)
+      (𝟙 M ×ₘ f)).f i) := mono_chainsFunctor_map_f M (base.map f)
     (by rw [base_map_fst]; exact baseSpaceMap_injective hf) (mem_range_base_of_mem_range hA)
   rw [bifunctor_map]
   exact CochainComplex.mappingCone.mono_map_f _ _ _ _ _ n (n + 1) rfl
@@ -1176,6 +1196,7 @@ end circleChains
 namespace circleChains
 
 open CategoryTheory Limits CirclePair circleBorel
+open scoped CategoryTheory.Prod
 
 variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
   [HasBinaryBiproducts C]
@@ -1199,8 +1220,7 @@ noncomputable def bifunctorTransfer :
 lemma bifunctorTransfer_app (X : C × CirclePair.{u}) :
     (bifunctorTransfer C).app X =
       (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃ ≫
-        ((chainsFunctor C).map
-          ((𝟙 X.1, forget.map (proj.app X.2)) : (X.1, _) ⟶ (X.1, _)))⟦(1 : ℤ)⟧' :=
+        ((chainsFunctor C).map (𝟙 X.1 ×ₘ forget.map (proj.app X.2)))⟦(1 : ℤ)⟧' :=
   -- `bifunctor C` is `NatTrans.mappingConeFunctor (borelChainMap C)` by definition, so `rw` cannot
   -- split the composite; after the first map, the components of the whiskered natural
   -- transformations are those of `proj` by definition.
