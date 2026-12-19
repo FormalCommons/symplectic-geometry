@@ -40,8 +40,10 @@ in bidegree `(e₁.f i, e₂.f j)`. The signs are those of `HomologicalComplex�
   `HomologicalComplex.ιMapBifunctor_extendXIso_inv_mapBifunctorExtendIso_inv_f`: the isomorphism
   of total complexes on summands.
 * `HomologicalComplex.mapBifunctorExtendIso_hom_naturality`: its naturality.
-* `HomologicalComplex.hasMapBifunctor_extend`: `F` can be applied to the extensions with values
-  in complexes over `c₁₂'` whenever it can be applied to `K₁` and `K₂` over `c₁₂`.
+* `HomologicalComplex.hasMapBifunctor_extend`: for embeddings `e₁`, `e₂`, `e₁₂` that are
+  compatible with the signs `t` (`ComplexShape.Embedding.AreTotalCompatible`), `F` can be applied
+  to the extensions with values in complexes over `c₁₂'` whenever it can be applied to `K₁` and
+  `K₂` over `c₁₂`.
 
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.Bifunctor`
 and `Mathlib.Algebra.Homology.Embedding.Extend`. The isomorphism of bicomplexes and its lemmas
@@ -265,8 +267,10 @@ variable {ι₁₂ ι₁₂' : Type*} {c₁₂ : ComplexShape ι₁₂} {c₁₂
 
 include h in
 omit [DecidableEq ι₁₂] [DecidableEq ι₁₂'] in
-/-- If `F` can be applied to `K₁` and `K₂` with values in complexes over `c₁₂`, then it can be
-applied to `K₁.extend e₁` and `K₂.extend e₂` with values in complexes over `c₁₂'`. -/
+/-- For embeddings `e₁`, `e₂`, `e₁₂` that are compatible with the signs `t`
+(`ComplexShape.Embedding.AreTotalCompatible`), if `F` can be applied to `K₁` and `K₂` with values
+in complexes over `c₁₂`, then it can be applied to `K₁.extend e₁` and `K₂.extend e₂` with values
+in complexes over `c₁₂'`. -/
 lemma hasMapBifunctor_extend : HasMapBifunctor (K₁.extend e₁) (K₂.extend e₂) F c₁₂' := by
   have := HomologicalComplex₂.hasTotal_extendFunctor_obj h
     (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂)
