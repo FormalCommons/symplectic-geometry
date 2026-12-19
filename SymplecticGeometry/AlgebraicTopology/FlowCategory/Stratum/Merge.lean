@@ -78,7 +78,7 @@ variable (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
 @[simp]
 lemma ℓ_merge : (s.merge i h₀ h₁).ℓ = s.ℓ := (rfl)
 
-/-- The vertices of the merged stratum are those of `s`. -/
+/-- The vertex map of the merged stratum is that of `s`, with the index cast along `ℓ_merge`. -/
 @[simp]
 lemma j_merge_apply (k : Fin ((s.merge i h₀ h₁).ℓ + 1)) :
     (s.merge i h₀ h₁).j k = s.j (k.cast (by simp)) := (rfl)
