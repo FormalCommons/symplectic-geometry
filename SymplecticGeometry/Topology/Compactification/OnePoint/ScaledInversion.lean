@@ -29,6 +29,8 @@ Over a nontrivially normed field, `t / z` tends to `0` when `t` tends to `0` amo
 `z` tends to a point other than `0`, the point `∞` included
 (`OnePoint.tendsto_scaledInversion_smul`). This is the analytic step of the smoothing of a node
 by plumbing, where the coordinates `u` and `v` on the two sides of the node are glued by `u v = t`.
+Where `0` is not isolated, as in a nontrivially normed field, the filter of units tending to `0`
+is not trivial (`Units.comap_val_nhds_zero_neBot`).
 
 ## References
 
@@ -37,6 +39,16 @@ by plumbing, where the coordinates `u` and `v` on the two sides of the node are 
 -/
 
 public section
+
+open Filter Topology in
+/-- In a topological group with zero in which `0` is not isolated, the units tending to `0` form
+a non-trivial filter: the filter along which the gluing parameter of a node tends to `0`. -/
+instance Units.comap_val_nhds_zero_neBot {K : Type*} [GroupWithZero K] [TopologicalSpace K]
+    [(𝓝[≠] (0 : K)).NeBot] : (comap (Units.val : Kˣ → K) (𝓝 0)).NeBot :=
+  comap_neBot fun s hs ↦ by
+    obtain ⟨x, hxs, hx⟩ := Filter.nonempty_of_mem
+      (inter_mem (nhdsWithin_le_nhds hs) (self_mem_nhdsWithin (s := {(0 : K)}ᶜ)))
+    exact ⟨Units.mk0 x hx, hxs⟩
 
 namespace OnePoint
 
