@@ -118,12 +118,11 @@ For `m = n + 1`, Tau Ceti's
 identifies it with the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of
 `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of Tau Ceti's standard local orientation
 (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_succ`). Measured
-instead against the image of the coordinate disc class `TauCeti.coordinateDiskClass`, the sign is
-`(-1) ^ (m (m + 1) / 2)`, which is `-1` for `m ≡ 1, 2 (mod 4)`: by
-`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`, `TauCeti.diskFundamentalClass m` is
-that multiple of the coordinate disc class. Tau Ceti proves this for coefficients a ring over
-itself; it is not proved here for the coefficients `ULift ℤ`. This is the local degree
-computation of Hatcher (§2.2): the cell of `q` meets the normal slice of `S_q` once,
+instead against the image of the coordinate disc class `TauCeti.uliftIntCoordinateDiskClass`, the
+sign is `(-1) ^ (m (m + 1) / 2)`, which is `-1` for `m ≡ 1, 2 (mod 4)`: by
+`TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`,
+`TauCeti.diskFundamentalClass m` is that multiple of the coordinate disc class. This is the
+local degree computation of Hatcher (§2.2): the cell of `q` meets the normal slice of `S_q` once,
 transversally, and there it is a dilation in the coordinates of `ν_q`.
 
 ## The coefficient of a critical point
@@ -760,10 +759,9 @@ critical point `q` of index `n + 1` on the level `c`, `ρ_q` sends the class of 
 the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of
 Tau Ceti's standard local orientation of `EuclideanSpace ℝ (ULift (Fin (n + 1)))`: against that
 generator the sign is `+1`. Against the image of the coordinate disc class
-`TauCeti.coordinateDiskClass` the sign is `(-1) ^ ((n + 1) (n + 2) / 2)`, since by
-`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one` that class is this multiple of
-`TauCeti.diskFundamentalClass`; Tau Ceti proves that comparison for coefficients a ring over
-itself, and it is not proved here for the coefficients `ULift ℤ`. -/
+`TauCeti.uliftIntCoordinateDiskClass` the sign is `(-1) ^ ((n + 1) (n + 2) / 2)`, since by
+`TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass` the two classes differ by this
+sign. -/
 theorem normalSliceMap_bandCellClass_self_succ {n : ℕ}
     (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = n + 1}) :
