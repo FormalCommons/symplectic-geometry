@@ -39,7 +39,9 @@
 // It prints each shared name with the files, and ends with 1 if there is
 // one, with 0 if there is none, and with 2 if it could not read a tree. To
 // clear a name, remove the library's declaration if Tau Ceti's says the
-// same, and rename it if not (AGENTS.md, *Use what exists*).
+// same or more, and move its uses to Tau Ceti's, specialized where needed;
+// rename it if not (AGENTS.md, *Use what exists*, and *Files* for a public
+// copy of a declaration that Tau Ceti keeps `private`).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -375,7 +377,7 @@ function main(argv) {
     console.log(`${name}\n    library:  ${[...library.get(name)].sort().join(', ')}\n    Tau Ceti: ${[...tauCeti.get(name)].sort().join(', ')}`);
   }
   if (shared.length === 0) return 0;
-  const advice = 'for each name above, remove the declaration of the library if that of Tau Ceti says the same, and rename it if not';
+  const advice = 'for each name above, remove the declaration of the library if that of Tau Ceti says the same or more, and move its uses to that of Tau Ceti, specialized where needed; rename it if not';
   console.log(process.env.GITHUB_ACTIONS === 'true'
     ? `::error::The library and Tau Ceti both declare ${shared.length} name(s): ${advice}.`
     : `name-clashes: ${advice}`);
