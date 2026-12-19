@@ -25,8 +25,9 @@ that tangent space. This file shows that this condition is stable:
   for every parameter of small norm;
 * enlarging the family only enlarges the range of the derivative at the parameter `0`, so a family
   that contains one that spans also spans;
-* if at each point of a compact set some finite family spans at the parameter `0`, one finite
-  family does so at every point of the set, with supports in the union of theirs.
+* if at each point of a compact set some finite family, with all its fields vanishing outside a
+  compact subset of a set `W`, spans at the parameter `0`, one finite family does so at every
+  point of the set, with all its fields vanishing outside one compact subset of the same set `W`.
 
 The forms without `L` are the case `L = id`.
 
@@ -267,12 +268,7 @@ set and `C` a compact set such that every `x ∈ C` has a finite family `Y` of s
 all vanishing outside one compact subset of `W`, for which the range of the derivative at `0` of
 `s ↦ flowOf (X₀ + ∑ i, s i • Y i) T x` and the line of `X₀` at `flowOf X₀ T x` together span the
 tangent space there. Then one finite family of smooth vector fields, all vanishing outside one
-compact subset of `W`, does this at every point of `C`.
-
-Each family spans on an open set of start points
-(`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top`); finitely many
-of these cover `C`, and the union of their families spans wherever one of them does
-(`TauCeti.range_mfderiv_flowOf_add_sum_smul_le`). -/
+compact subset of `W`, does this at every point of `C`. -/
 theorem exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top
     (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
       (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
