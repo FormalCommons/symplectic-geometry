@@ -879,6 +879,19 @@ lemma chainsFunctor_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
   -- `rw [chainsFunctor_def]` fails here, since the right side is typed by the unfolded functor.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
 
+/-- At a fixed coefficient object `M`, `chainsFunctor` is the functor of extended relative singular
+chains with coefficients in `M`, with chain degree $n$ read in cochain degree $1 - n$. -/
+noncomputable def sectRCompChainsFunctorIso (M : C) :
+    Prod.sectR M TopPair.{u} ⋙ chainsFunctor C ≅
+      (TopPair.singularChainComplexFunctor C).obj M ⋙
+        (ComplexShape.embeddingUpIntLE 1).extendFunctor C :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun g ↦ by
+    simp only [Functor.comp_map, Prod.sectR_map, Iso.refl_hom]
+    -- The identities are typed by `chainsFunctor`'s values, which `simp` does not see as the
+    -- extended singular chains of the right side, so `Category.comp_id` is applied by hand.
+    exact (Category.comp_id _).trans ((chainsFunctor_map_id_prod C M g).trans
+      (Category.id_comp _).symm)
+
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
 object and the circle pair, with chain degree $n$ read in cochain degree $1 - n$. -/
@@ -928,6 +941,18 @@ lemma chainsFunctorZero_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') 
       (ComplexShape.embeddingUpIntLE 0) :=
   -- As in `chainsFunctor_map_id_prod`.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
+
+/-- At a fixed coefficient object `M`, `chainsFunctorZero` is the functor of extended relative
+singular chains with coefficients in `M`, with chain degree $n$ read in cochain degree $-n$. -/
+noncomputable def sectRCompChainsFunctorZeroIso (M : C) :
+    Prod.sectR M TopPair.{u} ⋙ chainsFunctorZero C ≅
+      (TopPair.singularChainComplexFunctor C).obj M ⋙
+        (ComplexShape.embeddingUpIntLE 0).extendFunctor C :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun g ↦ by
+    simp only [Functor.comp_map, Prod.sectR_map, Iso.refl_hom]
+    -- As in `sectRCompChainsFunctorIso`.
+    exact (Category.comp_id _).trans ((chainsFunctorZero_map_id_prod C M g).trans
+      (Category.id_comp _).symm)
 
 variable [HasBinaryBiproducts C]
 
