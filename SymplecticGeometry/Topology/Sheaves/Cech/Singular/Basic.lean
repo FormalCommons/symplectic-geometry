@@ -111,14 +111,21 @@ the Čech nerve of the cover is fed into singular chains and then into
 cochain complexes is fed into Mathlib's `AlgebraicTopology.alternatingCofaceMapComplex` and
 `HomologicalComplex₂.total`. The tuples `a` may repeat indices.
 
-Mathlib's `CategoryTheory.cechComplexFunctor`, applied to the presheaf `V ↦ C(V; L|V)` on
-`Opens Y`, would give a complex isomorphic to this one but not equal to it: its term at a tuple `a`
-is the presheaf at the categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`, which `limit`
-chooses and which equals `openCoverTupleIntersection U a` only propositionally. Its columns would
-then be cochains of other subspaces than the intersections, joined to them by `eqToHom`, and the
-coaugmentation would start from the cochains of the subspace `⊤` rather than from those of `Y`.
+Mathlib's `CategoryTheory.cechComplexFunctor`
+(`Mathlib/CategoryTheory/Sites/SheafCohomology/Cech.lean`), applied to the presheaf
+`V ↦ C(V; L|V)` on `Opens Y`, gives a complex isomorphic to this one but not equal to it: its term
+at a tuple `a` is the presheaf at the categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`, which
+`limit` chooses and which equals `openCoverTupleIntersection U a` only propositionally. Its columns
+are cochains of other subspaces than the intersections, joined to them by `eqToHom`, and Tau
+Ceti's augmentation `TauCeti.CategoryTheory.cechAugmentation`, taken at `isTerminalTop`, starts
+from the cochains of the subspace `⊤` rather than from those of `Y`.
 So the cosimplicial object is written out here, over the intersections themselves, and the double
 complex is the unfolded body of its alternating coface map complex (`cechSingularBicomplex_eq`).
+The isomorphism with Mathlib's complex is `cechComplexRestrictCochainComplexPresheafIso`,
+`cechTotalComplexRestrictIntCochainComplexPresheafIso` compares the totals over `ℤ`, and
+`restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp` says that the first
+isomorphism takes that augmentation to `cechSingularCoaugmentation`; all three are in
+`SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology`.
 The formula for the Čech differential, `cechSingularBicomplex_d_π`, and its proof follow Tau
 Ceti's `TauCeti.CategoryTheory.cechComplexFunctor_obj_d_comp_π`.
 
