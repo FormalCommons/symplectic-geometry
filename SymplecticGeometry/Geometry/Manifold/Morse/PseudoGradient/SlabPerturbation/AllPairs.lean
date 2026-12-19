@@ -40,11 +40,11 @@ The main result is that for almost every small `s`, for all critical points `p` 
 
 ## Main results
 
-* In the namespace `TauCeti.IsAdaptedPseudoGradient`, the theorem named as the single-pair theorem
-  `ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top`
-  with the prefix `ae_` replaced by `exists_pos_ae_forall_` (too long for one line here): for
-  almost every small parameter, all pairs of critical points are transverse at the time-`T`
-  images of the points of `C`.
+* `exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq_top`, in the
+  namespace `TauCeti.IsAdaptedPseudoGradient`: for almost every small parameter, all pairs of
+  critical points are transverse at the time-`T` images of the points of `C`. The spans in it
+  are those of the tangent cones, as in the single-pair theorem; its name leaves out
+  `mtangentConeAt` so that it fits on one line.
 
 ## Proof
 
@@ -96,8 +96,6 @@ namespace IsAdaptedPseudoGradient
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] {Y : ι ⊕ κ → (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
--- The theorem's name, which matches the single-pair theorem's, is longer than a line.
-set_option linter.style.longLine false in
 /-- **Transversality for all pairs of critical points, for almost every slab perturbation.** Let
 `X₀` be a pseudo-gradient adapted to a Morse function `f` on a compact boundaryless manifold, `Y` a
 finite family of smooth vector fields indexed by `ι ⊕ κ`, `Xₛ = X₀ + ∑ i, s i • Y i` and
@@ -114,7 +112,7 @@ Then there is `δ > 0` such that for `ν`-almost every `s` with `‖s‖ < δ`, 
 then, for all critical points `p` and `q` and every `x ∈ C` in the unstable set of `p` for `X₀`
 such that `φₛ(T, x)` lies in the stable set of `q` for `Xₛ`, the tangent spaces of the unstable set
 of `p` and of the stable set of `q` for `Xₛ` together span the tangent space at `φₛ(T, x)`. -/
-theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top
+theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq_top
     (ν : Measure (ι ⊕ κ → ℝ)) [ν.IsAddHaarMeasure] (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f)
     (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
