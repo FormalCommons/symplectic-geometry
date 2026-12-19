@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.Data.Sigma.Basic
 
 /-!

@@ -12,6 +12,7 @@ public import TauCeti.Combinatorics.Graph.Serre.Collapse
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # The Serre graph of a curve with a bridge contracted
@@ -51,6 +52,9 @@ bridge of `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`.
 
 ## Main results
 
+* `TauCeti.NodalGluing.false_of_tail_of_bridge`: no component is both a tail and a bridge.
+* `TauCeti.NodalGluing.exists_bridgeAttachPoint_eq`: the attaching points of a bridge do not
+  depend on the order in which its two nodes are listed.
 * `TauCeti.NodalGluing.flagPoint_contractBridge_none`,
   `TauCeti.NodalGluing.sigmaMap_flagPoint_contractBridge_some`: the flag points of the new node
   and of the old nodes of the contracted data.
@@ -86,7 +90,31 @@ theorem rev_mem_setOf_fst_eq (f : Flag) :
       (serreGraph d).rev e ∈ {e : (serreGraph d).E | e.1 = f} :=
   fun _ he ↦ he
 
+/-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
+two flag points of different nodes. -/
+theorem false_of_tail_of_bridge {p₀ : Flag × Bool} (htail : ∀ q, (flagPoint d q).1 = v ↔ q = p₀)
+    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
+    False :=
+  hp <| congrArg Prod.fst <| ((htail _).mp ((hbridge _).mpr (.inl rfl))).trans
+    ((htail _).mp ((hbridge _).mpr (.inr rfl))).symm
+
 variable (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+
+/-! ### Attaching points of a bridge -/
+
+/-- **The attaching points of a bridge do not depend on the order of its nodes.** If `p` and `p'`
+list the flag points of the same bridge, each attaching point for `p` is an attaching point for
+`p'`. -/
+theorem exists_bridgeAttachPoint_eq {p' : Fin 2 → Flag × Bool}
+    (hbridge' : ∀ q, (flagPoint d q).1 = v ↔ q = p' 0 ∨ q = p' 1) (hp' : (p' 0).1 ≠ (p' 1).1)
+    (k : Fin 2) : ∃ k', bridgeAttachPoint d hbridge hp k = bridgeAttachPoint d hbridge' hp' k' := by
+  have hk : (flagPoint d (p k)).1 = v := (hbridge _).mpr (by fin_cases k <;> simp)
+  have hinj : Function.Injective
+      (Sigma.map (Subtype.val : {i // i ≠ v} → ι) fun i ↦ (id : X i → X i)) :=
+    Sigma.map_val_injective
+  rcases (hbridge' _).mp hk with h | h
+  · exact ⟨0, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
+  · exact ⟨1, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
 
 /-! ### Flag points of the contracted data -/
 

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.Data.Sigma.Basic
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
@@ -40,8 +41,8 @@ proof follows.
 Two steps that contract the same component give isomorphic curves: two tail contractions of one
 component are equal, and two bridge contractions of one component, which may list its two nodes
 in either order, are isomorphic by the identity of the normalization, an arrow built with
-`TauCeti.NodalGluing.AuxiliaryIso.ofMatching`. No component is both a tail and a bridge. This is
-the case of the diamond of two steps in which both steps contract the same component.
+`TauCeti.NodalGluing.AuxiliaryIso.ofMatching`. This is the case of the diamond of two steps in
+which both steps contract the same component.
 
 ## Main definitions
 
@@ -198,32 +199,6 @@ end Bridge
 section SameComponent
 
 variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
-
-/-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
-two flag points of different nodes. -/
-theorem _root_.TauCeti.NodalGluing.false_of_tail_of_bridge {ι Flag : Type*} {X : ι → Type*}
-    {d : FlagPairData ι Flag X} {v : ι} {p₀ : Flag × Bool} {p : Fin 2 → Flag × Bool}
-    (htail : ∀ q, (flagPoint d q).1 = v ↔ q = p₀)
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
-    False :=
-  hp <| congrArg Prod.fst <| ((htail _).mp ((hbridge _).mpr (.inl rfl))).trans
-    ((htail _).mp ((hbridge _).mpr (.inr rfl))).symm
-
-/-- **The attaching points of a bridge do not depend on the order of its nodes.** If `p` and `p'`
-list the flag points of the same bridge, each attaching point for `p` is an attaching point for
-`p'`. -/
-theorem _root_.TauCeti.NodalGluing.exists_bridgeAttachPoint_eq {ι Flag : Type*} {X : ι → Type*}
-    {d : FlagPairData ι Flag X} {v : ι} {p p' : Fin 2 → Flag × Bool}
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (hbridge' : ∀ q, (flagPoint d q).1 = v ↔ q = p' 0 ∨ q = p' 1) (hp' : (p' 0).1 ≠ (p' 1).1)
-    (k : Fin 2) : ∃ k', bridgeAttachPoint d hbridge hp k = bridgeAttachPoint d hbridge' hp' k' := by
-  have hk : (flagPoint d (p k)).1 = v := (hbridge _).mpr (by fin_cases k <;> simp)
-  have hinj : Function.Injective
-      (Sigma.map (Subtype.val : {i // i ≠ v} → ι) fun i ↦ (id : X i → X i)) :=
-    Sigma.map_val_injective
-  rcases (hbridge' _).mp hk with h | h
-  · exact ⟨0, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
-  · exact ⟨1, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
 
 /-- **Two tail contractions of the same component are equal.** A tail carries a single flag
 point, so the flag point of the contraction is determined by the component. -/
