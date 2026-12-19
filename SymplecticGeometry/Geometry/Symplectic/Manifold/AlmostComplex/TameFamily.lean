@@ -1,0 +1,132 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+
+/-!
+# Smooth families of tame almost complex structures
+
+Let `σ` be a smooth two-form on a manifold `M`, and `P` a manifold of parameters. A function
+`Jfam : P → TauCeti.SmoothAlmostComplexStructure I M` is a smooth family of `σ`-tame structures,
+`TauCeti.SmoothTwoForm.TamesSmoothFamily σ IP Jfam`, when
+
+* it is jointly smooth in the parameter and the point: it is `K.freezeSmooth` for a smooth
+  domain-dependent structure `K : TauCeti.ContMDiffAlmostComplexStructureFamily I M IP P ⊤` of
+  Tau Ceti, a smooth section over `P × M` of the endomorphisms of the pulled-back tangent bundle
+  of `M`;
+* `σ` tames `Jfam p` for every `p : P` (Tau Ceti's `TauCeti.SmoothTwoForm.Tames`).
+
+Joint smoothness is a property of `Jfam`: the family `K` is determined by its frozen structures
+(`TauCeti.ContMDiffAlmostComplexStructureFamily.ext_of_freeze`), so the predicate records only
+that such a `K` exists.
+
+## Main results
+
+* `TauCeti.SmoothTwoForm.tamesSmoothFamily_freezeSmooth_iff`: the frozen structures of a smooth
+  domain-dependent family form a smooth family of tame structures exactly when each of them is
+  tame.
+* `TauCeti.SmoothTwoForm.tamesSmoothFamily_const_iff`: a constant family over a nonempty
+  parameter space is a smooth family of tame structures exactly when its value is tame; with
+  `P = PUnit` these are the single tame structures.
+* `TauCeti.SmoothTwoForm.TamesSmoothFamily.comp`: reparametrizing by a smooth map of parameter
+  spaces, such as the inclusion of a point or of an interval, gives a smooth family of tame
+  structures again.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012]
+  (tameness of almost complex structures and their smooth families).
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], Section 9.
+-/
+
+public section
+
+open scoped ContDiff Manifold
+
+namespace TauCeti
+
+variable {E H M EP HP P EQ HQ Q : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
+  [NormedAddCommGroup EQ] [NormedSpace ℝ EQ] [TopologicalSpace HQ]
+  {IQ : ModelWithCorners ℝ EQ HQ} [TopologicalSpace Q] [ChartedSpace HQ Q]
+
+namespace ContMDiffAlmostComplexStructureFamily
+
+/-- Freezing a reparametrized smooth family at `q` gives the smooth structure of the original
+family at `g q`. -/
+@[simp]
+theorem freezeSmooth_comp (K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤)
+    (g : C^∞⟮IQ, Q; IP, P⟯) (q : Q) : (K.comp g).freezeSmooth q = K.freezeSmooth (g q) :=
+  SmoothAlmostComplexStructure.toEndomorphism_injective <| by
+    rw [freezeSmooth_toEndomorphism, freezeSmooth_toEndomorphism, freeze_comp]
+
+end ContMDiffAlmostComplexStructureFamily
+
+namespace SmoothTwoForm
+
+variable (σ : SmoothTwoForm I M) (IP)
+
+/-- A family `Jfam` of smooth almost complex structures on `M` over a manifold `P` with model
+`IP` is a smooth family of `σ`-tame structures when it is jointly smooth on `P × M`, that is,
+the family of frozen structures of a smooth domain-dependent structure over `P`, and `σ` tames
+each of its members. -/
+structure TamesSmoothFamily (Jfam : P → SmoothAlmostComplexStructure I M) : Prop where
+  /-- The family is jointly smooth: it freezes a smooth domain-dependent structure. -/
+  exists_freezeSmooth_eq :
+    ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam
+  /-- Every member of the family is tamed by `σ`. -/
+  tames (p : P) : σ.Tames (Jfam p)
+
+variable {σ IP}
+
+/-- A smooth family of `σ`-tame structures is a jointly smooth family each of whose members `σ`
+tames. -/
+theorem tamesSmoothFamily_iff {Jfam : P → SmoothAlmostComplexStructure I M} :
+    σ.TamesSmoothFamily IP Jfam ↔
+      (∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam) ∧
+        ∀ p, σ.Tames (Jfam p) :=
+  ⟨fun h ↦ ⟨h.exists_freezeSmooth_eq, h.tames⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- The frozen structures of a smooth domain-dependent structure form a smooth family of
+`σ`-tame structures exactly when `σ` tames each of them. -/
+@[simp]
+theorem tamesSmoothFamily_freezeSmooth_iff
+    (K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤) :
+    σ.TamesSmoothFamily IP K.freezeSmooth ↔ ∀ p, σ.Tames (K.freezeSmooth p) :=
+  ⟨TamesSmoothFamily.tames, fun h ↦ ⟨⟨K, rfl⟩, h⟩⟩
+
+/-- The constant family at an `σ`-tame structure is a smooth family of `σ`-tame structures. -/
+theorem tamesSmoothFamily_const {J : SmoothAlmostComplexStructure I M} (hJ : σ.Tames J) :
+    σ.TamesSmoothFamily IP fun _ : P ↦ J :=
+  ⟨⟨.const (J.toContMDiff ⊤), funext fun p ↦
+    ContMDiffAlmostComplexStructureFamily.freezeSmooth_const J p⟩, fun _ ↦ hJ⟩
+
+/-- Over a nonempty parameter space, the constant family at `J` is a smooth family of `σ`-tame
+structures exactly when `σ` tames `J`. -/
+@[simp]
+theorem tamesSmoothFamily_const_iff [Nonempty P] {J : SmoothAlmostComplexStructure I M} :
+    σ.TamesSmoothFamily IP (fun _ : P ↦ J) ↔ σ.Tames J :=
+  ⟨fun h ↦ h.tames (Classical.arbitrary P), tamesSmoothFamily_const⟩
+
+/-- Reparametrizing a smooth family of `σ`-tame structures by a smooth map of parameter spaces
+gives a smooth family of `σ`-tame structures. -/
+theorem TamesSmoothFamily.comp {Jfam : P → SmoothAlmostComplexStructure I M}
+    (h : σ.TamesSmoothFamily IP Jfam) (g : C^∞⟮IQ, Q; IP, P⟯) :
+    σ.TamesSmoothFamily IQ (Jfam ∘ g) := by
+  obtain ⟨⟨K, rfl⟩, hK⟩ := h
+  exact ⟨⟨K.comp g, funext fun q ↦ K.freezeSmooth_comp g q⟩, fun q ↦ hK (g q)⟩
+
+end SmoothTwoForm
+
+end TauCeti
+
+end
