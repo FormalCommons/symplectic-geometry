@@ -53,7 +53,11 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
   `F ⟶ ι_* G` that it attaches to a morphism of restrictions to `U` gives that morphism back
   (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom`).
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIsoPushforwardInclusion`: for opens `U ≤ V`, the
-  restriction to `V` of the pushforward of a sheaf along `U → X` is its pushforward along `U → V`.
+  restriction to `V` of the pushforward of a sheaf along `U → X` is its pushforward along `U → V`,
+  naturally in the sheaf (`sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality`). Read
+  through it, the restriction to `V` of the morphism that the adjunction attaches to `g` is the
+  restricted unit followed by the pushforward of `g` along `U → V`
+  (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom`).
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
   that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
@@ -245,10 +249,6 @@ noncomputable def sheafRestrictPushforwardAdjunction :
   haveI : (IsOpenMap.functor (f := U.inclusion') H.isOpenMap).IsContinuous
       (Opens.grothendieckTopology ((Opens.toTopCat X).obj U)) (Opens.grothendieckTopology X) :=
     H.functor_isContinuous
-  haveI : (Opens.map U.inclusion').IsContinuous (Opens.grothendieckTopology X)
-      (Opens.grothendieckTopology ((Opens.toTopCat X).obj U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
   (IsOpenMap.adjunction (f := U.inclusion') H.isOpenMap).sheafPushforwardContinuous (E := A)
     (Opens.grothendieckTopology ((Opens.toTopCat X).obj U)) (Opens.grothendieckTopology X)
 
@@ -297,12 +297,14 @@ variable {U} {V : Opens X} (h : U ≤ V)
 inclusion `U → X` gives the pushforward of `G` along the inclusion `U → V`. -/
 noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.of U).Sheaf A) :
     V.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G) ≅
-      (TopCat.Sheaf.pushforward A (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
-        TopCat.of U ⟶ TopCat.of V)).obj G :=
+      (TopCat.Sheaf.pushforward A
+        (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+          TopCat.of U ⟶ TopCat.of V)).obj G :=
   -- the pushforward along `U → X` is the pushforward along `U → V` followed by that along
   -- `V → X`, by definition, since preimages under a composite are preimages of preimages
   V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
-    (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ : TopCat.of U ⟶ TopCat.of V)).obj G)
+    (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+      TopCat.of U ⟶ TopCat.of V)).obj G)
 
 /-- The isomorphism `sheafRestrictPushforwardIsoPushforwardInclusion` is the isomorphism
 `sheafRestrictPushforwardIso` of `V`, at the pushforward of `G` along `U → V`. -/
@@ -312,6 +314,41 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_def (G : (TopCat.of U).She
         (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
           TopCat.of U ⟶ TopCat.of V)).obj G) :=
   (rfl)
+
+/-- The isomorphism `sheafRestrictPushforwardIsoPushforwardInclusion` is natural in the sheaf on
+`U`. -/
+@[reassoc]
+lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
+    {G G' : (TopCat.of U).Sheaf A} (g : G ⟶ G') :
+    V.sheafRestrict.map ((TopCat.Sheaf.pushforward A U.inclusion').map g) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion h G').hom =
+      (sheafRestrictPushforwardIsoPushforwardInclusion h G).hom ≫
+        (TopCat.Sheaf.pushforward A
+          (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+            TopCat.of U ⟶ TopCat.of V)).map g :=
+  (V.pushforwardCompSheafRestrictIso A).hom.naturality
+    ((TopCat.Sheaf.pushforward A
+      (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+        TopCat.of U ⟶ TopCat.of V)).map g)
+
+/-- For opens `U ≤ V` of `X`, the restriction to `V` of the morphism `F ⟶ ι_* G` that
+`sheafRestrictPushforwardAdjunction` attaches to a morphism `g : F|_U ⟶ G`, read on `V` as a
+morphism to the pushforward of `G` along `κ : U → V`, is the restriction to `V` of the unit at `F`,
+read in the same way, followed by the pushforward of `g` along `κ`. -/
+@[reassoc]
+lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom
+    (F : X.Sheaf A) (G : (TopCat.of U).Sheaf A) (g : U.sheafRestrict.obj F ⟶ G) :
+    V.sheafRestrict.map ((U.sheafRestrictPushforwardAdjunction A).homEquiv F G g) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion h G).hom =
+      V.sheafRestrict.map ((U.sheafRestrictPushforwardAdjunction A).unit.app F) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion h (U.sheafRestrict.obj F)).hom ≫
+        (TopCat.Sheaf.pushforward A
+          (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+            TopCat.of U ⟶ TopCat.of V)).map g := by
+  refine (congrArg (fun f ↦ V.sheafRestrict.map f ≫ _)
+    ((U.sheafRestrictPushforwardAdjunction A).homEquiv_unit F G g)).trans ?_
+  refine (congrArg (· ≫ _) (V.sheafRestrict.map_comp _ _)).trans ((Category.assoc _ _ _).trans ?_)
+  exact congrArg (_ ≫ ·) (sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality h g)
 
 end Adjunction
 
