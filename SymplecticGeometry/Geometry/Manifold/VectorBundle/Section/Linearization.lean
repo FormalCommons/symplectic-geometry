@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
@@ -39,6 +40,14 @@ and a `C^k` map `g`, with `k + 1 ≤ m`, the same argument with
 is `C^k` (`SymplecticGeometry.contMDiff_sectionLinearization_pullback`), and so is the same map
 read in the pull-back `g *ᵖ E'`, by Tau Ceti's `Bundle.Pullback.contMDiff_iff`
 (`SymplecticGeometry.contMDiff_sectionLinearization_pullbackBundle`).
+
+Along a map continuous at `x`, the linearization at `x` is linear in the section: it commutes
+with scalars and with negation for any section (`TauCeti.sectionLinearization_smul`,
+`TauCeti.sectionLinearization_neg`), and is additive on sections whose fibre coordinates in the
+preferred trivialization at `b x` are differentiable at `x` (`TauCeti.sectionLinearization_add`),
+since the trivialization is linear on fibres over its base set and these coordinates are
+differentiated in one fixed trivialization. The proofs follow that of Tau Ceti's
+`TauCeti.sectionLinearization_zero`, which rewrites the fibre coordinate near `x` in the same way.
 
 On a manifold whose model `I` has no boundary, the fibre coordinate of a section near a zero can
 also be read in the extended chart of `I`: its derivative there is the linearization read in the
@@ -105,6 +114,9 @@ one map follow from these.
   in the pull-back of the bundle along that map, is `C^k`.
 * `TauCeti.sectionLinearization_congr`: the linearization depends only on the germ of the
   section.
+* `TauCeti.sectionLinearization_add`, `TauCeti.sectionLinearization_smul`,
+  `TauCeti.sectionLinearization_neg`: the linearization is linear in the section, additivity
+  needing differentiable fibre coordinates.
 * `TauCeti.snd_trivialization_sectionLinearization_apply`: at a zero, the linearization read in
   a trivialization is the derivative of the fibre coordinate of the section.
 * `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
@@ -177,6 +189,56 @@ theorem sectionLinearization_congr {b : M → B} {s s' : ∀ y, E (b y)} {x : M}
       fun y ↦ (trivializationAt F E (b x) ⟨b y, s' y⟩).2 :=
     h.mono fun y hy ↦ by simp only [hy]
   rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq]
+
+omit [I.Boundaryless] in
+/-- **The linearization is additive.** Along a map `b` continuous at `x`, if the fibre coordinates
+of two sections `s` and `s'` in the preferred trivialization at `b x` are differentiable at `x`,
+the linearization of `s + s'` at `x` is the sum of their linearizations. -/
+theorem sectionLinearization_add [∀ a, ContinuousAdd (E a)] {b : M → B} {s s' : ∀ y, E (b y)}
+    {x : M} (hb : ContinuousAt b x)
+    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y⟩).2) x)
+    (hs' : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b x) ⟨b y, s' y⟩).2) x) :
+    sectionLinearization (F := F) I b (fun y ↦ s y + s' y) x =
+      sectionLinearization (F := F) I b s x + sectionLinearization (F := F) I b s' x := by
+  set e := trivializationAt F E (b x)
+  have hc : (fun y ↦ (e ⟨b y, s y + s' y⟩).2) =ᶠ[𝓝 x]
+      (fun y ↦ (e ⟨b y, s y⟩).2) + fun y ↦ (e ⟨b y, s' y⟩).2 := by
+    filter_upwards [hb.preimage_mem_nhds
+      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    exact (e.linear 𝕜 hy).map_add _ _
+  rw [sectionLinearization_def, sectionLinearization_def, sectionLinearization_def,
+    hc.mvfderiv_eq, mvfderiv_add hs hs', ContinuousLinearMap.comp_add]
+
+omit [I.Boundaryless] in
+/-- **The linearization commutes with scalars.** Along a map `b` continuous at `x`, the
+linearization of `c • s` at `x` is `c` times that of `s`, for any section `s`, differentiable or
+not. -/
+theorem sectionLinearization_smul [∀ a, ContinuousConstSMul 𝕜 (E a)] {b : M → B}
+    {s : ∀ y, E (b y)} {x : M} (hb : ContinuousAt b x) (c : 𝕜) :
+    sectionLinearization (F := F) I b (fun y ↦ c • s y) x =
+      c • sectionLinearization (F := F) I b s x := by
+  set e := trivializationAt F E (b x)
+  have hc : (fun y ↦ (e ⟨b y, c • s y⟩).2) =ᶠ[𝓝 x] c • fun y ↦ (e ⟨b y, s y⟩).2 := by
+    filter_upwards [hb.preimage_mem_nhds
+      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    exact (e.linear 𝕜 hy).map_smul _ _
+  rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq,
+    mvfderiv_const_smul_field, ContinuousLinearMap.comp_smul]
+
+omit [I.Boundaryless] in
+/-- Along a map `b` continuous at `x`, the linearization of `-s` at `x` is minus that of `s`, for
+any section `s`. -/
+theorem sectionLinearization_neg [∀ a, IsTopologicalAddGroup (E a)] {b : M → B}
+    {s : ∀ y, E (b y)} {x : M} (hb : ContinuousAt b x) :
+    sectionLinearization (F := F) I b (fun y ↦ -s y) x =
+      -sectionLinearization (F := F) I b s x := by
+  set e := trivializationAt F E (b x)
+  have hc : (fun y ↦ (e ⟨b y, -s y⟩).2) =ᶠ[𝓝 x] -fun y ↦ (e ⟨b y, s y⟩).2 := by
+    filter_upwards [hb.preimage_mem_nhds
+      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    exact (e.linear 𝕜 hy).map_neg _
+  rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq, mvfderiv_neg,
+    ContinuousLinearMap.comp_neg]
 
 omit [I.Boundaryless] in
 /-- At a zero `x` of a section `s` along `b`, the fibre coordinate in a trivialization `e` of the
