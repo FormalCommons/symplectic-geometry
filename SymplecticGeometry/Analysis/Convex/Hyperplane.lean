@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
-import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 
 /-!
 # Convex open sets minus a piece of a hyperplane
