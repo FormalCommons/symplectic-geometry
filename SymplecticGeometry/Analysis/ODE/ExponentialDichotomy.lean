@@ -30,8 +30,9 @@ For a hyperbolic operator on a finite-dimensional space, the same splitting is T
   `ContinuousLinearMap.backward_exponential_bound_neg_one_sub`: backward bounds of `A` on the
   kernel of `P` are forward bounds of `-A` on the range of `1 - P`, and forward bounds of `A`
   on the range of `P` are backward bounds of `-A` on the kernel of `1 - P`.
-* `ContinuousLinearMap.exponential_bounds_neg_one_sub`: if `P` gives an exponential dichotomy
-  of `A`, then `1 - P` gives one of `-A`, with the same constants.
+* `ContinuousLinearMap.exponential_bounds_neg_one_sub`: if an idempotent `P` commuting with `A`
+  gives an exponential dichotomy of `A`, then `1 - P` is an idempotent commuting with `-A` that
+  gives one of `-A`, with the same constants.
 -/
 
 public section
@@ -83,18 +84,21 @@ theorem backward_exponential_bound_neg_one_sub {A P : X →L[ℝ] X} {K α : ℝ
       ‖exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖ := fun t ht v ↦ by
   simpa [smul_neg, ← neg_smul] using hs (-t) (neg_nonneg.2 ht) v
 
-/-- **Reversing time swaps the two sides of an exponential dichotomy.** If the projection `P`
-gives an exponential dichotomy of the flow of `A`, with forward bounds on the range of `P` and
-backward bounds on its kernel, then `1 - P` gives one of the flow of `-A`, with the same
-constants. -/
-theorem exponential_bounds_neg_one_sub {A P : X →L[ℝ] X} {K α : ℝ}
+/-- **Reversing time swaps the two sides of an exponential dichotomy.** If an idempotent `P`
+commuting with `A` gives an exponential dichotomy of the flow of `A`, with forward bounds on the
+range of `P` and backward bounds on its kernel, then `1 - P` is an idempotent commuting with `-A`
+that gives one of the flow of `-A`, with the same constants. -/
+theorem exponential_bounds_neg_one_sub {A P : X →L[ℝ] X} {K α : ℝ} (hP : IsIdempotentElem P)
+    (hAP : Commute A P)
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : X, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : X, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    IsIdempotentElem (1 - P) ∧ Commute (-A) (1 - P) ∧
     (∀ t : ℝ, 0 ≤ t → ∀ v : X,
       ‖exp (t • -A) ((1 - P) v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
     (∀ t : ℝ, t ≤ 0 → ∀ v : X,
       ‖exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :=
-  ⟨forward_exponential_bound_neg_one_sub hu, backward_exponential_bound_neg_one_sub hs⟩
+  ⟨hP.one_sub, ((Commute.one_right _).sub_right hAP).neg_left,
+    forward_exponential_bound_neg_one_sub hu, backward_exponential_bound_neg_one_sub hs⟩
 
 end Neg
 

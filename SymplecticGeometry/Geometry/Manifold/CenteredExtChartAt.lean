@@ -25,7 +25,9 @@ built with Tau Ceti's `OpenPartialHomeomorph.extendTrans`. Its source is that of
 (`centeredExtChartAt_source_eq_extChartAt_source`), it sends `y` to
 `extChartAt I x y - extChartAt I x x` (`centeredExtChartAt_apply`), its inverse and target are
 given by `centeredExtChartAt_symm_apply`, `centeredExtChartAt_target` and
-`mem_centeredExtChartAt_target_iff`, it is smooth on its
+`mem_centeredExtChartAt_target_iff`, so that the inverse of the extended chart at `x` sends the
+coordinate of `x` plus `v` to `y` exactly when the centred chart sends `y` to `v`
+(`extChartAt_symm_add_eq_iff_centeredExtChartAt_eq`), it is smooth on its
 source (`contMDiffOn_centeredExtChartAt`, a case of Tau Ceti's
 `OpenPartialHomeomorph.contMDiffOn_extendTrans`) and so at each of its points
 (`contMDiffAt_centeredExtChartAt'`, a case of Tau Ceti's
@@ -134,6 +136,17 @@ coordinate of `x` lies in the target of the extended chart at `x`. -/
 theorem mem_centeredExtChartAt_target_iff {w : E} :
     w ∈ (centeredExtChartAt I x).target ↔ w + extChartAt I x x ∈ (extChartAt I x).target := by
   rw [centeredExtChartAt_target, mem_preimage]
+
+/-- For a point `y` of the source of the centred chart at `x`, and `v` such that the coordinate
+of `x` plus `v` lies in the target of the extended chart at `x`, the inverse of the extended chart
+sends that sum to `y` if and only if the centred chart sends `y` to `v`. -/
+theorem extChartAt_symm_add_eq_iff_centeredExtChartAt_eq {y : M}
+    (hy : y ∈ (centeredExtChartAt I x).source) {v : E}
+    (hv : extChartAt I x x + v ∈ (extChartAt I x).target) :
+    (extChartAt I x).symm (extChartAt I x x + v) = y ↔ centeredExtChartAt I x y = v := by
+  rw [add_comm, ← centeredExtChartAt_symm_apply, eq_comm]
+  exact (centeredExtChartAt I x).eq_symm_apply hy
+    ((mem_centeredExtChartAt_target_iff I x).2 (by rwa [add_comm]))
 
 /-- On its source, the centred chart at `x` vanishes at `x` only. -/
 theorem sourceRestrict_centeredExtChartAt_preimage_zero :
