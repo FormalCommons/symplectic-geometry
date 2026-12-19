@@ -32,6 +32,7 @@ two adjacent positions, one in `s` and one not, are exchanged, and when a positi
   `Finset.sign_shufflePerm_map_succAboveEmb`: inserting a position `k` into `s`, or into its
   complement, multiplies the sign by `-1` for each position of the other set on the side of `k`
   that it passes.
+* `Finset.sign_shufflePerm_map_finCongr`: renaming the positions along `n = m` keeps the sign.
 -/
 
 public section
@@ -113,6 +114,12 @@ theorem sign_shufflePerm_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1))
       card_filter_lt_succAbove_map_succAboveEmb, pow_succ, mul_comm]
   · rw [ite_eq_right (mt (Fin.lt_succAbove_iff_le_castSucc ..).1 h), ite_eq_right h,
       card_filter_lt_succAbove_map_succAboveEmb, one_mul]
+
+/-- Renaming the positions along an equality `n = m` keeps the sign of the shuffle permutation. -/
+theorem sign_shufflePerm_map_finCongr {m : ℕ} (s : Finset (Fin n)) (h : n = m) :
+    Perm.sign (s.map (finCongr h).toEmbedding).shufflePerm = Perm.sign s.shufflePerm := by
+  subst h
+  simp
 
 end Finset
 
