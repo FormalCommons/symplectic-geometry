@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.ULift
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
+import SymplecticGeometry.Algebra.Homology.HomologySequence
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
 /-!
@@ -26,9 +27,12 @@ homology commute with the universe lift of the pair and of the coefficient modul
   `SSetPair.uliftHomologyIso`, natural in the pair
   (`SSetPair.map_homologyMap_comp_uliftHomologyIso_hom`).
 * The comparison commutes with the connecting morphisms
-  (`SSetPair.map_homologyδ_comp_uliftHomologyIso_hom`): the first step commutes with them by
-  `SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom`, the second by the naturality of
-  the connecting morphism in maps of short exact sequences.
+  (`SSetPair.map_homologyδ_comp_uliftHomologyIso_hom`), by one application of the library's
+  lemma on connecting morphisms along an exact functor
+`HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`
+  to the universe lift of modules and to the map of short exact sequences of pairs that composes
+  `SSetPair.chainComplexShortComplexMapIso` with the relabellings `SSet.chainComplexUliftIso` and
+  `SSetPair.chainComplexUliftIso`.
 
 ## References
 
@@ -137,19 +141,21 @@ lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
     (ModuleCat.uliftFunctor.{u} k).map (P.homologyδ M n m h) ≫
         (SSet.uliftHomologyIso.{w, v, u} P.left M m).hom =
       (P.uliftHomologyIso M n).hom ≫ (uliftFunctor.{v, u}.obj P).homologyδ _ n m h := by
-  let φ : P.chainComplexShortComplex ((ModuleCat.uliftFunctor.{u} k).obj M) ⟶
-      (uliftFunctor.{v, u}.obj P).chainComplexShortComplex ((ModuleCat.uliftFunctor.{u} k).obj M) :=
-    { τ₁ := (P.left.chainComplexUliftIso.{v, u} _).hom
-      τ₂ := (P.right.chainComplexUliftIso.{v, u} _).hom
-      τ₃ := (P.chainComplexUliftIso.{v, u} _).hom
-      comm₁₂ := (SSet.chainComplexMap_comp_chainComplexUliftIso_hom P.hom _).symm
-      comm₂₃ := (chainComplexπ_comp_chainComplexUliftIso_hom P _).symm }
-  have hδ := HomologicalComplex.HomologySequence.δ_naturality φ
-    (P.shortExact_chainComplexShortComplex _)
-    ((uliftFunctor.{v, u}.obj P).shortExact_chainComplexShortComplex _) n m (by simpa using h)
-  rw [SSet.uliftHomologyIso_hom, map_homologyδ_comp_homologyMapCoefficientsIso_hom_assoc,
-    uliftHomologyIso_hom, Category.assoc, homologyδ, homologyδ]
-  exact congrArg (_ ≫ ·) hδ
+  open HomologicalComplex.HomologySequence in
+  have hδ := map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap _
+    (P.shortExact_chainComplexShortComplex M) n m (by simpa using h)
+    ((uliftFunctor.{v, u}.obj P).shortExact_chainComplexShortComplex _)
+    ((P.chainComplexShortComplexMapIso (ModuleCat.uliftFunctor.{u} k) M).hom ≫
+      { τ₁ := (P.left.chainComplexUliftIso.{v, u} _).hom
+        τ₂ := (P.right.chainComplexUliftIso.{v, u} _).hom
+        τ₃ := (P.chainComplexUliftIso.{v, u} _).hom
+        comm₁₂ := (SSet.chainComplexMap_comp_chainComplexUliftIso_hom P.hom _).symm
+        comm₂₃ := (chainComplexπ_comp_chainComplexUliftIso_hom P _).symm })
+  rw [SSet.uliftHomologyIso_hom, SSet.homologyMapCoefficientsIso_hom, uliftHomologyIso_hom,
+    homologyMapCoefficientsIso_hom, homologyδ, homologyδ]
+  simpa only [ShortComplex.comp_τ₁, ShortComplex.comp_τ₃, chainComplexShortComplexMapIso_hom_τ₁,
+    chainComplexShortComplexMapIso_hom_τ₃, HomologicalComplex.homologyMap_comp, Functor.id_obj,
+    Category.assoc] using hδ
 
 end SSetPair
 
