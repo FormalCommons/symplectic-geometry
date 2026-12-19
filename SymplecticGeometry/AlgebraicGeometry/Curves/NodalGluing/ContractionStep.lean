@@ -486,6 +486,15 @@ theorem flagPoint_fst_eq_iff (h : m.IsContractibleTail v) (p : Flag × Bool) :
     (flagPoint d p).1 = v ↔ p = h.flag :=
   h.exists_flagPoint_fst_eq_iff.choose_spec p
 
+/-- A tail with at most one mark has at most two special points: its flag point and its mark. -/
+theorem encard_specialPoints_le_two (h : m.IsContractibleTail v) :
+    (m.specialPoints v).encard ≤ 2 := by
+  have hflag : {p : Flag × Bool | (flagPoint d p).1 = v} = {h.flag} :=
+    Set.ext h.flagPoint_fst_eq_iff
+  refine (m.encard_specialPoints_le_degree_add v).trans ?_
+  rw [serreGraph_degree, hflag, Set.encard_singleton, ← one_add_one_eq_two]
+  exact add_le_add_right (Set.encard_le_one_iff_subsingleton.2 h.subsingleton_marks) 1
+
 end IsContractibleTail
 
 namespace IsUnmarkedBridge
@@ -506,6 +515,15 @@ second hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractBridge`
 theorem fst_flags_zero_ne_fst_flags_one (h : m.IsUnmarkedBridge v) :
     (h.flags 0).1 ≠ (h.flags 1).1 :=
   h.exists_flagPoint_fst_eq_iff.choose_spec.2
+
+/-- An unmarked bridge has at most two special points: its two flag points. -/
+theorem encard_specialPoints_le_two (h : m.IsUnmarkedBridge v) :
+    (m.specialPoints v).encard ≤ 2 := by
+  have hflag : {q : Flag × Bool | (flagPoint d q).1 = v} = {h.flags 0, h.flags 1} :=
+    Set.ext h.flagPoint_fst_eq_iff
+  refine (Marking.encard_specialPoints_le_degree h.point_fst_ne).trans ?_
+  rw [serreGraph_degree, hflag]
+  exact (Set.encard_insert_le _ _).trans (by simp [one_add_one_eq_two])
 
 end IsUnmarkedBridge
 

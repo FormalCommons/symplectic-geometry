@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComp
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -92,6 +93,18 @@ the contraction therefore embeds the sphere of `v` onto that of `w`
 (`TreeCurve.isClosedEmbedding_contraction_mk`). Two components kept in this way go to different
 components (`TreeCurve.eq_of_contraction_mk_eq`).
 
+Which components are contracted is read off the projections of the remaining marks. A component
+that a step removes, a tail with at most one mark or an unmarked bridge, has at most two special
+points (`TauCeti.NodalGluing.Marking.IsContractibleTail.encard_specialPoints_le_two`,
+`TauCeti.NodalGluing.Marking.IsUnmarkedBridge.encard_specialPoints_le_two`), and the other steps
+keep the projections; so no three remaining labels have marks with pairwise distinct projections
+onto a contracted component. A component that is not contracted keeps its projections as a
+component of `C.forget e` (`TreeCurve.pointToward_forget_of_contraction_mk_eq`), and when at least
+three labels remain, `C.forget e` is stable, so three labels have pairwise distinct projections
+onto it (`TreeCurve.exists_embedding_injective_pointToward`). This gives the criterion
+`TreeCurve.isContractedBy_iff_not_exists_pairwise_ne_pointToward`. With fewer labels it fails,
+since some component is never contracted (`TreeCurve.exists_not_isContractedBy`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex`: a tree of spheres with the marks outside the
@@ -152,6 +165,11 @@ components (`TreeCurve.eq_of_contraction_mk_eq`).
   forgotten; `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_contraction_mk`: its
   sphere then embeds; `SymplecticGeometry.StableCurve.TreeCurve.eq_of_contraction_mk_eq`: two such
   components go to different components.
+* `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_iff_not_exists_pairwise_ne_pointToward`:
+  when at least three labels remain, a component is contracted exactly when no three of them have
+  marks with pairwise distinct projections onto it;
+  `TreeCurve.exists_not_isContractedBy_and_not_exists_pairwise_ne_pointToward`:
+  with fewer labels the criterion fails.
 
 ## References
 
@@ -845,6 +863,161 @@ theorem eq_of_contraction_mk_eq {v v' : C.V} {w : (C.forget e).V}
     (hv' : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v', z⟩) = Quotient.mk _ ⟨w, z⟩) :
     v = v' :=
   stabilizeAux_mk_injective _ (C.reindex e) hv hv'
+
+/-- Three labels whose marks project to pairwise distinct points of a component give three special
+points of it, so a component with at most two special points has no such labels. -/
+private theorem not_pairwise_ne_pointToward_of_encard_le_two (C : TreeCurve L) {v : C.V}
+    (hv : (C.marking.specialPoints v).encard ≤ 2) (i j k : L) :
+    ¬ (C.pointToward v i ≠ C.pointToward v j ∧ C.pointToward v i ≠ C.pointToward v k ∧
+      C.pointToward v j ≠ C.pointToward v k) := by
+  rintro ⟨hij, hik, hjk⟩
+  have h3 : ({C.pointToward v i, C.pointToward v j, C.pointToward v k} : Set _).encard = 3 :=
+    Set.encard_eq_three.2 ⟨_, _, _, hij, hik, hjk, rfl⟩
+  have hle := (Set.encard_le_encard (t := C.marking.specialPoints v)
+    (s := {C.pointToward v i, C.pointToward v j, C.pointToward v k})
+    (by simp only [Set.insert_subset_iff, Set.singleton_subset_iff, pointToward_mem_specialPoints,
+      and_self])).trans hv
+  rw [h3] at hle
+  exact absurd hle (by decide)
+
+/-- No three labels project to pairwise distinct points of a component that the steps of the
+stabilization collapse to a point: the component that a step removes has at most two special
+points, and the other steps keep the projections. -/
+private theorem stabilizeAux_mk_not_pairwise_ne (n : ℕ) (C : TreeCurve L) {v : C.V}
+    (hv : ∃ x, ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = x) (i j k : L) :
+    ¬ (C.pointToward v i ≠ C.pointToward v j ∧ C.pointToward v i ≠ C.pointToward v k ∧
+      C.pointToward v j ≠ C.pointToward v k) := by
+  refine stabilizeAux_induction (fun C r ↦ ∀ v : C.V, (∃ x, ∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = x) →
+      ¬ (C.pointToward v i ≠ C.pointToward v j ∧ C.pointToward v i ≠ C.pointToward v k ∧
+        C.pointToward v j ≠ C.pointToward v k))
+    (fun C v ⟨x, hx⟩ ↦ absurd hx (not_forall_mk_sigmaMk_eq v x)) ?_ ?_ n C v hv
+  · intro C u hu r ih v ⟨x, hx⟩
+    by_cases hvu : v = u
+    · exact hvu ▸ not_pairwise_ne_pointToward_of_encard_le_two C hu.encard_specialPoints_le_two
+        i j k
+    · have h := ih ⟨v, hvu⟩ ⟨x, fun z ↦ (congrArg r.2
+        (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hvu z)).symm.trans (hx z)⟩
+      have hp (l : L) : (C.contractTail hu.flagPoint_fst_eq_iff hu.subsingleton_marks).pointToward
+          ⟨v, hvu⟩ l = C.pointToward v l :=
+        pointToward_contractTail _ l
+      rwa [hp, hp, hp] at h
+  · intro C u hu r ih v ⟨x, hx⟩
+    by_cases hvu : v = u
+    · exact hvu ▸ not_pairwise_ne_pointToward_of_encard_le_two C hu.encard_specialPoints_le_two
+        i j k
+    · have h := ih ⟨v, hvu⟩ ⟨x, fun z ↦ (congrArg r.2
+        (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hvu z)).symm.trans (hx z)⟩
+      have hp (l : L) : (C.contractBridge hu.flagPoint_fst_eq_iff
+          hu.fst_flags_zero_ne_fst_flags_one hu.point_fst_ne).pointToward ⟨v, hvu⟩ l =
+            C.pointToward v l :=
+        pointToward_contractBridge _ l
+      rwa [hp, hp, hp] at h
+
+/-- The steps of the stabilization keep the projections onto a component that they keep in
+coordinates. -/
+private theorem pointToward_stabilizeAux (n : ℕ) (C : TreeCurve L) {v : C.V}
+    {w : (stabilizeAux n C).1.V}
+    (hv : ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) (l : L) :
+    (stabilizeAux n C).1.pointToward w l = C.pointToward v l := by
+  refine stabilizeAux_induction (fun C r ↦ ∀ (v : C.V) (w : r.1.V),
+      (∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) →
+        r.1.pointToward w l = C.pointToward v l)
+    (fun C v w hv ↦ by rw [eq_of_forall_mk_sigmaMk_eq hv]) ?_ ?_ n C v w hv
+  · intro C u hu r ih v w hv
+    have hvu : v ≠ u := fun hvu ↦ not_forall_mk_sigmaMk_eq w _ fun z ↦ (hv z).symm.trans
+      (congrArg r.2 (contractTailMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
+        (x := ⟨v, z⟩) hvu))
+    exact (ih ⟨v, hvu⟩ w fun z ↦ (congrArg r.2
+      (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hvu z)).symm.trans (hv z)).trans
+        (pointToward_contractTail _ l)
+  · intro C u hu r ih v w hv
+    have hvu : v ≠ u := fun hvu ↦ not_forall_mk_sigmaMk_eq w _ fun z ↦ (hv z).symm.trans
+      (congrArg r.2 (contractBridgeMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
+        hu.fst_flags_zero_ne_fst_flags_one (x := ⟨v, z⟩) hvu))
+    exact (ih ⟨v, hvu⟩ w fun z ↦ (congrArg r.2
+      (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hvu z)).symm.trans (hv z)).trans
+        (pointToward_contractBridge _ l)
+
+/-- **A component kept in coordinates keeps the projections.** If the contraction map sends the
+point `z` of the sphere of a component `v` of `C` to the point `z` of the sphere of a component
+`w` of `C.forget e`, for every `z`, then the projection of the mark of `l` onto `w` is the
+projection of the mark of `e l` of `C` onto `v`. -/
+theorem pointToward_forget_of_contraction_mk_eq {v : C.V} {w : (C.forget e).V}
+    (hv : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (l : L') : (C.forget e).pointToward w l = C.pointToward v (e l) := by
+  rw [contraction_def, stabilizeMap_def] at hv
+  exact (pointToward_stabilizeAux _ (C.reindex e) hv l).trans (pointToward_reindex C e v l)
+
+/-- **No three remaining labels see a contracted component.** If the contraction map collapses
+the sphere of a component `v` of `C` to a point, then no three labels of `L'` have marks whose
+projections onto `v` are pairwise distinct. -/
+theorem not_exists_pairwise_ne_pointToward_of_isContractedBy {v : C.V}
+    (hv : C.IsContractedBy e v) :
+    ¬ ∃ i j k : L', C.pointToward v (e i) ≠ C.pointToward v (e j) ∧
+      C.pointToward v (e i) ≠ C.pointToward v (e k) ∧
+        C.pointToward v (e j) ≠ C.pointToward v (e k) := by
+  rintro ⟨i, j, k, hijk⟩
+  rw [isContractedBy_iff, contraction_def, stabilizeMap_def] at hv
+  refine stabilizeAux_mk_not_pairwise_ne _ (C.reindex e) hv i j k ?_
+  simpa only [pointToward_reindex] using hijk
+
+/-- **The components contracted by forgetting marks.** When at least three labels remain, a
+component `v` of `C` is contracted by forgetting the marks outside the range of `e` exactly when
+no three labels of `L'` have marks whose projections onto `v` are pairwise distinct. -/
+theorem isContractedBy_iff_not_exists_pairwise_ne_pointToward [Fintype L']
+    (h : 3 ≤ Fintype.card L') {v : C.V} :
+    C.IsContractedBy e v ↔ ¬ ∃ i j k : L', C.pointToward v (e i) ≠ C.pointToward v (e j) ∧
+      C.pointToward v (e i) ≠ C.pointToward v (e k) ∧
+        C.pointToward v (e j) ≠ C.pointToward v (e k) := by
+  refine ⟨not_exists_pairwise_ne_pointToward_of_isContractedBy e,
+    fun hv ↦ by_contra fun hc ↦ hv ?_⟩
+  -- A component that is not contracted is kept as a component of the stable tree `C.forget e`,
+  -- which three labels see, with the same projections.
+  obtain ⟨w, hw⟩ := (not_isContractedBy_iff e).1 hc
+  obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward (C.isStable_forget e h) w
+  simp only [← pointToward_forget_of_contraction_mk_eq e hw]
+  exact ⟨q 0, q 1, q 2, hq.ne (by decide), hq.ne (by decide), hq.ne (by decide)⟩
+
+variable (C) in
+/-- **Some component is not contracted.** Whatever labels remain, the contraction map of
+forgetting marks keeps some component of `C` in coordinates. -/
+theorem exists_not_isContractedBy : ∃ v : C.V, ¬ C.IsContractedBy e v := by
+  -- The contraction map is surjective, and the sphere of a component of `C.forget e` is
+  -- infinite, while the contracted components have finitely many images.
+  by_contra! h
+  choose x hx using h
+  obtain ⟨w⟩ := (inferInstance : Nonempty (C.forget e).V)
+  refine (Set.infinite_range_of_injective
+    ((C.forget e).isClosedEmbedding_mk_sigmaMk w).injective).mono ?_ (Set.finite_range x)
+  rintro _ ⟨z, rfl⟩
+  obtain ⟨y, hy⟩ := C.contraction_surjective e (Quotient.mk _ ⟨w, z⟩)
+  obtain ⟨⟨u, z'⟩, rfl⟩ := Quotient.exists_rep y
+  exact ⟨u, (hx u z').symm.trans hy⟩
+
+variable (C) in
+/-- **The criterion needs three labels.** With fewer than three labels left, no three labels have
+marks with pairwise distinct projections onto any component, yet some component is not
+contracted: the stabilization may stop at a single component, which no step contracts. So
+`TreeCurve.isContractedBy_iff_not_exists_pairwise_ne_pointToward` fails without its hypothesis
+on the number of labels. -/
+theorem exists_not_isContractedBy_and_not_exists_pairwise_ne_pointToward [Fintype L']
+    (h : Fintype.card L' < 3) :
+    ∃ v : C.V, ¬ C.IsContractedBy e v ∧ ¬ ∃ i j k : L',
+      C.pointToward v (e i) ≠ C.pointToward v (e j) ∧
+        C.pointToward v (e i) ≠ C.pointToward v (e k) ∧
+          C.pointToward v (e j) ≠ C.pointToward v (e k) := by
+  obtain ⟨v, hv⟩ := C.exists_not_isContractedBy e
+  refine ⟨v, hv, fun ⟨i, j, k, hij, hik, hjk⟩ ↦ h.not_ge ?_⟩
+  have hinj : Function.Injective fun m ↦ C.pointToward v (e (![i, j, k] m)) := by
+    intro m n hmn
+    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+  simpa using Fintype.card_le_of_injective (![i, j, k] : Fin 3 → L')
+    (hinj.of_comp (f := fun l ↦ C.pointToward v (e l)))
+
+/-- With no label left, a sphere with marks labelled by its own points is not contracted,
+although no three labels have marks with pairwise distinct projections onto it. -/
+example := exists_not_isContractedBy_and_not_exists_pairwise_ne_pointToward
+  (ofConfig (.refl (OnePoint ℂ))) (Function.Embedding.ofIsEmpty (α := Empty)) (by simp)
 
 end Components
 
