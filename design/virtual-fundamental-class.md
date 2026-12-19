@@ -818,8 +818,8 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
   (the regular footprints of `𝒜'` lie in those of `𝒜`), and
   `IsLocallyOrientable.of_shrinking`;
 - `Shrinking.deformationEmbedding`, the embedding of deformation spaces
-  induced by $\iota_J$, and `virtualComplexShrinking hS k hΓ d B`, the map
-  of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
+  induced by $\iota_J$ (in `DeformationSpace/Shrinking.lean`), and
+  `virtualComplexShrinking hS k hΓ d B`, the map of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
   vir}(-;B)_{\mathcal A}$ with its absolute form, adapted from Tau Ceti's
   `partialVirtualComplexInclusion` and `virtualComplexInclusion`;
   `virtualComplexShrinking_comp_globalTrace`, adapted from Tau Ceti's
