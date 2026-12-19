@@ -65,6 +65,8 @@ projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natura
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.crossProduct`: the cross product.
+* `SymplecticGeometry.circleChains.pairShuffle`, `SymplecticGeometry.circleChains.pairCross`: the
+  shuffle map of the pairs $(Y, Y')$ and $(Z, Z')$, in chain degrees and in cochain degrees.
 
 ## Main results
 
@@ -73,7 +75,6 @@ projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natura
   `SymplecticGeometry.circleChains.crossProduct_triangle_mor₃`: the cross product on the two
   summands of the cone.
 * `SymplecticGeometry.circleChains.transfer_crossProduct`: the transfer of a cross product.
-
 
 ## References
 
@@ -431,6 +432,41 @@ lemma pairCross_def :
       (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (pairShuffle R P Q) _ :=
   (rfl)
 
+section Naturality
+
+variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
+
+/-- `circleChains.pairShuffle` is natural in the circle pair and the pair. -/
+@[reassoc]
+lemma pairShuffle_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
+    (((TopPair.singularChainComplexFunctor _).obj (ModuleCat.of R R)).map (forget.map f) ⊗ₘ
+        ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map f') ≫
+      pairShuffle R P' Q' =
+    pairShuffle R P Q ≫ ((TopPair.singularChainComplexFunctor _).obj _).map
+      (forget.map (prodMap f f')) := by
+  rw [pairShuffle_def, pairShuffle_def, forget_map_prodMap]
+  exact TopCat.singularChainComplexFunctorShuffleTopPairs_naturality _ _ _ (forget.map f) f'
+
+/-- `circleChains.pairCross` is natural in the circle pair and the pair. -/
+@[reassoc]
+lemma pairCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
+    ((chainsFunctor (ModuleCat.{u} R)).map
+        ((𝟙 _, forget.map f) : (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) ⊗ₘ
+        (chainsFunctorZero (ModuleCat.{u} R)).map
+          ((𝟙 _, f') : (ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q'))) ≫
+      pairCross R P' Q' =
+    pairCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+      ((𝟙 _, forget.map (prodMap f f')) : (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
+  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
+    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
+    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, pairCross_def, pairCross_def,
+    tensorHom_eq_mapBifunctorMap, ChainComplex.extendTensorObjExtendZeroIso_hom_naturality_assoc,
+    ← extendMap_comp, Category.assoc, ← extendMap_comp]
+  congr 2
+  exact pairShuffle_naturality R f f'
+
+end Naturality
+
 /-- The shuffle map `circleChains.totalShuffle` followed by the projection
 $E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,
 followed by the shuffle map of the pairs $(Y, Y')$ and $(Z, Z')$. -/
@@ -441,40 +477,30 @@ lemma totalShuffle_comp_map_proj :
       ((TopPair.singularChainComplexFunctor _).obj _).map
           (forget.map (proj.app P) : _ ⟶ forget.obj P) ▷ _ ≫
         pairShuffle R P Q := by
-  have hP : (forget.map (proj.app P) : _ ⟶ forget.obj P) ≫
-      (TopPair.isoOfSubsetRange (forget.obj P)).hom =
-        TopPair.ofSubsetMap
-          (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
-          (fun x hx ↦ (mem_totalSubset_iff x).1 hx) :=
-    TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
-      rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-        TopPair.isoOfSubsetRange_hom_fst_apply, proj_app_fst_apply]
-      exact (TopPair.ofSubsetMap_fst_apply
-        (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst))) _ x).symm
-  have hQ : TopPair.ofSubsetMap
-      (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ 𝟙 Q.fst)
-      (TopCat.mapsTo_tensorHom_preimage_union _ _ (fun x hx ↦ (mem_totalSubset_iff x).1 hx)
-        (Set.mapsTo_id _)) =
-      TopPair.ofSubsetMap
-        (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ
-          TopPair.Hom.fst (𝟙 Q))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ (fun x hx ↦ (mem_totalSubset_iff x).1 hx)
-          (TopPair.mapsTo_range_map (𝟙 Q))) :=
-    TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.Hom.fst_id])
-  have h := TopCat.singularChainComplexFunctorShuffleTopPair_naturality (totalSpace P)
-    (totalSubset P) (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
-    (fun x hx ↦ (mem_totalSubset_iff x).1 hx) (𝟙 Q)
-  rw [CategoryTheory.Functor.map_id, tensorHom_id] at h
-  rw [totalShuffle_def, pairShuffle_def, TopCat.singularChainComplexFunctorShuffleTopPairs_def]
-  -- The sources of the goal are presented as `forget.obj (total.obj P)`, which is the
-  -- `TopPair.ofSubset (totalSubset P)` of `h` (`circleBorel.forget_obj_total`), so `rw` cannot
-  -- match these composites.
-  erw [Category.assoc, ← CategoryTheory.Functor.map_comp]
-  rw [totalProdIso_inv_comp_proj_app, hQ]
-  erw [← comp_whiskerRight_assoc, ← CategoryTheory.Functor.map_comp, hP]
-  exact h.symm
+  have h := TopCat.singularChainComplexFunctorShuffleTopPairs_naturality (ModuleCat.of R R)
+    (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
+    (forget.map (proj.app P) : forget.obj (total.obj P) ⟶ forget.obj P) (𝟙 Q)
+  simp only [CategoryTheory.Functor.map_id, tensorHom_id] at h
+  -- `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)` only by definition
+  -- (`circleBorel.forget_obj_total`), so `rw` cannot match the source of `h`, nor reassociate
+  -- after that.
+  erw [TopCat.singularChainComplexFunctorShuffleTopPairs_ofSubset, Category.assoc,
+    ← CategoryTheory.Functor.map_comp] at h
+  rw [totalShuffle_def, pairShuffle_def]
+  -- The goal is presented with `forget.obj (total.obj P)` and `forget.obj (prodObj P Q)`, and `h`
+  -- with the `TopPair.ofSubset` they are by definition, so `rw` cannot use `h` or reassociate.
+  refine Eq.trans ?_ h.symm
+  refine (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_)
+  rw [← CategoryTheory.Functor.map_comp, totalProdIso_inv_comp_proj_app]
+  congr 1
+  refine (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ ?_).symm
+  rw [tensorHom_id, id_whiskerRight]
+  -- The source of `forget.map (proj.app P)` is `forget.obj (total.obj P)`, whose ambient space is
+  -- `totalSpace P` only by definition, so `rw` cannot cancel the identity.
+  refine (Category.id_comp _).trans ?_
+  rw [TopPair.Hom.fst_id]
+  congr 1
+  exact ConcreteCategory.hom_ext _ _ fun x ↦ proj_app_fst_apply x
 
 /-- The product `circleChains.totalCross` followed by the projection
 $E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,
