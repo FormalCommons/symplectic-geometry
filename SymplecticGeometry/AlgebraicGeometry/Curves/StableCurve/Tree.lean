@@ -512,6 +512,14 @@ theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
     fin_cases k <;> simp [Fin.ext_iff]
   exact this ▸ hv.injOn_range
 
+/-- For four distinct labels, there is a component onto which the projections of the marks are
+injective away from the last position: `exists_injOn_pointToward` in the form that
+`crossRatios_eq_crossRatioExtend` takes. -/
+theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  exact ⟨v, hv.mono fun m hm ↦ by fin_cases m <;> simp_all⟩
+
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
 at the flag point of `e`, or onto `w` at the flag point of `f`. -/
@@ -541,14 +549,17 @@ variable (C)
 /-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
 extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
 `q 3` onto a component on which the first three projections are pairwise distinct; such a
-component exists by `exists_injOn_pointToward`. The value is the same on every component on which
-the projections are injective away from one position (`crossRatios_eq_crossRatioExtend`). -/
+component exists by `exists_injOn_compl_pointToward`. The value is the same on every component
+on which the projections are injective away from one position
+(`crossRatios_eq_crossRatioExtend`). -/
 def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
-  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k)
+  OnePoint.crossRatioExtend fun k ↦
+    C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k)
 
 /-- The definition of the cross ratios of a tree of spheres. -/
 theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
-    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k) :=
+    OnePoint.crossRatioExtend fun k ↦
+      C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k) :=
   (rfl)
 
 variable {C}
@@ -578,12 +589,8 @@ extended cross ratio of these projections. -/
 theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V} {k : Fin 4}
     (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
-  have h := (C.exists_injOn_pointToward q).choose_spec
-  have hc : ({3}ᶜ : Set (Fin 4)) = {0, 1, 2} := by
-    ext m
-    fin_cases m <;> simp
   rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq (h.mono hc.subset) hv
+  exact crossRatioExtend_pointToward_eq (C.exists_injOn_compl_pointToward q).choose_spec hv
 
 /-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
 pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
@@ -655,9 +662,7 @@ theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
   ext q
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  have hv3 : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
-    hv.mono fun m hm ↦ by fin_cases m <;> simp_all
+  obtain ⟨v, hv3⟩ := C.exists_injOn_compl_pointToward q
   have hv3' : InjOn (fun m ↦ C'.pointToward (e.toIso.vertexEquiv v) (q m)) {3}ᶜ := by
     simp_rw [Iso.pointToward_vertexEquiv]
     exact (e.toIso.componentDiffeomorph v).injective.comp_injOn hv3
