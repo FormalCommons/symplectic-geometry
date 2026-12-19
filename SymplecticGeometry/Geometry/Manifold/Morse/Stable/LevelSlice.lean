@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 
 /-!
 # Flowing down between level slices of an unstable manifold
@@ -36,11 +37,11 @@ constant near `x`, that derivative takes values in the kernel of `df` at the cro
 * `exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc`, in the namespace
   `TauCeti.IsAdaptedPseudoGradient`: a point of `W^u(p)` on the level `c` lies on a trajectory
   from `p` to a critical point below `d`.
-* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level`: the level point on
-  `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 * `unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq`, in the namespace
   `TauCeti.IsAdaptedPseudoGradient`: the orbit of each point of `W^u(p) ∩ {f = c}` meets the
   level `d`.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level`: the level point on
+  `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 * `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_unstableSet_inter_level`: the level
   point on `d` is continuous on `W^u(p) ∩ {f = c}`, by
   `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint`, as `d` is a regular value.
@@ -102,6 +103,17 @@ theorem exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc (hcp : c 
     (hX.mfderiv_eq_zero_of_mem_stableSet hxb.2))
   exact ⟨b, hpb, hxb, lt_of_not_ge fun hdb ↦ hb ⟨hdb, hxc ▸ hbx.le⟩⟩
 
+/-- Let `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. The orbit of
+each point of the slice `W^u(p) ∩ {f = c}` meets the level `d`. -/
+theorem unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq (hdc : d ≤ c)
+    (hcp : c < f p) (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+    hX.flow.unstableSet p ∩ {x | f x = c} ⊆ {x | ∃ t, f (hX.flow t x) = d} := by
+  intro x ⟨hx, hxc⟩
+  obtain ⟨b, -, hxb, hbd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
+    (hdc.trans_lt hcp)).exists
+
 /-- **Flowing down between level slices of an unstable manifold.** Let `d ≤ c < f p` be levels
 such that no critical value of `f` lies in `[d, c]`. Then the level point on the level `d` is a
 bijection from the slice `W^u(p) ∩ {f = c}` onto the slice `W^u(p) ∩ {f = d}`. -/
@@ -111,10 +123,8 @@ theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
       (hX.flow.unstableSet p ∩ {x | f x = d}) := by
   have hdp : d < f p := hdc.trans_lt hcp
   refine ⟨fun x ⟨hx, hxc⟩ ↦ ?_, fun x ⟨hx, hxc⟩ y ⟨hy, hyc⟩ hxy ↦ ?_, fun z ⟨hz, hzd⟩ ↦ ?_⟩
-  · obtain ⟨b, -, hxb, hbd⟩ :=
-      hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
-    obtain ⟨t, ht, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd hdp
-    exact ⟨(hX.levelPoint_mem_unstableSet_iff d).2 hx, hX.apply_levelPoint ⟨t, ht⟩⟩
+  · exact ⟨(hX.levelPoint_mem_unstableSet_iff d).2 hx, hX.apply_levelPoint
+      (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap ⟨hx, hxc⟩)⟩
   · obtain ⟨b, hpb, hxb, hbd⟩ :=
       hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
     obtain ⟨b', hpb', hyb', hb'd⟩ :=
@@ -133,25 +143,13 @@ theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     rw [ht, hX.levelPoint_flow hpb hzb ⟨0, by rw [Flow.map_zero_apply, hzd]⟩,
       hX.levelPoint_eq_self hpb hzb hzd]
 
-/-- Let `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. The orbit of
-each point of the slice `W^u(p) ∩ {f = c}` meets the level `d`. -/
-theorem unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq (hdc : d ≤ c)
-    (hcp : c < f p) (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
-    hX.flow.unstableSet p ∩ {x | f x = c} ⊆ {x | ∃ t, f (hX.flow t x) = d} := by
-  intro x ⟨hx, hxc⟩
-  obtain ⟨b, -, hxb, hbd⟩ :=
-    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
-  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
-    (hdc.trans_lt hcp)).exists
-
 /-- **Flowing down from a level slice of an unstable manifold is continuous.** Let `d ≤ c < f p`
 be levels such that no critical value of `f` lies in `[d, c]`. Then the level point on the level
 `d` is continuous on the slice `W^u(p) ∩ {f = c}`. -/
 theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelPoint (isRegularValue_iff_notMem_image_criticalPoints.2
-    fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
+  (hX.continuousOn_levelPoint (isRegularValue_of_forall_notMem_Icc hdc hgap)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is continuous.** Let
@@ -160,8 +158,7 @@ the orbit of a point of `W^u(p) ∩ {f = c}` crosses the level `d` is continuous
 theorem continuousOn_levelCrossingTime_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (Flow.levelCrossingTime hX.flow f d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelCrossingTime (isRegularValue_iff_notMem_image_criticalPoints.2
-    fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
+  (hX.continuousOn_levelCrossingTime (isRegularValue_of_forall_notMem_Icc hdc hgap)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is nonnegative.** Let
@@ -171,11 +168,10 @@ theorem levelCrossingTime_nonneg_of_mem_unstableSet_inter_level (hdc : d ≤ c) 
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) {x : M}
     (hx : x ∈ hX.flow.unstableSet p ∩ {x | f x = c}) :
     0 ≤ Flow.levelCrossingTime hX.flow f d x := by
-  obtain ⟨b, hpb, hxb, hbd⟩ :=
+  obtain ⟨b, hpb, hxb, -⟩ :=
     hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx.1 hx.2
   have hanti := hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet hpb hxb
-  have hex := (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
-    (hdc.trans_lt hcp)).exists
+  have hex := hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap hx
   refine not_lt.1 fun hneg ↦ ?_
   rw [Flow.levelCrossingTime_lt_iff hanti hex, Flow.map_zero_apply, hx.2] at hneg
   exact hneg.not_ge hdc
