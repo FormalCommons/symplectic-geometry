@@ -84,6 +84,7 @@ abbrev toMulOpposite [CommMonoid G] [MulAction G X] : MulAction Gᵐᵒᵖ X :=
   compHom X (opMulEquiv : G ≃* Gᵐᵒᵖ).symm.toMonoidHom
 
 /-- Under `MulAction.toMulOpposite`, `op g` acts as `g` does. -/
+@[simp]
 theorem toMulOpposite_op_smul [CommMonoid G] [MulAction G X] (g : G) (x : X) :
     letI := toMulOpposite G X
     op g • x = g • x :=
