@@ -78,10 +78,10 @@ of `P` or of `Q`; near such points, the previous step shows that `φ ∘ hX.leve
 * `TauCeti.IsAdaptedPseudoGradient.disjoint_closure_inter_preimage_levelPoint_stableSet`: the orbits
   through a closed subset of the level `a` disjoint from `K P` do not accumulate on the stable set
   of a point of `P`.
-* `IsAdaptedPseudoGradient.exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq`
-  and `TauCeti.IsAdaptedPseudoGradient.preimage_Icc_subset_union_bandTrajectorySet`: a point of the
-  band whose orbit misses the level `a` lies on the stable set of a point of `P ∪ Q`, so the band is
-  covered by those orbits that meet the level, `K P` and `K Q`.
+* `exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq` and
+  `preimage_Icc_subset_union_bandTrajectorySet`, both in `TauCeti.IsAdaptedPseudoGradient`: a
+  point of the band whose orbit misses the level `a` lies on the stable set of a point of `P ∪ Q`,
+  so the band is covered by those orbits that meet the level, `K P` and `K Q`.
 * `TauCeti.IsAdaptedPseudoGradient.disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint`:
   the same orbits do not accumulate on any point of `K P`.
 * `TauCeti.IsAdaptedPseudoGradient.exists_contMDiffOn_mvfderiv_eq_zero_separating`: a function with
@@ -466,7 +466,8 @@ theorem exists_contMDiffOn_mvfderiv_eq_zero_separating (hf : IsMorse 𝓘(ℝ, E
     rintro x ((hx | hx) | hx)
     · refine ⟨φ ∘ hX.levelPoint a,
         Filter.eventually_of_mem (hO.mem_nhds hx) fun y hy ↦ by simp [μ, hy],
-        (hX.contMDiffOn_comp_levelPoint le_top hf.contMDiff ha φ.contMDiff).contMDiffAt
+        (hX.contMDiffOn_comp_levelPoint le_top hf.contMDiff ha
+          φ.contMDiff.contMDiffOn).contMDiffAt
           (hO.mem_nhds hx),
         hX.mvfderiv_comp_levelPoint_apply_eq_zero (hf.contMDiff.of_le (by simp)) ha hx
           (φ.contMDiff.mdifferentiableAt (by simp))⟩

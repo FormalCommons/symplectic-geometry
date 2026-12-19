@@ -51,8 +51,8 @@ All in the namespace `TauCeti.IsAdaptedPseudoGradient`:
   when `f` is.
 * `mvfderiv_comp_levelPoint_apply_eq_zero`: so a function carried from the level along the orbits
   has derivative zero along `X`.
-* `contMDiffOn_comp_levelPoint`: and it is `C^n` on `O a` when `f` and the function on the level
-  are.
+* `contMDiffOn_comp_levelPoint`: and it is `C^n` on `O a` when `f` is and the function is `C^n` on
+  the level.
 * `closure_inter_preimage_levelPoint_inter`: the points of `O a` whose level point lies in a
   closed set form a relatively closed subset of `O a`.
 * `exists_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq`: a point of the band `{a ≤ f ≤ b}`
@@ -167,14 +167,16 @@ theorem mvfderiv_comp_levelPoint_apply_eq_zero {F : Type*} [NormedAddCommGroup F
   rw [hconst, Flow.map_zero_apply] at h
   exact h.unique (hasDerivAt_const _ _)
 
-/-- **Functions carried from a regular level are as regular as `f`.** If `f` and `φ` are `C^n`
-(`1 ≤ n`) and `a` is a regular value of `f`, then `φ ∘ hX.levelPoint a` is `C^n` on the open set
-of points whose orbits meet the level `{f = a}`. -/
+/-- **Functions carried from a regular level are as regular as `f`.** If `f` is `C^n` (`1 ≤ n`),
+`a` is a regular value of `f` and `φ` is `C^n` on the level `{f = a}`, then
+`φ ∘ hX.levelPoint a` is `C^n` on the open set of points whose orbits meet that level. -/
 theorem contMDiffOn_comp_levelPoint {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f)
-    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) {φ : M → F} (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, F) n φ) :
-    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) n (φ ∘ hX.levelPoint a) {x | ∃ t, f (hX.flow t x) = a} :=
-  hφ.comp_contMDiffOn (hX.contMDiffOn_levelPoint hn hf ha)
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ F H} {N : Type*}
+    [TopologicalSpace N] [ChartedSpace H N] {n : ℕ∞} (hn : 1 ≤ n)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f) (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) {φ : M → N}
+    (hφ : ContMDiffOn 𝓘(ℝ, E) I n φ (f ⁻¹' {a})) :
+    ContMDiffOn 𝓘(ℝ, E) I n (φ ∘ hX.levelPoint a) {x | ∃ t, f (hX.flow t x) = a} :=
+  hφ.comp (hX.contMDiffOn_levelPoint hn hf ha) fun _ hx ↦ hX.apply_levelPoint hx
 
 /-- **Preimages of closed sets under the level point are relatively closed.** For a regular value
 `a` and a closed set `D`, the points whose orbits meet the level `{f = a}` at a point of `D` form
