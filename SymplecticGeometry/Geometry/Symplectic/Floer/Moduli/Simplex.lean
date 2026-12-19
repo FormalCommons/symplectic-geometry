@@ -453,10 +453,7 @@ and let `H'` be a family of time-dependent Hamiltonians indexed by `Fin (n + 1) 
 `1`-periodic in time, smooth on the simplex times `ℝ × M` in the form of
 `JHSimplex.exists_contMDiffOn_H`, whose value on the face `i` is the Hamiltonian of `σ i`, as
 `exists_extension_H` gives. Then there is a family `H''` with the same three properties that, near
-each vertex `v` of the simplex, equals the value of `H'` at `v`.
-
-It is `H' + ∑ v, χ v • (H' v - H')`, with `H' v` the value at the vertex `v`, for smooth cutoffs
-`χ v` at the vertices with disjoint supports, each supported where the faces carry that value. -/
+each vertex `v` of the simplex, equals the value of `H'` at `v`. -/
 theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
     (H' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ) (hper : ∀ x t, H' x (t + 1) = H' x t)
     (hH' : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
@@ -469,6 +466,9 @@ theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex 
         ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) ∧
       (∀ i (y : orderPolytope (Fin n)), H'' (simplexCoordsMap i.succAbove y) = (σ i).H y) ∧
       ∀ v, ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), H'' x = H' (simplexVertex (n + 1) v) := by
+  -- The witness is `H' + ∑ v, χ v • (H' v - H')`, with `H' v` the value at the vertex `v`, for
+  -- smooth cutoffs `χ v` at the vertices with disjoint supports, each supported where the faces
+  -- carry that value.
   classical
   set Hv : Fin (n + 2) → ℝ → M → ℝ := fun v ↦ H' (simplexVertex (n + 1) v) with hHv
   -- near each vertex `v`, the faces carry the value of `H'` at `v`
