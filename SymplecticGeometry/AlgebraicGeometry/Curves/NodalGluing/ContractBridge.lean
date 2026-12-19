@@ -260,7 +260,7 @@ theorem serreGraphContractBridgeIso_equivE_of_ne
       (some ⟨e.val.1, (fst_ne_and_snd_ne_iff_of_bridge hbridge _).2 ⟨e.property, h⟩⟩, e.val.2) :=
   (dite_eq_right h)
 
-/-- The isomorphism `serreGraphContractBridgeIso` sends the branch `(p 1).1, b` of the second node
+/-- The isomorphism `serreGraphContractBridgeIso` sends a branch `((p 1).1, b)` of the second node
 of the bridge to the branch `b ^^ (p 1).2` of the new node: `p 1` to `(none, false)` and its
 reverse to `(none, true)`. -/
 @[simp]
