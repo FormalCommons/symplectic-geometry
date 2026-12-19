@@ -359,8 +359,7 @@ isomorphism `C ≅ C'`: two of them differ by an automorphism of `C` that fixes 
 is the identity (`subsingleton_ordered_of_isStable`). -/
 theorem Iso.subsingleton_of_isStable [Fintype L] (hC : C.IsStable) : Subsingleton (C.Iso C') := by
   have := C.subsingleton_ordered_of_isStable hC
-  refine ⟨fun e e' ↦ congrArg Subtype.val <| e.permFiberEquiv.injective
-    (a₁ := ⟨e, rfl⟩) (a₂ := ⟨e', Subsingleton.elim _ _⟩) (Subsingleton.elim _ _)⟩
+  infer_instance
 
 variable (L) in
 /-- **Isomorphism of stable trees of spheres**, as a setoid on the stable trees with marks labelled
