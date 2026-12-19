@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.FlatSections
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology
+import SymplecticGeometry.Topology.Sheaves.Cech.HypercohomologyAugmentation
 
 /-!
 # Čech cohomology of flat sections and singular cohomology with local coefficients
@@ -46,11 +47,82 @@ public section
 
 noncomputable section
 
-open CategoryTheory
+open CategoryTheory Limits TopologicalSpace TauCeti.CategoryTheory
 
 universe u
 
 namespace TauCeti.LocalCoefficientSystem
+
+section ChainMap
+
+variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
+  {ι : Type u} (U : ι → Opens Y)
+
+/-- The chain map from the Čech complex on `U` of the sheaf of flat sections of `L` to the total
+complex `cechSingularTotal L U`. In Čech degree `p`, on the factor of each tuple, it includes the
+flat sections over the intersection into its singular `0`-cochains with values in `L`, in
+bidegree `(p, 0)`. It is defined through the extension to `ℤ`, which is fully faithful: there it
+is the Čech map of `restrictIntCochainComplexPresheafHomologyZeroIso L`, followed by
+`TauCeti.Topology.cechComplexHomologyZeroToCechTotalComplex` for the presheaf of cochains
+`restrictIntCochainComplexPresheaf L` and by `cechTotalComplexRestrictIntCochainComplexPresheafIso`
+(`extendMap_cechFlatSectionsToCechSingularTotal`). -/
+def cechFlatSectionsToCechSingularTotal :
+    (cechComplexFunctor U).obj L.flatSectionsSheaf.presheaf ⟶ cechSingularTotal L U :=
+  (ComplexShape.embeddingUpNat.fullyFaithfulExtendFunctor (ModuleCat.{u} k)).preimage
+    (HomologicalComplex.extendMap ((cechComplexFunctor U).map
+        (restrictIntCochainComplexPresheafHomologyZeroIso L).inv) ComplexShape.embeddingUpNat ≫
+      Topology.cechComplexHomologyZeroToCechTotalComplex (restrictIntCochainComplexPresheaf L) U ≫
+      (cechTotalComplexRestrictIntCochainComplexPresheafIso L U).hom)
+
+/-- The extension to `ℤ` of `cechFlatSectionsToCechSingularTotal L U` is the Čech map of
+`restrictIntCochainComplexPresheafHomologyZeroIso L`, followed by
+`TauCeti.Topology.cechComplexHomologyZeroToCechTotalComplex` and by
+`cechTotalComplexRestrictIntCochainComplexPresheafIso L U`. -/
+lemma extendMap_cechFlatSectionsToCechSingularTotal :
+    HomologicalComplex.extendMap (cechFlatSectionsToCechSingularTotal L U)
+        ComplexShape.embeddingUpNat =
+      HomologicalComplex.extendMap ((cechComplexFunctor U).map
+          (restrictIntCochainComplexPresheafHomologyZeroIso L).inv) ComplexShape.embeddingUpNat ≫
+        Topology.cechComplexHomologyZeroToCechTotalComplex (restrictIntCochainComplexPresheaf L) U ≫
+        (cechTotalComplexRestrictIntCochainComplexPresheafIso L U).hom :=
+  (ComplexShape.embeddingUpNat.fullyFaithfulExtendFunctor (ModuleCat.{u} k)).map_preimage _
+
+/-- The step on total complexes of
+`toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation`: on the
+total Čech cohomology of a `u`-small open cover `U`, the map `toCechHypercohomology` of `U`, the
+inverse of `cohomologyIsoCechHypercohomology` and the map induced by `cechSingularAugmentation L U`
+compose to the map induced by `cechTotalComplexRestrictIntCochainComplexPresheafIso L U`, once the
+cohomology of the extension to `ℤ` is identified with that of `cechSingularTotal L U`. -/
+private lemma toCechHypercohomology_app_comp_cohomologyIsoCechHypercohomology_inv_comp
+    (hU : IsOpenCover U) (n : ℕ) :
+    (Topology.toCechHypercohomology (ModuleCat.{u} k) n U hU).app
+        (restrictIntCochainComplexPresheaf L) ≫
+        (cohomologyIsoCechHypercohomology L n).inv ≫
+        HomologicalComplex.homologyMap (cechSingularAugmentation L U) n =
+      HomologicalComplex.homologyMap (cechTotalComplexRestrictIntCochainComplexPresheafIso L U).hom
+          n ≫
+        ((cechSingularTotal L U).extendHomologyIso ComplexShape.embeddingUpNat rfl).hom := by
+  have hU' : ⋃ i, (U i : Set Y) = Set.univ := by
+    simpa [IsOpenCover, ← SetLike.coe_set_eq] using hU
+  have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L U hU'
+  have h : Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n ≫
+      (cohomologyIsoCechHypercohomology L n).inv =
+        (restrictIntCochainComplexPresheafTopHomologyIso L n).hom := by
+    rw [Iso.comp_inv_eq, cohomologyIsoCechHypercohomology_hom, Iso.hom_inv_id_assoc]
+  -- the augmentation along `U` is an isomorphism on cohomology, so it can be cancelled
+  rw [← cancel_epi (HomologicalComplex.homologyMap
+    ((restrictIntCochainComplexPresheafObjTopIso L).inv ≫
+      cechTotalComplexAugmentation U isTerminalTop (restrictIntCochainComplexPresheaf L)) n),
+    HomologicalComplex.homologyMap_comp, Category.assoc,
+    Topology.homologyMap_cechTotalComplexAugmentation_comp_toCechHypercohomology_app_assoc,
+    reassoc_of% h, restrictIntCochainComplexPresheafTopHomologyIso_hom, Category.assoc,
+    ← HomologicalComplex.homologyMap_comp_assoc, Iso.inv_hom_id, HomologicalComplex.homologyMap_id,
+    Category.id_comp, Category.assoc, ← HomologicalComplex.homologyMap_comp_assoc,
+    ← HomologicalComplex.homologyMap_comp_assoc, Category.assoc,
+    restrictIntCochainComplexPresheafObjTopIso_inv_comp_cechTotalComplexAugmentation_comp,
+    HomologicalComplex.extendHomologyIso_hom_naturality]
+
+end ChainMap
 
 variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
   [ParacompactSpace Y] [NormalSpace Y]
@@ -91,5 +163,40 @@ lemma cechSingularIso_hom_naturality (hY : LocallyContractibleSpace Y)
     ← cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality_assoc,
     ← cohomologyIsoCechHypercohomology_hom_naturality_assoc, Iso.hom_inv_id_assoc,
     Iso.hom_inv_id, Category.comp_id]
+
+section Cover
+
+variable {ι : Type u} (U : ι → Opens Y)
+
+/-- **`cechSingularIso` on one cover.** Let `U` be a `u`-small open cover of a paracompact
+normal, locally contractible space `Y`. A class of degree `n` in the Čech cohomology of the sheaf
+of flat sections of `L` on `U`, sent by `toCechCohomology` to the Čech cohomology on `Y`, then by
+`cechSingularIso` to `H^n(Y; L)`, and then by the augmentation `cechSingularAugmentation L U` to
+the cohomology of the total complex `cechSingularTotal L U`, gives the image of the class under
+the chain map `cechFlatSectionsToCechSingularTotal L U`. Since that augmentation is a
+quasi-isomorphism (`quasiIso_cechSingularAugmentation`), this determines `cechSingularIso` on the
+image of the Čech cohomology of `U`. -/
+theorem toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation
+    (hY : LocallyContractibleSpace Y) (hU : IsOpenCover U) (n : ℕ) :
+    (Topology.toCechCohomology (ModuleCat.{u} k) n U hU).app L.flatSectionsSheaf.presheaf ≫
+        (cechSingularIso L hY n).hom ≫
+        HomologicalComplex.homologyMap (cechSingularAugmentation L U) n =
+      HomologicalComplex.homologyMap (cechFlatSectionsToCechSingularTotal L U) n := by
+  rw [← cancel_epi (((cechComplexFunctor U).obj L.flatSectionsSheaf.presheaf).extendHomologyIso
+      ComplexShape.embeddingUpNat (j := n) rfl).hom,
+    ← HomologicalComplex.extendHomologyIso_hom_naturality,
+    extendMap_cechFlatSectionsToCechSingularTotal, HomologicalComplex.homologyMap_comp,
+    HomologicalComplex.homologyMap_comp]
+  dsimp only [ComplexShape.embeddingUpNat_f]
+  simp only [Category.assoc]
+  rw [← toCechHypercohomology_app_comp_cohomologyIsoCechHypercohomology_inv_comp L U hU,
+    cechSingularIso_hom, cechHypercohomologyIsoCechCohomologyFlatSections_inv]
+  simp only [Category.assoc]
+  open TauCeti.Topology in
+  rw [← NatTrans.naturality_assoc, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
+    ← HomologicalComplex.extendHomologyIso_hom_naturality_assoc,
+    ← homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercohomology_app_assoc]
+
+end Cover
 
 end TauCeti.LocalCoefficientSystem

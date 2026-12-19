@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.FlatSections
 public import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.DegreeZero
-import SymplecticGeometry.Topology.Sheaves.Cech.LocallyContractible
+public import SymplecticGeometry.Topology.Sheaves.Cech.LocallyContractible
 
 /-!
 # Čech cohomology of flat sections and Čech hypercohomology of twisted cochains
@@ -53,6 +53,21 @@ universe u
 
 namespace TauCeti.LocalCoefficientSystem
 
+section HomologyZero
+
+variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
+
+/-- The cohomology presheaf in degree `0` of the presheaf of `ℤ`-indexed cochain complexes
+`V ↦ C^•(V; L|V)` is the presheaf of the sheaf of flat sections of `L`: the identification of the
+cohomology of each extended complex with `H^0(V; L|V)`, followed by
+`restrictCohomologyPresheafZeroIso L`. -/
+def restrictIntCochainComplexPresheafHomologyZeroIso :
+    restrictIntCochainComplexPresheaf L ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
+      L.flatSectionsSheaf.presheaf :=
+  restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L
+
+end HomologyZero
+
 variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
   [ParacompactSpace Y] [NormalSpace Y]
 
@@ -68,7 +83,33 @@ def cechHypercohomologyIsoCechCohomologyFlatSections (hY : LocallyContractibleSp
   Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
       (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m) n ≪≫
     (Topology.cechCohomology Y (ModuleCat.{u} k) n).mapIso
-      (restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L)
+      (restrictIntCochainComplexPresheafHomologyZeroIso L)
+
+/-- The isomorphism `cechHypercohomologyIsoCechCohomologyFlatSections` is
+`TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero` followed by the map of Čech
+cohomology given by `restrictIntCochainComplexPresheafHomologyZeroIso L`. -/
+lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom (hY : LocallyContractibleSpace Y)
+    (n : ℕ) :
+    (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).hom =
+      (Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
+          (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m)
+          n).hom ≫
+        (Topology.cechCohomology Y (ModuleCat.{u} k) n).map
+          (restrictIntCochainComplexPresheafHomologyZeroIso L).hom :=
+  (rfl)
+
+/-- The inverse of `cechHypercohomologyIsoCechCohomologyFlatSections` is the map of Čech
+cohomology given by the inverse of `restrictIntCochainComplexPresheafHomologyZeroIso L`, followed
+by the inverse of `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero`. -/
+lemma cechHypercohomologyIsoCechCohomologyFlatSections_inv (hY : LocallyContractibleSpace Y)
+    (n : ℕ) :
+    (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).inv =
+      (Topology.cechCohomology Y (ModuleCat.{u} k) n).map
+          (restrictIntCochainComplexPresheafHomologyZeroIso L).inv ≫
+        (Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
+          (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m)
+          n).inv :=
+  (rfl)
 
 /-- The isomorphism `cechHypercohomologyIsoCechCohomologyFlatSections` is natural in the local
 system: it takes the map of Čech hypercohomology given by a morphism `η : L ⟶ K` of local systems
