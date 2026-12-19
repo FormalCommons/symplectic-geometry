@@ -66,13 +66,13 @@ noncomputable section
 
 open CategoryTheory
 
-universe u
+universe u v
 
 namespace TauCeti
 
 section Linear
 
-variable {S : Type u} [Ring S] (R : ModuleCat.{u} S) (m : ℕ)
+variable {S : Type v} [Ring S] (R : ModuleCat.{u} S) (m : ℕ)
   (x y : (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} S) R m)
 
 /-! ### Linearity of the identification, for `simp` before it unfolds
@@ -81,9 +81,11 @@ In dimension `m + 1`, `simp` visits subterms first and rewrites
 `(singularHomologyDiskBoundaryPairIso R (m + 1)).hom` with Tau Ceti's `@[simp]` lemma
 `TauCeti.singularHomologyDiskBoundaryPairIso_succ_hom` before it reaches a sum or a multiple that
 the map is applied to; the evaluations on the classes of the disc below then never match. These
-forms of `map_add`, `map_neg`, `map_sub`, `map_zsmul` and `map_smul` are tagged `simp↓`, so that
-`simp` splits the argument while the map is still the named identification. They are not tagged
-`simp`: in post-order, `map_add` and the others already prove them. -/
+forms of `map_add`, `map_neg`, `map_sub`, `map_nsmul`, `map_zsmul` and `map_smul` are
+tagged `simp↓`, so that `simp` splits the argument while the map is still the named
+identification. They are not tagged `simp`: in post-order, `map_add` and the others already prove
+them. The ring of coefficients has its own universe, since the classes of the disc below live over
+`ℤ : Type` in every universe of the disc. -/
 
 /-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends a sum to the sum of the images. -/
 @[simp↓]
@@ -109,6 +111,14 @@ theorem singularHomologyDiskBoundaryPairIso_hom_sub :
       (singularHomologyDiskBoundaryPairIso R m).hom x -
         (singularHomologyDiskBoundaryPairIso R m).hom y :=
   map_sub _ x y
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with multiplication by a natural
+number. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_nsmul (k : ℕ) :
+    (singularHomologyDiskBoundaryPairIso R m).hom (k • x) =
+      k • (singularHomologyDiskBoundaryPairIso R m).hom x :=
+  map_nsmul _ k x
 
 /-- `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with multiplication by an integer. -/
 @[simp↓]
