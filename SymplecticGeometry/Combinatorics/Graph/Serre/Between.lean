@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Iso
+public import TauCeti.Combinatorics.Graph.Serre.Induce
 
 /-!
 # Betweenness in Serre graphs
@@ -16,6 +17,10 @@ them, a vertex between them at distance `n` from `a`. In an acyclic graph, two s
 consecutive distances are the source and the target of a dart crossed from `a` to `b`; so the
 vertices between `a` and `b`, ordered by their distance from `a`, run along the path from `a` to
 `b`.
+
+Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
+keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
+crossings among them are the same in the induced subgraph as in the graph.
 
 An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the same length, and its
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
@@ -36,6 +41,9 @@ automorphisms to isomorphisms between two graphs, with the same proof.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
+* `TauCeti.SerreGraph.IsConvex.isBetween_induce_iff`,
+  `TauCeti.SerreGraph.IsConvex.crosses_induce_iff`: the subgraph induced on a convex set has the
+  betweenness and the crossings of the ambient graph.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
@@ -95,6 +103,33 @@ theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.
   have h1 := dist_src_tgt_le_one e
   exact crosses_iff.2 ⟨isBetween_left hp, isBetween_right hp, by rw [dist_self]; lia⟩
 
+
+section Induce
+
+variable {C : Set Γ.V}
+
+/-- Two vertices of a convex set are joined by a path of the subgraph induced on the set exactly
+when they are joined by a path of `Γ`. -/
+theorem IsConvex.nonempty_induce_path_iff (hC : Γ.IsConvex C) {a b : (Γ.induce C).V} :
+    Nonempty ((Γ.induce C).Path a b) ↔ Nonempty (Γ.Path a.val b.val) :=
+  ⟨fun ⟨q⟩ ↦ ⟨(Γ.induceInclusion C).toPrefunctor.mapPath q⟩,
+    fun ⟨p⟩ ↦ ⟨(hC.exists_induce_path _ (Path.isReduced_reduce Γ p)).choose⟩⟩
+
+/-- **Betweenness in a convex set.** For vertices of a convex set, betweenness in the subgraph
+induced on the set is betweenness in `Γ`. -/
+theorem IsConvex.isBetween_induce_iff (hC : Γ.IsConvex C) {a x b : (Γ.induce C).V} :
+    (Γ.induce C).IsBetween a x b ↔ Γ.IsBetween a.val x.val b.val := by
+  simp only [isBetween_iff, hC.nonempty_induce_path_iff, hC.dist_induce]
+
+/-- **Crossings in a convex set.** For vertices `a` and `b` of a convex set, a dart of the subgraph
+induced on the set is crossed from `a` to `b` there exactly when it is crossed from `a` to `b` in
+`Γ`. -/
+theorem IsConvex.crosses_induce_iff (hC : Γ.IsConvex C) {a b : (Γ.induce C).V}
+    {e : (Γ.induce C).E} : (Γ.induce C).Crosses a b e ↔ Γ.Crosses a.val b.val e.val := by
+  simp only [crosses_iff, hC.isBetween_induce_iff, hC.dist_induce, subgraph_src_val,
+    subgraph_tgt_val]
+
+end Induce
 end TauCeti.SerreGraph
 
 namespace TauCeti.SerreGraph.Iso
