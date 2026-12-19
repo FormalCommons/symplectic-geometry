@@ -54,8 +54,9 @@ hypercohomology in degree `n` of the presheaf of cochain complexes `V ↦ C^•(
   term into `cechSingularTotal L U`. The step on coefficients uses the behaviour of the
   coefficient comparison under composition and natural transformations of functors, from
   `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap`.
-* `TauCeti.LocalCoefficientSystem.cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app`: the
-  `0`-cochain given by a flat section `s` takes the value `s x` at each point `x`, through
+* `cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply`, in the namespace
+  `TauCeti.LocalCoefficientSystem`: the `0`-cochain given by a flat section `s` takes the value
+  `s x` at each point `x`, through
   `TauCeti.LocalCoefficientSystem.flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles`, which
   describes the inclusion through the `0`-cocycles.
 * `flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f`, in the namespace
@@ -219,12 +220,15 @@ lemma flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles (V : Opens Y) :
 /-- **The value of `flatSectionsToRestrictCochainsZero` at a point.** The singular `0`-cochain
 of an open `V` given by a flat section `s` of `L` over `V` takes, on the singular `0`-simplex at a
 point `x` of `V`, the value of `s` at `x`. -/
-lemma cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app (V : Opens Y)
+-- A pre-simp lemma: `simp` first rewrites the application of the morphism to `s` through
+-- `ConcreteCategory.hom`, and the left-hand side then no longer matches.
+@[simp↓]
+lemma cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply (V : Opens Y)
     (s : L.flatSectionsSheaf.presheaf.obj (op V)) (x : V) :
     cochainComplexEval₀ _ x ((flatSectionsToRestrictCochainsZero L).app (op V) s) = s.val x := by
   rw [flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles]
   have h := cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply L (op V) s x
-  rw [cohomology₀Eval_eq (R := k)] at h
+  rw [cohomology₀Eval_def (R := k)] at h
   -- `h` is the goal with the composite applied one map at a time
   exact h
 
@@ -246,9 +250,10 @@ lemma flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback
   refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ cochainComplex_zero_ext _ fun x ↦ ?_)
   rw [cochainComplexEval₀_def]
   refine (restrictCochainComplexPullback_eval (L := L) f _ 0 _ _).trans ?_
-  have h1 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app L V s
+  have h1 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply L V s
     (TopCat.restrictOfSubsetPreimage f (fun _ hx ↦ h hx) x)
-  have h2 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app ((pullback f.hom).obj L) W
+  have h2 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply
+    ((pullback f.hom).obj L) W
     (((pullback f.hom).obj L).flatSectionsSheaf.presheaf.map (homOfLE h).op
       ((L.flatSectionsPullbackMap f).hom.app (op V) s)) x
   rw [cochainComplexEval₀_def] at h1 h2
