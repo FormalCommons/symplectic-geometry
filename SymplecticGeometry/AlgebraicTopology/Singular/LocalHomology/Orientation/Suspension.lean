@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Basis.Fin
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
+import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # The sphere suspension read in local homology
@@ -121,14 +122,17 @@ theorem singularHomologyδ_reducedMayerVietorisδ_complRayInterHomotopyEquiv :
     complRayInterHomotopyEquiv_toFun, TopCat.ofHom_comp, Functor.map_comp, Category.assoc]
   -- Radial projection `E ∖ {0} ⟶ S` carries the cover by the two ray complements into the cover
   -- of `S` by the complements of `p` and `-p`.
-  erw [TopCat.reducedMayerVietorisδ_naturality_assoc R _ _ _ _ _ _
+  erw [TopCat.reducedMayerVietorisδ_naturality_assoc R _ _ _ isOpen_compl_singleton
+      isOpen_compl_singleton (compl_singleton_union_compl_singleton_neg one_ne_zero p)
       (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun) (mapsTo_complRay p)
-      (mapsTo_complRay (-p)) m,
-    (reducedSingularHomologyι R (m + 1)).naturality_assoc,
-    TopPair.reducedSingularHomologyδ_comp_ι_assoc]
-  -- The two sides differ in how the map of radial projection on homology is written: through the
-  -- singular simplicial set, or through `singularHomologyFunctor`, which is defined from it.
-  rfl
+      (mapsTo_complRay (-p)) m]
+  -- Naturality of `reducedSingularHomologyι` at radial projection, a map out of
+  -- `TopCat.of {0}ᶜ`, brings the composite to the form of the `ofSubset` lemma.
+  rw [(reducedSingularHomologyι R (m + 1)).naturality_assoc
+      (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun),
+    TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map_assoc]
+  -- The two sides differ only in how the composite is bracketed.
+  exact Category.assoc _ _ _ |>.symm
 
 /-- The local homology generator of `(ℝ ∙ p)ᗮ` at `0` selected by the orientation of
 `b.orthogonalLast`, `p` the last vector of `b`, read through the connecting morphism of
@@ -201,14 +205,17 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_ma
     -- `TopPair.ofSubset`.
     erw [Category.assoc, singularHomologyδ_reducedMayerVietorisδ_complRayInterHomotopyEquiv,
       Iso.inv_hom_id]
-  -- Pass back to ordinary homology through the inclusion of reduced homology. The connecting
-  -- morphisms target the subspaces of the pairs, which are `{0}ᶜ` after unfolding
-  -- `TopPair.ofSubset`, so the rewrites go through `erw`.
+  -- Pass back to ordinary homology through the inclusion of reduced homology.
   have h := hred =≫ (reducedSingularHomologyι R m).app (TopCat.of ↥(complRay p ∩ complRay (-p)))
   erw [Category.assoc, Category.assoc] at h
   rw [← TopCat.reducedMayerVietorisδ_comp_ι]
-  erw [h, ← TopPair.reducedSingularHomologyδ_comp_ι_assoc,
-    ← (reducedSingularHomologyι R m).naturality, Category.assoc, Category.assoc]
+  refine h.trans ?_
+  rw [Category.assoc, Category.assoc,
+    (reducedSingularHomologyι R m).naturality (TopCat.ofHom (complZeroOrthogonalInclusion p)),
+    TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map, singularHomologyFunctor_obj_map]
+  -- The two sides differ only in the implicit middle objects, the homology of `{0}ᶜ` written as
+  -- that of the subspace of the pair or as that of the space.
+  rfl
 
 /-- **The sphere suspension for local orientations.** Let `b` be an orthonormal basis of a real
 inner product space `E` of dimension `m + 2`, `p` its last vector and `G = (ℝ ∙ p)ᗮ`. Cover

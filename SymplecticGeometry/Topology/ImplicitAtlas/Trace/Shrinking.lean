@@ -113,13 +113,14 @@ complexes of the whole space, is the cocone of traces of `𝒜'`**: both have th
 degrees, and their legs agree by
 `TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_app_comp_partialVirtualTrace`. -/
 theorem precompose_obj_partialVirtualTraceCocone (B : Finset A) :
-    (Cocone.precompose ((S.partialVirtualChainDiagramHom k hΓ d B).app (op ⊤))).obj
+    (Cocone.precompose ((TopCat.KPresheaf.intervalDiagramRestrictionMap _
+        (S.partialVirtualDiagramHom k hΓ d B)).app (op ⊤))).obj
         (𝒜.partialVirtualTraceCocone k hΓ d B) =
       𝒜'.partialVirtualTraceCocone k hΓ d B :=
   -- Both cocones are, by definition, built on the same point, so it suffices to compare legs.
   congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ by
-    rw [NatTrans.comp_app, partialVirtualChainDiagramHom_app_app,
-      partialVirtualTraceCocone_ι_app]
+    rw [NatTrans.comp_app, TopCat.KPresheaf.intervalDiagramRestrictionMap_app_app,
+      partialVirtualDiagramHom_app, partialVirtualTraceCocone_ι_app]
     -- `restrictionMap` is functorial by definition (`HomologicalComplex.restrictionMap_comp`).
     exact congrArg (HomologicalComplex.restrictionMap · _)
       (S.partialVirtualComplexHom_app_comp_partialVirtualTrace k hΓ d _ _)))

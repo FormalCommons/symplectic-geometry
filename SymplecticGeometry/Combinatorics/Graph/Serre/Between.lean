@@ -16,7 +16,9 @@ Two vertices `a` and `b` joined by a path have, at each distance `n` up to the d
 them, a vertex between them at distance `n` from `a`. In an acyclic graph, two such vertices at
 consecutive distances are the source and the target of a dart crossed from `a` to `b`; so the
 vertices between `a` and `b`, ordered by their distance from `a`, run along the path from `a` to
-`b`.
+`b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph, when
+`a` and `b` are joined by a path, the darts crossed from `a` to `b` are those through which every
+path from `a` to `b` passes.
 
 Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
 keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
@@ -63,6 +65,9 @@ dart `e` is.
   acyclic graph, preserves crossings of darts.
 * `TauCeti.SerreGraph.dist_eq_one_iff`: vertices at distance one are distinct joined vertices with
   nothing else between them.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`: in an acyclic graph, if `a` and
+  `b` are joined by a path, the darts crossed from `a` to `b` are those through which every path
+  from `a` to `b` passes.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
   `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
 * `TauCeti.SerreGraph.crosses_iff_crosses_rev_of_forall_src_eq`: if `e` and `f` are the only
@@ -159,6 +164,22 @@ theorem IsAcyclic.isBetween_iff_not_crosses (h : Γ.IsAcyclic) {e : Γ.E} (hs : 
     exact (hx.crosses_of_crosses_right heb).not_crosses_rev
       (hx.crosses_of_crosses_left (crosses_rev.2 he))
   · exact hs ▸ ((h.crosses_or_crosses he hb).resolve_left heb).isBetween_src.symm
+
+/-- **Crossed darts lie on every path.** In an acyclic graph, if `a` and `b` are joined by a path,
+then a dart is crossed from `a` to `b` exactly when every path from `a` to `b` passes through it. -/
+theorem IsAcyclic.crosses_iff_forall_mem_darts (h : Γ.IsAcyclic) (hab : Nonempty (Γ.Path a b))
+    {e : Γ.E} : Γ.Crosses a b e ↔ ∀ p : Γ.Path a b, e ∈ Path.darts Γ p := by
+  refine ⟨fun he p ↦ ?_, fun he ↦ ?_⟩
+  · -- The reduced path from `a` to `b` passes through `e`, and its darts lie on `p`.
+    exact (h.darts_sublist (Path.isReduced_reduce Γ p) p).subset
+      ((h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)).1 he)
+  · exact (h.crosses_iff_mem_darts (Path.isReduced_reduce Γ hab.some)).2 (he _)
+
+/-- In an acyclic graph, the only dart crossed from the source of a dart `d` to its target is
+`d`. -/
+theorem IsAcyclic.crosses_src_tgt_iff (h : Γ.IsAcyclic) (d : Γ.E) {e : Γ.E} :
+    Γ.Crosses (Γ.src d) (Γ.tgt d) e ↔ e = d := by
+  simpa using h.crosses_iff_mem_darts (Path.isReduced_toPath Γ (Γ.dart d)) (e := e)
 
 /-- If the darts out of `v` are `e` and `f`, a path from a vertex other than `v` that leaves `v`
 along `f` has entered it along the reverse of `e`. -/

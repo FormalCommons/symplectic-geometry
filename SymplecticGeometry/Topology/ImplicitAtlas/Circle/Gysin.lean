@@ -154,10 +154,10 @@ lemma homologyMap_transfer_app (n : ℤ) :
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
       homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (circleBorel.proj.app P)))⟦(1 : ℤ)⟧') n := by
-  rw [transfer_app_eq_triangleMor₃_comp, homologyMap_comp, triangleMor₃_def]
-  -- The two sides now differ only in how the composite of the maps on homology writes its
-  -- objects: through `circleChains R` and the functors of `circleChains.transfer` on the left,
-  -- through the mapping cone triangle on the right.
+  rw [transfer_app, homologyMap_comp, triangleMor₃_def]
+  -- `circleChains.triangleMor₃` writes its source as `(circleChains R).obj P`, and the mapping
+  -- cone triangle as the cone, which is that object by definition; the two sides differ only in
+  -- how the first map on homology writes this object.
   rfl
 
 /-- **The transfer vanishes for a trivial action.** If `Circle` acts trivially on the circle pair

@@ -21,10 +21,9 @@ with `q a = 0` whose derivative at `a`, read in the extended chart at `a`, is th
 as the chart of `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`. Measure the
 two components of a point `z` by `‖L₁ (P z)‖` and `‖L₂ ((1 - P) z)‖`, with the norms of
 `SymplecticGeometry.exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq`: `L₁`, `L₂` map
-into inner product spaces, are injective on the range and on the kernel of `P`, and `A` is
-negative definite on the range of `P` and positive definite on its kernel for the inner products
-`⟪L₁ u, L₁ v⟫` and `⟪L₂ u, L₂ v⟫`. This file shows that for small `r`, a piece of an orbit of the
-negative gradient flow that starts and ends in the box
+into inner product spaces, and `A` is negative definite on the range of `P` and positive definite
+on its kernel for the inner products `⟪L₁ u, L₁ v⟫` and `⟪L₂ u, L₂ v⟫`. This file shows that for
+small `r`, a piece of an orbit of the negative gradient flow that starts and ends in the box
 `{z | ‖L₁ (P z)‖ ≤ r, ‖L₂ ((1 - P) z)‖ ≤ r}`, read in `q`, lies in that box at every time in
 between. In particular this holds for a passage from near the stable factor to near the unstable
 factor.
@@ -81,8 +80,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 metric `g`, let `a` be a nondegenerate critical point of `f`, `A` the chart derivative at `a` of
 `-∇f`, `P` a projection commuting with `A`, and `q` a chart of the maximal `C¹` atlas with `a` in
 its source, `q a = 0`, and derivative the identity at `a` when read in the extended chart at `a`.
-Let `L₁`, `L₂` be continuous linear maps into inner product spaces that vanish on no nonzero
-vector of the range of `P` and of `1 - P` respectively, and `c > 0` with
+Let `L₁`, `L₂` be continuous linear maps into inner product spaces and `c > 0` with
 `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there is
 `r₀ > 0` such that for every `r ≤ r₀`, if `z` and `z'` both lie in the box
@@ -102,8 +100,7 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
     (haq : a ∈ q.source) (hqa : q a = 0)
     (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) a).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) a a))
-    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
-    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
     (hL₁A : ∀ v, ⟪L₁ (P v), L₁ (A (P v))⟫_ℝ ≤ -c * ‖P v‖ ^ 2)
     (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫_ℝ) :
     ∃ r₀ > 0, ∀ r, r ≤ r₀ → ∀ z z' t,
@@ -118,6 +115,13 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   have hφa (s : ℝ) : φ s a = a := negGradientFlow_eq_self g hf hcrit s
   have h0t : (0 : E) ∈ q.target := hqa ▸ q.map_source haq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
+  -- By `hL₁A` and `hL₂A`, `L₁` and `L₂` vanish on no nonzero vector of the range of `P` and of
+  -- `1 - P` respectively.
+  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner (w := -L₁ (A (P v))) hc
+      (by rw [inner_neg_right]; linarith [hL₁A v]) h
+  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
   -- The two norms against the norm of `E`.
   obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_forall_mem_norm_le_mul_norm_apply
     (V := LinearMap.range (P : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
@@ -141,7 +145,7 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   have hVd' : HasFDerivAt V A 0 := hVd
   -- Near `0`, solutions of `γ' = V γ` that avoid `0` stay in the box of their two ends.
   obtain ⟨R, hR, hbox⟩ := ContinuousLinearMap.exists_pos_forall_norm_le_max_norm hV0' hVd' hP
-    hAP L₁ L₂ hL₁ hL₂ hc hL₁A hL₂A
+    hAP L₁ L₂ hc hL₁A hL₂A
   -- Pieces of orbits from near `a` to near `a` stay where the cone conditions hold.
   set U := q.source ∩ q ⁻¹' ball 0 R
   have hU : U ∈ 𝓝 a := inter_mem (q.open_source.mem_nhds haq)
@@ -236,14 +240,11 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The tangent space at `a` is `E` with the inner product of `g` at `a`; `ι` is the identity
   -- of `E`, so `ι v` is `v` read in the tangent space, by definition.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) a :=
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) a).toContinuousLinearEquiv
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) a := (tangentSpaceCastModel 𝓘(ℝ, E) a).symm
   obtain ⟨c, hc, h₁, h₂⟩ :=
     ha.exists_pos_inner_apply_le_of_neg_mgradient g hA hP hAP hα hs hu
   exact exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq g hf ha hA hP hAP hq haq hqa
-    hqd (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) ι
-    (fun _ h ↦ ι.injective (h.trans (map_zero ι).symm))
-    (fun _ h ↦ ι.injective (h.trans (map_zero ι).symm)) hc h₁ h₂
+    hqd (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) hc h₁ h₂
 
 end SymplecticGeometry
 
