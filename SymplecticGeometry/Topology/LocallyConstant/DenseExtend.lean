@@ -14,7 +14,7 @@ import TauCeti.Topology.LocallyConstant.Comap
 /-!
 # Extending locally constant functions from a dense subspace
 
-Let `e : Y → X` be an embedding with dense range, such that every point of `X` has a
+Let `e : Y → X` be an inducing map with dense range, such that every point of `X` has a
 neighbourhood `V` whose trace `V ∩ range e` is preconnected. Then every locally constant function
 on `Y` extends, uniquely, to a locally constant function on `X`: on `V ∩ range e` it takes a
 single value, which is its value at the point. So pullback along `e` is a bijection
@@ -29,7 +29,7 @@ a subspace a sheaf of locally constant functions (see
 ## Main results
 
 * `LocallyConstant.comap_bijective_of_isPreconnected_inter_range`: pullback of locally constant
-  functions along an embedding with dense range whose range has preconnected traces on
+  functions along an inducing map with dense range whose range has preconnected traces on
   neighbourhoods of every point is bijective.
 * `IsOpen.exists_isPreconnected_inter_range_restrictPreimage`: arbitrarily small neighbourhoods
   with preconnected traces on the range pass to an open subset.
@@ -61,14 +61,14 @@ theorem exists_eventually_eq_of_isPreconnected_inter_range {e : Y → X} (he : I
   exact ⟨g y₀, mem_of_superset hV fun z hz y hy ↦
     g.isLocallyConstant.apply_eq_of_isPreconnected hc (show e y ∈ V from hy ▸ hz) hy₀⟩
 
-/-- Pullback of locally constant functions along an embedding `e : Y → X` is bijective when `e`
-has dense range and every point of `X` has a neighbourhood whose trace on the range of `e` is
+/-- Pullback of locally constant functions along an inducing map `e : Y → X` is bijective when
+`e` has dense range and every point of `X` has a neighbourhood whose trace on the range of `e` is
 preconnected: every locally constant function on `Y` extends uniquely to `X`. -/
-theorem comap_bijective_of_isPreconnected_inter_range (e : C(Y, X)) (he : IsEmbedding e)
+theorem comap_bijective_of_isPreconnected_inter_range (e : C(Y, X)) (he : IsInducing e)
     (hd : DenseRange e) (h : ∀ x, ∃ V ∈ 𝓝 x, IsPreconnected (V ∩ range e)) :
     Function.Bijective (comap e : LocallyConstant X M → LocallyConstant Y M) := by
   refine ⟨comap_injective_of_denseRange e hd, fun g ↦ ?_⟩
-  choose c hc using exists_eventually_eq_of_isPreconnected_inter_range he.isInducing hd h g
+  choose c hc using exists_eventually_eq_of_isPreconnected_inter_range he hd h g
   -- near `x`, the value `c x` is also the value `c z` at each nearby point `z`
   have hloc (x : X) : ∀ᶠ z in 𝓝 x, c z = c x := by
     filter_upwards [eventually_eventually_nhds.mpr (hc x)] with z hz
@@ -96,17 +96,17 @@ theorem _root_.IsOpen.exists_isPreconnected_inter_range_restrictPreimage
       fun y hy ↦ (hVt hy).2)]
   exact hVc
 
-/-- Pullback of locally constant functions along an embedding `e : Y → X` with dense range is
+/-- Pullback of locally constant functions along an inducing map `e : Y → X` with dense range is
 bijective over every open subset `U` of `X`, as a map from locally constant functions on `U` to
 those on `e ⁻¹' U`, when every point of `X` has arbitrarily small neighbourhoods whose traces on
 the range of `e` are preconnected. -/
 theorem comap_restrictPreimage_bijective_of_isPreconnected_inter_range (e : C(Y, X))
-    (he : IsEmbedding e) (hd : DenseRange e)
+    (he : IsInducing e) (hd : DenseRange e)
     (h : ∀ x, ∀ s ∈ 𝓝 x, ∃ V ∈ 𝓝 x, V ⊆ s ∧ IsPreconnected (V ∩ range e)) {U : Set X}
     (hU : IsOpen U) :
     Function.Bijective
       (comap (e.restrictPreimage U) : LocallyConstant U M → LocallyConstant (e ⁻¹' U) M) := by
-  refine comap_bijective_of_isPreconnected_inter_range _ (U.restrictPreimage_isEmbedding he)
+  refine comap_bijective_of_isPreconnected_inter_range _ (U.restrictPreimage_isInducing he)
     ?_ fun z ↦ ?_
   · change Dense (range (U.restrictPreimage e))
     rw [range_restrictPreimage]

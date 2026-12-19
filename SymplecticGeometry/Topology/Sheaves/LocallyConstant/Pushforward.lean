@@ -22,7 +22,7 @@ open `U ⊆ Y` to one on `f⁻¹(U)`. This is a morphism from the sheaf of `k`-m
 constant `M`-valued functions on `Y` to the pushforward along `f` of the same sheaf on `X`,
 `TopCat.Hom.locallyConstantModuleCatComap`.
 
-It is an isomorphism when `f` is an embedding with dense range and every point of `Y` has
+It is an isomorphism when `f` is inducing and has dense range and every point of `Y` has
 arbitrarily small neighbourhoods whose traces on the range of `f` are preconnected: then every
 locally constant function on `f⁻¹(U)` extends uniquely to `U`. The case in view is the inclusion of
 an open set `W ⊆ Y` near whose every point `Y` looks like a closed half-space near its boundary,
@@ -40,7 +40,7 @@ which is for abelian groups of locally constant ring-valued functions.
 ## Main results
 
 * `TopCat.Hom.isIso_locallyConstantModuleCatComap`: the morphism is an isomorphism for an
-  embedding with dense range whose range has arbitrarily small preconnected traces.
+  inducing map with dense range whose range has arbitrarily small preconnected traces.
 * `TopCat.isIso_locallyConstantModuleCatComap_halfSpace`: the case of the open half-space
   `{x | 0 < f x}` inside the closed half-space `{x | 0 ≤ f x}`.
 -/
@@ -75,10 +75,10 @@ theorem Hom.locallyConstantModuleCatComap_hom_app_apply (U : (Opens Y)ᵒᵖ)
     (f.locallyConstantModuleCatComap k M).hom.app U g = g.comap (f.hom.restrictPreimage U.unop) :=
   (rfl)
 
-/-- Composition with an embedding `f` with dense range is an isomorphism from the sheaf of locally
-constant functions on `Y` to the pushforward of that on `X`, when every point of `Y` has
+/-- Composition with an inducing map `f` with dense range is an isomorphism from the sheaf of
+locally constant functions on `Y` to the pushforward of that on `X`, when every point of `Y` has
 arbitrarily small neighbourhoods whose traces on the range of `f` are preconnected. -/
-theorem Hom.isIso_locallyConstantModuleCatComap (hf : IsEmbedding f) (hd : DenseRange f)
+theorem Hom.isIso_locallyConstantModuleCatComap (hf : IsInducing f) (hd : DenseRange f)
     (h : ∀ y, ∀ s ∈ 𝓝 y, ∃ V ∈ 𝓝 y, V ⊆ s ∧ IsPreconnected (V ∩ Set.range f)) :
     IsIso (f.locallyConstantModuleCatComap k M) := by
   have (U : (Opens Y)ᵒᵖ) : IsIso ((f.locallyConstantModuleCatComap k M).hom.app U) :=
@@ -100,11 +100,11 @@ theorem isIso_locallyConstantModuleCatComap_halfSpace (hφ : φ ≠ 0) :
     IsIso (Hom.locallyConstantModuleCatComap k M
       (Opens.inclusion' (X := TopCat.of {x : E | 0 ≤ φ x}) φ.openHalfSpace)) := by
   refine Hom.isIso_locallyConstantModuleCatComap k M _
-    (Opens.isOpenEmbedding (X := TopCat.of {x : E | 0 ≤ φ x}) φ.openHalfSpace).isEmbedding ?_ ?_
-  · rw [DenseRange, Opens.set_range_inclusion', ContinuousLinearMap.coe_openHalfSpace]
-    exact φ.dense_setOf_pos_halfSpace hφ
-  · rw [Opens.set_range_inclusion', ContinuousLinearMap.coe_openHalfSpace]
-    exact φ.exists_isPreconnected_inter_setOf_pos_halfSpace
+    (Opens.isOpenEmbedding (X := TopCat.of {x : E | 0 ≤ φ x}) φ.openHalfSpace).isInducing ?_ ?_
+  · rw [DenseRange, Opens.set_range_inclusion']
+    exact φ.dense_openHalfSpace hφ
+  · rw [Opens.set_range_inclusion']
+    exact φ.exists_isPreconnected_inter_openHalfSpace
 
 end TopCat
 

@@ -31,10 +31,11 @@ uniquely to the closed one (`LocallyConstant.comap_bijective_of_isPreconnected_i
 
 ## Main results
 
-* `ContinuousLinearMap.dense_setOf_pos_halfSpace`: the points where `f` is positive are dense in
-  the closed half-space.
-* `ContinuousLinearMap.exists_isPreconnected_inter_setOf_pos_halfSpace`: every point of the closed
-  half-space has arbitrarily small neighbourhoods whose parts where `f` is positive are
+* `ContinuousLinearMap.closure_setOf_pos`: for `f ≠ 0`, the closure of `{x | 0 < f x}` in `E` is
+  `{x | 0 ≤ f x}`.
+* `ContinuousLinearMap.dense_openHalfSpace`: the open half-space is dense in the closed one.
+* `ContinuousLinearMap.exists_isPreconnected_inter_openHalfSpace`: every point of the closed
+  half-space has arbitrarily small neighbourhoods whose traces on the open half-space are
   preconnected.
 -/
 
@@ -52,45 +53,44 @@ def openHalfSpace : TopologicalSpace.Opens {x : E | 0 ≤ f x} :=
   ⟨{x | 0 < f x}, isOpen_lt continuous_const (f.continuous.comp continuous_subtypeVal)⟩
 
 @[simp]
+theorem mem_openHalfSpace {x : {x : E | 0 ≤ f x}} : x ∈ f.openHalfSpace ↔ 0 < f x :=
+  Iff.rfl
+
 theorem coe_openHalfSpace :
-    (f.openHalfSpace : Set ↥{x : E | 0 ≤ f x}) = ({x | 0 < f x} : Set ↥{x : E | 0 ≤ f x}) :=
+    (f.openHalfSpace : Set ↥{x : E | 0 ≤ f x}) = (↑) ⁻¹' {x : E | 0 < f x} :=
   (rfl)
 
-/-- The points where a nonzero continuous linear functional `f` is positive are dense in the
-closed half-space `{x | 0 ≤ f x}`. -/
-theorem dense_setOf_pos_halfSpace (hf : f ≠ 0) : Dense {x : {x : E | 0 ≤ f x} | 0 < f x} := by
-  have hc : closure {x : E | 0 < f x} = {x : E | 0 ≤ f x} := by
-    have h₁ : {x : E | 0 < f x} = f ⁻¹' Ioi 0 := rfl
-    have h₂ : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := rfl
-    rw [h₁, h₂, ← (f.isOpenMap_of_ne_zero hf).preimage_closure_eq_closure_preimage f.continuous,
-      closure_Ioi]
-  rw [dense_iff_closure_eq, IsInducing.subtypeVal.closure_eq_preimage_closure_image,
-    eq_univ_iff_forall]
-  intro x
-  have hi : ((↑) : {x : E | 0 ≤ f x} → E) '' {x | 0 < f x} = {x : E | 0 < f x} := by
-    ext y
-    exact ⟨by rintro ⟨y, hy, rfl⟩; exact hy,
-      fun hy ↦ ⟨⟨y, mem_ofPred.mpr (mem_ofPred.mp hy).le⟩, hy, rfl⟩⟩
-  rw [mem_preimage, hi, hc]
-  exact x.property
+/-- The image of the open half-space in `E` is the set `{x | 0 < f x}`. -/
+theorem image_coe_openHalfSpace :
+    ((↑) : {x : E | 0 ≤ f x} → E) '' f.openHalfSpace = {x : E | 0 < f x} := by
+  rw [coe_openHalfSpace, Subtype.image_preimage_coe]
+  exact inter_eq_right.mpr fun _ h ↦ mem_ofPred.mpr (le_of_lt h)
+
+/-- The closure of the set where a nonzero continuous linear functional `f` is positive is the
+set where it is nonnegative. -/
+theorem closure_setOf_pos (hf : f ≠ 0) : closure {x : E | 0 < f x} = {x : E | 0 ≤ f x} := by
+  have h₁ : {x : E | 0 < f x} = f ⁻¹' Ioi 0 := rfl
+  have h₂ : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := rfl
+  rw [h₁, h₂, ← (f.isOpenMap_of_ne_zero hf).preimage_closure_eq_closure_preimage f.continuous,
+    closure_Ioi]
+
+/-- For a nonzero continuous linear functional `f`, the open half-space `{x | 0 < f x}` is dense
+in the closed half-space `{x | 0 ≤ f x}`. -/
+theorem dense_openHalfSpace (hf : f ≠ 0) : Dense (f.openHalfSpace : Set {x : E | 0 ≤ f x}) := by
+  rw [Subtype.dense_iff, image_coe_openHalfSpace, closure_setOf_pos f hf]
 
 /-- Every point of the closed half-space `{x | 0 ≤ f x}` has arbitrarily small neighbourhoods
-whose parts where `f` is positive are preconnected: the traces of open balls, whose parts where
-`f` is positive are convex. -/
-theorem exists_isPreconnected_inter_setOf_pos_halfSpace (x : {x : E | 0 ≤ f x})
+whose traces on the open half-space are preconnected: the traces of open balls, which are
+convex. -/
+theorem exists_isPreconnected_inter_openHalfSpace (x : {x : E | 0 ≤ f x})
     (s : Set {x : E | 0 ≤ f x}) (hs : s ∈ 𝓝 x) :
-    ∃ V ∈ 𝓝 x, V ⊆ s ∧ IsPreconnected (V ∩ {y | 0 < f y}) := by
+    ∃ V ∈ 𝓝 x, V ⊆ s ∧ IsPreconnected (V ∩ f.openHalfSpace) := by
   obtain ⟨r, hr, hrs⟩ := Metric.mem_nhds_iff.mp hs
   refine ⟨Metric.ball x r, Metric.ball_mem_nhds x hr, hrs, ?_⟩
-  rw [← IsInducing.subtypeVal.isPreconnected_image]
-  have hi : ((↑) : {x : E | 0 ≤ f x} → E) '' (Metric.ball x r ∩ {y | 0 < f y}) =
-      Metric.ball (x : E) r ∩ {y | 0 < f y} := by
-    ext y
-    refine ⟨?_, fun hy ↦ ⟨⟨y, mem_ofPred.mpr (mem_ofPred.mp hy.2).le⟩, hy, rfl⟩⟩
-    rintro ⟨y, hy, rfl⟩
-    exact hy
-  rw [hi]
-  exact ((convex_ball _ _).inter (convex_halfSpace_gt f.isLinear 0)).isPreconnected
+  rw [← IsInducing.subtypeVal.isPreconnected_image, image_inter Subtype.val_injective,
+    Subtype.image_ball, image_coe_openHalfSpace]
+  exact (((convex_ball _ _).inter (convex_halfSpace_ge f.isLinear 0)).inter
+    (convex_halfSpace_gt f.isLinear 0)).isPreconnected
 
 end ContinuousLinearMap
 
