@@ -62,24 +62,27 @@ namespace SemiSSet
 
 /-! ### The faces of a simplex used by flow modules -/
 
-/-- The order embedding `Fin (n - k + 1) ↪o Fin (n + 1)` onto `{k, …, n}`, `i ↦ k + i`. -/
+/-- The order embedding `Fin (n - k + 1) ↪o Fin (n + 1)` onto `{k, …, n}`, `i ↦ k + i`: Mathlib's
+`Fin.natAddOrderEmb k` followed by the identification `Fin (k + (n - k + 1)) ≃ Fin (n + 1)`. -/
 def backEmb (n k : ℕ) (hk : k ≤ n) : Fin (n - k + 1) ↪o Fin (n + 1) :=
-  OrderEmbedding.ofStrictMono (fun i ↦ ⟨k + i, by omega⟩) fun i j h ↦ by
-    simp only [Fin.lt_def] at h ⊢; omega
+  (Fin.natAddOrderEmb k).trans (Fin.castOrderIso (by omega)).toOrderEmbedding
 
 @[simp]
 lemma coe_backEmb (n k : ℕ) (hk : k ≤ n) (i : Fin (n - k + 1)) :
-    (backEmb n k hk i : ℕ) = k + i := (rfl)
+    (backEmb n k hk i : ℕ) = k + i := by
+  simp [backEmb]
 
 /-- The order embedding `Fin (n - 1 + 1) ↪o Fin (n + 1)` onto `{0, …, n} \ {k}`, for
-`0 < k < n`. -/
+`0 < k < n`: Mathlib's `Fin.succAboveOrderEmb k` after the identification
+`Fin (n - 1 + 1) ≃ Fin n`. -/
 def omitEmb (n k : ℕ) (h₀ : 0 < k) (h₁ : k < n) : Fin (n - 1 + 1) ↪o Fin (n + 1) :=
-  OrderEmbedding.ofStrictMono
-    (fun i ↦ ⟨if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1, by split_ifs <;> omega⟩)
-    fun i j h ↦ by simp only [Fin.lt_def] at h ⊢; split_ifs <;> omega
+  (Fin.castOrderIso (by omega)).toOrderEmbedding.trans (Fin.succAboveOrderEmb ⟨k, by omega⟩)
 
 lemma coe_omitEmb (n k : ℕ) (h₀ : 0 < k) (h₁ : k < n) (i : Fin (n - 1 + 1)) :
-    (omitEmb n k h₀ h₁ i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := (rfl)
+    (omitEmb n k h₀ h₁ i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
+  simp only [omitEmb, RelEmbedding.coe_trans, Function.comp_apply, Fin.succAboveOrderEmb_apply,
+    Fin.succAbove, Fin.lt_def]
+  split_ifs <;> simp_all
 
 lemma coe_omitEmb_of_lt {n k : ℕ} (h₀ : 0 < k) (h₁ : k < n) {i : Fin (n - 1 + 1)}
     (hi : (i : ℕ) < k) : (omitEmb n k h₀ h₁ i : ℕ) = i := by simp [coe_omitEmb, hi]
