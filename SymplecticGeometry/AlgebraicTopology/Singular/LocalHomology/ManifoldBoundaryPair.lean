@@ -58,6 +58,9 @@ of `y` (`TopPair.ofSubsetComplSingletonIso`).
   `TauCeti.IsManifoldBoundaryPair.isZero_singularHomology_ofInclusion_of_notMem`,
   `TauCeti.IsManifoldBoundaryPair.nonempty_singularHomology_ofInclusion_iso_of_notMem`: the same
   for the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`.
+* `TauCeti.IsManifoldBoundaryPair.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`:
+  when the whole space `X` is a manifold with boundary `B`, the relative chains of
+  `(X, X ∖ {x})` are acyclic at a point `x ∈ B`.
 
 ## References
 
@@ -91,18 +94,12 @@ theorem isZero_localHomology_of_mem (h : IsManifoldBoundaryPair Y B n) {y : Y}
     ⟨m, -, e, hy, heB⟩ | ⟨m, -, e, hy, heB⟩
   · exact (heB y hy hyB).elim
   -- Read the boundary chart in the half-space of the first coordinate, in the universe of `X`.
-  let ψ : EuclideanHalfSpace (m + 1) ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin (m + 1))) |
-      0 ≤ SymplecticGeometry.euclideanHalfSpaceFunctional (m + 1) x} :=
-    Homeomorph.ulift.symm.subtype fun x ↦ by simp
-  let e' := e.transHomeomorph ψ
+  let e' := e.transHomeomorph (SymplecticGeometry.euclideanHalfSpaceHomeomorph.{w} (m + 1))
   have hy' : y ∈ e'.source := hy
   refine (isZero_localHomology_halfSpace_singleton R
     (SymplecticGeometry.euclideanHalfSpaceFunctional_ne_zero (m + 1)) ?_ k).of_iso
     (singularHomologyComplSingletonIsoOfChart R e' hy' k)
-  rw [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
-    Homeomorph.subtype_apply_coe, SymplecticGeometry.euclideanHalfSpaceFunctional_apply,
-    Homeomorph.coe_ulift_symm]
-  exact (heB y hy).1 hyB
+  simpa [e'] using (heB y hy).1 hyB
 
 /-- **The local homology of a manifold with boundary off the boundary vanishes outside the
 dimension.** If `(Y, B)` is an `n`-dimensional topological manifold with boundary and
@@ -162,6 +159,19 @@ theorem nonempty_singularHomology_ofInclusion_iso_of_notMem (h : IsManifoldBound
       (inter_subset_left : Y ∩ {y}ᶜ ⊆ Y)).singularHomology R k ≅ R) :=
   let ⟨i⟩ := h.nonempty_localHomology_iso_of_notMem R (y := ⟨y, hy⟩) hyB hk
   ⟨(TopPair.singularHomologyMapIso R (TopPair.ofSubsetComplSingletonIso hy) k).symm ≪≫ i⟩
+
+/-! ### A manifold with boundary filling its space -/
+
+/-- **The relative chains of a manifold with boundary at a boundary point are acyclic.** If the
+whole space `X` is a topological manifold with boundary `B` and `x ∈ B`, then the relative
+singular chains of `(X, X ∖ {x})` have zero homology in every degree. -/
+theorem acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem
+    (h : IsManifoldBoundaryPair (univ : Set X) B n) {x : X} (hxB : x ∈ B) :
+    ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R).Acyclic := fun k ↦ by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  exact (h.isZero_singularHomology_ofInclusion_of_mem R hxB k).of_iso
+    (TopPair.singularHomologyMapIso R
+      (TopPair.ofInclusionIsoOfSubset _ mem_univ fun _ ↦ by simp) k).symm
 
 end IsManifoldBoundaryPair
 
