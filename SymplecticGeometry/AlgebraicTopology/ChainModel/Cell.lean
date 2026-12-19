@@ -136,10 +136,28 @@ theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) :=
 theorem isStratification : TauCeti.IsStratification X.stratum :=
   TauCeti.isStratification_iff.mpr X.isClosed_preimage_Iic
 
-/-- Every face of the triangulating complex lies in the subcomplex of the greatest stratum. -/
+/-- The barycentric coordinates of every point of a cell are supported on a face of the
+subcomplex of the greatest stratum. -/
 theorem support_mem_subcomplex_top (x : X) :
     (X.triangulation.e.symm x).val.support ∈ X.subcomplex ⊤ :=
   (X.stratum_le_iff x ⊤).mp le_top
+
+/-- The subcomplexes of the strata of a cell are monotone in the stratum. -/
+theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t := by
+  intro σ hσ
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq (X.subcomplex_le s hσ)
+  have hs := (X.stratum_le_iff (X.triangulation.e y) s).mpr
+    (by rwa [Homeomorph.symm_apply_apply, hy])
+  have ht := (X.stratum_le_iff (X.triangulation.e y) t).mp (hs.trans hst)
+  rwa [Homeomorph.symm_apply_apply, hy] at ht
+
+/-- The subcomplex of the greatest stratum of a cell is the whole triangulating complex. -/
+theorem subcomplex_top :
+    X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine le_antisymm (X.subcomplex_le ⊤) fun σ hσ => ?_
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
+  have h := X.support_mem_subcomplex_top (X.triangulation.e y)
+  rwa [Homeomorph.symm_apply_apply, hy] at h
 
 /-- Every closed stratum of a cell is nonempty. -/
 theorem nonempty_preimage_Iic (s : X.Idx) : (X.stratum ⁻¹' Iic s).Nonempty := by
@@ -165,7 +183,7 @@ structure Iso (X Y : PLCell.{u}) where
   /-- The order isomorphism of the index posets. -/
   idxIso : X.Idx ≃o Y.Idx
   /-- The homeomorphism maps strata to strata. -/
-  stratum_apply : ∀ x, Y.stratum (toPLHomeomorph x) = idxIso (X.stratum x)
+  stratum_apply' : ∀ x, Y.stratum (toPLHomeomorph x) = idxIso (X.stratum x)
 
 namespace Iso
 
@@ -211,36 +229,33 @@ theorem toPLHomeomorph_injective :
 
 /-- An isomorphism of cells maps strata to strata. -/
 @[simp]
-theorem stratum_map (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
-  f.stratum_apply x
+theorem stratum_apply (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
+  f.stratum_apply' x
 
 /-- An isomorphism of cells is piecewise linear. -/
 theorem isPLMap (f : Iso X Y) : X.triangulation.IsPLMap Y.triangulation f :=
   f.toPLHomeomorph.isPLMap
 
 /-- The identity of a cell. -/
-@[expose]
 protected def refl (X : PLCell.{u}) : Iso X X where
   toPLHomeomorph := OrderedTriangulation.PLHomeomorph.refl X.triangulation
   idxIso := OrderIso.refl X.Idx
-  stratum_apply x := by simp
+  stratum_apply' x := by simp
 
 /-- The inverse of an isomorphism of cells. -/
-@[expose]
 protected def symm (f : Iso X Y) : Iso Y X where
   toPLHomeomorph := f.toPLHomeomorph.symm
   idxIso := f.idxIso.symm
-  stratum_apply y := by
-    rw [OrderIso.eq_symm_apply, ← f.stratum_apply]
+  stratum_apply' y := by
+    rw [OrderIso.eq_symm_apply, ← f.stratum_apply']
     exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y)
 
 /-- The composite of two isomorphisms of cells. -/
-@[expose]
 protected def trans (f : Iso X Y) (g : Iso Y Z) : Iso X Z where
   toPLHomeomorph := f.toPLHomeomorph.trans g.toPLHomeomorph
   idxIso := f.idxIso.trans g.idxIso
-  stratum_apply x := by
-    rw [OrderedTriangulation.PLHomeomorph.trans_apply, g.stratum_apply, f.stratum_apply,
+  stratum_apply' x := by
+    rw [OrderedTriangulation.PLHomeomorph.trans_apply, g.stratum_apply', f.stratum_apply',
       OrderIso.trans_apply]
 
 @[simp]
@@ -342,6 +357,7 @@ end Iso
 open AbstractSimplicialComplex in
 /-- The **model circle**: `AddCircle 1`, triangulated by the boundary of the standard
 `2`-simplex (`OrderedTriangulation.addCircle`), with a single stratum of dimension `1`. -/
+@[expose]
 def circle : PLCell.{0} where
   carrier := AddCircle (1 : ℝ)
   triangulation := OrderedTriangulation.addCircle
@@ -360,10 +376,6 @@ def circle : PLCell.{0} where
         1 = ⊥ :=
       pseudomanifoldBoundary_standardSuccSimplexBoundary_one
     simp [h, PreAbstractSimplicialComplex.notMem_bot]
-
-/-- The underlying space of the model circle is `AddCircle 1`. -/
-theorem circle_carrier : circle.carrier = AddCircle (1 : ℝ) :=
-  (rfl)
 
 end PLCell
 
