@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.VerticalLinearization
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 
 /-!
 # Splittings of the vertical linearization and the node subspace of Sobolev sections
@@ -86,6 +87,29 @@ This is the domain of the Sobolev realization of the linearization of the thicke
 Cauchy–Riemann operator at a stable map: a Sobolev order `k ≥ 1` is written `k + 1` here, and
 Pardon's `W^{1,p}`, `p > 2`, is `k = 0`.
 
+## The Sobolev realization of a splitting
+
+For a splitting `S`, this file defines
+
+* `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevK S A p k i`: the map `K i`, with
+  its smooth `(0,1)`-forms read as Sobolev `(0,1)`-forms of order `k` through Tau Ceti's
+  `TauCeti.SobolevSection.ofContMDiffSection` (`TauCeti.smoothZeroOneSectionsToSobolev` is the
+  case `k = 0`); it is continuous since its domain is finite-dimensional;
+* `SymplecticGeometry.StableMap.LinearizationSplitting.pointEvalL`: the values of a family of
+  Sobolev sections at the points of `S`, with the parameter direction;
+* `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL S A p k hkp`: the continuous linear
+  map from `sobolevDomain` to the Sobolev `(0,1)`-forms of order `k` on the components that sends
+  `(w, ė)` to `D i (w i) + K i ((w x)_{x ∈ point}, ė)` on `C i`, with `D i` acting through Tau
+  Ceti's `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`
+  (`SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_apply`).
+
+`SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_ofContMDiffSection`: on the Sobolev
+sections of `C^{k+1}` sections that read as the variation of a smooth family respecting the nodes,
+and on the parameter direction of that family, `sobolevL` gives the Sobolev forms of the vertical
+linearization along the family. Its proof uses
+`TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`: the realization of
+`D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections.
+
 ### Implementation notes
 
 The two points of a node may lie on different components, and then the values there lie in
@@ -101,7 +125,7 @@ one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], proof of Lemma 9.2.9.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
-  Section 3.1 and Appendix B.
+  Section 3.1 and Appendices B and C.
 -/
 
 public section
@@ -304,6 +328,161 @@ theorem K_mem_smoothZeroOneSections (S : LinearizationSplitting G d η u₀ e₀
   mem_smoothZeroOneSections_iff.2 (S.isZeroOneForm i p)
 
 end LinearizationSplitting
+
+section Sobolev
+
+open MeasureTheory
+
+variable [∀ i, T2Space (C i)] [FiniteDimensional ℝ E] {d : NodalGluing.FlagPairData ι Flag C}
+  {η : Perturbation C E J} {e₀ : E} {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩}
+  (A : ∀ i, FiniteBundleAtlas ℂ (C i) G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber)
+  (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ)
+
+variable {G}
+
+omit [∀ i, T2Space (C i)] [FiniteDimensional ℝ E] in
+variable {A p k} in
+/-- The Sobolev sections of `C^{k+1}` sections `ξ i` that read as the variation of a family whose
+maps take equal values at the two points of each node, with any parameter direction, lie in the
+node subspace. -/
+theorem ofContMDiffSection_mem_sobolevDomain (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
+    {u : ℝ → (Σ i, C i) → M}
+    (hn : ∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f))
+    {ξ : ∀ i, Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
+      (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯}
+    (hξ : ∀ i y, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (ξ i y) =
+      variation I u ⟨i, y⟩) (ė : E) :
+    ((fun i ↦ SobolevSection.ofContMDiffSection (A i) volume p (k + 1) (ξ i)), ė) ∈
+      sobolevDomain E A p k d hkp := by
+  refine mem_sobolevDomain_iff.2 fun f ↦ ?_
+  simp only [sobolevEvalL_apply, SobolevSection.toSection_ofContMDiffSection,
+    SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, hξ]
+  exact variation_fstPoint_eq hn f
+
+namespace LinearizationSplitting
+
+/-- The part of finite rank `K i` of a splitting, with its smooth `(0,1)`-forms read as Sobolev
+`(0,1)`-forms of order `k` on `C i`. It is continuous since its domain is finite-dimensional. -/
+def sobolevK (S : LinearizationSplitting G d η u₀ e₀ hu₀) (i : ι) :
+    ((∀ x : S.point, TangentSpace I (u₀ x)) × E) →L[ℝ] zeroOneSobolevSections (A i) volume p k :=
+  LinearMap.toContinuousLinearMap <|
+    ((SobolevSection.ofContMDiffSection (A i).tangentHom volume p k).comp
+      ((ContMDiffSection.ofLE (by simp)).comp (S.K i))).codRestrict _ fun x ↦
+        ofContMDiffSection_mem_zeroOneSobolevSections fun y ↦ by
+          simpa only [LinearMap.comp_apply, ContMDiffSection.coe_ofLE] using S.isZeroOneForm i x y
+
+omit [∀ i, T2Space (C i)] in
+/-- `sobolevK` is the Sobolev form of order `k` of the smooth form `K i x`. -/
+theorem coe_sobolevK (S : LinearizationSplitting G d η u₀ e₀ hu₀) (i : ι)
+    (x : (∀ x : S.point, TangentSpace I (u₀ x)) × E) :
+    (S.sobolevK A p k i x : SobolevSection (A i).tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+        (ContMDiffSection.ofLE (by simp) (S.K i x)) :=
+  (rfl)
+
+/-- The values at the points of `S` of a family of Sobolev sections of order `k + 1`, one on each
+component, read in the tangent spaces of `M` (`SymplecticGeometry.StableMap.sobolevEvalL`), together
+with the parameter direction: the argument of the parts `K i` in the Sobolev realization. -/
+def pointEvalL (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    ((∀ i, SobolevSection (A i) volume p (k + 1)) × E) →L[ℝ]
+      (∀ x : S.point, TangentSpace I (u₀ x)) × E :=
+  ((ContinuousLinearMap.pi fun x : S.point ↦ sobolevEvalL A p k hkp (x : Σ i, C i)) ∘L
+    ContinuousLinearMap.fst ℝ _ E).prod (ContinuousLinearMap.snd ℝ _ E)
+
+omit [∀ i, T2Space (C i)] [FiniteDimensional ℝ E] in
+/-- The values at the points of `S`, and the parameter direction. -/
+@[simp]
+theorem pointEvalL_apply (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E) :
+    S.pointEvalL A p k hkp x =
+      (fun z : S.point ↦ (sobolevEvalL A p k hkp (z : Σ i, C i) x.1 : TangentSpace I (u₀ z)),
+        x.2) :=
+  (rfl)
+
+/-- The Sobolev realization of the vertical linearization given by a splitting `S`: the continuous
+linear map from the node subspace of Sobolev sections of order `k + 1` to the Sobolev
+`(0,1)`-forms of order `k` on the components, that sends `(w, ė)` to
+`D i (w i) + K i ((w x)_{x ∈ point}, ė)` on `C i`. Here `D i` acts through its realization
+`TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`, the values of `w` at the points are those of
+its continuous representatives (`pointEvalL`), and the smooth forms of `K i` are read as Sobolev
+forms (`sobolevK`). -/
+def sobolevL (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    sobolevDomain E A p k d hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k :=
+  -- Given directly: the search for the group structure of the Sobolev `(0,1)`-forms of the
+  -- pulled back bundles runs out of time.
+  letI (i : ι) : NormedAddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
+    Submodule.normedAddCommGroup _
+  (ContinuousLinearMap.pi fun i ↦
+    ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i) (S.contMDiffCovariantDerivativeOn i)
+        volume p k ∘L
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun i ↦ SobolevSection (A i) volume p (k + 1)) i ∘L
+          ContinuousLinearMap.fst ℝ _ E) :
+        ((∀ i, SobolevSection (A i) volume p (k + 1)) × E) →L[ℝ]
+          zeroOneSobolevSections (A i) volume p k) +
+      S.sobolevK A p k i ∘L S.pointEvalL A p k hkp) ∘L
+    (sobolevDomain E A p k d hkp).subtypeL
+
+/-- On `C i`, the Sobolev realization sends `(w, ė)` to the realization of `D i` at `w i` plus
+`K i` of the values of `w` at the points and of `ė`, read as a Sobolev form. -/
+theorem sobolevL_apply (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (x : sobolevDomain E A p k d hkp) (i : ι) :
+    S.sobolevL A p k hkp x i =
+      (S.isRealCauchyRiemannOperator i).sobolevSuccL (A i) (S.contMDiffCovariantDerivativeOn i)
+          volume p k ((x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E).1 i) +
+        S.sobolevK A p k i (fun z : S.point ↦ (sobolevEvalL A p k hkp (z : Σ i, C i)
+          (x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E).1 : TangentSpace I (u₀ z)),
+          (x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E).2) :=
+  (rfl)
+
+/-- **Agreement with the linearization on smooth sections.** Let `t ↦ (u t, e t)` be a smooth
+family through `(u₀, e₀)` whose maps take equal values at the two points of each node, so that its
+first-order data are a realized pair (`SymplecticGeometry.StableMap.IsRealizedAt`), and let the
+`C^{k+1}` sections `ξ i` of `f_i^*(TM, J)` read as its variation along each component. If the
+`Cᵏ` one-forms `σ i` read as the vertical linearization along the family, then the Sobolev
+realization sends the pair of the Sobolev sections of the `ξ i` and `∂_t e t` at `t = 0` to the
+Sobolev forms of the `σ i`. -/
+theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) {u : ℝ → (Σ i, C i) → M} {e : ℝ → E}
+    (hu0 : u 0 = u₀) (he0 : e 0 = e₀) (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e)
+    (hn : ∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f))
+    {ξ : ∀ i, Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
+      (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯}
+    (hξ : ∀ i y, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (ξ i y) =
+      variation I u ⟨i, y⟩)
+    {σ : ∀ i, Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯}
+    (hσ : ∀ i y v, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) =
+      linearization η u e ⟨i, y⟩ v) (i : ι) :
+    (S.sobolevL A p k hkp
+        ⟨_, ofContMDiffSection_mem_sobolevDomain (A := A) hkp hn hξ (deriv e 0)⟩ i :
+        SobolevSection (A i).tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection (A i).tangentHom volume p k (σ i) := by
+  have hval : (fun z : S.point ↦ sobolevEvalL A p k hkp (z : Σ i, C i)
+      (fun i ↦ SobolevSection.ofContMDiffSection (A i) volume p (k + 1) (ξ i))) =
+      fun z : S.point ↦ (variation I u (z : Σ i, C i) : E') := by
+    funext z
+    rw [sobolevEvalL_apply, SobolevSection.toSection_ofContMDiffSection,
+      SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, hξ]
+  set κ : Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
+    ContMDiffSection.ofLE (by simp) (S.K i (fun z ↦ variation I u z, deriv e 0)) with hκ
+  have hD : ∀ y, S.D i (ξ i) y = (σ i - κ) y := fun y ↦ ContinuousLinearMap.ext fun v ↦
+    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y |>.injective <| by
+      have h := S.linearization_eq u e hu0 he0 hu he hn i (ξ i) (hξ i) y v
+      rw [map_add, ← hσ] at h
+      simp only [ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, map_sub, h,
+        hκ, ContMDiffSection.coe_ofLE, add_sub_cancel_right]
+  have hsum : σ i - κ + κ = σ i := ContMDiffSection.ext fun y ↦ by
+    rw [ContMDiffSection.coe_add, ContMDiffSection.coe_sub, Pi.add_apply, Pi.sub_apply,
+      sub_add_cancel]
+  rw [sobolevL_apply, Submodule.coe_add, coe_sobolevK, hval,
+    IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
+    ← hκ, ← map_add, hsum]
+
+end LinearizationSplitting
+
+end Sobolev
 
 end StableMap
 
