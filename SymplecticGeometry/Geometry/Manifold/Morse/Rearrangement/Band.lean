@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Closure
 public import TauCeti.Geometry.Manifold.RegularValue
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import TauCeti.Data.Set.Card
@@ -23,7 +24,8 @@ no trajectory runs from a point of `P` to a point of `Q`, nor from a point of `Q
 `P`. For a set `S` of points, `hX.bandTrajectorySet a b S` is the set of points of the closed band
 `f⁻¹[a, b]` that lie on the unstable or the stable set of a point of `S`; we write it `K S`.
 
-This file proves the compactness and separation step of Milnor's rearrangement of critical levels:
+This file proves the compactness and separation step of Milnor's rearrangement of critical levels,
+and builds from it the function `μ` of that construction, constant along the trajectories. First,
 the sets `K P` and `K Q` of the trajectories of `P` and of `Q` through the band are closed, hence
 compact, and disjoint. Their traces on any level, in particular on the levels `a` and `b`, are
 therefore disjoint compact sets.
@@ -47,6 +49,15 @@ so `z ∈ S`, and the level point of `z` lies in `D ∩ K P`. The induction on t
 points below follows the proof of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.reflTransGen_of_mem_closure_stableSet`.
 
+Together, these steps give a function `μ` with values in `[0, 1]`, smooth on an open set `U`
+containing the band and with derivative zero along `X` on `U`, that vanishes near `K P` and is
+equal to `1` near `K Q`. Take a smooth Urysohn function `φ` on `M` (Mathlib's
+`exists_contMDiffMap_zero_one_nhds_of_isClosed`) that is `0` near the trace of `K P` on the level
+`a` and `1` near that of `K Q`, and set `μ = φ ∘ hX.levelPoint a` on the open set of orbits that
+meet the level. A point of the band whose orbit misses the level lies on the stable set of a point
+of `P` or of `Q`; near such points, the previous step shows that `φ ∘ hX.levelPoint a` is already
+`0` (respectively `1`), so `μ` is set to that constant there.
+
 ## Main definitions
 
 * `TauCeti.IsAdaptedPseudoGradient.bandTrajectorySet`: the points of the band `f⁻¹[a, b]` on the
@@ -67,6 +78,15 @@ points below follows the proof of Tau Ceti's
 * `TauCeti.IsAdaptedPseudoGradient.disjoint_closure_inter_preimage_levelPoint_stableSet`: the orbits
   through a closed subset of the level `a` disjoint from `K P` do not accumulate on the stable set
   of a point of `P`.
+* `exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq` and
+  `preimage_Icc_subset_union_bandTrajectorySet`, both in `TauCeti.IsAdaptedPseudoGradient`: a
+  point of the band whose orbit misses the level `a` lies on the stable set of a point of `P ∪ Q`,
+  so the band is covered by those orbits that meet the level, `K P` and `K Q`.
+* `TauCeti.IsAdaptedPseudoGradient.disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint`:
+  the same orbits do not accumulate on any point of `K P`.
+* `TauCeti.IsAdaptedPseudoGradient.exists_contMDiffOn_mvfderiv_eq_zero_separating`: a function with
+  values in `[0, 1]`, smooth with derivative zero along `X` on an open set containing the band,
+  equal to `0` near `K P` and to `1` near `K Q`.
 
 ## References
 
@@ -226,7 +246,7 @@ theorem isCompact_bandTrajectorySet_inter_preimage_singleton (hf : IsMorse 𝓘(
     (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) (c : ℝ) :
     IsCompact (hX.bandTrajectorySet a b P ∩ f ⁻¹' {c}) :=
   ((isClosed_bandTrajectorySet hf ha hb hcrit hP hPQ hQP).inter
-    (isClosed_singleton.preimage hX.mdifferentiable.continuous)).isCompact
+    (isClosed_singleton.preimage hf.contMDiff.continuous)).isCompact
 
 /-- **The trajectories of `P` and of `Q` through the band are disjoint.** If `P` consists of
 critical points and no trajectory runs between a point of `P` and a point of `Q`, in either
@@ -306,6 +326,173 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
     have hlt := Set.ncard_sep_lt_lt_ncard_sep_lt (mem_criticalPoints_iff_mfderiv_eq_zero.2 hr)
       (hzI.1.trans hzI.2) (hf.finite_criticalPoints.subset (sep_subset _ _))
     exact disjoint_left.1 (ih _ (hn ▸ hlt) hrP rfl) hz.1 hzr
+
+/-- **Points of a band whose orbits miss the lower level lie on the stable set of `P` or of `Q`.**
+Let `a` and `b` be regular values of `f`, and let `P ∪ Q` contain the critical points of `f` in
+`f⁻¹(a, b)`. A point `x` of `f⁻¹[a, b]` whose orbit never meets the level `{f = a}` lies on the
+stable set of a point of `P ∪ Q`. -/
+theorem exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q) (hx : x ∈ f ⁻¹' Icc a b)
+    (hxO : x ∉ {x | ∃ t, f (hX.flow t x) = a}) : ∃ r ∈ P ∪ Q, x ∈ hX.flow.stableSet r := by
+  obtain ⟨r, hr, hrab, hxr⟩ :=
+    hX.exists_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hx hxO
+  exact ⟨r, hcrit ⟨hr, hrab⟩, hxr⟩
+
+/-- **The band is covered by the orbits through the lower level and the trajectories of `P` and
+`Q`.** Let `a` and `b` be regular values of `f`, and let `P ∪ Q` contain the critical points of
+`f` in `f⁻¹(a, b)`. Every point of `f⁻¹[a, b]` either has an orbit that meets the level `{f = a}`,
+or lies in `K P` or in `K Q`. -/
+theorem preimage_Icc_subset_union_bandTrajectorySet (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a)
+    (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q) :
+    f ⁻¹' Icc a b ⊆ {x | ∃ t, f (hX.flow t x) = a} ∪
+      (hX.bandTrajectorySet a b P ∪ hX.bandTrajectorySet a b Q) := by
+  intro x hx
+  by_cases hxO : x ∈ {x | ∃ t, f (hX.flow t x) = a}
+  · exact .inl hxO
+  obtain ⟨r, hrP | hrQ, hxr⟩ :=
+    exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hcrit hx hxO
+  · exact .inr (.inl (mem_bandTrajectorySet_iff.2 ⟨hx, r, hrP, .inr hxr⟩))
+  · exact .inr (.inr (mem_bandTrajectorySet_iff.2 ⟨hx, r, hrQ, .inr hxr⟩))
+
+/-- **The trajectories of `P` stay away from the orbits through a closed part of the lower level
+away from them.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.disjoint_closure_inter_preimage_levelPoint_stableSet`, with `b` a
+regular value too, let `D` be a closed set disjoint from `K P`, and `S` the set of points whose
+orbits meet the level `{f = a}` at a point of `D`. Then `K P` is disjoint from the closure of
+`S`. -/
+theorem disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint (hf : IsMorse 𝓘(ℝ, E) f)
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q)
+    (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
+    {D : Set M} (hD : IsClosed D) (hDK : Disjoint D (hX.bandTrajectorySet a b P)) :
+    Disjoint (hX.bandTrajectorySet a b P)
+      (closure ({x | ∃ t, f (hX.flow t x) = a} ∩ hX.levelPoint a ⁻¹' D)) := by
+  refine disjoint_left.2 fun x hxK hxS ↦ ?_
+  have hst (r : M) (hr : r ∈ P) (hxr : x ∈ hX.flow.stableSet r) : False :=
+    disjoint_left.1 (disjoint_closure_inter_preimage_levelPoint_stableSet hf ha hcrit hP hPQ hD
+      hDK hr) hxS hxr
+  obtain ⟨hxab, p, hp, hxp | hxp⟩ := mem_bandTrajectorySet_iff.1 hxK
+  · by_cases hxO : ∃ t, f (hX.flow t x) = a
+    · -- The level point of `x` lies on `W^u(p)` and on the level `a`, so in `K P`, not in `D`.
+      have hxS' := (hX.closure_inter_preimage_levelPoint_inter ha hD).subset ⟨hxS, hxO⟩
+      refine disjoint_left.1 hDK hxS'.2 (mem_bandTrajectorySet_iff.2 ⟨?_, p, hp, .inl
+        ((hX.levelPoint_mem_unstableSet_iff a).2 hxp)⟩)
+      rw [hX.apply_levelPoint hxO]
+      exact ⟨le_rfl, hxab.1.trans hxab.2⟩
+    · -- Otherwise the orbit of `x` ends at a critical point `r` of the band, which lies in `P`.
+      obtain ⟨r, hr, hxr⟩ :=
+        exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hcrit hxab hxO
+      refine hst r (hr.resolve_right fun hrQ ↦ ?_) hxr
+      exact disjoint_left.1 (hPQ p hp r hrQ) hxp hxr
+  · exact hst p hp hxp
+
+/-- **A function constant along the trajectories that separates those of `P` from those of `Q`.**
+Let `f` be a Morse function with an adapted pseudo-gradient `X`, let `a` and `b` be regular values
+of `f`, and split the critical points of `f` in `f⁻¹(a, b)` into two sets `P` and `Q` such that no
+trajectory runs between a point of `P` and a point of `Q`, in either direction. Then there are an
+open set `U` containing the band `f⁻¹[a, b]` and a function `μ : M → ℝ` with values in `[0, 1]`,
+smooth on `U`, with derivative zero along `X` at every point of `U`, that vanishes on a
+neighbourhood of `K P` and is equal to `1` on a neighbourhood of `K Q`.
+
+The construction is that of the function `μ` in Milnor (§4), where the setting is a cobordism with
+one critical point in each of `P` and `Q` rather than a band of a closed manifold: a smooth
+Urysohn function on the level `{f = a}`, carried along the orbits by the level point, and set to
+`0` or `1` near the orbits that do not reach that level. -/
+theorem exists_contMDiffOn_mvfderiv_eq_zero_separating (hf : IsMorse 𝓘(ℝ, E) f)
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q)
+    (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hQ : Q ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
+    (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) :
+    ∃ U : Set M, IsOpen U ∧ f ⁻¹' Icc a b ⊆ U ∧ ∃ μ : M → ℝ,
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ μ U ∧ (∀ x, μ x ∈ Icc 0 1) ∧
+      (∀ x ∈ U, mvfderiv 𝓘(ℝ, E) μ x (X x) = 0) ∧
+      (∀ᶠ x in 𝓝ˢ (hX.bandTrajectorySet a b P), μ x = 0) ∧
+      (∀ᶠ x in 𝓝ˢ (hX.bandTrajectorySet a b Q), μ x = 1) := by
+  classical
+  set O := {x | ∃ t, f (hX.flow t x) = a}
+  set L := f ⁻¹' {a}
+  have hO : IsOpen O := hX.isOpen_setOf_exists_apply_flow_eq ha
+  have hL : IsClosed L := isClosed_singleton.preimage hX.mdifferentiable.continuous
+  -- The data of the roles of `P` and `Q` swapped.
+  have hcrit' : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ Q ∪ P := union_comm P Q ▸ hcrit
+  have hQP' : ∀ q ∈ Q, ∀ p ∈ P, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p) :=
+    fun q hq p hp ↦ hQP p hp q hq
+  have hPQ' : ∀ q ∈ Q, ∀ p ∈ P, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q) :=
+    fun q hq p hp ↦ hPQ p hp q hq
+  have hKP := isClosed_bandTrajectorySet hf ha hb hcrit hP hPQ hQP
+  have hKQ := isClosed_bandTrajectorySet hf ha hb hcrit' hQ hQP' hPQ'
+  have hKPQ : Disjoint (hX.bandTrajectorySet a b P) (hX.bandTrajectorySet a b Q) :=
+    disjoint_bandTrajectorySet (hP.trans inter_subset_left) hPQ hQP
+  -- Disjoint open neighbourhoods `NP`, `NQ` of `K P`, `K Q`.
+  obtain ⟨NP, NQ, hNP, hNQ, hKNP, hKNQ, hN⟩ :=
+    SeparatedNhds.of_isCompact_isCompact hKP.isCompact hKQ.isCompact hKPQ
+  -- A smooth Urysohn function, `0` on an open neighbourhood `VP` of the trace of `K P` on the
+  -- level `a`, and `1` on an open neighbourhood `VQ` of that of `K Q`.
+  obtain ⟨φ, hφP, hφQ, hφ⟩ := exists_contMDiffMap_zero_one_nhds_of_isClosed 𝓘(ℝ, E) (n := ⊤)
+    (hKP.inter hL) (hKQ.inter hL) (hKPQ.mono inter_subset_left inter_subset_left)
+  obtain ⟨VP, hVP, hKVP, hφVP⟩ := eventually_nhdsSet_iff_exists.1 hφP
+  obtain ⟨VQ, hVQ, hKVQ, hφVQ⟩ := eventually_nhdsSet_iff_exists.1 hφQ
+  set SP := O ∩ hX.levelPoint a ⁻¹' (L \ VP)
+  set SQ := O ∩ hX.levelPoint a ⁻¹' (L \ VQ)
+  have hSP : Disjoint (hX.bandTrajectorySet a b P) (closure SP) :=
+    disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint hf ha hb hcrit hP hPQ
+      (hL.sdiff hVP) (disjoint_left.2 fun x hx hxK ↦ hx.2 (hKVP ⟨hxK, hx.1⟩))
+  have hSQ : Disjoint (hX.bandTrajectorySet a b Q) (closure SQ) :=
+    disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint hf ha hb hcrit' hQ hQP'
+      (hL.sdiff hVQ) (disjoint_left.2 fun x hx hxK ↦ hx.2 (hKVQ ⟨hxK, hx.1⟩))
+  -- On `O` the level point lies in `VP` off `SP`, and in `VQ` off `SQ`.
+  have hπ {V : Set M} {x : M} (hxO : x ∈ O)
+      (hx : x ∉ closure (O ∩ hX.levelPoint a ⁻¹' (L \ V))) : hX.levelPoint a x ∈ V :=
+    by_contra fun h ↦ hx (subset_closure ⟨hxO, hX.apply_levelPoint hxO, h⟩)
+  set μ : M → ℝ := fun x ↦ if x ∈ O then φ (hX.levelPoint a x) else if x ∈ NQ then 1 else 0
+  have hμP : EqOn μ 0 (NP \ closure SP) := fun x hx ↦ by
+    by_cases hxO : x ∈ O
+    · simpa [μ, hxO] using hφVP _ (hπ hxO hx.2)
+    · simp [μ, hxO, disjoint_left.1 hN hx.1]
+  have hμQ : EqOn μ 1 (NQ \ closure SQ) := fun x hx ↦ by
+    by_cases hxO : x ∈ O
+    · simpa [μ, hxO] using hφVQ _ (hπ hxO hx.2)
+    · simp [μ, hxO, hx.1]
+  have hUP : IsOpen (NP \ closure SP) := hNP.sdiff isClosed_closure
+  have hUQ : IsOpen (NQ \ closure SQ) := hNQ.sdiff isClosed_closure
+  -- Near each point of `U`, `μ` agrees with a smooth function that is constant along `X`.
+  have hloc : ∀ x ∈ O ∪ (NP \ closure SP) ∪ (NQ \ closure SQ), ∃ g : M → ℝ, μ =ᶠ[𝓝 x] g ∧
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ g x ∧ mvfderiv 𝓘(ℝ, E) g x (X x) = 0 := by
+    rintro x ((hx | hx) | hx)
+    · refine ⟨φ ∘ hX.levelPoint a,
+        Filter.eventually_of_mem (hO.mem_nhds hx) fun y hy ↦ by simp [μ, hy],
+        (hX.contMDiffOn_comp_levelPoint le_top hf.contMDiff ha
+          φ.contMDiff.contMDiffOn).contMDiffAt
+          (hO.mem_nhds hx),
+        hX.mvfderiv_comp_levelPoint_apply_eq_zero (hf.contMDiff.of_le (by simp)) ha hx
+          (φ.contMDiff.mdifferentiableAt (by simp))⟩
+    · exact ⟨fun _ ↦ 0, Filter.eventually_of_mem (hUP.mem_nhds hx) hμP, contMDiffAt_const,
+        by simp [mvfderiv_const]⟩
+    · exact ⟨fun _ ↦ 1, Filter.eventually_of_mem (hUQ.mem_nhds hx) hμQ, contMDiffAt_const,
+        by simp [mvfderiv_const]⟩
+  refine ⟨O ∪ (NP \ closure SP) ∪ (NQ \ closure SQ), (hO.union hUP).union hUQ, fun x hx ↦ ?_,
+    μ, fun x hx ↦ ?_, fun x ↦ ?_, fun x hx ↦ ?_, ?_, ?_⟩
+  · -- A point of the band lies in `O`, in `K P` or in `K Q`.
+    rcases preimage_Icc_subset_union_bandTrajectorySet ha hb hcrit hx with hxO | hxK | hxK
+    · exact .inl (.inl hxO)
+    · exact .inl (.inr ⟨hKNP hxK, disjoint_left.1 hSP hxK⟩)
+    · exact .inr ⟨hKNQ hxK, disjoint_left.1 hSQ hxK⟩
+  · obtain ⟨g, hμg, hg, -⟩ := hloc x hx
+    exact (hg.congr_of_eventuallyEq hμg).contMDiffWithinAt
+  · by_cases hxO : x ∈ O
+    · simpa [μ, hxO] using hφ _
+    · by_cases hxQ : x ∈ NQ <;> simp [μ, hxO, hxQ]
+  · obtain ⟨g, hμg, -, hg⟩ := hloc x hx
+    rw [hμg.mvfderiv_eq, hg]
+  · exact Filter.eventually_of_mem
+      (hUP.mem_nhdsSet.2 fun x hx ↦ ⟨hKNP hx, disjoint_left.1 hSP hx⟩) hμP
+  · exact Filter.eventually_of_mem
+      (hUQ.mem_nhdsSet.2 fun x hx ↦ ⟨hKNQ hx, disjoint_left.1 hSQ hx⟩) hμQ
 
 end IsAdaptedPseudoGradient
 
