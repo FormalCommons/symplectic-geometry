@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.PushedAttachingMap
 import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
-import SymplecticGeometry.Geometry.Manifold.Morse.CellWidth
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # The connecting map of a triple of sublevels on the cell of a critical point
@@ -40,7 +40,8 @@ of `p` (`TauCeti.MorseOrientation.bandCellClass`) to the class of the attaching 
 
 The chart `D.chart p` of the cell is a restriction of the normalized Morse chart of `𝔬` at `p`,
 with the same inverse, so both charts give the same characteristic map
-(`TauCeti.MorseOrientation.bandCellCharacteristicMap_eq_morseCharacteristicPairMap`).
+(`TauCeti.MorseOrientation.bandCellCharacteristicMap_eq_morseCharacteristicPairMap`, in
+`CellBasis.lean`).
 
 This is the first step of the cellular boundary formula: the coefficient of a critical point `q`
 of index `m` in the boundary of the cell of `p` is read off the pushed-down attaching sphere.
@@ -71,42 +72,7 @@ namespace MorseOrientation
 
 variable {𝔬 : MorseOrientation f X} {b c c₁ : ℝ}
 
-namespace BandCellChoice
-
-/-- The negative-coordinate disc of radius `√ε` lies in the target of the normalized Morse chart
-of `𝔬` at a critical point on the level `c₁`, for a choice of width `ε`. -/
-theorem closedBall_inter_subset_normalizedChart_target (D : 𝔬.BandCellChoice b c c₁)
-    (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c₁}) (k : ℕ) :
-    closedBall 0 √D.ε ∩ {y | ∀ j : Fin (finrank ℝ E), k ≤ j.val → y j = 0} ⊆
-      (𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.target :=
-  closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
-    ((D.closedBall_subset p).trans inter_subset_left)
-
-end BandCellChoice
-
 variable (D : 𝔬.BandCellChoice b c c₁) {m : ℕ}
-
-/-- **The cell of a choice is the cell of the normalized Morse chart.** The characteristic map of
-the cell of `p` in the restricted chart `D.chart p` is the characteristic map of the cell in the
-normalized Morse chart of `𝔬` at `p`, since the two charts have the same inverse. -/
-theorem bandCellCharacteristicMap_eq_morseCharacteristicPairMap
-    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c₁} //
-      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m})
-    (hdisc : closedBall 0 √D.ε ∩ {y | ∀ j : Fin (finrank ℝ E), m ≤ j.val → y j = 0} ⊆
-      (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.target)
-    (hf : ∀ y ∈ (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.source,
-      f y = c₁ + ∑ j, (if j.val < m then -1 else 1) *
-        (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph y j ^ 2)
-    (hk : m ≤ finrank ℝ E) :
-    bandCellCharacteristicMap D m p =
-      (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.morseCharacteristicPairMap hdisc hf
-        hk D.ε_pos.le := by
-  rw [bandCellCharacteristicMap_def]
-  -- The open partial homeomorphism of a chart has the inverse of its partial equivalence.
-  have hψ : ⇑(D.chart p.val).toOpenPartialHomeomorph.symm =
-      ⇑(𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.symm :=
-    D.coe_chart_symm p.val
-  exact OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm _ _ hψ _ _ _ _
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] {a : ℝ} (hab : a ≤ b)
   (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hcompact : IsCompact (f ⁻¹' Icc b c))
@@ -140,19 +106,14 @@ theorem singularHomologyMap_singularHomologyδ_bandCellClass
   have hlow : TopPair.Hom.fst
       (sublevelPairInclusion f hab (hab.trans D.le_sub_ε) le_rfl D.le_sub_ε) =
       TopPair.Hom.snd (bandLowerInclusion D) := by
-    ext y
-    apply Subtype.ext
-    dsimp only [bandLowerInclusion]
-    rw [sublevelPairInclusion_fst, sublevelPairInclusion_eq_ofInclusionMap]
-    erw [TopPair.ofInclusionMap_snd_apply]
-    rfl
+    rw [sublevelPairInclusion_fst, sublevelPairInclusion_snd, sublevelInclusion_eq_inclusion]
   -- The subspace part of `bandUpperInclusion` is the identity of `M_{c₁-ε}`.
   have hup : TopPair.Hom.snd (bandUpperInclusion D) = 𝟙 _ := by
+    rw [sublevelPairInclusion_snd, sublevelInclusion_eq_inclusion]
     ext y
-    apply Subtype.ext
-    dsimp only [bandUpperInclusion]
-    rw [sublevelPairInclusion_eq_ofInclusionMap]
-    exact TopPair.ofInclusionMap_snd_apply _ _ y
+    rw [TopCat.ofHom_apply]
+    exact (ContinuousMap.inclusion_apply_coe _ y).trans
+      (congrArg Subtype.val (ConcreteCategory.id_apply y)).symm
   -- The triple's connecting map, followed by the inclusion, through `(M_c, M_{c₁-ε})`.
   have key₁ : (TopTriple.ofInclusions (X := TopCat.of M) (sublevel_mono f hab)
         (sublevel_mono f (D.le_sub_ε.trans D.sub_ε_le))).singularHomologyδ R (m + 1) m rfl ≫
@@ -177,8 +138,10 @@ theorem singularHomologyMap_singularHomologyδ_bandCellClass
     have hu := TopPair.singularHomologyδ_naturality (R := R) (f := bandUpperInclusion D)
       (n := m + 1) (m := m) (h := rfl)
     rw [hup, TopCat.toSSet.map_id, SSet.homologyMap_id] at hu
-    erw [Category.comp_id] at hu
-    rw [← hu]
+    -- `Category.comp_id` does not rewrite `hu`: the target of the connecting map is written
+    -- through the pair, and the identity through its subspace, so the two only agree up to
+    -- unfolding, which unification does and `rw` does not.
+    rw [← (Category.comp_id _).symm.trans hu]
     exact (TopPair.singularHomologyδ_naturality (R := R)
       (f := bandCellCharacteristicMap D (m + 1) p) (n := m + 1) (m := m) (h := rfl)).symm
   have h₁ := ConcreteCategory.congr_hom key₁ (bandCellClass D (m + 1) hfs hcompact hcrit p)
@@ -244,10 +207,10 @@ theorem singularHomologyδ_bandCellClass
   have hincl : TopCat.ofHom (sublevelInclusion f d b hdb) ≫ TopPair.Hom.fst
       (sublevelPairInclusion f hab (hab.trans D.le_sub_ε) le_rfl D.le_sub_ε) =
       TopCat.ofHom (sublevelInclusion f d (f p - D.ε) (hdb.trans D.le_sub_ε)) := by
+    rw [sublevelPairInclusion_fst, ← sublevelInclusion_eq_inclusion f D.le_sub_ε]
     ext y
-    apply Subtype.ext
-    rw [sublevelPairInclusion_fst]
-    exact (coe_sublevelInclusion_apply f hdb y).trans (coe_sublevelInclusion_apply f _ y).symm
+    rw [CategoryTheory.comp_apply, TopCat.ofHom_apply, TopCat.ofHom_apply, TopCat.ofHom_apply,
+      sublevelInclusion_sublevelInclusion]
   have key : SSet.homologyMap (TopCat.toSSet.map
         (TopPair.Hom.snd (bandCellCharacteristicMap D (m + 1) ⟨⟨p, rfl⟩, hpm⟩))) R m ≫
         (sublevelPair f (hab.trans D.le_sub_ε)).singularHomologyπ R m =
@@ -256,7 +219,7 @@ theorem singularHomologyδ_bandCellClass
           (hdb.trans D.le_sub_ε) hgap ≫ TopCat.ofHom (sublevelInclusion f d b hdb))) R m ≫
         (sublevelPair f hab).singularHomologyπ R m ≫ TopPair.singularHomologyMap
           (sublevelPairInclusion f hab (hab.trans D.le_sub_ε) le_rfl D.le_sub_ε) R m := by
-    rw [bandCellCharacteristicMap_eq_morseCharacteristicPairMap D _ hdisc hf hk,
+    rw [bandCellCharacteristicMap_eq_morseCharacteristicPairMap D (m + 1) _ hdisc hf hk,
       OpenPartialHomeomorph.morseCharacteristicPairMap_snd,
       hX.homologyMap_morseAttachingMap_comp_singularHomologyπ (𝔬.chart p)
         (𝔬.coord_mfderiv_chart p) hk hpm D.ε_pos hdisc (hdb.trans D.le_sub_ε) hgap hf R m
