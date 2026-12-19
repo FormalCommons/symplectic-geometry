@@ -65,9 +65,10 @@ odd. The isomorphism `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the i
 
 This is the analogue for `down ℕ` of Tau Ceti's `HomologicalComplex₂.shiftIsoTotalOfIsZero`, for
 cochain double complexes indexed by `ℤ × ℤ`, and its proof follows that one: in each degree the
-comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`, and
-it commutes with the differentials because the horizontal part of the total differential lands in
-a zero column. Here the comparison map is built from the total complex to the extended column,
+comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`.
+There the comparison map commutes with the differentials because the horizontal part of the total
+differential lands in a zero column; here a weaker condition suffices, as explained below. Here
+the comparison map is built from the total complex to the extended column,
 by `ChainComplex.liftExtendDownNatAdd` from its components in the degrees `≥ i₀`. These
 components are defined, by Mathlib's `HomologicalComplex₂.totalDesc`, for any `K`: on the
 term `(i₀, j)` they are `(-1) ^ (i₀ * j)` times the identity and they vanish on the other
