@@ -30,6 +30,13 @@ between the images is the distance between the vertices, and `φ` preserves the 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof.
 
+Two vertices are at distance one exactly when they are distinct, joined by a path, and nothing
+else lies between them. So a bijection `f` between the vertices of two acyclic graphs that
+preserves betweenness sends the ends of each dart to the ends of a dart, which is unique since an
+acyclic graph has no parallel darts; this gives an isomorphism with `f` as its map of vertices.
+In an acyclic graph, a vertex `x` lies between `a` and `b` exactly when the dart out of `x` that
+starts the path to `a` does not start the path to `b`.
+
 ## Main results
 
 * `TauCeti.SerreGraph.exists_isBetween_and_dist_eq`: between two joined vertices there is a vertex
@@ -47,6 +54,12 @@ automorphisms to isomorphisms between two graphs, with the same proof.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
+* `TauCeti.SerreGraph.dist_eq_one_iff`: vertices at distance one are distinct joined vertices with
+  nothing else between them.
+* `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
+  `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
+* `TauCeti.SerreGraph.Iso.ofIsBetween`: the isomorphism of acyclic graphs given by a bijection of
+  vertices that preserves betweenness.
 
 ## References
 
@@ -103,6 +116,65 @@ theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.
   have h1 := dist_src_tgt_le_one e
   exact crosses_iff.2 ⟨isBetween_left hp, isBetween_right hp, by rw [dist_self]; lia⟩
 
+/-- The source and the target of a dart that is not a loop are at distance one. -/
+theorem dist_src_tgt_of_ne {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.dist (Γ.src e) (Γ.tgt e) = 1 := by
+  simpa using (crosses_src_tgt h).dist_tgt
+
+/-- **Vertices at distance one.** Two vertices are at distance one exactly when they are distinct,
+joined by a path, and no other vertex lies between them. -/
+theorem dist_eq_one_iff : Γ.dist a b = 1 ↔
+    Nonempty (Γ.Path a b) ∧ a ≠ b ∧ ∀ x, Γ.IsBetween a x b → x = a ∨ x = b := by
+  refine ⟨fun h ↦ ⟨?_, ?_, fun x hx ↦ hx.eq_or_eq_of_dist_le_one h.le⟩, fun ⟨hab, hne, hx⟩ ↦ ?_⟩
+  · by_contra hab
+    rw [dist_of_isEmpty (not_nonempty_iff.1 hab)] at h
+    exact absurd h (by decide)
+  · rintro rfl
+    rw [dist_self] at h
+    exact absurd h (by decide)
+  · have h0 := mt (dist_eq_zero_iff hab).1 hne
+    obtain ⟨y, hy, hy1⟩ := exists_isBetween_and_dist_eq hab (n := 1) (by lia)
+    rcases hx y hy with rfl | rfl
+    · rw [dist_self] at hy1
+      exact absurd hy1 (by decide)
+    · exact hy1
+
+/-- **Betweenness at the branch towards a vertex.** In an acyclic graph, let `e` be a dart out of
+`x` crossed from `x` to `a`, and let `x` be joined to `b`. Then `x` lies between `a` and `b`
+exactly when `e` is not crossed from `x` to `b`. -/
+theorem IsAcyclic.isBetween_iff_not_crosses (h : Γ.IsAcyclic) {e : Γ.E} (hs : Γ.src e = x)
+    (he : Γ.Crosses x a e) (hb : Nonempty (Γ.Path x b)) :
+    Γ.IsBetween a x b ↔ ¬Γ.Crosses x b e := by
+  refine ⟨fun hx heb ↦ ?_, fun heb ↦ ?_⟩
+  · -- Otherwise both `e` and its reverse would be crossed from `a` to `b`.
+    exact (hx.crosses_of_crosses_right heb).not_crosses_rev
+      (hx.crosses_of_crosses_left (crosses_rev.2 he))
+  · exact hs ▸ ((h.crosses_or_crosses he hb).resolve_left heb).isBetween_src.symm
+
+section OfIsBetween
+
+variable {Δ : SerreGraph} (f : Γ.V ≃ Δ.V)
+  (hf : ∀ a x b, Δ.IsBetween (f a) (f x) (f b) ↔ Γ.IsBetween a x b)
+
+include hf in
+/-- A bijection of vertices that preserves betweenness preserves the pairs of vertices at distance
+one. -/
+theorem dist_eq_one_iff_of_isBetween_iff {a b : Γ.V} :
+    Δ.dist (f a) (f b) = 1 ↔ Γ.dist a b = 1 := by
+  have hp : ∀ a b, Nonempty (Δ.Path (f a) (f b)) ↔ Nonempty (Γ.Path a b) := fun a b ↦
+    ⟨fun h ↦ ((hf a a b).1 (isBetween_left h)).nonempty_path,
+      fun h ↦ ((hf a a b).2 (isBetween_left h)).nonempty_path⟩
+  rw [dist_eq_one_iff, dist_eq_one_iff, hp, f.injective.ne_iff, f.surjective.forall]
+  simp only [hf, f.injective.eq_iff]
+
+include hf in
+/-- A bijection of vertices that preserves betweenness, from an acyclic graph, sends the two ends
+of each dart to the two ends of a dart. -/
+theorem IsAcyclic.exists_src_eq_and_tgt_eq_of_isBetween_iff (hΓ : Γ.IsAcyclic) (e : Γ.E) :
+    ∃ e' : Δ.E, Δ.src e' = f (Γ.src e) ∧ Δ.tgt e' = f (Γ.tgt e) :=
+  exists_src_eq_and_tgt_eq_of_dist_eq_one
+    ((dist_eq_one_iff_of_isBetween_iff f hf).2 (dist_src_tgt_of_ne (hΓ.src_ne_tgt e)))
+
+end OfIsBetween
 
 section Induce
 
@@ -130,6 +202,7 @@ theorem IsConvex.crosses_induce_iff (hC : Γ.IsConvex C) {a b : (Γ.induce C).V}
     subgraph_tgt_val]
 
 end Induce
+
 end TauCeti.SerreGraph
 
 namespace TauCeti.SerreGraph.Iso
@@ -164,6 +237,39 @@ exactly when `e` is crossed from `a` to `b`. -/
 theorem crosses_equivV_iff {a b : Γ.V} {e : Γ.E} :
     Δ.Crosses (φ.equivV a) (φ.equivV b) (φ.equivE e) ↔ Γ.Crosses a b e := by
   simp only [crosses_iff, map_src, map_tgt, isBetween_equivV_iff, dist_equivV]
+
+/-- **An isomorphism of acyclic graphs from a bijection that preserves betweenness.** A bijection
+`f` of the vertices of acyclic Serre graphs that preserves betweenness sends the two ends of each
+dart to the two ends of a dart, which is unique; this defines the bijection of darts. -/
+noncomputable def ofIsBetween (hΓ : Γ.IsAcyclic) (hΔ : Δ.IsAcyclic) (f : Γ.V ≃ Δ.V)
+    (hf : ∀ a x b, Δ.IsBetween (f a) (f x) (f b) ↔ Γ.IsBetween a x b) : Γ.Iso Δ :=
+  have hf' : ∀ a x b, Γ.IsBetween (f.symm a) (f.symm x) (f.symm b) ↔ Δ.IsBetween a x b :=
+    fun a x b ↦ by simpa using (hf (f.symm a) (f.symm x) (f.symm b)).symm
+  have hE := hΓ.exists_src_eq_and_tgt_eq_of_isBetween_iff f hf
+  have hE' := hΔ.exists_src_eq_and_tgt_eq_of_isBetween_iff f.symm hf'
+  { equivV := f
+    equivE :=
+      { toFun e := (hE e).choose
+        invFun e := (hE' e).choose
+        left_inv e := hΓ.eq_of_src_eq_of_tgt_eq
+          (by rw [(hE' _).choose_spec.1, (hE e).choose_spec.1, Equiv.symm_apply_apply])
+          (by rw [(hE' _).choose_spec.2, (hE e).choose_spec.2, Equiv.symm_apply_apply])
+        right_inv e := hΔ.eq_of_src_eq_of_tgt_eq
+          (by rw [(hE _).choose_spec.1, (hE' e).choose_spec.1, Equiv.apply_symm_apply])
+          (by rw [(hE _).choose_spec.2, (hE' e).choose_spec.2, Equiv.apply_symm_apply]) }
+    map_src e := (hE e).choose_spec.1
+    map_rev e := hΔ.eq_of_src_eq_of_tgt_eq
+      (by rw [Equiv.coe_fn_mk, (hE (Γ.rev e)).choose_spec.1, src_rev, src_rev,
+        (hE e).choose_spec.2])
+      (by rw [Equiv.coe_fn_mk, (hE (Γ.rev e)).choose_spec.2, tgt_rev, tgt_rev,
+        (hE e).choose_spec.1]) }
+
+/-- The map of vertices of `Iso.ofIsBetween` is the given bijection. -/
+@[simp]
+theorem ofIsBetween_equivV (hΓ : Γ.IsAcyclic) (hΔ : Δ.IsAcyclic) (f : Γ.V ≃ Δ.V)
+    (hf : ∀ a x b, Δ.IsBetween (f a) (f x) (f b) ↔ Γ.IsBetween a x b) :
+    (ofIsBetween hΓ hΔ f hf).equivV = f :=
+  (rfl)
 
 end TauCeti.SerreGraph.Iso
 
