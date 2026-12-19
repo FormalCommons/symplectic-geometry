@@ -98,7 +98,7 @@ The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transf
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
 cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
 followed by the map of chains that the projection $E(Y) \to Y$ induces
-(`circleChains.transfer_app_eq_triangleMor₃_comp`). It is natural in the
+(`circleChains.transfer_app`). It is natural in the
 coefficient object and the circle pair (`circleChains.bifunctorTransfer`, built from the
 map `g` of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`), so it commutes with
 the maps that equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
@@ -1398,22 +1398,18 @@ noncomputable def transfer :
   Functor.whiskerLeft (Prod.sectR (ModuleCat.of R R) CirclePair.{u})
     (bifunctorTransfer (ModuleCat.{u} R))
 
-@[simp]
-lemma transfer_app (P : CirclePair.{u}) :
-    (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
-  (rfl)
-
 /-- The transfer is the third map `circleChains.triangleMor₃` of the mapping cone triangle,
 followed by the map that the projection $E(Y) \to Y$ induces on chains, shifted by one. -/
-lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
+@[simp]
+lemma transfer_app (P : CirclePair.{u}) :
     (transfer R).app P =
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R) 1).map
-        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' := by
-  rw [transfer_app]
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' :=
+  -- `(transfer R).app P` is `(bifunctorTransfer _).app (ModuleCat.of R R, P)` by definition, and
   -- `triangleMor₃ R P` is `bifunctorTriangleMor₃ _ (ModuleCat.of R R, P)` with its source written
-  -- as `(circleChains R).obj P`, and the shifted map has its objects written through `(R, P)`;
-  -- the two sides agree up to these definitional equalities, which `exact` sees through.
-  exact bifunctorTransfer_app _ _
+  -- as `(circleChains R).obj P`, so `bifunctorTransfer_app` states this up to the way the two
+  -- sides write their objects.
+  bifunctorTransfer_app _ _
 
 /-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes
 with the map of cones and the map of chains that `f` induces. -/
