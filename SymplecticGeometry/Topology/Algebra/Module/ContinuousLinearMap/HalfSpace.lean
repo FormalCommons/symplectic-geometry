@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Order.DenselyOrdered
 
 /-!
