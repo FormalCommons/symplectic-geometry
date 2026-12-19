@@ -76,6 +76,13 @@ The trivial family `B × S` of a compact Riemann surface `S` is an example; its 
 are the restrictions of the product field `ContMDiffSection.tangentProdMap` of the zero field of
 `B` and the complex structure of `S`.
 
+The chart `SymplecticGeometry.threePointedSphereChart` checks the fields of a chart together on a
+nonempty base: over the point `ℝ^0`, with the trivial group, its family is the trivial family of
+the Riemann sphere and its curve is the sphere with the three marks `0`, `1`, `∞`, which has no
+automorphism but the identity. The proof of that last fact follows the steps of Tau Ceti's
+`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_of_finite_fixingSubgroup`, with the triviality of
+the biholomorphisms of the sphere fixing three points in place of their finiteness.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsStableDomainCurve g C`: the curve `C` is a stable domain curve of
@@ -100,6 +107,10 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
+* `SymplecticGeometry.threePointedSphere`: the Riemann sphere with the three ordered marks `0`,
+  `1`, `∞`.
+* `SymplecticGeometry.threePointedSphereChart`: a chart of stable curves of genus `0` with three
+  marks over a point, whose family is the trivial family of the Riemann sphere.
 
 ## Main results
 
@@ -124,6 +135,12 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it.
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
+* `SymplecticGeometry.isStableDomainCurve_threePointedSphere`: the Riemann sphere with the marks
+  `0`, `1`, `∞` is a stable curve of genus `0`; its automorphism group is trivial.
+* `SymplecticGeometry.classify_threePointedSphereChart`,
+  `SymplecticGeometry.card_stabilizer_threePointedSphereChart`: the classifying map of
+  `threePointedSphereChart` sends its point to the class of `threePointedSphere`, and its
+  stabilizer is trivial.
 
 ## References
 
@@ -885,7 +902,8 @@ theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
       (b, z.2) := by
   simp [threePointedSphereHomeomorph, Continuous.homeoOfEquivCompactToT2, threePointedSphereLift]
 
-/-- The trivial action of `Unit` on a type. -/
+/-- The trivial action of `Unit` on a type, the action of the group of `threePointedSphereChart`
+on its base and on its total space. -/
 private abbrev trivialUnitAction (α : Type) : MulAction Unit α where
   smul _ a := a
   one_smul _ := rfl
@@ -920,8 +938,8 @@ def threePointedSphereChart : CurveChart 0 3 0 where
         rw [TauCeti.mfderiv_sigma]
         exact mfderiv_prodMk_right_apply w
       simp only [NodalCurveFamily.trivial_verticalStructure_apply, hD]
-      -- Both sides are `(0, i v)`, the zero being read in the tangent space of the base and in
-      -- `CurveChartModel 0 3 0`, which agree by definition only.
+      -- The two sides agree by `smul_eq_mul`, but their zeros lie in the tangent space of the base
+      -- and in `CurveChartModel 0 3 0`, which agree by definition only, so `simp` cannot close it.
       rfl
   markSection k b := (b, (threePointedSphere.marking.point k).2)
   contMDiff_markSection _ :=
@@ -932,7 +950,8 @@ def threePointedSphereChart : CurveChart 0 3 0 where
   proj_smul _ _ := rfl
   exists_contMDiff_smul_incl _ := ⟨id, contMDiff_id, fun _ ↦ rfl⟩
   fibreIso _ _ := 𝟙 _
-  smul_fibreHomeomorph γ b z := by simp [AuxiliaryMarkedCurve.id_def]
+  smul_fibreHomeomorph γ b z := by
+    simp [AuxiliaryMarkedCurve.id_def]
   isIsomorphic_fibre_iff b b' :=
     ⟨fun _ ↦ ⟨(), Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _⟩, fun _ ↦ ⟨Iso.refl _⟩⟩
   bijective_fibreIso b := ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦
