@@ -37,12 +37,13 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   sends the class of a cycle of `K.X i₀` in degree `j` to `(-1) ^ (i₀ * j)` times the class of its
   image under `HomologicalComplex₂.ιTotal`
   (`HomologicalComplex₂.homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom`); that image is a
-  cycle by `HomologicalComplex₂.iCycles_ιTotal_d_of_d_eq_zero`.
+  cycle by `HomologicalComplex₂.iCycles_ιTotal_d`.
 
 The conditions on `φ` are those of `mkHomToSingle` and `mkHomFromSingle`. For the identity of
 `K.X i₀` they follow from `K.d (i₀ + 1) i₀ = 0`, respectively `K.d i₀ (i₀ - 1) = 0`
 (`HomologicalComplex.d_eq_zero_of_d_add_one_eq_zero`,
-`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`).
+`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`, both in
+`SymplecticGeometry.Algebra.Homology.TotalComplex.DownNat`).
 
 ## Proof
 
@@ -63,52 +64,7 @@ public section
 
 open CategoryTheory Limits ComplexShape HomologicalComplex
 
-namespace HomologicalComplex
-
-variable {V : Type*} [Category* V] [HasZeroMorphisms V] (K : HomologicalComplex V (down ℕ))
-  (i₀ : ℕ)
-
-/-- If the differential `K.d (i₀ + 1) i₀` of a complex indexed by `down ℕ` vanishes, then so does
-every differential `K.d k i₀`. -/
-lemma d_eq_zero_of_d_add_one_eq_zero (h : K.d (i₀ + 1) i₀ = 0) (k : ℕ) (hk : (down ℕ).Rel k i₀) :
-    K.d k i₀ = 0 := by
-  obtain rfl : i₀ + 1 = k := hk
-  exact h
-
-/-- If the differential `K.d i₀ (i₀ - 1)` of a complex indexed by `down ℕ` vanishes, then so does
-every differential `K.d i₀ k`. -/
-lemma d_eq_zero_of_d_sub_one_eq_zero (h : K.d i₀ (i₀ - 1) = 0) (k : ℕ) (hk : (down ℕ).Rel i₀ k) :
-    K.d i₀ k = 0 := by
-  obtain rfl : k + 1 = i₀ := hk
-  simpa using h
-
-end HomologicalComplex
-
 namespace HomologicalComplex₂
-
-section Preadditive
-
-variable {C : Type*} [Category* C] [Preadditive C]
-
-/-- If `K.d i₀ (i₀ - 1) = 0`, a cycle of the column `i₀` in degree `j`, followed by the inclusion
-of the term `(i₀, j)`, is a cycle of the total complex in degree `i₀ + j`. -/
-@[reassoc (attr := simp)]
-lemma iCycles_ιTotal_d_of_d_eq_zero (K : HomologicalComplex₂ C (down ℕ) (down ℕ))
-    [K.HasTotal (down ℕ)] (i₀ : ℕ) (h : K.d i₀ (i₀ - 1) = 0) (j n m : ℕ) (hn : i₀ + j = n)
-    [(K.X i₀).HasHomology j] :
-    (K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j n hn ≫ (K.total (down ℕ)).d n m = 0 := by
-  have hd₁ : K.d₁ (down ℕ) i₀ j m = 0 := by
-    by_cases hr : (down ℕ).Rel i₀ ((down ℕ).next i₀)
-    · rw [d₁_eq' _ _ hr]
-      simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h _ hr]
-    · exact d₁_eq_zero _ _ _ _ _ hr
-  rw [total_d, Preadditive.comp_add, ι_D₁, ι_D₂, hd₁, zero_add]
-  by_cases hj : (down ℕ).Rel j ((down ℕ).next j)
-  · rw [d₂_eq' _ _ _ hj]
-    simp
-  · rw [d₂_eq_zero _ _ _ _ _ hj, comp_zero]
-
-end Preadditive
 
 variable {C : Type*} [Category* C] [Abelian C]
 
@@ -238,7 +194,7 @@ lemma homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j : ℕ) :
     (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j).hom =
       ((-1 : ℤˣ) ^ (i₀ * j)) • ((K.total (down ℕ)).liftCycles
         ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl) _ rfl
-        (by rw [Category.assoc, K.iCycles_ιTotal_d_of_d_eq_zero i₀ h j _ _ rfl]) ≫
+        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ h j _ _ rfl]) ≫
           (K.total (down ℕ)).homologyπ (i₀ + j)) := by
   rw [homologyIsoTotalOfAcyclicOfDFromEqZero_hom, homologyπ_naturality_assoc,
     homologyπ_homologyIsoTotalOfIsZero_hom_assoc, Units.smul_def, Units.smul_def,
