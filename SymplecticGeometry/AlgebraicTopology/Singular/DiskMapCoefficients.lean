@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.DiskSphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 import SymplecticGeometry.AlgebraicTopology.Singular.SphereMapCoefficients
+import TauCeti.AlgebraicTopology.Singular.Coefficients.Disk
 
 /-!
 # The homology of the disk pair along an exact functor of coefficients
@@ -33,6 +35,17 @@ boundary sphere do
 (`TopPair.map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso_hom` and
 `TauCeti.reducedSingularHomologyTopCatSphereIso_hom_functor_naturality`).
 
+Restriction of scalars along a ring homomorphism `f : R →+* S` is such a functor, whatever the
+universes of `R` and `S`. For an `R`-linear map `g : M ⟶ f^* N`, the change of coefficients
+`SSetPair.restrictScalarsHomologyMap f g` on the disk pair, followed by the restriction of scalars
+of the identification with coefficients `N`, is the identification with coefficients `M` followed
+by `g` (`TauCeti.singularHomologyDiskBoundaryPairIso_hom_restrictScalars_naturality`). The change
+of coefficients is written with the comparison for the restriction of scalars
+(`SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`), so
+the statement follows from the one above and from Tau Ceti's
+`TauCeti.singularHomologyDiskBoundaryPairIso_hom_coefficient_naturality` for `g` in the category
+of `R`-modules.
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
@@ -44,7 +57,7 @@ public section
 
 open CategoryTheory Limits AlgebraicTopology
 
-universe w v v' u u'
+universe w v v' u u' w'
 
 namespace TauCeti
 
@@ -85,6 +98,29 @@ theorem singularHomologyDiskBoundaryPairIso_hom_functor_naturality (m : ℕ) :
     -- The boundary of the disk is `TopCat.sphere m` only up to unfolding, so the square of the
     -- connecting morphism and the statement for the sphere are composed as terms.
     exact ((reassoc_of% hδ) _).symm.trans ((congrArg (_ ≫ ·) hS).trans (F.map_comp _ _).symm)
+
+section RestrictScalars
+
+variable {R : Type v} {S : Type w'} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{w} R}
+  {N : ModuleCat.{w} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N)
+
+/-- **The identification of the relative homology of a disk with the coefficients commutes with a
+change of rings.** For a ring homomorphism `f : R →+* S` and an `R`-linear map `g : M ⟶ f^* N`,
+the change of coefficients `Hₘ(Dᵐ, ∂Dᵐ; M) ⟶ f^* Hₘ(Dᵐ, ∂Dᵐ; N)` along `g`, followed by the
+restriction of scalars of the identification `Hₘ(Dᵐ, ∂Dᵐ; N) ≅ N`, is the identification
+`Hₘ(Dᵐ, ∂Dᵐ; M) ≅ M` followed by `g`, in every dimension `m`, zero included. -/
+@[reassoc]
+theorem singularHomologyDiskBoundaryPairIso_hom_restrictScalars_naturality (m : ℕ) :
+    SSetPair.restrictScalarsHomologyMap f g (TopPair.toSSetPair.obj (diskBoundaryPair.{w} m)) m ≫
+        (ModuleCat.restrictScalars f).map (singularHomologyDiskBoundaryPairIso N m).hom =
+      (singularHomologyDiskBoundaryPairIso M m).hom ≫ g := by
+  rw [SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    Category.assoc, ← TopPair.singularHomologyMapCoefficientsIso_def,
+    ← singularHomologyDiskBoundaryPairIso_hom_functor_naturality, Iso.inv_hom_id_assoc,
+    ← singularHomologyDiskBoundaryPairIso_hom_coefficient_naturality,
+    TopPair.singularHomologyCoefficientMap_def]
+
+end RestrictScalars
 
 end TauCeti
 
