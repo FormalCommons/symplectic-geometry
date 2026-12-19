@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
+import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
@@ -364,6 +366,86 @@ theorem exists_contractionStep_iff :
       exact ⟨_, .bridge C hbridge hp hm hg⟩
 
 end AuxiliaryMarkedCurve
+
+end TauCeti.NodalGluing
+
+/-! ### Contraction steps along isomorphisms -/
+
+namespace TauCeti.NodalGluing
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+
+namespace Iso
+
+variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
+  [∀ i, ConnectedSpace (X i)]
+  {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+  [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
+  {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+
+/-- An isomorphism `e` carries the components other than `e.symm.vertexEquiv j` onto the
+components other than `j`. -/
+theorem symm_vertexEquiv_ne (e : Iso I n d d') {v : ι} (j : {j // j ≠ e.vertexEquiv v}) :
+    e.symm.vertexEquiv j ≠ v := by
+  rw [vertexEquiv_symm, Ne, Equiv.symm_apply_eq]
+  exact j.2
+
+/-- **The restriction of an isomorphism to the other components.** An isomorphism `e` carries the
+components other than `v` onto the components other than `e.vertexEquiv v`, and restricts to an
+isomorphism of the curves with these components deleted, `FlagPairData.deleteComponent`. -/
+def deleteComponent (e : Iso I n d d') (v : ι) :
+    Iso I n (d.deleteComponent v) (d'.deleteComponent (e.vertexEquiv v)) where
+  toDiffeomorph :=
+    { toFun := Sigma.map (fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩)
+        fun i ↦ e.componentDiffeomorph i
+      invFun := Sigma.map (fun j ↦ ⟨e.symm.vertexEquiv j, e.symm_vertexEquiv_ne j⟩)
+        fun j ↦ e.symm.componentDiffeomorph j
+      left_inv := fun ⟨i, a⟩ ↦ Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
+        simp only [Sigma.map, id]
+        rw [e.symm.mk_componentDiffeomorph_apply, e.mk_componentDiffeomorph_apply,
+          symm_apply_apply]
+      right_inv := fun ⟨j, b⟩ ↦ Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
+        simp only [Sigma.map, id]
+        rw [e.mk_componentDiffeomorph_apply, e.symm.mk_componentDiffeomorph_apply,
+          apply_symm_apply]
+      contMDiff_toFun := ContMDiff.sigmaMap (M := fun i : {i // i ≠ v} ↦ X i)
+        (M' := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
+        (f := fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩)
+        fun i ↦ (e.componentDiffeomorph i).contMDiff
+      contMDiff_invFun := ContMDiff.sigmaMap (M := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
+        (M' := fun i : {i // i ≠ v} ↦ X i)
+        (f := fun j ↦ ⟨e.symm.vertexEquiv j, e.symm_vertexEquiv_ne j⟩)
+        fun j ↦ (e.symm.componentDiffeomorph j).contMDiff }
+  flagRel_apply_iff' x y := by
+    have h (z : Σ i : {i // i ≠ v}, X i) :
+        Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map (fun i : {i // i ≠ v} ↦
+          (⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.2⟩ : {j // j ≠ e.vertexEquiv v}))
+          (fun i ↦ e.componentDiffeomorph i.1) z) = e (Sigma.map Subtype.val (fun _ ↦ id) z) :=
+      e.mk_componentDiffeomorph_apply z.1 z.2
+    rw [flagRel_deleteComponent_iff, flagRel_deleteComponent_iff, ← e.flagRel_apply_iff]
+    exact Iff.of_eq (congrArg₂ _ (h x) (h y))
+
+variable (e : Iso I n d d') (v : ι)
+
+/-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism,
+on the points of these components. -/
+@[simp]
+theorem sigmaMap_deleteComponent_apply (x : Σ i : {i // i ≠ v}, X i) :
+    Sigma.map Subtype.val (fun _ ↦ id) (e.deleteComponent v x) =
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) :=
+  e.mk_componentDiffeomorph_apply x.1 x.2
+
+/-- The restriction of an isomorphism to the components other than `v` is determined by its
+action on the points of these components. -/
+theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
+    (y : Σ j : {j // j ≠ e.vertexEquiv v}, X' j) :
+    e.deleteComponent v x = y ↔
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) = Sigma.map Subtype.val (fun _ ↦ id) y := by
+  rw [← sigmaMap_deleteComponent_apply,
+    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
+
+end Iso
 
 end TauCeti.NodalGluing
 
