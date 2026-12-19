@@ -42,7 +42,7 @@ variable [LE α] [LE β]
 /-- A nonempty interval of a product `α × β` is a pair of nonempty intervals of `α` and `β`: the
 interval `[(a, b), (a', b')]` corresponds to `([a, a'], [b, b'])`. Inclusion of intervals of the
 product is inclusion in each factor, so this is an order isomorphism. -/
-def prodEquiv : NonemptyInterval (α × β) ≃o NonemptyInterval α × NonemptyInterval β where
+@[expose] def prodEquiv : NonemptyInterval (α × β) ≃o NonemptyInterval α × NonemptyInterval β where
   toFun I := (⟨(I.fst.1, I.snd.1), I.fst_le_snd.1⟩, ⟨(I.fst.2, I.snd.2), I.fst_le_snd.2⟩)
   invFun p := ⟨((p.1.fst, p.2.fst), (p.1.snd, p.2.snd)), ⟨p.1.fst_le_snd, p.2.fst_le_snd⟩⟩
   left_inv _ := rfl

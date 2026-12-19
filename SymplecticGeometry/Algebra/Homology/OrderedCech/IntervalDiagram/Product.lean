@@ -94,10 +94,7 @@ lemma tensor_map (A : IntervalDiagram S D) (B : IntervalDiagram T D)
       A.map (homOfLE (Prod.le_def.1 (prodEquiv.le_iff_le.2 (leOfHom f.unop))).1).op ⊗ₘ
         B.map (homOfLE (Prod.le_def.1 (prodEquiv.le_iff_le.2 (leOfHom f.unop))).2).op := by
   rw [tensorHom_def]
-  dsimp only [tensor, Functor.comp_map]
-  rw [externalProductBifunctor_obj_map]
-  dsimp only [prodSplit_obj]
-  congr 3
+  rfl
 
 /-- The product `α ⊗ β : tensor A B ⟶ tensor A' B'` of maps of interval diagrams
 `α : A ⟶ A'` and `β : B ⟶ B'`, the tensor product of their components: Mathlib's external
@@ -130,45 +127,33 @@ lemma tensorMap_comp {A A' A'' : IntervalDiagram S D} {B B' B'' : IntervalDiagra
 
 /-- The product of three interval diagrams, taken as `(A ⊗ B) ⊗ C` on `(S × T) × U` and as
 `A ⊗ (B ⊗ C)` on `S × (T × U)` reindexed along the order isomorphism `OrderIso.prodAssoc`: on
-each interval the two values agree by the associator of `D`, the three intervals of the factors
-being the same (`NonemptyInterval.prodEquiv_map_prodAssoc_fst`,
-`NonemptyInterval.prodEquiv_map_prodAssoc_snd_fst`,
-`NonemptyInterval.prodEquiv_map_prodAssoc_snd_snd`). -/
+each interval the three intervals of the factors are the same, and the two values agree by the
+associator of `D` (`tensorAssocIso_hom_app`). -/
+@[expose]
 def tensorAssocIso (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (C : IntervalDiagram U D) :
     tensor (tensor A B) C ≅
       (NonemptyInterval.monotone_map (OrderIso.prodAssoc S T U).toOrderHom).functor.op ⋙
         tensor A (tensor B C) :=
-  NatIso.ofComponents (fun I ↦ α_ _ _ _ ≪≫
-      (A.mapIso (eqToIso (congrArg op (prodEquiv_map_prodAssoc_fst I.unop)).symm) ⊗ᵢ
-      (B.mapIso (eqToIso (congrArg op (prodEquiv_map_prodAssoc_snd_fst I.unop)).symm) ⊗ᵢ
-      C.mapIso (eqToIso (congrArg op (prodEquiv_map_prodAssoc_snd_snd I.unop)).symm))))
-    fun f ↦ by
-      simp only [Functor.comp_map, tensor_map]
-      dsimp only [tensor_obj, Functor.comp_obj, prodSplit_obj, Iso.trans_hom, Functor.mapIso_hom,
-        tensorIso_hom, eqToIso.hom]
-      simp only [Category.assoc, associator_naturality_assoc, tensorHom_comp_tensorHom,
-        ← Functor.map_comp]
-      congr 3
+  NatIso.ofComponents (fun _ ↦ α_ _ _ _) fun _ ↦ by
+    simp only [Functor.comp_map, tensor_map]
+    exact associator_naturality _ _ _
 
 @[simp]
 lemma tensorAssocIso_hom_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (C : IntervalDiagram U D) (I : (NonemptyInterval ((S × T) × U))ᵒᵖ) :
-    (tensorAssocIso A B C).hom.app I = (α_ _ _ _).hom ≫
-      (A.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_fst I.unop)).symm) ⊗ₘ
-      (B.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_snd_fst I.unop)).symm) ⊗ₘ
-      C.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_snd_snd I.unop)).symm))) :=
-  (rfl)
+    (tensorAssocIso A B C).hom.app I =
+      (α_ (A.obj (op (prodEquiv (prodEquiv I.unop).1).1))
+        (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).hom :=
+  rfl
 
 @[simp]
 lemma tensorAssocIso_inv_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (C : IntervalDiagram U D) (I : (NonemptyInterval ((S × T) × U))ᵒᵖ) :
     (tensorAssocIso A B C).inv.app I =
-      (A.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_fst I.unop))) ⊗ₘ
-      (B.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_snd_fst I.unop))) ⊗ₘ
-      C.map (eqToHom (congrArg op (prodEquiv_map_prodAssoc_snd_snd I.unop))))) ≫
-      (α_ _ _ _).inv :=
-  (rfl)
+      (α_ (A.obj (op (prodEquiv (prodEquiv I.unop).1).1))
+        (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).inv :=
+  rfl
 
 end IntervalDiagram
 
