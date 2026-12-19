@@ -134,6 +134,28 @@ lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {X Y : SSet.{v}} (f :
   exact (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).hom.naturality_assoc
     f _
 
+/-- The universe lift of the homology of `X : SSet.{v}` with coefficients in `M` is the homology
+of the universe lift of `X` with coefficients in the universe lift of `M`. -/
+def uliftHomologyIso (X : SSet.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).obj (X.homology M n) ≅
+      (uliftFunctor.{u}.obj X).homology ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+  ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _ n).symm.app
+      (X.chainComplex M) ≪≫
+    (HomologicalComplex.homologyFunctor _ _ n).mapIso (X.mapChainComplexUliftIso M)
+
+/-- The comparison `SSet.uliftHomologyIso` is natural in the simplicial set. -/
+@[reassoc]
+lemma map_homologyMap_comp_uliftHomologyIso_hom {X Y : SSet.{v}} (f : X ⟶ Y)
+    (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (SSet.homologyMap f M n) ≫ (Y.uliftHomologyIso M n).hom =
+      (X.uliftHomologyIso M n).hom ≫ SSet.homologyMap (uliftFunctor.{u}.map f) _ n := by
+  simp only [uliftHomologyIso, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom,
+    HomologicalComplex.homologyFunctor_map, Category.assoc]
+  rw [SSet.homologyMap, ← HomologicalComplex.homologyMap_comp,
+    ← map_chainComplexMap_comp_mapChainComplexUliftIso_hom, HomologicalComplex.homologyMap_comp]
+  exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _
+    n).inv.naturality_assoc (chainComplexMap f M) _
+
 end Module
 
 end SSet
@@ -212,6 +234,29 @@ lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {P Q : SSetPair.{v}} 
     map_chainComplexπ_comp_mapChainComplexUliftIso_hom_assoc]
   exact (SSet.map_chainComplexMap_comp_mapChainComplexUliftIso_hom_assoc f.right M _).trans
     (congrArg _ (chainComplexπ_naturality _ (uliftFunctor.{v, u}.map f)))
+
+/-- The universe lift of the relative homology of a pair `P` of simplicial sets with coefficients
+in `M` is the relative homology of the lifted pair with coefficients in the lift of `M`. -/
+def uliftHomologyIso (P : SSetPair.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).obj (P.homology M n) ≅
+      (uliftFunctor.{v, u}.obj P).homology ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+  ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _ n).symm.app
+      (P.chainComplex M) ≪≫
+    (HomologicalComplex.homologyFunctor _ _ n).mapIso (P.mapChainComplexUliftIso M)
+
+/-- The comparison `SSetPair.uliftHomologyIso` is natural in the pair. -/
+@[reassoc]
+lemma map_homologyMap_comp_uliftHomologyIso_hom {P Q : SSetPair.{v}} (f : P ⟶ Q)
+    (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (SSetPair.homologyMap f M n) ≫
+        (Q.uliftHomologyIso M n).hom =
+      (P.uliftHomologyIso M n).hom ≫ SSetPair.homologyMap (uliftFunctor.{v, u}.map f) _ n := by
+  simp only [uliftHomologyIso, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom,
+    HomologicalComplex.homologyFunctor_map, Category.assoc]
+  rw [SSetPair.homologyMap, ← HomologicalComplex.homologyMap_comp,
+    ← map_chainComplexMap_comp_mapChainComplexUliftIso_hom, HomologicalComplex.homologyMap_comp]
+  exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _
+    n).inv.naturality_assoc (chainComplexMap f M) _
 
 end SSetPair
 
