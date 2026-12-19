@@ -559,6 +559,13 @@ theorem componentEquiv_symm : (componentEquiv hC hC' h).symm = componentEquiv hC
     obtain ⟨q, rfl⟩ := exists_median_eq hC' v'
     rw [Equiv.symm_apply_eq, componentEquiv_median, componentEquiv_median]
 
+/-- The bijection of components followed by the bijection the other way is the identity. -/
+@[simp]
+theorem componentEquiv_componentEquiv {h' : C'.crossRatios = C.crossRatios} (v : C.V) :
+    componentEquiv hC' hC h' (componentEquiv hC hC' h v) = v := by
+  rw [← componentEquiv_symm]
+  exact (componentEquiv hC hC' h).symm_apply_apply v
+
 /-- **The bijection of components matches the triples that see a component.** The marks of three
 labels project onto the image of `v` in `C'` to pairwise distinct points exactly when they project
 onto `v` in `C` to pairwise distinct points. -/
