@@ -25,9 +25,9 @@ parameter `s` in a ball about `0`, the derivative of `s ↦ F (x, s)` at `s` is 
 is the input that the parametric transversality theorem `ContMDiff.dense_setOf_forall_transverse`
 of Tau Ceti asks for.
 
-Lee builds such a family from an embedding of `M` in Euclidean space and a tubular neighbourhood
-(proof of Theorem 6.36). Here it is built from local motions in charts instead, which needs
-neither. Near a point `y` of `M`, the compactly supported translations
+[Lee2013] builds such a family from an embedding of `M` in Euclidean space and a tubular
+neighbourhood (proof of Theorem 6.36). Here it is built from local motions in charts
+instead, which needs neither. Near a point `y` of `M`, the compactly supported translations
 `TauCeti.exists_diffeomorph_family_apply_eq_add` of the chart at `y`, extended to `M` by the
 identity, give a family `d ↦ φ d` of maps of `M`, indexed by `d ∈ E`, with `φ 0 = id` and
 `d ↦ φ d z` regular at `d = 0` for every `z` near `y` (`exists_contMDiff_family_isRegularPoint`).
