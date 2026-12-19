@@ -246,6 +246,7 @@ private lemma shuffleShuffleLeft_eq_shuffleShuffleRight :
 `K × L` followed by that of `(K × L) × M`, the coefficient associator and the associator of the
 simplicial sets, and the associator of chain complexes followed by the shuffle map of `L × M`
 and that of `K × (L × M)`. -/
+@[reassoc]
 theorem shuffle_assoc :
     (shuffle K L R S ▷ M.chainComplex T) ≫ shuffle (K ⊗ L) M (R ⊗ S) T ≫
         ((chainComplexFunctor C).map (α_ R S T).hom).app ((K ⊗ L) ⊗ M) ≫
