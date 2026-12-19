@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 public import Mathlib.Topology.Algebra.Module.Equiv.Basic
@@ -37,6 +39,12 @@ derivative and a slope bound. The estimates are stated as `SymplecticGeometry.Sl
   and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L` such that every box of radius
   `r ≤ r₀` satisfies the hypotheses of `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith`
   with `B = T`.
+* `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`: the constants for a
+  map `F` that keeps both axes of the box and approximates `L × B` with error `η s`, where
+  `‖L‖ ≤ exp (-α s)` and `exp (α s) ≤ ‖B⁻¹‖₊⁻¹`, as the time-`s` map of a flow near a hyperbolic
+  rest point does: there is `η₀ > 0`, which does not depend on `s`, `F` or the box, such that for
+  `η ≤ η₀` and every `s ∈ (0, 1]` the box estimates hold with constants satisfying the conditions
+  of `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`.
 
 ## Implementation notes
 
@@ -168,5 +176,90 @@ theorem exists_box_estimates (hF : ContDiffAt ℝ 1 F 0)
       _ ≤ m * (σ + 1) := mul_le_mul_of_nonneg_right hm.le (by positivity)
 
 end ContDiffAt
+
+namespace SymplecticGeometry
+
+variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ]
+  [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
+
+/-- **The box estimates at time `s`, uniformly in `s`.** Let `α > 0` and let `S > 0` be a slope
+bound. There is `η₀ > 0`, which does not depend on `s`, `r`, `F`, `L` or `B`, with the following
+property. Let `η ≤ η₀`, `s ∈ (0, 1]`, and let `F` be a map of `Eₛ × Eᵤ` that keeps the unstable
+axis `x = 0` and the stable axis `y = 0` of the box `‖x‖, ‖y‖ ≤ r` and approximates `L × B` on it
+with constant `η s`, where `‖L‖ ≤ exp (-α s)` and `exp (α s) ≤ ‖B⁻¹‖₊⁻¹`. Then there are constants
+`k' ≤ 1 < m'` and `ε'` with `m' + ε' (1 + S) ≤ ‖B⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S` for which `F`
+satisfies the box estimates `SymplecticGeometry.BoxEstimates F r k' ε' B`: these are the
+conditions on the time-`s` maps in `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`.
+
+Exchanging the roles of `Eₛ` and `Eᵤ` gives the conditions of
+`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` on the reversed flow, read through
+`Prod.swap`. -/
+theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 < α) {S : ℝ≥0}
+    (hS : 0 < S) :
+    ∃ η₀ : ℝ≥0, 0 < η₀ ∧ ∀ η ≤ η₀, ∀ s ∈ Ioc (0 : ℝ) 1, ∀ (r : ℝ) (F : Eₛ × Eᵤ → Eₛ × Eᵤ)
+      (L : Eₛ →L[ℝ] Eₛ) (B : Eᵤ ≃L[ℝ] Eᵤ), ‖L‖ ≤ Real.exp (-(α * s)) →
+      Real.exp (α * s) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ →
+      ApproximatesLinearOn F (L.prodMap (B : Eᵤ →L[ℝ] Eᵤ))
+        (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (η * s.toNNReal) →
+      (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) →
+      (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) →
+      ∃ k' m' ε' : ℝ≥0, k' ≤ 1 ∧ 1 < m' ∧
+        m' + ε' * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+        BoxEstimates F r k' ε' B := by
+  -- On `(0, 1]`, `1 - exp (-α s) ≥ c s` with `c = α exp (-α)`, and `exp (α s) ≥ 1 + α s`.
+  set c := α * Real.exp (-α)
+  have hc0 : 0 < c := by positivity
+  set η₁ := min (c * S / (1 + S)) (α / (2 * (1 + S)))
+  have hη₁ : 0 < η₁ := lt_min (by positivity) (by positivity)
+  refine ⟨η₁.toNNReal, Real.toNNReal_pos.2 hη₁, fun η hη s hs r F L B hL hB hF hFs hFu ↦ ?_⟩
+  have hη' : (η : ℝ) ≤ η₁ := by
+    simpa [Real.coe_toNNReal _ hη₁.le] using NNReal.coe_le_coe.2 hη
+  have hs0 : 0 < s := hs.1
+  have hS1 : (0 : ℝ) < 1 + S := by positivity
+  -- The error `η s` is small against `c s` and `α s`, with room for the slope `S`.
+  have huc : η * s * (1 + S) ≤ S * (c * s) := by
+    have := (le_div_iff₀ hS1).1 (hη'.trans (min_le_left _ _))
+    calc η * s * (1 + S) = η * (1 + S) * s := by ring
+      _ ≤ c * S * s := mul_le_mul_of_nonneg_right this hs.1.le
+      _ = S * (c * s) := by ring
+  have huα : η * s * (1 + S) ≤ α * s / 2 := by
+    have := (le_div_iff₀ (by positivity)).1 (hη'.trans (min_le_right _ _))
+    calc η * s * (1 + S) = η * (2 * (1 + S)) * s / 2 := by ring
+      _ ≤ α * s / 2 := by gcongr
+  have hexp : c * s ≤ 1 - Real.exp (-(α * s)) := by
+    have h1 : Real.exp (-α) ≤ Real.exp (-(α * s)) :=
+      Real.exp_le_exp.2 (neg_le_neg (mul_le_of_le_one_right hα.le hs.2))
+    have h2 := Real.add_one_le_exp (α * s)
+    have h3 : Real.exp (-(α * s)) * Real.exp (α * s) = 1 := by rw [← Real.exp_add]; simp
+    nlinarith [mul_pos hα hs.1, Real.exp_pos (-α)]
+  have hb : 1 + α * s ≤ (‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ : ℝ≥0) := by
+    linarith [Real.add_one_le_exp (α * s)]
+  have hm0 : (0 : ℝ) < 1 + α * s / 2 := by positivity
+  refine ⟨‖L‖₊ + η * s.toNNReal, (1 + α * s / 2).toNNReal, η * s.toNNReal, ?_, ?_, ?_, ?_,
+    ⟨hFs, hFu, fun p hp q hq ↦ hF.norm_fst_sub_le hp hq,
+      fun p hp q hq ↦ hF.norm_snd_sub_sub_le hp hq⟩⟩
+  · rw [← NNReal.coe_le_coe]
+    simp only [NNReal.coe_add, NNReal.coe_mul, Real.coe_toNNReal _ hs0.le,
+      coe_nnNorm, NNReal.coe_one]
+    have : η * s ≤ c * s := le_of_mul_le_mul_right (huc.trans (by nlinarith)) hS1
+    linarith
+  · rw [← NNReal.coe_lt_coe, NNReal.coe_one, Real.coe_toNNReal _ hm0.le]
+    linarith [mul_pos hα hs.1]
+  · rw [← NNReal.coe_le_coe]
+    simp only [NNReal.coe_add, NNReal.coe_mul, Real.coe_toNNReal _ hs0.le, NNReal.coe_one,
+      Real.coe_toNNReal _ hm0.le]
+    linarith
+  · rw [← NNReal.coe_le_coe]
+    simp only [NNReal.coe_add, NNReal.coe_mul, Real.coe_toNNReal _ hs0.le, coe_nnNorm,
+      Real.coe_toNNReal _ hm0.le]
+    have h1 : ‖L‖ * S ≤ Real.exp (-(α * s)) * S :=
+      mul_le_mul_of_nonneg_right hL S.coe_nonneg
+    have h2 : (S : ℝ) * (c * s) ≤ S * (1 - Real.exp (-(α * s))) :=
+      mul_le_mul_of_nonneg_left hexp S.coe_nonneg
+    have h3 : (S : ℝ) ≤ (1 + α * s / 2) * S :=
+      le_mul_of_one_le_left S.coe_nonneg (by linarith [mul_pos hα hs0])
+    nlinarith
+
+end SymplecticGeometry
 
 end
