@@ -654,6 +654,14 @@ lemma prodEquiv_flagInterval_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ)
   ext <;> simp [min'_staircaseFlag hσ' hτ' hσ hτ hc, max'_staircaseFlag hσ' hτ' hσ hτ hc,
     staircaseVertex_zero, staircaseVertex_last]
 
+/-- A staircase flag of `σ` and `τ` spans the interval of `S × T` whose factors are the intervals
+`[s₀, sₚ]` and `[t₀, t_q]` spanned by `σ` and `τ`. -/
+lemma flagInterval_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ)
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
+    flagInterval (isFlag_staircaseFlag hσ' hτ' hσ hτ hc) =
+      NonemptyInterval.prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
+  rw [← prodEquiv_flagInterval_staircaseFlag hσ' hτ' hσ hτ hc, OrderIso.symm_apply_apply]
+
 /-- Distinct shuffles give distinct staircase flags. -/
 lemma staircaseFlag_inj (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1)
     (hτ : #τ = q + 1) {c' : Finset (Fin (p + q))} (hc : #c = p) (hc' : #c' = p) :
