@@ -409,7 +409,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | equivariant retraction onto an almost free orbit, vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
-| `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, products and their associators, the model circle, retriangulations |
+| `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
 | `AlgebraicTopology/ChainModel/Cell.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
@@ -559,18 +559,22 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `TauCeti.PLStructure.IsPLMap`, through `TauCeti.IsPLOn` in barycentric
   coordinates; `isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and
   `IsPLMap.symm`, adapted from Tau Ceti's proofs; PL homeomorphisms.
+- `OrderedTriangulation.addCircle`: `AddCircle (1 : ℝ)` triangulated by the
+  boundary of the standard $2$-simplex, with translations PL.
+- Retriangulations: a subdivision of a given one compatible with finitely
+  many subcomplexes and extending given subdivisions of them, from Tau
+  Ceti's `Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`
+  and `exists_isSubdivision_isSubdivision`.
+
+### `Topology/PL/Triangulation/Prod.lean`
+
 - `OrderedTriangulation.prod`: the triangulation of `M × N` by
   `AbstractSimplicialComplex.orderedProd` through
   `orderedProdRealizationHomeomorph`, with the projections PL, and
   `prodAssoc`, `prodComm`: the associator and the symmetry as isomorphisms
   of complexes that keep the order of the vertices of each simplex.
-- `OrderedTriangulation.addCircle`: `AddCircle (1 : ℝ)` triangulated by the
-  boundary of the standard $2$-simplex, with translations and subtraction
-  PL.
-- Retriangulations: a subdivision of a given one compatible with finitely
-  many subcomplexes and extending given subdivisions of them, from Tau
-  Ceti's `Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`
-  and `exists_isSubdivision_isSubdivision`.
+- The subtraction of `OrderedTriangulation.addCircle` is PL for the product
+  triangulation.
 
 ### `AlgebraicTopology/ChainModel/Cell.lean`
 

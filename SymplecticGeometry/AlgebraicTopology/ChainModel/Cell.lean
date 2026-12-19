@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
+public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
