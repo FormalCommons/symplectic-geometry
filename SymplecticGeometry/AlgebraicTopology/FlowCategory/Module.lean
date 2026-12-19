@@ -104,6 +104,10 @@ lemma gr_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.gr (P.
 lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.cast h x) = P.a x := by
   subst h; rfl
 
+/-- Transport of generators along an equality of vertices is injective. -/
+lemma cast_injective {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') : Function.Injective (P.cast h) := by
+  subst h; exact Function.injective_id
+
 /-- Generators over equal vertices that are heterogeneously equal have the same action. -/
 lemma a_eq_of_heq {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') {x : P.P z} {y : P.P z'}
     (hxy : x ≍ y) : P.a x = P.a y := by
