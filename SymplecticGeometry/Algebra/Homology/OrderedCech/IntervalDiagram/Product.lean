@@ -474,9 +474,8 @@ lemma tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum {σ : Finset (LinearExte
       (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f m ≫
         hocolimFlagSum (tensor A B) (prodEquiv.symm (I, J)) (p + q) n m h (staircaseSum σ τ) := by
   rw [← map_f_hocolimFlagSum (tensor A B) (prodEquiv.symm.monotone (Prod.mk_le_mk.2 ⟨h₁, h₂⟩))
-      n m h _ fun s hs _ _ ↦ by
-        obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσp hτq hs
-        exact (flagInterval_staircaseFlag hσ' hτ' hσp hτq hc).le,
+      n m h _ fun _ hs _ _ ↦
+        (exists_isFlag_of_mem_support_staircaseSum hσ' hτ' hσp hτq rfl hs).2.2,
     tensor_map_homOfLE_prodEquiv_symm A B h₁ h₂, ← HomologicalComplex.comp_f_assoc,
     ← HomologicalComplex.comp_f_assoc]
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
@@ -523,15 +522,6 @@ private lemma map_tensorHom_map_comp_ι_hocolimTensorCochain (i j n a b c : ℤ)
   rw [tensorHom_comp_ι_hocolimTensorCochain hσ' hσ hτ' hτ i j n a b c hn ha hb hc,
     ← HomologicalComplex.ι_tensorHom_f_assoc,
     tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum hσ' hτ' hσ hτ]
-
-omit [Finite S] [Finite T] in
-private lemma exists_isFlag_of_mem_support_staircaseSum {m : ℕ} (hm : p + q = m) :
-    ∀ s ∈ (staircaseSum σ τ).support, ∃ hs : IsFlag s, #s = m + 1 ∧
-      flagInterval hs ≤ prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
-  intro s hs
-  obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσ hτ hs
-  exact ⟨isFlag_staircaseFlag hσ' hτ' hσ hτ hc, by rw [card_staircaseFlag, hm],
-    (flagInterval_staircaseFlag hσ' hτ' hσ hτ hc).le⟩
 
 /-- The faces of `σ` in the differential of the homotopy colimit of `A`, followed by the shuffle
 map, give the first sum of the boundary formula `flagFaceSum_staircaseSum_eq_sum_add_sum`. -/
@@ -705,10 +695,11 @@ private lemma hocolimFlagSum_staircaseSum_d {m : ℕ} (hm : p + q = m) (i j n a 
   rcases m with _ | r
   · obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
     rw [hocolimFlagSum_d_of_card_eq_one _ _ _ _ _ _
-        (exists_isFlag_of_mem_support_staircaseSum hσ' hσ hτ' hτ hm),
+        fun _ ↦ exists_isFlag_of_mem_support_staircaseSum hσ' hτ' hσ hτ hm,
       hocolimι_d_of_card_eq_one, hocolimι_d_of_card_eq_one]
     simp [MonoidalPreadditive.zero_tensor, MonoidalPreadditive.tensor_zero]
-  rw [hocolimFlagSum_d _ _ _ _ _ _ (exists_isFlag_of_mem_support_staircaseSum hσ' hσ hτ' hτ hm),
+  rw [hocolimFlagSum_d _ _ _ _ _ _
+      fun _ ↦ exists_isFlag_of_mem_support_staircaseSum hσ' hτ' hσ hτ hm,
     flagFaceSum_staircaseSum_eq_sum_add_sum hσ' hτ' hσ hτ, map_add]
   simp only [Preadditive.comp_add, smul_add, Preadditive.comp_zsmul]
   rw [faces_fst_comp_hocolimTensorCochain hσ' hσ hτ' hτ hm i j n a b c hn ha hb hc,
@@ -744,10 +735,7 @@ private lemma hocolimTensorCochain_d_comm (i j n a b : ℤ) (hn : i + j = n) (ha
 
 omit hσ' hσ hτ' hτ
 
-/-- The shuffle map `hocolimTensorCochain A B` is a cocycle: it commutes with the differentials.
-On the summands of flags `σ` and `τ`, the faces of the staircase flags give the faces of `σ` and
-of `τ`, by the boundary formula `flagFaceSum_staircaseSum_eq_sum_add_sum`, and the internal
-differentials match by the Koszul sign `(-1) ^ (q * a)`. -/
+/-- The shuffle map `hocolimTensorCochain A B` is a cocycle: it commutes with the differentials. -/
 theorem δ_hocolimTensorCochain : δ 0 1 (hocolimTensorCochain A B) = 0 := by
   refine Cochain.ext _ _ fun n m hnm ↦ ?_
   obtain rfl : m = n + 1 := by omega
@@ -771,6 +759,7 @@ def hocolimTensor : hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B) :=
 
 variable (A B) in
 /-- The components of the shuffle map are those of the cochain `hocolimTensorCochain A B`. -/
+@[simp]
 lemma hocolimTensor_f (n : ℤ) :
     (hocolimTensor A B).f n = (hocolimTensorCochain A B).v n n (add_zero n) :=
   (rfl)
