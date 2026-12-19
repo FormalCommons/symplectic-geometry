@@ -477,7 +477,7 @@ theorem isImmersionAt_inclusion (p : W) :
       (isLocalDiffeomorphAt_inclusion c hx).contMDiffAt.contMDiffWithinAt
     obtain ⟨e, he⟩ := (isLocalDiffeomorphAt_inclusion c hp).isInvertible_mfderiv (by simp)
     exact ContMDiffOn.isImmersionAt_of_injective_mfderiv_of_isInteriorPoint hs
-      ((𝓡∂ (n + 1)).isOpen_interior one_ne_zero) hp (by simp) hp
+      ((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _) hp (by simp) hp
       (BoundarylessManifold.isInteriorPoint) (he ▸ e.injective)
   · have hb : p ∈ (𝓡∂ (n + 1)).boundary W := by
       rwa [← ModelWithCorners.compl_interior]

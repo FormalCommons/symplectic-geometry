@@ -168,6 +168,20 @@ theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
   simp only [h] at this
   exact lt_irrefl _ this
 
+/-- **The source of a trajectory of the negative gradient flow is critical**: a point `x` whose
+unstable set for the flow contains some point is a rest point of the flow, hence a critical point
+of `f`. -/
+theorem mem_criticalPoints_of_mem_unstableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {x y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet x) : x ∈ criticalPoints 𝓘(ℝ, E) f :=
+  (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_unstableSet hy)
+
+/-- **The target of a trajectory of the negative gradient flow is critical**: a point `x` whose
+stable set for the flow contains some point is a rest point of the flow, hence a critical point
+of `f`. -/
+theorem mem_criticalPoints_of_mem_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {x y : M} (hy : y ∈ (negGradientFlow g hf).stableSet x) : x ∈ criticalPoints 𝓘(ℝ, E) f :=
+  (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_stableSet hy)
+
 /-- **A point along whose orbit `f` is constant is critical**: it is a rest point of the negative
 gradient flow, and those are the critical points of `f`. -/
 theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
