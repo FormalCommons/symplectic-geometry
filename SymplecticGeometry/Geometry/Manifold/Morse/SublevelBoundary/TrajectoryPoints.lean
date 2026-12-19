@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
-public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
+public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
+import SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import TauCeti.Topology.Homeomorph.CompactQuotient
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -34,12 +35,20 @@ manifold of `p` there.
   a bijection from the unit sphere onto `W^u(p) ∩ {f = f p - ε}`, and
   `TauCeti.IsAdaptedPseudoGradient.morseCellMapSphereHomeomorph` is the resulting homeomorphism
   between them.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level`
+  and `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`: pushing the
+  attaching sphere down to such a level `d ≤ f p - ε` is a continuous bijection from the unit
+  sphere onto `W^u(p) ∩ {f = d}`.
 
 For the surjectivity, a point `x` of `W^u(p)` on the level is `Φ s y` for a point `y` of the
 boundary sphere of the descending cell
 (`TauCeti.MorseChart.exists_globalFlow_eq_of_mem_unstableSet`). That sphere lies on the same
 level, so `x = y` (`TauCeti.IsAdaptedPseudoGradient.flow_eq_self_of_apply_flow_eq`). The inverse
 is continuous since the sphere is compact and `M` is Hausdorff.
+
+Pushing the sphere down to the level `d` composes the cell with the level point on `d`
+(`TauCeti.IsAdaptedPseudoGradient.levelPoint`), a continuous bijection between the two level
+slices of `W^u(p)` (`SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice`).
 
 ## References
 
@@ -152,6 +161,35 @@ theorem coe_morseCellMapSphereHomeomorph_apply (w : sphere (0 : EuclideanSpace �
     (hX.morseCellMapSphereHomeomorph φ hφ hk hkp hε hdisc w : M) =
       φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w := by
   simp [morseCellMapSphereHomeomorph, IsCompact.imageHomeomorph_apply]
+
+/-- **Pushing the attaching sphere down to a lower level is continuous.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let
+`d ≤ f p - ε` be a level such that no critical value of `f` lies in `[d, f p - ε]`. Then sending
+`w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
+chart of `φ`, is continuous on the unit sphere of `ℝᵏ`. -/
+theorem continuousOn_levelPoint_morseCellMap_sphere {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
+    ContinuousOn
+      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (sphere 0 1) :=
+  (hX.continuousOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    ((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono sphere_subset_closedBall)
+    (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).mapsTo
+
+/-- **The attaching sphere pushed down to a lower level is the slice of the unstable manifold
+there.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let
+`d ≤ f p - ε` be a level such that no critical value of `f` lies in `[d, f p - ε]`. Then sending
+`w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
+chart of `φ`, is a bijection from the unit sphere of `ℝᵏ` onto the points of the unstable set of
+`p` on the level `d`. -/
+theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
+    BijOn
+      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (sphere 0 1) (hX.flow.unstableSet p ∩ {x | f x = d}) :=
+  (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
 
 end IsAdaptedPseudoGradient
 

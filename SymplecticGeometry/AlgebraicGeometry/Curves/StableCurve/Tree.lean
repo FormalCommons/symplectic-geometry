@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
+public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
@@ -38,12 +39,22 @@ labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
 with one component and no node, which is stable exactly when `L` has at least three elements.
 
+For a component `v` and a label `i`, `TreeCurve.pointToward v i` is the projection of the mark of
+`i` onto `v`: the mark itself when it lies on `v`, and otherwise the flag point on `v` of the
+branch out of `v` that starts the path in the tree from `v` to the component of the mark, that
+is, the branch crossed from `v` to that component in the sense of Tau Ceti's
+`TauCeti.SerreGraph.Crosses`. Onto a component that lies between the components of two marks,
+the projections of these marks are distinct, so onto the median of the components of three marks
+(`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve`: trees of spheres with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable`: stability of a tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso`: isomorphisms of trees of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
+  component.
 
 ## Main results
 
@@ -53,6 +64,12 @@ with one component and no node, which is stable exactly when `L` has at least th
   finiteness of the automorphisms that fix every label.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
   is stable exactly when there are at least three labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
+  onto a component is the flag point of a branch exactly when the path towards the mark uses it.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
+  component between two marks are distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
+  component onto which three of the projections are pairwise distinct.
 
 ## References
 
@@ -232,6 +249,160 @@ theorem isStable_ofConfig_iff [Fintype L] : (ofConfig p).IsStable ↔ 3 ≤ Fint
 /-- The curve of a configuration of at least three points is stable. -/
 theorem isStable_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) : (ofConfig p).IsStable :=
   (isStable_ofConfig_iff p).2 h
+
+/-! ### Projections of the marks onto the components -/
+
+section PointToward
+
+variable (C)
+
+open Classical in
+/-- **The projection of a mark onto a component.** For a component `v` and a label `i`,
+`C.pointToward v i` is the position of the mark of `i` when that mark lies on `v`; otherwise it is
+the flag point on `v` of the branch out of `v` through which the path in the tree leads from `v`
+to the component of the mark of `i` (`pointToward_eq_flagPoint_iff`). -/
+def pointToward (v : C.V) (i : L) : OnePoint ℂ :=
+  if (C.marking.point i).1 = v then (C.marking.point i).2
+  else if h : ∃ e, (serreGraph C.data).src e = v ∧
+      (serreGraph C.data).Crosses v (C.marking.point i).1 e then (flagPoint C.data h.choose).2
+  else OnePoint.infty
+
+open Classical in
+/-- The definition of the projection of a mark onto a component. -/
+theorem pointToward_def (v : C.V) (i : L) : C.pointToward v i =
+    if (C.marking.point i).1 = v then (C.marking.point i).2
+    else if h : ∃ e, (serreGraph C.data).src e = v ∧
+        (serreGraph C.data).Crosses v (C.marking.point i).1 e then (flagPoint C.data h.choose).2
+    else OnePoint.infty :=
+  (rfl)
+
+variable {C}
+
+/-- On the component of a mark, the projection of the mark is its position. -/
+theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :
+    C.pointToward v i = (C.marking.point i).2 := by
+  rw [pointToward_def, ite_eq_left_of_eq_true _ _ (eq_true h)]
+
+/-- The projection of the mark of `i` onto its own component is its position. -/
+@[simp]
+theorem pointToward_fst (i : L) :
+    C.pointToward (C.marking.point i).1 i = (C.marking.point i).2 :=
+  pointToward_of_fst_eq rfl
+
+/-- If the branch `e` out of `v` lies on the path in the tree from `v` to the component of the mark
+of `i`, the projection of that mark onto `v` is the flag point of `e`. -/
+theorem pointToward_eq_flagPoint {v : C.V} {i : L} {e : (serreGraph C.data).E}
+    (hv : (serreGraph C.data).src e = v)
+    (he : (serreGraph C.data).Crosses v (C.marking.point i).1 e) :
+    C.pointToward v i = (flagPoint C.data e).2 := by
+  have hne : (C.marking.point i).1 ≠ v := by
+    rintro rfl
+    exact he.dist_pos.ne' (SerreGraph.dist_self (Γ := serreGraph C.data) _)
+  have h : ∃ e, (serreGraph C.data).src e = v ∧
+      (serreGraph C.data).Crosses v (C.marking.point i).1 e := ⟨e, hv, he⟩
+  have hc : h.choose = e :=
+    C.isTree.isAcyclic.eq_of_crosses_of_src_eq h.choose_spec.2 he (h.choose_spec.1.trans hv.symm)
+  rw [pointToward_def, ite_eq_right_of_eq_false _ _ (eq_false hne),
+    dite_eq_left_of_eq_true (eq_true h), hc]
+
+/-- A component other than that of the mark of `i` is the source of a branch on the path in the
+tree from it to the component of that mark. -/
+theorem exists_crosses_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 ≠ v) :
+    ∃ e, (serreGraph C.data).src e = v ∧
+      (serreGraph C.data).Crosses v (C.marking.point i).1 e := by
+  obtain ⟨e, he, hs⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left (C.isTree.nonempty_path v _)) h.symm
+  exact ⟨e, hs, he⟩
+
+/-- **The projection of a mark onto a component is characterized by the path in the tree.** The
+projection of the mark of `i` onto `v` is the flag point of a branch `e` out of `v` exactly when `e`
+lies on the path in the tree from `v` to the component of the mark. When the mark lies on `v`, both
+sides are false. -/
+theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).E}
+    (hv : (serreGraph C.data).src e = v) :
+    C.pointToward v i = (flagPoint C.data e).2 ↔
+      (serreGraph C.data).Crosses v (C.marking.point i).1 e := by
+  by_cases hi : (C.marking.point i).1 = v
+  · refine iff_of_false (fun h ↦ C.marking.point_ne_flagPoint i e ?_)
+      (hi ▸ SerreGraph.not_crosses_self _ e)
+    rw [pointToward_of_fst_eq hi] at h
+    exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
+  refine ⟨fun h ↦ ?_, pointToward_eq_flagPoint hv⟩
+  obtain ⟨e', hv', he'⟩ := exists_crosses_of_fst_ne hi
+  rw [pointToward_eq_flagPoint hv' he'] at h
+  obtain rfl : e' = e := flagPoint_injective C.data <|
+    Sigma.ext ((serreGraph_src e').symm.trans (hv'.trans (hv.symm.trans (serreGraph_src e))))
+      (heq_of_eq h)
+  exact he'
+
+/-- The projection of a mark onto a component is a special point of that component. -/
+theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
+    C.pointToward v i ∈ C.marking.specialPoints v := by
+  rw [Marking.mem_specialPoints_iff]
+  by_cases hi : (C.marking.point i).1 = v
+  · rw [pointToward_of_fst_eq hi]
+    exact .inr ⟨i, Sigma.ext hi (heq_of_eq rfl)⟩
+  · obtain ⟨e, hv, he⟩ := exists_crosses_of_fst_ne hi
+    rw [pointToward_eq_flagPoint hv he]
+    rw [flagPointSet_eq_range]
+    exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+
+/-- **Projections onto a component between two marks are distinct.** If the component `v` lies
+between the components of the marks of two distinct labels `i` and `j` in the tree, the
+projections of the two marks onto `v` are different. -/
+theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
+    (hv : (serreGraph C.data).IsBetween (C.marking.point i).1 v (C.marking.point j).1) :
+    C.pointToward v i ≠ C.pointToward v j := by
+  by_cases hi : (C.marking.point i).1 = v <;> by_cases hj : (C.marking.point j).1 = v
+  · rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq hj]
+    exact fun h ↦ hij (C.marking.point_injective (Sigma.ext (hi.trans hj.symm) (heq_of_eq h)))
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hj
+    rw [pointToward_eq_flagPoint hev he, Ne, pointToward_eq_flagPoint_iff hev, hi]
+    exact SerreGraph.not_crosses_self _ e
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
+    rw [pointToward_eq_flagPoint hev he, ne_comm, Ne, pointToward_eq_flagPoint_iff hev, hj]
+    exact SerreGraph.not_crosses_self _ e
+  · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
+    rw [pointToward_eq_flagPoint hev he]
+    intro h
+    -- The branch `e` would be crossed in both directions on the path between the two marks.
+    exact (hv.crosses_of_crosses_right
+      ((pointToward_eq_flagPoint_iff hev).1 h.symm)).not_crosses_rev
+      (hv.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
+
+/-- **A component on which three projections are distinct.** For three distinct labels, there is a
+component onto which the projections of their marks are pairwise distinct; the median of the
+components of the three marks in the tree is one. -/
+theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
+    ∃ v, Function.Injective fun k ↦ C.pointToward v (q k) := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  refine ⟨m, fun k l hkl ↦ ?_⟩
+  by_contra hne
+  have hq := q.injective.ne hne
+  fin_cases k <;> fin_cases l
+  all_goals first
+    | exact hne rfl
+    | exact pointToward_ne_of_isBetween hq h01 hkl
+    | exact pointToward_ne_of_isBetween hq h12 hkl
+    | exact pointToward_ne_of_isBetween hq h02 hkl
+    | exact pointToward_ne_of_isBetween hq h01.symm hkl
+    | exact pointToward_ne_of_isBetween hq h12.symm hkl
+    | exact pointToward_ne_of_isBetween hq h02.symm hkl
+
+/-- **A component on which three of four projections are distinct.** For four distinct labels,
+there is a component onto which the projections of the first three marks are pairwise distinct;
+the median of the components of these three marks in the tree is one. -/
+theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {0, 1, 2} := by
+  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
+  refine ⟨v, ?_⟩
+  have : ({0, 1, 2} : Set (Fin 4)) = range Fin.castSucc := by
+    ext k
+    fin_cases k <;> simp [Fin.ext_iff]
+  exact this ▸ hv.injOn_range
+
+end PointToward
 
 end TreeCurve
 
