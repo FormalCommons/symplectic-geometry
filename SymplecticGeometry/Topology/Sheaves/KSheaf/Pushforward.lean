@@ -125,6 +125,7 @@ variable {Z : TopCat.{w}} [T2Space Z] [LocallyCompactSpace Z] (g : Y ⟶ Z) (hg 
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for a composite `f ≫ g` is the
 comparison for `g` at `f_* P` followed by `g_*` of the comparison for `f` at `P`. -/
+@[reassoc]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp (P : Sheaf C X) :
     (pushforwardSheafEquivKSheafFunctorIso (f ≫ g) (hg.comp hf)).hom.app P =
       (pushforwardSheafEquivKSheafFunctorIso g hg).hom.app ((pushforward C f).obj P) ≫
@@ -145,6 +146,7 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp (P : Sheaf C X) :
 
 /-- `sheafEquivKSheafInversePushforwardIso` for a composite `f ≫ g`, at a K-sheaf `F` on `X`, is
 `g_*` of the comparison for `f` at `F` followed by the comparison for `g` at `f_* F`. -/
+@[reassoc]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp (F : KSheaf C X) :
     (sheafEquivKSheafInversePushforwardIso (f ≫ g) (hg.comp hf)).hom.app F =
       (pushforward C g).map ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F) ≫
@@ -183,6 +185,7 @@ end Comp
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for the identity of `X` is the
 identity. -/
+@[simp]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     (pushforwardSheafEquivKSheafFunctorIso (𝟙 X) isProperMap_id).hom.app P = 𝟙 _ := by
   refine ObjectProperty.hom_ext _ ?_
@@ -195,6 +198,7 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
     (Category.comp_id _).symm
 
 /-- `sheafEquivKSheafInversePushforwardIso` for the identity of `X` is the identity. -/
+@[simp]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_id (F : KSheaf C X) :
     (sheafEquivKSheafInversePushforwardIso (𝟙 X) isProperMap_id).hom.app F = 𝟙 _ := by
   refine (sheafEquivKSheaf C X).functor.map_injective
