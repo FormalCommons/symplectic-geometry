@@ -388,6 +388,8 @@ structure Iso (x y : Trajectory σ p q) : Type where
   map_puncturedHomeomorph :
     ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph domainIso z) = x.map z
 
+attribute [simp] Iso.map_puncturedHomeomorph
+
 namespace Iso
 
 variable {x} {y z : Trajectory σ p q}
@@ -403,24 +405,19 @@ variable (x) in
 @[refl]
 protected def refl : x.Iso x where
   domainIso := NodalGluing.AuxiliaryIso.refl _ _ _
-  map_puncturedHomeomorph w := by
-    rw [TrajectoryDomain.puncturedHomeomorph_refl, Homeomorph.refl_apply, id_eq]
+  map_puncturedHomeomorph w := by simp
 
 /-- The inverse of an isomorphism of trajectories. -/
 @[symm]
 protected def symm (e : x.Iso y) : y.Iso x where
   domainIso := e.domainIso.symm
-  map_puncturedHomeomorph w := by
-    rw [TrajectoryDomain.puncturedHomeomorph_symm, ← e.map_puncturedHomeomorph,
-      Homeomorph.apply_symm_apply]
+  map_puncturedHomeomorph w := by simp [← e.map_puncturedHomeomorph]
 
 /-- The composite of two isomorphisms of trajectories. -/
 @[trans]
 protected def trans (e : x.Iso y) (e' : y.Iso z) : x.Iso z where
   domainIso := e.domainIso.trans e'.domainIso
-  map_puncturedHomeomorph w := by
-    rw [TrajectoryDomain.puncturedHomeomorph_trans, Homeomorph.trans_apply,
-      e'.map_puncturedHomeomorph, e.map_puncturedHomeomorph]
+  map_puncturedHomeomorph w := by simp
 
 variable (x) in
 /-- The identity isomorphism of a trajectory acts on its domain by the identity. -/
@@ -442,17 +439,38 @@ theorem domainIso_trans (e : x.Iso y) (e' : y.Iso z) :
 @[simp]
 theorem symm_symm (e : x.Iso y) : e.symm.symm = e := by
   ext1
-  rw [domainIso_symm, domainIso_symm, NodalGluing.AuxiliaryIso.symm_symm]
+  simp
 
 @[simp]
 theorem refl_trans (e : x.Iso y) : (Iso.refl x).trans e = e := by
   ext1
-  rw [domainIso_trans, domainIso_refl, NodalGluing.AuxiliaryIso.refl_trans]
+  simp
 
 @[simp]
 theorem trans_refl (e : x.Iso y) : e.trans (Iso.refl y) = e := by
   ext1
-  rw [domainIso_trans, domainIso_refl, NodalGluing.AuxiliaryIso.trans_refl]
+  simp
+
+variable (x) in
+@[simp]
+theorem symm_refl : (Iso.refl x).symm = Iso.refl x := by
+  ext1
+  simp
+
+@[simp]
+theorem self_trans_symm (e : x.Iso y) : e.trans e.symm = Iso.refl x := by
+  ext1
+  simp
+
+@[simp]
+theorem symm_trans_self (e : x.Iso y) : e.symm.trans e = Iso.refl y := by
+  ext1
+  simp
+
+theorem trans_assoc {w : Trajectory σ p q} (e : x.Iso y) (e' : y.Iso z) (e'' : z.Iso w) :
+    (e.trans e').trans e'' = e.trans (e'.trans e'') := by
+  ext1
+  simp [NodalGluing.AuxiliaryIso.trans_assoc]
 
 end Iso
 

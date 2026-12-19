@@ -1373,29 +1373,24 @@ variable (D) in
 @[simp]
 theorem puncturedHomeomorph_refl :
     puncturedHomeomorph (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) =
-      Homeomorph.refl D.punctured :=
-  Homeomorph.ext fun x ↦ Subtype.ext <| by
-    rw [coe_puncturedHomeomorph_apply, AuxiliaryIso.toIso_refl,
-      NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply, Homeomorph.refl_apply,
-      id_eq, id_eq]
+      Homeomorph.refl D.punctured := by
+  ext
+  simp
 
 /-- The homeomorphism of punctured domains induced by the inverse is the inverse. -/
 @[simp]
 theorem puncturedHomeomorph_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) :
-    puncturedHomeomorph e.symm = (puncturedHomeomorph e).symm :=
-  Homeomorph.ext fun x ↦ Subtype.ext <| by
-    rw [coe_puncturedHomeomorph_apply, coe_puncturedHomeomorph_symm_apply,
-      AuxiliaryIso.toIso_symm, NodalGluing.Iso.gluedCurveHomeomorph_symm]
+    puncturedHomeomorph e.symm = (puncturedHomeomorph e).symm := by
+  ext
+  simp
 
 /-- The homeomorphism of punctured domains induced by a composite is the composite. -/
 @[simp]
 theorem puncturedHomeomorph_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (e' : D'.toTreeCurve.Iso D''.toTreeCurve) :
-    puncturedHomeomorph (e.trans e') = (puncturedHomeomorph e).trans (puncturedHomeomorph e') :=
-  Homeomorph.ext fun x ↦ Subtype.ext <| by
-    rw [coe_puncturedHomeomorph_apply, Homeomorph.trans_apply, coe_puncturedHomeomorph_apply,
-      coe_puncturedHomeomorph_apply, AuxiliaryIso.toIso_trans,
-      NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply]
+    puncturedHomeomorph (e.trans e') = (puncturedHomeomorph e).trans (puncturedHomeomorph e') := by
+  ext
+  simp
 
 open Real in
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
