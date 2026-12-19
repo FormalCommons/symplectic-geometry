@@ -338,8 +338,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
     before comparing it with the other. Blocked by 9 and by the issue of
     *Virtual fundamental class* that builds the enlargement map.
 
-Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 8
-and 10.
+Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 1
+(its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9
+and 10 (its augmented complexes) and 8 (the extension of its resolution).
 
 ## References
 
