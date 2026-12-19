@@ -102,7 +102,7 @@ def flagComplexMappingConeEvalIso (p : ℕ) :
         (flagComplexMap φ))
       (HomologicalComplex.eval C (ComplexShape.down ℕ) p)).symm
 
-example (i j : ℕ) (h : j + 1 = i) :
+lemma flagComplexMappingConeEvalIso_hom_comm (i j : ℕ) (h : j + 1 = i) :
     (flagComplexMappingConeEvalIso φ i).hom ≫
       (NatTrans.mapHomologicalComplex (HomologicalComplex.dNatTrans C _ i j) _).app
         (mappingCone ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ)
@@ -127,10 +127,70 @@ example (i j : ℕ) (h : j + 1 = i) :
   · have hA := congrArg (fun f ↦ HomologicalComplex.Hom.f f (n + 1)) (A.flagComplexι_d hs hp)
     simp at hA
     simp [hA, Preadditive.comp_sum, Preadditive.sum_comp]
-    done
   · have hB := congrArg (fun f ↦ HomologicalComplex.Hom.f f n) (B.flagComplexι_d hs hp)
     simp at hB
     simp [hB, Preadditive.comp_sum, Preadditive.sum_comp]
-    done
+
+/-- main iso -/
+def flagComplexMappingConeIso :
+    HomologicalComplex₂.flip (flagComplex (NatTrans.mappingConeFunctor φ)) ≅
+      mappingCone ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ)
+        (ComplexShape.up ℤ)).map (flagComplexMap φ)) :=
+  (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).mapIso
+    (HomologicalComplex.Hom.isoOfComponents (flagComplexMappingConeEvalIso φ)
+      (fun i j h ↦ flagComplexMappingConeEvalIso_hom_comm φ i j h) :
+        flagComplex (NatTrans.mappingConeFunctor φ) ≅
+          HomologicalComplex₂.flip (mappingCone ((HomologicalComplex₂.flipFunctor C
+            (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map (flagComplexMap φ))))
+
+end TauCeti.IntervalDiagram
+
+namespace CategoryTheory.NatTrans
+
+open CochainComplex
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasBinaryBiproducts C]
+  {D : Type*} [Category* D] {F G : D ⥤ CochainComplex C ℤ} (τ : F ⟶ G)
+
+/-- inr nat -/
+@[expose, simps]
+def mappingConeFunctorInr : G ⟶ mappingConeFunctor τ where
+  app X := mappingCone.inr (τ.app X)
+  naturality _ _ f := (mappingCone.triangleMap _ _ _ _ (τ.naturality f).symm).comm₂.symm
+
+end CategoryTheory.NatTrans
+
+namespace TauCeti.IntervalDiagram
+
+variable {S : Type w} [PartialOrder S] {C : Type u} [Category.{v} C] [Preadditive C]
+  [HasBinaryBiproducts C] [HasCoproducts.{w} C] {A B : IntervalDiagram S (CochainComplex C ℤ)}
+  (φ : A ⟶ B)
+
+lemma flagComplexMap_mappingConeFunctorInr_f_comp (p : ℕ) :
+    (flagComplexMap (NatTrans.mappingConeFunctorInr φ)).f p ≫
+        (flagComplexMappingConeEvalIso φ p).hom =
+      ((HomologicalComplex.eval C (ComplexShape.down ℕ) p).mapHomologicalComplex
+        (ComplexShape.up ℤ)).map (mappingCone.inr ((HomologicalComplex₂.flipFunctor C
+          (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map (flagComplexMap φ))) := by
+  rw [flagComplexMappingConeEvalIso, Iso.trans_hom, Iso.symm_hom, ← Category.assoc,
+    Iso.comp_inv_eq, mappingCone.map_inr, ← Iso.eq_comp_inv]
+  refine flagComplex_hom_ext _ fun s hs hp ↦ ?_
+  exact (flagComplexι_flagComplexMap_f _ hs hp).trans
+    (mappingCone.inj_inr_coproductIso_inv
+      (fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
+        φ.app (op (flagInterval s.2.1)))
+      (fun s ↦ (flagComplexι_flagComplexMap_f φ s.2.1 s.2.2).symm)
+      (A.isColimitFlagComplexCofan p) (B.isColimitFlagComplexCofan p)
+      (isColimitFlagComplexCofan (NatTrans.mappingConeFunctor φ) p) ⟨s, hs, hp⟩).symm
+
+@[reassoc]
+lemma inr_flagComplexMappingConeIso_inv :
+    mappingCone.inr ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ)
+        (ComplexShape.up ℤ)).map (flagComplexMap φ)) ≫ (flagComplexMappingConeIso φ).inv =
+      (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+        (flagComplexMap (NatTrans.mappingConeFunctorInr φ)) := by
+  rw [Iso.comp_inv_eq]
+  ext n p : 2
+  exact congrArg (fun f ↦ f.f n) (flagComplexMap_mappingConeFunctorInr_f_comp φ p).symm
 
 end TauCeti.IntervalDiagram
