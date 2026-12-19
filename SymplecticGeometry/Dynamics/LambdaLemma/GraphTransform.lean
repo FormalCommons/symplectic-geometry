@@ -26,6 +26,10 @@ strengthens it in both directions.
 
 ## Main results
 
+* `SymplecticGeometry.norm_fst_apply_le_mul_norm_fst` and
+  `SymplecticGeometry.mul_norm_snd_le_norm_snd_apply`: on the box, `F` multiplies the norm of the
+  stable coordinate by at most `k`, and that of the unstable coordinate by at least `m` when
+  `m + ε ≤ ‖B⁻¹‖⁻¹`.
 * `SymplecticGeometry.exists_forall_iterate_mem_graphIter`: for `k ≤ 1 ≤ m` and a slope bound
   `S` preserved by `F`, each point of the graph of the `n`-th map is `F^[n]` of a point of the
   graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, stay in the box.
@@ -59,6 +63,37 @@ namespace SymplecticGeometry
 
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {B : Eᵤ ≃L[ℝ] Eᵤ} {r : ℝ} {k ε : ℝ≥0}
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
+is `k`-Lipschitz in the stable coordinate, up to an error in the unstable one, multiplies the norm
+of the stable coordinate of a point of the box by at most `k`. -/
+theorem norm_fst_apply_le_mul_norm_fst
+    (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
+    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
+    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ‖(F x).1‖ ≤ k * ‖x.1‖ := by
+  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
+  simpa [hF₁₀ x.2 hx.2] using hF₁ x hx (0, x.2) ⟨mem_closedBall_self hr, hx.2⟩
+
+/-- A map of `Eₛ × Eᵤ` that keeps the stable axis `y = 0` of the box and whose unstable component
+is `B` on unstable coordinates, up to an error bounded by `ε`, with `m + ε ≤ ‖B⁻¹‖⁻¹`, multiplies
+the norm of the unstable coordinate of a point of the box by at least `m`. -/
+theorem mul_norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ]
+    (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
+    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    {m : ℝ≥0} (hm : 0 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    m * ‖x.2‖ ≤ ‖(F x).2‖ := by
+  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
+  have := (mul_norm_sub_le_and_exists_snd_eq (S := 0) (g := fun _ ↦ x.1) hF₂₀ hF₂ hm
+    (by simpa using hmε) hr le_rfl (LipschitzWith.const x.1).lipschitzOnWith
+    (fun _ _ ↦ hx.1)).1 x.2 hx.2 0 (mem_closedBall_self hr)
+  simpa [hF₂₀ x.1 hx.1] using this
 
 /-- The orbits of the iterated graph transform stay in the box, for `k ≤ 1 ≤ m` and a slope bound
 `S` preserved by `F`: each point `(gₙ z, z)` of the graph of the `n`-th map over the ball of radius
