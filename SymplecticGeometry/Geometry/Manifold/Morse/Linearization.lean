@@ -8,7 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Analysis.ODE.Linear
+public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
+import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -39,6 +42,12 @@ reads as a linear field `z ↦ A (z - e p)` in a chart `e` of the maximal atlas,
 chart, is gradient-like near `p`, both for `f` and for its quadratic model
 `a + B (z - e p) (z - e p) / 2`, with `B` the second derivative in `e`.
 
+For the negative gradient `-grad f` of a smooth Riemannian metric, which is the gradient of `-f`
+and so gradient-like for `-f`, this says that its chart derivative at a nondegenerate critical
+point `p` is hyperbolic, in the form that Tau Ceti's stable manifold theorems at a zero of a vector
+field take as hypotheses, with stable subspace of dimension the coindex of `f` at `p` and unstable
+subspace of dimension its index.
+
 Nothing here uses a symplectic or Weinstein structure; the index bound for a Weinstein structure
 and the analysis of its stable discs build on these results.
 
@@ -68,6 +77,13 @@ and the analysis of its stable discs build on these results.
   is the range of the projection of any such dichotomy, has dimension the Morse index of `f` at
   `p`; `IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas` gives
   the same for the linearization read in any chart of the maximal atlas.
+* `IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`: for
+  any smooth Riemannian metric, the chart derivative of `-mgradient 𝓘(ℝ, E) f` at a nondegenerate
+  critical point of `f` (`TauCeti.vectorFieldChartDerivative`) has an exponential dichotomy.
+* `finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient` and
+  `finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient`, in the same namespace: for every such
+  dichotomy `P`, the range of `P` has dimension `finrank ℝ E` minus the Morse index of `f` at `p`,
+  and the kernel of `P` has dimension the Morse index.
 * `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_extChartAt_symm` and
   `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
   nondegenerate critical point, the second derivative in the extended chart at the point, or in a
@@ -117,6 +133,14 @@ inertia theorem to bilinear forms on a normed space. The Euclidean coordinate on
 subspace is `QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace` applied to `-B`,
 which is positive definite there by `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`.
 
+For the negative gradient, `-grad f = grad (-f)` (Tau Ceti's `mgradient_neg`) is gradient-like
+for `-f` by `isGradientLike_mgradient`, and differentiable at `p` by Tau Ceti's
+`mdifferentiableAt_mgradient`; its linearization is its chart derivative by
+`TauCeti.sectionLinearization_eq_vectorFieldChartDerivative`. The results above for `-f` then
+give the dichotomy and the dimension of the range, and Tau Ceti's
+`IsManifoldNondegenerateCriticalPoint.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank`
+turns the index of `-f` into the coindex of `f`; the kernel has the complementary dimension.
+
 The converse is a first-order Taylor estimate of the derivative of `f` and of the field at `p`,
 `HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`, after which
 `isGradientLikeAt_of_eventually_mul_le` and
@@ -133,6 +157,8 @@ quadratic model is `ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
   need not be nondegenerate; Lemma 9.9, for the splitting of the linearization and the sign of
   the Hessian on its parts; Proposition 12.12, whose proof replaces a field near a
   nondegenerate critical point by its linearization, for the converse
+* [A. Banyaga and D. Hurtubise, *Lectures on Morse Homology*][BanyagaHurtubise2004], Chapter 4,
+  for the hyperbolicity of the negative gradient at a nondegenerate critical point
 -/
 
 public section
@@ -593,5 +619,85 @@ theorem isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventually
   simp
 
 end SymplecticGeometry
+
+/-! ### The negative gradient of a function at a nondegenerate critical point -/
+
+namespace TauCeti.IsManifoldNondegenerateCriticalPoint
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {f : M → ℝ} {p : M}
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+
+/-- **The negative gradient is hyperbolic at a nondegenerate critical point.** For a smooth
+Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart
+derivative at `p` of the negative gradient `-grad f` of `g`. Then `A` has an exponential
+dichotomy: a projection `P` commuting with `A`, and `K, α > 0`, such that `exp (t • A)` contracts
+the range of `P` at rate `α` forward in time, and the kernel of `P` at rate `α` backward in time.
+These are the hypotheses on `A` and `P` of Tau Ceti's stable manifold theorems at a zero of a
+vector field. -/
+theorem exists_projection_exponential_bounds_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p) :
+    ∃ P : E →L[ℝ] E, IsIdempotentElem P ∧ Commute A P ∧ ∃ K α : ℝ≥0, 0 < K ∧ 0 < α ∧
+      (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
+      (∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
+  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
+  have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
+    ContinuousLinearMap.coe_injective <| by
+      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, hneg]
+  exact (SymplecticGeometry.isGradientLike_mgradient g (-f)).exists_projection_exponential_bounds
+    hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA'
+
+/-- **The stable dimension of the negative gradient is the Morse coindex.** For a smooth
+Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart
+derivative at `p` of the negative gradient of `f`. For every exponential dichotomy `P` of `A`, as
+in `exists_projection_exponential_bounds_neg_mgradient`, the range of `P` has dimension
+`finrank ℝ E` minus the Morse index of `f` at `p`. -/
+theorem finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    finrank ℝ P.range = finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f p := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
+  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
+  have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
+    ContinuousLinearMap.coe_injective <| by
+      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, hneg]
+  rw [(SymplecticGeometry.isGradientLike_mgradient g (-f)).finrank_range_eq_manifoldMorseIndex
+      hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA' hP hAP hα hs hu,
+    ← hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank, Nat.add_sub_cancel]
+
+/-- **The unstable dimension of the negative gradient is the Morse index.** For a smooth
+Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart
+derivative at `p` of the negative gradient of `f`. For every exponential dichotomy `P` of `A`, as
+in `exists_projection_exponential_bounds_neg_mgradient`, the kernel of `P` has dimension the
+Morse index of `f` at `p`. -/
+theorem finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    finrank ℝ P.ker = manifoldMorseIndex 𝓘(ℝ, E) f p := by
+  have h := LinearMap.finrank_range_add_finrank_ker (P : E →ₗ[ℝ] E)
+  have hr :=
+    finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hp hA hP hAP hα hs hu
+  have hle := hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank
+  omega
+
+end TauCeti.IsManifoldNondegenerateCriticalPoint
 
 end
