@@ -67,6 +67,8 @@ strict decrease along the orbit of `y` as a hypothesis.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
+* `Flow.antitone_apply_flow_of_antitone`, `Flow.strictAnti_apply_flow_of_strictAnti`: a function
+  antitone, or strictly decreasing, along an orbit is so along the orbit of each of its points.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
   of an invariant set meets once and a set that it meets at most once.
 * `Flow.tendsto_zero_of_apply_flow_eq`, `Flow.tendsto_flow_of_tendsto_flow`: crossing times and
@@ -178,6 +180,20 @@ theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow 
       (by rw [Set.mem_ofPred_eq, map_zero_apply]; exact hz.2)
     exact ⟨φ s z, hy, by dsimp only; rw [← φ.map_add, hτs, map_zero_apply]⟩
 
+/-- **Antitonicity along an orbit holds from any of its points.** If `f` is antitone along the
+orbit of `y` under `φ`, it is antitone along the orbit of `φ s y`. -/
+theorem antitone_apply_flow_of_antitone {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X}
+    {f : X → ℝ} {y : X} (hanti : Antitone fun t ↦ f (φ t y)) (s : ℝ) :
+    Antitone fun t ↦ f (φ t (φ s y)) := fun a b hab ↦ by
+  simpa only [← map_add] using hanti (add_le_add_left hab s)
+
+/-- **Strict decrease along an orbit holds from any of its points.** If `f` strictly decreases
+along the orbit of `y` under `φ`, it strictly decreases along the orbit of `φ s y`. -/
+theorem strictAnti_apply_flow_of_strictAnti {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X}
+    {f : X → ℝ} {y : X} (hanti : StrictAnti fun t ↦ f (φ t y)) (s : ℝ) :
+    StrictAnti fun t ↦ f (φ t (φ s y)) := fun a b hab ↦ by
+  simpa only [← map_add] using hanti (add_lt_add_left hab s)
+
 section Convergence
 
 open Filter Topology
@@ -218,8 +234,7 @@ theorem tendsto_flow_of_tendsto_flow (hf : Continuous f)
     Tendsto (fun i ↦ φ (τ i) (w i)) l (𝓝 (φ σ y)) := by
   have hv : Tendsto (fun i ↦ φ σ (φ (s i) (w i))) l (𝓝 (φ σ y)) :=
     ((φ.continuous continuous_const continuous_id).tendsto y).comp hw
-  have hy' : StrictAnti fun t ↦ f (φ t (φ σ y)) := fun a b hab ↦ by
-    simpa only [← map_add] using hy (add_lt_add_left hab σ)
+  have hy' := strictAnti_apply_flow_of_strictAnti hy σ
   have hshift (i : ι) : φ (τ i - s i - σ) (φ σ (φ (s i) (w i))) = φ (τ i) (w i) := by
     simp only [← map_add]
     rw [show τ i - s i - σ + (σ + s i) = τ i by ring]

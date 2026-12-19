@@ -218,7 +218,7 @@ theorem value_apply_flow_mem_Ioo_ends_of_chain [T1Space M] (hf : Continuous f)
     (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {p r : M}
     (hx0 : x 0 = p) (hxk : x (Fin.last k) = r) (j : Fin k) (t : ℝ) :
     f (φ t (z j)) ∈ Ioo (f r) (f p) := by
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   have h := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
   rw [← hx0, ← hxk]
   exact ⟨(hanti (Fin.le_last _)).trans_lt h.1, h.2.trans_le (hanti (Fin.zero_le _))⟩
@@ -284,7 +284,7 @@ theorem eq_of_value_eq_of_chain [T1Space M] (hf : Continuous f)
     (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {m m' : M}
     (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hm' : (∃ l, x l = m') ∨ ∃ j t, φ t (z j) = m')
     (h : f m = f m') : m = m' := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
     apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩ <;> rcases hm' with ⟨l', rfl⟩ | ⟨j', t', rfl⟩

@@ -96,7 +96,7 @@ private theorem brokenTrajectoryRecords_subset_union [T1Space M] (hf : Continuou
             φ.trajectoryRecords f p q ((c ⁻¹' Ioi (f q)).domRestrict c) ∩
           (fun w : ι → M ↦ (c ⁻¹' Iio (f q)).domRestrict w) ⁻¹'
             φ.brokenTrajectoryRecords f q r ((c ⁻¹' Iio (f q)).domRestrict c)) := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   intro w hw
   refine (mem_trajectoryRecords_or_exists_chain hpr hw).imp_right ?_
   -- Split at the first breaking point `x 1`.
@@ -133,7 +133,7 @@ theorem closure_trajectoryRecords_subset {p r : M} {c : ι → ℝ} (hc : ∀ i,
   -- A subsequence of the trajectories converges to a broken trajectory, along which the records
   -- converge.
   obtain ⟨k, x, z, s, n, hn, hx0, hxk, hxc, hxanti, hz, -, hzlim⟩ :=
-    exists_subseq_tendsto_broken_of_antitone hf (antitone_apply_of_strictAnti hstrict)
+    exists_subseq_tendsto_broken_of_antitone hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
       (fun y ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y)) hfin hy
   obtain ⟨w₀, hw₀, hlim⟩ := exists_tendsto_mem_brokenTrajectoryRecords hf hstrict hc hx0 hxk hxc
     (fun j he ↦ (hxanti (Fin.castSucc_lt_succ (i := j))).ne' (congrArg f he))
@@ -248,7 +248,7 @@ critical values; here none of these is assumed. -/
 theorem isClosed_brokenTrajectorySpaceBoundary {c : ι → ℝ}
     (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (x y : M) :
     IsClosed (φ.brokenTrajectorySpaceBoundary f c x y) := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   have hrest y := apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y)
   rw [brokenTrajectorySpaceBoundary_eq_iUnion_range hf hanti hrest fun z hz i ↦ hcrest i z hz]
   have := hfin.to_subtype

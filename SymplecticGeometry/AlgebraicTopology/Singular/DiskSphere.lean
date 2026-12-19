@@ -91,10 +91,26 @@ theorem diskFundamentalClass_def (m : ℕ) :
 -- keeps it as a projection of `ModuleCat.of`, while goals have `ULift.{u} ℤ` there, and `simp`
 -- never tries the lemma.
 /-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends the fixed generator to `1`. -/
-@[simp]
+@[simp, simp↓]
 theorem singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass (m : ℕ) :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
       (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom.hom
+      (diskFundamentalClass.{u} m) = ULift.up 1 := by
+  simp only [diskFundamentalClass_def, Iso.inv_hom_id_apply]
+
+-- In dimension `m + 1`, `simp` visits the subterms first, so it rewrites the inner
+-- `(singularHomologyDiskBoundaryPairIso _ (m + 1)).hom` with Tau Ceti's `@[simp]` lemma
+-- `TauCeti.singularHomologyDiskBoundaryPairIso_succ_hom`, and for a numeral it goes on to unfold
+-- the identification of the sphere; the lemma above then no longer matches. A `simp↓` lemma is
+-- tried on a term before its subterms. A goal written with `.hom x` still has the map applied as a
+-- morphism of `ModuleCat`, into the carrier of `ModuleCat.of ℤ (ULift.{u} ℤ)`, when `simp` first
+-- meets it, so this form is stated that way; the lemma above is also tagged `simp↓` for goals
+-- written with the linear map into `ULift.{u} ℤ`.
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends the fixed generator to `1`, with the map
+applied as a morphism of modules. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_apply_diskFundamentalClass (m : ℕ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom
       (diskFundamentalClass.{u} m) = ULift.up 1 := by
   simp only [diskFundamentalClass_def, Iso.inv_hom_id_apply]
 
@@ -140,7 +156,7 @@ theorem restrictScalarsHomologyMap_uliftIntCoordinateDiskClass (m : ℕ) :
 (`TauCeti.singularHomologyDiskBoundaryPairIso_hom_coordinateDiskClass`). -/
 -- Stated with a map into `ULift.{u} ℤ` so that `simp` uses it, as
 -- `TauCeti.singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass` is.
-@[simp]
+@[simp, simp↓]
 theorem singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass (m : ℕ) :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
       (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom.hom
@@ -155,6 +171,16 @@ theorem singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass (m :
   refine (ModuleCat.restrictScalars.map_apply _ _ _).trans
     ((singularHomologyDiskBoundaryPairIso_hom_coordinateDiskClass _ m).trans ?_)
   ext
+  simp
+
+/-- Under `TauCeti.singularHomologyDiskBoundaryPairIso`, applied as a morphism of modules,
+`TauCeti.uliftIntCoordinateDiskClass m` is `(-1) ^ (m (m + 1) / 2)`. -/
+-- A `simp↓` form for the dimensions `m + 1` and numerals, as
+-- `TauCeti.singularHomologyDiskBoundaryPairIso_hom_apply_diskFundamentalClass` is.
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_apply_uliftIntCoordinateDiskClass (m : ℕ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom
+      (uliftIntCoordinateDiskClass.{u} m) = ULift.up ((-1) ^ (m * (m + 1) / 2)) := by
   simp
 
 /-- **The fixed generator against the coordinate orientation**: `TauCeti.diskFundamentalClass m`
