@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
-import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
 /-!
@@ -127,6 +126,24 @@ itself; it is not proved here for the coefficients `ULift ℤ`. This is the loca
 computation of Hatcher (§2.2): the cell of `q` meets the normal slice of `S_q` once,
 transversally, and there it is a dilation in the coordinates of `ν_q`.
 
+## The coefficient of a critical point
+
+Together, the two computations above read the coefficients of the oriented cell basis
+`TauCeti.MorseOrientation.bandCellEquiv` off the normal-slice maps. The basis vector of `q'` is
+`normalizedSign q'` times the class of the cell of `q'`, so for every class `x` of
+`Hₘ(M_b, M_a; ℤ)`, `ρ_q x` is the coefficient of `q` in `x`, times `normalizedSign q`, times the
+image of `TauCeti.diskFundamentalClass m`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_eq_bandCellEquiv_smul`, with the forms
+`normalSliceMap_eq_bandCellEquiv_smul_zero` and `normalSliceMap_eq_bandCellEquiv_smul_succ` for
+the two generators above). For `m = n + 1`, inverting Tau Ceti's standard local orientation gives
+the coefficient: it is `normalizedSign q` times the integer that
+`TauCeti.stdULiftLocalHomologyIso` assigns to `ρ_q x`
+(`TauCeti.MorseOrientation.BandCellChoice.bandCellEquiv_apply_eq_normalizedSign_mul`), since the
+sign squares to `1`. The argument is that of Tau Ceti's
+`TauCeti.singularHomologyMap_skeletonPairToComplSingleton_eq_repr_smul` and
+`TauCeti.cellularChainBasis_repr_eq_inv_cellLocalClass` for the cellular chains of a CW complex:
+both sides are linear, and they agree on the basis vectors.
+
 The coefficients are any object of an abelian category with coproducts indexed by the universe
 `u` of `M`, such as the `ModuleCat.of ℤ (ULift.{u} ℤ)` of
 `SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/CellBasis.lean`. Singular homology
@@ -224,9 +241,9 @@ chart. -/
 theorem apply_eq_add_norm_sq {y : M} (hy : y ∈ (D.chart q.val).source)
     (h0 : 𝔬.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
   rw [chart_source] at hy
-  rw [D.negativeCoord_eq_take q, coe_chart] at h0
-  rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_take_eq_zero q.property _ hy.1 h0,
-    q.val.property]
+  rw [negativeCoord_def] at h0
+  rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero _ q.property
+    hy.1 h0, q.val.property]
 
 /-- The **stable disc** `S_q` of a critical point `q` of index `m` on the level `c`: the points of
 the source of `D.chart q` where `ν_q` vanishes and the chart has norm at most `√ε`. -/
@@ -779,6 +796,104 @@ theorem normalSliceMap_bandCellClass_of_ne
     ← ConcreteCategory.comp_apply, bandCellMap_comp_upperBandNormalSliceMap_of_ne D q hfs hcompact
       hcrit hq]
   simp
+
+variable (hf : IsMorse 𝓘(ℝ, E) f)
+
+/-- **The coefficient of a critical point through its normal-slice map.** For a critical point `q`
+of index `m` on the level `c` and a class `x` of `Hₘ(M_b, M_a; ℤ)`, `ρ_q x` is the coefficient of
+`q` in `x` for the oriented cell basis `TauCeti.MorseOrientation.bandCellEquiv`, times the sign
+`TauCeti.MorseOrientation.normalizedSign` of `𝔬` at `q`, times the image of the generator
+`TauCeti.diskFundamentalClass m` of `Hₘ(Dᵐ, ∂Dᵐ; ℤ)` under the inclusion
+`(Dᵐ, ∂Dᵐ) ⟶ (ℝᵐ, ℝᵐ ∖ {0})`. This holds for every `m`, `m = 0` included. -/
+theorem normalSliceMap_eq_bandCellEquiv_smul
+    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
+      (bandCellEquiv D m hcompact hcrit hf x q * ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
+        TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m)
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m (diskFundamentalClass.{u} m) := by
+  set e := bandCellEquiv D m hcompact hcrit hf
+  set g := TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m)
+    (ModuleCat.of ℤ (ULift.{u} ℤ)) m (diskFundamentalClass.{u} m)
+  set s : ℤ := ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)
+  -- Both sides are linear in `x`, so it suffices to compare them on the basis vectors.
+  suffices h : (D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact
+      hcrit).hom ∘ₗ e.symm.toLinearMap =
+      LinearMap.toSpanSingleton ℤ _ g ∘ₗ LinearMap.mulRight ℤ s ∘ₗ
+        FunLike.evalLinearMap ℤ ({p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+          manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m} →₀ ℤ) q by
+    have hx := LinearMap.congr_fun h (e x)
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
+      FunLike.evalLinearMap_apply, LinearMap.mulRight_apply, LinearMap.toSpanSingleton_apply] at hx
+    -- The scalar action of the module of homology, and that of its additive group.
+    exact hx.trans (int_smul_eq_zsmul _ _ _)
+  refine Finsupp.lhom_ext' fun p ↦ LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Finsupp.lsingle_apply,
+    FunLike.evalLinearMap_apply, LinearMap.mulRight_apply, LinearMap.toSpanSingleton_apply]
+  rw [bandCellEquiv_symm_single, map_zsmul]
+  -- The scalar action of the module of homology, and that of its additive group.
+  refine Eq.trans ?_ (int_smul_eq_zsmul _ _ _).symm
+  obtain rfl | hp := eq_or_ne p q
+  · rw [normalSliceMap_bandCellClass_self, Finsupp.single_eq_same, one_mul]
+  · rw [normalSliceMap_bandCellClass_of_ne D q hf.contMDiff hcompact hcrit hp, zsmul_zero,
+      Finsupp.single_eq_of_ne hp.symm, zero_mul, zero_zsmul]
+
+/-- **The coefficient of a critical point of index `0` through its normal-slice map.** For a
+critical point `q` of index `0` on the level `c` and a class `x` of `H₀(M_b, M_a; ℤ)`, `ρ_q x` is
+the coefficient of `q` in `x` for the oriented cell basis, times the sign of `𝔬` at `q`, times the
+class of the point `0` of `ℝ⁰`. -/
+theorem normalSliceMap_eq_bandCellEquiv_smul_zero
+    (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = 0})
+    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
+      (bandCellEquiv D 0 hcompact hcrit hf x q * ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
+        (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
+            (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
+          (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))
+            ).singularHomologyπ (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
+  rw [normalSliceMap_eq_bandCellEquiv_smul, ← normalSliceMap_bandCellClass_self D q hf.contMDiff
+      hcompact hcrit,
+    normalSliceMap_bandCellClass_self_zero]
+
+/-- **The coefficient of a critical point of positive index through its normal-slice map.** For a
+critical point `q` of index `n + 1` on the level `c` and a class `x` of `Hₙ₊₁(M_b, M_a; ℤ)`,
+`ρ_q x` is the coefficient of `q` in `x` for the oriented cell basis, times the sign of `𝔬` at
+`q`, times the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of
+`Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of Tau Ceti's standard local orientation. -/
+theorem normalSliceMap_eq_bandCellEquiv_smul_succ {n : ℕ}
+    (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = n + 1})
+    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
+      (bandCellEquiv D (n + 1) hcompact hcrit hf x q *
+          ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
+        (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
+  rw [normalSliceMap_eq_bandCellEquiv_smul, ← normalSliceMap_bandCellClass_self D q hf.contMDiff
+      hcompact hcrit,
+    normalSliceMap_bandCellClass_self_succ]
+
+/-- **The coefficient of a critical point read off its normal-slice map.** For a critical point
+`q` of index `n + 1` on the level `c` and a class `x` of `Hₙ₊₁(M_b, M_a; ℤ)`, the coefficient of
+`q` in `x` for the oriented cell basis `TauCeti.MorseOrientation.bandCellEquiv` is the sign of `𝔬`
+at `q` times the integer that Tau Ceti's standard local orientation
+`TauCeti.stdULiftLocalHomologyIso` assigns to `ρ_q x`. This is the analogue for the band of Tau
+Ceti's `TauCeti.cellularChainBasis_repr_eq_inv_cellLocalClass`. -/
+theorem bandCellEquiv_apply_eq_normalizedSign_mul {n : ℕ}
+    (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = n + 1})
+    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)) :
+    bandCellEquiv D (n + 1) hcompact hcrit hf x q =
+      ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ) *
+        ((stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+          (D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit
+            x)).down := by
+  rw [normalSliceMap_eq_bandCellEquiv_smul_succ D hcompact hcrit hf, map_zsmul,
+    Iso.inv_hom_id_apply]
+  obtain h | h := Int.units_eq_one_or (𝔬.normalizedSign q.val.val) <;> simp [h]
 
 end NormalSlice
 

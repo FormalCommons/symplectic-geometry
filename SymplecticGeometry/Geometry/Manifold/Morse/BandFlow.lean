@@ -66,7 +66,8 @@ flow carries the set into the neighbourhood
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorems 3.1 and 3.2, Remark 3.4.
 -/
 

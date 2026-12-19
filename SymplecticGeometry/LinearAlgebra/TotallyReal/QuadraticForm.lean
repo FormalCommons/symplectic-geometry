@@ -29,7 +29,7 @@ dimension with Tau Ceti's `QuadraticForm.two_mul_finrank_le_of_add_comp_posDef` 
 
 ## References
 
-* J. Milnor, *Morse Theory*, Princeton University Press, 1963, Section 7.
+* [J. Milnor, *Morse Theory*][Milnor1963], Princeton University Press, 1963, Section 7.
 -/
 
 public section
