@@ -35,7 +35,9 @@ isolation of each critical point as the hypothesis in place of its nondegeneracy
 critical set.
 
 The same isolation makes the critical set of a Morse function discrete
-(`TauCeti.IsMorse.isDiscrete_criticalPoints`). On a manifold without boundary, a smooth function
+(`TauCeti.IsMorse.isDiscrete_criticalPoints`), and a level inside a compact band holds finitely
+many of them (`TauCeti.IsMorse.finite_criticalPoints_level`), by Tau Ceti's
+`TauCeti.IsMorse.finite_criticalPoints_inter`. On a manifold without boundary, a smooth function
 that agrees with a Morse function near each of its own critical points is Morse
 (`TauCeti.IsMorse.of_forall_eventuallyEq`), the counterpart for Morse functions of
 `SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`.
@@ -110,6 +112,19 @@ theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criti
   isDiscrete_iff_nhdsNE.2 fun _ hx ↦ inf_principal_eq_bot.2
     (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
       hx).eventually_notMem_criticalPoints
+
+/-- A Morse function whose band `f⁻¹[a, b]` is compact has finitely many critical points on each
+level `c ∈ [a, b]`. -/
+theorem IsMorse.finite_criticalPoints_level (hf : IsMorse I f) {a b c : ℝ}
+    (hcompact : IsCompact (f ⁻¹' Icc a b)) (hc : c ∈ Icc a b) :
+    Finite {p : criticalPoints I f // f p = c} := by
+  have := ((hf.finite_criticalPoints_inter hcompact).subset
+    (inter_subset_inter_right _ (preimage_mono (singleton_subset_iff.2 hc)))).to_subtype
+  refine Finite.of_injective (fun p : {p : criticalPoints I f // f p = c} ↦
+    (⟨p, p.val.property, p.property⟩ : ↥(criticalPoints I f ∩ f ⁻¹' {c})))
+    fun p q h ↦ ?_
+  have h' := congrArg Subtype.val h
+  exact Subtype.ext (Subtype.ext h')
 
 omit [IsManifold I 1 M] in
 open scoped ContDiff in

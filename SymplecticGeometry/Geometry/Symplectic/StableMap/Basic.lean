@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap.StableClasses
 public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.IsomorphismClasses
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 
 /-!
 # Stable maps and their moduli set
@@ -34,7 +35,9 @@ those of Tau Ceti's `TauCeti.effectiveClasses`, which this file bundles into a s
 * the class `TauCeti.normalizationClass u` is `β`.
 
 So the class of a stable map lies in `TauCeti.effectiveClasses (Jfam p) g n`
-(`SymplecticGeometry.StableMap.class_mem_effectiveClasses`).
+(`SymplecticGeometry.StableMap.class_mem_effectiveClasses`), and its curve satisfies the
+conditions on the curve alone, `SymplecticGeometry.IsPrestableDomain g`, which stable domain
+curves share (`SymplecticGeometry.StableMap.isPrestableDomain`).
 
 An arrow between two stable maps is an arrow of Tau Ceti's map groupoid
 `(TauCeti.NodalGluing.AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements` between
@@ -68,6 +71,8 @@ in that universe; every curve of the source is isomorphic to one of them.
 
 ## Main results
 
+* `SymplecticGeometry.StableMap.isPrestableDomain`: the curve of a stable map is a prestable
+  domain.
 * `SymplecticGeometry.StableMap.class_mem_effectiveClasses`: the class of a stable map is
   effective.
 * `SymplecticGeometry.StableMap.isIsomorphic_iff`: two stable maps are isomorphic exactly when
@@ -131,6 +136,12 @@ attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t
   compactSpace connectedSpace connectedSpace_gluedCurve
 
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ} {β : secondHomology M}
+
+/-- **The curve of a stable map is a prestable domain** of genus `g`: it has finitely many
+components and flag pairs, Hausdorff, compact and connected complex manifolds as components, a
+connected glued curve, and arithmetic genus `g`. -/
+theorem isPrestableDomain (x : StableMap Jfam g n β) : IsPrestableDomain g x.curve :=
+  .mk x.genus_eq
 
 /-- **The class of a stable map is effective.** -/
 theorem class_mem_effectiveClasses (x : StableMap Jfam g n β) :
