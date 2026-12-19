@@ -7,9 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
+public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import TauCeti.Algebra.Homology.TotalComplex.MappingCone
 
 /-!
@@ -26,7 +24,16 @@ the arrows of `A` to the flags with a vertex deleted plus `(-1)ᵖ` times the in
 differential (`TauCeti.IntervalDiagram.hocolimι_d`).
 
 Tau Ceti's `TauCeti.IntervalDiagram.total` is the same construction for `ℕ`-graded chain
-complexes; this file allows unbounded cochain complexes.
+complexes; this file allows unbounded cochain complexes. The naturality of the summand
+inclusions, the vertex inclusion and the invariance under quasi-isomorphisms are adapted from Tau
+Ceti's API for `IntervalDiagram.total`: `hocolimι_hocolimMap`, `hocolimMap_zero` and the
+`PreservesZeroMorphisms` instance follow `IntervalDiagram.ιTotal_totalMap`,
+`IntervalDiagram.totalMap_zero` and the instance on `IntervalDiagram.totalFunctor`;
+`vertexHocolimι` and `vertexHocolimι_hocolimMap` follow `IntervalDiagram.vertexι` and
+`IntervalDiagram.vertexι_totalMap`; and `quasiIso_hocolimMap` follows
+`IntervalDiagram.quasiIso_totalMap`. The functor `hocolimFunctor` is Tau Ceti's diagram of total
+complexes `CategoryTheory.Functor.totalComplex` of the diagram of flag bicomplexes, so its
+functoriality comes from there.
 
 ## Main definitions
 
@@ -250,11 +257,42 @@ section Map
 
 variable {A B E : IntervalDiagram S (CochainComplex D ℤ)}
 
+variable (S D) in
+/-- **The homotopy colimit, as a functor** on interval diagrams of cochain complexes over a finite
+partially ordered set: Tau Ceti's diagram of total complexes `Functor.totalComplex` of the diagram
+of flag bicomplexes. -/
+-- The body is exposed so that its values and maps are definitionally the homotopy colimits and the
+-- maps of homotopy colimits (`hocolimFunctor_obj`, `hocolimFunctor_map`), and so that results
+-- stated for `Functor.totalComplex` apply to it.
+@[expose]
+def hocolimFunctor : IntervalDiagram S (CochainComplex D ℤ) ⥤ CochainComplex D ℤ :=
+  letI (A : IntervalDiagram S (CochainComplex D ℤ)) : HomologicalComplex₂.HasTotal
+      ((flagComplexFunctor S (CochainComplex D ℤ) ⋙
+        (ComplexShape.embeddingUpIntLE 0).extendFunctor _).obj A) (ComplexShape.up ℤ) :=
+    inferInstanceAs ((flagBicomplex A).HasTotal (ComplexShape.up ℤ))
+  (flagComplexFunctor S (CochainComplex D ℤ) ⋙
+    (ComplexShape.embeddingUpIntLE 0).extendFunctor _).totalComplex (ComplexShape.up ℤ)
+
+@[simp]
+lemma hocolimFunctor_obj (A : IntervalDiagram S (CochainComplex D ℤ)) :
+    (hocolimFunctor S D).obj A = hocolim A :=
+  (rfl)
+
 /-- The map of homotopy colimits induced by a map of interval diagrams. -/
 def hocolimMap (α : A ⟶ B) : hocolim A ⟶ hocolim B :=
-  HomologicalComplex₂.total.map
-    (HomologicalComplex.extendMap (flagComplexMap α) (ComplexShape.embeddingUpIntLE 0) :
-      flagBicomplex A ⟶ flagBicomplex B) _
+  (hocolimFunctor S D).map α
+
+@[simp]
+lemma hocolimFunctor_map (α : A ⟶ B) : (hocolimFunctor S D).map α = hocolimMap α :=
+  (rfl)
+
+/-- The map of homotopy colimits induced by `α` is the map of total complexes induced by the map
+of flag bicomplexes. -/
+lemma hocolimMap_def (α : A ⟶ B) :
+    hocolimMap α = HomologicalComplex₂.total.map
+      (HomologicalComplex.extendMap (flagComplexMap α) (ComplexShape.embeddingUpIntLE 0) :
+        flagBicomplex A ⟶ flagBicomplex B) _ :=
+  (rfl)
 
 /-- The map of homotopy colimits induced by `α` acts on each summand by the component of `α`. -/
 @[reassoc (attr := simp)]
@@ -262,7 +300,7 @@ lemma hocolimι_hocolimMap (α : A ⟶ B) {s : Finset (LinearExtension S)} (hs :
     (hp : #s = p + 1) (n q : ℤ) (h : n + p = q) :
     A.hocolimι hs hp n q h ≫ (hocolimMap α).f n =
       (α.app (op (flagInterval hs))).f q ≫ B.hocolimι hs hp n q h := by
-  rw [hocolimι, hocolimι, hocolimMap, Category.assoc, Category.assoc,
+  rw [hocolimι, hocolimι, hocolimMap_def, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_map, ← HomologicalComplex.comp_f_assoc,
     HomologicalComplex.extendMap_f _ _ (embeddingUpIntLE_zero_f p)]
   rw [← HomologicalComplex.comp_f_assoc]
@@ -270,30 +308,18 @@ lemma hocolimι_hocolimMap (α : A ⟶ B) {s : Finset (LinearExtension S)} (hs :
 
 @[simp]
 lemma hocolimMap_id (A : IntervalDiagram S (CochainComplex D ℤ)) :
-    hocolimMap (𝟙 A) = 𝟙 (hocolim A) := by
-  ext n : 1
-  exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
+    hocolimMap (𝟙 A) = 𝟙 (hocolim A) :=
+  (hocolimFunctor S D).map_id A
 
 @[simp]
 lemma hocolimMap_comp (α : A ⟶ B) (β : B ⟶ E) :
-    hocolimMap (α ≫ β) = hocolimMap α ≫ hocolimMap β := by
-  ext n : 1
-  exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
+    hocolimMap (α ≫ β) = hocolimMap α ≫ hocolimMap β :=
+  (hocolimFunctor S D).map_comp α β
 
 @[simp]
 lemma hocolimMap_zero : hocolimMap (0 : A ⟶ B) = 0 := by
   ext n : 1
   exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
-
-variable (S D) in
-/-- **The homotopy colimit, as a functor** on interval diagrams of cochain complexes over a finite
-partially ordered set. -/
--- The body is exposed so that its values and maps are definitionally the homotopy colimits and the
--- maps of homotopy colimits (`hocolimFunctor_obj`, `hocolimFunctor_map`).
-@[expose, simps]
-def hocolimFunctor : IntervalDiagram S (CochainComplex D ℤ) ⥤ CochainComplex D ℤ where
-  obj := hocolim
-  map := hocolimMap
 
 instance : (hocolimFunctor S D).PreservesZeroMorphisms where
   map_zero _ _ := hocolimMap_zero
@@ -363,7 +389,7 @@ theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
       by_contra h
       exact hp ((HomologicalComplex.eval _ _ _).map_isZero
         (isZero_flagBicomplex_X E (by simp only [Set.mem_Icc, not_and_or, not_le] at h; omega)))
-  rw [hocolimMap]
+  rw [hocolimMap_def]
   refine HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals _ (hfin A) (hfin B)
     (Or.inl fun p ↦ ?_)
   by_cases hp : 0 < p
