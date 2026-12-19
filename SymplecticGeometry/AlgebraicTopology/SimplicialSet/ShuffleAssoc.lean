@@ -45,8 +45,10 @@ Tau Ceti's `SSet.alexanderWhitneyKoszulBraidingHomotopy` and its naturality lemm
 
 ## References
 
-* S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
-* S. Eilenberg and S. Mac Lane, *Acyclic models*, Amer. J. Math. 75 (1953).
+* [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
+  Amer. J. Math. 75 (1953).
+* [S. Eilenberg and S. Mac Lane, *Acyclic models*][EilenbergMacLane1953Acyclic],
+  Amer. J. Math. 75 (1953).
 -/
 
 public section
