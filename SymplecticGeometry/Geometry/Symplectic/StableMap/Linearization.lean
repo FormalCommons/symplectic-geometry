@@ -87,31 +87,53 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
 This is the vertical differential of McDuff and Salamon, Appendix A.3, whose independence of the
 trivialization at a zero is Tau Ceti's `TauCeti.sectionLinearization_eq_symmL_comp`.
 
+## The derivative of the half-normalized Cauchy–Riemann expression in coordinates
+
+For maps `u : U → V` between normed spaces, `j : U →L[ℝ] U` and a field `J` of endomorphisms of
+`V`, `SymplecticGeometry.normalizedCauchyRiemannDeriv j J u ξ x` is the derivative of
+`u ↦ J(u x) ∘ CR(u) x / 2` in the direction `ξ`, where `CR` is Tau Ceti's coordinate
+Cauchy–Riemann operator `TauCeti.cauchyRiemannOperator`. Besides Tau Ceti's linearization
+`TauCeti.cauchyRiemannLinearization` of `CR`, it has a term from the derivative of `J(u x)`,
+which vanishes where `CR(u) x = 0`; there it is Tau Ceti's
+`TauCeti.normalizedCauchyRiemannLinearization`
+(`SymplecticGeometry.normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization`). It is
+real-linear in differentiable directions (`SymplecticGeometry.normalizedCauchyRiemannDeriv_add`,
+`SymplecticGeometry.normalizedCauchyRiemannDeriv_smul`), and
+`SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
+derivative along a jointly `C²` family of maps, from Tau Ceti's
+`TauCeti.fderiv_cauchyRiemannOperator_apply` and the product rule. It drops the zero of Tau
+Ceti's `TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`.
+
 ## The derivative of `∂bar_J` along a family of maps
 
 For a family `u t` of maps from the normalization, jointly `C²` near `(0, x)` on the component
-`C i` of `z = ⟨i, x⟩`, with `∂bar_J (u 0) (z) = 0`, the derivative of the family of sections
-`t ↦ ∂bar_J (u t) (z)` at `t = 0` is computed in charts:
+`C i` of `z = ⟨i, x⟩`, the derivative of the family of sections `t ↦ ∂bar_J (u t) (z)` at
+`t = 0` is computed in charts, whether or not `∂bar_J (u 0) (z)` vanishes:
 
-* `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization`:
-  read in the extended charts `ψ` of `C i` at `x` and `φ` of `M` at `u 0 z`, it is Tau Ceti's
-  half-normalized coordinate linearization `TauCeti.normalizedCauchyRiemannLinearization` of the
-  reading `φ ∘ u 0 ∘ ψ⁻¹` of `u 0`, applied to the reading `∂_t (φ ∘ u t ∘ ψ⁻¹)` of the variation
-  at `t = 0`. The analytic input is Tau Ceti's
-  `TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`, the same statement for families of maps
-  between normed spaces. To use it, `∂bar_J (u t) (z)` is read for each `t` near `0` in the fixed
-  chart `φ`, which is not centred at `u t z`: the derivative of `φ` carries `J` to the structure
-  `J.inChart (u 0 z)` read in the chart (Tau Ceti's
+* `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv`: read in the
+  extended charts `ψ` of `C i` at `x` and `φ` of `M` at `u 0 z`, it is
+  `SymplecticGeometry.normalizedCauchyRiemannDeriv` of the reading `φ ∘ u 0 ∘ ψ⁻¹` of `u 0`, in
+  the direction of the reading `∂_t (φ ∘ u t ∘ ψ⁻¹)` of the variation at `t = 0`. To prove it,
+  `∂bar_J (u t) (z)` is read for each `t` near `0` in the fixed chart `φ`, which is not centred
+  at `u t z`: the derivative of `φ` carries `J` to the structure `J.inChart (u 0 z)` read in the
+  chart (Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.inChart_extChartAt_apply_eq_mfderiv`), and the
-  derivative of the chart `ψ` of the complex curve `C i` is the identity at `x`. At `t = 0` the
-  coordinate operator vanishes, by
+  derivative of the chart `ψ` of the complex curve `C i` is the identity at `x`. So the reading
+  is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t`, and it is
+  differentiable at `t = 0`
+  (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_delbar`).
+* `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization`:
+  where `∂bar_J (u 0) (z) = 0`, it is Tau Ceti's half-normalized coordinate linearization
+  `TauCeti.normalizedCauchyRiemannLinearization` of that reading, since the coordinate operator
+  vanishes at the chart centre, by
   `SymplecticGeometry.StableMap.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar`.
 * `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_of_eventuallyEq`: two such families that
   agree at `t = 0` near `x` on `C i`, and whose variations `∂_t u t ⟨i, y⟩` at `t = 0` agree
   there, give the same derivative of `∂bar_J` at `z`.
 
-This is the linearized operator `D_u` of McDuff and Salamon, Section 3.1, at a zero of
-`∂bar_J`, written in local coordinates.
+At a zero of `∂bar_J`, this is the linearized operator `D_u` of McDuff and Salamon, Section 3.1,
+written in local coordinates; away from a zero it is the derivative of `∂bar_J` read in the
+chart at `u 0 z` (`SymplecticGeometry.StableMap.sectionDeriv_eq_deriv_self`).
 
 ## References
 
@@ -128,6 +150,107 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 noncomputable section
 
 namespace SymplecticGeometry
+
+section NormalizedCauchyRiemannDeriv
+
+open TauCeti ContinuousLinearMap Filter
+open scoped Topology
+
+variable {P U V : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup U]
+  [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- The formula for the derivative of the half-normalized Cauchy–Riemann expression
+`J(u) ∘ (du ∘ j - J(u) ∘ du) / 2` at a map `u : U → V` in the direction `ξ : U → V`, taken at
+`x`, for a field `J` of endomorphisms of `V` (`fderiv_inv_two_smul_comp_cauchyRiemannOperator`):
+`(dJ(u x)(ξ x) ∘ (du ∘ j - J(u x) ∘ du) + J(u x) ∘ D_u ξ) / 2`, where `D_u` is Tau Ceti's
+`TauCeti.cauchyRiemannLinearization`. At a zero of the Cauchy–Riemann defect the first term
+vanishes and this is Tau Ceti's `TauCeti.normalizedCauchyRiemannLinearization`
+(`normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization`). -/
+def normalizedCauchyRiemannDeriv (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V) (x : U) :
+    U →L[ℝ] V :=
+  (2⁻¹ : ℝ) • ((fderiv ℝ J (u x) (ξ x)).comp (cauchyRiemannOperator j J u x) +
+    (J (u x)).comp (cauchyRiemannLinearization j J u ξ x))
+
+/-- The definition of `normalizedCauchyRiemannDeriv`. -/
+theorem normalizedCauchyRiemannDeriv_def (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V)
+    (x : U) :
+    normalizedCauchyRiemannDeriv j J u ξ x =
+      (2⁻¹ : ℝ) • ((fderiv ℝ J (u x) (ξ x)).comp (cauchyRiemannOperator j J u x) +
+        (J (u x)).comp (cauchyRiemannLinearization j J u ξ x)) :=
+  (rfl)
+
+/-- Evaluation of `normalizedCauchyRiemannDeriv` on a vector. -/
+theorem normalizedCauchyRiemannDeriv_apply (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V)
+    (x v : U) :
+    normalizedCauchyRiemannDeriv j J u ξ x v =
+      (2⁻¹ : ℝ) • (fderiv ℝ J (u x) (ξ x) (cauchyRiemannOperator j J u x v) +
+        J (u x) (cauchyRiemannLinearization j J u ξ x v)) := by
+  rw [normalizedCauchyRiemannDeriv_def, smul_apply, add_apply, comp_apply, comp_apply]
+
+/-- At a zero of the Cauchy–Riemann defect, `normalizedCauchyRiemannDeriv` is Tau Ceti's
+half-normalized linearization. -/
+theorem normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {u : U → V} {x : U} (h : cauchyRiemannOperator j J u x = 0)
+    (ξ : U → V) :
+    normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannLinearization j J u ξ x := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannLinearization_def, h, comp_zero,
+    zero_add]
+
+/-- `normalizedCauchyRiemannDeriv` is additive in differentiable directions. -/
+theorem normalizedCauchyRiemannDeriv_add (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ η : U → V)
+    (x : U) (hξ : DifferentiableAt ℝ ξ x) (hη : DifferentiableAt ℝ η x) :
+    normalizedCauchyRiemannDeriv j J u (ξ + η) x =
+      normalizedCauchyRiemannDeriv j J u ξ x + normalizedCauchyRiemannDeriv j J u η x := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannDeriv_def,
+    normalizedCauchyRiemannDeriv_def, cauchyRiemannLinearization_add j J u ξ η x hξ hη,
+    Pi.add_apply, map_add, add_comp, comp_add, ← smul_add]
+  abel_nf
+
+/-- `normalizedCauchyRiemannDeriv` respects real multiples of the direction. -/
+theorem normalizedCauchyRiemannDeriv_smul (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V)
+    (x : U) (c : ℝ) :
+    normalizedCauchyRiemannDeriv j J u (c • ξ) x = c • normalizedCauchyRiemannDeriv j J u ξ x := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannDeriv_def,
+    cauchyRiemannLinearization_smul, Pi.smul_apply, map_smul, smul_comp, comp_smul, ← smul_add,
+    smul_comm]
+
+/-- `normalizedCauchyRiemannDeriv` at `x` depends only on the germ of the direction at `x`. -/
+theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {u ξ η : U → V} {x : U} (h : ξ =ᶠ[𝓝 x] η) :
+    normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannDeriv j J u η x := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannDeriv_def,
+    h.cauchyRiemannLinearization_eq, h.self_of_nhds]
+
+/-- **The derivative of the half-normalized Cauchy–Riemann expression along a family of maps.**
+For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of endomorphisms
+differentiable at `u p x`, the derivative at `p` in the direction `h` of
+`q ↦ J(u q x) ∘ (d(u q) ∘ j - J(u q x) ∘ d(u q)) / 2`, taken at `x`, is
+`normalizedCauchyRiemannDeriv` of `u p` in the direction `y ↦ ∂_h u q y` at `q = p`. Unlike
+Tau Ceti's `TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`, the defect of `u p` need not
+vanish at `x`, and `J` need not square to `-1`. -/
+theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
+    (u : P → U → V) (p : P) (x : U) (hu : ContDiffAt ℝ 2 (Function.uncurry u) (p, x))
+    (hJ : DifferentiableAt ℝ J (u p x)) (h : P) :
+    fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p h =
+      normalizedCauchyRiemannDeriv j J (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
+  have hup : DifferentiableAt ℝ (u · x) p := by
+    exact (hu.differentiableAt (by norm_num)).comp p
+      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
+  have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
+    hJ.comp (p, u p x) differentiableAt_snd
+  have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
+  have hJu : DifferentiableAt ℝ (fun q ↦ J (u q x)) p := hJ.comp p hup
+  rw [fderiv_fun_const_smul (hJu.clm_comp hcr), fderiv_clm_comp hJu hcr]
+  ext v
+  have hd := fderiv_cauchyRiemannOperator_apply j (fun _ : P ↦ J) u p x hu hJp h v
+  simp only [fderiv_fun_const, zero_apply, sub_zero] at hd
+  have hc : fderiv ℝ (fun q ↦ J (u q x)) p = (fderiv ℝ J (u p x)).comp (fderiv ℝ (u · x) p) :=
+    fderiv_comp p hJ hup
+  simp only [smul_apply, add_apply, comp_apply, compL_apply, flip_apply,
+    normalizedCauchyRiemannDeriv_apply, hc, hd]
+  rw [add_comm]
+
+end NormalizedCauchyRiemannDeriv
 
 namespace StableMap
 
@@ -534,10 +657,130 @@ private theorem sectionInChart_delbar_apply (J : SmoothAlmostComplexStructure I 
   congr 3
   exact h1 _
 
+omit [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] in
+/-- The reading `(t, w) ↦ φ (u t ⟨i, ψ⁻¹ w⟩)` of a family of maps in the extended charts `ψ` of
+`C i` at `x` and `φ` of `M` at `u 0 ⟨i, x⟩` is jointly `C²` near `(0, ψ x)` when the family is
+jointly `C²` near `(0, x)` on `C i`. -/
+theorem contDiffAt_uncurry_extChartAt [I.Boundaryless]
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    ContDiffAt ℝ 2 (Function.uncurry fun t w ↦
+      extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
+      (0, extChartAt 𝓘(ℝ, ℂ) x x) := by
+  have h := ((contMDiffAt_extChartAt (x := u 0 ⟨i, x⟩)).comp (0, x)
+    hu).contDiffAt_comp_prod_extChartAt_symm
+  simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq,
+    Function.comp_apply] at h
+  -- `h` is the claim with `Function.uncurry` unfolded.
+  exact h
+
+/-- Near `t = 0`, the reading of `∂bar_J (u t)` at `⟨i, x⟩` in the chart `φ` of `M` at
+`u 0 ⟨i, x⟩` is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t` in
+the charts `ψ` at `x` and `φ`, the structure `J_φ` read in `φ`, and Tau Ceti's coordinate
+Cauchy–Riemann operator `CR` for multiplication by `i`. -/
+theorem sectionInChart_delbar_eventuallyEq [I.Boundaryless]
+    (J : SmoothAlmostComplexStructure I M)
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    sectionInChart (u 0 ⟨i, x⟩) u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =ᶠ[𝓝 0] fun t ↦
+      (2⁻¹ : ℝ) • (J.inChart (u 0 ⟨i, x⟩) (extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩))).comp
+        (cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ)
+          (J.inChart (u 0 ⟨i, x⟩))
+          (fun w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
+          (extChartAt 𝓘(ℝ, ℂ) x x)) := by
+  set φ := extChartAt I (u 0 ⟨i, x⟩)
+  set ψ := extChartAt 𝓘(ℝ, ℂ) x
+  set Jc := J.inChart (u 0 ⟨i, x⟩)
+  set v : ℝ → ℂ → E' := fun t w ↦ φ (u t ⟨i, ψ.symm w⟩) with hv
+  have hux (t : ℝ) : v t (ψ x) = φ (u t ⟨i, x⟩) := by simp only [hv, ψ, extChartAt_to_inv]
+  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
+    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
+  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ φ.source :=
+    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
+  have hdiff : ∀ᶠ t in 𝓝 (0 : ℝ), MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
+    have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
+      (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
+    filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
+      with t ht
+    exact (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)
+  filter_upwards [hsrc, hdiff] with t hs hd
+  -- The right side is `J_φ(v t) ∘ CR(v t) / 2` with `v` unfolded.
+  change _ = (2⁻¹ : ℝ) • (Jc (φ (u t ⟨i, x⟩))).comp
+    (cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ) Jc (v t) (ψ x))
+  have hs' (w : E') : Jc (v t (ψ x)) (Jc (v t (ψ x)) w) = -w := by
+    rw [hux]
+    exact J.inChart_inChart _ (φ.map_source hs) w
+  ext w
+  have hkey : sectionInChart (u 0 ⟨i, x⟩) u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ t w =
+      (2⁻¹ : ℝ) • (fderiv ℝ (v t) (ψ x) w + Jc (v t (ψ x))
+        (fderiv ℝ (v t) (ψ x) ((Complex.I • ContinuousLinearMap.id ℝ ℂ) w))) := by
+    rw [hux]
+    exact sectionInChart_delbar_apply J hs hd w
+  rw [hkey, ← hux]
+  simp [cauchyRiemannOperator_apply, hs', add_comm]
+
+/-- The reading of `t ↦ ∂bar_J (u t)` at `⟨i, x⟩` in the extended chart of `M` at
+`u 0 ⟨i, x⟩` is differentiable at `t = 0`, for a family `u t` of maps from the normalization that
+is jointly `C²` near `(0, x)` on the component `C i`. -/
+theorem differentiableAt_sectionInChart_delbar [I.Boundaryless]
+    (J : SmoothAlmostComplexStructure I M)
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    DifferentiableAt ℝ (sectionInChart (u 0 ⟨i, x⟩) u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩) 0 := by
+  set ψ := extChartAt 𝓘(ℝ, ℂ) x
+  set Jc := J.inChart (u 0 ⟨i, x⟩)
+  set v : ℝ → ℂ → E' := fun t w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, ψ.symm w⟩)
+  have hv2 : ContDiffAt ℝ 2 (Function.uncurry v) (0, ψ x) := contDiffAt_uncurry_extChartAt hu
+  -- The base point `v 0 (ψ x)` is the reading of `u 0` at the chart centre by definition.
+  have hJ0 : DifferentiableAt ℝ Jc (v 0 (ψ x)) :=
+    J.differentiableAt_inChart_writtenInExtChartAt (fun y ↦ u 0 ⟨i, y⟩) x
+  have hvx : DifferentiableAt ℝ (fun t ↦ v t (ψ x)) 0 :=
+    DifferentiableAt.comp (g := Function.uncurry v) (f := fun t : ℝ ↦ (t, ψ x)) 0
+      (hv2.differentiableAt (by norm_num))
+      (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : ℝ) (ψ x)).differentiableAt
+  have hcr := differentiableAt_cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ)
+    (fun _ ↦ Jc) v 0 (ψ x) hv2 (hJ0.comp (0, v 0 (ψ x)) differentiableAt_snd)
+  refine DifferentiableAt.congr_of_eventuallyEq ?_ (sectionInChart_delbar_eventuallyEq J hu)
+  have hux (t : ℝ) : v t (ψ x) = extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩) := by
+    simp only [v, ψ, extChartAt_to_inv]
+  simp_rw [← hux]
+  exact ((hJ0.comp 0 hvx).clm_comp hcr).const_smul (2⁻¹ : ℝ)
+
 /-- **The derivative of `∂bar_J` along a family of maps, in charts.** Let `u t` be a family of
-maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`, such that
-`∂bar_J (u 0)` vanishes at `⟨i, x⟩`. Then the derivative at `t = 0` of `∂bar_J (u t)` at
-`⟨i, x⟩` (`sectionDeriv`) is Tau Ceti's half-normalized coordinate linearization
+maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. Then the
+derivative at `t = 0` of `∂bar_J (u t)` at `⟨i, x⟩` (`sectionDeriv`) is
+`normalizedCauchyRiemannDeriv`, read in the extended charts `ψ` of `C i` at `x` and `φ` of `M`
+at `u 0 ⟨i, x⟩`: that of the reading of `u 0`, for multiplication by `i` on `ℂ` and the
+structure `J` read in the chart, in the direction of the reading `w ↦ ∂_t (φ ∘ u t ∘ ψ⁻¹) w` at
+`t = 0` of the variation, and taken at the chart centre. `∂bar_J (u 0)` need not vanish at
+`⟨i, x⟩`. -/
+theorem sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv [I.Boundaryless]
+    (J : SmoothAlmostComplexStructure I M)
+    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
+    sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
+      normalizedCauchyRiemannDeriv (Complex.I • ContinuousLinearMap.id ℝ ℂ)
+        (J.inChart (u 0 ⟨i, x⟩)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩)
+        (fun w ↦ deriv (fun t ↦
+          extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩)) 0)
+        (extChartAt 𝓘(ℝ, ℂ) x x) := by
+  set ψ := extChartAt 𝓘(ℝ, ℂ) x
+  set Jc := J.inChart (u 0 ⟨i, x⟩)
+  set v : ℝ → ℂ → E' := fun t w ↦ extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, ψ.symm w⟩)
+  have hux (t : ℝ) : v t (ψ x) = extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩) := by
+    simp only [v, ψ, extChartAt_to_inv]
+  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
+    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
+  -- The base point `v 0 (ψ x)` is the reading of `u 0` at the chart centre by definition.
+  have hJ0 : DifferentiableAt ℝ Jc (v 0 (ψ x)) :=
+    J.differentiableAt_inChart_writtenInExtChartAt (fun y ↦ u 0 ⟨i, y⟩) x
+  have h := fderiv_inv_two_smul_comp_cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ)
+    Jc v 0 (ψ x) (contDiffAt_uncurry_extChartAt hu) hJ0 1
+  simp only [fderiv_apply_one_eq_deriv, hux] at h
+  rw [sectionDeriv_eq_deriv_self hcont, (sectionInChart_delbar_eventuallyEq J hu).deriv_eq, h]
+  -- `v 0` is `writtenInExtChartAt 𝓘(ℝ, ℂ) I x (fun y ↦ u 0 ⟨i, y⟩)` by definition.
+  rfl
+
+/-- **The derivative of `∂bar_J` along a family of maps at a zero, in charts.** Let `u t` be a
+family of maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`,
+such that `∂bar_J (u 0)` vanishes at `⟨i, x⟩`. Then the derivative at `t = 0` of `∂bar_J (u t)`
+at `⟨i, x⟩` (`sectionDeriv`) is Tau Ceti's half-normalized coordinate linearization
 `normalizedCauchyRiemannLinearization`, read in the extended charts of `C i` at `x` and of `M` at
 `u 0 ⟨i, x⟩`: that of the reading of `u 0`, for multiplication by `i` on `ℂ` and the structure
 `J` read in the chart, applied to the reading `w ↦ ∂_t (φ ∘ u t ∘ ψ⁻¹) w` at `t = 0` of the
@@ -554,97 +797,30 @@ theorem sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization [I.Boundaryl
         (fun w ↦ deriv (fun t ↦
           extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩)) 0)
         (extChartAt 𝓘(ℝ, ℂ) x x) := by
-  set φ := extChartAt I (u 0 ⟨i, x⟩)
-  set ψ := extChartAt 𝓘(ℝ, ℂ) x
-  set j : ℂ →L[ℝ] ℂ := Complex.I • ContinuousLinearMap.id ℝ ℂ
-  set Jc := J.inChart (u 0 ⟨i, x⟩)
-  set v : ℝ → ℂ → E' := fun t w ↦ φ (u t ⟨i, ψ.symm w⟩) with hv
-  have hux (t : ℝ) : v t (ψ x) = φ (u t ⟨i, x⟩) := by simp only [hv, ψ, extChartAt_to_inv]
-  have hv2 : ContDiffAt ℝ 2 (Function.uncurry v) (0, ψ x) := by
-    have h := ((contMDiffAt_extChartAt (x := u 0 ⟨i, x⟩)).comp (0, x)
-      hu).contDiffAt_comp_prod_extChartAt_symm
-    simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq,
-      Function.comp_apply] at h
-    -- `h` is the claim with `Function.uncurry v` unfolded.
-    exact h
-  have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
-    (ContMDiffAt.curry_left (f := fun t y ↦ u t ⟨i, y⟩) hu).continuousAt
-  have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ φ.source :=
-    hcont.preimage_mem_nhds ((isOpen_extChartAt_source _).mem_nhds (mem_extChartAt_source _))
-  have hdiff : ∀ᶠ t in 𝓝 (0 : ℝ), MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u t ⟨i, y⟩) x := by
-    have ht : Tendsto (fun t : ℝ ↦ (t, x)) (𝓝 0) (𝓝 (0, x)) :=
-      (continuous_id.prodMk continuous_const).tendsto' _ _ rfl
-    filter_upwards [ht.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by decide)).1 hu)]
-      with t ht
-    exact (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) ht).mdifferentiableAt (by decide)
-  set A := sectionInChart (u 0 ⟨i, x⟩) u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ with hA
-  have hkey : ∀ᶠ t in 𝓝 0, ∀ w : TangentSpace 𝓘(ℝ, ℂ) x, A t w =
-      (2⁻¹ : ℝ) • (fderiv ℝ (v t) (ψ x) w + Jc (v t (ψ x)) (fderiv ℝ (v t) (ψ x) (j w))) := by
-    filter_upwards [hsrc, hdiff] with t hs hd w
-    rw [hux]
-    exact sectionInChart_delbar_apply J hs hd w
-  -- The structure read in the chart squares to `-1` near the centre, and is differentiable there.
-  -- The base point `v 0 (ψ x)` is the reading of `u 0` at the chart centre by definition.
-  have hsq : ∀ᶠ y in 𝓝 (v 0 (ψ x)), ∀ w, Jc y (Jc y w) = -w :=
-    J.eventually_inChart_inChart_writtenInExtChartAt (fun y ↦ u 0 ⟨i, y⟩) x
-  have hJ0 : DifferentiableAt ℝ Jc (v 0 (ψ x)) :=
-    J.differentiableAt_inChart_writtenInExtChartAt (fun y ↦ u 0 ⟨i, y⟩) x
+  have hd : MDifferentiableAt 𝓘(ℝ, ℂ) I (fun y ↦ u 0 ⟨i, y⟩) x :=
+    (ContMDiffAt.curry_right (f := fun t y ↦ u t ⟨i, y⟩) hu).mdifferentiableAt (by decide)
   -- The coordinate Cauchy–Riemann operator of `u 0` vanishes at the chart centre.
-  have hhol : cauchyRiemannOperator j Jc (v 0) (ψ x) = 0 := by
-    have h := cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar (J := J)
-      hdiff.self_of_nhds
-    rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold (mem_extChartAt_target x), h0,
-      ContinuousLinearMap.comp_zero, smul_zero] at h
-    -- `v 0` is `writtenInExtChartAt 𝓘(ℝ, ℂ) I x (fun y ↦ u 0 ⟨i, y⟩)` by definition.
-    exact h
-  -- `A` is differentiable at `0`, since near `0` it is `(J_φ(v t) ∘ CR(v t)) / 2`.
-  have hAd : DifferentiableAt ℝ A 0 := by
-    have hvx : DifferentiableAt ℝ (fun t ↦ v t (ψ x)) 0 :=
-      DifferentiableAt.comp (g := Function.uncurry v) (f := fun t : ℝ ↦ (t, ψ x)) 0
-        (hv2.differentiableAt (by norm_num))
-        (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : ℝ) (ψ x)).differentiableAt
-    have hcr := differentiableAt_cauchyRiemannOperator j (fun _ ↦ Jc) v 0 (ψ x) hv2
-      (DifferentiableAt.comp (g := Jc) (f := Prod.snd) (0, v 0 (ψ x)) hJ0 differentiableAt_snd)
-    have hB : DifferentiableAt ℝ (fun t ↦
-        (2⁻¹ : ℝ) • (Jc (v t (ψ x))).comp (cauchyRiemannOperator j Jc (v t) (ψ x))) 0 := by
-      simpa only [Pi.smul_def, Function.comp_def] using
-        ((hJ0.comp 0 hvx).clm_comp hcr).const_smul (2⁻¹ : ℝ)
-    refine hB.congr_of_eventuallyEq ?_
-    filter_upwards [hkey, hsrc] with t ht hs
-    have hs' (w : E') : Jc (v t (ψ x)) (Jc (v t (ψ x)) w) = -w := by
-      rw [hux]
-      exact J.inChart_inChart _ (φ.map_source hs) w
-    ext w
-    rw [ht w]
-    simp [cauchyRiemannOperator_apply, hs', add_comm]
-  rw [sectionDeriv_eq_deriv_self hcont, ← hA]
-  ext w
-  have happ : deriv A 0 w = deriv (fun t ↦ A t w) 0 := by
-    rw [deriv_clm_apply hAd (differentiableAt_const w), deriv_const, map_zero, add_zero]
-  have hev : (fun t ↦ A t w) =ᶠ[𝓝 0] fun t ↦
-      (2⁻¹ : ℝ) • (fderiv ℝ (v t) (ψ x) w + Jc (v t (ψ x)) (fderiv ℝ (v t) (ψ x) (j w))) :=
-    hkey.mono fun t ht ↦ ht w
-  rw [happ, hev.deriv_eq]
-  exact fderiv_normalizedCauchyRiemannOperator_apply j Jc v 0 (ψ x) hv2 hJ0 hsq hhol 1 w
+  have hhol := cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar (J := J) hd
+  rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold (mem_extChartAt_target x), h0,
+    ContinuousLinearMap.comp_zero, smul_zero] at hhol
+  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu,
+    normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization hhol]
 
 /-- **The derivative of `∂bar_J` depends only on the variation.** Let `u` and `u'` be families of
-maps as in `sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization`, with `∂bar_J (u 0)`
-vanishing at `⟨i, x⟩`. If, for `y` near `x` in the component `C i`, they agree at
-`t = 0` and their variations `∂_t u t ⟨i, y⟩` and `∂_t u' t ⟨i, y⟩` at `t = 0` agree, then the
-derivatives at `t = 0` of `∂bar_J (u t)` and `∂bar_J (u' t)` at `⟨i, x⟩` agree. -/
+maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. If, for
+`y` near `x` in `C i`, they agree at `t = 0` and their variations `∂_t u t ⟨i, y⟩` and
+`∂_t u' t ⟨i, y⟩` at `t = 0` agree, then the derivatives at `t = 0` of `∂bar_J (u t)` and
+`∂bar_J (u' t)` at `⟨i, x⟩` agree. `∂bar_J (u 0)` need not vanish at `⟨i, x⟩`. -/
 theorem sectionDeriv_delbar_eq_of_eventuallyEq [I.Boundaryless]
     (J : SmoothAlmostComplexStructure I M) {u' : ℝ → (Σ i, C i) → M}
     (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x))
     (hu' : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u' p.1 ⟨i, p.2⟩) (0, x))
-    (h0 : delbar J (u 0) ⟨i, x⟩ = 0)
     (heq : ∀ᶠ y in 𝓝 x, u 0 ⟨i, y⟩ = u' 0 ⟨i, y⟩ ∧
       mfderiv 𝓘(ℝ) I (fun t ↦ u t ⟨i, y⟩) 0 (1 : ℝ) =
         mfderiv 𝓘(ℝ) I (fun t ↦ u' t ⟨i, y⟩) 0 (1 : ℝ)) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
       sectionDeriv u' (fun t z ↦ delbar J (u' t) z) ⟨i, x⟩ := by
   have hx0 : u 0 ⟨i, x⟩ = u' 0 ⟨i, x⟩ := heq.self_of_nhds.1
-  have h0' : delbar J (u' 0) ⟨i, x⟩ = 0 :=
-    (delbar_congr_of_eventuallyEq (heq.mono fun _ h ↦ h.1)).symm.trans h0
   have hψ : Tendsto (extChartAt 𝓘(ℝ, ℂ) x).symm (𝓝 (extChartAt 𝓘(ℝ, ℂ) x x)) (𝓝 x) := by
     simpa only [extChartAt_to_inv] using
       (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
@@ -662,11 +838,11 @@ theorem sectionDeriv_delbar_eq_of_eventuallyEq [I.Boundaryless]
         (f := fun t y ↦ u' t ⟨i, y⟩) (hu'.of_le one_le_two) (mem_extChartAt_source _)),
       hψ.eventually heq] with w h1 h2 h3
     rw [h1, h2, h3.2, ← hx0, h3.1]
-  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J hu h0,
-    sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J hu' h0']
+  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu,
+    sectionDeriv_delbar_eq_normalizedCauchyRiemannDeriv J hu', hξ.normalizedCauchyRiemannDeriv_eq]
   ext v
-  simp only [normalizedCauchyRiemannLinearization_apply, cauchyRiemannLinearization_apply,
-    hw.fderiv_eq, hw.self_of_nhds, hξ.fderiv_eq, hξ.self_of_nhds]
+  simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
+    cauchyRiemannLinearization_apply, hw.fderiv_eq, hw.self_of_nhds]
   rw [hx0]
 
 end DelbarDeriv
