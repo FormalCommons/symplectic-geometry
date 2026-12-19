@@ -36,6 +36,9 @@ embedding `f_I` in place of the inclusion of an open subthickening, through Tau 
 * `TauCeti.ImplicitAtlas.IsLocallyOrientable.of_isOpenEmbedding`: local orientability of an
   implicit atlas passes back along equivariant open embeddings of thickenings that carry regular
   zeros to regular zeros.
+* `ImplicitAtlasWithBoundary.forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding`:
+  for atlases with boundary and an embedding with `f⁻¹(∂X_I) = ∂X'_I`, the same on the boundary
+  atlases, at a point of `∂X'_I` and its image in `∂X_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable.of_isOpenEmbedding`: the same for atlases
   with boundary, along embeddings that also identify the boundaries.
 
@@ -116,13 +119,55 @@ end ImplicitAtlas
 
 namespace ImplicitAtlasWithBoundary
 
+variable {bd : Set X} {bd' : Set X'}
+
+/-- **The condition of local orientability at a point of the boundary atlas is local.** Let `𝒜`
+and `𝒜'` be implicit atlases with boundary with the same groups, obstruction spaces and virtual
+dimension, and let `f : X'_I → X_I` be an open embedding that commutes with the actions of `Γ_I`
+and satisfies `f⁻¹(∂X_I) = ∂X'_I`. Then, for a point `x` of `∂X'_I`, every element of `Γ_I` fixing
+`f x` acts on `Hₙ(∂X_I, ∂X_I ∖ {f x}; ℤ)`, `n = d - 1 + dim E_I`, by the sign of its determinant on
+`E_I` exactly when every element of `Γ_I` fixing `x` acts on `Hₙ(∂X'_I, ∂X'_I ∖ {x}; ℤ)` by that
+sign. These are the conditions of local orientability of `𝒜.boundaryAtlas` at `f x` and of
+`𝒜'.boundaryAtlas` at `x`. -/
+theorem forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding
+    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+    (𝒜' : ImplicitAtlasWithBoundary Γ E ρ T' act' X' bd' d) {I : Finset A} {f : T' I → T I}
+    (hf : IsOpenEmbedding f) (hact : ∀ g z, act I g (f z) = f (act' I g z))
+    (hbd : ∀ x, f x ∈ 𝒜.boundary I ↔ x ∈ 𝒜'.boundary I) (x : 𝒜'.boundary I) :
+    (∀ (g : (α : I) → Γ α)
+      (hg : ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g
+        ⟨f x, (hbd x).2 x.property⟩ = ⟨f x, (hbd x).2 x.property⟩) (n : ℕ),
+      (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) →
+      localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
+          (ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
+        (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) •
+          𝟙 _) ↔
+    ∀ (g : (α : I) → Γ α)
+      (hg : ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary I g x = x) (n : ℕ),
+      (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) →
+      localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
+          (ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary I g).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
+        (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) •
+          𝟙 _ :=
+  -- On the boundaries, `f` restricts to an open embedding `∂X'_I → ∂X_I`.
+  ImplicitAtlas.forall_localHomologyMap_eq_sign_iff_of_isOpenEmbedding ρ (d - 1)
+    (T := fun I ↦ 𝒜.boundary I) (T' := fun I ↦ 𝒜'.boundary I)
+    (act := ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary)
+    (act' := ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary)
+    (f := fun x ↦ ⟨f x, (hbd x).2 x.property⟩)
+    ((hf.restrictPreimage (𝒜.boundary I)).comp
+      (Homeomorph.setCongr (ext fun x ↦ (hbd x).symm)).isOpenEmbedding)
+    (fun g z ↦ Subtype.ext <| by simp only [ImplicitAtlas.coe_restrictAct_apply, hact]) x
+
 /-- **Local orientability of atlases with boundary passes back along open embeddings of
 thickenings.** Let `𝒜` and `𝒜'` be implicit atlases with boundary with the same groups,
 obstruction spaces and virtual dimension, over possibly different base spaces, and let
 `f_I : X'_I → X_I` be open embeddings that commute with the actions of `Γ_I`, carry regular points
 of `𝒜'` to regular points of `𝒜` and zeros of the Kuranishi map of `𝒜'` to zeros of that of `𝒜`,
 and satisfy `f_I⁻¹(∂X_I) = ∂X'_I`. If `𝒜` is locally orientable, so is `𝒜'`. -/
-theorem IsLocallyOrientable.of_isOpenEmbedding {bd : Set X} {bd' : Set X'}
+theorem IsLocallyOrientable.of_isOpenEmbedding
     {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
     {𝒜' : ImplicitAtlasWithBoundary Γ E ρ T' act' X' bd' d} (h : 𝒜.IsLocallyOrientable)
     (f : ∀ I, T' I → T I) (hf : ∀ I, IsOpenEmbedding (f I))
@@ -135,14 +180,12 @@ theorem IsLocallyOrientable.of_isOpenEmbedding {bd : Set X} {bd' : Set X'}
   refine isLocallyOrientable_iff.2 ⟨fun I x hx hxb hx₀ ↦
     (ImplicitAtlas.forall_localHomologyMap_eq_sign_iff_of_isOpenEmbedding ρ d (hf I) (hact I)
       x).1 <| (isLocallyOrientable_iff.1 h).1 I _ (hreg I x hx) ((hbd I x).not.2 hxb)
-        (hzero I x hx₀), ?_⟩
-  -- On the boundary atlases, `f_I` restricts to open embeddings `∂X'_I → ∂X_I`.
-  refine h.boundaryAtlas.of_isOpenEmbedding (fun I x ↦ ⟨f I x, (hbd I x).2 x.property⟩)
-    (fun I ↦ ((hf I).restrictPreimage (𝒜.boundary I)).comp
-      (Homeomorph.setCongr (ext fun x ↦ (hbd I x).symm)).isOpenEmbedding)
-    (fun I g z ↦ Subtype.ext ?_) (fun I x hx ↦ ?_) (fun I x hx₀ ↦ ?_)
-  · simp only [ImplicitAtlas.coe_restrictAct_apply, hact]
-  · rw [regLocus_boundaryAtlas, mem_preimage] at hx ⊢
+        (hzero I x hx₀),
+    ImplicitAtlas.isLocallyOrientable_iff.2 fun I x hx hx₀ ↦
+      (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding 𝒜 𝒜' (hf I)
+        (hact I) (hbd I) x).1 <|
+        ImplicitAtlas.isLocallyOrientable_iff.1 h.boundaryAtlas I _ ?_ ?_⟩
+  · rw [regLocus_boundaryAtlas] at hx ⊢
     exact hreg I _ hx
   · rw [mem_kuranishiZeroSet_boundaryAtlas] at hx₀ ⊢
     exact hzero I _ hx₀
