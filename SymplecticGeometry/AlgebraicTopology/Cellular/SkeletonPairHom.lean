@@ -46,7 +46,8 @@ The ambient map comes from the universal property of the pushout square that att
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Chapter 0, the inductive
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Chapter 0, the inductive
   construction of a cell complex by attaching `n`-cells to the `(n - 1)`-skeleton.
 -/
 

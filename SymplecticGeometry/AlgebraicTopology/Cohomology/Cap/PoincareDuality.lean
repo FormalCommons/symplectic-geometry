@@ -39,8 +39,9 @@ file draws consequences of these two theorems.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (Theorem 3.30,
-  Poincaré duality, and Proposition 3.38, the cup product pairing).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (Theorem 3.30, Poincaré
+  duality, and Proposition 3.38, the cup product pairing).
 -/
 
 public section

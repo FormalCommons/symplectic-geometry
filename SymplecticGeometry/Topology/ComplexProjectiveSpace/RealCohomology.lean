@@ -36,8 +36,9 @@ integral homology in some degree is injective on real cohomology in that degree
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.2 (the cellular
-  homology of complex projective space) and Section 3.1 (the universal coefficient theorem).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (the cellular homology
+  of complex projective space) and Section 3.1 (the universal coefficient theorem).
 -/
 
 public section
