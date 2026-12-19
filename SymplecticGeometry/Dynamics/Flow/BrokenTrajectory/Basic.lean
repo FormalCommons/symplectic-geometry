@@ -68,7 +68,8 @@ In the namespace `Flow`:
 * `trajectoryRecords φ f p r c`, `brokenTrajectoryRecords φ f p r c`: the trajectories and the
   broken trajectories from `p` to `r`, recorded on the levels `c`.
 * `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
-  `value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
+  `value_apply_flow_mem_Ioo_of_chain`, `value_apply_flow_mem_Icc_of_chain`,
+  `eq_of_value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
   `chain_snoc`: chains joined by trajectories.
 * `eq_of_value_eq_of_chain`, `exists_value_eq_of_chain`: a broken trajectory meets each level
   between the levels of its ends in exactly one point.
@@ -202,6 +203,29 @@ theorem value_apply_flow_mem_Ioo_of_chain [T1Space M] (hf : Continuous f)
   mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict hf.continuousAt hf.continuousAt (hxne j)
     (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j))
 
+/-- **The trajectory of a step lies between the levels of its ends.** If `f` is continuous and
+antitone along the orbits, and each `x j` is joined to `x (j + 1)` by the orbit of `z j`, then `f`
+takes values in `Icc (f (x (j + 1))) (f (x j))` along the orbit of `z j`. -/
+theorem value_apply_flow_mem_Icc_of_chain (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) (j : Fin k)
+    (t : ℝ) : f (φ t (z j)) ∈ Icc (f (x j.succ)) (f (x j.castSucc)) :=
+  mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
+    (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)) hf.continuousAt hf.continuousAt
+    (hanti _)
+
+/-- **A point of the orbit of a step on a level strictly between the ends of a step `j` lies on
+the step `j`.** If `f` is continuous and antitone along the orbits, each `x j` is joined to
+`x (j + 1)` by the orbit of `z j`, and `f (φ t (z j'))` lies in `Ioo (f (x (j + 1))) (f (x j))`,
+then `j = j'`. -/
+theorem eq_of_value_apply_flow_mem_Ioo_of_chain (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    {j j' : Fin k} {t : ℝ} (h : f (φ t (z j')) ∈ Ioo (f (x j.succ)) (f (x j.castSucc))) :
+    j = j' :=
+  (antitone_apply_of_chain hf hanti hz).eq_of_mem_Ioo_of_mem_Icc_fin h
+    (value_apply_flow_mem_Icc_of_chain hf hanti hz j' t)
+
 /-- **No point of a chain lies strictly between the levels of the ends of a step.** If `f` is
 continuous and antitone along the orbits, and each `x j` is joined to `x (j + 1)` by a trajectory,
 then no `f (x l)` lies in `Ioo (f (x (j + 1))) (f (x j))`. -/
@@ -227,9 +251,7 @@ theorem value_mem_Icc_of_chain (hf : Continuous f) (hanti : ∀ y, Antitone fun 
   have hanti' := antitone_apply_of_chain hf hanti hz
   rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
   · exact ⟨hanti' (Fin.le_last l), hanti' (Fin.zero_le l)⟩
-  · have h := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-      (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)) hf.continuousAt hf.continuousAt
-      (hanti _)
+  · have h := value_apply_flow_mem_Icc_of_chain hf hanti hz j t
     exact ⟨(hanti' (Fin.le_last _)).trans h.1, h.2.trans (hanti' (Fin.zero_le _))⟩
 
 /-- **A broken trajectory meets each level at most once.** For a continuous function on a `T₁`
@@ -251,9 +273,8 @@ theorem eq_of_value_eq_of_chain [T1Space M] (hf : Continuous f)
       (value_notMem_Ioo_of_chain hf hanti hz l j')
   · exact absurd (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
       (value_notMem_Ioo_of_chain hf hanti hz l' j)
-  · obtain rfl : j = j' := (antitone_apply_of_chain hf hanti hz).eq_of_mem_Ioo_of_mem_Icc_fin
-      (value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
-      (h ▸ Ioo_subset_Icc_self (value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t'))
+  · obtain rfl : j = j' := eq_of_value_apply_flow_mem_Ioo_of_chain hf hanti hz
+      (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
     rw [(strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j)
       (hz j)).injective h]
 
@@ -341,11 +362,11 @@ theorem value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Con
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (i : ι) : f (w i) ∈ Ioo (f r) (f p) := by
   obtain ⟨k, x, z, rfl, rfl, -, hxne, hz, hrec⟩ := hw
   obtain ⟨-, j, t, ht⟩ := hrec i
-  have hj := mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict hf.continuousAt hf.continuousAt
-    (hxne j)
-    (ht ▸ isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j))
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
-  exact ⟨(hanti (Fin.le_last _)).trans_lt hj.1, hj.2.trans_le (hanti (Fin.zero_le _))⟩
+  rw [← ht]
+  have hj := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
+  have hanti := antitone_apply_of_strictAnti hstrict
+  exact ⟨(value_mem_Icc_of_chain hf hanti hz (Or.inl ⟨_, rfl⟩)).1.trans_lt hj.1,
+    hj.2.trans_le (value_mem_Icc_of_chain hf hanti hz (Or.inl ⟨_, rfl⟩)).2⟩
 
 /-- The levels of a record of a broken trajectory from `p` to `r`, for a continuous function on a
 `T₁` space that decreases strictly along the orbit of each point that `φ` moves, lie strictly
@@ -427,13 +448,8 @@ theorem exists_apply_eq_of_mem_Ioo (hf : Continuous f) (hanti : ∀ y, Antitone 
     (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i) {i : ι} {j : Fin k}
     (hij : c i ∈ Ioo (f (x j.succ)) (f (x j.castSucc))) : ∃ t, φ t (z j) = w i := by
   obtain ⟨hwc, j', t, ht⟩ := hw i
-  -- The point `w i` lies on the trajectory of step `j'`, whose values lie between the values at
-  -- the ends of that step; only the step `j` has the value `c i` strictly between them.
-  have hj' := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-    (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j')) hf.continuousAt hf.continuousAt
-    (hanti _)
-  rw [ht, hwc] at hj'
-  obtain rfl : j = j' := (antitone_apply_of_chain hf hanti hz).eq_of_mem_Ioo_of_mem_Icc_fin hij hj'
+  -- The point `w i` lies on the trajectory of a step `j'`, which can only be the step `j`.
+  obtain rfl : j = j' := eq_of_value_apply_flow_mem_Ioo_of_chain hf hanti hz (by rwa [ht, hwc])
   exact ⟨t, ht⟩
 
 /-- **The first component of a broken trajectory.** If `f` is continuous and antitone along the
@@ -470,9 +486,7 @@ theorem mem_brokenTrajectoryRecords_of_chain (hf : Continuous f)
   obtain ⟨hwc, j, t, ht⟩ := hw i
   induction j using Fin.cases with
   | zero =>
-    have h := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-      (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz 0)) hf.continuousAt hf.continuousAt
-      (hanti _)
+    have h := value_apply_flow_mem_Icc_of_chain hf hanti hz 0 t
     rw [ht, hwc] at h
     exact absurd (hc i) (not_lt.2 (by simpa using h.1))
   | succ j => exact ⟨hwc, j, t, ht⟩
