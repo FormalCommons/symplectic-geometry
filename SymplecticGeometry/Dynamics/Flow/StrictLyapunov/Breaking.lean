@@ -201,12 +201,10 @@ theorem exists_subseq_tendsto_broken_of_tendsto_mem_stableSet_of_antitone (hg : 
     generalizing b y v with
   | _ m ih =>
     have hb := fixed_of_mem_stableSet hy
-    -- The rest points other than `b` form a closed set, so `b` is isolated.
+    -- A finite set of rest points is discrete, so `b` is isolated among them.
     have hiso : ∀ᶠ y in 𝓝 b, (∀ t, φ t y = y) → y = b := by
-      filter_upwards [(hfin.sdiff (t := {b})).isClosed.isOpen_compl.mem_nhds (by simp)]
-        with y hy hyc
-      by_contra hyb
-      exact hy ⟨hyc, hyb⟩
+      simpa only [mem_ofPred_eq] using eventually_nhdsWithin_iff.1 <|
+        (hfin.isDiscrete.nhdsWithin b hb).le (eventually_pure.2 rfl : ∀ᶠ y in pure b, y = b)
     by_cases hbr : b = r
     · subst hbr
       exact ⟨0, fun _ ↦ b, Fin.elim0, Fin.elim0, id, strictMono_id, rfl, rfl, fun _ ↦ hb,

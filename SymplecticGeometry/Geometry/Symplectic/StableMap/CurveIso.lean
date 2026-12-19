@@ -165,14 +165,9 @@ theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
     fun t f ↦ e.comp_apply_fstPoint_eq_comp_apply_sndPoint (hn t) f, fun z ↦ ?_⟩
   rw [linearization_comp_iso e hη hu hε, hlin]
   ext v
-  -- `s` is evaluated at `e.symm (e z)`, which is `z` only propositionally.
-  have key : ∀ z', z' = z → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) z'.2, s z' v' = s z v' := by
-    rintro _ rfl v'
-    rfl
   -- The goal is this equation read through `ContinuousLinearMap.comp_apply`, which `rw` cannot
   -- use here, since the codomains are tangent spaces at points equal only propositionally.
-  exact (key _ (e.symm_apply_apply z) _).trans
-    (congrArg (s z) (e.realMFDeriv_symm_apply_realMFDeriv z v))
+  exact e.apply_realMFDeriv_symm_apply_realMFDeriv s z v
 
 /-- **Perturbation terms related by an isomorphism are related by its inverse.** If the
 perturbation terms `η` and `η'` are related by an isomorphism `e` of nodal curves as in
@@ -190,13 +185,7 @@ theorem perturbation_comp_iso_symm {E : Type*} [NormedAddCommGroup E] [NormedSpa
   dsimp only
   rw [← hη, hv]
   ext x
-  -- `η` is evaluated at `e.symm (e z)`, which is `z` only propositionally.
-  have key : ∀ z', z' = z → ∀ x' : TangentSpace 𝓘(ℝ, ℂ) z'.2,
-      η.toFun v z' p x' = η.toFun v z p x' := by
-    rintro _ rfl x'
-    rfl
-  exact ((key _ (e.symm_apply_apply z) _).trans
-    (congrArg (η.toFun v z p) (e.realMFDeriv_symm_apply_realMFDeriv z x))).symm
+  exact (e.apply_realMFDeriv_symm_apply_realMFDeriv (fun z ↦ η.toFun v z p) z x).symm
 
 /-- **Regularity is invariant under isomorphisms of nodal curves.** Let `e` be an isomorphism of
 nodal curves from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
