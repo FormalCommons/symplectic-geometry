@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
+import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
 # Extension of chain maps along an embedding of complex shapes
@@ -15,6 +16,11 @@ degree (`HomologicalComplex.mono_extendMap_f`): in a degree `e.f i` the extended
 degree `i`, up to isomorphisms, and in the other degrees its source is zero. The proof is the
 degreewise step of Tau Ceti's `HomologicalComplex.mono_extendMap_of_mono_f`, which concludes that
 the extended map is a monomorphism of complexes.
+
+Extension by zero also preserves the limits of every shape that the category has
+(`ComplexShape.Embedding.extendFunctor`): in a degree `e.f i` it is evaluation in degree `i`,
+and in the other degrees it is zero. The proof is that of Tau Ceti's instance for colimits, in
+`TauCeti.Algebra.Homology.Embedding.MapExtend`.
 
 For a functor `F` of two variables to complexes, the functor `Functor.uncurry.obj F` followed by
 the extension along `e` sends a map `(𝟙 M, g)` to the extension of `(F.obj M).map g`
@@ -47,6 +53,18 @@ namespace ComplexShape.Embedding
 
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
   {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
+  {J : Type*} [Category* J] [HasLimitsOfShape J C]
+
+variable (C) in
+/-- Extension by zero along an embedding of complex shapes preserves limits: in a degree `e.f i`
+it is evaluation in degree `i`, and in the other degrees it is zero. -/
+instance : PreservesLimitsOfShape J (e.extendFunctor C) :=
+  HomologicalComplex.preservesLimitsOfShape_of_eval _ fun i' ↦ by
+    by_cases hi' : ∃ i, e.f i = i'
+    · obtain ⟨i, hi⟩ := hi'
+      exact preservesLimitsOfShape_of_natIso (e.extendFunctorCompEvalIso C hi).symm
+    · exact Functor.preservesLimitsOfShape_of_isZero _
+        (Functor.isZero _ fun K ↦ K.isZero_extend_X e i' fun i h ↦ hi' ⟨i, h⟩) _
 
 /-- With the identity in the first variable, `Functor.uncurry.obj F` followed by the extension
 along `e` sends a map `g` in the second variable to the extension of `(F.obj M).map g`. -/
