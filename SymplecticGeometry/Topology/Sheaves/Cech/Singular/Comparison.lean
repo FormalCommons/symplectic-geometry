@@ -54,6 +54,14 @@ hypercohomology in degree `n` of the presheaf of cochain complexes `V ↦ C^•(
   term into `cechSingularTotal L U`. The step on coefficients uses the behaviour of the
   coefficient comparison under composition and natural transformations of functors, from
   `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap`.
+* `TauCeti.LocalCoefficientSystem.cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app`: the
+  `0`-cochain given by a flat section `s` takes the value `s x` at each point `x`, through
+  `TauCeti.LocalCoefficientSystem.flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles`, which
+  describes the inclusion through the `0`-cocycles.
+* `flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f`, in the namespace
+  `TauCeti.LocalCoefficientSystem`: the inclusion of flat sections into `0`-cochains commutes with
+  pullback along a continuous map `f`, from an open `V` to an open contained in its preimage. Both
+  sides are compared value by value at the points, by Tau Ceti's `cochainComplex_zero_ext`.
 * `toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation`, in
   the namespace `TauCeti.LocalCoefficientSystem`: for a `u`-small open cover `U`, a Čech class on
   `U`, sent to the Čech cohomology of `Y`, then by `cechSingularIso` and then by the augmentation
@@ -76,7 +84,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits TopologicalSpace TauCeti.CategoryTheory
+open CategoryTheory Limits Opposite TopologicalSpace TauCeti.CategoryTheory
 
 universe u
 
@@ -189,6 +197,67 @@ lemma flatSectionsToRestrictCochainsZero_app (V : (Opens Y)ᵒᵖ) :
     -- `(restrictCochainComplexPresheaf L).obj V` is `L.restrictCochainComplex V`
     -- (`restrictCochainComplexPresheaf_obj`), which cannot be rewritten inside `extendXIso`
     exact Category.id_comp _)
+
+/-- On an open `V`, `flatSectionsToRestrictCochainsZero L` is the identification
+`restrictCohomologyPresheafZeroIso L` of the flat sections over `V` with `H^0(V; L|V)`, followed by
+the identification of `H^0` with the `0`-cocycles and by the inclusion of the cocycles into the
+`0`-cochains. -/
+lemma flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles (V : Opens Y) :
+    (flatSectionsToRestrictCochainsZero L).app (op V) =
+      (restrictCohomologyPresheafZeroIso L).inv.app (op V) ≫
+        (L.restrictCochainComplex (V : Set Y)).isoHomologyπ₀.inv ≫
+        (L.restrictCochainComplex (V : Set Y)).iCycles 0 := by
+  rw [flatSectionsToRestrictCochainsZero_app, restrictIntCochainComplexPresheafHomologyZeroIso_def,
+    Iso.trans_inv, NatTrans.comp_app]
+  -- `rw [Category.assoc]` fails here: the objects in the middle agree only up to unfolding
+  -- `restrictIntCochainComplexPresheaf L` and the cast of the degree `0 : ℕ` to `ℤ`
+  refine (Category.assoc _ _ _).trans (_ ≫= ?_)
+  rw [← cancel_epi ((restrictIntCochainComplexPresheafHomologyIso L 0).hom.app (op V)),
+    Iso.hom_inv_id_app_assoc, restrictIntCochainComplexPresheafHomologyIso_hom_app]
+  exact CochainComplex.homologyToX_extend_comp_extendXIso_hom _
+
+/-- **The value of `flatSectionsToRestrictCochainsZero` at a point.** The singular `0`-cochain
+of an open `V` given by a flat section `s` of `L` over `V` takes, on the singular `0`-simplex at a
+point `x` of `V`, the value of `s` at `x`. -/
+lemma cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app (V : Opens Y)
+    (s : L.flatSectionsSheaf.presheaf.obj (op V)) (x : V) :
+    cochainComplexEval₀ _ x ((flatSectionsToRestrictCochainsZero L).app (op V) s) = s.val x := by
+  rw [flatSectionsToRestrictCochainsZero_app_eq_comp_iCycles]
+  have h := cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply L (op V) s x
+  rw [cohomology₀Eval_eq (R := k)] at h
+  -- `h` is the goal with the composite applied one map at a time
+  exact h
+
+/-- **`flatSectionsToRestrictCochainsZero` commutes with pullback.** Let `f : X ⟶ Y` be a
+continuous map, `V` an open of `Y` and `W` an open of `X` contained in the preimage of `V`.
+Including the flat sections of `L` over `V` into the singular `0`-cochains of `V` and pulling the
+cochains back along `f` to `W` is the same as pulling the flat sections back along `f`
+(`flatSectionsPullbackMap`) to the preimage of `V`, restricting them to `W`, and including them
+into the singular `0`-cochains of `W` with values in the pullback of `L`. -/
+@[reassoc]
+lemma flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f
+    {X : TopCat.{u}} (f : X ⟶ Y) (V : Opens Y) (W : Opens X) (h : W ≤ (Opens.map f).obj V) :
+    (flatSectionsToRestrictCochainsZero L).app (op V) ≫
+        (restrictCochainComplexPullback L f (A := (V : Set Y)) (B := (W : Set X))
+          (fun _ hx ↦ h hx)).f 0 =
+      (L.flatSectionsPullbackMap f).hom.app (op V) ≫
+        ((pullback f.hom).obj L).flatSectionsSheaf.presheaf.map (homOfLE h).op ≫
+        (flatSectionsToRestrictCochainsZero ((pullback f.hom).obj L)).app (op W) := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ cochainComplex_zero_ext _ fun x ↦ ?_)
+  rw [cochainComplexEval₀_def]
+  refine (restrictCochainComplexPullback_eval (L := L) f _ 0 _ _).trans ?_
+  have h1 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app L V s
+    (TopCat.restrictOfSubsetPreimage f (fun _ hx ↦ h hx) x)
+  have h2 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app ((pullback f.hom).obj L) W
+    (((pullback f.hom).obj L).flatSectionsSheaf.presheaf.map (homOfLE h).op
+      ((L.flatSectionsPullbackMap f).hom.app (op V) s)) x
+  rw [cochainComplexEval₀_def] at h1 h2
+  refine h1.trans (Eq.trans ?_ h2.symm)
+  -- the restriction maps of `L.flatSectionsSheaf.presheaf` are `flatSubmoduleRestrict` once
+  -- `flatSectionsSheaf` is unfolded
+  exact (flatSectionsPullbackMap_hom_app_apply_coe L f (op V) s (Set.inclusion h x)).symm.trans
+    (flatSubmoduleRestrict_apply (L := (pullback f.hom).obj L) (SetLike.coe_subset_coe.2 h) _
+      x).symm
 
 /-- **The chain map `cechFlatSectionsToCechSingularTotal` on the factors.** In Čech degree `p`,
 `cechFlatSectionsToCechSingularTotal L U` is the Čech map of the inclusion

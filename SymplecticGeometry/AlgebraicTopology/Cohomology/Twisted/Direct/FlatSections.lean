@@ -24,6 +24,8 @@ linear maps into the flat sections. Tau Ceti's
 of a class at the points, is a limit cone too, so taking a class to the family of its values is an
 isomorphism `H^0(A; L|A) ≅ flatSubmodule L A`
 (`TauCeti.LocalCoefficientSystem.cohomology₀IsoFlatSubmodule`), for every space and every subset.
+The value of a class at a point is that of a cocycle representing it
+(`TauCeti.LocalCoefficientSystem.cohomology₀Eval_eq`).
 
 These isomorphisms commute with restriction to smaller open sets
 (`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf_map_cohomology₀Eval`), so on
@@ -100,6 +102,15 @@ def isLimitFlatSubmoduleCone (A : Set X) : IsLimit (flatSubmoduleCone L A) where
     exact Subtype.ext <| funext fun x ↦ (flatSubmoduleCone_π_app_apply L A _ (f m)).symm.trans <|
       (ConcreteCategory.congr_hom (hf (FundamentalGroupoid.mk x)) m).trans
         (L.constHomEquivFlatSubmodule_apply_coe A c.pt c.π m x).symm
+
+/-- The value at `x` of a class in zeroth cohomology is the value at `x` of the `0`-cocycle that
+represents it: Tau Ceti's `cohomology₀Eval` is the identification of `H^0` with the cycles in
+degree `0`, followed by the inclusion of the cycles and by evaluation at `x`. -/
+lemma cohomology₀Eval_eq (x : X) :
+    cohomology₀Eval L x = (cochainComplex L).isoHomologyπ₀.inv ≫ (cochainComplex L).iCycles 0 ≫
+      ModuleCat.ofHom (cochainComplexEval₀ L x) := by
+  rw [← cancel_epi ((cochainComplex L).homologyπ 0), homologyπ_cohomology₀Eval]
+  exact (Iso.hom_inv_id_assoc _ _).symm
 
 /-- The zeroth cohomology of a subset `A` with values in the restriction of `L` is the module of
 flat sections of `L` over `A`: a class goes to the family of its values at the points of `A`. -/
