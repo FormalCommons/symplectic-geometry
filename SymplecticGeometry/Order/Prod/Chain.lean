@@ -17,8 +17,10 @@ For finite nonempty subsets `s` of a linear order `α` and `t` of a linear order
 `s ×ˢ t` for the coordinatewise order is a monotone lattice path, possibly with gaps. This file
 shows that every such chain extends to one with `#s + #t - 1` elements, a lattice path from
 `(min s, min t)` to `(max s, max t)` that moves one step in one coordinate at a time. This is
-the step behind the purity of the staircase triangulation of a product of simplices. The bound on
-the size of a chain, and the facts about its top corner, hold for partial orders.
+the step behind the purity of the staircase triangulation of a product of simplices. It also shows
+that the coordinates of a chain of that length run through all of `s` and `t`, and that adding
+one element `a` to `s` lengthens such a chain in exactly one way. The bound on the size of a
+chain and the facts about its top corner and its coordinates hold for partial orders.
 
 ## Main results
 
@@ -29,6 +31,11 @@ the size of a chain, and the facts about its top corner, hold for partial orders
   removed avoids the column of `a` or the row of `b`.
 * `IsChain.exists_superset_subset_product_card_eq`: every chain of `s ×ˢ t` lies in a chain of
   `s ×ˢ t` with `#s + #t - 1` elements.
+* `IsChain.image_fst_eq_of_card_add_one_eq`, `IsChain.image_snd_eq_of_card_add_one_eq`: the
+  projections of a chain with `#s + #t - 1` elements are `s` and `t`.
+* `IsChain.existsUnique_insert_superset_card_eq`: for `a ∉ s`, such a chain lies in exactly one
+  chain of `(insert a s) ×ˢ t` with one element more, and
+  `IsChain.exists_mem_insert_eq_of_card_eq_add_one` says that it adds a point `(a, b)`.
 
 ## References
 
@@ -140,6 +147,66 @@ theorem IsChain.mem_of_subset_product_of_card_eq {s : Finset α} {t : Finset β}
   rw [card_insert_of_notMem h] at this
   omega
 
+/-- A chain of `s ×ˢ t` with `#s + #t - 1` elements passes through every element of `s` in its
+first coordinate, when `t` is nonempty. -/
+theorem IsChain.image_fst_eq_of_card_add_one_eq [DecidableEq α] {s : Finset α} {t : Finset β}
+    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
+    (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
+    σ.image Prod.fst = s := by
+  classical
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simp_all
+  have hfst : σ.image Prod.fst ⊆ s := fun x hx => by
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
+    exact (mem_product.mp (hσst hp)).1
+  have hsnd : σ.image Prod.snd ⊆ t := fun y hy => by
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hy
+    exact (mem_product.mp (hσst hp)).2
+  have hσne : σ.Nonempty := card_pos.mp (by have := hs.card_pos; have := ht.card_pos; omega)
+  have := hσ.card_le_of_subset_product (subset_product (s := σ))
+  have := (hσne.image Prod.fst).card_pos
+  have := (hσne.image Prod.snd).card_pos
+  exact eq_of_subset_of_card_le hfst (by have := card_le_card hsnd; omega)
+
+/-- A chain of `s ×ˢ t` with `#s + #t - 1` elements passes through every element of `t` in its
+second coordinate, when `s` is nonempty. -/
+theorem IsChain.image_snd_eq_of_card_add_one_eq [DecidableEq β] {s : Finset α} {t : Finset β}
+    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
+    (hs : s.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
+    σ.image Prod.snd = t := by
+  classical
+  -- Swap the coordinates and apply `IsChain.image_fst_eq_of_card_add_one_eq`.
+  have hswap : IsChain (· ≤ ·) ((σ.image Prod.swap : Finset (β × α)) : Set (β × α)) := by
+    rw [coe_image]
+    exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ
+  have h := hswap.image_fst_eq_of_card_add_one_eq (s := t) (t := s)
+    (fun p hp => by
+      obtain ⟨q, hq, rfl⟩ := mem_image.mp hp
+      have := mem_product.mp (hσst hq)
+      exact mem_product.mpr ⟨this.2, this.1⟩)
+    hs (by rw [card_image_of_injective _ Prod.swap_injective]; omega)
+  rwa [image_image] at h
+
+/-- Let `σ ⊆ s ×ˢ t` have `#s + #t - 1` elements, and `a ∉ s`. A chain `ρ` of
+`(insert a s) ×ˢ t` that contains `σ` and has one element more is `σ` with one point `(a, b)`
+added, for some `b ∈ t`. -/
+theorem IsChain.exists_mem_insert_eq_of_card_eq_add_one [DecidableEq α] [DecidableEq β]
+    {s : Finset α} {t : Finset β}
+    {σ ρ : Finset (α × β)} (hρ : IsChain (· ≤ ·) (ρ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
+    (hcard : σ.card + 1 = s.card + t.card) {a : α} (ha : a ∉ s) (hσρ : σ ⊆ ρ)
+    (hρst : ρ ⊆ insert a s ×ˢ t) (hρc : ρ.card = σ.card + 1) :
+    ∃ b ∈ t, insert (a, b) σ = ρ := by
+  classical
+  rcases t.eq_empty_or_nonempty with rfl | ht
+  · simp only [product_empty, subset_empty] at hρst
+    simp [hρst] at hρc
+  obtain ⟨p, -, rfl⟩ := exists_eq_insert_iff.mpr ⟨hσρ, hρc.symm⟩
+  have himage := hρ.image_fst_eq_of_card_add_one_eq hρst ht
+    (by rw [hρc, card_insert_of_notMem ha]; omega)
+  obtain ⟨q, hq, hqa⟩ := mem_image.mp (himage ▸ mem_insert_self a s)
+  rcases mem_insert.mp hq with rfl | hq
+  · exact ⟨q.2, (mem_product.mp (hρst (mem_insert_self _ _))).2, by rw [← hqa]⟩
+  · exact absurd (hqa ▸ (mem_product.mp (hσst hq)).1) ha
 
 end PartialOrder
 
@@ -217,5 +284,42 @@ theorem IsChain.exists_superset_subset_product_card_eq {s : Finset α} {t : Fins
     · exact (t.erase_nonempty hb).mpr (one_lt_card_iff_nontrivial.mp ht2)
     · rw [card_erase_of_mem hb]
       omega
+
+/-- Let `σ` be a chain of `s ×ˢ t` with `#s + #t - 1` elements, and `a ∉ s`. Then `σ` lies in
+exactly one chain of `(insert a s) ×ˢ t` with one element more. -/
+theorem IsChain.existsUnique_insert_superset_card_eq {s : Finset α} {t : Finset β}
+    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
+    (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) {a : α} (ha : a ∉ s) :
+    ∃! ρ : Finset (α × β), σ ⊆ ρ ∧ ρ ⊆ insert a s ×ˢ t ∧ IsChain (· ≤ ·) (ρ : Set (α × β)) ∧
+      ρ.card = σ.card + 1 := by
+  classical
+  have hσst' : σ ⊆ insert a s ×ˢ t := hσst.trans (product_subset_product (subset_insert _ _) le_rfl)
+  have hfst : ∀ p ∈ σ, p.1 ≠ a := fun p hp h => ha (h ▸ (mem_product.mp (hσst hp)).1)
+  obtain ⟨τ, hστ, hτst, hτ, hτc⟩ :=
+    hσ.exists_superset_subset_product_card_eq hσst' (insert_nonempty _ _) ht
+  have hτc' : τ.card = σ.card + 1 := by rw [card_insert_of_notMem ha] at hτc; omega
+  refine ⟨τ, ⟨hστ, hτst, hτ, hτc'⟩, ?_⟩
+  obtain ⟨b, -, rfl⟩ := hτ.exists_mem_insert_eq_of_card_eq_add_one hσst hcard ha hστ hτst hτc'
+  rintro ρ ⟨hσρ, hρst, hρ, hρc⟩
+  obtain ⟨b', hb', rfl⟩ := hρ.exists_mem_insert_eq_of_card_eq_add_one hσst hcard ha hσρ hρst hρc
+  by_contra hne
+  have hbb' : b ≠ b' := fun h => hne (h ▸ rfl)
+  -- Otherwise `σ` with both `(a, b)` and `(a, b')` is a chain of `(insert a s) ×ˢ t` that is
+  -- too long.
+  have hchain : IsChain (· ≤ ·)
+      ((insert (a, b) (insert (a, b') σ) : Finset (α × β)) : Set (α × β)) := by
+    rw [coe_insert]
+    refine hρ.insert fun r hr hne' => ?_
+    rcases mem_insert.mp (mem_coe.mp hr) with rfl | hr
+    · exact (le_total b b').imp (fun h => ⟨le_rfl, h⟩) fun h => ⟨le_rfl, h⟩
+    · rw [coe_insert] at hτ
+      exact hτ (Set.mem_insert _ _) (Set.mem_insert_of_mem _ (mem_coe.mpr hr)) hne'
+  have hlen := hchain.card_le_of_subset_product
+    (insert_subset (hτst (mem_insert_self _ _)) hρst)
+  have hbσ : (a, b) ∉ insert (a, b') σ := fun h =>
+    (mem_insert.mp h).elim (fun h => hbb' (Prod.ext_iff.mp h).2) fun h => hfst _ h rfl
+  rw [card_insert_of_notMem hbσ, card_insert_of_notMem (fun h => hfst _ h rfl),
+    card_insert_of_notMem ha] at hlen
+  omega
 
 end LinearOrder

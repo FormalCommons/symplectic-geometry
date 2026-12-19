@@ -82,8 +82,8 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Lemma 10.32
-  and Proposition 10.34, for the local frame criterion that Tau Ceti proves.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013), Lemma
+  10.32 and Proposition 10.34, for the local frame criterion that Tau Ceti proves.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4,
   where symplectic orthogonal complements of subbundles along a submanifold are used.
 -/

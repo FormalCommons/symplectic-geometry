@@ -86,7 +86,7 @@ of attaching a handle of index one in Milnor's handle induction.
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Graduate Texts in Mathematics 33,
   Springer, 1976, Chapter 2, §1 (the weak topology).
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Springer, 2013,
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., GTM 218, Springer, 2013,
   Theorem 6.26 (Whitney approximation, whose proof is adapted here).
 * [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
   Princeton University Press, 1963, §3 (attaching a handle).

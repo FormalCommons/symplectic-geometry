@@ -32,7 +32,7 @@ Its proof restricts the family to `⊤ : Opens M`, where it is Tau Ceti's extens
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Chapter 2 (smooth bump
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Chapter 2 (smooth bump
   functions).
 -/
 

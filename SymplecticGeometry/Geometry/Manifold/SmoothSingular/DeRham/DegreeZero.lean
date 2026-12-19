@@ -25,8 +25,8 @@ value `1` (`TauCeti.singularCohomologyZeroEval_singularCohomologyZeroOne`).
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 18.
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 18.
 -/
 
 public section

@@ -124,8 +124,8 @@ and their curvature is `-curvature`.
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §6.4.
 * [V. Guillemin, E. Lerman, S. Sternberg, *Symplectic Fibrations and Multiplicity
   Diagrams*][GuilleminLermanSternberg1996], §1.3.
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer, 2013, Chapter 8 (naturality of the Lie bracket).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer, 2013, Chapter 8 (naturality of the Lie bracket).
 * I. Kolář, P. W. Michor, J. Slovák, *Natural Operations in Differential Geometry*, Springer
   (1993), §9.
 -/

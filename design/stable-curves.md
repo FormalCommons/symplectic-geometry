@@ -224,7 +224,7 @@ the space with isomorphism classes of stable trees, and the universal curve.
    of arithmetic genus `(dualGraph g m).arithmeticGenus` for the
    component genera `g` (Tau Ceti's `surfaceGenus`), with isomorphisms
    `AuxiliaryIso`, whose permutations of the extra marks give the quotient
-   by $S_r$, and stable when `AuxiliaryAut.ordered` is finite. So this
+   by $S_r$, and stable when its dual graph is (`TauCeti.DualGraph.IsStable`). So this
    part adds no higher-genus definition. The design of *Gromov–Witten
    atlas* (#17340) defines the families and charts with the thickening data
    that use them and takes their existence as a hypothesis of its
@@ -290,7 +290,8 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   marks of a stable tree, up to isomorphism, are determined by which cross
   ratios take the values $0$, $1$, $\infty$, and the positions of the
   special points on each component by the other values
-  (`OnePoint.crossRatio_eq_crossRatio_iff` on each component).
+  (on each component, by `OnePoint.existsUnique_psl_smul_eq_of_injective` and
+  `OnePoint.crossRatio_psl_smul`).
 
 ### `Compactness.lean`
 

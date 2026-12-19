@@ -56,7 +56,7 @@ embedding matters: the points of that subset near `e (ι y)` are images of point
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 4 (the rank theorem) and Chapter 5 (slice charts).
 * [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
   Princeton University Press, 1963,

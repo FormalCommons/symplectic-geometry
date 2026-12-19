@@ -34,8 +34,8 @@ agree on a dense set agree everywhere (`TauCeti.Manifold.Orientation.eq_of_dense
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer (2013), Chapter 15.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer (2013), Chapter 15.
 -/
 
 public section

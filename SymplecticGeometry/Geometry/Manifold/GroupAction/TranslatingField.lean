@@ -48,8 +48,8 @@ in `SymplecticGeometry.Geometry.Manifold.Flow.Basic`.
   (1963), Theorem 3.1 (the cut-off normalized gradient field).
 * G. E. Bredon, *Introduction to Compact Transformation Groups*, Academic Press (1972),
   Chapter VI (averaging over a compact group).
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 9
-  (flows of compactly supported vector fields).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 9 (flows of compactly supported vector fields).
 -/
 
 public section
