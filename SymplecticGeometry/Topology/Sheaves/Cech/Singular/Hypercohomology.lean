@@ -12,6 +12,7 @@ public import SymplecticGeometry.Algebra.Homology.HomologicalComplexLimits
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Presheaf
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.SmallRows
+import SymplecticGeometry.Topology.Sheaves.Cech.HypercohomologyAugmentation
 import TauCeti.Topology.Sets.Opens
 
 /-!
@@ -68,9 +69,7 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
   `TauCeti.LocalCoefficientSystem`: Tau Ceti's comparison
   `TauCeti.Topology.cechHypercohomologyAugmentation` is an isomorphism for this presheaf in every
   degree. Every point-neighbourhood cover covers `Y`, so this follows from the result above and
-  from
-  `isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app`, in Tau Ceti's
-  namespace `TauCeti.CategoryTheory`.
+  from `TauCeti.Topology.isIso_cechHypercohomologyAugmentation`.
 * `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology_hom_naturality`: the
   isomorphism is natural in `L`, by Tau Ceti's
   `TauCeti.Topology.cechHypercohomologyAugmentation_naturality`.
@@ -358,15 +357,11 @@ local system `L` on any space `Y`, Tau Ceti's comparison from the cohomology of 
 to the Čech hypercohomology of the presheaf of `ℤ`-indexed cochain complexes `V ↦ C^•(V; L|V)`
 is an isomorphism in every degree. -/
 theorem isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf (n : ℤ) :
-    IsIso (Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n) := by
-  rw [← Topology.homologyMap_cechTotalComplexAugmentation_comp_ι
-    (restrictIntCochainComplexPresheaf L) n default]
-  refine isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app
-    (E := Topology.PointOpenCover.toFormalCoproduct) (hE := fun _ _ h ↦ h) isTerminalTop
-    (restrictIntCochainComplexPresheaf L) default fun W _ ↦ ?_
-  have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L W.opens
-    (Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨x, W.mem_opens x⟩)
-  infer_instance
+    IsIso (Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n) :=
+  Topology.isIso_cechHypercohomologyAugmentation _ n fun W ↦ by
+    have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L W.opens
+      (Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨x, W.mem_opens x⟩)
+    infer_instance
 
 /-- **Singular cohomology with values in a local system is Čech hypercohomology.** The
 singular cohomology `H^n(Y; L)` of any space `Y` with values in a local system `L` is
