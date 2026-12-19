@@ -36,11 +36,19 @@ hold. Besides them:
   structure `Triple P` with an $n$-simplex `σ`, `p : P (σ.vertex 0)` and
   `q : P (σ.vertex n)`, and the condition `n = 0 → a p < a q`; the type
   `Triple P n` fixes the dimension.
-- **The group.** The plan's group $H$ acts on the left. Tau Ceti's DG
-  modules are right modules (`TauCeti.IsDGRightModule`), so the library
-  writes $H$ additively as `[AddGroup H]`, lets it act on the left on the
-  generators and the flow spaces, and makes the vertex modules right modules
-  over the Novikov ring of the opposite group `Hᵃᵒᵖ`, whose right modules are
+- **The group.** The plan's group $H$ acts on the left. Tau Ceti has DG
+  modules of both hands. Left ones (`TauCeti.IsDGLeftModule`) have
+  cohomology (`TauCeti.IsDGLeftModule.Cohomology`) and tensor products, but
+  no DG category of their own: only right ones (`TauCeti.IsDGRightModule`)
+  form one, `TauCeti.DGRightModuleCat`, with its Hom complexes and
+  restriction (`Algebra/Homology/DG/Module/Right/`), and
+  `TauCeti.DGBimoduleCat` extends it. A left module becomes a right one only
+  over the Koszul-signed graded opposite
+  (`TauCeti.IsDGLeftModule.gradedOppositeRight`), a ring with signs that the
+  plan does not have. So the library writes $H$ additively as
+  `[AddGroup H]`, lets it act on the left on the generators and the flow
+  spaces, and makes the vertex modules right modules over the Novikov ring
+  of the opposite group `Hᵃᵒᵖ`, a ring without signs whose right modules are
   the plan's left modules over $R[[H]]$. For a commutative $H$, as in
   *Hamiltonian Floer cohomology*, the two rings agree. This is a choice of
   presentation; every statement says the plan's.
@@ -338,7 +346,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | File | Contents | About |
 |---|---|---|
 | `AlgebraicTopology/SemiSimplicialSet/Basic.lean` | `SemiSSet`, standard simplices and boundaries, `SSet.toSemiSSet`, `IsTrivialFibration` | 250 lines |
-| `Module.lean` | generators, triples, faces of simplices, flow modules, support, strata | 600 lines |
+| `Module.lean` | generators, triples, flow modules, support, strata | 600 lines |
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
