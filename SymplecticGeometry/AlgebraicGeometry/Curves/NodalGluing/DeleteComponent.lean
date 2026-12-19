@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Induce
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 

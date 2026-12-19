@@ -31,11 +31,10 @@ The proof assembles three results. Since `f` strictly decreases along the orbit 
 (`TauCeti.IsAdaptedPseudoGradient.strictAnti_flow_of_mfderiv_ne_zero`), the orbit of each `x ∈ C`
 takes a value of `(c₁, c₂)` at some time `σ₀ ∈ [0, T]`, by intermediate values, and passes through
 that point only once. So `TauCeti.exists_range_mfderiv_flowOf_add_sum_smul_eq_top` gives a family
-supported in the slab whose parameter derivative at `x` is onto. Spanning is an open condition in
-the start point (`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`),
-so finitely many of these families cover `C`; their union spans at every point of `C`, since
-enlarging a family enlarges the range (`TauCeti.range_mfderiv_flowOf_add_sum_smul_le`). The
-persistence is `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`.
+supported in the slab whose parameter derivative at `x` is onto. Finitely many of these families
+cover `C`, and their union spans at every point of `C`
+(`TauCeti.exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top`). The
+persistence is `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top`.
 
 This is the analogue on a manifold, for perturbations of the field rather than of a function, of
 Tau Ceti's `TauCeti.exists_admissible_forall_mem_range_fderiv_perturbedFlow_sup_span_eq_top`
@@ -101,69 +100,19 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
         LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E)
             (fun s : Fin n → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) s).toLinearMap ⊔
           (ℝ ∙ (X₀ + ∑ i, s i • Y i) (flowOf (X₀ + ∑ i, s i • Y i) T x)) = ⊤ := by
-  classical
   have hW : IsOpen (f ⁻¹' Ioo c₁ c₂) := isOpen_Ioo.preimage hX₀.mdifferentiable.continuous
-  -- The results of `Spanning.lean` compose the parameter derivative with a map `L` into the
-  -- parameter space; here `L` is the identity, whose range is everything.
-  have hid : ∀ {k : ℕ} {s : Fin k → ℝ} {p : M}
-      (A : TangentSpace 𝓘(ℝ, Fin k → ℝ) s →L[ℝ] TangentSpace 𝓘(ℝ, E) p),
-      LinearMap.range (A.comp (ContinuousLinearMap.id ℝ (Fin k → ℝ))).toLinearMap =
-        LinearMap.range A.toLinearMap := fun A ↦
-    LinearMap.range_comp_of_range_eq_top _ LinearMap.range_id
-  -- For each `x ∈ C`, a family supported in the slab whose parameter derivative at `x` is onto.
-  have hpt : ∀ x : C, ∃ (n : ℕ) (Y : Fin n → (p : M) → TangentSpace 𝓘(ℝ, E) p) (K : Set M),
-      IsCompact K ∧ K ⊆ f ⁻¹' Ioo c₁ c₂ ∧
-      (∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-        (fun p ↦ (⟨p, Y i p⟩ : TangentBundle 𝓘(ℝ, E) M))) ∧
-      (∀ i, ∀ p ∉ K, Y i p = 0) ∧
-      LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E)
-        (fun s : Fin n → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap = ⊤ := fun x ↦ by
-    obtain ⟨σ₀, hσ₀, hslab, hret⟩ := hX₀.exists_mem_Icc_apply_flowOf_mem_Ioo hc hT
-      (hCreg x x.property) (hC₁ x x.property) (hC₂ x x.property)
-    exact exists_range_mfderiv_flowOf_add_sum_smul_eq_top hX₀.contMDiff hT hσ₀ hret
-      (hW.mem_nhds hslab)
-  choose n Y K hK hKW hY hYK hsurj using hpt
-  -- The start points near which the family of `x` spans at the parameter `0`.
-  set U : C → Set M := fun x ↦ {x' | ((T, x', 0) : ℝ × M × (Fin (n x) → ℝ)) ∈
-    {q : ℝ × M × (Fin (n x) → ℝ) |
-      LinearMap.range ((mfderiv 𝓘(ℝ, Fin (n x) → ℝ) 𝓘(ℝ, E)
-          (fun s ↦ flowOf (X₀ + ∑ i, s i • Y x i) q.1 q.2.1) q.2.2).comp
-            (ContinuousLinearMap.id ℝ _)).toLinearMap ⊔
-        (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y x i) (flowOf (X₀ + ∑ i, q.2.2 i • Y x i) q.1 q.2.1)) = ⊤}}
-  have hU : ∀ x : C, U x ∈ 𝓝 (x : M) := fun x ↦ by
-    refine ((isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀.contMDiff
-      (hY x) (ContinuousLinearMap.id ℝ _)).preimage
-        (continuous_const.prodMk (continuous_id.prodMk continuous_const))).mem_nhds ?_
-    simp only [mem_preimage, mem_ofPred_eq, id_eq, hid]
-    rw [hsurj x, top_sup_eq]
-  obtain ⟨t, ht⟩ := hC.elim_nhds_subcover' (fun x hx ↦ U ⟨x, hx⟩) fun x hx ↦ hU ⟨x, hx⟩
-  -- The union of the families of the points of `t`, reindexed by a `Fin`.
-  let e := Fintype.equivFin (Σ j : t, Fin (n j))
-  let Z : Fin (Fintype.card (Σ j : t, Fin (n j))) → (p : M) → TangentSpace 𝓘(ℝ, E) p :=
-    fun k ↦ Y (e.symm k).1 (e.symm k).2
-  have hZ : ∀ k, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-      (fun p ↦ (⟨p, Z k p⟩ : TangentBundle 𝓘(ℝ, E) M)) := fun k ↦ hY _ _
-  have hspan : ∀ x ∈ C, LinearMap.range
-      (mfderiv 𝓘(ℝ, Fin (Fintype.card (Σ j : t, Fin (n j))) → ℝ) 𝓘(ℝ, E)
-        (fun s : Fin (Fintype.card (Σ j : t, Fin (n j))) → ℝ ↦
-          flowOf (X₀ + ∑ i, s i • Z i) T x) 0).toLinearMap ⊔
-        (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤ := fun x hx ↦ by
-    obtain ⟨j, hj, hxj⟩ := mem_iUnion₂.1 (ht hx)
-    have hle := range_mfderiv_flowOf_add_sum_smul_le (Z := Y j) hX₀.contMDiff hZ
-      (fun i ↦ e ⟨⟨j, hj⟩, i⟩) (fun i ↦ by dsimp only [Z]; rw [e.symm_apply_apply]) T x
-    have hxj' : LinearMap.range (mfderiv 𝓘(ℝ, Fin (n j) → ℝ) 𝓘(ℝ, E)
-        (fun s : Fin (n j) → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y j i) T x) 0).toLinearMap ⊔
-          (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤ := by
-      have h0 : X₀ + ∑ i, (0 : Fin (n j) → ℝ) i • Y j i = X₀ := by simp
-      simp only [U, mem_ofPred_eq, Subtype.coe_eta, ContinuousLinearMap.comp_id] at hxj
-      rwa [h0] at hxj
-    exact eq_top_iff.2 (hxj' ▸ sup_le_sup_right hle _)
-  obtain ⟨δ, hδ, hδspan⟩ :=
-    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀.contMDiff hZ
-      (ContinuousLinearMap.id ℝ _) hC (by simpa only [hid] using hspan)
-  refine ⟨_, Z, ⋃ j : t, K j, isCompact_iUnion fun j ↦ hK j, iUnion_subset fun j ↦ hKW j, hZ,
-    fun k p hp ↦ hYK _ _ p fun h ↦ hp (mem_iUnion.2 ⟨_, h⟩), hspan, δ, hδ, fun s hs x hx ↦ ?_⟩
-  simpa only [hid] using hδspan s hs x hx
+  -- For each `x ∈ C`, a family supported in the slab whose parameter derivative at `x` is onto;
+  -- then one family for all of `C`.
+  obtain ⟨n, Y, K, hK, hKW, hY, hYK, hspan⟩ :=
+    exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top hX₀.contMDiff hC
+      fun x hx ↦ by
+        obtain ⟨σ₀, hσ₀, hslab, hret⟩ := hX₀.exists_mem_Icc_apply_flowOf_mem_Ioo hc hT
+          (hCreg x hx) (hC₁ x hx) (hC₂ x hx)
+        obtain ⟨n, Y, K, hK, hKW, hY, hYK, hsurj⟩ := exists_range_mfderiv_flowOf_add_sum_smul_eq_top
+          hX₀.contMDiff hT hσ₀ hret (hW.mem_nhds hslab)
+        exact ⟨n, Y, K, hK, hKW, hY, hYK, by rw [hsurj, top_sup_eq]⟩
+  exact ⟨n, Y, K, hK, hKW, hY, hYK, hspan,
+    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top hX₀.contMDiff hY hC hspan⟩
 
 end TauCeti
 

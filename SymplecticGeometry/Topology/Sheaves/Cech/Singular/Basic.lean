@@ -57,9 +57,8 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   chain maps, so they commute with the second differential; on elements, Tau Ceti's
   `HomologicalComplex.Hom.comm_apply` says so. A single term of bidegree `(p, q)` is the product
   of the modules of `q`-cochains of the intersections, since evaluation in a degree preserves
-  products: `cechSingularBicomplexXLift` builds maps from a module into it out of their
-  components, and `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
-  its elements and such maps through the components `(cechSingularBicomplexπ L U p a).f q`.
+  products: `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
+  its elements and maps into it through the components `(cechSingularBicomplexπ L U p a).f q`.
 * `SymplecticGeometry.cechSingularCosimplicialMap L U L' V r φ hφ`: the map of cosimplicial
   cochain complexes from `U` with values in `L` to a family `V` of opens of another space with
   values in `L'`, assembled factor by factor from a reindexing `r` of tuples and maps `φ p b` from
@@ -79,9 +78,10 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   Its components keep the factor at each tuple
   (`cechSingularBicomplexRowIso_hom_f_pi_π_f`,
   `cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, which are simp lemmas, with their
-  `_assoc` and `_apply` forms), and elements of the
-  terms of the cosimplicial module are compared through their factors by
-  `cechSingularCosimplicial_obj_X_ext`.
+  `_assoc` and `_apply` forms). Elements of the terms of the cosimplicial module are compared
+  through their factors by `cechSingularCosimplicial_obj_X_ext`, and
+  `cechSingularCosimplicialXLift` builds maps from a module into such a term out of their
+  components.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -96,7 +96,10 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`).
   It is the cochain counterpart of Tau Ceti's
   `TauCeti.TopCat.openCoverSmallSingularAugmentation`
-  (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains.
+  (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains. Its counterpart
+  `cechSingularCosimplicialSmallCoaugmentation` is the same restriction, into the term of degree
+  `⦋0⦌` of the cosimplicial object
+  (`cechSingularSmallCoaugmentation_f_comp_cechSingularBicomplexRowIso_hom_f`).
 
 ## Implementation notes
 
@@ -281,58 +284,6 @@ lemma cechSingularBicomplex_hom_ext {p : ℕ} {Z : CochainComplex (ModuleCat.{ma
     f = g :=
   Pi.hom_ext _ _ h
 
-/-- The map from a module `M` into the term of bidegree `(p, q)` of the double complex whose
-component at each tuple `a` is `φ a`. Evaluation in degree `q` preserves products, so this term
-is the product of the modules of `q`-cochains of the intersections. -/
-def cechSingularBicomplexXLift (p q : ℕ) {M : ModuleCat.{max v w} R}
-    (φ : ∀ a : Fin (p + 1) → ι,
-      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
-    M ⟶ ((cechSingularBicomplex L U).X p).X q :=
-  Pi.lift φ ≫ (PreservesProduct.iso (HomologicalComplex.eval _ _ q)
-    (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))).inv
-
-/-- The map `cechSingularBicomplexXLift` is `Pi.lift` into the product of the modules of
-`q`-cochains, followed by the inverse of the comparison of Mathlib's `PreservesProduct.iso` for
-evaluation in degree `q`, into the term that `cechSingularBicomplex_X` identifies with the
-evaluation of the product. -/
-lemma cechSingularBicomplexXLift_eq (p q : ℕ) {M : ModuleCat.{max v w} R}
-    (φ : ∀ a : Fin (p + 1) → ι,
-      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
-    cechSingularBicomplexXLift L U p q φ =
-      (Pi.lift φ ≫ (PreservesProduct.iso (HomologicalComplex.eval _ _ q)
-          (fun a : Fin (p + 1) → ι ↦
-            restrictCochainComplex L (openCoverTupleIntersection U a))).inv) ≫
-        eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q)
-          (cechSingularBicomplex_X L U p).symm) := by
-  -- Here `cechSingularBicomplex` unfolds, so `cechSingularBicomplex_X L U p` is `rfl`, and
-  -- `eqToHom` of it is the identity; a `rw` would leave a goal that is ill-typed at reducible
-  -- transparency.
-  exact (Category.comp_id _).symm
-
-/-- The component of `cechSingularBicomplexXLift L U p q φ` at the tuple `a` is `φ a`. -/
-@[reassoc (attr := simp)]
-lemma cechSingularBicomplexXLift_π (p q : ℕ) {M : ModuleCat.{max v w} R}
-    (φ : ∀ a : Fin (p + 1) → ι,
-      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
-    (a : Fin (p + 1) → ι) :
-    cechSingularBicomplexXLift L U p q φ ≫ (cechSingularBicomplexπ L U p a).f q = φ a := by
-  rw [cechSingularBicomplexXLift]
-  -- The term of bidegree `(p, q)` is the evaluation of the product only where
-  -- `cechSingularBicomplex` unfolds, so the composite is well typed for `rw` only at default
-  -- transparency; the steps are therefore given as terms.
-  refine (Category.assoc _ _ _).trans ((congrArg (Pi.lift φ ≫ ·) ?_).trans (Pi.lift_comp_π φ a))
-  exact (Iso.inv_comp_eq _).2 (piComparison_comp_π (HomologicalComplex.eval _ _ q)
-    (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a).symm
-
-/-- The component of `cechSingularBicomplexXLift L U p q φ` at the tuple `a`, on elements. -/
-@[simp]
-lemma cechSingularBicomplexXLift_π_apply (p q : ℕ) {M : ModuleCat.{max v w} R}
-    (φ : ∀ a : Fin (p + 1) → ι,
-      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
-    (a : Fin (p + 1) → ι) (m : M) :
-    (cechSingularBicomplexπ L U p a).f q (cechSingularBicomplexXLift L U p q φ m) = φ a m := by
-  rw [← ModuleCat.comp_apply, cechSingularBicomplexXLift_π]
-
 /-- Two elements of the term of bidegree `(p, q)` of the double complex are equal if their
 components at every tuple are. -/
 lemma cechSingularBicomplex_X_X_ext {p q : ℕ} {x y : ((cechSingularBicomplex L U).X p).X q}
@@ -351,6 +302,41 @@ lemma cechSingularCosimplicial_obj_X_ext {p q : ℕ}
           restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q y) :
     x = y :=
   Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
+
+/-- The map from a module `M` into `((cechSingularCosimplicial L U).obj ⦋p⦌).X q` whose component
+at each tuple `a` is `φ a`. Evaluation in degree `q` preserves products, so this term is the
+product of the modules of `q`-cochains of the intersections. -/
+def cechSingularCosimplicialXLift (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
+    M ⟶ ((cechSingularCosimplicial L U).obj ⦋p⦌).X q :=
+  Pi.lift φ ≫ inv (piComparison (HomologicalComplex.eval _ _ q)
+    (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)))
+
+/-- The component of `cechSingularCosimplicialXLift L U p q φ` at the tuple `a` is `φ a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularCosimplicialXLift_π (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+    (a : Fin (p + 1) → ι) :
+    cechSingularCosimplicialXLift L U p q φ ≫
+        (Pi.π (fun a : Fin (p + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q = φ a := by
+  rw [cechSingularCosimplicialXLift, Category.assoc, ← HomologicalComplex.eval_map,
+    inv_piComparison_comp_map_π]
+  -- The factors `(HomologicalComplex.eval _ _ q).obj _` of the product are the modules
+  -- `HomologicalComplex.X _ q` of `φ` by definition of `eval`, which `rw` does not see.
+  exact Pi.lift_comp_π φ a
+
+/-- The component of `cechSingularCosimplicialXLift L U p q φ` at the tuple `a`, on elements. -/
+@[simp]
+lemma cechSingularCosimplicialXLift_π_apply (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+    (a : Fin (p + 1) → ι) (m : M) :
+    (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a).f q (cechSingularCosimplicialXLift L U p q φ m) = φ a m := by
+  rw [← ModuleCat.comp_apply, cechSingularCosimplicialXLift_π]
 
 /-- Maps from a module into the term of bidegree `(p, q)` of the double complex agree if they
 agree after the component at every tuple. -/
@@ -632,6 +618,47 @@ lemma cochainComplexEval_cechSingularSmallCoaugmentation (a : Fin 1 → ι) (n :
             (openCoverTupleIntersection_subset U a 0) τ⟩ c := by
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularSmallCoaugmentation_π,
     cochainComplexEval_smallCochainComplexOfFamilyToSubset]
+
+/-- The coaugmentation by the small cochains, as a map into the term of degree `⦋0⦌` of the
+cosimplicial object `cechSingularCosimplicial L U`: restriction of the small cochains to every
+member `U (a 0)` of the family. -/
+def cechSingularCosimplicialSmallCoaugmentation :
+    smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y)) ⟶
+      (cechSingularCosimplicial L U).obj ⦋0⦌ :=
+  Pi.lift fun a ↦ smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+    (openCoverTupleIntersection_subset U a 0)
+
+/-- On the factor of `a`, `cechSingularCosimplicialSmallCoaugmentation` is restriction to
+`openCoverTupleIntersection U a = U (a 0)`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularCosimplicialSmallCoaugmentation_π (a : Fin 1 → ι) :
+    cechSingularCosimplicialSmallCoaugmentation L U ≫
+        Pi.π (fun a : Fin 1 → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a =
+      smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+        (openCoverTupleIntersection_subset U a 0) :=
+  Pi.lift_comp_π _ a
+
+/-- `cechSingularCosimplicialSmallCoaugmentation` on elements: its component at `a` is the
+restriction to `U (a 0)`. -/
+lemma pi_π_f_cechSingularCosimplicialSmallCoaugmentation_f_apply (q : ℕ) (a : Fin 1 → ι)
+    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q) :
+    (Pi.π (fun b : Fin 1 → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U b)) a).f q
+        ((cechSingularCosimplicialSmallCoaugmentation L U).f q c) =
+      (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+        (openCoverTupleIntersection_subset U a 0)).f q c := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+    cechSingularCosimplicialSmallCoaugmentation_π]
+
+/-- In each singular degree `q`, the coaugmentation `cechSingularSmallCoaugmentation` into the
+column of Čech degree zero, followed by the component of `cechSingularBicomplexRowIso` there, is
+`cechSingularCosimplicialSmallCoaugmentation`. -/
+lemma cechSingularSmallCoaugmentation_f_comp_cechSingularBicomplexRowIso_hom_f (q : ℕ) :
+    (cechSingularSmallCoaugmentation L U).f q ≫ (cechSingularBicomplexRowIso L U q).hom.f 0 =
+      (cechSingularCosimplicialSmallCoaugmentation L U).f q := by
+  rw [cechSingularBicomplexRowIso_hom_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity, and both
+  -- coaugmentations are the same `Pi.lift` by definition.
+  exact Category.comp_id _
 
 /-- Restricting the cochains of `Y` to the small simplices and then coaugmenting is the
 coaugmentation `cechSingularCoaugmentation` of all cochains. -/
