@@ -495,16 +495,10 @@ operator. -/
 theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplitting G d η u₀ e₀ hu₀)
     (hp : 1 < p) (hp_top : p ≠ ⊤) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     (S.sobolevL A p k hkp).IsFredholm := by
-  let _ (i : ι) : NormedAddCommGroup (SobolevSection (A i) volume p (k + 1)) := inferInstance
-  let _ (i : ι) : NormedSpace ℝ (SobolevSection (A i) volume p (k + 1)) := inferInstance
-  let _ (i : ι) : AddCommGroup (SobolevSection (A i).tangentHom volume p k) := inferInstance
-  let _ (i : ι) : NormedAddCommGroup (zeroOneSobolevSections (A i) volume p k) := inferInstance
-  let _ (i : ι) : NormedSpace ℝ (zeroOneSobolevSections (A i) volume p k) := inferInstance
   have hD (i : ι) : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
       (S.contMDiffCovariantDerivativeOn i) volume p k).IsFredholm :=
     IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
     (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
-  -- FIXME: this application times out in `isDefEq` (see the pull request's progress notes).
   exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
     (isClosed_sobolevDomain E A p k d hkp) hD
     (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
