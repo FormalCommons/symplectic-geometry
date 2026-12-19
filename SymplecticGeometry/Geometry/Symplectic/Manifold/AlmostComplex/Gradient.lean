@@ -6,12 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
-import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
+
 import TauCeti.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
@@ -35,17 +35,25 @@ vector field to minus another while agreeing with `J₀` where prescribed.
 
 ## Construction
 
-Write `α = ω(X, ·)`, `β = ω(Y, ·)` and `a = ω(X, Y)`. A smooth function `ψ` with values in
-`[0, 1]` is `0` near `K` and near the set where `a ≤ 0`, and `1` off `U`. With `w = ψ / a`, which
-is smooth, and `g₀ = ω(·, J₀ ·)`, put `P = id - w α ⊗ Y + w β ⊗ X` and
+Write `α = ω(X, ·)`, `β = ω(Y, ·)` and `a = ω(X, Y)`. Mathlib's
+`exists_contMDiffMap_zero_one_nhds_of_isClosed` gives a smooth function `ψ` with values in
+`[0, 1]` that is `0` near `K` and near the set where `a ≤ 0`, and `1` near the complement of `U`.
+With `w = ψ / a`, which is smooth, and `g₀ = ω(·, J₀ ·)`, put `P = id - w α ⊗ Y + w β ⊗ X` and
 
   `g(u, v) = g₀(P u, P v) + (2 - ψ) w (α(u) α(v) + β(u) β(v))`.
 
 This is a smooth Riemannian metric, equal to `g₀` where `ψ = 0`. Since `P X = (1 - ψ) X` and
 `P Y = (1 - ψ) Y`, it satisfies `g(X, ·) = -β` and `g(Y, ·) = α` where `ψ = 1`, and also on `U`,
-where `g₀` does. The structure `J` is the polar normalization of `ω` for `g`
-(`TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure`). Where `ψ = 0` it is `J₀`, and
-everywhere `J Y = -X` (`TauCeti.SymplecticForm.polarComplexStructure_apply_eq_neg`).
+where `g₀` does (`TauCeti.SmoothTwoForm.Compatible.metric_inner_of_apply_eq_neg`). The structure
+`J` is the polar normalization of `ω` for `g`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure`). Where `ψ = 0` it is `J₀`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply_eq_of_inner_eq`), and
+everywhere `J Y = -X` (`TauCeti.SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply_eq_neg`).
+
+The gradient form follows from the first theorem applied to `X = -X_f` and `Y = V`, through
+`TauCeti.SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq`: for the metric of a
+compatible `J`, `J X_f = ∇f`. The metrics of `J₀` and of `J` are installed as
+`TauCeti.SmoothTwoForm.Compatible.riemannianBundle`.
 
 The construction adapts that of Tau Ceti's
 `TauCeti.IsLiouvilleCompletion.exists_compatible_eq_and_mvfderiv_apply_eq_neg`
@@ -229,24 +237,6 @@ private noncomputable def metric' (hX : ContMDiff I I.tangent (⊤ : ℕ∞) (T%
     fun _ hu ↦ bilin_self_pos hψ.pos hψ.le_one hψ.nonneg g₀ hu
   contMDiff := contMDiff_bilin hX hY hψ.contMDiff hψ.pos_or g₀
 
-
-/-- Where `J₀ Y = -X`, the metric of `J₀` pairs `X` with `u` to `-ω(Y, u)` and `Y` with `u` to
-`ω(X, u)`. -/
-private theorem metric_inner_of_apply_eq_neg (hJ₀ : ω.Compatible J₀) {x : M}
-    (hx : J₀ x (Y x) = -X x) (u : TangentSpace I x) :
-    hJ₀.metric.inner x (X x) u = -SmoothBundleForm.eval₂ ω x (Y x) u ∧
-      hJ₀.metric.inner x (Y x) u = SmoothBundleForm.eval₂ ω x (X x) u := by
-  have hJX : J₀ x (X x) = Y x := by
-    have h := J₀.apply_apply x (Y x)
-    rw [hx] at h
-    simpa using h
-  rw [SmoothTwoForm.Compatible.metric_inner, SmoothTwoForm.Compatible.metric_inner,
-    hJ₀.invariant.eval₂_apply_comm u (X x), hJ₀.invariant.eval₂_apply_comm u (Y x), hJX, hx,
-    SmoothBundleForm.eval₂_swap ω x u, SmoothBundleForm.eval₂_swap ω x u]
-  refine ⟨rfl, ?_⟩
-  simp only [← SmoothForm.bilinFormAt_apply, map_neg, LinearMap.neg_apply, neg_neg]
-
-
 /-- Where `ψ = 1`, or where `J₀ Y = -X`, the bilinear form `bilin` for the metric of `J₀` pairs
 `X` with `v` to `-ω(Y, v)` and `Y` with `v` to `ω(X, v)`. -/
 private theorem bilin_apply_X_Y (hJ₀ : ω.Compatible J₀) (hψ : IsCutoff ω X Y ψ) {x : M}
@@ -274,53 +264,13 @@ private theorem bilin_apply_X_Y (hJ₀ : ω.Compatible J₀) (hψ : IsCutoff ω 
         (SmoothBundleForm.eval₂ ω x (Y x) v) * h1
     · linear_combination (SmoothBundleForm.eval₂ ω x (X x) v) * hwa +
         (SmoothBundleForm.eval₂ ω x (X x) v) * h1
-  · have hg := metric_inner_of_apply_eq_neg hJ₀ hJ
+  · have hg := hJ₀.metric_inner_of_apply_eq_neg hJ
     rw [proj_apply]
     simp only [map_add, map_sub, map_smul, smul_eq_mul]
     simp only [(hg _).1, (hg _).2, hXX, hYX, hYY]
     constructor
     · linear_combination ((1 - ψ x) - (2 - ψ x)) * SmoothBundleForm.eval₂ ω x (Y x) v * hwa
     · linear_combination ((2 - ψ x) - (1 - ψ x)) * SmoothBundleForm.eval₂ ω x (X x) v * hwa
-
-section Polar
-
-variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContMDiffRiemannianBundle I (⊤ : ℕ∞) E (fun x : M ↦ TangentSpace I x)]
-
-
-/-- If the metric of `M` is `bilin` for the metric of `J₀`, the polar normalization of `ω` is
-`J₀` where `ψ = 0`. -/
-private theorem polarComplexStructure_apply_of_eq_zero (hJ₀ : ω.Compatible J₀)
-    (hinner : ∀ x (u v : TangentSpace I x), ⟪u, v⟫ = bilin ω X Y ψ hJ₀.metric x u v)
-    {x : M} (hx : ψ x = 0) (v : TangentSpace I x) :
-    hJ₀.isNondegenerate.polarComplexStructure x v = J₀ x v := by
-  have hω := hJ₀.isNondegenerate
-  have hw : weight ω X Y ψ x = 0 := by simp [weight, hx]
-  have hP (u : TangentSpace I x) : proj ω X Y ψ x u = u := by simp [proj, hw]
-  rw [hω.polarComplexStructure_apply,
-    (hω.symplecticFormAt x).polarComplexStructure_eq_of_apply_eq_inner
-      (J := J₀.almostComplexStructureAt x) fun u w ↦ ?_]
-  · exact J₀.almostComplexStructureAt_apply x v
-  · rw [hinner, bilin_apply, hP, hP, hw]
-    simp only [mul_zero, zero_mul, add_zero]
-    rw [SmoothTwoForm.Compatible.metric_inner,
-      ← SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-    exact hω.symplecticFormAt_apply x u _
-
-
-/-- If the metric of `M` pairs `X` with `v` to `-ω(Y, v)` and `Y` with `v` to `ω(X, v)`, the
-polar normalization of `ω` sends `Y` to `-X`. -/
-private theorem polarComplexStructure_apply_eq_neg' (hω : ω.IsNondegenerate) {x : M}
-    (hX : ∀ v, ⟪X x, v⟫ = -SmoothBundleForm.eval₂ ω x (Y x) v)
-    (hY : ∀ v, ⟪Y x, v⟫ = SmoothBundleForm.eval₂ ω x (X x) v) :
-    hω.polarComplexStructure x (Y x) = -X x := by
-  rw [hω.polarComplexStructure_apply]
-  refine (hω.symplecticFormAt x).polarComplexStructure_apply_eq_neg one_pos (fun w ↦ ?_)
-    fun w ↦ ?_
-  · rw [hω.symplecticFormAt_apply, one_mul, hX, neg_neg]
-  · rw [hω.symplecticFormAt_apply, one_mul, hY]
-
-end Polar
 
 /-- **A compatible almost complex structure sending one vector field to minus another.** On a
 Hausdorff σ-compact manifold, let `J₀` be a smooth almost complex structure compatible with `ω`,
@@ -335,7 +285,8 @@ theorem exists_compatible_eq_and_apply_eq_neg [T2Space M] [SigmaCompactSpace M]
     (hJU : ∀ x ∈ U, J₀ x (Y x) = -X x) (hK : IsClosed K) (hKU : K ⊆ U) :
     ∃ J : SmoothAlmostComplexStructure I M, ω.Compatible J ∧ (∀ x ∈ K, ∀ v, J x v = J₀ x v) ∧
       ∀ x, J x (Y x) = -X x := by
-  -- A smooth `φ` that vanishes exactly on `K ∪ {ω(X, Y) ≤ 0}` and is `1` exactly off `U`.
+  have := Manifold.locallyCompact_of_finiteDimensional I (M := M)
+  -- A smooth `ψ` with values in `[0, 1]`, `0` near `K ∪ {ω(X, Y) ≤ 0}` and `1` near `Uᶜ`.
   set S := {x | SmoothBundleForm.eval₂ ω x (X x) (Y x) ≤ 0}
   have hS : IsClosed S :=
     isClosed_le (SmoothForm.contMDiff_apply ω (b := id) hX hY).continuous continuous_const
@@ -344,26 +295,23 @@ theorem exists_compatible_eq_and_apply_eq_neg [T2Space M] [SigmaCompactSpace M]
     rcases hx with hx | hx
     · exact hxU (hKU hx)
     · exact (not_lt.2 hx) (hpos x hxU)
-  obtain ⟨φ, hφs, -, hφ0, hφ1⟩ :=
-    exists_contMDiff_zero_iff_one_iff_of_isClosed I (n := (⊤ : ℕ∞)) (hK.union hS)
+  obtain ⟨φ, hφ0, hφ1, hφI⟩ :=
+    exists_contMDiffMap_zero_one_nhds_of_isClosed I (n := (⊤ : ℕ∞)) (hK.union hS)
       hU.isClosed_compl hd
-  -- The cut-off `ψ = τ(2φ - 1)`, for the smooth transition `τ`, is `0` near `K ∪ S`.
-  set ψ : M → ℝ := fun x ↦ Real.smoothTransition (2 * φ x - 1)
-  have hψ0 {x : M} (hx : φ x < 1 / 2) : ψ =ᶠ[𝓝 x] 0 := by
-    filter_upwards [hφs.continuous.continuousAt.eventually (gt_mem_nhds hx)] with y hy
-    exact Real.smoothTransition.zero_of_nonpos (by linarith)
+  set ψ : M → ℝ := ⇑φ
+  have hψ0 {x : M} (hx : x ∈ K ∪ S) : ψ =ᶠ[𝓝 x] 0 :=
+    hφ0.filter_mono (nhds_le_nhdsSet hx)
   have hψ : IsCutoff ω X Y ψ :=
-    { contMDiff := Real.smoothTransition.contDiff.comp_contMDiff
-        ((contMDiff_const.mul hφs).sub contMDiff_const)
-      nonneg := fun x ↦ Real.smoothTransition.nonneg _
-      le_one := fun x ↦ Real.smoothTransition.le_one _
+    { contMDiff := φ.contMDiff
+      nonneg := fun x ↦ (hφI x).1
+      le_one := fun x ↦ (hφI x).2
       pos_or := fun x ↦ by
         by_cases ha : 0 < SmoothBundleForm.eval₂ ω x (X x) (Y x)
         · exact .inl ha
-        · exact .inr (hψ0 (by rw [(hφ0 x).1 (.inr (not_lt.1 ha))]; norm_num)) }
+        · exact .inr (hψ0 (.inr (not_lt.1 ha))) }
   have hψU {x : M} (hx : ψ x ≠ 1) : x ∈ U := by
     by_contra hxU
-    exact hx (Real.smoothTransition.one_of_one_le (by rw [(hφ1 x).1 hxU]; norm_num))
+    exact hx (hφ1.self_of_nhdsSet x hxU)
   -- `J` is the polar normalization of `ω` for the metric `metric'`.
   let g := metric' hX hY hψ hJ₀.metric
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
@@ -373,14 +321,17 @@ theorem exists_compatible_eq_and_apply_eq_neg [T2Space M] [SigmaCompactSpace M]
       ⟪u, v⟫ = bilin ω X Y ψ hJ₀.metric x u v :=
     Bundle.ContMDiffRiemannianMetric.inner_eq g x u v
   refine ⟨hJ₀.isNondegenerate.polarComplexStructure,
-    hJ₀.isNondegenerate.compatible_polarComplexStructure,
-    fun x hx v ↦ polarComplexStructure_apply_of_eq_zero hJ₀ hinner ?_ v, fun x ↦ ?_⟩
-  · exact (hψ0 (by rw [(hφ0 x).1 (.inl hx)]; norm_num)).self_of_nhds
+    hJ₀.isNondegenerate.compatible_polarComplexStructure, fun x hx v ↦ ?_, fun x ↦ ?_⟩
+  · -- Where `ψ = 0`, the metric is that of `J₀`.
+    have hw : weight ω X Y ψ x = 0 := by simp [weight, (hψ0 (.inl hx)).self_of_nhds]
+    have hP (u : TangentSpace I x) : proj ω X Y ψ x u = u := by simp [proj, hw]
+    refine hJ₀.isNondegenerate.polarComplexStructure_apply_eq_of_inner_eq (fun u w ↦ ?_) v
+    rw [hinner, bilin_apply, hP, hP, hw, mul_zero, zero_mul, add_zero, hJ₀.metric_inner]
   · have hx : ψ x = 1 ∨ J₀ x (Y x) = -X x := by
       by_cases h : ψ x = 1
       · exact .inl h
       · exact .inr (hJU x (hψU h))
-    exact polarComplexStructure_apply_eq_neg' _
+    exact hJ₀.isNondegenerate.polarComplexStructure_apply_eq_neg
       (fun v ↦ (hinner _ _ _).trans (bilin_apply_X_Y hJ₀ hψ hx v).1)
       fun v ↦ (hinner _ _ _).trans (bilin_apply_X_Y hJ₀ hψ hx v).2
 
@@ -396,14 +347,11 @@ theorem exists_compatible_eq_and_neg_mgradient_eq [T2Space M] [SigmaCompactSpace
     {V : (x : M) → TangentSpace I x} (hV : ContMDiff I I.tangent (⊤ : ℕ∞) (T% V))
     (hVf : ∀ x, mvfderiv I f x ≠ 0 → mvfderiv I f x (V x) < 0) {U K : Set M} (hU : IsOpen U)
     (hcrit : ∀ x, mvfderiv I f x = 0 → x ∈ U)
-    (hVU : letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) :=
-        ⟨hJ₀.metric.toRiemannianMetric⟩
-      ∀ x ∈ U, -mgradient I f x = V x)
+    (hVU : letI := hJ₀.riemannianBundle; ∀ x ∈ U, -mgradient I f x = V x)
     (hK : IsClosed K) (hKU : K ⊆ U) :
     ∃ J : SmoothAlmostComplexStructure I M, ∃ hJ : ω.Compatible J,
       (∀ x ∈ K, ∀ v, J x v = J₀ x v) ∧
-      letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨hJ.metric.toRiemannianMetric⟩;
-      -mgradient I f = V := by
+      letI := hJ.riemannianBundle; -mgradient I f = V := by
   have hω := hJ₀.isNondegenerate
   set Z := ω.hamiltonianVectorField f
   have hZ (x : M) (v : TangentSpace I x) : SmoothBundleForm.eval₂ ω x (Z x) v = mvfderiv I f x v :=
@@ -413,33 +361,23 @@ theorem exists_compatible_eq_and_neg_mgradient_eq [T2Space M] [SigmaCompactSpace
   -- Off `U`, `df ≠ 0`, so `ω(-Z, V) = -df(V) > 0`.
   have hpos (x : M) (hx : x ∉ U) : 0 < SmoothBundleForm.eval₂ ω x ((-Z) x) (V x) := by
     have hV0 := hVf x fun h ↦ hx (hcrit x h)
-    rw [Pi.neg_apply, SmoothBundleForm.eval₂_swap, ← SmoothForm.bilinFormAt_apply, map_neg,
-      SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_swap, neg_neg, hZ]
+    rw [Pi.neg_apply, SmoothBundleForm.eval₂_neg_left, hZ]
     linarith
-  -- On `U`, `J₀ V = Z`, since `ω(J₀ V, u) = -g_{J₀}(V, u) = df(u)`.
+  -- On `U`, `J₀ Z = ∇f = -V` for the metric of `J₀`, so `J₀ V = Z`.
   have hJU (x : M) (hx : x ∈ U) : J₀ x (V x) = -(-Z) x := by
-    have hg (u : TangentSpace I x) : hJ₀.metric.inner x (V x) u = -mvfderiv I f x u := by
-      let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨hJ₀.metric.toRiemannianMetric⟩
-      rw [← Bundle.ContMDiffRiemannianMetric.inner_eq, ← hVU x hx, inner_neg_left, inner_mgradient]
-    rw [Pi.neg_apply, neg_neg, ← sub_eq_zero]
-    refine (hω.nondegenerate_bilinFormAt x).1 _ fun u ↦ ?_
-    have h := hg u
-    rw [SmoothTwoForm.Compatible.metric_inner, hJ₀.invariant.eval₂_apply_comm u (V x),
-      SmoothBundleForm.eval₂_swap ω x u] at h
-    rw [map_sub, LinearMap.sub_apply, SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply,
-      hZ]
-    linarith
+    let := hJ₀.riemannianBundle
+    have hJZ := SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq
+      (fun y u v ↦ hJ₀.inner_eq_eval₂ y u v) (hZ x)
+    rw [← hVU x hx, ← hJZ]
+    simp [J₀.apply_apply]
   -- Apply the general statement to `X = -Z` and `Y = V`.
   obtain ⟨J, hJ, hJK, hJV⟩ :=
     hJ₀.exists_compatible_eq_and_apply_eq_neg hZs.neg_section hV hU hpos hJU hK hKU
   refine ⟨J, hJ, hJK, ?_⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨hJ.metric.toRiemannianMetric⟩
+  let := hJ.riemannianBundle
   funext x
-  rw [Pi.neg_apply, neg_eq_iff_eq_neg, eq_comm, eq_mgradient_iff]
-  intro v
   have h : J x (V x) = Z x := by simpa using hJV x
-  rw [inner_neg_left, Bundle.ContMDiffRiemannianMetric.inner_eq,
-    SmoothTwoForm.Compatible.metric_inner, hJ.invariant.eval₂_apply_comm v (V x), h,
-    SmoothBundleForm.eval₂_swap ω x v, hZ, neg_neg]
+  rw [Pi.neg_apply, ← SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq
+    (fun y u v ↦ hJ.inner_eq_eval₂ y u v) (hZ x), ← h, J.apply_apply, neg_neg]
 
 end TauCeti.SmoothTwoForm.Compatible
