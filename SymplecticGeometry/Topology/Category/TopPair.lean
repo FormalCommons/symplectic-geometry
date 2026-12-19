@@ -21,8 +21,10 @@ pairs.
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
 * `TopPair.mapsTo_fst_of_hom`: a map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`, and
   `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
-* `TopPair.ofSubsetIso_hom_fst_apply`: the isomorphism of pairs that Tau Ceti's
-  `TopPair.ofSubsetIso` builds from a homeomorphism is that homeomorphism on points, and
+* `TopPair.ofSubsetIso_hom_fst` and `TopPair.ofSubsetIso_inv_fst`: the isomorphism of pairs that
+  Tau Ceti's `TopPair.ofSubsetIso` builds from a homeomorphism, and its inverse, are that
+  homeomorphism and its inverse on ambient spaces; `TopPair.ofSubsetIso_hom_fst_apply` and
+  `TopPair.ofSubsetIso_inv_fst_apply` say the same on points, and
   `TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply` says the same after
   `TopPair.isoOfSubsetRange`.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
@@ -111,14 +113,37 @@ theorem ofSubsetMap_hom_fst {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
     (f : ofSubset A ⟶ ofSubset B) : ofSubsetMap (Hom.fst f) (mapsTo_fst_of_hom f) = f :=
   hom_ext_of_fst _ (ofSubsetMap_fst _ _)
 
+section ofSubsetIso
+
+variable {X Y : TopCat.{w}} {A : Set X} {B : Set Y} (e : X ≃ₜ Y) (h : ∀ x, x ∈ A ↔ e x ∈ B)
+
+/-- The map of ambient spaces of the isomorphism of pairs `(X, A) ≅ (Y, B)` that a homeomorphism
+`e : X ≃ₜ Y` induces is `e`. -/
+theorem ofSubsetIso_hom_fst : Hom.fst (ofSubsetIso e h).hom = TopCat.ofHom e.toContinuousMap := by
+  rw [ofSubsetIso_hom]
+  -- Not a `rw`: `TopPair.ofSubsetMap_fst` types the map as one out of `(ofSubset A).fst`, which
+  -- is `X` only after unfolding the abbreviation `TopPair.ofSubset`.
+  exact ofSubsetMap_fst _ _
+
+/-- The map of ambient spaces of the inverse of the isomorphism of pairs `(X, A) ≅ (Y, B)` that a
+homeomorphism `e : X ≃ₜ Y` induces is `e.symm`. -/
+theorem ofSubsetIso_inv_fst :
+    Hom.fst (ofSubsetIso e h).inv = TopCat.ofHom e.symm.toContinuousMap := by
+  rw [ofSubsetIso_inv]
+  -- Not a `rw`, as in `TopPair.ofSubsetIso_hom_fst`.
+  exact ofSubsetMap_fst _ _
+
 /-- The isomorphism of pairs `(X, A) ≅ (Y, B)` that a homeomorphism `e : X ≃ₜ Y` induces is `e`
 on points. -/
-theorem ofSubsetIso_hom_fst_apply {X Y : TopCat.{w}} {A : Set X} {B : Set Y} (e : X ≃ₜ Y)
-    (h : ∀ x, x ∈ A ↔ e x ∈ B) (x : X) : Hom.fst (ofSubsetIso e h).hom x = e x := by
-  rw [ofSubsetIso_hom]
-  -- Not a `rw`: `TopPair.ofSubsetMap_fst_apply` reads the point in `(ofSubset A).fst`, which is
-  -- `X` only after unfolding the abbreviation `TopPair.ofSubset`.
-  exact ofSubsetMap_fst_apply _ _ x
+theorem ofSubsetIso_hom_fst_apply (x : X) : Hom.fst (ofSubsetIso e h).hom x = e x :=
+  ConcreteCategory.congr_hom (ofSubsetIso_hom_fst e h) x
+
+/-- The inverse of the isomorphism of pairs `(X, A) ≅ (Y, B)` that a homeomorphism `e : X ≃ₜ Y`
+induces is `e.symm` on points. -/
+theorem ofSubsetIso_inv_fst_apply (y : Y) : Hom.fst (ofSubsetIso e h).inv y = e.symm y :=
+  ConcreteCategory.congr_hom (ofSubsetIso_inv_fst e h) y
+
+end ofSubsetIso
 
 /-- A pair `P` is isomorphic to `(Y, B)` through `TopPair.isoOfSubsetRange` and the isomorphism
 that a homeomorphism `e : P.fst ≃ₜ Y` carrying the range of `P.map` onto `B` induces; on points of
@@ -210,8 +235,8 @@ lemma ofSubsetComplSingletonIso_hom_fst (hy : y ∈ Y) :
     Hom.fst (ofSubsetComplSingletonIso hy).hom = 𝟙 _ := by
   ext x
   rw [ofSubsetComplSingletonIso, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom, TopCat.id_app]
-  exact (ofSubsetMap_fst_apply _ _ _).trans (by simp)
+    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom_fst_apply, Homeomorph.refl_apply, id_eq,
+    TopCat.id_app]
 
 /-- `ofSubsetComplSingletonIso` is the identity on the points of `Y`. -/
 lemma ofSubsetComplSingletonIso_hom_fst_apply (hy : y ∈ Y) (x : Y) :
@@ -232,8 +257,8 @@ lemma ofSubsetComplSingletonIso_inv_fst (hy : y ∈ Y) :
     Hom.fst (ofSubsetComplSingletonIso hy).inv = 𝟙 _ := by
   ext x
   rw [ofSubsetComplSingletonIso, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv, TopCat.id_app]
-  exact (ofSubsetMap_fst_apply _ _ _).trans (by simp)
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply, Homeomorph.refl_symm,
+    Homeomorph.refl_apply, id_eq, TopCat.id_app]
 
 /-- The inverse of `ofSubsetComplSingletonIso` is the identity on the points of `Y`. -/
 lemma ofSubsetComplSingletonIso_inv_fst_apply (hy : y ∈ Y) (x : Y) :
