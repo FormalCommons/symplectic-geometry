@@ -27,6 +27,10 @@ the same cut pairs [Pardon2016, §7.1].
   `Stratum.p_addVertex_heq`, `Stratum.cut_addVertex`).
 * `Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`: its vertices are those of `s` and `v`,
   and its cut pairs are those of `s`; `Stratum.codim_addVertex`: its codimension is one less.
+* `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`;
+  `Stratum.factors_addVertex`: the factors of `s.addVertex hv` are those of `s`, except at that
+  index, where `Stratum.isFace_factor_addVertex` makes the factor of `s` the source of a face map
+  into the factor of `s.addVertex hv`.
 
 ## References
 
@@ -291,6 +295,8 @@ lemma isFace_factor_addVertex :
       have hx := x.isLt
       simp only [n_factor] at hx
       simp only [e₁]
+      -- the embedding is applied through its underlying `Function.Embedding`, which `rw` and
+      -- `simp` do not see through
       erw [Fin.val_omitOrderEmb]
       simp only [Fin.val_cast]
       split_ifs <;> omega

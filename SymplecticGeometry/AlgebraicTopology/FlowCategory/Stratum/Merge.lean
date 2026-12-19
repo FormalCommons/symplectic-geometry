@@ -22,6 +22,10 @@ generator. This is one of the one-step operations that generate the order on str
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
   `Stratum.cuts_merge`, `Stratum.insert_cut_cuts_merge` and `Stratum.cut_notMem_cuts_merge`: it
   keeps the vertices and removes exactly the cut pair at `i`.
+* `Stratum.factors_merge`, `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
+  of the merged stratum are those of `s`, except that the merged factor (of index
+  `Stratum.mergeIndex`) replaces the factors `i - 1` and `i`; `Stratum.isProd_factor_merge`: the
+  merged factor is the target of a product map from these two factors.
 
 ## References
 
@@ -231,6 +235,8 @@ lemma isProd_factor_merge :
     · refine (face_heq_face t.σ _ ((_ : _ ↪o _).trans (M.factorEmb c)) hn₂ fun x ↦ ?_).trans
         (heq_of_eq (face_face t.σ (M.factorEmb c) _).symm)
       refine (s.factorEmb_apply _ x).trans (Eq.trans ?_ (M.factorEmb_apply c _).symm)
+      -- the embedding is applied through its underlying `Function.Embedding`, which `rw` and
+      -- `simp` do not see through
       exact congrArg s.j (Fin.ext (by
         dsimp only; erw [Fin.intervalOrderEmb_apply_val]; simp [ha₀]; omega))
     · refine (s.p_factor_heq _).trans (HEq.trans ?_ (Triple.p_prodRight_heq ..).symm)

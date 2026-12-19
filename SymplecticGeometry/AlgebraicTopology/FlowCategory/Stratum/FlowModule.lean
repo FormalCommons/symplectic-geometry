@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
+public import TauCeti.CategoryTheory.Monoidal.ListTensor
 
 /-!
 # Flow modules along a stratum
@@ -19,11 +20,10 @@ These are the maps that the coherence of a flow module composes.
 
 ## Main definitions and results
 
-* `FlowModule.listObj W l`: the product `W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the
-  objects of a list of triples, and `FlowModule.listWhiskerLeft W pre f`, a map between two
-  such products whiskered by a common prefix `pre`.
-* `FlowModule.listProdMap` and `FlowModule.listFaceMap`: the product map on two adjacent
-  entries of a list, and the face map on one entry, with the identity on the others.
+* `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
+  `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
+  of triples, the product map on two adjacent entries and the face map on one entry, with the
+  identity on the others.
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
   `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
@@ -38,10 +38,10 @@ These are the maps that the coherence of a flow module composes.
 
 ## Implementation notes
 
-The products are right folds that end in the unit `𝟙_ C`, so that the product of `t :: l` is
-`W.obj t ⊗ listObj W l` by definition and a map on a suffix of a list is whiskered by the
-prefix one entry at a time. The factors of the strata of a step are equal to the lists that
-`listProdMap` and `listFaceMap` take only as propositions (`Stratum.factors_merge`,
+The products are Tau Ceti's `TauCeti.listTensor`, right folds that end in the unit `𝟙_ C`;
+a map on the entries after a prefix is whiskered by the product of the prefix, through Tau
+Ceti's `TauCeti.listTensorAppendIso`. The factors of the strata of a step are equal to the lists
+that `listProdMap` and `listFaceMap` take only as propositions (`Stratum.factors_merge`,
 `Stratum.factors_addVertex`), so the one-step maps of strata are those of lists between
 `eqToHom`s.
 
@@ -53,7 +53,7 @@ prefix one entry at a time. The factors of the strata of a step are equal to the
 
 public section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory TauCeti
 
 universe v u
 
@@ -66,90 +66,58 @@ namespace FlowModule
 
 variable (W : FlowModule P C)
 
-/-! ### Products along a list of triples -/
+/-! ### One-step maps on products along a list of triples -/
 
-/-- The monoidal product, in order, of the objects of a list of triples:
-`W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))`. -/
-@[expose] def listObj : List (Triple P) → C
-  | [] => 𝟙_ C
-  | t :: l => W.obj t ⊗ listObj l
-
-@[simp]
-lemma listObj_nil : W.listObj [] = 𝟙_ C := (rfl)
-
-@[simp]
-lemma listObj_cons (t : Triple P) (l : List (Triple P)) :
-    W.listObj (t :: l) = W.obj t ⊗ W.listObj l := (rfl)
-
-/-- A map between the products of two lists, whiskered on the left by the objects of a common
-prefix `pre`. -/
-def listWhiskerLeft : (pre : List (Triple P)) → {l l' : List (Triple P)} →
-    (W.listObj l ⟶ W.listObj l') → (W.listObj (pre ++ l) ⟶ W.listObj (pre ++ l'))
-  | [], _, _, f => f
-  | t :: pre, _, _, f => W.obj t ◁ listWhiskerLeft pre f
-
-@[simp]
-lemma listWhiskerLeft_nil {l l' : List (Triple P)} (f : W.listObj l ⟶ W.listObj l') :
-    W.listWhiskerLeft [] f = f := (rfl)
-
-@[simp]
-lemma listWhiskerLeft_cons (t : Triple P) (pre : List (Triple P)) {l l' : List (Triple P)}
-    (f : W.listObj l ⟶ W.listObj l') :
-    W.listWhiskerLeft (t :: pre) f = W.obj t ◁ W.listWhiskerLeft pre f := (rfl)
-
-@[simp]
-lemma listWhiskerLeft_id (pre l : List (Triple P)) :
-    W.listWhiskerLeft pre (𝟙 (W.listObj l)) = 𝟙 _ := by
-  induction pre with
-  | nil => rfl
-  | cons t pre ih => rw [listWhiskerLeft_cons, ih]; exact MonoidalCategory.whiskerLeft_id _ _
-
-@[simp, reassoc]
-lemma listWhiskerLeft_comp (pre : List (Triple P)) {l l' l'' : List (Triple P)}
-    (f : W.listObj l ⟶ W.listObj l') (g : W.listObj l' ⟶ W.listObj l'') :
-    W.listWhiskerLeft pre (f ≫ g) = W.listWhiskerLeft pre f ≫ W.listWhiskerLeft pre g := by
-  induction pre with
-  | nil => rfl
-  | cons t pre ih => rw [listWhiskerLeft_cons, ih, whiskerLeft_comp]; rfl
-
-/-- The product map `W.prod h` on two adjacent entries `t₁, t₂` of a list, which it replaces by
-`t`, with the identity on the other entries. -/
+/-- The product map `W.prod h` on two adjacent entries `t₁, t₂` of a list of triples, which it
+replaces by `t`, with the identity on the other entries: the products along the lists are
+Tau Ceti's `listTensor W.obj`, split after the prefix `pre` by `listTensorAppendIso`. -/
 def listProdMap (pre post : List (Triple P)) {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
-    W.listObj (pre ++ t₁ :: t₂ :: post) ⟶ W.listObj (pre ++ t :: post) :=
-  W.listWhiskerLeft pre ((α_ _ _ _).inv ≫ (W.prod h ▷ W.listObj post))
+    listTensor W.obj (pre ++ t₁ :: t₂ :: post) ⟶ listTensor W.obj (pre ++ t :: post) :=
+  (listTensorAppendIso W.obj pre (t₁ :: t₂ :: post)).hom ≫
+    (listTensor W.obj pre ◁ ((α_ _ _ _).inv ≫ (W.prod h ▷ listTensor W.obj post))) ≫
+    (listTensorAppendIso W.obj pre (t :: post)).inv
 
 lemma listProdMap_def (pre post : List (Triple P)) {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
     W.listProdMap pre post h =
-      W.listWhiskerLeft pre ((α_ _ _ _).inv ≫ (W.prod h ▷ W.listObj post)) := (rfl)
+      (listTensorAppendIso W.obj pre (t₁ :: t₂ :: post)).hom ≫
+        (listTensor W.obj pre ◁ ((α_ _ _ _).inv ≫ (W.prod h ▷ listTensor W.obj post))) ≫
+        (listTensorAppendIso W.obj pre (t :: post)).inv :=
+  (rfl)
 
-/-- The face map `W.face h` on one entry `t'` of a list, which it replaces by `t`, with the
-identity on the other entries. -/
+/-- The face map `W.face h` on one entry `t'` of a list of triples, which it replaces by `t`,
+with the identity on the other entries. -/
 def listFaceMap (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
-    W.listObj (pre ++ t' :: post) ⟶ W.listObj (pre ++ t :: post) :=
-  W.listWhiskerLeft pre (l := t' :: post) (l' := t :: post)
-    (W.face h ▷ W.listObj post)
+    listTensor W.obj (pre ++ t' :: post) ⟶ listTensor W.obj (pre ++ t :: post) :=
+  (listTensorAppendIso W.obj pre (t' :: post)).hom ≫
+    (listTensor W.obj pre ◁ (W.face h ▷ listTensor W.obj post)) ≫
+    (listTensorAppendIso W.obj pre (t :: post)).inv
 
 lemma listFaceMap_def (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ}
     (h : t.IsFace k t') :
     W.listFaceMap pre post h =
-      W.listWhiskerLeft pre (l := t' :: post) (l' := t :: post) (W.face h ▷ W.listObj post) := (rfl)
+      (listTensorAppendIso W.obj pre (t' :: post)).hom ≫
+        (listTensor W.obj pre ◁ (W.face h ▷ listTensor W.obj post)) ≫
+        (listTensorAppendIso W.obj pre (t :: post)).inv :=
+  (rfl)
 
 /-! ### Products along a stratum -/
 
 /-- The object of a flow module along a stratum `s`: the monoidal product, in order, of the
 objects of the factors of `s`. -/
-def totalObj {t : Triple P} (s : Stratum t) : C := W.listObj s.factors
+def totalObj {t : Triple P} (s : Stratum t) : C := listTensor W.obj s.factors
 
-lemma totalObj_def {t : Triple P} (s : Stratum t) : W.totalObj s = W.listObj s.factors := (rfl)
+lemma totalObj_def {t : Triple P} (s : Stratum t) :
+    W.totalObj s = listTensor W.obj s.factors := (rfl)
 
 /-- The object of a flow module along the top stratum of `t` is `W.obj t`, up to the right
 unitor: the top stratum has the single factor `t`. -/
 def totalObjTopIso (t : Triple P) : W.totalObj (Stratum.top t) ≅ W.obj t :=
-  eqToIso ((W.totalObj_def _).trans (congrArg W.listObj Stratum.factors_top)) ≪≫ ρ_ _
+  eqToIso ((W.totalObj_def _).trans (congrArg (listTensor W.obj) Stratum.factors_top)) ≪≫ ρ_ _
 
 lemma totalObjTopIso_def (t : Triple P) :
     W.totalObjTopIso t =
-      eqToIso ((W.totalObj_def _).trans (congrArg W.listObj Stratum.factors_top)) ≪≫ ρ_ _ :=
+      eqToIso ((W.totalObj_def _).trans (congrArg (listTensor W.obj) Stratum.factors_top)) ≪≫
+        ρ_ _ :=
   (rfl)
 
 variable {t : Triple P}
@@ -160,17 +128,17 @@ identity on the other factors. -/
 def mergeMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
     W.totalObj s ⟶ W.totalObj (s.merge i h₀ h₁) :=
   eqToHom ((W.totalObj_def s).trans
-      (congrArg W.listObj (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm)) ≫
+      (congrArg (listTensor W.obj) (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm)) ≫
     W.listProdMap _ _ (s.isProd_factor_merge i h₀ h₁) ≫
-    eqToHom ((congrArg W.listObj (s.factors_merge i h₀ h₁).symm).trans
+    eqToHom ((congrArg (listTensor W.obj) (s.factors_merge i h₀ h₁).symm).trans
       (W.totalObj_def _).symm)
 
 lemma mergeMap_def (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
     W.mergeMap s i h₀ h₁ =
       eqToHom ((W.totalObj_def s).trans
-      (congrArg W.listObj (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm)) ≫
+      (congrArg (listTensor W.obj) (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm)) ≫
         W.listProdMap _ _ (s.isProd_factor_merge i h₀ h₁) ≫
-        eqToHom ((congrArg W.listObj (s.factors_merge i h₀ h₁).symm).trans
+        eqToHom ((congrArg (listTensor W.obj) (s.factors_merge i h₀ h₁).symm).trans
       (W.totalObj_def _).symm) :=
   (rfl)
 
@@ -180,17 +148,17 @@ factor of `s` that receives `v` to the corresponding factor of `s.addVertex hv`
 def addVertexMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     W.totalObj s ⟶ W.totalObj (s.addVertex hv) :=
   eqToHom ((W.totalObj_def s).trans
-      (congrArg W.listObj (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm)) ≫
+      (congrArg (listTensor W.obj) (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm)) ≫
     W.listFaceMap _ _ (s.isFace_factor_addVertex hv) ≫
-    eqToHom ((congrArg W.listObj (s.factors_addVertex hv).symm).trans
+    eqToHom ((congrArg (listTensor W.obj) (s.factors_addVertex hv).symm).trans
       (W.totalObj_def _).symm)
 
 lemma addVertexMap_def (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     W.addVertexMap s hv =
       eqToHom ((W.totalObj_def s).trans
-      (congrArg W.listObj (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm)) ≫
+      (congrArg (listTensor W.obj) (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm)) ≫
         W.listFaceMap _ _ (s.isFace_factor_addVertex hv) ≫
-        eqToHom ((congrArg W.listObj (s.factors_addVertex hv).symm).trans
+        eqToHom ((congrArg (listTensor W.obj) (s.factors_addVertex hv).symm).trans
       (W.totalObj_def _).symm) :=
   (rfl)
 
