@@ -41,7 +41,8 @@ by a function on `N × M`, with negation and with finite sums (`TauCeti.vertical
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.1.
 -/
 

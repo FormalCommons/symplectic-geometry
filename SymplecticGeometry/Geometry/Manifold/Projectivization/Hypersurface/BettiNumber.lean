@@ -50,7 +50,7 @@ The following are in the namespace `SymplecticGeometry.SmoothProjectiveHypersurf
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Examples 4.4.3 and 4.4.4 and Exercise 4.4.6.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton (1963), §7.
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51, Princeton (1963), §7.
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 2.44 and Section 3.3.
 -/

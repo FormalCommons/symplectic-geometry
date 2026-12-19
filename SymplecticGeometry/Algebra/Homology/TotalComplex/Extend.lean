@@ -381,11 +381,13 @@ zero. -/
     else 0)
 
 lemma totalExtendCofan_inj {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
-    (hk : (e₁.f i, e₂.f j) ∈ ComplexShape.π c₁' c₂' c₁₂' ⁻¹' {n'}) :
-    (K.totalExtendCofan h hn).inj ⟨⟨e₁.f i, e₂.f j⟩, hk⟩ =
-      t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
+    {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j')
+    (hk : (i', j') ∈ ComplexShape.π c₁' c₂' c₁₂' ⁻¹' {n'}) :
+    (K.totalExtendCofan h hn).inj ⟨⟨i', j'⟩, hk⟩ =
+      t j • ((K.extendFunctorObjXXIso hi hj).hom ≫
         K.ιTotal c₁₂ i j n
-          (h.π_eq hn (Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
+          (h.π_eq hn (by rw [hi, hj]; exact Set.mem_singleton_iff.1 (Set.mem_preimage.1 hk)))) := by
+  subst hi hj
   have key : ∀ (i₀ : ι₁) (j₀ : ι₂) (hi₀ : e₁.f i₀ = e₁.f i) (hj₀ : e₂.f j₀ = e₂.f j)
       (hπ : ComplexShape.π c₁ c₂ c₁₂ (i₀, j₀) = n),
       t j₀ • ((K.extendFunctorObjXXIso hi₀ hj₀).hom ≫ K.ιTotal c₁₂ i₀ j₀ n hπ) =
@@ -415,7 +417,7 @@ def isColimitTotalExtendCofan {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n 
       · obtain ⟨i, rfl⟩ := hi
         by_cases hj : ∃ j, e₂.f j = j'
         · obtain ⟨j, rfl⟩ := hj
-          rw [totalExtendCofan_inj]
+          rw [totalExtendCofan_inj h K hn i j rfl rfl]
           simp only [Linear.units_smul_comp, Category.assoc, ι_totalDesc,
             Linear.comp_units_smul, Iso.hom_inv_id_assoc, smul_smul, mul_inv_cancel, one_smul]
         · exact (K.isZero_extendFunctor_obj_X_X_of_snd _ _
@@ -425,7 +427,7 @@ def isColimitTotalExtendCofan {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n 
       refine total.hom_ext (K := K) (c₁₂ := c₁₂) (fun i j hij ↦ ?_)
       have hk : (e₁.f i, e₂.f j) ∈ ComplexShape.π c₁' c₂' c₁₂' ⁻¹' {n'} := by
         simp [h.π_f_f, hij, hn]
-      rw [ι_totalDesc, ← hm ⟨⟨e₁.f i, e₂.f j⟩, hk⟩, totalExtendCofan_inj,
+      rw [ι_totalDesc, ← hm ⟨⟨e₁.f i, e₂.f j⟩, hk⟩, totalExtendCofan_inj h K hn i j rfl rfl,
         Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, inv_mul_cancel, one_smul,
         Category.assoc, Iso.inv_hom_id_assoc])
 
@@ -453,23 +455,26 @@ def totalExtendXIso {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') :
 
 @[reassoc]
 lemma ιTotal_totalExtendXIso_hom {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
-    (hk : ComplexShape.π c₁' c₂' c₁₂' (e₁.f i, e₂.f j) = n') :
-    ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n' hk ≫
+    {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j')
+    (hk : ComplexShape.π c₁' c₂' c₁₂' (i', j') = n') :
+    ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' i' j' n' hk ≫
         (K.totalExtendXIso h hn).hom =
-      t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
-        K.ιTotal c₁₂ i j n (h.π_eq hn hk)) := by
+      t j • ((K.extendFunctorObjXXIso hi hj).hom ≫
+        K.ιTotal c₁₂ i j n (h.π_eq hn (by rw [hi, hj, hk]))) := by
   rw [totalExtendXIso, Iso.symm_hom, ιTotal]
   exact (GradedObject.CofanMapObjFun.ιMapObj_iso_inv _ _ _).trans
-    (K.totalExtendCofan_inj h hn i j hk)
+    (K.totalExtendCofan_inj h hn i j hi hj hk)
 
 @[reassoc]
 lemma ιTotal_totalExtendXIso_inv {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
-    (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) :
+    (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i')
+    (hj : e₂.f j = j') :
     K.ιTotal c₁₂ i j n hij ≫ (K.totalExtendXIso h hn).inv =
-      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
-        ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n'
-          (by rw [h.π_f_f, hij, hn])) := by
-  rw [Iso.comp_inv_eq, Linear.units_smul_comp, Category.assoc, ιTotal_totalExtendXIso_hom,
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso hi hj).inv ≫
+        ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' i' j' n'
+          (by rw [← hi, ← hj, h.π_f_f, hij, hn])) := by
+  rw [Iso.comp_inv_eq, Linear.units_smul_comp, Category.assoc,
+    ιTotal_totalExtendXIso_hom h K hn i j hi hj,
     Linear.comp_units_smul, Iso.inv_hom_id_assoc, smul_smul, inv_mul_cancel, one_smul]
 
 omit [DecidableEq ι₁₂] [K.HasTotal c₁₂] in
@@ -485,16 +490,18 @@ include h in
 `HomologicalComplex₂.totalExtendXIso`, up to the sign `t j`. -/
 @[reassoc]
 lemma d₁_totalExtendXIso_inv {m : ι₁₂} {m' : ι₁₂'} (hm : e₁₂.f m = m') (i : ι₁)
-    (j : ι₂) :
+    (j : ι₂) {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j') :
     K.d₁ c₁₂ i j m ≫ (K.totalExtendXIso h hm).inv =
-      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
-        ((extendFunctor C e₁ e₂).obj K).d₁ c₁₂' (e₁.f i) (e₂.f j) m') := by
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso hi hj).inv ≫
+        ((extendFunctor C e₁ e₂).obj K).d₁ c₁₂' i' j' m') := by
+  subst hi hj
   by_cases hr : c₁.Rel i (c₁.next i)
   · rw [d₁_eq' _ _ hr, d₁_eq' _ _ (e₁.rel hr), h.ε₁_f_f hr]
     by_cases hπ : ComplexShape.π c₁ c₂ c₁₂ (c₁.next i, j) = m
     · rw [ιTotalOrZero_eq _ _ _ _ _ hπ, ιTotalOrZero_eq _ _ _ _ _ (by rw [h.π_f_f, hπ, hm])]
       simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc,
-        ιTotal_totalExtendXIso_inv, extendFunctorObjXXIso_inv_d_f_assoc K rfl rfl rfl, smul_smul,
+        ιTotal_totalExtendXIso_inv h K hm _ _ _ rfl rfl,
+        extendFunctorObjXXIso_inv_d_f_assoc K rfl rfl rfl, smul_smul,
         mul_comm]
     · rw [ιTotalOrZero_eq_zero _ _ _ _ _ hπ, ιTotalOrZero_eq_zero _ _ _ _ _
         (fun h' ↦ hπ (h.π_eq hm h'))]
@@ -507,10 +514,11 @@ include h in
 `HomologicalComplex₂.totalExtendXIso`, up to the signs `t`. -/
 @[reassoc]
 lemma d₂_totalExtendXIso_inv {m : ι₁₂} {m' : ι₁₂'} (hm : e₁₂.f m = m') (i : ι₁)
-    (j : ι₂) :
+    (j : ι₂) {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j') :
     K.d₂ c₁₂ i j m ≫ (K.totalExtendXIso h hm).inv =
-      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
-        ((extendFunctor C e₁ e₂).obj K).d₂ c₁₂' (e₁.f i) (e₂.f j) m') := by
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso hi hj).inv ≫
+        ((extendFunctor C e₁ e₂).obj K).d₂ c₁₂' i' j' m') := by
+  subst hi hj
   by_cases hr : c₂.Rel j (c₂.next j)
   · rw [d₂_eq' _ _ _ hr, d₂_eq' _ _ _ (e₂.rel hr)]
     by_cases hπ : ComplexShape.π c₁ c₂ c₁₂ (i, c₂.next j) = m
@@ -520,7 +528,8 @@ lemma d₂_totalExtendXIso_inv {m : ι₁₂} {m' : ι₁₂'} (hm : e₁₂.f m
         rw [eq_comm, inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h.ε₂_f_f i hr, mul_assoc,
           mul_inv_cancel, mul_one]
       simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc,
-        ιTotal_totalExtendXIso_inv, extendFunctorObjXXIso_inv_X_d_assoc K rfl rfl rfl, smul_smul,
+        ιTotal_totalExtendXIso_inv h K hm _ _ _ rfl rfl,
+        extendFunctorObjXXIso_inv_X_d_assoc K rfl rfl rfl, smul_smul,
         hε]
     · rw [ιTotalOrZero_eq_zero _ _ _ _ _ hπ, ιTotalOrZero_eq_zero _ _ _ _ _
         (fun h' ↦ hπ (h.π_eq hm h'))]
@@ -536,8 +545,9 @@ lemma totalExtendXIso_inv_d {n m : ι₁₂} {n' m' : ι₁₂'} (hn : e₁₂.f
       (K.total c₁₂).d n m ≫ (K.totalExtendXIso h hm).inv := by
   ext i j hij
   simp only [total_d, Preadditive.comp_add, Preadditive.add_comp, Category.assoc, ι_D₁_assoc,
-    ι_D₂_assoc, ι_D₁, ι_D₂, ιTotal_totalExtendXIso_inv_assoc, d₁_totalExtendXIso_inv h K hm,
-    d₂_totalExtendXIso_inv h K hm, Linear.units_smul_comp]
+    ι_D₂_assoc, ι_D₁, ι_D₂, ιTotal_totalExtendXIso_inv_assoc h K hn _ _ _ rfl rfl,
+    d₁_totalExtendXIso_inv h K hm _ _ rfl rfl, d₂_totalExtendXIso_inv h K hm _ _ rfl rfl,
+    Linear.units_smul_comp]
 
 open Classical in
 /-- **Totals of bicomplexes commute with extension.** For embeddings `e₁`, `e₂`, `e₁₂` that
@@ -600,7 +610,8 @@ lemma ιTotal_extendXIso_inv_totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'
         ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' i' j' n'
           (by rw [← hi, ← hj, h.π_f_f, hij, hn])) := by
   subst hi hj
-  rw [totalExtendIso_hom_f h K hn, Iso.inv_hom_id_assoc, ιTotal_totalExtendXIso_inv]
+  rw [totalExtendIso_hom_f h K hn, Iso.inv_hom_id_assoc,
+    ιTotal_totalExtendXIso_inv h K hn i j hij rfl rfl]
 
 /-- On the summand of the extension of `K` in bidegree `(i', j')`, where `e₁.f i = i'` and
 `e₂.f j = j'`, the inverse of `HomologicalComplex₂.totalExtendIso` is the multiplication by
@@ -615,8 +626,8 @@ lemma ιTotal_totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂
         K.ιTotal c₁₂ i j n (h.π_eq hn (by rw [hi, hj, hk])) ≫
           ((K.total c₁₂).extendXIso e₁₂ hn).inv) := by
   subst hi hj
-  rw [totalExtendIso_inv_f h K hn, ιTotal_totalExtendXIso_hom_assoc, Linear.units_smul_comp,
-    Category.assoc]
+  rw [totalExtendIso_inv_f h K hn, ιTotal_totalExtendXIso_hom_assoc h K hn i j rfl rfl,
+    Linear.units_smul_comp, Category.assoc]
 
 variable {K L} [L.HasTotal c₁₂] [((extendFunctor C e₁ e₂).obj L).HasTotal c₁₂']
 
@@ -633,7 +644,8 @@ lemma totalExtendIso_hom_naturality (φ : K ⟶ L) :
       Iso.inv_hom_id_assoc]
     rw [Category.assoc, cancel_epi]
     refine total.hom_ext (K := K) (c₁₂ := c₁₂) (fun i j hij ↦ ?_)
-    rw [ιTotal_map_assoc, ιTotal_totalExtendXIso_inv, ιTotal_totalExtendXIso_inv_assoc,
+    rw [ιTotal_map_assoc, ιTotal_totalExtendXIso_inv h L hn i j hij rfl rfl,
+      ιTotal_totalExtendXIso_inv_assoc h K hn i j hij rfl rfl,
       Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc, ιTotal_map,
       extendFunctorObjXXIso_inv_naturality_assoc]
   · exact ((K.total c₁₂).isZero_extend_X e₁₂ n' (fun n h' ↦ hn ⟨n, h'⟩)).eq_of_src _ _

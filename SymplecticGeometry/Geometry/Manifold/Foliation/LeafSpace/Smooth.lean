@@ -34,7 +34,7 @@ the second (`TauCeti.Foliation.IsSlice.exists_retraction`). Near a point of a sl
 projection is the retraction onto `s` followed by `𝓕.leafSpaceMk ∘ s`, a local diffeomorphism,
 which gives its smoothness, the surjectivity of its differential and the kernel of its
 differential. This is the construction of the quotient of a regular foliation of
-Lee, Chapter 19, and of the reduced space of McDuff–Salamon, §5.4.
+[Lee2013], Chapter 19, and of the reduced space of McDuff–Salamon, §5.4.
 
 Since the smooth structure depends on the proof of regularity, it is a definition
 (`TauCeti.Foliation.leafSpaceChartedSpace`), not an instance, and the results are stated under
