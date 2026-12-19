@@ -163,8 +163,7 @@ private theorem IsWeinsteinStructure.exists_homotopy_preimage_Iic_eq_zero
     · rw [hd_of_le t ht, hg, collaredConcat_of_le ht]
       exact hmH _
     · rw [hg_of_lt t ht]
-      exact isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨x, hx, hxd⟩ ↦
-        hcrit1 x hx (hxd ▸ hd_mem t)
+      exact isRegularValue_of_forall_notMem hcrit1 (hd_mem t)
   /- Step 4: the diffeotopy, for the closed set `A = {f ≤ a} ∪ criticalPoints f`. -/
   set A := f ⁻¹' Iic a ∪ criticalPoints 𝓘(ℝ, E) f
   have hAc : IsClosed A := (isClosed_Iic.preimage hcont).union
