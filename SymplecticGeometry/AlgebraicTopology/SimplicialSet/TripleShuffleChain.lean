@@ -12,7 +12,53 @@ import all TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
 /-!
 # The triple shuffle chain
 
-DOC
+For natural numbers `p`, `q` and `r`, the triple shuffle chain
+`SSet.tripleShuffleChain T p q r n h` is a chain of degree `n = p + q + r` on
+`(Δ[p] × Δ[q]) × Δ[r]` with coefficients in `T`.  It plays for three factors the role that Tau
+Ceti's `SSet.shuffleChain` plays for two: it is built by recursion on the first step of a monotone
+lattice path from `(0, 0, 0)` to `(p, q, r)`.  The chain of `(Δ[0] × Δ[0]) × Δ[0]` is its only
+vertex; otherwise one takes the triple shuffle chains of one dimension less, pushes each of them
+along the zeroth face map of the factor whose index went down, applies the cone from the vertex
+`((0, 0), 0)` (`SSet.stdSimplex.tripleProdConeChain`), and adds the results with the signs `1`,
+`(-1)^p` and `(-1)^(p + q)`, leaving out the terms whose index is zero.
+
+The main result, `SSet.ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f`, computes
+the first of the two iterated shuffle maps of `SSet.shuffleAssocHomotopy` on the
+models: shuffling the first two factors and then the result with the third sends the summand of
+the triple of top simplices of `Δ[p]`, `Δ[q]` and `Δ[r]` to the triple shuffle chain.  The proof
+goes by induction on `p + q + r`, through the recursion of `SSet.shuffleChain`.  Its key step is
+that a simplex of `Δ[p] × Δ[q]` whose vertex `0` is `(0, 0)` carries the cone from `(0, 0)` on
+`Δ[a] × Δ[c]` to the cone from `((0, 0), 0)` on `(Δ[p] × Δ[q]) × Δ[c]`
+(`SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone`).  So the shuffle map of
+`Δ[p] × Δ[q]` and `Δ[r]`, applied to a cone and the top simplex of `Δ[r]`, unfolds by one step of
+the recursion of the shuffle chain into cones of the shuffle maps of one dimension less.
+
+The definition of the triple shuffle chain and its naturality in the coefficient object follow
+Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
+on cones adapts Tau Ceti's `SSet.stdSimplex.map_cone`, and its chain-level form and the
+naturality of `SSet.stdSimplex.tripleProdConeChain` in the coefficient object adapt
+`SSet.stdSimplex.chainComplexMap_f_prodConeChain` and
+`SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.  Tau Ceti's module does not
+expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` the key step
+reads; this file imports it with `import all` for that reason.
+
+## Main definitions and results
+
+* `SSet.tripleShuffleChain`: the triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`, with its
+  recursion `SSet.tripleShuffleChain_zero_zero_zero`, `SSet.tripleShuffleChain_succ_zero_zero`,
+  `SSet.tripleShuffleChain_zero_succ_zero`, `SSet.tripleShuffleChain_zero_zero_succ`,
+  `SSet.tripleShuffleChain_succ_succ_zero`, `SSet.tripleShuffleChain_succ_zero_succ`,
+  `SSet.tripleShuffleChain_zero_succ_succ` and `SSet.tripleShuffleChain_succ_succ_succ`, and its
+  naturality in the coefficient object, `SSet.tripleShuffleChain_chainComplexFunctor_map_app_f`.
+* `SSet.ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f`: the iterated shuffle map
+  `(shuffle ▷ _) ≫ shuffle` on the summand of the triple of top simplices is the triple shuffle
+  chain.
+
+## References
+
+* S. Eilenberg and S. Mac Lane, *On the groups `H(Π, n)`, I*, Ann. of Math. 58 (1953).
+* S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
+
 -/
 
 public section
@@ -33,7 +79,8 @@ namespace stdSimplex
 /-- Let `y` be an `a`-simplex of `Δ[p] ⊗ Δ[q]` whose vertex `0` is `(0, 0)`.  Then the map
 `Δ[a] ⊗ Δ[c] ⟶ (Δ[p] ⊗ Δ[q]) ⊗ Δ[c]` given by `y` on the first factor sends the cone from
 `(0, 0)` to the cone from `((0, 0), 0)`. -/
-lemma whiskerRight_app_prodCone {p q a c m : ℕ} (y : ((Δ[p] : SSet.{w}) ⊗ Δ[q]) _⦋a⦌)
+lemma yonedaEquiv_symm_whiskerRight_app_prodCone {p q a c m : ℕ}
+    (y : ((Δ[p] : SSet.{w}) ⊗ Δ[q]) _⦋a⦌)
     (h₁ : y.1 0 = 0) (h₂ : y.2 0 = 0) (x : ((Δ[a] : SSet.{w}) ⊗ Δ[c]) _⦋m⦌) :
     (yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ (prodCone x) =
       tripleProdCone ((yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ x) := by
@@ -52,9 +99,9 @@ section Chain
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] (T : C)
 
-/-- The chain-level form of `SSet.stdSimplex.whiskerRight_app_prodCone`. -/
+/-- The chain-level form of `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone`. -/
 @[reassoc]
-lemma prodConeChain_chainComplexMap_whiskerRight {p q a c : ℕ}
+lemma prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight {p q a c : ℕ}
     (y : ((Δ[p] : SSet.{w}) ⊗ Δ[q]) _⦋a⦌) (h₁ : y.1 0 = 0) (h₂ : y.2 0 = 0) (m : ℕ) :
     prodConeChain a c T m ≫
         (chainComplexMap (yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})) T).f (m + 1) =
@@ -62,7 +109,7 @@ lemma prodConeChain_chainComplexMap_whiskerRight {p q a c : ℕ}
         tripleProdConeChain p q c T m := by
   ext x
   rw [ιChainComplex_prodConeChain_assoc, ι_chainComplexMap_f, ι_chainComplexMap_f_assoc,
-    ιChainComplex_tripleProdConeChain, whiskerRight_app_prodCone y h₁ h₂]
+    ιChainComplex_tripleProdConeChain, yonedaEquiv_symm_whiskerRight_app_prodCone y h₁ h₂]
 
 variable {T} in
 /-- The cone on the simplicial chains of `(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` is natural in the coefficient
@@ -363,7 +410,7 @@ private lemma shuffleTop_ιChainComplex {K : SSet.{w}} {R T : C} {m : ℕ} (x : 
 omit [MonoidalPreadditive C]
   [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft X)] in
 /-- Maps out of `Cₘ(K; R) ⊗ T` are determined on the summands of the `m`-simplices of `K`. -/
-private lemma chainComplexX_whiskerRight_hom_ext {K : SSet.{w}} {R T B : C} {m : ℕ}
+lemma chainComplexX_whiskerRight_hom_ext {K : SSet.{w}} {R T B : C} {m : ℕ}
     {f g : (K.chainComplex R).X m ⊗ T ⟶ B}
     (H : ∀ x : K _⦋m⦌, (K.ιChainComplex x ▷ T) ≫ f = (K.ιChainComplex x ▷ T) ≫ g) : f = g :=
   Cofan.IsColimit.hom_ext (isColimitCofanMkObjOfIsColimit (tensorRight T) _ _
@@ -376,12 +423,6 @@ private lemma shuffleTop_eq_whiskerRight {K : SSet.{w}} {R T A : C} {m : ℕ}
     (c : A ⟶ (K.chainComplex R).X m) (r n : ℕ) (h : m + r = n) :
     shuffleTop (T := T) c r n h = (c ▷ T) ≫ shuffleTop (𝟙 _) r n h := by
   rw [← shuffleTop_comp, Category.comp_id]
-
-/-- The zeroth face of the cone on a simplex `x` of `Δ[p] ⊗ Δ[q]`, as a map of simplicial sets. -/
-private lemma δ_zero_comp_yonedaEquiv_symm_prodCone {p q m : ℕ}
-    (x : ((Δ[p] : SSet.{w}) ⊗ Δ[q]) _⦋m⦌) :
-    stdSimplex.δ 0 ≫ yonedaEquiv.symm (prodCone x) = yonedaEquiv.symm x := by
-  rw [stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone]
 
 /-- The shuffle map with the top simplex of `Δ[0]` commutes with the cones. -/
 private lemma shuffleTop_prodConeChain_zero {p q : ℕ} {R T A : C} {m : ℕ}
@@ -399,8 +440,9 @@ private lemma shuffleTop_prodConeChain_zero {p q : ℕ} {R T A : C} {m : ℕ}
   rw [ιChainComplex_prodConeChain]
   simp only [shuffleTop_ιChainComplex]
   rw [shuffleChain_succ_zero, Category.assoc, Category.assoc,
-    prodConeChain_chainComplexMap_whiskerRight _ _ rfl rfl, chainComplexMap_f_comp_assoc,
-    ← comp_whiskerRight, δ_zero_comp_yonedaEquiv_symm_prodCone, Category.assoc]
+    prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _ rfl rfl,
+    chainComplexMap_f_comp_assoc,
+    ← comp_whiskerRight, stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone, Category.assoc]
 
 /-- The shuffle map with the top simplex of `Δ[r + 1]` on a cone: the cone on the shuffle map
 of the chain, plus `(-1)^(m + 1)` times the cone on the shuffle map with the top simplex of
@@ -427,9 +469,9 @@ private lemma shuffleTop_prodConeChain_succ {p q : ℕ} {R T A : C} {m : ℕ}
   simp only [shuffleTop_ιChainComplex]
   rw [shuffleChain_succ_succ, Preadditive.add_comp, Preadditive.zsmul_comp]
   simp only [Category.assoc]
-  rw [prodConeChain_chainComplexMap_whiskerRight _ _ rfl rfl]
+  rw [prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _ rfl rfl]
   simp only [chainComplexMap_f_comp_assoc]
-  rw [← comp_whiskerRight, δ_zero_comp_yonedaEquiv_symm_prodCone, whisker_exchange]
+  rw [← comp_whiskerRight, stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone, whisker_exchange]
 /-- The shuffle map of the unique vertex of `Δ[0] ⊗ Δ[0]` with the top simplex of `Δ[r]` is the
 triple shuffle chain of `(Δ[0] ⊗ Δ[0]) ⊗ Δ[r]`. -/
 private lemma shuffleTop_shuffleChain_zero_zero {R T : C} (hm : 0 + 0 = 0) :
@@ -445,8 +487,8 @@ private lemma shuffleTop_shuffleChain_zero_zero {R T : C} (hm : 0 + 0 = 0) :
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
       shuffleTop_ιChainComplex, shuffleChain_zero_succ, Category.assoc, Category.assoc,
-      prodConeChain_chainComplexMap_whiskerRight _ _ (Subsingleton.elim (α := Fin 1) _ _)
-        (Subsingleton.elim (α := Fin 1) _ _),
+      prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _
+        (Subsingleton.elim (α := Fin 1) _ _) (Subsingleton.elim (α := Fin 1) _ _),
       chainComplexMap_f_comp_assoc, whisker_exchange, ← chainComplexMap_f_comp_assoc,
       ← shuffleTop_ιChainComplex_assoc (R := R) (T := T) _ r n (by omega),
       ← shuffleChain_zero_zero R hm,
