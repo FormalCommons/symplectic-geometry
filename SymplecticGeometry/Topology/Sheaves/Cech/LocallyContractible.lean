@@ -19,7 +19,10 @@ domain when `Y` is locally contractible
 hypotheses of Tau Ceti's `TauCeti.Topology.isZero_cechCohomology_obj_of_locally_eq_zero`, so on
 a paracompact normal (for instance a paracompact Hausdorff) locally contractible space the Čech
 cohomology of this presheaf vanishes in every degree when `q > 0`:
-`TauCeti.LocalCoefficientSystem.isZero_cechCohomology_restrictCohomologyPresheaf`.
+`TauCeti.LocalCoefficientSystem.isZero_cechCohomology_restrictCohomologyPresheaf`. Through
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyIso`, the same holds for
+the cohomology presheaves of the `ℤ`-indexed cochain presheaf in positive degrees:
+`TauCeti.LocalCoefficientSystem.isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology`.
 
 This is the vanishing of the higher rows of the Čech–singular double complex of
 `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic` after refinement, which underlies the
@@ -50,6 +53,20 @@ theorem isZero_cechCohomology_restrictCohomologyPresheaf {k : Type u} [CommRing 
   TauCeti.Topology.isZero_cechCohomology_obj_of_locally_eq_zero _
     (isZero_restrictCohomologyPresheaf_obj_bot L q)
     (exists_restrictCohomologyPresheaf_map_eq_zero L hY hq) n
+
+/-- On a paracompact normal, locally contractible space `Y`, the cohomology presheaves of the
+`ℤ`-indexed cochain presheaf `restrictIntCochainComplexPresheaf L` in positive degrees have
+zero Čech cohomology in every degree. -/
+theorem isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology {k : Type u}
+    [CommRing k] {Y : TopCat.{u}} [ParacompactSpace Y] [NormalSpace Y]
+    (hY : LocallyContractibleSpace Y) (L : LocalCoefficientSystem.{u, u, u} k Y) {q : ℤ}
+    (hq : 0 < q) (n : ℕ) :
+    IsZero ((TauCeti.Topology.cechCohomology Y (ModuleCat.{u} k) n).obj
+      (restrictIntCochainComplexPresheaf L ⋙ HomologicalComplex.homologyFunctor _ _ q)) := by
+  obtain ⟨q, rfl⟩ := Int.eq_ofNat_of_zero_le hq.le
+  exact (isZero_cechCohomology_restrictCohomologyPresheaf hY L (by omega) n).of_iso
+    ((TauCeti.Topology.cechCohomology Y _ n).mapIso
+      (restrictIntCochainComplexPresheafHomologyIso L q))
 
 end TauCeti.LocalCoefficientSystem
 
