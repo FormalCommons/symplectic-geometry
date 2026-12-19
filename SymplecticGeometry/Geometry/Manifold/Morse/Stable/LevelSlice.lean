@@ -30,7 +30,7 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
   `TauCeti.IsAdaptedPseudoGradient.levelPoint_levelPoint`: taking a level point keeps a point in
   its stable set, and on a trajectory a second level point forgets the first.
 * `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_stableSet_inter_level`:
-  for distinct critical points `a`, `b`, the level point is a bijection between the slices of
+  for points `a`, `b`, the level point is a bijection between the slices of
   `W^u(a) ∩ W^s(b)` on any two levels strictly between `f b` and `f a`. This generalizes Tau
   Ceti's `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_midpoint`, from the middle level to
   any level, and its proof is that of Tau Ceti's lemma, through
@@ -124,26 +124,27 @@ theorem levelPoint_mem_stableSet_iff (c : ℝ) {x q : M} :
   rw [levelPoint_def]
   exact Flow.apply_mem_stableSet_iff _ _
 
-/-- On a trajectory between distinct critical points `a` and `b`, the level point on `c` of the
+/-- On a trajectory from a point `a` to a point `b`, the level point on `c` of the
 level point on `c'` is the level point on `c`, for a level `f b < c < f a`. -/
-theorem levelPoint_levelPoint {a b x : M} (hab : a ≠ b)
+theorem levelPoint_levelPoint {a b x : M}
     (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) {c : ℝ} (hbc : f b < c)
     (hca : c < f a) (c' : ℝ) :
     hX.levelPoint c (hX.levelPoint c' x) = hX.levelPoint c x := by
   rw [hX.levelPoint_def c' x]
-  exact hX.levelPoint_flow hab hx
+  exact hX.levelPoint_flow (ne_of_apply_ne f (hbc.trans hca).ne') hx
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbc hca).exists _
 
-/-- **The level point is a bijection between any two slices of the trajectories.** Let `a ≠ b` be
-critical points and `f b < c < f a`, `f b < c' < f a`. The level point on `c` is a bijection from
+/-- **The level point is a bijection between any two slices of the trajectories.** Let `a`, `b` be
+points and `f b < c < f a`, `f b < c' < f a`. The level point on `c` is a bijection from
 the slice `W^u(a) ∩ W^s(b) ∩ {f = c'}` onto the slice `W^u(a) ∩ W^s(b) ∩ {f = c}`. -/
-theorem bijOn_levelPoint_unstableSet_inter_stableSet_inter_level {a b : M} (hab : a ≠ b)
-    {c c' : ℝ} (hbc : f b < c) (hca : c < f a) (hbc' : f b < c') (hc'a : c' < f a) :
+theorem bijOn_levelPoint_unstableSet_inter_stableSet_inter_level {a b : M} {c c' : ℝ}
+    (hbc : f b < c) (hca : c < f a) (hbc' : f b < c') (hc'a : c' < f a) :
     BijOn (hX.levelPoint c)
       ((hX.flow.unstableSet a ∩ hX.flow.stableSet b) ∩ {z | f z = c'})
       ((hX.flow.unstableSet a ∩ hX.flow.stableSet b) ∩ {z | f z = c}) :=
   Flow.bijOn_flow_levelCrossingTime (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
-    (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet hab hy)
+    (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+      (ne_of_apply_ne f (hbc.trans hca).ne') hy)
     (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hbc'
       hc'a).exists)
     (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hbc

@@ -226,27 +226,25 @@ theorem bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice {q : M} {d : �
   set cell := φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
   have hF := hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc
     hd hgap
-  have hpq : p ≠ q := ne_of_apply_ne f (by linarith)
   -- Restricted to the points over `W^s(q)`, pushing down is a bijection onto the slice of the
   -- trajectories from `p` to `q` on the level `d`.
   have hS : BijOn (fun w ↦ hX.levelPoint d (cell w))
       {w ∈ sphere 0 1 | hX.levelPoint d (cell w) ∈ hX.flow.stableSet q}
       ((hX.flow.unstableSet p ∩ hX.flow.stableSet q) ∩ {z | f z = d}) := by
-    refine ⟨fun w ⟨hw, hwq⟩ ↦ ⟨⟨(hF.mapsTo hw).1, hwq⟩, (hF.mapsTo hw).2⟩,
-      hF.injOn.mono (sep_subset _ _), fun z ⟨⟨hzp, hzq⟩, hzd⟩ ↦ ?_⟩
-    obtain ⟨w, hw, rfl⟩ := hF.surjOn ⟨hzp, hzd⟩
-    exact ⟨w, ⟨hw, hzq⟩, rfl⟩
+    rw [inter_right_comm]
+    exact hF.inter_mapsTo (s₂ := {w | hX.levelPoint d (cell w) ∈ hX.flow.stableSet q})
+      (fun _ h ↦ h) fun _ h ↦ h.2
   have hslice : hX.morseTrajectorySlice p q =
       (hX.flow.unstableSet p ∩ hX.flow.stableSet q) ∩ {z | f z = (f p + f q) / 2} := by
     ext z
     simp [and_assoc]
   rw [hslice]
-  refine ((hX.bijOn_levelPoint_unstableSet_inter_stableSet_inter_level hpq (by linarith)
+  refine ((hX.bijOn_levelPoint_unstableSet_inter_stableSet_inter_level (by linarith)
     (by linarith) hqd (by linarith)).comp hS).congr fun w ⟨hw, hwq⟩ ↦ ?_
   have hx : cell w ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet q :=
     ⟨(hX.levelPoint_mem_unstableSet_iff d).1 (hF.mapsTo hw).1,
       (hX.levelPoint_mem_stableSet_iff d).1 hwq⟩
-  exact hX.levelPoint_levelPoint hpq hx (by linarith) (by linarith) d
+  exact hX.levelPoint_levelPoint hx (by linarith) (by linarith) d
 
 /-- **The pushed-down attaching sphere meets `W^s(q)` in finitely many points.** Under the
 hypotheses of
@@ -263,8 +261,7 @@ theorem finite_sphere_levelPoint_morseCellMap_mem_stableSet (h : hX.IsMorseSmale
         hX.flow.stableSet q}.Finite :=
   have hB := hX.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice φ hφ hk hkp hε hdisc
     hqd hd hgap
-  ((h.finite_morseTrajectorySlice hf (hkp.trans hind)).subset
-    hB.mapsTo.image_subset).of_finite_image hB.injOn
+  hB.finite_iff_finite.2 (h.finite_morseTrajectorySlice hf (hkp.trans hind))
 
 end IsAdaptedPseudoGradient
 
