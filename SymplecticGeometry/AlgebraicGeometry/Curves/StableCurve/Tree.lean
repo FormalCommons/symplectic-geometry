@@ -110,8 +110,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   between two others exactly when its flag points toward them differ.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
-  component onto which three of the projections are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
+  is a component onto which the projections of the first three are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
   `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
   the flag point of the branch towards `v`.
@@ -224,16 +224,6 @@ theorem isStable_iff_finite_ordered [Fintype L] :
     (fun _ ↦ Diffeomorph.refl _ _ _), isStable_iff_forall_two_lt_encard]
   simp only [specialPoints_markingSumEmpty]
 
-/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
-dual graph of genus zero. -/
-theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
-  have h1 := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
-  have h2 := arithmeticGenus_dualGraph_add_card (fun _ ↦ 0) C.marking
-  have h3 := natCard_add_one_of_isTree C.isTree
-  rw [← card_edge_dualGraph (fun _ ↦ 0) C.marking] at h2
-  simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h2 h3
-  omega
-
 /-- **A tree of spheres has arithmetic genus zero**: its dual graph, every component having genus
 zero, has arithmetic genus `0`. -/
 theorem arithmeticGenus_dualGraph :
@@ -242,6 +232,13 @@ theorem arithmeticGenus_dualGraph :
   have h2 := natCard_add_one_of_isTree C.isTree
   rw [nodeSet_eq_range_nodeOfFlag, ncard_range_of_injective (nodeOfFlag_injective _)] at h1
   simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h1 h2
+  omega
+
+/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
+dual graph of genus zero. -/
+theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
+  have h := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
+  rw [C.arithmeticGenus_dualGraph] at h
   omega
 
 /-- **A stable tree of spheres is rigid.** The identity is the only automorphism of a stable tree
@@ -548,34 +545,31 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
   exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
 
 /-- **A component on which three of four projections are distinct.** For four distinct labels,
-there is a component onto which the projections of the first three marks are pairwise distinct;
-the median of the components of these three marks in the tree is one. -/
-theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {0, 1, 2} := by
+there is a component onto which the projections of the marks are injective away from the last
+position, that is, the projections of the first three marks are pairwise distinct; the median of
+the components of these three marks in the tree is one. This is the form that
+`crossRatios_eq_crossRatioExtend` takes. -/
+theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
   obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
   refine ⟨v, ?_⟩
-  have : ({0, 1, 2} : Set (Fin 4)) = range Fin.castSucc := by
+  have : ({3}ᶜ : Set (Fin 4)) = range Fin.castSucc := by
     ext k
     fin_cases k <;> simp [Fin.ext_iff]
   exact this ▸ hv.injOn_range
 
-/-- For four distinct labels, there is a component onto which the projections of the marks are
-injective away from the last position: `exists_injOn_pointToward` in the form that
-`crossRatios_eq_crossRatioExtend` takes. -/
-theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  exact ⟨v, hv.mono fun m hm ↦ by fin_cases m <;> simp_all⟩
-
 /-- For four distinct labels, there is a component onto which the projections of the first three
-marks are pairwise distinct: `exists_injOn_pointToward` as three inequalities. -/
+marks are pairwise distinct: `exists_injective_pointToward` as three inequalities. -/
 theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
     ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
       C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
       C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  exact ⟨v, hv.ne (by simp) (by simp) (by decide), hv.ne (by simp) (by simp) (by decide),
-    hv.ne (by simp) (by simp) (by decide)⟩
+  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
+  have h01 := hv.ne (show (0 : Fin 3) ≠ 1 by decide)
+  have h02 := hv.ne (show (0 : Fin 3) ≠ 2 by decide)
+  have h12 := hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+  simp only [Function.Embedding.trans_apply, Fin.castSuccEmb_apply] at h01 h02 h12
+  exact ⟨v, h01, h02, h12⟩
 
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`

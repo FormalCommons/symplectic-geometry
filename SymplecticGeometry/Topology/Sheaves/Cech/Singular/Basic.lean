@@ -59,6 +59,16 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   of the modules of `q`-cochains of the intersections, since evaluation in a degree preserves
   products: `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
   its elements and maps into it through the components `(cechSingularBicomplexπ L U p a).f q`.
+* `SymplecticGeometry.cechSingularCosimplicialMap L U L' V r φ hφ`: the map of cosimplicial
+  cochain complexes from `U` with values in `L` to a family `V` of opens of another space with
+  values in `L'`, assembled factor by factor from a reindexing `r` of tuples and maps `φ p b` from
+  the factor of `r ∘ b` to the factor of `b` that commute with restriction
+  (`cechSingularCosimplicialMap_app_π`).
+  `SymplecticGeometry.cechSingularBicomplexMap L U L' V r φ hφ` is its image under the
+  alternating coface map complex (`cechSingularBicomplexMap_eq`, `cechSingularBicomplexMap_π`),
+  so that Mathlib's `AlgebraicTopology.AlternatingCofaceMapComplex.map` gives the commutation with
+  the Čech differential. The coefficient, refinement and pullback maps of
+  `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Functoriality` are built with them.
 * `SymplecticGeometry.cechSingularBicomplexRowIso L U q`: the row of the double complex in
   singular degree `q` is, with identity components, the alternating coface map complex of the
   cosimplicial module of degree `q` cochains. It is the general comparison
@@ -373,6 +383,77 @@ lemma cechSingularBicomplex_d_f_apply (p q : ℕ) (b : Fin (p + 2) → ι)
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularBicomplex_d_π,
     ← HomologicalComplex.eval_map, Functor.map_sum]
   simp
+
+
+section Map
+
+variable {Y' : TopCat.{v}} (L' : LocalCoefficientSystem.{u, v, w} R Y') {κ : Type v}
+  (V : κ → Opens Y') (r : κ → ι)
+  (φ : ∀ (p : ℕ) (b : Fin (p + 1) → κ),
+    restrictCochainComplex L (openCoverTupleIntersection U (r ∘ b)) ⟶
+      restrictCochainComplex L' (openCoverTupleIntersection V b))
+  (hφ : ∀ (m n : ℕ) (b : Fin (n + 1) → κ) (g : Fin (m + 1) →o Fin (n + 1)),
+    subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp U (r ∘ b) g) ≫
+        φ n b =
+      φ m (b ∘ g) ≫
+        subsetCochainComplexPullback L' (openCoverTupleIntersection_subset_comp V b g))
+
+/-- The map of cosimplicial cochain complexes from the family `U` with values in `L` to the
+family `V` with values in `L'` assembled factor by factor: in degree `[p]`, its factor at a tuple
+`b` of indices of `V` is the factor of the tuple `r ∘ b` of indices of `U` followed by `φ p b`
+(`cechSingularCosimplicialMap_app_π`). It is natural because the maps `φ` commute with the
+restrictions `subsetCochainComplexPullback` along every monotone map of tuple positions `g`. -/
+def cechSingularCosimplicialMap :
+    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial L' V where
+  app n := Pi.lift fun b ↦ Pi.π _ (r ∘ b) ≫ φ n.len b
+  naturality m n α := by
+    refine Pi.hom_ext _ _ fun b ↦ ?_
+    simp only [Category.assoc, Pi.lift_comp_π, Pi.lift_comp_π_assoc]
+    exact congrArg _ (hφ _ _ b α.toOrderHom)
+
+/-- In degree `[p]`, on the factor of a tuple `b` of indices of `V`, the map
+`cechSingularCosimplicialMap` is the factor of `r ∘ b` followed by `φ p b`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularCosimplicialMap_app_π (n : SimplexCategory) (b : Fin (n.len + 1) → κ) :
+    (cechSingularCosimplicialMap L U L' V r φ hφ).app n ≫ Pi.π _ b =
+      Pi.π (fun a : Fin (n.len + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) (r ∘ b) ≫ φ n.len b :=
+  Pi.lift_comp_π _ _
+
+/-- The map of double complexes from the family `U` with values in `L` to the family `V` with
+values in `L'` assembled factor by factor: its factor at a tuple `b` of indices of `V` is the
+factor of the tuple `r ∘ b` of indices of `U` followed by `φ p b`
+(`cechSingularBicomplexMap_π`). It is the image of `cechSingularCosimplicialMap` under the
+alternating coface map complex (`cechSingularBicomplexMap_eq`). -/
+def cechSingularBicomplexMap : cechSingularBicomplex L U ⟶ cechSingularBicomplex L' V :=
+  (AlgebraicTopology.alternatingCofaceMapComplex _).map
+    (cechSingularCosimplicialMap L U L' V r φ hφ)
+
+/-- The map `cechSingularBicomplexMap` is the image of `cechSingularCosimplicialMap` under the
+alternating coface map complex, through the identifications `cechSingularBicomplex_eq` of source
+and target with the alternating coface map complexes. -/
+lemma cechSingularBicomplexMap_eq :
+    cechSingularBicomplexMap L U L' V r φ hφ =
+      eqToHom (cechSingularBicomplex_eq L U) ≫
+        (AlgebraicTopology.alternatingCofaceMapComplex _).map
+          (cechSingularCosimplicialMap L U L' V r φ hφ) ≫
+        eqToHom (cechSingularBicomplex_eq L' V).symm := by
+  -- Here `cechSingularBicomplex` unfolds, so both equations are `rfl` and their `eqToHom` are
+  -- identities; a `rw` would leave a goal that is ill-typed at reducible transparency.
+  exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- On the factor of a tuple `b` of indices of `V`, the map `cechSingularBicomplexMap` is the
+factor of `r ∘ b` followed by `φ p b`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexMap_π (p : ℕ) (b : Fin (p + 1) → κ) :
+    (cechSingularBicomplexMap L U L' V r φ hφ).f p ≫ cechSingularBicomplexπ L' V p b =
+      cechSingularBicomplexπ L U p (r ∘ b) ≫ φ p b :=
+  -- The column of the alternating coface map complex in degree `p` is the term of the
+  -- cosimplicial object in degree `[p]`, and `cechSingularBicomplexπ` is its `Pi.π`, by
+  -- definition.
+  cechSingularCosimplicialMap_app_π L U L' V r φ hφ ⦋p⦌ b
+
+end Map
 
 /-- The row of the double complex in singular degree `q` is the alternating coface map complex
 of the cosimplicial module `cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q` of
