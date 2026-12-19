@@ -38,11 +38,13 @@ points and the marks on it to a tail or a bridge of the image, with the same gen
 `TauCeti.DualGraph.LabelledStabilizationStep.exists_iso`, whose case split on tails and bridges the
 proof follows.
 
-Two steps that contract the same component give isomorphic curves: two tail contractions of one
-component are equal, and two bridge contractions of one component, which may list its two nodes
-in either order, are isomorphic by the identity of the normalization, an arrow built with
-`TauCeti.NodalGluing.AuxiliaryIso.ofMatching`. This is the case of the diamond of two steps in
-which both steps contract the same component.
+A step is stated with `Marking.IsContractibleTail` or `Marking.IsUnmarkedBridge`, and contracts at
+the flag points that these choose. Two steps that contract the same component therefore give the
+same curve. A tail contracted at any listing of its flag point gives the same curve as at the
+chosen one, and a bridge contracted with its two nodes listed in either order gives a curve
+isomorphic to it by the identity of the normalization, an arrow built with
+`TauCeti.NodalGluing.AuxiliaryIso.ofMatching`; so these contractions are steps, up to that arrow
+for bridges. No component is both a tail and a bridge.
 
 ## Main definitions
 
@@ -116,8 +118,11 @@ which both steps contract the same component.
   Tau Ceti's `TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_iso`
   (`DualGraph/Iso.lean`), by the same induction along the chain, from labelled dual graphs to
   curves.
-* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTail`: two contractions of
-  the same tail are equal.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTail`: a contraction of a
+  tail at its flag point is the contraction at the chosen flag point. Hence it is a step
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.of_contractTail`), and a contraction
+  of a bridge with its nodes in a given order has an arrow to a step
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_contractBridge_iso`).
 
 ## References
 
@@ -133,6 +138,91 @@ public noncomputable section
 open scoped ContDiff Manifold
 
 universe u₁ u₂
+
+namespace TauCeti.NodalGluing
+
+/-! ### Tails and bridges to contract -/
+
+section TailBridge
+
+variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
+
+namespace Marking
+
+/-- A component `v` of a marked nodal curve is a **tail with at most one mark** when exactly one
+flag point lies on `v` and at most one mark does. These are the hypotheses under which Tau Ceti's
+`TauCeti.NodalGluing.Marking.contractTail` contracts `v`. -/
+structure IsContractibleTail (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly one flag point lies on `v`. -/
+  exists_flagPoint_fst_eq_iff : ∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀
+  /-- At most one mark lies on `v`. -/
+  subsingleton_marks : {l | (m.point l).1 = v}.Subsingleton
+
+/-- A component `v` of a marked nodal curve is an **unmarked bridge** when exactly two flag
+points lie on `v`, of two different nodes, and no mark does. These are the hypotheses under which
+Tau Ceti's `TauCeti.NodalGluing.Marking.contractBridge` contracts `v`. -/
+structure IsUnmarkedBridge (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly two flag points lie on `v`, and they belong to two different nodes. -/
+  exists_flagPoint_fst_eq_iff : ∃ p : Fin 2 → Flag × Bool,
+    (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1
+  /-- No mark lies on `v`. -/
+  point_fst_ne : ∀ l, (m.point l).1 ≠ v
+
+variable {m : Marking d L} {v : ι}
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsContractibleTail`. -/
+theorem isContractibleTail_iff : m.IsContractibleTail v ↔
+    (∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀) ∧
+      {l | (m.point l).1 = v}.Subsingleton :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.subsingleton_marks⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`. -/
+theorem isUnmarkedBridge_iff : m.IsUnmarkedBridge v ↔
+    (∃ p : Fin 2 → Flag × Bool,
+      (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1) ∧
+      ∀ l, (m.point l).1 ≠ v :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.point_fst_ne⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+namespace IsContractibleTail
+
+/-- The flag point on a tail with at most one mark. -/
+def flag (h : m.IsContractibleTail v) : Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on a tail with at most one mark are its chosen flag point `h.flag`: this is
+the hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractTail`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsContractibleTail v) (p : Flag × Bool) :
+    (flagPoint d p).1 = v ↔ p = h.flag :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec p
+
+end IsContractibleTail
+
+namespace IsUnmarkedBridge
+
+/-- The two flag points on an unmarked bridge. -/
+def flags (h : m.IsUnmarkedBridge v) : Fin 2 → Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on an unmarked bridge are its two chosen flag points `h.flags 0` and
+`h.flags 1`: this is the first hypothesis on flag points of
+`TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsUnmarkedBridge v) (q : Flag × Bool) :
+    (flagPoint d q).1 = v ↔ q = h.flags 0 ∨ q = h.flags 1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.1 q
+
+/-- The two chosen flag points of an unmarked bridge belong to two different nodes: this is the
+second hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem fst_flags_zero_ne_fst_flags_one (h : m.IsUnmarkedBridge v) :
+    (h.flags 0).1 ≠ (h.flags 1).1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.2
+
+end IsUnmarkedBridge
+
+end Marking
+
+end TailBridge
+
+end TauCeti.NodalGluing
 
 namespace TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
@@ -208,14 +298,14 @@ section SameComponent
 
 variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
 
-/-- **Two tail contractions of the same component are equal.** A tail carries a single flag
-point, so the flag point of the contraction is determined by the component. -/
-theorem contractTail_eq_contractTail {p₀ p₀' : C.Flag × Bool}
-    (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
-    (htail' : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀')
-    (hm hm' : {l | (C.marking.point l).1 = v}.Subsingleton) :
-    C.contractTail htail hm = C.contractTail htail' hm' := by
-  obtain rfl : p₀ = p₀' := (htail' p₀).mp ((htail p₀).mpr rfl)
+/-- **A tail contraction is the contraction at the chosen flag point.** A tail carries a single
+flag point, so contracting `v` at any flag point `p₀` of it gives the contraction at the flag
+point `hv.flag` chosen by `hv : C.marking.IsContractibleTail v`. -/
+theorem contractTail_eq_contractTail (hv : C.marking.IsContractibleTail v) {p₀ : C.Flag × Bool}
+    (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) :
+    C.contractTail htail hv.subsingleton_marks =
+      C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks := by
+  obtain rfl : p₀ = hv.flag := (hv.flagPoint_fst_eq_iff p₀).mp ((htail p₀).mpr rfl)
   rfl
 
 variable {p p' : Fin 2 → C.Flag × Bool}
@@ -335,20 +425,40 @@ mark (`AuxiliaryMarkedCurve.contractBridge`). The genus of a component is
 inductive ContractionStep :
     AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R → AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R → Prop
   /-- Contracting a tail of genus zero carrying at most one mark. -/
-  | tail (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι} {p₀ : C.Flag × Bool}
-      (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
-      (hm : {l | (C.marking.point l).1 = v}.Subsingleton) (hg : surfaceGenus (C.X v) = 0) :
-      ContractionStep C (C.contractTail htail hm)
+  | tail (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι}
+      (hv : C.marking.IsContractibleTail v) (hg : surfaceGenus (C.X v) = 0) :
+      ContractionStep C (C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks)
   /-- Contracting a bridge of genus zero carrying no mark. -/
   | bridge (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι}
-      {p : Fin 2 → C.Flag × Bool} (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1)
-      (hp : (p 0).1 ≠ (p 1).1) (hm : ∀ l, (C.marking.point l).1 ≠ v)
-      (hg : surfaceGenus (C.X v) = 0) :
-      ContractionStep C (C.contractBridge hbridge hp hm)
+      (hv : C.marking.IsUnmarkedBridge v) (hg : surfaceGenus (C.X v) = 0) :
+      ContractionStep C
+        (C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+          hv.point_fst_ne)
 
 variable {C C' : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R}
 
 namespace ContractionStep
+
+/-- **Contracting a tail at a given flag point is a contraction step.** The contraction of a tail
+of genus zero carrying at most one mark, at its flag point `p₀`, is the contraction at the flag
+point that `ContractionStep.tail` chooses (`AuxiliaryMarkedCurve.contractTail_eq_contractTail`). -/
+theorem of_contractTail (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι}
+    {p₀ : C.Flag × Bool} (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
+    (hm : {l | (C.marking.point l).1 = v}.Subsingleton) (hg : surfaceGenus (C.X v) = 0) :
+    ContractionStep C (C.contractTail htail hm) := by
+  rw [C.contractTail_eq_contractTail ⟨⟨p₀, htail⟩, hm⟩ htail]
+  exact .tail C _ hg
+
+/-- **Contracting a bridge in a given order of its nodes is a contraction step, up to an
+arrow.** The contraction of a bridge of genus zero carrying no mark, with its flag points listed
+as `p`, has an arrow, the identity on the normalization (`contractBridgeCongr`), to the
+contraction that `ContractionStep.bridge` makes with the chosen flag points. -/
+theorem exists_contractBridge_iso (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι}
+    {p : Fin 2 → C.Flag × Bool} (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1)
+    (hp : (p 0).1 ≠ (p 1).1) (hm : ∀ l, (C.marking.point l).1 ≠ v)
+    (hg : surfaceGenus (C.X v) = 0) :
+    ∃ C', ContractionStep C C' ∧ Nonempty (C.contractBridge hbridge hp hm ⟶ C') :=
+  ⟨_, .bridge C ⟨⟨p, hbridge, hp⟩, hm⟩ hg, ⟨C.contractBridgeCongr hbridge hp _ _ hm⟩⟩
 
 /-- A contraction step removes exactly one component. -/
 theorem natCard_ι_add_one [Finite C.ι] (h : ContractionStep C C') :
@@ -432,87 +542,6 @@ end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
 namespace TauCeti.NodalGluing
 
-/-! ### Tails and bridges to contract -/
-
-section TailBridge
-
-variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
-
-namespace Marking
-
-/-- A component `v` of a marked nodal curve is a **tail with at most one mark** when exactly one
-flag point lies on `v` and at most one mark does. These are the hypotheses under which Tau Ceti's
-`TauCeti.NodalGluing.Marking.contractTail` contracts `v`. -/
-structure IsContractibleTail (m : Marking d L) (v : ι) : Prop where
-  /-- Exactly one flag point lies on `v`. -/
-  exists_flagPoint_fst_eq_iff : ∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀
-  /-- At most one mark lies on `v`. -/
-  subsingleton_marks : {l | (m.point l).1 = v}.Subsingleton
-
-/-- A component `v` of a marked nodal curve is an **unmarked bridge** when exactly two flag
-points lie on `v`, of two different nodes, and no mark does. These are the hypotheses under which
-Tau Ceti's `TauCeti.NodalGluing.Marking.contractBridge` contracts `v`. -/
-structure IsUnmarkedBridge (m : Marking d L) (v : ι) : Prop where
-  /-- Exactly two flag points lie on `v`, and they belong to two different nodes. -/
-  exists_flagPoint_fst_eq_iff : ∃ p : Fin 2 → Flag × Bool,
-    (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1
-  /-- No mark lies on `v`. -/
-  point_fst_ne : ∀ l, (m.point l).1 ≠ v
-
-variable {m : Marking d L} {v : ι}
-
-/-- Unfolding `TauCeti.NodalGluing.Marking.IsContractibleTail`. -/
-theorem isContractibleTail_iff : m.IsContractibleTail v ↔
-    (∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀) ∧
-      {l | (m.point l).1 = v}.Subsingleton :=
-  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.subsingleton_marks⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-/-- Unfolding `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`. -/
-theorem isUnmarkedBridge_iff : m.IsUnmarkedBridge v ↔
-    (∃ p : Fin 2 → Flag × Bool,
-      (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1) ∧
-      ∀ l, (m.point l).1 ≠ v :=
-  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.point_fst_ne⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-namespace IsContractibleTail
-
-/-- The flag point on a tail with at most one mark. -/
-def flag (h : m.IsContractibleTail v) : Flag × Bool :=
-  h.exists_flagPoint_fst_eq_iff.choose
-
-/-- The flag points on a tail with at most one mark are its chosen flag point `h.flag`: this is
-the hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractTail`. -/
-theorem flagPoint_fst_eq_iff (h : m.IsContractibleTail v) (p : Flag × Bool) :
-    (flagPoint d p).1 = v ↔ p = h.flag :=
-  h.exists_flagPoint_fst_eq_iff.choose_spec p
-
-end IsContractibleTail
-
-namespace IsUnmarkedBridge
-
-/-- The two flag points on an unmarked bridge. -/
-def flags (h : m.IsUnmarkedBridge v) : Fin 2 → Flag × Bool :=
-  h.exists_flagPoint_fst_eq_iff.choose
-
-/-- The flag points on an unmarked bridge are its two chosen flag points `h.flags 0` and
-`h.flags 1`: this is the first hypothesis on flag points of
-`TauCeti.NodalGluing.Marking.contractBridge`. -/
-theorem flagPoint_fst_eq_iff (h : m.IsUnmarkedBridge v) (q : Flag × Bool) :
-    (flagPoint d q).1 = v ↔ q = h.flags 0 ∨ q = h.flags 1 :=
-  h.exists_flagPoint_fst_eq_iff.choose_spec.1 q
-
-/-- The two chosen flag points of an unmarked bridge belong to two different nodes: this is the
-second hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractBridge`. -/
-theorem fst_flags_zero_ne_fst_flags_one (h : m.IsUnmarkedBridge v) :
-    (h.flags 0).1 ≠ (h.flags 1).1 :=
-  h.exists_flagPoint_fst_eq_iff.choose_spec.2
-
-end IsUnmarkedBridge
-
-end Marking
-
-end TailBridge
-
 section DualGraph
 
 universe u
@@ -593,23 +622,24 @@ theorem isRationalBridge_dualGraph_and_forall_marking_ne_iff :
 
 /-- **Contracting a tail of genus label zero is a stabilization step of the dual graph**, when the
 tail carries at most one mark. -/
-theorem stabilizationStep_dualGraph_contractTail [Fintype L] {p₀ : Flag × Bool}
-    (htail : ∀ p, (flagPoint d p).1 = v ↔ p = p₀) (hm : {l | (m.point l).1 = v}.Subsingleton)
+theorem stabilizationStep_dualGraph_contractTail [Fintype L] (hv : m.IsContractibleTail v)
     (hg : g v = 0) :
     (dualGraph g m).StabilizationStep
-      ((dualGraph g m).contractTail (valence_dualGraph_of_tail g m htail)) :=
-  .contractTail _ ((isRationalTail_dualGraph_iff g m).mpr ⟨hg, _, htail⟩)
-    ((numMarkings_dualGraph_le_one_iff g m).mpr hm)
+      ((dualGraph g m).contractTail (valence_dualGraph_of_tail g m hv.flagPoint_fst_eq_iff)) :=
+  .contractTail _ ((isRationalTail_dualGraph_and_numMarkings_le_one_iff g m).mpr ⟨hg, hv⟩).1
+    ((isRationalTail_dualGraph_and_numMarkings_le_one_iff g m).mpr ⟨hg, hv⟩).2
 
 /-- **Contracting a bridge of genus label zero is a stabilization step of the dual graph**, when
 the bridge carries no mark. -/
-theorem stabilizationStep_dualGraph_contractBridge [Fintype L] {p : Fin 2 → Flag × Bool}
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (hm : ∀ l, (m.point l).1 ≠ v) (hg : g v = 0) :
+theorem stabilizationStep_dualGraph_contractBridge [Fintype L] (hv : m.IsUnmarkedBridge v)
+    (hg : g v = 0) :
     (dualGraph g m).StabilizationStep
-      ((dualGraph g m).contractBridge (valence_dualGraph_of_bridge g m hbridge hp)
-        (forall_endpoint_one_ne_of_bridge g m hbridge hp) hm) :=
-  .contractBridge _ ((isRationalBridge_dualGraph_iff g m).mpr ⟨hg, p, hbridge, hp⟩) hm
+      ((dualGraph g m).contractBridge
+        (valence_dualGraph_of_bridge g m hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one)
+        (forall_endpoint_one_ne_of_bridge g m hv.flagPoint_fst_eq_iff
+          hv.fst_flags_zero_ne_fst_flags_one) hv.point_fst_ne) :=
+  .contractBridge _ ((isRationalBridge_dualGraph_and_forall_marking_ne_iff g m).mpr ⟨hg, hv⟩).1
+    hv.point_fst_ne
 
 end DualGraph
 
@@ -637,16 +667,16 @@ theorem ContractionStep.exists_stabilizationStep_iso
   -- on `C'` agree with those that the comparison uses, as instances of subsingleton classes, and
   -- `convert` leaves only the genus labels of the remaining components.
   cases h with
-  | tail htail hm hg =>
-    refine ⟨_,
-      stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ htail hm hg, ?_⟩
-    convert (⟨dualGraphContractTailIso _ _ htail hm⟩ : Nonempty (DualGraph.Iso _ _))
+  | tail hv hg =>
+    refine ⟨_, stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ hv hg, ?_⟩
+    convert (⟨dualGraphContractTailIso _ _ hv.flagPoint_fst_eq_iff hv.subsingleton_marks⟩ :
+      Nonempty (DualGraph.Iso _ _))
     simp only [contractTail_X]
-  | bridge hbridge hp hm hg =>
-    refine ⟨_,
-      stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hbridge hp hm hg,
+  | bridge hv hg =>
+    refine ⟨_, stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hv hg,
       ?_⟩
-    convert (⟨dualGraphContractBridgeIso _ _ hbridge hp hm⟩ : Nonempty (DualGraph.Iso _ _))
+    convert (⟨dualGraphContractBridgeIso _ _ hv.flagPoint_fst_eq_iff
+      hv.fst_flags_zero_ne_fst_flags_one hv.point_fst_ne⟩ : Nonempty (DualGraph.Iso _ _))
     simp only [contractBridge_X]
 
 /-- **A curve admits a contraction step exactly when its dual graph admits a stabilization
@@ -659,19 +689,17 @@ theorem exists_contractionStep_iff :
       ∃ G, (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).StabilizationStep G := by
   refine ⟨fun ⟨C', h⟩ ↦ ?_, fun ⟨G, hG⟩ ↦ ?_⟩
   · cases h with
-    | tail htail hm hg =>
-      exact ⟨_, stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ htail
-        hm hg⟩
-    | bridge hbridge hp hm hg =>
-      exact ⟨_, stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hbridge
-        hp hm hg⟩
+    | tail hv hg =>
+      exact ⟨_, stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ hv hg⟩
+    | bridge hv hg =>
+      exact ⟨_, stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hv hg⟩
   · cases hG with
     | contractTail hv hm =>
-      obtain ⟨hg, p₀, htail⟩ := (isRationalTail_dualGraph_iff _ _).mp hv
-      exact ⟨_, .tail C htail ((numMarkings_dualGraph_le_one_iff _ _).mp hm) hg⟩
+      obtain ⟨hg, hv⟩ := (isRationalTail_dualGraph_and_numMarkings_le_one_iff _ _).mp ⟨hv, hm⟩
+      exact ⟨_, .tail C hv hg⟩
     | contractBridge hv hm =>
-      obtain ⟨hg, p, hbridge, hp⟩ := (isRationalBridge_dualGraph_iff _ _).mp hv
-      exact ⟨_, .bridge C hbridge hp hm hg⟩
+      obtain ⟨hg, hv⟩ := (isRationalBridge_dualGraph_and_forall_marking_ne_iff _ _).mp ⟨hv, hm⟩
+      exact ⟨_, .bridge C hv hg⟩
 
 end AuxiliaryMarkedCurve
 
@@ -820,16 +848,19 @@ theorem deleteComponent_apply_attachPoint :
   rw [deleteComponent_apply_eq_iff, sigmaMap_attachPoint, sigmaMap_attachPoint,
     ← flagPoint_branchEquiv, branchEquiv_swap]
 
+end Tail
+
 /-- The restriction of an isomorphism to the components other than a tail carries the marks of
 the curve with the tail contracted to the marks of the curve with its image contracted: a mark
-`l` carried to the mark `l'` stays carried to it. -/
+`l` carried to the mark `l'` stays carried to it. The tail is contracted at its chosen flag point
+`hv.flag`, and its image at the image of that flag point. -/
 theorem deleteComponent_apply_point_contractTail {L L' : Type*} {m : Marking d L}
-    {m' : Marking d' L'}
-    (hm : {l | (m.point l).1 = v}.Subsingleton)
+    {m' : Marking d' L'} (hv : m.IsContractibleTail v)
     (hm' : {l | (m'.point l).1 = e.vertexEquiv v}.Subsingleton) {l : L} {l' : L'}
     (h : e (m.point l) = m'.point l') :
-    e.deleteComponent v ((m.contractTail htail hm).point l) =
-      (m'.contractTail (e.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) hm').point l' := by
+    e.deleteComponent v ((m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks).point l) =
+      (m'.contractTail (e.fst_flagPoint_eq_vertexEquiv_iff_of_tail v hv.flagPoint_fst_eq_iff)
+        hm').point l' := by
   by_cases hl : (m.point l).1 = v
   · have hl' : (m'.point l').1 = e.vertexEquiv v := by rw [← h, fst_apply, hl]
     rw [Marking.point_contractTail_of_fst_eq _ _ _ hl,
@@ -840,8 +871,6 @@ theorem deleteComponent_apply_point_contractTail {L L' : Type*} {m : Marking d L
       exact e.vertexEquiv.injective.ne hl
     rw [deleteComponent_apply_eq_iff, Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl,
       Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl', h]
-
-end Tail
 
 section Bridge
 
@@ -924,20 +953,24 @@ replaces the bridge to the node that replaces its image. -/
 theorem edgeEquiv_contractBridge_none : (e.contractBridge v hbridge hp).edgeEquiv none = none :=
   edgeEquiv_selfClutch_none _ _
 
-/-- The restriction of an isomorphism to the curves with a bridge contracted carries the marks to
-the marks: a mark `l` carried to the mark `l'` stays carried to it. -/
+end Bridge
+
+/-- The restriction of an isomorphism to the curves with an unmarked bridge and its image
+contracted carries the marks to the marks: a mark `l` carried to the mark `l'` stays carried to
+it. The bridge is contracted at its chosen flag points `hv.flags`, and its image at their
+images. -/
 theorem contractBridge_apply_point_contractBridge {L L' : Type*} {m : Marking d L}
-    {m' : Marking d' L'} (hm : ∀ l, (m.point l).1 ≠ v)
+    {m' : Marking d' L'} (hv : m.IsUnmarkedBridge v)
     (hm' : ∀ l, (m'.point l).1 ≠ e.vertexEquiv v) {l : L} {l' : L'}
     (h : e (m.point l) = m'.point l') :
-    e.contractBridge v hbridge hp ((m.contractBridge hbridge hp hm).point l) =
-      (m'.contractBridge (p := fun k ↦ e.branchEquiv (p k))
-        (e.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hbridge) (e.fst_branchEquiv_ne_of_bridge hp)
-        hm').point l' := by
+    e.contractBridge v hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+        ((m.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+          hv.point_fst_ne).point l) =
+      (m'.contractBridge (p := fun k ↦ e.branchEquiv (hv.flags k))
+        (e.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hv.flagPoint_fst_eq_iff)
+        (e.fst_branchEquiv_ne_of_bridge hv.fst_flags_zero_ne_fst_flags_one) hm').point l' := by
   rw [contractBridge_apply, deleteComponent_apply_eq_iff, Marking.sigmaMap_point_contractBridge,
     Marking.sigmaMap_point_contractBridge, h]
-
-end Bridge
 
 end Iso
 
@@ -964,35 +997,46 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
   -- `D'` contracts the image of the component that the step on `C` contracts, and the arrow
   -- `C' ⟶ D'` is the restriction of `e`, with the same permutation of the auxiliary labels.
   cases h with
-  | @tail v p₀ htail hm hg =>
+  | @tail v hv hg =>
     have hm' : {l | (D.marking.point l).1 = e.toIso.vertexEquiv v}.Subsingleton := by
       intro l₁ hl₁ l₂ hl₂
       obtain ⟨k₁, hk₁, he₁⟩ := key hl₁
       obtain ⟨k₂, hk₂, he₂⟩ := key hl₂
-      exact D.marking.point_injective (by rw [← he₁, ← he₂, hm hk₁ hk₂])
+      exact D.marking.point_injective (by rw [← he₁, ← he₂, hv.subsingleton_marks hk₁ hk₂])
     have hg' : surfaceGenus (D.X (e.toIso.vertexEquiv v)) = 0 := by
       rw [e.toIso.surfaceGenus_vertexEquiv, hg]
-    refine ⟨_, .tail D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) hm' hg',
+    refine ⟨_, .of_contractTail D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_tail v
+        hv.flagPoint_fst_eq_iff) hm' hg',
       ⟨{ toIso := e.toIso.deleteComponent v
          perm := e.perm
-         apply_inl' a := e.toIso.deleteComponent_apply_point_contractTail v htail hm hm'
-          (e.apply_inl a)
-         apply_inr' j := e.toIso.deleteComponent_apply_point_contractTail v htail hm hm'
+         apply_inl' a := e.toIso.deleteComponent_apply_point_contractTail v hv hm' (e.apply_inl a)
+         apply_inr' j := e.toIso.deleteComponent_apply_point_contractTail v hv hm'
           (e.apply_inr j) }⟩⟩
-  | @bridge v p hbridge hp hm hg =>
+  | @bridge v hv hg =>
     have hm' (l : N ⊕ R) : (D.marking.point l).1 ≠ e.toIso.vertexEquiv v := fun hl ↦ by
       obtain ⟨k, hk, -⟩ := key hl
-      exact hm k hk
+      exact hv.point_fst_ne k hk
     have hg' : surfaceGenus (D.X (e.toIso.vertexEquiv v)) = 0 := by
       rw [e.toIso.surfaceGenus_vertexEquiv, hg]
-    refine ⟨_, .bridge D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hbridge)
-      (e.toIso.fst_branchEquiv_ne_of_bridge hp) hm' hg',
-      ⟨{ toIso := e.toIso.contractBridge v hbridge hp
-         perm := e.perm
-         apply_inl' a := e.toIso.contractBridge_apply_point_contractBridge v hbridge hp hm hm'
-          (e.apply_inl a)
-         apply_inr' j := e.toIso.contractBridge_apply_point_contractBridge v hbridge hp hm hm'
-          (e.apply_inr j) }⟩⟩
+    -- The arrow goes to the contraction of the image at the images of the chosen flag points,
+    -- and on to the contraction that the step makes.
+    obtain ⟨D', hD', ⟨e'⟩⟩ := ContractionStep.exists_contractBridge_iso D
+      (p := fun k ↦ e.toIso.branchEquiv (hv.flags k))
+      (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hv.flagPoint_fst_eq_iff)
+      (e.toIso.fst_branchEquiv_ne_of_bridge hv.fst_flags_zero_ne_fst_flags_one) hm' hg'
+    let e₀ : AuxiliaryIso I n
+        (C.marking.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+          hv.point_fst_ne)
+        (D.marking.contractBridge _ (e.toIso.fst_branchEquiv_ne_of_bridge
+          hv.fst_flags_zero_ne_fst_flags_one) hm') :=
+      { toIso := e.toIso.contractBridge v hv.flagPoint_fst_eq_iff
+          hv.fst_flags_zero_ne_fst_flags_one
+        perm := e.perm
+        apply_inl' a := e.toIso.contractBridge_apply_point_contractBridge v hv hm' (e.apply_inl a)
+        apply_inr' j := e.toIso.contractBridge_apply_point_contractBridge v hv hm'
+          (e.apply_inr j) }
+    -- `≫` is the composition of `PartialEquiv`s under `open scoped Manifold`.
+    exact ⟨D', hD', ⟨CategoryTheory.CategoryStruct.comp e₀ e'⟩⟩
 
 /-- **Isomorphic curves admit contraction steps together.** If `e : C ⟶ D` is an arrow of curves
 whose components are connected, then `C` admits a contraction step exactly when `D` does. -/
