@@ -39,8 +39,8 @@ finite-dimensional fibres. This file proves two facts.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 10,
-  for subbundles and their orthogonal complements for a bundle metric.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 10, for subbundles and their orthogonal complements for a bundle metric.
 -/
 
 public section

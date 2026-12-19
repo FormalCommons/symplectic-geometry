@@ -79,8 +79,8 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
 
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 8, §2 (gluing manifolds
   along boundaries by collars).
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Theorem 9.29 (attaching smooth manifolds along their boundaries).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218,
+  2013, Theorem 9.29 (attaching smooth manifolds along their boundaries).
 -/
 
 public section

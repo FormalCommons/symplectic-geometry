@@ -96,8 +96,8 @@ tangent space at `[1, z]`. So the inverse function theorem applies again.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 21 (the quotient manifold theorem) and Chapter 20 (infinitesimal
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 21 (the quotient manifold theorem) and Chapter 20 (infinitesimal
   generators of Lie group actions).
 * J. J. Duistermaat and J. A. C. Kolk, *Lie Groups*, Universitext, Springer, 2000, Section 2.4.
 -/
