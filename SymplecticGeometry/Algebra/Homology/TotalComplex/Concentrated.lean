@@ -34,9 +34,10 @@ Tau Ceti composes the same two isomorphisms, for one particular double complex, 
 
 In particular, if each column `B.X p` of a double complex `B` in an abelian category is replaced
 by its double truncation `τ^{≤0} τ^{≥0} (B.X p)` (`HomologicalComplex₂.truncLETruncGEColumns`),
-the rows `q ≠ 0` vanish, and the total complex is the complex of the cohomology objects
-`H⁰(B.X p)` of the columns (`HomologicalComplex₂.totalTruncLETruncGEColumnsIso`), naturally
-in `B`.
+the rows `q ≠ 0` vanish, so the total complex exists (by Tau Ceti's
+`HomologicalComplex₂.hasTotal_of_finite_antidiagonals`), and it is the complex of the cohomology
+objects `H⁰(B.X p)` of the columns (`HomologicalComplex₂.totalTruncLETruncGEColumnsIso`),
+naturally in `B`.
 -/
 
 public section
@@ -111,10 +112,18 @@ lemma isZero_flip_X_truncLETruncGEColumns (B : HomologicalComplex₂ C (up ℤ) 
   exact (CochainComplex.isZero_truncLE_X_of_ne (CochainComplex.truncGE (B.X p) 0) 0 q hq).eq_of_src
     _ _
 
+/-- The double complex `truncLETruncGEColumns B` has a total complex: the only term of its
+antidiagonal `n` that can be nonzero is the term `(n, 0)`. -/
+instance (B : HomologicalComplex₂ C (up ℤ) (up ℤ)) :
+    B.truncLETruncGEColumns.HasTotal (up ℤ) :=
+  hasTotal_of_finite_antidiagonals _ fun n ↦ (Set.finite_singleton n).subset fun p hp ↦ by
+    by_contra h
+    exact hp (CochainComplex.isZero_truncLE_X_of_ne (CochainComplex.truncGE (B.X p) 0) 0 (n - p)
+      (by rw [Set.mem_singleton_iff] at h; omega))
+
 /-- The total complex of the double complex `B` with its columns truncated to degree `0` is the
 complex of the cohomology objects in degree `0` of the columns of `B`. -/
-noncomputable def totalTruncLETruncGEColumnsIso (B : HomologicalComplex₂ C (up ℤ) (up ℤ))
-    [B.truncLETruncGEColumns.HasTotal (up ℤ)] :
+noncomputable def totalTruncLETruncGEColumnsIso (B : HomologicalComplex₂ C (up ℤ) (up ℤ)) :
     B.truncLETruncGEColumns.total (up ℤ) ≅
       ((HomologicalComplex.homologyFunctor C (up ℤ) 0).mapHomologicalComplex (up ℤ)).obj B :=
   (shiftFlipXIsoTotalOfIsZero _ 0 fun _ ↦ isZero_flip_X_truncLETruncGEColumns B).symm ≪≫
@@ -126,7 +135,6 @@ noncomputable def totalTruncLETruncGEColumnsIso (B : HomologicalComplex₂ C (up
 /-- The isomorphism `totalTruncLETruncGEColumnsIso` is natural in `B`. -/
 @[reassoc]
 lemma totalTruncLETruncGEColumnsIso_hom_naturality {B B' : HomologicalComplex₂ C (up ℤ) (up ℤ)}
-    [B.truncLETruncGEColumns.HasTotal (up ℤ)] [B'.truncLETruncGEColumns.HasTotal (up ℤ)]
     (f : B ⟶ B') :
     total.map ((((embeddingUpIntLE 0).truncLEFunctor C).mapHomologicalComplex (up ℤ)).map
         ((((embeddingUpIntGE 0).truncGEFunctor C).mapHomologicalComplex (up ℤ)).map f)) (up ℤ) ≫
