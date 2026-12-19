@@ -285,7 +285,7 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   automorphism groups of the fibres (not necessarily effective, as for
   $\overline{\mathcal M}_{1,1}$); and the bundle of relative antilinear
   forms on the smooth locus. API: `classify : B → curveModuli g n r`,
-  `classify_eq_iff`, `stabilizer_eq`.
+  `classify_eq_iff`, `bijective_stabilizerToAut`.
 - The topology on `curveModuli g n r`: the final topology of the maps
   `classify` of all charts.
 - `stabilize`: forget the auxiliary marks, if any (`TauCeti.NodalGluing.Marking.reindex`)

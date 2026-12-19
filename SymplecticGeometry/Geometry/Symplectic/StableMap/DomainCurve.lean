@@ -11,6 +11,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import Mathlib.Geometry.Manifold.Submersion
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.CategoryTheory.EqToHom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
@@ -28,7 +30,8 @@ The domain of a stable map of type `(g, n)` is a marked nodal curve in Tau Ceti'
 flag pairs: finitely many compact connected Riemann surfaces, finitely many flag pairs glued to
 nodes, and pairwise distinct marks, `n` of them ordered and `r` auxiliary, bundled as an object of
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)`. This file defines the set of
-stable such curves up to isomorphism, and families of nodal curves over a manifold.
+stable such curves up to isomorphism, families of nodal curves over a manifold, and the charts of
+stable curves built on them.
 
 A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) when it is a
 prestable domain of genus `g` (`SymplecticGeometry.IsPrestableDomain g C`: finitely many
@@ -85,6 +88,11 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.NodalCurveFamily.antilinearForms`: the relative antilinear forms at a smooth
   point, as a real vector space.
 * `SymplecticGeometry.NodalCurveFamily.trivial`: the trivial family of a compact Riemann surface.
+* `SymplecticGeometry.CurveChart g n r`: a chart of stable curves, a family of stable curves of
+  type `(g, n + r)` over a manifold of dimension `6g - 6 + 2(n + r)` with a finite group action.
+* `SymplecticGeometry.CurveChart.classify`: the map from the base of a chart to `curveModuli`.
+* `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
+  element of a stabilizer.
 
 ## Main results
 
@@ -103,6 +111,10 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   finitely many nodes, and its smooth points are dense in it.
 * `SymplecticGeometry.NodalCurveFamily.finrank_verticalSpace`: the vertical tangent spaces have
   real dimension two.
+* `SymplecticGeometry.CurveChart.classify_eq_iff`: two points of the base of a chart have the same
+  class exactly when they lie in one orbit.
+* `SymplecticGeometry.CurveChart.bijective_stabilizerToAut`: the stabilizer of a point of the base
+  is in bijection with the automorphisms of the curve over it.
 
 ## References
 
@@ -500,6 +512,206 @@ theorem NodalCurveFamily.trivial_nodes : (NodalCurveFamily.trivial I B S).nodes 
 end Trivial
 
 end NodalCurveFamily
+
+section CurveChart
+
+/-- The real dimension `6g - 6 + 2(n + r)` of the base of a chart of curves of genus `g` with
+`n + r` marks, the real dimension of `\bar M_{g,n+r}`. Its truncation at zero only matters for
+`2g + n + r ≤ 2`, where classically no curve is stable. -/
+abbrev curveChartDim (g n r : ℕ) : ℕ :=
+  6 * g + 2 * (n + r) - 6
+
+/-- The model space `ℝ^(6g - 6 + 2(n + r))` of the base of a chart of curves. -/
+abbrev CurveChartModel (g n r : ℕ) : Type :=
+  EuclideanSpace ℝ (Fin (curveChartDim g n r))
+
+/-- **A chart of stable curves** of genus `g` with `n` ordered and `r` auxiliary marks: Pardon's
+family of stable curves over a manifold with the action of a finite group ([Pardon2016],
+Definition 9.2.1, item 4, and §9.1). Pardon asks for an orbifold chart of `\bar M_{g,n+r} / S_r`
+with the pullback of the universal curve. Here the family over `B` is given directly, and the
+structure does not ask that the classifying map be open or induce a homeomorphism from the
+quotient of `B` onto its image.
+
+* The base `B` is a manifold of real dimension `6g - 6 + 2(n + r)` with a smooth action of a
+  finite group `Γ`.
+* `family` is a family of nodal curves over `B` (`SymplecticGeometry.NodalCurveFamily`), with a
+  Hausdorff total space `X` and smooth locus `Y`.
+* Over each `b` there is a stable curve `fibre b` of genus `g` and a homeomorphism
+  `fibreHomeomorph b` from its glued curve onto the fibre of the family over `b`, matching the
+  nodes. Off the flag points, the quotient map of the normalization followed by this
+  homeomorphism factors through the smooth locus by `normalizationLift b`, which is real
+  differentiable there, with a differential that is complex linear for the complex structure of
+  the fibre. So the complex structure of `fibre b` is the one its fibre gets from the total space.
+* The marks are smooth sections `markSection k` of the smooth locus over `B`, whose values at `b`
+  are the images of the marks of `fibre b`.
+* The action of `Γ` lifts to a continuous action on the total space, covers the action on `B`, is
+  smooth on the smooth locus, and acts on fibres by the arrows
+  `fibreIso γ b : fibre b ⟶ fibre (γ • b)` of the groupoid of curves with unordered auxiliary
+  marks.
+* Two fibres are isomorphic exactly when their points lie in one orbit, and the arrows induced by
+  the stabilizer of `b` are exactly the automorphisms of `fibre b`, all of
+  `TauCeti.NodalGluing.AuxiliaryAut`, which may permute the auxiliary marks. The action need not
+  be effective.
+
+The relative antilinear forms of the family are
+`SymplecticGeometry.NodalCurveFamily.antilinearForms` on the smooth locus. The curves `fibre b`
+are data rather than derived from the family: `classify` only uses their isomorphism classes. -/
+structure CurveChart (g n r : ℕ) where
+  /-- The finite group acting on the base. -/
+  Γ : Type
+  [group : Group Γ]
+  [finite : Finite Γ]
+  /-- The base of the chart. -/
+  B : Type
+  [topologicalSpaceB : TopologicalSpace B]
+  [chartedSpaceB : ChartedSpace (CurveChartModel g n r) B]
+  [isManifoldB : IsManifold 𝓘(ℝ, CurveChartModel g n r) ∞ B]
+  [mulActionB : MulAction Γ B]
+  /-- Every element of `Γ` acts smoothly on the base. -/
+  contMDiff_smul : ∀ γ : Γ,
+    ContMDiff 𝓘(ℝ, CurveChartModel g n r) 𝓘(ℝ, CurveChartModel g n r) ∞ (γ • · : B → B)
+  /-- The total space of the family. -/
+  X : Type
+  [topologicalSpaceX : TopologicalSpace X]
+  [t2SpaceX : T2Space X]
+  /-- The smooth locus of the family. -/
+  Y : Type
+  [topologicalSpaceY : TopologicalSpace Y]
+  [chartedSpaceY : ChartedSpace (ModelProd (CurveChartModel g n r) ℂ) Y]
+  [isManifoldY : IsManifold (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞ Y]
+  /-- The family of nodal curves over the base. -/
+  family : NodalCurveFamily 𝓘(ℝ, CurveChartModel g n r) B X Y
+  /-- The curve over a point of the base. -/
+  fibre : B → AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)
+  /-- The curve over each point is stable of genus `g`. -/
+  isStableDomainCurve_fibre : ∀ b, IsStableDomainCurve g (fibre b)
+  /-- The glued curve of `fibre b` is the fibre of the family over `b`. -/
+  fibreHomeomorph : ∀ b, GluedCurve (fibre b).data ≃ₜ family.fibre b
+  /-- The homeomorphism matches the nodes of the glued curve with those of the family. -/
+  fibreHomeomorph_mem_nodes_iff : ∀ b z,
+    ((fibreHomeomorph b z : X) ∈ family.nodes ↔ z ∈ nodeSet (fibre b).data)
+  /-- The normalization of `fibre b` mapped to the smooth locus; only its values off the flag
+  points matter. -/
+  normalizationLift : ∀ b, (Σ i, (fibre b).X i) → Y
+  /-- Off the flag points, `normalizationLift b` is the quotient map followed by
+  `fibreHomeomorph b`. -/
+  incl_normalizationLift : ∀ b z, z ∉ flagPointSet (fibre b).data →
+    family.incl (normalizationLift b z) = fibreHomeomorph b (Quotient.mk _ z)
+  /-- Off the flag points, `normalizationLift b` is real differentiable. -/
+  mdifferentiableAt_normalizationLift : ∀ b z, z ∉ flagPointSet (fibre b).data →
+    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z
+  /-- Off the flag points, the differential of `normalizationLift b` is complex linear, from
+  multiplication by `i` on the normalization to the complex structure of the fibre. Its values
+  are vertical, since the map stays in one fibre; the condition is stated for vertical values. -/
+  verticalStructure_mfderiv : ∀ b z, z ∉ flagPointSet (fibre b).data → ∀ (v : ℂ)
+    (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z v ∈
+      family.verticalSpace (normalizationLift b z)),
+    (family.verticalStructure (normalizationLift b z) ⟨_, hv⟩ :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b z)) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (normalizationLift b) z
+        (Complex.I * v)
+  /-- The marks, as sections of the smooth locus over the base. -/
+  markSection : Fin n ⊕ Fin r → B → Y
+  /-- The marks are smooth. -/
+  contMDiff_markSection : ∀ k,
+    ContMDiff 𝓘(ℝ, CurveChartModel g n r) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (markSection k)
+  /-- The value of a mark at `b` is the image of the corresponding mark of `fibre b`. -/
+  incl_markSection : ∀ k b,
+    family.incl (markSection k b) = fibreHomeomorph b (Quotient.mk _ ((fibre b).marking.point k))
+  /-- The lift of the action to the total space. -/
+  [mulActionX : MulAction Γ X]
+  [continuousConstSMulX : ContinuousConstSMul Γ X]
+  /-- The lifted action covers the action on the base. -/
+  proj_smul : ∀ (γ : Γ) (x : X), family.proj (γ • x) = γ • family.proj x
+  /-- Every element of `Γ` maps the smooth locus to itself, smoothly. -/
+  exists_contMDiff_smul_incl : ∀ γ : Γ, ∃ f : Y → Y,
+    ContMDiff (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞ f ∧
+    ∀ y, family.incl (f y) = γ • family.incl y
+  /-- The isomorphism of fibres given by an element of `Γ`. -/
+  fibreIso : ∀ (γ : Γ) (b : B), fibre b ⟶ fibre (γ • b)
+  /-- The lifted action acts on the fibres by the isomorphisms `fibreIso`. -/
+  smul_fibreHomeomorph : ∀ γ b z, γ • (fibreHomeomorph b z : X) =
+    fibreHomeomorph (γ • b) ((fibreIso γ b).toIso.gluedCurveHomeomorph z)
+  /-- Two fibres are isomorphic exactly when their points lie in one orbit. -/
+  isIsomorphic_fibre_iff : ∀ b b', IsIsomorphic (fibre b) (fibre b') ↔ ∃ γ : Γ, γ • b = b'
+  /-- The automorphisms of `fibre b` induced by the stabilizer of `b` are all of them, each
+  once. -/
+  bijective_fibreIso : ∀ b, Function.Bijective fun γ : MulAction.stabilizer Γ b ↦
+    (fibreIso γ b ≫ eqToHom (congrArg fibre (MulAction.mem_stabilizer_iff.mp γ.property)) :
+      AuxiliaryAut 𝓘(ℂ) ∞ (fibre b).marking)
+
+namespace CurveChart
+
+attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mulActionB
+  topologicalSpaceX t2SpaceX topologicalSpaceY chartedSpaceY isManifoldY mulActionX
+  continuousConstSMulX
+
+variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- **The classifying map** of a chart: a point of the base goes to the class of the curve over
+it. -/
+def classify (b : c.B) : curveModuli g n r :=
+  curveModuli.mk (c.fibre b) (c.isStableDomainCurve_fibre b)
+
+theorem classify_def (b : c.B) :
+    c.classify b = curveModuli.mk (c.fibre b) (c.isStableDomainCurve_fibre b) :=
+  (rfl)
+
+/-- **Two points of the base have the same class exactly when they lie in one orbit** of the
+group of the chart. -/
+theorem classify_eq_iff {b b' : c.B} : c.classify b = c.classify b' ↔ ∃ γ : c.Γ, γ • b = b' :=
+  curveModuli.mk_eq_mk_iff.trans (c.isIsomorphic_fibre_iff b b')
+
+/-- The classifying map is constant on the orbits of the group of the chart. -/
+@[simp]
+theorem classify_smul (γ : c.Γ) (b : c.B) : c.classify (γ • b) = c.classify b :=
+  c.classify_eq_iff.mpr ⟨γ⁻¹, inv_smul_smul γ b⟩
+
+/-- The automorphism of the curve over `b` induced by an element of the stabilizer of `b`. -/
+def stabilizerToAut (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
+    AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
+  c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property))
+
+theorem stabilizerToAut_def (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
+    c.stabilizerToAut b γ =
+      c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)) :=
+  (rfl)
+
+/-- **The stabilizer of a point of the base is the automorphism group of the curve over it**:
+`stabilizerToAut b` is a bijection onto all of `TauCeti.NodalGluing.AuxiliaryAut`, whose
+automorphisms may permute the auxiliary marks. -/
+theorem bijective_stabilizerToAut (b : c.B) : Function.Bijective (c.stabilizerToAut b) :=
+  c.bijective_fibreIso b
+
+/-- The bijection `stabilizerToAut b` from the stabilizer of `b` onto the automorphisms of the
+curve over `b`. -/
+def stabilizerEquiv (b : c.B) :
+    MulAction.stabilizer c.Γ b ≃ AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking :=
+  Equiv.ofBijective _ (c.bijective_stabilizerToAut b)
+
+@[simp]
+theorem stabilizerEquiv_apply (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
+    c.stabilizerEquiv b γ = c.stabilizerToAut b γ :=
+  (rfl)
+
+/-- The stabilizer of a point of the base has as many elements as the curve over it has
+automorphisms. -/
+theorem card_stabilizer (b : c.B) :
+    Nat.card (MulAction.stabilizer c.Γ b) = Nat.card (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
+  Nat.card_congr (c.stabilizerEquiv b)
+
+/-- The value of a mark at `b` lies over `b`. -/
+@[simp]
+theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
+    c.family.proj (c.family.incl (c.markSection k b)) = b := by
+  rw [c.incl_markSection]
+  exact c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property
+
+end CurveChart
+
+end CurveChart
 
 end SymplecticGeometry
 
