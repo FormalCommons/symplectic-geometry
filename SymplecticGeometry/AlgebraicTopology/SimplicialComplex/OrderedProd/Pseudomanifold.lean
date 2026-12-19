@@ -77,7 +77,7 @@ is `simplex univ` (`PreAbstractSimplicialComplex.simplex_univ`), the product of 
   subcomplex of the product.
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff`: the
   boundary subcomplex of the product with a simplex.
-* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_univ_iff`: the
+* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_top_iff`: the
   boundary subcomplex of the cylinder on `α ×ₗ Fin 2` has three pieces, the cylinder on the
   boundary of `K` and the two ends.
 
@@ -428,7 +428,7 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (hK : K.IsPure k) 
 `K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, as a pseudomanifold of dimension `k + 1`, has three
 pieces: the cylinder `(K.pseudomanifoldBoundary k).orderedProdLex ⊤` on the boundary of `K`, and
 the copies of `K` at the ends `0` and `1`. -/
-theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_univ_iff (hK : K.IsPure k)
+theorem mem_pseudomanifoldBoundary_orderedProdLex_top_iff (hK : K.IsPure k)
     {σ : Finset (α ×ₗ Fin 2)} :
     σ ∈ (K.orderedProdLex ⊤).pseudomanifoldBoundary (k + 1) ↔
       σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex ⊤ ∨
