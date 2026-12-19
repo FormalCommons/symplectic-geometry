@@ -236,23 +236,18 @@ theorem image_fst_mem_or_image_snd_mem_of_mem_pseudomanifoldBoundary_orderedProd
 /-- If the faces of `K` have at most `k + 1` vertices and `L` is pure of dimension `l`, a face of
 `K.orderedProd L` whose first projection lies in the boundary subcomplex of `K` lies in the
 boundary subcomplex of `K.orderedProd L`, as a pseudomanifold of dimension `k + l`. -/
-theorem mem_pseudomanifoldBoundary_orderedProd_of_image_fst (hK : ∀ s ∈ K, s.card ≤ k + 1)
+theorem mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem (hK : ∀ s ∈ K, s.card ≤ k + 1)
     (hL : L.IsPure l) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
     (hσK : σ.image Prod.fst ∈ K.pseudomanifoldBoundary k) :
     σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) := by
   obtain ⟨hne, τK, hτK, hτKc, h1, hστK⟩ := mem_pseudomanifoldBoundary.mp hσK
   obtain ⟨-, hσL, hch⟩ := mem_orderedProd_iff.mp hσ
   obtain ⟨t, ht, hσt, htc⟩ := hL.exists_coface hσL
-  have hσst : σ ⊆ τK ×ˢ t := fun p hp =>
-    mem_product.mpr ⟨hστK (mem_image_of_mem _ hp), hσt (mem_image_of_mem _ hp)⟩
+  have hσst : σ ⊆ τK ×ˢ t := subset_product.trans (product_subset_product hστK hσt)
   -- Extend `σ` to a longest chain `τ` of `τK ×ˢ t`; its projections are `τK` and `t`.
   obtain ⟨τ, hτ, hστ, hτst, hτc⟩ := exists_superset_mem_orderedProd hτK ht hσst hch
-  have hτs : τ.image Prod.fst ⊆ τK := fun a ha => by
-    obtain ⟨p, hp, rfl⟩ := mem_image.mp ha
-    exact (mem_product.mp (hτst hp)).1
-  have hτt : τ.image Prod.snd ⊆ t := fun b hb => by
-    obtain ⟨p, hp, rfl⟩ := mem_image.mp hb
-    exact (mem_product.mp (hτst hp)).2
+  have hτs : τ.image Prod.fst ⊆ τK := (image_subset_image hτst).trans subset_product_image_fst
+  have hτt : τ.image Prod.snd ⊆ t := (image_subset_image hτst).trans subset_product_image_snd
   have hL' : ∀ t ∈ L, t.card ≤ l + 1 := fun _ h => hL.card_le h
   have hτc' : τ.card = k + l := by omega
   obtain ⟨hs, ht'⟩ : (τ.image Prod.fst).card = k ∧ (τ.image Prod.snd).card = l + 1 := by
@@ -263,6 +258,20 @@ theorem mem_pseudomanifoldBoundary_orderedProd_of_image_fst (hK : ∀ s ∈ K, s
   have hs' : τ.image Prod.fst = τK := eq_of_subset_of_card_le hτs (by omega)
   refine mem_pseudomanifoldBoundary.mpr ⟨hne.of_image, τ, hτ, hτc', ?_, hστ⟩
   rw [ncard_cofacets_orderedProd_eq_fst hK hL' hτ hτc' hs ht', hs', h1]
+
+/-- If `K` is pure of dimension `k` and the faces of `L` have at most `l + 1` vertices, a face of
+`K.orderedProd L` whose second projection lies in the boundary subcomplex of `L` lies in the
+boundary subcomplex of `K.orderedProd L`, as a pseudomanifold of dimension `k + l`. -/
+theorem mem_pseudomanifoldBoundary_orderedProd_of_image_snd_mem (hK : K.IsPure k)
+    (hL : ∀ t ∈ L, t.card ≤ l + 1) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
+    (hσL : σ.image Prod.snd ∈ L.pseudomanifoldBoundary l) :
+    σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) := by
+  -- The case of the first factor, through the swap of the factors.
+  rw [← image_mem_map_iff Prod.swap_injective, ← pseudomanifoldBoundary_map Prod.swap_injective,
+    map_orderedProd_swap, add_comm k l]
+  refine mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem hL hK
+    (image_swap_mem_orderedProd_iff.mpr hσ) ?_
+  simpa [image_image, Function.comp_def] using hσL
 
 /-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
 `K.orderedProd L`, as a pseudomanifold of dimension `k + l`, consists of the faces of
@@ -278,13 +287,8 @@ theorem mem_pseudomanifoldBoundary_orderedProd_iff (hK : K.IsPure k) (hL : L.IsP
   refine ⟨fun hσ => ⟨pseudomanifoldBoundary_le _ _ hσ,
     image_fst_mem_or_image_snd_mem_of_mem_pseudomanifoldBoundary_orderedProd hK' hL' hσ⟩, ?_⟩
   rintro ⟨hσ, hσK | hσL⟩
-  · exact mem_pseudomanifoldBoundary_orderedProd_of_image_fst hK' hL hσ hσK
-  · -- The second factor, through the swap of the factors.
-    rw [← image_mem_map_iff Prod.swap_injective, ← pseudomanifoldBoundary_map Prod.swap_injective,
-      map_orderedProd_swap, add_comm k l]
-    refine mem_pseudomanifoldBoundary_orderedProd_of_image_fst hL' hK
-      (image_swap_mem_orderedProd_iff.mpr hσ) ?_
-    simpa [image_image, Function.comp_def] using hσL
+  · exact mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem hK' hL hσ hσK
+  · exact mem_pseudomanifoldBoundary_orderedProd_of_image_snd_mem hK hL' hσ hσL
 
 /-! ### The staircase product on `α ×ₗ β` -/
 
