@@ -123,16 +123,16 @@ structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0
   continuous_u : Continuous u
   contMDiff_cylinder : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ u (domain.cylinderPoint i z)
   floerOperator_cylinder : ∀ i z, ω.floerOperator
-    (fun z x ↦ (σ.J ⟨flowLine i z.1, (flowLine i).apply_mem_orderPolytope z.1⟩).toEndomorphism x)
+    (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
     (fun _ _ ↦ 0)
-    (fun z ↦ -σ.H ⟨flowLine i z.1, (flowLine i).apply_mem_orderPolytope z.1⟩ z.2)
+    (fun z ↦ -σ.H ((flowLine i).curve z.1) z.2)
     (fun z ↦ u (domain.cylinderPoint i z)) z = 0
   contMDiff_sphere : ∀ v (hv : v ∉ range domain.cylinders),
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
   isPseudoholomorphic_sphere : ∀ v (hv : v ∉ range domain.cylinders),
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (σ.J ⟨flowLine (domain.attachedIndex v) (OnePoint.cylinderCoord (domain.attachmentPoint v)).1,
-        (flowLine _).apply_mem_orderPolytope _⟩)
+      (σ.J ((flowLine (domain.attachedIndex v)).curve
+        (OnePoint.cylinderCoord (domain.attachmentPoint v)).1))
       fun z ↦ u (domain.spherePoint hv z)
   tendsto_atBot : ∀ i (t : unitInterval),
     Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
@@ -213,10 +213,9 @@ theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
 `X_{H_t} = ω.hamiltonianVectorField (-H_t)`. -/
 theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     ω.floerOperator
-      (fun z y ↦
-        (σ.J ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope z.1⟩).toEndomorphism y)
+      (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
       (fun _ _ ↦ 0)
-      (fun z ↦ -σ.H ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope z.1⟩ z.2)
+      (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2)
       (x.cylinderMap i) z = 0 := by
   rw [cylinderMap_def]
   exact x.floerOperator_cylinder i z
@@ -264,9 +263,8 @@ pseudoholomorphic for `J` at the point `ℓ i s`, for the cylinder `i` to which 
 the first coordinate `s` of its point of attachment. -/
 theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (σ.J ⟨x.flowLine (x.domain.attachedIndex v)
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1,
-        (x.flowLine _).apply_mem_orderPolytope _⟩) (x.sphereMap hv) := by
+      (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1)) (x.sphereMap hv) := by
   rw [sphereMap_def, ContinuousMap.coe_mk]
   exact x.isPseudoholomorphic_sphere v hv
 
@@ -288,24 +286,21 @@ theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.
 /-- **The map `w = (u, t, ℓ(s))` of a trajectory**, from the punctured domain to
 `M × S¹ × Δⁿ`: its first component is `u`, its second the coordinate `t` of
 `TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the trajectory, as curves
-in `orderPolytope (Fin n)`, read along the cylinders (`TrajectoryDomain.alongCylinders`). On the
-cylinder `i` it is `(u, t, ℓ i s)` in the coordinates `(s, t)` (`map_cylinderPoint`); on a tree
-of spheres, `s` and `t` are those of its point of attachment (`map_spherePoint`). It is
-continuous (`continuous_map`). -/
+in `orderPolytope (Fin n)` (`SimplexFlowLine.curve`), read along the cylinders
+(`TrajectoryDomain.alongCylinders`). On the cylinder `i` it is `(u, t, ℓ i s)` in the
+coordinates `(s, t)` (`map_cylinderPoint`); on a tree of spheres, `s` and `t` are those of its
+point of attachment (`map_spherePoint`). It is continuous (`continuous_map`). -/
 def map (z : x.domain.punctured) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
   (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩)
-      z)
+    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z)
 
 theorem map_def : x.map = fun z ↦ (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩)
-      z) :=
+    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) :=
   (rfl)
 
 theorem map_apply (z : x.domain.punctured) :
     x.map z = (x.u z, (x.domain.cylinderCoord z).2,
-      x.domain.alongCylinders
-        (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩) z) := by
+      x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) := by
   rw [map_def]
 
 /-- The first component of the map `w` is `u`. -/
@@ -323,8 +318,7 @@ theorem fst_snd_map (z : x.domain.punctured) :
 `orderPolytope (Fin n)`, read along the cylinders. -/
 @[simp]
 theorem snd_snd_map (z : x.domain.punctured) :
-    (x.map z).2.2 = x.domain.alongCylinders
-      (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩) z := by
+    (x.map z).2.2 = x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z := by
   rw [map_apply]
 
 /-- **The map `w` on a cylinder.** At the class of a point `z ≠ 0` of the cylinder `i`, the map
@@ -335,7 +329,7 @@ theorem map_mk_cylinders (i : Fin (x.domain.length + 1)) {z : ℂ} (hz : z ≠ 0
         x.domain.mk_coe_mem_punctured _ hz⟩ =
       (x.u ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
           x.domain.mk_coe_mem_punctured _ hz⟩, (Complex.cylinderCoord z).2,
-        ⟨x.flowLine i (Complex.cylinderCoord z).1, (x.flowLine i).apply_mem_orderPolytope _⟩) := by
+        (x.flowLine i).curve (Complex.cylinderCoord z).1) := by
   rw [map_apply, TrajectoryDomain.cylinderCoord_mk_cylinders,
     TrajectoryDomain.alongCylinders_mk_cylinders _ _ _ hz]
 
@@ -345,7 +339,7 @@ the cylinder `i`, the map `w` is `(u, t, ℓ i s)`. -/
 theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.map (x.domain.cylinderPoint i z) =
       (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
-        ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope _⟩) := by
+        (x.flowLine i).curve z.1) := by
   rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
     TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.alongCylinders_mk_cylinders _ _ _
       (Complex.cylinderExp_ne_zero _), Complex.cylinderCoord_cylinderExp]
@@ -357,9 +351,8 @@ cylinder, the map `w` is `(u, t, ℓ i s)`, where `i` is the cylinder to which `
 theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
     x.map (x.domain.spherePoint hv z) =
       (x.u (x.domain.spherePoint hv z), (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).2,
-        ⟨x.flowLine (x.domain.attachedIndex v)
-            (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1,
-          (x.flowLine _).apply_mem_orderPolytope _⟩) := by
+        (x.flowLine (x.domain.attachedIndex v)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1) := by
   rw [map_apply, TrajectoryDomain.coe_spherePoint,
     TrajectoryDomain.alongCylinders_mk_of_mem_punctured _ _
       (x.domain.mk_mem_punctured_of_notMem_range hv z),
@@ -374,7 +367,7 @@ theorem continuous_map : Continuous x.map := by
   · exact continuous_snd.comp
       (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
   · exact continuousOn_iff_continuous_domRestrict.1 (x.domain.continuousOn_alongCylinders
-      fun i ↦ (x.flowLine i).continuous.subtype_mk _)
+      fun i ↦ (x.flowLine i).curve.continuous)
 
 end Trajectory
 

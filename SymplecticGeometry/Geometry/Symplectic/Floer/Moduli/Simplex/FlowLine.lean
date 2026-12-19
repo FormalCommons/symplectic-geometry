@@ -35,7 +35,8 @@ ratios in `(0, 1]` at the places between moving coordinates occur, on the line w
 ## Main definitions
 
 * `Floer.SimplexFlowLine n`, the line `Floer.SimplexFlowLine.through x hx` through a point of the
-  simplex, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations;
+  simplex, the line as a continuous curve `Floer.SimplexFlowLine.curve ℓ` in
+  `orderPolytope (Fin n)`, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations;
 * `Floer.SimplexFlowLine.startVertex ℓ` and `Floer.SimplexFlowLine.endVertex ℓ`;
 * `Floer.SimplexFlowLine.ratio ℓ j`, the ratio of a flow line at the place between the
   coordinates `j` and `j + 1`.
@@ -132,6 +133,19 @@ theorem differentiable (ℓ : SimplexFlowLine n) : Differentiable ℝ ℓ :=
 @[fun_prop]
 theorem continuous (ℓ : SimplexFlowLine n) : Continuous ℓ :=
   ℓ.differentiable.continuous
+
+/-- A flow line as a continuous curve `ℝ → orderPolytope (Fin n)` in the simplex. -/
+def curve (ℓ : SimplexFlowLine n) : C(ℝ, orderPolytope (Fin n)) :=
+  ⟨fun s ↦ ⟨ℓ s, ℓ.apply_mem_orderPolytope s⟩, ℓ.continuous.subtype_mk _⟩
+
+theorem curve_apply (ℓ : SimplexFlowLine n) (s : ℝ) :
+    ℓ.curve s = ⟨ℓ s, ℓ.apply_mem_orderPolytope s⟩ :=
+  (rfl)
+
+@[simp]
+theorem coe_curve_apply (ℓ : SimplexFlowLine n) (s : ℝ) :
+    (ℓ.curve s : Fin n → ℝ) = ℓ s := by
+  rw [curve_apply]
 
 /-- A flow line is determined by its point at time `0`. -/
 theorem ext_apply_zero {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁ 0 = ℓ₂ 0) : ℓ₁ = ℓ₂ :=
