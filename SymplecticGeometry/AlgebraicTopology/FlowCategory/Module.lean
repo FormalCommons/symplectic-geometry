@@ -456,6 +456,14 @@ lemma IsFace.val_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
     (h.emb i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
   simp [IsFace.emb, Fin.val_omitOrderEmb]
 
+/-- The face map at an interior vertex keeps the first vertex. -/
+@[simp]
+lemma IsFace.emb_zero (h : t.IsFace k t') : h.emb 0 = 0 := by simp [IsFace.emb, h.pos]
+
+/-- The face map at an interior vertex keeps the last vertex. -/
+@[simp]
+lemma IsFace.emb_last (h : t.IsFace k t') : h.emb (Fin.last _) = Fin.last _ := by simp [IsFace.emb]
+
 lemma IsFace.face_emb (h : t.IsFace k t') : SemiSSet.face t.σ h.emb = t'.σ := by
   obtain ⟨h₀, h₁, rfl⟩ := h
   rw [σ_face]; congr 1
@@ -1027,12 +1035,8 @@ gives: the same cut points and generators, with the vertices of `s` carried into
 def face (h : t.IsFace k t') (s : Stratum t') : Stratum t where
   ℓ := s.ℓ
   j := s.j.trans h.emb
-  j_zero := by ext; simp [s.j_zero, Triple.IsFace.val_emb, h.pos]
-  j_last := by
-    have := h.n_eq; have := h.lt_n
-    ext; simp only [RelEmbedding.coe_trans, Function.comp_apply, s.j_last,
-      Triple.IsFace.val_emb, Fin.val_last]
-    split_ifs <;> omega
+  j_zero := by rw [RelEmbedding.trans_apply, s.j_zero, h.emb_zero]
+  j_last := by rw [RelEmbedding.trans_apply, s.j_last, h.emb_last]
   m := s.m
   one_le_m := s.one_le_m
   a := s.a
