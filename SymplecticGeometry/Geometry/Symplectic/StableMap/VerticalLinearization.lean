@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
 /-!
 # The vertical linearization at a fixed point as a linear map
