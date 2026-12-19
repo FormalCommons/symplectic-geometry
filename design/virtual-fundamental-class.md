@@ -963,10 +963,6 @@ In an order in which they can be done, each with what it waits for:
    `isLocallyOrientable_of_subsingleton`. Waits for nothing: both halves of
    the predicate of *Decisions* are Tau Ceti's condition, and neither uses
    an orientation sheaf.
-- **2. Local orientability with boundary.** The rest of
-   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk`, the
-   one declaration of the file that compares stalks at boundary points.
-   Waits for 1 and 2a.
 - **3a. The chart sheaves.** `ImplicitAtlas/OrientationSheaf.lean`:
    `chartOrientationSheaf 𝒜 k I`, with its definition lemma and the
    description of its sections. Waits for nothing: the definition needs
@@ -975,6 +971,11 @@ In an order in which they can be done, each with what it waits for:
    which $\Gamma_I$ preserves. Its issue gives $X_I^{\rm reg}$ the charts
    that `orientationSheaf` takes, from the atlas's charts at `J = I`, the
    dimension `0` and the empty case included.
+- **2. Local orientability with boundary.** The rest of
+   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk`, the
+   one declaration of the file that compares stalks at boundary points.
+   Waits for 1, 2a and 3a: its statement takes the stalks of
+   `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.
 - **3. The virtual orientation sheaf.** The rest of
    `ImplicitAtlas/OrientationSheaf.lean`, from `chartOrientationSheafIso`
    and its cocycle identity on. Waits for 2 and 3a.
