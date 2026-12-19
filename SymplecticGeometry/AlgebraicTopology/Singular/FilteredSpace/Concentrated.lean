@@ -164,6 +164,16 @@ abbrev filtrationBaseToSucc (n : ℕ) :
       (TopPair.ofInclusion (hX (Nat.zero_le (n + 2)))).singularHomology R n :=
   filtrationBaseMap R hX (n + 1).le_succ n
 
+/-- The maps induced by the inclusions `X i ⊆ X j ⊆ X k` compose to the one induced by
+`X i ⊆ X k`. -/
+@[reassoc (attr := simp)]
+lemma filtrationBaseMap_comp_filtrationBaseMap {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) (n : ℕ) :
+    filtrationBaseMap R hX hij n ≫ filtrationBaseMap R hX hjk n =
+      filtrationBaseMap R hX (hij.trans hjk) n :=
+  (TopPair.singularHomologyMap_comp ..).symm.trans <|
+    -- Both composites of pair maps are inclusions, so they agree pointwise.
+    congrArg (TopPair.singularHomologyMap · R n) (by ext : 2 <;> rfl)
+
 /-- The differential of the step complex is the connecting morphism of the triple
 `(X (n + 2), X (n + 1), X 0)` followed by the map `Hₙ(X (n + 1), X 0) ⟶ Hₙ(X (n + 1), X n)`. -/
 lemma filtrationDifferential_eq_filtrationBaseδ_comp (n : ℕ) :
@@ -412,9 +422,7 @@ lemma homologyπ_comp_filtrationHomologyIsoOfLE_hom (n : ℕ) {m : ℕ} (hm : n 
       (filtrationCyclesIso R hX h n).hom ≫ filtrationBaseMap R hX (by lia : n + 1 ≤ m) n := by
   refine (congrArg (_ ≫ ·) (filtrationHomologyIsoOfLE_hom R hX h n hm)).trans <|
     (homologyπ_comp_filtrationHomologyIso_hom_assoc R hX h n _).trans <|
-      congrArg (_ ≫ ·) ((TopPair.singularHomologyMap_comp ..).symm.trans ?_)
-  -- Both composites of pair maps are inclusions, so they agree pointwise.
-  exact congrArg (TopPair.singularHomologyMap · R n) (by ext : 2 <;> rfl)
+      congrArg (_ ≫ ·) (filtrationBaseMap_comp_filtrationBaseMap R hX _ _ n)
 
 end TauCeti
 
