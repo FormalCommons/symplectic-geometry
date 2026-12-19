@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.QuasiIso
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Small.Chains
+import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
 import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.MayerVietoris
 
 /-!
@@ -29,7 +30,9 @@ they are described directly as functions on small simplices, which makes sense f
 
 * `TauCeti.LocalCoefficientSystem.smallCochains`: the cosimplicial module of cochains on the
   `U`-small simplices.
-* `TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`: its alternating coface complex.
+* `TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`: its alternating coface complex,
+  whose degree `n` is identified with the families of values on the small `n`-simplices by
+  `TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamilyXIso`.
 * `TauCeti.LocalCoefficientSystem.cochainComplexToSmallOfFamily`: restriction of the cochains of
   `X`, surjective in every degree
   (`TauCeti.LocalCoefficientSystem.cochainComplexToSmallOfFamily_f_surjective`).
@@ -53,9 +56,11 @@ surjective in every degree, and they have the same kernel. For `q`, a map out of
 path-class chains gives cochains on the members of `U` that agree on intersections (Tau Ceti's
 `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback_pathChainHomCochain_eq`); these glue
 to a small cochain, which extends to all simplices. The gluing adapts Tau Ceti's two-set
-`TauCeti.LocalCoefficientSystem.exists_cochainComplexPullback_eq_and_eq` to a family. For the
-kernels: a map out of the path-class chains
-vanishes on the small ones exactly when its cochain vanishes on the small simplices, by Tau Ceti's
+`TauCeti.LocalCoefficientSystem.exists_cochainComplexPullback_eq_and_eq` to a family. Tau Ceti's
+retraction `TauCeti.LocalCoefficientSystem.smallPathChainRetract` would give the surjectivity of
+`q` at once, but its body is not exposed, so a module cannot identify its inclusion with
+`smallPathChainι`. For the kernels: a map out of the path-class chains vanishes on the small
+ones exactly when its cochain vanishes on the small simplices, by Tau Ceti's
 `TauCeti.LocalCoefficientSystem.smallPathChainComplex_X_hom_eq_zero_of_subspace`. So their targets
 are isomorphic, compatibly with the two maps, and the restriction is a quasi-isomorphism.
 
@@ -73,25 +78,6 @@ open CategoryTheory Limits
 open scoped Simplicial
 
 universe u v w
-
-namespace TopCat
-
-variable (X : TopCat.{v}) {ι : Type*}
-
-/-- A singular simplex is small for a family `U` exactly when it is the image of a singular simplex
-of some member `U i`. -/
-lemma mem_smallSingularSubcomplex_iff_exists_mem_range (U : ι → Set X)
-    {n : SimplexCategoryᵒᵖ} (σ : (toSSet.obj X).obj n) :
-    σ ∈ (X.smallSingularSubcomplex U).obj n ↔
-      ∃ i, σ ∈ Set.range ((toSSet.map (ofHom (ContinuousMap.subtypeVal (U i)))).app n) := by
-  rw [mem_smallSingularSubcomplex_iff]
-  refine exists_congr fun i ↦ ?_
-  have hind : Topology.IsInducing (ofHom (ContinuousMap.subtypeVal (U i))) :=
-    Topology.IsInducing.subtypeVal
-  have hr : Set.range (ofHom (ContinuousMap.subtypeVal (U i))) = U i := Subtype.range_coe
-  rw [hind.mem_range_toSSet_map_app_iff, hr]
-
-end TopCat
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -164,6 +150,18 @@ def smallCochains : CosimplicialObject (ModuleCat.{max v w} R) where
       CategoryTheory.Functor.map_comp, Category.assoc, cochains_map_cochainsToSmallApp,
       cochains_map_cochainsToSmallApp_assoc]
 
+/-- The degree objects of the small cochains are the products of the fibres over the initial
+vertices of the small simplices. -/
+lemma smallCochains_obj (n : SimplexCategory) : (smallCochains L U).obj n = smallCochainsAt L U n :=
+  (rfl)
+
+/-- The structure maps of the small cochains are the reindexing maps `smallCochainsMap`. -/
+lemma smallCochains_map {m n : SimplexCategory} (α : m ⟶ n) :
+    (smallCochains L U).map α =
+      eqToHom (smallCochains_obj L U m) ≫ smallCochainsMap L U α ≫
+        eqToHom (smallCochains_obj L U n).symm :=
+  (rfl)
+
 /-- Evaluation of a small cochain on a `U`-small simplex. -/
 def smallCochainsEval {n : SimplexCategory}
     (σ : (X.smallSingularSubcomplex U : SSet).obj (Opposite.op n)) :
@@ -190,6 +188,12 @@ def cochainsToSmall : cochains L ⟶ smallCochains L U where
   app := cochainsToSmallApp L U
   naturality _ _ α := cochains_map_cochainsToSmallApp L U α
 
+/-- The components of the restriction to small cochains are the maps `cochainsToSmallApp`. -/
+lemma cochainsToSmall_app (n : SimplexCategory) :
+    (cochainsToSmall L U).app n =
+      cochainsToSmallApp L U n ≫ eqToHom (smallCochains_obj L U n).symm :=
+  (rfl)
+
 /-- The restriction of a cochain to the small simplices keeps its values there. -/
 @[simp]
 lemma smallCochainsEval_cochainsToSmall_app {n : SimplexCategory} (c : (cochains L).obj n)
@@ -201,11 +205,23 @@ coface differential. -/
 def smallCochainComplexOfFamily : CochainComplex (ModuleCat.{max v w} R) ℕ :=
   (AlgebraicTopology.alternatingCofaceMapComplex _).obj (smallCochains L U)
 
+/-- The complex of small cochains is the alternating coface complex of the small cochains. -/
+lemma smallCochainComplexOfFamily_eq : smallCochainComplexOfFamily L U =
+    (AlgebraicTopology.alternatingCofaceMapComplex _).obj (smallCochains L U) := (rfl)
+
 /-- The restriction of the cochains of `X` with values in `L` to the cochains on `U`-small
 simplices. -/
 def cochainComplexToSmallOfFamily : L.cochainComplex ⟶ smallCochainComplexOfFamily L U :=
   eqToHom (cochainComplex_eq L) ≫
     (AlgebraicTopology.alternatingCofaceMapComplex _).map (cochainsToSmall L U)
+
+/-- The restriction to small cochains is the alternating coface complex of the restriction
+`cochainsToSmall` of the cosimplicial cochains. -/
+lemma cochainComplexToSmallOfFamily_def : cochainComplexToSmallOfFamily L U =
+    eqToHom (cochainComplex_eq L) ≫
+      (AlgebraicTopology.alternatingCofaceMapComplex _).map (cochainsToSmall L U) ≫
+        eqToHom (smallCochainComplexOfFamily_eq L U).symm :=
+  (rfl)
 
 /-- Evaluation of a small cochain on a `U`-small simplex. -/
 def smallCochainComplexOfFamilyEval (n : ℕ) (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
@@ -220,6 +236,28 @@ lemma smallCochainComplexOfFamily_ext {n : ℕ} {c d : (smallCochainComplexOfFam
     c = d :=
   funext h
 
+/-- A degree of the complex of small cochains is the module of families of values on the
+`U`-small simplices. -/
+def smallCochainComplexOfFamilyXIso (n : ℕ) :
+    (smallCochainComplexOfFamily L U).X n ≅ smallCochainsAt L U ⦋n⦌ :=
+  Iso.refl _
+
+/-- A family of values on the small simplices, read as a small cochain, takes those values. -/
+@[simp↓]
+lemma smallCochainComplexOfFamilyXIso_inv_eval (n : ℕ) (c : smallCochainsAt L U ⦋n⦌)
+    (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
+    smallCochainComplexOfFamilyEval L U n σ ((smallCochainComplexOfFamilyXIso L U n).inv c) =
+      c σ :=
+  (rfl)
+
+/-- The family of values of a small cochain consists of its evaluations on the small
+simplices. -/
+@[simp↓]
+lemma smallCochainComplexOfFamilyXIso_hom_apply (n : ℕ)
+    (c : (smallCochainComplexOfFamily L U).X n) (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
+    (smallCochainComplexOfFamilyXIso L U n).hom c σ = smallCochainComplexOfFamilyEval L U n σ c :=
+  (rfl)
+
 /-- The restriction of a cochain takes its values on the small simplices. -/
 @[simp]
 lemma smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily (n : ℕ)
@@ -231,13 +269,16 @@ lemma smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily (n : ℕ)
 /-- Restriction to the small cochains is surjective in every degree. -/
 theorem cochainComplexToSmallOfFamily_f_surjective (n : ℕ) :
     Function.Surjective ((cochainComplexToSmallOfFamily L U).f n) := by
-  classical
-  refine fun c ↦ ⟨(cochainComplexXIso L n).inv fun σ ↦
-    if h : σ ∈ (X.smallSingularSubcomplex U).obj _ then
-      smallCochainComplexOfFamilyEval L U n ⟨σ, h⟩ c
-    else 0, smallCochainComplexOfFamily_ext L U fun σ ↦ ?_⟩
-  rw [smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily, cochainComplexXIso_inv_eval]
-  exact dite_eq_left_of_eq_true (eq_true σ.property)
+  have : Epi
+      (((AlgebraicTopology.alternatingCofaceMapComplex _).map (cochainsToSmall L U)).f n) := by
+    simp only [AlgebraicTopology.alternatingCofaceMapComplex_map,
+      AlgebraicTopology.AlternatingCofaceMapComplex.map, CochainComplex.ofHom]
+    have : Epi (cochainsToSmallApp L U ⦋n⦌ ≫ eqToHom (smallCochains_obj L U ⦋n⦌).symm) :=
+      inferInstance
+    rwa [← cochainsToSmall_app] at this
+  rw [← ModuleCat.epi_iff_surjective, cochainComplexToSmallOfFamily_def, HomologicalComplex.comp_f,
+    HomologicalComplex.comp_f]
+  infer_instance
 
 /-- The differential of the small cochains is the alternating sum of the values on the faces,
 transported back to the initial vertex, as for all cochains
@@ -272,8 +313,6 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
           ⟨(TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U i)))).app _ τ, hτ⟩
           s =
         cochainComplexEval _ n τ (c i) := by
-  have hind (S : Set X) : Topology.IsInducing (TopCat.ofHom (ContinuousMap.subtypeVal S)) :=
-    Topology.IsInducing.subtypeVal
   have hinj (S : Set X) : Function.Injective
       ((TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S))).app
         (Opposite.op ⦋n⦌)) := by
@@ -285,13 +324,12 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
       ∃ i, ∃ τ : (TopCat.toSSet.obj (TopCat.of ↥(U i))) _⦋n⦌,
       (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U i)))).app _ τ = σ.val :=
     (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U σ.val).1 σ.property
-  have hr (S : Set X) : Set.range (TopCat.ofHom (ContinuousMap.subtypeVal S)) = S :=
-    Subtype.range_coe
   have hmem (k : ι) (x : (TopCat.toSSet.obj (TopCat.of ↥(U k))) _⦋n⦌) : Set.range
       (X.toSSetObjEquiv _ ((TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal (U k)))).app
-        _ x)) ⊆ U k := by
-    have := ((hind (U k)).mem_range_toSSet_map_app_iff _ _).1 ⟨x, rfl⟩
-    rwa [hr] at this
+        _ x)) ⊆ U k :=
+    (TopCat.mem_range_toSSet_subtypeVal_iff (U k) _ _).1 (by
+      rw [Subfunctor.range_obj]
+      exact ⟨x, rfl⟩)
   -- The values of the family on two simplices with the same image in `X` agree.
   have key (k k' : ι) (x : (TopCat.toSSet.obj (TopCat.of ↥(U k))) _⦋n⦌)
       (y : (TopCat.toSSet.obj (TopCat.of ↥(U k'))) _⦋n⦌)
@@ -300,9 +338,10 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
       eqToHom (congrArg (fun ρ ↦ L.obj (initialVertex ρ)) hxy)
           (cochainComplexEval _ n x (c k)) =
         cochainComplexEval _ n y (c k') := by
-    obtain ⟨ρ, hρ⟩ := ((hind (U k ∩ U k')).mem_range_toSSet_map_app_iff _ _).2 (by
-      rw [hr]
-      exact Set.subset_inter (hmem k x) (hxy ▸ hmem k' y))
+    have hρ := (TopCat.mem_range_toSSet_subtypeVal_iff (U k ∩ U k') _ _).2
+      (Set.subset_inter (hmem k x) (hxy ▸ hmem k' y))
+    rw [Subfunctor.range_obj] at hρ
+    obtain ⟨ρ, hρ⟩ := hρ
     obtain rfl : (TopCat.toSSet.map (TopCat.ofHom
         (ContinuousMap.inclusion Set.inter_subset_left))).app _ ρ = x := hinj _ hρ
     obtain rfl : (TopCat.toSSet.map (TopCat.ofHom
@@ -314,9 +353,11 @@ theorem exists_smallCochainComplexOfFamilyEval_eq {n : ℕ}
     exact (subsetCochainComplexPullback_eval L _ n (c k) ρ).symm.trans
       ((congrArg _ (hc k k')).trans (subsetCochainComplexPullback_eval L _ n (c k') ρ))
   choose i τ hτ using hex
-  exact ⟨fun σ ↦ eqToHom (congrArg (fun ρ ↦ L.obj (initialVertex ρ)) (hτ σ))
-    (cochainComplexEval _ n (τ σ) (c (i σ))),
-    fun j τ' hτ' ↦ key _ j _ τ' (hτ ⟨_, hτ'⟩)⟩
+  refine ⟨(smallCochainComplexOfFamilyXIso L U n).inv fun σ ↦
+    eqToHom (congrArg (fun ρ ↦ L.obj (initialVertex ρ)) (hτ σ))
+      (cochainComplexEval _ n (τ σ) (c (i σ))), fun j τ' hτ' ↦ ?_⟩
+  rw [smallCochainComplexOfFamilyXIso_inv_eval]
+  exact key _ j _ τ' (hτ ⟨_, hτ'⟩)
 
 end Definitions
 
@@ -354,6 +395,31 @@ private lemma smallPathChainι_f_comp_eq_zero_iff {n : ℕ}
     rw [smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily, map_zero] at this
     exact (cochainComplexPullback_eval _ L n _ τ).trans (this.trans (map_zero _).symm)
 
+/-- Every map out of the small path-class chains of `X` extends to all path-class chains. -/
+private lemma exists_smallPathChainι_f_comp_eq {n : ℕ}
+    (ψ : (smallPathChainComplex.{u, v, w} (R := R) U).X n ⟶ L) :
+    ∃ φ : (pathChainComplex.{u, v, w} (R := R) (𝟭 (FundamentalGroupoid X))).X n ⟶ L,
+      (smallPathChainι.{u, v, w} (R := R) U).f n ≫ φ = ψ := by
+  obtain ⟨s, hs⟩ := exists_smallCochainComplexOfFamilyEval_eq L U
+    (fun i ↦ subspacePathChainHomCochain (U i) L ((subspaceSmallPathChainMap U i).f n ≫ ψ))
+    fun i j ↦ subsetCochainComplexPullback_pathChainHomCochain_eq L ψ
+  obtain ⟨c, rfl⟩ := cochainComplexToSmallOfFamily_f_surjective L U n s
+  let e := pathChainLinearYonedaObjIso.{u, v, w} (R := R) (𝟭 (FundamentalGroupoid X)) L
+  refine ⟨e.inv.f n c, sub_eq_zero.1 (smallPathChainComplex_X_hom_eq_zero_of_subspace fun i ↦ ?_)⟩
+  rw [Preadditive.comp_sub, sub_eq_zero]
+  refine (ConcreteCategory.bijective_of_isIso
+    ((pathChainLinearYonedaObjIso.{u, v, w} (R := R) _ L).hom.f n)).1 ?_
+  refine (pathChainLinearYonedaObjIso_hom_f_apply _ L n _).trans ?_
+  refine (pathChainHomCochain_smallPathChainι_subspaceSmallPathChainMap L i _).trans ?_
+  refine Eq.trans ?_ (pathChainLinearYonedaObjIso_hom_f_apply _ L n _).symm
+  refine cochainComplex_ext _ fun τ ↦ ?_
+  refine (cochainComplexPullback_eval _ L n _ τ).trans ?_
+  refine (congrArg (cochainComplexEval L n _)
+    (pathChainHomCochain_pathChainLinearYonedaObjIso_inv_f_apply (𝟭 _) L n c)).trans ?_
+  have hτ := (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U _).2 ⟨i, τ, rfl⟩
+  exact (smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily L U n c
+    ⟨_, hτ⟩).symm.trans (hs i τ hτ)
+
 /-- **The small-cochain theorem with local coefficients**, for a family of open sets covering `X`:
 restricting the cochains of `X` with values in `L` to the cochains on `U`-small simplices is a
 quasi-isomorphism. -/
@@ -373,25 +439,17 @@ theorem quasiIso_cochainComplexToSmallOfFamily (hU : ∀ i, IsOpen (U i))
       (pathChainLinearYonedaObjIso_hom_f_apply _ L n φ)
   have hq (n : ℕ) (φ) : q.f n φ = (smallPathChainι.{u, v, w} (R := R) U).f n ≫ φ :=
     ChainComplex.linearYonedaFunctor_map_f_hom_apply ℤ L _ n φ
-  have hker (n : ℕ) (φ) : p.f n φ = 0 ↔ q.f n φ = 0 := by
-    constructor
-    · intro h
-      exact (hq n φ).trans
-        ((smallPathChainι_f_comp_eq_zero_iff L U φ).2 ((hp n φ).symm.trans h))
-    · intro h
-      exact (hp n φ).trans
-        ((smallPathChainι_f_comp_eq_zero_iff L U φ).1 ((hq n φ).symm.trans h))
+  have hker (n : ℕ) (φ) : p.f n φ = 0 ↔ q.f n φ = 0 :=
+    (Eq.congr_left (hp n φ)).trans ((smallPathChainι_f_comp_eq_zero_iff L U φ).symm.trans
+      (Eq.congr_left (hq n φ)).symm)
   have hpsurj (n : ℕ) : Function.Surjective (p.f n) := by
     intro c
     obtain ⟨c, rfl⟩ := cochainComplexToSmallOfFamily_f_surjective L U n c
     refine ⟨e.inv.f n c, ?_⟩
     rw [hp, pathChainHomCochain_pathChainLinearYonedaObjIso_inv_f_apply]
-  have hext (n : ℕ) (f f' : (smallPathChainComplex.{u, v, w} (R := R) U).X n ⟶ L)
-      (h : ∀ i,
-        (subspaceSmallPathChainMap U i).f n ≫ f = (subspaceSmallPathChainMap U i).f n ≫ f') :
-      f = f' :=
-    sub_eq_zero.1 (smallPathChainComplex_X_hom_eq_zero_of_subspace fun i ↦ by
-      rw [Preadditive.comp_sub, h, sub_self])
+  -- Maps out of the small path-class chains extend to all of them, so `q` is surjective.
+  have hqsurj (n : ℕ) : Function.Surjective (q.f n) := fun ψ ↦
+    (exists_smallPathChainι_f_comp_eq L U ψ).imp fun φ hφ ↦ (hq n φ).trans hφ
   have : Epi p := HomologicalComplex.epi_of_epi_f _ fun n ↦
     (ModuleCat.epi_iff_surjective _).2 (hpsurj n)
   let g := Abelian.epiDesc p q (by
@@ -404,24 +462,8 @@ theorem quasiIso_cochainComplexToSmallOfFamily (hU : ∀ i, IsOpen (U i))
     · refine (injective_iff_map_eq_zero (g.f n).hom).2 fun c hc ↦ ?_
       obtain ⟨φ, rfl⟩ := hpsurj n c
       exact (hker n φ).2 ((hg n φ).symm.trans hc)
-    · obtain ⟨s, hs⟩ := exists_smallCochainComplexOfFamilyEval_eq L U
-        (fun i ↦ subspacePathChainHomCochain (U i) L ((subspaceSmallPathChainMap U i).f n ≫ ψ))
-        fun i j ↦ subsetCochainComplexPullback_pathChainHomCochain_eq L ψ
-      obtain ⟨c, rfl⟩ := cochainComplexToSmallOfFamily_f_surjective L U n s
-      refine ⟨p.f n (e.inv.f n c), (hg n _).trans ((hq n _).trans ?_)⟩
-      refine hext n _ _ fun i ↦ ?_
-      refine (ConcreteCategory.bijective_of_isIso
-        ((pathChainLinearYonedaObjIso.{u, v, w} (R := R) _ L).hom.f n)).1 ?_
-      refine (pathChainLinearYonedaObjIso_hom_f_apply _ L n _).trans ?_
-      refine (pathChainHomCochain_smallPathChainι_subspaceSmallPathChainMap L i _).trans ?_
-      refine Eq.trans ?_ (pathChainLinearYonedaObjIso_hom_f_apply _ L n _).symm
-      refine cochainComplex_ext _ fun τ ↦ ?_
-      refine (cochainComplexPullback_eval _ L n _ τ).trans ?_
-      refine (congrArg (cochainComplexEval L n _)
-        (pathChainHomCochain_pathChainLinearYonedaObjIso_inv_f_apply (𝟭 _) L n c)).trans ?_
-      have hτ := (TopCat.mem_smallSingularSubcomplex_iff_exists_mem_range X U _).2 ⟨i, τ, rfl⟩
-      exact (smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily L U n c
-        ⟨_, hτ⟩).symm.trans (hs i τ hτ)
+    · obtain ⟨φ, rfl⟩ := hqsurj n ψ
+      exact ⟨p.f n φ, hg n φ⟩
   have : IsIso g := HomologicalComplex.Hom.isIso_of_components g
   have hq' : QuasiIso q := by
     have := quasiIso_smallPathChainι.{u, v, w} (R := R) U hU hcov
