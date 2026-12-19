@@ -47,6 +47,8 @@ Tau Ceti's `SSet.alexanderWhitneyKoszulBraidingHomotopy` and its naturality lemm
 
 * [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
   Amer. J. Math. 75 (1953).
+* [S. Eilenberg and S. Mac Lane, *On the groups `H(Π, n)`, I*][EilenbergMacLane1953Groups],
+  Ann. of Math. 58 (1953).
 * [S. Eilenberg and S. Mac Lane, *Acyclic models*][EilenbergMacLane1953Acyclic],
   Amer. J. Math. 75 (1953).
 -/

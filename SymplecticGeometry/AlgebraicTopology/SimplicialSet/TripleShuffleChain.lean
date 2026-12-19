@@ -349,14 +349,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] [Mo
 
 open stdSimplex
 
-/-- The top simplex of the model `Δ[r]`. -/
-private abbrev topSimplex (r : ℕ) : (Δ[r] : SSet.{w}) _⦋r⦌ := yonedaEquiv (𝟙 _)
-
 /-- The shuffle map of `K` and `Δ[r]` applied to a chain `c` of `K` of degree `m` and the top
 simplex of `Δ[r]`. -/
 private def shuffleTop {K : SSet.{w}} {R T A : C} {m : ℕ} (c : A ⟶ (K.chainComplex R).X m)
     (r n : ℕ) (h : m + r = n) : A ⊗ T ⟶ ((K ⊗ Δ[r]).chainComplex (R ⊗ T)).X n :=
-  (c ⊗ₘ (Δ[r] : SSet.{w}).ιChainComplex (topSimplex r)) ≫
+  (c ⊗ₘ (Δ[r] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _))) ≫
     ιTensorObj (K.chainComplex R) ((Δ[r] : SSet.{w}).chainComplex T) m r n h ≫
       (shuffle K Δ[r] R T).f n
 
