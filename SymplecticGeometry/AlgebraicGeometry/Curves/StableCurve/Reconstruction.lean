@@ -6,16 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
+import TauCeti.Geometry.Manifold.Instances.OnePoint.BiholomorphismGroup
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
 # Reconstruction of a tree of spheres from its cross ratios
 
 The cross ratios of a tree of spheres `C : TreeCurve L` determine it up to isomorphism, when it is
-stable. This file starts that reconstruction by reading off the tree from the cross ratios that
-take one of the three values `0`, `1`, `∞`.
+stable (`TreeCurve.nonempty_iso_iff_crossRatios_eq`). This file reads off the tree from the
+cross ratios that take one of the three values `0`, `1`, `∞`, and the positions of the special
+points on each component from the others.
 
 Let `q : Fin 4 ↪ L` be a quadruple of distinct labels, and `v` a component onto which the marks
 of `q 0`, `q 1`, `q 2` project to pairwise distinct points; the median of the components of these
@@ -68,15 +73,24 @@ bijection between the vertices of acyclic Serre graphs that preserves betweennes
 isomorphism of the graphs (`TauCeti.SerreGraph.Iso.ofIsBetween`); here this gives
 `TreeCurve.serreGraphIso`, which therefore preserves the darts crossed between two components.
 
+Finally, on each component `v` the element of `PSL(2, ℂ)` that carries the projections of three
+labels that see `v` to their projections onto the corresponding component of `C'` carries the
+projection of every mark to the corresponding projection, since a Möbius map preserves cross ratios
+and the cross ratios with the three labels agree
+(`TreeCurve.exists_diffeomorph_pointToward_componentEquiv`). Every special point of `v` is such a
+projection, so these Möbius maps, over the bijection of components and the map of darts of
+`TreeCurve.serreGraphIso`, form an isomorphism of the trees
+(`TauCeti.NodalGluing.Iso.ofBranchEquiv`) that fixes every label.
+
 The proof of `TreeCurve.exists_ne_crosses` adapts that of Tau Ceti's
 `TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree` to the set of components beyond a
 branch: a farthest component of the set has one branch
 (`TauCeti.SerreGraph.IsTree.exists_crosses_and_degree_eq_one`), so stability puts two marks on it.
 
-These are the first steps of the reconstruction in McDuff–Salamon, Appendix D. Their cross ratio
-is normalized differently: their `w_{ijkl}` is `OnePoint.crossRatio z_i z_k z_j z_l`, so a
-statement there about the values `0`, `1`, `∞` translates into one here by exchanging the second
-and third of the four points.
+This is the reconstruction in McDuff–Salamon, Appendix D. Their cross ratio is normalized
+differently: their `w_{ijkl}` is `OnePoint.crossRatio z_i z_k z_j z_l`, so a statement there about
+the values `0`, `1`, `∞` translates into one here by exchanging the second and third of the four
+points.
 
 ## Main definitions
 
@@ -124,6 +138,10 @@ and third of the four points.
 * `SymplecticGeometry.StableCurve.TreeCurve.serreGraphIso_equivV`,
   `crosses_serreGraphIso_iff`: the isomorphism of Serre graphs extends the bijection of components
   and preserves the darts crossed between two components.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_diffeomorph_pointToward_componentEquiv`: a
+  Möbius map on each component matches the projections of the marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.nonempty_iso_iff_crossRatios_eq`: two stable trees
+  are isomorphic exactly when they have the same cross ratios.
 
 ## References
 
@@ -678,6 +696,66 @@ theorem crosses_serreGraphIso_iff {a b : C.V} {e : (serreGraph C.data).E} :
       ((serreGraphIso hC hC' h).equivE e) ↔ (serreGraph C.data).Crosses a b e := by
   rw [← serreGraphIso_equivV]
   exact (serreGraphIso hC hC' h).crosses_equivV_iff
+
+open scoped Manifold ContDiff
+
+/-- **The Möbius map between corresponding components.** For stable trees `C` and `C'` with the
+same cross ratios, each component `v` of `C` has a biholomorphism onto the corresponding component
+of `C'` that sends the projection onto `v` of the mark of every label `i` to the projection of the
+mark of `i` onto the image of `v`: the Möbius map that matches the projections of three labels
+that see `v` matches all the others, since the cross ratios with these three labels agree. -/
+theorem exists_diffeomorph_pointToward_componentEquiv (v : C.V) :
+    ∃ g : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ,
+      ∀ i, g (C.pointToward v i) = C'.pointToward (componentEquiv hC hC' h v) i := by
+  obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
+  have hq' := injective_pointToward_componentEquiv_iff (hC := hC) (hC' := hC') (h := h) |>.2 hq
+  obtain ⟨g, hg, -⟩ := OnePoint.existsUnique_psl_smul_eq_of_injective hq hq'
+  have hk (k : Fin 3) :
+      g • C.pointToward v (q k) = C'.pointToward (componentEquiv hC hC' h v) (q k) :=
+    congrFun hg k
+  refine ⟨OnePoint.pslContinuousMulEquivDiffeomorph (by simp) g, fun i ↦ ?_⟩
+  rw [OnePoint.pslContinuousMulEquivDiffeomorph_apply_apply]
+  refine (OnePoint.crossRatio_bijective ⟨hq'.ne (show (0 : Fin 3) ≠ 1 by decide),
+    hq'.ne (show (0 : Fin 3) ≠ 2 by decide), hq'.ne (show (1 : Fin 3) ≠ 2 by decide)⟩).injective ?_
+  have hg' := OnePoint.crossRatio_psl_smul g (C.pointToward v (q 0)) (C.pointToward v (q 1))
+    (C.pointToward v (q 2)) (C.pointToward v i)
+  rw [hk, hk, hk] at hg'
+  rw [hg', ← crossRatioWith_eq_crossRatio hq, crossRatioWith_eq_of_crossRatios_eq h,
+    crossRatioWith_eq_crossRatio hq']
+
+/-- **Stable trees with the same cross ratios are isomorphic.** Two stable trees of spheres with
+the same labels are isomorphic exactly when they have the same cross ratios. An isomorphism has
+the same cross ratios on both sides (`crossRatios_eq_of_iso`). Conversely, the bijection of
+components `componentEquiv` and the isomorphism of Serre graphs `serreGraphIso`, with the Möbius
+maps of `exists_diffeomorph_pointToward_componentEquiv` on the components, form an isomorphism:
+every special point of a component is a projection of a mark (`exists_pointToward_eq`), and the
+Möbius maps match these projections. -/
+theorem nonempty_iso_iff_crossRatios_eq (hC : C.IsStable) (hC' : C'.IsStable) :
+    Nonempty (C.Iso C') ↔ C.crossRatios = C'.crossRatios := by
+  refine ⟨fun ⟨e⟩ ↦ crossRatios_eq_of_iso e, fun h ↦ ?_⟩
+  choose g hg using exists_diffeomorph_pointToward_componentEquiv (hC := hC) (hC' := hC') (h := h)
+  have hrev (p : C.Flag × Bool) : (serreGraphIso hC hC' h).equivE (p.1, !p.2) =
+      (((serreGraphIso hC hC' h).equivE p).1, !((serreGraphIso hC hC' h).equivE p).2) :=
+    ((serreGraphIso hC hC' h).map_rev p).trans (serreGraph_rev _)
+  refine ⟨TreeCurve.Iso.mk' (NodalGluing.Iso.ofBranchEquiv (componentEquiv hC hC' h) g
+    (serreGraphIso hC hC' h).equivE hrev fun p ↦ ?_) fun l ↦ ?_⟩
+  · -- The flag point of `p` is the projection of a mark beyond `p`, and so is its image.
+    obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC p
+    have hsrc : (serreGraph C'.data).src ((serreGraphIso hC hC' h).equivE p) =
+        componentEquiv hC hC' h ((serreGraph C.data).src p) := by
+      have := (serreGraphIso hC hC' h).map_src p
+      rwa [serreGraphIso_equivV] at this
+    have hi' := (crosses_serreGraphIso_iff (hC := hC) (hC' := hC') (h := h)).2 hi
+    rw [componentEquiv_fst_marking_point] at hi'
+    rw [Diffeomorph.sigmaCongr_apply]
+    -- The first components agree since the source of a branch is the component of its flag point
+    -- (`serreGraph_src`, which holds by definition).
+    exact Sigma.ext hsrc.symm <| heq_of_eq <|
+      (congrArg (g _) (pointToward_eq_flagPoint rfl hi).symm).trans
+        ((hg _ i).trans (pointToward_eq_flagPoint hsrc hi'))
+  · refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
+      Sigma.ext (componentEquiv_fst_marking_point l) (heq_of_eq ?_)
+    rw [← pointToward_fst, hg, componentEquiv_fst_marking_point, pointToward_fst]
 
 end SameCrossRatios
 

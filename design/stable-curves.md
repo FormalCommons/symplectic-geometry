@@ -290,7 +290,8 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   marks of a stable tree, up to isomorphism, are determined by which cross
   ratios take the values $0$, $1$, $\infty$, and the positions of the
   special points on each component by the other values
-  (`OnePoint.crossRatio_eq_crossRatio_iff` on each component).
+  (on each component, by `OnePoint.existsUnique_psl_smul_eq_of_injective` and
+  `OnePoint.crossRatio_psl_smul`).
 
 ### `Compactness.lean`
 

@@ -26,10 +26,18 @@ This is the converse of the restriction of an isomorphism to the components,
 `TauCeti.NodalGluing.Iso.componentDiffeomorph`: the isomorphism built here acts on the components
 by `σ` (`Iso.vertexEquiv_ofMatching`) and on the flag pairs by `φ` (`Iso.edgeEquiv_ofMatching`).
 
+The flag pairs may also be matched branch by branch: a bijection `ψ : Flag × Bool ≃ Flag' × Bool`
+that commutes with exchanging the two branches of a node, such as the map of darts of an
+isomorphism of Serre graphs, with `Diffeomorph.sigmaCongr σ e` carrying the flag point of each
+branch `p` to that of `ψ p`, gives the isomorphism `Iso.ofBranchEquiv`, whose map of branches is
+`ψ` (`Iso.branchEquiv_ofBranchEquiv`).
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.Iso.ofMatching`: the isomorphism of nodal curves from a matching of
   components and of flag pairs.
+* `TauCeti.NodalGluing.Iso.ofBranchEquiv`: the isomorphism of nodal curves from a matching of
+  components and of branches.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`: the arrow with unordered auxiliary marks from a
   matching of components, of flag pairs and of marks.
 
@@ -163,6 +171,56 @@ theorem vertexEquiv_ofMatching [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSp
   Equiv.ext fun i ↦ by
     obtain ⟨x⟩ := ConnectedSpace.toNonempty (α := X i)
     rw [← fst_apply (ofMatching σ e φ h) ⟨i, x⟩, ofMatching_apply]
+
+section OfBranchEquiv
+
+variable {σ : ι ≃ ι'} {e : ∀ i, X i ≃ₘ^n⟮I, I⟯ X' (σ i)} {ψ : Flag × Bool ≃ Flag' × Bool}
+
+/-- **An isomorphism of nodal curves from a matching of components and branches.** For an
+equivalence of components `σ : ι ≃ ι'`, diffeomorphisms `e i : X i ≃ₘ^n⟮I, I⟯ X' (σ i)`, and a
+bijection of branches `ψ` that commutes with exchanging the two branches of a node, such that
+`Diffeomorph.sigmaCongr σ e` carries the flag point of each branch `p` to the flag point of `ψ p`,
+the diffeomorphism `Diffeomorph.sigmaCongr σ e` is an isomorphism of the nodal curves. -/
+def ofBranchEquiv (σ : ι ≃ ι') (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ X' (σ i)) (ψ : Flag × Bool ≃ Flag' × Bool)
+    (hψ : ∀ p, ψ (p.1, !p.2) = ((ψ p).1, !(ψ p).2))
+    (h : ∀ p, Diffeomorph.sigmaCongr σ e (flagPoint d p) = flagPoint d' (ψ p)) :
+    Iso I n d d' where
+  toDiffeomorph := Diffeomorph.sigmaCongr σ e
+  flagRel_apply_iff' x y := by
+    refine ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩
+    · obtain ⟨q, hx, hy⟩ := flagRel_iff_exists_flagPoint.mp hxy
+      obtain ⟨p, rfl⟩ := ψ.surjective q
+      rw [← h] at hx
+      obtain rfl := EquivLike.injective _ hx
+      refine flagRel_iff_exists_flagPoint.mpr ⟨p, rfl, EquivLike.injective
+        (Diffeomorph.sigmaCongr σ e) ?_⟩
+      rw [hy, h, hψ]
+    · obtain ⟨p, rfl, rfl⟩ := flagRel_iff_exists_flagPoint.mp hxy
+      rw [h, h, hψ, flagRel_flagPoint_iff]
+
+variable (hψ : ∀ p, ψ (p.1, !p.2) = ((ψ p).1, !(ψ p).2))
+  (h : ∀ p, Diffeomorph.sigmaCongr σ e (flagPoint d p) = flagPoint d' (ψ p))
+
+/-- The isomorphism from a matching of components and branches sends the point `x` of the
+component `i` to the point `e i x` of the component `σ i`. -/
+@[simp]
+theorem ofBranchEquiv_apply (x : Σ i, X i) : ofBranchEquiv σ e ψ hψ h x = ⟨σ x.1, e x.1 x.2⟩ :=
+  Diffeomorph.sigmaCongr_apply σ e x
+
+/-- The underlying diffeomorphism of the isomorphism from a matching of components and branches
+is `Diffeomorph.sigmaCongr σ e`. -/
+@[simp]
+theorem toDiffeomorph_ofBranchEquiv :
+    (ofBranchEquiv σ e ψ hψ h).toDiffeomorph = Diffeomorph.sigmaCongr σ e :=
+  (rfl)
+
+/-- The isomorphism from a matching of components and branches acts on the branches by `ψ`. -/
+@[simp]
+theorem branchEquiv_ofBranchEquiv : (ofBranchEquiv σ e ψ hψ h).branchEquiv = ψ :=
+  Equiv.ext fun p ↦ ((ofBranchEquiv σ e ψ hψ h).branchEquiv_apply_eq_iff _ _).mpr <| by
+    rw [← h, ← toDiffeomorph_ofBranchEquiv hψ h, coe_toDiffeomorph]
+
+end OfBranchEquiv
 
 end Iso
 
