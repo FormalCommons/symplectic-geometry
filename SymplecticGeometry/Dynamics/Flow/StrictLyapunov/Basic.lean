@@ -24,8 +24,11 @@ about such functions, which need neither a compact space nor a metric; the break
 compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`.
 
 * A function that strictly decreases along the orbit of each point that `φ` moves,
-  `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both hypotheses
+  `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both hypotheses,
+  each orbit by the hypothesis for that orbit
   (`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`).
+  Antitonicity and strict decrease along an orbit hold from each of its points
+  (`Flow.antitone_apply_flow_of_antitone`, `Flow.strictAnti_apply_flow_of_strictAnti`).
 * Along an orbit from `a` to `b`, that is through a point `y` of `Wᵘ(a) ∩ Wˢ(b)`, a function
   antitone along the orbit of `y` and continuous at `a` and `b` takes values in `[g b, g a]`
   (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`).
@@ -81,13 +84,16 @@ variable {α : Type*} [TopologicalSpace α] {φ : Flow ℝ α} {g : α → ℝ}
 section Strict
 
 /-- **A function strictly decreasing off the rest points never increases along the orbits.** If
-`g` strictly decreases along the orbit of every point that `φ` moves, then `g` is antitone along
-every orbit. This is Tau Ceti's `Flow.antitone_apply_of_lt` for this form of the hypothesis. -/
-theorem antitone_apply_of_strictAnti
-    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (y : α) :
-    Antitone fun t ↦ g (φ t y) :=
-  antitone_apply_of_lt (fun x t ht hne ↦ by
-    simpa only [map_zero_apply] using hstrict x ⟨t, hne⟩ ht) y
+`g` strictly decreases along the orbit of `y` whenever `φ` moves `y`, then `g` is antitone along
+the orbit of `y`: off a rest point by the hypothesis, and at a rest point because `g` is constant
+along its orbit. -/
+theorem antitone_apply_of_strictAnti {y : α}
+    (hstrict : (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) :
+    Antitone fun t ↦ g (φ t y) := by
+  by_cases hmove : ∃ t, φ t y ≠ y
+  · exact (hstrict hmove).antitone
+  · push Not at hmove
+    exact fun s t _ ↦ by simp only [hmove, le_refl]
 
 /-- **A function strictly decreasing off the rest points is constant only along rest points.** If
 `g` strictly decreases along the orbit of `y` whenever `φ` moves `y`, and `g` is constant along
@@ -97,6 +103,18 @@ theorem apply_eq_self_of_forall_apply_eq_of_strictAnti {y : α}
     (hy : ∀ t, g (φ t y) = g y) (t : ℝ) : φ t y = y := by
   by_contra hne
   exact zero_ne_one ((hstrict ⟨t, hne⟩).injective (by simp only [hy]))
+
+/-- **Antitonicity along an orbit holds from any of its points.** If `g` is antitone along the
+orbit of `y`, it is antitone along the orbit of `φ s y`. -/
+theorem antitone_apply_flow_of_antitone {y : α} (hanti : Antitone fun t ↦ g (φ t y)) (s : ℝ) :
+    Antitone fun t ↦ g (φ t (φ s y)) := fun a b hab ↦ by
+  simpa only [← map_add] using hanti (add_le_add_left hab s)
+
+/-- **Strict decrease along an orbit holds from any of its points.** If `g` strictly decreases
+along the orbit of `y`, it strictly decreases along the orbit of `φ s y`. -/
+theorem strictAnti_apply_flow_of_strictAnti {y : α} (hanti : StrictAnti fun t ↦ g (φ t y))
+    (s : ℝ) : StrictAnti fun t ↦ g (φ t (φ s y)) := fun a b hab ↦ by
+  simpa only [← map_add] using hanti (add_lt_add_left hab s)
 
 end Strict
 
@@ -235,7 +253,7 @@ theorem exists_tendsto_flow_of_mem_unstableSet_inter_stableSet {ι : Type*} {l :
   obtain ⟨σ, hσ⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hg.comp (φ.continuous continuous_id continuous_const)) hg.continuousAt hg.continuousAt hy
     ⟨hc.1, hc.2⟩
-  exact ⟨σ, hσ, tendsto_flow_of_tendsto_flow hg (antitone_apply_of_strictAnti hstrict)
+  exact ⟨σ, hσ, tendsto_flow_of_tendsto_flow hg (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
     (hstrict y hmove) hσ hw hτ⟩
 
 end Flow

@@ -170,7 +170,7 @@ theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {
 /-- The value of `f` decreases along the orbits of the negative gradient flow. -/
 theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x : M) :
     Antitone fun t ↦ f (negGradientFlow g hf t x) :=
-  Flow.antitone_apply_of_strictAnti (fun _ ↦ strictAnti_negGradientFlow g hf) x
+  Flow.antitone_apply_of_strictAnti (strictAnti_negGradientFlow g hf)
 
 /-- **An orbit along which `f` is constant is a rest point** of the negative gradient flow, since
 `f` decreases strictly along the orbit of every point that the flow moves. -/
