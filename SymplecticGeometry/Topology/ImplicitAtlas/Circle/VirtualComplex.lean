@@ -93,7 +93,10 @@ The constructions follow those of Tau Ceti's file
 `partialVirtualComplexArrow_self` and
 `partialVirtualComplexArrow_comp_partialVirtualComplexArrow`) and `partialVirtualDiagram` are
 adapted here, with circle pairs and the equivariant chains `circleChains.diagonalAction` in place
-of topological pairs and `TopPair.diagonalChainAction`. Those of `partialVirtualChainDiagram`,
+of topological pairs and `TopPair.diagonalChainAction`; so is that of Tau Ceti's
+`TauCeti.ImplicitAtlas.isZero_invariantChainsFunctor_obj_of_surjective`, the vanishing of the
+invariant chains of a pair whose subspace is everything, as
+`circleChains.isZero_invariantFunctor_obj_of_surjective`. Those of `partialVirtualChainDiagram`,
 `virtualComplex` and `virtualComplexTopι` are adapted from Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree `d + m_B + 1` in
 place of `d + m_B`; `virtualComplexTopι` is the instance of the generic inclusion of a vertex
@@ -161,6 +164,16 @@ instance isStrictlyLE_invariantFunctor_obj (P : SingleObj G ⥤ CirclePair.{u}) 
     rw [diagonalAction_obj]
     infer_instance
   infer_instance
+
+/-- The complex of invariant equivariant chains vanishes on an action of `G` on a circle pair whose
+subspace is everything, since the cone of the Borel projection does
+(`circleChains.isZero_bifunctor_obj_of_surjective`). -/
+lemma isZero_invariantFunctor_obj_of_surjective {P : SingleObj G ⥤ CirclePair.{u}}
+    (hP : Function.Surjective (CirclePair.forget.obj (P.obj (SingleObj.star G))).map) :
+    IsZero ((invariantFunctor C L).obj P) := by
+  rw [invariantFunctor_obj]
+  exact (IsZero.iff_id_eq_zero _).2 <| limit.hom_ext fun j ↦ IsZero.eq_of_tgt
+    (isZero_bifunctor_obj_of_surjective (L.obj j) hP) _ _
 
 end circleChains
 
@@ -499,17 +512,9 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' :
     𝒮.deformationCirclePairRestriction hK hL I hJB h ≫
         𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB =
       𝒮.deformationCirclePairArrow hL hII' hI'J' hJ'J hJB ≫
-        𝒮.deformationCirclePairRestriction hK hL I' (hJ'J.trans hJB) h :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (CirclePair.forget.map_comp _ _).trans <|
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairRestriction_app hK hL I hJB h Y)
-        (𝒮.forget_map_deformationCirclePairArrow_app hK hII' hI'J' hJ'J hJB Y)).trans <|
-      (NatTrans.congr_app (Core.deformationPairRestriction_comp_deformationPairArrow
-        (𝒜 := 𝒜.toCore) hII' hI'J' hJ'J hJB h) Y).trans <|
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairArrow_app hL hII' hI'J' hJ'J hJB Y)
-        (𝒮.forget_map_deformationCirclePairRestriction_app hK hL I' (hJ'J.trans hJB) h
-          Y)).symm.trans
-      (CirclePair.forget.map_comp _ _).symm
+        𝒮.deformationCirclePairRestriction hK hL I' (hJ'J.trans hJB) h := by
+  ext Y p
+  simp
 
 @[simp]
 theorem deformationCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :

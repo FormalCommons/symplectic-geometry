@@ -17,7 +17,9 @@ with the components, nodes and gluing data of `C`, the mark `some l` at the mark
 the new mark `none` at `z` on `v`. Its marks are Tau Ceti's marks extended by the library's
 `TauCeti.NodalGluing.Marking.optionElim`. The new mark adds `z` to the special points of `v` and
 changes no other special points, so the tree stays stable
-(`SymplecticGeometry.StableCurve.TreeCurve.IsStable.markAt`).
+(`SymplecticGeometry.StableCurve.TreeCurve.IsStable.markAt`). The projections of the old marks
+onto the components do not change, so neither do their cross ratios; the projection of the new
+mark onto `v` is `z`, and onto another component `w` it is the flag point on `w` toward `v`.
 
 ## Main definitions
 
@@ -30,6 +32,12 @@ changes no other special points, so the tree stays stable
   with the new mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.markAt`: a new mark at a point that is not
   special keeps a tree of spheres stable.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_some`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_none_self`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_none_of_ne`: the projections of the
+  marks of the tree with the new mark onto its components.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_markAt_some`: the new mark keeps the cross
+  ratios of the old marks.
 
 ## References
 
@@ -105,6 +113,52 @@ theorem IsStable.markAt [Fintype L] (hC : C.IsStable) : (C.markAt v z hz).IsStab
     exact (hC v).trans_le le_self_add
   · rw [specialPoints_markAt_of_ne C v z hz hw]
     exact hC w
+
+/-! ### Projections and cross ratios -/
+
+section PointToward
+
+/-- The tree with the new mark has the flag points toward components of `C`, since it has the
+gluing data of `C`. -/
+@[simp]
+theorem flagPointToward_markAt (u w : C.V) :
+    (C.markAt v z hz).flagPointToward u w = C.flagPointToward u w :=
+  -- The two unfolded sides agree because `C.markAt v z hz` has the gluing data of `C`.
+  (flagPointToward_def (C.markAt v z hz) u w).trans (flagPointToward_def C u w).symm
+
+/-- **The new mark keeps the projections of the old marks.** The projection of the mark `some l`
+onto a component of the tree with the new mark is the projection of the mark `l` of `C`. -/
+@[simp]
+theorem pointToward_markAt_some (w : C.V) (l : L) :
+    (C.markAt v z hz).pointToward w (some l) = C.pointToward w l := by
+  have h := C.marking_point_markAt_some v z hz l
+  by_cases hl : (C.marking.point l).1 = w
+  · rw [pointToward_of_fst_eq (by rw [h]; exact hl), pointToward_of_fst_eq hl, h]
+  · rw [pointToward_of_fst_ne (by rw [h]; exact hl), pointToward_of_fst_ne hl, h,
+      flagPointToward_markAt]
+
+/-- The projection of the new mark onto the component `v` that carries it is its position `z`. -/
+@[simp]
+theorem pointToward_markAt_none_self : (C.markAt v z hz).pointToward v none = z := by
+  have h := C.marking_point_markAt_none v z hz
+  rw [pointToward_of_fst_eq (by rw [h]), h]
+
+/-- The projection of the new mark onto a component `w ≠ v` is the flag point on `w` toward
+the component `v` that carries it. -/
+theorem pointToward_markAt_none_of_ne {w : C.V} (hw : w ≠ v) :
+    (C.markAt v z hz).pointToward w none = C.flagPointToward w v := by
+  have h := C.marking_point_markAt_none v z hz
+  rw [pointToward_of_fst_ne (by rw [h]; exact hw.symm), h, flagPointToward_markAt]
+
+/-- **The new mark keeps the cross ratios of the old marks.** The cross ratio of a quadruple of
+old marks `some ∘ q` in the tree with the new mark is the cross ratio of `q` in `C`. -/
+@[simp]
+theorem crossRatios_markAt_some (q : Fin 4 ↪ L) :
+    (C.markAt v z hz).crossRatios (q.trans Function.Embedding.some) = C.crossRatios q :=
+  C.crossRatios_eq_of_pointToward_eq (C' := C.markAt v z hz) id fun w k ↦
+    pointToward_markAt_some C v z hz w (q k)
+
+end PointToward
 
 end TreeCurve
 

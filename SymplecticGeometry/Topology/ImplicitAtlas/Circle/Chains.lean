@@ -90,6 +90,8 @@ $f : (Y, Y') \to (Z, Z')$ that is injective with $Y' = f^{-1}(Z')$, the maps tha
 the relative chains of $E$ and $B$ are monomorphisms in each degree
 (`TopPair.mono_singularChainComplexFunctor_obj_map_f`), hence so is the map of cones
 (`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
+For a circle pair whose subspace is all of $Y$, the Borel pairs are of the same kind, so their
+relative chains and the cone vanish (`circleChains.isZero_bifunctor_obj_of_surjective`).
 
 The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transfer`) is the third
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
@@ -155,6 +157,15 @@ map of pairs that the goal writes as an ascribed pair: `simp only [← circleCha
 `(circleChains.bifunctor _).map ((𝟙 _, f) : _ ⟶ _)` unchanged. It rewrites one written with
 `×ₘ`. So statements, and the terms they produce, write maps of pairs with `×ₘ`.
 
+`circleBorel.totalSpace` and `circleBorel.baseSpace` are definitions and not abbreviations of
+`TopCat.of _`. When the type of a point is the carrier of an abbreviation, `simp` first reduces it,
+while a lemma's left side keeps it, so `simp` never uses a lemma that applies a morphism to such a
+point. Both definitions are exposed so that points of `totalSpace P` stay pairs, with `x.1` and
+`x.2`, and points of `baseSpace P` stay orbits. A pair is still typed as a product and not as a
+point of `totalSpace P`. So lemmas whose right side is a point of `totalSpace P` written as a pair,
+such as `circleBorel.totalSpaceMap_apply`, are not `@[simp]`; the lemmas for its coordinates are,
+and `ext` splits an equation of points of `totalSpace P` into these coordinates.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -192,8 +203,18 @@ variable (P : CirclePair.{u})
 
 /-- The space $E(Y) = Y \times ES^1$ of a circle pair with ambient space $Y$. `Circle` acts on it
 diagonally. -/
-abbrev totalSpace : TopCat.{u} :=
+@[expose] def totalSpace : TopCat.{u} :=
   TopCat.of ((forget.obj P).fst × ULift.{u} circleUniversalSpace)
+
+lemma totalSpace_def :
+    totalSpace P = TopCat.of ((forget.obj P).fst × ULift.{u} circleUniversalSpace) :=
+  (rfl)
+
+instance : MulAction Circle (totalSpace P) :=
+  inferInstanceAs (MulAction Circle ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
+
+instance : ContinuousSMul Circle (totalSpace P) :=
+  inferInstanceAs (ContinuousSMul Circle ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
 
 /-- The subspace $E(Y') = Y' \times ES^1$ of `totalSpace P`, for the subspace $Y'$ of `P`. -/
 def totalSubset : Set (totalSpace P) := Prod.fst ⁻¹' Set.range (forget.obj P).map
@@ -202,9 +223,20 @@ lemma mem_totalSubset_iff {P : CirclePair.{u}} (x : totalSpace P) :
     x ∈ totalSubset P ↔ x.1 ∈ Set.range (forget.obj P).map :=
   Iff.rfl
 
+@[simp]
 lemma smul_fst (g : Circle) (x : totalSpace P) :
     (g • x).1 = TopPair.Hom.fst (act P g) x.1 :=
   smul_def P g x.1
+
+@[simp]
+lemma smul_snd (g : Circle) (x : totalSpace P) : (g • x).2 = g • x.2 :=
+  (rfl)
+
+variable {P} in
+/-- Two points of $E(Y)$ are equal when their coordinates are. -/
+@[ext]
+lemma totalSpace.ext {x y : totalSpace P} (h₁ : x.1 = y.1) (h₂ : x.2 = y.2) : x = y :=
+  Prod.ext h₁ h₂
 
 lemma mapsTo_smul_totalSubset (g : Circle) :
     Set.MapsTo (g • ·) (totalSubset P) (totalSubset P) :=
@@ -213,8 +245,12 @@ lemma mapsTo_smul_totalSubset (g : Circle) :
     exact mapsTo_act_range P g hx
 
 /-- The orbit space $B(Y) = E(Y)/S^1$, the Borel construction of the ambient space of `P`. -/
-abbrev baseSpace : TopCat.{u} :=
+@[expose] def baseSpace : TopCat.{u} :=
   TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P))
+
+lemma baseSpace_def :
+    baseSpace P = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
+  (rfl)
 
 /-- The quotient map $\pi : E(Y) \to B(Y)$. -/
 def quotientMap : totalSpace P ⟶ baseSpace P :=
@@ -224,23 +260,16 @@ lemma quotientMap_apply (x : totalSpace P) :
     quotientMap P x = (Quotient.mk _ x : MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
 
-/- This lemma, `quotientMap_mem_baseSubset_iff`, `baseSpaceMap_quotientMap_apply`,
-`baseSpaceProdHomeomorph_quotientMap` and `baseSpaceProdHomeomorph_symm_quotientMap` write their
-left sides out with `no_index` on the types and the point, so that `simp` uses them; see the note
-before `TopCat.prodFiberRetraction_apply_self` in `Topology/Category/TopCat/Monoidal.lean`. Here
-the source type `α` needs `no_index` too, since `totalSpace P` and `baseSpace P` are abbreviations
-of `TopCat.of _`. -/
 @[simp]
 lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
-    DFunLike.coe (F := no_index C(↑(totalSpace P), ↑(baseSpace P))) (α := no_index ↑(totalSpace P))
-      (ConcreteCategory.hom (quotientMap P)) (no_index (g • x)) = quotientMap P x := by
+    quotientMap P (g • x) = quotientMap P x := by
   rw [quotientMap_apply, quotientMap_apply, MulAction.orbitRel.Quotient.quotient_smul_eq]
 
 /-- Two points of $E(Y)$ have the same image in $B(Y)$ exactly when they lie in one orbit. -/
 lemma quotientMap_eq_quotientMap_iff {x y : totalSpace P} :
     quotientMap P x = quotientMap P y ↔ ∃ g : Circle, g • y = x := by
-  rw [quotientMap_apply, quotientMap_apply, eq_comm]
-  exact TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq
+  rw [quotientMap_apply, quotientMap_apply]
+  exact eq_comm.trans TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq
 
 lemma coe_quotientMap : ⇑(quotientMap P) = Quotient.mk _ := funext (quotientMap_apply P)
 
@@ -265,8 +294,7 @@ lemma preimage_quotientMap_baseSubset : quotientMap P ⁻¹' baseSubset P = tota
 
 @[simp]
 lemma quotientMap_mem_baseSubset_iff {x : totalSpace P} :
-    @Membership.mem (no_index ↑(baseSpace P)) (no_index (Set ↑(baseSpace P))) _ (baseSubset P)
-      (no_index (quotientMap P x)) ↔ x ∈ totalSubset P :=
+    quotientMap P x ∈ baseSubset P ↔ x ∈ totalSubset P :=
   Set.ext_iff.1 (preimage_quotientMap_baseSubset P) x
 
 variable {P} {Q R : CirclePair.{u}}
@@ -276,15 +304,25 @@ factor and the identity on $ES^1$. -/
 def totalSpaceMap (f : P ⟶ Q) : totalSpace P ⟶ totalSpace Q :=
   TopCat.ofHom ((TopPair.Hom.fst (forget.map f)).hom.prodMap (ContinuousMap.id _))
 
-@[simp]
+/- Not `@[simp]`, nor `totalSpaceProdHomeomorph_apply` and its inverse's: see the implementation
+notes. The `simp` lemmas are `totalSpaceMap_fst` and `totalSpaceMap_snd`. -/
 lemma totalSpaceMap_apply (f : P ⟶ Q) (x : totalSpace P) :
     totalSpaceMap f x = (TopPair.Hom.fst (forget.map f) x.1, x.2) :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceMap_fst (f : P ⟶ Q) (x : totalSpace P) :
+    (totalSpaceMap f x).1 = TopPair.Hom.fst (forget.map f) x.1 :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceMap_snd (f : P ⟶ Q) (x : totalSpace P) : (totalSpaceMap f x).2 = x.2 :=
   (rfl)
 
 lemma totalSpaceMap_smul (f : P ⟶ Q) (g : Circle) (x : totalSpace P) :
     totalSpaceMap f (g • x) = g • totalSpaceMap f x :=
   Prod.ext (by
-    rw [totalSpaceMap_apply, totalSpaceMap_apply, smul_fst, smul_fst]
+    rw [smul_fst, totalSpaceMap_apply, totalSpaceMap_apply, smul_fst]
     exact forget_map_act_apply f g x.1) rfl
 
 lemma mapsTo_totalSpaceMap (f : P ⟶ Q) :
@@ -307,26 +345,41 @@ lemma continuous_totalSpaceMulActionHom (f : P ⟶ Q) : Continuous (totalSpaceMu
   rw [coe_totalSpaceMulActionHom]
   exact (totalSpaceMap f).hom.continuous
 
+/-- The map of orbit spaces induced by a morphism of circle pairs `f`, as a continuous map between
+the orbit spaces as types, with their quotient topologies: the map underlying `baseSpaceMap f`.
+The fibres `circleBorel.fiber P` of the quotient map, and the bundles built from them, are indexed
+by these types, and Tau Ceti's maps of bundles over a continuous map of bases take this form. -/
+def orbitSpaceMap (f : P ⟶ Q) :
+    C(MulAction.orbitRel.Quotient Circle (totalSpace P),
+      MulAction.orbitRel.Quotient Circle (totalSpace Q)) :=
+  ⟨(totalSpaceMulActionHom f).orbitRelQuotientMap,
+    (totalSpaceMulActionHom f).continuous_orbitRelQuotientMap (totalSpaceMap f).hom.continuous⟩
+
+lemma orbitSpaceMap_apply (f : P ⟶ Q) (y : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    orbitSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
+  (rfl)
+
+/-- The continuous map of orbit spaces sends the orbit of `x` to the orbit of its image under
+the equivariant map `totalSpaceMulActionHom f`. -/
+@[simp]
+lemma orbitSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
+    orbitSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) :=
+  (orbitSpaceMap_apply f _).trans (MulActionHom.orbitRelQuotientMap_mk _ x)
+
 /-- The map $B(Y) \to B(Z)$ induced on orbit spaces by a morphism of circle pairs `f`. -/
 def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
-  TopCat.ofHom ⟨(totalSpaceMulActionHom f).orbitRelQuotientMap,
-    (totalSpaceMulActionHom f).continuous_orbitRelQuotientMap (totalSpaceMap f).hom.continuous⟩
+  TopCat.ofHom (orbitSpaceMap f)
+
+lemma coe_orbitSpaceMap (f : P ⟶ Q) : ⇑(orbitSpaceMap f) = baseSpaceMap f :=
+  (rfl)
 
 lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
     baseSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
   (rfl)
 
-/-- The map of orbit spaces sends the orbit of `x` to the orbit of its image under the
-equivariant map `totalSpaceMulActionHom f`. -/
-lemma baseSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
-    baseSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) := by
-  rw [baseSpaceMap_apply, MulActionHom.orbitRelQuotientMap_mk]
-
 @[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :
-    DFunLike.coe (F := no_index C(↑(baseSpace P), ↑(baseSpace Q))) (α := no_index ↑(baseSpace P))
-      (ConcreteCategory.hom (baseSpaceMap f)) (no_index (quotientMap P x)) =
-      quotientMap Q (totalSpaceMap f x) := by
+    baseSpaceMap f (quotientMap P x) = quotientMap Q (totalSpaceMap f x) := by
   rw [baseSpaceMap_apply, quotientMap_apply, quotientMap_apply,
     MulActionHom.orbitRelQuotientMap_mk, coe_totalSpaceMulActionHom]
 
@@ -344,9 +397,10 @@ lemma mapsTo_baseSpaceMap (f : P ⟶ Q) :
 variable (P) in
 @[simp]
 lemma totalSpaceMap_id : totalSpaceMap (𝟙 P) = 𝟙 (totalSpace P) :=
-  ConcreteCategory.hom_ext _ _ fun x ↦ by
-    rw [totalSpaceMap_apply, CategoryTheory.Functor.map_id, TopPair.Hom.fst_id, TopCat.id_app,
-      TopCat.id_app]
+  ConcreteCategory.hom_ext _ _ fun x ↦ totalSpace.ext
+    (by rw [totalSpaceMap_fst, CategoryTheory.Functor.map_id, TopPair.Hom.fst_id, TopCat.id_app,
+      TopCat.id_app])
+    (by rw [totalSpaceMap_snd, TopCat.id_app])
 
 @[simp]
 lemma totalSpaceMap_comp (f : P ⟶ Q) (f' : Q ⟶ R) :
@@ -372,14 +426,19 @@ variable (P) in
 lemma baseSpaceMap_id : baseSpaceMap (𝟙 P) = 𝟙 (baseSpace P) :=
   ConcreteCategory.hom_ext _ _ fun y ↦ by
     rw [baseSpaceMap_apply, totalSpaceMulActionHom_id, MulActionHom.orbitRelQuotientMap_id,
-      TopCat.id_app, id_eq]
+      TopCat.id_app]
+    -- `id_eq` does not rewrite here: `y` is typed as a point of `baseSpace P`, not of the orbit
+    -- space that `id` is taken on.
+    exact id_eq y
 
 @[simp]
 lemma baseSpaceMap_comp (f : P ⟶ Q) (f' : Q ⟶ R) :
     baseSpaceMap (f ≫ f') = baseSpaceMap f ≫ baseSpaceMap f' :=
   ConcreteCategory.hom_ext _ _ fun y ↦ by
     rw [baseSpaceMap_apply, totalSpaceMulActionHom_comp, MulActionHom.orbitRelQuotientMap_comp,
-      TopCat.comp_app, baseSpaceMap_apply, baseSpaceMap_apply, Function.comp_apply]
+      TopCat.comp_app, baseSpaceMap_apply, baseSpaceMap_apply]
+    -- As in `baseSpaceMap_id`, `Function.comp_apply` does not rewrite here.
+    exact Function.comp_apply
 
 end circleBorel
 
@@ -553,6 +612,24 @@ lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.m
   exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
     (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
 
+variable (P) in
+/-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its
+total Borel pair is all of $E(Y)$. -/
+lemma forget_obj_total_obj_map_surjective (hP : Function.Surjective (forget.obj P).map) :
+    Function.Surjective (forget.obj (total.obj P)).map := by
+  rw [← Set.range_eq_univ, forget_obj_total, TopPair.range_ofSubset_map, Set.eq_univ_iff_forall]
+  exact fun x ↦ (mem_totalSubset_iff x).2 (hP x.1)
+
+variable (P) in
+/-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $B(Y')$ of its
+base Borel pair is all of $B(Y)$. -/
+lemma base_obj_map_surjective (hP : Function.Surjective (forget.obj P).map) :
+    Function.Surjective (base.obj P).map := by
+  rw [← Set.range_eq_univ, base_obj, TopPair.range_ofSubset_map, Set.eq_univ_iff_forall]
+  intro y
+  obtain ⟨x, rfl⟩ := quotientMap_surjective P y
+  exact Set.mem_image_of_mem _ ((mem_totalSubset_iff x).2 (hP x.1))
+
 end circleBorel
 
 /-! ### Products with a pair with trivial action -/
@@ -578,15 +655,43 @@ def totalSpaceProdHomeomorph : totalSpace (prodObj P Q) ≃ₜ totalSpace P × Q
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 
-@[simp]
 lemma totalSpaceProdHomeomorph_apply (y : (forget.obj P).fst) (z : Q.fst)
     (e : ULift.{u} circleUniversalSpace) :
     totalSpaceProdHomeomorph P Q ((y, z), e) = ((y, e), z) :=
   (rfl)
 
 @[simp]
+lemma totalSpaceProdHomeomorph_fst_fst (x : totalSpace (prodObj P Q)) :
+    (totalSpaceProdHomeomorph P Q x).1.1 = x.1.1 :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_fst_snd (x : totalSpace (prodObj P Q)) :
+    (totalSpaceProdHomeomorph P Q x).1.2 = x.2 :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_snd (x : totalSpace (prodObj P Q)) :
+    (totalSpaceProdHomeomorph P Q x).2 = x.1.2 :=
+  (rfl)
+
 lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (x, z) = ((x.1, z), x.2) :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_symm_fst_fst (x : totalSpace P × Q.fst) :
+    ((totalSpaceProdHomeomorph P Q).symm x).1.1 = x.1.1 :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_symm_fst_snd (x : totalSpace P × Q.fst) :
+    ((totalSpaceProdHomeomorph P Q).symm x).1.2 = x.2 :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_symm_snd (x : totalSpace P × Q.fst) :
+    ((totalSpaceProdHomeomorph P Q).symm x).2 = x.1.2 :=
   (rfl)
 
 /-- On $E(Y \times Z)$, `g : Circle` acts by `((y, z), e) ↦ ((g • y, z), g • e)`. -/
@@ -602,8 +707,8 @@ lemma totalSpaceProdHomeomorph_smul (g : Circle) (x : totalSpace (prodObj P Q)) 
     totalSpaceProdHomeomorph P Q (g • x) =
       (g • (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) := by
   obtain ⟨⟨y, z⟩, e⟩ := x
-  rw [smul_prodObj_mk, totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply]
-  exact Prod.ext (Prod.ext (smul_fst P g (y, e)).symm rfl) rfl
+  exact (congrArg (totalSpaceProdHomeomorph P Q) (smul_prodObj_mk P Q g y z e)).trans <|
+    Prod.ext (Prod.ext (smul_fst P g (y, e)).symm rfl) rfl
 
 lemma totalSpaceProdHomeomorph_symm_smul (g : Circle) (x : totalSpace P × Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (g • x.1, x.2) =
@@ -640,20 +745,13 @@ noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseS
 
 @[simp]
 lemma baseSpaceProdHomeomorph_quotientMap (x : totalSpace (prodObj P Q)) :
-    DFunLike.coe (F := no_index (baseSpace (prodObj P Q) ≃ₜ baseSpace P × Q.fst))
-      (α := no_index ↑(baseSpace (prodObj P Q))) (baseSpaceProdHomeomorph P Q)
-      (no_index (quotientMap _ x)) =
+    baseSpaceProdHomeomorph P Q (quotientMap _ x) =
       (quotientMap P (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) :=
   Topology.IsQuotientMap.orbitRelQuotientHomeomorph_mk _ _ x
 
-/- Besides the coercion, the types of `Homeomorph.symm` need `no_index` here, since they are
-carriers of `TopCat.of _` as well. -/
 @[simp]
 lemma baseSpaceProdHomeomorph_symm_quotientMap (x : totalSpace P) (z : Q.fst) :
-    DFunLike.coe (F := no_index (baseSpace P × Q.fst ≃ₜ baseSpace (prodObj P Q)))
-      (α := no_index (↑(baseSpace P) × Q.fst))
-      (Homeomorph.symm (X := no_index _) (Y := no_index _) (baseSpaceProdHomeomorph P Q))
-      (no_index (quotientMap P x, z)) =
+    (baseSpaceProdHomeomorph P Q).symm (quotientMap P x, z) =
       quotientMap _ ((totalSpaceProdHomeomorph P Q).symm (x, z)) := by
   rw [Homeomorph.symm_apply_eq, baseSpaceProdHomeomorph_quotientMap, Homeomorph.apply_symm_apply]
 
@@ -665,7 +763,7 @@ lemma mem_totalSubset_prodObj_iff (x : totalSpace (prodObj P Q)) :
         fst (totalSpace P) Q.fst ⁻¹' totalSubset P ∪
           snd (totalSpace P) Q.fst ⁻¹' Set.range Q.map := by
   obtain ⟨⟨y, z⟩, e⟩ := x
-  rw [mem_totalSubset_iff, totalSpaceProdHomeomorph_apply]
+  rw [mem_totalSubset_iff (P := prodObj P Q) ((y, z), e), totalSpaceProdHomeomorph_apply]
   -- The cartesian projections of `TopCat` are `Prod.fst` and `Prod.snd` by definition, and
   -- `totalSubset` and `TopPair.prodSubspace` are preimages under them.
   exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := (forget.obj P).prodSubspace Q))
@@ -747,7 +845,7 @@ $Y$ with the identity of $Z$. -/
 @[reassoc]
 lemma quotientMap_comp_baseSpaceProdHomeomorph :
     quotientMap (prodObj P Q) ≫
-        TopCat.ofHom (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+        TopCat.ofHom (X := baseSpace (prodObj P Q)) (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
           (baseSpaceProdHomeomorph P Q).toContinuousMap =
       TopCat.ofHom (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
           (totalSpaceProdHomeomorph P Q).toContinuousMap ≫ (quotientMap P ⊗ₘ 𝟙 Q.fst) :=
@@ -795,7 +893,8 @@ lemma totalSpaceProdHomeomorph_totalSpaceMap_prodMap (f : P ⟶ P') (f' : Q ⟶ 
       (totalSpaceMap f (totalSpaceProdHomeomorph P Q x).1,
         TopPair.Hom.fst f' (totalSpaceProdHomeomorph P Q x).2) := by
   obtain ⟨⟨y, z⟩, e⟩ := x
-  rw [totalSpaceMap_apply, totalSpaceProdHomeomorph_apply, totalSpaceMap_apply]
+  rw [totalSpaceMap_apply (prodMap f f') ((y, z), e), totalSpaceProdHomeomorph_apply,
+    totalSpaceMap_apply]
   simp only [forget_map_prodMap_fst_apply]
   -- Both sides are `((f y, e), f' z)`; `rw [totalSpaceProdHomeomorph_apply]` does not apply to the
   -- left side, whose argument is typed as a point of `((Y × Z) × ES¹)` and not of `E(Y × Z)`.
@@ -928,6 +1027,15 @@ instance isStrictlyLE_chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
   rw [chainsFunctor_obj]
   infer_instance
 
+variable {C} in
+/-- The relative chains of a pair whose subspace is everything vanish, by
+`TopPair.isZero_singularChainComplex_of_surjective_map`. -/
+lemma isZero_chainsFunctor_obj_of_surjective (N : ℤ) (M : C) {Q : TopPair.{u}}
+    (hQ : Function.Surjective Q.map) : IsZero ((chainsFunctor C N).obj (M, Q)) := by
+  rw [chainsFunctor_obj, TopPair.singularChainComplexFunctor_obj_obj]
+  exact (ComplexShape.embeddingUpIntLE N).extendFunctor C |>.map_isZero
+    (TopPair.isZero_singularChainComplex_of_surjective_map _ _ hQ)
+
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
 object and the circle pair, with chain degree $n$ read in cochain degree $1 - n$. -/
@@ -971,6 +1079,21 @@ instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
   -- the composite functors of `borelChainMap`.
   exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C 1).obj _)
     (L := (chainsFunctor C 1).obj _) _ 1 1 1
+
+variable {C} in
+/-- **The cone of the Borel projection vanishes on a pair whose subspace is everything.** If the
+embedding of the subspace of the circle pair `P` is surjective, then so are those of its Borel
+pairs `(E(Y), E(Y'))` and `(B(Y), B(Y'))`, whose relative chains therefore vanish
+(`TopPair.isZero_singularChainComplex_of_surjective_map`), and with them the cone of `π_*`. -/
+lemma isZero_bifunctor_obj_of_surjective (M : C) {P : CirclePair.{u}}
+    (hP : Function.Surjective (forget.obj P).map) : IsZero ((bifunctor C).obj (M, P)) := by
+  rw [bifunctor_obj]
+  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun n ↦ ?_)
+  exact ((CochainComplex.mappingCone.isZero_X_iff _ n).2
+    ⟨(HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective 1 M
+        (circleBorel.forget_obj_total_obj_map_surjective P hP)),
+      (HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective 1 M
+        (circleBorel.base_obj_map_surjective P hP))⟩).eq_of_src _ _
 
 end circleChains
 
@@ -1139,8 +1262,9 @@ private lemma mem_range_total_of_mem_range
   -- The pairs of `total` are `TopPair.ofSubset (totalSubset _)` by definition (`forget_obj_total`),
   -- which `rw` cannot use here, since `x` and the map of pairs are typed by them.
   have hQ := Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset Q)) _ |>.1 hx
-  rw [total_map_fst_apply, mem_totalSubset_iff] at hQ
-  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset P)) x).2 (hA _ hQ)
+  rw [total_map_fst_apply] at hQ
+  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset P)) x).2
+    (hA _ ((mem_totalSubset_iff (P := Q) _).1 hQ))
 
 private lemma mem_range_base_of_mem_range
     (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
@@ -1318,7 +1442,7 @@ variable (P : CirclePair.{u})
 
 /-- The projection $E(Y) \to ES^1$ to the second factor is equivariant. -/
 lemma smul_snd_down (g : Circle) (x : totalSpace P) : (g • x).2.down = g • x.2.down := by
-  rw [Prod.smul_snd, ULift.smul_down]
+  rw [smul_snd, ULift.smul_down]
 
 /-- The atlas of the quotient map $E(Y) \to B(Y)$ whose charts are read off the vertex labels of
 the second factor: the chart of index `i` lies over the points of $B(Y)$ whose $ES^1$ coordinate

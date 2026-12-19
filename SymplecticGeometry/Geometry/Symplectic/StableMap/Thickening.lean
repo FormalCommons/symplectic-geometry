@@ -39,8 +39,9 @@ into the perturbation forms of the chart.
 
 For a finite set `A` of data and a family `Jfam` of almost complex structures on `M` over `P`,
 `SymplecticGeometry.StableMap.ThickenedMap Jfam β A` is an `A`-thickened map of class `β`
-([Pardon2016], Definition 9.2.3): a parameter `p`, a map `u` from a marked nodal curve, and for
-each datum `α` a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
+([Pardon2016], Definition 9.2.3): a parameter `p`, a smooth map `u` from a marked nodal curve
+(a `SymplecticGeometry.StableMap.SmoothNodalMap`, as for stable maps), and for each datum `α`
+a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
 isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation. The
 perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
@@ -288,11 +289,13 @@ variable {P : Type}
 /-- **A thickened map** for a finite set `A` of thickening data ([Pardon2016], Definition 9.2.3),
 for a family `Jfam` of almost complex structures on `M` over `P`, in the class `β`:
 
-* a parameter `p`, and a nodal curve with `n` ordered marks and no auxiliary marks, presented by
-  finitely many Hausdorff compact connected Riemann surfaces glued into a connected curve of
-  arithmetic genus `g`;
-* a map `u` from its normalization to `M`, smooth on each component, taking the same value at the
-  two points of each flag pair, of class `β`;
+* a smooth map `u` of class `β` from a prestable domain of genus `g` with `n` ordered marks
+  (`SymplecticGeometry.StableMap.SmoothNodalMap`, which it extends): a nodal curve with `n`
+  ordered marks and no auxiliary marks, presented by finitely many Hausdorff compact connected
+  Riemann surfaces glued into a connected curve of arithmetic genus `g`, and a map from its
+  normalization to `M`, smooth on each component, taking the same value at the two points of
+  each flag pair;
+* a parameter `p`;
 * for each datum `α ∈ A`: a vector `e α` of its obstruction space; transversality of `u` to its
   divisor; a marking `marking α` with `n + r α` labels whose first `n` points are the marks of the
   curve and whose last `r α` points are exactly the points that `u` sends into the divisor, so
@@ -308,30 +311,9 @@ perturbations are already antilinear; here they are projected to their antilinea
 datum does not depend on the almost complex structure. Pardon does not ask explicitly that the
 curve be connected; here it is, as for `SymplecticGeometry.StableMap`. -/
 structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
-    (A : Finset (Datum I M g n)) where
+    (A : Finset (Datum I M g n)) extends SmoothNodalMap I M g n β where
   /-- The parameter of the thickened map. -/
   p : P
-  /-- The marked nodal curve. -/
-  curve : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty
-  /-- The map, on the normalization of the curve. -/
-  u : (Σ i, curve.X i) → M
-  [fintypeIndex : Fintype curve.ι]
-  [decidableEqIndex : DecidableEq curve.ι]
-  [fintypeFlag : Fintype curve.Flag]
-  [decidableEqFlag : DecidableEq curve.Flag]
-  [t2Space (i : curve.ι) : T2Space (curve.X i)]
-  [isManifold (i : curve.ι) : IsManifold 𝓘(ℂ) ∞ (curve.X i)]
-  [compactSpace (i : curve.ι) : CompactSpace (curve.X i)]
-  [connectedSpace (i : curve.ι) : ConnectedSpace (curve.X i)]
-  [connectedSpace_gluedCurve : ConnectedSpace (GluedCurve curve.data)]
-  /-- The map is smooth on every component. -/
-  contMDiff (i : curve.ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun z : curve.X i ↦ u ⟨i, z⟩
-  /-- The map takes the same value at the two points of every flag pair. -/
-  apply_fstPoint (f : curve.Flag) : u (fstPoint curve.data f) = u (sndPoint curve.data f)
-  /-- The curve has arithmetic genus `g`. -/
-  genus_eq : (dualGraph (fun i ↦ surfaceGenus (curve.X i)) curve.marking).arithmeticGenus = g
-  /-- The class of the map is `β`. -/
-  class_eq : normalizationClass ⟨u, continuous_sigma fun i ↦ (contMDiff i).continuous⟩ = β
   /-- The vector of the obstruction space of each datum. -/
   e (α : A) : α.val.E
   /-- The map is transverse to the divisor of each datum. -/
@@ -359,19 +341,8 @@ structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : sec
 
 namespace ThickenedMap
 
-attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t2Space isManifold
-  compactSpace connectedSpace connectedSpace_gluedCurve
-
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
-
-/-- The curve of a thickened map is a prestable domain of genus `g`. -/
-theorem isPrestableDomain (x : ThickenedMap Jfam β A) : IsPrestableDomain g x.curve :=
-  .mk x.genus_eq
-
-/-- The map of a thickened map is continuous on the normalization. -/
-theorem continuous_u (x : ThickenedMap Jfam β A) : Continuous x.u :=
-  continuous_sigma fun i ↦ (x.contMDiff i).continuous
 
 /-- **A thickened map for no data is pseudoholomorphic**: for `A = ∅` the thickened equation
 says that the map is `J_p`-holomorphic on every component. -/
@@ -385,20 +356,6 @@ theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = �
   have h := x.delbar_add_sum_eq_zero ⟨i, z⟩
   rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
-
--- Exposed and reducible as `StableMap.toElements`, so that `x.toElements.obj` is `x.curve`.
-/-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
-@[expose, reducible] def toElements (x : ThickenedMap Jfam β A) :
-    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
-  Functor.elementsMk _ x.curve x.u
-
-@[simp]
-theorem toElements_obj (x : ThickenedMap Jfam β A) : x.toElements.obj = x.curve :=
-  (rfl)
-
-@[simp]
-theorem toElements_val (x : ThickenedMap Jfam β A) : x.toElements.val = x.u :=
-  (rfl)
 
 /-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
 to a point `z` of the normalization: the image of `φ α z` in the fibre over `b α`. -/
@@ -416,7 +373,8 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
 
 /-! ### Isomorphisms of thickened maps -/
 
--- Exposed and reducible as `toElements`, so that `x.toChartElements.obj` is `x.curve`.
+-- Exposed and reducible as `SmoothNodalMap.toElements`, so that `x.toChartElements.obj` is
+-- `x.curve`.
 /-- The map of a thickened map together with its points in the charts of the data, as an object
 of Tau Ceti's map groupoid with target `M × ((α : A) → α.val.chart.X)`. An arrow of this
 groupoid intertwines both the maps and the isomorphisms to the charts. -/
@@ -534,14 +492,6 @@ theorem p_eq_of_hom (f : x ⟶ y) : x.p = y.p :=
 theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
   congrArg Prod.snd (Discrete.eq_of_hom (InducedCategory.Hom.hom f).1)
 
-/-- **An arrow of thickened maps intertwines the maps**: `y.u (e w) = x.u w` for the underlying
-isomorphism `e` of curves. -/
-@[simp]
-theorem u_map_hom_apply (f : x ⟶ y) (w : Σ i, x.curve.X i) :
-    y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom w) = x.u w :=
-  AuxiliaryMarkedCurve.val_hom_apply (homToElements f) w
-
 /-- **An arrow of thickened maps intertwines the isomorphisms to the charts**: a point and its
 image under the underlying isomorphism of curves have the same point in the chart of each datum. -/
 @[simp]
@@ -568,8 +518,7 @@ def homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
       AuxiliaryMarkedCurve.mapHomMk (p := x.toChartElements) (q := y.toChartElements) f.hom
         (funext fun w ↦ by
           rw [Function.comp_apply, Prod.mk.injEq]
-          exact ⟨by simpa only [toElements_val] using AuxiliaryMarkedCurve.val_hom_apply f w,
-            funext (hf · w)⟩))
+          exact ⟨SmoothNodalMap.u_map_hom_apply f w, funext (hf · w)⟩))
 
 @[simp]
 theorem homToElements_homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
