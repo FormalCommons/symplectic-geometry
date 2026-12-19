@@ -874,8 +874,7 @@ does not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). 
 theorem IsStable.not_isContractibleTail [Fintype L] (hC : C.IsStable) (v : C.V) :
     ¬ C.marking.IsContractibleTail v := fun h ↦
   ((isStable_def C).1 hC).not_stabilizationStep
-    (stabilizationStep_dualGraph_contractTail (fun _ ↦ 0) C.marking h.flagPoint_fst_eq_iff
-      h.subsingleton_marks rfl)
+    (stabilizationStep_dualGraph_contractTail (fun _ ↦ 0) C.marking h rfl)
 
 /-- **A stable tree of spheres has no bridge to contract**: no component is a bridge carrying no
 mark. Contracting one would be a stabilization step of the dual graph, which a stable graph does
@@ -883,8 +882,7 @@ not admit (Tau Ceti's `TauCeti.DualGraph.IsStable.not_stabilizationStep`). -/
 theorem IsStable.not_isUnmarkedBridge [Fintype L] (hC : C.IsStable) (v : C.V) :
     ¬ C.marking.IsUnmarkedBridge v := fun h ↦
   ((isStable_def C).1 hC).not_stabilizationStep
-    (stabilizationStep_dualGraph_contractBridge (fun _ ↦ 0) C.marking h.flagPoint_fst_eq_iff
-      h.fst_flags_zero_ne_fst_flags_one h.point_fst_ne rfl)
+    (stabilizationStep_dualGraph_contractBridge (fun _ ↦ 0) C.marking h rfl)
 
 /-- **The stabilization takes no step on a stable tree**: for a stable tree of spheres `C`, any
 number of steps of the stabilization give `C` itself, with the identity map of glued curves. -/
