@@ -49,6 +49,16 @@ before any compatibility with the differentials. Its signs are those of the sign
 Koszul sign `(-1) ^ (q * a)`, `a` being the degree of the term of `A`; its shape, a sum over
 shuffles summand by summand, is that of Tau Ceti's simplicial shuffle map `SSet.shuffle`.
 
+The cochain is a cocycle (`TauCeti.IntervalDiagram.δ_hocolimTensorCochain`), so it is a map of
+complexes, `TauCeti.IntervalDiagram.hocolimTensor`. On the summands of `σ` and `τ`, the shuffle map
+followed by the differential of `hocolim (tensor A B)` is a flag sum of the faces of the staircase
+sum (`TauCeti.IntervalDiagram.hocolimFlagSum_d`), which the boundary formula
+`TauCeti.IntervalDiagram.flagFaceSum_staircaseSum_eq_sum_add_sum` splits into the faces of `σ` and
+those of `τ`; these are the faces that the differentials of `hocolim A` and `hocolim B`
+(`TauCeti.IntervalDiagram.hocolimι_d`) contribute, after the arrows of `A` and `B`. The internal
+differentials match through the differential of Mathlib's tensor product of complexes and the
+Koszul sign.
+
 Morphisms out of `(hocolim A).X i ⊗ (hocolim B).X j` are given summand by summand, for
 complexes in any preadditive braided monoidal closed category `D` with coproducts: tensoring
 with an object preserves direct sums, on the left since `D` is monoidal closed
@@ -72,6 +82,8 @@ through the braiding (`TauCeti.IntervalDiagram.hocolimWhiskerRightDesc`).
   `TauCeti.IntervalDiagram.hocolim_tensor_hom_ext`.
 * `TauCeti.IntervalDiagram.hocolimTensorCochain`: the shuffle map as a cochain of degree `0`,
   with its value on a summand `TauCeti.IntervalDiagram.ι_hocolimTensorCochain`.
+* `TauCeti.IntervalDiagram.hocolimTensor`: the shuffle map as a map of complexes, with its value
+  on a summand `TauCeti.IntervalDiagram.ι_hocolimTensor`.
 
 ## Main results
 
@@ -79,6 +91,8 @@ through the braiding (`TauCeti.IntervalDiagram.hocolimWhiskerRightDesc`).
   is `TauCeti.IntervalDiagram.hocolimFlagSum` of the signed staircase sum, up to the Koszul sign.
 * `TauCeti.IntervalDiagram.tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum`: restricting
   along the arrows of `A` and `B` moves that flag sum to a larger interval.
+* `TauCeti.IntervalDiagram.δ_hocolimTensorCochain`: the shuffle map commutes with the
+  differentials.
 
 ## References
 
