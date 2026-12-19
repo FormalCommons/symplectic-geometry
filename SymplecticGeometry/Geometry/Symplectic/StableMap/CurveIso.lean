@@ -9,10 +9,11 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeri
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
-# The Cauchy–Riemann operator under an isomorphism of nodal curves
+# The Cauchy–Riemann operator and its linearization under an isomorphism of nodal curves
 
 Let `e : TauCeti.NodalGluing.Iso 𝓘(ℂ) ∞ d d'` be an isomorphism of nodal curves presented by
 flag-pair data `d` on `C : ι → Type*` and `d'` on `C' : ι' → Type*`: a biholomorphism
@@ -28,7 +29,13 @@ real derivative `TauCeti.NodalGluing.Iso.realMFDeriv` of `e`.
   `Σ i, C i` as a complex manifold;
 * `SymplecticGeometry.StableMap.delbar_comp_iso`: `∂bar_J (u' ∘ e) (z) = ∂bar_J u' (e z) ∘ de_z`
   for every map `u'` from the normalization of the target curve, with no differentiability
-  hypothesis, since both sides vanish where `u'` is not differentiable.
+  hypothesis, since both sides vanish where `u'` is not differentiable;
+* `SymplecticGeometry.StableMap.linearization_comp_iso`: if perturbation terms `η` and `η'` on
+  the two normalizations are related by `e`, so that `η` at `v ∘ e` and `z` is `η'` at `v` and
+  `e z` followed by `de_z`, then along a smooth family `t ↦ (u' t, ε t)` the vertical
+  linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of `t ↦ (u' t, ε t)` at `e z`, followed
+  by `de_z`. It differentiates `delbar_comp_iso` with
+  `SymplecticGeometry.StableMap.sectionDeriv_comp`.
 
 Reading `∂bar_J` on the whole normalization lets Tau Ceti's
 `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right` apply to `e` itself, so that no
@@ -95,6 +102,32 @@ theorem delbar_comp_iso (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') (u' : (Σ j, C'
     rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu',
       cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu]
     exact (ContinuousLinearMap.zero_comp _).symm
+
+/-- **The vertical linearization under an isomorphism of nodal curves.** Let `e` be an
+isomorphism of nodal curves, and let the perturbation terms `η` and `η'` be related by `e`: for
+every map `v` out of the normalization of the target, `η` at `v ∘ e` and `z` is `η'` at `v` and
+`e z` followed by the derivative of `e` at `z`. Along a smooth family `t ↦ (u' t, ε t)`, the
+vertical linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of `t ↦ (u' t, ε t)` at `e z`,
+followed by the derivative of `e` at `z`. -/
+theorem linearization_comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
+    {η' : Perturbation C' E J}
+    (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
+      η.toFun (v ∘ e) z p = (η'.toFun v (e z) p).comp (e.realMFDeriv z))
+    {u' : ℝ → (Σ j, C' j) → M} {ε : ℝ → E} (hu : IsSmoothFamily I u') (hε : ContDiff ℝ ∞ ε)
+    (z : Σ i, C i) :
+    linearization η (fun t ↦ u' t ∘ e) ε z =
+      (linearization η' u' ε (e z)).comp (e.realMFDeriv z) := by
+  have hS : (fun t w ↦ delbar J (u' t ∘ e) w + η.toFun (u' t ∘ e) w (ε t)) =
+      fun t w ↦ (delbar J (u' t) (e w) + η'.toFun (u' t) (e w) (ε t)).comp (e.realMFDeriv w) := by
+    funext t w
+    rw [delbar_comp_iso, hη, ContinuousLinearMap.add_comp]
+  rw [linearization_def, linearization_def, hS]
+  refine sectionDeriv_comp (S := fun t w ↦ delbar J (u' t) w + η'.toFun (u' t) w (ε t))
+    ((hu.continuous _).continuousAt) ?_
+  rw [sectionInChart_add]
+  exact (differentiableAt_sectionInChart_delbar J (hu.contMDiffAt (e z).1 (0, (e z).2))).add
+    (η'.differentiableAt_sectionInChart u' ε _ hu hε)
 
 end StableMap
 
