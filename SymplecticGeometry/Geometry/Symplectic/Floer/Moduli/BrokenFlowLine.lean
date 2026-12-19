@@ -8,6 +8,7 @@ module
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex
+import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # Broken flow lines on a simplex
@@ -20,8 +21,9 @@ cube `[0, 1]ⁿ⁻¹`.
 
 The non-constant flow lines, those whose two end vertices differ, form a sub-action
 `Floer.SimplexFlowLine.nonconst n` of the action of `ℝ` by translations, and
-`Floer.SimplexFlowLineClass n` is its quotient. The end vertices and the ratios of a line do not
-change under translation, so they descend to the quotient, and a class is determined by them
+`Floer.SimplexFlowLineClass n` is its quotient. A map on non-constant lines that does not change
+under translation descends to the quotient (`Floer.SimplexFlowLineClass.lift`). The end vertices
+and the ratios of a line are such maps, and a class is determined by them
 (`Floer.SimplexFlowLineClass.ext`), as `Floer.SimplexFlowLine.exists_vadd_eq_iff` shows for the
 lines.
 
@@ -46,9 +48,9 @@ other coordinates give the ratios of the levels between them, which any values i
 ## Main definitions
 
 * `Floer.SimplexFlowLine.nonconst n`, the non-constant flow lines on the simplex;
-* `Floer.SimplexFlowLineClass n`, the non-constant flow lines up to translation, with
-  `Floer.SimplexFlowLineClass.startVertex`, `Floer.SimplexFlowLineClass.endVertex` and
-  `Floer.SimplexFlowLineClass.ratio`;
+* `Floer.SimplexFlowLineClass n`, the non-constant flow lines up to translation, with the descent
+  of invariant maps `Floer.SimplexFlowLineClass.lift`, and `Floer.SimplexFlowLineClass.startVertex`,
+  `Floer.SimplexFlowLineClass.endVertex` and `Floer.SimplexFlowLineClass.ratio`;
 * `Floer.BrokenSimplexFlowLine n`, the chains of classes that run from the top vertex `n` down
   to `0`.
 
@@ -114,52 +116,51 @@ theorem exists_mk_eq (c : SimplexFlowLineClass n) : ∃ ℓ hℓ, mk ℓ hℓ = 
 /-- Two non-constant flow lines have the same class exactly when they differ by a
 translation. -/
 theorem mk_eq_mk_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} {h₁ : ℓ₁.startVertex ≠ ℓ₁.endVertex}
-    {h₂ : ℓ₂.startVertex ≠ ℓ₂.endVertex} : mk ℓ₁ h₁ = mk ℓ₂ h₂ ↔ ∃ t : ℝ, t +ᵥ ℓ₁ = ℓ₂ := by
-  refine Quotient.eq.trans ?_
-  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨-t, ?_⟩
-    have := congrArg Subtype.val ht
-    simp only [SubAddAction.val_vadd] at this
-    rw [← this, neg_vadd_vadd]
-  · rintro ⟨t, ht⟩
-    refine ⟨-t, Subtype.ext ?_⟩
-    simp only [SubAddAction.val_vadd]
-    rw [← ht, neg_vadd_vadd]
+    {h₂ : ℓ₂.startVertex ≠ ℓ₂.endVertex} : mk ℓ₁ h₁ = mk ℓ₂ h₂ ↔ ∃ t : ℝ, t +ᵥ ℓ₁ = ℓ₂ :=
+  TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_vadd_eq.trans (by simp [Subtype.ext_iff])
+
+/-- A map `f` on the non-constant flow lines that does not change under translation of time
+descends to their classes: the class of `ℓ` goes to `f ℓ`. -/
+def lift {α : Type*} (f : ∀ ℓ : SimplexFlowLine n, ℓ.startVertex ≠ ℓ.endVertex → α)
+    (hf : ∀ (t : ℝ) (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex)
+      (h' : (t +ᵥ ℓ).startVertex ≠ (t +ᵥ ℓ).endVertex), f (t +ᵥ ℓ) h' = f ℓ h) :
+    SimplexFlowLineClass n → α :=
+  TauCeti.AddAction.orbitRelQuotientLift (fun ℓ ↦ f ℓ.val ℓ.property) fun t ℓ ↦
+    hf t ℓ.val ℓ.property _
+
+@[simp]
+theorem lift_mk {α : Type*} (f : ∀ ℓ : SimplexFlowLine n, ℓ.startVertex ≠ ℓ.endVertex → α)
+    (hf : ∀ (t : ℝ) (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex)
+      (h' : (t +ᵥ ℓ).startVertex ≠ (t +ᵥ ℓ).endVertex), f (t +ᵥ ℓ) h' = f ℓ h)
+    (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) : lift f hf (mk ℓ h) = f ℓ h :=
+  TauCeti.AddAction.orbitRelQuotientLift_mk _
 
 /-- The start vertex of a flow line class, that of any of its lines. -/
 noncomputable def startVertex : SimplexFlowLineClass n → Fin (n + 1) :=
-  Quotient.lift (fun ℓ ↦ ℓ.val.startVertex) fun ℓ₁ ℓ₂ h ↦ by
-    obtain ⟨t, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 h)
-    simp
+  lift (fun ℓ _ ↦ ℓ.startVertex) fun t ℓ _ _ ↦ SimplexFlowLine.startVertex_vadd t ℓ
 
 /-- The end vertex of a flow line class, that of any of its lines. -/
 noncomputable def endVertex : SimplexFlowLineClass n → Fin (n + 1) :=
-  Quotient.lift (fun ℓ ↦ ℓ.val.endVertex) fun ℓ₁ ℓ₂ h ↦ by
-    obtain ⟨t, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 h)
-    simp
+  lift (fun ℓ _ ↦ ℓ.endVertex) fun t ℓ _ _ ↦ SimplexFlowLine.endVertex_vadd t ℓ
 
 /-- The ratios of a flow line class, those of any of its lines. -/
 noncomputable def ratio : SimplexFlowLineClass n → Fin (n - 1) → ℝ :=
-  Quotient.lift (fun ℓ ↦ ℓ.val.ratio) fun ℓ₁ ℓ₂ h ↦ by
-    obtain ⟨t, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 h)
-    simp
+  lift (fun ℓ _ ↦ ℓ.ratio) fun t ℓ _ _ ↦ SimplexFlowLine.ratio_vadd t ℓ
 
 @[simp]
 theorem startVertex_mk (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) :
     (mk ℓ h).startVertex = ℓ.startVertex :=
-  (rfl)
+  lift_mk _ _ ℓ h
 
 @[simp]
 theorem endVertex_mk (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) :
     (mk ℓ h).endVertex = ℓ.endVertex :=
-  (rfl)
+  lift_mk _ _ ℓ h
 
 @[simp]
 theorem ratio_mk (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) :
     (mk ℓ h).ratio = ℓ.ratio :=
-  (rfl)
+  lift_mk _ _ ℓ h
 
 /-- A flow line class ends at a vertex below the one it starts from. -/
 theorem endVertex_lt_startVertex (c : SimplexFlowLineClass n) : c.endVertex < c.startVertex :=
@@ -183,17 +184,13 @@ theorem ratio_eq_zero (c : SimplexFlowLineClass n) {j : Fin (n - 1)}
   le_antisymm (not_lt.1 (mt (c.ratio_pos_iff j).1 h)) (c.ratio_nonneg j)
 
 /-- A flow line class is determined by its end vertices and its ratios. -/
+@[ext]
 theorem ext {c₁ c₂ : SimplexFlowLineClass n} (hs : c₁.startVertex = c₂.startVertex)
     (he : c₁.endVertex = c₂.endVertex) (hr : c₁.ratio = c₂.ratio) : c₁ = c₂ := by
   obtain ⟨ℓ₁, h₁, rfl⟩ := c₁.exists_mk_eq
   obtain ⟨ℓ₂, h₂, rfl⟩ := c₂.exists_mk_eq
   simp only [startVertex_mk, endVertex_mk, ratio_mk] at hs he hr
   exact mk_eq_mk_iff.2 (SimplexFlowLine.exists_vadd_eq_iff.2 ⟨hs, he, hr⟩)
-
-theorem ext_iff {c₁ c₂ : SimplexFlowLineClass n} :
-    c₁ = c₂ ↔ c₁.startVertex = c₂.startVertex ∧ c₁.endVertex = c₂.endVertex ∧
-      c₁.ratio = c₂.ratio :=
-  ⟨fun h ↦ h ▸ ⟨rfl, rfl, rfl⟩, fun ⟨hs, he, hr⟩ ↦ ext hs he hr⟩
 
 /-- For `b < a`, any ratios in `(0, 1]` at the places strictly between the coordinates that move
 from the vertex `a` to the vertex `b` are those of a flow line class from `a` to `b`. -/
@@ -203,7 +200,8 @@ theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b
     ∃ c : SimplexFlowLineClass n, c.startVertex = a ∧ c.endVertex = b ∧
       ∀ j : Fin (n - 1), n ≤ (a : ℕ) + j → (j : ℕ) + 2 + b ≤ n → c.ratio j = r j := by
   obtain ⟨ℓ, hs, he, h⟩ := SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq hab r hr
-  exact ⟨mk ℓ (by rw [hs, he]; exact hab.ne'), hs, he, h⟩
+  exact ⟨mk ℓ (by rw [hs, he]; exact hab.ne'), by simpa using hs, by simpa using he,
+    by simpa using h⟩
 
 /-! ### Chains of flow line classes -/
 
@@ -360,8 +358,7 @@ theorem IsChainFrom.eq_of_sum_ratio_eq {a : Fin (n + 1)}
       rw [ih hl₁ hl₂ fun j ↦ by simpa using h j]
 
 /-- For `x` in the cube that is `0` at the places `j` where the coordinate `j` is `0` at the
-vertex `a`, some chain from `a` has the sums of ratios `x`. Its first class ends at the highest
-vertex below `a` at which `x` vanishes, or at `0`. -/
+vertex `a`, some chain from `a` has the sums of ratios `x`. -/
 theorem exists_isChainFrom_sum_ratio_eq (a : Fin (n + 1)) (x : Fin (n - 1) → ℝ)
     (hx : ∀ j, x j ∈ Icc (0 : ℝ) 1) (hz : ∀ j : Fin (n - 1), ¬n ≤ (a : ℕ) + j → x j = 0) :
     ∃ l, IsChainFrom a l ∧ ∀ j, (l.map (·.ratio j)).sum = x j := by
@@ -369,12 +366,13 @@ theorem exists_isChainFrom_sum_ratio_eq (a : Fin (n + 1)) (x : Fin (n - 1) → �
   | ind a ih =>
   rcases eq_or_ne a 0 with rfl | ha0
   · exact ⟨[], isChainFrom_nil.2 rfl, fun j ↦ (hz j (by simp only [Fin.val_zero]; omega)).symm⟩
-  -- the vertices below `a` at which the line may break
+  -- the first class ends at the highest vertex below `a` at which `x` vanishes, or at `0`;
+  -- these are the vertices below `a` at which the line may break
   set B : Finset (Fin (n + 1)) := Finset.univ.filter fun b ↦
     b < a ∧ (b = 0 ∨ ∀ j : Fin (n - 1), (j : ℕ) + b + 1 = n → x j = 0)
   have hB : B.Nonempty := ⟨0, by simp [B, Fin.pos_iff_ne_zero.2 ha0]⟩
   set b := B.max' hB
-  have hbB : b < a ∧ (b = 0 ∨ ∀ j : Fin (n - 1), (j : ℕ) + b + 1 = n → x j = 0) := 
+  have hbB : b < a ∧ (b = 0 ∨ ∀ j : Fin (n - 1), (j : ℕ) + b + 1 = n → x j = 0) :=
     (Finset.mem_filter.1 (B.max'_mem hB)).2
   have := a.isLt
   have := Fin.lt_def.1 hbB.1
@@ -423,7 +421,6 @@ private theorem exists_isChainFrom_last_sum_ratio_eq (x : Fin (n - 1) → unitIn
 
 end SimplexFlowLineClass
 
-
 /-! ### Broken flow lines -/
 
 open SimplexFlowLineClass in
@@ -442,7 +439,7 @@ open SimplexFlowLineClass
 
 /-- The ratio at the place `j` of a level of a broken flow line is the sum of the ratios at `j`
 of all its levels if both coordinates `j` and `j + 1` move along that level, and `0` otherwise. -/
-theorem ratio_of_mem_levels (γ : BrokenSimplexFlowLine n) {c : SimplexFlowLineClass n}
+theorem ratio_eq_ite_of_mem_levels (γ : BrokenSimplexFlowLine n) {c : SimplexFlowLineClass n}
     (hc : c ∈ γ.levels) (j : Fin (n - 1)) :
     c.ratio j = if n ≤ (c.startVertex : ℕ) + j ∧ (j : ℕ) + 2 + c.endVertex ≤ n then
       (γ.levels.map (·.ratio j)).sum else 0 := by
@@ -510,7 +507,7 @@ theorem mem_levels_iff (γ : BrokenSimplexFlowLine n) (c : SimplexFlowLineClass 
   refine ⟨fun hc ↦ ⟨Or.inr fun j hj ↦ γ.sum_ratio_eq_zero_of_mem_levels hc (Or.inr hj),
     Or.inr fun j hj ↦ γ.sum_ratio_eq_zero_of_mem_levels hc (Or.inl hj),
     fun j h0 h1 ↦ by
-      rw [γ.ratio_of_mem_levels hc, ite_eq_left_iff.2 fun h ↦ absurd ⟨h0, h1⟩ h]⟩, ?_⟩
+      rw [γ.ratio_eq_ite_of_mem_levels hc, ite_eq_left_iff.2 fun h ↦ absurd ⟨h0, h1⟩ h]⟩, ?_⟩
   rintro ⟨hs, he, hr⟩
   have hlt (d : SimplexFlowLineClass n) := Fin.lt_def.1 d.endVertex_lt_startVertex
   have hcs : c.startVertex ≤ Fin.last n := Fin.le_last _
@@ -518,7 +515,7 @@ theorem mem_levels_iff (γ : BrokenSimplexFlowLine n) (c : SimplexFlowLineClass 
   -- the coordinate is positive at the places strictly inside a level
   have hpos {d} (hd : d ∈ γ.levels) (j : Fin (n - 1)) (h0 : n ≤ (d.startVertex : ℕ) + j)
       (h1 : (j : ℕ) + 2 + d.endVertex ≤ n) : 0 < (γ.levels.map (·.ratio j)).sum := by
-    have := γ.ratio_of_mem_levels hd j
+    have := γ.ratio_eq_ite_of_mem_levels hd j
     rw [ite_eq_left_iff.2 fun h ↦ absurd ⟨h0, h1⟩ h] at this
     rw [← this]
     exact (d.ratio_pos_iff j).2 ⟨h0, h1⟩
@@ -557,9 +554,9 @@ theorem mem_levels_iff (γ : BrokenSimplexFlowLine n) (c : SimplexFlowLineClass 
   convert hd
   refine ext hds'.symm hde'.symm (funext fun j ↦ ?_)
   by_cases h : n ≤ (c.startVertex : ℕ) + j ∧ (j : ℕ) + 2 + c.endVertex ≤ n
-  · rw [hr j h.1 h.2, γ.ratio_of_mem_levels hd, hds', hde', ite_eq_left_iff.2 fun h' ↦ absurd h h']
+  · rw [hr j h.1 h.2, γ.ratio_eq_ite_of_mem_levels hd, hds', hde',
+      ite_eq_left_iff.2 fun h' ↦ absurd h h']
   · rw [c.ratio_eq_zero h, d.ratio_eq_zero (by rwa [hds', hde'])]
-
 
 end BrokenSimplexFlowLine
 
@@ -579,7 +576,6 @@ noncomputable def brokenSimplexFlowLineEquivCube (n : ℕ) :
     (exists_isChainFrom_last_sum_ratio_eq _).choose_spec.2
   right_inv x := funext fun j ↦ Subtype.ext
     ((exists_isChainFrom_last_sum_ratio_eq x).choose_spec.2 j)
-
 
 @[simp]
 theorem coe_brokenSimplexFlowLineEquivCube_apply (γ : BrokenSimplexFlowLine n)
@@ -601,7 +597,6 @@ theorem mem_levels_brokenSimplexFlowLineEquivCube_symm_iff (x : Fin (n - 1) → 
         c.ratio j = x j := by
   simp only [BrokenSimplexFlowLine.mem_levels_iff, ← coe_brokenSimplexFlowLineEquivCube_apply,
     Equiv.apply_symm_apply]
-
 
 end Floer
 
