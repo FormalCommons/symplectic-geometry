@@ -47,7 +47,9 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
 * `SymplecticGeometry.cechSingularBicomplex L U`: its alternating coface map complex, a
   `HomologicalComplex₂` indexed by `ℕ × ℕ`, whose first differential is the Čech differential
   (the alternating sum of the restrictions, `cechSingularBicomplex_d_π`) and whose second is the
-  singular coboundary of each factor.
+  singular coboundary of each factor. Its columns are used through the projections
+  `cechSingularBicomplexπ` to the factors and the extensionality lemma
+  `cechSingularBicomplex_hom_ext`.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -156,8 +158,8 @@ lemma cechSingularCosimplicial_map_π {m n : SimplexCategory} (α : m ⟶ n)
 `U (a 0) ∩ ⋯ ∩ U (a p)` with values in `L`. The first (Čech) differential is the alternating sum
 of the restrictions, the second is the singular coboundary. It is the alternating coface map
 complex of `cechSingularCosimplicial`, unfolded so that its columns are the products themselves
-(`cechSingularBicomplex_eq`). -/
-@[expose] def cechSingularBicomplex :
+(`cechSingularBicomplex_eq`, `cechSingularBicomplex_X`). -/
+def cechSingularBicomplex :
     HomologicalComplex₂ (ModuleCat.{max v w} R) (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   CochainComplex.of (fun p ↦ (cechSingularCosimplicial L U).obj ⦋p⦌)
     (AlgebraicTopology.AlternatingCofaceMapComplex.objD _)
@@ -176,8 +178,22 @@ lemma cechSingularBicomplex_X (p : ℕ) :
       ∏ᶜ fun a : Fin (p + 1) → ι ↦
         restrictCochainComplex L (openCoverTupleIntersection U a) := (rfl)
 
+/-- The projection from the column of Čech degree `p` to the factor of the tuple `a`: the
+singular cochains of `openCoverTupleIntersection U a`. -/
+def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
+    (cechSingularBicomplex L U).X p ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) :=
+  Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a
+
+/-- Maps into a column of the double complex agree if they agree on every factor. -/
+@[ext]
+lemma cechSingularBicomplex_hom_ext {p : ℕ} {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
+    {f g : Z ⟶ (cechSingularBicomplex L U).X p}
+    (h : ∀ a, f ≫ cechSingularBicomplexπ L U p a = g ≫ cechSingularBicomplexπ L U p a) :
+    f = g :=
+  Pi.hom_ext _ _ h
+
 /-- The Čech differential is the alternating sum of the coface maps. -/
-lemma cechSingularBicomplex_d (p : ℕ) :
+private lemma cechSingularBicomplex_d (p : ℕ) :
     (cechSingularBicomplex L U).d p (p + 1) =
       ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) • (cechSingularCosimplicial L U).δ i :=
   CochainComplex.of_d (fun p ↦ (cechSingularCosimplicial L U).obj ⦋p⦌)
@@ -185,51 +201,31 @@ lemma cechSingularBicomplex_d (p : ℕ) :
 
 /-- On the factor of `b`, the Čech differential is the alternating sum of the restrictions from
 the factors of the tuples `b ∘ δ i` that forget one index. -/
+@[reassoc]
 lemma cechSingularBicomplex_d_π (p : ℕ) (b : Fin (p + 2) → ι) :
-    (cechSingularBicomplex L U).d p (p + 1) ≫ Pi.π _ b =
+    (cechSingularBicomplex L U).d p (p + 1) ≫ cechSingularBicomplexπ L U (p + 1) b =
       ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) •
-        (Pi.π (fun a : Fin (p + 1) → ι ↦
-            restrictCochainComplex L (openCoverTupleIntersection U a))
-            (b ∘ (SimplexCategory.δ i).toOrderHom) ≫
+        (cechSingularBicomplexπ L U p (b ∘ (SimplexCategory.δ i).toOrderHom) ≫
           subsetCochainComplexPullback L
             (openCoverTupleIntersection_subset_comp U b (SimplexCategory.δ i).toOrderHom)) := by
   rw [cechSingularBicomplex_d]
   refine (Preadditive.sum_comp _ _ _).trans (Finset.sum_congr rfl fun i _ ↦ ?_)
+  -- This unfolds `cechSingularBicomplexπ` to the `Pi.π` of `cechSingularCosimplicial_map_π`. An
+  -- equation between the two is well typed only where `cechSingularBicomplex` unfolds.
   exact (Preadditive.zsmul_comp _ _ _).trans (congrArg _ (cechSingularCosimplicial_map_π L U _ b))
 
 /-- The Čech differential on elements: the component at `b` of the differential of `x` is the
 alternating sum of the restrictions of the components of `x` at the tuples `b ∘ δ i`. -/
 lemma cechSingularBicomplex_d_f_apply (p q : ℕ) (b : Fin (p + 2) → ι)
-    (x : (∏ᶜ fun a : Fin (p + 1) → ι ↦
-      restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
-    (Pi.π _ b : (cechSingularBicomplex L U).X (p + 1) ⟶ _).f q
-        (((cechSingularBicomplex L U).d p (p + 1)).f q x) =
+    (x : ((cechSingularBicomplex L U).X p).X q) :
+    (cechSingularBicomplexπ L U (p + 1) b).f q (((cechSingularBicomplex L U).d p (p + 1)).f q x) =
       ∑ i : Fin (p + 2), (-1 : ℤ) ^ (i : ℕ) •
         (subsetCochainComplexPullback L
             (openCoverTupleIntersection_subset_comp U b (SimplexCategory.δ i).toOrderHom)).f q
-          ((Pi.π (fun a : Fin (p + 1) → ι ↦
-              restrictCochainComplex L (openCoverTupleIntersection U a))
-            (b ∘ (SimplexCategory.δ i).toOrderHom)).f q x) := by
-  -- An alternating sum of cochain maps acts degreewise on elements. It is stated for any source
-  -- `M`, since `simp` cannot rewrite the sum below, of source `(cechSingularBicomplex L U).X p`,
-  -- applied to `x`, whose type is that column only after unfolding `cechSingularBicomplex`.
-  have key {M N : CochainComplex (ModuleCat.{max v w} R) ℕ} (φ : Fin (p + 2) → (M ⟶ N))
-      (y : M.X q) :
-      (∑ i, (-1 : ℤ) ^ (i.val) • φ i).f q y = ∑ i, (-1 : ℤ) ^ (i.val) • (φ i).f q y := by
-    rw [← HomologicalComplex.eval_map, Functor.map_sum]
-    simp
-  -- The left side is `(d ≫ Pi.π _ b).f q x`, up to `HomologicalComplex.comp_f` and
-  -- `ModuleCat.comp_apply`, which do not rewrite here for the same reason.
-  refine (congrArg (fun φ ↦ φ.f q x) (cechSingularBicomplex_d_π L U p b)).trans
-    ((key _ x).trans ?_)
+          ((cechSingularBicomplexπ L U p (b ∘ (SimplexCategory.δ i).toOrderHom)).f q x) := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularBicomplex_d_π,
+    ← HomologicalComplex.eval_map, Functor.map_sum]
   simp
-
-/-- The singular differential of the column in Čech degree `p` is that of the product of the
-singular cochain complexes of the intersections. -/
-lemma cechSingularBicomplex_X_d (p q q' : ℕ) :
-    ((cechSingularBicomplex L U).X p).d q q' =
-      (∏ᶜ fun a : Fin (p + 1) → ι ↦
-        restrictCochainComplex L (openCoverTupleIntersection U a)).d q q' := (rfl)
 
 /-- The total complex of the twisted Čech–singular double complex. -/
 abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=
@@ -237,7 +233,7 @@ abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=
 
 /-- The coaugmentation of the Čech–singular construction: restriction of the cochains of `Y` to
 every member `U (a 0)` of the family, into the column of Čech degree zero. -/
-def cechSingularCoaugmentation : L.cochainComplex ⟶ (cechSingularCosimplicial L U).obj ⦋0⦌ :=
+def cechSingularCoaugmentation : L.cochainComplex ⟶ (cechSingularBicomplex L U).X 0 :=
   Pi.lift fun a ↦ cochainComplexPullback
     (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a))) L
 
@@ -245,43 +241,19 @@ def cechSingularCoaugmentation : L.cochainComplex ⟶ (cechSingularCosimplicial 
 `openCoverTupleIntersection U a = U (a 0)`. -/
 @[reassoc (attr := simp)]
 lemma cechSingularCoaugmentation_π (a : Fin 1 → ι) :
-    cechSingularCoaugmentation L U ≫ Pi.π _ a =
+    cechSingularCoaugmentation L U ≫ cechSingularBicomplexπ L U 0 a =
       cochainComplexPullback
         (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a))) L :=
   Pi.lift_comp_π _ _
 
-/-- The two cofaces agree after the coaugmentation: both restrict the cochains of `Y` to
-`U (b 0) ∩ U (b 1)`. -/
-lemma cechSingularCoaugmentation_δ (i j : Fin 2) :
-    cechSingularCoaugmentation L U ≫ (cechSingularCosimplicial L U).δ i =
-      cechSingularCoaugmentation L U ≫ (cechSingularCosimplicial L U).δ j := by
-  refine Pi.hom_ext _ _ fun b ↦ ?_
-  rw [Category.assoc, Category.assoc, CosimplicialObject.δ, CosimplicialObject.δ,
-    cechSingularCosimplicial_map_π, cechSingularCosimplicial_map_π,
-    cechSingularCoaugmentation_π_assoc, cechSingularCoaugmentation_π_assoc,
-    cochainComplexPullback_comp_subsetCochainComplexPullback,
-    cochainComplexPullback_comp_subsetCochainComplexPullback]
-
-/-- The coaugmentation followed by the Čech differential vanishes. -/
-@[simp]
+/-- The coaugmentation followed by the Čech differential vanishes: on the factor of `b`, both
+terms restrict the cochains of `Y` to `U (b 0) ∩ U (b 1)`. -/
+@[reassoc (attr := simp)]
 lemma cechSingularCoaugmentation_d :
     cechSingularCoaugmentation L U ≫ (cechSingularBicomplex L U).d 0 1 = 0 := by
-  have h : cechSingularCoaugmentation L U ≫
-      ∑ i : Fin 2, (-1 : ℤ) ^ (i : ℕ) • (cechSingularCosimplicial L U).δ i = 0 := by
-    simp [Fin.sum_univ_two, cechSingularCoaugmentation_δ L U 0 1]
-  -- `cechSingularBicomplex_d` does not rewrite here, as the source of the Čech differential is
-  -- the target of the coaugmentation only after unfolding `cechSingularBicomplex`.
-  exact (congrArg (cechSingularCoaugmentation L U ≫ ·) (cechSingularBicomplex_d L U 0)).trans h
-
-/-- The coaugmentation followed by the Čech differential and any map vanishes. -/
-@[simp]
-lemma cechSingularCoaugmentation_d_assoc {Z : CochainComplex (ModuleCat.{max v w} R) ℕ}
-    (h : (cechSingularBicomplex L U).X 1 ⟶ Z) :
-    cechSingularCoaugmentation L U ≫ (cechSingularBicomplex L U).d 0 1 ≫ h = 0 :=
-  -- Written out, since `@[reassoc]` cannot reassociate `cechSingularCoaugmentation_d`: the target
-  -- of the coaugmentation is the source of the differential only after unfolding.
-  (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ h) (cechSingularCoaugmentation_d L U)).trans zero_comp)
+  ext b
+  simp [cechSingularBicomplex_d_π, Fin.sum_univ_two,
+    cochainComplexPullback_comp_subsetCochainComplexPullback]
 
 /-- The augmentation of the total complex: the coaugmentation, placed in Čech degree zero. -/
 def cechSingularAugmentation : L.cochainComplex ⟶ cechSingularTotal L U :=
@@ -300,9 +272,6 @@ column of Čech degree zero into the total complex. -/
 lemma cechSingularAugmentation_f (n : ℕ) :
     (cechSingularAugmentation L U).f n = (cechSingularCoaugmentation L U).f n ≫
       (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) 0 n n (zero_add n) := by
-  rw [cechSingularAugmentation_eq]
-  -- Not a rewrite: the target of the coaugmentation is the column `(cechSingularBicomplex L U).X 0`
-  -- that `totalCoaugmentation_f` expects only after unfolding `cechSingularBicomplex`.
-  exact HomologicalComplex₂.totalCoaugmentation_f _ _ _ n
+  rw [cechSingularAugmentation_eq, HomologicalComplex₂.totalCoaugmentation_f]
 
 end SymplecticGeometry
