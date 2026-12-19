@@ -5,12 +5,21 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.CategoryTheory.Products.Basic
 public import SymplecticGeometry.Topology.Category.CirclePair
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Contractible
+import SymplecticGeometry.Algebra.Homology.Embedding.Extend
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
+public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.AlgebraicTopology.Singular.Relative
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 import TauCeti.Topology.Algebra.GroupAction.Quotient
 
@@ -399,6 +408,206 @@ lemma proj_app_fst_apply (x : (forget.obj (total.obj P)).fst) :
   exact projPair_fst_apply x
 
 end circleBorel
+
+namespace circleBorel
+
+open CategoryTheory CirclePair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable {P Q : CirclePair.{u}} {f : P ⟶ Q}
+
+lemma totalSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.map f))) :
+    Function.Injective (totalSpaceMap f) := fun x y h ↦ by
+  rw [totalSpaceMap_apply, totalSpaceMap_apply] at h
+  exact Prod.ext (hf (congrArg Prod.fst h)) (congrArg Prod.snd h :)
+
+/-- An injective equivariant map of pairs induces an injective map of orbit spaces. -/
+lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.map f))) :
+    Function.Injective (baseSpaceMap f) := by
+  intro x y h
+  obtain ⟨x, rfl⟩ := quotientMap_surjective P x
+  obtain ⟨y, rfl⟩ := quotientMap_surjective P y
+  rw [baseSpaceMap_quotientMap_apply, baseSpaceMap_quotientMap_apply,
+    quotientMap_eq_quotientMap_iff] at h
+  obtain ⟨g, hg⟩ := h
+  rw [← totalSpaceMap_smul] at hg
+  exact (quotientMap_eq_quotientMap_iff P).2 ⟨g, totalSpaceMap_injective hf hg⟩
+
+end circleBorel
+
+/-! ### The cone of the Borel projection -/
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair
+
+variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+
+/-- The relative singular chains, as a functor of the coefficient object and the pair, with chain
+degree $n$ read in cochain degree $1 - n$. -/
+abbrev chainsFunctor : C × TopPair.{u} ⥤ CochainComplex C ℤ :=
+  Functor.uncurry.obj (TopPair.singularChainComplexFunctor C) ⋙
+    (ComplexShape.embeddingUpIntLE 1).extendFunctor C
+
+/-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
+C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
+object and the circle pair, with chain degree $n$ read in cochain degree $1 - n$. -/
+def borelChainMap :
+    (𝟭 C).prod (circleBorel.total.{u} ⋙ forget) ⋙ chainsFunctor C ⟶
+      (𝟭 C).prod circleBorel.base.{u} ⋙ chainsFunctor C :=
+  Functor.whiskerRight (NatTrans.prod (𝟙 _) circleBorel) (chainsFunctor C)
+
+variable [HasBinaryBiproducts C]
+
+/-- The cone of the Borel projection as a functor of the coefficient object and the circle pair:
+the mapping cone of `circleChains.borelChainMap`. -/
+-- Exposed so that its values and maps are definitionally the mapping cones of `borelChainMap` and
+-- the maps between them: the statement of `bifunctor_map` typechecks only then.
+@[expose]
+noncomputable def bifunctor : C × CirclePair.{u} ⥤ CochainComplex C ℤ :=
+  NatTrans.mappingConeFunctor (borelChainMap C)
+
+lemma bifunctor_obj (X : C × CirclePair.{u}) :
+    (bifunctor C).obj X = CochainComplex.mappingCone ((borelChainMap C).app X) :=
+  (rfl)
+
+lemma bifunctor_map {X Y : C × CirclePair.{u}} (f : X ⟶ Y) :
+    (bifunctor C).map f = CochainComplex.mappingCone.map _ _
+      (((𝟭 C).prod (circleBorel.total ⋙ forget) ⋙ chainsFunctor C).map f)
+      (((𝟭 C).prod circleBorel.base ⋙ chainsFunctor C).map f)
+      ((borelChainMap C).naturality f).symm :=
+  (rfl)
+
+end circleChains
+
+open CategoryTheory in
+/-- **The cone of the Borel projection.** For a circle pair `P` with pair $(Y, Y')$, the mapping
+cone of the map $\pi_*$ of relative singular chains with coefficients in `R` from
+$(E(Y), E(Y'))$ to $(B(Y), B(Y'))$ (`circleBorel`), with chain degree $n$ read in cochain degree
+$1 - n$. In cochain degree $-j$ it is $C_j(E(Y), E(Y')) \oplus C_{j+1}(B(Y), B(Y'))$, the chain
+degree $j + 1$ of the cone of $\pi_*$; so the equivariant chains $C^{S^1}_{j-1}$, the chain degree
+$j + 1$ of that cone, sit in cochain degree $-j$. It is functorial in equivariant maps of pairs. -/
+noncomputable def circleChains (R : Type u) [Ring R] :
+    CirclePair.{u} ⥤ CochainComplex (ModuleCat.{u} R) ℤ :=
+  Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ circleChains.bifunctor (ModuleCat.{u} R)
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair
+
+lemma circleChains_def (R : Type u) [Ring R] :
+    circleChains R = Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ bifunctor (ModuleCat.{u} R) :=
+  (rfl)
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [HasBinaryBiproducts C] {G : Type*} [Monoid G]
+
+/-- **The cone of the Borel projection with twisted coefficients.** For an action `P` of a monoid
+`G` on a circle pair, commuting with the action of `Circle`, and an action `L` of `G` on a
+coefficient object, `g` acts on the cone `circleChains.bifunctor` of `P` with coefficients in `L`
+by its action on the coefficients together with the map that its action on the pair induces. This
+is the analogue for the cone of Tau Ceti's `TopPair.diagonalChainAction`. -/
+-- Exposed, as Tau Ceti's `TopPair.diagonalChainAction` is, so that the statement of
+-- `diagonalAction_map` typechecks.
+@[expose]
+noncomputable def diagonalAction (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u}) :
+    SingleObj G ⥤ CochainComplex C ℤ :=
+  L.prod' P ⋙ bifunctor C
+
+variable (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
+
+lemma diagonalAction_obj (Y : SingleObj G) :
+    (diagonalAction L P).obj Y = (bifunctor C).obj (L.obj Y, P.obj Y) :=
+  (rfl)
+
+lemma diagonalAction_map {Y Y' : SingleObj G} (g : Y ⟶ Y') :
+    (diagonalAction L P).map g = (bifunctor C).map ((L.map g, P.map g) : (_, _) ⟶ (_, _)) :=
+  (rfl)
+
+end circleChains
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair circleBorel
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+
+/-- In each degree, `chainsFunctor` sends a map of subpairs, with the identity on coefficients,
+to a monomorphism. -/
+private lemma mono_chainsFunctor_map_f (M : C) {P P' : TopPair.{u}} (g : P ⟶ P')
+    (hg : Function.Injective (TopPair.Hom.fst g))
+    (hA : ∀ x, TopPair.Hom.fst g x ∈ Set.range P'.map → x ∈ Set.range P.map) (i : ℤ) :
+    Mono (((chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P'))).f i) := by
+  have := TopPair.mono_singularChainComplexFunctor_obj_map_f g M hg hA
+  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
+    Category.id_comp]
+  exact HomologicalComplex.mono_extendMap_f _ _ i
+
+variable {P Q : CirclePair.{u}} {f : P ⟶ Q}
+
+private lemma mem_range_total_of_mem_range
+    (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
+      y ∈ Set.range (forget.obj P).map) (x : (forget.obj (total.obj P)).fst)
+    (hx : TopPair.Hom.fst (forget.map (total.map f)) x ∈ Set.range (forget.obj (total.obj Q)).map) :
+    x ∈ Set.range (forget.obj (total.obj P)).map := by
+  -- The pairs of `total` are `TopPair.ofSubset (totalSubset _)` by definition (`forget_obj_total`),
+  -- which `rw` cannot use here, since `x` and the map of pairs are typed by them.
+  have hQ := Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset Q)) _ |>.1 hx
+  rw [total_map_fst_apply, mem_totalSubset_iff] at hQ
+  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset P)) x).2 (hA _ hQ)
+
+private lemma mem_range_base_of_mem_range
+    (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
+      y ∈ Set.range (forget.obj P).map) (x : (base.obj P).fst)
+    (hx : TopPair.Hom.fst (base.map f) x ∈ Set.range (base.obj Q).map) :
+    x ∈ Set.range (base.obj P).map := by
+  -- As above, with `base_obj` in place of `forget_obj_total`.
+  have hQ := Set.ext_iff.1 (TopPair.range_ofSubset_map (B := baseSubset Q)) _ |>.1 hx
+  rw [base_map_fst_apply] at hQ
+  refine (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := baseSubset P)) x).2 ?_
+  obtain ⟨x, rfl⟩ := quotientMap_surjective P x
+  rw [baseSpaceMap_quotientMap_apply, quotientMap_mem_baseSubset_iff,
+    mem_totalSubset_iff, totalSpaceMap_apply] at hQ
+  rw [quotientMap_mem_baseSubset_iff, mem_totalSubset_iff]
+  exact hA _ hQ
+
+variable [HasBinaryBiproducts C]
+
+/-- **Injectivity of the cone for invariant subpairs**, with coefficients in any object: for an
+equivariant map of pairs `f : (Y, Y') ⟶ (Z, Z')` that is injective with `Y' = f⁻¹(Z')`, such as
+the inclusion of an invariant subpair $(Y, Y \cap Z')$, the map of cones that `f` induces is a
+monomorphism in each degree. -/
+theorem mono_bifunctor_map_f (M : C)
+    (hf : Function.Injective (TopPair.Hom.fst (forget.map f)))
+    (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
+      y ∈ Set.range (forget.obj P).map) (n : ℤ) :
+    Mono (((bifunctor C).map ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f n) := by
+  -- `Functor.prod` maps `(𝟙 M, f)` to `(𝟙 M, forget.map (total.map f))` and `(𝟙 M, base.map f)`
+  -- by definition.
+  have : ∀ i, Mono ((((𝟭 C).prod (total ⋙ forget) ⋙ chainsFunctor C).map
+      ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f i) := mono_chainsFunctor_map_f M (forget.map (total.map f))
+    (by rw [total_map_fst]; exact totalSpaceMap_injective hf) (mem_range_total_of_mem_range hA)
+  have : ∀ i, Mono ((((𝟭 C).prod base ⋙ chainsFunctor C).map
+      ((𝟙 M, f) : (M, P) ⟶ (M, Q))).f i) := mono_chainsFunctor_map_f M (base.map f)
+    (by rw [base_map_fst]; exact baseSpaceMap_injective hf) (mem_range_base_of_mem_range hA)
+  rw [bifunctor_map]
+  exact CochainComplex.mappingCone.mono_map_f _ _ _ _ _ n (n + 1) rfl
+
+/-- **Injectivity of the cone for invariant subpairs**: for an equivariant map of pairs
+`f : (Y, Y') ⟶ (Z, Z')` that is injective with `Y' = f⁻¹(Z')`, such as the inclusion of an
+invariant subpair $(Y, Y \cap Z')$, the map `(circleChains R).map f` is a monomorphism in each
+degree. -/
+theorem mono_map_of_subset (R : Type u) [Ring R]
+    (hf : Function.Injective (TopPair.Hom.fst (forget.map f)))
+    (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
+      y ∈ Set.range (forget.obj P).map) (n : ℤ) :
+    Mono (((circleChains R).map f).f n) :=
+  mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
+
+end circleChains
 
 end SymplecticGeometry
 
