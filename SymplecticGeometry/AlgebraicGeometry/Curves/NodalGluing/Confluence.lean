@@ -27,8 +27,8 @@ the order of the contractions.
 The proof is a case split on the two contracted components, each a tail or a bridge, and puts
 together the cases proved in the files of the diamond:
 
-* the same component: `AuxiliaryMarkedCurve.contractTail_eq_contractTail` and
-  `AuxiliaryMarkedCurve.contractBridgeCongr`, and no component is both a tail and a bridge
+* the same component: both steps contract it at the flag points that its predicate chooses, so
+  they reach the same curve, and no component is both a tail and a bridge
   (`TauCeti.NodalGluing.ne_of_tail_of_bridge`);
 * two tails, which in the stable range are not attached to each other
   (`TauCeti.NodalGluing.fst_flagPoint_ne_of_tail_of_tail`):
@@ -87,41 +87,55 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
     ∃ D₁ D₂, Relation.ReflGen ContractionStep C₁ D₁ ∧ Relation.ReflGen ContractionStep C₂ D₂ ∧
       Nonempty (D₁ ⟶ D₂) := by
   cases h₁ with
-  | @tail v₁ p₁ htail₁ hm₁ hg₁ =>
+  | @tail v₁ hv₁ hg₁ =>
+    have htail₁ := hv₁.flagPoint_fst_eq_iff
+    have hm₁ := hv₁.subsingleton_marks
     cases h₂ with
-    | @tail v₂ p₂ htail₂ hm₂ hg₂ =>
+    | @tail v₂ hv₂ hg₂ =>
+      have htail₂ := hv₂.flagPoint_fst_eq_iff
+      have hm₂ := hv₂.subsingleton_marks
       by_cases hne : v₁ = v₂
       · subst hne
-        rw [C.contractTail_eq_contractTail htail₁ htail₂ hm₁ hm₂]
         exact ⟨_, _, .refl, .refl, ⟨𝟙 _⟩⟩
       have hatt := fst_flagPoint_ne_of_tail_of_tail _ C.marking hrange hne htail₁ hm₁ hg₁ htail₂
         hm₂ hg₂
       obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractTail_iso htail₁ hm₁ htail₂
         hm₂ hne ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mpr hatt) hg₁ hg₂
       exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
-    | @bridge v₂ p₂ hbridge₂ hp₂ hm₂ hg₂ =>
-      by_cases hatt : (flagPoint C.data (p₁.1, !p₁.2)).1 = v₂
+    | @bridge v₂ hv₂ hg₂ =>
+      have hbridge₂ := hv₂.flagPoint_fst_eq_iff
+      have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
+      have hm₂ := hv₂.point_fst_ne
+      by_cases hatt : (flagPoint C.data (hv₁.flag.1, !hv₁.flag.2)).1 = v₂
       · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_iso_of_tail_of_bridge htail₁ hm₁
           hg₁ hbridge₂ hp₂ hm₂ hg₂ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
       · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_iso_contractTail_contractBridge_of_ne htail₁ hm₁
           hg₁ hbridge₂ hp₂ hm₂ hg₂ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
-  | @bridge v₁ p₁ hbridge₁ hp₁ hm₁ hg₁ =>
+  | @bridge v₁ hv₁ hg₁ =>
+    have hbridge₁ := hv₁.flagPoint_fst_eq_iff
+    have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
+    have hm₁ := hv₁.point_fst_ne
     cases h₂ with
-    | @tail v₂ p₂ htail₂ hm₂ hg₂ =>
-      by_cases hatt : (flagPoint C.data (p₂.1, !p₂.2)).1 = v₁
+    | @tail v₂ hv₂ hg₂ =>
+      have htail₂ := hv₂.flagPoint_fst_eq_iff
+      have hm₂ := hv₂.subsingleton_marks
+      by_cases hatt : (flagPoint C.data (hv₂.flag.1, !hv₂.flag.2)).1 = v₁
       · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ := C.exists_contractionStep_iso_of_tail_of_bridge htail₂
           hm₂ hg₂ hbridge₁ hp₁ hm₁ hg₁ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, ⟨Groupoid.inv e⟩⟩
       · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ := C.exists_iso_contractTail_contractBridge_of_ne htail₂
           hm₂ hg₂ hbridge₁ hp₁ hm₁ hg₁ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, ⟨Groupoid.inv e⟩⟩
-    | @bridge v₂ p₂ hbridge₂ hp₂ hm₂ hg₂ =>
+    | @bridge v₂ hv₂ hg₂ =>
+      have hbridge₂ := hv₂.flagPoint_fst_eq_iff
+      have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
+      have hm₂ := hv₂.point_fst_ne
       by_cases hne : v₁ = v₂
       · subst hne
-        exact ⟨_, _, .refl, .refl, ⟨C.contractBridgeCongr hbridge₁ hp₁ hbridge₂ hp₂ hm₁⟩⟩
-      by_cases hadj : ∃ j, (flagPoint C.data ((p₁ j).1, !(p₁ j).2)).1 = v₂
+        exact ⟨_, _, .refl, .refl, ⟨𝟙 _⟩⟩
+      by_cases hadj : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂
       · obtain ⟨j, hj⟩ := hadj
         obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ :=
           C.exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq hrange hne hbridge₁ hp₁

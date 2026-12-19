@@ -77,7 +77,10 @@ horizontal part of the total differential then never lands in the column `i₀`;
 `totalToExtendOfDToEqZero`, and `extendIsoTotalOfIsZero` is its inverse when the other
 columns vanish. For `i₀ = 0` the components of `totalToExtendOfDToEqZero` correspond, under
 `HomologicalComplex.extendXIso`, to those of Tau Ceti's augmentation
-`HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
+`HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`. So, for an augmentation
+`ε : K.X 0 ⟶ E`, the projection followed by `ε` is `totalAugmentation` of `ε` in each degree
+(`HomologicalComplex₂.totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp`) and in homology
+(`HomologicalComplex₂.homologyMap_totalAugmentation`).
 -/
 
 public section
@@ -303,6 +306,40 @@ lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n 
   · exact ((K.X i₀).isZero_extend_embeddingDownNatAdd_X (by omega)).eq_of_tgt _ _
 
 end Projection
+
+section Augmentation
+
+variable [HasZeroObject C] (h : K.d 1 0 = 0) {E : ChainComplex C ℕ} (ε : K.X 0 ⟶ E)
+  (hε : K.d 1 0 ≫ ε = 0)
+
+/-- If `K.d 1 0 = 0`, then in each degree, the projection `totalToExtendOfDToEqZero` onto the
+column `0`, read in `K.X 0` and followed by an augmentation `ε : K.X 0 ⟶ E`, is Tau Ceti's
+augmentation `totalAugmentation` of the total complex by `ε`. -/
+@[reassoc]
+lemma totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp (n : ℕ) :
+    (K.totalToExtendOfDToEqZero 0 h).f n ≫
+        ((K.X 0).extendXIso (embeddingDownNatAdd 0) (by simp)).hom ≫ ε.f n =
+      (K.totalAugmentation ε hε).f n := by
+  refine total.hom_ext _ fun p q hpq ↦ ?_
+  rcases p with _ | p
+  · obtain rfl : q = n := by simpa using hpq
+    simp
+  · simp
+
+/-- If `K.d 1 0 = 0`, the map that Tau Ceti's augmentation `totalAugmentation` of the total
+complex by `ε : K.X 0 ⟶ E` induces in homology is the map induced by the projection
+`totalToExtendOfDToEqZero` onto the column `0`, followed by Mathlib's identification
+`HomologicalComplex.extendHomologyIso` of the homology of the extended column with that of
+`K.X 0`, and by the map that `ε` induces in homology. -/
+lemma homologyMap_totalAugmentation [CategoryWithHomology C] (n : ℕ) :
+    HomologicalComplex.homologyMap (K.totalAugmentation ε hε) n =
+      HomologicalComplex.homologyMap (K.totalToExtendOfDToEqZero 0 h) n ≫
+        ((K.X 0).extendHomologyIso (embeddingDownNatAdd 0) (by simp)).hom ≫
+          HomologicalComplex.homologyMap ε n := by
+  rw [← cancel_epi ((K.total (down ℕ)).homologyπ n), ← cancel_mono (E.homologyι n)]
+  simp [← totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp K h ε hε]
+
+end Augmentation
 
 variable (hK : ∀ i, i ≠ i₀ → IsZero (K.X i))
 

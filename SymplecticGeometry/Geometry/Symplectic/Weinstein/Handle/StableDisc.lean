@@ -269,7 +269,8 @@ private theorem eq_add_of_mem_localStableGraph {P : E →L[ℝ] E} (hP : IsIdemp
   obtain ⟨w, ⟨⟨v, hv⟩, -⟩, hw⟩ := hmem
   simp only at hw
   have hPu : P u = w := by
-    rw [← hw, map_add, hPg, add_zero, ← hv, ← mul_apply_eq_comp, hP.eq]
+    rw [← hw, map_add, hPg, add_zero, ← hv]
+    exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P v, v, rfl⟩
   rw [hPu, hw]
 
 namespace IsWeinsteinStructure
