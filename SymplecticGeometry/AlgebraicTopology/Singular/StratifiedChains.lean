@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import SymplecticGeometry.Algebra.Homology.TotalComplex.HomotopyCofiber
 public import Mathlib.Algebra.Homology.TotalComplex
+public import SymplecticGeometry.Algebra.Homology.TotalComplex.HomotopyCofiber
 public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
@@ -125,9 +125,9 @@ On the piece of a boundary face, of codimension `1`, the differential of the tot
 the stratum map to the top stratum minus the boundary of chains. So the components of the
 boundary faces, which commute with the boundary of chains, match the `-d_F` of the cone with no
 sign, and the condition `StratumLines.IsBoundaryFaceCompatible` asks for an equality without a
-sign. Pardon's proof says that the terms of the boundary faces give the differential of the
-cone; with a convention for the cone whose map term is `-φ`, the condition would carry the sign
-`-1` instead.
+sign. In Pardon's proof the terms of the boundary faces make up the differential of the cone;
+his sign convention for the cone was not compared with this one. With a convention whose map
+term is `-φ`, the condition would carry the sign `-1` instead.
 
 ## References
 
@@ -993,7 +993,7 @@ first differential of the double complex followed by `stratifiedChainsColumnZero
 `stratifiedChainsColumnOneToBoundary` followed by the map `C(B, B \ {p}) ⟶ C(M, M \ {p})`.
 
 On a boundary face `s` this is the compatibility, since exactly one stratum lies above `s`
-(`TauCeti.IsCellLikeOn.ncard_Ioi_eq_one`). On a stratum of codimension `1` with a point off `B`,
+(`TauCeti.IsCellLikeOn.ncard_Ioi_eq_one`). On a stratum of codimension `1` with no point in `B`,
 both sides vanish by
 `SymplecticGeometry.ι_stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl`. -/
 theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl_eq

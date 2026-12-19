@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCofiber
-public import TauCeti.Algebra.Homology.TotalComplex.Basic
+public import Mathlib.Algebra.Homology.TotalComplex
 
 /-!
 # Maps from a first-quadrant total complex to a homotopy cofiber
