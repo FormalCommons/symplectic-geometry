@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import TauCeti.Geometry.Manifold.Riemannian.Section
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # The metric split along a field of endomorphisms
@@ -121,7 +122,8 @@ theorem two_mul_projectionSplit_inner (x : B) (v w : V x) :
 `g_P`-orthogonal to `w - P x w`, which lies in the kernel of `P x`. -/
 theorem projectionSplit_inner_apply_sub_apply_eq_zero {x : B} (hPx : IsIdempotentElem (P x))
     (v w : V x) : (g.projectionSplit P hP).inner x (P x v) (w - P x w) = 0 := by
-  have h (u : V x) : P x (P x u) = P x u := by rw [← mul_apply_eq_comp, hPx.eq]
+  have h (u : V x) : P x (P x u) = P x u :=
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hPx ⟨P x u, u, rfl⟩
   simp [h]
 
 /-- **The reflection is an isometry.** At a point where `P x` is idempotent, the reflection
@@ -129,7 +131,8 @@ theorem projectionSplit_inner_apply_sub_apply_eq_zero {x : B} (hPx : IsIdempoten
 theorem projectionSplit_inner_reflection {x : B} (hPx : IsIdempotentElem (P x)) (v w : V x) :
     (g.projectionSplit P hP).inner x ((2 : ℝ) • P x v - v) ((2 : ℝ) • P x w - w) =
       (g.projectionSplit P hP).inner x v w := by
-  have h (u : V x) : P x (P x u) = P x u := by rw [← mul_apply_eq_comp, hPx.eq]
+  have h (u : V x) : P x (P x u) = P x u :=
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hPx ⟨P x u, u, rfl⟩
   simp only [projectionSplit_inner, map_sub, map_smul, h, sub_apply, smul_apply, smul_eq_mul]
   ring
 

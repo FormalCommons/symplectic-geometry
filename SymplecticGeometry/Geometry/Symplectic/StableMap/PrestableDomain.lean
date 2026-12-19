@@ -192,29 +192,30 @@ theorem gluedCurveHomeomorph_injective (h : IsPrestableDomain g C)
 /-- **Contracting a rational tail keeps a prestable domain.** If `C` is a prestable domain of
 genus `g`, contracting a component of genus zero that is a tail carrying at most one mark gives a
 prestable domain of genus `g`. -/
-theorem contractTail (h : IsPrestableDomain g C) {v : C.ι} {p₀ : C.Flag × Bool}
-    (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
-    (hm : {l | (C.marking.point l).1 = v}.Subsingleton) (hg : surfaceGenus (C.X v) = 0) :
-    IsPrestableDomain g (C.contractTail htail hm) := by
+theorem contractTail (h : IsPrestableDomain g C) {v : C.ι} (hv : C.marking.IsContractibleTail v)
+    (hg : surfaceGenus (C.X v) = 0) :
+    IsPrestableDomain g (C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
-  have := connectedSpace_gluedCurve_deleteComponent_of_tail htail (d := C.data)
+  have := connectedSpace_gluedCurve_deleteComponent_of_tail hv.flagPoint_fst_eq_iff (d := C.data)
   refine mk ?_
-  have := arithmeticGenus_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) C.marking htail hm
+  have := arithmeticGenus_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) C.marking
+    hv.flagPoint_fst_eq_iff hv.subsingleton_marks
   rw [hg, add_zero, h.arithmeticGenus_eq] at this
   convert this
 
 /-- **Contracting a rational bridge keeps a prestable domain.** If `C` is a prestable domain of
 genus `g`, contracting a component of genus zero that is a bridge carrying no mark gives a
 prestable domain of genus `g`. -/
-theorem contractBridge (h : IsPrestableDomain g C) {v : C.ι} {p : Fin 2 → C.Flag × Bool}
-    (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (hm : ∀ l, (C.marking.point l).1 ≠ v) (hg : surfaceGenus (C.X v) = 0) :
-    IsPrestableDomain g (C.contractBridge hbridge hp hm) := by
+theorem contractBridge (h : IsPrestableDomain g C) {v : C.ι} (hv : C.marking.IsUnmarkedBridge v)
+    (hg : surfaceGenus (C.X v) = 0) :
+    IsPrestableDomain g (C.contractBridge hv.flagPoint_fst_eq_iff
+      hv.fst_flags_zero_ne_fst_flags_one hv.point_fst_ne) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
-  have := connectedSpace_gluedCurve_contractBridge hbridge hp (d := C.data)
+  have := connectedSpace_gluedCurve_contractBridge hv.flagPoint_fst_eq_iff
+    hv.fst_flags_zero_ne_fst_flags_one (d := C.data)
   refine mk ?_
   have := arithmeticGenus_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) C.marking
-    hbridge hp hm
+    hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one hv.point_fst_ne
   rw [hg, add_zero, h.arithmeticGenus_eq] at this
   convert this
 
@@ -224,8 +225,8 @@ theorem of_contractionStep (h : IsPrestableDomain g C)
     {C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
     (hs : AuxiliaryMarkedCurve.ContractionStep C C') : IsPrestableDomain g C' := by
   cases hs with
-  | tail htail hm hg => exact h.contractTail htail hm hg
-  | bridge hbridge hp hm hg => exact h.contractBridge hbridge hp hm hg
+  | tail hv hg => exact h.contractTail hv hg
+  | bridge hv hg => exact h.contractBridge hv hg
 
 /-- **Iterated contraction steps keep a prestable domain.** If `C` is a prestable domain of genus
 `g` and `C'` is obtained from `C` by finitely many contraction steps, then `C'` is a prestable
