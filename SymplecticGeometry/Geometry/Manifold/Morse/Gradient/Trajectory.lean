@@ -5,12 +5,18 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Diffeomorph
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Dynamics.Flow.ConnectingOrbit
+public import TauCeti.Dynamics.Flow.LevelCrossing
+public import TauCeti.Geometry.Manifold.PullbackGroupoid
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
+import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import TauCeti.Dynamics.Flow.LevelCrossing
-import TauCeti.Geometry.Manifold.PullbackGroupoid
+import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -36,6 +42,23 @@ point (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
   each such `c`, a point of the slice going to its orbit class
   (`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`).
 
+For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
+
+* following orbits to the level `{f = c'}` is a `C^n` map of `M` near each point of
+  `Wᵘ(a) ∩ Wˢ(b)` (`SymplecticGeometry.contMDiffAt_negGradientFlow_levelCrossingTime`), by the
+  implicit function theorem for the crossing time
+  (`TauCeti.contMDiffAt_flow_levelCrossingTime`, in
+  `SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing`), since `df (-∇f) < 0` off the
+  critical points;
+* so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
+  embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
+  (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`): a map into an embedded slice is
+  smooth when its composite with the inclusion is
+  (`Manifold.IsSmoothEmbedding.contMDiff_iff_comp`);
+* the structures that the space of unparametrized trajectories gets from the two slices agree:
+  the identity is a diffeomorphism between them
+  (`SymplecticGeometry.exists_diffeomorph_orbitQuotient_eq_id`).
+
 The points `a` and `b` need not be critical points of `f`, and nothing is assumed of the critical
 points: no nondegeneracy, no adaptedness of `g`, no transversality.
 
@@ -46,7 +69,8 @@ When the negative gradient is Morse–Smale (`SymplecticGeometry.IsMorseSmaleGra
 
 * if some trajectory runs from `a` to `b`, the space of unparametrized trajectories is a smooth
   manifold of dimension `ind a - ind b - 1`, with the charts of a level slice carried over by the
-  homeomorphism above (`exists_isManifold_orbitQuotient`);
+  homeomorphism above (`exists_isManifold_orbitQuotient`); by the previous paragraph, the level
+  does not matter up to diffeomorphism;
 * if `ind a ≤ ind b`, that space is empty (`isEmpty_orbitQuotient`).
 
 The first two items are the generic `Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`
@@ -63,6 +87,10 @@ and `Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`, the last two Tau Ceti's
 arbitrary metric in place of an adapted pseudo-gradient. So does the proof of
 `exists_isManifold_orbitQuotient`, which follows Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isManifold_orbitQuotient` in the same file.
+The proof of `contMDiffAt_negGradientFlow_levelCrossingTime` follows that of the library's
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`
+(`SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice`), for the negative gradient of an
+arbitrary metric in place of an adapted pseudo-gradient.
 
 ## References
 
@@ -74,8 +102,8 @@ arbitrary metric in place of an adapted pseudo-gradient. So does the proof of
 
 public section
 
-open Bundle Set TauCeti TauCeti.Manifold
-open scoped ContDiff Manifold
+open Bundle Filter Set TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
 
@@ -156,6 +184,235 @@ theorem exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice
     fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
       hc).exists⟩
 
+/-! ### Following the flow between two level slices -/
+
+section LevelSlice
+
+variable {F F' H H' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F'] [TopologicalSpace H] [TopologicalSpace H'] {I : ModelWithCorners ℝ F H}
+  {J : ModelWithCorners ℝ F' H'} {n : ℕ∞} {c' : ℝ}
+
+/-- **Flowing to a level is smooth near a trajectory.** Let `f` be `C^(n+1)`, `1 ≤ n`, and `z` a
+point whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`. For
+`f b < c' < f a`, the map `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` of `M`, which follows each
+orbit to the level `{f = c'}`, is `C^n` at `z`. -/
+theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    (hc' : f b < c' ∧ c' < f a) :
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n
+      (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
+      z := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
+    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
+  have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) := by
+    funext t y
+    rw [flowOf_apply, negGradientFlow_apply]
+  -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
+  have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b) :
+      mvfderiv 𝓘(ℝ, E) f y ((-mgradient 𝓘(ℝ, E) f) y) ≠ 0 :=
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hy))).ne
+  -- Near `z` there is no critical point, and `f` strictly decreases along the orbits of the
+  -- other points, so each of their orbits meets the level at most once.
+  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have huniq : ∀ᶠ y in 𝓝 z, {t | f (negGradientFlow g hf t y) = c'}.Subsingleton := by
+    filter_upwards [(isClosed_criticalPoints (hf.of_le one_le_two)).isOpen_compl.mem_nhds hzc]
+      with y hy
+    have hanti := strictAnti_negGradientFlow g hf
+      (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hy))
+    exact fun s hs t ht ↦ hanti.injective (hs.trans ht.symm)
+  exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete hΦ huniq
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
+    ((hfn.of_le le_self_add) _)
+    (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
+
+/-- Following the negative gradient flow from the level slice at `c` to the one at `c'` is `C^n`
+for any `C^n` structures on the two slices for which their inclusions into `M` are smooth
+embeddings. -/
+private theorem contMDiff_levelSliceHomeomorph
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
+    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
+    ContMDiff I J n (Flow.levelSliceHomeomorph
+      ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+      hf.continuous.continuousOn
+      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+        hc).exists)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+        hc').exists)) := by
+  rw [hι'.contMDiff_iff_comp]
+  intro y
+  refine ((contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab y.property.1 hc').comp y
+    (hι.contMDiff y)).congr_of_eventuallyEq (Eventually.of_forall fun x ↦ ?_)
+  exact Flow.coe_levelSliceHomeomorph _ _ _ _ _ x
+
+/-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
+`a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
+`Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` and `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}` of the negative gradient flow `φ` of
+`f` any `C^n` manifold structures for which their inclusions into `M` are `C^n` smooth
+embeddings, as `IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`
+gives for a Morse–Smale gradient. Then following the flow,
+`y ↦ φ (Flow.levelCrossingTime φ f c' y) y`, is a
+`C^n` diffeomorphism from the first slice onto the second
+(`SymplecticGeometry.coe_negGradientFlowLevelSliceDiffeomorph_apply`), whose underlying
+homeomorphism is Tau Ceti's `Flow.levelSliceHomeomorph`, by construction. -/
+noncomputable def negGradientFlowLevelSliceDiffeomorph
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
+    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
+    ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+        {x | f x = c}) ≃ₘ^n⟮I, J⟯
+      ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+        {x | f x = c'}) where
+  toEquiv := (Flow.levelSliceHomeomorph
+    ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+    hf.continuous.continuousOn
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc).exists)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc').exists)).toEquiv
+  contMDiff_toFun := contMDiff_levelSliceHomeomorph g hf hn hfn hab hc hc' hι hι'
+  contMDiff_invFun := by
+    rw [Homeomorph.coe_symm_toEquiv, Flow.levelSliceHomeomorph_symm]
+    exact contMDiff_levelSliceHomeomorph g hf hn hfn hab hc' hc hι' hι
+
+/-- The flow diffeomorphism between level slices sends a point of the slice at `c` to the point of
+its orbit on the level `{f = c'}`. -/
+@[simp]
+theorem coe_negGradientFlowLevelSliceDiffeomorph_apply
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
+    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M))
+    (y : ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})) :
+    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι' y : M) =
+      negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y :=
+  Flow.coe_levelSliceHomeomorph _ _ _ _ _ y
+
+/-- The inverse of the flow diffeomorphism between level slices sends a point of the slice at
+`c'` to the point of its orbit on the level `{f = c}`. -/
+@[simp]
+theorem coe_negGradientFlowLevelSliceDiffeomorph_symm_apply
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
+    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M))
+    (y : ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c'})) :
+    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').symm y : M) =
+      negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c y) y :=
+  (congrArg Subtype.val (DFunLike.congr_fun (Flow.levelSliceHomeomorph_symm _ _ _ _ _) y)).trans
+    (Flow.coe_levelSliceHomeomorph _ _ _ _ _ y)
+
+/-- **The smooth structure on the trajectory space does not depend on the level.** Under the
+hypotheses of `SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`, pull back the structures
+of the level slices at `c` and at `c'` to the space of unparametrized trajectories from `a` to `b`
+along the homeomorphisms `Flow.orbitQuotientHomeomorphLevelSlice`, which send an orbit class to
+the point of the orbit on the level. Then the identity of the trajectory space is a `C^n`
+diffeomorphism from the first structure to the second. -/
+theorem exists_diffeomorph_orbitQuotient_eq_id
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
+    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
+      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
+    letI := (Flow.orbitQuotientHomeomorphLevelSlice
+      ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+      hf.continuous.continuousOn
+      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+        hc).exists)).pullbackChartedSpace (H := H)
+    letI := (Flow.orbitQuotientHomeomorphLevelSlice
+      ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+      hf.continuous.continuousOn
+      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+        hc').exists)).pullbackChartedSpace (H := H')
+    ∃ d : Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b) ≃ₘ^n⟮I, J⟯
+      Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b), ⇑d = id := by
+  set e := Flow.orbitQuotientHomeomorphLevelSlice
+    ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+    hf.continuous.continuousOn
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc).exists)
+  set e' := Flow.orbitQuotientHomeomorphLevelSlice
+    ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+    hf.continuous.continuousOn
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc').exists)
+  let := e.pullbackChartedSpace (H := H)
+  let := e'.pullbackChartedSpace (H := H')
+  refine ⟨(e.pullbackDiffeomorph I n).trans
+    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').trans
+      (e'.pullbackDiffeomorph J n).symm), funext fun q ↦ ?_⟩
+  -- Write `q` as the class of a point `y` of the slice at `c`; the flow moves `y` along its orbit,
+  -- so its image on the slice at `c'` has the same class.
+  obtain ⟨y, rfl⟩ := e.symm.surjective q
+  simp only [Diffeomorph.coe_trans, Function.comp_apply, Homeomorph.coe_pullbackDiffeomorph,
+    Homeomorph.coe_pullbackDiffeomorph_symm, Homeomorph.apply_symm_apply, id_eq]
+  simp only [e, e', Flow.orbitQuotientHomeomorphLevelSlice_symm_apply]
+  refine Quotient.sound ((Flow.orbitRelOn_apply _ _).2 ⟨Flow.levelCrossingTime
+    (negGradientFlow g hf) f c' y, ?_⟩)
+  exact (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hab hc hc' hι hι' y).symm
+
+end LevelSlice
+
 namespace IsMorseSmaleGradient
 
 /-- **No unparametrized trajectory runs up in index.** Let the negative gradient of `f` for `g` be
@@ -177,7 +434,8 @@ statement records only that such a structure exists; the one built is that of th
 the value `f z` of a point `z` of such a trajectory
 (`IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`),
 carried over by the homeomorphism
-`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`. -/
+`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`. Another level
+gives a diffeomorphic structure (`SymplecticGeometry.exists_diffeomorph_orbitQuotient_eq_id`). -/
 theorem exists_isManifold_orbitQuotient (h : IsMorseSmaleGradient g f)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
