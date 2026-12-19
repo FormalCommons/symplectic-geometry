@@ -33,7 +33,7 @@ name.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem 21.17.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Theorem 21.17.
 -/
 
 public section

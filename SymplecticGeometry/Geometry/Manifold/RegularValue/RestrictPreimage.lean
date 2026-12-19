@@ -55,7 +55,7 @@ smooth embeddings (`TauCeti.isSmoothEmbedding_coe_regularFiber`).
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
   Proposition 4.1 and Corollary 5.14.
 -/
 

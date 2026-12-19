@@ -67,7 +67,7 @@ an empty `M` there is nothing to prove.
 
 * J. Milnor and J. Stasheff, *Characteristic Classes*, Chapter 3, for splitting off a sub-bundle
   by a complement.
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, the normal bundle before
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, the normal bundle before
   Theorem 6.24.
 -/
 

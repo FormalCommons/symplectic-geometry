@@ -25,8 +25,8 @@ maps; here the second component may depend on the first coordinate, and the line
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer (2013), Chapter 15.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer (2013), Chapter 15.
 -/
 
 public section

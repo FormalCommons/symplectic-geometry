@@ -37,7 +37,8 @@ in place of that of the real one.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 9 (integral curves and flows).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Chapter 9 (integral curves
+  and flows).
 -/
 
 public section
