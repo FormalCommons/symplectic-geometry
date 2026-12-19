@@ -219,10 +219,8 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
     (hv₁ : C.marking.IsUnmarkedBridge v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
     (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
     (hnb₁ : ∀ k, (flagPoint C.data ((hv₁.flags k).1, !(hv₁.flags k).2)).1 ≠ v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
-        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
-      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
-        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractBridgeOf hv₁) D₁ ∧
+      ContractionStep (C.contractBridgeOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have hbridge₁ := hv₁.flagPoint_fst_eq_iff
   have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one

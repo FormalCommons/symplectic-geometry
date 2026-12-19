@@ -266,10 +266,8 @@ private theorem exists_contractionStep_contractBridge_iso_of_eq
     (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
     {j k : Fin 2} (hjk : hv₂.flags k = ((hv₁.flags j).1, !(hv₁.flags j).2))
     (hA : (flagPoint C.data ((hv₁.flags j.rev).1, !(hv₁.flags j.rev).2)).1 ≠ v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
-        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
-      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
-        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractBridgeOf hv₁) D₁ ∧
+      ContractionStep (C.contractBridgeOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have hbridge₁ := hv₁.flagPoint_fst_eq_iff
   have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
@@ -326,10 +324,8 @@ theorem exists_contractionStep_contractBridge_iso_of_adjacent
     (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
     (hadj : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂)
     (hnb : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 ≠ v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
-        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
-      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
-        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractBridgeOf hv₁) D₁ ∧
+      ContractionStep (C.contractBridgeOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   obtain ⟨j, hj⟩ := hadj
   obtain ⟨j', hj'⟩ := hnb
@@ -357,10 +353,8 @@ theorem exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq
     (hv₁ : C.marking.IsUnmarkedBridge v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
     (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
     {j : Fin 2} (hj : (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
-        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
-      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
-        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractBridgeOf hv₁) D₁ ∧
+      ContractionStep (C.contractBridgeOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) :=
   C.exists_contractionStep_contractBridge_iso_of_adjacent hne hv₁ hg₁ hv₂ hg₂ ⟨j, hj⟩ <| by
     obtain ⟨q, hq, hq'⟩ := exists_fst_flagPoint_ne_of_bridge_of_bridge _ C.marking hrange hne

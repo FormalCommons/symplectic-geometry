@@ -190,7 +190,7 @@ tail carrying at most one mark, attached at a point off the unmarked bridge `v�
 still an unmarked bridge after `v₁` is contracted: it keeps its two nodes, and the mark of the
 tail moves to the attaching point of the tail, which is not on `v₂`. -/
 theorem IsUnmarkedBridge.contractTail (hatt : (flagPoint d (hv₁.flag.1, !hv₁.flag.2)).1 ≠ v₂) :
-    (m.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).IsUnmarkedBridge
+    (m.contractTailOf hv₁).IsUnmarkedBridge
       ⟨v₂, (ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
         hv₂.fst_flags_zero_ne_fst_flags_one).symm⟩ where
   exists_flagPoint_fst_eq_iff :=
@@ -206,8 +206,7 @@ most one mark and `v₂` an unmarked bridge, then `v₁` is still a tail carryin
 after `v₂` is contracted, with the same marks. Its flag point is the one it had if it is not
 attached to the bridge, and a branch of the node that replaces the bridge if it is. -/
 theorem IsContractibleTail.contractBridge :
-    (m.contractBridge hv₂.flagPoint_fst_eq_iff hv₂.fst_flags_zero_ne_fst_flags_one
-        hv₂.point_fst_ne).IsContractibleTail
+    (m.contractBridgeOf hv₂).IsContractibleTail
       ⟨v₁, ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff
         hv₂.fst_flags_zero_ne_fst_flags_one⟩ where
   exists_flagPoint_fst_eq_iff := by
@@ -244,9 +243,8 @@ theorem exists_iso_contractTail_contractBridge_of_ne
     (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
     (hatt : (flagPoint C.data (hv₁.flag.1, !hv₁.flag.2)).1 ≠ v₂) :
     ∃ D₁ D₂,
-      ContractionStep (C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks) D₁ ∧
-      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
-        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
+      ContractionStep (C.contractTailOf hv₁) D₁ ∧
+      ContractionStep (C.contractBridgeOf hv₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have htail := hv₁.flagPoint_fst_eq_iff
   have hbridge := hv₂.flagPoint_fst_eq_iff
