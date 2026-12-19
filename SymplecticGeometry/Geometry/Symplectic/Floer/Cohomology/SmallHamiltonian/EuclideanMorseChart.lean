@@ -13,6 +13,9 @@ import SymplecticGeometry.Geometry.Manifold.Morse.QuadraticNormalForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.EuclideanDarboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.Generic.Strong
+import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Isometry
+import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # A compatible almost complex structure and a Morse function with Euclidean Morse charts
@@ -120,13 +123,16 @@ theorem IsSymplectic.exists_compatible_isMorse_isEuclidean [T2Space M] [CompactS
   let Q (x : M) : QuadraticForm ℝ E :=
     (QuadraticMap.weightedSumSquares ℝ fun i ↦ (2 : ℝ)⁻¹ * w x i).comp L.toLinearMap
   have hQneg (x : M) (hx : x ∈ C) : sigNeg (Q x) = manifoldMorseIndex 𝓘(ℝ, E) f₀ x := by
-    rw [QuadraticForm.sigNeg_weightedSumSquares_inv_two_mul_comp, (hw x hx).2]
-  have hQnd (x : M) (hx : x ∈ C) : (QuadraticMap.associated (Q x)).Nondegenerate := by
-    rw [QuadraticMap.nondegenerate_associated_iff, QuadraticMap.nondegenerate_iff_radical_eq_bot,
-      ← Submodule.finrank_eq_zero, QuadraticForm.finrank_radical_of_equiv_weightedSumSquares
-        ⟨(QuadraticMap.isometryEquivOfCompLinearEquiv _ L).symm⟩, Set.ncard_eq_zero]
+    rw [QuadraticForm.sigNeg_comp_of_surjective _ L.surjective,
+      QuadraticForm.sigNeg_weightedSumSquares, ← (hw x hx).2]
+    congr 1
     ext i
-    rcases (hw x hx).1 i with h | h <;> simp [h]
+    simp [mul_neg_iff, show ¬(2 : ℝ) < 0 by norm_num]
+  have hQnd (x : M) (hx : x ∈ C) : (QuadraticMap.associated (Q x)).Nondegenerate := by
+    rw [QuadraticMap.nondegenerate_associated_iff,
+      (QuadraticMap.isometryEquivOfCompLinearEquiv _ L).symm.nondegenerate_iff,
+      QuadraticMap.nondegenerate_weightedSumSquares_iff]
+    exact fun i ↦ isRegular_iff_ne_zero.2 (by rcases (hw x hx).1 i with h | h <;> simp [h])
   -- The Morse function `H₀`, equal to `y ↦ H₀ x + Q x (ψ x y)` near each critical point `x`.
   obtain ⟨H₀, hH₀, hH₀c, hH₀v, hH₀Q⟩ :=
     hf₀.exists_isMorse_forall_eventuallyEq_quadraticForm ψ hψ hψs Q hQnd hQneg

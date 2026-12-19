@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.QuadraticChain
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.DefiniteSplitting
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Analysis.Calculus.FDeriv.QuadraticMap
+import TauCeti.Geometry.Manifold.Morse.Bott.Chart.StableSubspace
 
 /-!
 # Making a function a prescribed quadratic form near a nondegenerate critical point
@@ -88,23 +89,6 @@ open TauCeti SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-namespace QuadraticForm
-
-omit [FiniteDimensional ℝ E] in
-/-- The negative index of the quadratic form `z ↦ Σᵢ (wᵢ / 2) (L z)ᵢ²`, for linear coordinates
-`L : E ≃ (ι → ℝ)`, is the number of negative weights `wᵢ`. -/
-theorem sigNeg_weightedSumSquares_inv_two_mul_comp {ι : Type*} [Fintype ι] (w : ι → ℝ)
-    (L : E ≃ₗ[ℝ] (ι → ℝ)) :
-    sigNeg ((QuadraticMap.weightedSumSquares ℝ fun i ↦ (2 : ℝ)⁻¹ * w i).comp L.toLinearMap) =
-      {i | w i < 0}.ncard := by
-  rw [sigNeg_of_equiv_weightedSumSquares
-    ⟨(QuadraticMap.isometryEquivOfCompLinearEquiv _ L).symm⟩]
-  congr 1
-  ext i
-  simp [mul_neg_iff, show ¬(2 : ℝ) < 0 by norm_num]
-
-end QuadraticForm
-
 namespace TauCeti
 
 section Model
@@ -166,6 +150,7 @@ theorem manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
       (e.comp_symm_eventuallyEq_of_eventuallyEq_comp (h := fun z ↦ a + Q (z - e p)) hpe hg),
     Q.morseIndex_const_add_comp_sub]
 
+omit [FiniteDimensional ℝ E] in
 /-- **A Morse chart from a diagonal quadratic model.** Let `e` be a chart of the maximal atlas with
 `e p = 0`, `L : E ≃ (Fin n → ℝ)` linear coordinates and `w` weights in `{-1, 1}`. A function equal
 near `p` to `y ↦ g p + (1/2) Σᵢ wᵢ (L (e y))ᵢ²` has a Morse chart at `p` with the coordinates `L`
@@ -177,25 +162,21 @@ theorem exists_morseChart_of_eventuallyEq_sum_weight_mul_sq [IsManifold 𝓘(ℝ
     (hg : g =ᶠ[𝓝 p] fun y ↦ g p + (2 : ℝ)⁻¹ * ∑ i, w i * L (e y) i ^ 2) :
     ∃ φ : MorseChart E g p, φ.toChart.source ⊆ e.source ∧ ⇑φ.toChart = e ∧ φ.coord = L ∧
       φ.weight = w := by
-  -- The model as the quadratic form `z ↦ Σᵢ (wᵢ / 2) (L z)ᵢ²`, to read off the Morse index.
-  set P := (QuadraticMap.weightedSumSquares ℝ fun i ↦ (2 : ℝ)⁻¹ * w i).comp L.toLinearMap
-  have hgP : g =ᶠ[𝓝 p] fun y ↦ g p + P (e y - e p) := by
-    filter_upwards [hg] with y hy
-    simp [hy, hep, P, QuadraticMap.weightedSumSquares_apply, Finset.mul_sum, mul_assoc, sq]
   obtain ⟨s, hgs, hs, hps⟩ := eventually_nhds_iff.1 hg
   have hsrc : (e.restr s).source = e.source ∩ s := e.restr_source' s hs
-  refine ⟨{ toChart := e.restr s
-            mem_maximalAtlas := restr_mem_maximalAtlas _ he hs
-            mem_source := hsrc ▸ ⟨hpe, hps⟩
-            apply_self := hep
-            coord := L
-            weight := w
-            eq_quadratic := fun y hy ↦ hgs y (hsrc ▸ hy).2
+  let B : MorseBottChart E g p :=
+    { toChart := e.restr s
+      mem_maximalAtlas := restr_mem_maximalAtlas _ he hs
+      mem_source := hsrc ▸ ⟨hpe, hps⟩
+      apply_self := hep
+      coord := L
+      weight := w
+      weight_eq_neg_one_or_eq_zero_or_eq_one := fun i ↦ (hw i).imp_right .inr
+      eq_quadratic := fun y hy ↦ hgs y (hsrc ▸ hy).2 }
+  -- The Morse index field comes from Tau Ceti's index of a Morse–Bott chart.
+  refine ⟨{ toMorseBottChart := B
             weight_eq_neg_one_or_eq_one := hw
-            ncard_weight_neg := by
-              rw [← QuadraticForm.sigNeg_weightedSumSquares_inv_two_mul_comp w L,
-                manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
-                (IsManifold.maximalAtlas_subset_of_le (by simp) he) hpe hgP] },
+            ncard_weight_neg := B.manifoldMorseIndex_eq_ncard_weight_neg.symm },
     hsrc ▸ inter_subset_left, e.restr_coe s, rfl, rfl⟩
 
 end Model
