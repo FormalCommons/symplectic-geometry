@@ -23,7 +23,9 @@ shows that it carries the class of the point `x` to the class of `j x`.
 For an open partial homeomorphism `c : M → Q` and a point `x` of its source, the local homology
 of `M` at `x` can be read in `c`: in the source of `c` first, through the inverse of
 `TauCeti.localHomologyIsoOfIsOpenEmbedding` for the inclusion of the source, and then along
-`c.sourceRestrict`. With coefficients in a module, this reading is injective.
+`c.sourceRestrict`. With coefficients in a module, this reading is injective. In the same way,
+a degree above which local homology along compact subsets of `Q` vanishes bounds the local
+homology of `M` along compact subsets of the source of `c`.
 
 ## Main definitions
 
@@ -38,6 +40,9 @@ of `M` at `x` can be read in `c`: in the source of `c` first, through the invers
   map of excision along an open embedding is injective.
 * `OpenPartialHomeomorph.injective_localHomologyMap_sourceRestrict`: reading the local homology
   of `M` at `x` in an open partial homeomorphism, through its source, is injective.
+* `OpenPartialHomeomorph.isZero_localHomology_of_isCompact_of_subset_source`: local homology
+  along compact subsets of the source of an open partial homeomorphism `M → Q` vanishes above
+  any degree above which it vanishes along compact subsets of `Q`.
 
 ## References
 
@@ -134,6 +139,33 @@ theorem injective_localHomologyMap_sourceRestrict (c : OpenPartialHomeomorph M Q
     (c.sourceRestrict_preimage_singleton hx) isClosed_singleton
     (Set.singleton_subset_iff.2 ⟨_, c.sourceRestrict_apply ⟨x, hx⟩⟩) k).comp
     ((ModuleCat.mono_iff_injective _).1 inferInstance)
+
+end OpenPartialHomeomorph
+
+namespace OpenPartialHomeomorph
+
+open TauCeti
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  {M Q : Type w} [TopologicalSpace M] [TopologicalSpace Q] [T2Space M] [T2Space Q]
+
+/-- **Vanishing above a degree along compact sets, read in an open partial homeomorphism.** If
+local homology along compact subsets of a Hausdorff space `Q` vanishes above degree `n`, and
+`c : M → Q` is an open partial homeomorphism on a Hausdorff space `M`, then `Hₖ(M, M ∖ K)`
+vanishes for `k > n` and every compact subset `K` of the source of `c`: by excision it is the
+local homology of the source along `K`, which `c.sourceRestrict` embeds openly in `Q`. -/
+theorem isZero_localHomology_of_isCompact_of_subset_source (c : OpenPartialHomeomorph M Q)
+    {n : ℕ} (h : ∀ K : Set Q, IsCompact K → ∀ k, n < k → IsZero (localHomology R K k))
+    {K : Set M} (hK : IsCompact K) (hKc : K ⊆ c.source) {k : ℕ} (hk : n < k) :
+    IsZero (localHomology R K k) := by
+  have hj : IsOpenEmbedding (ContinuousMap.subtypeVal c.source) :=
+    c.open_source.isOpenEmbedding_subtypeVal
+  have hKj : K ⊆ range (ContinuousMap.subtypeVal c.source) := fun x hx ↦
+    ⟨⟨x, hKc hx⟩, ContinuousMap.subtypeVal_apply _ _⟩
+  refine (isZero_localHomology_iff_of_isOpenEmbedding R _ hj rfl hK.isClosed hKj k).1 ?_
+  refine isZero_localHomology_of_isOpenEmbedding_of_isCompact R c.sourceRestrict
+    c.isOpenEmbedding_sourceRestrict h ?_ hk
+  rwa [hj.isInducing.isCompact_iff, image_preimage_eq_of_subset hKj]
 
 end OpenPartialHomeomorph
 
