@@ -196,12 +196,10 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
     TopCat.of ((Opens.map f).obj U) ⟶ X)) := ((Opens.map f).obj U).isOpenEmbedding
   haveI := HU.functor_isContinuous
   haveI := HV.functor_isContinuous
-  haveI : (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
-      TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).IsContinuous
-      (Opens.grothendieckTopology (TopCat.of U))
-      (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj U))) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- Mathlib's instance that `Opens.map` is continuous, named because instance search does not
+  -- find it here: its key `TopCat.carrier _` does not match the reduced carrier of `TopCat.of _`
+  haveI := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom (f.hom.restrictPreimage U) : TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)
   haveI := Functor.isContinuous_comp
     (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
       TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)) HV.isOpenMap.functor
@@ -260,10 +258,9 @@ noncomputable def sheafRestrictPushforwardAdjunction :
   haveI H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   haveI := H.functor_isContinuous
-  haveI : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  haveI := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   H.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
 
 variable {A}
@@ -279,10 +276,9 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
   have H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   have := H.functor_isContinuous
-  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  have := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app H.isOpenMap.adjunction _ _ F (op W)
 
 variable (A) in
@@ -295,10 +291,9 @@ lemma sheafRestrictPushforwardAdjunction_counit :
   have H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   have := H.functor_isContinuous
-  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  have := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   ext G V
   rw [sheafRestrictPushforwardAdjunction]
   -- `exact` rather than `rw`: the counit lives on sheaves on `(toTopCat X).obj U`, the lemma on

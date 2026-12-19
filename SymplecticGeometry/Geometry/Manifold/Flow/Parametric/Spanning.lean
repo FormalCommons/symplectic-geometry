@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Spanning by the parameter derivative of a family of perturbations of a vector field
@@ -189,13 +190,11 @@ theorem exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
   have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
   have hcont : Continuous fun z : (ι → ℝ) × M ↦ ((T, z.2, z.1) : ℝ × M × (ι → ℝ)) :=
     continuous_const.prodMk (continuous_snd.prodMk continuous_fst)
-  -- The condition holds near `(0, x)` for each `x ∈ C`, hence for small `s` uniformly on `C`.
-  have hev := hC.eventually_forall_of_forall_eventually (x₀ := (0 : ι → ℝ))
-    (P := fun s x ↦ ((T, x, s) : ℝ × M × (ι → ℝ)) ∈ _) fun x hx ↦
-    hcont.continuousAt.preimage_mem_nhds (hS.mem_nhds (by
-      simp only [Set.mem_ofPred_eq]; rw [h0]; exact hspan x hx))
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
-  exact ⟨δ, hδ, fun s hs ↦ hball (by rwa [dist_zero_right])⟩
+  -- The condition holds at `(0, x)` for each `x ∈ C`, hence for small `s` uniformly on `C`.
+  obtain ⟨δ, hδ, h⟩ := Metric.isOpen_iff.1 (hC.isOpen_setOfPred_forall_prodMk_mem
+    (hS.preimage hcont)) 0 fun x hx ↦ by
+      simp only [Set.mem_preimage, Set.mem_ofPred_eq]; rw [h0]; exact hspan x hx
+  exact ⟨δ, hδ, fun s hs ↦ h (by rwa [Metric.mem_ball, dist_zero_right])⟩
 
 /-- **Spanning at the parameter `0` persists for small parameters.** The case `L = id` of
 `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: if, for a

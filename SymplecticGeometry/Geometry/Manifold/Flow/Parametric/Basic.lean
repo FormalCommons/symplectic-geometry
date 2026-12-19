@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import TauCeti.Geometry.Manifold.MFDeriv.Translation
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Smooth families of vector fields and their flows
@@ -180,11 +181,9 @@ theorem exists_pos_forall_flowOf_add_sum_smul_mem (hn : 1 ≤ n) [IsManifold I n
     (contMDiff_flowOf_add_sum_smul hn hX₀ hY).continuous.comp
       (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
   have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
-  have hev := hC.eventually_forall_of_forall_eventually (x₀ := (0 : ι → ℝ))
-    (P := fun s x ↦ flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U) fun x hx ↦
-    hcont.continuousAt.preimage_mem_nhds (hU.mem_nhds (by simp only [h0]; exact hCU x hx))
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
-  exact ⟨δ, hδ, fun s hs ↦ hball (by rwa [dist_zero_right])⟩
+  obtain ⟨δ, hδ, h⟩ := Metric.isOpen_iff.1 (hC.isOpen_setOfPred_forall_prodMk_mem
+    (hU.preimage hcont)) 0 fun x hx ↦ by simp only [Set.mem_preimage, h0]; exact hCU x hx
+  exact ⟨δ, hδ, fun s hs ↦ h (by rwa [Metric.mem_ball, dist_zero_right])⟩
 
 /-- **The parameter derivative of a family written through another.** On a compact Hausdorff
 boundaryless `C¹` manifold modelled on a complete space, let `X₀` and every `Y i` be `C¹` vector

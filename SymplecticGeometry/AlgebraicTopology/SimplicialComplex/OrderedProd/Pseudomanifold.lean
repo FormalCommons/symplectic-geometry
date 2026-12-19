@@ -37,6 +37,18 @@ The same counts hold for `K.orderedProdLex L` on `α ×ₗ β`, since the relabe
 injective (`PreAbstractSimplicialComplex.ncard_cofacets_map_image`). The cases `k = 0` and
 `l = 0` are included; there the second or third case does not occur.
 
+Two consequences follow. If every `(k - 1)`-simplex of `K` and every `(l - 1)`-simplex of `L`
+lies in one or two top simplices, the same holds for the `(k + l - 1)`-simplices of the product.
+If `K` and `L` are pure, a face of the product lies in its boundary subcomplex
+(`PreAbstractSimplicialComplex.pseudomanifoldBoundary`) exactly when its first projection lies in
+that of `K` or its second projection in that of `L`. A `(k + l - 1)`-simplex with a single
+cofacet is in the second or third case, which gives one inclusion; for the other, a face whose
+first projection lies in a `(k - 1)`-simplex `τK` of `K` with a single cofacet extends to a
+longest chain of `τK ×ˢ t`, for a top simplex `t` of `L`
+(`PreAbstractSimplicialComplex.exists_superset_mem_orderedProd`), which is in the second case.
+For `k = 0` the boundary subcomplex of `K` is empty, so only `L` contributes, and likewise for
+`l = 0`.
+
 ## Main results
 
 * `PreAbstractSimplicialComplex.card_image_fst_snd_of_mem_orderedProd`,
@@ -48,6 +60,12 @@ injective (`PreAbstractSimplicialComplex.ncard_cofacets_map_image`). The cases `
   `PreAbstractSimplicialComplex.ncard_cofacets_orderedProdLex_eq_fst`: the second case.
 * `PreAbstractSimplicialComplex.ncard_cofacets_orderedProd_eq_snd`,
   `PreAbstractSimplicialComplex.ncard_cofacets_orderedProdLex_eq_snd`: the third case.
+* `PreAbstractSimplicialComplex.ncard_cofacets_orderedProd_eq_one_or_two`,
+  `PreAbstractSimplicialComplex.ncard_cofacets_orderedProdLex_eq_one_or_two`: one or two
+  cofacets in the factors give one or two cofacets in the product.
+* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProd_iff`,
+  `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`: the boundary
+  subcomplex of the product.
 
 ## References
 
@@ -178,6 +196,100 @@ theorem ncard_cofacets_orderedProd_eq_snd (hK : ∀ s ∈ K, s.card ≤ k + 1)
     ?_ (hfst ▸ ht) (hsnd ▸ hs)
   rw [card_image_of_injective _ Prod.swap_injective, hτc, add_comm]
 
+/-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and every
+`(k - 1)`-simplex of `K` and every `(l - 1)`-simplex of `L` lies in one or two top simplices, then
+every `(k + l - 1)`-simplex of `K.orderedProd L` lies in one or two `(k + l)`-simplices. -/
+theorem ncard_cofacets_orderedProd_eq_one_or_two (hK : ∀ s ∈ K, s.card ≤ k + 1)
+    (hL : ∀ t ∈ L, t.card ≤ l + 1)
+    (hK₂ : ∀ s ∈ K, s.card = k → (K.cofacets k s).ncard = 1 ∨ (K.cofacets k s).ncard = 2)
+    (hL₂ : ∀ t ∈ L, t.card = l → (L.cofacets l t).ncard = 1 ∨ (L.cofacets l t).ncard = 2)
+    {τ : Finset (α × β)} (hτ : τ ∈ K.orderedProd L) (hτc : τ.card = k + l) :
+    ((K.orderedProd L).cofacets (k + l) τ).ncard = 1 ∨
+      ((K.orderedProd L).cofacets (k + l) τ).ncard = 2 := by
+  rcases card_image_fst_snd_of_mem_orderedProd hK hL hτ hτc with ⟨hs, ht⟩ | ⟨hs, ht⟩ | ⟨hs, ht⟩
+  · exact Or.inr (ncard_cofacets_orderedProd_eq_two hK hL hτ hτc hs ht)
+  · rw [ncard_cofacets_orderedProd_eq_fst hK hL hτ hτc hs ht]
+    exact hK₂ _ (image_fst_mem_of_mem_orderedProd hτ) hs
+  · rw [ncard_cofacets_orderedProd_eq_snd hK hL hτ hτc hs ht]
+    exact hL₂ _ (image_snd_mem_of_mem_orderedProd hτ) ht
+
+/-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, then for each face of
+the boundary subcomplex of `K.orderedProd L`, as a pseudomanifold of dimension `k + l`, its first
+projection lies in the boundary subcomplex of `K` or its second projection in that of `L`. -/
+theorem image_fst_mem_or_image_snd_mem_of_mem_pseudomanifoldBoundary_orderedProd
+    (hK : ∀ s ∈ K, s.card ≤ k + 1) (hL : ∀ t ∈ L, t.card ≤ l + 1) {σ : Finset (α × β)}
+    (hσ : σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l)) :
+    σ.image Prod.fst ∈ K.pseudomanifoldBoundary k ∨
+      σ.image Prod.snd ∈ L.pseudomanifoldBoundary l := by
+  obtain ⟨hne, τ, hτ, hτc, h1, hστ⟩ := mem_pseudomanifoldBoundary.mp hσ
+  -- `τ` lies in exactly one cofacet, so it is not in the first case of the count.
+  rcases card_image_fst_snd_of_mem_orderedProd hK hL hτ hτc with ⟨hs, ht⟩ | ⟨hs, ht⟩ | ⟨hs, ht⟩
+  · rw [ncard_cofacets_orderedProd_eq_two hK hL hτ hτc hs ht] at h1
+    exact absurd h1 (by decide)
+  · rw [ncard_cofacets_orderedProd_eq_fst hK hL hτ hτc hs ht] at h1
+    exact Or.inl (mem_pseudomanifoldBoundary.mpr ⟨hne.image _, _,
+      image_fst_mem_of_mem_orderedProd hτ, hs, h1, image_subset_image hστ⟩)
+  · rw [ncard_cofacets_orderedProd_eq_snd hK hL hτ hτc hs ht] at h1
+    exact Or.inr (mem_pseudomanifoldBoundary.mpr ⟨hne.image _, _,
+      image_snd_mem_of_mem_orderedProd hτ, ht, h1, image_subset_image hστ⟩)
+
+/-- If the faces of `K` have at most `k + 1` vertices and `L` is pure of dimension `l`, a face of
+`K.orderedProd L` whose first projection lies in the boundary subcomplex of `K` lies in the
+boundary subcomplex of `K.orderedProd L`, as a pseudomanifold of dimension `k + l`. -/
+theorem mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem (hK : ∀ s ∈ K, s.card ≤ k + 1)
+    (hL : L.IsPure l) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
+    (hσK : σ.image Prod.fst ∈ K.pseudomanifoldBoundary k) :
+    σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) := by
+  obtain ⟨hne, τK, hτK, hτKc, h1, hστK⟩ := mem_pseudomanifoldBoundary.mp hσK
+  obtain ⟨-, hσL, hch⟩ := mem_orderedProd_iff.mp hσ
+  obtain ⟨t, ht, hσt, htc⟩ := hL.exists_coface hσL
+  have hσst : σ ⊆ τK ×ˢ t := subset_product.trans (product_subset_product hστK hσt)
+  -- Extend `σ` to a longest chain `τ` of `τK ×ˢ t`; its projections are `τK` and `t`.
+  obtain ⟨τ, hτ, hστ, hτst, hτc⟩ := exists_superset_mem_orderedProd hτK ht hσst hch
+  have hτs : τ.image Prod.fst ⊆ τK := (image_subset_image hτst).trans subset_product_image_fst
+  have hτt : τ.image Prod.snd ⊆ t := (image_subset_image hτst).trans subset_product_image_snd
+  have hL' : ∀ t ∈ L, t.card ≤ l + 1 := fun _ h => hL.card_le h
+  have hτc' : τ.card = k + l := by omega
+  obtain ⟨hs, ht'⟩ : (τ.image Prod.fst).card = k ∧ (τ.image Prod.snd).card = l + 1 := by
+    have := card_image_fst_snd_of_mem_orderedProd hK hL' hτ hτc'
+    have := card_le_card hτs
+    have := card_le_card hτt
+    omega
+  have hs' : τ.image Prod.fst = τK := eq_of_subset_of_card_le hτs (by omega)
+  refine mem_pseudomanifoldBoundary.mpr ⟨hne.of_image, τ, hτ, hτc', ?_, hστ⟩
+  rw [ncard_cofacets_orderedProd_eq_fst hK hL' hτ hτc' hs ht', hs', h1]
+
+/-- If `K` is pure of dimension `k` and the faces of `L` have at most `l + 1` vertices, a face of
+`K.orderedProd L` whose second projection lies in the boundary subcomplex of `L` lies in the
+boundary subcomplex of `K.orderedProd L`, as a pseudomanifold of dimension `k + l`. -/
+theorem mem_pseudomanifoldBoundary_orderedProd_of_image_snd_mem (hK : K.IsPure k)
+    (hL : ∀ t ∈ L, t.card ≤ l + 1) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
+    (hσL : σ.image Prod.snd ∈ L.pseudomanifoldBoundary l) :
+    σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) := by
+  -- The case of the first factor, through the swap of the factors.
+  rw [← image_mem_map_iff Prod.swap_injective, ← pseudomanifoldBoundary_map Prod.swap_injective,
+    map_orderedProd_swap, add_comm k l]
+  refine mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem hL hK
+    (image_swap_mem_orderedProd_iff.mpr hσ) ?_
+  simpa [image_image, Function.comp_def] using hσL
+
+/-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
+`K.orderedProd L`, as a pseudomanifold of dimension `k + l`, consists of the faces of
+`K.orderedProd L` whose first projection lies in the boundary subcomplex of `K` or whose second
+projection lies in that of `L`. -/
+theorem mem_pseudomanifoldBoundary_orderedProd_iff (hK : K.IsPure k) (hL : L.IsPure l)
+    {σ : Finset (α × β)} :
+    σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) ↔
+      σ ∈ K.orderedProd L ∧ (σ.image Prod.fst ∈ K.pseudomanifoldBoundary k ∨
+        σ.image Prod.snd ∈ L.pseudomanifoldBoundary l) := by
+  have hK' : ∀ s ∈ K, s.card ≤ k + 1 := fun _ h => hK.card_le h
+  have hL' : ∀ t ∈ L, t.card ≤ l + 1 := fun _ h => hL.card_le h
+  refine ⟨fun hσ => ⟨pseudomanifoldBoundary_le _ _ hσ,
+    image_fst_mem_or_image_snd_mem_of_mem_pseudomanifoldBoundary_orderedProd hK' hL' hσ⟩, ?_⟩
+  rintro ⟨hσ, hσK | hσL⟩
+  · exact mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem hK' hL hσ hσK
+  · exact mem_pseudomanifoldBoundary_orderedProd_of_image_snd_mem hK hL' hσ hσL
+
 /-! ### The staircase product on `α ×ₗ β` -/
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, the projections of a
@@ -243,6 +355,45 @@ theorem ncard_cofacets_orderedProdLex_eq_snd (hK : ∀ s ∈ K, s.card ≤ k + 1
   rw [ncard_cofacets_orderedProdLex]
   exact ncard_cofacets_orderedProd_eq_snd hK hL (mem_orderedProdLex_iff.mp hτ)
     (by rwa [card_image_of_injective _ ofLex.injective]) hs ht
+
+/-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and every
+`(k - 1)`-simplex of `K` and every `(l - 1)`-simplex of `L` lies in one or two top simplices, then
+every `(k + l - 1)`-simplex of `K.orderedProdLex L` lies in one or two `(k + l)`-simplices. -/
+theorem ncard_cofacets_orderedProdLex_eq_one_or_two (hK : ∀ s ∈ K, s.card ≤ k + 1)
+    (hL : ∀ t ∈ L, t.card ≤ l + 1)
+    (hK₂ : ∀ s ∈ K, s.card = k → (K.cofacets k s).ncard = 1 ∨ (K.cofacets k s).ncard = 2)
+    (hL₂ : ∀ t ∈ L, t.card = l → (L.cofacets l t).ncard = 1 ∨ (L.cofacets l t).ncard = 2)
+    {τ : Finset (α ×ₗ β)} (hτ : τ ∈ K.orderedProdLex L) (hτc : τ.card = k + l) :
+    ((K.orderedProdLex L).cofacets (k + l) τ).ncard = 1 ∨
+      ((K.orderedProdLex L).cofacets (k + l) τ).ncard = 2 := by
+  rw [ncard_cofacets_orderedProdLex]
+  exact ncard_cofacets_orderedProd_eq_one_or_two hK hL hK₂ hL₂ (mem_orderedProdLex_iff.mp hτ)
+    (by rwa [card_image_of_injective _ ofLex.injective])
+
+/-- A finite set `σ` of vertices of `K.orderedProdLex L` lies in the boundary subcomplex of
+`K.orderedProdLex L`, as a pseudomanifold of dimension `n`, exactly when `σ.image ofLex` lies in
+that of `K.orderedProd L`. -/
+theorem mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex {n : ℕ}
+    {σ : Finset (α ×ₗ β)} :
+    σ ∈ (K.orderedProdLex L).pseudomanifoldBoundary n ↔
+      σ.image ofLex ∈ (K.orderedProd L).pseudomanifoldBoundary n := by
+  have hσ : (σ.image ofLex).image toLex = σ := by simp [image_image, Function.comp_def]
+  conv_lhs => rw [← hσ]
+  rw [orderedProdLex_def, pseudomanifoldBoundary_map toLex.injective,
+    image_mem_map_iff toLex.injective]
+
+/-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
+`K.orderedProdLex L`, as a pseudomanifold of dimension `k + l`, consists of the faces of
+`K.orderedProdLex L` whose first projection lies in the boundary subcomplex of `K` or whose second
+projection lies in that of `L`. -/
+theorem mem_pseudomanifoldBoundary_orderedProdLex_iff (hK : K.IsPure k) (hL : L.IsPure l)
+    {σ : Finset (α ×ₗ β)} :
+    σ ∈ (K.orderedProdLex L).pseudomanifoldBoundary (k + l) ↔
+      σ ∈ K.orderedProdLex L ∧
+        ((σ.image ofLex).image Prod.fst ∈ K.pseudomanifoldBoundary k ∨
+          (σ.image ofLex).image Prod.snd ∈ L.pseudomanifoldBoundary l) := by
+  rw [mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex,
+    mem_pseudomanifoldBoundary_orderedProd_iff hK hL, mem_orderedProdLex_iff]
 
 end PreAbstractSimplicialComplex
 
