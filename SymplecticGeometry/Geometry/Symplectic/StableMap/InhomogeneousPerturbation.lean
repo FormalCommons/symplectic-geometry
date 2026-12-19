@@ -124,7 +124,7 @@ private theorem hasDerivAt_smul_chartReading (hn : 1 ≤ n)
       (contMDiffAt_id.prodMk contMDiffAt_const)).mdifferentiableAt (by simp)
   have h1 : mvfderiv 𝓘(ℝ) (chartReading ν z (u 0 z) ∘ fun t ↦ u t z) 0 (1 : ℝ) =
       mvfderiv I (chartReading ν z (u 0 z)) (u 0 z) (variation I u z) := by
-    rw [variation_def]
+    rw [variation_eq_mfderiv]
     exact mvfderiv_comp_apply 0 hR hγ (1 : ℝ)
   have hd : HasDerivAt (chartReading ν z (u 0 z) ∘ fun t ↦ u t z)
       (mvfderiv I (chartReading ν z (u 0 z)) (u 0 z) (variation I u z)) 0 := by
