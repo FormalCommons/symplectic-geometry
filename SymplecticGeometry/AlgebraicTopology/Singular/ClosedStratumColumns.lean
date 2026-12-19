@@ -250,8 +250,8 @@ theorem closedStratumColumnSuccIso_hom_π (i : ℕ) {s : S} (hst : s < t)
         (closedStratumPieceIso p L hst).hom := by
   refine biproduct.hom_ext' _ _ fun r ↦ ?_
   obtain ⟨⟨r, hrt⟩, hr⟩ := r
-  have hrt' : r < t := lt_of_le_of_ne hrt (ne_of_apply_ne dim (by
-    have : dim r = _ := hr; push_cast at this; omega))
+  have hrt' : r < t := by
+    simpa using (closedStratumColumnSuccEquiv i ⟨⟨r, hrt⟩, hr⟩).val.property
   rw [ι_closedStratumColumnSuccIso_hom_assoc p L i hrt' hr]
   by_cases hrs : r = s
   · subst hrs
@@ -272,8 +272,8 @@ theorem stratifiedChainsColumnD_comp_closedStratumColumnSuccIso_hom (i : ℕ) :
   refine biproduct.hom_ext' _ _ fun r ↦ biproduct.hom_ext _ _ fun u ↦ ?_
   obtain ⟨⟨r, hrt⟩, hr⟩ := r
   obtain ⟨⟨u, hut⟩, hu⟩ := u
-  have hrt' : r < t := lt_of_le_of_ne hrt (ne_of_apply_ne dim (by
-    have : dim r = _ := hr; push_cast at this; omega))
+  have hrt' : r < t := by
+    simpa using (closedStratumColumnSuccEquiv (i + 1) ⟨⟨r, hrt⟩, hr⟩).val.property
   rw [Category.assoc, Category.assoc, closedStratumColumnSuccIso_hom_π p L i hut hu,
     ι_closedStratumColumnSuccIso_hom_assoc p L (i + 1) hrt' hr]
   simp only [Category.assoc]
