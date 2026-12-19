@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import TauCeti.Analysis.Calculus.FDeriv.QuadraticMap
-import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
+import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
 # The linear field of a splitting is gradient-like for adapted quadratic forms
@@ -37,9 +37,10 @@ here holding at every point rather than near one.
 
 The derivative of `Q` at `z` is `v ↦ polar Q z v` (Tau Ceti's `QuadraticMap.fderiv_apply`).
 Writing `z = u + w` with `u ∈ U` and `w ∈ W`, the cross terms cancel and
-`polar Q z (A z) = 2 * (Q u - Q w)`, which is bounded below by a multiple of `‖z‖ ^ 2` since
-positive definite forms are coercive (`QuadraticMap.PosDef.exists_pos_mul_norm_sq_le`); both
-`‖A z‖` and `‖dQ_z‖` are bounded above by multiples of `‖z‖`.
+`polar Q z (A z) = 2 * (Q u - Q w)`, which is positive for `z ≠ 0`. In finite dimension this
+bounds it below by a positive multiple of `‖z‖ ^ 2` (Tau Ceti's
+`IsCompact.exists_pos_forall_mul_norm_sq_le_compRight`, for the one field `A`); both `‖A z‖` and
+`‖dQ_z‖` are bounded above by multiples of `‖z‖`.
 -/
 
 public section
@@ -56,17 +57,44 @@ theorem exists_pos_mul_le_fderiv_apply_of_isCompl {U W : Submodule ℝ E} (h : I
     {Q : QuadraticForm ℝ E} (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef)
     {A : E →L[ℝ] E} (hAU : ∀ u ∈ U, A u = u) (hAW : ∀ w ∈ W, A w = -w) :
     ∃ c > 0, ∀ z, c * (‖A z‖ ^ 2 + ‖fderiv ℝ Q z‖ ^ 2) ≤ fderiv ℝ Q z (A z) := by
-  obtain ⟨a, ha, hUa⟩ := hU.exists_pos_mul_norm_sq_le
-  obtain ⟨b, hb, hWb⟩ := hW.exists_pos_mul_norm_sq_le
   -- The derivative of `Q`, as a continuous linear map of the point.
   set B : E →L[ℝ] E →L[ℝ] ℝ := (QuadraticMap.polarBilin Q).toContinuousBilinearMap
   have hB (z : E) : fderiv ℝ Q z = B z := by
     ext v
     rw [QuadraticMap.fderiv_apply, LinearMap.toContinuousBilinearMap_apply,
       QuadraticMap.polarBilin_apply_apply]
-  set m := min a b
+  -- Along `A`, the derivative is `2 * (Q p - Q q)`, where `z = p + q` with `p ∈ U`, `q ∈ W`.
+  have hpol (z : E) : B z (A z) =
+      2 * (Q (U.projection W h z) - Q (W.projection U h.symm z)) := by
+    set p := U.projection W h z
+    set q := W.projection U h.symm z
+    have hz : p + q = z := Submodule.projection_add_projection_eq_self h z
+    have hAz : A z = p - q := by
+      rw [← hz, map_add, hAU p (Submodule.projection_apply_mem h z),
+        hAW q (Submodule.projection_apply_mem h.symm z), sub_eq_add_neg]
+    rw [← hB, QuadraticMap.fderiv_apply, hAz, ← hz, QuadraticMap.polar_add_left,
+      QuadraticMap.polar_sub_right, QuadraticMap.polar_sub_right, QuadraticMap.polar_self,
+      QuadraticMap.polar_self, QuadraticMap.polar_comm Q q p]
+    simp only [nsmul_eq_mul, Nat.cast_ofNat]
+    ring
+  -- This is positive for `z ≠ 0`, which gives the lower bound `m * ‖z‖ ^ 2 ≤ dQ_z (A z)`.
+  obtain ⟨m, hm, hlow⟩ := (isCompact_singleton (x := A)).exists_pos_forall_mul_norm_sq_le_compRight
+    B (by
+      rintro _ rfl v hv
+      rw [hpol]
+      have hp := Submodule.projection_apply_mem h v
+      have hq := Submodule.projection_apply_mem h.symm v
+      have hp0 : 0 ≤ Q (U.projection W h v) := hU.nonneg ⟨_, hp⟩
+      have hq0 : 0 ≤ -Q (W.projection U h.symm v) := hW.nonneg ⟨_, hq⟩
+      by_cases hpv : U.projection W h v = 0
+      · have hqv : W.projection U h.symm v ≠ 0 := fun hqv ↦ hv <| by
+          rw [← Submodule.projection_add_projection_eq_self h v, hpv, hqv, add_zero]
+        have : 0 < -Q (W.projection U h.symm v) :=
+          hW ⟨_, hq⟩ (by simpa [Subtype.ext_iff] using hqv)
+        linarith
+      · have : 0 < Q (U.projection W h v) := hU ⟨_, hp⟩ (by simpa [Subtype.ext_iff] using hpv)
+        linarith)
   set M := ‖A‖ ^ 2 + ‖B‖ ^ 2 + 1
-  have hm : 0 < m := lt_min ha hb
   have hM : 0 < M := by positivity
   refine ⟨m / M, by positivity, fun z ↦ ?_⟩
   -- The upper bound `‖A z‖ ^ 2 + ‖dQ_z‖ ^ 2 ≤ M * ‖z‖ ^ 2`.
@@ -79,32 +107,10 @@ theorem exists_pos_mul_le_fderiv_apply_of_isCompl {U W : Submodule ℝ E} (h : I
     have h₂' : ‖B z‖ ^ 2 ≤ ‖B‖ ^ 2 * ‖z‖ ^ 2 := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) h₂ 2
     nlinarith [sq_nonneg ‖z‖]
-  -- The lower bound `m * ‖z‖ ^ 2 ≤ dQ_z (A z)`.
-  set p := U.projection W h z
-  set q := W.projection U h.symm z
-  have hz : p + q = z := Submodule.projection_add_projection_eq_self h z
-  have hp : p ∈ U := Submodule.projection_apply_mem h z
-  have hq : q ∈ W := Submodule.projection_apply_mem h.symm z
-  have hAz : A z = p - q := by
-    rw [← hz, map_add, hAU p hp, hAW q hq, sub_eq_add_neg]
-  have hpol : fderiv ℝ Q z (A z) = 2 * (Q p - Q q) := by
-    rw [QuadraticMap.fderiv_apply, hAz, ← hz, QuadraticMap.polar_add_left,
-      QuadraticMap.polar_sub_right, QuadraticMap.polar_sub_right, QuadraticMap.polar_self,
-      QuadraticMap.polar_self, QuadraticMap.polar_comm Q q p]
-    simp only [nsmul_eq_mul, Nat.cast_ofNat]
-    ring
-  have hp' : a * ‖p‖ ^ 2 ≤ Q p := by simpa using hUa ⟨p, hp⟩
-  have hq' : b * ‖q‖ ^ 2 ≤ -Q q := by simpa using hWb ⟨q, hq⟩
-  have hnorm : ‖z‖ ^ 2 ≤ 2 * (‖p‖ ^ 2 + ‖q‖ ^ 2) :=
-    (pow_le_pow_left₀ (norm_nonneg z) (hz ▸ norm_add_le p q) 2).trans add_sq_le
-  have hlow : m * ‖z‖ ^ 2 ≤ fderiv ℝ Q z (A z) := by
-    rw [hpol]
-    have hma : m ≤ a := min_le_left a b
-    have hmb : m ≤ b := min_le_right a b
-    nlinarith [sq_nonneg ‖p‖, sq_nonneg ‖q‖]
   calc m / M * (‖A z‖ ^ 2 + ‖fderiv ℝ Q z‖ ^ 2) ≤ m / M * (M * ‖z‖ ^ 2) := by gcongr
     _ = m * ‖z‖ ^ 2 := by field_simp
-    _ ≤ _ := hlow
+    _ ≤ B z (A z) := hlow A rfl z
+    _ = fderiv ℝ Q z (A z) := by rw [hB]
 
 /-- **The field of a splitting is gradient-like for adapted forms.** For a splitting
 `E = U ⊕ W`, the field `A = U.projection W - W.projection U`, which is the identity on `U` and
