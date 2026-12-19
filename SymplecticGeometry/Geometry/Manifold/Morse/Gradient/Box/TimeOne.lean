@@ -1,0 +1,230 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
+public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
+import TauCeti.Dynamics.LambdaLemma.ContDiff
+import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+
+/-!
+# The time-one map of the negative gradient flow in the box chart
+
+Let `M` be a compact boundaryless manifold modelled on a finite-dimensional real space `E`, `g` a
+smooth Riemannian metric on `M`, `f` a `C^(n+1)` function with `1 ≤ n`, and `c` a nondegenerate
+critical point of `f` of positive Morse index. Let `A` be the chart derivative at `c` of `-∇f`,
+`P` a projection giving an exponential dichotomy of `A`, and `q` a chart such as the box chart of
+`SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`, in which the local stable
+and unstable sets of `c` are the range and the kernel of `P`.
+
+This file reads the time-one map `Φ = q ∘ φ 1 ∘ q.symm` of the negative gradient flow `φ` on the
+product `Eₛ × Eᵤ` of the range and the kernel of `P`, as the map `F` with
+`(F (x, y)).1 + (F (x, y)).2 = Φ (x + y)`, and puts on both factors the norm of the inner product
+`g_c` of the metric at `c`. It shows that `F` satisfies every hypothesis of Tau Ceti's `C¹`
+λ-lemma `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`:
+
+* `F` is `C¹` at `0` (`SymplecticGeometry.contDiffAt_comp_negGradientFlow_comp_symm`);
+* its derivative at `0` is the product of the restrictions `S` and `T` of `exp A` to the two
+  factors (`SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`);
+* it keeps both axes near `0`
+  (`SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`);
+* `‖S‖₊ < 1` and `1 < ‖T⁻¹‖₊⁻¹` for the norm of `g_c`, since `exp A` contracts the range of `P`
+  and `exp (-A)` its kernel by the factor `Real.exp (-α)`
+  (`norm_exp_apply_projection_le_neg_mgradient` and
+  `norm_exp_neg_apply_sub_projection_le_neg_mgradient`, in the namespace
+  `TauCeti.IsManifoldNondegenerateCriticalPoint`).
+
+The tangent space at `c` with the inner product `g_c` is `E` with another norm. The time-one map,
+read there, is a map of a finite-dimensional normed space with derivative `exp A` at `0`, to which
+`ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`
+(`SymplecticGeometry.Dynamics.LambdaLemma.Splitting`) applies.
+
+The last bound needs the kernel of `P` to be nonzero, that is, the Morse index of `c` to be
+positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
+
+## Main results
+
+* `SymplecticGeometry.exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`: the time-one
+  map in the box chart satisfies the hypotheses of the `C¹` λ-lemma.
+* `SymplecticGeometry.exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm`: the
+  λ-lemma for the time-one map in the box chart.
+
+## References
+
+* [J. Palis and W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 2,
+  §7 (the λ-lemma).
+* [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
+  associative gluing*][Wehrheim2012], §2 (charts near the critical points).
+-/
+
+public section
+
+open Bundle Filter Function Metric NormedSpace Set Topology TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold NNReal
+
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+  {f : M → ℝ}
+
+/-- **The time-one map of the negative gradient flow in the box chart satisfies the hypotheses
+of the `C¹` λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of a
+`C^(n+1)` function `f`, `1 ≤ n`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, and
+`P` a projection commuting with `A` that gives an exponential dichotomy of `A` with rate `α > 0`.
+Let `q` be a chart of the maximal `C^n` atlas as given by
+`exists_mem_maximalAtlas_negGradientFlow_mem_iff`: `q c = 0`, the derivative of `q` at `c` read
+in the extended chart at `c` is the identity, and for `‖z‖ ≤ ρ` the forward orbit of `q.symm z`
+stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and the backward
+one exactly when `P z = 0`.
+
+Let `Eₛ` and `Eᵤ` be the range and the kernel of `P`, as subspaces of the tangent space at `c`
+with the norm of the metric at `c`. Then the time-one map `Φ = q ∘ φ 1 ∘ q.symm` of the negative
+gradient flow, read on `Eₛ × Eᵤ` as the map `F` with `(F (x, y)).1 + (F (x, y)).2 = Φ (x + y)`,
+is `C¹` at `0` and has derivative `S × T` at `0`, where `S` and `T` are the restrictions of
+`exp A` to `Eₛ` and `Eᵤ`; it maps both axes to themselves near `0`; and `‖S‖₊ < 1` and
+`1 < ‖T⁻¹‖₊⁻¹`. These are the hypotheses of
+`ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`. -/
+theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c))
+    {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        P z = 0)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
+      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
+      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
+        (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
+          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+        ContDiffAt ℝ 1 F 0 ∧
+        ∃ (S : Eₛ →L[ℝ] Eₛ) (T : Eᵤ ≃L[ℝ] Eᵤ),
+          (∀ x : Eₛ, (S x : TangentSpace 𝓘(ℝ, E) c) = exp A (x : TangentSpace 𝓘(ℝ, E) c)) ∧
+          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) = exp A (y : TangentSpace 𝓘(ℝ, E) c)) ∧
+          HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0 ∧
+          (∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) ∧ (∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0) ∧
+          ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
+  intro Eₛ Eᵤ hEₛ hEᵤ
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcrit := hc.mem_criticalPoints
+  -- The tangent space at `c` is `E` with the norm of `g` at `c`.
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
+    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) c).toContinuousLinearEquiv
+  set Φ := q ∘ negGradientFlow g hf 1 ∘ q.symm
+  -- `exp A` as a linear equivalence, with inverse `exp (-A)`.
+  let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
+  have h₁ : exp A * exp (-A) = 1 := by
+    rw [← exp_add_of_commute (Commute.neg_right (Commute.refl A)), add_neg_cancel, exp_zero]
+  have h₂ : exp (-A) * exp A = 1 := by
+    rw [← exp_add_of_commute (Commute.neg_left (Commute.refl A)), neg_add_cancel, exp_zero]
+  let Lₑ : E ≃L[ℝ] E := ContinuousLinearEquiv.ofContinuousLinearMap (exp A) (exp (-A))
+    h₁ h₂
+  let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans Lₑ).trans ι
+  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
+    (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp (P.comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E))
+  have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
+    rw [map_zero, ← hqc]
+    exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq 1 hcq
+      (by rwa [negGradientFlow_eq_self g hf hcrit])).of_le (by exact_mod_cast hn)
+  have hΦd : HasFDerivAt Φ (exp A) (ι.symm 0) := by
+    rw [map_zero, ← hqc, ← one_smul ℝ A]
+    exact hasFDerivAt_comp_negGradientFlow_comp_symm g hf hcrit hA hcq hqd 1
+  have hax := eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero g hf hcrit hcq hqc
+    hρ hr hPq 1
+  have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
+  have hEᵤ0 : Eᵤ ≠ ⊥ := by
+    obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
+      ((IsManifoldNondegenerateCriticalPoint.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
+        g hc hA hP hAP hα hs hu).symm ▸ hind)
+    refine (Submodule.ne_bot_iff _).2 ⟨ι v, ?_, fun h ↦ hv (Subtype.ext (ι.injective (h.trans
+      (map_zero ι).symm) : (v : E) = 0))⟩
+    rw [← SetLike.mem_coe, hEᵤ]
+    exact v.property
+  -- The general statement, for `ι ∘ Φ ∘ ι.symm`, which is `Φ` read in the tangent space at `c`.
+  exact ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
+    (P := Pᵥ) (ι.contDiff.contDiffAt.comp _ (hΦc.comp _ ι.symm.contDiff.contDiffAt))
+    ((ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _ (hΦd.comp _ ι.symm.hasFDerivAt))
+    (ContinuousLinearMap.ext fun v ↦ congr($(hP.eq) v))
+    (ContinuousLinearMap.ext fun v ↦ congr($(hAP.exp_left.eq) v))
+    (hι.eventually hax.1) (hι.eventually hax.2) (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
+    (IsManifoldNondegenerateCriticalPoint.norm_exp_apply_projection_le_neg_mgradient g hc hA hP hs)
+    (IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
+      g hc hA hP hu) hEₛ hEᵤ hEᵤ0
+
+/-- **The λ-lemma for the time-one map of the negative gradient flow in the box chart.** With
+the hypotheses and notation of
+`exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, let `F : Eₛ × Eᵤ → Eₛ × Eᵤ` be
+the time-one map read on the range `Eₛ` and the kernel `Eᵤ` of `P`, with the norm of the metric
+at `c`. For every slope bound `σ` there is `r₀ > 0` such that on every box of radius `r ≤ r₀`,
+if `g₀` is `σ`-Lipschitz on a ball of radius `ρ₀ ≤ r` of `Eᵤ` with values in the ball of
+radius `r` of `Eₛ`, then for every large `k` the `k`-th image under `F` of the graph of `g₀`
+contains the graph of a map `G k` on the ball of radius `r`, the maps `G k` tend to zero
+uniformly, and their Lipschitz constants tend to zero. -/
+theorem exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c))
+    {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        P z = 0)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
+      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
+      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
+        (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
+          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+        ∀ σ : ℝ≥0, ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, ∀ {g₀ : Eᵤ → Eₛ} {ρ₀ : ℝ}, 0 < ρ₀ → ρ₀ ≤ r →
+          LipschitzOnWith σ g₀ (closedBall 0 ρ₀) → MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) →
+          ∃ G : ℕ → Eᵤ → Eₛ,
+            (∀ᶠ k in atTop, ∀ z ∈ closedBall (0 : Eᵤ) r,
+              (G k z, z) ∈ F^[k] '' ((fun y ↦ (g₀ y, y)) '' closedBall 0 ρ₀)) ∧
+            (∀ τ : ℝ≥0, 0 < τ → ∀ᶠ k in atTop, LipschitzOnWith τ (G k) (closedBall 0 r)) ∧
+            TendstoUniformlyOn G 0 atTop (closedBall 0 r) := by
+  intro Eₛ Eᵤ hEₛ hEᵤ
+  obtain ⟨F, hF, hFc, S, T, -, -, hFd, hFs, hFu, hS, hT⟩ :=
+    exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf hn hfn hc hind hA hP hAP hα
+      hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
+  refine ⟨F, hF, fun σ ↦ ?_⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact hFc.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn hFd hFs hFu hS hT σ
+
+end SymplecticGeometry
+
+end
