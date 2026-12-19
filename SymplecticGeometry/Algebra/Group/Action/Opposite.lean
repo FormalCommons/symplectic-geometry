@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.Action.Hom
 public import Mathlib.Algebra.Group.Equiv.Opposite
-import Mathlib.Algebra.Group.Action.Basic
 
 /-!
 # The left action of a commutative monoid given by a right action
@@ -22,8 +21,7 @@ composing with it (`MulAction.compHom`) gives an action of `G` itself, by `g •
   action of `G` on `X` by `g • x = op g • x`. It is a definition and not an instance, since `X`
   may carry another action of `G`.
 * `MulAction.isCentralScalar_ofMulOpposite`: this action agrees with the action of `Gᵐᵒᵖ`.
-* `MulAction.isCancelSMul_ofMulOpposite`: for a commutative group, it is free when the action of
-  `Gᵐᵒᵖ` is.
+* `MulAction.isCancelSMul_ofMulOpposite`: it is free when the action of `Gᵐᵒᵖ` is.
 
 The continuity of this action is `MulAction.continuousSMul_ofMulOpposite`, in
 `SymplecticGeometry.Topology.Algebra.MulAction`.
@@ -58,14 +56,16 @@ theorem isCentralScalar_ofMulOpposite [CommMonoid G] [MulAction Gᵐᵒᵖ X] :
   letI := ofMulOpposite G X
   ⟨fun g x ↦ (ofMulOpposite_smul_def g x).symm⟩
 
-/-- For a commutative group `G`, the action `MulAction.ofMulOpposite` is free if the action of
+/-- The action `MulAction.ofMulOpposite` of a commutative monoid `G` is free if the action of
 `Gᵐᵒᵖ` is. -/
-theorem isCancelSMul_ofMulOpposite [CommGroup G] [MulAction Gᵐᵒᵖ X] [IsCancelSMul Gᵐᵒᵖ X] :
+theorem isCancelSMul_ofMulOpposite [CommMonoid G] [MulAction Gᵐᵒᵖ X] [IsCancelSMul Gᵐᵒᵖ X] :
     letI := ofMulOpposite G X
     IsCancelSMul G X :=
   letI := ofMulOpposite G X
-  isCancelSMul_iff_eq_one_of_smul_eq.mpr fun g x h ↦
-    op_injective (IsCancelSMul.eq_one_of_smul ((ofMulOpposite_smul_def g x).symm.trans h))
+  { left_cancel' := fun g a b h ↦ IsCancelSMul.left_cancel (op g) a b
+      ((ofMulOpposite_smul_def g a).symm.trans (h.trans (ofMulOpposite_smul_def g b)))
+    right_cancel' := fun a b c h ↦ op_injective (IsCancelSMul.right_cancel (op a) (op b) c
+      ((ofMulOpposite_smul_def a c).symm.trans (h.trans (ofMulOpposite_smul_def b c)))) }
 
 end MulAction
 
