@@ -170,6 +170,9 @@ lemma intervalDiagramTotalMap_app_eq_extendMap
         (Functor.whiskerRight f ((evaluation _ _).obj K))
           ((embeddingUpIntLE N).restrictionFunctor C))) (embeddingUpIntLE N) := by
   rw [intervalDiagramTotalMap_app, intervalDiagramRestrictionMap_app]
+  -- The two sides differ only in the source and target of the map of interval diagrams, written
+  -- as `(intervalDiagramRestriction D₁ N).obj K` on the left and as
+  -- `(D₁ ⋙ (evaluation _ _).obj K) ⋙ restrictionFunctor` on the right, which it is by definition.
   rfl
 
 /-- The isomorphism `intervalDiagramTotalMappingConeIso` on a compact set `K`:
