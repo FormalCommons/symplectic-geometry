@@ -10,7 +10,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
@@ -453,12 +453,6 @@ private lemma flagBicomplexXIso_inv_flagBicomplexExtendIso_hom
   -- unfolding; so the iso is not rewritten to its body, and `exact` compares the two.
   exact HomologicalComplex₂.extendXIso_inv_f_extendMap_f_f_extendFunctorObjXXIso_hom A.flagComplex
     (flagComplexCompIso ((ComplexShape.embeddingUpIntLE N).extendFunctor D) A).hom _ hk
-
-private instance (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ) :
-    ((HomologicalComplex₂.extendFunctor D (ComplexShape.embeddingUpIntLE 0)
-        (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex).HasTotal (ComplexShape.up ℤ) :=
-  HomologicalComplex₂.hasTotal_extendFunctor_obj
-    (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) _
 
 /-- **The homotopy colimit agrees with Tau Ceti's total in the bounded case.** For an interval
 diagram `A` of chain complexes indexed by `ℕ`, read as cochain complexes in degrees `N - •`

@@ -201,8 +201,8 @@ periodic orbits; nothing of this library but *Compatible structure space*
   `TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`,
   `TauCeti.interior_orderPolytope_nonempty` (in
   `Analysis/Convex/OrderPolytope.lean`), `simplexVertex_mem`, and the affine
-  map `simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
-  `SimplexCategory`, sending vertices to vertices
+  map `simplexCoordsMap f` of a map of vertices
+  `f : Fin (m + 1) → Fin (n + 1)`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).
 - `Floer.JHSimplex ω n`, a structure: a family `J` over `orderPolytope (Fin n)` of
   smooth almost complex structures on `M` tamed by `ω`
@@ -215,7 +215,7 @@ periodic orbits; nothing of this library but *Compatible structure space*
   smooth families of almost complex structures (as in
   `Floer/Transversality/Universal.lean`) and uses it if it is there. API:
   `@[ext]`, `JHSimplex.vertexJ`, `vertexH`, and `JHSimplex.pullback f`
-  along `simplexCoordsMap f` with `pullback_id`, `pullback_comp`,
+  along `simplexCoordsMap f.toOrderHom` with `pullback_id`, `pullback_comp`,
   `vertexH_pullback`.
 - `Floer.jh ω : SSet`, with `jh.obj ⦋n⦌ = JHSimplex ω n` and maps
   `pullback`. Main theorem, part of `4CBV7`:
@@ -300,11 +300,11 @@ second action or grading of a cap: the action is read off Tau Ceti's
 - `Floer.DiscCappedOrbit.finite_quotient`: for nondegenerate $H$ there are
   finitely many orbits of $\pi$ on `DiscCappedOrbit H`, from Tau Ceti's
   `finite_contractiblePeriodicSolutions_hamiltonianVectorField`.
-- On a path-connected `M`, `Floer.DiscCappedOrbit.toTauCeti : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`
-  (through `DiscClass.toOrbitCapClass`), with `toTauCeti_vadd` (the
+- On a path-connected `M`, `Floer.DiscCappedOrbit.toCappedOrbit : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`
+  (through `DiscClass.toOrbitCapClass`), with `toCappedOrbit_vadd` (the
   translation of the plan's `h` is Tau Ceti's translation by minus its
-  class), `action_eq_neg_action_toTauCeti` and
-  `grading_eq_sub_grading_toTauCeti`, which tie the two definitions above
+  class), `action_eq_neg_action_toCappedOrbit` and
+  `grading_eq_sub_grading_toCappedOrbit`, which tie the two definitions above
   to Tau Ceti's on the capped orbits that Tau Ceti has.
 
 Together with `Simplex.lean` this gives the *orbits* clause of `4CBV7`: the
