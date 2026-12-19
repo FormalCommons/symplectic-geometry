@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Union
-import Mathlib.Topology.LocalAtTarget
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -72,24 +71,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {d : ℤ} {𝒜₁ : ImplicitAtlasWithBoundary Γ E ρ T₁ act₁ X₁ bd₁ d}
   {𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T₂ act₂ X₂ bd₂ d}
 
-variable (𝒜₁ 𝒜₂) in
-/-- The boundary `∂X₁_I` of `𝒜₁` is an open subspace of the boundary of the union, through
-`Sum.inl`. -/
-private theorem isOpenEmbedding_boundary_inl (I : Finset A) :
-    IsOpenEmbedding fun x : 𝒜₁.boundary I ↦
-      (⟨.inl x, (inl_mem_boundary_union 𝒜₁ 𝒜₂).2 x.property⟩ : (𝒜₁.union 𝒜₂).boundary I) :=
-  (((𝒜₁.union 𝒜₂).boundary I).restrictPreimage_isOpenEmbedding IsOpenEmbedding.inl).comp
-    (Homeomorph.setCongr (ext fun _ ↦ (inl_mem_boundary_union 𝒜₁ 𝒜₂).symm)).isOpenEmbedding
-
-variable (𝒜₁ 𝒜₂) in
-/-- The boundary `∂X₂_I` of `𝒜₂` is an open subspace of the boundary of the union, through
-`Sum.inr`. -/
-private theorem isOpenEmbedding_boundary_inr (I : Finset A) :
-    IsOpenEmbedding fun y : 𝒜₂.boundary I ↦
-      (⟨.inr y, (inr_mem_boundary_union 𝒜₁ 𝒜₂).2 y.property⟩ : (𝒜₁.union 𝒜₂).boundary I) :=
-  (((𝒜₁.union 𝒜₂).boundary I).restrictPreimage_isOpenEmbedding IsOpenEmbedding.inr).comp
-    (Homeomorph.setCongr (ext fun _ ↦ (inr_mem_boundary_union 𝒜₁ 𝒜₂).symm)).isOpenEmbedding
-
 omit [DecidableEq A] [∀ α, Finite (Γ α)] in
 /-- Off the boundary, at a point `x` of the first summand, an element `g` of `Γ_I` fixing `x` acts
 on the local homology of the union at `x` by an integer `c` exactly when it acts on that of
@@ -135,8 +116,8 @@ private theorem boundary_inl_iff {I : Finset A} (x : 𝒜₁.boundary I) (g : (�
       localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
         (ImplicitAtlas.restrictAct act₁ 𝒜₁.boundary 𝒜₁.act_mem_boundary I g).toContinuousMap
         (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n = c • 𝟙 _ :=
-  localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding _ (isOpenEmbedding_boundary_inl 𝒜₁ 𝒜₂ I)
-    x (fun z ↦ Subtype.ext <| by
+  localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding _
+    (isOpenEmbedding_inl_boundary_union 𝒜₁ 𝒜₂ I) x (fun z ↦ Subtype.ext <| by
       simp only [Homeomorph.coe_toContinuousMap, ImplicitAtlas.coe_restrictAct_apply,
         ImplicitAtlas.unionAct_inl]) _ _ n c
 
@@ -155,8 +136,8 @@ private theorem boundary_inr_iff {I : Finset A} (y : 𝒜₂.boundary I) (g : (�
       localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
         (ImplicitAtlas.restrictAct act₂ 𝒜₂.boundary 𝒜₂.act_mem_boundary I g).toContinuousMap
         (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n = c • 𝟙 _ :=
-  localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding _ (isOpenEmbedding_boundary_inr 𝒜₁ 𝒜₂ I)
-    y (fun z ↦ Subtype.ext <| by
+  localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding _
+    (isOpenEmbedding_inr_boundary_union 𝒜₁ 𝒜₂ I) y (fun z ↦ Subtype.ext <| by
       simp only [Homeomorph.coe_toContinuousMap, ImplicitAtlas.coe_restrictAct_apply,
         ImplicitAtlas.unionAct_inr]) _ _ n c
 
@@ -208,7 +189,6 @@ theorem IsLocallyOrientable.union (h₁ : 𝒜₁.IsLocallyOrientable) (h₂ : �
         ImplicitAtlas.Core.inr_mem_kuranishiZeroSet_union] at hx₀
       exact (boundary_inr_iff ⟨y, hxb⟩ g hg₂ hg n _).2 (h₂.boundaryAtlas.localHomologyMap_eq
         (by rwa [regLocus_boundaryAtlas]) ((mem_kuranishiZeroSet_boundaryAtlas _).2 hx₀) hg₂ hn)
-
 
 /-- If the union `𝒜₁.union 𝒜₂` of two atlases with boundary is locally orientable, then so is the
 first atlas `𝒜₁`. -/
