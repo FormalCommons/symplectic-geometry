@@ -48,10 +48,11 @@ The refinement maps, their identity and composition lemmas, and the map of total
 follow Tau Ceti's `TauCeti.TopCat.openCoverSingularBicomplexMap`,
 `TauCeti.TopCat.openCoverSingularTotalMap` and their `_id` and `_comp` lemmas. Tau Ceti obtains its
 map from the functoriality of the Čech nerve; here the map is assembled factor by factor with
-`cechSingularBicomplexLift`, and it commutes with the Čech differential by
-`cechSingularBicomplex_d_π`. The coefficient maps are assembled in the same way, and
-`cechSingularBicomplexCoefficientMap_eq` identifies them with the image of
-`cechSingularCosimplicialCoefficientMap` under the alternating coface map complex. The
+`cechSingularBicomplexMap`, which needs only that the maps on the factors commute with
+restriction. The coefficient maps are assembled in the same way, as the case `r = id`, on the
+cosimplicial objects (`cechSingularCosimplicialCoefficientMap`) and on the double complexes,
+which `cechSingularBicomplexCoefficientMap_eq` relates through the alternating coface map
+complex. The
 pullback maps along a continuous map are built in the same way, also following
 `TauCeti.TopCat.openCoverSingularBicomplexMap` and
 `TauCeti.TopCat.openCoverSingularTotalMap`, which allow a map of spaces; their identity and
@@ -113,24 +114,14 @@ variable {L} {K N : LocalCoefficientSystem.{u, v, w} R Y} (η : L ⟶ K) (θ : K
 
 /-- The map of cosimplicial cochain complexes induced by a morphism `η : L ⟶ K` of local
 systems: on the factor of each tuple `a`, the coefficient map of the restriction of `η` to
-`openCoverTupleIntersection U a`. -/
+`openCoverTupleIntersection U a`. It is the case `r = id` of `cechSingularCosimplicialMap`. -/
 def cechSingularCosimplicialCoefficientMap :
-    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial K U where
-  app n := Limits.Pi.map fun a ↦ cochainComplexCoefficientMap
-    ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-      (ContinuousMap.subtypeVal _)).map η)
-  naturality m n α := by
-    refine Pi.hom_ext _ _ fun b ↦ ?_
-    simp [subsetCochainComplexPullback_coefficient_naturality]
-
-/-- In each simplicial degree, the map of cosimplicial cochain complexes induced by `η` is the
-product, over the tuples `a`, of the coefficient maps of the restrictions of `η` to
-`openCoverTupleIntersection U a`. -/
-lemma cechSingularCosimplicialCoefficientMap_app (n : SimplexCategory) :
-    (cechSingularCosimplicialCoefficientMap U η).app n =
-      Limits.Pi.map fun a : Fin (n.len + 1) → ι ↦ cochainComplexCoefficientMap
-        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-          (ContinuousMap.subtypeVal _)).map η) := (rfl)
+    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial K U :=
+  cechSingularCosimplicialMap L U K U id
+    (fun _ a ↦ cochainComplexCoefficientMap
+      ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+        (ContinuousMap.subtypeVal _)).map η))
+    fun _ _ _ _ ↦ subsetCochainComplexPullback_coefficient_naturality η _ |>.symm
 
 /-- On the factor of a tuple `a`, the map of cosimplicial cochain complexes induced by `η` is the
 coefficient map of the restriction of `η` to `openCoverTupleIntersection U a`. -/
@@ -142,25 +133,33 @@ lemma cechSingularCosimplicialCoefficientMap_app_π (n : SimplexCategory)
           restrictCochainComplex L (openCoverTupleIntersection U a)) a ≫
         cochainComplexCoefficientMap
           ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-            (ContinuousMap.subtypeVal _)).map η) := by
-  rw [cechSingularCosimplicialCoefficientMap_app, Limits.Pi.map_π]
+            (ContinuousMap.subtypeVal _)).map η) :=
+  -- The factor of `id ∘ a` in `cechSingularCosimplicialMap_app_π` is the factor of `a` by
+  -- definition of `Function.comp`; a rewrite of `id ∘ a` would change the type of the
+  -- coefficient map.
+  cechSingularCosimplicialMap_app_π L U K U id _ _ n a
+
+/-- In each simplicial degree, the map of cosimplicial cochain complexes induced by `η` is the
+product, over the tuples `a`, of the coefficient maps of the restrictions of `η` to
+`openCoverTupleIntersection U a`. -/
+lemma cechSingularCosimplicialCoefficientMap_app (n : SimplexCategory) :
+    (cechSingularCosimplicialCoefficientMap U η).app n =
+      Limits.Pi.map fun a : Fin (n.len + 1) → ι ↦ cochainComplexCoefficientMap
+        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+          (ContinuousMap.subtypeVal _)).map η) :=
+  Pi.hom_ext _ _ fun a ↦ by rw [cechSingularCosimplicialCoefficientMap_app_π, Limits.Pi.map_π]
 
 /-- The map of double complexes induced by a morphism `η : L ⟶ K` of local systems: on the
 factor of each tuple `a`, the coefficient map of the restriction of `η` to
-`openCoverTupleIntersection U a` (`cechSingularBicomplexCoefficientMap_f_π`). -/
+`openCoverTupleIntersection U a` (`cechSingularBicomplexCoefficientMap_f_π`). It is the case
+`r = id` of `cechSingularBicomplexMap`. -/
 def cechSingularBicomplexCoefficientMap :
-    cechSingularBicomplex L U ⟶ cechSingularBicomplex K U where
-  f p := cechSingularBicomplexLift K U p fun a ↦ cechSingularBicomplexπ L U p a ≫
-    cochainComplexCoefficientMap
+    cechSingularBicomplex L U ⟶ cechSingularBicomplex K U :=
+  cechSingularBicomplexMap L U K U id
+    (fun _ a ↦ cochainComplexCoefficientMap
       ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-        (ContinuousMap.subtypeVal _)).map η)
-  comm' := by
-    rintro p _ rfl
-    ext b : 1
-    simp only [Category.assoc, cechSingularBicomplex_d_π, cechSingularBicomplexLift_π_assoc,
-      cechSingularBicomplexLift_π, Preadditive.comp_sum, Preadditive.comp_zsmul,
-      cechSingularBicomplex_d_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp,
-      subsetCochainComplexPullback_coefficient_naturality]
+        (ContinuousMap.subtypeVal _)).map η))
+    fun _ _ _ _ ↦ subsetCochainComplexPullback_coefficient_naturality η _ |>.symm
 
 /-- On the factor of a tuple `a`, the map of double complexes induced by `η` is the coefficient
 map of the restriction of `η` to `openCoverTupleIntersection U a`. -/
@@ -170,7 +169,9 @@ lemma cechSingularBicomplexCoefficientMap_f_π (p : ℕ) (a : Fin (p + 1) → ι
       cechSingularBicomplexπ L U p a ≫ cochainComplexCoefficientMap
         ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
           (ContinuousMap.subtypeVal _)).map η) :=
-  cechSingularBicomplexLift_π K U p _ a
+  -- The factor of `id ∘ a` in `cechSingularBicomplexMap_π` is the factor of `a` by definition
+  -- of `Function.comp`; a rewrite of `id ∘ a` would change the type of the coefficient map.
+  cechSingularBicomplexMap_π L U K U id _ _ p a
 
 /-- The map of double complexes induced by `η` is the image of the map of cosimplicial cochain
 complexes under `AlgebraicTopology.alternatingCofaceMapComplex`, through the identifications
@@ -180,16 +181,8 @@ lemma cechSingularBicomplexCoefficientMap_eq :
       eqToHom (cechSingularBicomplex_eq L U) ≫
         (AlgebraicTopology.alternatingCofaceMapComplex _).map
           (cechSingularCosimplicialCoefficientMap U η) ≫
-        eqToHom (cechSingularBicomplex_eq K U).symm := by
-  ext p a : 2
-  rw [cechSingularBicomplexCoefficientMap_f_π, cechSingularBicomplexπ_eq, cechSingularBicomplexπ_eq,
-    HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f,
-    HomologicalComplex.eqToHom_f, Category.assoc, Category.assoc, Category.assoc,
-    eqToHom_trans_assoc]
-  -- The remaining `eqToHom` on the right joins the column of the alternating coface map complex
-  -- to the product, which are the same object; it is the identity by definition.
-  exact congrArg (eqToHom (cechSingularBicomplex_X L U p) ≫ ·)
-    (cechSingularCosimplicialCoefficientMap_app_π U η ⦋p⦌ a).symm
+        eqToHom (cechSingularBicomplex_eq K U).symm :=
+  cechSingularBicomplexMap_eq L U K U id _ _
 
 variable (L) in
 /-- The identity of `L` induces the identity of the double complex. -/
@@ -277,16 +270,10 @@ variable {κ : Type v} (V : κ → Opens Y) (r : κ → ι) (h : ∀ j, V j ≤ 
 family `V` with `V j ≤ U (r j)` for every `j`: its factor at a tuple `b` of indices of `V` is
 restriction from the factor of the tuple `r ∘ b` of indices of `U`
 (`cechSingularBicomplexRefinement_π`). -/
-def cechSingularBicomplexRefinement : cechSingularBicomplex L U ⟶ cechSingularBicomplex L V where
-  f p := cechSingularBicomplexLift L V p fun b ↦ cechSingularBicomplexπ L U p (r ∘ b) ≫
-    subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp_of_le h b)
-  comm' := by
-    rintro p _ rfl
-    ext b : 1
-    simp only [Category.assoc, cechSingularBicomplex_d_π, cechSingularBicomplexLift_π_assoc,
-      cechSingularBicomplexLift_π, Preadditive.comp_sum, Preadditive.comp_zsmul,
-      cechSingularBicomplex_d_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp,
-      subsetCochainComplexPullback_comp, Function.comp_assoc]
+def cechSingularBicomplexRefinement : cechSingularBicomplex L U ⟶ cechSingularBicomplex L V :=
+  cechSingularBicomplexMap L U L V r
+    (fun _ b ↦ subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp_of_le h b))
+    fun _ _ _ _ ↦ by simp only [subsetCochainComplexPullback_comp]
 
 /-- On the factor of a tuple `b` of indices of `V`, the refinement map is restriction from the
 factor of `r ∘ b`. -/
@@ -295,7 +282,7 @@ lemma cechSingularBicomplexRefinement_π (p : ℕ) (b : Fin (p + 1) → κ) :
     (cechSingularBicomplexRefinement L U V r h).f p ≫ cechSingularBicomplexπ L V p b =
       cechSingularBicomplexπ L U p (r ∘ b) ≫
         subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp_of_le h b) :=
-  cechSingularBicomplexLift_π L V p _ b
+  cechSingularBicomplexMap_π L U L V r _ _ p b
 
 /-- The refinement map of double complexes along the identity of `U` is the identity. -/
 @[simp]
@@ -390,17 +377,13 @@ restriction of `f`, of the factor of the tuple `r ∘ b` of indices of `U`
 (`cechSingularBicomplexPullback_π`). -/
 def cechSingularBicomplexPullback :
     cechSingularBicomplex L U ⟶
-      cechSingularBicomplex ((LocalCoefficientSystem.pullback f.hom).obj L) V where
-  f p := cechSingularBicomplexLift _ V p fun b ↦ cechSingularBicomplexπ L U p (r ∘ b) ≫
-    restrictCochainComplexPullback L f (openCoverTupleIntersection_subset_preimage_of_le h b)
-  comm' := by
-    rintro p _ rfl
-    ext b : 1
-    simp only [Category.assoc, cechSingularBicomplex_d_π, cechSingularBicomplexLift_π_assoc,
-      cechSingularBicomplexLift_π, Preadditive.comp_sum, Preadditive.comp_zsmul,
-      cechSingularBicomplex_d_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp,
-      subsetCochainComplexPullback_comp_restrictCochainComplexPullback,
-      restrictCochainComplexPullback_comp_subsetCochainComplexPullback, Function.comp_assoc]
+      cechSingularBicomplex ((LocalCoefficientSystem.pullback f.hom).obj L) V :=
+  cechSingularBicomplexMap L U _ V r
+    (fun _ b ↦
+      restrictCochainComplexPullback L f (openCoverTupleIntersection_subset_preimage_of_le h b))
+    fun _ _ _ _ ↦ by
+      simp only [subsetCochainComplexPullback_comp_restrictCochainComplexPullback,
+        restrictCochainComplexPullback_comp_subsetCochainComplexPullback]
 
 /-- On the factor of a tuple `b` of indices of `V`, the pullback map is the pullback along the
 restriction of `f` of the factor of `r ∘ b`. -/
@@ -410,7 +393,7 @@ lemma cechSingularBicomplexPullback_π (p : ℕ) (b : Fin (p + 1) → κ) :
         cechSingularBicomplexπ ((LocalCoefficientSystem.pullback f.hom).obj L) V p b =
       cechSingularBicomplexπ L U p (r ∘ b) ≫
         restrictCochainComplexPullback L f (openCoverTupleIntersection_subset_preimage_of_le h b) :=
-  cechSingularBicomplexLift_π _ V p _ b
+  cechSingularBicomplexMap_π L U _ V r _ _ p b
 
 /-- The pullback map commutes with the coaugmentations: Tau Ceti's pullback of the cochains of
 `Y` along `f`, followed by the coaugmentation of `V`, is the coaugmentation of `U` followed by
