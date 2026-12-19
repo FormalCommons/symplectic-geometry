@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.CategoryTheory.Products.Basic
 public import SymplecticGeometry.Topology.Category.CirclePair
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
+public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Contractible
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
@@ -70,6 +71,13 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 (`TopPair.mono_singularChainComplexFunctor_obj_map_f`), hence so is the map of cones
 (`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
 
+The quotient map $\pi : E(Y) \to B(Y)$ is a principal `Circle`-bundle (`circleBorel.isPrincipal`).
+This is the case of the Borel construction in
+`SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle`, for the equivariant
+projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate has positive
+`i`-th Milnor weight, the `i`-th label of that coordinate trivializes $\pi$, as
+`TauCeti.milnorTrivialization` does for $ES^1 \to BS^1$ (`circleBorel.atlas`).
+
 ## Main definitions
 
 * `SymplecticGeometry.circleUniversalSpace`: the space $ES^1$ with its free, jointly continuous
@@ -81,6 +89,7 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 * `SymplecticGeometry.circleBorel`: the natural quotient map $\pi : (E(Y), E(Y')) \to
   (B(Y), B(Y'))$.
 * `SymplecticGeometry.circleBorel.proj`: the natural projection $E(Y) \to Y$.
+* `SymplecticGeometry.circleBorel.atlas`: the atlas of $\pi$ given by the Milnor labels.
 * `SymplecticGeometry.circleChains.bifunctor`: the cone of $\pi_*$, as a functor of the coefficient
   object and the circle pair.
 * `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`.
@@ -89,6 +98,8 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 
 ## Main results
 
+* `SymplecticGeometry.circleBorel.isPrincipal`: $\pi : E(Y) \to B(Y)$ is a principal
+  `Circle`-bundle.
 * `SymplecticGeometry.circleChains.mono_map_of_subset`: an injective equivariant map of pairs
   `f` with $Y' = f^{-1}(Z')$, such as the inclusion of an invariant subpair, induces a
   monomorphism of cones in each degree.
@@ -533,6 +544,7 @@ lemma circleChains_def (R : Type u) [Ring R] :
   (rfl)
 
 open CategoryTheory in
+@[simp]
 lemma circleChains_obj (R : Type u) [Ring R] (P : CirclePair.{u}) :
     (circleChains R).obj P =
       (circleChains.bifunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, P) :=
@@ -658,6 +670,47 @@ theorem mono_map_of_subset (R : Type u) [Ring R]
   exact mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
 
 end circleChains
+
+/-! ### The Borel projection is a principal bundle -/
+
+namespace circleBorel
+
+open CategoryTheory CirclePair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable (P : CirclePair.{u})
+
+/-- The projection $E(Y) \to ES^1$ to the second factor is equivariant. -/
+lemma smul_snd_down (g : Circle) (x : totalSpace P) : (g • x).2.down = g • x.2.down := by
+  rw [Prod.smul_snd, ULift.smul_down]
+
+/-- The atlas of the quotient map $E(Y) \to B(Y)$ whose charts are read off the vertex labels of
+the second factor: the chart of index `i` lies over the points of $B(Y)$ whose $ES^1$ coordinate
+has positive `i`-th Milnor weight, and sends a point to its orbit and the `i`-th label of its
+$ES^1$ coordinate (`SymplecticGeometry.milnorOrbitAtlas`). -/
+def atlas :
+    TauCeti.MapFiber.Atlas Circle (Quotient.mk (MulAction.orbitRel Circle (totalSpace P))) :=
+  milnorOrbitAtlas (fun x : totalSpace P ↦ x.2.down) (by fun_prop) (smul_snd_down P)
+
+theorem atlas_def :
+    atlas P = milnorOrbitAtlas (fun x : totalSpace P ↦ x.2.down) (by fun_prop) (smul_snd_down P) :=
+  (rfl)
+
+/-- **The Borel projection is a principal bundle.** For a circle pair `P` with ambient space `Y`,
+the fibres of the quotient map $\pi : E(Y) \to B(Y)$ (`circleBorel.quotientMap`, whose underlying
+map is `Quotient.mk _` by `circleBorel.coe_quotientMap`) form a principal `Circle`-bundle, with
+the charts of `circleBorel.atlas` and with `Circle` acting on the right as it acts on $E(Y)$. -/
+theorem isPrincipal :
+    letI := (atlas P).fiberBundle
+    letI := MulAction.toMulOpposite Circle (totalSpace P)
+    letI := TauCeti.MapFiber.mulAction
+      (MulAction.quotientMk_toMulOpposite_smul (G := Circle) (X := totalSpace P))
+    TauCeti.PrincipalBundle Circle
+      (TauCeti.MapFiber (Quotient.mk (MulAction.orbitRel Circle (totalSpace P)))) :=
+  principalBundle_milnorOrbitAtlas _ _ _
+
+end circleBorel
 
 end SymplecticGeometry
 
