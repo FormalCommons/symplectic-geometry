@@ -167,6 +167,33 @@ lemma singularChainComplexFunctorShuffleTopPair_def (Q : TopPair.{u}) {T : C} (�
           ((TopPair.singularChainComplexFunctor C).map μ).app _ :=
   (rfl)
 
+/-- The shuffle map of `(X, A)` with a pair of the form `(Y, B)` is
+`TopCat.singularChainComplexFunctorShufflePair` followed by the map of coefficients, read in the
+pair `(Y, Set.range (TopPair.ofSubset B).map)` that `TopCat.singularChainComplexFunctorShuffleTopPair`
+lands in, which is `(Y, B)` by `TopPair.range_ofSubset_map`. -/
+lemma singularChainComplexFunctorShuffleTopPair_ofSubset {T : C} (μ : R ⊗ S ⟶ T) :
+    singularChainComplexFunctorShuffleTopPair X A R S (TopPair.ofSubset B) μ =
+      singularChainComplexFunctorShufflePair X Y A B R S ≫
+        ((TopPair.singularChainComplexFunctor C).map μ).app _ ≫
+          ((TopPair.singularChainComplexFunctor C).obj T).map (TopPair.ofSubsetMap (𝟙 _)
+            (by rw [TopPair.range_ofSubset_map]; exact fun _ h ↦ h)) := by
+  have hB : Set.MapsTo (𝟙 Y) B (Set.range (TopPair.ofSubset B).map) := by
+    rw [TopPair.range_ofSubset_map]
+    exact fun _ h ↦ h
+  have hι : (TopPair.isoOfSubsetRange (TopPair.ofSubset B)).hom = TopPair.ofSubsetMap (𝟙 Y) hB :=
+    TopPair.hom_ext_of_fst _ <| by
+      rw [TopPair.isoOfSubsetRange_hom_fst, TopPair.ofSubsetMap_fst]
+      -- the ambient space of `TopPair.ofSubset B` is `Y`, by definition
+      rfl
+  have hA : Set.MapsTo (𝟙 X) A A := fun _ h ↦ h
+  have hn := singularChainComplexFunctorShufflePair_naturality X Y A B R S (𝟙 X) hA (𝟙 Y) hB
+  rw [TopPair.ofSubsetMap_id hA, CategoryTheory.Functor.map_id] at hn
+  rw [singularChainComplexFunctorShuffleTopPair_def, hι]
+  -- `hn` is stated for `Y`, which is the ambient space of `TopPair.ofSubset B` by definition
+  refine ((reassoc_of% hn) _).trans ?_
+  rw [NatTrans.naturality]
+  simp only [id_tensorHom_id]
+
 /-- Naturality of `TopCat.singularChainComplexFunctorShuffleTopPair` in maps `(X, A) ⟶ (X', A')`
 and `Q ⟶ Q'`. -/
 @[reassoc]
