@@ -52,6 +52,15 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
 * `TauCeti.IntervalDiagram.prodEquiv_flagInterval_staircaseFlag`: it spans the interval of
   `S × T` that corresponds to the pair of intervals spanned by `σ` and `τ`.
 * `TauCeti.IntervalDiagram.staircaseFlag_inj`: distinct shuffles give distinct staircase flags.
+* `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
+  `TauCeti.IntervalDiagram.image_ofLinearExtension_staircaseFlag_subset`,
+  `TauCeti.IntervalDiagram.card_image_ofLinearExtension_staircaseFlag`: read in `S × T`, a
+  staircase flag is a chain of the grid of the vertices of `σ` and `τ` with `#σ + #τ - 1`
+  elements, the longest length that `IsChain.card_le_of_subset_product` allows.
+* `TauCeti.IntervalDiagram.existsUnique_image_ofLinearExtension_staircaseFlag_eq`: conversely,
+  each chain of that grid with `#σ + #τ - 1` elements comes from exactly one shuffle. Its core is
+  `TauCeti.IntervalDiagram.exists_image_staircaseFst_staircaseSnd_eq`, the same fact for the grid
+  `Fin (p + 1) × Fin (q + 1)` of indices.
 * `TauCeti.IntervalDiagram.staircaseFst_map_swap`, `TauCeti.IntervalDiagram.staircaseSnd_map_swap`:
   exchanging the steps `k` and `k + 1` keeps the counts after `j` steps for `j ≠ k + 1`; with
   `Finset.sign_shufflePerm_map_swap`, it changes the sign of a shuffle whose steps `k` and `k + 1`
@@ -421,6 +430,14 @@ lemma strictMono_orderEmbOfFin (hs : IsFlag s) (h : #s = m) :
     ((s.orderEmbOfFin h).strictMono hij).le) fun e ↦ hij.ne ((s.orderEmbOfFin h).injective
     (linearExtensionEquiv.symm.injective (by simpa only [coe_linearExtensionEquiv_symm] using e)))
 
+/-- The vertices of a flag, read in `S`, form a chain of `S`. -/
+lemma isChain_image_ofLinearExtension [DecidableEq S] (hs : IsFlag s) :
+    IsChain (· ≤ ·) ((s.image ofLinearExtension : Finset S) : Set S) := by
+  rintro x hx y hy -
+  obtain ⟨a, ha, rfl⟩ := mem_image.1 (mem_coe.1 hx)
+  obtain ⟨b, hb, rfl⟩ := mem_image.1 (mem_coe.1 hy)
+  exact hs.total a ha b hb
+
 end IsFlag
 
 /-! ### Staircase flags -/
@@ -607,6 +624,201 @@ lemma staircaseFlag_inj (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1
     simp only [ofLinearExtension_staircaseVertex_fst] at e₁
     exact Fin.mk.inj_iff.1 ((hσ'.strictMono_orderEmbOfFin hσ).injective e₁)
   · rw [staircaseFst_of_le c hk.le, staircaseFst_of_le c' hk.le, hc, hc']
+
+/-! ### Staircase flags as the longest chains of the grid -/
+
+/-- A chain of `Fin (p + 1) × Fin (q + 1)` with `p + q + 1` elements, for the coordinatewise order,
+is listed in increasing order by the sum of the coordinates, which takes each value from `0` to
+`p + q` once. -/
+private lemma exists_strictMono_of_isChain_of_card_eq {ρ : Finset (Fin (p + 1) × Fin (q + 1))}
+    (hρ : IsChain (· ≤ ·) (ρ : Set (Fin (p + 1) × Fin (q + 1)))) (hρc : #ρ = p + q + 1) :
+    ∃ r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1), StrictMono r ∧ (∀ k, r k ∈ ρ) ∧
+      ∀ k, (r k).1.val + (r k).2.val = k := by
+  let f : Fin (p + 1) × Fin (q + 1) → ℕ := fun r ↦ r.1.val + r.2.val
+  have hlt : ∀ r r' : Fin (p + 1) × Fin (q + 1), r < r' → f r < f r' := by
+    intro r r' h
+    have h1 := Fin.le_def.1 h.le.1
+    have h2 := Fin.le_def.1 h.le.2
+    have : r.1.val ≠ r'.1.val ∨ r.2.val ≠ r'.2.val := by
+      by_contra hn
+      push Not at hn
+      exact h.ne (Prod.ext (Fin.ext hn.1) (Fin.ext hn.2))
+    simp only [f]
+    omega
+  have hsurj : Set.SurjOn f ρ (range (p + q + 1) : Finset ℕ) := by
+    refine surjOn_of_injOn_of_card_le f (fun r _ ↦ ?_) (fun r hr r' hr' e ↦ ?_) (by simp [hρc])
+    · simp only [coe_range, Set.mem_Iio, f]
+      omega
+    · by_contra hne
+      rcases hρ hr hr' hne with h | h
+      · exact (hlt _ _ (lt_of_le_of_ne h hne)).ne e
+      · exact (hlt _ _ (lt_of_le_of_ne h (Ne.symm hne))).ne e.symm
+  have hex : ∀ k : Fin (p + q + 1), ∃ r ∈ ρ, f r = k := fun k ↦ by
+    obtain ⟨r, hr, e⟩ := hsurj (mem_coe.2 (mem_range.2 k.isLt))
+    exact ⟨r, hr, e⟩
+  choose r hrρ hrk using hex
+  refine ⟨r, fun k k' hk ↦ ?_, hrρ, hrk⟩
+  -- Two elements of the chain are comparable, and the smaller has the smaller sum.
+  rcases hρ.total (hrρ k) (hrρ k') with h | h
+  · refine lt_of_le_of_ne h fun e ↦ ?_
+    have := hrk k
+    have := hrk k'
+    rw [e] at *
+    omega
+  · rcases eq_or_lt_of_le h with e | h
+    · have := hrk k
+      have := hrk k'
+      rw [e] at *
+      omega
+    · have := hlt _ _ h
+      rw [hrk, hrk] at this
+      exact absurd hk (not_lt.2 this.le)
+
+/-- A chain of `Fin (p + 1) × Fin (q + 1)` for the coordinatewise order with `p + q + 1` elements
+is the set of the pairs of counts `(staircaseFst c k, staircaseSnd c k)`, `k ≤ p + q`, for some
+`(p, q)`-shuffle `c`: the sum of the coordinates numbers its elements from `0` to `p + q`, and `c`
+is the set of the steps at which the first coordinate goes up. -/
+theorem exists_image_staircaseFst_staircaseSnd_eq {ρ : Finset (Fin (p + 1) × Fin (q + 1))}
+    (hρ : IsChain (· ≤ ·) (ρ : Set (Fin (p + 1) × Fin (q + 1)))) (hρc : #ρ = p + q + 1) :
+    ∃ (c : Finset (Fin (p + q))) (hc : #c = p),
+      univ.image (fun k : Fin (p + q + 1) ↦
+        ((⟨staircaseFst c k, staircaseFst_lt hc k⟩ : Fin (p + 1)),
+          (⟨staircaseSnd c k, staircaseSnd_lt hc k⟩ : Fin (q + 1)))) = ρ := by
+  classical
+  obtain ⟨r, hr, hrρ, hrk⟩ := exists_strictMono_of_isChain_of_card_eq hρ hρc
+  let c : Finset (Fin (p + q)) := univ.filter fun l ↦ (r l.succ).1 ≠ (r l.castSucc).1
+  have hfst : ∀ k : Fin (p + q + 1), staircaseFst c k = (r k).1 := by
+    intro k
+    induction k using Fin.induction with
+    | zero =>
+      have := hrk 0
+      simp only [Fin.val_zero] at this
+      simp only [Fin.val_zero, staircaseFst_zero]
+      omega
+    | succ l ih =>
+      have hmono := (hr (Fin.castSucc_lt_succ (i := l))).le
+      have h1 := Fin.le_def.1 hmono.1
+      have h2 := Fin.le_def.1 hmono.2
+      have e1 := hrk l.succ
+      have e2 := hrk l.castSucc
+      simp only [Fin.val_succ, Fin.val_castSucc] at e1 e2 ih ⊢
+      rw [staircaseFst_succ, ih]
+      by_cases hl : l ∈ c
+      · simp only [hl, ↓reduceIte]
+        have : (r l.succ).1 ≠ (r l.castSucc).1 := (mem_filter.1 hl).2
+        have := Fin.val_ne_of_ne this
+        omega
+      · simp only [hl, ↓reduceIte]
+        have : (r l.succ).1 = (r l.castSucc).1 := by simpa [c] using hl
+        rw [this]
+        omega
+  have hc : #c = p := by
+    have := hfst (Fin.last _)
+    rw [Fin.val_last, staircaseFst_of_le c le_rfl] at this
+    have e := hrk (Fin.last _)
+    have := (r (Fin.last _)).1.isLt
+    have := (r (Fin.last _)).2.isLt
+    simp only [Fin.val_last] at e
+    omega
+  refine ⟨c, hc, ?_⟩
+  have himage : univ.image r = ρ := eq_of_subset_of_card_le
+    (fun x hx ↦ by obtain ⟨k, -, rfl⟩ := mem_image.1 hx; exact hrρ k)
+    (by rw [card_image_of_injective _ hr.injective, card_univ, Fintype.card_fin, hρc])
+  rw [← himage]
+  refine image_congr fun k _ ↦ Prod.ext (Fin.ext (hfst k)) (Fin.ext ?_)
+  have e := hrk k
+  have := hfst k
+  simp only [staircaseSnd_def]
+  omega
+
+section Decidable
+
+variable [DecidableEq S] [DecidableEq T]
+
+/-- The vertices of a staircase flag of `σ` and `τ`, read in `S × T`, lie in the grid of the
+vertices of `σ` and of `τ`. -/
+theorem image_ofLinearExtension_staircaseFlag_subset (hσ : #σ = p + 1) (hτ : #τ = q + 1)
+    (hc : #c = p) :
+    (staircaseFlag hσ hτ hc).image ofLinearExtension ⊆
+      σ.image ofLinearExtension ×ˢ τ.image ofLinearExtension := by
+  intro x hx
+  obtain ⟨_, h, rfl⟩ := mem_image.1 hx
+  obtain ⟨k, rfl⟩ := (mem_staircaseFlag hσ hτ hc).1 h
+  exact mem_product.2 ⟨by simpa using mem_image_of_mem _ (orderEmbOfFin_mem σ hσ _),
+    by simpa using mem_image_of_mem _ (orderEmbOfFin_mem τ hτ _)⟩
+
+/-- The vertices of a staircase flag of the flags `σ` and `τ` form a chain of `S × T` for the
+coordinatewise order. -/
+theorem isChain_image_ofLinearExtension_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ)
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
+    IsChain (· ≤ ·)
+      (((staircaseFlag hσ hτ hc).image ofLinearExtension : Finset (S × T)) : Set (S × T)) :=
+  (isFlag_staircaseFlag hσ' hτ' hσ hτ hc).isChain_image_ofLinearExtension
+
+/-- A staircase flag of sets with `p + 1` and `q + 1` elements has `#σ + #τ - 1` vertices in
+`S × T`: by `IsChain.card_le_of_subset_product`, no chain of the grid `σ × τ` has more. -/
+theorem card_image_ofLinearExtension_staircaseFlag (hσ : #σ = p + 1) (hτ : #τ = q + 1)
+    (hc : #c = p) :
+    #((staircaseFlag hσ hτ hc).image ofLinearExtension) + 1 = #σ + #τ := by
+  have hinj : Function.Injective (ofLinearExtension (S := S × T)) := by
+    simpa only [coe_linearExtensionEquiv_symm] using linearExtensionEquiv.symm.injective
+  rw [card_image_of_injective _ hinj, card_staircaseFlag, hσ, hτ]
+  omega
+
+/-- Let `σ` and `τ` be flags of `S` and `T` with `p + 1` and `q + 1` vertices. Every chain of the
+grid of their vertices in `S × T`, for the coordinatewise order, with `#σ + #τ - 1` elements is
+the set of vertices of the staircase flag of `σ` and `τ` along exactly one `(p, q)`-shuffle `c`.
+Together with `isChain_image_ofLinearExtension_staircaseFlag`,
+`image_ofLinearExtension_staircaseFlag_subset` and `card_image_ofLinearExtension_staircaseFlag`,
+the staircase flags are exactly the longest chains of the grid. -/
+theorem existsUnique_image_ofLinearExtension_staircaseFlag_eq (hσ' : IsFlag σ)
+    (hτ' : IsFlag τ) (hσ : #σ = p + 1) (hτ : #τ = q + 1) {ρ : Finset (S × T)}
+    (hρ : IsChain (· ≤ ·) (ρ : Set (S × T)))
+    (hρst : ρ ⊆ σ.image ofLinearExtension ×ˢ τ.image ofLinearExtension)
+    (hρc : #ρ + 1 = #σ + #τ) :
+    ∃! c : Finset (Fin (p + q)), ∃ hc : #c = p,
+      (staircaseFlag hσ hτ hc).image ofLinearExtension = ρ := by
+  classical
+  have hinj : Function.Injective (ofLinearExtension (S := S × T)) := by
+    simpa only [coe_linearExtensionEquiv_symm] using linearExtensionEquiv.symm.injective
+  refine existsUnique_of_exists_of_unique ?_ fun c c' ⟨hc, h⟩ ⟨hc', h'⟩ ↦
+    (staircaseFlag_inj hσ' hτ' hσ hτ hc hc').1 (image_injective hinj (h.trans h'.symm))
+  -- The vertices `(sᵢ, tⱼ)` of the grid, indexed by `(i, j)`.
+  let e : Fin (p + 1) × Fin (q + 1) → S × T := fun x ↦
+    (ofLinearExtension (σ.orderEmbOfFin hσ x.1), ofLinearExtension (τ.orderEmbOfFin hτ x.2))
+  have hu := hσ'.strictMono_orderEmbOfFin hσ
+  have hv := hτ'.strictMono_orderEmbOfFin hτ
+  have he : ∀ x y, e x ≤ e y ↔ x ≤ y := fun x y ↦
+    and_congr hu.le_iff_le hv.le_iff_le
+  have heinj : Function.Injective e := fun x y h ↦
+    le_antisymm ((he x y).1 h.le) ((he y x).1 h.ge)
+  let ρ' : Finset (Fin (p + 1) × Fin (q + 1)) := univ.filter fun x ↦ e x ∈ ρ
+  have himage : ρ'.image e = ρ := by
+    refine Subset.antisymm (fun _ hx ↦ ?_) fun x hx ↦ ?_
+    · obtain ⟨y, hy, rfl⟩ := mem_image.1 hx
+      exact (mem_filter.1 hy).2
+    · obtain ⟨h₁, h₂⟩ := mem_product.1 (hρst hx)
+      obtain ⟨a, ha, ha'⟩ := mem_image.1 h₁
+      obtain ⟨b, hb, hb'⟩ := mem_image.1 h₂
+      obtain ⟨i, rfl⟩ : a ∈ Set.range (σ.orderEmbOfFin hσ) := by rwa [range_orderEmbOfFin]
+      obtain ⟨j, rfl⟩ : b ∈ Set.range (τ.orderEmbOfFin hτ) := by rwa [range_orderEmbOfFin]
+      have hx' : e (i, j) = x := Prod.ext ha' hb'
+      exact mem_image.2 ⟨(i, j), mem_filter.2 ⟨mem_univ _, hx' ▸ hx⟩, hx'⟩
+  have hρ' : IsChain (· ≤ ·) (ρ' : Set (Fin (p + 1) × Fin (q + 1))) := by
+    intro x hx y hy hxy
+    have := hρ (mem_filter.1 hx).2 (mem_filter.1 hy).2 (heinj.ne hxy)
+    exact this.imp (he x y).1 (he y x).1
+  have hρ'c : #ρ' = p + q + 1 := by
+    rw [← card_image_of_injective _ heinj, himage]
+    omega
+  obtain ⟨c, hc, hc'⟩ := exists_image_staircaseFst_staircaseSnd_eq hρ' hρ'c
+  refine ⟨c, hc, ?_⟩
+  rw [← himage, ← hc', image_image, staircaseFlag_def, image_image]
+  exact image_congr fun k _ ↦ Prod.ext (ofLinearExtension_staircaseVertex_fst hσ hτ hc k)
+    (ofLinearExtension_staircaseVertex_snd hσ hτ hc k)
+
+
+end Decidable
 
 /-! ### Faces at a corner -/
 
