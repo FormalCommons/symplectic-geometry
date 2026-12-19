@@ -1,0 +1,67 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
+
+/-!
+# The virtual cochain complex as a flag total
+
+Tau Ceti defines the virtual cochain complex `C_vir(−; B)` of an implicit atlas
+(`TauCeti.ImplicitAtlas.Core.virtualComplex`) as the flag total of the interval diagram of the
+partial virtual complexes `R_IJ`, for `I ⊆ J ⊆ B`, and the inclusion of the top partial complex
+`R_BB` into it (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`). This file identifies that
+inclusion with the library's inclusion of a vertex into the flag total of an interval diagram of
+K-presheaves (`TopCat.KPresheaf.intervalDiagramTotalVertexι`), at the vertex `⊤ = B`, so that
+the general facts about the latter apply to it.
+
+## Main statements
+
+* `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`: the inclusion
+  of `R_BB` is the inclusion of the vertex `⊤`.
+
+## References
+
+* J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034, Definition 4.2.6 (the virtual
+  cochain complexes) [Pardon2016].
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TopologicalSpace Module
+
+universe u
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X]
+  {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {k : Type u} [CommRing k]
+  {hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)} {d : ℤ}
+
+/-- Tau Ceti's inclusion of the top partial complex `R_BB` into the virtual cochain complex
+(`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`) is the inclusion of the vertex `⊤ = B` into the
+flag total of the interval diagram of partial virtual complexes. -/
+theorem virtualComplexTopι_eq_intervalDiagramTotalVertexι (B : Finset A) :
+    𝒜.virtualComplexTopι k hΓ d B =
+      TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒜.partialVirtualDiagram k hΓ d B)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⊤ := by
+  ext K : 2
+  rw [virtualComplexTopι_app, TopCat.KPresheaf.intervalDiagramTotalVertexι_app]
+  -- Tau Ceti exposes `partialVirtualChainDiagram` as this restriction, and the value of the
+  -- diagram at `[⊤, ⊤]` is `R_BB` by `partialVirtualDiagram_obj`, a `rfl` lemma. Both occur in
+  -- the types of the two composites, so `rw` cannot change them.
+  rfl
+
+end TauCeti.ImplicitAtlas.Core

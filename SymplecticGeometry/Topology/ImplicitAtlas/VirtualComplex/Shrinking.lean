@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Shrinking
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
 /-!
@@ -28,7 +28,8 @@ complexes, the flag totals of the partial complexes (`TauCeti.ImplicitAtlas.Core
   restricts on the top partial complexes `R_BB` to their map
   (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexShrinking`): Tau Ceti's
   inclusion of `R_BB` is the inclusion of the vertex `⊤` into the flag total
-  (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`), so this is the
+  (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`, in
+  `SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic`), so this is the
   naturality of that inclusion
   (`TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap`). Its commutation
   with the global traces is in `SymplecticGeometry.Topology.ImplicitAtlas.Trace.Shrinking`.
@@ -46,17 +47,12 @@ Both virtual complexes are formed with the same virtual dimension `d`. Since bot
 the same space, no pullback of K-presheaves enters, and the component at `⊤` of the map of
 K-presheaves is the map of the virtual complexes of the whole space.
 
-The map of virtual complexes and its restriction to the top partial complexes adapt Tau Ceti's
-inclusion of the virtual complexes of a restricted atlas, in the namespace
-`TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Restrict`:
-`virtualComplexInclusion` and `virtualComplexTopι_comp_virtualComplexInclusion`. It is
-`virtualComplexInclusion` that is adapted, not `virtualComplexInclusionTop`: with a common base,
-the component at `⊤` of the map of K-presheaves plays the role of the latter. The maps of diagrams
-of partial and of absolute partial complexes follow Tau Ceti's `partialVirtualDiagramToAbsolute`
-(`TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`), and the maps of virtual and of absolute
-virtual complexes, as maps of flag totals, and the commutation with the restrictions follow
-`virtualComplexToAbsolute` (`TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute`), both in the
-namespace `TauCeti.ImplicitAtlasWithBoundary`.
+The maps of diagrams of partial and of absolute partial complexes follow Tau Ceti's
+`partialVirtualDiagramToAbsolute` (`TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`), and
+the maps of virtual and of absolute virtual complexes, as maps of flag totals, and the commutation
+with the restrictions follow `virtualComplexToAbsolute`
+(`TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute`), both in the namespace
+`TauCeti.ImplicitAtlasWithBoundary`.
 
 ## References
 
@@ -140,20 +136,6 @@ theorem virtualComplexShrinking_app (B : Finset A) (K : (Compacts (TopCat.of X))
         (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) := by
   rw [virtualComplexShrinking_def]
   exact TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
-
-/-- Tau Ceti's inclusion of the top partial complex `R_BB` into the virtual cochain complex
-(`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`) is the inclusion of the vertex `⊤ = B` into the
-flag total of the interval diagram of partial virtual complexes. -/
-theorem virtualComplexTopι_eq_intervalDiagramTotalVertexι (B : Finset A) :
-    𝒜.virtualComplexTopι k hΓ d B =
-      TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒜.partialVirtualDiagram k hΓ d B)
-        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⊤ := by
-  ext K : 2
-  rw [virtualComplexTopι_app, TopCat.KPresheaf.intervalDiagramTotalVertexι_app]
-  -- Tau Ceti exposes `partialVirtualChainDiagram` as this restriction, and the value of the
-  -- diagram at `[⊤, ⊤]` is `R_BB` by `partialVirtualDiagram_obj`, a `rfl` lemma. Both occur in
-  -- the types of the two composites, so `rw` cannot change them.
-  rfl
 
 /-- **The map of virtual cochain complexes of a shrinking restricts to the map of the top partial
 complexes**: on the summand `R^{𝒜'}_BB` of the one-vertex flag `(B)`
