@@ -36,6 +36,9 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
 * `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
   times between `0` and `t` that lies in an open set extends to an open interval of times on
   which the trajectory is defined and stays in that set.
+* `TauCeti.eventually_mem_flowDomain_and_flowOf_mem`: if the trajectory of `x` is defined at
+  time `t`, then at all times near `t` it is defined and lies in any given neighbourhood of its
+  position at time `t`.
 * `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
   field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
   `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
@@ -195,6 +198,20 @@ theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold 
   obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
     fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
   exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
+
+/-- **Near a defined time the trajectory stays defined and in a neighbourhood.** If the
+trajectory of `x` under a `C¹` field `v` is defined at time `t` and `U` is a neighbourhood of
+`flowOf v t x`, then at all times near `t` the trajectory is defined and lies in `U`. Unlike Tau
+Ceti's `TauCeti.isOpen_setOf_mem_flowDomain_and_flowOf_mem`, which varies the point too, this
+needs no completeness of the model space. -/
+theorem eventually_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : Set M} {x : M} (ht : (t, x) ∈ flowDomain v) (hU : U ∈ 𝓝 (flowOf v t x)) :
+    ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain v ∧ flowOf v u x ∈ U := by
+  have hdom : {s | (s, x) ∈ flowDomain v} ∈ 𝓝 t := by
+    simpa only [mem_flowDomain, ofPred_mem_eq] using
+      isOpen_maximalIntegralCurveInterval.mem_nhds (mem_flowDomain.mp ht)
+  exact inter_mem hdom ((mdifferentiableAt_flowOf hv ht).continuousAt.preimage_mem_nhds hU)
 
 /-- **An integral curve of a field agreeing with `v` along a segment is a trajectory of `v`.**
 On a Hausdorff boundaryless manifold, let `γ` be an integral curve of a field `Y`, and `v` a `C¹`
@@ -393,11 +410,8 @@ theorem eventually_apply_flowOf_eq_add
     {f : M → ℝ} {W : Set M} (hfv : ∀ y ∈ W, mfderiv I 𝓘(ℝ) f y (v y) = 1) {r : ℝ} {x : M}
     (hr : (r, x) ∈ flowDomain v) (hW : W ∈ 𝓝 (flowOf v r x)) :
     ∀ᶠ s in 𝓝 r, f (flowOf v s x) = f (flowOf v r x) + (s - r) := by
-  have hdom : {s | (s, x) ∈ flowDomain v} ∈ 𝓝 r := by
-    simpa only [mem_flowDomain, ofPred_mem_eq] using
-      isOpen_maximalIntegralCurveInterval.mem_nhds (mem_flowDomain.mp hr)
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
-    (inter_mem hdom ((mdifferentiableAt_flowOf hv hr).continuousAt.preimage_mem_nhds hW))
+  obtain ⟨ε, hε, hball⟩ :=
+    Metric.mem_nhds_iff.1 (eventually_mem_flowDomain_and_flowOf_mem hv hr hW)
   filter_upwards [Metric.ball_mem_nhds r hε] with s hs
   -- The times from `r` to `s` stay in the ball, so in the domain and, flowed, in `W`.
   have hmem (q : ℝ) (hq : q ∈ uIcc 0 (s - r)) : r + q ∈ Metric.ball r ε := by
