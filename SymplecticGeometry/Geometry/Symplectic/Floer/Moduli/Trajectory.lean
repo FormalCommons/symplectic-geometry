@@ -48,6 +48,12 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   attachment. They descend, through Tau Ceti's `NodalGluing.GluedCurve.lift`, from the map
   `SymplecticGeometry.Floer.TrajectoryDomain.sigmaCylinderCoord` on the disjoint union of the
   components.
+* `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders`: for one curve `c i : ℝ → X` per
+  cylinder, the map on the glued curve that sends a point of the punctured domain to `c i s`, with
+  `i` the index of its attached cylinder and `s` its first coordinate. It is the lift through
+  `NodalGluing.GluedCurve.lift` of the same formula on the normalization,
+  `SymplecticGeometry.Floer.TrajectoryDomain.sigmaAlongCylinders`, set to `c 0 0` off the
+  punctured domain, where the nodes between consecutive cylinders join different indices.
 * `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
   and `x⁺` at `∞`.
 
@@ -97,6 +103,15 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   a cylinder, and on a component that is not a cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_cylinderCoord`: the coordinates are
   continuous on the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_flagPoint_not`: the two sides of a
+  node in the punctured domain are attached to the same cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_cylinders` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_of_notMem_range`: the values of a
+  family of curves read along the cylinders on the punctured domain, on a cylinder, and on a tree
+  of spheres.
+* `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_alongCylinders`: a family of continuous
+  curves read along the cylinders is continuous on the punctured domain.
 
 ## References
 
@@ -833,6 +848,171 @@ theorem continuousOn_cylinderCoord :
   -- no lemma for this, so `cylinderCoord_mk` is matched up to unfolding it.
   exact fun x hx ↦ (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt.congr
     (fun y _ ↦ D.cylinderCoord_mk y) (D.cylinderCoord_mk x)
+
+/-! ### Curves read along the cylinders -/
+
+/-- **The two sides of a node of the punctured domain are attached to the same cylinder.** If the
+class of a flag point `p` lies in the punctured domain, the components of `p` and of the other flag
+point `(p.1, !p.2)` of its node are attached to the same cylinder. Without the hypothesis this
+fails at the nodes between consecutive cylinders, which join two different cylinders. -/
+theorem attachedCylinder_flagPoint_not {p : D.Flag × Bool}
+    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
+    D.attachedCylinder (flagPoint D.data (p.1, !p.2)).1 =
+      D.attachedCylinder (flagPoint D.data p).1 := by
+  by_cases hs : (flagPoint D.data p).1 ∈ range D.cylinders
+  · by_cases ht : (flagPoint D.data (p.1, !p.2)).1 ∈ range D.cylinders
+    · -- A node between two cylinders sits at the point `0` or `∞` of a cylinder.
+      obtain ⟨i, hi⟩ := hs
+      rcases D.snd_flagPoint_eq_zero_or_eq_infty (e := p) (by rw [serreGraph_src]; exact ⟨i, hi⟩)
+        (by rwa [serreGraph_tgt]) with h | h
+      · have hq : flagPoint D.data p = ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ :=
+          Sigma.ext hi.symm (heq_of_eq h)
+        exact (D.mk_cylinders_zero_notMem_punctured i (hq ▸ hp)).elim
+      · have hq : flagPoint D.data p = ⟨D.cylinders i, ∞⟩ := Sigma.ext hi.symm (heq_of_eq h)
+        exact (D.mk_cylinders_infty_notMem_punctured i (hq ▸ hp)).elim
+    · have h := D.attachedCylinder_tgt_of_src_mem_range (e := p) (by rwa [serreGraph_src])
+        (by rwa [serreGraph_tgt])
+      rw [serreGraph_tgt, serreGraph_src] at h
+      rw [h, D.attachedCylinder_eq_self_iff.2 hs]
+  · have h := D.attachedCylinder_tgt (e := p) (by rwa [serreGraph_src])
+    rwa [serreGraph_tgt, serreGraph_src] at h
+
+/-- The two sides of a node of the punctured domain are attached to the cylinder of the same
+index. -/
+theorem attachedIndex_flagPoint_not {p : D.Flag × Bool}
+    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
+    D.attachedIndex (flagPoint D.data (p.1, !p.2)).1 = D.attachedIndex (flagPoint D.data p).1 := by
+  rw [attachedIndex_eq_iff, cylinders_attachedIndex, D.attachedCylinder_flagPoint_not hp]
+
+variable {X : Type*}
+
+/-- **A family of curves read along the cylinders, on the normalization.** Given one curve
+`c i : ℝ → X` for each cylinder, the value at a point `x` is `c i s`, where `i` is the index of the
+cylinder to which the component of `x` is attached and `s` is the first coordinate of
+`sigmaCylinderCoord x`: on a cylinder, the coordinate `s` of `x`; on a tree of spheres, that of its
+point of attachment. -/
+def sigmaAlongCylinders (c : Fin (D.length + 1) → ℝ → X) (x : Σ _ : D.V, OnePoint ℂ) : X :=
+  c (D.attachedIndex x.1) (D.sigmaCylinderCoord x).1
+
+/-- The definition of a family of curves read along the cylinders, on the normalization. -/
+theorem sigmaAlongCylinders_def (c : Fin (D.length + 1) → ℝ → X) (x : Σ _ : D.V, OnePoint ℂ) :
+    D.sigmaAlongCylinders c x = c (D.attachedIndex x.1) (D.sigmaCylinderCoord x).1 :=
+  (rfl)
+
+/-- A family of curves read along the cylinders takes the same value at the two flag points of a
+node of the punctured domain. -/
+theorem sigmaAlongCylinders_flagPoint_not (c : Fin (D.length + 1) → ℝ → X) {p : D.Flag × Bool}
+    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
+    D.sigmaAlongCylinders c (flagPoint D.data p) =
+      D.sigmaAlongCylinders c (flagPoint D.data (p.1, !p.2)) := by
+  rw [sigmaAlongCylinders_def, sigmaAlongCylinders_def, D.attachedIndex_flagPoint_not hp,
+    D.sigmaCylinderCoord_flagPoint_not p]
+
+open Classical in
+/-- **A family of curves read along the cylinders.** Given one curve `c i : ℝ → X` for each
+cylinder, the map on the glued curve whose value at a point of the punctured domain is `c i s`,
+where `i` is the index of the cylinder on which the point lies or to which its tree of spheres is
+attached, and `s` is the first coordinate of `cylinderCoord` there (`alongCylinders_mk_eq`). It is
+continuous on the punctured domain when every `c i` is (`continuousOn_alongCylinders`). Off the
+punctured domain, at the marks and at the nodes between consecutive cylinders, its value is
+`c 0 0` (`alongCylinders_of_notMem_punctured`). -/
+def alongCylinders (c : Fin (D.length + 1) → ℝ → X) : GluedCurve D.data → X :=
+  GluedCurve.lift D.data
+    (fun x ↦ if Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured then
+      D.sigmaAlongCylinders c x else c 0 0) fun f ↦ by
+    suffices h : ∀ p : D.Flag × Bool,
+        (if Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured then
+          D.sigmaAlongCylinders c (flagPoint D.data p) else c 0 0) =
+        (if Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data (p.1, !p.2)) ∈ D.punctured then
+          D.sigmaAlongCylinders c (flagPoint D.data (p.1, !p.2)) else c 0 0) by
+      simpa using h (f, false)
+    intro p
+    rw [mk_eq_mk_flagPoint_iff.2 (.inr rfl)]
+    split_ifs with hp
+    exacts [D.sigmaAlongCylinders_flagPoint_not c hp, rfl]
+
+open Classical in
+/-- A family of curves read along the cylinders, at the class of a point of the normalization. -/
+theorem alongCylinders_mk (c : Fin (D.length + 1) → ℝ → X) (x : Σ _ : D.V, OnePoint ℂ) :
+    D.alongCylinders c (Quotient.mk _ x) =
+      if Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured then D.sigmaAlongCylinders c x
+      else c 0 0 :=
+  GluedCurve.lift_mk _ _ _ x
+
+/-- On the punctured domain, a family of curves read along the cylinders is given by its value on
+the normalization. -/
+theorem alongCylinders_mk_of_mem_punctured (c : Fin (D.length + 1) → ℝ → X)
+    {x : Σ _ : D.V, OnePoint ℂ} (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
+    D.alongCylinders c (Quotient.mk _ x) = D.sigmaAlongCylinders c x := by
+  rw [alongCylinders_mk, ite_eq_left hx]
+
+/-- **A family of curves read along the cylinders, on the punctured domain.** At the class of a
+point `x` in the punctured domain, its value is `c i s`, with `i` the index of the cylinder to
+which the component of `x` is attached and `s` the first coordinate of `cylinderCoord`. -/
+theorem alongCylinders_mk_eq (c : Fin (D.length + 1) → ℝ → X) {x : Σ _ : D.V, OnePoint ℂ}
+    (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
+    D.alongCylinders c (Quotient.mk _ x) =
+      c (D.attachedIndex x.1) (D.cylinderCoord (Quotient.mk _ x)).1 := by
+  rw [D.alongCylinders_mk_of_mem_punctured c hx, sigmaAlongCylinders_def, cylinderCoord_mk]
+
+/-- Off the punctured domain, a family of curves read along the cylinders takes the value
+`c 0 0`. -/
+theorem alongCylinders_of_notMem_punctured (c : Fin (D.length + 1) → ℝ → X)
+    {y : GluedCurve D.data} (hy : y ∉ D.punctured) : D.alongCylinders c y = c 0 0 := by
+  induction y using Quotient.inductionOn with
+  | h x => rw [alongCylinders_mk, ite_eq_right hy]
+
+/-- **A family of curves read along the cylinders, on a cylinder.** At the class of a point
+`z ≠ 0` of the `i`-th cylinder, its value is `c i s`, with `s` the first cylindrical coordinate of
+`z`, given by `z = e^{2π(s + i t)}`. -/
+theorem alongCylinders_mk_cylinders (c : Fin (D.length + 1) → ℝ → X) (i : Fin (D.length + 1))
+    {z : ℂ} (hz : z ≠ 0) :
+    D.alongCylinders c (Quotient.mk _ ⟨D.cylinders i, (z : OnePoint ℂ)⟩) =
+      c i (Complex.cylinderCoord z).1 := by
+  rw [D.alongCylinders_mk_eq c (D.mk_coe_mem_punctured _ hz), attachedIndex_cylinders,
+    cylinderCoord_mk_cylinders]
+
+/-- **A family of curves read along the cylinders, on a tree of spheres.** At every point of a
+component `v` that is not a cylinder, its value is that at the point of attachment of `v` on its
+attached cylinder. -/
+theorem alongCylinders_mk_of_notMem_range (c : Fin (D.length + 1) → ℝ → X) {v : D.V}
+    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    D.alongCylinders c (Quotient.mk _ ⟨v, z⟩) =
+      D.alongCylinders c (Quotient.mk _ ⟨D.attachedCylinder v, D.attachmentPoint v⟩) := by
+  obtain ⟨w, hw, hwv⟩ := D.exists_attachmentPoint_eq_coe hv
+  have hm := D.mk_coe_mem_punctured (D.attachedCylinder v) hw
+  rw [← hwv] at hm
+  rw [D.alongCylinders_mk_eq c (D.mk_mem_punctured_of_notMem_range hv z),
+    D.alongCylinders_mk_eq c hm, D.cylinderCoord_mk_of_notMem_range hv,
+    ← cylinders_attachedIndex, attachedIndex_cylinders]
+
+/-- A family of continuous curves read along the cylinders is continuous, on the normalization, at
+every point whose class lies in the punctured domain. -/
+theorem continuousAt_sigmaAlongCylinders [TopologicalSpace X] {c : Fin (D.length + 1) → ℝ → X}
+    (hc : ∀ i, Continuous (c i)) {x : Σ _ : D.V, OnePoint ℂ}
+    (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
+    ContinuousAt (D.sigmaAlongCylinders c) x := by
+  have h := D.continuousAt_sigmaCylinderCoord hx
+  obtain ⟨v, z⟩ := x
+  rw [ContinuousAt, Sigma.nhds_mk, Filter.tendsto_map'_iff] at h ⊢
+  -- On the component `v`, the index of the attached cylinder is constant.
+  have he : D.sigmaAlongCylinders c ∘ Sigma.mk v =
+      c (D.attachedIndex v) ∘ Prod.fst ∘ (D.sigmaCylinderCoord ∘ Sigma.mk v) :=
+    funext fun w ↦ D.sigmaAlongCylinders_def c ⟨v, w⟩
+  rw [he]
+  exact ((hc _).tendsto _).comp ((continuous_fst.tendsto _).comp h)
+
+/-- **A family of continuous curves read along the cylinders is continuous on the punctured
+domain.** -/
+theorem continuousOn_alongCylinders [TopologicalSpace X] {c : Fin (D.length + 1) → ℝ → X}
+    (hc : ∀ i, Continuous (c i)) :
+    ContinuousOn (D.alongCylinders c) (D.punctured : Set (GluedCurve D.data)) := by
+  rw [isQuotientMap_quotient_mk'.continuousOn_isOpen_iff D.punctured.isOpen]
+  -- `Quotient.mk'` is `Quotient.mk` with the setoid found as an instance; core Lean states
+  -- no lemma for this, so `alongCylinders_mk_of_mem_punctured` is matched up to unfolding it.
+  exact fun x hx ↦ (D.continuousAt_sigmaAlongCylinders hc hx).continuousWithinAt.congr
+    (fun y hy ↦ D.alongCylinders_mk_of_mem_punctured c hy)
+    (D.alongCylinders_mk_of_mem_punctured c hx)
 
 /-! ### The domain with one cylinder -/
 
