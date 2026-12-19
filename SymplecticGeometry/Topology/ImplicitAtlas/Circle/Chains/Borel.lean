@@ -88,6 +88,7 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
   $E(Y \times Z) \cong E(Y) \times Z$ and $B(Y \times Z) \cong B(Y) \times Z$ for a pair $(Z, Z')$
   with the trivial action, and `SymplecticGeometry.circleBorel.totalProdIso`,
   `SymplecticGeometry.circleBorel.baseProdIso`, the isomorphisms of pairs that they give.
+
 ## Main results
 
 * `SymplecticGeometry.circleBorel.isPrincipal`: $\pi : E(Y) \to B(Y)$ is a principal
@@ -110,7 +111,6 @@ and `ext` splits an equation of points of `totalSpace P` into these coordinates.
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016]
 * J. Milnor, *Construction of universal bundles, II*, Ann. of Math. (2) 63 (1956), 430–436.
 -/
-
 
 public noncomputable section
 

@@ -41,8 +41,8 @@ addition:
   `TauCeti.MilnorTotalSpace Circle`, which is contractible
   (`TauCeti.MilnorTotalSpace.instContractibleSpace`) and on which
   `Circleᵐᵒᵖ` acts freely and jointly continuously (`instContinuousSMul`,
-  `instIsCancelSMulOp`); since `Circle` is commutative, `Chains.lean` reads
-  this as a left action of `Circle`. Equivariant homology $H^{S^1}_\bullet$
+  `instIsCancelSMulOp`); since `Circle` is commutative,
+  `Circle/Chains/Borel.lean` reads this as a left action of `Circle`. Equivariant homology $H^{S^1}_\bullet$
   of an $S^1$-pair $(Y,Y')$ is the singular homology of the pair of Borel
   constructions $((Y\times ES^1)/S^1,(Y'\times ES^1)/S^1)$.
 - **The quotient.** $X/S^1$ is `MulAction.orbitRel.Quotient Circle X` with
