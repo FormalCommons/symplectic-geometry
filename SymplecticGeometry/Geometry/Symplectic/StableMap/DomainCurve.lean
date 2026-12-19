@@ -884,8 +884,8 @@ private theorem bijective_threePointedSphereLift (b : CurveChartModel 0 3 0) :
     (congrArg (fun p : CurveChartModel 0 3 0 × OnePoint ℂ ↦ p.2) (congrArg Subtype.val h))))
 
 /-- The homeomorphism from the glued curve of `threePointedSphere`, which has no node, onto the
-fibre over `b` of the trivial family of the Riemann sphere: a continuous bijection from a compact
-space onto a Hausdorff one. -/
+fibre over `b` of the trivial family of the Riemann sphere. It is a bijection and continuous, the
+glued curve is compact and the fibre is Hausdorff (`Continuous.homeoOfEquivCompactToT2`). -/
 def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
     GluedCurve threePointedSphere.data ≃ₜ (pointFamily).fibre b :=
   @Continuous.homeoOfEquivCompactToT2 _ _ _ _ _ _
