@@ -125,7 +125,8 @@ private theorem hasDerivAt_smul_chartReading (hn : 1 ≤ n)
   have hd : HasDerivAt (chartReading ν z (u 0 z) ∘ fun t ↦ u t z)
       (mvfderiv I (chartReading ν z (u 0 z)) (u 0 z) (variation I u z)) 0 := by
     rw [variation_apply]
-    exact TauCeti.Manifold.hasDerivAt_comp_curve hR (TauCeti.Manifold.hasMFDerivAt_curveVelocity hγ)
+    exact TauCeti.Manifold.hasDerivAt_comp_curve hR
+      (TauCeti.Manifold.hasMFDerivAt_curveVelocity hγ)
   exact (he.differentiable (by simp) 0).hasDerivAt.smul hd
 
 /-- The **perturbation term of inhomogeneous terms** `ν i` on the components `C i` of the
