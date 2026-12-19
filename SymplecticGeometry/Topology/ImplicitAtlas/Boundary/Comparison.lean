@@ -39,9 +39,9 @@ complexes.
   `boundaryDeformationPairIso` under the invariant chains, followed by Tau Ceti's reindexing of
   the invariant chains `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso` with shift `-1`.
   In cochain degree `q` it is `(-1)^(q + 1)` times the map of invariant chains of dimension
-  `d - 1 + m_B - q` (`boundaryPartialVirtualComplexIso_hom_app_f`). The sign comes from the
-  reindexing, which is how Tau Ceti matches the differential of the native shift, negated in
-  Mathlib's convention, with that of the complex in the lower degrees.
+  `d - 1 + m_B - q` (`boundaryPartialVirtualComplexIso_hom_app_f`). The sign is that of
+  the reindexing (`invariantChainsFunctorReindexIso_hom_app_f`), which matches the differential
+  of the shift, negated in Mathlib's convention, with that of the complex in the lower degrees.
 
 ## References
 
