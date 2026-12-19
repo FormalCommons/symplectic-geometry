@@ -12,11 +12,13 @@ public import TauCeti.Topology.Sheaves.Cech.Hypercohomology.Augmentation
 
 Tau Ceti's comparison `TauCeti.Topology.cechHypercohomologyAugmentation P n`, from the degree-`n`
 cohomology of the value on `⊤` of a presheaf `P` of `ℤ`-indexed cochain complexes to its Čech
-hypercohomology over point-neighbourhood covers, is shown in Tau Ceti to be an isomorphism on
-compact spaces (`TauCeti.Topology.isIso_cechHypercohomologyAugmentation_of_finite`). This file
-proves it on every space, under the hypothesis that the total Čech augmentation of every
-point-neighbourhood cover is an isomorphism on degree-`n` cohomology. Every point-neighbourhood
-cover then computes the cohomology of `⊤`, and the colimit over these covers does too.
+hypercohomology over point-neighbourhood covers, is shown in Tau Ceti to be an isomorphism on a
+compact space when the total Čech augmentation along every finite open cover is an isomorphism on
+degree-`n` cohomology (`TauCeti.Topology.isIso_cechHypercohomologyAugmentation_of_finite`). This
+file drops compactness: on any space, the comparison is an isomorphism when the total Čech
+augmentation along every point-neighbourhood cover is an isomorphism on degree-`n` cohomology,
+that is, when every such cover computes the cohomology of `⊤`; the colimit over these covers then
+does too.
 
 ## Main results
 
