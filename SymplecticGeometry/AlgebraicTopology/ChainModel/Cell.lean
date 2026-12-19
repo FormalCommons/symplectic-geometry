@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
-public import SymplecticGeometry.Topology.PL.Triangulation
+public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
