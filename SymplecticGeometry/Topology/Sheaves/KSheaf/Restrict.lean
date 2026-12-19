@@ -232,36 +232,6 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_a
     (sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL φ)).trans
     (Category.assoc _ _ _)
 
-/-- The form of `sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict` for
-an isomorphism `φ : j^* F ≅ G` of K-sheaves on `U`: the component on a compact `L ⊆ V` of the image
-of a section over `V` under the isomorphism of sheaves `sheafEquivKSheafInverseSheafRestrictIso`
-followed by the one that `φ` gives is the component of the section on `j(L)` followed by `φ` on
-`L`. -/
-theorem sheafEquivKSheafInverseSheafRestrictIso_app_trans_mapIso_app_kRestrict
-    (φ : (KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj F ≅ G) :
-    ((sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
-        (sheafEquivKSheaf C (TopCat.of U)).inverse.mapIso φ).hom.hom.app (op V) ≫
-        G.obj.kRestrict V L hL =
-      F.obj.kRestrict (U.isOpenEmbedding.isOpenMap.functor.obj V)
-        (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.hom.app (op L) := by
-  rw [Iso.trans_hom, Iso.app_hom]
-  -- `(F.mapIso φ).hom` is `F.map φ.hom` (`Functor.mapIso_hom`), which `rw` cannot rewrite inside
-  -- this composite of morphisms of sheaves on the two forms of the subspace
-  exact sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL φ.hom
-
-theorem sheafEquivKSheafInverseSheafRestrictIso_app_trans_mapIso_app_kRestrict_assoc
-    (φ : (KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj F ≅ G) {Z : C}
-    (h : G.obj.obj (op L) ⟶ Z) :
-    ((sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
-        (sheafEquivKSheaf C (TopCat.of U)).inverse.mapIso φ).hom.hom.app (op V) ≫
-        G.obj.kRestrict V L hL ≫ h =
-      F.obj.kRestrict (U.isOpenEmbedding.isOpenMap.functor.obj V)
-        (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.hom.app (op L) ≫ h :=
-  (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ h)
-    (sheafEquivKSheafInverseSheafRestrictIso_app_trans_mapIso_app_kRestrict U V L hL
-      φ)).trans
-    (Category.assoc _ _ _)
-
 end Sheaf
 
 end TopCat

@@ -410,7 +410,7 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
   -- `refine`: the K-sheaf isomorphism is a pullback along `Subtype.val`, which the lemma writes
   -- as `Opens.inclusion' U`
   refine Eq.trans
-    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_app_trans_mapIso_app_kRestrict_assoc
+    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
       U V L hL _ _) ?_
   -- the composite of the K-sheaf isomorphism with the map of local homology ends the goal, so it
   -- is rewritten with the lemma itself, behind the map before it
