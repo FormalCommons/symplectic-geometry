@@ -13,10 +13,10 @@ import TauCeti.Combinatorics.Graph.Serre.Cycle.FiniteBasis
 
 A connected Serre graph with finitely many darts is a tree exactly when it has one geometric edge
 fewer than vertices (`TauCeti.SerreGraph.Connected.isTree_iff_card_geomEdge_add_one`). One
-direction is Tau Ceti's `TauCeti.SerreGraph.IsTree.card_geomEdge_add_one`. For the other, the
-Euler formula `TauCeti.SerreGraph.IsOrientation.finrank_cycleSpace_add_card` shows that the binary
-cycle space vanishes, so that a spanning tree has no chord: it contains every dart, and the graph
-is acyclic since the spanning tree is.
+direction is Tau Ceti's `TauCeti.SerreGraph.IsTree.card_geomEdge_add_one`. For the other, Tau
+Ceti's count of the darts of an orientation outside a spanning tree,
+`TauCeti.SerreGraph.SpanningTree.card_diff_add_card`, shows that a spanning tree has no chord: it
+contains every dart, and the graph is acyclic since the spanning tree is.
 
 ## Main results
 
@@ -26,7 +26,8 @@ is acyclic since the spanning tree is.
 
 ## References
 
-* R. Diestel, *Graph Theory*, §1.5, Corollary 1.5.3.
+* [R. Diestel, *Graph Theory*, 5th ed., Graduate Texts in Mathematics 173, Springer
+  (2017)][Diestel2017], §1.5, Corollary 1.5.3.
 -/
 
 public section
@@ -39,22 +40,17 @@ variable {Γ : SerreGraph}
 finitely many darts. -/
 theorem Connected.isTree_of_card_geomEdge_add_one [Finite Γ.E] (h : Γ.Connected)
     (hcard : Nat.card Γ.GeomEdge + 1 = Nat.card Γ.V) : Γ.IsTree := by
-  have : Finite Γ.GeomEdge := Finite.of_surjective _ Γ.toGeomEdge_surjective
-  have : Finite Γ.V := Nat.finite_of_card_ne_zero (by omega)
   obtain ⟨O, hO⟩ := Γ.exists_isOrientation
   obtain ⟨T⟩ := Γ.exists_spanningTree h
-  have hfr := (T.isSpanningForest hO).finrank_cycleSpace
-  have hE := hO.finrank_cycleSpace_add_card h
+  have hc := T.card_diff_add_card hO
   rw [← Nat.card_congr (Equiv.ofBijective _ hO.bijective_toGeomEdge)] at hcard
   -- The spanning tree has no chord, so it contains every dart.
-  have hchord : O \ (T.darts ∩ O) = ∅ := by
-    have : Nat.card ↥(O \ (T.darts ∩ O)) = 0 := by omega
-    exact Set.isEmpty_coe_sort.1 ((Nat.card_eq_zero.1 this).resolve_right
-      (not_infinite_iff_finite.2 (Set.toFinite _)))
-  have hO_sub : ∀ e ∈ O, e ∈ T.darts := fun e he ↦ by
-    by_contra hT
-    exact (Set.eq_empty_iff_forall_notMem.1 hchord) e ⟨he, fun h ↦ hT h.1⟩
+  have hchord : IsEmpty ↥(O \ T.darts) :=
+    (Nat.card_eq_zero.1 (by omega)).resolve_right (not_infinite_iff_finite.2 (Set.toFinite _))
   have hall : ∀ e, e ∈ T.darts := fun e ↦ by
+    have hO_sub : ∀ e ∈ O, e ∈ T.darts := fun e he ↦ by
+      by_contra hT
+      exact hchord.false ⟨e, he, hT⟩
     rcases hO.mem_or_rev_mem e with he | he
     · exact hO_sub e he
     · simpa using T.rev_mem _ (hO_sub _ he)

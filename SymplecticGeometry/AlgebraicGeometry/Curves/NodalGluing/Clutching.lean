@@ -8,8 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Clutching
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.Combinatorics.Graph.Serre.Card
@@ -25,11 +25,11 @@ from the component of the first glued mark to that of the second and back. The S
 two curves map into it (`TauCeti.NodalGluing.serreGraphInlClutch`,
 `TauCeti.NodalGluing.serreGraphInrClutch`).
 
-When the Serre graphs of the two curves are trees, so is the Serre graph of the clutching
-(`TauCeti.NodalGluing.isTree_serreGraph_clutch`): it is connected, since the glued curve is
-(Tau Ceti's `TauCeti.NodalGluing.connectedSpace_gluedCurve_clutch`), and it has one node more
-than the two curves together, so one edge fewer than components
-(`TauCeti.SerreGraph.Connected.isTree_of_card_geomEdge_add_one`).
+When the Serre graphs of the two curves are trees with finitely many components, so is the Serre
+graph of the clutching (`TauCeti.NodalGluing.isTree_serreGraph_clutch`): it is connected, since
+each component is joined to the first glued mark by an image path, followed for a component of
+the second curve by the new node, and it has one node more than the two curves together, so one
+edge fewer than components (`TauCeti.SerreGraph.Connected.isTree_of_card_geomEdge_add_one`).
 
 The paths in the clutching are then read off from those of the two curves: between two
 components of the first curve, the path in the clutching is the image of the path in the first
@@ -58,8 +58,8 @@ the two curves (`TauCeti.NodalGluing.crosses_serreGraph_clutch_inl_inl_iff`,
 
 ## References
 
-* F. F. Knudsen, *The projectivity of the moduli space of stable curves II*, Math. Scand. 52
-  (1983), 161–199, for the clutching morphisms.
+* [F. F. Knudsen, *The projectivity of the moduli space of stable curves, II: The stacks
+  `M_{g,n}`*, Math. Scand. 52 (1983), 161–199][Knudsen1983], for the clutching morphisms.
 -/
 
 public section
@@ -160,21 +160,36 @@ theorem serreGraphInrClutch_mapE_injective :
 
 /-! ### The tree of an external clutching -/
 
+variable {m₁ m₂} in
+/-- The first branch of the new node, from the first glued mark to the second. -/
+private def newDart :
+    Quiver.Hom (V := (serreGraph (d₁.clutch d₂ m₁ m₂)).V)
+      ((serreGraphInlClutch d₂ m₁ m₂).toPrefunctor.obj (m₁.point none).1)
+      ((serreGraphInrClutch d₁ m₁ m₂).toPrefunctor.obj (m₂.point none).1) :=
+  ⟨(none, false), by rw [serreGraph_src, flagPoint_clutch_none_false]; rfl,
+    by rw [serreGraph_tgt, Bool.not_false, flagPoint_clutch_none_true]; rfl⟩
+
 /-- **The external clutching of two trees of components is a tree.** If the Serre graphs of `d₁`
-and `d₂` are trees with finitely many components, and every normalization component is nonempty
-and preconnected, then the Serre graph of the external clutching is a tree. -/
-theorem isTree_serreGraph_clutch [∀ i, TopologicalSpace (X i)] [∀ i, PreconnectedSpace (X i)]
-    [∀ i, Nonempty (X i)] [Finite ι₁] [Finite ι₂] (h₁ : (serreGraph d₁).IsTree)
+and `d₂` are trees with finitely many components, then the Serre graph of the external clutching
+is a tree. -/
+theorem isTree_serreGraph_clutch [Finite ι₁] [Finite ι₂] (h₁ : (serreGraph d₁).IsTree)
     (h₂ : (serreGraph d₂).IsTree) : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsTree := by
-  have := connectedSpace_gluedCurve_of_connected h₁.connected
-  have := connectedSpace_gluedCurve_of_connected h₂.connected
   have : Finite (Flag₁ × Bool) := h₁.isAcyclic.finite_E
   have : Finite (Flag₂ × Bool) := h₂.isAcyclic.finite_E
-  have : Finite Flag₁ := Finite.of_injective (fun f ↦ (f, false)) fun _ _ h ↦ congrArg Prod.fst h
-  have : Finite Flag₂ := Finite.of_injective (fun f ↦ (f, false)) fun _ _ h ↦ congrArg Prod.fst h
+  have : Finite Flag₁ := Finite.prod_left Bool
+  have : Finite Flag₂ := Finite.prod_left Bool
   have : Finite (serreGraph (d₁.clutch d₂ m₁ m₂)).E :=
     inferInstanceAs (Finite (Option (Flag₁ ⊕ Flag₂) × Bool))
-  refine connected_serreGraph_of_connectedSpace.isTree_of_card_geomEdge_add_one ?_
+  -- Every component is joined to the first glued mark: by an image path for a component of the
+  -- first curve, and by the new node followed by an image path for one of the second.
+  have hc : (serreGraph (d₁.clutch d₂ m₁ m₂)).Connected := by
+    refine (serreGraph _).connected_iff.2 ⟨⟨.inl (m₁.point none).1⟩,
+      (serreGraph _).preconnected_of_forall_nonempty_path (.inl (m₁.point none).1) ?_⟩
+    rintro (i | j)
+    · exact ⟨(serreGraphInlClutch d₂ m₁ m₂).toPrefunctor.mapPath (h₁.nonempty_path _ i).some⟩
+    · exact ⟨newDart.toPath.comp
+        ((serreGraphInrClutch d₁ m₁ m₂).toPrefunctor.mapPath (h₂.nonempty_path _ j).some)⟩
+  refine hc.isTree_of_card_geomEdge_add_one ?_
   have hE := (serreGraph (d₁.clutch d₂ m₁ m₂)).card_E_eq_two_mul_card_geomEdge
   have hV : Nat.card (serreGraph (d₁.clutch d₂ m₁ m₂)).V = Nat.card (ι₁ ⊕ ι₂) := rfl
   have hE' : Nat.card (serreGraph (d₁.clutch d₂ m₁ m₂)).E =
@@ -193,37 +208,27 @@ theorem isTree_serreGraph_clutch [∀ i, TopologicalSpace (X i)] [∀ i, Preconn
 
 section Crosses
 
-variable {m₁ m₂}
+variable {m₁ m₂} [Finite ι₁] [Finite ι₂]
 
 /-- Between components of the first curve, the clutching crosses the image of a branch exactly
 when the first curve crosses it. -/
 theorem crosses_serreGraph_clutch_inl_inl_iff (h₁ : (serreGraph d₁).IsTree)
-    (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) {u w : ι₁} {e : Flag₁ × Bool} :
+    (h₂ : (serreGraph d₂).IsTree) {u w : ι₁} {e : Flag₁ × Bool} :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inl u) (.inl w) (some (.inl e.1), e.2) ↔
       (serreGraph d₁).Crosses u w e := by
-  obtain ⟨p⟩ := h₁.nonempty_path u w
-  have hp := SerreGraph.Path.isReduced_reduce _ p
-  have hq := (serreGraphInlClutch d₂ m₁ m₂).isReduced_mapPath
-    (fun _ _ _ h ↦ serreGraphInlClutch_mapE_injective m₁ m₂ h) _ hp
-  refine (h.crosses_iff_mem_darts hq).trans
-    (Iff.trans ?_ (h₁.isAcyclic.crosses_iff_mem_darts hp).symm)
-  rw [SerreGraph.Hom.darts_mapPath (p := SerreGraph.Path.reduce _ p)]
-  exact List.mem_map_of_injective (serreGraphInlClutch_mapE_injective m₁ m₂)
+  simpa only [serreGraphInlClutch_mapV, serreGraphInlClutch_mapE] using
+    (serreGraphInlClutch d₂ m₁ m₂).crosses_mapV_iff (serreGraphInlClutch_mapE_injective m₁ m₂) h₁
+      (isTree_serreGraph_clutch m₁ m₂ h₁ h₂).isAcyclic (u := u) (w := w) (e := e)
 
 /-- Between components of the second curve, the clutching crosses the image of a branch exactly
 when the second curve crosses it. -/
-theorem crosses_serreGraph_clutch_inr_inr_iff (h₂ : (serreGraph d₂).IsTree)
-    (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) {u w : ι₂} {e : Flag₂ × Bool} :
+theorem crosses_serreGraph_clutch_inr_inr_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) {u w : ι₂} {e : Flag₂ × Bool} :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inr u) (.inr w) (some (.inr e.1), e.2) ↔
       (serreGraph d₂).Crosses u w e := by
-  obtain ⟨p⟩ := h₂.nonempty_path u w
-  have hp := SerreGraph.Path.isReduced_reduce _ p
-  have hq := (serreGraphInrClutch d₁ m₁ m₂).isReduced_mapPath
-    (fun _ _ _ h ↦ serreGraphInrClutch_mapE_injective m₁ m₂ h) _ hp
-  refine (h.crosses_iff_mem_darts hq).trans
-    (Iff.trans ?_ (h₂.isAcyclic.crosses_iff_mem_darts hp).symm)
-  rw [SerreGraph.Hom.darts_mapPath (p := SerreGraph.Path.reduce _ p)]
-  exact List.mem_map_of_injective (serreGraphInrClutch_mapE_injective m₁ m₂)
+  simpa only [serreGraphInrClutch_mapV, serreGraphInrClutch_mapE] using
+    (serreGraphInrClutch d₁ m₁ m₂).crosses_mapV_iff (serreGraphInrClutch_mapE_injective m₁ m₂) h₂
+      (isTree_serreGraph_clutch m₁ m₂ h₁ h₂).isAcyclic (u := u) (w := w) (e := e)
 
 /-- A list of darts of the clutching made of images of branches of the first curve, the new
 branch `n`, and images of branches of the second curve, has no dart followed by its reverse if
@@ -249,7 +254,7 @@ node and the image of a path of the second curve crosses the images of the darts
 two paths, and `n`. The vertices are taken in the Serre graphs, so that the paths are seen to be
 paths there. -/
 private theorem crosses_serreGraph_clutch_iff_of_hom (h₁ : (serreGraph d₁).IsTree)
-    (h₂ : (serreGraph d₂).IsTree) (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic)
+    (h₂ : (serreGraph d₂).IsTree)
     {u a₁ : (serreGraph d₁).V} {a₂ w : (serreGraph d₂).V}
     (n : Quiver.Hom (V := (serreGraph (d₁.clutch d₂ m₁ m₂)).V)
       ((serreGraphInlClutch d₂ m₁ m₂).toPrefunctor.obj a₁)
@@ -260,6 +265,7 @@ private theorem crosses_serreGraph_clutch_iff_of_hom (h₁ : (serreGraph d₁).I
       (∃ e₁, (serreGraph d₁).Crosses u a₁ e₁ ∧ (serreGraphInlClutch d₂ m₁ m₂).mapE e₁ = e) ∨
         e = n.val ∨
         ∃ e₂, (serreGraph d₂).Crosses a₂ w e₂ ∧ (serreGraphInrClutch d₁ m₁ m₂).mapE e₂ = e := by
+  have h := (isTree_serreGraph_clutch m₁ m₂ h₁ h₂).isAcyclic
   obtain ⟨p₁⟩ := h₁.nonempty_path u a₁
   obtain ⟨p₂⟩ := h₂.nonempty_path a₂ w
   have hp₁ := SerreGraph.Path.isReduced_reduce _ p₁
@@ -285,23 +291,15 @@ private theorem crosses_serreGraph_clutch_iff_of_hom (h₁ : (serreGraph d₁).I
   simp only [List.mem_append, List.mem_singleton, List.mem_map,
     ← h₁.isAcyclic.crosses_iff_mem_darts hp₁, ← h₂.isAcyclic.crosses_iff_mem_darts hp₂, or_assoc]
 
-/-- The first branch of the new node, from the first glued mark to the second. -/
-private def newDart :
-    Quiver.Hom (V := (serreGraph (d₁.clutch d₂ m₁ m₂)).V)
-      ((serreGraphInlClutch d₂ m₁ m₂).toPrefunctor.obj (m₁.point none).1)
-      ((serreGraphInrClutch d₁ m₁ m₂).toPrefunctor.obj (m₂.point none).1) :=
-  ⟨(none, false), by rw [serreGraph_src, flagPoint_clutch_none_false]; rfl,
-    by rw [serreGraph_tgt, Bool.not_false, flagPoint_clutch_none_true]; rfl⟩
-
 /-- From a component `u` of the first curve to a component `w` of the second, the clutching
 crosses the image of a branch of the first curve exactly when the first curve crosses it from `u`
 to the first glued mark. -/
 theorem crosses_serreGraph_clutch_inl_inr_iff (h₁ : (serreGraph d₁).IsTree)
-    (h₂ : (serreGraph d₂).IsTree) (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) {u : ι₁}
+    (h₂ : (serreGraph d₂).IsTree) {u : ι₁}
     {w : ι₂} {e : Flag₁ × Bool} :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inl u) (.inr w) (some (.inl e.1), e.2) ↔
       (serreGraph d₁).Crosses u (m₁.point none).1 e := by
-  refine (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ h (u := u) (w := w) newDart rfl).trans
+  refine (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ (u := u) (w := w) newDart rfl).trans
     ⟨?_, fun he ↦ .inl ⟨e, he, rfl⟩⟩
   rintro (⟨e₁, he₁, hee⟩ | hn | ⟨e₂, -, hee⟩)
   · exact serreGraphInlClutch_mapE_injective m₁ m₂ hee ▸ he₁
@@ -311,20 +309,20 @@ theorem crosses_serreGraph_clutch_inl_inr_iff (h₁ : (serreGraph d₁).IsTree)
 /-- From a component of the first curve to a component of the second, the clutching crosses the
 new node from the first glued mark to the second. -/
 theorem crosses_serreGraph_clutch_inl_inr_none (h₁ : (serreGraph d₁).IsTree)
-    (h₂ : (serreGraph d₂).IsTree) (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) (u : ι₁)
+    (h₂ : (serreGraph d₂).IsTree) (u : ι₁)
     (w : ι₂) : (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inl u) (.inr w) (none, false) :=
-  (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ h (u := u) (w := w) newDart rfl).2 (.inr (.inl rfl))
+  (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ (u := u) (w := w) newDart rfl).2 (.inr (.inl rfl))
 
 /-- From a component `u` of the second curve to a component `w` of the first, the clutching
 crosses the image of a branch of the second curve exactly when the second curve crosses it from
 `u` to the second glued mark. -/
 theorem crosses_serreGraph_clutch_inr_inl_iff (h₁ : (serreGraph d₁).IsTree)
-    (h₂ : (serreGraph d₂).IsTree) (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) {u : ι₂}
+    (h₂ : (serreGraph d₂).IsTree) {u : ι₂}
     {w : ι₁} {e : Flag₂ × Bool} :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inr u) (.inl w) (some (.inr e.1), e.2) ↔
       (serreGraph d₂).Crosses u (m₂.point none).1 e := by
   refine SerreGraph.crosses_rev.symm.trans <|
-    (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ h (u := w) (w := u) newDart rfl).trans
+    (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ (u := w) (w := u) newDart rfl).trans
     ⟨?_, fun he ↦ .inr (.inr ⟨(e.1, !e.2), SerreGraph.crosses_rev.2 he, rfl⟩)⟩
   rintro (⟨e₁, -, hee⟩ | hn | ⟨e₂, he₂, hee⟩)
   · cases hee
@@ -336,9 +334,9 @@ theorem crosses_serreGraph_clutch_inr_inl_iff (h₁ : (serreGraph d₁).IsTree)
 /-- From a component of the second curve to a component of the first, the clutching crosses the
 new node from the second glued mark to the first. -/
 theorem crosses_serreGraph_clutch_inr_inl_none (h₁ : (serreGraph d₁).IsTree)
-    (h₂ : (serreGraph d₂).IsTree) (h : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic) (u : ι₂)
+    (h₂ : (serreGraph d₂).IsTree) (u : ι₂)
     (w : ι₁) : (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inr u) (.inl w) (none, true) :=
-  SerreGraph.crosses_rev.2 (crosses_serreGraph_clutch_inl_inr_none h₁ h₂ h w u)
+  SerreGraph.crosses_rev.2 (crosses_serreGraph_clutch_inl_inr_none h₁ h₂ w u)
 
 end Crosses
 
