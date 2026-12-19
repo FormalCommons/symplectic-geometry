@@ -157,6 +157,32 @@ lemma localHomologyKPresheafPushforwardIso_inv_app_comp_localHomologyMap_assoc (
       g := by
   simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
     (localHomologyKPresheafPushforwardIso R f hf k).inv_hom_id_app_assoc K g
+/-- `localHomologyKPresheafPushforwardIso` for a composite `g ∘ f` of homeomorphisms is the
+pushforward along `g` of the isomorphism for `f` followed by the isomorphism for `g`: at a compact
+`K`, the map induced by `g ∘ f` is the map induced by `f` followed by the map induced by `g`. -/
+lemma localHomologyKPresheafPushforwardIso_hom_comp {Z : Type w} [TopologicalSpace Z]
+    (f : C(X, Y)) (hf : IsHomeomorph f) (g : C(Y, Z)) (hg : IsHomeomorph g) (k : ℕ) :
+    (localHomologyKPresheafPushforwardIso R (g.comp f) (hg.comp hf) k).hom =
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
+          (localHomologyKPresheafPushforwardIso R f hf k).hom ≫
+        (localHomologyKPresheafPushforwardIso R g hg k).hom := by
+  ext K : 2
+  -- `erw`: the component of the pushforward of a natural transformation at `K` is its component
+  -- at the preimage of `K`, by definition
+  erw [NatTrans.comp_app, localHomologyKPresheafPushforwardIso_hom_app R (g.comp f) (hg.comp hf),
+    localHomologyKPresheafPushforwardIso_hom_app R g hg,
+    TopCat.KPresheaf.pushforward_map_app, localHomologyKPresheafPushforwardIso_hom_app R f hf,
+    localHomologyMap_comp]
+
+/-- `localHomologyKPresheafPushforwardIso` for the identity is the identity: the identity induces
+the identity on `Hₖ(X, X ∖ K)`. -/
+lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id X))
+    (k : ℕ) :
+    (localHomologyKPresheafPushforwardIso R (ContinuousMap.id X) hid k).hom = 𝟙 _ := by
+  ext K : 2
+  rw [localHomologyKPresheafPushforwardIso_hom_app, NatTrans.id_app]
+  exact localHomologyMap_eq_id R rfl _ k
+
 
 section OpenEmbedding
 
