@@ -37,7 +37,9 @@ open neighbourhoods of `x`, so `CategoryTheory.Functor.Final.isIso_colimMap` app
 
 The stalk of a pushforward `f_* F` of a sheaf vanishes off the closure of the range of `f`, for
 sheaves with values in any category with colimits and zero morphisms: near such a point the
-sections of `f_* F` are those of `F` over the empty set, which form a terminal object.
+sections of `f_* F` are those of `F` over the empty set, which form a terminal object. This
+generalizes Tau Ceti's `TauCeti.Topology.isZero_stalk_pushforward_of_notMem_closure_range` from
+sheaves of abelian groups, and the proof follows it.
 
 ## Main declarations
 
