@@ -45,8 +45,9 @@ gives that value.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 1.2, Example 1.21: the fundamental group of a wedge of circles.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 1.2, Example 1.21: the
+  fundamental group of a wedge of circles.
 * [R. E. Gompf, *A new construction of symplectic manifolds*][Gompf1995] (the closed surfaces of
   genus `g`, whose tori these circles generate).
 -/

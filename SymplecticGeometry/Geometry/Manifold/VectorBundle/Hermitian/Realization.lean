@@ -41,8 +41,8 @@ multiplication by `i` (`TauCeti.exists_contMDiffRiemannianMetric_inner_smul_I`).
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.3 (maps into
-  `ℂPᴺ`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 4.3 (maps into `ℂPᴺ`).
 -/
 
 public section

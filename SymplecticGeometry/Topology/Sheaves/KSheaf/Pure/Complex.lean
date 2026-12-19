@@ -19,6 +19,7 @@ import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.Functor.QuasiIso
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
 
 /-!

@@ -29,7 +29,8 @@ is the linear equivalence `TauCeti.singularCohomologyTopCatSphereEquiv`. For int
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.2 (the cohomology of
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.2 (the cohomology of
   spheres).
 -/
 
