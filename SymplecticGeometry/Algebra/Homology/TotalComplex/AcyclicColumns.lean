@@ -27,7 +27,9 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   `HomologicalComplex.mkHomToSingle`, a map from `K` to the double complex whose only column is
   `A`, in position `i₀`, and this map induces a quasi-isomorphism of total complexes. When
   `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection
-  `HomologicalComplex.toSingleOfDToEqZero` of `K` onto its column `i₀`;
+  `HomologicalComplex.toSingleOfDToEqZero` of `K` onto its column `i₀`, which induces a
+  quasi-isomorphism of total complexes
+  (`HomologicalComplex₂.quasiIso_total_map_toSingleOfDToEqZero`);
   `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
   from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
 * `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq`: the inverse of
@@ -120,15 +122,22 @@ theorem quasiIso_total_map_mkHomToSingle {A : ChainComplex C ℕ} (φ : K.X i₀
     infer_instance
   · exact quasiIso_of_acyclic _ (hK p hp) (acyclic_of_isZero _ (isZero_single_obj_X _ _ _ _ hp))
 
+include hK in
+/-- If `K.d (i₀ + 1) i₀ = 0` and the columns `i ≠ i₀` of `K` are acyclic, the projection
+`toSingleOfDToEqZero` of `K` onto its column `i₀` induces a quasi-isomorphism of total
+complexes. -/
+theorem quasiIso_total_map_toSingleOfDToEqZero :
+    QuasiIso (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) := by
+  rw [toSingleOfDToEqZero_def]
+  exact K.quasiIso_total_map_mkHomToSingle i₀ hK _ _
+
 /-- If `K.d (i₀ + 1) i₀ = 0` and the columns `i ≠ i₀` of `K` are acyclic, the homology of the
 column `i₀` in degree `j` is the homology of the total complex of `K` in degree `i₀ + j`. Its
 inverse is induced by the projection of `K` onto its column `i₀`
 (`homologyIsoTotalOfAcyclicOfDToEqZero_inv`). -/
 noncomputable def homologyIsoTotalOfAcyclicOfDToEqZero (j : ℕ) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
-  have : QuasiIso (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) := by
-    rw [toSingleOfDToEqZero_def]
-    exact K.quasiIso_total_map_mkHomToSingle i₀ hK _ _
+  have := K.quasiIso_total_map_toSingleOfDToEqZero i₀ hK h
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
     homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
     (asIso (homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) (i₀ + j))).symm
