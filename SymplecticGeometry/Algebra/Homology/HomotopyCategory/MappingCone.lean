@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
+public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
@@ -66,6 +68,21 @@ Its values are strictly supported in degrees `≤ N` when those of `F` and `G` a
 
 In each degree, the third map of the standard triangle `mappingCone φ ⟶ K⟦1⟧` is `-fst φ`
 (`CochainComplex.mappingCone.triangle_mor₃_f_shiftFunctorObjXIso_hom`).
+
+In an abelian category, on cohomology:
+
+* the third map of the triangle is natural for the map of mapping cones induced by a commutative
+  square (`CochainComplex.mappingCone.homologyMap_map_comp_triangle_mor₃`, from the third square
+  of Mathlib's `CochainComplex.mappingCone.triangleMap`);
+* for a short exact sequence `S`, the third map of the triangle of the mapping cone of `S.f` is the
+  connecting morphism of `S` after `descShortComplex S`
+  (`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`). It restates Mathlib's
+  `CochainComplex.mappingCone.homologySequenceδ_triangleh` outside the homotopy category, by the
+  steps of Tau Ceti's `CochainComplex.mappingCone.shiftMap_mappingConeCompTriangle_mor₃`.
+
+When the source of `φ` is zero, so that `inr φ` is an isomorphism (Tau Ceti's
+`CochainComplex.mappingCone.isIso_inr_of_isZero`), its inverse is `desc φ 0 (𝟙 _)`
+(`CochainComplex.mappingCone.inv_inr_of_isZero`).
 -/
 
 public section
@@ -232,6 +249,70 @@ lemma triangle_mor₃_f_shiftFunctorObjXIso_hom (p q : ℤ) (hpq : p + 1 = q) :
   apply ext_from φ q p hpq <;> simp
 
 end Triangle
+
+end CochainComplex.mappingCone
+
+/-! ### Cohomology of the third morphism of the triangle -/
+
+namespace CochainComplex.mappingCone
+
+variable {C : Type*} [Category* C] [Abelian C]
+
+section Map
+
+variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂)
+  (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+
+/-- In cohomology, the third morphism `mappingCone φ ⟶ K⟦1⟧` of the standard triangle is natural
+for the map of mapping cones induced by a commutative square: read in `H^n₁` of the source through
+`H^n₀(K⟦1⟧) ≅ H^n₁(K)`, `n₁ = 1 + n₀`, it commutes with `mappingCone.map φ₁ φ₂ a b comm` on
+`H^n₀` of the cones and with the map that `a` induces on `H^n₁`. -/
+@[reassoc]
+lemma homologyMap_map_comp_triangle_mor₃ (n₀ n₁ : ℤ) (h : 1 + n₀ = n₁) :
+    HomologicalComplex.homologyMap (map φ₁ φ₂ a b comm) n₀ ≫
+        HomologicalComplex.homologyMap (triangle φ₂).mor₃ n₀ ≫
+          ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+            K₂ =
+      HomologicalComplex.homologyMap (triangle φ₁).mor₃ n₀ ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+            K₁ ≫
+          HomologicalComplex.homologyMap a n₁ := by
+  have c₃ := (triangleMap φ₁ φ₂ a b comm).comm₃
+  rw [triangleMap_hom₃, triangleMap_hom₁] at c₃
+  rw [← HomologicalComplex.homologyMap_comp_assoc, ← c₃, HomologicalComplex.homologyMap_comp,
+    Category.assoc]
+  exact congrArg (CategoryStruct.comp _)
+    (((HomologicalComplex.homologyFunctor C _ 0).shiftIso 1 n₀ n₁ h).hom.naturality a)
+
+end Map
+
+/-- If the source of `φ : K ⟶ L` is zero, the inverse of the isomorphism
+`inr φ : L ⟶ mappingCone φ` is the map `mappingCone φ ⟶ L` that is zero on `K⟦1⟧` and the
+identity on `L`. -/
+lemma inv_inr_of_isZero {K L : CochainComplex C ℤ} (φ : K ⟶ L) (hK : IsZero K)
+    [IsIso (inr φ)] :
+    inv (inr φ) = desc φ 0 (𝟙 L) (by rw [hK.eq_of_src φ 0]; simp) :=
+  IsIso.inv_eq_of_hom_inv_id (inr_desc _ _ _ _)
+
+variable {S : ShortComplex (CochainComplex C ℤ)}
+
+/-- For a short exact sequence `S` of cochain complexes, the third morphism of the triangle of the
+mapping cone of `S.f`, in cohomology, is the connecting morphism of `S` precomposed with the
+quasi-isomorphism `descShortComplex S` from the mapping cone to `S.X₃`. -/
+lemma homologyMap_triangle_mor₃_comp_shiftIso_hom (hS : S.ShortExact) (n₀ n₁ : ℤ)
+    (h : 1 + n₀ = n₁) :
+    HomologicalComplex.homologyMap (triangle S.f).mor₃ n₀ ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+          S.X₁ =
+      HomologicalComplex.homologyMap (descShortComplex S) n₀ ≫ hS.δ n₀ n₁ (by simp; lia) := by
+  have hb := homologySequenceδ_triangleh hS n₀ n₁ (by lia)
+  rw [homologySequenceδ_quotient_mapTriangle_obj] at hb
+  have h₁ := (Iso.cancel_iso_hom_left
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n₀).app
+      (mappingCone S.f)) _ _).1 hb
+  exact (Iso.cancel_iso_inv_right _ _
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n₁).app S.X₁)).1
+      (h₁.trans (Category.assoc _ _ _).symm)
 
 end CochainComplex.mappingCone
 
