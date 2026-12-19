@@ -67,8 +67,9 @@ the complement of `(a, b)` and to the translations by `s` and by `t` near the va
 and on `Q` (`SymplecticGeometry.exists_contDiff_eventually_eq_const_neg_one_lt_deriv`). Since `μ`
 is constant along `X`, the derivative of `g` along `X` is `df (X)` times a convex combination of
 `1 + α' ∘ f` and `1 + β' ∘ f`, hence negative wherever `df ≠ 0`. Then `g` is `f + s` near `P`,
-`f + t` near `Q` and `f` near the other critical points, so `X` is also adapted to `g`, by
-`TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const`.
+`f + t` near `Q` and `f` near the other critical points, so `g` is Morse with the critical points
+of `f` (`TauCeti.IsMorse.of_forall_eventuallyEq_add_const`) and `X` is also adapted to `g`
+(`TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const`).
 
 ## Main definitions
 
@@ -103,7 +104,7 @@ is constant along `X`, the derivative of `g` along `X` is `df (X)` times a conve
   rearrangement in a band, a smooth `g` equal to `f` near the complement of the open band, to
   `f + s` near `P` and to `f + t` near `Q`, and decreasing along `X` wherever `df ≠ 0`.
 * `TauCeti.IsAdaptedPseudoGradient.exists_isAdaptedPseudoGradient_eventuallyEq_add_const`: such a
-  `g` for which `X` is an adapted pseudo-gradient.
+  `g` that is Morse, has the critical points of `f`, and has `X` as an adapted pseudo-gradient.
 
 ## References
 
@@ -540,8 +541,7 @@ theorem exists_contMDiff_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
   obtain ⟨U, hU, hbandU, μ, hμ, hμ01, hdμ, hμP, hμQ⟩ :=
     exists_contMDiffOn_mvfderiv_eq_zero_separating hf ha hb hcrit hP hQ hPQ hQP
   have hfc : Continuous f := hf.contMDiff.continuous
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := hf.finite_criticalPoints
   obtain ⟨φ, hφ, hφ0, hφP, hφ'⟩ :=
     SymplecticGeometry.exists_contDiff_eventually_eq_const_neg_one_lt_deriv
     ((hfin.subset (hP.trans inter_subset_left)).image f).isCompact
@@ -611,11 +611,11 @@ theorem exists_contMDiff_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
       exact hX.mvfderiv_apply_lt_zero x hx
 
 /-- **The rearranged function keeps the adapted pseudo-gradient.** In the setting of
-`TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`, the function `g` given
-there can be chosen so that `X` is also a pseudo-gradient adapted to `g`. Since `g` is `f` plus a
-constant near each critical point of `f`, its critical points are those of `f`, with equal
-Morse indices (`TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`,
-`TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const`), and `X` keeps the
+`TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`, the function `g` can
+be chosen Morse, with the same critical points as `f`, and with `X` as an adapted
+pseudo-gradient. Since `g` is `f` plus a constant near each critical point of `f`, these critical
+points also have equal Morse indices for `f` and `g`
+(`TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const`), and `X` keeps the
 Morse–Smale condition (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.congr`). -/
 theorem exists_isAdaptedPseudoGradient_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
     (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
@@ -625,16 +625,21 @@ theorem exists_isAdaptedPseudoGradient_eventuallyEq_add_const (hf : IsMorse 𝓘
     (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
     (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) {s t : ℝ}
     (hs : ∀ p ∈ P, f p + s ∈ Ioo a b) (ht : ∀ q ∈ Q, f q + t ∈ Ioo a b) :
-    ∃ g : M → ℝ, IsAdaptedPseudoGradient g X ∧ (∀ᶠ x in 𝓝ˢ (f ⁻¹' (Ioo a b)ᶜ), g x = f x) ∧
+    ∃ g : M → ℝ, IsMorse 𝓘(ℝ, E) g ∧ criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f ∧
+      IsAdaptedPseudoGradient g X ∧ (∀ᶠ x in 𝓝ˢ (f ⁻¹' (Ioo a b)ᶜ), g x = f x) ∧
       (∀ p ∈ P, g =ᶠ[𝓝 p] fun x ↦ f x + s) ∧ (∀ q ∈ Q, g =ᶠ[𝓝 q] fun x ↦ f x + t) := by
-  obtain ⟨g, -, hgf, hgP, hgQ, hdg⟩ :=
+  obtain ⟨g, hg, hgf, hgP, hgQ, hdg⟩ :=
     exists_contMDiff_eventuallyEq_add_const hf ha hb hcrit hP hQ hPQ hQP hs ht
-  refine ⟨g, hX.of_forall_eventuallyEq_add_const hdg fun p hp ↦ ?_, hgf, hgP, hgQ⟩
-  by_cases hpb : f p ∈ Ioo a b
-  · rcases hcrit ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hp, hpb⟩ with hpP | hpQ
-    · exact ⟨s, hgP p hpP⟩
-    · exact ⟨t, hgQ p hpQ⟩
-  · exact ⟨0, ((eventually_nhdsSet_iff_forall.1 hgf) p hpb).mono fun x hx ↦ by simp [hx]⟩
+  have hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c := by
+    intro p hp
+    by_cases hpb : f p ∈ Ioo a b
+    · rcases hcrit ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hp, hpb⟩ with hpP | hpQ
+      · exact ⟨s, hgP p hpP⟩
+      · exact ⟨t, hgQ p hpQ⟩
+    · exact ⟨0, ((eventually_nhdsSet_iff_forall.1 hgf) p hpb).mono fun x hx ↦ by simp [hx]⟩
+  exact ⟨g, hf.of_forall_eventuallyEq_add_const hg hdg hloc,
+    criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc,
+    hX.of_forall_eventuallyEq_add_const hdg hloc, hgf, hgP, hgQ⟩
 
 end IsAdaptedPseudoGradient
 
