@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Basic
+public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -55,7 +56,10 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
   of `f` in which `X` is linear.
 * `TauCeti.IsAdaptedPseudoGradient.flow_congr`: the flow of an adapted pseudo-gradient depends
   only on the field, so `f` and `g` give the same flow, hence the same stable and unstable sets
-  and the same relation `TauCeti.IsAdaptedPseudoGradient.FlowsTo`.
+  and the same relation `TauCeti.IsAdaptedPseudoGradient.FlowsTo`
+  (`TauCeti.IsAdaptedPseudoGradient.flowsTo_congr`).
+* `TauCeti.IsAdaptedPseudoGradient.not_flowsTo_iff_disjoint`: there is no trajectory from `p` to
+  `q` exactly when the unstable set of `p` and the stable set of `q` are disjoint.
 * `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.congr`: the Morse–Smale condition depends only on
   the field, so it passes from `f` to `g`.
 
@@ -378,6 +382,19 @@ theorem IsAdaptedPseudoGradient.flow_congr (hX : IsAdaptedPseudoGradient f X)
     (hX' : IsAdaptedPseudoGradient g X) : hX.flow = hX'.flow := by
   rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow,
     hX.isBottAdaptedPseudoGradient.flow_congr hX'.isBottAdaptedPseudoGradient]
+
+/-- **The trajectory relation depends only on the field**: two proofs that `X` is an adapted
+pseudo-gradient, possibly for different functions, give the same relation
+`TauCeti.IsAdaptedPseudoGradient.FlowsTo`. -/
+theorem IsAdaptedPseudoGradient.flowsTo_congr (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X) {p q : M} : hX.FlowsTo p q ↔ hX'.FlowsTo p q := by
+  rw [flowsTo_iff, flowsTo_iff, hX.flow_congr hX']
+
+/-- There is no trajectory from `p` to `q` exactly when the unstable set of `p` and the stable set
+of `q` are disjoint. -/
+theorem IsAdaptedPseudoGradient.not_flowsTo_iff_disjoint (hX : IsAdaptedPseudoGradient f X)
+    {p q : M} : ¬ hX.FlowsTo p q ↔ Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q) := by
+  rw [flowsTo_iff, not_nonempty_iff_eq_empty, disjoint_iff_inter_eq_empty]
 
 /-- **The Morse–Smale condition depends only on the field.** If `X` is a Morse–Smale
 pseudo-gradient adapted to `f`, and `X` is also a pseudo-gradient adapted to `g`, then it is

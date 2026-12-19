@@ -122,8 +122,11 @@ private theorem span_range_integral_mfderiv_flowOf_neg_eq_top
   -- The covector `ℓ` applied to `V` along the orbit, transported back to `x`.
   set g : ℝ → ℝ := fun u ↦ ℓ (N u (V (flowOf X₀ u x)))
   have hNV : Continuous fun u ↦ N u (V (flowOf X₀ u x)) := by
-    have h := continuous_mfderiv_flowOf_neg_apply_sum_smul hX₀ (Y := fun _ : Fin 1 ↦ V)
-      (fun _ ↦ hV) x 1
+    have hon := continuousOn_mfderiv_flowOf_neg_apply_sum_smul hv (Y := fun _ : Fin 1 ↦ V)
+      (fun _ ↦ hV.of_le (by simp)) x 1
+    -- On a compact manifold the flow from `x` is defined at every time.
+    have h := continuous_iff_continuousAt.2 fun _ ↦
+      hon.continuousAt (univ_mem' fun u ↦ hcomplete.mem_flowDomain u x)
     simp only [Fin.sum_univ_one, Pi.one_apply, one_smul] at h
     -- `h` is stated with the derivative as a map of tangent spaces, `N u` reads it in `E`.
     exact h
@@ -239,8 +242,8 @@ theorem exists_range_mfderiv_flowOf_add_sum_smul_eq_top
   have hDv : ∀ i, D (Pi.single i 1) = MT (v i) := fun i ↦ by
     have hsum : ∀ u, ∑ j, (Pi.single i 1 : Fin _ → ℝ) j • (Z j).val (flowOf X₀ u x) =
         (Z i).val (flowOf X₀ u x) := fun u ↦ by simp [Pi.single_apply]
-    have h := mfderiv_flowOf_add_sum_smul_apply_eq_mfderiv_flowOf_integral hX₀ hY x
-      (Pi.single i 1) T
+    have h := mfderiv_flowOf_add_sum_smul_apply_eq_mfderiv_flowOf_integral hv
+      (fun j ↦ (hY j).of_le (by simp)) hTx (Pi.single i 1)
     simp only [hsum] at h
     rw [← hZ i]
     -- `h` is Duhamel's formula between tangent spaces; `D` and `MT` read both sides in `E`.
