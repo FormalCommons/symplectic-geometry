@@ -20,6 +20,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
@@ -76,9 +77,9 @@ The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transf
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
 cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
 followed by the map of chains that the projection $E(Y) \to Y$ induces. It is natural in the
-coefficient object and the circle pair (`circleChains.bifunctorTransfer`, from
-`CategoryTheory.NatTrans.mappingConeFunctorTriangleMor₃`), so it commutes with the maps that
-equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
+coefficient object and the circle pair (`circleChains.bifunctorTransfer`, built from the
+map `g` of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`), so it commutes with
+the maps that equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
 coefficients, with the action of the monoid (`circleChains.diagonalActionTransfer`). In cochain
 degree $-j$ its target, the chains shifted by one, is $C_j(Y, Y')$.
 
@@ -705,11 +706,12 @@ coefficient object and the circle pair. -/
 noncomputable def bifunctorTransfer :
     bifunctor C ⟶
       (𝟭 C).prod forget.{u} ⋙ chainsFunctor C ⋙ shiftFunctor (CochainComplex C ℤ) (1 : ℤ) :=
-  NatTrans.mappingConeFunctorTriangleMor₃ (borelChainMap C) ≫
+  (NatTrans.mappingConeInrShortComplex (borelChainMap C)).g ≫
     Functor.whiskerRight (Functor.whiskerRight
       (NatTrans.prod (𝟙 (𝟭 C)) (Functor.whiskerRight proj forget)) (chainsFunctor C))
       (shiftFunctor (CochainComplex C ℤ) (1 : ℤ))
 
+@[simp]
 lemma bifunctorTransfer_app (X : C × CirclePair.{u}) :
     (bifunctorTransfer C).app X =
       (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃ ≫
@@ -718,7 +720,7 @@ lemma bifunctorTransfer_app (X : C × CirclePair.{u}) :
   -- `bifunctor C` is `NatTrans.mappingConeFunctor (borelChainMap C)` by definition, so `rw` cannot
   -- split the composite; after the first map, the components of the whiskered natural
   -- transformations are those of `proj` by definition.
-  NatTrans.comp_app _ _ X |>.trans (by rw [NatTrans.mappingConeFunctorTriangleMor₃_app]; rfl)
+  NatTrans.comp_app _ _ X |>.trans (by rw [NatTrans.mappingConeInrShortComplex_g_app]; rfl)
 
 end circleChains
 
@@ -739,6 +741,7 @@ noncomputable def transfer :
   Functor.whiskerLeft (Prod.sectR (ModuleCat.of R R) CirclePair.{u})
     (bifunctorTransfer (ModuleCat.{u} R))
 
+@[simp]
 lemma transfer_app (P : CirclePair.{u}) :
     (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
   (rfl)
@@ -776,6 +779,7 @@ noncomputable def diagonalActionTransfer (L : SingleObj G ⥤ C)
         shiftFunctor (CochainComplex C ℤ) (1 : ℤ) :=
   Functor.whiskerLeft (L.prod' P) (bifunctorTransfer C)
 
+@[simp]
 lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
     (Y : SingleObj G) :
     (diagonalActionTransfer L P).app Y = (bifunctorTransfer C).app (L.obj Y, P.obj Y) :=
