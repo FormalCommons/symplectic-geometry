@@ -38,10 +38,14 @@ Chern number, a quotient of these classes; this file builds the classes with the
   classes act on the second component, freely.
 * **The grading.** `SymplecticGeometry.Floer.DiscCappedOrbit.grading` sends `⟨x, ⟦(D, h)⟧⟩` to
   `n - round (CZ(D)) + 2 c₁(h)`, for Tau Ceti's Conley–Zehnder index of the raw cap `D`
-  (`TauCeti.Floer.RawCap.conleyZehnderIndex`) along the orbit of the Hamiltonian `-H`, the first
+  (`TauCeti.Floer.RawCap.conleyZehnderIndex`) along the orbit of the Hamiltonian `-H`
+  (`SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex`), the first
   Chern number `c₁` on spherical classes and `2 n = dim M`: the grading `n - μ` for Tau Ceti's
   grading `μ = round (CZ)` of `TauCeti.Floer.CappedOrbit.grading`. Gluing a sphere `a` to `D`
-  lowers `CZ(D)` by the integer `2 c₁(a)`, so it is well defined.
+  lowers `CZ(D)` by the integer `2 c₁(a)`, so it is well defined. Lifting the real index along
+  the torsor and rounding it afterwards, with `round_intCast_add` for the recapping law, follows
+  Tau Ceti's `TauCeti.Floer.SphericalCapClass.conleyZehnderIndex`,
+  `TauCeti.Floer.SphericalCapClass.grading` and `TauCeti.Floer.SphericalCapClass.grading_vadd`.
 
 ## Main definitions
 
@@ -51,6 +55,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`: the map to Tau Ceti's cap classes.
 * `SymplecticGeometry.Floer.DiscCappedOrbit`: the capped orbits with the action of the spherical
   classes.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex`: the Conley–Zehnder index of
+  a raw cap of an orbit.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.grading`: the grading of a capped orbit.
 
 ## Main results
@@ -241,25 +247,57 @@ variable [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [SigmaCompactSpa
     (TopCat.of M) →+ ℤ)
   (hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a)
 
+/-- The **Conley–Zehnder index of a raw cap** `D` of a contractible orbit `x` of `X_{H_t}`: Tau
+Ceti's index `TauCeti.Floer.RawCap.conleyZehnderIndex` of the linearized flow along the loop of `x`
+(`TauCeti.orbitLinearizedFlow`), read in a symplectic frame that extends over `D`. This is the real
+number whose nearest integer enters the grading. -/
+def rawCapConleyZehnderIndex
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (D : RawCap (orbitLoop x)) : ℝ :=
+  RawCap.conleyZehnderIndex hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX x)
+    (continuous_orbitLinearizedFlow (hX.of_le (by simp)) x)
+    (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
+      (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+      (fun t ↦ (hH t).neg) (hX.of_le (by simp)) x) D
+
+/-- The Conley–Zehnder index of a raw cap is Tau Ceti's index of the raw cap
+(`TauCeti.Floer.RawCap.conleyZehnderIndex`) for the linearized flow along the orbit. -/
+theorem rawCapConleyZehnderIndex_def
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (D : RawCap (orbitLoop x)) :
+    rawCapConleyZehnderIndex hX hω hH x D =
+      RawCap.conleyZehnderIndex hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX x)
+        (continuous_orbitLinearizedFlow (hX.of_le (by simp)) x)
+        (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
+          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+          (fun t ↦ (hH t).neg) (hX.of_le (by simp)) x) D :=
+  (rfl)
+
+/-- Gluing a sphere `a` to a raw cap lowers its Conley–Zehnder index by twice the first Chern
+number of `a`. -/
+@[simp]
+theorem rawCapConleyZehnderIndex_vadd
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (a : Additive (π_ 2 M (x.val 0))) (D : RawCap (orbitLoop x)) :
+    rawCapConleyZehnderIndex hX hω hH x (a +ᵥ D) =
+      -2 * (hω.isNondegenerate.firstChernHom (x.val 0) a : ℝ) +
+        rawCapConleyZehnderIndex hX hω hH x D := by
+  rw [rawCapConleyZehnderIndex_def, rawCapConleyZehnderIndex_def, RawCap.conleyZehnderIndex_vadd]
+
 /-- The **grading** of a capped orbit: on `⟨x, ⟦(D, h)⟧⟩` it is `n - round (CZ(D)) + 2 c₁(h)`, where
 `2 n` is the dimension of `M`, `CZ(D)` is the Conley–Zehnder index of the raw cap `D`
-(`TauCeti.Floer.RawCap.conleyZehnderIndex`) for the linearized flow of the Hamiltonian vector
-fields `X_{H_t}` of the orbits, and `c₁ = chern` is the first Chern number on spherical classes
-(`hc`). Tau Ceti's grading `μ` of the class of `D`, for the Hamiltonian `-H`, is `round (CZ(D))`
-(`TauCeti.Floer.CappedOrbit.grading_eq_round`), so this is `n - μ`, shifted by `2 c₁(h)`. It is well
-defined since gluing a sphere `a` to `D` lowers `CZ(D)` by the even integer `2 c₁(a)`
-(`TauCeti.Floer.RawCap.conleyZehnderIndex_vadd`). -/
+(`SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex`) for the linearized flow of
+the Hamiltonian vector fields `X_{H_t}` of the orbits, and `c₁ = chern` is the first Chern number
+on spherical classes (`hc`). Tau Ceti's grading `μ` of the class of `D`, for the Hamiltonian `-H`,
+is `round (CZ(D))` (`TauCeti.Floer.CappedOrbit.grading_eq_round`), so this is `n - μ`, shifted by
+`2 c₁(h)`. It is well defined since gluing a sphere `a` to `D` lowers `CZ(D)` by the even integer
+`2 c₁(a)` (`SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex_vadd`). -/
 def grading (p : DiscCappedOrbit ω H) : ℤ :=
   InducedAddTorsor.lift (A := Additive (π_ 2 M (p.1.val 0))) (hurewiczSphericalHom _ 1)
     (2 • chern.comp (sphericalClasses M 1).subtype)
-    (fun D ↦ ((Module.finrank ℝ E / 2 : ℕ) : ℤ) - round (RawCap.conleyZehnderIndex
-      hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX p.1)
-      (continuous_orbitLinearizedFlow (hX.of_le (by simp)) p.1)
-      (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
-        (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-        (fun t ↦ (hH t).neg) (hX.of_le (by simp)) p.1) D))
+    (fun D ↦ ((Module.finrank ℝ E / 2 : ℕ) : ℤ) - round (rawCapConleyZehnderIndex hX hω hH p.1 D))
     (fun a D ↦ by
-      rw [RawCap.conleyZehnderIndex_vadd, ← hc, ← coe_hurewiczSphericalHom]
+      rw [rawCapConleyZehnderIndex_vadd, ← hc, ← coe_hurewiczSphericalHom]
       have : (-2 * ((chern (hurewiczSphericalHom (p.1.val 0) 1 a) : ℤ) : ℝ)) =
           ((-2 * chern (hurewiczSphericalHom (p.1.val 0) 1 a) : ℤ) : ℝ) := by push_cast; ring
       rw [this, round_intCast_add, vadd_eq_add]
@@ -273,18 +311,15 @@ theorem grading_mk (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianV
     grading hX hω hH chern hc
         ⟨x, InducedAddTorsor.mk (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
           D h⟩ =
-      ((Module.finrank ℝ E / 2 : ℕ) : ℤ) - round (RawCap.conleyZehnderIndex
-        hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX x)
-        (continuous_orbitLinearizedFlow (hX.of_le (by simp)) x)
-        (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
-          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-          (fun t ↦ (hH t).neg) (hX.of_le (by simp)) x) D) + 2 * chern h := by
+      ((Module.finrank ℝ E / 2 : ℕ) : ℤ) - round (rawCapConleyZehnderIndex hX hω hH x D) +
+        2 * chern h := by
   rw [grading, InducedAddTorsor.lift_mk, vadd_eq_add]
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
   ring
 
 /-- **The recapping law of the grading.** Translating a capped orbit by a spherical class `h`
 raises its grading by `2 c₁(h)`. -/
+@[simp]
 theorem grading_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
     grading hX hω hH chern hc (h +ᵥ p) = grading hX hω hH chern hc p + 2 * chern h := by
   obtain ⟨x, q⟩ := p
