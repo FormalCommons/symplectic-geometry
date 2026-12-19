@@ -12,6 +12,7 @@ public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Extend
 import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Topology.DiscreteSubset

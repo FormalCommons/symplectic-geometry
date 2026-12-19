@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Data.Set.Function
-import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
 # The cross ratio at a quadruple with one coincidence
@@ -22,19 +21,16 @@ Ceti's `OnePoint.continuousOn_crossRatio`, which covers quadruples of distinct p
 same proof: the Möbius transformation depends continuously on `(a, b, c)` by
 `OnePoint.pslHomeomorphDistinctTriples`, and the cross ratio is its inverse applied to `d`.
 
-At a quadruple whose points are distinct except for one pair of positions `{i, j}`, the cross
-ratio of distinct points nearby converges to `OnePoint.crossRatioOfPair i j`
-(`OnePoint.tendsto_crossRatio_crossRatioOfPair`): `0` for `{0, 3}` and `{1, 2}`, `1` for `{1, 3}`
-and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`. For the pairs that contain the last position this
-is the value of the cross ratio there, by continuity. For the other pairs the convention
-`crossRatio a b c d = ∞` for `a`, `b`, `c` not pairwise distinct gives the limit only for `{0, 1}`;
-a double transposition of the four points (`OnePoint.crossRatio_swap_within_pairs_of_ne`,
-`OnePoint.crossRatio_swap_pairs_of_ne`) leaves the cross ratio of distinct points unchanged and
-moves the coincidence to a pair that contains the last position. So the values of
-`crossRatioOfPair` on complementary pairs agree. The compactification of the moduli space of
-marked spheres by cross ratios, as in McDuff–Salamon, uses this extension of the cross ratio to
-quadruples with one coincidence; here it is written in the normalization of Tau Ceti's
-`OnePoint.crossRatio`.
+`OnePoint.crossRatioOfPair i j` is the limit of the cross ratio of injective quadruples at a
+quadruple whose points are distinct except for one pair of positions `{i, j}`: `0` for `{0, 3}`
+and `{1, 2}`, `1` for `{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`. That it is the
+limit is proved in `SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster`
+(`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto` for any filter, and
+`OnePoint.tendsto_crossRatio_crossRatioOfPair` at a neighbourhood of the quadruple). Its values on
+complementary pairs agree (`OnePoint.crossRatioOfPair_eq_of_pairwise_ne`). The compactification of
+the moduli space of marked spheres by cross ratios, as in McDuff–Salamon, uses this extension of
+the cross ratio to quadruples with one coincidence; here it is written in the normalization of Tau
+Ceti's `OnePoint.crossRatio`.
 
 `OnePoint.crossRatioExtend x` puts these values together into one function of a quadruple `x`:
 the cross ratio where `x 0`, `x 1`, `x 2` are pairwise distinct, and `crossRatioOfPair` of the
@@ -58,8 +54,6 @@ transformation (`OnePoint.crossRatioExtend_smul`).
 * `OnePoint.continuousOn_crossRatio_of_pairwise_ne`: continuity of the cross ratio where its first
   three points are pairwise distinct.
 * `OnePoint.continuousAt_crossRatio_of_pairwise_ne`: the same at one such quadruple.
-* `OnePoint.tendsto_crossRatio_crossRatioOfPair`: the cross ratio of distinct points tends to
-  `crossRatioOfPair i j` at a quadruple whose only coincidence is `p i = p j`.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
   quadruple with one coincidence.
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
@@ -75,7 +69,7 @@ transformation (`OnePoint.crossRatioExtend_smul`).
 
 public section
 
-open Filter Function Set Topology
+open Function Set Topology
 open scoped MatrixGroups
 
 namespace OnePoint
@@ -87,8 +81,9 @@ variable {K : Type*} [Field K]
 variable (K) in
 /-- The limit of the cross ratio `crossRatio (x 0) (x 1) (x 2) (x 3)` of distinct points at a
 coincidence of the points at the positions `i` and `j`, and nothing else
-(`OnePoint.tendsto_crossRatio_crossRatioOfPair`): `0` for the pairs `{0, 3}` and `{1, 2}`, `1` for
-`{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`, as well as for `i = j`. -/
+(`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto` in `Quadruple/Cluster.lean`): `0` for
+the pairs `{0, 3}` and `{1, 2}`, `1` for `{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`,
+as well as for `i = j`. -/
 noncomputable def crossRatioOfPair (i j : Fin 4) : OnePoint K :=
   ![![∞, ∞, ((1 : K) : OnePoint K), ((0 : K) : OnePoint K)],
     ![∞, ∞, ((0 : K) : OnePoint K), ((1 : K) : OnePoint K)],
@@ -164,7 +159,8 @@ open Classical in
 where two of these three points coincide, it is `crossRatioOfPair` of their positions. At a
 quadruple whose only coincidence is `x i = x j` it is `crossRatioOfPair K i j`
 (`OnePoint.crossRatioExtend_eq_crossRatioOfPair`), the limit of the cross ratio of distinct
-points (`OnePoint.tendsto_crossRatio_crossRatioOfPair`). -/
+points (`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto` in
+`Quadruple/Cluster.lean`). -/
 noncomputable def crossRatioExtend (x : Fin 4 → OnePoint K) : OnePoint K :=
   if x 0 = x 1 then crossRatioOfPair K 0 1
   else if x 0 = x 2 then crossRatioOfPair K 0 2
@@ -300,54 +296,6 @@ theorem continuousAt_crossRatio_of_pairwise_ne {p : Fin 4 → OnePoint 𝕜} (h0
     (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
       ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
         (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds ⟨h01, h02, h12⟩)
-
-/-- The cross ratio of distinct points converges, at a quadruple `p` whose first three points are
-pairwise distinct, to the cross ratio of `p` taken after a reordering `σ` of the positions that
-leaves the cross ratio of distinct points unchanged. -/
-private theorem tendsto_crossRatio_of_perm {p : Fin 4 → OnePoint 𝕜} (σ : Fin 4 → Fin 4)
-    (hσ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
-      crossRatio (x (σ 0)) (x (σ 1)) (x (σ 2)) (x (σ 3)) = crossRatio (x 0) (x 1) (x 2) (x 3))
-    (hp : p (σ 0) ≠ p (σ 1) ∧ p (σ 0) ≠ p (σ 2) ∧ p (σ 1) ≠ p (σ 2)) :
-    Tendsto (fun x : Fin 4 → OnePoint 𝕜 ↦ crossRatio (x 0) (x 1) (x 2) (x 3))
-      (𝓝[{x | Injective x}] p)
-      (𝓝 (crossRatio (p (σ 0)) (p (σ 1)) (p (σ 2)) (p (σ 3)))) := by
-  have hc : ContinuousAt (fun x : Fin 4 → OnePoint 𝕜 ↦ x ∘ σ) p :=
-    (continuous_pi fun k ↦ continuous_apply (σ k)).continuousAt
-  have h := (continuousAt_crossRatio_of_pairwise_ne (𝕜 := 𝕜) hp.1 hp.2.1 hp.2.2).comp hc
-  exact (h.tendsto.mono_left nhdsWithin_le_nhds).congr'
-    (eventually_nhdsWithin_of_forall fun x hx ↦ hσ x hx)
-
-/-- **The cross ratio at a quadruple with one coincidence.** At a quadruple `p` whose points are
-distinct except that `p i = p j`, the cross ratio of distinct points `x` tends to
-`crossRatioOfPair 𝕜 i j` as `x` tends to `p`. -/
-theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j : Fin 4} (hij : i ≠ j)
-    (hp : p i = p j) (hinj : InjOn p {i}ᶜ) :
-    Tendsto (fun x : Fin 4 → OnePoint 𝕜 ↦ crossRatio (x 0) (x 1) (x 2) (x 3))
-      (𝓝[{x | Injective x}] p) (𝓝 (crossRatioOfPair 𝕜 i j)) := by
-  -- Two points of `p` differ unless their positions are `i` and `j`.
-  have hd (k l : Fin 4) (hkl : k ≠ l) (h₁ : k ≠ i ∨ l ≠ j) (h₂ : k ≠ j ∨ l ≠ i) : p k ≠ p l :=
-    hinj.ne_of_eq_of_compl_singleton hij hp hkl h₁ h₂
-  -- The two double transpositions that are used.
-  have hσ₁ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
-      crossRatio (x 1) (x 0) (x 3) (x 2) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
-    crossRatio_swap_within_pairs_of_ne (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
-      (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
-  have hσ₂ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
-      crossRatio (x 2) (x 3) (x 0) (x 1) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
-    crossRatio_swap_pairs_of_ne (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
-      (hx.ne (by decide)) (hx.ne (by decide)) (hx.ne (by decide))
-  fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
-  all_goals first
-    | exact absurd rfl hij
-    | convert tendsto_crossRatio_of_perm id (fun _ _ ↦ rfl) ⟨hd 0 1 (by decide) (by decide)
-        (by decide), hd 0 2 (by decide) (by decide) (by decide), hd 1 2 (by decide) (by decide)
-        (by decide)⟩ using 2; simp [hp, hd, crossRatioOfPair_def]
-    | convert tendsto_crossRatio_of_perm ![1, 0, 3, 2] hσ₁ ⟨hd 1 0 (by decide) (by decide)
-        (by decide), hd 1 3 (by decide) (by decide) (by decide), hd 0 3 (by decide) (by decide)
-        (by decide)⟩ using 2; simp [hp, hd, crossRatioOfPair_def]
-    | convert tendsto_crossRatio_of_perm ![2, 3, 0, 1] hσ₂ ⟨hd 2 3 (by decide) (by decide)
-        (by decide), hd 2 0 (by decide) (by decide) (by decide), hd 3 0 (by decide) (by decide)
-        (by decide)⟩ using 2; simp [hp, crossRatioOfPair_def]
 
 end OnePoint
 
