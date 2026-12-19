@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Homology.BifunctorShift
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import Mathlib.Algebra.Homology.Monoidal
-public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import SymplecticGeometry.Algebra.Homology.Bifunctor
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Bifunctor.Basic
@@ -228,7 +227,8 @@ section Associator
 open MonoidalCategory
 
 variable {C : Type*} [Category* C] [MonoidalCategory C] [Preadditive C] [HasZeroObject C]
-  [HasBinaryBiproducts C] [MonoidalPreadditive C]
+  [HasBinaryBiproducts C]
+  [(curriedTensor C).Additive] [∀ (X₁ : C), ((curriedTensor C).obj X₁).Additive]
   [∀ (X₁ X₂ : GradedObject ℤ C), GradedObject.HasTensor X₁ X₂]
   [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
   [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
@@ -254,11 +254,16 @@ lemma mapBifunctorMappingCone₁Iso_hom_associator :
   apply mapBifunctor₁₂.hom_ext
   intro p q r h
   have h' : p + (q + r) = n := by simp [ComplexShape.r] at h; omega
+  -- `· ▷ Z` is the component at `Z` of the additive functor `curriedTensor C`.
+  have add_whiskerRight {X Y : C} (f g : X ⟶ Y) (Z : C) : (f + g) ▷ Z = f ▷ Z + g ▷ Z := by
+    simp only [← curriedTensor_map_app, Functor.map_add, NatTrans.app_add]
+  have zero_whiskerRight {X Y : C} (Z : C) : (0 : X ⟶ Y) ▷ Z = 0 := by
+    simp only [← curriedTensor_map_app, Functor.map_zero, NatTrans.app_zero]
   rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ _ _ _ (p + q) n rfl h]
   simp only [HomologicalComplex.comp_f, assoc]
   rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h h', ι_whiskerRight_assoc,
     ← comp_whiskerRight_assoc, ι_mapBifunctorMappingCone₁Iso_hom_f]
-  simp only [curriedTensor_map_app, MonoidalPreadditive.add_whiskerRight, add_comp]
+  simp only [curriedTensor_map_app, add_whiskerRight, add_comp]
   simp only [comp_whiskerRight, assoc]
   -- `φ ▷ M` is `mapBifunctorMap φ (𝟙 M)` by definition; the summand formula for the iso of
   -- `φ ▷ M` and `N` produces the latter.
@@ -268,7 +273,7 @@ lemma mapBifunctorMappingCone₁Iso_hom_associator :
   simp only [← comp_whiskerRight_assoc, inl_v_fst_v, inl_v_snd_v, inr_f_fst_v, inr_f_snd_v,
     comp_zero, MonoidalCategory.id_whiskerRight, id_comp]
   simp only [comp_whiskerRight, assoc, inl_v_map_f, inr_f_map_f,
-    MonoidalPreadditive.zero_whiskerRight, zero_comp, add_zero, zero_add]
+    zero_whiskerRight, zero_comp, add_zero, zero_add]
   have hK := ι_ι_associator_hom K M N (p + 1) q r (p + q + 1) (q + r) (n + 1) (by omega) rfl
     (by omega) (by omega)
   have hL := ι_ι_associator_hom L M N p q r (p + q) (q + r) n rfl rfl h h'
