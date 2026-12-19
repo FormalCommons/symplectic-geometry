@@ -224,16 +224,6 @@ theorem isStable_iff_finite_ordered [Fintype L] :
     (fun _ ↦ Diffeomorph.refl _ _ _), isStable_iff_forall_two_lt_encard]
   simp only [specialPoints_markingSumEmpty]
 
-/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
-dual graph of genus zero. -/
-theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
-  have h1 := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
-  have h2 := arithmeticGenus_dualGraph_add_card (fun _ ↦ 0) C.marking
-  have h3 := natCard_add_one_of_isTree C.isTree
-  rw [← card_edge_dualGraph (fun _ ↦ 0) C.marking] at h2
-  simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h2 h3
-  omega
-
 /-- **A tree of spheres has arithmetic genus zero**: its dual graph, every component having genus
 zero, has arithmetic genus `0`. -/
 theorem arithmeticGenus_dualGraph :
@@ -242,6 +232,13 @@ theorem arithmeticGenus_dualGraph :
   have h2 := natCard_add_one_of_isTree C.isTree
   rw [nodeSet_eq_range_nodeOfFlag, ncard_range_of_injective (nodeOfFlag_injective _)] at h1
   simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h1 h2
+  omega
+
+/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
+dual graph of genus zero. -/
+theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
+  have h := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
+  rw [C.arithmeticGenus_dualGraph] at h
   omega
 
 /-- **A stable tree of spheres is rigid.** The identity is the only automorphism of a stable tree
