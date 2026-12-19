@@ -17,8 +17,8 @@ strict Lyapunov function of `φ` when it satisfies the two hypotheses
 `hanti : ∀ y, Antitone fun t ↦ g (φ t y)` and
 `hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y`: it never increases along an orbit, and an
 orbit along which it is constant consists of a rest point. This file collects the elementary facts
-about such functions, which need neither compactness nor a metric; the breaking and compactness
-of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`.
+about such functions, which need neither a compact space nor a metric; the breaking and
+compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`.
 
 * A function that strictly decreases along the orbit of each point that `φ` moves,
   `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both hypotheses
@@ -35,6 +35,9 @@ of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`
   `a` and `b`, takes there only values strictly between `g b` and `g a`
   (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`), by Mathlib's `StrictAnti.lt_of_tendsto`
   and `StrictAnti.gt_of_tendsto`.
+* If `g` is continuous and decreases strictly along the forward orbits of a compact set `C` on
+  the level `c₃`, then for `c < c₃` some time `T > 0` carries `C` into `{c < g < c₁}`, for a level
+  `c₁` strictly between `c` and `c₃` (`Flow.exists_pos_exists_forall_apply_mem_Ioo`).
 
 The strict decrease along a connecting orbit follows the proof of Tau Ceti's
 `strictAnti_flow_of_mem_biUnion_unstableSet_inter_biUnion_stableSet`, in the namespace
@@ -42,7 +45,10 @@ The strict decrease along a connecting orbit follows the proof of Tau Ceti's
 for any flow and a function that decreases strictly off the rest points in place of an adapted
 pseudo-gradient. The comparison of the values at the ends of a connecting orbit adapts the proof
 of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.eq_of_mem_unstableSet_inter_stableSet` to any flow
-with a strict Lyapunov function.
+with a strict Lyapunov function. The short descent from a level follows the proof of Tau Ceti's
+`TauCeti.exists_pos_exists_forall_value_negativeGradientFlow_mem_Ioo`
+(`TauCeti/Analysis/Calculus/Morse/CompactSublevel.lean`), for any flow and a function that
+decreases strictly along the orbits of `C` in place of the negative gradient flow.
 
 ## References
 
@@ -80,6 +86,35 @@ theorem apply_eq_self_of_forall_apply_eq_of_strictAnti {y : α}
   exact zero_ne_one ((hstrict ⟨t, hne⟩).injective (by simp only [hy]))
 
 end Strict
+
+/-! ### A short descent from a level -/
+
+/-- **A compact part of a level descends, but not far in a short time.** Let `g` be continuous,
+`C` a compact set on the level `c₃` of `g`, along whose forward orbits `g` decreases strictly, and
+`c < c₃`. There are a time `T > 0` and a level `c₁` with `c < c₁ < c₃` such that `φ T` carries
+every point of `C` to a point where `g` takes a value strictly between `c` and `c₁`. -/
+theorem exists_pos_exists_forall_apply_mem_Ioo (hg : Continuous g) {C : Set α} (hC : IsCompact C)
+    {c c₃ : ℝ} (hc : c < c₃) (hCc : ∀ x ∈ C, g x = c₃)
+    (hlt : ∀ x ∈ C, ∀ t > 0, g (φ t x) < g x) :
+    ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧ ∀ x ∈ C, g (φ T x) ∈ Ioo c c₁ := by
+  have hcont : Continuous fun z : ℝ × α ↦ g (φ z.1 z.2) :=
+    hg.comp (φ.continuous continuous_fst continuous_snd)
+  -- For a short time the points of `C` stay above the level `c`.
+  have hev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ C, c < g (φ t x) :=
+    hC.eventually_forall_of_forall_eventually fun x hx ↦
+      hcont.continuousAt.eventually (lt_mem_nhds (by simpa [hCc x hx] using hc))
+  obtain ⟨T, hTC, hT⟩ :=
+    ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
+  have hlt' : ∀ x ∈ C, g (φ T x) < c₃ := fun x hx ↦ hCc x hx ▸ hlt x hx T hT
+  obtain rfl | hne := C.eq_empty_or_nonempty
+  · exact ⟨T, hT, (c + c₃) / 2, by linarith, by linarith, by simp⟩
+  obtain ⟨x₀, hx₀, hmax⟩ := hC.exists_isMaxOn hne
+    (hcont.comp (continuous_const.prodMk continuous_id)).continuousOn
+  have hmax' : ∀ x ∈ C, g (φ T x) ≤ g (φ T x₀) := fun x hx ↦ hmax hx
+  refine ⟨T, hT, (g (φ T x₀) + c₃) / 2, ?_, ?_, fun x hx ↦ ⟨hTC x hx, ?_⟩⟩
+  · linarith [hTC x₀ hx₀, hlt' x₀ hx₀]
+  · linarith [hlt' x₀ hx₀]
+  · linarith [hlt' x₀ hx₀, hmax' x hx]
 
 /-! ### Values along a connecting orbit -/
 
