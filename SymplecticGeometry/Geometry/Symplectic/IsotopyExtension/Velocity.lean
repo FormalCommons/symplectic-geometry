@@ -118,7 +118,7 @@ much as Tau Ceti's `TauCeti.Diffeotopy.mpullback_cylinderMap_apply_eq_eval₂_ve
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.3.
-* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2012, Theorem 14.35
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Theorem 14.35
   (Cartan's formula) and Corollary 12.33 (the bracket formula for Lie derivatives of forms).
 -/
 
