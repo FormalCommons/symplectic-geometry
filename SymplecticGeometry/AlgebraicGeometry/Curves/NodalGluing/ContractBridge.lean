@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Collapse
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 
 /-!
 # The Serre graph of a curve with a bridge contracted
