@@ -30,7 +30,7 @@ faces avoid `p` (`TopPair.range_toSSetObjEquiv_δ_fullSimplex_subset`), so it ha
 local orientation at `p` selected by the identity chart and the standard orientation of `ℝ²`
 (`TopPair.relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart`), which is the local
 orientation of the homological orientation of the smooth standard orientation
-(`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`). So the sign `s` with
+(`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`). So the sign `s` with
 `[positively oriented simplex] = s • (Tau Ceti's local orientation)` is `s = -1`.
 
 ## Proof
@@ -59,7 +59,7 @@ generator (`Circle.ιHomology₁_simplex₁_expLoop`).
   interior.
 * `TopPair.relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart`: the class of the standard
   simplex is minus the local orientation of the identity chart.
-* `TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`: the same for the homological
+* `TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`: the same for the homological
   orientation `TauCeti.HomologicalOrientation.euclideanSpace 2`.
 
 ## References
@@ -484,7 +484,7 @@ the interior of `fullSimplex 2`, the class in `H₂(ℝ², ℝ² ∖ {p}; ℤ)` 
 standard simplex is minus the local orientation at `p` of the standard homological orientation
 `TauCeti.HomologicalOrientation.euclideanSpace 2` of `ℝ²`, the one of the smooth standard
 orientation `TauCeti.Manifold.Orientation.euclideanSpace 2`. -/
-theorem relClass_fullSimplex_eq_neg_toHomologicalOrientation
+theorem relClass_fullSimplex_eq_neg_euclideanSpace
     {p : EuclideanSpace ℝ (Fin 2)} (hp : p ∈ interior (fullSimplex 2))
     (hσ : ∀ i : Fin 3, Set.range ((TopCat.of (EuclideanSpace ℝ (Fin 2))).toSSetObjEquiv _
       ((TopCat.toSSet.obj (TopCat.of (EuclideanSpace ℝ (Fin 2)))).δ i
