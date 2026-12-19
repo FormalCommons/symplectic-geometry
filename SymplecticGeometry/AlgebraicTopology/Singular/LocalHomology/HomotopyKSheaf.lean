@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Maps.Proper.Basic
+public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 
 /-!
@@ -18,10 +19,13 @@ pairs that are not literally of the form `(M, M ∖ Z K)`.
 
 * `TauCeti.complPairDiagramChainsIso`: the relative chains of Tau Ceti's pairs
   `TauCeti.complPairDiagram` along `Z`, extended to cochain degrees `p - •`, are the local chain
-  K-presheaf.
+  K-presheaf. Its components are identities up to `eqToHom`
+  (`TauCeti.complPairDiagramChainsIso_hom_app`, `TauCeti.complPairDiagramChainsIso_inv_app`).
 * `TauCeti.isoComplPairDiagramOfHomeomorph`: a diagram of pairs whose ambient spaces are
   identified with `N` by homeomorphisms that carry the subspaces onto the complements of sets
-  `W j`, compatibly with the maps of the diagram, is isomorphic to `complPairDiagram` along `W`.
+  `W j`, compatibly with the maps of the diagram, is isomorphic to `complPairDiagram` along `W`,
+  by maps that are the homeomorphisms on points
+  (`TauCeti.isoComplPairDiagramOfHomeomorph_hom_app_fst_apply`).
 * `TauCeti.isHomotopyKSheaf_localChainKPresheaf_of_preimage`: the conditions of
   `TauCeti.isHomotopyKSheaf_localChainKPresheaf` pass from `Z` to its preimages `f ⁻¹' Z K` under
   a continuous map `f`.
@@ -64,11 +68,7 @@ def isoComplPairDiagramOfHomeomorph (F : J ⥤ TopPair.{w})
     (he : ∀ j x, x ∈ range (F.obj j).map ↔ e j x ∈ (W j)ᶜ)
     (hnat : ∀ ⦃i j⦄ (f : i ⟶ j) x, e j (TopPair.Hom.fst (F.map f) x) = e i x) :
     F ≅ complPairDiagram hW :=
-  have hc j y : TopPair.Hom.fst
-      (TopPair.isoOfSubsetRange (F.obj j) ≪≫ TopPair.ofSubsetIso (e j) (he j)).hom y = e j y := by
-    rw [Iso.trans_hom, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-      TopPair.isoOfSubsetRange_hom_fst_apply, TopPair.ofSubsetIso_hom]
-    exact TopPair.ofSubsetMap_fst_apply _ _ y
+  have hc j y := TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply (e j) (he j) y
   have hd ⦃i j⦄ (f : i ⟶ j) y : TopPair.Hom.fst ((complPairDiagram hW).map f) y = y := by
     rw [complPairDiagram_map]
     exact TopPair.ofSubsetMap_fst_apply _ _ y
@@ -78,6 +78,20 @@ def isoComplPairDiagramOfHomeomorph (F : J ⥤ TopPair.{w})
       refine (hc _ _).trans ((hnat f x).trans ?_)
       rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
       exact ((hd f _).trans (hc _ x)).symm)
+
+/-- The components of `isoComplPairDiagramOfHomeomorph` are the homeomorphisms `e j` on points of
+the ambient spaces. -/
+@[simp]
+lemma isoComplPairDiagramOfHomeomorph_hom_app_fst_apply (F : J ⥤ TopPair.{w})
+    (e : ∀ j, (F.obj j).fst ≃ₜ TopCat.of N)
+    (he : ∀ j x, x ∈ range (F.obj j).map ↔ e j x ∈ (W j)ᶜ)
+    (hnat : ∀ ⦃i j⦄ (f : i ⟶ j) x, e j (TopPair.Hom.fst (F.map f) x) = e i x) (j : J)
+    (x : (F.obj j).fst) :
+    TopPair.Hom.fst ((isoComplPairDiagramOfHomeomorph hW F e he hnat).hom.app j) x = e j x := by
+  simp only [isoComplPairDiagramOfHomeomorph, NatIso.ofComponents_hom_app]
+  -- not a `rw`: the component is typed as a map into `(complPairDiagram hW).obj j`, which is
+  -- `TopPair.ofSubset (W j)ᶜ` only after unfolding `complPairDiagram`
+  exact TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply _ _ x
 
 end Pairs
 
@@ -90,14 +104,37 @@ def complPairDiagramChainsIso (Z : Compacts X →o Set M) (p : ℤ) :
     complPairDiagram (K := fun K : (Compacts X)ᵒᵖ ↦ Z K.unop)
         (fun _ _ h ↦ Z.monotone (leOfHom h.unop)) ⋙
       (TopPair.singularChainComplexFunctor A).obj R ⋙
-        (ComplexShape.embeddingUpIntLE p).extendFunctor A ≅ localChainKPresheaf R Z p := by
+        (ComplexShape.embeddingUpIntLE p).extendFunctor A ≅ localChainKPresheaf R Z p :=
   -- `TopPair.singularChainComplexFunctor` is a `def`; through `toSSetPair` its values and maps
   -- are those of `localChainKPresheaf` by definition, as in Tau Ceti's
   -- `TauCeti.localChainKPresheaf.isColimitCoconeOfCompacts`
-  rw [TopPair.singularChainComplexFunctor_obj_eq_toSSetPair_comp]
-  exact NatIso.ofComponents (fun _ ↦ Iso.refl _) fun h ↦
-    (Category.comp_id _).trans ((congrArg (HomologicalComplex.extendMap · _)
-      (localChainRestriction_def _ _).symm).trans (Category.id_comp _).symm)
+  Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
+      (eqToIso (TopPair.singularChainComplexFunctor_obj_eq_toSSetPair_comp R)) _) ≪≫
+    NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦
+      (Category.comp_id _).trans ((congrArg (HomologicalComplex.extendMap · _)
+        (localChainRestriction_def _ _).symm).trans (Category.id_comp _).symm)
+
+/-- The components of `complPairDiagramChainsIso` are identities, up to the equality of the
+singular chain functor with its form through `TopPair.toSSetPair`. -/
+@[simp]
+lemma complPairDiagramChainsIso_hom_app (Z : Compacts X →o Set M) (p : ℤ) (K : (Compacts X)ᵒᵖ) :
+    (complPairDiagramChainsIso R Z p).hom.app K = eqToHom (by
+      rw [TopPair.singularChainComplexFunctor_obj_eq_toSSetPair_comp]; rfl) := by
+  rw [complPairDiagramChainsIso, Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
+    Functor.whiskerLeft_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, eqToIso.hom,
+    eqToHom_app, eqToHom_map]
+  -- the second factor is `Iso.refl` between objects that agree only by unfolding
+  -- `localChainKPresheaf`, so `NatIso.ofComponents_hom_app` does not rewrite it
+  exact Category.comp_id _
+
+/-- The components of the inverse of `complPairDiagramChainsIso` are identities, up to the
+equality of the singular chain functor with its form through `TopPair.toSSetPair`. -/
+@[simp]
+lemma complPairDiagramChainsIso_inv_app (Z : Compacts X →o Set M) (p : ℤ) (K : (Compacts X)ᵒᵖ) :
+    (complPairDiagramChainsIso R Z p).inv.app K = eqToHom (by
+      rw [TopPair.singularChainComplexFunctor_obj_eq_toSSetPair_comp]; rfl) := by
+  rw [← cancel_epi ((complPairDiagramChainsIso R Z p).hom.app K), Iso.hom_inv_id_app,
+    complPairDiagramChainsIso_hom_app, eqToHom_trans, eqToHom_refl]
 
 /-! ### Preimages and images of supports -/
 
