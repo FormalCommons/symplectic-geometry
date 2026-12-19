@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
+import TauCeti.Algebra.Group.Semiconj
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Data.Nat.Cast.Order.Field
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
@@ -61,8 +62,8 @@ bounds a multiple of `‖P w‖ ^ 2` on cones, for an operator `P` commuting wit
 * `ContinuousLinearMap.exists_forall_half_mul_norm_sq_le_apply`: for a map `Y` with derivative
   `A` at a zero `0` and an operator `P` commuting with `A`, the bound
   `c / 2 * ‖P w‖ ^ 2 ≤ B (P w) (P (Y w))` on each cone `‖w‖ ≤ C * ‖P w‖` near `0`.
-* `ContinuousLinearMap.hasDerivAt_neg_apply_self_comp`: the derivative of `-B (P w) (P w)` along
-  a curve `w`.
+* `ContinuousLinearMap.hasDerivAt_apply_self_comp`: the derivative of `B (P w) (P w)` along a
+  curve `w`.
 
 ## Implementation notes
 
@@ -135,7 +136,7 @@ theorem exists_forall_half_mul_norm_sq_le_apply (hc : 0 < c)
   refine ⟨δ, hδ, fun w hw hwC ↦ ?_⟩
   have hYw : ‖Y w - A w‖ ≤ ε * ‖w‖ := by
     simpa [hY0] using hδY (by simpa using hw)
-  have hPA : P (A w) = A (P w) := by simpa using DFunLike.congr_fun hAP.eq.symm w
+  have hPA : P (A w) = A (P w) := (hAP.apply_apply w).symm
   have hsplit : B (P w) (P (Y w)) = B (P w) (A (P w)) + B (P w) (P (Y w - A w)) := by
     rw [map_sub, hPA, map_sub, add_sub_cancel]
   have herr : |B (P w) (P (Y w - A w))| ≤ c / 2 * ‖P w‖ ^ 2 :=
@@ -153,16 +154,14 @@ theorem exists_forall_half_mul_norm_sq_le_apply (hc : 0 < c)
   rw [hsplit]
   linarith
 
-/-- The derivative of `s ↦ -B (P (w s)) (P (w s))` at `t`, along a curve `w` with derivative `w'`
-at `t`, is `-2 * B (P (w t)) (P w')`, for a symmetric bilinear form `B` and an operator `P`. -/
-theorem hasDerivAt_neg_apply_self_comp (hB : ∀ u v, B u v = B v u) (P : X →L[ℝ] X)
+/-- The derivative of `s ↦ B (P (w s)) (P (w s))` at `t`, along a curve `w` with derivative `w'`
+at `t`, is `2 * B (P (w t)) (P w')`, for a symmetric bilinear form `B` and an operator `P`. -/
+theorem hasDerivAt_apply_self_comp (hB : ∀ u v, B u v = B v u) (P : X →L[ℝ] X)
     {w : ℝ → X} {w' : X} {t : ℝ} (hw : HasDerivAt w w' t) :
-    HasDerivAt (fun s ↦ -B (P (w s)) (P (w s))) (-2 * B (P (w t)) (P w')) t := by
+    HasDerivAt (fun s ↦ B (P (w s)) (P (w s))) (2 * B (P (w t)) (P w')) t := by
   have h := (hasDerivAt_const t B).clm_apply_self (P.hasFDerivAt.comp_hasDerivAt t hw)
     (hB _ _)
-  rw [zero_apply, zero_apply, zero_add, nsmul_eq_mul, Nat.cast_ofNat] at h
-  rw [neg_mul]
-  exact h.neg
+  rwa [zero_apply, zero_apply, zero_add, nsmul_eq_mul, Nat.cast_ofNat] at h
 
 /-- **A Lyapunov bilinear form survives small perturbations.** If `c * ‖v‖ ^ 2 ≤ B v (A v)` for
 every `v`, with `c > 0`, then `c / 2 * ‖v‖ ^ 2 ≤ B v (A' v)` for every `v` and every operator `A'`
