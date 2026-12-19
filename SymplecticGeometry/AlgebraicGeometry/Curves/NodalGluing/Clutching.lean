@@ -169,19 +169,15 @@ theorem serreGraphInrClutch_mapE_injective :
 its target. -/
 theorem serreGraph_tgt_clutch_some_inl (p : Flag₁ × Bool) :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (some (.inl p.1), p.2) =
-      .inl ((serreGraph d₁).tgt p) := by
-  rw [serreGraph_tgt, serreGraph_tgt, flagPoint_clutch_some_inl]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+      .inl ((serreGraph d₁).tgt p) :=
+  SerreGraph.Hom.map_tgt _ (serreGraphInlClutch d₂ m₁ m₂) p
 
 /-- A branch of the second curve ends, in the Serre graph of an external clutching, on the image of
 its target. -/
 theorem serreGraph_tgt_clutch_some_inr (p : Flag₂ × Bool) :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (some (.inr p.1), p.2) =
-      .inr ((serreGraph d₂).tgt p) := by
-  rw [serreGraph_tgt, serreGraph_tgt, flagPoint_clutch_some_inr]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+      .inr ((serreGraph d₂).tgt p) :=
+  SerreGraph.Hom.map_tgt _ (serreGraphInrClutch d₁ m₁ m₂) p
 
 /-! ### The tree of an external clutching -/
 
@@ -239,83 +235,95 @@ theorem connected_serreGraph_clutch (h₁ : (serreGraph d₁).Connected)
   · exact ⟨newDart.toPath.comp ((serreGraphInrClutch d₁ m₁ m₂).toPrefunctor.mapPath
       ((serreGraph d₂).preconnected_iff.1 ((serreGraph d₂).connected_iff.1 h₂).2 _ j).some)⟩
 
+/-- A branch of the first curve separates its ends in the Serre graph of an external clutching
+when the Serre graph of the first curve is acyclic: every path from its target to its source passes
+through it or its reverse. -/
+private theorem mem_or_rev_mem_darts_serreGraph_clutch_some_inl (h₁ : (serreGraph d₁).IsAcyclic)
+    (e : Flag₁ × Bool) (p : (serreGraph (d₁.clutch d₂ m₁ m₂)).Path
+      ((serreGraph _).tgt (some (.inl e.1), e.2)) ((serreGraph _).src (some (.inl e.1), e.2))) :
+    (some (.inl e.1), e.2) ∈ p.darts ∨ (serreGraph _).rev (some (.inl e.1), e.2) ∈ p.darts := by
+  -- Retract the clutching onto the first curve: the second curve and the new node go to the first
+  -- glued mark.
+  refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap (Sum.elim id fun _ ↦ (m₁.point none).1)
+    (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦
+      x.1.elim none (Sum.elim (fun f ↦ some (f, x.2)) fun _ ↦ none)) ?_ ?_ h₁ rfl ?_ ?_ p
+  · rintro ⟨(_ | f | f), c⟩ e' h <;> cases h
+    rw [serreGraph_src_clutch_some_inl m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inl m₁ m₂ (f, c)]
+    exact ⟨rfl, rfl⟩
+  · rintro ⟨(_ | f | f), c⟩ h
+    · cases c
+      · rw [serreGraph_src_clutch_none_false, serreGraph_tgt_clutch_none_false]
+        rfl
+      · rw [serreGraph_src_clutch_none_true, serreGraph_tgt_clutch_none_true]
+        rfl
+    · cases h
+    · rw [serreGraph_src_clutch_some_inr m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inr m₁ m₂ (f, c)]
+      rfl
+  all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
+  all_goals rfl
+
+/-- A branch of the second curve separates its ends in the Serre graph of an external clutching
+when the Serre graph of the second curve is acyclic: every path from its target to its source
+passes through it or its reverse. -/
+private theorem mem_or_rev_mem_darts_serreGraph_clutch_some_inr (h₂ : (serreGraph d₂).IsAcyclic)
+    (e : Flag₂ × Bool) (p : (serreGraph (d₁.clutch d₂ m₁ m₂)).Path
+      ((serreGraph _).tgt (some (.inr e.1), e.2)) ((serreGraph _).src (some (.inr e.1), e.2))) :
+    (some (.inr e.1), e.2) ∈ p.darts ∨ (serreGraph _).rev (some (.inr e.1), e.2) ∈ p.darts := by
+  -- Retract the clutching onto the second curve: the first curve and the new node go to the second
+  -- glued mark.
+  refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap (Sum.elim (fun _ ↦ (m₂.point none).1) id)
+    (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦
+      x.1.elim none (Sum.elim (fun _ ↦ none) fun f ↦ some (f, x.2))) ?_ ?_ h₂ rfl ?_ ?_ p
+  · rintro ⟨(_ | f | f), c⟩ e' h <;> cases h
+    rw [serreGraph_src_clutch_some_inr m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inr m₁ m₂ (f, c)]
+    exact ⟨rfl, rfl⟩
+  · rintro ⟨(_ | f | f), c⟩ h
+    · cases c
+      · rw [serreGraph_src_clutch_none_false, serreGraph_tgt_clutch_none_false]
+        rfl
+      · rw [serreGraph_src_clutch_none_true, serreGraph_tgt_clutch_none_true]
+        rfl
+    · rw [serreGraph_src_clutch_some_inl m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inl m₁ m₂ (f, c)]
+      rfl
+    · cases h
+  all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
+  all_goals rfl
+
+/-- A branch of the new node separates its ends in the Serre graph of an external clutching: every
+path from its target to its source passes through it or its reverse. -/
+private theorem mem_or_rev_mem_darts_serreGraph_clutch_none (b : Bool)
+    (p : (serreGraph (d₁.clutch d₂ m₁ m₂)).Path ((serreGraph _).tgt (none, b))
+      ((serreGraph _).src (none, b))) :
+    (none, b) ∈ p.darts ∨ (serreGraph _).rev (none, b) ∈ p.darts := by
+  -- Send the first curve to one end of the segment and the second curve to the other.
+  refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap (Δ := SerreGraph.segment)
+    Sum.isRight (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦ x.1.elim (some x.2) fun _ ↦ none)
+    ?_ ?_ SerreGraph.segment_isTree.isAcyclic rfl ?_ ?_ p
+  · rintro ⟨(_ | _ | _), (_ | _)⟩ e' h <;> cases h
+    · rw [serreGraph_src_clutch_none_false, serreGraph_tgt_clutch_none_false]
+      exact ⟨rfl, rfl⟩
+    · rw [serreGraph_src_clutch_none_true, serreGraph_tgt_clutch_none_true]
+      exact ⟨rfl, rfl⟩
+  · rintro ⟨(_ | f | f), c⟩ h
+    · cases h
+    · rw [serreGraph_src_clutch_some_inl m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inl m₁ m₂ (f, c)]
+      rfl
+    · rw [serreGraph_src_clutch_some_inr m₁ m₂ (f, c), serreGraph_tgt_clutch_some_inr m₁ m₂ (f, c)]
+      rfl
+  all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
+  all_goals rfl
+
 /-- **The external clutching of two forests is a forest.** If the Serre graphs of `d₁` and `d₂` are
 acyclic, so is the Serre graph of their external clutching. -/
 theorem isAcyclic_serreGraph_clutch (h₁ : (serreGraph d₁).IsAcyclic)
     (h₂ : (serreGraph d₂).IsAcyclic) : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsAcyclic := by
-  -- Every dart separates its ends. For a branch of a curve, retract the clutching onto that curve,
-  -- sending the other curve and the new node to the glued mark; for the new node, send each curve
-  -- to one end of the segment.
-  have hs₁ (f : Flag₁) (b : Bool) : (serreGraph (d₁.clutch d₂ m₁ m₂)).src (some (.inl f), b) =
-      .inl ((serreGraph d₁).src (f, b)) := serreGraph_src_clutch_some_inl m₁ m₂ (f, b)
-  have ht₁ (f : Flag₁) (b : Bool) : (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (some (.inl f), b) =
-      .inl ((serreGraph d₁).tgt (f, b)) := serreGraph_tgt_clutch_some_inl m₁ m₂ (f, b)
-  have hs₂ (f : Flag₂) (b : Bool) : (serreGraph (d₁.clutch d₂ m₁ m₂)).src (some (.inr f), b) =
-      .inr ((serreGraph d₂).src (f, b)) := serreGraph_src_clutch_some_inr m₁ m₂ (f, b)
-  have ht₂ (f : Flag₂) (b : Bool) : (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (some (.inr f), b) =
-      .inr ((serreGraph d₂).tgt (f, b)) := serreGraph_tgt_clutch_some_inr m₁ m₂ (f, b)
-  have hn₁ := serreGraph_src_clutch_none_false m₁ m₂
-  have hn₂ := serreGraph_src_clutch_none_true m₁ m₂
-  have hn₃ := serreGraph_tgt_clutch_none_false m₁ m₂
-  have hn₄ := serreGraph_tgt_clutch_none_true m₁ m₂
+  -- Every dart separates its ends.
   refine (SerreGraph.isAcyclic_iff_forall_mem_or_rev_mem_darts _).2 ?_
   rintro ⟨(_ | f | f), b⟩ p
-  · refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap (Δ := SerreGraph.segment)
-      Sum.isRight (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦ x.1.elim (some x.2) fun _ ↦ none)
-      ?_ ?_ SerreGraph.segment_isTree.isAcyclic rfl ?_ ?_ p
-    · rintro ⟨(_ | _ | _), (_ | _)⟩ e' h <;> cases h <;>
-        simp only [hn₁, hn₂, hn₃, hn₄, SerreGraph.segment_src, SerreGraph.segment_tgt] <;>
-        exact ⟨rfl, rfl⟩
-    · rintro ⟨(_ | f | f), c⟩ h
-      · cases h
-      · rw [hs₁, ht₁]
-        rfl
-      · rw [hs₂, ht₂]
-        rfl
-    all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
-    all_goals rfl
-  · refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap
-      (Sum.elim id fun _ ↦ (m₁.point none).1)
-      (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦
-        x.1.elim none (Sum.elim (fun f ↦ some (f, x.2)) fun _ ↦ none)) ?_ ?_ h₁
-      (e' := (f, b)) rfl ?_ ?_ p
-    · rintro ⟨(_ | f | f), c⟩ e' h <;> cases h
-      rw [hs₁, ht₁]
-      exact ⟨rfl, rfl⟩
-    · rintro ⟨(_ | f | f), (_ | _)⟩ h
-      · rw [hn₁, hn₃]
-        rfl
-      · rw [hn₂, hn₄]
-        rfl
-      · cases h
-      · cases h
-      · rw [hs₂, ht₂]
-        rfl
-      · rw [hs₂, ht₂]
-        rfl
-    all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
-    all_goals rfl
-  · refine SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap
-      (Sum.elim (fun _ ↦ (m₂.point none).1) id)
-      (fun x : Option (Flag₁ ⊕ Flag₂) × Bool ↦
-        x.1.elim none (Sum.elim (fun _ ↦ none) fun f ↦ some (f, x.2))) ?_ ?_ h₂
-      (e' := (f, b)) rfl ?_ ?_ p
-    · rintro ⟨(_ | f | f), c⟩ e' h <;> cases h
-      rw [hs₂, ht₂]
-      exact ⟨rfl, rfl⟩
-    · rintro ⟨(_ | f | f), (_ | _)⟩ h
-      · rw [hn₁, hn₃]
-        rfl
-      · rw [hn₂, hn₄]
-        rfl
-      · rw [hs₁, ht₁]
-        rfl
-      · rw [hs₁, ht₁]
-        rfl
-      · cases h
-      · cases h
-    all_goals rintro ⟨(_ | _ | _), c⟩ h <;> cases h
-    all_goals rfl
+  · exact mem_or_rev_mem_darts_serreGraph_clutch_none m₁ m₂ b p
+  · exact mem_or_rev_mem_darts_serreGraph_clutch_some_inl m₁ m₂ h₁ (f, b) p
+  · exact mem_or_rev_mem_darts_serreGraph_clutch_some_inr m₁ m₂ h₂ (f, b) p
+
 
 /-- **The external clutching of two trees of components is a tree.** If the Serre graphs of `d₁`
 and `d₂` are trees, then so is the Serre graph of their external clutching. -/

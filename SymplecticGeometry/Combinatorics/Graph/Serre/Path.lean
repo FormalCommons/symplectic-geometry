@@ -16,10 +16,10 @@ path of `Γ` to a path of `Δ`: the path of the darts that are not collapsed, in
 (`TauCeti.SerreGraph.Path.exists_darts_eq_filterMap`). So a dart of `Γ` that is the only dart sent
 to a dart `e'` of an acyclic graph `Δ`, and whose reverse is the only dart sent to the reverse of
 `e'`, separates its ends: every path between them passes through it or its reverse
-(`TauCeti.SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap`), as `e'` does in `Δ`. Such a map is
-a morphism of Serre graphs when no dart is collapsed; collapsing edges (Tau Ceti's
-`TauCeti.SerreGraph.collapse`) and retracting a graph onto a part of it that the rest meets in one
-vertex are maps of this kind.
+(`TauCeti.SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap`), as `e'` does in `Δ`. The map need
+not commute with reversal. A morphism of Serre graphs gives such a map that collapses no dart;
+collapsing edges (Tau Ceti's `TauCeti.SerreGraph.collapse`) and retracting a graph onto a part of
+it that the rest meets in one vertex give maps of this kind that collapse some darts.
 
 ## Main results
 
