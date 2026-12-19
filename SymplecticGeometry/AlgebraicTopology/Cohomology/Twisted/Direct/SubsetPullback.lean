@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
 public import Mathlib.Topology.Sets.Opens
+import Mathlib.Topology.Category.TopCat.Opens
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import TauCeti.Topology.Category.TopCat.Subspace
 
@@ -306,17 +307,15 @@ instance isIso_cochainComplexPullback_of_isIso (f : Y ⟶ X) [IsIso f] :
       by rw [← Category.assoc, h, IsIso.hom_inv_id]⟩
   exact isIso_of_epi_of_isSplitMono _
 
-/-- The inclusion into `X` of the open set `⊤` is an isomorphism of spaces. -/
-instance isIso_ofHom_subtypeVal_top :
-    IsIso (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) :=
-  TopCat.isIso_of_bijective_of_isOpenMap _
-    ⟨Subtype.val_injective, fun x ↦ ⟨⟨x, trivial⟩, rfl⟩⟩ (⊤ : Opens X).isOpen.isOpenMap_subtypeVal
-
 /-- The cochain complex of `X` with values in `L` is that of the open set `⊤` with values in the
 restriction of `L`: the pullback of cochains along the inclusion of `⊤` into `X`, a
 homeomorphism. -/
 noncomputable def restrictCochainComplexTopIso :
     L.cochainComplex ≅ L.restrictCochainComplex ((⊤ : Opens X) : Set X) :=
+  -- The `hom` of Mathlib's `Opens.inclusionTopIso X` is `Opens.inclusion' ⊤`, which is this
+  -- inclusion by definition.
+  haveI : IsIso (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) :=
+    (Opens.inclusionTopIso X).isIso_hom
   asIso (cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal _)) L)
 
 @[simp]
