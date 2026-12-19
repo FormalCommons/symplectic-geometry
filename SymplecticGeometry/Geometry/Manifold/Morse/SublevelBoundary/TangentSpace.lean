@@ -171,8 +171,7 @@ theorem eq_zero_of_mfderiv_levelPoint_morseCellMap_eq_zero (hf : IsMorse 𝓘(�
       (hf.contMDiff.contMDiffAt.of_le (by simp))]
     exact h0
   obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hker
-  have hlevel := φ.mvfderiv_mfderiv_morseCellMap_eq_zero hk hkp hε hdisc
-    (hf.contMDiff.mdifferentiable (by simp) _) hw hu
+  have hlevel := φ.mvfderiv_mfderiv_morseCellMap_eq_zero hk hkp hε hdisc hw.le hu
   rw [← ht, map_smul, smul_eq_zero] at hlevel
   have hX0 := (hX.mvfderiv_apply_lt_zero _
     (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hpb hxb)).ne

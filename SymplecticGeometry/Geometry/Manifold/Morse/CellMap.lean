@@ -25,7 +25,7 @@ is `ψ⁻¹` after an injective linear map, so when `ψ` is a partial diffeomorp
 with injective differential wherever `√ε • (w, 0)` lies in the target. For the normalized chart of
 a Morse chart at a critical point of index `k`, `f` takes the value `f p - ε ‖w‖²` along the cell
 on the closed disc, and since the closed disc has unique derivatives the differential of `f` along
-the cell vanishes on the tangent space `(ℝ ∙ w)ᗮ` of the unit sphere.
+the cell at a point `w` of the closed unit disc vanishes on `(ℝ ∙ w)ᗮ`.
 
 ## Main results
 
@@ -37,7 +37,7 @@ the cell vanishes on the tangent space `(ℝ ∙ w)ᗮ` of the unit sphere.
   `PartialDiffeomorph.injective_mfderiv_morseCellMap`: the cell of a partial diffeomorphism onto
   an open subset of `ℝⁿ` is smooth with injective differential where it is defined.
 * `TauCeti.MorseChart.mvfderiv_mfderiv_morseCellMap_eq_zero`: along the cell of the normalized
-  chart of a Morse chart, the differential of `f` vanishes on `(ℝ ∙ w)ᗮ` for `‖w‖ = 1`.
+  chart of a Morse chart, the differential of `f` vanishes on `(ℝ ∙ w)ᗮ` for `‖w‖ ≤ 1`.
 
 ## References
 
@@ -118,17 +118,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The differential of `f` along a Morse cell.** Let `φ` be a Morse chart of `f` at a critical
 point `p` of index `k`, `ψ` its normalized chart and `ε > 0` such that the closed disc of radius
-`√ε` in the first `k` coordinates lies in the target of `ψ`. If `f` is differentiable at the
-point `ψ⁻¹(√ε • (w, 0))` for some `w` on the unit sphere, then the differential of `f` there
-vanishes on the image of the tangent space `(ℝ ∙ w)ᗮ` of the sphere under the differential of the
-cell `w ↦ ψ⁻¹(√ε • (w, 0))`. -/
+`√ε` in the first `k` coordinates lies in the target of `ψ`. For `w` in the closed unit disc, the
+differential of `f` at the point `ψ⁻¹(√ε • (w, 0))` vanishes on the image of `(ℝ ∙ w)ᗮ` under the
+differential at `w` of the cell `w ↦ ψ⁻¹(√ε • (w, 0))`. -/
 theorem mvfderiv_mfderiv_morseCellMap_eq_zero
     (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k) (hε : 0 < ε)
     (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
       φ.normalizedChart.toOpenPartialHomeomorph.target)
-    (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f
-      (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-    (hw : ‖w‖ = 1) {u : EuclideanSpace ℝ (Fin k)} (hu : u ∈ (ℝ ∙ w)ᗮ) :
+    (hw : ‖w‖ ≤ 1) {u : EuclideanSpace ℝ (Fin k)} (hu : u ∈ (ℝ ∙ w)ᗮ) :
     mvfderiv 𝓘(ℝ, E) f (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
         (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w u) = 0 := by
@@ -137,19 +134,31 @@ theorem mvfderiv_mfderiv_morseCellMap_eq_zero
     fun y hy ↦ by
       rw [← hkp]
       exact φ.eq_quadratic_normalizedChart (φ.normalizedChart_source ▸ hy)
+  have hs : ψ.morseCellMap hk ε w ∈ ψ.source :=
+    OpenPartialHomeomorph.morseCellMap_mem_source hdisc hk hw
+  have hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (ψ.morseCellMap hk ε w) := by
+    have hq : Differentiable ℝ fun y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ↦
+        f p + ∑ j, (if j.val < k then -1 else 1) * y j ^ 2 := by
+      have hj (j : Fin (Module.finrank ℝ E)) :
+          Differentiable ℝ fun y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ↦ y j := by
+        simpa using (EuclideanSpace.proj (𝕜 := ℝ) j).differentiable
+      fun_prop
+    exact (hq.differentiableAt.comp_mdifferentiableAt
+      (φ.normalizedChart.mdifferentiableAt (by simp) hs)).congr_of_eventuallyEq
+      (Filter.eventually_of_mem (ψ.open_source.mem_nhds hs) hquad)
   have hc : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ψ.morseCellMap hk ε) w :=
     (φ.normalizedChart.contMDiffAt_morseCellMap hk
       (OpenPartialHomeomorph.smul_piLpExtendByZero_mem_target_of_norm_le hdisc hk
-        hw.le)).mdifferentiableAt (by simp)
+        hw)).mdifferentiableAt (by simp)
   have hD := (mdifferentiableAt_iff_differentiableAt.1 (hf.comp w hc)).hasFDerivAt
   have hg := (((hasFDerivAt_id w).norm_sq).const_mul ε).const_sub (f p)
   have hD' : HasFDerivWithinAt (f ∘ ψ.morseCellMap hk ε) _ (closedBall 0 1) w :=
     hg.hasFDerivWithinAt.congr
       (fun v hv ↦ OpenPartialHomeomorph.apply_morseCellMap_eq_sub_mul_norm_sq hdisc hquad hk
         hε.le (mem_closedBall_zero_iff.1 hv))
-      (OpenPartialHomeomorph.apply_morseCellMap_eq_sub_mul_norm_sq hdisc hquad hk hε.le hw.le)
+      (OpenPartialHomeomorph.apply_morseCellMap_eq_sub_mul_norm_sq hdisc hquad hk hε.le hw)
   have heq := (TauCeti.uniqueDiffOn_closedBall 0 one_pos w
-    (mem_closedBall_zero_iff.2 hw.le)).eq hD.hasFDerivWithinAt hD'
+    (mem_closedBall_zero_iff.2 hw)).eq hD.hasFDerivWithinAt hD'
   have h1 : mvfderiv 𝓘(ℝ, E) f (ψ.morseCellMap hk ε w)
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ψ.morseCellMap hk ε) w u) =
         fderiv ℝ (f ∘ ψ.morseCellMap hk ε) w u :=
