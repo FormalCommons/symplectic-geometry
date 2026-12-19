@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Mapping
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
-# The absolute equivariant partial virtual complexes of a circle-equivariant implicit atlas
+# The absolute equivariant virtual complexes of a circle-equivariant implicit atlas
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a space `X` with an action
 of the circle, and let `𝒮` be an `S¹`-equivariant structure on it
@@ -18,7 +18,9 @@ of the circle, and let `𝒮` be an `S¹`-equivariant structure on it
 (`SymplecticGeometry.CircleEquivariantAtlas.partialVirtualComplex`) is relative to the boundary.
 This file builds its absolute counterpart, as Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute` does for singular chains, from the
-equivariant boundary complexes `N'_IJ` of `Circle/VirtualComplex/Boundary.lean`.
+equivariant boundary complexes `N'_IJ` of `Circle/VirtualComplex/Boundary.lean`, and their flag
+total, the absolute equivariant virtual complex, as Tau Ceti's file
+`TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute` does.
 
 * **The absolute complexes.** `absolutePartialVirtualComplex` is the mapping cone
   `K ↦ cone (i_*)` (`CategoryTheory.NatTrans.mappingConeFunctor`) of the inclusion of the boundary
@@ -44,6 +46,16 @@ equivariant boundary complexes `N'_IJ` of `Circle/VirtualComplex/Boundary.lean`.
   flag totals by `TopCat.KPresheaf.intervalDiagramTotalMappingConeIso`, with no identification
   as in the non-equivariant case
   (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagramIsoMappingCone`).
+* **The absolute virtual complex.** `absoluteVirtualComplex` is the flag total
+  (`TopCat.KPresheaf.intervalDiagramTotal`) of `absolutePartialVirtualDiagram`, the equivariant
+  virtual cochains `C_(S¹,vir)(−; B)`, and `virtualComplexToAbsolute` is the map of flag totals
+  (`TopCat.KPresheaf.intervalDiagramTotalMap`) of `partialVirtualDiagramToAbsolute`, from the
+  relative complex `virtualComplex` of `Circle/VirtualComplex.lean`. Both totals are formed at
+  the degree `N = d + m_B + 1`, `m_B = dim E_B`, of the relative complex. Like the relative
+  partial complexes, the boundary complexes and their cones vanish above `N`
+  (`isStrictlyLE_boundaryPartialComplex_obj`, `isStrictlyLE_absolutePartialVirtualComplex_obj`):
+  the cone has `N'_IJ` shifted by one, in degree `q` its term `N'^(q+1)_IJ`, which is zero for
+  `q ≥ N`. So restricting the absolute partial complexes to chain degrees loses nothing.
 
 The definitions and proofs of Tau Ceti's `absolutePartialVirtualComplex` (with
 `absolutePartialVirtualComplex_obj` and `absolutePartialVirtualComplex_map`),
@@ -55,7 +67,12 @@ and `boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`) and
 and the map `boundaryPartialComplexDiagramInclusion` follow the library's
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexDiagram` and
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexDiagramInclusion`
-(`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram`).
+(`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram`). The definitions of
+`absoluteVirtualComplex` (with `absoluteVirtualComplex_obj` and `absoluteVirtualComplex_map`) and
+`virtualComplexToAbsolute` (with `virtualComplexToAbsolute_app`) are adapted from Tau Ceti's
+`TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` and
+`TauCeti.ImplicitAtlasWithBoundary.virtualComplexToAbsolute`, with the truncation degree
+`d + m_B + 1` in place of `d + m_B`.
 
 ## References
 
@@ -124,6 +141,18 @@ theorem absolutePartialVirtualComplex_map
         ((𝒮.partialVirtualComplex I hJB k).map h)
         ((𝒮.boundaryPartialComplexInclusion I hJB k).naturality h).symm :=
   (rfl)
+
+/-- The absolute equivariant partial virtual complexes are concentrated in the cochain degrees
+`≤ d + m_B + 1`, `m_B = dim E_B`: in degree `q` the cone of `i_* : N'_IJ ⟶ R_IJ` is
+`N'_IJ^(q+1) ⊞ R_IJ^q`, and both complexes are concentrated in these degrees
+(`isStrictlyLE_boundaryPartialComplex_obj`, `isStrictlyLE_partialVirtualComplex_obj`). So the
+degree bound `d + m_B + 1` of the relative virtual complex `virtualComplex` loses nothing of the
+absolute complexes either. -/
+instance isStrictlyLE_absolutePartialVirtualComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    CochainComplex.IsStrictlyLE ((𝒮.absolutePartialVirtualComplex I hJB k).obj K)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  NatTrans.isStrictlyLE_mappingConeFunctor_obj _ K
 
 /-- **The restriction from the relative to the absolute equivariant partial complex**
 `R_IJ ⟶ cone (i_*)`: the inclusion of `R_IJ` in the mapping cone, the first map of the short
@@ -385,6 +414,78 @@ theorem partialVirtualDiagramToAbsolute_app (x : (NonemptyInterval (Set.Iic B))�
   -- cannot use this lemma, since the type of `mappingCone.inr` depends on it.
   exact TopCat.KPresheaf.intervalDiagramMappingConeInr_app_app _ x K
 
+
+/-! ### The absolute equivariant virtual complex -/
+
+/-- **The absolute equivariant virtual complex** `C_(S¹,vir)(−; B)` of a circle-equivariant
+implicit atlas with boundary of virtual dimension `d`, for a finite set `B` of indices (Pardon,
+Definition 8.4.2): the K-presheaf of cochain complexes on `X/S¹` whose value on a compact set `K`
+is the flag total (`TopCat.KPresheaf.intervalDiagramTotal`) of the interval diagram
+`absolutePartialVirtualDiagram` of the absolute equivariant partial complexes
+`cone (i_*)_IJ(K)`, `I ⊆ J ⊆ B`, with the weighted interval arrows, as Tau Ceti's
+`TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` is formed from singular chains. As for
+the relative complex `virtualComplex`, the total is formed in the chain degrees `d + m_B + 1 - q`,
+`m_B = dim E_B`, one above Tau Ceti's `d + m_B`, and extended back to the cochain degrees `q ∈ ℤ`;
+the absolute partial complexes vanish above `d + m_B + 1`
+(`isStrictlyLE_absolutePartialVirtualComplex_obj`), so restricting them to chain degrees loses
+nothing.
+
+Milestone: *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`), the absolute equivariant
+virtual cochains. -/
+-- Exposed so that its values and restrictions are definitionally the extended totals
+-- (`absoluteVirtualComplex_obj`, `absoluteVirtualComplex_map`).
+@[expose]
+def absoluteVirtualComplex :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+      (TopCat.of (MulAction.orbitRel.Quotient Circle X)) :=
+  TopCat.KPresheaf.intervalDiagramTotal (𝒮.absolutePartialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+
+/-- The absolute equivariant virtual complex of a compact set `K` of `X/S¹` is the total of the
+diagram of absolute equivariant partial complexes of `K` in chain degrees, extended to cochain
+degrees. -/
+@[simp]
+theorem absoluteVirtualComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.absoluteVirtualComplex B k hΓ).obj K =
+      ((TopCat.KPresheaf.intervalDiagramRestriction (𝒮.absolutePartialVirtualDiagram B k hΓ)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)).obj K).total.extend
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+/-- The restrictions of the absolute equivariant virtual complex are induced on the totals by the
+restrictions of the absolute equivariant partial complexes. -/
+theorem absoluteVirtualComplex_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.absoluteVirtualComplex B k hΓ).map h =
+      HomologicalComplex.extendMap
+        (IntervalDiagram.totalMap
+          ((TopCat.KPresheaf.intervalDiagramRestriction (𝒮.absolutePartialVirtualDiagram B k hΓ)
+            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)).map h))
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+/-- **The restriction from the relative to the absolute equivariant virtual complex**
+`C_(S¹,vir)(− rel ∂; B) ⟶ C_(S¹,vir)(−; B)`: the map of flag totals
+(`TopCat.KPresheaf.intervalDiagramTotalMap`) induced by the map of interval diagrams
+`partialVirtualDiagramToAbsolute`, whose components are the inclusions `R_IJ ⟶ cone (i_*)_IJ`.
+Both totals are formed at the same degree `d + m_B + 1`. This is the equivariant analogue of Tau
+Ceti's `TauCeti.ImplicitAtlasWithBoundary.virtualComplexToAbsolute`. -/
+def virtualComplexToAbsolute : 𝒮.virtualComplex B k hΓ ⟶ 𝒮.absoluteVirtualComplex B k hΓ :=
+  TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialVirtualDiagramToAbsolute B k hΓ)
+
+/-- On a compact set `K` of `X/S¹`, the restriction from the relative to the absolute equivariant
+virtual complex is the map of extended totals induced by the inclusions `R_IJ(K) ⟶ cone (i_*)_IJ(K)`
+in chain degrees. -/
+theorem virtualComplexToAbsolute_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.virtualComplexToAbsolute B k hΓ).app K =
+      HomologicalComplex.extendMap
+        (IntervalDiagram.totalMap ((TopCat.KPresheaf.intervalDiagramRestrictionMap
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+          (𝒮.partialVirtualDiagramToAbsolute B k hΓ)).app K))
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
 end Diagram
 
 end CircleEquivariantAtlas

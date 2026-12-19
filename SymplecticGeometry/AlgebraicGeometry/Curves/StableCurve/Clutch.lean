@@ -46,6 +46,12 @@ cross ratios of the clutching are read off from those of the two trees:
 
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_clutch_iff`: the clutching is stable exactly
   when both trees are.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_none_false`,
+  `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_none_true`: the new node joins the two
+  glued marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inr`: the nodes of the two trees
+  stay where they are.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inr`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_eq_crossRatioOfPair`: the cross
@@ -119,6 +125,47 @@ theorem snd_marking_point_clutch_inr (l : L₂) :
   -- The two sides agree once `Sigma.map` is unfolded.
   rfl
 
+/-! ### The nodes of the clutching
+
+These lemmas are not `@[simp]`: `clutch` is reducible, so `simp` sees through
+`(C₁.clutch C₂).data` to Tau Ceti's external clutching, whose own simp lemmas then apply. -/
+
+/-- The first point of the new node `none` of the clutching is the glued mark `none` of `C₁`, on
+the image of its component. -/
+theorem flagPoint_clutch_none_false :
+    flagPoint (C₁.clutch C₂).data (none, false) =
+      ⟨.inl (C₁.marking.point none).1, (C₁.marking.point none).2⟩ := by
+  rw [clutch_data, NodalGluing.flagPoint_clutch_none_false]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- The second point of the new node `none` of the clutching is the glued mark `none` of `C₂`, on
+the image of its component. -/
+theorem flagPoint_clutch_none_true :
+    flagPoint (C₁.clutch C₂).data (none, true) =
+      ⟨.inr (C₂.marking.point none).1, (C₂.marking.point none).2⟩ := by
+  rw [clutch_data, NodalGluing.flagPoint_clutch_none_true]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- Each node `f` of `C₁` is the node `some (.inl f)` of the clutching, with both its points at
+the same positions, on the images of the same components. -/
+theorem flagPoint_clutch_some_inl (f : C₁.Flag) (b : Bool) :
+    flagPoint (C₁.clutch C₂).data (some (.inl f), b) =
+      ⟨.inl (flagPoint C₁.data (f, b)).1, (flagPoint C₁.data (f, b)).2⟩ := by
+  rw [clutch_data, NodalGluing.flagPoint_clutch_some_inl]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- Each node `f` of `C₂` is the node `some (.inr f)` of the clutching, with both its points at
+the same positions, on the images of the same components. -/
+theorem flagPoint_clutch_some_inr (f : C₂.Flag) (b : Bool) :
+    flagPoint (C₁.clutch C₂).data (some (.inr f), b) =
+      ⟨.inr (flagPoint C₂.data (f, b)).1, (flagPoint C₂.data (f, b)).2⟩ := by
+  rw [clutch_data, NodalGluing.flagPoint_clutch_some_inr]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
 /-- **The clutching of two trees of spheres is stable exactly when both trees are.** -/
 theorem isStable_clutch_iff [Fintype L₁] [Fintype L₂] :
     (C₁.clutch C₂).IsStable ↔ C₁.IsStable ∧ C₂.IsStable := by
@@ -156,9 +203,9 @@ theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
       ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inl e.1), e.2) := by
     rw [fst_marking_point_clutch_inl]
     exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree.isAcyclic).2 hec
-  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc,
     flagPoint_clutch_some_inl]
-  -- The two sides agree once `Sigma.map` is unfolded.
+  -- The two sides agree by eta for the pair `e`.
   rfl
 
 /-- **Onto a component of `C₂`, a mark of `C₂` projects in the clutching as in `C₂`.** -/
@@ -178,9 +225,9 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
       ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inr e.1), e.2) := by
     rw [fst_marking_point_clutch_inr]
     exact (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree).2 hec
-  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc,
     flagPoint_clutch_some_inr]
-  -- The two sides agree once `Sigma.map` is unfolded.
+  -- The two sides agree by eta for the pair `e`.
   rfl
 
 /-- **Onto a component of `C₁`, a mark of `C₂` projects in the clutching where the glued mark
@@ -190,17 +237,12 @@ theorem pointToward_clutch_inl_inr (v : C₁.V) (l : L₂) :
     (C₁.clutch C₂).pointToward (.inl v) (.inr l) = C₁.pointToward v none := by
   by_cases hv : (C₁.marking.point none).1 = v
   · have hs : (serreGraph (C₁.clutch C₂).data).src (none, false) = .inl v := by
-      rw [serreGraph_src, clutch_data, flagPoint_clutch_none_false, ← hv]
-      -- The two sides agree once `Sigma.map` is unfolded.
-      rfl
+      rw [serreGraph_src, flagPoint_clutch_none_false, hv]
     have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
         ((C₁.clutch C₂).marking.point (.inr l)).1 (none, false) := by
       rw [fst_marking_point_clutch_inr]
       exact crosses_serreGraph_clutch_inl_inr_none C₁.isTree C₂.isTree _ _
-    rw [C₁.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, clutch_data,
-      flagPoint_clutch_none_false]
-    -- The two sides agree once `Sigma.map` is unfolded.
-    rfl
+    rw [C₁.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, flagPoint_clutch_none_false]
   obtain ⟨e, hes, hec⟩ := C₁.exists_crosses_of_fst_ne hv
   have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inl e.1), e.2) = .inl v := by
     rw [← hes]
@@ -210,9 +252,9 @@ theorem pointToward_clutch_inl_inr (v : C₁.V) (l : L₂) :
       ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inl e.1), e.2) := by
     rw [fst_marking_point_clutch_inr]
     exact (crosses_serreGraph_clutch_inl_inr_iff C₁.isTree C₂.isTree).2 hec
-  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc,
     flagPoint_clutch_some_inl]
-  -- The two sides agree once `Sigma.map` is unfolded.
+  -- The two sides agree by eta for the pair `e`.
   rfl
 
 /-- **Onto a component of `C₂`, a mark of `C₁` projects in the clutching where the glued mark
@@ -222,17 +264,12 @@ theorem pointToward_clutch_inr_inl (v : C₂.V) (l : L₁) :
     (C₁.clutch C₂).pointToward (.inr v) (.inl l) = C₂.pointToward v none := by
   by_cases hv : (C₂.marking.point none).1 = v
   · have hs : (serreGraph (C₁.clutch C₂).data).src (none, true) = .inr v := by
-      rw [serreGraph_src, clutch_data, flagPoint_clutch_none_true, ← hv]
-      -- The two sides agree once `Sigma.map` is unfolded.
-      rfl
+      rw [serreGraph_src, flagPoint_clutch_none_true, hv]
     have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
         ((C₁.clutch C₂).marking.point (.inl l)).1 (none, true) := by
       rw [fst_marking_point_clutch_inl]
       exact crosses_serreGraph_clutch_inr_inl_none C₁.isTree C₂.isTree _ _
-    rw [C₂.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, clutch_data,
-      flagPoint_clutch_none_true]
-    -- The two sides agree once `Sigma.map` is unfolded.
-    rfl
+    rw [C₂.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, flagPoint_clutch_none_true]
   obtain ⟨e, hes, hec⟩ := C₂.exists_crosses_of_fst_ne hv
   have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inr e.1), e.2) = .inr v := by
     rw [← hes]
@@ -242,9 +279,9 @@ theorem pointToward_clutch_inr_inl (v : C₂.V) (l : L₁) :
       ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inr e.1), e.2) := by
     rw [fst_marking_point_clutch_inl]
     exact (crosses_serreGraph_clutch_inr_inl_iff C₁.isTree C₂.isTree).2 hec
-  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc,
     flagPoint_clutch_some_inr]
-  -- The two sides agree once `Sigma.map` is unfolded.
+  -- The two sides agree by eta for the pair `e`.
   rfl
 
 end PointToward

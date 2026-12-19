@@ -525,7 +525,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `TauCeti.ImplicitAtlas.partialVirtualCoefficients`; its interval arrows,
   weighted as Tau Ceti's `partialVirtualComplexArrow`, and its interval
   diagram.
-- `𝒮.virtualComplex B` and `𝒮.absoluteVirtualComplex B`: their totals,
+- `𝒮.virtualComplex B` and `𝒮.absoluteVirtualComplex B` (the latter in
+  `Circle/VirtualComplex/Absolute.lean`): their totals,
   $C^\bullet_{S^1,\rm vir}(-\,\mathrm{rel}\,\partial;B)$ and
   $C^\bullet_{S^1,\rm vir}(-;B)$.
 - `𝒮.comparison B : 𝒮.virtualComplex B ⟶ π_* (𝒜.virtualComplex B)`, and
