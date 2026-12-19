@@ -45,7 +45,9 @@ matches the nodes and carries the mark of each label to the mark of the same lab
 Ceti's `TauCeti.NodalGluing.AuxiliaryIso` for marks labelled by `L ⊕ PEmpty`, with no auxiliary
 labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl`,
 `AuxiliaryIso.symm` and `AuxiliaryIso.trans`. They make isomorphism an equivalence relation on
-the stable trees, `TreeCurve.isoSetoid`.
+the stable trees, `TreeCurve.isoSetoid`. Between stable trees there is at most one isomorphism
+(`TreeCurve.Iso.subsingleton_of_isStable`), since two of them differ by an automorphism fixing
+every label.
 
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
 with one component and no node, which is stable exactly when `L` has at least three elements;
@@ -105,6 +107,8 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.subsingleton_ordered_of_isStable`,
   `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_subsingleton_ordered`: stability is the
   condition that the identity is the only automorphism fixing every label.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.subsingleton_of_isStable`: there is at most one
+  isomorphism from a stable tree of spheres to another tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.arithmeticGenus_dualGraph`: a tree of spheres has
   arithmetic genus `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
@@ -356,6 +360,13 @@ of the same label. -/
 theorem Iso.vertexEquiv_fst_point (e : C.Iso C') (l : L) :
     e.toIso.vertexEquiv (C.marking.point l).1 = (C'.marking.point l).1 := by
   rw [← NodalGluing.Iso.fst_apply, AuxiliaryIso.coe_toIso, Iso.apply_point]
+
+/-- **Isomorphisms of stable trees of spheres are unique.** If `C` is stable, there is at most one
+isomorphism `C ≅ C'`: two of them differ by an automorphism of `C` that fixes every mark, which
+is the identity (`subsingleton_ordered_of_isStable`). -/
+theorem Iso.subsingleton_of_isStable [Fintype L] (hC : C.IsStable) : Subsingleton (C.Iso C') := by
+  have := C.subsingleton_ordered_of_isStable hC
+  infer_instance
 
 variable (L) in
 /-- **Isomorphism of stable trees of spheres**, as a setoid on the stable trees with marks labelled

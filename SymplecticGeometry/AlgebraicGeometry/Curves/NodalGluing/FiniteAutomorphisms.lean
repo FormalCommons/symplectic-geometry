@@ -26,7 +26,9 @@ the identity is the only automorphism fixing the special points, then the identi
 ordered automorphism that fixes every component and every node branch. The proof adapts Tau Ceti's,
 which goes through the injectivity of the restriction to the components
 (`TauCeti.NodalGluing.AuxiliaryAut.kernelComponent_injective`), with subsingletons in place of
-finite types.
+finite types. Likewise the instance `TauCeti.NodalGluing.AuxiliaryIso.subsingleton` is the
+analogue for trivial groups of Tau Ceti's instance `TauCeti.NodalGluing.AuxiliaryIso.finite`, and
+its proof follows Tau Ceti's through `TauCeti.NodalGluing.AuxiliaryIso.permFiberEquiv`.
 
 On a curve whose Serre graph is a tree, with at least one mark and at least three special points
 on every component, every ordered automorphism fixes every component and every node branch. The
@@ -45,6 +47,9 @@ the Riemann sphere, the ordered automorphism group is then trivial.
   components and branches is trivial.
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_combinatorialAction_eq_one`: if
   moreover that action is trivial, the ordered automorphism group is trivial.
+* `TauCeti.NodalGluing.AuxiliaryIso.subsingleton`: if the auxiliary labels admit only one
+  permutation and the source has no ordered automorphism but the identity, then there is at most
+  one arrow between two curves with unordered auxiliary marks.
 * `TauCeti.NodalGluing.AuxiliaryAut.combinatorialAction_eq_one_of_isTree`: on a marked tree with
   at least three special points on every component, ordered automorphisms fix every component and
   every branch.
@@ -131,6 +136,29 @@ theorem combinatorialAction_eq_one_of_isTree [Finite ι] [Nonempty (N ⊕ R)]
   rw [combinatorialAction_apply, MonoidHom.one_apply, hV, hB, Prod.mk_one_one]
 
 end Trivial
+
+end TauCeti.NodalGluing.AuxiliaryAut
+
+namespace TauCeti.NodalGluing.AuxiliaryIso
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
+  {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+  [∀ i, ChartedSpace H (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+  {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- **Uniqueness of the arrows.** If the auxiliary labels admit only one permutation and the
+identity is the only ordered automorphism of the source, then there is at most one arrow between
+two curves with unordered auxiliary marks. -/
+instance subsingleton [Subsingleton R] [Subsingleton (AuxiliaryAut.ordered I n m)] :
+    Subsingleton (AuxiliaryIso I n m m') :=
+  ⟨fun e e' ↦ congrArg Subtype.val <| e.permFiberEquiv.injective <|
+    Subsingleton.elim (e.permFiberEquiv ⟨e, rfl⟩) (e.permFiberEquiv ⟨e', Subsingleton.elim _ _⟩)⟩
+
+end TauCeti.NodalGluing.AuxiliaryIso
+
+namespace TauCeti.NodalGluing.AuxiliaryAut
 
 section RiemannSphere
 
