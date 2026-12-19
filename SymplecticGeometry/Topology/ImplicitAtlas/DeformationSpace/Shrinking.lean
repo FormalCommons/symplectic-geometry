@@ -16,8 +16,8 @@ Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases on the same sp
 thickenings. This file compares the deformation spaces of `𝒜'` and `𝒜` (Pardon's deformation
 spaces, `TauCeti.ImplicitAtlas.Core.deformationSpace`). For a point `(e, t, x)` of
 `D^{𝒜'}_(I,J,B)`, the point `ι_J x` satisfies the same equations `s_α(ι_J x) = t_α e_α`, since
-`s_α ∘ ι_J = s'_α`, and for `S = {α | t_α > 0}` its footprint `ψ_SJ(ι_J x) = ι_S(ψ'_SJ(x))` lies in
-`X_S^reg`, since `ι_S` carries `X'^reg_S` into `X_S^reg`. So `(e, t, ι_J x)` is a point of
+`s_α ∘ ι_J = s'_α`, and for `P = {α | t_α > 0}` its footprint `ψ_PJ(ι_J x) = ι_P(ψ'_PJ(x))` lies in
+`X_P^reg`, since `ι_P` carries `X'^reg_P` into `X_P^reg`. So `(e, t, ι_J x)` is a point of
 `D^𝒜_(I,J,B)`, and this is the **embedding of deformation spaces**
 `TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding`.
 

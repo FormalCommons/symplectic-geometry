@@ -38,14 +38,13 @@ The coefficients are the orientation lines of the obstruction spaces, as in
 `TauCeti.ImplicitAtlas.Core.partialVirtualComplex`.
 
 The definitions and proofs adapt those of Tau Ceti's inclusion of the partial virtual complexes of
-a restricted atlas: `TauCeti.ImplicitAtlas.Core.deformationPairInclusion`,
-`TauCeti.ImplicitAtlas.Core.deformationPairRestriction_comp_deformationPairInclusion`,
-`TauCeti.ImplicitAtlas.Core.deformationPairInclusion_comp_deformationPairArrow`,
-`TauCeti.ImplicitAtlas.Core.partialVirtualComplexInclusion` and its commutation lemmas
-`TauCeti.ImplicitAtlas.Core.partialVirtualComplexInclusion_comp_pullback_map_
-partialVirtualComplexMap` and `TauCeti.ImplicitAtlas.Core.partialVirtualComplexInclusion_comp_
-pullback_map_partialVirtualComplexArrow`
-(`TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`).
+a restricted atlas, all in the namespace `TauCeti.ImplicitAtlas.Core` of
+`TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`: `deformationPairInclusion`,
+`deformationPairRestriction_comp_deformationPairInclusion`,
+`deformationPairInclusion_comp_deformationPairArrow`, `partialVirtualComplexInclusion` and its
+commutation lemmas
+`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
+`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`.
 
 ## References
 
