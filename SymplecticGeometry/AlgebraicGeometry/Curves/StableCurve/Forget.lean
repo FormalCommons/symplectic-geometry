@@ -56,10 +56,13 @@ the cross ratios (`TreeCurve.crossRatios_contractBridge`).
 
 A tree of spheres with at least three labels that is not stable always has a component to
 contract (`TreeCurve.exists_tail_or_bridge_of_not_isStable`): a tail, attached by a single node,
-with at most one mark, or a bridge, attached by two different nodes, with no mark. This is Tau
-Ceti's criterion
+with at most one mark (`TreeCurve.IsContractibleTail`), or a bridge, attached by two different
+nodes, with no mark (`TreeCurve.IsUnmarkedBridge`). This is Tau Ceti's criterion
 `TauCeti.DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge` in the
 stable range, applied to the dual graph of the curve, whose components all have genus zero.
+A choice of the flag points that these two predicates assert to exist
+(`TreeCurve.IsContractibleTail.flag`, `TreeCurve.IsUnmarkedBridge.flags`) gives the hypotheses
+of `TreeCurve.contractTail` and `TreeCurve.contractBridge`.
 
 Iterating these contractions gives the stabilization. `C.stabilize` contracts a tail with at
 most one mark while there is one, and otherwise an unmarked bridge, at most as many times as `C`
@@ -82,6 +85,9 @@ point of `C.forget e` in the space of stable curves is the image of the point of
   contracted.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridge`: a tree of spheres with an unmarked
   bridge contracted.
+* `SymplecticGeometry.StableCurve.TreeCurve.IsContractibleTail`,
+  `SymplecticGeometry.StableCurve.TreeCurve.IsUnmarkedBridge`: a component is a tail with at most
+  one mark, or a bridge with no mark, so that it can be contracted.
 * `SymplecticGeometry.StableCurve.TreeCurve.stabilize`,
   `SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap`: the stabilization of a tree of spheres,
   by contracting tails and unmarked bridges, and the map of glued curves that contracts them.
@@ -422,10 +428,7 @@ theorem flagPointToward_contractBridge {u w : (C.contractBridge hbridge hp hm).V
       (congrArg Sigma.snd (sigmaMap_bridgeAttachPoint hbridge hp _))
   · -- A branch of an old node, with the same flag point in `C`.
     have he' := (crosses_serreGraph_contractBridge_some_iff C.isTree.isAcyclic).1 he
-    have hflag : Sigma.map Subtype.val (fun _ ↦ id)
-        (flagPoint (C.data.contractBridge hbridge hp) (some f, c)) =
-          flagPoint C.data (f.val, c) := by
-      rw [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+    have hflag := sigmaMap_flagPoint_contractBridge_some hbridge hp f c
     rw [flagPointToward_eq_flagPoint hu he, flagPointToward_eq_flagPoint (e := (f.val, c))
       ((congrArg Sigma.fst hflag).symm.trans (congrArg Subtype.val hu)) he']
     exact congrArg Sigma.snd hflag
@@ -453,28 +456,84 @@ theorem crossRatios_contractBridge (q : Fin 4 ↪ L) :
 
 end ContractBridge
 
+/-! ### Tails and bridges to contract -/
+
+section TailBridge
+
+/-- A component `v` of `C` is a **tail with at most one mark** when exactly one flag point lies
+on `v` and at most one mark does. This is the condition under which `TreeCurve.contractTail`
+contracts `v`. -/
+structure IsContractibleTail (v : C.V) : Prop where
+  /-- Exactly one flag point lies on `v`. -/
+  exists_flagPoint_fst_eq_iff : ∃ p₀ : C.Flag × Bool, ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀
+  /-- At most one mark lies on `v`. -/
+  subsingleton_marks : {l | (C.marking.point l).1 = v}.Subsingleton
+
+/-- A component `v` of `C` is an **unmarked bridge** when exactly two flag points lie on `v`, of
+two different nodes, and no mark does. This is the condition under which
+`TreeCurve.contractBridge` contracts `v`. -/
+structure IsUnmarkedBridge (v : C.V) : Prop where
+  /-- Exactly two flag points lie on `v`, and they belong to two different nodes. -/
+  exists_flagPoint_fst_eq_iff : ∃ p : Fin 2 → C.Flag × Bool,
+    (∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1
+  /-- No mark lies on `v`. -/
+  marking_point_fst_ne : ∀ l, (C.marking.point l).1 ≠ v
+
+variable {C} {v : C.V}
+
+namespace IsContractibleTail
+
+/-- The flag point on a tail with at most one mark. -/
+def flag (h : C.IsContractibleTail v) : C.Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on a tail with at most one mark are its chosen flag point `h.flag`: this is
+the first hypothesis of `TreeCurve.contractTail`. -/
+theorem flagPoint_fst_eq_iff (h : C.IsContractibleTail v) (p : C.Flag × Bool) :
+    (flagPoint C.data p).1 = v ↔ p = h.flag :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec p
+
+end IsContractibleTail
+
+namespace IsUnmarkedBridge
+
+/-- The two flag points on an unmarked bridge. -/
+def flags (h : C.IsUnmarkedBridge v) : Fin 2 → C.Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on an unmarked bridge are its two chosen flag points `h.flags 0` and
+`h.flags 1`: this is the first hypothesis of `TreeCurve.contractBridge`. -/
+theorem flagPoint_fst_eq_iff (h : C.IsUnmarkedBridge v) (q : C.Flag × Bool) :
+    (flagPoint C.data q).1 = v ↔ q = h.flags 0 ∨ q = h.flags 1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.1 q
+
+/-- The two chosen flag points of an unmarked bridge belong to two different nodes: this is the
+second hypothesis of `TreeCurve.contractBridge`. -/
+theorem fst_flags_zero_ne_fst_flags_one (h : C.IsUnmarkedBridge v) :
+    (h.flags 0).1 ≠ (h.flags 1).1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.2
+
+end IsUnmarkedBridge
+
+variable (C)
+
 /-- **An unstable tree of spheres has a component to contract.** If a tree of spheres with at least
-three labels is not stable, it has a component `v` that is either a tail carrying at most one mark,
-`p₀` being the only flag point on `v`, or a bridge carrying no mark, `p 0` and `p 1` being the
-only flag points on `v`, of two different nodes. These are the hypotheses of Tau Ceti's
-`TauCeti.NodalGluing.Marking.contractTail` and `TauCeti.NodalGluing.Marking.contractBridge`. -/
+three labels is not stable, it has a component that is a tail carrying at most one mark or a bridge
+carrying no mark. -/
 theorem exists_tail_or_bridge_of_not_isStable [Fintype L] (hL : 3 ≤ Fintype.card L)
-    (hC : ¬ C.IsStable) :
-    ∃ v : C.V,
-      (∃ p₀ : C.Flag × Bool, (∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) ∧
-        {l | (C.marking.point l).1 = v}.Subsingleton) ∨
-      ∃ p : Fin 2 → C.Flag × Bool, (∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) ∧
-        (p 0).1 ≠ (p 1).1 ∧ ∀ l, (C.marking.point l).1 ≠ v := by
+    (hC : ¬ C.IsStable) : ∃ v : C.V, C.IsContractibleTail v ∨ C.IsUnmarkedBridge v := by
   rw [isStable_def, DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge
     (by omega)] at hC
   obtain ⟨v, hv⟩ := not_forall.mp hC
   refine ⟨v, (not_and_or.mp hv).imp (fun ht ↦ ?_) fun hb ↦ ?_⟩
   · obtain ⟨ht, hm⟩ := not_not.mp ht
-    obtain ⟨-, p₀, htail⟩ := (isRationalTail_dualGraph_iff _ _).mp ht
-    exact ⟨p₀, htail, (numMarkings_dualGraph_le_one_iff _ _).mp hm⟩
+    obtain ⟨-, htail⟩ := (isRationalTail_dualGraph_iff _ _).mp ht
+    exact ⟨htail, (numMarkings_dualGraph_le_one_iff _ _).mp hm⟩
   · obtain ⟨hb, hm⟩ := not_not.mp hb
-    obtain ⟨-, p, hbridge, hp⟩ := (isRationalBridge_dualGraph_iff _ _).mp hb
-    exact ⟨p, hbridge, hp, fun l ↦ (marking_dualGraph _ C.marking l).symm.trans_ne (hm l)⟩
+    obtain ⟨-, hbridge⟩ := (isRationalBridge_dualGraph_iff _ _).mp hb
+    exact ⟨hbridge, fun l ↦ (marking_dualGraph _ C.marking l).symm.trans_ne (hm l)⟩
+
+end TailBridge
 
 /-! ### Stabilization and forgetting marks -/
 
@@ -493,21 +552,19 @@ def stabilizeAux :
     ℕ → (C : TreeCurve L) → Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)
   | 0, C => ⟨C, id⟩
   | n + 1, C =>
-    if ht : ∃ v : C.V, ∃ p₀ : C.Flag × Bool, (∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) ∧
-        {l | (C.marking.point l).1 = v}.Subsingleton then
-      ⟨(stabilizeAux n (C.contractTail ht.choose_spec.choose_spec.1
-          ht.choose_spec.choose_spec.2)).1,
-        (stabilizeAux n (C.contractTail ht.choose_spec.choose_spec.1
-          ht.choose_spec.choose_spec.2)).2 ∘ contractTailMap C.data ht.choose_spec.choose_spec.1⟩
-    else if hb : ∃ v : C.V, ∃ p : Fin 2 → C.Flag × Bool,
-        (∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1 ∧
-          ∀ l, (C.marking.point l).1 ≠ v then
-      ⟨(stabilizeAux n (C.contractBridge hb.choose_spec.choose_spec.1
-          hb.choose_spec.choose_spec.2.1 hb.choose_spec.choose_spec.2.2)).1,
-        (stabilizeAux n (C.contractBridge hb.choose_spec.choose_spec.1
-          hb.choose_spec.choose_spec.2.1 hb.choose_spec.choose_spec.2.2)).2 ∘
-            contractBridgeMap C.data hb.choose_spec.choose_spec.1
-              hb.choose_spec.choose_spec.2.1⟩
+    if ht : ∃ v : C.V, C.IsContractibleTail v then
+      ⟨(stabilizeAux n (C.contractTail ht.choose_spec.flagPoint_fst_eq_iff
+          ht.choose_spec.subsingleton_marks)).1,
+        (stabilizeAux n (C.contractTail ht.choose_spec.flagPoint_fst_eq_iff
+          ht.choose_spec.subsingleton_marks)).2 ∘
+            contractTailMap C.data ht.choose_spec.flagPoint_fst_eq_iff⟩
+    else if hb : ∃ v : C.V, C.IsUnmarkedBridge v then
+      ⟨(stabilizeAux n (C.contractBridge hb.choose_spec.flagPoint_fst_eq_iff
+          hb.choose_spec.fst_flags_zero_ne_fst_flags_one hb.choose_spec.marking_point_fst_ne)).1,
+        (stabilizeAux n (C.contractBridge hb.choose_spec.flagPoint_fst_eq_iff
+          hb.choose_spec.fst_flags_zero_ne_fst_flags_one hb.choose_spec.marking_point_fst_ne)).2 ∘
+            contractBridgeMap C.data hb.choose_spec.flagPoint_fst_eq_iff
+              hb.choose_spec.fst_flags_zero_ne_fst_flags_one⟩
     else ⟨C, id⟩
 
 /-- **Induction along the steps of the stabilization.** A property `P C r` of a tree of spheres
@@ -518,45 +575,44 @@ and the composite of `r.2` with the contraction map. -/
 theorem stabilizeAux_induction
     (P : (C : TreeCurve L) → (Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)) → Prop)
     (refl : ∀ C, P C ⟨C, id⟩)
-    (tail : ∀ (C : TreeCurve L) {v : C.V} {p₀ : C.Flag × Bool}
-      (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
-      (hm : {l | (C.marking.point l).1 = v}.Subsingleton) r,
-      P (C.contractTail htail hm) r → P C ⟨r.1, r.2 ∘ contractTailMap C.data htail⟩)
-    (bridge : ∀ (C : TreeCurve L) {v : C.V} {p : Fin 2 → C.Flag × Bool}
-      (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-      (hm : ∀ l, (C.marking.point l).1 ≠ v) r,
-      P (C.contractBridge hbridge hp hm) r →
-        P C ⟨r.1, r.2 ∘ contractBridgeMap C.data hbridge hp⟩)
+    (tail : ∀ (C : TreeCurve L) {v : C.V} (hv : C.IsContractibleTail v) r,
+      P (C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks) r →
+        P C ⟨r.1, r.2 ∘ contractTailMap C.data hv.flagPoint_fst_eq_iff⟩)
+    (bridge : ∀ (C : TreeCurve L) {v : C.V} (hv : C.IsUnmarkedBridge v) r,
+      P (C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+          hv.marking_point_fst_ne) r →
+        P C ⟨r.1, r.2 ∘ contractBridgeMap C.data hv.flagPoint_fst_eq_iff
+          hv.fst_flags_zero_ne_fst_flags_one⟩)
     (n : ℕ) (C : TreeCurve L) : P C (stabilizeAux n C) := by
   induction n generalizing C with
   | zero => exact refl C
   | succ n ih =>
     rw [stabilizeAux]
     split
-    · exact tail C _ _ _ (ih _)
+    · exact tail C _ _ (ih _)
     · split
-      · exact bridge C _ _ _ _ (ih _)
+      · exact bridge C _ _ (ih _)
       · exact refl C
 
 /-- The steps of the stabilization keep the cross ratios. -/
 theorem crossRatios_stabilizeAux (n : ℕ) (C : TreeCurve L) (q : Fin 4 ↪ L) :
     (stabilizeAux n C).1.crossRatios q = C.crossRatios q :=
   stabilizeAux_induction (fun C r ↦ r.1.crossRatios q = C.crossRatios q) (fun _ ↦ rfl)
-    (fun _ _ _ _ _ _ h ↦ h.trans (crossRatios_contractTail q))
-    (fun _ _ _ _ _ _ _ h ↦ h.trans (crossRatios_contractBridge q)) n C
+    (fun _ _ _ _ h ↦ h.trans (crossRatios_contractTail q))
+    (fun _ _ _ _ h ↦ h.trans (crossRatios_contractBridge q)) n C
 
 /-- The map of glued curves of the steps of the stabilization is continuous. -/
 theorem continuous_stabilizeAux (n : ℕ) (C : TreeCurve L) : Continuous (stabilizeAux n C).2 :=
   stabilizeAux_induction (fun _ r ↦ Continuous r.2) (fun _ ↦ continuous_id)
-    (fun _ _ _ _ _ _ h ↦ h.comp (continuous_contractTailMap _))
-    (fun _ _ _ _ _ _ _ h ↦ h.comp (continuous_contractBridgeMap _ _)) n C
+    (fun _ _ _ _ h ↦ h.comp (continuous_contractTailMap _))
+    (fun _ _ _ _ h ↦ h.comp (continuous_contractBridgeMap _ _)) n C
 
 /-- The map of glued curves of the steps of the stabilization is surjective. -/
 theorem stabilizeAux_surjective (n : ℕ) (C : TreeCurve L) :
     Function.Surjective (stabilizeAux n C).2 :=
   stabilizeAux_induction (fun _ r ↦ Function.Surjective r.2) (fun _ ↦ Function.surjective_id)
-    (fun _ _ _ _ _ _ h ↦ h.comp (contractTailMap_surjective _))
-    (fun _ _ _ _ _ _ _ h ↦ h.comp (contractBridgeMap_surjective _ _)) n C
+    (fun _ _ _ _ h ↦ h.comp (contractTailMap_surjective _))
+    (fun _ _ _ _ h ↦ h.comp (contractBridgeMap_surjective _ _)) n C
 
 /-- The map of glued curves of the steps of the stabilization carries the mark of each label to
 the mark of that label. -/
@@ -566,10 +622,11 @@ theorem stabilizeAux_mk_marking_point (n : ℕ) (C : TreeCurve L) (l : L) :
   stabilizeAux_induction
     (fun C r ↦ r.2 (Quotient.mk _ (C.marking.point l)) = Quotient.mk _ (r.1.marking.point l))
     (fun _ ↦ rfl)
-    (fun C _ _ htail hm r h ↦
-      (congrArg r.2 (contractTailMap_mk_marking_point C htail hm l)).trans h)
-    (fun C _ _ hbridge hp hm r h ↦
-      (congrArg r.2 (contractBridgeMap_mk_marking_point C hbridge hp hm l)).trans h) n C
+    (fun C _ hv r h ↦ (congrArg r.2 (contractTailMap_mk_marking_point C
+      hv.flagPoint_fst_eq_iff hv.subsingleton_marks l)).trans h)
+    (fun C _ hv r h ↦ (congrArg r.2 (contractBridgeMap_mk_marking_point C
+      hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one hv.marking_point_fst_ne l)).trans
+        h) n C
 
 /-- At least as many steps of the stabilization as there are components give a stable tree of
 spheres, when there are at least three labels. -/

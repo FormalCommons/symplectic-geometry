@@ -99,7 +99,8 @@ the case of the diamond of two steps in which both steps contract the same compo
   and `e : C ⟶ D` is an arrow of the groupoid `unorderedAuxiliaryIsomorphismGroupoid` between
   curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
   `C' ⟶ D'`. Hence isomorphic curves admit steps together
-  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`).
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`), and admit none
+  together (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.forall_not_contractionStep_congr`).
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso`: the same for
   a chain of steps, which keeps the components connected
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.connectedSpace`). The proof adapts
@@ -197,17 +198,6 @@ end Bridge
 section SameComponent
 
 variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
-
-/-- The new node `none` of the curve with a bridge contracted has the two attaching points of the
-bridge as its flag points. -/
-@[simp]
-theorem _root_.TauCeti.NodalGluing.flagPoint_contractBridge_none {ι Flag : Type*}
-    {X : ι → Type*} {d : FlagPairData ι Flag X} {v : ι} {p : Fin 2 → Flag × Bool}
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (b : Bool) :
-    flagPoint (d.contractBridge hbridge hp) (none, b) =
-      bridgeAttachPoint d hbridge hp (bif b then 1 else 0) := by
-  cases b <;> simp [fstPoint_selfClutch_none, sndPoint_selfClutch_none]
 
 /-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
 two flag points of different nodes. -/
@@ -931,6 +921,13 @@ theorem exists_contractionStep_congr (e : C ⟶ D) :
     (∃ C', ContractionStep C C') ↔ ∃ D', ContractionStep D D' :=
   ⟨fun ⟨_, h⟩ ↦ (h.exists_iso e).imp fun _ ↦ And.left,
     fun ⟨_, h⟩ ↦ (h.exists_iso (CategoryTheory.Groupoid.inv e)).imp fun _ ↦ And.left⟩
+
+/-- **Isomorphic curves admit no contraction step together.** If `e : C ⟶ D` is an arrow of curves
+whose components are connected, then `C` admits no contraction step exactly when `D` admits
+none. -/
+theorem forall_not_contractionStep_congr (e : C ⟶ D) :
+    (∀ C', ¬ ContractionStep C C') ↔ ∀ D', ¬ ContractionStep D D' := by
+  simpa only [not_exists] using (exists_contractionStep_congr e).not
 
 /-- **A contraction step keeps the components connected**: the components of the contracted curve
 are components of the original one. -/

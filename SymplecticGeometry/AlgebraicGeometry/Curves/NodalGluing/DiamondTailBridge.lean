@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 
 /-!
 # Contracting a tail and a bridge apart from it, in either order
@@ -125,8 +126,7 @@ theorem tail_contractBridge_of_tail
     · exact coe_fst_bridgeAttachPoint_ne_of_tail htail hbridge hp hatt 1 (by simpa using h)
   · have hq : ((flagPoint (d.contractBridge hbridge hp) (some ⟨f, hf⟩, b)).1 : ι) =
         (flagPoint d (f, b)).1 := by
-      rw [flagPoint_selfClutch_some]
-      exact coe_fst_flagPoint_deleteComponent (⟨f, hf⟩, b)
+      exact congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
     rw [Subtype.ext_iff, hq, htail]
     simp [Prod.ext_iff]
 
@@ -204,7 +204,7 @@ theorem exists_iso_contractTail_contractBridge_of_ne
         Subtype.ext (by rw [Marking.point_contractBridge]; exact hl)
       rw [contractTail_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl,
         Marking.point_contractTail_of_fst_eq _ _ _ hl', sigmaMap_attachPoint, sigmaMap_attachPoint,
-        flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+        sigmaMap_flagPoint_contractBridge_some]
     · have hl' : ((C.marking.contractBridge hbridge hp hm₂).point l).1 ≠ ⟨v₁, hne⟩ :=
         fun h ↦ hl (by simpa [Marking.point_contractBridge] using congrArg Subtype.val h)
       rw [contractTail_marking, Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl,

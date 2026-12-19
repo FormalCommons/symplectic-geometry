@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
-import SymplecticGeometry.Topology.Compactness.Compact
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # The completion of a Weinstein domain
@@ -58,7 +58,7 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
 The derivative `df(Y)` is continuous (`ContMDiff.mvfderiv`) and positive
 on the compact boundary, so it is greater than some `a > 0` on the image of `[-2δ, 0] × ∂W`
 under the collar map `Φ`, for a small `δ`: the inclusion of the compact `W` in its completion is
-a closed embedding, and the tube lemma `IsCompact.isOpen_setOfPred_forall_prodMk_mem` applies
+a closed embedding, and Tau Ceti's tube lemma `TauCeti.isOpen_forall_prodMk_mem` applies
 to the end map. Along the lines of `Φ`, which are integral curves of `Y`, `g (s, x) = f (Φ (s, x))`
 then has `∂_s g > a`, so the growth bound `IsMIntegralCurveOn.apply_le_add_mul`, applied to `-f`,
 gives `g (s, x) ≤ c + a s ≤ c + ε (eˢ − 1)` for `0 < ε ≤ a`. With Tau Ceti's smooth
@@ -455,10 +455,10 @@ private theorem exists_lt_mvfderiv (hW : IsWeinsteinDomain σ Y f c) :
   obtain ⟨O, hO, hOp⟩ := (h.contMDiff_toCompletion.continuous.isClosedEmbedding
     h.injective_toCompletion).isInducing.isOpen_iff.1 (isOpen_lt (continuous_const (y := b / 2)) hD)
   -- By the tube lemma, the end map sends `s` near `0` and all of `∂W` into it.
-  have hV := isCompact_univ.isOpen_setOfPred_forall_prodMk_mem
+  have hV := isOpen_forall_prodMk_mem continuous_id
     (h.contMDiffOn_completionEnd.continuousOn.isOpen_inter_preimage
       (isOpen_Ioi.prod isOpen_univ) hO)
-  obtain ⟨η, hη, hηO⟩ := Metric.isOpen_iff.1 hV 0 fun x _ ↦
+  obtain ⟨η, hη, hηO⟩ := Metric.isOpen_iff.1 hV 0 fun x ↦
     ⟨⟨neg_lt_zero.2 h.collarWidth_pos, trivial⟩, by
       rw [mem_preimage, h.completionEnd_zero, ← mem_preimage, hOp]
       exact (half_lt_self hb).trans_le (hbx x (mem_univ x))⟩
@@ -469,7 +469,7 @@ private theorem exists_lt_mvfderiv (hW : IsWeinsteinDomain σ Y f c) :
     rw [Real.dist_eq, sub_zero, abs_of_nonpos hs.2]
     linarith [hs.1, min_le_left η h.collarWidth]
   have hsε : s ∈ Ioc (-h.collarWidth) 0 := ⟨by linarith [hs.1, min_le_right η h.collarWidth], hs.2⟩
-  have := (hηO (Metric.mem_ball.2 hsη) x (mem_univ x)).2
+  have := (hηO (Metric.mem_ball.2 hsη) x).2
   rw [mem_preimage, h.completionEnd_eq_toCompletion hsε, ← mem_preimage, hOp] at this
   exact this
 
