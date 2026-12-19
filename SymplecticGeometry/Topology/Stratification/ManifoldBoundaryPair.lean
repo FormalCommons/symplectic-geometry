@@ -19,6 +19,9 @@ boundary chart of `Y` reads `B` as the hyperplane `x₀ = 0` of the half-space; 
 coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `B` into a chart of
 `B` with values in `ℝ^(n - 1)`. The restriction is `OpenPartialHomeomorph.subtypeCoord`.
 
+A manifold with boundary is a `T₁` space (`TauCeti.IsManifoldBoundaryPair.t1Space`), since every
+point has a chart into a `T₁` space; it need not be Hausdorff.
+
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
 closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
 
@@ -71,6 +74,19 @@ theorem boundary (h : IsManifoldBoundaryPair Y B n) :
     mem_preimage, Homeomorph.toOpenPartialHomeomorph_apply, hψ]
   rw [show c.source = Subtype.val ⁻¹' e.source from OpenPartialHomeomorph.subtypeCoord_source ..]
   exact hye
+
+/-- **A manifold with boundary is a `T₁` space.** If `y` specializes to `z` in `Y`, then `y` lies
+in the source of a chart at `z`, and the chart, continuous at `z` with values in a `T₁` space,
+takes the same value at `y` and at `z`, so `y = z`. -/
+theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
+  refine t1Space_iff_specializes_imp_eq.2 fun y z hyz ↦ ?_
+  have key {F : Type} [TopologicalSpace F] [T1Space F] (e : OpenPartialHomeomorph Y F)
+      (hz : z ∈ e.source) : y = z :=
+    e.injOn (hyz.mem_open e.open_source hz) hz (hyz.map_of_continuousAt (e.continuousAt hz)).eq
+  rcases (isManifoldBoundaryPair_iff.1 h).2 z z.property with
+    ⟨m, -, e, hz, -⟩ | ⟨m, -, e, hz, -⟩
+  · exact key e hz
+  · exact key e hz
 
 end IsManifoldBoundaryPair
 
