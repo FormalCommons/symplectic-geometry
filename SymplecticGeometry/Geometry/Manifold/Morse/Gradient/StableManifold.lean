@@ -9,9 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
-import TauCeti.Analysis.Calculus.ProjectionGraph
-import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import SymplecticGeometry.Geometry.Manifold.ProjectionGraphChart
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
@@ -42,7 +40,7 @@ The chart is built in three steps.
   applies to its trajectories.
 * The graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball` straightens the graph onto
   the range of `P`; composed with the centred chart at `a`, it is a chart of the `C^n` maximal
-  atlas.
+  atlas (`SymplecticGeometry.exists_mem_maximalAtlas_mem_iff_mem_range`).
 
 The unstable side is the same in backward time, with `∇f` gradient-like for `f` and the local
 unstable graph `ContinuousLinearMap.exists_localUnstableGraph_of_contMDiffAt`.
@@ -85,63 +83,6 @@ namespace SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-/-- **Straightening a graph in the extended chart.** Let `a` be a point of a `C^n` manifold
-modelled on `E`, `Q` a continuous projection of `E`, and `G : E → E` a continuous map with
-values in the kernel of `Q`, with derivative zero at `0` and `C^n` on the closed ball of radius
-`ρ > 0`, such that `e a + (z + G z)` lies in the target of the extended chart `e` at `a` for
-every `z` in the range of `Q` with `‖z‖ ≤ ρ`. Then there is a chart `q` of the maximal `C^n`
-atlas with `a` in its source such that every point `y` of its source lies in the source of `e`,
-with `‖Q (e y - e a)‖ ≤ ρ`, and `q y` lies in the range of `Q` if and only if `y` is
-`e.symm (e a + (z + G z))` for such a `z`. The chart is the centred chart at `a` followed by the
-graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`. -/
-theorem exists_mem_maximalAtlas_mem_range_iff_mem_image {n : ℕ} [IsManifold 𝓘(ℝ, E) n M] (a : M)
-    {Q : E →L[ℝ] E} (hQ : IsIdempotentElem Q) {G : E → E} (hGc : Continuous G)
-    (hQG : ∀ v, Q (G v) = 0) (hGd : HasFDerivAt G (0 : E →L[ℝ] E) 0) {ρ : ℝ} (hρ : 0 < ρ)
-    (hGn : ∀ v ∈ closedBall (0 : E) ρ, ContDiffAt ℝ n G v)
-    (htgt : ∀ z ∈ range Q ∩ closedBall 0 ρ,
-      extChartAt 𝓘(ℝ, E) a a + (z + G z) ∈ (extChartAt 𝓘(ℝ, E) a).target) :
-    ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M, a ∈ q.source ∧ ∀ y ∈ q.source,
-      y ∈ (extChartAt 𝓘(ℝ, E) a).source ∧
-      ‖Q (extChartAt 𝓘(ℝ, E) a y - extChartAt 𝓘(ℝ, E) a a)‖ ≤ ρ ∧
-      (q y ∈ range Q ↔ y ∈ (fun z ↦ (extChartAt 𝓘(ℝ, E) a).symm
-        (extChartAt 𝓘(ℝ, E) a a + (z + G z))) '' (range Q ∩ closedBall 0 ρ)) := by
-  set e := extChartAt 𝓘(ℝ, E) a with he
-  set κ := centeredExtChartAt 𝓘(ℝ, E) a with hκ
-  obtain ⟨qE, hqs, -, -, -, hqC, hqCs, hqP⟩ :=
-    Q.exists_projectionGraphChart_ball G hQ hGc hQG hGd hGn
-  have hκs : κ.source = e.source := centeredExtChartAt_source_eq_extChartAt_source _ a
-  -- The centred chart is a chart of the maximal `C^n` atlas.
-  have hκa : κ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M := by
-    refine (IsManifold.mem_maximalAtlas_iff_contMDiffOn _).2
-      ⟨contMDiffOn_centeredExtChartAt _ a, ?_⟩
-    rw [hκ, centeredExtChartAt_def]
-    exact (chartAt E a).contMDiffOn_extendTrans_symm (IsManifold.chart_mem_maximalAtlas a)
-      ((contDiff_id.add (contDiff_const (c := e a))).contDiffOn.congr fun v _ ↦ by simp [he])
-  refine ⟨κ ≫ₕ qE, trans_mem_maximalAtlas_of_contDiffAt hκa hqC hqCs, ?_, fun y hy ↦ ?_⟩
-  · rw [OpenPartialHomeomorph.trans_source, hqs]
-    exact ⟨mem_centeredExtChartAt_source _ a, by simpa [hκ] using hρ⟩
-  rw [OpenPartialHomeomorph.trans_source, hqs] at hy
-  obtain ⟨hyκ, hyP⟩ := hy
-  have hye : y ∈ e.source := hκs ▸ hyκ
-  have hκy : κ y = e y - e a := centeredExtChartAt_apply _ a y
-  refine ⟨hye, ?_, ?_⟩
-  · rw [← hκy]
-    exact (mem_ball_zero_iff.1 hyP).le
-  have hR : range Q = ((Q : E →ₗ[ℝ] E).range : Set E) := by
-    rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe]
-  have hqP' : qE (κ y) ∈ range Q ↔ κ y ∈ (fun v ↦ v + G v) '' (range Q ∩ closedBall 0 ρ) := by
-    rw [hR]
-    exact hqP _ (hqs ▸ hyP)
-  rw [OpenPartialHomeomorph.coe_trans, comp_apply, hqP']
-  constructor
-  · rintro ⟨z, hz, hzy⟩
-    refine ⟨z, hz, ?_⟩
-    beta_reduce
-    rw [show z + G z = κ y from hzy, hκy, add_sub_cancel, e.left_inv hye]
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z, hz, ?_⟩
-    rw [hκy, e.right_inv (htgt z hz), add_sub_cancel_left]
-
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
@@ -169,38 +110,31 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
   have : IsManifold 𝓘(ℝ, E) (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
-  -- The negative gradient is a `C^n` vector field vanishing at `a`.
-  have hV : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent n
-      (fun y ↦ (⟨y, (-mgradient 𝓘(ℝ, E) f) y⟩ : TangentBundle 𝓘(ℝ, E) M)) := by
-    simpa only [hneg] using contMDiff_mgradient (f := -f) (n := n) hfn.neg
-  have hVa : (-mgradient 𝓘(ℝ, E) f) a = 0 :=
-    neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  -- The local stable graph of the zero `a` of the `C^n` vector field `-∇f`.
   obtain ⟨r, hr, ρ, hρ, G, C, hGL, -, hGd, hGn, hPG, -, hrt, hnorm, hset, -, -, htend⟩ :=
-    A.exists_localStableGraph_of_contMDiffAt P hs hu hα hP hAP hn (hV a) hVa hA
+    A.exists_localStableGraph_of_contMDiffAt P hs hu hα hP hAP hn
+      (contMDiff_neg_mgradient (n := n) hfn a)
+      (neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints) hA
   -- The energy barrier for `-∇f`, gradient-like for `-f`.
-  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) := hneg ▸ isGradientLike_mgradient g (-f)
+  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) :=
+    (funext fun _ ↦ mgradient_neg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f) ▸
+      isGradientLike_mgradient g (-f)
   have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
   obtain ⟨r₀, hr₀, -, hconf⟩ := hX.exists_forall_mem_source_and_norm_centeredExtChartAt_le
     hf1.neg (g.contMDiff_neg_mgradient hf).continuous ha.neg.eventually_notMem_criticalPoints
   obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_mem_range_iff_mem_image (n := n) a hP
-    hGL.continuous hPG hGd hρ hGn fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz)
-  -- The open set of points near `a`, in the chart, at which `f` is close to `f a`.
-  set D : Set M := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f y < f a + ε}
-  have hD : IsOpen D := (chartBall 𝓘(ℝ, E) a _).isOpen.inter
-    (isOpen_lt hf1.continuous continuous_const)
-  have haD : a ∈ D := ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
-    ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
-  refine ⟨q.restr D, restr_mem_maximalAtlas _ hq hD, ?_, fun y hy ↦ ?_⟩
-  · rw [OpenPartialHomeomorph.restr_source' _ _ hD]
-    exact ⟨haq, haD⟩
-  rw [OpenPartialHomeomorph.restr_source' _ _ hD] at hy
-  obtain ⟨hyq, hyb, hyf⟩ := hy
+  -- On the open set of points near `a`, in the chart, at which `f` is below `f a + ε`, the
+  -- stable set is the local stable graph.
+  refine exists_mem_maximalAtlas_mem_iff_mem_range a
+    (U := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f y < f a + ε})
+    ((chartBall 𝓘(ℝ, E) a (min r r₀ / 2)).isOpen.inter (isOpen_lt hf1.continuous continuous_const))
+    ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
+      ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
+    hP hGL.continuous hPG hGd hρ hGn (fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz))
+    fun y ⟨hyb, hyf⟩ _ hyP ↦ ?_
   obtain ⟨hyκ, hyr⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hyb
-  obtain ⟨hye, hyP, hiff⟩ := hqy y hyq
-  rw [OpenPartialHomeomorph.restr_apply, hiff, ← hset]
+  rw [← hset]
   simp only [mem_ofPred_eq, hyP, and_true]
   constructor
   · -- A point of the stable set near `a` never leaves the ball of radius `r`.
@@ -248,15 +182,12 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
   have : IsManifold 𝓘(ℝ, E) (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
-  -- The negative gradient is a `C^n` vector field vanishing at `a`.
-  have hV : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent n
-      (fun y ↦ (⟨y, (-mgradient 𝓘(ℝ, E) f) y⟩ : TangentBundle 𝓘(ℝ, E) M)) := by
-    simpa only [hneg] using contMDiff_mgradient (f := -f) (n := n) hfn.neg
-  have hVa : (-mgradient 𝓘(ℝ, E) f) a = 0 :=
-    neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  -- The local unstable graph of the zero `a` of the `C^n` vector field `-∇f`.
   obtain ⟨r, hr, ρ, hρ, G, C, hGL, -, hGd, hGn, hPG, -, hrt, hnorm, hset, -, -, htend⟩ :=
-    A.exists_localUnstableGraph_of_contMDiffAt P hs hu hα hP hAP hn (hV a) hVa hA
+    A.exists_localUnstableGraph_of_contMDiffAt P hs hu hα hP hAP hn
+      (contMDiff_neg_mgradient (n := n) hfn a)
+      (neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints) hA
   rw [← ContinuousLinearMap.one_def] at hPG hnorm hset
   -- The energy barrier for `∇f`, gradient-like for `f`, in backward time for `-∇f`.
   have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
@@ -265,24 +196,17 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
       (contMDiff_mgradient (f := f) (n := n) hfn).continuous
       ha.eventually_notMem_criticalPoints
   obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_mem_range_iff_mem_image (n := n) a
-    hP.one_sub hGL.continuous hPG hGd hρ hGn fun z hz ↦
-      hrt (by simpa [dist_eq_norm] using hnorm z hz)
-  -- The open set of points near `a`, in the chart, at which `f` is close to `f a`.
-  set D : Set M := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f a - ε < f y}
-  have hD : IsOpen D := (chartBall 𝓘(ℝ, E) a _).isOpen.inter
-    (isOpen_lt continuous_const hf1.continuous)
-  have haD : a ∈ D := ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
-    ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
-  refine ⟨q.restr D, restr_mem_maximalAtlas _ hq hD, ?_, fun y hy ↦ ?_⟩
-  · rw [OpenPartialHomeomorph.restr_source' _ _ hD]
-    exact ⟨haq, haD⟩
-  rw [OpenPartialHomeomorph.restr_source' _ _ hD] at hy
-  obtain ⟨hyq, hyb, hyf⟩ := hy
+  -- On the open set of points near `a`, in the chart, at which `f` is above `f a - ε`, the
+  -- unstable set is the local unstable graph.
+  refine exists_mem_maximalAtlas_mem_iff_mem_range a
+    (U := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f a - ε < f y})
+    ((chartBall 𝓘(ℝ, E) a (min r r₀ / 2)).isOpen.inter (isOpen_lt continuous_const hf1.continuous))
+    ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
+      ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
+    hP.one_sub hGL.continuous hPG hGd hρ hGn
+    (fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz)) fun y ⟨hyb, hyf⟩ _ hyP ↦ ?_
   obtain ⟨hyκ, hyr⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hyb
-  obtain ⟨hye, hyP, hiff⟩ := hqy y hyq
-  rw [OpenPartialHomeomorph.restr_apply, hiff, ← hset]
+  rw [← hset]
   simp only [mem_ofPred_eq, hyP, and_true]
   constructor
   · -- A point of the unstable set near `a` never leaves the ball of radius `r` in backward time.
