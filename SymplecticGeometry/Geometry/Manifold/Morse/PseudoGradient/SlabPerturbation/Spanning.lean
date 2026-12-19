@@ -24,7 +24,11 @@ that tangent space. This file shows that this condition is stable:
 * if it holds at the parameter `0` and a time `T` at every point of a compact set, it holds there
   for every parameter of small norm;
 * enlarging the family only enlarges the range of the derivative at the parameter `0`, so a family
-  that contains one that spans also spans.
+  that contains one that spans also spans;
+* if at each point of a compact set some finite family spans at the parameter `0`, one finite
+  family does so at every point of the set, with supports in the union of theirs.
+
+The forms without `L` are the case `L = id`.
 
 The openness is that of spanning for any jointly `C¹` family of maps out of a vector space
 (`ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top`), applied to the smooth flow
@@ -37,16 +41,29 @@ function on a vector space, of Tau Ceti's
 `TauCeti.exists_pos_forall_range_fderiv_perturbedFlow_comp_sup_span_eq_top` and
 `TauCeti.range_fst_fderiv_perturbedFlow_inr_le`, whose proofs the first two follow; the third is
 proved here by the chain rule, since the flow of the enlarged family restricts to that of the
-smaller one.
+smaller one. The forms without `L` follow Tau Ceti's
+`TauCeti.isOpen_setOf_range_fderiv_perturbedFlow_sup_span_eq_top`,
+`TauCeti.isOpen_setOf_range_fderiv_perturbedFlow_zero_sup_span_eq_top` and
+`TauCeti.exists_pos_forall_range_fderiv_perturbedFlow_sup_span_eq_top`, and the covering of a
+compact set follows the proof of
+`TauCeti.exists_admissible_forall_mem_range_fderiv_perturbedFlow_sup_span_eq_top`
+(all in `TauCeti/Analysis/Calculus/Morse/MorseSmale/Surjective.lean`).
 
 ## Main results
 
 * `TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: spanning is an
-  open condition on the time, the start point and the parameter.
+  open condition on the time, the start point and the parameter;
+  `TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top` is the case
+  `L = id`, and `TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top`
+  its restriction to the start point at the parameter `0`.
 * `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: spanning at
-  the parameter `0` on a compact set of start points persists for small parameters.
+  the parameter `0` on a compact set of start points persists for small parameters, and
+  `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top` is the case
+  `L = id`.
 * `TauCeti.range_mfderiv_flowOf_add_sum_smul_le`: if every field of a family `Z` is a field of
   `Y`, the range of the derivative at `0` for `Z` lies in that for `Y`.
+* `TauCeti.exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top`: families that
+  span at the points of a compact set give one family that spans along all of it.
 
 ## References
 
@@ -66,6 +83,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {ι : Type*} [Fintype ι] {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {Y : ι → (x : M) → TangentSpace 𝓘(ℝ, E) x}
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
+/-- Composing a derivative from the tangent space at `s` with the identity of `ι → ℝ` does not
+change its range. The domain is `ι → ℝ` only up to unfolding `TangentSpace`, so
+`ContinuousLinearMap.comp_id` does not rewrite the forms with `L` at `L = id`. -/
+private theorem range_comp_id {s : ι → ℝ} {p : M}
+    (A : TangentSpace 𝓘(ℝ, ι → ℝ) s →L[ℝ] TangentSpace 𝓘(ℝ, E) p) :
+    LinearMap.range (A.comp (ContinuousLinearMap.id ℝ (ι → ℝ))).toLinearMap =
+      LinearMap.range A.toLinearMap :=
+  LinearMap.range_comp_of_range_eq_top _ LinearMap.range_id
 
 /-- **Spanning by the parameter derivative is an open condition.** On a compact Hausdorff manifold
 modelled on a finite-dimensional space, let `X₀` and every `Y i` be smooth vector fields, write
@@ -103,6 +130,45 @@ theorem isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
     hF.contMDiffAt (by simp) L hv.continuousAt hq₀
   exact hdiag.continuousAt.preimage_mem_nhds key
 
+/-- **Spanning by the parameter derivative is an open condition.** The case `L = id` of
+`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: the triples
+`(t, x, s)` at which the range of the derivative at `s` of `s' ↦ φₛ'(t, x)` and the line of
+`X₀ + ∑ i, s i • Y i` at `φₛ(t, x)` together span the tangent space at `φₛ(t, x)` form an open
+subset of `ℝ × M × (ι → ℝ)`. -/
+theorem isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top
+    (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M))) :
+    IsOpen {q : ℝ × M × (ι → ℝ) |
+      LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
+          (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2).toLinearMap ⊔
+        (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y i) (flowOf (X₀ + ∑ i, q.2.2 i • Y i) q.1 q.2.1)) = ⊤} := by
+  simpa only [range_comp_id] using
+    isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀ hY
+      (ContinuousLinearMap.id ℝ (ι → ℝ))
+
+/-- **Spanning at the parameter `0` is an open condition on the start point.** In the setting of
+`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top`, for a time `T`, the
+points `x` at which the range of the derivative at `0` of `s ↦ φₛ(T, x)` and the line of `X₀` at
+`flowOf X₀ T x` together span the tangent space there form an open subset of `M`. -/
+theorem isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top
+    (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M))) (T : ℝ) :
+    IsOpen {x : M |
+      LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
+          (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap ⊔
+        (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤} := by
+  have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
+  have := (isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top hX₀ hY).preimage
+    (continuous_const.prodMk (continuous_id.prodMk continuous_const) :
+      Continuous fun x : M ↦ ((T, x, 0) : ℝ × M × (ι → ℝ)))
+  convert this using 1
+  ext x
+  rw [preimage_ofPred_eq, mem_ofPred_eq, mem_ofPred_eq, h0]
+
 /-- **Spanning at the parameter `0` persists for small parameters.** In the setting of
 `TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, let `C` be a
 compact set and `T` a time such that, for every `x ∈ C`, the range of the derivative at `0` of
@@ -135,6 +201,30 @@ theorem exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
       simp only [Set.mem_ofPred_eq]; rw [h0]; exact hspan x hx))
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
   exact ⟨δ, hδ, fun s hs ↦ hball (by rwa [dist_zero_right])⟩
+
+/-- **Spanning at the parameter `0` persists for small parameters.** The case `L = id` of
+`TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: if, for a
+compact set `C` and a time `T`, the range of the derivative at `0` of `s ↦ φₛ(T, x)` and the line
+of `X₀` at `flowOf X₀ T x` together span the tangent space there for every `x ∈ C`, then there is
+`δ > 0` such that for every parameter `s` with `‖s‖ < δ` and every `x ∈ C`, the range of the
+derivative at `s` and the line of `X₀ + ∑ i, s i • Y i` at `φₛ(T, x)` together span the tangent
+space at `φₛ(T, x)`. -/
+theorem exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top
+    (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    {C : Set M} (hC : IsCompact C) {T : ℝ}
+    (hspan : ∀ x ∈ C, LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
+          (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap ⊔
+        (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤) :
+    ∃ δ > 0, ∀ s : ι → ℝ, ‖s‖ < δ → ∀ x ∈ C,
+      LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
+          (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) s).toLinearMap ⊔
+        (ℝ ∙ (X₀ + ∑ i, s i • Y i) (flowOf (X₀ + ∑ i, s i • Y i) T x)) = ⊤ := by
+  simpa only [range_comp_id] using
+    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀ hY
+      (ContinuousLinearMap.id ℝ (ι → ℝ)) hC (by simpa only [range_comp_id] using hspan)
 
 /-- **Enlarging the family enlarges the range of the parameter derivative.** Let `X₀` and every
 `Y i` be smooth vector fields, as in
@@ -171,6 +261,59 @@ theorem range_mfderiv_flowOf_add_sum_smul_le {κ : Type*} [Fintype κ]
   rw [hfun, mfderiv_comp (0 : κ → ℝ) (mdifferentiable_flowOf_add_sum_smul le_top hX₀ hY T x _)
     R.mdifferentiableAt, R.mfderiv_eq, map_zero]
   exact LinearMap.range_comp_le_range _ _
+
+/-- **One family spans along a compact set.** Let `X₀` be a smooth vector field, `T` a time, `W` a
+set and `C` a compact set such that every `x ∈ C` has a finite family `Y` of smooth vector fields,
+all vanishing outside one compact subset of `W`, for which the range of the derivative at `0` of
+`s ↦ flowOf (X₀ + ∑ i, s i • Y i) T x` and the line of `X₀` at `flowOf X₀ T x` together span the
+tangent space there. Then one finite family of smooth vector fields, all vanishing outside one
+compact subset of `W`, does this at every point of `C`.
+
+Each family spans on an open set of start points
+(`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top`); finitely many
+of these cover `C`, and the union of their families spans wherever one of them does
+(`TauCeti.range_mfderiv_flowOf_add_sum_smul_le`). -/
+theorem exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top
+    (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
+    {T : ℝ} {W C : Set M} (hC : IsCompact C)
+    (hloc : ∀ x ∈ C, ∃ (n : ℕ) (Y : Fin n → (p : M) → TangentSpace 𝓘(ℝ, E) p) (K : Set M),
+      IsCompact K ∧ K ⊆ W ∧
+      (∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+        (fun p ↦ (⟨p, Y i p⟩ : TangentBundle 𝓘(ℝ, E) M))) ∧
+      (∀ i, ∀ p ∉ K, Y i p = 0) ∧
+      LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E)
+          (fun s : Fin n → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap ⊔
+        (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤) :
+    ∃ (n : ℕ) (Y : Fin n → (p : M) → TangentSpace 𝓘(ℝ, E) p) (K : Set M),
+      IsCompact K ∧ K ⊆ W ∧
+      (∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+        (fun p ↦ (⟨p, Y i p⟩ : TangentBundle 𝓘(ℝ, E) M))) ∧
+      (∀ i, ∀ p ∉ K, Y i p = 0) ∧
+      ∀ x ∈ C, LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E)
+          (fun s : Fin n → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap ⊔
+        (ℝ ∙ X₀ (flowOf X₀ T x)) = ⊤ := by
+  choose n Y K hK hKW hY hYK hspan using fun x : C ↦ hloc x x.property
+  -- Each family spans on an open set of start points, and finitely many of these cover `C`.
+  obtain ⟨t, ht⟩ := hC.elim_finite_subcover
+    (fun x : C ↦ {y : M | LinearMap.range (mfderiv 𝓘(ℝ, Fin (n x) → ℝ) 𝓘(ℝ, E)
+          (fun s : Fin (n x) → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y x i) T y) 0).toLinearMap ⊔
+        (ℝ ∙ X₀ (flowOf X₀ T y)) = ⊤})
+    (fun x ↦ isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top hX₀ (hY x) T)
+    fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, hspan ⟨x, hx⟩⟩
+  -- The union of the families of the points of `t`, reindexed by a `Fin`.
+  let e := Fintype.equivFin (Σ j : t, Fin (n j))
+  have hZ : ∀ k, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+      (fun p ↦ (⟨p, Y (e.symm k).1 (e.symm k).2 p⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
+    fun k ↦ hY _ _
+  refine ⟨_, fun k ↦ Y (e.symm k).1 (e.symm k).2, ⋃ j : t, K j, isCompact_iUnion fun j ↦ hK j,
+    iUnion_subset fun j ↦ hKW j, hZ, fun k p hp ↦ hYK _ _ p fun h ↦ hp (mem_iUnion.2 ⟨_, h⟩),
+    fun x hx ↦ ?_⟩
+  obtain ⟨j, hj, hxj⟩ := mem_iUnion₂.1 (ht hx)
+  rw [mem_ofPred_eq] at hxj
+  refine top_unique (hxj.symm.le.trans (sup_le_sup_right ?_ _))
+  exact range_mfderiv_flowOf_add_sum_smul_le hX₀ hZ (fun i ↦ e ⟨⟨j, hj⟩, i⟩)
+    (fun i ↦ by rw [e.symm_apply_apply]) T x
 
 end TauCeti
 
