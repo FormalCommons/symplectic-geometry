@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Clutching
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.Combinatorics.Graph.Serre.Card
