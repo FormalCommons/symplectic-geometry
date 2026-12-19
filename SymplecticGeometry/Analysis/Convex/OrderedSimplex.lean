@@ -261,13 +261,11 @@ theorem simplexCoordsMap_apply {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (x 
 
 /-- The barycentric coordinates of `simplexCoordsMap f x` are those of `x` summed over the
 fibres of `f`. -/
+@[simp]
 theorem simplexCoordsToBary_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
     (x : Fin m → ℝ) : simplexCoordsToBary n (simplexCoordsMap f x) =
       FunOnFinite.linearMap ℝ ℝ f (simplexCoordsToBary m x) := by
-  classical
-  rw [simplexCoordsMap_apply, simplexCoordsToBary_baryToSimplexCoords]
-  simp only [FunOnFinite.linearMap_apply_apply]
-  rw [sum_fiberwise univ f (simplexCoordsToBary m x), sum_simplexCoordsToBary]
+  rw [simplexCoordsMap_apply, simplexCoordsToBary_baryToSimplexCoords (by simp)]
 
 @[simp]
 theorem simplexCoordsMap_vertex {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (i : Fin (m + 1)) :
@@ -415,6 +413,12 @@ theorem orderPolytopeHomeomorphStdSimplex_simplexVertexPt (n : ℕ) (i : Fin (n 
   ext j
   simp [Pi.single_apply, Finsupp.single_apply, eq_comm]
 
+/-- The point mass at `i` corresponds to the vertex `i` of `orderPolytope (Fin n)`. -/
+@[simp]
+theorem orderPolytopeHomeomorphStdSimplex_symm_single (n : ℕ) (i : Fin (n + 1)) :
+    (orderPolytopeHomeomorphStdSimplex n).symm (StdSimplex.single i) = simplexVertexPt n i := by
+  simp [Homeomorph.symm_apply_eq]
+
 /-- The homeomorphism `orderPolytopeHomeomorphStdSimplex` intertwines `simplexCoordsRestrict f`
 with Mathlib's `StdSimplex.map f`. -/
 theorem orderPolytopeHomeomorphStdSimplex_simplexCoordsRestrict {m n : ℕ}
@@ -460,6 +464,20 @@ theorem simplexCoordsToCorner_simplexVertex_succ (n : ℕ) (i : Fin n) :
     simplexCoordsToCorner n (simplexVertex n i.succ) = EuclideanSpace.single i 1 := by
   ext k
   simp [simplexCoordsToCorner_apply, Pi.single_apply, eq_comm]
+
+/-- On `orderPolytope (Fin n)`, `simplexCoordsToCorner n` is `orderPolytopeHomeomorphStdSimplex n`
+followed by `(TauCeti.fullSimplexEquivStdSimplex n).symm`. -/
+theorem simplexCoordsToCorner_eq_fullSimplexEquivStdSimplex_symm (n : ℕ)
+    (x : orderPolytope (Fin n)) :
+    simplexCoordsToCorner n x =
+      ((fullSimplexEquivStdSimplex n).symm (orderPolytopeHomeomorphStdSimplex n x)).val := by
+  ext k
+  simp [simplexCoordsToCorner_apply]
+
+/-- `simplexCoordsToCorner n` maps `orderPolytope (Fin n)` into `TauCeti.fullSimplex n`. -/
+theorem mapsTo_simplexCoordsToCorner (n : ℕ) :
+    MapsTo (simplexCoordsToCorner n) (orderPolytope (Fin n)) (fullSimplex n) := fun x hx ↦
+  simplexCoordsToCorner_eq_fullSimplexEquivStdSimplex_symm n ⟨x, hx⟩ ▸ Subtype.property _
 
 /-- `simplexCoordsToCorner` conjugates `simplexCoordsMap f` to Tau Ceti's
 `TauCeti.simplexMapAmbient f`, for the same map of vertices `f`. -/
