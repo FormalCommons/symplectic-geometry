@@ -36,8 +36,8 @@ the model piece, so the facts on the normal classes and on the orientation come 
 
 ## Main results
 
-* `BlowupModel.isOpen_setOf_curveLift_smul_mem_openNbhd` and
-  `BlowupModel.zero_mem_setOf_curveLift_smul_mem_openNbhd`: the set where the disc is defined is
+* `BlowupModel.isOpen_setOfPred_curveLift_smul_mem_openNbhd` and
+  `BlowupModel.zero_mem_setOfPred_curveLift_smul_mem_openNbhd`: the set where the disc is defined is
   open and contains `0`.
 * `IsNormalizedBallEmbedding.contMDiffOn_lineDisc`: the disc is smooth there, and
   `IsNormalizedBallEmbedding.mdifferentiableAt_lineDisc`: differentiable at `0`.
@@ -87,7 +87,7 @@ theorem contMDiff_curveLift_smul_orthonormalBasisOneI_repr_symm (hv : v ≠ 0) {
 
 /-- For `v ≠ 0`, the set of `w ∈ ℝ²` whose point on the lift of the line `t ↦ t • v`, with `w`
 read in `ℂ` through `Complex.orthonormalBasisOneI.repr.symm`, lies in `openNbhd n r` is open. -/
-theorem isOpen_setOf_curveLift_smul_mem_openNbhd (hv : v ≠ 0) (r : ℝ) :
+theorem isOpen_setOfPred_curveLift_smul_mem_openNbhd (hv : v ≠ 0) (r : ℝ) :
     IsOpen {w : EuclideanSpace ℝ (Fin 2) |
       curveLift (· • v) (Complex.orthonormalBasisOneI.repr.symm w) ∈ openNbhd n r} :=
   (isOpen_openNbhd r).preimage
@@ -96,7 +96,7 @@ theorem isOpen_setOf_curveLift_smul_mem_openNbhd (hv : v ≠ 0) (r : ℝ) :
 /-- For `v ≠ 0` and `0 < r`, the set of `w ∈ ℝ²` whose point on the lift of the line
 `t ↦ t • v`, with `w` read in `ℂ` through `Complex.orthonormalBasisOneI.repr.symm`, lies in
 `openNbhd n r` contains `0`. -/
-theorem zero_mem_setOf_curveLift_smul_mem_openNbhd (hv : v ≠ 0) {r : ℝ} (hr : 0 < r) :
+theorem zero_mem_setOfPred_curveLift_smul_mem_openNbhd (hv : v ≠ 0) {r : ℝ} (hr : 0 < r) :
     (0 : EuclideanSpace ℝ (Fin 2)) ∈
       {w | curveLift (· • v) (Complex.orthonormalBasisOneI.repr.symm w) ∈ openNbhd n r} := by
   rw [mem_ofPred_eq, LinearIsometryEquiv.map_zero, curveLift_smul_zero hv]
@@ -137,8 +137,8 @@ theorem contMDiffOn_lineDisc (hv : v ≠ 0) :
 theorem mdifferentiableAt_lineDisc (hv : v ≠ 0) :
     MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 𝓘(ℝ, Fin (n + 1) → ℂ) (hψ.lineDisc v) 0 :=
   ((hψ.contMDiffOn_lineDisc hv).contMDiffAt
-    ((isOpen_setOf_curveLift_smul_mem_openNbhd hv r).mem_nhds
-    (zero_mem_setOf_curveLift_smul_mem_openNbhd hv
+    ((isOpen_setOfPred_curveLift_smul_mem_openNbhd hv r).mem_nhds
+    (zero_mem_setOfPred_curveLift_smul_mem_openNbhd hv
       (hψ.width_pos.trans hψ.width_lt_radius)))).mdifferentiableAt (by simp)
 
 /-- The line disc through `v` sends `0` to the point `[v]` of the exceptional divisor. -/

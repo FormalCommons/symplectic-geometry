@@ -35,7 +35,7 @@ along local diffeomorphisms.
 All names below are in the namespace `SymplecticGeometry`.
 
 * `IsGradientLikeAt f X x`, with `isGradientLikeAt_def`. These points form an open set
-  (`isOpen_setOf_isGradientLikeAt`). On a normed space, a constant `c > 0` with
+  (`isOpen_setOfPred_isGradientLikeAt`). On a normed space, a constant `c > 0` with
   `c (‖X‖² + ‖df‖²) ≤ df(X)` near `x` suffices (`isGradientLikeAt_of_eventually_mul_le`).
 * `IsGradientLikeAt.eq_zero_iff`: near a point where `X` is gradient-like, its zeros are the
   critical points of `f`, and `df(X) ≥ 0`, positive off the critical points
@@ -169,7 +169,7 @@ theorem isGradientLikeAt_of_eventually_mul_le {f : E → ℝ} {X : E → E} {x :
     _ = c * (‖X y‖ ^ 2 + ‖fderiv ℝ f y‖ ^ 2) := by field_simp
 
 /-- The points near which `X` is gradient-like for `f` form an open set. -/
-theorem isOpen_setOf_isGradientLikeAt : IsOpen {x | IsGradientLikeAt f X x} := by
+theorem isOpen_setOfPred_isGradientLikeAt : IsOpen {x | IsGradientLikeAt f X x} := by
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
   obtain ⟨U, hU, g, c, hc, h⟩ := (isGradientLikeAt_def f X x).1 hx
   filter_upwards [eventually_mem_nhds_iff.2 hU] with y hy
@@ -774,7 +774,7 @@ theorem IsGradientLikeAt.exists_isGradientLike_eventuallyEq [T2Space M] [SigmaCo
       (ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) :=
     nonempty_contMDiffRiemannianMetric
   obtain ⟨χ, -, hχ1, -, hχW, hχ⟩ := isCompact_singleton.exists_contMDiff_one_nhds_tsupport_subset
-    𝓘(ℝ, E) (isOpen_setOf_isGradientLikeAt (f := f) (X := Y)) (singleton_subset_iff.2 h)
+    𝓘(ℝ, E) (isOpen_setOfPred_isGradientLikeAt (f := f) (X := Y)) (singleton_subset_iff.2 h)
   refine ⟨_, (isGradientLike_mgradient g f).one_sub_smul_add_smul_right_of_forall_mem_tsupport hχ
     fun x hx ↦ hχW hx, ?_⟩
   filter_upwards [nhdsSet_singleton (x := p) ▸ hχ1] with y hy
