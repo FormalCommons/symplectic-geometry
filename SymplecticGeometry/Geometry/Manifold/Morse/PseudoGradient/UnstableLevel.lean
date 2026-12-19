@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Closure
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
