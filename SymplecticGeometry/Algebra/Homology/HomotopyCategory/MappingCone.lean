@@ -46,6 +46,10 @@ commutative squares of natural transformations:
   the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
   by `mappingCone.map`. Tau Ceti builds its special case `α = 𝟙` by hand, as a local definition in
   the proof of `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
+* `CategoryTheory.NatTrans.mappingConeFunctorTriangleMor₃`: the third maps
+  `(mappingCone.triangle (τ.app X)).mor₃` of the mapping cone triangles, as a natural
+  transformation from `mappingConeFunctor τ` to the shift of `F` by one; its naturality is the
+  third square of Mathlib's `CochainComplex.mappingCone.triangleMap`.
 -/
 
 public section
@@ -202,6 +206,36 @@ lemma mappingConeFunctorMap_app (X : D) :
     (mappingConeFunctorMap α β comm).app X =
       mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
         (by simpa using congr_app comm X) :=
+  (rfl)
+
+end CategoryTheory.NatTrans
+
+namespace CategoryTheory.NatTrans
+
+open CochainComplex
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {D : Type*} [Category* D] {F G : D ⥤ CochainComplex C ℤ} (τ : F ⟶ G)
+
+/-- The third maps of the mapping cone triangles, as a natural transformation from the mapping
+cone functor of `τ : F ⟶ G` to the shift of `F` by one: at `X`, the map
+`(mappingCone.triangle (τ.app X)).mor₃ : mappingCone (τ.app X) ⟶ (F.obj X)⟦1⟧`, induced by the
+cocycle `-mappingCone.fst (τ.app X)`. -/
+noncomputable def mappingConeFunctorTriangleMor₃ :
+    mappingConeFunctor τ ⟶ F ⋙ shiftFunctor (CochainComplex C ℤ) (1 : ℤ) where
+  app X := (mappingCone.triangle (τ.app X)).mor₃
+  naturality X Y f := by
+    have h := (mappingCone.triangleMap (τ.app X) (τ.app Y) (F.map f) (G.map f)
+      (τ.naturality f).symm).comm₃
+    rw [mappingCone.triangleMap_hom₁, mappingCone.triangleMap_hom₃] at h
+    rw [mappingConeFunctor_map, Functor.comp_map]
+    -- `h` is typed by `mappingCone (τ.app X)`, which is `(mappingConeFunctor τ).obj X` by
+    -- definition (`mappingConeFunctor_obj`); `rw [h]` cannot see through the dependent types.
+    exact h.symm
+
+@[simp]
+lemma mappingConeFunctorTriangleMor₃_app (X : D) :
+    (mappingConeFunctorTriangleMor₃ τ).app X = (mappingCone.triangle (τ.app X)).mor₃ :=
   (rfl)
 
 end CategoryTheory.NatTrans

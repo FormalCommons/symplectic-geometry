@@ -20,6 +20,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 import TauCeti.Topology.Algebra.GroupAction.Quotient
@@ -71,6 +72,16 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 (`TopPair.mono_singularChainComplexFunctor_obj_map_f`), hence so is the map of cones
 (`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
 
+The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transfer`) is the third
+map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
+cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
+followed by the map of chains that the projection $E(Y) \to Y$ induces. It is natural in the
+coefficient object and the circle pair (`circleChains.bifunctorTransfer`, from
+`CategoryTheory.NatTrans.mappingConeFunctorTriangleMor₃`), so it commutes with the maps that
+equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
+coefficients, with the action of the monoid (`circleChains.diagonalActionTransfer`). In cochain
+degree $-j$ its target, the chains shifted by one, is $C_j(Y, Y')$.
+
 The quotient map $\pi : E(Y) \to B(Y)$ is a principal `Circle`-bundle (`circleBorel.isPrincipal`).
 This is the case of the Borel construction in
 `SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle`, for the equivariant
@@ -95,6 +106,10 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 * `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`.
 * `SymplecticGeometry.circleChains.diagonalAction`: the cone with coefficients carrying a
   commuting action of a monoid.
+* `SymplecticGeometry.circleChains.transfer`: the transfer $\pi^!$ from `circleChains R` to the
+  relative singular chains of the pair, shifted by one; `circleChains.bifunctorTransfer` and
+  `circleChains.diagonalActionTransfer` are its versions for any coefficient object and for
+  twisted coefficients.
 
 ## Main results
 
@@ -668,6 +683,103 @@ theorem mono_map_of_subset (R : Type u) [Ring R]
     Mono (((circleChains R).map f).f n) := by
   rw [circleChains_map]
   exact mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
+
+end circleChains
+
+/-! ### The transfer -/
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair circleBorel
+
+variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [HasBinaryBiproducts C]
+
+/-- **The transfer**, with coefficients in any object: the map from the cone of the Borel
+projection to the relative singular chains of the pair, shifted by one, given by the third map of
+the mapping cone triangle (`CochainComplex.mappingCone.triangle`, the map to the shifted source
+induced by `-CochainComplex.mappingCone.fst`) followed by the map that the projection
+$E(Y) \to Y$ (`circleBorel.proj`) induces on chains. In cochain degree $-j$ it sends
+$C^{S^1}_{j-1}(Y, Y')$ to $C_j(Y, Y')$, raising the chain degree by one. It is natural in the
+coefficient object and the circle pair. -/
+noncomputable def bifunctorTransfer :
+    bifunctor C ⟶
+      (𝟭 C).prod forget.{u} ⋙ chainsFunctor C ⋙ shiftFunctor (CochainComplex C ℤ) (1 : ℤ) :=
+  NatTrans.mappingConeFunctorTriangleMor₃ (borelChainMap C) ≫
+    Functor.whiskerRight (Functor.whiskerRight
+      (NatTrans.prod (𝟙 (𝟭 C)) (Functor.whiskerRight proj forget)) (chainsFunctor C))
+      (shiftFunctor (CochainComplex C ℤ) (1 : ℤ))
+
+lemma bifunctorTransfer_app (X : C × CirclePair.{u}) :
+    (bifunctorTransfer C).app X =
+      (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃ ≫
+        ((chainsFunctor C).map
+          ((𝟙 X.1, forget.map (proj.app X.2)) : (X.1, _) ⟶ (X.1, _)))⟦(1 : ℤ)⟧' :=
+  -- `bifunctor C` is `NatTrans.mappingConeFunctor (borelChainMap C)` by definition, so `rw` cannot
+  -- split the composite; after the first map, the components of the whiskered natural
+  -- transformations are those of `proj` by definition.
+  NatTrans.comp_app _ _ X |>.trans (by rw [NatTrans.mappingConeFunctorTriangleMor₃_app]; rfl)
+
+end circleChains
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair circleBorel
+
+variable (R : Type u) [Ring R]
+
+/-- **The transfer** $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$, from `circleChains R` to the
+relative singular chains of the pair with coefficients in `R`, shifted by one: the third map of
+the mapping cone triangle of $\pi_*$, that is the map to the shifted source $C_\bullet(E(Y), E(Y'))$
+with Mathlib's sign convention, followed by the map that the projection $E(Y) \to Y$ induces on
+chains. In cochain degree $-j$ the target is $C_j(Y, Y')$. -/
+noncomputable def transfer :
+    circleChains R ⟶ forget ⋙ Prod.sectR (ModuleCat.of R R) TopPair.{u} ⋙
+      chainsFunctor (ModuleCat.{u} R) ⋙ shiftFunctor (CochainComplex (ModuleCat.{u} R) ℤ) (1 : ℤ) :=
+  Functor.whiskerLeft (Prod.sectR (ModuleCat.of R R) CirclePair.{u})
+    (bifunctorTransfer (ModuleCat.{u} R))
+
+lemma transfer_app (P : CirclePair.{u}) :
+    (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
+  (rfl)
+
+/-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes
+with the map of cones and the map of chains that `f` induces. -/
+@[reassoc]
+lemma transfer_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
+    (circleChains R).map f ≫ (transfer R).app Q =
+      (transfer R).app P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
+        ((𝟙 _, forget.map f) :
+          (ModuleCat.of R R, forget.obj P) ⟶ (ModuleCat.of R R, forget.obj Q)))⟦(1 : ℤ)⟧' := by
+  rw [(transfer R).naturality, Functor.comp_map, Functor.comp_map, Functor.comp_map,
+    Prod.sectR_map]
+
+end circleChains
+
+namespace circleChains
+
+open CategoryTheory Limits CirclePair
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [HasBinaryBiproducts C] {G : Type*} [Monoid G]
+
+/-- **The transfer with twisted coefficients**: for an action `P` of a monoid `G` on a circle
+pair, commuting with the action of `Circle`, and an action `L` of `G` on a coefficient object, the
+transfer `circleChains.bifunctorTransfer` from the cone with the diagonal action
+`circleChains.diagonalAction L P` to the relative singular chains with Tau Ceti's diagonal action
+`TopPair.diagonalChainAction`, shifted by one. Its naturality says that the transfer commutes
+with the actions of `G`. -/
+noncomputable def diagonalActionTransfer (L : SingleObj G ⥤ C)
+    (P : SingleObj G ⥤ CirclePair.{u}) :
+    diagonalAction L P ⟶ TopPair.diagonalChainAction L (P ⋙ forget) ⋙
+      (ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
+        shiftFunctor (CochainComplex C ℤ) (1 : ℤ) :=
+  Functor.whiskerLeft (L.prod' P) (bifunctorTransfer C)
+
+lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
+    (Y : SingleObj G) :
+    (diagonalActionTransfer L P).app Y = (bifunctorTransfer C).app (L.obj Y, P.obj Y) :=
+  (rfl)
 
 end circleChains
 
