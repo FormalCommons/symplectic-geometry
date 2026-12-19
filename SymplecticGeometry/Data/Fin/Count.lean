@@ -14,7 +14,7 @@ import TauCeti.Data.Fin.PrefixCount
 For a finset `c` of `Fin n`, Tau Ceti's `TauCeti/Data/Fin/PrefixCount.lean` describes how the
 number `#{l ∈ c | l.val < k}` of its elements below `k` grows with `k`. This file adds facts
 that it lacks: the counts of `c` and of its complement add up to the bound, the counts below
-every bound determine `c`, and `p` elements of `Fin (p + q)` leave out `q`.
+every bound determine `c`, and `p` elements of `Fin n`, for `n = p + q`, leave out `q`.
 
 ## Main results
 
@@ -22,7 +22,7 @@ every bound determine `c`, and `p` elements of `Fin (p + q)` leave out `q`.
   of `cᶜ` below `k` are `k` in all.
 * `Finset.card_filter_val_lt_injective`: a finset of `Fin n` is determined by its counts below
   each bound.
-* `Finset.card_compl_of_card_eq`: a set of `p` elements of `Fin (p + q)` leaves out `q`.
+* `Finset.card_compl_of_card_eq`: for `n = p + q`, a set of `p` elements of `Fin n` leaves out `q`.
 -/
 
 public section
@@ -52,10 +52,10 @@ lemma card_filter_val_lt_injective :
   simp only [card_filter_val_lt_add_one, congrFun h l.val] at this
   split_ifs at this <;> simp_all
 
-/-- A set of `p` elements of `Fin (p + q)` leaves out `q` elements. -/
-lemma card_compl_of_card_eq {p q : ℕ} {c : Finset (Fin (p + q))} (hc : #c = p) :
+/-- For `n = p + q`, a set of `p` elements of `Fin n` leaves out `q` elements. -/
+lemma card_compl_of_card_eq {p q : ℕ} {c : Finset (Fin n)} (hc : #c = p) (hn : n = p + q) :
     #cᶜ = q := by
-  simp [card_compl, hc]
+  simp [card_compl, hc, hn]
 
 end Finset
 
