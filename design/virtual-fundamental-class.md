@@ -515,8 +515,7 @@ lines; the issues may move a declaration to the file of its topic.
    `EuclideanHalfSpace (n + 1)` (a `def`, used as a local instance, like
    `chartedSpaceHalfSpace`, from the homeomorphism of half-spaces that a
    linear isomorphism `E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` carrying `f`
-   to a positive multiple of the first coordinate induces, composed with
-   `euclideanHalfSpaceHomeomorph`), and the equalities of
+   to a positive multiple of the first coordinate induces), and the equalities of
    `(𝓡∂ (n + 1)).boundary M` and `(𝓡∂ (n + 1)).interiorOpens M` for it with
    `I.boundary M` and `I.interiorOpens M`.
 3. `AlgebraicTopology/Singular/LocalHomology/Boundary/RelativeCone.lean`:
