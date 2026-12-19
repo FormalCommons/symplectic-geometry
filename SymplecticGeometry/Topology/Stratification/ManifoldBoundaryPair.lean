@@ -7,8 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
-import TauCeti.Geometry.Manifold.Boundary.Collar.Euclidean
+import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.Geometry.Manifold.Boundary.Model
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The boundary of a topological manifold with boundary
@@ -29,12 +30,9 @@ When `B` is the boundary of a manifold with boundary filling the whole space `X`
 (`TauCeti.IsManifoldBoundaryPair.exists_isCollar_of_mem_nhds`): an open part `D` of `B` around the
 point and a collar `D × [0, 1) → X` of the inclusion of `D`, with values in the neighbourhood and
 meeting `B` only at depth `0`. So the inclusion of `B` is locally collared in M. Brown's sense
-(`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). This comes from a half-space
-chart (`OpenPartialHomeomorph.exists_isCollar_of_mem_nhds`): the explicit collar of the boundary
-of the half-space, `TauCeti.EuclideanHalfSpace.isCollar_boundaryParam`, restricted to a small open
-set of boundary points and shrunk in depth, is carried back by the inverse of the chart. The proof
-adapts Tau Ceti's `TauCeti.isLocallyCollared_subtypeVal_boundary_of_isCollared`, which takes the
-same steps for a charted space over the half-space, to a single chart.
+(`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). Both come from a half-space chart
+at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
+`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
 
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
 closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
@@ -106,75 +104,6 @@ theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
 
 end IsManifoldBoundaryPair
 
-/-- **A local collar from a half-space chart.** Let `e` be a chart of `M` into the half-space
-`{v ∈ ℝ^(m + 1) | 0 ≤ v₀}` that reads the points of `B` in its source as those with `v₀ = 0`. Then
-for every `x ∈ B` in the source of `e` and every neighbourhood `V` of `x`, there are a set
-`D ⊆ B` containing `x` and open in `B`, and a collar `c` of the inclusion of `D` into `M`, with
-values in `V`, whose points of positive depth lie outside `B`. -/
-theorem _root_.OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [TopologicalSpace M]
-    {m : ℕ} (e : OpenPartialHomeomorph M (EuclideanHalfSpace (m + 1))) {B : Set M}
-    (hB : ∀ z ∈ e.source, z ∈ B ↔ (e z).val 0 = 0) {x : M} (hx : x ∈ e.source) (hxB : x ∈ B)
-    {V : Set M} (hV : V ∈ 𝓝 x) :
-    ∃ (D : Set M) (c : D × Ico (0 : ℝ) 1 → M), D ⊆ B ∧ x ∈ D ∧
-      IsOpen (Subtype.val ⁻¹' D : Set B) ∧ IsCollar (Subtype.val : D → M) c ∧ range c ⊆ V ∧
-        ∀ q, c q ∈ B → (q.2 : ℝ) = 0 := by
-  have hκ := EuclideanHalfSpace.isCollar_boundaryParam m
-  set κ := EuclideanHalfSpace.boundaryCollar m
-  -- The parameters of the model collar that land in the target and are sent into `V` by `e.symm`.
-  set S := κ ⁻¹' (e.target ∩ e.symm ⁻¹' interior V)
-  have hS : IsOpen S :=
-    (e.isOpen_inter_preimage_symm isOpen_interior).preimage hκ.isOpenEmbedding.continuous
-  set b₀ := EuclideanHalfSpace.boundaryProj m (e x)
-  have hb₀ : EuclideanHalfSpace.boundaryParam m b₀ = e x := by
-    simp only [b₀, EuclideanHalfSpace.boundaryProj_coe]
-    exact EuclideanHalfSpace.boundaryParam_boundaryProj ((hB x hx).1 hxB)
-  have hmem : (b₀, (⟨0, by norm_num⟩ : Ico (0 : ℝ) 1)) ∈ S := by
-    simp only [S, mem_preimage, mem_inter_iff, hκ.apply_zero, hb₀, e.left_inv hx]
-    exact ⟨e.map_source hx, mem_interior_iff_mem_nhds.2 hV⟩
-  obtain ⟨u, hu, v, hv, huv⟩ := mem_nhds_prod_iff.1 (hS.mem_nhds hmem)
-  obtain ⟨ε, hε, hεv⟩ := Metric.mem_nhds_iff.1 hv
-  have hr : min ε 1 ∈ Ioc (0 : ℝ) 1 := ⟨lt_min hε one_pos, min_le_right _ _⟩
-  -- The model collar over the open set `interior u` of boundary points, of depth below `min ε 1`.
-  have hc₁ := (hκ.restrict isOpen_interior (U := interior u)).scale _ hr
-  set c₁ := (κ ∘ Prod.map ((↑) : interior u → EuclideanSpace ℝ (Fin m)) id) ∘
-    Prod.map id fun t : Ico (0 : ℝ) 1 ↦ (⟨min ε 1 * t, mul_nonneg hr.1.le t.property.1,
-      (mul_le_of_le_one_left t.property.1 hr.2).trans_lt t.property.2⟩ : Ico (0 : ℝ) 1)
-  have hc₁S (q) : c₁ q ∈ e.target ∩ e.symm ⁻¹' interior V := by
-    refine huv ⟨interior_subset q.1.property, hεv ?_⟩
-    simp only [Prod.map_snd, id_eq]
-    rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq, sub_zero,
-      abs_of_nonneg (mul_nonneg hr.1.le q.2.property.1)]
-    exact (mul_lt_of_lt_one_right hr.1 q.2.property.2).trans_le (min_le_left _ _)
-  -- A point `e.symm (c₁ q)` lies in `B` exactly when its depth is `0`.
-  have hc₁B (q) : e.symm (c₁ q) ∈ B ↔ (q.2 : ℝ) = 0 := by
-    rw [hB _ (e.map_target (hc₁S q).1), e.right_inv (hc₁S q).1]
-    obtain ⟨w, t⟩ := q
-    simp only [c₁, κ, Function.comp_apply, Prod.map_apply, id_eq,
-      EuclideanHalfSpace.boundaryCollar_apply_zero, mul_eq_zero, hr.1.ne', false_or]
-  -- Carry the collar into `M` by `e.symm`, and reparametrize its base by its image `D`.
-  have hc₂ := hc₁.openPartialHomeomorph_comp e.symm (range_subset_iff.2 fun q ↦ (hc₁S q).1)
-  let ψ := hc₂.isEmbedding.toHomeomorph
-  have hψ : (e.symm ∘ EuclideanHalfSpace.boundaryParam m ∘ (↑)) ∘ ψ.symm =
-      ((↑) : range (e.symm ∘ EuclideanHalfSpace.boundaryParam m ∘ (↑) : interior u → M) → M) :=
-    funext fun y ↦ congrArg Subtype.val (ψ.apply_symm_apply y)
-  have hc := hψ ▸ hc₂.comp_homeomorph ψ.symm
-  set c := (e.symm ∘ c₁) ∘ Prod.map ψ.symm id
-  have hcB (q) : c q ∈ B → (q.2 : ℝ) = 0 := (hc₁B _).1
-  refine ⟨_, c, ?_, ⟨⟨b₀, mem_interior_iff_mem_nhds.2 hu⟩, ?_⟩, ?_, hc,
-    range_subset_iff.2 fun q ↦ interior_subset (hc₁S _).2, hcB⟩
-  · rintro _ ⟨w, rfl⟩
-    rw [← hc₂.apply_zero]
-    exact (hc₁B _).2 rfl
-  · simp [hb₀, e.left_inv hx]
-  · -- The part of `B` in `D` is the part of `B` in the open set `range c`.
-    convert hc.isOpenEmbedding.isOpen_range.preimage continuous_subtypeVal using 1
-    ext y
-    refine ⟨fun hy ↦ hc.range_subset_range ⟨⟨y, hy⟩, rfl⟩, ?_⟩
-    rintro ⟨q, hq⟩
-    have hq₀ : q = (q.1, ⟨0, by norm_num⟩) := Prod.ext rfl (Subtype.ext (hcB q (hq ▸ y.property)))
-    rw [mem_preimage, ← hq, hq₀, hc.apply_zero]
-    exact q.1.property
-
 namespace IsManifoldBoundaryPair
 
 variable {X : Type*} [TopologicalSpace X] {B : Set X} {n : ℤ}
@@ -203,15 +132,8 @@ theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) 
   refine isLocallyCollared_iff.2 fun x ↦ ?_
   obtain ⟨D, c, hDB, hxD, hDo, hc, -, hcB⟩ :=
     h.exists_isCollar_of_mem_nhds x.property Filter.univ_mem
-  -- The points of `D`, read as points of `B`.
-  let ψ : (Subtype.val ⁻¹' D : Set B) ≃ₜ D :=
-    { toFun u := ⟨u.val, u.property⟩
-      invFun d := ⟨⟨d, hDB d.property⟩, d.property⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  exact ⟨_, hDo, hxD, _, hc.comp_homeomorph ψ, fun q ⟨y, hy⟩ ↦ hcB _ (hy ▸ y.property)⟩
+  exact ⟨_, hDo, hxD, _, hc.comp_homeomorph (Homeomorph.Set.preimageVal hDB),
+    fun q ⟨y, hy⟩ ↦ hcB _ (hy ▸ y.property)⟩
 
 end IsManifoldBoundaryPair
 
