@@ -901,6 +901,7 @@ lemma circleChains_map (R : Type u) [Ring R] {P Q : CirclePair.{u}} (f : P ⟶ Q
 namespace circleChains
 
 open CategoryTheory CirclePair circleBorel
+open scoped CategoryTheory.Prod
 
 variable (R : Type u) [Ring R] (P : CirclePair.{u})
 
@@ -934,6 +935,58 @@ lemma triangleMor₃_def :
     triangleMor₃ R P = (CochainComplex.mappingCone.triangle
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ :=
   (rfl)
+
+variable {R P} in
+/-- **Naturality of `circleChains.inr`**: for an equivariant map of pairs `f : P ⟶ P'`, the
+inclusion of the chains of the orbit pair into the cone commutes with the maps that `f` induces on
+the chains of the orbit pairs and on the cones. -/
+lemma inr_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
+    inr R P ≫ (circleChains R).map f =
+      (chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ≫ inr R P' :=
+  ((NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).f.naturality
+    ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, P'))).symm
+
+variable {R P} in
+/-- `inr_naturality` followed by a map `g` out of the cone of `P'`. -/
+-- Stated by hand: the form that `@[reassoc]` generates unfolds `chainsFunctor`, so that neither
+-- `rw` nor `simp` matches it on goals written with `chainsFunctor`.
+lemma inr_naturality_assoc {P' : CirclePair.{u}} (f : P ⟶ P')
+    {Z : CochainComplex (ModuleCat.{u} R) ℤ} (g : (circleChains R).obj P' ⟶ Z) :
+    inr R P ≫ (circleChains R).map f ≫ g =
+      (chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ≫
+        inr R P' ≫ g := by
+  rw [← Category.assoc, inr_naturality, Category.assoc]
+
+variable {R P} in
+/-- **Naturality of `circleChains.triangleMor₃`**: for an equivariant map of pairs `f : P ⟶ P'`,
+the third map of the cone triangle commutes with the map that `f` induces on the cones and the
+shift of the map that it induces on the chains of the total pairs. -/
+lemma triangleMor₃_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
+    (circleChains R).map f ≫ triangleMor₃ R P' =
+      triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)))⟦(1 : ℤ)⟧' :=
+  (NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).g.naturality
+    ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, P'))
+
+variable {R P} in
+/-- `triangleMor₃_naturality` followed by a map `g` out of the shifted chains of the total pair
+of `P'`. -/
+-- Stated by hand, as `inr_naturality_assoc`.
+lemma triangleMor₃_naturality_assoc {P' : CirclePair.{u}} (f : P ⟶ P')
+    {Z : CochainComplex (ModuleCat.{u} R) ℤ}
+    (g : ((chainsFunctor (ModuleCat.{u} R)).obj
+      (ModuleCat.of R R, forget.obj (total.obj P')))⟦(1 : ℤ)⟧ ⟶ Z) :
+    (circleChains R).map f ≫ triangleMor₃ R P' ≫ g =
+      triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)))⟦(1 : ℤ)⟧' ≫ g := by
+  rw [← Category.assoc, triangleMor₃_naturality, Category.assoc]
+
+/-- The inclusion `circleChains.inr` followed by the third map `circleChains.triangleMor₃` of the
+cone triangle is zero. -/
+@[reassoc (attr := simp)]
+lemma inr_triangleMor₃ : inr R P ≫ triangleMor₃ R P = 0 := by
+  rw [inr_def, triangleMor₃_def]
+  exact (CochainComplex.mappingCone.triangleRotateShortComplex _).zero
 
 end circleChains
 
