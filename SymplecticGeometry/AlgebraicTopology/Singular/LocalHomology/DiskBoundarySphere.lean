@@ -154,7 +154,7 @@ theorem fundamentalClass_diskBoundarySphereOrientation (m : ℕ) :
 
 section LocalDegree
 
-open Module Set Topology HomologicalOrientation
+open _root_.Module Set Topology HomologicalOrientation
 
 variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {m : ℕ}
   (o' : HomologicalOrientation F F m)
