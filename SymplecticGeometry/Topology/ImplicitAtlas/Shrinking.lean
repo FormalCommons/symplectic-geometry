@@ -113,7 +113,7 @@ structure Shrinking (𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X)
 
 namespace Shrinking
 
-attribute [simp] baseHomeomorph_thickeningMap kuranishi_thickeningMap
+attribute [simp] thickeningMap_act baseHomeomorph_thickeningMap kuranishi_thickeningMap
 
 variable {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
   {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X}
@@ -212,7 +212,9 @@ theorem trans_assoc {T''' : Finset A → Type*} [∀ I, TopologicalSpace (T''' I
   (rfl)
 
 /-- A shrinking `𝒜' → 𝒜`, as a shrinking between atlases equal to `𝒜'` and `𝒜`, with the same
-maps of thickenings. -/
+maps of thickenings. Tau Ceti's equalities such as
+`TauCeti.ImplicitAtlasWithBoundary.toCore_restrictRegLocus` hold by `rfl` only inside Tau Ceti,
+since the definitions they unfold are not exposed, so a shrinking is moved along them with this. -/
 def copy {𝒞' : ImplicitAtlas.Core Γ E ρ T' act' X} {𝒞 : ImplicitAtlas.Core Γ E ρ T act X}
     (S : 𝒜'.Shrinking 𝒜) (h' : 𝒞' = 𝒜') (h : 𝒞 = 𝒜) : 𝒞'.Shrinking 𝒞 where
   thickeningMap := S.thickeningMap
@@ -297,6 +299,7 @@ variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
   {𝒜'' : ImplicitAtlasWithBoundary Γ E ρ T'' act'' X bd d}
 
 /-- A point of `X'_I` lies on the boundary exactly when its image under `ι_I` does. -/
+@[simp]
 theorem thickeningMap_mem_boundary_iff (S : 𝒜'.Shrinking 𝒜) {I : Finset A} {x : T' I} :
     S.thickeningMap I x ∈ 𝒜.boundary I ↔ x ∈ 𝒜'.boundary I := by
   rw [S.boundary_eq_preimage, mem_preimage]
@@ -322,6 +325,21 @@ def trans (S : 𝒜''.Shrinking 𝒜') (S' : 𝒜'.Shrinking 𝒜) : 𝒜''.Shri
 @[simp]
 theorem toShrinking_trans (S : 𝒜''.Shrinking 𝒜') (S' : 𝒜'.Shrinking 𝒜) :
     (S.trans S').toShrinking = S.toShrinking.trans S'.toShrinking :=
+  (rfl)
+
+@[simp]
+theorem refl_trans (S : 𝒜'.Shrinking 𝒜) : (refl 𝒜').trans S = S :=
+  (rfl)
+
+@[simp]
+theorem trans_refl (S : 𝒜'.Shrinking 𝒜) : S.trans (refl 𝒜) = S :=
+  (rfl)
+
+theorem trans_assoc {T''' : Finset A → Type*} [∀ I, TopologicalSpace (T''' I)]
+    [∀ I, T2Space (T''' I)] {act''' : ∀ I : Finset A, ((α : I) → Γ α) →* (T''' I ≃ₜ T''' I)}
+    {𝒜''' : ImplicitAtlasWithBoundary Γ E ρ T''' act''' X bd d} (S : 𝒜'''.Shrinking 𝒜'')
+    (S' : 𝒜''.Shrinking 𝒜') (S'' : 𝒜'.Shrinking 𝒜) :
+    (S.trans S').trans S'' = S.trans (S'.trans S'') :=
   (rfl)
 
 variable {R : ∀ I : Finset A, Set (T I)}
@@ -370,6 +388,22 @@ theorem coe_boundaryAtlas_thickeningMap (S : 𝒜'.Shrinking 𝒜) (I : Finset A
     (S.boundaryAtlas.thickeningMap I x : T I) = S.thickeningMap I x :=
   (rfl)
 
+variable (𝒜) in
+/-- The identity shrinking restricts to the identity shrinking of the boundary atlas. -/
+@[simp]
+theorem boundaryAtlas_refl :
+    (refl 𝒜).boundaryAtlas = Core.Shrinking.refl 𝒜.boundaryAtlas.toCore := by
+  ext I x
+  simp
+
+/-- The restriction of a composite to the boundary atlases is the composite of the
+restrictions. -/
+@[simp]
+theorem boundaryAtlas_trans (S : 𝒜''.Shrinking 𝒜') (S' : 𝒜'.Shrinking 𝒜) :
+    (S.trans S').boundaryAtlas = S.boundaryAtlas.trans S'.boundaryAtlas := by
+  ext I x
+  simp
+
 end Shrinking
 
 end TauCeti.ImplicitAtlasWithBoundary
@@ -400,6 +434,27 @@ def toImplicitAtlasWithBoundary (S : 𝒜'.toCore.Shrinking 𝒜.toCore) :
 theorem toImplicitAtlasWithBoundary_thickeningMap (S : 𝒜'.toCore.Shrinking 𝒜.toCore) :
     S.toImplicitAtlasWithBoundary.thickeningMap = S.thickeningMap :=
   (rfl)
+
+variable (𝒜) in
+/-- The identity shrinking, viewed with empty boundary, is the identity shrinking. -/
+@[simp]
+theorem toImplicitAtlasWithBoundary_refl :
+    (refl 𝒜.toCore).toImplicitAtlasWithBoundary =
+      ImplicitAtlasWithBoundary.Shrinking.refl 𝒜.toImplicitAtlasWithBoundary := by
+  ext I x
+  simp
+
+/-- Viewing shrinkings with empty boundary commutes with composition. -/
+@[simp]
+theorem toImplicitAtlasWithBoundary_trans {T'' : Finset A → Type*}
+    [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+    {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+    {𝒜'' : ImplicitAtlas Γ E ρ T'' act'' X d} (S : 𝒜''.toCore.Shrinking 𝒜'.toCore)
+    (S' : 𝒜'.toCore.Shrinking 𝒜.toCore) :
+    (S.trans S').toImplicitAtlasWithBoundary =
+      S.toImplicitAtlasWithBoundary.trans S'.toImplicitAtlasWithBoundary := by
+  ext I x
+  simp
 
 end TauCeti.ImplicitAtlas.Core.Shrinking
 
