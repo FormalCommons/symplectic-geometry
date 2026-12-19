@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
+import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Dynamics.Flow.Tube
 
@@ -37,6 +38,13 @@ hypotheses, so that any chart with them can be used.
   between times `0` and `t` stays close to the fixed point `c` for `z` close to `0`, by
   compactness of the interval of times, and the same argument over a compact set of times gives
   this uniformly in the time.
+* When `q` is a chart of the maximal `C²` atlas, the derivatives at a point `z` of the target of
+  `q` of the time-`u` maps solve the variational equation at every time `s` at which `φ s` keeps
+  `q.symm z` in the source of `q`: their derivative in `u` at `s` is the derivative of the
+  coordinate field of `-∇f` in `q` at the image of `z` under the time-`s` map, composed with the
+  derivative of that map at `z`. This is the case of the negative gradient flow of
+  `Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas`
+  (`SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation`).
 
 ## Main results
 
@@ -50,6 +58,8 @@ hypotheses, so that any chart with them can be used.
 * `Flow.eventually_comp_comp_symm_mem_range_and_eq_zero`: the same for one time.
 * `SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`: the same
   for the negative gradient flow.
+* `SymplecticGeometry.hasDerivAt_fderiv_comp_negGradientFlow_comp_symm`: the variational equation
+  of the time maps in a chart of the maximal `C²` atlas, at every time.
 -/
 
 public section
@@ -219,6 +229,29 @@ theorem eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero
       ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 :=
   (negGradientFlow g hf).eventually_comp_comp_symm_mem_range_and_eq_zero
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr hPq t
+
+/-- **The variational equation of the time maps of the negative gradient flow in a chart.** Let
+`f` be `C²`, `q` a chart of the maximal `C²` atlas and `z` a point of the target of `q` such that
+the negative gradient flow carries `q.symm z` into the source of `q` at time `s`. Write `Ψ u` for
+the time-`u` map read through `q` and `W` for the coordinate field of `-∇f` in `q`. Then the
+derivative at `z` of `Ψ u`, as a function of `u`, has derivative `DW(Ψ s z) ∘ DΨ_s(z)` at `s`. The
+field `W` is `C¹` near `Ψ s z` by `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`. -/
+theorem hasDerivAt_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) {z : E}
+    (hz : z ∈ q.target) {s : ℝ} (hs : negGradientFlow g hf s (q.symm z) ∈ q.source) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    HasDerivAt (fun u ↦ fderiv ℝ (q ∘ negGradientFlow g hf u ∘ q.symm) z)
+      ((fderiv ℝ (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f))
+          ((q ∘ negGradientFlow g hf s ∘ q.symm) z)).comp
+        (fderiv ℝ (q ∘ negGradientFlow g hf s ∘ q.symm) z)) s := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
+  have hd := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf
+    (IsManifold.maximalAtlas_subset_of_le (by norm_num) hq) s (q.map_target hz) hs
+  rw [q.right_inv hz] at hd
+  exact (negGradientFlow g hf).hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas
+    (isMIntegralCurve_negGradientFlow g hf) hq hz hs ((g.contMDiff_neg_mgradient hf) _)
+    (hd.differentiableAt one_ne_zero)
 
 end SymplecticGeometry
 

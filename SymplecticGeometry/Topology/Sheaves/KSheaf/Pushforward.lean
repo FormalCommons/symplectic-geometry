@@ -27,6 +27,14 @@ components gives Tau Ceti's comparison followed by the counits of the two equiva
 `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app` states this on germs along a compact
 set `K ⊆ Y`.
 
+Both comparisons are compatible with composition and identities:
+`TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_comp` and
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp` write the comparison for
+`f ≫ g` through those for `f` and `g`, and the lemmas `_hom_app_id` say that the comparisons for
+the identity are identities. Tau Ceti's comparison is checked on germs along compact sets
+(`TopCat.Presheaf.kGerm_toKPresheafPushforwardIso_hom_app`); the library's follows by the
+naturality of Tau Ceti's.
+
 ## Main definitions
 
 * `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`: pushing forward along a proper map the
@@ -110,6 +118,96 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app (F : KSheaf C X) (K : Comp
   erw [NatTrans.comp_app, NatTrans.comp_app, KSheaf.pushforward_map_hom_app]
   -- the two sides differ only in writing `K` as `unop (op K)`
   rfl
+
+section Comp
+
+variable {Z : TopCat.{w}} [T2Space Z] [LocallyCompactSpace Z] (g : Y ⟶ Z) (hg : IsProperMap g)
+
+/-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for a composite `f ≫ g` is the
+comparison for `g` at `f_* P` followed by `g_*` of the comparison for `f` at `P`. -/
+@[reassoc]
+theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp (P : Sheaf C X) :
+    (pushforwardSheafEquivKSheafFunctorIso (f ≫ g) (hg.comp hf)).hom.app P =
+      (pushforwardSheafEquivKSheafFunctorIso g hg).hom.app ((pushforward C f).obj P) ≫
+        (KSheaf.pushforward g hg).map ((pushforwardSheafEquivKSheafFunctorIso f hf).hom.app P) := by
+  refine ObjectProperty.hom_ext _ ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom,
+    pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
+  ext ⟨K⟩ : 2
+  -- `erw`: this composition is of the natural transformations underlying morphisms of K-sheaves
+  erw [NatTrans.comp_app, KSheaf.pushforward_map_hom_app]
+  rw [pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
+  -- on germs along `K`, both sides take the germ of a section over `U` to its germ along
+  -- `(f ≫ g)⁻¹(K)` as a section over `(f ≫ g)⁻¹(U)`
+  refine Presheaf.toKPresheaf_hom_ext _ fun U hU ↦ ?_
+  exact (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app (f ≫ g) (hg.comp hf) P.obj K U hU).trans
+    ((Presheaf.kGerm_toKPresheafPushforwardIso_hom_app f hf P.obj _ _ _).symm.trans
+      (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc g hg _ K U hU _).symm)
+
+/-- `sheafEquivKSheafInversePushforwardIso` for a composite `f ≫ g`, at a K-sheaf `F` on `X`, is
+`g_*` of the comparison for `f` at `F` followed by the comparison for `g` at `f_* F`. -/
+@[reassoc]
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp (F : KSheaf C X) :
+    (sheafEquivKSheafInversePushforwardIso (f ≫ g) (hg.comp hf)).hom.app F =
+      (pushforward C g).map ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F) ≫
+        (sheafEquivKSheafInversePushforwardIso g hg).hom.app ((KSheaf.pushforward f hf).obj F) := by
+  -- the image of the right side under the functor of the equivalence on `Z`, computed with the
+  -- naturality of Tau Ceti's comparison for `g`
+  have hR : (sheafEquivKSheaf C Z).functor.map
+      ((pushforward C g).map ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F) ≫
+        (sheafEquivKSheafInversePushforwardIso g hg).hom.app ((KSheaf.pushforward f hf).obj F)) =
+      (pushforwardSheafEquivKSheafFunctorIso g hg).hom.app
+          ((pushforward C f).obj ((sheafEquivKSheaf C X).inverse.obj F)) ≫
+        (KSheaf.pushforward g hg).map ((pushforwardSheafEquivKSheafFunctorIso f hf).hom.app
+          ((sheafEquivKSheaf C X).inverse.obj F)) ≫
+        (KSheaf.pushforward g hg).map ((KSheaf.pushforward f hf).map
+          ((sheafEquivKSheaf C X).counitIso.hom.app F)) ≫
+        (sheafEquivKSheaf C Z).counitIso.inv.app
+          ((KSheaf.pushforward g hg).obj ((KSheaf.pushforward f hf).obj F)) := by
+    rw [Functor.map_comp,
+      sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
+      ← Functor.comp_map]
+    -- `erw`: the naturality square is stated with the objects written through composite functors
+    erw [(pushforwardSheafEquivKSheafFunctorIso g hg).hom.naturality_assoc]
+    rw [Functor.comp_map,
+      sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
+      ← Functor.map_comp_assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_app]
+    -- `erw`: the identity is that of `(𝟭 _).obj (f_* F)`
+    erw [Category.comp_id]
+    rw [Functor.map_comp]
+    exact congrArg (_ ≫ ·) (Category.assoc _ _ _)
+  refine (sheafEquivKSheaf C Z).functor.map_injective (Eq.trans ?_ hR.symm)
+  rw [sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
+    pushforwardSheafEquivKSheafFunctorIso_hom_app_comp f hf g hg]
+  exact Category.assoc _ _ _
+
+end Comp
+
+/-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for the identity of `X` is the
+identity. -/
+@[simp]
+theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_id (P : Sheaf C X) :
+    (pushforwardSheafEquivKSheafFunctorIso (𝟙 X) isProperMap_id).hom.app P = 𝟙 _ := by
+  refine ObjectProperty.hom_ext _ ?_
+  refine (pushforwardSheafEquivKSheafFunctorIso_hom_app_hom (𝟙 X) isProperMap_id P).trans ?_
+  ext ⟨K⟩ : 2
+  refine Presheaf.toKPresheaf_hom_ext _ fun U hU ↦ ?_
+  -- the germ along `K` of a section over `U` is sent to its germ along the preimage of `K` under
+  -- the identity, which is that germ
+  exact (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app (𝟙 X) isProperMap_id P.obj K U hU).trans
+    (Category.comp_id _).symm
+
+/-- `sheafEquivKSheafInversePushforwardIso` for the identity of `X` is the identity. -/
+@[simp]
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_id (F : KSheaf C X) :
+    (sheafEquivKSheafInversePushforwardIso (𝟙 X) isProperMap_id).hom.app F = 𝟙 _ := by
+  refine (sheafEquivKSheaf C X).functor.map_injective
+    (((sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app _ _ F).trans
+      ?_).trans ((sheafEquivKSheaf C X).functor.map_id _).symm)
+  -- the pushforward along the identity of the counit on `X` is that counit
+  exact (congrArg (· ≫ _) (pushforwardSheafEquivKSheafFunctorIso_hom_app_id
+      ((sheafEquivKSheaf C X).inverse.obj F))).trans
+    ((Category.id_comp _).trans ((sheafEquivKSheaf C X).counitIso.hom_inv_id_app F))
 
 end TopCat.Sheaf
 
