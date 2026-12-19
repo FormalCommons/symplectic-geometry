@@ -5,52 +5,58 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.AlgebraicTopology.SimplexCategory.Defs
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.LinearAlgebra.Finsupp.Pi
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
 import TauCeti.LinearAlgebra.Fin.PartialSums
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Ordered coordinates on the simplex
 
-The thickened moduli spaces of Floer trajectories are indexed by families of Floer data over
-simplices. This file gives the coordinates on the `n`-simplex in which those families are written:
-`Floer.simplexCoords n` is the set of `x : Fin n → ℝ` with `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`, and
-its vertex `Floer.simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates
-equal to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point
-with all coordinates `1`.
+This file describes the vertices of the `n`-simplex in ordered coordinates and the action of
+`SimplexCategory` on it by affine maps. In these coordinates the simplex is Tau Ceti's order
+polytope `TauCeti.orderPolytope (Fin n)`, the set of `x : Fin n → ℝ` with
+`0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`; it is convex and compact with nonempty interior
+(`TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope` and
+`TauCeti.interior_orderPolytope_nonempty`, in `SymplecticGeometry.Analysis.Convex.OrderPolytope`).
+Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates equal
+to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
+all coordinates `1`.
 
 A morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory` gives the affine map
-`Floer.simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
-It is defined on the whole space, so that it is smooth, and it maps `simplexCoords m` into
-`simplexCoords n` (`Floer.mapsTo_simplexCoordsMap`). These maps are functorial
-(`Floer.simplexCoordsMap_id`, `Floer.simplexCoordsMap_comp`).
+`simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
+It is defined on the whole space, so that it is smooth, and it maps `orderPolytope (Fin m)` into
+`orderPolytope (Fin n)` (`mapsTo_simplexCoordsMap`). These maps are functorial
+(`simplexCoordsMap_id`, `simplexCoordsMap_comp`).
 
-The map is built through barycentric coordinates: `Floer.simplexCoordsToBary n` sends a point to
+The map is built through barycentric coordinates: `simplexCoordsToBary n` sends a point to
 its barycentric coordinates on `Fin (n + 1) → ℝ`, with respect to the vertices above, and
-`Floer.baryToSimplexCoords n` goes back. In between acts Mathlib's `FunOnFinite.linearMap ℝ ℝ f`,
-which sums weights over the fibres of `f`. The barycentric coordinates are Tau Ceti's gaps
+`baryToSimplexCoords n` goes back. In between acts Mathlib's `FunOnFinite.linearMap ℝ ℝ f`,
+which sums weights over the fibres of `f`. This construction follows Tau Ceti's
+`TauCeti.simplexMapAmbient`, which does the same in corner coordinates on
+`EuclideanSpace ℝ (Fin n)`, where `TauCeti.fullSimplex` has vertex `0` at the origin and the other
+vertices at the basis vectors. The barycentric coordinates are Tau Ceti's gaps
 `TauCeti.tupleSpacings 0 1 x`, read in the reverse order, so their sum is one by
 `TauCeti.sum_tupleSpacings`; the two passages are inverse to each other on the hyperplane of sum
-one (`Floer.simplexCoordsToBary_baryToSimplexCoords`,
-`Floer.baryToSimplexCoords_simplexCoordsToBary`), by `TauCeti.sum_Iic_tupleSpacings` and the
-injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `simplexCoords n` and the
-nonnegative weights of sum one (`Floer.simplexCoordsToBary_nonneg`,
-`Floer.sum_simplexCoordsToBary`, `Floer.baryToSimplexCoords_mem_simplexCoords`).
+one (`simplexCoordsToBary_baryToSimplexCoords`,
+`baryToSimplexCoords_simplexCoordsToBary`), by `TauCeti.sum_Iic_tupleSpacings` and the
+injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `orderPolytope (Fin n)` and the
+nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
+`sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`).
+
+The ordered coordinates are those in which families of data over simplices are written in Floer
+theory, for instance the families of Floer data that index the thickened moduli spaces of Floer
+trajectories.
 
 ## Main definitions
 
-* `Floer.simplexCoords n`, `Floer.simplexVertex n i`;
-* `Floer.simplexCoordsToBary n`, `Floer.baryToSimplexCoords n`;
-* `Floer.simplexCoordsMap f`.
+* `simplexVertex n i`;
+* `simplexCoordsToBary n`, `baryToSimplexCoords n`;
+* `simplexCoordsMap f`.
 
 ## References
 
@@ -64,21 +70,10 @@ open CategoryTheory Finset Set TauCeti
 
 namespace SymplecticGeometry
 
-namespace Floer
+/-! ### The vertices of the simplex -/
 
-/-! ### The simplex and its vertices -/
-
-/-- The `n`-simplex in ordered coordinates: the points `x : Fin n → ℝ` with
-`0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`. For `n = 0` it is the single point of `Fin 0 → ℝ`. -/
-def simplexCoords (n : ℕ) : Set (Fin n → ℝ) :=
-  {x | Monotone x ∧ (∀ i, 0 ≤ x i) ∧ ∀ i, x i ≤ 1}
-
-theorem mem_simplexCoords {n : ℕ} {x : Fin n → ℝ} :
-    x ∈ simplexCoords n ↔ Monotone x ∧ (∀ i, 0 ≤ x i) ∧ ∀ i, x i ≤ 1 :=
-  Iff.rfl
-
-/-- The vertex `i` of `simplexCoords n`: its coordinate `k` is `1` if `n ≤ i + k` and `0`
-otherwise, so its first `n - i` coordinates are `0` and the others are `1`. -/
+/-- The vertex `i` of the simplex `orderPolytope (Fin n)`: its coordinate `k` is `1` if
+`n ≤ i + k` and `0` otherwise, so its first `n - i` coordinates are `0` and the others are `1`. -/
 def simplexVertex (n : ℕ) (i : Fin (n + 1)) : Fin n → ℝ :=
   fun k ↦ if n ≤ (i : ℕ) + k then 1 else 0
 
@@ -87,12 +82,14 @@ theorem simplexVertex_apply (n : ℕ) (i : Fin (n + 1)) (k : Fin n) :
   (rfl)
 
 @[simp]
-theorem simplexVertex_mem (n : ℕ) (i : Fin (n + 1)) : simplexVertex n i ∈ simplexCoords n := by
-  refine ⟨fun k l hkl ↦ ?_, fun k ↦ ?_, fun k ↦ ?_⟩ <;> simp only [simplexVertex_apply]
+theorem simplexVertex_mem (n : ℕ) (i : Fin (n + 1)) :
+    simplexVertex n i ∈ orderPolytope (Fin n) := by
+  refine mem_orderPolytope.2 ⟨fun k ↦ ⟨?_, ?_⟩, fun k l hkl ↦ ?_⟩ <;>
+    simp only [simplexVertex_apply]
+  · split_ifs <;> norm_num
+  · split_ifs <;> norm_num
   · have : (k : ℕ) ≤ l := hkl
     split_ifs <;> first | omega | norm_num
-  · split_ifs <;> norm_num
-  · split_ifs <;> norm_num
 
 theorem simplexVertex_injective (n : ℕ) : Function.Injective (simplexVertex n) := by
   intro i j h
@@ -104,59 +101,6 @@ theorem simplexVertex_injective (n : ℕ) : Function.Injective (simplexVertex n)
   have := congrFun h ⟨n - j, hk⟩
   simp only [simplexVertex_apply] at this
   split_ifs at this <;> first | omega | norm_num at this
-
-theorem convex_simplexCoords (n : ℕ) : Convex ℝ (simplexCoords n) := by
-  intro x hx y hy a b ha hb hab
-  refine ⟨fun i j hij ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩ <;> simp only [Pi.add_apply, Pi.smul_apply,
-    smul_eq_mul]
-  · exact add_le_add (mul_le_mul_of_nonneg_left (hx.1 hij) ha)
-      (mul_le_mul_of_nonneg_left (hy.1 hij) hb)
-  · exact add_nonneg (mul_nonneg ha (hx.2.1 i)) (mul_nonneg hb (hy.2.1 i))
-  · calc a * x i + b * y i ≤ a * 1 + b * 1 :=
-          add_le_add (mul_le_mul_of_nonneg_left (hx.2.2 i) ha)
-            (mul_le_mul_of_nonneg_left (hy.2.2 i) hb)
-      _ = 1 := by rw [mul_one, mul_one, hab]
-
-theorem isClosed_simplexCoords (n : ℕ) : IsClosed (simplexCoords n) := by
-  have : simplexCoords n =
-      {x | Monotone x} ∩ ((⋂ i, {x : Fin n → ℝ | 0 ≤ x i}) ∩ ⋂ i, {x | x i ≤ 1}) := by
-    ext x
-    simp [mem_simplexCoords]
-  rw [this]
-  exact isClosed_monotone.inter ((isClosed_iInter fun i ↦ isClosed_le continuous_const
-    (continuous_apply i)).inter (isClosed_iInter fun i ↦ isClosed_le (continuous_apply i)
-    continuous_const))
-
-theorem simplexCoords_subset_pi_Icc (n : ℕ) :
-    simplexCoords n ⊆ Set.pi univ fun _ ↦ Icc (0 : ℝ) 1 :=
-  fun _ hx i _ ↦ ⟨hx.2.1 i, hx.2.2 i⟩
-
-theorem isCompact_simplexCoords (n : ℕ) : IsCompact (simplexCoords n) :=
-  (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset (isClosed_simplexCoords n)
-    (simplexCoords_subset_pi_Icc n)
-
-theorem interior_simplexCoords_nonempty (n : ℕ) : (interior (simplexCoords n)).Nonempty := by
-  let O : Set (Fin n → ℝ) := (⋂ i, ⋂ j, ⋂ (_ : i < j), {x | x i < x j}) ∩
-    ((⋂ i, {x | 0 < x i}) ∩ ⋂ i, {x | x i < 1})
-  have hO : IsOpen O :=
-    (isOpen_iInter_of_finite fun i ↦ isOpen_iInter_of_finite fun j ↦
-      isOpen_iInter_of_finite fun _ ↦ isOpen_lt (continuous_apply i) (continuous_apply j)).inter
-    ((isOpen_iInter_of_finite fun i ↦ isOpen_lt continuous_const (continuous_apply i)).inter
-      (isOpen_iInter_of_finite fun i ↦ isOpen_lt (continuous_apply i) continuous_const))
-  have hsub : O ⊆ simplexCoords n := by
-    intro x hx
-    simp only [O, mem_inter_iff, mem_iInter, mem_ofPred_eq] at hx
-    exact ⟨fun i j hij ↦ (eq_or_lt_of_le hij).elim (fun h ↦ h ▸ le_rfl) fun h ↦ (hx.1 i j h).le,
-      fun i ↦ (hx.2.1 i).le, fun i ↦ (hx.2.2 i).le⟩
-  refine ⟨fun k ↦ ((k : ℕ) + 1 : ℝ) / (n + 1), interior_maximal hsub hO ?_⟩
-  have hn : (0 : ℝ) < n + 1 := by positivity
-  simp only [O, mem_inter_iff, mem_iInter, mem_ofPred_eq]
-  refine ⟨fun i j hij ↦ ?_, fun i ↦ by positivity, fun i ↦ ?_⟩
-  · have : (i : ℝ) < j := by exact_mod_cast hij
-    exact div_lt_div_of_pos_right (by linarith) hn
-  · rw [div_lt_one hn]
-    have : (i : ℝ) + 1 ≤ n := by exact_mod_cast i.isLt
-    linarith
 
 /-! ### Barycentric coordinates -/
 
@@ -257,25 +201,28 @@ theorem simplexCoordsToBary_simplexVertex (n : ℕ) (i : Fin (n + 1)) :
     simplexCoordsToBary n (simplexVertex n i) = Pi.single i 1 := by
   rw [← baryToSimplexCoords_single, simplexCoordsToBary_baryToSimplexCoords (by simp)]
 
-/-- The barycentric coordinates of a point of `simplexCoords n` are nonnegative; their sum is `1`
-by `sum_simplexCoordsToBary`. -/
-theorem simplexCoordsToBary_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ simplexCoords n)
-    (i : Fin (n + 1)) : 0 ≤ simplexCoordsToBary n x i :=
-  tupleSpacings_nonneg hx.1 hx.2.1 hx.2.2 zero_le_one i.rev
+/-- The barycentric coordinates of a point of the simplex `orderPolytope (Fin n)` are
+nonnegative; their sum is `1` by `sum_simplexCoordsToBary`. -/
+theorem simplexCoordsToBary_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i : Fin (n + 1)) : 0 ≤ simplexCoordsToBary n x i := by
+  rw [mem_orderPolytope] at hx
+  exact tupleSpacings_nonneg hx.2 (fun k ↦ (hx.1 k).1) (fun k ↦ (hx.1 k).2) zero_le_one i.rev
 
-/-- Nonnegative barycentric coordinates of sum one give a point of `simplexCoords n`. -/
-theorem baryToSimplexCoords_mem_simplexCoords {n : ℕ} {y : Fin (n + 1) → ℝ}
-    (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i = 1) : baryToSimplexCoords n y ∈ simplexCoords n := by
-  refine ⟨fun k l hkl ↦ ?_, fun k ↦ ?_, fun k ↦ ?_⟩
+/-- Nonnegative barycentric coordinates of sum one give a point of the simplex
+`orderPolytope (Fin n)`. -/
+theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ}
+    (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i = 1) :
+    baryToSimplexCoords n y ∈ orderPolytope (Fin n) := by
+  refine mem_orderPolytope.2 ⟨fun k ↦ ⟨?_, ?_⟩, fun k l hkl ↦ ?_⟩
+  · rw [baryToSimplexCoords_apply]
+    exact sum_nonneg fun i _ ↦ hy₀ i
+  · rw [baryToSimplexCoords_apply, ← hy₁]
+    exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun i _ _ ↦ hy₀ i
   · have : (k : ℕ) ≤ l := hkl
     simp only [baryToSimplexCoords_apply]
     exact sum_le_sum_of_subset_of_nonneg
       (monotone_filter_right _ fun i _ h ↦ by omega)
       fun i _ _ ↦ hy₀ i
-  · rw [baryToSimplexCoords_apply]
-    exact sum_nonneg fun i _ ↦ hy₀ i
-  · rw [baryToSimplexCoords_apply, ← hy₁]
-    exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun i _ _ ↦ hy₀ i
 
 /-! ### The affine maps of morphisms of `SimplexCategory` -/
 
@@ -299,9 +246,9 @@ theorem simplexCoordsMap_vertex {m n : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     baryToSimplexCoords_single]
 
 theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
-    MapsTo (simplexCoordsMap f) (simplexCoords m) (simplexCoords n) := fun x hx ↦ by
+    MapsTo (simplexCoordsMap f) (orderPolytope (Fin m)) (orderPolytope (Fin n)) := fun x hx ↦ by
   rw [simplexCoordsMap_apply]
-  exact baryToSimplexCoords_mem_simplexCoords (fun i ↦ by
+  exact baryToSimplexCoords_mem_orderPolytope (fun i ↦ by
     classical
     rw [FunOnFinite.linearMap_apply_apply]
     exact sum_nonneg fun j _ ↦ simplexCoordsToBary_nonneg hx j)
@@ -325,8 +272,6 @@ theorem simplexCoordsMap_comp {m n p : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     simplexCoordsToBary_baryToSimplexCoords hsum, simplexCoordsMap_apply,
     SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, FunOnFinite.linearMap_comp,
     LinearMap.comp_apply]
-
-end Floer
 
 end SymplecticGeometry
 
