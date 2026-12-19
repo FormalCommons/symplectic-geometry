@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Dynamics.Flow.ConnectingOrbit
-import SymplecticGeometry.Dynamics.Flow.LevelCrossing
-import TauCeti.Geometry.Manifold.Morse.Trajectory
+import SymplecticGeometry.Dynamics.Flow.Lyapunov
+import TauCeti.Dynamics.Flow.LevelCrossing
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -70,19 +70,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ} {a b z : M} {c : ℝ}
-
-/-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
-point.** -/
-theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
-    (hx : ∃ t, negGradientFlow g hf t x ≠ x) :
-    StrictAnti fun t ↦ f (negGradientFlow g hf t x) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- A critical point is a rest point, so `x` is not one.
-  have hx₀ : negGradientFlow g hf 0 x ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ by
-    obtain ⟨s, hs⟩ := hx
-    rw [Flow.map_zero_apply] at hc
-    exact hs (negGradientFlow_eq_self g hf hc s)
-  exact (isMIntegralCurve_negGradientFlow g hf x).strictAnti_comp_neg_mgradient hf hx₀
 
 /-- **`f` strictly decreases along a trajectory between two distinct points.** For a point `z`
 whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, the function
