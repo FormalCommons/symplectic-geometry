@@ -24,6 +24,15 @@ Tau Ceti keeps these steps `private`; the library has them, made public, in
 Tau Ceti's theorem is about one disc, and says nothing of the intermediate iterates. This file
 strengthens it in both directions.
 
+## Main definitions
+
+* `SymplecticGeometry.BoxEstimates F r k ε B`: `F` keeps both axes of the box of radius `r` and
+  satisfies the Lipschitz estimates of the λ-lemma there, with constants `k`, `ε` and linear part
+  `B` in the unstable direction.
+* `SymplecticGeometry.SlabBoxEstimates F r k ε B`: the same, together with the slab estimate near
+  the unstable axis that the λ-lemma needs for the Lipschitz constants of the iterated graph
+  transform to tend to zero.
+
 ## Main results
 
 * `SymplecticGeometry.norm_fst_apply_le_mul_norm_fst` and
@@ -64,6 +73,38 @@ namespace SymplecticGeometry
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {B : Eᵤ ≃L[ℝ] Eᵤ} {r : ℝ} {k ε : ℝ≥0}
 
+/-- The box estimates of the λ-lemma for a map `F` of `Eₛ × Eᵤ` on the box `‖x‖ ≤ r`, `‖y‖ ≤ r`:
+`F` keeps the unstable axis `x = 0` and the stable axis `y = 0` of the box, its stable component
+is `k`-Lipschitz in `x` up to an `ε`-Lipschitz error in `y`, and its unstable component is the
+linear map `B` in `y` up to an `ε`-Lipschitz error. With the slab estimate of
+`SymplecticGeometry.SlabBoxEstimates` and conditions on the constants, these are the hypotheses of
+Tau Ceti's λ-lemma `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`. -/
+structure BoxEstimates (F : Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) (k ε : ℝ≥0) (B : Eᵤ ≃L[ℝ] Eᵤ) : Prop where
+  /-- `F` keeps the unstable axis `x = 0` of the box. -/
+  fst_apply_zero_left : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0
+  /-- `F` keeps the stable axis `y = 0` of the box. -/
+  snd_apply_zero_right : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0
+  /-- The stable component is `k`-Lipschitz in `x` up to an `ε`-Lipschitz error in `y`. -/
+  norm_fst_sub_le : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖
+  /-- The unstable component is `B` in `y` up to an `ε`-Lipschitz error. -/
+  norm_snd_sub_sub_le : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖)
+
+/-- The box estimates of `SymplecticGeometry.BoxEstimates` together with the slab estimate: for
+every `η > 0` there is `δ > 0` such that, on the points of the box in the slab `‖x‖ ≤ δ` around
+the unstable axis, the stable component of `F` is `k`-Lipschitz in `x` up to an `η`-Lipschitz
+error in `y`. -/
+structure SlabBoxEstimates (F : Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) (k ε : ℝ≥0) (B : Eᵤ ≃L[ℝ] Eᵤ) : Prop
+    extends BoxEstimates F r k ε B where
+  /-- Near the unstable axis, the error in `y` of the stable component is arbitrarily small. -/
+  exists_norm_fst_sub_le : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0,
+    ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
+        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖
+
 omit [NormedSpace ℝ Eᵤ] in
 /-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
 is `k`-Lipschitz in the stable coordinate, up to an error in the unstable one, multiplies the norm
@@ -101,14 +142,7 @@ theorem mul_norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ]
 `F^[j]`, `j ≤ n`, all lie in the box `closedBall 0 r ×ˢ closedBall 0 r`. The Lipschitz and
 sup-norm bounds of the `n`-th map are those of `TauCeti.graphIter_spec`. -/
 theorem exists_forall_iterate_mem_graphIter [CompleteSpace Eᵤ]
-    (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
-    (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
-    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
-    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    (hF : BoxEstimates F r k ε B)
     {m S : ℝ≥0} (hk : k ≤ 1) (hm : 1 ≤ m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
     {g₀ : Eᵤ → Eₛ} {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (hρ₀r : ρ₀ ≤ r)
@@ -118,7 +152,8 @@ theorem exists_forall_iterate_mem_graphIter [CompleteSpace Eᵤ]
       (∀ j ≤ n, F^[j] (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
         F^[n] (g₀ w, w) = (graphIter F m ρ₀ r g₀ n z, z) := by
   have hr : 0 ≤ r := hρ₀.trans hρ₀r
-  have hspec := graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀ hρ₀r hg₀ hg₀r
+  have hspec := graphIter_spec hF.fst_apply_zero_left hF.snd_apply_zero_right hF.norm_fst_sub_le
+    hF.norm_snd_sub_sub_le hk hm hmS hS hρ₀ hρ₀r hg₀ hg₀r
   have hbox : ∀ n, ∀ z ∈ closedBall (0 : Eᵤ) (min ((m : ℝ) ^ n * ρ₀) r),
       (graphIter F m ρ₀ r g₀ n z, z) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     fun n z hz ↦ ⟨mem_closedBall_zero_iff.2 (((hspec n).2.2 z hz).trans
@@ -135,8 +170,9 @@ theorem exists_forall_iterate_mem_graphIter [CompleteSpace Eᵤ]
     intro z hz
     have hkn : (k : ℝ) ^ n * r ≤ r :=
       mul_le_of_le_one_left hr (pow_le_one₀ k.coe_nonneg (by exact_mod_cast hk))
-    obtain ⟨y, hy, hFy⟩ := (graphIter_succ (L := S) hF₁₀ hF₂₀ hr
-      (fun p hp q hq _ _ ↦ hF₁ p hp q hq) hF₂ hm hmS hρ₀ hρ₀r hkn hkn (hspec n).2.1 (hspec n).2.1
+    obtain ⟨y, hy, hFy⟩ := (graphIter_succ (L := S) hF.fst_apply_zero_left
+      hF.snd_apply_zero_right hr (fun p hp q hq _ _ ↦ hF.norm_fst_sub_le p hp q hq)
+      hF.norm_snd_sub_sub_le hm hmS hρ₀ hρ₀r hkn hkn (hspec n).2.1 (hspec n).2.1
       (hspec n).2.2).1 z hz
     obtain ⟨w, hw, hwbox, hwy⟩ := ih y hy
     have hn : F^[n + 1] (g₀ w, w) = (graphIter F m ρ₀ r g₀ (n + 1) z, z) := by
@@ -160,17 +196,7 @@ ball of radius `r`, where it is `τ`-Lipschitz with sup norm at most `τ`, and e
 This is Tau Ceti's `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`
 with `N` chosen independently of `g₀` and with the orbits kept in the box. -/
 theorem exists_forall_graphIter_lipschitzOnWith [CompleteSpace Eᵤ]
-    (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
-    (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
-    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
-    (hF₁' : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
-        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖)
-    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+    (hF : SlabBoxEstimates F r k ε B)
     {m S : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
@@ -193,7 +219,7 @@ theorem exists_forall_graphIter_lipschitzOnWith [CompleteSpace Eᵤ]
   have hkm : k < m := hk.trans hm
   set η : ℝ≥0 := (m - k) * (τ / 2) with hη_def
   have hη : 0 < η := mul_pos (tsub_pos_of_lt hkm) (half_pos hτ)
-  obtain ⟨δ, hδ, hδη⟩ := hF₁' η hη
+  obtain ⟨δ, hδ, hδη⟩ := hF.exists_norm_fst_sub_le η hη
   obtain ⟨N, hN⟩ := (hsup.eventually (ge_mem_nhds hδ)).exists
   have hgeom : Tendsto (fun j : ℕ ↦ S * (k / m) ^ j) atTop (𝓝 0) := by
     simpa using (NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
@@ -202,11 +228,12 @@ theorem exists_forall_graphIter_lipschitzOnWith [CompleteSpace Eᵤ]
   refine ⟨max (max N₁ N₂) (N + J), fun g₀ hg₀ hg₀r n hn ↦ ?_⟩
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show N ≤ n by omega)
   have hfill : min ((m : ℝ) ^ (N + j) * ρ₀) r = r := min_eq_right (hN₁ _ (by omega))
-  have horb := exists_forall_iterate_mem_graphIter hF₁₀ hF₂₀ hF₁ hF₂ hk.le hm.le hmS hS hρ₀.le
+  have horb := exists_forall_iterate_mem_graphIter hF.toBoxEstimates hk.le hm.le hmS hS hρ₀.le
     hρ₀r hg₀ hg₀r (N + j)
-  have hspec := graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk.le hm.le hmS hS hρ₀.le hρ₀r hg₀ hg₀r (N + j)
-  have hlip := graphIter_lipschitzOnWith hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀.le hρ₀r hg₀
-    hg₀r hδ.le hδη hN j
+  have hspec := graphIter_spec hF.fst_apply_zero_left hF.snd_apply_zero_right hF.norm_fst_sub_le
+    hF.norm_snd_sub_sub_le hk.le hm.le hmS hS hρ₀.le hρ₀r hg₀ hg₀r (N + j)
+  have hlip := graphIter_lipschitzOnWith hF.fst_apply_zero_left hF.snd_apply_zero_right
+    hF.norm_fst_sub_le hF.norm_snd_sub_sub_le hk hm hmS hS hρ₀.le hρ₀r hg₀ hg₀r hδ.le hδη hN j
   rw [hfill] at horb hspec hlip
   rw [hη_def, mul_div_cancel_left₀ _ (tsub_pos_of_lt hkm).ne'] at hlip
   refine ⟨horb, hlip.weaken ?_, fun z hz ↦ (hspec.2.2 z hz).trans (hN₂ _ (by omega))⟩
