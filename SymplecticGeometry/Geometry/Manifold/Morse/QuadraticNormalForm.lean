@@ -31,6 +31,11 @@ index of `f` at `p`. Then `f` can be changed inside any neighbourhood of `p` int
 equal to `y ↦ f p + Q (e y - e p)` near `p`, without new critical points. The point `p` stays a
 nondegenerate critical point, with the same Morse index.
 
+Repeating this at finitely many critical points of a Morse function in turn, each change made away
+from the other critical points, gives a Morse function with the same critical points that is a
+prescribed quadratic form in a prescribed chart near each of them; on a compact manifold, near all
+of them.
+
 A function equal near `p` to `y ↦ a + Q (e y - e p)` has, in `e`, the second derivative
 `fderiv ℝ Q` at `e p`. If `Q` is nondegenerate, `p` is a nondegenerate critical point of it of
 Morse index `sigNeg Q`
@@ -43,6 +48,10 @@ Morse index `sigNeg Q`
   change of function.
 * `exists_isCompact_eventuallyEq_quadraticForm_and_manifoldMorseIndex_eq`, in the same namespace:
   the same, with `p` a nondegenerate critical point of the new function of the same Morse index.
+* `TauCeti.IsMorse.exists_isMorse_eventuallyEq_quadraticForm`: a Morse function made a prescribed
+  quadratic form near each point of a finite set of its critical points.
+* `TauCeti.IsMorse.exists_isMorse_forall_eventuallyEq_quadraticForm`: on a compact manifold, near
+  every critical point.
 
 ## Implementation notes
 
@@ -257,6 +266,115 @@ theorem exists_isCompact_eventuallyEq_quadraticForm_and_manifoldMorseIndex_eq {f
     (manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm he₂ hpe hgQ).trans hQp⟩
 
 end IsManifoldNondegenerateCriticalPoint
+
+namespace IsMorse
+
+variable [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] {f : M → ℝ}
+
+/-- One step of `exists_isMorse_eventuallyEq_quadraticForm`: a Morse function `g` is changed near
+one of its critical points `p` into `y ↦ g p + Q (e y - e p)`, into a Morse function with the same
+critical points, equal to `g` at `p` and near every other critical point. -/
+private theorem exists_isMorse_eventuallyEq_quadraticForm_of_mem [SigmaCompactSpace M]
+    {g : M → ℝ} (hg : IsMorse 𝓘(ℝ, E) g) {p : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) g)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hpe : p ∈ e.source) {Q : QuadraticForm ℝ E} (hQ : (QuadraticMap.associated Q).Nondegenerate)
+    (hQp : sigNeg Q = manifoldMorseIndex 𝓘(ℝ, E) g p) :
+    ∃ g' : M → ℝ, IsMorse 𝓘(ℝ, E) g' ∧ criticalPoints 𝓘(ℝ, E) g' = criticalPoints 𝓘(ℝ, E) g ∧
+      g' p = g p ∧ (∀ x ∈ criticalPoints 𝓘(ℝ, E) g, x ≠ p → g' =ᶠ[𝓝 x] g) ∧
+      g' =ᶠ[𝓝 p] (fun y ↦ g p + Q (e y - e p)) := by
+  have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
+  have hpnd := hg.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hp
+  -- Make the change away from the other critical points of `g`.
+  have hU : {y | y = p ∨ y ∉ criticalPoints 𝓘(ℝ, E) g} ∈ 𝓝 p := by
+    filter_upwards [eventually_nhdsWithin_iff.1 hpnd.eventually_notMem_criticalPoints] with y hy
+    by_cases hyp : y = p
+    exacts [Or.inl hyp, Or.inr (hy hyp)]
+  obtain ⟨K, hK, hKU, -, g', hg', hg'K, hg'Q, hg'c⟩ :=
+    hpnd.exists_isCompact_eventuallyEq_quadraticForm hg.contMDiff he hpe hQ hQp hU
+  have hout (x : M) (hx : x ∉ K) : g' =ᶠ[𝓝 x] g :=
+    eventually_of_mem (hK.isClosed.isOpen_compl.mem_nhds hx) hg'K
+  have hpg' : p ∈ criticalPoints 𝓘(ℝ, E) g' := mem_criticalPoints_of_eventuallyEq_quadraticForm
+    (IsManifold.maximalAtlas_subset_of_le (by simp) he) hpe hg'Q
+  -- In `K`, the only critical point of `g` is `p`.
+  have hKc (x : M) (hxK : x ∈ K) (hx : x ∈ criticalPoints 𝓘(ℝ, E) g) : x = p :=
+    (hKU hxK).1.resolve_right (not_not.2 hx)
+  have hcrit : criticalPoints 𝓘(ℝ, E) g' = criticalPoints 𝓘(ℝ, E) g := by
+    ext x
+    by_cases hxK : x ∈ K
+    · exact ⟨fun hx ↦ hg'c x hxK hx ▸ hp, fun hx ↦ hKc x hxK hx ▸ hpg'⟩
+    · exact (hout x hxK).mem_criticalPoints_iff
+  refine ⟨g', isMorseOn_univ.1 (isMorseOn_iff_criticalPoints.2 ⟨hg'.contMDiffOn, fun x _ hx ↦ ?_⟩),
+    hcrit, by simpa using hg'Q.self_of_nhds, fun x hx hxp ↦ hout x fun hxK ↦ hxp (hKc x hxK hx),
+    hg'Q⟩
+  by_cases hxK : x ∈ K
+  · rw [hg'c x hxK hx]
+    exact isManifoldNondegenerateCriticalPoint_of_eventuallyEq_quadraticForm he₂ hpe hQ hg'Q
+  · exact (hg.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+      ((hout x hxK).mem_criticalPoints_iff.1 hx)).congr_of_eventuallyEq (hout x hxK).symm
+
+/-- **Making a Morse function a prescribed quadratic form near finitely many critical points.** On
+a σ-compact Hausdorff manifold modelled on a finite-dimensional `E`, let `f` be a Morse function
+and `S` a finite set of critical points of `f`. For each `x ∈ S`, let `e x` be a chart of the
+maximal atlas at `x`, and `Q x` a quadratic form on `E` with nondegenerate associated bilinear form
+and with negative index the Morse index of `f` at `x`. Then there is a Morse function `g` with the
+same critical points as `f` and the same values at them, equal to `f` near every critical point
+outside `S`, and to `y ↦ f x + Q x (e x y - e x x)` near every `x ∈ S`. -/
+theorem exists_isMorse_eventuallyEq_quadraticForm [SigmaCompactSpace M] (hf : IsMorse 𝓘(ℝ, E) f)
+    (S : Finset M) (hS : ∀ x ∈ S, x ∈ criticalPoints 𝓘(ℝ, E) f)
+    (e : M → OpenPartialHomeomorph M E) (he : ∀ x ∈ S, e x ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hxe : ∀ x ∈ S, x ∈ (e x).source) (Q : M → QuadraticForm ℝ E)
+    (hQ : ∀ x ∈ S, (QuadraticMap.associated (Q x)).Nondegenerate)
+    (hQf : ∀ x ∈ S, sigNeg (Q x) = manifoldMorseIndex 𝓘(ℝ, E) f x) :
+    ∃ g : M → ℝ, IsMorse 𝓘(ℝ, E) g ∧ criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f ∧
+      (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g x = f x) ∧
+      (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, x ∉ S → g =ᶠ[𝓝 x] f) ∧
+      ∀ x ∈ S, g =ᶠ[𝓝 x] (fun y ↦ f x + Q x (e x y - e x x)) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => exact ⟨f, hf, rfl, fun _ _ ↦ rfl, fun _ _ _ ↦ EventuallyEq.rfl, by simp⟩
+  | insert p S hpS ih =>
+    simp only [Finset.mem_insert, forall_eq_or_imp] at hS he hxe hQ hQf
+    obtain ⟨g, hg, hgc, hgv, hgf, hgQ⟩ := ih hS.2 he.2 hxe.2 hQ.2 hQf.2
+    have hgp := hgf p hS.1 hpS
+    obtain ⟨g', hg', hg'c, hg'p, hg'g, hg'Q⟩ :=
+      exists_isMorse_eventuallyEq_quadraticForm_of_mem hg (hgc ▸ hS.1) he.1 hxe.1 hQ.1
+        (hQf.1.trans (manifoldMorseIndex_congr_of_eventuallyEq hgp.symm))
+    have hgp' : g p = f p := hgp.self_of_nhds
+    have hne (x : M) (hx : x ∈ S) : x ≠ p := fun h ↦ hpS (h ▸ hx)
+    refine ⟨g', hg', hg'c.trans hgc, fun x hx ↦ ?_, fun x hx hxS ↦ ?_, ?_⟩
+    · by_cases hxp : x = p
+      · rw [hxp, hg'p, hgp']
+      · rw [(hg'g x (hgc ▸ hx) hxp).self_of_nhds, hgv x hx]
+    · simp only [Finset.mem_insert, not_or] at hxS
+      exact (hg'g x (hgc ▸ hx) hxS.1).trans (hgf x hx hxS.2)
+    · simp only [Finset.mem_insert, forall_eq_or_imp]
+      refine ⟨hgp' ▸ hg'Q, fun x hx ↦ ?_⟩
+      exact (hg'g x (hgc ▸ hS.2 x hx) (hne x hx)).trans (hgQ x hx)
+
+/-- **Making a Morse function on a compact manifold a prescribed quadratic form near every critical
+point.** On a compact Hausdorff manifold modelled on a finite-dimensional `E`, let `f` be a Morse
+function. For each critical point `x`, let `e x` be a chart of the maximal atlas at `x`, and `Q x`
+a quadratic form on `E` with nondegenerate associated bilinear form and with negative index the
+Morse index of `f` at `x`. Then there is a Morse function `g` with the same critical points as `f`
+and the same values at them, equal to `y ↦ f x + Q x (e x y - e x x)` near every critical point
+`x`. -/
+theorem exists_isMorse_forall_eventuallyEq_quadraticForm [CompactSpace M]
+    (hf : IsMorse 𝓘(ℝ, E) f) (e : M → OpenPartialHomeomorph M E)
+    (he : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, e x ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M)
+    (hxe : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, x ∈ (e x).source) (Q : M → QuadraticForm ℝ E)
+    (hQ : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, (QuadraticMap.associated (Q x)).Nondegenerate)
+    (hQf : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, sigNeg (Q x) = manifoldMorseIndex 𝓘(ℝ, E) f x) :
+    ∃ g : M → ℝ, IsMorse 𝓘(ℝ, E) g ∧ criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f ∧
+      (∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g x = f x) ∧
+      ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, g =ᶠ[𝓝 x] (fun y ↦ f x + Q x (e x y - e x x)) := by
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
+    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  obtain ⟨g, hg, hgc, hgv, -, hgQ⟩ := hf.exists_isMorse_eventuallyEq_quadraticForm hfin.toFinset
+    (by simp) e (by simpa using he) (by simpa using hxe) Q (by simpa using hQ)
+    (by simpa using hQf)
+  exact ⟨g, hg, hgc, hgv, by simpa using hgQ⟩
+
+end IsMorse
 
 end TauCeti
 
