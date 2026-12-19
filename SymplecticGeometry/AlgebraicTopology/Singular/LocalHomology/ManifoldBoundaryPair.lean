@@ -82,8 +82,6 @@ in degree `1`.
 * `TauCeti.IsManifoldBoundaryPair.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`:
   when the whole space `X` is a manifold with boundary `B`, the relative chains of
   `(X, X ∖ {x})` are acyclic at a point `x ∈ B`.
-* `TauCeti.TopTriple.ofSubsetInnerPairInclusion`: the inclusion of a pair `(A, S)` of subsets
-  into the inner pair `(U, U')` of the triple `(X, U, U')`.
 * `TauCeti.IsManifoldBoundaryPair.exists_collarSuspension`: the collar suspension at a boundary
   point, through a segment of a local collar.
 
@@ -205,27 +203,6 @@ end IsManifoldBoundaryPair
 
 /-! ### The collar suspension at a boundary point -/
 
-namespace TopTriple
-
-variable {X : Type w} [TopologicalSpace X] {U U' A : Set X}
-
-/-- For subsets `U' ⊆ U` and `A ⊆ U` of `X`, and a subset `S` of `A` lying in `U'`, the inclusion
-of the pair `(A, S)` into the inner pair `(U, U')` of the triple `(X, U, U')`. -/
-def ofSubsetInnerPairInclusion (h : U' ⊆ U) (hA : A ⊆ U) {S : Set A}
-    (hS : ∀ x ∈ S, (x : X) ∈ U') :
-    TopPair.ofSubset (X := TopCat.of A) S ⟶ innerPair.obj (ofSubset (X := TopCat.of X) h) :=
-  TopPair.ofHom (TopCat.ofHom (ContinuousMap.inclusion hA))
-    (TopCat.ofHom ⟨fun x : S ↦ ⟨x, hS x x.property⟩, by fun_prop⟩) rfl
-
-/-- The inclusion `TauCeti.TopTriple.ofSubsetInnerPairInclusion` sends `x ∈ A` to `x`. -/
-@[simp]
-lemma ofSubsetInnerPairInclusion_fst_apply (h : U' ⊆ U) (hA : A ⊆ U) {S : Set A}
-    (hS : ∀ x ∈ S, (x : X) ∈ U') (x : A) :
-    (TopPair.Hom.fst (ofSubsetInnerPairInclusion h hA hS) x).val = x :=
-  (rfl)
-
-end TopTriple
-
 namespace IsManifoldBoundaryPair
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
@@ -247,11 +224,13 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
       p ∈ K ∧ K ⊆ V ∧ IsCompact K ∧ (∀ k, IsZero (localHomology R K k)) ∧
       (∀ k, IsIso ((TopTriple.ofSubset (X := TopCat.of X)
         (compl_subset_compl.2 (singleton_subset_iff.2 hqK))).singularHomologyδ R (k + 1) k)) ∧
-      ∀ k, IsIso (TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairInclusion
-        (compl_subset_compl.2 (singleton_subset_iff.2 hqK))
-        (fun x hx (hxq : x = q) ↦ hqB (hxq ▸ hx)) (S := ({⟨p, hp⟩}ᶜ : Set B))
-        fun x hx hxK ↦ hx (Subtype.ext (by
-          simpa using hKB.subset ⟨hxK, x.property⟩))) R k) := by
+      ∀ k, IsIso (TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (X := TopCat.of B) (Y := TopCat.of ↥({q}ᶜ : Set (TopCat.of X)))
+          (TopCat.ofHom (ContinuousMap.inclusion fun x hx (hxq : x = q) ↦ hqB (hxq ▸ hx)))
+          (B := ({⟨p, hp⟩}ᶜ : Set B)) (B' := Subtype.val ⁻¹' Kᶜ)
+          (fun x hx hxK ↦ hx (Subtype.ext (hKB.subset (⟨hxK, x.property⟩ : (x : X) ∈ K ∩ B)))) ≫
+        (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
+          (compl_subset_compl.2 (singleton_subset_iff.2 hqK))).hom) R k) := by
   obtain ⟨D, c, hDB, hpD, hDo, hc, hcV, hcB⟩ := h.exists_isCollar_of_mem_nhds hp hV
   set z : D := ⟨p, hpD⟩
   have hcz : c (z, ⟨0, by norm_num⟩) = p := hc.apply_zero z
@@ -273,35 +252,27 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
     IsCollar.isZero_localHomology_collarSegment hc z R,
     IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R, fun k ↦ ?_⟩
   -- The inclusion of `(D, D ∖ {p})` into `(B, B ∖ {p})` is an excision, since `D` is open in `B`.
-  let j : C(D, B) := ⟨fun x ↦ ⟨x, hDB x.property⟩, by fun_prop⟩
-  have hj : IsOpenEmbedding j := by
-    refine ⟨IsEmbedding.of_comp j.continuous continuous_subtypeVal IsEmbedding.subtypeVal, ?_⟩
-    have : range j = (Subtype.val ⁻¹' D : Set B) := by
-      ext x
-      exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.property, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
-    exact this ▸ hDo
-  have hjp : j ⁻¹' {⟨p, hp⟩} ⊆ {z} := fun x hx ↦ by simpa [j, Subtype.ext_iff, z] using hx
-  have := isIso_localHomologyMap_singleton_of_isOpenEmbedding R j hj (a := z) rfl hjp k
+  have hjp : ContinuousMap.inclusion hDB ⁻¹' {⟨p, hp⟩} ⊆ {z} := fun x hx ↦ by
+    simpa [Subtype.ext_iff, z] using hx
+  have : IsIso (localHomologyMap R _ hjp k) :=
+    isIso_localHomologyMap_singleton_of_isOpenEmbedding R (ContinuousMap.inclusion hDB)
+      (IsOpenEmbedding.inclusion hDB hDo) (a := z) rfl hjp k
   -- The inclusion of `(D, D ∖ {p})` into the inner pair of the triple factors through it.
-  have hfac : IsCollar.collarSegmentTripleInnerMap hc z =
-      TopPair.ofSubsetMap (X := TopCat.of D) (Y := TopCat.of B) (TopCat.ofHom j)
-        ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hjp)) ≫
-      TopTriple.ofSubsetInnerPairInclusion
-        (compl_subset_compl.2 (singleton_subset_iff.2 (IsCollar.apply_half_mem_collarSegment c z)))
-        (fun x hx (hxq : x = _) ↦ hqB (hxq ▸ hx)) (S := ({⟨p, hp⟩}ᶜ : Set B))
-        fun x hx hxK ↦ hx (Subtype.ext (by simpa using hKB.subset ⟨hxK, x.property⟩)) :=
-    TopPair.hom_ext_of_fst _ (by
-      ext x
-      apply Subtype.ext
-      rw [IsCollar.collarSegmentTripleInnerMap_fst_apply]
-      simp only [TopPair.Hom.fst_comp, TopCat.hom_comp, ContinuousMap.comp_apply,
-        TopPair.ofSubsetMap_fst_apply, ConcreteCategory.hom_ofHom]
-      exact (TopTriple.ofSubsetInnerPairInclusion_fst_apply (S := ({⟨p, hp⟩}ᶜ : Set B)) _ _ _
-        (j x)).symm)
-  have hψ := IsCollar.isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
-  rw [hfac, TopPair.singularHomologyMap_comp] at hψ
-  rw [localHomologyMap_def] at this
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ this hψ
+  refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
+  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
+    TopPair.hom_ext_of_fst (_ ≫ _) (g := IsCollar.collarSegmentTripleInnerMap hc z) ?_]
+  · exact IsCollar.isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
+  · simp only [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
+      TopPair.ofSubsetPreimageValIso_hom_fst, Category.comp_id]
+    ext x
+    apply Subtype.ext
+    rw [IsCollar.collarSegmentTripleInnerMap_fst_apply, ConcreteCategory.comp_apply]
+    -- The rewrite with `TopPair.hom_ext_of_fst` gave the map `B ⟶ X ∖ {q}` the types of the inner
+    -- pair of `collarSegmentTriple c z`, which `rw` does not match with those of this lemma.
+    erw [TopPair.ofSubsetMap_fst_apply]
+    simp only [ConcreteCategory.hom_ofHom]
+    -- Both sides are `x` in `X`, since `ContinuousMap.inclusion` is `Set.inclusion`.
+    rfl
 
 end IsManifoldBoundaryPair
 
