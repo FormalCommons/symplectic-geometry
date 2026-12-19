@@ -1,0 +1,354 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
+public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
+
+/-!
+# Floer trajectories
+
+A Floer trajectory `SymplecticGeometry.Floer.Trajectory σ p q`, for a family `σ` of Floer data
+over the `n`-simplex and capped orbits `p` at the vertex `0` and `q` at the vertex `n`, is a
+domain `SymplecticGeometry.Floer.TrajectoryDomain` together with a flow line on the simplex for
+each cylinder, capped orbits `q = γ 0, …, γ (k + 1) = p` at the ends of the cylinders, and a
+continuous map `u` on the punctured domain. On the cylinder `i`, read in the coordinates `(s, t)`
+through `SymplecticGeometry.Floer.TrajectoryDomain.cylinderPoint`, the map `u` is smooth, solves
+the Floer equation for the data of `σ` at the point `ℓ i s` of its flow line (Tau Ceti's
+`TauCeti.SmoothTwoForm.floerOperator`), and converges to the loops of `γ i` and `γ (i + 1)` at its
+two ends. On the other components it is a smooth pseudoholomorphic sphere (Tau Ceti's
+`TauCeti.IsPseudoholomorphic`) for the almost complex structure at the point of attachment. The
+disc classes are glued along the chain by `SymplecticGeometry.Floer.DiscClass.transportCylinder`
+and the spherical classes `SymplecticGeometry.sphericalClass` of the attached spheres.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint`: the point of a cylinder with given
+  coordinates `(s, t)`, and a point of a component that is not a cylinder, in the punctured domain.
+* `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
+* `SymplecticGeometry.Floer.Trajectory.cylinderMap` and
+  `SymplecticGeometry.Floer.Trajectory.sphereMap`: the maps of a trajectory on its cylinders, in
+  the coordinates `(s, t)`, and on its spheres.
+
+## Main results
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
+  `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
+* `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_zero`,
+  `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_succ` and
+  `SymplecticGeometry.Floer.Trajectory.endVertex_flowLine_last`: the flow lines of a trajectory
+  run from the vertex `n` to the vertex `0`, each starting where the one before ends.
+* `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap`,
+  `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap` and
+  `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
+  the holomorphic spheres, and the disc classes along the chain, through these maps.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer
+
+namespace TrajectoryDomain
+
+variable (D : TrajectoryDomain)
+
+/-! ### Points of the punctured domain on the cylinders and on the trees -/
+
+/-- **The point of a cylinder with coordinates `(s, t)`**: the class of
+`e^{2π(s + i t)} = Complex.cylinderExp (s, t)` on the cylinder `i`, a point of the punctured
+domain (`mk_coe_mem_punctured`). It is `1`-periodic in `t` (`cylinderPoint_add_one`) and its
+coordinates are `(s, t)` (`cylinderCoord_cylinderPoint`). -/
+def cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) : D.punctured :=
+  ⟨Quotient.mk _ ⟨D.cylinders i,
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩,
+    D.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩
+
+theorem coe_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    (D.cylinderPoint i p : GluedCurve D.data) = Quotient.mk _ ⟨D.cylinders i,
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :=
+  (rfl)
+
+/-- The point of a cylinder with coordinates `(s, t)` is `1`-periodic in `t`. -/
+theorem cylinderPoint_add_one (i : Fin (D.length + 1)) (s t : ℝ) :
+    D.cylinderPoint i (s, t + 1) = D.cylinderPoint i (s, t) := by
+  have h : ((t + 1 : ℝ) : AddCircle (1 : ℝ)) = (t : AddCircle (1 : ℝ)) := by
+    rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
+  ext1
+  rw [coe_cylinderPoint, coe_cylinderPoint, h]
+
+/-- The points of a cylinder with coordinates `(s, 0)` and `(s, 1)` agree. -/
+theorem cylinderPoint_one (i : Fin (D.length + 1)) (s : ℝ) :
+    D.cylinderPoint i (s, 1) = D.cylinderPoint i (s, 0) := by
+  simpa using D.cylinderPoint_add_one i s 0
+
+/-- The point of a cylinder with coordinates `(s, t)` depends continuously on `(s, t)`. -/
+@[fun_prop]
+theorem continuous_cylinderPoint (i : Fin (D.length + 1)) : Continuous (D.cylinderPoint i) := by
+  refine Continuous.subtype_mk ?_ _
+  exact continuous_quot_mk.comp (continuous_sigmaMk.comp (OnePoint.continuous_coe.comp
+    (Complex.continuous_cylinderExp.comp (continuous_fst.prodMk
+      ((AddCircle.continuous_mk' 1).comp continuous_snd)))))
+
+/-- The coordinates of the point of a cylinder with coordinates `(s, t)` are `(s, t)`. -/
+@[simp]
+theorem cylinderCoord_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.cylinderCoord (D.cylinderPoint i p) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
+  rw [coe_cylinderPoint, cylinderCoord_mk_cylinders, Complex.cylinderCoord_cylinderExp]
+
+/-- **The point `z` of a component `v` that is not a cylinder**, a point of the punctured domain
+(`mk_mem_punctured_of_notMem_range`). -/
+def spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) : D.punctured :=
+  ⟨Quotient.mk _ ⟨v, z⟩, D.mk_mem_punctured_of_notMem_range hv z⟩
+
+theorem coe_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    (D.spherePoint hv z : GluedCurve D.data) = Quotient.mk _ ⟨v, z⟩ :=
+  (rfl)
+
+/-- The point `z` of a component that is not a cylinder depends continuously on `z`. -/
+@[fun_prop]
+theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
+    Continuous (D.spherePoint hv) :=
+  (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
+    fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
+
+end TrajectoryDomain
+
+/-! ### Floer trajectories -/
+
+section Trajectory
+
+open Filter
+open scoped Manifold Topology TauCeti.ComplexManifold
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **A Floer trajectory** of type `(σ, p, q)`, for a family `σ = (J, H)` of Floer data over the
+`n`-simplex, a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` of
+the Hamiltonian at the vertex `n`. It consists of
+
+* a domain `D = domain`, whose cylinders `D.cylinders i`, `i ≤ k := D.length`, carry the
+  coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`;
+* a flow line `ℓ i = flowLine i` on the simplex for each cylinder, possibly constant at a vertex;
+* capped orbits `γ 0, …, γ (k + 1)`, `γ j = orbit j`, each recorded with the vertex of the
+  Hamiltonian whose orbit it is: `γ 0` is `q` at the vertex `n`, `γ (k + 1)` is `p` at the vertex
+  `0`, and the vertices of `γ i` and `γ (i + 1)` are the start and end vertices of `ℓ i`, so that
+  the flow lines run from the vertex `n` to the vertex `0` (`startVertex_flowLine_zero`,
+  `startVertex_flowLine_succ`, `endVertex_flowLine_last`);
+* a continuous map `u` to `M` on the punctured domain `D.punctured`;
+
+such that
+
+* on the cylinder `i`, the map `(s, t) ↦ u (D.cylinderPoint i (s, t))` is smooth and solves the
+  Floer equation `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, written as the vanishing of
+  Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator` with `Ks = 0` and `Kt = -H_{ℓ i s, t}`: the
+  field `X_{H_t}` of the library is `ω.hamiltonianVectorField (-H_t)`, the convention of
+  `JHSimplex` and `DiscCappedOrbit`;
+* on every component `v` that is not a cylinder, the map `z ↦ u (D.spherePoint _ z)` from the
+  Riemann sphere is smooth and pseudoholomorphic for `J_{ℓ i s}`, where `i = D.attachedIndex v` is
+  the cylinder to which `v` is attached and `s` the first coordinate of its point of attachment;
+* on the cylinder `i`, the loops `t ↦ u (D.cylinderPoint i (s, t))` converge, jointly in `t`, to
+  the loop of the orbit of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`;
+* the disc class of `γ (i + 1)` is that of `γ i`, carried along the cylinder `i`
+  (`DiscClass.transportCylinder`), with the spheres attached to the cylinder `i` added to the
+  disc. A disc class `⟦(D, h)⟧` stands for `D - h`, and a spherical class `h` acts by
+  `⟦(D, h')⟧ ↦ ⟦(D, h' + h)⟧`, so that adding spheres of total class `A` is the action of `-A`. -/
+@[ext]
+structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 where
+  /-- The domain. -/
+  domain : TrajectoryDomain
+  /-- The flow line on the simplex of each cylinder. -/
+  flowLine : Fin (domain.length + 1) → SimplexFlowLine n
+  /-- The capped orbits at the ends of the cylinders, each with the vertex of its Hamiltonian. -/
+  orbit : Fin (domain.length + 2) → Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)
+  orbit_zero : orbit 0 = ⟨Fin.last n, q⟩
+  orbit_last : orbit (Fin.last _) = ⟨0, p⟩
+  fst_orbit_castSucc : ∀ i, (orbit i.castSucc).1 = (flowLine i).startVertex
+  fst_orbit_succ : ∀ i, (orbit i.succ).1 = (flowLine i).endVertex
+  /-- The map on the punctured domain. -/
+  u : domain.punctured → M
+  continuous_u : Continuous u
+  contMDiff_cylinder : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ u (domain.cylinderPoint i z)
+  floerOperator_cylinder : ∀ i z, ω.floerOperator
+    (fun z x ↦ (σ.J ⟨flowLine i z.1, (flowLine i).apply_mem_orderPolytope z.1⟩).toEndomorphism x)
+    (fun _ _ ↦ 0)
+    (fun z ↦ -σ.H ⟨flowLine i z.1, (flowLine i).apply_mem_orderPolytope z.1⟩ z.2)
+    (fun z ↦ u (domain.cylinderPoint i z)) z = 0
+  contMDiff_sphere : ∀ v (hv : v ∉ range domain.cylinders),
+    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
+  isPseudoholomorphic_sphere : ∀ v (hv : v ∉ range domain.cylinders),
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (σ.J ⟨flowLine (domain.attachedIndex v) (OnePoint.cylinderCoord (domain.attachmentPoint v)).1,
+        (flowLine _).apply_mem_orderPolytope _⟩)
+      fun z ↦ u (domain.spherePoint hv z)
+  tendsto_atBot : ∀ i (t : unitInterval),
+    Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (orbitLoop (orbit i.castSucc).2.1 t))
+  tendsto_atTop : ∀ i (t : unitInterval),
+    Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (orbitLoop (orbit i.succ).2.1 t))
+  discClass_succ : ∀ i, (orbit i.succ).2.2 =
+    -(∑ᶠ (v) (hv : v ∉ range domain.cylinders) (_ : domain.attachedIndex v = i),
+      sphericalClass ⟨fun z ↦ u (domain.spherePoint hv z),
+        continuous_u.comp (domain.continuous_spherePoint hv)⟩) +ᵥ
+      DiscClass.transportCylinder (continuous_u.comp (domain.continuous_cylinderPoint i))
+        (fun s ↦ congrArg u (domain.cylinderPoint_one i s).symm)
+        (tendsto_atBot i) (tendsto_atTop i) (orbit i.castSucc).2.2
+
+namespace Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+
+/-! #### The flow lines run from the vertex `n` to the vertex `0` -/
+
+/-- The flow line of the first cylinder starts at the vertex `n`. -/
+theorem startVertex_flowLine_zero : (x.flowLine 0).startVertex = Fin.last n := by
+  rw [← x.fst_orbit_castSucc, Fin.castSucc_zero, x.orbit_zero]
+
+/-- The flow line of the last cylinder ends at the vertex `0`. -/
+theorem endVertex_flowLine_last : (x.flowLine (Fin.last _)).endVertex = 0 := by
+  rw [← x.fst_orbit_succ, Fin.succ_last, x.orbit_last]
+
+/-- The flow line of each cylinder starts where the flow line of the cylinder before ends. -/
+theorem startVertex_flowLine_succ (i : Fin x.domain.length) :
+    (x.flowLine i.succ).startVertex = (x.flowLine i.castSucc).endVertex := by
+  rw [← x.fst_orbit_castSucc, ← x.fst_orbit_succ, Fin.succ_castSucc]
+
+/-! #### The maps of the cylinders -/
+
+/-- **The map of the cylinder `i`** in its coordinates `(s, t)`: the value of `u` at the point
+`TrajectoryDomain.cylinderPoint` of the cylinder with these coordinates. -/
+def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
+  x.u (x.domain.cylinderPoint i z)
+
+theorem cylinderMap_def (i : Fin (x.domain.length + 1)) :
+    x.cylinderMap i = fun z ↦ x.u (x.domain.cylinderPoint i z) :=
+  (rfl)
+
+theorem cylinderMap_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    x.cylinderMap i z = x.u (x.domain.cylinderPoint i z) := by
+  rw [cylinderMap_def]
+
+/-- The map of a cylinder is `1`-periodic in `t`. -/
+theorem cylinderMap_add_one (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    x.cylinderMap i (s, t + 1) = x.cylinderMap i (s, t) := by
+  rw [cylinderMap_apply, cylinderMap_apply, TrajectoryDomain.cylinderPoint_add_one]
+
+/-- The map of a cylinder is continuous. -/
+@[fun_prop]
+theorem continuous_cylinderMap (i : Fin (x.domain.length + 1)) :
+    Continuous (x.cylinderMap i) := by
+  rw [cylinderMap_def]
+  exact x.continuous_u.comp (x.domain.continuous_cylinderPoint i)
+
+/-- The map of a cylinder is smooth. -/
+theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) := by
+  rw [cylinderMap_def]
+  exact x.contMDiff_cylinder i
+
+/-- **The Floer equation on a cylinder.** The map of the cylinder `i` solves
+`∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, for the field
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)`. -/
+theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    ω.floerOperator
+      (fun z y ↦
+        (σ.J ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope z.1⟩).toEndomorphism y)
+      (fun _ _ ↦ 0)
+      (fun z ↦ -σ.H ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope z.1⟩ z.2)
+      (x.cylinderMap i) z = 0 := by
+  rw [cylinderMap_def]
+  exact x.floerOperator_cylinder i z
+
+/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
+of `γ i`. -/
+theorem tendsto_cylinderMap_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
+    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.castSucc).2.1 t)) := by
+  rw [cylinderMap_def]
+  exact x.tendsto_atBot i t
+
+/-- At `s → +∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
+of `γ (i + 1)`. -/
+theorem tendsto_cylinderMap_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
+    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.succ).2.1 t)) := by
+  rw [cylinderMap_def]
+  exact x.tendsto_atTop i t
+
+/-! #### The maps of the spheres -/
+
+/-- **The map of a sphere**: on a component `v` that is not a cylinder, the continuous map
+`z ↦ u (TrajectoryDomain.spherePoint _ z)` from the Riemann sphere. -/
+def sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) : C(OnePoint ℂ, M) :=
+  ⟨fun z ↦ x.u (x.domain.spherePoint hv z),
+    x.continuous_u.comp (x.domain.continuous_spherePoint hv)⟩
+
+theorem sphereMap_def {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
+    x.sphereMap hv = ⟨fun z ↦ x.u (x.domain.spherePoint hv z),
+      x.continuous_u.comp (x.domain.continuous_spherePoint hv)⟩ :=
+  (rfl)
+
+@[simp]
+theorem sphereMap_apply {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    x.sphereMap hv z = x.u (x.domain.spherePoint hv z) := by
+  rw [sphereMap_def, ContinuousMap.coe_mk]
+
+/-- The map of a sphere is smooth. -/
+theorem contMDiff_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
+    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (x.sphereMap hv) := by
+  rw [sphereMap_def, ContinuousMap.coe_mk]
+  exact x.contMDiff_sphere v hv
+
+/-- **The spheres are pseudoholomorphic.** The map of a component `v` that is not a cylinder is
+pseudoholomorphic for `J` at the point `ℓ i s`, for the cylinder `i` to which `v` is attached and
+the first coordinate `s` of its point of attachment. -/
+theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (σ.J ⟨x.flowLine (x.domain.attachedIndex v)
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1,
+        (x.flowLine _).apply_mem_orderPolytope _⟩) (x.sphereMap hv) := by
+  rw [sphereMap_def, ContinuousMap.coe_mk]
+  exact x.isPseudoholomorphic_sphere v hv
+
+/-- **The disc classes along the chain**, through the maps of the cylinders and of the spheres:
+the disc class of `γ (i + 1)` is that of `γ i` carried along the map of the cylinder `i`, translated
+by minus the sum of the spherical classes of the spheres attached to the cylinder `i`, that is with
+these spheres added to the disc. -/
+theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.2 =
+    -(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
+      sphericalClass (x.sphereMap hv)) +ᵥ
+      DiscClass.transportCylinder (x.continuous_cylinderMap i)
+        (fun s ↦ by rw [← zero_add (1 : ℝ), cylinderMap_add_one])
+        (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
+        (x.orbit i.castSucc).2.2 := by
+  simp only [sphereMap_def, cylinderMap_def]
+  exact x.discClass_succ i
+
+end Trajectory
+
+end Trajectory
+
+end SymplecticGeometry.Floer
+
+end
