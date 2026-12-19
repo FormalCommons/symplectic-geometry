@@ -20,7 +20,8 @@ which vanishes where `CR(u) x = 0`; there it is Tau Ceti's
 (`SymplecticGeometry.normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization`). It is
 real-linear in differentiable directions (`SymplecticGeometry.normalizedCauchyRiemannDeriv_add`,
 `SymplecticGeometry.normalizedCauchyRiemannDeriv_smul`), and depends only on the germ of the
-direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`).
+direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`) and on that of the map
+(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`).
 
 `SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
 derivative along a jointly `C²` family of maps. Its proof is adapted from Tau Ceti's
@@ -111,6 +112,14 @@ theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq {j : U →L[�
     normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannDeriv j J u η x := by
   rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannDeriv_def,
     h.cauchyRiemannLinearization_eq, h.self_of_nhds]
+
+/-- `normalizedCauchyRiemannDeriv` at `x` depends only on the germ of the map at `x`. -/
+theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {u u' : U → V} {x : U} (h : u =ᶠ[𝓝 x] u') (ξ : U → V) :
+    normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannDeriv j J u' ξ x := by
+  ext v
+  simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
+    cauchyRiemannLinearization_apply, h.fderiv_eq, h.self_of_nhds]
 
 /-- **The derivative of the half-normalized Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of endomorphisms

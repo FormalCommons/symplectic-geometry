@@ -68,6 +68,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `SymplecticGeometry.criticalSet_eq_criticalPoints`: for a real-valued function the critical
   set is Tau Ceti's `TauCeti.criticalPoints`, by
   `TauCeti.isRegularPoint_iff_notMem_criticalPoints`.
+* `TauCeti.isRegularValue_of_forall_notMem`: each point of a set that holds no critical value of
+  a real-valued function is a regular value of it.
 * `TauCeti.IsRegularValue.scalar_comp`: postcomposing a real-valued function with an injective
   `φ : ℝ → ℝ` whose derivative does not vanish at its values moves its regular values by `φ`,
   since it keeps its critical points (`TauCeti.mem_criticalPoints_scalar_comp_iff`).
@@ -309,6 +311,14 @@ theorem criticalSet_eq_criticalPoints {E : Type*} [NormedAddCommGroup E] [Normed
     criticalSet I 𝓘(ℝ) f = criticalPoints I f := by
   ext x
   rw [mem_criticalSet_iff, isRegularPoint_iff_notMem_criticalPoints, not_not]
+
+/-- If no critical value of a real-valued function `f` lies in a set `s`, then every `d ∈ s` is a
+regular value of `f`. -/
+theorem _root_.TauCeti.isRegularValue_of_forall_notMem {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] {f : M → ℝ} {s : Set ℝ} {d : ℝ}
+    (hgap : ∀ q ∈ criticalPoints I f, f q ∉ s) (hd : d ∈ s) : IsRegularValue I 𝓘(ℝ) f d :=
+  isRegularValue_iff_notMem_image_criticalPoints.2 fun ⟨q, hq, hqd⟩ ↦ hgap q hq (hqd ▸ hd)
 
 /-- Post-composing with an injective `φ : ℝ → ℝ` whose derivative does not vanish at the values of
 a differentiable `f` keeps regular values: if `c` is a regular value of `f`, then `φ c` is one of
