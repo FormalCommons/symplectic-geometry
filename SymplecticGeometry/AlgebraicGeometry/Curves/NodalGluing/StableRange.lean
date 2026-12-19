@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.DualGraph.Closed
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 
 /-!
 # Two contractible components of a curve in the stable range
