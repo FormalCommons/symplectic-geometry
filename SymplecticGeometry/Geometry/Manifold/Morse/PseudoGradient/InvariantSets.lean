@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.Bott.Flow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -71,13 +72,8 @@ theorem stableSet_eq_of_eqOn (hX : IsBottAdaptedPseudoGradient f X)
   have hsub : EqOn X' X (hX.flow.stableSet b) := fun y hy ↦ hXX' <|
     Flow.le_of_mem_stableSet_of_antitone hy hX.mdifferentiable.continuous.continuousAt
       (hX.antitone_flow y)
-  -- The flow of a Morse–Bott adapted pseudo-gradient is the global flow of its field.
-  have hglob {h : M → ℝ} {Z : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-      (hZ : IsBottAdaptedPseudoGradient h Z) :
-      hZ.flow = globalFlow Z (hZ.contMDiff.of_le (by simp)) hZ.isCompleteVectorField :=
-    Flow.ext fun t y ↦ by rw [hZ.flow_apply, globalFlow_apply]
-  rw [hglob hX] at hsub ⊢
-  rw [hglob hX']
+  rw [hX.flow_eq_globalFlow] at hsub ⊢
+  rw [hX'.flow_eq_globalFlow]
   exact stableSet_globalFlow_eq_of_eqOn _ _ _ _ hsub hb
 
 /-- **Unstable sets of adapted pseudo-gradients that agree below a level.** Let `X` be adapted to
