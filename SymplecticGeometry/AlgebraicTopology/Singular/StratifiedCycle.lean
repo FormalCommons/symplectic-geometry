@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 import SymplecticGeometry.Algebra.Homology.TotalComplex.DownNat
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The map from the stratified chains to the relative chains, in homology
@@ -31,12 +30,12 @@ No sign appears, since the column has index `0`.
 The proof compares the augmentation `HomologicalComplex₂.totalAugmentation`, of which
 `stratifiedChainsToPointCompl` is an instance, with the projection
 `HomologicalComplex₂.totalToExtendOfDToEqZero` onto the column `0`, which induces the inverse of
-`stratifiedChainsHomologyIso` (`HomologicalComplex₂.homologyMap_totalAugmentation`). On that
-column, the map to the relative chains is the projection onto the summand of `σ p` followed by
-the map of the chains of `σ p`
-(`SymplecticGeometry.stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq`): the other strata of
-dimension `d` do not lie above `σ p` (`TauCeti.IsCellLike.eq_of_le_of_dim_le`), so their chains
-vanish.
+`stratifiedChainsHomologyIso` (`HomologicalComplex₂.homologyMap_totalAugmentation`,
+`SymplecticGeometry.stratifiedChainsHomologyIso_inv_eq`). On that column, the map to the relative
+chains is the projection onto the summand of `σ p` followed by the map of the chains of `σ p`
+(`SymplecticGeometry.stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq`): this projection is
+the isomorphism `SymplecticGeometry.stratifiedChainsColumnIsoStratumChains` of the column with
+the chains of `σ p`, whose inverse is the inclusion of that summand.
 
 ## References
 
@@ -73,13 +72,9 @@ theorem stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq (h : TauCeti.IsCellL
         stratumChainsToPair p
           (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic (σ p)))
           (e (σ p) hp) := by
-  refine biproduct.hom_ext' _ _ fun t ↦ ?_
-  rw [ι_stratifiedChainsColumnZeroToPointCompl]
-  by_cases hle : σ p ≤ t.val
-  · obtain rfl : t = ⟨σ p, by simpa using hp⟩ :=
-      Subtype.ext (h.eq_of_le_of_dim_le hle (by have := t.property; push_cast at this; omega)).symm
-    simp
-  · exact (isZero_stratumChains_of_not_le hle _).eq_of_src _ _
+  have hi : ((0 : ℕ) : ℤ) = d - dim (σ p) := by simp [hp]
+  rw [← stratifiedChainsColumnIsoStratumChains_hom p L d h 0 hi, ← Iso.inv_comp_eq,
+    stratifiedChainsColumnIsoStratumChains_inv, ι_stratifiedChainsColumnZeroToPointCompl]
 
 variable {p}
 
@@ -123,10 +118,7 @@ theorem stratifiedChainsHomologyIso_hom_homologyMap_stratifiedChainsToPointCompl
     rw [eqToHom_refl, Category.comp_id, stratifiedChainsToPointCompl_def,
       HomologicalComplex₂.homologyMap_totalAugmentation _ hd,
       stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq p L d h e hp]
-  rw [← Iso.eq_inv_comp, stratifiedChainsHomologyIso_inv]
-  -- `rw` cannot abstract the inverse here: its acyclicity argument applies
-  -- `HomologicalComplex.Acyclic` to a degree, which needs unfolding to type-check.
-  erw [HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq]
+  rw [← Iso.eq_inv_comp, stratifiedChainsHomologyIso_inv_eq]
   rw [Category.assoc, Category.assoc, ← HomologicalComplex.homologyMap_comp_assoc, Category.assoc,
     reassoc_of% (key (0 + j) (by simp)), eqToHom_trans, eqToHom_refl, Category.comp_id]
 

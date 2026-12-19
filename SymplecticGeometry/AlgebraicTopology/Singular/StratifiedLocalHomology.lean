@@ -239,6 +239,29 @@ theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : �
             ⟨σ p, by omega⟩) j := by
   simp [stratifiedChainsHomologyIso]
 
+/-- The inverse of `stratifiedChainsHomologyIso` is induced in homology by the projection
+`HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains onto the column
+`i = d - dim (σ p)`, followed by the identification of the homology of the extended column in
+degree `i + j` with that of the column in degree `j`, and by the map induced by the projection of
+that column onto the summand of the stratum of `p`. -/
+theorem stratifiedChainsHomologyIso_inv_eq (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
+    (hi : (i : ℤ) = d - dim (σ p)) :
+    (stratifiedChainsHomologyIso p L d h i j hi).inv =
+      HomologicalComplex.homologyMap
+          ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i
+            (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))) (i + j) ≫
+        (((stratifiedChainsDoubleComplex p L d h).X i).extendHomologyIso
+          (ComplexShape.embeddingDownNatAdd i) (by simp [add_comm])).hom ≫
+        HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
+          biproduct.π
+            (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
+            ⟨σ p, by omega⟩) j := by
+  rw [stratifiedChainsHomologyIso_inv,
+    HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq _ i
+      (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
+        (stratifiedChainsDoubleComplexXIso p L d h k).symm)
+      (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)), Category.assoc]
+
 /-- If the differential of the double complex into its column `i` vanishes, then on the
 degree-`j` chains of a stratum `s` of codimension `i`, the projection
 `HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains onto that column, followed
