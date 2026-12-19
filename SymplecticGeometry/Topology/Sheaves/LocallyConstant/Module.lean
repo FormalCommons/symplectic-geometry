@@ -30,6 +30,11 @@ comes from Tau Ceti's local predicate of local constancy,
 
 * `TopCat.locallyConstantModuleCatPresheaf X k M`: the presheaf `U ↦ LocallyConstant U M`.
 * `TopCat.locallyConstantModuleCatSheaf X k M`: the same presheaf, as a sheaf of `k`-modules.
+* `TopCat.locallyConstantModuleCatPresheafObjEquiv X k M U` and
+  `TopCat.locallyConstantModuleCatSheafObjEquiv X k M U`: the sections over `U` of the presheaf and
+  of the sheaf are the locally constant functions on `U`, as `k`-linear equivalences. Statements
+  about sections go through them, with `simp` lemmas for restriction and for
+  `TopCat.locallyConstantModuleCatSheafMap`, rather than through the definition of the presheaf.
 * `TopCat.locallyConstantModuleCatSheafMap X f`: the morphism of sheaves given by a linear map `f`,
   and `TopCat.locallyConstantModuleCatSheafFunctor X k`, the functor on `ModuleCat k`.
 
@@ -69,6 +74,37 @@ theorem locallyConstantModuleCatPresheaf_map_apply {U V : (Opens X)ᵒᵖ} (i : 
       f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
   rfl
 
+/-- The sections of `locallyConstantModuleCatPresheaf X k M` over `U` are the locally constant
+`M`-valued functions on `U`, as a `k`-linear equivalence. -/
+def locallyConstantModuleCatPresheafObjEquiv (U : (Opens X)ᵒᵖ) :
+    LocallyConstant U.unop M ≃ₗ[k] (locallyConstantModuleCatPresheaf X k M).obj U :=
+  LinearEquiv.refl k _
+
+variable {X k M}
+
+/-- Restricting the section given by a locally constant function `f` gives the section of the
+restriction of `f`. -/
+@[simp]
+theorem locallyConstantModuleCatPresheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
+    (f : LocallyConstant U.unop M) :
+    (locallyConstantModuleCatPresheaf X k M).map i
+        (locallyConstantModuleCatPresheafObjEquiv X k M U f) =
+      locallyConstantModuleCatPresheafObjEquiv X k M V
+        (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
+  (rfl)
+
+/-- The function of the restriction of a section `t` is the restriction of the function of `t`. -/
+@[simp]
+theorem locallyConstantModuleCatPresheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
+    (t : (locallyConstantModuleCatPresheaf X k M).obj U) :
+    (locallyConstantModuleCatPresheafObjEquiv X k M V).symm
+        ((locallyConstantModuleCatPresheaf X k M).map i t) =
+      ((locallyConstantModuleCatPresheafObjEquiv X k M U).symm t).comap
+        ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
+  (rfl)
+
+variable (X k M)
+
 /-- Locally constant functions glue: the presheaf of `k`-modules of locally constant `M`-valued
 functions is a sheaf. -/
 theorem isSheaf_locallyConstantModuleCatPresheaf :
@@ -106,6 +142,35 @@ theorem locallyConstantModuleCatSheaf_presheaf :
     (locallyConstantModuleCatSheaf X k M).presheaf = locallyConstantModuleCatPresheaf X k M :=
   rfl
 
+/-- The sections of `locallyConstantModuleCatSheaf X k M` over `U` are the locally constant
+`M`-valued functions on `U`, as a `k`-linear equivalence. -/
+def locallyConstantModuleCatSheafObjEquiv (U : (Opens X)ᵒᵖ) :
+    LocallyConstant U.unop M ≃ₗ[k] (locallyConstantModuleCatSheaf X k M).presheaf.obj U :=
+  locallyConstantModuleCatPresheafObjEquiv X k M U
+
+variable {X k M} in
+/-- Restricting the section given by a locally constant function `f` gives the section of the
+restriction of `f`. -/
+@[simp]
+theorem locallyConstantModuleCatSheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
+    (f : LocallyConstant U.unop M) :
+    (locallyConstantModuleCatSheaf X k M).presheaf.map i
+        (locallyConstantModuleCatSheafObjEquiv X k M U f) =
+      locallyConstantModuleCatSheafObjEquiv X k M V
+        (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
+  (rfl)
+
+variable {X k M} in
+/-- The function of the restriction of a section `t` is the restriction of the function of `t`. -/
+@[simp]
+theorem locallyConstantModuleCatSheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
+    (t : (locallyConstantModuleCatSheaf X k M).presheaf.obj U) :
+    (locallyConstantModuleCatSheafObjEquiv X k M V).symm
+        ((locallyConstantModuleCatSheaf X k M).presheaf.map i t) =
+      ((locallyConstantModuleCatSheafObjEquiv X k M U).symm t).comap
+        ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
+  (rfl)
+
 variable {k M} {N P : Type w} [AddCommGroup N] [Module k N] [AddCommGroup P] [Module k P]
 
 /-- Composition with a linear map `f : M →ₗ[k] N`, as a morphism from the sheaf of locally
@@ -120,6 +185,26 @@ def locallyConstantModuleCatSheafMap (f : M →ₗ[k] N) :
 theorem locallyConstantModuleCatSheafMap_hom_app_apply (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
     (locallyConstantModuleCatSheafMap X f).hom.app U g = g.map f :=
+  (rfl)
+
+/-- The morphism given by `f` sends the section of a locally constant function `g` to the section
+of `f ∘ g`. -/
+@[simp]
+theorem locallyConstantModuleCatSheafMap_hom_app_objEquiv (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
+    (g : LocallyConstant U.unop M) :
+    (locallyConstantModuleCatSheafMap X f).hom.app U
+        (locallyConstantModuleCatSheafObjEquiv X k M U g) =
+      locallyConstantModuleCatSheafObjEquiv X k N U (g.map f) :=
+  (rfl)
+
+/-- The function of the image of a section `t` under the morphism given by `f` is `f` composed
+with the function of `t`. -/
+@[simp]
+theorem locallyConstantModuleCatSheafObjEquiv_symm_hom_app (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
+    (t : (locallyConstantModuleCatSheaf X k M).presheaf.obj U) :
+    (locallyConstantModuleCatSheafObjEquiv X k N U).symm
+        ((locallyConstantModuleCatSheafMap X f).hom.app U t) =
+      ((locallyConstantModuleCatSheafObjEquiv X k M U).symm t).map f :=
   (rfl)
 
 @[simp]
