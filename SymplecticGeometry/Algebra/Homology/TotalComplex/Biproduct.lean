@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.TotalComplex
+import SymplecticGeometry.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Total complexes of double complexes with biproduct columns
@@ -15,37 +16,16 @@ For a double complex `K`, a morphism out of `(K.total c₁₂).X n` is determine
 restrictions to the pieces `K.ιTotal c₁₂ i j n h` (Mathlib's
 `HomologicalComplex₂.total.hom_ext`). When each column `K.X i` is, up to an isomorphism, a finite
 biproduct `⨁ F i` of complexes, each such piece is in turn the biproduct of the degrees
-`(F i s).X j`. This file states the resulting extensionality principle:
-
-* `HomologicalComplex.biproduct_hom_ext_f`: morphisms out of the degree `j` of a finite
-  biproduct of complexes agree when they agree on each `(biproduct.ι F s).f j`;
-* `HomologicalComplex₂.total.hom_ext_of_iso_biproduct`: morphisms out of `(K.total c₁₂).X n`
-  agree when they agree on each `(biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n h`,
-  where `e i : K.X i ≅ ⨁ F i`.
+`(F i s).X j`. This file states the resulting extensionality principle,
+`HomologicalComplex₂.total.hom_ext_of_iso_biproduct`: morphisms out of `(K.total c₁₂).X n` agree
+when they agree on each `(biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n h`, where
+`e i : K.X i ≅ ⨁ F i`. The proof combines `HomologicalComplex₂.total.hom_ext` with
+`CategoryTheory.Functor.map_biproduct_hom_ext`, applied to the evaluation functor in degree `j`.
 -/
 
 public section
 
 open CategoryTheory Limits
-
-namespace HomologicalComplex
-
-variable {C : Type*} [Category* C] [Preadditive C] {ι : Type*} {c : ComplexShape ι}
-
-/-- Morphisms out of the degree `j` of a finite biproduct of complexes agree when they agree on
-the degree `j` of each summand. -/
-theorem biproduct_hom_ext_f {σ : Type*} [Finite σ] {F : σ → HomologicalComplex C c}
-    [HasBiproduct F] {j : ι} {A : C} {f g : (⨁ F).X j ⟶ A}
-    (h : ∀ s, (biproduct.ι F s).f j ≫ f = (biproduct.ι F s).f j ≫ g) : f = g := by
-  have := Fintype.ofFinite σ
-  have hid : 𝟙 ((⨁ F).X j) = ∑ s, (biproduct.π F s).f j ≫ (biproduct.ι F s).f j := by
-    have := congrArg (fun φ ↦ (eval C c j).map φ) (biproduct.total (f := F)).symm
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_sum] at this
-    simpa only [eval_map, eval_obj, comp_f] using this
-  rw [← Category.id_comp f, ← Category.id_comp g, hid]
-  simp only [Preadditive.sum_comp, Category.assoc, h]
-
-end HomologicalComplex
 
 namespace HomologicalComplex₂
 
@@ -66,7 +46,9 @@ theorem total.hom_ext_of_iso_biproduct {σ : I₁ → Type*} [∀ i, Finite (σ 
     f = g := by
   refine total.hom_ext _ fun i j hij ↦ ?_
   rw [← cancel_epi ((e i).inv.f j)]
-  exact HomologicalComplex.biproduct_hom_ext_f fun s ↦ h i j hij s
+  refine (HomologicalComplex.eval C c₂ j).map_biproduct_hom_ext fun s ↦ ?_
+  rw [HomologicalComplex.eval_map]
+  exact h i j hij s
 
 end HomologicalComplex₂
 
