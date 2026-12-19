@@ -882,6 +882,34 @@ lemma chainsFunctor_map_id_prod (N : ℤ) (M : C) {P P' : TopPair.{u}} (g : P �
   -- `rw [chainsFunctor_def]` fails here, since the right side is typed by the unfolded functor.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
 
+/-- At a fixed coefficient object `M`, `chainsFunctor C N` is the functor of extended relative
+singular chains with coefficients in `M`, with chain degree $n$ read in cochain degree $N - n$. -/
+noncomputable def sectRCompChainsFunctorIso (N : ℤ) (M : C) :
+    Prod.sectR M TopPair.{u} ⋙ chainsFunctor C N ≅
+      (TopPair.singularChainComplexFunctor C).obj M ⋙
+        (ComplexShape.embeddingUpIntLE N).extendFunctor C :=
+  Functor.isoWhiskerRight
+    ((Functor.currying.unitIso.app (TopPair.singularChainComplexFunctor C)).app M).symm
+    ((ComplexShape.embeddingUpIntLE N).extendFunctor C)
+
+/-- The components of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_hom_app (N : ℤ) (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C N M).hom.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- `simp` leaves `𝟙 X = 𝟙 Y`, where `X` and `Y` are the same complex written as a value of
+  -- `chainsFunctor` and as an extended complex, in categories whose instances agree only after
+  -- unfolding; `rw [chainsFunctor_obj]` cannot reach `X` inside `𝟙`, whose type depends on it.
+  rfl
+
+/-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_inv_app (N : ℤ) (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C N M).inv.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
+
 /-- The complexes of `chainsFunctor C N`, with chain degree $n$ in cochain degree $N - n$, are zero
 in the cochain degrees above `N`. -/
 instance isStrictlyLE_chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
