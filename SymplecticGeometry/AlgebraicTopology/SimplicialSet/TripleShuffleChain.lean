@@ -352,6 +352,7 @@ private lemma shuffleTop_chainComplexMap {K K' : SSet.{w}} {R T A : C} {m : ℕ}
   rw [shuffleTop, shuffleTop, Category.assoc, Category.assoc, ← this, ← tensorHom_id,
     tensorHom_comp_tensorHom_assoc, Category.comp_id]
 
+@[reassoc]
 private lemma shuffleTop_ιChainComplex {K : SSet.{w}} {R T : C} {m : ℕ} (x : K _⦋m⦌)
     (r n : ℕ) (h : m + r = n) :
     shuffleTop (T := T) (K.ιChainComplex (R := R) x) r n h =
@@ -429,6 +430,28 @@ private lemma shuffleTop_prodConeChain_succ {p q : ℕ} {R T A : C} {m : ℕ}
   rw [prodConeChain_chainComplexMap_whiskerRight _ _ rfl rfl]
   simp only [chainComplexMap_f_comp_assoc]
   rw [← comp_whiskerRight, δ_zero_comp_yonedaEquiv_symm_prodCone, whisker_exchange]
+/-- The shuffle map of the unique vertex of `Δ[0] ⊗ Δ[0]` with the top simplex of `Δ[r]` is the
+triple shuffle chain of `(Δ[0] ⊗ Δ[0]) ⊗ Δ[r]`. -/
+private lemma shuffleTop_shuffleChain_zero_zero {R T : C} (hm : 0 + 0 = 0) :
+    ∀ (r n : ℕ) (h : 0 + r = n) (h' : 0 + 0 + r = n),
+      shuffleTop (T := T) (shuffleChain R 0 0 0 hm) r n h =
+        tripleShuffleChain (R ⊗ T) 0 0 r n h'
+  | 0, n, h, h' => by
+    obtain rfl : n = 0 := by omega
+    rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
+      shuffleTop_ιChainComplex, shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
+      ι_chainComplexMap_f, tripleShuffleChain_zero_zero_zero]
+  | r + 1, n, h, h' => by
+    obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
+      shuffleTop_ιChainComplex, shuffleChain_zero_succ, Category.assoc, Category.assoc,
+      prodConeChain_chainComplexMap_whiskerRight _ _ (Subsingleton.elim (α := Fin 1) _ _)
+        (Subsingleton.elim (α := Fin 1) _ _),
+      chainComplexMap_f_comp_assoc, whisker_exchange, ← chainComplexMap_f_comp_assoc,
+      ← shuffleTop_ιChainComplex_assoc (R := R) (T := T) _ r n (by omega),
+      ← shuffleChain_zero_zero R hm,
+      shuffleTop_shuffleChain_zero_zero hm r n (by omega) (by omega),
+      tripleShuffleChain_zero_zero_succ]
 
 end Shuffle
 
