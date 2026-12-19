@@ -1092,16 +1092,15 @@ theorem prod_subcomplex_mk (s : X.Idx) (t : Y.Idx) :
 
 /-- The first projection from the product of cells is piecewise linear. -/
 theorem isPLMap_prod_fst :
-    (X.prod Y).triangulation.IsPLMap X.triangulation (Prod.fst : X.prod Y → X) :=
-  -- `(X.prod Y).triangulation` is `X.triangulation.prod Y.triangulation` by definition
-  -- (`prod_triangulation`), on the carrier `X × Y`, which a rewrite cannot reach.
-  OrderedTriangulation.isPLMap_fst _ _
+    (X.prod Y).triangulation.IsPLMap X.triangulation (Prod.fst : X.prod Y → X) := by
+  rw [prod_triangulation]
+  exact OrderedTriangulation.isPLMap_fst _ _
 
 /-- The second projection from the product of cells is piecewise linear. -/
 theorem isPLMap_prod_snd :
-    (X.prod Y).triangulation.IsPLMap Y.triangulation (Prod.snd : X.prod Y → Y) :=
-  -- As for `isPLMap_prod_fst`, the product triangulation is reached by definition.
-  OrderedTriangulation.isPLMap_snd _ _
+    (X.prod Y).triangulation.IsPLMap Y.triangulation (Prod.snd : X.prod Y → Y) := by
+  rw [prod_triangulation]
+  exact OrderedTriangulation.isPLMap_snd _ _
 
 /-- The barycentric coordinates of the first coordinate of a point `p` of the product of cells
 are the first marginal of the barycentric coordinates of `p`. -/
@@ -1136,8 +1135,8 @@ def prodComm : Iso (X.prod Y) (Y.prod X) where
   toPLHomeomorph := OrderedTriangulation.prodComm X.triangulation Y.triangulation
   idxIso := (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx)
   stratum_apply' p := by
-    rw [OrderedTriangulation.coe_prodComm, prod_stratum, prod_stratum, OrderIso.prodComm_apply,
-      Prod.fst_swap, Prod.snd_swap, Prod.swap_prod_mk]
+    rw [OrderedTriangulation.coe_prodComm, OrderIso.prodComm_apply]
+    simp [prod_stratum]
 
 /-- The **associator** of products of cells: `(X × Y) × Z ≃ X × (Y × Z)`, as an isomorphism of
 cells. It is the associator of products of triangulations (`OrderedTriangulation.prodAssoc`) on
@@ -1146,8 +1145,8 @@ def prodAssoc : Iso ((X.prod Y).prod Z) (X.prod (Y.prod Z)) where
   toPLHomeomorph := OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation
   idxIso := OrderIso.prodAssoc X.Idx Y.Idx Z.Idx
   stratum_apply' p := by
-    rw [OrderedTriangulation.coe_prodAssoc, prod_stratum, prod_stratum, prod_stratum, prod_stratum,
-      OrderIso.prodAssoc_apply, Equiv.prodAssoc_apply]
+    rw [OrderedTriangulation.coe_prodAssoc, OrderIso.prodAssoc_apply]
+    simp [prod_stratum]
 
 @[simp]
 theorem prodComm_toPLHomeomorph :
