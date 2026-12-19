@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import SymplecticGeometry.Logic.Embedding.Basic
+public import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus

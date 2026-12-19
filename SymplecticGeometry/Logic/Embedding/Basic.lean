@@ -15,7 +15,7 @@ functions `α → β` and the embeddings `α ↪ β`, in both directions.
 
 ## Main results
 
-* `Equiv.coe_subtypeInjectiveEquivEmbedding_apply`: the embedding of an injective function is
+* `Equiv.subtypeInjectiveEquivEmbedding_apply`: the embedding of an injective function is
   that function.
 * `Equiv.subtypeInjectiveEquivEmbedding_symm_apply`: the injective function of an embedding is
   that embedding.
@@ -27,9 +27,9 @@ namespace Equiv
 
 /-- The embedding that `subtypeInjectiveEquivEmbedding` gives an injective function `f` is `f`. -/
 @[simp]
-theorem coe_subtypeInjectiveEquivEmbedding_apply {α β : Sort*}
+theorem subtypeInjectiveEquivEmbedding_apply {α β : Sort*}
     (f : {f : α → β // Function.Injective f}) :
-    ⇑(subtypeInjectiveEquivEmbedding α β f) = f.val :=
+    subtypeInjectiveEquivEmbedding α β f = ⟨f.val, f.property⟩ :=
   (rfl)
 
 /-- The injective function that the inverse of `subtypeInjectiveEquivEmbedding` gives an embedding
