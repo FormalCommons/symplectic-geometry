@@ -57,7 +57,8 @@ normal form; that theorem gives a saddle chart, but not one attached to a given 
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Lemma 2.2 and §3.
 -/
 

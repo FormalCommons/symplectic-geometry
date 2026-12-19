@@ -218,7 +218,8 @@ compact, the lift is a smooth embedding by
   Lemma 11.13 (a): the one-form `ι_X ω` vanishes on the stable manifold of a critical point of a
   Weinstein structure, so that its intersection with a regular level is isotropic for the contact
   structure there
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Part I, §3: the time at which an orbit of a gradient-like field reaches a level
 -/
 
