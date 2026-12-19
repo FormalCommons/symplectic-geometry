@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
 import TauCeti.Logic.Equiv.Basic
 
 /-!
@@ -45,8 +44,9 @@ attached to each other; that argument is not made here.
 
 The last proof adapts Tau Ceti's `TauCeti.DualGraph.exists_iso_contractTail_contractTail`
 (`DualGraph/Stabilization.lean`) from dual graphs to curves: the isomorphism is built with
-`TauCeti.NodalGluing.AuxiliaryIso.ofMatching` in place of `TauCeti.DualGraph.Iso.ofSubtypeSubtype`,
-and the hypothesis that the tails have different nodes replaces the stable range.
+`TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe` in place of
+`TauCeti.DualGraph.Iso.ofSubtypeSubtype`, and the hypothesis that the tails have different nodes
+replaces the stable range.
 
 ## References
 
@@ -64,14 +64,6 @@ open scoped ContDiff Manifold
 namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
-
-/-- The flag points of the data with a component deleted lie on the components of the flag points
-of the original data. -/
-@[simp]
-theorem coe_fst_flagPoint_deleteComponent {v : ι}
-    (q : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v} × Bool) :
-    ((flagPoint (d.deleteComponent v) q).1 : ι) = (flagPoint d (q.1.val, q.2)).1 :=
-  congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent q)
 
 section TwoTails
 
@@ -216,17 +208,7 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁
     ((fst_ne_fst_iff_of_tail_of_tail htail₂ htail₁ hne.symm).mp hp.symm) hm₁
   refine ⟨_, _, .tail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
     .tail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
-  -- The components left over are the same subtype of `C.ι` in the two nested orders, and so are
-  -- the flag pairs left over, of `C.Flag`. For the components, this is Tau Ceti's
-  -- `Equiv.subtypeSubtypeComm` written out, so that `σ i` and `i` are the same component of `C`
-  -- by definition, which the identity diffeomorphisms `e` need.
-  let σ : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩} ≃ {i : {i // i ≠ v₂} // i ≠ ⟨v₁, hne⟩} :=
-    { toFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-        fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-      invFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-        fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
+  -- The flag pairs left over are the same subtype of `C.Flag` in the two nested orders.
   let φ := Equiv.subtypeSubtypeComm (E := C.Flag)
     (p := fun f ↦ C.data.fst f ≠ v₁ ∧ C.data.snd f ≠ v₁)
     (q := fun f ↦ C.data.fst f ≠ v₂ ∧ C.data.snd f ≠ v₂)
@@ -235,38 +217,23 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁
     (q' := fun f ↦ (C.data.deleteComponent v₁).fst f ≠ ⟨v₂, hne.symm⟩ ∧
       (C.data.deleteComponent v₁).snd f ≠ ⟨v₂, hne.symm⟩)
     (fun _ _ ↦ by simp [Subtype.ext_iff]) (fun _ _ ↦ by simp [Subtype.ext_iff])
-  let e : ∀ i, C.X i.val.val ≃ₘ^n⟮I, I⟯ C.X (σ i).val.val := fun i ↦
-    Diffeomorph.refl I (C.X i.val.val) n
-  -- Points of the twice contracted normalizations, compared in the normalization of `C`.
-  let ν₁ (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, C.X i.val.val) : Σ i, C.X i :=
-    Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x)
-  let ν₂ (x : Σ i : {i : {i // i ≠ v₂} // i ≠ ⟨v₁, hne⟩}, C.X i.val.val) : Σ i, C.X i :=
-    Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x)
-  have hν₂ : Function.Injective ν₂ :=
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
-      (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
-  have hν (x) : ν₂ (Diffeomorph.sigmaCongr σ e x) = ν₁ x := by
-    rw [Diffeomorph.sigmaCongr_apply]
-    -- `σ` does not move the underlying component of `C`, and `e` is the identity.
-    rfl
-  have hνflag₁ (q) : ν₁ (flagPoint (C.contractTail htail₁ hm₁ |>.contractTail htail₂' hm₂').data q)
-      = flagPoint C.data (q.1.val.val, q.2) := by
-    simp only [ν₁, contractTail_data, sigmaMap_flagPoint_deleteComponent]
-  have hνflag₂ (q) : ν₂ (flagPoint (C.contractTail htail₂ hm₂ |>.contractTail htail₁' hm₁').data q)
-      = flagPoint C.data (q.1.val.val, q.2) := by
-    simp only [ν₂, contractTail_data, sigmaMap_flagPoint_deleteComponent]
-  have hmark (l : N ⊕ R) : Diffeomorph.sigmaCongr σ e
-      ((C.contractTail htail₁ hm₁ |>.contractTail htail₂' hm₂').marking.point l) =
-      (C.contractTail htail₂ hm₂ |>.contractTail htail₁' hm₁').marking.point l := by
-    refine hν₂ ?_
-    rw [hν]
+  -- The marks of the twice contracted curves, compared in the normalization of `C`.
+  have hmark (l : N ⊕ R) :
+      Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
+        ((C.contractTail htail₁ hm₁ |>.contractTail htail₂' hm₂').marking.point l) :
+          Σ i : {i // i ≠ v₁}, C.X i) =
+        Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
+          ((C.contractTail htail₂ hm₂ |>.contractTail htail₁' hm₁').marking.point l) :
+            Σ i : {i // i ≠ v₂}, C.X i) := by
     have h₁ := C.sigmaMap_sigmaMap_point_contractTail_contractTail htail₁ hm₁ htail₂ hm₂ hne hp l
     have h₂ := C.sigmaMap_sigmaMap_point_contractTail_contractTail htail₂ hm₂ htail₁ hm₁ hne.symm
       hp.symm l
     refine h₁.trans (h₂.trans ?_).symm
     split_ifs <;> simp_all
-  exact AuxiliaryIso.ofMatching σ e φ
-    (fun q ↦ ⟨q.2, hν₂ (by rw [hν, hνflag₁, hνflag₂, Equiv.coe_coe_subtypeSubtypeComm_apply])⟩)
+  exact AuxiliaryIso.ofSubtypeNeSubtypeNe hne φ
+    (fun q ↦ ⟨q.2, by
+      simp only [contractTail_data, sigmaMap_flagPoint_deleteComponent,
+        Equiv.coe_coe_subtypeSubtypeComm_apply, φ]⟩)
     (Equiv.refl R) (fun _ ↦ hmark _) (fun _ ↦ hmark _)
 
 end AuxiliaryMarkedCurve
