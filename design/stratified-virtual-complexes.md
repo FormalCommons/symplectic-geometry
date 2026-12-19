@@ -179,7 +179,7 @@ part adds these.
   `Topology/ImplicitAtlas/VirtualComplex/Prod.lean`, in the namespace
   `TauCeti.ImplicitAtlas.Core`. It is the product of flag totals of
   *Homotopy K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`)
-  applied to Tau Ceti's `partialVirtualShuffle`. Its associativity compares
+  applied to a product of the partial complexes. Its associativity compares
   the product atlases $(A_1\sqcup A_2)\sqcup A_3$ and
   $A_1\sqcup(A_2\sqcup A_3)$. These live on $(X_1\times X_2)\times X_3$
   and $X_1\times(X_2\times X_3)$, while Tau Ceti's relabelling
@@ -195,6 +195,40 @@ part adds these.
   atlas uses the comparison $C^\bullet_{\rm vir}(-;B)\to
   C^\bullet_{\rm vir}(-;B')$ for $B\subseteq B'$, which *Virtual fundamental
   class* needs for the independence of the virtual class and builds there.
+- **The product is built for indexed chains with a product.** *Flow
+  category diagrams* (part 70) takes the product maps of its augmented
+  complexes from this product, and its vertex complexes are the
+  `virtualComplexWith` of part 68's `IndexedChains` for the chains of a
+  `FlowChainModel` of part 71 (its Decisions 8 and 9), not Tau Ceti's
+  singular ones. So the product is built once on part 68's abstraction,
+  as the enlargement map `virtualComplexEnlargeAt` is, and adds no second
+  chain abstraction. For `F₁ : IndexedChains k A₁`,
+  `F₂ : IndexedChains k A₂` and `F : IndexedChains k (A₁ ⊕ A₂)`, a
+  structure `IndexedChains.Product F₁ F₂ F` gives, for finite `S₁` and
+  `S₂`, a chain map from `F₁.chains S₁ L P ⊗ F₂.chains S₂ L' Q` to
+  `F.chains (S₁.disjSum S₂) (L ⊗ L') (P × Q)`, natural in `L`, `L'`,
+  `P` and `Q`, and its compatibility with `cross` at a new index of
+  either factor: up to the associators of the products of pairs and of
+  modules at an index of the second, and also the symmetry that moves the
+  new singular chain past the chains of the second factor, with its Koszul
+  sign, at an index of the first.
+  Naturality in `P` and `Q` makes it equivariant for the diagonal actions,
+  so it descends to the invariant chains of the partial complexes. Its
+  associativity is a predicate `IndexedChains.Product.IsAssoc` on the four
+  products of a triple, with `F` on $A_1\sqcup(A_2\sqcup A_3)$ read on
+  $(A_1\sqcup A_2)\sqcup A_3$ through `IndexedChains.comap` along
+  `Equiv.sumAssoc`. The singular instance `IndexedChains.Product.singular`
+  uses `TopCat.shufflePair`; its compatibility with `cross` and its
+  associativity are the chain-level associativity of the shuffle map
+  (#17530), with `TopCat.tensorBraiding_hom_comp_shufflePair` for the
+  symmetry; part 70 builds the instance
+  for its chain models, whose products are strictly associative by
+  Decision 3 of `design/circle-implicit-atlases.md`. The milestone's
+  `virtualComplexProd` keeps Tau Ceti's singular complexes and
+  `partialVirtualShuffle`, and `virtualComplexProdWith_singular` says
+  that `virtualComplexWithSingularIso` carries the general product of the
+  singular instance to it, as `virtualComplexEnlarge_insert` does for the
+  enlargement.
 
 ## Files
 
@@ -248,17 +282,37 @@ Under `Topology/ImplicitAtlas/`:
   (`exists_stratifiedCycle`), whose image generates the local homology. No
   atlas here.
 - `CellLike/QuasiIso.lean`. The main results below.
-- `VirtualComplex/Prod.lean`. `TauCeti.ImplicitAtlas.Core.virtualComplexProd`:
-  for compact $K_1\subseteq X_1$, $K_2\subseteq X_2$ and finite
-  $B\subseteq A_1\sqcup A_2$, the chain map
+- `VirtualComplex/Prod.lean`. `IndexedChains.Product F₁ F₂ F`, with its
+  `@[ext]`, and `IndexedChains.Product.singular`, as *Decisions* says.
+  For a product `P`, compact $K_1\subseteq X_1$, $K_2\subseteq X_2$ and
+  finite $B\subseteq A_1\sqcup A_2$, with $B_1$ and $B_2$ its preimages
+  under the two inclusions, so that $B$ is `B₁.disjSum B₂`:
+  `TauCeti.ImplicitAtlas.Core.virtualComplexProdWith P`, the chain map
   $C^\bullet_{\rm vir}(K_1;B_1)\otimes C^\bullet_{\rm vir}(K_2;B_2)\to
-  C^\bullet_{\rm vir}(K_1\times K_2;B)$ of the relative complexes of the
-  product atlas, natural in $K_1$ and $K_2$ (`virtualComplexProd_naturality`);
-  `virtualComplexProd_globalTrace` (with the product of the global traces).
+  C^\bullet_{\rm vir}(K_1\times K_2;B)$ of the relative complexes
+  `virtualComplexWith` of `F₁`, `F₂` and `F` of the product atlas,
+  natural in $K_1$ and $K_2$ (`virtualComplexProdWith_naturality`);
+  `virtualComplexProdWith_globalTraceWith` (with the product `P` on the
+  obstruction side). The singular case:
+  `TauCeti.ImplicitAtlas.Core.virtualComplexProd`, the same map for Tau
+  Ceti's complexes, from `partialVirtualShuffle`, with
+  `virtualComplexProd_naturality`, `virtualComplexProd_globalTrace` (with
+  the product of the global traces) and `virtualComplexProdWith_singular`.
 - `VirtualComplex/ProdAssoc.lean`. `TauCeti.ImplicitAtlas.transportBase`,
   the transport of an atlas along a homeomorphism of its base, with its
-  virtual complexes as a pullback; `virtualComplexProd_assoc` and
-  `virtualComplexProd_enlarge`.
+  virtual complexes as a pullback, for any `IndexedChains`;
+  `IndexedChains.comap` along an equivalence of index types, with the
+  isomorphism of the virtual complexes of a relabelled atlas with those of
+  the comap; `IndexedChains.Product.IsAssoc` and
+  `IndexedChains.Product.singular_isAssoc`;
+  `virtualComplexProdWith_assoc` for products that satisfy `IsAssoc`;
+  `virtualComplexProdWith_enlargeAt`, for $\alpha\notin B_1$ or
+  $\alpha\notin B_2$: the product commutes with part 68's
+  `virtualComplexEnlargeAt` at `Sum.inl α` or `Sum.inr α`, up to the
+  symmetry and sign of the compatibility of `P` with `cross`; and, for Tau
+  Ceti's complexes, `virtualComplexProd_assoc` and
+  `virtualComplexProd_enlarge`, the latter for part 68's
+  `virtualComplexEnlarge` along $B_1\subseteq B_1'$ and $B_2\subseteq B_2'$.
 
 ## Main results
 
@@ -299,10 +353,16 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   sheaf, with local orientability for atlases with boundary over `k`; from
   `VirtualCohomology.lean`, the purity of the virtual complexes, the
   isomorphism of their degree-zero cohomology with $\mathfrak o_X$ and their
-  local description at a point; and the enlargement map, for
-  `VirtualComplex/ProdAssoc.lean` only.
+  local description at a point; `IndexedChains`, its virtual complexes and
+  `virtualComplexWithSingularIso` (`VirtualComplex/Chains.lean`), for
+  `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`; and the
+  enlargement maps `virtualComplexEnlargeAt` and `virtualComplexEnlarge`
+  (`VirtualComplex/Enlarge.lean`), for `VirtualComplex/ProdAssoc.lean`
+  only.
 - *Homotopy K-sheaves*: the product of flag totals
   (`IntervalDiagram/Product.lean`), for `VirtualComplex/Prod.lean` only.
+- The chain-level associativity of the shuffle map (#17530), for
+  `IndexedChains.Product.singular` and `singular_isAssoc`.
 - Tau Ceti and Mathlib, as listed above.
 
 ## Building issues
@@ -332,11 +392,13 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `VirtualCohomology.lean`.
 9. **The product of virtual complexes.** `VirtualComplex/Prod.lean`. About
    350 lines. Blocked by the issue of *Homotopy K-sheaves* that builds
-   `IntervalDiagram/Product.lean`.
-10. **Associativity and enlargement.** `VirtualComplex/ProdAssoc.lean`. About
-    300 lines. Transports one product atlas along `Homeomorph.prodAssoc`
-    before comparing it with the other. Blocked by 9 and by the issue of
-    *Virtual fundamental class* that builds the enlargement map.
+   `IntervalDiagram/Product.lean` and by the issue of *Virtual fundamental
+   class* that builds `VirtualComplex/Chains.lean`, and by #17530.
+10. **Associativity and enlargement.** `VirtualComplex/ProdAssoc.lean`.
+    Transports one product atlas along `Homeomorph.prodAssoc`
+    before comparing it with the other. Blocked by 9, by the issue of
+    *Virtual fundamental class* that builds the enlargement maps, and by
+    #17530.
 
 Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 1
 (its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9
