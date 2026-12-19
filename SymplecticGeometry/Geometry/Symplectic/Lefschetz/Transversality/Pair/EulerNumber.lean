@@ -14,7 +14,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 # The Euler number of the bundle of pairs
 
 A pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` (the bundle `L^{⊗k}` of
-`AsymptoticallyHolomorphic/Power/Basic.lean`) is a section of the fibrewise direct sum
+`Topology/VectorBundle/Associated/Circle/Power.lean`) is a section of the fibrewise direct sum
 `PowerBundle P k ×ᵇ PowerBundle P k`, the bundle `L^{⊗k} ⊗ ℂ²`, a complex vector bundle of rank
 two. Over a closed oriented four-manifold, the number of zeros of a transverse pair, counted with
 signs, is the evaluation of the Euler class of this bundle on the fundamental class. This file
