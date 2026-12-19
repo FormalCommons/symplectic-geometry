@@ -241,21 +241,13 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z :=
     -- `ι` is the identity map of `E`.
     rfl
-  have hPP (v : E) : P (P v) = P v := congr($(hP.eq) v)
   have hE : IsCompl Eₛ Eᵤ := by
-    refine ⟨Submodule.disjoint_def.2 fun v hvs hvu ↦ ?_,
-      Submodule.codisjoint_iff_exists_add_eq.2 fun v ↦
-        ⟨ι (P v), v - ι (P v), ?_, ?_,
-          add_sub_cancel _ _⟩⟩
-    · rw [← SetLike.mem_coe, hEₛ] at hvs
-      rw [← SetLike.mem_coe, hEᵤ] at hvu
-      obtain ⟨w, rfl⟩ := hvs
-      exact (hPP w).symm.trans hvu
-    · rw [← SetLike.mem_coe, hEₛ]
-      exact ⟨v, rfl⟩
-    · rw [← SetLike.mem_coe, hEᵤ]
-      -- `ι` is the identity map of `E`.
-      exact (map_sub P v (P v)).trans (sub_eq_zero.2 (hPP v).symm)
+    have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
+      SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
+    have h₂ : Eᵤ = (P : E →ₗ[ℝ] E).ker := SetLike.coe_injective hEᵤ
+    rw [h₁, h₂]
+    exact LinearMap.IsIdempotentElem.isCompl
+      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
   obtain ⟨hax₁, hax₂⟩ := φ.eventually_forall_comp_comp_symm_mem_range_and_eq_zero
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr hPq isCompact_Icc (K := Icc (-1) 1)
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
