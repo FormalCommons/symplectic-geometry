@@ -342,12 +342,10 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
     refine ⟨single e 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have hσ : σ = e := by
         refine AbstractSimplicialComplex.RealizationCell.ext ?_
-        rcases (mem_addSingletons _).mp σ.val.property with h | ⟨v, hv⟩
-        · exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
-            rw [σ.property]; exact hV.le)
-        · have := σ.property
-          rw [hv, Finset.card_singleton] at this
-          omega
+        have h := mem_of_mem_addSingletons_of_one_lt_card σ.val.property
+          (by rw [σ.property]; omega)
+        exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
+          rw [σ.property]; exact hV.le)
       simp [hσ]
     · rw [OrderedSimplicialChain.boundary_single_one, OrderedSimplicialChain.support_boundaryCell,
         Finset.mem_image] at hτ
