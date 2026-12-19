@@ -62,18 +62,6 @@ an open `U` are `LocallyConstant U M`, and its maps restrict functions. -/
   map i := ModuleCat.ofHom
     (LocallyConstant.comapₗ k ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩)
 
-theorem locallyConstantModuleCatPresheaf_obj (U : (Opens X)ᵒᵖ) :
-    (locallyConstantModuleCatPresheaf X k M).obj U = ModuleCat.of k (LocallyConstant U.unop M) :=
-  rfl
-
-variable {X k M} in
-@[simp]
-theorem locallyConstantModuleCatPresheaf_map_apply {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
-    (f : LocallyConstant U.unop M) :
-    (locallyConstantModuleCatPresheaf X k M).map i f =
-      f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
-  rfl
-
 /-- The sections of `locallyConstantModuleCatPresheaf X k M` over `U` are the locally constant
 `M`-valued functions on `U`, as a `k`-linear equivalence. -/
 def locallyConstantModuleCatPresheafObjEquiv (U : (Opens X)ᵒᵖ) :
@@ -181,7 +169,12 @@ def locallyConstantModuleCatSheafMap (f : M →ₗ[k] N) :
     { app _ := ModuleCat.ofHom (LocallyConstant.mapₗ k f)
       naturality _ _ _ := rfl }
 
-@[simp]
+/-- The morphism given by `f` sends a locally constant function `g`, taken as a section by
+unfolding the definition of the sheaf, to `f ∘ g`. This is not a `simp` lemma: use
+`locallyConstantModuleCatSheafMap_hom_app_objEquiv` and
+`locallyConstantModuleCatSheafObjEquiv_symm_hom_app`, which do not unfold sections. It stays for
+`TauCeti.LocalCoefficientSystem.flatSectionsConstantNatIso`, whose components take functions as
+sections in the same way. -/
 theorem locallyConstantModuleCatSheafMap_hom_app_apply (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
     (locallyConstantModuleCatSheafMap X f).hom.app U g = g.map f :=
