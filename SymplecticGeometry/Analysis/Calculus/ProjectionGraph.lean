@@ -1,0 +1,107 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+
+/-!
+# Regularity of graphs over the range of a projection
+
+Let `P` be an idempotent continuous linear endomorphism of a finite-dimensional space `E`, and
+`G : E → E` a graph map over its range: `P ∘ G = 0` and `G ∘ P = G`. This file shows that the
+graph `w ↦ w + G w` gains the regularity of a straightening map: if a `C^n` map `φ`, with
+invertible derivative at a point `x₀ = v₀ + G v₀` of the graph, sends the graph near `v₀` into the
+range of `P`, and `G` is differentiable at `v₀`, then `G` is `C^n` at `v₀`
+(`ContDiffAt.of_comp_graph_mem_range`).
+
+## Proof
+
+Let `ψ` be the local inverse of `φ` at `x₀` (Mathlib's `HasStrictFDerivAt.localInverse`), which
+is `C^n` at `φ x₀` by `ContDiffAt.to_localInverse`. The maps
+`K x = φ (P x + G x) + (x - P x)` and `H y = P (ψ (P y)) + (y - P y)` satisfy `H (K x) = x` near
+`v₀`, `H` is `C^n` at `K v₀` and `K` is differentiable at `v₀`, so `K` is `C^n` at `v₀` by
+`ContDiffAt.of_local_left_inverse_of_finrank_eq`. Near `v₀`, `G x = ψ (P (K x)) - P x`.
+-/
+
+public section
+
+open Filter Topology
+
+namespace ContDiffAt
+
+variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- **A graph straightened by a `C^n` map is `C^n`.** Let `E` be finite-dimensional, `P` an
+idempotent continuous linear endomorphism of `E`, and `G : E → E` with `P (G x) = 0` and
+`G (P x) = G x` for all `x`. Let `v₀ ∈ range P`, with `G` differentiable at `v₀`. Let `φ : E → E`
+be `C^n` at `v₀ + G v₀`, `n ≠ 0`, with derivative there a continuous linear equivalence, and let
+`φ (w + G w) ∈ range P` for every `w ∈ range P` near `v₀`. Then `G` is `C^n` at `v₀`. -/
+theorem of_comp_graph_mem_range [FiniteDimensional 𝕜 E] {P : E →L[𝕜] E}
+    (hP : IsIdempotentElem P) {G : E → E} (hPG : ∀ x, P (G x) = 0) (hGP : ∀ x, G (P x) = G x)
+    {v₀ : E} (hv₀ : v₀ ∈ P.range) (hG : DifferentiableAt 𝕜 G v₀) {φ : E → E}
+    {φ' : E ≃L[𝕜] E} {n : WithTop ℕ∞} (hφ : ContDiffAt 𝕜 n φ (v₀ + G v₀))
+    (hφ' : HasFDerivAt φ (φ' : E →L[𝕜] E) (v₀ + G v₀)) (hn : n ≠ 0)
+    (hmaps : ∀ᶠ w in 𝓝 v₀, w ∈ P.range → φ (w + G w) ∈ P.range) :
+    ContDiffAt 𝕜 n G v₀ := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  have hPP (x : E) : P (P x) = P x := by
+    simpa using congrArg (· x) hP.eq
+  have hrange (y : E) (hy : y ∈ P.range) : P y = y := by
+    obtain ⟨z, rfl⟩ := hy
+    exact hPP z
+  have hPv₀ : P v₀ = v₀ := hrange v₀ hv₀
+  set x₀ := v₀ + G v₀
+  have hstrict := hφ.hasStrictFDerivAt hφ' hn
+  set ψ := hstrict.localInverse φ φ' x₀
+  have hψ : ContDiffAt 𝕜 n ψ (φ x₀) := hφ.to_localInverse hφ' hn
+  -- The graph map, read through `P`, tends to `x₀`.
+  have hgraph : ContinuousAt (fun x ↦ P x + G x) v₀ :=
+    P.continuous.continuousAt.add hG.continuousAt
+  have hgraph₀ : P v₀ + G v₀ = x₀ := by rw [hPv₀]
+  have hlim : Tendsto (fun x ↦ P x + G x) (𝓝 v₀) (𝓝 x₀) := by
+    simpa only [hgraph₀] using hgraph.tendsto
+  have hleft : ∀ᶠ x in 𝓝 v₀, ψ (φ (P x + G x)) = P x + G x :=
+    hlim.eventually hstrict.eventually_left_inverse
+  have hmapsP : ∀ᶠ x in 𝓝 v₀, φ (P x + G x) ∈ P.range := by
+    have hPc : Tendsto P (𝓝 v₀) (𝓝 v₀) := by
+      simpa [hPv₀] using P.continuous.tendsto v₀
+    filter_upwards [hPc.eventually hmaps] with x hx
+    simpa [hGP] using hx ⟨x, rfl⟩
+  set K : E → E := fun x ↦ φ (P x + G x) + (x - P x)
+  set H : E → E := fun y ↦ P (ψ (P y)) + (y - P y)
+  have hPK (x : E) (hx : φ (P x + G x) ∈ P.range) : P (K x) = φ (P x + G x) := by
+    simp [K, hrange _ hx, hPP]
+  have hHK : ∀ᶠ x in 𝓝 v₀, H (K x) = x := by
+    filter_upwards [hleft, hmapsP] with x hl hm
+    simp only [H, hPK x hm, hl, map_add, hPG, hPP, add_zero, K]
+    abel
+  have hφx₀ : φ x₀ ∈ P.range := by
+    have := hmapsP.self_of_nhds
+    rwa [hgraph₀] at this
+  have hKv₀ : K v₀ = φ x₀ := by simp [K, hPv₀, x₀]
+  have hPKv₀ : P (K v₀) = φ x₀ := by rw [hKv₀, hrange _ hφx₀]
+  have hH : ContDiffAt 𝕜 n H (K v₀) := by
+    refine (P.contDiff.contDiffAt.comp _ ?_).add (contDiffAt_id.sub P.contDiff.contDiffAt)
+    exact (hPKv₀ ▸ hψ).comp _ P.contDiff.contDiffAt
+  have hK : DifferentiableAt 𝕜 K v₀ := by
+    refine DifferentiableAt.add ?_ (differentiableAt_id.sub P.differentiableAt)
+    refine DifferentiableAt.comp _ ?_ (P.differentiableAt.add hG)
+    rw [hgraph₀]
+    exact hφ.differentiableAt hn
+  have hKn : ContDiffAt 𝕜 n K v₀ := hH.of_local_left_inverse_of_finrank_eq hK hHK hn rfl
+  have hGK : ContDiffAt 𝕜 n (fun x ↦ ψ (P (K x)) - P x) v₀ :=
+    ((hPKv₀ ▸ hψ).comp v₀ (P.contDiff.comp_contDiffAt v₀ hKn)).sub P.contDiff.contDiffAt
+  refine hGK.congr_of_eventuallyEq ?_
+  filter_upwards [hleft, hmapsP] with x hl hm
+  simp [hPK x hm, hl]
+
+end ContDiffAt
+
+end
