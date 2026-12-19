@@ -8,8 +8,8 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Local
@@ -152,7 +152,7 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
   -- The family `F (u, s) = φₛ(T, e_a u)`.
   set F : La × (ι → ℝ) → M := fun p ↦ flowOf (X₀ + ∑ i, p.2 i • Y i) T (ea p.1)
   have hF : ContMDiff (𝓘(ℝ, La).prod 𝓘(ℝ, ι → ℝ)) 𝓘(ℝ, E) ∞ F :=
-    (contMDiff_flowOf_add_sum_smul hX₀.contMDiff hY).comp
+    (contMDiff_flowOf_add_sum_smul le_top hX₀.contMDiff hY).comp
       (contMDiff_snd.prodMk (contMDiff_const.prodMk (hea.contMDiff.comp contMDiff_fst)))
   -- The open set of `(u, s)` with `‖s‖ < δ`, `e_a u ∈ O'`, `F (u, s) ∈ O` and spanning.
   have hS := isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀.contMDiff hY
