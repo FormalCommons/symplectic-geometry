@@ -97,9 +97,6 @@ In the namespace `Flow`:
   trajectory contains the orbit of each of its points that `φ` moves, so two records with the same
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
-* `value_apply_flow_mem_Ioo_ends_of_chain`, `mem_of_forall_apply_flow_mem_of_chain`: the orbits of
-  a broken trajectory lie strictly between the levels of its ends, and the recorded points on the
-  levels that a piece of an orbit crosses lie on that piece.
 * `continuousOn_brokenTrajectoryLevelPoint`: for isolated rest points on a compact Hausdorff
   space, it is continuous in the record and the level together.
 * `continuous_brokenTrajectoryLevelPoint`: for a fixed record, it is continuous in the level.
@@ -472,34 +469,6 @@ variable {p r : M} {c : ι → ℝ} {w : ι → M} {k : ℕ} {x : Fin (k + 1) �
   (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
   (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i)
 include hf hstrict hxne hz hw
-
-/-- **The recorded points on the levels that an orbit crosses during a time interval lie on that
-piece of the orbit.** Let `w` record the broken trajectory through the chain `x` of rest points,
-`x j ≠ x (j + 1)`, made of the orbits of the points `z j`, for `f` continuous and strictly
-decreasing along the orbit of each point that `φ` moves. If the orbit of `z j` stays in `V` for
-times in `[t₁, t₂]`, then so do the recorded points on the levels it crosses during that time. -/
-theorem mem_of_forall_apply_flow_mem_of_chain {j : Fin k} {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) {V : Set M}
-    (hV : ∀ s ∈ Icc t₁ t₂, φ s (z j) ∈ V) {i : ι}
-    (hi : c i ∈ Icc (f (φ t₂ (z j))) (f (φ t₁ (z j)))) : w i ∈ V := by
-  have hg : Continuous fun t ↦ f (φ t (z j)) :=
-    hf.comp (φ.continuous continuous_id continuous_const)
-  obtain ⟨s, hs, hsi⟩ := intermediate_value_Icc' ht hg.continuousOn hi
-  obtain ⟨hwc, hwz⟩ := hw i
-  rw [eq_of_value_eq_of_chain hf hstrict hxne hz (m := w i) (m' := φ s (z j)) (Or.inr hwz)
-    (Or.inr ⟨j, s, rfl⟩) (hwc.trans hsi.symm)]
-  exact hV s hs
-
-omit hw in
-/-- **The orbits of a broken trajectory lie strictly between the levels of its ends.** For `f`
-continuous and strictly decreasing along the orbit of each point that `φ` moves, if consecutive
-points `x j ≠ x (j + 1)` of a chain from `p` to `r` are joined by the orbits of the points `z j`,
-then `f` takes values in `Ioo (f r) (f p)` along these orbits. -/
-theorem value_apply_flow_mem_Ioo_ends_of_chain (hx0 : x 0 = p) (hxk : x (Fin.last k) = r)
-    (j : Fin k) (t : ℝ) : f (φ t (z j)) ∈ Ioo (f r) (f p) := by
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
-  have h := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
-  rw [← hx0, ← hxk]
-  exact ⟨(hanti (Fin.le_last _)).trans_lt h.1, h.2.trans_le (hanti (Fin.zero_le _))⟩
 
 /-- **Records just above a point of a trajectory of the chain are close to it.** -/
 private theorem exists_lt_apply_mem_of_flow (hdense : Ioo (f r) (f p) ⊆ closure (range c))

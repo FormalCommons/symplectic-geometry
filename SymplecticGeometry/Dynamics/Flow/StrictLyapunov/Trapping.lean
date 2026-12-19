@@ -30,8 +30,10 @@ travel far from `m` without a definite change of `f`.
   or below that level (`Flow.exists_mem_nhds_forall_apply_neg_mem_of_le`). Indeed, take a closed
   neighbourhood `K` of `q` with no other rest point. The backward orbit of a point outside the
   interior of `K`, at or above the level of `q`, leaves `K`: otherwise it would converge to `q` in
-  backward time, so that `f` would be below `f q` at that point, or the point would be `q`. By
-  compactness it leaves `K` within a time `T` that does not depend on the point. An orbit that
+  backward time, so that `f` would be below `f q` at that point, or the point would be `q`
+  (`Flow.eq_of_forall_apply_neg_mem_of_le`). By compactness it leaves `K` within a time `T` that
+  does not depend on the point (Tau Ceti's `Flow.exists_forall_exists_mem_Ioo_apply_mem`, for the
+  reversed flow). An orbit that
   starts so close to `q` that it stays in the interior of `K` up to time `T`, and that later leaves
   that interior for the first time, would then have left `K` earlier.
 
@@ -51,6 +53,8 @@ above.
 
 * `Flow.exists_mem_nhds_forall_apply_mem_of_sub_le`: near a point that the flow moves, an orbit
   losing little height stays close.
+* `Flow.eq_of_forall_apply_neg_mem_of_le`: a point at or above the level of an isolated rest point
+  whose backward orbit stays near it is that rest point.
 * `Flow.exists_mem_nhds_forall_apply_mem_of_le`: near an isolated rest point, an orbit staying at
   or above its level stays close.
 * `Flow.exists_mem_nhds_forall_apply_neg_mem_of_le`: the same backwards in time, at or below the
@@ -113,6 +117,30 @@ variable [CompactSpace M] [T2Space M] (hf : Continuous f)
   (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
 include hf hstrict
 
+/-- **A point whose backward orbit stays near an isolated rest point, at or above its level, is
+that rest point.** Let `f` be continuous and strictly decreasing along the orbit of each point that
+`φ` moves, on a compact Hausdorff space, and let `K` be a closed set with no rest point but `q`.
+If `f q ≤ f u` and `φ (-t) u ∈ K` for every `t > 0`, then `u = q`: otherwise the backward orbit of
+`u` would converge to `q`, and `f` would be strictly below `f q` at `u`. -/
+theorem eq_of_forall_apply_neg_mem_of_le {q u : M} {K : Set M} (hK : IsClosed K)
+    (hKq : ∀ y ∈ K, (∀ t, φ t y = y) → y = q) (hu : ∀ t, 0 < t → φ (-t) u ∈ K)
+    (hfu : f q ≤ f u) : u = q := by
+  have hanti := antitone_apply_of_strictAnti hstrict
+  by_cases hfix : ∀ t, φ t u = u
+  · exact hKq u (hfix (-1) ▸ hu 1 one_pos) hfix
+  push Not at hfix
+  -- The backward orbit of `φ (-1) u` stays in `K`, so it converges to `q`.
+  obtain ⟨p, rfl, hp⟩ := exists_mem_unstableSet_of_forall_mem_of_antitone hf
+    (hanti (φ (-1) u))
+    (fun y hy t ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t) hK
+    (finite_singleton q) hKq (w := φ (-1) u) fun t ht ↦ by
+      rw [← map_add]
+      simpa only [neg_neg] using hu (-(t + -1)) (by linarith)
+  have h₁ := hstrict u hfix (show (-1 : ℝ) < 0 by norm_num)
+  have h₂ := le_of_mem_unstableSet_of_antitone hp hf.continuousAt (hanti _)
+  simp only [map_zero_apply] at h₁
+  exact absurd (h₁.trans_le h₂) hfu.not_gt
+
 /-- **Near an isolated rest point, an orbit staying at or above its level stays close.** Let `f` be
 continuous and strictly decreasing along the orbit of each point that `φ` moves, on a compact
 Hausdorff space, and let `q` be a rest point with no other rest point nearby. For a neighbourhood
@@ -122,46 +150,22 @@ theorem exists_mem_nhds_forall_apply_mem_of_le {q : M} (hqfix : ∀ t, φ t q = 
     (hq : ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q) {U : Set M} (hU : U ∈ 𝓝 q) :
     ∃ V ∈ 𝓝 q, ∀ y ∈ V, ∀ t, 0 ≤ t → f q ≤ f (φ t y) → φ t y ∈ U := by
   have hanti := antitone_apply_of_strictAnti hstrict
-  have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
-    apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
   -- A closed neighbourhood `K ⊆ U` of `q` in which `q` is the only rest point.
   obtain ⟨K, ⟨hK, hKc⟩, hKU⟩ := (closed_nhds_basis q).mem_iff.1 (inter_mem hU hq)
   have hqK : q ∈ interior K := mem_interior_iff_mem_nhds.2 hK
   -- The backward orbit of a point outside the interior of `K`, at or above the level of `q`,
-  -- leaves `K` at a positive time.
+  -- leaves `K`, and by compactness it does so within a uniform time `T`.
   set B := (interior K)ᶜ ∩ {y | f q ≤ f y}
   have hBc : IsCompact B :=
     (isOpen_interior.isClosed_compl.inter (isClosed_le continuous_const hf)).isCompact
-  have hleave : ∀ u ∈ B, ∃ s, 0 < s ∧ φ (-s) u ∉ K := by
-    intro u ⟨hu, hfu⟩
-    by_contra! hin
-    -- Otherwise the backward orbit of `φ (-1) u` stays in `K`, so it converges to `q`.
-    obtain ⟨p, rfl, hp⟩ := exists_mem_unstableSet_of_forall_mem_of_antitone hf
-      (hanti (φ (-1) u)) hrest hKc (finite_singleton q)
-      (fun y hy hyfix ↦ (hKU hy).2 hyfix) (w := φ (-1) u) fun t ht ↦ by
-        rw [← map_add]
-        simpa only [neg_neg] using hin (-(t + -1)) (by linarith)
-    by_cases hfix : ∀ t, φ t u = u
-    · have h₁ := hin 1 one_pos
-      rw [hfix] at h₁
-      exact hu ((hKU h₁).2 hfix ▸ hqK)
-    · push Not at hfix
-      have h₁ := hstrict u hfix (show (-1 : ℝ) < 0 by norm_num)
-      have h₂ := le_of_mem_unstableSet_of_antitone hp hf.continuousAt (hanti _)
-      simp only [map_zero_apply] at h₁
-      exact absurd (h₁.trans_le h₂) hfu.out.not_gt
-  -- By compactness, it leaves `K` within a uniform time `T`.
-  obtain ⟨n, hn⟩ := hBc.elim_directed_cover
-    (fun n : ℕ ↦ ⋃ s ∈ Ioc (0 : ℝ) n, (φ (-s)) ⁻¹' Kᶜ)
-    (fun n ↦ isOpen_biUnion fun s _ ↦
-      hKc.isOpen_compl.preimage (φ.continuous continuous_const continuous_id))
-    (fun u hu ↦ by
-      obtain ⟨s, hs, hsK⟩ := hleave u hu
-      exact mem_iUnion.2 ⟨⌈s⌉₊, mem_iUnion₂.2 ⟨s, ⟨hs, Nat.le_ceil s⟩, hsK⟩⟩)
-    (Monotone.directed_le fun a b hab ↦ biUnion_subset_biUnion_left
-      (Ioc_subset_Ioc_right (Nat.cast_le.2 hab)))
+  obtain ⟨T, hT⟩ := φ.reverse.exists_forall_exists_mem_Ioo_apply_mem hBc hKc.isOpen_compl
+    fun u ⟨hu, hfu⟩ ↦ by
+      by_contra! hin
+      refine hu (eq_of_forall_apply_neg_mem_of_le hf hstrict hKc (fun y hy hyfix ↦
+        (hKU hy).2 hyfix) (fun t ht ↦ ?_) hfu ▸ hqK)
+      simpa [Flow.reverse_apply] using hin t ht
   -- Points close to `q` stay in the interior of `K` up to the time `T`.
-  have hV : ∀ᶠ y in 𝓝 q, ∀ s ∈ Icc (0 : ℝ) n, φ s y ∈ interior K :=
+  have hV : ∀ᶠ y in 𝓝 q, ∀ s ∈ Icc 0 T, φ s y ∈ interior K :=
     isCompact_Icc.eventually_forall_of_forall_eventually fun s _ ↦
       (φ.continuous continuous_snd continuous_fst).continuousAt.eventually_mem
         (isOpen_interior.mem_nhds (by simpa only [hqfix] using hqK))
@@ -175,18 +179,17 @@ theorem exists_mem_nhds_forall_apply_mem_of_le {q : M} (hqfix : ∀ t, φ t q = 
   have hSb : BddBelow S := ⟨0, fun s hs ↦ hs.1.1⟩
   have ht₁ := hSc.csInf_mem hSne hSb
   set t₁ := sInf S
-  have hTt₁ : (n : ℝ) < t₁ := by
+  have hTt₁ : T < t₁ := by
     by_contra! h
     exact ht₁.2 (hy t₁ ⟨ht₁.1.1, h⟩)
-  have hB : φ t₁ y ∈ B := ⟨ht₁.2, hlev.trans (hanti y ht₁.1.2)⟩
-  obtain ⟨s, ⟨hs, hsn⟩, hsK⟩ := mem_iUnion₂.1 (hn hB)
+  obtain ⟨s, ⟨hs, hsT⟩, hsK⟩ := hT _ ⟨ht₁.2, hlev.trans (hanti y ht₁.1.2)⟩
   -- Before the time `t₁` the orbit is in the interior of `K`.
   have hlt : t₁ + -s < t₁ := by linarith
   have hmem : φ (t₁ + -s) y ∈ interior K := by
     by_contra h
     exact notMem_of_lt_csInf hlt hSb
       ⟨⟨by linarith, by linarith [ht₁.1.2]⟩, h⟩
-  rw [mem_preimage, ← map_add, add_comm] at hsK
+  rw [Flow.reverse_apply, mem_compl_iff, ← map_add, add_comm] at hsK
   exact hsK (interior_subset hmem)
 
 /-- **Near an isolated rest point, a backward orbit staying at or below its level stays close.**
