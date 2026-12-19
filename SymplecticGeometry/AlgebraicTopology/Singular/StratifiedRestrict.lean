@@ -48,6 +48,17 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by the
   inclusion into `(M, M \ {p})`
   (`stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap`).
+* `SymplecticGeometry.stratifiedChainsRestrictIic`: for a stratum `t`, a point `p` of the closed
+  stratum `M^{≤t}` and `k = d - dim t`, the chain map from the stratified chains of `M` at `p` to
+  those of `M^{≤t}` at `p`, of total dimension `dim t`, that lowers degrees by `k`. Its target is
+  the stratified chains of `M^{≤t}` extended by zero along Tau Ceti's embedding
+  `ComplexShape.embeddingDownNatAdd k`, `n ↦ n + k`, and it is built with Mathlib's
+  `ComplexShape.Embedding.liftExtend` from a chain map out of the restriction of the stratified
+  chains of `M` to the degrees `≥ k`, as Tau Ceti's `HomologicalComplex₂.dropRowZero` is. On the
+  chains of a stratum `s ≤ t` of codimension `i ≥ k` in degree `j` it is `(-1) ^ (k * j)` times
+  the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces
+  it is zero (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le`,
+  `SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not`).
 
 ## References
 
@@ -76,7 +87,8 @@ variable [Preadditive C]
 /-- The restriction of coefficient lines on the strata of `σ : M → S` to the stratification
 `T.restrictPreimage σ` of `σ ⁻¹' T` by `T`: the lines of the strata in `T`, with the same
 coboundaries. It is exposed so that the lines and coboundaries of the restriction are those of `L`
-by definition, as the chains of the restriction are compared with those of `M`. -/
+by definition, as the chains of the restriction are compared with those of `M`, and reducible so
+that rewriting sees the chains of a stratum for both lines as the same complex. -/
 @[expose, reducible]
 def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
     StratumLines (T.restrictPreimage σ) (fun t ↦ dim t) C where
@@ -264,7 +276,8 @@ theorem stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv (L : StratumL
       (stratumChainsRestrictPreimageIso hT p (L.line s) s).inv ≫
         stratumChainsMap p (L.restrictPreimage T) hst hdim := by
   rw [← cancel_epi (stratumChainsRestrictPreimageIso hT p (L.line s) s).hom, Iso.hom_inv_id_assoc,
-    stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap_assoc, Iso.hom_inv_id, Category.comp_id]
+    stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap_assoc, Iso.hom_inv_id,
+    Category.comp_id]
 
 end Chains
 
@@ -351,7 +364,6 @@ private theorem stratifiedChainsι_stratifiedChainsRestrictIicX_of_not (s : S) (
   rw [stratifiedChainsι_stratifiedChainsRestrictIicX]
   simp only [hst, ↓reduceDIte]
 
-
 /-- The degreewise restriction maps commute with the parts of the differentials that come from the
 relative chains. -/
 private theorem stratifiedChainsι_D₂_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
@@ -377,8 +389,8 @@ private theorem stratifiedChainsι_D₂_stratifiedChainsRestrictIicX (s : S) (i 
         Preadditive.comp_zsmul, smul_smul, smul_smul, ← HomologicalComplex.Hom.comm_assoc]
       congr 1
       ring
-  · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j (n + 1) hs hn hc,
-      zero_comp]
+  · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j (n + 1) hs hn
+      hc, zero_comp]
     rcases j with _ | j
     · rw [← Category.assoc, stratifiedChainsι_D₂_zero, zero_comp]
     · rw [← Category.assoc, stratifiedChainsι_D₂ _ _ _ _ _ _ _ _ _ _ _ (by omega),
@@ -404,7 +416,8 @@ private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i 
     by_cases hc : s ≤ t ∧ k ≤ 0
     · obtain rfl : k = 0 := by omega
       rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s 0 j (n + 1) hs hn
-        0 rfl hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero, comp_zero, smul_zero]
+        0 rfl hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero, comp_zero,
+        smul_zero]
     · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s 0 j (n + 1) hs hn
         hc, zero_comp]
   rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp]
@@ -427,11 +440,13 @@ private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i 
     · simp only [hst, ↓reduceDIte, zero_comp]
   by_cases hk0 : k = i₀ + 1
   · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
-      0 (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero, comp_zero, smul_zero]
+      0 (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero,
+      comp_zero, smul_zero]
     exact Finset.sum_eq_zero fun t' _ ↦ hzero t' (by omega)
   obtain ⟨i₁, rfl⟩ : ∃ i₁, i₀ = i₁ + k := ⟨i₀ - k, by omega⟩
   rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
-      (i₁ + 1) (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁ _ _ _ _ _ _ _ _ _ _ _ (by omega),
+      (i₁ + 1) (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc,
+    stratifiedChainsι_D₁ _ _ _ _ _ _ _ _ _ _ _ (by omega),
     Preadditive.comp_sum, Finset.smul_sum]
   refine Eq.symm (Fintype.sum_of_injective
     (fun x ↦ ⟨x.val.val, by have := x.property; push_cast at *; omega⟩)
