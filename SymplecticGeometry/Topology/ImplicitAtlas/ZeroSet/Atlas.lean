@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import TauCeti.Data.Finset.Pi
+public import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 public import TauCeti.Topology.ImplicitAtlas.Basic
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
@@ -40,6 +41,12 @@ atlas on the zero set `{b | s b = 0}` (Pardon, Definition 5.3.1).
   `U_α ∩ e.baseSet` (`SectionThickeningIndex.continuousOn_continuousLinearMapAt_comp_map`), and
   the fibre coordinate of `s_I` is that of `s` plus `∑_(α ∈ I) e_b(λ_α(b)(e_α))`
   (`SectionThickeningIndex.trivialization_thickenedSection_snd`).
+* For a trivialization `e` of `V` in its atlas and a linear map `L : ℝ^n → F`, the index
+  `SectionThickeningIndex.ofTrivialization e L` with `U = e.baseSet` and `λ(b) = e_b⁻¹ ∘ L`,
+  onto `V b` over `U` exactly when `L` is onto
+  (`SectionThickeningIndex.surjective_ofTrivialization_map_iff`).
+  When `F` is finite-dimensional, every point lies in the domain of an index that is onto the
+  fibre there (`SectionThickeningIndex.exists_mem_domain_surjective_map`).
 
 These are the data of the atlas of the section; its regular loci and its axioms are built on top
 of them. The construction, and the proofs about the footprint maps, adapt those of Tau Ceti's
@@ -425,6 +432,83 @@ theorem trivialization_thickenedSection_snd
       (e ⟨p.1, s p.1⟩).2 + ∑ α : I, e.continuousLinearMapAt ℝ p.1 (α.val.map p.1 (p.2 α)) := by
   rw [← e.continuousLinearMapAt_apply_of_mem (R := ℝ) hp, thickenedSection_apply, map_add,
     map_sum, e.continuousLinearMapAt_apply_of_mem (R := ℝ) hp]
+
+/-! ### The index of a trivialization -/
+
+section OfTrivialization
+
+variable [ContMDiffVectorBundle ∞ F V IB] {n : ℕ}
+
+/-- The **index of a trivialization**: for a trivialization `e` of `V` in its atlas and a
+continuous linear map `L : ℝ^n → F`, the index with domain `U = e.baseSet`, rank `n` and bundle
+map `λ(b) = e_b⁻¹ ∘ L`, which vanishes off `U` since `e.symmL` does.
+
+It is exposed so that its rank is `n` by definition, which the statement of
+`ofTrivialization_map` needs to type-check. -/
+@[expose] noncomputable def ofTrivialization
+    (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
+    [MemTrivializationAtlas e] (L : EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
+    SectionThickeningIndex IB F V where
+  domain := e.baseSet
+  isOpen_domain := e.open_baseSet
+  rank := n
+  map b := (e.symmL ℝ b).comp L
+  contMDiffOn_map _ := e.contMDiffOn_section_symmL subset_rfl contMDiffOn_const
+  map_eq_zero_of_notMem b hb := by
+    ext v
+    simp [e.symmL_apply_of_notMem hb]
+
+variable (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
+  [MemTrivializationAtlas e] (L : EuclideanSpace ℝ (Fin n) →L[ℝ] F)
+
+/-- The domain of the index of a trivialization is its base set. -/
+@[simp]
+theorem ofTrivialization_domain : (ofTrivialization (IB := IB) e L).domain = e.baseSet :=
+  (rfl)
+
+/-- The rank of the index of a trivialization `e` and a map `L : ℝ^n → F` is `n`. -/
+@[simp]
+theorem ofTrivialization_rank : (ofTrivialization (IB := IB) e L).rank = n :=
+  (rfl)
+
+/-- The bundle map of the index of a trivialization `e` and a map `L` is `b ↦ e_b⁻¹ ∘ L`. -/
+@[simp]
+theorem ofTrivialization_map (b : B) :
+    (ofTrivialization (IB := IB) e L).map b = (e.symmL ℝ b).comp L :=
+  (rfl)
+
+/-- The bundle map of the index of a trivialization `e` and a map `L` takes `v` to `e_b⁻¹(L v)`. -/
+theorem ofTrivialization_map_apply (b : B) (v : EuclideanSpace ℝ (Fin n)) :
+    (ofTrivialization (IB := IB) e L).map b v = e.symmL ℝ b (L v) :=
+  (rfl)
+
+/-- At a point `b` of the base set of `e`, the bundle map of the index of `e` and `L` is onto
+`V b` exactly when `L` is onto `F`. -/
+theorem surjective_ofTrivialization_map_iff {b : B} (hb : b ∈ e.baseSet) :
+    Surjective ((ofTrivialization (IB := IB) e L).map b) ↔ Surjective L := by
+  have h : ⇑((ofTrivialization (IB := IB) e L).map b) =
+      (e.continuousLinearEquivAt ℝ b hb).symm ∘ L :=
+    funext fun v : EuclideanSpace ℝ (Fin n) ↦ by
+      rw [ofTrivialization_map_apply, ← e.symm_continuousLinearEquivAt_eq' hb, comp_apply,
+        ContinuousLinearEquiv.coe_coe]
+  rw [h]
+  exact Surjective.of_comp_iff' (e.continuousLinearEquivAt ℝ b hb).symm.bijective L
+
+end OfTrivialization
+
+variable [ContMDiffVectorBundle ∞ F V IB] in
+/-- **Every point is covered by an index that is onto the fibre.** If the model fibre `F` is
+finite-dimensional, every point `b` of `B` lies in the domain `U_α` of an index `α` whose bundle
+map `λ_α(b)` is onto `V b`: the index of the trivialization of `V` at `b` and of a linear
+isomorphism `ℝ^{dim F} ≃ F`. -/
+theorem exists_mem_domain_surjective_map [FiniteDimensional ℝ F] (b : B) :
+    ∃ α : SectionThickeningIndex IB F V, b ∈ α.domain ∧ Surjective (α.map b) := by
+  let L : EuclideanSpace ℝ (Fin (Module.finrank ℝ F)) ≃L[ℝ] F :=
+    ContinuousLinearEquiv.ofFinrankEq (by simp)
+  refine ⟨ofTrivialization (trivializationAt F V b) L.toContinuousLinearMap,
+    mem_baseSet_trivializationAt F V b, ?_⟩
+  rw [surjective_ofTrivialization_map_iff _ _ (mem_baseSet_trivializationAt F V b)]
+  exact L.surjective
 
 end SectionThickeningIndex
 
