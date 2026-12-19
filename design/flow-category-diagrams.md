@@ -379,9 +379,11 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   `Triple.face`, the triples that a product or a face map takes as source, with
   lemmas on their dimensions and vertices.
 - `structure FlowModule (P : Generators Z) (C) [Category C] [MonoidalCategory C]`:
-  `obj : Triple P → C`, `prod` for `0 ≤ k ≤ n` and a generator over
-  $\sigma(k)$, `face` for `0 < k < n`, and the three commutation
-  identities `prod_assoc`, `face_face`, `prod_face`. `FlowModule.Hom` with
+  `obj : Triple P → C`, `prod` for `0 ≤ k ≤ n` and `face` for `0 < k < n`,
+  each taking its source triples with a proof `Triple.IsProd` or
+  `Triple.IsFace` that they are the sources, and
+  the commutation identities `prod_assoc`, `face_face`, `prod_face_left`,
+  `prod_face_right`. `FlowModule.Hom` with
   the category of flow modules; `FlowModule.pullback (f : Y ⟶ Z)`, with
   `pullback_obj`.
 - `FlowModule.support W (empty : C → Prop)`, with `subset_support`,
@@ -545,10 +547,11 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   differential it is a DG algebra by Tau Ceti's `TauCeti.isDGAlgebra_zero`
   (Decision 11). Milestone `N2992`, the Novikov
   completion (the plan defines both in one definition).
-- For a free action of `H` on `T` compatible with `gr` and `a`: the right
-  module structure of `novikovCompletion R gr a` over the ring of `Hᵃᵒᵖ`,
-  graded and with zero differential a `TauCeti.IsDGRightModule`, and
-  `smul_eq_module_smul`.
+- In `SymplecticGeometry/RingTheory/NovikovModule/RightModule.lean`, for an
+  action of `H` on `T` compatible with `gr` and `a`: the right module
+  structure `novikovCompletion.rightModule` of `novikovCompletion R gr a`
+  over the ring of `Hᵃᵒᵖ`, graded and with zero differential a
+  `TauCeti.IsDGRightModule`, and `novikovCompletion.smul_eq_module_smul`.
 
 ### `Homology.lean`
 

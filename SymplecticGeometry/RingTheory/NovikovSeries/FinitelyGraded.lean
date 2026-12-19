@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import SymplecticGeometry.RingTheory.NovikovSeries.Opposite
 public import TauCeti.RingTheory.GradedAlgebra.Subalgebra
 public import TauCeti.RingTheory.NovikovSeries.Grading
 import TauCeti.Algebra.Homology.DG.Algebra.Defs
@@ -33,6 +34,10 @@ of the Novikov series.
   algebra, for Tau Ceti's grading `Subalgebra.grading` induced by the pieces
   `TauCeti.NovikovSeries.gradeBy R a gr k`; the component of degree `k` of an element is Tau Ceti's
   `TauCeti.NovikovSeries.gradeProj` (`SymplecticGeometry.novikovRing.coe_decompose_apply`).
+* `SymplecticGeometry.novikovRing.opToNovikovSeries`: an element of the opposite of the finitely
+  graded Novikov ring of `Hᵃᵒᵖ`, read as the Novikov series on `H` with the same coefficients, an
+  `R`-algebra homomorphism; with `SymplecticGeometry.novikovRing.coeff_opToNovikovSeries` and
+  `SymplecticGeometry.novikovRing.finite_image_support_opToNovikovSeries`.
 
 With zero differential the ring is a differential graded algebra, by Tau Ceti's
 `TauCeti.isDGAlgebra_zero` applied to this grading (see the `example` at the end of the file).
@@ -159,6 +164,37 @@ theorem coe_decompose_apply (x : novikovRing R gr a) (k : ℤ) :
     (ℳ := (novikovRing R gr a).grading (gradeBy R a gr)) x
   rw [DirectSum.Decomposition.decompose'_eq] at hx
   rw [← gradeProj_coe_coeAddMonoidHom, hx]
+
+section Opposite
+
+open AddOpposite
+
+variable {N : H →+ ℝ} {G : Hᵃᵒᵖ →+ ℤ} {N' : Hᵃᵒᵖ →+ ℝ} (hN : ∀ h, N' (op h) = N h)
+
+/-- An element of the opposite of the finitely graded Novikov ring of `Hᵃᵒᵖ`, read as the Novikov
+series on `H` with the same coefficients, through `TauCeti.NovikovSeries.opAlgEquiv`: an
+`R`-algebra homomorphism to the Novikov series on `H`. -/
+def opToNovikovSeries : (novikovRing R G N')ᵐᵒᵖ →ₐ[R] NovikovSeries R H N :=
+  (AlgEquiv.opOp R (NovikovSeries R H N)).symm.toAlgHom.comp
+    (AlgHom.op ((NovikovSeries.opAlgEquiv hN).symm.toAlgHom.comp (novikovRing R G N').val))
+
+/-- The coefficient at `h` of the series that `b` gives is the coefficient of `b` at `op h`. -/
+@[simp]
+theorem coeff_opToNovikovSeries (b : (novikovRing R G N')ᵐᵒᵖ) (h : H) :
+    (opToNovikovSeries hN b).coeff h = (b.unop : NovikovSeries R Hᵃᵒᵖ N').coeff (op h) :=
+  NovikovSeries.coeff_unop_opAlgEquiv_symm hN (b.unop : NovikovSeries R Hᵃᵒᵖ N') h
+
+/-- The series that an element of the Novikov ring gives meets finitely many degrees of
+`G ∘ op`. -/
+theorem finite_image_support_opToNovikovSeries (b : (novikovRing R G N')ᵐᵒᵖ) :
+    ((fun h => G (op h)) '' (opToNovikovSeries hN b).support).Finite := by
+  refine (mem_novikovRing_iff.1 b.unop.property).subset ?_
+  rintro _ ⟨h, hh, rfl⟩
+  refine ⟨op h, ?_, rfl⟩
+  rw [NovikovSeries.mem_support] at hh ⊢
+  rwa [coeff_opToNovikovSeries] at hh
+
+end Opposite
 
 end novikovRing
 
