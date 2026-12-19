@@ -38,8 +38,9 @@ is what Tau Ceti's Čech cohomology of presheaves on `X` takes.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Cambridge University Press, 2002, Section 3.H (cohomology with local coefficients).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.H (cohomology with
+  local coefficients).
 -/
 
 public section
