@@ -45,7 +45,9 @@ or into degree `i₀` vanish as soon as `K.d i₀ (i₀ - 1)`, respectively `K.d
 term other than `K.X i₀` is zero (`HomologicalComplex.d_sub_one_eq_zero_of_isZero`). When
 `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` defines, by Mathlib's
 `HomologicalComplex.mkHomToSingle`, the projection `HomologicalComplex.toSingleOfDToEqZero` of `K`
-onto the complex concentrated in degree `i₀` on `K.X i₀`.
+onto the complex concentrated in degree `i₀` on `K.X i₀`. Dually, when `K.d i₀ (i₀ - 1) = 0`, it
+defines, by `HomologicalComplex.mkHomFromSingle`, the inclusion
+`HomologicalComplex.fromSingleOfDFromEqZero` of that complex into `K`.
 
 ## Signs
 
@@ -119,6 +121,25 @@ the term of degree `i₀` of the complex concentrated there. -/
 lemma toSingleOfDToEqZero_f (h : K.d (i₀ + 1) i₀ = 0) :
     (K.toSingleOfDToEqZero i₀ h).f i₀ = (singleObjXSelf (down ℕ) i₀ (K.X i₀)).inv := by
   simp [toSingleOfDToEqZero_def]
+
+/-- If the differential `K.d i₀ (i₀ - 1)` of a complex indexed by `down ℕ` vanishes, the
+inclusion into `K` of the complex concentrated in degree `i₀` on `K.X i₀`: Mathlib's
+`HomologicalComplex.mkHomFromSingle` of the identity of `K.X i₀`. -/
+noncomputable def fromSingleOfDFromEqZero (h : K.d i₀ (i₀ - 1) = 0) :
+    (single V (down ℕ) i₀).obj (K.X i₀) ⟶ K :=
+  mkHomFromSingle (𝟙 _) fun k hk ↦ by simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h k hk]
+
+lemma fromSingleOfDFromEqZero_def (h : K.d i₀ (i₀ - 1) = 0) :
+    K.fromSingleOfDFromEqZero i₀ h =
+      mkHomFromSingle (𝟙 _) fun k hk ↦ by simp [K.d_eq_zero_of_d_sub_one_eq_zero i₀ h k hk] :=
+  (rfl)
+
+/-- In degree `i₀`, the inclusion `fromSingleOfDFromEqZero` is the identification of the term of
+degree `i₀` of the complex concentrated there with `K.X i₀`. -/
+@[simp]
+lemma fromSingleOfDFromEqZero_f (h : K.d i₀ (i₀ - 1) = 0) :
+    (K.fromSingleOfDFromEqZero i₀ h).f i₀ = (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom := by
+  simp [fromSingleOfDFromEqZero_def]
 
 end HomologicalComplex
 

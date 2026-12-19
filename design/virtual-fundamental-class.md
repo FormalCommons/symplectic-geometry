@@ -758,7 +758,7 @@ For a paracompact Hausdorff, locally contractible `Y` (Tau Ceti's
 `Topology/Homotopy/LocallyContractible.lean`) and a local system `L` of
 `k`-modules on it:
 
-- `cechSingularIso Y L n`: Čech cohomology of the sheaf of locally constant
+- `cechSingularIso L hY n`: Čech cohomology of the sheaf of locally constant
   sections of `L` is singular cohomology with coefficients in `L`, natural in
   `Y`;
 - `singularToCech Y L K n`, for compact `K ⊆ Y`: that isomorphism followed by

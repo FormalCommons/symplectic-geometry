@@ -8,6 +8,7 @@ module
 public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
+import TauCeti.Dynamics.Flow.LevelCrossing
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
@@ -53,6 +54,12 @@ and `TauCeti.IsAdaptedPseudoGradient.mem_Ioo_of_mem_unstableSet_inter_stableSet`
 `Flow.mem_trajectoryRecords_or_exists_chain` is the case analysis on the length of the chain in
 the proof of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords_eq_union`
 (`TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`).
+`Flow.value_apply_flow_mem_Ioo_of_chain`, `Flow.value_notMem_Ioo_of_chain`,
+`Flow.value_mem_Icc_of_chain`, `Flow.eq_of_value_eq_of_chain` and `Flow.exists_value_eq_of_chain`
+are proved as the private lemmas `apply_flow_mem_Ioo`, `apply_notMem_Ioo`,
+`apply_mem_Icc_of_onChain`, `eq_of_onChain` and `exists_onChain` of Tau Ceti's
+`TauCeti/Geometry/Manifold/Morse/Stable/LevelPath.lean`, with the explicit disjunction in place
+of its predicate `OnChain`.
 
 ## Main declarations
 
@@ -61,7 +68,10 @@ In the namespace `Flow`:
 * `trajectoryRecords φ f p r c`, `brokenTrajectoryRecords φ f p r c`: the trajectories and the
   broken trajectories from `p` to `r`, recorded on the levels `c`.
 * `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
+  `value_apply_flow_mem_Ioo_of_chain`, `value_notMem_Ioo_of_chain`, `value_mem_Icc_of_chain`,
   `chain_snoc`: chains joined by trajectories.
+* `eq_of_value_eq_of_chain`, `exists_value_eq_of_chain`: a broken trajectory meets each level
+  between the levels of its ends in exactly one point.
 * `apply_eq_of_mem_brokenTrajectoryRecords_left`, `apply_eq_of_mem_brokenTrajectoryRecords_right`:
   the start and the end of a broken trajectory are rest points.
 * `value_lt_of_mem_brokenTrajectoryRecords`, `value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords`,
@@ -179,6 +189,92 @@ theorem value_apply_one_mem_Ioo_of_chain [T1Space M] (hf : Continuous f)
     f (x 1) ∈ Ioo (f (x (Fin.last (k + 2)))) (f (x 0)) :=
   have hdec := strictAnti_apply_of_chain hf hanti hrest hxne hz
   ⟨hdec (Fin.lt_last_iff_ne_last.2 (by simp [Fin.ext_iff])), hdec Fin.zero_lt_one⟩
+
+/-- **The trajectories of a chain lie strictly between the levels of their ends.** For a
+continuous function on a `T₁` space that decreases strictly along the orbit of each point that `φ`
+moves, if consecutive points `x j ≠ x (j + 1)` of a chain are joined by the orbits of the points
+`z j`, then `f` takes values in `Ioo (f (x (j + 1))) (f (x j))` along the orbit of `z j`. -/
+theorem value_apply_flow_mem_Ioo_of_chain [T1Space M] (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ}
+    {x : Fin (k + 1) → M} {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) (j : Fin k)
+    (t : ℝ) : f (φ t (z j)) ∈ Ioo (f (x j.succ)) (f (x j.castSucc)) :=
+  mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict hf.continuousAt hf.continuousAt (hxne j)
+    (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j))
+
+/-- **No point of a chain lies strictly between the levels of the ends of a step.** If `f` is
+continuous and antitone along the orbits, and each `x j` is joined to `x (j + 1)` by a trajectory,
+then no `f (x l)` lies in `Ioo (f (x (j + 1))) (f (x j))`. -/
+theorem value_notMem_Ioo_of_chain (hf : Continuous f) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (l : Fin (k + 1)) (j : Fin k) : f (x l) ∉ Ioo (f (x j.succ)) (f (x j.castSucc)) := by
+  rintro ⟨h₁, h₂⟩
+  have hanti' := antitone_apply_of_chain hf hanti hz
+  rcases le_or_gt l j.castSucc with h | h
+  · exact (hanti' h).not_gt h₂
+  · exact (hanti' (Fin.castSucc_lt_iff_succ_le.1 h)).not_gt h₁
+
+/-- **The points of a broken trajectory lie between the levels of its ends.** If `f` is
+continuous and antitone along the orbits, and each `x j` is joined to `x (j + 1)` by the orbit of
+`z j`, then `f m ∈ Icc (f (x k)) (f (x 0))` for each point `m` of the chain or of the orbit of a
+`z j`. -/
+theorem value_mem_Icc_of_chain (hf : Continuous f) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {m : M}
+    (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) :
+    f m ∈ Icc (f (x (Fin.last k))) (f (x 0)) := by
+  have hanti' := antitone_apply_of_chain hf hanti hz
+  rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
+  · exact ⟨hanti' (Fin.le_last l), hanti' (Fin.zero_le l)⟩
+  · have h := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
+      (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)) hf.continuousAt hf.continuousAt
+      (hanti _)
+    exact ⟨(hanti' (Fin.le_last _)).trans h.1, h.2.trans (hanti' (Fin.zero_le _))⟩
+
+/-- **A broken trajectory meets each level at most once.** For a continuous function on a `T₁`
+space that decreases strictly along the orbit of each point that `φ` moves, if consecutive points
+`x j ≠ x (j + 1)` of a chain are joined by the orbits of the points `z j`, then two points of the
+chain or of these orbits on the same level are equal. -/
+theorem eq_of_value_eq_of_chain [T1Space M] (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ}
+    {x : Fin (k + 1) → M} {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {m m' : M}
+    (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hm' : (∃ l, x l = m') ∨ ∃ j t, φ t (z j) = m')
+    (h : f m = f m') : m = m' := by
+  have hanti := antitone_apply_of_strictAnti hstrict
+  have hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y := fun y hy t ↦
+    apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y) hy t
+  rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩ <;> rcases hm' with ⟨l', rfl⟩ | ⟨j', t', rfl⟩
+  · rw [(strictAnti_apply_of_chain hf hanti hrest hxne hz).injective h]
+  · exact absurd (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t')
+      (value_notMem_Ioo_of_chain hf hanti hz l j')
+  · exact absurd (h ▸ value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
+      (value_notMem_Ioo_of_chain hf hanti hz l' j)
+  · obtain rfl : j = j' := (antitone_apply_of_chain hf hanti hz).eq_of_mem_Ioo_of_mem_Icc_fin
+      (value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
+      (h ▸ Ioo_subset_Icc_self (value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t'))
+    rw [(strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j)
+      (hz j)).injective h]
+
+/-- **A broken trajectory meets each level between the levels of its ends.** If `f` is
+continuous and each `x j` is joined to `x (j + 1)` by the orbit of `z j`, then each level
+`a ∈ Icc (f (x k)) (f (x 0))` contains a point of the chain or of one of these orbits. -/
+theorem exists_value_eq_of_chain (hf : Continuous f) {k : ℕ} {x : Fin (k + 1) → M}
+    {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {a : ℝ}
+    (ha : a ∈ Icc (f (x (Fin.last k))) (f (x 0))) :
+    ∃ m, ((∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) ∧ f m = a := by
+  by_cases hrest : ∃ l, f (x l) = a
+  · obtain ⟨l, hl⟩ := hrest
+    exact ⟨x l, Or.inl ⟨l, rfl⟩, hl⟩
+  push Not at hrest
+  obtain ⟨j, hj₁, hj₂⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun l ↦ f (x l)) hrest
+    (lt_of_le_of_ne ha.2 (hrest 0).symm) (lt_of_le_of_ne ha.1 (hrest _))
+  obtain ⟨t, ht⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous continuous_id continuous_const)) hf.continuousAt hf.continuousAt
+    (hz j) ⟨hj₁, hj₂⟩
+  exact ⟨_, Or.inr ⟨j, t, rfl⟩, ht⟩
 
 /-- **Prolonging a broken trajectory by one trajectory.** A chain `x` joined by trajectories
 through the components `z j`, followed by a trajectory through `y` from its last point `x k` to a
