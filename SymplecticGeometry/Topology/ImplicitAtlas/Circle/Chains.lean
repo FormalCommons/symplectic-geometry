@@ -92,7 +92,8 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transfer`) is the third
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
 cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
-followed by the map of chains that the projection $E(Y) \to Y$ induces. It is natural in the
+followed by the map of chains that the projection $E(Y) \to Y$ induces
+(`circleChains.transfer_app_eq_triangleMor₃_comp`). It is natural in the
 coefficient object and the circle pair (`circleChains.bifunctorTransfer`, built from the
 map `g` of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`), so it commutes with
 the maps that equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
@@ -125,7 +126,9 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
   `SymplecticGeometry.circleBorel.baseProdIso`, the isomorphisms of pairs that they give.
 * `SymplecticGeometry.circleChains.bifunctor`: the cone of $\pi_*$, as a functor of the coefficient
   object and the circle pair.
-* `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`.
+* `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`;
+  `circleChains.inr` and `circleChains.triangleMor₃` are the inclusion of the chains of the
+  orbit pair into it and the third map of its triangle, typed by `circleChains R`.
 * `SymplecticGeometry.circleChains.diagonalAction`: the cone with coefficients carrying a
   commuting action of a monoid.
 * `SymplecticGeometry.circleChains.transfer`: the transfer $\pi^!$ from `circleChains R` to the
@@ -897,6 +900,45 @@ lemma circleChains_map (R : Type u) [Ring R] {P Q : CirclePair.{u}} (f : P ⟶ Q
 
 namespace circleChains
 
+open CategoryTheory CirclePair circleBorel
+
+variable (R : Type u) [Ring R] (P : CirclePair.{u})
+
+/-- The inclusion of the relative singular chains of the orbit pair $(B(Y), B(Y'))$ into the cone
+`(circleChains R).obj P`: the map `CochainComplex.mappingCone.inr` of the cone of $\pi_*$, with
+its target written as `(circleChains R).obj P`, so that it composes with maps typed by
+`circleChains R`. -/
+noncomputable def inr :
+    (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, base.obj P) ⟶
+      (circleChains R).obj P :=
+  CochainComplex.mappingCone.inr ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
+
+lemma inr_def :
+    inr R P =
+      CochainComplex.mappingCone.inr
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) :=
+  (rfl)
+
+/-- The third map of the mapping cone triangle of $\pi_*$, from the cone `(circleChains R).obj P`
+to the relative singular chains of $(E(Y), E(Y'))$ shifted by one: the map
+`(CochainComplex.mappingCone.triangle _).mor₃`, with its source written as
+`(circleChains R).obj P`, so that it composes with maps typed by `circleChains R`. -/
+noncomputable def triangleMor₃ :
+    (circleChains R).obj P ⟶
+      ((chainsFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R, forget.obj (total.obj P)))⟦(1 : ℤ)⟧ :=
+  (CochainComplex.mappingCone.triangle
+    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃
+
+lemma triangleMor₃_def :
+    triangleMor₃ R P = (CochainComplex.mappingCone.triangle
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ :=
+  (rfl)
+
+end circleChains
+
+namespace circleChains
+
 open CategoryTheory Limits CirclePair
 
 variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
@@ -1067,6 +1109,20 @@ noncomputable def transfer :
 lemma transfer_app (P : CirclePair.{u}) :
     (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
   (rfl)
+
+/-- The transfer is the third map `circleChains.triangleMor₃` of the mapping cone triangle,
+followed by the map that the projection $E(Y) \to Y$ induces on chains, shifted by one. -/
+lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
+    (transfer R).app P =
+      triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R)).map
+        ((𝟙 (ModuleCat.of R R), forget.map (proj.app P)) :
+          (ModuleCat.of R R, forget.obj (total.obj P)) ⟶
+            (ModuleCat.of R R, forget.obj P)))⟦(1 : ℤ)⟧' := by
+  rw [transfer_app, triangleMor₃_def]
+  -- `bifunctorTransfer_app` writes the middle object as the shifted source of the Borel
+  -- projection's chain map, a composite of functors applied to `(R, P)`, which is the shifted
+  -- chains of the total pair only up to definitional equality; `exact` sees through this.
+  exact bifunctorTransfer_app _ _
 
 /-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes
 with the map of cones and the map of chains that `f` induces. -/
