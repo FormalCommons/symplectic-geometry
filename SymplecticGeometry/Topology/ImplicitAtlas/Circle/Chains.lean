@@ -51,6 +51,24 @@ equivariant maps of pairs; the map that one induces on orbit spaces is Tau Ceti'
 `MulActionHom.orbitRelQuotientMap` of its equivariant map `circleBorel.totalSpaceMulActionHom`.
 The quotient map $\pi : E(Y) \to B(Y)$ is a natural map of pairs `circleBorel`, as is the
 projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBorel.proj`).
+An equivariant map of pairs that is injective induces injective maps of the spaces $E$ and $B$
+(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`).
+
+The equivariant chains are the mapping cone (`CochainComplex.mappingCone`) of the map
+$\pi_*$ of relative singular chains from $(E(Y), E(Y'))$ to $(B(Y), B(Y'))$, after reading chains in
+degree $n$ in cochain degree $1 - n$ (`ComplexShape.embeddingUpIntLE 1`). In cochain degree $-j$
+the cone is $C_j(E(Y), E(Y')) \oplus C_{j+1}(B(Y), B(Y'))$, the chain degree $j + 1$ of the cone of
+$\pi_*$, so the equivariant chains $C^{S^1}_{j-1}$ sit there with no further shift. The map
+$\pi_*$ is natural in the coefficient object and the circle pair (`circleChains.borelChainMap`),
+so its cone is a functor of both (`circleChains.bifunctor`, by Tau Ceti's
+`NatTrans.mappingConeFunctor`); with coefficients `R` it is `circleChains R`, and with
+coefficients carrying an action of a monoid that also acts on the pair it is
+`circleChains.diagonalAction`, as Tau Ceti's `TopPair.diagonalChainAction` is for relative
+chains. For an equivariant map of pairs
+$f : (Y, Y') \to (Z, Z')$ that is injective with $Y' = f^{-1}(Z')$, the maps that $f$ induces on
+the relative chains of $E$ and $B$ are monomorphisms in each degree
+(`TopPair.mono_singularChainComplexFunctor_obj_map_f`), hence so is the map of cones
+(`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
 
 ## Main definitions
 
@@ -63,6 +81,17 @@ projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBor
 * `SymplecticGeometry.circleBorel`: the natural quotient map $\pi : (E(Y), E(Y')) \to
   (B(Y), B(Y'))$.
 * `SymplecticGeometry.circleBorel.proj`: the natural projection $E(Y) \to Y$.
+* `SymplecticGeometry.circleChains.bifunctor`: the cone of $\pi_*$, as a functor of the coefficient
+  object and the circle pair.
+* `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`.
+* `SymplecticGeometry.circleChains.diagonalAction`: the cone with coefficients carrying a
+  commuting action of a monoid.
+
+## Main results
+
+* `SymplecticGeometry.circleChains.mono_map_of_subset`: an injective equivariant map of pairs
+  `f` with $Y' = f^{-1}(Z')$, such as the inclusion of an invariant subpair, induces a
+  monomorphism of cones in each degree.
 
 ## References
 
