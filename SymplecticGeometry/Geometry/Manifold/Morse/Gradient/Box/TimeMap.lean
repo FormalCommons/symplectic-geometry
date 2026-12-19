@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
 import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.Flow.Tube
 
 /-!
@@ -33,12 +32,6 @@ hypotheses, so that any chart with them can be used.
   identity, its derivative at `q c` is `exp (t • A)`, where `A` is the chart derivative of `-∇f` at
   `c`. This follows from `SymplecticGeometry.hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm`
   by the change of chart `OpenPartialHomeomorph.hasFDerivAt_comp_comp_symm_of_extChartAt`.
-* When, as for the box chart, the points `z` of a closed ball around `q c = 0` whose forward orbit
-  stays in `q.symm '' closedBall 0 r` are those of the range of a map `P`, and those whose
-  backward orbit stays there are those of its kernel, the map keeps both the range and the kernel
-  of `P` near `0`. This is the case of the negative gradient flow of
-  `Flow.eventually_comp_comp_symm_mem_and_mem`
-  (`SymplecticGeometry.Dynamics.Flow.Chart`), which holds for any flow fixing `c`.
 * When `q` is a chart of the maximal `C²` atlas, the derivatives at a point `z` of the target of
   `q` of the time-`u` maps solve the variational equation at every time `s` at which `φ s` keeps
   `q.symm z` in the source of `q`: their derivative in `u` at `s` is the derivative of the
@@ -62,8 +55,6 @@ hypotheses, so that any chart with them can be used.
   the maximal `C^n` atlas are `C^n`.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: their derivative at the image
   of a critical point is `exp (t • A)`.
-* `SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`: in a chart
-  such as the box chart, they keep the range and the kernel of `P` near `0`.
 * `SymplecticGeometry.hasDerivAt_fderiv_comp_negGradientFlow_comp_symm`: the variational equation
   of the time maps in a chart of the maximal `C²` atlas, at every time.
 * `SymplecticGeometry.exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le`: for
@@ -135,30 +126,6 @@ theorem hasFDerivAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 
   q.hasFDerivAt_comp_comp_symm_of_extChartAt (negGradientFlow_eq_self g hf hc t)
     ((negGradientFlow g hf).continuous continuous_const continuous_id).continuousAt
     (hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm g hf hc hA t) hcq hqd
-
-/-- **The time maps of the negative gradient flow keep both factors of the box chart.** Let `c`
-be a critical point of `f` and `q` a partial homeomorphism with `c` in its source and `q c = 0`,
-and let `0 < ρ` and `0 < r` be such that for every `z` with `‖z‖ ≤ ρ`, the forward orbit of
-`q.symm z` stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and its
-backward orbit stays there exactly when `P z = 0`, as for the chart of
-`exists_mem_maximalAtlas_negGradientFlow_mem_iff`. Then for every `t`, the time-`t` map of the
-negative gradient flow, read through `q`, maps the points near `0` of the range of `P` into the
-range of `P`, and those of the kernel of `P` into the kernel of `P`. -/
-theorem eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f)
-    {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source) (hqc : q c = 0) {P : E →L[ℝ] E}
-    {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
-    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
-      ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
-        z ∈ range P) ∧
-      ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
-        P z = 0))
-    (t : ℝ) :
-    (∀ᶠ z in 𝓝 0, z ∈ range P → (q ∘ negGradientFlow g hf t ∘ q.symm) z ∈ range P) ∧
-      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 := by
-  simpa only [mem_ofPred_eq] using (negGradientFlow g hf).eventually_comp_comp_symm_mem_and_mem
-    (B := {z | P z = 0}) (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
-    (by simpa only [mem_ofPred_eq] using hPq) t
 
 /-- **The variational equation of the time maps of the negative gradient flow in a chart.** Let
 `f` be `C²`, `q` a chart of the maximal `C²` atlas and `z` a point of the target of `q` such that
