@@ -7,9 +7,12 @@ module
 
 public import Mathlib.Algebra.Homology.TotalComplex
 public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Coefficients
+public import TauCeti.Topology.Sheaves.Cech.Cofinal
 public import TauCeti.Topology.Sheaves.Cech.Hypercohomology
+public import TauCeti.Topology.Sheaves.Cech.Hypercohomology.Cofinal
 public import TauCeti.Topology.Sheaves.Cech.LocallyZero
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.ShiftSequence
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality
 import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 import TauCeti.Algebra.Category.ModuleCat.AB
@@ -76,6 +79,11 @@ complexes is the step of its private `isZero_cechHypercohomology_obj_of_lt_add`.
   followed by the inclusion of the term of bidegree `(p, 0)` in the total complex.
 * `TauCeti.Topology.cechComplexHomologyZeroToCechTotalComplex_naturality`: the chain map is
   natural in `Q`.
+* `toCechHypercohomology_app_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom`
+  and `homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercohomology_app`:
+  on the classes of a small open cover `U`, the isomorphism and its inverse are induced by the
+  chain map. The proof computes both structure maps through a point-neighbourhood cover refining
+  `U`, as Tau Ceti's `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` is defined.
 
 ## References
 
@@ -318,6 +326,119 @@ lemma extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f (p : ℕ) 
   erw [hc, HomologicalComplex.comp_f, Category.assoc]
   -- the middle term `(truncLESequence Q).X₂` of the cokernel sequences is `Q` by definition
   rfl
+
+/-- **`cechHypercohomologyIsoCechCohomologyHomologyZero` on one cover.** Let `U` be a `u`-small
+open cover. Take a class in degree `n` of the Čech complex of `V ↦ H^0(Q(V))` on `U`, send it by
+`cechComplexHomologyZeroToCechTotalComplex` to the total Čech cohomology of `Q` on `U`, then by
+`toCechHypercohomology` to the Čech hypercohomology of `Q`, and then by the isomorphism
+`cechHypercohomologyIsoCechCohomologyHomologyZero`: the result is the image of the class under
+`toCechCohomology` of `U`. -/
+@[reassoc]
+lemma toCechHypercohomology_app_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom
+    (hH : ∀ q : ℤ, 0 < q → ∀ m : ℕ, IsZero ((cechCohomology X (ModuleCat.{u} R) m).obj
+      (Q ⋙ homologyFunctor _ _ q))) (hU : IsOpenCover U) (n : ℕ) :
+    HomologicalComplex.homologyMap (cechComplexHomologyZeroToCechTotalComplex Q U) n ≫
+        (toCechHypercohomology (ModuleCat.{u} R) n U hU).app Q ≫
+        (cechHypercohomologyIsoCechCohomologyHomologyZero Q hH n).hom =
+      (((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extendHomologyIso
+          ComplexShape.embeddingUpNat (j := n) rfl).hom ≫
+        (toCechCohomology (ModuleCat.{u} R) n U hU).app (Q ⋙ homologyFunctor _ _ 0) := by
+  obtain ⟨V, ⟨φ⟩⟩ := PointOpenCover.exists_refinement U hU
+  have hP₁ : ∀ V q, q ≠ 0 → IsZero ((((truncLESequence Q).X₁).obj V).X q) :=
+    fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq
+  have hi := isIso_cechHypercohomology_map_truncLESequence_f Q hH n
+  -- the chain map without the inclusion of the truncations
+  let c := HomologicalComplex.extendMap
+      ((cechComplexFunctor U).map (truncLESequenceX₁IsoHomologyZero Q).inv)
+      ComplexShape.embeddingUpNat ≫
+    (CochainComplex.shiftFunctorZero' _ (-0) neg_zero).inv.app
+      (((cechComplexFunctor U).obj ((truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0)).extend
+        ComplexShape.embeddingUpNat)
+  have hc : HomologicalComplex.homologyMap (cechComplexHomologyZeroToCechTotalComplex Q U) n =
+      HomologicalComplex.homologyMap c n ≫
+        HomologicalComplex.homologyMap
+          (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0
+            hP₁).inv n ≫
+        HomologicalComplex.homologyMap
+          ((TauCeti.CategoryTheory.cechTotalComplexFunctor U).map (Y := Q) (truncLESequence Q).f)
+          n := by
+    rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
+      cechComplexHomologyZeroToCechTotalComplex_def]
+    simp only [c, Category.assoc]
+    -- the target `(truncLESequence Q).X₂` of the last map is `Q` by definition
+    rfl
+  -- the inclusion of the truncations induces an isomorphism, which cancels
+  have h₂ : ∀ {Z} (g : (cechHypercohomology X (ModuleCat.{u} R) n).obj (truncLESequence Q).X₁ ⟶ Z),
+      HomologicalComplex.homologyMap
+          ((TauCeti.CategoryTheory.cechTotalComplexFunctor U).map (Y := Q) (truncLESequence Q).f)
+          n ≫ (toCechHypercohomology (ModuleCat.{u} R) n U hU).app Q ≫
+        (@asIso _ _ _ _ ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)
+          hi).inv ≫ g =
+      (toCechHypercohomology (ModuleCat.{u} R) n U hU).app (truncLESequence Q).X₁ ≫ g := by
+    intro Z g
+    have := (toCechHypercohomology (ModuleCat.{u} R) n U hU).naturality (truncLESequence Q).f
+    rw [← (Iso.comp_inv_eq (@asIso _ _ _ _ _ hi)).2 this]
+    simp only [Category.assoc]
+    -- the middle term `(truncLESequence Q).X₂` of the cokernel sequences is `Q` by definition
+    rfl
+  have h₃ := homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app (ModuleCat.{u} R) n φ
+    hU V.isOpenCover (truncLESequence Q).X₁
+  rw [toCechHypercohomology_opens] at h₃
+  have h₄ := TauCeti.CategoryTheory.cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom
+    PointOpenCover.toFormalCoproduct (fun _ _ h ↦ h) (truncLESequence Q).X₁ 0 hP₁ n n
+    (zero_add _) V
+  rw [← toCechCohomology_opens] at h₄
+  have h₅ := (HomologicalComplex.homologyFunctor _ _ (n : ℤ)).congr_map
+    (TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom
+      V.toFormalCoproduct.obj (truncLESequence Q).X₁ 0 hP₁ φ)
+  simp only [HomologicalComplex.homologyFunctor_map, HomologicalComplex.homologyMap_comp] at h₅
+  have h₆ := homologyMap_cechComplexMap_comp_toCechCohomology_app (ModuleCat.{u} R) n φ hU
+    V.isOpenCover ((truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0)
+  rw [hc]
+  simp only [cechHypercohomologyIsoCechCohomologyHomologyZero]
+  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
+  simp only [Category.assoc]
+  rw [h₂, ← h₃]
+  simp only [Category.assoc]
+  have h₇ : ∀ {Z} (g : _ ⟶ Z), HomologicalComplex.homologyMap
+      (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0 hP₁).inv n ≫
+      HomologicalComplex.homologyMap
+        (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0 hP₁).hom n ≫
+          g =
+        g := by
+    intro Z g
+    rw [← HomologicalComplex.homologyMap_comp_assoc, Iso.inv_hom_id,
+      HomologicalComplex.homologyMap_id, Category.id_comp]
+  rw [reassoc_of% h₄, reassoc_of% h₅, h₇,
+    CochainComplex.homologyMap_shift_comp_homologyFunctor_shiftIso_hom_app_assoc]
+  simp only [c, HomologicalComplex.homologyMap_comp, Category.assoc]
+  rw [CochainComplex.homologyMap_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app_assoc,
+    HomologicalComplex.extendHomologyIso_hom_naturality_assoc,
+    HomologicalComplex.extendHomologyIso_hom_naturality_assoc, reassoc_of% h₆,
+    ← NatTrans.naturality, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
+    ← HomologicalComplex.homologyMap_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, HomologicalComplex.homologyMap_id, Category.id_comp]
+
+/-- **The inverse of `cechHypercohomologyIsoCechCohomologyHomologyZero` on one cover.** On the
+total Čech cohomology of a `u`-small open cover `U`, the map that
+`cechComplexHomologyZeroToCechTotalComplex` induces in degree `n`, followed by
+`toCechHypercohomology` of `U`, is `toCechCohomology` of `U` for `V ↦ H^0(Q(V))` followed by the
+inverse of `cechHypercohomologyIsoCechCohomologyHomologyZero`, after the identification of the
+cohomology of the extended Čech complex. -/
+@[reassoc]
+lemma homologyMap_cechComplexHomologyZeroToCechTotalComplex_comp_toCechHypercohomology_app
+    (hH : ∀ q : ℤ, 0 < q → ∀ m : ℕ, IsZero ((cechCohomology X (ModuleCat.{u} R) m).obj
+      (Q ⋙ homologyFunctor _ _ q))) (hU : IsOpenCover U) (n : ℕ) :
+    HomologicalComplex.homologyMap (cechComplexHomologyZeroToCechTotalComplex Q U) n ≫
+        (toCechHypercohomology (ModuleCat.{u} R) n U hU).app Q =
+      (((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extendHomologyIso
+          ComplexShape.embeddingUpNat (j := n) rfl).hom ≫
+        (toCechCohomology (ModuleCat.{u} R) n U hU).app (Q ⋙ homologyFunctor _ _ 0) ≫
+        (cechHypercohomologyIsoCechCohomologyHomologyZero Q hH n).inv := by
+  rw [← Category.assoc _ _ (cechHypercohomologyIsoCechCohomologyHomologyZero Q hH n).inv,
+    Iso.eq_comp_inv, Category.assoc]
+  exact toCechHypercohomology_app_comp_cechHypercohomologyIsoCechCohomologyHomologyZero_hom Q U hH
+    hU n
 
 variable {Q} {Q' : (Opens X)ᵒᵖ ⥤ CochainComplex (ModuleCat.{u} R) ℤ}
   [∀ V, (Q'.obj V).IsStrictlyGE 0]
