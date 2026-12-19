@@ -114,8 +114,9 @@ private theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
       (hnn : ∀ v, 0 ≤ halfSpaceFunctionalOrZero n (u v)) :
       ∃ j : EuclideanSpace ℝ (Fin n) → HalfSpaceOrSelf.{w} n, IsOpenEmbedding j ∧
         ∀ v, n = 0 ∨ 0 < halfSpaceFunctionalOrZero n (j v) := by
-    refine ⟨codRestrict u {x | 0 ≤ halfSpaceFunctionalOrZero n x} hnn, ⟨hu.isEmbedding.codRestrict _ _, ?_⟩, hpos⟩
-    have : range (codRestrict u {x | 0 ≤ halfSpaceFunctionalOrZero n x} hnn) = Subtype.val ⁻¹' range u := by
+    let s : Set (ULift.{w} (EuclideanSpace ℝ (Fin n))) := {x | 0 ≤ halfSpaceFunctionalOrZero n x}
+    refine ⟨codRestrict u s hnn, ⟨hu.isEmbedding.codRestrict _ _, ?_⟩, hpos⟩
+    have : range (codRestrict u s hnn) = Subtype.val ⁻¹' range u := by
       ext y
       simp
     rw [this]
@@ -126,7 +127,8 @@ private theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
   | succ m =>
     let c : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 2
     have hpos (v : EuclideanSpace ℝ (Fin (m + 1))) :
-        0 < halfSpaceFunctionalOrZero.{w} (m + 1) (ULift.up (OpenPartialHomeomorph.univBall c 1 v)) := by
+        0 < halfSpaceFunctionalOrZero.{w} (m + 1)
+          (ULift.up (OpenPartialHomeomorph.univBall c 1 v)) := by
       have hv : OpenPartialHomeomorph.univBall c 1 v ∈ Metric.ball c 1 := by
         rw [← OpenPartialHomeomorph.univBall_target c one_pos]
         exact (OpenPartialHomeomorph.univBall c 1).map_source
@@ -160,7 +162,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 /-- The dimension of the regular locus `X_I^reg`: the expected dimension `d + m_I`,
 `m_I = ∑_(α ∈ I) dim E_α`, as a natural number, and `0` where it is negative (then `X_I^reg` is
 empty, `TauCeti.ImplicitAtlasWithBoundary.regLocus_eq_empty_of_neg`). -/
-noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A) : ℕ :=
+noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A) :
+    ℕ :=
   (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
 
 theorem regLocusDim_def (I : Finset A) :
@@ -169,7 +172,7 @@ theorem regLocusDim_def (I : Finset A) :
 
 /-- At a regular point, the atlas's product model at `J = I` is a chart of dimension `d + m_I`,
 either missing the boundary or a half-space chart in which the boundary is `x₀ = 0`. -/
-private theorem exists_openPartialHomeomorph_self {I : Finset A} {x : T I}
+theorem exists_openPartialHomeomorph_of_mem_regLocus {I : Finset A} {x : T I}
     (hx : x ∈ 𝒜.regLocus I) :
     (∃ n : ℕ, (n : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) ∧
         ∃ e : OpenPartialHomeomorph (T I) (EuclideanSpace ℝ (Fin n)),
@@ -189,7 +192,7 @@ private theorem exists_openPartialHomeomorph_self {I : Finset A} {x : T I}
 nonempty. -/
 theorem nonneg_of_mem_regLocus {I : Finset A} {x : T I} (hx : x ∈ 𝒜.regLocus I) :
     0 ≤ d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) := by
-  rcases 𝒜.exists_openPartialHomeomorph_self hx with ⟨n, hn, -⟩ | ⟨n, hn, -⟩ <;> omega
+  rcases 𝒜.exists_openPartialHomeomorph_of_mem_regLocus hx with ⟨n, hn, -⟩ | ⟨n, hn, -⟩ <;> omega
 
 /-- The regular locus `X_I^reg` is empty when the expected dimension `d + m_I` is negative. -/
 theorem regLocus_eq_empty_of_neg {I : Finset A}
@@ -206,7 +209,7 @@ private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
           interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) := by
   let U : Opens (T I) := ⟨_, 𝒜.isOpen_regLocus I⟩
   have hU : Nonempty U := ⟨x⟩
-  rcases 𝒜.exists_openPartialHomeomorph_self x.property with
+  rcases 𝒜.exists_openPartialHomeomorph_of_mem_regLocus x.property with
     ⟨n, hn, e, hxe, hdisj⟩ | ⟨n, hn, e, hxe, hbd⟩
   · obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} n
     have hN : 𝒜.regLocusDim I = n := by rw [regLocusDim_def]; omega
@@ -265,7 +268,8 @@ private theorem mem_boundary_iff_chartAt {I : Finset A} (x : 𝒜.regLocus I) :
 `regLocusChartedSpace`, is the complement of the boundary `∂X_I`. -/
 theorem interior_regLocus (I : Finset A) :
     @ModelWithCorners.interior _ _ _ _ _ _ _ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) = {x : 𝒜.regLocus I | (x : T I) ∉ 𝒜.boundary I} := by
+      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) =
+        {x : 𝒜.regLocus I | (x : T I) ∉ 𝒜.boundary I} := by
   let := 𝒜.regLocusChartedSpace I
   ext x
   rw [ModelWithCorners.interior, mem_ofPred_eq, mem_ofPred_eq, 𝒜.mem_boundary_iff_chartAt, not_not,
@@ -275,7 +279,8 @@ theorem interior_regLocus (I : Finset A) :
 `regLocusChartedSpace`, is its intersection with the boundary `∂X_I`. -/
 theorem boundary_regLocus (I : Finset A) :
     @ModelWithCorners.boundary _ _ _ _ _ _ _ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) = {x : 𝒜.regLocus I | (x : T I) ∈ 𝒜.boundary I} := by
+      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) =
+        {x : 𝒜.regLocus I | (x : T I) ∈ 𝒜.boundary I} := by
   let := 𝒜.regLocusChartedSpace I
   rw [← ModelWithCorners.compl_interior, interior_regLocus]
   ext x
