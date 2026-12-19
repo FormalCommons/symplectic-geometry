@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableDisc
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The normal-slice map on a class pushed into the narrow band
@@ -37,7 +38,8 @@ The proof follows that of
 in `StableDisc.lean`, which does the same for the cell of `q`: `ρ_q` factors through the
 normal-slice map `ρ'_q` of the narrow band
 (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_eq_comp`), and the excision maps are
-natural in the excision data (Tau Ceti's `TopPair.interPairMap_comp_excisionMap`).
+natural in the excision data (Tau Ceti's `TopPair.interPairMap_comp_excisionMap`), and so are their
+inverses (`TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`).
 
 ## References
 
@@ -126,10 +128,13 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap (n : ℕ) :
         TopPair.singularHomologyMap (D.preimageStableDiscPairMap q g) R n =
       TopPair.singularHomologyMap (D.preimageComplStableDiscPairMap q g) R n ≫
         (D.stableDiscExcisionIso q R n).inv := by
-  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv, preimageStableDiscExcisionIso_hom,
-    stableDiscExcisionIso_hom, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp, preimageStableDiscPairMap_def]
-  exact congrArg (TopPair.singularHomologyMap · R n) (interPairMap_comp_excisionMap g _ _)
+  have h₁ := (D.preimageStableDiscExcisionIso q R g n).isIso_hom
+  have h₂ := (D.stableDiscExcisionIso q R n).isIso_hom
+  rw [preimageStableDiscExcisionIso_hom] at h₁
+  rw [stableDiscExcisionIso_hom] at h₂
+  simp only [← IsIso.Iso.inv_hom, preimageStableDiscExcisionIso_hom, stableDiscExcisionIso_hom,
+    preimageStableDiscPairMap_def]
+  exact TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap R g _ _ n
 
 /-- **The normal-slice map of the narrow band on a class pushed into it.** For a map
 `g : Y ⟶ M_{c+ε}`, the map `Hₘ(Y) ⟶ Hₘ(M_{c+ε}, M_{c-ε})` of `g`, followed by `ρ'_q`, is the map
