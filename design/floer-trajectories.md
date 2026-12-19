@@ -222,7 +222,7 @@ data near the vertices, in `Simplex/Vertex.lean`).
   `vertexH_pullback`.
 - `Floer.jh ω : SSet`, with `jh.obj ⦋n⦌ = JHSimplex ω n` and maps
   `pullback`. Main theorem, part of `4CBV7`:
-  `Floer.jh_exists_extension : ∀ f : (SSet.boundary n : SSet) ⟶ jh ω, ∃ g : Δ[n] ⟶ jh ω, (SSet.boundary n).ι ≫ g = f`.
+  `Floer.jh_exists_extension [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsNondegenerate) (f : (SSet.boundary n : SSet) ⟶ jh ω) : ∃ g : Δ[n] ⟶ jh ω, (SSet.boundary n).ι ≫ g = f`.
   Its proof interpolates on the simplex with a cutoff that keeps the data
   constant near the vertices, fills in `J` using contractibility of the tame
   structures (*Compatible structure space*) and keeps the
