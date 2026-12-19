@@ -76,7 +76,11 @@ goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` e
 A flow line on the simplex, `Floer.SimplexFlowLine n`, is the curve `s ↦ simplexFlow n s x` of a
 point `x` of the simplex; it is determined by its point at time `0`
 (`Floer.SimplexFlowLine.equivOrderPolytope`), and `ℝ` acts on flow lines by translation of time,
-`(a +ᵥ ℓ) s = ℓ (s + a)`.
+`(a +ᵥ ℓ) s = ℓ (s + a)`. Its start vertex `Floer.SimplexFlowLine.startVertex ℓ` counts the
+positive coordinates of its points and its end vertex `Floer.SimplexFlowLine.endVertex ℓ` the
+coordinates equal to `1`; neither depends on the point, and the line runs from the first of these
+vertices at time `-∞` to the second at time `∞`. Counting rests on
+`Fin.mem_iff_le_card_add_of_isUpperSet`, as the coordinates of a point of the simplex increase.
 
 ## Main definitions
 
@@ -88,7 +92,8 @@ point `x` of the simplex; it is determined by its point at time `0`
   `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`;
 * `Floer.simplexFlowField n` and its flow `Floer.simplexFlow n`;
 * `Floer.SimplexFlowLine n`, the line `Floer.SimplexFlowLine.through x hx` through a point of the
-  simplex, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations.
+  simplex, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations;
+* `Floer.SimplexFlowLine.startVertex ℓ` and `Floer.SimplexFlowLine.endVertex ℓ`.
 
 ## Main results
 
@@ -97,6 +102,9 @@ point `x` of the simplex; it is determined by its point at time `0`
   `Floer.jh ω`.
 * `Floer.flowOf_simplexFlowField`: on the simplex, the maximal flow of `Floer.simplexFlowField n`
   is `Floer.simplexFlow n`.
+* `Floer.SimplexFlowLine.tendsto_atBot`, `Floer.SimplexFlowLine.tendsto_atTop`: a flow line
+  tends to its start vertex at `-∞` and to its end vertex at `∞`; it is constant exactly when
+  the two agree (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_forall_apply_eq`).
 
 ## References
 
