@@ -62,6 +62,8 @@ it is `TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit`.
 * `TopCat.singularChainComplexFunctorShufflePair_naturality`,
   `TopCat.singularChainComplexFunctorShuffleTopPair_naturality`,
   `TopPair.singularChainComplexFunctorShuffle_naturality`: their naturality in maps of pairs.
+* `TopPair.singularChainComplexFunctorShuffle_ofSubset_left`: for a first pair `(X, A)`, the
+  shuffle map of two pairs is `TopCat.singularChainComplexFunctorShuffleTopPair`.
 * `TopCat.singularChainComplexFunctorShufflePair_coefficient_naturality`: naturality in the
   coefficients.
 * `TopCat.singularChainComplexFunctorShufflePair_assoc`,
@@ -296,6 +298,34 @@ theorem _root_.TopPair.singularChainComplexFunctorShuffle_naturality {Q₁ Q₂ 
     ← tensorHom_comp_tensorHom_assoc, singularChainComplexFunctorShufflePair_naturality_assoc,
     NatTrans.naturality]
   simp only [Category.assoc]
+
+/-- For a first pair of the form `(X, A)`, `TopPair.singularChainComplexFunctorShuffle` is
+`TopCat.singularChainComplexFunctorShuffleTopPair` for `X` and `A`, followed by the map of pairs
+that the identity of `X × Q.fst` induces: the subspace of `TopPair.prodSubspace` is written with
+`Set.range (TopPair.ofSubset A).map`, which is `A` (`TopPair.range_ofSubset_map`). When the second
+pair is also of this form, it combines with
+`TopCat.singularChainComplexFunctorShuffleTopPair_ofSubset`. -/
+theorem _root_.TopPair.singularChainComplexFunctorShuffle_ofSubset_left (Q : TopPair.{u}) {T : C}
+    (μ : R ⊗ S ⟶ T) :
+    TopPair.singularChainComplexFunctorShuffle R S (TopPair.ofSubset A) Q μ =
+      singularChainComplexFunctorShuffleTopPair X A R S Q μ ≫
+        ((TopPair.singularChainComplexFunctor C).obj T).map
+          (TopPair.ofSubsetMap (𝟙 X ⊗ₘ 𝟙 Q.fst)
+            (mapsTo_tensorHom_preimage_union _ _
+              (fun x hx ↦ by rwa [TopPair.range_ofSubset_map]) (Set.mapsTo_id _))) := by
+  have hA' : Set.MapsTo (𝟙 X) A (Set.range (TopPair.ofSubset A).map) := fun x hx ↦ by
+    rwa [TopPair.range_ofSubset_map]
+  have hA : (TopPair.isoOfSubsetRange (TopPair.ofSubset A)).hom = TopPair.ofSubsetMap (𝟙 X) hA' :=
+    TopPair.hom_ext_of_fst _ <|
+      (TopPair.isoOfSubsetRange_hom_fst _).trans (TopPair.ofSubsetMap_fst (𝟙 X) hA').symm
+  have h := singularChainComplexFunctorShuffleTopPair_naturality X A R S μ (𝟙 X) hA' (𝟙 Q)
+  simp only [CategoryTheory.Functor.map_id, TopPair.Hom.fst_id] at h
+  rw [TopPair.singularChainComplexFunctorShuffle_def, hA, ← h,
+    singularChainComplexFunctorShuffleTopPair_def]
+  simp only [tensorHom_eq_mapBifunctorMap, ← mapBifunctorMap_comp_assoc, Category.id_comp,
+    Category.comp_id]
+  -- The ambient space of `TopPair.ofSubset A` is `X` by definition.
+  rfl
 
 /-- **Associativity of the shuffle map with topological pairs.** Let `Q` and `Q'` be topological
 pairs and let `μ₁ : R ⊗ S ⟶ T₁`, `μ₂ : T₁ ⊗ S' ⟶ T`, `ν₁ : S ⊗ S' ⟶ T₂` and `ν₂ : R ⊗ T₂ ⟶ T` be

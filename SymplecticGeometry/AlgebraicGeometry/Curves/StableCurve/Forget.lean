@@ -155,7 +155,7 @@ labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
 @[simp]
 theorem crossRatios_reindex (q : Fin 4 ↪ L') :
     (C.reindex e).crossRatios q = C.crossRatios (q.trans e) :=
-  C.crossRatios_eq_of_pointToward_eq e id (pointToward_reindex C e) q
+  C.crossRatios_eq_of_pointToward_eq (C' := C.reindex e) id fun v k ↦ by simp
 
 /-! ### Contracting a tail -/
 
@@ -282,8 +282,8 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
 @[simp]
 theorem crossRatios_contractTail (q : Fin 4 ↪ L) :
     (C.contractTail htail hm).crossRatios q = C.crossRatios q :=
-  (C.crossRatios_eq_of_pointToward_eq (.refl L) Subtype.val pointToward_contractTail q).trans
-    (congrArg C.crossRatios (Function.Embedding.trans_refl q))
+  ((C.contractTail htail hm).crossRatios_eq_of_pointToward_eq Subtype.val
+    fun u k ↦ (pointToward_contractTail u (q k)).symm).symm
 
 end ContractTail
 
