@@ -12,6 +12,8 @@ public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Data.Fintype.Card
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.Logic.Embedding.Extend
+import SymplecticGeometry.Logic.Embedding.Option
+import Mathlib.Topology.DiscreteSubset
 import Mathlib.Data.Fintype.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Logic.Embedding.Set
@@ -231,6 +233,12 @@ def proj (h : 3 ≤ Fintype.card L) : Moduli (Option L) → Moduli L :=
 theorem proj_def (h : 3 ≤ Fintype.card L) : proj h = forget .some h :=
   (rfl)
 
+@[simp]
+theorem proj_apply (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (q : Fin 4 ↪ L) :
+    (proj h w : (Fin 4 ↪ L) → OnePoint ℂ) q =
+      (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (q.trans .some) :=
+  (rfl)
+
 @[fun_prop]
 theorem continuous_proj (h : 3 ≤ Fintype.card L) : Continuous (proj h) :=
   continuous_forget _ h
@@ -262,24 +270,6 @@ private theorem markSectionFun_of_eq_none_of_eq_some {i : L} {w : (Fin 4 ↪ L) 
     leftInverse_invFun q.injective b]
 
 omit [Fintype L] in
-/-- If replacing `none` by `i` in a quadruple `q` of distinct labels of `Option L` does not give
-distinct labels, then `q` has `none` and `some i` at two distinct positions. -/
-private theorem exists_eq_none_eq_some_of_not_injective {i : L} {q : Fin 4 ↪ Option L}
-    (h : ¬Injective fun k ↦ (q k).getD i) : ∃ a b, q a = none ∧ q b = Option.some i := by
-  simp only [Injective, not_forall] at h
-  obtain ⟨k, l, hkl, hne⟩ := h
-  have hq := q.injective.ne hne
-  cases hk : q k with
-  | none =>
-    cases hl : q l with
-    | none => exact absurd (hk.trans hl.symm) hq
-    | some y => exact ⟨k, l, hk, by simp_all⟩
-  | some x =>
-    cases hl : q l with
-    | none => exact ⟨l, k, hl, by simp_all⟩
-    | some y => exact absurd (by simp_all) hq
-
-omit [Fintype L] in
 /-- The section of the mark `i` at the curve of a configuration `p` is a limit of configurations:
 those in which the new point tends to `p i`. -/
 private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L ↪ OnePoint ℂ) :
@@ -293,11 +283,8 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
   have hgi : g (p i) = fun o ↦ p (o.getD i) := by
     funext o
     cases o <;> rfl
-  have hev : ∀ᶠ z in 𝓝[≠] (p i), z ∉ range p := by
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
-      ((finite_range p).sdiff.isClosed.compl_mem_nhds fun h ↦ h.2 (mem_singleton _))]
-      with z hz hz' hzp
-    exact absurd ⟨hzp, hz⟩ hz'
+  have hev : ∀ᶠ z in 𝓝[≠] (p i), z ∉ range p :=
+    nhdsNE_le_codiscrete (p i) (finite_range p).compl_mem_codiscrete
   have hlim : Tendsto (fun z ↦ fun q : Fin 4 ↪ Option L ↦
       crossRatio (g z (q 0)) (g z (q 1)) (g z (q 2)) (g z (q 3))) (𝓝[≠] (p i))
       (𝓝 (markSectionFun i (crossRatios p))) := by
@@ -314,23 +301,13 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
     by_cases h : Injective fun k ↦ (q k).getD i
     · simp only [markSectionFun, dite_eq_left h, crossRatios_apply]
       have hp : Injective fun k ↦ p ((q k).getD i) := p.injective.comp h
-      have hc := (continuousOn_crossRatio_of_pairwise_ne (𝕜 := ℂ)).continuousAt
-        (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
-          ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
-            (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds
-          (x := fun k ↦ p ((q k).getD i))
-          ⟨hp.ne (by decide), hp.ne (by decide), hp.ne (by decide)⟩)
-      exact (hc.tendsto.mono_left nhdsWithin_le_nhds).comp hq
-    · obtain ⟨a, b, ha, hb⟩ := exists_eq_none_eq_some_of_not_injective h
+      exact (((continuousOn_crossRatio_of_pairwise_ne (𝕜 := ℂ)).mono
+        (t := {x | Injective x}) fun x (hx : Injective x) ↦
+          ⟨hx.ne (by decide), hx.ne (by decide), hx.ne (by decide)⟩) _ hp).tendsto.comp hq
+    · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD h
       have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
-      have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ := by
-        intro k hk l hl hkl
-        have hk' : q k ≠ none := fun h' ↦ hk (q.injective (h'.trans ha.symm))
-        have hl' : q l ≠ none := fun h' ↦ hl (q.injective (h'.trans ha.symm))
-        obtain ⟨x, hx⟩ := Option.ne_none_iff_exists'.mp hk'
-        obtain ⟨y, hy⟩ := Option.ne_none_iff_exists'.mp hl'
-        simp only [hx, hy, Option.getD_some, p.injective.eq_iff] at hkl
-        exact q.injective (hx.trans (hkl ▸ hy.symm))
+      have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ :=
+        p.injective.comp_injOn (q.injOn_getD_of_eq_none ha)
       rw [markSectionFun_of_eq_none_of_eq_some ha hb]
       exact (tendsto_crossRatio_crossRatioOfPair hab (by simp [ha, hb]) hinj).comp hq
   refine mem_closure_of_tendsto hlim ?_
@@ -369,7 +346,7 @@ theorem continuous_markSection (i : L) : Continuous (markSection i) :=
 theorem proj_markSection (h : 3 ≤ Fintype.card L) (i : L) (w : Moduli L) :
     proj h (markSection i w) = w := by
   ext q
-  rw [proj_def, forget_apply, markSection_apply_of_injective i w (by simpa using q.injective)]
+  rw [proj_apply, markSection_apply_of_injective i w (by simpa using q.injective)]
   simp
 
 /-- The sections of distinct marks are disjoint: the cross ratio of the quadruple
