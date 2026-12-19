@@ -191,7 +191,8 @@ theorem norm_linearEquiv_exp_apply_projection_le
   let c := e.conjContinuousAlgEquiv
   let +nondep : NormedAlgebra ℚ (E →L[ℝ] E) := .restrictScalars ℚ ℝ _
   let +nondep : NormedAlgebra ℚ (F →L[ℝ] F) := .restrictScalars ℚ ℝ _
-  have hc (B : E →L[ℝ] E) (w : F) : c B w = L (B (L.symm w)) := rfl
+  have hc (B : E →L[ℝ] E) (w : F) : c B w = L (B (L.symm w)) := by
+    simp [c, e]
   have hexp (B : E →L[ℝ] E) : exp (c B) = c (exp B) := (map_exp c c.continuous B).symm
   have hcA : ((c A : F →L[ℝ] F) : F →ₗ[ℝ] F).IsSymmetric := fun x y ↦ by
     simpa only [coe_coe, hc, L.apply_symm_apply] using hA (L.symm x) (L.symm y)
@@ -199,7 +200,7 @@ theorem norm_linearEquiv_exp_apply_projection_le
   have hcs (t : ℝ) (ht : 0 ≤ t) (w : F) : ‖exp (t • c A) (c P w)‖ ≤
       ‖(e : E →L[ℝ] F)‖ * max K 0 * ‖(e.symm : F →L[ℝ] E)‖ * Real.exp (-α * t) * ‖w‖ := by
     rw [← map_smul, hexp, hc, hc P, L.symm_apply_apply]
-    calc ‖L (exp (t • A) (P (L.symm w)))‖ = ‖e (exp (t • A) (P (e.symm w)))‖ := rfl
+    calc ‖L (exp (t • A) (P (L.symm w)))‖ = ‖e (exp (t • A) (P (e.symm w)))‖ := by simp [e]
       _ ≤ ‖(e : E →L[ℝ] F)‖ * ‖exp (t • A) (P (e.symm w))‖ := (e : E →L[ℝ] F).le_opNorm _
       _ ≤ ‖(e : E →L[ℝ] F)‖ *
           (max K 0 * Real.exp (-α * t) * (‖(e.symm : F →L[ℝ] E)‖ * ‖w‖)) := by
