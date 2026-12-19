@@ -3352,6 +3352,23 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17336.
 
+### Cohomology of a complex of pure homotopy K-sheaves on compact spaces
+
+- **Kind:** `difference`.
+- **Where:** `4CXYN` *Cohomology of a pure homotopy sheaf*, statement
+  `JWDR3@1`, the third statement; [Pardon2016], Proposition A.5.4.
+- **Difference:** Pardon's appendix works over locally compact Hausdorff
+  spaces, and his Proposition A.5.4 is stated there. The plan, and
+  `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology`,
+  take `X` compact Hausdorff, since Tau Ceti's compact-cover Čech
+  hypercohomology, and the results of Tau Ceti that the proof uses, are
+  stated for compact spaces. So the library does not have the case of a
+  space that is only locally compact. The library's theorem allows the
+  nonzero columns to lie in any interval `[a, b]` rather than `[0, n]`.
+- **Compared with:** [Pardon2016], in the source of arXiv:1309.2370v6, and
+  the plan's statement.
+- **Issue:** #17483.
+
 ### Compact supports in the duality for closed subsets
 
 - **Kind:** `difference`.

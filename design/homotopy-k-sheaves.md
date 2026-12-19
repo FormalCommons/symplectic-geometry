@@ -198,8 +198,9 @@ finite poset. Variables: `{S : Type w} [PartialOrder S] [Finite S]`,
   ((embeddingUpIntLE N).extendFunctor D).obj A.total`, natural in `A`
   (`hocolimExtendIso_hom_naturality`), with
   `vertexHocolimι_hocolimExtendIso_hom` relating the two vertex maps:
-  the agreement with Tau Ceti's total in the bounded case, from
-  `totalExtendShift₂Iso`. Finiteness of `S` is used only where `6DBAK@1`
+  the agreement with Tau Ceti's total in the bounded case, from the
+  library's `HomologicalComplex₂.totalExtendIso`
+  (`Algebra/Homology/TotalComplex/Extend.lean`). Finiteness of `S` is used only where `6DBAK@1`
   uses it, for the existence of the total.
 
 Names avoid Tau Ceti's `total`, `totalMap`, `totalFunctor`, `vertexι` and
@@ -316,9 +317,9 @@ through `KSheaf/Equivalence.lean`; no statement needs the sheaf form.
 The third statement of `JWDR3@1`, Pardon's Proposition A.5.4 for a complex
 of pure homotopy K-sheaves. Variables: `X` a compact Hausdorff space, `R`
 a ring, `G : KPresheaf (HomologicalComplex₂ (ModuleCat R) (up ℤ) (up ℤ)) X`
-with `[∀ K, (G.obj K).HasTotal (up ℤ)]`, whose columns
-`G ⋙ eval _ _ p` vanish for `p ∉ [0, n]` and are pure for `p ∈ [0, n]`:
-the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan.
+(over modules every such double complex has a total complex), whose columns
+`G ⋙ eval _ _ p` vanish for `p ∉ [a, b]` and are pure for `p ∈ [a, b]`:
+the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan when `[a, b] = [0, n]`.
 
 - `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology (m : ℤ) :
   ((G.totalComplex (up ℤ)).obj (op ⊤)).homology m ≅
@@ -350,7 +351,8 @@ the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan.
   `private` steps of `homologyIsoCompactCoverCechCohomology`, so they are
   not available; the module docstring says that they follow those steps.
 - `homologyTotalComplexIsoCompactCoverCechHypercohomology_naturality`, in
-  `G`.
+  `G`, for a map to a second such `G'`, whose columns may lie in another
+  interval.
 
 The first, second and fourth statements are Tau Ceti's declarations
 listed above; the file adds nothing for them. For the second, Tau Ceti's
