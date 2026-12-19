@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 
 /-!
@@ -27,13 +27,14 @@ hypotheses, so that any chart with them can be used.
 * It fixes `q c`, and when the derivative of `q` at `c`, read in the extended chart at `c`, is the
   identity, its derivative at `q c` is `exp (t • A)`, where `A` is the chart derivative of `-∇f` at
   `c`. This follows from `SymplecticGeometry.hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm`
-  by the chain rule, the change of charts having derivative the identity at `c`.
+  by the change of chart `OpenPartialHomeomorph.hasFDerivAt_comp_comp_symm_of_extChartAt`.
 * When, as for the box chart, the points `z` of a closed ball around `q c = 0` whose forward orbit
   stays in `q.symm '' closedBall 0 r` are those of the range of a map `P`, and those whose
   backward orbit stays there are those of its kernel, the map keeps both the range and the kernel
-  of `P` near `0`. The orbit of the image of `z` is that of `q.symm z` shifted in time by `t`; the
-  piece of orbit between times `0` and `t` stays close to the fixed point `c` for `z` close to `0`,
-  by compactness of the interval of times.
+  of `P` near `0`. This holds for any flow fixing `c` in place of the negative gradient flow. The
+  orbit of the image of `z` is that of `q.symm z` shifted in time by `t`; the piece of orbit
+  between times `0` and `t` stays close to the fixed point `c` for `z` close to `0`, by
+  compactness of the interval of times.
 
 ## Main results
 
@@ -41,8 +42,10 @@ hypotheses, so that any chart with them can be used.
   the maximal `C^n` atlas are `C^n`.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: their derivative at the image
   of a critical point is `exp (t • A)`.
-* `SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`: in the box
-  chart, they keep the range and the kernel of `P` near `0`.
+* `Flow.eventually_comp_comp_symm_mem_range_and_eq_zero`: in a chart such as the box chart, the
+  time maps of a flow fixing `c` keep the range and the kernel of `P` near `0`.
+* `SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`: the same
+  for the negative gradient flow.
 -/
 
 public section
@@ -51,6 +54,70 @@ open Bundle Filter Function Metric NormedSpace Set Topology TauCeti TauCeti.Mani
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
+
+section Flow
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+
+/-- **The time maps of a flow keep both factors of a box chart.** Let `φ` be a flow on `M` fixing
+`c`, `q` a partial homeomorphism with `c` in its source and `q c = 0`, and let `0 < ρ` and
+`0 < r` be such that for every `z` with `‖z‖ ≤ ρ`, the forward orbit of `q.symm z` stays in
+`q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and its backward orbit stays
+there exactly when `P z = 0`. Then for every `t`, the time-`t` map of `φ`, read through `q`, maps
+the points near `0` of the range of `P` into the range of `P`, and those of the kernel of `P` into
+the kernel of `P`. -/
+theorem _root_.Flow.eventually_comp_comp_symm_mem_range_and_eq_zero (φ : Flow ℝ M) {c : M}
+    (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source) (hqc : q c = 0)
+    {P : E →L[ℝ] E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ P z = 0))
+    (t : ℝ) :
+    (∀ᶠ z in 𝓝 0, z ∈ range P → (q ∘ φ t ∘ q.symm) z ∈ range P) ∧
+      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ φ t ∘ q.symm) z) = 0 := by
+  set S := q.symm '' closedBall 0 r
+  have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
+  have hqs : ContinuousAt q.symm 0 := q.continuousAt_symm (hqc ▸ q.map_source hcq)
+  have hS : S ∈ 𝓝 c := by
+    filter_upwards [q.open_source.mem_nhds hcq,
+      (q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds (0 : E) hr)]
+      with y hy hy'
+    exact ⟨q y, hy', q.left_inv hy⟩
+  -- Between times `0` and `t`, the orbits of the points near `c` stay in `S`.
+  have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ uIcc 0 t, φ u (q.symm z) ∈ S :=
+    isCompact_uIcc.eventually_forall_of_forall_eventually fun u _ ↦ by
+      have : ContinuousAt (fun p : E × ℝ ↦ φ p.2 (q.symm p.1)) (0, u) :=
+        φ.cont'.continuousAt.comp (f := fun p : E × ℝ ↦ (p.2, q.symm p.1))
+          (continuousAt_snd.prodMk
+            (hqs.comp (f := fun p : E × ℝ ↦ p.1) (x := ((0 : E), u)) continuousAt_fst))
+      exact this.eventually_mem (by simpa [hcs, hφc] using hS)
+  have hφt : ContinuousAt (φ t ∘ q.symm) 0 :=
+    (φ.continuous continuous_const continuous_id).continuousAt.comp hqs
+  have hsrc : ∀ᶠ z in 𝓝 (0 : E), φ t (q.symm z) ∈ q.source :=
+    hφt.eventually_mem (q.open_source.mem_nhds (by rwa [comp_apply, hcs, hφc]))
+  have hball : ∀ᶠ z in 𝓝 (0 : E), (q ∘ φ t ∘ q.symm) z ∈ closedBall 0 ρ :=
+    ((q.continuousAt (by rwa [comp_apply, hcs, hφc])).comp hφt).eventually_mem
+      (by rw [comp_apply, comp_apply, hcs, hφc, hqc]; exact closedBall_mem_nhds 0 hρ)
+  have hz : ∀ᶠ z in 𝓝 (0 : E), z ∈ closedBall 0 ρ := closedBall_mem_nhds 0 hρ
+  -- The orbit of the image of `z` is the orbit of `q.symm z` shifted by `t`.
+  have hshift {z : E} (hzs : φ t (q.symm z) ∈ q.source) (s : ℝ) :
+      φ s (q.symm ((q ∘ φ t ∘ q.symm) z)) = φ (s + t) (q.symm z) := by
+    rw [comp_apply, comp_apply, q.left_inv hzs, Flow.map_add]
+  constructor
+  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
+    refine (hPq _ hzb).1.1 fun s hs ↦ ?_
+    rw [hshift hzs]
+    rcases le_total 0 (s + t) with h | h
+    · exact (hPq z hzρ).1.2 hzP _ h
+    · exact hzt _ (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩))
+  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
+    refine (hPq _ hzb).2.1 fun s hs ↦ ?_
+    rw [hshift hzs]
+    rcases le_total (s + t) 0 with h | h
+    · exact (hPq z hzρ).2.2 hzP _ h
+    · exact hzt _ (mem_uIcc.2 (Or.inl ⟨h, by linarith⟩))
+
+end Flow
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -99,45 +166,10 @@ theorem hasFDerivAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 
     {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source)
     (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) c c)) (t : ℝ) :
-    HasFDerivAt (q ∘ negGradientFlow g hf t ∘ q.symm) (exp (t • A)) (q c) := by
-  set e := extChartAt 𝓘(ℝ, E) c
-  set φ := negGradientFlow g hf t
-  have hcs : q.symm (q c) = c := q.left_inv hcq
-  have hφc : φ c = c := negGradientFlow_eq_self g hf hc t
-  have hec : e.symm (e c) = c := extChartAt_to_inv c
-  have hqs : ContinuousAt q.symm (q c) := q.continuousAt_symm (q.map_source hcq)
-  have hφ : Continuous φ := (negGradientFlow g hf).continuous continuous_const continuous_id
-  have hes : e.source ∈ 𝓝 c := extChartAt_source_mem_nhds c
-  -- The change of charts `e ∘ q.symm` is a local inverse of `q ∘ e.symm`.
-  have hinner : HasFDerivAt (e ∘ q.symm) (ContinuousLinearMap.id ℝ E) (q c) := by
-    have hecont : ContinuousAt e (q.symm (q c)) := by
-      rw [hcs]
-      exact continuousAt_extChartAt c
-    have hqd' : HasFDerivAt (q ∘ e.symm)
-        ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E) ((e ∘ q.symm) (q c)) := by
-      rw [comp_apply, hcs, ContinuousLinearEquiv.coe_refl]
-      exact hqd
-    have := HasFDerivAt.of_local_left_inverse (hecont.comp hqs) hqd'
-      (by
-        filter_upwards [q.open_target.mem_nhds (q.map_source hcq),
-          hqs.preimage_mem_nhds (hcs.symm ▸ hes)] with y hy hy'
-        simp [e.left_inv hy', q.right_inv hy])
-    simpa using this
-  have hmid : HasFDerivAt (e ∘ φ ∘ e.symm) (exp (t • A)) ((e ∘ q.symm) (q c)) := by
-    rw [comp_apply, hcs]
-    exact hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm g hf hc hA t
-  have houter : HasFDerivAt (q ∘ e.symm) (ContinuousLinearMap.id ℝ E)
-      ((e ∘ φ ∘ e.symm) ((e ∘ q.symm) (q c))) := by
-    rwa [comp_apply, comp_apply, comp_apply, hcs, hec, hφc]
-  have := houter.comp (q c) (hmid.comp (q c) hinner)
-  rw [ContinuousLinearMap.comp_id, ContinuousLinearMap.id_comp] at this
-  refine this.congr_of_eventuallyEq ?_
-  -- Near `q c`, both `q.symm y` and its image under `φ` lie in the source of `e`.
-  filter_upwards [hqs.preimage_mem_nhds (hcs.symm ▸ hes),
-    (hφ.continuousAt.comp hqs).preimage_mem_nhds (by rw [comp_apply, hcs, hφc]; exact hes)]
-    with y hy hy'
-  simp only [comp_apply, mem_preimage] at hy hy' ⊢
-  rw [e.left_inv hy, e.left_inv hy']
+    HasFDerivAt (q ∘ negGradientFlow g hf t ∘ q.symm) (exp (t • A)) (q c) :=
+  q.hasFDerivAt_comp_comp_symm_of_extChartAt (negGradientFlow_eq_self g hf hc t)
+    ((negGradientFlow g hf).continuous continuous_const continuous_id).continuousAt
+    (hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm g hf hc hA t) hcq hqd
 
 /-- **The time maps of the negative gradient flow keep both factors of the box chart.** Let `c`
 be a critical point of `f` and `q` a partial homeomorphism with `c` in its source and `q c = 0`,
@@ -158,50 +190,9 @@ theorem eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero
         P z = 0))
     (t : ℝ) :
     (∀ᶠ z in 𝓝 0, z ∈ range P → (q ∘ negGradientFlow g hf t ∘ q.symm) z ∈ range P) ∧
-      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 := by
-  set φ := negGradientFlow g hf
-  set S := q.symm '' closedBall 0 r
-  have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
-  have hφc (s : ℝ) : φ s c = c := negGradientFlow_eq_self g hf hc s
-  have hqs : ContinuousAt q.symm 0 := q.continuousAt_symm (hqc ▸ q.map_source hcq)
-  have hS : S ∈ 𝓝 c := by
-    filter_upwards [q.open_source.mem_nhds hcq,
-      (q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds (0 : E) hr)]
-      with y hy hy'
-    exact ⟨q y, hy', q.left_inv hy⟩
-  -- Between times `0` and `t`, the orbits of the points near `c` stay in `S`.
-  have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ uIcc 0 t, φ u (q.symm z) ∈ S :=
-    isCompact_uIcc.eventually_forall_of_forall_eventually fun u _ ↦ by
-      have : ContinuousAt (fun p : E × ℝ ↦ φ p.2 (q.symm p.1)) (0, u) :=
-        φ.cont'.continuousAt.comp (f := fun p : E × ℝ ↦ (p.2, q.symm p.1))
-          (continuousAt_snd.prodMk
-            (hqs.comp (f := fun p : E × ℝ ↦ p.1) (x := ((0 : E), u)) continuousAt_fst))
-      exact this.eventually_mem (by simpa [hcs, hφc] using hS)
-  have hφt : ContinuousAt (φ t ∘ q.symm) 0 :=
-    (φ.continuous continuous_const continuous_id).continuousAt.comp hqs
-  have hsrc : ∀ᶠ z in 𝓝 (0 : E), φ t (q.symm z) ∈ q.source :=
-    hφt.eventually_mem (q.open_source.mem_nhds (by rwa [comp_apply, hcs, hφc]))
-  have hball : ∀ᶠ z in 𝓝 (0 : E), (q ∘ φ t ∘ q.symm) z ∈ closedBall 0 ρ :=
-    ((q.continuousAt (by rwa [comp_apply, hcs, hφc])).comp hφt).eventually_mem
-      (by rw [comp_apply, comp_apply, hcs, hφc, hqc]; exact closedBall_mem_nhds 0 hρ)
-  have hz : ∀ᶠ z in 𝓝 (0 : E), z ∈ closedBall 0 ρ := closedBall_mem_nhds 0 hρ
-  -- The orbit of the image of `z` is the orbit of `q.symm z` shifted by `t`.
-  have hshift {z : E} (hzs : φ t (q.symm z) ∈ q.source) (s : ℝ) :
-      φ s (q.symm ((q ∘ φ t ∘ q.symm) z)) = φ (s + t) (q.symm z) := by
-    rw [comp_apply, comp_apply, q.left_inv hzs, Flow.map_add]
-  constructor
-  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
-    refine (hPq _ hzb).1.1 fun s hs ↦ ?_
-    rw [hshift hzs]
-    rcases le_total 0 (s + t) with h | h
-    · exact (hPq z hzρ).1.2 hzP _ h
-    · exact hzt _ (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩))
-  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
-    refine (hPq _ hzb).2.1 fun s hs ↦ ?_
-    rw [hshift hzs]
-    rcases le_total (s + t) 0 with h | h
-    · exact (hPq z hzρ).2.2 hzP _ h
-    · exact hzt _ (mem_uIcc.2 (Or.inl ⟨h, by linarith⟩))
+      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 :=
+  (negGradientFlow g hf).eventually_comp_comp_symm_mem_range_and_eq_zero
+    (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr hPq t
 
 end SymplecticGeometry
 
