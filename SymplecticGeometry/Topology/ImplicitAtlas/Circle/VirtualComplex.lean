@@ -13,8 +13,9 @@ import TauCeti.Algebra.BigOperators.Finset.SDiff
 /-!
 # The equivariant partial virtual complexes of a circle-equivariant implicit atlas
 
-Let `𝒮` be an `S¹`-equivariant structure (`SymplecticGeometry.CircleEquivariantAtlas`) on an
-implicit atlas with boundary `𝒜` on `X`, of virtual dimension `d`, and let `B` be a finite set of
+Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a space `X` with an action
+of the circle, let `𝒮` be an `S¹`-equivariant structure on it
+(`SymplecticGeometry.CircleEquivariantAtlas`), and let `B` be a finite set of
 indices. This file builds the equivariant analogue of Tau Ceti's partial virtual complexes
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`), with the equivariant chains of
 `SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains` in place of singular chains.
@@ -48,13 +49,11 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
 
 The cone `circleChains` has the equivariant chains `C^{S¹}_{j-1}` in cochain degree `-j`, for
 `j ≥ -1`; it is zero above cochain degree `1`. The shift by `-(d + m_B)` puts `C^{S¹}_{n-1}` in
-cochain degree `d + m_B - n`, where Tau Ceti's partial complex has the singular chains `C_n`: so the
-cohomology in degree `q` of the value on `K` is the invariant equivariant homology
-`H^{S¹}_{d + m_B - q - 1}` of the deformation pair, and the complexes are zero above degree
-`d + m_B + 1`. A truncation of their totals above degree `d + m_B + 1`, or the `ℤ`-graded total,
-therefore keeps all their cohomology. With this grading the transfer
-`circleChains.diagonalActionTransfer`, which lands in the chains shifted by one, gives a map of
-degree `0` to Tau Ceti's complexes shifted by one.
+cochain degree `d + m_B - n`, where Tau Ceti's partial complex has the singular chains `C_n`.
+Before `Γ_B`-invariants are taken, the cohomology in degree `q` is thus the equivariant homology
+`H^{S¹}_{d + m_B - q - 1}` of the deformation pair. The complexes are zero above degree
+`d + m_B + 1`, one degree higher than Tau Ceti's, which the truncation of their totals must allow
+for.
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic`: the definitions and proofs of
@@ -118,6 +117,15 @@ lemma invariantFunctor_map {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q)
 
 end circleChains
 
+/-- The preimage under the quotient map `α → α ⧸ G` of a set of orbits is invariant under `G`. -/
+theorem _root_.MulAction.smul_preimage_orbitRel_mk {G α : Type*} [Group G] [MulAction G α]
+    (K : Set (MulAction.orbitRel.Quotient G α)) (g : G) :
+    g • (Quotient.mk (MulAction.orbitRel G α) ⁻¹' K) =
+      Quotient.mk (MulAction.orbitRel G α) ⁻¹' K := by
+  ext x
+  rw [Set.mem_smul_set_iff_inv_smul_mem, Set.mem_preimage, Set.mem_preimage,
+    MulAction.orbitRel.Quotient.quotient_smul_eq]
+
 namespace CircleEquivariantAtlas
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -150,15 +158,22 @@ theorem deformationContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B
   letI := 𝒮.deformationMulAction I hJB
   ⟨𝒮.continuous_deformationCircleAction I hJB⟩
 
-omit [TopologicalSpace X] [ContinuousSMul Circle X] in
-/-- The preimage `π⁻¹(K)` in `X` of a subset `K` of the quotient `X/S¹` is invariant under the
-circle. -/
-theorem smul_preimage_orbitRel (K : Set (MulAction.orbitRel.Quotient Circle X)) (z : Circle) :
-    z • (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) =
-      Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K := by
-  ext x
-  rw [Set.mem_smul_set_iff_inv_smul_mem, Set.mem_preimage, Set.mem_preimage,
-    Quotient.sound ((MulAction.orbitRel_apply).2 (MulAction.mem_orbit x z⁻¹))]
+omit [MulAction Circle X] [ContinuousSMul Circle X] in
+/-- The action of `g ∈ Γ_B` on `D_(I,J,B)` preserves the complement of the support of `K`. -/
+theorem mapsTo_deformationAction_compl (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (g : (α : B) → Γ α) (K : Set X) :
+    Set.MapsTo (TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap)
+      (𝒜.deformationSupport I hJB K)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
+  fun p hp h ↦ hp ((Core.deformationAction_mem_deformationSupport_iff g p).1 h)
+
+omit [MulAction Circle X] [ContinuousSMul Circle X] in
+/-- For `K ⊆ L`, the identity of `D_(I,J,B)` sends the complement of the support of `L` into the
+complement of the support of `K`. -/
+theorem mapsTo_id_compl_deformationSupport (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    {K L : Set X} (h : K ⊆ L) :
+    Set.MapsTo (𝟙 (TopCat.of (𝒜.deformationSpace I hJB)) : _ ⟶ _)
+      (𝒜.deformationSupport I hJB L)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
+  fun _ hp ↦ Set.compl_subset_compl.2 (Core.deformationSupport_mono h) hp
 
 section Pairs
 
@@ -206,7 +221,7 @@ def deformationCirclePairAct (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (g 
   haveI := 𝒮.deformationContinuousSMul I hJB
   CirclePair.ofHom (TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap)
     (𝒮.deformationAction_smul I hJB g)
-    (show Set.MapsTo _ _ _ from fun p hp h ↦ hp ((Core.deformationAction_mem_deformationSupport_iff g p).1 h))
+    (mapsTo_deformationAction_compl I hJB g K)
 
 theorem deformationCirclePairAct_one (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     𝒮.deformationCirclePairAct hK I hJB 1 = 𝟙 _ := by
@@ -234,7 +249,7 @@ theorem deformationCirclePairAct_mul (I : Finset A) {J B : Finset A} (hJB : J �
 invariant under the circle, the deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` with the action of
 the circle `deformationCircleAction`, on which `Γ_B` acts by maps of circle pairs through
 `deformationAction`, as a functor `SingleObj Γ_B ⥤ CirclePair`.
-It lifts Tau Ceti's `deformationPairFunctor`. -/
+It is the equivariant counterpart of Tau Ceti's `deformationPairFunctor`. -/
 -- Exposed so that its values are definitionally the circle pairs `deformationCirclePair`: maps of
 -- functors out of and into it typecheck only then.
 @[expose]
@@ -267,7 +282,7 @@ def deformationCirclePairRestriction (I : Finset A) {J B : Finset A} (hJB : J �
     letI := 𝒮.deformationMulAction I hJB
     haveI := 𝒮.deformationContinuousSMul I hJB
     CirclePair.ofHom (𝟙 _) (𝒮.id_smul_deformation I hJB)
-      (show Set.MapsTo _ _ _ from fun _ hp ↦ Set.compl_subset_compl.2 (Core.deformationSupport_mono h) hp)
+      (mapsTo_id_compl_deformationSupport I hJB h)
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
@@ -285,7 +300,7 @@ theorem deformationCirclePairRestriction_app (I : Finset A) {J B : Finset A} (hJ
       letI := 𝒮.deformationMulAction I hJB
       haveI := 𝒮.deformationContinuousSMul I hJB
       CirclePair.ofHom (𝟙 _) (𝒮.id_smul_deformation I hJB)
-        (show Set.MapsTo _ _ _ from fun _ hp ↦ Set.compl_subset_compl.2 (Core.deformationSupport_mono h) hp) :=
+        (mapsTo_id_compl_deformationSupport I hJB h) :=
   (rfl)
 
 /-- The comparison map `D_(I,J,B) ⟶ D_(I',J',B)` of deformation spaces, with no new obstruction
@@ -486,9 +501,11 @@ action of `Γ_B`; the restrictions are `deformationCirclePairRestriction`. -/
 def deformationCirclePairPresheaf :
     (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ ⥤
       (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) where
-  obj K := 𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB
-  map h := 𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _)
-    (smul_preimage_orbitRel _) I hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+  obj K :=
+    𝒮.deformationCirclePairFunctor (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB
+  map h := 𝒮.deformationCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+    (MulAction.smul_preimage_orbitRel_mk _) I hJB
+    (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
   map_id _ := 𝒮.deformationCirclePairRestriction_refl _ hJB
   map_comp _ _ :=
     (𝒮.deformationCirclePairRestriction_comp_deformationCirclePairRestriction _ _ _ hJB _ _).symm
@@ -497,14 +514,15 @@ def deformationCirclePairPresheaf :
 theorem deformationCirclePairPresheaf_obj
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheaf I hJB).obj K =
-      𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB :=
+      𝒮.deformationCirclePairFunctor (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB :=
   (rfl)
 
 theorem deformationCirclePairPresheaf_map
     {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
     (𝒮.deformationCirclePairPresheaf I hJB).map h =
-      𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _) (smul_preimage_orbitRel _) I
-        hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop))) :=
+      𝒮.deformationCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+        (MulAction.smul_preimage_orbitRel_mk _) I hJB
+        (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop))) :=
   (rfl)
 
 variable {I}
@@ -516,7 +534,8 @@ def deformationCirclePairPresheafArrow {I' J' : Finset A} (hII' : I ⊆ I') (hI'
     𝒮.deformationCirclePairPresheaf I hJB ⟶ 𝒮.deformationCirclePairPresheaf I' (hJ'J.trans hJB)
     where
   app K := by
-    exact 𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hJB
+    exact 𝒮.deformationCirclePairArrow (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
+      hII' hI'J' hJ'J hJB
   naturality _ _ h := by
     exact 𝒮.deformationCirclePairRestriction_comp_deformationCirclePairArrow _ _ hII' hI'J' hJ'J
       hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
@@ -525,14 +544,18 @@ theorem deformationCirclePairPresheafArrow_app {I' J' : Finset A} (hII' : I ⊆ 
     (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafArrow hJB hII' hI'J' hJ'J).app K =
-      𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hJB :=
-  by exact rfl
+      𝒮.deformationCirclePairArrow (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII'
+        hI'J' hJ'J hJB := by
+  -- The two sides agree by definition, but elaborating `(rfl)` against them fails to unify the
+  -- values of `deformationCirclePairPresheaf` with the deformation circle pairs; `exact` succeeds.
+  exact rfl
 
 @[simp]
 theorem deformationCirclePairPresheafArrow_self (hIJ : I ⊆ J) :
     𝒮.deformationCirclePairPresheafArrow hJB subset_rfl hIJ subset_rfl = 𝟙 _ :=
   NatTrans.ext (funext fun K ↦ by
-    exact 𝒮.deformationCirclePairArrow_self (smul_preimage_orbitRel (K.unop : Set _)) hIJ hJB)
+    exact 𝒮.deformationCirclePairArrow_self (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
+      hIJ hJB)
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairPresheafArrow_comp_deformationCirclePairPresheafArrow
@@ -543,7 +566,8 @@ theorem deformationCirclePairPresheafArrow_comp_deformationCirclePairPresheafArr
       𝒮.deformationCirclePairPresheafArrow hJB (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) :=
   NatTrans.ext (funext fun K ↦ by
     exact 𝒮.deformationCirclePairArrow_comp_deformationCirclePairArrow
-      (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB)
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J''
+      hJ''J' hJB)
 
 /-! ### The equivariant partial virtual complexes -/
 
@@ -586,8 +610,8 @@ theorem partialVirtualComplex_obj
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.partialVirtualComplex I hJB k).obj K =
       (limit (circleChains.diagonalAction (partialVirtualCoefficients ρ k B)
-        (𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB)))⟦
-          -(d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))⟧ :=
+        (𝒮.deformationCirclePairFunctor (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
+          I hJB)))⟦-(d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))⟧ :=
   (rfl)
 
 /-- The restrictions of the equivariant partial virtual complex are induced by the restrictions of
@@ -595,8 +619,9 @@ the deformation circle pairs. -/
 theorem partialVirtualComplex_map
     {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
     (𝒮.partialVirtualComplex I hJB k).map h = (partialVirtualChainsFunctor ρ k d B).map
-      (𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _) (smul_preimage_orbitRel _) I
-        hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
+      (𝒮.deformationCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+        (MulAction.smul_preimage_orbitRel_mk _) I hJB
+        (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
   (rfl)
 
 variable {I}
@@ -614,8 +639,8 @@ theorem partialVirtualComplexMap_app {I' J' : Finset A} (hII' : I ⊆ I') (hI'J'
     (hJ'J : J' ⊆ J) (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J).app K =
       (partialVirtualChainsFunctor ρ k d B).map
-        (𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J
-          hJB) :=
+        (𝒮.deformationCirclePairArrow (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
+          hII' hI'J' hJ'J hJB) :=
   (rfl)
 
 /-- The comparison of an equivariant partial virtual complex with itself is the identity. -/
