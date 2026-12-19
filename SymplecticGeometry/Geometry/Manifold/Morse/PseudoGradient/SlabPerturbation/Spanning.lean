@@ -6,10 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Flow.Parametric
-import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow
-import TauCeti.Analysis.Normed.Operator.Surjective
 
 /-!
 # Spanning by the parameter derivative of a family of perturbations of a vector field
@@ -28,11 +27,10 @@ that tangent space. This file shows that this condition is stable:
 * enlarging the family only enlarges the range of the derivative at the parameter `0`, so a family
   that contains one that spans also spans.
 
-The tangent spaces at different end points are compared through the trivialization of the
-tangent bundle at one end point: read there, the derivative depends continuously on `(t, x, s)`
-by `ContMDiffAt.mfderiv` applied to the smooth flow `TauCeti.contMDiff_flowOf_add_sum_smul`, and
-spanning becomes the surjectivity of a continuous family of linear maps, an open condition
-(`TauCeti.isOpen_setOf_surjective`).
+The openness is that of spanning for any jointly `C¹` family of maps out of a vector space
+(`ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top`), applied to the smooth flow
+`TauCeti.contMDiff_flowOf_add_sum_smul` seen as a family of maps of the parameter indexed by
+`(t, x, s)`, and restricted to the diagonal `(t, x, s) ↦ ((t, x, s), s)`.
 
 These are the analogues, for perturbations of a vector field on a manifold rather than of a
 function on a vector space, of Tau Ceti's
@@ -86,68 +84,25 @@ theorem isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
       LinearMap.range ((mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
           (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2).comp L).toLinearMap ⊔
         (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y i) (flowOf (X₀ + ∑ i, q.2.2 i • Y i) q.1 q.2.1)) = ⊤} := by
-  set Φ : ℝ × M × (ι → ℝ) → M := fun q ↦ flowOf (X₀ + ∑ i, q.2.2 i • Y i) q.1 q.2.1
-  have hΦ : ContMDiff (𝓘(ℝ).prod (𝓘(ℝ, E).prod 𝓘(ℝ, ι → ℝ))) 𝓘(ℝ, E) ∞ Φ :=
+  -- The flow, as a family of maps of the parameter indexed by `(t, x, s)`, is smooth; spanning is
+  -- open near `(q₀, q₀.2.2)`, and `q ↦ (q, q.2.2)` is continuous.
+  have hF : ContMDiff ((𝓘(ℝ).prod (𝓘(ℝ, E).prod 𝓘(ℝ, ι → ℝ))).prod 𝓘(ℝ, ι → ℝ)) 𝓘(ℝ, E) ∞
+      (fun p : (ℝ × M × (ι → ℝ)) × (ι → ℝ) ↦ flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1) :=
     (contMDiff_flowOf_add_sum_smul hX₀ hY).comp
-      (contMDiff_snd.snd.prodMk (contMDiff_fst.prodMk contMDiff_snd.fst))
+      (contMDiff_snd.prodMk (contMDiff_fst.fst.prodMk contMDiff_fst.snd.fst))
+  have hv : Continuous fun p : (ℝ × M × (ι → ℝ)) × (ι → ℝ) ↦
+      (⟨flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1,
+        (X₀ + ∑ i, p.2 i • Y i) (flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1)⟩ :
+        TangentBundle 𝓘(ℝ, E) M) :=
+    ((hX₀.add_sum_smul_param hY).comp (contMDiff_snd.prodMk hF)).continuous
   refine isOpen_iff_mem_nhds.2 fun q₀ hq₀ ↦ ?_
-  let τ := trivializationAt E (TangentSpace 𝓘(ℝ, E)) (Φ q₀)
-  have hbase : ∀ᶠ q in 𝓝 q₀, Φ q ∈ τ.baseSet :=
-    hΦ.continuous.continuousAt.preimage_mem_nhds
-      (τ.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' _))
-  let D : ℝ × M × (ι → ℝ) → (ι → ℝ) →L[ℝ] E := fun q ↦
-    mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2
-  let v : ℝ × M × (ι → ℝ) → E := fun q ↦
-    (X₀ + ∑ i, q.2.2 i • Y i) (Φ q)
-  let P : ℝ × M × (ι → ℝ) → E →L[ℝ] E := fun q ↦
-    τ.continuousLinearMapAt ℝ (Φ q)
-  -- The derivative, read in the trivialization at the end point of `q₀`, is continuous at `q₀`.
-  have hPD : ContinuousAt (fun q ↦ P q ∘L D q) q₀ := by
-    have h := ContMDiffAt.mfderiv (x₀ := q₀) (m := 0) (n := ∞)
-      (fun (q : ℝ × M × (ι → ℝ)) (s : ι → ℝ) ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1)
-      (fun q ↦ q.2.2)
-      (((contMDiff_flowOf_add_sum_smul hX₀ hY).comp
-        (contMDiff_snd.prodMk (contMDiff_fst.fst.prodMk contMDiff_fst.snd.fst))).contMDiffAt
-          (x := (q₀, q₀.2.2)))
-      (contMDiff_snd.snd.contMDiffAt (x := q₀)) (by simp)
-    refine h.continuousAt.congr (Eventually.of_forall fun q ↦ ?_)
-    simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
-      TangentBundle.symmL_model_space,
-      ContinuousLinearMap.one_def]
-    exact congrArg (P q ∘L ·) (D q).comp_id
-  -- So is the field at the end point, read in the same trivialization.
-  have hPv : ContinuousAt (fun q ↦ P q (v q)) q₀ := by
-    have hF : Continuous fun q : ℝ × M × (ι → ℝ) ↦
-        (⟨Φ q, v q⟩ : TangentBundle 𝓘(ℝ, E) M) :=
-      ((hX₀.add_sum_smul_param hY).comp (contMDiff_snd.snd.prodMk hΦ)).continuous
-    have hτ : ContinuousAt (fun q ↦ (τ ⟨Φ q, v q⟩).2) q₀ :=
-      ((FiberBundle.continuousAt_totalSpace E _).1 hF.continuousAt).2
-    exact hτ.congr (hbase.mono fun q hq ↦
-      (Bundle.Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) τ hq _).symm)
-  let A : ℝ × M × (ι → ℝ) → (V × ℝ) →L[ℝ] E := fun q ↦
-    ((P q ∘L D q) ∘L L).coprod (ContinuousLinearMap.toSpanSingleton ℝ (P q (v q)))
-  have hA : ContinuousAt A q₀ :=
-    (ContinuousLinearMap.coprodEquivL (S := ℝ) (𝕜 := ℝ) (E := V) (F := ℝ)
-      (G := E)).continuous.continuousAt.comp
-      ((hPD.clm_comp continuousAt_const).prodMk
-        ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℝ) (E := E)).continuous.continuousAt.comp
-          hPv))
-  -- Where the end point lies in the base of the trivialization, the condition is surjectivity.
-  have hiff : ∀ q, Φ q ∈ τ.baseSet → (Function.Surjective (A q) ↔
-      LinearMap.range ((D q).comp L).toLinearMap ⊔ (ℝ ∙ v q) = ⊤) := by
-    intro q hq
-    have hA' : A q =
-        P q ∘L ((D q).comp L).coprod (ContinuousLinearMap.toSpanSingleton ℝ (v q)) := by
-      ext <;> simp [A]
-    have hP : Function.Bijective (P q) := by
-      have h := (τ.continuousLinearEquivAt ℝ (Φ q) hq).bijective
-      rwa [τ.coe_continuousLinearEquivAt_eq hq] at h
-    rw [hA', ContinuousLinearMap.coe_comp, Function.Surjective.of_comp_iff' hP,
-      ContinuousLinearMap.surjective_coprod_toSpanSingleton_iff]
-  filter_upwards [hbase, hA.preimage_mem_nhds
-    (isOpen_setOf_surjective.mem_nhds ((hiff q₀ (FiberBundle.mem_baseSet_trivializationAt' _)).2
-      hq₀))] with q h1 h2
-  exact (hiff q h1).1 h2
+  have hdiag : Continuous fun q : ℝ × M × (ι → ℝ) ↦ (q, q.2.2) :=
+    continuous_id.prodMk continuous_snd.snd
+  have key := ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top (t₀ := q₀) (x₀ := q₀.2.2)
+    (F := fun q s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1)
+    (v := fun p ↦ (X₀ + ∑ i, p.2 i • Y i) (flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1))
+    hF.contMDiffAt (by simp) L hv.continuousAt hq₀
+  exact hdiag.continuousAt.preimage_mem_nhds key
 
 /-- **Spanning at the parameter `0` persists for small parameters.** In the setting of
 `TauCeti.isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, let `C` be a
