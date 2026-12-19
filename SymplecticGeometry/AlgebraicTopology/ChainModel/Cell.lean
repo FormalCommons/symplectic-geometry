@@ -42,7 +42,9 @@ inclusion of a face is piecewise linear and maps strata onto strata.
 
 An **isomorphism of cells** (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear homeomorphism
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph`) that maps strata to strata along an
-order isomorphism of the index posets. Isomorphisms form a groupoid.
+order isomorphism of the index posets. Isomorphisms form a groupoid. The face of a cell at its
+greatest stratum is isomorphic to the cell, and the face at `t` of the face at `s` is isomorphic
+to the face at `t`.
 
 The standard simplex `SymplecticGeometry.PLCell.simplex n` is Mathlib's
 `Convexity.StdSimplex ℝ (Fin (n + 1))`, triangulated by
@@ -61,6 +63,10 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 * `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
   of the cell.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
+* `SymplecticGeometry.PLCell.faceTopIso`: the face of a cell at its greatest stratum is
+  isomorphic to the cell.
+* `SymplecticGeometry.PLCell.faceFaceIso`: a face of a face of a cell is isomorphic to a face of
+  the cell.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 
@@ -312,6 +318,22 @@ theorem face_stratum_le_iff {x : X.face s} {t : (X.face s).Idx} :
     (X.face s).stratum x ≤ t ↔ X.stratum x.val ≤ t.val :=
   Subtype.coe_le_coe.symm
 
+/-- Pushed forward along the inclusion of vertices, the barycentric coordinates of a point `x` of
+the face of `X` at `s` are those of `x` in `X`. -/
+theorem face_e_symm_val (x : X.face s) :
+    Finsupp.mapDomain (X.faceVertexEmb s) ((X.face s).triangulation.e.symm x).val =
+      (X.triangulation.e.symm x.val).val :=
+  X.triangulation.restrict_e_symm_val (X.subcomplex_le s) (fun x => X.stratum_le_iff x s) x
+
+/-- The point of `X` given by a point `y` of the realization of the complex of the face of `X`
+at `s` has the barycentric coordinates of `y`, pushed forward along the inclusion of
+vertices. -/
+theorem symm_face_e_val (y : AbstractSimplicialComplex.Realization (X.face s).triangulation.K) :
+    (X.triangulation.e.symm ((X.face s).triangulation.e y).val).val =
+      Finsupp.mapDomain (X.faceVertexEmb s) y.val :=
+  X.triangulation.symm_restrict_e_val (X.subcomplex_le s) (A := X.stratum ⁻¹' Iic s)
+    (fun x => X.stratum_le_iff x s) y
+
 /-- The stratification of the face of `X` at `s` is the restriction of the stratification of `X`
 to the closed stratum of `s` (`TauCeti.IsStratification.restrictPreimage`). -/
 theorem isStratification_face :
@@ -510,6 +532,116 @@ theorem symm_trans_self (f : Iso X Y) : f.symm.trans f = Iso.refl Y :=
   ext fun y => by rw [trans_apply, apply_symm_apply, coe_refl, id]
 
 end Iso
+
+/-! ### The face of the greatest stratum and faces of faces -/
+
+section FaceIso
+
+/-- The face of a cell `X` at its greatest stratum is isomorphic to `X`: the map of points is the
+inclusion of the closed stratum of `⊤`, which is all of `X`, and the map of indices is the order
+isomorphism `Set.Iic ⊤ ≃o X.Idx` (`OrderIso.IicTop`). -/
+def faceTopIso (X : PLCell.{u}) : Iso (X.face ⊤) X where
+  toPLHomeomorph :=
+    { toHomeomorph := (Homeomorph.setCongr (by rw [Iic_top, preimage_univ])).trans
+        (Homeomorph.Set.univ X)
+      isPLMap := isPLMap_face_val }
+  idxIso := OrderIso.IicTop
+  stratum_apply' _ := (rfl)
+
+/-- The isomorphism from the face of `X` at `⊤` to `X` maps a point to itself. -/
+@[simp]
+theorem coe_faceTopIso (X : PLCell.{u}) : ⇑X.faceTopIso = Subtype.val :=
+  (rfl)
+
+/-- The inverse of the isomorphism from the face of `X` at `⊤` to `X` maps a point to
+itself. -/
+@[simp]
+theorem faceTopIso_symm_apply_coe (X : PLCell.{u}) (x : X) : (X.faceTopIso.symm x).val = x :=
+  (congrFun X.coe_faceTopIso _).symm.trans (X.faceTopIso.apply_symm_apply x)
+
+/-- The isomorphism from the face of `X` at `⊤` to `X` maps the stratum of index `t` to that
+of index `t`. -/
+@[simp]
+theorem faceTopIso_idxIso_apply (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
+    X.faceTopIso.idxIso t = t.val :=
+  (rfl)
+
+/-- The inverse of the order isomorphism of the indices of `X.faceTopIso` maps an index to
+itself. -/
+@[simp]
+theorem faceTopIso_idxIso_symm_apply_coe (X : PLCell.{u}) (t : X.Idx) :
+    (X.faceTopIso.idxIso.symm t).val = t :=
+  (rfl)
+
+/-- The vertices of a face of a face of `X` are vertices of the face of `X` at the same
+stratum. -/
+private def faceFaceVertex (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (v : ((X.face s).face t).triangulation.ι) : (X.face t.val).triangulation.ι :=
+  ⟨v.val.val, by
+    have hv := (mem_face_subcomplex_iff t {v.val}).mp v.property
+    rwa [Finset.map_singleton, faceVertexEmb_apply] at hv⟩
+
+/-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
+points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
+the indices below `t` in `Set.Iic s` with those below `t` in `X.Idx`. -/
+def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    Iso ((X.face s).face t) (X.face t.val) where
+  toPLHomeomorph :=
+    { toHomeomorph :=
+        { toFun x := ⟨x.val.val, face_stratum_le_iff.mp x.property⟩
+          invFun y := ⟨⟨y.val, y.property.trans t.property⟩, face_stratum_le_iff.mpr y.property⟩
+          left_inv _ := rfl
+          right_inv _ := rfl
+          continuous_toFun := by fun_prop
+          continuous_invFun := by fun_prop }
+      isPLMap := by
+        refine OrderedTriangulation.isPLMap_of_mapDomain (X.faceFaceVertex s t) fun y => ?_
+        apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
+        -- Both sides are the coordinates of the point in `X`, read through the two faces.
+        have h₁ := face_e_symm_val (X := X) (s := s) (((X.face s).face t).triangulation.e y).val
+        have h₂ := symm_face_e_val (X := X.face s) (s := t) y
+        refine (face_e_symm_val _).trans <| h₁.symm.trans <| (congrArg _ h₂).trans ?_
+        rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+        -- Both composites of vertex maps send a vertex to itself as a vertex of `X`.
+        rfl }
+  idxIso :=
+    { toFun u := ⟨u.val.val, u.property⟩
+      invFun u := ⟨⟨u.val, u.property.trans t.property⟩, u.property⟩
+      left_inv _ := rfl
+      right_inv _ := rfl
+      map_rel_iff' := Iff.rfl }
+  stratum_apply' _ := (rfl)
+
+/-- The isomorphism from a face of a face of `X` to a face of `X` maps a point to itself. -/
+@[simp]
+theorem coe_faceFaceIso_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (x : (X.face s).face t) : (X.faceFaceIso s t x).val = x.val.val :=
+  (rfl)
+
+/-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
+to itself. -/
+@[simp]
+theorem coe_coe_faceFaceIso_symm_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (y : X.face t.val) : ((X.faceFaceIso s t).symm y).val.val = y.val :=
+  (X.coe_faceFaceIso_apply s t _).symm.trans
+    (congrArg Subtype.val ((X.faceFaceIso s t).apply_symm_apply y))
+
+/-- The isomorphism from a face of a face of `X` to a face of `X` maps the stratum of index
+`u` to that of index `u`. -/
+@[simp]
+theorem coe_faceFaceIso_idxIso_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (u : ((X.face s).face t).Idx) : ((X.faceFaceIso s t).idxIso u).val = u.val.val :=
+  (rfl)
+
+/-- The inverse of the order isomorphism of the indices of `X.faceFaceIso s t` maps an index to
+itself. -/
+@[simp]
+theorem coe_coe_faceFaceIso_idxIso_symm_apply (X : PLCell.{u}) (s : X.Idx)
+    (t : (X.face s).Idx) (u : (X.face t.val).Idx) :
+    ((X.faceFaceIso s t).idxIso.symm u).val.val = u.val :=
+  (rfl)
+
+end FaceIso
 
 /-! ### The standard simplex -/
 
