@@ -19,10 +19,10 @@ the dimensions of the two ranges add up to at least `dim V`, while they are at m
 `dim B`, so all these inequalities are equalities. No finiteness of `V` is assumed. The two
 ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`).
 
-A complement `P` of the range of `f` is the case where `g` is the inclusion of `P`: if `A` is
-finite-dimensional and `dim A + dim P = dim V`, then `f` is injective
-(`LinearMap.injective_of_isCompl_range`). Here `P` need not be finite-dimensional: when `V` is
-not, its `finrank` is `0`, so `A` is zero.
+A subspace `P` with `range f ⊔ P = ⊤`, such as a complement of the range, is the case where `g`
+is the inclusion of `P`: if `A` is finite-dimensional and `dim A + dim P = dim V`, then `f` is
+injective (`LinearMap.injective_of_codisjoint_range`). Here `P` need not be finite-dimensional:
+when `V` is not, its `finrank` is `0`, so `A` is zero.
 -/
 
 public section
@@ -71,13 +71,13 @@ theorem isCompl_range_of_sup_range_eq_top (h : range f ⊔ range g = ⊤)
     (hd : finrank K A + finrank K B = finrank K V) : IsCompl (range f) (range g) :=
   ⟨disjoint_range_of_sup_range_eq_top h hd, codisjoint_iff.mpr h⟩
 
-/-- A linear map `f : A → V` out of a finite-dimensional space is injective if its range has a
-complement `P` with `dim A + dim P = dim V`. -/
-theorem injective_of_isCompl_range {P : Submodule K V} (h : IsCompl (range f) P)
+/-- A linear map `f : A → V` out of a finite-dimensional space is injective if there is a
+subspace `P` with `range f ⊔ P = ⊤` and `dim A + dim P = dim V`. -/
+theorem injective_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range f) P)
     (hd : finrank K A + finrank K P = finrank K V) : Function.Injective f := by
   by_cases hV : FiniteDimensional K V
   · exact injective_of_sup_range_eq_top (g := P.subtype)
-      (by rw [Submodule.range_subtype]; exact h.sup_eq_top) hd
+      (by rw [Submodule.range_subtype]; exact h.eq_top) hd
   · rw [finrank_of_not_finite hV] at hd
     rw [← ker_eq_bot, ← Submodule.finrank_eq_zero]
     have := finrank_range_add_finrank_ker f

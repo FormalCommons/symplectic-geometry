@@ -11,6 +11,8 @@ public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Data.Fin.Tuple.Spacing
+import SymplecticGeometry.Algebra.BigOperators.Powerset
+import SymplecticGeometry.Analysis.Calculus.AddTorsor.AffineMap
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
@@ -66,6 +68,25 @@ than `0`, and so passes to Tau Ceti's corner coordinates: it sends vertex `i` to
 `simplexCoordsMap f` to `TauCeti.simplexMapAmbient f`, for the same `f`
 (`simplexCoordsToCorner_simplexCoordsMap`).
 
+The last section extends functions from the boundary of the `(n + 1)`-simplex to the whole
+simplex. Given functions `g i : orderPolytope (Fin n) → F`, one for each face `i : Fin (n + 2)`,
+that agree where the faces meet, `simplexBoundaryExtension g` is a function on
+`orderPolytope (Fin (n + 1))` that restricts to `g i` on the face `i`
+(`simplexBoundaryExtension_simplexCoordsRestrict_succAbove`). It is a finite sum
+`∑ j, simplexExtCoeff j x • g (simplexExtFace j) (simplexExtMap j x)` with smooth coefficients
+and affine maps `simplexExtMap j` that send the simplex into the face simplex, all independent
+of `g` and `F`, so that it applies to families with parameters. The construction, with `t` the
+barycentric coordinates: for a vertex `v`, moving the weights of a set `S` of other vertices to `v`
+(`simplexCoordsMap (S.piecewise (fun _ ↦ v) id)`) maps the simplex onto a face; near `v` the
+simplex is an orthant, and the alternating sum over the nonempty `S` of the values at these
+points is the usual inclusion–exclusion extension from the coordinate hyperplanes of an orthant,
+correct on every face that contains `v`. Weighting it by `t v`, which vanishes on the face
+opposite `v`, and summing over `v` gives an extension correct on every face. The alternating sum
+cancels by `Finset.sum_powerset_neg_one_pow_card_smul_eq_zero`.
+`apply_eq_apply_of_simplexCoordsMap_succAbove_eq` derives the agreement of the `g i` from the
+simplicial identities, in the form of Tau Ceti's `SSet.boundary.IsCompatible` for the faces of a
+map out of the boundary `∂Δ[n + 1]`.
+
 The ordered coordinates are those in which families of data over simplices are written in Floer
 theory, for instance the families of Floer data that index the thickened moduli spaces of Floer
 trajectories.
@@ -76,7 +97,9 @@ trajectories.
 * `simplexCoordsToBary n`, `baryToSimplexCoords n`;
 * `simplexCoordsMap f`, and its restriction `simplexCoordsRestrict f` to the simplices;
 * `orderPolytopeHomeomorphStdSimplex n`;
-* `simplexCoordsToCorner n`.
+* `simplexCoordsToCorner n`;
+* `simplexFaceRetract k`, which inverts `simplexCoordsMap k.succAbove` on its image;
+* `simplexBoundaryExtension g`, with `simplexExtCoeff`, `simplexExtFace` and `simplexExtMap`.
 
 ## References
 
@@ -270,21 +293,30 @@ theorem simplexCoordsToBary_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ ord
   rw [mem_orderPolytope] at hx
   exact tupleSpacings_nonneg hx.2 (fun k ↦ (hx.1 k).1) (fun k ↦ (hx.1 k).2) zero_le_one i.rev
 
-/-- Nonnegative barycentric coordinates of sum one give a point of the simplex
-`orderPolytope (Fin n)`. -/
-theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ}
-    (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i = 1) :
+/-- Nonnegative weights of sum at most one give a point of the simplex `orderPolytope (Fin n)`. -/
+theorem baryToSimplexCoords_mem_orderPolytope_of_sum_le {n : ℕ} {y : Fin (n + 1) → ℝ}
+    (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i ≤ 1) :
     baryToSimplexCoords n y ∈ orderPolytope (Fin n) := by
   refine mem_orderPolytope.2 ⟨fun k ↦ ⟨?_, ?_⟩, fun k l hkl ↦ ?_⟩
   · rw [baryToSimplexCoords_apply]
     exact sum_nonneg fun i _ ↦ hy₀ i
-  · rw [baryToSimplexCoords_apply, ← hy₁]
-    exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun i _ _ ↦ hy₀ i
+  · rw [baryToSimplexCoords_apply]
+    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun i _ _ ↦ hy₀ i).trans hy₁
   · have : (k : ℕ) ≤ l := hkl
     simp only [baryToSimplexCoords_apply]
     exact sum_le_sum_of_subset_of_nonneg
       (monotone_filter_right _ fun i _ h ↦ by omega)
       fun i _ _ ↦ hy₀ i
+
+/-- Nonnegative barycentric coordinates of sum one give a point of the simplex
+`orderPolytope (Fin n)`. -/
+theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ}
+    (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i = 1) :
+    baryToSimplexCoords n y ∈ orderPolytope (Fin n) :=
+  baryToSimplexCoords_mem_orderPolytope_of_sum_le hy₀ hy₁.le
+
+theorem simplexCoordsToBary_injective (n : ℕ) : Function.Injective (simplexCoordsToBary n) :=
+  Function.LeftInverse.injective (baryToSimplexCoords_simplexCoordsToBary n)
 
 /-! ### The affine maps of maps of vertices -/
 
@@ -345,8 +377,7 @@ theorem continuous_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)
 
 theorem contDiff_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
     {k : WithTop ℕ∞} : ContDiff ℝ k (simplexCoordsMap f) :=
-  (⟨simplexCoordsMap f, continuous_simplexCoordsMap f⟩ :
-    (Fin m → ℝ) →ᴬ[ℝ] (Fin n → ℝ)).contDiff
+  (simplexCoordsMap f).contDiff_of_finiteDimensional
 
 /-- The vertex `i` of `orderPolytope (Fin n)`, as a point of the subtype. -/
 abbrev simplexVertexPt (n : ℕ) (i : Fin (n + 1)) : orderPolytope (Fin n) :=
@@ -540,6 +571,355 @@ theorem simplexCoordsToCorner_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → 
     simp only [Fin.cons_zero, simplexCoordsToCorner_apply]
     linarith
   | succ i => simp [simplexCoordsToCorner_apply]
+
+/-! ### Extension from the boundary of the simplex -/
+
+section Extension
+
+variable {n : ℕ}
+
+/-- The barycentric coordinate `i` of a point of the face `simplexCoordsMap i.succAbove`
+vanishes. -/
+theorem simplexCoordsToBary_simplexCoordsMap_succAbove_self (i : Fin (n + 2)) (y : Fin n → ℝ) :
+    simplexCoordsToBary (n + 1) (simplexCoordsMap i.succAbove y) i = 0 := by
+  rw [simplexCoordsToBary_simplexCoordsMap]
+  exact FunOnFinite.linearMap_apply_eq_zero fun l hl ↦ absurd hl (Fin.succAbove_ne i l)
+
+theorem simplexCoordsToBary_simplexCoordsMap_succAbove_succAbove (i : Fin (n + 2))
+    (y : Fin n → ℝ) (l : Fin (n + 1)) :
+    simplexCoordsToBary (n + 1) (simplexCoordsMap i.succAbove y) (i.succAbove l) =
+      simplexCoordsToBary n y l := by
+  rw [simplexCoordsToBary_simplexCoordsMap]
+  exact FunOnFinite.linearMap_apply_of_injective (Fin.succAbove_right_injective (p := i)) _ l
+
+/-- The affine map `(Fin (n + 1) → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that forgets the barycentric
+coordinate `k`. On the face of the `(n + 1)`-simplex where that coordinate vanishes it inverts
+`simplexCoordsMap k.succAbove` (`simplexCoordsMap_succAbove_simplexFaceRetract`,
+`simplexFaceRetract_simplexCoordsMap_succAbove`). -/
+noncomputable def simplexFaceRetract (k : Fin (n + 2)) : (Fin (n + 1) → ℝ) →ᵃ[ℝ] (Fin n → ℝ) :=
+  (baryToSimplexCoords n).toAffineMap.comp
+    ((LinearMap.funLeft ℝ ℝ k.succAbove).toAffineMap.comp (simplexCoordsToBary (n + 1)))
+
+theorem simplexFaceRetract_apply (k : Fin (n + 2)) (x : Fin (n + 1) → ℝ) :
+    simplexFaceRetract k x =
+      baryToSimplexCoords n (fun l ↦ simplexCoordsToBary (n + 1) x (k.succAbove l)) :=
+  (rfl)
+
+theorem mapsTo_simplexFaceRetract (k : Fin (n + 2)) :
+    MapsTo (simplexFaceRetract k) (orderPolytope (Fin (n + 1))) (orderPolytope (Fin n)) :=
+  fun x hx ↦ by
+    rw [simplexFaceRetract_apply]
+    refine baryToSimplexCoords_mem_orderPolytope_of_sum_le
+      (fun l ↦ simplexCoordsToBary_nonneg hx _) ?_
+    have h := Fin.sum_univ_succAbove (simplexCoordsToBary (n + 1) x) k
+    rw [sum_simplexCoordsToBary] at h
+    linarith [simplexCoordsToBary_nonneg hx k]
+
+theorem simplexCoordsToBary_simplexFaceRetract {k : Fin (n + 2)} {x : Fin (n + 1) → ℝ}
+    (hx : simplexCoordsToBary (n + 1) x k = 0) (l : Fin (n + 1)) :
+    simplexCoordsToBary n (simplexFaceRetract k x) l =
+      simplexCoordsToBary (n + 1) x (k.succAbove l) := by
+  have h := Fin.sum_univ_succAbove (simplexCoordsToBary (n + 1) x) k
+  rw [sum_simplexCoordsToBary, hx, zero_add] at h
+  rw [simplexFaceRetract_apply, simplexCoordsToBary_baryToSimplexCoords h.symm]
+
+/-- A point whose barycentric coordinate `k` vanishes lies on the face
+`simplexCoordsMap k.succAbove`. -/
+theorem simplexCoordsMap_succAbove_simplexFaceRetract {k : Fin (n + 2)} {x : Fin (n + 1) → ℝ}
+    (hx : simplexCoordsToBary (n + 1) x k = 0) :
+    simplexCoordsMap k.succAbove (simplexFaceRetract k x) = x := by
+  refine simplexCoordsToBary_injective _ (funext fun l ↦ ?_)
+  rcases Fin.eq_self_or_eq_succAbove k l with rfl | ⟨l, rfl⟩
+  · rw [simplexCoordsToBary_simplexCoordsMap_succAbove_self, hx]
+  · rw [simplexCoordsToBary_simplexCoordsMap_succAbove_succAbove,
+      simplexCoordsToBary_simplexFaceRetract hx]
+
+@[simp]
+theorem simplexFaceRetract_simplexCoordsMap_succAbove (k : Fin (n + 2)) (y : Fin n → ℝ) :
+    simplexFaceRetract k (simplexCoordsMap k.succAbove y) = y := by
+  rw [simplexFaceRetract_apply]
+  simp_rw [simplexCoordsToBary_simplexCoordsMap_succAbove_succAbove]
+  exact baryToSimplexCoords_simplexCoordsToBary n y
+
+/-! The map `simplexCoordsMap (S.piecewise (fun _ ↦ v) id)` of the `n`-simplex to itself moves
+the barycentric coordinates of the vertices in `S` to the vertex `v`, so it maps the simplex onto
+its face spanned by `v` and the vertices outside `S`. -/
+
+/-- The barycentric coordinates of `simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x` at the
+vertices of `S` vanish, if `v` is not in `S`. -/
+theorem simplexCoordsToBary_simplexCoordsMap_piecewise_of_mem {v : Fin (n + 1)}
+    {S : Finset (Fin (n + 1))} (hv : v ∉ S) {l : Fin (n + 1)} (hl : l ∈ S) (x : Fin n → ℝ) :
+    simplexCoordsToBary n (simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x) l = 0 := by
+  rw [simplexCoordsToBary_simplexCoordsMap]
+  refine FunOnFinite.linearMap_apply_eq_zero fun m hm ↦ ?_
+  by_cases hmS : m ∈ S
+  · rw [Finset.piecewise_eq_of_mem _ _ _ hmS] at hm
+    exact absurd (hm ▸ hl) hv
+  · rw [Finset.piecewise_eq_of_notMem _ _ _ hmS, id] at hm
+    exact absurd (hm ▸ hl) hmS
+
+/-- `simplexCoordsMap (S.piecewise (fun _ ↦ v) id)` keeps the barycentric coordinates at the
+vertices other than `v` and outside `S`. -/
+theorem simplexCoordsToBary_simplexCoordsMap_piecewise_of_notMem {v : Fin (n + 1)}
+    {S : Finset (Fin (n + 1))} {l : Fin (n + 1)} (hlS : l ∉ S) (hlv : l ≠ v) (x : Fin n → ℝ) :
+    simplexCoordsToBary n (simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x) l =
+      simplexCoordsToBary n x l := by
+  classical
+  rw [simplexCoordsToBary_simplexCoordsMap, FunOnFinite.linearMap_apply_apply,
+    sum_eq_single_of_mem l (by simp [Finset.piecewise_eq_of_notMem _ _ _ hlS])]
+  intro m hm hml
+  rw [mem_filter] at hm
+  by_cases hmS : m ∈ S
+  · rw [Finset.piecewise_eq_of_mem _ _ _ hmS] at hm
+    exact absurd hm.2.symm hlv
+  · rw [Finset.piecewise_eq_of_notMem _ _ _ hmS] at hm
+    exact absurd hm.2 hml
+
+/-- Adding to `S` a vertex at which the barycentric coordinate of `x` vanishes does not change
+`simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x`. -/
+theorem simplexCoordsMap_piecewise_insert_apply {v i : Fin (n + 1)} (S : Finset (Fin (n + 1)))
+    {x : Fin n → ℝ} (hx : simplexCoordsToBary n x i = 0) :
+    simplexCoordsMap ((insert i S).piecewise (fun _ ↦ v) id) x =
+      simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x := by
+  rw [simplexCoordsMap_apply, simplexCoordsMap_apply,
+    FunOnFinite.linearMap_congr_of_ne_zero fun m hm ↦ ?_]
+  exact Finset.piecewise_insert_of_ne _ _ _ (fun h : m = i ↦ hm (h ▸ hx))
+
+/-- The index set of the extension operator `simplexBoundaryExtension`: pairs of a vertex `v` and a
+set `S` of vertices of the `(n + 1)`-simplex. -/
+abbrev SimplexExtIndex (n : ℕ) : Type := Fin (n + 2) × Finset (Fin (n + 2))
+
+/-- The coefficient of the term `j = (v, S)` of the extension operator: `(-1) ^ (#S + 1)` times the
+barycentric coordinate `v`, if `S` is nonempty and does not contain `v`, and `0` otherwise. -/
+noncomputable def simplexExtCoeff (j : SimplexExtIndex n) (x : Fin (n + 1) → ℝ) : ℝ :=
+  if j.1 ∉ j.2 ∧ j.2.Nonempty then (-1) ^ (j.2.card + 1) * simplexCoordsToBary (n + 1) x j.1
+  else 0
+
+theorem simplexExtCoeff_def (j : SimplexExtIndex n) (x : Fin (n + 1) → ℝ) :
+    simplexExtCoeff j x = if j.1 ∉ j.2 ∧ j.2.Nonempty then
+      (-1) ^ (j.2.card + 1) * simplexCoordsToBary (n + 1) x j.1 else 0 :=
+  (rfl)
+
+/-- The face that the term `j = (v, S)` of the extension operator evaluates: the least element
+of `S` (and `0` if `S` is empty). -/
+noncomputable def simplexExtFace (j : SimplexExtIndex n) : Fin (n + 2) :=
+  if h : j.2.Nonempty then j.2.min' h else 0
+
+theorem simplexExtFace_of_nonempty {j : SimplexExtIndex n} (h : j.2.Nonempty) :
+    simplexExtFace j = j.2.min' h :=
+  by simp [simplexExtFace, h]
+
+/-- The affine map at which the term `j = (v, S)` of the extension operator evaluates its face:
+merge the vertices of `S` into `v`, then read the point on the face `simplexExtFace j`. -/
+noncomputable def simplexExtMap (j : SimplexExtIndex n) : (Fin (n + 1) → ℝ) →ᵃ[ℝ] (Fin n → ℝ) :=
+  (simplexFaceRetract (simplexExtFace j)).comp (simplexCoordsMap (j.2.piecewise (fun _ ↦ j.1) id))
+
+theorem simplexExtMap_apply (j : SimplexExtIndex n) (x : Fin (n + 1) → ℝ) :
+    simplexExtMap j x =
+      simplexFaceRetract (simplexExtFace j) (simplexCoordsMap (j.2.piecewise (fun _ ↦ j.1) id) x) :=
+  (rfl)
+
+theorem contDiff_simplexExtCoeff (j : SimplexExtIndex n) {k : WithTop ℕ∞} :
+    ContDiff ℝ k (simplexExtCoeff j) := by
+  have hbary : ContDiff ℝ k (simplexCoordsToBary (n + 1)) :=
+    (simplexCoordsToBary (n + 1)).contDiff_of_finiteDimensional
+  rw [show simplexExtCoeff j = fun x ↦ _ from funext (simplexExtCoeff_def j)]
+  split_ifs
+  · exact contDiff_const.mul (contDiff_pi.1 hbary j.1)
+  · exact contDiff_const
+
+theorem contDiff_simplexExtMap (j : SimplexExtIndex n) {k : WithTop ℕ∞} :
+    ContDiff ℝ k (simplexExtMap j) :=
+  (simplexExtMap j).contDiff_of_finiteDimensional
+
+theorem mapsTo_simplexExtMap (j : SimplexExtIndex n) :
+    MapsTo (simplexExtMap j) (orderPolytope (Fin (n + 1))) (orderPolytope (Fin n)) :=
+  (mapsTo_simplexFaceRetract _).comp (mapsTo_simplexCoordsMap _)
+
+variable {F : Type*} [AddCommGroup F] [Module ℝ F]
+
+/-- The extension of a family `g i : orderPolytope (Fin n) → F`, `i : Fin (n + 2)`, of functions
+on the faces of the `(n + 1)`-simplex to the whole simplex: the sum over `j` of
+`simplexExtCoeff j x • g (simplexExtFace j) (simplexExtMap j x)`. It is linear in `g`, and if
+the `g i` agree where the faces meet, it restricts to `g i` on the face `i`
+(`simplexBoundaryExtension_simplexCoordsRestrict_succAbove`).
+
+Explicitly, with `t` the barycentric coordinates and `P v S` the map
+`simplexCoordsMap (S.piecewise (fun _ ↦ v) id)`, it is
+`∑ v, t v • ∑ S, (-1) ^ (#S + 1) • G (P v S x)` over the nonempty `S` that do not contain `v`,
+where `G` is the function on the boundary that the `g i` define. -/
+noncomputable def simplexBoundaryExtension (g : Fin (n + 2) → orderPolytope (Fin n) → F)
+    (x : orderPolytope (Fin (n + 1))) : F :=
+  ∑ j, simplexExtCoeff j x •
+    g (simplexExtFace j) ⟨simplexExtMap j x, mapsTo_simplexExtMap j x.property⟩
+
+theorem simplexBoundaryExtension_def (g : Fin (n + 2) → orderPolytope (Fin n) → F)
+    (x : orderPolytope (Fin (n + 1))) : simplexBoundaryExtension g x =
+      ∑ j, simplexExtCoeff j x •
+        g (simplexExtFace j) ⟨simplexExtMap j x, mapsTo_simplexExtMap j x.property⟩ :=
+  (rfl)
+
+/-- On the face where the barycentric coordinate `i` vanishes, if the functions `g a` agree where
+the faces meet, the term `j = (v, S)` of `simplexBoundaryExtension g` reads its value on the
+face `i`: it is `simplexExtCoeff (v, S) x` times the value of `g i` at the point
+`simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x`, read through `simplexFaceRetract i`. -/
+theorem simplexExtCoeff_smul_eq_smul_apply_simplexFaceRetract
+    {g : Fin (n + 2) → orderPolytope (Fin n) → F}
+    (hg : ∀ a b (y z : orderPolytope (Fin n)),
+      simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z → g a y = g b z)
+    {i : Fin (n + 2)} {x : orderPolytope (Fin (n + 1))}
+    (hxi : simplexCoordsToBary (n + 1) x i = 0) (v : Fin (n + 2)) (S : Finset (Fin (n + 2))) :
+    simplexExtCoeff (v, S) x •
+        g (simplexExtFace (v, S)) ⟨simplexExtMap (v, S) x, mapsTo_simplexExtMap _ x.property⟩ =
+      simplexExtCoeff (v, S) x •
+        g i ⟨simplexFaceRetract i (simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x),
+          mapsTo_simplexFaceRetract i (mapsTo_simplexCoordsMap _ x.property)⟩ := by
+  rw [simplexExtCoeff_def]
+  split_ifs with h
+  · by_cases hvi : v = i
+    · subst hvi
+      simp [hxi]
+    congr 1
+    refine hg _ _ _ _ ?_
+    -- reduce the coercions of the anonymous constructors to their values
+    dsimp only
+    have hk : simplexExtFace (v, S) ∈ S := simplexExtFace_of_nonempty h.2 ▸ min'_mem _ _
+    rw [simplexExtMap_apply, simplexCoordsMap_succAbove_simplexFaceRetract
+      (simplexCoordsToBary_simplexCoordsMap_piecewise_of_mem h.1 hk _),
+      simplexCoordsMap_succAbove_simplexFaceRetract]
+    by_cases hiS : i ∈ S
+    · exact simplexCoordsToBary_simplexCoordsMap_piecewise_of_mem h.1 hiS _
+    · rw [simplexCoordsToBary_simplexCoordsMap_piecewise_of_notMem hiS (Ne.symm hvi)]
+      exact hxi
+  · simp
+
+/-- Inclusion–exclusion at the vertex `v`: if the barycentric coordinate `i` of `x` vanishes and
+`c S` does not change when `i` is added to `S`, then the terms `simplexExtCoeff (v, S) x • c S`
+sum to `c ∅` times the barycentric coordinate `v` of `x`. -/
+theorem sum_simplexExtCoeff_smul {i v : Fin (n + 2)} {x : Fin (n + 1) → ℝ}
+    (hxi : simplexCoordsToBary (n + 1) x i = 0) (c : Finset (Fin (n + 2)) → F)
+    (hc : ∀ S, c (insert i S) = c S) :
+    ∑ S, simplexExtCoeff (v, S) x • c S = simplexCoordsToBary (n + 1) x v • c ∅ := by
+  by_cases hvi : v = i
+  · subst hvi
+    simp [simplexExtCoeff_def, hxi]
+  have hset : ({S | v ∉ S ∧ S.Nonempty} : Finset (Finset (Fin (n + 2)))) =
+      (univ.erase v).powerset.erase ∅ := by
+    ext S
+    simp [subset_erase, Finset.ne_empty_iff_nonempty, and_comm]
+  have hzero : ∑ S ∈ (univ.erase v).powerset,
+      ((-1 : ℝ) ^ (S.card + 1) * simplexCoordsToBary (n + 1) x v) • c S = 0 := by
+    simp_rw [pow_succ, mul_assoc, mul_smul]
+    exact sum_powerset_neg_one_pow_card_smul_eq_zero (mem_erase.2 ⟨Ne.symm hvi, mem_univ i⟩)
+      _ fun S _ ↦ by rw [hc]
+  simp_rw [simplexExtCoeff_def, ite_smul, zero_smul]
+  rw [← sum_filter, hset, sum_erase_eq_sub (empty_mem_powerset _), hzero]
+  simp
+
+/-- If the functions `g i` on the faces of the `(n + 1)`-simplex agree where the faces meet, then
+`simplexBoundaryExtension g` restricts to `g i` on the face `i`. -/
+theorem simplexBoundaryExtension_simplexCoordsRestrict_succAbove
+    {g : Fin (n + 2) → orderPolytope (Fin n) → F}
+    (hg : ∀ a b (y z : orderPolytope (Fin n)),
+      simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z → g a y = g b z)
+    (i : Fin (n + 2)) (y : orderPolytope (Fin n)) :
+    simplexBoundaryExtension g (simplexCoordsRestrict i.succAbove y) = g i y := by
+  set x := simplexCoordsRestrict i.succAbove y with hx
+  have hxi : simplexCoordsToBary (n + 1) x i = 0 := by
+    rw [hx, coe_simplexCoordsRestrict, simplexCoordsToBary_simplexCoordsMap_succAbove_self]
+  have hinner : ∀ v, ∑ S, simplexExtCoeff (v, S) x •
+      g i ⟨simplexFaceRetract i (simplexCoordsMap (S.piecewise (fun _ ↦ v) id) x),
+        mapsTo_simplexFaceRetract i (mapsTo_simplexCoordsMap _ x.property)⟩ =
+      simplexCoordsToBary (n + 1) x v • g i y := fun v ↦ by
+    rw [sum_simplexExtCoeff_smul hxi _ fun S ↦ by
+      simp only [simplexCoordsMap_piecewise_insert_apply S hxi]]
+    simp only [Finset.piecewise_empty, simplexCoordsMap_id, AffineMap.id_apply, hx,
+      coe_simplexCoordsRestrict, simplexFaceRetract_simplexCoordsMap_succAbove]
+  rw [simplexBoundaryExtension_def, Fintype.sum_prod_type]
+  simp_rw [simplexExtCoeff_smul_eq_smul_apply_simplexFaceRetract hg hxi, hinner, ← sum_smul]
+  rw [sum_simplexCoordsToBary, one_smul]
+
+/-- The faces of the `1`-simplex meet nowhere: two points on the faces `a` and `b` are equal
+only if `a = b`. -/
+theorem eq_of_simplexCoordsMap_succAbove_eq_simplexCoordsMap_succAbove {a b : Fin 2}
+    {y z : Fin 0 → ℝ} (h : simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z) :
+    a = b := by
+  by_contra hab
+  have hs := sum_simplexCoordsToBary 1 (simplexCoordsMap a.succAbove y)
+  have ha := simplexCoordsToBary_simplexCoordsMap_succAbove_self a y
+  have hb := simplexCoordsToBary_simplexCoordsMap_succAbove_self b z
+  rw [← h] at hb
+  rw [Fin.sum_univ_two] at hs
+  generalize simplexCoordsToBary 1 (simplexCoordsMap a.succAbove y) = c at hs ha hb
+  fin_cases a <;> fin_cases b <;> simp_all
+
+/- The case `n = m + 1` of `apply_eq_apply_of_simplexCoordsMap_succAbove_eq`. -/
+private theorem apply_eq_apply_of_simplexCoordsMap_succAbove_eq_succ {m : ℕ} {X : Type*}
+    {g : Fin (m + 3) → orderPolytope (Fin (m + 1)) → X}
+    (hg : ∀ (a b : Fin (m + 3)) (hab : a < b) (w : orderPolytope (Fin m)),
+      g a (simplexCoordsRestrict (b.pred (Fin.ne_zero_of_lt hab)).succAbove w) =
+        g b (simplexCoordsRestrict (a.castPred (Fin.ne_last_of_lt hab)).succAbove w))
+    {a b : Fin (m + 3)} {y z : orderPolytope (Fin (m + 1))}
+    (h : simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z) :
+    g a y = g b z := by
+  suffices H : ∀ a b (y z : orderPolytope (Fin (m + 1))), a < b →
+      simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z → g a y = g b z by
+    rcases lt_trichotomy a b with hab | rfl | hab
+    · exact H a b y z hab h
+    · exact congrArg (g a) (Subtype.ext (by simpa using congrArg (simplexFaceRetract a) h))
+    · exact (H b a z y hab h.symm).symm
+  intro a b y z hab h
+  set a' := a.castPred (Fin.ne_last_of_lt hab)
+  set b' := b.pred (Fin.ne_zero_of_lt hab)
+  have hy : simplexCoordsToBary (m + 1) y b' = 0 := by
+    rw [← simplexCoordsToBary_simplexCoordsMap_succAbove_succAbove a,
+      Fin.succAbove_pred_of_lt _ _ hab, h, simplexCoordsToBary_simplexCoordsMap_succAbove_self]
+  let w : orderPolytope (Fin m) :=
+    ⟨simplexFaceRetract b' y, mapsTo_simplexFaceRetract b' y.property⟩
+  have hyw : simplexCoordsRestrict b'.succAbove w = y :=
+    Subtype.ext (simplexCoordsMap_succAbove_simplexFaceRetract hy)
+  have hzw : simplexCoordsRestrict a'.succAbove w = z := by
+    -- the simplicial identity `δ a' ≫ δ b = δ b' ≫ δ a`
+    have hδ : b.succAbove ∘ a'.succAbove = a.succAbove ∘ b'.succAbove := by
+      have hab' : a ≤ b'.castSucc := by
+        rw [Fin.le_def, Fin.val_castSucc, Fin.val_pred]
+        have : (a : ℕ) < b := hab
+        omega
+      funext k
+      rw [Function.comp_apply, Function.comp_apply,
+        ← Fin.succAbove_succAbove_succAbove_predAbove a b', Fin.succAbove_pred_of_lt _ _ hab,
+        Fin.predAbove_of_le_castSucc _ _ hab']
+    have hb : simplexCoordsMap b.succAbove (simplexCoordsMap a'.succAbove w) =
+        simplexCoordsMap b.succAbove z := by
+      rw [← h, ← AffineMap.comp_apply, ← simplexCoordsMap_comp, hδ, simplexCoordsMap_comp,
+        AffineMap.comp_apply, ← coe_simplexCoordsRestrict, hyw]
+    exact Subtype.ext (by simpa using congrArg (simplexFaceRetract b) hb)
+  rw [← hyw, ← hzw]
+  exact hg a b hab w
+
+/-- Functions `g i` on the faces of the `(n + 1)`-simplex that satisfy the simplicial identities
+`g a ∘ δ (b - 1) = g b ∘ δ a` for `a < b`, as Tau Ceti's `SSet.boundary.IsCompatible` states them
+for the faces of a map `∂Δ[n + 1] ⟶ X`, agree wherever two faces meet. Here the face map
+`SimplexCategory.δ k` acts on the simplex through `simplexCoordsRestrict k.succAbove`. As in
+`SSet.boundary.IsCompatible`, the hypothesis is `True` for `n = 0`, where two distinct faces do
+not meet. This gives the hypothesis of `simplexBoundaryExtension_simplexCoordsRestrict_succAbove`.
+-/
+theorem apply_eq_apply_of_simplexCoordsMap_succAbove_eq {X : Type*}
+    {g : Fin (n + 2) → orderPolytope (Fin n) → X}
+    (hg : match n, g with
+      | 0, _ => True
+      | m + 1, g => ∀ (a b : Fin (m + 3)) (hab : a < b) (w : orderPolytope (Fin m)),
+          g a (simplexCoordsRestrict (b.pred (Fin.ne_zero_of_lt hab)).succAbove w) =
+            g b (simplexCoordsRestrict (a.castPred (Fin.ne_last_of_lt hab)).succAbove w))
+    {a b : Fin (n + 2)} {y z : orderPolytope (Fin n)}
+    (h : simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z) :
+    g a y = g b z := by
+  obtain _ | m := n
+  · obtain rfl := eq_of_simplexCoordsMap_succAbove_eq_simplexCoordsMap_succAbove h
+    exact congrArg (g a) (Subsingleton.elim y z)
+  · exact apply_eq_apply_of_simplexCoordsMap_succAbove_eq_succ hg h
+
+end Extension
 
 end SymplecticGeometry
 
