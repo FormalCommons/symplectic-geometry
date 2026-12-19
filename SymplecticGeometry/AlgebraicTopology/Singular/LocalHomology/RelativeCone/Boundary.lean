@@ -25,7 +25,10 @@ cone sequence `C(M, M ∖ Z K) ⟶ cone ⟶ C(N, N ∖ Z K)⟦1⟧` is short exa
 first term, on cohomology in degree `0`, is a morphism of K-presheaves from the cohomology of the
 cone to `K ↦ H_k(N, N ∖ Z K)`, `SymplecticGeometry.relativeConeHomologyZeroδ`. Topologically it is
 the boundary map `H_p(M, (M ∖ Z K) ∪ N) ⟶ H_k(N, N ∖ Z K)`, with the sign of the connecting
-morphisms of pairs and triples. Nothing here needs a manifold.
+morphisms of pairs and triples. Nothing here needs a manifold. The identification of the
+cohomology of `K ↦ C_(p - •)(M, M ∖ Z K)` with local homology,
+`SymplecticGeometry.localChainKPresheafHomologyIsoOf`, extends Tau Ceti's
+`TauCeti.localChainKPresheafHomologyIso` from `Compacts.coeOrderHom` to any `Z`, by its proof.
 
 When `M` is a Hausdorff `(n + 1)`-manifold with boundary and `p` a point of `N` in `∂M`, the local
 homology of `M` at `p` vanishes in every degree
@@ -156,7 +159,7 @@ lemma relativeConeHomologyZeroδ_app (K : (Compacts Y)ᵒᵖ) :
           ((relativeConeInclusion R N Z (k + 1)).app K)).mor₃ 0 ≫
         ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
         ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-          (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)).hom := by
+          (ComplexShape.embeddingUpIntLE (k + 1)) (by simp)).hom :=
   (rfl)
 
 /-- **Exactness at the cohomology of the relative cone.** The inclusion of
@@ -190,23 +193,12 @@ theorem relativeConeHomologyZeroδ_exact :
 theorem mono_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
     (h : IsZero (localHomology R (Z K.unop) (k + 1))) :
     Mono ((relativeConeHomologyZeroδ R N Z k).app K) := by
-  rw [relativeConeHomologyZeroδ_app]
-  set φ := (relativeConeInclusion R N Z (k + 1)).app K
-  have hT : (CochainComplex.mappingCone.triangleRotateShortComplex φ).ShortExact :=
-    shortExact_of_degreewise_shortExact _ fun i ↦
-      (CochainComplex.mappingCone.triangleRotateShortComplexSplitting φ i).shortExact
   have hL : ((localChainKPresheaf R Z (k + 1)).obj K).ExactAt 0 :=
     (localChainComplex_extend_exactAt_iff R _ _ _).2 fun j hj ↦ by
       obtain rfl : j = k + 1 := by omega
       exact h
-  have : Mono (homologyMap (CochainComplex.mappingCone.triangle φ).mor₃ 0) :=
-    (hT.homology_exact₂ 0).mono_g (hL.isZero_homology.eq_of_src _ _)
-  have hiso := IsIso.comp_isIso' (inferInstance : IsIso
-    (((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app
-      ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj K))) (Iso.isIso_hom
-    ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-      (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (j' := 1) (by simp)))
-  exact mono_comp' this (@IsIso.mono_of_iso _ _ _ _ _ hiso)
+  exact ((ShortComplex.exact_iff_evaluation _).1 (relativeConeHomologyZeroδ_exact R N Z k) K).mono_g
+    (hL.isZero_homology.eq_of_src _ _)
 
 /-- **The connecting morphism of the relative cone is an isomorphism where `M` has no local
 homology.** The component of `relativeConeHomologyZeroδ` at `K` is an isomorphism when
