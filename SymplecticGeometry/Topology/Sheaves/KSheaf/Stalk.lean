@@ -29,7 +29,9 @@ file identifies the two, and through the counit of Tau Ceti's equivalence of she
   (`TopCat.KSheaf.germ_stalkIso_hom`).
 
 Both are natural: in the presheaf (`TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality`) and in
-the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`).
+the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`). So a morphism of presheaves is an isomorphism
+on the values on `{x}` exactly when it is one on the stalks at `x`
+(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`).
 
 ## References
 
@@ -104,6 +106,15 @@ theorem stalkIsoToKPresheafObj_hom_naturality {P Q : Presheaf C X} (φ : P ⟶ Q
       (P.stalkIsoToKPresheafObj x).hom ≫ toKPresheafFunctorMapApp φ {x} := by
   refine P.stalk_hom_ext fun U hx ↦ ?_
   simp
+
+/-- A morphism of presheaves is an isomorphism on the values of the K-presheaves on `{x}` exactly
+when it is an isomorphism on the stalks at `x`. -/
+theorem isIso_toKPresheafFunctorMapApp_singleton_iff {P Q : Presheaf C X} (φ : P ⟶ Q) (x : X) :
+    IsIso (toKPresheafFunctorMapApp φ {x}) ↔ IsIso ((stalkFunctor C x).map φ) :=
+  ((MorphismProperty.isomorphisms C).arrow_mk_iso_iff
+    (Arrow.isoMk (f := Arrow.mk ((stalkFunctor C x).map φ))
+      (g := Arrow.mk (toKPresheafFunctorMapApp φ {x})) (P.stalkIsoToKPresheafObj x)
+      (Q.stalkIsoToKPresheafObj x) (stalkIsoToKPresheafObj_hom_naturality φ x).symm)).symm
 
 end TopCat.Presheaf
 
