@@ -16,7 +16,9 @@ thickenings, Kuranishi maps, footprint maps and regular loci of the atlas of `s`
 (`SymplecticGeometry.SectionThickeningIndex`) into a `TauCeti.ImplicitAtlas.Core` on the zero set
 `{b | s b = 0}`, indexed by `SectionThickeningIndex (𝓡∂ (d + 1)) F V`, with trivial isotropy groups
 (`SymplecticGeometry.sectionZeroSetAtlasCore`). It is Pardon's implicit atlas on the zero set of a
-section (Definition 5.3.1) apart from its local product model over the regular loci.
+section (Definition 5.3.1) apart from its local product model over the regular loci, and except
+that its regular loci `SectionThickeningIndex.regLocus` also ask for transversality along the
+boundary over `∂B`.
 
 The equivariance and freeness axioms hold because the groups are trivial, the regular loci are
 open by `SectionThickeningIndex.isOpen_regLocus`, and the regular footprints cover the zero set
