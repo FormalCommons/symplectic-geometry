@@ -42,7 +42,9 @@ partial virtual complexes, with circle pairs and the equivariant chains
   equivariant chains of the boundary circle pairs, in the degrees of `partialVirtualComplex`;
   `boundaryPartialComplexInclusion` is the map into the partial virtual complex induced by the
   inclusion, and `boundaryPartialComplexMap` the unweighted comparison, which commutes with the
-  inclusion (`boundaryPartialComplexInclusion_comp_partialVirtualComplexMap`).
+  inclusion (`boundaryPartialComplexInclusion_comp_partialVirtualComplexMap`). When the
+  boundary `∂X_J` is empty, so is `∂ₓD`, and the boundary complex vanishes
+  (`isZero_boundaryPartialComplex_obj_of_boundary_eq_empty`).
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`: the definitions and proofs of
@@ -51,8 +53,9 @@ The constructions follow those of Tau Ceti's file
 `boundaryPairArrow_app_comp_boundaryPairInclusion_app`, `boundaryPairArrow_self` and
 `boundaryPairArrow_comp_boundaryPairArrow`), `boundaryPartialComplex`,
 `boundaryPartialComplexInclusion`, `boundaryPartialComplexMap` (with
-`boundaryPartialComplexMap_self` and `boundaryPartialComplexMap_comp_boundaryPartialComplexMap`)
-and `boundaryPartialComplexInclusion_comp_partialVirtualComplexMap` are adapted here. Tau Ceti's
+`boundaryPartialComplexMap_self` and `boundaryPartialComplexMap_comp_boundaryPartialComplexMap`),
+`boundaryPartialComplexInclusion_comp_partialVirtualComplexMap` and
+`isZero_boundaryPartialComplex_obj_of_boundary_eq_empty` are adapted here. Tau Ceti's
 support pairs (`TauCeti.ImplicitAtlas.supportPairPresheaf`) are indexed by the compact sets of
 `X`; here the pairs are first built for every invariant subset of `X`, as
 `deformationCirclePairFunctor` is.
@@ -724,6 +727,16 @@ theorem boundaryPartialComplexInclusion_app
         (𝒮.deformationBoundaryCirclePairInclusion
           (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB) :=
   (rfl)
+
+/-- If the boundary `∂X_J` of the thickening is empty, the equivariant boundary complex vanishes,
+since the physical boundary `∂ₓD` is then empty. This is the equivariant analogue of Tau Ceti's
+`TauCeti.ImplicitAtlasWithBoundary.isZero_boundaryPartialComplex_obj_of_boundary_eq_empty`. -/
+theorem isZero_boundaryPartialComplex_obj_of_boundary_eq_empty (hJ : 𝒜.boundary J = ∅)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsZero ((𝒮.boundaryPartialComplex I hJB k).obj K) := by
+  have := 𝒜.isEmpty_deformationBoundary_of_boundary_eq_empty I hJB hJ
+  exact (shiftFunctor _ _).map_isZero
+    (circleChains.isZero_invariantFunctor_obj_of_surjective _ fun p ↦ (this.false p).elim)
 
 variable {I}
 

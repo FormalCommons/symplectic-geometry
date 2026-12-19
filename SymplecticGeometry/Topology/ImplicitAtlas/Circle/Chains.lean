@@ -90,6 +90,8 @@ $f : (Y, Y') \to (Z, Z')$ that is injective with $Y' = f^{-1}(Z')$, the maps tha
 the relative chains of $E$ and $B$ are monomorphisms in each degree
 (`TopPair.mono_singularChainComplexFunctor_obj_map_f`), hence so is the map of cones
 (`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
+For a circle pair whose subspace is all of $Y$, the Borel pairs are of the same kind, so their
+relative chains and the cone vanish (`circleChains.isZero_bifunctor_obj_of_surjective`).
 
 The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transfer`) is the third
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
@@ -969,6 +971,34 @@ instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
   -- the composite functors of `borelChainMap`.
   exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C).obj _)
     (L := (chainsFunctor C).obj _) _ 1 1 1
+
+variable {C} in
+/-- **The cone of the Borel projection vanishes on a pair whose subspace is everything.** If the
+embedding of the subspace of the circle pair `P` is surjective, then so are those of its Borel
+pairs `(E(Y), E(Y'))` and `(B(Y), B(Y'))`, whose relative chains therefore vanish
+(`TopPair.isZero_singularChainComplex_of_surjective_map`), and with them the cone of `π_*`. -/
+lemma isZero_bifunctor_obj_of_surjective (M : C) {P : CirclePair.{u}}
+    (hP : Function.Surjective (forget.obj P).map) : IsZero ((bifunctor C).obj (M, P)) := by
+  have hchains {Q : TopPair.{u}} (hQ : Function.Surjective Q.map) :
+      IsZero ((chainsFunctor C).obj (M, Q)) := by
+    rw [chainsFunctor_obj, TopPair.singularChainComplexFunctor_obj_obj]
+    exact (ComplexShape.embeddingUpIntLE 1).extendFunctor C |>.map_isZero
+      (TopPair.isZero_singularChainComplex_of_surjective_map _ _ hQ)
+  have hE : Function.Surjective (forget.obj (circleBorel.total.obj P)).map := by
+    rw [← Set.range_eq_univ, circleBorel.forget_obj_total, TopPair.range_ofSubset_map,
+      Set.eq_univ_iff_forall]
+    exact fun x ↦ (circleBorel.mem_totalSubset_iff x).2 (hP x.1)
+  have hB : Function.Surjective (circleBorel.base.obj P).map := by
+    rw [← Set.range_eq_univ, circleBorel.base_obj, TopPair.range_ofSubset_map,
+      Set.eq_univ_iff_forall]
+    intro y
+    obtain ⟨x, rfl⟩ := circleBorel.quotientMap_surjective P y
+    exact Set.mem_image_of_mem _ ((circleBorel.mem_totalSubset_iff x).2 (hP x.1))
+  rw [bifunctor_obj]
+  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun n ↦ ?_)
+  exact ((CochainComplex.mappingCone.isZero_X_iff _ n).2
+    ⟨(HomologicalComplex.eval _ _ _).map_isZero (hchains hE),
+      (HomologicalComplex.eval _ _ _).map_isZero (hchains hB)⟩).eq_of_src _ _
 
 end circleChains
 
