@@ -50,8 +50,8 @@ projects onto `v` where it does (`TreeCurve.fst_marking_point_eq_iff`).
 
 The proof of `TreeCurve.exists_ne_crosses` adapts that of Tau Ceti's
 `TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree` to the set of components beyond a
-branch: a farthest component of the set has at most one branch
-(`TauCeti.SerreGraph.IsTree.exists_crosses_degree_le_one`), so stability puts two marks on it.
+branch: a farthest component of the set has one branch
+(`TauCeti.SerreGraph.IsTree.exists_crosses_and_degree_eq_one`), so stability puts two marks on it.
 
 These are the first steps of the reconstruction in McDuff–Salamon, Appendix D. Their cross ratio
 is normalized differently: their `w_{ijkl}` is `OnePoint.crossRatio z_i z_k z_j z_l`, so a
@@ -236,13 +236,13 @@ theorem exists_ne_crosses [Fintype L] (hC : C.IsStable) (e : (serreGraph C.data)
     ∃ i j, i ≠ j ∧ (serreGraph C.data).Crosses ((serreGraph C.data).src e)
       (C.marking.point i).1 e ∧
       (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point j).1 e := by
-  obtain ⟨w, hw, hdeg⟩ := C.isTree.exists_crosses_degree_le_one e
-  -- `w` has at most one branch, so it carries at least two marks.
+  obtain ⟨w, hw, hdeg⟩ := C.isTree.exists_crosses_and_degree_eq_one e
+  -- `w` has one branch, so it carries at least two marks.
   have hmarks : 1 < {l | (C.marking.point l).1 = w}.encard := by
     by_contra hle
     have h := ((C.isStable_iff_forall_two_lt_encard.1 hC w).trans_le
       (C.marking.encard_specialPoints_le_degree_add w)).trans_le
-      (add_le_add hdeg (not_lt.1 hle))
+      (add_le_add hdeg.le (not_lt.1 hle))
     exact absurd h (by decide)
   obtain ⟨i, j, hi, hj, hij⟩ := Set.one_lt_encard_iff.1 hmarks
   rw [Set.mem_ofPred] at hi hj
