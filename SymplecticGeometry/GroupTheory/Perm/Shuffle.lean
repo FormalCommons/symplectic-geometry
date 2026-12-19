@@ -8,6 +8,7 @@ module
 public import Mathlib.GroupTheory.Perm.Sign
 public import TauCeti.GroupTheory.Perm.Shuffle
 import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Data.Finset.Prod
 import SymplecticGeometry.Data.Finset.Sort
 
 /-!
@@ -19,6 +20,13 @@ the Eilenberg–Zilber sign `(-1) ^ N`, where `N` counts the pairs `b < a` with 
 `b ∉ s`; this is the sign that Tau Ceti's `SSet.shuffleChain` gives to the lattice path whose
 steps in the first factor are the positions of `s`. This file computes how the sign changes when
 two adjacent positions, one in `s` and one not, are exchanged, and when a position is inserted.
+
+It also proves the associativity of shuffles and of their signs. A `(p, q)`-shuffle followed by a
+`(p + q, r)`-shuffle, and a `(q, r)`-shuffle followed by a `(p, q + r)`-shuffle, both amount to
+splitting `Fin (p + q + r)` into three sets of sizes `p`, `q` and `r`; matching the pairs with
+the same splitting is the equivalence `Finset.shuffleAssocEquiv`, and the products of the two
+signs agree along it. This is the combinatorial content of the associativity of the
+Eilenberg–Zilber shuffle map.
 
 ## Main results
 
@@ -33,6 +41,15 @@ two adjacent positions, one in `s` and one not, are exchanged, and when a positi
   complement, multiplies the sign by `-1` for each position of the other set on the side of `k`
   that it passes.
 * `Finset.sign_shufflePerm_map_finCongr`: renaming the positions along `n = m` keeps the sign.
+* `Finset.sign_shufflePerm_eq_neg_one_pow`: the sign of `s.shufflePerm` is `(-1) ^ N`, where
+  `N` counts the pairs `(a, b) ∈ s × sᶜ` with `b < a`.
+* `Finset.shuffleAssocEquiv`: the equivalence between pairs of a `(p, q)`- and a
+  `(p + q, r)`-shuffle and pairs of a `(q, r)`- and a `(p, q + r)`-shuffle that describe the
+  same splitting of `Fin (p + q + r)`; `Finset.shuffleAssocEquiv_snd`,
+  `Finset.map_shuffleAssocEquiv_fst` and `Finset.map_compl_shuffleAssocEquiv_fst` give the three
+  sets of the splitting, and `Finset.shuffleAssocEquiv_symm_snd` the inverse.
+* `Finset.sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv`: the associativity of the
+  shuffle signs.
 -/
 
 public section
@@ -120,6 +137,250 @@ theorem sign_shufflePerm_map_finCongr {m : ℕ} (s : Finset (Fin n)) (h : n = m)
     Perm.sign (s.map (finCongr h).toEmbedding).shufflePerm = Perm.sign s.shufflePerm := by
   subst h
   simp
+
+/-- The sign of the shuffle permutation of `s` is `(-1) ^ N`, where `N` is the number of pairs
+`(a, b) ∈ s × sᶜ` with `b < a`. -/
+theorem sign_shufflePerm_eq_neg_one_pow (s : Finset (Fin n)) :
+    Perm.sign s.shufflePerm = (-1) ^ #{x ∈ s ×ˢ sᶜ | x.2 < x.1} := by
+  rw [sign_shufflePerm, prod_pow_eq_pow_sum, card_filter, sum_product]
+  congr 1
+  exact sum_congr rfl fun a _ ↦ card_filter _ _
+
+section Assoc
+
+variable {p q r : ℕ}
+
+/-- The splittings of `Fin (p + q + r)` into three sets `X`, `Y`, `Z = (X ∪ Y)ᶜ` of sizes `p`,
+`q` and `r`, recorded by `(X, Y)`. -/
+private abbrev Splitting (p q r : ℕ) :=
+  {xy : Finset (Fin (p + q + r)) × Finset (Fin (p + q + r)) //
+    Disjoint xy.1 xy.2 ∧ #xy.1 = p ∧ #xy.2 = q}
+
+/-- The splitting of a pair `(c, d)`: `X ∪ Y = d`, and `X` is the image of `c` under the
+increasing enumeration of `d`. -/
+private def splittingLeft
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    Splitting p q r :=
+  ⟨(x.1.val.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding,
+      x.1.valᶜ.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding),
+    (disjoint_map _).2 disjoint_compl_right, by simp [x.1.property],
+    by simp [card_compl, x.1.property]⟩
+
+private lemma splittingLeft_val
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    (splittingLeft x).val = (x.1.val.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding,
+      x.1.valᶜ.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding) := (rfl)
+
+private lemma union_splittingLeft
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    (splittingLeft x).val.1 ∪ (splittingLeft x).val.2 = x.2.val := by
+  rw [splittingLeft_val, ← map_union, union_compl, map_orderEmbOfFin_univ]
+
+private lemma splittingLeft_injective :
+    Function.Injective (splittingLeft (p := p) (q := q) (r := r)) := by
+  rintro ⟨⟨c, hc⟩, ⟨d, hd⟩⟩ ⟨⟨c', hc'⟩, ⟨d', hd'⟩⟩ h
+  have hdd : d = d' := by
+    have h₁ := union_splittingLeft (⟨⟨c, hc⟩, ⟨d, hd⟩⟩ : _ × _)
+    rw [h, union_splittingLeft] at h₁
+    exact h₁.symm
+  subst hdd
+  have : c = c' := map_injective _ (congrArg (·.val.1) h)
+  subst this
+  rfl
+
+/-- The pair `(c, d)` of a splitting: `d = X ∪ Y`, and `c` the positions of `X` in `d`. -/
+private noncomputable def splittingLeftInv (s : Splitting p q r) :
+    {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q} :=
+  have hd : #(s.val.1 ∪ s.val.2) = p + q := by
+    rw [card_union_of_disjoint s.property.1, s.property.2.1, s.property.2.2]
+  (⟨s.val.1.preimage ((s.val.1 ∪ s.val.2).orderEmbOfFin hd)
+      ((s.val.1 ∪ s.val.2).orderEmbOfFin hd).injective.injOn, by
+      rw [← card_map ((s.val.1 ∪ s.val.2).orderEmbOfFin hd).toEmbedding,
+        map_preimage_orderEmbOfFin hd subset_union_left, s.property.2.1]⟩, ⟨_, hd⟩)
+
+private lemma splittingLeft_splittingLeftInv (s : Splitting p q r) :
+    splittingLeft (splittingLeftInv s) = s := by
+  obtain ⟨⟨X, Y⟩, hXY, hX, hY⟩ := s
+  refine Subtype.ext (Prod.ext ?_ ?_)
+  · exact map_preimage_orderEmbOfFin _ subset_union_left
+  · simp only [splittingLeft_val, splittingLeftInv]
+    rw [map_compl_orderEmbOfFin, map_preimage_orderEmbOfFin _ subset_union_left,
+      union_sdiff_left, hXY.sdiff_eq_right]
+
+/-- Pairs `(c, d)` with `#c = p` and `#d = p + q` are the splittings of `Fin (p + q + r)`. -/
+private noncomputable def leftEquiv :
+    {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q} ≃
+      Splitting p q r where
+  toFun := splittingLeft
+  invFun := splittingLeftInv
+  left_inv _ := splittingLeft_injective (splittingLeft_splittingLeftInv _)
+  right_inv := splittingLeft_splittingLeftInv
+
+private lemma card_compl_of_card_eq {d : Finset (Fin (p + q + r))} (h : #d = p) :
+    #dᶜ = q + r := by
+  rw [card_compl, Fintype.card_fin, h]
+  omega
+
+/-- The image of a set of positions under the increasing enumeration of `d'ᶜ` is disjoint from
+`d'`. -/
+private lemma disjoint_map_orderEmbOfFin_compl {d' : Finset (Fin (p + q + r))} (h : #d' = p)
+    (c' : Finset (Fin (q + r))) :
+    Disjoint d' (c'.map (d'ᶜ.orderEmbOfFin (card_compl_of_card_eq h)).toEmbedding) :=
+  disjoint_of_subset_right (map_orderEmbOfFin_subset _ c') disjoint_compl_right
+
+/-- Pairs `(c', d')` with `#c' = q` and `#d' = p` are the splittings of `Fin (p + q + r)`:
+`X = d'`, and `Y` is the image of `c'` under the increasing enumeration of `d'ᶜ`. -/
+private noncomputable def rightEquiv :
+    {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p} ≃
+      Splitting p q r where
+  toFun y := ⟨(y.2.val,
+      y.1.val.map (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property)).toEmbedding),
+    disjoint_map_orderEmbOfFin_compl y.2.property _, y.2.property, by simp [y.1.property]⟩
+  invFun s := (⟨s.val.2.preimage (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1))
+      (s.val.1ᶜ.orderEmbOfFin _).injective.injOn, by
+      rw [← card_map (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1)).toEmbedding,
+        map_preimage_orderEmbOfFin (card_compl_of_card_eq s.property.2.1)
+          (subset_compl_iff_disjoint_left.2 s.property.1), s.property.2.2]⟩,
+    ⟨s.val.1, s.property.2.1⟩)
+  left_inv y := by
+    ext : 2
+    · exact preimage_map _ _
+    · rfl
+  right_inv s := by
+    refine Subtype.ext (Prod.ext rfl ?_)
+    exact map_preimage_orderEmbOfFin _ (subset_compl_iff_disjoint_left.2 s.property.1)
+
+/-- The sign of `c` and `d` for the splitting of a pair `(c, d)`. -/
+private lemma sign_mul_sign_eq_of_splittingLeft
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    Perm.sign x.1.val.shufflePerm * Perm.sign x.2.val.shufflePerm =
+      (-1) ^ (#{z ∈ (splittingLeft x).val.1 ×ˢ (splittingLeft x).val.2 | z.2 < z.1} +
+        #{z ∈ (splittingLeft x).val.1 ×ˢ ((splittingLeft x).val.1 ∪ (splittingLeft x).val.2)ᶜ |
+          z.2 < z.1} +
+        #{z ∈ (splittingLeft x).val.2 ×ˢ ((splittingLeft x).val.1 ∪ (splittingLeft x).val.2)ᶜ |
+          z.2 < z.1}) := by
+  have hd : #{z ∈ x.2.val ×ˢ x.2.valᶜ | z.2 < z.1} =
+      #{z ∈ (splittingLeft x).val.1 ×ˢ ((splittingLeft x).val.1 ∪ (splittingLeft x).val.2)ᶜ |
+          z.2 < z.1} +
+        #{z ∈ (splittingLeft x).val.2 ×ˢ ((splittingLeft x).val.1 ∪ (splittingLeft x).val.2)ᶜ |
+          z.2 < z.1} := by
+    rw [← union_splittingLeft x, union_product, filter_union, card_union_of_disjoint
+      (disjoint_filter_filter (disjoint_product.2 (.inl (splittingLeft x).property.1))),
+      union_splittingLeft]
+  rw [sign_shufflePerm_eq_neg_one_pow, sign_shufflePerm_eq_neg_one_pow, hd,
+    ← card_filter_map_product_map_lt (x.2.val.orderEmbOfFin x.2.property) x.1.val x.1.valᶜ,
+    ← pow_add]
+  simp only [splittingLeft_val]
+  exact congrArg _ (add_assoc _ _ _).symm
+
+private lemma rightEquiv_apply_val
+    (y : {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p}) :
+    (rightEquiv y).val = (y.2.val,
+      y.1.val.map (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property)).toEmbedding) :=
+  (rfl)
+
+/-- The sign of `c'` and `d'` for the splitting of a pair `(c', d')`. -/
+private lemma sign_mul_sign_eq_of_rightEquiv
+    (y : {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p}) :
+    Perm.sign y.1.val.shufflePerm * Perm.sign y.2.val.shufflePerm =
+      (-1) ^ (#{z ∈ (rightEquiv y).val.1 ×ˢ (rightEquiv y).val.2 | z.2 < z.1} +
+        #{z ∈ (rightEquiv y).val.1 ×ˢ ((rightEquiv y).val.1 ∪ (rightEquiv y).val.2)ᶜ | z.2 < z.1} +
+        #{z ∈ (rightEquiv y).val.2 ×ˢ ((rightEquiv y).val.1 ∪ (rightEquiv y).val.2)ᶜ |
+          z.2 < z.1}) := by
+  obtain ⟨⟨c', hc'⟩, ⟨d', hd'⟩⟩ := y
+  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq hd')
+  have hY : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.2 = c'.map f.toEmbedding := by
+    rw [rightEquiv_apply_val]
+  have hX : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.1 = d' := by
+    rw [rightEquiv_apply_val]
+  have hZ : (d' ∪ c'.map f.toEmbedding)ᶜ = c'ᶜ.map f.toEmbedding := by
+    rw [map_compl_orderEmbOfFin, compl_union, sdiff_eq_inter_compl, inter_comm]
+  have hc : d'ᶜ = c'.map f.toEmbedding ∪ (d' ∪ c'.map f.toEmbedding)ᶜ := by
+    rw [hZ, ← map_union, union_compl, map_orderEmbOfFin_univ]
+  rw [hX, hY, hZ, sign_shufflePerm_eq_neg_one_pow, sign_shufflePerm_eq_neg_one_pow, hc, hZ,
+    product_union, filter_union, card_union_of_disjoint (disjoint_filter_filter
+      (disjoint_product.2 (.inr (disjoint_map _ |>.2 disjoint_compl_right)))),
+    ← card_filter_map_product_map_lt f, ← pow_add]
+  exact congrArg _ (add_comm _ _)
+
+/-- The **associativity of shuffles**. A pair `(c, d)`, of a `(p, q)`-shuffle `c` and a
+`(p + q, r)`-shuffle `d`, and a pair `(c', d')`, of a `(q, r)`-shuffle `c'` and a
+`(p, q + r)`-shuffle `d'`, each describe a splitting of `Fin (p + q + r)` into three sets `X`,
+`Y`, `Z` of sizes `p`, `q` and `r`: for `(c, d)`, `X ∪ Y = d` and `X` is the image of `c` under
+the increasing enumeration of `d`; for `(c', d')`, `X = d'` and `Y` is the image of `c'` under
+the increasing enumeration of `d'ᶜ`. This is the equivalence that matches the pairs with the
+same splitting. -/
+noncomputable def shuffleAssocEquiv (p q r : ℕ) :
+    {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q} ≃
+      {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p} :=
+  leftEquiv.trans rightEquiv.symm
+
+private lemma rightEquiv_shuffleAssocEquiv
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    rightEquiv (shuffleAssocEquiv p q r x) = splittingLeft x :=
+  rightEquiv.apply_symm_apply _
+
+/-- The set `X` of the splitting of a pair `(c, d)`: the image of `c` under the increasing
+enumeration of `d` is `d'`. -/
+@[simp]
+theorem shuffleAssocEquiv_snd
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    (shuffleAssocEquiv p q r x).2.val =
+      x.1.val.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding := by
+  simpa only [rightEquiv_apply_val, splittingLeft_val] using
+    congrArg (·.val.1) (rightEquiv_shuffleAssocEquiv x)
+
+/-- The set `Y` of the splitting of a pair `(c, d)`: the image of `c'` under the increasing
+enumeration of `d'ᶜ` is the image of `cᶜ` under the increasing enumeration of `d`. -/
+theorem map_shuffleAssocEquiv_fst
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q})
+    (h : #(shuffleAssocEquiv p q r x).2.valᶜ = q + r) :
+    (shuffleAssocEquiv p q r x).1.val.map
+        ((shuffleAssocEquiv p q r x).2.valᶜ.orderEmbOfFin h).toEmbedding =
+      x.1.valᶜ.map (x.2.val.orderEmbOfFin x.2.property).toEmbedding := by
+  simpa only [rightEquiv_apply_val, splittingLeft_val] using
+    congrArg (·.val.2) (rightEquiv_shuffleAssocEquiv x)
+
+/-- The set `Z` of the splitting of a pair `(c, d)`: the image of `c'ᶜ` under the increasing
+enumeration of `d'ᶜ` is `dᶜ`. -/
+theorem map_compl_shuffleAssocEquiv_fst
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q})
+    (h : #(shuffleAssocEquiv p q r x).2.valᶜ = q + r) :
+    (shuffleAssocEquiv p q r x).1.valᶜ.map
+        ((shuffleAssocEquiv p q r x).2.valᶜ.orderEmbOfFin h).toEmbedding =
+      x.2.valᶜ := by
+  have hX := map_orderEmbOfFin_subset x.2.property x.1.val
+  rw [map_compl_orderEmbOfFin, map_shuffleAssocEquiv_fst, shuffleAssocEquiv_snd,
+    map_compl_orderEmbOfFin]
+  ext a
+  have := @hX a
+  simp only [mem_sdiff, mem_compl] at this ⊢
+  tauto
+
+/-- The pair `(c, d)` of a pair `(c', d')`: `d` is the union of `d'` and the image of `c'` under
+the increasing enumeration of `d'ᶜ`. -/
+theorem shuffleAssocEquiv_symm_snd
+    (y : {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p})
+    (h : #y.2.valᶜ = q + r) :
+    ((shuffleAssocEquiv p q r).symm y).2.val =
+      y.2.val ∪ y.1.val.map (y.2.valᶜ.orderEmbOfFin h).toEmbedding := by
+  obtain ⟨y, rfl⟩ := (shuffleAssocEquiv p q r).surjective y
+  rw [Equiv.symm_apply_apply, map_shuffleAssocEquiv_fst, shuffleAssocEquiv_snd, ← map_union,
+    union_compl, map_orderEmbOfFin_univ]
+
+/-- The **associativity of shuffle signs**: for corresponding pairs `(c, d)` and `(c', d')`
+(`Finset.shuffleAssocEquiv`), `sign c' * sign d' = sign c * sign d`. Both are `(-1) ^ N`, where
+`N` counts the pairs of positions `b < a` that lie in different sets of the splitting, with `a`
+in the earlier of the two sets in the order `X`, `Y`, `Z`. -/
+theorem sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv
+    (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
+    Perm.sign (shuffleAssocEquiv p q r x).1.val.shufflePerm *
+        Perm.sign (shuffleAssocEquiv p q r x).2.val.shufflePerm =
+      Perm.sign x.1.val.shufflePerm * Perm.sign x.2.val.shufflePerm := by
+  rw [sign_mul_sign_eq_of_rightEquiv, rightEquiv_shuffleAssocEquiv,
+    sign_mul_sign_eq_of_splittingLeft]
+
+end Assoc
 
 end Finset
 
