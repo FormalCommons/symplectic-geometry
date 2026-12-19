@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+public import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linear
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Complex.CharacterLine
 import SymplecticGeometry.Geometry.Symplectic.Complex.ImInner
+import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
