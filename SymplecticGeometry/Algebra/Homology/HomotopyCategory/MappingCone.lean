@@ -6,12 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
-# Mapping cones commute with coproducts
+# Mapping cones: coproducts, and maps of mapping cone functors
 
 Let `C` be a preadditive category with binary biproducts, `φ j : X j ⟶ Y j` a family of maps of
 cochain complexes indexed by `J`, `cX` and `cY` colimit cofans of the families `X` and `Y`, and
@@ -32,6 +32,15 @@ The proof is degreewise: in each degree, the mapping cone is a binary biproduct 
 source and a term of the target, and evaluation in a degree preserves coproducts
 (`HomologicalComplex.isColimitOfEval`). The components of `mappingCone.map` on the two
 summands are Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f` and `inr_f_map_f`.
+
+The file also makes Tau Ceti's mapping cone functor `CategoryTheory.NatTrans.mappingConeFunctor τ`
+of a natural transformation `τ : F ⟶ G`, with values in cochain complexes, functorial in
+commutative squares of natural transformations:
+
+* `CategoryTheory.NatTrans.mappingConeFunctorMap`: for a commutative square `τ ≫ β = α ≫ τ'`,
+  the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
+  by `mappingCone.map`. Tau Ceti builds its special case `α = 𝟙` by hand, as a local definition in
+  the proof of `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
 -/
 
 public section
@@ -143,5 +152,35 @@ lemma inj_coproductIso_hom_triangle_mor₃ (j : J) :
   simpa using ((triangleMap _ _ _ _ (hg j)).comm₃).symm
 
 end CochainComplex.mappingCone
+
+namespace CategoryTheory.NatTrans
+
+open CochainComplex
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {D : Type*} [Category* D] {F G F' G' : D ⥤ CochainComplex C ℤ} {τ : F ⟶ G} {τ' : F' ⟶ G'}
+  (α : F ⟶ F') (β : G ⟶ G') (comm : τ ≫ β = α ≫ τ')
+
+/-- The natural transformation of mapping cone functors induced by a commutative square
+`τ ≫ β = α ≫ τ'` of natural transformations: at `X`, the map of mapping cones
+`mappingCone.map` induced by the square at `X`. -/
+noncomputable def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeFunctor τ' where
+  app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
+    (by simpa using congr_app comm X)
+  naturality X Y f := by
+    refine Eq.trans (mappingCone.map_comp (comm := (τ.naturality f).symm) ..).symm
+      (Eq.trans ?_ (mappingCone.map_comp (comm' := (τ'.naturality f).symm) ..))
+    congr 1 <;> simp
+
+/-- At each object, `mappingConeFunctorMap α β comm` is the map of mapping cones induced by the
+square at that object. -/
+@[simp]
+lemma mappingConeFunctorMap_app (X : D) :
+    (mappingConeFunctorMap α β comm).app X =
+      mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
+        (by simpa using congr_app comm X) :=
+  (rfl)
+
+end CategoryTheory.NatTrans
 
 end
