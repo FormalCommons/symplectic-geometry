@@ -26,13 +26,18 @@ These are the maps that the coherence of a flow module composes.
   identity on the others. The `_nil` and `_cons` lemmas compute them by recursion on the prefix.
 * `FlowModule.listProdMap_comp_listProdMap`, `FlowModule.listFaceMap_comp_listFaceMap`,
   `FlowModule.listProdMap_comp_listFaceMap` and `FlowModule.listFaceMap_comp_listProdMap`: two
-  of these maps commute when they act on disjoint entries of a list.
+  of these maps commute when they act on disjoint entries of a list;
+  `FlowModule.listProdMap_comp_listProdMap_of_prod_assoc`: two product maps on three adjacent
+  entries compose, in either order, to the same map (`FlowModule.prod_assoc`).
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
   `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
   map on the factors `i - 1` and `i`, and
   `FlowModule.addVertexMap W s hv : totalObj W s ⟶ totalObj W (s.addVertex hv)`, the face map
-  on the factor that receives the added vertex.
+  on the factor that receives the added vertex. `FlowModule.mergeMap_eq_listProdMap`: the map
+  along a merge is the product map along any splitting of the factors around the merged pair.
+* `FlowModule.mergeMap_comp_mergeMap`: two merges of a stratum commute as maps, along the
+  equality `Stratum.merge_merge` of the strata they lead to.
 * `FlowModule.chainMap W c`: the composite of the one-step maps along a chain `c` of strata
   (`Stratum.Chain`, in `SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order`), and
   `FlowModule.chainMap_append`: it turns concatenation into composition.
@@ -197,6 +202,30 @@ lemma listFaceMap_comp_listProdMap (pre mid post : List (Triple P))
   | cons a pre ih =>
     simp only [List.cons_append, listProdMap_cons, listFaceMap_cons]
     simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
+/-- Two product maps on three adjacent entries `t₁, t₂, t₃` of a list of triples, first on
+`t₁, t₂` and then on the result and `t₃`, compose to the same map as first on `t₂, t₃` and then
+on `t₁` and the result: the identity `FlowModule.prod_assoc` along a list. -/
+lemma listProdMap_comp_listProdMap_of_prod_assoc (pre post : List (Triple P))
+    {t t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) :
+    W.listProdMap pre (t₃ :: post) h₁₂ ≫ W.listProdMap pre post h =
+      eqToHom (by simp) ≫ W.listProdMap (pre ++ [t₁]) post h₂₃ ≫ eqToHom (by simp) ≫
+        W.listProdMap pre post h' := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listProdMap_nil, List.cons_append, listProdMap_cons,
+      eqToHom_refl, Category.id_comp]
+    calc _ = (α_ _ _ _).inv ≫ (α_ _ _ _).inv ≫
+          ((W.prod h₁₂ ▷ W.obj t₃) ≫ W.prod h) ▷ listTensor W.obj post := by monoidal
+      _ = (α_ _ _ _).inv ≫ (α_ _ _ _).inv ≫
+          ((α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.prod h₂₃) ≫ W.prod h') ▷ listTensor W.obj post := by
+        rw [W.prod_assoc]
+      _ = _ := by monoidal
+  | cons a pre ih =>
+    simp only [List.cons_append, listProdMap_cons]
+    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
 /-! ### Products along a stratum -/
 
 /-- The object of a flow module along a stratum `s`: the monoidal product, in order, of the
@@ -238,6 +267,163 @@ lemma mergeMap_def (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
         eqToHom ((congrArg (listTensor W.obj) (s.factors_merge i h₀ h₁).symm).trans
       (W.totalObj_def _).symm) :=
   (rfl)
+
+/-- The map along the merge of the factors `i - 1` and `i` of `s` is the product map `h` between
+`eqToHom`s, for any splitting of the factors of `s` as a prefix `pre` of length `i - 1`, then
+`u₁, u₂`, then `post`, where those of `s.merge i h₀ h₁` are `pre`, then `u`, then `post`. -/
+lemma mergeMap_eq_listProdMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    {pre post : List (Triple P)} {u u₁ u₂ : Triple P} (h : u.IsProd u₁ u₂)
+    (hs : s.factors = pre ++ u₁ :: u₂ :: post) (hm : (s.merge i h₀ h₁).factors = pre ++ u :: post)
+    (hl : pre.length = i - 1) :
+    W.mergeMap s i h₀ h₁ =
+      eqToHom (by rw [totalObj_def, hs]) ≫ W.listProdMap pre post h ≫
+        eqToHom (by rw [totalObj_def, hm]) := by
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
+  obtain rfl : u = _ := by simpa using hm.symm.trans (s.factors_merge i h₀ h₁)
+  rfl
+
+/-- The square of `mergeMap_comp_mergeMap` where the two merges join disjoint pairs of factors:
+the interchange law `listProdMap_comp_listProdMap`. -/
+private lemma mergeMap_comp_mergeMap_of_add_one_lt (s : Stratum t) {i i' : ℕ} (h₀ : 0 < i)
+    (hii' : i < i') (h₁ : i' < s.m) (hlt : i + 1 < i') :
+    W.mergeMap s i h₀ (hii'.trans h₁) ≫
+        W.mergeMap (s.merge i h₀ (hii'.trans h₁)) (i' - 1) (by omega) (by simp; omega) ≫
+        eqToHom (congrArg W.totalObj (s.merge_merge h₀ hii' h₁)) =
+      W.mergeMap s i' (by omega) h₁ ≫
+        W.mergeMap (s.merge i' (by omega) h₁) i h₀ (by simp; omega) := by
+  have hi : i < s.m := hii'.trans h₁
+  have e₁ := (s.take_append_factor_cons_factor_cons_drop i h₀ hi).symm
+  have e₂ := (s.take_append_factor_cons_factor_cons_drop i' (by omega) h₁).symm
+  set A := s.factors.take (i - 1)
+  have hA : A.length = i - 1 := by simp [A]; omega
+  have hXY := congrArg Stratum.factors (s.merge_merge h₀ hii' h₁)
+  set B := s.factors.drop (i' + 1)
+  set Mid := (s.factors.take (i' - 1)).drop (i + 1)
+  have hMid : Mid.length = i' - 1 - (i + 1) := by simp [Mid]; omega
+  have hd : s.factors.drop (i + 1) =
+      Mid ++ s.factor ⟨i' - 1, by omega⟩ :: s.factor ⟨i', h₁⟩ :: B := by
+    conv_lhs => rw [e₂]
+    rw [List.drop_append_of_le_length (by simp; omega)]
+  have hs := e₁.trans (by rw [hd])
+  have hs' : s.factors = (A ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, hi⟩ :: Mid) ++
+      s.factor ⟨i' - 1, by omega⟩ :: s.factor ⟨i', h₁⟩ :: B := by
+    simpa using hs
+  obtain ⟨T, hM, h⟩ : ∃ T, (s.merge i h₀ hi).factors = (A ++ T :: Mid) ++
+      s.factor ⟨i' - 1, by omega⟩ :: s.factor ⟨i', h₁⟩ :: B ∧
+      T.IsProd (s.factor ⟨i - 1, by omega⟩) (s.factor ⟨i, hi⟩) :=
+    ⟨_, (s.factors_merge_of_factors_eq_append i h₀ hi hs hA).trans (by simp),
+      s.isProd_factor_merge_of_factors_eq_append i h₀ hi hs hA⟩
+  have hl : (A ++ T :: Mid).length = i' - 1 - 1 := by simp [hA, hMid]; omega
+  obtain ⟨U, hX, h'⟩ : ∃ U,
+      ((s.merge i h₀ hi).merge (i' - 1) (by omega) (by simp; omega)).factors =
+        (A ++ T :: Mid) ++ U :: B ∧
+      U.IsProd (s.factor ⟨i' - 1, by omega⟩) (s.factor ⟨i', h₁⟩) :=
+    ⟨_, (s.merge i h₀ hi).factors_merge_of_factors_eq_append _ (by omega) (by simp; omega)
+        hM hl,
+      (s.merge i h₀ hi).isProd_factor_merge_of_factors_eq_append _ (by omega) (by simp; omega)
+        hM hl⟩
+  have hl' : (A ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, hi⟩ :: Mid).length = i' - 1 := by
+    simp [hA, hMid]; omega
+  obtain ⟨U', hN⟩ : ∃ U', (s.merge i' (by omega) h₁).factors =
+      (A ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, hi⟩ :: Mid) ++ U' :: B :=
+    ⟨_, s.factors_merge_of_factors_eq_append i' (by omega) h₁ hs' hl'⟩
+  obtain ⟨T', hY₀⟩ : ∃ T', ((s.merge i' (by omega) h₁).merge i h₀ (by simp; omega)).factors =
+      A ++ T' :: (Mid ++ U' :: B) :=
+    ⟨_, (s.merge i' (by omega) h₁).factors_merge_of_factors_eq_append i h₀ (by simp; omega)
+      (hN.trans (List.append_assoc ..)) hA⟩
+  have hY : ((s.merge i' (by omega) h₁).merge i h₀ (by simp; omega)).factors =
+      A ++ T :: (Mid ++ U :: B) := by
+    rw [← hXY, hX]; simp
+  obtain ⟨-, rfl⟩ : T' = T ∧ U' = U := by simpa using hY₀.symm.trans hY
+  rw [W.mergeMap_eq_listProdMap s i h₀ hi h hs (hM.trans (by simp)) hA,
+    W.mergeMap_eq_listProdMap _ (i' - 1) _ _ h' hM hX hl,
+    W.mergeMap_eq_listProdMap s i' (by omega) h₁ h' hs' hN hl',
+    W.mergeMap_eq_listProdMap _ i h₀ _ h (hN.trans (by simp)) hY hA]
+  have key := W.listProdMap_comp_listProdMap A Mid B h h' =≫
+    eqToHom ((congrArg (listTensor W.obj) hY.symm).trans (W.totalObj_def _).symm)
+  simp only [Category.assoc, eqToHom_trans] at key
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+  rw [key]
+  simp
+
+/-- The square of `mergeMap_comp_mergeMap` where the two merges join the three factors `i - 1`,
+`i` and `i + 1`: the identity `FlowModule.prod_assoc`, through
+`listProdMap_comp_listProdMap_of_prod_assoc`. -/
+private lemma mergeMap_comp_mergeMap_of_le_add_one (s : Stratum t) {i i' : ℕ} (h₀ : 0 < i)
+    (hii' : i < i') (h₁ : i' < s.m) (hle : i' ≤ i + 1) :
+    W.mergeMap s i h₀ (hii'.trans h₁) ≫
+        W.mergeMap (s.merge i h₀ (hii'.trans h₁)) (i' - 1) (by omega) (by simp; omega) ≫
+        eqToHom (congrArg W.totalObj (s.merge_merge h₀ hii' h₁)) =
+      W.mergeMap s i' (by omega) h₁ ≫
+        W.mergeMap (s.merge i' (by omega) h₁) i h₀ (by simp; omega) := by
+  obtain rfl : i' = i + 1 := by omega
+  have hi : i < s.m := hii'.trans h₁
+  have e₁ := (s.take_append_factor_cons_factor_cons_drop i h₀ hi).symm
+  set A := s.factors.take (i - 1)
+  have hA : A.length = i - 1 := by simp [A]; omega
+  have hXY := congrArg Stratum.factors (s.merge_merge h₀ hii' h₁)
+  set B := s.factors.drop (i + 2)
+  have hd : s.factors.drop (i + 1) = s.factor ⟨i + 1, h₁⟩ :: B := by
+    rw [List.drop_eq_getElem_cons (by simp; omega), Stratum.getElem_factors]
+  have hs : s.factors = A ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, hi⟩ ::
+      s.factor ⟨i + 1, h₁⟩ :: B := e₁.trans (by rw [hd])
+  have hs' : s.factors = (A ++ [s.factor ⟨i - 1, by omega⟩]) ++
+      s.factor ⟨i, hi⟩ :: s.factor ⟨i + 1, h₁⟩ :: B := by simpa using hs
+  obtain ⟨T₁₂, hM, h₁₂⟩ : ∃ T, (s.merge i h₀ hi).factors = A ++ T :: s.factor ⟨i + 1, h₁⟩ :: B ∧
+      T.IsProd (s.factor ⟨i - 1, by omega⟩) (s.factor ⟨i, hi⟩) :=
+    ⟨_, s.factors_merge_of_factors_eq_append i h₀ hi hs hA,
+      s.isProd_factor_merge_of_factors_eq_append i h₀ hi hs hA⟩
+  have hl : A.length = i + 1 - 1 - 1 := by omega
+  obtain ⟨T, hX, h⟩ : ∃ T,
+      ((s.merge i h₀ hi).merge (i + 1 - 1) (by omega) (by simp; omega)).factors = A ++ T :: B ∧
+      T.IsProd T₁₂ (s.factor ⟨i + 1, h₁⟩) :=
+    ⟨_, (s.merge i h₀ hi).factors_merge_of_factors_eq_append _ (by omega) (by simp; omega)
+        hM hl,
+      (s.merge i h₀ hi).isProd_factor_merge_of_factors_eq_append _ (by omega) (by simp; omega)
+        hM hl⟩
+  have hl' : (A ++ [s.factor ⟨i - 1, by omega⟩]).length = i + 1 - 1 := by simp [hA]; omega
+  obtain ⟨T₂₃, hN, h₂₃⟩ : ∃ T, (s.merge (i + 1) (by omega) h₁).factors =
+        (A ++ [s.factor ⟨i - 1, by omega⟩]) ++ T :: B ∧
+      T.IsProd (s.factor ⟨i, hi⟩) (s.factor ⟨i + 1, h₁⟩) :=
+    ⟨_, s.factors_merge_of_factors_eq_append (i + 1) (by omega) h₁ hs' hl',
+      s.isProd_factor_merge_of_factors_eq_append (i + 1) (by omega) h₁ hs' hl'⟩
+  have hN' : (s.merge (i + 1) (by omega) h₁).factors =
+      A ++ s.factor ⟨i - 1, by omega⟩ :: T₂₃ :: B := hN.trans (by simp)
+  obtain ⟨T', hY₀, h'⟩ : ∃ T',
+      ((s.merge (i + 1) (by omega) h₁).merge i h₀ (by simp; omega)).factors = A ++ T' :: B ∧
+      T'.IsProd (s.factor ⟨i - 1, by omega⟩) T₂₃ :=
+    ⟨_, (s.merge (i + 1) (by omega) h₁).factors_merge_of_factors_eq_append i h₀ (by simp; omega)
+        hN' hA,
+      (s.merge (i + 1) (by omega) h₁).isProd_factor_merge_of_factors_eq_append i h₀
+        (by simp; omega) hN' hA⟩
+  have hY : ((s.merge (i + 1) (by omega) h₁).merge i h₀ (by simp; omega)).factors =
+      A ++ T :: B := hXY.symm.trans hX
+  obtain rfl : T' = T := by simpa using hY₀.symm.trans hY
+  rw [W.mergeMap_eq_listProdMap s i h₀ hi h₁₂ hs hM hA,
+    W.mergeMap_eq_listProdMap _ (i + 1 - 1) _ _ h hM hX hl,
+    W.mergeMap_eq_listProdMap s (i + 1) (by omega) h₁ h₂₃ hs' hN hl',
+    W.mergeMap_eq_listProdMap _ i h₀ _ h' hN' hY hA]
+  have key := W.listProdMap_comp_listProdMap_of_prod_assoc A B h₁₂ h h₂₃ h' =≫
+    eqToHom ((congrArg (listTensor W.obj) hY.symm).trans (W.totalObj_def _).symm)
+  simp only [Category.assoc] at key
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [key]
+  simp
+
+/-- Two merges of a stratum commute as maps: for `0 < i < i' < s.m`, the map along the merge at
+`i` followed by the one along the merge at `i' - 1` is the map along the merge at `i'` followed
+by the one along the merge at `i`, up to the equality `Stratum.merge_merge` of the two merged
+strata. -/
+theorem mergeMap_comp_mergeMap (s : Stratum t) {i i' : ℕ} (h₀ : 0 < i) (hii' : i < i')
+    (h₁ : i' < s.m) :
+    W.mergeMap s i h₀ (hii'.trans h₁) ≫
+        W.mergeMap (s.merge i h₀ (hii'.trans h₁)) (i' - 1) (by omega) (by simp; omega) ≫
+        eqToHom (congrArg W.totalObj (s.merge_merge h₀ hii' h₁)) =
+      W.mergeMap s i' (by omega) h₁ ≫
+        W.mergeMap (s.merge i' (by omega) h₁) i h₀ (by simp; omega) := by
+  rcases Nat.lt_or_ge (i + 1) i' with hlt | hle
+  exacts [W.mergeMap_comp_mergeMap_of_add_one_lt s h₀ hii' h₁ hlt,
+    W.mergeMap_comp_mergeMap_of_le_add_one s h₀ hii' h₁ hle]
 
 /-- The map along the addition of a vertex `v` to a stratum `s`: the face map of `W` from the
 factor of `s` that receives `v` to the corresponding factor of `s.addVertex hv`

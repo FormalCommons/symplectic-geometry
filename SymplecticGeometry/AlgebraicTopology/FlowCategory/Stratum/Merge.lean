@@ -20,14 +20,17 @@ generator. This is one of the one-step operations that generate the order on str
 * `Stratum.merge s i h₀ h₁`: the merged stratum, with its cut points and generators along
   `Fin.omitOrderEmb s.m i`.
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
-  `Stratum.cuts_merge`, `Stratum.insert_cut_cuts_merge` and `Stratum.cut_notMem_cuts_merge`: it
-  keeps the vertices and removes exactly the cut pair at `i`.
+  `Stratum.cuts_merge`, `Stratum.cuts_merge_eq_diff`, `Stratum.insert_cut_cuts_merge` and
+  `Stratum.cut_notMem_cuts_merge`: it keeps the vertices and removes exactly the cut pair at `i`.
+* `Stratum.merge_merge`: two merges, at cut points `i < i'`, commute.
 * `Stratum.factors_merge`, `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
   of the merged stratum are those of `s`, except that the merged factor (of index
   `Stratum.mergeIndex`) replaces the factors `i - 1` and `i`; `Stratum.isProd_factor_merge`: the
   merged factor is the target of a product map from these two factors, which are its sources
   `Triple.prodLeft` and `Triple.prodRight` (`Stratum.factor_eq_prodLeft_factor_merge`,
-  `Stratum.factor_eq_prodRight_factor_merge`).
+  `Stratum.factor_eq_prodRight_factor_merge`). `Stratum.factors_merge_of_factors_eq_append` and
+  `Stratum.isProd_factor_merge_of_factors_eq_append` say the same for any splitting of the
+  factors of `s` around the factors `i - 1` and `i`.
 
 ## References
 
@@ -65,6 +68,8 @@ points and generators are those of `s` along `Fin.omitOrderEmb s.m i`. -/
   p_last := (congr_arg_heq s.p (Fin.omitOrderEmb_last h₁)).trans s.p_last
   lt k h :=
     s.a_p_lt_of_a_eq ((Fin.omitOrderEmb s.m i h₁).strictMono (Fin.castSucc_lt_succ (i := k))) h
+
+section
 
 variable (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
 
@@ -137,6 +142,11 @@ lemma insert_cut_cuts_merge :
 lemma cut_notMem_cuts_merge : s.cut ⟨i, by omega⟩ ∉ (s.merge i h₀ h₁).cuts := by
   rw [cuts_merge, s.cut_injective.mem_set_image]
   exact fun h ↦ h rfl
+
+/-- The cut pairs of the merged stratum are those of `s` but the dropped pair `s.cut i`. -/
+lemma cuts_merge_eq_diff : (s.merge i h₀ h₁).cuts = s.cuts \ {s.cut ⟨i, by omega⟩} := by
+  rw [← s.insert_cut_cuts_merge i h₀ h₁]
+  exact (Set.insert_sdiff_self_of_notMem (s.cut_notMem_cuts_merge i h₀ h₁)).symm
 
 /-! ### The factors of the merged stratum -/
 
@@ -331,6 +341,52 @@ lemma factors_merge :
       List.getElem_drop, getElem_factors]
     rw [factor_merge_of_le _ _ _ _ _ (by simp; omega)]
     congr 2; simp; omega
+
+/-- A splitting of the factors of `s` into a prefix of length `i - 1`, two factors, and the rest
+is the one around the factors `i - 1` and `i` of
+`Stratum.take_append_factor_cons_factor_cons_drop`. -/
+lemma eq_take_factors_of_factors_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
+    (hs : s.factors = pre ++ t₁ :: t₂ :: post) (hl : pre.length = i - 1) :
+    pre = s.factors.take (i - 1) ∧ t₁ = s.factor ⟨i - 1, by omega⟩ ∧ t₂ = s.factor ⟨i, h₁⟩ ∧
+      post = s.factors.drop (i + 1) := by
+  rw [← s.take_append_factor_cons_factor_cons_drop i h₀ h₁] at hs
+  obtain ⟨h₁, h₂⟩ := List.append_inj hs.symm (by simp [hl]; omega)
+  simp only [List.cons.injEq] at h₂
+  exact ⟨h₁, h₂.1, h₂.2.1, h₂.2.2⟩
+
+/-- If the factors of `s` are a prefix of length `i - 1`, then `t₁` and `t₂`, then `post`, the
+factors of `s.merge i h₀ h₁` are the same prefix, the merged factor, and `post`. -/
+lemma factors_merge_of_factors_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
+    (hs : s.factors = pre ++ t₁ :: t₂ :: post) (hl : pre.length = i - 1) :
+    (s.merge i h₀ h₁).factors =
+      pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post := by
+  obtain ⟨rfl, -, -, rfl⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
+  exact s.factors_merge i h₀ h₁
+
+/-- If the factors of `s` are a prefix of length `i - 1`, then `t₁` and `t₂`, then the rest, the
+merged factor of `s.merge i h₀ h₁` is the target of a product map from `t₁` and `t₂`. -/
+lemma isProd_factor_merge_of_factors_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
+    (hs : s.factors = pre ++ t₁ :: t₂ :: post) (hl : pre.length = i - 1) :
+    ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).IsProd t₁ t₂ := by
+  obtain ⟨-, rfl, rfl, -⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
+  exact s.isProd_factor_merge i h₀ h₁
+
+end
+
+/-! ### Two merges -/
+
+/-- Two merges of a stratum commute: for `0 < i < i' < s.m`, merging at `i` and then at
+`i' - 1`, the index of the cut point `i'` of `s` in `s.merge i`, gives the same stratum as merging
+at `i'` and then at `i`. -/
+theorem merge_merge {i i' : ℕ} (h₀ : 0 < i) (hii' : i < i') (h₁ : i' < s.m) :
+    (s.merge i h₀ (hii'.trans h₁)).merge (i' - 1) (by omega) (by simp; omega) =
+      (s.merge i' (by omega) h₁).merge i h₀ (by simp; omega) := by
+  refine ext_of_vertices_cuts (by simp) ?_
+  rw [cuts_merge_eq_diff, cuts_merge_eq_diff, cuts_merge_eq_diff, cuts_merge_eq_diff, cut_merge,
+    cut_merge, Set.sdiff_sdiff_comm]
+  congr 4
+  · exact Fin.ext ((Fin.val_omitOrderEmb_of_le _ (by simp; omega)).trans (by simp; omega))
+  · exact (Fin.val_omitOrderEmb_of_lt h₁ (i := Fin.cast (by simp) ⟨i, by simp; omega⟩) hii').symm
 
 end Stratum
 
