@@ -85,17 +85,10 @@ induced by the arrows of `D` and `D'`. -/
 def intervalDiagramMappingCone : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X) where
   obj I := NatTrans.mappingConeFunctor (φ.app I)
   map f := NatTrans.mappingConeFunctorMap (D.map f) (D'.map f) (φ.naturality f).symm
-  map_id I := by
-    ext K : 2
-    rw [NatTrans.mappingConeFunctorMap_app, NatTrans.id_app]
-    refine Eq.trans ?_ (mappingCone.map_id _)
-    congr 1 <;> simp
+  map_id I := by simp only [CategoryTheory.Functor.map_id, NatTrans.mappingConeFunctorMap_id]
   map_comp f g := by
-    ext K : 2
-    rw [NatTrans.comp_app, NatTrans.mappingConeFunctorMap_app, NatTrans.mappingConeFunctorMap_app,
-      NatTrans.mappingConeFunctorMap_app]
-    refine Eq.trans ?_ (mappingCone.map_comp ..)
-    congr 1 <;> simp
+    simp only [CategoryTheory.Functor.map_comp]
+    exact NatTrans.mappingConeFunctorMap_comp ..
 
 /-- The value of the cone diagram on an interval `I` is the mapping cone functor of `φ.app I`. -/
 @[simp]
