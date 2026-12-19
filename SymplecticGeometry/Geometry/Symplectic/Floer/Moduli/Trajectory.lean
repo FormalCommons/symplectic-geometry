@@ -833,6 +833,9 @@ theorem continuousOn_cylinderCoord :
     D.punctured.isOpen
   refine hq.continuous_iff.2 ((continuousOn_iff_continuous_domRestrict.1 fun x hx ↦
     (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt).congr fun x ↦ ?_)
+  rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply, Set.restrictPreimage_coe]
+  -- `Quotient.mk'` is `Quotient.mk` with the setoid passed as an instance, which Mathlib does
+  -- not state as a lemma.
   exact (D.cylinderCoord_mk x.val).symm
 
 /-! ### The domain with one cylinder -/
