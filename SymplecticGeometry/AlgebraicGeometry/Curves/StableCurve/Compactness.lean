@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
+import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -52,7 +53,6 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.isoSetoid`: isomorphism of stable trees of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.isoClassEquiv`: the bijection from the isomorphism
   classes of stable trees of spheres to `Moduli L`.
 
@@ -231,16 +231,8 @@ private theorem crossRatios_reindex_clutch {w : (Fin 4 ↪ L) → OnePoint ℂ} 
   rw [crossRatios_reindex]
   by_cases hI : ∀ k l, normalizedCoords w t (q k) = c → normalizedCoords w t (q l) = c → k = l
   · -- At most one label of `q` lies in the cluster: the cross ratio is read off from `C₂`.
-    obtain ⟨q', hq'⟩ : ∃ q' : Fin 4 ↪ Option {l // ¬normalizedCoords w t l = c}, ∀ k,
-        q' k = if h : normalizedCoords w t (q k) = c then none else Option.some ⟨q k, h⟩ :=
-      ⟨⟨fun k ↦ if h : normalizedCoords w t (q k) = c then none else Option.some ⟨q k, h⟩,
-        fun k l h ↦ by
-        by_cases hk : normalizedCoords w t (q k) = c <;>
-          by_cases hl : normalizedCoords w t (q l) = c <;>
-          simp only [hk, hl, ↓reduceDIte, reduceCtorEq, Option.some.injEq, Subtype.ext_iff,
-            EmbeddingLike.apply_eq_iff_eq] at h
-        · exact hI k l hk hl
-        · exact h⟩, fun _ ↦ rfl⟩
+    obtain ⟨q', hq'⟩ := q.exists_option_subtype (fun l ↦ ¬normalizedCoords w t l = c)
+      fun k l hk hl ↦ hI k l (not_not.1 hk) (not_not.1 hl)
     have hq (k : Fin 4) : q' k =
         Sum.elim (fun _ ↦ none) Option.some ((q.trans (Equiv.sumCompl _).symm.toEmbedding) k) := by
       by_cases hk : normalizedCoords w t (q k) = c <;>
@@ -261,16 +253,7 @@ private theorem crossRatios_reindex_clutch {w : (Fin 4 ↪ L) → OnePoint ℂ} 
       simp [hval, hk k]
   by_cases hJ : ∀ k l, normalizedCoords w t (q k) ≠ c → normalizedCoords w t (q l) ≠ c → k = l
   · -- At most one label of `q` lies outside the cluster: the cross ratio is read off from `C₁`.
-    obtain ⟨q', hq'⟩ : ∃ q' : Fin 4 ↪ Option {l // normalizedCoords w t l = c}, ∀ k,
-        q' k = if h : normalizedCoords w t (q k) = c then Option.some ⟨q k, h⟩ else none :=
-      ⟨⟨fun k ↦ if h : normalizedCoords w t (q k) = c then Option.some ⟨q k, h⟩ else none,
-        fun k l h ↦ by
-        by_cases hk : normalizedCoords w t (q k) = c <;>
-          by_cases hl : normalizedCoords w t (q l) = c <;>
-          simp only [hk, hl, ↓reduceDIte, reduceCtorEq, Option.some.injEq, Subtype.ext_iff,
-            EmbeddingLike.apply_eq_iff_eq] at h
-        · exact h
-        · exact hJ k l hk hl⟩, fun _ ↦ rfl⟩
+    obtain ⟨q', hq'⟩ := q.exists_option_subtype (fun l ↦ normalizedCoords w t l = c) hJ
     have hq (k : Fin 4) : q' k =
         Sum.elim Option.some (fun _ ↦ none) ((q.trans (Equiv.sumCompl _).symm.toEmbedding) k) := by
       by_cases hk : normalizedCoords w t (q k) = c <;>
@@ -370,26 +353,15 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
 /-! ### Isomorphism classes of stable trees -/
 
 variable (L) in
-/-- **Isomorphism of stable trees of spheres**, as a setoid on the stable trees with marks labelled
-by `L`: two of them are related when there is an isomorphism between them. -/
-def isoSetoid : Setoid {C : TreeCurve L // C.IsStable} where
-  r C C' := Nonempty (C.val.Iso C'.val)
-  iseqv := ⟨fun _ ↦ ⟨TauCeti.NodalGluing.AuxiliaryIso.refl _ _ _⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩,
-    fun ⟨e⟩ ⟨e'⟩ ↦ ⟨e.trans e'⟩⟩
-
-/-- Two stable trees of spheres are related by `isoSetoid` exactly when they are isomorphic. -/
-theorem isoSetoid_apply {C C' : {C : TreeCurve L // C.IsStable}} :
-    isoSetoid L C C' ↔ Nonempty (C.val.Iso C'.val) :=
-  Iff.rfl
-
-variable (L) in
 /-- **The space of stable curves is the set of isomorphism classes of stable trees of spheres.**
 The bijection from the isomorphism classes of stable trees of spheres with marks labelled by `L`
 to `Moduli L` that sends the class of a tree to its cross ratios. -/
 noncomputable def isoClassEquiv : Quotient (isoSetoid L) ≃ Moduli L :=
   Equiv.ofBijective
-    (Quotient.lift (fun C ↦ C.val.toModuli C.property) fun _ _ ⟨e⟩ ↦ toModuli_eq_of_iso _ e _ _)
-    ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound
+    (Quotient.lift (fun C ↦ C.val.toModuli C.property) fun _ _ h ↦
+      let ⟨e⟩ := isoSetoid_apply.1 h
+      toModuli_eq_of_iso _ e _ _)
+    ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound <| isoSetoid_apply.2
       ((nonempty_iso_iff_crossRatios_eq C.property C'.property).2
         (by simpa using congrArg Subtype.val h)),
     fun w ↦ let ⟨C, hC, h⟩ := exists_crossRatios_eq w.property
