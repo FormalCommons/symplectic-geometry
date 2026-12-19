@@ -15,7 +15,7 @@ public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 
 Let `M` be a Hausdorff space charted on the closed half-space `{x | 0 ≤ f x}` of a
 finite-dimensional real normed space `E`, for a nonzero continuous linear functional `f`, and let
-`k` be a commutative ring. Following Pardon, `M` carries two orientation sheaves of `k`-modules:
+`k` be a ring. Following Pardon, `M` carries two orientation sheaves of `k`-modules:
 
 * `SymplecticGeometry.orientationRelBoundarySheaf k M hf`, the orientation sheaf of `M` relative
   to its boundary. The local homology groups `Hₙ(M, M ∖ K; k)` along the compact sets `K`,
@@ -49,7 +49,7 @@ universe w
 
 namespace SymplecticGeometry
 
-variable (k : Type w) [CommRing k] (M : Type w) [TopologicalSpace M] [T2Space M]
+variable (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 section RelBoundary
@@ -89,7 +89,8 @@ inclusion of the interior `I.interior M → M` of the sheaf of the orientation K
 def orientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
   (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of (I.interior M) ⟶ _)).obj
+      (Opens.inclusion' (X := TopCat.of M)
+        ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj
     ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))
 
@@ -99,7 +100,8 @@ theorem orientationSheaf_def :
     orientationSheaf k M I =
       haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of (I.interior M) ⟶ _)).obj
+          (Opens.inclusion' (X := TopCat.of M)
+            ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) :=
   (rfl)
