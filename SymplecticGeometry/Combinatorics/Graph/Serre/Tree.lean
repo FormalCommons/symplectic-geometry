@@ -75,10 +75,8 @@ theorem Connected.isTree_iff_card_geomEdge_add_one [Finite Γ.V] [Finite Γ.E] (
 theorem IsTree.subdivide [Finite Γ.V] [DecidableEq Γ.E] (h : Γ.IsTree) (a : Γ.E) :
     (Γ.subdivide a).IsTree := by
   have := h.isAcyclic.finite_E
-  have hcard := h.card_geomEdge_add_one
-  have : Finite (Γ.subdivide a).E := inferInstanceAs (Finite (Γ.E ⊕ Bool))
   refine (h.connected.subdivide a).isTree_of_card_geomEdge_add_one ?_
-  rw [card_subdivide_V, Nat.card_congr (Γ.subdivideGeomEdgeEquiv a), Finite.card_option, hcard]
+  rw [card_subdivide_V, card_subdivide_geomEdge, h.card_geomEdge_add_one]
 
 end TauCeti.SerreGraph
 

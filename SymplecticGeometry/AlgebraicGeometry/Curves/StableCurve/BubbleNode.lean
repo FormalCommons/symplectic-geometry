@@ -77,6 +77,16 @@ variable {C} in
 theorem toOptionSigma_mk (v : C.V) (z : OnePoint ℂ) : C.toOptionSigma ⟨v, z⟩ = ⟨some v, z⟩ :=
   (rfl)
 
+/-- The point `C.toOptionSigma x` lies on the sphere `some x.1`. -/
+@[simp]
+theorem toOptionSigma_fst (x : Σ _ : C.V, OnePoint ℂ) : (C.toOptionSigma x).1 = some x.1 :=
+  (rfl)
+
+/-- The point `C.toOptionSigma x` has the position `x.2` on its sphere. -/
+@[simp]
+theorem toOptionSigma_snd (x : Σ _ : C.V, OnePoint ℂ) : (C.toOptionSigma x).2 = x.2 :=
+  (rfl)
+
 /-- Distinct points of the spheres of `C` stay distinct. -/
 theorem toOptionSigma_injective : Function.Injective C.toOptionSigma := by
   rintro ⟨v, z⟩ ⟨w, y⟩ h
@@ -314,6 +324,17 @@ def serreGraphBubbleNodeIso :
         exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, true))
           (hne hg) fun h ↦ hne hg (h.trans hrev)).symm
 
+/-- On vertices, `C.serreGraphBubbleNodeIso f` is the identity of `Option C.V`. -/
+@[simp]
+theorem serreGraphBubbleNodeIso_equivV : (C.serreGraphBubbleNodeIso f).equivV = Equiv.refl _ :=
+  (rfl)
+
+/-- On darts, `C.serreGraphBubbleNodeIso f` is `C.bubbleNodeDartEquiv f`. -/
+@[simp]
+theorem serreGraphBubbleNodeIso_equivE :
+    (C.serreGraphBubbleNodeIso f).equivE = C.bubbleNodeDartEquiv f :=
+  (rfl)
+
 /-- The Serre graph of `C.bubbleNodeData f` is a tree. -/
 theorem isTree_serreGraph_bubbleNodeData : (serreGraph (C.bubbleNodeData f)).IsTree :=
   (C.serreGraphBubbleNodeIso f).isTree_iff.2 (C.isTree.subdivide _)
@@ -397,6 +418,37 @@ theorem fstPoint_bubbleNodeData_none :
 theorem sndPoint_bubbleNodeData_none :
     sndPoint (C.bubbleNodeData f) none = C.toOptionSigma (sndPoint C.data f) := by
   rw [← flagPoint_true, ← flagPoint_true, flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+
+/-- The node `some g` of `C.bubbleNode f` starts on the component `some (C.data.fst g)`. -/
+@[simp]
+theorem bubbleNodeData_fst_some (g : C.Flag) :
+    (C.bubbleNodeData f).fst (some g) = some (C.data.fst g) := by
+  simpa only [fstPoint_def, toOptionSigma_fst] using
+    congrArg Sigma.fst (C.fstPoint_bubbleNodeData_some f g)
+
+variable {C f} in
+/-- The node `some g` of `C.bubbleNode f`, for `g ≠ f`, ends on the component
+`some (C.data.snd g)`. -/
+theorem bubbleNodeData_snd_some_of_ne {g : C.Flag} (hg : g ≠ f) :
+    (C.bubbleNodeData f).snd (some g) = some (C.data.snd g) := by
+  simpa only [sndPoint_def, toOptionSigma_fst] using
+    congrArg Sigma.fst (sndPoint_bubbleNodeData_some_of_ne hg)
+
+/-- The node `some f` of `C.bubbleNode f` ends on the new sphere. -/
+@[simp]
+theorem bubbleNodeData_snd_some_self : (C.bubbleNodeData f).snd (some f) = none := by
+  simpa only [sndPoint_def] using congrArg Sigma.fst (C.sndPoint_bubbleNodeData_some_self f)
+
+/-- The node `none` of `C.bubbleNode f` starts on the new sphere. -/
+@[simp]
+theorem bubbleNodeData_fst_none : (C.bubbleNodeData f).fst none = none := by
+  simpa only [fstPoint_def] using congrArg Sigma.fst (C.fstPoint_bubbleNodeData_none f)
+
+/-- The node `none` of `C.bubbleNode f` ends on the component `some (C.data.snd f)`. -/
+@[simp]
+theorem bubbleNodeData_snd_none : (C.bubbleNodeData f).snd none = some (C.data.snd f) := by
+  simpa only [sndPoint_def, toOptionSigma_fst] using
+    congrArg Sigma.fst (C.sndPoint_bubbleNodeData_none f)
 
 /-! ### Special points and stability -/
 
