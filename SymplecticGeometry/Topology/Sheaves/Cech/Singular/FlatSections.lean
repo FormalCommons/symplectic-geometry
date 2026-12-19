@@ -22,7 +22,11 @@ since `Y` is locally contractible. So
 `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero` identifies the Čech
 hypercohomology of the cochain presheaf in degree `n` with the Čech cohomology in degree `n` of
 the sheaf of flat sections:
-`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections`.
+`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections`. It is natural
+in `L`
+(`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality`),
+by the naturality of the general comparison and that of
+`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`.
 
 Together with `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology`, which holds on
 every space, this compares the Čech cohomology of the sheaf of flat sections with the singular
@@ -90,5 +94,27 @@ def cechHypercohomologyIsoCechCohomologyFlatSections (hY : LocallyContractibleSp
       (exists_restrictIntCochainComplexPresheaf_homology_map_eq_zero L hY) n ≪≫
     (Topology.cechCohomology Y (ModuleCat.{u} k) n).mapIso
       (restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L)
+
+/-- The isomorphism `cechHypercohomologyIsoCechCohomologyFlatSections` is natural in the local
+system: it takes the map of Čech hypercohomology given by a morphism `η : L ⟶ K` of local systems
+to the map of Čech cohomology given by the morphism of sheaves of flat sections. -/
+lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality
+    (hY : LocallyContractibleSpace Y) {K : LocalCoefficientSystem.{u, u, u} k Y} (η : L ⟶ K)
+    (n : ℕ) :
+    (Topology.cechHypercohomology Y (ModuleCat.{u} k) n).map
+        (restrictIntCochainComplexPresheafMap η) ≫
+        (cechHypercohomologyIsoCechCohomologyFlatSections K hY n).hom =
+      (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).hom ≫
+        (Topology.cechCohomology Y (ModuleCat.{u} k) n).map (flatSectionsMap η).hom := by
+  simp only [cechHypercohomologyIsoCechCohomologyFlatSections, Iso.trans_hom, Functor.mapIso_hom]
+  rw [← Category.assoc, Topology.cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
+      (h₀ := isZero_homology_restrictIntCochainComplexPresheaf_obj_bot L)
+      (hQ := exists_restrictIntCochainComplexPresheaf_homology_map_eq_zero L hY),
+    Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
+  congr 2
+  -- `(α ≪≫ β).hom` is `α.hom ≫ β.hom` by definition; `Iso.trans_hom` does not rewrite here, since
+  -- the two isomorphisms meet at `restrictCohomologyPresheaf _ 0` in two universe forms
+  exact (restrictIntCochainComplexPresheafHomologyIso_hom_naturality_assoc _ η 0 _).trans
+    (congrArg _ (restrictCohomologyPresheafZeroIso_hom_naturality _ η))
 
 end TauCeti.LocalCoefficientSystem

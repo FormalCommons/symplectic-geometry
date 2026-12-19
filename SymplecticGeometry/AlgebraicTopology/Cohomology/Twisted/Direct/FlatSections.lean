@@ -29,8 +29,9 @@ These isomorphisms commute with restriction to smaller open sets
 (`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf_map_cohomology₀Eval`), so on
 the open sets they form an isomorphism of presheaves from `V ↦ H^0(V; L|V)`
 (`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf L 0`) to the presheaf of flat
-sections, `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`. Since the presheaf
-of flat sections is a sheaf, the sheafification of `V ↦ H^0(V; L|V)` is the sheaf of flat
+sections, `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`, natural in `L`
+(`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso_hom_naturality`). Since the
+presheaf of flat sections is a sheaf, the sheafification of `V ↦ H^0(V; L|V)` is the sheaf of flat
 sections (`TauCeti.LocalCoefficientSystem.sheafifyRestrictCohomologyPresheafZeroIso`). Its
 composite with the unit of sheafification is the isomorphism of presheaves
 (`TauCeti.LocalCoefficientSystem.toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom`). The
@@ -179,6 +180,29 @@ lemma cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply (V : (Op
     (s : L.flatSectionsPresheaf.obj V) (x : V.unop) :
     cohomology₀Eval _ x ((restrictCohomologyPresheafZeroIso L).inv.app V s) = s.val x :=
   cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply L _ s x
+
+/-- The isomorphism `restrictCohomologyPresheafZeroIso` is natural in the local system: it takes
+the change of coefficients on `V ↦ H^0(V; L|V)` to the map of flat sections. -/
+@[reassoc]
+lemma restrictCohomologyPresheafZeroIso_hom_naturality
+    {K : LocalCoefficientSystem.{u, v, max v w} R X} (η : L ⟶ K) :
+    restrictCohomologyPresheafMap η 0 ≫ (restrictCohomologyPresheafZeroIso K).hom =
+      (restrictCohomologyPresheafZeroIso L).hom ≫ (flatSectionsMap η).hom := by
+  ext V c
+  refine Subtype.ext <| funext fun x ↦ ?_
+  -- the composites, applied to `c`, as flat sections
+  change ((restrictCohomologyPresheafZeroIso K).hom.app V
+      ((restrictCohomologyPresheafMap η 0).app V c)).val x =
+    ((flatSectionsMap η).hom.app V ((restrictCohomologyPresheafZeroIso L).hom.app V c)).val x
+  have h := ConcreteCategory.congr_hom (cohomologyCoefficientMap_cohomology₀Eval _
+    (η := (pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η) x) c
+  simp only [restrictCohomologyPresheafZeroIso_hom_app_apply_coe, restrictCohomologyPresheafMap_app]
+  -- the map of flat sections applies `η` at each point, and the component of the pullback of
+  -- `η` at `x` is that of `η`, by definition
+  refine h.trans ?_
+  erw [flatSectionsMap_hom_app_apply, flatSubmoduleMap_apply,
+    restrictCohomologyPresheafZeroIso_hom_app_apply_coe]
+  rfl
 
 /-- The sheafification of the presheaf `V ↦ H^0(V; L|V)` is the sheaf of flat sections of `L`:
 the sheafification of `restrictCohomologyPresheafZeroIso`, followed by the identification of the

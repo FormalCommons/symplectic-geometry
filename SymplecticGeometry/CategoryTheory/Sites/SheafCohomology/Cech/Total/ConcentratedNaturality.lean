@@ -25,7 +25,9 @@ The proofs follow those of Tau Ceti's
 `TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom` and
 `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero`, which show the compatibility of the same
 identifications with the maps induced by refinements of families, with a morphism of
-coefficients in place of a refinement.
+coefficients in place of a refinement. Tau Ceti does not expose the body of
+`TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero`, so this file imports its module with
+`import all`.
 
 ## References
 

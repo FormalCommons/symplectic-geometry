@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.Embedding.CochainComplex
-public import TauCeti.Algebra.Homology.Embedding.TruncLE
-public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Concentrated
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import TauCeti.Topology.Sheaves.Cech.Hypercohomology
 public import TauCeti.Topology.Sheaves.Cech.LocallyZero
+import TauCeti.Algebra.Homology.Embedding.CochainComplex
+import TauCeti.Algebra.Homology.Embedding.TruncLE
+import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Concentrated
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality
 import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
@@ -50,6 +51,14 @@ Ceti's `TopCat.KPresheaf.IsPure.homologyIsoCompactCoverCechCohomology`.
 
 * `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero`: the isomorphism between
   the Čech hypercohomology of `Q` and the Čech cohomology of `V ↦ H^0(Q(V))`.
+
+## Main results
+
+* `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality`: the
+  isomorphism is natural in `Q`. It rests on the naturality of Tau Ceti's
+  `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` in the presheaf, which
+  `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality`
+  proves.
 
 ## References
 
@@ -123,6 +132,8 @@ private lemma isZero_cechHypercohomology_truncLESequence_X₃
   · exact Functor.map_isZero _ (Functor.isZero _ fun V ↦ isZero_homology_truncLESequence_X₃ Q V hq)
   refine isZero_cechCohomology_obj_of_locally_eq_zero _ ?_ (fun W s x hx ↦ ?_) m
   · have := epi_homologyMap_truncLESequence_g Q (op ⊥) q
+    -- the instance is passed by hand: instance search does not see through the values of
+    -- `truncLESequence Q`, which are those of `shortComplexTruncLEFunctor` only by unfolding
     exact @IsZero.of_epi _ _ _ _ _ (homologyMap ((truncLESequence Q).g.app (op ⊥)) q) this
       (h₀ q (by omega))
   obtain ⟨t, rfl⟩ := (ModuleCat.epi_iff_surjective _).1
@@ -131,6 +142,7 @@ private lemma isZero_cechHypercohomology_truncLESequence_X₃
   refine ⟨V, hVW, hxV, ?_⟩
   have h := congrArg (fun f ↦ homologyMap f q) ((truncLESequence Q).g.naturality (homOfLE hVW).op)
   simp only [homologyMap_comp] at h
+  -- the restriction of the image of `t` in `H^q(M(W))`, as a composite of maps of cohomology
   change (homologyMap ((truncLESequence Q).g.app (op W)) q ≫
     homologyMap ((truncLESequence Q).X₃.map (homOfLE hVW).op) q) t = 0
   rw [← h, ModuleCat.comp_apply]
@@ -187,15 +199,17 @@ lemma cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
     (cechHypercohomology X (ModuleCat.{u} R) n).map φ ≫
         (cechHypercohomologyIsoCechCohomologyHomologyZero Q' h₀' hQ' n).hom =
       (cechHypercohomologyIsoCechCohomologyHomologyZero Q h₀ hQ n).hom ≫
-        (cechCohomology X (ModuleCat.{u} R) n).map (Functor.whiskerRight φ (homologyFunctor _ _ 0)) := by
+        (cechCohomology X (ModuleCat.{u} R) n).map
+          (Functor.whiskerRight φ (homologyFunctor _ _ 0)) := by
   -- the map of cokernel sequences induced by `φ`
-  let ψ : truncLESequence Q ⟶ truncLESequence Q' := (ShortComplex.functorEquivalence _ _).inverse.map
-    (Functor.whiskerRight φ ((ComplexShape.embeddingUpIntLE 0).shortComplexTruncLEFunctor _))
+  let ψ : truncLESequence Q ⟶ truncLESequence Q' :=
+    (ShortComplex.functorEquivalence _ _).inverse.map
+      (Functor.whiskerRight φ ((ComplexShape.embeddingUpIntLE 0).shortComplexTruncLEFunctor _))
   have hi := isIso_cechHypercohomology_map_truncLESequence_f Q h₀ hQ n
   have hi' := isIso_cechHypercohomology_map_truncLESequence_f Q' h₀' hQ' n
   have key : (cechHypercohomology X (ModuleCat.{u} R) n).map ψ.τ₂ ≫
-      (@asIso _ _ _ _ ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q').f)
-        hi').inv =
+      (@asIso _ _ _ _
+        ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q').f) hi').inv =
       (@asIso _ _ _ _ ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)
         hi).inv ≫
         (cechHypercohomology X (ModuleCat.{u} R) n).map ψ.τ₁ := by
