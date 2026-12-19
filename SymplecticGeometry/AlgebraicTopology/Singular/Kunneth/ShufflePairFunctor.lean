@@ -164,9 +164,12 @@ theorem singularChainComplexFunctorShufflePair_assoc (Z : TopCat.{u}) (D : Set Z
           singularChainComplexFunctorShufflePair Y Z B D S T) ≫
         singularChainComplexFunctorShufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)
           R (S ⊗ T) := by
-  rw [← cancel_epi ((eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset A) R).symm ⊗ᵢ
-      eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset B) S).symm) ⊗ᵢ
-      eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset D) T).symm).hom,
+  -- precompose with the isomorphism `(C(X, A) ⊗ C(Y, B)) ⊗ C(Z, D) ≅ (F(X, A) ⊗ F(Y, B)) ⊗ F(Z, D)`
+  -- of the `eqToHom`s, so that the `eqToHom`s in the definitions cancel
+  have eA := TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset A) R
+  have eB := TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset B) S
+  have eD := TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset D) T
+  rw [← cancel_epi ((eqToIso eA.symm ⊗ᵢ eqToIso eB.symm) ⊗ᵢ eqToIso eD.symm).hom,
     tensorIso_hom, tensorIso_hom, eqToIso.hom, eqToIso.hom, eqToIso.hom,
     associator_naturality_assoc]
   simp only [singularChainComplexFunctorShufflePair_def,
