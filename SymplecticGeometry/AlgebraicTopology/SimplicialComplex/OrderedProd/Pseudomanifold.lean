@@ -69,18 +69,6 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 /-! ### The staircase product on `α × β` -/
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, the projections of a
-`(k + l)`-simplex of `K.orderedProd L` are a `k`-simplex of `K` and an `l`-simplex of `L`. -/
-theorem card_image_fst_snd_eq_of_mem_orderedProd (hK : ∀ s ∈ K, s.card ≤ k + 1)
-    (hL : ∀ t ∈ L, t.card ≤ l + 1) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
-    (hσc : σ.card = k + l + 1) :
-    (σ.image Prod.fst).card = k + 1 ∧ (σ.image Prod.snd).card = l + 1 := by
-  obtain ⟨h₁, h₂, hch⟩ := mem_orderedProd_iff.mp hσ
-  have := hch.card_le_of_subset_product subset_product
-  have := hK _ h₁
-  have := hL _ h₂
-  omega
-
-/-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, the projections of a
 `(k + l - 1)`-simplex of `K.orderedProd L` have `k + 1` and `l + 1`, `k` and `l + 1`, or `k + 1`
 and `l` vertices. -/
 theorem card_image_fst_snd_of_mem_orderedProd (hK : ∀ s ∈ K, s.card ≤ k + 1)

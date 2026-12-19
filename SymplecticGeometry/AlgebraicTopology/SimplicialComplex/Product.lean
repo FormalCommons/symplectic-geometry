@@ -47,6 +47,9 @@ simplicial maps.
 * `AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`: the symmetry keeps the order of the
   vertices of each face (it is not monotone on all vertices).
 
+The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
+`PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
+
 ## References
 
 * [C. P. Rourke, B. J. Sanderson,
