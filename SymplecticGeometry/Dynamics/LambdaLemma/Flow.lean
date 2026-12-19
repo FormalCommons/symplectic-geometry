@@ -22,8 +22,10 @@ of every point used kept in the box, and the same for the reversed flow.
 ## Main results
 
 * `SymplecticGeometry.forall_mem_box_of_mem_box`: an orbit segment of length at most one whose
-  two ends lie in the box lies in the box, when the time-`s` maps, `0 < s ≤ 1`, do not expand the
-  stable coordinate on the box and strictly expand its nonzero unstable coordinates.
+  two ends lie in the box lies in the box, when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a
+  semiflow on the box, and the time-`s` maps, `0 < s ≤ 1`, send points of the box into the slab
+  `‖x‖ ≤ r`, keep the stable axis `y = 0` and strictly increase the norm of a nonzero unstable
+  coordinate.
 * `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`: the λ-lemma in continuous time,
   uniform in the disc. For every `τ > 0` there is `T` such that, for every entrance disc that is
   the graph of an `S`-Lipschitz map `g₀` over the ball of radius `ρ₀` with values in the ball of
@@ -193,37 +195,6 @@ theorem forall_mem_box_of_iterate_mem_box
     rw [hun, hit n le_rfl]
     exact h n le_rfl
 
-/-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
-is `k`-Lipschitz in the stable coordinate, up to an error in the unstable one, multiplies the norm
-of the stable coordinate of a point of the box by at most `k`. -/
-theorem norm_fst_apply_le {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {k ε : ℝ≥0}
-    (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
-    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
-    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    ‖(F x).1‖ ≤ k * ‖x.1‖ := by
-  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
-  simpa [hF₁₀ x.2 hx.2] using hF₁ x hx (0, x.2) ⟨mem_closedBall_self hr, hx.2⟩
-
-/-- A map of `Eₛ × Eᵤ` that keeps the stable axis `y = 0` of the box and expands the unstable
-coordinate like `B`, under the hypotheses of `TauCeti.mul_norm_sub_le_and_exists_snd_eq`,
-multiplies the norm of the unstable coordinate of a point of the box by at least `m`. -/
-theorem mul_norm_snd_le_norm_snd_apply [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ] {F : Eₛ × Eᵤ → Eₛ × Eᵤ}
-    {B : Eᵤ ≃L[ℝ] Eᵤ} {ε : ℝ≥0}
-    (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
-    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(F p).2 - (F q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
-    {m S : ℝ≥0} (hm : 0 < m) (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
-    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    m * ‖x.2‖ ≤ ‖(F x).2‖ := by
-  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
-  have := (mul_norm_sub_le_and_exists_snd_eq (g := fun _ ↦ x.1) hF₂₀ hF₂ hm hmS hr le_rfl
-    ((LipschitzWith.const x.1).lipschitzOnWith.weaken (by simp)) (fun _ _ ↦ hx.1)).1
-    x.2 hx.2 0 (mem_closedBall_self hr)
-  simpa [hF₂₀ x.1 hx.1] using this
-
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` (with `k < 1 < m` and a slope bound
@@ -279,7 +250,7 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
   have hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ‖(Φ v x).1‖ ≤ r := fun v hv x hx ↦ by
     obtain ⟨k', _, _, _, hk', _, _, _, hF₁s, _⟩ := hΦs v hv
-    exact (norm_fst_apply_le (hF₁₀ v hv) hF₁s hx).trans
+    exact (norm_fst_apply_le_mul_norm_fst (hF₁₀ v hv) hF₁s hx).trans
       ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk')).trans
         (mem_closedBall_zero_iff.1 hx.1))
   have hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
@@ -290,7 +261,8 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
       x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖ := fun v hv x hx h0 ↦ by
     obtain ⟨_, m', _, _, _, hm', hmS', _, _, hF₂s⟩ := hΦs v hv
     exact (lt_mul_of_one_lt_left (norm_pos_iff.2 h0) (by exact_mod_cast hm')).trans_le
-      (mul_norm_snd_le_norm_snd_apply (hF₂₀ v hv) hF₂s (zero_lt_one.trans hm') hmS' hx)
+      (mul_norm_snd_le_norm_snd_apply (hF₂₀ v hv) hF₂s (zero_lt_one.trans hm')
+        (hmS'.trans' (by gcongr; exact le_mul_of_one_le_right zero_le le_self_add)) hx)
   have h1 : (1 : ℝ) ∈ Ioc 0 1 := ⟨zero_lt_one, le_rfl⟩
   obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith (hF₁₀ 1 h1) (hF₂₀ 1 h1) hF₁ hF₁' hF₂
     hk hm hmS hS hρ₀ hρ₀r hτ

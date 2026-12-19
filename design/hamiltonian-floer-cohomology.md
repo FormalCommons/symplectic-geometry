@@ -458,9 +458,9 @@ trajectory to a point whose depth is its number of breaks.
   uses only that `f` is a Lyapunov function). About 400 lines.
 - `Passage.lean`: gluing through one box. It uses the λ-lemma in
   continuous time, for the flow and for the reversed flow, uniformly over
-  the discs with a common Lipschitz bound, which is proved from Tau Ceti's
-  graph transform, since Tau Ceti states it for one disc, under
-  `Dynamics/LambdaLemma/` (`Flow.lean`). With it, for
+  the discs with a common Lipschitz bound, of
+  `Dynamics/LambdaLemma/Flow.lean`, proved from Tau Ceti's graph
+  transform since Tau Ceti states it for one disc. With it, for
   entrance discs that are Lipschitz graphs over $E_u$ and exit discs that
   are Lipschitz graphs over $E_s$, and each long transit time `t`, there is
   exactly one orbit segment of time `t` between them, depending
