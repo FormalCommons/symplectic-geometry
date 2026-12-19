@@ -48,6 +48,18 @@ other coordinates give the ratios of the levels between them, which any values i
 (`Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`). This gives the bijection
 `Floer.brokenSimplexFlowLineEquivCube n`.
 
+The closure of the range of a non-constant flow line adds its two end vertices to it
+(`Floer.SimplexFlowLine.closure_range`) and is compact, since it lies in the simplex; it does not
+change under translation, so it is defined on classes (`Floer.SimplexFlowLineClass.closedRange`).
+The image of a broken flow line, `Floer.BrokenSimplexFlowLine.toNonemptyCompacts`, is the union
+of these sets over its levels, with the vertices `n` and `0` added so that it is nonempty also
+for `n = 0`. A point of it that is not a vertex lies on the line of a single class, as two flow
+lines through one point differ by a translation, and the levels of a chain start at strictly
+decreasing vertices; so a broken flow line is determined by its image
+(`Floer.BrokenSimplexFlowLine.toNonemptyCompacts_injective`). Broken flow lines carry the
+topology induced from the Hausdorff topology of `TopologicalSpace.NonemptyCompacts`, which is
+therefore Hausdorff.
+
 ## Main definitions
 
 * `Floer.SimplexFlowLine.nonconst n`, the non-constant flow lines on the simplex;
@@ -55,7 +67,10 @@ other coordinates give the ratios of the levels between them, which any values i
   of invariant maps `Floer.SimplexFlowLineClass.lift`, and `Floer.SimplexFlowLineClass.startVertex`,
   `Floer.SimplexFlowLineClass.endVertex` and `Floer.SimplexFlowLineClass.ratio`;
 * `Floer.BrokenSimplexFlowLine n`, the chains of classes that run from the top vertex `n` down
-  to `0`.
+  to `0`;
+* `Floer.SimplexFlowLineClass.closedRange`, the closure of the range of the lines of a class, and
+  `Floer.BrokenSimplexFlowLine.toNonemptyCompacts`, the image of a broken flow line, which gives
+  `Floer.BrokenSimplexFlowLine n` its topology.
 
 ## Main results
 
@@ -65,6 +80,8 @@ other coordinates give the ratios of the levels between them, which any values i
 * `Floer.BrokenSimplexFlowLine.mem_levels_iff` and
   `Floer.mem_levels_brokenSimplexFlowLineEquivCube_symm_iff`: the levels of a broken flow line,
   and of the one with given coordinates in the cube, read off its coordinates.
+* `Floer.BrokenSimplexFlowLine.toNonemptyCompacts_injective`: a broken flow line is determined by
+  its image, so that `Floer.BrokenSimplexFlowLine n` is a Hausdorff space.
 
 ## References
 
@@ -686,37 +703,25 @@ theorem eq_mk_of_apply_mem_closedRange {c : SimplexFlowLineClass n} {ℓ : Simpl
     rw [SimplexFlowLine.vadd_apply_zero, SimplexFlowLine.vadd_apply_zero,
       SimplexFlowLine.vadd_apply, add_sub_cancel, ht]
 
-/-- Two chains from the same vertex with the same levels, as sets, are equal. -/
-theorem IsChainFrom.eq_of_forall_mem_iff {a : Fin (n + 1)} {l₁ l₂ : List (SimplexFlowLineClass n)}
-    (h₁ : IsChainFrom a l₁) (h₂ : IsChainFrom a l₂) (h : ∀ c, c ∈ l₁ ↔ c ∈ l₂) : l₁ = l₂ := by
-  induction l₁ generalizing a l₂ with
-  | nil =>
-    cases l₂ with
-    | nil => rfl
-    | cons d l₂ => exact absurd ((h d).2 List.mem_cons_self) List.not_mem_nil
-  | cons c l₁ ih =>
-    cases l₂ with
-    | nil => exact absurd ((h c).1 List.mem_cons_self) List.not_mem_nil
-    | cons d l₂ =>
-      obtain ⟨hc, hl₁⟩ := isChainFrom_cons.1 h₁
-      obtain ⟨hd, hl₂⟩ := isChainFrom_cons.1 h₂
-      -- a level of the rest of a chain starts below the end of its first level
-      have hne {e : SimplexFlowLineClass n} {l : List (SimplexFlowLineClass n)}
-          (he : IsChainFrom e.endVertex l) : e ∉ l := fun hm ↦
-        (he.startVertex_le hm).not_gt e.endVertex_lt_startVertex
-      have hcd : c = d := by
-        rcases List.mem_cons.1 ((h c).1 List.mem_cons_self) with hcd | hcd
-        · exact hcd
-        · exact absurd ((hl₂.startVertex_le hcd).trans_lt d.endVertex_lt_startVertex)
-            (by rw [hc, hd]; exact lt_irrefl _)
-      subst hcd
-      refine congrArg _ (ih hl₁ hl₂ fun e ↦ ⟨fun he ↦ ?_, fun he ↦ ?_⟩)
-      · rcases List.mem_cons.1 ((h e).1 (List.mem_cons_of_mem _ he)) with rfl | he'
-        · exact (hne hl₁ he).elim
-        · exact he'
-      · rcases List.mem_cons.1 ((h e).2 (List.mem_cons_of_mem _ he)) with rfl | he'
-        · exact (hne hl₂ he).elim
-        · exact he'
+/-- The levels of a chain start at strictly decreasing vertices. -/
+theorem IsChainFrom.pairwise {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
+    (h : IsChainFrom a l) : l.Pairwise fun c d ↦ d.startVertex < c.startVertex := by
+  induction l generalizing a with
+  | nil => exact List.Pairwise.nil
+  | cons c l ih =>
+    obtain ⟨-, hl⟩ := isChainFrom_cons.1 h
+    exact List.pairwise_cons.2
+      ⟨fun d hd ↦ (hl.startVertex_le hd).trans_lt c.endVertex_lt_startVertex, ih hl⟩
+
+/-- Two chains with the same levels, as sets, are equal. -/
+theorem IsChainFrom.eq_of_forall_mem_iff {a b : Fin (n + 1)}
+    {l₁ l₂ : List (SimplexFlowLineClass n)} (h₁ : IsChainFrom a l₁) (h₂ : IsChainFrom b l₂)
+    (h : ∀ c, c ∈ l₁ ↔ c ∈ l₂) : l₁ = l₂ := by
+  let r : SimplexFlowLineClass n → SimplexFlowLineClass n → Prop :=
+    fun c d ↦ d.startVertex < c.startVertex
+  have : Std.Antisymm r := ⟨fun _ _ h h' ↦ (lt_asymm h h').elim⟩
+  have : Std.Irrefl r := ⟨fun _ ↦ lt_irrefl _⟩
+  exact h₁.pairwise.eq_of_mem_iff h₂.pairwise h
 
 end SimplexFlowLineClass
 
@@ -781,11 +786,17 @@ theorem toNonemptyCompacts_inj {γ₁ γ₂ : BrokenSimplexFlowLine n} :
   toNonemptyCompacts_injective.eq_iff
 
 /-- The **topology of broken flow lines** on the simplex: the topology induced by their images in
-`NonemptyCompacts (Fin n → ℝ)`, whose topology is that of the Hausdorff distance. It is the
-topology of convergence of chains: a sequence of broken flow lines converges when, up to
-translation of time, each level of the limit is a limit of pieces of the lines of the sequence,
-and every point of their lines comes close to the limit; a level of the sequence may break into
-several levels of the limit, through the vertices at which these meet. -/
+`NonemptyCompacts (Fin n → ℝ)`, whose topology is that of the Hausdorff distance
+(`IsCompact.nhds_hausdorff_eq_nhds_vietoris`).
+
+This is the topology of convergence of chains. The images of a sequence converge to the image of
+`γ` when every point of the image of `γ` is a limit of points of the images of the sequence, and
+every limit of such points lies in the image of `γ`. Near a point of a level of `γ` that is not a
+vertex, the flow lines through nearby points stay close to the line of that level on any bounded
+interval of time, as the flow depends continuously on its initial point; so, after translating
+time, each level of `γ` is a limit of pieces of the lines of the sequence, and these pieces
+cover the sequence's images up to small neighbourhoods of the vertices at which the levels of `γ`
+meet. Translation of time is not seen at all, since only images enter. -/
 noncomputable instance : TopologicalSpace (BrokenSimplexFlowLine n) :=
   .induced toNonemptyCompacts inferInstance
 
