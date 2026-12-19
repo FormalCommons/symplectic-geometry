@@ -47,7 +47,8 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   `SymplecticGeometry.exists_image_ofLex_subset_product_of_mem_support_staircaseProd`: the support
   of `f ⊠ g` consists of chains of `α × β` for the coordinatewise order, each lying in a grid
   `s ×ˢ t` of sets `s` and `t` in the supports of `f` and `g` and having `#s + #t - 1` elements.
-  Term by term, this is `isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum`:
+  Term by term, this is
+  `isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset`:
   every set in the support of a signed staircase sum is a staircase flag
   (`TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`), and
   `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
@@ -87,6 +88,16 @@ lemma staircaseProdFinset_def (s : Finset α) (t : Finset β) :
       Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
         (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
           (Equiv.finsetCongr linearExtensionEquiv t)) := (rfl)
+
+/-- The value of `staircaseProdFinset s t` on a set `ρ` of `α ×ₗ β`: the coefficient, in the
+signed staircase sum of `s` and `t` read in the linear extensions, of the set that
+`toLex ∘ ofLinearExtension` carries to `ρ`. -/
+lemma staircaseProdFinset_apply (s : Finset α) (t : Finset β) (ρ : Finset (α ×ₗ β)) :
+    staircaseProdFinset s t ρ =
+      staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
+        (Equiv.finsetCongr linearExtensionEquiv t)
+        ((Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)).symm ρ) := by
+  rw [staircaseProdFinset_def, Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply]
 
 /-- The signed staircase product of the empty set with a finite set vanishes. -/
 @[simp]
@@ -272,18 +283,17 @@ theorem flagFaceSum_staircaseProd {k : ℕ} {f : Finset α →₀ ℤ}
 finite sets `s` of `α` and `t` of `β`, is a chain of `α × β` for the coordinatewise order, read
 through `ofLex`, lies in the grid `s ×ˢ t`, and has `#s + #t - 1` elements: it is the transport of a
 staircase flag (`exists_eq_staircaseFlag_of_mem_support_staircaseSum`). -/
-theorem isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum {s : Finset α}
+theorem isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset {s : Finset α}
     {t : Finset β} {ρ : Finset (α ×ₗ β)}
     (hρ : ρ ∈ (staircaseProdFinset s t).support) :
     IsChain (· ≤ ·) ((ρ.image ofLex : Finset (α × β)) : Set (α × β)) ∧
       ρ.image ofLex ⊆ s ×ˢ t ∧ #ρ + 1 = #s + #t := by
-  rw [staircaseProdFinset_def] at hρ
+  rw [Finsupp.mem_support_iff, staircaseProdFinset_apply] at hρ
   set e := Equiv.finsetCongr (linearExtensionEquiv.symm.trans (toLex : α × β ≃ α ×ₗ β))
   set σ := Equiv.finsetCongr linearExtensionEquiv s
   set τ := Equiv.finsetCongr linearExtensionEquiv t
   obtain ⟨ρ, rfl⟩ := e.surjective ρ
-  rw [Finsupp.mem_support_iff, Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply,
-    Equiv.symm_apply_apply, ← Finsupp.mem_support_iff] at hρ
+  rw [Equiv.symm_apply_apply, ← Finsupp.mem_support_iff] at hρ
   have hσs : σ.image ofLinearExtension = s := by
     simp only [σ, Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv]
   have hτt : τ.image ofLinearExtension = t := by
@@ -313,7 +323,7 @@ theorem isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum {s :
 
 /-- Each set in the support of the signed staircase product `f ⊠ g` lies in the support of
 `staircaseProdFinset s t` for some `s` in the support of `f` and `t` in the support of `g`. -/
-theorem exists_mem_support_staircaseSum_of_mem_support_staircaseProd {f : Finset α →₀ ℤ}
+theorem exists_mem_support_staircaseProdFinset_of_mem_support_staircaseProd {f : Finset α →₀ ℤ}
     {g : Finset β →₀ ℤ} {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) :
     ∃ s ∈ f.support, ∃ t ∈ g.support, ρ ∈ (staircaseProdFinset s t).support := by
   classical
@@ -327,8 +337,8 @@ theorem exists_mem_support_staircaseSum_of_mem_support_staircaseProd {f : Finset
 theorem isChain_image_ofLex_of_mem_support_staircaseProd {f : Finset α →₀ ℤ}
     {g : Finset β →₀ ℤ} {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) :
     IsChain (· ≤ ·) ((ρ.image ofLex : Finset (α × β)) : Set (α × β)) := by
-  obtain ⟨s, -, t, -, hρ⟩ := exists_mem_support_staircaseSum_of_mem_support_staircaseProd hρ
-  exact (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ).1
+  obtain ⟨s, -, t, -, hρ⟩ := exists_mem_support_staircaseProdFinset_of_mem_support_staircaseProd hρ
+  exact (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset hρ).1
 
 /-- Each set `ρ` in the support of the signed staircase product of `f : Finset α →₀ ℤ` and
 `g : Finset β →₀ ℤ` lies, read through `ofLex`, in the grid `s ×ˢ t` of some `s` in the support
@@ -336,8 +346,10 @@ of `f` and `t` in the support of `g`, and has `#s + #t - 1` elements. -/
 theorem exists_image_ofLex_subset_product_of_mem_support_staircaseProd {f : Finset α →₀ ℤ}
     {g : Finset β →₀ ℤ} {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) :
     ∃ s ∈ f.support, ∃ t ∈ g.support, ρ.image ofLex ⊆ s ×ˢ t ∧ #ρ + 1 = #s + #t := by
-  obtain ⟨s, hs, t, ht, hρ⟩ := exists_mem_support_staircaseSum_of_mem_support_staircaseProd hρ
-  exact ⟨s, hs, t, ht, (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ).2⟩
+  obtain ⟨s, hs, t, ht, hρ⟩ :=
+    exists_mem_support_staircaseProdFinset_of_mem_support_staircaseProd hρ
+  exact ⟨s, hs, t, ht,
+    (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset hρ).2⟩
 
 end SymplecticGeometry
 
