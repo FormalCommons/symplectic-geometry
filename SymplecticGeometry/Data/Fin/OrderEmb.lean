@@ -49,11 +49,7 @@ lemma omitOrderEmb_apply (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
 @[simp]
 lemma range_omitOrderEmb (n k : ℕ) (h : k < n) :
     Set.range (omitOrderEmb n k h) = {⟨k, by omega⟩}ᶜ := by
-  ext j
-  simp only [Set.mem_range, Set.mem_compl_singleton_iff, omitOrderEmb_apply]
-  refine ⟨fun ⟨i, hi⟩ => hi ▸ Fin.succAbove_ne _ _, fun hj => ?_⟩
-  obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hj
-  exact ⟨i.cast (by omega), by simp⟩
+  simp [omitOrderEmb]
 
 lemma val_omitOrderEmb (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
     (omitOrderEmb n k h i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
