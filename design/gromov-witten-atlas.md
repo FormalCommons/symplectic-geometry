@@ -217,7 +217,7 @@ the chart of $M$ at $u_0(z)$, so it changes with that chart; only its sum
 with the derivative of $\bar\partial_J$ is intrinsic, and only at a zero.
 So `Perturbation` stays as it is (no refactor), and the Sobolev statements
 take, at the point $(u_0,e_0)$, the data
-`LinearizationSplitting d η u₀ e₀ hu₀` (`hu₀`: $u_0$ smooth on each
+`LinearizationSplitting G d η u₀ e₀ hu₀` (`hu₀`: $u_0$ smooth on each
 component), which write the linearization on realized pairs as
 $$(\xi,\dot e)\mapsto D_i\,\xi|_{C_i}+K\bigl((\xi(x_j))_j,\dot e\bigr)
 \quad\text{on }C_i,$$
@@ -236,9 +236,11 @@ $u^{-1}(D_\alpha)$, on the values of $\xi$ at finitely many points.
   hypotheses of Tau Ceti's realizations. Tau Ceti's
   `TauCeti.linearizedCauchyRiemannOperator (f i) J` is one only where `f i`
   is pseudoholomorphic, which a zero of the thickened equation need not be.
-- **The finite-rank part.** Points `x : κ → Σ i, C i` with `[Fintype κ]`,
-  and a linear map `K` from `(∀ j, TangentSpace I (u₀ (x j))) × E` to
-  `∀ i, TauCeti.smoothZeroOneSections G (V i)`. The parameter space is
+- **The finite-rank part.** A finite set `point : Finset (Σ i, C i)`, and
+  for each `i` a linear map `K i` from
+  `(∀ x : point, TangentSpace I (u₀ x)) × E` to the smooth `V i`-valued
+  one-forms on `C i` whose values are `(0,1)`-forms (`isZeroOneForm`), so
+  into `TauCeti.smoothZeroOneSections G (V i)`. The parameter space is
   finite-dimensional in every Sobolev statement (`[FiniteDimensional ℝ E]`),
   as the spaces $E_\alpha$ of the thickening data are.
 - **Spaces.** The components are finitely many (`[Fintype ι]`), compact and
@@ -261,12 +263,12 @@ $u^{-1}(D_\alpha)$, on the values of $\xi$ at finitely many points.
 - **Where splittings come from.** At a zero of $\bar\partial_J$ with
   $e_0=0$, the derivative of $\eta$ in $u$ vanishes, since $\eta$ is
   linear in $e$: `LinearizationSplitting.ofDelbarEqZero` takes `D i` to be
-  Tau Ceti's `linearizedCauchyRiemannOperator (f i) J`, `κ` empty and
-  `K (_, ė) = η u₀ ė`, from the comparison of the linearization of
+  Tau Ceti's `linearizedCauchyRiemannOperator (f i) J`, `point` empty and
+  `K i (_, ė) = η u₀ ė` on `C i`, from the comparison of the linearization of
   $\bar\partial_J$ with Tau Ceti's operator (#19138). This is the case of
   Pardon's Lemma 9.2.9. At a point of `thickened I`,
   `ThickenedMap.linearizationSplitting` builds one for the perturbation of
-  its data, with `κ` the extra marks: `D i` is the linearization minus `K`,
+  its data, with `point` the extra marks: `D i` is the linearization minus `K`,
   which is smooth because at a zero it can be read in one chart of $M$
   near each point, as in McDuff–Salamon [McDuffSalamon2012], Proposition
   3.1.1.
@@ -413,23 +415,23 @@ above) and its Fredholm property. Imports `VerticalLinearization.lean`,
 the comparison of #19138 and Tau Ceti's
 `Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/`.
 
-- `LinearizationSplitting d η u₀ e₀ hu₀`: a structure with fields `D`,
-  `isRealCauchyRiemannOperator`, `contMDiffCovariantDerivativeOn`, `κ`,
-  `point`, `K` and `linearization_eq`: along every smooth family through
-  `(u₀, e₀)` that respects the nodes, `linearization η u e ⟨i, y⟩` is
-  `fiberEquiv` of `D i` applied to the variation on `C i`, at `y`, plus
-  `K` of the values of the variation at the points and of `deriv e 0`,
-  at `⟨i, y⟩`.
+- `LinearizationSplitting G d η u₀ e₀ hu₀`: a structure with fields `D`,
+  `isRealCauchyRiemannOperator`, `contMDiffCovariantDerivativeOn`,
+  `point`, `K`, `isZeroOneForm` and `linearization_eq`: along every smooth
+  family through `(u₀, e₀)` that respects the nodes,
+  `linearization η u e ⟨i, y⟩` is `fiberEquiv` of `D i` applied to the
+  variation on `C i`, at `y`, plus `K i` of the values of the variation at
+  the points and of `deriv e 0`, at `y`.
 - `LinearizationSplitting.ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
   (hη : ∀ e, η.toFun u₀ · e smooth on each component) :
-  LinearizationSplitting d η u₀ 0 hu₀`.
+  LinearizationSplitting G d η u₀ 0 hu₀`.
 - `LinearizationSplitting.sobolevDomain S A p k hkp`, for
   `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
   `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose
   sections agree at the nodes; `isClosed_sobolevDomain`.
 - `LinearizationSplitting.sobolevL S A p k hkp :
   S.sobolevDomain A p k hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k`,
-  `(w, ė) ↦ fun i ↦ sobolevSuccL (D i) (w i) + K (evaluations of w, ė) i`,
+  `(w, ė) ↦ fun i ↦ sobolevSuccL (D i) (w i) + K i (evaluations of w, ė)`,
   with `K`'s smooth forms read as Sobolev forms
   (`TauCeti.SobolevSection.ofContMDiffSection`); `sobolevL_apply`, and
   agreement with the linearization on realized pairs
@@ -460,7 +462,7 @@ These are the analytic inputs of Pardon's Lemma 9.2.9.
 
 Imports `Sobolev/Basic.lean`.
 
-- `isRegular_iff_surjective_sobolev (S : LinearizationSplitting d η u₀ e₀ hu₀)
+- `isRegular_iff_surjective_sobolev (S : LinearizationSplitting G d η u₀ e₀ hu₀)
   (A) (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
   (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
   (hn : ∀ f, u₀ (fstPoint d f) = u₀ (sndPoint d f)) :
@@ -520,7 +522,7 @@ Imports `Sobolev/Basic.lean` and `Thickening.lean`.
 
 - `ThickenedMap.linearizationSplitting`: at a point of `thickened I`, a
   `LinearizationSplitting` of the perturbation that `regLocus I` uses,
-  with `κ` the extra marks (*Sobolev realization*). With
+  with `point` the extra marks (*Sobolev realization*). With
   `isRegular_iff_surjective_sobolev` it reads `regLocus I` as the plan's
   $W^{k,p}$ condition.
 
