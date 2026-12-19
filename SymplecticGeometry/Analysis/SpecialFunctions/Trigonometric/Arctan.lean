@@ -18,7 +18,9 @@ explicit solutions of `ẏ = -π sin (π y)`:
 * `Real.two_div_pi_mul_arctan_mem_Ico`: for `0 ≤ u`, `(2 / π) arctan u ∈ [0, 1)`;
 * `Real.tan_pi_mul_two_div_pi_mul_arctan_div_two`: `tan (π ((2 / π) arctan u) / 2) = u`;
 * `Real.pi_mul_div_two_mem_Ioo_of_mem_Ioo`: for `y ∈ (-1, 1)`, `π y / 2` lies in
-  `(-(π / 2), π / 2)`, where `arctan` inverts `tan`.
+  `(-(π / 2), π / 2)`, where `arctan` inverts `tan`;
+* `Real.two_div_pi_mul_arctan_tan_pi_mul_div_two`: for `y ∈ (-1, 1)`,
+  `(2 / π) arctan (tan (π y / 2)) = y`.
 -/
 
 public section
@@ -54,6 +56,14 @@ theorem pi_mul_div_two_mem_Ioo_of_mem_Ioo {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1
     π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
   have := pi_pos
   constructor <;> nlinarith [hy.1, hy.2]
+
+/-- For `y ∈ (-1, 1)`, the map `u ↦ (2 / π) arctan u` takes `tan (π y / 2)` back to `y`. -/
+theorem two_div_pi_mul_arctan_tan_pi_mul_div_two {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
+    2 / π * arctan (tan (π * y / 2)) = y := by
+  have hy' := pi_mul_div_two_mem_Ioo_of_mem_Ioo hy
+  have := pi_pos
+  rw [arctan_tan hy'.1 hy'.2]
+  field_simp
 
 end Real
 

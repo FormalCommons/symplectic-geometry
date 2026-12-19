@@ -43,6 +43,8 @@ two Duhamel integrals.
   `X₀ + ∑ i, s i • Y i` of `C^n` fields is `C^n` in the parameter, the time and the point.
 * `TauCeti.mdifferentiable_flowOf_add_sum_smul`: for fixed time and point, that flow is
   differentiable in the parameter.
+* `TauCeti.exists_pos_forall_flowOf_add_sum_smul_mem`: for small parameters, that flow keeps the
+  time-`T` images of a compact set in an open set that contains its unperturbed images.
 * `TauCeti.mfderiv_flowOf_add_sum_smul_eq_mfderiv_zero`: the derivative of that flow in the
   parameter at `s` is the derivative at `0` for the perturbations of `X₀ + ∑ i, s i • Y i`.
 * `TauCeti.mfderiv_flowOf_add_sum_smul_comp_eq`: the parameter derivative for a family whose
@@ -162,6 +164,27 @@ theorem mdifferentiable_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
   ((contMDiff_flowOf_add_sum_smul hn hX₀ hY).comp
     (contMDiff_id.prodMk (contMDiff_const.prodMk contMDiff_const))).mdifferentiable
       (ENat.one_le_iff_ne_zero_withTop.1 (mod_cast hn))
+
+/-- **Small parameters keep the time-`T` images of a compact set in an open set.** On a compact
+Hausdorff boundaryless `C^n` manifold, with `1 ≤ n`, let `X₀` and every `Y i` be `C^n` vector
+fields, `C` a compact set, `U` an open set and `T` a time such that `flowOf X₀ T x ∈ U` for every
+`x ∈ C`. Then there is `δ > 0` such that `flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U` for every `s` with
+`‖s‖ < δ` and every `x ∈ C`. -/
+theorem exists_pos_forall_flowOf_add_sum_smul_mem (hn : 1 ≤ n) [IsManifold I n M]
+    (hX₀ : ContMDiff I I.tangent n (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
+    (hY : ∀ i, ContMDiff I I.tangent n (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M)))
+    {C U : Set M} (hC : IsCompact C) (hU : IsOpen U) {T : ℝ}
+    (hCU : ∀ x ∈ C, flowOf X₀ T x ∈ U) :
+    ∃ δ > 0, ∀ s : ι → ℝ, ‖s‖ < δ → ∀ x ∈ C, flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U := by
+  have hcont : Continuous fun z : (ι → ℝ) × M ↦ flowOf (X₀ + ∑ i, z.1 i • Y i) T z.2 :=
+    (contMDiff_flowOf_add_sum_smul hn hX₀ hY).continuous.comp
+      (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
+  have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
+  have hev := hC.eventually_forall_of_forall_eventually (x₀ := (0 : ι → ℝ))
+    (P := fun s x ↦ flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U) fun x hx ↦
+    hcont.continuousAt.preimage_mem_nhds (hU.mem_nhds (by simp only [h0]; exact hCU x hx))
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
+  exact ⟨δ, hδ, fun s hs ↦ hball (by rwa [dist_zero_right])⟩
 
 /-- **The parameter derivative of a family written through another.** On a compact Hausdorff
 boundaryless `C¹` manifold modelled on a complete space, let `X₀` and every `Y i` be `C¹` vector
