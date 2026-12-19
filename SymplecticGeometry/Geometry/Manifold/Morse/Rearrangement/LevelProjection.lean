@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Topology.ContinuousOn
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
@@ -143,13 +144,10 @@ theorem contMDiffOn_levelPoint {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiff 𝓘(
     (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) :
     ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n (hX.levelPoint a) {x | ∃ t, f (hX.flow t x) = a} := by
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have hΦ : flowOf X = ⇑hX.flow := by
-    funext t y
-    rw [flowOf_apply, hX.flow_apply]
   rw [show hX.levelPoint a = fun y ↦ hX.flow (Flow.levelCrossingTime hX.flow f a y) y from
     funext (hX.levelPoint_def a)]
   exact contMDiffOn_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hΦ (hX.isOpen_setOf_exists_apply_flow_eq ha)
+    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.isOpen_setOf_exists_apply_flow_eq ha)
     (fun y _ ↦ hX.subsingleton_setOf_apply_flow_eq ha y) (fun _ hy ↦ hy) (fun _ _ ↦ hf _)
     fun _ hy ↦ (hX.mvfderiv_apply_lt_zero _
       (ha.mfderiv_ne_zero (Flow.apply_flow_levelCrossingTime hy))).ne
