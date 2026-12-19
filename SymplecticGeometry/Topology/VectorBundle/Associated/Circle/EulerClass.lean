@@ -69,9 +69,8 @@ theorem complexEulerClass_eq_zsmul (k : ℤ) :
     PrincipalBundle.complexEulerClass_associatedBundle_characterLine,
     PrincipalBundle.characterFirstChernClass_zpow, zpow_one]
 
-/-- **The Euler class of the bundle of pairs.** The Euler class of the
-rank-two complex bundle `PowerBundle P k ×ᵇ PowerBundle P k` is `k ^ 2` times the cup square of
-the Euler class of `PowerBundle P 1`. -/
+/-- The Euler class of the fibrewise product `PowerBundle P k ×ᵇ PowerBundle P k`, a complex
+bundle of rank two, is `k ^ 2` times the cup square of the Euler class of `PowerBundle P 1`. -/
 theorem complexEulerClass_prod_self (k : ℤ) :
     complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
         (PowerBundle P k ×ᵇ PowerBundle P k)
