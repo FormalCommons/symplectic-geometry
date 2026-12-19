@@ -8,6 +8,8 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Preorder.Chain
+import SymplecticGeometry.Data.Finset.Card
+import TauCeti.Order.Chain
 
 /-!
 # Long chains in a product of two finite linear orders
@@ -130,33 +132,16 @@ theorem IsChain.exists_superset_subset_product_card_eq {s : Finset α} {t : Fins
       · exact hq1 (le_antisymm (s.le_max' _ hq'.1) (hpa ▸ h.1))
       · exact hp2 (le_antisymm (t.le_max' _ hp'.2) (hqb ▸ h.2))
 
-/-- The number of elements of `u` below `x` is monotone in `x`. -/
-private theorem card_filter_lt_le_card_filter_lt {γ : Type*} [LinearOrder γ] (u : Finset γ)
-    {x x' : γ} (h : x ≤ x') : #{z ∈ u | z < x} ≤ #{z ∈ u | z < x'} :=
-  card_le_card <| monotone_filter_right u fun _ _ hz => hz.trans_le h
-
-/-- The number of elements of `u` below `x` grows strictly from one element `x` of `u` to a
-larger `x'`. -/
-private theorem card_filter_lt_lt_card_filter_lt {γ : Type*} [LinearOrder γ] {u : Finset γ}
-    {x x' : γ} (hx : x ∈ u) (h : x < x') : #{z ∈ u | z < x} < #{z ∈ u | z < x'} :=
-  card_lt_card <| (ssubset_iff_of_subset (monotone_filter_right u fun _ _ hz => hz.trans h)).mpr
-    ⟨x, by simp [hx, h], by simp⟩
-
-/-- An element `x` of `u` has fewer than `#u` elements of `u` below it. -/
-private theorem card_filter_lt_lt_card {γ : Type*} [LinearOrder γ] {u : Finset γ} {x : γ}
-    (hx : x ∈ u) : #{z ∈ u | z < x} < #u :=
-  card_lt_card <| (ssubset_iff_of_subset (filter_subset _ _)).mpr ⟨x, hx, by simp⟩
-
 /-- A chain of `s ×ˢ t`, for the coordinatewise order, has at most `#s + #t - 1` elements, when `s`
-is nonempty. Along the chain the sum of the ranks of the two coordinates in `s` and `t` strictly
-increases, and it takes values between `0` and `#s + #t - 2`. -/
+is nonempty. -/
 theorem IsChain.card_add_one_le_card_add_card {s : Finset α} {t : Finset β}
     {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
     (hs : s.Nonempty) : σ.card + 1 ≤ s.card + t.card := by
   classical
   -- The rank of `p`: the number of elements of `s` below `p.1` plus those of `t` below `p.2`.
+  -- It strictly increases along the chain and takes values between `0` and `#s + #t - 2`.
   let f : α × β → ℕ := fun p => #{x ∈ s | x < p.1} + #{y ∈ t | y < p.2}
-  have hlt : ∀ p ∈ σ, ∀ q ∈ σ, p < q → f p < f q := by
+  have hlt : StrictMonoOn f σ := by
     intro p hp q _ hpq
     have hp' := mem_product.mp (hσst hp)
     rcases lt_or_eq_of_le hpq.le.1 with h1 | h1
@@ -168,27 +153,23 @@ theorem IsChain.card_add_one_le_card_add_card {s : Finset α} {t : Finset β}
   have hmaps : Set.MapsTo f σ (range (s.card + t.card - 1)) := by
     intro p hp
     have hp' := mem_product.mp (hσst (mem_coe.mp hp))
-    have := card_filter_lt_lt_card hp'.1
-    have := card_filter_lt_lt_card hp'.2
+    have := card_lt_card (filter_ssubset (p := (· < p.1)).2 ⟨_, hp'.1, lt_irrefl _⟩)
+    have := card_lt_card (filter_ssubset (p := (· < p.2)).2 ⟨_, hp'.2, lt_irrefl _⟩)
     simp only [f, coe_range, Set.mem_Iio]
     omega
-  have hinj : Set.InjOn f σ := by
-    intro p hp q hq hfpq
-    by_contra hpq
-    rcases hσ hp hq hpq with h | h
-    · exact (hlt p hp q hq (lt_of_le_of_ne h hpq)).ne hfpq
-    · exact (hlt q hq p hp (lt_of_le_of_ne h (Ne.symm hpq))).ne hfpq.symm
-  have := card_le_card_of_injOn f hmaps hinj
+  have := card_le_card_of_injOn f hmaps (hσ.injOn_of_strictMonoOn hlt)
   rw [card_range] at this
   have := hs.card_pos
   omega
 
 /-- A chain of `s ×ˢ t` with `#s + #t - 1` elements passes through every element of `s` in its
-first coordinate, when `s` and `t` are nonempty. -/
+first coordinate, when `t` is nonempty. -/
 theorem IsChain.image_fst_eq_of_card_add_one_eq {s : Finset α} {t : Finset β}
     {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
-    (hs : s.Nonempty) (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
+    (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
     σ.image Prod.fst = s := by
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simp_all
   have hfst : σ.image Prod.fst ⊆ s := fun x hx => by
     obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
     exact (mem_product.mp (hσst hp)).1
@@ -200,10 +181,10 @@ theorem IsChain.image_fst_eq_of_card_add_one_eq {s : Finset α} {t : Finset β}
   exact eq_of_subset_of_card_le hfst (by have := card_le_card hsnd; omega)
 
 /-- A chain of `s ×ˢ t` with `#s + #t - 1` elements passes through every element of `t` in its
-second coordinate, when `s` and `t` are nonempty. -/
+second coordinate, when `s` is nonempty. -/
 theorem IsChain.image_snd_eq_of_card_add_one_eq {s : Finset α} {t : Finset β}
     {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
-    (hs : s.Nonempty) (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
+    (hs : s.Nonempty) (hcard : σ.card + 1 = s.card + t.card) :
     σ.image Prod.snd = t := by
   classical
   -- Swap the coordinates and apply `IsChain.image_fst_eq_of_card_add_one_eq`.
@@ -215,20 +196,23 @@ theorem IsChain.image_snd_eq_of_card_add_one_eq {s : Finset α} {t : Finset β}
       obtain ⟨q, hq, rfl⟩ := mem_image.mp hp
       have := mem_product.mp (hσst hq)
       exact mem_product.mpr ⟨this.2, this.1⟩)
-    ht hs (by rw [card_image_of_injective _ Prod.swap_injective]; omega)
+    hs (by rw [card_image_of_injective _ Prod.swap_injective]; omega)
   rwa [image_image] at h
 
-/-- Let `σ` be a chain of `s ×ˢ t` with `#s + #t - 1` elements, and `a ∉ s`. A chain `ρ` of
+/-- Let `σ ⊆ s ×ˢ t` have `#s + #t - 1` elements, and `a ∉ s`. A chain `ρ` of
 `(insert a s) ×ˢ t` that contains `σ` and has one element more is `σ` with one point `(a, b)`
 added, for some `b ∈ t`. -/
 theorem IsChain.exists_mem_insert_eq_of_card_eq_add_one {s : Finset α} {t : Finset β}
     {σ ρ : Finset (α × β)} (hρ : IsChain (· ≤ ·) (ρ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t)
-    (ht : t.Nonempty) (hcard : σ.card + 1 = s.card + t.card) {a : α} (ha : a ∉ s) (hσρ : σ ⊆ ρ)
+    (hcard : σ.card + 1 = s.card + t.card) {a : α} (ha : a ∉ s) (hσρ : σ ⊆ ρ)
     (hρst : ρ ⊆ insert a s ×ˢ t) (hρc : ρ.card = σ.card + 1) :
     ∃ b ∈ t, insert (a, b) σ = ρ := by
   classical
+  rcases t.eq_empty_or_nonempty with rfl | ht
+  · simp only [product_empty, subset_empty] at hρst
+    simp [hρst] at hρc
   obtain ⟨p, -, rfl⟩ := exists_eq_insert_iff.mpr ⟨hσρ, hρc.symm⟩
-  have himage := hρ.image_fst_eq_of_card_add_one_eq hρst (insert_nonempty _ _) ht
+  have himage := hρ.image_fst_eq_of_card_add_one_eq hρst ht
     (by rw [hρc, card_insert_of_notMem ha]; omega)
   obtain ⟨q, hq, hqa⟩ := mem_image.mp (himage ▸ mem_insert_self a s)
   rcases mem_insert.mp hq with rfl | hq
@@ -249,9 +233,9 @@ theorem IsChain.existsUnique_insert_superset_card_eq {s : Finset α} {t : Finset
     hσ.exists_superset_subset_product_card_eq hσst' (insert_nonempty _ _) ht
   have hτc' : τ.card = σ.card + 1 := by rw [card_insert_of_notMem ha] at hτc; omega
   refine ⟨τ, ⟨hστ, hτst, hτ, hτc'⟩, ?_⟩
-  obtain ⟨b, -, rfl⟩ := hτ.exists_mem_insert_eq_of_card_eq_add_one hσst ht hcard ha hστ hτst hτc'
+  obtain ⟨b, -, rfl⟩ := hτ.exists_mem_insert_eq_of_card_eq_add_one hσst hcard ha hστ hτst hτc'
   rintro ρ ⟨hσρ, hρst, hρ, hρc⟩
-  obtain ⟨b', hb', rfl⟩ := hρ.exists_mem_insert_eq_of_card_eq_add_one hσst ht hcard ha hσρ hρst hρc
+  obtain ⟨b', hb', rfl⟩ := hρ.exists_mem_insert_eq_of_card_eq_add_one hσst hcard ha hσρ hρst hρc
   by_contra hne
   have hbb' : b ≠ b' := fun h => hne (h ▸ rfl)
   -- Otherwise `σ` with both `(a, b)` and `(a, b')` is a chain of `(insert a s) ×ˢ t` that is

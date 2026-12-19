@@ -9,15 +9,16 @@ public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Basic
 
 /-!
-# Fibres of a function that is injective off one point
-
-Supplements to `Mathlib/Data/Finset/Card.lean`.
+# Supplements to `Mathlib/Data/Finset/Card.lean`
 
 ## Main results
 
 * `Set.InjOn.card_filter_eq_le_two`: a function that is injective off one point takes each value
   at most twice on a finset. Off that point the fibre has at most one element, by
   `Finset.card_le_one`.
+* `Finset.card_filter_lt_le_card_filter_lt`, `Finset.card_filter_lt_lt_card_filter_lt`: in a
+  linear order, the number `#{z ∈ u | z < x}` of elements of a finset `u` below `x` is monotone
+  in `x`, and strictly so from an element of `u` to a larger point.
 -/
 
 public section
@@ -35,5 +36,22 @@ theorem InjOn.card_filter_eq_le_two {ι α : Type*} {f : ι → α} {i : ι} (hf
   exact hf hm.1 hn.1 (hm.2.2.trans hn.2.2.symm)
 
 end Set
+
+namespace Finset
+
+variable {γ : Type*} [LinearOrder γ]
+
+/-- The number of elements of a finset `u` below `x` is monotone in `x`. -/
+theorem card_filter_lt_le_card_filter_lt (u : Finset γ) {x x' : γ} (h : x ≤ x') :
+    #{z ∈ u | z < x} ≤ #{z ∈ u | z < x'} :=
+  card_le_card <| monotone_filter_right u fun _ _ hz => hz.trans_le h
+
+/-- For `x ∈ u` and `x < x'`, fewer elements of `u` lie below `x` than below `x'`. -/
+theorem card_filter_lt_lt_card_filter_lt {u : Finset γ} {x x' : γ} (hx : x ∈ u) (h : x < x') :
+    #{z ∈ u | z < x} < #{z ∈ u | z < x'} :=
+  card_lt_card <| (ssubset_iff_of_subset (monotone_filter_right u fun _ _ hz => hz.trans h)).mpr
+    ⟨x, by simp [hx, h], by simp⟩
+
+end Finset
 
 end
