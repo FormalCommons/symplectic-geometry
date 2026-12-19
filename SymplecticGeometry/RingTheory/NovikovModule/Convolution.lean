@@ -48,6 +48,8 @@ clash where both exist: install this one with `letI := NovikovModule.convolution
 * `TauCeti.NovikovModule.convolutionModule_smul_val`,
   `TauCeti.NovikovModule.convolutionModule_single_smul_val`: the coefficients of `b • x`, and of
   `single h c • x`.
+* `TauCeti.NovikovModule.exists_of_convolutionModule_smul_val_ne_zero`: where `b • x` has a
+  nonzero coefficient.
 * `TauCeti.NovikovModule.isScalarTower_convolutionModule`: the action is compatible with the
   ground-ring action.
 * `TauCeti.NovikovModule.convolutionModule_eq_module`: on a finite union of torsors the
@@ -176,6 +178,18 @@ theorem convolutionModule_smul_val (b : NovikovSeries R H N) (x : NovikovModule 
     letI := convolutionModule (R := R) hF
     (b • x).val p = ∑ᶠ h, b.coeff h * x.val (-h +ᵥ p) :=
   (rfl)
+
+/-- A nonzero coefficient of `b • x` at `p` comes from an exponent `h` at which `b` has a nonzero
+coefficient and `x` has a nonzero coefficient at `-h +ᵥ p`. -/
+theorem exists_of_convolutionModule_smul_val_ne_zero {b : NovikovSeries R H N}
+    {x : NovikovModule R F} {p : S}
+    (hp : (letI := convolutionModule (R := R) hF; b • x).val p ≠ 0) :
+    ∃ h, b.coeff h ≠ 0 ∧ x.val (-h +ᵥ p) ≠ 0 := by
+  rw [convolutionModule_smul_val hF] at hp
+  obtain ⟨h, hh⟩ : ∃ h, b.coeff h * x.val (-h +ᵥ p) ≠ 0 := by
+    by_contra! H
+    exact hp (finsum_eq_zero_of_forall_eq_zero H)
+  exact ⟨h, left_ne_zero_of_mul hh, right_ne_zero_of_mul hh⟩
 
 /-- A monomial `c e^h` acts by translation by `h`, with its coefficient multiplying on the
 left. -/
