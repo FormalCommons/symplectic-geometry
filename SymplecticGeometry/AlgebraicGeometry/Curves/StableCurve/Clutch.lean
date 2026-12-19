@@ -1,0 +1,361 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Clutching
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+
+/-!
+# Clutching two trees of spheres at a mark
+
+For trees of spheres `C₁ : TreeCurve (Option L₁)` and `C₂ : TreeCurve (Option L₂)`,
+`C₁.clutch C₂ : TreeCurve (L₁ ⊕ L₂)` glues the mark `none` of `C₁` to the mark `none` of `C₂`,
+which become the two branches of a new node; the other marks are kept, those of `C₁` labelled by
+`.inl` and those of `C₂` by `.inr`. It is Tau Ceti's external clutching
+`TauCeti.NodalGluing.FlagPairData.clutch`, and its Serre graph is a tree by
+`TauCeti.NodalGluing.isTree_serreGraph_clutch`. The clutching is stable exactly when both trees
+are (`SymplecticGeometry.StableCurve.TreeCurve.isStable_clutch_iff`), by Tau Ceti's
+`TauCeti.NodalGluing.isStable_dualGraph_clutch_iff`.
+
+Onto a component `v` of `C₁`, a mark of `C₁` projects in the clutching as it does in `C₁`, and a
+mark of `C₂` projects where the glued mark `none` projects in `C₁`
+(`SymplecticGeometry.StableCurve.TreeCurve.pointToward_clutch_inl_inl`,
+`SymplecticGeometry.StableCurve.TreeCurve.pointToward_clutch_inl_inr`): the path from `v` to a
+component of `C₂` runs through the glued mark. The same holds on the components of `C₂`. So the
+cross ratios of the clutching are read off from those of the two trees:
+
+* a quadruple of labels at most one of which is a label of `C₂` has, in the clutching, the cross
+  ratio in `C₁` of the quadruple in which that label is replaced by `none`
+  (`SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inl`), and symmetrically
+  (`SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inr`);
+* a quadruple with two labels of `C₁`, at the positions `k ≠ l`, and two of `C₂` has the cross
+  ratio `OnePoint.crossRatioOfPair ℂ k l`
+  (`SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_eq_crossRatioOfPair`): on a
+  component of `C₁` where the projections of the two labels of `C₁` and of `none` are distinct,
+  the two labels of `C₂` are the only coincidence.
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.TreeCurve.clutch`: two trees of spheres glued at their marks
+  `none`.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_clutch_iff`: the clutching is stable exactly
+  when both trees are.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inr`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_eq_crossRatioOfPair`: the cross
+  ratios of the clutching.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+universe u
+
+variable {L₁ L₂ : Type u} (C₁ : TreeCurve (Option L₁)) (C₂ : TreeCurve (Option L₂))
+
+/-- **Two trees of spheres clutched at a mark.** The tree of spheres obtained from `C₁` and `C₂`
+by gluing the mark `none` of `C₁` to the mark `none` of `C₂`: its components are those of `C₁` and
+of `C₂`, its nodes those of `C₁`, those of `C₂` and the new node `none`, and its marks are the
+other marks of `C₁`, labelled by `.inl`, and of `C₂`, labelled by `.inr`. It is reducible so that
+its components are seen to be `C₁.V ⊕ C₂.V`, also by instances. -/
+abbrev clutch : TreeCurve (L₁ ⊕ L₂) where
+  V := C₁.V ⊕ C₂.V
+  Flag := Option (C₁.Flag ⊕ C₂.Flag)
+  data := C₁.data.clutch (X := fun _ ↦ OnePoint ℂ) C₂.data C₁.marking C₂.marking
+  marking := Marking.clutch (X := fun _ ↦ OnePoint ℂ) C₁.marking C₂.marking
+  isTree := isTree_serreGraph_clutch _ _ C₁.isTree C₂.isTree
+
+/-- The gluing data of the clutching is Tau Ceti's external clutching. -/
+theorem clutch_data :
+    (C₁.clutch C₂).data = C₁.data.clutch (X := fun _ ↦ OnePoint ℂ) C₂.data C₁.marking C₂.marking :=
+  (rfl)
+
+/-- The marks of the clutching are the marks of Tau Ceti's external clutching. -/
+theorem clutch_marking :
+    (C₁.clutch C₂).marking = Marking.clutch (X := fun _ ↦ OnePoint ℂ) C₁.marking C₂.marking :=
+  (rfl)
+
+/-- The mark of `.inl l` in the clutching lies on the component of the mark of `some l` of `C₁`. -/
+theorem fst_marking_point_clutch_inl (l : L₁) :
+    ((C₁.clutch C₂).marking.point (.inl l)).1 = .inl (C₁.marking.point (some l)).1 := by
+  rw [clutch_marking, Marking.point_clutch_inl]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- The mark of `.inl l` in the clutching is at the position of the mark of `some l` of `C₁`. -/
+theorem snd_marking_point_clutch_inl (l : L₁) :
+    ((C₁.clutch C₂).marking.point (.inl l)).2 = (C₁.marking.point (some l)).2 := by
+  rw [clutch_marking, Marking.point_clutch_inl]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- The mark of `.inr l` in the clutching lies on the component of the mark of `some l` of `C₂`. -/
+theorem fst_marking_point_clutch_inr (l : L₂) :
+    ((C₁.clutch C₂).marking.point (.inr l)).1 = .inr (C₂.marking.point (some l)).1 := by
+  rw [clutch_marking, Marking.point_clutch_inr]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- The mark of `.inr l` in the clutching is at the position of the mark of `some l` of `C₂`. -/
+theorem snd_marking_point_clutch_inr (l : L₂) :
+    ((C₁.clutch C₂).marking.point (.inr l)).2 = (C₂.marking.point (some l)).2 := by
+  rw [clutch_marking, Marking.point_clutch_inr]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- **The clutching of two trees of spheres is stable exactly when both trees are.** -/
+theorem isStable_clutch_iff [Fintype L₁] [Fintype L₂] :
+    (C₁.clutch C₂).IsStable ↔ C₁.IsStable ∧ C₂.IsStable := by
+  have h := isStable_dualGraph_clutch_iff (X := fun _ ↦ OnePoint ℂ) (fun _ : C₁.V ↦ 0)
+    (fun _ : C₂.V ↦ 0) C₁.marking
+    C₂.marking
+  rw [Sum.elim_lam_const_lam_const] at h
+  rw [isStable_def, isStable_def, isStable_def]
+  exact h
+
+/-- The clutching of two stable trees of spheres is stable. -/
+theorem IsStable.clutch [Fintype L₁] [Fintype L₂] (h₁ : C₁.IsStable) (h₂ : C₂.IsStable) :
+    (C₁.clutch C₂).IsStable :=
+  (isStable_clutch_iff C₁ C₂).2 ⟨h₁, h₂⟩
+
+
+/-! ### Projections of the marks in the clutching -/
+
+section PointToward
+
+/-- The Serre graph of the clutching is acyclic. -/
+private theorem isAcyclic_clutch : (serreGraph (C₁.data.clutch (X := fun _ ↦ OnePoint ℂ) C₂.data
+    C₁.marking C₂.marking)).IsAcyclic :=
+  (C₁.clutch C₂).isTree.isAcyclic
+
+/-- **Onto a component of `C₁`, a mark of `C₁` projects in the clutching as in `C₁`.** -/
+@[simp]
+theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
+    (C₁.clutch C₂).pointToward (.inl v) (.inl l) = C₁.pointToward v (some l) := by
+  by_cases hv : (C₁.marking.point (some l)).1 = v
+  · rw [C₁.pointToward_of_fst_eq hv,
+      pointToward_of_fst_eq (by rw [fst_marking_point_clutch_inl, hv]),
+      snd_marking_point_clutch_inl]
+  obtain ⟨e, hes, hec⟩ := C₁.exists_crosses_of_fst_ne hv
+  have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inl e.1), e.2) = .inl v := by
+    rw [← hes]
+    exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
+      (d₂ := C₂.data) C₁.marking C₂.marking e
+  have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
+      ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inl e.1), e.2) := by
+    rw [fst_marking_point_clutch_inl]
+    exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree (isAcyclic_clutch C₁ C₂)).2 hec
+  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+    flagPoint_clutch_some_inl]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- **Onto a component of `C₂`, a mark of `C₂` projects in the clutching as in `C₂`.** -/
+@[simp]
+theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
+    (C₁.clutch C₂).pointToward (.inr v) (.inr l) = C₂.pointToward v (some l) := by
+  by_cases hv : (C₂.marking.point (some l)).1 = v
+  · rw [C₂.pointToward_of_fst_eq hv,
+      pointToward_of_fst_eq (by rw [fst_marking_point_clutch_inr, hv]),
+      snd_marking_point_clutch_inr]
+  obtain ⟨e, hes, hec⟩ := C₂.exists_crosses_of_fst_ne hv
+  have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inr e.1), e.2) = .inr v := by
+    rw [← hes]
+    exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
+      (d₁ := C₁.data) C₁.marking C₂.marking e
+  have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
+      ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inr e.1), e.2) := by
+    rw [fst_marking_point_clutch_inr]
+    exact (crosses_serreGraph_clutch_inr_inr_iff C₂.isTree (isAcyclic_clutch C₁ C₂)).2 hec
+  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+    flagPoint_clutch_some_inr]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- **Onto a component of `C₁`, a mark of `C₂` projects in the clutching where the glued mark
+`none` projects in `C₁`.** -/
+@[simp]
+theorem pointToward_clutch_inl_inr (v : C₁.V) (l : L₂) :
+    (C₁.clutch C₂).pointToward (.inl v) (.inr l) = C₁.pointToward v none := by
+  by_cases hv : (C₁.marking.point none).1 = v
+  · have hs : (serreGraph (C₁.clutch C₂).data).src (none, false) = .inl v := by
+      rw [serreGraph_src, clutch_data, flagPoint_clutch_none_false, ← hv]
+      -- The two sides agree once `Sigma.map` is unfolded.
+      rfl
+    have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
+        ((C₁.clutch C₂).marking.point (.inr l)).1 (none, false) := by
+      rw [fst_marking_point_clutch_inr]
+      exact crosses_serreGraph_clutch_inl_inr_none C₁.isTree C₂.isTree (isAcyclic_clutch C₁ C₂) _ _
+    rw [C₁.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, clutch_data,
+      flagPoint_clutch_none_false]
+    -- The two sides agree once `Sigma.map` is unfolded.
+    rfl
+  obtain ⟨e, hes, hec⟩ := C₁.exists_crosses_of_fst_ne hv
+  have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inl e.1), e.2) = .inl v := by
+    rw [← hes]
+    exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
+      (d₂ := C₂.data) C₁.marking C₂.marking e
+  have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
+      ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inl e.1), e.2) := by
+    rw [fst_marking_point_clutch_inr]
+    exact (crosses_serreGraph_clutch_inl_inr_iff C₁.isTree C₂.isTree
+      (isAcyclic_clutch C₁ C₂)).2 hec
+  rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+    flagPoint_clutch_some_inl]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+/-- **Onto a component of `C₂`, a mark of `C₁` projects in the clutching where the glued mark
+`none` projects in `C₂`.** -/
+@[simp]
+theorem pointToward_clutch_inr_inl (v : C₂.V) (l : L₁) :
+    (C₁.clutch C₂).pointToward (.inr v) (.inl l) = C₂.pointToward v none := by
+  by_cases hv : (C₂.marking.point none).1 = v
+  · have hs : (serreGraph (C₁.clutch C₂).data).src (none, true) = .inr v := by
+      rw [serreGraph_src, clutch_data, flagPoint_clutch_none_true, ← hv]
+      -- The two sides agree once `Sigma.map` is unfolded.
+      rfl
+    have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
+        ((C₁.clutch C₂).marking.point (.inl l)).1 (none, true) := by
+      rw [fst_marking_point_clutch_inl]
+      exact crosses_serreGraph_clutch_inr_inl_none C₁.isTree C₂.isTree (isAcyclic_clutch C₁ C₂) _ _
+    rw [C₂.pointToward_of_fst_eq hv, pointToward_eq_flagPoint hs hc, clutch_data,
+      flagPoint_clutch_none_true]
+    -- The two sides agree once `Sigma.map` is unfolded.
+    rfl
+  obtain ⟨e, hes, hec⟩ := C₂.exists_crosses_of_fst_ne hv
+  have hs : (serreGraph (C₁.clutch C₂).data).src (some (.inr e.1), e.2) = .inr v := by
+    rw [← hes]
+    exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
+      (d₁ := C₁.data) C₁.marking C₂.marking e
+  have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
+      ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inr e.1), e.2) := by
+    rw [fst_marking_point_clutch_inl]
+    exact (crosses_serreGraph_clutch_inr_inl_iff C₁.isTree C₂.isTree
+      (isAcyclic_clutch C₁ C₂)).2 hec
+  rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
+    flagPoint_clutch_some_inr]
+  -- The two sides agree once `Sigma.map` is unfolded.
+  rfl
+
+end PointToward
+
+/-! ### Cross ratios of the clutching -/
+
+section CrossRatios
+
+/-- **Cross ratios of the clutching with at most one label of `C₂`.** Let `q'` be the quadruple of
+labels of `C₁` obtained from `q` by sending each `.inl l` to `some l` and a label of `C₂` to
+`none`; that it is injective says that at most one label of `q` is a label of `C₂`. Then the cross
+ratio of `q` in the clutching is the cross ratio of `q'` in `C₁`. -/
+theorem crossRatios_clutch_of_inl {q : Fin 4 ↪ L₁ ⊕ L₂} {q' : Fin 4 ↪ Option L₁}
+    (hq : ∀ k, q' k = Sum.elim some (fun _ ↦ none) (q k)) :
+    (C₁.clutch C₂).crossRatios q = C₁.crossRatios q' := by
+  obtain ⟨v, hv⟩ := C₁.exists_injOn_compl_pointToward q'
+  have key (k : Fin 4) :
+      (C₁.clutch C₂).pointToward (.inl v) (q k) = C₁.pointToward v (q' k) := by
+    rw [hq]
+    rcases q k with l | l
+    · exact pointToward_clutch_inl_inl C₁ C₂ v l
+    · exact pointToward_clutch_inl_inr C₁ C₂ v l
+  have hv' : InjOn (fun m ↦ (C₁.clutch C₂).pointToward (.inl v) (q m)) {3}ᶜ := by
+    simpa only [key] using hv
+  rw [crossRatios_eq_crossRatioExtend hv', C₁.crossRatios_eq_crossRatioExtend hv]
+  simp only [key]
+
+/-- **Cross ratios of the clutching with at most one label of `C₁`.** Let `q'` be the quadruple of
+labels of `C₂` obtained from `q` by sending each `.inr l` to `some l` and a label of `C₁` to
+`none`; that it is injective says that at most one label of `q` is a label of `C₁`. Then the cross
+ratio of `q` in the clutching is the cross ratio of `q'` in `C₂`. -/
+theorem crossRatios_clutch_of_inr {q : Fin 4 ↪ L₁ ⊕ L₂} {q' : Fin 4 ↪ Option L₂}
+    (hq : ∀ k, q' k = Sum.elim (fun _ ↦ none) some (q k)) :
+    (C₁.clutch C₂).crossRatios q = C₂.crossRatios q' := by
+  obtain ⟨v, hv⟩ := C₂.exists_injOn_compl_pointToward q'
+  have key (k : Fin 4) :
+      (C₁.clutch C₂).pointToward (.inr v) (q k) = C₂.pointToward v (q' k) := by
+    rw [hq]
+    rcases q k with l | l
+    · exact pointToward_clutch_inr_inl C₁ C₂ v l
+    · exact pointToward_clutch_inr_inr C₁ C₂ v l
+  have hv' : InjOn (fun m ↦ (C₁.clutch C₂).pointToward (.inr v) (q m)) {3}ᶜ := by
+    simpa only [key] using hv
+  rw [crossRatios_eq_crossRatioExtend hv', C₂.crossRatios_eq_crossRatioExtend hv]
+  simp only [key]
+
+/-- **Cross ratios of the clutching with two labels of each tree.** If the labels of `q` at the
+positions `k ≠ l` are labels of `C₁` and the other two are labels of `C₂`, the cross ratio of `q`
+in the clutching is `OnePoint.crossRatioOfPair ℂ k l`, which is also its value at the
+complementary pair of positions (`OnePoint.crossRatioOfPair_eq_of_pairwise_ne`). -/
+theorem crossRatios_clutch_eq_crossRatioOfPair {q : Fin 4 ↪ L₁ ⊕ L₂} {k l : Fin 4} (hkl : k ≠ l)
+    {a b : L₁} (hk : q k = .inl a) (hl : q l = .inl b)
+    (hr : ∀ m, m ≠ k → m ≠ l → ∃ c, q m = .inr c) :
+    (C₁.clutch C₂).crossRatios q = OnePoint.crossRatioOfPair ℂ k l := by
+  -- The two other positions.
+  have hpos : ∀ k l : Fin 4, k ≠ l → ∃ m n : Fin 4, m ≠ n ∧ m ≠ k ∧ m ≠ l ∧ n ≠ k ∧ n ≠ l ∧
+      ∀ i, i = k ∨ i = l ∨ i = m ∨ i = n := by
+    decide
+  obtain ⟨m, n, hmn, hmk, hml, hnk, hnl, hcover⟩ := hpos k l hkl
+  have hab : a ≠ b := fun h ↦ hkl (q.injective (by rw [hk, hl, h]))
+  -- A component of `C₁` on which `some a`, `some b` and `none` project to distinct points.
+  let t : Fin 3 ↪ Option L₁ := ⟨![some a, some b, none], by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all⟩
+  obtain ⟨v, hv⟩ := C₁.exists_injective_pointToward t
+  have h01 : C₁.pointToward v (some a) ≠ C₁.pointToward v (some b) :=
+    hv.ne (show (0 : Fin 3) ≠ 1 by decide)
+  have h02 : C₁.pointToward v (some a) ≠ C₁.pointToward v none :=
+    hv.ne (show (0 : Fin 3) ≠ 2 by decide)
+  have h12 : C₁.pointToward v (some b) ≠ C₁.pointToward v none :=
+    hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+  have xo (i : Fin 4) (hik : i ≠ k) (hil : i ≠ l) :
+      (C₁.clutch C₂).pointToward (.inl v) (q i) = C₁.pointToward v none := by
+    obtain ⟨c, hc⟩ := hr i hik hil
+    rw [hc, pointToward_clutch_inl_inr]
+  -- Away from `m`, the projections are those of `some a`, `some b` and `none`.
+  have cls (i : Fin 4) (hi : i ≠ m) :
+      (i = k ∧ (C₁.clutch C₂).pointToward (.inl v) (q i) = C₁.pointToward v (some a)) ∨
+      (i = l ∧ (C₁.clutch C₂).pointToward (.inl v) (q i) = C₁.pointToward v (some b)) ∨
+      (i = n ∧ (C₁.clutch C₂).pointToward (.inl v) (q i) = C₁.pointToward v none) := by
+    rcases hcover i with rfl | rfl | rfl | rfl
+    · exact .inl ⟨rfl, by rw [hk, pointToward_clutch_inl_inl]⟩
+    · exact .inr (.inl ⟨rfl, by rw [hl, pointToward_clutch_inl_inl]⟩)
+    · exact absurd rfl hi
+    · exact .inr (.inr ⟨rfl, xo i hnk hnl⟩)
+  have hinj : InjOn (fun i ↦ (C₁.clutch C₂).pointToward (.inl v) (q i)) {m}ᶜ := by
+    intro i hi j hj hij
+    simp only [mem_compl_iff, mem_singleton_iff] at hi hj hij
+    rcases cls i hi with ⟨rfl, hi'⟩ | ⟨rfl, hi'⟩ | ⟨rfl, hi'⟩ <;>
+      rcases cls j hj with ⟨rfl, hj'⟩ | ⟨rfl, hj'⟩ | ⟨rfl, hj'⟩ <;>
+      first
+        | rfl
+        | (rw [hi', hj'] at hij
+           first
+             | exact absurd hij h01 | exact absurd hij h02 | exact absurd hij h12
+             | exact absurd hij.symm h01 | exact absurd hij.symm h02
+             | exact absurd hij.symm h12)
+  rw [crossRatios_eq_crossRatioExtend hinj,
+    OnePoint.crossRatioExtend_eq_crossRatioOfPair hmn (by rw [xo m hmk hml, xo n hnk hnl]) hinj,
+    OnePoint.crossRatioOfPair_eq_of_pairwise_ne hmn hmk hml hnk hnl hkl]
+
+end CrossRatios
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end
