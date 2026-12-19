@@ -23,7 +23,7 @@ import SymplecticGeometry.Geometry.Lie.Exponential.Derivative
 import SymplecticGeometry.Geometry.Lie.Exponential.Commute
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Analysis.Normed.Algebra.OneSubExpNegDivSelf
-import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Lie.FundamentalVectorField.Circle
@@ -425,9 +425,9 @@ theorem hasDerivAt_polar_symm_fst_comp [FiniteDimensional ℝ E]
   let Bc : E →L[ℝ] E →L[ℝ] ℝ := LinearMap.toContinuousBilinearMap B
   have hξd : HasDerivAt ξ (deriv ξ t) t := (mdifferentiableAt_iff_differentiableAt.1 hξ).hasDerivAt
   -- `Bc` is `B`, read on the model space `E`, so its values are `B`'s by definition.
-  refine (HasDerivAt.clm_apply_self (hasDerivAt_const t Bc) hξd
-    (hBs.eq _ _)).congr_deriv ?_
-  rw [zero_apply, zero_apply, zero_add, hkey, ← hd, hη, nsmul_eq_mul, Nat.cast_ofNat]
+  refine (ContinuousLinearMap.hasDerivAt_apply_self (B := Bc) hξd (hBs.eq _ _)).congr_deriv
+    ?_
+  rw [hkey, ← hd, hη]
   exact congrArg (2 * ·) (LinearMap.toContinuousBilinearMap_apply B η _)
 
 /-- **Linear growth of the polar radius.** For a symmetric, nonnegative, `Ad`-invariant form `B`
