@@ -43,6 +43,10 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
+* `TauCeti.IntervalDiagram.sum_sum_corner_staircaseFlag_erase`: the terms of that sum at the inner
+  corners of the staircases cancel in pairs, between the two shuffles that differ by exchanging
+  the two steps at the corner. Tau Ceti's boundary formula for `SSet.shuffleChain` obtains the
+  same cancellation by an induction over cones; the proof here pairs the shuffles directly.
 
 ## References
 
@@ -154,6 +158,68 @@ theorem flagFaceSum_staircaseSum {σ : Finset (LinearExtension S)}
     ← staircaseFlag_def]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [← orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ c.property, card_filter_lt_orderEmbOfFin]
+
+/-! ### Faces at the corners -/
+
+/-- The corners of a `(p, q)`-shuffle `c` with `q ≥ 1` are the vertices `i.succ.castSucc` after
+the positions `i : Fin (p + q)` such that exactly one of `i.castSucc` and `i.succ` is in `c`. -/
+private lemma filter_corner_eq_map {p q : ℕ} (c : Finset (Fin (p + (q + 1)))) :
+    ({k : Fin (p + (q + 1) + 1) | ∃ l l' : Fin (p + (q + 1)), l.val + 1 = k.val ∧
+        l'.val = k.val ∧ (l ∈ c ↔ l' ∉ c)} : Finset _) =
+      ({i : Fin (p + q) | i.castSucc ∈ c ↔ i.succ ∉ c} : Finset _).map
+        ⟨fun i ↦ i.succ.castSucc, (Fin.castSucc_injective _).comp (Fin.succ_injective _)⟩ := by
+  ext k
+  simp only [mem_filter, mem_univ, true_and, mem_map]
+  constructor
+  · rintro ⟨l, l', hl, hl', h⟩
+    refine ⟨⟨l, by omega⟩, ?_, Fin.ext (by simp; omega)⟩
+    rwa [show (⟨l, _⟩ : Fin (p + q)).castSucc = l from Fin.ext rfl,
+      show (⟨l, _⟩ : Fin (p + q)).succ = l' from Fin.ext (by simp; omega)]
+  · rintro ⟨i, h, rfl⟩
+    exact ⟨i.castSucc, i.succ, by simp, by simp, h⟩
+
+/-- The faces of staircase flags at an inner corner cancel in pairs. Call `k : Fin (p + q + 1)` a
+corner of the `(p, q)`-shuffle `c` when the positions `k - 1` and `k` both lie in `Fin (p + q)`
+and exactly one of them is in `c`. Summed over the shuffles `c` and their corners `k`, the faces
+of the expansion `flagFaceSum_staircaseSum` vanish: the face at `k` along `c` is the face at `k`
+along the shuffle that exchanges the positions `k - 1` and `k` (`erase_staircaseFlag_map_swap`),
+which has the opposite sign (`Finset.sign_shufflePerm_map_swap`). -/
+theorem sum_sum_corner_staircaseFlag_erase {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} {p q : ℕ} (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
+    ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+      ∑ k ∈ {k : Fin (p + q + 1) | ∃ l l' : Fin (p + q), l.val + 1 = k.val ∧ l'.val = k.val ∧
+          (l ∈ c.val ↔ l' ∉ c.val)},
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+          ((-1 : ℤ) ^ (k : ℕ) • Finsupp.single (M := ℤ)
+            ((staircaseFlag hσ hτ c.property).erase (staircaseVertex hσ hτ c.property k)) 1) =
+      0 := by
+  rcases q with _ | q
+  · -- With no steps in the second factor, every position is in `c`: there is no corner.
+    refine sum_eq_zero fun c _ ↦ sum_eq_zero fun k hk ↦ ?_
+    have hc : c.val = univ := (card_eq_iff_eq_univ _).1 (by simpa using c.property)
+    obtain ⟨l, l', -, -, h⟩ := (mem_filter.1 hk).2
+    simp [hc] at h
+  simp_rw [filter_corner_eq_map, sum_map, Function.Embedding.coeFn_mk, sum_filter]
+  rw [← Fintype.sum_prod_type', ← sum_filter]
+  -- Pair `(c, i)` with the shuffle that exchanges the positions `i.castSucc` and `i.succ`.
+  refine sum_involution (fun x _ ↦ (⟨x.1.val.map (Equiv.swap x.2.castSucc x.2.succ).toEmbedding,
+      (card_map _).trans x.1.property⟩, x.2)) (fun x hx ↦ ?_) (fun x hx _ h ↦ ?_) (fun x hx ↦ ?_)
+    (fun x _ ↦ ?_)
+  · rw [erase_staircaseFlag_map_swap hσ hτ x.1.property x.2,
+      Finset.sign_shufflePerm_map_swap _ (mem_filter.1 hx).2]
+    simp only [Units.val_neg, neg_smul, add_neg_cancel]
+  · have h' := congrArg (fun y ↦ x.2.castSucc ∈ y.1.val) h
+    have hx' := (mem_filter.1 hx).2
+    simp only [mem_map_equiv, Equiv.symm_swap, Equiv.swap_apply_left, eq_iff_iff] at h'
+    tauto
+  · have hx' := (mem_filter.1 hx).2
+    simp only [mem_filter, mem_univ, true_and, mem_map_equiv, Equiv.symm_swap,
+      Equiv.swap_apply_left, Equiv.swap_apply_right]
+    tauto
+  · ext1
+    · refine Subtype.ext (ext fun a ↦ ?_)
+      simp only [mem_map_equiv, Equiv.symm_swap, Equiv.swap_apply_self]
+    · rfl
 
 end IntervalDiagram
 
