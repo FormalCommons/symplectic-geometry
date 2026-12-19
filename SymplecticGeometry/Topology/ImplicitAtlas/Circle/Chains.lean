@@ -956,8 +956,11 @@ degree $n$ read in cochain degree $N - n$. -/
 -- A `def` rather than an `abbrev`, so that `@[reassoc]` keeps `chainsFunctor` in the lemmas it
 -- generates. Exposed so that its values are definitionally extensions of singular chains:
 -- the statements of `chainsFunctor_map` and of the products in `Circle/CrossProduct.lean`
--- typecheck only then.
-@[expose]
+-- typecheck only then. Implicitly reducible, so that `simp` takes a value of `chainsFunctor` and
+-- the extended complex it unfolds to as the same object where they are implicit arguments, as in
+-- composites: then `Category.id_comp` and `NatTrans.naturality` apply, while `simp` still
+-- indexes the lemmas about `chainsFunctor` by its name.
+@[expose, implicit_reducible]
 noncomputable def chainsFunctor (N : ℤ) : C × TopPair.{u} ⥤ CochainComplex C ℤ :=
   Functor.uncurry.obj (TopPair.singularChainComplexFunctor C) ⋙
     (ComplexShape.embeddingUpIntLE N).extendFunctor C
@@ -970,9 +973,6 @@ lemma chainsFunctor_def (N : ℤ) :
 /-- The value of `chainsFunctor C N` at a coefficient object and a pair is the complex of relative
 singular chains of the pair with those coefficients, extended along
 `ComplexShape.embeddingUpIntLE N`. -/
--- Proved by `rfl`, so that `simp` can also rewrite values of `chainsFunctor` that other terms
--- depend on, as in `𝟙 ((chainsFunctor C N).obj X)` and in the types of morphisms.
-@[simp]
 lemma chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
     (chainsFunctor C N).obj X =
       (((TopPair.singularChainComplexFunctor C).obj X.1).obj X.2).extend
@@ -981,8 +981,6 @@ lemma chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
 
 /-- The image under `chainsFunctor C N` of a map of coefficient objects and pairs is the extension,
 along `ComplexShape.embeddingUpIntLE N`, of the map of relative singular chains that it induces. -/
--- Proved by `rfl` for the same reason as `chainsFunctor_obj`.
-@[simp]
 lemma chainsFunctor_map (N : ℤ) {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
     (chainsFunctor C N).map f = HomologicalComplex.extendMap
       ((Functor.uncurry.obj (TopPair.singularChainComplexFunctor C)).map f)
@@ -1012,13 +1010,29 @@ noncomputable def sectRCompChainsFunctorIso (N : ℤ) (M : C) :
 @[simp]
 lemma sectRCompChainsFunctorIso_hom_app (N : ℤ) (M : C) (P : TopPair.{u}) :
     (sectRCompChainsFunctorIso C N M).hom.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
-  simp [sectRCompChainsFunctorIso]
+  simp [sectRCompChainsFunctorIso, chainsFunctor_obj]
 
 /-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
+-- The identity is written on the source of the component, as in
+-- `sectRCompChainsFunctorIso_hom_app`, so that `simp` can cancel it in composites with maps out of
+-- that source.
 @[simp]
 lemma sectRCompChainsFunctorIso_inv_app (N : ℤ) (M : C) (P : TopPair.{u}) :
-    (sectRCompChainsFunctorIso C N M).inv.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
+    (sectRCompChainsFunctorIso C N M).inv.app P =
+      𝟙 ((((TopPair.singularChainComplexFunctor C).obj M).obj P).extend
+        (ComplexShape.embeddingUpIntLE N)) := by
   simp [sectRCompChainsFunctorIso]
+
+/-- A map into a value of `chainsFunctor C N`, followed by the identity of the extended complex of
+relative singular chains that this value unfolds to, is the map itself. -/
+-- `Category.comp_id` does not apply through `simp` here, since the two objects agree only after
+-- unfolding `chainsFunctor`; this covers composites with `sectRCompChainsFunctorIso_inv_app`.
+@[simp]
+lemma comp_id_extend_singularChainComplex (N : ℤ) (M : C) (P : TopPair.{u})
+    {Y : CochainComplex C ℤ} (f : Y ⟶ (chainsFunctor C N).obj (M, P)) :
+    f ≫ 𝟙 ((((TopPair.singularChainComplexFunctor C).obj M).obj P).extend
+      (ComplexShape.embeddingUpIntLE N)) = f :=
+  Category.comp_id f
 
 /-- The complexes of `chainsFunctor C N`, with chain degree $n$ in cochain degree $N - n$, are zero
 in the cochain degrees above `N`. -/
