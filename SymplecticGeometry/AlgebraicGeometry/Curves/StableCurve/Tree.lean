@@ -520,25 +520,6 @@ theorem flagPointToward_self (u : C.V) : C.flagPointToward u u = OnePoint.infty 
   rintro ⟨e, -, he⟩
   exact absurd he (SerreGraph.not_crosses_self _ e)
 
-/-- **A component away from a node sees both of its ends in the same direction.** For a component
-`v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
-`C.data.snd f` is the flag point toward `C.data.fst f`. -/
-theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.data.fst f)
-    (hsnd : v ≠ C.data.snd f) :
-    C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hfst
-  rw [flagPointToward_eq_flagPoint hs he]
-  refine flagPointToward_eq_flagPoint hs <|
-    (C.isTree.isAcyclic.crosses_or_crosses he (C.isTree.nonempty_path v _)).resolve_right
-      fun h ↦ hsnd ?_
-  -- The only branch crossed from `C.data.snd f` to `C.data.fst f` is `(f, true)`, which
-  -- starts on `C.data.snd f`.
-  have hd := (C.isTree.isAcyclic.crosses_src_tgt_iff (f, true) (e := e)).1
-  rw [SerreGraph.tgt_def (serreGraph C.data) (f, true), serreGraph_rev, serreGraph_src,
-    serreGraph_src, flagPoint_true, Bool.not_true, flagPoint_false, sndPoint_def,
-    fstPoint_def] at hd
-  rw [← hs, hd h, serreGraph_src, flagPoint_true, sndPoint_def]
-
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :
     C.pointToward v i = (C.marking.point i).2 := by
@@ -597,6 +578,20 @@ theorem isBetween_iff_flagPointToward_ne {a x b : C.V} (hxa : x ≠ a) (hxb : x 
   obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
   rw [flagPointToward_eq_flagPoint hs he, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
   exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs he (C.isTree.nonempty_path x b)
+
+/-- **A component away from a node sees both of its ends in the same direction.** For a component
+`v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
+`C.data.snd f` is the flag point toward `C.data.fst f`. -/
+theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.data.fst f)
+    (hsnd : v ≠ C.data.snd f) :
+    C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
+  by_contra h
+  have hd := (serreGraph C.data).dist_src_tgt_le_one (f, false)
+  rw [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
+    serreGraph_src, Bool.not_false, flagPoint_true, flagPoint_false,
+    sndPoint_def, fstPoint_def] at hd
+  exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
+    hd).elim hfst hsnd
 
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :

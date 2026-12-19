@@ -663,7 +663,7 @@ theorem pointToward_bubbleNode_some_some (v : C.V) (j : L) :
 
 /-- The mark `none` of `C.bubbleNode f` lies on the new sphere, so it projects onto `some v` at
 the flag point toward the new sphere. -/
-private theorem pointToward_bubbleNode_some_none_eq (v : C.V) :
+theorem pointToward_bubbleNode_some_none_eq (v : C.V) :
     (C.bubbleNode f).pointToward (some v) none = (C.bubbleNode f).flagPointToward (some v) none :=
   pointToward_of_fst_ne (C := C.bubbleNode f) (by
     rw [bubbleNode_marking, bubbleNodeMarking_point_none]
@@ -705,14 +705,12 @@ on `v` toward `C.data.fst f`. For `v = C.data.snd f` this is the point of `f` on
 flag point on `v` toward `C.data.snd f` (`flagPointToward_data_snd_of_ne`). -/
 theorem pointToward_bubbleNode_some_none_of_ne {v : C.V} (hfst : v ≠ C.data.fst f) :
     (C.bubbleNode f).pointToward (some v) none = C.flagPointToward v (C.data.fst f) := by
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) hfst
-  rw [flagPointToward_eq_flagPoint hs he, pointToward_bubbleNode_some_none_eq]
-  refine (flagPointToward_eq_flagPoint (C := C.bubbleNode f) (e := (C.bubbleNodeDartEquiv f).symm
-    (.inl e)) ?_ ?_).trans ?_
-  · rw [bubbleNode_data, src_bubbleNodeDartEquiv_symm_inl]
-    exact congrArg some ((serreGraph_src e).symm.trans hs)
-  · exact crosses_bubbleNodeData_some_none_iff.2 (.inl he)
-  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd]
+  have h := flagPointToward_data_snd_of_ne (C := C.bubbleNode f) (f := some f) (v := some v)
+    (by rw [bubbleNode_data, bubbleNodeData_fst_some]; exact Option.some_injective _ |>.ne hfst)
+    (by rw [bubbleNode_data, bubbleNodeData_snd_some_self]; exact Option.some_ne_none v)
+  rw [bubbleNode_data, bubbleNodeData_fst_some, bubbleNodeData_snd_some_self,
+    flagPointToward_bubbleNode_some_some] at h
+  rw [pointToward_bubbleNode_some_none_eq]; exact h
 
 /-- **The new mark projects onto the new sphere at `1`.** -/
 @[simp]
@@ -724,7 +722,7 @@ theorem pointToward_bubbleNode_none_none :
 
 /-- An old mark `some j` of `C.bubbleNode f` projects onto the new sphere at the flag point toward
 the component of `j`. -/
-private theorem pointToward_bubbleNode_none_some_eq (j : L) :
+theorem pointToward_bubbleNode_none_some_eq (j : L) :
     (C.bubbleNode f).pointToward none (some j) =
       (C.bubbleNode f).flagPointToward none (some (C.marking.point j).1) := by
   have hj : (C.bubbleNode f).marking.point (some j) = C.toOptionSigma (C.marking.point j) := by
