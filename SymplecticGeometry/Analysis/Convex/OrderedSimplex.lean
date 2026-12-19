@@ -839,6 +839,17 @@ theorem mapsTo_simplexExtMap (j : SimplexExtIndex n) :
     MapsTo (simplexExtMap j) (orderPolytope (Fin (n + 1))) (orderPolytope (Fin n)) :=
   (mapsTo_simplexFaceRetract _).comp (mapsTo_simplexCoordsMap _)
 
+/-- The union of the faces of the `(n + 1)`-simplex lies in the simplex. -/
+theorem iUnion_image_simplexCoordsMap_succAbove_subset (n : ℕ) :
+    ⋃ i : Fin (n + 2), simplexCoordsMap i.succAbove '' orderPolytope (Fin n) ⊆
+      orderPolytope (Fin (n + 1)) :=
+  iUnion_subset fun _ ↦ (mapsTo_simplexCoordsMap _).image_subset
+
+/-- The union of the faces of the `(n + 1)`-simplex is compact. -/
+theorem isCompact_iUnion_image_simplexCoordsMap_succAbove (n : ℕ) :
+    IsCompact (⋃ i : Fin (n + 2), simplexCoordsMap i.succAbove '' orderPolytope (Fin n)) :=
+  isCompact_iUnion fun _ ↦ isCompact_orderPolytope.image (continuous_simplexCoordsMap _)
+
 variable {F : Type*} [AddCommGroup F] [Module ℝ F]
 
 /-- The extension of a family `g i : orderPolytope (Fin n) → F`, `i : Fin (n + 2)`, of functions
