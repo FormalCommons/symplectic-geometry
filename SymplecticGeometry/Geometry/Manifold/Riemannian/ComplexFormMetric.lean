@@ -78,7 +78,7 @@ and so is that of two `C^n` complex-valued forms
 The copy, its instances and its transport map follow Tau Ceti's `TauCeti.WithFiberMetric` and
 `TauCeti.WithFiberMetric.toWithFiberMetric`, which do the same for a real continuous Riemannian
 metric. `TauCeti.SmoothForm.continuous_toWithHermitianGram` and
-`TauCeti.SmoothForm.closure_setOf_toWithHermitianGram_ne_zero` follow the private
+`TauCeti.SmoothForm.closure_setOfPred_toWithHermitianGram_ne_zero` follow the private
 continuity lemma of `TauCeti.Geometry.Manifold.Riemannian.L2Form.Basic` and
 `TauCeti.SmoothForm.closure_setOf_toWithFiberMetric_ne_zero`.
 
@@ -755,7 +755,7 @@ theorem continuous_toWithHermitianGram (α : SmoothForm I M ℂ k) :
 
 /-- A smooth complex-valued form, read in the copy carrying the Hermitian Gram product, has the
 closed support of the form. -/
-theorem closure_setOf_toWithHermitianGram_ne_zero (α : SmoothForm I M ℂ k) :
+theorem closure_setOfPred_toWithHermitianGram_ne_zero (α : SmoothForm I M ℂ k) :
     closure {x | WithHermitianGram.toWithHermitianGram I M k x (α.val x) ≠ 0} =
       _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] ℂ) α.val := by
   simp only [EmbeddingLike.map_ne_zero_iff]

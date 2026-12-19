@@ -389,7 +389,7 @@ def simplex (n : ℕ) : PLCell.{0} where
           V.Nonempty}) = V ↔ x.weights.support = V.val := fun _ => Subtype.ext_iff
     simp only [preimage, mem_singleton_iff, mem_Iic, h]
     -- The order of `Finset` is inclusion by definition.
-    exact Convexity.StdSimplex.closure_setOf_support_eq V.val
+    exact Convexity.StdSimplex.closure_setOfPred_support_eq V.val
   dim V := V.val.card - 1
   isPseudomanifold V := isPseudomanifold_simplex (Nat.sub_add_cancel V.property.card_pos).symm
   mem_pseudomanifoldBoundary_iff V σ := by

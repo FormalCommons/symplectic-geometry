@@ -167,7 +167,7 @@ end SelfIndexingValues
 
 /-- The sublevels `{f ≤ q + 1/2}`, `q : ℤ`, of a real function form an increasing family of
 subsets. -/
-theorem monotone_setOf_le_intCast_add_half (f : M → ℝ) :
+theorem monotone_setOfPred_le_intCast_add_half (f : M → ℝ) :
     Monotone fun q : ℤ ↦ ({x | f x ≤ (q : ℝ) + 1 / 2} : Set (TopCat.of M)) :=
   fun _ _ h ↦ sublevel_mono f (by gcongr)
 
@@ -343,10 +343,10 @@ so this is `TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`. -/
 def IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex (hf : IsMorse I f)
     (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
     {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
-    (filteredSpaceChainComplex R (monotone_setOf_le_intCast_add_half f)).homology n ≅
+    (filteredSpaceChainComplex R (monotone_setOfPred_le_intCast_add_half f)).homology n ≅
       ((AlgebraicTopology.singularHomologyFunctor A n).obj R).obj (TopCat.of M) :=
   filteredSpaceChainComplexHomologyIsoSingularHomology (R := R)
-    (hX := monotone_setOf_le_intCast_add_half f)
+    (hX := monotone_setOfPred_le_intCast_add_half f)
     (fun j _ hn ↦ hf.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
       hself j R hn)
     (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
@@ -363,23 +363,23 @@ by the map `Hₙ(M) ⟶ Hₙ(Set.univ, ∅)`, is the map induced by the inclusio
 lemma IsMorse.homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex_hom
     (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
     {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
-    (filteredSpaceChainComplex R (monotone_setOf_le_intCast_add_half f)).homologyπ n ≫
+    (filteredSpaceChainComplex R (monotone_setOfPred_le_intCast_add_half f)).homologyπ n ≫
         (hf.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex hself R n).hom ≫
         ((AlgebraicTopology.singularHomologyFunctor A n).obj R).map
           (TopCat.isoOfHomeo (Homeomorph.Set.univ (TopCat.of M))).inv ≫
         (TopPair.ofInclusion (Set.empty_subset (Set.univ : Set (TopCat.of M)))).singularHomologyπ
           R n =
-      (filteredSpaceChainComplexCyclesIso (R := R) (hX := monotone_setOf_le_intCast_add_half f)
+      (filteredSpaceChainComplexCyclesIso (R := R) (hX := monotone_setOfPred_le_intCast_add_half f)
         (fun j _ hn ↦
           hf.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex hself j R
             hn) n).hom ≫
-        filteredSpaceBaseMap R (monotone_setOf_le_intCast_add_half f) (by lia)
+        filteredSpaceBaseMap R (monotone_setOfPred_le_intCast_add_half f) (by lia)
           (by lia : (n : ℤ) ≤ max ⌈⨆ x, f x⌉ (n + 1)) n ≫
         eqToHom (congrArg (TopPair.singularHomology · R n) (TopPair.ofInclusion_congr _ _
           (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
           (Set.eq_univ_of_univ_subset
             (setOfPred_le_ceil_iSup_add_half_eq_univ hf.contMDiff.continuous ▸
-              monotone_setOf_le_intCast_add_half f (le_max_left _ ((n : ℤ) + 1)))))) := by
+              monotone_setOfPred_le_intCast_add_half f (le_max_left _ ((n : ℤ) + 1)))))) := by
   rw [IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex]
   exact homologyπ_comp_filteredSpaceChainComplexHomologyIsoSingularHomology_hom _ _ _ n
 
@@ -442,9 +442,9 @@ def IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex (h
     (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
     {R : Type*} [CommRing R] [∀ W : ModuleCat.{u} R, HasProjectiveDimensionLE W 1]
     (V N : ModuleCat.{u} R) [Module.Projective R V] (n : ℕ) :
-    (filteredSpaceCochainComplex V R N (monotone_setOf_le_intCast_add_half f)).homology n ≅
+    (filteredSpaceCochainComplex V R N (monotone_setOfPred_le_intCast_add_half f)).homology n ≅
       (TopCat.of M).singularCohomology V R N n :=
-  filteredSpaceCochainComplexHomologyIso (monotone_setOf_le_intCast_add_half f)
+  filteredSpaceCochainComplexHomologyIso (monotone_setOfPred_le_intCast_add_half f)
     (fun j _ hn ↦ hf.isZero_singularCohomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
       hself j V N hn)
     (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)

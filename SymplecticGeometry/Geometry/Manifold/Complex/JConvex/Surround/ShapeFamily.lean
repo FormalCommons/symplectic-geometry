@@ -584,7 +584,7 @@ theorem contDiffOn_uncurry_sqrtSubLeaf (L : ℝ) (hδ : 0 ≤ δ) :
     (contDiffAt_const.sub (contDiffAt_fst.pow 2)) contDiffAt_snd hrad.ne').contDiffWithinAt
 
 /-- The domain `δ < r`, `|ℓ| < 8 r` of `contDiffOn_uncurry_sqrtSubLeaf` is open. -/
-theorem isOpen_setOf_lt_snd_and_abs_fst_lt (δ : ℝ) :
+theorem isOpen_setOfPred_lt_snd_and_abs_fst_lt (δ : ℝ) :
     IsOpen {p : ℝ × ℝ | δ < p.2 ∧ |p.1| < 8 * p.2} :=
   (isOpen_lt continuous_const continuous_snd).inter
     (isOpen_lt continuous_fst.abs (continuous_const.mul continuous_snd))
@@ -595,7 +595,7 @@ theorem contDiffAt_uncurry_sqrtSubLeaf (L : ℝ) (hδ : 0 ≤ δ) {q : ℝ × �
     (hq : δ < q.2 ∧ |q.1| < 8 * q.2) :
     ContDiffAt ℝ ∞ (Function.uncurry (sqrtSubLeaf L δ)) q :=
   (contDiffOn_uncurry_sqrtSubLeaf L hδ).contDiffAt
-    ((isOpen_setOf_lt_snd_and_abs_fst_lt δ).mem_nhds hq)
+    ((isOpen_setOfPred_lt_snd_and_abs_fst_lt δ).mem_nhds hq)
 
 /-- Each leaf `sqrtSubLeaf L δ ℓ` is continuous. -/
 theorem continuous_sqrtSubLeaf (L δ ℓ : ℝ) : Continuous (sqrtSubLeaf L δ ℓ) := by
@@ -698,7 +698,7 @@ theorem exists_convexShapeFamily_sqrt_sub :
     fun ℓ hℓ r hr ↦ hconv δ hδ ℓ hℓ r hr, sqrtSubLeaf_neg_eight_mul L δ,
     fun ℓ _ r hr ↦ ?_, fun ℓ _ ↦ tendsto_deriv_sqrtSubLeaf (by linarith) hδ ℓ,
     fun ℓ hℓ r hr ↦ ?_, fun r hr ↦ strictMonoOn_sqrtSubLeaf L hδ.le hr⟩⟩
-  · refine (isOpen_setOf_lt_snd_and_abs_fst_lt δ).mem_nhdsSet.2 ?_
+  · refine (isOpen_setOfPred_lt_snd_and_abs_fst_lt δ).mem_nhdsSet.2 ?_
     rintro ⟨ℓ, r⟩ ⟨hℓ, hr⟩
     rw [mem_Ioi] at hr
     exact ⟨hr, (abs_of_nonpos hℓ.2).trans_lt (by linarith [hℓ.1])⟩

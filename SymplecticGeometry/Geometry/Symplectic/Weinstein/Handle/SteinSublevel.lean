@@ -223,7 +223,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_suble
     · rwa [(S.eq_of_notMem_C t x hxC).2.2]
   /- Step 8, the conjugation, at the level `-2 * ε`. -/
   have ha' (x : S.W) (hx : S.ψ' x < -2 * ε) : S.ft 1 x < -2 * ε := by
-    have hfx : f x < -2 * ε := (Set.ext_iff.1 S.setOf_lt_eq x).1 hx
+    have hfx : f x < -2 * ε := (Set.ext_iff.1 S.setOfPred_lt_eq x).1 hx
     rwa [(S.eq_of_notMem_C 1 x (hoff x (by linarith))).2.2]
   have ha'O : {x | S.ft 1 x < -2 * ε} ⊆ S.O₈ := fun x hx ↦ by
     rw [mem_ofPred_eq] at hx
