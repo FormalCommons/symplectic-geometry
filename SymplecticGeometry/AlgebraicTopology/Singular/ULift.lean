@@ -23,7 +23,10 @@ universe by wrapping the spaces and the module in `ULift`. This file shows that 
 homology commutes with this change of universe: the universe lift of `Hₙ(P; M)` is
 `Hₙ(P'; M')`, where `P'` is the lifted pair and `M'` the lifted module
 (`TopPair.uliftSingularHomologyIso`), naturally in maps of pairs
-(`TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom`).
+(`TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom`). With the same comparison for
+the singular homology of a space (`TopCat.uliftSingularHomologyIso`) it commutes with the
+connecting morphisms of the long exact sequences
+(`TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom`).
 
 The comparison is built in three steps.
 
@@ -38,7 +41,9 @@ The comparison is built in three steps.
   homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X`, so the singular simplicial set of the lift is the
   lift of the singular simplicial set (`TopCat.toSSetUliftIso`), and likewise for pairs
   (`TopPair.toSSetPairUliftIso`).
-* Combining the two gives `TopPair.uliftSingularHomologyIso`.
+* Combining the two gives `TopPair.uliftSingularHomologyIso`. Its compatibility with the connecting
+  morphisms comes from that of exact functors (`CategoryTheory.ShortComplex.ShortExact.map_δ`)
+  and the naturality of the connecting morphism in maps of short exact sequences.
 
 ## Main definitions
 
@@ -46,7 +51,8 @@ The comparison is built in three steps.
   and of topological pairs.
 * `SSet.uliftHomologyIso`, `SSetPair.uliftHomologyIso`: the comparison for the homology of
   simplicial sets and of their pairs.
-* `TopPair.uliftSingularHomologyIso`: the comparison for relative singular homology.
+* `TopCat.uliftSingularHomologyIso`, `TopPair.uliftSingularHomologyIso`: the comparison for
+  singular homology and for relative singular homology.
 
 ## References
 
@@ -201,12 +207,13 @@ end SSet
 
 namespace SSetPair
 
-instance (P : SSetPair.{v}) : Mono (SSet.uliftFunctor.{u}.map P.hom) := by
+/-- The universe lift of simplicial sets preserves monomorphisms. -/
+instance {X Y : SSet.{v}} (f : X ⟶ Y) [Mono f] : Mono (SSet.uliftFunctor.{u}.map f) := by
   rw [NatTrans.mono_iff_mono_app]
   intro n
   rw [mono_iff_injective]
   intro x y h
-  have := (NatTrans.mono_iff_mono_app P.hom).1 inferInstance n
+  have := (NatTrans.mono_iff_mono_app f).1 inferInstance n
   rw [mono_iff_injective] at this
   exact ULift.ext (this (by simpa using congrArg ULift.down h))
 

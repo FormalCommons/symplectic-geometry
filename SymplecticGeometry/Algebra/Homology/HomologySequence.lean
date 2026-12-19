@@ -41,10 +41,9 @@ lemma liftCycles_homologyπ_mapHomologicalComplexCompHomologyFunctorIso_hom_app
   rw [F.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app, F.map_comp,
     ← assoc]
   congr 1
-  rw [← cancel_mono (F.map (K.iCycles i)), assoc]
-  erw [(K.sc i).mapCyclesIso_hom_iCycles F]
-  rw [← F.map_comp, liftCycles_i]
-  exact liftCycles_i _ _ _ _ _
+  rw [← cancel_mono (F.map (K.iCycles i)), assoc, ← F.map_comp, liftCycles_i]
+  -- `K.iCycles i` is the inclusion of the cycles of the short complex `K.sc i`
+  exact (congrArg (_ ≫ ·) ((K.sc i).mapCyclesIso_hom_iCycles F)).trans (liftCycles_i _ _ _ _ _)
 
 end HomologicalComplex
 
