@@ -38,6 +38,9 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
 
 * `SymplecticGeometry.CollarChartData`: a local collar of `B` in `Y` at `p` and a chart of `M`
   whose compact set contains `p` and the point of the collar at depth `1 / 2`.
+* `SymplecticGeometry.CollarChartData.segment`: the collar segment from `p` to the point at
+  depth `1 / 2`, as a subset of `M`; `SymplecticGeometry.CollarChartData.inter_segment_subset`:
+  it meets `B` only in `p`.
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` stating its four steps.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
@@ -130,6 +133,46 @@ lemma subtypeVal_preimage_subset :
     ContinuousMap.subtypeVal Y ⁻¹' {((c.collar (c.base, CollarModel.half) : Y) : M)} ⊆
       {c.collar (c.base, CollarModel.half)} :=
   fun _ hx ↦ Subtype.ext hx
+
+/-! ### The collar segment in `M` -/
+
+/-- The segment of the collar from `p` up to the point at depth `1 / 2`, as a subset of `M`: the
+image in `M` of `TauCeti.IsCollar.collarSegment c.collar c.base`. -/
+def segment : Set M :=
+  Subtype.val '' IsCollar.collarSegment c.collar c.base
+
+lemma segment_def : c.segment = Subtype.val '' IsCollar.collarSegment c.collar c.base :=
+  (rfl)
+
+/-- The collar segment lies in `Y`. -/
+lemma segment_subset : c.segment ⊆ Y := by
+  rw [segment_def]
+  exact Subtype.coe_image_subset _ _
+
+/-- The point `p` lies on the collar segment. -/
+lemma mem_segment : p ∈ c.segment := by
+  rw [segment_def]
+  exact ⟨_, IsCollar.coe_mem_collarSegment c.isCollar c.base, c.coe_base⟩
+
+/-- The point of the collar at depth `1 / 2` lies on the collar segment. -/
+lemma collar_half_mem_segment : ((c.collar (c.base, CollarModel.half) : Y) : M) ∈ c.segment := by
+  rw [segment_def]
+  exact mem_image_of_mem _ (IsCollar.apply_half_mem_collarSegment c.collar c.base)
+
+/-- The collar segment meets the boundary `B` only in `p`. -/
+lemma inter_segment_subset : B ∩ c.segment ⊆ {p} := by
+  rintro _ ⟨hxB, y, hy, rfl⟩
+  rw [mem_singleton_iff, ← c.coe_base]
+  exact congrArg Subtype.val (c.inter_collarSegment_subset ⟨hxB, hy⟩)
+
+/-- The point of the collar at depth `1 / 2` is not in the boundary `B`. -/
+lemma collar_half_notMem : ((c.collar (c.base, CollarModel.half) : Y) : M) ∉ B :=
+  IsCollar.apply_half_notMem_of_inter_collarSegment_subset c.isCollar c.base
+    c.inter_collarSegment_subset
+
+/-- The point of the collar at depth `1 / 2` is not `p`. -/
+lemma collar_half_ne : ((c.collar (c.base, CollarModel.half) : Y) : M) ≠ p :=
+  fun h ↦ c.collar_half_notMem (h.symm ▸ c.mem)
 
 variable [T2Space M]
 
