@@ -3067,29 +3067,6 @@ Palais1960.
 
 ## Items of the plan
 
-### Atlas of a section only over a base of positive dimension
-
-- **Kind:** `difference`.
-- **Where:** `Z9RRD` *The zero set of a section as a space with an implicit
-  atlas*, statement `TDZSB@1`, both the atlas and the class; [Pardon2016],
-  Definition 5.3.1 and Proposition 5.3.4.
-- **Difference:** the plan and Pardon allow any smooth manifold, possibly
-  with boundary, as the base. The library defines the regular loci
-  (`SymplecticGeometry.SectionThickeningIndex.regLocus`) and, by the
-  design (`design/virtual-fundamental-class.md`, `ZeroSet/Atlas.lean` and
-  `ZeroSet/EulerClass.lean`), `sectionZeroSetAtlas` and
-  `virtualClass_sectionZeroSetAtlas` only for a base modelled on the
-  half-space `𝓡∂ (m + 1)`, because the boundary condition of the regular
-  loci uses Tau Ceti's `TauCeti.boundaryTangentSpace`, which exists only
-  for that model. This leaves out a base of dimension zero. For the class,
-  where the base has no boundary, the library asks for
-  `BoundarylessManifold (𝓡∂ (m + 1)) B`; a manifold charted on
-  `EuclideanSpace ℝ (Fin (m + 1))` enters through Tau Ceti's
-  `TauCeti.HalfSpaceModel`, so only dimension zero is lost.
-- **Compared with:** the plan and [Pardon2016], read in the arXiv e-print
-  arXiv:1309.2370.
-- **Issue:** #19383.
-
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.
