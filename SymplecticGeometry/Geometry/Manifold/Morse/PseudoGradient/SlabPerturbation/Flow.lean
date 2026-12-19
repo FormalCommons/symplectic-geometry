@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric
+import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # The flow of a finite-dimensional family of perturbations of a vector field
@@ -189,8 +190,7 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
   -- The second derivative of `Ψ` at `(0, t)` is symmetric.
   set p₀ : (ι → ℝ) × ℝ := (0, t)
   have hΨ₀ := hΨ p₀ hp₀
-  have hG : DifferentiableAt ℝ (fderiv ℝ Ψ) p₀ :=
-    (hΨ₀.fderiv_right (m := 1) (by simp)).differentiableAt (by simp)
+  have hG := hΨ₀.hasFDerivAt_fderiv (by simp)
   have hsymm := hΨ₀.isSymmSndFDerivAt (by simp)
   -- The chart fields are differentiable at the chart image of `φ p₀`.
   have hq₀ : φ p₀ ∈ e.source := hp₀
@@ -213,26 +213,28 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
   have hEq : (fun p ↦ fderiv ℝ Ψ p (0, 1)) =ᶠ[𝓝 p₀]
       fun p ↦ A (Ψ p) + ∑ i, p.1 i • B i (Ψ p) :=
     Filter.eventually_of_mem (hU.mem_nhds hp₀) hF
-  have hGd : HasFDerivAt (fun p ↦ fderiv ℝ Ψ p (0, 1))
-      ((fderiv ℝ (fderiv ℝ Ψ) p₀).flip (0, 1)) p₀ := by
-    simpa using hG.hasFDerivAt.clm_apply (hasFDerivAt_const ((0 : ι → ℝ), (1 : ℝ)) p₀)
+  have hGd := hΨ₀.hasFDerivAt_fderiv_apply (by simp) ((0 : ι → ℝ), (1 : ℝ))
   have hL := DFunLike.congr_fun (hGd.unique (hFd.congr_of_eventuallyEq hEq)) (w, 0)
   -- The derivative in time of the partial derivative `u ↦ ∂ₛΨ(0, u) w`.
   have hc : HasDerivAt (fun u ↦ fderiv ℝ Ψ (0, u) (w, 0))
       (fderiv ℝ (fderiv ℝ Ψ) p₀ (0, 1) (w, 0)) t := by
-    have h := hG.hasFDerivAt.comp_hasDerivAt t
+    have h := hG.comp_hasDerivAt t
       ((hasDerivAt_const t (0 : ι → ℝ)).prodMk (hasDerivAt_id t))
     simpa using h.clm_apply (hasDerivAt_const t ((w, 0) : (ι → ℝ) × ℝ))
   refine (hc.congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [(continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
       (hU.mem_nhds hp₀)] with u hu using hJ u hu
   · rw [hsymm, hJ t hp₀, ← h0 t]
-    simp only [ContinuousLinearMap.flip_apply] at hL
+    -- Evaluate the `smulRight` terms at `(w, 0)` while `B` is folded: unfolded, its values
+    -- have the type of a tangent space, where `simp` does not apply `smulRight_apply`.
+    have hB : ∀ i, ((ContinuousLinearMap.proj i).comp
+        (ContinuousLinearMap.fst ℝ (ι → ℝ) ℝ)).smulRight (B i (Ψ p₀)) (w, 0) =
+          w i • B i (Ψ p₀) := fun i ↦ by
+      simp [ContinuousLinearMap.smulRight_apply]
+    simp only [ContinuousLinearMap.flip_apply, add_apply, ContinuousLinearMap.comp_apply, sum_apply,
+      smul_apply, hB] at hL
     rw [hL]
     simp [p₀, Ψ, B]
-    -- What is left differs only by the `show E from` ascription of the statement and the
-    -- evaluation of `smulRight` at `(w, 0)`, which `simp` does not see through the tangent spaces.
-    rfl
 
 end TauCeti
 
