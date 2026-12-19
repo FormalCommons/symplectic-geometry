@@ -70,8 +70,8 @@ into a pull-back of a distribution is smooth when its lift to the tangent bundle
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapters 3
-  and 10, for tangent maps and vector bundles.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapters 3 and 10, for tangent maps and vector bundles.
 -/
 
 public section

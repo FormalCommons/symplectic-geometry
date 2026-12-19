@@ -26,8 +26,8 @@ that stays where the hypotheses on `f` hold, and so globally: `f` is constant on
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 19
-  (distributions and foliations).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 19 (distributions and foliations).
 -/
 
 public section

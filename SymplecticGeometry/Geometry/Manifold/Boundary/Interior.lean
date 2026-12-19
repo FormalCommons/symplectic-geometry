@@ -71,7 +71,7 @@ across it by `TauCeti.Manifold.Orientation.map`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 1, Proposition 1.17, and Chapter 15 (pulling back orientations along local
   diffeomorphisms).
 -/

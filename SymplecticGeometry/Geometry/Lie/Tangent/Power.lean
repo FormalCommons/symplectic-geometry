@@ -36,7 +36,7 @@ derivations.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 7 (Lie groups).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Chapter 7 (Lie groups).
 -/
 
 public section
