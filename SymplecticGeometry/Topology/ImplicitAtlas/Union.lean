@@ -22,9 +22,10 @@ footprint maps, boundaries and local product models are those of `𝒜₁` on th
 those of `𝒜₂` on the second. This is the disjoint union of atlases with the same index set that
 Pardon uses in the disjoint union property of the virtual fundamental class [Pardon2016, §5.2].
 
-Tau Ceti's disjoint union `TauCeti.ImplicitAtlasWithBoundary.sum` is a different atlas: it is
-indexed by `A₁ ⊕ A₂`, and its thickening at an index set with indices of both atlases is empty.
-No reindexing of it gives thickenings `X₁_I ⊕ X₂_I`, so the union is built here.
+Tau Ceti's disjoint union `TauCeti.ImplicitAtlas.sum` is a different atlas: it is defined only
+for atlases without boundary (Tau Ceti has no sum of atlases with boundary), it is indexed by
+`A₁ ⊕ A₂`, and its thickening at an index set with indices of both atlases is empty. No
+reindexing of it gives thickenings `X₁_I ⊕ X₂_I`, so the union is built here.
 
 ## Main definitions
 
@@ -35,7 +36,12 @@ No reindexing of it gives thickenings `X₁_I ⊕ X₂_I`, so the union is built
 
 The construction of `TauCeti.ImplicitAtlas.Core.union` follows Tau Ceti's
 `TauCeti.ImplicitAtlas.Core.sum`: the footprint map is the sum of the two footprint maps,
-through `Homeomorph.subtypeSum`, and each axiom is checked on the two summands.
+through `Homeomorph.subtypeSum`, and each axiom is checked on the two summands. The local
+product models of `TauCeti.ImplicitAtlasWithBoundary.union`, charts of `𝒜₁` or `𝒜₂` lifted
+along `Sum.inl` or `Sum.inr` by `OpenPartialHomeomorph.liftOpenEmbedding`, follow
+`TauCeti.ImplicitAtlas.sum` and `TauCeti.ImplicitAtlas.exists_openPartialHomeomorph_sum_inl`
+and `_inr`. The lemmas on the data of the union mirror Tau Ceti's ones for `sum`
+(`sumAct`, `sumKuranishi`, `baseHomeomorph_sum_inl`, `footprintMap_sum_inl`, `toCore_sum`).
 
 ## References
 
@@ -66,12 +72,8 @@ def unionAct (act₁ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₁ I ≃�
     (act₂ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₂ I ≃ₜ T₂ I)) (I : Finset A) :
     ((α : I) → Γ α) →* (T₁ I ⊕ T₂ I ≃ₜ T₁ I ⊕ T₂ I) where
   toFun g := (act₁ I g).sumCongr (act₂ I g)
-  map_one' := Homeomorph.ext fun
-    | .inl x => congrArg Sum.inl (DFunLike.congr_fun (map_one (act₁ I)) x)
-    | .inr y => congrArg Sum.inr (DFunLike.congr_fun (map_one (act₂ I)) y)
-  map_mul' g g' := Homeomorph.ext fun
-    | .inl x => congrArg Sum.inl (DFunLike.congr_fun (map_mul (act₁ I) g g') x)
-    | .inr y => congrArg Sum.inr (DFunLike.congr_fun (map_mul (act₂ I) g g') y)
+  map_one' := by simp only [map_one]; exact Homeomorph.sumCongr_refl
+  map_mul' g g' := by simp only [map_mul]; exact (Homeomorph.sumCongr_trans ..).symm
 
 @[simp]
 theorem unionAct_inl (I : Finset A) (g : (α : I) → Γ α) (x : T₁ I) :
@@ -509,6 +511,24 @@ theorem inl_mem_boundary_union {I : Finset A} {x : T₁ I} :
 theorem inr_mem_boundary_union {I : Finset A} {y : T₂ I} :
     (.inr y : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).boundary I ↔ y ∈ 𝒜₂.boundary I :=
   Iff.rfl
+
+/-- On the first summand, the footprint map `ψ_IJ` of the union is `ψ₁_IJ`. -/
+@[simp]
+theorem footprintMap_union_inl {I J : Finset A} (h : I ⊆ J) (x : T₁ J)
+    (hx : (.inl x : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) :
+    (𝒜₁.union 𝒜₂).footprintMap h ⟨.inl x, hx⟩ =
+      .inl (𝒜₁.footprintMap h
+        ⟨x, by rwa [toCore_union, ImplicitAtlas.Core.inl_mem_kuranishiZeroSet_union] at hx⟩) :=
+  (rfl)
+
+/-- On the second summand, the footprint map `ψ_IJ` of the union is `ψ₂_IJ`. -/
+@[simp]
+theorem footprintMap_union_inr {I J : Finset A} (h : I ⊆ J) (y : T₂ J)
+    (hy : (.inr y : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) :
+    (𝒜₁.union 𝒜₂).footprintMap h ⟨.inr y, hy⟩ =
+      .inr (𝒜₂.footprintMap h
+        ⟨y, by rwa [toCore_union, ImplicitAtlas.Core.inr_mem_kuranishiZeroSet_union] at hy⟩) :=
+  (rfl)
 
 end ImplicitAtlasWithBoundary
 
