@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.TotalComplex
 public import SymplecticGeometry.Topology.Stratification.CellLike
+public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
 
 /-!
@@ -32,7 +33,7 @@ double complex.
   the inclusion `M^{≤s} ⊆ M^{≤t}` and the coboundary. The composite of two of them through a
   stratum of dimension `dim s + 1` depends only on the two ends and the composite of the
   coboundaries (`SymplecticGeometry.stratumChainsMap_comp_stratumChainsMap`).
-* `SymplecticGeometry.stratifiedChainsDoubleComplex σ p L d h`: the double complex whose column
+* `SymplecticGeometry.stratifiedChainsDoubleComplex p L d h`: the double complex whose column
   of index `i : ℕ` is the sum over the strata of codimension `i` (that is, `dim s = d - i`) of
   their chains, with the stratum maps as first differential. Its square vanishes
   (`SymplecticGeometry.stratifiedChainsColumnD_comp`): through the diamond property of cell-like
@@ -56,9 +57,9 @@ complex is the sum of the stratum maps, with no sign, and of `(-1) ^ i` times th
 relative chains (`SymplecticGeometry.stratifiedChainsι_D₂`). Pardon gives the line of `s` the
 parity `d - dim s` and makes the coboundaries odd. With the line written to the left of the
 chains, `o_s ⊗ C_*`, the Koszul rule gives exactly these signs: the odd coboundary meets nothing
-before it, and the boundary of chains passes the line, of parity `i`. Pardon and the plan write
-the line to the right, `C_* ⊗ o_s`; the Koszul isomorphism `c ⊗ o ↦ (-1) ^ (i * j) o ⊗ c`, for
-`c` of degree `j`, identifies their complex with this one.
+before it, and the boundary of chains passes the line, of parity `i`. With the line written to
+the right, `C_* ⊗ o_s`, as the plan writes its lines, the Koszul isomorphism
+`c ⊗ o ↦ (-1) ^ (i * j) o ⊗ c`, for `c` of degree `j`, identifies that complex with this one.
 
 ## References
 
@@ -73,27 +74,6 @@ noncomputable section
 open CategoryTheory Limits Set
 
 universe w v u
-
-namespace HomologicalComplex₂
-
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasFiniteCoproducts C]
-
-/-- A double complex of chain complexes indexed by `ℕ` has a total complex in a category with
-finite coproducts, since a total degree is the sum of finitely many pieces. -/
-instance hasTotal_down_nat
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
-    K.HasTotal (ComplexShape.down ℕ) := fun n ↦ by
-  have : Finite ((ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ)) ⁻¹' {n}) := by
-    refine Set.Finite.subset (Set.finite_Iic (n, n)) ?_
-    rintro ⟨a, b⟩ h
-    simp only [mem_preimage, mem_singleton_iff] at h
-    simp only [mem_Iic, Prod.mk_le_mk]
-    simp at h
-    omega
-  infer_instance
-
-end HomologicalComplex₂
 
 namespace SymplecticGeometry
 
@@ -132,7 +112,7 @@ def stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPai
 theorem stratumPairMap_comp_stratumPairMap {s t u : S} (hst : s ≤ t) (htu : t ≤ u) :
     stratumPairMap σ p hst ≫ stratumPairMap σ p htu = stratumPairMap σ p (hst.trans htu) := by
   rw [stratumPairMap, stratumPairMap, stratumPairMap, ← TopPair.ofInclusionMap_comp]
-  rfl
+  simp only [ContinuousMap.inclusion_comp_inclusion]
 
 section Preadditive
 
@@ -374,7 +354,7 @@ theorem stratifiedChainsι_D₁ [Fintype S] (h : TauCeti.IsCellLike σ dim) (s :
   rw [
     HomologicalComplex₂.d₁_eq _ _ (by simp : (ComplexShape.down ℕ).Rel (i + 1) i) _ _ hn']
   have hε : (ComplexShape.down ℕ).ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (i + 1, j) = 1 :=
-    rfl
+    by simp
   have hinv : (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).inv.f j ≫
       (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).hom.f j = 𝟙 _ := by
     rw [← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f]
