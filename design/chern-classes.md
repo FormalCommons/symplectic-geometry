@@ -896,8 +896,7 @@ maps out of `(C(K; R) ⊗ C(L; S)) ⊗ C(M; T)` is determined by its values on
 the triples of top simplices of standard simplices, with
 `SSet.tripleTensorChainComplex_X_hom_ext`. It adds
 the cone `SSet.stdSimplex.tripleProdConeChain` on the chains of
-`(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` and `SSet.tripleTensorChainComplexXDesc`, the maps
-out of a triple tensor product of chain groups.
+`(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]`.
 
 ### `AlgebraicTopology/SimplicialSet/ShuffleAssoc.lean`
 

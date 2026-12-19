@@ -36,16 +36,14 @@ The proofs adapt those of the auxiliary lemmas of Tau Ceti's `SSet.tensorChainCo
 and the cone and its boundary formula adapt Tau Ceti's `SSet.stdSimplex.prodConeChain` and
 `SSet.stdSimplex.prodConeChain_d`, and its naturality in the coefficient object
 (`SSet.stdSimplex.tripleProdConeChain_chainComplexFunctor_map_app_f`) adapts
-`SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.  Maps out of the triple tensor
-products of chain groups are described as in Tau Ceti's `SSet.tensorChainComplexXDesc`.
+`SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.
 
 ## Main definitions and results
 
 * `SSet.stdSimplex.tripleProdConeChain`: the cone from `((0, 0), 0)` on the simplicial chains of
   `(Δ[a] × Δ[b]) × Δ[c]`, with `SSet.stdSimplex.tripleProdConeChain_d` its boundary formula.
-* `SSet.tripleTensorChainComplexXDesc`: the morphism out of
-  `(Cₚ(K; R) ⊗ C_q(L; S)) ⊗ C_r(M; T)` given on the summand of each triple of simplices, with
-  `SSet.tripleTensorChainComplexX_hom_ext`.
+* `SSet.tripleTensorChainComplexX_hom_ext`: morphisms out of
+  `(Cₚ(K; R) ⊗ C_q(L; S)) ⊗ C_r(M; T)` are determined on the summand of each triple of simplices.
 * `SSet.ιTripleTensorChainComplex`: the summand of a triple of simplices in the chains of degree `n`
   of `(C(K; R) ⊗ C(L; S)) ⊗ C(M; T)`, with the extensionality lemma
   `SSet.tripleTensorChainComplex_X_hom_ext`.
@@ -159,50 +157,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] [Mo
   [∀ J : Type w, PreservesColimitsOfShape (Discrete J) (tensorLeft R)]
   [∀ J : Type w, PreservesColimitsOfShape (Discrete J) (tensorLeft (R ⊗ S))]
   [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight X)]
-
-/-- The morphism out of `(Cₚ(K; R) ⊗ C_q(L; S)) ⊗ C_r(M; T)` given by a morphism
-`φ x y z : (R ⊗ S) ⊗ T ⟶ A` for each `p`-simplex `x` of `K`, `q`-simplex `y` of `L` and
-`r`-simplex `z` of `M` (`SSet.ιChainComplex_tensorHom_tensorHom_tripleTensorChainComplexXDesc`).
-When tensoring preserves coproducts, `(Cₚ(K; R) ⊗ C_q(L; S)) ⊗ C_r(M; T)` is the coproduct of one
-copy of `(R ⊗ S) ⊗ T` for each such triple. -/
-def tripleTensorChainComplexXDesc (φ : K _⦋p⦌ → L _⦋q⦌ → M _⦋r⦌ → ((R ⊗ S) ⊗ T ⟶ A)) :
-    ((K.chainComplex R).X p ⊗ (L.chainComplex S).X q) ⊗ (M.chainComplex T).X r ⟶ A :=
-  Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit
-    (tensorRight ((L.chainComplex S).X q) ⋙ tensorRight ((M.chainComplex T).X r)) _ _
-      (K.isColimitChainComplexXCofan R p)) fun x ↦
-    Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit
-      (tensorLeft R ⋙ tensorRight ((M.chainComplex T).X r)) _ _
-        (L.isColimitChainComplexXCofan S q)) fun y ↦
-      Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit (tensorLeft (R ⊗ S)) _ _
-        (M.isColimitChainComplexXCofan T r)) (φ x y)
-
-/-- The morphism `SSet.tripleTensorChainComplexXDesc φ` on the summand of a triple of simplices
-`(x, y, z)` is `φ x y z`. -/
-@[reassoc]
-lemma ιChainComplex_tensorHom_tensorHom_tripleTensorChainComplexXDesc
-    (φ : K _⦋p⦌ → L _⦋q⦌ → M _⦋r⦌ → ((R ⊗ S) ⊗ T ⟶ A)) (x : K _⦋p⦌) (y : L _⦋q⦌)
-    (z : M _⦋r⦌) :
-    ((K.ιChainComplex x ⊗ₘ L.ιChainComplex y) ⊗ₘ M.ιChainComplex z) ≫
-        tripleTensorChainComplexXDesc φ = φ x y z := by
-  have h₁ := Cofan.IsColimit.fac (isColimitCofanMkObjOfIsColimit
-    (tensorRight ((L.chainComplex S).X q) ⋙ tensorRight ((M.chainComplex T).X r)) _ _
-      (K.isColimitChainComplexXCofan R p)) (fun x ↦
-    Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit
-      (tensorLeft R ⋙ tensorRight ((M.chainComplex T).X r)) _ _
-        (L.isColimitChainComplexXCofan S q)) fun y ↦
-      Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit (tensorLeft (R ⊗ S)) _ _
-        (M.isColimitChainComplexXCofan T r)) (φ x y)) x
-  have h₂ := Cofan.IsColimit.fac (isColimitCofanMkObjOfIsColimit
-      (tensorLeft R ⋙ tensorRight ((M.chainComplex T).X r)) _ _
-        (L.isColimitChainComplexXCofan S q)) (fun y ↦
-      Cofan.IsColimit.desc (isColimitCofanMkObjOfIsColimit (tensorLeft (R ⊗ S)) _ _
-        (M.isColimitChainComplexXCofan T r)) (φ x y)) y
-  have h₃ := Cofan.IsColimit.fac (isColimitCofanMkObjOfIsColimit (tensorLeft (R ⊗ S)) _ _
-        (M.isColimitChainComplexXCofan T r)) (φ x y) z
-  simp only [cofan_mk_inj, Functor.comp_map, Functor.flip_obj_map, curriedTensor_map_app,
-    curriedTensor_obj_map] at h₁ h₂ h₃
-  rw [tensorHom_def', tensorHom_def', comp_whiskerRight, Category.assoc, Category.assoc,
-    tripleTensorChainComplexXDesc, h₁, h₂, h₃]
 
 /-- Morphisms out of `(Cₚ(K; R) ⊗ C_q(L; S)) ⊗ C_r(M; T)` are determined on the summands of
 triples of simplices. -/
