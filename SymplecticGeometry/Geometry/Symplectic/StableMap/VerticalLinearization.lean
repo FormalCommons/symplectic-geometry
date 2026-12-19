@@ -127,18 +127,6 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [I.Boundaryless]
   {J : SmoothAlmostComplexStructure I M}
 
-/-- Two smooth families through `u₀` and `e₀` with the same first-order data `(ξ, ė)` have the
-same vertical linearization, read as a section along `u₀`. -/
-private theorem linearization_eq_of_variation_eq (η : Perturbation C E J) {u₀ : (Σ i, C i) → M}
-    {e₀ : E} {u u' : ℝ → (Σ i, C i) → M} {e e' : ℝ → E} (hu : IsSmoothFamily I u)
-    (hu' : IsSmoothFamily I u') (he : ContDiff ℝ ∞ e) (he' : ContDiff ℝ ∞ e') (hu0 : u 0 = u₀)
-    (hu0' : u' 0 = u₀) (he0 : e 0 = e₀) (he0' : e' 0 = e₀) (ξ : ∀ w, TangentSpace I (u₀ w))
-    (hξ : ∀ z, variation I u z = ξ z) (hξ' : ∀ z, variation I u' z = ξ z) {ė : E}
-    (hė : deriv e 0 = ė) (hė' : deriv e' 0 = ė) (z : Σ i, C i) :
-    linearization η u e z = linearization η u' e' z :=
-  linearization_eq_of_eq η hu hu' he he' (hu0.trans hu0'.symm) (he0.trans he0'.symm)
-    (fun w ↦ (hξ w).trans (hξ' w).symm) (hė.trans hė'.symm) z
-
 /-- The **vertical linearization at `(u₀, e₀)`** of the thickened Cauchy–Riemann operator
 `(u, e) ↦ ∂bar_J u + η u e`, on a submodule `V` of pairs `(ξ, ė)` each of which is realized by a
 smooth family through `(u₀, e₀)` that respects the nodes `d` (`hV`): the linear map sending
@@ -190,7 +178,8 @@ theorem linearizationMap_apply {d : NodalGluing.FlagPairData ι Flag C} (η : Pe
     (hė : deriv e 0 = (p : (∀ w, TangentSpace I (u₀ w)) × E).2) (z : Σ i, C i) :
     linearizationMap d η u₀ e₀ V hV p z = linearization η u e z := by
   obtain ⟨hu0', he0', hu', he', -, hξ', hė'⟩ := (hV _ p.property).choose_spec.choose_spec
-  exact linearization_eq_of_variation_eq η hu' hu he' he hu0' hu0 he0' he0 _ hξ' hξ hė' hė z
+  exact linearization_eq_of_eq η hu' hu he' he (hu0'.trans hu0.symm) (he0'.trans he0.symm)
+    (fun w ↦ (hξ' w).trans (hξ w).symm) (hė'.trans hė.symm) z
 
 /-- **Regularity from the bundled linearization.** Let `V` be a submodule of pairs realized at
 `(u₀, e₀)` by smooth families that respect the nodes. If `u₀` is smooth on each component,
