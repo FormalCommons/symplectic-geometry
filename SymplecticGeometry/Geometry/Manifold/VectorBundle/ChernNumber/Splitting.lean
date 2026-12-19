@@ -51,7 +51,7 @@ over `X`, since the boundary class vanishes in the homology of `X`.
 A compact surface `S` with boundary, modelled on the half-plane `EuclideanHalfSpace 2`, is a case
 of this setting: `X = S`, `M` is Tau Ceti's charted interior `(𝓡∂ 2).interior S` over `ℝ²`,
 `ι` is its inclusion, an open embedding
-(`ModelWithCorners.isOpen_interior_of_finiteDimensional`) whose range is the complement of the
+(`ModelWithCorners.isOpenEmbedding_subtypeVal_interior`) whose range is the complement of the
 boundary (`ModelWithCorners.range_subtypeVal_interior`), the collared map is the
 inclusion of the boundary (`TauCeti.isCollared_subtypeVal_boundary_of_compactSpace`), and the
 homological orientation comes from a smooth orientation of the interior
@@ -334,7 +334,7 @@ collared by `TauCeti.isCollared_subtypeVal_boundary_of_compactSpace`. -/
 def boundaryMaslovIndex (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ)) : ℤ :=
   (o.toHomologicalOrientation finrank_euclideanSpace_fin).boundaryMaslovIndex
     finrank_euclideanSpace_fin
-    ((𝓡∂ 2).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+    ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
     (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace
     (Ψ.comp (.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset))
 
@@ -342,7 +342,7 @@ theorem boundaryMaslovIndex_def (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n �
     o.boundaryMaslovIndex Ψ =
       (o.toHomologicalOrientation finrank_euclideanSpace_fin).boundaryMaslovIndex
         finrank_euclideanSpace_fin
-        ((𝓡∂ 2).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace
         (Ψ.comp (.inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.subset)) :=
   (rfl)
@@ -439,7 +439,7 @@ theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2
   have hE : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 0 + 1 := finrank_euclideanSpace_fin
   have hcl : ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
       finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
-      ((𝓡∂ 2).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+      ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
       (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace =
       ((boundaryOrientation o).toHomologicalOrientation hE).mapFundamentalClass hE j :=
     boundaryClass_eq_mapFundamentalClass_of_surface o
