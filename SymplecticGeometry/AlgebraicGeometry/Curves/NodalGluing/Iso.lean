@@ -149,7 +149,6 @@ end Iso
 
 /-- The action of an automorphism of a curve on its Serre graph is the isomorphism of Serre graphs
 that the automorphism induces. -/
-@[simp]
 theorem Aut.toSerreGraphAut_apply (e : Aut I n d) :
     Aut.toSerreGraphAut I n d e = e.toSerreGraphIso :=
   SerreGraph.Iso.ext (fun i ↦ congrArg (· i) (Aut.toSerreGraphAut_equivV e))
