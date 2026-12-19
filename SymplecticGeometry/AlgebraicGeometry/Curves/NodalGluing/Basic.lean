@@ -30,6 +30,14 @@ itself injects into the glued curve, and embeds as a closed subset when it is co
 and that the points of the
 normalization that are not flag points are dense when the components have no isolated points
 (`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
+
+Finally, it defines the components that Tau Ceti's contractions of a marked nodal curve apply
+to: `TauCeti.NodalGluing.Marking.IsContractibleTail`, a tail, carrying a single flag point, with
+at most one mark, and `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`, a bridge, carrying two flag
+points of two different nodes, with no mark. The flag points that they choose
+(`TauCeti.NodalGluing.Marking.IsContractibleTail.flag`,
+`TauCeti.NodalGluing.Marking.IsUnmarkedBridge.flags`) give the hypotheses of Tau Ceti's
+`TauCeti.NodalGluing.Marking.contractTail` and `TauCeti.NodalGluing.Marking.contractBridge`.
 -/
 
 public section
@@ -141,6 +149,81 @@ theorem specialPoints_reindex {L' : Type*} (m : Marking d L) (e : L' ≃ L) (i :
   ext x
   simp only [mem_specialPoints_iff, point_reindex, Equiv.coe_toEmbedding]
   exact or_congr_right (e.surjective.exists (p := fun l ↦ m.point l = ⟨i, x⟩)).symm
+
+/-! ### Tails and bridges to contract -/
+
+section TailBridge
+
+/-- A component `v` of a marked nodal curve is a **tail with at most one mark** when exactly one
+flag point lies on `v` and at most one mark does. These are the hypotheses under which Tau Ceti's
+`TauCeti.NodalGluing.Marking.contractTail` contracts `v`. -/
+structure IsContractibleTail (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly one flag point lies on `v`. -/
+  exists_flagPoint_fst_eq_iff : ∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀
+  /-- At most one mark lies on `v`. -/
+  subsingleton_marks : {l | (m.point l).1 = v}.Subsingleton
+
+/-- A component `v` of a marked nodal curve is an **unmarked bridge** when exactly two flag
+points lie on `v`, of two different nodes, and no mark does. These are the hypotheses under which
+Tau Ceti's `TauCeti.NodalGluing.Marking.contractBridge` contracts `v`. -/
+structure IsUnmarkedBridge (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly two flag points lie on `v`, and they belong to two different nodes. -/
+  exists_flagPoint_fst_eq_iff : ∃ p : Fin 2 → Flag × Bool,
+    (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1
+  /-- No mark lies on `v`. -/
+  point_fst_ne : ∀ l, (m.point l).1 ≠ v
+
+variable {m : Marking d L} {v : ι}
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsContractibleTail`. -/
+theorem isContractibleTail_iff : m.IsContractibleTail v ↔
+    (∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀) ∧
+      {l | (m.point l).1 = v}.Subsingleton :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.subsingleton_marks⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`. -/
+theorem isUnmarkedBridge_iff : m.IsUnmarkedBridge v ↔
+    (∃ p : Fin 2 → Flag × Bool,
+      (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1) ∧
+      ∀ l, (m.point l).1 ≠ v :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.point_fst_ne⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+namespace IsContractibleTail
+
+/-- The flag point on a tail with at most one mark. -/
+noncomputable def flag (h : m.IsContractibleTail v) : Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on a tail with at most one mark are its chosen flag point `h.flag`: this is
+the hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractTail`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsContractibleTail v) (p : Flag × Bool) :
+    (flagPoint d p).1 = v ↔ p = h.flag :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec p
+
+end IsContractibleTail
+
+namespace IsUnmarkedBridge
+
+/-- The two flag points on an unmarked bridge. -/
+noncomputable def flags (h : m.IsUnmarkedBridge v) : Fin 2 → Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on an unmarked bridge are its two chosen flag points `h.flags 0` and
+`h.flags 1`: this is the first hypothesis on flag points of
+`TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsUnmarkedBridge v) (q : Flag × Bool) :
+    (flagPoint d q).1 = v ↔ q = h.flags 0 ∨ q = h.flags 1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.1 q
+
+/-- The two chosen flag points of an unmarked bridge belong to two different nodes: this is the
+second hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem fst_flags_zero_ne_fst_flags_one (h : m.IsUnmarkedBridge v) :
+    (h.flags 0).1 ≠ (h.flags 1).1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.2
+
+end IsUnmarkedBridge
+
+end TailBridge
 
 end Marking
 
