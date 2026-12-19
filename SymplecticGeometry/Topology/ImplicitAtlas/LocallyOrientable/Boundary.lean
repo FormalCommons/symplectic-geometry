@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
+public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Transport
 
 /-!
 # Locally orientable implicit atlases with boundary
@@ -27,13 +28,14 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_iff`.
 * `TauCeti.ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff`: an atlas without
   boundary is locally orientable in this sense exactly when it is in Tau Ceti's.
+* `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable.localHomologyMap_eq`: off the boundary,
+  a stabilizer acts on the local orientation line by the sign of its determinant on `E_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable.boundaryAtlas`: the boundary atlas of a
   locally orientable atlas is locally orientable.
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_forall_eq_one` and
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_subsingleton`: an atlas whose
   stabilizers at regular zeros are trivial, in particular one with trivial isotropy groups, is
-  locally orientable. The part of the first off the boundary follows the proof of Tau Ceti's
-  `TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`.
+  locally orientable.
 
 ## References
 
@@ -99,6 +101,20 @@ theorem isLocallyOrientable_iff {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act 
         𝒜.boundaryAtlas.IsLocallyOrientable :=
   Iff.rfl
 
+/-- In a locally orientable atlas with boundary, an element `g` of `Γ_I` fixing a regular zero `x`
+off the boundary `∂X_I` acts on the local orientation line `Hₙ(X_I, X_I ∖ {x}; ℤ)`,
+`n = d + dim E_I`, by the sign of the determinant of its action on `E_I`. -/
+theorem IsLocallyOrientable.localHomologyMap_eq
+    {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} (h : 𝒜.IsLocallyOrientable) {I : Finset A}
+    {x : T I} (hx : x ∈ 𝒜.regLocus I) (hxb : x ∉ 𝒜.boundary I)
+    (hx₀ : x ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I) {g : (α : I) → Γ α} (hg : act I g x = x)
+    {n : ℕ} (hn : (n : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) (act I g).toContinuousMap
+        (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
+      (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) •
+        𝟙 _ :=
+  (isLocallyOrientable_iff.1 h).1 I x hx hxb hx₀ g hg n hn
+
 /-- The boundary atlas of a locally orientable atlas with boundary is locally orientable. -/
 theorem IsLocallyOrientable.boundaryAtlas {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
     (h : 𝒜.IsLocallyOrientable) : 𝒜.boundaryAtlas.IsLocallyOrientable :=
@@ -114,12 +130,8 @@ theorem isLocallyOrientable_of_forall_eq_one {𝒜 : ImplicitAtlasWithBoundary �
     fun I x hx hx₀ g hg ↦
       h I x (by simpa using hx) (𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 hx₀) g ?_⟩
   · obtain rfl := h I x hx hx₀ g hg
-    have hid : (act I 1).toContinuousMap = ContinuousMap.id (T I) := by
-      ext
-      simp
-    rw [map_one (Representation.externalPi fun α : I ↦ ρ α), map_one LinearMap.det, sign_one,
-      SignType.coe_one, one_smul]
-    exact localHomologyMap_eq_id _ hid _ n
+    exact (ImplicitAtlas.orientationTransport_eq_id_iff ρ hg n).1
+      (ImplicitAtlas.orientationTransport_one ρ hg n)
   · rw [← ImplicitAtlas.coe_restrictAct_apply (hC := 𝒜.act_mem_boundary)]
     exact congrArg Subtype.val hg
 
