@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Hocolim
 public import SymplecticGeometry.Topology.Sheaves.IntervalDiagram
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Gluing
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Order.SupClosed
 
@@ -19,7 +20,8 @@ Pardon's pure gluing (Lemma A.8.2) glues pure homotopy K-sheaves attached to the
 a cover of `X` indexed by a finite join-semilattice `S`, such as the subsets of a finite set. The
 cover has to be convex and closed under joins: `U s ∩ U u ⊆ U t` for `s ≤ t ≤ u`, and
 `U s ∩ U t ⊆ U (s ⊔ t)`. This file records these conditions as `SymplecticGeometry.IsConvexSupCover`
-and shows that the homotopy colimit of the glued values is pure.
+and shows that the homotopy colimit of the glued values is pure, with `H⁰` the K-presheaf of the
+sheaf `G` that the values glue.
 
 ## Main definitions
 
@@ -44,6 +46,9 @@ and shows that the homotopy colimit of the glued values is pure.
   zero `TopCat.Sheaf.extendByZeroIntervalDiagram` of a sheaf `G` with the `H⁰` of the values. The
   stalks of `e` on the points `{x}` (`TopCat.Presheaf.stalkIsoToKPresheafObj`) give the
   hypotheses of the previous theorem.
+* `TopCat.KPresheaf.hocolimHomologyZeroIso`: under the same hypotheses, the isomorphism of Pardon's
+  Lemma A.8.2 between the K-presheaf of `G` and the `H⁰` of the homotopy colimit, characterized on
+  the compact subsets of each `U s` by `TopCat.KPresheaf.hocolimHomologyZeroIso_hom_app_of_le`.
 
 The theorems `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_isGreatest` and
 `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup` are the `ℤ`-graded counterparts
@@ -56,6 +61,20 @@ is acyclic by `TauCeti.IntervalDiagram.acyclic_hocolim`, in place of Tau Ceti's
 `TauCeti.IntervalDiagram.exactAt_extend_total`, and the stalk criterion
 `TopCat.KPresheaf.isPure_comp_hocolimFunctor_iff` of `KSheaf/Hocolim.lean` plays the part of
 Tau Ceti's `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_iff`.
+
+The isomorphism `TopCat.KPresheaf.hocolimHomologyZeroIso` follows Pardon's construction, glued
+from local pieces. On a compact set `K ⊆ U s`, the counit of extension by zero along `U s` is an
+isomorphism
+(`TopologicalSpace.Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app`),
+and the local piece is its inverse, then `e` at `[s, s]`, then the map that the inclusion of
+`F(K)[s, s]` in the homotopy colimit induces on `H⁰`. Along an edge `s ≤ t` the pieces agree, as the
+two vertex inclusions agree on cohomology after restriction from `F(K)[s, t]`
+(`TauCeti.IntervalDiagram.homologyMap_map_vertexHocolimι_eq`), and any two indices are joined
+through `s ⊔ t`. The target is a K-sheaf by purity (Tau Ceti's
+`TopCat.KPresheaf.IsPure.isKSheaf_homology_zero`), so the pieces glue
+(`TopCat.KPresheaf.IsKSheaf.glueHom`). The glued morphism is an isomorphism on every point `{x}`,
+where `quasiIso_vertexHocolimι_singleton` applies at the greatest `m` with `x ∈ U m`, and hence an
+isomorphism (`TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`).
 
 ## References
 
@@ -185,7 +204,45 @@ open SymplecticGeometry
 variable {X : TopCat.{w}} [T2Space X] [WeaklyLocallyCompactSpace X] {S : Type w} [Finite S]
   [SemilatticeSup S] {R : Type w} [Ring R]
   (F : KPresheaf (IntervalDiagram S (CochainComplex (ModuleCat.{w} R) ℤ)) X)
+  (hF : ∀ I : NonemptyInterval S, IsPure (F ⋙ (evaluation _ _).obj (op I)))
+  (G : X.Sheaf (ModuleCat.{w} R)) {U : S → Opens X} (hU : IsConvexSupCover U)
+  (e : TopCat.Sheaf.extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le ⋙
+      sheafToPresheaf _ _ ⋙ Presheaf.toKPresheafFunctor ≅
+    (F ⋙ (Functor.whiskeringRight _ _ _).obj
+      (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0)).flip)
 
+omit [WeaklyLocallyCompactSpace X] [Finite S] in
+include hF e in
+/-- Off `U s ⊓ U t`, the stalk `F({x})[s, t]` is acyclic: its `H⁰` is, through `e`, the stalk of
+the extension by zero, which is zero there, and the other degrees vanish by purity. -/
+private theorem acyclic_obj_singleton {x : X} {I : NonemptyInterval S}
+    (hx : x ∉ U I.fst ⊓ U I.snd) : ((F.obj (op {x})).obj (op I)).Acyclic := fun i ↦ by
+  obtain rfl | hi := eq_or_ne i 0
+  · exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
+      ((TopCat.Sheaf.isZero_stalk_extendByZeroIntervalDiagram_obj G _ (op I) hx).of_iso
+        (Presheaf.stalkIsoToKPresheafObj _ x ≪≫ (e.app (op I)).app (op {x})).symm)
+  · exact (hF I).exactAt_singleton x hi
+
+omit [WeaklyLocallyCompactSpace X] [Finite S] in
+include hF e in
+/-- On `U s ⊓ U t`, the arrows of the diagram `F({x})` out of `[s, t]` are quasi-isomorphisms:
+both ends are concentrated in degree `0`, where the arrow is, through `e`, the arrow on stalks of
+the extensions by zero. -/
+private theorem quasiIso_map_singleton {x : X} {I J : NonemptyInterval S} (h : I ≤ J)
+    (hx : x ∈ U J.fst ⊓ U J.snd) : QuasiIso ((F.obj (op {x})).map (homOfLE h).op) := by
+  refine (quasiIso_iff _).2 fun i ↦ ?_
+  obtain rfl | hi := eq_or_ne i 0
+  swap
+  · exact (quasiIsoAt_iff_exactAt _ _
+      ((hF J).exactAt_singleton x hi)).2 ((hF I).exactAt_singleton x hi)
+  rw [quasiIsoAt_iff_isIso_homologyMap]
+  exact (NatIso.isIso_map_iff (Functor.isoWhiskerRight e ((evaluation _ _).obj (op {x})))
+      (homOfLE h).op).1
+    ((Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff _ x).2
+      (TopCat.Sheaf.isIso_stalkFunctor_map_extendByZeroIntervalDiagram_map G _ (homOfLE h).op
+        hx))
+
+include hF e in
 /-- **Glued pure homotopy K-sheaves are pure** (the purity in Pardon's Lemma A.8.2). Let `S` be a
 finite join-semilattice, such as the subsets of a finite set, `U : S → Opens X` a convex sup-closed
 cover, and `G` a sheaf of `R`-modules on `X`. Let `F` be a K-presheaf of interval diagrams on `S`
@@ -195,42 +252,235 @@ zero of `G` along `U s ⊓ U t` with the K-presheaf `K ↦ H⁰(F(K)[s, t])`, fo
 `[s, t]`. Then the homotopy colimits `K ↦ hocolim F(K)` form a pure homotopy K-sheaf.
 
 Pardon states the lemma for sheaves; here `G` enters through its K-presheaf. The identification
-of `G` with the `H⁰` of the homotopy colimit, the other half of the lemma, is not part of this
-statement.
+of `G` with the `H⁰` of the homotopy colimit, the other half of the lemma, is
+`TopCat.KPresheaf.hocolimHomologyZeroIso`.
 
 Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the purity in the third
 statement. -/
-theorem isPure_comp_hocolimFunctor
-    (hF : ∀ I : NonemptyInterval S, IsPure (F ⋙ (evaluation _ _).obj (op I)))
-    (G : X.Sheaf (ModuleCat.{w} R)) {U : S → Opens X} (hU : IsConvexSupCover U)
-    (e : TopCat.Sheaf.extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le ⋙
-        sheafToPresheaf _ _ ⋙ Presheaf.toKPresheafFunctor ≅
-      (F ⋙ (Functor.whiskeringRight _ _ _).obj
-        (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0)).flip) :
-    IsPure (F ⋙ hocolimFunctor S (ModuleCat.{w} R)) := by
-  refine isPure_comp_hocolimFunctor_of_inter_subset_sup F hF (fun s ↦ U s)
+theorem isPure_comp_hocolimFunctor : IsPure (F ⋙ hocolimFunctor S (ModuleCat.{w} R)) :=
+  isPure_comp_hocolimFunctor_of_inter_subset_sup F hF (fun s ↦ U s)
     (fun _ _ _ hst htu ↦ hU.inf_le_of_le_of_le hst htu) (fun s t ↦ hU.inf_le_sup s t)
-    (fun x I hx i ↦ ?_) (fun x I J h _ hx ↦ ?_)
-  · -- Off `U s ⊓ U t`, the `H⁰` of `F({x})[s, t]` is, through the value of `e` on `{x}`, the
-    -- stalk at `x` of the extension by zero, which is zero; the other degrees vanish by purity.
-    obtain rfl | hi := eq_or_ne i 0
-    · exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
-        ((TopCat.Sheaf.isZero_stalk_extendByZeroIntervalDiagram_obj G _ (op I) hx).of_iso
-          (Presheaf.stalkIsoToKPresheafObj _ x ≪≫ (e.app (op I)).app (op {x})).symm)
-    · exact (hF I).exactAt_singleton x hi
-  · -- Both ends are concentrated in degree `0`, where the arrow is, through `e`, the arrow on
-    -- stalks of the extensions by zero, an isomorphism at the points of `U J.fst ⊓ U J.snd`.
-    refine (quasiIso_iff _).2 fun i ↦ ?_
-    obtain rfl | hi := eq_or_ne i 0
-    swap
-    · exact (quasiIsoAt_iff_exactAt _ _
-        ((hF J).exactAt_singleton x hi)).2 ((hF I).exactAt_singleton x hi)
-    rw [quasiIsoAt_iff_isIso_homologyMap]
-    exact (NatIso.isIso_map_iff (Functor.isoWhiskerRight e ((evaluation _ _).obj (op {x})))
-        (homOfLE h).op).1
-      ((Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff _ x).2
-        (TopCat.Sheaf.isIso_stalkFunctor_map_extendByZeroIntervalDiagram_map G _ (homOfLE h).op
-          hx))
+    (fun _ _ hx ↦ acyclic_obj_singleton F hF G hU e hx)
+    (fun _ _ _ h _ hx ↦ quasiIso_map_singleton F hF G hU e h hx)
+
+variable {G}
+
+/-- The component on a compact set `K ⊆ U s` of `hocolimHomologyZeroIso`: the inverse of the counit
+of extension by zero along `U s` on `K`, then `e` at `[s, s]`, then the map that the inclusion of
+`F(K)[s, s]` in the homotopy colimit induces on `H⁰`. -/
+private noncomputable def hocolimHomologyZeroApp (s : S) (K : Compacts X)
+    (hK : (K : Set X) ⊆ U s) :
+    G.presheaf.toKPresheaf.obj (op K) ⟶
+      (F ⋙ hocolimFunctor S _ ⋙ HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0).obj
+        (op K) :=
+  haveI := Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app
+    (U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd) G (Set.subset_inter hK hK)
+  inv (Presheaf.toKPresheafFunctorMapApp
+      (((U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd).extendByZeroAdjunction
+        _).counit.app G).hom K) ≫
+    (e.hom.app (op (NonemptyInterval.pure s))).app (op K) ≫
+      HomologicalComplex.homologyMap ((F.obj (op K)).vertexHocolimι s) 0
+
+omit [T2Space X] [WeaklyLocallyCompactSpace X] in
+/-- The counit of extension by zero along `U s` on `K`, followed by `hocolimHomologyZeroApp`, is `e`
+at `[s, s]` followed by the map induced on `H⁰` by the inclusion in the homotopy colimit. -/
+@[reassoc]
+private theorem counit_comp_hocolimHomologyZeroApp (s : S) (K : Compacts X)
+    (hK : (K : Set X) ⊆ U s) :
+    Presheaf.toKPresheafFunctorMapApp
+        (((U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd).extendByZeroAdjunction
+          _).counit.app G).hom K ≫ hocolimHomologyZeroApp F hU e s K hK =
+      (e.hom.app (op (NonemptyInterval.pure s))).app (op K) ≫
+        HomologicalComplex.homologyMap ((F.obj (op K)).vertexHocolimι s) 0 := by
+  have := Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app
+    (U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd) G (Set.subset_inter hK hK)
+  exact IsIso.hom_inv_id_assoc _ _
+
+omit [T2Space X] [WeaklyLocallyCompactSpace X] in
+/-- The components `hocolimHomologyZeroApp` commute with the restrictions between compact subsets of
+`U s`. -/
+private theorem map_comp_hocolimHomologyZeroApp (s : S) {K L : Compacts X}
+    (hK : (K : Set X) ⊆ U s) (h : L ≤ K) :
+    G.presheaf.toKPresheaf.map (opHomOfLE h) ≫
+        hocolimHomologyZeroApp F hU e s L ((SetLike.coe_subset_coe.2 h).trans hK) =
+      hocolimHomologyZeroApp F hU e s K hK ≫
+        (F ⋙ hocolimFunctor S _ ⋙
+          HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0).map (opHomOfLE h) := by
+  have := Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app
+    (U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd) G (Set.subset_inter hK hK)
+  have h₁ : Presheaf.toKPresheafFunctorMapApp
+        (((U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd).extendByZeroAdjunction
+          _).counit.app G).hom K ≫ G.presheaf.toKPresheaf.map (opHomOfLE h) =
+      (Presheaf.toKPresheaf _).map (opHomOfLE h) ≫ Presheaf.toKPresheafFunctorMapApp
+        (((U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd).extendByZeroAdjunction
+          _).counit.app G).hom L :=
+    ((Presheaf.toKPresheafFunctorMap (((U (NonemptyInterval.pure s).fst ⊓
+      U (NonemptyInterval.pure s).snd).extendByZeroAdjunction _).counit.app G).hom).naturality
+        (opHomOfLE h)).symm
+  have h₂ : (Presheaf.toKPresheaf _).map (opHomOfLE h) ≫
+        (e.hom.app (op (NonemptyInterval.pure s))).app (op L) =
+      (e.hom.app (op (NonemptyInterval.pure s))).app (op K) ≫
+        HomologicalComplex.homologyMap
+          ((F.map (opHomOfLE h)).app (op (NonemptyInterval.pure s))) 0 :=
+    (e.hom.app (op (NonemptyInterval.pure s))).naturality (opHomOfLE h)
+  have h₃ : HomologicalComplex.homologyMap
+        ((F.map (opHomOfLE h)).app (op (NonemptyInterval.pure s))) 0 ≫
+          HomologicalComplex.homologyMap ((F.obj (op L)).vertexHocolimι s) 0 =
+      HomologicalComplex.homologyMap ((F.obj (op K)).vertexHocolimι s) 0 ≫
+        HomologicalComplex.homologyMap (hocolimMap (F.map (opHomOfLE h))) 0 := by
+    rw [← HomologicalComplex.homologyMap_comp,
+      ← HomologicalComplex.homologyMap_comp,
+      vertexHocolimι_hocolimMap]
+  rw [← cancel_epi (Presheaf.toKPresheafFunctorMapApp
+      (((U (NonemptyInterval.pure s).fst ⊓ U (NonemptyInterval.pure s).snd).extendByZeroAdjunction
+        _).counit.app G).hom K)]
+  rw [reassoc_of% h₁, counit_comp_hocolimHomologyZeroApp, counit_comp_hocolimHomologyZeroApp_assoc]
+  -- `h₂` names the value of the diagram on `[s, s]` through `sheafToPresheaf`, so it is applied
+  -- up to unfolding that functor
+  refine (Category.assoc _ _ _).symm.trans ((h₂ =≫ _).trans ?_)
+  simp only [Functor.comp_map, hocolimFunctor_map]
+  exact (Category.assoc _ _ _).trans ((_ ≫= h₃).trans (Category.assoc _ _ _).symm)
+
+omit [T2Space X] [WeaklyLocallyCompactSpace X] in
+/-- For an interval `I ∋ s` and a compact set `K ⊆ U I.fst ⊓ U I.snd`, the counit of extension by
+zero along `U I.fst ⊓ U I.snd` on `K`, followed by `hocolimHomologyZeroApp` at `s`, is `e` at `I`
+followed by the map induced on `H⁰` by `F(K)[I] ⟶ F(K)[s, s] ⟶ hocolim F(K)`. -/
+private theorem counit_comp_hocolimHomologyZeroApp_of_pure_le {s : S} {I : NonemptyInterval S}
+    (hsI : NonemptyInterval.pure s ≤ I) {K : Compacts X} (hK : (K : Set X) ⊆ U I.fst ⊓ U I.snd) :
+    Presheaf.toKPresheafFunctorMapApp
+        (((U I.fst ⊓ U I.snd).extendByZeroAdjunction _).counit.app G).hom K ≫
+        hocolimHomologyZeroApp F hU e s K (hK.trans (hU.inf_le_of_le_of_le
+          (NonemptyInterval.le_def.1 hsI).1 (NonemptyInterval.le_def.1 hsI).2)) =
+      (e.hom.app (op I)).app (op K) ≫ HomologicalComplex.homologyMap
+        ((F.obj (op K)).map (homOfLE hsI).op ≫ (F.obj (op K)).vertexHocolimι s) 0 := by
+  -- the counit on `I` is the map of the diagram to `[s, s]` followed by the counit on `[s, s]`
+  have h₁ : Presheaf.toKPresheafFunctorMapApp
+        ((TopCat.Sheaf.extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le).map
+          (homOfLE hsI).op).hom K ≫
+        Presheaf.toKPresheafFunctorMapApp (((U (NonemptyInterval.pure s).fst ⊓
+          U (NonemptyInterval.pure s).snd).extendByZeroAdjunction _).counit.app G).hom K =
+      Presheaf.toKPresheafFunctorMapApp
+        (((U I.fst ⊓ U I.snd).extendByZeroAdjunction _).counit.app G).hom K := by
+    exact (congr_app (Presheaf.toKPresheafFunctor.map_comp _ _) (op K)).symm.trans
+      (congr_arg (fun φ ↦ (Presheaf.toKPresheafFunctor.map φ.hom).app (op K))
+        (TopCat.Sheaf.extendByZeroIntervalDiagram_map_comp_counit G hU.inf_le_of_le_of_le
+          (homOfLE hsI).op))
+  have h₂ : Presheaf.toKPresheafFunctorMapApp
+        ((TopCat.Sheaf.extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le).map
+          (homOfLE hsI).op).hom K ≫ (e.hom.app (op (NonemptyInterval.pure s))).app (op K) =
+      (e.hom.app (op I)).app (op K) ≫
+        HomologicalComplex.homologyMap ((F.obj (op K)).map (homOfLE hsI).op) 0 :=
+    congr_app (e.hom.naturality (homOfLE hsI).op) (op K)
+  rw [← h₁, Category.assoc, counit_comp_hocolimHomologyZeroApp]
+  -- `h₂` names the map of the diagram through `TopCat.Sheaf.extendByZeroIntervalDiagram`, so it is
+  -- applied up to unfolding that diagram
+  exact ((Category.assoc _ _ _).symm.trans ((h₂ =≫ _).trans (Category.assoc _ _ _))).trans
+    (_ ≫= (HomologicalComplex.homologyMap_comp _ _ 0).symm)
+
+omit [T2Space X] [WeaklyLocallyCompactSpace X] in
+/-- Along an edge `s ≤ t`, the components `hocolimHomologyZeroApp` at `s` and at `t` agree on the
+compact subsets of `U s ⊓ U t`, as the two vertex inclusions agree on `H⁰` after restriction from
+`F(K)[s, t]`. -/
+private theorem hocolimHomologyZeroApp_eq_of_le {s t : S} (hst : s ≤ t) (K : Compacts X)
+    (hs : (K : Set X) ⊆ U s) (ht : (K : Set X) ⊆ U t) :
+    hocolimHomologyZeroApp F hU e s K hs = hocolimHomologyZeroApp F hU e t K ht := by
+  have hK : (K : Set X) ⊆ U (⟨(s, t), hst⟩ : NonemptyInterval S).fst ⊓
+      U (⟨(s, t), hst⟩ : NonemptyInterval S).snd := Set.subset_inter hs ht
+  have := Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app
+    (U (⟨(s, t), hst⟩ : NonemptyInterval S).fst ⊓
+      U (⟨(s, t), hst⟩ : NonemptyInterval S).snd) G hK
+  rw [← cancel_epi (Presheaf.toKPresheafFunctorMapApp
+      (((U (⟨(s, t), hst⟩ : NonemptyInterval S).fst ⊓
+        U (⟨(s, t), hst⟩ : NonemptyInterval S).snd).extendByZeroAdjunction _).counit.app G).hom K),
+    counit_comp_hocolimHomologyZeroApp_of_pure_le F hU e (s := s) (I := ⟨(s, t), hst⟩)
+      (NonemptyInterval.le_def.2 ⟨le_rfl, hst⟩) hK,
+    counit_comp_hocolimHomologyZeroApp_of_pure_le F hU e (s := t) (I := ⟨(s, t), hst⟩)
+      (NonemptyInterval.le_def.2 ⟨hst, le_rfl⟩) hK]
+  exact _ ≫= homologyMap_map_vertexHocolimι_eq (F.obj (op K)) hst 0
+
+omit [T2Space X] [WeaklyLocallyCompactSpace X] in
+/-- The components `hocolimHomologyZeroApp` at `s` and at `t` agree on the compact subsets of
+`U s ⊓ U t`, through the edges `s ≤ s ⊔ t` and `t ≤ s ⊔ t`. -/
+private theorem hocolimHomologyZeroApp_congr (s t : S) (K : Compacts X) (hs : (K : Set X) ⊆ U s)
+    (ht : (K : Set X) ⊆ U t) :
+    hocolimHomologyZeroApp F hU e s K hs = hocolimHomologyZeroApp F hU e t K ht :=
+  have hst : (K : Set X) ⊆ U (s ⊔ t) := (Set.subset_inter hs ht).trans (hU.inf_le_sup s t)
+  (hocolimHomologyZeroApp_eq_of_le F hU e le_sup_left K hs hst).trans
+    (hocolimHomologyZeroApp_eq_of_le F hU e le_sup_right K ht hst).symm
+
+include hF in
+/-- The morphism of K-presheaves from `G` to the `H⁰` of the homotopy colimit glued from the
+components `hocolimHomologyZeroApp` on the compact subsets of the `U s`. -/
+private noncomputable def hocolimHomologyZeroHom :
+    G.presheaf.toKPresheaf ⟶
+      F ⋙ hocolimFunctor S _ ⋙ HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0 :=
+  (isPure_comp_hocolimFunctor F hF G hU e).isKSheaf_homology_zero.glueHom hU.iSup_eq_top
+    (hocolimHomologyZeroApp F hU e) (fun s _ _ hK h ↦ map_comp_hocolimHomologyZeroApp F hU e s hK h)
+    (hocolimHomologyZeroApp_congr F hU e)
+
+include hF in
+private theorem hocolimHomologyZeroHom_app (s : S) (K : Compacts X) (hK : (K : Set X) ⊆ U s) :
+    (hocolimHomologyZeroHom F hF hU e).app (op K) = hocolimHomologyZeroApp F hU e s K hK :=
+  IsKSheaf.glueHom_app _ _ _ _ _ s K hK
+
+/-- The glued morphism is an isomorphism on every point `{x}`: at the greatest `m` with `x ∈ U m`,
+each of its three factors is. -/
+private theorem isIso_hocolimHomologyZeroHom : IsIso (hocolimHomologyZeroHom F hF hU e) := by
+  refine IsKSheaf.isIso_of_forall_isIso_app_singleton
+    (Presheaf.IsSheaf.isKSheaf_toKPresheaf G.2)
+    (isPure_comp_hocolimFunctor F hF G hU e).isKSheaf_homology_zero _ fun x ↦ ?_
+  have hx : x ∈ ⨆ s, U s := by rw [hU.iSup_eq_top]; trivial
+  obtain ⟨m, hm⟩ := SupClosed.exists_isGreatest (s := {s | x ∈ U s})
+    (fun s hs u hu ↦ hU.inf_le_sup s u ⟨hs, hu⟩) (Set.toFinite _) (Opens.mem_iSup.1 hx)
+  have hxm : (({x} : Compacts X) : Set X) ⊆ U m := Set.singleton_subset_iff.2 hm.1
+  have := quasiIso_vertexHocolimι_singleton F (fun s ↦ (U s : Set X))
+    (fun _ _ _ hst htu ↦ hU.inf_le_of_le_of_le hst htu) hm
+    (fun _ hI ↦ acyclic_obj_singleton F hF G hU e hI)
+    (fun _ _ h _ hJ ↦ quasiIso_map_singleton F hF G hU e h hJ)
+  have := Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app
+    (U (NonemptyInterval.pure m).fst ⊓ U (NonemptyInterval.pure m).snd) G
+    (Set.subset_inter hxm hxm)
+  have : IsIso (HomologicalComplex.homologyMap ((F.obj (op {x})).vertexHocolimι m) 0) :=
+    (quasiIsoAt_iff_isIso_homologyMap _ 0).1 inferInstance
+  rw [hocolimHomologyZeroHom_app F hF hU e m _ hxm, hocolimHomologyZeroApp]
+  exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' inferInstance this)
+
+/-- **The `H⁰` of glued pure homotopy K-sheaves** (the isomorphism in Pardon's Lemma A.8.2). Let
+`S` be a finite join-semilattice, such as the subsets of a finite set, `U : S → Opens X` a convex
+sup-closed cover of a locally compact Hausdorff space, and `G` a sheaf of `R`-modules on `X`. Let
+`F` be a K-presheaf of interval diagrams on `S` of cochain complexes of `R`-modules whose values
+`K ↦ F(K)[I]` are pure homotopy K-sheaves, and let `e` identify, compatibly with the maps of the
+diagrams, the K-presheaf of the extension by zero of `G` along `U s ⊓ U t` with the K-presheaf
+`K ↦ H⁰(F(K)[s, t])`, for every interval `[s, t]`. Then the K-presheaf of `G` is isomorphic to
+`K ↦ H⁰(hocolim F(K))`, by the isomorphism that on each compact `K ⊆ U s` is the identification of
+`G` with its extension by zero along `U s`, then `e` at `[s, s]`, then the map induced on `H⁰` by
+the inclusion of `F(K)[s, s]` in the homotopy colimit
+(`TopCat.KPresheaf.hocolimHomologyZeroIso_hom_app_of_le`).
+
+Pardon states the lemma for sheaves; here `G` enters through its K-presheaf, and the `H⁰` of the
+homotopy colimit is a K-sheaf by `TopCat.KPresheaf.isPure_comp_hocolimFunctor`, the purity half
+of the lemma.
+
+Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the isomorphism in the third
+statement. -/
+noncomputable def hocolimHomologyZeroIso :
+    G.presheaf.toKPresheaf ≅
+      F ⋙ hocolimFunctor S _ ⋙ HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0 :=
+  haveI := isIso_hocolimHomologyZeroHom F hF hU e
+  asIso (hocolimHomologyZeroHom F hF hU e)
+
+/-- On a compact set `K ⊆ U s`, the counit of extension by zero along `U s ⊓ U s` (the value of the
+diagram of extensions by zero on `[s, s]`) followed by the component of `hocolimHomologyZeroIso` on
+`K` is the component of `e` at `[s, s]` on `K` followed by the map that the inclusion of
+`F(K)[s, s]` in the homotopy colimit induces on `H⁰`. As the counit is an isomorphism on `K`, this
+determines the component of `hocolimHomologyZeroIso` on `K`. -/
+theorem hocolimHomologyZeroIso_hom_app_of_le {s : S} {K : Compacts X} (hK : (K : Set X) ⊆ U s) :
+    Presheaf.toKPresheafFunctorMapApp (((U s ⊓ U s).extendByZeroAdjunction _).counit.app G).hom K ≫
+        (hocolimHomologyZeroIso F hF hU e).hom.app (op K) =
+      (e.hom.app (op (NonemptyInterval.pure s))).app (op K) ≫
+        HomologicalComplex.homologyMap ((F.obj (op K)).vertexHocolimι s) 0 := by
+  rw [hocolimHomologyZeroIso, asIso_hom, hocolimHomologyZeroHom_app F hF hU e s K hK]
+  exact counit_comp_hocolimHomologyZeroApp F hU e s K hK
 
 end TopCat.KPresheaf
 
