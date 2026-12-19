@@ -14,6 +14,8 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
+import TauCeti.Geometry.Manifold.MFDeriv.Coincidence
 
 /-!
 # Stable maps, their moduli set, and divisors
@@ -67,7 +69,14 @@ boundary of `D`, sends no flag point and no mark into `D`, and at every point `z
 the real tangent image of `u` and the tangent space of `D` span the tangent space of `M`.
 Tau Ceti's `TauCeti.IsTransverseAt` states this condition only for maps into a normed space, so it
 is not used here. Transversality, and the set `SymplecticGeometry.StableMap.transversePoints u D`
-of points sent into `D`, are invariant under arrows of the map groupoid.
+of points sent into `D`, are invariant under arrows of the map groupoid. When the curve has
+finitely many compact components and `u` is continuous, a transverse map sends only finitely
+many points into `D` (`SymplecticGeometry.StableMap.finite_transversePoints`). Since `D` has
+dimension `dim M - 2`, transversality makes the differentials of `u` and of a parametrization of
+`D` injective with ranges meeting only in `0` at each coincidence
+(`LinearMap.injective_of_sup_range_eq_top`, `LinearMap.disjoint_range_of_sup_range_eq_top`), and
+Tau Ceti's `TauCeti.finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv` then says that two
+continuous maps of compact manifolds meeting in this way have finitely many coincidences.
 
 The structures `Jfam p` are not asked to be smooth in `p` or tamed by a symplectic form: nothing
 here uses it.
@@ -104,6 +113,9 @@ in that universe; every curve of the source is isomorphic to one of them.
   moduli set exactly when they are isomorphic.
 * `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
   transverse to it.
+* `SymplecticGeometry.StableMap.finite_transversePoints`: a continuous map from a curve with
+  finitely many compact components that is transverse to a divisor meets it in finitely many
+  points.
 * `SymplecticGeometry.StableMap.isTransverse_comp_iff`,
   `SymplecticGeometry.StableMap.isTransverse_iff_of_hom`,
   `SymplecticGeometry.StableMap.transversePointsEquivOfHom`: invariance under isomorphisms of
@@ -516,6 +528,26 @@ def transversePoints {α : Type*} (u : α → M) (D : Divisor I M) : Set α :=
 theorem mem_transversePoints {α : Type*} {u : α → M} {z : α} :
     z ∈ transversePoints u D ↔ u z ∈ D.carrier :=
   Iff.rfl
+
+/-- **A transverse map meets a divisor in finitely many points.** If `M` is Hausdorff, `u` is
+continuous on the normalization of a curve with finitely many compact components and `u ⋔ D`,
+then `u` sends only finitely many points into `D`. -/
+theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space M]
+    (h : IsTransverse m u D) (hu : Continuous u) :
+    (transversePoints u D).Finite := by
+  obtain ⟨p, hc, -⟩ := D.exists_parametrization
+  have hd : finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
+    rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two]
+  have hs (z : Σ i, X i) (y : p.N) (hzy : u z = p.ι y) :=
+    h.range_mfderiv_sup_range_mfderiv z p hc y hzy.symm
+  refine ((finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv hu (map_continuous p.ι)
+    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top (hs z y hzy) hd)
+    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top ((sup_comm _ _).trans (hs z y hzy))
+      ((add_comm _ _).trans hd))
+    (fun z y hzy ↦ LinearMap.disjoint_range_of_sup_range_eq_top (hs z y hzy) hd)).image
+    Prod.fst).subset fun z hz ↦ ?_
+  obtain ⟨y, hy⟩ : u z ∈ range p.ι := hc ▸ hz
+  exact ⟨(z, y), hy.symm, rfl⟩
 
 /-! ### Invariance under isomorphisms of curves -/
 

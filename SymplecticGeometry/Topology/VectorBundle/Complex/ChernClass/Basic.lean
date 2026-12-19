@@ -76,8 +76,8 @@ of tautological lines are its restrictions
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §20 (the
   tautological class of the projective bundle, the Leray–Hirsch theorem and the definition of the
   Chern classes by the relation of the tautological class).
-* A. Hatcher, *Vector Bundles and K-Theory*, §3.1 (the proof of Theorem 3.2: the construction
-  of the Chern classes by the projective bundle and the Leray–Hirsch theorem).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], §3.1 (the proof of Theorem 3.2: the
+  construction of the Chern classes by the projective bundle and the Leray–Hirsch theorem).
 -/
 
 public section
