@@ -47,10 +47,6 @@ homology of `M` along compact subsets of the source of `c`.
   target of an open partial homeomorphism `c : M → Q`, local homology of `M` along `c.symm '' K`
   vanishes exactly when that of `Q` along `K` does. Its proof is the excision step of Tau Ceti's
   `TauCeti.isZero_localHomology_symm_image_halfSpace`, for any open partial homeomorphism.
-* `OpenPartialHomeomorph.isZero_localHomology_symm_image_iff`: for a compact set `K` in the
-  target of an open partial homeomorphism `c : M → Q`, local homology of `M` along `c.symm '' K`
-  vanishes exactly when that of `Q` along `K` does. Its proof is the excision step of Tau Ceti's
-  `TauCeti.isZero_localHomology_symm_image_halfSpace`, for any open partial homeomorphism.
 
 ## References
 

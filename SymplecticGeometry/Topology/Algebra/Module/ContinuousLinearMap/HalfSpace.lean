@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Order.DenselyOrdered
 
@@ -27,6 +28,8 @@ interior or the frontier of the preimage.
 * `ContinuousLinearMap.closure_setOfPred_pos`: `closure {x | 0 < f x} = {x | 0 ≤ f x}`.
 * `ContinuousLinearMap.interior_setOfPred_nonneg`: `interior {x | 0 ≤ f x} = {x | 0 < f x}`.
 * `ContinuousLinearMap.frontier_setOfPred_nonneg`: `frontier {x | 0 ≤ f x} = {x | f x = 0}`.
+* `ContinuousLinearMap.properSpace_setOfPred_nonneg`: on a proper real vector space, the closed
+  half-space `{x | 0 ≤ f x}` is a proper space, for any continuous linear functional `f`.
 -/
 
 public section
@@ -59,6 +62,16 @@ theorem frontier_setOfPred_nonneg : frontier {x : E | 0 ≤ f x} = {x : E | f x 
   rw [← preimage_ofPred_eq, ← preimage_ofPred_eq,
     ← (f.isOpenMap_of_ne_zero hf).preimage_frontier_eq_frontier_preimage f.continuous]
   exact congrArg _ frontier_Ici
+
+end ContinuousLinearMap
+
+namespace ContinuousLinearMap
+
+/-- The closed half-space `{x | 0 ≤ f x}` of a continuous linear functional `f` on a proper real
+vector space with a pseudometric is proper, as a closed subset: its closed balls are compact. -/
+instance properSpace_setOfPred_nonneg {E : Type*} [AddCommGroup E] [PseudoMetricSpace E]
+    [Module ℝ E] [ProperSpace E] (f : StrongDual ℝ E) : ProperSpace {x : E | 0 ≤ f x} :=
+  .of_isClosed (isClosed_le continuous_const f.continuous)
 
 end ContinuousLinearMap
 

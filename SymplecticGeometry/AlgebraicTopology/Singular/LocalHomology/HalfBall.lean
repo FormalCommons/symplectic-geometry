@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import Mathlib.Analysis.Normed.Module.Convex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 
 /-!
 # Local homology along closed half-balls
@@ -19,8 +19,8 @@ For a compact set `K` in the target of `φ` that is star-convex in `E` about a p
 hyperplane `f = 0`, the local homology `Hₖ(M, M ∖ φ.symm '' K)` vanishes in every degree: by
 excision it is `Hₖ(H, H ∖ K)` (`OpenPartialHomeomorph.isZero_localHomology_symm_image_iff`), which
 Tau Ceti's `TauCeti.isZero_localHomology_halfSpace_of_starConvex` computes. Closed balls of `H`
-about a point of the hyperplane, the closed half-balls, are such sets when `E` is finite
-dimensional (`ContinuousLinearMap.isCompact_closedBall_halfSpace`).
+about a point of the hyperplane, the closed half-balls, are such sets when `E` is proper, such as
+a finite-dimensional space (`ContinuousLinearMap.properSpace_setOfPred_nonneg`).
 
 This is the boundary case of the proof of Tau Ceti's
 `TauCeti.isZero_localHomology_symm_image_halfSpace`, which only needs vanishing above the
@@ -66,15 +66,15 @@ theorem isZero_localHomology_symm_image_halfSpace_of_starConvex (hf : f ≠ 0)
       (hKc.image continuous_subtypeVal).isBounded k)
 
 /-- **Local homology along a closed half-ball vanishes.** Let `φ : M → {x | 0 ≤ f x}` be a chart
-of a Hausdorff space, with `f ≠ 0` and `E` finite dimensional, and let `c` be a point of the
+of a Hausdorff space, with `f ≠ 0` and `E` proper, and let `c` be a point of the
 half-space on the hyperplane `f = 0`. For `r ≥ 0` with `closedBall c r` in the target of `φ`,
 `Hₖ(M, M ∖ φ.symm '' closedBall c r)` vanishes in every degree `k`. -/
-theorem isZero_localHomology_symm_image_closedBall_halfSpace [FiniteDimensional ℝ E]
+theorem isZero_localHomology_symm_image_closedBall_halfSpace [ProperSpace E]
     (hf : f ≠ 0) {c : {x : E | 0 ≤ f x}} (hc : f c = 0) {r : ℝ} (hr : 0 ≤ r)
     (hcφ : closedBall c r ⊆ φ.target) (k : ℕ) :
     IsZero (localHomology R (φ.symm '' closedBall c r) k) := by
   refine isZero_localHomology_symm_image_halfSpace_of_starConvex R φ hf
-    (f.isCompact_closedBall_halfSpace c r) hcφ ?_ ⟨c, mem_closedBall_self hr, rfl⟩ hc k
+    (isCompact_closedBall c r) hcφ ?_ ⟨c, mem_closedBall_self hr, rfl⟩ hc k
   rw [Subtype.image_closedBall]
   exact ((convex_closedBall _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).starConvex
     ⟨mem_closedBall_self hr, c.property⟩
