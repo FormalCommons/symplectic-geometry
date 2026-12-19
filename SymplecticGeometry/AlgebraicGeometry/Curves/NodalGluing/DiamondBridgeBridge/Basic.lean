@@ -87,11 +87,10 @@ theorem fst_flagPoint_ne_of_bridge_of_forall_ne
   rw [← hj, Bool.not_not]
   exact h₂
 
-/-- The nodes of a bridge `v₂` that is not adjacent to the bridge `v₁` have no branch on `v₁`. -/
-theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
-    (hbridge₁ : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1)
-    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂)
-    (hnb₁ : ∀ k, (flagPoint d ((p₁ k).1, !(p₁ k).2)).1 ≠ v₂) (k : Fin 2) :
+/-- A node `k` of the bridge `v₂ ≠ v₁` whose other branch is off `v₁` has no branch on `v₁`. -/
+theorem fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne
+    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂) (k : Fin 2)
+    (hk : (flagPoint d ((p₂ k).1, !(p₂ k).2)).1 ≠ v₁) :
     d.fst (p₂ k).1 ≠ v₁ ∧ d.snd (p₂ k).1 ≠ v₁ := by
   refine (fst_ne_and_snd_ne_iff_forall_flagPoint _).mpr fun b ↦ ?_
   obtain h | h := (Bool.eq_or_eq_not b (p₂ k).2)
@@ -99,7 +98,16 @@ theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
     rw [(hbridge₂ _).mpr (by fin_cases k <;> simp)]
     exact hne.symm
   · subst h
-    exact fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁ k
+    exact hk
+
+/-- The nodes of a bridge `v₂` that is not adjacent to the bridge `v₁` have no branch on `v₁`. -/
+theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
+    (hbridge₁ : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1)
+    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂)
+    (hnb₁ : ∀ k, (flagPoint d ((p₁ k).1, !(p₁ k).2)).1 ≠ v₂) (k : Fin 2) :
+    d.fst (p₂ k).1 ≠ v₁ ∧ d.snd (p₂ k).1 ≠ v₁ :=
+  fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne hbridge₂ hne k
+    (fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁ k)
 
 /-- **A bridge not adjacent to a contracted bridge is still a bridge.** If no node of the bridge
 `v₁` has its other branch on the bridge `v₂`, then `v₂` is a bridge of the curve with `v₁`
@@ -138,8 +146,9 @@ theorem fst_ne_and_snd_ne_contractBridge_none
 
 /-- The components left after deleting two components, in one order and in the other. This is
 Tau Ceti's `Equiv.subtypeSubtypeComm`, written out so that the underlying component of the image
-of `i` is `i.val.val` by definition, which the identity diffeomorphisms of the components need. -/
-private def subtypeNeSubtypeNeEquiv (hne : v₁ ≠ v₂) :
+of `i` is `i.val.val` by definition, which the identity diffeomorphisms of the components need. It
+is reducible, so that `rw` sees the identity diffeomorphisms as a valid family along it. -/
+private abbrev subtypeNeSubtypeNeEquiv (hne : v₁ ≠ v₂) :
     {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩} ≃ {i : {i // i ≠ v₂} // i ≠ ⟨v₁, hne⟩} where
   toFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
     fun h ↦ i.val.property (congrArg Subtype.val h)⟩
@@ -224,11 +233,10 @@ private theorem sigmaMap_sigmaMap_sigmaCongr_subtypeNeSubtypeNeEquiv
         (Diffeomorph.sigmaCongr (subtypeNeSubtypeNeEquiv hne)
           (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n) x)) =
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) := by
-  -- `Diffeomorph.sigmaCongr_apply` cannot be rewritten under `Sigma.map`, whose type depends on
-  -- the indices; both sides are `⟨x.1.1.1, x.2⟩` once it is applied.
-  exact (congrArg
-    (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) z))
-    (Diffeomorph.sigmaCongr_apply _ _ x)).trans rfl
+  rw [Diffeomorph.sigmaMap_sigmaCongr_apply]
+  -- Both sides are `⟨x.1.1.1, x.2⟩` by the definitions of `subtypeNeSubtypeNeEquiv` and
+  -- `Sigma.map`, on a point `x` that need not be a pair.
+  rfl
 
 /-- **Two bridges that are not adjacent can be contracted in either order.** Let `v₁ ≠ v₂` be
 bridges of genus zero of `C`, carrying no mark, such that no node of `v₁` has its other branch on

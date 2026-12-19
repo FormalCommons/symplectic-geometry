@@ -8,8 +8,10 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Order.Interval.Finset.Nat
+import TauCeti.Order.Chain
 
 /-!
 # Long chains in a product of two finite linear orders
@@ -28,6 +30,10 @@ chain and the facts about its top corner and its coordinates hold for partial or
 ## Main results
 
 * `IsChain.card_le_of_subset_product`: a chain of `s ×ˢ t` has at most `#s + #t - 1` elements.
+* `IsChain.mem_of_insert_of_card_add_one_eq`: a chain of `s ×ˢ t` with `#s + #t - 1` elements
+  contains each point of `s ×ˢ t` that is comparable with all of its elements.
+* `IsChain.exists_strictMono_val_add_val_eq`: in `Fin (p + 1) × Fin (q + 1)`, the sum of the
+  coordinates numbers the elements of a chain with `p + q + 1` elements from `0` to `p + q`.
 * `IsChain.mem_of_subset_product_of_card_eq`: a chain of `s ×ˢ t` with `#s + #t - 1` elements
   contains each upper bound of `s ×ˢ t` in `s ×ˢ t`.
 * `IsChain.erase_subset_product_erase_or`: a chain of `s ×ˢ t` with an upper bound `(a, b)`
@@ -100,15 +106,43 @@ theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : 
     have h4 := card_filter_le t (· ≤ p.2)
     simp only [coe_Icc, Set.mem_Icc, f]
     omega
-  have hinj : Set.InjOn f σ := by
-    intro p hp q hq hf
-    by_contra hne
-    rcases hσ hp hq hne with h | h
-    · exact (hlt q hq p h hne).ne hf
-    · exact (hlt p hp q h (Ne.symm hne)).ne hf.symm
-  have := card_le_card_of_injOn f hmaps hinj
+  have := card_le_card_of_injOn f hmaps
+    (hσ.injOn_of_strictMonoOn fun p _ q hq h => hlt q hq p h.le h.ne)
   rw [Nat.card_Icc] at this
   omega
+
+/-- A chain of `s ×ˢ t` with `#s + #t - 1` elements, for the coordinatewise order, cannot be
+lengthened inside `s ×ˢ t`: if adding a point `p` of `s ×ˢ t` to `ρ` gives a chain, then `p` is
+already in `ρ`. -/
+theorem IsChain.mem_of_insert_of_card_add_one_eq {s : Finset α} {t : Finset β}
+    {ρ : Finset (α × β)} {p : α × β} (h : IsChain (· ≤ ·) (insert p (ρ : Set (α × β))))
+    (hρst : ρ ⊆ s ×ˢ t) (hp : p ∈ s ×ˢ t) (hρc : ρ.card + 1 = s.card + t.card) : p ∈ ρ := by
+  classical
+  by_contra hpρ
+  have := IsChain.card_le_of_subset_product (σ := insert p ρ) (by rwa [coe_insert])
+    (insert_subset hp hρst)
+  rw [card_insert_of_notMem hpρ] at this
+  omega
+
+/-- A chain of `Fin (p + 1) × Fin (q + 1)` with `p + q + 1` elements, for the coordinatewise order,
+is listed in increasing order by the sum of the coordinates, which takes each value from `0` to
+`p + q` once: there is a strictly monotone `r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1)` with
+values in the chain whose `k`-th value has coordinates of sum `k`. -/
+theorem IsChain.exists_strictMono_val_add_val_eq {p q : ℕ}
+    {ρ : Finset (Fin (p + 1) × Fin (q + 1))}
+    (hρ : IsChain (· ≤ ·) (ρ : Set (Fin (p + 1) × Fin (q + 1)))) (hρc : #ρ = p + q + 1) :
+    ∃ r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1), StrictMono r ∧ (∀ k, r k ∈ ρ) ∧
+      ∀ k, (r k).1.val + (r k).2.val = k := by
+  let f : Fin (p + 1) × Fin (q + 1) → ℕ := fun r ↦ r.1.val + r.2.val
+  have hf : StrictMono f := fun r r' h ↦ by
+    rcases Prod.lt_iff.1 h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+    · simp only [f, Fin.lt_def, Fin.le_def] at *; omega
+  have hsurj : Set.SurjOn f ρ (range (p + q + 1) : Finset ℕ) :=
+    surjOn_of_injOn_of_card_le f (fun r _ ↦ by simp only [coe_range, Set.mem_Iio, f]; omega)
+      (hρ.injOn_of_strictMonoOn (hf.strictMonoOn _)) (by simp [hρc])
+  choose r hrρ hrk using fun k : Fin (p + q + 1) ↦ hsurj (mem_coe.2 (mem_range.2 k.isLt))
+  refine ⟨r, strictMono_of_le_iff_le fun k k' ↦ ?_, hrρ, hrk⟩
+  rw [hρ.le_iff_le_of_strictMonoOn (hf.strictMonoOn _) (hrρ k) (hrρ k'), hrk, hrk, Fin.le_def]
 
 /-- Removing an upper bound `(a, b)` of `s ×ˢ t` from a chain of `s ×ˢ t` leaves a chain that
 avoids the column of `a` or the row of `b`: a point `(a, y)` with `y < b` and a point `(x, b)` with
@@ -144,15 +178,9 @@ theorem IsChain.mem_of_subset_product_of_card_eq {s : Finset α} {t : Finset β}
     {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) {a : α}
     {b : β} (has : a ∈ s) (hbt : b ∈ t) (ha : ∀ x ∈ s, x ≤ a) (hb : ∀ y ∈ t, y ≤ b)
     (hσc : σ.card + 1 = s.card + t.card) : (a, b) ∈ σ := by
-  classical
-  by_contra h
-  have hch : IsChain (· ≤ ·) ((insert (a, b) σ : Finset (α × β)) : Set (α × β)) := by
-    rw [coe_insert]
-    exact hσ.insert fun p hp _ =>
-      Or.inr ⟨ha _ (mem_product.mp (hσst hp)).1, hb _ (mem_product.mp (hσst hp)).2⟩
-  have := hch.card_le_of_subset_product (insert_subset (mem_product.mpr ⟨has, hbt⟩) hσst)
-  rw [card_insert_of_notMem h] at this
-  omega
+  exact (hσ.insert fun p hp _ => Or.inr ⟨ha _ (mem_product.mp (hσst hp)).1,
+    hb _ (mem_product.mp (hσst hp)).2⟩).mem_of_insert_of_card_add_one_eq hσst
+    (mem_product.mpr ⟨has, hbt⟩) hσc
 
 /-- A chain of `s ×ˢ t` with `#s + #t - 1` elements passes through every element of `s` in its
 first coordinate, when `t` is nonempty. -/
@@ -314,20 +342,16 @@ theorem IsChain.existsUnique_insert_superset_card_eq {s : Finset α} {t : Finset
   -- Otherwise `σ` with both `(a, b)` and `(a, b')` is a chain of `(insert a s) ×ˢ t` that is
   -- too long.
   have hchain : IsChain (· ≤ ·)
-      ((insert (a, b) (insert (a, b') σ) : Finset (α × β)) : Set (α × β)) := by
-    rw [coe_insert]
+      (insert (a, b) ((insert (a, b') σ : Finset (α × β)) : Set (α × β))) := by
     refine hρ.insert fun r hr hne' => ?_
     rcases mem_insert.mp (mem_coe.mp hr) with rfl | hr
     · exact (le_total b b').imp (fun h => ⟨le_rfl, h⟩) fun h => ⟨le_rfl, h⟩
     · rw [coe_insert] at hτ
       exact hτ (Set.mem_insert _ _) (Set.mem_insert_of_mem _ (mem_coe.mpr hr)) hne'
-  have hlen := hchain.card_le_of_subset_product
-    (insert_subset (hτst (mem_insert_self _ _)) hρst)
-  have hbσ : (a, b) ∉ insert (a, b') σ := fun h =>
-    (mem_insert.mp h).elim (fun h => hbb' (Prod.ext_iff.mp h).2) fun h => hfst _ h rfl
-  rw [card_insert_of_notMem hbσ, card_insert_of_notMem (fun h => hfst _ h rfl),
-    card_insert_of_notMem ha] at hlen
-  omega
+  rcases mem_insert.mp (hchain.mem_of_insert_of_card_add_one_eq hρst
+    (hτst (mem_insert_self _ _)) (by rw [hρc, card_insert_of_notMem ha]; omega)) with h | h
+  · exact hbb' (Prod.ext_iff.mp h).2
+  · exact hfst _ h rfl
 
 /-- Let the projections of `τ` be `s` and `t`, and let every element of `τ` lie below `u` or above
 `v`. Then a point of `s ×ˢ t` between `u` and `v`, other than them, is `(u.1, v.2)` or
@@ -459,15 +483,13 @@ theorem IsChain.exists_superset_card_eq_eq_pair {s : Finset α} {t : Finset β}
       rw [mem_insert, not_or]
       exact ⟨Ne.symm hpR, hnot _ hR₁u hR₁v huR₁ hR₁v'⟩
     have hch' : IsChain (· ≤ ·)
-        ((insert (u.1, v.2) (insert p τ) : Finset (α × β)) : Set (α × β)) := by
-      rw [coe_insert]
+        (insert (u.1, v.2) ((insert p τ : Finset (α × β)) : Set (α × β))) := by
       refine hch.insert fun w hw hne => ?_
       rcases mem_insert.mp (mem_coe.mp hw) with rfl | hw
       · exact hcmp.symm
       · exact hcomp _ huR₁ hR₁v' w hw hne
-    have := hch'.card_le_of_subset_product (insert_subset hR₁ (insert_subset hp hτst))
-    rw [card_insert_of_notMem hRp, card_insert_of_notMem hpτ] at this
-    omega
+    exact hRp (hch'.mem_of_insert_of_card_add_one_eq (insert_subset hp hτst) hR₁
+      (by rw [card_insert_of_notMem hpτ]; omega))
   -- So a chain with one element more adds a point between `u` and `v`.
   have hbetween : ∀ p ∈ s ×ˢ t, p ∉ τ →
       IsChain (· ≤ ·) ((insert p τ : Finset (α × β)) : Set (α × β)) → u ≤ p ∧ p ≤ v := by

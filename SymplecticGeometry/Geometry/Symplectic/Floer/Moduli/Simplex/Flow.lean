@@ -126,7 +126,7 @@ theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1
   rw [simplexFlowCoord_of_ne_one s hy.2.ne]
   exact two_div_pi_mul_arctan_mem_Ico (mul_nonneg (exp_pos _).le
     (tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity)
-      (pi_mul_div_two_mem_Ioo_of_mem_Ico hy).2.le))
+      (pi_mul_div_two_mem_Ioo_of_mem_Ioo (Ico_subset_Ioo_left neg_one_lt_zero hy)).2.le))
 
 theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Icc (0 : ℝ) 1 := by
@@ -143,10 +143,9 @@ theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
   rcases eq_or_ne y 1 with rfl | h1
   · exact simplexFlowCoord_one_right 0
-  have hy' := pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1, lt_of_le_of_ne hy.2 h1⟩
-  have := pi_pos
-  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul, arctan_tan hy'.1 hy'.2]
-  field_simp
+  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
+    two_div_pi_mul_arctan_tan_pi_mul_div_two
+      ⟨neg_one_lt_zero.trans_le hy.1, lt_of_le_of_ne hy.2 h1⟩]
 
 /-- Following the flow for time `t` and then for time `s` is following it for time `s + t`. -/
 theorem simplexFlowCoord_simplexFlowCoord (s t : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
@@ -170,8 +169,10 @@ theorem strictMonoOn_simplexFlowCoord (s : ℝ) :
   rw [simplexFlowCoord_of_ne_one s ha'.2.ne, simplexFlowCoord_of_ne_one s hb1]
   refine mul_lt_mul_of_pos_left (arctan_strictMono (mul_lt_mul_of_pos_left ?_ (exp_pos _)))
     (by positivity)
-  exact strictMonoOn_tan (pi_mul_div_two_mem_Ioo_of_mem_Ico ha')
-    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hb.1, lt_of_le_of_ne hb.2 hb1⟩) (by gcongr)
+  exact strictMonoOn_tan
+    (pi_mul_div_two_mem_Ioo_of_mem_Ioo (Ico_subset_Ioo_left neg_one_lt_zero ha'))
+    (pi_mul_div_two_mem_Ioo_of_mem_Ioo ⟨neg_one_lt_zero.trans_le hb.1, lt_of_le_of_ne hb.2 hb1⟩)
+    (by gcongr)
 
 theorem simplexFlowCoord_eq_zero_iff (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y = 0 ↔ y = 0 := by
@@ -287,7 +288,7 @@ theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
   have hpi := pi_pos
   have := hy.1
   have hT : 0 < tan (π * y / 2) := tan_pos_of_pos_of_lt_pi_div_two (by positivity)
-    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1.le, lt_of_le_of_ne hy.2 h1⟩).2
+    (pi_mul_div_two_mem_Ioo_of_mem_Ioo ⟨neg_one_lt_zero.trans hy.1, lt_of_le_of_ne hy.2 h1⟩).2
   have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s) * tan (π * y / 2)) atBot atTop :=
     (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
   have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
