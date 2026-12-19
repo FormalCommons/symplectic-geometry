@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 
 /-!
 # Stable domain curves
@@ -26,8 +25,11 @@ A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) 
 finitely many components and flag pairs, its components are Hausdorff, compact and connected
 complex manifolds, the glued curve is connected, the dual graph with the component genera
 `TauCeti.surfaceGenus` has arithmetic genus `g`, and the group of automorphisms fixing every mark
-(`TauCeti.NodalGluing.AuxiliaryAut.ordered`) is finite. The conditions are those of the
-existential in Tau Ceti's `TauCeti.effectiveClasses`, without the map.
+(`TauCeti.NodalGluing.AuxiliaryAut.ordered`) is finite. The conditions follow the pattern of the
+existential in Tau Ceti's `TauCeti.effectiveClasses`, with the map dropped and with the finiteness
+of the map's isotropy group (`TauCeti.NodalGluing.AuxiliaryAut.isotropy`) replaced by the
+finiteness of the curve's own ordered automorphisms. So the domain of a stable map in
+`effectiveClasses` need not be a stable curve: an unmarked sphere under a nonconstant map is not.
 
 The set `SymplecticGeometry.curveModuli g n r` is the quotient of the stable curves by
 isomorphism in the groupoid `unorderedAuxiliaryIsomorphismGroupoid`, whose arrows may permute
@@ -36,11 +38,9 @@ the auxiliary marks. So it is the set of points of `\bar M_{g,n+r} / S_r`, and o
 
 Stability is stated by the finiteness of the ordered automorphisms. For curves whose
 components are all biholomorphic to the Riemann sphere, this is the stability of the dual graph
-in the sense of `TauCeti.DualGraph.IsStable`, every component carrying at least three special
-points (`SymplecticGeometry.finite_ordered_iff_isStable_dualGraph`); Tau Ceti's criteria
-`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard` and
-`TauCeti.NodalGluing.isStable_dualGraph_iff` give it, with the genus `0` of the Riemann sphere
-(`TauCeti.surfaceGenus_onePoint_complex`).
+in the sense of `TauCeti.DualGraph.IsStable`
+(`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`, in
+`SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms`).
 
 ## Main definitions
 
@@ -57,9 +57,8 @@ points (`SymplecticGeometry.finite_ordered_iff_isStable_dualGraph`); Tau Ceti's 
 * `SymplecticGeometry.curveModuli.mk_eq_mk_of_hom`: an arrow of the groupoid does not change the
   class.
 * `SymplecticGeometry.curveModuli.ind`: induction on the classes.
-* `SymplecticGeometry.finite_ordered_iff_isStable_dualGraph`: for curves with components
-  biholomorphic to the Riemann sphere, finitely many ordered automorphisms is the stability of
-  the dual graph.
+* `SymplecticGeometry.IsStableDomainCurve.arithmeticGenus_eq`: the arithmetic genus of a stable
+  domain curve of genus `g` is `g`, for any choice of the finiteness and decidability instances.
 
 ## References
 
@@ -82,7 +81,9 @@ namespace SymplecticGeometry
 many components and flag pairs; its components are Hausdorff, compact and connected complex
 manifolds; its glued curve is connected; the dual graph, with the component genera
 `TauCeti.surfaceGenus`, has arithmetic genus `g`; and it has finitely many automorphisms fixing
-every mark. These are the conditions on the domain in Tau Ceti's `TauCeti.effectiveClasses`. -/
+every mark. These follow the existential of Tau Ceti's `TauCeti.effectiveClasses`, with the map
+dropped and the finiteness of its isotropy group replaced by that of the curve's own ordered
+automorphisms; the domain of a stable map need not be a stable curve. -/
 def IsStableDomainCurve {n r : ℕ} (g : ℕ)
     (C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)) : Prop :=
   ∃ (_ : Fintype C.ι) (_ : DecidableEq C.ι) (_ : Fintype C.Flag) (_ : DecidableEq C.Flag)
@@ -115,6 +116,44 @@ theorem IsStableDomainCurve.mk [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag
     (hg : (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g)
     (hfin : Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)) : IsStableDomainCurve g C :=
   ⟨_, _, _, _, inferInstance, inferInstance, inferInstance, inferInstance, _, hg, hfin⟩
+
+/-- The components of a stable domain curve are Hausdorff. -/
+theorem IsStableDomainCurve.t2Space (h : IsStableDomainCurve g C) (i : C.ι) : T2Space (C.X i) := by
+  obtain ⟨_, _, _, _, h, -⟩ := h
+  exact h i
+
+/-- The components of a stable domain curve are complex manifolds. -/
+theorem IsStableDomainCurve.isManifold (h : IsStableDomainCurve g C) (i : C.ι) :
+    IsManifold 𝓘(ℂ) ∞ (C.X i) := by
+  obtain ⟨_, _, _, _, _, h, -⟩ := h
+  exact h i
+
+/-- The components of a stable domain curve are compact. -/
+theorem IsStableDomainCurve.compactSpace (h : IsStableDomainCurve g C) (i : C.ι) :
+    CompactSpace (C.X i) := by
+  obtain ⟨_, _, _, _, _, _, h, -⟩ := h
+  exact h i
+
+/-- The components of a stable domain curve are connected. -/
+theorem IsStableDomainCurve.connectedSpace (h : IsStableDomainCurve g C) (i : C.ι) :
+    ConnectedSpace (C.X i) := by
+  obtain ⟨_, _, _, _, _, _, _, h, -⟩ := h
+  exact h i
+
+/-- The glued curve of a stable domain curve is connected. -/
+theorem IsStableDomainCurve.connectedSpace_gluedCurve (h : IsStableDomainCurve g C) :
+    ConnectedSpace (GluedCurve C.data) := by
+  obtain ⟨_, _, _, _, _, _, _, _, h, -⟩ := h
+  exact h
+
+/-- **A stable domain curve of genus `g` has arithmetic genus `g`**, computed with any choice of
+the finiteness and decidability instances on its components and flag pairs. -/
+theorem IsStableDomainCurve.arithmeticGenus_eq [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag]
+    [DecidableEq C.Flag] [∀ i, ConnectedSpace (C.X i)] [ConnectedSpace (GluedCurve C.data)]
+    (h : IsStableDomainCurve g C) :
+    (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, hg, -⟩ := h
+  convert hg
 
 /-- A stable domain curve has finitely many automorphisms fixing every mark. -/
 theorem IsStableDomainCurve.finite_ordered (h : IsStableDomainCurve g C) :
@@ -180,36 +219,6 @@ theorem mk_eq_mk_of_hom (hC : IsStableDomainCurve g C) (hC' : IsStableDomainCurv
   mk_eq_mk_iff.mpr ⟨asIso e⟩
 
 end curveModuli
-
-/-! ### Stability in genus zero -/
-
-section GenusZero
-
-variable {N R : Type*} {ι Flag : Type} {X : ι → Type} [∀ i, TopologicalSpace (X i)]
-  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X} {m : Marking d (N ⊕ R)}
-
-/-- **Stability in genus zero.** If every component of a marked nodal curve with finitely many
-components, flag pairs and marks is biholomorphic to the Riemann sphere, the curve has finitely
-many automorphisms fixing every mark exactly when its dual graph, with the component genera
-`TauCeti.surfaceGenus`, all `0`, is stable: every component carries at least three special
-points. -/
-theorem finite_ordered_iff_isStable_dualGraph [Fintype ι] [DecidableEq ι] [Fintype Flag]
-    [DecidableEq Flag] [Fintype N] [Fintype R] [∀ i, ConnectedSpace (X i)]
-    [ConnectedSpace (GluedCurve d)] (e : ∀ i, X i ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) :
-    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ m) ↔
-      (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable := by
-  rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp) e, isStable_dualGraph_iff]
-  refine forall_congr' fun i ↦ ?_
-  have hsp : m.specialPoints i = Sigma.mk i ⁻¹' (flagPointSet d ∪ Set.range m.point) :=
-    Set.ext fun _ ↦ Marking.mem_specialPoints_iff
-  have hfin : (m.specialPoints i).Finite := hsp ▸
-    ((flagPointSet_finite d).union (Set.finite_range m.point)).preimage sigma_mk_injective.injOn
-  rw [surfaceGenus_congr (e i).toHomeomorph, surfaceGenus_onePoint_complex,
-    ← hfin.cast_ncard_eq, ← hsp, Nat.ofNat_lt_cast]
-  push_cast
-  omega
-
-end GenusZero
 
 end SymplecticGeometry
 

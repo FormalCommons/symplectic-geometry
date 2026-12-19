@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import Mathlib.Topology.Compactification.OnePoint.Sphere
+import TauCeti.AlgebraicTopology.Singular.BettiNumber
 import TauCeti.AlgebraicTopology.Singular.Sphere
 
 /-!
@@ -24,7 +25,8 @@ two can merge.
   dimension `3` has genus `0`, since its first rational homology vanishes (Tau Ceti's
   `ModuleCat.finrank_singularHomology_sphere_of_finrank_eq_succ`).
 * `TauCeti.surfaceGenus_sphere`: the case of `S²` in `EuclideanSpace ℝ (Fin 3)`.
-* `TauCeti.surfaceGenus_congr`: homeomorphic spaces have the same genus.
+* `ContinuousMap.HomotopyEquiv.surfaceGenus_eq`: homotopy equivalent spaces have the same genus,
+  by Tau Ceti's `ContinuousMap.HomotopyEquiv.bettiNumber_eq`.
 * `TauCeti.surfaceGenus_onePoint_complex`: the Riemann sphere `OnePoint ℂ` has genus `0`.
 
 For a closed connected homologically oriented surface, `χ(M) = 2 - 2 · surfaceGenus M` is Tau
@@ -57,20 +59,18 @@ theorem surfaceGenus_sphere :
     surfaceGenus (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) = 0 :=
   surfaceGenus_sphere_of_finrank_eq_three finrank_euclideanSpace_fin
 
-/-- **The genus is a topological invariant**: homeomorphic spaces have the same genus, since a
-homeomorphism induces an isomorphism of rational singular homology. -/
-theorem surfaceGenus_congr {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
+/-- **The genus is a homotopy invariant**: homotopy equivalent spaces have the same genus, since
+their first rational Betti numbers agree (`ContinuousMap.HomotopyEquiv.bettiNumber_eq`). -/
+theorem _root_.ContinuousMap.HomotopyEquiv.surfaceGenus_eq {X Y : Type} [TopologicalSpace X]
+    [TopologicalSpace Y] (e : ContinuousMap.HomotopyEquiv X Y) :
     surfaceGenus X = surfaceGenus Y := by
-  rw [surfaceGenus_def, surfaceGenus_def,
-    ((((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℚ) 1).obj
-      (ModuleCat.of ℚ ℚ)).mapIso
-        (TopCat.isoOfHomeo (X := TopCat.of X) (Y := TopCat.of Y) e)).toLinearEquiv.finrank_eq)]
+  rw [surfaceGenus_def, surfaceGenus_def, ← bettiNumber_def, ← bettiNumber_def, e.bettiNumber_eq]
 
 /-- **The Riemann sphere has genus `0`**: the one-point compactification of `ℂ` is homeomorphic
 to the unit sphere of `ℝ³` (`onePointEquivSphereOfFinrankEq`). -/
 @[simp]
 theorem surfaceGenus_onePoint_complex : surfaceGenus (OnePoint ℂ) = 0 :=
-  (surfaceGenus_congr (onePointEquivSphereOfFinrankEq (ι := Fin 3) (by simp))).trans
+  (onePointEquivSphereOfFinrankEq (ι := Fin 3) (by simp)).toHomotopyEquiv.surfaceGenus_eq.trans
     surfaceGenus_sphere
 
 end TauCeti
