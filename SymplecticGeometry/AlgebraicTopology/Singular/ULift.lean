@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 public import TauCeti.AlgebraicTopology.Singular.Relative
-public import TauCeti.AlgebraicTopology.TopologicalSimplex
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -17,6 +16,41 @@ import Mathlib.Algebra.Category.ModuleCat.Colimits
 
 /-!
 # Singular homology across universes
+
+A topological pair `P : TopPair.{v}` and a module `M : ModuleCat.{v} k` can be moved to a larger
+universe by wrapping the spaces and the module in `ULift`. This file shows that relative singular
+homology commutes with this change of universe: the universe lift of `Hₙ(P; M)` is
+`Hₙ(P'; M')`, where `P'` is the lifted pair and `M'` the lifted module
+(`TopPair.uliftSingularHomologyIso`), naturally in maps of pairs
+(`TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom`).
+
+The comparison is built in three steps.
+
+* The universe lift of modules `ModuleCat.uliftFunctor` preserves coproducts, so it carries the
+  chains of a simplicial set `X` with coefficients in `M` to the chains of `X` with coefficients
+  in `M'` (Mathlib's `SSet.chainComplexFunctorObjCompMapIso`). These are the chains of the lifted
+  simplicial set, whose simplices are those of `X` (`SSet.chainComplexUliftIso`). Together they
+  give `SSet.mapChainComplexUliftIso`, and, since the lift of modules is exact, the comparison of
+  relative chains of pairs of simplicial sets (`SSetPair.mapChainComplexUliftIso`) and of homology
+  (`SSet.uliftHomologyIso`, `SSetPair.uliftHomologyIso`).
+* A singular simplex of the lift of a space `X` is a singular simplex of `X` followed by the
+  homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X`, so the singular simplicial set of the lift is the
+  lift of the singular simplicial set (`TopCat.toSSetUliftIso`), and likewise for pairs
+  (`TopPair.toSSetPairUliftIso`).
+* Combining the two gives `TopPair.uliftSingularHomologyIso`.
+
+## Main definitions
+
+* `SSetPair.uliftFunctor`, `TopPair.uliftFunctor`: the universe lifts of pairs of simplicial sets
+  and of topological pairs.
+* `SSet.uliftHomologyIso`, `SSetPair.uliftHomologyIso`: the comparison for the homology of
+  simplicial sets and of their pairs.
+* `TopPair.uliftSingularHomologyIso`: the comparison for relative singular homology.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1.
 -/
 
 public section
@@ -86,6 +120,8 @@ def chainComplexUliftIso (X : SSet.{v}) (M : C) :
       exact Finset.sum_congr rfl fun i _ ↦ by
         rw [SimplicialObject.δ, SimplicialObject.δ, uliftFunctor_obj_map_uliftFunctorObjEquiv])
 
+/-- On the summand of an `n`-simplex `x` of `X`, the comparison `SSet.chainComplexUliftIso` is the
+inclusion of the summand of `ULift.up x`. -/
 @[reassoc (attr := simp)]
 lemma ιChainComplex_chainComplexUliftIso_hom_f (X : SSet.{v}) (M : C) {n : ℕ} (x : X _⦋n⦌) :
     X.ιChainComplex x ≫ (X.chainComplexUliftIso.{v, u} M).hom.f n =
@@ -112,7 +148,9 @@ def mapChainComplexUliftIso (X : SSet.{v}) (M : ModuleCat.{v} k) :
   (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).app X ≪≫
     X.chainComplexUliftIso.{v, u} _
 
-@[reassoc (attr := simp)]
+/-- On the summand of an `n`-simplex `x` of `X`, the comparison `SSet.mapChainComplexUliftIso` is
+the inclusion of the summand of `ULift.up x`. -/
+@[reassoc]
 lemma map_ιChainComplex_mapChainComplexUliftIso_hom_f (X : SSet.{v}) (M : ModuleCat.{v} k)
     {n : ℕ} (x : X _⦋n⦌) :
     (ModuleCat.uliftFunctor.{u} k).map (X.ιChainComplex x) ≫
@@ -173,6 +211,8 @@ instance (P : SSetPair.{v}) : Mono (SSet.uliftFunctor.{u}.map P.hom) := by
 
 /-- The universe lift of a pair of simplicial sets: both simplicial sets are lifted by
 `SSet.uliftFunctor`. -/
+-- Reducible and exposed, so that the sides of a lifted pair are, also for `rw` and `simp`, the
+-- lifted sides, as the comparisons of chains and of singular simplicial sets need.
 @[expose, reducible]
 def uliftFunctor : SSetPair.{v} ⥤ SSetPair.{max v u} where
   obj P := SSetPair.of (SSet.uliftFunctor.{u}.map P.hom)
@@ -285,6 +325,8 @@ end TopCat
 namespace TopPair
 
 /-- The universe lift of a topological pair: both spaces are lifted by `TopCat.uliftFunctor`. -/
+-- Reducible and exposed, so that the sides of a lifted pair are, also for `rw` and `simp`, the
+-- lifted sides, as the comparisons of chains and of singular simplicial sets need.
 @[expose, reducible]
 def uliftFunctor : TopPair.{v} ⥤ TopPair.{max v u} where
   obj P := TopPair.of (TopCat.uliftFunctor.{u}.map P.map)
