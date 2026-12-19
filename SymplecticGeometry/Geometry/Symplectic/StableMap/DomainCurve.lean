@@ -94,6 +94,13 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
+* The topology on `SymplecticGeometry.curveModuli g n r`: the final topology of the classifying
+  maps of all charts.
+* `SymplecticGeometry.CurveChart.classifyQuotient`: the injective map from the quotient of the
+  base of a chart by its group to `curveModuli` induced by `classify`.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
+  Deligne–Mumford spaces assumed here: charts cover the stable curves, their classifying maps are
+  open, and `curveModuli g n 0` is compact and Hausdorff.
 
 ## Main results
 
@@ -118,6 +125,12 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it.
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
+* `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
+  open sets of, and continuous maps out of, the stable curves are tested on the charts; in
+  particular `SymplecticGeometry.CurveChart.continuous_classify`.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
+  the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
+  onto an open set of stable curves.
 
 ## References
 
@@ -768,6 +781,129 @@ theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
 end CurveChart
 
 end CurveChart
+
+section Topology
+
+/-- **The topology on the stable domain curves**: the final topology of the classifying maps
+`SymplecticGeometry.CurveChart.classify` of all charts, the finest topology for which each of them
+is continuous ([Pardon2016], §9.1). -/
+instance curveModuli.instTopologicalSpace (g n r : ℕ) : TopologicalSpace (curveModuli g n r) :=
+  ⨆ c : CurveChart g n r, TopologicalSpace.coinduced c.classify c.topologicalSpaceB
+
+namespace curveModuli
+
+variable {g n r : ℕ}
+
+theorem topologicalSpace_def :
+    curveModuli.instTopologicalSpace g n r =
+      ⨆ c : CurveChart g n r, TopologicalSpace.coinduced c.classify c.topologicalSpaceB :=
+  (rfl)
+
+/-- **A set of stable curves is open exactly when its preimage in the base of every chart is
+open.** -/
+theorem isOpen_iff {U : Set (curveModuli g n r)} :
+    IsOpen U ↔ ∀ c : CurveChart g n r, IsOpen (c.classify ⁻¹' U) := by
+  rw [topologicalSpace_def, isOpen_iSup_iff]
+  exact forall_congr' fun _ ↦ isOpen_coinduced
+
+/-- **A map out of the stable curves is continuous exactly when its composite with the
+classifying map of every chart is continuous.** -/
+theorem continuous_iff {Z : Type*} [TopologicalSpace Z] {f : curveModuli g n r → Z} :
+    Continuous f ↔ ∀ c : CurveChart g n r, Continuous (f ∘ c.classify) := by
+  rw [topologicalSpace_def, continuous_iSup_dom]
+  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+
+end curveModuli
+
+namespace CurveChart
+
+variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- **The classifying map of a chart is continuous.** -/
+@[fun_prop]
+theorem continuous_classify : Continuous c.classify :=
+  curveModuli.continuous_iff.mp continuous_id c
+
+/-- The map from the quotient of the base of a chart by its group to the stable curves induced by
+`classify`, which is constant on orbits. -/
+def classifyQuotient : MulAction.orbitRel.Quotient c.Γ c.B → curveModuli g n r :=
+  Quotient.lift c.classify fun _ _ ⟨γ, h⟩ ↦ h ▸ c.classify_smul γ _
+
+@[simp]
+theorem classifyQuotient_mk (b : c.B) : c.classifyQuotient (Quotient.mk'' b) = c.classify b :=
+  (rfl)
+
+/-- The classifying map of a chart factors through the quotient of the base by its group. -/
+theorem classifyQuotient_comp_mk :
+    c.classifyQuotient ∘ Quotient.mk'' = c.classify :=
+  (rfl)
+
+/-- The map induced on the quotient of the base by the group of the chart is injective. -/
+theorem injective_classifyQuotient : Function.Injective c.classifyQuotient := by
+  refine Quotient.ind₂ (s₁ := MulAction.orbitRel c.Γ c.B) (s₂ := MulAction.orbitRel c.Γ c.B)
+    fun b b' h ↦ Quotient.sound' ?_
+  simp only [classifyQuotient_mk, classify_eq_iff] at h
+  obtain ⟨γ, hγ⟩ := h
+  exact ⟨γ⁻¹, by simp [← hγ]⟩
+
+/-- The map induced on the quotient of the base by the group of the chart is continuous. -/
+theorem continuous_classifyQuotient : Continuous c.classifyQuotient :=
+  c.continuous_classify.quotient_lift _
+
+@[simp]
+theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.classify :=
+  Set.range_quot_lift _
+
+end CurveChart
+
+/-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
+of the Deligne–Mumford spaces that are assumed of the charts of stable curves here, since proving
+them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
+§9.1).
+
+* For every `r` with `2g + n + r > 2`, every stable curve with `r` auxiliary marks is the class
+  of a point of the base of some chart.
+* The classifying map of every chart is open. With its continuity and
+  `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
+  base by the group of the chart onto its range, an open set
+  (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
+* The stable curves without auxiliary marks form a compact Hausdorff space. -/
+structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
+  /-- Every stable curve with `r` auxiliary marks, for `2g + n + r > 2`, lies in the range of
+  the classifying map of some chart. -/
+  exists_classify_eq : ∀ r, 2 < 2 * g + n + r →
+    ∀ x : curveModuli g n r, ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
+  /-- The classifying map of every chart is an open map. -/
+  isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
+  /-- The stable curves without auxiliary marks form a compact space. -/
+  compactSpace : CompactSpace (curveModuli g n 0)
+  /-- The stable curves without auxiliary marks form a Hausdorff space. -/
+  t2Space : T2Space (curveModuli g n 0)
+
+namespace StableMap.DeligneMumfordHypothesis
+
+variable {g n r : ℕ} (h : DeligneMumfordHypothesis g n) (c : CurveChart g n r)
+include h
+
+/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
+base of a chart by its group is an open map. -/
+theorem isOpenMap_classifyQuotient : IsOpenMap c.classifyQuotient :=
+  .of_comp continuous_quotient_mk' Quotient.mk''_surjective (h.isOpenMap_classify c)
+
+/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
+base of a chart by its group is an open embedding: a homeomorphism onto its range, which is
+open. -/
+theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQuotient :=
+  .of_continuous_injective_isOpenMap c.continuous_classifyQuotient c.injective_classifyQuotient
+    (h.isOpenMap_classifyQuotient c)
+
+/-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
+theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
+  (h.isOpenMap_classify c).isOpen_range
+
+end StableMap.DeligneMumfordHypothesis
+
+end Topology
 
 end SymplecticGeometry
 

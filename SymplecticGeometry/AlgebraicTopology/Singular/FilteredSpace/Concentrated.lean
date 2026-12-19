@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.FilteredSpace.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.FilteredSpace.Step
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
@@ -36,7 +37,8 @@ place of the skeleta and the vanishing hypothesis in place of
 quotient by the image of the connecting morphism of the triple `(X (n + 1), X n, X (-1))`, which
 the exact sequence of that triple identifies with `Hₙ(X (n + 1), X (-1))`. The pair
 `(X (n + 1), X n)` of that triple is the step in degree `n + 1` only up to the equality
-`X ((n + 1) - 1) = X n` (`TauCeti.filteredSpaceChainGroupSuccIso`); the library's
+`X ((n + 1) - 1) = X n` (`TauCeti.filteredSpace_ofInclusion_succ`, shared with the cochain
+complex, and `TauCeti.filteredSpaceChainGroupSuccIso`); the library's
 `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion` and Tau Ceti's
 `TopPair.singularHomologyMap_comp_eqToHom_of_eq` move the transport along it past the maps of the
 long exact sequences.
@@ -74,7 +76,7 @@ abbrev filteredSpaceChainGroupSuccIso (n : ℕ) :
       (TopPair.ofInclusion (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ)))).singularHomology R
         (n + 1) :=
   eqToIso (congrArg (TopPair.singularHomology · R (n + 1))
-    (TopPair.ofInclusion_congr _ _ (congrArg X (by lia)) rfl))
+    (filteredSpace_ofInclusion_succ hX n).symm)
 
 /-- The triple `(X (n + 1), X n, X (n - 1))` of three consecutive stages of a filtration. -/
 abbrev filteredSpaceTriple (n : ℕ) : TopTriple.{w} :=
@@ -260,8 +262,8 @@ include hvan
 theorem isZero_singularHomology_filteredSpace_of_add_one_eq {i j : ℤ} (hij : i + 1 = j) {k : ℕ}
     (hk : (k : ℤ) ≠ j) :
     IsZero ((TopPair.ofInclusion (hX (by lia : i ≤ j))).singularHomology R k) :=
-  (hvan j k hk).of_iso (eqToIso (congrArg (TopPair.singularHomology · R k)
-    (TopPair.ofInclusion_congr _ _ (congrArg X (by lia)) rfl)))
+  (TopPair.isZero_singularHomology_ofInclusion_congr R _ _ rfl (congrArg X (by lia)) k).1
+    (hvan j k hk)
 
 /-- **Vanishing below the stage**: if the homology of every step `(X j, X (j - 1))` of a filtration
 is concentrated in degree `j`, then `Hₖ(X j, X (-1)) = 0` for `-1 ≤ j < k`. -/
@@ -361,7 +363,7 @@ private lemma cycles_exact (n : ℕ) :
           dsimp only
           rw [← filteredSpaceCyclesι_comp_eqToHom R hX n
             (congrArg (TopPair.singularHomology · R (n + 1))
-              (TopPair.ofInclusion_congr _ _ (congrArg X (by lia)) rfl))]
+              (filteredSpace_ofInclusion_succ hX n).symm)]
           simp only [cyclesι, eqToHom_trans, eqToIso.inv]
           -- The source of `φ.τ₁` is the total pair of `filteredSpaceBaseTriple`, which is the pair
           -- `TopPair.ofInclusion` of `filteredSpaceCyclesι` only after unfolding

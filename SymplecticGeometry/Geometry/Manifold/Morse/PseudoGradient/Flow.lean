@@ -21,7 +21,7 @@ from `flow_apply` and `globalFlow_apply`.
 
 It also records that the flow of an adapted pseudo-gradient is the maximal flow `flowOf X`, so
 that results about `flowOf`, such as the smoothness in a parameter of
-`SymplecticGeometry.Geometry.Manifold.Flow.Parametric`, apply to it. The library's
+`SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic`, apply to it. The library's
 `SymplecticGeometry.IsWeinsteinStructure.flowOf_eq_flow` is the same rewrite for Weinstein
 structures.
 

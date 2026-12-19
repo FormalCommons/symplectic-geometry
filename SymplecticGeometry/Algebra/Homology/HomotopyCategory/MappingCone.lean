@@ -52,8 +52,10 @@ commutative squares of natural transformations:
 
 * `CategoryTheory.NatTrans.mappingConeFunctorMap`: for a commutative square `τ ≫ β = α ≫ τ'`,
   the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
-  by `mappingCone.map`. Tau Ceti builds its special case `α = 𝟙` by hand, as a local definition in
-  the proof of `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
+  by `mappingCone.map`, compatible with identities and with vertical composition of squares
+  (`CategoryTheory.NatTrans.mappingConeFunctorMap_id`, `mappingConeFunctorMap_comp`). Tau Ceti
+  builds its special case `α = 𝟙` by hand, as a local definition in the proof of
+  `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
 
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
@@ -221,9 +223,12 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   {D : Type*} [Category* D] {F G F' G' : D ⥤ CochainComplex C ℤ} {τ : F ⟶ G} {τ' : F' ⟶ G'}
   (α : F ⟶ F') (β : G ⟶ G') (comm : τ ≫ β = α ≫ τ')
 
+-- The body is exposed so that, at each object, the component is definitionally the map of mapping
+-- cones `mappingCone.map`, as for Tau Ceti's `mappingConeFunctor`.
 /-- The natural transformation of mapping cone functors induced by a commutative square
 `τ ≫ β = α ≫ τ'` of natural transformations: at `X`, the map of mapping cones
 `mappingCone.map` induced by the square at `X`. -/
+@[expose]
 noncomputable def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeFunctor τ' where
   app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X)
@@ -240,6 +245,26 @@ lemma mappingConeFunctorMap_app (X : D) :
       mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
         (by simpa using congr_app comm X) :=
   (rfl)
+
+/-- The map of mapping cone functors induced by the square with identities as vertical maps is
+the identity. -/
+@[simp]
+lemma mappingConeFunctorMap_id (comm : τ ≫ 𝟙 G = 𝟙 F ≫ τ) :
+    mappingConeFunctorMap (𝟙 F) (𝟙 G) comm = 𝟙 (mappingConeFunctor τ) := by
+  ext X : 2
+  simp only [mappingConeFunctorMap_app, NatTrans.id_app]
+  exact mappingCone.map_id _
+
+/-- The map of mapping cone functors induced by the vertical composite of two commutative squares
+is the composite of the maps that they induce. -/
+@[reassoc]
+lemma mappingConeFunctorMap_comp {F'' G'' : D ⥤ CochainComplex C ℤ} {τ'' : F'' ⟶ G''}
+    (α' : F' ⟶ F'') (β' : G' ⟶ G'') (comm' : τ' ≫ β' = α' ≫ τ'') :
+    mappingConeFunctorMap (α ≫ α') (β ≫ β') (by rw [reassoc_of% comm, comm', Category.assoc]) =
+      mappingConeFunctorMap α β comm ≫ mappingConeFunctorMap α' β' comm' := by
+  ext X : 2
+  simp only [mappingConeFunctorMap_app, NatTrans.comp_app]
+  exact mappingCone.map_comp ..
 
 /-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
 when those of `F` and `G` are. -/

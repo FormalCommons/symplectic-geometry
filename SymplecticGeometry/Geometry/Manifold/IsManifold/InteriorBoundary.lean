@@ -15,8 +15,11 @@ import TauCeti.Geometry.Manifold.Boundary.Basic
 
 For a `C¹` manifold `M` with boundary or corners, modelled by `I`, Mathlib shows that the
 interior `I.interior M` is open, and Tau Ceti that it is dense (`ModelWithCorners.dense_interior`)
-and preconnected when `M` is (`ModelWithCorners.isPreconnected_interior`). This file makes it an
-open submanifold `I.interiorOpens M` without boundary, and shows that it is connected when `M` is.
+and preconnected when `M` is (`ModelWithCorners.isPreconnected_interior`). For a model on a
+finite-dimensional space, Tau Ceti shows that it is open with no smoothness
+(`ModelWithCorners.isOpen_interior_of_finiteDimensional`). This file makes it an open subset
+`I.interiorOpens M`, which has no boundary, and shows that the interior is connected when `M`
+is.
 
 It also extends Tau Ceti's `OpenPartialHomeomorph.isOpen_extend_target_of_mem_atlas` from the
 atlas to the maximal atlas, following its proof, with Tau Ceti's
@@ -29,11 +32,9 @@ chart of the maximal atlas.
   boundary, every chart of the maximal atlas has an open extended target.
 * `ModelWithCorners.isHomeomorph_subtypeVal_interior`: in a manifold without boundary, the
   inclusion of the interior is a homeomorphism.
-* `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset.
-* `ModelWithCorners.interiorOpensOfFiniteDimensional`: the interior of `M` as an open subset, for
-  a finite-dimensional model, with no smoothness. It is locally compact, and it is
-  `ModelWithCorners.interiorOpens` when both are defined.
-* `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M` is a manifold without
+* `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset, for a
+  finite-dimensional model, with no smoothness. It is locally compact.
+* `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M`, as an open subset, has no
   boundary.
 * `ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`: a point whose extended
   chart detects interior points has arbitrarily small open neighbourhoods whose interior points
@@ -41,11 +42,11 @@ chart of the maximal atlas.
   `ModelWithCorners.isPreconnected_interior_of_chart`, inside a prescribed neighbourhood.
   `ModelWithCorners.exists_isOpen_isPreconnected_inter_interior` is its form for a `C^n`
   manifold with `n ≠ 0`.
-* `ModelWithCorners.isConnected_interior`: the interior of a connected manifold is connected;
-  `ModelWithCorners.connectedSpace_interior_of_isManifold` and
-  `ModelWithCorners.connectedSpace_interiorOpens` are the corresponding instances, for the interior
-  as a subtype and as an open subset. Tau Ceti's instance `ModelWithCorners.connectedSpace_interior`
-  gives the first for a finite-dimensional model, with no smoothness.
+* `ModelWithCorners.isConnected_interior`: the interior of a connected `C¹` manifold is connected;
+  `ModelWithCorners.connectedSpace_interior_of_isManifold` is the corresponding instance. Tau
+  Ceti's instance `ModelWithCorners.connectedSpace_interior` gives it for a finite-dimensional
+  model, with no smoothness, and `ModelWithCorners.connectedSpace_interiorOpens` is that instance
+  for the interior as an open subset.
 
 ## References
 
@@ -92,26 +93,12 @@ theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]
     (hn : n ≠ 0) : IsConnected (I.interior M) :=
   ⟨(I.dense_interior hn).nonempty, I.isPreconnected_interior hn⟩
 
-variable (I M) in
-/-- The interior of a `C¹` manifold, as an open subset. As an open subset of `M`, it is a manifold
-without boundary (`ModelWithCorners.BoundarylessManifold.interior`). -/
-def interiorOpens [IsManifold I 1 M] : Opens M :=
-  ⟨I.interior M, I.isOpen_interior one_ne_zero⟩
-
-@[simp]
-theorem coe_interiorOpens [IsManifold I 1 M] : (I.interiorOpens M : Set M) = I.interior M :=
-  (rfl)
-
-@[simp]
-theorem mem_interiorOpens [IsManifold I 1 M] {x : M} :
-    x ∈ I.interiorOpens M ↔ I.IsInteriorPoint x :=
-  (Iff.rfl)
-
-/-- A point lies in the interior of `M`, as an open subset, if and only if it lies in the interior
-of `M`, as a set. -/
-theorem mem_interiorOpens_iff_mem_interior [IsManifold I 1 M] {x : M} :
-    x ∈ I.interiorOpens M ↔ x ∈ I.interior M :=
-  (Iff.rfl)
+/-- The interior of a connected `C¹` manifold is connected. Tau Ceti's instance
+`ModelWithCorners.connectedSpace_interior` gives this for a finite-dimensional model, with no
+smoothness. -/
+instance connectedSpace_interior_of_isManifold [IsManifold I 1 M] [ConnectedSpace M] :
+    ConnectedSpace (I.interior M) :=
+  isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
 
 section FiniteDimensional
 
@@ -120,58 +107,45 @@ variable [FiniteDimensional 𝕜 E]
 variable (I M) in
 /-- The interior of `M`, as an open subset, for a model on a finite-dimensional space. No
 smoothness is needed: Tau Ceti shows that the interior is open
-(`ModelWithCorners.isOpen_interior_of_finiteDimensional`). Its body is exposed so that, as a type,
-it is `I.interior M`. -/
-@[expose] def interiorOpensOfFiniteDimensional : Opens M :=
+(`ModelWithCorners.isOpen_interior_of_finiteDimensional`). As an open subset of `M`, it has no
+boundary (`ModelWithCorners.BoundarylessManifold.interior`). Its body is exposed so that, as a
+type, it is `I.interior M`. -/
+@[expose] def interiorOpens : Opens M :=
   ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
 
 @[simp]
-theorem coe_interiorOpensOfFiniteDimensional :
-    (I.interiorOpensOfFiniteDimensional M : Set M) = I.interior M :=
+theorem coe_interiorOpens : (I.interiorOpens M : Set M) = I.interior M :=
   (rfl)
 
 @[simp]
-theorem mem_interiorOpensOfFiniteDimensional {x : M} :
-    x ∈ I.interiorOpensOfFiniteDimensional M ↔ I.IsInteriorPoint x :=
+theorem mem_interiorOpens {x : M} : x ∈ I.interiorOpens M ↔ I.IsInteriorPoint x :=
   (Iff.rfl)
 
 /-- A point lies in the interior of `M`, as an open subset, if and only if it lies in the interior
 of `M`, as a set. -/
-theorem mem_interiorOpensOfFiniteDimensional_iff_mem_interior {x : M} :
-    x ∈ I.interiorOpensOfFiniteDimensional M ↔ x ∈ I.interior M :=
+theorem mem_interiorOpens_iff_mem_interior {x : M} : x ∈ I.interiorOpens M ↔ x ∈ I.interior M :=
   (Iff.rfl)
-
-/-- For a `C¹` manifold, `ModelWithCorners.interiorOpensOfFiniteDimensional` is
-`ModelWithCorners.interiorOpens`. -/
-theorem interiorOpensOfFiniteDimensional_eq_interiorOpens [IsManifold I 1 M] :
-    I.interiorOpensOfFiniteDimensional M = I.interiorOpens M :=
-  (rfl)
 
 /-- The interior of `M`, as an open subset, is locally compact over a proper field such as `ℝ`:
 it is charted on the finite-dimensional space `E` (`ModelWithCorners.instChartedSpaceInterior`). -/
-instance locallyCompactSpace_interiorOpensOfFiniteDimensional [ProperSpace 𝕜] :
-    LocallyCompactSpace (I.interiorOpensOfFiniteDimensional M) :=
+instance locallyCompactSpace_interiorOpens [ProperSpace 𝕜] :
+    LocallyCompactSpace (I.interiorOpens M) :=
   haveI := FiniteDimensional.proper 𝕜 E
   ChartedSpace.locallyCompactSpace E (I.interior M)
 
-end FiniteDimensional
-
-/-- The interior of a `C¹` manifold, as an open submanifold, has no boundary. -/
-instance BoundarylessManifold.interior [IsManifold I 1 M] :
+/-- The interior of `M`, as an open subset, has no boundary. -/
+instance BoundarylessManifold.interior :
     BoundarylessManifold I (I.interiorOpens M) :=
   ⟨fun x ↦ I.isInteriorPoint_iff_isInteriorPoint_val.2 x.property⟩
 
-/-- The interior of a connected `C¹` manifold is connected. Tau Ceti's instance
-`ModelWithCorners.connectedSpace_interior` gives this for a finite-dimensional model, with no
+/-- The interior of a connected manifold, as an open subset, is connected. This is Tau Ceti's
+instance `ModelWithCorners.connectedSpace_interior`, which needs a finite-dimensional model and no
 smoothness. -/
-instance connectedSpace_interior_of_isManifold [IsManifold I 1 M] [ConnectedSpace M] :
-    ConnectedSpace (I.interior M) :=
-  isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
-
-/-- The interior of a connected `C¹` manifold, as an open submanifold, is connected. -/
-instance connectedSpace_interiorOpens [IsManifold I 1 M] [ConnectedSpace M] :
+instance connectedSpace_interiorOpens [ConnectedSpace M] :
     ConnectedSpace (I.interiorOpens M) :=
-  isConnected_iff_connectedSpace.1 (I.isConnected_interior one_ne_zero)
+  inferInstanceAs (ConnectedSpace (I.interior M))
+
+end FiniteDimensional
 
 /-- Let `x` be a point of `M` whose extended chart detects interior points: it sends a point of
 its source into the interior of the range of `I` exactly when that point is an interior point.
