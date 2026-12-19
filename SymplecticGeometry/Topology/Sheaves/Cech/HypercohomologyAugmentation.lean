@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Sheaves.Cech.Hypercohomology.Augmentation
+public import TauCeti.Topology.Sheaves.Cech.Hypercohomology.Cofinal
 
 /-!
 # The comparison into Čech hypercohomology on an arbitrary space
@@ -22,6 +23,9 @@ does too.
 
 ## Main results
 
+* `TauCeti.Topology.homologyMap_cechTotalComplexAugmentation_comp_toCechHypercohomology_app`: for
+  every `u`-small open cover `U`, the comparison is the total Čech augmentation along `U` followed
+  by Tau Ceti's map `TauCeti.Topology.toCechHypercohomology` of `U`.
 * `TauCeti.Topology.isIso_cechHypercohomologyAugmentation`: if, for every point-neighbourhood
   cover `W`, the total Čech augmentation of `P` along `W` is an isomorphism in degree-`n`
   cohomology, then so is `cechHypercohomologyAugmentation P n`.
@@ -60,5 +64,21 @@ theorem isIso_cechHypercohomologyAugmentation
   exact isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app
     (E := PointOpenCover.toFormalCoproduct) (hE := fun _ _ h ↦ h) isTerminalTop P default
     fun W _ ↦ h W
+
+/-- **The comparison through one cover.** For a `u`-small open cover `U` of `X`, the comparison
+`cechHypercohomologyAugmentation P n` is the map induced on cohomology by the total Čech
+augmentation of `P` along `U`, followed by the map `toCechHypercohomology` from the total Čech
+cohomology of `U` to the Čech hypercohomology. -/
+@[reassoc]
+lemma homologyMap_cechTotalComplexAugmentation_comp_toCechHypercohomology_app {ι : Type u}
+    (U : ι → Opens X) (hU : IsOpenCover U) :
+    HomologicalComplex.homologyMap (cechTotalComplexAugmentation U isTerminalTop P) n ≫
+        (toCechHypercohomology A n U hU).app P =
+      cechHypercohomologyAugmentation P n := by
+  obtain ⟨W, ⟨φ⟩⟩ := PointOpenCover.exists_refinement U hU
+  rw [← homologyMap_cechTotalComplexAugmentation_comp_ι P n W,
+    ← cechTotalComplexAugmentation_refinement W.opens isTerminalTop P φ,
+    HomologicalComplex.homologyMap_comp, Category.assoc, ← toCechHypercohomology_opens,
+    homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app A n φ hU W.isOpenCover]
 
 end TauCeti.Topology

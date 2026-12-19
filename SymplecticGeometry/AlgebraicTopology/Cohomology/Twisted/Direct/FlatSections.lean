@@ -30,7 +30,11 @@ These isomorphisms commute with restriction to smaller open sets
 the open sets they form an isomorphism of presheaves from `V ↦ H^0(V; L|V)`
 (`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf L 0`) to the presheaf of flat
 sections, `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`, natural in `L`
-(`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso_hom_naturality`). Since the
+(`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso_hom_naturality`). Composed
+with the identification of the cohomology of the `ℤ`-indexed cochain complexes in degree `0` with
+`H^0(V; L|V)`, it identifies the degree-`0` cohomology presheaf of
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheaf L` with the flat sections
+(`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyZeroIso`). Since the
 presheaf of flat sections is a sheaf, the sheafification of `V ↦ H^0(V; L|V)` is the sheaf of flat
 sections (`TauCeti.LocalCoefficientSystem.sheafifyRestrictCohomologyPresheafZeroIso`). Its
 composite with the unit of sheafification is the isomorphism of presheaves
@@ -200,6 +204,23 @@ lemma restrictCohomologyPresheafZeroIso_hom_naturality
   erw [flatSectionsMap_hom_app_apply, flatSubmoduleMap_apply,
     restrictCohomologyPresheafZeroIso_hom_app_apply_coe, ConcreteCategory.comp_apply,
     pullback_map_app]
+
+/-- The cohomology presheaf in degree `0` of the presheaf of `ℤ`-indexed cochain complexes
+`V ↦ C^•(V; L|V)` is the presheaf of the sheaf of flat sections of `L`: the identification of the
+cohomology of each extended complex with `H^0(V; L|V)`, followed by
+`restrictCohomologyPresheafZeroIso L`. -/
+def restrictIntCochainComplexPresheafHomologyZeroIso :
+    restrictIntCochainComplexPresheaf L ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
+      L.flatSectionsSheaf.presheaf :=
+  restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L
+
+/-- The isomorphism `restrictIntCochainComplexPresheafHomologyZeroIso L` is the isomorphism
+`restrictIntCochainComplexPresheafHomologyIso L 0` followed by
+`restrictCohomologyPresheafZeroIso L`. -/
+lemma restrictIntCochainComplexPresheafHomologyZeroIso_def :
+    restrictIntCochainComplexPresheafHomologyZeroIso L =
+      restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L :=
+  (rfl)
 
 /-- The sheafification of the presheaf `V ↦ H^0(V; L|V)` is the sheaf of flat sections of `L`:
 the sheafification of `restrictCohomologyPresheafZeroIso`, followed by the identification of the

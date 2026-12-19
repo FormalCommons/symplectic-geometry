@@ -57,7 +57,7 @@ the base point of `v` at `t = 0` with velocity `v`. -/
 theorem exists_contMDiff_tangentBundle_curves :
     ∃ F : ℝ × TangentBundle I M → M, ContMDiff (𝓘(ℝ).prod I.tangent) I ∞ F ∧
       (∀ v : TangentBundle I M, F (0, v) = v.proj) ∧
-      ∀ v : TangentBundle I M, mfderiv 𝓘(ℝ) I (fun t ↦ F (t, v)) 0 (1 : ℝ) = v.snd := by
+      ∀ v : TangentBundle I M, curveVelocity I (fun t ↦ F (t, v)) 0 = v.snd := by
   obtain ⟨g⟩ := TauCeti.nonempty_contMDiffRiemannianMetric (IB := I) (n := ⊤) (F := E)
     (E := fun x : M ↦ TangentSpace I x)
   let _ : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
@@ -117,7 +117,6 @@ theorem exists_contMDiff_tangentBundle_curves :
       curveVelocity I (fun s : ℝ ↦ riemannianExp I M v.proj (s • v.snd)) a = v.snd := by
     rintro a rfl
     exact curveVelocity_riemannianExp_smul_zero _ _
-  rw [← curveVelocity_apply]
   exact (curveVelocity_comp hψ hc).trans ((one_smul ℝ _).trans (hrad _ hψ0))
 
 end SymplecticGeometry
