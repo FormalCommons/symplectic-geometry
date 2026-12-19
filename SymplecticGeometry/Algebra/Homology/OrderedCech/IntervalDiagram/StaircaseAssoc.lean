@@ -25,10 +25,10 @@ count the positions of `X`, `Y` and `Z` before `k`; for the nested counts this i
 `TauCeti.IntervalDiagram.staircaseFst_map_orderEmbOfFin`.
 
 Extending the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum` bilinearly to
-finitely supported `ℤ`-valued functions on finite sets gives a product, and this product is
-associative up to `Equiv.prodAssoc`. Both iterated products expand into sums over pairs of
-shuffles; `Finset.shuffleAssocEquiv` matches the pairs, the associativity of staircase flags
-above matches the flags, and
+finitely supported `ℤ`-valued functions on finite sets gives a product, and on flags this
+product is associative up to `Equiv.prodAssoc`. Both iterated products expand into sums over
+pairs of shuffles; `Finset.shuffleAssocEquiv` matches the pairs, the associativity of staircase
+flags above matches the flags, and
 `Finset.sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv` matches the signs. The analogue
 for the Eilenberg–Zilber shuffle map of simplicial sets is `SSet.shuffle_assoc`.
 
