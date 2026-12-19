@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
-import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
+import TauCeti.Topology.Homeomorph.CompactQuotient
 
 /-!
 # The attaching sphere of a Morse cell is a level slice of the unstable manifold
@@ -26,11 +26,6 @@ manifold of `p` there.
 
 ## Main results
 
-* `TauCeti.MorseChart.negativeExtend_mem_target_of_negativeDisc_subset`: the disc condition on
-  `ψ` gives the condition on the ball of radius `√(2ε)` in the coordinates of negative weight that
-  the results of `Morse/UnstableSet.lean` ask for.
-* `TauCeti.MorseChart.morseCellMap_normalizedChart_image_closedBall`: the image of the unit disc
-  under the cell is the descending cell `TauCeti.MorseChart.descendingCell φ √(2ε)`.
 * `TauCeti.IsAdaptedPseudoGradient.flow_eq_globalFlow`: the flow of an adapted pseudo-gradient is
   the global flow of its field.
 * `TauCeti.IsAdaptedPseudoGradient.mapsTo_morseCellMap_closedBall_unstableSet`: the cell lies in
@@ -60,52 +55,6 @@ namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-namespace MorseChart
-
-variable {f : M → ℝ} {x : M} (φ : MorseChart E f x) {k : ℕ} {ε : ℝ}
-
-/-- **From the negative disc of the normalized chart to the ball of negative coordinates.** If the
-closed disc of radius `√ε ≥ 0` in the first `k` normalized coordinates, `k` being the Morse
-index, lies in the target of the normalized chart of `φ`, then every vector with coordinates `c`
-of negative weight, `‖c‖ ≤ √(2ε)`, and `0` of positive weight lies in the target of `φ`. -/
-theorem negativeExtend_mem_target_of_negativeDisc_subset
-    (hkx : manifoldMorseIndex 𝓘(ℝ, E) f x = k) (hε : 0 ≤ ε)
-    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
-      φ.normalizedChart.toOpenPartialHomeomorph.target)
-    {c : EuclideanSpace ℝ {i // φ.weight i < 0}} (hc : ‖c‖ ≤ √(2 * ε)) :
-    φ.negativeExtend c.ofLp ∈ φ.toChart.target := by
-  subst hkx
-  have hsq : ‖c‖ ^ 2 ≤ 2 * ε := by
-    have h := pow_le_pow_left₀ (norm_nonneg c) hc 2
-    rwa [Real.sq_sqrt (by linarith)] at h
-  have hmem := hdisc (a := φ.normalizedCoord (φ.negativeExtend c.ofLp)) ⟨?_, ?_⟩
-  · simpa using hmem
-  · rw [mem_closedBall_zero_iff]
-    refine Real.le_sqrt_of_sq_le ?_
-    rw [norm_normalizedCoord_sq, sum_coord_negativeExtend_sq]
-    linarith
-  · exact (φ.forall_normalizedCoord_eq_zero_iff _).2 fun i hi ↦
-      φ.coord_negativeExtend_of_not_weight_neg _ hi
-
-/-- **The Morse cell of the normalized chart is a descending cell.** If the closed disc of radius
-`√ε` in the first `k` normalized coordinates, `k` being the Morse index, lies in the target of
-the normalized chart `ψ` of `φ`, then the image of the unit disc under the cell
-`w ↦ ψ⁻¹(√ε • (w, 0))` is the descending cell of radius `√(2ε)` of `φ`. -/
-theorem morseCellMap_normalizedChart_image_closedBall (hk : k ≤ Module.finrank ℝ E)
-    (hkx : manifoldMorseIndex 𝓘(ℝ, E) f x = k) (hε : 0 < ε)
-    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
-      φ.normalizedChart.toOpenPartialHomeomorph.target) :
-    φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε '' closedBall 0 1 =
-      φ.descendingCell √(2 * ε) := by
-  rw [OpenPartialHomeomorph.morseCellMap_image_closedBall hdisc hk hε,
-    φ.descendingCell_eq (Real.sqrt_nonneg _) fun c hc ↦
-      φ.negativeExtend_mem_target_of_negativeDisc_subset hkx hε.le hdisc hc,
-    Real.sq_sqrt (by linarith), hkx]
-  ext y
-  simp
-
-end MorseChart
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
@@ -191,12 +140,10 @@ the cell `w ↦ ψ⁻¹(√ε • (w, 0))` of the normalized chart `ψ` of `φ` 
 unit sphere of `ℝᵏ` onto the points of the unstable set of `p` on the level `f p - ε`. -/
 noncomputable def morseCellMapSphereHomeomorph :
     sphere (0 : EuclideanSpace ℝ (Fin k)) 1 ≃ₜ ↥(hX.flow.unstableSet p ∩ {x | f x = f p - ε}) :=
-  Continuous.homeoOfEquivCompactToT2
-    (f := .ofBijective _
-      (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).bijective)
-    (((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono
-      sphere_subset_closedBall).mapsToRestrict
-      (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).mapsTo)
+  ((isCompact_sphere 0 1).imageHomeomorph
+    ((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono sphere_subset_closedBall)
+    (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).injOn).trans
+    (.setCongr (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).image_eq)
 
 /-- The homeomorphism `TauCeti.IsAdaptedPseudoGradient.morseCellMapSphereHomeomorph` is the cell
 `w ↦ ψ⁻¹(√ε • (w, 0))` of the normalized chart `ψ` of `φ`. -/
@@ -204,6 +151,8 @@ noncomputable def morseCellMapSphereHomeomorph :
 theorem coe_morseCellMapSphereHomeomorph_apply (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
     (hX.morseCellMapSphereHomeomorph φ hφ hk hkp hε hdisc w : M) =
       φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w := by
+  rw [morseCellMapSphereHomeomorph, Homeomorph.trans_apply, IsCompact.imageHomeomorph_apply]
+  -- Mathlib has no lemma that applies `Homeomorph.setCongr`, which leaves the point unchanged.
   rfl
 
 end IsAdaptedPseudoGradient
