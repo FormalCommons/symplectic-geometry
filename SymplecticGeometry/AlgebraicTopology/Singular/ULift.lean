@@ -41,11 +41,16 @@ The comparison is built in two steps.
 The file also describes the lift of a subspace: for `S` a subset of `X` and `T` a subset of the
 lift of `X` containing the image of `S`, the lift of the subspace `S` maps to the subspace `T`
 (`TopCat.uliftFunctorObjSubtypeHom`), and likewise on singular simplicial sets
-(`TopCat.uliftToSSetSubtypeHom`), naturally in inclusions of subsets.
+(`TopCat.uliftToSSetSubtypeHom`), naturally in inclusions of subsets. The lift of the pair
+`(X, S)` is the pair of the lift of `X` and the preimage of `S` under the homeomorphism from the
+lift of `X` to `X` (`TopPair.uliftFunctorObjOfSubsetIso`), so that a map of pairs out of the lift
+of `(X, S)` can be written as this isomorphism followed by `TopPair.ofSubsetMap`.
 
 ## Main definitions
 
 * `TopPair.uliftFunctor`: the universe lift of topological pairs.
+* `TopPair.uliftFunctorObjOfSubsetIso`: the lift of the pair of a space and a subset, as the pair
+  of the lifted space and a subset.
 * `TopCat.uliftFunctorObjSubtypeHom`, `TopCat.uliftToSSetSubtypeHom`: the maps from the lift of
   a subspace, and from the lift of its singular simplicial set, to a subspace of the lift.
 * `TopCat.uliftSingularHomologyIso`, `TopPair.uliftSingularHomologyIso`: the comparison for
@@ -230,6 +235,74 @@ def uliftFunctor : TopPair.{v} ⥤ TopPair.{max v u} where
 lemma uliftFunctor_map_fst {P Q : TopPair.{v}} (f : P ⟶ Q) :
     Hom.fst (uliftFunctor.{v, u}.map f) = TopCat.uliftFunctor.map (Hom.fst f) :=
   (rfl)
+
+section OfSubset
+
+variable {X : TopCat.{v}} (S : Set X)
+
+/-- The universe lift of the pair `(X, S)` of a space and a subset is the pair of the lift of `X`
+and the preimage of `S` under the homeomorphism `TopCat.uliftFunctor.obj X ≃ₜ X`: the identity
+of the lifted space, with `TopCat.uliftFunctorObjSubtypeHom` on the subspaces. -/
+def uliftFunctorObjOfSubsetIso :
+    uliftFunctor.{v, u}.obj (ofSubset S) ≅ ofSubset (X.uliftFunctorObjHomeo.{u}.symm ⁻¹' S) where
+  hom := TopPair.ofHom (𝟙 _)
+    (TopCat.uliftFunctorObjSubtypeHom (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm S))
+    (by ext; rfl)
+  inv := TopPair.ofHom (𝟙 _)
+    (TopCat.ofHom ⟨fun y ↦ (TopCat.of S).uliftFunctorObjHomeo ⟨X.uliftFunctorObjHomeo.symm y.val,
+      y.property⟩, by fun_prop⟩)
+    (by ext; rfl)
+  hom_inv_id := hom_ext_of_fst _ (Category.id_comp _)
+  inv_hom_id := hom_ext_of_fst _ (Category.id_comp _)
+
+/-- On the ambient spaces, `TopPair.uliftFunctorObjOfSubsetIso` is the identity. -/
+@[simp]
+lemma uliftFunctorObjOfSubsetIso_hom_fst :
+    Hom.fst (uliftFunctorObjOfSubsetIso.{v, u} S).hom = 𝟙 _ :=
+  (rfl)
+
+/-- On the subspaces, `TopPair.uliftFunctorObjOfSubsetIso` is
+`TopCat.uliftFunctorObjSubtypeHom`. -/
+lemma uliftFunctorObjOfSubsetIso_hom_snd :
+    Hom.snd (uliftFunctorObjOfSubsetIso.{v, u} S).hom =
+      TopCat.uliftFunctorObjSubtypeHom (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm S) :=
+  (rfl)
+
+/-- On the ambient spaces, the inverse of `TopPair.uliftFunctorObjOfSubsetIso` is the
+identity. -/
+@[simp]
+lemma uliftFunctorObjOfSubsetIso_inv_fst :
+    Hom.fst (uliftFunctorObjOfSubsetIso.{v, u} S).inv = 𝟙 _ :=
+  (rfl)
+
+/-- On the ambient spaces, `TopPair.uliftFunctorObjOfSubsetIso` is the identity. -/
+lemma uliftFunctorObjOfSubsetIso_hom_fst_apply (x : TopCat.uliftFunctor.{u}.obj X) :
+    Hom.fst (uliftFunctorObjOfSubsetIso S).hom x = x :=
+  (rfl)
+
+/-- On the subspaces, `TopPair.uliftFunctorObjOfSubsetIso` sends the lift of a point of `S` to
+the lift of that point. -/
+lemma coe_uliftFunctorObjOfSubsetIso_hom_snd_apply
+    (x : TopCat.uliftFunctor.{u}.obj (TopCat.of S)) :
+    (Hom.snd (uliftFunctorObjOfSubsetIso S).hom x).val =
+      X.uliftFunctorObjHomeo ((TopCat.of S).uliftFunctorObjHomeo.symm x).val :=
+  (rfl)
+
+/-- On the ambient spaces, the inverse of `TopPair.uliftFunctorObjOfSubsetIso` is the
+identity. -/
+lemma uliftFunctorObjOfSubsetIso_inv_fst_apply (x : TopCat.uliftFunctor.{u}.obj X) :
+    Hom.fst (uliftFunctorObjOfSubsetIso S).inv x = x :=
+  (rfl)
+
+/-- On the subspaces, the inverse of `TopPair.uliftFunctorObjOfSubsetIso` sends a point `y` of
+the preimage of `S` to the lift of the point of `S` that `y` lifts. -/
+lemma uliftFunctorObjOfSubsetIso_inv_snd_apply
+    (y : (X.uliftFunctorObjHomeo.{u}.symm ⁻¹' S : Set (TopCat.uliftFunctor.{u}.obj X))) :
+    Hom.snd (uliftFunctorObjOfSubsetIso S).inv y =
+      (TopCat.of S).uliftFunctorObjHomeo ⟨X.uliftFunctorObjHomeo.symm y.val, y.property⟩ :=
+  (rfl)
+
+end OfSubset
 
 /-- The singular pair of the universe lift of a topological pair `P` is the universe lift of the
 singular pair of `P`. -/
