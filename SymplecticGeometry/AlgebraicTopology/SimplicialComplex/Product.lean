@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.Hom.Lex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Order.Prod.Lex.Basic
 
@@ -41,6 +42,9 @@ simplicial maps.
 * `PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff`,
   `PreAbstractSimplicialComplex.map_orderedProd_swap`: swapping the coordinates exchanges the
   factors of the staircase product of pre-complexes.
+* `PreAbstractSimplicialComplex.orderedProd_simplex_singleton`,
+  `PreAbstractSimplicialComplex.orderedProdLex_simplex_singleton`: the staircase product with the
+  simplex on one vertex `b` is the copy `a ↦ (a, b)` of the first factor.
 * `AbstractSimplicialComplex.image_swap_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_symm_mem_orderedProd`: swapping and reassociating the
@@ -96,6 +100,15 @@ theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
     K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
   mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
 
+/-- For a face `σ` of some staircase product `K'.orderedProdLex L'`, membership of `σ` in
+`K.orderedProdLex L` depends only on its two projections: the chain condition holds already. -/
+theorem mem_orderedProdLex_iff_of_mem {K' : PreAbstractSimplicialComplex α}
+    {L' : PreAbstractSimplicialComplex β} {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K'.orderedProdLex L') :
+    σ ∈ K.orderedProdLex L ↔
+      (σ.image ofLex).image Prod.fst ∈ K ∧ (σ.image ofLex).image Prod.snd ∈ L := by
+  rw [mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ ⊢
+  exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hσ.2.2⟩⟩
+
 /-- Swapping the coordinates carries the faces of `K.orderedProd L` exactly to those of
 `L.orderedProd K`. -/
 theorem image_swap_mem_orderedProd_iff {σ : Finset (α × β)} :
@@ -112,6 +125,35 @@ theorem map_orderedProd_swap : (K.orderedProd L).map Prod.swap = L.orderedProd K
     exact image_swap_mem_orderedProd_iff.mpr hσ
   · rwa [← image_swap_mem_orderedProd_iff, Prod.swap_leftInverse.finset_image_image]
   · exact Prod.swap_leftInverse.finset_image_image τ
+
+section SimplexSingleton
+
+variable [Std.Trichotomous ((· ≤ ·) : α → α → Prop)] [Std.Refl ((· ≤ ·) : β → β → Prop)]
+
+/-- The staircase product of `K` with the simplex on one vertex `b` is the copy `a ↦ (a, b)` of
+`K`. -/
+theorem orderedProd_simplex_singleton (b : β) :
+    K.orderedProd (simplex {b}) = K.map fun a => (a, b) := by
+  refine SetLike.ext fun σ => ⟨fun hσ => ?_, fun hσ =>
+    SimplicialMap.map_prodMkLeft_le_orderedProd K _ b
+      (singleton_mem_simplex.mpr (Finset.mem_singleton_self b)) hσ⟩
+  obtain ⟨hfst, hsnd, -⟩ := mem_orderedProd_iff.mp hσ
+  have hb : ∀ p ∈ σ, p.2 = b := fun p hp =>
+    Finset.mem_singleton.mp ((mem_simplex.mp hsnd).2 (Finset.mem_image_of_mem _ hp))
+  refine mem_map_iff.mpr ⟨σ.image Prod.fst, hfst, ?_⟩
+  rw [Finset.image_image]
+  refine Finset.ext fun p => ⟨fun hp => ?_, fun hp => Finset.mem_image.mpr ⟨p, hp, ?_⟩⟩
+  · obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+    simpa [Function.comp_def, ← hb q hq] using hq
+  · simp [← hb p hp]
+
+/-- The staircase product on `α ×ₗ β` of `K` with the simplex on one vertex `b` is the copy
+`a ↦ toLex (a, b)` of `K`. -/
+theorem orderedProdLex_simplex_singleton (b : β) :
+    K.orderedProdLex (simplex {b}) = K.map fun a => toLex (a, b) := by
+  rw [orderedProdLex_def, orderedProd_simplex_singleton, map_map, Function.comp_def]
+
+end SimplexSingleton
 
 end PreAbstractSimplicialComplex
 
