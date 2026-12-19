@@ -187,8 +187,12 @@ theorem exists_iso_contractTail_contractBridge_of_ne
   have htail' := tail_contractBridge_of_tail htail hbridge hp hatt
   have hm₂' := Marking.fst_point_contractTail_ne C.marking htail hm₁ hne.symm hm₂ hatt
   have hm₁' := C.subsingleton_contractBridge_of_subsingleton hm₁ hbridge hp hm₂ hne
-  refine ⟨_, _, .bridge (C.contractTail htail hm₁) (p := fun k ↦ (⟨(p k).1, h₁ k⟩, (p k).2))
-    hbridge' hp' hm₂' hg₂, .tail _ htail' hm₁' hg₁, ⟨?_⟩⟩
+  -- The step contracts the bridge at its chosen flag points; the arrow `e₁` compares it with the
+  -- contraction at the flag points `p`.
+  obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ := ContractionStep.exists_contractBridge_iso (C.contractTail htail hm₁)
+    (p := fun k ↦ (⟨(p k).1, h₁ k⟩, (p k).2)) hbridge' hp' hm₂' hg₂
+  refine ⟨D₁, _, hD₁, .of_contractTail _ htail' hm₁' hg₁,
+    ⟨AuxiliaryIso.trans (AuxiliaryIso.symm e₁) ?_⟩⟩
   -- Both orders move a mark of the tail to its attaching point, and keep the other marks.
   have key (l : N ⊕ R) :
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)

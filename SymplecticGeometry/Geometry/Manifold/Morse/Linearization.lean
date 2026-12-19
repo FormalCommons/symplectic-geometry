@@ -24,6 +24,9 @@ import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
+import SymplecticGeometry.Analysis.InnerProductSpace.Symmetric.Contraction
+import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChartDerivative
+import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -85,6 +88,13 @@ and the analysis of its stable discs build on these results.
   `finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient`, in the same namespace: for every such
   dichotomy `P`, the range of `P` has dimension `finrank ℝ E` minus the Morse index of `f` at `p`,
   and the kernel of `P` has dimension the Morse index.
+* `SymplecticGeometry.inner_apply_comm_neg_mgradient`: at a critical point of a `C²` function,
+  the chart derivative of the negative gradient is symmetric for the inner product of the metric
+  at `p`, on the tangent space at `p`.
+* `norm_exp_apply_projection_le_neg_mgradient` and
+  `norm_exp_neg_apply_sub_projection_le_neg_mgradient`, in the same namespace: for the norm of the
+  metric at `p`, `exp A` contracts the range of every such dichotomy `P`, and `exp (-A)` its
+  kernel, by the factor `Real.exp (-α)` of its rate, with no constant.
 * `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_extChartAt_symm` and
   `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
   nondegenerate critical point, the second derivative in the extended chart at the point, or in a
@@ -137,8 +147,10 @@ which is positive definite there by `ContinuousLinearMap.apply_self_neg_of_mem_s
 For the negative gradient, `-grad f = grad (-f)` (Tau Ceti's `mgradient_neg`) is gradient-like
 for `-f` by `isGradientLike_mgradient`, and differentiable at `p` by Tau Ceti's
 `mdifferentiableAt_mgradient`; its linearization is its chart derivative by
-`TauCeti.sectionLinearization_eq_vectorFieldChartDerivative`. The results above for `-f` then
-give the dichotomy and the dimension of the range, and Tau Ceti's
+`TauCeti.sectionLinearization_eq_vectorFieldChartDerivative`
+(`ContMDiffAt.exists_isGradientLike_neg_of_neg_mgradient`). The results
+above for `-f` then give the dichotomy, the positivity of the Hessian of `f` on the stable
+subspace, and the dimension of the range, and Tau Ceti's
 `IsManifoldNondegenerateCriticalPoint.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank`
 turns the index of `-f` into the coindex of `f`; the kernel has the complementary dimension.
 
@@ -150,6 +162,13 @@ of the chart into the gradient-like condition; in a chart `e` of the maximal atl
 in `e` is the image of `X` under `de` by
 `VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas`. The derivative of the
 quadratic model is `ContinuousLinearMap.fderiv_apply_sub_apply_sub_div_two`.
+
+The negative gradient of `f` is the gradient of `-f` (`SymplecticGeometry.mgradient_neg'`), whose
+chart derivative Tau Ceti's `TauCeti.inner_vectorFieldChartDerivative_mgradient_comm` shows to be
+symmetric for the metric at the critical point. The tangent space at `p` is `E` with the inner
+product of the metric at `p`, so the contraction for its norm is
+`ContinuousLinearMap.norm_continuousLinearEquiv_exp_apply_projection_le`, applied to the identity
+of `E` seen as a continuous linear equivalence with the tangent space.
 
 ## References
 
@@ -623,12 +642,65 @@ end SymplecticGeometry
 
 /-! ### The negative gradient of a function at a nondegenerate critical point -/
 
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  {f : M → ℝ} {p : M}
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+
+/-- **The chart derivative of the negative gradient is symmetric for the metric.** For a smooth
+Riemannian metric `g`, let `p` be a critical point of a function `f` that is `C²` at `p`, and let
+`A` be the chart derivative at `p` of the negative gradient of `f`. Then `A` is symmetric for the
+inner product of `g` at `p` on the tangent space at `p`, which is `E` read in the extended chart
+at `p`: `g_p (v, A u) = g_p (u, A v)`. -/
+theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
+    (hcrit : mvfderiv 𝓘(ℝ, E) f p = 0) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (u v : TangentSpace 𝓘(ℝ, E) p) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    inner ℝ v (A u) = inner ℝ u (A v) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := 1)
+    (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
+  -- `A` is the chart derivative of the gradient of `-f`, which is symmetric for `g_p` (Tau Ceti).
+  have hcrit' : mvfderiv 𝓘(ℝ, E) (-f) p = 0 := by
+    rw [mvfderiv_neg, hcrit, neg_zero]
+  rw [← mgradient_neg'] at hA
+  rw [← ContinuousLinearMap.coe_coe A, hA]
+  exact inner_vectorFieldChartDerivative_mgradient_comm (mdifferentiableAt_mgradient hf.neg)
+    hf.neg hcrit' u v
+
+end SymplecticGeometry
+
 namespace TauCeti.IsManifoldNondegenerateCriticalPoint
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f : M → ℝ} {p : M}
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+
+/-- **The negative gradient is a gradient-like field for `-f`.** For a smooth Riemannian metric
+`g`, let `f` be `C²` at `p`, and let `A` be the chart derivative at `p` of the negative gradient
+of `f`. Then there is a field `X`, gradient-like for `-f` and differentiable at `p`, whose
+linearization at `p` is `A`: the gradient of `-f`. This is how the results on gradient-like fields
+at a nondegenerate critical point apply to `-grad f`. -/
+theorem _root_.ContMDiffAt.exists_isGradientLike_neg_of_neg_mgradient
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p) :
+    ∃ X : (x : M) → TangentSpace 𝓘(ℝ, E) x, SymplecticGeometry.IsGradientLike (-f) X ∧
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p ∧
+      A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  refine ⟨mgradient 𝓘(ℝ, E) (-f), SymplecticGeometry.isGradientLike_mgradient g (-f),
+    mdifferentiableAt_mgradient hf.neg, ContinuousLinearMap.coe_injective ?_⟩
+  rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, SymplecticGeometry.mgradient_neg']
 
 /-- **The negative gradient is hyperbolic at a nondegenerate critical point.** For a smooth
 Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart
@@ -644,16 +716,8 @@ theorem exists_projection_exponential_bounds_neg_mgradient
     ∃ P : E →L[ℝ] E, IsIdempotentElem P ∧ Commute A P ∧ ∃ K α : ℝ≥0, 0 < K ∧ 0 < α ∧
       (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
       (∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
-  have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
-    ContinuousLinearMap.coe_injective <| by
-      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative,
-        SymplecticGeometry.mgradient_neg']
-  exact (SymplecticGeometry.isGradientLike_mgradient g (-f)).exists_projection_exponential_bounds
-    hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA'
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
+  exact hX.exists_projection_exponential_bounds hp.neg hXp hA'
 
 /-- **The stable dimension of the negative gradient is the Morse coindex.** For a smooth
 Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart
@@ -668,16 +732,8 @@ theorem finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     finrank ℝ P.range = finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
-  have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
-    ContinuousLinearMap.coe_injective <| by
-      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative,
-        SymplecticGeometry.mgradient_neg']
-  rw [(SymplecticGeometry.isGradientLike_mgradient g (-f)).finrank_range_eq_manifoldMorseIndex
-      hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA' hP hAP hα hs hu,
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
+  rw [hX.finrank_range_eq_manifoldMorseIndex hp.neg hXp hA' hP hAP hα hs hu,
     ← hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank, Nat.add_sub_cancel]
 
 /-- **The unstable dimension of the negative gradient is the Morse index.** For a smooth
@@ -715,6 +771,97 @@ theorem finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient
     ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub
       ((ContinuousLinearMap.isIdempotentElem_toLinearMap_iff).2 hP)]
   exact finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hp hA hP hAP hα hs hu
+
+/-- **The Hessian is positive definite on the stable subspace of the negative gradient.** For a
+smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, `A` the chart
+derivative at `p` of `-grad f`, and `P` a projection giving an exponential dichotomy of `A`. Then
+the second derivative of `f` read in the extended chart at `p` is positive definite on the range
+of `P`: `c * ‖P v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) (P v) (P v)` for some `c > 0` and every `v`. The Hessian
+of `-f` is a Lyapunov form of `A`, so it is negative definite on the stable subspace
+(`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`). -/
+theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    ∃ c > 0, ∀ v : E, c * ‖P v‖ ^ 2 ≤
+      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
+        (P v) (P v) := by
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
+  set e := extChartAt 𝓘(ℝ, E) p
+  set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
+  -- `-H` is a Lyapunov form of `A`, so `H` is positive definite on its stable subspace.
+  set V := LinearMap.range (P : E →ₗ[ℝ] E)
+  have hpos (v : V) (hv : v ≠ 0) : 0 < H v v := by
+    have hvs : (v : E) ∈ A.stableSubspace := by
+      rw [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu]
+      exact v.property
+    have h := ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace
+      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs (by simpa using hv)
+    rw [Pi.neg_comp, fderiv_fderiv_neg] at h
+    simpa [H, e] using h
+  obtain ⟨c', hc', hc'H⟩ := (isCompact_singleton (x := ())).exists_pos_forall_mul_norm_sq_le
+    (b := fun _ ↦ H.bilinearComp V.subtypeL V.subtypeL) continuousOn_const
+    fun _ _ v hv ↦ by simpa using hpos v hv
+  refine ⟨c', hc', fun v ↦ ?_⟩
+  simpa using hc'H () rfl ⟨P v, LinearMap.mem_range_self _ v⟩
+
+/-- **The flow of the negative gradient contracts its stable subspace for the metric at the
+critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of
+`f`, `A` the chart derivative at `p` of the negative gradient of `f`, and `P` an exponential
+dichotomy of `A` with rate `α`, as in `exists_projection_exponential_bounds_neg_mgradient`. Then
+for the norm of `g` at `p` on the tangent space at `p`, `exp A` contracts the range of `P` by the
+factor `Real.exp (-α)`, with no constant: `‖exp A (P v)‖ ≤ Real.exp (-α) * ‖P v‖`. -/
+theorem norm_exp_apply_projection_le_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) (v : E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ‖(show TangentSpace 𝓘(ℝ, E) p from exp A (P v))‖ ≤
+      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
+  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_apply_projection_le
+    (F := TangentSpace 𝓘(ℝ, E) p)
+    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
+    (fun u w ↦ by
+      rw [real_inner_comm]
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hs v
+
+/-- **The backward flow of the negative gradient contracts its unstable subspace for the metric at
+the critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical
+point of `f`, `A` the chart derivative at `p` of the negative gradient of `f`, and `P` an
+exponential dichotomy of `A` with rate `α`, as in
+`exists_projection_exponential_bounds_neg_mgradient`. Then for the norm of `g` at `p` on the
+tangent space at `p`, `exp (-A)` contracts the kernel of `P` by the factor `Real.exp (-α)`, with
+no constant: `‖exp (-A) (v - P v)‖ ≤ Real.exp (-α) * ‖v - P v‖`. -/
+theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    (v : E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-A) (v - P v))‖ ≤
+      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
+  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
+    (F := TangentSpace 𝓘(ℝ, E) p)
+    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
+    (fun u w ↦ by
+      rw [real_inner_comm]
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hu v
 
 end TauCeti.IsManifoldNondegenerateCriticalPoint
 

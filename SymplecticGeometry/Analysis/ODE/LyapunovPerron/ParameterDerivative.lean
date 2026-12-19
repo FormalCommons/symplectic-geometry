@@ -8,6 +8,7 @@ module
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.ODE.LyapunovPerron.Local
 import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 public import TauCeti.Analysis.ODE.LyapunovPerron.Smooth
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -226,9 +227,8 @@ theorem exists_localStableGraph_of_contDiffAt_fderiv
     exact (isIntegralCurveOn_comp_radialRetraction_iff hmaps).2
       (isIntegralCurveOn_lyapunovPerronSolution hs hu hα hM hsmall (P w))
   · have h0 := lyapunovPerronSolution_zero_eq_add_lyapunovPerronGraphMap hs hu hα hM hsmall (P w)
-    rw [← localStableGraphMap_def A P N r hs hu hr.le hN hsmall hα, ← mul_apply_eq_comp,
-      hP.eq] at h0
-    simpa using h0
+    rw [← localStableGraphMap_def A P N r hs hu hr.le hN hsmall hα] at h0
+    simpa [ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P w, w, rfl⟩] using h0
   · exact (hasFDerivAt_lyapunovPerronSolution_apply hs hu hα hM hsmall hn hMn hδ
       (hSball _ hz) t.toNNReal).differentiableAt
   · exact norm_fderiv_lyapunovPerronSolution_apply_le hs hu hα hM hsmall hn hMn hδ
@@ -253,7 +253,8 @@ theorem localStableGraph_apply_eq_of_le {F : Type*} [NormedAddCommGroup F] [Norm
         y 0 = z ∧ MapsTo y (Ici 0) (closedBall 0 r')) ∧ ‖P z‖ ≤ ρ'})
     {z : F} (hzρ : ‖P z‖ ≤ ρ) (hzρ' : ‖P z‖ ≤ ρ') :
     g z = g' z := by
-  have hPP (w : F) : P (P w) = P w := by rw [← mul_apply_eq_comp, hP.eq]
+  have hPP (w : F) : P (P w) = P w :=
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P w, w, rfl⟩
   -- The point of the graph of `g'` over `P z` starts a curve confined to the smaller ball, hence
   -- to the larger one, so it lies on the graph of `g`.
   obtain ⟨⟨y, hy, hy0, hymaps⟩, -⟩ :=
