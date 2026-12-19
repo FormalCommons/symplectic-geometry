@@ -23,6 +23,23 @@ The binary fan `PartOrd.prodBinaryFan` is reducible, so that the underlying type
 unfolds to `X × Y` at reducible transparency. Without that, `simp` would neither apply the
 pointwise lemmas to a pair `(x, y)` nor close a goal `(a, b) = (a, b)` stated in `↑(X ⊗ Y)`.
 
+## Evaluating named morphisms
+
+For a named morphism `f : PartOrd.of X ⟶ PartOrd.of Y`, such as one defined by `PartOrd.ofHom`,
+an evaluation lemma `f x = …` marked `@[simp]` is never used by `simp`, whatever the type of
+`x`. The type arguments of `DFunLike.coe` in its left side contain the carrier
+`(PartOrd.of X).carrier`. Lean computes the keys of simp lemmas without reducing projections, so
+the key keeps that projection, while it looks up the goal with projections reduced, where the
+same position reads `X`; the two keys never meet. (`simp -proj` does use the lemma.)
+
+So state such a lemma for the underlying monotone map instead, as a `@[simp]` lemma
+`f.hom = g` with `g : X →o Y`. Its left side `ConcreteCategory.hom f` has the objects, not
+their carriers, in its key. Once `simp` has rewritten it, the lemmas of `OrderHom` evaluate
+`g`, such as `OrderHom.coe_mk` for a structure `{ toFun := …, monotone' := … }`. That lemma
+applies only if the proof in the field `monotone'` has the type `Monotone _` itself, not the
+unfolded `∀ a b, a ≤ b → …` of a bare `fun`; a named lemma such as `monotone_fst`, or
+`show Monotone _ from …`, gives it.
+
 The construction follows Mathlib's `CartesianMonoidalCategory` instance on `TopCat`
 (`Mathlib/Topology/Category/TopCat/Monoidal.lean`), and the pointwise lemmas are adapted from
 `TopCat.tensor_apply`, `TopCat.associator_hom_apply` and their neighbours there.
