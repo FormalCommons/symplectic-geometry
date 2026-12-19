@@ -45,7 +45,7 @@ come from the faces of `σ` omitting an interior vertex.
   `Stratum.top` the stratum with all vertices and the single factor `t`, the only one of
   codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
   vertices and its cut pairs `Stratum.cut`, each a cut point with its generator, as subsets of
-  those of `t`.
+  those of `t`. `Stratum.merge` merges two adjacent factors of a stratum.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -926,6 +926,92 @@ lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
   have := s.ℓ_le
   rw [codim_def] at h
   exact s.eq_top_of_m_eq_one_of_ℓ_eq (by omega) (by omega)
+
+/-! ### Merging two adjacent factors -/
+
+/-- On a stratum, the action of the generators increases strictly between two cut points that
+are the same vertex: then every factor between them has a single vertex. -/
+lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
+    P.a (s.p k) < P.a (s.p k') := by
+  induction k' using Fin.induction with
+  | zero => exact absurd hk (Fin.not_lt_zero k)
+  | succ i ih =>
+    have hki : k ≤ i.castSucc := Fin.le_castSucc_iff.2 hk
+    have hi : s.a i.castSucc = s.a i.succ :=
+      le_antisymm (s.a.monotone (Fin.castSucc_le_succ i)) (h ▸ s.a.monotone hki)
+    rcases hki.lt_or_eq with hki | rfl
+    · exact (ih hki (h.trans hi.symm)).trans (s.lt i hi)
+    · exact s.lt i hi
+
+/-- The stratum obtained from `s` by merging its factors `i - 1` and `i`, for `0 < i < s.m`: it
+keeps the vertices of `s` and drops the cut point `s.a i` with its generator `s.p i`. Its cut
+points and generators are those of `s` along `Fin.omitOrderEmb s.m i`. -/
+@[expose] def merge (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) : Stratum t where
+  ℓ := s.ℓ
+  j := s.j
+  j_zero := s.j_zero
+  j_last := s.j_last
+  m := s.m - 1
+  one_le_m := by omega
+  a := s.a.comp (Fin.omitOrderEmb s.m i h₁).toOrderHom
+  a_zero := by
+    simp only [OrderHom.comp_coe, OrderEmbedding.toOrderHom_coe, Function.comp_apply]
+    rw [← s.a_zero]; congr 1; ext; simp [Fin.val_omitOrderEmb_of_lt h₁ (i := 0) h₀]
+  a_last := by
+    simp only [OrderHom.comp_coe, OrderEmbedding.toOrderHom_coe, Function.comp_apply]
+    rw [← s.a_last]; congr 1; ext
+    rw [Fin.val_omitOrderEmb_of_le h₁ (by simp; omega)]; simp; omega
+  p k := s.p (Fin.omitOrderEmb s.m i h₁ k)
+  p_zero := by
+    refine HEq.trans (congr_arg_heq s.p ?_) s.p_zero
+    ext; simp [Fin.val_omitOrderEmb_of_lt h₁ (i := 0) h₀]
+  p_last := by
+    refine HEq.trans (congr_arg_heq s.p ?_) s.p_last
+    ext; rw [Fin.val_omitOrderEmb_of_le h₁ (by simp; omega)]; simp; omega
+  lt k h :=
+    s.a_p_lt_of_a_eq ((Fin.omitOrderEmb s.m i h₁).strictMono (Fin.castSucc_lt_succ (i := k))) h
+
+variable (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+
+@[simp]
+lemma ℓ_merge : (s.merge i h₀ h₁).ℓ = s.ℓ := (rfl)
+
+@[simp]
+lemma j_merge : (s.merge i h₀ h₁).j = s.j := (rfl)
+
+@[simp]
+lemma m_merge : (s.merge i h₀ h₁).m = s.m - 1 := (rfl)
+
+lemma a_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    (s.merge i h₀ h₁).a k = s.a (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+
+lemma p_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    (s.merge i h₀ h₁).p k = s.p (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+
+/-- Merging two factors lowers the codimension by one. -/
+lemma codim_merge : (s.merge i h₀ h₁).codim + 1 = s.codim := by
+  simp only [codim_def, m_merge, ℓ_merge]; omega
+
+/-- Merging two factors keeps the vertices. -/
+@[simp]
+lemma vertices_merge : (s.merge i h₀ h₁).vertices = s.vertices := (rfl)
+
+lemma cut_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    (s.merge i h₀ h₁).cut k = s.cut (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+
+/-- The cut pairs of the merged stratum are those of `s` at every index but `i`. -/
+lemma cuts_merge : (s.merge i h₀ h₁).cuts = s.cut '' {⟨i, by omega⟩}ᶜ := by
+  rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp]
+  exact congrArg Set.range (funext (s.cut_merge i h₀ h₁))
+
+/-- Merging two factors only removes cut pairs. -/
+lemma cuts_merge_subset : (s.merge i h₀ h₁).cuts ⊆ s.cuts := by
+  rw [cuts_merge]; exact Set.image_subset_range _ _
+
+/-- The cut pairs of `s` are those of the merged stratum and the dropped pair `s.cut i`. -/
+lemma insert_cut_cuts_merge :
+    insert (s.cut ⟨i, by omega⟩) (s.merge i h₀ h₁).cuts = s.cuts := by
+  rw [cuts_merge, cuts_def, Set.insert_image_compl_eq_range]
 
 end Stratum
 
