@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
