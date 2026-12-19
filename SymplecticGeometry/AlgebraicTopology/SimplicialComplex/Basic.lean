@@ -102,20 +102,25 @@ theorem coe_addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → �
     ⇑(addSingletonsMap K f) = f :=
   SimplicialMap.coe_ofMapLE f _
 
-open AbstractSimplicialComplex
-
 variable {K : PreAbstractSimplicialComplex ι} {f : ι → κ}
+
+/-- For an injective vertex map `f`, the simplicial map `addSingletonsMap K f` is injective. -/
+theorem addSingletonsMap_injective (hf : Function.Injective f) :
+    Function.Injective (addSingletonsMap K f) := by
+  rwa [coe_addSingletonsMap]
+
+open AbstractSimplicialComplex
 
 /-- The image of an `m`-cell of `addSingletons ι K` under an injective vertex map `f`, as an
 `m`-cell of `addSingletons κ (K.map f)`. -/
 def addSingletonsCellMap (hf : Function.Injective f) (m : ℕ) :
     RealizationCell (addSingletons ι K) m → RealizationCell (addSingletons κ (K.map f)) m :=
-  fun c => c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injOn)
+  fun c => c.map (addSingletonsMap K f) (addSingletonsMap_injective hf).injOn
 
 theorem addSingletonsCellMap_apply (hf : Function.Injective f) (m : ℕ)
     (c : RealizationCell (addSingletons ι K) m) :
     addSingletonsCellMap hf m c =
-      c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injOn) :=
+      c.map (addSingletonsMap K f) (addSingletonsMap_injective hf).injOn :=
   (rfl)
 
 /-- The vertices of the image cell are the images of the vertices of the cell. -/
@@ -127,7 +132,7 @@ theorem val_val_addSingletonsCellMap (hf : Function.Injective f) (m : ℕ)
 
 theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
     Function.Injective (addSingletonsCellMap (K := K) hf m) :=
-  RealizationCell.map_injective (f := addSingletonsMap K f) (by rwa [coe_addSingletonsMap])
+  RealizationCell.map_injective (addSingletonsMap_injective hf)
 
 /-- In positive degree, every cell of `addSingletons κ (K.map f)` is the image of a cell of
 `addSingletons ι K`: the singletons that `addSingletons` adds are `0`-cells. -/
