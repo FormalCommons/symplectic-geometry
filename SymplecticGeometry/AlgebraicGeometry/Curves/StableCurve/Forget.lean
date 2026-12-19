@@ -821,7 +821,7 @@ theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
       fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) :=
   NodalGluing.isClosedEmbedding_mk_sigmaMk data_fst_ne_data_snd w
 
-/-- The sphere of a component of a tree of spheres is not a single point of its glued curve. -/
+/-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
 theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
     ¬ ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) = x := fun h ↦
   OnePoint.coe_ne_infty 0
