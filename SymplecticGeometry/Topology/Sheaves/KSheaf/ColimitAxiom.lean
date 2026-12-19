@@ -28,12 +28,15 @@ The property is closed under isomorphisms, under extensions (Tau Ceti's
 `K ↦ F(K)⟦n⟧`, and contains zero, so that Tau Ceti's
 `CategoryTheory.ObjectProperty.prop_totalComplex` applies to it.
 
-The proofs follow those of Tau Ceti for the homotopy K-sheaf property, in
+This file follows Tau Ceti's treatment of the Mayer–Vietoris and homotopy K-sheaf properties, in
 `TauCeti/Topology/Sheaves/KSheaf/Homotopy.lean`, `KSheaf/ShortExact.lean` and `KSheaf/Total.lean`:
-closure under isomorphisms adapts `TopCat.KPresheaf.IsHomotopyKSheaf.of_iso`; the shifts adapt
-`TopCat.KPresheaf.IsHomotopyKSheaf.comp_shiftFunctor` and
-`TopCat.KPresheaf.mayerVietorisProperty_comp_shiftFunctor`; the total complex adapts
-`TopCat.KPresheaf.isHomotopyKSheaf_totalComplex`.
+`colimitAxiomProperty` and `colimitAxiomProperty_iff` adapt
+`TopCat.KPresheaf.mayerVietorisProperty` and `TopCat.KPresheaf.mayerVietorisProperty_iff`;
+closure under isomorphisms adapts `TopCat.KPresheaf.IsHomotopyKSheaf.of_iso`; the `ContainsZero`
+instance adapts that of `TopCat.KPresheaf.isHomotopyKSheafProperty`; the
+`IsClosedUnderExtensions` instance adapts that of `TopCat.KPresheaf.mayerVietorisProperty`; and
+`colimitAxiomProperty_totalComplex` adapts `TopCat.KPresheaf.mayerVietorisProperty_totalComplex`.
+Closure under shifts is proved directly, since the shift is an equivalence.
 
 ## Main definitions
 
@@ -72,6 +75,7 @@ def colimitAxiomProperty : ObjectProperty (KPresheaf (CochainComplex C ℤ) X) :
     ∃ (c : Cocone ((Set.subtypeVal_monotone K.compactNhds).functor.op ⋙ F)) (hc : IsColimit c),
       QuasiIso (hc.desc (F.coconeOfCompacts K))
 
+@[simp]
 lemma colimitAxiomProperty_iff (F : KPresheaf (CochainComplex C ℤ) X) :
     colimitAxiomProperty X C F ↔ ∀ K : Compacts X,
       ∃ (c : Cocone ((Set.subtypeVal_monotone K.compactNhds).functor.op ⋙ F)) (hc : IsColimit c),
@@ -97,6 +101,24 @@ instance : (colimitAxiomProperty X C).IsClosedUnderIsomorphisms where
     rw [this]
     infer_instance
 
+/-- The K-presheaf `K ↦ F(K)⟦n⟧` satisfies the colimit axiom when `F` does, for every `n : ℤ`:
+the shift is an equivalence, so it carries a colimit cocone to a colimit cocone and the map to
+`F(K)` to its shift, which is again a quasi-isomorphism. -/
+theorem colimitAxiomProperty_comp_shiftFunctor {F : KPresheaf (CochainComplex C ℤ) X}
+    (hF : colimitAxiomProperty X C F) (n : ℤ) :
+    colimitAxiomProperty X C (F ⋙ shiftFunctor (CochainComplex C ℤ) n) := by
+  intro K
+  obtain ⟨c, hc, _⟩ := hF K
+  let S := shiftFunctor (CochainComplex C ℤ) n
+  let hc' := isColimitOfPreserves S hc
+  refine ⟨S.mapCocone c, hc', ?_⟩
+  have : hc'.desc (coconeOfCompacts (F ⋙ S) K) = S.map (hc.desc (F.coconeOfCompacts K)) :=
+    hc'.hom_ext fun L ↦ by
+      rw [IsColimit.fac, Functor.mapCocone_ι_app, ← S.map_comp, IsColimit.fac,
+        coconeOfCompacts_ι_app, coconeOfCompacts_ι_app, Functor.comp_map]
+  rw [this]
+  infer_instance
+
 variable [T2Space X] [HasFilteredColimitsOfSize.{w, w} C] [AB5OfSize.{w, w} C]
   [WeaklyLocallyCompactSpace X]
 
@@ -112,22 +134,6 @@ instance : (colimitAxiomProperty X C).ContainsZero :=
 
 instance : (colimitAxiomProperty X C).IsClosedUnderExtensions :=
   ⟨fun hS h₁ h₃ K ↦ hS.exists_isColimit_quasiIso_desc_X₂ K (h₁ K) (h₃ K)⟩
-
-/-- The K-presheaf `K ↦ F(K)⟦n⟧` satisfies the colimit axiom when `F` does, for every `n : ℤ`:
-the shift by `1` is the cokernel of `F ⟶ cone (𝟙 F)`, and `F` is the kernel of
-`cone (𝟙 F) ⟶ F⟦1⟧`, whose middle term is acyclic. -/
-theorem colimitAxiomProperty_comp_shiftFunctor {F : KPresheaf (CochainComplex C ℤ) X}
-    (hF : colimitAxiomProperty X C F) (n : ℤ) :
-    colimitAxiomProperty X C (F ⋙ shiftFunctor (CochainComplex C ℤ) n) := by
-  have hcone (F : KPresheaf (CochainComplex C ℤ) X) :
-      colimitAxiomProperty X C (NatTrans.mappingConeFunctor (𝟙 F)) :=
-    colimitAxiomProperty_of_acyclic (acyclic_mappingConeFunctor_id_obj F)
-  refine (colimitAxiomProperty X C).prop_comp_shiftFunctor (fun F hF K ↦ ?_)
-    (fun F hF K ↦ ?_) hF n
-  · exact (NatTrans.shortExact_mappingConeInrShortComplex (𝟙 F)).exists_isColimit_quasiIso_desc_X₃
-      K (hF K) (hcone F K)
-  · exact (NatTrans.shortExact_mappingConeInrShortComplex (𝟙 F)).exists_isColimit_quasiIso_desc_X₁
-      K (hcone F K) (hF K)
 
 /-- **The colimit axiom for finite total complexes.** Let `F` be a K-presheaf of double complexes
 indexed by `ℤ × ℤ` whose columns `F_p = (F -).X p` vanish for `p ∉ [a, b]`. If every `F_p` with
