@@ -456,6 +456,14 @@ theorem coe_euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_apply {m : ℕ}
       ULift.up (Subtype.val x) :=
   coe_euclideanHalfSpaceHomeomorph_apply x
 
+/-- The inverse of `euclideanHalfSpaceHomeomorphHalfSpaceOrSelf m` sends `x` to `x.down`. -/
+@[simp]
+theorem coe_euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_symm_apply {m : ℕ}
+    (x : HalfSpaceOrSelf.{w} (m + 1)) :
+    Subtype.val ((euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} m).symm x) =
+      (Subtype.val x).down :=
+  coe_euclideanHalfSpaceHomeomorph_symm_apply x
+
 /-- The model with corners `modelWithCornersHalfSpaceOrSelf n` is the inclusion of the
 half-space. -/
 @[simp]
