@@ -238,7 +238,7 @@ theorem exists_vadd_mk (q : DiscClass x) : ∃ (h : sphericalClasses M 1) (D : R
 section transportAlong
 
 variable {Y : ℝ → (x : M) → TangentSpace I x} {y : contractiblePeriodicSolutions Y 1}
-  {z : contractiblePeriodicSolutions X 1}
+  {Z : ℝ → (x : M) → TangentSpace I x} {z : contractiblePeriodicSolutions Z 1}
 
 /-- **Transport of disc classes along a free homotopy of loops** `F` from the loop of `x` to the
 loop of `y`, orbits of possibly different fields. The pair `(D, h)`, which stands for the disc
