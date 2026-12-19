@@ -7,12 +7,12 @@ module
 
 public import Mathlib.Analysis.Calculus.Implicit
 public import Mathlib.Geometry.Manifold.Instances.Real
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.HalfSpace
 import TauCeti.Analysis.Calculus.TangentCone.Basic
-import TauCeti.Analysis.Sobolev.Trace.Reflection.Seeley
 import TauCeti.Geometry.Manifold.Boundary.Model
 import TauCeti.LinearAlgebra.Prod
-import TauCeti.LinearAlgebra.Unimodular
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -51,8 +51,6 @@ to the boundary hyperplane both be submersions, jointly with `g`.
   `f` that agrees on the half-space near `x` with one strictly differentiable at `x`.
 * `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace`: the chart above, for maps `C¹` on
   the half-space near `x`.
-* `ContDiffOn.exists_contDiff_eqOn_halfSpace`: a map `Cⁿ` on the half-space `{0 ≤ ℓ}` near a
-  point agrees there, near that point, with a map `Cⁿ` on all of `E`.
 
 ## References
 
@@ -70,37 +68,6 @@ open Function Module Set Topology
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
-
-namespace ContDiffOn
-
-/-- **Local extension from a half-space.** Let `ℓ` be a nonzero continuous linear functional on a
-finite-dimensional real space `E`. A map that is `Cⁿ` on the part of a neighbourhood `s` of `a` in
-the half-space `{0 ≤ ℓ}` agrees, on the half-space near `a`, with a map `Cⁿ` on all of `E`. -/
-theorem exists_contDiff_eqOn_halfSpace {n : ℕ∞} {f : E → F} {ℓ : E →L[ℝ] ℝ} {a : E} {s : Set E}
-    (hf : ContDiffOn ℝ n f (s ∩ {y | 0 ≤ ℓ y})) (hs : s ∈ 𝓝 a) (hℓ : ℓ ≠ 0) :
-    ∃ f₁ : E → F, ∃ V : Set E, IsOpen V ∧ a ∈ V ∧ V ⊆ s ∧ ContDiff ℝ n f₁ ∧
-      EqOn f₁ f (V ∩ {y | 0 ≤ ℓ y}) := by
-  obtain ⟨v, hv⟩ := LinearMap.range_eq_top.1
-    (Module.Dual.range_eq_top_of_ne_zero (f := (ℓ : Module.Dual ℝ E)) (by exact_mod_cast hℓ)) 1
-  -- `L y = (ℓ y, y - ℓ y • v)` identifies `{0 ≤ ℓ}` with Tau Ceti's `upperHalfSpace (ker ℓ)`
-  let L : E ≃L[ℝ] ℝ × LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) :=
-    ((LinearMap.kerProdEquivOfApplyEqOne (f := (ℓ : E →ₗ[ℝ] ℝ)) hv).symm.trans
-      (LinearEquiv.prodComm ℝ _ ℝ)).toContinuousLinearEquiv
-  have hL (y : E) : (L y).1 = ℓ y := LinearMap.kerProdEquivOfApplyEqOne_symm_apply_snd hv y
-  have hf₀ : ContDiffOn ℝ n (f ∘ L.symm)
-      (L.symm ⁻¹' s ∩ TauCeti.HalfSpaceExtension.upperHalfSpace _) :=
-    hf.comp L.symm.contDiff.contDiffOn fun z hz ↦
-      ⟨hz.1, by simpa [← hL] using TauCeti.HalfSpaceExtension.mem_upperHalfSpace.mp hz.2⟩
-  have hs₀ : L.symm ⁻¹' s ∈ 𝓝 (L a) :=
-    L.symm.continuous.continuousAt.preimage_mem_nhds (by simpa using hs)
-  obtain ⟨f₀, r, hr, hrs, hf₀c, heq⟩ :=
-    TauCeti.HalfSpaceExtension.exists_contDiff_eqOn_upperHalfSpace hf₀ hs₀
-  refine ⟨f₀ ∘ L, L ⁻¹' Metric.ball (L a) r, Metric.isOpen_ball.preimage L.continuous,
-    by simpa using hr, fun y hy ↦ by simpa using hrs hy, hf₀c.comp L.contDiff, fun y hy ↦ ?_⟩
-  have := heq ⟨hy.1, TauCeti.HalfSpaceExtension.mem_upperHalfSpace.mpr (by rw [hL]; exact hy.2)⟩
-  simpa using this
-
-end ContDiffOn
 
 namespace HasStrictFDerivAt
 
@@ -128,9 +95,7 @@ theorem exists_openPartialHomeomorph_zeroSet_halfSpace_of_eqOn {f f₁ : E → F
     ℓ.hasStrictFDerivAt.prodMk (hf.prodMk hg)
   have hr : Φ'.range = ⊤ := LinearMap.range_eq_top.2 <|
     (LinearMap.surjective_prod_iff (f := (ℓ : E →ₗ[ℝ] ℝ)) (g := _)).2
-      ⟨LinearMap.range_eq_top.1
-        (Module.Dual.range_eq_top_of_ne_zero (f := (ℓ : Module.Dual ℝ E)) (by exact_mod_cast hℓ)),
-        hsurj⟩
+      ⟨LinearMap.surjective (f := (ℓ : E →ₗ[ℝ] ℝ)) (by exact_mod_cast hℓ), hsurj⟩
   set n := finrank ℝ Φ'.ker
   have hdim : n + 1 + finrank ℝ F + finrank ℝ G = finrank ℝ E := by
     have := LinearMap.finrank_range_add_finrank_ker (Φ' : E →ₗ[ℝ] ℝ × (F × G))
