@@ -47,8 +47,8 @@ square is zero (`TopCat.two_smul_singularCup_self_eq_zero_of_odd`) and `ULift â„
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3.
 -/
 
 public section

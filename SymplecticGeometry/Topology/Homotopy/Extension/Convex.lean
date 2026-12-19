@@ -30,8 +30,9 @@ the homotopy to `I × X → C`, and its end is the extension.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Chapter 0, the section "The Homotopy Extension Property".
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Chapter 0, the section "The
+  Homotopy Extension Property".
 -/
 
 public section

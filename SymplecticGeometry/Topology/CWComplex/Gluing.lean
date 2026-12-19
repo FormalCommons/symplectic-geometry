@@ -42,7 +42,8 @@ The model is the adjunction space `Z ∪ X` obtained by attaching `X` to `Z` alo
 
 * R. Brown, *Topology and Groupoids*, 2006, Sections 7.4 and 7.5, for homotopy equivalences
   under cofibrations and the gluing theorem.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Chapter 0.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Chapter 0.
 -/
 
 public section

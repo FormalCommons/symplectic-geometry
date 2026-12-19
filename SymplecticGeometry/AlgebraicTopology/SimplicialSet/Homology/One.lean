@@ -23,8 +23,8 @@ Ceti's `SSetPair.relClass₁_homologyMap` from relative classes to absolute ones
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.A (`H₁` and
-  loops).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.A (`H₁` and loops).
 -/
 
 public section
