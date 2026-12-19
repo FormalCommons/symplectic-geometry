@@ -318,7 +318,8 @@ charts:
   `IsMorseSmaleGradient`. The sets themselves, and their local and
   global description, come from Tau Ceti: a nondegenerate critical point
   is a hyperbolic zero of $-\nabla f$ for every metric
-  (`TauCeti.inner_vectorFieldChartDerivative_mgradient`), so
+  (`TauCeti.IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`,
+  in `Morse/Linearization.lean`), so
   `ContinuousLinearMap.exists_localStableGraph_of_contMDiffAt`,
   `exists_localUnstableGraph_of_contMDiffAt`,
   `exists_stableSet_globalFlow_eq_iUnion_image` and
