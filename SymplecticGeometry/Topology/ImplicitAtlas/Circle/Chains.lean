@@ -221,10 +221,12 @@ lemma mem_totalSubset_iff {P : CirclePair.{u}} (x : totalSpace P) :
     x ∈ totalSubset P ↔ x.1 ∈ Set.range (forget.obj P).map :=
   Iff.rfl
 
+@[simp]
 lemma smul_fst (g : Circle) (x : totalSpace P) :
     (g • x).1 = TopPair.Hom.fst (act P g) x.1 :=
   smul_def P g x.1
 
+@[simp]
 lemma smul_snd (g : Circle) (x : totalSpace P) : (g • x).2 = g • x.2 :=
   (rfl)
 
