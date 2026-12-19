@@ -452,6 +452,71 @@ private lemma shuffleTop_shuffleChain_zero_zero {R T : C} (hm : 0 + 0 = 0) :
       ← shuffleChain_zero_zero R hm,
       shuffleTop_shuffleChain_zero_zero hm r n (by omega) (by omega),
       tripleShuffleChain_zero_zero_succ]
+/-- The shuffle map of the shuffle chain of `Δ[p] ⊗ Δ[q]` with the top simplex of `Δ[r]` is the
+triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`. -/
+private lemma shuffleTop_shuffleChain {R T : C} :
+    ∀ (p q m : ℕ) (hm : p + q = m) (r n : ℕ) (h : m + r = n) (h' : p + q + r = n),
+      shuffleTop (T := T) (shuffleChain R p q m hm) r n h =
+        tripleShuffleChain (R ⊗ T) p q r n h'
+  | 0, 0, 0, hm, r, n, h, h' => shuffleTop_shuffleChain_zero_zero hm r n h h'
+  | p + 1, 0, m + 1, hm, r, n, h, h' => by
+    obtain rfl : p = m := by omega
+    have hd := shuffleChain_succ_zero R p p hm
+    rw [← Category.assoc] at hd
+    cases r with
+    | zero =>
+      obtain rfl : n = p + 1 := by omega
+      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain p 0 p (by omega) 0 p (by omega) (by omega),
+        tripleShuffleChain_succ_zero_zero, Category.assoc]
+    | succ r =>
+      obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain p 0 p (by omega) (r + 1) n (by omega) (by omega),
+        shuffleTop_shuffleChain (p + 1) 0 (p + 1) hm r n (by omega) (by omega),
+        tripleShuffleChain_succ_zero_succ, Category.assoc]
+  | 0, q + 1, m + 1, hm, r, n, h, h' => by
+    obtain rfl : q = m := by omega
+    have hd := shuffleChain_zero_succ R q q hm
+    rw [← Category.assoc] at hd
+    cases r with
+    | zero =>
+      obtain rfl : n = q + 1 := by omega
+      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain 0 q q (by omega) 0 q (by omega) (by omega),
+        tripleShuffleChain_zero_succ_zero, Category.assoc]
+    | succ r =>
+      obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain 0 q q (by omega) (r + 1) n (by omega) (by omega),
+        shuffleTop_shuffleChain 0 (q + 1) (q + 1) hm r n (by omega) (by omega),
+        tripleShuffleChain_zero_succ_succ, Category.assoc]
+  | p + 1, q + 1, m + 1, hm, r, n, h, h' => by
+    have hd := shuffleChain_succ_succ R p q m hm
+    rw [← Category.assoc, ← Category.assoc, ← Preadditive.zsmul_comp,
+      ← Preadditive.add_comp] at hd
+    cases r with
+    | zero =>
+      obtain rfl : n = m + 1 := by omega
+      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_add, shuffleTop_zsmul,
+        shuffleTop_chainComplexMap, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain p (q + 1) m (by omega) 0 m (by omega) (by omega),
+        shuffleTop_shuffleChain (p + 1) q m (by omega) 0 m (by omega) (by omega),
+        tripleShuffleChain_succ_succ_zero, Preadditive.add_comp, Preadditive.zsmul_comp,
+        Category.assoc, Category.assoc]
+    | succ r =>
+      obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+      have hs : (-1 : ℤ) ^ (m + 1) = (-1 : ℤ) ^ (p + 1 + (q + 1)) := by rw [hm]
+      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_add, shuffleTop_zsmul,
+        shuffleTop_chainComplexMap, shuffleTop_chainComplexMap,
+        shuffleTop_shuffleChain p (q + 1) m (by omega) (r + 1) n (by omega) (by omega),
+        shuffleTop_shuffleChain (p + 1) q m (by omega) (r + 1) n (by omega) (by omega),
+        shuffleTop_shuffleChain (p + 1) (q + 1) (m + 1) hm r n (by omega) (by omega),
+        tripleShuffleChain_succ_succ_succ, Preadditive.add_comp, Preadditive.zsmul_comp,
+        Category.assoc, Category.assoc, hs]
+  | 0, 0, _ + 1, hm, _, _, _, _ | _ + 1, _, 0, hm, _, _, _, _ | 0, _ + 1, 0, hm, _, _, _, _ =>
+    absurd hm (by omega)
+termination_by p q _ _ r => p + q + r
 
 end Shuffle
 
