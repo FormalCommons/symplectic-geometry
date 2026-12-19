@@ -45,8 +45,9 @@ selected by `Complex.orientation` (`TauCeti.complexHomologicalOrientation_comple
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: local
-  orientations and the fundamental class of a compact manifold with boundary.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local orientations and
+  the fundamental class of a compact manifold with boundary.
 -/
 
 public section

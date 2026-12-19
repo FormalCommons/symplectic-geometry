@@ -131,9 +131,10 @@ of the two sides to the same form, and `simp` can close the goal.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 1.3, for semilocally simply connected spaces and transport over a neighbourhood in
-  which paths with the same ends are homotopic, and Section 3.H, for local coefficient systems.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 1.3, for semilocally simply
+  connected spaces and transport over a neighbourhood in which paths with the same ends are
+  homotopic, and Section 3.H, for local coefficient systems.
 -/
 
 public section
