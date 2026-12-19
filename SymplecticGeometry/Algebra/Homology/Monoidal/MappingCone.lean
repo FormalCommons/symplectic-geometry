@@ -69,7 +69,10 @@ complexes (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_associator`): movin
 into the cone of `φ` agrees with moving `M ⊗ N` into it, up to the associators of `K` and `L`.
 On the summand `(mappingCone φ)^p ⊗ M^q ⊗ N^r` this uses Tau Ceti's
 `HomologicalComplex.mapBifunctor₁₂.ι_eq_whiskerRight` and `HomologicalComplex.ι_ι_associator_hom`,
-as in `ChainComplex.extendTensorObjExtendZeroIso_associativity`.
+as in `ChainComplex.extendTensorObjExtendZeroIso_associativity`. With the naturality of the
+isomorphism, it gives `CochainComplex.mapBifunctorMappingCone₁Iso_hom_map_associativity`: two
+products into mapping cones built from maps of cones agree as soon as their components on `K` and
+on `L` do.
 -/
 
 public section
@@ -345,6 +348,41 @@ lemma mapBifunctorMappingCone₁Iso_hom_associator :
   dsimp only [ιTensorObj, MonoidalCategoryStruct.tensorObj, HomologicalComplex.tensorObj] at hK hL ⊢
   rw [reassoc_of% hK, reassoc_of% hL, associator_naturality_left_assoc,
     associator_naturality_left_assoc, whisker_exchange_assoc, whisker_exchange_assoc]
+
+/-- Associativity of products into mapping cones. Let `φᵢ : Kᵢ ⟶ Lᵢ` for `i = 1, …, 4` and
+`f : M ⊗ N ⟶ M'`. Suppose given three maps of mapping cones, induced by commutative squares:
+`(a₁, b₁)` from `φ₁ ▷ M` to `φ₂`, `(a₂, b₂)` from `φ₂ ▷ N` to `φ₃` and `(a₃, b₃)` from `φ₃` to
+`φ₄`, and a fourth one, `(a₄, b₄)` from `φ₁ ▷ M'` to `φ₄`. If the two components agree,
+`a₁ ▷ N ≫ a₂ ≫ a₃ = α ≫ K₁ ◁ f ≫ a₄` and likewise for the `b`, then so do the induced maps from
+`(mappingCone φ₁ ⊗ M) ⊗ N` to `mappingCone φ₄`: the first takes the product with `M` through
+`mapBifunctorMappingCone₁Iso`, then with `N`, then maps by `(a₃, b₃)`; the second is the
+associator, followed by `mappingCone φ₁ ◁ f` and the product with `M'`. No sign appears. -/
+lemma mapBifunctorMappingCone₁Iso_hom_map_associativity
+    {K₁ L₁ K₂ L₂ K₃ L₃ K₄ L₄ M N M' : CochainComplex C ℤ}
+    (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (φ₃ : K₃ ⟶ L₃) (φ₄ : K₄ ⟶ L₄) (f : M ⊗ N ⟶ M')
+    (a₁ : K₁ ⊗ M ⟶ K₂) (b₁ : L₁ ⊗ M ⟶ L₂) (comm₁ : φ₁ ▷ M ≫ b₁ = a₁ ≫ φ₂)
+    (a₂ : K₂ ⊗ N ⟶ K₃) (b₂ : L₂ ⊗ N ⟶ L₃) (comm₂ : φ₂ ▷ N ≫ b₂ = a₂ ≫ φ₃)
+    (a₃ : K₃ ⟶ K₄) (b₃ : L₃ ⟶ L₄) (comm₃ : φ₃ ≫ b₃ = a₃ ≫ φ₄)
+    (a₄ : K₁ ⊗ M' ⟶ K₄) (b₄ : L₁ ⊗ M' ⟶ L₄) (comm₄ : φ₁ ▷ M' ≫ b₄ = a₄ ≫ φ₄)
+    (ha : a₁ ▷ N ≫ a₂ ≫ a₃ = (α_ K₁ M N).hom ≫ K₁ ◁ f ≫ a₄)
+    (hb : b₁ ▷ N ≫ b₂ ≫ b₃ = (α_ L₁ M N).hom ≫ L₁ ◁ f ≫ b₄) :
+    ((mapBifunctorMappingCone₁Iso (curriedTensor C) φ₁ M).hom ≫ map (φ₁ ▷ M) φ₂ a₁ b₁ comm₁) ▷ N ≫
+        ((mapBifunctorMappingCone₁Iso (curriedTensor C) φ₂ N).hom ≫
+          map (φ₂ ▷ N) φ₃ a₂ b₂ comm₂) ≫ map φ₃ φ₄ a₃ b₃ comm₃ =
+      (α_ (mappingCone φ₁) M N).hom ≫ mappingCone φ₁ ◁ f ≫
+        (mapBifunctorMappingCone₁Iso (curriedTensor C) φ₁ M').hom ≫
+          map (φ₁ ▷ M') φ₄ a₄ b₄ comm₄ := by
+  rw [← id_tensorHom, ← map_id φ₁, mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
+    ← mapBifunctorMappingCone₁Iso_hom_associator_assoc, comp_whiskerRight, assoc,
+    ← tensorHom_id (map _ _ a₁ b₁ comm₁), assoc,
+    mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc]
+  -- The naturality lemma writes `φ ▷ M` as `mapBifunctorMap φ (𝟙 M)`, which `map_comp` does not
+  -- match.
+  simp only [← whiskerRight_eq_mapBifunctorMap]
+  rw [← map_comp, ← map_comp, ← map_comp, ← map_comp]
+  simp only [tensorHom_id, id_tensorHom]
+  -- The two remaining components are `ha` and `hb`, which `congr` closes.
+  congr 3
 
 end Associator
 
