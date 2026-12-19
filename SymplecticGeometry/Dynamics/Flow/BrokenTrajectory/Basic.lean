@@ -6,20 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
-import TauCeti.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
 
 Let `φ` be a flow of `ℝ` on a topological space `M` and `f : M → ℝ` a continuous *strict Lyapunov
-function*, in the convention of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov.lean`: `f` never
-increases along the orbits, and is constant only along the orbits of rest points. Along a
-trajectory from a point `a` to a point `b`, that is a point `y` of `W^u(a) ∩ W^s(b)`, the value
-`f y` lies in `[f b, f a]` (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`), and
-`f b < f a` when `a ≠ b` and `M` is `T₁`
-(`Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone`). If `f` moreover decreases strictly along
-the orbit of each point that `φ` moves, `f y` lies in `(f b, f a)`
+function*, in the convention of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Basic.lean`:
+`f` never increases along the orbits, and is constant only along the orbits of rest points. That
+file bounds `f` along trajectories. Along a trajectory from a point `a` to a point `b`, that is
+a point `y` of `W^u(a) ∩ W^s(b)`, the value `f y` lies in `[f b, f a]`
+(`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`), and `f b < f a` when `a ≠ b`
+and `M` is `T₁` (`Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone`). If `f` moreover
+decreases strictly along the orbit of each point that `φ` moves, `f y` lies in `(f b, f a)`
 (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`).
 
 A *broken trajectory* from `p` to `r` is a chain of rest points `p = x 0, …, x k = r` of `φ`,
@@ -42,8 +42,12 @@ Ceti's declarations in the namespace `TauCeti.IsAdaptedPseudoGradient` of the sa
 `antitone_apply_of_chain`, `chain_snoc`, `value_le_of_mem_morseBrokenTrajectoryRecords`,
 `value_apply_mem_Ioo_of_mem_morseBrokenTrajectoryRecords`,
 `morseTrajectoryRecords_subset_morseBrokenTrajectoryRecords`,
-`mem_morseTrajectoryRecords_of_chain_one` and
-`morseBrokenTrajectoryRecords_eq_morseTrajectoryRecords_of_forall_notMem`, with the bounds
+`mem_morseTrajectoryRecords_of_chain_one`,
+`morseBrokenTrajectoryRecords_eq_morseTrajectoryRecords_of_forall_notMem`,
+`mem_morseTrajectoryRecords_of_chain` and `mem_morseBrokenTrajectoryRecords_of_chain`, and
+`Flow.exists_apply_eq_of_mem_Ioo` as Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_flow_eq_of_mem_Ioo` (the last three in
+`TauCeti/Geometry/Manifold/Morse/Stable/Stratum.lean`), with the bounds
 above in place of `TauCeti.IsAdaptedPseudoGradient.mem_Icc_of_mem_unstableSet_inter_stableSet`
 and `TauCeti.IsAdaptedPseudoGradient.mem_Ioo_of_mem_unstableSet_inter_stableSet`.
 
@@ -60,6 +64,9 @@ In the namespace `Flow`:
 * `trajectoryRecords_subset_brokenTrajectoryRecords`, `mem_trajectoryRecords_of_chain_one`,
   `brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem`: unbroken trajectories are the
   broken trajectories with one component.
+* `exists_apply_eq_of_mem_Ioo`, `mem_trajectoryRecords_of_chain`,
+  `mem_brokenTrajectoryRecords_of_chain`: a broken trajectory splits at its first breaking point
+  into its first component and the broken trajectory formed by the others.
 
 ## References
 
@@ -74,19 +81,6 @@ open Filter Set Topology
 namespace Flow
 
 variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {ι : Type*}
-
-section Lyapunov
-
-variable {a b y : M}
-
-/-- **Trajectories lie between the values of their ends.** If `f` is antitone along the orbit of a
-point `y` of `W^u(a) ∩ W^s(b)` and continuous at `a` and `b`, then `f b ≤ f y ≤ f a`. -/
-theorem mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-    (hy : y ∈ φ.unstableSet a ∩ φ.stableSet b) (ha : ContinuousAt f a) (hb : ContinuousAt f b)
-    (hanti : Antitone fun t ↦ f (φ t y)) : f y ∈ Icc (f b) (f a) :=
-  ⟨le_of_mem_stableSet_of_antitone hy.2 hb hanti, le_of_mem_unstableSet_of_antitone hy.1 ha hanti⟩
-
-end Lyapunov
 
 variable (φ f) in
 /-- The trajectories from `p` to `r` recorded on the levels `c`: the families `w` of points with
@@ -297,6 +291,66 @@ theorem brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem [T1Space M
   · -- The rest point `x 1` would take a value strictly between `f r` and `f p`.
     subst hx0 hxk
     exact absurd (value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz) (hval (x 1) (hxc 1))
+
+/-- **The points of a record on the levels of a step lie on the trajectory of that step.** If `f`
+is continuous and antitone along the orbits, the point of a record of a broken trajectory through
+the chain `x`, made of the points `z j`, on a level strictly between `f (x (j + 1))` and `f (x j)`
+lies on the orbit of `z j`. -/
+theorem exists_apply_eq_of_mem_Ioo (hf : Continuous f) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+    (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i) {i : ι} {j : Fin k}
+    (hij : c i ∈ Ioo (f (x j.succ)) (f (x j.castSucc))) : ∃ t, φ t (z j) = w i := by
+  obtain ⟨hwc, j', t, ht⟩ := hw i
+  -- The point `w i` lies on the trajectory of step `j'`, whose values lie between the values at
+  -- the ends of that step; only the step `j` has the value `c i` strictly between them.
+  have hj' := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
+    (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j')) hf.continuousAt hf.continuousAt
+    (hanti _)
+  rw [ht, hwc] at hj'
+  obtain rfl : j = j' := (antitone_apply_of_chain hf hanti hz).eq_of_mem_Ioo_of_mem_Icc_fin hij hj'
+  exact ⟨t, ht⟩
+
+/-- **The first component of a broken trajectory.** If `f` is continuous and antitone along the
+orbits, a record of a broken trajectory through the chain `p = x 0, q = x 1, …`, on levels
+strictly between `f q` and `f p`, is the record of the trajectory from `p` to `q` formed by its
+first component. -/
+theorem mem_trajectoryRecords_of_chain (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {k : ℕ} {x : Fin (k + 1 + 1) → M}
+    {z : Fin (k + 1) → M} {q : M} (hx0 : x 0 = p) (hx1 : x 1 = q)
+    (hz : ∀ j : Fin (k + 1), z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i) (hc : ∀ i, c i ∈ Ioo (f q) (f p)) :
+    w ∈ φ.trajectoryRecords f p q c := by
+  subst hx0 hx1
+  exact ⟨z 0, by simpa using hz 0, fun i ↦ ⟨(hw i).1,
+    exists_apply_eq_of_mem_Ioo hf hanti hz hw (j := 0) (by simpa using hc i)⟩⟩
+
+/-- **The other components of a broken trajectory.** If `f` is continuous and antitone along the
+orbits, a record of a broken trajectory through the chain `x 0, q = x 1, …, x (k + 1) = r`, on
+levels below `f q`, is the record of the broken trajectory from `q` to `r` formed by its other
+components: no point on such a level lies on the first component, whose values are at least
+`f q`. -/
+theorem mem_brokenTrajectoryRecords_of_chain (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y)) {k : ℕ} {x : Fin (k + 1 + 1) → M}
+    {z : Fin (k + 1) → M} {q : M} (hx1 : x 1 = q) (hxk : x (Fin.last (k + 1)) = r)
+    (hxc : ∀ j t, φ t (x j) = x j) (hxne : ∀ j : Fin (k + 1), x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin (k + 1), z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+    (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i) (hc : ∀ i, c i < f q) :
+    w ∈ φ.brokenTrajectoryRecords f q r c := by
+  subst hx1 hxk
+  refine ⟨k, Fin.tail x, Fin.tail z, rfl, by simp [Fin.tail], fun j ↦ hxc _, fun j ↦ ?_,
+    fun j ↦ ?_, fun i ↦ ?_⟩
+  · simpa [Fin.tail, ← Fin.succ_castSucc] using hxne j.succ
+  · simpa [Fin.tail, ← Fin.succ_castSucc] using hz j.succ
+  obtain ⟨hwc, j, t, ht⟩ := hw i
+  induction j using Fin.cases with
+  | zero =>
+    have h := mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
+      (isInvariant_unstableSet_inter_stableSet φ _ _ t (hz 0)) hf.continuousAt hf.continuousAt
+      (hanti _)
+    rw [ht, hwc] at h
+    exact absurd (hc i) (not_lt.2 (by simpa using h.1))
+  | succ j => exact ⟨hwc, j, t, ht⟩
 
 end Flow
 

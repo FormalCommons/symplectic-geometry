@@ -1,0 +1,54 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+
+/-!
+# The rescaled arctangent `(2 / π) arctan`
+
+The map `y ↦ tan (π y / 2)` is a bijection from `(-1, 1)` onto `ℝ`, with inverse
+`u ↦ (2 / π) arctan u`. This file records the facts about this pair that are used to write down
+explicit solutions of `ẏ = -π sin (π y)`:
+
+* `Real.two_div_pi_mul_arctan_mem_Ico`: for `0 ≤ u`, `(2 / π) arctan u ∈ [0, 1)`;
+* `Real.tan_pi_mul_two_div_pi_mul_arctan_div_two`: `tan (π ((2 / π) arctan u) / 2) = u`;
+* `Real.pi_mul_div_two_mem_Ioo_of_mem_Ico`: for `y ∈ [0, 1)`, `π y / 2` lies in
+  `(-(π / 2), π / 2)`, where `arctan` inverts `tan`.
+-/
+
+public section
+
+open Set
+
+open scoped Real
+
+namespace Real
+
+/-- For `0 ≤ u`, the number `(2 / π) arctan u` lies in `[0, 1)`. -/
+theorem two_div_pi_mul_arctan_mem_Ico {u : ℝ} (hu : 0 ≤ u) :
+    2 / π * arctan u ∈ Ico (0 : ℝ) 1 := by
+  have hpi := pi_pos
+  have h2 := arctan_lt_pi_div_two u
+  refine ⟨mul_nonneg (by positivity) (arctan_nonneg.2 hu), ?_⟩
+  rw [div_mul_eq_mul_div, div_lt_one hpi]
+  linarith
+
+/-- The map `y ↦ tan (π y / 2)` takes `(2 / π) arctan u` to `u`. -/
+theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
+    tan (π * (2 / π * arctan u) / 2) = u := by
+  rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
+
+/-- For `y ∈ [0, 1)`, the number `π y / 2` lies in `(-(π / 2), π / 2)`, the interval on which
+`tan` is strictly increasing and `arctan` inverts it. -/
+theorem pi_mul_div_two_mem_Ioo_of_mem_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
+  have := pi_pos
+  constructor <;> nlinarith [hy.1, hy.2]
+
+end Real
+
+end

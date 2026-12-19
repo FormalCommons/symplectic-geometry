@@ -66,6 +66,12 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso` for evaluation in
   degree `q`, and lets results on alternating coface map complexes, such as Tau Ceti's
   `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row.
+  Its components keep the factor at each tuple
+  (`cechSingularBicomplexRowIso_hom_f_pi_π_f`,
+  `cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, which are simp lemmas, with their
+  `_assoc` and `_apply` forms), and elements of the
+  terms of the cosimplicial module are compared through their factors by
+  `cechSingularCosimplicial_obj_X_ext`.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -196,7 +202,7 @@ lemma cechSingularCosimplicial_map_π {m n : SimplexCategory} (α : m ⟶ n)
 of the restrictions, the second is the singular coboundary. It is the alternating coface map
 complex of `cechSingularCosimplicial`, unfolded so that its columns are the products themselves
 (`cechSingularBicomplex_eq`, `cechSingularBicomplex_X`). -/
-@[expose] def cechSingularBicomplex :
+def cechSingularBicomplex :
     HomologicalComplex₂ (ModuleCat.{max v w} R) (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   CochainComplex.of (fun p ↦ (cechSingularCosimplicial L U).obj ⦋p⦌)
     (AlgebraicTopology.AlternatingCofaceMapComplex.objD _)
@@ -220,13 +226,6 @@ singular cochains of `openCoverTupleIntersection U a`. -/
 def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplex L U).X p ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) :=
   Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a
-
-/-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product, read on the
-column through the unfolding of `cechSingularBicomplex`. -/
-lemma cechSingularBicomplexπ_eq_pi_π (p : ℕ) (a : Fin (p + 1) → ι) :
-    cechSingularBicomplexπ L U p a =
-      Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
-        a := (rfl)
 
 /-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product that
 `cechSingularBicomplex_X` identifies with the column. -/
@@ -331,6 +330,18 @@ lemma cechSingularBicomplex_X_X_ext {p q : ℕ} {x y : ((cechSingularBicomplex L
     x = y :=
   Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
 
+/-- Two elements of `((cechSingularCosimplicial L U).obj ⦋p⦌).X q` are equal if their components
+at every tuple are. -/
+lemma cechSingularCosimplicial_obj_X_ext {p q : ℕ}
+    {x y : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q}
+    (h : ∀ a : Fin (p + 1) → ι,
+      (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+          a).f q x =
+        (Pi.π (fun a : Fin (p + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q y) :
+    x = y :=
+  Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
+
 /-- Maps from a module into the term of bidegree `(p, q)` of the double complex agree if they
 agree after the component at every tuple. -/
 @[ext]
@@ -379,8 +390,10 @@ lemma cechSingularBicomplex_d_f_apply (p q : ℕ) (b : Fin (p + 2) → ι)
 
 /-- The row of the double complex in singular degree `q` is the alternating coface map complex
 of the cosimplicial module `cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q` of
-degree `q` cochains. The components are identities (`cechSingularBicomplexRowIso_hom_f`,
-`cechSingularBicomplexRowIso_inv_f`). -/
+degree `q` cochains. Its components keep the factor at each tuple: use
+`cechSingularBicomplexRowIso_hom_f_pi_π_f` and
+`cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, and their `_assoc` and `_apply`
+forms. -/
 def cechSingularBicomplexRowIso (q : ℕ) :
     ((HomologicalComplex.eval _ _ q).mapHomologicalComplex _).obj (cechSingularBicomplex L U) ≅
       (AlgebraicTopology.alternatingCofaceMapComplex _).obj
@@ -389,8 +402,8 @@ def cechSingularBicomplexRowIso (q : ℕ) :
     (HomologicalComplex.eval _ _ q)).app (cechSingularCosimplicial L U)
 
 /-- The components of `cechSingularBicomplexRowIso` are identities: the `eqToHom` of the
-equation `cechSingularBicomplex_X`, which holds by definition. -/
-@[simp]
+equation `cechSingularBicomplex_X`. Outside this file the `eqToHom` does not reduce, so
+`cechSingularBicomplexRowIso_hom_f_pi_π_f` is the form to use. -/
 lemma cechSingularBicomplexRowIso_hom_f (q p : ℕ) :
     (cechSingularBicomplexRowIso L U q).hom.f p =
       eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q) (cechSingularBicomplex_X L U p)) :=
@@ -400,8 +413,8 @@ lemma cechSingularBicomplexRowIso_hom_f (q p : ℕ) :
     (eqToHom_refl _ _).symm
 
 /-- The components of the inverse of `cechSingularBicomplexRowIso` are identities: the `eqToHom`
-of the equation `cechSingularBicomplex_X`, which holds by definition. -/
-@[simp]
+of the equation `cechSingularBicomplex_X`. Outside this file the `eqToHom` does not reduce, so
+`cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f` is the form to use. -/
 lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
     (cechSingularBicomplexRowIso L U q).inv.f p =
       eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q) (cechSingularBicomplex_X L U p)).symm :=
@@ -409,6 +422,55 @@ lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
   -- identity.
   (AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_inv_app_f _ _ p).trans
     (eqToHom_refl _ _).symm
+
+/-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
+tuple `a`: followed by the projection of the product to the factor at `a`, it is the component
+`(cechSingularBicomplexπ L U p a).f q`. -/
+@[simp, reassoc]
+lemma cechSingularBicomplexRowIso_hom_f_pi_π_f (q p : ℕ) (a : Fin (p + 1) → ι) :
+    (cechSingularBicomplexRowIso L U q).hom.f p ≫
+        (Pi.π (fun a : Fin (p + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q =
+      (cechSingularBicomplexπ L U p a).f q := by
+  rw [cechSingularBicomplexRowIso_hom_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  exact Category.id_comp _
+
+/-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
+tuple `a`, on elements: the factor at `a` of the image of `x` is
+`(cechSingularBicomplexπ L U p a).f q x`. -/
+lemma cechSingularBicomplexRowIso_hom_f_pi_π_f_apply (q p : ℕ) (a : Fin (p + 1) → ι)
+    (x : ((cechSingularBicomplex L U).X p).X q) :
+    (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a).f q ((cechSingularBicomplexRowIso L U q).hom.f p x) =
+      (cechSingularBicomplexπ L U p a).f q x := by
+  rw [cechSingularBicomplexRowIso_hom_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  rfl
+
+/-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
+factor at each tuple `a`: followed by `(cechSingularBicomplexπ L U p a).f q`, it is the
+projection of the product to the factor at `a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f (q p : ℕ)
+    (a : Fin (p + 1) → ι) :
+    (cechSingularBicomplexRowIso L U q).inv.f p ≫ (cechSingularBicomplexπ L U p a).f q =
+      (Pi.π (fun a : Fin (p + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q := by
+  rw [cechSingularBicomplexRowIso_inv_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  exact Category.id_comp _
+
+/-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
+factor at each tuple `a`, on elements. -/
+lemma cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply (q p : ℕ)
+    (a : Fin (p + 1) → ι) (x : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q) :
+    (cechSingularBicomplexπ L U p a).f q ((cechSingularBicomplexRowIso L U q).inv.f p x) =
+      (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a).f q x := by
+  rw [cechSingularBicomplexRowIso_inv_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  rfl
 
 /-- The total complex of the twisted Čech–singular double complex. -/
 abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=

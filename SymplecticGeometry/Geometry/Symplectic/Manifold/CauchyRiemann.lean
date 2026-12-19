@@ -15,14 +15,18 @@ Let `(M, j)` and `(M', J)` be manifolds with smooth almost complex structures an
 Tau Ceti's chart results in `TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann` assume that `u`
 is pseudoholomorphic, so they only say that the coordinate Cauchy–Riemann operator vanishes. This
 file reads every value of Tau Ceti's Cauchy–Riemann section `∂bar_J u = (du + J ∘ du ∘ j) / 2` in
-charts:
+charts, and shows that two maps with the same germ at a point have the same section there:
+
+* `Filter.EventuallyEq.cauchyRiemannSection_eq`: if `u` and `u'` agree near `x`, their
+  Cauchy–Riemann sections at `x` are equal.
 
 * `TauCeti.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection`: when
   `M` has no boundary, at a point `x` where `u` is differentiable, Tau Ceti's coordinate operator
   `TauCeti.cauchyRiemannOperator` (`dv ∘ j - J ∘ dv`) of the expression of `u` in the extended
   charts at `x` and at `u x`, taken at the chart centre, is `-2 J ∘ ∂bar_J u (x)`.
 
-The proof follows Tau Ceti's
+The germ lemma follows Tau Ceti's `Filter.EventuallyEq.cauchyRiemannLinearization_eq`, its
+counterpart for the linearization in coordinates. The chart formula follows Tau Ceti's
 `TauCeti.IsPseudoholomorphicAt.cauchyRiemannOperator_writtenInExtChartAt_eq_zero`, which is the
 case where `∂bar_J u (x) = 0`.
 
@@ -45,6 +49,15 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
+
+/-- The Cauchy–Riemann section of `u` at `x` depends only on the germ of `u` at `x`: maps that
+agree on a neighbourhood of `x` have the same section there. -/
+theorem _root_.Filter.EventuallyEq.cauchyRiemannSection_eq (j : SmoothAlmostComplexStructure I M)
+    (J : SmoothAlmostComplexStructure I' M') {u u' : M → M'} {x : M} (h : u =ᶠ[nhds x] u') :
+    cauchyRiemannSection j J u x = cauchyRiemannSection j J u' x := by
+  rw [cauchyRiemannSection_def, cauchyRiemannSection_def, h.mfderiv_eq]
+  congr
+  exact h.self_of_nhds
 
 /-- **The Cauchy–Riemann section in charts.** When `M` has no boundary, at a point `x` where `u`
 is differentiable, Tau Ceti's coordinate Cauchy–Riemann operator of `u`, written in the extended

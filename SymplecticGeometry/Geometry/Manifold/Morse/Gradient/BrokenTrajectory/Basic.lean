@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
 
 /-!
 # Spaces of broken trajectories of a negative gradient flow
@@ -34,7 +33,14 @@ the concatenations are the composition maps
 `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` of the negative gradient flow; they
 adapt Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceComp` and its lemmas
-(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`).
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`). They are injective, and
+when no level of `c` is a critical value, the boundary of the space of broken trajectories from `x`
+to `y` is the union of their images over the critical points `z` with `f y < f z < f x`. These
+two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` and
+`SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range`, adapt
+`TauCeti.IsAdaptedPseudoGradient.injective_morseBrokenTrajectorySpaceComp` and
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary_eq_iUnion_range`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
 
 ## Main declarations
 
@@ -52,6 +58,10 @@ adapt Tau Ceti's
   gradient flow, indexed by critical points, with
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_assoc` and
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary`.
+* `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective`: the composition maps are
+  injective.
+* `SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range`: the boundary
+  is the union of the images of the composition maps.
 
 ## References
 
@@ -102,8 +112,7 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
       (negGradientFlow g hf).trajectoryRecords f p r c :=
   Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
     (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf))
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c
 
@@ -121,8 +130,7 @@ theorem value_lt_of_mem_brokenTrajectorySpace_negGradientFlow (hf : ContMDiff �
     f y < f x :=
   Flow.value_lt_of_mem_brokenTrajectorySpace (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) hw
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hw
 
 /-- The space of broken trajectories of the negative gradient flow from `x` to `y` is empty when
 `f x ≤ f y`. -/
@@ -131,8 +139,7 @@ theorem brokenTrajectorySpace_negGradientFlow_eq_empty_of_value_le
     (negGradientFlow g hf).brokenTrajectorySpace f c x y = ∅ :=
   Flow.brokenTrajectorySpace_eq_empty_of_value_le (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) hxy
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hxy
 
 /-- **Without an intermediate critical value the boundary is empty.** If no critical point of `f`
 takes a value strictly between `f y` and `f x`, the boundary of the space of broken trajectories
@@ -143,8 +150,7 @@ theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem
     (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y = ∅ :=
   Flow.brokenTrajectorySpaceBoundary_eq_empty_of_forall_notMem (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf))
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     fun z hz ↦ hcrit z ((forall_negGradientFlow_eq_self_iff g hf).1 hz)
 
 end Spaces
@@ -164,8 +170,7 @@ noncomputable def negGradientBrokenTrajectorySpaceComp (x y z : criticalPoints �
       (negGradientFlow g hf).brokenTrajectorySpace f c x z) :=
   Flow.brokenTrajectorySpaceConcat (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) fun i ↦ hc i y
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) fun i ↦ hc i y
 
 /-- The record underlying a composite is the concatenation of the records. -/
 @[simp]
@@ -195,6 +200,33 @@ theorem negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary
     negGradientBrokenTrajectorySpaceComp g hf hc x z y w ∈
       (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y :=
   Flow.brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary _ _ _ _ w
+
+/-- **The composition maps are injective**: a composite at `z` is its first factor on the levels
+above `f z` and its second factor on the levels below `f z`. -/
+theorem negGradientBrokenTrajectorySpaceComp_injective (x z y : criticalPoints 𝓘(ℝ, E) f) :
+    Function.Injective (negGradientBrokenTrajectorySpaceComp g hf hc x z y) :=
+  Flow.brokenTrajectorySpaceConcat_injective _ _ _ _
+
+/-- **The boundary of a space of broken trajectories of the negative gradient flow is the union of
+the images of the composition maps.** If no level of `c` is a critical value of `f`, the boundary
+of the space of broken trajectories from `x` to `y` is the union, over the critical points `z` with
+`f y < f z < f x`, of the images of the composition maps at `z`. -/
+theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range
+    (x y : criticalPoints 𝓘(ℝ, E) f) :
+    (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y =
+      ⋃ (z : criticalPoints 𝓘(ℝ, E) f) (_ : f z ∈ Ioo (f y) (f x)),
+        range (negGradientBrokenTrajectorySpaceComp g hf hc x z y) := by
+  rw [Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
+    fun z hz i ↦ hc i ⟨z, (forall_negGradientFlow_eq_self_iff g hf).1 hz⟩]
+  ext w
+  simp only [mem_iUnion, exists_prop, Subtype.exists]
+  constructor
+  · rintro ⟨z, ⟨hz, hfz⟩, hw⟩
+    exact ⟨z, (forall_negGradientFlow_eq_self_iff g hf).1 hz, hfz, hw⟩
+  · rintro ⟨z, hz, hfz, hw⟩
+    exact ⟨z, ⟨negGradientFlow_eq_self g hf hz, hfz⟩, hw⟩
 
 end Comp
 
