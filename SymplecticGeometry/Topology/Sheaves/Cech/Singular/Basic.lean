@@ -123,8 +123,8 @@ So the cosimplicial object is written out here, over the intersections themselve
 complex is the unfolded body of its alternating coface map complex (`cechSingularBicomplex_eq`).
 The isomorphism with Mathlib's complex is `cechComplexRestrictCochainComplexPresheafIso`,
 `cechTotalComplexRestrictIntCochainComplexPresheafIso` compares the totals over `ℤ`, and
-`restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp` says that it takes that
-augmentation to `cechSingularCoaugmentation`; all three are in
+`restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp` says that the first
+isomorphism takes that augmentation to `cechSingularCoaugmentation`; all three are in
 `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology`.
 The formula for the Čech differential, `cechSingularBicomplex_d_π`, and its proof follow Tau
 Ceti's `TauCeti.CategoryTheory.cechComplexFunctor_obj_d_comp_π`.
