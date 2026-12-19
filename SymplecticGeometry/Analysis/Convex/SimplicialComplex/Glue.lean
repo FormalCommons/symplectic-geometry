@@ -50,10 +50,10 @@ section OrderedRing
 
 variable {𝕜 E ι : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   {A L : ι → SimplicialComplex 𝕜 E}
-  {hA : ∀ i j, ∀ ⦃s t : Finset E⦄, s ∈ (A i).faces → t ∈ (A j).faces →
-    convexHull 𝕜 ↑s ∩ convexHull 𝕜 ↑t ⊆ convexHull 𝕜 (s ∩ t : Set E)}
-  {hL : ∀ i j, ∀ ⦃s t : Finset E⦄, s ∈ (L i).faces → t ∈ (L j).faces →
-    convexHull 𝕜 ↑s ∩ convexHull 𝕜 ↑t ⊆ convexHull 𝕜 (s ∩ t : Set E)}
+  (hA : ∀ i j, ∀ ⦃s t : Finset E⦄, s ∈ (A i).faces → t ∈ (A j).faces →
+    convexHull 𝕜 ↑s ∩ convexHull 𝕜 ↑t ⊆ convexHull 𝕜 (s ∩ t : Set E))
+  (hL : ∀ i j, ∀ ⦃s t : Finset E⦄, s ∈ (L i).faces → t ∈ (L j).faces →
+    convexHull 𝕜 ↑s ∩ convexHull 𝕜 ↑t ⊆ convexHull 𝕜 (s ∩ t : Set E))
 
 /-- If each `L i` subdivides `A i`, the complex glued from the `L i` subdivides the complex glued
 from the `A i`. -/

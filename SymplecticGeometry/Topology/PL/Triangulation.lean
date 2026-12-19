@@ -89,7 +89,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `ofRealization`, `ofRealization_e`, `map`, `map_e`, `map_refl` and `map_map`;
 * `compactSpace` and `t2Space`;
 * `IsPLMap`, from `TauCeti.PLStructure.IsPLMap`, and `isPLMap_iff`;
-* `isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and `IsPLMap.symm`;
+* `OrderedTriangulation.isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and `IsPLMap.symm`;
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
@@ -626,11 +626,11 @@ theorem exists_isSubdivision_forall_restrict_eq (r : s.Retriangulation) {J : Typ
     inter_convexHull_subset_convexHull_of_space_inter_subset
       ((hLA i).space_inter_subset_space_inf (hLA j) (hA i) (hA j) (hLL i j))
   obtain ⟨r', hr', hr'A⟩ := r.exists_isSubdivision_restrict_eq ((glue_le_iff hAA).2 hA)
-    (isSubdivision_glue (hL := hLL') hLA) (finite_faces_glue hL)
+    (isSubdivision_glue hAA hLL' hLA) (finite_faces_glue hLL' hL)
   refine ⟨r', hr', fun j => ?_⟩
   rw [← inter_eq_right.2 (space_mono (le_glue hAA j)), ← restrict_restrict, hr'A,
     ← (hLA j).space_eq]
-  exact restrict_space_glue (fun i k => (hLA k).space_eq ▸ hLL i k) j
+  exact restrict_space_glue hLL' (fun i k => (hLA k).space_eq ▸ hLL i k) j
 
 /-- **Common refinement.** Two retriangulations of `s` have a common subdivision which is again
 a retriangulation of `s`. -/
