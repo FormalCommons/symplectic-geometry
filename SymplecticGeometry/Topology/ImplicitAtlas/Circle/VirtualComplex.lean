@@ -423,18 +423,15 @@ the circle (`deformationMap_deformationCircleAction`). -/
 def deformationCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
     (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
     𝒮.deformationCirclePairFunctor hK I hJB ⟶
-      𝒮.deformationCirclePairFunctor hK I' (hJ'J.trans hJB) where
-  app Y := CirclePair.homMk (P := 𝒮.deformationCirclePair hK I hJB)
+      𝒮.deformationCirclePairFunctor hK I' (hJ'J.trans hJB) :=
+  SingleObj.natTrans (CirclePair.homMk (P := 𝒮.deformationCirclePair hK I hJB)
     (Q := 𝒮.deformationCirclePair hK I' (hJ'J.trans hJB))
-    ((𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).app Y)
+    ((𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).app (SingleObj.star _))
     (𝒮.act_comp_eq_comp_act_of_fst hK hK hJB (hJ'J.trans hJB) _ fun z p ↦
-      (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y _).trans
+      (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K _ _).trans
         ((𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB z p).trans
-          (congrArg _ (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y p).symm)))
-  naturality x y g := by
-    obtain rfl : x = SingleObj.star _ := rfl
-    obtain rfl : y = SingleObj.star _ := rfl
-    exact CirclePair.forget.map_injective <| ((CirclePair.forget.map_comp _ _).trans
+          (congrArg _ (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K _ p).symm))))
+    fun g ↦ CirclePair.forget.map_injective <| ((CirclePair.forget.map_comp _ _).trans
       (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g)
         (CirclePair.forget_map_homMk
           (P := 𝒮.deformationCirclePair hK I hJB)
