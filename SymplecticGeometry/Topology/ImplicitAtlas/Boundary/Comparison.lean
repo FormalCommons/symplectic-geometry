@@ -151,9 +151,7 @@ def boundaryDeformationPairFunctorIso (I : Finset A) {J B : Finset A} (hJB : J �
       (𝒜.boundaryPairPresheaf I hJB).obj (op K) :=
   NatIso.ofComponents (fun _ ↦ TopPair.ofSubsetIso (𝒜.deformationBoundaryHomeomorph I hJB)
       fun p ↦ (𝒜.deformationBoundaryHomeomorph_mem_boundarySupportHom_iff I hJB K p).not.symm)
-    fun {x y} g ↦ by
-      obtain rfl : x = SingleObj.star _ := rfl
-      obtain rfl : y = SingleObj.star _ := rfl
+    fun g ↦ by
       rw [TopPair.ofSubsetIso_hom]
       refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
         fun p ↦ ?_) ..
