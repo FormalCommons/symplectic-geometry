@@ -31,7 +31,10 @@ the critical points of `f` and satisfies the Morse–Smale condition
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale`
 (`TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`). The field `X` has the form
 `X₀ + ∑ i, s i • Y i` for a finite family of smooth fields `Y i` vanishing near the critical
-points, and the function `f` is not changed.
+points, and the function `f` is not changed. In fact, for one such family, every small enough
+parameter `s` gives an adapted field and almost every one a Morse–Smale field
+(`TauCeti.IsAdaptedPseudoGradient.exists_ae_isMorseSmale_add_sum_smul`), so `s` can be taken
+arbitrarily small (`TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_add_sum_smul`).
 
 ## The proof
 
@@ -72,10 +75,18 @@ The induction is that of Tau Ceti's private declarations `AeBelow`, `AeBelow.of_
 (`TauCeti/Analysis/Calculus/Morse/MorseSmale/Generic/Basic.lean`), which prove
 `TauCeti.exists_ae_transverse_perturb_below` for perturbations of a function on a vector space.
 Here the field is perturbed on a manifold, so the perturbed field stays adapted to `f` itself and
-the critical points and their values do not move.
+the critical points and their values do not move. The passage from the induction to the
+Morse–Smale condition, and from almost every small parameter to arbitrarily small ones, follows
+Tau Ceti's `TauCeti.exists_ae_isMorseSmale_perturb` and `TauCeti.exists_isMorseSmale_perturb` in
+the same file.
 
 ## Main results
 
+* `TauCeti.IsAdaptedPseudoGradient.exists_ae_isMorseSmale_add_sum_smul`: there is a finite family
+  of smooth fields `Y i` vanishing near the critical points such that every small parameter `s`
+  makes `X₀ + ∑ i, s i • Y i` adapted, and almost every one makes it Morse–Smale.
+* `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_add_sum_smul`: such parameters exist of
+  arbitrarily small norm.
 * `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`: a Morse–Smale adapted
   pseudo-gradient that agrees with `X₀` near the critical points.
 
@@ -301,6 +312,60 @@ private theorem aeBelow (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMorse �
     · exact aeBelow_of_forall_le fun a ha ↦ not_lt.1 fun hlt ↦
         hne ⟨f a, Finset.mem_filter.2 ⟨hmem a ha, hlt⟩⟩
 
+/-- **Almost every small parameter gives a Morse–Smale field.** Let `f` be a Morse function on a
+compact boundaryless manifold modelled on a real normed space of finite dimension, and `X₀` a
+pseudo-gradient adapted to `f`. Then there are a finite family of smooth vector fields `Y i`, all
+vanishing outside one compact set `K` that contains no critical point of `f`, and `ε > 0`, such
+that for every `s : ι → ℝ` of sup norm `‖s‖ < ε` the field `X₀ + ∑ i, s i • Y i` is a
+pseudo-gradient adapted to `f`, and for almost every such `s` it satisfies the Morse–Smale
+condition. -/
+theorem exists_ae_isMorseSmale_add_sum_smul (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hf : IsMorse 𝓘(ℝ, E) f) :
+    ∃ (ι : Type) (_ : Fintype ι) (Y : ι → (x : M) → TangentSpace 𝓘(ℝ, E) x) (K : Set M),
+      IsCompact K ∧ (∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+        (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M))) ∧ (∀ i, ∀ x ∉ K, Y i x = 0) ∧
+      Disjoint K (criticalPoints 𝓘(ℝ, E) f) ∧ ∃ ε > 0,
+      (∀ s : ι → ℝ, ‖s‖ < ε → IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i)) ∧
+      ∀ᵐ s ∂(volume : Measure (ι → ℝ)), ‖s‖ < ε →
+        ∀ hX : IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i), hX.IsMorseSmale := by
+  -- All critical values lie below some level `m + 1`.
+  obtain ⟨m, hm⟩ := (hf.finite_criticalPoints.image f).bddAbove
+  obtain ⟨ι, _, Y, K, hK, hY, hYK, -, hKf, -, ε, hε, hae⟩ := hX₀.aeBelow hf (m + 1)
+  obtain ⟨δ, hδ, hadapt⟩ := hX₀.exists_pos_forall_norm_lt_add_sum_smul
+    (hf.contMDiff.of_le (by simp)) hY hK hYK hKf
+  refine ⟨ι, inferInstance, Y, K, hK, hY, hYK, disjoint_left.2 fun x hxK hx ↦
+    hKf x hxK (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx), min ε δ, lt_min hε hδ,
+    fun s hs ↦ hadapt s (hs.trans_le (min_le_right _ _)), ?_⟩
+  filter_upwards [hae] with s hs hsε hXs
+  exact .of_forall fun p q y hp hq hy ↦ hs (hsε.trans_le (min_le_left _ _)) hXs hp hq
+    ((hm (mem_image_of_mem f (mem_criticalPoints_iff_mfderiv_eq_zero.2 hp))).trans_lt
+      (lt_add_one m)) hy
+
+/-- **Morse–Smale fields exist for arbitrarily small parameters.** Let `f` be a Morse function on
+a compact boundaryless manifold modelled on a real normed space of finite dimension, and `X₀` a
+pseudo-gradient adapted to `f`. Then there is a finite family of smooth vector fields `Y i`, all
+vanishing outside one compact set `K` that contains no critical point of `f`, such that for every
+`ε > 0` some `s : ι → ℝ` of sup norm `‖s‖ < ε` makes `X₀ + ∑ i, s i • Y i` a pseudo-gradient
+adapted to `f` that satisfies the Morse–Smale condition. -/
+theorem exists_isMorseSmale_add_sum_smul (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hf : IsMorse 𝓘(ℝ, E) f) :
+    ∃ (ι : Type) (_ : Fintype ι) (Y : ι → (x : M) → TangentSpace 𝓘(ℝ, E) x) (K : Set M),
+      IsCompact K ∧ (∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
+        (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M))) ∧ (∀ i, ∀ x ∉ K, Y i x = 0) ∧
+      Disjoint K (criticalPoints 𝓘(ℝ, E) f) ∧ ∀ ε > 0, ∃ s : ι → ℝ, ‖s‖ < ε ∧
+        ∃ hX : IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i), hX.IsMorseSmale := by
+  obtain ⟨ι, _, Y, K, hK, hY, hYK, hKc, ε₀, hε₀, hadapt, hae⟩ :=
+    hX₀.exists_ae_isMorseSmale_add_sum_smul hf
+  refine ⟨ι, inferInstance, Y, K, hK, hY, hYK, hKc, fun ε hε ↦ ?_⟩
+  -- A good parameter of norm less than `min ε ε₀`.
+  obtain ⟨s, hsb, hs⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
+    (s := Metric.ball (0 : ι → ℝ) (min ε ε₀))
+    (Metric.isOpen_ball.measure_pos volume (Metric.nonempty_ball.2 (lt_min hε hε₀))).ne'
+    (ae_restrict_of_ae hae)
+  have hsn : ‖s‖ < min ε ε₀ := mem_ball_zero_iff.1 hsb
+  have hXs := hadapt s (hsn.trans_le (min_le_right _ _))
+  exact ⟨s, hsn.trans_le (min_le_left _ _), hXs, hs (hsn.trans_le (min_le_right _ _)) hXs⟩
+
 /-- **Morse–Smale adapted pseudo-gradients exist.** Let `f` be a Morse function on a compact
 boundaryless manifold modelled on a real normed space of finite dimension, and `X₀` a
 pseudo-gradient adapted to `f`. Then there is a pseudo-gradient `X` adapted to `f` that agrees
@@ -308,31 +373,18 @@ with `X₀` on an open set containing every critical point of `f` and satisfies 
 condition: for all critical points `a` and `b`, the unstable manifold of `a` and the stable
 manifold of `b` for `X` meet transversally.
 
-This states neither that `X` can be taken close to `X₀` nor that such fields are dense; whether
-Theorem 2.2.5 of [AudinDamian2014] asserts either was not checked against the book (`ERRATA.md`,
-*Audin–Damian's Theorem 2.2.5 without closeness to the given field*). -/
+Closeness of `X` to `X₀` in the parameter `s`, hence in any norm on the span of the `Y i`, is
+stated by `exists_isMorseSmale_add_sum_smul`. Neither closeness in a topology on all vector fields
+nor density among adapted pseudo-gradients is stated (`ERRATA.md`, *Audin–Damian's Theorem 2.2.5
+without density*). -/
 theorem exists_isMorseSmale_eqOn (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f) :
     ∃ (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hX : IsAdaptedPseudoGradient f X) (U : Set M),
       IsOpen U ∧ criticalPoints 𝓘(ℝ, E) f ⊆ U ∧ EqOn X X₀ U ∧ hX.IsMorseSmale := by
-  -- All critical values lie below some level `m + 1`.
-  obtain ⟨m, hm⟩ := (hf.finite_criticalPoints.image f).bddAbove
-  obtain ⟨ι, _, Y, K, hK, hY, hYK, -, hKf, -, ε, hε, hae⟩ := hX₀.aeBelow hf (m + 1)
-  obtain ⟨δ, hδ, hadapt⟩ := hX₀.exists_pos_forall_norm_lt_add_sum_smul
-    (hf.contMDiff.of_le (by simp)) hY hK hYK hKf
-  -- A good parameter of norm less than `min ε δ`.
-  obtain ⟨s, hsb, hs⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae
-    (s := Metric.ball (0 : ι → ℝ) (min ε δ))
-    (Metric.isOpen_ball.measure_pos volume (Metric.nonempty_ball.2 (lt_min hε hδ))).ne'
-    (ae_restrict_of_ae hae)
-  have hsn : ‖s‖ < min ε δ := mem_ball_zero_iff.1 hsb
-  have hXs := hadapt s (hsn.trans_le (min_le_right _ _))
-  refine ⟨_, hXs, Kᶜ, hK.isClosed.isOpen_compl, fun a ha haK ↦
-    hKf a haK (mem_criticalPoints_iff_mfderiv_eq_zero.1 ha), fun x hx ↦ ?_,
-    .of_forall fun p q y hp hq hy ↦ hs (hsn.trans_le (min_le_left _ _)) hXs hp hq ?_ hy⟩
-  · exact Pi.eqOn_add_sum_smul_compl (g := X₀) (t := Finset.univ) (fun i _ ↦ hYK i) s hx
-  · exact (hm (mem_image_of_mem f (mem_criticalPoints_iff_mfderiv_eq_zero.2 hp))).trans_lt
-      (lt_add_one m)
+  obtain ⟨ι, _, Y, K, hK, -, hYK, hKc, h⟩ := hX₀.exists_isMorseSmale_add_sum_smul hf
+  obtain ⟨s, -, hXs, hMS⟩ := h 1 one_pos
+  exact ⟨_, hXs, Kᶜ, hK.isClosed.isOpen_compl, hKc.subset_compl_left,
+    Pi.eqOn_add_sum_smul_compl (g := X₀) (t := Finset.univ) (fun i _ ↦ hYK i) s, hMS⟩
 
 end IsAdaptedPseudoGradient
 

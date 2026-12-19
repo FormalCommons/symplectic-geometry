@@ -496,9 +496,9 @@ lines; the issues may move a declaration to the file of its topic.
      when $H_p(M,M\setminus ZK)$ and $H_{p-1}(M,M\setminus ZK)$ vanish,
      a monomorphism when the first does;
    - `relativeConeHomologyZeroδ_collarSegment`: for a collar `c` of a
-     subset `D ⊆ N` of a Hausdorff `M` (`IsCollar (Subtype.val : D → M) c`),
+     subset `D ⊆ N` of a space `M` (`IsCollar (Subtype.val : D → M) c`),
      `z ∈ D`, $p=c(z,1/2)$ and $\sigma$ =
-     `TauCeti.IsCollar.collarSegment c z`, with $N\cap\sigma=\{z\}$: the
+     `TauCeti.IsCollar.collarSegment c z`, with $N\cap\sigma\subseteq\{z\}$: the
      restriction of the $H^0$ from $\sigma$ to $\{p\}$, read in
      $H_p(M,M\setminus p)$ (the cone at a compact set that misses $N$ is
      its second term, `CochainComplex.mappingCone.isIso_inr_of_isZero`),
@@ -758,7 +758,7 @@ For a paracompact Hausdorff, locally contractible `Y` (Tau Ceti's
 `Topology/Homotopy/LocallyContractible.lean`) and a local system `L` of
 `k`-modules on it:
 
-- `cechSingularIso Y L n`: Čech cohomology of the sheaf of locally constant
+- `cechSingularIso L hY n`: Čech cohomology of the sheaf of locally constant
   sections of `L` is singular cohomology with coefficients in `L`, natural in
   `Y`;
 - `singularToCech Y L K n`, for compact `K ⊆ Y`: that isomorphism followed by

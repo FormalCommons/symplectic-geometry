@@ -32,7 +32,8 @@ simplicial chains and homology commute with this change of universe.
   natural in the simplicial set (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`).
 
 The universe lift of simplicial sets also preserves monomorphisms (`SSet.mono_uliftFunctor_map`),
-so that it lifts pairs of simplicial sets.
+so that it lifts pairs of simplicial sets, and colimits of shapes in `Type`, such as pushouts
+(`SSet.preservesSmallestColimits_uliftFunctor`).
 
 ## References
 
@@ -60,6 +61,13 @@ instance mono_uliftFunctor_map {X Y : SSet.{v}} (f : X ⟶ Y) [Mono f] :
   have := (NatTrans.mono_iff_mono_app f).1 inferInstance n
   rw [mono_iff_injective] at this
   exact ULift.ext (this (by simpa using congrArg ULift.down h))
+
+/-- The universe lift of simplicial sets preserves colimits of shapes in `Type`, such as pushouts.
+Tau Ceti gives this for shapes in the source universe
+(`SSet.preservesColimitsOfSize_uliftFunctor`). -/
+instance preservesSmallestColimits_uliftFunctor :
+    PreservesColimitsOfSize.{0, 0} uliftFunctor.{u, v} :=
+  preservesSmallestColimits_of_preservesColimits _
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{v} C]
   [HasCoproducts.{max v u} C]
