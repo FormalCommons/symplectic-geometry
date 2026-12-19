@@ -19,6 +19,8 @@ pairs.
 
 * `TopPair.mapsTo_range_map`: a map of pairs `P ⟶ Q` sends the subspace of `P` into that of `Q`.
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
+* `TopPair.mapsTo_fst_of_hom`: a map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`, and
+  `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
   computes it for a pair of the form `(X, A)`.
@@ -94,6 +96,16 @@ theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
     Set.MapsTo (Hom.fst f) (Set.range P.map) (Set.range Q.map) := by
   rintro _ ⟨a, rfl⟩
   exact ⟨Hom.snd f a, Hom.w_apply f a⟩
+
+/-- A map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`. -/
+theorem mapsTo_fst_of_hom {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
+    (f : ofSubset A ⟶ ofSubset B) : Set.MapsTo (Hom.fst f) A B :=
+  fun _ hx ↦ mapsTo_range_map_of_hom f (by rwa [range_ofSubset_map])
+
+/-- A map of pairs `(X, A) ⟶ (Y, B)` is the map of pairs that its map of ambient spaces gives. -/
+theorem ofSubsetMap_hom_fst {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
+    (f : ofSubset A ⟶ ofSubset B) : ofSubsetMap (Hom.fst f) (mapsTo_fst_of_hom f) = f :=
+  hom_ext_of_fst _ (ofSubsetMap_fst _ _)
 
 /-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
 range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
@@ -332,36 +344,31 @@ and let `e₂ : P₂ ≅ (X₁ × Q'.fst, A₁ × Q'.fst ∪ X₁ × Q'.sub)` an
 be isomorphisms of pairs. If a map of pairs `g : P₂ ⟶ P₃` satisfies
 `e₂.hom ≫ (φ × 𝟙) ≫ α = g ≫ e₃.hom`, then `(e.inv × 𝟙) ≫ e₂.inv ≫ g = α ≫ e₃.inv`. -/
 theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁ : Set X₁}
-    {B : Set (X ⊗ Y : TopCat.{w})} (Q' : TopPair.{w}) {C : Set (X ⊗ (Y ⊗ Q'.fst) : TopCat.{w})}
-    {P₂ P₃ : TopPair.{w}}
-    (e : ofSubset A₁ ≅ ofSubset B)
-    (e₂ : P₂ ≅ ofSubset (CartesianMonoidalCategory.fst X₁ Q'.fst ⁻¹' A₁ ∪
-      CartesianMonoidalCategory.snd X₁ Q'.fst ⁻¹' Set.range Q'.map))
-    (e₃ : P₃ ≅ ofSubset C) (g : P₂ ⟶ P₃) (φ : X₁ ⟶ X ⊗ Y) (hφ : Hom.fst e.hom = φ)
-    (hφB : Set.MapsTo φ A₁ B)
+    {B : Set (X ⊗ Y : TopCat.{w})} {Q' : TopPair.{w}} {C : Set (X ⊗ (Y ⊗ Q'.fst) : TopCat.{w})}
+    {P₂ P₃ : TopPair.{w}} (e : ofSubset A₁ ≅ ofSubset B)
+    {e₂ : P₂ ≅ ofSubset (CartesianMonoidalCategory.fst X₁ Q'.fst ⁻¹' A₁ ∪
+      CartesianMonoidalCategory.snd X₁ Q'.fst ⁻¹' Set.range Q'.map)}
+    {e₃ : P₃ ≅ ofSubset C} {g : P₂ ⟶ P₃} {φ : X₁ ⟶ X ⊗ Y} (hφ : Hom.fst e.hom = φ)
     (hα : Set.MapsTo (α_ X Y Q'.fst).hom
       (CartesianMonoidalCategory.fst (X ⊗ Y) Q'.fst ⁻¹' B ∪
         CartesianMonoidalCategory.snd (X ⊗ Y) Q'.fst ⁻¹' Set.range Q'.map) C)
     (h : e₂.hom ≫ ofSubsetMap (φ ⊗ₘ 𝟙 Q'.fst)
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ hφB (Set.mapsTo_id _)) ≫
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (hφ ▸ mapsTo_fst_of_hom e.hom)
+          (Set.mapsTo_id _)) ≫
         ofSubsetMap (α_ X Y Q'.fst).hom hα = g ≫ e₃.hom) :
     ofSubsetMap (Y := X₁ ⊗ Q'.fst) (Hom.fst e.inv ⊗ₘ Hom.fst (𝟙 Q'))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _
-          (fun _ hx ↦ mapsTo_range_map_of_hom e.inv (by rwa [range_ofSubset_map]))
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_fst_of_hom e.inv)
           (mapsTo_range_map (𝟙 Q'))) ≫ e₂.inv ≫ g =
       ofSubsetMap (α_ X Y Q'.fst).hom hα ≫ e₃.inv := by
   rw [Iso.eq_comp_inv]
   simp only [Category.assoc]
   rw [← h, Iso.inv_hom_id_assoc]
   refine hom_ext_of_fst _ ?_
-  rw [Hom.fst_comp, Hom.fst_comp, ofSubsetMap_fst, ofSubsetMap_fst, ofSubsetMap_fst]
-  -- The ambient space of `ofSubset A₁` is `X₁` only by definition, so the composites below are
-  -- taken apart with `refine` rather than `rw`.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ?_).trans (Category.id_comp _))
-  refine (tensorHom_comp_tensorHom _ _ _ _).trans
-    ((congrArg₂ (· ⊗ₘ ·) ?_ (Category.comp_id _)).trans (id_tensorHom_id _ _))
-  refine (congrArg (_ ≫ ·) hφ.symm).trans ?_
-  exact (Hom.fst_comp _ _).symm.trans ((congrArg Hom.fst (Iso.inv_hom_id _)).trans (Hom.fst_id _))
+  subst hφ
+  rw [Hom.fst_comp, Hom.fst_comp, ofSubsetMap_fst, ofSubsetMap_fst, ofSubsetMap_fst,
+    ← Category.assoc, tensorHom_comp_tensorHom, ← Hom.fst_comp, Iso.inv_hom_id, Hom.fst_id,
+    Hom.fst_id, Category.comp_id, id_tensorHom_id]
+  exact Category.id_comp _
 
 end TopPair
 

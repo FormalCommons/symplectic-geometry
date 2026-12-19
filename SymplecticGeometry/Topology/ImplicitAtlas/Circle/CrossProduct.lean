@@ -604,9 +604,8 @@ lemma totalShuffle_assoc :
   exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
     (C := ModuleCat.{u} R) (totalSpace P) (totalSubset P) Q Q' (totalProdIso P Q)
     (totalProdIso (prodObj P Q) Q') (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))) _
-    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq Q' (totalProdIso P Q) _ _ _ _
-      (totalProdIso_hom_fst P Q) (fun x hx ↦ (mem_totalSubset_prodObj_iff P Q x).1 hx) _
-      (totalProdIso_hom_comp_associator P Q Q'))
+    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq (totalProdIso P Q)
+      (totalProdIso_hom_fst P Q) _ (totalProdIso_hom_comp_associator P Q Q'))
 
 /-- The shuffle map `circleChains.baseShuffle` is associative: for pairs `Q`, `Q'` with trivial
 action, taking the shuffle map with `Q` and then with `Q'`, followed by the map that the
@@ -628,9 +627,8 @@ lemma baseShuffle_assoc :
   exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
     (C := ModuleCat.{u} R) (baseSpace P) (baseSubset P) Q Q' (baseProdIso P Q)
     (baseProdIso (prodObj P Q) Q') (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))) _
-    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq Q' (baseProdIso P Q) _ _ _ _
-      (baseProdIso_hom_fst P Q) (fun x hx ↦ (mem_baseSubset_prodObj_iff P Q x).1 hx) _
-      (baseProdIso_hom_comp_associator P Q Q'))
+    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq (baseProdIso P Q) (baseProdIso_hom_fst P Q)
+      _ (baseProdIso_hom_comp_associator P Q Q'))
 
 /-- The cross product $C(Z, Z') \otimes C(W, W') \to C(Z \times W, Z' \times W \cup Z \times W')$
 of the chains of `circleChains.chainsFunctorZero` for pairs `Q` and `Q'`: the shuffle map

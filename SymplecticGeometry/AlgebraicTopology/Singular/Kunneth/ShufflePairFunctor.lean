@@ -456,8 +456,7 @@ theorem singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
     (g : Y₂ ⟶ Y₃)
     (hg : TopPair.ofSubsetMap (Y := X₁ ⊗ Q'.fst)
         (TopPair.Hom.fst e.inv ⊗ₘ TopPair.Hom.fst (𝟙 Q'))
-        (mapsTo_tensorHom_preimage_union _ _
-          (fun _ hx ↦ TopPair.mapsTo_range_map_of_hom e.inv (by rwa [TopPair.range_ofSubset_map]))
+        (mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_fst_of_hom e.inv)
           (TopPair.mapsTo_range_map (𝟙 Q'))) ≫ e₂.inv ≫ g =
       TopPair.ofSubsetMap (α_ X Q.fst Q'.fst).hom (by
           rw [TopPair.range_ofSubset_map]
@@ -475,16 +474,14 @@ theorem singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
         singularChainComplexFunctorShuffleTopPair X A (𝟙_ C) (𝟙_ C)
           (TopPair.ofSubset (Q.prodSubspace Q')) (λ_ (𝟙_ C)).hom ≫
           ((TopPair.singularChainComplexFunctor C).obj (𝟙_ C)).map e₃.inv := by
-  have he : e.inv = TopPair.ofSubsetMap (TopPair.Hom.fst e.inv)
-      (fun _ hx ↦ TopPair.mapsTo_range_map_of_hom e.inv (by rwa [TopPair.range_ofSubset_map])) :=
-    TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
   have hn := singularChainComplexFunctorShuffleTopPair_naturality_assoc (X ⊗ Q.fst)
     (fst X Q.fst ⁻¹' A ∪ snd X Q.fst ⁻¹' Set.range Q.map) (𝟙_ C) (𝟙_ C) (λ_ (𝟙_ C)).hom
     (TopPair.Hom.fst e.inv)
-    (fun _ hx ↦ TopPair.mapsTo_range_map_of_hom e.inv (by rwa [TopPair.range_ofSubset_map]))
+    (TopPair.mapsTo_fst_of_hom e.inv)
     (𝟙 Q') (((TopPair.singularChainComplexFunctor C).obj (𝟙_ C)).map (e₂.inv ≫ g))
-  rw [← he, CategoryTheory.Functor.map_id, tensorHom_id, ← CategoryTheory.Functor.map_comp, hg,
-    CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp] at hn
+  rw [TopPair.ofSubsetMap_hom_fst, CategoryTheory.Functor.map_id, tensorHom_id,
+    ← CategoryTheory.Functor.map_comp, hg, CategoryTheory.Functor.map_comp,
+    CategoryTheory.Functor.map_comp] at hn
   rw [comp_whiskerRight, Category.assoc, Category.assoc]
   -- `hn` reads the ambient space `X₁` as that of `TopPair.ofSubset A₁`, so it is used as a term.
   refine (congrArg (_ ≫ ·) hn).trans ?_
