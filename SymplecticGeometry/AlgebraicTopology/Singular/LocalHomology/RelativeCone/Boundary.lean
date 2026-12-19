@@ -317,21 +317,9 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_iff {L L' : Compacts Y} (h
     (hL : Disjoint N (Z L)) :
     IsIso (homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLL').op) 0) ↔
       IsIso (localHomologyRestriction R (Z.monotone hLL') (k + 1)) := by
-  have h := relativeConeHomologyZeroIsoOfDisjoint_hom_naturality R k hLL' hL
-  constructor
-  · intro
-    have : IsIso ((relativeConeHomologyZeroIsoOfDisjoint R k hL).hom ≫
-        localHomologyRestriction R (Z.monotone hLL') (k + 1)) := by
-      rw [← h]
-      infer_instance
-    exact IsIso.of_isIso_comp_left (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom _
-  · intro
-    have : IsIso (homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLL').op) 0 ≫
-        (relativeConeHomologyZeroIsoOfDisjoint R k (hL.mono_right (Z.monotone hLL'))).hom) := by
-      rw [h]
-      infer_instance
-    exact IsIso.of_isIso_comp_right _
-      (relativeConeHomologyZeroIsoOfDisjoint R k (hL.mono_right (Z.monotone hLL'))).hom
+  rw [← isIso_comp_right_iff _ (relativeConeHomologyZeroIsoOfDisjoint R k
+    (hL.mono_right (Z.monotone hLL'))).hom,
+    relativeConeHomologyZeroIsoOfDisjoint_hom_naturality R k hLL' hL, isIso_comp_left_iff]
 
 variable {N Z} in
 /-- The inclusion of pairs `(N, N ∖ S) ⟶ (M ∖ Z L, M ∖ Z K)`, into the inner pair of the triple

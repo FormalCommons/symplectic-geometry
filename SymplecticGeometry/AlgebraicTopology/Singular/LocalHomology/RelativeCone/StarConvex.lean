@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import Mathlib.Analysis.Convex.Star
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-public import Mathlib.Geometry.Manifold.Instances.Real
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # The relative cone along a star-convex set in a chart
@@ -32,14 +32,15 @@ not change from a compact star-convex set in a chart to its centre
   the same for `φ` with values in a half-space `{x | 0 ≤ f x}` of a real normed space, where `φ q`
   and `K` lie in the open part `0 < f`, and `K` is star-convex in the ambient space.
 * `SymplecticGeometry.isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary`: the
-  case of a chart of a manifold with boundary to such a half-space, in which the points of the
-  source over the open part are interior points of `M`, and `N` lies in the boundary.
+  case of such a `φ` whose points of the source over the open part are interior points of `M`
+  for a model with corners `I`, where `N` lies in the boundary of `M` for `I`.
 
 ## Implementation notes
 
 A chart to the half-space is turned into one to the ambient space by composing it with the
 inclusion of the open part `0 < f`, an open partial homeomorphism from the half-space to the
-ambient space.
+ambient space, built by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord` from Mathlib's
+`OpenPartialHomeomorph.ofSet`.
 
 ## References
 
@@ -102,31 +103,16 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChar
           {q} ≤ L)).op) 0) := by
   -- the inclusion of the open part `0 < f` of the half-space into `E`, with its inverse there
   let ψ : OpenPartialHomeomorph {x : E | 0 ≤ f x} E :=
-    { toFun := Subtype.val
-      invFun x := if h : 0 ≤ f x then ⟨x, h⟩ else φ q
-      source := {y | 0 < f y}
-      target := {x | 0 < f x}
-      map_source' _ hy := hy
-      map_target' x hx := by
-        have hx' : 0 < f x := hx
-        simpa [hx'.le] using hx'
-      left_inv' y _ := by simp [not_lt.2 (show 0 ≤ f y from y.property)]
-      right_inv' x hx := by
-        have hx' : 0 < f x := hx
-        simp [hx'.le]
-      open_source := (isOpen_lt continuous_const hf).preimage continuous_subtypeVal
-      open_target := isOpen_lt continuous_const hf
-      continuousOn_toFun := continuous_subtypeVal.continuousOn
-      continuousOn_invFun := by
-        refine (Topology.IsInducing.subtypeVal.continuousOn_iff).2 (continuousOn_id.congr ?_)
-        intro x hx
-        have hx' : 0 < f x := hx
-        simp [hx'.le] }
+    (OpenPartialHomeomorph.ofSet {x | 0 < f x} (isOpen_lt continuous_const hf)).subtypeCoord
+      _ ⟨φ q⟩ id id (fun hz ↦ (show 0 < f _ from hz).le) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      continuous_id continuousOn_id
   -- `ψ` is the inclusion on the open part `0 < f`, and its inverse there
-  have hψ (y : {x : E | 0 ≤ f x}) : ψ y = y := rfl
-  have hψs (y : {x : E | 0 ≤ f x}) (hy : 0 < f y) : ψ.symm y = y := ψ.left_inv hy
-  have hψt : ψ.target = {x | 0 < f x} := rfl
-  have hψsrc : ψ.source = {y : {x : E | 0 ≤ f x} | 0 < f y} := rfl
+  have hψ (y : {x : E | 0 ≤ f x}) : ψ y = y := OpenPartialHomeomorph.subtypeCoord_apply ..
+  have hψt : ψ.target = {x | 0 < f x} := OpenPartialHomeomorph.subtypeCoord_target ..
+  have hψsrc : ψ.source = {y : {x : E | 0 ≤ f x} | 0 < f y} :=
+    OpenPartialHomeomorph.subtypeCoord_source ..
+  have hψs (y : {x : E | 0 ≤ f x}) (hy : 0 < f y) : ψ.symm y = y :=
+    hψ y ▸ ψ.left_inv (by rw [hψsrc]; exact hy)
   let χ := φ.trans ψ
   have hχq : χ q = φ q := hψ _
   have hχ : χ.symm '' (Subtype.val '' K) = φ.symm '' K := by
@@ -143,19 +129,20 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChar
     (hKc.image continuous_subtypeVal) hKχ (hχq ▸ hK) (hχq ▸ mem_image_of_mem _ hqK)
     (hL.trans hχ.symm) hN k
 
-open scoped Manifold in
 /-- **The relative cone along a star-convex set in an interior part of a boundary chart.** Let
-`M` be a Hausdorff manifold with boundary modelled on `EuclideanHalfSpace (n + 1)`, `N` a subset
-of its boundary, and `φ` an open partial homeomorphism from `M` to a half-space
+`M` be a Hausdorff space charted on `H`, `I` a model with corners on `H`, `N` a subset of the
+boundary of `M` for `I`, and `φ` an open partial homeomorphism from `M` to a half-space
 `{x | 0 ≤ f x}` of a real normed space, for a continuous `f`, such that each point
-`y ∈ φ.source` with `0 < f (φ y)` is an interior point of `M`. Let `q ∈ φ.source`, and
+`y ∈ φ.source` with `0 < f (φ y)` is an interior point of `M` for `I`. Let `q ∈ φ.source`, and
 `K ⊆ φ.target` compact, with `0 < f` on `K` and `φ q ∈ K`, whose image in the ambient space is
 star-convex about `φ q`. Then the restriction of the cohomology in degree `0` of the relative cone
 on `M` from `φ.symm '' K` to `{q}` is an isomorphism. -/
-theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary {n : ℕ}
-    [ChartedSpace (EuclideanHalfSpace (n + 1)) M] (hNb : N ⊆ (𝓡∂ (n + 1)).boundary M)
+theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E' H) [ChartedSpace H M]
+    (hNb : N ⊆ I.boundary M)
     {f : E → ℝ} (hf : Continuous f) (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
-    (hφ : ∀ y ∈ φ.source, 0 < f (φ y) → y ∈ (𝓡∂ (n + 1)).interior M) {q : M}
+    (hφ : ∀ y ∈ φ.source, 0 < f (φ y) → y ∈ I.interior M) {q : M}
     (hq : q ∈ φ.source) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
     (hKφ : K ⊆ φ.target) (hfK : ∀ x ∈ K, 0 < f x) (hqK : φ q ∈ K)
     (hK : StarConvex ℝ (φ q : E) (Subtype.val '' K)) {L : Compacts M}
@@ -167,7 +154,7 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary {n :
   refine isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_halfSpaceChart R hf φ hq hKc
     hKφ hfK hqK hK hL ?_ k
   rw [hL]
-  refine (disjoint_of_subset_left hNb (𝓡∂ (n + 1)).disjoint_interior_boundary.symm).mono_right ?_
+  refine (disjoint_of_subset_left hNb I.disjoint_interior_boundary.symm).mono_right ?_
   rintro _ ⟨y, hy, rfl⟩
   have hys : φ.symm y ∈ φ.source := φ.map_target (hKφ hy)
   exact hφ _ hys (by rw [φ.right_inv (hKφ hy)]; exact hfK y hy)
