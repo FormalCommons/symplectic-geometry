@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseudomanifold
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
@@ -56,6 +59,16 @@ in the open one when their support is `V` (`SymplecticGeometry.PLCell.simplex_st
 The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulated by
 `SymplecticGeometry.OrderedTriangulation.addCircle`, with a single stratum.
 
+The **product** `SymplecticGeometry.PLCell.prod X Y` of cells is `X × Y`, triangulated by the
+product of the triangulations (`SymplecticGeometry.OrderedTriangulation.prod`), with strata
+indexed by `X.Idx × Y.Idx` under the product order: the stratum of `(x, y)` is the pair of the
+strata of `x` and `y`, the subcomplex of `(s, t)` is the staircase product of those of `s` and `t`,
+and its dimension is `X.dim s + Y.dim t`. Its pseudomanifold conditions are those of staircase
+products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`), and its
+stratification is the product of those of the factors (`TauCeti.IsStratification.prodMap`). The
+two projections are piecewise linear (`SymplecticGeometry.PLCell.isPLMap_prod_fst`), and send
+each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell`: cells.
@@ -69,6 +82,7 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
   the cell.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
+* `SymplecticGeometry.PLCell.prod`: the product of two cells.
 
 ## Main results
 
@@ -78,11 +92,13 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 * `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear.
 * `SymplecticGeometry.PLCell.Iso.ext`: an isomorphism of cells is determined by its map of
   points.
+* `SymplecticGeometry.PLCell.isPLMap_prod_fst`, `SymplecticGeometry.PLCell.isPLMap_prod_snd`:
+  the projections from a product of cells are piecewise linear.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
 -/
 
 public section
@@ -866,6 +882,177 @@ theorem circle_subcomplex (s : circle.Idx) :
 @[simp]
 theorem circle_dim (s : circle.Idx) : circle.dim s = 1 :=
   (rfl)
+
+
+/-! ### Products of cells -/
+
+section Prod
+
+variable (X Y : PLCell.{u})
+
+/-- A point `y` of the realization of the staircase product of the complexes of `X` and `Y` has
+its barycentric coordinates supported on a face of the staircase product of the subcomplexes of
+`s.1` in `X` and of `s.2` in `Y` exactly when the point of `X × Y` that it gives has its first
+coordinate in the closed stratum of `s.1` and its second in that of `s.2`. -/
+theorem prod_map_stratum_le_iff_support_mem
+    (y : AbstractSimplicialComplex.Realization
+      (X.triangulation.K.orderedProdLex Y.triangulation.K)) (s : X.Idx × Y.Idx) :
+    Prod.map X.stratum Y.stratum ((X.triangulation.prod Y.triangulation).e y) ≤ s ↔
+      y.val.support ∈ (X.subcomplex s.1).orderedProdLex (Y.subcomplex s.2) := by
+  have hy : y.val.support ∈
+      X.triangulation.K.toPreAbstractSimplicialComplex.orderedProdLex
+        Y.triangulation.K.toPreAbstractSimplicialComplex := by
+    rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
+    exact AbstractSimplicialComplex.support_mem _ y
+  have hnn := AbstractSimplicialComplex.Realization.nonneg _ y
+  -- The marginals are pushed forward along maps on the vertex type of the product
+  -- triangulation, which is `X.triangulation.ι ×ₗ Y.triangulation.ι` only after unfolding
+  -- `OrderedTriangulation.prod`; so the supports are computed by `exact`, not by `rw`.
+  have h1 : (X.triangulation.e.symm ((X.triangulation.prod Y.triangulation).e y).1).val.support =
+      (y.val.support.image ofLex).image Prod.fst := by
+    rw [OrderedTriangulation.symm_prod_e_fst_val X.triangulation Y.triangulation y,
+      Finset.image_image]
+    exact Finsupp.support_mapDomain_of_nonneg hnn _
+  have h2 : (Y.triangulation.e.symm ((X.triangulation.prod Y.triangulation).e y).2).val.support =
+      (y.val.support.image ofLex).image Prod.snd := by
+    rw [OrderedTriangulation.symm_prod_e_snd_val X.triangulation Y.triangulation y,
+      Finset.image_image]
+    exact Finsupp.support_mapDomain_of_nonneg hnn _
+  rw [PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hy, Prod.le_def,
+    Prod.map_fst, Prod.map_snd, X.stratum_le_iff, Y.stratum_le_iff, h1, h2]
+
+/-- The boundary subcomplex of the staircase product of the subcomplexes of the strata `s` of `X`
+and `t` of `Y` is the union of the staircase products of the subcomplexes of the pairs of strata
+below `(s, t)`. -/
+theorem mem_pseudomanifoldBoundary_orderedProdLex_subcomplex_iff (s : X.Idx) (t : Y.Idx)
+    (σ : Finset (X.triangulation.ι ×ₗ Y.triangulation.ι)) :
+    σ ∈ ((X.subcomplex s).orderedProdLex (Y.subcomplex t)).pseudomanifoldBoundary
+        (X.dim s + Y.dim t) ↔
+      ∃ u < (s, t), σ ∈ (X.subcomplex u.1).orderedProdLex (Y.subcomplex u.2) := by
+  rw [PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff
+    (X.isPseudomanifold s).isPure (Y.isPseudomanifold t).isPure,
+    X.mem_pseudomanifoldBoundary_iff, Y.mem_pseudomanifoldBoundary_iff]
+  constructor
+  · rintro ⟨hσ, ⟨u, hu, hσu⟩ | ⟨v, hv, hσv⟩⟩
+    · have h := (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hσ).mp hσ
+      exact ⟨(u, t), Prod.mk_lt_mk_iff_left.mpr hu,
+        (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hσ).mpr ⟨hσu, h.2⟩⟩
+    · have h := (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hσ).mp hσ
+      exact ⟨(s, v), Prod.mk_lt_mk_iff_right.mpr hv,
+        (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hσ).mpr ⟨h.1, hσv⟩⟩
+  · rintro ⟨⟨u, v⟩, huv, hσ⟩
+    have hσ' := PreAbstractSimplicialComplex.orderedProdLex_mono
+      (X.subcomplex_mono huv.le.1) (Y.subcomplex_mono huv.le.2) hσ
+    have h := (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hσ').mp hσ
+    refine ⟨hσ', ?_⟩
+    rcases Prod.lt_iff.mp huv with ⟨hu, -⟩ | ⟨-, hv⟩
+    · exact Or.inl ⟨u, hu, h.1⟩
+    · exact Or.inr ⟨v, hv, h.2⟩
+
+/-- The **product** of cells `X` and `Y`: the space `X × Y`, triangulated by the product of the
+triangulations (`OrderedTriangulation.prod`) and stratified by `X.Idx × Y.Idx` with the product
+order, the stratum of `(x, y)` being `(X.stratum x, Y.stratum y)`. The subcomplex of `(s, t)` is
+the staircase product of the subcomplexes of `s` in `X` and of `t` in `Y`, of dimension
+`X.dim s + Y.dim t`; its pseudomanifold conditions are those of staircase products
+(`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`,
+`PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`). The body is
+exposed so that the underlying space and the index poset are the products by definition. -/
+@[expose]
+protected def prod : PLCell.{u} where
+  carrier := X × Y
+  triangulation := X.triangulation.prod Y.triangulation
+  Idx := X.Idx × Y.Idx
+  stratum := Prod.map X.stratum Y.stratum
+  subcomplex s := (X.subcomplex s.1).orderedProdLex (Y.subcomplex s.2)
+  subcomplex_le s := by
+    rw [OrderedTriangulation.prod_K,
+      AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
+    exact PreAbstractSimplicialComplex.orderedProdLex_mono (X.subcomplex_le s.1)
+      (Y.subcomplex_le s.2)
+  stratum_le_iff p s := by
+    have h := X.prod_map_stratum_le_iff_support_mem Y
+      ((X.triangulation.prod Y.triangulation).e.symm p) s
+    rwa [Homeomorph.apply_symm_apply] at h
+  closure_preimage_singleton := fun ⟨s, t⟩ => by
+    rw [← singleton_prod_singleton, preimage_prod_map_prod, closure_prod_eq,
+      X.closure_preimage_singleton, Y.closure_preimage_singleton, Iic_prod_eq,
+      preimage_prod_map_prod]
+  dim s := X.dim s.1 + Y.dim s.2
+  isPseudomanifold s := (X.isPseudomanifold s.1).orderedProdLex (Y.isPseudomanifold s.2)
+  mem_pseudomanifoldBoundary_iff s σ :=
+    mem_pseudomanifoldBoundary_orderedProdLex_subcomplex_iff X Y s.1 s.2 σ
+
+variable {X Y}
+
+/-- The triangulation of the product of cells is the product of their triangulations. -/
+theorem prod_triangulation :
+    (X.prod Y).triangulation = X.triangulation.prod Y.triangulation :=
+  (rfl)
+
+/-- The stratification of the product of cells is the product of their stratifications; so the
+stratification `(X.prod Y).isStratification` is `X.isStratification.prodMap Y.isStratification`
+of Tau Ceti's `TauCeti.IsStratification.prodMap`. -/
+theorem prod_stratum_eq :
+    (X.prod Y).stratum = (Prod.map X.stratum Y.stratum : X.prod Y → (X.prod Y).Idx) :=
+  (rfl)
+
+/-- The stratum of a point of the product of cells is the pair of the strata of its
+coordinates. -/
+theorem prod_stratum (p : X.prod Y) :
+    (X.prod Y).stratum p = ((X.stratum p.1, Y.stratum p.2) : X.Idx × Y.Idx) :=
+  (rfl)
+
+/-- A point of the product of cells lies in the closed stratum of `s` exactly when its first
+coordinate lies in the closed stratum of `s.1` and its second in that of `s.2`. -/
+@[simp]
+theorem prod_stratum_le_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
+    (X.prod Y).stratum p ≤ s ↔
+      X.stratum p.1 ≤ (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 ≤ (s : X.Idx × Y.Idx).2 :=
+  Iff.rfl
+
+/-- The greatest stratum of the product of cells is the pair of the greatest strata. -/
+theorem prod_top : (⊤ : (X.prod Y).Idx) = ((⊤, ⊤) : X.Idx × Y.Idx) :=
+  (rfl)
+
+/-- The greatest stratum of the product of cells lies over the greatest stratum of the first
+factor. -/
+@[simp]
+theorem fst_top_prod : ((⊤ : (X.prod Y).Idx) : X.Idx × Y.Idx).1 = ⊤ :=
+  (rfl)
+
+/-- The greatest stratum of the product of cells lies over the greatest stratum of the second
+factor. -/
+@[simp]
+theorem snd_top_prod : ((⊤ : (X.prod Y).Idx) : X.Idx × Y.Idx).2 = ⊤ :=
+  (rfl)
+
+/-- The subcomplex of the stratum `s` of the product of cells is the staircase product of the
+subcomplexes of `s.1` in `X` and of `s.2` in `Y`. -/
+theorem prod_subcomplex (s : (X.prod Y).Idx) :
+    (X.prod Y).subcomplex s =
+      (X.subcomplex (s : X.Idx × Y.Idx).1).orderedProdLex (Y.subcomplex (s : X.Idx × Y.Idx).2) :=
+  (rfl)
+
+/-- The stratum `s` of the product of cells has dimension `X.dim s.1 + Y.dim s.2`. -/
+@[simp]
+theorem prod_dim (s : (X.prod Y).Idx) :
+    (X.prod Y).dim s = X.dim (s : X.Idx × Y.Idx).1 + Y.dim (s : X.Idx × Y.Idx).2 :=
+  (rfl)
+
+/-- The first projection from the product of cells is piecewise linear. -/
+theorem isPLMap_prod_fst :
+    (X.prod Y).triangulation.IsPLMap X.triangulation (Prod.fst : X.prod Y → X) :=
+  -- `(X.prod Y).triangulation` is `X.triangulation.prod Y.triangulation` by definition
+  -- (`prod_triangulation`), on the carrier `X × Y`, which a rewrite cannot reach.
+  OrderedTriangulation.isPLMap_fst _ _
+
+/-- The second projection from the product of cells is piecewise linear. -/
+theorem isPLMap_prod_snd :
+    (X.prod Y).triangulation.IsPLMap Y.triangulation (Prod.snd : X.prod Y → Y) :=
+  -- As for `isPLMap_prod_fst`, the product triangulation is reached by definition.
+  OrderedTriangulation.isPLMap_snd _ _
+
+end Prod
 
 end PLCell
 
