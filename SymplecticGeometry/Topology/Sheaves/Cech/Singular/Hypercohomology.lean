@@ -22,7 +22,7 @@ For a local system `L` on a space `Y` and a family `U : ι → Opens Y`, Mathlib
 `CategoryTheory.cechComplexFunctor U` of the presheaf of cochain complexes
 `V ↦ C^•(V; L|V)` has, in Čech degree `p`, the product over tuples `a` of the cochains of the
 categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`. The library's double complex
-`SymplecticGeometry.cechSingularBicomplex L U` takes the cochains of the intersections
+`TauCeti.LocalCoefficientSystem.cechSingularBicomplex L U` takes the cochains of the intersections
 `TauCeti.TopCat.openCoverTupleIntersection U a` instead. The two open sets have the same points
 (Tau Ceti's `TopologicalSpace.Opens.coe_piObj`), so the two double complexes are isomorphic.
 This file builds that isomorphism, extends it to the totals over `ℤ` that Tau Ceti's Čech
@@ -33,14 +33,14 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
 
 ## Main definitions
 
-* `SymplecticGeometry.cechComplexRestrictCochainComplexPresheafIso L U`: Mathlib's Čech complex
-  of `TauCeti.LocalCoefficientSystem.restrictCochainComplexPresheaf L` is
-  `cechSingularBicomplex L U`, with the identification of the cochains of the categorical
-  product with those of the intersection as components.
-* `SymplecticGeometry.cechTotalComplexRestrictIntCochainComplexPresheafIso L U`: Tau Ceti's total
-  Čech complex `TauCeti.CategoryTheory.cechTotalComplexFunctor U` of the presheaf of `ℤ`-indexed
-  cochain complexes `TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheaf L` is the
-  extension to `ℤ` of `cechSingularTotal L U`. It combines the isomorphism above, Tau Ceti's
+* `TauCeti.LocalCoefficientSystem.cechComplexRestrictCochainComplexPresheafIso L U`: Mathlib's
+  Čech complex of `TauCeti.LocalCoefficientSystem.restrictCochainComplexPresheaf L` is
+  `cechSingularBicomplex L U`, with the identification of the cochains of the categorical product
+  with those of the intersection as components.
+* `TauCeti.LocalCoefficientSystem.cechTotalComplexRestrictIntCochainComplexPresheafIso L U`: Tau
+  Ceti's total Čech complex `TauCeti.CategoryTheory.cechTotalComplexFunctor U` of the presheaf of
+  `ℤ`-indexed cochain complexes `TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheaf L`
+  is the extension to `ℤ` of `cechSingularTotal L U`. It combines the isomorphism above, Tau Ceti's
   change of coefficients `TauCeti.CategoryTheory.cechComplexFunctorMapIso` for extension by zero,
   and the comparison of totals `HomologicalComplex₂.totalExtendIso`.
 * `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology L n`: `H^n(Y; L)` is the Čech
@@ -50,20 +50,20 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
 
 ## Main results
 
-* `SymplecticGeometry.restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp`: the
-  first isomorphism takes Tau Ceti's Čech augmentation, from the cochains of `⊤`, to
-  `cechSingularCoaugmentation L U`, from the cochains of `Y`.
+* `restrictCochainComplexTopIso_hom_comp_cechAugmentation_f_zero_comp`, in the namespace
+  `TauCeti.LocalCoefficientSystem`: the first isomorphism takes Tau Ceti's Čech augmentation, from
+  the cochains of `⊤`, to `cechSingularCoaugmentation L U`, from the cochains of `Y`.
 * `restrictIntCochainComplexPresheafObjTopIso_inv_comp_cechTotalComplexAugmentation_comp`, in the
-  namespace `SymplecticGeometry`: the isomorphism of totals takes Tau Ceti's augmentation
-  `TauCeti.CategoryTheory.cechTotalComplexAugmentation` to the extension of
+  namespace `TauCeti.LocalCoefficientSystem`: the isomorphism of totals takes Tau Ceti's
+  augmentation `TauCeti.CategoryTheory.cechTotalComplexAugmentation` to the extension of
   `cechSingularAugmentation L U`, through the identification
   `TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafObjTopIso` of the value on `⊤`.
-* `SymplecticGeometry.quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf`:
-  for a family `U` that covers `Y`, the total Čech augmentation is a quasi-isomorphism. It
-  follows from `quasiIso_cechSingularAugmentation` and Mathlib's
+* `quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf`, in the namespace
+  `TauCeti.LocalCoefficientSystem`: for a family `U` that covers `Y`, the total Čech augmentation is
+  a quasi-isomorphism. It follows from `quasiIso_cechSingularAugmentation` and Mathlib's
   `HomologicalComplex.quasiIso_extendMap_iff`. Tau Ceti's
-  `TauCeti.CategoryTheory.quasiIso_cechTotalComplexAugmentation` does not apply here, since the
-  rows of the augmented Čech complex of all cochains are not exact; only those of the cochains on
+  `TauCeti.CategoryTheory.quasiIso_cechTotalComplexAugmentation` does not apply here, since the rows
+  of the augmented Čech complex of all cochains are not exact; only those of the cochains on
   simplices small for `U` are.
 * `isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf`, in the namespace
   `TauCeti.LocalCoefficientSystem`: Tau Ceti's comparison
@@ -104,9 +104,7 @@ lemma coe_piObj_eq_openCoverTupleIntersection {X : _root_.TopCat.{v}} {ι : Type
 
 end TauCeti.TopCat
 
-namespace SymplecticGeometry
-
-open LocalCoefficientSystem
+namespace TauCeti.LocalCoefficientSystem
 
 section Comparison
 
@@ -341,12 +339,6 @@ theorem quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf
   rw [← restrictIntCochainComplexPresheafObjTopIso_inv_comp_cechTotalComplexAugmentation_comp,
     quasiIso_iff_comp_left] at h
   exact (quasiIso_iff_comp_right _ _).1 h
-
-end SymplecticGeometry
-
-namespace TauCeti.LocalCoefficientSystem
-
-open SymplecticGeometry
 
 section Hypercohomology
 
