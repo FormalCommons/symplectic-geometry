@@ -676,8 +676,7 @@ private theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
     (c.fibreHomeomorph b₂ ((eqToHom (congrArg c.fibre h)).toIso.gluedCurveHomeomorph z) : c.X) =
       c.fibreHomeomorph b₁ z := by
   subst h
-  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.toIso_refl,
-    Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply, id_eq]
+  simp [AuxiliaryMarkedCurve.id_def]
 
 /-- The arrow `fibreIso γ b`, for `γ` in the stabilizer of `b`, read as an automorphism of
 `fibre b`, acts on the fibre over `b` as `γ` does. -/
@@ -697,7 +696,7 @@ theorem aut_ext {b : c.B} {e e' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking
       c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' := by
   have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
   have := hC.t2Space
-  exact hC.injective_gluedCurveHomeomorph <| Homeomorph.ext fun z ↦
+  exact hC.gluedCurveHomeomorph_injective <| Homeomorph.ext fun z ↦
     (c.fibreHomeomorph b).injective (Subtype.ext (h z))
 
 /-- **The automorphism of the curve over `b` induced by an element of the stabilizer of `b`**,
@@ -707,10 +706,8 @@ def stabilizerToAut (b : c.B) :
   MonoidHom.mk' (fun γ ↦
     c.fibreIso γ b ≫ eqToHom (congrArg c.fibre (MulAction.mem_stabilizer_iff.mp γ.property)))
     fun γ δ ↦ c.aut_ext fun z ↦ by
-      rw [AuxiliaryAut.mul_def, AuxiliaryIso.toIso_trans, Iso.gluedCurveHomeomorph_trans,
-        Homeomorph.trans_apply, ← c.smul_fibreHomeomorph_of_mem_stabilizer',
-        ← c.smul_fibreHomeomorph_of_mem_stabilizer', ← c.smul_fibreHomeomorph_of_mem_stabilizer',
-        Subgroup.coe_mul, mul_smul]
+      rw [← c.smul_fibreHomeomorph_of_mem_stabilizer']
+      simp [AuxiliaryAut.mul_def, ← c.smul_fibreHomeomorph_of_mem_stabilizer', mul_smul]
 
 theorem stabilizerToAut_def (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
     c.stabilizerToAut b γ =

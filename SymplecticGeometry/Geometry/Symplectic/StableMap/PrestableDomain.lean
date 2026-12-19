@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.ChartedSpace
 
 /-!
@@ -42,8 +43,9 @@ automorphisms fixing every mark, and is satisfied by the curve of every
 * `SymplecticGeometry.IsPrestableDomain.arithmeticGenus_eq`: the arithmetic genus of a prestable
   domain of genus `g` is `g`, for any choice of the finiteness and decidability instances.
 * `SymplecticGeometry.IsPrestableDomain.dense_compl_flagPointSet`: the points of the
-  normalization that are not flag points are dense.
-* `SymplecticGeometry.IsPrestableDomain.injective_gluedCurveHomeomorph`: an arrow out of a
+  normalization that are not flag points are dense, a case of the general
+  `TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`.
+* `SymplecticGeometry.IsPrestableDomain.gluedCurveHomeomorph_injective`: an arrow out of a
   prestable domain is determined by the homeomorphism of glued curves that it induces.
 
 ## References
@@ -135,18 +137,13 @@ theorem arithmeticGenus_eq [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag] [D
 the flag points are finitely many, and no point of a Riemann surface is isolated. -/
 theorem dense_compl_flagPointSet (h : IsPrestableDomain g C) : Dense (flagPointSet C.data)ᶜ := by
   obtain ⟨_, _, _, _, _, -⟩ := h
-  have : ∀ x : Σ i, C.X i, (𝓝[≠] x).NeBot := by
-    rintro ⟨i, y⟩
-    have := (ChartedSpace.perfectSpace (H := ℂ) (X := C.X i)).not_isolated y
-    refine (this.map (Sigma.mk i)).mono ?_
-    rw [IsEmbedding.sigmaMk.isInducing.map_nhdsWithin_eq]
-    exact nhdsWithin_mono _ (by simp)
-  simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite (flagPointSet_finite C.data)
+  have := fun i ↦ ChartedSpace.perfectSpace (H := ℂ) (X := C.X i)
+  exact dense_compl_flagPointSet_of_perfectSpace C.data
 
 /-- **An arrow out of a prestable domain is determined by its action on the glued curve**: two
 arrows from `C` to a curve `C'` with Hausdorff components, in the groupoid of curves with
 unordered auxiliary marks, that induce the same homeomorphism of glued curves are equal. -/
-theorem injective_gluedCurveHomeomorph (h : IsPrestableDomain g C)
+theorem gluedCurveHomeomorph_injective (h : IsPrestableDomain g C)
     {C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} [∀ i, T2Space (C'.X i)] :
     Function.Injective fun e : AuxiliaryIso 𝓘(ℂ) ∞ C.marking C'.marking ↦
       e.toIso.gluedCurveHomeomorph :=
