@@ -344,9 +344,9 @@ the cylinder `i`, the map `w` is `(u, t, ℓ i s)`. -/
 @[simp]
 theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.map (x.domain.cylinderPoint i z) =
-      (x.cylinderMap i z, (z.2 : AddCircle (1 : ℝ)),
+      (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
         ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope _⟩) := by
-  rw [map_apply, cylinderMap_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
+  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
     TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.alongCylinders_mk_cylinders _ _ _
       (Complex.cylinderExp_ne_zero _), Complex.cylinderCoord_cylinderExp]
 
