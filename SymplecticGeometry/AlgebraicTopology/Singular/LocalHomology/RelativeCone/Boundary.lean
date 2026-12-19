@@ -250,16 +250,23 @@ theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
 /-! ### Comparison with the connecting morphism of a triple -/
 
 variable {N Z} in
-/-- At a compact set `L` with `Z L` disjoint from `N`, the first term `C_(p - •)(N, N ∖ Z L)` of
-the relative cone vanishes, so the inclusion of the second term into the cone is an
-isomorphism. -/
-lemma isIso_inr_relativeConeInclusion_app_of_disjoint {L : Compacts Y} (hL : Disjoint N (Z L))
-    (p : ℤ) :
-    IsIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z p).app (op L))) := by
-  refine CochainComplex.mappingCone.isIso_inr_of_isZero _ ?_
+/-- At a compact set `L` with `Z L` disjoint from `N`, the chains `C_(p - •)(N, N ∖ Z L)` of the
+first term of the relative cone vanish. -/
+lemma isZero_localChainKPresheaf_relativeConeSupportOf_obj {L : Compacts Y}
+    (hL : Disjoint N (Z L)) (p : ℤ) :
+    IsZero ((localChainKPresheaf R (relativeConeSupportOf N Z) p).obj (op L)) := by
   rw [localChainKPresheaf_obj, unop_op, (relativeConeSupportOf_eq_empty_iff).2 hL]
   exact ((ComplexShape.embeddingUpIntLE p).extendFunctor A).map_isZero
     (isZero_localChainComplex_empty R)
+
+variable {N Z} in
+/-- At a compact set `L` with `Z L` disjoint from `N`, the first term of the relative cone
+vanishes, so the inclusion of the second term into the cone is an isomorphism. -/
+lemma isIso_inr_relativeConeInclusion_app_of_disjoint {L : Compacts Y} (hL : Disjoint N (Z L))
+    (p : ℤ) :
+    IsIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z p).app (op L))) :=
+  CochainComplex.mappingCone.isIso_inr_of_isZero _
+    (isZero_localChainKPresheaf_relativeConeSupportOf_obj R hL p)
 
 variable {N Z} in
 /-- For a compact set `L` with `Z L` disjoint from `N`, the cohomology in degree `0` of the
@@ -372,6 +379,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
     refine congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ ?_)
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
       TopTriple.ofSubsetTotalPairIso_hom_fst, TopTriple.innerToTotal_app_fst]
+    -- both sides send `x ∈ N` to `x ∈ M`, by the definition of `relativeConeTripleInnerMap`
     rfl
   have e₂ : localChainRestriction R (Z.monotone hLK) =
       TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R ≫
@@ -388,10 +396,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
   have hg : (localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op = b ≫ S.g := by
     simp only [b, S, localChainKPresheaf_map]
     exact (congrArg (extendMap · _) e₂).trans (extendMap_comp _ _ _)
-  have hZL : IsZero ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj (op L)) := by
-    rw [localChainKPresheaf_obj, Opposite.unop_op, (relativeConeSupportOf_eq_empty_iff).2 hL]
-    exact ((ComplexShape.embeddingUpIntLE (k + 1)).extendFunctor A).map_isZero
-      (isZero_localChainComplex_empty R)
+  have hZL := isZero_localChainKPresheaf_relativeConeSupportOf_obj R hL (k + 1)
   let dL : CochainComplex.mappingCone φL ⟶ (localChainKPresheaf R Z (k + 1)).obj (op L) :=
     CochainComplex.mappingCone.desc φL 0 (𝟙 _) (by rw [hZL.eq_of_src φL 0]; simp)
   have hchain : CochainComplex.mappingCone.map φ φL
@@ -437,11 +442,14 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
       CochainComplex.mappingCone.map φ S.f ψ b comm ≫
         CochainComplex.mappingCone.descShortComplex S :=
     hchain
+  -- The values of the cone appear both as values of `relativeConeKPresheafOf` and as mapping
+  -- cones, which agree only once its definition is unfolded, so several rewrites need `erw`.
   calc _ = homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op ≫ dL) 0 ≫
         ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
           (j := k + 1) (by simp)).hom ≫ hS₀.δ (k + 1) k (by simp) := by
         erw [homologyMap_comp]
         rw [Category.assoc, ← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl, ← hdL]
+        -- the left side is the right side once `relativeConeHomologyZeroIsoOfDisjoint` is unfolded
         exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
     _ = _ := by
       rw [hchain']
@@ -453,6 +461,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
       refine Eq.trans ?_ (Category.assoc _ _ _).symm
       refine Eq.trans ?_ (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm)
       erw [extendHomologyIso_hom_naturality]
+      -- `TopPair.singularHomologyMap` is `homologyMap` of `TopPair.singularChainComplexMap`
       rfl
 
 end General
