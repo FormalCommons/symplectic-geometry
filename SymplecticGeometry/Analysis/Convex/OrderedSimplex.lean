@@ -180,11 +180,13 @@ theorem simplexVertex_mem (n : ℕ) (i : Fin (n + 1)) :
     split_ifs <;> first | omega | norm_num
 
 /-- The vertex `0` of the simplex is the origin. -/
+@[simp]
 theorem simplexVertex_zero (n : ℕ) : simplexVertex n 0 = 0 := by
   ext k
   simp [simplexVertex_apply, k.isLt]
 
 /-- The vertex `n` of the simplex is the point with all coordinates `1`. -/
+@[simp]
 theorem simplexVertex_last (n : ℕ) : simplexVertex n (Fin.last n) = 1 := by
   ext k
   simp [simplexVertex_apply]
@@ -583,10 +585,10 @@ theorem simplexCoordsToCorner_simplexVertex (n : ℕ) (i : Fin (n + 1)) :
   simp [simplexCoordsToCorner_apply, Pi.single_apply, Finsupp.single_apply, eq_comm]
 
 @[simp]
-theorem simplexCoordsToCorner_simplexVertex_zero (n : ℕ) :
-    simplexCoordsToCorner n (simplexVertex n 0) = 0 := by
+theorem simplexCoordsToCorner_zero (n : ℕ) : simplexCoordsToCorner n 0 = 0 := by
+  rw [← simplexVertex_zero]
   ext k
-  simp [simplexCoordsToCorner_apply, Fin.succ_ne_zero]
+  simp [simplexCoordsToCorner_apply, Fin.succ_ne_zero, -simplexVertex_zero]
 
 @[simp]
 theorem simplexCoordsToCorner_simplexVertex_succ (n : ℕ) (i : Fin n) :

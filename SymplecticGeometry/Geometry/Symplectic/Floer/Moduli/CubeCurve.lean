@@ -32,7 +32,7 @@ equations and the curve is the whole simplex (`Floer.cubeCurve_of_le_one`), a si
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016]
+  pseudo-holomorphic curves*][Pardon2016], §10
 -/
 
 public section
@@ -65,13 +65,9 @@ theorem cubeCurve_subset_orderPolytope (x : Fin (n - 1) → ℝ) :
   fun _ hy ↦ hy.1
 
 theorem isClosed_cubeCurve (x : Fin (n - 1) → ℝ) : IsClosed (cubeCurve x) := by
-  have hc (k : Fin n) (f : ℝ → ℝ) (hf : Continuous f) :
-      Continuous fun y : Fin n → ℝ ↦ f (π * y k / 2) :=
-    hf.comp ((continuous_const.mul (continuous_apply k)).div_const 2)
   rw [cubeCurve, ofPred_and, ofPred_mem_eq, ofPred_forall]
-  refine isClosed_orderPolytope.inter (isClosed_iInter fun j ↦ isClosed_eq ?_ ?_)
-  · exact (hc _ _ continuous_sin).mul (hc _ _ continuous_cos)
-  · exact (continuous_const.mul (hc _ _ continuous_cos)).mul (hc _ _ continuous_sin)
+  exact isClosed_orderPolytope.inter
+    (isClosed_iInter fun j ↦ isClosed_eq (by fun_prop) (by fun_prop))
 
 theorem isCompact_cubeCurve (x : Fin (n - 1) → ℝ) : IsCompact (cubeCurve x) :=
   isCompact_orderPolytope.of_isClosed_subset (isClosed_cubeCurve x)
@@ -81,14 +77,14 @@ theorem isCompact_cubeCurve (x : Fin (n - 1) → ℝ) : IsCompact (cubeCurve x) 
 theorem simplexVertex_zero_mem_cubeCurve (x : Fin (n - 1) → ℝ) :
     simplexVertex n 0 ∈ cubeCurve x := by
   refine ⟨simplexVertex_mem n 0, fun j ↦ ?_⟩
-  simp [simplexVertex_zero]
+  simp
 
 /-- The vertex `n` of the simplex, the point with all coordinates `1`, lies on every curve
 `cubeCurve x`. -/
 theorem simplexVertex_last_mem_cubeCurve (x : Fin (n - 1) → ℝ) :
     simplexVertex n (Fin.last n) ∈ cubeCurve x := by
   refine ⟨simplexVertex_mem n _, fun j ↦ ?_⟩
-  simp [simplexVertex_last]
+  simp
 
 theorem cubeCurve_nonempty (x : Fin (n - 1) → ℝ) : (cubeCurve x).Nonempty :=
   ⟨_, simplexVertex_zero_mem_cubeCurve x⟩
@@ -102,9 +98,9 @@ theorem cubeCurve_of_le_one (hn : n ≤ 1) (x : Fin (n - 1) → ℝ) :
 
 /-- For `n = 0` the curve is the single point of the simplex. -/
 theorem cubeCurve_zero (x : Fin (0 - 1) → ℝ) :
-    cubeCurve x = {simplexVertex 0 0} := by
-  ext y
-  simp [Subsingleton.elim y (simplexVertex 0 0), simplexVertex_zero_mem_cubeCurve]
+    cubeCurve x = {simplexVertex 0 0} :=
+  eq_singleton_iff_unique_mem.2
+    ⟨simplexVertex_zero_mem_cubeCurve x, fun _ _ ↦ Subsingleton.elim _ _⟩
 
 end Floer
 
