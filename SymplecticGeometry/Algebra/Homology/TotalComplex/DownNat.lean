@@ -28,15 +28,18 @@ the columns `< i₀` do (`HomologicalComplex₂.isZero_total_X_of_isZero_of_lt`)
 (`HomologicalComplex₂.exactAt_total_of_isZero_of_lt`), and its homology in degree `i₀ + j` is that
 of `K.X i₀` in degree `j` (`HomologicalComplex₂.homologyIsoTotalOfIsZero`).
 
-Without any condition on the other columns, if `K.d (i₀ + 1) i₀ = 0` the projection of `K` onto
-the one-column double complex on `K.X i₀` (`HomologicalComplex.toSingleOfDToEqZero`), followed
-by the inverse of `extendIsoTotalOfIsZero` for that double complex and by the identification
-of its column with `K.X i₀` (`HomologicalComplex.singleObjXSelf`), is a chain map
+Without any condition on the other columns, if `K.d (i₀ + 1) i₀ = 0` there is a chain map
 `HomologicalComplex₂.totalToExtendOfDToEqZero` from the total complex of `K` to the column `i₀`
 placed `i₀` degrees higher. On the term `(i₀, j)` it is `(-1) ^ (i₀ * j)` times the
 identification of the extension with `(K.X i₀).X j`
 (`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
-(`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_of_ne`).
+(`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_of_ne`). When the columns `i ≠ i₀`
+vanish, it is the inverse of `extendIsoTotalOfIsZero`
+(`HomologicalComplex₂.extendIsoTotalOfIsZero_inv`). In general it is the map of total complexes
+induced by the projection of `K` onto the one-column double complex on `K.X i₀`
+(`HomologicalComplex.toSingleOfDToEqZero`), followed by the inverse of `extendIsoTotalOfIsZero`
+for that double complex and by the identification of its column with `K.X i₀`
+(`HomologicalComplex.singleObjXSelf`) (`HomologicalComplex₂.totalToExtendOfDToEqZero_eq`).
 
 The file begins with facts about a single complex indexed by `down ℕ`: the differentials out of
 or into degree `i₀` vanish as soon as `K.d i₀ (i₀ - 1)`, respectively `K.d (i₀ + 1) i₀`, does
@@ -65,7 +68,13 @@ cochain double complexes indexed by `ℤ × ℤ`, and its proof follows that one
 comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`, and
 it commutes with the differentials because the horizontal part of the total differential lands in
 a zero column. Here the comparison map is built from the total complex to the extended column,
-by `ChainComplex.liftExtendDownNatAdd` from its components in the degrees `≥ i₀`. For
+by `ChainComplex.liftExtendDownNatAdd` from its components in the degrees `≥ i₀`. These
+components are defined, by Mathlib's `HomologicalComplex₂.totalDesc`, for any `K`: on the
+term `(i₀, j)` they are `(-1) ^ (i₀ * j)` times the identity and they vanish on the other
+columns. They commute with the differentials as soon as `K.d (i₀ + 1) i₀ = 0`, since the
+horizontal part of the total differential then never lands in the column `i₀`; this gives
+`totalToExtendOfDToEqZero`, and `extendIsoTotalOfIsZero` is its inverse when the other
+columns vanish. For
 `i₀ = 0` the components of the inverse correspond, under `HomologicalComplex.extendXIso`, to those
 of Tau Ceti's augmentation `HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
 -/
@@ -182,6 +191,113 @@ lemma iCycles_ιTotal_d (h : K.d i₀ (i₀ - 1) = 0) (j n m : ℕ) (hn : i₀ +
     simp
   · rw [d₂_eq_zero _ _ _ _ _ hj, comp_zero]
 
+section Projection
+
+/-- The degree `j + i₀` component of `totalToExtendOfDToEqZero`, read in the column `i₀`: on the
+term `(i₀, j)` it is `(-1) ^ (i₀ * j)` times the identity, and it vanishes on the other
+columns. -/
+private noncomputable def totalToXf (j : ℕ) : (K.total (down ℕ)).X (j + i₀) ⟶ (K.X i₀).X j :=
+  K.totalDesc fun i j' hij ↦
+    if hi : i = i₀ then
+      ((-1 : ℤˣ) ^ (i₀ * j)) • eqToHom (by
+        subst hi
+        obtain rfl : j' = j := by simp at hij; omega
+        rfl)
+    else 0
+
+@[reassoc]
+private lemma ιTotal_totalToXf (j : ℕ) :
+    K.ιTotal (down ℕ) i₀ j (j + i₀) (add_comm _ _) ≫ K.totalToXf i₀ j =
+      ((-1 : ℤˣ) ^ (i₀ * j)) • 𝟙 _ := by
+  simp [totalToXf]
+
+@[reassoc]
+private lemma ιTotal_totalToXf_of_ne {i : ℕ} (hi : i ≠ i₀) (j' j : ℕ) (hij : i + j' = j + i₀) :
+    K.ιTotal (down ℕ) i j' (j + i₀) hij ≫ K.totalToXf i₀ j = 0 := by
+  simp [totalToXf, hi]
+
+private lemma ιTotalOrZero_totalToXf_of_ne {i : ℕ} (hi : i ≠ i₀) (j' j : ℕ) :
+    K.ιTotalOrZero (down ℕ) i j' (j + i₀) ≫ K.totalToXf i₀ j = 0 := by
+  by_cases hij : i + j' = j + i₀
+  · rw [K.ιTotalOrZero_eq _ _ _ _ hij, K.ιTotal_totalToXf_of_ne i₀ hi _ _ hij]
+  · rw [K.ιTotalOrZero_eq_zero _ _ _ _ hij, zero_comp]
+
+/-- Away from the column `i₀`, the vertical part of the total differential followed by
+`totalToXf` vanishes. -/
+private lemma d₂_totalToXf_of_ne {i : ℕ} (hi : i ≠ i₀) (j' j : ℕ) :
+    K.d₂ (down ℕ) i j' (j + i₀) ≫ K.totalToXf i₀ j = 0 := by
+  by_cases hr : (down ℕ).Rel j' ((down ℕ).next j')
+  · rw [d₂_eq' _ _ _ hr, Units.smul_def, Preadditive.zsmul_comp, Category.assoc,
+      K.ιTotalOrZero_totalToXf_of_ne i₀ hi, comp_zero, smul_zero]
+  · rw [d₂_eq_zero _ _ _ _ _ hr, zero_comp]
+
+variable (h : K.d (i₀ + 1) i₀ = 0)
+
+include h in
+/-- If `K.d (i₀ + 1) i₀ = 0`, the horizontal part of the total differential followed by
+`totalToXf` vanishes: it lands in the column `i₀` only from the column `i₀ + 1`. -/
+private lemma d₁_totalToXf (i j' j : ℕ) : K.d₁ (down ℕ) i j' (j + i₀) ≫ K.totalToXf i₀ j = 0 := by
+  by_cases hr : (down ℕ).Rel i ((down ℕ).next i)
+  · obtain ⟨i', hi'⟩ : ∃ i', (down ℕ).Rel i i' := ⟨_, hr⟩
+    rw [d₁_eq' _ _ hi', Units.smul_def, Preadditive.zsmul_comp, Category.assoc]
+    by_cases hi : i' = i₀
+    · subst hi
+      rw [K.d_eq_zero_of_d_add_one_eq_zero i' h i hi']
+      simp
+    · rw [K.ιTotalOrZero_totalToXf_of_ne i₀ hi, comp_zero, smul_zero]
+  · rw [d₁_eq_zero _ _ _ _ _ hr, zero_comp]
+
+include h in
+/-- If `K.d (i₀ + 1) i₀ = 0`, the components `totalToXf` commute with the differentials. -/
+private lemma totalToXf_comm (j : ℕ) :
+    (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) ≫ K.totalToXf i₀ j =
+      K.totalToXf i₀ (j + 1) ≫ (K.X i₀).d (j + 1) j := by
+  ext i j' hij
+  rw [total_d, Preadditive.add_comp, Preadditive.comp_add, ι_D₁_assoc, ι_D₂_assoc,
+    K.d₁_totalToXf i₀ h, zero_add]
+  by_cases hi : i = i₀
+  · subst hi
+    obtain rfl : j' = j + 1 := by dsimp at hij; omega
+    rw [d₂_eq K _ i (show (down ℕ).Rel (j + 1) j by simp) (j + i) (by dsimp; omega)]
+    rw [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, K.ιTotal_totalToXf i,
+      K.ιTotal_totalToXf_assoc i]
+    simp [Units.smul_def, smul_smul, ← pow_add, mul_add, add_comm]
+  · rw [K.d₂_totalToXf_of_ne i₀ hi, K.ιTotal_totalToXf_of_ne_assoc i₀ hi, zero_comp]
+
+variable [HasZeroObject C]
+
+/-- If `K.d (i₀ + 1) i₀ = 0`, the projection of the total complex of `K` onto its column `i₀`,
+placed `i₀` degrees higher, given by `ChainComplex.liftExtendDownNatAdd`. On the term `(i₀, j)`
+it is `(-1) ^ (i₀ * j)` times the identification of the extension in degree `i₀ + j` with
+`(K.X i₀).X j` (`ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
+(`ιTotal_totalToExtendOfDToEqZero_f_of_ne`). -/
+noncomputable def totalToExtendOfDToEqZero :
+    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
+  ChainComplex.liftExtendDownNatAdd i₀ (K.totalToXf i₀) (K.totalToXf_comm i₀ h)
+
+/-- On the term `(i₀, j)`, the projection `totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times
+the identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f (j n : ℕ) (hn : i₀ + j = n) :
+    K.ιTotal (down ℕ) i₀ j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) •
+        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).inv := by
+  obtain rfl : n = j + i₀ := by omega
+  rw [totalToExtendOfDToEqZero, ChainComplex.liftExtendDownNatAdd_f, K.ιTotal_totalToXf_assoc]
+  simp
+
+/-- On a term `(i, j)` with `i ≠ i₀`, the projection `totalToExtendOfDToEqZero` vanishes. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n : ℕ) (hn : i + j = n) :
+    K.ιTotal (down ℕ) i j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n = 0 := by
+  by_cases hn' : i₀ ≤ n
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + i₀ := ⟨n - i₀, by omega⟩
+    rw [totalToExtendOfDToEqZero, ChainComplex.liftExtendDownNatAdd_f,
+      K.ιTotal_totalToXf_of_ne_assoc i₀ hi, zero_comp]
+  · exact ((K.X i₀).isZero_extend_embeddingDownNatAdd_X (by omega)).eq_of_tgt _ _
+
+end Projection
+
 variable (hK : ∀ i, i ≠ i₀ → IsZero (K.X i))
 
 include hK
@@ -193,66 +309,45 @@ private noncomputable def xIso (j n : ℕ) (h : i₀ + j = n) :
   have := K.isIso_ιTotal_of_isZero (down ℕ) i₀ hK (fun _ _ h ↦ by simpa using h) h
   asIso (K.ιTotal (down ℕ) i₀ j n h)
 
-/-- The degree `j + i₀` component of `totalToExtendOfIsZero`, read in the column `i₀`:
-`(-1) ^ (i₀ * j)` times the inverse of `xIso`. -/
-private noncomputable def totalToXf (j : ℕ) : (K.total (down ℕ)).X (j + i₀) ⟶ (K.X i₀).X j :=
-  ((-1 : ℤˣ) ^ (i₀ * j)) • (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).inv
-
-/-- The components `totalToXf` commute with the differentials. -/
-private lemma totalToXf_comm (j : ℕ) :
-    (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) ≫ K.totalToXf i₀ hK j =
-      K.totalToXf i₀ hK (j + 1) ≫ (K.X i₀).d (j + 1) j := by
-  -- The horizontal part of the total differential on the column `i₀` lands in a zero column.
-  have hd₁ := K.d₁_eq_zero_of_d_sub_one_eq_zero i₀ (K.d_sub_one_eq_zero_of_isZero i₀ hK)
-    (j + 1) (j + i₀)
-  have hD : (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) =
-      (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).inv ≫
-        ((-1 : ℤˣ) ^ i₀ • (K.X i₀).d (j + 1) j) ≫
-          (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).hom := by
-    rw [← cancel_epi (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).hom]
-    simp only [xIso, asIso_hom, ι_D₁, ι_D₂, total_d, Preadditive.comp_add, hd₁, zero_add]
-    rw [d₂_eq K _ i₀ (show (down ℕ).Rel (j + 1) j by simp) (j + i₀) (by dsimp; omega)]
-    simp
-  simp only [totalToXf, hD, Category.assoc, Units.smul_def, Preadditive.comp_zsmul,
-    Preadditive.zsmul_comp, smul_smul, Iso.hom_inv_id, Category.comp_id, ← Units.val_mul,
-    ← pow_add, mul_add, mul_one]
+/-- If the columns `i ≠ i₀` vanish, `totalToXf` is `(-1) ^ (i₀ * j)` times the inverse of
+`xIso`. -/
+private lemma totalToXf_eq_of_isZero (j : ℕ) :
+    K.totalToXf i₀ j = ((-1 : ℤˣ) ^ (i₀ * j)) • (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).inv := by
+  rw [← cancel_epi (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).hom]
+  simp [xIso, ιTotal_totalToXf, Units.smul_def]
 
 variable [HasZeroObject C]
 
-/-- The chain map from the total complex to the column `i₀` placed `i₀` degrees higher, the
-inverse of `extendIsoTotalOfIsZero`. -/
-private noncomputable def totalToExtendOfIsZero :
-    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
-  ChainComplex.liftExtendDownNatAdd i₀ (K.totalToXf i₀ hK) (K.totalToXf_comm i₀ hK)
-
-private lemma ιTotal_totalToExtendOfIsZero_f (j n : ℕ) (h : i₀ + j = n) :
-    K.ιTotal (down ℕ) i₀ j n h ≫ (K.totalToExtendOfIsZero i₀ hK).f n =
-      ((-1 : ℤˣ) ^ (i₀ * j)) •
-        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
-  obtain rfl : n = j + i₀ := by omega
-  rw [totalToExtendOfIsZero, ChainComplex.liftExtendDownNatAdd_f]
-  simp [totalToXf, xIso]
-
-private lemma isIso_totalToExtendOfIsZero : IsIso (K.totalToExtendOfIsZero i₀ hK) := by
-  have (n : ℕ) : IsIso ((K.totalToExtendOfIsZero i₀ hK).f n) := by
+private lemma isIso_totalToExtendOfDToEqZero :
+    IsIso (K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _)) := by
+  have (n : ℕ) :
+      IsIso ((K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _)).f n) := by
     by_cases hn : n < i₀
     · exact isIso_of_source_target_iso_zero _
         (K.isZero_total_X_of_isZero_of_lt i₀ (fun i hi ↦ hK i (by omega)) hn).isoZero
         ((K.X i₀).isZero_extend_embeddingDownNatAdd_X hn).isoZero
-    · rw [totalToExtendOfIsZero,
-        ChainComplex.isIso_liftExtendDownNatAdd_f_iff _ _ _ (Nat.sub_add_cancel (not_lt.1 hn))]
-      rw [totalToXf, ← Iso.symm_hom, ← Preadditive.smul_iso_hom]
+    · rw [totalToExtendOfDToEqZero,
+        ChainComplex.isIso_liftExtendDownNatAdd_f_iff _ _ _ (Nat.sub_add_cancel (not_lt.1 hn)),
+        K.totalToXf_eq_of_isZero i₀ hK, ← Iso.symm_hom, ← Preadditive.smul_iso_hom]
       infer_instance
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- The total complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish is the
-column `i₀` placed `i₀` degrees higher. In degree `i₀ + j` the isomorphism is `(-1) ^ (i₀ * j)`
-times the inclusion of the term `(i₀, j)`
+column `i₀` placed `i₀` degrees higher. Its inverse is the projection `totalToExtendOfDToEqZero`
+(`HomologicalComplex₂.extendIsoTotalOfIsZero_inv`). In degree `i₀ + j` the isomorphism is
+`(-1) ^ (i₀ * j)` times the inclusion of the term `(i₀, j)`
 (`HomologicalComplex₂.extendXIso_inv_extendIsoTotalOfIsZero_hom_f`). -/
 noncomputable def extendIsoTotalOfIsZero :
     (K.X i₀).extend (embeddingDownNatAdd i₀) ≅ K.total (down ℕ) :=
-  have := K.isIso_totalToExtendOfIsZero i₀ hK
-  (asIso (K.totalToExtendOfIsZero i₀ hK)).symm
+  have := K.isIso_totalToExtendOfDToEqZero i₀ hK
+  (asIso (K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _))).symm
+
+/-- The inverse of `extendIsoTotalOfIsZero` is the projection `totalToExtendOfDToEqZero` of the
+total complex onto the column `i₀`. -/
+lemma extendIsoTotalOfIsZero_inv :
+    (K.extendIsoTotalOfIsZero i₀ hK).inv =
+      K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _) := by
+  simp [extendIsoTotalOfIsZero]
 
 /-- On the term `(i₀, j)`, the inverse of `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
 identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
@@ -261,8 +356,7 @@ lemma ιTotal_extendIsoTotalOfIsZero_inv_f (j n : ℕ) (h : i₀ + j = n) :
     K.ιTotal (down ℕ) i₀ j n h ≫ (K.extendIsoTotalOfIsZero i₀ hK).inv.f n =
       ((-1 : ℤˣ) ^ (i₀ * j)) •
         ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
-  simp only [extendIsoTotalOfIsZero, Iso.symm_inv, asIso_hom]
-  exact K.ιTotal_totalToExtendOfIsZero_f i₀ hK j n h
+  rw [extendIsoTotalOfIsZero_inv, ιTotal_totalToExtendOfDToEqZero_f]
 
 /-- In degree `i₀ + j`, the isomorphism `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
 inclusion of the term `(i₀, j)` into the total complex. -/
@@ -314,55 +408,31 @@ end HomologicalComplex₂
 
 namespace HomologicalComplex₂
 
-section Projection
-
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasFiniteCoproducts C]
   (K : HomologicalComplex₂ C (down ℕ) (down ℕ)) (i₀ : ℕ) (h : K.d (i₀ + 1) i₀ = 0)
 
 open HomologicalComplex
 
-/-- If `K.d (i₀ + 1) i₀ = 0`, the projection of the total complex of `K` onto its column `i₀`,
-placed `i₀` degrees higher: the map of total complexes induced by the projection
-`toSingleOfDToEqZero` of `K` onto the one-column double complex on `K.X i₀`, followed by the
-inverse of `extendIsoTotalOfIsZero` for that double complex and by the identification of its
-column with `K.X i₀`. On the term `(i₀, j)` it is
-`(-1) ^ (i₀ * j)` times the identification of the extension in degree `i₀ + j` with `(K.X i₀).X j`
-(`ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
-(`ιTotal_totalToExtendOfDToEqZero_f_of_ne`). -/
-noncomputable def totalToExtendOfDToEqZero :
-    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
-  total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ) ≫
-    (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
-      extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀)
-
-lemma totalToExtendOfDToEqZero_def :
+/-- The projection `totalToExtendOfDToEqZero` is the map of total complexes induced by the
+projection `toSingleOfDToEqZero` of `K` onto the one-column double complex on `K.X i₀`, followed
+by the inverse of `extendIsoTotalOfIsZero` for that double complex and by the identification of
+its column with `K.X i₀`. -/
+lemma totalToExtendOfDToEqZero_eq :
     K.totalToExtendOfDToEqZero i₀ h =
       total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ) ≫
         (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
-          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀) :=
-  (rfl)
-
-/-- On the term `(i₀, j)`, the projection `totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times
-the identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
-@[reassoc (attr := simp)]
-lemma ιTotal_totalToExtendOfDToEqZero_f (j n : ℕ) (hn : i₀ + j = n) :
-    K.ιTotal (down ℕ) i₀ j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n =
-      ((-1 : ℤˣ) ^ (i₀ * j)) •
-        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).inv := by
-  subst hn
-  simp only [totalToExtendOfDToEqZero_def, comp_f, ιTotal_map_assoc, toSingleOfDToEqZero_f,
-    ιTotal_extendIsoTotalOfIsZero_inv_f_assoc]
-  rw [extendMap_f _ _ (i := j) (by simp [add_comm])]
-  simp
-
-/-- On a term `(i, j)` with `i ≠ i₀`, the projection `totalToExtendOfDToEqZero` vanishes. -/
-@[reassoc (attr := simp)]
-lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n : ℕ) (hn : i + j = n) :
-    K.ιTotal (down ℕ) i j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n = 0 := by
-  simp [totalToExtendOfDToEqZero_def, (isZero_single_obj_X _ _ _ _ hi).eq_of_tgt
-    ((K.toSingleOfDToEqZero i₀ h).f i) 0]
-
-end Projection
+          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀) := by
+  ext n : 1
+  ext i j hij
+  by_cases hi : i = i₀
+  · subst hi
+    obtain rfl : i + j = n := hij
+    simp only [ιTotal_totalToExtendOfDToEqZero_f, comp_f, ιTotal_map_assoc, toSingleOfDToEqZero_f,
+      ιTotal_extendIsoTotalOfIsZero_inv_f_assoc]
+    rw [extendMap_f _ _ (i := j) (by simp [add_comm])]
+    simp
+  · rw [ιTotal_totalToExtendOfDToEqZero_f_of_ne _ _ _ hi]
+    simp [(isZero_single_obj_X _ _ _ _ hi).eq_of_tgt ((K.toSingleOfDToEqZero i₀ h).f i) 0]
 
 end HomologicalComplex₂
 
