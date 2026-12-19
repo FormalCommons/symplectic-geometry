@@ -3479,6 +3479,28 @@ Palais1960.
 
 ## Other sources
 
+### Banyaga–Hurtubise's stable manifold theorem with C^n slice charts
+
+- **Kind:** `difference`.
+- **Where:** [BanyagaHurtubise2004], Chapter 4, the stable and unstable
+  manifold theorem for the gradient flow of a Morse function on a compact
+  Riemannian manifold, as `design/hamiltonian-floer-cohomology.md` uses it
+  for `Geometry/Manifold/Morse/`.
+- **Difference:** the source shows that the stable and the unstable
+  manifold of a critical point are images of smooth embeddings of open
+  discs. The library's
+  `SymplecticGeometry.exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`
+  and `exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`
+  (`Geometry/Manifold/Morse/Gradient/StableManifold.lean`) give, for any smooth metric, one linear subspace, the same for every finite
+  `n`, and, for each `n` such that `f` is of class `C^(n+1)`, a slice chart
+  of the maximal `C^n` atlas with that slice around every point of the set. Tau Ceti's local stable graph is `C^n` only on a ball
+  whose radius depends on `n`, so no chart of the smooth atlas is built.
+  Neither the library nor its design shows that these sets are discs.
+- **Compared with:** the account of the source in
+  `design/hamiltonian-floer-cohomology.md` and in #17661; the source itself
+  was not read.
+- **Issue:** #17684.
+
 ### Bott's integrality on spheres without its converse
 
 - **Kind:** `difference`.
