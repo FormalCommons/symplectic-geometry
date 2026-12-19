@@ -192,6 +192,21 @@ theorem pullbackPushforwardUnit_comp_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A}
   rw [pullbackPushforwardUnit_def]
   exact h
 
+/-- Morphisms out of the sheaf pullback `f^* F` are determined by their composites with the unit
+`F ⟶ f_* f^* F`: two morphisms `f^* F ⟶ H` whose pushforwards agree after
+`pullbackPushforwardUnit` are equal. -/
+theorem pullback_hom_ext (f : X ⟶ Y) {F : Y.Sheaf A} {H : X.Sheaf A}
+    {α β : (pullback A f).obj F ⟶ H}
+    (h : pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map α.hom =
+      pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map β.hom) : α = β := by
+  have hα := pullbackPushforwardUnit_comp_homEquiv_symm f
+    ((pullbackPushforwardAdjunction A f).homEquiv F H α)
+  have hβ := pullbackPushforwardUnit_comp_homEquiv_symm f
+    ((pullbackPushforwardAdjunction A f).homEquiv F H β)
+  simp only [Equiv.symm_apply_apply] at hα hβ
+  refine ((pullbackPushforwardAdjunction A f).homEquiv F H).injective (ObjectProperty.hom_ext _ ?_)
+  rw [← hα, ← hβ, h]
+
 /-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
 pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
 by the pushforward of the sheafification map of the presheaf pullback, and of Mathlib's
