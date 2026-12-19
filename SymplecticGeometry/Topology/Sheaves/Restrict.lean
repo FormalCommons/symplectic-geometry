@@ -8,7 +8,9 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
+public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 import Mathlib.Geometry.RingedSpace.Stalks
+import Mathlib.Topology.Sheaves.Over
 
 /-!
 # Restricting sheaves to an open subset
@@ -38,6 +40,11 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
   `sheafRestrictPushforwardIso_inv_hom_app`).
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
   that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
+* `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
+  locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
+  only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
+  restriction of a constant sheaf; `locallyConstantSieve_opensGrothendieckTopology_iff` says the
+  same of a single inclusion `V ⟶ U`.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -45,6 +52,12 @@ from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied
 the same pattern. The components of `functorCompMapIso` are those of the counit of Tau Ceti's
 `Topology.IsOpenEmbedding.overEquivalence`, given by Mathlib's
 `TopologicalSpace.Opens.map_functor_eq'`.
+
+The two lemmas on local constancy are the counterparts, for the site of opens, of Tau Ceti's
+`CategoryTheory.Sheaf.locallyConstantSieve_smallEtaleTopology_iff` and
+`CategoryTheory.Sheaf.isLocallyConstantIn_smallEtaleTopology_iff`, and their proofs follow the
+same steps: Mathlib's `TopologicalSpace.Opens.sheafRestrictSheafEquivOver` takes the place of the
+equivalence between sheaves over an étale `V` and étale sheaves on `V`.
 -/
 
 public section
@@ -162,3 +175,39 @@ theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C 
 end Stalks
 
 end TopologicalSpace.Opens
+
+namespace CategoryTheory.Sheaf
+
+variable {X : TopCat.{u}} {A : Type v} [Category.{w} A]
+  [HasWeakSheafify (Opens.grothendieckTopology X) A]
+
+/-- On the site of opens of `X`, an inclusion `V ⟶ U` belongs to `F.locallyConstantSieve P U`
+if and only if the restriction of `F` to `V` is isomorphic to the restriction to `V` of the
+constant sheaf with value some `M` satisfying `P`. -/
+lemma locallyConstantSieve_opensGrothendieckTopology_iff
+    (F : Sheaf (Opens.grothendieckTopology X) A) (P : ObjectProperty A) {U V : Opens X}
+    (g : V ⟶ U) :
+    F.locallyConstantSieve P U g ↔ ∃ M, P M ∧ Nonempty (V.sheafRestrict.obj F ≅
+      V.sheafRestrict.obj ((constantSheaf (Opens.grothendieckTopology X) A).obj M)) := by
+  rw [locallyConstantSieve_apply]
+  refine exists_congr fun M ↦ and_congr_right fun _ ↦ ?_
+  let e := Opens.sheafRestrictSheafEquivOver (A := A) V
+  exact ⟨fun ⟨i⟩ ↦ ⟨V.sheafEquivOver.inverse.preimageIso (e.app F ≪≫ i ≪≫ (e.app _).symm)⟩,
+    fun ⟨i⟩ ↦ ⟨(e.app F).symm ≪≫ V.sheafEquivOver.inverse.mapIso i ≪≫ e.app _⟩⟩
+
+/-- **Local constancy on the site of opens.** A sheaf `F` on a topological space `X` is locally
+constant with values in `P` if and only if every point of `X` has an open neighbourhood `U` on
+which `F` is isomorphic to the restriction of the constant sheaf with value some `M` satisfying
+`P`. -/
+lemma isLocallyConstantIn_opensGrothendieckTopology_iff
+    (F : Sheaf (Opens.grothendieckTopology X) A) (P : ObjectProperty A) :
+    F.IsLocallyConstantIn (Opens.grothendieckTopology X) P ↔
+      ∀ x : X, ∃ U : Opens X, x ∈ U ∧ ∃ M, P M ∧ Nonempty (U.sheafRestrict.obj F ≅
+        U.sheafRestrict.obj ((constantSheaf (Opens.grothendieckTopology X) A).obj M)) := by
+  rw [isLocallyConstantIn_iff_of_isTerminal _ _ Limits.isTerminalTop,
+    Opens.mem_grothendieckTopology]
+  simp only [locallyConstantSieve_opensGrothendieckTopology_iff]
+  exact ⟨fun h x ↦ (h x trivial).elim fun U ⟨_, hU, hx⟩ ↦ ⟨U, hx, hU⟩,
+    fun h x _ ↦ (h x).elim fun U ⟨hx, hU⟩ ↦ ⟨U, homOfLE le_top, hU, hx⟩⟩
+
+end CategoryTheory.Sheaf
