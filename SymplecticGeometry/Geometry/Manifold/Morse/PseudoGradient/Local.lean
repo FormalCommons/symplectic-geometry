@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Local.Basic
-public import TauCeti.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 
 /-!
@@ -24,7 +23,7 @@ vanish.
 
 ## Main declarations
 
-* `TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`:
+* `TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero`:
   the stable set near a critical point, in normalized coordinates.
 
 ## References
@@ -50,16 +49,17 @@ namespace IsAdaptedPseudoGradient
 field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse chart `φ` at a critical point `x` of index `n`. On a small
 ball of the normalized chart `ψ` around `x`, a point lies in the stable set `W^s(x)` exactly when
 its first `n` normalized coordinates vanish. -/
-theorem exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero
+theorem exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero
     (hX : IsAdaptedPseudoGradient f X) {x : M} (φ : MorseChart E f x)
     (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
       fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
     {n : ℕ} (hn : manifoldMorseIndex 𝓘(ℝ, E) f x = n) (hnE : n ≤ finrank ℝ E) :
     ∃ ρ > 0, ∀ y ∈ φ.toChart.source, ‖φ.normalizedChart y‖ < ρ →
-      (y ∈ hX.flow.stableSet x ↔ EuclideanSpace.take hnE (φ.normalizedChart y) = 0) := by
+      (y ∈ hX.flow.stableSet x ↔ φ.normalizedChartTake hnE y = 0) := by
   obtain ⟨δ, hδ, hs⟩ := hX.exists_forall_mem_stableSet_iff φ hφ
   have h2 : 0 < √2 := by positivity
   refine ⟨δ / √2, by positivity, fun y hy hyρ ↦ ?_⟩
+  rw [MorseChart.normalizedChartTake_def]
   rw [MorseChart.normalizedChart_apply] at hyρ ⊢
   rw [φ.take_normalizedCoord_eq_zero_iff hn hnE]
   refine hs y hy ((pi_norm_lt_iff hδ).2 fun i ↦ ?_)
