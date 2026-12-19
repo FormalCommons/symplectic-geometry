@@ -24,7 +24,7 @@ flag-pair data. A family `t ↦ u' t` of maps out of `Σ j, C' j` pulls back to 
   `(t, w) ↦ u t w` is smooth on `ℝ × Σ i, C i`, for the charts of the disjoint union;
 * `SymplecticGeometry.StableMap.IsSmoothFamily.comp`: a smooth family stays smooth after
   precomposition with a smooth map `φ`, and `IsSmoothFamily.comp_iso` for an isomorphism of nodal
-  curves;
+  curves; `contMDiff_comp_iso` gives the same for a single map that is smooth on each component;
 * `SymplecticGeometry.StableMap.variation_comp`: the variation of `u' t ∘ φ` at `z` is the
   variation of `u' t` at `φ z`;
 * `SymplecticGeometry.StableMap.sectionDeriv_comp`: for a family of sections `S t w` along `u'`
@@ -90,6 +90,15 @@ theorem IsSmoothFamily.comp_iso {Flag Flag' : Type*} {d : NodalGluing.FlagPairDa
   refine hu.comp ?_
   simpa only [NodalGluing.Iso.coe_toDiffeomorph, modelWithCornersSelf_restrictScalars] using
     e.toDiffeomorph.contMDiff.restrictScalars ℝ
+
+/-- A map out of the normalization of `d'` that is smooth on each component stays smooth on each
+component after precomposition with an isomorphism `e` of nodal curves. -/
+theorem contMDiff_comp_iso {Flag Flag' : Type*} {d : NodalGluing.FlagPairData ι Flag C}
+    {d' : NodalGluing.FlagPairData ι' Flag' C'} (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d')
+    {v : (Σ j, C' j) → M} (hv : ∀ j, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C' j ↦ v ⟨j, y⟩) (i : ι) :
+    ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ (v ∘ e) ⟨i, y⟩ :=
+  (isSmoothFamily_iff.1 ((isSmoothFamily_const hv).comp_iso e) i).comp
+    ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_id)
 
 omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   [∀ j, TopologicalSpace (C' j)] [∀ j, ChartedSpace ℂ (C' j)] in
