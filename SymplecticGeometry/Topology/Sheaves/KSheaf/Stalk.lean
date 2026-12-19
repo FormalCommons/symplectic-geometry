@@ -103,8 +103,7 @@ theorem stalkIsoToKPresheafObj_hom_naturality {P Q : Presheaf C X} (φ : P ⟶ Q
     (stalkFunctor C x).map φ ≫ (Q.stalkIsoToKPresheafObj x).hom =
       (P.stalkIsoToKPresheafObj x).hom ≫ toKPresheafFunctorMapApp φ {x} := by
   refine P.stalk_hom_ext fun U hx ↦ ?_
-  rw [stalkFunctor_map_germ_assoc, germ_stalkIsoToKPresheafObj_hom,
-    germ_stalkIsoToKPresheafObj_hom_assoc, kGerm_toKPresheafFunctorMapApp]
+  simp
 
 end TopCat.Presheaf
 
@@ -139,14 +138,21 @@ theorem germ_stalkIso_hom (F : KSheaf C X) (x : X) (U : Opens X) (hx : x ∈ U) 
   rw [stalkIso_hom, Presheaf.germ_stalkIsoToKPresheafObj_hom_assoc,
     KPresheaf.kGerm_toPresheafCounit_app]
 
+/-- `(stalkIso F x).inv` sends the component on `{x}` of a section over `U` to its germ at `x`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem kRestrict_stalkIso_inv (F : KSheaf C X) (x : X) (U : Opens X)
+    (h : (({x} : Compacts X) : Set X) ⊆ U) :
+    F.obj.kRestrict U {x} h ≫ (stalkIso F x).inv =
+      F.obj.toPresheaf.germ U x (Set.singleton_subset_iff.1 h) := by
+  rw [Iso.comp_inv_eq, germ_stalkIso_hom]
+
 /-- The isomorphisms `stalkIso` are natural in the K-sheaf. -/
 @[reassoc]
 theorem stalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
     (Presheaf.stalkFunctor C x).map (KPresheaf.toPresheafFunctorMap φ.hom) ≫
         (stalkIso G x).hom =
       (stalkIso F x).hom ≫ φ.hom.app (op {x}) := by
-  rw [stalkIso_hom, stalkIso_hom, Presheaf.stalkIsoToKPresheafObj_hom_naturality_assoc,
-    Category.assoc, ← Presheaf.toKPresheafFunctorMap_app, ← NatTrans.comp_app,
-    KPresheaf.toPresheafCounit_naturality, NatTrans.comp_app]
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  simp [Presheaf.stalkFunctor_map_germ_assoc]
 
 end TopCat.KSheaf
