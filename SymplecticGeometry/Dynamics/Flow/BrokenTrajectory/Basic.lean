@@ -53,8 +53,8 @@ In the namespace `Flow`:
 
 * `trajectoryRecords φ f p r c`, `brokenTrajectoryRecords φ f p r c`: the trajectories and the
   broken trajectories from `p` to `r`, recorded on the levels `c`.
-* `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `chain_snoc`: chains joined by
-  trajectories.
+* `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
+  `chain_snoc`: chains joined by trajectories.
 * `value_lt_of_mem_brokenTrajectoryRecords`, `value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords`,
   `level_mem_Ioo_of_mem_brokenTrajectoryRecords`: the values along a broken trajectory.
 * `trajectoryRecords_subset_brokenTrajectoryRecords`, `mem_trajectoryRecords_of_chain_one`,
@@ -165,6 +165,20 @@ theorem strictAnti_apply_of_chain [T1Space M] (hf : Continuous f)
   Fin.strictAnti_iff_succ_lt.2 fun j ↦
     lt_of_mem_unstableSet_inter_stableSet_of_antitone (hxne j) hf.continuousAt hf.continuousAt
       hanti hrest (hz j)
+
+/-- **The second point of a chain of at least two steps lies strictly between its ends.** For a
+continuous function on a `T₁` space, antitone along the orbits and constant only along the orbits
+of rest points, if consecutive points `x j ≠ x (j + 1)` of a chain `x 0, …, x (k + 2)` are joined
+by trajectories, then `f (x 1) ∈ Ioo (f (x (k + 2))) (f (x 0))`. -/
+theorem value_apply_one_mem_Ioo_of_chain [T1Space M] (hf : Continuous f)
+    (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y) {k : ℕ}
+    {x : Fin (k + 2 + 1) → M} {z : Fin (k + 2) → M}
+    (hxne : ∀ j : Fin (k + 2), x j.castSucc ≠ x j.succ)
+    (hz : ∀ j : Fin (k + 2), z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) :
+    f (x 1) ∈ Ioo (f (x (Fin.last (k + 2)))) (f (x 0)) :=
+  have hdec := strictAnti_apply_of_chain hf hanti hrest hxne hz
+  ⟨hdec (Fin.lt_last_iff_ne_last.2 (by simp [Fin.ext_iff])), hdec Fin.zero_lt_one⟩
 
 /-- **Prolonging a broken trajectory by one trajectory.** A chain `x` joined by trajectories
 through the components `z j`, followed by a trajectory through `y` from its last point `x k` to a
@@ -277,16 +291,12 @@ theorem brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem [T1Space M
     φ.brokenTrajectoryRecords f p r c = φ.trajectoryRecords f p r c := by
   refine Subset.antisymm ?_ (trajectoryRecords_subset_brokenTrajectoryRecords hp hr hpr c)
   rintro w ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw⟩
-  have hdec := strictAnti_apply_of_chain hf hanti hrest hxne hz
   obtain _ | _ | k := k
   · exact absurd (hx0.symm.trans hxk) hpr
   · exact mem_trajectoryRecords_of_chain_one hx0 hxk hz hw
   · -- The rest point `x 1` would take a value strictly between `f r` and `f p`.
-    refine absurd ⟨?_, ?_⟩ (hval (x 1) (hxc 1))
-    · rw [← hxk]
-      exact hdec (Fin.lt_last_iff_ne_last.2 (by simp [Fin.ext_iff]))
-    · rw [← hx0]
-      exact hdec Fin.zero_lt_one
+    subst hx0 hxk
+    exact absurd (value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz) (hval (x 1) (hxc 1))
 
 end Flow
 
