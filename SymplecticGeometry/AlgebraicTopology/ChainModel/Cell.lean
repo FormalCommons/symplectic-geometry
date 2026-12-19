@@ -1045,6 +1045,13 @@ theorem prod_stratum_eq_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
       X.stratum p.1 = (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 = (s : X.Idx × Y.Idx).2 :=
   Prod.ext_iff
 
+/-- `prod_stratum_eq_iff` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
+`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
+@[simp]
+theorem prod_stratum_eq_mk_iff {p : X.prod Y} {s : X.Idx} {t : Y.Idx} :
+    (X.prod Y).stratum p = ((s, t) : (X.prod Y).Idx) ↔ X.stratum p.1 = s ∧ Y.stratum p.2 = t :=
+  Prod.ext_iff
+
 /-- The greatest stratum of the product of cells is the pair of the greatest strata. -/
 theorem prod_top : (⊤ : (X.prod Y).Idx) = ((⊤, ⊤) : X.Idx × Y.Idx) :=
   (rfl)
