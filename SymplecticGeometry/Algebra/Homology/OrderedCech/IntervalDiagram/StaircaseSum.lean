@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+import SymplecticGeometry.Data.Fin.Finset
 
 /-!
 # The signed sum of staircase flags and its faces
@@ -43,6 +44,15 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
+* `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_of_forall_notMem`: the faces in this
+  expansion that remove a vertex of the staircase flag with no step in the first factor next to
+  it make up `(-1) ^ p` times the alternating sum, over the vertices `tⱼ` of `τ`, of the signed
+  staircase sums of `σ` and `τ.erase tⱼ`. A step in the second factor is inserted into a
+  shuffle of `σ` and `τ.erase tⱼ` at the start for `j = 0`, and otherwise where that shuffle
+  takes its step from `t_(j - 1)` (`TauCeti.IntervalDiagram.staircaseStep`); the face of the new
+  staircase flag at the vertex after the inserted step is the old flag.
+  `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_of_forall_notMem_of_card_eq_one`: when `τ`
+  has one vertex and `p ≥ 1`, there are no such faces.
 
 ## References
 
@@ -154,6 +164,156 @@ theorem flagFaceSum_staircaseSum {σ : Finset (LinearExtension S)}
     ← staircaseFlag_def]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [← orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ c.property, card_filter_lt_orderEmbOfFin]
+
+
+/-! ### Faces inside runs of steps in the second factor -/
+
+section SndRun
+
+variable {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)} {p q : ℕ}
+
+/-- The faces at the first vertex of the staircase flags whose first step is in the second factor
+make up `(-1) ^ p` times the signed staircase sum of `σ` and of `τ` without its first vertex. -/
+private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) :
+    ∑ c ∈ univ.filter fun c : {c : Finset (Fin (p + (q + 1))) // #c = p} ↦ 0 ∉ c.val,
+      ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+        Finsupp.single ((staircaseFlag hσ hτ c.property).erase
+          (staircaseVertex hσ hτ c.property 0)) 1 =
+      (-1 : ℤ) ^ p • staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ 0)) := by
+  have hτ' : #(τ.erase (τ.orderEmbOfFin hτ 0)) = q + 1 := by
+    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  rw [staircaseSum_eq hσ hτ', smul_sum]
+  symm
+  refine sum_bij'
+    (fun c _ ↦ ⟨c.val.map (0 : Fin (p + q + 1)).succAboveEmb, by rw [card_map, c.property]⟩)
+    (fun c hc ↦ ⟨c.val.preimage (0 : Fin (p + q + 1)).succAbove
+      Fin.succAbove_right_injective.injOn,
+      by rw [card_preimage_succAbove _ (mem_filter.1 hc).2, c.property]⟩)
+    (fun c _ ↦ mem_filter.2 ⟨mem_univ _, by simp⟩)
+    (fun _ _ ↦ mem_univ _)
+    (fun c _ ↦ Subtype.ext (preimage_succAbove_map_succAboveEmb _ _))
+    (fun c hc ↦ Subtype.ext (map_preimage_succAbove _ (mem_filter.1 hc).2))
+    (fun c _ ↦ ?_)
+  rw [staircaseFlag_map_succAboveEmb_zero_erase_zero hσ hτ c.property _ hτ',
+    sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, c.property]
+  simp [mul_smul]
+
+/-- The faces of the staircase flags that remove a vertex after a step in the second factor, which
+is not followed by a step in the first factor, make up `(-1) ^ p` times the alternating sum of the
+signed staircase sums of `σ` and of `τ` without one of its vertices other than the first. -/
+private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) :
+    ∑ x ∈ univ.filter fun x : {c : Finset (Fin (p + (q + 1))) // #c = p} × Fin (p + q + 1) ↦
+        ∀ l : Fin (p + (q + 1)), l.val = x.2.val ∨ l.val = x.2.val + 1 → l ∉ x.1.val,
+      ((Equiv.Perm.sign x.1.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ (x.2.val + 1) •
+        Finsupp.single ((staircaseFlag hσ hτ x.1.property).erase
+          (staircaseVertex hσ hτ x.1.property x.2.succ)) 1) =
+      ∑ j : Fin (q + 1), (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
+        staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j.succ))) := by
+  have hτ' (j : Fin (q + 1 + 1)) : #(τ.erase (τ.orderEmbOfFin hτ j)) = q + 1 := by
+    rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, Nat.add_sub_cancel]
+  have e : ∀ j : Fin (q + 1), (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
+      staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j.succ))) =
+      ∑ c : {c : Finset (Fin (p + q)) // #c = p}, (-1 : ℤ) ^ p • ((-1 : ℤ) ^ (j.val + 1) •
+        (((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+          Finsupp.single (staircaseFlag hσ (hτ' j.succ) c.property) 1)) := fun j ↦ by
+    rw [staircaseSum_eq hσ (hτ' j.succ), smul_sum, smul_sum]
+  rw [sum_congr rfl fun j _ ↦ e j, ← Fintype.sum_prod_type']
+  symm
+  refine sum_bij'
+    (fun x _ ↦ (⟨x.2.val.map (staircaseStep (card_compl_of_card_eq x.2.property) x.1).succAboveEmb,
+        by rw [card_map, x.2.property]⟩, staircaseStep (card_compl_of_card_eq x.2.property) x.1))
+    (fun x hx ↦
+      (⟨staircaseSnd (x.1.val.preimage x.2.succAbove Fin.succAbove_right_injective.injOn) x.2,
+        staircaseSnd_lt (by rw [card_preimage_succAbove _
+          ((mem_filter.1 hx).2 x.2 (Or.inl rfl)), x.1.property]) x.2⟩,
+       ⟨x.1.val.preimage x.2.succAbove Fin.succAbove_right_injective.injOn,
+        by rw [card_preimage_succAbove _ ((mem_filter.1 hx).2 x.2 (Or.inl rfl)), x.1.property]⟩))
+    (fun x _ ↦ mem_filter.2 ⟨mem_univ _, fun l hl ↦
+      notMem_map_succAboveEmb_staircaseStep_compl _ x.1 hl⟩)
+    (fun _ _ ↦ mem_univ _)
+    (fun x _ ↦ ?_) (fun x hx ↦ ?_) (fun x _ ↦ ?_)
+  · refine Prod.ext (Fin.ext ?_) (Subtype.ext (preimage_succAbove_map_succAboveEmb _ _))
+    dsimp only
+    rw [preimage_succAbove_map_succAboveEmb, staircaseSnd_staircaseStep_compl]
+  · have hk : x.2 ∉ x.1.val := (mem_filter.1 hx).2 x.2 (Or.inl rfl)
+    have h := staircaseStep_compl_staircaseSnd
+      (card_compl_of_card_eq (c := x.1.val.preimage x.2.succAbove
+        Fin.succAbove_right_injective.injOn)
+        (by rw [card_preimage_succAbove _ hk, x.1.property])) (k := x.2) fun l hl ↦ by
+      rw [mem_preimage]
+      refine (mem_filter.1 hx).2 _ (Or.inr ?_)
+      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.2 (by simp [hl])), Fin.val_succ, hl]
+    refine Prod.ext (Subtype.ext ?_) h
+    dsimp only
+    rw [h, map_preimage_succAbove _ hk]
+  · dsimp only
+    rw [staircaseFlag_map_succAboveEmb_staircaseStep_compl_erase_succ hσ hτ x.2.property x.1 _
+      (hτ' _), sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, x.2.property]
+    have hK := staircaseFst_add_staircaseSnd x.2.val
+      (staircaseStep (card_compl_of_card_eq x.2.property) x.1)
+    rw [staircaseSnd_staircaseStep_compl] at hK
+    have hi := (staircaseFst_le_card x.2.val
+      (staircaseStep (card_compl_of_card_eq x.2.property) x.1)).trans_eq x.2.property
+    simp only [smul_smul, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
+    congr 1
+    generalize staircaseFst x.2.val (staircaseStep (card_compl_of_card_eq x.2.property) x.1) = i
+      at hK hi
+    rw [← hK]
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hi
+    rw [Nat.add_sub_cancel_left]
+    ring
+
+/-- **The faces inside runs of steps in the second factor.** Among the faces of the signed
+staircase sum of `σ` and `τ`, with `p + 1` and `q + 2` vertices, in the expansion
+`flagFaceSum_staircaseSum`, take those that remove the `k`-th vertex of the staircase flag along
+`c` where neither of the steps `k - 1` and `k` of `c` (those that exist) is in the first factor.
+They sum to `(-1) ^ p` times the alternating sum, over the vertices `tⱼ` of `τ`, of the signed
+staircase sums of `σ` and of `τ` without `tⱼ`. -/
+theorem sum_erase_staircaseVertex_of_forall_notMem (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) :
+    ∑ c : {c : Finset (Fin (p + (q + 1))) // #c = p},
+      ∑ k ∈ univ.filter fun k : Fin (p + (q + 1) + 1) ↦
+          ∀ l : Fin (p + (q + 1)), l.val + 1 = k.val ∨ l.val = k.val → l ∉ c.val,
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ (k : ℕ) •
+          Finsupp.single ((staircaseFlag hσ hτ c.property).erase
+            (staircaseVertex hσ hτ c.property k)) 1) =
+      (-1 : ℤ) ^ p • ∑ j : Fin (q + 1 + 1), (-1 : ℤ) ^ (j : ℕ) •
+        staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j)) := by
+  rw [Fin.sum_univ_succ, smul_add, smul_sum, Fin.val_zero, pow_zero, one_smul]
+  simp only [Fin.val_succ]
+  rw [← sum_erase_staircaseVertex_zero hσ hτ, ← sum_erase_staircaseVertex_succ hσ hτ]
+  simp_rw [sum_filter]
+  simp only [Fin.sum_univ_succ]
+  rw [sum_add_distrib]
+  congr 1
+  · refine sum_congr rfl fun c _ ↦ if_congr ?_ (by simp) rfl
+    refine ⟨fun h ↦ h 0 (Or.inr rfl), fun h l hl ↦ ?_⟩
+    obtain rfl : l = 0 := Fin.ext (by simp only [Fin.val_zero] at hl ⊢; omega)
+    exact h
+  · rw [Fintype.sum_prod_type]
+    refine sum_congr rfl fun c _ ↦ sum_congr rfl fun K _ ↦ if_congr ?_ (by simp) rfl
+    simp only [Fin.val_succ]
+    exact forall_congr' fun l ↦ imp_congr_left ⟨fun h ↦ by omega, fun h ↦ by omega⟩
+
+/-- When `τ` has a single vertex and `σ` has `p + 1 ≥ 2` vertices, every step of a staircase is
+in the first factor, so every vertex of a staircase flag lies next to such a step: the sum of
+`sum_erase_staircaseVertex_of_forall_notMem` has no terms. -/
+theorem sum_erase_staircaseVertex_of_forall_notMem_of_card_eq_one (hσ : #σ = p + 1)
+    (hτ : #τ = 1) (hp : 1 ≤ p) :
+    ∑ c : {c : Finset (Fin p) // #c = p},
+      ∑ k ∈ univ.filter fun k : Fin (p + 1) ↦
+          ∀ l : Fin p, l.val + 1 = k.val ∨ l.val = k.val → l ∉ c.val,
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ (k : ℕ) •
+          Finsupp.single ((staircaseFlag hσ hτ c.property).erase
+            (staircaseVertex hσ hτ c.property k)) (1 : ℤ)) = 0 := by
+  refine sum_eq_zero fun c _ ↦ ?_
+  rw [filter_false_of_mem, sum_empty]
+  intro k _ hk
+  have hc : c.val = univ := eq_univ_of_card _ (by rw [c.property, Fintype.card_fin])
+  rcases Nat.lt_or_ge k.val p with h | h
+  · exact hk ⟨k, h⟩ (Or.inr rfl) (hc ▸ mem_univ _)
+  · exact hk ⟨k - 1, by omega⟩ (Or.inl (by simp only; have := k.isLt; omega)) (hc ▸ mem_univ _)
+
+end SndRun
 
 end IntervalDiagram
 

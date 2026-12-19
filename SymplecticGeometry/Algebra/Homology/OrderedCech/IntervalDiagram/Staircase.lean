@@ -83,6 +83,10 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
   companions for `τ`), and the removed vertex is not a corner of the new path
   (`TauCeti.IntervalDiagram.mem_insert_map_succAboveEmb_staircaseStep`,
   `TauCeti.IntervalDiagram.notMem_map_succAboveEmb_staircaseStep_compl`).
+* `TauCeti.IntervalDiagram.staircaseStep_staircaseFst`,
+  `TauCeti.IntervalDiagram.staircaseStep_compl_staircaseSnd`: conversely, a position in `c` (or
+  in `cᶜ`), or the end of the path, is the step of `c` (or of `cᶜ`) numbered by the count of the
+  positions of `c` (or of `cᶜ`) before it.
 
 ## References
 
@@ -263,6 +267,38 @@ lemma staircaseSnd_staircaseStep_compl (hc : #cᶜ = m) (j : Fin (m + 1)) :
     staircaseSnd c (staircaseStep hc j) = j := by
   rw [staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 (Fin.isLt _)), collapse_def, ← staircaseFst_def]
   exact staircaseFst_staircaseStep hc j
+
+/-- A position `k` of `Fin (n + 1)` that is in `c`, or is the end `n`, is the step of `c` numbered
+by the count `staircaseFst c k` of the positions of `c` before it. -/
+lemma staircaseStep_staircaseFst (hc : #c = m) {k : Fin (n + 1)}
+    (hk : ∀ l : Fin n, l.val = k.val → l ∈ c) :
+    staircaseStep hc ⟨staircaseFst c k,
+      Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)⟩ = k := by
+  rcases Nat.lt_or_ge k.val n with h | h
+  · have hl := hk ⟨k, h⟩ rfl
+    have hlt : staircaseFst c k < m := by
+      rw [← hc, staircaseFst_def]
+      exact card_lt_card (filter_ssubset.2 ⟨⟨k, h⟩, hl, lt_irrefl _⟩)
+    rw [staircaseStep_def, dite_eq_left hlt]
+    refine Fin.ext ?_
+    rw [Fin.val_castSucc, (orderEmbOfFin_eq_iff c hc _ ⟨k, h⟩).2 ⟨hl, ?_⟩]
+    simp only [staircaseFst_def, Fin.lt_def]
+  · obtain rfl : k = Fin.last n := Fin.ext (by have := k.isLt; simp only [Fin.val_last]; omega)
+    have e : (⟨staircaseFst c (Fin.last n),
+        Nat.lt_succ_of_le ((staircaseFst_le_card c _).trans_eq hc)⟩ : Fin (m + 1)) =
+        Fin.last m :=
+      Fin.ext (by simp [staircaseFst_of_le c le_rfl, hc])
+    rw [e, staircaseStep_last]
+
+/-- A position `k` of `Fin (n + 1)` that is not in `c`, or is the end `n`, is the step of `cᶜ`
+numbered by the count `staircaseSnd c k` of the positions of `cᶜ` before it. -/
+lemma staircaseStep_compl_staircaseSnd (hc : #cᶜ = m) {k : Fin (n + 1)}
+    (hk : ∀ l : Fin n, l.val = k.val → l ∉ c) :
+    staircaseStep hc ⟨staircaseSnd c k, Nat.lt_succ_of_le
+      ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq hc)⟩ = k := by
+  have e : staircaseSnd c k = staircaseFst cᶜ k := by
+    rw [staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 k.isLt), collapse_def, staircaseFst_def]
+  convert staircaseStep_staircaseFst hc fun l hl ↦ mem_compl.2 (hk l hl) using 3
 
 /-- The position `staircaseStep hc j`, if it is a position of `Fin n`, is in `c`. -/
 lemma mem_of_val_eq_staircaseStep (hc : #c = m) (j : Fin (m + 1)) {l : Fin n}
