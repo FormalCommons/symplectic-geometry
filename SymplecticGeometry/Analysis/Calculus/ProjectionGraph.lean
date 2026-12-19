@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # Regularity of graphs over the range of a projection
@@ -64,11 +65,9 @@ theorem of_comp_graph_mem_range [FiniteDimensional 𝕜 E] {P : E →L[𝕜] E}
     (hmaps : ∀ᶠ w in 𝓝 v₀, w ∈ P.range → φ (w + G w) ∈ P.range) :
     ContDiffAt 𝕜 n G v₀ := by
   have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
-  have hPP (x : E) : P (P x) = P x := by
-    simpa using congrArg (· x) hP.eq
-  have hrange (y : E) (hy : y ∈ P.range) : P y = y := by
-    obtain ⟨z, rfl⟩ := hy
-    exact hPP z
+  have hrange (y : E) (hy : y ∈ P.range) : P y = y :=
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨y, hy⟩
+  have hPP (x : E) : P (P x) = P x := hrange _ ⟨x, rfl⟩
   have hPv₀ : P v₀ = v₀ := hrange v₀ hv₀
   set x₀ := v₀ + G v₀
   have hstrict := hφ.hasStrictFDerivAt hφ' hn
