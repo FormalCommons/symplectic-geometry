@@ -438,10 +438,9 @@ lemma cechSingularTotalRefinement_comp {τ : Type v} (W : τ → Opens Y) (s : �
 lemma cechSingularAugmentation_comp_cechSingularTotalRefinement :
     cechSingularAugmentation L U ≫ cechSingularTotalRefinement L U V r h =
       cechSingularAugmentation L V := by
-  ext n : 1
-  rw [HomologicalComplex.comp_f, cechSingularAugmentation_f, cechSingularAugmentation_f,
-    Category.assoc, ιTotal_cechSingularTotalRefinement, ← Category.assoc,
-    ← HomologicalComplex.comp_f, cechSingularCoaugmentation_comp_cechSingularBicomplexRefinement]
+  simp only [cechSingularAugmentation_eq, cechSingularTotalRefinement_def,
+    HomologicalComplex₂.totalCoaugmentation_total_map,
+    cechSingularCoaugmentation_comp_cechSingularBicomplexRefinement]
 
 end Refinement
 
