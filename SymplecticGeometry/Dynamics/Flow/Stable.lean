@@ -30,6 +30,9 @@ Each point of the stable set of `p` is the image, under the flow at minus some n
 `n`, of a point of the stable set in a given neighbourhood of `p`
 (`Flow.stableSet_subset_iUnion_image_inter`), since its orbit at the times `n` tends to `p`.
 
+A time change `t ↦ φ (c * t)` by a factor `c > 0` has the same stable and unstable sets as `φ`
+(`Flow.stableSet_timeChange`, `Flow.unstableSet_timeChange`).
+
 ## References
 
 * M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
@@ -70,6 +73,26 @@ theorem stableSet_subset_iUnion_image_inter {φ : Flow ℝ α} {p : α} {O : Set
   obtain ⟨n, hn⟩ :=
     ((mem_stableSet.1 hx).comp tendsto_natCast_atTop_atTop).eventually hO |>.exists
   exact mem_iUnion.2 ⟨n, φ n x, ⟨(apply_mem_stableSet_iff φ n).2 hx, hn⟩, φ.map_neg_apply_map _ x⟩
+
+/-- **A positive time change has the same stable sets.** For `c > 0`, the stable set of `p` for
+the flow `t ↦ φ (c * t)` is that of `p` for `φ`. -/
+theorem stableSet_timeChange (φ : Flow ℝ α) {c : ℝ} (hc : 0 < c) (p : α) :
+    stableSet (φ.timeChange c) p = stableSet φ p := by
+  ext y
+  simp only [mem_stableSet, timeChange_apply]
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp (tendsto_id.const_mul_atTop hc)⟩
+  have h' := h.comp (tendsto_id.const_mul_atTop (inv_pos.2 hc))
+  simpa only [Function.comp_def, id, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul] using h'
+
+/-- **A positive time change has the same unstable sets.** For `c > 0`, the unstable set of `p`
+for the flow `t ↦ φ (c * t)` is that of `p` for `φ`. -/
+theorem unstableSet_timeChange (φ : Flow ℝ α) {c : ℝ} (hc : 0 < c) (p : α) :
+    unstableSet (φ.timeChange c) p = unstableSet φ p := by
+  ext y
+  simp only [mem_unstableSet, timeChange_apply]
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp (tendsto_id.const_mul_atBot hc)⟩
+  have h' := h.comp (tendsto_id.const_mul_atBot (inv_pos.2 hc))
+  simpa only [Function.comp_def, id, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul] using h'
 
 end Flow
 
