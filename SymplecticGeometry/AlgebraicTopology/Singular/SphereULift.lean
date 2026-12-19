@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.ULift
+import SymplecticGeometry.AlgebraicTopology.Sphere.Equator
 
 /-!
 # The generators of the homology of spheres across universes
@@ -35,12 +36,11 @@ comparison commutes with both steps, the map of spheres taking the poles of `E` 
 and the equators to each other
 (`TauCeti.map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom`); on the equators
 this uses that the projection onto the equator commutes with a linear isometry
-(`TauCeti.equatorHomotopyEquiv_comp_restrict_unitSphereMap`). The structure of the induction
+(`TauCeti.equatorHomotopyEquiv_comp_restrict_unitSphereMap`, from
+`SymplecticGeometry.AlgebraicTopology.Sphere.Equator`). The structure of the induction
 follows Tau Ceti's `TauCeti.reducedSingularHomologySphereIso_hom_naturality` and
 `TauCeti.reducedSingularHomologySphereSuccIso_hom_naturality`, which compare the generators along
-a linear isometry within one universe; the proof of
-`TauCeti.equatorHomotopyEquiv_comp_restrict_unitSphereMap` is the equator computation inside the
-latter.
+a linear isometry within one universe.
 
 ## References
 
@@ -132,35 +132,6 @@ lemma mono_mayerVietorisδ_comp_homologyMap_equatorHomotopyEquiv (p : sphere (0 
 
 end Suspension
 
-section Equator
-
-variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
-  [InnerProductSpace ℝ F]
-
-/-- The projection onto the equator commutes with a linear isometry `f` taking the pole `p` to the
-pole `q`: on the complement of `± p`, the restriction of `f` followed by the projection onto the
-equator of `q` is the projection onto the equator of `p` followed by the restriction
-`f.orthogonalComplementSingletonMap` of `f` to the orthogonal complements of the poles. -/
-lemma equatorHomotopyEquiv_comp_restrict_unitSphereMap (f : E →ₗᵢ[ℝ] F) {p : sphere (0 : E) 1}
-    {q : sphere (0 : F) 1} (hpq : f p = q)
-    (h : Set.MapsTo f.unitSphereMap ({p}ᶜ ∩ {-p}ᶜ) ({q}ᶜ ∩ {-q}ᶜ)) :
-    (equatorHomotopyEquiv q).toFun.comp ⟨h.restrict, f.continuous_unitSphereMap.restrict h⟩ =
-      (⟨(f.orthogonalComplementSingletonMap hpq).unitSphereMap,
-          (f.orthogonalComplementSingletonMap hpq).continuous_unitSphereMap⟩ :
-          C(sphere (0 : (ℝ ∙ (p : E))ᗮ) 1, sphere (0 : (ℝ ∙ (q : F))ᗮ) 1)).comp
-        (equatorHomotopyEquiv p).toFun := by
-  ext x
-  -- The orthogonal projection away from a unit vector, and normalization, commute with `f`.
-  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, coe_equatorHomotopyEquiv_apply,
-    NormedSpace.normalize, ← hpq, Set.MapsTo.val_restrict_apply,
-    LinearIsometry.coe_unitSphereMap_apply, Submodule.starProjection_orthogonal_val,
-    Submodule.starProjection_singleton, LinearIsometry.inner_map_map, LinearIsometry.norm_map,
-    norm_eq_of_mem_sphere, one_pow, RCLike.ofReal_real_eq_id, id_eq, div_one,
-    LinearIsometry.coe_orthogonalComplementSingletonMap_apply, map_smul, map_sub]
-  rw [← f.map_smul, ← f.map_sub, f.norm_map]
-
-end Equator
-
 section ULift
 
 variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {F : Type (max v u)}
@@ -216,13 +187,8 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
         SSet.homologyMap (TopCat.toSSet.map (TopCat.ofHom (equatorHomotopyEquiv q).toFun)) _ n := by
   set M' := (ModuleCat.uliftFunctor.{u} k).obj M
   set e := (TopCat.of (sphere (0 : E) 1)).uliftFunctorObjHomeo.{u}
-  have hp : Set.MapsTo f.unitSphereMap ({p}ᶜ : Set (sphere (0 : E) 1)) {q}ᶜ :=
-    fun x hx h ↦ hx (Subtype.ext (f.injective (by
-      rw [← f.coe_unitSphereMap_apply, Set.mem_singleton_iff.1 h, hpq])))
-  have hn : Set.MapsTo f.unitSphereMap ({-p}ᶜ : Set (sphere (0 : E) 1)) {-q}ᶜ :=
-    fun x hx h ↦ hx (Subtype.ext (f.injective (by
-      rw [← f.coe_unitSphereMap_apply, Set.mem_singleton_iff.1 h, coe_neg_sphere, coe_neg_sphere,
-        map_neg, hpq])))
+  have hp := f.mapsTo_unitSphereMap_compl_singleton hpq
+  have hn := f.mapsTo_unitSphereMap_compl_singleton (p := -p) (q := -q) (by simp [hpq])
   have hU : Set.MapsTo f.uliftUnitSphereHom.{v, u} (e.symm ⁻¹' {p}ᶜ) {q}ᶜ := fun x hx ↦ by
     rw [f.uliftUnitSphereHom_apply]
     exact hp hx
@@ -246,7 +212,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     simp only [CategoryTheory.comp_apply, LinearIsometry.uliftUnitSphereHom_apply]
     rw [TopCat.uliftFunctorObjHomeo_symm_naturality_apply, TopCat.uliftFunctorObjSubtypeHom_apply]
     have := DFunLike.congr_fun
-      (equatorHomotopyEquiv_comp_restrict_unitSphereMap f hpq (hp.inter_inter hn)) x
+      (equatorHomotopyEquiv_comp_restrict_unitSphereMap f hpq) x
     simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk] at this
     simp only [Homeomorph.symm_apply_apply, TopCat.hom_ofHom, ContinuousMap.coe_mk]
     -- Both sides are now the radial projection of `f x` onto the equator of `q`; it remains to
