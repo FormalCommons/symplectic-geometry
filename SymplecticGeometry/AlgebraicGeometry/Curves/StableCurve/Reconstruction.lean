@@ -461,19 +461,8 @@ theorem median_eq_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
       (C.marking.point (q 2)).1)
     (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
       (C.marking.point (q 2)).1) :
-    C.median q = m := by
-  refine (eq_median_iff.2 fun k l hkl ↦ ?_).symm
-  by_contra hne
-  have hq := q.injective.ne hne
-  fin_cases k <;> fin_cases l
-  all_goals first
-    | exact hne rfl
-    | exact pointToward_ne_of_isBetween hq h01 hkl
-    | exact pointToward_ne_of_isBetween hq h12 hkl
-    | exact pointToward_ne_of_isBetween hq h02 hkl
-    | exact pointToward_ne_of_isBetween hq h01.symm hkl
-    | exact pointToward_ne_of_isBetween hq h12.symm hkl
-    | exact pointToward_ne_of_isBetween hq h02.symm hkl
+    C.median q = m :=
+  (eq_median_iff.2 (injective_pointToward_of_isBetween h01 h12 h02)).symm
 
 /-- **The component seen by three labels lies between their marks.** It lies between the
 components of the marks of any two of the labels of `q`. -/
@@ -564,6 +553,7 @@ theorem componentEquiv_median (q : Fin 3 ↪ L) :
   median_choose_median h hC q
 
 /-- The inverse of the bijection of components is the bijection the other way. -/
+@[simp]
 theorem componentEquiv_symm : (componentEquiv hC hC' h).symm = componentEquiv hC' hC h.symm :=
   Equiv.ext fun v' ↦ by
     obtain ⟨q, rfl⟩ := exists_median_eq hC' v'
@@ -572,6 +562,7 @@ theorem componentEquiv_symm : (componentEquiv hC hC' h).symm = componentEquiv hC
 /-- **The bijection of components matches the triples that see a component.** The marks of three
 labels project onto the image of `v` in `C'` to pairwise distinct points exactly when they project
 onto `v` in `C` to pairwise distinct points. -/
+@[simp]
 theorem injective_pointToward_componentEquiv_iff {v : C.V} {q : Fin 3 ↪ L} :
     (Injective fun k ↦ C'.pointToward (componentEquiv hC hC' h v) (q k)) ↔
       Injective fun k ↦ C.pointToward v (q k) := by
@@ -581,6 +572,7 @@ theorem injective_pointToward_componentEquiv_iff {v : C.V} {q : Fin 3 ↪ L} :
 /-- **The bijection of components matches coincidences of projections.** The marks of `i` and `j`
 project onto the image of `v` in `C'` to the same point exactly when they project onto `v` in `C`
 to the same point. -/
+@[simp]
 theorem pointToward_componentEquiv_eq_iff {v : C.V} {i j : L} :
     C'.pointToward (componentEquiv hC hC' h v) i = C'.pointToward (componentEquiv hC hC' h v) j ↔
       C.pointToward v i = C.pointToward v j := by
