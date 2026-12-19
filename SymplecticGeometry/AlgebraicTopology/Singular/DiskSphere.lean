@@ -9,6 +9,10 @@ public import TauCeti.AlgebraicTopology.Singular.DiskSphere
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.CoordinateClass
 public import TauCeti.Algebra.Category.ModuleCat.ULift
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
+-- Not used by the statements: imported publicly so that files importing this one get the
+-- `simp` lemmas `ULift.eq_up_iff` and `ULift.eq_ofNat_iff`, which close the arithmetic in
+-- `ULift ℤ` that the evaluations below leave.
+public import SymplecticGeometry.Algebra.Ring.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.DiskMapCoefficients
 
 /-!
@@ -239,7 +243,6 @@ theorem singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass (m :
   -- terms.
   refine (ModuleCat.restrictScalars.map_apply _ _ _).trans
     ((singularHomologyDiskBoundaryPairIso_hom_coordinateDiskClass _ m).trans ?_)
-  ext
   simp
 
 /-- Under `TauCeti.singularHomologyDiskBoundaryPairIso`, applied as a morphism of modules,
@@ -265,6 +268,48 @@ theorem diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass (m : ℕ) :
     singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass]
   ext
   simp [← mul_pow]
+
+/-! ### `simp` on sums and multiples of the classes
+
+With `ULift.eq_up_iff` and its neighbours, plain `simp` evaluates the identification on sums and
+integer multiples of the two classes, in the dimensions `m + 1` and for numerals, down to an
+equality in `ℤ`. -/
+
+example (m : ℕ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
+      (diskFundamentalClass.{u} (m + 1) + diskFundamentalClass.{u} (m + 1)) = ULift.up 2 := by
+  simp
+
+example (m : ℕ) (k : ℤ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
+      (k • diskFundamentalClass.{u} (m + 1)) = ULift.up k := by
+  simp
+
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
+      (diskFundamentalClass.{u} 3 + diskFundamentalClass.{u} 3) = ULift.up 2 := by
+  simp
+
+example (k : ℤ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
+      (k • diskFundamentalClass.{u} 3) = ULift.up k := by
+  simp
+
+example (m : ℕ) (k : ℤ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
+      (k • uliftIntCoordinateDiskClass.{u} (m + 1)) =
+        ULift.up (k * (-1) ^ ((m + 1) * (m + 1 + 1) / 2)) := by
+  simp
+
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
+      (uliftIntCoordinateDiskClass.{u} 3 + uliftIntCoordinateDiskClass.{u} 3) = ULift.up 2 := by
+  simp
+
+example (k : ℤ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
+      (k • uliftIntCoordinateDiskClass.{u} 3) = ULift.up k := by
+  simp
 
 end TauCeti
 
