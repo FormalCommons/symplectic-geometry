@@ -41,7 +41,8 @@ equivariance of the footprint maps
   commute with it (`deformationMap_deformationCircleAction`).
 * `SymplecticGeometry.CircleEquivariantAtlas.deformationMulAction` and
   `SymplecticGeometry.CircleEquivariantAtlas.deformationContinuousSMul`: that action as a
-  continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance.
+  continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance, which commutes
+  with the action of `Γ_B` (`SymplecticGeometry.CircleEquivariantAtlas.deformationSMulCommClass`).
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
   structure on an implicit atlas without boundary to its relabellings
@@ -294,6 +295,14 @@ theorem deformationContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B
     ContinuousSMul Circle (TopCat.of (𝒜.deformationSpace I hJB)) :=
   letI := 𝒮.deformationMulAction I hJB
   ⟨𝒮.continuous_deformationCircleAction I hJB⟩
+
+/-- The action `deformationMulAction` of the circle on a deformation space commutes with the
+action of `Γ_B` (`deformationCircleAction_deformationAction`). -/
+theorem deformationSMulCommClass (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    letI := 𝒮.deformationMulAction I hJB
+    SMulCommClass ((α : B) → Γ α) Circle (TopCat.of (𝒜.deformationSpace I hJB)) :=
+  letI := 𝒮.deformationMulAction I hJB
+  ⟨fun g z p ↦ (𝒮.deformationCircleAction_deformationAction z g p).symm⟩
 
 /-- For a set `K` invariant under the circle, the circle preserves the complement of the support
 of `K` in `D_(I,J,B)`. -/
