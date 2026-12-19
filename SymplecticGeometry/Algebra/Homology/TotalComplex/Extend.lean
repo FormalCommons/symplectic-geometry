@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Homology.TotalComplex
 import Mathlib.Tactic.Ring
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
@@ -51,6 +52,9 @@ bidegree `(i, j)` is `(-1) ^ i`, while that of `up ℤ` in bidegree `(N - i, M -
 * `HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f`,
   `HomologicalComplex₂.ιTotal_totalExtendIso_inv_f`: the isomorphism on summands.
 * `HomologicalComplex₂.totalExtendIso_hom_naturality`: its naturality in `K`.
+* `HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc`:
+  extending the flip of a bicomplex whose inner complexes are restricted along `e₁` gives a
+  stupid truncation (`HomologicalComplex.stupidTrunc`).
 
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.TotalComplex`
 and `Mathlib.Algebra.Homology.Embedding.Extend`.
@@ -213,6 +217,18 @@ lemma extendFunctor_obj_X_d_eq_zero {i : ι₁} {j : ι₂} {i' : ι₁'} {j' : 
     hi).inv.f j'), comp_zero, HomologicalComplex.Hom.comm]
   dsimp only [Functor.mapHomologicalComplex_obj_X, ComplexShape.Embedding.extendFunctor_obj]
   rw [HomologicalComplex.extend_d_from_eq_zero _ e₂ j' j₁' j hj hr, zero_comp]
+
+variable (e₁ e₂) in
+/-- Restricting the inner complexes of a bicomplex `K` along `e₁`, flipping, and extending along
+`e₁` and `e₂` gives the stupid truncation along `e₁` of the flip of `K` with its columns extended
+along `e₂`. Both sides are, by definition, the same bicomplex. -/
+lemma extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc [e₁.IsRelIff]
+    (K : HomologicalComplex₂ C c₂ c₁') :
+    (extendFunctor C e₁ e₂).obj ((flipFunctor C _ _).obj
+        (((e₁.restrictionFunctor C).mapHomologicalComplex c₂).obj K)) =
+      (((e₂.extendFunctor C).mapHomologicalComplex c₁').obj
+        ((flipFunctor C _ _).obj K)).stupidTrunc e₁ :=
+  rfl
 
 end Extend
 

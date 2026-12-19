@@ -299,7 +299,7 @@ private lemma ιTripleTensorChainComplex_eq_model {K L M : SSet.{w}} {p q r : �
 the models: on the summand of a triple of simplices `(x, y, z)` it is the image of its value on
 the triple of top simplices of `Δ[p]`, `Δ[q]` and `Δ[r]` under the map classifying
 `((x, y), z)`. -/
-private lemma ιTripleTensorChainComplex_comp_eq_model {n m : ℕ}
+lemma ιTripleTensorChainComplex_comp_eq_model {n m : ℕ}
     (u : ∀ K L M : SSet.{w}, ((K.chainComplex R ⊗ L.chainComplex S) ⊗ M.chainComplex T).X n ⟶
       (((K ⊗ L) ⊗ M).chainComplex U).X m)
     (hu : ∀ ⦃K K' L L' M M' : SSet.{w}⦄ (f : K ⟶ K') (g : L ⟶ L') (h' : M ⟶ M'),
