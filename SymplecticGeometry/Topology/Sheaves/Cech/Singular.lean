@@ -14,6 +14,7 @@ public import TauCeti.Algebra.Homology.ComplexShape.Signs
 public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 public import TauCeti.Topology.Category.TopCat.Cech.Nerve
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
+
 /-!
 # The twisted Čech–singular double complex
 
