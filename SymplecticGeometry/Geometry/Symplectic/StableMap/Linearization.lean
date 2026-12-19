@@ -148,7 +148,10 @@ velocity `TauCeti.Manifold.curveVelocity` at `0` of the curve of values there
 (`SymplecticGeometry.StableMap.variation_apply`). Reparametrizing a family as `t ↦ u (c * t)`
 multiplies its variation by `c` (`SymplecticGeometry.StableMap.variation_comp_mul`, from Tau
 Ceti's `TauCeti.Manifold.curveVelocity_comp_div`) and keeps a smooth family smooth
-(`SymplecticGeometry.StableMap.IsSmoothFamily.comp_mul`). On each component, the variation of a
+(`SymplecticGeometry.StableMap.IsSmoothFamily.comp_mul`). Each `u t` of a smooth family is smooth
+on each component (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_apply`), and the
+restriction of a map smooth on each component to `C i` is the smooth map
+`SymplecticGeometry.StableMap.componentMap`. On each component, the variation of a
 smooth family is a smooth section of the tangent bundle of `M` along `u 0`
 (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`, from
 `TauCeti.contMDiff_familyVariationField`).
@@ -906,11 +909,29 @@ theorem isSmoothFamily_const {u₀ : (Σ i, C i) → M}
     IsSmoothFamily I fun _ : ℝ ↦ u₀ :=
   fun i ↦ (h i).comp contMDiff_snd
 
+/-- The restriction of a map `u₀` on the normalization to the component `C i`, as a smooth map,
+for `u₀` smooth on each component (`hu₀`). -/
+def componentMap {u₀ : (Σ i, C i) → M} (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (i : ι) : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯ :=
+  ⟨fun y ↦ u₀ ⟨i, y⟩, hu₀ i⟩
+
+/-- The restriction of `u₀` to `C i`, at a point `y`, is `u₀ ⟨i, y⟩`. -/
+@[simp]
+theorem componentMap_apply {u₀ : (Σ i, C i) → M}
+    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) (i : ι) (y : C i) :
+    componentMap hu₀ i y = u₀ ⟨i, y⟩ :=
+  (rfl)
+
 /-- A smooth family is jointly `Cⁿ` on each component `C i`, at every point of `ℝ × C i`. -/
 theorem IsSmoothFamily.contMDiffAt {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
     {n : ℕ∞} (i : ι) (p : ℝ × C i) :
     ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I n (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) p :=
   (hu i p).of_le (WithTop.coe_le_coe.2 le_top)
+
+/-- Each map `u t` of a smooth family is smooth on each component `C i`. -/
+theorem IsSmoothFamily.contMDiff_apply {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
+    (t : ℝ) (i : ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u t ⟨i, y⟩ :=
+  ContMDiff.curry_right (f := fun t (y : C i) ↦ u t ⟨i, y⟩) (hu i)
 
 /-- Along a smooth family, the value at each point of the normalization is continuous in `t`. -/
 theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)

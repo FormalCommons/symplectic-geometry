@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
-public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 
 /-!
 # The partial virtual complexes of a shrinking
@@ -33,6 +33,24 @@ virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
   (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_comp_partialVirtualComplexMap`,
   `TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_comp_partialVirtualComplexArrow`),
   with the same weights `|Γ_(J ∖ J')|⁻¹`, since the groups of `𝒜'` are those of `𝒜`.
+* **The physical boundaries.** For a shrinking of atlases with boundary
+  (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), `∂X'_J = ι_J⁻¹(∂X_J)`, so the embedding of
+  deformation spaces maps the physical boundary `∂ₓD^{𝒜'}` into `∂ₓD^𝒜`, and exactly onto the
+  points of its image that lie on `∂ₓD^𝒜`
+  (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.deformationEmbedding_mem_deformationBoundary_iff`).
+  It gives the embedding of physical boundaries
+  (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.deformationBoundaryEmbedding`) and a map of the
+  physical boundary pairs (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.boundaryPairHom`),
+  compatible with the inclusions in the deformation pairs and with the comparisons.
+* **The boundary and absolute partial complexes.** Taking invariant chains gives the map of
+  boundary partial complexes `N'^{𝒜'}_IJ ⟶ N'^𝒜_IJ`
+  (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.boundaryPartialComplexHom`), which commutes with
+  the inclusions of the boundary chains `i_*` and with the interval arrows. The induced maps of
+  mapping cones are the maps of absolute partial complexes
+  `cone (i_*)^{𝒜'}_IJ ⟶ cone (i_*)^𝒜_IJ`
+  (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.absolutePartialVirtualComplexHom`), which extend the
+  maps of relative partial complexes through the restrictions `R_IJ ⟶ cone (i_*)_IJ` and commute
+  with the interval arrows.
 
 The coefficients are the orientation lines of the obstruction spaces, as in
 `TauCeti.ImplicitAtlas.Core.partialVirtualComplex`.
@@ -44,7 +62,14 @@ a restricted atlas, all in the namespace `TauCeti.ImplicitAtlas.Core` of
 `deformationPairInclusion_comp_deformationPairArrow`, `partialVirtualComplexInclusion` and its
 commutation lemmas
 `partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
-`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`.
+`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`. Those on the
+physical boundaries follow Tau Ceti's comparisons of the boundary pieces, in the namespace
+`TauCeti.ImplicitAtlasWithBoundary` of `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`:
+`boundaryPairInclusion`, `boundaryPairArrow`,
+`boundaryPairArrow_app_comp_boundaryPairInclusion_app`,
+`boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`,
+`absolutePartialVirtualComplexArrow` and
+`partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow`.
 
 ## References
 
@@ -191,5 +216,278 @@ theorem partialVirtualComplexHom_comp_partialVirtualComplexArrow
 end Complexes
 
 end TauCeti.ImplicitAtlas.Core.Shrinking
+
+/-! ### The physical boundaries and the absolute partial complexes -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary.Shrinking
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {T' : Finset A → Type u} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
+  {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+  {𝒜' : ImplicitAtlasWithBoundary Γ E ρ T' act' X bd d} (S : 𝒜'.Shrinking 𝒜)
+
+/-- **The embedding of deformation spaces of a shrinking of atlases with boundary respects the
+physical boundaries**: the image `(e, t, ι_J x)` of a point `(e, t, x)` lies on `∂ₓD^𝒜` exactly
+when `(e, t, x)` lies on `∂ₓD^{𝒜'}`, since `∂X'_J = ι_J⁻¹(∂X_J)`. -/
+theorem deformationEmbedding_mem_deformationBoundary_iff {I J B : Finset A} {hJB : J ⊆ B}
+    (p : 𝒜'.deformationSpace I hJB) :
+    S.deformationEmbedding I hJB p ∈ 𝒜.deformationBoundary I hJB ↔
+      p ∈ 𝒜'.deformationBoundary I hJB := by
+  rw [mem_deformationBoundary, mem_deformationBoundary,
+    Core.Shrinking.val_deformationEmbedding_apply, S.thickeningMap_mem_boundary_iff]
+
+/-- **The embedding of physical boundaries** `∂ₓD^{𝒜'}_(I,J,B) → ∂ₓD^𝒜_(I,J,B)` of a shrinking of
+atlases with boundary: the embedding of deformation spaces `(e, t, x) ↦ (e, t, ι_J x)`
+restricted to the physical boundaries. -/
+def deformationBoundaryEmbedding (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    C(𝒜'.deformationBoundary I hJB, 𝒜.deformationBoundary I hJB) where
+  toFun p := ⟨S.deformationEmbedding I hJB p.val,
+    (S.deformationEmbedding_mem_deformationBoundary_iff p.val).2 p.property⟩
+  continuous_toFun :=
+    ((S.deformationEmbedding I hJB).continuous.comp continuous_subtypeVal).subtype_mk _
+
+/-- The embedding of physical boundaries is the embedding of deformation spaces. -/
+@[simp]
+theorem coe_deformationBoundaryEmbedding_apply {I J B : Finset A} {hJB : J ⊆ B}
+    (p : 𝒜'.deformationBoundary I hJB) :
+    (S.deformationBoundaryEmbedding I hJB p : 𝒜.deformationSpace I hJB) =
+      S.deformationEmbedding I hJB p.val :=
+  (rfl)
+
+/-- **The embedding of physical boundaries commutes with the comparison maps of physical boundary
+pieces** (`TauCeti.ImplicitAtlasWithBoundary.deformationBoundaryMap`), for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
+theorem deformationBoundaryEmbedding_deformationBoundaryMap {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (p : 𝒜'.deformationBoundary I hJB) :
+    S.deformationBoundaryEmbedding I' (hJ'J.trans hJB)
+        (𝒜'.deformationBoundaryMap hII' hI'J' hJ'J hJB p) =
+      𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB (S.deformationBoundaryEmbedding I hJB p) :=
+  Subtype.ext <| by
+    rw [coe_deformationBoundaryEmbedding_apply, coe_deformationBoundaryMap_apply,
+      coe_deformationBoundaryMap_apply, coe_deformationBoundaryEmbedding_apply]
+    exact S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p.val 0
+
+/-- **The map of physical boundary pairs** `(∂ₓD^{𝒜'}, ∂ₓD^{𝒜'} ∖ Z_K) ⟶ (∂ₓD^𝒜, ∂ₓD^𝒜 ∖ Z_K)` of
+a shrinking of atlases with boundary, induced by the embedding of physical boundaries: it is
+equivariant for `Γ_B` and natural in the compact set `K ⊆ X`. -/
+def boundaryPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    𝒜'.boundaryPairPresheaf I hJB ⟶ 𝒜.boundaryPairPresheaf I hJB where
+  app K :=
+    { app _ := TopPair.ofSubsetMap (TopCat.ofHom (S.deformationBoundaryEmbedding I hJB))
+        fun p hp h ↦ by
+          rw [Set.mem_compl_iff, boundarySupportHom_apply, Set.mem_preimage] at hp
+          rw [boundarySupportHom_apply, Set.mem_preimage] at h
+          exact hp ((S.deformationEmbedding_mem_deformationSupport_iff p.val).1 h)
+      naturality x y g := by
+        obtain rfl : x = SingleObj.star _ := rfl
+        obtain rfl : y = SingleObj.star _ := rfl
+        -- Both composites send `p` to `g • (e, t, ι_J x)`, as the embedding is equivariant.
+        exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
+          fun p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val)) .. }
+  naturality K L h := by
+    refine NatTrans.ext (funext fun _ ↦ ?_)
+    -- Both composites are the embedding, as the restrictions are identities.
+    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
+      (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
+
+/-- The map of physical boundary pairs is the embedding of physical boundaries. -/
+@[simp]
+theorem boundaryPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
+    (p : 𝒜'.deformationBoundary I hJB) :
+    TopPair.Hom.fst (((S.boundaryPairHom I hJB).app K).app Y) p =
+      S.deformationBoundaryEmbedding I hJB p :=
+  TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationBoundary I hJB)) _ _ p
+
+/-- **The map of physical boundary pairs commutes with the inclusions of the physical boundaries**
+in the deformation pairs: on the physical boundary, the map of deformation pairs
+(`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`) is the map of physical boundary
+pairs. -/
+@[reassoc]
+theorem boundaryPairHom_app_comp_boundaryPairInclusion_app (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (S.boundaryPairHom I hJB).app K ≫ (𝒜.boundaryPairInclusion I hJB).app K =
+      (𝒜'.boundaryPairInclusion I hJB).app K ≫ S.deformationPairHom I hJB K.unop := by
+  refine NatTrans.ext (funext fun Y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
+  -- The second composite passes through `(deformationPairPresheaf I hJB).obj K`, which is the
+  -- domain `deformationPairFunctor I hJB K.unop` of `deformationPairHom` only by definition, so
+  -- its `NatTrans.comp_app` is given its arguments explicitly.
+  rw [NatTrans.comp_app, NatTrans.comp_app ((𝒜'.boundaryPairInclusion I hJB).app K)
+    (S.deformationPairHom I hJB K.unop), TopPair.Hom.fst_comp, TopPair.Hom.fst_comp]
+  refine (ConcreteCategory.comp_apply _ _ p).trans
+    (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ p).symm)
+  -- Both sides are `(e, t, ι_J x)`. The goal is well typed only up to unfolding the deformation
+  -- pairs, so `rw` cannot act on it, and the steps are chained as terms.
+  exact (congrArg _ (S.boundaryPairHom_app_app_fst_apply I hJB K Y p)).trans
+    ((boundaryPairInclusion_app_app_fst_apply _ I hJB K Y _).trans
+      ((S.coe_deformationBoundaryEmbedding_apply p).trans
+        ((S.deformationPairHom_app_fst_apply I hJB K.unop Y p.val).symm.trans
+          (congrArg _ (boundaryPairInclusion_app_app_fst_apply _ I hJB K Y p).symm))))
+
+/-- **The map of physical boundary pairs commutes with their comparisons**
+(`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
+@[reassoc]
+theorem boundaryPairHom_comp_boundaryPairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    S.boundaryPairHom I hJB ≫ 𝒜.boundaryPairArrow hII' hI'J' hJ'J hJB =
+      𝒜'.boundaryPairArrow hII' hI'J' hJ'J hJB ≫ S.boundaryPairHom I' (hJ'J.trans hJB) := by
+  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦ ?_))
+  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    boundaryPairArrow_app_app, boundaryPairArrow_app_app]
+  exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun p ↦
+    (S.deformationBoundaryEmbedding_deformationBoundaryMap hII' hI'J' hJ'J hJB p).symm)
+
+section Complexes
+
+variable (k : Type u) [CommRing k]
+
+/-- **The map of boundary partial complexes** `N'^{𝒜'}_IJ ⟶ N'^𝒜_IJ` of a shrinking of atlases with
+boundary, a map of K-presheaves on `X`: on a compact set `K`, the map of invariant relative chains
+of the physical boundary pairs induced by the map of physical boundary pairs. -/
+def boundaryPartialComplexHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    𝒜'.boundaryPartialComplex k I hJB ⟶ 𝒜.boundaryPartialComplex k I hJB :=
+  Functor.whiskerRight (S.boundaryPairHom I hJB) _
+
+variable {k}
+
+/-- The component at `K` of the map of boundary partial complexes is the map of invariant chains
+induced by the map of the physical boundary pairs of `K`. -/
+theorem boundaryPartialComplexHom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (S.boundaryPartialComplexHom k I hJB).app K =
+      (invariantChainsFunctor ρ k B _).map ((S.boundaryPairHom I hJB).app K) :=
+  (rfl)
+
+/-- **The map of boundary partial complexes commutes with the inclusions of the boundary chains**
+`i_* : N'_IJ ⟶ R_IJ` (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion`): it is
+the map of partial virtual complexes
+(`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom`) on the boundary chains. -/
+@[reassoc]
+theorem boundaryPartialComplexHom_comp_boundaryPartialComplexInclusion (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    S.boundaryPartialComplexHom k I hJB ≫ 𝒜.boundaryPartialComplexInclusion k I hJB =
+      𝒜'.boundaryPartialComplexInclusion k I hJB ≫ S.partialVirtualComplexHom k d I hJB := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialComplexHom_app,
+    boundaryPartialComplexInclusion_app, boundaryPartialComplexInclusion_app,
+    Core.Shrinking.partialVirtualComplexHom_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
+  exact F.congr_map (S.boundaryPairHom_app_comp_boundaryPairInclusion_app I hJB K)
+
+/-- **The map of boundary partial complexes commutes with their comparisons**
+`N'_IJ ⟶ N'_I'J'` (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexMap`), for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
+@[reassoc]
+theorem boundaryPartialComplexHom_comp_boundaryPartialComplexMap {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    S.boundaryPartialComplexHom k I hJB ≫ 𝒜.boundaryPartialComplexMap k hII' hI'J' hJ'J hJB =
+      𝒜'.boundaryPartialComplexMap k hII' hI'J' hJ'J hJB ≫
+        S.boundaryPartialComplexHom k I' (hJ'J.trans hJB) := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialComplexMap_app,
+    boundaryPartialComplexMap_app, boundaryPartialComplexHom_app, boundaryPartialComplexHom_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
+  exact F.congr_map
+    (NatTrans.congr_app (S.boundaryPairHom_comp_boundaryPairArrow hII' hI'J' hJ'J hJB) K)
+
+/-- **The map of boundary partial complexes commutes with their interval arrows**
+(`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexArrow`): it commutes with the
+comparisons, and the weights `|Γ_(J ∖ J')|⁻¹` are the same for both atlases. -/
+@[reassoc]
+theorem boundaryPartialComplexHom_comp_boundaryPartialComplexArrow
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    S.boundaryPartialComplexHom k I hJB ≫
+        𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB =
+      𝒜'.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB ≫
+        S.boundaryPartialComplexHom k I' (hJ'J.trans hJB) := by
+  rw [boundaryPartialComplexArrow_def, boundaryPartialComplexArrow_def, Linear.comp_smul,
+    Linear.smul_comp, boundaryPartialComplexHom_comp_boundaryPartialComplexMap]
+
+variable (k)
+
+/-- **The map of absolute partial virtual complexes** `cone (i_*)^{𝒜'}_IJ ⟶ cone (i_*)^𝒜_IJ` of a
+shrinking of atlases with boundary, a map of K-presheaves on `X`: on a compact set `K`, the map of
+mapping cones induced by the maps of boundary and of relative partial complexes, which commute
+with the inclusions of the boundary chains
+(`boundaryPartialComplexHom_comp_boundaryPartialComplexInclusion`). -/
+def absolutePartialVirtualComplexHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    𝒜'.absolutePartialVirtualComplex k I hJB ⟶ 𝒜.absolutePartialVirtualComplex k I hJB where
+  app K := CochainComplex.mappingCone.map _ _ ((S.boundaryPartialComplexHom k I hJB).app K)
+    ((S.partialVirtualComplexHom k d I hJB).app K)
+    (NatTrans.congr_app
+      (S.boundaryPartialComplexHom_comp_boundaryPartialComplexInclusion I hJB) K).symm
+  naturality K L h := by
+    -- Both composites are the map of mapping cones induced by the composite squares.
+    rw [absolutePartialVirtualComplex_map, absolutePartialVirtualComplex_map]
+    refine (CochainComplex.mappingCone.map_comp ..).symm.trans
+      (Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..))
+    congr 1 <;> exact NatTrans.naturality _ _
+
+variable {k}
+
+/-- On a compact set `K`, the map of absolute partial virtual complexes is the map of mapping
+cones induced by the maps of boundary and of relative partial complexes. -/
+theorem absolutePartialVirtualComplexHom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (S.absolutePartialVirtualComplexHom k I hJB).app K =
+      CochainComplex.mappingCone.map _ _ ((S.boundaryPartialComplexHom k I hJB).app K)
+        ((S.partialVirtualComplexHom k d I hJB).app K)
+        (NatTrans.congr_app
+          (S.boundaryPartialComplexHom_comp_boundaryPartialComplexInclusion I hJB) K).symm :=
+  (rfl)
+
+/-- **The map of absolute partial complexes extends the map of relative partial complexes**: the
+restriction `R_IJ ⟶ cone (i_*)_IJ` from the relative to the absolute partial complex
+(`TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute`) commutes with the maps of a
+shrinking. -/
+@[reassoc]
+theorem partialVirtualComplexHom_comp_partialVirtualComplexToAbsolute (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    S.partialVirtualComplexHom k d I hJB ≫ 𝒜.partialVirtualComplexToAbsolute k I hJB =
+      𝒜'.partialVirtualComplexToAbsolute k I hJB ≫ S.absolutePartialVirtualComplexHom k I hJB := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexToAbsolute_app,
+    partialVirtualComplexToAbsolute_app, absolutePartialVirtualComplexHom_app]
+  exact (CochainComplex.mappingCone.inr_desc _ _ _ _).symm
+
+/-- **The map of absolute partial complexes commutes with their interval arrows**
+(`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow`), as the maps of boundary
+and of relative partial complexes do. -/
+@[reassoc]
+theorem absolutePartialVirtualComplexHom_comp_absolutePartialVirtualComplexArrow
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    S.absolutePartialVirtualComplexHom k I hJB ≫
+        𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB =
+      𝒜'.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB ≫
+        S.absolutePartialVirtualComplexHom k I' (hJ'J.trans hJB) := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, absolutePartialVirtualComplexHom_app,
+    absolutePartialVirtualComplexHom_app, absolutePartialVirtualComplexArrow_app,
+    absolutePartialVirtualComplexArrow_app]
+  refine (CochainComplex.mappingCone.map_comp ..).symm.trans
+    (Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..))
+  congr 1
+  · exact NatTrans.congr_app
+      (S.boundaryPartialComplexHom_comp_boundaryPartialComplexArrow hΓ hII' hI'J' hJ'J hJB) K
+  · exact NatTrans.congr_app (S.partialVirtualComplexHom_comp_partialVirtualComplexArrow hΓ
+      hII' hI'J' hJ'J hJB) K
+
+end Complexes
+
+end TauCeti.ImplicitAtlasWithBoundary.Shrinking
 
 end

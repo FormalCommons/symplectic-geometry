@@ -26,6 +26,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 * `LinearMap.exists_forall_mem_norm_le_mul_norm_apply`: the same bound for every `v` of a
   finite-dimensional submodule `V`, when `f` vanishes at no nonzero vector of `V`.
+* `LinearMap.exists_norm_apply_le_mul_norm_apply_apply`: the same bound on the range of a linear
+  map `P`, as `‖P v‖ ≤ C * ‖f (P v)‖` for every `v`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -69,6 +71,18 @@ theorem exists_forall_mem_norm_le_mul_norm_apply {G : Type*} [NormedAddCommGroup
   obtain ⟨C, hC, h⟩ := (f ∘ₗ V.subtype).exists_norm_le_mul_norm_apply
     ((injective_iff_map_eq_zero _).2 fun v hv ↦ Subtype.ext (hf v v.property hv))
   exact ⟨C, hC, fun v hv ↦ h ⟨v, hv⟩⟩
+
+/-- A linear map `f` that vanishes at no nonzero vector of the finite-dimensional range of a
+linear map `P` is bounded below on that range: there is `C > 0` with `‖P v‖ ≤ C * ‖f (P v)‖` for
+every `v`. -/
+theorem exists_norm_apply_le_mul_norm_apply_apply {G H : Type*} [AddCommGroup G] [Module 𝕜 G]
+    [NormedAddCommGroup H] [NormedSpace 𝕜 H] (f : H →ₗ[𝕜] F) (P : G →ₗ[𝕜] H)
+    [FiniteDimensional 𝕜 (range P)] (hf : ∀ v, f (P v) = 0 → P v = 0) :
+    ∃ C > 0, ∀ v, ‖P v‖ ≤ C * ‖f (P v)‖ := by
+  obtain ⟨C, hC, h⟩ := f.exists_forall_mem_norm_le_mul_norm_apply (V := range P) <| by
+    rintro _ ⟨v, rfl⟩
+    exact hf v
+  exact ⟨C, hC, fun v ↦ h _ (mem_range_self P v)⟩
 
 end LinearMap
 
