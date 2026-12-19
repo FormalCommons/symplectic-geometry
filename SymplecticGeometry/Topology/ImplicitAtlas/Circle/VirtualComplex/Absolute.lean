@@ -6,9 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Boundary
-public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
 import TauCeti.Algebra.BigOperators.Finset.SDiff
-import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 
 /-!
 # The absolute equivariant partial virtual complexes of a circle-equivariant implicit atlas
@@ -31,22 +30,32 @@ equivariant boundary complexes `N'_IJ` of `Circle/VirtualComplex/Boundary.lean`.
 * **The interval arrows.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, the comparison of boundary complexes
   multiplied by `|Γ_(J ∖ J')|⁻¹` is the interval arrow `boundaryPartialComplexArrow`, which
   commutes with the inclusions `i_*` and the interval arrows `partialVirtualComplexArrow`. The
-  induced maps of mapping cones are the interval arrows `absolutePartialVirtualComplexArrow` of
-  the absolute complexes, which commute with the restrictions from the relative complexes.
-* **The interval diagram.** These arrows are strictly functorial, so the absolute complexes form
-  the interval diagram `absolutePartialVirtualDiagram` on the subsets of `B`, and the restrictions
-  form a map of interval diagrams `partialVirtualDiagramToAbsolute` from `partialVirtualDiagram`.
+  induced maps of mapping cones (`CategoryTheory.NatTrans.mappingConeFunctorMap`) are the
+  interval arrows `absolutePartialVirtualComplexArrow` of the absolute complexes, which commute
+  with the restrictions from the relative complexes.
+* **The interval diagrams.** The boundary complexes and their arrows form the interval diagram
+  `boundaryPartialComplexDiagram` on the subsets of `B`, and the inclusions `i_*` a map of
+  interval diagrams `boundaryPartialComplexDiagramInclusion` to `partialVirtualDiagram`. Its cone
+  diagram (`TopCat.KPresheaf.intervalDiagramMappingCone`) is the interval diagram
+  `absolutePartialVirtualDiagram` of the absolute complexes and their arrows, and the inclusion of
+  `partialVirtualDiagram` in it (`TopCat.KPresheaf.intervalDiagramMappingConeInr`) is the map of
+  interval diagrams `partialVirtualDiagramToAbsolute` given by the restrictions. Building them as a
+  cone diagram lets the flag total of the absolute diagram be compared with the mapping cone of the
+  flag totals by `TopCat.KPresheaf.intervalDiagramTotalMappingConeIso`, with no identification
+  as in the non-equivariant case
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagramIsoMappingCone`).
 
 The definitions and proofs of Tau Ceti's `absolutePartialVirtualComplex` (with
 `absolutePartialVirtualComplex_obj` and `absolutePartialVirtualComplex_map`),
 `partialVirtualComplexToAbsolute`, `boundaryPartialComplexArrow` (with
 `boundaryPartialComplexArrow_self`, `boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow`
-and `boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`),
-`absolutePartialVirtualComplexArrow` (with `absolutePartialVirtualComplexArrow_self`,
-`absolutePartialVirtualComplexArrow_comp_absolutePartialVirtualComplexArrow` and
-`partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow`),
-`absolutePartialVirtualDiagram` and `partialVirtualDiagramToAbsolute`, all in the namespace
-`TauCeti.ImplicitAtlasWithBoundary`, are adapted here.
+and `boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`) and
+`partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow`, all in the namespace
+`TauCeti.ImplicitAtlasWithBoundary`, are adapted here. The diagram `boundaryPartialComplexDiagram`
+and the map `boundaryPartialComplexDiagramInclusion` follow the library's
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexDiagram` and
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexDiagramInclusion`
+(`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram`).
 
 ## References
 
@@ -189,26 +198,25 @@ theorem boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow {I' J' :
     Linear.smul_comp, boundaryPartialComplexInclusion_comp_partialVirtualComplexMap]
 
 /-- **The interval arrow of absolute equivariant partial complexes**
-`cone (i_*)_IJ ⟶ cone (i_*)_I'J'`, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the map of mapping cones induced
-by the interval arrows `N'_IJ ⟶ N'_I'J'` and `R_IJ ⟶ R_I'J'`, both weighted by
-`|Γ_(J ∖ J')|⁻¹`, which commute with the inclusions of the boundary chains
+`cone (i_*)_IJ ⟶ cone (i_*)_I'J'`, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the map of mapping cones
+(`CategoryTheory.NatTrans.mappingConeFunctorMap`) induced by the interval arrows
+`N'_IJ ⟶ N'_I'J'` and `R_IJ ⟶ R_I'J'`, both weighted by `|Γ_(J ∖ J')|⁻¹`, which commute with the
+inclusions of the boundary chains
 (`boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`). -/
 def absolutePartialVirtualComplexArrow {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
     (hJ'J : J' ⊆ J) :
     𝒮.absolutePartialVirtualComplex I hJB k ⟶
-      𝒮.absolutePartialVirtualComplex I' (hJ'J.trans hJB) k where
-  app K := CochainComplex.mappingCone.map _ _
-    ((𝒮.boundaryPartialComplexArrow hJB k hΓ hII' hI'J' hJ'J).app K)
-    ((𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J).app K)
-    (NatTrans.congr_app
-      (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J)
-      K)
-  naturality K L h := by
-    -- Both composites are the map of mapping cones induced by the composite squares.
-    rw [absolutePartialVirtualComplex_map, absolutePartialVirtualComplex_map]
-    refine (CochainComplex.mappingCone.map_comp ..).symm.trans
-      (Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..))
-    congr 1 <;> exact NatTrans.naturality _ _
+      𝒮.absolutePartialVirtualComplex I' (hJ'J.trans hJB) k :=
+  NatTrans.mappingConeFunctorMap _ _
+    (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J)
+
+theorem absolutePartialVirtualComplexArrow_def {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.absolutePartialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J =
+      NatTrans.mappingConeFunctorMap _ _
+        (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hJB k hΓ hII' hI'J'
+          hJ'J) :=
+  (rfl)
 
 /-- On a compact set `K` of `X/S¹`, the interval arrow of absolute equivariant partial complexes
 is the map of mapping cones induced by the interval arrows of the boundary and relative
@@ -222,18 +230,17 @@ theorem absolutePartialVirtualComplexArrow_app {I' J' : Finset A} (hII' : I ⊆ 
         ((𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J).app K)
         (NatTrans.congr_app
           (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow hJB k hΓ hII' hI'J'
-            hJ'J) K) :=
-  (rfl)
+            hJ'J) K) := by
+  rw [absolutePartialVirtualComplexArrow_def, NatTrans.mappingConeFunctorMap_app]
 
 /-- **The interval arrow of an absolute equivariant partial complex to itself is the
 identity.** -/
 @[simp]
 theorem absolutePartialVirtualComplexArrow_self (hIJ : I ⊆ J) :
     𝒮.absolutePartialVirtualComplexArrow hJB k hΓ subset_rfl hIJ subset_rfl = 𝟙 _ := by
-  refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [absolutePartialVirtualComplexArrow_app, NatTrans.id_app]
-  refine Eq.trans ?_ (CochainComplex.mappingCone.map_id _)
-  congr 1 <;> simp
+  simp only [absolutePartialVirtualComplexArrow_def, boundaryPartialComplexArrow_self,
+    partialVirtualComplexArrow_self]
+  exact NatTrans.mappingConeFunctorMap_id _
 
 /-- **The interval arrows of absolute equivariant partial complexes compose**, for
 `I ⊆ I' ⊆ I'' ⊆ J'' ⊆ J' ⊆ J ⊆ B`, as those of the boundary and relative complexes do. -/
@@ -245,15 +252,14 @@ theorem absolutePartialVirtualComplexArrow_comp_absolutePartialVirtualComplexArr
         𝒮.absolutePartialVirtualComplexArrow (hJ'J.trans hJB) k hΓ hI'I'' hI''J'' hJ''J' =
       𝒮.absolutePartialVirtualComplexArrow hJB k hΓ (hII'.trans hI'I'') hI''J''
         (hJ''J'.trans hJ'J) := by
-  refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [NatTrans.comp_app, absolutePartialVirtualComplexArrow_app,
-    absolutePartialVirtualComplexArrow_app, absolutePartialVirtualComplexArrow_app]
-  refine (CochainComplex.mappingCone.map_comp ..).symm.trans ?_
+  rw [absolutePartialVirtualComplexArrow_def, absolutePartialVirtualComplexArrow_def,
+    absolutePartialVirtualComplexArrow_def]
+  refine (NatTrans.mappingConeFunctorMap_comp _ _ _ _ _ _).symm.trans ?_
   congr 1
-  · exact NatTrans.congr_app (𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow hJB
-      k hΓ hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J') K
-  · exact NatTrans.congr_app (𝒮.partialVirtualComplexArrow_comp_partialVirtualComplexArrow hJB
-      k hΓ hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J') K
+  · exact 𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow hJB k hΓ hII' hI'J' hJ'J
+      hI'I'' hI''J'' hJ''J'
+  · exact 𝒮.partialVirtualComplexArrow_comp_partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J
+      hI'I'' hI''J'' hJ''J'
 
 /-- **The restriction from the relative to the absolute equivariant partial complexes commutes
 with the interval arrows**: the inclusion `R_IJ ⟶ cone (i_*)_IJ` followed by the interval arrow
@@ -273,32 +279,77 @@ theorem partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow
 
 end Arrows
 
-/-! ### The interval diagram -/
+/-! ### The interval diagrams -/
 
 section Diagram
 
 variable (B : Finset A) (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
 
+/-- **The interval diagram of equivariant boundary complexes** of a finite set `B` of indices: the
+equivariant boundary complex `N'_IJ` on each interval `I ⊆ J` of subsets of `B`, and the weighted
+interval arrow `N'_IJ ⟶ N'_I'J'` on each inclusion of intervals `I ⊆ I' ⊆ J' ⊆ J`. -/
+-- Exposed so that its values are definitionally the boundary complexes: the statement of
+-- `boundaryPartialComplexDiagram_map`, a map between values, typechecks only then.
+@[expose]
+def boundaryPartialComplexDiagram :
+    IntervalDiagram (Set.Iic B)
+      (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+        (TopCat.of (MulAction.orbitRel.Quotient Circle X))) where
+  obj x := 𝒮.boundaryPartialComplex x.unop.fst.val x.unop.snd.property k
+  map {x y} f := 𝒮.boundaryPartialComplexArrow x.unop.snd.property k hΓ
+    (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
+    (NonemptyInterval.le_def.1 (leOfHom f.unop)).2
+  map_id _ := 𝒮.boundaryPartialComplexArrow_self _ k hΓ _
+  map_comp _ _ :=
+    (𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow _ k hΓ _ _ _ _ _ _).symm
+
+@[simp]
+theorem boundaryPartialComplexDiagram_obj (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒮.boundaryPartialComplexDiagram B k hΓ).obj x =
+      𝒮.boundaryPartialComplex x.unop.fst.val x.unop.snd.property k :=
+  (rfl)
+
+theorem boundaryPartialComplexDiagram_map {x y : (NonemptyInterval (Set.Iic B))ᵒᵖ} (f : x ⟶ y) :
+    (𝒮.boundaryPartialComplexDiagram B k hΓ).map f =
+      𝒮.boundaryPartialComplexArrow x.unop.snd.property k hΓ
+        (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
+        (NonemptyInterval.le_def.1 (leOfHom f.unop)).2 :=
+  (rfl)
+
+/-- **The inclusion of the boundary chains as a map of interval diagrams**: on each interval
+`I ⊆ J` of subsets of `B`, the inclusion `i_* : N'_IJ ⟶ R_IJ` of the equivariant boundary complex
+in the equivariant partial virtual complex, which commutes with the weighted interval arrows
+(`boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`). -/
+-- Exposed so that the cone diagram of this map has, by definition, the absolute complexes as
+-- values: the statement of `absolutePartialVirtualDiagram_obj` typechecks only then.
+@[expose]
+def boundaryPartialComplexDiagramInclusion :
+    𝒮.boundaryPartialComplexDiagram B k hΓ ⟶ 𝒮.partialVirtualDiagram B k hΓ where
+  app x := 𝒮.boundaryPartialComplexInclusion x.unop.fst.val x.unop.snd.property k
+  naturality _ _ _ :=
+    (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow _ k hΓ _ _ _).symm
+
+@[simp]
+theorem boundaryPartialComplexDiagramInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒮.boundaryPartialComplexDiagramInclusion B k hΓ).app x =
+      𝒮.boundaryPartialComplexInclusion x.unop.fst.val x.unop.snd.property k :=
+  (rfl)
+
 /-- **The interval diagram of absolute equivariant partial virtual complexes** of a finite set `B`
-of indices: the absolute equivariant partial virtual complex `cone (i_*)_IJ` on each interval
-`I ⊆ J` of subsets of `B`, and the weighted interval arrow on each inclusion of intervals
-`I ⊆ I' ⊆ J' ⊆ J`, as Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagram`.
--/
+of indices: the cone diagram (`TopCat.KPresheaf.intervalDiagramMappingCone`) of the inclusion of
+the boundary chains `boundaryPartialComplexDiagramInclusion`. Its value on an interval `I ⊆ J` of
+subsets of `B` is the absolute equivariant partial virtual complex `cone (i_*)_IJ`, and its arrow
+on an inclusion of intervals `I ⊆ I' ⊆ J' ⊆ J` is the weighted interval arrow
+`absolutePartialVirtualComplexArrow`. This is the equivariant analogue of Tau Ceti's
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagram`. -/
 -- Exposed so that its values are definitionally the absolute partial complexes: the statement of
 -- `partialVirtualDiagramToAbsolute_app`, a map into these values, typechecks only then.
 @[expose]
 def absolutePartialVirtualDiagram :
     IntervalDiagram (Set.Iic B)
       (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
-        (TopCat.of (MulAction.orbitRel.Quotient Circle X))) where
-  obj x := 𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k
-  map {x y} f := 𝒮.absolutePartialVirtualComplexArrow x.unop.snd.property k hΓ
-    (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
-    (NonemptyInterval.le_def.1 (leOfHom f.unop)).2
-  map_id _ := 𝒮.absolutePartialVirtualComplexArrow_self _ k hΓ _
-  map_comp _ _ :=
-    (𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialVirtualComplexArrow _ k hΓ _ _ _ _
-      _ _).symm
+        (TopCat.of (MulAction.orbitRel.Quotient Circle X))) :=
+  TopCat.KPresheaf.intervalDiagramMappingCone (𝒮.boundaryPartialComplexDiagramInclusion B k hΓ)
 
 @[simp]
 theorem absolutePartialVirtualDiagram_obj (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
@@ -314,22 +365,25 @@ theorem absolutePartialVirtualDiagram_map {x y : (NonemptyInterval (Set.Iic B))�
   (rfl)
 
 /-- **The restriction from the relative to the absolute equivariant partial complexes as a map of
-interval diagrams**: on each interval `I ⊆ J` of subsets of `B`, the inclusion
-`R_IJ ⟶ cone (i_*)_IJ`, which commutes with the interval arrows
-(`partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow`). -/
+interval diagrams**: the inclusion `TopCat.KPresheaf.intervalDiagramMappingConeInr` of the
+partial virtual diagram into the cone diagram of the boundary chains, which on each interval
+`I ⊆ J` of subsets of `B` is the inclusion `R_IJ ⟶ cone (i_*)_IJ`. -/
 def partialVirtualDiagramToAbsolute :
-    𝒮.partialVirtualDiagram B k hΓ ⟶ 𝒮.absolutePartialVirtualDiagram B k hΓ where
-  app x := 𝒮.partialVirtualComplexToAbsolute x.unop.fst.val x.unop.snd.property k
-  naturality _ _ _ :=
-    (𝒮.partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow _ k hΓ _ _ _).symm
+    𝒮.partialVirtualDiagram B k hΓ ⟶ 𝒮.absolutePartialVirtualDiagram B k hΓ :=
+  TopCat.KPresheaf.intervalDiagramMappingConeInr _
 
 /-- The component of the restriction from the relative to the absolute equivariant partial
 complexes at an interval `I ⊆ J` of subsets of `B` is the inclusion `R_IJ ⟶ cone (i_*)_IJ`. -/
 @[simp]
 theorem partialVirtualDiagramToAbsolute_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒮.partialVirtualDiagramToAbsolute B k hΓ).app x =
-      𝒮.partialVirtualComplexToAbsolute x.unop.fst.val x.unop.snd.property k :=
-  (rfl)
+      𝒮.partialVirtualComplexToAbsolute x.unop.fst.val x.unop.snd.property k := by
+  ext K : 2
+  rw [partialVirtualComplexToAbsolute_app]
+  -- The component at `x` of the inclusion of the boundary chains is
+  -- `boundaryPartialComplexInclusion` (`boundaryPartialComplexDiagramInclusion_app`); `rw`
+  -- cannot use this lemma, since the type of `mappingCone.inr` depends on it.
+  exact TopCat.KPresheaf.intervalDiagramMappingConeInr_app_app _ x K
 
 end Diagram
 
