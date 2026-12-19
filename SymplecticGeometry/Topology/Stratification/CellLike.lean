@@ -37,7 +37,10 @@ stratum of `s` has a point of `U` off `B`
 (`TauCeti.IsCellLikeOn.exists_mem_preimage_singleton_notMem`); so if `dim s = n - 1`, exactly two
 strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le`), and each has dimension `n`
 (`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`). Each has a companion for a cell-like stratification
-of the whole space, under `TauCeti.IsCellLike`.
+of the whole space, under `TauCeti.IsCellLike`. For such a stratification of a manifold with
+boundary of dimension `n`, the closed stratum of a point whose stratum has dimension `n` is a
+neighbourhood of that point (`TauCeti.IsCellLike.preimage_Iic_mem_nhds_of_dim_eq`), by Tau Ceti's
+`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`.
 
 **Boundary faces.** Call a stratum of dimension `n - 1` with a point in `B` a boundary face (the
 strata of Pardon's `∂S`), for a stratification by a finite poset cell-like on a manifold with
@@ -334,6 +337,17 @@ theorem ncard_Ioi_eq_two_of_le [Finite S] (h : IsCellLike σ dim) {B : Set X} {n
     (hM : IsManifoldBoundaryPair univ B n) {x : X} (hxB : x ∉ B) {s : S} (hs : σ x ≤ s)
     (hdim : dim s + 1 = n) : (Ioi s).ncard = 2 :=
   h.isCellLikeOn_univ.ncard_Ioi_eq_two_of_le h.isStratification hM (mem_univ x) hxB hs hdim
+
+/-- **The closed stratum of a point of a top stratum is a neighbourhood of it.** In a cell-like
+stratification of a manifold with boundary `(X, B)` of dimension `n`, if the stratum of `x` has
+dimension `n`, then the closed stratum `X^{≤σ x}` is a neighbourhood of `x`. -/
+theorem preimage_Iic_mem_nhds_of_dim_eq (h : IsCellLike σ dim) {B : Set X} {n : ℤ}
+    (hM : IsManifoldBoundaryPair univ B n) {x : X} (hdim : dim (σ x) = n) :
+    σ ⁻¹' Iic (σ x) ∈ 𝓝 x := by
+  have hx := (h.isCellLikeOn_univ.dim_eq_iff_preimage_singleton_mem_nhdsWithin hM
+    (mem_univ x)).1 hdim
+  rw [nhdsWithin_univ] at hx
+  exact Filter.mem_of_superset hx fun _ hy ↦ (mem_singleton_iff.1 hy).le
 
 section BoundaryFace
 

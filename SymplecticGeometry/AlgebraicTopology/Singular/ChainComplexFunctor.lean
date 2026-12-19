@@ -16,7 +16,9 @@ unfolding (`TopPair.singularChainComplexFunctor_obj_obj`). This file gives the r
 isomorphism between the homology of `((TopPair.singularChainComplexFunctor C).obj R).obj P` in
 degree `n` and the relative singular homology `P.singularHomology R n`
 (`TopPair.singularChainComplexFunctorHomologyIso`), so that results on relative singular homology
-apply to the homology of complexes built with the functor.
+apply to the homology of complexes built with the functor. For maps, the map that the functor's
+complexes induce on homology is an isomorphism exactly when the induced map on relative singular
+homology is (`TopPair.isIso_homologyMap_singularChainComplexFunctor_obj_map_iff`).
 -/
 
 public section
@@ -44,6 +46,16 @@ theorem singularChainComplexFunctorHomologyIso_hom (P : TopPair.{w}) (R : C) (n 
     (singularChainComplexFunctorHomologyIso P R n).hom =
       eqToHom (by rw [singularChainComplexFunctor_obj_obj]) :=
   (rfl)
+
+/-- The map induced on homology in degree `n` by the chain map that the functor
+`TopPair.singularChainComplexFunctor C` gives to a map of pairs `f` is an isomorphism if and only
+if the map `TopPair.singularHomologyMap f R n` induced on relative singular homology is. -/
+theorem isIso_homologyMap_singularChainComplexFunctor_obj_map_iff {P P' : TopPair.{w}}
+    (f : P ⟶ P') (R : C) (n : ℕ) :
+    IsIso (HomologicalComplex.homologyMap (((singularChainComplexFunctor C).obj R).map f) n) ↔
+      IsIso (P.singularHomologyMap f R n) := by
+  rw [singularChainComplexFunctor_obj_map, HomologicalComplex.homologyMap_comp,
+    HomologicalComplex.homologyMap_comp, isIso_comp_left_iff, isIso_comp_right_iff]
 
 end TopPair
 

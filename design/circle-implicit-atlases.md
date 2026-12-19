@@ -490,10 +490,12 @@ namespace is named.
   degree $j$ with the singular homology of the pair of Borel constructions
   $(B(Y),B(Y'))$ in degree $j$, through the Thom isomorphism of the line
   bundle $E(Y)\times_{S^1}\mathbb C$;
-  `circleChains.exact_transfer` and its two neighbours: the Gysin sequence,
+  `circleChains.exact_transfer` and its two neighbours (in
+  `Circle/Gysin.lean`): the Gysin sequence,
   whose third map is identified with the cap product with the Euler class
   of the line bundle (`circleChains.gysin_eq_capEulerClass`).
-- `circleChains.transfer_homology_eq_zero_of_trivial`: for a trivial
+- `circleChains.transfer_homology_eq_zero_of_trivial` (in
+  `Circle/Gysin.lean`): for a trivial
   action, $\pi^!$ is zero on homology (Pardon, Lemma 8.1.2).
 - The homotopy K-sheaf input: Mayer–Vietoris for invariant open covers and
   compact supports, as Tau Ceti's `CompactSupport.lean` and
