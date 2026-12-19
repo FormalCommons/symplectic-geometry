@@ -16,7 +16,7 @@ import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 
 Let `φ : K ⟶ L` be a morphism of cochain complexes indexed by `ℤ`, `M` a cochain complex, and
 `F` a bifunctor that is additive in each variable. This file constructs the isomorphism
-`CochainComplex.mapBifunctorMappingCone₁Iso φ M F` between `mapBifunctor (mappingCone φ) M F`
+`CochainComplex.mapBifunctorMappingCone₁Iso F φ M` between `mapBifunctor (mappingCone φ) M F`
 and the mapping cone of `mapBifunctorMap φ (𝟙 M) F`. For the tensor product of complexes
 (`F = curriedTensor C`, where `HomologicalComplex.tensorObj` and `HomologicalComplex.tensorHom`
 are abbreviations of `mapBifunctor` and `mapBifunctorMap`) this is an isomorphism
@@ -31,7 +31,7 @@ Mathlib's conventions, the sign of the total complex falls on the second variabl
 has no sign either.
 
 The isomorphism is compatible with
-* the inclusions of `L ⊗ M` (`CochainComplex.mapBifunctorMappingCone₁Iso_inr`);
+* the inclusions of `mapBifunctor L M F` (`CochainComplex.mapBifunctorMappingCone₁Iso_inr`);
 * the third morphisms of the standard triangles, through `CochainComplex.mapBifunctorShift₁Iso`
   (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃`);
 * the maps of mapping cones induced by commutative squares, together with morphisms in the
@@ -72,7 +72,6 @@ lemma ext_from_functor_obj (p q : ℤ) (hpq : p + 1 = q) {Y : C₂} {A : D}
       ← F.map_comp, ← F.map_add, id_X φ p q hpq, F.map_id, NatTrans.id_app]
   rw [← id_comp f, ← id_comp g, h, add_comp, add_comp, assoc, assoc, h₁, h₂, ← assoc, ← assoc]
 
-
 /-- In components, the third morphism `mappingCone φ ⟶ K⟦1⟧` of the standard triangle is
 `-fst φ`. -/
 @[reassoc]
@@ -82,6 +81,7 @@ lemma triangle_mor₃_f_shiftFunctorObjXIso_hom (p q : ℤ) (hpq : p + 1 = q) :
   apply ext_from φ q p hpq
   · simp
   · simp
+
 end mappingCone
 
 open mappingCone
@@ -90,8 +90,6 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
   [Preadditive C₁] [HasBinaryBiproducts C₁] [Preadditive C₂] [Preadditive D]
   [HasBinaryBiproducts D]
   (F : C₁ ⥤ C₂ ⥤ D) [F.Additive] [∀ X₁, (F.obj X₁).Additive]
-
-open mappingCone
 
 variable {K L : CochainComplex C₁ ℤ} (φ : K ⟶ L) (M : CochainComplex C₂ ℤ)
   [HasMapBifunctor K M F] [HasMapBifunctor L M F] [HasMapBifunctor (mappingCone φ) M F]
@@ -142,7 +140,7 @@ private lemma ι_inl_inv_f (p p' q n : ℤ) (hp : p' + 1 = p) (h : p + q = n + 1
     ιMapBifunctorOrZero_eq _ _ _ _ _ _ _ (by dsimp; omega)]
   simp [ComplexShape.ε₁_def]
 
-/-- The components of the inverse of `inv`. -/
+/-- The components of the inverse of `invHom`. -/
 private def homX (n : ℤ) : (mapBifunctor (mappingCone φ) M F).X n ⟶
     (mappingCone (mapBifunctorMap φ (𝟙 M) F (.up ℤ))).X n :=
   mapBifunctorDesc fun p q h ↦
@@ -189,16 +187,10 @@ private lemma inv_f_homX (n : ℤ) : (invHom F φ M).f n ≫ homX F φ M n = �
   · apply mapBifunctor.hom_ext
     intro p q h
     rw [inr_f_inv_f_assoc, ι_mapBifunctorMap_assoc, HomologicalComplex.id_f,
-      CategoryTheory.Functor.map_id, id_comp,
-      ι_homX]
+      CategoryTheory.Functor.map_id, id_comp, ι_homX]
     simp only [comp_add, ← NatTrans.comp_app_assoc, ← F.map_comp, inr_f_fst_v, inr_f_snd_v,
       F.map_id, F.map_zero, NatTrans.id_app, NatTrans.app_zero, zero_comp, zero_add, id_comp,
       comp_id]
-
-private instance (n : ℤ) : IsIso ((invHom F φ M).f n) :=
-  ⟨homX F φ M n, inv_f_homX F φ M n, homX_inv_f F φ M n⟩
-
-private instance : IsIso (invHom F φ M) := HomologicalComplex.Hom.isIso_of_components _
 
 end mapBifunctorMappingCone₁Iso
 
@@ -207,8 +199,10 @@ open mapBifunctorMappingCone₁Iso in
 for the tensor product, `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`. -/
 def mapBifunctorMappingCone₁Iso :
     mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F (.up ℤ)) :=
+  haveI (n : ℤ) : IsIso ((invHom F φ M).f n) :=
+    ⟨homX F φ M n, inv_f_homX F φ M n, homX_inv_f F φ M n⟩
+  haveI : IsIso (invHom F φ M) := HomologicalComplex.Hom.isIso_of_components _
   (asIso (invHom F φ M)).symm
-
 
 open mapBifunctorMappingCone₁Iso
 
