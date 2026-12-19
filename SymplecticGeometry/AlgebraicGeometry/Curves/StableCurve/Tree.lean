@@ -512,6 +512,33 @@ theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
       (heq_of_eq h)
   exact he'
 
+open Classical in
+/-- The flag point of a component toward itself is the junk value `∞`. -/
+@[simp]
+theorem flagPointToward_self (u : C.V) : C.flagPointToward u u = OnePoint.infty := by
+  rw [flagPointToward_def, dite_eq_right_iff]
+  rintro ⟨e, -, he⟩
+  exact absurd he (SerreGraph.not_crosses_self _ e)
+
+/-- **A component away from a node sees both of its ends in the same direction.** For a component
+`v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
+`C.data.snd f` is the flag point toward `C.data.fst f`. -/
+theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.data.fst f)
+    (hsnd : v ≠ C.data.snd f) :
+    C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hfst
+  rw [flagPointToward_eq_flagPoint hs he]
+  refine flagPointToward_eq_flagPoint hs <|
+    (C.isTree.isAcyclic.crosses_or_crosses he (C.isTree.nonempty_path v _)).resolve_right
+      fun h ↦ hsnd ?_
+  -- The only branch crossed from `C.data.snd f` to `C.data.fst f` is `(f, true)`, which
+  -- starts on `C.data.snd f`.
+  have hd := (C.isTree.isAcyclic.crosses_src_tgt_iff (f, true) (e := e)).1
+  rw [SerreGraph.tgt_def (serreGraph C.data) (f, true), serreGraph_rev, serreGraph_src,
+    serreGraph_src, flagPoint_true, Bool.not_true, flagPoint_false, sndPoint_def,
+    fstPoint_def] at hd
+  rw [← hs, hd h, serreGraph_src, flagPoint_true, sndPoint_def]
+
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :
     C.pointToward v i = (C.marking.point i).2 := by
