@@ -24,8 +24,9 @@ point by a slice chart becomes one near every point whose orbit passes through `
 
 ## Main results
 
-* `Flow.isSliceChart_toDiffeomorph_trans_restr`: the chart `e.restr D` composed with the time-`T`
-  diffeomorphism of the flow is a slice chart for `W`, with slice `L`.
+* `Flow.isSliceChart_toHomeomorph_trans_restr`: for any flow, `e.restr D` composed with the
+  time-`T` homeomorphism of the flow is a slice chart for `W`, with slice `L`; no smoothness is
+  needed.
 * `Flow.exists_isSliceChart_of_mem`: if moreover `e` lies in the maximal `C^n` atlas and
   `D ⊆ e.source`, every point whose orbit is in `D` at some time is in the source of a chart of
   the maximal `C^n` atlas that is a slice chart for `W`.
@@ -59,45 +60,44 @@ namespace Flow
 
 open TauCeti
 
-variable {𝕜 τ E H M : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace τ] [AddGroup τ]
-  [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞ω} {g : Flow τ M}
-  (hg : ∀ t, ContMDiff I I n (g t))
+variable {τ H M : Type*} [TopologicalSpace τ] [AddGroup τ] [TopologicalSpace H]
+  [TopologicalSpace M] {g : Flow τ M}
 
-/-- **Slice charts along a flow.** Let `g` be a flow by `C^n` maps, `W` a set invariant under
-`g`, and `D` an open set on which a chart `e` flattens `W` onto a set `L`: a point of `D` lies in
-`W` exactly when its image under `e` lies in `L`. For every time `T`, the chart `e` restricted to
-`D`, composed with the time-`T` diffeomorphism of `g`, flattens `W` onto `L`. -/
-theorem isSliceChart_toDiffeomorph_trans_restr {e : OpenPartialHomeomorph M H} {L : Set H}
+/-- **Slice charts along a flow.** Let `g` be a flow, `W` a set invariant under `g`, and `D` an
+open set on which a partial homeomorphism `e` flattens `W` onto a set `L`: a point of `D` lies in
+`W` exactly when its image under `e` lies in `L`. For every time `T`, `e` restricted to `D`,
+composed with the time-`T` homeomorphism of `g`, flattens `W` onto `L`. -/
+theorem isSliceChart_toHomeomorph_trans_restr {e : OpenPartialHomeomorph M H} {L : Set H}
     {W D : Set M} (hW : IsInvariant g W) (hD : IsOpen D) (hDW : ∀ y ∈ D, y ∈ W ↔ e y ∈ L)
     (T : τ) :
-    IsSliceChart ((g.toDiffeomorph hg T).toHomeomorph.transOpenPartialHomeomorph
-      (e.restr D)) L W := by
+    IsSliceChart ((g.toHomeomorph T).transOpenPartialHomeomorph (e.restr D)) L W := by
   refine isSliceChart_iff.2 fun z hz ↦ ?_
   simp only [Homeomorph.transOpenPartialHomeomorph_source, OpenPartialHomeomorph.restr_source,
-    hD.interior_eq, mem_preimage, Diffeomorph.coe_toHomeomorph, coe_toDiffeomorph] at hz
+    hD.interior_eq, mem_preimage, toHomeomorph_apply] at hz
   simp only [Homeomorph.transOpenPartialHomeomorph_apply, OpenPartialHomeomorph.restr_apply,
-    Diffeomorph.coe_toHomeomorph, Function.comp_apply, coe_toDiffeomorph]
+    toHomeomorph_apply, Function.comp_apply]
   rw [← hDW _ hz.2, hW.flow_apply_mem_iff]
 
-include hg in
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {I : ModelWithCorners 𝕜 E H} [ChartedSpace H M] {n : ℕ∞ω}
+
 /-- **A slice chart at every point whose orbit enters `D`.** Let `g` be a flow by `C^n` maps,
 `W` a set invariant under `g`, and `e` a chart of the maximal `C^n` atlas that flattens `W` onto
 a set `L` on an open subset `D` of its source. Then every point `y` whose orbit is in `D` at some
 time `T` lies in the source of a chart of the maximal `C^n` atlas that is a slice chart for `W`
-with slice `L`: the chart `e.restr D` composed with the time-`T` diffeomorphism of `g`
-(`Flow.isSliceChart_toDiffeomorph_trans_restr`). -/
-theorem exists_isSliceChart_of_mem [IsManifold I n M] {e : OpenPartialHomeomorph M H}
-    (he : e ∈ IsManifold.maximalAtlas I n M) {L : Set H} {W D : Set M} (hW : IsInvariant g W)
-    (hD : IsOpen D) (hDs : D ⊆ e.source) (hDW : ∀ y ∈ D, y ∈ W ↔ e y ∈ L) {y : M} {T : τ}
-    (hT : g T y ∈ D) :
+with slice `L`: the chart `e.restr D` composed with the time-`T` map of `g`
+(`Flow.isSliceChart_toHomeomorph_trans_restr`). -/
+theorem exists_isSliceChart_of_mem [IsManifold I n M] (hg : ∀ t, ContMDiff I I n (g t))
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I n M) {L : Set H}
+    {W D : Set M} (hW : IsInvariant g W) (hD : IsOpen D) (hDs : D ⊆ e.source)
+    (hDW : ∀ y ∈ D, y ∈ W ↔ e y ∈ L) {y : M} {T : τ} (hT : g T y ∈ D) :
     ∃ q : OpenPartialHomeomorph M H, y ∈ q.source ∧
       q ∈ IsManifold.maximalAtlas I n M ∧ IsSliceChart q L W := by
-  refine ⟨_, ?_, (g.toDiffeomorph hg T).transOpenPartialHomeomorph_mem_maximalAtlas le_rfl
-    (restr_mem_maximalAtlas _ he hD), isSliceChart_toDiffeomorph_trans_restr hg hW hD hDW T⟩
-  rw [Homeomorph.transOpenPartialHomeomorph_source, OpenPartialHomeomorph.restr_source,
-    hD.interior_eq, mem_preimage, Diffeomorph.coe_toHomeomorph, coe_toDiffeomorph]
-  exact ⟨hDs hT, hT⟩
+  have hq := (g.toDiffeomorph hg T).transOpenPartialHomeomorph_mem_maximalAtlas le_rfl
+    (restr_mem_maximalAtlas _ he hD)
+  rw [toDiffeomorph_toHomeomorph] at hq
+  refine ⟨_, ?_, hq, isSliceChart_toHomeomorph_trans_restr hW hD hDW T⟩
+  simpa [hD.interior_eq] using ⟨hDs hT, hT⟩
 
 end Flow
 
