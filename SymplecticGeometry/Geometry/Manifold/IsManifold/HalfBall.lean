@@ -36,6 +36,9 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   such as a finite-dimensional space, the preimages of closed balls `closedBall c s` with
   `0 ≤ s < r` are compact subsets of the preimage of a ball `ball c r` in the target, and every
   compact subset of it lies in one.
+  `OpenPartialHomeomorph.exists_subset_symm_image_closedBall_inter_halfSpace`: a compact subset
+  that `φ` sends into `f > 0` lies in the preimage of `closedBall c s ∩ {x | ε ≤ f x}` for some
+  `s < r` and `ε > 0`.
 * `OpenPartialHomeomorph.halfBallKerChart`: if the points of a set `N` in a half-ball are those
   that `φ` sends to the hyperplane `f = 0`, then `φ` restricts to a chart of `N` to `ker f` on
   that half-ball, built by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord` with the projection
@@ -151,6 +154,26 @@ theorem exists_subset_symm_image_closedBall_halfSpace [ProperSpace E] (hr : 0 < 
       (ball_subset_closedBall (hs (mem_image_of_mem φ hy)))
   · rw [← φ.symm_image_eq_source_inter_preimage hc]
     exact image_mono (closedBall_subset_ball (max_lt hsr hr))
+
+/-- Let `φ : M → {x | 0 ≤ f x}` be a chart, with `E` proper, let `r > 0` with `ball c r` in the
+target of `φ`, and let `L` be a compact subset of the half-ball `φ.source ∩ φ ⁻¹' ball c r` that
+`φ` sends into the open half-space `f > 0`. Then `L` lies in the preimage of the part
+`closedBall c s ∩ {x | ε ≤ f x}` of a smaller closed ball, for some `0 ≤ s < r` and `ε > 0`. -/
+theorem exists_subset_symm_image_closedBall_inter_halfSpace [ProperSpace E] (hr : 0 < r)
+    (hc : ball c r ⊆ φ.target) {L : Set M} (hL : IsCompact L)
+    (hLc : L ⊆ φ.source ∩ φ ⁻¹' ball c r) (hLf : ∀ y ∈ L, 0 < f (φ y)) :
+    ∃ s ε, 0 ≤ s ∧ s < r ∧ 0 < ε ∧
+      L ⊆ φ.symm '' (closedBall c s ∩ {x : {x : E | 0 ≤ f x} | ε ≤ f x}) := by
+  obtain ⟨s, hs0, hsr, hLs, -⟩ := φ.exists_subset_symm_image_closedBall_halfSpace hr hc hL hLc
+  have hLφ : IsCompact (φ '' L) :=
+    hL.image_of_continuousOn (φ.continuousOn.mono fun _ hy ↦ (hLc hy).1)
+  obtain ⟨ε, hε, hεL⟩ := hLφ.exists_forall_le' (f := fun x : {x : E | 0 ≤ f x} ↦ f x)
+    (f.continuous.comp continuous_subtypeVal).continuousOn
+    (by rintro _ ⟨y, hy, rfl⟩; exact hLf y hy)
+  refine ⟨s, ε, hs0, hsr, hε, fun y hy ↦ ⟨φ y, ⟨?_, hεL _ (mem_image_of_mem φ hy)⟩,
+    φ.left_inv (hLc hy).1⟩⟩
+  obtain ⟨x, hx, rfl⟩ := hLs hy
+  rwa [φ.right_inv (hc (closedBall_subset_ball hsr hx))]
 
 /-- `φ` restricted to the half-ball `φ.source ∩ φ ⁻¹' ball c r`. -/
 private theorem trans_ofSet_ball_source :

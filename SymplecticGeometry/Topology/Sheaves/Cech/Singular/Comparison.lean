@@ -54,6 +54,11 @@ hypercohomology in degree `n` of the presheaf of cochain complexes `V ↦ C^•(
   term into `cechSingularTotal L U`. The step on coefficients uses the behaviour of the
   coefficient comparison under composition and natural transformations of functors, from
   `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap`.
+* `cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ`, in
+  the namespace `TauCeti.LocalCoefficientSystem`: that component without the inclusion into the
+  total complex, on the factor of one tuple `a` in bidegree `(p, 0)`: the factor at `a` of the
+  Čech cochain, included into the `0`-cochains over the categorical product of the members
+  `U (a j)` and read on their intersection.
 * `cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply`, in the namespace
   `TauCeti.LocalCoefficientSystem`: the `0`-cochain given by a flat section `s` takes the value
   `s x` at each point `x`, through
@@ -362,6 +367,36 @@ lemma cechFlatSectionsToCechSingularTotal_f (p : ℕ) :
       exact h.symm.trans (_ ≫= _ ≫= (Category.comp_id _).symm)
     rw [hα, reassoc_of% core]
   exact key
+
+/-- **The factors of `cechFlatSectionsToCechSingularTotal_f`.** The right side of
+`cechFlatSectionsToCechSingularTotal_f` without its last factor, the inclusion into the total
+complex, followed by the projection `cechSingularBicomplexπ L U p a` onto the factor of the
+tuple `a` in bidegree `(p, 0)`, is the projection of the Čech cochain onto its factor at `a`,
+followed by the inclusion `flatSectionsToRestrictCochainsZero L` of the flat sections over the
+categorical product of the members `U (a j)` into its singular `0`-cochains, read on their
+intersection through `TopCat.coe_piObj_eq_openCoverTupleIntersection`. -/
+@[reassoc]
+lemma cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ
+    (p : ℕ) (a : Fin (p + 1) → ι) :
+    ((cechComplexFunctor U).map (flatSectionsToRestrictCochainsZero L)).f p ≫
+        ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℕ) 0)).inv.app (restrictCochainComplexPresheaf L)).f p ≫
+        ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
+        (cechSingularBicomplexπ L U p a).f 0 =
+      Pi.π _ a ≫ (flatSectionsToRestrictCochainsZero L).app (op (∏ᶜ fun j ↦ U (a j))) ≫
+        (eqToHom (congrArg L.restrictCochainComplex
+          (TopCat.coe_piObj_eq_openCoverTupleIntersection U a))).f 0 := by
+  have h₁ : ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
+      (cechSingularBicomplexπ L U p a).f 0 =
+        (Pi.π _ a : ((cechComplexFunctor U).obj (restrictCochainComplexPresheaf L)).X p ⟶ _).f 0 ≫
+          (eqToHom (congrArg L.restrictCochainComplex
+            (TopCat.coe_piObj_eq_openCoverTupleIntersection U a))).f 0 := by
+    rw [← HomologicalComplex.comp_f, cechComplexRestrictCochainComplexPresheafIso_hom_f_π,
+      cechXIso_hom_π_assoc]
+    exact HomologicalComplex.comp_f _ _ _
+  rw [h₁]
+  exact (_ ≫= cechComplexFunctorMapIso_inv_app_f_comp_map_π_assoc U _ _ p a _).trans
+    (cechComplexFunctor_map_f_π_assoc U _ (flatSectionsToRestrictCochainsZero L) p a _)
 
 /-- The step on total complexes of
 `toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation`: on the

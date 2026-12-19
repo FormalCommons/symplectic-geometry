@@ -52,7 +52,9 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
   `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
-  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification.
+  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification;
+  morphisms out of `f^* F` are determined by their composites with it
+  (`TopCat.Sheaf.pullback_hom_ext`).
 * `TopCat.Sheaf.stalkPullbackIso`: for any continuous map `f` and a sheaf `F` on `Y`, the
   isomorphism `(f^* F)_x ≅ F_{f x}` for the sheaf pullback `TopCat.Sheaf.pullback`.
 * `TopCat.Sheaf.germ_stalkPullbackIso_inv`, `TopCat.Sheaf.germ_stalkPullbackIso_hom`: the
@@ -191,6 +193,21 @@ theorem pullbackPushforwardUnit_comp_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A}
   rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom] at h
   rw [pullbackPushforwardUnit_def]
   exact h
+
+/-- Morphisms out of the sheaf pullback `f^* F` are determined by their composites with the unit
+`F ⟶ f_* f^* F`: two morphisms `f^* F ⟶ H` whose pushforwards agree after
+`pullbackPushforwardUnit` are equal. -/
+theorem pullback_hom_ext (f : X ⟶ Y) {F : Y.Sheaf A} {H : X.Sheaf A}
+    {α β : (pullback A f).obj F ⟶ H}
+    (h : pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map α.hom =
+      pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map β.hom) : α = β := by
+  have hα := pullbackPushforwardUnit_comp_homEquiv_symm f
+    ((pullbackPushforwardAdjunction A f).homEquiv F H α)
+  have hβ := pullbackPushforwardUnit_comp_homEquiv_symm f
+    ((pullbackPushforwardAdjunction A f).homEquiv F H β)
+  simp only [Equiv.symm_apply_apply] at hα hβ
+  refine ((pullbackPushforwardAdjunction A f).homEquiv F H).injective (ObjectProperty.hom_ext _ ?_)
+  rw [← hα, ← hβ, h]
 
 /-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
 pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
