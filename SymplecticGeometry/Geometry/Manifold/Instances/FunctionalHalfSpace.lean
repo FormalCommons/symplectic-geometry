@@ -10,9 +10,9 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
-import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
@@ -67,12 +67,11 @@ In the other direction, when `E` has dimension `n + 1`, a space `M` charted on
 `ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M`, meant as a local instance too. Its
 charts are those of `M` followed by the homeomorphism
 `ContinuousLinearMap.halfSpaceEuclideanHomeomorph hf hn`, the restriction of a linear isomorphism
-`E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` that carries `f` to the first coordinate
-(`ContinuousLinearMap.exists_continuousLinearEquiv_euclideanSpace_apply_zero`: split `E` along a
-vector on which `f` is `1` with Mathlib's `ContinuousLinearEquiv.equivOfRightInverse`, and put
-`f` first with Tau Ceti's `EuclideanSpace.consEquivL`). For it, the boundary and the interior of
-`M` for the model `𝓡∂ (n + 1)` are those for `f.halfSpaceModelWithCorners hf`
-(`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`,
+`E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` that carries `f` to the first coordinate, which the
+library's `ContinuousLinearMap.exists_continuousLinearEquiv_euclideanSpace_apply_zero` gives.
+For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are those for
+`f.halfSpaceModelWithCorners hf` (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`,
+`ContinuousLinearMap.interior_euclideanHalfSpaceChartedSpace` and
 `ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`), by Tau Ceti's
 `TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`.
 
@@ -422,30 +421,7 @@ section EuclideanHalfSpace
 open scoped Manifold
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E} {n : ℕ}
-
-/-- A nonzero continuous linear functional `f` on a real normed space of dimension `n + 1` is the
-first coordinate for some linear isomorphism of the space with `EuclideanSpace ℝ (Fin (n + 1))`:
-split off `f` along a vector on which it is `1`, identify `ker f` with `ℝⁿ`, and put the value of
-`f` first. -/
-theorem exists_continuousLinearEquiv_euclideanSpace_apply_zero (hf : f ≠ 0)
-    (hn : Module.finrank ℝ E = n + 1) :
-    ∃ L : E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)), ∀ x, L x 0 = f x := by
-  have : FiniteDimensional ℝ E := Module.finite_of_finrank_eq_succ hn
-  obtain ⟨v, hv⟩ := exists_apply_eq_one f hf
-  have hv' : f v ≠ 0 := by simp [hv]
-  have hk : Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) =
-      Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) := by
-    have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[ℝ] ℝ))
-      (fun h => hf (coe_injective h))
-    rw [finrank_euclideanSpace_fin]
-    omega
-  refine ⟨((ContinuousLinearEquiv.equivOfRightInverse f _
-    (f.rightInverse_toSpanSingleton_inv_smul hv')).trans
-      ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.ofFinrankEq hk))).trans
-    (EuclideanSpace.consEquivL ℝ n), fun x => ?_⟩
-  simp [EuclideanSpace.consEquivL_apply_zero]
-
-variable (hf : f ≠ 0) (hn : Module.finrank ℝ E = n + 1)
+  (hf : f ≠ 0) (hn : Module.finrank ℝ E = n + 1)
 
 /-- The half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a real normed space of
 dimension `n + 1` is homeomorphic to Mathlib's `EuclideanHalfSpace (n + 1)`, by a linear
@@ -465,6 +441,12 @@ theorem halfSpaceEuclideanHomeomorph_apply_zero (x : {x : E | 0 ≤ f x}) :
   rw [halfSpaceEuclideanHomeomorph, Homeomorph.subtype_apply_coe,
     ContinuousLinearEquiv.coe_toHomeomorph,
     (exists_continuousLinearEquiv_euclideanSpace_apply_zero hf hn).choose_spec]
+
+/-- The inverse of `halfSpaceEuclideanHomeomorph hf hn` carries the first coordinate to `f`. -/
+@[simp]
+theorem halfSpaceEuclideanHomeomorph_symm_apply (y : EuclideanHalfSpace (n + 1)) :
+    f ((halfSpaceEuclideanHomeomorph hf hn).symm y) = y.val 0 := by
+  rw [← halfSpaceEuclideanHomeomorph_apply_zero hf hn, Homeomorph.apply_symm_apply]
 
 variable (M : Type*) [TopologicalSpace M] [ChartedSpace {x : E | 0 ≤ f x} M]
 
@@ -516,6 +498,16 @@ theorem boundary_euclideanHalfSpaceChartedSpace :
 /-- Read in `EuclideanHalfSpace (n + 1)` through `euclideanHalfSpaceChartedSpace hf hn M`, a space
 charted on the half-space `{x | 0 ≤ f x}` has the interior that it has for the half-space model
 `f.halfSpaceModelWithCorners hf`. -/
+theorem interior_euclideanHalfSpaceChartedSpace :
+    @ModelWithCorners.interior _ _ _ _ _ _ _ (𝓡∂ (n + 1)) M _
+      (euclideanHalfSpaceChartedSpace hf hn M) = (f.halfSpaceModelWithCorners hf).interior M := by
+  let := euclideanHalfSpaceChartedSpace hf hn M
+  rw [← ModelWithCorners.compl_boundary, ← ModelWithCorners.compl_boundary,
+    boundary_euclideanHalfSpaceChartedSpace]
+
+/-- Read in `EuclideanHalfSpace (n + 1)` through `euclideanHalfSpaceChartedSpace hf hn M`, a space
+charted on the half-space `{x | 0 ≤ f x}` has, as an open set, the interior that it has for the
+half-space model `f.halfSpaceModelWithCorners hf`. -/
 theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
     @ModelWithCorners.interiorOpens _ _ _ M _ _ _ _ (𝓡∂ (n + 1)) _
       (euclideanHalfSpaceChartedSpace hf hn M) _ =
@@ -523,8 +515,7 @@ theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
   let := euclideanHalfSpaceChartedSpace hf hn M
   ext1
   rw [ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens,
-    ← ModelWithCorners.compl_boundary, ← ModelWithCorners.compl_boundary,
-    boundary_euclideanHalfSpaceChartedSpace]
+    interior_euclideanHalfSpaceChartedSpace]
 
 end EuclideanHalfSpace
 
