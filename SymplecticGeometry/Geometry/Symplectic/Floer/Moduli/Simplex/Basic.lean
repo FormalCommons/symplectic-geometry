@@ -15,6 +15,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Arctan
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -627,27 +629,6 @@ theorem simplexFlowField_eq_zero_iff {x : Fin n → ℝ} (hx : x ∈ orderPolyto
   rw [simplexFlowField_apply, Pi.zero_apply] at this
   nlinarith [pi_pos]
 
-/-- For `0 ≤ u`, the number `(2 / π) arctan u` lies in `[0, 1)`. -/
-theorem two_div_pi_mul_arctan_mem_Ico {u : ℝ} (hu : 0 ≤ u) :
-    2 / π * arctan u ∈ Ico (0 : ℝ) 1 := by
-  have hpi := pi_pos
-  have h2 := arctan_lt_pi_div_two u
-  refine ⟨mul_nonneg (by positivity) (arctan_nonneg.2 hu), ?_⟩
-  rw [div_mul_eq_mul_div, div_lt_one hpi]
-  linarith
-
-/-- The map `y ↦ tan (π y / 2)` takes `(2 / π) arctan u` to `u`. -/
-theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
-    tan (π * (2 / π * arctan u) / 2) = u := by
-  rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
-
-/-- For `y ∈ [0, 1)`, the number `π y / 2` lies in `(-(π / 2), π / 2)`, the interval on which
-`tan` is strictly increasing and `arctan` inverts it. -/
-theorem pi_mul_div_two_mem_Ioo_of_mem_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
-    π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
-  have := pi_pos
-  constructor <;> nlinarith [hy.1, hy.2]
-
 /-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
 with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
 `(2 / π) arctan (exp (-π² s) tan (π y / 2))` for `y ≠ 1`, and the constant `1` for `y = 1`, where
@@ -745,12 +726,9 @@ theorem hasDerivAt_simplexFlowCoord {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) (s : 
   have hd := ((((hasDerivAt_id s).const_mul (-π ^ 2)).exp.mul_const T).arctan).const_mul (2 / π)
   simp only [id] at hd
   convert hd using 1
-  -- `sin (2 arctan w) = 2 w / (1 + w²)`
-  have hw : 0 < 1 + w ^ 2 := by positivity
   have h2 : π * (2 / π * arctan w) = 2 * arctan w := by field_simp
-  rw [h2, sin_two_mul, sin_arctan, cos_arctan]
+  rw [h2, sin_two_mul_arctan]
   field_simp
-  rw [sq_sqrt hw.le]
   simp only [w, neg_mul]
   ring
 
