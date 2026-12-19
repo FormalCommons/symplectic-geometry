@@ -333,8 +333,7 @@ theorem localHomologyCollarSuspensionIso_hom_coefficient_naturality {R' : A} (φ
         (localHomologyCollarSuspensionIso hc z hDB hKB R' hDo k).hom := by
   have := isIso_singularHomologyδ_collarSegmentTriple hc z R' k
   rw [← cancel_mono (TopTriple.singularHomologyδOfSubset R' (compl_collarSegment_subset c z)
-    (k + 1) k)]
-  rw [Category.assoc, Category.assoc,
+    (k + 1) k), Category.assoc, Category.assoc,
     localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset,
     ← TopTriple.singularHomologyδOfSubset_coefficient_naturality,
     localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset_assoc,
@@ -346,8 +345,7 @@ theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R' : A} (φ
     (k : ℕ) :
     (localHomologyCollarSuspensionIso hc z hDB hKB R hDo k).inv ≫
         TopPair.singularHomologyCoefficientMap φ _ k =
-      (TopPair.ofSubset ({c (z, CollarModel.half)}ᶜ :
-          Set (TopCat.of X))).singularHomologyCoefficientMap φ (k + 1) ≫
+      TopPair.singularHomologyCoefficientMap φ _ (k + 1) ≫
         (localHomologyCollarSuspensionIso hc z hDB hKB R' hDo k).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
     localHomologyCollarSuspensionIso_hom_coefficient_naturality]
