@@ -1174,7 +1174,6 @@ theorem vertexEquiv_attachedCylinder (e : D.toTreeCurve.Iso D'.toTreeCurve) (v :
 
 /-- An isomorphism of trajectory domains preserves the index of the cylinder to which a component
 is attached. -/
-@[simp]
 theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
     D'.attachedIndex (e.toIso.vertexEquiv v) =
       Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) (D.attachedIndex v) := by
