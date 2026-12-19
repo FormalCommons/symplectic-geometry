@@ -205,13 +205,17 @@ theorem sigmaMap_sigmaMap_point_contractTail_contractTail_of_bridge [DecidablePr
 mark of `C` on the tail lies over the attaching point of the bridge on its other neighbour, and
 every other mark over itself. -/
 theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· = v₁)]
-    (hne : v₁ ≠ v₂) (l : N ⊕ R) :
+    (l : N ⊕ R) :
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
       (((C.contractBridge hbridge hp hm₂).contractTail
         (fst_flagPoint_contractBridge_eq_iff_of_tail C htail hbridge hp hm₂ hk)
-        (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂ hne)).marking.point l)) =
+        (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂
+          (by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp))).marking.point l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data ((p k.rev).1, !(p k.rev).2)
       else C.marking.point l := by
+  have hne : v₁ ≠ v₂ := by
+    rintro rfl
+    exact false_of_tail_of_bridge htail hbridge hp
   by_cases hl : (C.marking.point l).1 = v₁
   · have hlB : ((C.contractBridge hbridge hp hm₂).marking.point l).1 = ⟨v₁, hne⟩ :=
       Subtype.ext (by simpa [Marking.point_contractBridge] using hl)
@@ -230,7 +234,7 @@ theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· =
 /-- **The matching of flag pairs of the two curves reached.** A flag pair of the first curve is a
 flag pair of `C` with no branch on the tail or the bridge, and goes to the same flag pair of `C` in
 the second curve. -/
-@[expose] def contractTailBridgeFlagEquiv :
+def contractTailBridgeFlagEquiv :
     ((C.contractTail htail hm₁).contractTail
         (fst_flagPoint_contractTail_eq_iff_of_bridge C htail hm₁ hbridge hp hk)
         (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).Flag ≃
@@ -265,10 +269,10 @@ the second curve. -/
 /-- The matching of flag pairs of the two curves reached sends a flag pair to the same flag pair
 of `C`. -/
 @[simp]
-theorem map_val_contractTailBridgeFlagEquiv_apply (g) :
-    (C.contractTailBridgeFlagEquiv htail hm₁ hbridge hp hm₂ hk g).val.map Subtype.val =
+theorem unattach_val_contractTailBridgeFlagEquiv_apply (g) :
+    (C.contractTailBridgeFlagEquiv htail hm₁ hbridge hp hm₂ hk g).val.unattach =
       some g.val.val :=
-  rfl
+  (rfl)
 
 /-- **The arrow between the two curves reached by contracting a tail and the bridge it is attached
 to, in either order.** Both curves have the components of `C` other than the tail and the bridge,
@@ -320,7 +324,7 @@ def contractTailBridgeIso :
     rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id]
     exact (C.sigmaMap_sigmaMap_point_contractTail_contractTail_of_bridge htail hm₁ hbridge hp hm₂
       hk _).trans
-      (C.sigmaMap_sigmaMap_point_contractBridge_contractTail htail hm₁ hbridge hp hm₂ hk _ _).symm
+      (C.sigmaMap_sigmaMap_point_contractBridge_contractTail htail hm₁ hbridge hp hm₂ hk _).symm
 
 /-- The arrow between the two curves reached does not permute the auxiliary labels. -/
 @[simp]
