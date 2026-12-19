@@ -36,7 +36,8 @@ and shows that the homotopy colimit of the glued values is pure.
   element if there are any.
 * `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup`: the same for a join-semilattice
   `S` and `U s ∩ U t ⊆ U (s ⊔ t)`, where the greatest element is the join; the `U s` need not
-  cover `X`. This is the purity in Pardon's Lemma A.8.2.
+  cover `X`. This is the form of the purity in Pardon's Lemma A.8.2 from which the next theorem
+  is derived.
 * `TopCat.KPresheaf.isPure_comp_hocolimFunctor`: the purity in Pardon's Lemma A.8.2 as he states
   it, for cochain complexes of `R`-modules: the values are pure, `U` is a convex sup-closed cover,
   and an isomorphism `e` of interval diagrams identifies the K-presheaves of the extensions by
@@ -44,7 +45,9 @@ and shows that the homotopy colimit of the glued values is pure.
   stalks of `e` on the points `{x}` (`TopCat.Presheaf.stalkIsoToKPresheafObj`) give the
   hypotheses of the previous theorem.
 
-The two theorems on purity are the `ℤ`-graded counterparts of Tau Ceti's
+The theorems `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_isGreatest` and
+`TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup` are the `ℤ`-graded counterparts
+of Tau Ceti's
 `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_isGreatest` and
 `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`
 (`TauCeti/Topology/Sheaves/KSheaf/Pure/Gluing.lean`), for chain complexes indexed by `ℕ`, and
@@ -223,20 +226,11 @@ theorem isPure_comp_hocolimFunctor
     · exact (quasiIsoAt_iff_exactAt _ _
         ((hF J).exactAt_singleton x hi)).2 ((hF I).exactAt_singleton x hi)
     rw [quasiIsoAt_iff_isIso_homologyMap]
-    have : IsIso (Presheaf.toKPresheafFunctorMapApp
-        ((G.extendByZeroIntervalDiagram hU.inf_le_of_le_of_le).map (homOfLE h).op).hom {x}) :=
-      (Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff _ x).2
-        (TopCat.Sheaf.isIso_stalkFunctor_map_extendByZeroIntervalDiagram_map G _ (homOfLE h).op hx)
-    have hc := congr_app (e.hom.naturality (homOfLE h).op) (op {x})
-    simp only [NatTrans.comp_app, Functor.flip_map_app, Functor.comp_obj,
-      Functor.whiskeringRight_obj_obj, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
-      ObjectProperty.ι_map, Presheaf.toKPresheafFunctor_map, Presheaf.toKPresheafFunctorMap_app]
-      at hc this
-    have : IsIso ((e.hom.app (op J)).app (op {x}) ≫
-        HomologicalComplex.homologyMap ((F.obj (op {x})).map (homOfLE h).op) 0) := by
-      rw [← hc]
-      infer_instance
-    exact IsIso.of_isIso_comp_left ((e.hom.app (op J)).app (op {x})) _
+    exact (NatIso.isIso_map_iff (Functor.isoWhiskerRight e ((evaluation _ _).obj (op {x})))
+        (homOfLE h).op).1
+      ((Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff _ x).2
+        (TopCat.Sheaf.isIso_stalkFunctor_map_extendByZeroIntervalDiagram_map G _ (homOfLE h).op
+          hx))
 
 end TopCat.KPresheaf
 
