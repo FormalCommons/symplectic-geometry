@@ -279,7 +279,7 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
     rw [levelPoint_def]
     exact .inr ((Flow.apply_mem_stableSet_iff _ _).2 h)
   have hSinv : IsInvariant hX.flow S := fun t x hx ↦
-    ⟨Flow.isInvariant_setOf_exists_apply_eq hX.flow f a t hx.1, by
+    ⟨Flow.isInvariant_setOfPred_exists_apply_eq hX.flow f a t hx.1, by
       rw [mem_preimage, hX.levelPoint_flow_of_isRegularValue ha hx.1]; exact hx.2⟩
   -- Induct on the number of critical points below `p`.
   induction hn : {c ∈ criticalPoints 𝓘(ℝ, E) f | f c < f p}.ncard
