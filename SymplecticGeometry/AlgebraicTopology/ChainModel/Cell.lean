@@ -445,6 +445,24 @@ theorem simplex_stratum_eq_iff {n : ℕ} {x : simplex n} {V : (simplex n).Idx} :
     (simplex n).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (simplex_stratum x).symm ▸ Subtype.ext_iff
 
+/-- `simplex_stratum_le_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
+`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
+@[simp]
+theorem simplex_stratum_le_mk_iff {n : ℕ} {x : simplex n} {V : Finset (Fin (n + 1))}
+    {hV : V.Nonempty} :
+    (simplex n).stratum x ≤ (⟨V, hV⟩ : (simplex n).Idx) ↔
+      (Convexity.StdSimplex.weights x).support ⊆ V :=
+  simplex_stratum_le_iff
+
+/-- `simplex_stratum_eq_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
+`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
+@[simp]
+theorem simplex_stratum_eq_mk_iff {n : ℕ} {x : simplex n} {V : Finset (Fin (n + 1))}
+    {hV : V.Nonempty} :
+    (simplex n).stratum x = (⟨V, hV⟩ : (simplex n).Idx) ↔
+      (Convexity.StdSimplex.weights x).support = V :=
+  simplex_stratum_eq_iff
+
 /-! ### The model circle -/
 
 open AbstractSimplicialComplex in
