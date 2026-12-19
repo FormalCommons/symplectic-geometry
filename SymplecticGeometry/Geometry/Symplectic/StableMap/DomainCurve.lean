@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.CategoryTheory.EqToHom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -22,6 +23,11 @@ import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.LinearAlgebra.Complex.LinearPart
+import TauCeti.Geometry.Manifold.ContMDiff.Sigma
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
 # Stable domain curves
@@ -768,6 +774,191 @@ theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
 end CurveChart
 
 end CurveChart
+
+section ThreePointedSphere
+
+open scoped TauCeti.ComplexManifold
+
+/-- The points `0`, `1` and `∞` of the Riemann sphere. -/
+def zeroOneInfty : Fin 3 ↪ OnePoint ℂ :=
+  ⟨![((0 : ℂ) : OnePoint ℂ), ((1 : ℂ) : OnePoint ℂ), OnePoint.infty], by
+    intro a b h
+    fin_cases a <;> fin_cases b <;> simp_all⟩
+
+/-- **The Riemann sphere with the three ordered marks `0`, `1`, `∞`** and no auxiliary mark: the
+curve of the configuration `zeroOneInfty` (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`),
+with one component and no node. It is reducible, so that the instances of `OnePoint ℂ` and of the
+curve of a configuration apply to its components and nodes. -/
+abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3) (Fin 0) :=
+  let C := StableCurve.TreeCurve.ofConfig
+    ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans zeroOneInfty)
+  ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
+
+/-- The special points of the component of `threePointedSphere` are its three marks. -/
+theorem specialPoints_threePointedSphere (i : threePointedSphere.ι) :
+    threePointedSphere.marking.specialPoints i = Set.range zeroOneInfty := by
+  refine (StableCurve.TreeCurve.specialPoints_ofConfig
+    ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans zeroOneInfty) i).trans ?_
+  rw [Function.Embedding.coe_trans, Set.range_comp, Equiv.coe_toEmbedding,
+    Equiv.range_eq_univ, Set.image_univ]
+
+/-- The component of `threePointedSphere` carries more than two special points. -/
+theorem two_lt_encard_specialPoints_threePointedSphere (i : threePointedSphere.ι) :
+    2 < (threePointedSphere.marking.specialPoints i).encard := by
+  rw [specialPoints_threePointedSphere, zeroOneInfty.injective.encard_range,
+    ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+  norm_num
+
+/-- **The thrice-marked Riemann sphere is a stable curve of genus `0`.** -/
+theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePointedSphere := by
+  refine .mk ?_ ?_
+  · have := arithmeticGenus_dualGraph_add_card (fun i ↦ surfaceGenus (threePointedSphere.X i))
+      threePointedSphere.marking
+    simpa [surfaceGenus_onePoint_complex, nodeSet_eq_range_nodeOfFlag, Set.range_eq_empty]
+      using this
+  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
+      (fun _ ↦ Diffeomorph.refl _ _ _)]
+    exact two_lt_encard_specialPoints_threePointedSphere
+
+/-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
+fixes the marks, since there are no auxiliary marks, and it fixes the only component; on it, it is
+a biholomorphism of the Riemann sphere fixing three points
+(`Diffeomorph.fixingSubgroup_eq_bot_of_two_lt_encard`). -/
+instance : Subsingleton (AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) := by
+  have hbot (i : threePointedSphere.ι) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+      (threePointedSphere.marking.specialPoints i) = ⊥ :=
+    (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞).fixingSubgroup_eq_bot_of_two_lt_encard (by simp)
+      (two_lt_encard_specialPoints_threePointedSphere i)
+  have hord (e : AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) :
+      e ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking :=
+    (AuxiliaryAut.mem_ordered_iff e).2 (Subsingleton.elim _ _)
+  have hker (e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking) :
+      e ∈ (AuxiliaryAut.combinatorialAction 𝓘(ℂ) ∞ threePointedSphere.marking).ker :=
+    Subsingleton.elim _ _
+  refine ⟨fun e f ↦ ?_⟩
+  have := AuxiliaryAut.kernelComponent_injective (a₁ := ⟨⟨e, hord e⟩, hker _⟩)
+    (a₂ := ⟨⟨f, hord f⟩, hker _⟩) (funext fun i ↦ ?_)
+  · exact congrArg (fun x ↦ x.val.val) this
+  · refine Subtype.ext ?_
+    rw [(Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _),
+      (Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _)]
+
+/-- The trivial family of the Riemann sphere over the point `CurveChartModel 0 3 0`. -/
+local notation "pointFamily" =>
+  NodalCurveFamily.trivial 𝓘(ℝ, CurveChartModel 0 3 0) (CurveChartModel 0 3 0) (OnePoint ℂ)
+
+/-- The map from the glued curve of `threePointedSphere` to the fibre over `b` of the trivial
+family, induced by `z ↦ (b, z)` on the normalization. -/
+private def threePointedSphereLift (b : CurveChartModel 0 3 0) :
+    GluedCurve threePointedSphere.data → (pointFamily).fibre b :=
+  GluedCurve.lift threePointedSphere.data (fun z ↦ ⟨(b, z.2), rfl⟩) (fun f ↦ isEmptyElim f)
+
+private theorem bijective_threePointedSphereLift (b : CurveChartModel 0 3 0) :
+    Function.Bijective (threePointedSphereLift b) := by
+  refine ⟨fun x y ↦ ?_, fun x ↦
+    ⟨Quotient.mk _ ⟨default, x.val.2⟩, Subtype.ext <| by
+      rw [threePointedSphereLift, GluedCurve.lift_mk]
+      exact Prod.ext x.property.symm rfl⟩⟩
+  induction x using Quotient.inductionOn
+  induction y using Quotient.inductionOn
+  intro h
+  simp only [threePointedSphereLift, GluedCurve.lift_mk] at h
+  exact congrArg _ (Sigma.ext (Subsingleton.elim _ _) (heq_of_eq
+    (congrArg (fun p : CurveChartModel 0 3 0 × OnePoint ℂ ↦ p.2) (congrArg Subtype.val h))))
+
+/-- The homeomorphism from the glued curve of `threePointedSphere`, which has no node, onto the
+fibre over `b` of the trivial family of the Riemann sphere: a continuous bijection from a compact
+space onto a Hausdorff one. -/
+def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
+    GluedCurve threePointedSphere.data ≃ₜ (pointFamily).fibre b :=
+  @Continuous.homeoOfEquivCompactToT2 _ _ _ _ _ _
+    (Equiv.ofBijective _ (bijective_threePointedSphereLift b))
+    (GluedCurve.continuous_lift _ _ (fun f ↦ isEmptyElim f) (continuous_sigma fun _ ↦
+      (continuous_const.prodMk continuous_id).subtype_mk _))
+
+/-- The homeomorphism `threePointedSphereHomeomorph b` sends the class of a point `z` of the
+normalization to `(b, z)`. -/
+@[simp]
+theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
+    (z : Σ i, threePointedSphere.X i) :
+    (threePointedSphereHomeomorph b (Quotient.mk _ z) : CurveChartModel 0 3 0 × OnePoint ℂ) =
+      (b, z.2) := by
+  simp [threePointedSphereHomeomorph, Continuous.homeoOfEquivCompactToT2, threePointedSphereLift]
+
+/-- The trivial action of `Unit` on a type. -/
+private abbrev trivialUnitAction (α : Type) : MulAction Unit α where
+  smul _ a := a
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- **A chart of stable curves with a nonempty base**: the thrice-marked Riemann sphere
+`threePointedSphere` over the point `CurveChartModel 0 3 0`, of dimension `6 · 0 - 6 + 2 · 3 = 0`,
+with the trivial group `Unit`. The family is the trivial family of the Riemann sphere
+(`NodalCurveFamily.trivial`), the marks are the constant sections at `0`, `1`, `∞`, and the arrows
+`fibreIso` are identities. -/
+def threePointedSphereChart : CurveChart 0 3 0 where
+  Γ := Unit
+  B := CurveChartModel 0 3 0
+  mulActionB := trivialUnitAction _
+  contMDiff_smul _ := contMDiff_id
+  X := CurveChartModel 0 3 0 × OnePoint ℂ
+  Y := CurveChartModel 0 3 0 × OnePoint ℂ
+  family := pointFamily
+  fibre _ := threePointedSphere
+  isStableDomainCurve_fibre _ := isStableDomainCurve_threePointedSphere
+  fibreHomeomorph := threePointedSphereHomeomorph
+  fibreHomeomorph_mem_nodes_iff b z := by
+    simp [NodalCurveFamily.trivial_nodes, nodeSet_eq_range_nodeOfFlag]
+  exists_normalizationLift b := by
+    refine ⟨fun z ↦ (b, z.2), fun ⟨i, x⟩ _ ↦
+      ⟨(coe_threePointedSphereHomeomorph_mk b _).symm, ?_, fun v hv ↦ ?_⟩⟩
+    · exact (TauCeti.contMDiffAt_sigma_iff.mpr
+        ((contMDiff_const.prodMk contMDiff_id : ContMDiff _ _ ∞ _) x)).mdifferentiableAt (by simp)
+    · have hD (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ))
+          (fun z : Σ i, threePointedSphere.X i ↦
+            ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) ⟨i, x⟩ w = (0, w) := by
+        rw [TauCeti.mfderiv_sigma]
+        exact mfderiv_prodMk_right_apply w
+      simp only [NodalCurveFamily.trivial_verticalStructure_apply, hD]
+      -- Both sides are `(0, i v)`, the zero being read in the tangent space of the base and in
+      -- `CurveChartModel 0 3 0`, which agree by definition only.
+      rfl
+  markSection k b := (b, (threePointedSphere.marking.point k).2)
+  contMDiff_markSection _ :=
+    contMDiff_id.prodMk (contMDiff_const (I := 𝓘(ℝ, CurveChartModel 0 3 0)) (I' := 𝓘(ℝ, ℂ)))
+  incl_markSection _ b := (coe_threePointedSphereHomeomorph_mk b _).symm
+  mulActionX := trivialUnitAction _
+  continuousConstSMulX := ⟨fun _ ↦ continuous_id⟩
+  proj_smul _ _ := rfl
+  exists_contMDiff_smul_incl _ := ⟨id, contMDiff_id, fun _ ↦ rfl⟩
+  fibreIso _ _ := 𝟙 _
+  smul_fibreHomeomorph γ b z := by simp [AuxiliaryMarkedCurve.id_def]
+  isIsomorphic_fibre_iff b b' :=
+    ⟨fun _ ↦ ⟨(), Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _⟩, fun _ ↦ ⟨Iso.refl _⟩⟩
+  bijective_fibreIso b := ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦
+    ⟨⟨(), rfl⟩, Subsingleton.elim (α := AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) _ _⟩⟩
+
+/-- The curve over every point of `threePointedSphereChart` is `threePointedSphere`. -/
+@[simp]
+theorem threePointedSphereChart_fibre (b : threePointedSphereChart.B) :
+    threePointedSphereChart.fibre b = threePointedSphere :=
+  (rfl)
+
+/-- **The classifying map of `threePointedSphereChart`** sends its point to the class of the
+thrice-marked Riemann sphere. -/
+theorem classify_threePointedSphereChart (b : threePointedSphereChart.B) :
+    threePointedSphereChart.classify b =
+      curveModuli.mk threePointedSphere isStableDomainCurve_threePointedSphere := by
+  simp only [CurveChart.classify_def, threePointedSphereChart_fibre]
+
+/-- **The stabilizer of the point of `threePointedSphereChart`** is the whole group, which is
+trivial, as is the automorphism group of the curve over it. -/
+theorem card_stabilizer_threePointedSphereChart (b : threePointedSphereChart.B) :
+    Nat.card (MulAction.stabilizer threePointedSphereChart.Γ b) = 1 := by
+  rw [CurveChart.card_stabilizer, threePointedSphereChart_fibre]
+  exact Nat.card_unique
+
+end ThreePointedSphere
 
 end SymplecticGeometry
 
