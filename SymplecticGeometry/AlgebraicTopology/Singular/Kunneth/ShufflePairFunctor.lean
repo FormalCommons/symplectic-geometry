@@ -27,7 +27,10 @@ Tau Ceti's `TopPair.isoOfSubsetRange` identifies with the pair `(Q.fst, Set.rang
 followed by a map of coefficients `R ⊗ S ⟶ T`
 (`TopCat.singularChainComplexFunctorShuffleTopPair`), with its naturality in both pairs. It has
 the shape of Tau Ceti's `TopPair.shufflePairMap`, which is stated for
-`TopPair.singularChainComplex` and has no naturality in the pairs.
+`TopPair.singularChainComplex` and has no naturality in the pairs. Reading the first pair through
+`TopPair.isoOfSubsetRange` as well gives the shuffle map of two topological pairs
+(`TopCat.singularChainComplexFunctorShuffleTopPairs`), with target the pair of
+`TopPair.prodSubspace`.
 
 ## Main definitions
 
@@ -35,6 +38,8 @@ the shape of Tau Ceti's `TopPair.shufflePairMap`, which is stated for
   values of `TopPair.singularChainComplexFunctor`.
 * `TopCat.singularChainComplexFunctorShuffleTopPair`: the shuffle map of `(X, A)` with a
   topological pair, followed by a map of coefficients.
+* `TopCat.singularChainComplexFunctorShuffleTopPairs`: the shuffle map of two topological pairs,
+  followed by a map of coefficients.
 
 ## Main results
 
@@ -145,5 +150,23 @@ theorem singularChainComplexFunctorShuffleTopPair_naturality {X' : TopCat.{u}} {
     ← Category.id_comp (((TopPair.singularChainComplexFunctor C).obj R).map _),
     mapBifunctorMap_comp_assoc, reassoc_of% hn, NatTrans.naturality]
   simp only [Category.assoc]
+
+/-- The shuffle map of two topological pairs `P = (X, A)` and `Q = (Y, B)`, followed by a map of
+coefficients `μ : R ⊗ S ⟶ T`, with target the pair `(X × Y, A × Y ∪ X × B)` of
+`TopPair.prodSubspace`: `TopCat.singularChainComplexFunctorShuffleTopPair` for the pair
+`(X, Set.range P.map)`, which `TopPair.isoOfSubsetRange` identifies with `P`. -/
+def singularChainComplexFunctorShuffleTopPairs (P Q : TopPair.{u}) {T : C} (μ : R ⊗ S ⟶ T) :
+    ((TopPair.singularChainComplexFunctor C).obj R).obj P ⊗
+        ((TopPair.singularChainComplexFunctor C).obj S).obj Q ⟶
+      ((TopPair.singularChainComplexFunctor C).obj T).obj (TopPair.ofSubset (P.prodSubspace Q)) :=
+  ((TopPair.singularChainComplexFunctor C).obj R).map (TopPair.isoOfSubsetRange P).hom ▷ _ ≫
+    singularChainComplexFunctorShuffleTopPair P.fst (Set.range P.map) R S Q μ
+
+lemma singularChainComplexFunctorShuffleTopPairs_def (P Q : TopPair.{u}) {T : C}
+    (μ : R ⊗ S ⟶ T) :
+    singularChainComplexFunctorShuffleTopPairs R S P Q μ =
+      ((TopPair.singularChainComplexFunctor C).obj R).map (TopPair.isoOfSubsetRange P).hom ▷ _ ≫
+        singularChainComplexFunctorShuffleTopPair P.fst (Set.range P.map) R S Q μ :=
+  (rfl)
 
 end TopCat
