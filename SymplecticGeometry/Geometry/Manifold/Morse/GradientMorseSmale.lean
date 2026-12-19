@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Gradient
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Morse.Trajectory
 
@@ -33,11 +34,15 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`. It fixes the
   critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f` decreases along
-  its orbits (`SymplecticGeometry.antitone_negGradientFlow`), strictly along those that are not
-  rest points (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
-  `IsMIntegralCurve.strictAnti_comp_neg_mgradient`). Its rest points are the critical points
-  (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). Its time maps are `C^n` when `f` is
-  `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
+  its orbits, strictly along those that are not rest points
+  (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
+  `IsMIntegralCurve.strictAnti_comp_neg_mgradient`), so it is a strict Lyapunov function of the
+  flow (`SymplecticGeometry.antitone_negGradientFlow`,
+  `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`); in particular a point
+  whose orbit converges to the same point `x` in both time directions is `x`
+  (`SymplecticGeometry.eq_of_mem_unstableSet_inter_stableSet_negGradientFlow`). Its rest points are
+  the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). Its time maps
+  are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 * `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
   and `b` of `f`, at each point `y` of the unstable set of `a` and the stable set of `b` for the
   flow of `-∇f`, the spans of the tangent cones of these two sets span the tangent space at `y`.
@@ -58,7 +63,7 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
   for `SymplecticGeometry.negGradientFlow`.
 
 `SymplecticGeometry.negGradientFlow`, `SymplecticGeometry.negGradientFlow_apply`,
-`SymplecticGeometry.negGradientFlow_eq_self`, `SymplecticGeometry.antitone_negGradientFlow` and
+`SymplecticGeometry.negGradientFlow_eq_self` and
 `SymplecticGeometry.negGradientStableSet_eq_biUnion_stableSet` follow Tau Ceti's private
 declarations of the same names in `TauCeti.Geometry.Manifold.Morse.Lojasiewicz.Retraction`, for a
 metric given explicitly and a compact manifold in place of a complete negative gradient.
@@ -115,19 +120,6 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
 
-/-- The value of `f` decreases along the orbits of the negative gradient flow. -/
-theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x : M) :
-    Antitone fun t ↦ f (negGradientFlow g hf t x) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  have huniv := (isCompleteVectorField_of_compactSpace
-    (g.contMDiff_neg_mgradient hf)).maximalIntegralCurveInterval_eq_univ x
-  intro s t hst
-  simp only [negGradientFlow_apply]
-  exact antitoneOn_comp_maximalIntegralCurve_neg_mgradient hf (by simp [huniv]) (by simp [huniv])
-    hst
-
 /-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
 point.** -/
 theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
@@ -140,6 +132,28 @@ theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {
     rw [Flow.map_zero_apply] at hc
     exact hs (negGradientFlow_eq_self g hf hc s)
   exact (isMIntegralCurve_negGradientFlow g hf x).strictAnti_comp_neg_mgradient hf hx₀
+
+/-- The value of `f` decreases along the orbits of the negative gradient flow. -/
+theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x : M) :
+    Antitone fun t ↦ f (negGradientFlow g hf t x) :=
+  Flow.antitone_apply_of_strictAnti (fun _ ↦ strictAnti_negGradientFlow g hf) x
+
+/-- **An orbit along which `f` is constant is a rest point** of the negative gradient flow, since
+`f` decreases strictly along the orbit of every point that the flow moves. -/
+theorem negGradientFlow_apply_eq_self_of_forall_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) (t : ℝ) :
+    negGradientFlow g hf t y = y :=
+  Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti (strictAnti_negGradientFlow g hf) hy t
+
+/-- **A trajectory from a point back to itself is constant.** If the orbit of `y` converges to the
+same point `x` in backward and in forward time, then `y = x`. -/
+theorem eq_of_mem_unstableSet_inter_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hy : y ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet x) :
+    y = x :=
+  Flow.eq_of_mem_unstableSet_inter_stableSet_of_antitone hf.continuous.continuousAt
+    (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
+    hy
 
 /-- The rest points of the negative gradient flow are the critical points of `f`. -/
 theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p : M} :
