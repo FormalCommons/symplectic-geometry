@@ -27,7 +27,7 @@ This file gives the maps into and out of that charted interior. A `C^n` map into
 in the interior is `C^n` into `I.interior M` (`ContMDiff.codRestrict_interior`), since read in
 the chart of the interior it is the map followed by an extended chart of `M`. The open subset
 `I.interiorOpens M` and the charted interior `I.interior M` have the same points, and the
-identity between them is a `C^n` diffeomorphism at every `n` once `M` is `C¹`
+identity between them is a `C^n` diffeomorphism at every `n`, with no smoothness of `M`
 (`ModelWithCorners.interiorOpensDiffeomorph`): into `I.interior M` by the previous result, and
 into `I.interiorOpens M` by Tau Ceti's `TauCeti.ContMDiff.subtypeVal_comp_iff` and
 `ModelWithCorners.contMDiff_subtypeVal_interior`. Orientations of `I.interiorOpens M` are carried
@@ -36,7 +36,7 @@ across it by `TauCeti.Manifold.Orientation.map`.
 ## Main definitions
 
 * `ModelWithCorners.interiorOpensDiffeomorph I M n`: for `E` finite-dimensional, the identity of
-  the interior of a `C¹` manifold `M`, as a `C^n` diffeomorphism, at every regularity `n`, from
+  the interior of `M`, as a `C^n` diffeomorphism, at every regularity `n`, from
   the open subset `I.interiorOpens M` to Tau Ceti's charted interior `I.interior M`.
 * `TauCeti.Manifold.Orientation.toInterior`: an orientation of `I.interiorOpens M`, carried to
   `I.interior M`. For the interior of a manifold `S` with boundary oriented by `o`, the
@@ -49,7 +49,7 @@ across it by `TauCeti.Manifold.Orientation.map`.
 * `ModelWithCorners.coe_interiorOpensDiffeomorph_apply`,
   `ModelWithCorners.coe_interiorOpensDiffeomorph_symm_apply`: the diffeomorphism
   `I.interiorOpens M ≃ I.interior M` and its inverse fix the underlying points of `M`.
-* `ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior'`: for a `C¹` manifold `M`, the
+* `ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior'`: with no smoothness of `M`, the
   inclusion `I.interior M → M` is a `C^n` local diffeomorphism at every `n`.
 * `ModelWithCorners.mfderiv_comp_subtypeVal_interior`: since the differential of the inclusion
   is the identity (Tau Ceti's `ModelWithCorners.mfderiv_subtypeVal_interior`), precomposing a map
@@ -87,12 +87,11 @@ namespace ModelWithCorners
 
 variable {𝕜 E H : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
   {J : ModelWithCorners 𝕜 E' H'} {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
 
-omit [IsManifold I 1 M] in
 /-- A `C^n` map `f : N → M`, with values in the interior of `M`, is `C^n` as a map into Tau
 Ceti's charted interior `I.interior M`, modelled on `E`. No smoothness of `M` is needed. -/
 theorem _root_.ContMDiff.codRestrict_interior {n : ℕ∞ω} {f : N → M}
@@ -111,9 +110,10 @@ theorem _root_.ContMDiff.codRestrict_interior {n : ℕ∞ω} {f : N → M}
   exact (contMDiffAt_iff_target.1 (hf x)).2
 
 variable (I M) in
-/-- For a `C¹` manifold `M` over a finite-dimensional space `E`, the identity of the interior
-of `M`, as a `C^n` diffeomorphism from the open subset `I.interiorOpens M`, modelled on `I`, to
-Tau Ceti's charted interior `I.interior M`, modelled on `E`, at every regularity `n`. -/
+/-- For a charted space `M` over a finite-dimensional space `E`, with no smoothness, the identity
+of the interior of `M`, as a `C^n` diffeomorphism from the open subset `I.interiorOpens M`,
+modelled on `I`, to Tau Ceti's charted interior `I.interior M`, modelled on `E`, at every
+regularity `n`. -/
 def interiorOpensDiffeomorph (n : ℕ∞ω) :
     I.interiorOpens M ≃ₘ^n⟮I, 𝓘(𝕜, E)⟯ I.interior M where
   toEquiv := Equiv.subtypeEquivRight fun _ ↦ I.mem_interiorOpens_iff_mem_interior
@@ -145,10 +145,10 @@ theorem coe_interiorOpensDiffeomorph_symm_apply (x : I.interior M) :
     ((interiorOpensDiffeomorph I M n).symm x : M) = x := by
   rw [coe_interiorOpensDiffeomorph_symm]
 
-/-- For a `C¹` manifold `M` over a finite-dimensional space `E`, the inclusion of Tau Ceti's
-charted interior `I.interior M`, modelled on `E`, into `M` is a `C^n` local diffeomorphism, at
-every regularity `n`. Tau Ceti's `ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior` asks
-for `M` to be `C^n`. -/
+/-- For a charted space `M` over a finite-dimensional space `E`, with no smoothness, the inclusion
+of Tau Ceti's charted interior `I.interior M`, modelled on `E`, into `M` is a `C^n` local
+diffeomorphism, at every regularity `n`. Tau Ceti's
+`ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior` asks for `M` to be `C^n`. -/
 theorem isLocalDiffeomorph_subtypeVal_interior' :
     IsLocalDiffeomorph 𝓘(𝕜, E) I n (Subtype.val : I.interior M → M) := by
   intro x
@@ -157,7 +157,6 @@ theorem isLocalDiffeomorph_subtypeVal_interior' :
   ext y
   simp only [coe_interiorOpensDiffeomorph_symm_apply]
 
-omit [IsManifold I 1 M] in
 /-- Precomposing a map `g : M → N`, differentiable at an interior point `x`, with the inclusion of
 Tau Ceti's charted interior `I.interior M` does not change its differential at `x`. -/
 theorem mfderiv_comp_subtypeVal_interior {g : M → N} (x : I.interior M)
