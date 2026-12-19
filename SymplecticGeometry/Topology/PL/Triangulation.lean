@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
 public import TauCeti.Topology.PL.Map
 public import TauCeti.Topology.Triangulable.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import TauCeti.Topology.PL.Simplicial
@@ -80,6 +81,212 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex Set
+
+/-! ### Ordered products with the lexicographic vertex order -/
+
+namespace AbstractSimplicialComplex
+
+open PreAbstractSimplicialComplex.SimplicialMap
+
+variable {α β : Type*} [LinearOrder α] [LinearOrder β]
+
+/-- The ordered (staircase) product `K.orderedProd L`, with its vertices relabelled through
+`toLex`, so that its vertex type `α ×ₗ β` is linearly ordered. On each face the lexicographic
+order agrees with the coordinatewise one. -/
+def orderedProdLex (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
+    AbstractSimplicialComplex (α ×ₗ β) :=
+  PreAbstractSimplicialComplex.toAbstractSimplicialComplex (α ×ₗ β)
+    ((K.orderedProd L).toPreAbstractSimplicialComplex.map toLex) fun v =>
+      ⟨{ofLex v}, (K.orderedProd L).singleton_mem (ofLex v), by simp⟩
+
+variable {K : AbstractSimplicialComplex α} {L : AbstractSimplicialComplex β}
+
+/-- Forgetting the singletons, `K.orderedProdLex L` is the image of the ordered product under
+`toLex`. -/
+theorem orderedProdLex_toPreAbstractSimplicialComplex :
+    (K.orderedProdLex L).toPreAbstractSimplicialComplex =
+      (K.orderedProd L).toPreAbstractSimplicialComplex.map toLex := by
+  ext σ
+  rfl
+
+/-- A face of `K.orderedProdLex L` is a finite set whose image under `ofLex` is a face of the
+ordered product. -/
+theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
+    σ ∈ K.orderedProdLex L ↔ σ.image ofLex ∈ K.orderedProd L := by
+  rw [← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.mem_map_iff]
+  refine ⟨fun ⟨τ, hτ, h⟩ => ?_, fun h => ⟨σ.image ofLex, h, ?_⟩⟩
+  · subst h
+    simpa [Finset.image_image, Function.comp_def] using hτ
+  · simp [Finset.image_image, Function.comp_def]
+
+variable (K L)
+
+/-- The relabelling `toLex`, as a simplicial map from the ordered product to
+`K.orderedProdLex L`. -/
+def orderedProdToLex :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProd L).toPreAbstractSimplicialComplex
+      (K.orderedProdLex L).toPreAbstractSimplicialComplex where
+  toFun := toLex
+  map_face' _ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using hσ)
+
+/-- The relabelling `ofLex`, as a simplicial map from `K.orderedProdLex L` to the ordered
+product. -/
+def orderedProdOfLex :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
+      (K.orderedProd L).toPreAbstractSimplicialComplex where
+  toFun := ofLex
+  map_face' _ hσ := mem_orderedProdLex_iff.mp hσ
+
+@[simp]
+theorem coe_orderedProdToLex : ⇑(orderedProdToLex K L) = toLex :=
+  (rfl)
+
+@[simp]
+theorem coe_orderedProdOfLex : ⇑(orderedProdOfLex K L) = ofLex :=
+  (rfl)
+
+/-- The realization of `K.orderedProdLex L` is the product of the realizations of `K` and `L`,
+when the ordered product has finitely many faces: Tau Ceti's
+`orderedProdRealizationHomeomorph`, after relabelling the vertices back through `ofLex`. -/
+def orderedProdLexRealizationHomeomorph (hprod : (K.orderedProd L).faces.Finite) :
+    Realization (K.orderedProdLex L) ≃ₜ Realization K × Realization L :=
+  ((orderedProdOfLex K L).realizationHomeomorph (orderedProdToLex K L)
+    (by ext x : 2; exact (comp_apply _ _ x).trans (id_apply x).symm)
+    (by ext x : 2; exact (comp_apply _ _ x).trans (id_apply x).symm)).trans
+      (K.orderedProdRealizationHomeomorph L hprod)
+
+/-- The first factor of the identification is the first marginal of the barycentric
+coordinates. -/
+@[simp]
+theorem orderedProdLexRealizationHomeomorph_fst_val (hprod : (K.orderedProd L).faces.Finite)
+    (x : Realization (K.orderedProdLex L)) :
+    (K.orderedProdLexRealizationHomeomorph L hprod x).1.val =
+      Finsupp.mapDomain (fun p => (ofLex p).1) x.val := by
+  simp [orderedProdLexRealizationHomeomorph, ← Finsupp.mapDomain_comp]
+
+/-- The second factor of the identification is the second marginal of the barycentric
+coordinates. -/
+@[simp]
+theorem orderedProdLexRealizationHomeomorph_snd_val (hprod : (K.orderedProd L).faces.Finite)
+    (x : Realization (K.orderedProdLex L)) :
+    (K.orderedProdLexRealizationHomeomorph L hprod x).2.val =
+      Finsupp.mapDomain (fun p => (ofLex p).2) x.val := by
+  simp [orderedProdLexRealizationHomeomorph, ← Finsupp.mapDomain_comp]
+
+/-! #### The symmetry and the associator -/
+
+variable {γ : Type*} [LinearOrder γ] {R : AbstractSimplicialComplex γ}
+
+/-- Swapping the coordinates carries the faces of `K.orderedProd L` to faces of
+`L.orderedProd K`. -/
+theorem image_swap_mem_orderedProd {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L) :
+    σ.image Prod.swap ∈ L.orderedProd K := by
+  rw [mem_orderedProd_iff] at hσ ⊢
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [Finset.image_image, Function.comp_def] using hσ.2.1
+  · simpa [Finset.image_image, Function.comp_def] using hσ.1
+  · rw [Finset.coe_image]
+    exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ.2.2
+
+/-- Of two pairs that are comparable coordinatewise, the lexicographically smaller one is
+smaller coordinatewise. -/
+private theorem le_of_toLex_le {p q : α × β} (h₁ : p ≤ q ∨ q ≤ p)
+    (h₂ : toLex p ≤ toLex q) : p ≤ q :=
+  h₁.elim id fun h =>
+    (toLex.injective (le_antisymm h₂ (Prod.Lex.toLex_mono h))).le
+
+/-- Reassociating the vertices carries the faces of `(K.orderedProdLex L).orderedProd R` to
+faces of `K.orderedProd (L.orderedProdLex R)`: on a face, the lexicographic order of the first
+two coordinates agrees with the coordinatewise one. -/
+theorem image_assoc_mem_orderedProd {σ : Finset ((α ×ₗ β) × γ)}
+    (hσ : σ ∈ (K.orderedProdLex L).orderedProd R) :
+    σ.image (fun p => ((ofLex p.1).1, toLex ((ofLex p.1).2, p.2))) ∈
+      K.orderedProd (L.orderedProdLex R) := by
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ
+  obtain ⟨⟨hK, hL, hch⟩, hR, hch'⟩ := hσ
+  -- On two vertices of `σ`, the order of `σ` gives the coordinatewise order of all three
+  -- coordinates.
+  have key : ∀ x ∈ σ, ∀ y ∈ σ, x ≤ y → ofLex x.1 ≤ ofLex y.1 ∧ x.2 ≤ y.2 := fun x hx y hy h =>
+    ⟨le_of_toLex_le (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _
+      (Finset.mem_image_of_mem _ hx))) (Finset.mem_coe.mpr (Finset.mem_image_of_mem _
+        (Finset.mem_image_of_mem _ hy)))) h.1, h.2⟩
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff]
+  simp only [Finset.image_image, Function.comp_def, ofLex_toLex] at hK hL hR ⊢
+  refine ⟨hK, ⟨hL, hR, ?_⟩, ?_⟩ <;> rw [Finset.coe_image] <;>
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ -
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨h₁.2, h₂⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨h₁.2, h₂⟩
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨h₁.1, Prod.Lex.toLex_mono ⟨h₁.2, h₂⟩⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨h₁.1, Prod.Lex.toLex_mono ⟨h₁.2, h₂⟩⟩
+
+variable (K L R)
+
+/-- The symmetry of ordered products, on the vertices: `toLex (a, b) ↦ toLex (b, a)`, a
+simplicial map from `K.orderedProdLex L` to `L.orderedProdLex K`. -/
+def orderedProdLexComm :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
+      (L.orderedProdLex K).toPreAbstractSimplicialComplex where
+  toFun p := toLex (ofLex p).swap
+  map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using
+      image_swap_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
+
+@[simp]
+theorem orderedProdLexComm_apply (p : α ×ₗ β) :
+    orderedProdLexComm K L p = toLex (ofLex p).swap :=
+  (rfl)
+
+/-- The associator of ordered products, on the vertices:
+`toLex (toLex (a, b), c) ↦ toLex (a, toLex (b, c))`, a simplicial map from
+`(K.orderedProdLex L).orderedProdLex R` to `K.orderedProdLex (L.orderedProdLex R)`. -/
+def orderedProdLexAssoc :
+    PreAbstractSimplicialComplex.SimplicialMap
+      ((K.orderedProdLex L).orderedProdLex R).toPreAbstractSimplicialComplex
+      (K.orderedProdLex (L.orderedProdLex R)).toPreAbstractSimplicialComplex where
+  toFun p := toLex ((ofLex (ofLex p).1).1, toLex ((ofLex (ofLex p).1).2, (ofLex p).2))
+  map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using
+      image_assoc_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
+
+@[simp]
+theorem orderedProdLexAssoc_apply (p : (α ×ₗ β) ×ₗ γ) :
+    orderedProdLexAssoc K L R p =
+      toLex ((ofLex (ofLex p).1).1, toLex ((ofLex (ofLex p).1).2, (ofLex p).2)) :=
+  (rfl)
+
+/-- Under the identification of realizations with products, the symmetry of vertices realizes
+the swap of factors. -/
+theorem orderedProdLexRealizationHomeomorph_realizationMap_comm
+    (hKL : (K.orderedProd L).faces.Finite) (hLK : (L.orderedProd K).faces.Finite)
+    (x : Realization (K.orderedProdLex L)) :
+    L.orderedProdLexRealizationHomeomorph K hLK ((orderedProdLexComm K L).realizationMap x) =
+      (K.orderedProdLexRealizationHomeomorph L hKL x).swap := by
+  ext <;> simp [← Finsupp.mapDomain_comp, Function.comp_def]
+
+/-- Under the identifications of realizations with products, the associator of vertices
+realizes the associator of factors. -/
+theorem orderedProdLexRealizationHomeomorph_realizationMap_assoc
+    (hKL : (K.orderedProd L).faces.Finite) (hLR : (L.orderedProd R).faces.Finite)
+    (hKL_R : ((K.orderedProdLex L).orderedProd R).faces.Finite)
+    (hK_LR : (K.orderedProd (L.orderedProdLex R)).faces.Finite)
+    (x : Realization ((K.orderedProdLex L).orderedProdLex R)) :
+    (fun p => (p.1, L.orderedProdLexRealizationHomeomorph R hLR p.2))
+        (K.orderedProdLexRealizationHomeomorph (L.orderedProdLex R) hK_LR
+          ((orderedProdLexAssoc K L R).realizationMap x)) =
+      (fun p => ((K.orderedProdLexRealizationHomeomorph L hKL p.1).1,
+          (K.orderedProdLexRealizationHomeomorph L hKL p.1).2, p.2))
+        ((K.orderedProdLex L).orderedProdLexRealizationHomeomorph R hKL_R x) := by
+  ext <;> simp [← Finsupp.mapDomain_comp, Function.comp_def]
+
+end AbstractSimplicialComplex
 
 namespace SymplecticGeometry
 
@@ -432,6 +639,86 @@ theorem ofMap_toHomeomorph {N' : Type u} [TopologicalSpace N'] (s : OrderedTrian
   (rfl)
 
 end PLHomeomorph
+
+/-! ### Products -/
+
+section Product
+
+variable {M' N' P' : Type u} [TopologicalSpace M'] [TopologicalSpace N'] [TopologicalSpace P']
+
+/-- A map that, read through the triangulations, pushes barycentric coordinates forward along a
+map of vertices is piecewise linear: in coordinates it is a linear map. -/
+theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : s.ι → t.ι)
+    (hf : ∀ y : Realization s.K, (t.e.symm (f (s.e y))).val = Finsupp.mapDomain φ y.val) :
+    s.IsPLMap t f := by
+  classical
+  have := Fintype.ofFinite s.ι
+  -- In coordinates, pushing forward along `φ` sums the weights over each fibre of `φ`.
+  let A : (s.ι → ℝ) →ₗ[ℝ] (t.ι → ℝ) :=
+    LinearMap.pi fun b => ∑ a ∈ Finset.univ.filter (φ · = b), LinearMap.proj a
+  refine ⟨A, ?_, fun y => ?_⟩
+  · exact TauCeti.isPLOn_continuousAffineMap
+      (LinearMap.toContinuousLinearMap A).toContinuousAffineMap _
+  · rw [hf]
+    ext b
+    rw [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.sum_fintype _ _ (by simp)]
+    simp only [A, LinearMap.pi_apply, LinearMap.sum_apply, LinearMap.proj_apply]
+    simp [Finsupp.single_apply, eq_comm, Finset.sum_filter]
+
+/-- The product of ordered triangulations of `M` and `N`: the ordered product of the complexes,
+on the lexicographically ordered vertex type `s.ι ×ₗ t.ι`, triangulating `M × N` through Tau
+Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph` and the product of the two
+triangulation homeomorphisms. The body is exposed so that the vertex type and the complex of
+the product are these by definition. -/
+@[expose] protected def prod (s : OrderedTriangulation M') (t : OrderedTriangulation N') :
+    OrderedTriangulation (M' × N') where
+  ι := s.ι ×ₗ t.ι
+  finite_ι := inferInstanceAs (Finite (s.ι × t.ι))
+  K := s.K.orderedProdLex t.K
+  e := (s.K.orderedProdLexRealizationHomeomorph t.K
+    (PreAbstractSimplicialComplex.finite_faces _)).trans (s.e.prodCongr t.e)
+
+variable (s : OrderedTriangulation M') (t : OrderedTriangulation N')
+  (r : OrderedTriangulation P')
+
+theorem prod_K : (s.prod t).K = s.K.orderedProdLex t.K :=
+  (rfl)
+
+theorem prod_e : (s.prod t).e = (s.K.orderedProdLexRealizationHomeomorph t.K
+    (PreAbstractSimplicialComplex.finite_faces _)).trans (s.e.prodCongr t.e) :=
+  (rfl)
+
+theorem prod_e_apply (y : Realization (s.prod t).K) :
+    (s.prod t).e y = (s.e (s.K.orderedProdLexRealizationHomeomorph t.K
+      (PreAbstractSimplicialComplex.finite_faces _) y).1,
+      t.e (s.K.orderedProdLexRealizationHomeomorph t.K
+        (PreAbstractSimplicialComplex.finite_faces _) y).2) :=
+  (rfl)
+
+/-- The first coordinate of a point of the product, read in the triangulation of `M'`, has the
+first marginal of the barycentric coordinates of the point. -/
+theorem symm_prod_e_fst_val (y : Realization (s.prod t).K) :
+    (s.e.symm ((s.prod t).e y).1).val = Finsupp.mapDomain (fun p => (ofLex p).1) y.val := by
+  rw [prod_e_apply, Homeomorph.symm_apply_apply]
+  exact orderedProdLexRealizationHomeomorph_fst_val _ _ _ y
+
+/-- The second coordinate of a point of the product, read in the triangulation of `N'`, has
+the second marginal of the barycentric coordinates of the point. -/
+theorem symm_prod_e_snd_val (y : Realization (s.prod t).K) :
+    (t.e.symm ((s.prod t).e y).2).val = Finsupp.mapDomain (fun p => (ofLex p).2) y.val := by
+  rw [prod_e_apply, Homeomorph.symm_apply_apply]
+  exact orderedProdLexRealizationHomeomorph_snd_val _ _ _ y
+
+/-- The first projection of a product of ordered triangulations is piecewise linear. -/
+theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
+  isPLMap_of_mapDomain _ (symm_prod_e_fst_val s t)
+
+/-- The second projection of a product of ordered triangulations is piecewise linear. -/
+theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
+  isPLMap_of_mapDomain _ (symm_prod_e_snd_val s t)
+
+end Product
 
 end OrderedTriangulation
 
