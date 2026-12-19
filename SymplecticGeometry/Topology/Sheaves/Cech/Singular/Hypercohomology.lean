@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.Lattice
-public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Augmentation
+public import TauCeti.Topology.Sheaves.Cech.Hypercohomology.Augmentation
 public import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.Algebra.Homology.HomologicalComplexLimits
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
@@ -15,7 +15,7 @@ public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.SmallRows
 import TauCeti.Topology.Sets.Opens
 
 /-!
-# The total Čech complex of the presheaf of twisted cochains
+# The total Čech complex and the Čech hypercohomology of the presheaf of twisted cochains
 
 For a local system `L` on a space `Y` and a family `U : ι → Opens Y`, Tau Ceti's Čech complex
 `TauCeti.CategoryTheory.cechComplexFunctor U` of the presheaf of cochain complexes
@@ -26,7 +26,9 @@ categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`. The library's doubl
 (Tau Ceti's `TopologicalSpace.Opens.coe_piObj`), so the two double complexes are isomorphic.
 This file builds that isomorphism, extends it to the totals over `ℤ` that Tau Ceti's Čech
 hypercohomology uses, and deduces that the total Čech augmentation of the presheaf of `ℤ`-indexed
-cochain complexes is a quasi-isomorphism for every family that covers `Y`.
+cochain complexes is a quasi-isomorphism for every family that covers `Y`. Passing to the colimit
+over the point-neighbourhood covers, singular cohomology with values in `L` is the Čech
+hypercohomology of that presheaf, with no hypothesis on `Y`.
 
 ## Main definitions
 
@@ -40,6 +42,10 @@ cochain complexes is a quasi-isomorphism for every family that covers `Y`.
   extension to `ℤ` of `cechSingularTotal L U`. It combines the isomorphism above, Tau Ceti's
   change of coefficients `TauCeti.CategoryTheory.cechComplexFunctorMapIso` for extension by zero,
   and the comparison of totals `HomologicalComplex₂.totalExtendIso`.
+* `SymplecticGeometry.cohomologyIsoCechHypercohomology L n`: `H^n(Y; L)` is the Čech
+  hypercohomology `TauCeti.Topology.cechHypercohomology` in degree `n` of the presheaf of
+  `ℤ`-indexed cochain complexes, through Tau Ceti's comparison
+  `TauCeti.Topology.cechHypercohomologyAugmentation`.
 
 ## Main results
 
@@ -58,6 +64,14 @@ cochain complexes is a quasi-isomorphism for every family that covers `Y`.
   `TauCeti.CategoryTheory.quasiIso_cechTotalComplexAugmentation` does not apply here, since the
   rows of the augmented Čech complex of all cochains are not exact; only those of the cochains on
   simplices small for `U` are.
+* `SymplecticGeometry.isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf`:
+  Tau Ceti's comparison `TauCeti.Topology.cechHypercohomologyAugmentation` is an isomorphism for
+  this presheaf in every degree. Every point-neighbourhood cover covers `Y`, so this follows from
+  the result above and from
+  `isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app`, in Tau Ceti's
+  namespace `TauCeti.CategoryTheory`.
+* `SymplecticGeometry.cohomologyIsoCechHypercohomology_hom_naturality`: the isomorphism is natural
+  in `L`, by Tau Ceti's `TauCeti.Topology.cechHypercohomologyAugmentation_naturality`.
 
 ## References
 
@@ -326,5 +340,64 @@ theorem quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf
   rw [← restrictIntCochainComplexPresheafObjTopIso_inv_comp_cechTotalComplexAugmentation_comp,
     quasiIso_iff_comp_left] at h
   exact (quasiIso_iff_comp_right _ _).1 h
+
+section Hypercohomology
+
+variable {R : Type u} [Ring R] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} R Y)
+
+/-- **The comparison into Čech hypercohomology is an isomorphism for twisted cochains.** For a
+local system `L` on any space `Y`, Tau Ceti's comparison from the cohomology of the value on `⊤`
+to the Čech hypercohomology of the presheaf of `ℤ`-indexed cochain complexes `V ↦ C^•(V; L|V)`
+is an isomorphism in every degree. -/
+theorem isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf (n : ℤ) :
+    IsIso (Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n) := by
+  rw [← Topology.homologyMap_cechTotalComplexAugmentation_comp_ι
+    (restrictIntCochainComplexPresheaf L) n default]
+  refine isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app
+    (E := Topology.PointOpenCover.toFormalCoproduct) (hE := fun _ _ h ↦ h) isTerminalTop
+    (restrictIntCochainComplexPresheaf L) default fun W _ ↦ ?_
+  have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L W.opens
+    (Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨x, W.mem_opens x⟩)
+  infer_instance
+
+/-- **Singular cohomology with values in a local system is Čech hypercohomology.** The
+singular cohomology `H^n(Y; L)` of any space `Y` with values in a local system `L` is
+isomorphic to the Čech hypercohomology in degree `n` of the presheaf of `ℤ`-indexed cochain
+complexes `V ↦ C^•(V; L|V)`, through Tau Ceti's comparison
+`TauCeti.Topology.cechHypercohomologyAugmentation`. -/
+def cohomologyIsoCechHypercohomology (n : ℕ) :
+    cohomology L n ≅
+      (Topology.cechHypercohomology Y (ModuleCat.{u} R) n).obj
+        (restrictIntCochainComplexPresheaf L) :=
+  have := isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf L n
+  (restrictIntCochainComplexPresheafTopHomologyIso L n).symm ≪≫
+    asIso (Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n)
+
+lemma cohomologyIsoCechHypercohomology_hom (n : ℕ) :
+    (cohomologyIsoCechHypercohomology L n).hom =
+      (restrictIntCochainComplexPresheafTopHomologyIso L n).inv ≫
+        Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n :=
+  (rfl)
+
+/-- The isomorphism `cohomologyIsoCechHypercohomology` is natural in the local system: it takes
+the change of coefficients `cohomologyCoefficientMap η` to the map of Čech hypercohomology given
+by `restrictIntCochainComplexPresheafMap η`. -/
+@[reassoc]
+lemma cohomologyIsoCechHypercohomology_hom_naturality
+    {K : LocalCoefficientSystem.{u, u, u} R Y} (η : L ⟶ K) (n : ℕ) :
+    cohomologyCoefficientMap η n ≫ (cohomologyIsoCechHypercohomology K n).hom =
+      (cohomologyIsoCechHypercohomology L n).hom ≫
+        (Topology.cechHypercohomology Y (ModuleCat.{u} R) n).map
+          (restrictIntCochainComplexPresheafMap η) := by
+  have h : cohomologyCoefficientMap η n ≫
+      (restrictIntCochainComplexPresheafTopHomologyIso K n).inv =
+      (restrictIntCochainComplexPresheafTopHomologyIso L n).inv ≫
+        HomologicalComplex.homologyMap ((restrictIntCochainComplexPresheafMap η).app (op ⊤)) n := by
+    rw [Iso.eq_inv_comp, ← restrictIntCochainComplexPresheafTopHomologyIso_hom_naturality_assoc,
+      Iso.hom_inv_id, Category.comp_id]
+  rw [cohomologyIsoCechHypercohomology_hom, cohomologyIsoCechHypercohomology_hom,
+    Category.assoc, Topology.cechHypercohomologyAugmentation_naturality, reassoc_of% h]
+
+end Hypercohomology
 
 end SymplecticGeometry
