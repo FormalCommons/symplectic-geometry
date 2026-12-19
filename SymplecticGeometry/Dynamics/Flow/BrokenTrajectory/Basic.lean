@@ -50,6 +50,9 @@ Ceti's declarations in the namespace `TauCeti.IsAdaptedPseudoGradient` of the sa
 `TauCeti/Geometry/Manifold/Morse/Stable/Stratum.lean`), with the bounds
 above in place of `TauCeti.IsAdaptedPseudoGradient.mem_Icc_of_mem_unstableSet_inter_stableSet`
 and `TauCeti.IsAdaptedPseudoGradient.mem_Ioo_of_mem_unstableSet_inter_stableSet`.
+`Flow.mem_trajectoryRecords_or_exists_chain` is the case analysis on the length of the chain in
+the proof of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords_eq_union`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`).
 
 ## Main declarations
 
@@ -64,9 +67,10 @@ In the namespace `Flow`:
 * `trajectoryRecords_subset_brokenTrajectoryRecords`, `mem_trajectoryRecords_of_chain_one`,
   `brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem`: unbroken trajectories are the
   broken trajectories with one component.
-* `exists_apply_eq_of_mem_Ioo`, `mem_trajectoryRecords_of_chain`,
-  `mem_brokenTrajectoryRecords_of_chain`: a broken trajectory splits at its first breaking point
-  into its first component and the broken trajectory formed by the others.
+* `mem_trajectoryRecords_or_exists_chain`, `exists_apply_eq_of_mem_Ioo`,
+  `mem_trajectoryRecords_of_chain`, `mem_brokenTrajectoryRecords_of_chain`: a broken trajectory
+  between distinct points is unbroken, or splits at its first breaking point into its first
+  component and the broken trajectory formed by the others.
 
 ## References
 
@@ -271,6 +275,25 @@ theorem mem_trajectoryRecords_of_chain_one {x : Fin 2 → M} {z : Fin 1 → M} (
   · obtain ⟨-, j, t, ht⟩ := hw i
     exact ⟨t, by rwa [Fin.fin_one_eq_zero j] at ht⟩
 
+/-- **A broken trajectory between distinct points is unbroken or has two components or more.**
+A record of a broken trajectory from `p` to `r ≠ p` is the record of a trajectory from `p` to `r`,
+or it is recorded along a chain of rest points `p = x 0, x 1, …, x (k + 2) = r` with at least two
+steps. In the second case `mem_trajectoryRecords_of_chain` and
+`mem_brokenTrajectoryRecords_of_chain` split it at its first breaking point `x 1`. -/
+theorem mem_trajectoryRecords_or_exists_chain (hpr : p ≠ r)
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) :
+    w ∈ φ.trajectoryRecords f p r c ∨
+      ∃ (k : ℕ) (x : Fin (k + 2 + 1) → M) (z : Fin (k + 2) → M), x 0 = p ∧
+        x (Fin.last (k + 2)) = r ∧ (∀ j t, φ t (x j) = x j) ∧
+        (∀ j : Fin (k + 2), x j.castSucc ≠ x j.succ) ∧
+        (∀ j : Fin (k + 2), z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) ∧
+        ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i := by
+  obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := hw
+  obtain _ | _ | k := k
+  · exact absurd (hx0.symm.trans hxk) hpr
+  · exact Or.inl (mem_trajectoryRecords_of_chain_one hx0 hxk hz hrec)
+  · exact Or.inr ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩
+
 /-- **Without an intermediate value of a rest point broken trajectories are unbroken.** Let `f`
 be a continuous function on a `T₁` space, antitone along the orbits and constant only along the
 orbits of rest points. If no rest point of `φ` takes a value strictly between `f r` and `f p`,
@@ -283,14 +306,12 @@ theorem brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem [T1Space M
     (hp : ∀ t, φ t p = p) (hr : ∀ t, φ t r = r) (hpr : p ≠ r)
     (hval : ∀ y, (∀ t, φ t y = y) → f y ∉ Ioo (f r) (f p)) (c : ι → ℝ) :
     φ.brokenTrajectoryRecords f p r c = φ.trajectoryRecords f p r c := by
-  refine Subset.antisymm ?_ (trajectoryRecords_subset_brokenTrajectoryRecords hp hr hpr c)
-  rintro w ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw⟩
-  obtain _ | _ | k := k
-  · exact absurd (hx0.symm.trans hxk) hpr
-  · exact mem_trajectoryRecords_of_chain_one hx0 hxk hz hw
-  · -- The rest point `x 1` would take a value strictly between `f r` and `f p`.
-    subst hx0 hxk
-    exact absurd (value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz) (hval (x 1) (hxc 1))
+  refine Subset.antisymm
+    (fun w hw ↦ (mem_trajectoryRecords_or_exists_chain hpr hw).resolve_right ?_)
+    (trajectoryRecords_subset_brokenTrajectoryRecords hp hr hpr c)
+  -- The rest point `x 1` would take a value strictly between `f r` and `f p`.
+  rintro ⟨k, x, z, rfl, rfl, hxc, hxne, hz, -⟩
+  exact hval (x 1) (hxc 1) (value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz)
 
 /-- **The points of a record on the levels of a step lie on the trajectory of that step.** If `f`
 is continuous and antitone along the orbits, the point of a record of a broken trajectory through
