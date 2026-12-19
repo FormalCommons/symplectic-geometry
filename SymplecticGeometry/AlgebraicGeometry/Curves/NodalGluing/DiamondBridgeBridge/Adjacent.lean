@@ -251,8 +251,9 @@ end Adjacent
 
 /-- The components left after deleting two components, in one order and in the other. This is
 Tau Ceti's `Equiv.subtypeSubtypeComm`, written out so that the underlying component of the image
-of `i` is `i.val.val` by definition, which the identity diffeomorphisms of the components need. -/
-private def subtypeNeSubtypeNeEquiv (hne : v₁ ≠ v₂) :
+of `i` is `i.val.val` by definition, which the identity diffeomorphisms of the components need. It
+is reducible, so that `rw` sees the identity diffeomorphisms as a valid family along it. -/
+private abbrev subtypeNeSubtypeNeEquiv (hne : v₁ ≠ v₂) :
     {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩} ≃ {i : {i // i ≠ v₂} // i ≠ ⟨v₁, hne⟩} where
   toFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
     fun h ↦ i.val.property (congrArg Subtype.val h)⟩
@@ -280,11 +281,10 @@ private theorem sigmaMap_sigmaMap_sigmaCongr_subtypeNeSubtypeNeEquiv
         (Diffeomorph.sigmaCongr (subtypeNeSubtypeNeEquiv hne)
           (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n) x)) =
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) := by
-  -- `Diffeomorph.sigmaCongr_apply` cannot be rewritten under `Sigma.map`, whose type depends on
-  -- the indices; both sides are `⟨x.1.1.1, x.2⟩` once it is applied.
-  exact (congrArg
-    (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) z))
-    (Diffeomorph.sigmaCongr_apply _ _ x)).trans rfl
+  rw [Diffeomorph.sigmaMap_sigmaCongr_apply]
+  -- Both sides are `⟨x.1.1.1, x.2⟩` by the definitions of `subtypeNeSubtypeNeEquiv` and
+  -- `Sigma.map`, on a point `x` that need not be a pair.
+  rfl
 
 /-- The case of `exists_contractionStep_contractBridge_iso_of_adjacent` with the shared node
 named: it is the node `j` of `v₁` and `k` of `v₂`. -/
