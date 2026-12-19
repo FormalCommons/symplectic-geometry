@@ -92,19 +92,16 @@ private theorem brokenTrajectoryRecords_subset_union [T1Space M] (hf : Continuou
             φ.brokenTrajectoryRecords f q r ((c ⁻¹' Iio (f q)).domRestrict c)) := by
   have hanti := antitone_apply_of_strictAnti hstrict
   intro w hw
-  obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw⟩ := mem_brokenTrajectoryRecords.1 hw
-  obtain _ | _ | k := k
-  · exact absurd (hx0.symm.trans hxk) hpr
-  · exact Or.inl (mem_trajectoryRecords_of_chain_one hx0 hxk hz hw)
-  · -- Split at the first breaking point `x 1`.
-    have hlt := strictAnti_apply_of_chain hf hanti
-      (fun y ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y)) hxne hz
-    have h1 : f (x 1) < f p := hx0 ▸ hlt Fin.zero_lt_one
-    refine Or.inr (mem_iUnion₂.2 ⟨x 1, ⟨hxc 1, h1⟩, ?_, ?_⟩)
-    · exact mem_trajectoryRecords_of_chain hf hanti hx0 rfl hz (fun i ↦ hw i)
-        fun i ↦ ⟨i.property, (hc i).2⟩
-    · exact mem_brokenTrajectoryRecords_of_chain hf hanti rfl hxk hxc hxne hz (fun i ↦ hw i)
-        fun i ↦ i.property
+  refine (mem_trajectoryRecords_or_exists_chain hpr hw).imp_right ?_
+  -- Split at the first breaking point `x 1`.
+  rintro ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw⟩
+  have h1 : f (x 1) < f p := hx0 ▸ (value_apply_one_mem_Ioo_of_chain hf hanti
+    (fun y ↦ apply_eq_self_of_forall_apply_eq_of_strictAnti (hstrict y)) hxne hz).2
+  refine mem_iUnion₂.2 ⟨x 1, ⟨hxc 1, h1⟩, ?_, ?_⟩
+  · exact mem_trajectoryRecords_of_chain hf hanti hx0 rfl hz (fun i ↦ hw i)
+      fun i ↦ ⟨i.property, (hc i).2⟩
+  · exact mem_brokenTrajectoryRecords_of_chain hf hanti rfl hxk hxc hxne hz (fun i ↦ hw i)
+      fun i ↦ i.property
 
 variable [TopologicalSpace.MetrizableSpace M] [CompactSpace M] [Countable ι] (hf : Continuous f)
   (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
