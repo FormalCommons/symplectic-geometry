@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
 # The equivariant partial virtual complexes of a circle-equivariant implicit atlas
@@ -471,6 +472,242 @@ theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆
   exact (CirclePair.ofHom_comp _ _ _ _ _ _).trans (by simp only [h])
 
 end PairLaws
+
+/-! ### The deformation circle pairs as a K-presheaf on the quotient -/
+
+variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+
+/-- **The deformation circle pairs as a K-presheaf on `X/S¹`**: on a compact set `K` of the
+quotient, the deformation circle pair of its preimage `π⁻¹(K) ⊆ X`, which is invariant, with the
+action of `Γ_B`; the restrictions are `deformationCirclePairRestriction`. -/
+-- Exposed so that its values are definitionally the deformation circle pairs: the partial virtual
+-- complex is defined through it, and its values typecheck against those pairs only then.
+@[expose]
+def deformationCirclePairPresheaf :
+    (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ ⥤
+      (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) where
+  obj K := 𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB
+  map h := 𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _)
+    (smul_preimage_orbitRel _) I hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+  map_id _ := 𝒮.deformationCirclePairRestriction_refl _ hJB
+  map_comp _ _ :=
+    (𝒮.deformationCirclePairRestriction_comp_deformationCirclePairRestriction _ _ _ hJB _ _).symm
+
+@[simp]
+theorem deformationCirclePairPresheaf_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationCirclePairPresheaf I hJB).obj K =
+      𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB :=
+  (rfl)
+
+theorem deformationCirclePairPresheaf_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.deformationCirclePairPresheaf I hJB).map h =
+      𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _) (smul_preimage_orbitRel _) I
+        hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop))) :=
+  (rfl)
+
+variable {I}
+
+/-- The comparisons of deformation circle pairs, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, as a map of the
+K-presheaves of deformation circle pairs. -/
+def deformationCirclePairPresheafArrow {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) :
+    𝒮.deformationCirclePairPresheaf I hJB ⟶ 𝒮.deformationCirclePairPresheaf I' (hJ'J.trans hJB)
+    where
+  app K := by
+    exact 𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hJB
+  naturality _ _ h := by
+    exact 𝒮.deformationCirclePairRestriction_comp_deformationCirclePairArrow _ _ hII' hI'J' hJ'J
+      hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+
+theorem deformationCirclePairPresheafArrow_app {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationCirclePairPresheafArrow hJB hII' hI'J' hJ'J).app K =
+      𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hJB :=
+  by exact rfl
+
+@[simp]
+theorem deformationCirclePairPresheafArrow_self (hIJ : I ⊆ J) :
+    𝒮.deformationCirclePairPresheafArrow hJB subset_rfl hIJ subset_rfl = 𝟙 _ :=
+  NatTrans.ext (funext fun K ↦ by
+    exact 𝒮.deformationCirclePairArrow_self (smul_preimage_orbitRel (K.unop : Set _)) hIJ hJB)
+
+@[reassoc (attr := simp)]
+theorem deformationCirclePairPresheafArrow_comp_deformationCirclePairPresheafArrow
+    {I' I'' J' J'' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'') (hJ''J' : J'' ⊆ J') :
+    𝒮.deformationCirclePairPresheafArrow hJB hII' hI'J' hJ'J ≫
+        𝒮.deformationCirclePairPresheafArrow (hJ'J.trans hJB) hI'I'' hI''J'' hJ''J' =
+      𝒮.deformationCirclePairPresheafArrow hJB (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) :=
+  NatTrans.ext (funext fun K ↦ by
+    exact 𝒮.deformationCirclePairArrow_comp_deformationCirclePairArrow
+      (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB)
+
+/-! ### The equivariant partial virtual complexes -/
+
+variable (k : Type u) [CommRing k]
+
+variable (ρ) in
+/-- The functor that sends a circle pair with an action of `Γ_B` to its complex of
+`Γ_B`-invariant equivariant chains with coefficients in the dual orientation line `o_(E_B)^∨`
+(`TauCeti.ImplicitAtlas.partialVirtualCoefficients`), shifted by `-(d + m_B)`, `m_B = dim E_B`,
+so that the equivariant chains `C^{S¹}_{n-1}` sit in cochain degree `d + m_B - n`. -/
+abbrev partialVirtualChainsFunctor (d : ℤ) (B : Finset A) :
+    (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) ⥤ CochainComplex (ModuleCat.{u} k) ℤ :=
+  circleChains.invariantFunctor (ModuleCat.{u} k) (partialVirtualCoefficients ρ k B) ⋙
+    shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-(d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
+
+variable (I)
+
+/-- **The equivariant partial virtual complex** of a circle-equivariant implicit atlas of virtual
+dimension `d`, for `I ⊆ J ⊆ B` (Pardon, Definition 8.4.2): the K-presheaf of cochain complexes on
+the quotient `X/S¹` whose value on a compact set `K` is the complex of `Γ_B`-invariant equivariant
+chains of the deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_(π⁻¹(K)))`, with coefficients in the dual
+orientation line `o_(E_B)^∨`, shifted so that `C^{S¹}_{n-1}` sits in cochain degree
+`d + m_B - n`, `m_B = dim E_B`. Its restrictions are induced by the identity of the deformation
+space. It is the equivariant analogue of Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`, with the cone `circleChains.diagonalAction` of
+the Borel projection in place of the singular chains. -/
+-- Exposed so that its values are definitionally the shifted limits: the statement of
+-- `partialVirtualComplexMap_app`, a map between values, typechecks only then.
+@[expose]
+def partialVirtualComplex :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+      (TopCat.of (MulAction.orbitRel.Quotient Circle X)) :=
+  𝒮.deformationCirclePairPresheaf I hJB ⋙ partialVirtualChainsFunctor ρ k d B
+
+/-- The value of the equivariant partial virtual complex on a compact set `K` of `X/S¹` is the
+limit of the diagonal action of `Γ_B` on the equivariant chains of the deformation pair of
+`π⁻¹(K)`, shifted by `-(d + m_B)`. -/
+@[simp]
+theorem partialVirtualComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.partialVirtualComplex I hJB k).obj K =
+      (limit (circleChains.diagonalAction (partialVirtualCoefficients ρ k B)
+        (𝒮.deformationCirclePairFunctor (smul_preimage_orbitRel (K.unop : Set _)) I hJB)))⟦
+          -(d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))⟧ :=
+  (rfl)
+
+/-- The restrictions of the equivariant partial virtual complex are induced by the restrictions of
+the deformation circle pairs. -/
+theorem partialVirtualComplex_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.partialVirtualComplex I hJB k).map h = (partialVirtualChainsFunctor ρ k d B).map
+      (𝒮.deformationCirclePairRestriction (smul_preimage_orbitRel _) (smul_preimage_orbitRel _) I
+        hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
+  (rfl)
+
+variable {I}
+
+/-- **The comparison of equivariant partial virtual complexes** `R_IJ ⟶ R_I'J'`, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`, induced by the comparison maps of the deformation circle pairs, without
+weight, as Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`. -/
+def partialVirtualComplexMap {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) :
+    𝒮.partialVirtualComplex I hJB k ⟶ 𝒮.partialVirtualComplex I' (hJ'J.trans hJB) k :=
+  Functor.whiskerRight (𝒮.deformationCirclePairPresheafArrow hJB hII' hI'J' hJ'J)
+    (partialVirtualChainsFunctor ρ k d B)
+
+theorem partialVirtualComplexMap_app {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J).app K =
+      (partialVirtualChainsFunctor ρ k d B).map
+        (𝒮.deformationCirclePairArrow (smul_preimage_orbitRel (K.unop : Set _)) hII' hI'J' hJ'J
+          hJB) :=
+  (rfl)
+
+/-- The comparison of an equivariant partial virtual complex with itself is the identity. -/
+@[simp]
+theorem partialVirtualComplexMap_self (hIJ : I ⊆ J) :
+    𝒮.partialVirtualComplexMap hJB k subset_rfl hIJ subset_rfl = 𝟙 _ := by
+  rw [partialVirtualComplexMap, deformationCirclePairPresheafArrow_self, Functor.whiskerRight_id']
+  rfl
+
+/-- Comparisons of equivariant partial virtual complexes compose. -/
+@[reassoc (attr := simp)]
+theorem partialVirtualComplexMap_comp_partialVirtualComplexMap {I' I'' J' J'' : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'')
+    (hJ''J' : J'' ⊆ J') :
+    𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J ≫
+        𝒮.partialVirtualComplexMap (hJ'J.trans hJB) k hI'I'' hI''J'' hJ''J' =
+      𝒮.partialVirtualComplexMap hJB k (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) := by
+  exact (Functor.whiskerRight_comp _ _ _).symm.trans (by
+    rw [deformationCirclePairPresheafArrow_comp_deformationCirclePairPresheafArrow]; rfl)
+
+/-! ### The weighted interval arrows -/
+
+variable (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+
+/-- **The interval arrow** `R_IJ ⟶ R_I'J'` of the equivariant partial virtual complexes, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the comparison `partialVirtualComplexMap` multiplied by
+`|Γ_(J ∖ J')|⁻¹ = ∏_(α ∈ J ∖ J') |Γ_α|⁻¹`, for coefficients in a commutative ring `k` in which the
+orders of the isotropy groups are units (`hΓ`), as Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow` is weighted. -/
+def partialVirtualComplexArrow {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) :
+    𝒮.partialVirtualComplex I hJB k ⟶ 𝒮.partialVirtualComplex I' (hJ'J.trans hJB) k :=
+  (↑(∏ α ∈ J \ J', (hΓ α).unit)⁻¹ : k) • 𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J
+
+theorem partialVirtualComplexArrow_def {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) :
+    𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J =
+      (↑(∏ α ∈ J \ J', (hΓ α).unit)⁻¹ : k) • 𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J :=
+  (rfl)
+
+/-- **The interval arrow of an interval to itself is the identity**: its weight is
+`|Γ_∅|⁻¹ = 1`. -/
+@[simp]
+theorem partialVirtualComplexArrow_self (hIJ : I ⊆ J) :
+    𝒮.partialVirtualComplexArrow hJB k hΓ subset_rfl hIJ subset_rfl = 𝟙 _ := by
+  simp [partialVirtualComplexArrow_def]
+
+/-- **The interval arrows compose**, for `I ⊆ I' ⊆ I'' ⊆ J'' ⊆ J' ⊆ J ⊆ B`: the comparisons
+compose, and the weights multiply, since `J ∖ J''` is the disjoint union of `J ∖ J'` and
+`J' ∖ J''`. -/
+@[reassoc (attr := simp)]
+theorem partialVirtualComplexArrow_comp_partialVirtualComplexArrow {I' I'' J' J'' : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'')
+    (hJ''J' : J'' ⊆ J') :
+    𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
+        𝒮.partialVirtualComplexArrow (hJ'J.trans hJB) k hΓ hI'I'' hI''J'' hJ''J' =
+      𝒮.partialVirtualComplexArrow hJB k hΓ (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) := by
+  simp [partialVirtualComplexArrow_def, smul_smul, ← Units.val_mul, ← mul_inv_rev,
+    Finset.prod_sdiff_mul_prod_sdiff hJ'J hJ''J']
+
+variable (B) in
+/-- **The interval diagram of equivariant partial virtual complexes** of a finite set `B` of
+indices: the equivariant partial virtual complex `R_IJ` on each interval `I ⊆ J` of subsets of
+`B`, and the weighted interval arrow on each inclusion of intervals `I ⊆ I' ⊆ J' ⊆ J`, as Tau
+Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualDiagram`. -/
+-- Exposed so that its values are definitionally the partial virtual complexes: the statement of
+-- `partialVirtualDiagram_map`, a map between values, typechecks only then.
+@[expose]
+def partialVirtualDiagram :
+    IntervalDiagram (Set.Iic B)
+      (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+        (TopCat.of (MulAction.orbitRel.Quotient Circle X))) where
+  obj x := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k
+  map {x y} f := 𝒮.partialVirtualComplexArrow x.unop.snd.property k hΓ
+    (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
+    (NonemptyInterval.le_def.1 (leOfHom f.unop)).2
+  map_id _ := 𝒮.partialVirtualComplexArrow_self _ k hΓ _
+  map_comp _ _ :=
+    (𝒮.partialVirtualComplexArrow_comp_partialVirtualComplexArrow _ k hΓ _ _ _ _ _ _).symm
+
+@[simp]
+theorem partialVirtualDiagram_obj (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒮.partialVirtualDiagram B k hΓ).obj x =
+      𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k :=
+  (rfl)
+
+theorem partialVirtualDiagram_map {x y : (NonemptyInterval (Set.Iic B))ᵒᵖ} (f : x ⟶ y) :
+    (𝒮.partialVirtualDiagram B k hΓ).map f =
+      𝒮.partialVirtualComplexArrow x.unop.snd.property k hΓ
+        (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
+        (NonemptyInterval.le_def.1 (leOfHom f.unop)).2 :=
+  (rfl)
 
 end CircleEquivariantAtlas
 
