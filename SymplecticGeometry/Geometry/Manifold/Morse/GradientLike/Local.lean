@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.PullbackPartialDiffeomorp
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 
 /-!
 # Gradient-like vector fields near a point
@@ -63,6 +64,9 @@ All names below are in the namespace `SymplecticGeometry`.
   So a field gradient-like for `f` blends, through a cutoff `χ` with values in `[0, 1]`, with one
   that is gradient-like near the support of `χ`
   (`IsGradientLike.one_sub_smul_add_smul_right_of_forall_mem_tsupport`).
+  Gluing with the gradient of a smooth metric, a field gradient-like for `f` near a point agrees
+  near it with one gradient-like for `f` everywhere
+  (`IsGradientLikeAt.exists_isGradientLike_eventuallyEq`).
 * `exists_nhds_mul_le_of_mvfderiv_apply_pos`: near a point where `df(X) > 0`, the
   inequality holds for every metric and a small constant, when `f` is `C¹` and `X` continuous.
   Hence `isGradientLikeAt_of_mvfderiv_apply_pos`: on a σ-compact Hausdorff manifold, `X`
@@ -757,6 +761,24 @@ theorem IsGradientLike.one_sub_smul_add_smul_right_of_forall_mem_tsupport [T2Spa
     simp only [hy', sub_zero, one_smul, zero_smul, add_zero]
     -- The two sides differ only in the type `E` or `T_y M` of the vector, which are the same.
     rfl
+
+/-- **Extending a field gradient-like near a point.** On a σ-compact Hausdorff manifold, a field
+`Y` gradient-like for `f` near `p` agrees near `p` with a field gradient-like for `f` on all of
+the manifold. -/
+theorem IsGradientLikeAt.exists_isGradientLike_eventuallyEq [T2Space M] [SigmaCompactSpace M]
+    {Y : (x : M) → TangentSpace 𝓘(ℝ, E) x} {p : M} (h : IsGradientLikeAt f Y p) :
+    ∃ X : (x : M) → TangentSpace 𝓘(ℝ, E) x, IsGradientLike f X ∧ X =ᶠ[𝓝 p] Y := by
+  -- Glue `Y` to the gradient of a smooth metric with a cutoff equal to `1` near `p` and supported
+  -- where `Y` is gradient-like.
+  obtain ⟨g⟩ : Nonempty
+      (ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) :=
+    nonempty_contMDiffRiemannianMetric
+  obtain ⟨χ, -, hχ1, -, hχW, hχ⟩ := isCompact_singleton.exists_contMDiff_one_nhds_tsupport_subset
+    𝓘(ℝ, E) (isOpen_setOf_isGradientLikeAt (f := f) (X := Y)) (singleton_subset_iff.2 h)
+  refine ⟨_, (isGradientLike_mgradient g f).one_sub_smul_add_smul_right_of_forall_mem_tsupport hχ
+    fun x hx ↦ hχW hx, ?_⟩
+  filter_upwards [nhdsSet_singleton (x := p) ▸ hχ1] with y hy
+  rw [hy, sub_self, zero_smul, one_smul, zero_add]
 
 /-- If `X₁` is gradient-like near `x` for `f₁` and `X₂` for `f₂`, then on some neighbourhood of
 `x` one smooth metric `g` and one constant `c > 0` give the inequality of
