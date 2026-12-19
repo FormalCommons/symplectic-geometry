@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Cofinal
+public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Cofinal
 public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Concentrated
 import TauCeti.Algebra.Homology.Embedding.MapExtend
 import all TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Total.Basic
@@ -23,15 +25,28 @@ This file shows that both identifications are natural in `P`:
 inverse of `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero` in each degree: it sends the
 Čech cochains of degree `p` of `P ⋙ eval k` to the term of bidegree `(p, k)` of the total
 complex, with the sign `(-1) ^ (p * k)` of the flip of the bicomplex
-(`TauCeti.CategoryTheory.extendXIso_inv_comp_cechTotalComplexIsoOfIsZero_inv_f`).
+(`TauCeti.CategoryTheory.extendXIso_inv_comp_cechTotalComplexIsoOfIsZero_inv_f`). Finally, it
+describes `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` on the image of the cohomology
+of the total Čech complex of any family refined by a member of a directed system
+(`TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom`), as
+Tau Ceti's `TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyShiftIso_hom`
+does for `TauCeti.CategoryTheory.cechHypercohomologyShiftIso`.
 
 The naturality of the row comparison `TauCeti.CategoryTheory.extendedCechRowIso` comes from
 Tau Ceti's `HomologicalComplex.mapExtendIso_hom_naturality` and the naturality of
-`TauCeti.CategoryTheory.cechComplexFunctorMapIso`. The other two proofs follow those of Tau
+`TauCeti.CategoryTheory.cechComplexFunctorMapIso`. The proofs of the two other naturality
+statements follow those of Tau
 Ceti's `TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom` and
 `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero`, which show the compatibility of the same
 identifications with the maps induced by refinements of families, with a morphism of
-coefficients in place of a refinement. Tau Ceti does not expose the bodies of
+coefficients in place of a refinement. The proof of the description on a family reduces to a
+member of the system, as that of Tau Ceti's
+`TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyShiftIso_hom` does, and
+combines `TauCeti.CategoryTheory.cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom` with
+`TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom`, as the proof of
+Tau Ceti's private
+`homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom` does. Tau Ceti does
+not expose the bodies of
 `TauCeti.CategoryTheory.extendedCechRowIso` and
 `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero`, so this file imports their modules with
 `import all`.
@@ -190,5 +205,35 @@ lemma cechHypercohomologyIsoOfIsZero_hom_naturality :
   erw [HomologicalComplex.extendHomologyIso_hom_naturality_assoc]
   exact (congrArg (_ ≫ ·) ((cechCohomologyι E hE m j).naturality _)).trans
     (Category.assoc _ _ _).symm
+
+/-- **`cechHypercohomologyIsoOfIsZero` on a family refined by the system.** Let `P` be a presheaf
+of complexes whose values vanish outside the degree `k`, and let `U` be a family refined by a
+member of the directed system `E`. On the cohomology in degree `n = k + m` of the total Čech
+complex of `P` on `U`, the map `toCechHypercohomology` followed by
+`cechHypercohomologyIsoOfIsZero` is the map induced by `cechTotalComplexIsoOfIsZero` on `U`,
+followed by the identifications of the cohomology of the shifted and extended Čech complex of
+`P ⋙ eval k` with the cohomology in degree `m` of its Čech complex, and by `toCechCohomology` of
+`U`. -/
+@[reassoc]
+lemma toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom [IsDirectedOrder J]
+    (U : FormalCoproduct.{w} C) (hU : ∃ j, Nonempty (E j ⟶ U)) :
+    (toCechHypercohomology A E hE n U hU).app P ≫
+        (cechHypercohomologyIsoOfIsZero E hE P k hP n m h).hom =
+      HomologicalComplex.homologyMap (cechTotalComplexIsoOfIsZero U.obj P k hP).hom n ≫
+        ((HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso (-k) n m
+          (by omega)).hom.app _ ≫
+        (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingUpNat (j := m) rfl).hom ≫
+        (toCechCohomology A E hE m U hU).app
+          (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k) := by
+  obtain ⟨j, ⟨φ⟩⟩ := hU
+  rw [← homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app A E hE n φ ⟨j, ⟨𝟙 _⟩⟩,
+    toCechHypercohomology_self, Category.assoc,
+    cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom,
+    ← toCechCohomology_self A E hE m j ⟨j, ⟨𝟙 _⟩⟩, ← HomologicalComplex.homologyMap_comp_assoc,
+    cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom,
+    HomologicalComplex.homologyMap_comp_assoc,
+    CochainComplex.homologyMap_shift_comp_homologyFunctor_shiftIso_hom_app_assoc,
+    HomologicalComplex.extendHomologyIso_hom_naturality_assoc,
+    homologyMap_cechComplexMap_comp_toCechCohomology_app]
 
 end TauCeti.CategoryTheory
