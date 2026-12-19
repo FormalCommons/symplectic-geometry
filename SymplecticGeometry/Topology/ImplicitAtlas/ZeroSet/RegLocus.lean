@@ -97,7 +97,7 @@ theorem mdifferentiableAt_trivializationAt_thickenedSection_zero
   simp [trivialization_thickenedSection_snd _ hp]
 
 /-- If `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the derivative at `(b, 0)` of
-the fibre coordinate of the thickened section in the trivialization `e` of `V` at `b` takes
+the fibre coordinate of the thickened section in the trivialization of `V` at `b` takes
 `(u, v)` to the derivative at `b` of the fibre coordinate of `s` applied to `u`, plus
 `∑_(α ∈ I) e_b(λ_α(b)(v_α))`. -/
 theorem mvfderiv_trivializationAt_thickenedSection_zero_apply
