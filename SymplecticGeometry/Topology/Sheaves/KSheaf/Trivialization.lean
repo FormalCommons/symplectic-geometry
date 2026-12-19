@@ -43,13 +43,13 @@ public section
 
 noncomputable section
 
-universe w u
+universe v w u
 
 open CategoryTheory Limits Opposite TopologicalSpace
 
 namespace TopCat.KPresheaf
 
-variable {C : Type u} [Category.{w} C] {X : TopCat.{w}} [HasLimitsOfSize.{w, w} C]
+variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} [HasLimitsOfSize.{w, w} C]
 
 /-- A morphism `σ` from the constant K-presheaf with value `Z` to `F` gives a morphism from `Z` to
 the sections of `F.toPresheaf` over any open `U`, whose component on a compact `K ⊆ U` is
@@ -68,6 +68,14 @@ theorem toPresheafLiftConst_kRestrict (F : KPresheaf C X) (U : Opens X) {Z : C}
     (σ : (Functor.const (Compacts X)ᵒᵖ).obj Z ⟶ F) (K : Compacts X) (h : (K : Set X) ⊆ U) :
     F.toPresheafLiftConst U σ ≫ F.kRestrict U K h = σ.app (op K) :=
   by rw [toPresheafLiftConst]; exact (F.isLimitKRestrictCone U).fac _ (op ⟨K, h⟩)
+
+/-- For opens `V ⊆ U`, restricting `toPresheafLiftConst F U σ` to `V` gives
+`toPresheafLiftConst F V σ`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem toPresheaf_map_toPresheafLiftConst (F : KPresheaf C X) {U V : Opens X} (i : V ⟶ U)
+    {Z : C} (σ : (Functor.const (Compacts X)ᵒᵖ).obj Z ⟶ F) :
+    F.toPresheafLiftConst U σ ≫ F.toPresheafMap i = F.toPresheafLiftConst V σ :=
+  F.toPresheaf_hom_ext fun K hK => by simp [Category.assoc]
 
 end TopCat.KPresheaf
 

@@ -80,15 +80,17 @@ turns it into the restriction `F.over U` to the site over `U`.
 `orientationSheafRestrictIso_hom_app_kRestrict` and `kGerm_orientationSheafRestrictIso_hom` say
 what it does to sections and to their germs along a compact set.
 
-For an open subset `U` of `E` itself and an orientation `ω` of `E`, the sheaf of the orientation
-K-sheaf of `U` is constant. The orientation class of `ω`, a compatible family of generators of
-`Hₙ(E, E ∖ K; k)` (`Orientation.orientationKSheafSection`), pulled back along the inclusion
-`U → E` and carried through excision, is a morphism
-`SymplecticGeometry.orientationKSheafSectionOpens` from the constant K-presheaf `k` to the
-orientation K-sheaf of `U`, an isomorphism at every point. So it trivializes the sheaf
-(`TopCat.KSheaf.locallyConstantSMulIso`), and `SymplecticGeometry.orientationSheafOpensIso`
-identifies the sheaf of locally constant `k`-valued functions on `U` with it. This is the
-orientability of open subsets of `ℝⁿ` of Hatcher, Section 3.3, in the form of sheaves.
+For a space `M` charted on `E` with an open embedding `j : M → E`, such as an open subset of `E`
+itself, and an orientation `ω` of `E`, the sheaf of the orientation K-sheaf of `M` is constant.
+The orientation class of `ω`, a compatible family of generators of `Hₙ(E, E ∖ K; k)`
+(`Orientation.orientationKSheafSection`), pulled back along `j` and carried through excision, is
+a morphism `SymplecticGeometry.orientationKSheafSectionOfIsOpenEmbedding` from the constant
+K-presheaf `k` to the orientation K-sheaf of `M`, an isomorphism at every point. So it
+trivializes the sheaf (`TopCat.KSheaf.locallyConstantSMulIso`), and
+`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding` identifies the sheaf of locally
+constant `k`-valued functions on `M` with it; `SymplecticGeometry.orientationSheafOpensIso` is
+the case of an open subset `U` of `E`. This is the orientability of open subsets of `ℝⁿ` of
+Hatcher, Section 3.3, in the form of sheaves.
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
@@ -478,73 +480,82 @@ end Restrict
 
 section OpenSubset
 
-variable (U : Opens (TopCat.of E)) (ω : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+variable {M} [ChartedSpace E M] {j : C(M, E)} (hj : Topology.IsOpenEmbedding j)
+  (ω : Orientation ℝ E (Fin (Module.finrank ℝ E)))
 
-/-- For an open subset `U` of a finite-dimensional real normed space `E`, charted on `E` as an
-open subset, and an orientation `ω` of `E`, the orientation class of `ω`
-(`Orientation.orientationKSheafSection`) carried to `U`: a morphism from the constant K-presheaf
-with value `k` to the orientation K-sheaf `K ↦ Hₙ(U, U ∖ K; k)` of `U`, `n = dim E`. It is the
-pullback of the class along the inclusion `U → E`, followed by excision
-(`TauCeti.orientationKSheafPullbackIso`). -/
-def orientationKSheafSectionOpens :
-    (Functor.const (Compacts (TopCat.of U))ᵒᵖ).obj (ModuleCat.of k k) ⟶
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj :=
-  haveI := ChartedSpace.locallyCompactSpace E U
-  (TopCat.KPresheaf.pullback (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)).map
+/-- For a Hausdorff space `M` charted on a finite-dimensional real normed space `E`, an open
+embedding `j : M → E` and an orientation `ω` of `E`, the orientation class of `ω`
+(`Orientation.orientationKSheafSection`) carried to `M`: a morphism from the constant K-presheaf
+with value `k` to the orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`, `n = dim E`. It is the
+pullback of the class along `j`, followed by excision (`TauCeti.orientationKSheafPullbackIso`). -/
+def orientationKSheafSectionOfIsOpenEmbedding :
+    (Functor.const (Compacts (TopCat.of M))ᵒᵖ).obj (ModuleCat.of k k) ⟶
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  (TopCat.KPresheaf.pullback (TopCat.ofHom j)).map
       (Orientation.orientationKSheafSection (ModuleCat.of k k) ω) ≫
-    (TauCeti.orientationKSheafPullbackIso (M := U) (N := E) (ModuleCat.of k k) E
-      (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding).hom.hom
+    (TauCeti.orientationKSheafPullbackIso (M := M) (N := E) (ModuleCat.of k k) E hj).hom.hom
 
-/-- The component of `orientationKSheafSectionOpens` at a compact `K ⊆ U` is that of the
-orientation class of `ω` at `K`, seen in `E`, followed by the component at `K` of excision. -/
-theorem orientationKSheafSectionOpens_app (K : (Compacts (TopCat.of U))ᵒᵖ) :
-    haveI := ChartedSpace.locallyCompactSpace E U
-    (orientationKSheafSectionOpens k U ω).app K =
+/-- The component of `orientationKSheafSectionOfIsOpenEmbedding` at a compact `K ⊆ M` is that of
+the orientation class of `ω` at `j(K)`, followed by the component at `K` of excision. -/
+theorem orientationKSheafSectionOfIsOpenEmbedding_app (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafSectionOfIsOpenEmbedding k hj ω).app K =
       (Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app
-          (Opposite.op (K.unop.map _ continuous_subtypeVal)) ≫
-        (TauCeti.orientationKSheafPullbackIso (M := U) (N := E) (ModuleCat.of k k) E
-          (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding).hom.hom.app K :=
+          (Opposite.op (K.unop.map _ j.continuous)) ≫
+        (TauCeti.orientationKSheafPullbackIso (M := M) (N := E) (ModuleCat.of k k) E
+          hj).hom.hom.app K :=
   (rfl)
 
-/-- At each point `x` of `U`, the component of `orientationKSheafSectionOpens` is an isomorphism
-`k ≅ Hₙ(U, U ∖ {x}; k)`, `n = dim E`. -/
-instance isIso_orientationKSheafSectionOpens_app_singleton (x : U) :
-    IsIso ((orientationKSheafSectionOpens k U ω).app (Opposite.op {x})) := by
-  have := ChartedSpace.locallyCompactSpace E U
-  rw [orientationKSheafSectionOpens_app]
+/-- At each point `x` of `M`, the component of `orientationKSheafSectionOfIsOpenEmbedding` is an
+isomorphism `k ≅ Hₙ(M, M ∖ {x}; k)`, `n = dim E`. -/
+instance isIso_orientationKSheafSectionOfIsOpenEmbedding_app_singleton (x : M) :
+    IsIso ((orientationKSheafSectionOfIsOpenEmbedding k hj ω).app (Opposite.op {x})) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  rw [orientationKSheafSectionOfIsOpenEmbedding_app]
   have h₁ : IsIso ((Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app
-      (Opposite.op (({x} : Compacts (TopCat.of U)).map _ continuous_subtypeVal))) := by
+      (Opposite.op (({x} : Compacts (TopCat.of M)).map _ j.continuous))) := by
     rw [Compacts.map_singleton]
     infer_instance
   -- the component of excision is that of its image in K-presheaves, an isomorphism there
   exact IsIso.comp_isIso' h₁ (((ObjectProperty.ι _).mapIso (TauCeti.orientationKSheafPullbackIso
-    (M := U) (N := E) (ModuleCat.of k k) E (j := ⟨Subtype.val, continuous_subtypeVal⟩)
-    U.isOpenEmbedding)).app (Opposite.op {x})).isIso_hom
+    (M := M) (N := E) (ModuleCat.of k k) E hj)).app (Opposite.op {x})).isIso_hom
 
-/-- **The orientation sheaf of an open subset of `E` is constant.** For an open subset `U` of a
-finite-dimensional real normed space `E`, charted on `E` as an open subset, a ring `k`, and an
-orientation `ω` of `E`, the sheaf of the orientation K-sheaf `K ↦ Hₙ(U, U ∖ K; k)` of `U`,
-`n = dim E`, is isomorphic to the sheaf of locally constant `k`-valued functions on `U`. The
-isomorphism sends a locally constant `f` on `V ⊆ U` to `f • s|_V`, where `s` is the global
-section given by the orientation class of `ω` carried to `U` (`orientationKSheafSectionOpens`),
-whose germ freely generates every stalk. -/
-def orientationSheafOpensIso :
+/-- **The orientation sheaf of an open subset of `E` is constant.** For a Hausdorff space `M`
+charted on a finite-dimensional real normed space `E`, an open embedding `j : M → E`, a ring `k`,
+and an orientation `ω` of `E`, the sheaf of the orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`,
+`n = dim E`, is isomorphic to the sheaf of locally constant `k`-valued functions on `M`. The
+isomorphism sends a locally constant `f` on `V ⊆ M` to `f • s|_V`, where `s` is the global
+section given by the orientation class of `ω` carried to `M`
+(`orientationKSheafSectionOfIsOpenEmbedding`), whose germ freely generates every stalk. -/
+def orientationSheafIsoOfIsOpenEmbedding :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    TopCat.locallyConstantModuleCatSheaf (TopCat.of M) k k ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  TopCat.KSheaf.locallyConstantSMulIso (σ := orientationKSheafSectionOfIsOpenEmbedding k hj ω)
+    fun _ ↦ inferInstance
+
+/-- The isomorphism `orientationSheafIsoOfIsOpenEmbedding` is
+`TopCat.KSheaf.locallyConstantSMulIso` for the orientation class of `ω` carried to `M`. -/
+theorem orientationSheafIsoOfIsOpenEmbedding_def :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    orientationSheafIsoOfIsOpenEmbedding k hj ω =
+      TopCat.KSheaf.locallyConstantSMulIso (σ := orientationKSheafSectionOfIsOpenEmbedding k hj ω)
+        fun _ ↦ inferInstance :=
+  (rfl)
+
+/-- For an open subset `U` of `E`, charted on `E` as an open subset, and an orientation `ω` of
+`E`, the sheaf of the orientation K-sheaf of `U` is isomorphic to the sheaf of locally constant
+`k`-valued functions on `U`: `orientationSheafIsoOfIsOpenEmbedding` for the inclusion `U → E`. -/
+def orientationSheafOpensIso (U : Opens (TopCat.of E)) :
     haveI := ChartedSpace.locallyCompactSpace E U
     TopCat.locallyConstantModuleCatSheaf (TopCat.of U) k k ≅
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of U)).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) U E) :=
-  haveI := ChartedSpace.locallyCompactSpace E U
-  TopCat.KSheaf.locallyConstantSMulIso (σ := orientationKSheafSectionOpens k U ω)
-    fun _ ↦ inferInstance
-
-/-- The isomorphism `orientationSheafOpensIso` is `TopCat.KSheaf.locallyConstantSMulIso` for the
-orientation class of `ω` carried to `U`. -/
-theorem orientationSheafOpensIso_def :
-    haveI := ChartedSpace.locallyCompactSpace E U
-    orientationSheafOpensIso k U ω =
-      TopCat.KSheaf.locallyConstantSMulIso (σ := orientationKSheafSectionOpens k U ω)
-        fun _ ↦ inferInstance :=
-  (rfl)
+  orientationSheafIsoOfIsOpenEmbedding k (j := ⟨Subtype.val, continuous_subtypeVal⟩)
+    U.isOpenEmbedding ω
 
 end OpenSubset
 
