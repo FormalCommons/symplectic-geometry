@@ -53,8 +53,9 @@ variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
 /-- Along two orbit segments of a semiflow in the box whose time-`s` maps, `0 < s ≤ 1`, satisfy
 the box estimates with a common slope bound `S`, the unstable cone `‖Δx‖ ≤ S ‖Δy‖` is kept, and
 the norm of the unstable part of the difference does not decrease: if the starting points `p`,
-`q` differ by a vector of that cone and both segments over `[0, t]` stay in the box, then so do
-`Φ t p` and `Φ t q`, and `‖p.2 - q.2‖ ≤ ‖(Φ t p).2 - (Φ t q).2‖`. -/
+`q` differ by a vector of that cone and both segments over `[0, t]` stay in the box, then
+`Φ t p` and `Φ t q` also differ by a vector of that cone, and
+`‖p.2 - q.2‖ ≤ ‖(Φ t p).2 - (Φ t q).2‖`. -/
 theorem norm_fst_flow_sub_le_and_norm_snd_sub_le
     (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
     (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
