@@ -53,6 +53,10 @@ In the namespace `TauCeti.IsAdaptedPseudoGradient`:
   for almost every small parameter, the perturbed unstable set of `a` and stable set of `b` are
   transverse at the time-`T` images of the points of `C` that lie in `O` and in the perturbed
   stable set of `b`.
+* `range_mfderiv_eq_span_mtangentConeAt_stableSet`: the derivative of an embedding onto a stable
+  set, of the right dimension, has the tangent space of the stable set as image.
+* `range_mfderiv_flowOf_comp_le_span_mtangentConeAt_unstableSet`: the flow, composed with a map
+  into an unstable set, has its derivative in the tangent space of that set.
 
 ## Proof
 
@@ -102,6 +106,60 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {Y : ι → (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
 namespace IsAdaptedPseudoGradient
+
+/-- **A parametrization of a stable set has the stable set's tangent space as image.** Let
+`ι : L → M` be a smooth embedding of a subspace `L` of the model space onto the stable set of a
+critical point `b` of `f` for an adapted pseudo-gradient, with `dim L + ind b = dim M`, as
+`TauCeti.IsAdaptedPseudoGradient.exists_isSmoothEmbedding_stableSet` provides. Then at every `z`
+the range of the derivative of `ι` is the span of the tangent cone of the stable set at `ι z`: it
+lies in it, and both have dimension `dim M - ind b`. -/
+theorem range_mfderiv_eq_span_mtangentConeAt_stableSet {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (hX : IsAdaptedPseudoGradient f X) {b : M} {L : Submodule ℝ E}
+    (hL : finrank ℝ L + manifoldMorseIndex 𝓘(ℝ, E) f b = finrank ℝ E) {ι : L → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, L) 𝓘(ℝ, E) ∞ ι) (hr : range ι = hX.flow.stableSet b)
+    (z : L) :
+    LinearMap.range ((mfderiv 𝓘(ℝ, L) 𝓘(ℝ, E) ι z).toLinearMap : L →ₗ[ℝ] E) =
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet b) (ι z)) := by
+  have hle : LinearMap.range ((mfderiv 𝓘(ℝ, L) 𝓘(ℝ, E) ι z).toLinearMap : L →ₗ[ℝ] E) ≤
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (range ι) (ι z)) :=
+    ((hι.contMDiff z).mdifferentiableAt (by simp)).hasMFDerivAt
+      |>.range_le_span_mtangentConeAt_range
+  rw [hr] at hle
+  -- The instance is given explicitly: elaborating it from `hle` meets the tangent space at `ι z`
+  -- in place of `E`.
+  have hfd : FiniteDimensional ℝ
+      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet b) (ι z))) := inferInstance
+  refine @Submodule.eq_of_le_of_finrank_eq ℝ E _ _ _ _ _ hfd hle ?_
+  have hdim := hX.finrank_span_mtangentConeAt_stableSet_add_manifoldMorseIndex
+    (hr ▸ mem_range_self z : ι z ∈ hX.flow.stableSet b)
+  have h1 : finrank ℝ (LinearMap.range
+      ((mfderiv 𝓘(ℝ, L) 𝓘(ℝ, E) ι z).toLinearMap : L →ₗ[ℝ] E)) = finrank ℝ L :=
+    LinearMap.finrank_range_of_inj (hι.isImmersion.mfderiv_injective (by simp) z)
+  exact h1.trans (by omega)
+
+/-- **The flow carries the tangent space of an unstable set into itself.** Let `X` be an adapted
+pseudo-gradient for `f`, `ι : V → M` a map from a normed space, `U` an open subset of `V` that
+`ι` sends into the unstable set of `a`, and `T` a time. If `v ↦ flowOf X T (ι v)` is
+differentiable at `u ∈ U`, the range of its derivative lies in the span of the tangent cone of the
+unstable set of `a` at `flowOf X T (ι u)`: the map sends `U` into that set, which the flow
+preserves. -/
+theorem range_mfderiv_flowOf_comp_le_span_mtangentConeAt_unstableSet
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsAdaptedPseudoGradient f X) {a : M}
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ι : V → M} {U : Set V} (hU : IsOpen U)
+    (hιU : ∀ v ∈ U, ι v ∈ hX.flow.unstableSet a) (T : ℝ) {u : V} (hu : u ∈ U)
+    (hd : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, E) (fun v ↦ flowOf X T (ι v)) u) :
+    LinearMap.range (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, E) (fun v ↦ flowOf X T (ι v)) u).toLinearMap ≤
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.unstableSet a) (flowOf X T (ι u))) := by
+  have hmaps : (fun v ↦ flowOf X T (ι v)) '' U ⊆ hX.flow.unstableSet a := by
+    rintro _ ⟨v, hv, rfl⟩
+    rw [hX.flowOf_eq_flow]
+    exact Flow.isInvariant_unstableSet _ a T (hιU v hv)
+  have h := hd.hasMFDerivAt.hasMFDerivWithinAt.map_span_mtangentConeAt_le (s := U)
+  have htop := span_mtangentConeAt_eq_top_of_mem_nhds (I := 𝓘(ℝ, V)) (hU.mem_nhds hu)
+  refine le_trans (fun _ ⟨w, hw⟩ ↦ hw ▸ Submodule.mem_map_of_mem ?_)
+    (h.trans (Submodule.span_mono (mtangentConeAt_mono hmaps _)))
+  rw [htop]
+  trivial
 
 /-- **Transversality for one pair of critical points, for almost every perturbation of the
 field.** Let `X₀` be a pseudo-gradient adapted to a Morse function `f` on a compact boundaryless
@@ -160,25 +218,6 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
     (((isOpen_lt continuous_snd.norm continuous_const).inter
       (hO'.preimage (hιac.comp continuous_fst))).inter (hO.preimage hF.continuous)).inter
       (hS.preimage (continuous_const.prodMk ((hιac.comp continuous_fst).prodMk continuous_snd)))
-  -- The range of the derivative of `ι_b` at `z` is the tangent space of `W^s_{X₀}(b)`.
-  have hrange (z : Lb) :
-      LinearMap.range ((mfderiv 𝓘(ℝ, Lb) 𝓘(ℝ, E) ιb z).toLinearMap : Lb →ₗ[ℝ] E) =
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX₀.flow.stableSet b) (ιb z)) := by
-    have hle : LinearMap.range ((mfderiv 𝓘(ℝ, Lb) 𝓘(ℝ, E) ιb z).toLinearMap : Lb →ₗ[ℝ] E) ≤
-        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (range ιb) (ιb z)) :=
-      ((hιb.contMDiff z).mdifferentiableAt (by simp)).hasMFDerivAt
-        |>.range_le_span_mtangentConeAt_range
-    rw [hrb] at hle
-    have hfd : FiniteDimensional ℝ
-        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX₀.flow.stableSet b) (ιb z))) := inferInstance
-    refine @Submodule.eq_of_le_of_finrank_eq ℝ E _ _ _ _ _ hfd hle ?_
-    have hinj := hιb.isImmersion.mfderiv_injective (by simp) z
-    have hdim := hX₀.finrank_span_mtangentConeAt_stableSet_add_manifoldMorseIndex
-      (hrb ▸ mem_range_self z : ιb z ∈ hX₀.flow.stableSet b)
-    have h1 : finrank ℝ (LinearMap.range
-        ((mfderiv 𝓘(ℝ, Lb) 𝓘(ℝ, E) ιb z).toLinearMap : Lb →ₗ[ℝ] E)) = finrank ℝ Lb :=
-      LinearMap.finrank_range_of_inj hinj
-    exact h1.trans (by omega)
   -- `F` is transverse to `ι_b` on `W`.
   have htrans : ∀ p ∈ W, ∀ z, F p = ιb z →
       (mfderiv (𝓘(ℝ, La).prod 𝓘(ℝ, ι → ℝ)) 𝓘(ℝ, E) F p).range ⊔
@@ -216,7 +255,7 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
     have hspanW' := hspanW
     simp only [mem_preimage, mem_ofPred_eq] at hspanW'
     refine eq_top_iff.2 (hspanW'.symm.le.trans (sup_le_sup hpar ?_))
-    rw [hcast, hrange, ← hz]
+    rw [hcast, hX₀.range_mfderiv_eq_span_mtangentConeAt_stableSet hLb hιb hrb z, ← hz]
     exact (Submodule.span_singleton_le_iff_mem _ _).2 hmem
   have hk : ((finrank ℝ La + finrank ℝ Lb - finrank ℝ E + 1 : ℕ) : ℕ∞ω) ≤ ∞ := by
     exact WithTop.coe_le_coe.2 le_top
@@ -232,21 +271,11 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
     exact hspan s hsδ _ hxC
   refine eq_top_iff.2 ((hs u huW hyS0).symm.le.trans (sup_le_sup ?_ ?_))
   · -- The slice carries the open set `ι_a⁻¹ O'` into the unstable set of `a` for `Xₛ`.
-    have hU' : IsOpen (ιa ⁻¹' O') := hO'.preimage hιac
-    have hmaps : (fun v ↦ F (v, s)) '' (ιa ⁻¹' O') ⊆ hXs.flow.unstableSet a := by
-      rintro _ ⟨v, hv, rfl⟩
-      have hv' : ιa v ∈ hXs.flow.unstableSet a ∩ O' :=
-        (hUO s hsδ hXs).symm ▸ ⟨hra ▸ mem_range_self v, hv⟩
-      simp only [hFdef, hXs.flowOf_eq_flow]
-      exact Flow.isInvariant_unstableSet _ a T hv'.1
     have hd : MDifferentiableAt 𝓘(ℝ, La) 𝓘(ℝ, E) (fun v ↦ F (v, s)) u :=
       ((hF.comp (contMDiff_id.prodMk contMDiff_const)) u).mdifferentiableAt (by simp)
-    have h := hd.hasMFDerivAt.hasMFDerivWithinAt.map_span_mtangentConeAt_le (s := ιa ⁻¹' O')
-    have htop := span_mtangentConeAt_eq_top_of_mem_nhds (I := 𝓘(ℝ, La)) (hU'.mem_nhds (hCO' hxC))
-    refine le_trans (fun _ ⟨w, hw⟩ ↦ hw ▸ Submodule.mem_map_of_mem ?_)
-      (h.trans (Submodule.span_mono (mtangentConeAt_mono hmaps _)))
-    rw [htop]
-    trivial
+    exact hXs.range_mfderiv_flowOf_comp_le_span_mtangentConeAt_unstableSet (hO'.preimage hιac)
+      (fun v hv ↦ ((hUO s hsδ hXs).symm ▸ ⟨hra ▸ mem_range_self v, hv⟩ :
+        ιa v ∈ hXs.flow.unstableSet a ∩ O').1) T (hCO' hxC) hd
   · rw [hrb, ← mtangentConeAt_inter_nhds (hO.mem_nhds hyO), ← hSO s hsδ hXs,
       mtangentConeAt_inter_nhds (hO.mem_nhds hyO)]
     exact le_rfl
