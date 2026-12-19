@@ -199,6 +199,10 @@ zero, is stable, that is, every component has positive log-canonical degree. -/
 def IsStable [Fintype L] : Prop :=
   (dualGraph (fun _ ↦ 0) C.marking).IsStable
 
+/-- A tree of spheres is stable exactly when its dual graph, with every genus zero, is stable. -/
+theorem isStable_def [Fintype L] : C.IsStable ↔ (dualGraph (fun _ ↦ 0) C.marking).IsStable :=
+  .rfl
+
 /-- A tree of spheres is stable exactly when every component carries at least three special
 points, nodes and marks together. -/
 theorem isStable_iff_forall_two_lt_encard [Fintype L] :
