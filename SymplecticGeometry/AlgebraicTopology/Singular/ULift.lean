@@ -33,9 +33,16 @@ The comparison is built in two steps.
   connecting morphisms `SSetPair.map_homologyδ_comp_uliftHomologyIso_hom`); combining it with the
   first step gives the comparisons of singular homology.
 
+The file also describes the lift of a subspace: for `S` a subset of `X` and `T` a subset of the
+lift of `X` containing the image of `S`, the lift of the subspace `S` maps to the subspace `T`
+(`TopCat.uliftFunctorObjSubtypeHom`), and likewise on singular simplicial sets
+(`TopCat.uliftToSSetSubtypeHom`), naturally in inclusions of subsets.
+
 ## Main definitions
 
 * `TopPair.uliftFunctor`: the universe lift of topological pairs.
+* `TopCat.uliftFunctorObjSubtypeHom`, `TopCat.uliftToSSetSubtypeHom`: the maps from the lift of
+  a subspace, and from the lift of its singular simplicial set, to a subspace of the lift.
 * `TopCat.uliftSingularHomologyIso`, `TopPair.uliftSingularHomologyIso`: the comparison for
   singular homology and for relative singular homology.
 
@@ -103,6 +110,100 @@ lemma uliftFunctor_map_toSSet_map_comp_toSSetUliftIso_inv {X Y : TopCat.{v}} (f 
       (toSSetUliftIso X).inv ≫ toSSet.map (uliftFunctor.{u}.map f) := by
   rw [Iso.comp_inv_eq, Category.assoc, toSSet_map_uliftFunctor_map_comp_toSSetUliftIso_hom,
     Iso.inv_hom_id_assoc]
+
+section Subtype
+
+variable {X : TopCat.{v}}
+
+/-- The homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X` maps a subset `S` of `X` into the preimage of
+`S` under its inverse. -/
+lemma mapsTo_uliftFunctorObjHomeo_preimage_symm (S : Set X) :
+    Set.MapsTo X.uliftFunctorObjHomeo.{u} S (X.uliftFunctorObjHomeo.symm ⁻¹' S) :=
+  fun _ hx ↦ by rwa [Set.mem_preimage, Homeomorph.symm_apply_apply]
+
+/-- For a subset `S` of a space `X` and a subset `T` of the universe lift of `X` containing the
+image of `S`, the map from the universe lift of the subspace `S` to the subspace `T` that the
+homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X` induces. -/
+def uliftFunctorObjSubtypeHom {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) : uliftFunctor.{u}.obj (of S) ⟶ of T :=
+  ofHom ⟨fun x ↦ ⟨X.uliftFunctorObjHomeo ((of S).uliftFunctorObjHomeo.symm x).val,
+    h ((of S).uliftFunctorObjHomeo.symm x).property⟩, by fun_prop⟩
+
+/-- On points, `TopCat.uliftFunctorObjSubtypeHom` sends the lift of a point of `S` to the lift of
+that point, as a point of `T`.
+
+The left side names the type of continuous maps `C(_, T)` explicitly: written as
+`uliftFunctorObjSubtypeHom h x`, its key for `simp` keeps the carrier of `TopCat.of T`, which
+the same term in a goal reduces to `T`, and `simp` would never use the lemma. -/
+@[simp]
+lemma uliftFunctorObjSubtypeHom_apply {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (x : uliftFunctor.{u}.obj (of S)) :
+    @DFunLike.coe C(uliftFunctor.{u}.obj (of S), T) _ _ _
+        (ConcreteCategory.hom (uliftFunctorObjSubtypeHom h)) x =
+      ⟨X.uliftFunctorObjHomeo ((of S).uliftFunctorObjHomeo.symm x).val,
+        h ((of S).uliftFunctorObjHomeo.symm x).property⟩ :=
+  (rfl)
+
+/-- The map `TopCat.uliftFunctorObjSubtypeHom` followed by the inclusion of `T` is the universe
+lift of the inclusion of `S`. -/
+@[reassoc (attr := simp)]
+lemma uliftFunctorObjSubtypeHom_comp_subtypeVal {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
+    uliftFunctorObjSubtypeHom h ≫ ofHom (ContinuousMap.subtypeVal T) =
+      uliftFunctor.{u}.map (ofHom (ContinuousMap.subtypeVal S)) :=
+  (rfl)
+
+/-- The maps `TopCat.uliftFunctorObjSubtypeHom` are natural in inclusions of subsets. -/
+@[reassoc]
+lemma uliftFunctor_map_inclusion_comp_uliftFunctorObjSubtypeHom {S S' : Set X}
+    {T T' : Set (uliftFunctor.{u}.obj X)} (hS : S ⊆ S') (hT : T ⊆ T')
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (h' : Set.MapsTo X.uliftFunctorObjHomeo S' T') :
+    uliftFunctor.{u}.map (ofHom (ContinuousMap.inclusion hS)) ≫ uliftFunctorObjSubtypeHom h' =
+      uliftFunctorObjSubtypeHom h ≫ ofHom (ContinuousMap.inclusion hT) :=
+  (rfl)
+
+/-- The map from the universe lift of the singular simplicial set of a subspace `S` of `X` to the
+singular simplicial set of a subspace `T` of the lift of `X` containing the image of `S`:
+the inverse of the comparison `TopCat.toSSetUliftIso` followed by the singular map of
+`TopCat.uliftFunctorObjSubtypeHom`. -/
+def uliftToSSetSubtypeHom {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
+    SSet.uliftFunctor.{u}.obj (toSSet.obj (of S)) ⟶ toSSet.obj (of T) :=
+  (toSSetUliftIso (of S)).inv ≫ toSSet.map (uliftFunctorObjSubtypeHom h)
+
+/-- The definition of `TopCat.uliftToSSetSubtypeHom`. -/
+lemma uliftToSSetSubtypeHom_def {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
+    uliftToSSetSubtypeHom h =
+      (toSSetUliftIso (of S)).inv ≫ toSSet.map (uliftFunctorObjSubtypeHom h) :=
+  (rfl)
+
+/-- The map `TopCat.uliftToSSetSubtypeHom` followed by the singular map of the inclusion of `T` is
+the inverse of `TopCat.toSSetUliftIso` followed by the singular map of the universe lift of the
+inclusion of `S`. -/
+@[reassoc (attr := simp)]
+lemma uliftToSSetSubtypeHom_comp_toSSet_map_subtypeVal {S : Set X}
+    {T : Set (uliftFunctor.{u}.obj X)} (h : Set.MapsTo X.uliftFunctorObjHomeo S T) :
+    uliftToSSetSubtypeHom h ≫ toSSet.map (ofHom (ContinuousMap.subtypeVal T)) =
+      (toSSetUliftIso (of S)).inv ≫
+        toSSet.map (uliftFunctor.{u}.map (ofHom (ContinuousMap.subtypeVal S))) := by
+  rw [uliftToSSetSubtypeHom_def, Category.assoc, ← Functor.map_comp,
+    uliftFunctorObjSubtypeHom_comp_subtypeVal]
+
+/-- The maps `TopCat.uliftToSSetSubtypeHom` are natural in inclusions of subsets. -/
+@[reassoc]
+lemma uliftFunctor_map_toSSet_map_inclusion_comp_uliftToSSetSubtypeHom {S S' : Set X}
+    {T T' : Set (uliftFunctor.{u}.obj X)} (hS : S ⊆ S') (hT : T ⊆ T')
+    (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (h' : Set.MapsTo X.uliftFunctorObjHomeo S' T') :
+    SSet.uliftFunctor.{u}.map (toSSet.map (ofHom (ContinuousMap.inclusion hS))) ≫
+        uliftToSSetSubtypeHom h' =
+      uliftToSSetSubtypeHom h ≫ toSSet.map (ofHom (ContinuousMap.inclusion hT)) := by
+  rw [uliftToSSetSubtypeHom_def, uliftToSSetSubtypeHom_def,
+    uliftFunctor_map_toSSet_map_comp_toSSetUliftIso_inv_assoc, Category.assoc,
+    ← Functor.map_comp, ← Functor.map_comp,
+    uliftFunctor_map_inclusion_comp_uliftFunctorObjSubtypeHom hS hT h h']
+
+end Subtype
 
 end TopCat
 
