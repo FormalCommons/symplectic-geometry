@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.MappingCone
 public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
@@ -46,9 +47,10 @@ isomorphism for commutative squares
 On the way, `TopCat.KPresheaf.intervalDiagramRestrictionMap_app` and
 `TopCat.KPresheaf.intervalDiagramTotalMap_app_eq_extendMap` describe the maps of Tau Ceti's
 `intervalDiagramRestrictionMap` and `intervalDiagramTotalMap` on a compact set through the maps of
-interval diagrams of cochain complexes `I ↦ (f.app I).app K`, and the instance
-`CochainComplex.isStrictlyLE_comp_evaluation_obj_obj` carries the bound `≤ N` on the values to
-the diagrams on each compact set.
+interval diagrams of cochain complexes `I ↦ (f.app I).app K`. The instance
+`CochainComplex.isStrictlyLE_comp_evaluation_obj_obj`, from
+`SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex`, carries the bound `≤ N` on the
+values to the diagrams on each compact set.
 
 ## References
 
@@ -63,14 +65,6 @@ noncomputable section
 open CategoryTheory Limits Opposite TopologicalSpace CochainComplex ComplexShape TauCeti
 
 universe w w' v u
-
-/-- The values of a functor `F : J ⥤ A ⥤ CochainComplex C ℤ` followed by evaluation at `a` are
-strictly supported in degrees `≤ N` when the values `(F.obj j).obj a` are. -/
-instance CochainComplex.isStrictlyLE_comp_evaluation_obj_obj {C : Type u} [Category.{v} C]
-    [HasZeroMorphisms C] {J A : Type*} [Category* J] [Category* A]
-    (F : J ⥤ A ⥤ CochainComplex C ℤ) (a : A) (j : J) (N : ℤ) [((F.obj j).obj a).IsStrictlyLE N] :
-    ((F ⋙ (evaluation A _).obj a).obj j).IsStrictlyLE N :=
-  inferInstanceAs (((F.obj j).obj a).IsStrictlyLE N)
 
 namespace TopCat.KPresheaf
 
