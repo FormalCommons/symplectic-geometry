@@ -62,7 +62,8 @@ The unstable set is derived from the stable one. The flow for `-f` is the flow f
 backwards (`SymplecticGeometry.negGradientFlow_neg`), so the unstable set of `a` for `f` is its
 stable set for `-f` (Tau Ceti's `Flow.stableSet_reverse`). The chart derivative at `a` of the
 negative gradient of `-f` is `-A` (`TauCeti.vectorFieldChartDerivative_neg`), and `1 - P` gives
-an exponential dichotomy of `-A` (`ContinuousLinearMap.exponential_bounds_neg_one_sub`); these
+an exponential dichotomy of `-A` (`ContinuousLinearMap.exponential_bounds_neg_one_sub`, which
+also gives that `1 - P` is an idempotent commuting with `-A`); these
 facts together are `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`.
 This is how Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_stableSet_neg` treats adapted
 pseudo-gradients.
@@ -191,8 +192,7 @@ theorem vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub {a : M} {A P : 
     (∀ t : ℝ, t ≤ 0 → ∀ v : E,
       ‖NormedSpace.exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine ⟨?_, hP.one_sub, ((Commute.one_right _).sub_right hAP).neg_left,
-    ContinuousLinearMap.exponential_bounds_neg_one_sub hs hu⟩
+  refine ⟨?_, ContinuousLinearMap.exponential_bounds_neg_one_sub hP hAP hs hu⟩
   rw [mgradient_neg', vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
 
 /-- **Forward orbits confined near a critical point form the local stable graph.** Let `g` be a
@@ -202,14 +202,15 @@ function, `a` a nondegenerate critical point of `f`, `A` the chart derivative at
 extended chart and `κ` for the centred chart at `a`. There are `ρ > 0` and a continuous map
 `G : E → E`, vanishing with derivative zero at `0`, with values in the kernel of `P`, factoring
 through `P` and `C^n` on the closed ball of radius `ρ`, such that `e a + (w + G w)` lies in the
-target of `e` for every `w` in the range of `P` with `‖w‖ ≤ ρ`, and a radius `R > 0`, with the
-following property. For every set `S` of points of the form `κ.symm v` with `‖v‖ ≤ R`, that
-contains every point `y` of the source of `κ` with `‖κ y‖ < δ` for some `δ > 0`, there is `η > 0`
-such that, for a point `y` of the source of `κ` with `‖κ y‖ < η`, each of these holds if and only
-if `κ y = w + G w` for some `w` in the range of `P` with `‖w‖ ≤ ρ`:
+target of `e` for every `w` in the range of `P` with `‖w‖ ≤ ρ`, and such that the following hold.
 
-* the forward orbit of `y` under the flow of `-∇f` stays in `S`;
-* `y` lies in the stable set of `a`. -/
+* There is `η > 0` such that a point `y` of the source of `κ` with `‖κ y‖ < η` lies in the stable
+  set of `a` if and only if `κ y = w + G w` for some `w` in the range of `P` with `‖w‖ ≤ ρ`.
+* There is a radius `R > 0` such that, for every set `S` of points of the form `κ.symm v` with
+  `‖v‖ ≤ R`, that contains every point `y` of the source of `κ` with `‖κ y‖ < δ` for some
+  `δ > 0`, there is `η > 0` such that, for a point `y` of the source of `κ` with `‖κ y‖ < η`, the
+  forward orbit of `y` under the flow of `-∇f` stays in `S` if and only if `κ y = w + G w` for
+  some `w` in the range of `P` with `‖w‖ ≤ ρ`. -/
 theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
@@ -225,14 +226,16 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
       HasFDerivAt G (0 : E →L[ℝ] E) 0 ∧ (∀ v ∈ closedBall (0 : E) ρ, ContDiffAt ℝ n G v) ∧
       (∀ w ∈ range P ∩ closedBall 0 ρ,
         extChartAt 𝓘(ℝ, E) a a + (w + G w) ∈ (extChartAt 𝓘(ℝ, E) a).target) ∧
+      (∃ η > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
+        ‖centeredExtChartAt 𝓘(ℝ, E) a y‖ < η →
+        (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
+          ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w)) ∧
       ∃ R > 0, ∀ S : Set M, S ⊆ (centeredExtChartAt 𝓘(ℝ, E) a).symm '' closedBall 0 R →
         (∃ δ > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
           ‖centeredExtChartAt 𝓘(ℝ, E) a y‖ < δ → y ∈ S) →
         ∃ η > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
           ‖centeredExtChartAt 𝓘(ℝ, E) a y‖ < η →
           ((∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) ↔
-            ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w) ∧
-          (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
             ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
@@ -250,77 +253,86 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
   have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
   obtain ⟨r₀, hr₀, -, hconf⟩ := hX.exists_forall_mem_source_and_norm_centeredExtChartAt_le
     hf1.neg (g.contMDiff_neg_mgradient hf).continuous ha.neg.eventually_notMem_criticalPoints
-  refine ⟨ρ, hρ, G, hGL.continuous, hG0, hPG, hGP, hGd, hGn,
-    fun w hw ↦ hrt (by simpa [dist_eq_norm] using hnorm w hw), r, hr,
-    fun S hSR ⟨δ, hδ, hδS⟩ ↦ ?_⟩
   set e := extChartAt 𝓘(ℝ, E) a
   set κ := centeredExtChartAt 𝓘(ℝ, E) a
-  -- The barrier for the radius `min (δ / 2) r₀`, below which every point lies in `S`.
-  set r₁ := min (δ / 2) r₀
-  have hr₁ : 0 < r₁ := lt_min (half_pos hδ) hr₀
-  obtain ⟨ε, hε, hconf⟩ := hconf r₁ ⟨hr₁, min_le_right _ _⟩
-  obtain ⟨η₀, hη₀, -, hη₀f⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) a
-    (T := {y | f y < f a + ε}) ((isOpen_lt hf1.continuous continuous_const).mem_nhds
-      (by simpa using hε))
-  set η := min (min η₀ (r₁ / 2)) (ρ / (‖P‖ + 1))
-  have hη : 0 < η := lt_min (lt_min hη₀ (half_pos hr₁)) (div_pos hρ (by positivity))
-  refine ⟨η, hη, fun y hy hyη ↦ ?_⟩
-  have hκy : κ y = e y - e a := centeredExtChartAt_apply _ a y
-  have hye : y ∈ e.source := centeredExtChartAt_source_eq_extChartAt_source 𝓘(ℝ, E) a ▸ hy
-  have hyP : ‖P (e y - e a)‖ ≤ ρ := by
-    rw [← hκy]
-    calc ‖P (κ y)‖ ≤ ‖P‖ * ‖κ y‖ := P.le_opNorm _
-      _ ≤ (‖P‖ + 1) * η := by gcongr; linarith [norm_nonneg P]
-      _ ≤ ρ := by
-        rw [← le_div_iff₀' (by positivity)]
-        exact min_le_right _ _
-  -- The set of Tau Ceti's local stable graph, through the chart `κ`.
-  have hmem : y ∈ {p : M | (∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y)
-      (Ici 0) ∧
-      γ 0 = p ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r)) ∧ ‖P (e p - e a)‖ ≤ ρ} ↔
-      ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w := by
-    rw [hset]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      refine ⟨w, hw, ?_⟩
-      rw [hκy, e.right_inv (hrt (by simpa [dist_eq_norm] using hnorm w hw)), add_sub_cancel_left]
-    · rintro ⟨w, hw, hwy⟩
-      refine ⟨w, hw, ?_⟩
-      simp only
-      rw [← hwy, hκy, add_sub_cancel, e.left_inv hye]
-  rw [← hmem]
-  simp only [mem_ofPred_eq, hyP, and_true]
-  -- An orbit confined to `S` is confined to Tau Ceti's ball.
-  have hSB (hyS : ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) :
-      ∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y) (Ici 0) ∧
-        γ 0 = y ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r) := by
-    refine ⟨fun t ↦ negGradientFlow g hf t y,
-      (isMIntegralCurve_negGradientFlow g hf y).isMIntegralCurveOn _, Flow.map_zero_apply _ _,
-      fun t ht ↦ ?_⟩
-    obtain ⟨v, hv, hvy⟩ := hSR (hyS t ht)
-    refine ⟨v + e a, by simpa [dist_eq_norm] using hv, ?_⟩
-    exact (centeredExtChartAt_symm_apply _ a v).symm.trans hvy
-  -- A forward integral curve confined to Tau Ceti's ball is the orbit, which tends to `a`.
-  have hBs (hyB : ∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y) (Ici 0) ∧
-      γ 0 = y ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r)) :
-      y ∈ Flow.stableSet (negGradientFlow g hf) a := by
-    obtain ⟨γ, hγ, rfl, hγB⟩ := hyB
-    exact mem_stableSet_negGradientFlow_of_isMIntegralCurveOn g hf hγ (htend γ hγ hγB)
-  -- The barrier keeps the orbit of a point of the stable set near `a` in `S`.
-  have hsS (hst : y ∈ Flow.stableSet (negGradientFlow g hf) a) :
-      ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S := by
-    have h0 : negGradientFlow g hf 0 y = y := Flow.map_zero_apply _ _
-    have hyf : f y < f a + ε := by
-      have := hη₀f (mem_ball_zero_iff.2 (hyη.trans_le ((min_le_left _ _).trans
-        (min_le_left _ _))))
-      rwa [κ.left_inv hy] at this
-    intro t ht
-    obtain ⟨hts, htr⟩ := hconf (fun t ↦ negGradientFlow g hf t y)
-      (isMIntegralCurve_negGradientFlow g hf y) (Flow.mem_stableSet.1 hst) (by rwa [h0])
-      (by rw [h0]; exact hyη.le.trans ((min_le_left _ _).trans (min_le_right _ _)))
-      (by rw [h0]; simp only [Pi.neg_apply]; linarith) t ht
-    exact hδS _ hts (htr.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ)))
-  exact ⟨⟨hSB, fun h ↦ hsS (hBs h)⟩, ⟨fun h ↦ hSB (hsS h), hBs⟩⟩
+  have htgt (w : E) (hw : w ∈ range P ∩ closedBall 0 ρ) : e a + (w + G w) ∈ e.target :=
+    hrt (by simpa [dist_eq_norm] using hnorm w hw)
+  -- Both iffs, for a set `S` squeezed between a small chart ball and the chart ball of radius `r`.
+  have hkey (S : Set M) (hSR : S ⊆ κ.symm '' closedBall 0 r)
+      (hδS : ∃ δ > 0, ∀ y ∈ κ.source, ‖κ y‖ < δ → y ∈ S) :
+      ∃ η > 0, ∀ y ∈ κ.source, ‖κ y‖ < η →
+        ((∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) ↔
+          ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w) ∧
+        (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
+          ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w) := by
+    obtain ⟨δ, hδ, hδS⟩ := hδS
+    -- The barrier for the radius `min (δ / 2) r₀`, below which every point lies in `S`.
+    set r₁ := min (δ / 2) r₀
+    have hr₁ : 0 < r₁ := lt_min (half_pos hδ) hr₀
+    obtain ⟨ε, hε, hconf⟩ := hconf r₁ ⟨hr₁, min_le_right _ _⟩
+    obtain ⟨η₀, hη₀, -, hη₀f⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) a
+      (T := {y | f y < f a + ε}) ((isOpen_lt hf1.continuous continuous_const).mem_nhds
+        (by simpa using hε))
+    set η := min (min η₀ (r₁ / 2)) (ρ / (‖P‖ + 1))
+    have hη : 0 < η := lt_min (lt_min hη₀ (half_pos hr₁)) (div_pos hρ (by positivity))
+    refine ⟨η, hη, fun y hy hyη ↦ ?_⟩
+    have hκy : κ y = e y - e a := centeredExtChartAt_apply _ a y
+    have hyP : ‖P (e y - e a)‖ ≤ ρ := by
+      rw [← hκy]
+      calc ‖P (κ y)‖ ≤ ‖P‖ * ‖κ y‖ := P.le_opNorm _
+        _ ≤ (‖P‖ + 1) * η := by gcongr; linarith [norm_nonneg P]
+        _ ≤ ρ := by
+          rw [← le_div_iff₀' (by positivity)]
+          exact min_le_right _ _
+    -- The set of Tau Ceti's local stable graph, through the chart `κ`.
+    have hmem : y ∈ {p : M | (∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y)
+        (Ici 0) ∧
+        γ 0 = p ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r)) ∧ ‖P (e p - e a)‖ ≤ ρ} ↔
+        ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w := by
+      rw [hset]
+      exact exists_congr fun w ↦ and_congr_right fun hw ↦
+        extChartAt_symm_add_eq_iff_centeredExtChartAt_eq _ a hy (htgt w hw)
+    rw [← hmem]
+    simp only [mem_ofPred_eq, hyP, and_true]
+    -- An orbit confined to `S` is confined to Tau Ceti's ball.
+    have hSB (hyS : ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) :
+        ∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y) (Ici 0) ∧
+          γ 0 = y ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r) := by
+      refine ⟨fun t ↦ negGradientFlow g hf t y,
+        (isMIntegralCurve_negGradientFlow g hf y).isMIntegralCurveOn _, Flow.map_zero_apply _ _,
+        fun t ht ↦ ?_⟩
+      obtain ⟨v, hv, hvy⟩ := hSR (hyS t ht)
+      refine ⟨v + e a, by simpa [dist_eq_norm] using hv, ?_⟩
+      exact (centeredExtChartAt_symm_apply _ a v).symm.trans hvy
+    -- A forward integral curve confined to Tau Ceti's ball is the orbit, which tends to `a`.
+    have hBs (hyB : ∃ γ : ℝ → M, IsMIntegralCurveOn γ (fun y ↦ -mgradient 𝓘(ℝ, E) f y) (Ici 0) ∧
+        γ 0 = y ∧ MapsTo γ (Ici 0) (e.symm '' closedBall (e a) r)) :
+        y ∈ Flow.stableSet (negGradientFlow g hf) a := by
+      obtain ⟨γ, hγ, rfl, hγB⟩ := hyB
+      exact mem_stableSet_negGradientFlow_of_isMIntegralCurveOn g hf hγ (htend γ hγ hγB)
+    -- The barrier keeps the orbit of a point of the stable set near `a` in `S`.
+    have hsS (hst : y ∈ Flow.stableSet (negGradientFlow g hf) a) :
+        ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S := by
+      have h0 : negGradientFlow g hf 0 y = y := Flow.map_zero_apply _ _
+      have hyf : f y < f a + ε := by
+        have := hη₀f (mem_ball_zero_iff.2 (hyη.trans_le ((min_le_left _ _).trans
+          (min_le_left _ _))))
+        rwa [κ.left_inv hy] at this
+      intro t ht
+      obtain ⟨hts, htr⟩ := hconf (fun t ↦ negGradientFlow g hf t y)
+        (isMIntegralCurve_negGradientFlow g hf y) (Flow.mem_stableSet.1 hst) (by rwa [h0])
+        (by rw [h0]; exact hyη.le.trans ((min_le_left _ _).trans (min_le_right _ _)))
+        (by rw [h0]; simp only [Pi.neg_apply]; linarith) t ht
+      exact hδS _ hts (htr.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ)))
+    exact ⟨⟨hSB, fun h ↦ hsS (hBs h)⟩, ⟨fun h ↦ hSB (hsS h), hBs⟩⟩
+  refine ⟨ρ, hρ, G, hGL.continuous, hG0, hPG, hGP, hGd, hGn, htgt, ?_, r, hr,
+    fun S hSR hδS ↦ ?_⟩
+  · -- The stable set does not depend on `S`: take the chart ball of radius `r`.
+    obtain ⟨η, hη, h⟩ := hkey (κ.symm '' closedBall 0 r) subset_rfl
+      ⟨r, hr, fun y hy hyr ↦ ⟨κ y, mem_closedBall_zero_iff.2 hyr.le, κ.left_inv hy⟩⟩
+    exact ⟨η, hη, fun y hy hyη ↦ (h y hy hyη).2⟩
+  · obtain ⟨η, hη, h⟩ := hkey S hSR hδS
+    exact ⟨η, hη, fun y hy hyη ↦ (h y hy hyη).1⟩
 
 /-- **Near the critical point, the stable set is a graph over the range of `P`.** Under the
 hypotheses of `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`, with
@@ -329,8 +341,8 @@ radius `ρ > 0` and a continuous map `G : E → E`, vanishing with derivative ze
 values in the kernel of `P`, factoring through `P` and `C^n` on the closed ball of radius `ρ`,
 such that
 `e a + (z + G z)` lies in the target of `e` for every `z` in the range of `P` with `‖z‖ ≤ ρ`, and
-a point `y` of `U` in the source of `e` with `‖P (e y - e a)‖ ≤ ρ` lies in the stable set of `a`
-exactly when it is `e.symm (e a + (z + G z))` for such a `z`. -/
+a point `y` of `U` lies in the stable set of `a` exactly when it is `e.symm (e a + (z + G z))` for
+such a `z`. -/
 theorem exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
@@ -347,31 +359,19 @@ theorem exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image
       (∀ v ∈ closedBall (0 : E) ρ, ContDiffAt ℝ n G v) ∧
       (∀ z ∈ range P ∩ closedBall 0 ρ,
         extChartAt 𝓘(ℝ, E) a a + (z + G z) ∈ (extChartAt 𝓘(ℝ, E) a).target) ∧
-      ∀ y ∈ U, y ∈ (extChartAt 𝓘(ℝ, E) a).source →
-        ‖P (extChartAt 𝓘(ℝ, E) a y - extChartAt 𝓘(ℝ, E) a a)‖ ≤ ρ →
-        (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ y ∈ (fun z ↦ (extChartAt 𝓘(ℝ, E) a).symm
+      ∀ y ∈ U, (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
+        y ∈ (fun z ↦ (extChartAt 𝓘(ℝ, E) a).symm
           (extChartAt 𝓘(ℝ, E) a a + (z + G z))) '' (range P ∩ closedBall 0 ρ)) := by
-  set e := extChartAt 𝓘(ℝ, E) a
-  set κ := centeredExtChartAt 𝓘(ℝ, E) a
-  obtain ⟨ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hGn, htgt, R, hR, hconf⟩ :=
+  obtain ⟨ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hGn, htgt, ⟨η, hη, hS⟩, -⟩ :=
     exists_negGradientFlow_mem_iff_eq_add_localStableGraph g hf hn hfn ha hA hP hAP hα hs hu
-  -- Confinement to the chart ball of radius `R`, which contains the points of `κ`-norm below `R`.
-  obtain ⟨η, hη, hS⟩ := hconf (κ.symm '' closedBall 0 R) subset_rfl
-    ⟨R, hR, fun y hy hyR ↦ ⟨κ y, mem_closedBall_zero_iff.2 hyR.le, κ.left_inv hy⟩⟩
   refine ⟨chartBall 𝓘(ℝ, E) a η, (chartBall 𝓘(ℝ, E) a η).isOpen,
     (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
       ⟨mem_centeredExtChartAt_source _ a, by simp [hη]⟩,
-    ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hGn, htgt, fun y hyb hye _ ↦ ?_⟩
+    ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hGn, htgt, fun y hyb ↦ ?_⟩
   obtain ⟨hyκ, hyη⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hyb
-  have hκy : κ y = e y - e a := centeredExtChartAt_apply _ a y
-  rw [(hS y hyκ hyη).2]
-  constructor
-  · rintro ⟨w, hw, hwy⟩
-    refine ⟨w, hw, ?_⟩
-    simp only
-    rw [← hwy, hκy, add_sub_cancel, e.left_inv hye]
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w, hw, by rw [hκy, e.right_inv (htgt w hw), add_sub_cancel_left]⟩
+  rw [hS y hyκ hyη]
+  exact exists_congr fun w ↦ and_congr_right fun hw ↦
+    (extChartAt_symm_add_eq_iff_centeredExtChartAt_eq _ a hyκ (htgt w hw)).symm
 
 /-- **The stable set of a negative gradient flow is a slice near the critical point.** Let `g` be
 a smooth Riemannian metric on a compact boundaryless manifold, `n ≥ 1` finite or `∞`, `f` a
@@ -400,7 +400,8 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
     obtain ⟨U, hU, haU, ρ, hρ, G, hGc, -, hPG, -, hGd, hGn, htgt, hS⟩ :=
       exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf hm hfm ha hA hP hAP hα hs hu
     have : IsManifold 𝓘(ℝ, E) m M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-    exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ hGn htgt hS
+    exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ hGn htgt
+      fun y hy _ _ ↦ hS y hy
   induction n using ENat.recTopCoe with
   | coe n => exact hfin n (by exact_mod_cast hn) (by exact_mod_cast hfn)
   | top => ?_
@@ -429,10 +430,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have hmemS {z : E} (hz : z ∈ range P ∩ ball 0 ρ₁) :
       Γ z ∈ Flow.stableSet (negGradientFlow g hf) a := by
     have hzρ := hsub hz
-    refine (hS (Γ z) (hδU (ball_subset_ball (min_le_left _ _) hz.2)) (e.map_target (htgt z hzρ))
-      ?_).2 ⟨z, hzρ, rfl⟩
-    rw [hPΓ hzρ]
-    exact mem_closedBall_zero_iff.1 hzρ.2
+    exact (hS (Γ z) (hδU (ball_subset_ball (min_le_left _ _) hz.2))).2 ⟨z, hzρ, rfl⟩
   -- At every point `v` of the graph over that ball, `G` is `C^m` for every finite `m`: the chart
   -- of level `m` at `a`, moved along the flow, is a slice chart at the point over `v`.
   have hGn (m : ℕ) (v : E) (hv : v ∈ range P ∩ ball 0 ρ₁) : ContDiffAt ℝ m G v := by
@@ -465,8 +463,8 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
         rw [mul_div_assoc', div_lt_iff₀ hc]
         nlinarith [norm_nonneg P]
   refine exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ₂ hGinf
-    (fun z hz ↦ htgt z ⟨hz.1, closedBall_subset_closedBall hρ₂ρ hz.2⟩) fun y hyU hye hyP ↦ ?_
-  rw [hS y hyU hye (hyP.trans hρ₂ρ)]
+    (fun z hz ↦ htgt z ⟨hz.1, closedBall_subset_closedBall hρ₂ρ hz.2⟩) fun y hyU _ hyP ↦ ?_
+  rw [hS y hyU]
   constructor
   · rintro ⟨z, hz, rfl⟩
     refine ⟨z, ⟨hz.1, mem_closedBall_zero_iff.2 ?_⟩, rfl⟩
