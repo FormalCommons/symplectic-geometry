@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
+public import SymplecticGeometry.Algebra.Homology.Embedding.Restriction
+public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 public import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
 
 /-!
@@ -24,7 +27,18 @@ flags `s₀ < ⋯ < sₚ`, and whose other terms vanish. It is the flip of the b
 
 For finite `S` only the rows `1 - Nat.card S ≤ j ≤ 0` can be nonzero, so the bicomplex has a total
 complex. When every value of `A` is strictly supported in degrees `≤ N`, so is the bicomplex in
-the outer index (`TauCeti.IntervalDiagram.isStrictlySupported_flagFlipBicomplex`).
+the outer index (`TauCeti.IntervalDiagram.isStrictlySupported_flagFlipBicomplex`). Then the
+bicomplex can also be built from chain complexes: restrict every value of `A` along
+`ComplexShape.embeddingUpIntLE N`, take the flipped flag complex of the resulting diagram of
+chain complexes indexed by `ℕ`, and extend it along `embeddingUpIntLE N` and `embeddingUpIntLE 0`
+(`HomologicalComplex₂.extendFunctor`). The result is isomorphic to the flipped flag bicomplex
+(`TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso`), by an isomorphism that is the
+identity on the summand of each flag and is natural in `A`. The flag complex of the restricted
+diagram is the restriction of the flag complex of `A` (`flagComplexCompIso`), so the extension is
+Mathlib's stupid truncation `HomologicalComplex.stupidTrunc`, and the projection
+`HomologicalComplex.πStupidTrunc` is an isomorphism for a complex strictly supported in degrees
+`≤ N`. Passing between a cochain complex and its stupid truncation in this way follows Tau Ceti's
+`TopCat.KPresheaf.isHomotopyKSheaf_intervalDiagramTotal`.
 
 ## Main definitions
 
@@ -33,6 +47,9 @@ the outer index (`TauCeti.IntervalDiagram.isStrictlySupported_flagFlipBicomplex`
 * `TauCeti.IntervalDiagram.flagFlipBicomplexXXIso`: its term in bidegree `(q, -p)` is the degree
   `q` term of the degree `p` term of the flag complex.
 * `TauCeti.IntervalDiagram.flagFlipBicomplexι`: the inclusion of the summand of a flag.
+* `TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso`: for values strictly supported in
+  degrees `≤ N`, the flipped flag bicomplex as the extension of the flipped flag complex of the
+  restricted diagram.
 
 ## Main results
 
@@ -44,6 +61,9 @@ the outer index (`TauCeti.IntervalDiagram.isStrictlySupported_flagFlipBicomplex`
   `[1 - Nat.card S, 0]`, and the `HasTotal` instance that follows.
 * `TauCeti.IntervalDiagram.isZero_flagFlipBicomplex_X`: the vanishing of the outer terms above the
   degrees of the values.
+* `TauCeti.IntervalDiagram.flagComplexι_flagFlipBicomplexRestrictionIso_hom`,
+  `TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso_hom_naturality`: that isomorphism on
+  the summands, and its naturality.
 
 ## References
 
@@ -210,6 +230,117 @@ instance isStrictlySupported_flagFlipBicomplex (A : IntervalDiagram S (CochainCo
   isZero q hq := isZero_flagFlipBicomplex_X A N <| by
     by_contra h
     exact hq (N - q).toNat (by simp; omega)
+
+section Restriction
+
+open ComplexShape
+
+variable (A : IntervalDiagram S (CochainComplex C ℤ)) (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N]
+
+/-- When every value of `A` is strictly supported in degrees `≤ N`, the flipped flag bicomplex of
+`A` is the extension along `embeddingUpIntLE N` and `embeddingUpIntLE 0` of the flipped flag
+complex of the diagram of chain complexes obtained by restricting every value of `A` along
+`embeddingUpIntLE N`. The flag complex of the restricted diagram is the restriction of the flag
+complex of `A` (`flagComplexCompIso`); extending it back gives the stupid truncation of the flipped
+flag bicomplex (`HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc`),
+which the bicomplex is isomorphic to, since it is strictly supported in the outer degrees `≤ N`
+(`isStrictlySupported_flagFlipBicomplex`). -/
+def flagFlipBicomplexRestrictionIso :
+    (HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).obj
+        ((HomologicalComplex₂.flipFunctor C _ _).obj
+          (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) ≅
+      flagFlipBicomplex A :=
+  (HomologicalComplex₂.extendFunctor C _ _).mapIso
+      ((HomologicalComplex₂.flipFunctor C _ _).mapIso (flagComplexCompIso _ A)) ≪≫
+    eqToIso ((HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc
+        _ _ _).trans
+      (congrArg (·.stupidTrunc (embeddingUpIntLE N)) (flagFlipBicomplex_eq A).symm)) ≪≫
+    (asIso ((flagFlipBicomplex A).πStupidTrunc (embeddingUpIntLE N))).symm
+
+lemma flagFlipBicomplexRestrictionIso_hom :
+    (flagFlipBicomplexRestrictionIso A N).hom =
+      (HomologicalComplex₂.extendFunctor C _ _).map
+          ((HomologicalComplex₂.flipFunctor C _ _).map (flagComplexCompIso _ A).hom) ≫
+        eqToHom ((HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc
+            _ _ _).trans
+          (congrArg (·.stupidTrunc (embeddingUpIntLE N)) (flagFlipBicomplex_eq A).symm)) ≫
+        (asIso ((flagFlipBicomplex A).πStupidTrunc (embeddingUpIntLE N))).inv :=
+  (rfl)
+
+/-- Followed by the projection to the stupid truncation, the isomorphism
+`flagFlipBicomplexRestrictionIso` is the extension of the flip of `flagComplexCompIso`. -/
+@[reassoc]
+lemma flagFlipBicomplexRestrictionIso_hom_πStupidTrunc :
+    (flagFlipBicomplexRestrictionIso A N).hom ≫
+        (flagFlipBicomplex A).πStupidTrunc (embeddingUpIntLE N) =
+      (HomologicalComplex₂.extendFunctor C _ _).map
+          ((HomologicalComplex₂.flipFunctor C _ _).map (flagComplexCompIso _ A).hom) ≫
+        eqToHom ((HomologicalComplex₂.extendFunctor_obj_flipFunctor_obj_restriction_eq_stupidTrunc
+            _ _ _).trans
+          (congrArg (·.stupidTrunc (embeddingUpIntLE N)) (flagFlipBicomplex_eq A).symm)) := by
+  rw [flagFlipBicomplexRestrictionIso_hom, Category.assoc, Category.assoc, asIso_inv,
+    IsIso.inv_hom_id, Category.comp_id]
+
+/-- The isomorphism `flagFlipBicomplexRestrictionIso` on the summand of a flag `s` with `p + 1`
+vertices in the bidegree `(q, -p)`, where `q = N - k`: the inclusion of the term
+`A[s₀, sₚ]^q` of the flag, read as the term in degree `k` of the restricted complex, in the flipped
+flag complex of the restricted diagram, followed by `HomologicalComplex₂.extendFunctorObjXXIso`
+and the isomorphism, is the inclusion `flagFlipBicomplexι` of the summand of `s`. -/
+@[reassoc]
+lemma flagComplexι_flagFlipBicomplexRestrictionIso_hom
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) {k : ℕ} {q : ℤ}
+    (hq : (embeddingUpIntLE N).f k = q) :
+    (flagComplexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) hs hp).f k ≫
+        (HomologicalComplex₂.extendFunctorObjXXIso
+          ((HomologicalComplex₂.flipFunctor C _ _).obj
+            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) hq
+          (e₂ := embeddingUpIntLE 0) (j := p) (j' := -(p : ℤ)) (by simp)).inv ≫
+        ((flagFlipBicomplexRestrictionIso A N).hom.f q).f (-p) =
+      ((A.obj (op (flagInterval hs))).restrictionXIso _ hq).hom ≫ A.flagFlipBicomplexι hs hp q := by
+  subst hq
+  rw [flagFlipBicomplexRestrictionIso_hom, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    HomologicalComplex₂.extendFunctorObjXXIso_inv_naturality_assoc,
+    HomologicalComplex₂.flipFunctor_map_f_f, ← HomologicalComplex.comp_f_assoc,
+    flagComplexι_flagComplexCompIso_hom_f, asIso_inv, HomologicalComplex.Hom.inv_f_apply,
+    HomologicalComplex.Hom.inv_f_apply, HomologicalComplex.eqToHom_f, HomologicalComplex.eqToHom_f]
+  simp only [← Category.assoc, IsIso.comp_inv_eq]
+  simp only [Category.assoc, HomologicalComplex.πStupidTrunc_f,
+    HomologicalComplex.πStupidTruncf_eq, ComplexShape.Embedding.restrictionFunctor_map,
+    HomologicalComplex.restrictionMap_f, HomologicalComplex.restrictionXIso, eqToIso_refl,
+    Iso.refl_hom, Category.id_comp, flagFlipBicomplexι_def]
+  congr 1
+  rw [HomologicalComplex₂.extendFunctorObjXXIso_inv]
+  -- The term of the extension of the flipped flag complex of the restricted diagram and that of the
+  -- stupid truncation of the flipped flag bicomplex are the same object, written in two ways, so
+  -- `eqToHom_refl` applies only up to unfolding; then both sides are the same composite.
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
+
+/-- The isomorphism `flagFlipBicomplexRestrictionIso` is natural in the interval diagram. -/
+@[reassoc]
+lemma flagFlipBicomplexRestrictionIso_hom_naturality {A B : IntervalDiagram S (CochainComplex C ℤ)}
+    (α : A ⟶ B) (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N] [∀ I, (B.obj I).IsStrictlyLE N] :
+    (HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).map
+        ((HomologicalComplex₂.flipFunctor C _ _).map
+          (flagComplexMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C)))) ≫
+        (flagFlipBicomplexRestrictionIso B N).hom =
+      (flagFlipBicomplexRestrictionIso A N).hom ≫ (flagFlipBicomplexFunctor S C).map α := by
+  rw [← cancel_mono ((flagFlipBicomplex B).πStupidTrunc (embeddingUpIntLE N)), Category.assoc,
+    Category.assoc, flagFlipBicomplexRestrictionIso_hom_πStupidTrunc,
+    ← HomologicalComplex.πStupidTrunc_naturality,
+    flagFlipBicomplexRestrictionIso_hom_πStupidTrunc_assoc, ← Functor.map_comp_assoc,
+    ← Functor.map_comp, flagComplexMap_flagComplexCompIso_hom, Functor.map_comp, Functor.map_comp,
+    Category.assoc]
+  congr 1
+  ext i' j'
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f]
+  -- As above, both `eqToHom` are identities of one object written in two ways, and the two maps
+  -- are the same map, the extension of the restriction of the flip of `flagComplexMap α`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+end Restriction
 
 end IntervalDiagram
 
