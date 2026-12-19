@@ -55,6 +55,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`: for flags `σ` and `τ`, the
+  coefficient of the signed staircase sum at the staircase flag along `c` is the sign of `c`.
 * `TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`: every set in
   the support of the signed staircase sum is a staircase flag.
 * `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
@@ -248,6 +250,23 @@ lemma exists_eq_staircaseFlag_of_mem_support_staircaseSum {σ : Finset (LinearEx
   exact ⟨c, c.property,
     mem_singleton.1 (Finsupp.support_single_subset (Finsupp.support_smul hc))⟩
 
+/-- For flags `σ` and `τ`, the coefficient of the signed staircase sum of `σ` and `τ` at the
+staircase flag along the `(p, q)`-shuffle `c` is the sign of `c`: distinct shuffles give distinct
+staircase flags (`staircaseFlag_inj`). -/
+lemma staircaseSum_apply_staircaseFlag {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ' : IsFlag σ) (hτ' : IsFlag τ) {p q : ℕ}
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) {c : Finset (Fin (p + q))} (hc : #c = p) :
+    staircaseSum σ τ (staircaseFlag hσ hτ hc) =
+      ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) := by
+  classical
+  rw [staircaseSum_eq hσ hτ, sum_apply,
+    sum_eq_single (⟨c, hc⟩ : {c : Finset (Fin (p + q)) // #c = p})]
+  · rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  · rintro c' - hc'
+    rw [smul_apply, Finsupp.single_eq_of_ne, smul_zero]
+    exact fun h ↦ hc' (Subtype.ext ((staircaseFlag_inj hσ' hτ' hσ hτ hc c'.property).1 h).symm)
+  · simp
+
 /-- Each set in the support of a signed staircase sum is a flag. -/
 lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
     {τ : Finset (LinearExtension T)} (hσ : IsFlag σ) (hτ : IsFlag τ)
@@ -268,6 +287,13 @@ lemma staircaseSum_empty_left (τ : Finset (LinearExtension T)) :
 lemma staircaseSum_empty_right (σ : Finset (LinearExtension S)) :
     staircaseSum σ (∅ : Finset (LinearExtension T)) = 0 := by
   rw [staircaseSum, dite_eq_right (by simp)]
+
+/-- Both sets are nonempty when the signed staircase sum of `σ` and `τ` has a set in its
+support. -/
+lemma nonempty_and_nonempty_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} {ρ : Finset (LinearExtension (S × T))}
+    (hρ : ρ ∈ (staircaseSum σ τ).support) : σ.Nonempty ∧ τ.Nonempty := by
+  refine ⟨ne_empty_iff_nonempty.1 ?_, ne_empty_iff_nonempty.1 ?_⟩ <;> rintro rfl <;> simp at hρ
 
 /-- The faces of the signed staircase sum of flags `σ` and `τ` with `p + 1` and `q + 1` vertices,
 `1 ≤ p + q`: the face of the staircase flag along `c` that removes its `k`-th vertex comes with the

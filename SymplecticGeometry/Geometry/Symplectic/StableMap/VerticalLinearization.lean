@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.CurveFamily
+import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The vertical linearization at a fixed point as a linear map
@@ -47,11 +47,30 @@ parameter direction.
   of such a map, is a regular point;
   `SymplecticGeometry.StableMap.isRegularAt_iff_forall_exists_mem_range` characterizes regular
   points this way, with a submodule that may depend on the section.
+* `SymplecticGeometry.StableMap.realizedPairs I d u₀ e₀`: the span of the realized pairs. When
+  `u₀` is smooth on each component and respects the nodes, and `M` is as for
+  `IsRealizedAt.add`, its elements are exactly the realized pairs
+  (`SymplecticGeometry.StableMap.mem_realizedPairs_iff`).
+* `SymplecticGeometry.StableMap.realizedLinearizationMap d η u₀ e₀ hu₀ hn`: `linearizationMap`
+  on `realizedPairs I d u₀ e₀`, for `u₀` smooth on each component (`hu₀`) and respecting the
+  nodes (`hn`). On a submodule of realized pairs, `linearizationMap` is this map restricted
+  along the inclusion
+  (`SymplecticGeometry.StableMap.linearizationMap_eq_realizedLinearizationMap_comp_inclusion`).
+  `SymplecticGeometry.StableMap.isRegularAt_iff_forall_mem_range_realizedLinearizationMap`
+  characterizes regular points as those where this one map reaches every smooth antilinear
+  section; a regular point respects the nodes
+  (`SymplecticGeometry.StableMap.IsRegularAt.fstPoint_eq`).
 
 *Why a submodule is an input.* `SymplecticGeometry.StableMap.linearizationMap` is defined for
 any submodule of realized pairs, given with the proof that its elements are realized, and asks
 nothing of `M` beyond what the vertical linearization needs. Closure under sums
-(`SymplecticGeometry.StableMap.IsRealizedAt.add`) uses further hypotheses on `M`.
+(`SymplecticGeometry.StableMap.IsRealizedAt.add`) uses further hypotheses on `M`, and so does
+`realizedLinearizationMap`.
+
+*Why a span.* The realized pairs form a submodule only when `0` is realized, which needs `u₀`
+smooth on each component and respecting the nodes (`isRealizedAt_zero`). Taking their span gives
+a submodule with no hypotheses; the hypotheses enter only where its elements are shown to be
+realized.
 
 ## References
 
@@ -119,7 +138,7 @@ theorem variation_fstPoint_eq {d : NodalGluing.FlagPairData ι Flag C}
       (mfderiv 𝓘(ℝ) I g 0 (1 : ℝ) : E') = mfderiv 𝓘(ℝ) I g' 0 (1 : ℝ) := by
     subst hg
     rfl
-  rw [variation_def, variation_def]
+  rw [variation_eq_mfderiv, variation_eq_mfderiv]
   exact key _ _ h
 
 /-- The vector field of a realized pair agrees at the two points of each node. -/
@@ -139,7 +158,7 @@ theorem isRealizedAt_zero {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     IsRealizedAt I d u₀ e₀ 0 := by
   refine isRealizedAt_iff.2 ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀,
     contDiff_const, fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
-  rw [variation_def, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
+  rw [variation_eq_mfderiv, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
   exact zero_apply _
 
 /-- The realized pairs are closed under scalars: if `(ξ, ė)` is realized by `t ↦ (u t, e t)`,
@@ -155,25 +174,6 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     -- The two sides use the scalar actions on two tangent spaces of `M`, both that of `E'`.
     rfl
   · rw [deriv_comp_mul_left, mul_zero, hė, Prod.smul_snd]
-
-/-- **The variation of a smooth family is a smooth section.** On each component `C i`, the
-variation of a smooth family, as a vector field along `u 0`, is a smooth map into the tangent
-bundle of `M`: it is the partial derivative in `t` of the jointly smooth map
-`(t, y) ↦ u t ⟨i, y⟩` at `t = 0`. -/
-theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
-    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (i : ι) :
-    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
-      (⟨u 0 ⟨i, y⟩, variation I u ⟨i, y⟩⟩ : TangentBundle I M) := by
-  -- the partial derivative in the second factor of `(y, t) ↦ u t ⟨i, y⟩` on the constant unit
-  -- vector of `ℝ`, restricted to `t = 0`
-  have hf : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ)) I ∞ fun q : C i × ℝ ↦ u q.2 ⟨i, q.1⟩ :=
-    (isSmoothFamily_iff.1 hu i).comp (contMDiff_snd.prodMk contMDiff_fst)
-  have h := (hf.contMDiffOn (s := Set.univ)).contMDiffOn_totalSpaceMk_mfderiv_snd_apply
-    isOpen_univ (A := fun _ ↦ (1 : ℝ))
-    (((contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℝ ↦ (1 : ℝ))).2 contDiff_const).comp
-      contMDiff_snd).contMDiffOn (m := ∞) le_rfl
-  simp only [variation_def]
-  exact (contMDiffOn_univ.1 h).comp (contMDiff_id.prodMk contMDiff_const)
 
 /-- The vector field of a realized pair is, on each component `C i`, a smooth section of the
 tangent bundle of `M` along `u₀`. -/
@@ -205,12 +205,60 @@ theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold
     (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i)
   refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
     funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
-    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_, fun z ↦ (variation_def _ z).trans
-    (hF1 _), ?_⟩
+    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
+    fun z ↦ (variation_eq_mfderiv _ z).trans (hF1 _), ?_⟩
   · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
       congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
     exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))
   · exact (((hasDerivAt_id (0 : ℝ)).smul_const (p + q).2).const_add e₀).deriv.trans (one_smul _ _)
+
+variable (I) in
+/-- The **submodule of realized pairs** at `(u₀, e₀)` for the nodes `d`: the span of the pairs
+`(ξ, ė)` that are realized there (`IsRealizedAt`). When `M` is as in `IsRealizedAt.add`, and `u₀`
+is smooth on each component and takes equal values at the two points of each node, its elements
+are exactly the realized pairs (`mem_realizedPairs_iff`). -/
+def realizedPairs (d : NodalGluing.FlagPairData ι Flag C) (u₀ : (Σ i, C i) → M) (e₀ : E) :
+    Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E) :=
+  Submodule.span ℝ {p | IsRealizedAt I d u₀ e₀ p}
+
+variable (I) in
+/-- The definition of the submodule of realized pairs. -/
+theorem realizedPairs_def (d : NodalGluing.FlagPairData ι Flag C) (u₀ : (Σ i, C i) → M)
+    (e₀ : E) : realizedPairs I d u₀ e₀ = Submodule.span ℝ {p | IsRealizedAt I d u₀ e₀ p} :=
+  (rfl)
+
+/-- A realized pair lies in the submodule of realized pairs. -/
+theorem IsRealizedAt.mem_realizedPairs {d : NodalGluing.FlagPairData ι Flag C}
+    {u₀ : (Σ i, C i) → M} {e₀ : E} {p : (∀ w, TangentSpace I (u₀ w)) × E}
+    (hp : IsRealizedAt I d u₀ e₀ p) : p ∈ realizedPairs I d u₀ e₀ := by
+  rw [realizedPairs_def]
+  exact Submodule.subset_span hp
+
+/-- A submodule of pairs that are realized at `(u₀, e₀)` lies in the submodule of realized
+pairs. -/
+theorem le_realizedPairs {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M} {e₀ : E}
+    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) : V ≤ realizedPairs I d u₀ e₀ :=
+  fun p hp ↦ (hV p hp).mem_realizedPairs
+
+/-- **The submodule of realized pairs consists of the realized pairs.** On a σ-compact Hausdorff
+boundaryless smooth manifold `M` modelled on a finite-dimensional space, at a map `u₀` that is
+smooth on each component and takes equal values at the two points of each node, a pair lies in
+`realizedPairs I d u₀ e₀` if and only if it is realized at `(u₀, e₀)`. -/
+theorem mem_realizedPairs_iff [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold I ∞ M]
+    [T2Space M] [SigmaCompactSpace M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
+    {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M}
+    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) {e₀ : E}
+    {p : (∀ w, TangentSpace I (u₀ w)) × E} :
+    p ∈ realizedPairs I d u₀ e₀ ↔ IsRealizedAt I d u₀ e₀ p := by
+  refine ⟨fun hp ↦ ?_, IsRealizedAt.mem_realizedPairs⟩
+  rw [realizedPairs_def] at hp
+  induction hp using Submodule.span_induction with
+  | mem _ hp => exact hp
+  | zero => exact isRealizedAt_zero hu₀ hn e₀
+  | add p q _ _ hp hq => exact hp.add hq
+  | smul c p _ hp => exact hp.smul c
 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [I.Boundaryless]
   {J : SmoothAlmostComplexStructure I M}
@@ -341,6 +389,114 @@ theorem isRegularAt_of_forall_mem_range {d : NodalGluing.FlagPairData ι Flag C}
       s ∈ LinearMap.range (linearizationMap d η u₀ e₀ V hV)) :
     IsRegularAt d η u₀ e₀ :=
   isRegularAt_iff_forall_exists_mem_range.2 ⟨hu₀, h0, fun s hsm hsa ↦ ⟨V, hV, hs s hsm hsa⟩⟩
+
+/-- **The vertical linearization on all realized pairs.** On a σ-compact Hausdorff manifold `M`
+modelled on a finite-dimensional space, at a map `u₀` that is smooth on each component (`hu₀`)
+and takes equal values at the two points of each node (`hn`): the map `linearizationMap` on the
+submodule `realizedPairs I d u₀ e₀` of all realized pairs, whose elements are realized by
+`mem_realizedPairs_iff`. -/
+def realizedLinearizationMap [FiniteDimensional ℝ E'] [T2Space M] [SigmaCompactSpace M]
+    (d : NodalGluing.FlagPairData ι Flag C) (η : Perturbation C E J) (u₀ : (Σ i, C i) → M)
+    (e₀ : E) (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) :
+    realizedPairs I d u₀ e₀ →ₗ[ℝ]
+      ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z) :=
+  linearizationMap d η u₀ e₀ (realizedPairs I d u₀ e₀) fun _ hp ↦
+    -- a complex curve is a smooth real surface
+    have (i : ι) : IsManifold 𝓘(ℝ, ℂ) 1 (C i) :=
+      IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
+    (mem_realizedPairs_iff hu₀ hn).1 hp
+
+/-- The vertical linearization on all realized pairs is `linearizationMap` on the submodule of
+realized pairs. -/
+theorem realizedLinearizationMap_def [FiniteDimensional ℝ E'] [T2Space M] [SigmaCompactSpace M]
+    {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbation C E J} {u₀ : (Σ i, C i) → M}
+    {e₀ : E} (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    (hV : ∀ p ∈ realizedPairs I d u₀ e₀, IsRealizedAt I d u₀ e₀ p) :
+    realizedLinearizationMap d η u₀ e₀ hu₀ hn =
+      linearizationMap d η u₀ e₀ (realizedPairs I d u₀ e₀) hV :=
+  (rfl)
+
+/-- **Evaluation of the vertical linearization on all realized pairs.** At a pair `p` of
+`realizedPairs I d u₀ e₀`, it is the vertical linearization `linearization η u e` along any
+smooth family `t ↦ (u t, e t)` through `(u₀, e₀)` whose first-order data at `t = 0` is `p`. The
+family need not respect the nodes. -/
+theorem realizedLinearizationMap_apply [FiniteDimensional ℝ E'] [T2Space M]
+    [SigmaCompactSpace M] {d : NodalGluing.FlagPairData ι Flag C} (η : Perturbation C E J)
+    {u₀ : (Σ i, C i) → M} {e₀ : E} (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    (p : realizedPairs I d u₀ e₀) {u : ℝ → (Σ i, C i) → M} {e : ℝ → E}
+    (hu0 : u 0 = u₀) (he0 : e 0 = e₀) (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e)
+    (hξ : ∀ z, variation I u z = (p : (∀ w, TangentSpace I (u₀ w)) × E).1 z)
+    (hė : deriv e 0 = (p : (∀ w, TangentSpace I (u₀ w)) × E).2) (z : Σ i, C i) :
+    realizedLinearizationMap d η u₀ e₀ hu₀ hn p z = linearization η u e z :=
+  linearizationMap_apply η _ p hu0 he0 hu he hξ hė z
+
+/-- On a submodule `V` of realized pairs, `linearizationMap` is the vertical linearization on all
+realized pairs restricted along the inclusion of `V` into `realizedPairs I d u₀ e₀`. -/
+theorem linearizationMap_eq_realizedLinearizationMap_comp_inclusion [FiniteDimensional ℝ E']
+    [T2Space M] [SigmaCompactSpace M] {d : NodalGluing.FlagPairData ι Flag C}
+    (η : Perturbation C E J) {u₀ : (Σ i, C i) → M} {e₀ : E}
+    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) :
+    linearizationMap d η u₀ e₀ V hV =
+      (realizedLinearizationMap d η u₀ e₀ hu₀ hn).comp
+        (Submodule.inclusion (le_realizedPairs hV)) := by
+  -- a complex curve is a smooth real surface
+  have (i : ι) : IsManifold 𝓘(ℝ, ℂ) 1 (C i) :=
+    IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
+  have hW : ∀ q ∈ realizedPairs I d u₀ e₀, IsRealizedAt I d u₀ e₀ q := fun q hq ↦
+    (mem_realizedPairs_iff hu₀ hn).1 hq
+  rw [realizedLinearizationMap_def hu₀ hn hW]
+  exact linearizationMap_eq_comp_inclusion η hV hW _
+
+omit [I.Boundaryless] in
+/-- At a regular point `(u₀, e₀)`, the map `u₀` takes equal values at the two points of each
+node: the zero section is smooth and antilinear, so regularity gives a family through `u₀` that
+respects the nodes. -/
+theorem IsRegularAt.fstPoint_eq {d : NodalGluing.FlagPairData ι Flag C}
+    {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E} (h : IsRegularAt d η u₀ e₀)
+    (f : Flag) : u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f) := by
+  obtain ⟨hu₀, -, hs⟩ := isRegularAt_iff.1 h
+  obtain ⟨u, e, rfl, -, -, -, hn, -⟩ := hs 0 (fun i ↦ by
+      -- the zero section along `u₀`, read through `Bundle.zeroSection`
+      simpa only [Pi.zero_apply, zero_apply, Function.comp_def, Bundle.zeroSection] using
+        (Bundle.contMDiff_zeroSection ℝ (TangentSpace I)).comp ((hu₀ i).comp
+          (Bundle.contMDiff_proj fun y : C i ↦ TangentSpace 𝓘(ℝ, ℂ) y)))
+    fun z ↦ by
+      rw [Pi.zero_apply, ContinuousLinearMap.toLinearMap_zero]
+      exact isComplexAntilinear_zero
+  exact hn 0 f
+
+/-- **Regularity as surjectivity of the vertical linearization on all realized pairs.** On a
+σ-compact Hausdorff manifold `M` modelled on a finite-dimensional space, a point `(u₀, e₀)` is
+regular exactly when `u₀` is smooth on each component and takes equal values at the two points of
+each node, `(u₀, e₀)` is a zero of the thickened operator, and every smooth section along `u₀`
+with antilinear values is in the range of the single map `realizedLinearizationMap`. -/
+theorem isRegularAt_iff_forall_mem_range_realizedLinearizationMap [FiniteDimensional ℝ E']
+    [T2Space M] [SigmaCompactSpace M] {d : NodalGluing.FlagPairData ι Flag C}
+    {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E} :
+    IsRegularAt d η u₀ e₀ ↔ ∃ (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+      (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)),
+      (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
+      ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
+        (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+          (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
+        (∀ z, IsComplexAntilinear
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+            z.2).toLinearMap
+          (J.almostComplexStructureAt (u₀ z)).toLinearMap (s z).toLinearMap) →
+        s ∈ LinearMap.range (realizedLinearizationMap d η u₀ e₀ hu₀ hn) := by
+  refine ⟨fun h ↦ ?_, fun ⟨hu₀, hn, h0, hs⟩ ↦ isRegularAt_of_forall_mem_range _ hu₀ h0 hs⟩
+  obtain ⟨hu₀, h0, hs⟩ := isRegularAt_iff_forall_exists_mem_range.1 h
+  refine ⟨hu₀, h.fstPoint_eq, h0, fun s hsm hsa ↦ ?_⟩
+  obtain ⟨V, hV, p, rfl⟩ := hs s hsm hsa
+  rw [linearizationMap_eq_realizedLinearizationMap_comp_inclusion η hu₀ h.fstPoint_eq hV,
+    LinearMap.comp_apply]
+  exact LinearMap.mem_range_self _ _
 
 end StableMap
 
