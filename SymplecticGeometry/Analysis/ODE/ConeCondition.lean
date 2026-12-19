@@ -45,6 +45,10 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`: the same for
   `ν₁ z = ‖L₁ (P z)‖ ^ 2` and `ν₂ z = ‖L₂ ((1 - P) z)‖ ^ 2`, where `L₁`, `L₂` map into inner
   product spaces and `L₂` vanishes on no nonzero vector of the range of `1 - P`.
+* `ContinuousLinearMap.exists_pos_forall_norm_le_max_norm`: near `0`, a solution of `γ' = V γ`
+  that avoids `0` stays in the box `{‖L₁ (P ·)‖ ≤ m, ‖L₂ ((1 - P) ·)‖ ≤ m}`, where `m` is the
+  larger of `‖L₁ (P ·)‖` at its start and `‖L₂ ((1 - P) ·)‖` at its end. This uses the cone
+  condition forwards, and backwards for `-V` with the roles of `P` and `1 - P` exchanged.
 -/
 
 public section
@@ -183,12 +187,9 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
       (‖L₂ ((1 - P) (γ b))‖ ^ 2 < ‖L₁ (P (γ b))‖ ^ 2 →
         StrictAntiOn (fun s ↦ ‖L₁ (P (γ s))‖ ^ 2) (Icc a b)) := by
   -- `L₂` is bounded below on the range of `1 - P`, so `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
-  obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_forall_mem_norm_le_mul_norm_apply
-    (V := LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
-      subst hv
-      simpa using hL₂ v (by simpa using h0)
-  have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by
-    simpa using hCL _ (LinearMap.mem_range_self _ v)
+  obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
+    ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
+  have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by simpa using hCL v
   set B₁ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₁ L₁
   set B₂ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₂ L₂
   have hB₁ (u v : E) : B₁ u v = inner ℝ (L₁ u) (L₁ v) := by simp [B₁]
@@ -209,6 +210,92 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
     (fun v ↦ by rw [hB₂]; nlinarith [hL₂A v, sq_nonneg ‖(1 - P) v‖])
   refine ⟨R, hR, fun γ a b hγ hγR hγ0 ↦ ?_⟩
   simpa only [hB₁, hB₂, real_inner_self_eq_norm_sq] using h γ a b hγ hγR hγ0
+
+/-- **Near a hyperbolic zero, a solution of `γ' = V γ` stays in the box of its ends.** With the
+hypotheses of `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`, and if
+`L₁` also vanishes on no nonzero vector of the range of `P`, there is `R > 0` such that for every
+curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0` for `s ∈ [a, b]`, both
+`‖L₁ (P (γ s))‖` and `‖L₂ ((1 - P) (γ s))‖` are at most
+`max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖` at every `s ∈ [a, b]`. -/
+theorem exists_pos_forall_norm_le_max_norm [FiniteDimensional ℝ E]
+    {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
+    [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
+    (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
+    (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
+    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (hL₁A : ∀ v, inner ℝ (L₁ (P v)) (L₁ (A (P v))) ≤ -c * ‖P v‖ ^ 2)
+    (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (L₂ ((1 - P) v)) (L₂ (A ((1 - P) v)))) :
+    ∃ R > 0, ∀ (γ : ℝ → E) (a b : ℝ), (∀ s ∈ Icc a b, HasDerivAt γ (V (γ s)) s) →
+      (∀ s ∈ Icc a b, ‖γ s‖ < R) → (∀ s ∈ Icc a b, γ s ≠ 0) → ∀ s ∈ Icc a b,
+        ‖L₁ (P (γ s))‖ ≤ max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖ ∧
+        ‖L₂ ((1 - P) (γ s))‖ ≤ max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖ := by
+  -- The cone condition for `V`, and for `-V` with the roles of `P` and `1 - P` exchanged.
+  obtain ⟨R₁, hR₁, hcone⟩ :=
+    exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0 hV hP hAP L₁ L₂ hL₂ hc hL₁A hL₂A
+  obtain ⟨R₂, hR₂, hcone'⟩ :=
+    exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq (V := -V)
+      (by simp [hV0]) hV.neg hP.one_sub ((Commute.one_right A).sub_right hAP).neg_left L₂ L₁
+      (fun v h ↦ by rw [sub_sub_cancel] at h ⊢; exact hL₁ v h) hc
+      (fun v ↦ by
+        simp only [neg_apply, map_neg, inner_neg_right]
+        linarith [hL₂A v])
+      (fun v ↦ by
+        simp only [sub_sub_cancel, neg_apply, map_neg, inner_neg_right]
+        linarith [hL₁A v])
+  refine ⟨min R₁ R₂, lt_min hR₁ hR₂, fun γ a b hγ hγR hγ0 ↦ ?_⟩
+  set m := max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖
+  have hm : 0 ≤ m := (norm_nonneg _).trans (le_max_left _ _)
+  set ν₁ : ℝ → ℝ := fun s ↦ ‖L₁ (P (γ s))‖ ^ 2
+  set ν₂ : ℝ → ℝ := fun s ↦ ‖L₂ ((1 - P) (γ s))‖ ^ 2
+  have hν₁a : ν₁ a ≤ m ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (le_max_left _ _) 2
+  have hν₂b : ν₂ b ≤ m ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (le_max_right _ _) 2
+  have hsub : ∀ s ∈ Icc a b, Icc a s ⊆ Icc a b := fun s hs ↦ Icc_subset_Icc_right hs.2
+  -- `ν₂ - ν₁` increases along `γ`.
+  have hmono : StrictMonoOn (fun s ↦ ν₂ s - ν₁ s) (Icc a b) :=
+    (hcone γ a b hγ (fun s hs ↦ (hγR s hs).trans_le (min_le_left _ _)) hγ0).1
+  -- Before a time in the cone `ν₂ < ν₁`, the stable component decreases.
+  have hstable (s : ℝ) (hs : s ∈ Icc a b) (hlt : ν₂ s < ν₁ s) : ν₁ s ≤ ν₁ a :=
+    ((hcone γ a s (fun u hu ↦ hγ u (hsub s hs hu))
+      (fun u hu ↦ (hγR u (hsub s hs hu)).trans_le (min_le_left _ _))
+      (fun u hu ↦ hγ0 u (hsub s hs hu))).2 hlt).antitoneOn (left_mem_Icc.2 hs.1)
+      (right_mem_Icc.2 hs.1) hs.1
+  -- After a time in the cone `ν₁ < ν₂`, the unstable component increases: the cone condition
+  -- for `-V`, along the reversed curve.
+  have hunstable (s : ℝ) (hs : s ∈ Icc a b) (hlt : ν₁ s < ν₂ s) : ν₂ s ≤ ν₂ b := by
+    have hmem (u : ℝ) (hu : u ∈ Icc (-b) (-s)) : -u ∈ Icc a b :=
+      ⟨hs.1.trans (le_neg.2 hu.2), neg_le.2 hu.1⟩
+    have h := (hcone' (fun u ↦ γ (-u)) (-b) (-s)
+      (fun u hu ↦ by
+        simpa [Function.comp_def] using (hγ (-u) (hmem u hu)).scomp u (hasDerivAt_neg u))
+      (fun u hu ↦ (hγR (-u) (hmem u hu)).trans_le (min_le_right _ _))
+      (fun u hu ↦ hγ0 (-u) (hmem u hu))).2 (by simpa only [neg_neg, sub_sub_cancel] using hlt)
+    simpa only [neg_neg] using h.antitoneOn (left_mem_Icc.2 (neg_le_neg hs.2))
+      (right_mem_Icc.2 (neg_le_neg hs.2)) (neg_le_neg hs.2)
+  -- Both components are at most `m ^ 2` along `γ`.
+  have hbound (s : ℝ) (hs : s ∈ Icc a b) : ν₁ s ≤ m ^ 2 ∧ ν₂ s ≤ m ^ 2 := by
+    rcases lt_trichotomy (ν₂ s) (ν₁ s) with hlt | heq | hlt
+    · have := hstable s hs hlt
+      exact ⟨this.trans hν₁a, hlt.le.trans (this.trans hν₁a)⟩
+    · suffices h : ν₁ s ≤ ν₁ a from ⟨h.trans hν₁a, heq.le.trans (h.trans hν₁a)⟩
+      rcases hs.1.eq_or_lt with hsa | hsa
+      · rw [← hsa]
+      -- `s` is a limit of earlier times in the cone `ν₂ < ν₁`.
+      have hcont : ContinuousAt ν₁ s := by
+        have := (hγ s hs).continuousAt
+        simp only [ν₁]
+        fun_prop
+      refine le_of_tendsto (hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio s))) ?_
+      filter_upwards [Ioo_mem_nhdsLT hsa] with u hu
+      have hu' : u ∈ Icc a b := ⟨hu.1.le, hu.2.le.trans hs.2⟩
+      refine hstable u hu' ?_
+      have := hmono hu' hs hu.2
+      simp only at this
+      linarith
+    · have := hunstable s hs hlt
+      exact ⟨hlt.le.trans (this.trans hν₂b), this.trans hν₂b⟩
+  intro s hs
+  obtain ⟨hb₁, hb₂⟩ := hbound s hs
+  exact ⟨le_of_pow_le_pow_left₀ two_ne_zero hm hb₁, le_of_pow_le_pow_left₀ two_ne_zero hm hb₂⟩
 
 end ContinuousLinearMap
 
