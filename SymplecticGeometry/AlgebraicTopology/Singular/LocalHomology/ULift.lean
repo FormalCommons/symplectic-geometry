@@ -11,6 +11,46 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
 
 /-!
 # Local homology generators across universes
+
+Let `E : Type v` and `F : Type (max v u)` be real inner product spaces and `f : E →ₗᵢ[ℝ] F` a
+linear isometry. It induces a map of pairs `LinearIsometry.uliftComplZeroPairHom` from the universe
+lift of `(E, E ∖ {0})` to `(F, F ∖ {0})`. This file shows that the comparison of relative singular
+homology across universes `TopPair.uliftSingularHomologyIso`, followed by this map, carries the
+local homology generators at `0` to each other, with sign `+1`:
+
+* in dimension `n + 1`, for orthonormal bases `b` of `E` and `c` of `F` with `f (b i) = c i`, the
+  generator of `Hₙ₊₁(E, E ∖ {0}; M)` selected by the orientation of `b` in the identity chart
+  (`TauCeti.singularHomologyComplSingletonIsoOfOrientation`) goes to the generator of
+  `Hₙ₊₁(F, F ∖ {0}; M')` selected by the orientation of `c`, where `M'` is the universe lift of the
+  coefficient module `M`
+  (`map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingularHomologyIso_hom`);
+* in every dimension, the class of the point `0` goes to the class of the point `0`
+  (`TauCeti.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom`).
+
+For `E = EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))`, `F = EuclideanSpace ℝ (ULift.{max v u}
+(Fin (n + 1)))` and the isometry that relabels the coordinates, this says that Tau Ceti's standard
+generators `TauCeti.stdULiftLocalHomologyIso` correspond
+(`TauCeti.map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom`); with coefficients
+`ULift ℤ`, after the change of coefficients from `ULift (ULift ℤ)` to `ULift ℤ`, the generator at
+`1` goes to the generator at `1`
+(`TauCeti.uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply`).
+
+The proof in positive dimension follows the definition of the generators: the generator selected
+by an orientation is read off, through the connecting morphism of the pair and radial projection
+onto the unit sphere (`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom`), from the
+generator of the homology of the unit sphere. The comparison commutes with the connecting
+morphism (`TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom`), radial projection
+commutes with `f`, and the generators of the spheres correspond across universes
+(`TauCeti.map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom`). The
+structure of the argument is that of Tau Ceti's
+`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`,
+which reads the disk generator through the same connecting morphism and sphere generator.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (local homology
+  and the homology of spheres) and Section 3.3 (local orientations).
 -/
 
 public section
@@ -34,7 +74,7 @@ def _root_.LinearIsometry.uliftComplZeroPairHom (f : E →ₗᵢ[ℝ] F) :
   TopPair.ofHom
     (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
       (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
-    (TopCat.ofHom ((⟨fun x ↦ ⟨f x, fun h ↦ x.2 (f.injective (h.trans f.map_zero.symm))⟩,
+    (TopCat.ofHom ((⟨fun x ↦ ⟨f x, fun h ↦ x.property (f.injective (h.trans f.map_zero.symm))⟩,
         (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩ :
           C(({0}ᶜ : Set E), ({0}ᶜ : Set F))).comp
       (TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
@@ -61,6 +101,8 @@ lemma _root_.LinearIsometry.uliftComplZeroPairHom_snd_comp_complSingletonHomotop
   simp only [CategoryTheory.comp_apply, LinearIsometry.uliftUnitSphereHom_apply]
   rw [TopCat.uliftFunctorObjHomeo_symm_naturality_apply, Homeomorph.symm_apply_apply]
   simp only [TopCat.hom_ofHom, LinearIsometry.coe_unitSphereMap_apply]
+  -- The points of the punctured spaces are typed through the pairs, which have them as subspaces
+  -- only after unfolding `TopPair.ofSubset`.
   erw [coe_complSingletonHomotopyEquivSphere_apply, coe_complSingletonHomotopyEquivSphere_apply]
   rw [f.coe_uliftComplZeroPairHom_snd_apply, Homeomorph.symm_apply_apply]
   simp
@@ -81,7 +123,8 @@ lemma singularHomologyComplSingletonIsoOfOrientation_refl_inv_reducedSingularHom
       (reducedSingularHomologySphereIsoOfOrientation M o hE).inv := by
   rw [← cancel_mono (reducedSingularHomologySphereIsoOfOrientation M o hE).hom, Iso.inv_hom_id,
     Category.assoc, Category.assoc,
-    ← singularHomologyComplSingletonIsoOfOrientation_refl_hom M (OpenPartialHomeomorph.mem_refl_source _),
+    ← singularHomologyComplSingletonIsoOfOrientation_refl_hom M
+      (OpenPartialHomeomorph.mem_refl_source _),
     Iso.inv_hom_id]
 
 -- The pair `(V, V ∖ {0})` has the punctured space as its subspace only up to unfolding
@@ -121,7 +164,6 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
     (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)
   have hι' := (reducedSingularHomologyι ((ModuleCat.uliftFunctor.{u} k).obj M) n).naturality
     (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun)
-
   -- The generator of `E`, followed by the connecting morphism and radial projection, is the
   -- generator of the sphere of `E`, read in ordinary homology.
   have hgen : (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
@@ -183,7 +225,8 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
             (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
               (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
           ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso M (n + 1)).hom ≫
-          (TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E)))).singularHomologyδ
+          (TopPair.uliftFunctor.{v, u}.obj
+            (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E)))).singularHomologyδ
             ((ModuleCat.uliftFunctor.{u} k).obj M) (n + 1) n ≫
           SSet.homologyMap (TopCat.toSSet.map (TopPair.Hom.snd f.uliftComplZeroPairHom))
             ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
@@ -256,7 +299,8 @@ theorem map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomo
   -- relative homology only up to unfolding, so the steps are composed as terms.
   refine (Functor.map_comp_assoc (ModuleCat.uliftFunctor.{u} k)
     (singularHomology₀Section M (0 : TopCat.of E))
-    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ M 0) _).trans ((congrArg (_ ≫ ·)
+    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ M 0) _).trans
+    ((congrArg (_ ≫ ·)
     (TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) M 0 _)).trans ?_)
   refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
@@ -285,7 +329,8 @@ theorem map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom (n : 
       ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))))))
         |>.uliftSingularHomologyIso M (n + 1)).hom ≫
         TopPair.singularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-          (Equiv.ulift.trans Equiv.ulift.symm : ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
+          (Equiv.ulift.trans Equiv.ulift.symm :
+            ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
           ).toLinearIsometry.uliftComplZeroPairHom _ (n + 1) =
       (stdULiftLocalHomologyIso.{max v u} ((ModuleCat.uliftFunctor.{u} k).obj M) n).inv :=
   map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingularHomologyIso_hom M
@@ -306,7 +351,8 @@ theorem uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoeffic
         ).uliftSingularHomologyIso (ModuleCat.of ℤ (ULift.{v} ℤ)) (n + 1)).hom ≫
       TopPair.singularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
         (Equiv.ulift.trans Equiv.ulift.symm :
-          ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))).toLinearIsometry.uliftComplZeroPairHom
+          ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
+        ).toLinearIsometry.uliftComplZeroPairHom
         ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) (n + 1) ≫
       (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))))
         )).singularHomologyCoefficientMap
