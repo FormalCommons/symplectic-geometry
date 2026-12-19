@@ -4233,6 +4233,30 @@ Palais1960.
   source itself was not read (the free scan found could not be rendered).
 - **Issue:** #17709.
 
+### Milnor's self-indexing theorem on a closed manifold
+
+- **Kind:** `difference`.
+- **Where:** [Milnor1965], §4, Theorem 4.8 (a self-indexing Morse function
+  with a given gradient-like field that satisfies the transversality
+  condition).
+- **Difference:** Milnor works on a triad $(W; V, V')$ and finds a
+  self-indexing Morse function, with prescribed values on $V$ and $V'$,
+  for which the given field is still gradient-like. The library's
+  `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isMorseSmale_apply_eq_manifoldMorseIndex`
+  (`Geometry/Manifold/Morse/Rearrangement/SelfIndexing.lean`) is stated
+  for a Morse function on a compact manifold without boundary, with Tau
+  Ceti's Morse–Smale adapted pseudo-gradient in place of Milnor's
+  gradient-like field; it also keeps the function equal to the old one
+  plus a constant near each critical point. A triad with nonempty
+  boundary is not covered, so the two statements are not comparable. The
+  more general
+  `TauCeti.IsAdaptedPseudoGradient.exists_isAdaptedPseudoGradient_apply_eq`
+  reaches any critical values that strictly decrease along the
+  trajectories.
+- **Compared with:** the account of the source in #17543 and #17559; the
+  source itself was not read.
+- **Issue:** #17559.
+
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
 - **Kind:** `difference`.
