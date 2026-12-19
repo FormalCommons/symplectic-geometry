@@ -21,6 +21,11 @@ The double truncation `(K.truncGE n).truncLE n` is concentrated in degree `n`, w
 the cohomology `H^n(K)` (`CochainComplex.truncLETruncGEXIsoHomology`), naturally in `K`. This
 composes Tau Ceti's `CochainComplex.truncLEXIsoHomology`, for the complex `K.truncGE n`, with the
 isomorphism that `K ⟶ K.truncGE n` induces on cohomology in degree `n`.
+
+For a functor `F : J ⥤ A ⥤ CochainComplex C ℤ`, the instance
+`CochainComplex.isStrictlyLE_comp_evaluation_obj_obj` passes a bound `≤ N` on the terms of
+`(F.obj j).obj a` to `(F ⋙ (evaluation A _).obj a).obj j`, so that instance search finds it after
+evaluation.
 -/
 
 public section
@@ -28,6 +33,14 @@ public section
 open CategoryTheory Limits
 
 namespace CochainComplex
+
+/-- The values of a functor `F : J ⥤ A ⥤ CochainComplex C ℤ` followed by evaluation at `a` are
+strictly supported in degrees `≤ N` when the values `(F.obj j).obj a` are. -/
+instance isStrictlyLE_comp_evaluation_obj_obj {C : Type*} [Category* C] [HasZeroMorphisms C]
+    {J A : Type*} [Category* J] [Category* A] (F : J ⥤ A ⥤ CochainComplex C ℤ) (a : A) (j : J)
+    (N : ℤ) [((F.obj j).obj a).IsStrictlyLE N] :
+    ((F ⋙ (evaluation A _).obj a).obj j).IsStrictlyLE N :=
+  inferInstanceAs (((F.obj j).obj a).IsStrictlyLE N)
 
 variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
 
