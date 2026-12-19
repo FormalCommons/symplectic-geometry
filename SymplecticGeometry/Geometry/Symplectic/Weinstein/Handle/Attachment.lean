@@ -154,7 +154,8 @@ time that varies from orbit to orbit and with critical points inside `{g < 0}`.
   `Ψ` is a diffeomorphism of the whole manifold, not of the cobordism. The theorem states that
   `τ` vanishes on the stable sets, so that `Ψ` fixes the skeleton pointwise; the book asks for
   the identity on a neighbourhood of it.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §3, Theorem 3.1 (moving sublevels along the flow of a rescaled gradient field).
 -/
 

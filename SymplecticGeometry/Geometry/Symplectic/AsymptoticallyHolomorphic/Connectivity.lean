@@ -185,7 +185,8 @@ of its changed pair, with `N` the norm of the pair `s₀ k`.
 
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997],
   Proposition 2 and §5.1
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §3
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
