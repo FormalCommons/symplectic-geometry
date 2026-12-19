@@ -30,7 +30,7 @@ that its flow is complete.
 * `SymplecticGeometry.IsGradientLike.exists_mem_stableSet_of_isCompact`: the case of a field
   gradient-like for `f` everywhere and `K = f ⁻¹' Icc a b`, for a point `x` with `a ≤ f x` whose
   forward orbit stays in `{f ≤ b}`.
-* `SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOf_le`: if `K = U ∩ {g ≤ c}` with `U` open
+* `SymplecticGeometry.mapsTo_flow_neg_of_eq_inter_setOfPred_le`: if `K = U ∩ {g ≤ c}` with `U` open
   and `g` differentiable on `U`, then `Φ (-t)` maps `K` into itself for every `t ≥ 0`.
 * `SymplecticGeometry.mem_of_forall_flow_apply_mem`: let `Ψ` be the flow of a `C¹` field `X`,
   and `O` an open set such that `Y = X` near each point of `O ∩ K`, and which contains each
@@ -58,10 +58,10 @@ cluster points then force convergence, which is the second result, by Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`. The third is the second with
 `K = f ⁻¹' Icc a b`, which the forward orbit does not leave
 (`SymplecticGeometry.IsGradientLike.mapsTo_flow_Ici_preimage_Icc`). The backward invariance of
-`U ∩ {g ≤ c}` is `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`
+`U ∩ {g ≤ c}` is `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOfPred_le`
 (`IntegralCurve/Superlevel.lean`) for the backward orbit, an integral curve of `-Y` by Tau Ceti's
 `IsMIntegralCurve.comp_neg`, and the function `-g`: `Y` is gradient-like on an open set around
-`K` (`SymplecticGeometry.isOpen_setOf_isGradientLikeAt`), where `-g` cannot decrease along the
+`K` (`SymplecticGeometry.isOpen_setOfPred_isGradientLikeAt`), where `-g` cannot decrease along the
 backward orbit. The field need not be `C¹`, nor the level regular. The fifth result follows from
 `Flow.mem_stableSet_of_eventuallyEq` (`Flow/Stable.lean`), and the sixth from the fifth by
 `Flow.exists_forall_ge_mapsTo_neg` (`Dynamics/Flow/OmegaLimit.lean`): the decreasing compact sets
@@ -155,13 +155,13 @@ omit [T2Space M] in
 integral curves of `Y`, and `K = U ∩ {g ≤ c}` a closed set, with `U` open, such that `g` is
 differentiable on `U` and `Y` is gradient-like for `g` near each point of `K`. Then `Φ (-t)` maps
 `K` into itself for every `t ≥ 0`. -/
-theorem mapsTo_flow_neg_of_eq_inter_setOf_le (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
+theorem mapsTo_flow_neg_of_eq_inter_setOfPred_le (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) Y)
     (hU : IsOpen U) (hK : IsClosed K) (hKU : K = U ∩ {y | g y ≤ c})
     (hg : ∀ y ∈ U, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g y) (hY : ∀ x ∈ K, IsGradientLikeAt g Y x)
     {t : ℝ} (ht : 0 ≤ t) : MapsTo (Φ (-t)) K K := by
   -- On the open set `W ⊇ K`, `g` is differentiable and does not decrease along `Y`.
   set W := U ∩ {y | IsGradientLikeAt g Y y}
-  have hW : IsOpen W := hU.inter isOpen_setOf_isGradientLikeAt
+  have hW : IsOpen W := hU.inter isOpen_setOfPred_isGradientLikeAt
   have hKW : K ⊆ W := fun y hy ↦ ⟨(hKU ▸ hy).1, hY y hy⟩
   -- Along the backward orbit, an integral curve of `-Y`, the function `-g` does not decrease
   -- in `W`, and `K` is the superlevel set `W ∩ {-c ≤ -g}`.
@@ -172,7 +172,7 @@ theorem mapsTo_flow_neg_of_eq_inter_setOf_le (hΦ : ∀ x, IsMIntegralCurve (fun
     · rw [hKU]
       exact ⟨hy.1.1, by simpa using hy.2⟩
   intro x hx
-  exact (((hΦ x).comp_neg).isMIntegralCurveOn _).mapsTo_Icc_of_eq_inter_setOf_le hW hK hKW'
+  exact (((hΦ x).comp_neg).isMIntegralCurveOn _).mapsTo_Icc_of_eq_inter_setOfPred_le hW hK hKW'
     (fun y hy ↦ (hg y hy.1).neg) (fun y hy ↦ by
       rw [mvfderiv_neg, Pi.neg_apply, map_neg]
       exact hy.2.mvfderiv_apply_nonneg.trans_eq (neg_neg _).symm)

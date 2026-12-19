@@ -285,7 +285,7 @@ structure SteinSurround [T2Space M] (σ : SmoothTwoForm 𝓘(ℝ, E) M)
     f₁ ⁻¹' Set.Icc a₂ 0) ∪ ι '' closedBall 0 1 ⊆ O₈
   eq_of_mem_O₈ (x : W) : (x : M) ∈ O₈ →
     σS.val x = (ωt 1).val x ∧ XS x = Xt 1 x ∧ ψ' x = ft 1 x
-  setOf_lt_eq : {x | ψ' x < -2 * ε} = {x | f x < -2 * ε}
+  setOfPred_lt_eq : {x | ψ' x < -2 * ε} = {x | f x < -2 * ε}
   mem_criticalPoints_and_stableSet_subset (q : W) :
     q ∈ criticalPoints 𝓘(ℝ, E) (ψ' ∘ Subtype.val : W → ℝ) ∩ {x | ψ' x ≤ c₀} →
       (q : M) ∈ criticalPoints 𝓘(ℝ, E) (ft 1) ∧
@@ -438,7 +438,7 @@ private theorem SteinGerm.nonempty_steinSurround_of_surround [T2Space M]
     subset_O₈ := hO₈sub
     eq_of_mem_O₈ := fun x hx ↦
       IsSteinStructureOn.eq_of_le_sup_inf hSW₁ G.isSteinStructureOn_U' hAfix hQ hψQ hSt hx.2
-    setOf_lt_eq := hlev
+    setOfPred_lt_eq := hlev
     mem_criticalPoints_and_stableSet_subset := hcritq }⟩
 
 open Metric in

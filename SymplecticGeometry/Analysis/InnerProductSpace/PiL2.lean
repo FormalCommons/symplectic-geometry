@@ -89,7 +89,7 @@ basis is nonzero.
 * `EuclideanSpace.take_eq_zero_iff`, `EuclideanSpace.take_zero`: Tau Ceti's
   `EuclideanSpace.take hm x` vanishes exactly when `x j = 0` for every `j < m`, and
   `take hm 0 = 0`.
-* `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
+* `OrthonormalBasis.toFinset_setOfPred_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
   along an isometric ring homomorphism `𝕜 →+* 𝕜₂` such as the conjugation of `ℂ`, has operator
@@ -393,7 +393,7 @@ end EuclideanSpace
 namespace OrthonormalBasis
 
 /-- A vector is nonzero exactly when some coordinate of it in an orthonormal basis is nonzero. -/
-theorem toFinset_setOf_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι] [RCLike 𝕜]
+theorem toFinset_setOfPred_repr_ne_zero_nonempty_iff {ι 𝕜 E : Type*} [Fintype ι] [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] (b : OrthonormalBasis ι 𝕜 E) {x : E}
     [Fintype {i | b.repr x i ≠ 0}] :
     {i | b.repr x i ≠ 0}.toFinset.Nonempty ↔ x ≠ 0 := by
