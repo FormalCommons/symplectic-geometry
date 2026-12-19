@@ -942,6 +942,17 @@ lemma bifunctor_map {X Y : C × CirclePair.{u}} (f : X ⟶ Y) :
       ((borelChainMap C).naturality f).symm :=
   (rfl)
 
+/-- The cone of the Borel projection is zero in the cochain degrees `n ≥ 2`: both complexes of
+the cone have chain degree `m` in cochain degree `1 - m`, so they are zero in the cochain degrees
+`≥ 2`, which the cone reads in degrees `n + 1` and `n`. -/
+lemma isZero_bifunctor_obj_X (X : C × CirclePair.{u}) {n : ℤ} (hn : 2 ≤ n) :
+    IsZero (((bifunctor C).obj X).X n) := by
+  rw [bifunctor_obj, CochainComplex.mappingCone.isZero_X_iff]
+  constructor <;>
+  · refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
+    simp only [ComplexShape.embeddingUpIntLE_f] at hi
+    lia
+
 end circleChains
 
 open CategoryTheory in
