@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ExcisionDegree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.PointClass
 import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
@@ -41,6 +42,14 @@ fundamental class is the class itself
 `TauCeti.diskFundamentalClass` is not in general the class oriented by the coordinates of the disc,
 neither is this orientation compared here with the outward-normal orientation of `S`.
 
+Last, for an open set `W ⊆ S` and a map `g : W → F` to an oriented real normed space with compact
+zero set `K`, the class of `S`, read in `Hₘ(F, F ∖ {0}; ℤ)` through excision to
+`Hₘ(W, W ∖ K; ℤ)` and `g`, is the local degree of `g` at `0` times the local orientation at `0`;
+for finite `K` and `F` of dimension `m`, the local degree adds up the local indices of `g`
+at its zeros. These are the case of `S` of
+`TauCeti.HomologicalOrientation.localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv`
+and of its finite form.
+
 ## Main declarations
 
 * `TauCeti.isFundamentalClass_singularHomologyδ_diskFundamentalClass`: the boundary of the disc
@@ -50,10 +59,15 @@ neither is this orientation compared here with the outward-normal orientation of
 * `TauCeti.diskBoundarySphereOrientation`: the homological orientation of `S` that it gives, with
   `TauCeti.fundamentalClass_diskBoundarySphereOrientation`: its fundamental class is
   `TauCeti.diskBoundarySphereClass`.
+* `TauCeti.localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul`: the class of `S` in
+  local homology through an open subset is a local degree, and
+  `TauCeti.localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul`: its form as a sum of
+  local indices.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3 (fundamental classes).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2 (local degrees) and Section 3.3
+  (fundamental classes).
 -/
 
 public section
@@ -169,6 +183,61 @@ theorem fundamentalClass_diskBoundarySphereOrientation (m : ℕ) :
     (diskBoundarySphereOrientation m).fundamentalClass finrank_euclideanSpace_fin =
       diskBoundarySphereClass m :=
   HomologicalOrientation.fundamentalClass_ofIsFundamentalClass _ _
+
+section LocalDegree
+
+open Module Set Topology HomologicalOrientation
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {m : ℕ}
+  (o' : HomologicalOrientation F F m)
+  (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+
+/-- **The sphere class in local homology is a local degree.** Let
+`S = sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1` carry the orientation
+`TauCeti.diskBoundarySphereOrientation m`, let `W ⊆ S` be open, and let `g : W → F` be a map to a
+real normed space oriented by `o'` whose zero set `K` is compact. The class
+`TauCeti.diskBoundarySphereClass m` of `S`, sent to `Hₘ(S, S ∖ K; ℤ)`, carried back by excision
+to `Hₘ(W, W ∖ K; ℤ)` and pushed forward by `g` to `Hₘ(F, F ∖ {0}; ℤ)`, is the local degree of `g`
+at `0`, for the orientation of `S` restricted to `W`, times `o' 0`. -/
+theorem localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul
+    (g : C(W, F)) (hK : IsCompact (g ⁻¹' {0})) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g (subset_refl _) m
+        ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{0} ℤ))
+            W.isOpenEmbedding' (Subtype.val_injective.preimage_image _)
+            (hK.image continuous_subtypeVal).isClosed (image_subset_range _ _) m).inv
+          (((TopPair.ofSubset ((Subtype.val '' (g ⁻¹' {0}))ᶜ :
+              Set (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))).singularHomologyπ
+            (C := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom
+              (diskBoundarySphereClass m))) =
+      ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree o'
+        finrank_euclideanSpace_fin g 0 • (o' 0).val := by
+  rw [← fundamentalClass_diskBoundarySphereOrientation]
+  exact localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv _
+    o' finrank_euclideanSpace_fin W.isOpenEmbedding' g hK
+
+/-- **The sphere class in local homology as a sum of local indices.** In the situation of
+`TauCeti.localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul`,
+when `F` has dimension `m` and the zero set of `g : W → F` is finite, the image of
+`TauCeti.diskBoundarySphereClass m` in `Hₘ(F, F ∖ {0}; ℤ)` is the sum over the zeros of `g` of the
+local indices of `g`, for the orientation of `S` restricted to `W`, times `o' 0`. -/
+theorem localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul
+    (hF : finrank ℝ F = m) (g : C(W, F)) (hK : (g ⁻¹' {0}).Finite) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g (subset_refl _) m
+        ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{0} ℤ))
+            W.isOpenEmbedding' (Subtype.val_injective.preimage_image _)
+            (hK.isCompact.image continuous_subtypeVal).isClosed (image_subset_range _ _) m).inv
+          (((TopPair.ofSubset ((Subtype.val '' (g ⁻¹' {0}))ᶜ :
+              Set (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))).singularHomologyπ
+            (C := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom
+              (diskBoundarySphereClass m))) =
+      (∑ x ∈ hK.toFinset,
+        ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localIndex o' g x) •
+          (o' 0).val := by
+  rw [← fundamentalClass_diskBoundarySphereOrientation]
+  exact localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_eq_sum _
+    o' finrank_euclideanSpace_fin W.isOpenEmbedding' hF g hK
+
+end LocalDegree
 
 end TauCeti
 

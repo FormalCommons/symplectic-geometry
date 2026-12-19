@@ -15,7 +15,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.CategoryTheory.EqToHom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -23,10 +22,6 @@ import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.LinearAlgebra.Complex.LinearPart
-import TauCeti.Geometry.Manifold.ContMDiff.Sigma
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
 # Stable domain curves
@@ -75,13 +70,6 @@ The trivial family `B × S` of a compact Riemann surface `S` is an example; its 
 are the restrictions of the product field `ContMDiffSection.tangentProdMap` of the zero field of
 `B` and the complex structure of `S`.
 
-The chart `SymplecticGeometry.threePointedSphereChart` checks the fields of a chart together on a
-nonempty base: over the point `ℝ^0`, with the trivial group, its family is the trivial family of
-the Riemann sphere and its curve is the sphere with the three marks `0`, `1`, `∞`, which has no
-automorphism but the identity. The proof of that last fact follows the steps of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_of_finite_fixingSubgroup`, with the triviality of
-the biholomorphisms of the sphere fixing three points in place of their finiteness.
-
 ## Main definitions
 
 * `SymplecticGeometry.IsStableDomainCurve g C`: the curve `C` is a stable domain curve of
@@ -106,10 +94,13 @@ the biholomorphisms of the sphere fixing three points in place of their finitene
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
-* `SymplecticGeometry.threePointedSphere`: the Riemann sphere with the three ordered marks `0`,
-  `1`, `∞`.
-* `SymplecticGeometry.threePointedSphereChart`: a chart of stable curves of genus `0` with three
-  marks over a point, whose family is the trivial family of the Riemann sphere.
+* The topology on `SymplecticGeometry.curveModuli g n r`: the final topology of the classifying
+  maps of all charts.
+* `SymplecticGeometry.CurveChart.classifyQuotient`: the injective map from the quotient of the
+  base of a chart by its group to `curveModuli` induced by `classify`.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
+  Deligne–Mumford spaces assumed here: charts cover the stable curves, their classifying maps are
+  open, and `curveModuli g n 0` is compact and Hausdorff.
 
 ## Main results
 
@@ -134,12 +125,12 @@ the biholomorphisms of the sphere fixing three points in place of their finitene
   is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it.
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
-* `SymplecticGeometry.isStableDomainCurve_threePointedSphere`: the Riemann sphere with the marks
-  `0`, `1`, `∞` is a stable curve of genus `0`; its automorphism group is trivial.
-* `SymplecticGeometry.classify_threePointedSphereChart`,
-  `SymplecticGeometry.card_stabilizer_threePointedSphereChart`: the classifying map of
-  `threePointedSphereChart` sends its point to the class of `threePointedSphere`, and its
-  stabilizer is trivial.
+* `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
+  open sets of, and continuous maps out of, the stable curves are tested on the charts; in
+  particular `SymplecticGeometry.CurveChart.continuous_classify`.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
+  the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
+  onto an open set of stable curves.
 
 ## References
 
@@ -791,189 +782,128 @@ end CurveChart
 
 end CurveChart
 
-section ThreePointedSphere
+section Topology
 
-open scoped TauCeti.ComplexManifold
+/-- **The topology on the stable domain curves**: the final topology of the classifying maps
+`SymplecticGeometry.CurveChart.classify` of all charts, the finest topology for which each of them
+is continuous ([Pardon2016], §9.1). -/
+instance curveModuli.instTopologicalSpace (g n r : ℕ) : TopologicalSpace (curveModuli g n r) :=
+  ⨆ c : CurveChart g n r, TopologicalSpace.coinduced c.classify c.topologicalSpaceB
 
-/-- The points `0`, `1` and `∞` of the Riemann sphere. -/
-def zeroOneInfty : Fin 3 ↪ OnePoint ℂ :=
-  ⟨![((0 : ℂ) : OnePoint ℂ), ((1 : ℂ) : OnePoint ℂ), OnePoint.infty], by
-    intro a b h
-    fin_cases a <;> fin_cases b <;> simp_all⟩
+namespace curveModuli
 
-@[simp]
-theorem zeroOneInfty_zero : zeroOneInfty 0 = ((0 : ℂ) : OnePoint ℂ) :=
+variable {g n r : ℕ}
+
+theorem topologicalSpace_def :
+    curveModuli.instTopologicalSpace g n r =
+      ⨆ c : CurveChart g n r, TopologicalSpace.coinduced c.classify c.topologicalSpaceB :=
   (rfl)
 
+/-- **A set of stable curves is open exactly when its preimage in the base of every chart is
+open.** -/
+theorem isOpen_iff {U : Set (curveModuli g n r)} :
+    IsOpen U ↔ ∀ c : CurveChart g n r, IsOpen (c.classify ⁻¹' U) := by
+  rw [topologicalSpace_def, isOpen_iSup_iff]
+  exact forall_congr' fun _ ↦ isOpen_coinduced
+
+/-- **A map out of the stable curves is continuous exactly when its composite with the
+classifying map of every chart is continuous.** -/
+theorem continuous_iff {Z : Type*} [TopologicalSpace Z] {f : curveModuli g n r → Z} :
+    Continuous f ↔ ∀ c : CurveChart g n r, Continuous (f ∘ c.classify) := by
+  rw [topologicalSpace_def, continuous_iSup_dom]
+  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+
+end curveModuli
+
+namespace CurveChart
+
+variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- **The classifying map of a chart is continuous.** -/
+@[fun_prop]
+theorem continuous_classify : Continuous c.classify :=
+  curveModuli.continuous_iff.mp continuous_id c
+
+/-- The map from the quotient of the base of a chart by its group to the stable curves induced by
+`classify`, which is constant on orbits. -/
+def classifyQuotient : MulAction.orbitRel.Quotient c.Γ c.B → curveModuli g n r :=
+  Quotient.lift c.classify fun _ _ ⟨γ, h⟩ ↦ h ▸ c.classify_smul γ _
+
 @[simp]
-theorem zeroOneInfty_one : zeroOneInfty 1 = ((1 : ℂ) : OnePoint ℂ) :=
+theorem classifyQuotient_mk (b : c.B) : c.classifyQuotient (Quotient.mk'' b) = c.classify b :=
   (rfl)
 
-@[simp]
-theorem zeroOneInfty_two : zeroOneInfty 2 = OnePoint.infty :=
+/-- The classifying map of a chart factors through the quotient of the base by its group. -/
+theorem classifyQuotient_comp_mk :
+    c.classifyQuotient ∘ Quotient.mk'' = c.classify :=
   (rfl)
 
-/-- The image of `zeroOneInfty` is the set of the three points `0`, `1`, `∞`. -/
-theorem range_zeroOneInfty :
-    Set.range zeroOneInfty = {((0 : ℂ) : OnePoint ℂ), ((1 : ℂ) : OnePoint ℂ), OnePoint.infty} := by
-  ext x
-  simp [Fin.exists_fin_succ, eq_comm]
+/-- The map induced on the quotient of the base by the group of the chart is injective. -/
+theorem injective_classifyQuotient : Function.Injective c.classifyQuotient := by
+  refine Quotient.ind₂ (s₁ := MulAction.orbitRel c.Γ c.B) (s₂ := MulAction.orbitRel c.Γ c.B)
+    fun b b' h ↦ Quotient.sound' ?_
+  simp only [classifyQuotient_mk, classify_eq_iff] at h
+  obtain ⟨γ, hγ⟩ := h
+  exact ⟨γ⁻¹, by simp [← hγ]⟩
 
-/-- **The Riemann sphere with the three ordered marks `0`, `1`, `∞`** and no auxiliary mark: the
-curve of the configuration `zeroOneInfty` (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`),
-with one component and no node. It is reducible, so that the instances of `OnePoint ℂ` and of the
-curve of a configuration apply to its components and nodes. -/
-abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3) (Fin 0) :=
-  let C := StableCurve.TreeCurve.ofConfig
-    ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans zeroOneInfty)
-  ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
+/-- The map induced on the quotient of the base by the group of the chart is continuous. -/
+theorem continuous_classifyQuotient : Continuous c.classifyQuotient :=
+  c.continuous_classify.quotient_lift _
 
-/-- **The thrice-marked Riemann sphere is a stable curve of genus `0`.** -/
-theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePointedSphere := by
-  refine .mk ?_ ?_
-  · have := arithmeticGenus_dualGraph_add_card (fun i ↦ surfaceGenus (threePointedSphere.X i))
-      threePointedSphere.marking
-    simpa [surfaceGenus_onePoint_complex, nodeSet_eq_range_nodeOfFlag, Set.range_eq_empty]
-      using this
-  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
-      (fun _ ↦ Diffeomorph.refl _ _ _)]
-    exact (StableCurve.TreeCurve.isStable_iff_forall_two_lt_encard _).1
-      (StableCurve.TreeCurve.isStable_ofConfig _ (by simp))
-
-/-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
-fixes the marks, since there are no auxiliary marks, and it fixes the only component; on it, it is
-a biholomorphism of the Riemann sphere fixing three points
-(`Diffeomorph.fixingSubgroup_eq_bot_of_two_lt_encard`). -/
-instance : Subsingleton (AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) := by
-  have hbot (i : threePointedSphere.ι) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
-      (threePointedSphere.marking.specialPoints i) = ⊥ :=
-    (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞).fixingSubgroup_eq_bot_of_two_lt_encard (by simp)
-      ((StableCurve.TreeCurve.isStable_iff_forall_two_lt_encard _).1
-        (StableCurve.TreeCurve.isStable_ofConfig _ (by simp)) i)
-  have hord (e : AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) :
-      e ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking :=
-    (AuxiliaryAut.mem_ordered_iff e).2 (Subsingleton.elim _ _)
-  have hker (e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking) :
-      e ∈ (AuxiliaryAut.combinatorialAction 𝓘(ℂ) ∞ threePointedSphere.marking).ker :=
-    Subsingleton.elim _ _
-  refine ⟨fun e f ↦ ?_⟩
-  have := AuxiliaryAut.kernelComponent_injective (a₁ := ⟨⟨e, hord e⟩, hker _⟩)
-    (a₂ := ⟨⟨f, hord f⟩, hker _⟩) (funext fun i ↦ ?_)
-  · exact congrArg (fun x ↦ x.val.val) this
-  · refine Subtype.ext ?_
-    rw [(Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _),
-      (Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _)]
-
-/-- The trivial family of the Riemann sphere over the point `CurveChartModel 0 3 0`. -/
-local notation "pointFamily" =>
-  NodalCurveFamily.trivial 𝓘(ℝ, CurveChartModel 0 3 0) (CurveChartModel 0 3 0) (OnePoint ℂ)
-
-/-- The map from the glued curve of `threePointedSphere` to the fibre over `b` of the trivial
-family, induced by `z ↦ (b, z)` on the normalization. -/
-private def threePointedSphereLift (b : CurveChartModel 0 3 0) :
-    GluedCurve threePointedSphere.data → (pointFamily).fibre b :=
-  GluedCurve.lift threePointedSphere.data (fun z ↦ ⟨(b, z.2), rfl⟩) (fun f ↦ isEmptyElim f)
-
-private theorem bijective_threePointedSphereLift (b : CurveChartModel 0 3 0) :
-    Function.Bijective (threePointedSphereLift b) := by
-  refine ⟨fun x y ↦ ?_, fun x ↦
-    ⟨Quotient.mk _ ⟨default, x.val.2⟩, Subtype.ext <| by
-      rw [threePointedSphereLift, GluedCurve.lift_mk]
-      exact Prod.ext x.property.symm rfl⟩⟩
-  induction x using Quotient.inductionOn
-  induction y using Quotient.inductionOn
-  intro h
-  simp only [threePointedSphereLift, GluedCurve.lift_mk] at h
-  exact congrArg _ (Sigma.ext (Subsingleton.elim _ _) (heq_of_eq
-    (congrArg (fun p : CurveChartModel 0 3 0 × OnePoint ℂ ↦ p.2) (congrArg Subtype.val h))))
-
-/-- The homeomorphism from the glued curve of `threePointedSphere`, which has no node, onto the
-fibre over `b` of the trivial family of the Riemann sphere. It is a bijection and continuous, the
-glued curve is compact and the fibre is Hausdorff (`Continuous.homeoOfEquivCompactToT2`). -/
-def threePointedSphereHomeomorph (b : CurveChartModel 0 3 0) :
-    GluedCurve threePointedSphere.data ≃ₜ (pointFamily).fibre b :=
-  @Continuous.homeoOfEquivCompactToT2 _ _ _ _ _ _
-    (Equiv.ofBijective _ (bijective_threePointedSphereLift b))
-    (GluedCurve.continuous_lift _ _ (fun f ↦ isEmptyElim f) (continuous_sigma fun _ ↦
-      (continuous_const.prodMk continuous_id).subtype_mk _))
-
-/-- The homeomorphism `threePointedSphereHomeomorph b` sends the class of a point `z` of the
-normalization to `(b, z)`. -/
 @[simp]
-theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
-    (z : Σ i, threePointedSphere.X i) :
-    (threePointedSphereHomeomorph b (Quotient.mk _ z) : CurveChartModel 0 3 0 × OnePoint ℂ) =
-      (b, z.2) := by
-  simp [threePointedSphereHomeomorph, Continuous.homeoOfEquivCompactToT2, threePointedSphereLift]
+theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.classify :=
+  Set.range_quot_lift _
 
-/-- **A chart of stable curves with a nonempty base**: the thrice-marked Riemann sphere
-`threePointedSphere` over the point `CurveChartModel 0 3 0`, of dimension `6 · 0 - 6 + 2 · 3 = 0`,
-with the trivial group `Unit`. The family is the trivial family of the Riemann sphere
-(`NodalCurveFamily.trivial`), the marks are the constant sections at `0`, `1`, `∞`, and the arrows
-`fibreIso` are identities. -/
-def threePointedSphereChart : CurveChart 0 3 0 where
-  Γ := Unit
-  B := CurveChartModel 0 3 0
-  mulActionB := inferInstance
-  contMDiff_smul _ := contMDiff_id
-  X := CurveChartModel 0 3 0 × OnePoint ℂ
-  Y := CurveChartModel 0 3 0 × OnePoint ℂ
-  family := pointFamily
-  fibre _ := threePointedSphere
-  isStableDomainCurve_fibre _ := isStableDomainCurve_threePointedSphere
-  fibreHomeomorph := threePointedSphereHomeomorph
-  fibreHomeomorph_mem_nodes_iff b z := by
-    simp [NodalCurveFamily.trivial_nodes, nodeSet_eq_range_nodeOfFlag]
-  exists_normalizationLift b := by
-    refine ⟨fun z ↦ (b, z.2), fun ⟨i, x⟩ _ ↦
-      ⟨(coe_threePointedSphereHomeomorph_mk b _).symm, ?_, fun v hv ↦ ?_⟩⟩
-    · exact (TauCeti.contMDiffAt_sigma_iff.mpr
-        ((contMDiff_const.prodMk contMDiff_id : ContMDiff _ _ ∞ _) x)).mdifferentiableAt (by simp)
-    · have hD (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ))
-          (fun z : Σ i, threePointedSphere.X i ↦
-            ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) ⟨i, x⟩ w = (0, w) := by
-        rw [TauCeti.mfderiv_sigma]
-        exact mfderiv_prodMk_right_apply w
-      simp only [NodalCurveFamily.trivial_verticalStructure_apply, hD]
-      -- The two sides agree by `smul_eq_mul`, but their zeros lie in the tangent space of the base
-      -- and in `CurveChartModel 0 3 0`, which agree by definition only, so `simp` cannot close it.
-      rfl
-  markSection k b := (b, (threePointedSphere.marking.point k).2)
-  contMDiff_markSection _ :=
-    contMDiff_id.prodMk (contMDiff_const (I := 𝓘(ℝ, CurveChartModel 0 3 0)) (I' := 𝓘(ℝ, ℂ)))
-  incl_markSection _ b := (coe_threePointedSphereHomeomorph_mk b _).symm
-  mulActionX := inferInstance
-  continuousConstSMulX := ⟨fun _ ↦ continuous_id⟩
-  proj_smul _ _ := rfl
-  exists_contMDiff_smul_incl _ := ⟨id, contMDiff_id, fun _ ↦ rfl⟩
-  fibreIso _ _ := 𝟙 _
-  smul_fibreHomeomorph γ b z := by
-    simp [AuxiliaryMarkedCurve.id_def]
-  isIsomorphic_fibre_iff b b' :=
-    ⟨fun _ ↦ ⟨(), Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _⟩, fun _ ↦ ⟨Iso.refl _⟩⟩
-  bijective_fibreIso b := ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦
-    ⟨⟨(), rfl⟩, Subsingleton.elim (α := AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) _ _⟩⟩
+end CurveChart
 
-/-- The curve over every point of `threePointedSphereChart` is `threePointedSphere`. -/
-@[simp]
-theorem threePointedSphereChart_fibre (b : threePointedSphereChart.B) :
-    threePointedSphereChart.fibre b = threePointedSphere :=
-  (rfl)
+/-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
+of the Deligne–Mumford spaces that are assumed of the charts of stable curves here, since proving
+them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
+§9.1).
 
-/-- **The classifying map of `threePointedSphereChart`** sends its point to the class of the
-thrice-marked Riemann sphere. -/
-theorem classify_threePointedSphereChart (b : threePointedSphereChart.B) :
-    threePointedSphereChart.classify b =
-      curveModuli.mk threePointedSphere isStableDomainCurve_threePointedSphere := by
-  simp only [CurveChart.classify_def, threePointedSphereChart_fibre]
+* For every `r` with `2g + n + r > 2`, every stable curve with `r` auxiliary marks is the class
+  of a point of the base of some chart.
+* The classifying map of every chart is open. With its continuity and
+  `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
+  base by the group of the chart onto its range, an open set
+  (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
+* The stable curves without auxiliary marks form a compact Hausdorff space. -/
+structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
+  /-- Every stable curve with `r` auxiliary marks, for `2g + n + r > 2`, lies in the range of
+  the classifying map of some chart. -/
+  exists_classify_eq : ∀ r, 2 < 2 * g + n + r →
+    ∀ x : curveModuli g n r, ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
+  /-- The classifying map of every chart is an open map. -/
+  isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
+  /-- The stable curves without auxiliary marks form a compact space. -/
+  compactSpace : CompactSpace (curveModuli g n 0)
+  /-- The stable curves without auxiliary marks form a Hausdorff space. -/
+  t2Space : T2Space (curveModuli g n 0)
 
-/-- **The stabilizer of the point of `threePointedSphereChart`** has one element. -/
-theorem card_stabilizer_threePointedSphereChart (b : threePointedSphereChart.B) :
-    Nat.card (MulAction.stabilizer threePointedSphereChart.Γ b) = 1 := by
-  rw [CurveChart.card_stabilizer, threePointedSphereChart_fibre]
-  exact Nat.card_unique
+namespace StableMap.DeligneMumfordHypothesis
 
-end ThreePointedSphere
+variable {g n r : ℕ} (h : DeligneMumfordHypothesis g n) (c : CurveChart g n r)
+include h
+
+/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
+base of a chart by its group is an open map. -/
+theorem isOpenMap_classifyQuotient : IsOpenMap c.classifyQuotient :=
+  .of_comp continuous_quotient_mk' Quotient.mk''_surjective (h.isOpenMap_classify c)
+
+/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
+base of a chart by its group is an open embedding: a homeomorphism onto its range, which is
+open. -/
+theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQuotient :=
+  .of_continuous_injective_isOpenMap c.continuous_classifyQuotient c.injective_classifyQuotient
+    (h.isOpenMap_classifyQuotient c)
+
+/-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
+theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
+  (h.isOpenMap_classify c).isOpen_range
+
+end StableMap.DeligneMumfordHypothesis
+
+end Topology
 
 end SymplecticGeometry
 
