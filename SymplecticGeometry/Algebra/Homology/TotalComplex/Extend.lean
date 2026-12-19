@@ -48,7 +48,8 @@ bidegree `(i, j)` is `(-1) ^ i`, while that of `up ℤ` in bidegree `(N - i, M -
 ## Main results
 
 * `HomologicalComplex₂.hasTotal_extendFunctor_obj`: the extension of `K` has a total complex if
-  `K` has one.
+  `K` has one; `HomologicalComplex₂.hasTotal_extendFunctor_obj_embeddingUpIntLE` is the instance
+  for the embeddings `ComplexShape.embeddingUpIntLE`.
 * `HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f`,
   `HomologicalComplex₂.ιTotal_totalExtendIso_inv_f`: the isomorphism on summands.
 * `HomologicalComplex₂.totalExtendIso_hom_naturality`: its naturality in `K`.
@@ -580,4 +581,28 @@ lemma areTotalCompatible_embeddingUpIntLE_zero (N : ℤ) :
       (fun _ ↦ 1) := by
   simpa using areTotalCompatible_embeddingUpIntLE 0 N
 
+/-- The embeddings `ComplexShape.embeddingUpIntLE N`, `ComplexShape.embeddingUpIntLE 0` and
+`ComplexShape.embeddingUpIntLE N` are compatible with the total complex shapes of `down ℕ` and
+`up ℤ` with the signs `t j = (N * j).negOnePow`. -/
+lemma areTotalCompatible_embeddingUpIntLE_zero_right (N : ℤ) :
+    (embeddingUpIntLE N).AreTotalCompatible (embeddingUpIntLE 0) (embeddingUpIntLE N)
+      (fun j ↦ (N * j).negOnePow) := by
+  have h := areTotalCompatible_embeddingUpIntLE N 0
+  rwa [add_zero] at h
+
 end ComplexShape
+
+namespace HomologicalComplex₂
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C]
+
+/-- The extension along `ComplexShape.embeddingUpIntLE N` and `ComplexShape.embeddingUpIntLE M` of
+a bicomplex over `down ℕ` that has a total complex has a total complex over `up ℤ`. -/
+instance hasTotal_extendFunctor_obj_embeddingUpIntLE
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+    [K.HasTotal (ComplexShape.down ℕ)] (N M : ℤ) :
+    ((extendFunctor C (ComplexShape.embeddingUpIntLE N) (ComplexShape.embeddingUpIntLE M)).obj
+      K).HasTotal (ComplexShape.up ℤ) :=
+  hasTotal_extendFunctor_obj (ComplexShape.areTotalCompatible_embeddingUpIntLE N M) K
+
+end HomologicalComplex₂
