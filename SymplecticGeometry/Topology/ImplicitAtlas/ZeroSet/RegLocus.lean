@@ -49,6 +49,9 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.mk_zero_mem_regLocus`: if `s b = 0`, `s` is differentiable at `b`, `b`
   lies in `U_β` for every `β ∈ I` and `λ_α(b)` is onto `V b` for some `α ∈ I`, then `(b, 0)` is a
   regular point of `X_I`, also over the boundary of `B`.
+* `SectionThickeningIndex.exists_mk_zero_mem_regLocus_singleton`, the covering lemma: if `F` is
+  finite-dimensional, `s b = 0` and `s` is differentiable at `b`, then `(b, 0)` is a regular point
+  of `X_{α}` for some index `α` with `b ∈ U_α`, also over the boundary of `B`.
 * `SectionThickeningIndex.sectionLinearization_thickenedSection_restrict₂_apply`: for `I ⊆ J`,
   the linearization of `s_I` at `(b, v|_I)` is that of `s_J` at `(b, v)` along the extension by
   zero, when `v` vanishes off `I`; by Tau Ceti's chain rule `TauCeti.sectionLinearization_comp`.
@@ -340,6 +343,23 @@ theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1
   refine ⟨fun w ↦ let ⟨v, hv⟩ := key w; ⟨(0, v), hv⟩, fun h w ↦ ?_⟩
   obtain ⟨v, hv⟩ := key w
   exact ⟨⟨(0, v), Submodule.zero_mem _, Submodule.mem_top⟩, hv⟩
+
+/-- **The covering lemma.** If the model fibre `F` is finite-dimensional, `s b = 0` and `s` is
+differentiable at `b`, there is an index `α` with `b ∈ U_α` such that `(b, 0)` is a regular point
+of the thickening `X_{α}`, also when `b` lies in the boundary of `B`. The index can be taken to be
+`ofTrivialization` of the trivialization of `V` at `b`, whose bundle map at `b` is onto `V b`. -/
+theorem exists_mk_zero_mem_regLocus_singleton [FiniteDimensional ℝ F]
+    [ContMDiffVectorBundle ∞ F V (𝓡∂ (d + 1))] {b : B} (hs0 : s b = 0)
+    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+      (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
+    ∃ α : SectionThickeningIndex (𝓡∂ (d + 1)) F V, b ∈ α.domain ∧
+      ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
+        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ regLocus s {α} := by
+  obtain ⟨α, hb, hα⟩ := exists_mem_domain_surjective_map (IB := 𝓡∂ (d + 1)) (F := F) (V := V) b
+  have hb' : ∀ β : ({α} : Finset _), b ∈ β.val.domain := fun β ↦ by
+    rwa [Finset.mem_singleton.1 β.property]
+  exact ⟨α, hb, mk_zero_mem_thickening hb' hs0,
+    mk_zero_mem_regLocus hb' hs0 hs ⟨α, Finset.mem_singleton_self α⟩ hα⟩
 
 /-! ### Compatibility with the footprint maps -/
 
