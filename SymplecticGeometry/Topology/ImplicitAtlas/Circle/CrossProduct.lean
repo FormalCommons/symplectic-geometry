@@ -729,7 +729,8 @@ lemma totalCross_assoc :
   rw [whiskerRight_eq_mapBifunctorMap, whiskerLeft_eq_mapBifunctorMap] at hS
   rw [extendMap_id] at hn₁ hn₂
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def,
-    totalCross_def, totalCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
+    totalCross_def, totalCross_def, ChainComplex.extendCross_def, ChainComplex.extendCross_def,
+    ChainComplex.extendCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
   dsimp only [HomologicalComplex.tensorHom] at hn₁ hn₂ hA ⊢
   simp only [Category.assoc]
   rw [← tensorHom_id, ← tensorHom_id, ← id_tensorHom, ← id_tensorHom]
@@ -773,7 +774,8 @@ lemma baseCross_assoc :
   rw [whiskerRight_eq_mapBifunctorMap, whiskerLeft_eq_mapBifunctorMap] at hS
   rw [extendMap_id] at hn₁ hn₂
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def,
-    baseCross_def, baseCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
+    baseCross_def, baseCross_def, ChainComplex.extendCross_def, ChainComplex.extendCross_def,
+    ChainComplex.extendCross_def, chainsZeroCross_def, comp_whiskerRight, whiskerLeft_comp]
   dsimp only [HomologicalComplex.tensorHom] at hn₁ hn₂ hA ⊢
   simp only [Category.assoc]
   rw [← tensorHom_id, ← tensorHom_id, ← id_tensorHom, ← id_tensorHom]
