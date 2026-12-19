@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
@@ -42,6 +43,10 @@ permute them are further automorphisms, and the trivial group could not act as t
 * `SymplecticGeometry.isStableDomainCurve_threePointedSphere`: the Riemann sphere with the marks
   `0`, `1`, `∞` is a stable curve of genus `0`; an instance gives that its automorphism group is
   trivial.
+* `SymplecticGeometry.threePointedSphere_marking_point_inl`: the marks of `threePointedSphere`
+  are `0`, `1`, `∞`.
+* Instances give that the base of `threePointedSphereChart` is nonempty and has at most one
+  point.
 * `SymplecticGeometry.classify_threePointedSphereChart`,
   `SymplecticGeometry.card_stabilizer_threePointedSphereChart`: the classifying map of
   `threePointedSphereChart` sends its point to the class of `threePointedSphere`, and its
@@ -72,6 +77,13 @@ abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3)
   let C := StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
     (Equiv.subtypeInjectiveEquivEmbedding _ _ (OnePoint.zeroOneInftyTriple ℂ)))
   ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
+
+/-- The marks of `threePointedSphere` are `0`, `1` and `∞`, in this order, on its only
+component. -/
+theorem threePointedSphere_marking_point_inl (k : Fin 3) :
+    threePointedSphere.marking.point (.inl k) =
+      ⟨default, ![((0 : ℂ) : OnePoint ℂ), ((1 : ℂ) : OnePoint ℂ), OnePoint.infty] k⟩ := by
+  simp
 
 /-- The only component of `threePointedSphere` carries more than two special points: the curve
 of a configuration of three points is stable. -/
@@ -210,6 +222,14 @@ def threePointedSphereChart : CurveChart 0 3 0 where
   bijective_fibreIso b := ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦
     ⟨⟨(), rfl⟩, Subsingleton.elim (α := AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) _ _⟩⟩
 
+/-- The base of `threePointedSphereChart` is nonempty. -/
+instance : Nonempty threePointedSphereChart.B :=
+  ⟨(0 : CurveChartModel 0 3 0)⟩
+
+/-- The base of `threePointedSphereChart` has at most one point. -/
+instance : Subsingleton threePointedSphereChart.B :=
+  inferInstanceAs (Subsingleton (EuclideanSpace ℝ (Fin 0)))
+
 /-- The curve over every point of `threePointedSphereChart` is `threePointedSphere`. -/
 @[simp]
 theorem threePointedSphereChart_fibre (b : threePointedSphereChart.B) :
@@ -218,6 +238,7 @@ theorem threePointedSphereChart_fibre (b : threePointedSphereChart.B) :
 
 /-- **The classifying map of `threePointedSphereChart`** sends its point to the class of the
 thrice-marked Riemann sphere. -/
+@[simp]
 theorem classify_threePointedSphereChart (b : threePointedSphereChart.B) :
     threePointedSphereChart.classify b =
       curveModuli.mk threePointedSphere isStableDomainCurve_threePointedSphere := by
