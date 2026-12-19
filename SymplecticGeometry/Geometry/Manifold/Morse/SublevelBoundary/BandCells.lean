@@ -94,9 +94,8 @@ theorem isIso_singularHomologyMap_sublevelPairInclusion_lower_of_mfderiv_ne_zero
   -- The inclusion is the map `(X, B) ⟶ (X, A)` of the triple `({f ≤ b}, {f ≤ s}, {f ≤ a})`.
   have e : sublevelPairInclusion f (has.trans hsb) hsb has le_rfl = TopTriple.totalToOuter.app T :=
     TopPair.hom_ext_of_fst _ (by
-      rw [sublevelPairInclusion_fst, TopTriple.totalToOuter_app_fst, ← TopCat.ofHom_id]
-      -- The inclusion of `{f ≤ b}` into itself is its identity map; Mathlib states this for no
-      -- `ContinuousMap.inclusion`, so it is checked by unfolding.
+      rw [sublevelPairInclusion_fst, TopTriple.totalToOuter_app_fst]
+      ext x
       rfl)
   have h := isZero_singularHomology_sublevelPair_of_mfderiv_ne_zero hf has hcompact hreg R
   rw [e]
@@ -126,13 +125,15 @@ theorem isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue
 `0 < ε ≤ min (c - a) (b - c)`. Then the inclusion `({f ≤ b}, {f ≤ a}) ⟶ ({f ≤ b}, {f ≤ c - ε})`
 induces isomorphisms on relative singular homology. -/
 theorem isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue
-    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hac : a < c) (hcb : c < b) (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hcompact : IsCompact (f ⁻¹' Icc a b))
     (hcrit : ∀ x ∈ criticalPoints I f, f x ∈ Icc a b → f x = c) (hε : 0 < ε)
     (hεδ : ε ≤ min (c - a) (b - c)) (R : A) (n : ℕ) :
     IsIso (TopPair.singularHomologyMap (sublevelPairInclusion f (a := a) (b := b) (a' := c - ε)
-      (b' := b) (hac.trans hcb).le (by linarith) (by linarith [min_le_left (c - a) (b - c)])
-      le_rfl) R n) := by
+      (b' := b) (by linarith [min_le_left (c - a) (b - c), min_le_right (c - a) (b - c)])
+      (by linarith [min_le_left (c - a) (b - c), min_le_right (c - a) (b - c)])
+      (by linarith [min_le_left (c - a) (b - c)]) le_rfl) R n) := by
   have has : a ≤ c - ε := by linarith [min_le_left (c - a) (b - c)]
+  have hcb : c - ε ≤ b := by linarith [min_le_right (c - a) (b - c)]
   exact isIso_singularHomologyMap_sublevelPairInclusion_lower_of_mfderiv_ne_zero hf has
     (by linarith) (isCompact_preimage_Icc_of_subset hf.continuous hcompact le_rfl (by linarith))
     (mfderiv_ne_zero_of_notMem_Icc hcrit le_rfl (by linarith) fun h ↦ by linarith [h.2]) R n
