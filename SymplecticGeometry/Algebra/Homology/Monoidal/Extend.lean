@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import SymplecticGeometry.Algebra.Homology.Embedding.MapBifunctor
 import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
+import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
@@ -35,11 +36,14 @@ summands (`HomologicalComplex.ιTensorObj`) and their naturality are those of
 
 `ChainComplex.extendCross N s` reads a map `s : A ⊗ B ⟶ K` of chain complexes over `ℕ` in cochain
 degrees: it is `ChainComplex.extendTensorObjExtendZeroIso` followed by the extension of `s`.
+`ChainComplex.extendZeroCross N s` does the same with `ChainComplex.extendZeroTensorObjExtendIso`,
+with no sign.
 
 ## Main definitions
 
 * `ChainComplex.extendTensorObjExtendZeroIso`, `ChainComplex.extendZeroTensorObjExtendIso`.
-* `ChainComplex.extendCross`: a map out of `A ⊗ B` read in cochain degrees.
+* `ChainComplex.extendCross`, `ChainComplex.extendZeroCross`: a map out of `A ⊗ B` read in
+  cochain degrees.
 
 ## Main results
 
@@ -50,13 +54,16 @@ degrees: it is `ChainComplex.extendTensorObjExtendZeroIso` followed by the exten
   on summands.
 * `ChainComplex.extendTensorObjExtendZeroIso_hom_naturality`,
   `ChainComplex.extendZeroTensorObjExtendIso_hom_naturality`: their naturality.
-* `ChainComplex.extendCross_naturality`: a square of maps out of tensor products gives the square
-  of their extensions.
+* `ChainComplex.extendCross_naturality`, `ChainComplex.extendZeroCross_naturality`: a square of
+  maps out of tensor products gives the square of their extensions.
 * `ChainComplex.extendTensorObjExtendZeroIso_associativity`: their compatibility with the
   associators, from `(ext N K₁ ⊗ ext 0 K₂) ⊗ ext 0 K₃` to `ext N (K₁ ⊗ (K₂ ⊗ K₃))`. It is checked
   on each summand `K₁_p ⊗ K₂_q ⊗ K₃_r`, where both sides are the associator times
   `(N * (q + r)).negOnePow`; the associator of complexes on a summand is
   `HomologicalComplex.ιTensorObj_ιTensorObj_associator_hom_f`.
+* `ChainComplex.extendCross_assoc`: an associativity of maps out of tensor products gives the
+  same associativity of their extensions by `ChainComplex.extendCross`, with
+  `ChainComplex.extendZeroCross 0` for the product of the last two factors.
 -/
 
 public section
@@ -250,6 +257,62 @@ lemma extendZeroTensorObjExtendIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') 
         extendMap (tensorHom f g) (ComplexShape.embeddingUpIntLE N) :=
   mapBifunctorExtendIso_hom_naturality _ _ f g
 
+variable {K K' : ChainComplex C ℕ}
+
+/-- A map `s : A ⊗ B ⟶ K` of chain complexes over `ℕ`, read in cochain degrees with the shift on
+the second factor: the map from the tensor product of the extensions of `A` along
+`ComplexShape.embeddingUpIntLE 0` and of `B` along `ComplexShape.embeddingUpIntLE N` to the
+extension of `K` along `ComplexShape.embeddingUpIntLE N`, that is
+`ChainComplex.extendZeroTensorObjExtendIso` followed by the extension of `s`. On the summand
+`A_p ⊗ B_q` it is `s`, with no sign, up to the identifications of the terms
+(`ChainComplex.ιTensorObj_extendZeroCross_f`). -/
+def extendZeroCross (s : tensorObj A B ⟶ K) :
+    tensorObj (A.extend (ComplexShape.embeddingUpIntLE 0))
+        (B.extend (ComplexShape.embeddingUpIntLE N)) ⟶
+      K.extend (ComplexShape.embeddingUpIntLE N) :=
+  (extendZeroTensorObjExtendIso N A B).hom ≫ extendMap s (ComplexShape.embeddingUpIntLE N)
+
+lemma extendZeroCross_def (s : tensorObj A B ⟶ K) :
+    extendZeroCross N s =
+      (extendZeroTensorObjExtendIso N A B).hom ≫ extendMap s (ComplexShape.embeddingUpIntLE N) :=
+  (rfl)
+
+/-- On the summand `A_p ⊗ B_q`, `ChainComplex.extendZeroCross N s` is `s` restricted to the
+summand `A_p ⊗ B_q` of `A ⊗ B`, with no sign, up to the identifications of the terms. -/
+@[reassoc]
+lemma ιTensorObj_extendZeroCross_f (s : tensorObj A B ⟶ K) {n : ℕ} {n' : ℤ}
+    (hn : (ComplexShape.embeddingUpIntLE N).f n = n') (p q : ℕ)
+    (h : (ComplexShape.embeddingUpIntLE 0).f p + (ComplexShape.embeddingUpIntLE N).f q = n') :
+    ιTensorObj (A.extend (ComplexShape.embeddingUpIntLE 0))
+        (B.extend (ComplexShape.embeddingUpIntLE N)) _ _ n' h ≫ (extendZeroCross N s).f n' =
+      ((A.extendXIso _ rfl).hom ⊗ₘ (B.extendXIso _ rfl).hom) ≫
+        ιTensorObj A B p q n (by
+          have := (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N).π_eq hn h
+          simpa using this) ≫
+          s.f n ≫ (K.extendXIso _ hn).inv := by
+  rw [extendZeroCross_def, comp_f,
+    ιTensorObj_extendZeroTensorObjExtendIso_hom_f_assoc N A B hn p q h, extendMap_f s _ hn]
+  simp
+
+/-- `ChainComplex.extendZeroCross` of a composite `s ≫ h` is `ChainComplex.extendZeroCross N s`
+followed by the extension of `h`. -/
+@[reassoc]
+lemma extendZeroCross_comp (s : tensorObj A B ⟶ K) (h : K ⟶ K') :
+    extendZeroCross N (s ≫ h) =
+      extendZeroCross N s ≫ extendMap h (ComplexShape.embeddingUpIntLE N) := by
+  rw [extendZeroCross_def, extendZeroCross_def, extendMap_comp, Category.assoc]
+
+/-- `ChainComplex.extendZeroCross` is natural: a square `(f ⊗ g) ≫ s' = s ≫ h` of chain complexes
+over `ℕ` gives the square of their extensions. -/
+@[reassoc]
+lemma extendZeroCross_naturality {f : A ⟶ A'} {g : B ⟶ B'} {h : K ⟶ K'}
+    {s : tensorObj A B ⟶ K} {s' : tensorObj A' B' ⟶ K'} (w : tensorHom f g ≫ s' = s ≫ h) :
+    tensorHom (extendMap f (ComplexShape.embeddingUpIntLE 0))
+        (extendMap g (ComplexShape.embeddingUpIntLE N)) ≫ extendZeroCross N s' =
+      extendZeroCross N s ≫ extendMap h (ComplexShape.embeddingUpIntLE N) := by
+  rw [← extendZeroCross_comp, ← w, extendZeroCross_def, extendZeroCross_def,
+    extendZeroTensorObjExtendIso_hom_naturality_assoc, extendMap_comp]
+
 end ExtendZeroTensorObjExtend
 
 section Associator
@@ -327,6 +390,37 @@ theorem extendTensorObjExtendZeroIso_associativity :
     Iso.inv_hom_id, Category.comp_id]
   rw [← tensorHom_comp_whiskerRight_assoc, ← tensorHom_comp_whiskerLeft_assoc,
     ← associator_naturality_assoc, ιTensorObj_ιTensorObj_associator_hom_f_assoc]
+
+variable {N K₁ K₂ K₃} {K K' K'' L : ChainComplex C ℕ} [HasTensor K K₃] [HasTensor K₁ L]
+
+/-- `ChainComplex.extendCross` is associative: if two products `s : K₁ ⊗ K₂ ⟶ K` and
+`s' : K ⊗ K₃ ⟶ K'`, followed by `h : K' ⟶ K''`, agree with the associator followed by
+`t : K₂ ⊗ K₃ ⟶ L` and `u : K₁ ⊗ L ⟶ K''`, then the same holds for their extensions, with `t` read
+in cochain degrees by `ChainComplex.extendZeroCross 0`. It is
+`ChainComplex.extendTensorObjExtendZeroIso_associativity` together with the naturality of
+`ChainComplex.extendTensorObjExtendZeroIso`. On the summand `K₁_p ⊗ K₂_q ⊗ K₃_r` the left side has
+the sign `(N * q).negOnePow * (N * r).negOnePow` and the right side `(N * (q + r)).negOnePow`,
+which agree. -/
+theorem extendCross_assoc (s : tensorObj K₁ K₂ ⟶ K) (s' : tensorObj K K₃ ⟶ K') (h : K' ⟶ K'')
+    (t : tensorObj K₂ K₃ ⟶ L) (u : tensorObj K₁ L ⟶ K'')
+    (w : tensorHom s (𝟙 K₃) ≫ s' ≫ h = (associator K₁ K₂ K₃).hom ≫ tensorHom (𝟙 K₁) t ≫ u) :
+    tensorHom (extendCross N s) (𝟙 (K₃.extend (ComplexShape.embeddingUpIntLE 0))) ≫
+        extendCross N s' ≫ extendMap h (ComplexShape.embeddingUpIntLE N) =
+      (associator (K₁.extend (ComplexShape.embeddingUpIntLE N))
+          (K₂.extend (ComplexShape.embeddingUpIntLE 0))
+          (K₃.extend (ComplexShape.embeddingUpIntLE 0))).hom ≫
+        tensorHom (𝟙 (K₁.extend (ComplexShape.embeddingUpIntLE N))) (extendZeroCross 0 t) ≫
+          extendCross N u := by
+  have hn₁ := extendTensorObjExtendZeroIso_hom_naturality N s (𝟙 K₃)
+  have hn₂ := extendTensorObjExtendZeroIso_hom_naturality N (𝟙 K₁) t
+  have hA := extendTensorObjExtendZeroIso_associativity N K₁ K₂ K₃
+  rw [extendMap_id] at hn₁ hn₂
+  dsimp only [HomologicalComplex.tensorHom] at hn₁ hn₂ hA w ⊢
+  rw [extendCross_def, extendCross_def, extendCross_def, extendZeroCross_def,
+    ← Category.id_comp (𝟙 (K₃.extend _)), ← Category.id_comp (𝟙 (K₁.extend _))]
+  simp only [mapBifunctorMap_comp, Category.assoc]
+  rw [reassoc_of% hn₁, ← extendMap_comp, ← extendMap_comp, w, extendMap_comp, extendMap_comp,
+    reassoc_of% hA, reassoc_of% hn₂]
 
 end Associator
 

@@ -19,6 +19,12 @@ that subgroup.
 
 * `SymplecticGeometry.hurewiczSphericalHom x n`: the Hurewicz homomorphism
   `πₙ₊₁(X, x) → TauCeti.sphericalClasses X n`.
+
+## Main results
+
+* `SymplecticGeometry.hurewiczSphericalHom_homotopyGroupTransport`: the spherical class of a
+  sphere does not change when its base point moves along a path, by Tau Ceti's
+  `HomotopyGroup.hurewiczIntHom_homotopyGroupTransport`.
 -/
 
 public section
@@ -42,6 +48,16 @@ theorem coe_hurewiczSphericalHom (x : X) (n : ℕ)
     (a : Additive (HomotopyGroup (Fin (n + 1)) X x)) :
     (hurewiczSphericalHom x n a : _) = hurewiczIntHom X x n a :=
   (rfl)
+
+/-- **The Hurewicz class does not depend on the base point**: moving the base point of a sphere
+along a path `γ` does not change its spherical class. -/
+@[simp]
+theorem hurewiczSphericalHom_homotopyGroupTransport {x y : X} (γ : Path x y) {n : ℕ}
+    (a : HomotopyGroup (Fin (n + 1)) X x) :
+    hurewiczSphericalHom y n (Additive.ofMul (homotopyGroupTransport γ a)) =
+      hurewiczSphericalHom x n (Additive.ofMul a) :=
+  Subtype.ext (by rw [coe_hurewiczSphericalHom, coe_hurewiczSphericalHom,
+    hurewiczIntHom_homotopyGroupTransport])
 
 end SymplecticGeometry
 
