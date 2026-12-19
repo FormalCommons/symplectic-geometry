@@ -825,19 +825,15 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   -- `-H` is a Lyapunov form of `A`, so `H` is positive definite on its stable subspace.
   set V := LinearMap.range (P : E →ₗ[ℝ] E)
-  have hpos (v : V) (hv : v ≠ 0) : 0 < H v v := by
-    have hvs : (v : E) ∈ A.stableSubspace := by
-      rw [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu]
-      exact v.property
+  have hpos (v : E) (hvV : v ∈ V) (hv : v ≠ 0) : 0 < H v v := by
+    have hvs : v ∈ A.stableSubspace := by
+      rwa [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu]
     have h := ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace
-      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs (by simpa using hv)
+      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs hv
     rw [Pi.neg_comp, fderiv_fderiv_neg] at h
     simpa [H, e] using h
-  obtain ⟨c', hc', hc'H⟩ := (isCompact_singleton (x := ())).exists_pos_forall_mul_norm_sq_le
-    (b := fun _ ↦ H.bilinearComp V.subtypeL V.subtypeL) continuousOn_const
-    fun _ _ v hv ↦ by simpa using hpos v hv
-  refine ⟨c', hc', fun v ↦ ?_⟩
-  simpa using hc'H () rfl ⟨P v, LinearMap.mem_range_self _ v⟩
+  obtain ⟨c', hc', hc'H⟩ := H.exists_pos_forall_mem_mul_norm_sq_le hpos
+  exact ⟨c', hc', fun v ↦ by simpa using hc'H _ (LinearMap.mem_range_self _ v)⟩
 
 /-- **The flow of the negative gradient contracts its stable subspace for the metric at the
 critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of
