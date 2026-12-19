@@ -111,7 +111,9 @@ by Tau Ceti's `IsLocalDiffeomorphAt.manifoldMorseIndex_comp` applied to `Φ.symm
 Adding a constant to `f`, or subtracting one, keeps its nondegenerate critical points
 (`TauCeti.isManifoldNondegenerateCriticalPoint_add_const_iff`,
 `TauCeti.isManifoldNondegenerateCriticalPoint_sub_const_iff`): read in the chart at the point, this
-is Tau Ceti's `TauCeti.isNondegenerateCriticalPoint_add_const_iff`.
+is Tau Ceti's `TauCeti.isNondegenerateCriticalPoint_add_const_iff`. Nor does it change the Morse
+index at any point (`TauCeti.manifoldMorseIndex_add_const`,
+`TauCeti.manifoldMorseIndex_sub_const`), by Tau Ceti's `TauCeti.morseIndex_const_add`.
 
 ## References
 
@@ -590,6 +592,22 @@ theorem isManifoldNondegenerateCriticalPoint_sub_const_iff (c : ℝ) {x : M} :
     IsManifoldNondegenerateCriticalPoint I (fun y ↦ f y - c) x ↔
       IsManifoldNondegenerateCriticalPoint I f x := by
   simp only [sub_eq_add_neg, isManifoldNondegenerateCriticalPoint_add_const_iff]
+
+omit [I.Boundaryless] in
+/-- Adding a constant to a function does not change its Morse index at any point. -/
+@[simp]
+theorem manifoldMorseIndex_add_const (c : ℝ) (x : M) :
+    manifoldMorseIndex I (fun y ↦ f y + c) x = manifoldMorseIndex I f x := by
+  rw [manifoldMorseIndex_def, manifoldMorseIndex_def,
+    ← morseIndex_const_add c (f ∘ (extChartAt I x).symm)]
+  simp only [Function.comp_def, add_comm]
+
+omit [I.Boundaryless] in
+/-- Subtracting a constant from a function does not change its Morse index at any point. -/
+@[simp]
+theorem manifoldMorseIndex_sub_const (c : ℝ) (x : M) :
+    manifoldMorseIndex I (fun y ↦ f y - c) x = manifoldMorseIndex I f x := by
+  simp only [sub_eq_add_neg, manifoldMorseIndex_add_const]
 
 end TauCeti
 
