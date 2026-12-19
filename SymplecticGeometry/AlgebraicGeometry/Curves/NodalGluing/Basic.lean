@@ -20,6 +20,10 @@ relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoi
 A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
 `TauCeti.NodalGluing.Marking.reindex_reindex`).
+A point of a component that is neither a flag point nor a mark carries a new mark labelled `none`
+(`TauCeti.NodalGluing.Marking.optionElim`), which adds it to the special points of its component
+(`TauCeti.NodalGluing.Marking.specialPoints_optionElim`) and which relabelling along
+`Function.Embedding.some` forgets.
 It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
 to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), that two points form a flag pair
@@ -149,6 +153,67 @@ theorem specialPoints_reindex {L' : Type*} (m : Marking d L) (e : L' ≃ L) (i :
   ext x
   simp only [mem_specialPoints_iff, point_reindex, Equiv.coe_toEmbedding]
   exact or_congr_right (e.surjective.exists (p := fun l ↦ m.point l = ⟨i, x⟩)).symm
+
+/-! ### A new mark at a point that is not special -/
+
+section OptionElim
+
+/-- **A new mark at a point that is not special.** The marks of `m`, labelled by `some l`,
+together with the new mark `none` at the point `x` of the component `i`, which is neither a flag
+point nor a mark of `m`. -/
+def optionElim (m : Marking d L) (i : ι) (x : X i) (hx : x ∉ m.specialPoints i) :
+    Marking d (Option L) where
+  point o := o.elim ⟨i, x⟩ m.point
+  point_injective := by
+    rintro (_ | a) (_ | b) h
+    · rfl
+    · exact (hx (mem_specialPoints_iff.2 (.inr ⟨b, h.symm⟩))).elim
+    · exact (hx (mem_specialPoints_iff.2 (.inr ⟨a, h⟩))).elim
+    · exact congrArg some (m.point_injective h)
+  point_notMem_flagPointSet
+    | none => fun h ↦ hx (mem_specialPoints_iff.2 (.inl h))
+    | some l => m.point_notMem_flagPointSet l
+
+variable (m : Marking d L) (i : ι) (x : X i) (hx : x ∉ m.specialPoints i)
+
+/-- The new mark `none` is at the point `x` of the component `i`. -/
+@[simp]
+theorem point_optionElim_none : (m.optionElim i x hx).point none = ⟨i, x⟩ :=
+  (rfl)
+
+/-- The mark `some l` is the mark `l` of `m`. -/
+@[simp]
+theorem point_optionElim_some (l : L) : (m.optionElim i x hx).point (some l) = m.point l :=
+  (rfl)
+
+/-- Forgetting the new mark gives back the marks of `m`. -/
+@[simp]
+theorem reindex_some_optionElim : (m.optionElim i x hx).reindex Function.Embedding.some = m :=
+  ext fun l ↦ by rw [point_reindex, Function.Embedding.some_apply, point_optionElim_some]
+
+/-- The special points of a component, after the new mark is added, are those before, with the
+point `x` added when the component is `i`. -/
+theorem specialPoints_optionElim (j : ι) :
+    (m.optionElim i x hx).specialPoints j = m.specialPoints j ∪ Sigma.mk j ⁻¹' {⟨i, x⟩} := by
+  ext y
+  simp only [mem_specialPoints_iff, Option.exists, point_optionElim_none, point_optionElim_some,
+    mem_union, mem_preimage, mem_singleton_iff]
+  tauto
+
+/-- On the component `i`, the new mark adds the point `x` to the special points. -/
+@[simp]
+theorem specialPoints_optionElim_self :
+    (m.optionElim i x hx).specialPoints i = insert x (m.specialPoints i) := by
+  ext y
+  simp [specialPoints_optionElim, or_comm]
+
+/-- On a component other than `i`, the new mark does not change the special points. -/
+theorem specialPoints_optionElim_of_ne {j : ι} (hj : j ≠ i) :
+    (m.optionElim i x hx).specialPoints j = m.specialPoints j := by
+  ext y
+  simp [specialPoints_optionElim, hj]
+
+end OptionElim
 
 /-! ### Tails and bridges to contract -/
 
