@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Index
+public import TauCeti.Geometry.Manifold.Morse.Lemma
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Analysis.Calculus.Morse.QuadraticModel
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
@@ -52,6 +53,8 @@ Morse index `sigNeg Q`
   quadratic form near each point of a finite set of its critical points.
 * `TauCeti.IsMorse.exists_isMorse_forall_eventuallyEq_quadraticForm`: on a compact manifold, near
   every critical point.
+* `TauCeti.exists_morseChart_of_eventuallyEq_sum_weight_mul_sq`: a function that is a diagonal
+  quadratic form with weights `±1` in a chart near a point has a Morse chart there.
 
 ## Implementation notes
 
@@ -84,6 +87,23 @@ open TauCeti SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+namespace QuadraticForm
+
+omit [FiniteDimensional ℝ E] in
+/-- The negative index of the quadratic form `z ↦ Σᵢ (wᵢ / 2) (L z)ᵢ²`, for linear coordinates
+`L : E ≃ (ι → ℝ)`, is the number of negative weights `wᵢ`. -/
+theorem sigNeg_weightedSumSquares_inv_two_mul_comp {ι : Type*} [Fintype ι] (w : ι → ℝ)
+    (L : E ≃ₗ[ℝ] (ι → ℝ)) :
+    sigNeg ((QuadraticMap.weightedSumSquares ℝ fun i ↦ (2 : ℝ)⁻¹ * w i).comp L.toLinearMap) =
+      {i | w i < 0}.ncard := by
+  rw [sigNeg_of_equiv_weightedSumSquares
+    ⟨(QuadraticMap.isometryEquivOfCompLinearEquiv _ L).symm⟩]
+  congr 1
+  ext i
+  simp [mul_neg_iff, show ¬(2 : ℝ) < 0 by norm_num]
+
+end QuadraticForm
 
 namespace TauCeti
 
@@ -145,6 +165,38 @@ theorem manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
     morseIndex_congr_of_eventuallyEq
       (e.comp_symm_eventuallyEq_of_eventuallyEq_comp (h := fun z ↦ a + Q (z - e p)) hpe hg),
     Q.morseIndex_const_add_comp_sub]
+
+/-- **A Morse chart from a diagonal quadratic model.** Let `e` be a chart of the maximal atlas with
+`e p = 0`, `L : E ≃ (Fin n → ℝ)` linear coordinates and `w` weights in `{-1, 1}`. A function equal
+near `p` to `y ↦ g p + (1/2) Σᵢ wᵢ (L (e y))ᵢ²` has a Morse chart at `p` with the coordinates `L`
+and the weights `w`, whose chart agrees with `e` on a source contained in that of `e`. -/
+theorem exists_morseChart_of_eventuallyEq_sum_weight_mul_sq [IsManifold 𝓘(ℝ, E) ∞ M]
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) (hep : e p = 0)
+    (L : E ≃ₗ[ℝ] (Fin (Module.finrank ℝ E) → ℝ)) {w : Fin (Module.finrank ℝ E) → ℝ}
+    (hw : ∀ i, w i = -1 ∨ w i = 1)
+    (hg : g =ᶠ[𝓝 p] fun y ↦ g p + (2 : ℝ)⁻¹ * ∑ i, w i * L (e y) i ^ 2) :
+    ∃ φ : MorseChart E g p, φ.toChart.source ⊆ e.source ∧ ⇑φ.toChart = e ∧ φ.coord = L ∧
+      φ.weight = w := by
+  -- The model as the quadratic form `z ↦ Σᵢ (wᵢ / 2) (L z)ᵢ²`, to read off the Morse index.
+  set P := (QuadraticMap.weightedSumSquares ℝ fun i ↦ (2 : ℝ)⁻¹ * w i).comp L.toLinearMap
+  have hgP : g =ᶠ[𝓝 p] fun y ↦ g p + P (e y - e p) := by
+    filter_upwards [hg] with y hy
+    simp [hy, hep, P, QuadraticMap.weightedSumSquares_apply, Finset.mul_sum, mul_assoc, sq]
+  obtain ⟨s, hgs, hs, hps⟩ := eventually_nhds_iff.1 hg
+  have hsrc : (e.restr s).source = e.source ∩ s := e.restr_source' s hs
+  refine ⟨{ toChart := e.restr s
+            mem_maximalAtlas := restr_mem_maximalAtlas _ he hs
+            mem_source := hsrc ▸ ⟨hpe, hps⟩
+            apply_self := hep
+            coord := L
+            weight := w
+            eq_quadratic := fun y hy ↦ hgs y (hsrc ▸ hy).2
+            weight_eq_neg_one_or_eq_one := hw
+            ncard_weight_neg := by
+              rw [← QuadraticForm.sigNeg_weightedSumSquares_inv_two_mul_comp w L,
+                manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
+                (IsManifold.maximalAtlas_subset_of_le (by simp) he) hpe hgP] },
+    hsrc ▸ inter_subset_left, e.restr_coe s, rfl, rfl⟩
 
 end Model
 
