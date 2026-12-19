@@ -24,6 +24,14 @@ and on records with a common point, in terms of critical points, as Tau Ceti's
 (`TauCeti/Geometry/Manifold/Morse/Stable/LevelPath.lean`) do for the flow of an adapted
 pseudo-gradient. No Morse charts, adaptedness or transversality are assumed.
 
+When the critical points of `f` are isolated, as those of a Morse function are
+(`TauCeti.IsMorse.eventually_eq_of_mem_criticalPoints`), the point on a level depends continuously
+on the broken trajectory and the level together, as Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.continuousOn_morseLevelPoint` states for an adapted
+pseudo-gradient. This is the case of the negative gradient flow of
+`Flow.continuousOn_brokenTrajectoryLevelPoint`; in particular the point on a fixed level is a
+continuous function on the space of broken trajectories from `x` to `y`.
+
 ## Main results
 
 * `SymplecticGeometry.apply_brokenTrajectoryLevelPoint_negGradientFlow`: the point on the level
@@ -36,6 +44,12 @@ pseudo-gradient. No Morse charts, adaptedness or transversality are assumed.
   for an unbroken record, it lies on a trajectory from `x` to `y`.
 * `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq`: two records with the
   same point on a trajectory from `q₁` to `q₂` agree on the levels between `f q₂` and `f q₁`.
+* `SymplecticGeometry.continuousOn_brokenTrajectoryLevelPoint_negGradientFlow`: for isolated
+  critical points, it is continuous in the broken trajectory and the level together.
+* `SymplecticGeometry.continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level`: on a fixed
+  level, it is continuous on the space of broken trajectories.
+* `SymplecticGeometry.continuous_brokenTrajectoryLevelPoint_negGradientFlow`: for a fixed broken
+  trajectory, it is continuous in the level.
 
 ## References
 
@@ -46,7 +60,7 @@ pseudo-gradient. No Morse charts, adaptedness or transversality are assumed.
 
 public section
 
-open Set TauCeti
+open Set TauCeti Topology
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -158,6 +172,51 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq {w' : c ⁻¹' Ioo (
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
     (Flow.mem_brokenTrajectorySpace.1 hw).2 (Flow.mem_brokenTrajectorySpace.1 hw').2 heq hq hm hb
+
+/-- **The points on the levels of broken trajectories of the negative gradient flow depend
+continuously on the broken trajectory and the level together.** Let the critical points of `f` be
+isolated, as those of a Morse function are. On the space of broken trajectories of the negative
+gradient flow from `x` to `y`, on levels `c` dense between `f y` and `f x`, the point on a level
+is a continuous function of the record and the level. No condition on the metric near the critical
+points and no transversality is assumed. -/
+theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) :
+    ContinuousOn (fun q : (c ⁻¹' Ioo (f y) (f x) → M) × ℝ ↦
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) q.1 q.2)
+      ((negGradientFlow g hf).brokenTrajectorySpace f c x y ×ˢ univ) :=
+  (Flow.continuousOn_brokenTrajectoryLevelPoint (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (fun q hq ↦ (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)).mono fun _ h h' ↦
+      h ((forall_negGradientFlow_eq_self_iff g hf).1 h'))
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)).mono
+    (prod_mono (Flow.brokenTrajectorySpace_subset x y) subset_rfl)
+
+/-- **The point on a fixed level of a broken trajectory of the negative gradient flow depends
+continuously on the broken trajectory**, on the space of broken trajectories from `x` to `y` on
+levels `c` dense between `f y` and `f x`, when the critical points of `f` are isolated. -/
+theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (b : ℝ) :
+    ContinuousOn (fun w : c ⁻¹' Ioo (f y) (f x) → M ↦
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b)
+      ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
+  (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hisol hdense).comp
+    (continuous_id.prodMk continuous_const).continuousOn fun _ hw ↦ ⟨hw, mem_univ b⟩
+
+/-- **The point on a level of a broken trajectory of the negative gradient flow depends
+continuously on the level**, for a point of the space of broken trajectories from `x` to `y` on
+levels `c` dense between `f y` and `f x`, when the critical points of `f` are isolated. -/
+theorem continuous_brokenTrajectoryLevelPoint_negGradientFlow
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) :
+    Continuous ((negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w) :=
+  (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hisol hdense).comp_continuous
+    (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
 
 end SymplecticGeometry
 

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import TauCeti.Dynamics.Flow.Lyapunov
+import TauCeti.Dynamics.Flow.OrbitType
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Order.OrderClosed
 
@@ -29,6 +30,21 @@ the point `Flow.brokenTrajectoryLevelPoint φ f p r c w b` on the level `b` of a
 recorded by `w`, set to `p` above `f p` and to `r` below `f r`, and proves the facts about it that
 need no continuity.
 
+On a compact Hausdorff space whose rest points are isolated, this point **depends continuously on
+the record and the level together** (`Flow.continuousOn_brokenTrajectoryLevelPoint`). Let records
+`w n` converge to `w`, and levels `a n` to `a`.
+
+* If the point of `w` on the level `a` is a point `m` that `φ` moves, take a recorded level
+  `c i` slightly above `a` at which `w` is close to `m`. For large `n` the point of `w n` on
+  `c i` is close to `m`, and the point of `w n` on `a n` is reached from it by losing little
+  height, so it stays close to `m` (`Flow.exists_mem_nhds_forall_apply_mem_of_sub_le`); in
+  particular `w n` does not break between the two levels, since there is no rest point near `m`.
+* If it is a rest point `q`, the same comparison from a level slightly above `a` handles the
+  points of `w n` at or above the level of `q`, by the trapping of orbits near an isolated rest
+  point (`Flow.exists_mem_nhds_forall_apply_mem_of_le`); a break of `w n` between the two levels
+  near `q` is at `q` itself. The points below the level of `q` are handled backwards in time from
+  a level slightly below `a` (`Flow.exists_mem_nhds_forall_apply_neg_mem_of_le`).
+
 This adapts the definitions `IsLevelPoint` and
 `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint` of Tau Ceti's
 `TauCeti/Geometry/Manifold/Morse/Stable/LevelPath.lean`, and the lemmas
@@ -48,6 +64,17 @@ the level points; here it follows from the density of the levels alone, by the a
 Unlike Tau Ceti's `exists_morseLevelPoint_eq`, `morseLevelPoint_apply_flow` and
 `morseLevelPoint_eq_of_morseLevelPoint_eq`, the corresponding lemmas here do not assume that the
 level lies between the levels of the ends: outside them the point is an end, a rest point.
+
+The continuity adapts the proofs of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.continuousOn_morseLevelPoint` and
+`TauCeti.IsAdaptedPseudoGradient.continuous_morseLevelPoint`, with the private steps of that file
+(the two ways along a chain, the records near a point of a broken trajectory, and the limits at a
+point of an orbit and at a critical point), from the flow of an adapted pseudo-gradient of a Morse
+function to any flow with a continuous strict Lyapunov function on a compact Hausdorff space with
+isolated rest points. Where Tau Ceti uses a neighbourhood of a regular point free of critical
+points, and Morse charts near a critical point, here the set of rest points is closed and the
+estimates of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Trapping.lean` hold for any such
+flow.
 
 ## Main declarations
 
@@ -70,6 +97,9 @@ In the namespace `Flow`:
   trajectory contains the orbit of each of its points that `φ` moves, so two records with the same
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
+* `continuousOn_brokenTrajectoryLevelPoint`: for isolated rest points on a compact Hausdorff
+  space, it is continuous in the record and the level together.
+* `continuous_brokenTrajectoryLevelPoint`: for a fixed record, it is continuous in the level.
 
 ## References
 
@@ -440,9 +470,12 @@ variable {p r : M} {c : ι → ℝ} {w : ι → M} {k : ℕ} {x : Fin (k + 1) �
   (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i)
 include hf hstrict hxne hz hw
 
-/-- If the orbit of `z j` stays in `V` for times in `[t₁, t₂]`, then so do the recorded points on
-the levels it crosses during that time. -/
-private theorem apply_mem_of_mem_Icc {j : Fin k} {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) {V : Set M}
+/-- **The recorded points on the levels that an orbit crosses during a time interval lie on that
+piece of the orbit.** Let `w` record the broken trajectory through the chain `x` of rest points,
+`x j ≠ x (j + 1)`, made of the orbits of the points `z j`, for `f` continuous and strictly
+decreasing along the orbit of each point that `φ` moves. If the orbit of `z j` stays in `V` for
+times in `[t₁, t₂]`, then so do the recorded points on the levels it crosses during that time. -/
+theorem mem_of_forall_apply_flow_mem_of_chain {j : Fin k} {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) {V : Set M}
     (hV : ∀ s ∈ Icc t₁ t₂, φ s (z j) ∈ V) {i : ι}
     (hi : c i ∈ Icc (f (φ t₂ (z j))) (f (φ t₁ (z j)))) : w i ∈ V := by
   have hg : Continuous fun t ↦ f (φ t (z j)) :=
@@ -454,7 +487,11 @@ private theorem apply_mem_of_mem_Icc {j : Fin k} {t₁ t₂ : ℝ} (ht : t₁ �
   exact hV s hs
 
 omit hw in
-private theorem value_apply_flow_mem_Ioo_ends (hx0 : x 0 = p) (hxk : x (Fin.last k) = r)
+/-- **The orbits of a broken trajectory lie strictly between the levels of its ends.** For `f`
+continuous and strictly decreasing along the orbit of each point that `φ` moves, if consecutive
+points `x j ≠ x (j + 1)` of a chain from `p` to `r` are joined by the orbits of the points `z j`,
+then `f` takes values in `Ioo (f r) (f p)` along these orbits. -/
+theorem value_apply_flow_mem_Ioo_ends_of_chain (hx0 : x 0 = p) (hxk : x (Fin.last k) = r)
     (j : Fin k) (t : ℝ) : f (φ t (z j)) ∈ Ioo (f r) (f p) := by
   have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
   have h := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
@@ -474,11 +511,11 @@ private theorem exists_lt_apply_mem_of_flow (hdense : Ioo (f r) (f p) ⊆ closur
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (lt_min hlt (lt_add_of_pos_right _ hδ))
     fun b hb ↦ hdense
-      ⟨(value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j t₀).1.trans hb.1,
+      ⟨(value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j t₀).1.trans hb.1,
         hb.2.trans_le ((min_le_left _ _).trans
-          (value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).2.le)⟩
+          (value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j _).2.le)⟩
   refine ⟨i, ⟨hi.1, hi.2.trans_le (min_le_right _ _)⟩,
-    apply_mem_of_mem_Icc hf hstrict hxne hz hw (by linarith : t₀ - η / 2 ≤ t₀)
+    mem_of_forall_apply_flow_mem_of_chain hf hstrict hxne hz hw (by linarith : t₀ - η / 2 ≤ t₀)
       (fun s hs ↦ hηV ?_) ⟨hi.1.le, (hi.2.trans_le (min_le_left _ _)).le⟩⟩
   rw [Metric.mem_ball, Real.dist_eq, abs_lt]
   constructor <;> linarith [hs.1, hs.2]
@@ -496,12 +533,12 @@ private theorem exists_lt_apply_mem_of_succ (hdense : Ioo (f r) (f p) ⊆ closur
     (lt_min hT₀l.1 (lt_add_of_pos_right _ hδ))
     fun b hb ↦ hdense ⟨by rw [← hxk]; exact (hanti (Fin.le_last _)).trans_lt hb.1,
       hb.2.trans_le ((min_le_left _ _).trans
-        (value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).2.le)⟩
+        (value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j _).2.le)⟩
   have hglim : Tendsto g atTop (𝓝 (f (x j.succ))) := (hf.tendsto _).comp hlim
   obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (gt_mem_nhds hi.1)).and
     (eventually_ge_atTop T₀)).exists
   exact ⟨i, ⟨hi.1, hi.2.trans_le (min_le_right _ _)⟩,
-    apply_mem_of_mem_Icc hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.1)
+    mem_of_forall_apply_flow_mem_of_chain hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.1)
       ⟨hT₁.le, (hi.2.trans_le (min_le_left _ _)).le⟩⟩
 
 /-- **Records just below a rest point of the chain are close to it.** -/
@@ -516,13 +553,15 @@ private theorem exists_apply_lt_mem_of_castSucc (hdense : Ioo (f r) (f p) ⊆ cl
   have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (max_lt hT₀l.2 (sub_lt_self _ hδ))
-    fun b hb ↦ hdense ⟨((value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).1.trans_le
-      (le_max_left _ _)).trans hb.1, by rw [← hx0]; exact hb.2.trans_le (hanti (Fin.zero_le _))⟩
+    fun b hb ↦ hdense
+      ⟨((value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j _).1.trans_le
+        (le_max_left _ _)).trans hb.1,
+        by rw [← hx0]; exact hb.2.trans_le (hanti (Fin.zero_le _))⟩
   have hglim : Tendsto g atBot (𝓝 (f (x j.castSucc))) := (hf.tendsto _).comp hlim
   obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (lt_mem_nhds hi.2)).and
     (eventually_le_atBot T₀)).exists
   exact ⟨i, ⟨(le_max_right _ _).trans_lt hi.1, hi.2⟩,
-    apply_mem_of_mem_Icc hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.2)
+    mem_of_forall_apply_flow_mem_of_chain hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.2)
       ⟨((le_max_left _ _).trans_lt hi.1).le, hT₁.le⟩⟩
 
 end Records
@@ -621,12 +660,9 @@ private theorem tendsto_of_isLevelPoint_of_flow (hdense : Ioo (f r) (f p) ⊆ cl
     by_contra! hfix
     exact hxne j ((eq_of_mem_unstableSet hfix hmz.1).symm.trans (eq_of_mem_stableSet hfix hmz.2))
   -- Shrink `U` to a closed neighbourhood containing no rest point.
-  have hrestc : IsClosed {y | ∀ t, φ t y = y} := by
-    simp only [ofPred_forall]
-    exact isClosed_iInter fun t ↦ isClosed_eq (φ.continuous continuous_const continuous_id)
-      continuous_id
   obtain ⟨U₁, ⟨hU₁, hU₁c⟩, hU₁U⟩ := (closed_nhds_basis _).mem_iff.1
-    (inter_mem hU (hrestc.compl_mem_nhds fun h ↦ hmove.elim fun s hs ↦ hs (h s)))
+    (inter_mem hU ((isClosed_setOf_forall_apply_eq φ).compl_mem_nhds
+      fun h ↦ hmove.elim fun s hs ↦ hs (h s)))
   obtain ⟨V, hV, ε, hε, hVU⟩ := exists_mem_nhds_forall_apply_mem_of_sub_le hf
     (antitone_apply_of_strictAnti hstrict) (hstrict _ hmove) hU₁
   obtain ⟨i, hi, hwi⟩ := exists_lt_apply_mem_of_flow hf hstrict hxne hz hw₀ hdense hx0 hxk
