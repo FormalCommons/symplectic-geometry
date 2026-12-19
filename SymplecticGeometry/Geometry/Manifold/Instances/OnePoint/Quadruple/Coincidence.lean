@@ -57,6 +57,7 @@ transformation (`OnePoint.crossRatioExtend_smul`).
 
 * `OnePoint.continuousOn_crossRatio_of_pairwise_ne`: continuity of the cross ratio where its first
   three points are pairwise distinct.
+* `OnePoint.continuousAt_crossRatio_of_pairwise_ne`: the same at one such quadruple.
 * `OnePoint.tendsto_crossRatio_crossRatioOfPair`: the cross ratio of distinct points tends to
   `crossRatioOfPair i j` at a quadruple whose only coincidence is `p i = p j`.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
@@ -290,6 +291,16 @@ theorem continuousOn_crossRatio_of_pairwise_ne :
   exact ((pslHomeomorphDistinctTriples _).symm.continuous.comp hT).inv.smul
     ((continuous_apply 3).comp continuous_subtypeVal)
 
+/-- The cross ratio is continuous at a quadruple whose first three points are pairwise distinct,
+over a proper algebraically closed normed field such as `ℂ`. -/
+theorem continuousAt_crossRatio_of_pairwise_ne {p : Fin 4 → OnePoint 𝕜} (h01 : p 0 ≠ p 1)
+    (h02 : p 0 ≠ p 2) (h12 : p 1 ≠ p 2) :
+    ContinuousAt (fun p : Fin 4 → OnePoint 𝕜 ↦ crossRatio (p 0) (p 1) (p 2) (p 3)) p :=
+  continuousOn_crossRatio_of_pairwise_ne.continuousAt
+    (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
+      ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
+        (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds ⟨h01, h02, h12⟩)
+
 /-- The cross ratio of distinct points converges, at a quadruple `p` whose first three points are
 pairwise distinct, to the cross ratio of `p` taken after a reordering `σ` of the positions that
 leaves the cross ratio of distinct points unchanged. -/
@@ -302,10 +313,7 @@ private theorem tendsto_crossRatio_of_perm {p : Fin 4 → OnePoint 𝕜} (σ : F
       (𝓝 (crossRatio (p (σ 0)) (p (σ 1)) (p (σ 2)) (p (σ 3)))) := by
   have hc : ContinuousAt (fun x : Fin 4 → OnePoint 𝕜 ↦ x ∘ σ) p :=
     (continuous_pi fun k ↦ continuous_apply (σ k)).continuousAt
-  have h := ((continuousOn_crossRatio_of_pairwise_ne (𝕜 := 𝕜)).continuousAt
-    (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
-      ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
-        (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds hp)).comp hc
+  have h := (continuousAt_crossRatio_of_pairwise_ne (𝕜 := 𝕜) hp.1 hp.2.1 hp.2.2).comp hc
   exact (h.tendsto.mono_left nhdsWithin_le_nhds).congr'
     (eventually_nhdsWithin_of_forall fun x hx ↦ hσ x hx)
 

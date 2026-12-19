@@ -20,6 +20,14 @@ This applies to the perturbations `X₀ + ∑ i, s i • Y i` of
 `SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Basic`, whose fields
 `Y i` vanish outside a closed set `K`: if `K` lies below the level of `b`, the stable set of `b`
 does not change, and if `K` lies above the level of `a`, the unstable set of `a` does not change.
+
+Likewise, two adapted pseudo-gradients that agree on `{x | f x < c}` give every point stable sets
+that meet that set in the same set, and two that agree on `{x | c < f x}` give it unstable sets
+that meet that set in the same set. So if `K` lies above a level `c`, the stable sets do not
+change below `c`, and if `K` lies below `c`, the unstable sets do not change above `c`. This is
+the case of a perturbation supported in a slab `f ⁻¹' Ioo c₁ c₂`, with `c := c₁` for stable sets
+and `c := c₂` for unstable sets.
+
 On a vector space, Tau Ceti proves the analogues for perturbations of the function instead of
 the field, `TauCeti.unstableSet_perturb_eq` and `TauCeti.stableSet_perturb_eq`.
 
@@ -29,13 +37,23 @@ the field, `TauCeti.unstableSet_perturb_eq` and `TauCeti.stableSet_perturb_eq`.
   `TauCeti.IsAdaptedPseudoGradient.unstableSet_add_sum_smul_eq`: the case of the perturbation
   `X₀ + ∑ i, s i • Y i` supported in a closed set `K ⊆ {x | f x < f b}`, respectively
   `K ⊆ {x | f a < f x}`.
+* `TauCeti.IsAdaptedPseudoGradient.stableSet_add_sum_smul_inter_eq` and
+  `TauCeti.IsAdaptedPseudoGradient.unstableSet_add_sum_smul_inter_eq`: for a perturbation
+  supported in a set `K ⊆ {x | c ≤ f x}`, the stable sets agree on `{x | f x < c}`; for one
+  supported in `K ⊆ {x | f x ≤ c}`, the unstable sets agree on `{x | c < f x}`.
 
 ## Implementation notes
 
 The perturbed field agrees with `X₀` off `K` (`Pi.eqOn_add_sum_smul_compl`), and the level
-condition on `K` keeps the superlevel set of `b`, or the sublevel set of `a`, off `K`, so both
-results are `TauCeti.IsAdaptedPseudoGradient.stableSet_eq_of_eqOn` and
+condition on `K` keeps the superlevel set of `b`, or the sublevel set of `a`, off `K`, so the first
+two results are `TauCeti.IsAdaptedPseudoGradient.stableSet_eq_of_eqOn` and
 `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_of_eqOn`.
+
+The last two results are `TauCeti.IsAdaptedPseudoGradient.stableSet_inter_eq_of_eqOn` and
+`TauCeti.IsAdaptedPseudoGradient.unstableSet_inter_eq_of_eqOn`, since the side of `c` that they
+compare lies off `K`. Their flat-space counterparts, for perturbations of the function on a vector
+space, are Tau Ceti's `TauCeti.stableSet_perturb_inter_preimage_Iic` and
+`TauCeti.unstableSet_perturb_inter_preimage_Ici`, whose proofs the general statements adapt.
 
 ## References
 
@@ -83,6 +101,30 @@ theorem unstableSet_add_sum_smul_eq (hX₀ : IsAdaptedPseudoGradient f X₀)
   refine hX₀.unstableSet_eq_of_eqOn hX (fun x (hx : f x ≤ f a) ↦ hXK fun hxK ↦ ?_)
     (hXK.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds fun haK ↦ lt_irrefl (f a) (hKa haK)))
   exact hx.not_gt (hKa hxK)
+
+/-- **Perturbations above a level keep the stable sets below it.** Let `X₀` be adapted to `f`,
+and let the fields `Y i` vanish outside a set `K ⊆ {x | c ≤ f x}`. If `X₀ + ∑ i, s i • Y i` is
+again an adapted pseudo-gradient (for some function), then for every point `b`, its stable sets
+for the perturbed flow and for the flow of `X₀` meet `{x | f x < c}` in the same set. -/
+theorem stableSet_add_sum_smul_inter_eq (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hX : IsAdaptedPseudoGradient g (X₀ + ∑ i, s i • Y i)) (hYK : ∀ i, ∀ x ∉ K, Y i x = 0)
+    {c : ℝ} (hKc : K ⊆ {x | c ≤ f x}) (b : M) :
+    hX.flow.stableSet b ∩ {x | f x < c} = hX₀.flow.stableSet b ∩ {x | f x < c} :=
+  hX₀.stableSet_inter_eq_of_eqOn hX (fun _ (hx : f _ < c) ↦
+    Pi.eqOn_add_sum_smul_compl (t := Finset.univ) (fun i _ ↦ hYK i) s fun hK ↦
+      hx.not_ge (hKc hK)) b
+
+/-- **Perturbations below a level keep the unstable sets above it.** Let `X₀` be adapted to `f`,
+and let the fields `Y i` vanish outside a set `K ⊆ {x | f x ≤ c}`. If `X₀ + ∑ i, s i • Y i` is
+again an adapted pseudo-gradient (for some function), then for every point `a`, its unstable
+sets for the perturbed flow and for the flow of `X₀` meet `{x | c < f x}` in the same set. -/
+theorem unstableSet_add_sum_smul_inter_eq (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hX : IsAdaptedPseudoGradient g (X₀ + ∑ i, s i • Y i)) (hYK : ∀ i, ∀ x ∉ K, Y i x = 0)
+    {c : ℝ} (hKc : K ⊆ {x | f x ≤ c}) (a : M) :
+    hX.flow.unstableSet a ∩ {x | c < f x} = hX₀.flow.unstableSet a ∩ {x | c < f x} :=
+  hX₀.unstableSet_inter_eq_of_eqOn hX (fun _ (hx : c < f _) ↦
+    Pi.eqOn_add_sum_smul_compl (t := Finset.univ) (fun i _ ↦ hYK i) s fun hK ↦
+      hx.not_ge (hKc hK)) a
 
 end IsAdaptedPseudoGradient
 
