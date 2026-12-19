@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBo
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TrajectoryPoints
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 public import TauCeti.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DomRestrict
 
 /-!
 # The normal degree of the pushed-down attaching sphere
@@ -25,29 +26,35 @@ The *normal degree* of the pushed-down sphere at `q`, on an open set `W ⊆ S`, 
 at `0` of `ν_q ∘ σ_d : W → ℝᵐ`, for the orientation of `S` from the disc pair
 (`TauCeti.diskBoundarySphereOrientation`) restricted to `W`, and for a homological orientation
 `o'` of `ℝᵐ` which is a parameter: the pinned Tau Ceti builds none from the standard orientation
-of `ℝᵐ`. When the index of `p` is `m + 1` and the index of `q` is `m`, it counts with signs the
-trajectories from `p` to `q` that pass through `W`, as in Milnor's computation of the boundary
-of the cellular chain complex of a Morse function.
+of `ℝᵐ`.
+
+The intended use is Milnor's computation of the boundary of the cellular chain complex of a
+Morse function: when `p` has index `m + 1` and `q` has index `m`, the normal degree should count
+with signs the trajectories from `p` to `q` through `W`. The definition does not ensure this, and
+nothing here proves it. Off the source of the chart at `q`, `ν_q` takes junk values, which may
+vanish at points on no trajectory to `q`; inside it, a zero of `ν_q` on the level `d` lies on the
+stable manifold of `q` only when `X` is linear in that chart, `d` lies just below `f q`, and
+`σ_d` sends `W` into the chart source. The sign also depends on the choice of `o'`.
 
 ## Main declarations
 
 * `TauCeti.IsAdaptedPseudoGradient.normalMap`: the map `ν_q ∘ σ_d` on the sphere.
 * `TauCeti.IsAdaptedPseudoGradient.normalDegree`: its local degree at `0` on `W`, set to `0` where
   the map is not continuous on `W`, with `TauCeti.IsAdaptedPseudoGradient.normalDegree_def`.
-* `TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`: the map is continuous on `W` when the
-  push-down sends `W` into the chart source at `q`.
+* `TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`: the map is continuous on a set that
+  the push-down sends into the chart source at `q`.
 * `TauCeti.IsAdaptedPseudoGradient.normalDegree_eq_of_le`: the normal degree does not change when
   `W` is shrunk to an open set that keeps the zeros of the map.
 * `TauCeti.IsAdaptedPseudoGradient.normalDegree_eq_sum_localIndex`: when the map has finitely
   many zeros in `W`, the normal degree is the sum of its local indices at them.
 
-The shrinking lemma follows the proof of Tau Ceti's
-`TauCeti.HomologicalOrientation.localDegree_restrict_eq_of_le`, for a map that is only defined on
-`W` rather than on the whole sphere.
+The shrinking lemma is an instance of
+`TauCeti.HomologicalOrientation.localDegree_domRestrict_eq_of_le`, the form of excision for a map
+that is continuous only on an open set.
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], §7.
 -/
 
 public section
@@ -119,9 +126,9 @@ theorem normalDegree_of_not_continuousOn (h : ¬ContinuousOn (hX.normalMap φ φ
 
 /-- **The normal map is continuous where the pushed-down sphere stays in the chart at `q`.** Under
 the hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`,
-if the push-down `σ_d` sends every point of `W` into the source of the chart `φ_q`, the normal map
-is continuous on `W`. -/
-theorem continuousOn_normalMap
+if the push-down `σ_d` sends every point of a set `s` of the sphere into the source of the chart
+`φ_q`, the normal map is continuous on `s`. -/
+theorem continuousOn_normalMap {s : Set (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)}
     (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
       fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
     (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) (hε : 0 < ε)
@@ -129,9 +136,9 @@ theorem continuousOn_normalMap
       φ.normalizedChart.toOpenPartialHomeomorph.target)
     (hd : d ≤ f p - ε)
     (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε))
-    (hW : ∀ w ∈ W, hX.levelPoint d
+    (hs : ∀ w ∈ s, hX.levelPoint d
       (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈ φq.toChart.source) :
-    ContinuousOn (hX.normalMap φ φq hk ε d) W := by
+    ContinuousOn (hX.normalMap φ φq hk ε d) s := by
   rw [show hX.normalMap φ φq hk ε d = _ from funext (hX.normalMap_def φ φq hk ε d)]
   have hσ : Continuous fun w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦
       hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
@@ -140,7 +147,7 @@ theorem continuousOn_normalMap
   have hψ : ContinuousOn φq.normalizedChart φq.toChart.source := by
     rw [← φq.normalizedChart_source]
     exact φq.normalizedChart.toOpenPartialHomeomorph.continuousOn
-  exact (EuclideanSpace.continuous_take _).comp_continuousOn (hψ.comp hσ.continuousOn hW)
+  exact (EuclideanSpace.continuous_take _).comp_continuousOn (hψ.comp hσ.continuousOn hs)
 
 /-- **Shrinking the domain of the normal degree.** If the normal map is continuous on `W`, and
 `V ≤ W` is an open set which contains every zero of the normal map in `W`, then the normal
@@ -150,18 +157,8 @@ theorem normalDegree_eq_of_le {V : Opens (sphere (0 : EuclideanSpace ℝ (Fin (m
     (hzero : ∀ w ∈ W, hX.normalMap φ φq hk ε d w = 0 → w ∈ V) :
     hX.normalDegree φ φq hk ε d o' V = hX.normalDegree φ φq hk ε d o' W := by
   rw [normalDegree_def _ _ _ _ _ _ _ (h.mono hVW), normalDegree_def _ _ _ _ _ _ _ h]
-  -- Read `V` inside `W` through the inclusion, an open embedding whose image contains the zeros
-  -- of the normal map on `W`.
-  let ι : C(V, W) := ContinuousMap.inclusion hVW
-  have hι : IsOpenEmbedding ι := Opens.isOpenEmbedding_of_le hVW
-  have hy : (⟨(W : Set _).domRestrict (hX.normalMap φ φq hk ε d), h.domRestrict⟩ :
-      C(W, EuclideanSpace ℝ (Fin m))) ⁻¹' {0} ⊆ range ι := fun w hw ↦
-    ⟨⟨w, hzero w w.property hw⟩, rfl⟩
-  have key := ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree_comap_comp
-    o' finrank_euclideanSpace_fin finrank_euclideanSpace_fin hι _ hy
-  -- The restriction to `W` read through `ι` is the restriction to `V` by definition of
-  -- `Set.domRestrict` and `ContinuousMap.comp`, which `rwa` checks by unfolding.
-  rwa [HomologicalOrientation.comap_comap_of_comp_eq _ _ hι V.isOpenEmbedding' rfl] at key
+  exact HomologicalOrientation.localDegree_domRestrict_eq_of_le _ o' _ finrank_euclideanSpace_fin
+    hVW h fun w hw ↦ hzero w hw.2 hw.1
 
 /-- **The normal degree as a sum of local indices.** If the normal map is continuous on `W` and
 has finitely many zeros there, the normal degree on `W` is the total, over these zeros, of the
