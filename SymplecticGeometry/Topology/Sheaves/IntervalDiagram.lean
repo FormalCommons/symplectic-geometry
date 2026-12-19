@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
+public import SymplecticGeometry.Order.Interval.Basic
 
 /-!
 # The interval diagram of extensions by zero of a sheaf
@@ -40,14 +41,6 @@ open CategoryTheory Limits TopologicalSpace Opposite
 
 universe u
 
-/-- For a family `U` in a meet-semilattice with `U s ⊓ U u ≤ U t` whenever `s ≤ t ≤ u`, an
-inclusion of intervals `I ≤ J` gives `U J.fst ⊓ U J.snd ≤ U I.fst ⊓ U I.snd`. -/
-theorem NonemptyInterval.inf_le_inf_of_le {S α : Type*} [PartialOrder S] [SemilatticeInf α]
-    {U : S → α} (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t)
-    {I J : NonemptyInterval S} (h : I ≤ J) : U J.fst ⊓ U J.snd ≤ U I.fst ⊓ U I.snd := by
-  obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 h
-  exact le_inf (hU h₁ (I.fst_le_snd.trans h₂)) (hU (h₁.trans I.fst_le_snd) h₂)
-
 namespace TopCat.Sheaf
 
 open TopologicalSpace.Opens
@@ -61,13 +54,14 @@ variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D]
 the extension by zero along `U s ⊓ U t` of the restriction of `G` to `U s ⊓ U t`, and its map for an
 inclusion `[s', t'] ⊆ [s, t]` is `TopologicalSpace.Opens.extendByZeroRestrictMap` for
 `U s ⊓ U t ≤ U s' ⊓ U t'`. The hypothesis on `U` makes these inclusions hold. -/
-@[expose]
-noncomputable def extendByZeroIntervalDiagram (G : X.Sheaf D)
+noncomputable abbrev extendByZeroIntervalDiagram (G : X.Sheaf D)
     (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) :
-    TauCeti.IntervalDiagram S (X.Sheaf D) :=
-  { obj I := U I.unop.fst ⊓ U I.unop.snd
-    map f := homOfLE (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) } ⋙
-    extendByZeroRestrictFunctor G
+    TauCeti.IntervalDiagram S (X.Sheaf D) where
+  obj I := ((U I.unop.fst ⊓ U I.unop.snd).extendByZero D).obj
+    ((U I.unop.fst ⊓ U I.unop.snd).sheafRestrict.obj G)
+  map f := extendByZeroRestrictMap (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) G
+  map_id _ := extendByZeroRestrictMap_refl _ G
+  map_comp _ _ := (extendByZeroRestrictMap_comp _ _ G).symm
 
 @[simp]
 theorem extendByZeroIntervalDiagram_obj (G : X.Sheaf D)
@@ -77,13 +71,33 @@ theorem extendByZeroIntervalDiagram_obj (G : X.Sheaf D)
         ((U I.unop.fst ⊓ U I.unop.snd).sheafRestrict.obj G) :=
   (rfl)
 
-@[simp]
 theorem extendByZeroIntervalDiagram_map (G : X.Sheaf D)
     (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) {I J : (NonemptyInterval S)ᵒᵖ}
     (f : I ⟶ J) :
     (extendByZeroIntervalDiagram G hU).map f =
       extendByZeroRestrictMap (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) G :=
   (rfl)
+
+/-- A map of the interval diagram of extensions by zero, followed by the counit to `G` of its
+target, is the counit of its source. -/
+@[reassoc]
+theorem extendByZeroIntervalDiagram_map_comp_counit (G : X.Sheaf D)
+    (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) {I J : (NonemptyInterval S)ᵒᵖ}
+    (f : I ⟶ J) :
+    (extendByZeroIntervalDiagram G hU).map f ≫
+        ((U J.unop.fst ⊓ U J.unop.snd).extendByZeroAdjunction D).counit.app G =
+      ((U I.unop.fst ⊓ U I.unop.snd).extendByZeroAdjunction D).counit.app G :=
+  extendByZeroRestrictMap_comp_counit (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) G
+
+/-- Two morphisms from the value of the interval diagram of extensions by zero on `I` to its value
+on `J`, where there is a map `I ⟶ J`, agree if their composites with the counit to `G` agree. -/
+theorem extendByZeroIntervalDiagram_hom_ext (G : X.Sheaf D)
+    (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) {I J : (NonemptyInterval S)ᵒᵖ}
+    (f : I ⟶ J)
+    {g g' : (extendByZeroIntervalDiagram G hU).obj I ⟶ (extendByZeroIntervalDiagram G hU).obj J}
+    (h : g ≫ ((U J.unop.fst ⊓ U J.unop.snd).extendByZeroAdjunction D).counit.app G =
+      g' ≫ ((U J.unop.fst ⊓ U J.unop.snd).extendByZeroAdjunction D).counit.app G) : g = g' :=
+  extendByZero_obj_sheafRestrict_hom_ext (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) h
 
 section Stalks
 

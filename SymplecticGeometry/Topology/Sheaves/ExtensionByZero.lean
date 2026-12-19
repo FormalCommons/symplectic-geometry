@@ -59,11 +59,7 @@ theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X
     (F : X.Sheaf D) :
     IsIso (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)) := by
   -- the unit is invertible, so the triangle identity makes the counit invertible on `W`
-  have : IsIso ((W.extendByZeroAdjunction D).unit.app (W.sheafRestrict.obj F) ≫
-      W.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)) := by
-    rw [(W.extendByZeroAdjunction D).right_triangle_components F]; exact IsIso.id _
-  have := IsIso.of_isIso_comp_left ((W.extendByZeroAdjunction D).unit.app _)
-    (W.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F))
+  have := isIso_of_hom_comp_eq_id _ ((W.extendByZeroAdjunction D).right_triangle_components F)
   exact (NatIso.isIso_map_iff (sheafRestrictionCompositionIso h) _).1
     (inferInstanceAs (IsIso ((restrictAlongInclusion h).map (W.sheafRestrict.map _))))
 
@@ -100,6 +96,21 @@ theorem extendByZeroRestrictMap_comp_counit {V W : Opens X} (h : V ≤ W) (F : X
   rw [Adjunction.homEquiv_naturality_right, extendByZeroRestrictMap, Equiv.apply_symm_apply,
     IsIso.inv_hom_id, Adjunction.homEquiv_apply, Adjunction.right_triangle_components]
 
+/-- For an open subset `V`, the morphism `j_{V!} j_V^* F → j_{V!} j_V^* F` is the identity. -/
+@[simp]
+theorem extendByZeroRestrictMap_refl (V : Opens X) (F : X.Sheaf D) :
+    extendByZeroRestrictMap le_rfl F = 𝟙 ((V.extendByZero D).obj (V.sheafRestrict.obj F)) :=
+  extendByZero_obj_sheafRestrict_hom_ext le_rfl (by simp)
+
+/-- For open subsets `V ≤ W ≤ W'`, the morphisms `j_{V!} j_V^* F → j_{W!} j_W^* F` and
+`j_{W!} j_W^* F → j_{W'!} j_{W'}^* F` compose to `j_{V!} j_V^* F → j_{W'!} j_{W'}^* F`. -/
+@[reassoc (attr := simp)]
+theorem extendByZeroRestrictMap_comp {V W W' : Opens X} (h : V ≤ W) (h' : W ≤ W')
+    (F : X.Sheaf D) :
+    extendByZeroRestrictMap h F ≫ extendByZeroRestrictMap h' F =
+      extendByZeroRestrictMap (h.trans h') F :=
+  extendByZero_obj_sheafRestrict_hom_ext (h.trans h') (by simp)
+
 end TopologicalSpace.Opens
 
 namespace TopologicalSpace.Opens
@@ -126,7 +137,7 @@ noncomputable def extendByZeroRestrictStalkIso (F : X.Sheaf C) {x : X} (hx : x �
 theorem extendByZeroRestrictStalkIso_hom (F : X.Sheaf C) {x : X} (hx : x ∈ U) :
     (U.extendByZeroRestrictStalkIso F hx).hom =
       (TopCat.Presheaf.stalkFunctor C x).map ((U.extendByZeroAdjunction C).counit.app F).hom :=
-  @asIso_hom _ _ _ _ _ (U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx)
+  (rfl)
 
 /-- For open subsets `V ≤ W` and a point `x` of `V`, the morphism
 `TopologicalSpace.Opens.extendByZeroRestrictMap` on the stalks at `x`, followed by the
@@ -181,21 +192,36 @@ variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : T
 /-- The functor `V ↦ j_{V!} j_V^* F` on the open subsets of `X`, sending `V` to the extension by
 zero of the restriction of the sheaf `F` to `V`, and an inclusion `V ≤ W` to the morphism
 `TopologicalSpace.Opens.extendByZeroRestrictMap`. -/
-@[expose]
-noncomputable def extendByZeroRestrictFunctor (F : X.Sheaf D) : Opens X ⥤ X.Sheaf D where
+noncomputable abbrev extendByZeroRestrictFunctor (F : X.Sheaf D) : Opens X ⥤ X.Sheaf D where
   obj V := (V.extendByZero D).obj (V.sheafRestrict.obj F)
   map f := extendByZeroRestrictMap (leOfHom f) F
-  map_id V := extendByZero_obj_sheafRestrict_hom_ext le_rfl (by simp)
-  map_comp f g := extendByZero_obj_sheafRestrict_hom_ext (leOfHom (f ≫ g)) (by simp)
+  map_id V := extendByZeroRestrictMap_refl V F
+  map_comp _ _ := (extendByZeroRestrictMap_comp _ _ F).symm
 
 @[simp]
 theorem extendByZeroRestrictFunctor_obj (F : X.Sheaf D) (V : Opens X) :
     (extendByZeroRestrictFunctor F).obj V = (V.extendByZero D).obj (V.sheafRestrict.obj F) :=
   (rfl)
 
-@[simp]
 theorem extendByZeroRestrictFunctor_map (F : X.Sheaf D) {V W : Opens X} (f : V ⟶ W) :
     (extendByZeroRestrictFunctor F).map f = extendByZeroRestrictMap (leOfHom f) F :=
   (rfl)
+
+/-- The map of `TopCat.Sheaf.extendByZeroRestrictFunctor` for `V ≤ W`, followed by the counit of
+`W`, is the counit of `V`. -/
+@[reassoc]
+theorem extendByZeroRestrictFunctor_map_comp_counit (F : X.Sheaf D) {V W : Opens X}
+    (f : V ⟶ W) :
+    (extendByZeroRestrictFunctor F).map f ≫ (W.extendByZeroAdjunction D).counit.app F =
+      (V.extendByZeroAdjunction D).counit.app F :=
+  extendByZeroRestrictMap_comp_counit (leOfHom f) F
+
+/-- Two morphisms between values of `TopCat.Sheaf.extendByZeroRestrictFunctor`, at `V ≤ W`, agree
+if their composites with the counit of `W` agree. -/
+theorem extendByZeroRestrictFunctor_hom_ext (F : X.Sheaf D) {V W : Opens X} (h : V ≤ W)
+    {f g : (extendByZeroRestrictFunctor F).obj V ⟶ (extendByZeroRestrictFunctor F).obj W}
+    (hfg : f ≫ (W.extendByZeroAdjunction D).counit.app F =
+      g ≫ (W.extendByZeroAdjunction D).counit.app F) : f = g :=
+  extendByZero_obj_sheafRestrict_hom_ext h hfg
 
 end TopCat.Sheaf
