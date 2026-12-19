@@ -108,6 +108,8 @@ structure CircleEquivariantAtlas (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act
   circleAct_mem_boundary : ∀ (I : Finset A) (z : Circle) (x : T I),
     x ∈ 𝒜.boundary I → circleAct I z x ∈ 𝒜.boundary I
 
+attribute [simp] CircleEquivariantAtlas.kuranishi_circleAct
+
 namespace CircleEquivariantAtlas
 
 variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
@@ -118,7 +120,7 @@ circle. -/
 theorem circleAct_mem_kuranishiZeroSet_iff {I J : Finset A} (z : Circle) {x : T J} :
     𝒮.circleAct J z x ∈ kuranishiZeroSet 𝒜.kuranishi I J ↔
       x ∈ kuranishiZeroSet 𝒜.kuranishi I J := by
-  simp only [mem_kuranishiZeroSet, 𝒮.kuranishi_circleAct]
+  simp
 
 @[simp]
 theorem circleAct_mem_regLocus_iff (I : Finset A) (z : Circle) (x : T I) :
