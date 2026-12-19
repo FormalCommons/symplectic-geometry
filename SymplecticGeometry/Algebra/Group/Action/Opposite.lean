@@ -44,6 +44,7 @@ abbrev ofMulOpposite [CommMonoid G] [MulAction Gᵐᵒᵖ X] : MulAction G X :=
 
 variable {G X}
 
+/-- Under `MulAction.ofMulOpposite`, `g` acts as `op g` does. -/
 theorem ofMulOpposite_smul_def [CommMonoid G] [MulAction Gᵐᵒᵖ X] (g : G) (x : X) :
     letI := ofMulOpposite G X
     g • x = op g • x :=
