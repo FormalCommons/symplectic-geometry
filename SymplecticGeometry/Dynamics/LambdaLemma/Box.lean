@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 public import Mathlib.Topology.Algebra.Module.Equiv.Basic
+public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -24,7 +25,7 @@ Let `F` be a map of `Eₛ × Eᵤ`, `C¹` near the origin, with `Eᵤ` proper, w
 Ceti's `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, and of the
 library's `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` and
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, with constants chosen from the
-derivative and a slope bound.
+derivative and a slope bound. The estimates are stated as `SymplecticGeometry.SlabBoxEstimates`.
 
 ## Main results
 
@@ -73,22 +74,13 @@ proper, with derivative `S × T` there, and keep the unstable axis `x = 0` and t
 `‖x‖, ‖y‖ ≤ r` with `r < R`, `F` keeps both axes, its stable component satisfies
 `‖(F p).1 - (F q).1‖ ≤ (‖S‖₊ + ε) ‖p.1 - q.1‖ + ε ‖p.2 - q.2‖`, and also, for every `η > 0`, the
 same bound with `η` in place of the second `ε` for `p` and `q` in a thin slab `‖x‖ ≤ δ`, and its
-unstable component is `T` up to an `ε`-Lipschitz error. -/
+unstable component is `T` up to an `ε`-Lipschitz error: these are the box estimates
+`SymplecticGeometry.SlabBoxEstimates F r (‖S‖₊ + ε) ε T`. -/
 theorem exists_box_estimates_of_hasFDerivAt_prodMap (hF : ContDiffAt ℝ 1 F 0)
     (hF' : HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0)
     (hFs : ∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) (hFu : ∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0)
     {ε : ℝ≥0} (hε : 0 < ε) :
-    ∃ R > 0, ∀ r < R, (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) ∧
-      (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) ∧
-      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(F p).1 - (F q).1‖ ≤ (‖S‖₊ + ε : ℝ≥0) * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖) ∧
-      (∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
-          ‖(F p).1 - (F q).1‖ ≤ (‖S‖₊ + ε : ℝ≥0) * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖) ∧
-      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(F p).2 - (F q).2 - T (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖)) := by
+    ∃ R > 0, ∀ r < R, SymplecticGeometry.SlabBoxEstimates F r (‖S‖₊ + ε) ε T := by
   obtain ⟨s, hs, happrox⟩ :=
     (hF.hasStrictFDerivAt hF' one_ne_zero).approximates_deriv_on_nhds (Or.inr hε)
   -- One ball around the origin on which `F` approximates `S × T`, is `C¹` and keeps both axes.
@@ -104,8 +96,8 @@ theorem exists_box_estimates_of_hasFDerivAt_prodMap (hF : ContDiffAt ℝ 1 F 0)
   have hbox : closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ⊆ s := fun p hp ↦
     (hRp p (hball p.1 p.2 (mem_closedBall_zero_iff.1 hp.1) (mem_closedBall_zero_iff.1 hp.2))).1
   have happrox' := happrox.mono_set hbox
-  refine ⟨fun y hy ↦ ?_, fun x hx ↦ ?_, fun p hp q hq ↦ happrox'.norm_fst_sub_le hp hq,
-    fun η hη ↦ ?_, fun p hp q hq ↦ happrox'.norm_snd_sub_sub_le hp hq⟩
+  refine ⟨⟨fun y hy ↦ ?_, fun x hx ↦ ?_, fun p hp q hq ↦ happrox'.norm_fst_sub_le hp hq,
+    fun p hp q hq ↦ happrox'.norm_snd_sub_sub_le hp hq⟩, fun η hη ↦ ?_⟩
   · have hy' := mem_closedBall_zero_iff.1 hy
     exact (hRp _ (hball 0 y (by simpa using (norm_nonneg y).trans hy') hy')).2.2.1
   · have hx' := mem_closedBall_zero_iff.1 hx
@@ -135,26 +127,16 @@ Then for every slope bound `σ` there are constants `k < 1 < m`, `ε` and `L ≥
 `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every box
 `‖x‖, ‖y‖ ≤ r` with `0 < r ≤ r₀`, `F` keeps both axes, its stable component contracts with
 constant `k` up to an error `ε` in `y`, and up to an arbitrarily small error `η` on a thin slab
-`‖x‖ ≤ δ`, and its unstable component is `T` up to an `ε`-Lipschitz error. These are the
-hypotheses of `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope
-bound `L`. -/
+`‖x‖ ≤ δ`, and its unstable component is `T` up to an `ε`-Lipschitz error
+(`SymplecticGeometry.SlabBoxEstimates F r k ε T`). These are the hypotheses on `F` of
+`SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound `L`. -/
 theorem exists_box_estimates (hF : ContDiffAt ℝ 1 F 0)
     (hF' : HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0)
     (hFs : ∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) (hFu : ∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0)
     (hS : ‖S‖₊ < 1) (hT : 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (σ : ℝ≥0) :
     ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧
       m + ε * (1 + L) ≤ ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
-      ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) ∧
-        (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) ∧
-        (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-            ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖) ∧
-        (∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
-            ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖) ∧
-        (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-            ‖(F p).2 - (F q).2 - T (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖)) := by
+      ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SymplecticGeometry.SlabBoxEstimates F r k ε T := by
   set b := ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹
   obtain ⟨m, hm, hmb⟩ := exists_between hT
   -- Every small enough error `ε` satisfies `‖S‖₊ + 2 ε < 1` and `m + (σ + 2) ε < b`.

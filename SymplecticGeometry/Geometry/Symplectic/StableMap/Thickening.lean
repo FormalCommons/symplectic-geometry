@@ -492,14 +492,6 @@ theorem p_eq_of_hom (f : x ⟶ y) : x.p = y.p :=
 theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
   congrArg Prod.snd (Discrete.eq_of_hom (InducedCategory.Hom.hom f).1)
 
-/-- **An arrow of thickened maps intertwines the maps**: `y.u (e w) = x.u w` for the underlying
-isomorphism `e` of curves. -/
-@[simp]
-theorem u_map_hom_apply (f : x ⟶ y) (w : Σ i, x.curve.X i) :
-    y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom w) = x.u w :=
-  AuxiliaryMarkedCurve.val_hom_apply (homToElements f) w
-
 /-- **An arrow of thickened maps intertwines the isomorphisms to the charts**: a point and its
 image under the underlying isomorphism of curves have the same point in the chart of each datum. -/
 @[simp]
@@ -526,9 +518,7 @@ def homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
       AuxiliaryMarkedCurve.mapHomMk (p := x.toChartElements) (q := y.toChartElements) f.hom
         (funext fun w ↦ by
           rw [Function.comp_apply, Prod.mk.injEq]
-          exact ⟨by
-            simpa only [SmoothNodalMap.toElements_val] using AuxiliaryMarkedCurve.val_hom_apply f w,
-            funext (hf · w)⟩))
+          exact ⟨SmoothNodalMap.u_map_hom_apply f w, funext (hf · w)⟩))
 
 @[simp]
 theorem homToElements_homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
