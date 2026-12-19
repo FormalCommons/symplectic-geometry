@@ -33,6 +33,11 @@ source and a term of the target, and evaluation in a degree preserves coproducts
 (`HomologicalComplex.isColimitOfEval`). The components of `mappingCone.map` on the two
 summands are Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f` and `inr_f_map_f`.
 
+The map of mapping cones induced by a commutative square is a monomorphism in a degree when
+its two vertical maps are monomorphisms in the relevant degrees
+(`CochainComplex.mappingCone.mono_map_f`), as Tau Ceti's `CochainComplex.mappingCone.isIso_map_f`
+says for isomorphisms.
+
 The file also makes Tau Ceti's mapping cone functor `CategoryTheory.NatTrans.mappingConeFunctor τ`
 of a natural transformation `τ : F ⟶ G`, with values in cochain complexes, functorial in
 commutative squares of natural transformations:
@@ -150,6 +155,24 @@ lemma inj_coproductIso_hom_triangle_mor₃ (j : J) :
       (triangle (φ j)).mor₃ ≫ (cX.inj j)⟦(1 : ℤ)⟧' := by
   rw [inj_coproductIso_hom_assoc]
   simpa using ((triangleMap _ _ _ _ (hg j)).comm₃).symm
+
+section Mono
+
+variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂)
+  (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+
+/-- The map of mapping cones induced by a commutative square is a monomorphism in degree `p` when
+the vertical maps are monomorphisms in degrees `p + 1` (on the sources) and `p` (on the
+targets). -/
+lemma mono_map_f (p q : ℤ) (hpq : p + 1 = q) [Mono (a.f q)] [Mono (b.f p)] :
+    Mono ((map φ₁ φ₂ a b comm).f p) := by
+  refine Preadditive.mono_of_cancel_zero _ fun g hg ↦ ext_to φ₁ p q hpq ?_ ?_
+  · rw [zero_comp, ← cancel_mono (a.f q), Category.assoc, ← map_f_fst_v φ₁ φ₂ a b comm,
+      reassoc_of% hg, zero_comp, zero_comp]
+  · rw [zero_comp, ← cancel_mono (b.f p), Category.assoc, ← map_f_snd_v φ₁ φ₂ a b comm,
+      reassoc_of% hg, zero_comp, zero_comp]
+
+end Mono
 
 end CochainComplex.mappingCone
 

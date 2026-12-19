@@ -57,9 +57,10 @@ addition:
 - **Gradings.** Chain complexes of spaces are Tau Ceti's and Mathlib's
   `ChainComplex _ ℕ`. The equivariant chains of Decision 1 are a mapping
   cone, formed with Mathlib's `CochainComplex.mappingCone` after reading
-  chains in degree $n$ in cochain degree $-n$, so they are
-  `CochainComplex (ModuleCat R) ℤ`; their homology in chain degree $j$ is
-  the cohomology in degree $-j$. The equivariant virtual complexes are
+  chains in degree $n$ in cochain degree $1-n$, so they are
+  `CochainComplex (ModuleCat R) ℤ`; their cohomology in degree $-j$ is the
+  homology of the chain cone in degree $j+1$, which is $H^{S^1}_{j-1}$. The
+  equivariant virtual complexes are
   formed, like Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplex`, as
   totals of interval diagrams (`TauCeti.IntervalDiagram.total`).
 
