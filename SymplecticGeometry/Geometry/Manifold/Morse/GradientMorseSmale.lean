@@ -1,0 +1,281 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Manifold.Morse.GradientFlow
+public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Gradient
+public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
+import SymplecticGeometry.Dynamics.Flow.Stable
+
+/-!
+# Morse–Smale negative gradients
+
+Let `M` be a compact boundaryless manifold modelled on a finite-dimensional space `E`, `g` a smooth
+Riemannian metric on `M` and `f` a `C²` function. The negative gradient `-∇f` of `f` for `g` is
+a `C¹` vector field (`Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`), complete since
+`M` is compact (`TauCeti.isCompleteVectorField_of_compactSpace`), so it has a global flow
+(`TauCeti.globalFlow`). This file states the Morse–Smale condition for that flow, for any metric.
+
+Tau Ceti states the Morse–Smale condition (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale`) for an
+adapted pseudo-gradient, which near each critical point is the linear field of a Morse chart. The
+negative gradient of `f` is in general not one; it is one when the metric is Euclidean in a
+Morse chart at each critical point (`TauCeti.isAdaptedPseudoGradient_neg_mgradient`). The
+predicate here asks the same transversality of the flow of `-∇f` and assumes no such adaptedness.
+
+## Main declarations
+
+* `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
+  function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`. It fixes the
+  critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f` decreases along
+  its orbits (`SymplecticGeometry.antitone_negGradientFlow`).
+* `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
+  and `b` of `f`, at each point `y` of the unstable set of `a` and the stable set of `b` for the
+  flow of `-∇f`, the spans of the tangent cones of these two sets span the tangent space at `y`.
+* `SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale`: if `g` is Euclidean in a Morse chart
+  at each critical point of `f`, the predicate is Tau Ceti's Morse–Smale condition for the adapted
+  pseudo-gradient `-∇f`.
+* `SymplecticGeometry.IsMorseSmaleGradient.of_manifoldMorseIndex_eq_zero_or_eq_finrank`: for such a
+  metric, a Morse function whose critical points all have index `0` or `dim M` satisfies the
+  predicate, by Tau Ceti's
+  `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`.
+* `SymplecticGeometry.isMorseSmaleGradient_smul_iff`: the predicate is unchanged when `f` is
+  multiplied by a positive constant, since the flow is then the time change
+  `Flow.timeChange` by that constant (`SymplecticGeometry.negGradientFlow_smul`).
+* `SymplecticGeometry.negGradientStableSet_eq_biUnion_stableSet`: Tau Ceti's stable set
+  `TauCeti.negGradientStableSet` of a set `C` is the union of the stable sets of the points of `C`
+  for `SymplecticGeometry.negGradientFlow`.
+
+`SymplecticGeometry.negGradientFlow`, `SymplecticGeometry.negGradientFlow_apply`,
+`SymplecticGeometry.negGradientFlow_eq_self`, `SymplecticGeometry.antitone_negGradientFlow` and
+`SymplecticGeometry.negGradientStableSet_eq_biUnion_stableSet` follow Tau Ceti's private
+declarations of the same names in `TauCeti.Geometry.Manifold.Morse.Lojasiewicz.Retraction`, for a
+metric given explicitly and a compact manifold in place of a complete negative gradient.
+
+The rescaling of the flow follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.flow_mul_eq_of_isMIntegralCurve`, for the negative gradient
+instead of an adapted pseudo-gradient.
+
+## References
+
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 2 (the
+  Smale condition for pseudo-gradient fields, and gradients for metrics adapted to Morse charts).
+-/
+
+public section
+
+open Bundle Filter Set Topology TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold
+
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+  {f : M → ℝ}
+
+/-- The **negative gradient flow** of a `C²` function `f` for a smooth metric `g` on a compact
+boundaryless manifold: the global flow of the complete vector field `-∇f`. -/
+noncomputable def negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) : Flow ℝ M :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  globalFlow (-mgradient 𝓘(ℝ, E) f) (g.contMDiff_neg_mgradient hf)
+    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf))
+
+/-- The negative gradient flow at time `t` is the maximal integral curve of `-∇f` at time `t`. -/
+theorem negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : ℝ) (y : M) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    negGradientFlow g hf t y = maximalIntegralCurve (-mgradient 𝓘(ℝ, E) f) y t := by
+  rw [negGradientFlow, globalFlow_apply]
+
+/-- The orbits of the negative gradient flow are integral curves of `-∇f`. -/
+theorem isMIntegralCurve_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (y : M) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    IsMIntegralCurve (fun t ↦ negGradientFlow g hf t y) (-mgradient 𝓘(ℝ, E) f) := by
+  rw [negGradientFlow]
+  exact isMIntegralCurve_globalFlow _ _ y
+
+/-- The negative gradient flow fixes the critical points of `f`. -/
+theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p : M}
+    (hp : p ∈ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
+    negGradientFlow g hf t p = p := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
+
+/-- The value of `f` decreases along the orbits of the negative gradient flow. -/
+theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x : M) :
+    Antitone fun t ↦ f (negGradientFlow g hf t x) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  have huniv := (isCompleteVectorField_of_compactSpace
+    (g.contMDiff_neg_mgradient hf)).maximalIntegralCurveInterval_eq_univ x
+  intro s t hst
+  simp only [negGradientFlow_apply]
+  exact antitoneOn_comp_maximalIntegralCurve_neg_mgradient hf (by simp [huniv]) (by simp [huniv])
+    hst
+
+/-- **The negative gradient flow of `f` is Morse–Smale** for the metric `g`: `f` is smooth, and
+for all critical points `a` and `b` of `f` and each point `y` of the unstable set of `a` and of
+the stable set of `b` for the flow of `-∇f`, the spans of the tangent cones of these two sets at
+`y` together are the whole tangent space at `y`. This is the condition of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale` for the flow of `-∇f`, which need not be an
+adapted pseudo-gradient. -/
+def IsMorseSmaleGradient (f : M → ℝ) : Prop :=
+  ∃ hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f,
+    ∀ ⦃a b y : M⦄, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f b = 0 →
+      y ∈ (negGradientFlow g (hf.of_le (by simp))).unstableSet a ∩
+        (negGradientFlow g (hf.of_le (by simp))).stableSet b →
+      Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g (hf.of_le (by simp))).unstableSet a) y) ⊔
+        Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g (hf.of_le (by simp))).stableSet b) y) = ⊤
+
+/-- The defining property of `IsMorseSmaleGradient`. -/
+theorem isMorseSmaleGradient_def :
+    IsMorseSmaleGradient g f ↔ ∃ hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f,
+      ∀ ⦃a b y : M⦄, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f b = 0 →
+        y ∈ (negGradientFlow g (hf.of_le (by simp))).unstableSet a ∩
+          (negGradientFlow g (hf.of_le (by simp))).stableSet b →
+        Submodule.span ℝ
+            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g (hf.of_le (by simp))).unstableSet a) y) ⊔
+          Submodule.span ℝ
+            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g (hf.of_le (by simp))).stableSet b) y) = ⊤ :=
+  (Iff.rfl)
+
+variable {g}
+
+/-- A function whose negative gradient is Morse–Smale is smooth. -/
+theorem IsMorseSmaleGradient.contMDiff (h : IsMorseSmaleGradient g f) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f :=
+  ((isMorseSmaleGradient_def g).1 h).1
+
+/-- For a smooth function `f`, the Morse–Smale condition of its negative gradient is the
+transversality of the unstable and stable sets of its critical points for the flow of `-∇f`; the
+flow may be given by any proof `hf₂` that `f` is `C²`. -/
+theorem isMorseSmaleGradient_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+    (hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) :
+    IsMorseSmaleGradient g f ↔
+      ∀ ⦃a b y : M⦄, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f b = 0 →
+        y ∈ (negGradientFlow g hf₂).unstableSet a ∩ (negGradientFlow g hf₂).stableSet b →
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf₂).unstableSet a) y) ⊔
+          Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf₂).stableSet b) y) = ⊤ :=
+  by rw [isMorseSmaleGradient_def]; exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hf, h⟩⟩
+
+/-- **The pointwise elimination rule for `IsMorseSmaleGradient`.** At a point `y` of the unstable
+set of a critical point `a` and of the stable set of a critical point `b`, the tangent cones of the
+two sets span the tangent space. -/
+theorem IsMorseSmaleGradient.span_mtangentConeAt_sup_eq_top (h : IsMorseSmaleGradient g f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a b y : M} (ha : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0)
+    (hb : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f b = 0)
+    (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet a) y) ⊔
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet b) y) = ⊤ :=
+  (isMorseSmaleGradient_iff h.contMDiff hf).1 h ha hb hy
+
+/-! ### Comparison with Tau Ceti's Morse–Smale condition -/
+
+/-- If the metric is Euclidean in a Morse chart at each critical point, so that `-∇f` is an
+adapted pseudo-gradient, the flow of that pseudo-gradient is the negative gradient flow. -/
+theorem _root_.TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y),
+      hX.flow = negGradientFlow g hf := by
+  intro hX
+  ext t y
+  rw [hX.flow_apply, negGradientFlow_apply, Pi.neg_def]
+
+/-- **The Morse–Smale condition for adapted negative gradients.** If the metric `g` is Euclidean in
+a Morse chart at each critical point of the smooth function `f`, so that `-∇f` is an adapted
+pseudo-gradient (`TauCeti.isAdaptedPseudoGradient_neg_mgradient`), then the negative gradient of
+`f` is Morse–Smale exactly when it is so as an adapted pseudo-gradient. -/
+theorem isMorseSmaleGradient_iff_isMorseSmale (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+    (hφ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 → ∃ φ : MorseChart E f x, φ.IsEuclidean) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    IsMorseSmaleGradient g f ↔ (isAdaptedPseudoGradient_neg_mgradient hf hφ).IsMorseSmale := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f := hf.of_le (by simp)
+  rw [isMorseSmaleGradient_iff hf hf₂,
+    ← (isAdaptedPseudoGradient_neg_mgradient hf hφ).flow_eq_negGradientFlow hf₂]
+  exact ⟨IsAdaptedPseudoGradient.IsMorseSmale.of_forall,
+    fun h _ _ _ _ _ hy ↦ h.span_mtangentConeAt_sup_eq_top hy⟩
+
+/-- **Extremal indices give Morse–Smale negative gradients.** If the metric `g` is Euclidean in a
+Morse chart at each critical point of the Morse function `f`, and each critical point has index
+`0` or `dim M`, then the negative gradient of `f` is Morse–Smale, by Tau Ceti's sufficient
+condition for adapted pseudo-gradients
+(`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`). -/
+theorem IsMorseSmaleGradient.of_manifoldMorseIndex_eq_zero_or_eq_finrank
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hφ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 → ∃ φ : MorseChart E f x, φ.IsEuclidean)
+    (hind : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 →
+      manifoldMorseIndex 𝓘(ℝ, E) f x = 0 ∨
+        manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E) :
+    IsMorseSmaleGradient g f :=
+  (isMorseSmaleGradient_iff_isMorseSmale hf hφ).2
+    (IsAdaptedPseudoGradient.IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank hmorse hind)
+
+
+/-! ### Rescaling the function -/
+
+/-- Multiplying `f` by a constant `c` changes the negative gradient flow by the time change `c`:
+the flow of `c • f` at time `t` is the flow of `f` at time `c * t`. -/
+theorem negGradientFlow_smul (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : ℝ}
+    (hcf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 (c • f)) :
+    negGradientFlow g hcf = (negGradientFlow g hf).timeChange c := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ext t y
+  have hγ : IsMIntegralCurve (fun s ↦ (negGradientFlow g hf).timeChange c s y)
+      (-mgradient 𝓘(ℝ, E) (c • f)) := by
+    rw [mgradient_smul, ← smul_neg]
+    simpa only [Flow.timeChange_apply, Function.comp_def, mul_comm _ c] using
+      (isMIntegralCurve_negGradientFlow g hf y).comp_mul c
+  have h := globalFlow_eq_of_isMIntegralCurve (g.contMDiff_neg_mgradient hcf)
+    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hcf)) hγ t
+  rw [Flow.map_zero_apply] at h
+  rw [← h, negGradientFlow]
+
+/-- **The Morse–Smale condition is invariant under positive rescaling of the function.** For
+`c > 0`, the negative gradient of `c • f` is Morse–Smale exactly when that of `f` is. -/
+theorem isMorseSmaleGradient_smul_iff {c : ℝ} (hc : 0 < c) :
+    IsMorseSmaleGradient g (c • f) ↔ IsMorseSmaleGradient g f := by
+  have hsmul {n : WithTop ℕ∞} {f' : M → ℝ} (h : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f') (a : ℝ) :
+      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n (a • f') :=
+    by rw [Pi.smul_def]; exact (contDiff_const_smul a).contMDiff.comp h
+  have key (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) :
+      IsMorseSmaleGradient g (c • f) ↔ IsMorseSmaleGradient g f := by
+    have hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f := hf.of_le (by simp)
+    have hcrit (x : M) :
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (c • f) x = 0 ↔ mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 := by
+      rw [← mvfderiv_eq_zero_iff, ← mvfderiv_eq_zero_iff, mvfderiv_const_smul_field,
+        smul_eq_zero, or_iff_right hc.ne']
+    simp only [isMorseSmaleGradient_iff hf hf₂, isMorseSmaleGradient_iff (hsmul hf c) (hsmul hf₂ c),
+      hcrit, negGradientFlow_smul hf₂ (hsmul hf₂ c), Flow.stableSet_timeChange _ hc,
+      Flow.unstableSet_timeChange _ hc]
+  refine ⟨fun h ↦ (key ?_).1 h, fun h ↦ (key h.contMDiff).2 h⟩
+  simpa only [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] using hsmul h.contMDiff c⁻¹
+
+/-! ### Stable sets of sets -/
+
+/-- Tau Ceti's stable set `TauCeti.negGradientStableSet` of a set `C` for the negative gradient of
+`f` is the union of the stable sets of the points of `C` for the negative gradient flow. -/
+theorem negGradientStableSet_eq_biUnion_stableSet (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (C : Set M) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    negGradientStableSet 𝓘(ℝ, E) f C = ⋃ p ∈ C, (negGradientFlow g hf).stableSet p := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hc := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  ext x
+  simp [Flow.mem_stableSet, negGradientFlow_apply, hc.maximalIntegralCurveInterval_eq_univ x]
+
+end SymplecticGeometry
+
+end

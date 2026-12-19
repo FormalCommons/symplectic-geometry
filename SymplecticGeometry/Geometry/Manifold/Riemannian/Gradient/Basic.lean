@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
-# Continuity of the length of a gradient at a point
+# Regularity of Riemannian gradients
 
 Tau Ceti's `TauCeti.Manifold.continuous_norm_sq_mgradient` says that the squared length
 `‖grad f‖²` of the Riemannian gradient of a function that is `C¹` everywhere is continuous. This
@@ -17,10 +17,15 @@ file gives the pointwise form: for a continuous Riemannian metric, `‖grad f‖
 each point where `f` is `C¹`. The proof is that of `TauCeti.Manifold.continuous_inner_mgradient`,
 with `TauCeti.Manifold.contMDiffAt_mgradient` in place of its global form.
 
+It also states Tau Ceti's `TauCeti.Manifold.contMDiff_neg_mgradient_one` for a metric given as an
+explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
+
 ## Main results
 
 * `SymplecticGeometry.continuousAt_norm_sq_mgradient`: `‖grad f‖²` is continuous at a point
   where `f` is `C¹`.
+* `Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`: for a smooth metric `g`, the
+  negative gradient of a `C²` function is a `C¹` vector field.
 -/
 
 public section
@@ -50,6 +55,27 @@ theorem continuousAt_norm_sq_mgradient
     ContMDiffAt I I.tangent 0 (fun y ↦ (⟨y, mgradient I f y⟩ : TangentBundle I M)) x).continuousAt
   simpa only [real_inner_self_eq_norm_sq] using ContinuousAt.inner_bundle (b := id) hG hG
 
+
 end SymplecticGeometry
+
+namespace Bundle.ContMDiffRiemannianMetric
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+
+/-- For a smooth Riemannian metric `g`, the negative gradient `-∇f` of a `C²` function `f` for `g`
+is a `C¹` vector field. -/
+theorem contMDiff_neg_mgradient
+    (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) {f : M → ℝ}
+    (hf : ContMDiff I 𝓘(ℝ) 2 f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
+    ContMDiff I I.tangent 1 (fun y ↦ (⟨y, (-mgradient I f) y⟩ : TangentBundle I M)) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  exact contMDiff_neg_mgradient_one hf
+
+end Bundle.ContMDiffRiemannianMetric
 
 end
