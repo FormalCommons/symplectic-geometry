@@ -14,8 +14,8 @@ For a flow module `W` in a monoidal category and a stratum `s` of a triple `t`, 
 merges and added vertices from `s` to the top stratum of `t` gives a map from `W.totalObj s`, the
 product of the objects of the factors of `s`, to `W.totalObj (Stratum.top t)`, which is `W.obj t`
 up to `FlowModule.totalObjTopIso`. Such a chain composes `m - 1` product maps and `n - ℓ` face
-maps of `W`, in some order, where `m` is the number of factors of `s` and `ℓ` the number of its
-vertices other than the endpoints. This file shows that the map does not depend on the chain:
+maps of `W`, in some order, where `s` has `m` factors and keeps `ℓ + 1` of the `n + 1` vertices
+of `t.σ`. This file shows that the map does not depend on the chain:
 this is the full coherence of a flow module, which [Pardon2016, Definition 7.1.4] states as a
 consequence of the basic commutation identities `FlowModule.prod_assoc`,
 `FlowModule.face_face`, `FlowModule.prod_face_left` and `FlowModule.prod_face_right`.
