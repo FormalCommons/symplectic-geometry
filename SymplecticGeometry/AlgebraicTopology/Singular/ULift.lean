@@ -1,0 +1,218 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
+public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
+public import TauCeti.AlgebraicTopology.Singular.Relative
+public import TauCeti.AlgebraicTopology.TopologicalSimplex
+public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import Mathlib.Algebra.Category.Grp.Ulift
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import Mathlib.Algebra.Category.ModuleCat.Colimits
+
+/-!
+# Singular homology across universes
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Simplicial
+
+universe w v u
+
+namespace ModuleCat
+
+variable (R : Type w) [Ring R]
+
+/-- The universe lift of modules preserves colimits of shapes in the universe of its source. -/
+instance preservesColimitsOfShape_uliftFunctor (J : Type v) [SmallCategory J] :
+    PreservesColimitsOfShape J (uliftFunctor.{u, v} R) :=
+  have : PreservesColimitsOfShape J
+      (uliftFunctor.{u, v} R ⋙ forget₂ _ AddCommGrpCat) :=
+    inferInstanceAs (PreservesColimitsOfShape J
+      (forget₂ (ModuleCat.{v} R) AddCommGrpCat ⋙ AddCommGrpCat.uliftFunctor.{u}))
+  preservesColimitsOfShape_of_reflects_of_preserves _ (forget₂ _ AddCommGrpCat)
+
+end ModuleCat
+
+namespace SSet
+
+section Desc
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{v} C]
+
+/-- The map out of the `n`-chains of a simplicial set `X` with coefficients in `M` that is `f x`
+on the summand of each `n`-simplex `x`. -/
+def chainComplexXDesc (X : SSet.{v}) {M T : C} {n : ℕ} (f : X _⦋n⦌ → (M ⟶ T)) :
+    (X.chainComplex M).X n ⟶ T :=
+  Cofan.IsColimit.desc (X.isColimitChainComplexXCofan M n) f
+
+/-- On the summand of `x`, the map `SSet.chainComplexXDesc f` is `f x`. -/
+@[reassoc (attr := simp)]
+lemma ιChainComplex_chainComplexXDesc (X : SSet.{v}) {M T : C} {n : ℕ} (f : X _⦋n⦌ → (M ⟶ T))
+    (x : X _⦋n⦌) :
+    X.ιChainComplex x ≫ X.chainComplexXDesc f = f x :=
+  Cofan.IsColimit.fac _ f x
+
+end Desc
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{v} C]
+  [HasCoproducts.{max v u} C]
+
+/-- The chains of a simplicial set `X` with coefficients in `M` are the chains of its universe
+lift: the `n`-simplex `x` of `X` corresponds to the `n`-simplex `ULift.up x` of the lift. -/
+def chainComplexUliftIso (X : SSet.{v}) (M : C) :
+    X.chainComplex M ≅ (uliftFunctor.{u}.obj X).chainComplex M :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun n ↦
+      { hom := X.chainComplexXDesc
+          fun x ↦ (uliftFunctor.{u}.obj X).ιChainComplex (X.uliftFunctorObjEquiv _ x)
+        inv := (uliftFunctor.{u}.obj X).chainComplexXDesc
+          fun x ↦ X.ιChainComplex ((X.uliftFunctorObjEquiv _).symm x)
+        hom_inv_id := by ext x; simp
+        inv_hom_id := by ext x; simp })
+    (by
+      rintro _ n rfl
+      ext x
+      simp only [ιChainComplex_chainComplexXDesc_assoc, ιChainComplex_d, ιChainComplex_d_assoc,
+        Preadditive.sum_comp, Preadditive.zsmul_comp, ιChainComplex_chainComplexXDesc]
+      exact Finset.sum_congr rfl fun i _ ↦ by
+        rw [SimplicialObject.δ, SimplicialObject.δ, uliftFunctor_obj_map_uliftFunctorObjEquiv])
+
+@[reassoc (attr := simp)]
+lemma ιChainComplex_chainComplexUliftIso_hom_f (X : SSet.{v}) (M : C) {n : ℕ} (x : X _⦋n⦌) :
+    X.ιChainComplex x ≫ (X.chainComplexUliftIso.{v, u} M).hom.f n =
+      (uliftFunctor.{u}.obj X).ιChainComplex (X.uliftFunctorObjEquiv _ x) :=
+  ιChainComplex_chainComplexXDesc ..
+
+/-- The comparison `SSet.chainComplexUliftIso` is natural in the simplicial set. -/
+@[reassoc]
+lemma chainComplexMap_comp_chainComplexUliftIso_hom {X Y : SSet.{v}} (f : X ⟶ Y) (M : C) :
+    chainComplexMap f M ≫ (Y.chainComplexUliftIso.{v, u} M).hom =
+      (X.chainComplexUliftIso M).hom ≫ chainComplexMap (uliftFunctor.{u}.map f) M := by
+  ext n x
+  simp
+
+section Module
+
+variable {k : Type w} [Ring k]
+
+/-- The universe lift of the chains of `X : SSet.{v}` with coefficients in `M : ModuleCat.{v} k`
+is the chain complex of the universe lift of `X` with coefficients in the universe lift of `M`. -/
+def mapChainComplexUliftIso (X : SSet.{v}) (M : ModuleCat.{v} k) :
+    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).obj (X.chainComplex M) ≅
+      (uliftFunctor.{u}.obj X).chainComplex ((ModuleCat.uliftFunctor.{u} k).obj M) :=
+  (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).app X ≪≫
+    X.chainComplexUliftIso.{v, u} _
+
+@[reassoc (attr := simp)]
+lemma map_ιChainComplex_mapChainComplexUliftIso_hom_f (X : SSet.{v}) (M : ModuleCat.{v} k)
+    {n : ℕ} (x : X _⦋n⦌) :
+    (ModuleCat.uliftFunctor.{u} k).map (X.ιChainComplex x) ≫
+        (X.mapChainComplexUliftIso M).hom.f n =
+      (uliftFunctor.{u}.obj X).ιChainComplex (X.uliftFunctorObjEquiv _ x) := by
+  rw [mapChainComplexUliftIso, Iso.trans_hom, HomologicalComplex.comp_f, Iso.app_hom,
+    map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f_assoc,
+    ιChainComplex_chainComplexUliftIso_hom_f]
+
+/-- The comparison `SSet.mapChainComplexUliftIso` is natural in the simplicial set. -/
+@[reassoc]
+lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {X Y : SSet.{v}} (f : X ⟶ Y)
+    (M : ModuleCat.{v} k) :
+    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (chainComplexMap f M) ≫
+        (Y.mapChainComplexUliftIso M).hom =
+      (X.mapChainComplexUliftIso M).hom ≫ chainComplexMap (uliftFunctor.{u}.map f) _ := by
+  simp only [mapChainComplexUliftIso, Iso.trans_hom, Iso.app_hom, Category.assoc]
+  rw [← chainComplexMap_comp_chainComplexUliftIso_hom]
+  exact (chainComplexFunctorObjCompMapIso (ModuleCat.uliftFunctor.{u} k) M).hom.naturality_assoc
+    f _
+
+end Module
+
+end SSet
+
+namespace SSetPair
+
+instance (P : SSetPair.{v}) : Mono (SSet.uliftFunctor.{u}.map P.hom) := by
+  rw [NatTrans.mono_iff_mono_app]
+  intro n
+  rw [mono_iff_injective]
+  intro x y h
+  have := (NatTrans.mono_iff_mono_app P.hom).1 inferInstance n
+  rw [mono_iff_injective] at this
+  exact ULift.ext (this (by simpa using congrArg ULift.down h))
+
+/-- The universe lift of a pair of simplicial sets: both simplicial sets are lifted by
+`SSet.uliftFunctor`. -/
+@[expose, reducible]
+def uliftFunctor : SSetPair.{v} ⥤ SSetPair.{max v u} where
+  obj P := SSetPair.of (SSet.uliftFunctor.{u}.map P.hom)
+  map f := SSetPair.homMk (SSet.uliftFunctor.map f.left) (SSet.uliftFunctor.map f.right)
+    ((Functor.map_comp ..).symm.trans ((congrArg SSet.uliftFunctor.{u}.map (Arrow.w f.hom)).trans
+      (Functor.map_comp ..)))
+
+variable {k : Type w} [Ring k]
+
+/-- The universe lift of the relative chains of a pair `P` of simplicial sets with coefficients in
+`M` is the relative chain complex of the lifted pair with coefficients in the lift of `M`. -/
+def mapChainComplexUliftIso (P : SSetPair.{v}) (M : ModuleCat.{v} k) :
+    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).obj (P.chainComplex M) ≅
+      (uliftFunctor.{v, u}.obj P).chainComplex ((ModuleCat.uliftFunctor.{u} k).obj M) :=
+  IsColimit.coconePointsIsoOfNatIso
+    (isColimitOfPreserves ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _)
+      (P.isColimitCokernelCoforkChainComplex M))
+    ((uliftFunctor.{v, u}.obj P).isColimitCokernelCoforkChainComplex _)
+    (parallelPair.ext (SSet.mapChainComplexUliftIso.{w, v, u} P.left M)
+      (SSet.mapChainComplexUliftIso.{w, v, u} P.right M)
+      (SSet.map_chainComplexMap_comp_mapChainComplexUliftIso_hom P.hom M) (by simp))
+
+/-- The comparison `SSetPair.mapChainComplexUliftIso` is compatible with the quotient maps from
+the chains of the ambient simplicial sets. -/
+@[reassoc]
+lemma map_chainComplexπ_comp_mapChainComplexUliftIso_hom (P : SSetPair.{v})
+    (M : ModuleCat.{v} k) :
+    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (P.chainComplexπ M) ≫
+        (P.mapChainComplexUliftIso M).hom =
+      (SSet.mapChainComplexUliftIso.{w, v, u} P.right M).hom ≫
+        (uliftFunctor.{v, u}.obj P).chainComplexπ _ :=
+    by
+  rw [mapChainComplexUliftIso]
+  exact IsColimit.comp_coconePointsIsoOfNatIso_hom
+    (isColimitOfPreserves ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _)
+      (P.isColimitCokernelCoforkChainComplex M))
+    ((uliftFunctor.{v, u}.obj P).isColimitCokernelCoforkChainComplex _)
+    (parallelPair.ext (SSet.mapChainComplexUliftIso.{w, v, u} P.left M)
+      (SSet.mapChainComplexUliftIso.{w, v, u} P.right M)
+      (SSet.map_chainComplexMap_comp_mapChainComplexUliftIso_hom P.hom M) (by simp))
+    WalkingParallelPair.one
+
+instance (P : SSetPair.{v}) (M : ModuleCat.{v} k) :
+    Epi (((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (P.chainComplexπ M)) :=
+  HomologicalComplex.epi_of_epi_f _ fun n ↦ by
+    dsimp only [Functor.mapHomologicalComplex_map_f]
+    infer_instance
+
+/-- The comparison `SSetPair.mapChainComplexUliftIso` is natural in the pair. -/
+@[reassoc]
+lemma map_chainComplexMap_comp_mapChainComplexUliftIso_hom {P Q : SSetPair.{v}} (f : P ⟶ Q)
+    (M : ModuleCat.{v} k) :
+    ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map (chainComplexMap f M) ≫
+        (Q.mapChainComplexUliftIso M).hom =
+      (P.mapChainComplexUliftIso M).hom ≫ chainComplexMap (uliftFunctor.{v, u}.map f) _ := by
+  rw [← cancel_epi (((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _).map
+    (P.chainComplexπ M)), ← Functor.map_comp_assoc, ← chainComplexπ_naturality,
+    Functor.map_comp_assoc, map_chainComplexπ_comp_mapChainComplexUliftIso_hom,
+    map_chainComplexπ_comp_mapChainComplexUliftIso_hom_assoc]
+  exact (SSet.map_chainComplexMap_comp_mapChainComplexUliftIso_hom_assoc f.right M _).trans
+    (congrArg _ (chainComplexπ_naturality _ (uliftFunctor.{v, u}.map f)))
+
+end SSetPair
+
+end
