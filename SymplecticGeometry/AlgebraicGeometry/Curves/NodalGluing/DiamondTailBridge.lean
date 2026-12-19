@@ -92,15 +92,15 @@ theorem fst_ne_of_tail_of_bridge (k : Fin 2) : (p k).1 ≠ p₀.1 := by
   · rw [show p k = p₀ from Prod.ext h hb] at hk
     exact ne_of_tail_of_bridge htail hbridge hp (((htail p₀).mpr rfl).symm.trans hk)
   · refine hatt ?_
-    rwa [show p k = (p₀.1, !p₀.2) from Prod.ext h (by revert hb; cases (p k).2 <;> simp)] at hk
+    rwa [show p k = (p₀.1, !p₀.2) from Prod.ext h (Bool.eq_not.mpr hb)] at hk
 
 /-- When a tail is not attached to a bridge, no node of the bridge has a branch on the tail. -/
-theorem fst_ne_and_snd_ne_of_bridge_of_tail (k : Fin 2) :
+theorem bridge_node_fst_ne_and_snd_ne_tail (k : Fin 2) :
     d.fst (p k).1 ≠ v₁ ∧ d.snd (p k).1 ≠ v₁ :=
   (fst_ne_and_snd_ne_iff_of_tail htail _).mpr (fst_ne_of_tail_of_bridge htail hbridge hp hatt k)
 
 /-- When a tail is not attached to a bridge, the node of the tail has no branch on the bridge. -/
-theorem fst_ne_and_snd_ne_of_tail_of_bridge : d.fst p₀.1 ≠ v₂ ∧ d.snd p₀.1 ≠ v₂ :=
+theorem tail_node_fst_ne_and_snd_ne_bridge : d.fst p₀.1 ≠ v₂ ∧ d.snd p₀.1 ≠ v₂ :=
   (fst_ne_and_snd_ne_iff_of_bridge hbridge _).mpr
     ⟨(fst_ne_of_tail_of_bridge htail hbridge hp hatt 0).symm,
       (fst_ne_of_tail_of_bridge htail hbridge hp hatt 1).symm⟩
@@ -124,7 +124,7 @@ theorem tail_contractBridge_of_tail
     (q : Option {f : Flag // d.fst f ≠ v₂ ∧ d.snd f ≠ v₂} × Bool) :
     (flagPoint (d.contractBridge hbridge hp) q).1 =
         ⟨v₁, ne_of_tail_of_bridge htail hbridge hp⟩ ↔
-      q = (some ⟨p₀.1, fst_ne_and_snd_ne_of_tail_of_bridge htail hbridge hp hatt⟩, p₀.2) := by
+      q = (some ⟨p₀.1, tail_node_fst_ne_and_snd_ne_bridge htail hbridge hp hatt⟩, p₀.2) := by
   obtain ⟨_ | ⟨f, hf⟩, b⟩ := q
   · simp only [reduceCtorEq, Prod.mk.injEq, false_and, iff_false]
     intro h
@@ -184,7 +184,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 genus zero of `C` carrying at most one mark, and `v₂` a bridge of genus zero carrying no mark, and
 let the tail be attached at a point off the bridge. Then the bridge is still contractible after
 the tail is contracted, the tail is still contractible after the bridge is contracted, and the two
-curves so obtained are isomorphic, by the identity of their normalizations. -/
+curves so obtained are isomorphic. -/
 theorem exists_iso_contractTail_contractBridge_of_ne
     (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R)
     {v₁ v₂ : C.ι} {p₀ : C.Flag × Bool} {p : Fin 2 → C.Flag × Bool}
@@ -197,7 +197,7 @@ theorem exists_iso_contractTail_contractBridge_of_ne
       ContractionStep (C.contractBridge hbridge hp hm₂) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have hne := ne_of_tail_of_bridge htail hbridge hp
-  have h₁ := fst_ne_and_snd_ne_of_bridge_of_tail htail hbridge hp hatt
+  have h₁ := bridge_node_fst_ne_and_snd_ne_tail htail hbridge hp hatt
   have hbridge' := bridge_deleteComponent hbridge hne.symm h₁
   have hp' : (⟨(p 0).1, h₁ 0⟩ : {f // C.data.fst f ≠ v₁ ∧ C.data.snd f ≠ v₁}) ≠
       ⟨(p 1).1, h₁ 1⟩ := fun h ↦ hp (congrArg Subtype.val h)
