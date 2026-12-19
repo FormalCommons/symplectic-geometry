@@ -614,29 +614,29 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
 
 /-- The isomorphism from a face of a face of `X` to a face of `X` maps a point to itself. -/
 @[simp]
-theorem coe_faceFaceIso_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+theorem faceFaceIso_apply_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (x : (X.face s).face t) : (X.faceFaceIso s t x).val = x.val.val :=
   (rfl)
 
 /-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
 to itself. -/
 @[simp]
-theorem coe_coe_faceFaceIso_symm_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+theorem faceFaceIso_symm_apply_coe_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (y : X.face t.val) : ((X.faceFaceIso s t).symm y).val.val = y.val :=
-  (X.coe_faceFaceIso_apply s t _).symm.trans
+  (X.faceFaceIso_apply_coe s t _).symm.trans
     (congrArg Subtype.val ((X.faceFaceIso s t).apply_symm_apply y))
 
 /-- The isomorphism from a face of a face of `X` to a face of `X` maps the stratum of index
 `u` to that of index `u`. -/
 @[simp]
-theorem coe_faceFaceIso_idxIso_apply (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+theorem faceFaceIso_idxIso_apply_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (u : ((X.face s).face t).Idx) : ((X.faceFaceIso s t).idxIso u).val = u.val.val :=
   (rfl)
 
 /-- The inverse of the order isomorphism of the indices of `X.faceFaceIso s t` maps an index to
 itself. -/
 @[simp]
-theorem coe_coe_faceFaceIso_idxIso_symm_apply (X : PLCell.{u}) (s : X.Idx)
+theorem faceFaceIso_idxIso_symm_apply_coe_coe (X : PLCell.{u}) (s : X.Idx)
     (t : (X.face s).Idx) (u : (X.face t.val).Idx) :
     ((X.faceFaceIso s t).idxIso.symm u).val.val = u.val :=
   (rfl)
