@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Monoidal.Category
 public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import TauCeti.Order.Interval.Set.Fin
-import Mathlib.Algebra.BigOperators.Fin
+import TauCeti.Algebra.BigOperators.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
@@ -717,10 +717,15 @@ def factorEmb (i : Fin s.m) :
   (Fin.intervalOrderEmb (m := s.ℓ + 1) (s.a i.castSucc : ℕ)
     (by have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; omega)).trans s.j
 
+lemma factorEmb_def (i : Fin s.m) :
+    s.factorEmb i = (Fin.intervalOrderEmb (m := s.ℓ + 1) (s.a i.castSucc : ℕ)
+      (by have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; omega)).trans s.j :=
+  (rfl)
+
 lemma factorEmb_apply (i : Fin s.m) (k : Fin ((s.a i.succ : ℕ) - s.a i.castSucc + 1)) :
     s.factorEmb i k = s.j ⟨s.a i.castSucc + k, by
       have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; omega⟩ := by
-  simp only [factorEmb, RelEmbedding.coe_trans, Function.comp_apply]
+  simp only [factorEmb_def, RelEmbedding.coe_trans, Function.comp_apply]
   congr 1; ext; simp [Fin.intervalOrderEmb_apply_val]
 
 lemma factorEmb_zero (i : Fin s.m) : s.factorEmb i 0 = s.j (s.a i.castSucc) := by
@@ -750,30 +755,47 @@ lemma p_factor_heq (i : Fin s.m) : (s.factor i).p ≍ s.p i.castSucc :=
 lemma q_factor_heq (i : Fin s.m) : (s.factor i).q ≍ s.p i.succ :=
   Triple.q_restrict_heq ..
 
+@[simp]
+lemma a_p_factor (i : Fin s.m) : P.a (s.factor i).p = P.a (s.p i.castSucc) :=
+  Triple.a_p_restrict ..
+
+@[simp]
+lemma a_q_factor (i : Fin s.m) : P.a (s.factor i).q = P.a (s.p i.succ) :=
+  Triple.a_q_restrict ..
+
+@[simp]
+lemma gr_p_factor (i : Fin s.m) : P.gr (s.factor i).p = P.gr (s.p i.castSucc) :=
+  Triple.gr_p_restrict ..
+
+@[simp]
+lemma gr_q_factor (i : Fin s.m) : P.gr (s.factor i).q = P.gr (s.p i.succ) :=
+  Triple.gr_q_restrict ..
+
 /-- The factors of a stratum, in order: the triples `(σ|[j (a (i - 1)) … j (a i)], p (i - 1), p i)`
 for `1 ≤ i ≤ m`. -/
 def factors : List (Triple P) := List.ofFn s.factor
 
+lemma factors_def : s.factors = List.ofFn s.factor := (rfl)
+
 @[simp]
 lemma length_factors : s.factors.length = s.m := List.length_ofFn
 
+@[simp]
 lemma getElem_factors (i : ℕ) (hi : i < s.factors.length) :
     s.factors[i] = s.factor ⟨i, by simpa using hi⟩ := List.getElem_ofFn ..
 
+@[simp]
 lemma mem_factors {t' : Triple P} : t' ∈ s.factors ↔ ∃ i, s.factor i = t' := List.mem_ofFn' ..
 
 /-- The dimensions of the factors of a stratum add up to `ℓ`. -/
 lemma sum_map_n_factors : (s.factors.map Triple.n).sum = s.ℓ := by
-  rw [factors, List.map_ofFn, List.sum_ofFn]
-  have h (i : Fin s.m) :
-      (((Triple.n ∘ s.factor) i : ℕ) : ℤ) = (s.a i.succ : ℕ) - (s.a i.castSucc : ℕ) := by
-    rw [Function.comp_apply, n_factor, Nat.cast_sub (s.a_castSucc_le_succ i)]
+  rw [factors_def, List.map_ofFn, List.sum_ofFn]
   apply Nat.cast_injective (R := ℤ)
-  rw [Nat.cast_sum, Finset.sum_congr rfl fun i _ ↦ h i, Finset.sum_sub_distrib]
-  have h₁ := Fin.sum_univ_succ fun i ↦ ((s.a i : ℕ) : ℤ)
-  have h₂ := Fin.sum_univ_castSucc fun i ↦ ((s.a i : ℕ) : ℤ)
-  simp only [s.a_zero, s.a_last, Fin.val_zero, Fin.val_last, Nat.cast_zero] at h₁ h₂
-  omega
+  have := Fin.sum_univ_succ_sub_castSucc fun i ↦ ((s.a i : ℕ) : ℤ)
+  simp only [s.a_zero, s.a_last, Fin.val_zero, Fin.val_last, Nat.cast_zero, sub_zero] at this
+  rw [Nat.cast_sum, ← this]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp [Nat.cast_sub (s.a_castSucc_le_succ i)]
 
 /-- The codimension `(m - 1) + (n - ℓ)` of a stratum, with `m` factors on `ℓ + 1` of the
 `n + 1` vertices of `t.σ`. -/
@@ -783,7 +805,7 @@ lemma codim_def : s.codim = (s.m - 1) + (t.n - s.ℓ) := (rfl)
 
 variable (t) in
 /-- The top stratum of a triple: all the vertices of `t.σ` and a single factor, `t` itself. -/
-@[expose] def top : Stratum t where
+def top : Stratum t where
   ℓ := t.n
   j := RelEmbedding.refl _
   j_zero := rfl
@@ -796,16 +818,17 @@ variable (t) in
   a_zero := rfl
   a_last := rfl
   p i := if h : i = 0 then
-      P.cast (by simp [h]) t.p
-    else P.cast (by simp [h]) t.q
+      P.cast (congrArg (vertex t.σ) (ite_eq_left h).symm) t.p
+    else P.cast (congrArg (vertex t.σ) (ite_eq_right h).symm) t.q
   p_zero := by simp only [dite_true]; exact Generators.cast_heq _ _
   p_last := by
     simp only [Fin.last_eq_zero_iff, one_ne_zero, dite_false]; exact Generators.cast_heq _ _
   lt i h := by
     obtain rfl : i = 0 := Subsingleton.elim _ _
     have hn : t.n = 0 := by
-      have := congrArg Fin.val h
-      simp at this
+      have : (if (0 : Fin 2) = 0 then (0 : Fin (t.n + 1)) else Fin.last t.n) =
+          if (1 : Fin 2) = 0 then 0 else Fin.last t.n := h
+      simp [Fin.ext_iff] at this
       omega
     simpa using t.lt hn
 
@@ -818,8 +841,15 @@ lemma m_top : (top t).m = 1 := (rfl)
 @[simp]
 lemma val_j_top (k : Fin ((top t).ℓ + 1)) : ((top t).j k : ℕ) = k := (rfl)
 
-lemma a_top_apply (i : Fin ((top t).m + 1)) :
-    (top t).a i = if i = 0 then 0 else Fin.last t.n := (rfl)
+lemma val_a_top (i : Fin ((top t).m + 1)) :
+    ((top t).a i : ℕ) = if i = 0 then 0 else t.n := by
+  split_ifs with h
+  · rw [h, a_zero, Fin.val_zero]
+  · obtain rfl : i = Fin.last _ := by
+      have := i.isLt
+      simp only [Fin.ext_iff, Fin.val_zero, m_top, Fin.val_last] at h this ⊢
+      omega
+    rw [a_last, Fin.val_last, ℓ_top]
 
 @[simp]
 lemma codim_top : (top t).codim = 0 := by simp [codim_def]
@@ -827,20 +857,16 @@ lemma codim_top : (top t).codim = 0 := by simp [codim_def]
 lemma factor_top (i : Fin (top t).m) : (top t).factor i = t := by
   rcases i with ⟨_ | k, hk⟩
   swap; · simp at hk
-  have hn : ((top t).factor ⟨0, hk⟩).n = t.n := by simp [a_top_apply, Fin.ext_iff]
-  have hσ : ∀ (d : ℕ) (e : Fin (d + 1) ↪o Fin (t.n + 1)), d = t.n → (∀ k, (e k : ℕ) = k) →
-      face t.σ e ≍ t.σ := by
-    rintro d e rfl he
-    obtain rfl : e = RelEmbedding.refl _ := by ext k; simp [he]
-    rw [face_id]
-  refine Triple.ext hn (hσ _ _ hn fun k ↦ ?_) (((top t).p_factor_heq _).trans (top t).p_zero)
+  have hn : ((top t).factor ⟨0, hk⟩).n = t.n := by simp [val_a_top]
+  have hσ : ∀ (d : ℕ) (e : Fin (d + 1) ↪o Fin (t.n + 1)), d = t.n → face t.σ e ≍ t.σ := by
+    rintro d e rfl
+    rw [face_eq_self]
+  exact Triple.ext hn (hσ _ _ hn) (((top t).p_factor_heq _).trans (top t).p_zero)
     (((top t).q_factor_heq _).trans (top t).p_last)
-  rw [factorEmb_apply, val_j_top]
-  simp [a_top_apply]
 
 @[simp]
 lemma factors_top : (top t).factors = [t] := by
-  simp [factors, List.ofFn_succ, factor_top]
+  simp [factors_def, List.ofFn_succ, factor_top]
 
 end Stratum
 
