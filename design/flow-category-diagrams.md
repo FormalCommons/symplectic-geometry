@@ -544,10 +544,11 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   differential it is a DG algebra by Tau Ceti's `TauCeti.isDGAlgebra_zero`
   (Decision 11). Milestone `N2992`, the Novikov
   completion (the plan defines both in one definition).
-- For a free action of `H` on `T` compatible with `gr` and `a`: the right
-  module structure of `novikovCompletion R gr a` over the ring of `Hᵃᵒᵖ`,
-  graded and with zero differential a `TauCeti.IsDGRightModule`, and
-  `smul_eq_module_smul`.
+- In `SymplecticGeometry/RingTheory/NovikovModule/RightModule.lean`, for an
+  action of `H` on `T` compatible with `gr` and `a`: the right module
+  structure `novikovCompletion.rightModule` of `novikovCompletion R gr a`
+  over the ring of `Hᵃᵒᵖ`, graded and with zero differential a
+  `TauCeti.IsDGRightModule`, and `novikovCompletion.smul_eq_module_smul`.
 
 ### `Homology.lean`
 
