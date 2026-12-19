@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Torsor.Induced
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
+import SymplecticGeometry.Algebra.Torsor.Sigma
 
 /-!
 # Disc classes and capped orbits, their action and their grading
@@ -36,7 +37,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * **Capped orbits.** `SymplecticGeometry.Floer.DiscCappedOrbit ω H` is the type of pairs of a
   contractible one-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)`
   (so that `ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`), and a disc class of it. The spherical
-  classes act on the second component, freely.
+  classes act on the second component, freely (`Sigma.vadd_eq_self_iff`), and two capped orbits
+  lie in one orbit of them exactly when their orbits agree (`Sigma.addOrbitRel_iff`).
 * **The action.** `SymplecticGeometry.Floer.DiscCappedOrbit.action` sends `⟨x, ⟦(D, h)⟧⟩` to
   minus Tau Ceti's action `TauCeti.Floer.RawCap.action` of `D` for the Hamiltonian `-H`, plus
   the area of `h`. Tau Ceti's recapping law `TauCeti.Floer.RawCap.action_vadd`, which needs no
@@ -80,15 +82,12 @@ Chern number, a quotient of these classes; this file builds the classes with the
   of a raw cap.
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass_vadd`: the comparison turns the translation
   by `h` into Tau Ceti's translation by minus the class of `h`.
-* `SymplecticGeometry.Floer.DiscCappedOrbit.vadd_eq_self_iff`: the action of the spherical classes
-  on capped orbits is free.
-* `SymplecticGeometry.Floer.DiscCappedOrbit.orbitRel_iff`: two capped orbits lie in one orbit of
-  the spherical classes exactly when their orbits agree.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.finite_quotient`: on a compact manifold, a
   nondegenerate Hamiltonian has finitely many capped orbits up to the action of the spherical
   classes, by Tau Ceti's
   `SmoothTwoForm.IsNondegenerate.finite_contractiblePeriodicSolutions_hamiltonianVectorField`
-  applied to `-H`.
+  applied to `-H`, since the orbits of a sigma type of torsors are its fibres
+  (`Sigma.instFiniteAddOrbitRelQuotient`).
 * `SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`: translating the disc class of a capped
   orbit by `h` raises its action by the area of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`: the action on the class of a smooth
@@ -252,24 +251,6 @@ theorem vadd_fst (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ
 theorem vadd_snd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) : (h +ᵥ p).2 = h +ᵥ p.2 :=
   (rfl)
 
-/-- **The action of the spherical classes on capped orbits is free.** -/
-theorem vadd_eq_self_iff {h : sphericalClasses M 1} {p : DiscCappedOrbit ω H} :
-    h +ᵥ p = p ↔ h = 0 := by
-  obtain ⟨x, q⟩ := p
-  rw [Sigma.vadd_mk, Sigma.mk.inj_iff, heq_iff_eq, ← vadd_right_cancel_iff q, zero_vadd]
-  exact and_iff_right rfl
-
-/-- **Two capped orbits lie in one orbit of the spherical classes exactly when their orbits agree**,
-since the disc classes of an orbit form a torsor under the spherical classes. -/
-theorem orbitRel_iff {p q : DiscCappedOrbit ω H} :
-    AddAction.orbitRel (sphericalClasses M 1) (DiscCappedOrbit ω H) p q ↔ p.1 = q.1 := by
-  obtain ⟨x, a⟩ := p
-  obtain ⟨y, b⟩ := q
-  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff]
-  refine ⟨fun ⟨h, hh⟩ ↦ by rw [← hh, vadd_fst], ?_⟩
-  rintro (rfl : x = y)
-  exact ⟨a -ᵥ b, by rw [Sigma.vadd_mk, vsub_vadd]⟩
-
 /-- **Finitely many capped orbits up to the spherical classes.** Let `M` be a compact boundaryless
 manifold modelled on a finite-dimensional space, `ω` a nondegenerate two-form on it and `H` a
 jointly `C²` time-dependent Hamiltonian. If every contractible `1`-periodic orbit `γ` of
@@ -285,9 +266,7 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
     Finite (AddAction.orbitRel.Quotient (sphericalClasses M 1) (DiscCappedOrbit ω H)) := by
   have := (hω.finite_contractiblePeriodicSolutions_hamiltonianVectorField
     (H := fun t ↦ -H t) hH.neg hnd).to_subtype
-  exact Finite.of_injective
-    (Quotient.lift (s := AddAction.orbitRel _ _) Sigma.fst fun _ _ ↦ orbitRel_iff.1)
-    (Quotient.ind₂ fun _ _ h ↦ Quotient.sound (orbitRel_iff.2 h))
+  infer_instance
 
 section action
 

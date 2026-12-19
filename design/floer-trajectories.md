@@ -275,7 +275,7 @@ second action or grading of a cap: the action is read off Tau Ceti's
   for `X t` the plan's $X_{H_t}$, that is
   `ω.hamiltonianVectorField (-H t)`. The `AddAction (sphericalClasses M 1)` instance acts on the
   second component (`vadd_fst`, `vadd_snd`), and the action is free:
-  `Floer.DiscCappedOrbit.vadd_eq_self_iff : h +ᵥ p = p ↔ h = 0`. The name
+  `Sigma.vadd_eq_self_iff : h +ᵥ p = p ↔ h = 0`. The name `DiscCappedOrbit`
   differs from Tau Ceti's `CappedOrbit` in its last component, so that a
   file that opens both namespaces stays unambiguous.
 - `Floer.DiscCappedOrbit.action`: on `⟨x, ⟦(D, h)⟧⟩` it is
