@@ -189,7 +189,7 @@ sum of the arrows of `A` to the flags with one vertex deleted plus `(-1)ᵖ` tim
 differential (`IntervalDiagram.hocolimι_d`).
 
 Milestone: *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`), the
-homotopy colimit, without the products. -/
+homotopy colimit; the chain map of the products is `IntervalDiagram.hocolimTensor`. -/
 abbrev hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) : CochainComplex D ℤ :=
   (flagBicomplex A).total (ComplexShape.up ℤ)
 

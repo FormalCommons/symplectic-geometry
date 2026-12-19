@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TauCeti.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # Contraction by a symmetric operator from a decay of its powers
@@ -142,7 +143,7 @@ theorem norm_exp_apply_projection_le (hA : (A : E →ₗ[ℝ] E).IsSymmetric) (h
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (v : E) : ‖exp A (P v)‖ ≤ Real.exp (-α) * ‖P v‖ :=
   hA.norm_exp_apply_le_of_norm_exp_smul_apply_le fun n ↦ by
-    simpa only [← mul_apply_eq_comp, hP.eq] using hs n n.cast_nonneg (P v)
+    simpa only [ContinuousLinearMap.IsIdempotentElem.apply_apply hP] using hs n n.cast_nonneg (P v)
 
 /-- **Contraction on the unstable subspace of an exponential dichotomy.** Let `A` be symmetric and
 `P` idempotent, with `‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖` for `t ≤ 0`. Then
