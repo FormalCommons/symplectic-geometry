@@ -57,8 +57,7 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 
 public noncomputable section
 
-open Set TauCeti NodalGluing
-open scoped OnePoint
+open Set TauCeti
 
 namespace SymplecticGeometry.Floer
 
