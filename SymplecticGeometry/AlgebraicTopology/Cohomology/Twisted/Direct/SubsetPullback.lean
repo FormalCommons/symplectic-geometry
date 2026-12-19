@@ -7,6 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
@@ -46,29 +48,6 @@ open CategoryTheory
 open scoped Simplicial
 
 universe u v w
-
-namespace TopCat
-
-variable {X : TopCat.{v}}
-
-/-- Pushing a singular simplex of `A` into `B ⊇ A` and then into `X` is pushing it into `X`. -/
-lemma toSSet_map_subtypeVal_app_toSSet_map_inclusion_app {A B : Set X} (h : A ⊆ B) {q : ℕ}
-    (τ : (toSSet.obj (of A)) _⦋q⦌) :
-    (toSSet.map (ofHom (ContinuousMap.subtypeVal B))).app _
-        ((toSSet.map (ofHom (ContinuousMap.inclusion h))).app _ τ) =
-      (toSSet.map (ofHom (ContinuousMap.subtypeVal A))).app _ τ :=
-  congrArg (fun f ↦ f.app _ τ)
-    (toSSet.map_comp (ofHom (ContinuousMap.inclusion h)) (ofHom (ContinuousMap.subtypeVal B))).symm
-
-/-- A singular simplex of `X` that comes from a subset `A` also comes from every `B ⊇ A`. -/
-lemma exists_toSSet_map_subtypeVal_app_eq_of_subset {A B : Set X} (h : A ⊆ B) {q : ℕ}
-    {σ : (toSSet.obj X) _⦋q⦌}
-    (hA : ∃ τ, (toSSet.map (ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ) :
-    ∃ τ, (toSSet.map (ofHom (ContinuousMap.subtypeVal B))).app _ τ = σ := by
-  obtain ⟨τ, rfl⟩ := hA
-  exact ⟨_, toSSet_map_subtypeVal_app_toSSet_map_inclusion_app h τ⟩
-
-end TopCat
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -310,10 +289,6 @@ noncomputable def restrictCochainComplexValue (A : Set X) {q : ℕ} (σ : (TopCa
   (eqToHom (congrArg (fun σ ↦ L.obj (initialVertex σ)) hσ.choose_spec)).hom ∘ₗ
     cochainComplexEval _ q hσ.choose
 
-/-- An `eqToHom` between equal modules is the identity on elements. -/
-private lemma eqToHom_apply_self {M : ModuleCat.{w} R} (h : M = M) (x : M) : eqToHom h x = x := by
-  simp
-
 /-- The value of a cochain of `A` on two equal simplices of `A`, transported to the same fibre. -/
 private lemma eqToHom_cochainComplexEval_congr (A : Set X) {q : ℕ} {σ : (TopCat.toSSet.obj X) _⦋q⦌}
     {τ₁ τ₂ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌} (e : τ₁ = τ₂)
@@ -344,26 +319,29 @@ lemma restrictCochainComplexValue_eq (A : Set X) {q : ℕ} (σ : (TopCat.toSSet.
 
 /-- The value of a cochain of `A` on the image in `X` of a simplex `τ` of `A` is its value on
 `τ`. -/
+@[simp]
 lemma restrictCochainComplexValue_toSSet_map_app (A : Set X) {q : ℕ}
     (τ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌) (c : (restrictCochainComplex L A).X q) :
     restrictCochainComplexValue L A _ ⟨τ, rfl⟩ c = cochainComplexEval _ q τ c :=
-  (restrictCochainComplexValue_eq L A _ _ τ rfl c).trans (eqToHom_apply_self _ _)
+  (restrictCochainComplexValue_eq L A _ _ τ rfl c).trans
+    (eq_of_heq (TauCeti.eqToHom_apply_heq _ _))
 
 /-- The restriction of a cochain of `B` to `A ⊆ B` has the same values on the simplices of `X`
 that lie in `A`. -/
+@[simp]
 lemma restrictCochainComplexValue_subsetCochainComplexPullback {A B : Set X} (h : A ⊆ B) {q : ℕ}
     (σ : (TopCat.toSSet.obj X) _⦋q⦌)
     (hA : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ)
-    (hB : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal B))).app _ τ = σ)
     (c : (restrictCochainComplex L B).X q) :
     restrictCochainComplexValue L A σ hA ((subsetCochainComplexPullback L h).f q c) =
-      restrictCochainComplexValue L B σ hB c := by
+      restrictCochainComplexValue L B σ
+        (TopCat.exists_toSSet_map_subtypeVal_app_eq_of_subset h hA) c := by
   obtain ⟨τ, rfl⟩ := hA
   rw [restrictCochainComplexValue_toSSet_map_app, subsetCochainComplexPullback_eval,
-    restrictCochainComplexValue_eq L B _ hB _
+    restrictCochainComplexValue_eq L B _ _ _
       (TopCat.toSSet_map_subtypeVal_app_toSSet_map_inclusion_app h τ)]
   -- The two fibres agree only once unfolded, so `eqToHom_refl` does not rewrite here.
-  exact (eqToHom_apply_self _ _).symm
+  exact (eq_of_heq (TauCeti.eqToHom_apply_heq _ _)).symm
 
 end Value
 
