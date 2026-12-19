@@ -175,7 +175,7 @@ theorem negativeCoord_apply (y : M) (j : Fin m) :
 theorem negativeCoord_eq_take (y : M) :
     𝔬.negativeCoord q y =
       EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) (D.chart q.val y) := by
-  rw [negativeCoord_def, MorseChart.normalizedChartTake_def, Function.comp_apply, coe_chart]
+  rw [negativeCoord_def, MorseChart.normalizedChartTake_def, coe_chart]
 
 /-- `ν_q` vanishes at `y` exactly when the first `m` coordinates of `D.chart q` vanish at `y`. -/
 theorem negativeCoord_eq_zero_iff {y : M} :
@@ -192,7 +192,7 @@ chart. -/
 theorem apply_eq_add_norm_sq {y : M} (hy : y ∈ (D.chart q.val).source)
     (h0 : 𝔬.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
   rw [chart_source] at hy
-  rw [negativeCoord_def, MorseChart.normalizedChartTake_def, Function.comp_apply] at h0
+  rw [D.negativeCoord_eq_take q, coe_chart] at h0
   rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_take_eq_zero q.property _ hy.1 h0,
     q.val.property]
 

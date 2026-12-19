@@ -57,14 +57,14 @@ map is meaningful on the source of the chart. -/
 def normalizedChartTake (y : M) : EuclideanSpace ℝ (Fin m) :=
   EuclideanSpace.take hm (φ.normalizedChart y)
 
-theorem normalizedChartTake_def :
-    φ.normalizedChartTake hm = EuclideanSpace.take hm ∘ φ.normalizedChart :=
+theorem normalizedChartTake_def (y : M) :
+    φ.normalizedChartTake hm y = EuclideanSpace.take hm (φ.normalizedChart y) :=
   (rfl)
 
 @[simp]
 theorem normalizedChartTake_apply (y : M) (j : Fin m) :
     φ.normalizedChartTake hm y j = φ.normalizedChart y (Fin.castLE hm j) := by
-  rw [normalizedChartTake_def, Function.comp_apply, EuclideanSpace.take_apply]
+  rw [normalizedChartTake_def, EuclideanSpace.take_apply]
 
 /-- The first `m` normalized coordinates vanish at `y` exactly when the coordinates of `ψ y` of
 index below `m` vanish. -/
@@ -76,13 +76,13 @@ theorem normalizedChartTake_eq_zero_iff {y : M} :
 /-- The first `m` normalized coordinates vanish at the critical point, the centre of the chart. -/
 @[simp]
 theorem normalizedChartTake_self : φ.normalizedChartTake hm x = 0 := by
-  rw [normalizedChartTake_def, Function.comp_apply, normalizedChart_apply_self,
-    EuclideanSpace.take_zero]
+  rw [normalizedChartTake_def, normalizedChart_apply_self, EuclideanSpace.take_zero]
 
 /-- The first `m` normalized coordinates are continuous on the source of the chart. -/
 theorem continuousOn_normalizedChartTake :
     ContinuousOn (φ.normalizedChartTake hm) φ.toChart.source := by
-  rw [normalizedChartTake_def, ← normalizedChart_source]
+  rw [show φ.normalizedChartTake hm = _ from funext (φ.normalizedChartTake_def hm),
+    ← normalizedChart_source]
   exact (EuclideanSpace.continuous_take hm).comp_continuousOn
     φ.normalizedChart.toOpenPartialHomeomorph.continuousOn
 
