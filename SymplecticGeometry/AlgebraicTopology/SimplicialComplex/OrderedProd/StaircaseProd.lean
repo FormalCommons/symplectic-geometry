@@ -271,12 +271,7 @@ theorem isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum {s :
     simp [σ, Equiv.finsetCongr_apply, map_eq_image, image_image, Function.comp_def]
   have hτt : τ.image ofLinearExtension = t := by
     simp [τ, Equiv.finsetCongr_apply, map_eq_image, image_image, Function.comp_def]
-  have hσ0 : σ.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, staircaseSum_empty_left] at hρ
-    simp at hρ
-  have hτ0 : τ.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, staircaseSum_empty_right] at hρ
-    simp at hρ
+  obtain ⟨hσ0, hτ0⟩ := nonempty_and_nonempty_of_mem_support_staircaseSum hρ
   obtain ⟨p, hp⟩ := Nat.exists_eq_add_one.2 hσ0.card_pos
   obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 hτ0.card_pos
   obtain ⟨c, hc, hρc⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hp hq hρ
@@ -326,6 +321,20 @@ theorem exists_image_ofLex_subset_product_of_mem_support_staircaseProd {f : Fins
   obtain ⟨s, hs, t, ht, hρ⟩ := exists_mem_support_staircaseSum_of_mem_support_staircaseProd hρ
   exact ⟨s, hs, t, ht, (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ).2⟩
 
+/-- Both `s` and `t` are nonempty when the signed staircase sum of finite sets `s` of `α` and
+`t` of `β`, carried to `α ×ₗ β`, has a set in its support. -/
+theorem nonempty_and_nonempty_of_mem_support_domCongr_staircaseSum {s : Finset α}
+    {t : Finset β} {ρ : Finset (α ×ₗ β)}
+    (hρ : ρ ∈ (Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
+      (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
+        (Equiv.finsetCongr linearExtensionEquiv t))).support) :
+    s.Nonempty ∧ t.Nonempty := by
+  rw [Finsupp.mem_support_iff, Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply,
+    ← Finsupp.mem_support_iff] at hρ
+  obtain ⟨hs, ht⟩ := nonempty_and_nonempty_of_mem_support_staircaseSum hρ
+  rw [Equiv.finsetCongr_apply, map_nonempty] at hs ht
+  exact ⟨hs, ht⟩
+
 /-- A set in the supports of the transported signed staircase sums of `s` and `t` and of `s'` and
 `t'` determines the pair: `s = s'` and `t = t'`. Read through `ofLex`, it is a chain of both grids
 `s ×ˢ t` and `s' ×ˢ t'` with as many elements as such a chain can have, so its projections are
@@ -340,20 +349,8 @@ theorem eq_and_eq_of_mem_support_staircaseSum {s s' : Finset α} {t t' : Finset 
       (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s')
         (Equiv.finsetCongr linearExtensionEquiv t'))).support) :
     s = s' ∧ t = t' := by
-  have hs : s.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, Equiv.finsetCongr_apply, map_empty, staircaseSum_empty_left, map_zero] at hρ
-    simp at hρ
-  have ht : t.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, Equiv.finsetCongr_apply (s := ∅), map_empty, staircaseSum_empty_right,
-      map_zero] at hρ
-    simp at hρ
-  have hs' : s'.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, Equiv.finsetCongr_apply, map_empty, staircaseSum_empty_left, map_zero] at hρ'
-    simp at hρ'
-  have ht' : t'.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
-    rw [h, Equiv.finsetCongr_apply (s := ∅), map_empty, staircaseSum_empty_right,
-      map_zero] at hρ'
-    simp at hρ'
+  obtain ⟨hs, ht⟩ := nonempty_and_nonempty_of_mem_support_domCongr_staircaseSum hρ
+  obtain ⟨hs', ht'⟩ := nonempty_and_nonempty_of_mem_support_domCongr_staircaseSum hρ'
   obtain ⟨hc, hst, hcard⟩ := isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ
   obtain ⟨-, hst', hcard'⟩ :=
     isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ'

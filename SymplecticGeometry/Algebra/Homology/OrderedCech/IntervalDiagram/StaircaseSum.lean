@@ -288,6 +288,13 @@ lemma staircaseSum_empty_right (σ : Finset (LinearExtension S)) :
     staircaseSum σ (∅ : Finset (LinearExtension T)) = 0 := by
   rw [staircaseSum, dite_eq_right (by simp)]
 
+/-- Both sets are nonempty when the signed staircase sum of `σ` and `τ` has a set in its
+support. -/
+lemma nonempty_and_nonempty_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} {ρ : Finset (LinearExtension (S × T))}
+    (hρ : ρ ∈ (staircaseSum σ τ).support) : σ.Nonempty ∧ τ.Nonempty := by
+  refine ⟨ne_empty_iff_nonempty.1 ?_, ne_empty_iff_nonempty.1 ?_⟩ <;> rintro rfl <;> simp at hρ
+
 /-- The faces of the signed staircase sum of flags `σ` and `τ` with `p + 1` and `q + 1` vertices,
 `1 ≤ p + q`: the face of the staircase flag along `c` that removes its `k`-th vertex comes with the
 sign `sign c.shufflePerm * (-1) ^ k`, since exactly `k` vertices of the flag lie before that
