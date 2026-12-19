@@ -278,6 +278,7 @@ def sectionInChart (y : M) (u : ℝ → (Σ i, C i) → M)
   (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z)).comp (s t z)
 
 omit [IsManifold I ∞ M] in
+/-- The definition of the reading of a family of sections in a chart. -/
 theorem sectionInChart_def (y : M) (u : ℝ → (Σ i, C i) → M)
     (s : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) (t : ℝ) :
     sectionInChart y u s z t = (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z)).comp (s t z) :=
@@ -313,6 +314,7 @@ def sectionDeriv (u : ℝ → (Σ i, C i) → M)
   sectionLinearization 𝓘(ℝ) (F := ℂ →L[ℝ] E')
     (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) (fun t ↦ u t z) (fun t ↦ s t z) 0 (1 : ℝ)
 
+/-- The definition of the derivative of a family of sections. -/
 theorem sectionDeriv_def (u : ℝ → (Σ i, C i) → M)
     (s : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) :
     sectionDeriv u s z = sectionLinearization 𝓘(ℝ) (F := ℂ →L[ℝ] E')
@@ -326,8 +328,8 @@ variable {u : ℝ → (Σ i, C i) → M}
 /-- **The derivative of a family of sections in a chart.** At a zero, `s 0 z = 0`, of a family
 along a family of maps continuous at `0`, if the reading of the family in the extended chart of
 `M` at `y` is differentiable at `0`, the derivative of the family is the derivative of that
-reading at `0`, followed by the inverse of the derivative of the chart at `u 0 z`. In particular
-it does not depend on `y`. -/
+reading at `0`, followed by the inverse of the derivative of the chart at `u 0 z`, for every `y`
+whose chart contains `u 0 z`. In particular it does not depend on `y`. -/
 theorem sectionDeriv_eq_inverse_comp_deriv (y : M) (hy : u 0 z ∈ (chartAt H' y).source)
     (hu : ContinuousAt (fun t ↦ u t z) 0) (hs : DifferentiableAt ℝ (sectionInChart y u s z) 0)
     (h0 : s 0 z = 0) :
@@ -449,6 +451,8 @@ theorem isComplexAntilinear_sectionDeriv (J : SmoothAlmostComplexStructure I M)
         ((trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u t z)
           (s t z v)))))
     rw [e1, ← map_neg, ← h]
+    -- `ContinuousLinearMap.comp_apply`, which `rw` cannot use here: it sees `s t z` as a map
+    -- into `T_{u t z} M` and the chart derivative as a map out of a fibre written differently.
     rfl
   have hA0 : sectionInChart (u 0 z) u s z 0 = 0 := by
     rw [sectionInChart_def, h0]
