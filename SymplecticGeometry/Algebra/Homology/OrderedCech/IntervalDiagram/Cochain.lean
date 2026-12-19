@@ -614,8 +614,8 @@ theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
 relative to an order-connected subset). Let `T ⊆ S` be order-connected with a greatest element
 `m`, and let `A` be an interval diagram of cochain complexes on `S` which is acyclic on the
 intervals `[s, t]` not contained in `T` and whose arrows `A[s, t] ⟶ A[s, t']` shrinking an interval
-in `T` at its upper end are quasi-isomorphisms. Then the inclusion of `A[m, m]` in the homotopy
-colimit of `A` is a quasi-isomorphism. -/
+in `T` at its upper end are quasi-isomorphisms. Then `vertexHocolimι A m : A[m, m] ⟶ hocolim A`,
+the summand of the one-vertex flag `m`, is a quasi-isomorphism. -/
 theorem quasiIso_vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) {T : Set S} {m : S}
     (hT : T.OrdConnected) (hm : IsGreatest T m)
     (hA₀ : ∀ I : NonemptyInterval S, ¬ (I.fst ∈ T ∧ I.snd ∈ T) → (A.obj (op I)).Acyclic)
@@ -685,8 +685,8 @@ theorem quasiIso_vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) 
 /-- **The top value of an interval diagram computes its homotopy colimit** (Pardon, Lemma A.7.3).
 Let `S` be a finite partially ordered set with a greatest element `⊤`, and let `A` be an interval
 diagram of cochain complexes on `S` whose arrows `A[s, t] ⟶ A[s, t']` shrinking an interval at
-its upper end are quasi-isomorphisms. Then the inclusion of `A[⊤, ⊤]` in the homotopy colimit of
-`A` is a quasi-isomorphism.
+its upper end are quasi-isomorphisms. Then `vertexHocolimι A ⊤ : A[⊤, ⊤] ⟶ hocolim A` is a
+quasi-isomorphism.
 
 Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the second statement. -/
 theorem quasiIso_vertexHocolimι_top [OrderTop S] (A : IntervalDiagram S (CochainComplex D ℤ))
