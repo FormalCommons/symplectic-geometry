@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Normed.Module.Basic
 public import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Sheaves.Functors
-public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 import Mathlib.Algebra.Category.ModuleCat.Basic
 import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend

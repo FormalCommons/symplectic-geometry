@@ -9,6 +9,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
@@ -155,6 +156,15 @@ for the cone along any support map and used for both cones.
   `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, `p = n + 1` and coefficients
   in a module. Its cohomology in degree `0` is then a K-sheaf, by Tau Ceti's
   `TopCat.KPresheaf.IsPure.isKSheaf_homology_zero`.
+* `SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`: the pullback of the cone along a
+  support map `Z` by a continuous map `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the cone
+  along `K ↦ Z (f K)`.
+* `SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_coeOrderHom` and
+  `SymplecticGeometry.relativeConeKPresheafPullbackIso`: for any `X ⊆ M`, the cone on `M` pulled
+  back along the inclusion `X → M` and the cone on `OnePoint X` pulled back along
+  `X → OnePoint X` are equal, hence isomorphic as K-presheaves on `X`: both are the cone along
+  `K ↦ K` seen in `M`
+  (`SymplecticGeometry.coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe`).
 
 ## References
 
@@ -767,6 +777,112 @@ theorem isPure_relativeConeKPresheaf (hX : IsClosed X) (hN : IsTameBoundarySubse
     (isClosed_relativeConeSupport hX)
 
 end Pure
+
+/-! ### The cones on `M` and on `OnePoint X`, pulled back to `X` -/
+
+section Pullback
+
+variable {X N} {Y Y' : TopCat.{w}}
+
+/-- The pullback of the relative cone K-presheaf along a support map `Z` on `Y` by a continuous
+map `f : Y' ⟶ Y` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the relative cone K-presheaf along
+the support map `K ↦ Z (f K)` on `Y'`. -/
+lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' ⟶ Y) :
+    (TopCat.KPresheaf.pullback f).obj (relativeConeKPresheafOf R N Z p) =
+      relativeConeKPresheafOf R N
+        (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p := by
+  -- Restricted along `K ↦ f K`, the inclusion morphism along `Z` is the one along
+  -- `K ↦ Z (f K)`. Its two sides have the same type because the restricted K-presheaves of
+  -- relative chains are those along the composite support maps, which
+  -- `TauCeti.pullback_obj_localChainKPresheaf` states.
+  have h : Functor.whiskerLeft (Compacts.map_mono f f.hom.continuous).functor.op
+      (relativeConeInclusion R N Z p) =
+        relativeConeInclusion R N
+          (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p := by
+    ext K : 2
+    simp only [Functor.whiskerLeft_app, relativeConeInclusion_app]
+    -- The two sides differ only in the proofs of the inclusions of supports.
+    rfl
+  rw [relativeConeKPresheafOf_def, relativeConeKPresheafOf_def, TopCat.KPresheaf.pullback,
+    Functor.whiskeringLeft_obj_obj, NatTrans.comp_mappingConeFunctor]
+  exact congrArg NatTrans.mappingConeFunctor h
+
+/-- For a compact subset `K` of `X ⊆ M`, the support `K' ∩ X` of its image `K'` in `OnePoint X`
+is `K`, seen in `M`. -/
+@[simp]
+lemma relativeConeSupport_map_coe (K : Compacts X) :
+    relativeConeSupport X (K.map ((↑) : X → OnePoint X) OnePoint.continuous_coe) =
+      (↑) '' (K : Set X) := by
+  rw [relativeConeSupport_apply, Compacts.coe_map,
+    preimage_image_eq _ OnePoint.coe_injective]
+
+variable (X N)
+
+/-- The support maps of the two relative cones, pulled back to the compact subsets of `X ⊆ M`,
+agree: both send `K` to `K` seen in `M`, the first through the inclusion `X → M`, the second
+through `X → OnePoint X` and `relativeConeSupport X`. -/
+theorem coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe :
+    (Compacts.coeOrderHom (TopCat.of M)).comp
+        ⟨Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
+          (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous, Compacts.map_mono _ _⟩ =
+      (relativeConeSupport X).comp
+        ⟨Compacts.map (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩).hom.continuous,
+          Compacts.map_mono _ _⟩ := by
+  ext K : 2
+  simp
+
+/-- The relative cone K-presheaf on `M` (along `Compacts.coeOrderHom`), pulled back along the
+inclusion `X → M`, equals the relative cone K-presheaf `relativeConeKPresheaf R X N p` on
+`OnePoint X`, pulled back along `X → OnePoint X`, for any `X ⊆ M`: on a compact `K ⊆ X`, both are
+the mapping cone of `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)`, with `K` seen in `M`. -/
+theorem pullback_obj_relativeConeKPresheafOf_coeOrderHom :
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) =
+      (TopCat.KPresheaf.pullback
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+        (relativeConeKPresheaf R X N p) := by
+  rw [relativeConeKPresheaf_def, pullback_obj_relativeConeKPresheafOf,
+    pullback_obj_relativeConeKPresheafOf,
+    coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe]
+
+/-- The isomorphism of K-presheaves on `X ⊆ M` between the pullback of the relative cone
+K-presheaf on `M` along the inclusion `X → M` and the pullback of
+`relativeConeKPresheaf R X N p` along `X → OnePoint X`, natural in the compact subsets of `X`.
+It is `eqToIso` of their equality `pullback_obj_relativeConeKPresheafOf_coeOrderHom`, so each of
+its components is an `eqToHom` (`relativeConeKPresheafPullbackIso_hom_app`,
+`relativeConeKPresheafPullbackIso_inv_app`). -/
+def relativeConeKPresheafPullbackIso :
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) ≅
+      (TopCat.KPresheaf.pullback
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+        (relativeConeKPresheaf R X N p) :=
+  eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p)
+
+lemma relativeConeKPresheafPullbackIso_def :
+    relativeConeKPresheafPullbackIso R X N p =
+      eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) :=
+  (rfl)
+
+/-- The component at `K` of `relativeConeKPresheafPullbackIso` is the `eqToHom` of the equality
+of the values at `K` of the two pullbacks. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_hom_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.hom, eqToHom_app]
+
+/-- The component at `K` of the inverse of `relativeConeKPresheafPullbackIso` is the `eqToHom`
+of the equality of the values at `K` of the two pullbacks, read from right to left. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_inv_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).inv.app K =
+      eqToHom (Functor.congr_obj
+        (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p).symm K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.inv, eqToHom_app]
+
+end Pullback
 
 end SymplecticGeometry
 
