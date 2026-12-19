@@ -189,24 +189,40 @@ noncomputable def ofSubsetComplSingletonPreimageValIso (hYW : Y ⊆ W) (hy : y �
       hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
       inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
 
-/-- `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+/-- The map of spaces of `ofSubsetComplSingletonPreimageValIso` is the inclusion of `Y` into the
+preimage of `Y` in `W`. -/
 @[simp]
-lemma ofSubsetComplSingletonPreimageValIso_hom_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y) (x : Y) :
-    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).hom x).val.val = x.val := by
+lemma ofSubsetComplSingletonPreimageValIso_hom_fst (hYW : Y ⊆ W) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).hom =
+      TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, hYW x.property⟩, x.property⟩, by fun_prop⟩ := by
+  ext x
   rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_hom, Hom.fst_comp,
     ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_hom_fst_apply]
   dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk]
+  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
-/-- The inverse of `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+/-- The map of spaces of the inverse of `ofSubsetComplSingletonPreimageValIso` sends a point of
+the preimage of `Y` in `W` to the same point of `Y`. -/
 @[simp]
-lemma ofSubsetComplSingletonPreimageValIso_inv_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y)
-    (x : ((↑) : W → X) ⁻¹' Y) :
-    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).inv x).val = x.val.val := by
+lemma ofSubsetComplSingletonPreimageValIso_inv_fst (hYW : Y ⊆ W) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).inv =
+      TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, x.property⟩, by fun_prop⟩ := by
+  ext x
   rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_inv, Hom.fst_comp,
     ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_inv_fst_apply]
   dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk]
+  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+
+/-- `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+lemma ofSubsetComplSingletonPreimageValIso_hom_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y) (x : Y) :
+    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).hom x).val.val = x.val := by
+  rw [ofSubsetComplSingletonPreimageValIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+
+/-- The inverse of `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
+lemma ofSubsetComplSingletonPreimageValIso_inv_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y)
+    (x : ((↑) : W → X) ⁻¹' Y) :
+    (Hom.fst (ofSubsetComplSingletonPreimageValIso hYW hy).inv x).val = x.val.val := by
+  rw [ofSubsetComplSingletonPreimageValIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 end ComplSingleton
 
