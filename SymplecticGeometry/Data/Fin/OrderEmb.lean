@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.Fin.Basic
 public import TauCeti.Order.Interval.Set.Fin
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Order embeddings of `Fin` onto faces of a simplex
@@ -24,6 +25,7 @@ composites.
 
 ## Main results
 
+* `Fin.range_omitOrderEmb`: the range of `Fin.omitOrderEmb n k h` is the complement of `k`.
 * `Fin.omitOrderEmb_trans_omitOrderEmb`: the simplicial identity for omitting two vertices.
 * `Fin.omitOrderEmb_trans_castLEOrderEmb`: omitting a vertex of an initial segment.
 * `Fin.intervalOrderEmb_trans_castLEOrderEmb`: a final segment of an initial segment is an
@@ -40,11 +42,22 @@ namespace Fin
 def omitOrderEmb (n k : ℕ) (h : k < n) : Fin (n - 1 + 1) ↪o Fin (n + 1) :=
   (Fin.castOrderIso (by omega)).toOrderEmbedding.trans (Fin.succAboveOrderEmb ⟨k, by omega⟩)
 
+lemma omitOrderEmb_apply (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
+    omitOrderEmb n k h i = (⟨k, by omega⟩ : Fin (n + 1)).succAbove (i.cast (by omega)) := (rfl)
+
+/-- The face omitting `k` hits every vertex of `[0 … n]` except `k`. -/
+@[simp]
+lemma range_omitOrderEmb (n k : ℕ) (h : k < n) :
+    Set.range (omitOrderEmb n k h) = {⟨k, by omega⟩}ᶜ := by
+  ext j
+  simp only [Set.mem_range, Set.mem_compl_singleton_iff, omitOrderEmb_apply]
+  refine ⟨fun ⟨i, hi⟩ => hi ▸ Fin.succAbove_ne _ _, fun hj => ?_⟩
+  obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hj
+  exact ⟨i.cast (by omega), by simp⟩
+
 lemma val_omitOrderEmb (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
     (omitOrderEmb n k h i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
-  simp only [omitOrderEmb, RelEmbedding.coe_trans, Function.comp_apply,
-    Fin.succAboveOrderEmb_apply, Fin.succAbove, Fin.lt_def]
-  split_ifs <;> simp_all
+  simp [omitOrderEmb_apply, Fin.val_succAbove]
 
 lemma val_omitOrderEmb_of_lt {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
     (hi : (i : ℕ) < k) : (omitOrderEmb n k h i : ℕ) = i := by simp [val_omitOrderEmb, hi]
