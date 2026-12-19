@@ -18,10 +18,10 @@ map into `N` is determined by its components in those degrees
 along `e` is such a complex, by Mathlib's instance.
 
 A limit of complexes that are all strictly supported on `e` is strictly supported on `e`
-(`HomologicalComplex.isStrictlySupported_limit`): evaluation in a degree preserves limits, and a
-limit of zero objects is zero. As Mathlib's `CochainComplex.IsStrictlyLE n` and
-`CochainComplex.IsStrictlyGE n` are strict supports on embeddings, instance search finds this for
-them too.
+(`HomologicalComplex.isStrictlySupported_limit`): evaluation in a degree preserves limits, and
+the identity of a limit of zero objects agrees with `0` after every projection, so it is `0`.
+As Mathlib's `CochainComplex.IsStrictlyLE n` and `CochainComplex.IsStrictlyGE n` are strict
+supports on embeddings, instance search finds this for them too.
 -/
 
 public section
@@ -46,11 +46,13 @@ lemma hom_ext_of_isStrictlySupported {M N : HomologicalComplex C c'} [N.IsStrict
 
 /-- A limit of complexes that are strictly supported on an embedding of complex shapes `e` is
 strictly supported on `e`. -/
-instance isStrictlySupported_limit [HasZeroObject C] {J : Type*} [Category* J]
-    [HasLimitsOfShape J C] (F : J ⥤ HomologicalComplex C c')
+instance isStrictlySupported_limit {J : Type*} [Category* J]
+    (F : J ⥤ HomologicalComplex C c') [∀ i', HasLimit (F ⋙ eval C c' i')]
     [∀ j, (F.obj j).IsStrictlySupported e] : (limit F).IsStrictlySupported e where
-  isZero i' hi' := (isLimitOfPreserves (eval C c' i') (limit.isLimit F)).isZero_pt
-    (Functor.isZero _ fun j ↦ (F.obj j).isZero_X_of_isStrictlySupported e i' hi')
+  isZero i' hi' := by
+    rw [IsZero.iff_id_eq_zero]
+    exact (isLimitOfPreserves (eval C c' i') (limit.isLimit F)).hom_ext
+      fun j ↦ ((F.obj j).isZero_X_of_isStrictlySupported e i' hi').eq_of_tgt _ _
 
 end HomologicalComplex
 
