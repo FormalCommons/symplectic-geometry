@@ -44,6 +44,9 @@ in bidegree `(e₁.f i, e₂.f j)`. The signs are those of `HomologicalComplex�
   compatible with the signs `t` (`ComplexShape.Embedding.AreTotalCompatible`), `F` can be applied
   to the extensions with values in complexes over `c₁₂'` whenever it can be applied to `K₁` and
   `K₂` over `c₁₂`.
+* `HomologicalComplex.hasMapBifunctor_extend_embeddingUpIntLE`: the instance for the extensions of
+  chain complexes over `ℕ` along `ComplexShape.embeddingUpIntLE N` and
+  `ComplexShape.embeddingUpIntLE M`.
 
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.Bifunctor`
 and `Mathlib.Algebra.Homology.Embedding.Extend`. The isomorphism of bicomplexes and its lemmas
@@ -362,5 +365,14 @@ lemma mapBifunctorExtendIso_hom_naturality (f₁ : K₁ ⟶ L₁) (f₂ : K₂ �
     HomologicalComplex₂.total.map_comp_assoc]
 
 end Total
+
+/-- If `F` can be applied to chain complexes `K₁` and `K₂` over `ℕ`, then it can be applied to
+their extensions along `ComplexShape.embeddingUpIntLE N` and `ComplexShape.embeddingUpIntLE M`,
+with values in cochain complexes over `ℤ`. -/
+instance hasMapBifunctor_extend_embeddingUpIntLE (K₁ : ChainComplex C₁ ℕ) (K₂ : ChainComplex C₂ ℕ)
+    [HasMapBifunctor K₁ K₂ F (ComplexShape.down ℕ)] (N M : ℤ) :
+    HasMapBifunctor (K₁.extend (ComplexShape.embeddingUpIntLE N))
+      (K₂.extend (ComplexShape.embeddingUpIntLE M)) F (ComplexShape.up ℤ) :=
+  hasMapBifunctor_extend F K₁ K₂ (ComplexShape.areTotalCompatible_embeddingUpIntLE N M)
 
 end HomologicalComplex
