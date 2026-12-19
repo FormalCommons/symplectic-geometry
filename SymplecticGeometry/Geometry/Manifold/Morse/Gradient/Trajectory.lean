@@ -85,7 +85,7 @@ theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {
   exact (isMIntegralCurve_negGradientFlow g hf x).strictAnti_comp_neg_mgradient hf hx₀
 
 /-- **`f` strictly decreases along a trajectory between two distinct points.** For a point `z`
-whose orbit under the negative gradient flow of `f` runs from `a` to `b ≠ a`, the function
+whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, the function
 `t ↦ f (φ t z)` is strictly antitone. -/
 theorem strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
