@@ -483,6 +483,11 @@ def borelChainMap :
       (𝟭 C).prod circleBorel.base.{u} ⋙ chainsFunctor C :=
   Functor.whiskerRight (NatTrans.prod (𝟙 _) circleBorel) (chainsFunctor C)
 
+lemma borelChainMap_app (X : C × CirclePair.{u}) :
+    (borelChainMap C).app X = (chainsFunctor C).map
+      ((𝟙 X.1, circleBorel.app X.2) : (X.1, _) ⟶ (X.1, _)) :=
+  (rfl)
+
 variable [HasBinaryBiproducts C]
 
 /-- The cone of the Borel projection as a functor of the coefficient object and the circle pair:
@@ -493,6 +498,7 @@ the mapping cone of `circleChains.borelChainMap`. -/
 noncomputable def bifunctor : C × CirclePair.{u} ⥤ CochainComplex C ℤ :=
   NatTrans.mappingConeFunctor (borelChainMap C)
 
+@[simp]
 lemma bifunctor_obj (X : C × CirclePair.{u}) :
     (bifunctor C).obj X = CochainComplex.mappingCone ((borelChainMap C).app X) :=
   (rfl)
@@ -513,6 +519,9 @@ $(E(Y), E(Y'))$ to $(B(Y), B(Y'))$ (`circleBorel`), with chain degree $n$ read i
 $1 - n$. In cochain degree $-j$ it is $C_j(E(Y), E(Y')) \oplus C_{j+1}(B(Y), B(Y'))$, the chain
 degree $j + 1$ of the cone of $\pi_*$; so the equivariant chains $C^{S^1}_{j-1}$, the chain degree
 $j + 1$ of that cone, sit in cochain degree $-j$. It is functorial in equivariant maps of pairs. -/
+-- Exposed so that its values and maps are definitionally those of `circleChains.bifunctor`: the
+-- statement of `circleChains_map` typechecks only then.
+@[expose]
 noncomputable def circleChains (R : Type u) [Ring R] :
     CirclePair.{u} ⥤ CochainComplex (ModuleCat.{u} R) ℤ :=
   Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ circleChains.bifunctor (ModuleCat.{u} R)
@@ -521,6 +530,18 @@ open CategoryTheory in
 lemma circleChains_def (R : Type u) [Ring R] :
     circleChains R =
       Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ circleChains.bifunctor (ModuleCat.{u} R) :=
+  (rfl)
+
+open CategoryTheory in
+lemma circleChains_obj (R : Type u) [Ring R] (P : CirclePair.{u}) :
+    (circleChains R).obj P =
+      (circleChains.bifunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, P) :=
+  (rfl)
+
+open CategoryTheory in
+lemma circleChains_map (R : Type u) [Ring R] {P Q : CirclePair.{u}} (f : P ⟶ Q) :
+    (circleChains R).map f = (circleChains.bifunctor (ModuleCat.{u} R)).map
+      ((𝟙 (ModuleCat.of R R), f) : (ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)) :=
   (rfl)
 
 namespace circleChains
@@ -544,6 +565,7 @@ noncomputable def diagonalAction (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ Ci
 
 variable (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
 
+@[simp]
 lemma diagonalAction_obj (Y : SingleObj G) :
     (diagonalAction L P).obj Y = (bifunctor C).obj (L.obj Y, P.obj Y) :=
   (rfl)
@@ -632,7 +654,7 @@ theorem mono_map_of_subset (R : Type u) [Ring R]
     (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
       y ∈ Set.range (forget.obj P).map) (n : ℤ) :
     Mono (((circleChains R).map f).f n) := by
-  rw [circleChains_def, Functor.comp_map, Prod.sectR_map]
+  rw [circleChains_map]
   exact mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
 
 end circleChains

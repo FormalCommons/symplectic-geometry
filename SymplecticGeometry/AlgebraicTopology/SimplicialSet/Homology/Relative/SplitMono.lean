@@ -17,7 +17,9 @@ relative chains `SSetPair.chainComplexMap f R` is a split monomorphism
 (`SSetPair.isSplitMono_chainComplexMap_f`).
 
 A retraction of the ambient chains sends each simplex in the image of `f` back to the simplex it
-comes from and the other simplices to zero. By the preimage condition it sends the chains of the
+comes from and the other simplices to zero; this construction, and the proof that it is a
+retraction, are those of Tau Ceti's `TauCeti.isSplitMono_sigmaMap'`, applied to the cofan of
+simplices. By the preimage condition it sends the chains of the
 subspace of `P'` to those of the subspace of `P`, so it descends to relative chains. This is the
 argument of Tau Ceti's `TauCeti.TopTriple.isSplitMono_singularChainComplexMap_innerToTotal_f`,
 for the inclusion of the subspace of a triple, applied to a map of pairs.
