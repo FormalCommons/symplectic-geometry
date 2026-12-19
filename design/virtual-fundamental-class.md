@@ -519,7 +519,7 @@ lines; the issues may move a declaration to the file of its topic.
    to a positive multiple of the first coordinate induces), and the equalities of
    `(𝓡∂ (n + 1)).boundary M` and `(𝓡∂ (n + 1)).interiorOpens M` for it with
    `I.boundary M` and `I.interiorOpens M`.
-3. `AlgebraicTopology/Singular/LocalHomology/Boundary/RelativeCone.lean`:
+3. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/BoundaryMap.lean`:
    with $\mathcal G$ = `relativeConeHomologyZeroSheaf (ModuleCat.of k k)`
    for $N=\partial M$ under step 2 (no new definition):
    - `relativeConeHomologyZeroSheafBoundaryMap`: $\mathcal G\to

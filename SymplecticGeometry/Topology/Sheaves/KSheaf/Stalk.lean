@@ -31,7 +31,9 @@ file identifies the two, and through the counit of Tau Ceti's equivalence of she
 Both are natural: in the presheaf (`TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality`) and in
 the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`). So a morphism of presheaves is an isomorphism
 on the values on `{x}` exactly when it is one on the stalks at `x`
-(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`).
+(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`), and the sheaf of a morphism of
+K-sheaves `φ` is an isomorphism on the stalks at `x` exactly when `φ` is one on `{x}`
+(`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`).
 
 ## Main results
 
@@ -175,23 +177,27 @@ theorem stalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   simp [Presheaf.stalkFunctor_map_germ_assoc]
 
+/-- The map on stalks at `x` of the sheaf of a morphism of K-sheaves `φ` is an isomorphism
+exactly when the component of `φ` on the compact set `{x}` is an isomorphism. -/
+theorem isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff {F G : KSheaf C X} (φ : F ⟶ G)
+    (x : X) :
+    IsIso ((Presheaf.stalkFunctor C x).map ((sheafEquivKSheaf C X).inverse.map φ).hom) ↔
+      IsIso (φ.hom.app (op {x})) := by
+  -- `sheafEquivKSheaf_inverse_map_hom` leaves the stalks typed as those of
+  -- `(sheafEquivKSheaf C X).inverse.obj F`, which `exact` identifies with those of
+  -- `F.obj.toPresheaf` (`sheafEquivKSheaf_inverse_obj_obj`); rewriting further would not typecheck.
+  rw [sheafEquivKSheaf_inverse_map_hom]
+  exact (MorphismProperty.isomorphisms C).arrow_mk_iso_iff
+    (Arrow.isoMk (stalkIso F x) (stalkIso G x) (stalkIso_hom_naturality φ x).symm)
+
 include instCC in
 /-- On a locally compact Hausdorff space, a morphism of K-sheaves is an isomorphism as soon as its
 component on the compact set `{x}` is an isomorphism for every point `x`. -/
 theorem isIso_of_forall_isIso_app_singleton {F G : KSheaf C X} (φ : F ⟶ G)
     (h : ∀ x : X, IsIso (φ.hom.app (op {x}))) : IsIso φ := by
-  have (x : X) :
-      IsIso ((Presheaf.stalkFunctor C x).map (KPresheaf.toPresheafFunctorMap φ.hom)) := by
-    have := h x
-    rw [(Iso.eq_comp_inv _).2 (stalkIso_hom_naturality φ x)]
-    infer_instance
-  -- `sheafEquivKSheaf_inverse_map_hom` leaves the stalks typed as those of
-  -- `(sheafEquivKSheaf C X).inverse.obj F`, which `exact` identifies with those of
-  -- `F.obj.toPresheaf` (`sheafEquivKSheaf_inverse_obj_obj`); rewriting further would not typecheck.
   have (x : X) : IsIso ((Presheaf.stalkFunctor C x).map
-      ((sheafEquivKSheaf C X).inverse.map φ).hom) := by
-    rw [sheafEquivKSheaf_inverse_map_hom]
-    exact this x
+      ((sheafEquivKSheaf C X).inverse.map φ).hom) :=
+    (isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff φ x).2 (h x)
   have := Presheaf.isIso_of_stalkFunctor_map_iso ((sheafEquivKSheaf C X).inverse.map φ)
   exact isIso_of_reflects_iso φ (sheafEquivKSheaf C X).inverse
 

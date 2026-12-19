@@ -12,7 +12,7 @@ import Mathlib.CategoryTheory.Filtered.Final
 import SymplecticGeometry.CategoryTheory.Limits.Final
 
 /-!
-# Stalks of a pushforward along an inducing map and of a sheaf pullback
+# Stalks of a pushforward and of a sheaf pullback
 
 For a continuous map `f : X → Y` and a presheaf `F` on `X`, Mathlib's
 `TopCat.Presheaf.stalkPushforward` is the comparison map `(f_* F)_{f x} → F_x`, and
@@ -31,9 +31,13 @@ stalks (Tau Ceti's `TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`), so the 
 pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes it on germs
 through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
 
-Finally, a morphism of presheaves that is an isomorphism on a cofinal family of open
+A morphism of presheaves that is an isomorphism on a cofinal family of open
 neighbourhoods of `x` is an isomorphism on the stalks at `x`: such a family is final among the
 open neighbourhoods of `x`, so `CategoryTheory.Functor.Final.isIso_colimMap` applies.
+
+The stalk of a pushforward `f_* F` of a sheaf vanishes off the closure of the range of `f`, for
+sheaves with values in any category with colimits and zero morphisms: near such a point the
+sections of `f_* F` are those of `F` over the empty set, which form a terminal object.
 
 ## Main declarations
 
@@ -56,6 +60,8 @@ open neighbourhoods of `x`, so `CategoryTheory.Functor.Final.isIso_colimMap` app
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
+* `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
+  point outside the closure of the range of `f` is zero.
 -/
 
 public section
@@ -289,6 +295,35 @@ theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
       germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
   rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc, ← reassoc_of% key,
     Iso.inv_hom_id, Category.comp_id]
+
+section Zero
+
+variable {C : Type u} [Category.{v} C] [HasColimits.{v} C] [HasZeroMorphisms C]
+  {X Y : TopCat.{v}}
+
+/-- The stalk of a pushforward `f_* F` vanishes at every point outside the closure of the range
+of `f`: such a point has an open neighbourhood whose preimage is empty, where the sections of
+`f_* F` form a terminal, hence zero, object.
+
+This generalizes Tau Ceti's `TauCeti.Topology.isZero_stalk_pushforward_of_notMem_closure_range`
+from sheaves of abelian groups to sheaves with values in any category with colimits and zero
+morphisms; the proof follows it, read on morphisms out of the stalk. -/
+theorem isZero_stalk_pushforward_of_notMem_closure_range (f : X ⟶ Y) (F : X.Sheaf C) {y : Y}
+    (hy : y ∉ closure (Set.range f)) :
+    IsZero (((pushforward C f).obj F).presheaf.stalk y) := by
+  let V : Opens Y := ⟨(closure (Set.range f))ᶜ, isClosed_closure.isOpen_compl⟩
+  rw [IsZero.iff_id_eq_zero]
+  refine Presheaf.stalk_hom_ext _ fun U hyU ↦ ?_
+  have hUV : (Opens.map f).obj (U ⊓ V) = ⊥ := by
+    ext x
+    exact iff_false_intro fun hx ↦ hx.2 (subset_closure (Set.mem_range_self x))
+  have hZ : IsZero (((pushforward C f).obj F).presheaf.obj (op (U ⊓ V))) :=
+    (F.isTerminalOfEqEmpty hUV).isZero
+  rw [← Presheaf.germ_res _ (homOfLE inf_le_left : U ⊓ V ⟶ U) y (show y ∈ U ⊓ V from ⟨hyU, hy⟩),
+    Category.assoc, Category.assoc,
+    hZ.eq_of_src (Presheaf.germ _ _ _ _ ≫ 𝟙 _) (Presheaf.germ _ _ _ _ ≫ 0)]
+
+end Zero
 
 end TopCat.Sheaf
 
