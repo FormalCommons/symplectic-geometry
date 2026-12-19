@@ -52,7 +52,7 @@ The construction composes a Morse chart with the flow as Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.exists_isSliceChart_unstableSet` (`Morse/Stable/Manifold.lean`)
 does on compact manifolds, with a time that depends on the point. The computation of the
 differential and of its kernel follows the proof of Tau Ceti's flow-out theorem
-`TauCeti.isLocalDiffeomorph_globalFlow_comp` (`Flow/FlowOut.lean`; Lee, Theorem 9.20): the
+`TauCeti.isLocalDiffeomorph_globalFlow_comp` (`Flow/FlowOut.lean`; [Lee2013], Theorem 9.20): the
 differential is `dΦ` of the derivative of the time times the field plus the differential of the
 map flowed out, `dΦ` is injective, and the kernel is computed through
 `injective_iff_map_eq_zero`. Here the time varies with the point instead of being a coordinate.
@@ -61,7 +61,8 @@ map flowed out, `dΦ` is injective, and the kernel is computed through
 
 * [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218, 2013, Theorem
   9.20.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Part I, §3.
 * [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Section 2.1.
 -/

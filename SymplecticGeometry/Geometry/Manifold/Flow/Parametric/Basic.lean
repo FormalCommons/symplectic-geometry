@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 
 /-!
 # Smooth families of vector fields and their flows
@@ -22,7 +23,13 @@ states the global form; on a compact manifold every `C¹` field is complete, by 
 `SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent`.
 
 It also gives the simplest such family: a field perturbed by a finite family of fields,
-`X₀ + ∑ i, s i • Y i` with parameter `s : ι → ℝ`.
+`X₀ + ∑ i, s i • Y i` with parameter `s : ι → ℝ`. When the combinations of another family `Z`
+are those of `Y` under a continuous linear map `R` of the parameters, the parameter derivative
+for `Z` is that for `Y` composed with `R` (`TauCeti.mfderiv_flowOf_add_sum_smul_comp_eq`). This
+is the analogue on a manifold of Tau Ceti's `TauCeti.fst_fderiv_perturbedFlow_inr_eq`
+(`TauCeti/Analysis/Calculus/Morse/MorseSmale/Perturbation.lean`), proved here by the chain rule,
+since the flow of one family is that of the other composed with `R`, where Tau Ceti compares the
+two Duhamel integrals.
 
 ## Main declarations
 
@@ -36,6 +43,10 @@ It also gives the simplest such family: a field perturbed by a finite family of 
   `X₀ + ∑ i, s i • Y i` of `C^n` fields is `C^n` in the parameter, the time and the point.
 * `TauCeti.mdifferentiable_flowOf_add_sum_smul`: for fixed time and point, that flow is
   differentiable in the parameter.
+* `TauCeti.mfderiv_flowOf_add_sum_smul_eq_mfderiv_zero`: the derivative of that flow in the
+  parameter at `s` is the derivative at `0` for the perturbations of `X₀ + ∑ i, s i • Y i`.
+* `TauCeti.mfderiv_flowOf_add_sum_smul_comp_eq`: the parameter derivative for a family whose
+  combinations are those of `Y` under a linear map `R` is that for `Y` composed with `R`.
 -/
 
 public section
@@ -67,6 +78,30 @@ theorem ContMDiff.add_sum_smul_param
 end Family
 
 namespace TauCeti
+
+section Recentre
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {ι : Type*} [Fintype ι] {X₀ : (x : M) → TangentSpace I x} {Y : ι → (x : M) → TangentSpace I x}
+
+/-- **Re-centring the parameter of a perturbed flow.** For every parameter `s`, the derivative at
+`s` of `s' ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x` is the derivative at `0` of the same map for the
+perturbations `(X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i` of the field `X₀ + ∑ i, s i • Y i`. -/
+theorem mfderiv_flowOf_add_sum_smul_eq_mfderiv_zero (s : ι → ℝ) (t : ℝ) (x : M) :
+    mfderiv 𝓘(ℝ, ι → ℝ) I (fun s' : ι → ℝ ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x) s =
+      mfderiv 𝓘(ℝ, ι → ℝ) I
+        (fun r : ι → ℝ ↦ flowOf ((X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i) t x) 0 := by
+  have h : (fun r : ι → ℝ ↦ flowOf ((X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i) t x) =
+      fun r ↦ flowOf (X₀ + ∑ i, (r + s) i • Y i) t x := by
+    funext r
+    congr 1
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+    abel
+  rw [h, mfderiv_comp_add_right (fun s' : ι → ℝ ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x) 0 s,
+    zero_add]
+
+end Recentre
 
 variable {E H M F H₁ N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
@@ -127,6 +162,34 @@ theorem mdifferentiable_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
   ((contMDiff_flowOf_add_sum_smul hn hX₀ hY).comp
     (contMDiff_id.prodMk (contMDiff_const.prodMk contMDiff_const))).mdifferentiable
       (ENat.one_le_iff_ne_zero_withTop.1 (mod_cast hn))
+
+/-- **The parameter derivative of a family written through another.** On a compact Hausdorff
+boundaryless `C¹` manifold modelled on a complete space, let `X₀` and every `Y i` be `C¹` vector
+fields, `Z : κ → _` a finite family of vector fields and `R : (κ → ℝ) →L[ℝ] (ι → ℝ)` a
+continuous linear map with `∑ k, r k • Z k = ∑ i, R r i • Y i` for every `r`. Then for every
+time `T`, point `x` and parameter `r`, the derivative at `R r` of
+`s ↦ flowOf (X₀ + ∑ i, s i • Y i) T x`, composed with `R`, is the derivative at `r` of
+`r' ↦ flowOf (X₀ + ∑ k, r' k • Z k) T x`. For instance, if
+`Y = Sum.elim W Z` and `R` extends a parameter of `Z` by zero on the parameters of `W`, then at
+`r = 0` the derivative at `0` for the whole family `Y`, restricted to the parameters of `Z`, is the
+derivative at `0` for `Z`. -/
+theorem mfderiv_flowOf_add_sum_smul_comp_eq {κ : Type*} [Fintype κ]
+    {Z : κ → (x : M) → TangentSpace I x}
+    (hX₀ : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle I M)))
+    (hY : ∀ i, ContMDiff I I.tangent 1 (fun x ↦ (⟨x, Y i x⟩ : TangentBundle I M)))
+    (R : (κ → ℝ) →L[ℝ] (ι → ℝ)) (hR : ∀ r : κ → ℝ, ∑ k, r k • Z k = ∑ i, R r i • Y i)
+    (T : ℝ) (x : M) (r : κ → ℝ) :
+    (mfderiv 𝓘(ℝ, ι → ℝ) I
+        (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) (R r)).comp R =
+      mfderiv 𝓘(ℝ, κ → ℝ) I (fun r : κ → ℝ ↦ flowOf (X₀ + ∑ k, r k • Z k) T x) r := by
+  have hfun : (fun r : κ → ℝ ↦ flowOf (X₀ + ∑ k, r k • Z k) T x) =
+      (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) ∘ R :=
+    funext fun r ↦ by simp only [Function.comp_apply, hR]
+  rw [hfun, mfderiv_comp r (mdifferentiable_flowOf_add_sum_smul le_rfl hX₀ hY T x _)
+    R.mdifferentiableAt, R.mfderiv_eq]
+  -- The two sides differ only in how the tangent spaces at `r` and `R r` are written, as the
+  -- model spaces `κ → ℝ` and `ι → ℝ` or not.
+  rfl
 
 end AddSumSmul
 

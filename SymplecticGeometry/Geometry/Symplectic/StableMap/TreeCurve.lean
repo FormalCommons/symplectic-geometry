@@ -14,9 +14,10 @@ import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 
 A tree of spheres (`SymplecticGeometry.StableCurve.TreeCurve`) whose labels are split into
 ordered and auxiliary ones is a marked nodal curve in Tau Ceti's presentation, with the Riemann
-sphere as every component. This file names that conversion and shows that a stable tree of
-spheres is a stable domain curve of genus `0` in the sense of
-`SymplecticGeometry.IsStableDomainCurve`.
+sphere as every component. This file names that conversion and shows that a tree of spheres is a
+stable domain curve of genus `0` in the sense of `SymplecticGeometry.IsStableDomainCurve` exactly
+when it is a stable tree. Both notions are the stability of the dual graph, so the proof compares
+the two dual graphs and needs no automorphisms.
 
 ## Main definitions
 
@@ -25,6 +26,9 @@ spheres is a stable domain curve of genus `0` in the sense of
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.isStableDomainCurve_toAuxiliaryMarkedCurve_iff`: a
+  tree of spheres, with its labels split into ordered and auxiliary ones, is a stable curve of
+  genus `0` exactly when it is a stable tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.isStableDomainCurve`: a stable tree of
   spheres, with its labels split into ordered and auxiliary ones, is a stable curve of genus `0`.
 
@@ -53,17 +57,24 @@ abbrev toAuxiliaryMarkedCurve {N R : Type*} (C : TreeCurve (N ⊕ R)) :
     AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R :=
   ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
 
+/-- **A tree of spheres is a stable domain curve exactly when it is a stable tree.** A tree of
+spheres whose labels are split into `n` ordered and `r` auxiliary ones, seen as a marked nodal
+curve with these labels, is a stable domain curve of arithmetic genus `0` exactly when it is
+stable as a tree: both say that its dual graph, every component having genus `0`, is stable. -/
+theorem isStableDomainCurve_toAuxiliaryMarkedCurve_iff {n r : ℕ}
+    {C : TreeCurve (Fin n ⊕ Fin r)} :
+    IsStableDomainCurve 0 C.toAuxiliaryMarkedCurve ↔ C.IsStable :=
+  ⟨fun h ↦ C.isStable_def.mpr
+      (by simpa only [surfaceGenus_onePoint_complex] using h.isStable_dualGraph),
+    fun hC ↦ .mk (by simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph)
+      (by simpa only [surfaceGenus_onePoint_complex] using C.isStable_def.mp hC)⟩
+
 /-- **A stable tree of spheres is a stable curve of genus `0`.** A stable tree of spheres whose
 labels are split into `n` ordered and `r` auxiliary ones, seen as a marked nodal curve with these
 labels, is a stable domain curve of arithmetic genus `0`. -/
 theorem IsStable.isStableDomainCurve {n r : ℕ} {C : TreeCurve (Fin n ⊕ Fin r)}
-    (hC : C.IsStable) : IsStableDomainCurve 0 C.toAuxiliaryMarkedCurve := by
-  have hP : IsPrestableDomain 0 C.toAuxiliaryMarkedCurve :=
-    .mk (by simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph)
-  rw [hP.isStableDomainCurve_iff_finite_ordered (fun _ ↦ Diffeomorph.refl _ _ _),
-    AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
-      (fun _ ↦ Diffeomorph.refl _ _ _)]
-  exact C.isStable_iff_forall_two_lt_encard.1 hC
+    (hC : C.IsStable) : IsStableDomainCurve 0 C.toAuxiliaryMarkedCurve :=
+  isStableDomainCurve_toAuxiliaryMarkedCurve_iff.mpr hC
 
 end StableCurve.TreeCurve
 

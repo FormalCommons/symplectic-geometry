@@ -5,10 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Diffeomorph
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 
 /-!
 # Flowing down between level slices of an unstable manifold
@@ -30,17 +33,20 @@ point lies on the same trajectory. So the library's results on the map to a leve
 (`Flow/LevelCrossing.lean`), apply to the flow of `X`: the level point is `C^n` at `x`, and the
 kernel of its derivative is the line through `X x`. As `f` composed with the level point is
 constant near `x`, that derivative takes values in the kernel of `df` at the crossing point.
+For a `C^n` function `f`, the library's `Flow.levelSliceDiffeomorph` then makes the level point a
+`C^n` diffeomorphism between any two smoothly embedded slices of `W^u(a) ∩ W^s(b)` on levels
+strictly between `f b` and `f a`.
 
 ## Main results
 
 * `exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc`, in the namespace
   `TauCeti.IsAdaptedPseudoGradient`: a point of `W^u(p)` on the level `c` lies on a trajectory
   from `p` to a critical point below `d`.
-* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level`: the level point on
-  `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 * `unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq`, in the namespace
   `TauCeti.IsAdaptedPseudoGradient`: the orbit of each point of `W^u(p) ∩ {f = c}` meets the
   level `d`.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level`: the level point on
+  `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 * `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_unstableSet_inter_level`: the level
   point on `d` is continuous on `W^u(p) ∩ {f = c}`, by
   `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint`, as `d` is a regular value.
@@ -66,6 +72,8 @@ constant near `x`, that derivative takes values in the kernel of `df` at the cro
   the line through `X`.
 * `TauCeti.IsAdaptedPseudoGradient.range_mfderiv_levelPoint_le_ker`: its derivative takes values
   in the kernel of `df` at the crossing point.
+* `TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph`: the level point is a `C^n`
+  diffeomorphism between two smoothly embedded level slices of `W^u(a) ∩ W^s(b)`.
 
 ## References
 
@@ -102,6 +110,17 @@ theorem exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc (hcp : c 
     (hX.mfderiv_eq_zero_of_mem_stableSet hxb.2))
   exact ⟨b, hpb, hxb, lt_of_not_ge fun hdb ↦ hb ⟨hdb, hxc ▸ hbx.le⟩⟩
 
+/-- Let `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. The orbit of
+each point of the slice `W^u(p) ∩ {f = c}` meets the level `d`. -/
+theorem unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq (hdc : d ≤ c)
+    (hcp : c < f p) (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+    hX.flow.unstableSet p ∩ {x | f x = c} ⊆ {x | ∃ t, f (hX.flow t x) = d} := by
+  intro x ⟨hx, hxc⟩
+  obtain ⟨b, -, hxb, hbd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
+    (hdc.trans_lt hcp)).exists
+
 /-- **Flowing down between level slices of an unstable manifold.** Let `d ≤ c < f p` be levels
 such that no critical value of `f` lies in `[d, c]`. Then the level point on the level `d` is a
 bijection from the slice `W^u(p) ∩ {f = c}` onto the slice `W^u(p) ∩ {f = d}`. -/
@@ -111,10 +130,8 @@ theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
       (hX.flow.unstableSet p ∩ {x | f x = d}) := by
   have hdp : d < f p := hdc.trans_lt hcp
   refine ⟨fun x ⟨hx, hxc⟩ ↦ ?_, fun x ⟨hx, hxc⟩ y ⟨hy, hyc⟩ hxy ↦ ?_, fun z ⟨hz, hzd⟩ ↦ ?_⟩
-  · obtain ⟨b, -, hxb, hbd⟩ :=
-      hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
-    obtain ⟨t, ht, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd hdp
-    exact ⟨(hX.levelPoint_mem_unstableSet_iff d).2 hx, hX.apply_levelPoint ⟨t, ht⟩⟩
+  · exact ⟨(hX.levelPoint_mem_unstableSet_iff d).2 hx, hX.apply_levelPoint
+      (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap ⟨hx, hxc⟩)⟩
   · obtain ⟨b, hpb, hxb, hbd⟩ :=
       hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
     obtain ⟨b', hpb', hyb', hb'd⟩ :=
@@ -133,25 +150,13 @@ theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     rw [ht, hX.levelPoint_flow hpb hzb ⟨0, by rw [Flow.map_zero_apply, hzd]⟩,
       hX.levelPoint_eq_self hpb hzb hzd]
 
-/-- Let `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. The orbit of
-each point of the slice `W^u(p) ∩ {f = c}` meets the level `d`. -/
-theorem unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq (hdc : d ≤ c)
-    (hcp : c < f p) (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
-    hX.flow.unstableSet p ∩ {x | f x = c} ⊆ {x | ∃ t, f (hX.flow t x) = d} := by
-  intro x ⟨hx, hxc⟩
-  obtain ⟨b, -, hxb, hbd⟩ :=
-    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
-  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
-    (hdc.trans_lt hcp)).exists
-
 /-- **Flowing down from a level slice of an unstable manifold is continuous.** Let `d ≤ c < f p`
 be levels such that no critical value of `f` lies in `[d, c]`. Then the level point on the level
 `d` is continuous on the slice `W^u(p) ∩ {f = c}`. -/
 theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelPoint (isRegularValue_iff_notMem_image_criticalPoints.2
-    fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
+  (hX.continuousOn_levelPoint (isRegularValue_of_forall_notMem hgap ⟨le_rfl, hdc⟩)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is continuous.** Let
@@ -160,8 +165,7 @@ the orbit of a point of `W^u(p) ∩ {f = c}` crosses the level `d` is continuous
 theorem continuousOn_levelCrossingTime_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (Flow.levelCrossingTime hX.flow f d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelCrossingTime (isRegularValue_iff_notMem_image_criticalPoints.2
-    fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
+  (hX.continuousOn_levelCrossingTime (isRegularValue_of_forall_notMem hgap ⟨le_rfl, hdc⟩)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is nonnegative.** Let
@@ -171,11 +175,10 @@ theorem levelCrossingTime_nonneg_of_mem_unstableSet_inter_level (hdc : d ≤ c) 
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) {x : M}
     (hx : x ∈ hX.flow.unstableSet p ∩ {x | f x = c}) :
     0 ≤ Flow.levelCrossingTime hX.flow f d x := by
-  obtain ⟨b, hpb, hxb, hbd⟩ :=
+  obtain ⟨b, hpb, hxb, -⟩ :=
     hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx.1 hx.2
   have hanti := hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet hpb hxb
-  have hex := (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
-    (hdc.trans_lt hcp)).exists
+  have hex := hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap hx
   refine not_lt.1 fun hneg ↦ ?_
   rw [Flow.levelCrossingTime_lt_iff hanti hex, Flow.map_zero_apply, hx.2] at hneg
   exact hneg.not_ge hdc
@@ -282,6 +285,88 @@ theorem range_mfderiv_levelPoint_le_ker {a b x : M}
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (hX.levelPoint d x)).ker :=
   range_mfderiv_le_ker_mfderiv_of_eventually_eq
     ((hX.eventually_exists_apply_flow_eq hx hbd hda).mono fun _ hy ↦ hX.apply_levelPoint hy)
+
+/-! ### The flow between two level slices of a connecting set -/
+
+section LevelSliceDiffeomorph
+
+variable {F F' G G' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F'] [TopologicalSpace G] [TopologicalSpace G'] {J : ModelWithCorners ℝ F G}
+  {J' : ModelWithCorners ℝ F' G'} {n : ℕ∞} {a b : M} {c' : ℝ}
+
+/-- **The flow between two level slices of a connecting set is a diffeomorphism.** Let `f` be
+`C^n`, `1 ≤ n`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
+`W^u(a) ∩ W^s(b) ∩ {f = c}` and `W^u(a) ∩ W^s(b) ∩ {f = c'}` any manifold structures for which
+their inclusions into `M` are `C^n` smooth embeddings. Then the level point on `c'` is a `C^n`
+diffeomorphism from the first slice onto the second
+(`TauCeti.IsAdaptedPseudoGradient.coe_levelSliceDiffeomorph_apply`), whose inverse is the level
+point on `c` (`TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph_symm`). It is
+`Flow.levelSliceDiffeomorph` for the flow of `X`, so its underlying homeomorphism is Tau Ceti's
+`Flow.levelSliceHomeomorph` (`TauCeti.IsAdaptedPseudoGradient.toHomeomorph_levelSliceDiffeomorph`),
+with the smoothness of the level point from
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`. -/
+noncomputable def levelSliceDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace G ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})]
+    [ChartedSpace G' ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J' 𝓘(ℝ, E) n
+      (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) → M)) :
+    ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) ≃ₘ^n⟮J, J'⟯
+      ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) :=
+  Flow.levelSliceDiffeomorph (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
+    (hf.continuous.continuousOn)
+    (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+      (ne_of_apply_ne f (hc.1.trans hc.2).ne') hy)
+    (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc.1 hc.2).exists)
+    (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc'.1
+      hc'.2).exists) hι hι'
+    (fun _ hy ↦ (hX.contMDiffAt_levelPoint hy.1 hc'.1 hc'.2 hn (hf _)).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ (hX.levelPoint_def c' z).symm))
+    (fun _ hy ↦ (hX.contMDiffAt_levelPoint hy.1 hc.1 hc.2 hn (hf _)).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ (hX.levelPoint_def c z).symm))
+
+variable (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f) (hc : f b < c ∧ c < f a)
+  (hc' : f b < c' ∧ c' < f a)
+  [ChartedSpace G ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})]
+  [ChartedSpace G' ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'})]
+  (hι : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+    (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) → M))
+  (hι' : Manifold.IsSmoothEmbedding J' 𝓘(ℝ, E) n
+    (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) → M))
+
+/-- The flow diffeomorphism between level slices of a connecting set sends a point of the slice
+at `c` to its level point on `c'`. -/
+@[simp]
+theorem coe_levelSliceDiffeomorph_apply
+    (y : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})) :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι' y : M) = hX.levelPoint c' y := by
+  rw [levelSliceDiffeomorph, Flow.coe_levelSliceDiffeomorph_apply, levelPoint_def]
+
+/-- The homeomorphism underlying the flow diffeomorphism between level slices of a connecting set
+is Tau Ceti's `Flow.levelSliceHomeomorph` for the flow of `X`. -/
+theorem toHomeomorph_levelSliceDiffeomorph :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι').toHomeomorph =
+      Flow.levelSliceHomeomorph (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
+        hf.continuous.continuousOn
+        (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+          (ne_of_apply_ne f (hc.1.trans hc.2).ne') hy)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc.1 hc.2).exists)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc'.1 hc'.2).exists) := by
+  rw [levelSliceDiffeomorph, Flow.toHomeomorph_levelSliceDiffeomorph]
+
+/-- The inverse of the flow diffeomorphism from the level slice at `c` of a connecting set to the
+one at `c'` is the flow diffeomorphism from the slice at `c'` to the one at `c`. -/
+@[simp]
+theorem levelSliceDiffeomorph_symm :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι').symm =
+      hX.levelSliceDiffeomorph hn hf hc' hc hι' hι := by
+  rw [levelSliceDiffeomorph, levelSliceDiffeomorph, Flow.levelSliceDiffeomorph_symm]
+
+end LevelSliceDiffeomorph
 
 end IsAdaptedPseudoGradient
 
