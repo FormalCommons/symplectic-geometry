@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Order.Extension.Linear
 
 /-!
 # The signed sum of staircase flags and its faces
@@ -30,6 +31,14 @@ lattice path of `c`. It is defined for all finite sets `σ` and `τ`, and is `0`
 empty, so that it can be evaluated at faces of `σ` or `τ` without a cast; the shuffles are the
 subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 
+The face operator commutes with a relabelling of the vertices that keeps the order on each set in
+the support (`TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr`), since then every face
+keeps its sign `(-1) ^ #{j ∈ s | j < v}`. Every nonempty finite set of the linear extension of a
+linear order is a flag (`TauCeti.IntervalDiagram.IsFlag.of_nonempty`), and on a flag of `S × T`
+the order of `LinearExtension (S × T)`, the product order and the lexicographic order agree, so
+the face operator commutes with the relabelling to `S ×ₗ T` on functions supported on flags
+(`TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr_toLex`).
+
 ## Main definitions
 
 * `TauCeti.IntervalDiagram.flagFaceSum`: the face operator, a `ℤ`-linear map.
@@ -40,8 +49,14 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_single_of_two_le`,
   `TauCeti.IntervalDiagram.flagFaceSum_single_of_card_le_one`: the value of the face operator on
   the function `Finsupp.single s n`.
+* `TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr`: the face operator commutes with a
+  relabelling of the vertices that is strictly monotone on each set in the support.
+* `TauCeti.IntervalDiagram.flagFaceSum_single_eq_sum_fin`: the faces of a set, indexed by the
+  position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
+  in the support of the signed staircase sum is a flag.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
@@ -118,7 +133,78 @@ lemma flagFaceSum_single_of_card_le_one {s : Finset α} (hs : #s ≤ 1) (n : ℤ
     flagFaceSum (Finsupp.single s n) = 0 := by
   rw [flagFaceSum_def, Finsupp.linearCombination_single, ite_eq_right (by omega), smul_zero]
 
+variable {β : Type*} [LinearOrder β]
+
+/-- The face operator commutes with a relabelling `e` of the vertices on functions `x` such that
+`e` is strictly monotone on each set in the support of `x`. -/
+theorem flagFaceSum_domCongr_finsetCongr (e : α ≃ β) {x : Finset α →₀ ℤ}
+    (hx : ∀ s ∈ x.support, StrictMonoOn e s) :
+    flagFaceSum (Finsupp.domCongr (Equiv.finsetCongr e) x) =
+      Finsupp.domCongr (Equiv.finsetCongr e) (flagFaceSum x) := by
+  classical
+  have key : ∀ s ∈ x.support, flagFaceSum (Finsupp.single (s.map e.toEmbedding) (1 : ℤ)) =
+      Finsupp.domCongr (Equiv.finsetCongr e) (flagFaceSum (Finsupp.single s 1)) := by
+    intro s hs
+    rcases le_or_gt 2 #s with h2 | h2
+    · rw [flagFaceSum_single_of_two_le (by rwa [card_map]), flagFaceSum_single_of_two_le h2,
+        one_smul, one_smul, map_sum, sum_map]
+      refine sum_congr rfl fun v hv ↦ ?_
+      rw [map_zsmul, Finsupp.domCongr_apply, Finsupp.equivMapDomain_single,
+        Equiv.finsetCongr_apply, map_erase, filter_map, card_map]
+      congr 3
+      exact filter_congr fun w hw ↦ (hx s hs).lt_iff_lt hw hv
+    · rw [flagFaceSum_single_of_card_le_one (by rw [card_map]; omega),
+        flagFaceSum_single_of_card_le_one (by omega), map_zero]
+  conv_lhs => rw [← x.sum_single]
+  conv_rhs => rw [← x.sum_single]
+  simp only [Finsupp.sum, map_sum]
+  refine sum_congr rfl fun s hs ↦ ?_
+  rw [← Finsupp.smul_single_one, map_zsmul, map_zsmul, Finsupp.domCongr_apply,
+    Finsupp.equivMapDomain_single, map_zsmul, map_zsmul, Equiv.finsetCongr_apply, key s hs]
+
+/-- The face operator commutes with the relabelling `toLex ∘ ofLinearExtension` of the vertices
+from `LinearExtension (S × T)` to `S ×ₗ T` on functions supported on flags: on a flag the order of
+the linear extension, the product order and the lexicographic order agree. -/
+theorem flagFaceSum_domCongr_finsetCongr_toLex {S T : Type*} [LinearOrder S] [LinearOrder T]
+    {x : Finset (LinearExtension (S × T)) →₀ ℤ} (hx : ∀ s ∈ x.support, IsFlag s) :
+    flagFaceSum (Finsupp.domCongr
+        (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)) x) =
+      Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
+        (flagFaceSum x) := by
+  refine flagFaceSum_domCongr_finsetCongr _ ?_
+  rw [Equiv.coe_trans, coe_linearExtensionEquiv_symm]
+  intro s hs a ha b hb hab
+  refine Prod.Lex.toLex_strictMono (lt_of_le_of_ne ((hx s hs).le_iff ha hb |>.1 hab.le) ?_)
+  exact fun h ↦ hab.ne (ofLinearExtension_injective h)
+
+/-- The face operator commutes with the identification of a linear order with its linear
+extension. -/
+theorem flagFaceSum_domCongr_finsetCongr_linearExtensionEquiv (x : Finset α →₀ ℤ) :
+    flagFaceSum (Finsupp.domCongr (Equiv.finsetCongr linearExtensionEquiv) x) =
+      Finsupp.domCongr (Equiv.finsetCongr linearExtensionEquiv) (flagFaceSum x) :=
+  flagFaceSum_domCongr_finsetCongr linearExtensionEquiv fun _ _ ↦ by
+    rw [coe_linearExtensionEquiv]
+    exact strictMono_toLinearExtension.strictMonoOn _
+
+/-- The faces of a set with `p + 1 ≥ 2` elements, indexed by the position of the removed vertex
+in increasing order. -/
+lemma flagFaceSum_single_eq_sum_fin {s : Finset α} {p : ℕ} (hs : #s = p + 1) (hp : 1 ≤ p)
+    (n : ℤ) :
+    flagFaceSum (Finsupp.single s n) =
+      n • ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) •
+        Finsupp.single (s.erase (s.orderEmbOfFin hs i)) 1 := by
+  have h := sum_map univ (s.orderEmbOfFin hs).toEmbedding fun v ↦
+    (-1 : ℤ) ^ #{j ∈ s | j < v} • Finsupp.single (s.erase v) (1 : ℤ)
+  rw [map_orderEmbOfFin_univ] at h
+  rw [flagFaceSum_single_of_two_le (by omega), h]
+  simp only [RelEmbedding.coe_toEmbedding, card_filter_lt_orderEmbOfFin]
+
 end Face
+
+/-- In the linear extension of a linear order, every nonempty finite set is a flag. -/
+lemma IsFlag.of_nonempty {S : Type*} [LinearOrder S] {s : Finset (LinearExtension S)}
+    (hs : s.Nonempty) : IsFlag s :=
+  ⟨hs, fun _ _ _ _ ↦ le_total _ _⟩
 
 /-! ### The signed staircase sum -/
 
@@ -147,6 +233,19 @@ lemma staircaseSum_eq {σ : Finset (LinearExtension S)} {τ : Finset (LinearExte
   obtain rfl : p = #σ - 1 := by omega
   obtain rfl : q = #τ - 1 := by omega
   rw [staircaseSum, dite_eq_left (by omega)]
+
+/-- Each set in the support of a signed staircase sum is a flag. -/
+lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ : IsFlag σ) (hτ : IsFlag τ)
+    {ρ : Finset (LinearExtension (S × T))} (hρ : ρ ∈ (staircaseSum σ τ).support) : IsFlag ρ := by
+  classical
+  obtain ⟨p, hp⟩ := Nat.exists_eq_add_one.2 hσ.nonempty.card_pos
+  obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 hτ.nonempty.card_pos
+  rw [staircaseSum_eq hp hq] at hρ
+  obtain ⟨c, -, hc⟩ := mem_biUnion.1 (Finsupp.support_finsetSum hρ)
+  have hc' := Finsupp.support_smul hc
+  rw [mem_singleton.1 (Finsupp.support_single_subset hc')]
+  exact isFlag_staircaseFlag hσ hτ hp hq c.property
 
 /-- The signed staircase sum vanishes when the first set is empty. -/
 @[simp]
