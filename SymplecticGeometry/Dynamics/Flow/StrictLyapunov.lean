@@ -24,8 +24,8 @@ These two hypotheses, `hanti : ∀ y, Antitone fun t ↦ g (φ t y)` and
 `hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y`, are the convention of the library for a
 strict Lyapunov function. A function that strictly decreases along the orbit of each point that
 `φ` moves, `hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)`, satisfies both
-(`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_of_forall_apply_eq_of_strictAnti`). Only the
-strict bounds on a connecting orbit need `hstrict` itself:
+(`Flow.antitone_apply_of_strictAnti`, `Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti`).
+Only the strict bounds on a connecting orbit need `hstrict` itself:
 
 * Along an orbit from `a` to `b ≠ a` such a function decreases strictly
   (`Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`), and, if it is continuous at
@@ -102,13 +102,13 @@ theorem antitone_apply_of_strictAnti
     simpa only [map_zero_apply] using hstrict x ⟨t, hne⟩ ht) y
 
 /-- **A function strictly decreasing off the rest points is constant only along rest points.** If
-`g` strictly decreases along the orbit of every point that `φ` moves, and `g` is constant along
+`g` strictly decreases along the orbit of `y` whenever `φ` moves `y`, and `g` is constant along
 the orbit of `y`, then `y` is a rest point. -/
-theorem apply_eq_of_forall_apply_eq_of_strictAnti
-    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) {y : α}
+theorem apply_eq_self_of_forall_apply_eq_of_strictAnti {y : α}
+    (hstrict : (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y))
     (hy : ∀ t, g (φ t y) = g y) (t : ℝ) : φ t y = y := by
   by_contra hne
-  exact zero_ne_one ((hstrict y ⟨t, hne⟩).injective (by simp only [hy]))
+  exact zero_ne_one ((hstrict ⟨t, hne⟩).injective (by simp only [hy]))
 
 end Strict
 

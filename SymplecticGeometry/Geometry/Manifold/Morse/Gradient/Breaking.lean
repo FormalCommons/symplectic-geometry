@@ -86,7 +86,7 @@ theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff �
 theorem negGradientFlow_apply_eq_self_of_forall_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) (t : ℝ) :
     negGradientFlow g hf t y = y :=
-  Flow.apply_eq_of_forall_apply_eq_of_strictAnti (fun _ ↦ strictAnti_negGradientFlow g hf) hy t
+  Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti (strictAnti_negGradientFlow g hf) hy t
 
 /-- The rest points of the negative gradient flow are critical points of `f`. -/
 theorem mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
