@@ -62,6 +62,17 @@ lemma val_omitOrderEmb_of_le {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
     (hi : k ≤ (i : ℕ)) : (omitOrderEmb n k h i : ℕ) = i + 1 := by
   simp [val_omitOrderEmb, Nat.not_lt.2 hi]
 
+/-- The face omitting an interior vertex `k` keeps the first vertex. -/
+@[simp]
+lemma omitOrderEmb_zero {n k : ℕ} (h : k < n) (h₀ : 0 < k) : omitOrderEmb n k h 0 = 0 :=
+  Fin.ext (val_omitOrderEmb_of_lt h h₀)
+
+/-- The face omitting a vertex `k < n` keeps the last vertex. -/
+@[simp]
+lemma omitOrderEmb_last {n k : ℕ} (h : k < n) : omitOrderEmb n k h (Fin.last _) = Fin.last n :=
+  Fin.ext ((val_omitOrderEmb_of_le h (by simp only [val_last]; omega)).trans
+    (by simp only [val_last]; omega))
+
 /-- The back part of the front part `[0 … k]` is the front part of the back part `[l … n]`:
 both are `[l … k]`. -/
 lemma intervalOrderEmb_trans_castLEOrderEmb {n k l : ℕ} (hlk : l ≤ k) (hkn : k ≤ n) :

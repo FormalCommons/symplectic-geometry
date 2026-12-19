@@ -21,6 +21,8 @@ import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import TauCeti.LinearAlgebra.Fin.PartialSums
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import Mathlib.Geometry.Manifold.Algebra.SMul
 
 /-!
 # Ordered coordinates on the simplex
@@ -83,6 +85,11 @@ points is the usual inclusion–exclusion extension from the coordinate hyperpla
 correct on every face that contains `v`. Weighting it by `t v`, which vanishes on the face
 opposite `v`, and summing over `v` gives an extension correct on every face. The alternating sum
 cancels by `Finset.sum_powerset_neg_one_pow_card_smul_eq_zero`.
+The same sum, applied to functions `G i` defined on all of `Fin n → ℝ` and depending on a
+parameter, is `simplexBoundaryExtensionFamily G`; it agrees with `simplexBoundaryExtension` on the
+simplex, and is `C^k` on the simplex times a set of parameters, in a normed space
+(`contDiffOn_simplexBoundaryExtensionFamily`) or a manifold
+(`contMDiffOn_simplexBoundaryExtensionFamily`), when the `G i` are.
 `apply_eq_apply_of_simplexCoordsMap_succAbove_eq` derives the agreement of the `g i` from the
 simplicial identities, in the form of Tau Ceti's `SSet.boundary.IsCompatible` for the faces of a
 map out of the boundary `∂Δ[n + 1]`.
@@ -99,7 +106,8 @@ trajectories.
 * `orderPolytopeHomeomorphStdSimplex n`;
 * `simplexCoordsToCorner n`;
 * `simplexFaceRetract k`, which inverts `simplexCoordsMap k.succAbove` on its image;
-* `simplexBoundaryExtension g`, with `simplexExtCoeff`, `simplexExtFace` and `simplexExtMap`.
+* `simplexBoundaryExtension g`, with `simplexExtCoeff`, `simplexExtFace` and `simplexExtMap`;
+* `simplexBoundaryExtensionFamily G`, the same formula for families with a parameter.
 
 ## References
 
@@ -918,6 +926,78 @@ theorem apply_eq_apply_of_simplexCoordsMap_succAbove_eq {X : Type*}
   · obtain rfl := eq_of_simplexCoordsMap_succAbove_eq_simplexCoordsMap_succAbove h
     exact congrArg (g a) (Subsingleton.elim y z)
   · exact apply_eq_apply_of_simplexCoordsMap_succAbove_eq_succ hg h
+
+/-! #### Families with a parameter -/
+
+open scoped Manifold
+
+section Family
+
+variable {X F : Type*} [AddCommGroup F] [Module ℝ F]
+
+/-- The formula of `simplexBoundaryExtension`, applied to functions `G i` that are defined on all
+of `Fin n → ℝ` and depend on a parameter `p : X`: the function on `Fin (n + 1) → ℝ` given by the
+sum over `j` of `simplexExtCoeff j x • G (simplexExtFace j) (simplexExtMap j x) p`. On the
+simplex it is `simplexBoundaryExtension` of the restrictions of the `G i`
+(`simplexBoundaryExtensionFamily_coe`), and it is smooth on the simplex when the `G i` are
+smooth on the face simplex (`contDiffOn_simplexBoundaryExtensionFamily`,
+`contMDiffOn_simplexBoundaryExtensionFamily`). -/
+noncomputable def simplexBoundaryExtensionFamily (G : Fin (n + 2) → (Fin n → ℝ) → X → F)
+    (x : Fin (n + 1) → ℝ) (p : X) : F :=
+  ∑ j, simplexExtCoeff j x • G (simplexExtFace j) (simplexExtMap j x) p
+
+theorem simplexBoundaryExtensionFamily_def (G : Fin (n + 2) → (Fin n → ℝ) → X → F)
+    (x : Fin (n + 1) → ℝ) (p : X) : simplexBoundaryExtensionFamily G x p =
+      ∑ j, simplexExtCoeff j x • G (simplexExtFace j) (simplexExtMap j x) p :=
+  (rfl)
+
+/-- On the simplex, `simplexBoundaryExtensionFamily G` at the parameter `p` is the extension
+`simplexBoundaryExtension` of the restrictions of the `G i · p` to the face simplex. -/
+theorem simplexBoundaryExtensionFamily_coe (G : Fin (n + 2) → (Fin n → ℝ) → X → F)
+    (x : orderPolytope (Fin (n + 1))) (p : X) :
+    simplexBoundaryExtensionFamily G x p =
+      simplexBoundaryExtension (fun i (y : orderPolytope (Fin n)) ↦ G i y p) x := by
+  rw [simplexBoundaryExtensionFamily_def, simplexBoundaryExtension_def]
+
+end Family
+
+/-- If each `G i` is `C^k` on the face simplex times `T`, as a function of both variables, then
+so is `simplexBoundaryExtensionFamily G` on the simplex times `T`. -/
+theorem contDiffOn_simplexBoundaryExtensionFamily {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {T : Set E} {k : WithTop ℕ∞}
+    {G : Fin (n + 2) → (Fin n → ℝ) → E → F}
+    (hG : ∀ i, ContDiffOn ℝ k (fun q : (Fin n → ℝ) × E ↦ G i q.1 q.2)
+      (orderPolytope (Fin n) ×ˢ T)) :
+    ContDiffOn ℝ k (fun q : (Fin (n + 1) → ℝ) × E ↦ simplexBoundaryExtensionFamily G q.1 q.2)
+      (orderPolytope (Fin (n + 1)) ×ˢ T) := by
+  simp_rw [simplexBoundaryExtensionFamily_def]
+  refine ContDiffOn.sum fun j _ ↦ ?_
+  refine ((contDiff_simplexExtCoeff j).comp contDiff_fst).contDiffOn.smul ?_
+  exact (hG (simplexExtFace j)).comp
+    ((contDiff_simplexExtMap j).prodMap contDiff_id).contDiffOn
+    fun q hq ↦ ⟨mapsTo_simplexExtMap j hq.1, hq.2⟩
+
+/-- If each `G i` is `C^k` on the face simplex times `T ⊆ N`, as a function of both variables,
+for a manifold `N`, then so is `simplexBoundaryExtensionFamily G` on the simplex times `T`. -/
+theorem contMDiffOn_simplexBoundaryExtensionFamily {F H N : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace N] [ChartedSpace H N] {T : Set N}
+    {k : WithTop ℕ∞} {G : Fin (n + 2) → (Fin n → ℝ) → N → F}
+    (hG : ∀ i, ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod I) 𝓘(ℝ, F) k
+      (fun q : (Fin n → ℝ) × N ↦ G i q.1 q.2) (orderPolytope (Fin n) ×ˢ T)) :
+    ContMDiffOn (𝓘(ℝ, Fin (n + 1) → ℝ).prod I) 𝓘(ℝ, F) k
+      (fun q : (Fin (n + 1) → ℝ) × N ↦ simplexBoundaryExtensionFamily G q.1 q.2)
+      (orderPolytope (Fin (n + 1)) ×ˢ T) := by
+  simp_rw [simplexBoundaryExtensionFamily_def]
+  refine contMDiffOn_finsetSum fun j _ ↦ ?_
+  have hc : ContMDiff (𝓘(ℝ, Fin (n + 1) → ℝ).prod I) 𝓘(ℝ) k
+      (fun q : (Fin (n + 1) → ℝ) × N ↦ simplexExtCoeff j q.1) :=
+    (contDiff_simplexExtCoeff j).contMDiff.comp contMDiff_fst
+  have hm : ContMDiff (𝓘(ℝ, Fin (n + 1) → ℝ).prod I) (𝓘(ℝ, Fin n → ℝ).prod I) k
+      (fun q : (Fin (n + 1) → ℝ) × N ↦ (simplexExtMap j q.1, q.2)) :=
+    (contDiff_simplexExtMap j).contMDiff.prodMap contMDiff_id
+  exact ContMDiffOn.smul hc.contMDiffOn ((hG (simplexExtFace j)).comp hm.contMDiffOn
+    fun q hq ↦ ⟨mapsTo_simplexExtMap j hq.1, hq.2⟩)
 
 end Extension
 
