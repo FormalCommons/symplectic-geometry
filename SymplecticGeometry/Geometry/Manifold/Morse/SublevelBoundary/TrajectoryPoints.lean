@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 public import TauCeti.Geometry.Manifold.Morse.Boundary.Basic
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import TauCeti.Topology.Homeomorph.CompactQuotient
@@ -28,8 +29,6 @@ manifold of `p` there.
 
 ## Main results
 
-* `TauCeti.IsAdaptedPseudoGradient.flow_eq_globalFlow`: the flow of an adapted pseudo-gradient is
-  the global flow of its field.
 * `TauCeti.IsAdaptedPseudoGradient.mapsTo_morseCellMap_closedBall_unstableSet`: the cell lies in
   the unstable set `W^u(p)` of `p`.
 * `TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`: the cell is
@@ -85,11 +84,6 @@ variable [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
 namespace IsAdaptedPseudoGradient
 
 variable (hX : IsAdaptedPseudoGradient f X)
-
-/-- The flow of an adapted pseudo-gradient is the global flow of its field. -/
-theorem flow_eq_globalFlow :
-    hX.flow = globalFlow X (hX.contMDiff.of_le (by simp)) hX.isCompleteVectorField :=
-  Flow.ext fun t y ↦ by rw [hX.flow_apply, globalFlow_apply]
 
 variable {p : M} (φ : MorseChart E f p)
   (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
