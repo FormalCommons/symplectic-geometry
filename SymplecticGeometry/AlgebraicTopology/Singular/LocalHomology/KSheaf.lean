@@ -38,10 +38,10 @@ each compact set.
 
 ## References
 
-* J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034, Definition A.6.2.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: local
-  homology, computed by excision in a neighbourhood.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3: local homology, computed by
+  excision in a neighbourhood.
 -/
 
 public section
@@ -100,9 +100,8 @@ def localHomologyKPresheafPullbackIso {j : C(M, N)} (hj : IsOpenEmbedding j) (k 
     (TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj (localHomologyKPresheaf R N k) ≅
       localHomologyKPresheaf R M k :=
   (NatIso.ofComponents (fun K ↦ localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj
-      (T := (Compacts.map j j.continuous K.unop : Set N))
-      (by rw [Compacts.coe_map]; exact hj.injective.preimage_image _)
-      (Compacts.isCompact _).isClosed (by rw [Compacts.coe_map]; exact image_subset_range _ _) k)
+      (T := j '' (K.unop : Set M)) (hj.injective.preimage_image _)
+      (K.unop.isCompact.image j.continuous).isClosed (image_subset_range _ _) k)
     fun _ ↦ by
       simp only [localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom]
       exact (localHomologyRestriction_comp_localHomologyMap R j _ _ k).trans
@@ -112,19 +111,82 @@ def localHomologyKPresheafPullbackIso {j : C(M, N)} (hj : IsOpenEmbedding j) (k 
 lemma localHomologyKPresheafPullbackIso_inv_app {j : C(M, N)} (hj : IsOpenEmbedding j) (k : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (localHomologyKPresheafPullbackIso R hj k).inv.app K =
-      localHomologyMap R j (T := (Compacts.map j j.continuous K.unop : Set N))
-        (by rw [Compacts.coe_map]; exact (hj.injective.preimage_image _).subset) k :=
+      localHomologyMap R j (T := j '' (K.unop : Set M))
+        (hj.injective.preimage_image _).subset k :=
   localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom R hj _ _ _ k
 
 lemma localHomologyKPresheafPullbackIso_hom_app {j : C(M, N)} (hj : IsOpenEmbedding j) (k : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (localHomologyKPresheafPullbackIso R hj k).hom.app K =
-      (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj
-        (T := (Compacts.map j j.continuous K.unop : Set N))
-        (by rw [Compacts.coe_map]; exact hj.injective.preimage_image _)
-        (Compacts.isCompact _).isClosed
-        (by rw [Compacts.coe_map]; exact image_subset_range _ _) k).inv :=
+      (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj (T := j '' (K.unop : Set M))
+        (hj.injective.preimage_image _) (K.unop.isCompact.image j.continuous).isClosed
+        (image_subset_range _ _) k).inv :=
   (rfl)
+
+/-! The four lemmas below let `simp` cancel `localHomologyKPresheafPullbackIso` against its
+inverse after `localHomologyKPresheafPullbackIso_inv_app` has rewritten the inverse. The objects
+of the composites are given explicitly as those `simp` leaves there, the objects of the two
+K-presheaves at `K`, and not as `Hₖ(M, M ∖ K)` and `Hₖ(N, N ∖ j(K))`, which the map of local
+homology has as its source and target and which are only definitionally equal to them. -/
+
+/-- The component at `K` of `localHomologyKPresheafPullbackIso`, followed by the map
+`Hₖ(M, M ∖ K) → Hₖ(N, N ∖ j(K))` induced by `j`, is the identity. -/
+@[simp]
+lemma localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    CategoryStruct.comp
+        (Z := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+          (localHomologyKPresheaf R N k)).obj K)
+        ((localHomologyKPresheafPullbackIso R hj k).hom.app K)
+        (localHomologyMap R j (T := j '' (K.unop : Set M))
+          (hj.injective.preimage_image _).subset k) =
+      𝟙 _ := by
+  simpa only [localHomologyKPresheafPullbackIso_inv_app] using
+    (localHomologyKPresheafPullbackIso R hj k).hom_inv_id_app K
+
+@[simp]
+lemma localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap_assoc {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) (K : (Compacts (TopCat.of M))ᵒᵖ) {Z : A}
+    (g : ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+      (localHomologyKPresheaf R N k)).obj K ⟶ Z) :
+    (localHomologyKPresheafPullbackIso R hj k).hom.app K ≫
+        CategoryStruct.comp (X := (localHomologyKPresheaf R M k).obj K)
+          (Y := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+            (localHomologyKPresheaf R N k)).obj K)
+          (localHomologyMap R j (T := j '' (K.unop : Set M))
+            (hj.injective.preimage_image _).subset k) g =
+      g := by
+  simpa only [localHomologyKPresheafPullbackIso_inv_app] using
+    (localHomologyKPresheafPullbackIso R hj k).hom_inv_id_app_assoc K g
+
+/-- The map `Hₖ(M, M ∖ K) → Hₖ(N, N ∖ j(K))` induced by `j`, followed by the component at `K`
+of `localHomologyKPresheafPullbackIso`, is the identity. -/
+@[simp]
+lemma localHomologyMap_comp_localHomologyKPresheafPullbackIso_hom_app {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    CategoryStruct.comp (X := (localHomologyKPresheaf R M k).obj K)
+        (Y := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+          (localHomologyKPresheaf R N k)).obj K)
+        (localHomologyMap R j (T := j '' (K.unop : Set M))
+          (hj.injective.preimage_image _).subset k)
+        ((localHomologyKPresheafPullbackIso R hj k).hom.app K) =
+      𝟙 _ := by
+  simpa only [localHomologyKPresheafPullbackIso_inv_app] using
+    (localHomologyKPresheafPullbackIso R hj k).inv_hom_id_app K
+
+@[simp]
+lemma localHomologyMap_comp_localHomologyKPresheafPullbackIso_hom_app_assoc {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) (K : (Compacts (TopCat.of M))ᵒᵖ) {Z : A}
+    (g : (localHomologyKPresheaf R M k).obj K ⟶ Z) :
+    CategoryStruct.comp (X := (localHomologyKPresheaf R M k).obj K)
+        (Y := ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj
+          (localHomologyKPresheaf R N k)).obj K)
+        (localHomologyMap R j (T := j '' (K.unop : Set M))
+          (hj.injective.preimage_image _).subset k)
+        ((localHomologyKPresheafPullbackIso R hj k).hom.app K ≫ g) =
+      g := by
+  simpa only [localHomologyKPresheafPullbackIso_inv_app] using
+    (localHomologyKPresheafPullbackIso R hj k).inv_hom_id_app_assoc K g
 
 end OpenEmbedding
 
