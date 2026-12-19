@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBoundarySphere
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TrajectoryPoints
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
-public import TauCeti.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DomRestrict
 
 /-!
@@ -18,9 +18,11 @@ Let `X` be a pseudo-gradient adapted to `f` on a compact boundaryless manifold `
 Morse chart at a critical point `p` with normalized chart `ψ`, and let `φ_q` be a Morse chart at a
 second point `q`. For `w` on the unit sphere `S` of `EuclideanSpace ℝ (Fin (m + 1))`, write
 `σ_d w = hX.levelPoint d (ψ.morseCellMap hk ε w)` for the point of the orbit of the attaching
-sphere of `p` on the level `d`, and `ν_q` for the first `m` coordinates of the normalized chart of
-`φ_q`: when `q` has index `m`, these are the coordinates of negative weight, and `ν_q` is the map
-`TauCeti.MorseOrientation.BandCellChoice.negativeCoord` for the charts of a band.
+sphere of `p` on the level `d` (`TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`), and
+`ν_q` for the first `m` coordinates of the normalized chart of `φ_q`
+(`TauCeti.MorseChart.normalizedChartTake`): when `q` has index `m`, these are the coordinates of
+negative weight, and for the charts of a band `ν_q` is
+`TauCeti.MorseOrientation.negativeCoord`.
 
 The *normal degree* of the pushed-down sphere at `q`, on an open set `W ⊆ S`, is the local degree
 at `0` of `ν_q ∘ σ_d : W → ℝᵐ`, for the orientation of `S` from the disc pair
@@ -78,18 +80,15 @@ variable (hX : IsAdaptedPseudoGradient f X) {p q : M} (φ : MorseChart E f p)
 
 /-- The **normal map** of the attaching sphere of `p` pushed down to the level `d`, at `q`: the
 map `ν_q ∘ σ_d` that sends `w` on the unit sphere of `ℝᵐ⁺¹` to the first `m` normalized
-coordinates at `q` of the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is
+coordinates at `q` (`TauCeti.MorseChart.normalizedChartTake`) of the point on the level `d` of the
+orbit of `ψ⁻¹(√ε • (w, 0))` (`TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`), where `ψ` is
 the normalized chart of `φ`. It is meaningful where that point lies in the chart source at `q`. -/
 def normalMap (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) : EuclideanSpace ℝ (Fin m) :=
-  EuclideanSpace.take ((Nat.le_succ m).trans hk)
-    (φq.normalizedChart
-      (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)))
+  φq.normalizedChartTake ((Nat.le_succ m).trans hk) (hX.pushedMorseSphereMap φ hk ε d w)
 
 theorem normalMap_def (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
     hX.normalMap φ φq hk ε d w =
-      EuclideanSpace.take ((Nat.le_succ m).trans hk)
-        (φq.normalizedChart
-          (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))) :=
+      φq.normalizedChartTake ((Nat.le_succ m).trans hk) (hX.pushedMorseSphereMap φ hk ε d w) :=
   (rfl)
 
 open scoped Classical in
@@ -125,9 +124,9 @@ theorem normalDegree_of_not_continuousOn (h : ¬ContinuousOn (hX.normalMap φ φ
   rw [normalDegree, dite_eq_right h]
 
 /-- **The normal map is continuous where the pushed-down sphere stays in the chart at `q`.** Under
-the hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`,
-if the push-down `σ_d` sends every point of a set `s` of the sphere into the source of the chart
-`φ_q`, the normal map is continuous on `s`. -/
+the hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`, if the
+push-down `σ_d` sends every point of a set `s` of the sphere into the source of the chart `φ_q`,
+the normal map is continuous on `s`. -/
 theorem continuousOn_normalMap {s : Set (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)}
     (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
       fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
@@ -136,18 +135,11 @@ theorem continuousOn_normalMap {s : Set (sphere (0 : EuclideanSpace ℝ (Fin (m 
       φ.normalizedChart.toOpenPartialHomeomorph.target)
     (hd : d ≤ f p - ε)
     (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε))
-    (hs : ∀ w ∈ s, hX.levelPoint d
-      (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈ φq.toChart.source) :
+    (hs : ∀ w ∈ s, hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source) :
     ContinuousOn (hX.normalMap φ φq hk ε d) s := by
   rw [show hX.normalMap φ φq hk ε d = _ from funext (hX.normalMap_def φ φq hk ε d)]
-  have hσ : Continuous fun w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
-    (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd hgap).comp_continuous
-      continuous_subtypeVal fun w ↦ w.property
-  have hψ : ContinuousOn φq.normalizedChart φq.toChart.source := by
-    rw [← φq.normalizedChart_source]
-    exact φq.normalizedChart.toOpenPartialHomeomorph.continuousOn
-  exact (EuclideanSpace.continuous_take _).comp_continuousOn (hψ.comp hσ.continuousOn hs)
+  exact (φq.continuousOn_normalizedChartTake _).comp
+    (hX.continuous_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap).continuousOn hs
 
 /-- **Shrinking the domain of the normal degree.** If the normal map is continuous on `W`, and
 `V ≤ W` is an open set which contains every zero of the normal map in `W`, then the normal

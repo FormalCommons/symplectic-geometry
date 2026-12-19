@@ -38,7 +38,9 @@ manifold of `p` there.
 * `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level`
   and `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`: pushing the
   attaching sphere down to such a level `d ≤ f p - ε` is a continuous bijection from the unit
-  sphere onto `W^u(p) ∩ {f = d}`.
+  sphere onto `W^u(p) ∩ {f = d}`. As a map on the sphere it is
+  `TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`, continuous by
+  `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`.
 * `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice`:
   for a point `q` with `f q < d`, the points of the sphere that the push-down sends into
   `W^s(q)` correspond, through the point of their orbit on the level `(f p + f q) / 2`, to the
@@ -92,6 +94,21 @@ variable {p : M} (φ : MorseChart E f p)
   (hε : 0 < ε)
   (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
     φ.normalizedChart.toOpenPartialHomeomorph.target)
+
+variable (ε) in
+/-- The attaching sphere of the cell of `p` **pushed down to the level `d`**: the map `σ_d` that
+sends `w` on the unit sphere of `ℝᵏ` to the point on the level `d` of the orbit of
+`ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`. It is meaningful under the
+hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`. -/
+noncomputable def pushedMorseSphereMap (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
+    M :=
+  hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
+
+variable (ε) in
+theorem pushedMorseSphereMap_apply (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
+    hX.pushedMorseSphereMap φ hk ε d w =
+      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
+  (rfl)
 
 include hφ hkp hε hdisc
 
@@ -184,6 +201,17 @@ theorem continuousOn_levelPoint_morseCellMap_sphere {d : ℝ} (hd : d ≤ f p - 
     ((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono sphere_subset_closedBall)
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).mapsTo
 
+/-- **The pushed-down attaching sphere is continuous.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, if
+`d ≤ f p - ε` is a level such that no critical value of `f` lies in `[d, f p - ε]`, the map
+`σ_d` on the unit sphere of `ℝᵏ` is continuous. -/
+theorem continuous_pushedMorseSphereMap {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
+    Continuous (hX.pushedMorseSphereMap φ hk ε d) := by
+  simp only [funext (hX.pushedMorseSphereMap_apply φ hk ε d)]
+  exact (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd
+    hgap).comp_continuous continuous_subtypeVal Subtype.property
+
 /-- **The attaching sphere pushed down to a lower level is the slice of the unstable manifold
 there.** Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let
@@ -198,6 +226,17 @@ theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (
       (sphere 0 1) (hX.flow.unstableSet p ∩ {x | f x = d}) :=
   (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
+
+/-- **The pushed-down attaching sphere lies on the level `d`.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`, `f (σ_d w) = d` for every `w`
+on the unit sphere of `ℝᵏ`. -/
+theorem apply_pushedMorseSphereMap {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε))
+    (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
+    f (hX.pushedMorseSphereMap φ hk ε d w) = d := by
+  rw [pushedMorseSphereMap_apply]
+  exact ((hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc hd
+    hgap).mapsTo w.property).2
 
 /-- **The points of the pushed-down attaching sphere on `W^s(q)` are the trajectories from `p`
 to `q`.** Under the hypotheses of
