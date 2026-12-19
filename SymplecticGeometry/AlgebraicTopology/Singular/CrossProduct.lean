@@ -5,31 +5,28 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Singular.CrossProduct
+public import TauCeti.Algebra.Homology.Bifunctor.Homotopy
+public import TauCeti.Algebra.Homology.Monoidal.Homology.Associativity
+public import TauCeti.Algebra.Homology.Monoidal.Homology.Braiding
+public import TauCeti.AlgebraicTopology.Singular.EilenbergZilber
+public import TauCeti.AlgebraicTopology.Singular.KoszulBraiding
+public import TauCeti.AlgebraicTopology.Singular.Reduced
 
 /-!
 # The shuffle product with a vertex, on chains
 
 This file is a part of Tau Ceti's file `TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`, as
-of the commit `ef2c0780f7` of Tau Ceti's main branch. It contains only one lemma that this commit
-adds there,
-`TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`: on chains in degree `p`, the shuffle product
-with a vertex `y`, weighted by `t : 𝟙_ C ⟶ S`, followed by the projection `X × Y ⟶ X`, is the
-coefficient map `r ↦ r ⊗ t`. Tau Ceti uses it to compute the cross product with the class of a
-point.
+of the commit `ee9a02b7a0`, the version of Tau Ceti that the library is pinned to. It contains only
+one lemma of that file, `TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`: on chains in degree
+`p`, the shuffle product with a vertex `y`, weighted by `t : 𝟙_ C ⟶ S`, followed by the projection
+`X × Y ⟶ X`, is the coefficient map `r ↦ r ⊗ t`. Tau Ceti uses it to compute the cross product
+with the class of a point.
 
-It is stated under its Tau Ceti name and namespace, with Tau Ceti's statement, proof and docstring.
-Because of the first two changes below, a move of Tau Ceti past this commit keeps this file: it can
-be deleted only once Tau Ceti makes the lemma public and gives it `@[reassoc]`. The changes are:
-
-* the lemma is public, where Tau Ceti's is `private`, since
-  `SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean` uses it;
-* it is tagged `@[reassoc]`, which gives the form that file uses;
-* the imports are replaced by the import of the pinned version of Tau Ceti's file alone, which
-  passes on Tau Ceti's `TauCeti/AlgebraicTopology/Singular/Shuffle.lean` and so
-  `TopCat.ιChainComplex_tensorHom_ιChainComplex_shuffle_f_fst`, which the proof uses.
-
-The variables are those of Tau Ceti's file.
+It is stated under its Tau Ceti name and namespace, with Tau Ceti's imports, variables, statement,
+proof and docstring. The one change is that the lemma is public, where Tau Ceti's is `private`,
+since `SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean` uses it. A move of
+Tau Ceti keeps this file while Tau Ceti keeps the lemma `private`; once Tau Ceti makes it public,
+the move deletes this file and moves its use to Tau Ceti's lemma.
 
 ## References
 
@@ -59,7 +56,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [CategoryWithHomology C]
 omit [CategoryWithHomology C] in
 /-- On chains, the shuffle product with a vertex `y`, weighted by `t : 𝟙_ C ⟶ S`, followed by the
 projection to the first factor is the coefficient map `r ↦ r ⊗ t`. -/
-@[reassoc]
 lemma rightUnitor_inv_whiskerLeft_shuffle_f_fst (X Y : TopCat.{w}) (R S : C) (p : ℕ)
     (y : Y) (t : 𝟙_ C ⟶ S) :
     (ρ_ (((toSSet.obj X).chainComplex R).X p)).inv ≫
