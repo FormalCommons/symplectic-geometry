@@ -192,21 +192,23 @@ Imports Mathlib's `SSet` and Tau Ceti's almost complex structures and
 periodic orbits; nothing of this library but *Compatible structure space*
 (`Geometry/Symplectic/CompatibleSpace/`) for the extension property.
 
-- `Floer.simplexCoords n : Set (Fin n → ℝ)`, the set
+- In `Analysis/Convex/OrderedSimplex.lean`, outside the namespace `Floer`:
+  the simplex is Tau Ceti's `TauCeti.orderPolytope (Fin n)`, the set
   $0\le x_1\le\dots\le x_n\le1$ (indexed from `0` in Lean), convex with
   nonempty interior, so `ContDiffOn` on it is the usual notion; and
-  `Floer.simplexVertex n i`, the vertex `i : Fin (n + 1)` with its first
+  `simplexVertex n i`, the vertex `i : Fin (n + 1)` with its first
   `n - i` coordinates `0` and the others `1`, as in `D7YBY`. API:
-  `convex_simplexCoords`, `isCompact_simplexCoords`,
-  `interior_simplexCoords_nonempty`, `simplexVertex_mem`, and the affine
-  map `Floer.simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
+  `TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`,
+  `TauCeti.interior_orderPolytope_nonempty` (in
+  `Analysis/Convex/OrderPolytope.lean`), `simplexVertex_mem`, and the affine
+  map `simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
   `SimplexCategory`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).
-- `Floer.JHSimplex ω n`, a structure: a family `J` over `simplexCoords n` of
+- `Floer.JHSimplex ω n`, a structure: a family `J` over `orderPolytope (Fin n)` of
   smooth almost complex structures on `M` tamed by `ω`
   (`TauCeti.SmoothAlmostComplexStructure` with `TauCeti.SmoothTwoForm.Tames`),
   and a family `H : (Fin n → ℝ) → ℝ → M → ℝ`, `1`-periodic in time, both
-  smooth on `simplexCoords n × M` jointly; both locally constant near each
+  smooth on `orderPolytope (Fin n) × M` jointly; both locally constant near each
   vertex; `J` compatible with `ω` at the vertices; and the time-one map of
   the plan's $X_H$ (Tau Ceti's field of $-H$) with only nondegenerate fixed
   points at the vertices. The issue first looks in Tau Ceti for a notion of
@@ -224,7 +226,7 @@ periodic orbits; nothing of this library but *Compatible structure space*
   given data on the boundary.
 - The flow on a simplex: `Floer.simplexFlowField n : (Fin n → ℝ) → (Fin n → ℝ)`,
   $x\mapsto(-\pi\sin(\pi x_i))_i$, with `simplexFlowField_eq_zero_iff`
-  (zero on `simplexCoords n` exactly at the vertices) and invariance of
+  (zero on `orderPolytope (Fin n)` exactly at the vertices) and invariance of
   every face. Each coordinate solves $\dot y=-\pi\sin(\pi y)$, which has the
   explicit solution $y(s)=\tfrac2\pi\arctan(e^{-\pi^2 s}\tan(\pi y_0/2))$, so the
   flow is global and preserves the order of the coordinates; the issue
