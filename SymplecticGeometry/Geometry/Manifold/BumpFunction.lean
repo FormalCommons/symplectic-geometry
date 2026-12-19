@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.BumpFunction
 public import Mathlib.Order.Filter.AtTopBot.Defs
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import TauCeti.Geometry.Manifold.BumpFunction
 
@@ -15,9 +14,10 @@ import TauCeti.Geometry.Manifold.BumpFunction
 # Smooth bump functions with shrinking supports, and cutoffs away from a finite set
 
 At every point `c` of a finite-dimensional Hausdorff manifold there is a sequence of smooth bump
-functions centred at `c` whose topological supports shrink to `{c}`: every other point lies
-outside them from some index on (`SmoothBumpFunction.exists_seq_eventually_notMem_tsupport`). We
-take outer radii `rOut / (n + 1)` in the extended chart at `c`.
+functions centred at `c` whose topological supports form an antitone basis of the neighbourhoods
+of `c` (`SmoothBumpFunction.exists_seq_hasAntitoneBasis_tsupport`), obtained from Mathlib's
+`SmoothBumpFunction.nhds_basis_tsupport`. Hence every point other than `c` lies outside them from
+some index on (`SmoothBumpFunction.exists_seq_eventually_notMem_tsupport`).
 
 For a finite set `Z`, the products over `z ∈ Z` of `1 - f z k`, with `f z` such a sequence at `z`,
 are functions `χ k` with values in `[0, 1]` that vanish on a neighbourhood of `Z` and, at every
@@ -28,7 +28,7 @@ they are `C^n`, by Tau Ceti's `SmoothBumpFunction.contMDiff_of_isManifold`.
 
 public section
 
-open Filter Function Metric Set
+open Filter Function Set
 open scoped ContDiff Manifold Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -39,34 +39,24 @@ namespace SmoothBumpFunction
 
 variable (I) in
 /-- At a point `c` of a finite-dimensional Hausdorff manifold there are smooth bump functions
+`f n` centred at `c` whose topological supports form an antitone basis of the neighbourhoods
+of `c`. This is the sequence form of `SmoothBumpFunction.nhds_basis_tsupport`. -/
+theorem exists_seq_hasAntitoneBasis_tsupport (c : M) :
+    ∃ f : ℕ → SmoothBumpFunction I c, (𝓝 c).HasAntitoneBasis fun n ↦ tsupport (f n) := by
+  have : (𝓝 c).IsCountablyGenerated :=
+    map_extChartAt_symm_nhdsWithin_range (I := I) c ▸ inferInstance
+  obtain ⟨f, -, hf⟩ := (nhds_basis_tsupport (I := I) c).exists_antitone_subbasis
+  exact ⟨f, hf⟩
+
+variable (I) in
+/-- At a point `c` of a finite-dimensional Hausdorff manifold there are smooth bump functions
 `f n` centred at `c` whose topological supports shrink to `{c}`: every point `x ≠ c` lies outside
 `tsupport (f n)` for all large `n`. -/
 theorem exists_seq_eventually_notMem_tsupport (c : M) :
     ∃ f : ℕ → SmoothBumpFunction I c, ∀ x ≠ c, ∀ᶠ n in atTop, x ∉ tsupport (f n) := by
-  obtain f₀ : SmoothBumpFunction I c := Classical.arbitrary _
-  have hr : ∀ n : ℕ, 0 < f₀.rOut / (n + 1) := fun n ↦ div_pos f₀.rOut_pos n.cast_add_one_pos
-  let f : ℕ → SmoothBumpFunction I c := fun n ↦
-    { rIn := f₀.rOut / (n + 1) / 2
-      rOut := f₀.rOut / (n + 1)
-      rIn_pos := half_pos (hr n)
-      rIn_lt_rOut := half_lt_self (hr n)
-      closedBall_subset := (inter_subset_inter_left _ (closedBall_subset_closedBall
-        (div_le_self f₀.rOut_pos.le (le_add_of_nonneg_left n.cast_nonneg)))).trans
-          f₀.closedBall_subset }
-  refine ⟨f, fun x hxc ↦ ?_⟩
-  by_cases hx : x ∈ (extChartAt I c).source
-  swap
-  · exact Eventually.of_forall fun n hxn ↦ hx ((f n).tsupport_subset_extChartAt_source hxn)
-  have hd : 0 < dist (extChartAt I c x) (extChartAt I c c) :=
-    dist_pos.2 fun h ↦ hxc ((extChartAt I c).injOn hx (mem_extChartAt_source c) h)
-  have hlim :
-      ∀ᶠ n : ℕ in atTop, f₀.rOut / (n + 1) < dist (extChartAt I c x) (extChartAt I c c) := by
-    simpa using ((tendsto_const_div_atTop_nhds_zero_nat f₀.rOut).comp
-      (tendsto_add_atTop_nat 1)).eventually (gt_mem_nhds hd)
-  filter_upwards [hlim] with n hn hxn
-  obtain ⟨y, hy, rfl⟩ := (f n).tsupport_subset_symm_image_closedBall hxn
-  rw [(extChartAt I c).right_inv ((f n).closedBall_subset hy)] at hn
-  exact (mem_closedBall.1 hy.1).not_gt hn
+  obtain ⟨f, hf⟩ := exists_seq_hasAntitoneBasis_tsupport I c
+  exact ⟨f, fun x hx ↦ (hf.eventually_subset (isOpen_compl_singleton.mem_nhds hx.symm)).mono
+    fun _ h hxn ↦ h hxn rfl⟩
 
 end SmoothBumpFunction
 
