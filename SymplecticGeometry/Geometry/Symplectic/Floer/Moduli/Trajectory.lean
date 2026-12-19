@@ -11,7 +11,7 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 /-!
 # The domains of Floer trajectories and their cylinders
 
-The domain of a Floer trajectory is a nodal curve of genus zero with two marked points `x⁻` and
+A Floer trajectory is defined on a genus-zero nodal curve that carries two marks, `x⁻` and
 `x⁺`. Here it is a tree of spheres `SymplecticGeometry.StableCurve.TreeCurve (Fin 2)`, the mark
 of `0` being `x⁻` and the mark of `1` being `x⁺`, on which every component `v` lying between the
 components of the two marks in the dual tree has `x⁻` in the direction of `0 ∈ OnePoint ℂ` and
