@@ -349,6 +349,109 @@ lemma factors_addVertex :
     refine (s.factor_addVertex_of_gt hv (c := ⟨k, hk⟩) h).trans ?_
     congr 2; omega
 
+
+/-- The factors of `s.addVertex hv` before the one that receives `v` are those of `s`. -/
+@[simp]
+lemma take_factors_addVertex :
+    (s.addVertex hv).factors.take (s.addVertexIndex hv) =
+      s.factors.take (s.addVertexIndex hv) := by
+  rw [factors_addVertex, List.take_append_of_le_length (by simp), List.take_of_length_le (by simp)]
+
+/-- The factors of `s.addVertex hv` after the one that receives `v` are those of `s`. -/
+@[simp]
+lemma drop_factors_addVertex :
+    (s.addVertex hv).factors.drop (s.addVertexIndex hv + 1) =
+      s.factors.drop (s.addVertexIndex hv + 1) := by
+  rw [factors_addVertex, ← List.singleton_append, ← List.append_assoc,
+    List.drop_left' (by simp)]
+
+/-- The index `s.indexAbove hv` is the only index below which the kept vertices are exactly
+those below `v`. -/
+lemma indexAbove_eq_of_forall {i : Fin (s.ℓ + 1)} (h : ∀ k, s.j k < v ↔ k < i) :
+    s.indexAbove hv = i := by
+  refine le_antisymm (not_lt.1 fun hi ↦ ?_) (not_lt.1 fun hi ↦ ?_)
+  · exact lt_irrefl _ ((h i).1 ((s.j_lt_iff_lt_indexAbove hv i).2 hi))
+  · exact lt_irrefl _ ((s.j_lt_iff_lt_indexAbove hv _).1 ((h _).2 hi))
+
+/-- The factor `s.addVertexIndex hv` starts at a kept vertex below `v`. -/
+lemma j_a_castSucc_addVertexIndex_lt : s.j (s.a (s.addVertexIndex hv).castSucc) < v :=
+  (s.j_lt_iff_lt_indexAbove hv _).2 (s.a_addVertexIndex_lt_indexAbove hv)
+
+/-- The factor `s.addVertexIndex hv` ends at a kept vertex above `v`. -/
+lemma lt_j_a_succ_addVertexIndex : v < s.j (s.a (s.addVertexIndex hv).succ) :=
+  lt_of_le_of_ne (not_lt.1 fun h ↦ (s.indexAbove_le_a_addVertexIndex hv).not_gt
+    ((s.j_lt_iff_lt_indexAbove hv _).1 h)) fun h ↦ hv (h ▸ s.j_mem_vertices _)
+
+/-- The factor that receives `v` is the factor whose end vertices surround `v`. -/
+lemma addVertexIndex_eq_of {c : Fin s.m} (h₀ : s.j (s.a c.castSucc) < v)
+    (h₁ : v < s.j (s.a c.succ)) : s.addVertexIndex hv = c := by
+  have key {c d : Fin s.m} (hcd : c < d) (h₁ : v < s.j (s.a c.succ))
+      (h₀ : s.j (s.a d.castSucc) < v) : False :=
+    (h₁.trans_le (s.j.monotone (s.a.monotone (Fin.succ_le_castSucc_iff.2 hcd)))).not_gt h₀
+  rcases lt_trichotomy (s.addVertexIndex hv) c with h | h | h
+  · exact (key h (s.lt_j_a_succ_addVertexIndex hv) h₀).elim
+  · exact h
+  · exact (key h h₁ (s.j_a_castSucc_addVertexIndex_lt hv)).elim
+
+/-- The kept vertex at a cut point of `s.addVertex hv` is the one of `s` at that cut point. -/
+@[simp]
+lemma j_a_addVertex (i : Fin (s.m + 1)) : (s.addVertex hv).j ((s.addVertex hv).a i) = s.j (s.a i) :=
+  s.j_addVertex_succAbove hv (s.a i)
+
+/-! ### Two added vertices -/
+
+variable {w : Fin (t.n + 1)} (hw : w ∉ s.vertices)
+include hw
+
+/-- Adding a vertex `v` does not change the factor that receives another vertex `w`. -/
+lemma addVertexIndex_addVertex (hw' : w ∉ (s.addVertex hv).vertices) :
+    (s.addVertex hv).addVertexIndex hw' = s.addVertexIndex hw :=
+  (s.addVertex hv).addVertexIndex_eq_of hw'
+    ((s.j_a_addVertex hv _).trans_lt (s.j_a_castSucc_addVertexIndex_lt hw))
+    ((s.lt_j_a_succ_addVertexIndex hw).trans_eq (s.j_a_addVertex hv _).symm)
+
+/-- The index of a vertex that is not kept grows with the vertex. -/
+lemma indexAbove_le_indexAbove (hvw : v ≤ w) : s.indexAbove hv ≤ s.indexAbove hw :=
+  not_lt.1 fun h ↦ lt_irrefl _ ((s.j_lt_iff_lt_indexAbove hw _).1
+    (((s.j_lt_iff_lt_indexAbove hv _).2 h).trans_le hvw))
+
+/-- Adding a vertex `v` moves the index of another vertex `w` up by one if `v < w`, and leaves
+it if `w < v`. -/
+lemma val_indexAbove_addVertex (hw' : w ∉ (s.addVertex hv).vertices) :
+    ((s.addVertex hv).indexAbove hw' : ℕ) = s.indexAbove hw + if v < w then 1 else 0 := by
+  have hvw : v ≠ w := fun h ↦ hw' (by simp [h])
+  have hle : v < w → (s.indexAbove hv : ℕ) ≤ s.indexAbove hw := fun h ↦
+    Fin.le_def.1 (s.indexAbove_le_indexAbove hv hw h.le)
+  have hge : w < v → (s.indexAbove hw : ℕ) ≤ s.indexAbove hv := fun h ↦
+    Fin.le_def.1 (s.indexAbove_le_indexAbove hw hv h.le)
+  have hi : (s.indexAbove hw : ℕ) + (if v < w then 1 else 0) < s.ℓ + 1 + 1 := by
+    split_ifs <;> omega
+  suffices (s.addVertex hv).indexAbove hw' = ⟨_, hi⟩ from congrArg Fin.val this
+  refine (s.addVertex hv).indexAbove_eq_of_forall hw' fun k ↦ ?_
+  have hvw' := Fin.val_ne_of_ne hvw
+  refine Iff.trans ?_ Fin.lt_def.symm
+  rcases Fin.eq_self_or_eq_succAbove (s.indexAbove hv).castSucc k with rfl | ⟨k, rfl⟩
+  · rw [j_addVertex_indexAbove]
+    change v < w ↔ (s.indexAbove hv : ℕ) < (s.indexAbove hw : ℕ) + (if v < w then 1 else 0)
+    simp only [Fin.lt_def] at hle hge ⊢
+    split_ifs <;> omega
+  · rw [j_addVertex_succAbove, s.j_lt_iff_lt_indexAbove hw]
+    change _ ↔ ((s.indexAbove hv).castSucc.succAbove k : ℕ) <
+      (s.indexAbove hw : ℕ) + (if v < w then 1 else 0)
+    have hkv := s.j_lt_iff_lt_indexAbove hv k
+    have := Fin.val_ne_of_ne fun h : s.j k = v ↦ hv (h ▸ s.j_mem_vertices k)
+    have := Fin.val_ne_of_ne fun h : s.j k = w ↦ hw (h ▸ s.j_mem_vertices k)
+    have hkw := s.j_lt_iff_lt_indexAbove hw k
+    simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succAbove] at hkv hkw hle hge ⊢
+    split_ifs <;> omega
+
+/-- Two vertices added to a stratum, one after the other, give the same stratum in either
+order. -/
+theorem addVertex_comm (hw' : w ∉ (s.addVertex hv).vertices)
+    (hv' : v ∉ (s.addVertex hw).vertices) :
+    (s.addVertex hv).addVertex hw' = (s.addVertex hw).addVertex hv' :=
+  ext_of_vertices_cuts (by simp only [vertices_addVertex, Set.insert_comm]) (by simp)
+
 end Stratum
 
 end SymplecticGeometry
