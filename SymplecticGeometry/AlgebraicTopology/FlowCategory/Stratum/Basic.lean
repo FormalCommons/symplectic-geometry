@@ -220,6 +220,17 @@ lemma take_append_factor_cons_drop (c : Fin s.m) :
   conv_rhs => rw [← List.take_append_drop c s.factors]
   rw [List.drop_eq_getElem_cons (i := c) (by simp), getElem_factors]
 
+/-- The factors of a stratum, split at two factors `c < d`: those before the `c`-th, the
+`c`-th, those between the two, the `d`-th, and those after it. -/
+lemma take_append_factor_cons_append_factor_cons_drop {c d : Fin s.m} (h : c < d) :
+    s.factors.take c ++ s.factor c :: ((s.factors.drop (c + 1)).take (d - (c + 1)) ++
+      s.factor d :: s.factors.drop (d + 1)) = s.factors := by
+  have : (c : ℕ) < d := h
+  conv_rhs => rw [← s.take_append_factor_cons_drop c,
+    ← List.take_append_drop (d - (c + 1)) (s.factors.drop (c + 1))]
+  rw [List.drop_drop, show c + 1 + (d - (c + 1)) = (d : ℕ) by omega,
+    List.drop_eq_getElem_cons (i := d) (by simp), getElem_factors]
+
 @[simp]
 lemma mem_factors {t' : Triple P} : t' ∈ s.factors ↔ ∃ i, s.factor i = t' := List.mem_ofFn' ..
 

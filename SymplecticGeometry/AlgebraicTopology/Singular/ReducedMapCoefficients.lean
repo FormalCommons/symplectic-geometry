@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Coefficients.MapCoefficients
 public import TauCeti.AlgebraicTopology.Singular.Reduced
-import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 
 /-!
 # Reduced singular homology along an exact functor of coefficients
@@ -21,7 +21,10 @@ singular homology. The degree-zero statements are those of
 simplicial set. The component at a space of Tau Ceti's chain-level comparison
 `CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso` is Mathlib's comparison at its
 singular simplicial set; this file states that as
-`CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso_hom_app`.
+`CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso_hom_app`, and deduces that the
+component of `singularHomologyFunctorObjCompIso` is `SSet.homologyMapCoefficientsIso` at the
+singular simplicial set
+(`singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom`).
 
 ## Main declarations
 
@@ -86,20 +89,17 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   (F : C ⥤ D) [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] (R : C)
   [CategoryWithHomology C] [CategoryWithHomology D] [F.PreservesHomology]
 
-/-- The component of `F (Hₙ(X; R)) ≅ Hₙ(X; F R)` at a space `X`, written through the singular
-simplicial set of `X`: the comparison of the image of the homology with the homology of the image
-complex, followed by the map that Mathlib's simplicial comparison induces on homology. -/
-lemma singularHomologyFunctorObjCompIso_hom_app_toSSet (n : ℕ) (X : TopCat.{w}) :
+/-- The component at a space `X` of `F (Hₙ(X; R)) ≅ Hₙ(X; F R)` is the simplicial identification
+`SSet.homologyMapCoefficientsIso` at the singular simplicial set of `X`. -/
+lemma singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom (n : ℕ)
+    (X : TopCat.{w}) :
     (singularHomologyFunctorObjCompIso F R n).hom.app X =
-      (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app
-          ((TopCat.toSSet.obj X).chainComplex R) ≫
-        HomologicalComplex.homologyMap
-          ((SSet.chainComplexFunctorObjCompMapIso F R).hom.app (TopCat.toSSet.obj X)) n :=
-  -- A term rather than `rw`: the right side of `singularHomologyFunctorObjCompIso_hom_app` has
-  -- its objects stated on `singularChainComplexFunctor`, where `rw` cannot rewrite.
-  (singularHomologyFunctorObjCompIso_hom_app F R n X).trans
-    (congrArg (_ ≫ ·) (congrArg (HomologicalComplex.homologyMap · n)
-      (singularChainComplexFunctorObjCompMapIso_hom_app F R X)))
+      (SSet.homologyMapCoefficientsIso F R (TopCat.toSSet.obj X) n).hom := by
+  rw [singularHomologyFunctorObjCompIso_hom_app, singularChainComplexFunctorObjCompMapIso_hom_app,
+    SSet.homologyMapCoefficientsIso_hom]
+  -- Mathlib defines the singular chain complex of `X` as the chain complex of its singular
+  -- simplicial set, so the two sides are the same composite on objects that agree by definition.
+  rfl
 
 /-- The identification `F (H₀(X; R)) ≅ H₀(X; F R)` sends `F` applied to the class of a point `x`
 to the class of `x` with coefficients in `F R`. -/
@@ -108,11 +108,11 @@ lemma map_singularHomology₀Section_comp_singularHomologyFunctorObjCompIso_hom 
     (x : X) :
     F.map (singularHomology₀Section R x) ≫ (singularHomologyFunctorObjCompIso F R 0).hom.app X =
       singularHomology₀Section (F.obj R) x := by
-  rw [singularHomologyFunctorObjCompIso_hom_app, singularChainComplexFunctorObjCompMapIso_hom_app,
+  rw [singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom,
     singularHomology₀Section_def, singularHomology₀Section_def]
   -- Mathlib defines singular homology as the homology of the singular simplicial set, so the goal
   -- is the simplicial statement for `TopCat.toSSet.obj X`.
-  exact SSet.map_ιHomology₀_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom F R _
+  exact SSet.map_ιHomology₀_comp_homologyMapCoefficientsIso_hom F R _
 
 /-- **The augmentation commutes with an exact functor of coefficients**: the identification
 `F (H₀(X; R)) ≅ H₀(X; F R)` followed by the augmentation for `F R` is `F` applied to the
@@ -121,15 +121,11 @@ augmentation for `R`. -/
 lemma singularHomologyFunctorObjCompIso_hom_app_singularHomology₀ε (X : TopCat.{w}) :
     (singularHomologyFunctorObjCompIso F R 0).hom.app X ≫ X.singularHomology₀ε (F.obj R) =
       F.map (X.singularHomology₀ε R) := by
-  rw [singularHomologyFunctorObjCompIso_hom_app]
-  -- `Category.assoc` does not rewrite here, since the objects of the unfolded composite are
-  -- stated on `singularChainComplexFunctor` and the maps on its simplicial definition.
-  refine (Category.assoc _ _ _).trans ?_
-  rw [singularChainComplexFunctorObjCompMapIso_hom_app, TopCat.singularHomology₀ε,
-    TopCat.singularHomology₀ε]
+  rw [singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom,
+    TopCat.singularHomology₀ε, TopCat.singularHomology₀ε]
   -- Mathlib defines singular homology as the homology of the singular simplicial set, so the goal
   -- is the simplicial statement for `TopCat.toSSet.obj X`.
-  exact SSet.homologyMap_chainComplexFunctorObjCompMapIso_hom_homology₀ε F R
+  exact SSet.homologyMapCoefficientsIso_hom_homology₀ε F R
 
 end Augmentation
 

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.MayerVietoris.Reduced
 public import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
-import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris.MapCoefficients
 
 /-!
@@ -28,8 +27,8 @@ coefficients `F R`:
 
 The first is the simplicial statement `SSet.mayerVietorisδ_functor_naturality` for the pushout
 square `TopCat.isPushout_toSSet_inter_smallSingularSubcomplex`, after cancelling the small-chain
-isomorphism `TauCeti.smallSingularHomologyIso`; the identification commutes with the map that
-isomorphism induces by `SSet.map_homologyMap_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom`.
+isomorphism `TauCeti.smallSingularHomologyIso`, with which the simplicial identification
+`SSet.homologyMapCoefficientsIso` commutes by `SSet.homologyMapCoefficientsIso_hom_naturality`.
 The second follows from the first after cancelling the monomorphism
 `TauCeti.reducedSingularHomologyι`. The two proofs follow those of Tau Ceti's
 `TopCat.mayerVietorisδ_coefficient_naturality` and
@@ -56,23 +55,19 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
   [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [F.PreservesHomology] (R : C)
   {X : TopCat.{w}} {U V : Set X} (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = Set.univ)
 
-/-- `TopCat.mayerVietorisδ_functor_naturality` with the identifications written through the
-singular simplicial sets, the form in which Tau Ceti states the connecting morphism. -/
+/-- `TopCat.mayerVietorisδ_functor_naturality` with the identifications written as
+`SSet.homologyMapCoefficientsIso` at the singular simplicial sets, the form in which Tau Ceti
+states the connecting morphism. -/
 private lemma mayerVietorisδ_functor_naturality_aux (n m : ℕ) (h : m + 1 = n) :
     F.map (mayerVietorisδ R hU hV hUV n m h) ≫
-        (F.mapHomologicalComplexCompHomologyFunctorIso _ m).inv.app
-          ((toSSet.obj (of ↥(U ∩ V))).chainComplex R) ≫
-        HomologicalComplex.homologyMap
-          ((SSet.chainComplexFunctorObjCompMapIso F R).hom.app (toSSet.obj (of ↥(U ∩ V)))) m =
-      (F.mapHomologicalComplexCompHomologyFunctorIso _ n).inv.app ((toSSet.obj X).chainComplex R) ≫
-        HomologicalComplex.homologyMap
-          ((SSet.chainComplexFunctorObjCompMapIso F R).hom.app (toSSet.obj X)) n ≫
+        (SSet.homologyMapCoefficientsIso F R (toSSet.obj (of ↥(U ∩ V))) m).hom =
+      (SSet.homologyMapCoefficientsIso F R (toSSet.obj X) n).hom ≫
         mayerVietorisδ (F.obj R) hU hV hUV n m h := by
   -- Both sides are determined on the homology of the singular simplices lying in `U` or in `V`.
   rw [← cancel_epi (F.map (smallSingularHomologyIso R ![U, V] (hU.vecCons hV)
     ((U.iUnion_vecCons_pair V).trans hUV) n).hom), smallSingularHomologyIso_hom,
     ← F.map_comp_assoc, homologyMap_ι_comp_mayerVietorisδ R hU hV hUV n m h,
-    SSet.map_homologyMap_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom_assoc,
+    SSet.homologyMapCoefficientsIso_hom_naturality_assoc,
     homologyMap_ι_comp_mayerVietorisδ (F.obj R) hU hV hUV n m h]
   exact SSet.mayerVietorisδ_functor_naturality F R _ n m h
 
@@ -87,14 +82,12 @@ theorem mayerVietorisδ_functor_naturality (n m : ℕ) (h : m + 1 = n) :
         (F.singularHomologyFunctorObjCompIso R m).hom.app (of ↥(U ∩ V)) =
       (F.singularHomologyFunctorObjCompIso R n).hom.app X ≫
         mayerVietorisδ (F.obj R) hU hV hUV n m h := by
-  -- `rw` cannot unfold the comparisons in this goal: `singularHomologyFunctor` is a definition,
-  -- and the composites of the goal are not type-correct at reducible transparency.
-  exact (congrArg (F.map (mayerVietorisδ R hU hV hUV n m h) ≫ ·)
-      (F.singularHomologyFunctorObjCompIso_hom_app_toSSet R m _)).trans
-    ((mayerVietorisδ_functor_naturality_aux F R hU hV hUV n m h).trans
-      ((Category.assoc _ _ _).symm.trans
-        (congrArg (· ≫ mayerVietorisδ (F.obj R) hU hV hUV n m h)
-          (F.singularHomologyFunctorObjCompIso_hom_app_toSSet R n X).symm)))
+  rw [F.singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom,
+    F.singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom]
+  -- The composites of the rewritten goal still pass through objects stated with
+  -- `singularHomologyFunctor`, so further rewrites give motives that are not type-correct; the
+  -- remaining steps are done in the simplicial form of the statement.
+  exact mayerVietorisδ_functor_naturality_aux F R hU hV hUV n m h
 
 /-- **The reduced Mayer–Vietoris connecting morphism of an open cover commutes with an exact
 functor of coefficients.** For an additive functor `F` between abelian categories with coproducts
@@ -111,7 +104,7 @@ theorem reducedMayerVietorisδ_functor_naturality (k : ℕ) :
   refine (cancel_mono ((reducedSingularHomologyι (F.obj R) k).app (of ↥(U ∩ V)))).1 ?_
   simp only [Category.assoc, Functor.reducedSingularHomologyFunctorCompIso_hom_app_ι,
     ← F.map_comp_assoc, reducedMayerVietorisδ_comp_ι]
-  -- As above, `rw` cannot reassociate the right side, whose composite is not type-correct at
+  -- `rw` cannot reassociate the right side, whose composite is not type-correct at
   -- reducible transparency.
   exact (mayerVietorisδ_functor_naturality F R hU hV hUV (k + 1) k rfl).trans
     ((congrArg (_ ≫ ·) (reducedMayerVietorisδ_comp_ι (F.obj R) hU hV hUV k).symm).trans

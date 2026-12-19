@@ -8,19 +8,26 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Zero
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import SymplecticGeometry.Algebra.Homology.Additive
 
 /-!
-# Zeroth homology of a simplicial set along a functor of coefficients
+# Simplicial homology along a functor of coefficients
 
 Let `F : C ⥤ D` be an additive functor that preserves coproducts and homology, and let `R : C`.
 For a simplicial set `X`, `F` applied to the homology of `X` with coefficients in `R` is the
-homology of `X` with coefficients in `F R`: first commute `F` with the homology of the chain complex
-(`CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso`), then apply Mathlib's
-identification of chain complexes `SSet.chainComplexFunctorObjCompMapIso`. This file shows that in
-degree zero this identification sends `F` applied to the class of a vertex to the class of that
-vertex (`SSet.map_ιHomology₀_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom`), and so carries
-the augmentation for `F R` to `F` applied to the augmentation for `R`
-(`SSet.homologyMap_chainComplexFunctorObjCompMapIso_hom_homology₀ε`).
+homology of `X` with coefficients in `F R` (`SSet.homologyMapCoefficientsIso`), naturally in `X`
+(`SSet.homologyMapCoefficientsIso_hom_naturality`): first commute `F` with the homology of the
+chain complex (`CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso`), then apply
+Mathlib's identification of chain complexes `SSet.chainComplexFunctorObjCompMapIso`. This is the
+simplicial counterpart of Tau Ceti's `CategoryTheory.Functor.singularHomologyFunctorObjCompIso`,
+and is built in the same way; it is stated on each simplicial set, as Tau Ceti's
+`SSet.homologyExtendScalarsIso` is, so that it composes with maps into and out of
+`X.homology R n`.
+
+In degree zero this identification sends `F` applied to the class of a vertex to the class of that
+vertex (`SSet.map_ιHomology₀_comp_homologyMapCoefficientsIso_hom`), and so carries the
+augmentation for `F R` to `F` applied to the augmentation for `R`
+(`SSet.homologyMapCoefficientsIso_hom_homology₀ε`).
 
 ## References
 
@@ -29,6 +36,8 @@ the augmentation for `F R` to `F` applied to the augmentation for `R`
 -/
 
 public section
+
+noncomputable section
 
 open CategoryTheory Limits Simplicial
 
@@ -40,65 +49,68 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [Preadditive C] [Preadditive D] [HasCoproducts.{w} C] [HasCoproducts.{w} D]
   [CategoryWithHomology C] [CategoryWithHomology D]
   (F : C ⥤ D) [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F]
-  [F.PreservesHomology] (R : C) {X : SSet.{w}}
+  [F.PreservesHomology] (R : C) (X : SSet.{w})
 
-/-- The identification of `F` applied to the zeroth homology of `X` with coefficients in `R` with
-the zeroth homology with coefficients in `F R` sends `F` applied to the class of a vertex `x` to
-the class of `x`. -/
-@[reassoc]
-lemma map_ιHomology₀_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom (x : X _⦋0⦌) :
-    F.map (ιHomology₀ R x) ≫
-        (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) 0).inv.app (X.chainComplex R) ≫
-        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) 0 =
-      ιHomology₀ (F.obj R) x := by
-  rw [ιHomology₀_def, ιHomology₀_def, F.map_comp, Category.assoc,
-    Functor.map_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_assoc,
-    HomologicalComplex.homologyπ_naturality, ← Category.assoc, ← Category.assoc]
-  congr 1
-  rw [← cancel_mono (HomologicalComplex.iCycles _ 0), Category.assoc, Category.assoc,
-    HomologicalComplex.cyclesMap_i, Functor.mapCyclesIso_inv_comp_iCycles_assoc,
-    ← F.map_comp_assoc, HomologicalComplex.liftCycles_i, HomologicalComplex.liftCycles_i]
-  exact map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f X F x
+/-- **Simplicial homology commutes with an exact coproduct-preserving functor of coefficients**:
+for an additive functor `F : C ⥤ D` preserving coproducts and homology,
+`F (Hₙ(X; R)) ≅ Hₙ(X; F R)`. It is the comparison of `F` applied to the homology of `C(X; R)`
+with the homology of `F (C(X; R))`, followed by the map induced by `F (C(X; R)) ≅ C(X; F R)`.
+It is natural in `X` (`SSet.homologyMapCoefficientsIso_hom_naturality`). -/
+def homologyMapCoefficientsIso (n : ℕ) :
+    F.obj (X.homology R n) ≅ X.homology (F.obj R) n :=
+  ((F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).app (X.chainComplex R)).symm ≪≫
+    HomologicalComplex.homologyMapIso ((chainComplexFunctorObjCompMapIso F R).app X) n
 
-/-- The identification of `F` applied to the zeroth homology of `X` with coefficients in `R` with
-the zeroth homology with coefficients in `F R`, followed by the augmentation for `F R`, is `F`
-applied to the augmentation for `R`. -/
-@[reassoc]
-lemma homologyMap_chainComplexFunctorObjCompMapIso_hom_homology₀ε :
-    (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) 0).inv.app (X.chainComplex R) ≫
-        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) 0 ≫
-        X.homology₀ε (F.obj R) =
-      F.map (X.homology₀ε R) := by
-  -- The first two maps are the components of an isomorphism `e`; cancel it and compare the two
-  -- sides on the classes of vertices.
-  let e := ((F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) 0).app
-      (X.chainComplex R)).symm ≪≫
-    HomologicalComplex.homologyMapIso ((chainComplexFunctorObjCompMapIso F R).app X) 0
-  have he : e.hom = (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) 0).inv.app
-      (X.chainComplex R) ≫
-      HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) 0 := by
-    simp [e]
-  rw [← Category.assoc, ← he, ← Iso.eq_inv_comp]
-  ext x
-  rw [ιHomology₀_homology₀ε, ← map_ιHomology₀_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom,
-    ← he, Category.assoc, e.hom_inv_id_assoc, ← F.map_comp, ιHomology₀_homology₀ε, F.map_id]
-
-/-- The identification of `F` applied to the homology of a simplicial set with coefficients in `R`
-with the homology with coefficients in `F R` is natural in the simplicial set. -/
-@[reassoc]
-lemma map_homologyMap_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom {Y : SSet.{w}}
-    (f : X ⟶ Y) (n : ℕ) :
-    F.map (SSet.homologyMap f R n) ≫
-        (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app (Y.chainComplex R) ≫
-        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app Y) n =
+lemma homologyMapCoefficientsIso_hom (n : ℕ) :
+    (homologyMapCoefficientsIso F R X n).hom =
       (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app (X.chainComplex R) ≫
-        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) n ≫
-        SSet.homologyMap f (F.obj R) n := by
-  have := ((Functor.isoWhiskerLeft ((chainComplexFunctor C).obj R)
-      (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).symm ≪≫
-    Functor.isoWhiskerRight (chainComplexFunctorObjCompMapIso F R)
-      (HomologicalComplex.homologyFunctor D (.down ℕ) n)).hom.naturality f)
-  simpa using this
+        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) n :=
+  (rfl)
+
+lemma homologyMapCoefficientsIso_inv (n : ℕ) :
+    (homologyMapCoefficientsIso F R X n).inv =
+      HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).inv.app X) n ≫
+        (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).hom.app (X.chainComplex R) :=
+  (rfl)
+
+variable {X}
+
+/-- The identification `F (Hₙ(X; R)) ≅ Hₙ(X; F R)` is natural in the simplicial set `X`. -/
+@[reassoc]
+lemma homologyMapCoefficientsIso_hom_naturality {Y : SSet.{w}} (f : X ⟶ Y) (n : ℕ) :
+    F.map (SSet.homologyMap f R n) ≫ (homologyMapCoefficientsIso F R Y n).hom =
+      (homologyMapCoefficientsIso F R X n).hom ≫ SSet.homologyMap f (F.obj R) n := by
+  rw [homologyMapCoefficientsIso_hom, homologyMapCoefficientsIso_hom, Category.assoc,
+    ← HomologicalComplex.homologyMap_comp, ← NatTrans.naturality,
+    HomologicalComplex.homologyMap_comp]
+  exact (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.naturality_assoc
+    (chainComplexMap f R) _
+
+open HomologicalComplex in
+/-- The identification `F (H₀(X; R)) ≅ H₀(X; F R)` sends `F` applied to the class of a vertex `x`
+to the class of `x`. -/
+@[reassoc (attr := simp)]
+lemma map_ιHomology₀_comp_homologyMapCoefficientsIso_hom (x : X _⦋0⦌) :
+    F.map (ιHomology₀ R x) ≫ (homologyMapCoefficientsIso F R X 0).hom =
+      ιHomology₀ (F.obj R) x := by
+  rw [ιHomology₀_def, ιHomology₀_def, homologyMapCoefficientsIso_hom]
+  refine ((liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
+    F _ _ 0 (by simp) (by simp)).symm =≫ _).trans ?_
+  rw [Category.assoc, Category.assoc, Iso.hom_inv_id_app_assoc, homologyπ_naturality,
+    liftCycles_comp_cyclesMap_assoc]
+  simp only [Functor.mapHomologicalComplex_obj_X,
+    map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f]
+
+/-- The identification `F (H₀(X; R)) ≅ H₀(X; F R)`, followed by the augmentation for `F R`, is `F`
+applied to the augmentation for `R`. -/
+@[reassoc (attr := simp)]
+lemma homologyMapCoefficientsIso_hom_homology₀ε :
+    (homologyMapCoefficientsIso F R X 0).hom ≫ X.homology₀ε (F.obj R) =
+      F.map (X.homology₀ε R) := by
+  rw [← Iso.eq_inv_comp]
+  ext x
+  rw [ιHomology₀_homology₀ε, ← map_ιHomology₀_comp_homologyMapCoefficientsIso_hom_assoc,
+    Iso.hom_inv_id_assoc, ← F.map_comp, ιHomology₀_homology₀ε, F.map_id]
 
 end SSet
 

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import TauCeti.Data.Set.Restrict
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 
 /-!
 # Stratified chains on the preimage of a lower set of strata
@@ -172,6 +173,7 @@ def stratumPairRestrictPreimageIso (s : T) :
 
 /-- The map of ambient spaces of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the
 inclusion of `σ ⁻¹' T` into `M`, on the closed stratum of `s`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom =
       TopCat.ofHom
@@ -179,6 +181,9 @@ theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
           mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩, by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
+/-- The map of ambient spaces of the inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso`
+sends a point of the closed stratum of `s` in `M` to the same point of `σ ⁻¹' T`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv =
       TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
@@ -186,18 +191,16 @@ theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
         by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
-@[simp]
+/-- `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_hom_fst_apply (s : T)
     (x : (T.restrictPreimage σ ⁻¹' Iic s : Set (σ ⁻¹' T))) :
     (TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom x).val = x.val.val := by
-  rw [stratumPairRestrictPreimageIso_hom_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
-@[simp]
+/-- The inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_inv_fst_apply (s : T) (x : (σ ⁻¹' Iic (s : S) : Set M)) :
     ((TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv x).val).val = x.val := by
-  rw [stratumPairRestrictPreimageIso_inv_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 /-- The isomorphism of pairs of closed strata commutes with the inclusions of closed strata. -/
 @[reassoc (attr := simp)]
@@ -437,31 +440,23 @@ include hk
 open ComplexShape (embeddingDownNatAdd embeddingDownNatAdd_f)
 
 open scoped Classical in
-/-- The component of the degreewise restriction map on the degree-`j` chains of the strata of
-codimension `i`. -/
-private def stratifiedChainsRestrictIicXPiece (n i j : ℕ) (hij : i + j = n + k) :
-    ((stratifiedChainsDoubleComplex p.val L d h).X i).X j ⟶
-      (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
-        (h.restrictPreimage (IsLowerSet.Iic t))).X n :=
-  (stratifiedChainsDoubleComplexXIso p.val L d h i).hom.f j ≫
-    ((HomologicalComplex.eval C _ j).mapBiproduct _).hom ≫ biproduct.desc fun s ↦
-      if hs : s.val ≤ t ∧ k ≤ i then
-        ((-1 : ℤ) ^ (k * j)) •
-          ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s.val)
-              ⟨s.val, hs.1⟩).inv.f j ≫
-            stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
-              (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s.val, hs.1⟩ (i - k) j n
-              (by have := s.property; push_cast [Nat.cast_sub hs.2] at *; omega) (by omega))
-      else 0
-
 /-- The degreewise restriction map, from degree `n + k` of the stratified chains of `M` to
 degree `n` of those of the closed stratum. -/
 private def stratifiedChainsRestrictIicX (n : ℕ) :
     (stratifiedChains p.val L d h).X (n + k) ⟶
       (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t))).X n :=
-  (stratifiedChainsDoubleComplex p.val L d h).totalDesc fun i j hij ↦
-    stratifiedChainsRestrictIicXPiece L d h p hk n i j (by simpa using hij)
+  (stratifiedChainsDoubleComplex p.val L d h).totalDescOfIsoBiproduct _
+    (stratifiedChainsDoubleComplexXIso p.val L d h) fun i j hij s ↦
+      if hs : s.val ≤ t ∧ k ≤ i then
+        ((-1 : ℤ) ^ (k * j)) •
+          ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s.val)
+              ⟨s.val, hs.1⟩).inv.f j ≫
+            stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s.val, hs.1⟩ (i - k) j n
+              (by have := s.property; push_cast [Nat.cast_sub hs.2] at *; omega)
+              (by simp at hij; omega))
+      else 0
 
 open scoped Classical in
 private theorem stratifiedChainsι_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
@@ -475,13 +470,9 @@ private theorem stratifiedChainsι_stratifiedChainsRestrictIicX (s : S) (i j n :
               (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst.1⟩ (i - k) j n
               (by push_cast [Nat.cast_sub hst.2] at *; omega) (by omega))
       else 0 := by
-  rw [stratifiedChainsι_def, stratifiedChainsRestrictIicX, Category.assoc, Category.assoc,
-    HomologicalComplex₂.ι_totalDesc, stratifiedChainsRestrictIicXPiece,
-    ← HomologicalComplex.comp_f_assoc (stratifiedChainsDoubleComplexXIso p.val L d h i).inv,
-    Iso.inv_hom_id, HomologicalComplex.id_f,
-    Category.id_comp, ← HomologicalComplex.eval_map,
-    ← biproduct.ι_desc (fun s ↦ (HomologicalComplex.eval C _ j).map (biproduct.ι _ s)),
-    ← Functor.mapBiproduct_inv, Category.assoc, Iso.inv_hom_id_assoc, biproduct.ι_desc]
+  rw [stratifiedChainsι_def, stratifiedChainsRestrictIicX, Category.assoc, Category.assoc]
+  exact (stratifiedChainsDoubleComplex p.val L d h).ι_totalDescOfIsoBiproduct _
+    (stratifiedChainsDoubleComplexXIso p.val L d h) _ i j hn ⟨s, hs⟩
 
 @[reassoc]
 private theorem stratifiedChainsι_stratifiedChainsRestrictIicX_of_le (s : S) (i j n : ℕ)
