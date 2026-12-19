@@ -36,6 +36,8 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 
 ## Main results
 
+* `eq_zero_of_mul_norm_sq_le_inner`: a bound `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` with `0 < c` and `u = 0`
+  forces `x = 0`; it turns the definiteness bounds below into injectivity.
 * `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
   form is a Lyapunov bilinear form of `A`.
 * `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le`: the points `z`
@@ -44,7 +46,7 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn`: the cone condition.
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`: the same for
   `ν₁ z = ‖L₁ (P z)‖ ^ 2` and `ν₂ z = ‖L₂ ((1 - P) z)‖ ^ 2`, where `L₁`, `L₂` map into inner
-  product spaces and `L₂` vanishes on no nonzero vector of the range of `1 - P`.
+  product spaces.
 * `ContinuousLinearMap.exists_pos_forall_norm_le_max_norm`: near `0`, a solution of `γ' = V γ`
   that avoids `0` stays in the box `{‖L₁ (P ·)‖ ≤ m, ‖L₂ ((1 - P) ·)‖ ≤ m}`, where `m` is the
   larger of `‖L₁ (P ·)‖` at its start and `‖L₂ ((1 - P) ·)‖` at its end. This uses the cone
@@ -56,6 +58,16 @@ public section
 open Set
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- If `0 < c`, `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` and `u = 0`, then `x = 0`. So a definiteness bound such
+as `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` shows that `L₂` vanishes on no
+nonzero vector of the range of `1 - P`. -/
+theorem eq_zero_of_mul_norm_sq_le_inner {X F : Type*} [NormedAddGroup X] [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] {c : ℝ} {x : X} {u w : F} (hc : 0 < c)
+    (h : c * ‖x‖ ^ 2 ≤ inner ℝ u w) (hu : u = 0) : x = 0 := by
+  rw [hu, inner_zero_left] at h
+  exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
+    le_antisymm (by nlinarith) (sq_nonneg _)
 
 namespace ContinuousLinearMap
 
@@ -166,8 +178,8 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
 
 /-- **A cone condition near a hyperbolic zero, for norms of inner product spaces.** Let `E` be
 finite-dimensional, `V` vanish at `0` with derivative `A`, and `P` be an idempotent operator
-commuting with `A`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces, `L₂`
-vanishing on no nonzero vector of the range of `1 - P`, and `c > 0` with
+commuting with `A`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces and
+`c > 0` with
 `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there is `R > 0`
 such that for every curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0` for `s ∈ [a, b]`,
@@ -178,7 +190,7 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
     {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
     [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
     (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
-    (L₂ : E →L[ℝ] F₂) (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
     (hL₁A : ∀ v, inner ℝ (L₁ (P v)) (L₁ (A (P v))) ≤ -c * ‖P v‖ ^ 2)
     (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (L₂ ((1 - P) v)) (L₂ (A ((1 - P) v)))) :
     ∃ R > 0, ∀ (γ : ℝ → E) (a b : ℝ), (∀ s ∈ Icc a b, HasDerivAt γ (V (γ s)) s) →
@@ -186,7 +198,10 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
       StrictMonoOn (fun s ↦ ‖L₂ ((1 - P) (γ s))‖ ^ 2 - ‖L₁ (P (γ s))‖ ^ 2) (Icc a b) ∧
       (‖L₂ ((1 - P) (γ b))‖ ^ 2 < ‖L₁ (P (γ b))‖ ^ 2 →
         StrictAntiOn (fun s ↦ ‖L₁ (P (γ s))‖ ^ 2) (Icc a b)) := by
-  -- `L₂` is bounded below on the range of `1 - P`, so `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
+  -- By `hL₂A`, `L₂` vanishes on no nonzero vector of the range of `1 - P`. So it is bounded
+  -- below there, and `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
+  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
   obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
     ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
   have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by simpa using hCL v
@@ -212,17 +227,15 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
   simpa only [hB₁, hB₂, real_inner_self_eq_norm_sq] using h γ a b hγ hγR hγ0
 
 /-- **Near a hyperbolic zero, a solution of `γ' = V γ` stays in the box of its ends.** With the
-hypotheses of `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`, and if
-`L₁` also vanishes on no nonzero vector of the range of `P`, there is `R > 0` such that for every
-curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0` for `s ∈ [a, b]`, both
-`‖L₁ (P (γ s))‖` and `‖L₂ ((1 - P) (γ s))‖` are at most
+hypotheses of `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`, there
+is `R > 0` such that for every curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0`
+for `s ∈ [a, b]`, both `‖L₁ (P (γ s))‖` and `‖L₂ ((1 - P) (γ s))‖` are at most
 `max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖` at every `s ∈ [a, b]`. -/
 theorem exists_pos_forall_norm_le_max_norm [FiniteDimensional ℝ E]
     {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
     [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
     (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
-    (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
-    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
     (hL₁A : ∀ v, inner ℝ (L₁ (P v)) (L₁ (A (P v))) ≤ -c * ‖P v‖ ^ 2)
     (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (L₂ ((1 - P) v)) (L₂ (A ((1 - P) v)))) :
     ∃ R > 0, ∀ (γ : ℝ → E) (a b : ℝ), (∀ s ∈ Icc a b, HasDerivAt γ (V (γ s)) s) →
@@ -231,11 +244,10 @@ theorem exists_pos_forall_norm_le_max_norm [FiniteDimensional ℝ E]
         ‖L₂ ((1 - P) (γ s))‖ ≤ max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖ := by
   -- The cone condition for `V`, and for `-V` with the roles of `P` and `1 - P` exchanged.
   obtain ⟨R₁, hR₁, hcone⟩ :=
-    exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0 hV hP hAP L₁ L₂ hL₂ hc hL₁A hL₂A
+    exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0 hV hP hAP L₁ L₂ hc hL₁A hL₂A
   obtain ⟨R₂, hR₂, hcone'⟩ :=
     exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq (V := -V)
-      (by simp [hV0]) hV.neg hP.one_sub ((Commute.one_right A).sub_right hAP).neg_left L₂ L₁
-      (fun v h ↦ by rw [sub_sub_cancel] at h ⊢; exact hL₁ v h) hc
+      (by simp [hV0]) hV.neg hP.one_sub ((Commute.one_right A).sub_right hAP).neg_left L₂ L₁ hc
       (fun v ↦ by
         simp only [neg_apply, map_neg, inner_neg_right]
         linarith [hL₂A v])
