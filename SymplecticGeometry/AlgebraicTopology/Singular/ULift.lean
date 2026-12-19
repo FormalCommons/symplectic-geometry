@@ -72,9 +72,10 @@ homeomorphism `TopCat.uliftFunctor.obj X ≃ₜ X`. -/
 lemma toSSetUliftIso_hom_app_apply (X : TopCat.{v}) (n : SimplexCategoryᵒᵖ)
     (σ : (toSSet.obj (uliftFunctor.{u}.obj X)).obj n) :
     dsimp% ((toSSetUliftIso X).hom.app n) σ =
-      ULift.up ((X.toSSetObjEquiv n).symm (X.uliftFunctorObjHomeo.{u}.symm.toContinuousMap.comp
-        ((uliftFunctor.{u}.obj X).toSSetObjEquiv n σ))) :=
-  (rfl)
+      (toSSet.obj X).uliftFunctorObjEquiv n ((X.toSSetObjEquiv n).symm
+        (X.uliftFunctorObjHomeo.{u}.symm.toContinuousMap.comp
+          ((uliftFunctor.{u}.obj X).toSSetObjEquiv n σ))) :=
+  ULift.ext (SSet.uliftFunctorObjEquiv_down ..).symm
 
 /-- On singular simplices, the inverse of `TopCat.toSSetUliftIso` composes a simplex of `X` with
 the homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X`. -/
@@ -83,8 +84,10 @@ lemma toSSetUliftIso_inv_app_apply (X : TopCat.{v}) (n : SimplexCategoryᵒᵖ)
     (σ : (SSet.uliftFunctor.{u}.obj (toSSet.obj X)).obj n) :
     dsimp% ((toSSetUliftIso X).inv.app n) σ =
       ((uliftFunctor.{u}.obj X).toSSetObjEquiv n).symm
-        (X.uliftFunctorObjHomeo.{u}.toContinuousMap.comp (X.toSSetObjEquiv n σ.down)) :=
-  (rfl)
+        (X.uliftFunctorObjHomeo.{u}.toContinuousMap.comp
+          (X.toSSetObjEquiv n (((toSSet.obj X).uliftFunctorObjEquiv n).symm σ))) := by
+  rw [SSet.uliftFunctorObjEquiv_symm_eq_down]
+  rfl
 
 /-- The comparison `TopCat.toSSetUliftIso` is natural in the space. -/
 @[reassoc]
@@ -154,6 +157,15 @@ def uliftSingularHomologyIso (P : TopPair.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
     (HomologicalComplex.homologyFunctor _ _ n).mapIso
       (((SSetPair.chainComplexFunctor _).obj _).mapIso (toSSetPairUliftIso P).symm)
 
+/-- The comparison `TopPair.uliftSingularHomologyIso` is the comparison `SSetPair.uliftHomologyIso`
+for the singular pair of `P`, followed by the map on relative homology of the inverse of
+`TopPair.toSSetPairUliftIso`. -/
+lemma uliftSingularHomologyIso_hom (P : TopPair.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (P.uliftSingularHomologyIso M n).hom =
+      ((toSSetPair.obj P).uliftHomologyIso M n).hom ≫
+        SSetPair.homologyMap (toSSetPairUliftIso P).inv ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+  (rfl)
+
 /-- The comparison `TopPair.uliftSingularHomologyIso` is natural in maps of pairs. -/
 @[reassoc]
 lemma map_singularHomologyMap_comp_uliftSingularHomologyIso_hom {P Q : TopPair.{v}} (f : P ⟶ Q)
@@ -162,12 +174,10 @@ lemma map_singularHomologyMap_comp_uliftSingularHomologyIso_hom {P Q : TopPair.{
         (Q.uliftSingularHomologyIso M n).hom =
       (P.uliftSingularHomologyIso M n).hom ≫
         TopPair.singularHomologyMap (uliftFunctor.{v, u}.map f) _ n := by
-  simp only [uliftSingularHomologyIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
-    HomologicalComplex.homologyFunctor_map, Category.assoc, TopPair.singularHomologyMap]
-  rw [SSetPair.map_homologyMap_comp_uliftHomologyIso_hom_assoc, SSetPair.homologyMap,
-    SSetPair.homologyMap, ← HomologicalComplex.homologyMap_comp,
-    ← HomologicalComplex.homologyMap_comp, ← Functor.map_comp, ← Functor.map_comp]
-  rw [uliftFunctor_map_toSSetPair_map_comp_toSSetPairUliftIso_inv]
+  rw [uliftSingularHomologyIso_hom, uliftSingularHomologyIso_hom, TopPair.singularHomologyMap,
+    TopPair.singularHomologyMap, Category.assoc,
+    SSetPair.map_homologyMap_comp_uliftHomologyIso_hom_assoc, ← SSetPair.homologyMap_comp,
+    ← SSetPair.homologyMap_comp, uliftFunctor_map_toSSetPair_map_comp_toSSetPairUliftIso_inv]
 
 end TopPair
 
