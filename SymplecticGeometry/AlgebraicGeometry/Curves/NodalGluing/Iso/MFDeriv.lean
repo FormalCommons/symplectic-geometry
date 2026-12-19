@@ -38,7 +38,10 @@ curve.
   is its inverse;
 * `TauCeti.NodalGluing.Iso.isComplexAntilinear_comp_realMFDeriv`: precomposition with the
   derivative at `z` carries maps antilinear for the structure of the component of `e z` to maps
-  antilinear for that of the component of `z`.
+  antilinear for that of the component of `z`;
+* `TauCeti.NodalGluing.Iso.isComplexAntilinear_comp_realMFDeriv_of_eq`: for maps `u₀` and `v`
+  into an almost complex manifold with `u₀ = v ∘ e`, a section along `v` with antilinear values,
+  precomposed with `e` and its derivative, has antilinear values along `u₀`.
 
 The two inverse lemmas are Tau Ceti's `Diffeomorph.mfderiv_symm_apply_mfderiv_apply` for the real
 diffeomorphism `Diffeomorph.restrictScalars'` that underlies `e`, and the commutation with `i` is
@@ -153,6 +156,32 @@ theorem isComplexAntilinear_comp_realMFDeriv {W : Type*} [AddCommGroup W] [Modul
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
         z.2).toLinearMap J' (A.comp (e.realMFDeriv z)).toLinearMap :=
   hA.comp_isComplexLinear (e.isComplexLinear_realMFDeriv z)
+
+/-- **Antilinear sections under an isomorphism of nodal curves.** Let `s` be a section along a
+map `v` out of the normalization of the target of an isomorphism `e` of nodal curves, whose value
+at each `w` is antilinear for the complex structure of the component of `w` and `J (v w)`. For a
+map `u₀` with `u₀ z = v (e z)` for every `z`, the section `z ↦ s (e z) ∘ de_z` along `u₀` has
+values antilinear for the complex structure of the component of `z` and `J (u₀ z)`.
+
+Applied to `e.symm`, with `u' ∘ e` in place of `v` and `u'` in place of `u₀`, this carries
+antilinear sections along `u' ∘ e` back to antilinear sections along `u'`. -/
+theorem isComplexAntilinear_comp_realMFDeriv_of_eq {E' H' M : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M]
+    [ChartedSpace H' M] [IsManifold I ∞ M] {J : SmoothAlmostComplexStructure I M}
+    {v : (Σ j, C' j) → M} {u₀ : (Σ i, C i) → M} (h : ∀ z, u₀ z = v (e z))
+    {s : ∀ w : Σ j, C' j, TangentSpace 𝓘(ℝ, ℂ) w.2 →L[ℝ] TangentSpace I (v w)}
+    (hs : ∀ w, IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C' w.1)).almostComplexStructureAt
+        w.2).toLinearMap
+      (J.almostComplexStructureAt (v w)).toLinearMap (s w).toLinearMap)
+    (z : Σ i, C i) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt (u₀ z)).toLinearMap
+      ((s (e z)).comp (e.realMFDeriv z)).toLinearMap := by
+  rw [h z]
+  exact e.isComplexAntilinear_comp_realMFDeriv (hs (e z))
 
 end TauCeti.NodalGluing.Iso
 
