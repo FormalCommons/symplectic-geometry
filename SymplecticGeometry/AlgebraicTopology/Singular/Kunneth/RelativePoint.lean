@@ -24,12 +24,12 @@ coefficients cancels and only the map of pairs remains
 (`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
 
 On chains, the shuffle product with a singular vertex, followed by the projection to the first
-factor, is a change of coefficients (`TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`, copied
-from Tau Ceti's main branch into `SymplecticGeometry/AlgebraicTopology/Singular/CrossProduct.lean`);
+factor, is a change of coefficients (`TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`, private
+in Tau Ceti and copied into `SymplecticGeometry/AlgebraicTopology/Singular/CrossProduct.lean`);
 the relative shuffle map is induced by the shuffle map, so the same holds for relative chains. The
 proofs adapt that of `TopCat.singularHomology₀Section_singularHomologyCross` and of its private
-step `TopCat.singularHomology₀Section_singularHomologyCross_map_fst` (Tau Ceti's main branch,
-`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`, commit `ef2c0780f7`), which treat the
+step `TopCat.singularHomology₀Section_singularHomologyCross_map_fst`
+(`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`, commit `ee9a02b7a0`), which treat the
 absolute cross product, to the relative one.
 
 ## Main results
@@ -104,7 +104,7 @@ private theorem rightUnitor_inv_whiskerLeft_shuffleRel_f_fst (p : ℕ) (y : Y) (
       ((TopPair.ofSubset B).singularChainComplexπ (R ⊗ S)).f p = _ := h₂
   refine Eq.trans (congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ φ)
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h₂.symm))) ?_
-  have h₅ := rightUnitor_inv_whiskerLeft_shuffle_f_fst_assoc X Y R S p y t
+  have h₅ := (reassoc_of% (rightUnitor_inv_whiskerLeft_shuffle_f_fst X Y R S p y t))
     (((TopPair.ofSubset B).singularChainComplexπ (R ⊗ S)).f p)
   replace h₃ : (((SSet.chainComplexFunctor C).map ((ρ_ R).inv ≫ R ◁ t)).app (toSSet.obj X)).f p ≫
       ((TopPair.ofSubset B).singularChainComplexπ (R ⊗ S)).f p = _ := h₃

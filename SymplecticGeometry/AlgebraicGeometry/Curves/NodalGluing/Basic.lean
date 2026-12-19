@@ -17,6 +17,9 @@ normalization component that are flag points or marks: its unfolding
 (`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
+A point of the glued curve is a node, a mark, or the image of a point that is not special
+(`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
+special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
 A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
 `TauCeti.NodalGluing.Marking.reindex_reindex`).
@@ -153,6 +156,30 @@ theorem specialPoints_reindex {L' : Type*} (m : Marking d L) (e : L' ≃ L) (i :
   ext x
   simp only [mem_specialPoints_iff, point_reindex, Equiv.coe_toEmbedding]
   exact or_congr_right (e.surjective.exists (p := fun l ↦ m.point l = ⟨i, x⟩)).symm
+
+/-- A point of the glued curve that is neither a node nor a mark lifts, under the chosen
+representative `Quotient.out`, to a point that is not special on its component. -/
+theorem out_snd_notMem_specialPoints (m : Marking d L) {x : GluedCurve d} (hn : x ∉ nodeSet d)
+    (hm : ¬ ∃ l, Quotient.mk _ (m.point l) = x) :
+    x.out.2 ∉ m.specialPoints x.out.1 := by
+  rw [mem_specialPoints_iff]
+  rintro (h | ⟨l, hl⟩)
+  · rw [← preimage_nodeSet, mem_preimage, Quotient.out_eq] at h
+    exact hn h
+  · exact hm ⟨l, by rw [hl, Quotient.out_eq]⟩
+
+/-- **A point of the glued curve is a node, a mark, or the image of a point that is not
+special.** -/
+theorem exists_eq_nodeOfFlag_or (m : Marking d L) (x : GluedCurve d) :
+    (∃ f, x = nodeOfFlag d f) ∨ (∃ l, x = Quotient.mk _ (m.point l)) ∨
+      ∃ i z, z ∉ m.specialPoints i ∧ x = Quotient.mk _ ⟨i, z⟩ := by
+  by_cases hn : x ∈ nodeSet d
+  · obtain ⟨f, hf⟩ := (mem_nodeSet _ x).1 hn
+    exact .inl ⟨f, hf.symm⟩
+  by_cases hm : ∃ l, Quotient.mk _ (m.point l) = x
+  · obtain ⟨l, hl⟩ := hm
+    exact .inr (.inl ⟨l, hl.symm⟩)
+  exact .inr (.inr ⟨_, _, m.out_snd_notMem_specialPoints hn hm, (Quotient.out_eq x).symm⟩)
 
 /-! ### A new mark at a point that is not special -/
 
