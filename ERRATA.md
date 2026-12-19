@@ -3477,6 +3477,37 @@ Palais1960.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 
+### Wehrheim's Theorem 2.3 only between critical points and with topological corners
+
+- **Kind:** `difference`.
+- **Where:** `EZVVT` *The circle action for small Hamiltonian functions —
+  statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) quotes
+  the manifold structure of the spaces of broken gradient lines from
+  [Wehrheim2012], Theorem 2.3, as its sources (`1STCE@2`) say.
+- **Difference:** for a Morse–Smale pair on a compact manifold
+  $X$, [Wehrheim2012], Theorem 2.3, makes each space of generalized
+  trajectories, with ends at critical points or on all of $X$
+  (half-infinite and finite trajectories, with a stratum of trajectories
+  of length zero), a compact metric space with the structure of a smooth
+  manifold with corners whose strata are given by the breakings.
+  `design/hamiltonian-floer-cohomology.md` (section
+  `Geometry/Manifold/Morse/GradientTrajectories.lean`, *Corners for any
+  metric*) states less:
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
+  gives only a topological charted space on a quadrant, for the space of
+  broken trajectories between two critical points, topologized by its
+  records on regular levels rather than by Wehrheim's metric, with the
+  depth of a point in every chart equal to its number of breaks. It gives
+  no smooth structure and no statement for ends on $X$; the topological
+  structure is what `RES86@1` uses (invariance of domain). Wehrheim
+  builds smooth charts only for metrics that are Euclidean near the
+  critical points (Theorem 2.7) and reaches the general case by a
+  topological conjugacy (Remark 1.2 (ii), Remark 3.6); the library takes
+  another route to the general case.
+- **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, Theorems 2.3 and
+  2.7, Remarks 1.2, 2.4 and 3.6.
+- **Issue:** #18094.
+
 ## Other sources
 
 ### Banyaga–Hurtubise's stable manifold theorem with C^n slice charts
