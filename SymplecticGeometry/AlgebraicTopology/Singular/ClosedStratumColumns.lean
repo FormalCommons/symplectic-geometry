@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedRestrict
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The columns of stratified chains on a closed stratum and on its boundary
@@ -33,13 +32,10 @@ Pardon's proof of Proposition 6.2.3.
   vertical differentials of the two total complexes differ by a sign, since Mathlib's total
   complex puts the sign `(-1) ^ i` on the column of index `i`
   (`SymplecticGeometry.stratifiedChainsι_D₂`); this file adds no sign to account for it.
-* `SymplecticGeometry.stratifiedChainsColumnZeroIsoOfIsTop`: for a cell-like stratification with a
-  greatest stratum `t`, the column of index `0`, of dimension `dim t`, is the relative chains of
-  the closed stratum of `t`: a stratum `s < t` has `dim s < dim t` if it is nonempty, and its
-  chains vanish if it is empty. For `M^{≤t}`, stratified by `Iic t` with the cell-like
-  stratification `TauCeti.IsCellLike.restrictPreimage`, `t` is the greatest stratum, so the
-  column of index `0` of `M^{≤t}` is the relative chains of the stratum `t`
-  (`SymplecticGeometry.closedStratumColumnZeroIso`).
+* `SymplecticGeometry.closedStratumColumnZeroIso`: the column of index `0` of `M^{≤t}` is the
+  relative chains of the stratum `t`. It is
+  `SymplecticGeometry.stratifiedChainsColumnZeroIsoOfIsTop` for the cell-like stratification
+  `TauCeti.IsCellLike.restrictPreimage` of `M^{≤t}` by `Iic t`, whose greatest stratum is `t`.
 
 ## References
 
@@ -60,57 +56,6 @@ namespace SymplecticGeometry
 
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] {M : Type w} [TopologicalSpace M] {σ : M → S}
-
-section ColumnZero
-
-variable [Abelian C] [Finite S] (p : M) (L : StratumLines σ dim C)
-
-attribute [local instance] Abelian.hasFiniteBiproducts
-
-/-- For a cell-like stratification with a greatest stratum `t`, the column of index `0` of the
-double complex of stratified chains at `p`, of dimension `dim t`, is isomorphic to the relative
-chains of the closed stratum of `t`, with coefficients in its line: the other strata of dimension
-`dim t` contribute zero. The isomorphism is the projection to the summand of `t`. -/
-def stratifiedChainsColumnZeroIsoOfIsTop (h : TauCeti.IsCellLike σ dim) {t : S} (ht : IsTop t) :
-    stratifiedChainsColumn p L (dim t) 0 ≅ stratumChains C σ p (L.line t) t where
-  hom := biproduct.π (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
-        stratumChains C σ p (L.line s.val) s.val)
-      ⟨t, by simp⟩
-  inv := biproduct.ι (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
-        stratumChains C σ p (L.line s.val) s.val)
-      ⟨t, by simp⟩
-  hom_inv_id := by
-    refine biproduct.hom_ext' _ _ fun s ↦ ?_
-    by_cases hs : s.val = t
-    · obtain ⟨s, hs'⟩ := s
-      obtain rfl : s = t := hs
-      rw [biproduct.ι_π_self_assoc, Category.comp_id]
-    · refine IsZero.eq_of_src ?_ _ _
-      by_cases h0 : σ ⁻¹' {s.val} = ∅
-      · exact isZero_stratumChains h h0 _
-      obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
-      have hlt := h.dim_lt_of_lt ((mem_singleton_iff.1 hx).symm ▸ lt_of_le_of_ne (ht s.val) hs)
-      rw [mem_preimage.1 hx |> mem_singleton_iff.1, s.property] at hlt
-      simp at hlt
-  inv_hom_id := biproduct.ι_π_self _ _
-
-theorem stratifiedChainsColumnZeroIsoOfIsTop_hom (h : TauCeti.IsCellLike σ dim) {t : S}
-    (ht : IsTop t) :
-    (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).hom =
-      biproduct.π (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
-        stratumChains C σ p (L.line s.val) s.val)
-      ⟨t, by simp⟩ :=
-  (rfl)
-
-theorem stratifiedChainsColumnZeroIsoOfIsTop_inv (h : TauCeti.IsCellLike σ dim) {t : S}
-    (ht : IsTop t) :
-    (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).inv =
-      biproduct.ι (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
-        stratumChains C σ p (L.line s.val) s.val)
-      ⟨t, by simp⟩ :=
-  (rfl)
-
-end ColumnZero
 
 variable {t : S} (p : σ ⁻¹' Iio t)
 
@@ -247,18 +192,9 @@ theorem closedStratumColumnSuccIso_hom_π (i : ℕ) {s : S} (hst : s < t)
           stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
             ((L.restrictPreimage (Iic t)).line s.val) s.val)
           ⟨⟨s, hst.le⟩, by dsimp only; push_cast; omega⟩ ≫
-        (closedStratumPieceIso p L hst).hom := by
-  refine biproduct.hom_ext' _ _ fun r ↦ ?_
-  obtain ⟨⟨r, hrt⟩, hr⟩ := r
-  have hrt' : r < t := by
-    simpa using (closedStratumColumnSuccEquiv i ⟨⟨r, hrt⟩, hr⟩).val.property
-  rw [ι_closedStratumColumnSuccIso_hom_assoc p L i hrt' hr]
-  by_cases hrs : r = s
-  · subst hrs
-    rw [biproduct.ι_π_self, Category.comp_id, biproduct.ι_π_self_assoc]
-  · have hne {J : Set S} {k : ℤ} {a b : {s : J // dim s = k}} (h : a.val.val ≠ b.val.val) :
-        a ≠ b := fun e ↦ h (congrArg (fun x ↦ x.val.val) e)
-    rw [biproduct.ι_π_ne _ (hne hrs), comp_zero, biproduct.ι_π_ne_assoc _ (hne hrs), zero_comp]
+        (closedStratumPieceIso p L hst).hom :=
+  (congrArg (· ≫ _) (biproduct.whiskerEquiv_hom_eq_lift _ _)).trans
+    ((biproduct.lift_π _ _).trans (congrArg (_ ≫ ·) (Category.comp_id _)))
 
 /-- The isomorphisms of columns carry the first differential of the double complex of
 `M^{≤t}`, from the column of index `i + 2` to that of index `i + 1`, to that of `M^{<t}`, from
@@ -301,7 +237,10 @@ theorem closedStratumColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim) :
           stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
             ((L.restrictPreimage (Iic t)).line s.val) s.val)
         ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  (rfl)
+  -- The line of `t` in the statement of `stratifiedChainsColumnZeroIsoOfIsTop_hom` is that of
+  -- `L.restrictPreimage (Iic t)`, which is `L.line t` only after unfolding, so `simp` does not
+  -- use the lemma and it is applied as a term.
+  stratifiedChainsColumnZeroIsoOfIsTop_hom _ _ _ _
 
 theorem closedStratumColumnZeroIso_inv (h : TauCeti.IsCellLike σ dim) :
     (closedStratumColumnZeroIso p L h).inv =
@@ -309,7 +248,10 @@ theorem closedStratumColumnZeroIso_inv (h : TauCeti.IsCellLike σ dim) :
           stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
             ((L.restrictPreimage (Iic t)).line s.val) s.val)
         ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  (rfl)
+  -- The line of `t` in the statement of `stratifiedChainsColumnZeroIsoOfIsTop_inv` is that of
+  -- `L.restrictPreimage (Iic t)`, which is `L.line t` only after unfolding, so `simp` does not
+  -- use the lemma and it is applied as a term.
+  stratifiedChainsColumnZeroIsoOfIsTop_inv _ _ _ _
 
 end Columns
 
