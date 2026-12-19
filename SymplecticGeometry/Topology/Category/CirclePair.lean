@@ -418,6 +418,13 @@ def ofActionFunctorMap (h : S ⊆ T) : ofActionFunctor X S hS hGS ⟶ ofActionFu
       (Eq.trans ?_ (ofHom_comp (𝟙 X) (id_comm_smul X) (mapsTo_id X h) f hf (hGT g)).symm)
     simp only [Category.comp_id, Category.id_comp]
 
+/-- The map of pairs underlying `ofActionFunctorMap` is the one induced by the identity of `X`. -/
+-- Not `@[simp]`: it changes the type of the map to one out of `TopPair.ofSubset S`, after which
+-- the pointwise lemmas below no longer match, as for `forget_map_ofHom`.
+lemma forget_map_ofActionFunctorMap_app (h : S ⊆ T) (Y : SingleObj G) :
+    forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y) = TopPair.ofSubsetMap (𝟙 X) h :=
+  (rfl)
+
 /-- On ambient spaces, `ofActionFunctorMap` is the identity of `X`. -/
 @[simp]
 lemma forget_map_ofActionFunctorMap_app_fst_apply (h : S ⊆ T) (Y : SingleObj G) (x : X) :
