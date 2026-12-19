@@ -101,13 +101,13 @@ theorem hasDerivAt_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
   exact HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas hq
     (isMIntegralCurve_negGradientFlow g hf x s) hs
 
-/-- **The orbits near a critical point, read in a chart centred there, solve an ODE.** Let `c`
+/-- **Read in a chart centred at a critical point, the orbits solve an ODE.** Let `c`
 be a critical point of `f`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, and `q`
 a chart of the maximal `C¹` atlas with `c` in its source, `q c = 0`, and derivative the identity
 at `c` when read in the extended chart at `c`. Then there is a map `V : E → E` with `V 0 = 0` and
 derivative `A` at `0` such that, whenever the negative gradient flow carries `x` into the source
 of `q` at time `s`, the orbit of `x` read through `q` has at `s` the velocity given by `V` at its
-point `q (negGradientFlow g hf s x)`. The map `V` is the coordinate field of `-∇f` in `q`. -/
+point `q (negGradientFlow g hf s x)`. -/
 theorem exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f)
     {A : E →L[ℝ] E}
