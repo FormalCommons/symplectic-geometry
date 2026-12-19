@@ -10,6 +10,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.Monotone
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
+import SymplecticGeometry.Dynamics.Flow.Tube
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -166,9 +167,8 @@ theorem exists_mem_nhds_forall_apply_mem_of_le {q : M} (hqfix : ∀ t, φ t q = 
       simpa [Flow.reverse_apply] using hin t ht
   -- Points close to `q` stay in the interior of `K` up to the time `T`.
   have hV : ∀ᶠ y in 𝓝 q, ∀ s ∈ Icc 0 T, φ s y ∈ interior K :=
-    isCompact_Icc.eventually_forall_of_forall_eventually fun s _ ↦
-      (φ.continuous continuous_snd continuous_fst).continuousAt.eventually_mem
-        (isOpen_interior.mem_nhds (by simpa only [hqfix] using hqK))
+    φ.eventually_forall_apply_mem_of_isCompact isCompact_Icc fun s _ ↦
+      isOpen_interior.mem_nhds (by simpa only [hqfix] using hqK)
   refine ⟨_, hV, fun y hy t ht hlev ↦ (hKU ?_).1⟩
   by_contra hyK
   -- The first time at which the orbit of `y` leaves the interior of `K`.
