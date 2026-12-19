@@ -12,6 +12,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
 # Thickening data and thickened maps of the Gromov–Witten atlas
@@ -706,20 +707,13 @@ theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
   obtain ⟨ψ, hψ⟩ := key hb (x.φ α) (y.φ α)
   -- Forget the extra marks of `α`: `ψ` respects the ordered marks of the curves.
   let ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking :=
-    { toIso := ψ.toIso
-      perm := Equiv.refl _
-      apply_inl' := fun i ↦ by
-        rw [← x.marking_point_inl α i, ← y.marking_point_inl α i, AuxiliaryIso.coe_toIso,
-          AuxiliaryIso.apply_inl]
-      apply_inr' := fun j ↦ j.elim }
-  have hψ₀ (w : Σ i, x.curve.X i) : ψ₀ w = ψ w := by
-    rw [← AuxiliaryIso.coe_toIso ψ₀, ← AuxiliaryIso.coe_toIso ψ]
+    ψ.forgetAuxiliary (x.marking_point_inl α) (y.marking_point_inl α)
   have hglued (w : Σ i, x.curve.X i) :
       ∃ w', y.u w' = x.u w ∧ (∀ γ, y.chartPoint γ w' = x.chartPoint γ w) ∧
         (Quotient.mk _ (ψ₀ w) : GluedCurve y.curve.data) = Quotient.mk _ w' := by
     obtain ⟨w', hu, hc⟩ := hw w
     refine ⟨w', hu, hc, (y.chartPoint_eq_chartPoint_iff α).mp ?_⟩
-    rw [hc α, hψ₀, chartPoint_def, chartPoint_def]
+    rw [hc α, AuxiliaryIso.coe_forgetAuxiliary, chartPoint_def, chartPoint_def]
     exact hψ w
   refine ⟨(Groupoid.isoEquivHom _ _).symm (homMkOfAuxiliaryIso hp he ψ₀ (funext fun w ↦ ?_)
     fun γ w ↦ ?_)⟩

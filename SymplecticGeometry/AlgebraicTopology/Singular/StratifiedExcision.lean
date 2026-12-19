@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NeighborhoodExcision
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 

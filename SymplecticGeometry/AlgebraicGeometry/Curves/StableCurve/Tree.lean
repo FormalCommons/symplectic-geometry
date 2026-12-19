@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -339,17 +340,14 @@ variable {C} {C' : TreeCurve L}
 /-- An isomorphism of tree curves built from an isomorphism of the nodal curves that carries the
 mark of each label to the mark of the same label. -/
 def Iso.mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
-    (hf : ∀ l, f (C.marking.point l) = C'.marking.point l) : C.Iso C' where
-  toIso := f
-  perm := Equiv.refl _
-  apply_inl' l := by simp only [markingSumEmpty_point_inl, hf]
-  apply_inr' j := isEmptyElim j
+    (hf : ∀ l, f (C.marking.point l) = C'.marking.point l) : C.Iso C' :=
+  AuxiliaryIso.ofIsEmpty f fun l ↦ by simp only [markingSumEmpty_point_inl, hf]
 
 /-- The isomorphism built from `f` acts as `f`. -/
 @[simp]
 theorem Iso.coe_mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
     (hf : ∀ l, f (C.marking.point l) = C'.marking.point l) : ⇑(Iso.mk' f hf) = f :=
-  (rfl)
+  AuxiliaryIso.coe_ofIsEmpty ..
 
 /-- An isomorphism carries the mark of each label to the mark of the same label. -/
 @[simp]
