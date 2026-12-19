@@ -29,6 +29,16 @@ Both proofs adapt Tau Ceti's `TauCeti.isLocallyCollared_subtypeVal_boundary_of_i
 takes the same steps for the charts of a charted space over a collared model, to a single chart
 into the half-space.
 
+For a chart `φ` into a half-space `{x | 0 ≤ f x}` of any real normed space and a vector `v` with
+`f v = 1`, there is also an explicit collar: on the points that `φ` reads on the hyperplane
+`f = 0` near a point `c`, the straight collar `(m, τ) ↦ φ⁻¹ (φ m + δ τ v)`
+(`OpenPartialHomeomorph.isCollar_symm_image_halfSpace_add_smul`), carried by `φ⁻¹` from the
+straight collar `(x, τ) ↦ x + δ τ v` of the hyperplane in the half-space.
+
+Both collars are moved from the base `N` of a collar `c` of `f : N → M` to the range of `f` by
+`TauCeti.IsCollar.exists_isCollar_subtypeVal`, whose proof is that of Tau Ceti's
+`TauCeti.IsCollared.subtypeVal_range`, with the formula of the new collar kept.
+
 ## Main results
 
 * `TauCeti.IsCollar.exists_isCollar_restrict_range_subset`: near a point `z`, a collar of `f`
@@ -36,6 +46,12 @@ into the half-space.
   neighbourhood of `f z`.
 * `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds`: a half-space chart gives local collars of
   the set it reads as the boundary, inside any neighbourhood of a point.
+* `TauCeti.IsCollar.exists_isCollar_subtypeVal`: a collar of `f` gives a collar of the inclusion
+  of the range of `f`.
+* `StrongDual.isCollar_halfSpace_add_smul`: the straight collar of the hyperplane `f = 0` in the
+  half-space `{x | 0 ≤ f x}`.
+* `OpenPartialHomeomorph.isCollar_symm_image_halfSpace_add_smul`: the straight collar in a chart
+  to a half-space.
 
 ## References
 
@@ -128,15 +144,14 @@ theorem OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [Topologic
     exact congrArg _ (Prod.ext rfl (Subtype.ext ht₀.symm))
   -- Carry the collar into `M` by `e.symm`, and reparametrize its base by its image `D`.
   have hc₂ := hc₁.openPartialHomeomorph_comp e.symm (range_subset_iff.2 fun q ↦ (hc₁S q).1)
-  let ψ := hc₂.isEmbedding.toHomeomorph
-  have hψ : (e.symm ∘ EuclideanHalfSpace.boundaryParam m ∘ (↑)) ∘ ψ.symm =
-      ((↑) : range (e.symm ∘ EuclideanHalfSpace.boundaryParam m ∘ (↑) : U → M) → M) :=
-    funext fun y ↦ congrArg Subtype.val (ψ.apply_symm_apply y)
-  have hc := hψ ▸ hc₂.comp_homeomorph ψ.symm
-  set c := (e.symm ∘ c₁) ∘ Prod.map ψ.symm id
-  have hcB (q) : c q ∈ B → (q.2 : ℝ) = 0 := (hc₁B _).1
-  refine ⟨_, c, ?_, ⟨⟨b₀, hb₀U⟩, ?_⟩, ?_, hc,
-    range_subset_iff.2 fun q ↦ interior_subset (hc₁S _).2, hcB⟩
+  obtain ⟨c, hc, hcc⟩ := hc₂.exists_isCollar_subtypeVal rfl
+  have hcq (q : _ × Ico (0 : ℝ) 1) : ∃ w, c q = e.symm (c₁ (w, q.2)) := by
+    obtain ⟨⟨_, w, rfl⟩, t⟩ := q
+    exact ⟨w, hcc w _ t⟩
+  have hcB (q) : c q ∈ B → (q.2 : ℝ) = 0 := by
+    obtain ⟨w, hw⟩ := hcq q
+    exact hw ▸ (hc₁B (w, q.2)).1
+  refine ⟨_, c, ?_, ⟨⟨b₀, hb₀U⟩, ?_⟩, ?_, hc, range_subset_iff.2 fun q ↦ ?_, hcB⟩
   · rintro _ ⟨w, rfl⟩
     rw [← hc₂.apply_zero]
     exact (hc₁B _).2 rfl
@@ -149,6 +164,8 @@ theorem OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [Topologic
     obtain ⟨d, hd⟩ := hc.apply_mem_range_iff.2 (hcB q (hq ▸ y.property))
     rw [mem_preimage, ← hq, ← hd]
     exact d.property
+  · obtain ⟨w, hw⟩ := hcq q
+    exact hw ▸ interior_subset (hc₁S _).2
 
 /-! ### A straight collar in a chart to a half-space -/
 
