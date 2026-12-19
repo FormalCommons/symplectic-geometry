@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Logic.Equiv.Defs
+import SymplecticGeometry.Data.Finset.Preimage
 
 /-!
 # Moving sets of positions of `Fin`
@@ -102,15 +103,14 @@ theorem insert_map_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1
 /-- A set `s` of positions of `Fin (n + 1)` that does not contain `k` is its preimage along
 `k.succAbove`, moved back along `k.succAbove`. -/
 theorem map_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1)} (hk : k ∉ s) :
-    (s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)).map k.succAboveEmb = s := by
-  ext x
-  rcases k.eq_self_or_eq_succAbove x with rfl | ⟨y, rfl⟩ <;> simp [hk]
+    (s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)).map k.succAboveEmb = s :=
+  map_preimage_of_subset_range fun x hx ↦ by simpa using ne_of_mem_of_not_mem hx hk
 
 /-- The preimage along `k.succAbove` of a set `s` of positions of `Fin (n + 1)` that does not
 contain `k` has as many positions as `s`. -/
 theorem card_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1)} (hk : k ∉ s) :
-    #(s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)) = #s := by
-  rw [← card_map k.succAboveEmb, map_preimage_succAbove s hk]
+    #(s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)) = #s :=
+  card_preimage_of_subset_range _ fun x hx ↦ by simpa using ne_of_mem_of_not_mem hx hk
 
 end Finset
 
