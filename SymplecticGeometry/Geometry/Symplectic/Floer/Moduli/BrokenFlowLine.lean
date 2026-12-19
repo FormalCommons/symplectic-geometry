@@ -14,9 +14,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex
 
 The flow lines of `Floer.simplexFlowField n` on the simplex `orderPolytope (Fin n)` are the
 `Floer.SimplexFlowLine n` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex`. This
-file counts the non-constant ones up to translation of time, chains them into broken flow lines
-from the vertex `n` to the vertex `0`, and shows that these broken flow lines are in bijection
-with the cube `[0, 1]ⁿ⁻¹`.
+file counts the non-constant ones up to translation of time, chains them into broken lines that
+run from the top vertex `n` down to `0`, and shows that these chains are in bijection with the
+cube `[0, 1]ⁿ⁻¹`.
 
 The non-constant flow lines, those whose two end vertices differ, form a sub-action
 `Floer.SimplexFlowLine.nonconst n` of the action of `ℝ` by translations, and
@@ -49,13 +49,17 @@ other coordinates give the ratios of the levels between them, which any values i
 * `Floer.SimplexFlowLineClass n`, the non-constant flow lines up to translation, with
   `Floer.SimplexFlowLineClass.startVertex`, `Floer.SimplexFlowLineClass.endVertex` and
   `Floer.SimplexFlowLineClass.ratio`;
-* `Floer.BrokenSimplexFlowLine n`, the broken flow lines from the vertex `n` to the vertex `0`.
+* `Floer.BrokenSimplexFlowLine n`, the chains of classes that run from the top vertex `n` down
+  to `0`.
 
 ## Main results
 
 * `Floer.SimplexFlowLineClass.ext`: a class is determined by its end vertices and its ratios.
 * `Floer.brokenSimplexFlowLineEquivCube n`, the bijection of `Floer.BrokenSimplexFlowLine n`
   with `Fin (n - 1) → unitInterval`.
+* `Floer.BrokenSimplexFlowLine.mem_levels_iff` and
+  `Floer.mem_levels_brokenSimplexFlowLineEquivCube_symm_iff`: the levels of a broken flow line,
+  and of the one with given coordinates in the cube, read off its coordinates.
 
 ## References
 
@@ -231,8 +235,8 @@ theorem IsChainFrom.startVertex_le {a : Fin (n + 1)} {l : List (SimplexFlowLineC
     · exact hs.le
     · exact (ih hl hc).trans (hs ▸ d.endVertex_lt_startVertex.le)
 
-/-- Two classes of a chain are equal, or one of them ends no higher than where the other
-starts. -/
+/-- Two classes of a chain are equal, or one of them starts no higher than where the other
+ends. -/
 theorem IsChainFrom.eq_or_startVertex_le_or_startVertex_le {a : Fin (n + 1)}
     {l : List (SimplexFlowLineClass n)} (h : IsChainFrom a l) {c d : SimplexFlowLineClass n}
     (hc : c ∈ l) (hd : d ∈ l) :
@@ -262,8 +266,8 @@ theorem IsChainFrom.exists_mem_endVertex_lt_le {a : Fin (n + 1)}
       exact ⟨d, List.mem_cons_of_mem _ hd, hd'⟩
 
 /-- The sum of the ratios at a place of the classes of a chain from `a` lies in `[0, 1]`, and it
-is `0` unless the coordinate `j` is positive at the vertex `a`. -/
-theorem sum_ratio_mem_Icc_and {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
+is `0` unless the coordinate `j` of the vertex `a` is `1`. -/
+private theorem sum_ratio_mem_Icc_and {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
     (h : IsChainFrom a l) (j : Fin (n - 1)) :
     (l.map (·.ratio j)).sum ∈ Icc (0 : ℝ) 1 ∧
       (0 < (l.map (·.ratio j)).sum → n ≤ (a : ℕ) + j) := by
@@ -284,15 +288,20 @@ theorem sum_ratio_mem_Icc_and {a : Fin (n + 1)} {l : List (SimplexFlowLineClass 
       exact ⟨⟨c.ratio_nonneg j, c.ratio_le_one j⟩, fun _ ↦ h1⟩
 
 /-- The sum of the ratios at the place `j` of the classes of a chain from `a` is `0` when the
-coordinate `j` is `0` at the vertex `a`. -/
-theorem sum_ratio_eq_zero {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
+coordinate `j` of the vertex `a` is `0`. -/
+theorem IsChainFrom.sum_ratio_eq_zero {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
     (h : IsChainFrom a l) {j : Fin (n - 1)} (hj : ¬n ≤ (a : ℕ) + j) :
     (l.map (·.ratio j)).sum = 0 :=
   le_antisymm (not_lt.1 (mt (sum_ratio_mem_Icc_and h j).2 hj)) (sum_ratio_mem_Icc_and h j).1.1
 
+/-- The sums of the ratios at a place of the classes of a chain lie in `[0, 1]`. -/
+theorem IsChainFrom.sum_ratio_mem_Icc {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
+    (h : IsChainFrom a l) (j : Fin (n - 1)) : (l.map (·.ratio j)).sum ∈ Icc (0 : ℝ) 1 :=
+  (sum_ratio_mem_Icc_and h j).1
+
 /-- Two chains from `a` whose first classes end at different vertices have different sums of
-ratios: at the place just below the higher of the two end vertices, the first chain breaks and
-the second does not. -/
+ratios: at the place just below the higher of the two end vertices, the chain whose first
+class ends there breaks, and the other does not. -/
 private theorem exists_sum_ratio_ne {a : Fin (n + 1)} {c₁ c₂ : SimplexFlowLineClass n}
     {l₁ l₂ : List (SimplexFlowLineClass n)} (h₁ : IsChainFrom a (c₁ :: l₁))
     (h₂ : IsChainFrom a (c₂ :: l₂)) (h : c₁.endVertex < c₂.endVertex) :
@@ -305,13 +314,13 @@ private theorem exists_sum_ratio_ne {a : Fin (n + 1)} {c₁ c₂ : SimplexFlowLi
   rw [hs₂] at hlt
   refine ⟨⟨n - c₂.endVertex - 1, by omega⟩, ne_of_gt ?_⟩
   simp only [List.map_cons, List.sum_cons]
-  rw [c₂.ratio_eq_zero (by simp only; omega), sum_ratio_eq_zero hl₂ (by simp only; omega),
+  rw [c₂.ratio_eq_zero (by simp only; omega), hl₂.sum_ratio_eq_zero (by simp only; omega),
     add_zero]
   exact add_pos_of_pos_of_nonneg ((c₁.ratio_pos_iff _).2 ⟨by simp only [hs₁]; omega,
-    by simp only; omega⟩) (sum_ratio_mem_Icc_and hl₁ _).1.1
+    by simp only; omega⟩) (hl₁.sum_ratio_mem_Icc _).1
 
 /-- A chain from `a` is determined by the sums of the ratios of its classes. -/
-theorem eq_of_isChainFrom_of_sum_ratio_eq {a : Fin (n + 1)}
+theorem IsChainFrom.eq_of_sum_ratio_eq {a : Fin (n + 1)}
     {l₁ l₂ : List (SimplexFlowLineClass n)} (h₁ : IsChainFrom a l₁) (h₂ : IsChainFrom a l₂)
     (h : ∀ j, (l₁.map (·.ratio j)).sum = (l₂.map (·.ratio j)).sum) : l₁ = l₂ := by
   induction l₁ generalizing a l₂ with
@@ -344,7 +353,7 @@ theorem eq_of_isChainFrom_of_sum_ratio_eq {a : Fin (n + 1)}
         by_cases hj : (j : ℕ) + 2 + c₁.endVertex ≤ n
         · have e := h j
           simp only [List.map_cons, List.sum_cons] at e
-          rwa [sum_ratio_eq_zero hl₁ (by omega), sum_ratio_eq_zero hl₂ (by omega), add_zero,
+          rwa [hl₁.sum_ratio_eq_zero (by omega), hl₂.sum_ratio_eq_zero (by omega), add_zero,
             add_zero] at e
         · rw [c₁.ratio_eq_zero (by omega), c₂.ratio_eq_zero (by rw [← hb]; omega)]
       obtain rfl := ext (hs₁.trans hs₂.symm) hb hr
@@ -451,7 +460,7 @@ theorem ratio_of_mem_levels (γ : BrokenSimplexFlowLine n) {c : SimplexFlowLineC
       intro hch _ _
       obtain ⟨-, hl₂⟩ := isChainFrom_cons.1 hch
       simp only [List.nil_append, List.map_cons, List.sum_cons]
-      rw [sum_ratio_eq_zero hl₂ (by omega), add_zero]
+      rw [hl₂.sum_ratio_eq_zero (by omega), add_zero]
     | cons d l₁ ih =>
       intro hch h0 _
       obtain ⟨-, hl⟩ := isChainFrom_cons.1 hch
@@ -481,14 +490,8 @@ theorem sum_ratio_eq_zero_of_mem_levels (γ : BrokenSimplexFlowLine n)
   have ord (d) (hd : d ∈ γ.levels) :=
     γ.isChainFrom_levels.eq_or_startVertex_le_or_startVertex_le hc hd
   have hlt (d : SimplexFlowLineClass n) := Fin.lt_def.1 d.endVertex_lt_startVertex
-  rcases hj with hj | hj
-  · refine γ.sum_ratio_eq_zero_of_forall (fun d hd ⟨h₁, h₂⟩ ↦ ?_) hj
-    have := hlt c
-    have := hlt d
-    rw [Fin.lt_def] at h₁ h₂
-    rcases ord d hd with rfl | h | h <;> (try rw [Fin.le_def] at h) <;> omega
-  · refine γ.sum_ratio_eq_zero_of_forall (fun d hd ⟨h₁, h₂⟩ ↦ ?_) hj
-    have := hlt c
+  rcases hj with hj | hj <;> refine γ.sum_ratio_eq_zero_of_forall (fun d hd ⟨h₁, h₂⟩ ↦ ?_) hj <;>
+  · have := hlt c
     have := hlt d
     rw [Fin.lt_def] at h₁ h₂
     rcases ord d hd with rfl | h | h <;> (try rw [Fin.le_def] at h) <;> omega
@@ -568,10 +571,10 @@ and `0` where one level ends and the next starts. It is written as the sum of th
 of all levels, of which at most one is nonzero. For `n = 0` both sides have one point. -/
 noncomputable def brokenSimplexFlowLineEquivCube (n : ℕ) :
     BrokenSimplexFlowLine n ≃ (Fin (n - 1) → unitInterval) where
-  toFun γ j := ⟨(γ.levels.map (·.ratio j)).sum, (sum_ratio_mem_Icc_and γ.isChainFrom_levels j).1⟩
+  toFun γ j := ⟨(γ.levels.map (·.ratio j)).sum, γ.isChainFrom_levels.sum_ratio_mem_Icc j⟩
   invFun x := ⟨(exists_isChainFrom_last_sum_ratio_eq x).choose,
     (exists_isChainFrom_last_sum_ratio_eq x).choose_spec.1⟩
-  left_inv γ := BrokenSimplexFlowLine.ext <| eq_of_isChainFrom_of_sum_ratio_eq
+  left_inv γ := BrokenSimplexFlowLine.ext <| IsChainFrom.eq_of_sum_ratio_eq
     (exists_isChainFrom_last_sum_ratio_eq _).choose_spec.1 γ.isChainFrom_levels
     (exists_isChainFrom_last_sum_ratio_eq _).choose_spec.2
   right_inv x := funext fun j ↦ Subtype.ext
