@@ -61,9 +61,7 @@ namespace SymplecticGeometry
 
 namespace circleBorel
 
-open CirclePair
-
-attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+attribute [local instance] CirclePair.mulAction
 
 variable (P : CirclePair.{u})
 
@@ -84,9 +82,8 @@ instance (b : baseSpace P) : MulAction Circleᵐᵒᵖ (fiber P b) :=
 variable {P} in
 /-- `Circle` acts on the right on the fibres of $\pi$ as it acts on $E(Y)$. -/
 theorem coe_op_smul {b : baseSpace P} (g : Circle) (x : fiber P b) :
-    ((op g • x : fiber P b) : totalSpace P) = g • (x : totalSpace P) :=
-  letI := MulAction.toMulOpposite Circle (totalSpace P)
-  (MapFiber.coe_smul _ (op g) x).trans (MulAction.toMulOpposite_op_smul g (x : totalSpace P))
+    ((op g • x : fiber P b) : totalSpace P) = g • (x : totalSpace P) := by
+  simp
 
 instance : PrincipalBundle Circle (fiber P) :=
   isPrincipal P
