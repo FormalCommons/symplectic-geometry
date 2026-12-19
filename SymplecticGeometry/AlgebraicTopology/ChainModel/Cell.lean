@@ -58,6 +58,8 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 
 * `SymplecticGeometry.PLCell`: cells.
 * `SymplecticGeometry.PLCell.face`: the face of a cell at a stratum.
+* `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
+  of the cell.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
@@ -246,9 +248,20 @@ def face (s : X.Idx) : PLCell.{u} where
           fun ⟨u, hu, hσ⟩ => ⟨u, Subtype.coe_lt_coe.mpr hu,
             (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ⟩⟩
 
+/-- The inclusion of the vertices of the face of `X` at `s` into the vertices of `X`. -/
+def faceVertexEmb (s : X.Idx) : (X.face s).triangulation.ι ↪ X.triangulation.ι :=
+  Function.Embedding.subtype _
+
 section Face
 
 variable {X} {s : X.Idx}
+
+/-- The inclusion of the vertices of the face of `X` at `s` sends a vertex to itself as a vertex
+of `X`. -/
+@[simp]
+theorem faceVertexEmb_apply (v : (X.face s).triangulation.ι) :
+    X.faceVertexEmb s v = Subtype.val (p := (· ∈ X.faceVertices s)) v :=
+  (rfl)
 
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
 the subcomplex of `s`. -/
@@ -284,7 +297,7 @@ exactly when its image in the vertices of `X` lies in the subcomplex of `t` in `
 @[simp]
 theorem mem_face_subcomplex_iff (t : (X.face s).Idx) (σ : Finset (X.face s).triangulation.ι) :
     σ ∈ (X.face s).subcomplex t ↔
-      σ.map (Function.Embedding.subtype _) ∈ X.subcomplex t.val :=
+      σ.map (X.faceVertexEmb s) ∈ X.subcomplex t.val :=
   PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _
 
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
