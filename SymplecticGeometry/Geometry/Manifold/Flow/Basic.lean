@@ -51,6 +51,9 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   there by Tau Ceti's `IsMIntegralCurveOn.map_of_mfderiv_eq`.
 * `TauCeti.antitone_comp_globalFlow`: if `df(v) ≤ 0` everywhere for a complete field `v`, then
   `f` is antitone along each orbit of its flow, by Tau Ceti's `IsMIntegralCurve.antitone_comp`.
+* `TauCeti.globalFlow_neg`: the flow of `-v` is the flow of `v` run backwards, since the orbits
+  of `v` run backwards are integral curves of `-v`. The proof is that of Tau Ceti's
+  `TauCeti.IsBottAdaptedPseudoGradient.neg_flow`, for any complete `C¹` field.
 * `TauCeti.isMIntegralCurve_flowOf`, `TauCeti.isMIntegralCurve_flow_of_flowOf_eq`: the
   trajectories of the maximal flow of a complete `C¹` field `v`, and so the orbits of a flow
   `Φ` equal to it, are integral curves of `v` at all times, by Tau Ceti's
@@ -270,6 +273,21 @@ theorem antitone_comp_globalFlow [CompleteSpace E] [T2Space M] [IsManifold I 1 M
     (hvf : ∀ x, mvfderiv I f x (v x) ≤ 0) (x : M) :
     Antitone fun t ↦ f (globalFlow v hv hcomplete t x) :=
   (isMIntegralCurve_globalFlow hv hcomplete x).antitone_comp (fun _ ↦ hf _) fun _ ↦ hvf _
+
+/-- **Reversing a vector field reverses its flow.** For a complete `C¹` vector field `v` on a
+Hausdorff boundaryless manifold, the flow of `-v` at time `t` is the flow of `v` at time `-t`. -/
+theorem globalFlow_neg [CompleteSpace E] [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M]
+    (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    (hcomplete : IsCompleteVectorField v)
+    (hv' : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, (-v) y⟩ : TangentBundle I M)))
+    (hcomplete' : IsCompleteVectorField (-v)) :
+    globalFlow (-v) hv' hcomplete' = (globalFlow v hv hcomplete).reverse := by
+  ext t x
+  have h := globalFlow_eq_of_isMIntegralCurve hv' hcomplete'
+    (isMIntegralCurve_globalFlow hv hcomplete x).comp_neg t
+  simp only [neg_zero, Flow.map_zero_apply] at h
+  rw [Flow.reverse_apply, h]
 
 /-- For a complete `C¹` vector field `v`, each trajectory `t ↦ φ_t x` of its maximal flow is an
 integral curve of `v` at all times. This is Tau Ceti's `TauCeti.isMIntegralCurveOn_flowOf`,
