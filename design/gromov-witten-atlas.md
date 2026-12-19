@@ -198,14 +198,78 @@ The library defines it with the same operator on smooth sections: smooth
 sections $\xi$ on the normalization that agree at the nodes, plus $E_I$,
 onto the smooth antilinear forms. At a zero of the thickened equation the
 derivative along a smooth family $u_t$ with $\dot u_0=\xi$ depends only on
-$\xi$, so no connection is chosen. `Linearization.lean` proves that this
+$\xi$, so no connection is chosen. `Sobolev/Regularity.lean` proves that this
 surjectivity is equivalent to the $W^{k,p}$ one for every $k\ge1$ and
 $p\in(1,\infty)$ with $kp>2$ (`isRegular_iff_surjective_sobolev`), by
-elliptic regularity, as in Pardon's proof of Lemma 9.2.9; the building
-issue first looks for the regularity theorem in Tau Ceti
-(`Geometry/Symplectic/JHolomorphic/Regularity.lean`,
-`Geometry/Symplectic/Floer/Sobolev/`, `Analysis/Fredholm/`). So the
-definition is the plan's, read through that theorem.
+elliptic regularity, as in Pardon's proof of Lemma 9.2.9, at every point
+where the linearization has a `LinearizationSplitting` (*Sobolev
+realization*, below). Every point of a thickened space has one
+(`ThickenedMap.linearizationSplitting`). So the definition is the plan's,
+read through that theorem.
+
+### Sobolev realization
+
+The vertical linearization of `Linearization.lean` is defined along
+families, so it has no Sobolev extension of its own: the field
+`Perturbation.exists_linearMap_sectionDeriv_eq` gives a linear map in the
+variation, with no bound. Also, the derivative of $\eta$ alone is read in
+the chart of $M$ at $u_0(z)$, so it changes with that chart; only its sum
+with the derivative of $\bar\partial_J$ is intrinsic, and only at a zero.
+So `Perturbation` stays as it is (no refactor), and the Sobolev statements
+take, at the point $(u_0,e_0)$, the data
+`LinearizationSplitting d η u₀ e₀ hu₀` (`hu₀`: $u_0$ smooth on each
+component), which write the linearization on realized pairs as
+$$(\xi,\dot e)\mapsto D_i\,\xi|_{C_i}+K\bigl((\xi(x_j))_j,\dot e\bigr)
+\quad\text{on }C_i,$$
+an elliptic part plus a finite-rank part. This is the form of Pardon's
+terms: $D_i$ collects $\bar\partial_J$ and the dependence of $\eta$ on
+$u(z)$, and $K$ the dependence on $e$ and, through the extra marks
+$u^{-1}(D_\alpha)$, on the values of $\xi$ at finitely many points.
+
+- **Bundles and operators.** On the component $C_i$ the map
+  `f i : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯` is $u_0$ restricted (from `hu₀`), and
+  `V i := (J.pullbackComplexStructure (f i)).Fiber` is Tau Ceti's complex
+  bundle $f_i^*(TM,J)$, with complex model fibre `G`,
+  `[Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]`. `D i` is a real
+  Cauchy–Riemann operator on `V i` (`TauCeti.IsRealCauchyRiemannOperator`)
+  that is smooth (`ContMDiffCovariantDerivativeOn G ∞ (D i) univ`), the two
+  hypotheses of Tau Ceti's realizations. Tau Ceti's
+  `TauCeti.linearizedCauchyRiemannOperator (f i) J` is one only where `f i`
+  is pseudoholomorphic, which a zero of the thickened equation need not be.
+- **The finite-rank part.** Points `x : κ → Σ i, C i` with `[Fintype κ]`,
+  and a linear map `K` from `(∀ j, TangentSpace I (u₀ (x j))) × E` to
+  `∀ i, TauCeti.smoothZeroOneSections G (V i)`. The parameter space is
+  finite-dimensional in every Sobolev statement (`[FiniteDimensional ℝ E]`),
+  as the spaces $E_\alpha$ of the thickening data are.
+- **Spaces.** The components are finitely many (`[Fintype ι]`), compact and
+  Hausdorff, and so are the flags (`[Finite Flag]`). On each component one
+  takes any finite bundle atlas `A i : TauCeti.FiniteBundleAtlas ℂ (C i) G (V i)`
+  (one exists, `TauCeti.FiniteBundleAtlas.nonempty`). The measure is
+  `volume` on ℂ, the one of Tau Ceti's Morrey embedding over surfaces and
+  of `TauCeti.smoothZeroOneSectionsToSobolev`. Order $k+1\ge1$ is
+  `TauCeti.SobolevSection (A i) volume p (k + 1)`, and the forms of order
+  $k$ are `TauCeti.zeroOneSobolevSections (A i) volume p k`, the spaces of
+  `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`; the plan's order $k$
+  is `k + 1` here. Domain and codomain are products over the components.
+- **Nodes.** For $2<(k+1)p$ every section of order $k+1$ is continuous
+  (`TauCeti.SobolevSection.HasContinuousRepresentatives.of_two_lt_mul`) and
+  evaluation at a point is continuous (`TauCeti.SobolevSection.evalL`).
+  The domain is the closed subspace of pairs (sections, $\dot e$) whose
+  sections take equal values at the two points of each flag, compared in
+  `E'`, which is every tangent space of $M$ by definition; it has finite
+  codimension, at most `Nat.card Flag * Module.finrank ℝ E'`.
+- **Where splittings come from.** At a zero of $\bar\partial_J$ with
+  $e_0=0$, the derivative of $\eta$ in $u$ vanishes, since $\eta$ is
+  linear in $e$: `LinearizationSplitting.ofDelbarEqZero` takes `D i` to be
+  Tau Ceti's `linearizedCauchyRiemannOperator (f i) J`, `κ` empty and
+  `K (_, ė) = η u₀ ė`, from the comparison of the linearization of
+  $\bar\partial_J$ with Tau Ceti's operator (#19138). This is the case of
+  Pardon's Lemma 9.2.9. At a point of `thickened I`,
+  `ThickenedMap.linearizationSplitting` builds one for the perturbation of
+  its data, with `κ` the extra marks: `D i` is the linearization minus `K`,
+  which is smooth because at a zero it can be read in one chart of $M$
+  near each point, as in McDuff–Salamon [McDuffSalamon2012], Proposition
+  3.1.1.
 
 ### Divisors
 
@@ -337,12 +401,77 @@ vertical linearization. Imports `Basic.lean` and Tau Ceti.
   of perturbations $\eta_\alpha$ depending smoothly on $u$ through moving
   marks, on smooth sections plus a finite-dimensional parameter space;
   `linearization_eq_of_eq` (independence of the family $u_t$ at a zero).
-- `isRegular_iff_surjective_sobolev` (*Regular locus*, above).
-- `finiteDimensional_cokernel`: the linearization on $W^{1,p}\to L^p$,
-  $p>2$, is Fredholm (`ContinuousLinearMap.IsFredholm`), and
-  `exists_finite_span_cokernel`: finitely many smooth forms supported away
-  from the nodes and marks span its cokernel (density in $L^p$). These are
-  the analytic inputs of Pardon's Lemma 9.2.9.
+
+The Sobolev statements are in `Sobolev/Basic.lean` and
+`Sobolev/Regularity.lean`, since this file is close to the limit of 1500
+lines.
+
+### `Sobolev/Basic.lean`
+
+The Sobolev realization of the linearization (*Sobolev realization*,
+above) and its Fredholm property. Imports `VerticalLinearization.lean`,
+the comparison of #19138 and Tau Ceti's
+`Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/`.
+
+- `LinearizationSplitting d η u₀ e₀ hu₀`: a structure with fields `D`,
+  `isRealCauchyRiemannOperator`, `contMDiffCovariantDerivativeOn`, `κ`,
+  `point`, `K` and `linearization_eq`: along every smooth family through
+  `(u₀, e₀)` that respects the nodes, `linearization η u e ⟨i, y⟩` is
+  `fiberEquiv` of `D i` applied to the variation on `C i`, at `y`, plus
+  `K` of the values of the variation at the points and of `deriv e 0`,
+  at `⟨i, y⟩`.
+- `LinearizationSplitting.ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
+  (hη : ∀ e, η.toFun u₀ · e smooth on each component) :
+  LinearizationSplitting d η u₀ 0 hu₀`.
+- `LinearizationSplitting.sobolevDomain S A p k hkp`, for
+  `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
+  `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose
+  sections agree at the nodes; `isClosed_sobolevDomain`.
+- `LinearizationSplitting.sobolevL S A p k hkp :
+  S.sobolevDomain A p k hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k`,
+  `(w, ė) ↦ fun i ↦ sobolevSuccL (D i) (w i) + K (evaluations of w, ė) i`,
+  with `K`'s smooth forms read as Sobolev forms
+  (`TauCeti.SobolevSection.ofContMDiffSection`); `sobolevL_apply`, and
+  agreement with the linearization on realized pairs
+  (`sobolevL_ofContMDiffSection`).
+- `isFredholm_sobolevL (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp) :
+  (S.sobolevL A p k hkp).IsFredholm` (Mathlib's
+  `ContinuousLinearMap.IsFredholm`); the plan's $W^{1,p}\to L^p$, $p>2$, is
+  `k = 0`. It is the product of Tau Ceti's `isFredholm_sobolevSuccL`
+  (`TauCeti.Analysis.Fredholm.Pi`) on the sections, zero on `E`, composed
+  with the inclusion of the node subspace, which is Fredholm as a closed
+  subspace of finite codimension (`Submodule.isFredholm_subtypeL`,
+  `ContinuousLinearMap.IsFredholm.comp`), plus the finite-rank part `K`,
+  which is compact (`ContinuousLinearMap.IsFredholm.add_of_isCompactOperator`).
+- `exists_finite_span_cokernel (hp : 2 < p) (hp_top : p ≠ ⊤)
+  (Z : Set (Σ i, C i)) (hZ : Z.Finite)`: a `Finset` of families
+  `∀ i, smoothZeroOneSections G (V i)` whose supports (`tsupport`) on each
+  `C i` miss `Sigma.mk i ⁻¹' Z`, and whose Sobolev forms span a complement
+  of the range of `S.sobolevL A p 0 _`: the range and their span together
+  are everything. Taking for `Z` the points of the nodes and the marks
+  gives forms supported away from them. Proof: the range is closed of
+  finite codimension, and forms supported away from a finite set are
+  dense in $L^p$, by `TauCeti.denseRange_smoothZeroOneSectionsToSobolev`
+  and cut-offs near the points.
+
+These are the analytic inputs of Pardon's Lemma 9.2.9.
+
+### `Sobolev/Regularity.lean`
+
+Imports `Sobolev/Basic.lean`.
+
+- `isRegular_iff_surjective_sobolev (S : LinearizationSplitting d η u₀ e₀ hu₀)
+  (A) (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
+  (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
+  (hn : ∀ f, u₀ (fstPoint d f) = u₀ (sndPoint d f)) :
+  IsRegularAt d η u₀ e₀ ↔ Function.Surjective (S.sobolevL A p k hkp)`,
+  for `M` compact and boundaryless with finite-dimensional model. From
+  `isRegularAt_iff_forall_mem_range_realizedLinearizationMap` and
+  `mem_realizedPairs_iff`: smooth range regularity
+  (`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection`
+  and its version of order `k + 1` under `HigherOrder/`) gives one
+  direction, since `K` has smooth values; the closed range and the density
+  of smooth forms (`cokerSmoothLEquivSobolevL`) give the other.
 
 ### `Thickening.lean`
 
@@ -350,13 +479,13 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
 `DomainCurve.lean` and `Linearization.lean`.
 
 - `Datum g n`: Pardon's Definition 9.2.1, the plan's six items: `divisor`,
-  `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `Γ` with `[Group]`,
-  `[Finite]`, `chart : CurveChart g n r` with the action of `Γ`, the
-  representation `ρ : Representation ℝ Γ E` on a finite-dimensional `E`,
+  `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `chart : CurveChart g n r`,
+  whose finite group is `Datum.Γ`, the representation
+  `ρ : Representation ℝ Γ E` on a finite-dimensional `E`,
   and the equivariant linear `perturbation : E →ₗ[ℝ] _` into the smooth
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
-  antilinear forms, supported away from nodes and marks. Milestone line
-  for $A^{\rm GW}$.
+  forms with values in `TM`, all real linear and not only antilinear ones,
+  supported away from nodes and marks. Milestone line for $A^{\rm GW}$.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3. Its curve and map are an object of the map groupoid
   with marks `Fin n` and `R = Empty`, as for stable maps. For each
@@ -384,6 +513,16 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
 - `regLocus I`: trivial automorphism group and `IsRegularAt`
   (Definition 9.2.5); `act_mem_regLocus`. Milestone line for the regular
   locus.
+
+### `Sobolev/Thickening.lean`
+
+Imports `Sobolev/Basic.lean` and `Thickening.lean`.
+
+- `ThickenedMap.linearizationSplitting`: at a point of `thickened I`, a
+  `LinearizationSplitting` of the perturbation that `regLocus I` uses,
+  with `κ` the extra marks (*Sobolev realization*). With
+  `isRegular_iff_surjective_sobolev` it reads `regLocus I` as the plan's
+  $W^{k,p}$ condition.
 
 ### `Gromov.lean`
 
@@ -416,8 +555,9 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening.lean`.
   (`TauCeti.setOf_mfderiv_ne_zero_mem_codiscrete_of_isPseudoholomorphic`).
 - `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): with a
   chart at the stabilized curve, which `DeligneMumfordHypothesis` gives, $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$
-  from `exists_finite_span_cokernel`, the point lies in the regular
-  footprint of $\{\alpha\}$.
+  from `exists_finite_span_cokernel` for the splitting
+  `LinearizationSplitting.ofDelbarEqZero` of the stable map, the point
+  lies in the regular footprint of $\{\alpha\}$.
 
 ### `ImplicitAtlas.lean`
 
@@ -491,7 +631,9 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
   Cauchy–Riemann linearization (`Geometry/Symplectic/JHolomorphic/Linearization.lean`);
   transversality and Sard (`Geometry/Manifold/Transversality/`,
   `Geometry/Manifold/Sard/`); Fredholm operators (`Analysis/Fredholm/`
-  and Mathlib's `Analysis/Normed/Operator/Fredholm/`).
+  and Mathlib's `Analysis/Normed/Operator/Fredholm/`); Sobolev sections,
+  their Morrey embedding and the realizations of real Cauchy–Riemann
+  operators (`Geometry/Manifold/VectorBundle/Sobolev/`).
 - **Mathlib.** The Vietoris topology on compact sets, quotients,
   `Representation`, manifolds with boundary.
 - **The library.** `TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`
@@ -515,9 +657,11 @@ In order; each names what it waits for.
 1. `Basic.lean`. Tau Ceti only; can start at once.
 2. `Linearization.lean`, without `isRegular_iff_surjective_sobolev` and
    the Fredholm statements. Waits for 1.
-3. `Linearization.lean`: the Sobolev comparison and the Fredholm and
-   cokernel statements. Waits for 2; may be split again if Tau Ceti lacks
-   elliptic regularity on closed Riemann surfaces.
+3. `Sobolev/Basic.lean`, then `Sobolev/Regularity.lean`: the Sobolev
+   realization, the Fredholm and cokernel statements, and the Sobolev
+   comparison. Waits for 2 and for the comparison of the linearization of
+   $\bar\partial_J$ at a zero with Tau Ceti's operator (#19138);
+   `Sobolev/Regularity.lean` waits for `Sobolev/Basic.lean`.
 4. `DomainCurve.lean`: `curveModuli`, `CurveChart`, the topology and
    `DeligneMumfordHypothesis` without its clause on `forgetStabilize`.
    Tau Ceti only; can start at once.
@@ -540,9 +684,12 @@ In order; each names what it waits for.
 11. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
     `gromovWittenClass_eq`. Waits for 5, 10 and
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
+12. `Sobolev/Thickening.lean`. Waits for 3 and 7.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on
   moduli spaces of pseudo-holomorphic curves*, Geom. Topol. 20 (2016),
   779–1034][Pardon2016], §9 and Appendix B.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic
+  Topology*][McDuffSalamon2012], Proposition 3.1.1 and Appendix C.

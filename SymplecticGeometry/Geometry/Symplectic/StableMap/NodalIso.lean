@@ -107,7 +107,7 @@ at `φ z`. -/
 @[simp]
 theorem variation_comp (u' : ℝ → (Σ j, C' j) → M) (φ : (Σ i, C i) → Σ j, C' j)
     (z : Σ i, C i) : variation I (fun t ↦ u' t ∘ φ) z = variation I u' (φ z) := by
-  simp only [variation_eq_mfderiv, Function.comp_apply]
+  simp only [variation_apply, Function.comp_apply]
 
 end Families
 

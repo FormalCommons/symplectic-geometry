@@ -43,6 +43,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 
 * `TauCeti.IntervalDiagram.flagFaceSum`: the face operator, a `ℤ`-linear map.
 * `TauCeti.IntervalDiagram.staircaseSum`: the signed staircase sum.
+* `TauCeti.IntervalDiagram.singletonIndicator`: the function on finite sets that is `1` at the
+  singleton of each element of a finite set, a `0`-chain killed by the face operator.
 
 ## Main results
 
@@ -61,6 +63,9 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   the support of the signed staircase sum is a staircase flag.
 * `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
   in the support of the signed staircase sum is a flag.
+* `TauCeti.IntervalDiagram.exists_isFlag_of_mem_support_staircaseSum`: moreover, it has
+  `p + q + 1` elements, and its interval lies in the interval of `S × T` whose factors are those
+  of `σ` and `τ`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
@@ -136,6 +141,41 @@ lemma flagFaceSum_single_of_two_le {s : Finset α} (hs : 2 ≤ #s) (n : ℤ) :
 lemma flagFaceSum_single_of_card_le_one {s : Finset α} (hs : #s ≤ 1) (n : ℤ) :
     flagFaceSum (Finsupp.single s n) = 0 := by
   rw [flagFaceSum_def, Finsupp.linearCombination_single, ite_eq_right (by omega), smul_zero]
+
+/-! ### The `0`-chain that is `1` on each element of a finite set -/
+
+omit [LinearOrder α] in
+/-- The function on finite sets of `α` that is `1` at the singleton `{v}` of each `v ∈ s` and `0`
+elsewhere: the `0`-chain that is `1` on each vertex of `s`. -/
+def singletonIndicator (s : Finset α) : Finset α →₀ ℤ :=
+  ∑ v ∈ s, Finsupp.single {v} 1
+
+omit [LinearOrder α] in
+lemma singletonIndicator_def (s : Finset α) :
+    singletonIndicator s = ∑ v ∈ s, Finsupp.single {v} 1 := (rfl)
+
+omit [LinearOrder α] in
+/-- The value of `singletonIndicator s` at a singleton `{v}` is `1` if `v ∈ s` and `0` otherwise. -/
+@[simp]
+lemma singletonIndicator_apply_singleton [DecidableEq α] (s : Finset α) (v : α) :
+    singletonIndicator s {v} = if v ∈ s then 1 else 0 := by
+  simp [singletonIndicator_def, Finsupp.single_apply]
+
+omit [LinearOrder α] in
+/-- The support of `singletonIndicator s` is the set of singletons of the elements of `s`. -/
+lemma support_singletonIndicator (s : Finset α) :
+    (singletonIndicator s).support = s.map ⟨singleton, singleton_injective⟩ := by
+  classical
+  rw [singletonIndicator_def, Finsupp.support_sum_eq_biUnion _ fun i j hij ↦ by simpa using hij]
+  ext
+  simp [eq_comm]
+
+/-- The face operator sends `singletonIndicator s` to `0`. -/
+@[simp]
+lemma flagFaceSum_singletonIndicator (s : Finset α) :
+    flagFaceSum (singletonIndicator s) = 0 := by
+  rw [singletonIndicator_def, map_sum]
+  exact sum_eq_zero fun v _ ↦ flagFaceSum_single_of_card_le_one (card_singleton v).le _
 
 variable {β : Type*} [LinearOrder β]
 
@@ -275,6 +315,19 @@ lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
   obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 hτ.nonempty.card_pos
   obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hp hq hρ
   exact isFlag_staircaseFlag hσ hτ hp hq hc
+
+/-- Each set in the support of the signed staircase sum of flags `σ` and `τ` with `p + 1` and
+`q + 1` elements is a flag with `p + q + 1` elements, whose interval lies in the interval of
+`S × T` with factors the intervals of `σ` and `τ`. -/
+lemma exists_isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ' : IsFlag σ) (hτ' : IsFlag τ) {p q m : ℕ}
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hm : p + q = m) {ρ : Finset (LinearExtension (S × T))}
+    (hρ : ρ ∈ (staircaseSum σ τ).support) :
+    ∃ hρ' : IsFlag ρ, #ρ = m + 1 ∧
+      flagInterval hρ' ≤ NonemptyInterval.prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
+  obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσ hτ hρ
+  exact ⟨isFlag_staircaseFlag hσ' hτ' hσ hτ hc, by rw [card_staircaseFlag, hm],
+    (flagInterval_staircaseFlag hσ' hτ' hσ hτ hc).le⟩
 
 /-- The signed staircase sum vanishes when the first set is empty. -/
 @[simp]
