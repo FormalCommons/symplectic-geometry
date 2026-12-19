@@ -201,12 +201,10 @@ variable {K L}
 `L.orderedProd K`. -/
 theorem image_swap_mem_orderedProd {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L) :
     σ.image Prod.swap ∈ L.orderedProd K := by
-  rw [mem_orderedProd_iff] at hσ ⊢
-  refine ⟨?_, ?_, ?_⟩
-  · simpa [Finset.image_image, Function.comp_def] using hσ.2.1
-  · simpa [Finset.image_image, Function.comp_def] using hσ.1
-  · rw [Finset.coe_image]
-    exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ.2.2
+  rw [← mem_toPreAbstractSimplicialComplex, orderedProd_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff,
+    ← orderedProd_toPreAbstractSimplicialComplex, mem_toPreAbstractSimplicialComplex]
+  exact hσ
 
 variable (K L)
 
