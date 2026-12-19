@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
+import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import TauCeti.Algebra.Homology.Embedding.MapExtend
 import TauCeti.Algebra.Homology.TotalComplex.MappingCone
@@ -55,16 +56,16 @@ rows.
   `TauCeti.IntervalDiagram.hocolimDesc`.
 * `TauCeti.IntervalDiagram.hocolimMap`, `TauCeti.IntervalDiagram.hocolimFunctor`: functoriality.
 * `TauCeti.IntervalDiagram.vertexHocolimι`: the inclusion of `A[m, m]` in the homotopy colimit.
-* `TauCeti.IntervalDiagram.flagComplexCompIso`: the flag complex of `A ⋙ G` is the image under
-  `G` of the flag complex of `A`, for an additive functor `G` that preserves coproducts.
 * `TauCeti.IntervalDiagram.hocolimExtendIso`: the comparison with Tau Ceti's total.
 
 ## Main results
 
 * `TauCeti.IntervalDiagram.hocolimι_d`: the differential on a summand.
 * `TauCeti.IntervalDiagram.hocolimExtendIso_hom_naturality`,
+  `TauCeti.IntervalDiagram.hocolimι_hocolimExtendIso_hom_f`,
   `TauCeti.IntervalDiagram.vertexHocolimι_hocolimExtendIso_hom`: the comparison with Tau Ceti's
-  total is natural, and matches `vertexHocolimι` with Tau Ceti's `IntervalDiagram.vertexι`.
+  total is natural, is the identity on the summand of each flag and degree, and matches
+  `vertexHocolimι` with Tau Ceti's `IntervalDiagram.vertexι`.
 * `TauCeti.IntervalDiagram.quasiIso_hocolimMap`: a map of interval diagrams that is a
   quasi-isomorphism on every interval induces a quasi-isomorphism of homotopy colimits (Pardon,
   Lemma A.7.4). Each column of the flag bicomplex is a finite coproduct, so the map is a
@@ -85,7 +86,7 @@ noncomputable section
 
 open CategoryTheory Limits Opposite Finset
 
-universe w v u v₁ u₁ v₂ u₂
+universe w v u
 
 namespace TauCeti
 
@@ -140,71 +141,6 @@ def isColimitFlagComplexXCofan {ι : Type*} {c : ComplexShape ι}
         (A.flagComplexι s.property.1 s.property.2).f q) :=
   isColimitCofanMkObjOfIsColimit (HomologicalComplex.eval D c q) _ _
     (A.isColimitFlagComplexCofan p)
-
-section FlagComplexComp
-
-variable {C : Type u₁} [Category.{v₁} C] [Preadditive C] [HasCoproducts.{w} C] {C' : Type u₂}
-  [Category.{v₂} C'] [Preadditive C'] [HasCoproducts.{w} C']
-  (G : C ⥤ C') [∀ J : Type w, PreservesColimitsOfShape (Discrete J) G]
-
-/-- The degree `p` term of the flag complex of `A ⋙ G` is the image under `G` of the degree `p`
-term of the flag complex of `A`, for a functor `G` that preserves coproducts. -/
-def flagComplexCompXIso (A : IntervalDiagram S C) (p : ℕ) :
-    (flagComplex (A ⋙ G)).X p ≅ G.obj (A.flagComplex.X p) where
-  hom := flagComplexDesc (A ⋙ G) fun _ hs hp ↦ G.map (A.flagComplexι hs hp)
-  inv := Cofan.IsColimit.desc
-    (isColimitCofanMkObjOfIsColimit G _ _ (A.isColimitFlagComplexCofan p))
-    fun s ↦ flagComplexι (A ⋙ G) s.property.1 s.property.2
-  hom_inv_id := flagComplex_hom_ext (A ⋙ G) fun s hs hp ↦ by
-    rw [flagComplexι_flagComplexDesc_assoc, Category.comp_id]
-    exact Cofan.IsColimit.fac
-      (isColimitCofanMkObjOfIsColimit G _ _ (A.isColimitFlagComplexCofan p)) _ ⟨s, hs, hp⟩
-  inv_hom_id := Cofan.IsColimit.hom_ext
-      (isColimitCofanMkObjOfIsColimit G _ _ (A.isColimitFlagComplexCofan p)) _ _ fun s ↦ by
-    rw [← Category.assoc, Cofan.IsColimit.fac]
-    simp
-
-@[reassoc (attr := simp)]
-lemma flagComplexι_flagComplexCompXIso_hom (A : IntervalDiagram S C) {p : ℕ}
-    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
-    flagComplexι (A ⋙ G) hs hp ≫ (flagComplexCompXIso G A p).hom =
-      G.map (A.flagComplexι hs hp) :=
-  flagComplexι_flagComplexDesc (A ⋙ G) (fun _ hs hp ↦ G.map (A.flagComplexι hs hp)) hs hp
-
-variable [G.Additive]
-
-/-- **The flag complex commutes with functors that preserve coproducts**: for an additive functor
-`G` that preserves coproducts, the flag complex of `A ⋙ G` is the image under `G` of the flag
-complex of `A`. -/
-def flagComplexCompIso (A : IntervalDiagram S C) :
-    flagComplex (A ⋙ G) ≅ (G.mapHomologicalComplex _).obj A.flagComplex :=
-  HomologicalComplex.Hom.isoOfComponents (flagComplexCompXIso G A) fun i p h ↦ by
-    obtain rfl : p + 1 = i := h
-    refine flagComplex_hom_ext (A ⋙ G) fun s hs hp ↦ ?_
-    rw [flagComplexι_flagComplexCompXIso_hom_assoc, Functor.mapHomologicalComplex_obj_d,
-      ← G.map_comp, flagComplexι_d, flagComplexι_d_assoc]
-    simp [Functor.map_sum, Preadditive.sum_comp]
-
-@[reassoc (attr := simp)]
-lemma flagComplexι_flagComplexCompIso_hom_f (A : IntervalDiagram S C) {p : ℕ}
-    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
-    flagComplexι (A ⋙ G) hs hp ≫ (flagComplexCompIso G A).hom.f p =
-      G.map (A.flagComplexι hs hp) :=
-  flagComplexι_flagComplexCompXIso_hom G A hs hp
-
-/-- The isomorphism `flagComplexCompIso` is natural in the interval diagram. -/
-@[reassoc]
-lemma flagComplexCompIso_hom_naturality {A B : IntervalDiagram S C} (α : A ⟶ B) :
-    flagComplexMap (Functor.whiskerRight α G) ≫ (flagComplexCompIso G B).hom =
-      (flagComplexCompIso G A).hom ≫ (G.mapHomologicalComplex _).map (flagComplexMap α) := by
-  ext p : 1
-  refine flagComplex_hom_ext (A ⋙ G) fun s hs hp ↦ ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, flagComplexι_flagComplexMap_f_assoc,
-    Functor.whiskerRight_app,
-    flagComplexι_flagComplexCompIso_hom_f, flagComplexι_flagComplexCompIso_hom_f_assoc,
-    Functor.mapHomologicalComplex_map_f, ← G.map_comp, ← G.map_comp, flagComplexι_flagComplexMap_f]
-
-end FlagComplexComp
 
 variable [Finite S]
 
@@ -442,12 +378,15 @@ end Vertex
 
 section Extend
 
-/-- The embeddings `embeddingUpIntLE 0` of the flag columns and `embeddingUpIntLE N` of the
-degrees are compatible with `embeddingUpIntLE N` on total degrees, without signs. -/
-private lemma areTotalCompatible_embeddingUpIntLE_zero (N : ℤ) :
-    (ComplexShape.embeddingUpIntLE 0).AreTotalCompatible (ComplexShape.embeddingUpIntLE N)
-      (ComplexShape.embeddingUpIntLE N) (fun _ ↦ 1) := by
-  simpa using ComplexShape.areTotalCompatible_embeddingUpIntLE 0 N
+omit [Finite S] in
+/-- Tau Ceti's chain map of totals `IntervalDiagram.totalMap α` is the map of total complexes
+induced by the map `flagComplexMap α` of flag complexes. -/
+lemma totalMap_eq_total_map {A B : IntervalDiagram S (ChainComplex D ℕ)} (α : A ⟶ B) :
+    totalMap α = HomologicalComplex₂.total.map (flagComplexMap α) (ComplexShape.down ℕ) := by
+  -- Tau Ceti does not expose the body of `totalMap`, so it is compared summand by summand.
+  ext n : 1
+  exact HomologicalComplex₂.total.hom_ext _ fun p q h ↦ by
+    rw [ιTotal_totalMap, HomologicalComplex₂.ιTotal_map]
 
 /-- The flag bicomplex of `A ⋙ (embeddingUpIntLE N).extendFunctor D` is the extension of the flag
 complex of `A` along `embeddingUpIntLE 0` and `embeddingUpIntLE N`. -/
@@ -469,25 +408,18 @@ private lemma flagBicomplexXIso_inv_flagBicomplexExtendIso_hom
             (embeddingUpIntLE_zero_f p) hk).hom =
       ((flagComplexCompIso ((ComplexShape.embeddingUpIntLE N).extendFunctor D) A).hom.f p).f q ≫
         ((A.flagComplex.X p).extendXIso _ hk).hom := by
-  simp only [flagBicomplexExtendIso, Functor.mapIso_hom, ComplexShape.Embedding.extendFunctor_map,
-    HomologicalComplex.extendMap_f _ _ (embeddingUpIntLE_zero_f p),
-    HomologicalComplex₂.extendFunctorObjXXIso_hom, flagBicomplexXIso,
-    HomologicalComplex.extendXIso, HomologicalComplex.extend.XIso, eqToIso.hom, eqToIso.inv,
-    HomologicalComplex.eqToHom_f]
-  -- The two sides are composites of `eqToHom`s with the component of `flagComplexCompIso`, but the
-  -- objects in between are the extensions written through `HomologicalComplex₂.extendFunctor` on
-  -- one side and through `HomologicalComplex.extend` on the other, which agree only after
-  -- unfolding; so `rw` and `simp` do not see these composites, and `erw` and `rfl` are needed.
-  erw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f,
-    HomologicalComplex.eqToHom_f]
-  erw [Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    eqToHom_trans, eqToHom_trans]
-  rfl
+  rw [flagBicomplexXIso]
+  -- `flagBicomplexExtendIso` is `extendMap` of `flagComplexCompIso`, but its target is written
+  -- through `HomologicalComplex₂.extendFunctor`, which is that of `extendMap` only after
+  -- unfolding; so the iso is not rewritten to its body, and `exact` compares the two.
+  exact HomologicalComplex₂.extendXIso_inv_f_extendMap_f_f_extendFunctorObjXXIso_hom A.flagComplex
+    (flagComplexCompIso ((ComplexShape.embeddingUpIntLE N).extendFunctor D) A).hom _ hk
 
 private instance (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ) :
     ((HomologicalComplex₂.extendFunctor D (ComplexShape.embeddingUpIntLE 0)
         (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex).HasTotal (ComplexShape.up ℤ) :=
-  HomologicalComplex₂.hasTotal_extendFunctor_obj (areTotalCompatible_embeddingUpIntLE_zero N) _
+  HomologicalComplex₂.hasTotal_extendFunctor_obj
+    (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) _
 
 /-- **The homotopy colimit agrees with Tau Ceti's total in the bounded case.** For an interval
 diagram `A` of chain complexes indexed by `ℕ`, read as cochain complexes in degrees `N - •`
@@ -497,14 +429,14 @@ def hocolimExtendIso (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ) :
     hocolim (A ⋙ (ComplexShape.embeddingUpIntLE N).extendFunctor D) ≅
       ((ComplexShape.embeddingUpIntLE N).extendFunctor D).obj A.total :=
   HomologicalComplex₂.total.mapIso (flagBicomplexExtendIso A N) _ ≪≫
-    (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero N)
+    (HomologicalComplex₂.totalExtendIso (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N)
       A.flagComplex).symm
 
 private lemma hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ) :
     (hocolimExtendIso A N).hom =
       HomologicalComplex₂.total.map (flagBicomplexExtendIso A N).hom _ ≫
-        (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero N)
-          A.flagComplex).inv :=
+        (HomologicalComplex₂.totalExtendIso
+          (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex).inv :=
   (rfl)
 
 /-- The comparison `hocolimExtendIso` of the homotopy colimit with Tau Ceti's total is natural in
@@ -525,31 +457,60 @@ lemma hocolimExtendIso_hom_naturality {A B : IntervalDiagram S (ChainComplex D �
           (ComplexShape.embeddingUpIntLE N)).map (flagComplexMap α) :=
     (Functor.map_comp _ _ _).symm.trans
       ((((ComplexShape.embeddingUpIntLE 0).extendFunctor _).congr_map
-        (flagComplexCompIso_hom_naturality _ α)).trans (Functor.map_comp _ _ _))
+        (flagComplexMap_flagComplexCompIso_hom _ α)).trans (Functor.map_comp _ _ _))
   have h₂ : HomologicalComplex₂.total.map
         ((HomologicalComplex₂.extendFunctor D (ComplexShape.embeddingUpIntLE 0)
           (ComplexShape.embeddingUpIntLE N)).map (flagComplexMap α)) (ComplexShape.up ℤ) ≫
-        (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero N)
-          B.flagComplex).inv =
-      (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero N)
-          A.flagComplex).inv ≫
+        (HomologicalComplex₂.totalExtendIso
+          (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) B.flagComplex).inv =
+      (HomologicalComplex₂.totalExtendIso
+          (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex).inv ≫
         HomologicalComplex.extendMap (totalMap α) (ComplexShape.embeddingUpIntLE N) := by
-    -- Tau Ceti does not expose the body of `totalMap`, so it is compared summand by summand.
-    have h₀ : totalMap α =
-        HomologicalComplex₂.total.map (flagComplexMap α) (ComplexShape.down ℕ) := by
-      ext n : 1
-      exact HomologicalComplex₂.total.hom_ext _ fun p q h ↦ by
-        rw [ιTotal_totalMap, HomologicalComplex₂.ιTotal_map]
-    rw [Iso.comp_inv_eq, Category.assoc, h₀,
+    rw [Iso.comp_inv_eq, Category.assoc, totalMap_eq_total_map,
       HomologicalComplex₂.totalExtendIso_hom_naturality, Iso.inv_hom_id_assoc]
   rw [hocolimMap_def, hocolimExtendIso_hom, hocolimExtendIso_hom, ←
     HomologicalComplex₂.total.map_comp_assoc, h₁, HomologicalComplex₂.total.map_comp,
     Category.assoc, h₂, Category.assoc, ComplexShape.Embedding.extendFunctor_map]
 
+/-- On the summand of a flag `s` with `p + 1` vertices, in degree `N - k` of its value, the
+comparison `hocolimExtendIso` is the inclusion of the summand of `s` in degree `k` in Tau Ceti's
+total `IntervalDiagram.total A`, read in degree `N - (p + k)`. -/
+@[reassoc]
+lemma hocolimι_hocolimExtendIso_hom_f (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ)
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) {n q : ℤ}
+    (h : n + p = q) {k m : ℕ} (hk : (ComplexShape.embeddingUpIntLE N).f k = q) (hm : p + k = m)
+    (hn : (ComplexShape.embeddingUpIntLE N).f m = n) :
+    hocolimι (A ⋙ (ComplexShape.embeddingUpIntLE N).extendFunctor D) hs hp n q h ≫
+        (hocolimExtendIso A N).hom.f n =
+      ((A.obj (op (flagInterval hs))).extendXIso _ hk).hom ≫ (A.flagComplexι hs hp).f k ≫
+        HomologicalComplex₂.ιTotal A.flagComplex (ComplexShape.down ℕ) p k m hm ≫
+          (A.total.extendXIso _ hn).inv := by
+  -- The column `-p` is reached as `(embeddingUpIntLE 0).f p`, which is `-p` only
+  -- propositionally.
+  have key : ∀ (i : ℤ) (hi : (ComplexShape.embeddingUpIntLE 0).f p = i) h',
+      HomologicalComplex₂.ιTotal ((HomologicalComplex₂.extendFunctor D
+          (ComplexShape.embeddingUpIntLE 0) (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex)
+          (ComplexShape.up ℤ) i q n h' ≫
+        (HomologicalComplex₂.totalExtendIso
+          (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex).inv.f n =
+      (HomologicalComplex₂.extendFunctorObjXXIso A.flagComplex hi hk).hom ≫
+        HomologicalComplex₂.ιTotal A.flagComplex (ComplexShape.down ℕ) p k m hm ≫
+          (A.total.extendXIso _ hn).inv := by
+    rintro _ rfl h'
+    subst hk
+    simpa using HomologicalComplex₂.ιTotal_totalExtendIso_inv_f
+      (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex hn p k h'
+  rw [hocolimι, hocolimExtendIso_hom, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+    HomologicalComplex₂.ιTotal_map_assoc, key _ (embeddingUpIntLE_zero_f p),
+    flagBicomplexXIso_inv_flagBicomplexExtendIso_hom_assoc,
+    ← HomologicalComplex.comp_f_assoc, flagComplexι_flagComplexCompIso_hom_f,
+    ComplexShape.Embedding.extendFunctor_map, HomologicalComplex.extendMap_f _ _ hk,
+    Category.assoc, Category.assoc, Iso.inv_hom_id_assoc]
+
 /-- The comparison `hocolimExtendIso` carries the inclusion of the value on a one-point interval
 in the homotopy colimit to the extension of Tau Ceti's inclusion `IntervalDiagram.vertexι` of it
 in the total. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma vertexHocolimι_hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ)
     (m : S) :
     vertexHocolimι (A ⋙ (ComplexShape.embeddingUpIntLE N).extendFunctor D) m ≫
@@ -559,31 +520,13 @@ lemma vertexHocolimι_hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex 
   by_cases hq : ∃ k, (ComplexShape.embeddingUpIntLE N).f k = q
   swap
   · exact ((A.obj _).isZero_extend_X _ q fun k hk ↦ hq ⟨k, hk⟩).eq_of_src _ _
-  obtain ⟨k, rfl⟩ := hq
-  have key : ∀ (i' : ℤ) (hi : (ComplexShape.embeddingUpIntLE 0).f 0 = i') h,
-      HomologicalComplex₂.ιTotal ((HomologicalComplex₂.extendFunctor D
-          (ComplexShape.embeddingUpIntLE 0) (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex)
-          (ComplexShape.up ℤ) i' ((ComplexShape.embeddingUpIntLE N).f k)
-          ((ComplexShape.embeddingUpIntLE N).f k) h ≫
-        (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero N)
-          A.flagComplex).inv.f ((ComplexShape.embeddingUpIntLE N).f k) =
-      (HomologicalComplex₂.extendFunctorObjXXIso A.flagComplex hi rfl).hom ≫
-        HomologicalComplex₂.ιTotal A.flagComplex (ComplexShape.down ℕ) 0 k k (zero_add k) ≫
-          (A.total.extendXIso _ rfl).inv := by
-    rintro _ rfl h
-    simpa using HomologicalComplex₂.ιTotal_totalExtendIso_inv_f
-      (areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex rfl 0 k h
-  rw [HomologicalComplex.comp_f, vertexHocolimι_f, hocolimExtendIso_hom, HomologicalComplex.comp_f,
-    Category.assoc, hocolimι, Category.assoc, Category.assoc, HomologicalComplex₂.ιTotal_map_assoc,
-    key _ (by simp), ComplexShape.Embedding.extendFunctor_map,
-    HomologicalComplex.extendMap_f _ _ rfl,
-    vertexι_f, flagBicomplexXIso_inv_flagBicomplexExtendIso_hom_assoc,
-    ← HomologicalComplex.comp_f_assoc, ← HomologicalComplex.comp_f_assoc, Category.assoc,
-    flagComplexι_flagComplexCompIso_hom_f, Functor.comp_map,
+  obtain ⟨k, hk⟩ := hq
+  rw [HomologicalComplex.comp_f, vertexHocolimι_f, Category.assoc,
+    hocolimι_hocolimExtendIso_hom_f A N _ _ _ hk (zero_add k) hk, Functor.comp_map,
     ComplexShape.Embedding.extendFunctor_map, ComplexShape.Embedding.extendFunctor_map,
-    HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ rfl,
-    HomologicalComplex.extendMap_f _ _ rfl]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, HomologicalComplex.comp_f]
+    HomologicalComplex.extendMap_f _ _ hk, HomologicalComplex.extendMap_f _ _ hk, vertexι_f,
+    HomologicalComplex.comp_f]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
 end Extend
 
