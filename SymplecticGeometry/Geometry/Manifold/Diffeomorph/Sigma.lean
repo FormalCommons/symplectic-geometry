@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Diffeomorph.Sigma
+public import SymplecticGeometry.Logic.Equiv.Subtype
 
 /-!
 # Diffeomorphisms of disjoint unions along an equivalence of indices
@@ -23,6 +24,12 @@ it extends Tau Ceti's `Diffeomorph.sigmaCongrRight`, which keeps the index fixed
   `Equiv.sigmaCongrLeft`.
 * `Diffeomorph.sigmaCongr`: the diffeomorphism of disjoint unions along an equivalence of indices
   and diffeomorphisms of the matching components.
+
+## Main results
+
+* `Diffeomorph.sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm`: matching the
+  components other than `v₁` and `v₂`, nested in the two orders, by the identity of each does not
+  move the underlying point of `Σ i, M i`.
 -/
 
 public noncomputable section
@@ -133,6 +140,24 @@ theorem sigmaCongr_refl {M' : ι → Type*} [∀ i, TopologicalSpace (M' i)]
     sigmaCongr (Equiv.refl ι) e = sigmaCongrRight e :=
   Diffeomorph.ext fun x ↦
     (sigmaCongr_apply (Equiv.refl ι) e x).trans (sigmaCongrRight_apply e x).symm
+
+/-- **The identity of the components left over lies over the identity.** Matching the components
+other than `v₁` and `v₂` in the two nested orders, by the identity of each, does not move the
+underlying point of `Σ i, M i`. -/
+theorem sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm {v₁ v₂ : ι} (hne : v₁ ≠ v₂)
+    (x : Σ i : {i : {i // i ≠ v₁} // i ≠ ⟨v₂, hne.symm⟩}, M i.val.val) :
+    Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
+        (sigmaCongr (Equiv.subtypeNeSubtypeNeComm hne)
+          (fun i ↦ Diffeomorph.refl I (M i.val.val) n) x) : Σ i : {i // i ≠ v₂}, M i) =
+      Sigma.map Subtype.val (fun _ ↦ id)
+        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ i : {i // i ≠ v₁}, M i) := by
+  -- Neither `sigmaCongr_apply` nor `sigmaMap_sigmaCongr_apply` rewrites here: the identity
+  -- diffeomorphisms form a family along `Equiv.subtypeNeSubtypeNeComm hne` only after unfolding
+  -- it. Both sides are `⟨x.1.1.1, x.2⟩` once `sigmaCongr_apply` is applied.
+  exact (congrArg
+    (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id)
+      (Sigma.map Subtype.val (fun _ ↦ id) z : Σ i : {i // i ≠ v₂}, M i))
+    (sigmaCongr_apply _ _ x)).trans rfl
 
 end Diffeomorph
 

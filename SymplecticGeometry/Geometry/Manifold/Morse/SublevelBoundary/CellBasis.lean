@@ -54,10 +54,12 @@ The class of the cell of `p`, and so the isomorphism, does not depend on the cho
 restriction of the chart does not matter at all, since the restricted charts have the inverse of
 the normalized chart (`TauCeti.MorseOrientation.BandCellChoice.coe_chart_symm`), and the
 characteristic map only uses that inverse
-(`OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm`). For two widths `ε' ≤ ε`, the
-cells cannot be compared in `(M_{c+ε}, M_{c-ε})`, but they can be compared in
-`Hₘ(M_b, M_{c-ε'}; ℤ)`, which the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε'})` identifies with
-`Hₘ(M_b, M_a; ℤ)`. There the characteristic maps of one chart at the two widths are homotopic
+(`OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm`), so the cell of `p` is the cell
+of the normalized chart
+(`TauCeti.MorseOrientation.bandCellCharacteristicMap_eq_morseCharacteristicPairMap`).
+For two widths `ε' ≤ ε`, the cells cannot be compared in `(M_{c+ε}, M_{c-ε})`, but they can be
+compared in `Hₘ(M_b, M_{c-ε'}; ℤ)`, which the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε'})` identifies
+with `Hₘ(M_b, M_a; ℤ)`. There the characteristic maps of one chart at the two widths are homotopic
 (`OpenPartialHomeomorph.homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion`, in
 `SymplecticGeometry/Geometry/Manifold/Morse/CellWidth.lean`), so the cells give the same map on
 homology (`TauCeti.MorseOrientation.bandCellMap_comp_singularHomologyMap_sublevelPairInclusion`).
@@ -201,6 +203,15 @@ theorem closedBall_subset_chart_target (p : {p : criticalPoints 𝓘(ℝ, E) f /
   rw [chart_target]
   exact D.closedBall_subset p
 
+/-- For a choice of width `ε`, the disc of radius `√ε` in the first `k` coordinates lies in the
+target of the normalized Morse chart of `𝔬` at a critical point on the level `c`. -/
+theorem closedBall_inter_subset_normalizedChart_target
+    (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) (k : ℕ) :
+    closedBall 0 √D.ε ∩ {y | ∀ j : Fin (finrank ℝ E), k ≤ j.val → y j = 0} ⊆
+      (𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.target :=
+  closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+    ((D.closedBall_subset p).trans inter_subset_left)
+
 /-- In the chart at a critical point `p` on the level `c`, `f` is `c` minus the sum of the squares
 of the first `λ` coordinates plus the sum of the squares of the others, `λ` being the Morse index
 of `f` at `p`. -/
@@ -297,6 +308,29 @@ theorem bandCellCharacteristicMap_def
         (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
         D.ε_pos.le :=
   (rfl)
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+/-- **The cell of a choice is the cell of the normalized Morse chart.** The characteristic map of
+the cell of `p` in the restricted chart `D.chart p` is the characteristic map of the cell in the
+normalized Morse chart of `𝔬` at `p`, since the two charts have the same inverse. -/
+theorem bandCellCharacteristicMap_eq_morseCharacteristicPairMap
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m})
+    (hdisc : closedBall 0 √D.ε ∩ {y | ∀ j : Fin (finrank ℝ E), m ≤ j.val → y j = 0} ⊆
+      (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.target)
+    (hf : ∀ y ∈ (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.source,
+      f y = c + ∑ j, (if j.val < m then -1 else 1) *
+        (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph y j ^ 2)
+    (hk : m ≤ finrank ℝ E) :
+    bandCellCharacteristicMap D m p =
+      (𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.morseCharacteristicPairMap hdisc hf
+        hk D.ε_pos.le := by
+  rw [bandCellCharacteristicMap_def]
+  -- The open partial homeomorphism of a chart has the inverse of its partial equivalence.
+  have hψ : ⇑(D.chart p.val).toOpenPartialHomeomorph.symm =
+      ⇑(𝔬.chart p.val).normalizedChart.toOpenPartialHomeomorph.symm :=
+    D.coe_chart_symm p.val
+  exact OpenPartialHomeomorph.morseCharacteristicPairMap_congr_symm _ _ hψ _ _ _ _
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
 /-- The characteristic map of the cell of `p` takes its values in the source of the chart

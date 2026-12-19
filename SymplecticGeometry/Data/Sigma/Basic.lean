@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Data.Sigma.Basic
+import Mathlib.Data.Subtype
 
 /-!
 # The components of `Sigma.map`
@@ -13,12 +14,16 @@ public import Mathlib.Data.Sigma.Basic
 `Sigma.map f₁ f₂` sends a pair `⟨a, b⟩` of a dependent pair type to `⟨f₁ a, f₂ a b⟩`. Mathlib
 states this only on pairs written out (`Sigma.map_mk`), so `simp` cannot reduce the first or the
 second component of `Sigma.map f₁ f₂ x` for a pair `x` that is not of that form. This file adds the
-two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`.
+two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`. It also records that
+restricting the index of a dependent pair type twice to subtypes, by `Sigma.map Subtype.val`, is
+injective.
 
 ## Main results
 
 * `Sigma.fst_map`: `(Sigma.map f₁ f₂ x).1 = f₁ x.1`.
 * `Sigma.snd_map`: `(Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2`.
+* `Sigma.map_val_map_val_injective`: a point of a twice restricted dependent pair type is
+  determined by its image in the original one.
 -/
 
 public section
@@ -36,5 +41,15 @@ lemma fst_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)
 @[simp]
 lemma snd_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)) (x : Sigma β₁) :
     (Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2 := rfl
+
+/-- **A point of a twice restricted disjoint union is determined by its image in the original
+one.** -/
+theorem map_val_map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Prop}
+    {Q : Subtype P → Prop} :
+    Function.Injective fun x : Σ j : Subtype Q, X j.val.val ↦
+      Sigma.map Subtype.val (fun _ ↦ id)
+        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ j : Subtype P, X j) :=
+  (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
+    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
 
 end Sigma
