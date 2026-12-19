@@ -8,7 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.LinearAlgebra.Dimension.Constructions
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone
+import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.Topology.Constructions.ULift
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
@@ -49,8 +50,6 @@ of `y` (`TopPair.ofSubsetComplSingletonIso`).
 
 ## Main results
 
-* `TopPair.ofSubsetComplSingletonIso`: the pair `(Y, Y ∖ {y})` of the space `Y` is the pair
-  `(Y, Y ∩ {y}ᶜ)` of subsets of `X`.
 * `TauCeti.IsManifoldBoundaryPair.isZero_localHomology_of_mem`,
   `TauCeti.IsManifoldBoundaryPair.isZero_localHomology_of_notMem`,
   `TauCeti.IsManifoldBoundaryPair.nonempty_localHomology_iso_of_notMem`: the local homology of
@@ -73,20 +72,6 @@ noncomputable section
 open CategoryTheory Limits Set Topology
 
 universe w v u
-
-namespace TopPair
-
-variable {X : TopCat.{w}} {Y : Set X} {y : X}
-
-/-- For `y ∈ Y ⊆ X`, the pair of the space `Y` and the complement of `y` in it is the pair
-`(Y, Y ∩ {y}ᶜ)` of subsets of `X`. -/
-def ofSubsetComplSingletonIso (hy : y ∈ Y) :
-    ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
-      ofInclusion (inter_subset_left : Y ∩ {y}ᶜ ⊆ Y) :=
-  ofSubsetIso (Homeomorph.refl _) (fun z ↦ by simp [Subtype.ext_iff]) ≪≫
-    ofSubsetPreimageValIso _
-
-end TopPair
 
 namespace TauCeti
 
