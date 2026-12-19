@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.FlatSections
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology
+import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap
 import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.Augmentation
 
 /-!
@@ -25,6 +26,9 @@ hypercohomology in degree `n` of the presheaf of cochain complexes `V ↦ C^•(
 
 * `TauCeti.LocalCoefficientSystem.cechSingularIso L hY n`: the composite of the inverses of these
   two isomorphisms.
+* `TauCeti.LocalCoefficientSystem.flatSectionsToRestrictCochainsZero L`: the inclusion of the flat
+  sections of `L` over each open `V` into the singular `0`-cochains of `V`, as a morphism of
+  presheaves.
 * `TauCeti.LocalCoefficientSystem.cechFlatSectionsToCechSingularTotal L U`: for a family `U` of
   opens, the chain map from the Čech complex of the flat sections on `U` to the total complex
   `cechSingularTotal L U`, which includes the flat sections over each intersection into its
@@ -42,6 +46,14 @@ hypercohomology in degree `n` of the presheaf of cochain complexes `V ↦ C^•(
 * `extendMap_cechFlatSectionsToCechSingularTotal` and
   `extendXIso_inv_comp_extendMap_cechFlatSectionsToCechSingularTotal_f`, in the namespace
   `TauCeti.LocalCoefficientSystem`: the chain map over `ℤ`, and its component in each Čech degree.
+* `TauCeti.LocalCoefficientSystem.cechFlatSectionsToCechSingularTotal_f`: the component of the
+  chain map in Čech degree `p` itself, without the extension to `ℤ`: the Čech map of
+  `flatSectionsToRestrictCochainsZero L`, followed by the change of coefficients for evaluation in
+  degree `0` (`TauCeti.CategoryTheory.cechComplexFunctorMapIso`), the comparison
+  `cechComplexRestrictCochainComplexPresheafIso L U` and the inclusion of the bidegree `(p, 0)`
+  term into `cechSingularTotal L U`. The step on coefficients uses the behaviour of the
+  coefficient comparison under composition and natural transformations of functors, from
+  `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap`.
 * `toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation`, in
   the namespace `TauCeti.LocalCoefficientSystem`: for a `u`-small open cover `U`, a Čech class on
   `U`, sent to the Čech cohomology of `Y`, then by `cechSingularIso` and then by the augmentation
@@ -130,6 +142,152 @@ lemma extendXIso_inv_comp_extendMap_cechFlatSectionsToCechSingularTotal_f (p : �
     HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ (i := p) (i' := (p : ℤ)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% Topology.extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f]
+
+/-- The inclusion of the flat sections of `L` over each open `V` into the singular `0`-cochains of
+`V` with values in `L|V`, as a morphism of presheaves: the identification of the flat sections
+with `H^0` of the extension to `ℤ` of the cochain complex of `V`
+(`restrictIntCochainComplexPresheafHomologyZeroIso L`), followed by the inclusion of `H^0` into the
+cochains of degree `0` (`TauCeti.Topology.homologyZeroToEvalZero`) and by the identification of the
+degree `0` term of the extension with that of the complex (Mathlib's
+`ComplexShape.Embedding.extendFunctorCompEvalIso`). -/
+def flatSectionsToRestrictCochainsZero :
+    L.flatSectionsSheaf.presheaf ⟶
+      restrictCochainComplexPresheaf L ⋙ HomologicalComplex.eval _ (ComplexShape.up ℕ) 0 :=
+  (restrictIntCochainComplexPresheafHomologyZeroIso L).inv ≫
+    Topology.homologyZeroToEvalZero (restrictIntCochainComplexPresheaf L) ≫
+    (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+      (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0) (i' := 0)
+        rfl).hom
+
+lemma flatSectionsToRestrictCochainsZero_def :
+    flatSectionsToRestrictCochainsZero L =
+      (restrictIntCochainComplexPresheafHomologyZeroIso L).inv ≫
+        Topology.homologyZeroToEvalZero (restrictIntCochainComplexPresheaf L) ≫
+        (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+          (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0)
+            (i' := 0) rfl).hom :=
+  (rfl)
+
+/-- On an open `V`, `flatSectionsToRestrictCochainsZero L` is the inverse of
+`restrictIntCochainComplexPresheafHomologyZeroIso L`, then the inclusion
+`CochainComplex.homologyToX` of `H^0` into the degree `0` term of the extended complex, then
+`HomologicalComplex.extendXIso` in degree `0`. -/
+lemma flatSectionsToRestrictCochainsZero_app (V : (Opens Y)ᵒᵖ) :
+    (flatSectionsToRestrictCochainsZero L).app V =
+      (restrictIntCochainComplexPresheafHomologyZeroIso L).inv.app V ≫
+        ((restrictIntCochainComplexPresheaf L).obj V).homologyToX 0 ≫
+        ((L.restrictCochainComplex (V.unop : Set Y)).extendXIso ComplexShape.embeddingUpNat
+          (i := 0) rfl).hom := by
+  rw [flatSectionsToRestrictCochainsZero_def, NatTrans.comp_app, NatTrans.comp_app,
+    Topology.homologyZeroToEvalZero_app]
+  -- the last two factors compose as natural transformations of
+  -- `restrictCochainComplexPresheaf L ⋙ extendFunctor ⋙ eval` only up to unfolding
+  -- `restrictIntCochainComplexPresheaf L`
+  exact _ ≫= _ ≫= (NatTrans.comp_app _ _ V).trans (by
+    rw [Functor.associator_hom_app, Functor.whiskerLeft_app,
+      ComplexShape.Embedding.extendFunctorCompEvalIso_hom_app]
+    -- `(restrictCochainComplexPresheaf L).obj V` is `L.restrictCochainComplex V`
+    -- (`restrictCochainComplexPresheaf_obj`), which cannot be rewritten inside `extendXIso`
+    exact Category.id_comp _)
+
+/-- **The chain map `cechFlatSectionsToCechSingularTotal` on the factors.** In Čech degree `p`,
+`cechFlatSectionsToCechSingularTotal L U` is the Čech map of the inclusion
+`flatSectionsToRestrictCochainsZero L` of the flat sections into the singular `0`-cochains,
+followed by the change of coefficients `TauCeti.CategoryTheory.cechComplexFunctorMapIso` for
+evaluation in degree `0`, by the component of `cechComplexRestrictCochainComplexPresheafIso L U`,
+which goes from the categorical products of the members of `U` to their intersections, and by the
+inclusion of the bidegree `(p, 0)` term of `cechSingularBicomplex L U` into its total complex. -/
+lemma cechFlatSectionsToCechSingularTotal_f (p : ℕ) :
+    (cechFlatSectionsToCechSingularTotal L U).f p =
+      ((cechComplexFunctor U).map (flatSectionsToRestrictCochainsZero L)).f p ≫
+        ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℕ) 0)).inv.app (restrictCochainComplexPresheaf L)).f p ≫
+        ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
+        (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p 0 p (by simp) := by
+  have h := HomologicalComplex.extendMap_f (cechFlatSectionsToCechSingularTotal L U)
+    ComplexShape.embeddingUpNat (i := p) (i' := (p : ℤ)) rfl
+  replace h : (cechFlatSectionsToCechSingularTotal L U).f p =
+      (((cechComplexFunctor U).obj L.flatSectionsSheaf.presheaf).extendXIso
+        ComplexShape.embeddingUpNat (i := p) rfl).inv ≫
+        (HomologicalComplex.extendMap (cechFlatSectionsToCechSingularTotal L U)
+          ComplexShape.embeddingUpNat).f p ≫
+        ((cechSingularTotal L U).extendXIso ComplexShape.embeddingUpNat (i := p) rfl).hom := by
+    rw [h]; simp only [Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [h, reassoc_of% extendXIso_inv_comp_extendMap_cechFlatSectionsToCechSingularTotal_f,
+    ιTotal_cechTotalComplexRestrictIntCochainComplexPresheafIso_hom_f_assoc L U p 0 p rfl
+      (q' := 0) rfl rfl rfl, HomologicalComplex.inv_hom_id_f_assoc, Iso.inv_hom_id,
+    Category.comp_id, flatSectionsToRestrictCochainsZero_def, Functor.map_comp, Functor.map_comp,
+    HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc]
+  refine _ ≫= _ ≫= ?_
+  rw [cechComplexRestrictIntCochainComplexPresheafIso_hom_f]
+  -- the same equation with `restrictIntCochainComplexPresheaf L` unfolded, so that the factors
+  -- compose without unfolding it
+  have key : ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+        (ComplexShape.up ℤ) 0)).inv.app (restrictCochainComplexPresheaf L ⋙
+          ComplexShape.embeddingUpNat.extendFunctor _)).f p ≫
+      (((cechComplexFunctorMapIso U (ComplexShape.embeddingUpNat.extendFunctor
+          (ModuleCat.{u} k))).app (restrictCochainComplexPresheaf L)).inv.f p ≫
+        HomologicalComplex.extendMap ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p)
+          ComplexShape.embeddingUpNat).f 0 ≫
+      (((cechSingularBicomplex L U).X p).extendXIso ComplexShape.embeddingUpNat (i := 0) rfl).hom ≫
+      (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p 0 p (by simp) =
+    ((cechComplexFunctor U).map ((Functor.associator _ _ _).hom ≫
+        Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+          (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0) (i' := 0)
+            rfl).hom)).f p ≫
+      ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℕ) 0)).inv.app (restrictCochainComplexPresheaf L)).f p ≫
+      ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
+      (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p 0 p (by simp) := by
+    rw [HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ (i := 0) (i' := 0) rfl]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    have hα : (Functor.associator (restrictCochainComplexPresheaf L)
+        (ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{u} k))
+        (HomologicalComplex.eval (ModuleCat.{u} k) (ComplexShape.up ℤ) 0)).hom ≫
+          Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+            (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0)
+              (i' := 0) rfl).hom =
+        Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+          (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0)
+            (i' := 0) rfl).hom := by
+      refine NatTrans.ext (funext fun V ↦ ?_)
+      rw [NatTrans.comp_app, Functor.associator_hom_app]
+      exact Category.id_comp _
+    have h := cechComplexFunctorMap_app_f_comp_map_whiskerLeft U
+      (ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{u} k))
+      (HomologicalComplex.eval (ModuleCat.{u} k) (ComplexShape.up ℤ) 0)
+      (HomologicalComplex.eval (ModuleCat.{u} k) (ComplexShape.up ℕ) 0)
+      (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0) (i' := 0)
+        rfl).hom (restrictCochainComplexPresheaf L) p
+    rw [HomologicalComplex.eval_map, ComplexShape.Embedding.extendFunctorCompEvalIso_hom_app] at h
+    have core : ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℤ) 0)).inv.app (restrictCochainComplexPresheaf L ⋙
+            ComplexShape.embeddingUpNat.extendFunctor _)).f p ≫
+        (((cechComplexFunctorMapIso U (ComplexShape.embeddingUpNat.extendFunctor
+          (ModuleCat.{u} k))).app (restrictCochainComplexPresheaf L)).inv.f p).f 0 ≫
+        ((((cechComplexFunctor U).obj (restrictCochainComplexPresheaf L)).X p).extendXIso
+          ComplexShape.embeddingUpNat (i := 0) rfl).hom =
+      ((cechComplexFunctor U).map (Functor.whiskerLeft (restrictCochainComplexPresheaf L)
+          (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso (ModuleCat.{u} k) (i := 0)
+            (i' := 0) rfl).hom)).f p ≫
+        ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℕ) 0)).inv.app (restrictCochainComplexPresheaf L)).f p := by
+      rw [← cancel_epi (((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℤ) 0)).hom.app (restrictCochainComplexPresheaf L ⋙
+            ComplexShape.embeddingUpNat.extendFunctor _)).f p),
+        ← cancel_epi ((((cechComplexFunctorMapIso U (ComplexShape.embeddingUpNat.extendFunctor
+          (ModuleCat.{u} k))).app (restrictCochainComplexPresheaf L)).hom.f p).f 0),
+        ← cancel_mono (((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
+          (ComplexShape.up ℕ) 0)).hom.app (restrictCochainComplexPresheaf L)).f p)]
+      simp only [Category.assoc, ← HomologicalComplex.comp_f_assoc, ← HomologicalComplex.comp_f,
+        Iso.hom_inv_id_app, Iso.inv_hom_id_app, Iso.hom_inv_id, HomologicalComplex.id_f,
+        Category.id_comp]
+      rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.id_f,
+        Iso.app_hom, cechComplexFunctorMapIso_hom, cechComplexFunctorMapIso_hom,
+        cechComplexFunctorMapIso_hom]
+      exact h.symm.trans (_ ≫= _ ≫= (Category.comp_id _).symm)
+    rw [hα, reassoc_of% core]
+  exact key
 
 /-- The step on total complexes of
 `toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation`: on the

@@ -31,8 +31,9 @@ come from the faces of `σ` omitting an interior vertex.
   `Triple.face` are the triples that the product and face maps start from, and
   `Triple.IsProd`, `Triple.IsFace` say that given triples are these. The embeddings
   `Triple.IsProd.embLeft`, `Triple.IsProd.embRight` and `Triple.IsFace.emb` carry the vertices
-  of the source triples into those of the target; `Triple.IsProd.embLeft_embLeft` and the
-  lemmas after it say how they compose in the identities of a flow module.
+  of the source triples into those of the target. `Triple.IsFace.emb_trans_emb` is the
+  simplicial identity for the embeddings of two face maps; `Triple.IsProd.embLeft_embLeft` and
+  the lemmas after it say how the embeddings compose in the other identities of a flow module.
 * `FlowModule P C`: a flow module in a monoidal category `C`, given by its objects, its product
   and face maps, and the three kinds of commutation identities among them: two products
   (`FlowModule.prod_assoc`), two faces (`FlowModule.face_face`), and a product with a face
@@ -494,6 +495,25 @@ lemma IsFace.p_heq (h : t.IsFace k t') : t'.p ≍ t.p := by
 
 lemma IsFace.q_heq (h : t.IsFace k t') : t'.q ≍ t.q := by
   obtain ⟨h₀, h₁, rfl⟩ := h; exact q_face_heq ..
+
+/-- The simplicial identity for the embeddings of two face maps: omitting the interior vertices
+`j < k` of `t.σ`, first `k` and then `j`, or first `j` and then `k - 1`, gives the same embedding
+of the vertices of `t₂.σ` into those of `t.σ`. It is `Fin.omitOrderEmb_trans_omitOrderEmb` read
+through the casts in `IsFace.emb`. -/
+lemma IsFace.emb_trans_emb {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) :
+    h₂.emb.trans h₁.emb = h₄.emb.trans h₃.emb := by
+  refine RelEmbedding.ext fun i ↦ Fin.ext ?_
+  simp only [RelEmbedding.coe_trans, Function.comp_apply, IsFace.val_emb]
+  split_ifs <;> omega
+
+/-- Carrying the pairs of a vertex and a generator of `t'.σ` into `t.σ` along a face map is
+injective. -/
+lemma IsFace.map_emb_injective (h : t.IsFace k t') :
+    Function.Injective (Sigma.map h.emb (fun v ↦ P.cast (h.vertex_eq v)) :
+      (Σ v, P.P (vertex t'.σ v)) → Σ v, P.P (vertex t.σ v)) :=
+  h.emb.injective.sigma_map (β₂ := fun v ↦ P.P (vertex t.σ v))
+    fun v ↦ Generators.cast_injective (h.vertex_eq v)
 
 /-- The vertices of the first source `t₁` of a product map into `t`, as the first vertices of
 `t.σ`. -/
