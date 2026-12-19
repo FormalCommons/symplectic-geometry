@@ -83,10 +83,8 @@ def locallyConstantSMulHom : TopCat.locallyConstantModuleCatSheaf X k k ⟶ F wh
     { app U := ModuleCat.ofHom (locallyConstantSMulₗ F s U.unop)
       naturality U V i := by
         ext f
-        have h : F.presheaf.map i.unop.op (F.presheaf.map (homOfLE le_top).op s) =
-            F.presheaf.map (homOfLE le_top).op s := by
-          rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]; rfl
-        exact ((map_smul_locallyConstant F i.unop f _).trans (congrArg (_ • ·) h)).symm }
+        exact ((map_smul_locallyConstant F i.unop f _).trans
+          (congrArg (_ • ·) (Presheaf.restrict_restrict i.unop.le le_top s))).symm }
 
 @[simp]
 theorem locallyConstantSMulHom_hom_app_apply (U : (Opens X)ᵒᵖ)
@@ -165,8 +163,7 @@ sends a section to its coefficient function. -/
 def locallyConstantSMulEquiv
     (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
     (U : Opens X) : LocallyConstant U k ≃ₗ[k] F.presheaf.obj (op U) :=
-  LinearEquiv.ofBijective ((F.locallyConstantSMulHom s).hom.app (op U)).hom
-    (bijective_locallyConstantSMulHom_hom_app hs U)
+  (((sheafToPresheaf _ _).mapIso (locallyConstantSMulIso hs)).app (op U)).toLinearEquiv
 
 @[simp]
 theorem locallyConstantSMulEquiv_apply
@@ -190,12 +187,8 @@ theorem germ_eq_locallyConstantSMulEquiv_symm_apply_smul
 theorem locallyConstantSMulIso_inv_hom_app_apply
     (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
     (U : Opens X) (t : F.presheaf.obj (op U)) :
-    (locallyConstantSMulIso hs).inv.hom.app (op U) t = (locallyConstantSMulEquiv hs U).symm t := by
-  refine (locallyConstantSMulEquiv hs U).injective ?_
-  rw [LinearEquiv.apply_symm_apply]
-  -- The sections of `locallyConstantModuleCatSheaf` are `LocallyConstant U k` only up to
-  -- unfolding, so `rw` cannot reach the composite; `exact` unfolds it.
-  exact congrArg (fun φ : F ⟶ F ↦ φ.hom.app (op U) t) (locallyConstantSMulIso hs).inv_hom_id
+    (locallyConstantSMulIso hs).inv.hom.app (op U) t = (locallyConstantSMulEquiv hs U).symm t :=
+  (rfl)
 
 end TopCat.Sheaf
 
