@@ -20,7 +20,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
-public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
+import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
