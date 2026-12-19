@@ -49,9 +49,10 @@ follow Tau Ceti's `TauCeti.TopCat.openCoverSingularBicomplexMap`,
 `TauCeti.TopCat.openCoverSingularTotalMap` and their `_id` and `_comp` lemmas. Tau Ceti obtains its
 map from the functoriality of the Čech nerve; here the map is assembled factor by factor with
 `cechSingularBicomplexMap`, which needs only that the maps on the factors commute with
-restriction. The coefficient maps are assembled in the same way, and
-`cechSingularBicomplexCoefficientMap_eq` identifies them with the image of
-`cechSingularCosimplicialCoefficientMap` under the alternating coface map complex. The
+restriction. The coefficient maps are assembled in the same way, as the case `r = id`, on the
+cosimplicial objects (`cechSingularCosimplicialCoefficientMap`) and on the double complexes,
+which `cechSingularBicomplexCoefficientMap_eq` relates through the alternating coface map
+complex. The
 pullback maps along a continuous map are built in the same way, also following
 `TauCeti.TopCat.openCoverSingularBicomplexMap` and
 `TauCeti.TopCat.openCoverSingularTotalMap`, which allow a map of spaces; their identity and
@@ -113,24 +114,14 @@ variable {L} {K N : LocalCoefficientSystem.{u, v, w} R Y} (η : L ⟶ K) (θ : K
 
 /-- The map of cosimplicial cochain complexes induced by a morphism `η : L ⟶ K` of local
 systems: on the factor of each tuple `a`, the coefficient map of the restriction of `η` to
-`openCoverTupleIntersection U a`. -/
+`openCoverTupleIntersection U a`. It is the case `r = id` of `cechSingularCosimplicialMap`. -/
 def cechSingularCosimplicialCoefficientMap :
-    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial K U where
-  app n := Limits.Pi.map fun a ↦ cochainComplexCoefficientMap
-    ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-      (ContinuousMap.subtypeVal _)).map η)
-  naturality m n α := by
-    refine Pi.hom_ext _ _ fun b ↦ ?_
-    simp [subsetCochainComplexPullback_coefficient_naturality]
-
-/-- In each simplicial degree, the map of cosimplicial cochain complexes induced by `η` is the
-product, over the tuples `a`, of the coefficient maps of the restrictions of `η` to
-`openCoverTupleIntersection U a`. -/
-lemma cechSingularCosimplicialCoefficientMap_app (n : SimplexCategory) :
-    (cechSingularCosimplicialCoefficientMap U η).app n =
-      Limits.Pi.map fun a : Fin (n.len + 1) → ι ↦ cochainComplexCoefficientMap
-        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-          (ContinuousMap.subtypeVal _)).map η) := (rfl)
+    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial K U :=
+  cechSingularCosimplicialMap L U K U id
+    (fun _ a ↦ cochainComplexCoefficientMap
+      ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+        (ContinuousMap.subtypeVal _)).map η))
+    fun _ _ _ _ ↦ subsetCochainComplexPullback_coefficient_naturality η _ |>.symm
 
 /-- On the factor of a tuple `a`, the map of cosimplicial cochain complexes induced by `η` is the
 coefficient map of the restriction of `η` to `openCoverTupleIntersection U a`. -/
@@ -142,12 +133,26 @@ lemma cechSingularCosimplicialCoefficientMap_app_π (n : SimplexCategory)
           restrictCochainComplex L (openCoverTupleIntersection U a)) a ≫
         cochainComplexCoefficientMap
           ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
-            (ContinuousMap.subtypeVal _)).map η) := by
-  rw [cechSingularCosimplicialCoefficientMap_app, Limits.Pi.map_π]
+            (ContinuousMap.subtypeVal _)).map η) :=
+  -- The factor of `id ∘ a` in `cechSingularCosimplicialMap_app_π` is the factor of `a` by
+  -- definition of `Function.comp`; a rewrite of `id ∘ a` would change the type of the
+  -- coefficient map.
+  cechSingularCosimplicialMap_app_π L U K U id _ _ n a
+
+/-- In each simplicial degree, the map of cosimplicial cochain complexes induced by `η` is the
+product, over the tuples `a`, of the coefficient maps of the restrictions of `η` to
+`openCoverTupleIntersection U a`. -/
+lemma cechSingularCosimplicialCoefficientMap_app (n : SimplexCategory) :
+    (cechSingularCosimplicialCoefficientMap U η).app n =
+      Limits.Pi.map fun a : Fin (n.len + 1) → ι ↦ cochainComplexCoefficientMap
+        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+          (ContinuousMap.subtypeVal _)).map η) :=
+  Pi.hom_ext _ _ fun a ↦ by rw [cechSingularCosimplicialCoefficientMap_app_π, Limits.Pi.map_π]
 
 /-- The map of double complexes induced by a morphism `η : L ⟶ K` of local systems: on the
 factor of each tuple `a`, the coefficient map of the restriction of `η` to
-`openCoverTupleIntersection U a` (`cechSingularBicomplexCoefficientMap_f_π`). -/
+`openCoverTupleIntersection U a` (`cechSingularBicomplexCoefficientMap_f_π`). It is the case
+`r = id` of `cechSingularBicomplexMap`. -/
 def cechSingularBicomplexCoefficientMap :
     cechSingularBicomplex L U ⟶ cechSingularBicomplex K U :=
   cechSingularBicomplexMap L U K U id
@@ -176,16 +181,8 @@ lemma cechSingularBicomplexCoefficientMap_eq :
       eqToHom (cechSingularBicomplex_eq L U) ≫
         (AlgebraicTopology.alternatingCofaceMapComplex _).map
           (cechSingularCosimplicialCoefficientMap U η) ≫
-        eqToHom (cechSingularBicomplex_eq K U).symm := by
-  ext p a : 2
-  rw [cechSingularBicomplexCoefficientMap_f_π, cechSingularBicomplexπ_eq, cechSingularBicomplexπ_eq,
-    HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f,
-    HomologicalComplex.eqToHom_f, Category.assoc, Category.assoc, Category.assoc,
-    eqToHom_trans_assoc]
-  -- The remaining `eqToHom` on the right joins the column of the alternating coface map complex
-  -- to the product, which are the same object; it is the identity by definition.
-  exact congrArg (eqToHom (cechSingularBicomplex_X L U p) ≫ ·)
-    (cechSingularCosimplicialCoefficientMap_app_π U η ⦋p⦌ a).symm
+        eqToHom (cechSingularBicomplex_eq K U).symm :=
+  cechSingularBicomplexMap_eq L U K U id _ _
 
 variable (L) in
 /-- The identity of `L` induces the identity of the double complex. -/
