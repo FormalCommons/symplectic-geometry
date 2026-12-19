@@ -683,15 +683,13 @@ lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (x, z) = ((x.1, z), x.2) :=
   (rfl)
 
+-- The point of the ambient space of `forget.obj (prodObj P Q)` is given through
+-- `prodObjHomeomorph`, so that `simp` cancels it against the `prodObjHomeomorph` of
+-- `totalSpaceProdHomeomorph_fst_fst` and `totalSpaceProdHomeomorph_snd`.
 @[simp]
-lemma totalSpaceProdHomeomorph_symm_fst_fst (x : totalSpace P × Q.fst) :
-    ((totalSpaceProdHomeomorph P Q).symm x).1.1 = x.1.1 :=
-  (rfl)
-
-@[simp]
-lemma totalSpaceProdHomeomorph_symm_fst_snd (x : totalSpace P × Q.fst) :
-    ((totalSpaceProdHomeomorph P Q).symm x).1.2 = x.2 :=
-  (rfl)
+lemma totalSpaceProdHomeomorph_symm_fst (x : totalSpace P × Q.fst) :
+    ((totalSpaceProdHomeomorph P Q).symm x).1 = (prodObjHomeomorph P Q).symm (x.1.1, x.2) :=
+  (prodObjHomeomorph_symm_apply P Q (x.1.1, x.2)).symm
 
 @[simp]
 lemma totalSpaceProdHomeomorph_symm_snd (x : totalSpace P × Q.fst) :
@@ -708,8 +706,7 @@ lemma totalSpaceProdHomeomorph_smul (g : Circle) (x : totalSpace (prodObj P Q)) 
 lemma totalSpaceProdHomeomorph_symm_smul (g : Circle) (x : totalSpace P × Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (g • x.1, x.2) =
       g • (totalSpaceProdHomeomorph P Q).symm x :=
-  (totalSpaceProdHomeomorph P Q).injective <| by
-    rw [Homeomorph.apply_symm_apply, totalSpaceProdHomeomorph_smul, Homeomorph.apply_symm_apply]
+  (totalSpaceProdHomeomorph P Q).injective (by ext <;> simp)
 
 /-- Two points of $E(Y \times Z)$ lie in one orbit exactly when their images in $B(Y) \times Z$
 under `totalSpaceProdHomeomorph` followed by the quotient map of $E(Y)$ agree. -/
