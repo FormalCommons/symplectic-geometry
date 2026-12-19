@@ -297,14 +297,12 @@ variable {U} {V : Opens X} (h : U ≤ V)
 inclusion `U → X` gives the pushforward of `G` along the inclusion `U → V`. -/
 noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.of U).Sheaf A) :
     V.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G) ≅
-      (TopCat.Sheaf.pushforward A
-        (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
-          TopCat.of U ⟶ TopCat.of V)).obj G :=
+      (TopCat.Sheaf.pushforward A (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+        TopCat.of U ⟶ TopCat.of V)).obj G :=
   -- the pushforward along `U → X` is the pushforward along `U → V` followed by that along
   -- `V → X`, by definition, since preimages under a composite are preimages of preimages
   V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
-    (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
-      TopCat.of U ⟶ TopCat.of V)).obj G)
+    (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ : TopCat.of U ⟶ TopCat.of V)).obj G)
 
 /-- The isomorphism `sheafRestrictPushforwardIsoPushforwardInclusion` is the isomorphism
 `sheafRestrictPushforwardIso` of `V`, at the pushforward of `G` along `U → V`. -/
