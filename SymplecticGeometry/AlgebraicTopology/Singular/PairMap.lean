@@ -85,6 +85,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   on relative homology.
 * `TopPair.inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id`: the inverse of excision,
   followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
+* `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
+  the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
 
 ## References
 
@@ -410,6 +412,17 @@ lemma inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id {X : TopCat.{w}} {
         TopPair.singularHomologyMap (ofSubsetMap (𝟙 X) h₂) R n = 𝟙 _ := by
   rw [← TopPair.singularHomologyMap_comp, interPairMapOfSubset_comp_ofSubsetMap_id,
     interPairMapOfSubset_eq_excisionMap, IsIso.inv_hom_id]
+
+/-- Following the quotient map `Hₙ(t) ⟶ Hₙ(t, s)` by the transport along an equality `s = s'`
+gives the quotient map `Hₙ(t) ⟶ Hₙ(t, s')`. -/
+@[reassoc (attr := simp)]
+lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set X} (h : s ⊆ t)
+    (h' : s' ⊆ t) (hs : s = s') (n : ℕ) :
+    (ofInclusion h).singularHomologyπ R n ≫
+        eqToHom (congrArg (TopPair.singularHomology · R n) (ofInclusion_congr h h' hs rfl)) =
+      (ofInclusion h').singularHomologyπ R n := by
+  subst hs
+  exact Category.comp_id _
 
 end Preadditive
 

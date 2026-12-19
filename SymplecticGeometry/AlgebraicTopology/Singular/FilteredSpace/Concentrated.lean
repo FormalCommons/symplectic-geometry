@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.FilteredSpace.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The chain complex of a filtration whose steps carry homology in one degree
@@ -25,7 +26,8 @@ If the homology of every step is concentrated in its own degree, `Hₖ(X j, X (j
 `Hₙ(X (n + 1), X (-1))` (`TauCeti.filteredSpaceChainComplexHomologyIso`), and also
 `Hₙ(X m, X (-1))` for every `m ≥ n + 1` (`TauCeti.filteredSpaceChainComplexHomologyIsoOfLE`). In
 particular, when `X (-1) = ∅` and some `X b` is all of `Y`, the step complex computes the singular
-homology of `Y` (`TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`).
+homology of `Y` (`TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`, described on the
+cycles by `TauCeti.homologyπ_comp_filteredSpaceChainComplexHomologyIsoSingularHomology_hom`).
 
 The proof adapts Tau Ceti's `TauCeti.cellularHomologyIso`, with the stages of the filtration in
 place of the skeleta and the vanishing hypothesis in place of
@@ -34,10 +36,10 @@ place of the skeleta and the vanishing hypothesis in place of
 quotient by the image of the connecting morphism of the triple `(X (n + 1), X n, X (-1))`, which
 the exact sequence of that triple identifies with `Hₙ(X (n + 1), X (-1))`. The pair
 `(X (n + 1), X n)` of that triple is the step in degree `n + 1` only up to the equality
-`X ((n + 1) - 1) = X n` (`TauCeti.filteredSpaceChainGroupSuccIso`); the two lemmas
-`TopPair.singularHomologyπ_comp_eqToHom_ofInclusion` and
-`TauCeti.TopTriple.singularHomologyMap_totalToOuter_comp_eqToHom` move the transport along it
-past the maps of the long exact sequences.
+`X ((n + 1) - 1) = X n` (`TauCeti.filteredSpaceChainGroupSuccIso`); the library's
+`TopPair.singularHomologyπ_comp_eqToHom_ofInclusion` and Tau Ceti's
+`TopPair.singularHomologyMap_comp_eqToHom_of_eq` move the transport along it past the maps of the
+long exact sequences.
 
 ## References
 
@@ -55,34 +57,7 @@ open CategoryTheory Limits
 
 universe w v u
 
-/-- Following the quotient map `Hₙ(t) ⟶ Hₙ(t, s)` by the transport along an equality `s = s'`
-gives the quotient map `Hₙ(t) ⟶ Hₙ(t, s')`. -/
-@[reassoc (attr := simp)]
-lemma TopPair.singularHomologyπ_comp_eqToHom_ofInclusion {A : Type u} [Category.{v} A]
-    [Abelian A] [HasCoproducts.{w} A] (R : A) {Y : TopCat.{w}} {s s' t : Set Y} (h : s ⊆ t)
-    (h' : s' ⊆ t) (hs : s = s') (n : ℕ) :
-    (TopPair.ofInclusion h).singularHomologyπ R n ≫
-        eqToHom (congrArg (TopPair.singularHomology · R n)
-          (TopPair.ofInclusion_congr h h' hs rfl)) =
-      (TopPair.ofInclusion h').singularHomologyπ R n := by
-  subst hs
-  exact Category.comp_id _
-
 namespace TauCeti
-
-/-- For nested subsets `s ⊆ m ⊆ t`, following the map `Hₙ(t, s) ⟶ Hₙ(t, m)` by the transport along
-an equality `m = m'` gives the map `Hₙ(t, s) ⟶ Hₙ(t, m')`. -/
-@[reassoc (attr := simp)]
-lemma TopTriple.singularHomologyMap_totalToOuter_comp_eqToHom {A : Type u} [Category.{v} A]
-    [Abelian A] [HasCoproducts.{w} A] (R : A) {Y : TopCat.{w}} {s m m' t : Set Y} (hsm : s ⊆ m)
-    (hmt : m ⊆ t) (hsm' : s ⊆ m') (hmt' : m' ⊆ t) (hm : m = m') (n : ℕ) :
-    TopPair.singularHomologyMap (TopTriple.totalToOuter.app (TopTriple.ofInclusions hsm hmt)) R n ≫
-        eqToHom (congrArg (TopPair.singularHomology · R n)
-          (TopPair.ofInclusion_congr hmt hmt' hm rfl)) =
-      TopPair.singularHomologyMap (TopTriple.totalToOuter.app (TopTriple.ofInclusions hsm' hmt'))
-        R n := by
-  subst hm
-  simp
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasCoproducts.{w} A] (R : A)
   {Y : TopCat.{w}} {X : ℤ → Set Y} (hX : Monotone X)
@@ -249,7 +224,18 @@ lemma filteredSpaceCyclesι_comp_eqToHom (n : ℕ)
     filteredSpaceCyclesι R hX (n + 1) ≫ eqToHom h =
       TopPair.singularHomologyMap (TopTriple.totalToOuter.app (filteredSpaceBaseTriple hX n)) R
         (n + 1) :=
-  TopTriple.singularHomologyMap_totalToOuter_comp_eqToHom R _ _ _ _ (congrArg X (by lia)) _
+  -- Both maps are induced by the identity of `X (n + 1)`, from the same pair
+  -- `(X (n + 1), X (-1))`.
+  (TopPair.singularHomologyMap_comp_eqToHom_of_eq R
+    (h := hX (by lia : (-1 : ℤ) ≤ ((n + 1 : ℕ) : ℤ)))
+    (h₁ := hX (by lia : (-1 : ℤ) ≤ ((n + 1 : ℕ) : ℤ))) rfl rfl (congrArg X (by lia)) rfl
+    (TopTriple.totalToOuter.app (TopTriple.ofInclusions
+      (hX (by lia : (-1 : ℤ) ≤ ((n + 1 : ℕ) : ℤ) - 1))
+      (hX (by lia : ((n + 1 : ℕ) : ℤ) - 1 ≤ ((n + 1 : ℕ) : ℤ)))))
+    (TopTriple.totalToOuter.app (filteredSpaceBaseTriple hX n)) (fun _ ↦ rfl) (n + 1)).trans
+    -- The identity is on the pair `TopPair.ofInclusion`, and the map that follows starts at the
+    -- total pair of `filteredSpaceBaseTriple`, the same pair after unfolding `TopTriple.totalPair`.
+    (by rw [eqToHom_refl]; exact Category.id_comp _)
 
 /-- The differential of the step complex is the connecting morphism of the triple
 `(X (n + 1), X n, X (-1))` followed by the map `Hₙ(X n, X (-1)) ⟶ Hₙ(X n, X (n - 1))`. -/
@@ -261,20 +247,6 @@ lemma filteredSpaceChainComplexD_eq_filteredSpaceBaseδ_comp (n : ℕ) :
     (TopTriple.singularHomologyδ_comp_singularHomologyMap_totalToOuter R
       (hX (by lia : (-1 : ℤ) ≤ n - 1)) (hX (by lia : (n : ℤ) - 1 ≤ n))
       (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ))) (n + 1) n).symm
-
-/-- Exactness at `Hₙ₊₁(X (n + 1), X n)` in the long exact sequence of the triple
-`(X (n + 1), X n, X (-1))`. -/
-lemma filteredSpaceBaseTriple_exact_outer (n : ℕ) :
-    (ShortComplex.mk _ _
-      ((filteredSpaceBaseTriple hX n).comp_singularHomologyδ R (n + 1) n)).Exact :=
-  (filteredSpaceBaseTriple hX n).singularHomology_exact_outer R (n + 1) n
-
-/-- Exactness at `Hₙ(X n, X (-1))` in the long exact sequence of the triple
-`(X (n + 1), X n, X (-1))`. -/
-lemma filteredSpaceBaseTriple_exact_inner (n : ℕ) :
-    (ShortComplex.mk _ _
-      ((filteredSpaceBaseTriple hX n).singularHomologyδ_comp R (n + 1) n)).Exact :=
-  (filteredSpaceBaseTriple hX n).singularHomology_exact_inner R (n + 1) n
 
 section Concentrated
 
@@ -391,6 +363,10 @@ private lemma cycles_exact (n : ℕ) :
             (congrArg (TopPair.singularHomology · R (n + 1))
               (TopPair.ofInclusion_congr _ _ (congrArg X (by lia)) rfl))]
           simp only [cyclesι, eqToHom_trans, eqToIso.inv]
+          -- The source of `φ.τ₁` is the total pair of `filteredSpaceBaseTriple`, which is the pair
+          -- `TopPair.ofInclusion` of `filteredSpaceCyclesι` only after unfolding
+          -- `TopTriple.totalPair`: `rw` does not match `Category.id_comp` there, and the two
+          -- sides agree only up to that unfolding.
           erw [Category.id_comp, Category.assoc, eqToHom_trans]
           rfl
         comm₂₃ := by
@@ -399,7 +375,7 @@ private lemma cycles_exact (n : ℕ) :
     have : IsIso φ.τ₂ := inferInstanceAs (IsIso (_ ≫ eqToHom _))
     have : Mono φ.τ₃ := inferInstanceAs (Mono (cyclesι (hX := hX) (R := R) n))
     exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).1
-      (filteredSpaceBaseTriple_exact_outer R hX n)
+      ((filteredSpaceBaseTriple hX n).singularHomology_exact_outer R (n + 1) n)
 
 /-- `Hₙ(X n, X (-1))` is the kernel of the outgoing differential of the step complex. -/
 private def cyclesIsKernel (n : ℕ) :
@@ -448,7 +424,7 @@ private def leftHomologyData (n : ℕ) :
       (TopTriple.innerToTotal.app (filteredSpaceBaseTriple hX n)) R n) :=
       epi_filteredSpaceBaseToSucc hvan n
     isCokernelEpiComp
-    (filteredSpaceBaseTriple_exact_inner R hX n).gIsCokernel
+    ((filteredSpaceBaseTriple hX n).singularHomology_exact_inner R (n + 1) n).gIsCokernel
     (eqToHom (filteredSpaceChainComplex_X R hX (n + 1)) ≫
       (filteredSpaceChainGroupSuccIso R hX n).hom) (cycles_lift_eq hvan n)
 
@@ -564,6 +540,32 @@ def filteredSpaceChainComplexHomologyIsoSingularHomology (n : ℕ) :
     (asIso ((TopPair.ofInclusion (Set.empty_subset (Set.univ : Set Y))).singularHomologyπ R n)).symm
     ≪≫ ((AlgebraicTopology.singularHomologyFunctor A n).obj R).mapIso
       (TopCat.isoOfHomeo (Homeomorph.Set.univ Y))
+
+/-- Under `TauCeti.filteredSpaceChainComplexCyclesIso` and
+`TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`, the projection from the cycles to
+the homology of the step complex, followed by the map `Hₙ(Y) ⟶ Hₙ(Set.univ, ∅)` (the identification
+of `Y` with `Set.univ`, then the quotient map), is the map `Hₙ(X n, X (-1)) ⟶ Hₙ(X m, X (-1))`
+induced by the inclusion of `X n` into the stage `X m = Set.univ`, `m = max b (n + 1)`, followed
+by the transport along `(X m, X (-1)) = (Set.univ, ∅)`. -/
+@[reassoc]
+lemma homologyπ_comp_filteredSpaceChainComplexHomologyIsoSingularHomology_hom (n : ℕ) :
+    (filteredSpaceChainComplex R hX).homologyπ n ≫
+        (filteredSpaceChainComplexHomologyIsoSingularHomology hvan h₀ hb n).hom ≫
+        ((AlgebraicTopology.singularHomologyFunctor A n).obj R).map
+          (TopCat.isoOfHomeo (Homeomorph.Set.univ Y)).inv ≫
+        (TopPair.ofInclusion (Set.empty_subset (Set.univ : Set Y))).singularHomologyπ R n =
+      (filteredSpaceChainComplexCyclesIso hvan n).hom ≫
+        filteredSpaceBaseMap R hX (by lia) (by lia : (n : ℤ) ≤ max b (n + 1)) n ≫
+        eqToHom (congrArg (TopPair.singularHomology · R n) (TopPair.ofInclusion_congr _ _ h₀
+          (Set.eq_univ_of_univ_subset (hb ▸ hX (le_max_left b (n + 1)))))) := by
+  rw [filteredSpaceChainComplexHomologyIsoSingularHomology]
+  simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
+  -- The two maps after `eqToHom` are the inverse of the last two factors of the definition,
+  -- unfolded. `rw` and `simp` do not see this: the target of the quotient map is the homology of
+  -- `(TopPair.ofInclusion _).fst`, and the source of the map induced by the homeomorphism is
+  -- the same object only after unfolding `AlgebraicTopology.singularHomologyFunctor`.
+  exact (homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfLE_hom_assoc hvan n _ _).trans
+    ((congrArg (_ ≫ _ ≫ _ ≫ ·) (Iso.hom_inv_id _)).trans (by rw [Category.comp_id]))
 
 end Concentrated
 
