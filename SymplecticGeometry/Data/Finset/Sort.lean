@@ -5,17 +5,20 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Finset.Sort
 import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Card
 
 /-!
-# Increasing enumerations of images and of sets with an element removed
+# Increasing enumerations of images, of subsets and of sets with an element removed
 
 Mathlib's `StrictMonoOn.map_finsetSort` says that sorting the image of a finset along a map that is
 increasing on it gives the image of the sorted list. This file states the same for the increasing
 enumeration `Finset.orderEmbOfFin`, and describes a finset with one element, given by its index,
-removed: its cardinality and its increasing enumeration.
+removed: its cardinality and its increasing enumeration. It also describes the subsets of a finset
+`t` of `m` elements as the images of the subsets of `Fin m` under the increasing enumeration
+of `t`.
 
 ## Main results
 
@@ -26,6 +29,10 @@ removed: its cardinality and its increasing enumeration.
 * `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
   the elements of `s` at the positions `i.succAbove l`. It specializes Tau Ceti's
   `Finset.removeNth_orderEmbOfFin_symm_eq` to an element given by its index.
+* `Finset.map_preimage_orderEmbOfFin`: a subset of `t` is the image of the positions of its
+  elements.
+* `Finset.map_compl_orderEmbOfFin`: the image of the complement of a set of positions is the
+  rest of `t`.
 -/
 
 public section
@@ -57,6 +64,31 @@ theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Fin
     (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) := by
   rw [← removeNth_orderEmbOfFin_symm_eq _ s (s.orderEmbOfFin_mem h i) h h']
   simp [Fin.removeNth, ← coe_orderIsoOfFin_apply]
+
+/-- The image of a set of positions under the increasing enumeration of `t` is contained in
+`t`. -/
+theorem map_orderEmbOfFin_subset {α : Type*} [LinearOrder α] {t : Finset α} {m : ℕ}
+    (h : #t = m) (c : Finset (Fin m)) : c.map (t.orderEmbOfFin h).toEmbedding ⊆ t := fun a ha ↦ by
+  obtain ⟨i, -, rfl⟩ := mem_map.1 ha
+  exact orderEmbOfFin_mem _ _ i
+
+/-- If `u ⊆ t`, then `u` is the image, under the increasing enumeration of `t`, of the positions
+of its elements. -/
+theorem map_preimage_orderEmbOfFin {α : Type*} [LinearOrder α] {t u : Finset α} {m : ℕ}
+    (h : #t = m) (hu : u ⊆ t) :
+    (u.preimage (t.orderEmbOfFin h) (t.orderEmbOfFin h).injective.injOn).map
+      (t.orderEmbOfFin h).toEmbedding = u := by
+  classical
+  rw [map_eq_image, RelEmbedding.coe_toEmbedding, image_preimage, filter_true_of_mem]
+  intro x hx
+  simpa [range_orderEmbOfFin] using hu hx
+
+/-- The image under the increasing enumeration of `t` of the complement of `c` is `t` minus the
+image of `c`. -/
+theorem map_compl_orderEmbOfFin {α : Type*} [LinearOrder α] {t : Finset α} {m : ℕ} (h : #t = m)
+    (c : Finset (Fin m)) :
+    cᶜ.map (t.orderEmbOfFin h).toEmbedding = t \ c.map (t.orderEmbOfFin h).toEmbedding := by
+  rw [compl_eq_univ_sdiff, map_sdiff, map_orderEmbOfFin_univ]
 
 end Finset
 
