@@ -323,12 +323,11 @@ end
       uses to it, specialized where it is more general. If it is the
       library's own, not a copy, and says the same or less, keep the
       copy, move that declaration's uses to it, specialized where needed,
-      and delete that declaration. Of two copies that say the same, keep
-      one. Otherwise, where neither implies the other or the library's
-      declaration says more, give the copy the closest free name in the
-      same namespace, such as
-      Tau Ceti's name with a suffix, rename its uses in the copy to
-      match, and give each such name with Tau Ceti's in the module
+      and delete that declaration. Of two copies, where one says the same
+      as the other or more, keep it and move the other's uses to it,
+      specialized where needed. Otherwise give the copy the closest free
+      name in the same namespace, such as Tau Ceti's name with a suffix,
+      rename its uses in the copy to match, and give each such name with Tau Ceti's in the module
       docstring. The script cannot match a renamed copy to its original,
       so the next point finds that by its Tau Ceti name.
     - At each move, look up every copied declaration in Tau Ceti's file
