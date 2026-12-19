@@ -85,17 +85,17 @@ theorem mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
     (hanti : Antitone fun t ↦ f (φ t y)) : f y ∈ Icc (f b) (f a) :=
   ⟨le_of_mem_stableSet_of_antitone hy.2 hb hanti, le_of_mem_unstableSet_of_antitone hy.1 ha hanti⟩
 
-/-- **Trajectories between distinct points lie strictly between their values.** For a continuous
-strict Lyapunov function `f` of a flow on a `T₁` space, a point `y` of `W^u(a) ∩ W^s(b)` with
-`a ≠ b` satisfies `f b < f y < f a`. -/
-theorem mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt [T1Space M] (hf : Continuous f)
+/-- **Trajectories between distinct points lie strictly between their values.** For a strict
+Lyapunov function `f` of a flow on a `T₁` space, continuous at `a` and `b`, a point `y` of
+`W^u(a) ∩ W^s(b)` with `a ≠ b` satisfies `f b < f y < f a`. -/
+theorem mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt [T1Space M] (ha : ContinuousAt f a)
+    (hb : ContinuousAt f b)
     (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x) (hab : a ≠ b)
     (hy : y ∈ φ.unstableSet a ∩ φ.stableSet b) : f y ∈ Ioo (f b) (f a) := by
   have hanti := antitone_apply_of_lt hlt
   have hIcc : ∀ s, f (φ s y) ∈ Icc (f b) (f a) := fun s ↦
     mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-      (isInvariant_unstableSet_inter_stableSet φ a b s hy) hf.continuousAt hf.continuousAt
-      (hanti _)
+      (isInvariant_unstableSet_inter_stableSet φ a b s hy) ha hb (hanti _)
   -- If `f` does not drop between `φ s y` and `φ 1 (φ s y)`, then `φ s y` is fixed by `φ 1`, so
   -- the orbit of `y` is periodic, and `y` is both `a` and `b`.
   have hper : ∀ s, f (φ 1 (φ s y)) ≠ f (φ s y) := fun s hs ↦ by
@@ -192,7 +192,8 @@ theorem strictAnti_apply_of_chain [T1Space M] (hf : Continuous f)
     (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) :
     StrictAnti fun j ↦ f (x j) :=
   Fin.strictAnti_iff_succ_lt.2 fun j ↦
-    have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf hlt (hxne j) (hz j)
+    have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf.continuousAt hf.continuousAt
+      hlt (hxne j) (hz j)
     h.1.trans h.2
 
 /-- **Prolonging a broken trajectory by one trajectory.** A chain `x` joined by trajectories
@@ -252,7 +253,8 @@ theorem value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Con
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (i : ι) : f (w i) ∈ Ioo (f r) (f p) := by
   obtain ⟨k, x, z, rfl, rfl, -, hxne, hz, hrec⟩ := hw
   obtain ⟨-, j, t, ht⟩ := hrec i
-  have hj := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf hlt (hxne j)
+  have hj := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf.continuousAt hf.continuousAt hlt
+    (hxne j)
     (ht ▸ isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j))
   have hanti := antitone_apply_of_chain hf (antitone_apply_of_lt hlt) hz
   exact ⟨(hanti (Fin.le_last _)).trans_lt hj.1, hj.2.trans_le (hanti (Fin.zero_le _))⟩
