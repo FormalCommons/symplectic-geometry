@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexMappingCone
-public import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
+public import TauCeti.Algebra.Homology.TotalComplex.MappingCone
+import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 
 /-!
 # Flag totals of interval diagrams of cochain complexes commute with mapping cones
@@ -31,7 +31,7 @@ The isomorphism is a composite of results proved elsewhere:
   total complex of the flipped flag bicomplex, a bicomplex over `ℤ × ℤ` whose outer index is the
   cochain degree; it needs the values strictly supported in degrees `≤ N`, which holds for the
   mapping cones because it holds for the values of `A` and `B`
-  (`CochainComplex.isStrictlyLE_mappingCone`);
+  (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`);
 * the flipped flag bicomplex of the pointwise mapping cones is the mapping cone, in the outer
   index, of the map of flipped flag bicomplexes
   (`TauCeti.IntervalDiagram.flagFlipBicomplexMappingConeIso`), from
@@ -145,13 +145,6 @@ lemma flagFlipBicomplexMappingConeIso_hom_naturality
 
 end Bicomplex
 
-/-- The values of the interval diagram of pointwise mapping cones of `φ` are strictly supported
-in degrees `≤ N` when those of `A` and `B` are. -/
-instance isStrictlyLE_mappingConeFunctor_obj (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N]
-    [∀ I, (B.obj I).IsStrictlyLE N] (I : (NonemptyInterval S)ᵒᵖ) :
-    ((NatTrans.mappingConeFunctor φ).obj I).IsStrictlyLE N :=
-  isStrictlyLE_mappingCone (φ.app I) N N N
-
 /-- For finite `S`, the mapping cone of the map of flipped flag bicomplexes induced by `φ` has a
 total complex, since it is isomorphic to the flipped flag bicomplex of the pointwise mapping
 cones (`flagFlipBicomplexMappingConeIso`). -/
@@ -182,8 +175,7 @@ def extendTotalMappingConeIso :
     HomologicalComplex₂.total.mapIso (flagFlipBicomplexMappingConeIso φ) (up ℤ) ≪≫
     (HomologicalComplex₂.totalMappingConeIso ((flagFlipBicomplexFunctor S C).map φ)).symm ≪≫
     mappingCone.mapIso (flagFlipBicomplexTotalIso A N).symm (flagFlipBicomplexTotalIso B N).symm
-      (by rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, Category.assoc,
-        flagFlipBicomplexTotalIso_hom_naturality, Iso.inv_hom_id_assoc])
+      (by rw [Iso.symm_hom, Iso.symm_hom, flagFlipBicomplexTotalIso_inv_naturality])
 
 /-- `extendTotalMappingConeIso` as the composite of its four steps. -/
 lemma extendTotalMappingConeIso_hom :
@@ -192,8 +184,7 @@ lemma extendTotalMappingConeIso_hom :
         HomologicalComplex₂.total.map (flagFlipBicomplexMappingConeIso φ).hom (up ℤ) ≫
         (HomologicalComplex₂.totalMappingConeIso ((flagFlipBicomplexFunctor S C).map φ)).inv ≫
         mappingCone.map _ _ (flagFlipBicomplexTotalIso A N).inv (flagFlipBicomplexTotalIso B N).inv
-          (by rw [Iso.comp_inv_eq, Category.assoc, flagFlipBicomplexTotalIso_hom_naturality,
-            Iso.inv_hom_id_assoc]) :=
+          (flagFlipBicomplexTotalIso_inv_naturality φ N) :=
   (rfl)
 
 /-- **Compatibility of `extendTotalMappingConeIso` with `mappingCone.inr`.** The extended map of
@@ -250,11 +241,7 @@ lemma extendTotalMappingConeIso_hom_naturality {A' B' : IntervalDiagram S (Cocha
   simp only [Category.assoc]
   rw [← mappingCone.map_comp]
   congr 3
-  congr 1
-  · rw [Iso.comp_inv_eq, Category.assoc, flagFlipBicomplexTotalIso_hom_naturality,
-      Iso.inv_hom_id_assoc]
-  · rw [Iso.comp_inv_eq, Category.assoc, flagFlipBicomplexTotalIso_hom_naturality,
-      Iso.inv_hom_id_assoc]
+  congr 1 <;> exact flagFlipBicomplexTotalIso_inv_naturality _ N
 
 end Total
 

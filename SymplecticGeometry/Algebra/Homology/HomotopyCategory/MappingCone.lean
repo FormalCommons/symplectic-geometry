@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
@@ -53,6 +54,10 @@ commutative squares of natural transformations:
   the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
   by `mappingCone.map`. Tau Ceti builds its special case `α = 𝟙` by hand, as a local definition in
   the proof of `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
+
+Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
+(`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
+`CochainComplex.isStrictlyLE_mappingCone`.
 -/
 
 public section
@@ -235,6 +240,13 @@ lemma mappingConeFunctorMap_app (X : D) :
       mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
         (by simpa using congr_app comm X) :=
   (rfl)
+
+/-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
+when those of `F` and `G` are. -/
+instance isStrictlyLE_mappingConeFunctor_obj (N : ℤ) [∀ X, (F.obj X).IsStrictlyLE N]
+    [∀ X, (G.obj X).IsStrictlyLE N] (X : D) :
+    ((mappingConeFunctor τ).obj X).IsStrictlyLE N :=
+  isStrictlyLE_mappingCone (τ.app X) N N N
 
 end CategoryTheory.NatTrans
 
