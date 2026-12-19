@@ -641,7 +641,7 @@ which the sheaf is isomorphic to the restriction of the constant sheaf `k`. The 
 `U` the source of a chart `e`. On `U` the sheaf is the pushforward from `U ∩ M°` of the orientation
 sheaf of `U ∩ M°`, which `e` embeds openly in `E`, so that this sheaf is constant; the pushforward
 of a constant sheaf from `U ∩ M°` is constant on `U`, since in the chart every point of `U` has
-arbitrarily small neighbourhoods whose interior points form a connected set.
+arbitrarily small neighbourhoods whose interior points form a preconnected set.
 
 Since `f ≠ 0`, the space `E` is not zero, so no case of dimension zero arises. -/
 theorem orientationSheaf_isLocallyConstant (hf : f ≠ 0) :
