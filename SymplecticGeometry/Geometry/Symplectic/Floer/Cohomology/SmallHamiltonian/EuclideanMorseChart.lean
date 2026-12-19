@@ -67,7 +67,7 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
 /-- **A compatible almost complex structure and a Morse function with Euclidean Morse charts.**
-Let `σ` be a symplectic form on a compact Hausdorff manifold `M` without boundary, modelled on a
+Let `σ` be a symplectic form on a compact Hausdorff boundaryless manifold `M` whose model is a
 finite-dimensional real normed space `E`. Then there are a smooth almost complex structure `J`
 compatible with `σ` and a Morse function `H₀` on `M` such that, for the metric
 `g_J(u, v) = σ(u, J v)` of the pair (installed as
