@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Category
 public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
+public import TauCeti.Order.Interval.Set.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
@@ -22,9 +23,9 @@ come from the faces of `σ` omitting an interior vertex.
 
 ## Main definitions
 
-* `Fin.backOrderEmb n k`, `Fin.omitOrderEmb n k`: the order embeddings onto `[k … n]` and
-  onto `[0 … k̂ … n]`; together with Mathlib's `Fin.castLEOrderEmb` (onto `[0 … k]`) these
-  give the faces of a simplex that the product and face maps use.
+* `Fin.omitOrderEmb n k`: the order embedding onto `[0 … k̂ … n]`; together with Mathlib's
+  `Fin.castLEOrderEmb` (onto `[0 … k]`) and Tau Ceti's `Fin.intervalOrderEmb` (onto `[k … n]`)
+  it gives the faces of a simplex that the product and face maps use.
 * `Generators Z`: a type `P z` of generators over each vertex `z`, with a grading `gr` and an
   action `a`.
 * `Triple P`: a simplex `σ` with generators `p` over its first and `q` over its last vertex,
@@ -60,58 +61,48 @@ namespace Fin
 
 /-! ### The faces of a simplex used by flow modules -/
 
-/-- The order embedding `Fin (n - k + 1) ↪o Fin (n + 1)` onto `{k, …, n}`, `i ↦ k + i`: Mathlib's
-`Fin.natAddOrderEmb k` followed by the identification `Fin (k + (n - k + 1)) ≃ Fin (n + 1)`. -/
-def backOrderEmb (n k : ℕ) (hk : k ≤ n) : Fin (n - k + 1) ↪o Fin (n + 1) :=
-  (Fin.natAddOrderEmb k).trans (Fin.castOrderIso (by omega)).toOrderEmbedding
-
-@[simp]
-lemma val_backOrderEmb (n k : ℕ) (hk : k ≤ n) (i : Fin (n - k + 1)) :
-    (backOrderEmb n k hk i : ℕ) = k + i := by
-  simp [backOrderEmb]
-
 /-- The order embedding `Fin (n - 1 + 1) ↪o Fin (n + 1)` onto `{0, …, n} \ {k}`, for
-`0 < k < n`: Mathlib's `Fin.succAboveOrderEmb k` after the identification
+`k < n`: Mathlib's `Fin.succAboveOrderEmb k` after the identification
 `Fin (n - 1 + 1) ≃ Fin n`. -/
-def omitOrderEmb (n k : ℕ) (h₀ : 0 < k) (h₁ : k < n) : Fin (n - 1 + 1) ↪o Fin (n + 1) :=
+def omitOrderEmb (n k : ℕ) (h : k < n) : Fin (n - 1 + 1) ↪o Fin (n + 1) :=
   (Fin.castOrderIso (by omega)).toOrderEmbedding.trans (Fin.succAboveOrderEmb ⟨k, by omega⟩)
 
-lemma val_omitOrderEmb (n k : ℕ) (h₀ : 0 < k) (h₁ : k < n) (i : Fin (n - 1 + 1)) :
-    (omitOrderEmb n k h₀ h₁ i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
+lemma val_omitOrderEmb (n k : ℕ) (h : k < n) (i : Fin (n - 1 + 1)) :
+    (omitOrderEmb n k h i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
   simp only [omitOrderEmb, RelEmbedding.coe_trans, Function.comp_apply,
     Fin.succAboveOrderEmb_apply, Fin.succAbove, Fin.lt_def]
   split_ifs <;> simp_all
 
-lemma val_omitOrderEmb_of_lt {n k : ℕ} (h₀ : 0 < k) (h₁ : k < n) {i : Fin (n - 1 + 1)}
-    (hi : (i : ℕ) < k) : (omitOrderEmb n k h₀ h₁ i : ℕ) = i := by simp [val_omitOrderEmb, hi]
+lemma val_omitOrderEmb_of_lt {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
+    (hi : (i : ℕ) < k) : (omitOrderEmb n k h i : ℕ) = i := by simp [val_omitOrderEmb, hi]
 
-lemma val_omitOrderEmb_of_le {n k : ℕ} (h₀ : 0 < k) (h₁ : k < n) {i : Fin (n - 1 + 1)}
-    (hi : k ≤ (i : ℕ)) : (omitOrderEmb n k h₀ h₁ i : ℕ) = i + 1 := by
+lemma val_omitOrderEmb_of_le {n k : ℕ} (h : k < n) {i : Fin (n - 1 + 1)}
+    (hi : k ≤ (i : ℕ)) : (omitOrderEmb n k h i : ℕ) = i + 1 := by
   simp [val_omitOrderEmb, Nat.not_lt.2 hi]
 
 /-- The back part of the front part `[0 … k]` is the front part of the back part `[l … n]`:
 both are `[l … k]`. -/
-lemma backOrderEmb_trans_castLEOrderEmb {n k l : ℕ} (hlk : l ≤ k) (hkn : k ≤ n) :
-    (backOrderEmb k l hlk).trans (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
+lemma intervalOrderEmb_trans_castLEOrderEmb {n k l : ℕ} (hlk : l ≤ k) (hkn : k ≤ n) :
+    (intervalOrderEmb (m := k + 1) (d := k - l) l (by omega)).trans
+        (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
       (Fin.castLEOrderEmb (by omega : k - l + 1 ≤ n - l + 1)).trans
-        (backOrderEmb n l (hlk.trans hkn)) := by
+        (intervalOrderEmb (m := n + 1) (d := n - l) l (by omega)) := by
   ext i; simp
 
-/-- The simplicial identity for the faces omitting two interior vertices `j < k`. -/
-lemma omitOrderEmb_trans_omitOrderEmb {n j k : ℕ} (hj : 0 < j) (hjk : j < k) (hk : k < n) :
-    (omitOrderEmb (n - 1) j hj (by omega)).trans (omitOrderEmb n k (by omega) hk) =
-      (omitOrderEmb (n - 1) (k - 1) (by omega) (by omega)).trans
-        (omitOrderEmb n j hj (by omega)) := by
+/-- The simplicial identity for the faces omitting two vertices `j < k` of `[0 … n - 1]`. -/
+lemma omitOrderEmb_trans_omitOrderEmb {n j k : ℕ} (hjk : j < k) (hk : k < n) :
+    (omitOrderEmb (n - 1) j (by omega)).trans (omitOrderEmb n k hk) =
+      (omitOrderEmb (n - 1) (k - 1) (by omega)).trans (omitOrderEmb n j (by omega)) := by
   ext i
   simp only [RelEmbedding.coe_trans, Function.comp_apply, val_omitOrderEmb]
   split_ifs <;> omega
 
-/-- Omitting an interior vertex `j` of the front part `[0 … k]` is restricting the face omitting
+/-- Omitting a vertex `j < k` of the front part `[0 … k]` is restricting the face omitting
 `j` to its front part. -/
-lemma omitOrderEmb_trans_castLEOrderEmb {n j k : ℕ} (hj : 0 < j) (hjk : j < k) (hk : k ≤ n) :
-    (omitOrderEmb k j hj hjk).trans (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
+lemma omitOrderEmb_trans_castLEOrderEmb {n j k : ℕ} (hjk : j < k) (hk : k ≤ n) :
+    (omitOrderEmb k j hjk).trans (Fin.castLEOrderEmb (by omega : k + 1 ≤ n + 1)) =
       (Fin.castLEOrderEmb (by omega : k - 1 + 1 ≤ n - 1 + 1)).trans
-        (omitOrderEmb n j hj (by omega)) := by
+        (omitOrderEmb n j (by omega)) := by
   ext i; simp [val_omitOrderEmb]
 
 end Fin
@@ -264,13 +255,14 @@ lemma gr_q_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1)
 `(σ|[k … n], q, r)` for a generator `q` over `σ(k)`. -/
 @[expose] def prodRight (t : Triple P) (k : ℕ) (hk : k ≤ t.n)
     (q : P.P (vertex t.σ ⟨k, by omega⟩)) (hr : k = t.n → P.a q < P.a t.q) : Triple P :=
-  t.restrict (Fin.backOrderEmb t.n k hk) (by ext; simp) (by ext; simp; omega) q t.q
+  t.restrict (Fin.intervalOrderEmb (m := t.n + 1) (d := t.n - k) k (by omega)) (by ext; simp)
+    (by ext; simp; omega) q t.q
     (fun h ↦ hr (by omega))
 
 /-- The source of the face map of `t` at the interior vertex `k`: the triple
 `(σ|[0 … k̂ … n], p, q)`. -/
 @[expose] def face (t : Triple P) (k : ℕ) (h₀ : 0 < k) (h₁ : k < t.n) : Triple P :=
-  t.restrict (Fin.omitOrderEmb t.n k h₀ h₁) (by ext; simp [Fin.val_omitOrderEmb, h₀])
+  t.restrict (Fin.omitOrderEmb t.n k h₁) (by ext; simp [Fin.val_omitOrderEmb, h₀])
     (by ext; simp only [Fin.val_omitOrderEmb, Fin.val_last]; split_ifs <;> omega) t.p t.q
     (fun h ↦ absurd h (by omega))
 
@@ -290,11 +282,12 @@ lemma σ_prodLeft (t : Triple P) (k hk q hl) :
 
 @[simp]
 lemma σ_prodRight (t : Triple P) (k hk q hr) :
-    (t.prodRight k hk q hr).σ = SemiSSet.face t.σ (Fin.backOrderEmb t.n k hk) := (rfl)
+    (t.prodRight k hk q hr).σ =
+      SemiSSet.face t.σ (Fin.intervalOrderEmb (m := t.n + 1) (d := t.n - k) k (by omega)) := (rfl)
 
 @[simp]
 lemma σ_face (t : Triple P) (k h₀ h₁) :
-    (t.face k h₀ h₁).σ = SemiSSet.face t.σ (Fin.omitOrderEmb t.n k h₀ h₁) := (rfl)
+    (t.face k h₀ h₁).σ = SemiSSet.face t.σ (Fin.omitOrderEmb t.n k h₁) := (rfl)
 
 lemma p_prodLeft_heq (t : Triple P) (k hk q hl) : (t.prodLeft k hk q hl).p ≍ t.p :=
   p_restrict_heq _ _ _ _ _ _ _
@@ -421,6 +414,16 @@ lemma a_p_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
 lemma a_q_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
     P.a (t.map f).q = P.a (z := f.app _ (vertex t.σ (Fin.last t.n))) t.q :=
   Generators.a_cast (map_vertex f t.σ (Fin.last t.n)) t.q
+
+@[simp]
+lemma gr_p_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.gr (t.map f).p = P.gr (z := f.app _ (vertex t.σ 0)) t.p :=
+  Generators.gr_cast (map_vertex f t.σ 0) t.p
+
+@[simp]
+lemma gr_q_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    P.gr (t.map f).q = P.gr (z := f.app _ (vertex t.σ (Fin.last t.n))) t.q :=
+  Generators.gr_cast (map_vertex f t.σ (Fin.last t.n)) t.q
 
 lemma map_prodLeft {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (k hk q hl) :
     (t.prodLeft k hk q hl).map f =
