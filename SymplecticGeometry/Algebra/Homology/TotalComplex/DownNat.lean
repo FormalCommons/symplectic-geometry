@@ -75,6 +75,26 @@ variable (hK : ∀ i, i ≠ i₀ → IsZero (K.X i))
 
 include hK
 
+/-- The horizontal part of the total differential on the column `i₀` lands in a zero column. -/
+private lemma d₁_eq_zero_of_isZero (j n : ℕ) : K.d₁ (down ℕ) i₀ j n = 0 := by
+  by_cases h : (down ℕ).Rel i₀ ((down ℕ).next i₀)
+  · rw [d₁_eq' _ _ h]
+    rw [down_Rel] at h
+    simp [((HomologicalComplex.eval C _ j).map_isZero
+      (hK ((down ℕ).next i₀) (by omega))).eq_of_tgt ((K.d i₀ _).f j) 0]
+  · exact d₁_eq_zero _ _ _ _ _ h
+
+/-- A cycle of the column `i₀` in degree `j`, followed by the inclusion of the term `(i₀, j)`, is a
+cycle of the total complex in degree `i₀ + j`. -/
+@[reassoc (attr := simp)]
+lemma iCycles_ιTotal_d (j n m : ℕ) (h : i₀ + j = n) [(K.X i₀).HasHomology j] :
+    (K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j n h ≫ (K.total (down ℕ)).d n m = 0 := by
+  rw [total_d, Preadditive.comp_add, ι_D₁, ι_D₂, K.d₁_eq_zero_of_isZero i₀ hK, zero_add]
+  by_cases hj : (down ℕ).Rel j ((down ℕ).next j)
+  · rw [d₂_eq' _ _ _ hj]
+    simp
+  · rw [d₂_eq_zero _ _ _ _ _ hj, comp_zero]
+
 /-- The inclusion of the term `(i₀, j)` is an isomorphism onto the term of degree `i₀ + j` of the
 total complex. -/
 private noncomputable def xIso (j n : ℕ) (h : i₀ + j = n) :
@@ -98,13 +118,7 @@ private noncomputable def totalRestrictionToX :
   comm' := by
     rintro _ j rfl
     -- The horizontal part of the total differential on the column `i₀` lands in a zero column.
-    have hd₁ : K.d₁ (down ℕ) i₀ (j + 1) (j + i₀) = 0 := by
-      by_cases h : (down ℕ).Rel i₀ ((down ℕ).next i₀)
-      · rw [d₁_eq' _ _ h]
-        rw [down_Rel] at h
-        simp [((HomologicalComplex.eval C _ (j + 1)).map_isZero
-          (hK ((down ℕ).next i₀) (by omega))).eq_of_tgt ((K.d i₀ _).f (j + 1)) 0]
-      · exact d₁_eq_zero _ _ _ _ _ h
+    have hd₁ := K.d₁_eq_zero_of_isZero i₀ hK (j + 1) (j + i₀)
     have hD : (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) =
         (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).inv ≫
           ((-1 : ℤˣ) ^ i₀ • (K.X i₀).d (j + 1) j) ≫
@@ -187,22 +201,6 @@ lemma extendXIso_inv_extendIsoTotalOfIsZero_hom_f (j n : ℕ) (h : i₀ + j = n)
 
 variable [CategoryWithHomology C]
 
-/-- A cycle of the column `i₀` in degree `j`, followed by the inclusion of the term `(i₀, j)`, is a
-cycle of the total complex in degree `i₀ + j`. -/
-@[reassoc (attr := simp)]
-lemma iCycles_ιTotal_d (j n : ℕ) :
-    (K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl ≫ (K.total (down ℕ)).d (i₀ + j) n =
-      0 := by
-  have h : K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl = ((-1 : ℤˣ) ^ (i₀ * j)) •
-      (((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [add_comm])).inv ≫
-        (K.extendIsoTotalOfIsZero i₀ hK).hom.f (i₀ + j)) := by
-    rw [extendXIso_inv_extendIsoTotalOfIsZero_hom_f, smul_smul, ← mul_pow, Int.units_mul_self,
-      one_pow, one_smul]
-  rw [h, Units.smul_def, Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc,
-    ← HomologicalComplex.extendCyclesIso_inv_iCycles_assoc]
-  simp
-
-
 /-- The homology of the column `i₀` in degree `j` is the homology in degree `i₀ + j` of the total
 complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish: Mathlib's
 `HomologicalComplex.extendHomologyIso` followed by the map that `extendIsoTotalOfIsZero` induces in
@@ -221,12 +219,12 @@ lemma homologyIsoTotalOfIsZero_hom (j : ℕ) :
 /-- The isomorphism `homologyIsoTotalOfIsZero` sends the class of a cycle of the column `i₀` in
 degree `j` to `(-1) ^ (i₀ * j)` times the class of its image under the inclusion of the term
 `(i₀, j)` into the total complex. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyπ_homologyIsoTotalOfIsZero_hom (j : ℕ) :
     (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfIsZero i₀ hK j).hom =
       ((-1 : ℤˣ) ^ (i₀ * j)) • ((K.total (down ℕ)).liftCycles
         ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl) _ rfl
-        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ hK]) ≫
+        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ hK j _ _ rfl]) ≫
           (K.total (down ℕ)).homologyπ (i₀ + j)) := by
   rw [homologyIsoTotalOfIsZero_hom, HomologicalComplex.homologyπ_extendHomologyIso_inv_assoc,
     HomologicalComplex.homologyπ_naturality, ← Category.assoc, Units.smul_def,
