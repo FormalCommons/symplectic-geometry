@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Sort
 import TauCeti.Data.Finset.Sort
+import SymplecticGeometry.Data.Finset.Card
 
 /-!
 # Increasing enumerations of images and of sets with an element removed
@@ -44,8 +45,8 @@ theorem orderEmbOfFin_map_of_strictMonoOn {α β : Type*} [LinearOrder α] [Line
 /-- Removing the `i`-th smallest element of a finite set of `m + 1` elements of a linear order
 leaves `m` elements. -/
 theorem card_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
-    (h : #s = m + 1) (i : Fin (m + 1)) : #(s.erase (s.orderEmbOfFin h i)) = m := by
-  rw [card_erase_of_mem (orderEmbOfFin_mem ..), h, Nat.add_sub_cancel]
+    (h : #s = m + 1) (i : Fin (m + 1)) : #(s.erase (s.orderEmbOfFin h i)) = m :=
+  card_erase_of_mem_of_card_eq_add_one (orderEmbOfFin_mem ..) h
 
 /-- Removing the `i`-th smallest element of a finite set of a linear order: the `l`-th smallest
 element of what remains is the `i.succAbove l`-th smallest element of the set. This is Tau Ceti's
