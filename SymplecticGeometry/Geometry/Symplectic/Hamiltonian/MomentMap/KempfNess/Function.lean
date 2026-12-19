@@ -859,7 +859,7 @@ theorem bijective_zeroLevelOrbit_polystableOrbit [FiniteDimensional ℝ E']
     rw [MulActionHom.orbitRelQuotientMap_mk, MulActionHom.orbitRelQuotientMap_mk] at hzz'
     have hz : (z : M) ∈ MulAction.orbit Gc (z' : M) := by
       obtain ⟨g, hgz⟩ :=
-        MulAction.mem_orbit_iff.1 (MulAction.orbitRel_apply.1 (Quotient.exact hzz'))
+        TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hzz'.symm
       exact ⟨g, congrArg Subtype.val hgz⟩
     obtain ⟨u, hu⟩ := exists_smul_eq_of_moment_eq_zero h hμ hg (MulAction.mem_orbit_self _) hz
       (hzero.1 z'.property) (hzero.1 z.property)
@@ -869,8 +869,8 @@ theorem bijective_zeroLevelOrbit_polystableOrbit [FiniteDimensional ℝ E']
     obtain ⟨g, hg0⟩ := isPolystable_iff_exists_smul.1 (mem_polystableLocus.1 z.property)
     refine ⟨⟦⟨g • (z : M), hzero.2 hg0⟩⟧, ?_⟩
     rw [MulActionHom.orbitRelQuotientMap_mk]
-    exact Quotient.sound (MulAction.orbitRel_apply.2
-      ⟨g, Subtype.ext (by rw [SetLike.val_smul, coe_zeroLevelToPolystable_apply])⟩)
+    exact (TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.2
+      ⟨g, Subtype.ext (by rw [SetLike.val_smul, coe_zeroLevelToPolystable_apply])⟩).symm
 
 end Polystable
 
