@@ -41,8 +41,9 @@ space is `zeroSectionCompl`, not the complement of a set), so this map is define
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (local homology and the restriction of a class to a point).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local homology and the
+  restriction of a class to a point).
 -/
 
 public section

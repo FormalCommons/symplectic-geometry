@@ -26,8 +26,8 @@ pairs, and where isomorphisms of pairs of the form `(X, A)` send points.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002), §2.1 (homotopies of maps
-  of pairs).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1 (homotopies of maps of pairs).
 -/
 
 public section

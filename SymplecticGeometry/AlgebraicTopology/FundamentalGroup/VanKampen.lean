@@ -44,8 +44,8 @@ of `TauCeti.isPushout_fundamentalGroup_union` has the leg opposite an isomorphis
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Cambridge University Press, 2002, Theorem 1.20.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 1.20.
 -/
 
 public section
