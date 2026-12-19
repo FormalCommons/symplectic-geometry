@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
+import SymplecticGeometry.Dynamics.Flow.Tube
 
 /-!
 # The time maps of the negative gradient flow in a chart at a critical point
@@ -85,12 +86,8 @@ theorem _root_.Flow.eventually_comp_comp_symm_mem_range_and_eq_zero (φ : Flow �
     exact ⟨q y, hy', q.left_inv hy⟩
   -- Between times `0` and `t`, the orbits of the points near `c` stay in `S`.
   have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ uIcc 0 t, φ u (q.symm z) ∈ S :=
-    isCompact_uIcc.eventually_forall_of_forall_eventually fun u _ ↦ by
-      have : ContinuousAt (fun p : E × ℝ ↦ φ p.2 (q.symm p.1)) (0, u) :=
-        φ.cont'.continuousAt.comp (f := fun p : E × ℝ ↦ (p.2, q.symm p.1))
-          (continuousAt_snd.prodMk
-            (hqs.comp (f := fun p : E × ℝ ↦ p.1) (x := ((0 : E), u)) continuousAt_fst))
-      exact this.eventually_mem (by simpa [hcs, hφc] using hS)
+    hqs.eventually <| φ.eventually_forall_apply_mem_of_isCompact isCompact_uIcc fun u _ ↦ by
+      rwa [hcs, hφc]
   have hφt : ContinuousAt (φ t ∘ q.symm) 0 :=
     (φ.continuous continuous_const continuous_id).continuousAt.comp hqs
   have hsrc : ∀ᶠ z in 𝓝 (0 : E), φ t (q.symm z) ∈ q.source :=
