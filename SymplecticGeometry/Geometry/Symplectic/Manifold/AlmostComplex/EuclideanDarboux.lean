@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import Mathlib.Data.Finset.Pairwise
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
@@ -103,16 +104,13 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
     Metric.nhds_basis_closedBall.mem_iff.1
       ((ψ x).open_target.mem_nhds (h0ψ x ▸ (ψ x).map_source (hxψ x)))
   choose r hr0 hrt using hr
-  -- The neighbourhoods stay pairwise disjoint when indexed by the subtype `S`.
-  have hUd' : ((Finset.univ : Finset S) : Set S).PairwiseDisjoint fun x ↦ U x :=
-    fun a _ b _ hab ↦ hUd a.property b.property (Subtype.coe_injective.ne hab)
   obtain ⟨J₁, hJ₁⟩ := hσ.isNondegenerate.exists_compatible
   obtain ⟨J, hJ, hJK, -⟩ := PartialDiffeomorph.exists_compatible_eq_pushforwardAt hJ₁
     Finset.univ (fun x ↦ (ψ x).symm) (fun x ↦ (J₀ x).constSmooth)
     (W := fun x ↦ (ψ x).target) (K := fun x ↦ Metric.closedBall 0 (r x))
     (fun x _ ↦ (ψ x).open_target) (fun x _ ↦ by simp)
     (by
-      refine hUd'.mono fun x ↦ image_subset_iff.2 fun p hp ↦ ?_
+      refine (Set.PairwiseDisjoint.attach hUd).mono fun x ↦ image_subset_iff.2 fun p hp ↦ ?_
       exact ((hψs x).le ((ψ x).map_target hp)).2)
     (fun x _ ↦ form₀ x)
     (fun x _ p _ ↦ by
