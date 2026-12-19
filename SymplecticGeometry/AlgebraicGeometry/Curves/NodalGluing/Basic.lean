@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Perfect
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.Topology.Perfect
 
 /-!
 # Special points of a marked nodal curve
@@ -24,7 +25,7 @@ that are not flag points are dense when the components have no isolated points
 
 public section
 
-open Set Topology
+open Set
 
 namespace TauCeti.NodalGluing
 
@@ -35,11 +36,6 @@ points, the points of the normalization that are not flag points are dense. -/
 theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
     [∀ i, T1Space (X i)] [∀ i, PerfectSpace (X i)] [Finite Flag] (d : FlagPairData ι Flag X) :
     Dense (flagPointSet d)ᶜ := by
-  have : ∀ x : Σ i, X i, (𝓝[≠] x).NeBot := by
-    rintro ⟨i, y⟩
-    refine ((PerfectSpace.not_isolated (X := X i) y).map (Sigma.mk i)).mono ?_
-    rw [IsEmbedding.sigmaMk.isInducing.map_nhdsWithin_eq]
-    exact nhdsWithin_mono _ (by simp)
   simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite (flagPointSet_finite d)
 
 namespace Marking
