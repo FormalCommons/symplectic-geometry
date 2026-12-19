@@ -41,6 +41,11 @@ library, `TopCat.KPresheaf.intervalDiagramMappingCone`, of the resulting map of 
   relative to the absolute partial complexes is the inclusion `intervalDiagramMappingConeInr` of
   the target diagram into the cone diagram.
 
+The instances `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` and
+`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` bound the
+cochain degrees of the values of the partial virtual diagram and of the boundary diagram by
+`d + m_B`, where `m_B = dim E_B`, so that their flag totals can be formed at `d + m_B`.
+
 The components of the isomorphism are identities, since the values of the two diagrams agree by
 definition and their arrows are the maps of mapping cones `CochainComplex.mappingCone.map` of the
 same squares on every compact set.
@@ -65,17 +70,34 @@ open CategoryTheory
 
 universe u
 
-namespace TauCeti.ImplicitAtlasWithBoundary
-
-open ImplicitAtlas ImplicitAtlas.Core
-
 variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+  {X : Type u} [TopologicalSpace X]
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (k : Type u) [CommRing k]
+  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ) (B : Finset A)
+
+/-- The partial virtual complexes of `B` in virtual dimension `d` are concentrated in the cochain
+degrees `≤ d + m_B`, as complexes of invariant chains. -/
+instance isStrictlyLE_partialVirtualDiagram_obj_obj
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
+    (((𝒜.partialVirtualDiagram k hΓ d B).obj x).obj K).IsStrictlyLE
+      (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) := by
+  rw [partialVirtualDiagram_obj, partialVirtualComplex, Functor.comp_obj]
+  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
+
+end TauCeti.ImplicitAtlas.Core
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
 
 /-! ### The interval diagram of the boundary partial complexes -/
@@ -106,6 +128,15 @@ theorem boundaryPartialComplexDiagram_obj (x : (NonemptyInterval (Set.Iic B))ᵒ
     (𝒜.boundaryPartialComplexDiagram k hΓ B).obj x =
       𝒜.boundaryPartialComplex k x.unop.fst.val x.unop.snd.property :=
   (rfl)
+
+/-- The boundary partial complexes of `B` are concentrated in the cochain degrees `≤ d + m_B`,
+as complexes of invariant chains. -/
+instance isStrictlyLE_boundaryPartialComplexDiagram_obj_obj
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
+    (((𝒜.boundaryPartialComplexDiagram k hΓ B).obj x).obj K).IsStrictlyLE
+      (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) := by
+  rw [boundaryPartialComplexDiagram_obj, boundaryPartialComplex_def, Functor.comp_obj]
+  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
 
 /-- The arrows of the interval diagram of boundary partial complexes are the weighted interval
 arrows `boundaryPartialComplexArrow`. -/
