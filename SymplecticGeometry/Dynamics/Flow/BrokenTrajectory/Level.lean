@@ -97,10 +97,6 @@ variable (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictA
   (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
 include hf hstrict hz
 
-omit [T2Space M] in
-private theorem antitone_chain : Antitone fun j ↦ f (x j) :=
-  antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
-
 include hxne
 
 /-- The orbit of `z j` lies strictly between the levels of `x (j + 1)` and `x j`. -/
@@ -114,7 +110,7 @@ omit hxne [T2Space M] in
 step. -/
 private theorem apply_notMem_Ioo (l : Fin (k + 1)) (j : Fin k) :
     f (x l) ∉ Ioo (f (x j.succ)) (f (x j.castSucc)) := fun ⟨h₁, h₂⟩ ↦ by
-  have hanti := antitone_chain hf hstrict hz
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
   rcases le_or_gt l j.castSucc with h | h
   · exact (hanti h).not_gt h₂
   · exact (hanti (Fin.castSucc_lt_iff_succ_le.1 h)).not_gt h₁
@@ -122,7 +118,7 @@ private theorem apply_notMem_Ioo (l : Fin (k + 1)) (j : Fin k) :
 /-- The level of a point of a broken trajectory lies between the levels of its ends. -/
 private theorem apply_mem_Icc_of_onChain {m : M} (hm : OnChain φ x z m) :
     f m ∈ Icc (f (x (Fin.last k))) (f (x 0)) := by
-  have hanti := antitone_chain hf hstrict hz
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
   rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
   · exact ⟨hanti (Fin.le_last l), hanti (Fin.zero_le l)⟩
   · have h := apply_flow_mem_Ioo hf hstrict hxne hz j t
@@ -140,7 +136,9 @@ private theorem eq_of_onChain {m m' : M} (hm : OnChain φ x z m) (hm' : OnChain 
       (apply_notMem_Ioo hf hstrict hz l j')
   · exact absurd (h ▸ apply_flow_mem_Ioo hf hstrict hxne hz j t)
       (apply_notMem_Ioo hf hstrict hz l' j)
-  · obtain rfl : j = j' := (antitone_chain hf hstrict hz).eq_of_mem_Ioo_of_mem_Icc_fin
+  · obtain rfl : j = j' :=
+      Antitone.eq_of_mem_Ioo_of_mem_Icc_fin
+      (antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz)
       (apply_flow_mem_Ioo hf hstrict hxne hz j t)
       (h ▸ Ioo_subset_Icc_self (apply_flow_mem_Ioo hf hstrict hxne hz j' t'))
     rw [(strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j)
@@ -181,7 +179,7 @@ private theorem onChain_apply_flow (hf : Continuous f)
     (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i)
     (hw' : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z' j) = w i) (j : Fin k) (t : ℝ) :
     OnChain φ x' z' (φ t (z j)) := by
-  have hanti := antitone_chain hf hstrict hz
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
   have h0 := apply_flow_mem_Ioo hf hstrict hxne hz j 0
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range (h0.1.trans h0.2)
     fun b hb ↦ hdense ⟨hxk ▸ (hanti (Fin.le_last _)).trans_lt hb.1,
