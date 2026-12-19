@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Subdivide
 
 /-!
@@ -31,6 +32,14 @@ component of `C` keeps its special points, and the new sphere has the three spec
 `∞` and `1`, so `C.bubbleNode f` is stable exactly when `C` is
 (`SymplecticGeometry.StableCurve.TreeCurve.isStable_bubbleNode_iff`).
 
+Through this isomorphism, the darts crossed between vertices of a subdivided tree
+(`TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_some_some_iff` and its two companions) give the
+branches of `C.bubbleNode f` crossed between its components. So the flag points and the
+projections of the marks onto the old components do not change, except that the new mark `none`
+projects onto them toward the node `f`; onto the new sphere, the marks on the side of
+`C.data.fst f` project to `0`, those on the side of `C.data.snd f` to `∞`, and `none` to `1`.
+In particular the cross ratios of the old marks do not change.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.bubbleNode`: the tree of spheres with a new sphere,
@@ -46,6 +55,24 @@ component of `C` keeps its special points, and the new sphere has the three spec
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_bubbleNode_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleNode`: inserting the new sphere at a
   node keeps stability.
+* `SymplecticGeometry.StableCurve.TreeCurve.crosses_bubbleNodeData_some_some_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crosses_bubbleNodeData_some_none_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crosses_bubbleNodeData_none_some_some_self_true_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crosses_bubbleNodeData_none_some_none_false_iff`: the
+  branches crossed between components.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_bubbleNode_some_some`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_some`: flag points and
+  projections onto the old components.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_fst_none`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_snd_none`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_none_of_ne`: the
+  projections of the new mark onto the old components.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_none`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_true`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_false`:
+  the projections onto the new sphere.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_bubbleNode_trans_some`: inserting the new
+  sphere keeps the cross ratios of the old marks.
 
 ## References
 
@@ -498,6 +525,250 @@ theorem isStable_bubbleNode_iff [Fintype L] : (C.bubbleNode f).IsStable ↔ C.Is
 stable tree of spheres.** -/
 theorem IsStable.bubbleNode [Fintype L] (h : C.IsStable) : (C.bubbleNode f).IsStable :=
   (isStable_bubbleNode_iff C f).2 h
+
+/-! ### Crossings, projections and cross ratios -/
+
+section PointToward
+
+variable {C f}
+
+/-- **Crossings in `C.bubbleNode f`.** A branch of `C.bubbleNode f` is crossed between two
+components exactly when its image under `C.bubbleNodeDartEquiv f` is crossed between them in the
+Serre graph of `C` with the edge of `f` subdivided. -/
+theorem crosses_serreGraph_bubbleNodeData_iff {a b : Option C.V}
+    {x : (serreGraph (C.bubbleNodeData f)).E} :
+    (serreGraph (C.bubbleNodeData f)).Crosses a b x ↔
+      ((serreGraph C.data).subdivide (f, false)).Crosses a b (C.bubbleNodeDartEquiv f x) := by
+  have h := (C.serreGraphBubbleNodeIso f).crosses_equivV_iff (a := a) (b := b) (e := x)
+  rw [serreGraphBubbleNodeIso_equivV, serreGraphBubbleNodeIso_equivE] at h
+  exact h.symm
+
+variable (f) in
+/-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
+has the flag point of `p`. -/
+@[simp]
+theorem flagPoint_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
+    flagPoint (C.bubbleNodeData f) ((C.bubbleNodeDartEquiv f).symm (.inl p)) =
+      C.toOptionSigma (flagPoint C.data p) := by
+  by_cases hp : p = (f, true)
+  · subst hp
+    rw [(Equiv.symm_apply_eq _).2 (bubbleNodeDartEquiv_none_true C f).symm,
+      flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+  · have hgb : ¬(p.1 = f ∧ p.2 = true) := fun h ↦ hp (Prod.ext h.1 h.2)
+    have h : C.bubbleNodeDartEquiv f (some p.1, p.2) = .inl p := by
+      simp only [bubbleNodeDartEquiv, Equiv.coe_fn_mk, hgb, ↓reduceIte]
+      -- `(p.1, p.2) = p` by eta for pairs.
+      rfl
+    rw [(Equiv.symm_apply_eq _).2 h.symm, flagPoint_bubbleNodeData]
+    simp only [bubbleNodeFlagPoint, hgb, ↓reduceIte]
+    -- `(p.1, p.2) = p` by eta for pairs.
+    rfl
+
+variable (f) in
+/-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
+starts on the component `some` of the source of `p`. -/
+@[simp]
+theorem src_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
+    (serreGraph (C.bubbleNodeData f)).src ((C.bubbleNodeDartEquiv f).symm (.inl p)) =
+      some (flagPoint C.data p).1 :=
+  (serreGraph_src _).trans (congrArg Sigma.fst (flagPoint_bubbleNodeDartEquiv_symm_inl f p))
+
+/-- **Crossings between old components.** A branch `p` of `C` is crossed from `u` to `w` exactly
+when the branch of `C.bubbleNode f` that lies on it and starts where it starts is crossed from
+`some u` to `some w`. -/
+theorem crosses_bubbleNodeData_some_some_iff {u w : C.V} {p : (serreGraph C.data).E} :
+    (serreGraph (C.bubbleNodeData f)).Crosses (some u) (some w)
+        ((C.bubbleNodeDartEquiv f).symm (.inl p)) ↔ (serreGraph C.data).Crosses u w p := by
+  rw [crosses_serreGraph_bubbleNodeData_iff, Equiv.apply_symm_apply]
+  exact C.isTree.isAcyclic.crosses_subdivide_some_some_iff _
+
+/-- **Crossings from an old component to the new sphere.** The branch of `C.bubbleNode f` that
+lies on the branch `p` of `C` and starts where `p` starts is crossed from `some u` to the new
+sphere exactly when `p` is crossed from `u` to one of the two components joined by `f`. -/
+theorem crosses_bubbleNodeData_some_none_iff {u : C.V} {p : (serreGraph C.data).E} :
+    (serreGraph (C.bubbleNodeData f)).Crosses (some u) none
+        ((C.bubbleNodeDartEquiv f).symm (.inl p)) ↔
+      (serreGraph C.data).Crosses u (C.data.fst f) p ∨
+        (serreGraph C.data).Crosses u (C.data.snd f) p := by
+  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
+    rw [serreGraph_src, flagPoint_false, fstPoint_def]
+  have ht : (serreGraph C.data).tgt (f, false) = C.data.snd f := by
+    rw [serreGraph_tgt, Bool.not_false, flagPoint_true, sndPoint_def]
+  refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
+  rw [Equiv.apply_symm_apply]
+  exact (C.isTree.isAcyclic.crosses_subdivide_some_none_iff (f, false)).trans (by rw [hs, ht])
+
+/-- **Crossings from the new sphere toward `C.data.fst f`.** The branch `(some f, true)`, from the
+new sphere to `C.data.fst f`, is crossed from the new sphere to `some w` exactly when the branch
+`(f, true)` of `C` is crossed from `C.data.snd f` to `w`. -/
+theorem crosses_bubbleNodeData_none_some_some_self_true_iff {w : C.V} :
+    (serreGraph (C.bubbleNodeData f)).Crosses none (some w) (some f, true) ↔
+      (serreGraph C.data).Crosses (C.data.snd f) w (f, true) := by
+  have ho : (serreGraph C.data).subdivideOrigin (f, false) (.inr false) = (f, true) :=
+    (SerreGraph.subdivideOrigin_inr _ false).trans (serreGraph_rev _)
+  have hs : (serreGraph C.data).src (f, true) = C.data.snd f := by
+    rw [serreGraph_src, flagPoint_true, sndPoint_def]
+  refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
+  rw [bubbleNodeDartEquiv_some_self_true]
+  have h := C.isTree.isAcyclic.crosses_subdivide_none_some_iff (Γ := serreGraph C.data)
+    (f, false) (w := w) false
+  rwa [ho, hs] at h
+
+/-- **Crossings from the new sphere toward `C.data.snd f`.** The branch `(none, false)`, from the
+new sphere to `C.data.snd f`, is crossed from the new sphere to `some w` exactly when the branch
+`(f, false)` of `C` is crossed from `C.data.fst f` to `w`. -/
+theorem crosses_bubbleNodeData_none_some_none_false_iff {w : C.V} :
+    (serreGraph (C.bubbleNodeData f)).Crosses none (some w) (none, false) ↔
+      (serreGraph C.data).Crosses (C.data.fst f) w (f, false) := by
+  have ho : (serreGraph C.data).subdivideOrigin (f, false) (.inr true) = (f, false) :=
+    SerreGraph.subdivideOrigin_inr _ true
+  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
+    rw [serreGraph_src, flagPoint_false, fstPoint_def]
+  refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
+  rw [bubbleNodeDartEquiv_none_false]
+  have h := C.isTree.isAcyclic.crosses_subdivide_none_some_iff (Γ := serreGraph C.data)
+    (f, false) (w := w) true
+  rwa [ho, hs] at h
+
+variable (f)
+
+/-- **Flag points between old components do not change.** The flag point on `some u` toward
+`some w` in `C.bubbleNode f` is the flag point on `u` toward `w` in `C`. -/
+@[simp]
+theorem flagPointToward_bubbleNode_some_some (u w : C.V) :
+    (C.bubbleNode f).flagPointToward (some u) (some w) = C.flagPointToward u w := by
+  obtain rfl | huw := eq_or_ne u w
+  · rw [flagPointToward_self, flagPointToward_self]
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) huw
+  rw [flagPointToward_eq_flagPoint hs he]
+  refine (flagPointToward_eq_flagPoint (C := C.bubbleNode f) (e := (C.bubbleNodeDartEquiv f).symm
+    (.inl e)) ?_ ?_).trans ?_
+  · rw [bubbleNode_data, src_bubbleNodeDartEquiv_symm_inl]
+    exact congrArg some ((serreGraph_src e).symm.trans hs)
+  · exact crosses_bubbleNodeData_some_some_iff.2 he
+  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd]
+
+/-- **Projections onto old components do not change.** The projection of the mark `some j` onto
+`some v` in `C.bubbleNode f` is the projection of the mark `j` onto `v` in `C`. -/
+@[simp]
+theorem pointToward_bubbleNode_some_some (v : C.V) (j : L) :
+    (C.bubbleNode f).pointToward (some v) (some j) = C.pointToward v j := by
+  have hj : (C.bubbleNode f).marking.point (some j) = C.toOptionSigma (C.marking.point j) := by
+    rw [bubbleNode_marking, bubbleNodeMarking_point_some]
+  by_cases hv : (C.marking.point j).1 = v
+  · rw [pointToward_of_fst_eq hv, pointToward_of_fst_eq (by rw [hj, toOptionSigma_fst, hv]), hj,
+      toOptionSigma_snd]
+  · rw [pointToward_of_fst_ne hv, pointToward_of_fst_ne (by rwa [hj, toOptionSigma_fst, Ne,
+      Option.some_inj]), hj, toOptionSigma_fst, flagPointToward_bubbleNode_some_some]
+
+/-- The mark `none` of `C.bubbleNode f` lies on the new sphere, so it projects onto `some v` at
+the flag point toward the new sphere. -/
+theorem pointToward_bubbleNode_some_none_eq (v : C.V) :
+    (C.bubbleNode f).pointToward (some v) none = (C.bubbleNode f).flagPointToward (some v) none :=
+  pointToward_of_fst_ne (C := C.bubbleNode f) (by
+    rw [bubbleNode_marking, bubbleNodeMarking_point_none]
+    exact (Option.some_ne_none v).symm)
+
+/-- **The new mark projects onto `C.data.fst f` at the point of `f`.** -/
+@[simp]
+theorem pointToward_bubbleNode_some_fst_none :
+    (C.bubbleNode f).pointToward (some (C.data.fst f)) none = (fstPoint C.data f).2 := by
+  -- The branch `(some f, false)` runs from `some (C.data.fst f)` to the new sphere.
+  have hs : (serreGraph (C.bubbleNode f).data).src (some f, false) = some (C.data.fst f) := by
+    rw [serreGraph_src, flagPoint_false, bubbleNode_data, fstPoint_def, bubbleNodeData_fst_some]
+  have ht : (serreGraph (C.bubbleNode f).data).tgt (some f, false) = none := by
+    rw [serreGraph_tgt, Bool.not_false, flagPoint_true, bubbleNode_data, sndPoint_def,
+      bubbleNodeData_snd_some_self]
+  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
+    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
+    flagPoint_false, bubbleNode_data, fstPoint_bubbleNodeData_some, toOptionSigma_snd]
+
+/-- **The new mark projects onto `C.data.snd f` at the point of `f`.** -/
+@[simp]
+theorem pointToward_bubbleNode_some_snd_none :
+    (C.bubbleNode f).pointToward (some (C.data.snd f)) none = (sndPoint C.data f).2 := by
+  -- The branch `(none, true)` runs from `some (C.data.snd f)` to the new sphere.
+  have hs : (serreGraph (C.bubbleNode f).data).src (none, true) = some (C.data.snd f) := by
+    rw [serreGraph_src, flagPoint_true, bubbleNode_data, sndPoint_def, bubbleNodeData_snd_none]
+  have ht : (serreGraph (C.bubbleNode f).data).tgt (none, true) = none := by
+    rw [serreGraph_tgt, Bool.not_true, flagPoint_false, bubbleNode_data, fstPoint_def,
+      bubbleNodeData_fst_none]
+  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
+    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
+    flagPoint_true, bubbleNode_data, sndPoint_bubbleNodeData_none, toOptionSigma_snd]
+
+variable {f} in
+/-- **The new mark projects onto another old component toward the node.** On a component `v` of
+`C` other than `C.data.fst f`, the mark `none` of `C.bubbleNode f` projects to the flag point
+on `v` toward `C.data.fst f`. For `v = C.data.snd f` this is the point of `f` on `v`, as in
+`pointToward_bubbleNode_some_snd_none`; for `v` other than `C.data.snd f` too, it is also the
+flag point on `v` toward `C.data.snd f` (`flagPointToward_data_snd_of_ne`). -/
+theorem pointToward_bubbleNode_some_none_of_ne {v : C.V} (hfst : v ≠ C.data.fst f) :
+    (C.bubbleNode f).pointToward (some v) none = C.flagPointToward v (C.data.fst f) := by
+  have h := flagPointToward_data_snd_of_ne (C := C.bubbleNode f) (f := some f) (v := some v)
+    (by rw [bubbleNode_data, bubbleNodeData_fst_some]; exact Option.some_injective _ |>.ne hfst)
+    (by rw [bubbleNode_data, bubbleNodeData_snd_some_self]; exact Option.some_ne_none v)
+  rw [bubbleNode_data, bubbleNodeData_fst_some, bubbleNodeData_snd_some_self,
+    flagPointToward_bubbleNode_some_some] at h
+  rw [pointToward_bubbleNode_some_none_eq]; exact h
+
+/-- **The new mark projects onto the new sphere at `1`.** -/
+@[simp]
+theorem pointToward_bubbleNode_none_none :
+    (C.bubbleNode f).pointToward none none = ((1 : ℂ) : OnePoint ℂ) := by
+  rw [pointToward_of_fst_eq (C := C.bubbleNode f) (by
+    rw [bubbleNode_marking, bubbleNodeMarking_point_none]), bubbleNode_marking,
+    bubbleNodeMarking_point_none]
+
+/-- An old mark `some j` of `C.bubbleNode f` projects onto the new sphere at the flag point toward
+the component of `j`. -/
+theorem pointToward_bubbleNode_none_some_eq (j : L) :
+    (C.bubbleNode f).pointToward none (some j) =
+      (C.bubbleNode f).flagPointToward none (some (C.marking.point j).1) := by
+  have hj : (C.bubbleNode f).marking.point (some j) = C.toOptionSigma (C.marking.point j) := by
+    rw [bubbleNode_marking, bubbleNodeMarking_point_some]
+  rw [pointToward_of_fst_ne (C := C.bubbleNode f) (by
+    rw [hj, toOptionSigma_fst]
+    exact Option.some_ne_none _), hj, toOptionSigma_fst]
+
+variable {f} in
+/-- **Marks on the side of `C.data.fst f` project onto the new sphere at `0`.** If the path in
+the tree from `C.data.snd f` to the component of the mark of `j` starts with the branch `(f, true)`
+of `C`, the mark `some j` of `C.bubbleNode f` projects onto the new sphere at `0`. -/
+theorem pointToward_bubbleNode_none_some_of_crosses_true {j : L}
+    (h : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point j).1 (f, true)) :
+    (C.bubbleNode f).pointToward none (some j) = ((0 : ℂ) : OnePoint ℂ) := by
+  have hs : (serreGraph (C.bubbleNode f).data).src (some f, true) = none := by
+    rw [serreGraph_src, flagPoint_true, bubbleNode_data, sndPoint_def,
+      bubbleNodeData_snd_some_self]
+  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
+    (crosses_bubbleNodeData_none_some_some_self_true_iff.2 h), flagPoint_true, bubbleNode_data,
+    sndPoint_bubbleNodeData_some_self]
+
+variable {f} in
+/-- **Marks on the side of `C.data.snd f` project onto the new sphere at `∞`.** If the path in
+the tree from `C.data.fst f` to the component of the mark of `j` starts with the branch
+`(f, false)` of `C`, the mark `some j` of `C.bubbleNode f` projects onto the new sphere at `∞`. -/
+theorem pointToward_bubbleNode_none_some_of_crosses_false {j : L}
+    (h : (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point j).1 (f, false)) :
+    (C.bubbleNode f).pointToward none (some j) = OnePoint.infty := by
+  have hs : (serreGraph (C.bubbleNode f).data).src (none, false) = none := by
+    rw [serreGraph_src, flagPoint_false, bubbleNode_data, fstPoint_def, bubbleNodeData_fst_none]
+  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
+    (crosses_bubbleNodeData_none_some_none_false_iff.2 h), flagPoint_false, bubbleNode_data,
+    fstPoint_bubbleNodeData_none]
+
+/-- **Inserting a new sphere at a node keeps the cross ratios** of the old marks: for a quadruple
+`q` of distinct labels of `C`, the cross ratio of the quadruple of marks `some (q k)` of
+`C.bubbleNode f` is the cross ratio of `q` in `C`. -/
+@[simp]
+theorem crossRatios_bubbleNode_trans_some (q : Fin 4 ↪ L) :
+    (C.bubbleNode f).crossRatios (q.trans Function.Embedding.some) = C.crossRatios q :=
+  C.crossRatios_eq_of_pointToward_eq (C' := C.bubbleNode f) some fun v k ↦ by
+    rw [Function.Embedding.trans_apply, Function.Embedding.some_apply,
+      pointToward_bubbleNode_some_some]
+
+end PointToward
 
 end TreeCurve
 
