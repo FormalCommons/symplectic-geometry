@@ -224,9 +224,14 @@ data near the vertices, in `Simplex/Vertex.lean`).
   `pullback`. Main theorem, part of `4CBV7`:
   `Floer.jh_exists_extension : ∀ f : (SSet.boundary n : SSet) ⟶ jh ω, ∃ g : Δ[n] ⟶ jh ω, (SSet.boundary n).ι ≫ g = f`.
   Its proof interpolates on the simplex with a cutoff that keeps the data
-  constant near the vertices, fills in `J` using contractibility of the tame
-  structures (*Compatible structure space*) and keeps the
-  given data on the boundary.
+  constant near the vertices, fills in `J` in Cayley coordinates relative to
+  a compatible structure at a vertex
+  (`Floer.JHSimplex.exists_extension_J` in `Simplex/Extension.lean`: the
+  coordinates of the faces are extended linearly by
+  `simplexBoundaryExtension`, then cut off and turned back into tame
+  structures by
+  `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`
+  of `CayleyBallOpen.lean`) and keeps the given data on the boundary.
 - The flow on a simplex (in `Simplex/Flow.lean`): `Floer.simplexFlowField n : (Fin n → ℝ) → (Fin n → ℝ)`,
   $x\mapsto(-\pi\sin(\pi x_i))_i$, with `simplexFlowField_eq_zero_iff`
   (zero on `orderPolytope (Fin n)` exactly at the vertices) and invariance of
