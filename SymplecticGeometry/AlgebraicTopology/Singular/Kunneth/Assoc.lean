@@ -45,6 +45,14 @@ factors by `Homotopy.descCokernel₂`, then in the third by `Homotopy.descCokern
 and its naturality conclude
 (`HomologicalComplex.homologyCross_homologyMap_assoc_of_homotopy`).
 
+The two iterated shuffle maps are in fact equal. For spaces this is `TopCat.shuffle_assoc`, the
+simplicial equation `SSet.shuffle_assoc` moved along the lax monoidal structure of `toSSet`. For
+pairs it is `TopCat.shufflePair_assoc`: both sides, after the projection
+`(C(X) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X, A) ⊗ C(Y, B)) ⊗ C(Z, D)`, are the sides of `TopCat.shuffle_assoc`
+followed by the projection to the relative chains, and that projection is an epimorphism, the
+composite of the cokernel maps of the three short exact sequences of the descent above. The
+homotopies are kept alongside the equations.
+
 The descent of the homotopy follows that of `TopCat.shuffleAlexanderWhitneyPairHomotopy`
 (`Singular/Kunneth/RelativePair.lean`), and the homology step follows the proof of Tau Ceti's
 `TopCat.singularHomologyCross_assoc` (`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`),
@@ -59,6 +67,8 @@ with the homotopy in place of the Alexander–Whitney map.
 
 ## Main results
 
+* `TopCat.shuffle_assoc`: the two iterated shuffle maps of spaces are equal.
+* `TopCat.shufflePair_assoc`: the two iterated shuffle maps of pairs are equal.
 * `TopCat.shuffleAssocHomotopy_hom_naturality`: the homotopy of spaces is natural.
 * `TopCat.singularHomologyCrossRelPair_assoc`: associativity of the cross product of pairs.
 * `TopCat.singularHomologyCrossRelPair_mul_assoc`: the same, followed by an associative
@@ -194,6 +204,22 @@ lemma shuffleAssocHomotopy_hom_naturality {X' Y' Z' : TopCat.{w}} (f : X ⟶ X')
   rw [shuffleAssocHomotopy_hom, shuffleAssocHomotopy_hom,
     SSet.shuffleAssocHomotopy_hom_naturality_assoc, Category.assoc, SSet.chainComplexMap_f_comp,
     SSet.chainComplexMap_f_comp, hμ]
+
+/-- **Associativity of the shuffle map of spaces.** The two iterated shuffle maps
+`(C(X; R) ⊗ C(Y; S)) ⊗ C(Z; T) ⟶ C(X × (Y × Z); R ⊗ (S ⊗ T))` are equal: the shuffle map of
+`X × Y` followed by that of `(X × Y) × Z`, the coefficient associator and the map induced by the
+associator `(X × Y) × Z ≅ X × (Y × Z)`, and the associator of chain complexes followed by the
+shuffle map of `Y × Z` and that of `X × (Y × Z)`. These are the two sides of
+`TopCat.shuffleAssocHomotopy`. -/
+@[reassoc]
+theorem shuffle_assoc :
+    (shuffle X Y R S ▷ (toSSet.obj Z).chainComplex T) ≫ shuffle (X ⊗ Y) Z (R ⊗ S) T ≫
+        ((SSet.chainComplexFunctor C).map (α_ R S T).hom).app (toSSet.obj ((X ⊗ Y) ⊗ Z)) ≫
+          SSet.chainComplexMap (toSSet.map (α_ X Y Z).hom) (R ⊗ (S ⊗ T)) =
+      (α_ ((toSSet.obj X).chainComplex R) ((toSSet.obj Y).chainComplex S)
+          ((toSSet.obj Z).chainComplex T)).hom ≫ ((toSSet.obj X).chainComplex R ◁ shuffle Y Z S T) ≫
+        shuffle X (Y ⊗ Z) R (S ⊗ T) := by
+  rw [shuffle_whiskerRight_shuffle_eq, whiskerLeft_shuffle_shuffle_eq, SSet.shuffle_assoc]
 
 end Absolute
 
@@ -379,6 +405,43 @@ private theorem singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularCh
       (TopPair.singularChainComplexπOfSubset R A ⊗ₘ TopPair.singularChainComplexπOfSubset S B) ⊗ₘ
         TopPair.singularChainComplexπOfSubset T D := by
   simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
+
+/-- **Associativity of the shuffle map of pairs.** For subsets `A ⊆ X`, `B ⊆ Y` and `D ⊆ Z`,
+the two iterated shuffle maps
+`(C(X, A; R) ⊗ C(Y, B; S)) ⊗ C(Z, D; T) ⟶ C(X × (Y × Z), A × (Y × Z) ∪ X × (B × Z ∪ Y × D))`
+are equal: the shuffle map of the pairs `(X, A)` and `(Y, B)`, followed by that of the product
+pair with `(Z, D)`, the coefficient associator and the map of pairs induced by the associator of
+the spaces, and the associator of chain complexes followed by the shuffle map of `(Y, B)` and
+`(Z, D)` and that of `(X, A)` with the product pair. These are the two sides of
+`TopCat.shufflePairAssocHomotopy`. -/
+@[reassoc]
+theorem shufflePair_assoc :
+    (shufflePair X Y A B R S ▷ (TopPair.ofSubset D).singularChainComplex T) ≫
+        shufflePair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D (R ⊗ S) T ≫
+          ((SSetPair.chainComplexFunctor C).map (α_ R S T).hom).app (TopPair.toSSetPair.obj
+            (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
+              snd (X ⊗ Y) Z ⁻¹' D))) ≫
+            TopPair.singularChainComplexMap (TopPair.ofSubsetMap (α_ X Y Z).hom
+              (mapsTo_associator_hom_preimage_union X Y Z A B D)) (R ⊗ (S ⊗ T)) =
+      (α_ ((TopPair.ofSubset A).singularChainComplex R)
+          ((TopPair.ofSubset B).singularChainComplex S)
+          ((TopPair.ofSubset D).singularChainComplex T)).hom ≫
+        ((TopPair.ofSubset A).singularChainComplex R ◁ shufflePair Y Z B D S T) ≫
+          shufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R (S ⊗ T) := by
+  -- the projection `(C(X) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X, A) ⊗ C(Y, B)) ⊗ C(Z, D)` is an epimorphism,
+  -- as the composite of the cokernel maps of three short exact sequences
+  have : Epi ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
+      TopPair.singularChainComplexπOfSubset S B) ⊗ₘ TopPair.singularChainComplexπOfSubset T D) := by
+    rw [← singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularChainComplexπ_comp]
+    -- the three factors are the maps `g` of the short complexes, which instance search does not
+    -- see through the abbreviations, so the instances are passed by hand
+    exact @epi_comp _ _ _ _ _ _ (shortExact_shortComplex₁ X Z A R S T Y).epi_g _
+      (@epi_comp _ _ _ _ _ _ (shortExact_shortComplex₂ X Y A B R S T Z).epi_g _
+        (shortExact_shortComplex₃ X Y Z A B D R S T).epi_g)
+  rw [← cancel_epi ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
+      TopPair.singularChainComplexπOfSubset S B) ⊗ₘ TopPair.singularChainComplexπOfSubset T D),
+    singularChainComplexπ_tensorHom_shufflePair_assoc_left,
+    singularChainComplexπ_tensorHom_shufflePair_assoc_right, shuffle_assoc]
 
 /-- The first two steps of the descent of `TopCat.shuffleAssocHomotopy`: to
 `(C(X, A) ⊗ C(Y, B)) ⊗ C(Z)`, along the projections in the first and in the second factor. -/
