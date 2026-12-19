@@ -32,7 +32,7 @@ sequences for two coefficient objects of one category by a map of short complexe
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 2.2, the Mayer–Vietoris sequences.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2, the Mayer–Vietoris sequences.
 -/
 
 public section
@@ -55,7 +55,10 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
 
 /-- The Mayer–Vietoris short complex of chain complexes with coefficients `R`, mapped along `F`,
 is the one with coefficients `F R`: Mathlib's `SSet.chainComplexFunctorObjCompMapIso` on the
-outer terms, and on the middle one after the biproduct comparison of `F`. -/
+outer terms, and on the middle one after the biproduct comparison of `F`. Up to these
+identifications this is Tau Ceti's `CategoryTheory.CommSq.shortComplexMapIso`; it is not used
+here because the components of that iso are not visible outside its file, and the lemmas below
+need them. -/
 def mayerVietorisShortComplexMapIso :
     (sq.map ((chainComplexFunctor C).obj R)).shortComplex.map (F.mapHomologicalComplex _) ≅
       (sq.map ((chainComplexFunctor D).obj (F.obj R))).shortComplex :=
@@ -77,22 +80,22 @@ def mayerVietorisShortComplexMapIso :
 @[simp]
 lemma mayerVietorisShortComplexMapIso_hom_τ₁ :
     (mayerVietorisShortComplexMapIso F R sq).hom.τ₁ =
-      (chainComplexFunctorObjCompMapIso F R).hom.app X₁ := by
-  simp [mayerVietorisShortComplexMapIso]
+      (chainComplexFunctorObjCompMapIso F R).hom.app X₁ :=
+  (rfl)
 
 @[simp]
 lemma mayerVietorisShortComplexMapIso_hom_τ₂ :
     (mayerVietorisShortComplexMapIso F R sq).hom.τ₂ =
       ((F.mapHomologicalComplex _).mapBiprod _ _).hom ≫
         biprod.map ((chainComplexFunctorObjCompMapIso F R).hom.app X₂)
-          ((chainComplexFunctorObjCompMapIso F R).hom.app X₃) := by
-  simp [mayerVietorisShortComplexMapIso]
+          ((chainComplexFunctorObjCompMapIso F R).hom.app X₃) :=
+  (rfl)
 
 @[simp]
 lemma mayerVietorisShortComplexMapIso_hom_τ₃ :
     (mayerVietorisShortComplexMapIso F R sq).hom.τ₃ =
-      (chainComplexFunctorObjCompMapIso F R).hom.app X₄ := by
-  simp [mayerVietorisShortComplexMapIso]
+      (chainComplexFunctorObjCompMapIso F R).hom.app X₄ :=
+  (rfl)
 
 variable [F.PreservesHomology] [Mono t]
 

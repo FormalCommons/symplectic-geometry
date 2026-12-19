@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+import SymplecticGeometry.Algebra.Homology.Additive
+import TauCeti.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # The connecting morphism of the homology sequence and functors
@@ -19,43 +21,16 @@ homology of a complex mapped along `F` with `F` applied to its homology, the con
 morphism of the image of `S` is `F` applied to the connecting morphism of `S`
 (`HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`).
 
-Both connecting morphisms are evaluated by Mathlib's `ShortComplex.ShortExact.δ_eq` on a lift of
-a cycle, taken over the pullback that makes the lift exist. The comparison sends the class of
-the image of a cycle to the image of its class
-(in the namespace `HomologicalComplex`,
-`liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`).
+The proof takes, from Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.exists_cycles_lift_δ`,
+an epimorphism onto the cycles of `S.X₃` with the lifts on which the connecting morphism of `S` is
+computed, pushes these lifts through `F`, and compares both sides on that epimorphism. This
+follows the proof of Tau Ceti's `HomologicalComplex.homologyCross_comp_δ`, which does the same for
+the cross product in place of `F`.
 -/
 
 public section
 
 open CategoryTheory Limits
-
-namespace HomologicalComplex
-
-variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C] [HasZeroMorphisms D]
-  [CategoryWithHomology C] [CategoryWithHomology D] (F : C ⥤ D) [F.PreservesZeroMorphisms]
-  [F.PreservesHomology] {ι : Type*} {c : ComplexShape ι}
-
-/-- The comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` sends the class of the
-cycle `F x` of the complex `K` mapped along `F` to `F` applied to the class of the cycle `x`
-of `K`. -/
-@[reassoc]
-theorem liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-    (K : HomologicalComplex C c) {A : C} {i : ι} (x : A ⟶ K.X i) (j : ι) (hj : c.next i = j)
-    (hx : x ≫ K.d i j = 0) :
-    ((F.mapHomologicalComplex c).obj K).liftCycles (F.map x) j hj
-        (by simp [← F.map_comp, hx]) ≫
-        ((F.mapHomologicalComplex c).obj K).homologyπ i ≫
-          (F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app K =
-      F.map (K.liftCycles x j hj hx ≫ K.homologyπ i) := by
-  rw [Functor.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app, F.map_comp,
-    ← Category.assoc]
-  congr 1
-  rw [← Iso.eq_comp_inv, ← cancel_mono (((F.mapHomologicalComplex c).obj K).iCycles i),
-    liftCycles_i, Category.assoc, Functor.mapCyclesIso_inv_comp_iCycles, ← F.map_comp,
-    liftCycles_i]
-
-end HomologicalComplex
 
 namespace HomologicalComplex.HomologySequence
 
@@ -69,48 +44,40 @@ additive functor `F` between abelian categories that preserves homology and a sh
 sequence `S` of complexes whose image under `F` is short exact, the connecting morphism of the
 image, followed by the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` in the
 target degree, is the comparison in the source degree followed by `F` applied to the connecting
-morphism of `S`. The image of `S` is always short exact, since `F` is exact; the proof `hS'` of
-this is an argument, so that the statement applies to whichever proof the connecting morphism of
-the image was built with. -/
+morphism of `S`. The image of `S` is always short exact, since `F` is exact; the proof `hS'` is
+an argument because deriving it with `ShortComplex.ShortExact.map_of_exact` would need instances
+saying that `F.mapHomologicalComplex c` preserves finite limits and colimits, which are not
+available. -/
 @[reassoc]
 theorem δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app :
     hS'.δ i j hij ≫ (F.mapHomologicalComplexCompHomologyFunctorIso c j).hom.app S.X₁ =
       (F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app S.X₃ ≫ F.map (hS.δ i j hij) := by
-  -- the pullback over which a cycle of `S.X₃` in degree `i` lifts to a chain of `S.X₂`
-  let P := pullback (S.g.f i) (S.X₃.iCycles i)
-  have hSj := hS.map_of_exact (HomologicalComplex.eval C c j)
-  have := hSj.mono_f
-  have : Epi (S.g.f i) := (hS.map_of_exact (HomologicalComplex.eval C c i)).epi_g
+  -- the data computing the connecting morphism of `S` on all cycles of `S.X₃` at once
+  obtain ⟨_, a₃, a₂, a₁, h₂, h₁, ha₁, _, hδ⟩ := hS.exists_cycles_lift_δ hij
   have := F.preservesFiniteColimits_of_preservesHomology
-  let x₃ : P ⟶ S.X₃.X i := pullback.snd _ _ ≫ S.X₃.iCycles i
-  have hx₃ : x₃ ≫ S.X₃.d i j = 0 := by simp [x₃]
-  have hx₂ : pullback.fst _ _ ≫ S.g.f i = x₃ := pullback.condition
-  let x₁ : P ⟶ S.X₁.X j := hSj.exact.lift (pullback.fst _ _ ≫ S.X₂.d i j) (by
-    dsimp
-    rw [Category.assoc, ← S.g.comm, reassoc_of% hx₂, hx₃])
-  have hx₁ : x₁ ≫ S.f.f j = pullback.fst _ _ ≫ S.X₂.d i j := hSj.exact.lift_f _ _
-  have h := hS.δ_eq i j hij x₃ hx₃ _ hx₂ x₁ hx₁ _ rfl
-  have hFx₃ : F.map x₃ ≫ ((F.mapHomologicalComplex c).obj S.X₃).d i j = 0 := by
-    simp [← F.map_comp, hx₃]
-  have h' := hS'.δ_eq i j hij (F.map x₃) hFx₃ (F.map (pullback.fst _ _))
-    (by simp [← F.map_comp, hx₂]) (F.map x₁)
-    (by dsimp; rw [← F.map_comp, ← F.map_comp, hx₁]) _ rfl
+  have hx₃ : (a₃ ≫ S.X₃.iCycles i) ≫ S.X₃.d i j = 0 := by simp
+  have hFx₃ : F.map (a₃ ≫ S.X₃.iCycles i) ≫ ((F.mapHomologicalComplex c).obj S.X₃).d i j = 0 := by
+    dsimp; rw [← F.map_comp, hx₃, F.map_zero]
+  -- the connecting morphism of the image of `S` on the image of these data
+  have h' := hS'.δ_eq i j hij (F.map (a₃ ≫ S.X₃.iCycles i)) hFx₃ (F.map a₂)
+    (by dsimp; rw [← F.map_comp, h₂]) (F.map a₁)
+    (by dsimp; rw [← F.map_comp, ← F.map_comp, h₁]) _ rfl
   dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃] at h'
-  -- the class of the cycle `F x₃`, which runs over all classes since `pullback.snd` is onto
-  let e := ((F.mapHomologicalComplex c).obj S.X₃).liftCycles (F.map x₃) j (c.next_eq' hij) hFx₃ ≫
-    ((F.mapHomologicalComplex c).obj S.X₃).homologyπ i
+  have e₃ : S.X₃.liftCycles (a₃ ≫ S.X₃.iCycles i) j (c.next_eq' hij) hx₃ = a₃ := by
+    rw [← cancel_mono (S.X₃.iCycles i), liftCycles_i]
+  -- the class of the cycle `F (a₃ ≫ iCycles)`, which runs over all classes since `a₃` is onto
+  let e := ((F.mapHomologicalComplex c).obj S.X₃).liftCycles (F.map (a₃ ≫ S.X₃.iCycles i)) j
+    (c.next_eq' hij) hFx₃ ≫ ((F.mapHomologicalComplex c).obj S.X₃).homologyπ i
   have he : e ≫ (F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app S.X₃ =
-      F.map (S.X₃.liftCycles x₃ j (c.next_eq' hij) hx₃ ≫ S.X₃.homologyπ i) := by
+      F.map (a₃ ≫ S.X₃.homologyπ i) := by
     rw [Category.assoc,
-      liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app]
+      liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
+        F S.X₃ _ j _ hx₃, e₃]
   have : Epi e := by
     rw [← epi_comp_iff_of_isIso _ ((F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app
       S.X₃), he]
-    have : S.X₃.liftCycles x₃ j (c.next_eq' hij) hx₃ = pullback.snd _ _ := by
-      rw [← cancel_mono (S.X₃.iCycles i), liftCycles_i]
-    rw [this]
     exact F.map_epi _
-  rw [← cancel_epi e, reassoc_of% he, ← F.map_comp, Category.assoc (h := hS.δ i j hij), h]
+  rw [← cancel_epi e, reassoc_of% he, ← F.map_comp, Category.assoc (h := hS.δ i j hij), hδ]
   dsimp only [e]
   rw [Category.assoc, reassoc_of% h',
     liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app]
