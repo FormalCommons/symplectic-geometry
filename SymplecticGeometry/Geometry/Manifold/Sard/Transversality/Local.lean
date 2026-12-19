@@ -7,6 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.Measure.Differentiable
 import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
@@ -39,7 +42,9 @@ form of Tau Ceti's parametric transversality theorem
 
 The open set `W` is a countable union of products `U ×ˢ P` of open sets, so it suffices to treat
 one such product. There, restrict `F` to the product of the open submanifolds `U` and `P`; the
-restriction is `C^n` and has the same derivatives as `F`, so Tau Ceti's
+restriction is `C^n`, and since the inclusion of that product is a local diffeomorphism
+(`TauCeti.isLocalDiffeomorph_subtype_val`, `IsLocalDiffeomorph.prodMap`) its derivatives
+have the same ranges as those of `F` (`IsLocalDiffeomorphAt.range_mfderiv_comp`), so Tau Ceti's
 `ContMDiff.isNullSet_setOf_exists_not_transverse` shows that the bad parameters form a null set of
 `P`. Its image in `Λ` is null (`TauCeti.IsNullSet.image_of_mdifferentiableOn`), hence `ν`-null
 (`TauCeti.isNullSet_modelWithCornersSelf_iff`). Finally the range of the derivative of `g` lies in
@@ -89,33 +94,19 @@ private theorem ae_sup_range_mfderiv_eq_top_of_prod (ν : Measure Λ) [ν.IsAddH
       (mfderiv 𝓘(ℝ, V) I (fun v ↦ F (v, l)) v).range ⊔
         (((tangentSpaceCast I (g z) (F (v, l))).toContinuousLinearMap).comp
           (mfderiv IZ I g z)).range = ⊤ := by
-  have hn : (n : ℕ∞ω) ≠ 0 := ne_of_gt (lt_of_lt_of_le (by exact_mod_cast Nat.succ_pos _) hk)
   let U' : Opens V := ⟨U, hU⟩
   let P' : Opens Λ := ⟨P, hP⟩
-  -- The restriction of `F` to the product of the open submanifolds `U` and `P`.
+  -- The restriction of `F` to the product of the open submanifolds `U` and `P`, which is
+  -- `F ∘ Prod.map Subtype.val Subtype.val` by definition. It is `C^n`, and since that product map
+  -- is a local diffeomorphism, the ranges of its derivatives are those of `F`.
   let F' : U' × P' → M := fun p ↦ F (p.1, p.2)
-  have hval : ContMDiff (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) n
-      (Prod.map Subtype.val Subtype.val : U' × P' → V × Λ) :=
-    contMDiff_subtypeVal.prodMap contMDiff_subtypeVal
-  have hFat (p : U' × P') :
-      ContMDiffAt (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I n F (Prod.map Subtype.val Subtype.val p) :=
-    hF.contMDiffAt (prod_mem_nhds (hU.mem_nhds p.1.property) (hP.mem_nhds p.2.property))
-  have hF' : ContMDiff (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I n F' := fun p ↦ (hFat p).comp p (hval p)
-  -- The restriction has the derivatives of `F`.
-  have hd (p : U' × P') (w : TangentSpace (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) p) :
-      mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I F' p w =
-        mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I F (Prod.map Subtype.val Subtype.val p) w := by
-    have h := mfderiv_comp p ((hFat p).mdifferentiableAt hn) ((hval p).mdifferentiableAt hn)
-    have hw : mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) (𝓘(ℝ, V).prod 𝓘(ℝ, Λ))
-        (Prod.map Subtype.val Subtype.val : U' × P' → V × Λ) p w = w := by
-      rw [mfderiv_prodMap (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)
-        (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero)]
-      exact Prod.ext (mfderiv_subtype_val_apply _ _) (mfderiv_subtype_val_apply _ _)
-    exact (DFunLike.congr_fun h w).trans (congrArg _ hw)
+  have hF' : ContMDiff (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I n F' :=
+    hF.comp_contMDiff (contMDiff_subtypeVal.prodMap contMDiff_subtypeVal) fun p ↦
+      ⟨p.1.property, p.2.property⟩
   have hrange (p : U' × P') : (mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I F' p).range =
-      (mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I F (Prod.map Subtype.val Subtype.val p)).range := by
-    ext w
-    exact exists_congr fun u ↦ Iff.of_eq (congrArg (· = w) (hd p u))
+      (mfderiv (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I F (Prod.map Subtype.val Subtype.val p)).range :=
+    ((isLocalDiffeomorph_subtype_val (n := 1)).prodMap isLocalDiffeomorph_subtype_val
+      p).range_mfderiv_comp (g := F) one_ne_zero
   have hnull := hF'.isNullSet_setOf_exists_not_transverse hg hgi hk fun p hp ↦ by
     rw [hrange]; exact htrans _ p.1.1.property _ p.1.2.property _ hp
   -- The bad parameters form a `ν`-null set of `Λ`.

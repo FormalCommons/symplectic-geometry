@@ -8,12 +8,16 @@ module
 public import Mathlib.Order.Interval.Basic
 
 /-!
-# Nonempty intervals of a product
+# Nonempty intervals
 
 A nonempty interval `[(a, b), (a', b')]` of a product `α × β` is the same as a pair of nonempty
 intervals `[a, a']` of `α` and `[b, b']` of `β`, and inclusion of intervals of the product is
 inclusion in both factors. This file records this as an order isomorphism, and that the
 pushforward `NonemptyInterval.map` of a monotone map is monotone.
+
+For a family `U : S → α` in a meet-semilattice, indexed by a partial order, with
+`U s ⊓ U u ≤ U t` whenever `s ≤ t ≤ u`, it also shows that the meet `U I.fst ⊓ U I.snd` over the
+endpoints of a nonempty interval `I` is antitone in `I`.
 
 ## Main definitions
 
@@ -27,6 +31,7 @@ pushforward `NonemptyInterval.map` of a monotone map is monotone.
 * `NonemptyInterval.prodEquiv_map_prodAssoc`: `NonemptyInterval.prodEquiv` is compatible with
   `OrderIso.prodAssoc`; `prodEquiv_map_prodAssoc_fst`, `prodEquiv_map_prodAssoc_snd_fst` and
   `prodEquiv_map_prodAssoc_snd_snd` state this factor by factor.
+* `NonemptyInterval.inf_le_inf_of_le`: the antitonicity of `U I.fst ⊓ U I.snd` above.
 -/
 
 public section
@@ -147,3 +152,11 @@ theorem prodEquiv_map_prodAssoc_snd_snd (I : NonemptyInterval ((α × β) × γ)
 end Preorder
 
 end NonemptyInterval
+
+/-- For a family `U` in a meet-semilattice with `U s ⊓ U u ≤ U t` whenever `s ≤ t ≤ u`, an
+inclusion of intervals `I ≤ J` gives `U J.fst ⊓ U J.snd ≤ U I.fst ⊓ U I.snd`. -/
+theorem NonemptyInterval.inf_le_inf_of_le {S α : Type*} [PartialOrder S] [SemilatticeInf α]
+    {U : S → α} (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t)
+    {I J : NonemptyInterval S} (h : I ≤ J) : U J.fst ⊓ U J.snd ≤ U I.fst ⊓ U I.snd := by
+  obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 h
+  exact le_inf (hU h₁ (I.fst_le_snd.trans h₂)) (hU (h₁.trans I.fst_le_snd) h₂)
