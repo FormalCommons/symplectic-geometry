@@ -7,9 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.ProjectionGraphChart
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
@@ -42,8 +44,13 @@ The chart is built in three steps.
   the range of `P`; composed with the centred chart at `a`, it is a chart of the `C^n` maximal
   atlas (`SymplecticGeometry.exists_mem_maximalAtlas_mem_iff_mem_range`).
 
-The unstable side is the same in backward time, with `∇f` gradient-like for `f` and the local
-unstable graph `ContinuousLinearMap.exists_localUnstableGraph_of_contMDiffAt`.
+The unstable set is derived from the stable one. The flow for `-f` is the flow for `f` run
+backwards (`SymplecticGeometry.negGradientFlow_neg`), so the unstable set of `a` for `f` is its
+stable set for `-f` (Tau Ceti's `Flow.stableSet_reverse`). The chart derivative at `a` of the
+negative gradient of `-f` is `-A` (`TauCeti.vectorFieldChartDerivative_neg`), and `1 - P` gives
+an exponential dichotomy of `-A` (`ContinuousLinearMap.exponential_bounds_neg_one_sub`). This is
+how Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_stableSet_neg` treats adapted
+pseudo-gradients.
 
 Tau Ceti's local graphs are `C^n` for each finite `n`, on a ball whose radius depends on `n`, so
 the charts are in the `C^n` atlas for each `n`, not in the smooth one.
@@ -57,11 +64,9 @@ the charts are in the `C^n` atlas for each `n`, not in the smooth one.
 
 ## Implementation notes
 
-The argument follows Tau Ceti's
+The argument for the stable set follows Tau Ceti's
 `TauCeti.IsNondegenerateCriticalPoint.exists_stableSet_chart_neg_metricGradient_hasFDerivAt_id`
-and
-`TauCeti.IsNondegenerateCriticalPoint.exists_unstableSet_chart_neg_metricGradient_hasFDerivAt_id`
-(`TauCeti.Analysis.Calculus.Morse.MetricGradient.GlobalChart`), which do this for a metric
+(`TauCeti.Analysis.Calculus.Morse.MetricGradient.GlobalChart`), which does this for a metric
 gradient flow on a vector space, on a manifold through the extended chart at `a`. The passage from
 confined integral curves to the stable set follows Tau Ceti's private
 `TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
@@ -179,61 +184,18 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
     ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M, a ∈ q.source ∧ ∀ y ∈ q.source,
       y ∈ Flow.unstableSet (negGradientFlow g hf) a ↔ q y ∈ range ⇑(1 - P) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  -- The local unstable graph of the zero `a` of the `C^n` vector field `-∇f`.
-  obtain ⟨r, hr, ρ, hρ, G, C, hGL, -, hGd, hGn, hPG, -, hrt, hnorm, hset, -, -, htend⟩ :=
-    A.exists_localUnstableGraph_of_contMDiffAt P hs hu hα hP hAP hn
-      (contMDiff_neg_mgradient (n := n) hfn a)
-      (neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints) hA
-  rw [← ContinuousLinearMap.one_def] at hPG hnorm hset
-  -- The energy barrier for `∇f`, gradient-like for `f`, in backward time for `-∇f`.
-  have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
-  obtain ⟨r₀, hr₀, -, hconf⟩ :=
-    (isGradientLike_mgradient g f).exists_forall_mem_source_and_norm_centeredExtChartAt_le hf1
-      (contMDiff_mgradient (f := f) (n := n) hfn).continuous
-      ha.eventually_notMem_criticalPoints
-  obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
-  -- On the open set of points near `a`, in the chart, at which `f` is above `f a - ε`, the
-  -- unstable set is the local unstable graph.
-  refine exists_mem_maximalAtlas_mem_iff_mem_range a
-    (U := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f a - ε < f y})
-    ((chartBall 𝓘(ℝ, E) a (min r r₀ / 2)).isOpen.inter (isOpen_lt continuous_const hf1.continuous))
-    ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
-      ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
-    hP.one_sub hGL.continuous hPG hGd hρ hGn
-    (fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz)) fun y ⟨hyb, hyf⟩ _ hyP ↦ ?_
-  obtain ⟨hyκ, hyr⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hyb
-  rw [← hset]
-  simp only [mem_ofPred_eq, hyP, and_true]
-  constructor
-  · -- A point of the unstable set near `a` never leaves the ball of radius `r` in backward time.
-    intro hy
-    have h0 : negGradientFlow g hf (-0) y = y := by rw [neg_zero]; exact Flow.map_zero_apply _ _
-    have hγ : IsMIntegralCurve (fun t ↦ negGradientFlow g hf (-t) y) (mgradient 𝓘(ℝ, E) f) := by
-      simpa only [neg_neg] using (isMIntegralCurve_negGradientFlow g hf y).comp_neg
-    refine ⟨fun t ↦ negGradientFlow g hf t y,
-      (isMIntegralCurve_negGradientFlow g hf y).isMIntegralCurveOn _,
-      Flow.map_zero_apply _ _, fun t ht ↦ ?_⟩
-    obtain ⟨hts, htr⟩ := hconf _ hγ ((Flow.mem_unstableSet.1 hy).comp tendsto_neg_atTop_atBot)
-      (by rwa [h0]) (by rw [h0]; exact hyr.le) (by rw [h0]; exact hyf) (-t)
-      (neg_nonneg.2 ht)
-    rw [neg_neg, centeredExtChartAt_source_eq_extChartAt_source] at hts
-    rw [neg_neg] at htr
-    refine ⟨extChartAt 𝓘(ℝ, E) a (negGradientFlow g hf t y), ?_,
-      (extChartAt 𝓘(ℝ, E) a).left_inv hts⟩
-    rw [mem_closedBall, dist_eq_norm, ← centeredExtChartAt_apply]
-    exact htr.trans (min_le_left _ _)
-  · -- A backward integral curve confined to the ball is the trajectory, and tends to `a`.
-    rintro ⟨γ, hγ, rfl, hγB⟩
-    have heq := eqOn_globalFlow_of_isMIntegralCurveOn (g.contMDiff_neg_mgradient hf)
-      (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)) hγ
-      isPreconnected_Iic self_mem_Iic
-    exact (Flow.tendsto_atBot_iff_mem_unstableSet_of_eqOn (a := 0) fun s hs ↦ by
-      simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1
-      (htend γ hγ hγB)
+  -- The unstable set for `f` is the stable set for `-f`, whose negative gradient has chart
+  -- derivative `-A`, with the dichotomy `1 - P`.
+  have hA' : ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E) =
+      vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) (-f)) a := by
+    have hneg : -mgradient 𝓘(ℝ, E) (-f) = -(-mgradient 𝓘(ℝ, E) f) :=
+      congrArg Neg.neg (funext fun _ ↦ mgradient_neg)
+    rw [hneg, vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
+  obtain ⟨hs', hu'⟩ := ContinuousLinearMap.exponential_bounds_neg_one_sub hs hu
+  obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_stableSet_negGradientFlow_iff g hf.neg hn
+    hfn.neg ha.neg hA' hP.one_sub ((Commute.one_right _).sub_right hAP).neg_left hα hs' hu'
+  refine ⟨q, hq, haq, fun y hy ↦ ?_⟩
+  rw [← hqy y hy, negGradientFlow_neg hf hf.neg, Flow.stableSet_reverse]
 
 end SymplecticGeometry
 
