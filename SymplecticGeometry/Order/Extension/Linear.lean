@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import TauCeti.Order.Extension.Linear
+import SymplecticGeometry.Data.Finset.Image
 
 /-!
 # The embedding of a partial order in its linear extension
@@ -40,7 +41,7 @@ theorem TauCeti.ofLinearExtension_injective :
 theorem TauCeti.image_ofLinearExtension_map_linearExtensionEquiv [DecidableEq α]
     (s : Finset α) :
     (s.map TauCeti.linearExtensionEquiv.toEmbedding).image TauCeti.ofLinearExtension = s := by
-  simp [Finset.map_eq_image, Finset.image_image, Function.comp_def]
+  rw [← TauCeti.coe_linearExtensionEquiv_symm, Equiv.symm_image_map_of_finset]
 
 /-- Carrying a finite set of the linear extension of a partial order to the lexicographic copy
 `Lex α` along `toLex ∘ TauCeti.ofLinearExtension` and reading it through `ofLex` is the same as
@@ -49,6 +50,8 @@ theorem TauCeti.image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex [D
     (s : Finset (LinearExtension α)) :
     (Equiv.finsetCongr (TauCeti.linearExtensionEquiv.symm.trans toLex) s).image ofLex =
       s.image TauCeti.ofLinearExtension := by
-  simp [Finset.map_eq_image, Finset.image_image, Function.comp_def]
+  rw [Equiv.finsetCongr_apply, Equiv.trans_toEmbedding, ← Finset.map_map,
+    Finset.image_ofLex_map_toLex, Finset.map_eq_image, Equiv.coe_toEmbedding,
+    TauCeti.coe_linearExtensionEquiv_symm]
 
 end
