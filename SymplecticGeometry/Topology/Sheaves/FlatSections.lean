@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
-public import Mathlib.Topology.Subpath
+import SymplecticGeometry.AlgebraicTopology.LocalCoefficient.Transport
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
 public import TauCeti.Topology.Homotopy.Path
@@ -135,45 +135,6 @@ universe u v v' w
 namespace TauCeti.LocalCoefficientSystem
 
 variable {k : Type u} [Ring k] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} k Y)
-
-section Path
-
-/-- **Flatness along a path is local in time.** Let `f t` be a vector in the fibre of `L` over
-`δ t` for each time `t`. If near each time `t₀` transport along the subpath of `δ` from `t₀` to
-`t` sends `f t₀` to `f t`, then transport along the subpath from `0` to `t` sends `f 0` to `f t`,
-for every `t`. -/
-theorem transport_subpath_eq_of_eventually {a b : Y} (δ : Path a b)
-    (f : ∀ t : I, L.obj (FundamentalGroupoid.mk (δ t)))
-    (h : ∀ t₀, ∀ᶠ t in 𝓝 t₀,
-      transport L (Path.Homotopic.Quotient.mk (δ.subpath t₀ t)) (f t₀) = f t) (t : I) :
-    transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t := by
-  -- Near each time `t₀`, the equation holds at a time exactly when it holds at `t₀`.
-  have hP : IsLocallyConstant fun t ↦
-      transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t := by
-    refine (IsLocallyConstant.iff_eventually_eq _).mpr fun t₀ ↦ ?_
-    filter_upwards [h t₀] with t ht
-    simp only [← Path.Homotopic.mk_subpath_trans_mk_subpath δ 0 t₀ t, transport_trans,
-      LinearEquiv.trans_apply, ← ht]
-    exact propext (transport L _).injective.eq_iff
-  refine (hP.apply_eq_of_preconnectedSpace 0 t).mp ?_
-  rw [Path.subpath_self]
-  simp
-
-/-- **Transport along pointwise equal paths.** Let `P` and `Q` be paths with the same values,
-whose ends are equal points, `a = a'` and `b = b'`. Moving a vector from `a` to `a'` along the
-constant class and then transporting it along `Q` is transporting it along `P` and then moving
-it from `b` to `b'`. -/
-theorem transport_mk_transport_refl_cast {a b a' b' : Y} (P : Path a b) (Q : Path a' b')
-    (ha : a = a') (hb : b = b') (hPQ : ∀ t, P t = Q t) (m : L.obj (FundamentalGroupoid.mk a)) :
-    transport L (Path.Homotopic.Quotient.mk Q)
-        (transport L ((Path.Homotopic.Quotient.refl a).cast rfl ha.symm) m) =
-      transport L ((Path.Homotopic.Quotient.refl b).cast rfl hb.symm)
-        (transport L (Path.Homotopic.Quotient.mk P) m) := by
-  subst ha hb
-  obtain rfl : P = Q := Path.ext (funext hPQ)
-  simp
-
-end Path
 
 section FlatSubmodule
 
@@ -433,22 +394,6 @@ theorem flatSubmodule_ext_of_isPathConnected (hU : IsPathConnected U) {s t : L.f
   refine Subtype.ext <| funext fun x ↦ ?_
   obtain ⟨γ⟩ := (hU.joinedIn y y.property x x.property).joined_subtype
   rw [← transport_flatSubmodule s γ, ← transport_flatSubmodule t γ, h]
-
-/-- In a set `U` in which any two paths with the same ends are homotopic in `Y`, transport along
-two paths in `U` with the same ends is the same. -/
-theorem transport_mk_eq_of_isPathHomotopyTrivial (hU : IsPathHomotopyTrivial U) {a b : Y}
-    {p q : Path a b} (hp : ∀ t, p t ∈ U) (hq : ∀ t, q t ∈ U) :
-    transport L (Path.Homotopic.Quotient.mk p) = transport L (Path.Homotopic.Quotient.mk q) :=
-  congrArg _ <| Path.Homotopic.Quotient.eq.2 <|
-    isPathHomotopyTrivial_def.1 hU p q (Set.range_subset_iff.2 hp) (Set.range_subset_iff.2 hq)
-
-/-- In a set `U` in which any two paths with the same ends are homotopic in `Y`, transport along
-a loop in `U` is the identity. -/
-theorem transport_mk_eq_refl_of_isPathHomotopyTrivial (hU : IsPathHomotopyTrivial U) {a : Y}
-    {p : Path a a} (hp : ∀ t, p t ∈ U) :
-    transport L (Path.Homotopic.Quotient.mk p) = LinearEquiv.refl k _ := by
-  rw [transport_mk_eq_of_isPathHomotopyTrivial hU hp (q := Path.refl a)
-    fun _ ↦ p.source ▸ hp 0, Path.Homotopic.Quotient.mk_refl, transport_refl]
 
 variable (L) in
 /-- On a path-connected set `U` in which any two paths with the same ends are homotopic in `Y`, a

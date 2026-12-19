@@ -1,0 +1,158 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Topology.Sheaves.Stalks
+public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
+
+/-!
+# Stalks as germs along a point
+
+The stalk of a presheaf `P` at a point `x` is the colimit of the values of `P` on the open
+neighbourhoods of `x`. The value of the K-presheaf `P.toKPresheaf` on the compact set `{x}` is the
+colimit of the values of `P` on the open neighbourhoods of `{x}`, which are the same open sets. This
+file identifies the two, and through the counit of Tau Ceti's equivalence of sheaves and K-sheaves
+`TopCat.sheafEquivKSheaf` reads the stalks of the sheaf attached to a K-sheaf `F` as the values
+`F({x})`.
+
+## Main definitions
+
+* `TopCat.Presheaf.stalkIsoToKPresheafObj`: for a presheaf `P` and a point `x`, the isomorphism
+  `P.stalk x ≅ P.toKPresheaf.obj (op {x})`, sending the germ at `x` of a section to its germ along
+  `{x}` (`TopCat.Presheaf.germ_stalkIsoToKPresheafObj_hom`).
+* `TopCat.KSheaf.stalkIso`: on a locally compact Hausdorff space, for a K-sheaf `F`, the
+  isomorphism between the stalk at `x` of `(TopCat.sheafEquivKSheaf C X).inverse.obj F` and
+  `F({x})`, sending the germ at `x` of a section over `U` to its component on `{x}`
+  (`TopCat.KSheaf.germ_stalkIso_hom`).
+
+Both are natural: in the presheaf (`TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality`) and in
+the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix A.1, Definition A.1.6 and Lemma A.1.8.
+-/
+
+public section
+
+universe w u
+
+open CategoryTheory Limits Opposite TopologicalSpace
+
+namespace TopologicalSpace.OpenNhds
+
+variable {X : TopCat.{w}}
+
+/-- The open neighbourhoods of a point `x` are the open neighbourhoods of the compact set `{x}`. -/
+def orderIsoCompactsOpenNhdsSingleton (x : X) : OpenNhds x ≃o ↥(({x} : Compacts X).openNhds) where
+  toFun U := ⟨U.val, Set.singleton_subset_iff.2 U.property⟩
+  invFun U := ⟨U.val, Set.singleton_subset_iff.1 U.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+@[simp]
+theorem orderIsoCompactsOpenNhdsSingleton_apply_coe (x : X) (U : OpenNhds x) :
+    (orderIsoCompactsOpenNhdsSingleton x U : Opens X) = U.val :=
+  (rfl)
+
+@[simp]
+theorem orderIsoCompactsOpenNhdsSingleton_symm_apply_coe (x : X)
+    (U : ↥(({x} : Compacts X).openNhds)) :
+    ((orderIsoCompactsOpenNhdsSingleton x).symm U).val = U.val :=
+  (rfl)
+
+end TopologicalSpace.OpenNhds
+
+namespace TopCat.Presheaf
+
+variable {C : Type u} [Category.{w} C] [HasColimits.{w} C] {X : TopCat.{w}}
+
+/-- The stalk of a presheaf `P` at `x` is the value of the K-presheaf `P.toKPresheaf` on the
+compact set `{x}`: both are colimits of the values of `P` on the open neighbourhoods of `x`. -/
+noncomputable def stalkIsoToKPresheafObj (P : Presheaf C X) (x : X) :
+    P.stalk x ≅ P.toKPresheaf.obj (op {x}) :=
+  (colimit.isColimit _).coconePointUniqueUpToIso
+    ((P.isColimitToKPresheafObjCocone {x}).whiskerEquivalence
+      (OpenNhds.orderIsoCompactsOpenNhdsSingleton x).equivalence.op)
+
+/-- `P.stalkIsoToKPresheafObj x` sends the germ at `x` of a section over `U` to its germ along
+`{x}`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem germ_stalkIsoToKPresheafObj_hom (P : Presheaf C X) (x : X) (U : Opens X) (hx : x ∈ U) :
+    P.germ U x hx ≫ (P.stalkIsoToKPresheafObj x).hom =
+      P.kGerm {x} U (Set.singleton_subset_iff.2 hx) :=
+  IsColimit.comp_coconePointUniqueUpToIso_hom _ _ (op (⟨U, hx⟩ : OpenNhds x))
+
+/-- `(P.stalkIsoToKPresheafObj x).inv` sends the germ along `{x}` of a section over `U` to its
+germ at `x`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem kGerm_stalkIsoToKPresheafObj_inv (P : Presheaf C X) (x : X) (U : Opens X)
+    (h : (({x} : Compacts X) : Set X) ⊆ U) :
+    P.kGerm {x} U h ≫ (P.stalkIsoToKPresheafObj x).inv =
+      P.germ U x (Set.singleton_subset_iff.1 h) := by
+  rw [Iso.comp_inv_eq, germ_stalkIsoToKPresheafObj_hom]
+
+/-- The isomorphisms `stalkIsoToKPresheafObj` are natural in the presheaf. -/
+@[reassoc]
+theorem stalkIsoToKPresheafObj_hom_naturality {P Q : Presheaf C X} (φ : P ⟶ Q) (x : X) :
+    (stalkFunctor C x).map φ ≫ (Q.stalkIsoToKPresheafObj x).hom =
+      (P.stalkIsoToKPresheafObj x).hom ≫ toKPresheafFunctorMapApp φ {x} := by
+  refine P.stalk_hom_ext fun U hx ↦ ?_
+  simp
+
+end TopCat.Presheaf
+
+namespace TopCat.KSheaf
+
+variable {C : Type u} [Category.{w} C] {X : TopCat.{w}} [HasLimitsOfSize.{w, w} C]
+  [HasColimitsOfSize.{w, w} C] [T2Space X] [LocallyCompactSpace X]
+  {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [ConcreteCategory C FC] [(forget C).ReflectsIsomorphisms]
+  [PreservesLimitsOfSize.{w, w} (forget C)] [PreservesFilteredColimitsOfSize.{w, w} (forget C)]
+
+/-- On a locally compact Hausdorff space, the stalk at `x` of the sheaf attached to a K-sheaf `F`
+is the value `F({x})`. The presheaf `F.obj.toPresheaf` is the presheaf underlying
+`(TopCat.sheafEquivKSheaf C X).inverse.obj F` (`TopCat.sheafEquivKSheaf_inverse_obj_obj`), and
+the second step is the component on `{x}` of the counit of that equivalence. -/
+noncomputable def stalkIso (F : KSheaf C X) (x : X) :
+    F.obj.toPresheaf.stalk x ≅ F.obj.obj (op {x}) :=
+  have := KPresheaf.IsKSheaf.isIso_toPresheafCounit F.property
+  F.obj.toPresheaf.stalkIsoToKPresheafObj x ≪≫ asIso (F.obj.toPresheafCounit.app (op {x}))
+
+/-- The forward map of `stalkIso F x`: the germ comparison followed by the counit on `{x}`. -/
+theorem stalkIso_hom (F : KSheaf C X) (x : X) :
+    (stalkIso F x).hom =
+      (F.obj.toPresheaf.stalkIsoToKPresheafObj x).hom ≫ F.obj.toPresheafCounit.app (op {x}) :=
+  (rfl)
+
+/-- `stalkIso F x` sends the germ at `x` of a section over `U` to its component on `{x}`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem germ_stalkIso_hom (F : KSheaf C X) (x : X) (U : Opens X) (hx : x ∈ U) :
+    F.obj.toPresheaf.germ U x hx ≫ (stalkIso F x).hom =
+      F.obj.kRestrict U {x} (Set.singleton_subset_iff.2 hx) := by
+  rw [stalkIso_hom, Presheaf.germ_stalkIsoToKPresheafObj_hom_assoc,
+    KPresheaf.kGerm_toPresheafCounit_app]
+
+/-- `(stalkIso F x).inv` sends the component on `{x}` of a section over `U` to its germ at `x`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem kRestrict_stalkIso_inv (F : KSheaf C X) (x : X) (U : Opens X)
+    (h : (({x} : Compacts X) : Set X) ⊆ U) :
+    F.obj.kRestrict U {x} h ≫ (stalkIso F x).inv =
+      F.obj.toPresheaf.germ U x (Set.singleton_subset_iff.1 h) := by
+  rw [Iso.comp_inv_eq, germ_stalkIso_hom]
+
+/-- The isomorphisms `stalkIso` are natural in the K-sheaf. -/
+@[reassoc]
+theorem stalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
+    (Presheaf.stalkFunctor C x).map (KPresheaf.toPresheafFunctorMap φ.hom) ≫
+        (stalkIso G x).hom =
+      (stalkIso F x).hom ≫ φ.hom.app (op {x}) := by
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  simp [Presheaf.stalkFunctor_map_germ_assoc]
+
+end TopCat.KSheaf
