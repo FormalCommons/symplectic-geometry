@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Calculus.AddTorsor.AffineMap
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
+import SymplecticGeometry.Order.Interval.Finset.Fin
 public import TauCeti.Geometry.Convex.FullSimplex
 import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import TauCeti.LinearAlgebra.Fin.PartialSums
@@ -36,7 +37,13 @@ polytope `TauCeti.orderPolytope (Fin n)`, the set of `x : Fin n → ℝ` with
 Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates equal
 to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
 all coordinates `1`, and the vertices are the points of the simplex whose coordinates are all `0`
-or `1` (`exists_simplexVertex_eq_iff`).
+or `1` (`exists_simplexVertex_eq_iff`). In a point `x` of the simplex the coordinates equal to `1`,
+and also the positive ones, form an upper set of `Fin n` (`TauCeti.isUpperSet_setOf_apply_eq_one`,
+`TauCeti.isUpperSet_setOf_apply_pos`), so by `Fin.mem_iff_le_card_add_of_isUpperSet` they are the
+last `#{k | x k = 1}`, respectively `#{k | 0 < x k}`, coordinates
+(`apply_eq_one_iff_le_card_add`, `apply_pos_iff_le_card_add`). The first count is at most the
+second, with equality exactly at the vertices (`card_filter_eq_one_eq_card_filter_pos_iff`), and
+vertex `i` has `i` coordinates equal to `1` (`card_filter_simplexVertex_eq_one`).
 
 A map of vertices `f : Fin (m + 1) → Fin (n + 1)`, monotone or not, gives the affine map
 `simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`; a
@@ -127,6 +134,30 @@ open scoped Topology
 
 namespace SymplecticGeometry
 
+/-! ### Counting the coordinates of a point of the simplex -/
+
+/-- The coordinate `k` of a point `x` of the simplex is `1` exactly when `k` is among the last
+`#{l | x l = 1}` indices. -/
+theorem apply_eq_one_iff_le_card_add {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (k : Fin n) : x k = 1 ↔ n ≤ #{l | x l = 1} + k := by
+  rw [← Fin.mem_iff_le_card_add_of_isUpperSet (by simpa using isUpperSet_setOf_apply_eq_one hx),
+    mem_filter]
+  simp
+
+/-- The coordinate `k` of a point `x` of the simplex is positive exactly when `k` is among the
+last `#{l | 0 < x l}` indices. -/
+theorem apply_pos_iff_le_card_add {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (k : Fin n) : 0 < x k ↔ n ≤ #{l | 0 < x l} + k := by
+  rw [← Fin.mem_iff_le_card_add_of_isUpperSet (by simpa using isUpperSet_setOf_apply_pos hx),
+    mem_filter]
+  simp
+
+/-- A point `x : Fin n → ℝ`, in the simplex or not, has no more coordinates equal to `1` than
+positive coordinates. -/
+theorem card_filter_eq_one_le_card_filter_pos {n : ℕ} (x : Fin n → ℝ) :
+    #{k | x k = 1} ≤ #{k | 0 < x k} :=
+  Finset.card_le_card <| monotone_filter_right _ fun _ _ hk ↦ hk ▸ one_pos
+
 /-! ### The vertices of the simplex -/
 
 /-- The vertex `i` of the simplex `orderPolytope (Fin n)`: its coordinate `k` is `1` if
@@ -163,43 +194,43 @@ theorem simplexVertex_injective (n : ℕ) : Function.Injective (simplexVertex n)
 `0` or `1`. -/
 theorem exists_simplexVertex_eq_iff {n : ℕ} {x : Fin n → ℝ} :
     (∃ i, simplexVertex n i = x) ↔ x ∈ orderPolytope (Fin n) ∧ ∀ k, x k = 0 ∨ x k = 1 := by
-  classical
   refine ⟨?_, fun ⟨hx, h01⟩ ↦ ?_⟩
   · rintro ⟨i, rfl⟩
     refine ⟨simplexVertex_mem n i, fun k ↦ ?_⟩
     rw [simplexVertex_apply]
     split_ifs <;> simp
-  rw [mem_orderPolytope] at hx
-  set S : Finset (Fin n) := {k | x k = 1} with hS
-  have hup {k l : Fin n} (hk : x k = 1) (hkl : k ≤ l) : x l = 1 :=
-    le_antisymm (hx.1 l).2 (hk ▸ hx.2 hkl)
-  refine ⟨⟨#S, Nat.lt_succ_of_le ((card_le_univ S).trans (by simp))⟩, funext fun k ↦ ?_⟩
+  refine ⟨⟨#{l | x l = 1}, Nat.lt_succ_of_le ((card_le_univ _).trans_eq (Fintype.card_fin n))⟩,
+    funext fun k ↦ ?_⟩
+  have hk := apply_eq_one_iff_le_card_add hx k
   rw [simplexVertex_apply]
-  rcases h01 k with hk | hk
-  · -- every coordinate equal to `1` comes after `k`, so `#S + k < n`
-    have hsub : S ⊆ Finset.Ioi k := fun l hl ↦ by
-      rw [hS, mem_filter] at hl
-      rw [Finset.mem_Ioi]
-      by_contra! hlk
-      have := hup hl.2 hlk
-      rw [hk] at this
-      norm_num at this
-    have := (Finset.card_le_card hsub).trans_eq (Fin.card_Ioi k)
-    rw [hk]
-    split_ifs with h
-    · simp only at h
-      omega
-    · rfl
-  · -- every coordinate from `k` on is `1`, so `n ≤ #S + k`
-    have hsub : Finset.Ici k ⊆ S := fun l hl ↦ by
-      rw [hS, mem_filter]
-      exact ⟨mem_univ _, hup hk (Finset.mem_Ici.1 hl)⟩
-    have := (Fin.card_Ici k).symm.trans_le (Finset.card_le_card hsub)
-    rw [hk]
-    split_ifs with h
-    · rfl
-    · simp only at h
-      omega
+  split_ifs with h
+  · exact (hk.2 h).symm
+  · exact ((h01 k).resolve_right fun h1 ↦ h (hk.1 h1)).symm
+
+/-- The vertex `simplexVertex n i` has exactly `i` coordinates equal to `1`. -/
+theorem card_filter_simplexVertex_eq_one (n : ℕ) (i : Fin (n + 1)) :
+    #{k | simplexVertex n i k = 1} = i := by
+  have : (univ.filter fun k ↦ simplexVertex n i k = 1) =
+      univ.filter fun k : Fin n ↦ ¬ (k : ℕ) < n - i := by
+    ext k
+    simp only [mem_filter, simplexVertex_apply]
+    split_ifs <;> simp <;> omega
+  rw [this, filter_not, card_univ_sdiff, Fin.card_filter_val_lt, Fintype.card_fin]
+  omega
+
+/-- A point of the simplex is a vertex exactly when as many of its coordinates are positive as
+are equal to `1`. -/
+theorem card_filter_eq_one_eq_card_filter_pos_iff {n : ℕ} {x : Fin n → ℝ}
+    (hx : x ∈ orderPolytope (Fin n)) :
+    #{k | x k = 1} = #{k | 0 < x k} ↔ ∃ i, simplexVertex n i = x := by
+  rw [exists_simplexVertex_eq_iff]
+  refine ⟨fun h ↦ ⟨hx, fun k ↦ ?_⟩, fun ⟨_, h01⟩ ↦ ?_⟩
+  · refine (((mem_orderPolytope.1 hx).1 k).1.eq_or_lt).imp Eq.symm fun hk ↦ ?_
+    rw [apply_eq_one_iff_le_card_add hx, h]
+    exact (apply_pos_iff_le_card_add hx k).1 hk
+  · refine le_antisymm (card_filter_eq_one_le_card_filter_pos x) (card_le_card fun k hk ↦ ?_)
+    rw [mem_filter] at hk ⊢
+    exact ⟨hk.1, (h01 k).resolve_left hk.2.ne'⟩
 
 /-! ### Barycentric coordinates -/
 

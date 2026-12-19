@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Dynamics.Flow.ConnectingOrbit
-import SymplecticGeometry.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
 import TauCeti.Dynamics.Flow.LevelCrossing
 
 /-!
