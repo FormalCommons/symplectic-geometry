@@ -500,7 +500,7 @@ compact surface `{g ≤ 0}`, whose interior `{g < 0}` carries the orientation re
 and whose boundary is collared by `TauCeti.isCollared_levelInclusion_of_compactSpace`. -/
 def sublevelBoundaryMaslovIndex (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     ℤ :=
-  haveI := hg.continuous.compactSpace_setOf_le 0
+  haveI := hg.continuous.compactSpace_setOfPred_le 0
   (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
     (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
     (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
@@ -508,7 +508,7 @@ def sublevelBoundaryMaslovIndex (Ψ : C(↥(hg.continuous.sublevelBoundary 0), G
 
 theorem sublevelBoundaryMaslovIndex_def
     (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
-    haveI := hg.continuous.compactSpace_setOf_le 0
+    haveI := hg.continuous.compactSpace_setOfPred_le 0
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)).boundaryMaslovIndex hn
         (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
@@ -522,7 +522,7 @@ theorem sublevelBoundaryMaslovIndex_eq_sublevelBoundaryDegree
     (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       oM.sublevelBoundaryDegree hn hg h0 (maslovPhaseMap.comp Ψ) := by
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryDegree_def, boundaryMaslovIndex_def]
 
 /-- The pointwise product of two maps from the boundary of `{g ≤ 0}` to `Sp(2n)` has the sum of
@@ -531,7 +531,7 @@ theorem sublevelBoundaryMaslovIndex_mul
     (Ψ Ψ' : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     oM.sublevelBoundaryMaslovIndex hn hg h0 (Ψ * Ψ') =
       oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ + oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   simp only [sublevelBoundaryMaslovIndex_def, boundaryMaslovIndex_mul]
 
 /-- Homotopic maps from the boundary of `{g ≤ 0}` to `Sp(2n)` have the same boundary Maslov
@@ -539,7 +539,7 @@ index on `{g ≤ 0}`. -/
 theorem sublevelBoundaryMaslovIndex_eq_of_homotopy
     {Ψ Ψ' : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)} (F : Ψ.Homotopy Ψ') :
     oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ = oM.sublevelBoundaryMaslovIndex hn hg h0 Ψ' := by
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   rw [sublevelBoundaryMaslovIndex_def, sublevelBoundaryMaslovIndex_def]
   exact boundaryMaslovIndex_eq_of_homotopy _ _ _ _ _ F
 
@@ -594,7 +594,7 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
     (Ψ : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic n ℝ)) :
     letI := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
     haveI := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
-    haveI := hg.continuous.compactSpace_setOf_le 0
+    haveI := hg.continuous.compactSpace_setOfPred_le 0
     (o.toHomologicalOrientation hn).sublevelBoundaryMaslovIndex hn hg h0 Ψ =
       ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
           ((𝓡∂ 2).interiorOpens _)).toInterior.boundaryMaslovIndex
@@ -602,7 +602,7 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
           (boundary_scalarRegularSublevel_eq_sublevelBoundary h0 hn (by simp) hg).subset)) := by
   let := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
   have := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   let S := {x | g x ≤ 0}
   let U : TopologicalSpace.Opens M := hg.continuous.sublevelOpens 0
   have hint := interior_scalarRegularSublevel_eq_range_inclusion h0 hn (m := ∞) (by simp) hg
@@ -838,7 +838,7 @@ theorem symplecticChernNumber_eq_sum_maslovIndex
             (φ i)).toBasedLoop := by
   let := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
   have := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
-  have := hg.continuous.compactSpace_setOf_le 0
+  have := hg.continuous.compactSpace_setOfPred_le 0
   intro φ hφ hφo hdisj hcover
   rw [symplecticChernNumber_eq_boundaryMaslovIndex G _ hn hg h0 hΦ₁ hΦ₁σ hΦ₂ hΦ₂σ Ψ hΨ,
     Manifold.Orientation.sublevelBoundaryMaslovIndex_toHomologicalOrientation]

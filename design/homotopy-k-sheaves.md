@@ -382,7 +382,8 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   subset of `EuclideanSpace ℝ (Fin n)` that carries `N` to the trace of
   `∅`, of `{y | 0 ≤ y 0}` or of the whole space: the plan's condition on
   `N`. Examples: `isTameBoundarySubset_empty` and
-  `isTameBoundarySubset_boundary`.
+  `isTameBoundarySubset_boundary`. They are in
+  `LocalHomology/TameBoundarySubset.lean`.
 - `SymplecticGeometry.relativeConeKPresheaf R X N (n + 1) : KPresheaf (CochainComplex A ℤ) (TopCat.of (OnePoint X))`,
   defined for coefficients `R` in an abelian category `A` with coproducts,
   as Tau Ceti's `localChainKPresheaf`, and for any degree `p : ℤ` in
@@ -490,8 +491,9 @@ In this order; 1, 3 and 4 can start at once and side by side.
    it.
 2. `IntervalDiagram/Product.lean`: `tensor`, `hocolimTensor`, its
    naturality and associativity. Needs 1.
-3. `LocalHomology/RelativeCone.lean`: `IsTameBoundarySubset`,
-   `relativeConeKPresheaf`, its homotopy axioms and purity, and
+3. `LocalHomology/RelativeCone.lean`: `IsTameBoundarySubset` (in
+   `LocalHomology/TameBoundarySubset.lean`), `relativeConeKPresheaf`, its
+   homotopy axioms and purity, and
    `relativeConeHomologyZeroIso`.
 4. `Pure/Complex.lean`. Independent of 1–3.
 5. `KSheaf/Hocolim.lean`. Needs 1.

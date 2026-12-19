@@ -25,7 +25,7 @@ which glues the local lifts of Tau Ceti's `ContMDiffAt.exists_vectorField_mfderi
 Along `W`, the derivative of `g ∘ ι` is that of `g` along `V`.
 
 So the convergence statement for compact relative superlevel sets
-(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`) applies to `W`
+(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le`) applies to `W`
 and `g ∘ ι`, and its curves, carried to `N` by `ι` (Tau Ceti's
 `IsMIntegralCurveOn.map_of_mfderiv_eq`), are integral curves of `V`. This gives
 `SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv`: if the set
@@ -104,7 +104,7 @@ theorem exists_isMIntegralCurveOn_Ici_tendsto_of_mem_range_mfderiv {ι : M → N
     rw [← hWV y hy, ← map_zero (mfderiv I J ι y)]
     exact fun h' ↦ h ((hιd y hy).injective h')
   have hKsub : K ⊆ U := hKU ▸ inter_subset_left
-  obtain ⟨γ, hγ0, hγ, hmaps, hlim⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
+  obtain ⟨γ, hγ0, hγ, hmaps, hlim⟩ := exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le
     (v := W) (g := g ∘ ι) hW hU hK hKU (fun y hy ↦ (hg y hy).comp y (hιm y hy))
     (fun y hy h ↦ hgW y hy ▸ hgV y hy (hW0 y hy h))
     (fun y hy h ↦ hp y hy (by simpa [h] using (hWV y (hKsub hy)).symm)) hx

@@ -201,7 +201,7 @@ def flowOutInteriorPoint
     (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   have hlt := hW.completionHeight_flowOf_completionField_completionEnd_zero_lt hT hu (e φ)
-  ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 hlt⟩
+  ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOfPred_completionHeight_le_iff hT.le _).2 hlt⟩
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [IsManifold IB ∞ B] [FiniteDimensional ℝ E]
   [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]

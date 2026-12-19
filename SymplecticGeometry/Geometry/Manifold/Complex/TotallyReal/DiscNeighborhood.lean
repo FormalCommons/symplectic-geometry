@@ -82,7 +82,7 @@ inside the set of pairs `(z, A)` for which `σ`, read through the derivative of 
 (`PartialDiffeomorph.forall_eval₂_mfderiv_pushforwardEndomorphism_symm_pos_iff`). Since `J₁''` at
 such a point is `J'` read through `Ψ`, the same iff shows that `σ` tames `J'` at the points of
 the disc, and taming is open in the point
-(`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`).
+(`TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_eval₂_pos`).
 
 The theorem first reduces to the case of a smooth embedding of all of `F` whose tangent images
 are totally real everywhere. Since `ι` is an injective immersion near the compact
@@ -294,7 +294,7 @@ private theorem exists_isIntegrable_nhds_disc_of_source
       fun u hu ↦ hJz ⟨_, hx'⟩ ▸ hσx u hu
     rw [hΨι] at h
     exact h v hv
-  have hT := σ.isOpen_setOf_forall_eval₂_pos isOpen_univ
+  have hT := σ.isOpen_setOfPred_forall_eval₂_pos isOpen_univ
     J'.toEndomorphism.contMDiff.continuous.continuousOn
   refine ⟨J', _, O, ⟨_, hT⟩, (hZ.image continuous_subtypeVal).image_of_continuousOn
       (Ψ.contMDiffOn.continuousOn.mono fun _ h ↦ (hZW h).1),

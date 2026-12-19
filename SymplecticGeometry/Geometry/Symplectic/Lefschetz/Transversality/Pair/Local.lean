@@ -243,7 +243,7 @@ private theorem isCompact_paramSet {R : ℝ} (hR : 1 ≤ R) : IsCompact (paramSe
       (isClosed_iInter fun o ↦ isClosed_le
         (continuous_norm.comp (EuclideanSpace.proj (𝕜 := ℂ) (Sum.inr o)).continuous)
         continuous_const)
-  exact (PiLp.isCompact_setOf_forall_norm_apply_le R).of_isClosed_subset hclosed
+  exact (PiLp.isCompact_setOfPred_forall_norm_apply_le R).of_isClosed_subset hclosed
     fun _ hx ↦ norm_apply_le_of_mem_paramSet hR hx
 
 omit [DecidableEq σ] in

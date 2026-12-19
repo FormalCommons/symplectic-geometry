@@ -53,7 +53,7 @@ In the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
 * `contDiffAt_reading_sub_smul_sum_criticalPointCorrection_peakPair`,
   `contMDiff_sub_smul_sum_criticalPointCorrection_peakPair`: smoothness of the summed section.
 * `eventually_nhdsSet_sub_smul_sum_criticalPointCorrection_peakPair_eq_self`,
-  `setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero`: near the zero set of `s₁` the
+  `setOfPred_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero`: near the zero set of `s₁` the
   summed section is `s₁`, and it has the zeros of `s₁`, when the balls miss that zero set.
 * `isQuasiholomorphic_sub_smul_sum_criticalPointCorrection_peakPair`,
   `mem_of_oneZeroPart_powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero`,
@@ -236,7 +236,7 @@ omit [T2Space M] in
 disjoint and miss the zero set of `s`. If, for each `a ∈ T`, the section changed at `a` alone
 has no zero on `K a`, then the section changed at every centre of `T` has the zero set of
 `s`. -/
-theorem setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hr : 0 < r)
+theorem setOfPred_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hr : 0 < r)
     (hd : (T : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r)
     (hZ : ∀ a ∈ T, Disjoint ((D.chart k a).symm '' closedBall 0 r) {y | s y = 0})
     (hne : ∀ a ∈ T, ∀ y ∈ (D.chart k a).symm '' closedBall 0 r,
@@ -244,7 +244,7 @@ theorem setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hr : 0 < r)
     {y | (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y = 0} =
       {y | s y = 0} := by
   simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib] at hne ⊢
-  exact D.setOf_add_sum_apply_eq_zero (x := fun b ↦ b) s
+  exact D.setOfPred_add_sum_apply_eq_zero (x := fun b ↦ b) s
     (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hd hZ hne
 
 /-! ### Quasiholomorphy, zeros of `∂` and nondegenerate centres -/
@@ -385,7 +385,7 @@ theorem IsUniformlyTransverse.exists_eventually_sub_smul_sum_criticalPointCorrec
   have hZT : ∀ a ∈ T, Disjoint ((D.chart k a).symm '' closedBall 0 r) {y | s k y = 0} :=
     fun a ha ↦ (hZk a (hT a ha)).mono_left (Set.image_mono (closedBall_subset_closedBall hrR))
   exact ⟨D.eventually_nhdsSet_sub_smul_sum_criticalPointCorrection_peakPair_eq_self hk hr hrk hZT,
-    D.setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero hr hd hZT⟩
+    D.setOfPred_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero hr hd hZT⟩
 
 end SymplecticGeometry
 

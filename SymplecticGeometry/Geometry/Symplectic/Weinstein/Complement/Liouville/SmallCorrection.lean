@@ -162,7 +162,7 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hK : IsCompact {p : ManifoldTotalSpace Circle
       (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
-    isCompact_setOf_abs_snd_le r₃
+    isCompact_setOfPred_abs_snd_le r₃
   obtain ⟨C₀, hC₀, hpolar⟩ :=
     exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar hk hαQ hcurv hτ hΨ hs h0 hband
   -- The differentials of the radius and of `g₀` are bounded on the compact band.

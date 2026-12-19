@@ -85,7 +85,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have asymptotically holomorphic components and be
 uniformly transverse with constant `η > 0`. For every `r > 0` and `k` large, the following
 holds. Let `S`, `x`, `c` and `t` be as in
-`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`: each `t i` is a
+`SymplecticGeometry.IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero`: each `t i` is a
 correction of `s₀ k` at `x i` with radius `r` and shift `c i` in the sense of `IsPairCorrection`
 (the base-point corrections of both components at a zero of `s₀ k`, or minus the critical-point
 correction of one component at a point of `pencilCriticalSet J k (s₀ k)`), the images

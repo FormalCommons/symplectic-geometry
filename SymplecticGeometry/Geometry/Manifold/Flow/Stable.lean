@@ -36,7 +36,7 @@ flow by a level that its field crosses upwards.
 * `IsMIntegralCurve.apply_zero_mem_stableSet_of_eventuallyEq`: the same for any integral curve
   `γ` of `Y` that tends to `q` and stays in `K` for `t ≥ 0`, in place of a `Φ`-orbit. It applies
   to an orbit of a flow on an open subset, carried to the manifold.
-* `Flow.stableSet_subset_setOf_lt`: if the orbits of `Φ` are integral curves of `v` and
+* `Flow.stableSet_subset_setOfPred_lt`: if the orbits of `Φ` are integral curves of `v` and
   `0 < dg(v)` on the level `g ⁻¹' {c}`, then the stable set of a point of `{g < c}` lies in
   `{g < c}`, since forward orbits that start in `{c ≤ g}` stay there.
 
@@ -181,7 +181,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 integral curves of a vector field `v`, and `g` a differentiable function with `dg(v) > 0` at the
 points of `g ⁻¹' {c}`. Then forward orbits that start in `{c ≤ g}` stay there, so the stable set
 of a point `p` with `g p < c` lies in `{g < c}`. -/
-theorem stableSet_subset_setOf_lt {Φ : Flow ℝ M} {v : (x : M) → TangentSpace I x}
+theorem stableSet_subset_setOfPred_lt {Φ : Flow ℝ M} {v : (x : M) → TangentSpace I x}
     (hΦ : ∀ x, IsMIntegralCurve (fun t ↦ Φ t x) v) {g : M → ℝ}
     (hg : MDifferentiable I 𝓘(ℝ) g) {c : ℝ} (hgv : ∀ x, g x = c → 0 < mvfderiv I g x (v x))
     {p : M} (hp : g p < c) :

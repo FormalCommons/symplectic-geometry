@@ -112,7 +112,7 @@ theorem rightInverseNorm_eq_zero_of_subsingleton [Subsingleton F] (f : E →L[�
   le_antisymm ((rightInverseNorm_le (g := 0) (Subsingleton.elim _ _)).trans_eq norm_zero)
     (rightInverseNorm_nonneg f)
 
-theorem isClosed_setOf_comp_eq_id (f : E →L[𝕜] F) :
+theorem isClosed_setOfPred_comp_eq_id (f : E →L[𝕜] F) :
     IsClosed {g : F →L[𝕜] E | f ∘L g = ContinuousLinearMap.id 𝕜 F} :=
   isClosed_eq (compL 𝕜 F E F f).continuous continuous_const
 
@@ -360,7 +360,7 @@ theorem exists_rightInverse_norm_eq {f : E →L[𝕜] F}
     (hf : ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F) :
     ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F ∧ ‖g‖ = rightInverseNorm f := by
   have := FiniteDimensional.proper 𝕜 (F →L[𝕜] E)
-  obtain ⟨g, hg, he⟩ := (isClosed_setOf_comp_eq_id f).exists_infDist_eq_dist hf 0
+  obtain ⟨g, hg, he⟩ := (isClosed_setOfPred_comp_eq_id f).exists_infDist_eq_dist hf 0
   exact ⟨g, hg, by rw [rightInverseNorm_def, he, dist_zero_left]⟩
 
 /-- **Right inverses of bounded norm.** For finite-dimensional spaces over a proper field, a
