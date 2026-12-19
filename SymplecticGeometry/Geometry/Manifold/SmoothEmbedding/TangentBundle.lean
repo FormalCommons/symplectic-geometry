@@ -37,7 +37,8 @@ the proof of Tau Ceti's private `TauCeti.SmoothEmbedding.contMDiff_tangentSpaceE
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 5.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 5.
 -/
 
 public section

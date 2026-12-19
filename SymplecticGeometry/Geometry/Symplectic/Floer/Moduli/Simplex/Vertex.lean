@@ -13,34 +13,42 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamil
 /-!
 # Floer data over a simplex with given faces
 
-A tame family of almost complex structures over the `(n + 1)`-simplex, smooth in the charts of
-`M` and restricting on each face to the structures of a family of Floer data `Floer.JHSimplex`,
-can be changed near the vertices so that it is constant near each of them, equal there to its
-structure at the vertex, while it stays tame, smooth in the charts and unchanged on the faces
-(`SymplecticGeometry.Floer.JHSimplex.exists_J_eventually_eq_vertex`). This is the step that
-brings the structures of a family over the simplex into the form that `Floer.JHSimplex` asks for
-near the vertices.
+The data of families of Floer data `Floer.JHSimplex` over the faces of the `(n + 1)`-simplex
+extend to the simplex, but the extensions need not be constant near the vertices, as
+`Floer.JHSimplex` asks. This file changes them near the vertices, keeping them on the faces, and
+then assembles a family of Floer data over the simplex with the given faces.
 
-Near a vertex `v`, the Cayley coordinate of the family relative to its structure at `v` is
-multiplied by `1 - χ v`, for cutoffs `χ v` that are `1` near `v` and have disjoint supports
-(`SymplecticGeometry.exists_contDiff_pairwise_disjoint_tsupport`). The rescaled family is
-tame and smooth in the charts by
+Both steps use the same two facts. Near a vertex `v`, every face through a point carries the
+value of the family at `v`, since the families of the faces are constant near their vertices
+(`SymplecticGeometry.eventually_forall_simplexCoordsMap_succAbove_eq_imp`); and there are smooth
+cutoffs `χ v`, equal to `1` near `v`, with disjoint supports inside those neighbourhoods
+(`SymplecticGeometry.exists_contDiff_pairwise_disjoint_tsupport`).
+
+For the Hamiltonians
+(`SymplecticGeometry.Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`) the new family is
+`H' + ∑ v, χ v • (H' v - H')`, with `H' v` the value of `H'` at the vertex `v`.
+Where a face meets the support of `χ v` it already carries `H' v`, so nothing changes there.
+
+For the almost complex structures
+(`SymplecticGeometry.Floer.JHSimplex.exists_J_eventually_eq_vertex`) the structures do not form a
+vector space, and tameness must be kept. Near a vertex `v`, the Cayley coordinate of the family
+relative to its structure at `v` is multiplied by `1 - χ v`. The rescaled family is tame and
+smooth in the charts by
 `TauCeti.SmoothTwoForm.Compatible.exists_smul_cayleyCoord_family`. On the faces near `v` the
-structures already equal the one at `v`, since the families of the faces are constant near their
-vertices, so the rescaling does not change them there.
+structures already equal the one at `v`, so the rescaling does not change them there.
 
-Together with the same step for the Hamiltonians
-(`SymplecticGeometry.Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`), this turns
-extensions of the data of families over the faces of the `(n + 1)`-simplex into a family of
-Floer data over the simplex whose faces are the given ones
+Together, the two steps turn extensions of the data of families over the faces of the
+`(n + 1)`-simplex into a family of Floer data over the simplex whose faces are the given ones
 (`SymplecticGeometry.Floer.JHSimplex.exists_forall_pullback_δ_eq`). Its structures and
 Hamiltonians at a vertex are those of a face through it at one of that face's vertices, so they
 are compatible and nondegenerate there.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.JHSimplex.exists_J_eventually_eq_vertex`: the family made constant
-  near the vertices, keeping the faces.
+* `SymplecticGeometry.Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`: an extension of
+  the Hamiltonians of the faces made constant near the vertices, keeping the faces.
+* `SymplecticGeometry.Floer.JHSimplex.exists_J_eventually_eq_vertex`: a tame family of almost
+  complex structures made constant near the vertices, keeping the faces.
 * `SymplecticGeometry.Floer.JHSimplex.exists_forall_pullback_δ_eq`: a family of Floer data over
   the simplex with the given faces, from extensions of the face data.
 
@@ -60,6 +68,77 @@ namespace SymplecticGeometry.Floer.JHSimplex
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **The extended Hamiltonians can be made constant near the vertices, keeping the faces.** Let
+`σ i`, for `i : Fin (n + 2)`, be families of Floer data over the faces of the `(n + 1)`-simplex,
+and let `H'` be a family of time-dependent Hamiltonians indexed by `Fin (n + 1) → ℝ`,
+`1`-periodic in time, smooth on the simplex times `ℝ × M` in the form of
+`JHSimplex.exists_contMDiffOn_H`, whose value on the face `i` is the Hamiltonian of `σ i`, as
+`exists_extension_H` gives. Then there is a family `H''` with the same three properties that, near
+each vertex `v` of the simplex, equals the value of `H'` at `v`. -/
+theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
+    (H' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ) (hper : ∀ x t, H' x (t + 1) = H' x t)
+    (hH' : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ H' p.1.1 p.1.2 p.2)
+      ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ))
+    (hface : ∀ i (y : orderPolytope (Fin n)), H' (simplexCoordsMap i.succAbove y) = (σ i).H y) :
+    ∃ H'' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ, (∀ x t, H'' x (t + 1) = H'' x t) ∧
+      ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
+        (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ H'' p.1.1 p.1.2 p.2)
+        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) ∧
+      (∀ i (y : orderPolytope (Fin n)), H'' (simplexCoordsMap i.succAbove y) = (σ i).H y) ∧
+      ∀ v, ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), H'' x = H' (simplexVertex (n + 1) v) := by
+  -- The witness is `H' + ∑ v, χ v • (H' v - H')`, with `H' v` the value at the vertex `v`, for
+  -- smooth cutoffs `χ v` at the vertices with disjoint supports, each supported where the faces
+  -- carry that value.
+  classical
+  set Hv : Fin (n + 2) → ℝ → M → ℝ := fun v ↦ H' (simplexVertex (n + 1) v) with hHv
+  -- near each vertex `v`, the faces carry the value of `H'` at `v`
+  have hN (v : Fin (n + 2)) : {x | ∀ i (y : orderPolytope (Fin n)),
+      simplexCoordsMap i.succAbove (y : Fin n → ℝ) = x → (σ i).H y = Hv v} ∈
+        𝓝 (simplexVertex (n + 1) v) :=
+    eventually_forall_simplexCoordsMap_succAbove_eq_imp
+      (G := fun x : orderPolytope (Fin (n + 1)) ↦ H' x) (g := fun i y ↦ (σ i).H y)
+      (fun i y ↦ by rw [coe_simplexCoordsRestrict, hface]) (fun i w ↦ (σ i).eventually_H_eq w) v
+  obtain ⟨χ, hχ, -, hχ1, hχ0, hχN, -⟩ :=
+    exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
+  refine ⟨fun x t m ↦ H' x t m + ∑ v, χ v x * (Hv v t m - H' x t m), fun x t ↦ ?_, ?_,
+    fun i y ↦ ?_, fun v ↦ ?_⟩
+  · simp only [hHv, hper]
+  · have hHv' (v : Fin (n + 2)) : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ)
+        (⊤ : ℕ∞) (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ Hv v p.1.2 p.2)
+        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) := by
+      have hm : ContMDiff (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I)
+          (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
+          (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ ((simplexVertex (n + 1) v, p.1.2), p.2)) :=
+        (contMDiff_const.prodMk_space (contDiff_snd.contMDiff.comp contMDiff_fst)).prodMk
+          contMDiff_snd
+      exact hH'.comp hm.contMDiffOn fun p _ ↦
+        ⟨⟨simplexVertex_mem (n + 1) v, mem_univ _⟩, mem_univ _⟩
+    have hχ' (v : Fin (n + 2)) : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ)
+        (⊤ : ℕ∞) (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ χ v p.1.1)
+        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) :=
+      ((hχ v).contMDiff.comp (contDiff_fst.contMDiff.comp contMDiff_fst)).contMDiffOn
+    exact hH'.add (contMDiffOn_finsetSum (t := Finset.univ)
+      (f := fun v (p : ((Fin (n + 1) → ℝ) × ℝ) × M) ↦
+        χ v p.1.1 * (Hv v p.1.2 p.2 - H' p.1.1 p.1.2 p.2))
+      fun v _ ↦ (hχ' v).mul ((hHv' v).sub hH'))
+  · -- on a face, `χ v x ≠ 0` only where the face already carries the value at `v`
+    ext t m
+    beta_reduce
+    rw [Finset.sum_eq_zero fun v _ ↦ ?_, add_zero, hface]
+    by_cases h : χ v (simplexCoordsMap i.succAbove y) = 0
+    · rw [h, zero_mul]
+    · rw [hface, ← hχN v (subset_tsupport _ h) i y rfl, sub_self, mul_zero]
+  · -- near `v`, `χ v = 1` and every other cutoff vanishes
+    have h0 : ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), ∀ w, w ≠ v → χ w x = 0 :=
+      Filter.eventually_all.2 fun w ↦
+        Filter.eventually_imp_distrib_left.2 fun hw ↦ hχ0 v w (Ne.symm hw)
+    filter_upwards [hχ1 v, h0] with x h1 h0
+    ext t m
+    rw [Finset.sum_eq_single v (fun w _ hw ↦ by rw [h0 w hw, zero_mul])
+      (fun h ↦ absurd (Finset.mem_univ v) h), h1]
+    simp only [Pi.one_apply, one_mul, add_sub_cancel, hHv]
 
 /-- **Making a family of tame structures constant near the vertices, keeping the faces.** Let
 `J` be a family of smooth almost complex structures over the `(n + 1)`-simplex, tamed by `ω`,
