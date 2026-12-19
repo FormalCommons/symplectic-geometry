@@ -5,16 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 import Mathlib.Order.Fin.Tuple
 
 /-!
 # Adding a vertex to a stratum
 
 For a stratum `s` of a triple `t` (`Stratum t`, in
-`SymplecticGeometry.AlgebraicTopology.FlowCategory.Module`) and a vertex `v` of `t.σ` that `s`
-does not keep, `Stratum.addVertex` is the stratum with the vertices of `s` and `v`, and the same
-cut pairs [Pardon2016, §7.1].
+`SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic`) and a vertex `v` of `t.σ`
+that `s` does not keep, `Stratum.addVertex` is the stratum with the vertices of `s` and `v`, and
+the same cut pairs [Pardon2016, §7.1].
 
 ## Main definitions and results
 
