@@ -8,7 +8,7 @@ module
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.Sets.VietorisTopology
 public import Mathlib.Topology.UnitInterval
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 import TauCeti.Topology.Path.Extend.Real
@@ -18,7 +18,7 @@ import TauCeti.Topology.Path.Extend.Real
 
 The flow lines of `Floer.simplexFlowField n` on the simplex `orderPolytope (Fin n)` are the
 `Floer.SimplexFlowLine n` of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic`. This file counts the
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine`. This file counts the
 non-constant ones up to translation of time, chains them into broken lines that run from the
 top vertex `n` down to `0`, and shows that these chains are in bijection with the cube `[0, 1]ⁿ⁻¹`.
 
