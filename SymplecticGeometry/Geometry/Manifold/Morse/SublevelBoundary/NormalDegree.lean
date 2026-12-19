@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.Trajec
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DomRestrict
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Local
 
 /-!
 # The normal degree of the pushed-down attaching sphere
@@ -36,11 +36,11 @@ itself: off the source of the chart at `q`, `ν_q` takes junk values, which may 
 on no trajectory to `q`, and the sign depends on the choice of `o'`. Inside the source, when `q`
 has index `m` and `X` is linear in the chart `φ_q`, the zeros are controlled. On the level `d`,
 `f = f q + ‖ψ_q‖²` where `ν_q` vanishes, so the zeros lie on the sphere of radius `√(d - f q)` of
-the normalized chart `ψ_q`, and they form a compact set once that sphere lies in the chart's
-target. Near `q`, the stable set `W^s(q)` is the set where `ν_q` vanishes, so the zeros close to
-`q` in the chart are the points that `σ_d` sends to `W^s(q)`; these are finitely many when `X`
-is Morse–Smale. Whether every point that `σ_d` sends to `W^s(q)` is close to `q` in the chart is
-not proved here.
+the normalized chart `ψ_q`, and they form a compact set once the part of that sphere where `ν_q`
+vanishes lies in the chart's target. Near `q`, the stable set `W^s(q)` is the set where `ν_q`
+vanishes, so the zeros close to `q` in the chart are the points that `σ_d` sends to `W^s(q)`;
+these are finitely many when `X` is Morse–Smale. Whether every point that `σ_d` sends to
+`W^s(q)` is close to `q` in the chart is not proved here.
 
 ## Main declarations
 
@@ -59,18 +59,17 @@ not proved here.
   sphere of radius `√(d - f q)` of the normalized chart at `q`.
 * `TauCeti.IsAdaptedPseudoGradient.exists_forall_normalMap_eq_zero_iff_mem_stableSet`: close to
   `q` in the chart, the zeros of the map are the points that `σ_d` sends to `W^s(q)`, and
-  `TauCeti.IsAdaptedPseudoGradient.exists_finite_setOfPred_normalMap_eq_zero`: under the
-  Morse–Smale condition, these are finitely many.
+  `TauCeti.IsAdaptedPseudoGradient.finite_setOfPred_normalMap_eq_zero`: under the Morse–Smale
+  condition, these are finitely many, on any ball around `q` on which `ν_q` vanishes only on
+  `W^s(q)`; the radius of such a ball does not depend on the level `d`.
 
 The shrinking lemma is an instance of
 `TauCeti.HomologicalOrientation.localDegree_domRestrict_eq_of_le`, the form of excision for a map
-that is continuous only on an open set. The description of `W^s(q)` near `q` in the
-normalized chart,
-`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`,
-is Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff` read in the
-normalized coordinates, and the proof of
-`TauCeti.MorseChart.apply_eq_add_norm_sq_of_take_eq_zero` follows that of
-`TauCeti.MorseOrientation.BandCellChoice.apply_eq_add_norm_sq` for a Morse chart.
+that is continuous only on an open set. The description of `W^s(q)` near `q` is
+`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`
+(`SymplecticGeometry/Geometry/Manifold/Morse/PseudoGradient/Local.lean`), and the formula for
+`f` where `ν_q` vanishes is `TauCeti.MorseChart.apply_eq_add_norm_sq_of_take_eq_zero`
+(`SymplecticGeometry/Geometry/Manifold/Morse/DescendingCell.lean`).
 
 ## References
 
@@ -90,42 +89,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-
-namespace MorseChart
-
-variable {x : M} (φ : MorseChart E f x) {m : ℕ} (hm : manifoldMorseIndex 𝓘(ℝ, E) f x = m)
-  (hmE : m ≤ finrank ℝ E)
-include hm
-
-omit [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
-
-/-- When the Morse index is `m`, the first `m` normalized coordinates of a vector vanish exactly
-when its chart coordinates of negative weight vanish. -/
-theorem take_normalizedCoord_eq_zero_iff (v : E) :
-    EuclideanSpace.take hmE (φ.normalizedCoord v) = 0 ↔
-      ∀ i, φ.weight i < 0 → φ.coord v i = 0 := by
-  subst hm
-  rw [EuclideanSpace.take_eq_zero_iff, ← (Tuple.sort φ.weight).forall_congr_right
-    (q := fun i ↦ φ.weight i < 0 → φ.coord v i = 0)]
-  refine forall_congr' fun j ↦ ?_
-  rw [φ.weight_sort_apply, normalizedCoord_apply, mul_eq_zero, inv_eq_zero,
-    or_iff_right (by positivity)]
-  split_ifs with hj <;> simp [hj]
-
-/-- **`f` on the stable coordinate plane of a normalized chart.** When the Morse index is `m` and
-the first `m` normalized coordinates of a point `y` of the chart source vanish, `f y` is the
-critical value plus the square of the norm of the normalized chart at `y`. -/
-theorem apply_eq_add_norm_sq_of_take_eq_zero {y : M} (hy : y ∈ φ.toChart.source)
-    (h0 : EuclideanSpace.take hmE (φ.normalizedChart y) = 0) :
-    f y = f x + ‖φ.normalizedChart y‖ ^ 2 := by
-  rw [φ.eq_quadratic_normalizedChart hy, EuclideanSpace.real_norm_sq_eq]
-  refine congrArg (f x + ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
-  split_ifs with hj
-  · rw [(EuclideanSpace.take_eq_zero_iff hmE).1 h0 j (hm ▸ hj)]
-    ring
-  · rw [one_mul]
-
-end MorseChart
 
 namespace IsAdaptedPseudoGradient
 
@@ -228,32 +191,6 @@ theorem normalDegree_eq_sum_localIndex (h : ContinuousOn (hX.normalMap φ φq hk
   exact HomologicalOrientation.localDegree_eq_sum_localIndex _ o' finrank_euclideanSpace_fin
     finrank_euclideanSpace_fin _ hfin
 
-/-- **The stable set near a critical point in normalized coordinates.** Let `X` be the linear
-field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse chart `φ_q` at a critical point `q` of index `n`. On a small
-ball of the normalized chart `ψ_q` around `q`, a point lies in the stable set `W^s(q)` exactly
-when its first `n` normalized coordinates vanish. -/
-theorem exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero
-    (hφq : ∀ y ∈ φq.toChart.source, φq.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φq.toChart y (X y)) =
-      fun i ↦ -(φq.weight i * φq.coord (φq.toChart y) i))
-    {n : ℕ} (hn : manifoldMorseIndex 𝓘(ℝ, E) f q = n) (hnE : n ≤ finrank ℝ E) :
-    ∃ ρ > 0, ∀ y ∈ φq.toChart.source, ‖φq.normalizedChart y‖ < ρ →
-      (y ∈ hX.flow.stableSet q ↔ EuclideanSpace.take hnE (φq.normalizedChart y) = 0) := by
-  obtain ⟨δ, hδ, hs⟩ := hX.exists_forall_mem_stableSet_iff φq hφq
-  have h2 : 0 < √2 := by positivity
-  refine ⟨δ / √2, by positivity, fun y hy hyρ ↦ ?_⟩
-  rw [MorseChart.normalizedChart_apply] at hyρ ⊢
-  rw [φq.take_normalizedCoord_eq_zero_iff hn hnE]
-  refine hs y hy ((pi_norm_lt_iff hδ).2 fun i ↦ ?_)
-  have h1 := PiLp.norm_apply_le (φq.normalizedCoord (φq.toChart y))
-    ((Tuple.sort φq.weight).symm i)
-  rw [MorseChart.normalizedCoord_apply, Equiv.apply_symm_apply, norm_mul, norm_inv,
-    Real.norm_of_nonneg h2.le] at h1
-  rw [lt_div_iff₀ h2] at hyρ
-  calc ‖φq.coord (φq.toChart y) i‖
-      = √2 * ((√2)⁻¹ * ‖φq.coord (φq.toChart y) i‖) := by field_simp
-    _ ≤ √2 * ‖φq.normalizedCoord (φq.toChart y)‖ := by gcongr
-    _ < δ := by linarith
-
 /-- **The zeros of the normal map near `q` are the points of the pushed-down sphere on
 `W^s(q)`.** Let `q` have index `m`, and let `X` be the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse
 chart `φ_q`. There is a radius `ρ > 0` such that, at every level, a point `w` of the sphere whose
@@ -310,11 +247,13 @@ theorem norm_normalizedChart_levelPoint_eq_sqrt {w : sphere (0 : EuclideanSpace 
 
 /-- **The zeros of the normal map form a compact set.** Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`, let `q` have index `m`, and let the
-sphere of radius `√(d - f q)` lie in the target of the normalized chart `ψ_q`. Then the points `w`
-of the unit sphere of `ℝᵐ⁺¹` whose push-down `σ_d w` lies in the source of the chart `φ_q` and at
-which the normal map vanishes form a compact set. -/
+points of the sphere of radius `√(d - f q)` whose first `m` coordinates vanish lie in the target
+of the normalized chart `ψ_q`. Then the points `w` of the unit sphere of `ℝᵐ⁺¹` whose push-down
+`σ_d w` lies in the source of the chart `φ_q` and at which the normal map vanishes form a compact
+set. -/
 theorem isCompact_setOfPred_normalMap_eq_zero
-    (hsph : sphere 0 √(d - f q) ⊆ φq.normalizedChart.target) :
+    (hsph : sphere 0 √(d - f q) ∩ {v | EuclideanSpace.take ((Nat.le_succ m).trans hk) v = 0} ⊆
+      φq.normalizedChart.target) :
     IsCompact {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 |
       hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
         φq.toChart.source ∧ hX.normalMap φ φq hk ε d w = 0} := by
@@ -325,7 +264,7 @@ theorem isCompact_setOfPred_normalMap_eq_zero
   have hK : IsCompact K :=
     ((isCompact_sphere _ _).inter_right
       (isClosed_eq (EuclideanSpace.continuous_take _) continuous_const)).image_of_continuousOn
-      (e.continuousOn_symm.mono (inter_subset_left.trans hsph))
+      (e.continuousOn_symm.mono hsph)
   have hσ : Continuous fun w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦
       hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
     (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd hgap).comp_continuous
@@ -342,7 +281,7 @@ theorem isCompact_setOfPred_normalMap_eq_zero
       exact h0
   · rintro ⟨v, ⟨hv, hv0⟩, hvw⟩
     simp only at hvw
-    have hvt := hsph hv
+    have hvt := hsph ⟨hv, hv0⟩
     refine ⟨hsrc ▸ hvw ▸ e.map_target hvt, ?_⟩
     rw [normalMap_def]
     have : e (e.symm v) = v := e.right_inv hvt
@@ -350,27 +289,32 @@ theorem isCompact_setOfPred_normalMap_eq_zero
     rw [← hv0, ← this]
 
 /-- **Finitely many zeros near `q`.** Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`, let `f` be Morse, `X` Morse–Smale and
-equal to the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse chart `φ_q` at a point `q` of index `m`,
-and let `f q < d`. Then for some radius `ρ > 0`, the points `w` of the sphere whose push-down
-`σ_d w` lies in the source of `φ_q` at normalized norm less than `ρ` and at which the normal map
-vanishes are finitely many. -/
-theorem exists_finite_setOfPred_normalMap_eq_zero (h : hX.IsMorseSmale) (hf : IsMorse 𝓘(ℝ, E) f)
-    (hφq : ∀ y ∈ φq.toChart.source, φq.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φq.toChart y (X y)) =
-      fun i ↦ -(φq.weight i * φq.coord (φq.toChart y) i))
-    (hqd : f q < d) :
-    ∃ ρ > 0, {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 |
+`TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`, let `f` be Morse, `X` Morse–Smale, `q`
+of index `m`, and `f q < d`. Let `ρ` be a radius such that every point `y` of the source of `φ_q`
+with `‖ψ_q y‖ < ρ` at which the first `m` normalized coordinates vanish lies in `W^s(q)`; the
+condition does not involve `d`, and
+`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`
+gives such a `ρ > 0` when `X` is the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in `φ_q`. Then the points `w`
+of the sphere whose push-down `σ_d w` lies in the source of `φ_q` at normalized norm less than `ρ`
+and at which the normal map vanishes are finitely many. -/
+theorem finite_setOfPred_normalMap_eq_zero (h : hX.IsMorseSmale) (hf : IsMorse 𝓘(ℝ, E) f)
+    (hqd : f q < d) {ρ : ℝ}
+    (hρ : ∀ y ∈ φq.toChart.source, ‖φq.normalizedChart y‖ < ρ →
+      EuclideanSpace.take ((Nat.le_succ m).trans hk) (φq.normalizedChart y) = 0 →
+      y ∈ hX.flow.stableSet q) :
+    {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 |
       hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
         φq.toChart.source ∧
       ‖φq.normalizedChart
           (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))‖ <
         ρ ∧ hX.normalMap φ φq hk ε d w = 0}.Finite := by
-  obtain ⟨ρ, hρ, hs⟩ := hX.exists_forall_normalMap_eq_zero_iff_mem_stableSet φ φq hk ε hφq hmq
   have hfin := hX.finite_sphere_levelPoint_morseCellMap_mem_stableSet φ hφ hk hkp hε hdisc h hf
     (by rw [hmq]) hqd hd hgap
-  refine ⟨ρ, hρ, (hfin.preimage Subtype.val_injective.injOn).subset ?_⟩
+  refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   rintro w ⟨hw, hwρ, h0⟩
-  exact ⟨w.property, (hs d w hw hwρ).1 h0⟩
+  rw [normalMap_def] at h0
+  exact ⟨w.property, hρ _ hw hwρ h0⟩
+
 
 end Sphere
 
