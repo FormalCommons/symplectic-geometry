@@ -96,7 +96,9 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
   `TauCeti.IntervalDiagram.notMem_map_succAboveEmb_staircaseStep_compl`). Conversely, a position `k`
   of `Fin (n + 1)` that, if it is one of `Fin n`, lies in `c` is the step
   `staircaseStep hc j` for `j = staircaseFst c k`
-  (`TauCeti.IntervalDiagram.staircaseStep_staircaseFst`).
+  (`TauCeti.IntervalDiagram.staircaseStep_staircaseFst`); likewise a position in `cᶜ`, or the end,
+  is the step of `cᶜ` numbered by `staircaseSnd c k`
+  (`TauCeti.IntervalDiagram.staircaseStep_compl_staircaseSnd`).
 
 ## References
 
@@ -314,6 +316,16 @@ lemma staircaseStep_staircaseFst (hc : #c = m) (k : Fin (n + 1))
     have := staircaseFst_le_card c (k.val + 1)
     simp only [not_lt] at h
     omega
+
+/-- A position `k` of `Fin (n + 1)` that is not in `c`, or is the end `n`, is the step of `cᶜ`
+numbered by the count `staircaseSnd c k` of the positions of `cᶜ` before it. -/
+lemma staircaseStep_compl_staircaseSnd (hc : #cᶜ = m) {k : Fin (n + 1)}
+    (hk : ∀ l : Fin n, l.val = k.val → l ∉ c) :
+    staircaseStep hc ⟨staircaseSnd c k, Nat.lt_succ_of_le
+      ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq hc)⟩ = k := by
+  have e : staircaseSnd c k = staircaseFst cᶜ k := by
+    rw [staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 k.isLt), collapse_def, staircaseFst_def]
+  convert staircaseStep_staircaseFst hc k fun l hl ↦ mem_compl.2 (hk l hl) using 3
 
 /-- Inserting a position at `k = staircaseStep hc j` into `c` gives a set that has both `k` and
 `k + 1`, when that is a position: for a shuffle, the vertex after `k + 1` steps of the new path
