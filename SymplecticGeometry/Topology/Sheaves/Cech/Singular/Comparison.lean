@@ -146,9 +146,8 @@ private lemma toCechHypercohomology_app_comp_cohomologyIsoCechHypercohomology_in
       HomologicalComplex.homologyMap (cechTotalComplexRestrictIntCochainComplexPresheafIso L U).hom
           n ≫
         ((cechSingularTotal L U).extendHomologyIso ComplexShape.embeddingUpNat rfl).hom := by
-  have hU' : ⋃ i, (U i : Set Y) = Set.univ := by
-    simpa [IsOpenCover, ← SetLike.coe_set_eq] using hU
-  have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L U hU'
+  have := quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf L U
+    hU.iSup_set_eq_univ
   have h : Topology.cechHypercohomologyAugmentation (restrictIntCochainComplexPresheaf L) n ≫
       (cohomologyIsoCechHypercohomology L n).inv =
         (restrictIntCochainComplexPresheafTopHomologyIso L n).hom := by

@@ -71,6 +71,15 @@ def restrictIntCochainComplexPresheafHomologyZeroIso :
       L.flatSectionsSheaf.presheaf :=
   restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L
 
+/-- The isomorphism `restrictIntCochainComplexPresheafHomologyZeroIso L` is the isomorphism
+`restrictIntCochainComplexPresheafHomologyIso L 0` followed by
+`restrictCohomologyPresheafZeroIso L`. -/
+lemma restrictIntCochainComplexPresheafHomologyZeroIso_hom :
+    (restrictIntCochainComplexPresheafHomologyZeroIso L).hom =
+      (restrictIntCochainComplexPresheafHomologyIso L 0).hom ≫
+        (restrictCohomologyPresheafZeroIso L).hom :=
+  (rfl)
+
 end HomologyZero
 
 variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
