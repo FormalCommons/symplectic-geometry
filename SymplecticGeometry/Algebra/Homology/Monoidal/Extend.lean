@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import SymplecticGeometry.Algebra.Homology.Embedding.MapBifunctor
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
@@ -48,9 +49,8 @@ summands (`HomologicalComplex.ιTensorObj`) and their naturality are those of
 * `ChainComplex.extendTensorObjExtendZeroIso_associativity`: their compatibility with the
   associators, from `(ext N K₁ ⊗ ext 0 K₂) ⊗ ext 0 K₃` to `ext N (K₁ ⊗ (K₂ ⊗ K₃))`. It is checked
   on each summand `K₁_p ⊗ K₂_q ⊗ K₃_r`, where both sides are the associator times
-  `(N * (q + r)).negOnePow`; the associator of complexes on such a summand is computed as in
-  Tau Ceti's `HomologicalComplex.ι_ι_associator_hom`, from Mathlib's
-  `HomologicalComplex.ι_mapBifunctorAssociatorX_hom`.
+  `(N * (q + r)).negOnePow`; the associator of complexes on a summand is
+  `HomologicalComplex.ιTensorObj_ιTensorObj_associator_hom_f`.
 -/
 
 public section
@@ -242,18 +242,16 @@ theorem extendTensorObjExtendZeroIso_associativity :
   obtain ⟨⟨p, rfl⟩, ⟨q, rfl⟩, ⟨r, rfl⟩⟩ := hi
   have hj : (ComplexShape.embeddingUpIntLE N).f (p + q + r) = j := by
     simp [ComplexShape.r] at h ⊢; lia
-  -- Mathlib builds `HomologicalComplex.associator` from `mapBifunctorAssociatorX` and states its
-  -- values on summands only for the latter, so we unfold it.
-  simp only [comp_f, HomologicalComplex.associator, mapBifunctorAssociator,
-    Hom.isoOfComponents_hom_f]
-  rw [ι_mapBifunctorAssociatorX_hom_assoc,
-    mapBifunctor₁₂.ι_eq _ _ _ _ _ _ _ _ _ _ ((ComplexShape.embeddingUpIntLE N).f (p + q)) j
+  simp only [comp_f]
+  rw [mapBifunctor₁₂.ι_eq _ _ _ _ _ _ _ _ _ _ ((ComplexShape.embeddingUpIntLE N).f (p + q)) j
     (by simp; lia) (by simp [ComplexShape.r] at h ⊢; lia)]
-  rw [mapBifunctor₂₃.ι_eq _ _ _ _ _ _ _ _ _ _ _ ((ComplexShape.embeddingUpIntLE 0).f (q + r)) j
-    (by simp; lia) (by simp [ComplexShape.r] at h ⊢; lia)]
-  simp only [Category.assoc, ι_mapBifunctorMap_assoc, HomologicalComplex.id_f]
-  simp only [curriedTensor_map_app, curriedTensor_obj_map, curriedTensor_obj_obj,
-    MonoidalCategory.whiskerLeft_id, MonoidalCategory.id_whiskerRight, Category.id_comp]
+  simp only [curriedTensor_map_app, Category.assoc]
+  rw [ιTensorObj_ιTensorObj_associator_hom_f_assoc _ _ _ _ _ _ _
+    ((ComplexShape.embeddingUpIntLE 0).f (q + r)) _ _ (by simp; lia) _
+    (by simp [ComplexShape.r] at h ⊢; lia)]
+  simp only [ι_mapBifunctorMap_assoc, HomologicalComplex.id_f, curriedTensor_map_app,
+    curriedTensor_obj_map, curriedTensor_obj_obj, MonoidalCategory.whiskerLeft_id,
+    MonoidalCategory.id_whiskerRight, Category.id_comp]
   rw [← comp_whiskerRight_assoc, ιTensorObj_extendTensorObjExtendZeroIso_hom_f N K₁ K₂ rfl,
     ιTensorObj_extendTensorObjExtendZeroIso_hom_f_assoc N _ K₃ hj, extendMap_f _ _ hj]
   rw [← MonoidalCategory.whiskerLeft_comp_assoc,
@@ -262,32 +260,12 @@ theorem extendTensorObjExtendZeroIso_associativity :
   have hs : (N * r).negOnePow * (N * q).negOnePow = (N * ↑(q + r)).negOnePow := by
     rw [← Int.negOnePow_add, Nat.cast_add, mul_add, add_comm]
   simp only [Units.smul_def, zsmul_whiskerRight, Preadditive.zsmul_comp,
-    Preadditive.comp_zsmul, smul_smul, ← Units.val_mul, hs, Category.assoc, Iso.inv_hom_id_assoc,
-    curriedAssociatorNatIso_hom_app_app_app]
+    Preadditive.comp_zsmul, smul_smul, ← Units.val_mul, hs, Category.assoc, Iso.inv_hom_id_assoc]
   congr 1
-  -- The associator of `K₁`, `K₂`, `K₃` on the summand `K₁_p ⊗ K₂_q ⊗ K₃_r`. Tau Ceti's
-  -- `HomologicalComplex.ι_ι_associator_hom` says this when all tensor products of graded objects
-  -- exist, which is not assumed here; this is its proof in the present setting.
-  have key : ιTensorObj K₁ K₂ p q (p + q) rfl ▷ K₃.X r ≫
-      ιTensorObj (tensorObj K₁ K₂) K₃ (p + q) r (p + q + r) rfl ≫
-        (mapBifunctorAssociatorX (curriedAssociatorNatIso C) K₁ K₂ K₃ (ComplexShape.down ℕ)
-          (ComplexShape.down ℕ) (ComplexShape.down ℕ) (p + q + r)).hom =
-      (α_ _ _ _).hom ≫ K₁.X p ◁ ιTensorObj K₂ K₃ q r (q + r) rfl ≫
-        ιTensorObj K₁ (tensorObj K₂ K₃) p (q + r) (p + q + r) (add_assoc p q r).symm := by
-    have h₁₂ := mapBifunctor₁₂.ι_eq (curriedTensor C) (curriedTensor C) K₁ K₂ K₃
-      (ComplexShape.down ℕ) (ComplexShape.down ℕ) p q r (p + q) (p + q + r) rfl rfl
-    have h₂₃ := mapBifunctor₂₃.ι_eq (curriedTensor C) (curriedTensor C) K₁ K₂ K₃
-      (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) p q r (q + r) (p + q + r)
-      rfl (add_assoc p q r).symm
-    simp only [curriedTensor_map_app, curriedTensor_obj_map] at h₁₂ h₂₃
-    rw [← reassoc_of% h₁₂, ← h₂₃, ι_mapBifunctorAssociatorX_hom,
-      curriedAssociatorNatIso_hom_app_app_app]
   simp only [whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
   rw [← tensorHom_comp_whiskerRight_assoc, ← tensorHom_comp_whiskerLeft_assoc,
-    ← associator_naturality_assoc]
-  simp only [Hom.isoOfComponents_hom_f]
-  rw [reassoc_of% key]
+    ← associator_naturality_assoc, ιTensorObj_ιTensorObj_associator_hom_f_assoc]
 
 end Associator
 
