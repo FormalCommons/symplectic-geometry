@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Fin.Tuple.Embedding
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Quadruple.Basic
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -141,19 +140,6 @@ theorem TreeCurve.crossRatioWith_eq_normalizedCoords (C : TreeCurve L) (t : Fin 
   · rw [TreeCurve.crossRatioWith_of_notMem h, normalizedCoords_of_notMem _ h]
 
 /-! ### Normalized approximating configurations -/
-
-/-- The cross ratios of configurations depend continuously on the configuration: if the points
-of `p n` tend to those of `p`, the cross ratios of `p n` tend to those of `p`. -/
-theorem tendsto_crossRatios {ι : Type*} {l : Filter ι} {p : ι → L ↪ OnePoint ℂ}
-    {p₀ : L ↪ OnePoint ℂ} (h : Tendsto (fun n ↦ ⇑(p n)) l (𝓝 ⇑p₀)) :
-    Tendsto (fun n ↦ crossRatios (p n)) l (𝓝 (crossRatios p₀)) := by
-  refine tendsto_pi_nhds.2 fun q ↦ ?_
-  simp only [crossRatios_apply]
-  have hq : Tendsto (fun n ↦ ⇑(p n) ∘ q) l (𝓝 (⇑p₀ ∘ q)) :=
-    tendsto_pi_nhds.2 fun k ↦ tendsto_pi_nhds.1 h (q k)
-  exact ((continuousOn_crossRatio (𝕜 := ℂ)) _ (p₀.injective.comp q.injective)).tendsto.comp
-    (tendsto_nhdsWithin_iff.2 ⟨hq, Eventually.of_forall fun n ↦
-      (p n).injective.comp q.injective⟩)
 
 /-- **The points of normalized approximating configurations tend to the normalized
 coordinates.** If the cross ratios of configurations `p n` that put `t 0`, `t 1`, `t 2` at `0`,

@@ -17,6 +17,7 @@ import Mathlib.Topology.DiscreteSubset
 import Mathlib.Data.Fintype.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Logic.Embedding.Set
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Quadruple.Basic
 
 /-!
 # The space of genus-zero stable curves
@@ -59,6 +60,8 @@ order of the four points; the two conventions differ by a permutation of the qua
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.tendsto_crossRatios`: the cross ratios depend continuously on
+  the configuration.
 * `SymplecticGeometry.StableCurve.crossRatios_smul`: the cross ratios are invariant under
   Möbius maps.
 * `SymplecticGeometry.StableCurve.moduliSet_eq_empty_iff`: the space is empty exactly when there
@@ -110,6 +113,19 @@ ratios of the configuration restricted to the quadruples in the range of `e`. -/
 theorem crossRatios_trans (e : L' ↪ L) (p : L ↪ OnePoint ℂ) (q : Fin 4 ↪ L') :
     crossRatios (e.trans p) q = crossRatios p (q.trans e) := by
   simp [crossRatios_apply]
+
+/-- The cross ratios of configurations depend continuously on the configuration: if the points
+of `p n` tend to those of `p`, the cross ratios of `p n` tend to those of `p`. -/
+theorem tendsto_crossRatios {ι : Type*} {l : Filter ι} {p : ι → L ↪ OnePoint ℂ}
+    {p₀ : L ↪ OnePoint ℂ} (h : Tendsto (fun n ↦ ⇑(p n)) l (𝓝 ⇑p₀)) :
+    Tendsto (fun n ↦ crossRatios (p n)) l (𝓝 (crossRatios p₀)) := by
+  refine tendsto_pi_nhds.2 fun q ↦ ?_
+  simp only [crossRatios_apply]
+  have hq : Tendsto (fun n ↦ ⇑(p n) ∘ q) l (𝓝 (⇑p₀ ∘ q)) :=
+    tendsto_pi_nhds.2 fun k ↦ tendsto_pi_nhds.1 h (q k)
+  exact ((continuousOn_crossRatio (𝕜 := ℂ)) _ (p₀.injective.comp q.injective)).tendsto.comp
+    (tendsto_nhdsWithin_iff.2 ⟨hq, Eventually.of_forall fun n ↦
+      (p n).injective.comp q.injective⟩)
 
 variable (L) in
 /-- The space of stable genus-zero curves with marked points labelled by `L`, as a subset of the
