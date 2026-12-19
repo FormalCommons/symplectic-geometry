@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 import TauCeti.Data.Matrix.DotProduct
@@ -26,6 +27,13 @@ squares of the Morse index `λ`.
 * `TauCeti.MorseChart.descendingCell_eq`: if the ball of radius `r ≥ 0` lies in the target,
   the descending cell is the set of points of the source whose normalized coordinates `u` have
   `‖u‖² ≤ r² / 2` and `u k = 0` for `k ≥ λ`.
+* `TauCeti.MorseChart.negativeExtend_mem_target_of_negativeDisc_subset`: if the closed disc of
+  radius `√ε` in the first `λ` normalized coordinates lies in the target of the normalized
+  chart, the closed ball of radius `√(2ε)` in the coordinates of negative weight lies in the
+  target of `φ`.
+* `TauCeti.MorseChart.morseCellMap_normalizedChart_image_closedBall`: under the same condition,
+  the image of the unit disc under the cell `OpenPartialHomeomorph.morseCellMap` of the
+  normalized chart is the descending cell of radius `√(2ε)`.
 * `TauCeti.MorseChart.descendingCell_eq_singleton_of_manifoldMorseIndex_eq_zero`: at a critical
   point of index `0`, the descending cell is the point `x`, in any dimension.
 * `TauCeti.MorseChart.exists_saddleChart_descendingCell`: at a critical point of index `1` on a
@@ -180,6 +188,48 @@ theorem descendingCell_eq {r : ℝ} (hr : 0 ≤ r)
       rw [norm_normalizedCoord_sq] at hnorm
       linarith
     exact (pow_le_pow_iff_left₀ (norm_nonneg v) hr two_ne_zero).1 hsq
+
+/-- **From the negative disc of the normalized chart to the ball of negative coordinates.** If the
+closed disc of radius `√ε ≥ 0` in the first `k` normalized coordinates, `k` being the Morse
+index, lies in the target of the normalized chart of `φ`, then every vector with coordinates `c`
+of negative weight, `‖c‖ ≤ √(2ε)`, and `0` of positive weight lies in the target of `φ`. -/
+theorem negativeExtend_mem_target_of_negativeDisc_subset {k : ℕ} {ε : ℝ}
+    (hkx : manifoldMorseIndex 𝓘(ℝ, E) f x = k) (hε : 0 ≤ ε)
+    (hdisc : Metric.closedBall 0 √ε ∩
+        {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
+      φ.normalizedChart.toOpenPartialHomeomorph.target)
+    {c : EuclideanSpace ℝ {i // φ.weight i < 0}} (hc : ‖c‖ ≤ √(2 * ε)) :
+    φ.negativeExtend c.ofLp ∈ φ.toChart.target := by
+  subst hkx
+  have hsq : ‖c‖ ^ 2 ≤ 2 * ε := by
+    have h := pow_le_pow_left₀ (norm_nonneg c) hc 2
+    rwa [Real.sq_sqrt (by linarith)] at h
+  have hmem := hdisc (a := φ.normalizedCoord (φ.negativeExtend c.ofLp)) ⟨?_, ?_⟩
+  · simpa using hmem
+  · rw [mem_closedBall_zero_iff]
+    refine Real.le_sqrt_of_sq_le ?_
+    rw [norm_normalizedCoord_sq, sum_coord_negativeExtend_sq]
+    linarith
+  · exact (φ.forall_normalizedCoord_eq_zero_iff _).2 fun i hi ↦
+      φ.coord_negativeExtend_of_not_weight_neg _ hi
+
+/-- **The Morse cell of the normalized chart is a descending cell.** If the closed disc of radius
+`√ε` in the first `k` normalized coordinates, `k` being the Morse index, lies in the target of
+the normalized chart `ψ` of `φ`, then the image of the unit disc under the cell
+`w ↦ ψ⁻¹(√ε • (w, 0))` is the descending cell of radius `√(2ε)` of `φ`. -/
+theorem morseCellMap_normalizedChart_image_closedBall {k : ℕ} {ε : ℝ} (hk : k ≤ Module.finrank ℝ E)
+    (hkx : manifoldMorseIndex 𝓘(ℝ, E) f x = k) (hε : 0 < ε)
+    (hdisc : Metric.closedBall 0 √ε ∩
+        {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
+      φ.normalizedChart.toOpenPartialHomeomorph.target) :
+    φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε '' Metric.closedBall 0 1 =
+      φ.descendingCell √(2 * ε) := by
+  rw [OpenPartialHomeomorph.morseCellMap_image_closedBall hdisc hk hε,
+    φ.descendingCell_eq (Real.sqrt_nonneg _) fun c hc ↦
+      φ.negativeExtend_mem_target_of_negativeDisc_subset hkx hε.le hdisc hc,
+    Real.sq_sqrt (by linarith), hkx]
+  ext y
+  simp
 
 omit [FiniteDimensional ℝ E] in
 /-- **The descending arc of index `1` on a surface.** At a critical point of index `1` of `f` on

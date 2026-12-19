@@ -65,7 +65,7 @@ since private declarations are not visible from this file:
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   Section 3.B, the relative cross product and its boundary formula.
-* C. A. Weibel, *An Introduction to Homological Algebra*, Section 3.6.
+* [C. Weibel, *An Introduction to Homological Algebra*][Weibel1994], Section 3.6.
 -/
 
 public section
