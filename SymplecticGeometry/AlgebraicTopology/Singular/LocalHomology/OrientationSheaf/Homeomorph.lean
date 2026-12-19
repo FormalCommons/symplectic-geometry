@@ -42,9 +42,8 @@ open CategoryTheory TopologicalSpace Manifold
 
 universe w
 
-
 variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [TopologicalSpace N]
-  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
   {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners ℝ E H') [ChartedSpace H' N]
 
@@ -52,8 +51,7 @@ variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [TopologicalS
 that of `N`. -/
 def ContinuousMap.restrictInterior (f : C(M, N)) (hfI : ∀ x ∈ I.interior M, f x ∈ I'.interior N) :
     C(I.interior M, I'.interior N) :=
-  ⟨fun x => ⟨f x, hfI x x.2⟩, (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩
-
+  ⟨fun x => ⟨f x, hfI x x.property⟩, (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 namespace ContinuousMap
 
@@ -71,8 +69,8 @@ theorem restrictInterior_comp {P : Type w} [TopologicalSpace P] {H'' : Type*}
   (rfl)
 
 @[simp]
-theorem restrictInterior_id :
-    (ContinuousMap.id M).restrictInterior I I (fun _ hx => hx) = ContinuousMap.id _ :=
+theorem restrictInterior_id (h : ∀ x ∈ I.interior M, ContinuousMap.id M x ∈ I.interior M) :
+    (ContinuousMap.id M).restrictInterior I I h = ContinuousMap.id _ :=
   (rfl)
 
 /-- The inclusions of the interiors intertwine `f` and its restriction to the interiors. -/
@@ -91,12 +89,28 @@ theorem isHomeomorph_restrictInterior (f : C(M, N)) (hf : IsHomeomorph f)
   -- `exact`: the restriction is `Homeomorph.subtype` of `f`, up to unfolding
   by exact ((hf.homeomorph f).subtype hfI).isHomeomorph
 
+/-- For `f : M → N` that maps `M°` into `N°`, the pushforward along `f` of a pushforward from
+`M°` is the pushforward along `N° → N` of the pushforward along the restriction `M° → N°`. -/
+theorem pushforward_obj_pushforward_obj_restrictInterior {C : Type*} [Category C]
+    (f : C(M, N)) (hfI : ∀ x ∈ I.interior M, f x ∈ I'.interior N)
+    (F : TopCat.Sheaf C (TopCat.of (I.interior M))) :
+    (TopCat.Sheaf.pushforward C (TopCat.ofHom f)).obj
+        ((TopCat.Sheaf.pushforward C (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
+          F) =
+      (TopCat.Sheaf.pushforward C
+          (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).obj
+        ((TopCat.Sheaf.pushforward C (TopCat.ofHom (f.restrictInterior I I' hfI))).obj F) := by
+  -- `exact`: the pushforward along a composite is the composite of the pushforwards by definition
+  exact congrArg (fun φ => (TopCat.Sheaf.pushforward C φ).obj F)
+    (f.ofHom_subtypeVal_comp_ofHom I I' hfI)
+
 end ContinuousMap
 
 namespace SymplecticGeometry
 
 variable [T2Space M] [T2Space N]
 
+variable [FiniteDimensional ℝ E]
 
 /-- The orientation sheaf of `M` is the pushforward along the inclusion `M° → M` of the sheaf of
 the orientation K-sheaf of the interior `M°`. This is `orientationSheaf_def`, with the inclusion
@@ -111,7 +125,6 @@ theorem orientationSheaf_eq_pushforward_subtypeVal :
   -- `exact`: `Opens.inclusion'` of the interior is `ContinuousMap.subtypeVal` up to unfolding
   exact orientationSheaf_def k M I
 
-
 /-- For a homeomorphism `f : M → N` with `x ∈ M°` if and only if `f x ∈ N°`, the pushforward
 along `f` of the orientation sheaf of `M` is isomorphic to the orientation sheaf of `N`, through
 `orientationSheafPushforwardIso` for the homeomorphism `M° → N°` that `f` restricts to. -/
@@ -123,10 +136,7 @@ def orientationSheafPushforwardIsoOfInterior (f : C(M, N)) (hf : IsHomeomorph f)
   haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
   (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).mapIso
       (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
-    eqToIso (congrArg (fun φ => (TopCat.Sheaf.pushforward (ModuleCat.{w} k) φ).obj
-      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
-        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)))
-      (f.ofHom_subtypeVal_comp_ofHom I I' fun x => (hfI x).1)) ≪≫
+    eqToIso (f.pushforward_obj_pushforward_obj_restrictInterior I I' _ _) ≪≫
     (TopCat.Sheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).mapIso
       (orientationSheafPushforwardIso k (f.restrictInterior I I' fun x => (hfI x).1)
         (f.isHomeomorph_restrictInterior I I' hf hfI)) ≪≫
@@ -142,10 +152,7 @@ theorem orientationSheafPushforwardIsoOfInterior_def (f : C(M, N)) (hf : IsHomeo
       haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
       (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).mapIso
           (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
-        eqToIso (congrArg (fun φ => (TopCat.Sheaf.pushforward (ModuleCat.{w} k) φ).obj
-          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)))
-          (f.ofHom_subtypeVal_comp_ofHom I I' fun x => (hfI x).1)) ≪≫
+        eqToIso (f.pushforward_obj_pushforward_obj_restrictInterior I I' _ _) ≪≫
         (TopCat.Sheaf.pushforward _
             (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).mapIso
           (orientationSheafPushforwardIso k (f.restrictInterior I I' fun x => (hfI x).1)
@@ -180,18 +187,33 @@ theorem orientationSheafPushforwardIsoOfInterior_hom_comp {P : Type w}
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have := ChartedSpace.locallyCompactSpace E (I'.interior N)
   have := ChartedSpace.locallyCompactSpace E (I''.interior P)
-  have hF := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k))
-    (g.ofHom_subtypeVal_comp_ofHom I' I'' fun y => (hgI y).1)
+  -- the pushforward along `N° → N` followed by the one along `g` is the pushforward along the
+  -- restriction `N° → P°` followed by the one along `P° → P`
+  have hF : TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N))) ⋙
+          TopCat.Sheaf.pushforward _ (TopCat.ofHom g) =
+      TopCat.Sheaf.pushforward _ (TopCat.ofHom (g.restrictInterior I' I'' fun y => (hgI y).1)) ⋙
+        TopCat.Sheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal (I''.interior P))) := by
+    -- `exact`: the pushforward along a composite is the composite of the pushforwards
+    exact congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k))
+      (g.ofHom_subtypeVal_comp_ofHom I' I'' fun y => (hgI y).1)
+  have key := Functor.congr_hom hF
+    (orientationSheafPushforwardIso k (E := E) (f.restrictInterior I I' fun x => (hfI x).1)
+      (f.isHomeomorph_restrictInterior I I' hf hfI)).hom
+  simp only [Functor.comp_map] at key
   rw [orientationSheafPushforwardIsoOfInterior_def, orientationSheafPushforwardIsoOfInterior_def,
     orientationSheafPushforwardIsoOfInterior_def]
-  erw [
-    orientationSheafPushforwardIso_congr k (ContinuousMap.restrictInterior_comp I I' I'' f _ g fun y => (hgI y).1)
-      _ ((g.isHomeomorph_restrictInterior I' I'' hg hgI).comp
-        (f.isHomeomorph_restrictInterior I I' hf hfI))]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
-    orientationSheafPushforwardIso_hom_comp, Functor.map_comp, eqToHom_map, Category.assoc,
-    eqToHom_trans_assoc]
-  sorry
+  erw [orientationSheafPushforwardIso_congr k
+    (ContinuousMap.restrictInterior_comp I I' I'' f _ g fun y => (hgI y).1) _
+    ((g.isHomeomorph_restrictInterior I' I'' hg hgI).comp
+      (f.isHomeomorph_restrictInterior I I' hf hfI))]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
+    Category.assoc, eqToHom_trans_assoc]
+  rw [orientationSheafPushforwardIso_hom_comp k _ (f.isHomeomorph_restrictInterior I I' hf hfI) _
+    (g.isHomeomorph_restrictInterior I' I'' hg hgI), key]
+  erw [Functor.map_comp]
+  simp
+  rfl
 
 /-- **The transport respects the identity.** The isomorphism for the identity of `M` is the
 identity. -/
@@ -201,12 +223,13 @@ theorem orientationSheafPushforwardIsoOfInterior_hom_id
     (hI : ∀ x, x ∈ I.interior M ↔ ContinuousMap.id M x ∈ I.interior M) :
     (orientationSheafPushforwardIsoOfInterior k I I (ContinuousMap.id M) hid hI).hom = 𝟙 _ := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  rw [orientationSheafPushforwardIsoOfInterior_def,
-    orientationSheafPushforwardIso_congr k (ContinuousMap.restrictInterior_id I) _
+  erw [orientationSheafPushforwardIsoOfInterior_def,
+    orientationSheafPushforwardIso_congr k (ContinuousMap.restrictInterior_id I _) _
       IsHomeomorph.id]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
-    orientationSheafPushforwardIso_hom_id, Functor.map_id, eqToHom_map, Category.id_comp,
-    eqToHom_trans]
-  sorry
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
+    Category.assoc, eqToHom_trans_assoc]
+  erw [orientationSheafPushforwardIso_hom_id]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp]
+  erw [eqToHom_trans, eqToHom_refl]
 
 end SymplecticGeometry
