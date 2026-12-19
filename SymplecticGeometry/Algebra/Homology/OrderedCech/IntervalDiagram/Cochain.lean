@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import TauCeti.Algebra.Homology.Embedding.MapExtend
 import TauCeti.Algebra.Homology.TotalComplex.MappingCone
@@ -555,14 +556,10 @@ theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
     HomologicalComplex.quasiIso_of_isColimit_cofan (A.isColimitFlagComplexCofan p)
       (B.isColimitFlagComplexCofan p) (fun s ↦ α.app (op (flagInterval s.property.1))) _
       fun s ↦ flagComplexι_flagComplexMap_f α s.property.1 s.property.2
-  have hfin (E : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ) :
-      {p : ℤ | ¬ IsZero (((flagBicomplex E).X p).X (n - p))}.Finite :=
-    (Set.finite_Icc (1 - Nat.card S : ℤ) 0).subset fun p hp ↦ by
-      by_contra h
-      exact hp ((HomologicalComplex.eval _ _ _).map_isZero
-        (isZero_flagBicomplex_X E (by simp only [Set.mem_Icc, not_and_or, not_le] at h; omega)))
   rw [hocolimMap_def]
-  refine HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals _ (hfin A) (hfin B)
+  refine HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals _
+    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X fun _ hp ↦ isZero_flagBicomplex_X A hp)
+    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X fun _ hp ↦ isZero_flagBicomplex_X B hp)
     (Or.inl fun p ↦ ?_)
   by_cases hp : 0 < p
   · have : IsIso ((HomologicalComplex.extendMap (flagComplexMap α)
