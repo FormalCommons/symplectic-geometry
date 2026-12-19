@@ -29,7 +29,9 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   `Stratum.cuts_subset_of_le`): going up in the order, the vertices can only grow and the cut
   pairs can only shrink.
 * `Stratum.instOrderTop`, `Stratum.top_eq`: the top stratum is the greatest stratum, so the
-  strata form an `OrderTop` whose `⊤` is `top t`; `Stratum.isGreatest_top`.
+  strata form an `OrderTop` whose `⊤` is `top t`; `Stratum.isGreatest_top`. Since `simp`
+  rewrites `⊤` to `top t`, `Stratum.le_top`, `Stratum.top_le_iff` and `Stratum.not_top_lt`
+  state the basic order facts about `top t` in that form.
 
 ## Implementation notes
 
@@ -159,11 +161,13 @@ lemma vertices_mono : Monotone (vertices : Stratum t → Set (Fin (t.n + 1))) :=
 /-- The set of cut pairs is antitone in the stratum. -/
 lemma cuts_antitone : Antitone (cuts : Stratum t → Set _) := fun _ _ ↦ cuts_subset_of_le
 
-/-- Every stratum lies below the top stratum: merging the first two factors while there are at
-least two, and then adding the missing vertices one at a time, reaches `top t`. -/
+/-- The strata of a triple form an `OrderTop` whose greatest element is the top stratum
+`top t`. -/
 instance instOrderTop : OrderTop (Stratum t) where
   top := Stratum.top t
   le_top s := by
+    -- Induction on the codimension: merge the first two factors while there are at least two,
+    -- and then add the missing vertices one at a time, until `top t` is reached.
     induction hc : s.codim generalizing s with
     | zero => exact (s.codim_eq_zero_iff.1 hc).le
     | succ c ih =>
@@ -180,7 +184,16 @@ instance instOrderTop : OrderTop (Stratum t) where
         exact (s.le_addVertex hv).trans (ih _ (by have := s.codim_addVertex hv; omega))
 
 /-- The greatest element of the strata of a triple is the top stratum `top t`. -/
-@[simp] lemma top_eq : (⊤ : Stratum t) = top t := rfl
+@[simp] lemma top_eq : (⊤ : Stratum t) = top t := (rfl)
+
+/-- Every stratum lies below the top stratum `top t`. -/
+@[simp] protected lemma le_top (s : Stratum t) : s ≤ top t := _root_.le_top
+
+/-- A stratum lies above the top stratum `top t` if and only if it is `top t`. -/
+@[simp] protected lemma top_le_iff : top t ≤ s ↔ s = top t := _root_.top_le_iff
+
+/-- No stratum lies strictly above the top stratum `top t`. -/
+@[simp] protected lemma not_top_lt : ¬ top t < s := _root_.not_top_lt
 
 /-- The top stratum is the greatest stratum of a triple. -/
 theorem isGreatest_top : IsGreatest Set.univ (top t) :=
