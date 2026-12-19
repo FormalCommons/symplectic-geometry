@@ -54,6 +54,8 @@ On ambient spaces, Tau Ceti's inclusion of sublevel pairs `TauCeti.sublevelPairI
 or after a map of pairs `φ`, does not move points of `X`
 (`TauCeti.coe_sublevelPairInclusion_fst_apply`, `TauCeti.coe_comp_sublevelPairInclusion_fst_apply`).
 These are `simp` lemmas, so that `simp` computes such points.
+On subspaces, it is Tau Ceti's inclusion of sublevels `TauCeti.sublevelInclusion`
+(`TauCeti.sublevelPairInclusion_snd`).
 -/
 
 public section
@@ -247,6 +249,18 @@ theorem coe_comp_sublevelPairInclusion_fst_apply {P : TopPair} (φ : P ⟶ suble
     (TopPair.Hom.fst (φ ≫ sublevelPairInclusion f hab ha'b' haa' hbb') x).val =
       (TopPair.Hom.fst φ x).val :=
   coe_sublevelPairInclusion_fst_apply f hab ha'b' haa' hbb' (TopPair.Hom.fst φ x)
+
+/-- On subspaces, the inclusion of sublevel pairs `({f ≤ b}, {f ≤ a}) ⟶ ({f ≤ b'}, {f ≤ a'})` is
+the inclusion of the sublevel `{f ≤ a}` into the sublevel `{f ≤ a'}`. -/
+@[simp]
+theorem sublevelPairInclusion_snd :
+    TopPair.Hom.snd (sublevelPairInclusion f hab ha'b' haa' hbb') =
+      TopCat.ofHom (sublevelInclusion f a a' haa') := by
+  rw [sublevelPairInclusion_eq_ofInclusionMap]
+  ext y
+  refine Subtype.ext ((TopPair.ofInclusionMap_snd_apply _ _ y).trans ?_)
+  rw [TopCat.ofHom_apply, coe_sublevelInclusion_apply]
+  exact ContinuousMap.inclusion_apply_coe _ _
 
 end TauCeti
 
