@@ -19,9 +19,11 @@ parameter direction.
 
 * `SymplecticGeometry.StableMap.IsRealizedAt I d u₀ e₀ p`: the pair `p = (ξ, ė)` is the
   first-order data, at `t = 0`, of a smooth family through `(u₀, e₀)` whose maps take equal
-  values at the two points of each node of `d`. Such a `ξ` agrees at the two points of each node
-  (`SymplecticGeometry.StableMap.IsRealizedAt.fst_fstPoint`), and `0` is realized at a map that is
-  smooth on each component and respects the nodes
+  values at the two points of each node of `d`
+  (`SymplecticGeometry.StableMap.isRealizedAt_iff`). The data of any such family is realized
+  (`SymplecticGeometry.StableMap.isRealizedAt_variation`). Such a `ξ` agrees at the two points
+  of each node (`SymplecticGeometry.StableMap.IsRealizedAt.fst_fstPoint`), and `0` is realized
+  at a map that is smooth on each component and respects the nodes
   (`SymplecticGeometry.StableMap.isRealizedAt_zero`). The realized pairs are closed under
   scalars (`SymplecticGeometry.StableMap.IsRealizedAt.smul`), by reparametrizing the family.
 * `SymplecticGeometry.StableMap.linearizationMap d η u₀ e₀ V hV`: for a submodule `V` of pairs
@@ -72,6 +74,23 @@ def IsRealizedAt (d : NodalGluing.FlagPairData ι Flag C) (u₀ : (Σ i, C i) �
     ContDiff ℝ ∞ e ∧ (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
     (∀ z, variation I u z = p.1 z) ∧ deriv e 0 = p.2
 
+/-- The definition of a realized pair. -/
+theorem isRealizedAt_iff {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M}
+    {e₀ : E} {p : (∀ w, TangentSpace I (u₀ w)) × E} :
+    IsRealizedAt I d u₀ e₀ p ↔ ∃ (u : ℝ → (Σ i, C i) → M) (e : ℝ → E), u 0 = u₀ ∧ e 0 = e₀ ∧
+      IsSmoothFamily I u ∧ ContDiff ℝ ∞ e ∧
+      (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
+      (∀ z, variation I u z = p.1 z) ∧ deriv e 0 = p.2 :=
+  Iff.rfl
+
+/-- The first-order data at `t = 0` of a smooth family `t ↦ (u t, e t)` whose maps take equal
+values at the two points of each node is realized at `(u 0, e 0)`. -/
+theorem isRealizedAt_variation {d : NodalGluing.FlagPairData ι Flag C}
+    {u : ℝ → (Σ i, C i) → M} {e : ℝ → E} (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e)
+    (hn : ∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) :
+    IsRealizedAt I d (u 0) (e 0) (variation I u, deriv e 0) :=
+  isRealizedAt_iff.2 ⟨u, e, rfl, rfl, hu, he, hn, fun _ ↦ rfl, rfl⟩
+
 omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
 /-- The variation of a family whose maps take equal values at the two points of a node agrees
 at those two points. -/
@@ -95,7 +114,7 @@ theorem IsRealizedAt.fst_fstPoint {d : NodalGluing.FlagPairData ι Flag C}
     {u₀ : (Σ i, C i) → M} {e₀ : E} {p : (∀ w, TangentSpace I (u₀ w)) × E}
     (hp : IsRealizedAt I d u₀ e₀ p) (f : Flag) :
     p.1 (NodalGluing.fstPoint d f) = p.1 (NodalGluing.sndPoint d f) := by
-  obtain ⟨u, e, -, -, -, -, hn, hξ, -⟩ := hp
+  obtain ⟨u, e, -, -, -, -, hn, hξ, -⟩ := isRealizedAt_iff.1 hp
   rw [← hξ, ← hξ]
   exact variation_fstPoint_eq hn f
 
@@ -105,8 +124,8 @@ theorem isRealizedAt_zero {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
     (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) (e₀ : E) :
     IsRealizedAt I d u₀ e₀ 0 := by
-  refine ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀, contDiff_const,
-    fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
+  refine isRealizedAt_iff.2 ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀,
+    contDiff_const, fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
   rw [variation_def, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
   exact zero_apply _
 
@@ -115,10 +134,10 @@ then `c • (ξ, ė)` is realized by `t ↦ (u (c * t), e (c * t))`. -/
 theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M}
     {e₀ : E} {p : (∀ w, TangentSpace I (u₀ w)) × E} (hp : IsRealizedAt I d u₀ e₀ p) (c : ℝ) :
     IsRealizedAt I d u₀ e₀ (c • p) := by
-  obtain ⟨u, e, hu0, he0, hu, he, hn, hξ, hė⟩ := hp
-  refine ⟨fun t ↦ u (c * t), fun t ↦ e (c * t), by simp only [mul_zero, hu0],
-    by simp only [mul_zero, he0], hu.comp_mul c, he.comp (contDiff_const.mul contDiff_id),
-    fun t f ↦ hn _ f, fun z ↦ ?_, ?_⟩
+  obtain ⟨u, e, hu0, he0, hu, he, hn, hξ, hė⟩ := isRealizedAt_iff.1 hp
+  refine isRealizedAt_iff.2 ⟨fun t ↦ u (c * t), fun t ↦ e (c * t),
+    by simp only [mul_zero, hu0], by simp only [mul_zero, he0], hu.comp_mul c,
+    he.comp (contDiff_const.mul contDiff_id), fun t f ↦ hn _ f, fun z ↦ ?_, ?_⟩
   · rw [variation_comp_mul hu c z, hξ z, Prod.smul_fst, Pi.smul_apply]
     -- The two sides use the scalar actions on two tangent spaces of `M`, both that of `E'`.
     rfl
@@ -181,32 +200,6 @@ theorem linearizationMap_apply {d : NodalGluing.FlagPairData ι Flag C} (η : Pe
   exact linearization_eq_of_eq η hu' hu he' he (hu0'.trans hu0.symm) (he0'.trans he0.symm)
     (fun w ↦ (hξ' w).trans (hξ w).symm) (hė'.trans hė.symm) z
 
-/-- **Regularity from the bundled linearization.** Let `V` be a submodule of pairs realized at
-`(u₀, e₀)` by smooth families that respect the nodes. If `u₀` is smooth on each component,
-`(u₀, e₀)` is a zero of the thickened operator, and every smooth section along `u₀` with
-antilinear values is in the range of `linearizationMap d η u₀ e₀ V hV`, then `(u₀, e₀)` is a
-regular point. -/
-theorem isRegularAt_of_forall_mem_range {d : NodalGluing.FlagPairData ι Flag C}
-    {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E}
-    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
-    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p)
-    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
-    (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
-    (hs : ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
-      (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-        (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
-      (∀ z, IsComplexAntilinear
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        (J.almostComplexStructureAt (u₀ z)).toLinearMap (s z).toLinearMap) →
-      s ∈ LinearMap.range (linearizationMap d η u₀ e₀ V hV)) :
-    IsRegularAt d η u₀ e₀ := by
-  refine isRegularAt_iff.2 ⟨hu₀, h0, fun s hsm hsa ↦ ?_⟩
-  obtain ⟨p, rfl⟩ := hs s hsm hsa
-  obtain ⟨u, e, hu0, he0, hu, he, hn, hξ, hė⟩ := hV _ p.property
-  exact ⟨u, e, hu0, he0, hu, he, hn, fun z ↦
-    (linearizationMap_apply η hV p hu0 he0 hu he hξ hė z).symm⟩
-
 /-- **Regularity through the bundled linearization.** A point `(u₀, e₀)` is regular exactly when
 `u₀` is smooth on each component, `(u₀, e₀)` is a zero of the thickened operator, and every smooth
 section along `u₀` with antilinear values is in the range of `linearizationMap d η u₀ e₀ V hV`
@@ -231,18 +224,38 @@ theorem isRegularAt_iff_forall_exists_mem_range {d : NodalGluing.FlagPairData ι
   · obtain ⟨hu₀, h0, hs⟩ := isRegularAt_iff.1 h
     refine ⟨hu₀, h0, fun s hsm hsa ↦ ?_⟩
     obtain ⟨u, e, rfl, rfl, hu, he, hn, hlin⟩ := hs s hsm hsa
-    have hp : IsRealizedAt I d (u 0) (e 0) (variation I u, deriv e 0) :=
-      ⟨u, e, rfl, rfl, hu, he, hn, fun _ ↦ rfl, rfl⟩
     refine ⟨ℝ ∙ (variation I u, deriv e 0), fun q hq ↦ ?_,
       ⟨⟨_, Submodule.mem_span_singleton_self _⟩, ?_⟩⟩
     · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hq
-      exact hp.smul c
+      exact (isRealizedAt_variation hu he hn).smul c
     · funext z
       rw [linearizationMap_apply η _ _ rfl rfl hu he (fun _ ↦ rfl) rfl z, hlin z]
   · obtain ⟨V, hV, p, rfl⟩ := hs s hsm hsa
-    obtain ⟨u, e, hu0, he0, hu, he, hn, hξ, hė⟩ := hV _ p.property
+    obtain ⟨u, e, hu0, he0, hu, he, hn, hξ, hė⟩ := isRealizedAt_iff.1 (hV _ p.property)
     exact ⟨u, e, hu0, he0, hu, he, hn, fun z ↦
       (linearizationMap_apply η hV p hu0 he0 hu he hξ hė z).symm⟩
+
+/-- **Regularity from the bundled linearization.** Let `V` be a submodule of pairs realized at
+`(u₀, e₀)` by smooth families that respect the nodes. If `u₀` is smooth on each component,
+`(u₀, e₀)` is a zero of the thickened operator, and every smooth section along `u₀` with
+antilinear values is in the range of `linearizationMap d η u₀ e₀ V hV`, then `(u₀, e₀)` is a
+regular point. -/
+theorem isRegularAt_of_forall_mem_range {d : NodalGluing.FlagPairData ι Flag C}
+    {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E}
+    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p)
+    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
+    (hs : ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
+      (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
+      (∀ z, IsComplexAntilinear
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        (J.almostComplexStructureAt (u₀ z)).toLinearMap (s z).toLinearMap) →
+      s ∈ LinearMap.range (linearizationMap d η u₀ e₀ V hV)) :
+    IsRegularAt d η u₀ e₀ :=
+  isRegularAt_iff_forall_exists_mem_range.2 ⟨hu₀, h0, fun s hsm hsa ↦ ⟨V, hV, hs s hsm hsa⟩⟩
 
 end StableMap
 
