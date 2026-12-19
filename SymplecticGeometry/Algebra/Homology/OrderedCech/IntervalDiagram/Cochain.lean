@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
+import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
@@ -630,19 +631,13 @@ theorem quasiIso_vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) 
   let e := ComplexShape.embeddingUpIntLE N
   let A' : IntervalDiagram S (ChainComplex D ℕ) := A ⋙ e.truncLE'Functor D
   have hA'₀ (I : NonemptyInterval S) (hI : ¬ (I.fst ∈ T ∧ I.snd ∈ T)) :
-      (A'.obj (op I)).Acyclic := fun i ↦
-    (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
-      (((hA₀ I hI) (e.f i)).isZero_homology.of_iso
-        ((A.obj (op I)).truncLE'HomologyIso e i))
+      (A'.obj (op I)).Acyclic :=
+    (hA₀ I hI).truncLE' e
   have hA' ⦃I J : NonemptyInterval S⦄ (h : I ≤ J) (h₁ : I.fst = J.fst) (h₂ : J.fst ∈ T)
       (h₃ : J.snd ∈ T) : QuasiIso (A'.map (homOfLE h).op) := by
     have := hA h h₁ h₂ h₃
-    rw [quasiIso_iff]
-    intro i
-    rw [quasiIsoAt_iff_isIso_homologyMap, Functor.comp_map,
-      ComplexShape.Embedding.truncLE'Functor_map, (Iso.eq_comp_inv _).2
-        (HomologicalComplex.truncLE'HomologyIso_hom_naturality (A.map (homOfLE h).op) i)]
-    infer_instance
+    rw [Functor.comp_map, ComplexShape.Embedding.truncLE'Functor_map]
+    exact HomologicalComplex.quasiIso_truncLE'Map e _
   -- The truncated diagram comes from a diagram of chain complexes, where Tau Ceti's theorem
   -- applies.
   have h₁ : QuasiIso (vertexHocolimι (A' ⋙ e.extendFunctor D) m) := by
@@ -670,14 +665,10 @@ theorem quasiIso_vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) 
         (by rw [ComplexShape.boundaryLE_embeddingUpIntLE_iff]; omega)
       rw [hι, HomologicalComplex.comp_f]
       infer_instance
-    rw [quasiIsoAt_iff' _ (n - 1) n (n + 1) (by simp) (by simp)]
-    let φ := (HomologicalComplex.shortComplexFunctor' D _ (n - 1) n (n + 1)).map (hocolimMap ι)
-    -- The components of `φ` are those of `hocolimMap ι`.
-    have : IsIso φ.τ₁ := hiso (n - 1) (by omega)
-    have : IsIso φ.τ₂ := hiso n (by omega)
-    have : IsIso φ.τ₃ := hiso (n + 1) le_rfl
-    have := ShortComplex.isIso_of_isIso φ
-    infer_instance
+    have : IsIso ((hocolimMap ι).f ((ComplexShape.up ℤ).prev n)) := hiso _ (by simp; omega)
+    have : IsIso ((hocolimMap ι).f n) := hiso n (by omega)
+    have : IsIso ((hocolimMap ι).f ((ComplexShape.up ℤ).next n)) := hiso _ (by simp)
+    exact HomologicalComplex.quasiIsoAt_of_epi_of_isIso_of_mono _ n
   have h₄ := quasiIsoAt_comp (vertexHocolimι (A' ⋙ e.extendFunctor D) m) (hocolimMap ι) n
   rw [vertexHocolimι_hocolimMap] at h₄
   exact (quasiIsoAt_iff_comp_left _ _ n).1 h₄
