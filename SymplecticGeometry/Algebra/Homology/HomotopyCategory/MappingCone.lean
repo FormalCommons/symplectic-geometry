@@ -238,9 +238,12 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   {D : Type*} [Category* D] {F G F' G' : D ⥤ CochainComplex C ℤ} {τ : F ⟶ G} {τ' : F' ⟶ G'}
   (α : F ⟶ F') (β : G ⟶ G') (comm : τ ≫ β = α ≫ τ')
 
+-- The body is exposed so that, at each object, the component is definitionally the map of mapping
+-- cones `mappingCone.map`, as for Tau Ceti's `mappingConeFunctor`.
 /-- The natural transformation of mapping cone functors induced by a commutative square
 `τ ≫ β = α ≫ τ'` of natural transformations: at `X`, the map of mapping cones
 `mappingCone.map` induced by the square at `X`. -/
+@[expose]
 noncomputable def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeFunctor τ' where
   app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X)
