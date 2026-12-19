@@ -28,9 +28,8 @@ generator. This is one of the one-step operations that generate the order on str
   `Stratum.mergeIndex`) replaces the factors `i - 1` and `i`; `Stratum.isProd_factor_merge`: the
   merged factor is the target of a product map from these two factors, which are its sources
   `Triple.prodLeft` and `Triple.prodRight` (`Stratum.factor_eq_prodLeft_factor_merge`,
-  `Stratum.factor_eq_prodRight_factor_merge`). `Stratum.factors_merge_of_factors_eq_append` and
-  `Stratum.isProd_factor_merge_of_factors_eq_append` say the same for any splitting of the
-  factors of `s` around the factors `i - 1` and `i`.
+  `Stratum.factor_eq_prodRight_factor_merge`). `Stratum.exists_isProd_factors_merge_eq_append`
+  says the same for any splitting of the factors of `s` around the factors `i - 1` and `i`.
 
 ## References
 
@@ -354,22 +353,14 @@ lemma eq_take_factors_of_factors_eq_append {pre post : List (Triple P)} {t₁ t�
   simp only [List.cons.injEq] at h₂
   exact ⟨h₁, h₂.1, h₂.2.1, h₂.2.2⟩
 
-/-- If the factors of `s` are a prefix of length `i - 1`, then `t₁` and `t₂`, then `post`, the
-factors of `s.merge i h₀ h₁` are the same prefix, the merged factor, and `post`. -/
-lemma factors_merge_of_factors_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
+/-- If the factors of `s` are a prefix `pre` of length `i - 1`, then `t₁` and `t₂`, then `post`,
+the factors of `s.merge i h₀ h₁` are `pre`, then a factor `u` that is the target of a product map
+from `t₁` and `t₂`, then `post`. -/
+lemma exists_isProd_factors_merge_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
     (hs : s.factors = pre ++ t₁ :: t₂ :: post) (hl : pre.length = i - 1) :
-    (s.merge i h₀ h₁).factors =
-      pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post := by
-  obtain ⟨rfl, -, -, rfl⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
-  exact s.factors_merge i h₀ h₁
-
-/-- If the factors of `s` are a prefix of length `i - 1`, then `t₁` and `t₂`, then the rest, the
-merged factor of `s.merge i h₀ h₁` is the target of a product map from `t₁` and `t₂`. -/
-lemma isProd_factor_merge_of_factors_eq_append {pre post : List (Triple P)} {t₁ t₂ : Triple P}
-    (hs : s.factors = pre ++ t₁ :: t₂ :: post) (hl : pre.length = i - 1) :
-    ((s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁)).IsProd t₁ t₂ := by
-  obtain ⟨-, rfl, rfl, -⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
-  exact s.isProd_factor_merge i h₀ h₁
+    ∃ u : Triple P, u.IsProd t₁ t₂ ∧ (s.merge i h₀ h₁).factors = pre ++ u :: post := by
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hl
+  exact ⟨_, s.isProd_factor_merge i h₀ h₁, s.factors_merge i h₀ h₁⟩
 
 end
 
