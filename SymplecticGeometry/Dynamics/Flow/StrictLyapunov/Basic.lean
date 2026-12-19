@@ -10,6 +10,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Strict Lyapunov functions of a flow and their values along connecting orbits
@@ -113,8 +114,8 @@ theorem exists_pos_exists_forall_apply_mem_Ioo (hg : Continuous g) {C : Set α} 
     hg.comp (φ.continuous continuous_fst continuous_snd)
   -- For a short time the points of `C` stay above the level `c`.
   have hev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ C, c < g (φ t x) :=
-    hC.eventually_forall_of_forall_eventually fun x hx ↦
-      hcont.continuousAt.eventually (lt_mem_nhds (by simpa [hCc x hx] using hc))
+    (hC.isOpen_setOfPred_forall_prodMk_mem (isOpen_lt continuous_const hcont)).mem_nhds
+      fun x hx ↦ by simpa [hCc x hx] using hc
   obtain ⟨T, hTC, hT⟩ :=
     ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
   have hlt' : ∀ x ∈ C, g (φ T x) < c₃ := fun x hx ↦ hCc x hx ▸ hlt x hx T hT

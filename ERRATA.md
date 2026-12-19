@@ -3569,22 +3569,30 @@ Palais1960.
 
 ## Other sources
 
-### Audin–Damian's Theorem 2.2.5 without closeness to the given field
+### Audin–Damian's Theorem 2.2.5 without density
 
 - **Kind:** `difference`.
 - **Where:** [AudinDamian2014], Theorem 2.2.5 and its proof in §2.2.
-- **Difference:** the library's
-  `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`
-  (`Morse/PseudoGradient/MorseSmale.lean`) gives a Morse–Smale adapted
-  pseudo-gradient that agrees with the given one on an open set containing
-  the critical points, but states no closeness and no density. Its proof
-  writes the field as `X₀ + ∑ i, s i • Y i` with fixed fields `Y i` and
-  takes `s` in a ball of any radius, so closeness in a norm on the span of
-  the `Y i` would follow from the same argument; the theorem does not
-  state it because nothing in the library uses it yet (#18818 asks for
-  the parametric form). Whether Theorem 2.2.5 itself asserts closeness to
-  the given field or density was not checked, since the book was not
-  read. Of the accounts compared, #17668 cites the theorem only as the
+- **Difference:** the library's results in
+  `Morse/PseudoGradient/MorseSmale.lean` perturb the given adapted
+  pseudo-gradient `X₀` only within one finite-dimensional family
+  `X₀ + ∑ i, s i • Y i`, whose smooth fields `Y i` vanish outside a
+  compact set free of critical points.
+  `TauCeti.IsAdaptedPseudoGradient.exists_ae_isMorseSmale_add_sum_smul`
+  shows that every parameter `s` of sup norm below some `ε > 0` gives an
+  adapted field, and almost every such `s` a Morse–Smale one;
+  `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_add_sum_smul`
+  gives Morse–Smale fields for parameters of arbitrarily small norm; and
+  `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn` gives one
+  that agrees with `X₀` on an open set containing the critical points. So
+  the Morse–Smale field can be taken as close to `X₀` as one likes in the
+  parameter, hence in any norm on the span of the `Y i`; but no topology
+  on the space of all vector fields is used, and closeness in such a
+  topology is not stated. Nor is density: the fields `Y i` depend on
+  `X₀`, and nothing states that Morse–Smale fields are dense among
+  adapted pseudo-gradients. Whether Theorem 2.2.5 itself asserts
+  closeness in a given topology or density was not checked, since the
+  book was not read. Of the accounts compared, #17668 cites the theorem only as the
   published proof of Smale's induction, #17694 names closeness and
   density only as differences that might exist, and Tau Ceti's account
   says only that the Smale condition is generic.
@@ -3592,7 +3600,7 @@ Palais1960.
   and in the module docstring of Tau Ceti's
   `TauCeti/Analysis/Calculus/Morse/MorseSmale/Generic/Basic.lean`; the
   book itself was not read.
-- **Issue:** #17694.
+- **Issue:** #17694, #18818.
 
 ### Banyaga–Hurtubise's and Wehrheim's unbroken trajectory spaces without a canonical structure
 

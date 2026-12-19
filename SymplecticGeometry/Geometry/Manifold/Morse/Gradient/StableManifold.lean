@@ -113,8 +113,9 @@ The argument for the stable set follows Tau Ceti's
 `TauCeti.IsNondegenerateCriticalPoint.exists_stableSet_chart_neg_metricGradient_hasFDerivAt_id`
 (`TauCeti.Analysis.Calculus.Morse.MetricGradient.GlobalChart`), which does this for a metric
 gradient flow on a vector space, on a manifold through the extended chart at `a`. The passage from
-confined integral curves to the stable set follows Tau Ceti's private
-`TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
+integral curves to the stable set
+(`SymplecticGeometry.mem_stableSet_negGradientFlow_of_isMIntegralCurveOn`) follows Tau Ceti's
+private `TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
 (`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). The transport of the chart at `a`
 to every point of the set follows Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.exists_stableSet_chart`
@@ -140,6 +141,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
+
+/-- A forward integral curve of `-∇f` that tends to `a` starts at a point of the stable set of
+`a` under the negative gradient flow: on `[0, ∞)` it is the orbit of its initial point. -/
+theorem mem_stableSet_negGradientFlow_of_isMIntegralCurveOn (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {γ : ℝ → M}
+    (hγ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      IsMIntegralCurveOn γ (-mgradient 𝓘(ℝ, E) f) (Ici 0))
+    {a : M} (ha : Tendsto γ atTop (𝓝 a)) :
+    γ 0 ∈ Flow.stableSet (negGradientFlow g hf) a := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have heq := eqOn_globalFlow_of_isMIntegralCurveOn (g.contMDiff_neg_mgradient hf)
+    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)) hγ
+    isPreconnected_Ici self_mem_Ici
+  exact (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
+    simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1 ha
 
 /-- **Near the critical point, the stable set is a graph over the range of `P`.** Under the
 hypotheses of `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`, with
@@ -216,12 +232,7 @@ theorem exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image
     exact htr.trans (min_le_left _ _)
   · -- A forward integral curve confined to the ball is the trajectory, and tends to `a`.
     rintro ⟨γ, hγ, rfl, hγB⟩
-    have heq := eqOn_globalFlow_of_isMIntegralCurveOn (g.contMDiff_neg_mgradient hf)
-      (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)) hγ
-      isPreconnected_Ici self_mem_Ici
-    exact (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
-      simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1
-      (htend γ hγ hγB)
+    exact mem_stableSet_negGradientFlow_of_isMIntegralCurveOn g hf hγ (htend γ hγ hγB)
 
 /-- **The stable set of a negative gradient flow is a slice near the critical point.** Let `g` be
 a smooth Riemannian metric on a compact boundaryless manifold, `n ≥ 1` finite or `∞`, `f` a

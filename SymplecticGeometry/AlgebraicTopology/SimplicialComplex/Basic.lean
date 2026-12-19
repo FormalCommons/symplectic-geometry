@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Cell
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
+import TauCeti.Data.Finset.Sort
 
 /-!
 # Abstract simplicial complexes
@@ -25,6 +27,12 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   under a simplicial map are the images of its vertices, and an injective simplicial map is
   injective on cells. The second is the argument that Tau Ceti gives inline, for the inclusion of
   a subcomplex, in `TauCeti.orderedSimplicialChainComplexMap_inclusion_f_injective`.
+* `AbstractSimplicialComplex.RealizationCell.val_val_injective`: a cell is determined by its
+  vertex set; this is Tau Ceti's `RealizationCell.ext` stated as injectivity.
+* `AbstractSimplicialComplex.RealizationCell.coe_vertexEmbedding`,
+  `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
+  enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
+  so its `j`-th vertex has exactly `j` smaller vertices in the cell.
 * `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` as a simplicial map from
   `addSingletons ι K` to `addSingletons κ (K.map f)`.
 * `PreAbstractSimplicialComplex.addSingletonsCellMap`: for injective `f`, its injective map on
@@ -56,6 +64,26 @@ theorem map_injective
   fun c d (h : c.map f hf.injOn = d.map f hf.injOn) ↦
   RealizationCell.ext (Finset.image_injective hf (by
     rw [← val_val_map c f hf.injOn, ← val_val_map d f hf.injOn, h]))
+
+/-- A cell of an abstract simplicial complex is determined by its vertex set. -/
+theorem val_val_injective : Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
+  fun _ _ ↦ RealizationCell.ext
+
+section LinearOrder
+
+variable [LinearOrder α]
+
+/-- The vertex enumeration of a cell is the increasing enumeration of its vertex set. -/
+theorem coe_vertexEmbedding (c : RealizationCell K n) :
+    ⇑c.vertexEmbedding = c.val.val.orderEmbOfFin c.property :=
+  Finset.orderEmbOfFin_unique _ c.vertexEmbedding_mem c.strictMono_vertexEmbedding
+
+/-- The `j`-th vertex of a cell has exactly `j` smaller vertices in the cell. -/
+theorem card_filter_lt_vertexEmbedding (c : RealizationCell K n) (j : Fin (n + 1)) :
+    (c.val.val.filter (· < c.vertexEmbedding j)).card = j := by
+  rw [coe_vertexEmbedding, Finset.card_filter_lt_orderEmbOfFin]
+
+end LinearOrder
 
 end AbstractSimplicialComplex.RealizationCell
 
