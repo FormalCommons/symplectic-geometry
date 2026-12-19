@@ -57,7 +57,8 @@ equivariant maps of pairs; the map that one induces on orbit spaces is Tau Ceti'
 The quotient map $\pi : E(Y) \to B(Y)$ is a natural map of pairs `circleBorel`, as is the
 projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBorel.proj`).
 An equivariant map of pairs that is injective induces injective maps of the spaces $E$ and $B$
-(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`).
+(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`), and embeddings
+to embeddings (`circleBorel.isEmbedding_totalSpaceMap`, `circleBorel.isEmbedding_baseSpaceMap`).
 
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
@@ -97,7 +98,7 @@ The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transf
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
 cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
 followed by the map of chains that the projection $E(Y) \to Y$ induces
-(`circleChains.transfer_app_eq_triangleMor₃_comp`). It is natural in the
+(`circleChains.transfer_app`). It is natural in the
 coefficient object and the circle pair (`circleChains.bifunctorTransfer`, built from the
 map `g` of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`), so it commutes with
 the maps that equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
@@ -611,6 +612,15 @@ lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.m
     funext (baseSpaceMap_apply f)]
   exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
     (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
+
+lemma isEmbedding_totalSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (totalSpaceMap f) := funext (totalSpaceMap_apply f) ▸ hf.prodMap .id
+
+/-- An equivariant embedding of ambient spaces induces an embedding of orbit spaces. -/
+lemma isEmbedding_baseSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (baseSpaceMap f) :=
+  funext (baseSpaceMap_apply f) ▸ (totalSpaceMulActionHom f).isEmbedding_orbitRelQuotientMap
+    (coe_totalSpaceMulActionHom f ▸ isEmbedding_totalSpaceMap hf) Function.surjective_id
 
 variable (P) in
 /-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its
@@ -1396,22 +1406,18 @@ noncomputable def transfer :
   Functor.whiskerLeft (Prod.sectR (ModuleCat.of R R) CirclePair.{u})
     (bifunctorTransfer (ModuleCat.{u} R))
 
-@[simp]
-lemma transfer_app (P : CirclePair.{u}) :
-    (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
-  (rfl)
-
 /-- The transfer is the third map `circleChains.triangleMor₃` of the mapping cone triangle,
 followed by the map that the projection $E(Y) \to Y$ induces on chains, shifted by one. -/
-lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
+@[simp]
+lemma transfer_app (P : CirclePair.{u}) :
     (transfer R).app P =
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R) 1).map
-        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' := by
-  rw [transfer_app]
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' :=
+  -- `(transfer R).app P` is `(bifunctorTransfer _).app (ModuleCat.of R R, P)` by definition, and
   -- `triangleMor₃ R P` is `bifunctorTriangleMor₃ _ (ModuleCat.of R R, P)` with its source written
-  -- as `(circleChains R).obj P`, and the shifted map has its objects written through `(R, P)`;
-  -- the two sides agree up to these definitional equalities, which `exact` sees through.
-  exact bifunctorTransfer_app _ _
+  -- as `(circleChains R).obj P`, so `bifunctorTransfer_app` states this up to the way the two
+  -- sides write their objects.
+  bifunctorTransfer_app _ _
 
 /-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes
 with the map of cones and the map of chains that `f` induces. -/

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import Mathlib.LinearAlgebra.Projection
 
 /-!
@@ -108,12 +109,13 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
   -- The tangent space at `c` is `E` with the norm of `g` at `c`; read `q` there.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) c).toContinuousLinearEquiv
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   let q' := q.transHomeomorph ι.toHomeomorph
   have hq' (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
-      (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z :=
-    -- `ι` is the identity map of `E`.
+      (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z := by
+    simp [q', ι, tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+    -- `simp` leaves the right side folded, since `z` is a tangent vector while `q.symm` takes a
+    -- vector of `E`; `rfl` closes it through the definitional equality `TangentSpace _ c = E`.
     rfl
   have hE : IsCompl Eₛ Eᵤ := by
     have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
