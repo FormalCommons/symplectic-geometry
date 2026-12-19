@@ -9,8 +9,7 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.SpecialFunctions.Exponential
+import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.VectorField.Regularity
@@ -28,13 +27,9 @@ The proof follows the linearization of a flow at an equilibrium. Write `F t` for
 `e c` of the time-`t` map read in the chart. The variational equation at the initial time
 (Tau Ceti's `ContDiffAt.hasDerivAt_fderiv_of_eventually_hasDerivAt`) gives `F' 0 = A`, with
 `F 0 = id`. Since every time map fixes `c`, the group law of the flow gives
-`F (s + t) = F s ∘ F t`, so `F' t = A ∘ F t` for every `t`, and `F` is the solution
-`t ↦ exp (t • A)` of this linear equation. Near `0` the maps `F s` are close to `id`, so the time
+`F (s + t) = F s ∘ F t`, so `F` is `t ↦ exp (t • A)` by
+`eq_exp_smul_of_map_add_of_hasDerivAt`. Near `0` the maps `F s` are close to `id`, so the time
 maps are differentiable at `e c` for small times, and hence, by the group law, for all times.
-The passage from the group law to the linear equation and its solution by uniqueness follows the
-proof of Tau Ceti's `continuousMonoidHom_eq_expUnitHom_of_hasDerivAt`
-(`TauCeti/Geometry/Lie/Exponential/OneParameter.lean`), for a family of operators that is not
-known in advance to consist of units.
 
 ## Main results
 
@@ -159,23 +154,13 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
         have h := hdiffAdd ha ih
         rwa [show u / n + k * (u / n) = ((k + 1 : ℕ) : ℝ) * (u / n) by push_cast; ring] at h
     simpa [mul_div_cancel₀ u hn0.ne'] using hk n
-  -- The group law for the derivatives, and the linear equation `F' u = A ∘ F u`.
+  -- The group law for the derivatives, so `F` is `u ↦ exp (u • A)`.
   have hmul (s u : ℝ) : F (s + u) = F s * F u := by
     simp only [F]
     rw [(hadd s u).fderiv_eq, fderiv_comp z (by rw [hψz u]; exact hdiff s) (hdiff u), hψz u,
       ContinuousLinearMap.mul_def]
-  have hderiv (u : ℝ) : HasDerivAt F (A * F u) u := by
-    have h1 : HasDerivAt (fun s ↦ F (s - u)) A u :=
-      HasDerivAt.comp_sub_const u u (by simpa using hF0)
-    have h2 := h1.mul_const (F u)
-    have h3 : (fun s ↦ F (s - u) * F u) = F := funext fun s ↦ by rw [← hmul, sub_add_cancel]
-    rwa [h3] at h2
   have hode : F = fun u ↦ exp (u • A) :=
-    ODE_solution_unique_univ (v := fun _ L ↦ A * L) (s := fun _ ↦ univ) (t₀ := 0)
-      (fun _ ↦ (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) A).lipschitzWith.lipschitzOnWith)
-      (fun u ↦ ⟨hderiv u, mem_univ _⟩)
-      (fun u ↦ ⟨hasDerivAt_exp_smul_const' A u, mem_univ _⟩)
-      (by rw [hF00, zero_smul, exp_zero, ContinuousLinearMap.one_def])
+    eq_exp_smul_of_map_add_of_hasDerivAt hmul (by rw [hF00, ContinuousLinearMap.one_def]) hF0
   have h := (hdiff t).hasFDerivAt
   rwa [show fderiv ℝ (ψ t) z = exp (t • A) from congrFun hode t] at h
 
