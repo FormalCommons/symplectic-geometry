@@ -141,8 +141,7 @@ algebra and depend on nothing in the library.
 
 The homotopy colimit of an interval diagram of ℤ-graded complexes over a
 finite poset. Variables: `{S : Type w} [PartialOrder S] [Finite S]`,
-`{D : Type u} [Category.{v} D] [Preadditive D] [HasFiniteCoproducts D]
-[HasCoproducts.{w} D]`.
+`{D : Type u} [Category.{v} D] [Preadditive D] [HasCoproducts.{w} D]`.
 
 - `TauCeti.IntervalDiagram.flagBicomplex (A : IntervalDiagram S (CochainComplex D ℤ)) :
   HomologicalComplex₂ D (up ℤ) (up ℤ)`: Tau Ceti's `flagComplex A`, a
@@ -154,8 +153,8 @@ finite poset. Variables: `{S : Type w} [PartialOrder S] [Finite S]`,
   `hasTotal_of_isZero_X`.
 - `TauCeti.IntervalDiagram.hocolim A : CochainComplex D ℤ`, the total
   complex of `flagBicomplex A` (Pardon, Definition A.7.2). API:
-  - `hocolimι A hs p n : A[s₀, sₚ].X (n + p) ⟶ (hocolim A).X n` for a flag
-    `hs : IsFlag s` with `#s = p + 1`, from `flagComplexι` and
+  - `hocolimι A hs hp n q h : A[s₀, sₚ].X q ⟶ (hocolim A).X n` for a flag
+    `hs : IsFlag s` with `hp : #s = p + 1` and `h : n + p = q`, from `flagComplexι` and
     `HomologicalComplex₂.ιTotal`; `hocolim_hom_ext`, and `hocolimDesc`
     with `hocolimι_hocolimDesc`;
   - `hocolimι_d`: the differential on a summand, the alternating sum of
