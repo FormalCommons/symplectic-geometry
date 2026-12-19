@@ -1,0 +1,375 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Module.Submodule.EqLocus
+public import Mathlib.Topology.Sheaves.Functors
+import Mathlib.Algebra.Category.ModuleCat.Limits
+import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+
+/-!
+# Equivariant sheaves and invariant sections of a pushforward
+
+Let a monoid `G` act on a space `Y` by homeomorphisms, through a monoid hom
+`ρ : G →* (Y ≃ₜ Y)`. A `G`-equivariant structure on a sheaf `F` on `Y` is a family of
+isomorphisms `ρ(g)_* F ≅ F`, one for each `g : G`, such that the one of `1` is the comparison of
+the pushforward along `ρ(1) = id` with `F`, and the one of `g * h` is the composite
+`ρ(g h)_* F = ρ(g)_* ρ(h)_* F ≅ ρ(g)_* F ≅ F` of the pushforward of the one of `h` with the one of
+`g`. On sections, the isomorphism of `g` maps `F(ρ(g)⁻¹ V)` to `F(V)`.
+
+For a continuous map `p : Y → X` with `p ∘ ρ(g) = p` for all `g`, each `g` acts on the sections
+`F(p⁻¹ U)` of the pushforward `p_* F`, since `ρ(g)⁻¹(p⁻¹ U) = p⁻¹ U`. The sections over `U` that
+every `g` fixes form a sheaf of `k`-modules on `X`, the sheaf of invariant sections of `p_* F`.
+It is a sheaf for a general reason: the sections of a sheaf of modules that a family of
+endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be checked locally.
+
+## Main declarations
+
+* `TopCat.Sheaf.fixedPoints`: the subsheaf of the sections of a sheaf of modules that each of a
+  family of endomorphisms fixes, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`
+  and its inclusion `TopCat.Sheaf.fixedPointsι`; for a family of identities it is the whole sheaf
+  (`TopCat.Sheaf.fixedPointsIsoSelf`).
+* `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
+  components of its conditions (`EquivariantStructure.iso_one_hom_app`,
+  `EquivariantStructure.iso_mul_hom_app`), and the structure `EquivariantStructure.trivial` of any
+  sheaf for the trivial action.
+* `SymplecticGeometry.EquivariantStructure.pushforwardAction`: the endomorphism of `p_* F` by
+  which `g` acts.
+* `SymplecticGeometry.EquivariantStructure.invariantPushforward`: the sheaf of invariant sections
+  of `p_* F`, with the description of its sections
+  (`EquivariantStructure.mem_invariantPushforward_iff`) and of its restriction maps
+  (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
+  (`EquivariantStructure.invariantPushforwardTrivialIso`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016]: the virtual orientation sheaf
+  of an implicit atlas is glued from sheaves of invariant sections of this kind.
+-/
+
+public section
+
+open CategoryTheory TopologicalSpace Opposite
+
+universe u v
+
+namespace TopCat.Sheaf
+
+variable {k : Type v} [Ring k] {X : TopCat.{u}}
+
+section FixedPoints
+
+variable (F : X.Sheaf (ModuleCat.{u} k)) {ι : Type*} (φ : ι → (F.obj ⟶ F.obj))
+
+/-- The sections of `F` over `U` that every endomorphism `φ i` fixes, as a submodule. -/
+def fixedPointsSubmodule (U : Opens X) : Submodule k (F.obj.obj (op U)) :=
+  ⨅ i, LinearMap.eqLocus ((φ i).app (op U)).hom LinearMap.id
+
+variable {F φ} in
+theorem mem_fixedPointsSubmodule_iff {U : Opens X} {s : F.obj.obj (op U)} :
+    s ∈ fixedPointsSubmodule F φ U ↔ ∀ i, (φ i).app (op U) s = s := by
+  simp [fixedPointsSubmodule]
+
+variable {F φ} in
+theorem map_mem_fixedPointsSubmodule {U V : Opens X} (f : op U ⟶ op V) {s : F.obj.obj (op U)}
+    (hs : s ∈ fixedPointsSubmodule F φ U) : F.obj.map f s ∈ fixedPointsSubmodule F φ V := by
+  rw [mem_fixedPointsSubmodule_iff] at hs ⊢
+  intro i
+  rw [NatTrans.naturality_apply, hs i]
+
+/-- The presheaf of the sections of `F` that every endomorphism `φ i` fixes. -/
+@[expose] def fixedPointsPresheaf : X.Presheaf (ModuleCat.{u} k) where
+  obj U := ModuleCat.of k (fixedPointsSubmodule F φ U.unop)
+  map f := ModuleCat.ofHom <| (F.obj.map f).hom.restrict fun _ hs ↦
+    map_mem_fixedPointsSubmodule f hs
+  map_id U := by ext; simp
+  map_comp f g := by ext; simp
+
+theorem isSheaf_fixedPointsPresheaf : (fixedPointsPresheaf F φ).IsSheaf := by
+  rw [Presheaf.isSheaf_iff_isSheafUniqueGluing]
+  intro ι' U sf hsf
+  have hcomp : Presheaf.IsCompatible F.obj U fun i ↦ (sf i).val := fun i j ↦
+    congr_arg Subtype.val (hsf i j)
+  obtain ⟨s, hs, hsu⟩ := existsUnique_gluing F U _ hcomp
+  have hfix : s ∈ fixedPointsSubmodule F φ (iSup U) := by
+    rw [mem_fixedPointsSubmodule_iff]
+    intro i
+    refine eq_of_locally_eq F U _ _ fun j ↦ ?_
+    rw [← NatTrans.naturality_apply, hs j]
+    exact (mem_fixedPointsSubmodule_iff.mp (sf j).property) i
+  refine ⟨⟨s, hfix⟩, fun j ↦ Subtype.ext (hs j), fun t ht ↦ Subtype.ext (hsu t.val fun j ↦ ?_)⟩
+  exact congr_arg Subtype.val (ht j)
+
+/-- The subsheaf of the sections of a sheaf of modules `F` that every endomorphism `φ i` of `F`
+fixes: its sections over `U` are the sections `s` of `F` over `U` with `φ i s = s` for all `i`
+(`mem_fixedPointsSubmodule_iff`), and its restriction maps are those of `F`. -/
+@[expose] def fixedPoints : X.Sheaf (ModuleCat.{u} k) :=
+  ⟨fixedPointsPresheaf F φ, isSheaf_fixedPointsPresheaf F φ⟩
+
+theorem fixedPoints_obj_obj (U : Opens X) :
+    (fixedPoints F φ).obj.obj (op U) = ModuleCat.of k (fixedPointsSubmodule F φ U) := (rfl)
+
+@[simp]
+theorem fixedPoints_map_apply_coe {U V : Opens X} (f : op U ⟶ op V)
+    (s : (fixedPoints F φ).obj.obj (op U)) :
+    Subtype.val ((fixedPoints F φ).obj.map f s) = F.obj.map f (Subtype.val s) :=
+  (rfl)
+
+/-- The inclusion of the subsheaf of fixed sections into `F`. -/
+def fixedPointsι : fixedPoints F φ ⟶ F :=
+  ObjectProperty.homMk
+    { app U := ModuleCat.ofHom (fixedPointsSubmodule F φ U.unop).subtype
+      naturality _ _ _ := rfl }
+
+@[simp]
+theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
+    (fixedPointsι F φ).hom.app (op U) s = Subtype.val s := (rfl)
+
+theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
+  ext U s
+  exact (mem_fixedPointsSubmodule_iff.mp s.property) i
+
+instance : Mono (fixedPointsι F φ) := by
+  have (U : (Opens X)ᵒᵖ) : Mono ((fixedPointsι F φ).hom.app U) :=
+    ConcreteCategory.mono_of_injective _ Subtype.val_injective
+  have : Mono (fixedPointsι F φ).hom := NatTrans.mono_of_mono_app _
+  exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
+
+/-- If every `φ i` is the identity, every section is fixed, and the subsheaf of fixed sections is
+`F` itself, by its inclusion. -/
+def fixedPointsIsoSelf (h : ∀ i, φ i = 𝟙 F.obj) : fixedPoints F φ ≅ F where
+  hom := fixedPointsι F φ
+  inv := ObjectProperty.homMk
+    { app U := ModuleCat.ofHom <| LinearMap.codRestrict _ LinearMap.id fun s ↦
+        mem_fixedPointsSubmodule_iff.mpr fun i ↦ by simp [h i]
+      naturality _ _ _ := rfl }
+
+@[simp]
+theorem fixedPointsIsoSelf_hom (h : ∀ i, φ i = 𝟙 F.obj) :
+    (fixedPointsIsoSelf F φ h).hom = fixedPointsι F φ := (rfl)
+
+end FixedPoints
+
+end TopCat.Sheaf
+
+namespace SymplecticGeometry
+
+open TopCat
+
+variable {G : Type*} [Monoid G] {Y : TopCat.{u}} (ρ : G →* (Y ≃ₜ Y))
+
+/-- The homeomorphism `ρ g` of `Y`, as a morphism of topological spaces. -/
+abbrev actionHom (g : G) : Y ⟶ Y :=
+  TopCat.ofHom (ρ g).toContinuousMap
+
+theorem actionHom_one : actionHom ρ 1 = 𝟙 Y := by
+  ext y
+  simp [actionHom]
+
+theorem actionHom_mul (g h : G) : actionHom ρ (g * h) = actionHom ρ h ≫ actionHom ρ g := by
+  ext y
+  simp [actionHom]
+
+theorem map_actionHom_one_obj (V : Opens Y) : (Opens.map (actionHom ρ 1)).obj V = V := by
+  rw [actionHom_one]
+  rfl
+
+theorem map_actionHom_mul_obj (g h : G) (V : Opens Y) :
+    (Opens.map (actionHom ρ (g * h))).obj V =
+      (Opens.map (actionHom ρ h)).obj ((Opens.map (actionHom ρ g)).obj V) := by
+  rw [actionHom_mul]
+  rfl
+
+theorem actionHom_eq_id {g : G} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
+  ext y
+  simp [actionHom, h]
+
+section Invariant
+
+variable {ρ} {X : TopCat.{u}} (p : Y ⟶ X)
+
+theorem actionHom_comp_eq (hp : ∀ g y, p (ρ g y) = p y) (g : G) : actionHom ρ g ≫ p = p := by
+  ext y
+  exact hp g y
+
+/-- For `p` with `p ∘ ρ g = p`, the preimage under `ρ g` of the preimage `p⁻¹ U` is `p⁻¹ U`. -/
+theorem map_actionHom_obj_map_obj (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X) :
+    (Opens.map (actionHom ρ g)).obj ((Opens.map p).obj U) = (Opens.map p).obj U := by
+  rw [← Opens.map_comp_obj, actionHom_comp_eq p hp g]
+
+end Invariant
+
+variable {C : Type*} [Category* C]
+
+/-- A `G`-equivariant structure on a sheaf `F` on `Y`, for an action `ρ` of `G` on `Y` by
+homeomorphisms: for each `g : G`, an isomorphism `iso g : ρ(g)_* F ≅ F`, such that `iso 1` is the
+comparison of the pushforward along `ρ 1 = id` with `F`, and `iso (g * h)` is the pushforward
+along `ρ g` of `iso h` followed by `iso g`, through the comparison
+`ρ(g h)_* F = ρ(g)_* ρ(h)_* F`. On sections, `iso g` maps `F(ρ(g)⁻¹ V)` to `F(V)`. -/
+structure EquivariantStructure (F : Y.Sheaf C) where
+  /-- The isomorphism `ρ(g)_* F ≅ F` attached to `g`. -/
+  iso (g : G) : (Presheaf.pushforward C (actionHom ρ g)).obj F.obj ≅ F.obj
+  /-- The isomorphism of `1` is the comparison of the pushforward along `ρ 1 = id` with `F`. -/
+  iso_one : (iso 1).hom =
+    (Presheaf.pushforwardEq (actionHom_one ρ) F.obj).hom ≫ (Presheaf.Pushforward.id F.obj).hom
+  /-- The isomorphism of `g * h` is the pushforward of that of `h` followed by that of `g`. -/
+  iso_mul (g h : G) : (iso (g * h)).hom =
+    (Presheaf.pushforwardEq (actionHom_mul ρ g h) F.obj).hom ≫
+      (Presheaf.Pushforward.comp (actionHom ρ h) (actionHom ρ g) F.obj).hom ≫
+      (Presheaf.pushforward C (actionHom ρ g)).map (iso h).hom ≫ (iso g).hom
+
+namespace EquivariantStructure
+
+section General
+
+variable {ρ} {F : Y.Sheaf C} (e : EquivariantStructure ρ F)
+
+/-- The isomorphism of `1` maps a section of `F` over `ρ(1)⁻¹ V = V` to itself. -/
+theorem iso_one_hom_app (V : Opens Y) :
+    (e.iso 1).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_one_obj ρ V))) := by
+  rw [e.iso_one]
+  simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.id_hom_app]
+  exact Category.comp_id _
+
+/-- The isomorphism of `g * h` on sections over `V` is that of `h` over `ρ(g)⁻¹ V` followed by
+that of `g` over `V`. -/
+theorem iso_mul_hom_app (g h : G) (V : Opens Y) :
+    (e.iso (g * h)).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_mul_obj ρ g h V))) ≫
+        (e.iso h).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
+          (e.iso g).hom.app (op V) := by
+  rw [e.iso_mul]
+  simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
+    Presheaf.Pushforward.comp_hom_app]
+  erw [Category.id_comp]
+  rfl
+
+variable (ρ) in
+/-- An equivariant structure from isomorphisms `ρ(g)_* F ≅ F` that satisfy the conditions on
+sections of `iso_one_hom_app` and `iso_mul_hom_app`. -/
+def mk' (iso : ∀ g : G, (Presheaf.pushforward C (actionHom ρ g)).obj F.obj ≅ F.obj)
+    (iso_one_hom_app : ∀ V : Opens Y, (iso 1).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_one_obj ρ V))))
+    (iso_mul_hom_app : ∀ (g h : G) (V : Opens Y), (iso (g * h)).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_mul_obj ρ g h V))) ≫
+        (iso h).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫ (iso g).hom.app (op V)) :
+    EquivariantStructure ρ F where
+  iso := iso
+  iso_one := by
+    ext ⟨V⟩
+    simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.id_hom_app]
+    exact (iso_one_hom_app V).trans (Category.comp_id _).symm
+  iso_mul g h := by
+    ext ⟨V⟩
+    simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
+      Presheaf.Pushforward.comp_hom_app]
+    erw [Category.id_comp]
+    exact iso_mul_hom_app g h V
+
+@[simp]
+theorem mk'_iso (iso : ∀ g : G, (Presheaf.pushforward C (actionHom ρ g)).obj F.obj ≅ F.obj)
+    (h₁ h₂) (g : G) : (mk' ρ iso h₁ h₂).iso g = iso g := (rfl)
+
+variable (ρ F) in
+/-- For the trivial action, every sheaf has the equivariant structure whose isomorphism of `g`
+identifies the sections over `ρ(g)⁻¹ V = V` with those over `V`. -/
+def trivial (hρ : ∀ g, ρ g = 1) : EquivariantStructure ρ F :=
+  mk' ρ (fun g ↦ NatIso.ofComponents
+      (fun V ↦ F.obj.mapIso (eqToIso (by rw [actionHom_eq_id ρ (hρ g)]; rfl)))
+      fun _ ↦ by
+        simp only [Functor.mapIso_hom, eqToIso.hom, ← Functor.map_comp]
+        exact (F.obj.map_comp _ _).symm.trans (congrArg F.obj.map (Subsingleton.elim _ _)))
+    (fun _ ↦ rfl) fun g h V ↦ by
+      simp only [NatIso.ofComponents_hom_app, Functor.mapIso_hom, eqToIso.hom,
+        ← Functor.map_comp]
+      exact congrArg F.obj.map (Subsingleton.elim _ _)
+
+theorem trivial_iso_hom_app (hρ : ∀ g, ρ g = 1) (g : G) (V : Opens Y) :
+    ((trivial ρ F hρ).iso g).hom.app (op V) =
+      F.obj.map (eqToHom (by rw [actionHom_eq_id ρ (hρ g)]; rfl)) := (rfl)
+
+end General
+
+section Invariants
+
+variable {ρ} {k : Type v} [Ring k] {X : TopCat.{u}}
+variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ X)
+
+/-- The endomorphism of the pushforward `p_* F` by which `g` acts, for a map `p` with
+`p ∘ ρ g = p`: on sections over `U`, it identifies `F(p⁻¹ U)` with `F(ρ(g)⁻¹ (p⁻¹ U))` and applies
+the isomorphism of `g`. -/
+def pushforwardAction (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
+    (Presheaf.pushforward _ p).obj F.obj ⟶ (Presheaf.pushforward _ p).obj F.obj :=
+    (Presheaf.pushforwardEq (actionHom_comp_eq p hp g).symm F.obj).hom ≫
+      (Presheaf.Pushforward.comp (actionHom ρ g) p F.obj).hom ≫
+      (Presheaf.pushforward _ p).map (e.iso g).hom
+
+theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X) :
+    (e.pushforwardAction p hp g).app (op U) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+        (e.iso g).hom.app (op ((Opens.map p).obj U)) := by
+  simp only [pushforwardAction, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
+    Presheaf.Pushforward.comp_hom_app]
+  erw [Category.id_comp]
+  rfl
+
+/-- The sheaf on `X` of the `G`-invariant sections of the pushforward `p_* F` of a
+`G`-equivariant sheaf `F` along a map `p` with `p ∘ ρ g = p` for all `g`: its sections over `U`
+are the sections of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantPushforward_iff`), and
+its restriction maps are those of `F` (`invariantPushforward_map_apply_coe`). -/
+@[expose] def invariantPushforward (hp : ∀ g y, p (ρ g y) = p y) : X.Sheaf (ModuleCat.{u} k) :=
+  ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp)
+
+theorem invariantPushforward_def (hp : ∀ g y, p (ρ g y) = p y) :
+    e.invariantPushforward p hp =
+      ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp) := (rfl)
+
+/-- The sections of the sheaf of invariant sections over `U` form the submodule of the sections
+of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantPushforward_iff`). -/
+theorem invariantPushforward_obj_obj (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    (e.invariantPushforward p hp).obj.obj (op U) =
+      ModuleCat.of k
+        (Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U) :=
+  (rfl)
+
+/-- A section of `F` over `p⁻¹ U` is a section of the sheaf of invariant sections over `U` if and
+only if every `g` fixes it: identified with a section over `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, the
+isomorphism of `g` maps it to itself. -/
+theorem mem_invariantPushforward_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
+    (s : F.obj.obj (op ((Opens.map p).obj U))) :
+    s ∈ Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U ↔
+      ∀ g, (e.iso g).hom.app (op ((Opens.map p).obj U))
+        (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) = s := by
+  refine Sheaf.mem_fixedPointsSubmodule_iff.trans (forall_congr' fun g ↦ ?_)
+  rw [pushforwardAction_hom_app]
+  rfl
+
+@[simp]
+theorem invariantPushforward_map_apply_coe (hp : ∀ g y, p (ρ g y) = p y) {U V : Opens X}
+    (f : op U ⟶ op V) (s : (e.invariantPushforward p hp).obj.obj (op U)) :
+    Subtype.val ((e.invariantPushforward p hp).obj.map f s) =
+      F.obj.map ((Opens.map p).op.map f) (Subtype.val s) :=
+  (rfl)
+
+/-- For the trivial action and its trivial equivariant structure, the sheaf of invariant sections
+of `p_* F` is `p_* F` itself. -/
+def invariantPushforwardTrivialIso (hρ : ∀ g, ρ g = 1) :
+    (trivial ρ F hρ).invariantPushforward p (fun g y ↦ by simp [hρ g]) ≅
+      (Sheaf.pushforward _ p).obj F :=
+  Sheaf.fixedPointsIsoSelf _ _ fun g ↦ by
+    ext ⟨U⟩ s
+    simp [pushforwardAction_hom_app, trivial_iso_hom_app, ← Functor.map_comp]
+
+end Invariants
+
+end EquivariantStructure
+
+end SymplecticGeometry
+
+end
