@@ -342,9 +342,7 @@ theorem singularChainComplexFunctorShuffleTopPair_assoc (Q Q' : TopPair.{u}) {S'
           (mapsTo_associator_hom_preimage_union X Q.fst Q'.fst A (Set.range Q.map)
             (Set.range Q'.map)) ≫
         TopPair.ofSubsetMap (𝟙 _) hc :=
-    TopPair.hom_ext_of_fst _ <| by
-      simp only [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst]
-      exact (Category.comp_id _).symm
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)).symm
   rw [singularChainComplexFunctorShuffleTopPair_def, singularChainComplexFunctorShuffleTopPair_def,
     TopPair.singularChainComplexFunctorShuffle_def,
     singularChainComplexFunctorShuffleTopPair_ofSubset]
