@@ -224,8 +224,12 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
           ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b)
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
-  (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hisol hdense).comp
-    (continuous_id.prodMk continuous_const).continuousOn fun _ hw ↦ ⟨hw, mem_univ b⟩
+  (Flow.continuousOn_brokenTrajectoryLevelPoint_level (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (fun q hq ↦ (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)).mono fun _ h h' ↦
+      h ((forall_negGradientFlow_eq_self_iff g hf).1 h'))
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) b).mono
+    (Flow.brokenTrajectorySpace_subset x y)
 
 /-- **The point on a level of a broken trajectory of the negative gradient flow depends
 continuously on the level**, for a point of the space of broken trajectories from `x` to `y` on
