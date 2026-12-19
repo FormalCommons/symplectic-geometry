@@ -63,8 +63,9 @@ generator (`Circle.ιHomology₁_simplex₁_expLoop`).
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1 (the class of a
-  simplex and the long exact sequence of a pair) and Section 3.3 (local orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (the class of a simplex
+  and the long exact sequence of a pair) and Section 3.3 (local orientations).
 -/
 
 public section

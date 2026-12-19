@@ -75,8 +75,9 @@ When `N = 0`, `C` has only `0`-cells and `H²(C; ℤ)` vanishes.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Sections 2.2 and 3.1 (the
-  cellular description of `H²(X², X¹)`) and Section 4.3, the proof of Theorem 4.57 (maps into
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 2.2 and 3.1 (the cellular
+  description of `H²(X², X¹)`) and Section 4.3, the proof of Theorem 4.57 (maps into
   Eilenberg–MacLane spaces, built cell by cell).
 -/
 

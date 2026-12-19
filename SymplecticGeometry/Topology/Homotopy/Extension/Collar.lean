@@ -34,8 +34,9 @@ is compact and so closed in `X`, and the function is `1` off that set
 
 * N. E. Steenrod, *A convenient category of topological spaces*, Michigan Math. J. 14 (1967),
   133–152, Section 6, for NDR pairs.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3, proof of
-  Theorem 3.43, for the deformation of a collar onto the boundary.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, proof of Theorem 3.43,
+  for the deformation of a collar onto the boundary.
 -/
 
 public section

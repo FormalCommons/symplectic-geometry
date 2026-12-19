@@ -50,9 +50,9 @@ orientations `ω` and `ω'`, it is the one selected by `ω'.prod ω`, carried al
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Sections 3.2 and 3.3 (cross products and local orientations) and Section 3.B (the relative cross
-  product).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 3.2 and 3.3 (cross
+  products and local orientations) and Section 3.B (the relative cross product).
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton University Press, 1974, Sections 9 and 10.
 -/

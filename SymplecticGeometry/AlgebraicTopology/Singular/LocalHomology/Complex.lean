@@ -31,8 +31,9 @@ the one of `â„‚` as a complex manifold, `TauCeti.complexHomologicalOrientation â
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: local
-  orientations of a manifold.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local orientations of
+  a manifold.
 -/
 
 public section

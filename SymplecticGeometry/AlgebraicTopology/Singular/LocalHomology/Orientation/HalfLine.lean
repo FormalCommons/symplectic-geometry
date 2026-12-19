@@ -61,7 +61,8 @@ The facts about the depth that the proofs use, that it is an open embedding on t
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 3.3 (local orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations).
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
   Chapter 15 (orientations).
 -/

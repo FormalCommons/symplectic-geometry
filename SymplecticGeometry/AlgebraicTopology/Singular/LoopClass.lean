@@ -41,7 +41,8 @@ The class of a loop depends only on its homotopy class relative to its endpoints
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Theorem 2A.1.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 2A.1.
 -/
 
 public section

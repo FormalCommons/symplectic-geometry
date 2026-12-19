@@ -44,8 +44,8 @@ which is when their product is positive (`Orientation.prod_eq_positiveOrientatio
 ## References
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (local
-  orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations).
 -/
 
 public section

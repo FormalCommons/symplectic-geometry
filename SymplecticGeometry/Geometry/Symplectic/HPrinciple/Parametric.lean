@@ -75,8 +75,8 @@ into a homotopy equivalence. The product of these over the components
   arXiv:math/0101196, Theorem 2.1.2.
 * M. Bertelson, *A h-principle for open relations invariant under foliated isotopies*,
   arXiv:math/0011045, Theorem 8.2.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Theorem 4.5 (Whitehead's
-  theorem).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 4.5 (Whitehead's theorem).
 -/
 
 public section
