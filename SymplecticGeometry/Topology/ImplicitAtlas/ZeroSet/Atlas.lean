@@ -36,6 +36,10 @@ atlas on the zero set `{b | s b = 0}` (Pardon, Definition 5.3.1).
 * The identification `SectionThickeningIndex.baseHomeomorph` of `X_∅` with the zero set of `s`.
 * The boundaries `∂X_I` (`SectionThickeningIndex.boundary`), the points of `X_I` over the boundary
   `ModelWithCorners.boundary` of `B`.
+* In a trivialization `e` of `V`: the bundle maps `b ↦ e_b ∘ λ_α(b)` are continuous on
+  `U_α ∩ e.baseSet` (`SectionThickeningIndex.continuousOn_continuousLinearMapAt_comp_map`), and
+  the fibre coordinate of `s_I` is that of `s` plus `∑_(α ∈ I) e_b(λ_α(b)(e_α))`
+  (`SectionThickeningIndex.trivialization_thickenedSection_snd`).
 
 These are the data of the atlas of the section; its regular loci and its axioms are built on top
 of them. The construction, and the proofs about the footprint maps, adapt those of Tau Ceti's
@@ -129,6 +133,13 @@ theorem mem_thickening {I : Finset (SectionThickeningIndex IB F V)}
     {p : B × ((α : I) → Obstruction α.val)} :
     p ∈ thickening s I ↔ (∀ α : I, p.1 ∈ α.val.domain) ∧ thickenedSection s I p = 0 :=
   Iff.rfl
+
+variable {s} in
+/-- The point `(b, 0)` lies in `X_I` when `s b = 0` and `b ∈ U_α` for every `α ∈ I`. -/
+theorem mk_zero_mem_thickening {I : Finset (SectionThickeningIndex IB F V)} {b : B}
+    (hb : ∀ α : I, b ∈ α.val.domain) (hs0 : s b = 0) :
+    ((b, 0) : B × ((α : I) → Obstruction α.val)) ∈ thickening s I :=
+  mem_thickening.2 ⟨hb, by simp [thickenedSection_apply, hs0]⟩
 
 /-- The Kuranishi map `X_J → ℝ^{n_α}`, `α ∈ J`, the coordinate `e_α`. -/
 def kuranishi (J : Finset (SectionThickeningIndex IB F V)) (α : J) (x : thickening s J) :
@@ -372,6 +383,48 @@ theorem footprintMap_mem_boundary_iff {I J : Finset (SectionThickeningIndex IB F
     (x : TauCeti.kuranishiZeroSet (kuranishi s) I J) :
     footprintMap s h x ∈ boundary s I ↔ x.val ∈ boundary s J :=
   Iff.rfl
+
+/-! ### In a trivialization of `V` -/
+
+variable [VectorBundle ℝ F V]
+
+/-- In a trivialization `e` of `V`, the bundle map `λ_α` read in `e`, `b ↦ e_b ∘ λ_α(b)`, is
+continuous on `U_α ∩ e.baseSet`. -/
+theorem continuousOn_continuousLinearMapAt_comp_map (α : SectionThickeningIndex IB F V)
+    (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
+    [MemTrivializationAtlas e] :
+    ContinuousOn (fun b ↦ (e.continuousLinearMapAt ℝ b).comp (α.map b))
+      (α.domain ∩ e.baseSet) := by
+  refine continuousOn_clm_apply.2 fun w ↦ ?_
+  have h : ContinuousOn (fun b ↦ (e ⟨b, α.map b w⟩).2) (α.domain ∩ e.baseSet) :=
+    (e.continuousOn.comp ((α.contMDiffOn_map w).continuousOn.mono inter_subset_left)
+      fun b hb ↦ e.mem_source.2 hb.2).snd
+  refine h.congr fun b hb ↦ ?_
+  simp [e.continuousLinearMapAt_apply_of_mem (R := ℝ) hb.2]
+
+/-- In a trivialization `e` of `V`, the maps `b ↦ e_b ∘ λ_α(b)` of the indices `α ∈ I`, summed
+over the coordinates of `∏_(α ∈ I) ℝ^{n_α}`, form a map that is continuous at each point of
+`⋂_(α ∈ I) U_α ∩ e.baseSet`. -/
+theorem continuousAt_sum_continuousLinearMapAt_comp_map_comp_proj
+    {I : Finset (SectionThickeningIndex IB F V)}
+    (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
+    [MemTrivializationAtlas e] {b : B} (hb : ∀ α : I, b ∈ α.val.domain) (hbe : b ∈ e.baseSet) :
+    ContinuousAt (fun b ↦ ∑ α : I, ((e.continuousLinearMapAt ℝ b).comp (α.val.map b)).comp
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun α : I ↦ Obstruction α.val) α)) b :=
+  tendsto_finsetSum _ fun α _ ↦ ((continuousOn_continuousLinearMapAt_comp_map α.val e).continuousAt
+    (Filter.inter_mem (α.val.isOpen_domain.mem_nhds (hb α)) (e.open_baseSet.mem_nhds hbe))).clm_comp
+    continuousAt_const
+
+/-- Over the base set of a trivialization `e` of `V`, the fibre coordinate in `e` of the thickened
+section at `(b, v)` is that of `s` at `b` plus `∑_(α ∈ I) e_b(λ_α(b)(v_α))`. -/
+theorem trivialization_thickenedSection_snd
+    (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
+    [MemTrivializationAtlas e] {I : Finset (SectionThickeningIndex IB F V)}
+    {p : B × ((α : I) → Obstruction α.val)} (hp : p.1 ∈ e.baseSet) :
+    (e ⟨p.1, thickenedSection s I p⟩).2 =
+      (e ⟨p.1, s p.1⟩).2 + ∑ α : I, e.continuousLinearMapAt ℝ p.1 (α.val.map p.1 (p.2 α)) := by
+  rw [← e.continuousLinearMapAt_apply_of_mem (R := ℝ) hp, thickenedSection_apply, map_add,
+    map_sum, e.continuousLinearMapAt_apply_of_mem (R := ℝ) hp]
 
 end SectionThickeningIndex
 

@@ -119,6 +119,11 @@ lemma preimageVal_symm_preimage_subset :
     mem_singleton_iff, Subtype.ext_iff] at hx ⊢
   exact hx.trans c.coe_base
 
+/-- The domain of the collar is a neighbourhood of its base point in the preimage of `B`. -/
+lemma domain_mem_nhdsWithin : c.domain ∈ 𝓝[Subtype.val ⁻¹' B] (c.base : Y) :=
+  (preimage_coe_mem_nhds_subtype (a := ⟨(c.base : Y), c.subset_preimage c.base.property⟩)).1
+    (c.isOpen_preimage.mem_nhds c.base.property)
+
 /-- The inclusion of `Y` into `M` sends only the point of the collar at depth `1 / 2` to its
 image in `M`. -/
 lemma subtypeVal_preimage_subset :
@@ -148,7 +153,7 @@ def localHomologyIso (k : ℕ) :
       (Subtype.range_coe ▸ c.mem_nhds) c.subtypeVal_preimage_subset (k + 1)
   asIso (localHomologyMap R _ c.preimageVal_symm_preimage_subset k) ≪≫
     IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
-      c.inter_collarSegment_subset R c.isOpen_preimage k ≪≫
+      c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k ≪≫
     asIso (localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1)) ≪≫
     localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
       c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
@@ -159,7 +164,7 @@ lemma localHomologyIso_hom (k : ℕ) :
     (c.localHomologyIso R k).hom =
       localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
         (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
-          c.inter_collarSegment_subset R c.isOpen_preimage k).hom ≫
+          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom ≫
         localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1) ≫
         (localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
           c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
