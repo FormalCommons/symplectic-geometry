@@ -77,6 +77,20 @@ the contraction is continuous and surjective and carries marks to marks, and the
 point of `C.forget e` in the space of stable curves is the image of the point of `C` under
 `StableCurve.forget` (`TreeCurve.toModuli_forget`).
 
+The same induction shows what the contraction does to each component `v` of `C`. A step sends the
+sphere of the component it removes to one point (Tau Ceti's
+`TauCeti.NodalGluing.contractTailMap_mk_of_fst_eq` and
+`TauCeti.NodalGluing.contractBridgeMap_mk_of_fst_eq`), and the sphere of every other component
+to the sphere of the same component, point by point (`TreeCurve.contractTailMap_mk_of_ne`,
+`TreeCurve.contractBridgeMap_mk_of_ne`). So either `C.contraction e` collapses the sphere of `v`
+to a point (`TreeCurve.IsContractedBy`), or it sends the point `z` of that sphere to the point `z`
+of the sphere of a component `w` of `C.forget e` (`TreeCurve.not_isContractedBy_iff`). The two
+cases exclude each other because no node of a tree joins a component to itself, so the sphere of a
+component embeds in the glued curve (`TreeCurve.isClosedEmbedding_mk_sigmaMk`); in the second case
+the contraction therefore embeds the sphere of `v` onto that of `w`
+(`TreeCurve.isClosedEmbedding_contraction_mk`). Two components kept in this way go to different
+components (`TreeCurve.eq_of_contraction_mk_eq`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex`: a tree of spheres with the marks outside the
@@ -95,6 +109,8 @@ point of `C.forget e` in the space of stable curves is the image of the point of
   range of an embedding of labels forgotten, then stabilized.
 * `SymplecticGeometry.StableCurve.TreeCurve.contraction`: the map of glued curves from a tree of
   spheres to the tree with marks forgotten that contracts the components made unstable.
+* `SymplecticGeometry.StableCurve.TreeCurve.IsContractedBy`: a component whose sphere the
+  contraction map sends to a single point.
 
 ## Main results
 
@@ -133,6 +149,13 @@ point of `C.forget e` in the space of stable curves is the image of the point of
   ratios of the remaining labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_forget`: forgetting marks on stable trees
   covers `SymplecticGeometry.StableCurve.forget` on the space of stable curves.
+* `SymplecticGeometry.StableCurve.TreeCurve.not_isContractedBy_iff`: a component that the
+  contraction map does not collapse is kept in coordinates as a component of the curve with marks
+  forgotten; `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_contraction_mk`: its
+  sphere then embeds; `SymplecticGeometry.StableCurve.TreeCurve.eq_of_contraction_mk_eq`: two such
+  components go to different components.
+* `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
+  component of a tree of spheres embeds in its glued curve.
 
 ## References
 
@@ -283,6 +306,14 @@ theorem contractTailMap_mk_marking_point (l : L) :
       Quotient.mk _ ((C.contractTail htail hm).marking.point l) :=
   contractTailMap_mk_point htail C.marking hm l
 
+/-- **Contracting a tail keeps the other components in coordinates.** The point `z` of the sphere
+of a component `u` other than the tail goes to the point `z` of the sphere of `u` in
+`C.contractTail htail hm`. -/
+theorem contractTailMap_mk_of_ne {u : C.V} (hu : u ≠ v) (z : OnePoint ℂ) :
+    contractTailMap C.data htail (Quotient.mk _ ⟨u, z⟩) =
+      Quotient.mk _ (⟨⟨u, hu⟩, z⟩ : Σ _ : (C.contractTail htail hm).V, OnePoint ℂ) :=
+  contractTailMap_mk_sigmaMap htail ⟨⟨u, hu⟩, z⟩
+
 variable {C htail hm}
 
 /-- **Contracting a tail keeps the flag points toward other components.** For distinct components
@@ -407,6 +438,14 @@ theorem contractBridgeMap_mk_marking_point (l : L) :
     contractBridgeMap C.data hbridge hp (Quotient.mk _ (C.marking.point l)) =
       Quotient.mk _ ((C.contractBridge hbridge hp hm).marking.point l) :=
   contractBridgeMap_mk_point hbridge hp C.marking hm l
+
+/-- **Contracting a bridge keeps the other components in coordinates.** The point `z` of the
+sphere of a component `u` other than the bridge goes to the point `z` of the sphere of `u` in
+`C.contractBridge hbridge hp hm`. -/
+theorem contractBridgeMap_mk_of_ne {u : C.V} (hu : u ≠ v) (z : OnePoint ℂ) :
+    contractBridgeMap C.data hbridge hp (Quotient.mk _ ⟨u, z⟩) =
+      Quotient.mk _ (⟨⟨u, hu⟩, z⟩ : Σ _ : (C.contractBridge hbridge hp hm).V, OnePoint ℂ) :=
+  contractBridgeMap_mk_sigmaMap hbridge hp ⟨⟨u, hu⟩, z⟩
 
 variable {C hbridge hp hm}
 
@@ -761,6 +800,150 @@ theorem toModuli_forget [Fintype L] [Fintype L'] (hC : C.IsStable) (h : 3 ≤ Fi
     StableCurve.forget e h (C.toModuli hC) = (C.forget e).toModuli (C.isStable_forget e h) := by
   ext q
   simp
+
+/-! ### The components that the contraction collapses -/
+
+section Components
+
+variable {C}
+
+/-- In a tree of spheres no node joins a component to itself. -/
+theorem data_fst_ne_data_snd (f : C.Flag) : C.data.fst f ≠ C.data.snd f := by
+  have h := C.isTree.isAcyclic.src_ne_tgt (f, false)
+  rwa [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
+    serreGraph_src, Bool.not_false, flagPoint_false, flagPoint_true, fstPoint_def,
+    sndPoint_def] at h
+
+variable (C) in
+/-- **A component of a tree of spheres embeds in its glued curve**, as a closed subset. -/
+theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
+    Topology.IsClosedEmbedding
+      fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) :=
+  NodalGluing.isClosedEmbedding_mk_sigmaMk data_fst_ne_data_snd w
+
+/-- The sphere of a component of a tree of spheres is not a single point of its glued curve. -/
+theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
+    ¬ ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) = x := fun h ↦
+  OnePoint.coe_ne_infty 0
+    ((C.isClosedEmbedding_mk_sigmaMk w).injective ((h _).trans (h OnePoint.infty).symm))
+
+/-- Two components of a tree of spheres whose spheres have the same image in the glued curve, point
+by point, are equal. -/
+theorem eq_of_forall_mk_sigmaMk_eq {v w : C.V}
+    (h : ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨v, z⟩ : GluedCurve C.data) = Quotient.mk _ ⟨w, z⟩) :
+    v = w := by
+  by_contra hvw
+  -- Otherwise every point of the sphere of `v` would be a flag point.
+  refine Set.infinite_univ (α := OnePoint ℂ) (((flagPointSet_finite C.data).preimage
+    (sigma_mk_injective (i := v)).injOn).subset fun z _ ↦ ?_)
+  rcases eq_or_mem_flagPointSet_of_gluedRel C.data
+    ((gluedRelSetoid_r _ _ _).1 (Quotient.exact (h z))) with h | h
+  exacts [(hvw (Sigma.mk.inj h).1).elim, h.1]
+
+/-- Each step of the stabilization, and so their composite, collapses each component to a point
+or keeps it in coordinates as a component of the result. -/
+private theorem stabilizeAux_mk_dichotomy (n : ℕ) (C : TreeCurve L) (v : C.V) :
+    (∃ x, ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = x) ∨
+      ∃ w, ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩ := by
+  refine stabilizeAux_induction (fun C r ↦ ∀ v : C.V, (∃ x, ∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = x) ∨
+      ∃ w, ∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (fun _ v ↦ .inr ⟨v, fun _ ↦ rfl⟩) ?_ ?_ n C v
+  · intro C u hu r ih v
+    by_cases hv : v = u
+    · exact .inl ⟨_, fun z ↦ congrArg r.2 (contractTailMap_mk_of_fst_eq (d := C.data)
+        hu.flagPoint_fst_eq_iff (x := ⟨v, z⟩) hv)⟩
+    · have hstep (z : OnePoint ℂ) :=
+        congrArg r.2 (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hv z)
+      exact (ih ⟨v, hv⟩).imp (fun ⟨x, hx⟩ ↦ ⟨x, fun z ↦ (hstep z).trans (hx z)⟩)
+        fun ⟨w, hw⟩ ↦ ⟨w, fun z ↦ (hstep z).trans (hw z)⟩
+  · intro C u hu r ih v
+    by_cases hv : v = u
+    · exact .inl ⟨_, fun z ↦ congrArg r.2 (contractBridgeMap_mk_of_fst_eq (d := C.data)
+        hu.flagPoint_fst_eq_iff hu.fst_flags_zero_ne_fst_flags_one (x := ⟨v, z⟩) hv)⟩
+    · have hstep (z : OnePoint ℂ) :=
+        congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.marking_point_fst_ne hv z)
+      exact (ih ⟨v, hv⟩).imp (fun ⟨x, hx⟩ ↦ ⟨x, fun z ↦ (hstep z).trans (hx z)⟩)
+        fun ⟨w, hw⟩ ↦ ⟨w, fun z ↦ (hstep z).trans (hw z)⟩
+
+/-- The steps of the stabilization send two different components that they keep in coordinates
+to different components. -/
+private theorem stabilizeAux_mk_injective (n : ℕ) (C : TreeCurve L) {v v' : C.V}
+    {w : (stabilizeAux n C).1.V}
+    (hv : ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (hv' : ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v', z⟩) = Quotient.mk _ ⟨w, z⟩) :
+    v = v' := by
+  refine stabilizeAux_induction (fun C r ↦ ∀ (v v' : C.V) (w : r.1.V),
+      (∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) →
+      (∀ z, r.2 (Quotient.mk _ ⟨v', z⟩) = Quotient.mk _ ⟨w, z⟩) → v = v')
+    (fun C v v' w hv hv' ↦ ?_) ?_ ?_ n C v v' w hv hv'
+  · exact (eq_of_forall_mk_sigmaMk_eq hv).trans (eq_of_forall_mk_sigmaMk_eq hv').symm
+  · intro C u hu r ih v v' w hv hv'
+    have hne (x : C.V) (hx : ∀ z, r.2 (contractTailMap C.data hu.flagPoint_fst_eq_iff
+        (Quotient.mk _ ⟨x, z⟩)) = Quotient.mk _ ⟨w, z⟩) : x ≠ u := fun hxu ↦
+      not_forall_mk_sigmaMk_eq w _ fun z ↦ (hx z).symm.trans (congrArg r.2
+        (contractTailMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff (x := ⟨x, z⟩) hxu))
+    have hstep (x : C.V) (hx : x ≠ u) (z : OnePoint ℂ) :=
+      congrArg r.2 (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hx z)
+    exact congrArg Subtype.val (ih ⟨v, hne v hv⟩ ⟨v', hne v' hv'⟩ w
+      (fun z ↦ (hstep v _ z).symm.trans (hv z)) fun z ↦ (hstep v' _ z).symm.trans (hv' z))
+  · intro C u hu r ih v v' w hv hv'
+    have hne (x : C.V) (hx : ∀ z, r.2 (contractBridgeMap C.data hu.flagPoint_fst_eq_iff
+        hu.fst_flags_zero_ne_fst_flags_one (Quotient.mk _ ⟨x, z⟩)) = Quotient.mk _ ⟨w, z⟩) :
+        x ≠ u := fun hxu ↦
+      not_forall_mk_sigmaMk_eq w _ fun z ↦ (hx z).symm.trans (congrArg r.2
+        (contractBridgeMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
+          hu.fst_flags_zero_ne_fst_flags_one (x := ⟨x, z⟩) hxu))
+    have hstep (x : C.V) (hx : x ≠ u) (z : OnePoint ℂ) :=
+      congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.marking_point_fst_ne hx z)
+    exact congrArg Subtype.val (ih ⟨v, hne v hv⟩ ⟨v', hne v' hv'⟩ w
+      (fun z ↦ (hstep v _ z).symm.trans (hv z)) fun z ↦ (hstep v' _ z).symm.trans (hv' z))
+
+variable (C) in
+/-- A component `v` of `C` is **contracted by forgetting the marks** outside the range of `e`
+when the contraction map `C.contraction e` sends its whole sphere to one point. Otherwise it is
+kept in coordinates as a component of `C.forget e` (`TreeCurve.not_isContractedBy_iff`). -/
+def IsContractedBy (v : C.V) : Prop :=
+  ∃ x, ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = x
+
+/-- The definition of a component contracted by forgetting marks. -/
+theorem isContractedBy_iff {v : C.V} :
+    C.IsContractedBy e v ↔ ∃ x, ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = x :=
+  Iff.rfl
+
+/-- **A component that is not contracted is kept in coordinates.** A component `v` of `C` is not
+contracted by forgetting the marks outside the range of `e` exactly when there is a component `w`
+of `C.forget e` such that the contraction map sends the point `z` of the sphere of `v` to the
+point `z` of the sphere of `w`, for every `z`. So each component is either collapsed to a point
+or kept in coordinates, and not both. -/
+theorem not_isContractedBy_iff {v : C.V} :
+    ¬ C.IsContractedBy e v ↔ ∃ w : (C.forget e).V,
+      ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩ := by
+  refine ⟨fun h ↦ ?_, fun ⟨w, hw⟩ ⟨x, hx⟩ ↦
+    not_forall_mk_sigmaMk_eq w x fun z ↦ (hw z).symm.trans (hx z)⟩
+  rw [isContractedBy_iff, contraction_def, stabilizeMap_def] at h
+  rw [contraction_def, stabilizeMap_def]
+  exact (stabilizeAux_mk_dichotomy _ (C.reindex e) v).resolve_left h
+
+/-- **A component that is not contracted maps homeomorphically onto its image.** The contraction
+map restricted to the sphere of a component `v` that is not contracted is a closed embedding: it is
+the inclusion of the sphere of the component `w` of `C.forget e` given by
+`TreeCurve.not_isContractedBy_iff`. -/
+theorem isClosedEmbedding_contraction_mk {v : C.V} (h : ¬ C.IsContractedBy e v) :
+    Topology.IsClosedEmbedding fun z : OnePoint ℂ ↦ C.contraction e (Quotient.mk _ ⟨v, z⟩) := by
+  obtain ⟨w, hw⟩ := (not_isContractedBy_iff e).1 h
+  convert (C.forget e).isClosedEmbedding_mk_sigmaMk w using 1
+  exact funext hw
+
+/-- **Components that are not contracted go to different components.** If the contraction map
+keeps two components `v` and `v'` of `C` in coordinates as the same component `w` of
+`C.forget e`, then `v = v'`. -/
+theorem eq_of_contraction_mk_eq {v v' : C.V} {w : (C.forget e).V}
+    (hv : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (hv' : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v', z⟩) = Quotient.mk _ ⟨w, z⟩) :
+    v = v' :=
+  stabilizeAux_mk_injective _ (C.reindex e) hv hv'
+
+end Components
 
 end TreeCurve
 

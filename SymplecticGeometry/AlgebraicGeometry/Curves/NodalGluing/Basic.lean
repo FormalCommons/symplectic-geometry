@@ -24,7 +24,10 @@ It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
 to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), that two points form a flag pair
 exactly when they are the flag points of the two branches of one node
-(`TauCeti.NodalGluing.flagRel_iff_exists_flagPoint`), and that the points of the
+(`TauCeti.NodalGluing.flagRel_iff_exists_flagPoint`), that a component that no node joins to
+itself injects into the glued curve, and embeds as a closed subset when it is compact
+(`TauCeti.NodalGluing.injective_mk_sigmaMk`, `TauCeti.NodalGluing.isClosedEmbedding_mk_sigmaMk`),
+and that the points of the
 normalization that are not flag points are dense when the components have no isolated points
 (`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
 -/
@@ -69,6 +72,29 @@ theorem flagRel_iff_exists_flagPoint {x y : Σ i, X i} :
   obtain ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩ := (flagRel_def d x y).mp h
   · exact ⟨(f, false), by simpa using hx, by simpa using hy⟩
   · exact ⟨(f, true), by simpa using hx, by simpa using hy⟩
+
+/-- **A component injects into the glued curve** when no node joins it to itself: two distinct
+points of one normalization component never have the same class in the glued curve. -/
+theorem injective_mk_sigmaMk (hd : ∀ f, d.fst f ≠ d.snd f) (i : ι) :
+    Function.Injective fun x : X i ↦ Quotient.mk (gluedRelSetoid d) (⟨i, x⟩ : Σ i, X i) := by
+  intro x y h
+  rcases (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact h)) with h | h
+  · exact eq_of_heq (Sigma.mk.inj h).2
+  · obtain ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩ := (flagRel_def d _ _).mp h
+    · rw [fstPoint_def] at hx
+      rw [sndPoint_def] at hy
+      exact (hd f ((Sigma.mk.inj hx).1.symm.trans (Sigma.mk.inj hy).1)).elim
+    · rw [sndPoint_def] at hx
+      rw [fstPoint_def] at hy
+      exact (hd f ((Sigma.mk.inj hy).1.symm.trans (Sigma.mk.inj hx).1)).elim
+
+/-- **A compact component embeds in the glued curve** as a closed subset, when no node joins it to
+itself, the components are Hausdorff and there are finitely many nodes. -/
+theorem isClosedEmbedding_mk_sigmaMk [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
+    [Finite Flag] (hd : ∀ f, d.fst f ≠ d.snd f) (i : ι) [CompactSpace (X i)] :
+    Topology.IsClosedEmbedding
+      fun x : X i ↦ Quotient.mk (gluedRelSetoid d) (⟨i, x⟩ : Σ i, X i) :=
+  (continuous_quotient_mk'.comp continuous_sigmaMk).isClosedEmbedding (injective_mk_sigmaMk hd i)
 
 namespace Marking
 
