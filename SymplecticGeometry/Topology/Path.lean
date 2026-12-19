@@ -40,6 +40,7 @@ theorem apply_zero_eq_source_of_forall_apply_eq {p : Path x y} {γ : ℝ → X}
 
 /-- The image under a continuous map of the subpath of `γ` between two times is the subpath of the
 image of `γ` between the same times. -/
+@[simp]
 theorem map_subpath {Y : Type*} [TopologicalSpace Y] {f : X → Y} (hf : Continuous f)
     (γ : Path x y) (s t : I) : (γ.subpath s t).map hf = (γ.map hf).subpath s t :=
   (rfl)

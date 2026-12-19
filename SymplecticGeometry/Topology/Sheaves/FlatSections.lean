@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
 public import Mathlib.Topology.Subpath
-import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 import SymplecticGeometry.Topology.Path
 import TauCeti.Topology.Homotopy.Path
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
@@ -21,7 +19,9 @@ Let `L` be a local coefficient system of `k`-modules on a space `Y`, a functor f
 fundamental groupoid of `Y` to `k`-modules (Tau Ceti's `TauCeti.LocalCoefficientSystem`). A flat
 section of `L` over a subset `U ⊆ Y` is a family `s x ∈ L(x)`, `x ∈ U`, such that transport along
 every path `γ` in `U` sends `s (γ 0)` to `s (γ 1)`. Flat sections over the open subsets of `Y`
-form a sheaf of `k`-modules, the sheaf of locally constant sections of `L`.
+form a sheaf of `k`-modules. On a locally path-connected space, these are the locally constant
+sections of `L`. Elsewhere they need not be: on the rationals every path is constant, so every
+family is flat.
 
 Flatness is a local condition: a family that is flat on each open set of a cover of `U` is flat
 on `U`. The proof follows a path `γ` in `U`: the set of times `t` at which transport along the
@@ -79,23 +79,17 @@ theorem transport_subpath_eq_of_eventually {a b : Y} (δ : Path a b)
     (h : ∀ t₀, ∀ᶠ t in 𝓝 t₀,
       transport L (Path.Homotopic.Quotient.mk (δ.subpath t₀ t)) (f t₀) = f t) (t : I) :
     transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t := by
-  set S : Set I :=
-    {t | transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t} with hS
-  -- Near each time `t₀`, a time lies in `S` exactly when `t₀` does.
-  have hloc (t₀ : I) : ∀ᶠ t in 𝓝 t₀, (t ∈ S ↔ t₀ ∈ S) := by
+  -- Near each time `t₀`, the equation holds at a time exactly when it holds at `t₀`.
+  have hP : IsLocallyConstant fun t ↦
+      transport L (Path.Homotopic.Quotient.mk (δ.subpath 0 t)) (f 0) = f t := by
+    refine (IsLocallyConstant.iff_eventually_eq _).mpr fun t₀ ↦ ?_
     filter_upwards [h t₀] with t ht
-    simp only [hS, Set.mem_ofPred_eq, ← Path.Homotopic.mk_subpath_trans_mk_subpath δ 0 t₀ t,
-      transport_trans, LinearEquiv.trans_apply, ← ht]
-    exact (transport L _).injective.eq_iff
-  have hopen : IsOpen S := isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
-    (hloc t₀).mono fun _ h ↦ h.mpr ht₀
-  have hclosed : IsClosed S := isOpen_compl_iff.mp <| isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
-    (hloc t₀).mono fun _ h ↦ mt h.mp ht₀
-  have h0 : (0 : I) ∈ S := by
-    rw [hS, Set.mem_ofPred_eq, Path.subpath_self]
-    simp
-  have ht : t ∈ S := IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨0, h0⟩ ▸ Set.mem_univ t
-  rwa [hS, Set.mem_ofPred_eq] at ht
+    simp only [← Path.Homotopic.mk_subpath_trans_mk_subpath δ 0 t₀ t, transport_trans,
+      LinearEquiv.trans_apply, ← ht]
+    exact propext (transport L _).injective.eq_iff
+  refine (hP.apply_eq_of_preconnectedSpace 0 t).mp ?_
+  rw [Path.subpath_self]
+  simp
 
 end Path
 
@@ -142,21 +136,15 @@ theorem mem_flatSubmodule_of_forall_nhds (s : ∀ x : U, L.obj (FundamentalGroup
     rwa [Path.subpath_zero_one] at key
   obtain ⟨V, hV, hsV⟩ := hs (g t₀)
   -- Near `t₀`, the path stays in `V` between `t₀` and `t`.
-  have hev : ∀ᶠ t in 𝓝 t₀, Set.uIcc t₀ t ⊆ g ⁻¹' {y | (y : Y) ∈ V} := by
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp <|
-      (continuous_subtypeVal.comp hg).continuousAt.preimage_mem_nhds hV
-    filter_upwards [Metric.ball_mem_nhds t₀ hε] with t ht t' ht'
-    refine hball ?_
-    rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at ht ⊢
-    have : (t' : ℝ) ∈ Set.uIcc (t₀ : ℝ) t := by
-      simp only [Set.mem_uIcc] at ht' ⊢
-      exact_mod_cast ht'
-    exact (Set.abs_sub_left_of_mem_uIcc this).trans_lt ht
+  have hev : ∀ᶠ t in 𝓝 t₀, Set.uIcc t₀ t ⊆ g ⁻¹' {y | (y : Y) ∈ V} :=
+    (tendsto_const_nhds.uIcc Filter.tendsto_id).eventually <|
+      Filter.eventually_smallSets_subset.mpr <|
+        (continuous_subtypeVal.comp hg).continuousAt.preimage_mem_nhds hV
   filter_upwards [hev] with t ht
   rw [← Path.map_subpath]
-  refine hsV (g t₀) (g t) (γ.subpath t₀ t) fun t' ↦ ht ?_
-  rw [← Path.range_subpathAux]
-  exact Set.mem_range_self t'
+  refine hsV (g t₀) (g t) (γ.subpath t₀ t) fun t' ↦ ?_
+  obtain ⟨u, hu, hut⟩ := γ.range_subpath t₀ t ▸ Set.mem_range_self t'
+  exact hut ▸ ht hu
 
 variable {V : Set Y}
 
@@ -305,9 +293,11 @@ variable (U : Set Y) (M : ModuleCat.{w} k)
 constant local system with fibre `M` on `U` to the pullback of `L` to `U`, a family of linear
 maps `M ⟶ L(x)` compatible with transport, is the same as a linear map from `M` to the flat
 sections of `L` over `U`: the image of `m` is the family of the values at `m`. -/
+-- The inclusion is typed as `C(U, Y)`, not `C(TopCat.of U, Y)`: `dsimp` reduces the latter to the
+-- former, and `constHomEquivFlatSubmodule_apply_coe` would then not match after it.
 def constHomEquivFlatSubmodule :
     ((constantFunctor (TopCat.of U)).obj M ⟶
-        (pullback ⟨Subtype.val, continuous_subtypeVal⟩).obj L) ≃
+        (pullback (X := TopCat.of U) (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, Y))).obj L) ≃
       (M →ₗ[k] L.flatSubmodule U) where
   toFun φ :=
     { toFun m := ⟨fun x ↦ φ.app (FundamentalGroupoid.mk x) m, fun x y γ ↦ by
@@ -331,6 +321,23 @@ def constHomEquivFlatSubmodule :
         exact h.symm }
   left_inv φ := by ext; rfl
   right_inv f := by ext; rfl
+
+/-- The flat section that `constHomEquivFlatSubmodule` gives for `m`, at a point `x`: the image
+of `m` under the component of `φ` at `x`. -/
+@[simp]
+-- The type of `φ` is left to unification, which takes it from `constHomEquivFlatSubmodule`.
+theorem constHomEquivFlatSubmodule_apply_coe (φ) (m : M) (x : U) :
+    (L.constHomEquivFlatSubmodule U M φ m).val x = φ.app (FundamentalGroupoid.mk x) m :=
+  (rfl)
+
+/-- The inverse of `constHomEquivFlatSubmodule`, evaluated at a point `x` and at `m`: the value
+at `x` of the flat section `f m`. This is not a `simp` lemma: `simp` first rewrites the source
+and target of the component, here `((constantFunctor _).obj M).obj x` and the fibre of the
+pullback, and no longer finds this left-hand side. -/
+theorem constHomEquivFlatSubmodule_symm_apply_app (f : M →ₗ[k] L.flatSubmodule U)
+    (x : FundamentalGroupoid (TopCat.of U)) (m : M) :
+    ((L.constHomEquivFlatSubmodule U M).symm f).app x m = (f m).val x.as :=
+  (rfl)
 
 end Pullback
 
