@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Monoidal.Category
 public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
+public import SymplecticGeometry.Data.Sigma.Basic
 public import TauCeti.Order.Interval.Set.Fin
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
