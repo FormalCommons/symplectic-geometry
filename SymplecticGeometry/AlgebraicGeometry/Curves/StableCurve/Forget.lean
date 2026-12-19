@@ -109,8 +109,9 @@ since some component is never contracted (`TreeCurve.exists_not_isContractedBy`)
 
 A stable tree of spheres has neither a tail with at most one mark nor an unmarked bridge
 (`TreeCurve.IsStable.not_isContractibleTail`, `TreeCurve.IsStable.not_isUnmarkedBridge`), since
-contracting either would be a stabilization step of its dual graph. With the criterion above,
-this characterizes stability when there are at least three labels
+contracting either would be a stabilization step of its dual graph. Conversely, an unstable tree
+with at least three labels has one or the other (`TreeCurve.exists_tail_or_bridge_of_not_isStable`),
+so this characterizes stability when there are at least three labels
 (`TreeCurve.isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge`).
 
 So the stabilization takes no step on a stable tree and returns it with the identity map
