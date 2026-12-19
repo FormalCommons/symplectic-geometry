@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
-import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Subdivide
 
 /-!
 # A new component inserted at a node of a tree of spheres

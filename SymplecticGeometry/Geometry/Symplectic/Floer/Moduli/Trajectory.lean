@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 
 /-!
 # The domains of Floer trajectories and their cylinders
@@ -131,6 +132,19 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_vertexEquiv`: an isomorphism carries the
   cylinder to which a component is attached to the cylinder to which its image is attached, with
   the same index.
+* `SymplecticGeometry.Floer.TrajectoryDomain.componentDiffeomorph_cylinders_zero` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.componentDiffeomorph_cylinders_infty`: on each
+  cylinder, an isomorphism fixes `0` and `∞`, since it keeps the directions of `x⁻` and `x⁺`
+  (`SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`).
+* `SymplecticGeometry.Floer.TrajectoryDomain.componentDiffeomorph_cylinders_coe`: on the `i`-th
+  cylinder, an isomorphism is the dilation `z ↦ a * z` by the unit
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling e i`, as every biholomorphism of the
+  Riemann sphere fixing `0` and `∞` is (`Diffeomorph.exists_apply_coe_eq_mul`).
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_componentDiffeomorph_cylinders`: in the
+  coordinates `(s, t)` of a cylinder, an isomorphism translates `s` by `log ‖a‖ / (2π)` and
+  rotates `t` by the class of `arg a / (2π)`, where `a` is its unit of dilation.
+* `SymplecticGeometry.Floer.TrajectoryDomain.coe_cylinderScaling`: that unit is the image of the
+  point `1` of the cylinder.
 
 ## References
 
@@ -1179,6 +1193,66 @@ theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.
       Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) (D.attachedIndex v) := by
   rw [attachedIndex_eq_iff, ← vertexEquiv_attachedCylinder, ← cylinders_attachedIndex,
     vertexEquiv_cylinders]
+
+/-! ### On a cylinder, an isomorphism is a dilation -/
+
+/-- On every cylinder, an isomorphism of trajectory domains fixes the point `0`, the direction of
+`x⁻`. -/
+@[simp]
+theorem componentDiffeomorph_cylinders_zero (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) :
+    e.toIso.componentDiffeomorph (D.cylinders i) ((0 : ℂ) : OnePoint ℂ) =
+      ((0 : ℂ) : OnePoint ℂ) := by
+  have h := TreeCurve.Iso.pointToward_vertexEquiv e (D.cylinders i) 0
+  rw [vertexEquiv_cylinders, pointToward_cylinders_zero, pointToward_cylinders_zero] at h
+  exact h.symm
+
+/-- On every cylinder, an isomorphism of trajectory domains fixes the point `∞`, the direction of
+`x⁺`. -/
+@[simp]
+theorem componentDiffeomorph_cylinders_infty (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) :
+    e.toIso.componentDiffeomorph (D.cylinders i) ∞ = ∞ := by
+  have h := TreeCurve.Iso.pointToward_vertexEquiv e (D.cylinders i) 1
+  rw [vertexEquiv_cylinders, pointToward_cylinders_one, pointToward_cylinders_one] at h
+  exact h.symm
+
+/-- The unit by which an isomorphism of trajectory domains dilates the `i`-th cylinder: on that
+cylinder the isomorphism is `z ↦ cylinderScaling e i * z` (`componentDiffeomorph_cylinders_coe`).
+-/
+def cylinderScaling (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.length + 1)) : ℂˣ :=
+  ((e.toIso.componentDiffeomorph (D.cylinders i)).exists_apply_coe_eq_mul (by simp)
+    (componentDiffeomorph_cylinders_zero e i) (componentDiffeomorph_cylinders_infty e i)).choose
+
+/-- **On a cylinder, an isomorphism of trajectory domains is a dilation**: on the `i`-th cylinder
+it is `z ↦ a * z` with `a = cylinderScaling e i`. -/
+theorem componentDiffeomorph_cylinders_coe (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) (z : ℂ) :
+    e.toIso.componentDiffeomorph (D.cylinders i) z =
+      ((cylinderScaling e i * z : ℂ) : OnePoint ℂ) :=
+  ((e.toIso.componentDiffeomorph (D.cylinders i)).exists_apply_coe_eq_mul (by simp)
+    (componentDiffeomorph_cylinders_zero e i)
+    (componentDiffeomorph_cylinders_infty e i)).choose_spec z
+
+/-- The unit of dilation of the `i`-th cylinder is the image of the point `1` of that cylinder;
+in particular it does not depend on a choice. -/
+theorem coe_cylinderScaling (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.length + 1)) :
+    (((cylinderScaling e i : ℂ) : ℂ) : OnePoint ℂ) =
+      e.toIso.componentDiffeomorph (D.cylinders i) ((1 : ℂ) : OnePoint ℂ) := by
+  rw [componentDiffeomorph_cylinders_coe, mul_one]
+
+open Real in
+/-- **On a cylinder, an isomorphism of trajectory domains is a translation in `s`**, together with
+a rotation in `t`: in the coordinates `(s, t)` of the `i`-th cylinder it adds
+`log ‖a‖ / (2π)` to `s` and the class of `arg a / (2π)` to `t`, where `a = cylinderScaling e i`
+is its unit of dilation. -/
+theorem cylinderCoord_componentDiffeomorph_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) {z : ℂ} (hz : z ≠ 0) :
+    OnePoint.cylinderCoord (e.toIso.componentDiffeomorph (D.cylinders i) z) =
+      OnePoint.cylinderCoord (z : OnePoint ℂ) +
+        (Real.log ‖(cylinderScaling e i : ℂ)‖ / (2 * π),
+          ((Complex.arg (cylinderScaling e i) / (2 * π) : ℝ) : AddCircle (1 : ℝ))) := by
+  rw [componentDiffeomorph_cylinders_coe, OnePoint.cylinderCoord_coe_mul (Units.ne_zero _) hz]
 
 end Iso
 
