@@ -15,7 +15,8 @@ Tau Ceti's `TauCeti.Manifold.continuous_norm_sq_mgradient` says that the squared
 `‖grad f‖²` of the Riemannian gradient of a function that is `C¹` everywhere is continuous. This
 file gives the pointwise form: for a continuous Riemannian metric, `‖grad f‖²` is continuous at
 each point where `f` is `C¹`. The proof is that of `TauCeti.Manifold.continuous_inner_mgradient`,
-with `TauCeti.Manifold.contMDiffAt_mgradient` in place of its global form.
+with `TauCeti.Manifold.contMDiffAt_mgradient` in place of its global form. It also states Tau
+Ceti's pointwise `TauCeti.Manifold.mgradient_neg` for whole functions.
 
 It also states Tau Ceti's `TauCeti.Manifold.contMDiff_neg_mgradient_one` for a metric given as an
 explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
@@ -24,6 +25,7 @@ explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
 
 * `SymplecticGeometry.continuousAt_norm_sq_mgradient`: `‖grad f‖²` is continuous at a point
   where `f` is `C¹`.
+* `SymplecticGeometry.mgradient_neg'`: `grad (-f) = -grad f` as vector fields.
 * `Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`: for a smooth metric `g`, the
   negative gradient of a `C²` function is a `C¹` vector field.
 -/
@@ -55,6 +57,10 @@ theorem continuousAt_norm_sq_mgradient
     ContMDiffAt I I.tangent 0 (fun y ↦ (⟨y, mgradient I f y⟩ : TangentBundle I M)) x).continuousAt
   simpa only [real_inner_self_eq_norm_sq] using ContinuousAt.inner_bundle (b := id) hG hG
 
+/-- The gradient of `-f` is the opposite of the gradient of `f`, as vector fields: Tau Ceti's
+pointwise `TauCeti.Manifold.mgradient_neg` for whole functions. -/
+theorem mgradient_neg' {f : M → ℝ} : mgradient I (-f) = -mgradient I f :=
+  funext fun _ ↦ mgradient_neg
 
 end SymplecticGeometry
 
