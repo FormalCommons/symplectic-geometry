@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
-public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Reindex
 
 /-!
 # Tau Ceti's two models of the boundary partial complexes agree
@@ -43,11 +44,31 @@ complexes.
   the reindexing (`invariantChainsFunctorReindexIso_hom_app_f`), which matches the differential
   of the shift, negated in Mathlib's convention, with that of the complex in the lower degrees.
 
+These isomorphisms respect the interval structure and the boundary chain maps.
+
+* `boundaryDeformationPairIso_hom_app_comp_boundaryPairArrow_app`: the isomorphism of pairs
+  carries the comparison of deformation pairs of the boundary atlas to `boundaryPairArrow`, since
+  `deformationBoundaryInclusion` commutes with the comparison maps
+  (`deformationBoundaryInclusion_deformationMap`). Its proof follows Tau Ceti's
+  `TauCeti.ImplicitAtlasWithBoundary.deformationBoundaryPairInclusion_comp_deformationPairArrow`.
+* `boundaryPartialVirtualDiagramIso`: the isomorphism of interval diagrams from Tau Ceti's
+  `boundaryPartialVirtualDiagram` to `boundaryPartialComplexDiagram` followed by the shift by `1`
+  on each value. Its components are `boundaryPartialVirtualComplexIso`, which carries the interval
+  arrows of the boundary atlas in dimension `d - 1` to the shifts of `boundaryPartialComplexArrow`
+  (`boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app`): both carry
+  the weight `|Γ_(J ∖ J')|⁻¹`.
+* `boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom`: under this
+  isomorphism and the reindexing of the partial virtual diagram from dimension `d - 1` to the
+  shift by `1` of dimension `d` (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramReindexIso`),
+  Tau Ceti's boundary chain maps `boundaryPartialVirtualDiagramι` are the shift by `1` of the
+  inclusion of the boundary chains `boundaryPartialComplexDiagramInclusion`. The square has no
+  sign, as both reindexings are that of the invariant chains with shift `-1`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.5
-  (the boundary partial complexes).
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.2.5
+  (the boundary partial complexes) and 4.2.6 (their interval arrows).
 -/
 
 public section
@@ -195,6 +216,36 @@ theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app (I : F
     ((congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply _ _ p)).trans
       (deformationBoundaryPairInclusion_app_fst_apply 𝒜 I hJB _ Y p).symm)
 
+/-- **The isomorphism of pairs commutes with the comparisons of pairs**, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B` and a compact set `K ⊆ X`: the comparison of deformation pairs of the
+boundary atlas at `K ∩ ∂X` corresponds, under `(D^∂, D^∂ ∖ Z^∂_(K ∩ ∂X)) ≅ (∂ₓD, ∂ₓD ∖ Z_K)`, to
+the comparison of the physical boundary pairs `boundaryPairArrow`, since the inclusion
+`D^∂ → D` commutes with the comparison maps (`deformationBoundaryInclusion_deformationMap`). -/
+@[reassoc]
+theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairArrow_app {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    𝒜.boundaryAtlas.deformationPairArrow hII' hI'J' hJ'J hJB
+          (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K.unop) ≫
+        (𝒜.boundaryDeformationPairIso I' (hJ'J.trans hJB)).hom.app K =
+      (𝒜.boundaryDeformationPairIso I hJB).hom.app K ≫
+        (𝒜.boundaryPairArrow hII' hI'J' hJ'J hJB).app K := by
+  refine NatTrans.ext (funext fun Y ↦ ?_)
+  -- The source of the isomorphism of pairs is the deformation pair of the boundary atlas only by
+  -- definition (`deformationPairPresheaf_obj`), so `NatTrans.comp_app` is applied as a term.
+  refine (NatTrans.comp_app _ _ Y).trans (Eq.trans ?_ (NatTrans.comp_app _ _ Y).symm)
+  rw [deformationPairArrow_app, boundaryDeformationPairIso_hom_app,
+    boundaryDeformationPairIso_hom_app, boundaryDeformationPairFunctorIso_hom_app,
+    boundaryDeformationPairFunctorIso_hom_app, boundaryPairArrow_app_app]
+  -- Both composites have ambient map `p ↦ (e, t, ψ_J'J(x))` on `D^∂`, read in `D`.
+  refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _
+    fun p ↦ Subtype.ext ?_)
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+  exact (deformationBoundaryInclusion_deformationMap p 0).trans
+    ((congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
+      (𝒜.coe_deformationBoundaryHomeomorph_apply I hJB p).symm).trans
+    (coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB _).symm)
+
 /-! ### The boundary partial complexes -/
 
 section Complexes
@@ -267,6 +318,149 @@ theorem boundaryPartialVirtualComplexIso_hom_app_f (I : Finset A) {J B : Finset 
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
     (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))))
 
+variable {k}
+
+/-- **The comparison of the boundary chains commutes with the comparisons of partial complexes**,
+for `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and a compact set `K ⊆ X`: the isomorphism `N_IJ ≅ N'_IJ[1]` carries the
+comparison of partial virtual complexes of the boundary atlas, in dimension `d - 1` at
+`K ∩ ∂X`, to the shift of the comparison of the boundary partial complexes
+`boundaryPartialComplexMap`. -/
+@[reassoc]
+theorem boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexMap_app
+    {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryAtlas.partialVirtualComplexMap k (d - 1) hII' hI'J' hJ'J hJB).app
+          (op (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K.unop)) ≫
+        (𝒜.boundaryPartialVirtualComplexIso k I' (hJ'J.trans hJB)).hom.app K =
+      (𝒜.boundaryPartialVirtualComplexIso k I hJB).hom.app K ≫
+        (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)).map
+          ((𝒜.boundaryPartialComplexMap k hII' hI'J' hJ'J hJB).app K) := by
+  rw [partialVirtualComplexMap_app, boundaryPartialVirtualComplexIso_hom_app,
+    boundaryPartialVirtualComplexIso_hom_app, boundaryPartialComplexMap_app]
+  -- The source of the comparison is the invariant chains of the deformation pairs of the boundary
+  -- atlas, the source of the isomorphism of pairs only by definition
+  -- (`deformationPairPresheaf_obj`), so the composites are rearranged as terms rather than by `rw`.
+  let F := invariantChainsFunctor ρ k B (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  exact (F.map_comp_assoc _ _ _).symm.trans ((congrArg (F.map · ≫ _)
+    (𝒜.boundaryDeformationPairIso_hom_app_comp_boundaryPairArrow_app hII' hI'J' hJ'J hJB K)).trans
+      ((F.map_comp_assoc _ _ _).trans ((congrArg (_ ≫ ·)
+        ((invariantChainsFunctorReindexIso ρ k B (-1) _).hom.naturality _)).trans
+          (Category.assoc _ _ _).symm)))
+
+variable (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+
+/-- **The comparison of the boundary chains commutes with the interval arrows**, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B` and a compact set `K ⊆ X`: the isomorphism `N_IJ ≅ N'_IJ[1]` carries the
+interval arrow of the boundary atlas, in dimension `d - 1` at `K ∩ ∂X`, to the shift of the
+interval arrow `boundaryPartialComplexArrow`. Both carry the weight `|Γ_(J ∖ J')|⁻¹`, and their
+comparisons correspond by
+`boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexMap_app`. -/
+@[reassoc]
+theorem boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app
+    {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryAtlas.partialVirtualComplexArrow k hΓ (d - 1) hII' hI'J' hJ'J hJB).app
+          (op (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K.unop)) ≫
+        (𝒜.boundaryPartialVirtualComplexIso k I' (hJ'J.trans hJB)).hom.app K =
+      (𝒜.boundaryPartialVirtualComplexIso k I hJB).hom.app K ≫
+        (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)).map
+          ((𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB).app K) := by
+  rw [partialVirtualComplexArrow_def, boundaryPartialComplexArrow_def, NatTrans.app_smul,
+    NatTrans.app_smul, Functor.map_smul]
+  exact (Linear.smul_comp ..).trans ((congrArg (_ • ·)
+    (𝒜.boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexMap_app hII' hI'J'
+      hJ'J hJB K)).trans (Linear.comp_smul ..).symm)
+
+/-- **The comparison of the boundary chains commutes with the boundary chain maps**, for
+`I ⊆ J ⊆ B` and a compact set `K ⊆ X`: the boundary chain map `N_IJ ⟶ R_IJ^(d-1)`
+(`boundaryPartialVirtualComplexι`), followed by the reindexing `R_IJ^(d-1) ≅ R_IJ^d[1]`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`), is the isomorphism
+`N_IJ ≅ N'_IJ[1]` followed by the shift of the inclusion of the boundary chains
+`i_* : N'_IJ ⟶ R_IJ^d`. There is no sign: both reindexings are that of the invariant chains with
+shift `-1`. -/
+@[reassoc]
+theorem boundaryPartialVirtualComplexι_app_comp_partialVirtualComplexReindexIso_hom_app
+    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryPartialVirtualComplexι k I hJB).app K ≫
+        (𝒜.partialVirtualComplexReindexIso k I hJB (-1) (sub_eq_add_neg d 1).symm).hom.app K =
+      (𝒜.boundaryPartialVirtualComplexIso k I hJB).hom.app K ≫
+        (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)).map
+          ((𝒜.boundaryPartialComplexInclusion k I hJB).app K) := by
+  rw [boundaryPartialVirtualComplexι_app, partialVirtualComplexReindexIso_hom_app,
+    boundaryPartialVirtualComplexIso_hom_app, boundaryPartialComplexInclusion_app]
+  -- As in `boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexMap_app`, the
+  -- composites are rearranged as terms.
+  let F := invariantChainsFunctor ρ k B (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  exact (congrArg (F.map · ≫ _)
+    (𝒜.boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app I hJB K).symm).trans
+      ((F.map_comp_assoc _ _ _).trans ((congrArg (_ ≫ ·)
+        ((invariantChainsFunctorReindexIso ρ k B (-1) _).hom.naturality _)).trans
+          (Category.assoc _ _ _).symm))
+
 end Complexes
+
+/-! ### The interval diagrams -/
+
+section Diagrams
+
+variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
+
+/-- **The diagram of boundary partial complexes is the shift of Tau Ceti's boundary diagram**: for
+a finite set `B` of indices, the isomorphism of interval diagrams from
+`boundaryPartialVirtualDiagram`, the partial virtual complexes of the boundary atlas in dimension
+`d - 1` pushed forward along `∂X ⊆ X`, to the diagram of boundary partial complexes
+`boundaryPartialComplexDiagram` followed by the shift by `1` on each value. On each interval
+`I ⊆ J` it is `boundaryPartialVirtualComplexIso`, which commutes with the weighted interval arrows
+(`boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app`). -/
+def boundaryPartialVirtualDiagramIso :
+    𝒜.boundaryPartialVirtualDiagram k hΓ B ≅
+      𝒜.boundaryPartialComplexDiagram k hΓ B ⋙
+        (Functor.whiskeringRight _ _ _).obj
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) :=
+  NatIso.ofComponents
+    (fun x ↦ 𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property)
+    fun f ↦ NatTrans.ext (funext fun K ↦ by
+      rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialVirtualDiagram_map_app]
+      exact boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app 𝒜 hΓ
+        _ _ _ _ K)
+
+/-- The component of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is the isomorphism
+`N_IJ ≅ N'_IJ[1]`. -/
+@[simp]
+theorem boundaryPartialVirtualDiagramIso_hom_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒜.boundaryPartialVirtualDiagramIso k hΓ B).hom.app x =
+      (𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property).hom :=
+  (rfl)
+
+/-- The component of the inverse of `boundaryPartialVirtualDiagramIso` at an interval `I ⊆ J` is
+the inverse of the isomorphism `N_IJ ≅ N'_IJ[1]`. -/
+@[simp]
+theorem boundaryPartialVirtualDiagramIso_inv_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒜.boundaryPartialVirtualDiagramIso k hΓ B).inv.app x =
+      (𝒜.boundaryPartialVirtualComplexIso k x.unop.fst.val x.unop.snd.property).inv :=
+  (rfl)
+
+/-- **The boundary chain maps are the shifted inclusions of the boundary chains**, as maps of
+interval diagrams: Tau Ceti's `boundaryPartialVirtualDiagramι`, into the partial virtual diagram
+of dimension `d - 1`, followed by its reindexing to the shift by `1` of the partial virtual
+diagram of dimension `d` (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramReindexIso`), is
+`boundaryPartialVirtualDiagramIso` followed by the shift by `1` of the inclusion of the boundary
+chains `boundaryPartialComplexDiagramInclusion`. The square holds without a sign. -/
+@[reassoc]
+theorem boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom :
+    𝒜.boundaryPartialVirtualDiagramι k hΓ B ≫
+        (𝒜.partialVirtualDiagramReindexIso k hΓ B (-1) (sub_eq_add_neg d 1).symm).hom =
+      (𝒜.boundaryPartialVirtualDiagramIso k hΓ B).hom ≫
+        Functor.whiskerRight (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B)
+          ((Functor.whiskeringRight _ _ _).obj
+            (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ))) := by
+  refine NatTrans.ext (funext fun x ↦ NatTrans.ext (funext fun K ↦ ?_))
+  simp only [NatTrans.comp_app, boundaryPartialVirtualDiagramι_app,
+    partialVirtualDiagramReindexIso_hom_app, boundaryPartialVirtualDiagramIso_hom_app,
+    Functor.whiskerRight_app, boundaryPartialComplexDiagramInclusion_app]
+  exact boundaryPartialVirtualComplexι_app_comp_partialVirtualComplexReindexIso_hom_app (k := k) 𝒜
+    _ _ K
+
+end Diagrams
 
 end TauCeti.ImplicitAtlasWithBoundary

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import Mathlib.Geometry.Manifold.Metrizable
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Flow
 
 /-!
@@ -24,8 +24,8 @@ The function `f` is a strict Lyapunov function of the flow: it never increases a
 (`SymplecticGeometry.antitone_negGradientFlow`), and an orbit along which it is constant is a rest
 point (`SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`), whose rest points
 are the critical points of `f`. Each theorem here is then the case of the negative gradient flow
-of the corresponding statement in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov.lean`, which
-holds for any flow with a strict Lyapunov function on a compact metrizable space; `M` is
+of the corresponding statement in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`,
+which holds for any flow with a strict Lyapunov function on a compact metrizable space; `M` is
 metrizable by `Manifold.metrizableSpace`.
 
 ## Main declarations
@@ -36,8 +36,6 @@ metrizable by `Manifold.metrizableSpace`.
   `SymplecticGeometry.exists_mem_unstableSet_negGradientFlow_of_forall_mem`: a trajectory trapped,
   in forward (respectively backward) time, in a closed set with finitely many critical points
   converges to one of them.
-* `SymplecticGeometry.lt_of_mem_unstableSet_inter_stableSet_negGradientFlow`: along a trajectory
-  between two distinct points, `f` drops strictly.
 * `SymplecticGeometry.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet_negGradientFlow` and
   its time reversal
   `SymplecticGeometry.exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet_negGradientFlow`:
@@ -69,7 +67,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/-! ### `f` is a strict Lyapunov function of the negative gradient flow -/
+/-! ### Critical points from the orbits of the negative gradient flow -/
 
 /-- **A point along whose orbit `f` is constant is critical**, since `-∇f` is gradient-like for
 `-f` (`SymplecticGeometry.isGradientLike_mgradient`). -/
@@ -83,18 +81,12 @@ theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff �
   exact hX.mem_criticalPoints_of_forall_flow_apply_eq (isMIntegralCurve_negGradientFlow g hf y)
     (hf.neg.mdifferentiableAt (by norm_num)) fun t ↦ by simp only [Pi.neg_apply, hy t]
 
-/-- **An orbit along which `f` is constant is a rest point** of the negative gradient flow. -/
-theorem negGradientFlow_apply_eq_self_of_forall_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) (t : ℝ) :
-    negGradientFlow g hf t y = y :=
-  negGradientFlow_eq_self g hf (mem_criticalPoints_of_forall_apply_negGradientFlow_eq g hf hy) t
-
 /-- The rest points of the negative gradient flow are critical points of `f`. -/
 theorem mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {y : M} (hy : ∀ t, negGradientFlow g hf t y = y) : y ∈ criticalPoints 𝓘(ℝ, E) f :=
   mem_criticalPoints_of_forall_apply_negGradientFlow_eq g hf fun t ↦ by rw [hy t]
 
-/-! ### Trapped trajectories and the strict decrease of `f` -/
+/-! ### Trapped trajectories -/
 
 /-- **A trapped forward trajectory converges to a critical point.** If the forward orbit of `w`
 under the negative gradient flow stays in a closed set `K` containing only finitely many critical
@@ -123,26 +115,6 @@ theorem exists_mem_unstableSet_negGradientFlow_of_forall_mem (hf : ContMDiff �
     hK hfin (fun _ hx hfix ↦
       ⟨mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix, hx⟩)
     hw
-
-/-- **A trajectory from a point back to itself is constant.** If the orbit of `y` converges to the
-same point `x` in backward and in forward time, then `y = x`. -/
-theorem eq_of_mem_unstableSet_inter_stableSet_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
-    (hy : y ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet x) :
-    y = x :=
-  Flow.eq_of_mem_unstableSet_inter_stableSet_of_antitone hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-    hy
-
-/-- **The function drops strictly along a trajectory between distinct points.** If the orbit of
-`y` converges to `a` in backward time and to `b ≠ a` in forward time, then `f b < f a`. -/
-theorem lt_of_mem_unstableSet_inter_stableSet_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a b y : M} (hab : a ≠ b)
-    (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
-    f b < f a :=
-  Flow.lt_of_mem_unstableSet_inter_stableSet_of_antitone hab hf.continuous.continuousAt
-    hf.continuous.continuousAt (antitone_negGradientFlow g hf)
-    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hy
 
 /-! ### Breaking at an isolated critical point -/
 

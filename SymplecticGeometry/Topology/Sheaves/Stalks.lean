@@ -5,18 +5,29 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
 
 /-!
-# Stalks of a pushforward along an inducing map
+# Stalks of a pushforward along an inducing map and of a sheaf pullback
 
 For a continuous map `f : X → Y` and a presheaf `F` on `X`, Mathlib's
 `TopCat.Presheaf.stalkPushforward` is the comparison map `(f_* F)_{f x} → F_x`, and
 `TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing` says that it is an
 isomorphism when `f` is inducing: the preimages of the neighbourhoods of `f x` are then cofinal
 among the neighbourhoods of `x`. This file names that isomorphism, for presheaves with values in
-any category with colimits, and says what it does on germs.
+any category with colimits, and says what it does on germs. This generalizes Tau Ceti's
+`TauCeti.Topology.pushforwardStalkIso`, which is the same isomorphism, natural in the sheaf, for
+sheaves of abelian groups only; its definition is the same `asIso` of Mathlib's comparison map.
+The naturality here is Tau Ceti's `TopCat.Presheaf.stalkPushforward_naturality`.
+
+For a continuous map `f : X ⟶ Y` and a sheaf `F` on `Y`, Mathlib's sheaf pullback
+`TopCat.Sheaf.pullback` is the sheafification of the presheaf pullback, whose stalk at `x` is
+`F_{f x}` by Mathlib's `TopCat.Presheaf.stalkPullbackIso`. Sheafification does not change
+stalks (Tau Ceti's `TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`), so the stalk of the sheaf
+pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes it on germs
+through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
 
 ## Main declarations
 
@@ -26,11 +37,16 @@ any category with colimits, and says what it does on germs.
   the isomorphism sends the germ at `f x` of a section of `f_* F` over `U` to the germ at `x` of
   the same section of `F` over `f⁻¹ U`, and back.
 * `TopCat.Presheaf.stalkPushforwardIso_hom_naturality`: the isomorphism is natural in `F`.
-
-This generalizes Tau Ceti's `TauCeti.Topology.pushforwardStalkIso`, which is the same
-isomorphism, natural in the sheaf, for sheaves of abelian groups only; its definition is the same
-`asIso` of Mathlib's comparison map. The naturality here is Tau Ceti's
-`TopCat.Presheaf.stalkPushforward_naturality`.
+* `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
+  Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
+  `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
+  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification.
+* `TopCat.Sheaf.stalkPullbackIso`: for any continuous map `f` and a sheaf `F` on `Y`, the
+  isomorphism `(f^* F)_x ≅ F_{f x}` for the sheaf pullback `TopCat.Sheaf.pullback`.
+* `TopCat.Sheaf.germ_stalkPullbackIso_inv`, `TopCat.Sheaf.germ_stalkPullbackIso_hom`: the
+  inverse sends the germ at `f x` of a section of `F` to the germ at `x` of its image under the
+  unit, and the isomorphism sends that germ back.
+* `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the isomorphism is natural in `F`.
 -/
 
 public section
@@ -91,5 +107,161 @@ theorem stalkPushforwardIso_hom_naturality {f : X ⟶ Y} (hf : IsInducing f) {F 
   rw [stalkPushforwardIso_hom, stalkPushforwardIso_hom, stalkPushforward_naturality]
 
 end TopCat.Presheaf
+
+namespace TopCat.Sheaf
+
+open Limits Opposite
+
+variable {A : Type u} [Category.{v} A] {FA : A → A → Type*} {CA : A → Type v}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{v} A FA] [HasColimits A]
+  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
+  [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {X Y : TopCat.{v}}
+
+/-- The unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`, as a
+morphism from the presheaf of `F` to the presheaf pushforward of the presheaf of `f^* F`. This is
+the underlying morphism of the unit, with its codomain written as
+`TopCat.Presheaf.pushforward A f` applied to `((pullback A f).obj F).presheaf`, so that it composes
+with the sections and germs of `f^* F` without unfolding. -/
+noncomputable def pullbackPushforwardUnit (f : X ⟶ Y) (F : Y.Sheaf A) :
+    F.presheaf ⟶ (Presheaf.pushforward A f).obj ((pullback A f).obj F).presheaf :=
+  ((pullbackPushforwardAdjunction A f).unit.app F).hom
+
+theorem pullbackPushforwardUnit_def (f : X ⟶ Y) (F : Y.Sheaf A) :
+    pullbackPushforwardUnit f F = ((pullbackPushforwardAdjunction A f).unit.app F).hom :=
+  (rfl)
+
+/-- `pullbackPushforwardUnit` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on
+`Y`, the morphism `α` followed by the unit of `G` is the unit of `F` followed by the pushforward
+of `f^* α`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) :
+    α.hom ≫ pullbackPushforwardUnit f G =
+      pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map ((pullback A f).map α).hom :=
+  -- the unit's naturality square, on underlying presheaves; its target is
+  -- `(pullback A f ⋙ pushforward A f).obj G`, which is the codomain above only by unfolding
+  congrArg (fun φ ↦ φ.hom) ((pullbackPushforwardAdjunction A f).unit.naturality α)
+
+/-- `pullbackPushforwardUnit` characterizes the adjoint transpose: for a morphism of sheaves
+`g : F ⟶ f_* G`, the unit of `F` followed by the pushforward of the morphism `f^* F ⟶ G` that the
+adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` gives for `g` is `g`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_comp_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A} {G : X.Sheaf A}
+    (g : F ⟶ (pushforward A f).obj G) :
+    pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map
+        (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom = g.hom := by
+  have h := congrArg (fun φ ↦ φ.hom)
+    (((pullbackPushforwardAdjunction A f).homEquiv F G).apply_symm_apply g)
+  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom] at h
+  rw [pullbackPushforwardUnit_def]
+  exact h
+
+/-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
+pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
+by the pushforward of the sheafification map of the presheaf pullback, and of Mathlib's
+identification `TopCat.Sheaf.pullbackIso` of the sheafified presheaf pullback with `f^* F`. -/
+theorem pullbackPushforwardUnit_eq (f : X ⟶ Y) (F : Y.Sheaf A) :
+    pullbackPushforwardUnit f F =
+      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
+        (Presheaf.pushforward A f).map (toSheafify _ _) ≫
+          (Presheaf.pushforward A f).map ((pullbackIso A f).inv.app F).hom := by
+  -- `pullbackIso` compares the chosen left adjoint `pullback A f` with the construction by a
+  -- sheafified left Kan extension, so it carries the unit of one adjunction to the other's
+  have h := Adjunction.unit_leftAdjointUniq_hom_app
+    (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X))
+    (Functor.sheafAdjunctionContinuous (Opens.map f) A (Opens.grothendieckTopology Y)
+      (Opens.grothendieckTopology X)) F
+  rw [← Adjunction.leftAdjointUniq_inv_app] at h
+  rw [pullbackPushforwardUnit_def, pullbackPushforwardAdjunction, ← h]
+  have hu : ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F).hom =
+      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
+        (Presheaf.pushforward A f).map (toSheafify _ _) := by
+    -- `map_restrictFullyFaithful_unit_app` is stated for the image under `sheafToPresheaf`
+    change (sheafToPresheaf (Opens.grothendieckTopology Y) A).map
+      ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
+        (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F) = _
+    rw [Functor.sheafPullbackConstruction.sheafAdjunctionContinuous]
+    -- the identity isomorphisms of the construction only match up to unfolding
+    erw [Adjunction.map_restrictFullyFaithful_unit_app]
+    simp only [Functor.id_obj, ObjectProperty.ι_obj, Functor.comp_obj,
+      Functor.whiskeringLeft_obj_obj, Adjunction.comp_unit_app, Functor.lanAdjunction_unit,
+      sheafificationAdjunction_unit_app, Functor.whiskeringLeft_obj_map, Iso.refl_hom,
+      NatTrans.id_app, Category.assoc, Presheaf.pullbackPushforwardAdjunction]
+    erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id]
+    -- whiskering by `(Opens.map f).op` is `Presheaf.pushforward A f` by definition
+    rfl
+  rw [ObjectProperty.FullSubcategory.comp_hom]
+  -- `hu` is stated for the target of the constructed adjunction, equal to it only by unfolding
+  erw [hu]
+  exact Category.assoc _ _ _
+
+/-- For a continuous map `f : X ⟶ Y`, a sheaf `F` on `Y` and a point `x` of `X`, the stalk of the
+sheaf pullback `f^* F` at `x` is isomorphic to the stalk of `F` at `f x`.
+
+Its inverse is Mathlib's `TopCat.Presheaf.stalkPullbackIso` for the presheaf pullback, followed
+by the stalk maps of the sheafification map, an isomorphism by Tau Ceti's
+`TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`, and of Mathlib's identification
+`TopCat.Sheaf.pullbackIso` of the sheafified presheaf pullback with `f^* F`. -/
+noncomputable def stalkPullbackIso (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) :
+    ((pullback A f).obj F).presheaf.stalk x ≅ F.presheaf.stalk (f x) :=
+  (Presheaf.stalkPullbackIso A f F.presheaf x ≪≫
+    @asIso _ _ _ _ ((Presheaf.stalkFunctor A x).map (toSheafify _ _))
+      (Presheaf.isIso_stalkFunctor_map_toSheafify x ((Presheaf.pullback A f).obj F.presheaf)) ≪≫
+    (Presheaf.stalkFunctor A x).mapIso
+      ((sheafToPresheaf _ A).mapIso ((pullbackIso A f).app F).symm)).symm
+
+/-- The inverse of `stalkPullbackIso` sends the germ at `f x` of a section `s` of `F` over `U`
+to the germ at `x` of the image of `s` in `f^* F` over `f⁻¹ U` under the unit
+`F ⟶ f_* f^* F`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem germ_stalkPullbackIso_inv (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
+    (hx : f x ∈ U) :
+    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso f F x).inv =
+      (pullbackPushforwardUnit f F).app (op U) ≫
+        ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
+  rw [pullbackPushforwardUnit_eq]
+  simp only [stalkPullbackIso, ObjectProperty.ι_obj, Presheaf.stalkFunctor_obj,
+    Presheaf.stalkPullbackIso, Functor.comp_obj, Iso.trans_symm, Iso.symm_mk, Iso.trans_assoc,
+    Iso.trans_inv, Iso.symm_inv, asIso_hom, Functor.mapIso_hom, Category.assoc,
+    Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj, Functor.id_obj,
+    NatTrans.comp_app, Presheaf.pushforward_map_app]
+  rw [Presheaf.stalkFunctor_map_germ_assoc ((Opens.map f).obj U) x (Opens.mem_map.2 hx),
+    Presheaf.stalkFunctor_map_germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx)]
+  -- the image of `(pullbackIso A f).app F` under `sheafToPresheaf`, by definition
+  rfl
+
+/-- `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F` over `U` under
+the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is `x ∈ f⁻¹ U`, the one that
+the germ on the left uses, so that `simp` can read it off that germ. -/
+@[reassoc (attr := simp)]
+theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
+    (hx : x ∈ (Opens.map f).obj U) :
+    (pullbackPushforwardUnit f F).app (op U) ≫
+        ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x hx ≫
+          (stalkPullbackIso f F x).hom =
+      F.presheaf.germ U (f x) (Opens.mem_map.1 hx) := by
+  rw [← germ_stalkPullbackIso_inv_assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on `Y`, it
+intertwines the map on stalks at `x` induced by `f^* α` with the map on stalks at `f x` induced
+by `α`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) (x : X) :
+    (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom ≫ (stalkPullbackIso f G x).hom =
+      (stalkPullbackIso f F x).hom ≫ (Presheaf.stalkFunctor A (f x)).map α.hom := by
+  have key : (Presheaf.stalkFunctor A (f x)).map α.hom ≫ (stalkPullbackIso f G x).inv =
+      (stalkPullbackIso f F x).inv ≫
+        (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom := by
+    refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+    have h := congrArg (fun φ ↦ φ.app (op U)) (pullbackPushforwardUnit_naturality f α)
+    simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
+    rw [Presheaf.stalkFunctor_map_germ_assoc, germ_stalkPullbackIso_inv_assoc,
+      germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
+  rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc, ← reassoc_of% key,
+    Iso.inv_hom_id, Category.comp_id]
+
+end TopCat.Sheaf
 
 end

@@ -7,8 +7,10 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Homotopy
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
+public import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
@@ -61,11 +63,18 @@ rows.
   `TauCeti.IntervalDiagram.hocolimDesc`.
 * `TauCeti.IntervalDiagram.hocolimMap`, `TauCeti.IntervalDiagram.hocolimFunctor`: functoriality.
 * `TauCeti.IntervalDiagram.vertexHocolimι`: the inclusion of `A[m, m]` in the homotopy colimit.
+* `TauCeti.IntervalDiagram.homotopyMapVertexHocolimι`: along an edge `s ≤ t`, the restrictions
+  of `A[s, t]` to its two vertices, followed by the vertex inclusions, are homotopic. For `s < t`
+  the homotopy is minus the inclusion of the summand of the two-vertex flag `{s, t}`
+  (`TauCeti.IntervalDiagram.homotopyMapVertexHocolimι_hom_of_lt`): on it the differential is the
+  restriction to `t` minus the restriction to `s`, minus the internal differential.
 * `TauCeti.IntervalDiagram.hocolimExtendIso`: the comparison with Tau Ceti's total.
 
 ## Main results
 
 * `TauCeti.IntervalDiagram.hocolimι_d`: the differential on a summand.
+* `TauCeti.IntervalDiagram.homologyMap_map_vertexHocolimι_eq`: along an edge `s ≤ t`, the two
+  vertex inclusions, restricted from `A[s, t]`, induce the same maps on cohomology.
 * `TauCeti.IntervalDiagram.hocolimExtendIso_hom_naturality`,
   `TauCeti.IntervalDiagram.hocolimι_hocolimExtendIso_hom_f`,
   `TauCeti.IntervalDiagram.vertexHocolimι_hocolimExtendIso_hom`: the comparison with Tau Ceti's
@@ -421,6 +430,111 @@ lemma vertexHocolimι_hocolimMap {A B : IntervalDiagram S (CochainComplex D ℤ)
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, vertexHocolimι_f, vertexHocolimι_f,
     Category.assoc, hocolimι_hocolimMap, ← HomologicalComplex.comp_f_assoc, α.naturality,
     HomologicalComplex.comp_f_assoc]
+
+omit [Finite S] in
+/-- Two vertices `s ≤ t` of `S` form a flag. -/
+lemma IsFlag.pair {s t : S} (h : s ≤ t) :
+    IsFlag ({toLinearExtension s, toLinearExtension t} : Finset (LinearExtension S)) :=
+  ⟨insert_nonempty _ _, by simp [h]⟩
+
+omit [Finite S] in
+/-- The interval of the flag `{s, t}` with `s ≤ t` is `[s, t]`. -/
+lemma flagInterval_pair {s t : S} (h : s ≤ t) : flagInterval (IsFlag.pair h) = ⟨(s, t), h⟩ := by
+  ext <;> simp [min_eq_left (toLinearExtension.monotone h),
+    max_eq_right (toLinearExtension.monotone h)]
+
+/-- Restricting along `K ≤ J` and then to the summand of a one-vertex flag `u = {a}` with
+`flagInterval u ≤ K` is restricting along `[a, a] ≤ J` and then including by `vertexHocolimι`. -/
+private lemma map_map_hocolimι_of_eq_singleton (A : IntervalDiagram S (CochainComplex D ℤ))
+    {J K : NonemptyInterval S} {u : Finset (LinearExtension S)} (hu : IsFlag u) (hu₁ : #u = 0 + 1)
+    {a : S} (ha : u = {toLinearExtension a}) (h₁ : K ≤ J) (h₂ : flagInterval hu ≤ K)
+    (h₃ : NonemptyInterval.pure a ≤ J) (q : ℤ) (h : q + (0 : ℕ) = q) :
+    (A.map (homOfLE h₁).op).f q ≫ (A.map (homOfLE h₂).op).f q ≫ A.hocolimι hu hu₁ q q h =
+      (A.map (homOfLE h₃).op ≫ A.vertexHocolimι a).f q := by
+  subst ha
+  rw [HomologicalComplex.comp_f, vertexHocolimι_f, ← HomologicalComplex.comp_f_assoc,
+    ← HomologicalComplex.comp_f_assoc, ← A.map_comp, ← A.map_comp, ← op_comp, ← op_comp,
+    homOfLE_comp, homOfLE_comp]
+
+/-- The homotopy of `homotopyMapVertexHocolimι` along an edge `s < t`: up to sign, the restriction
+of `A[s, t]` to the summand of the two-vertex flag `{s, t}`, one degree lower. -/
+private def homotopyMapVertexHocolimιOfLT (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
+    (h : s < t) :
+    Homotopy (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨le_rfl, h.le⟩ :
+        NonemptyInterval.pure s ≤ ⟨(s, t), h.le⟩)).op ≫ A.vertexHocolimι s)
+      (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨h.le, le_rfl⟩ :
+        NonemptyInterval.pure t ≤ ⟨(s, t), h.le⟩)).op ≫ A.vertexHocolimι t) where
+  hom i j := if hij : j + 1 = i then
+      -((A.map (homOfLE (flagInterval_pair h.le).le).op).f i ≫
+        A.hocolimι (IsFlag.pair h.le)
+          (card_pair (strictMono_toLinearExtension h).ne) j i (by omega))
+    else 0
+  zero i j hij := dite_eq_right_iff.2 fun h' ↦ absurd h' (by simpa using hij)
+  comm i := by
+    obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
+    have hst := strictMono_toLinearExtension h
+    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel (n + 1) (n + 1 + 1) by simp),
+      prevD_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) by simp),
+      dite_eq_left_of_eq_true (eq_self _), dite_eq_left_of_eq_true (eq_self _)]
+    simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc, hocolimι_d]
+    -- The face of `{s, t}` that drops `s` comes with the sign `+1`, the one that drops `t` with
+    -- `-1`, and the internal differential with `(-1)¹`.
+    rw [Fintype.sum_eq_add ⟨toLinearExtension s, mem_insert_self _ _⟩
+      ⟨toLinearExtension t, mem_insert_of_mem (mem_singleton_self _)⟩
+      (by simp [hst.ne]) (fun ⟨x, hx'⟩ hx ↦ by
+        simp only [ne_eq, Subtype.mk.injEq] at hx
+        simp only [mem_insert, mem_singleton] at hx'
+        tauto)]
+    simp only [Preadditive.comp_add, Preadditive.comp_zsmul]
+    simp only [filter_insert, filter_singleton, hst, hst.not_gt, lt_irrefl, ite_true, ite_false,
+      card_singleton, card_empty, insert_empty]
+    rw [map_map_hocolimι_of_eq_singleton A _ _ (J := ⟨(s, t), h.le⟩) (a := t)
+        (u := ({toLinearExtension s, toLinearExtension t} : Finset _).erase (toLinearExtension s))
+        (by simp [hst.ne]) (h₃ := NonemptyInterval.le_def.2 ⟨h.le, le_rfl⟩),
+      map_map_hocolimι_of_eq_singleton A _ _ (J := ⟨(s, t), h.le⟩) (a := s)
+        (u := ({toLinearExtension s, toLinearExtension t} : Finset _).erase (toLinearExtension t))
+        (by simp [erase_insert_of_ne hst.ne]) (h₃ := NonemptyInterval.le_def.2 ⟨le_rfl, h.le⟩),
+      ← HomologicalComplex.Hom.comm_assoc]
+    simp only [pow_zero, pow_one, zero_add, one_smul, neg_smul]
+    abel
+
+/-- Along an edge `s ≤ t` of `S`, the two vertex inclusions of the homotopy colimit agree up to
+homotopy after restriction from `A[s, t]`: restricting to `A[s, s]` and including by
+`vertexHocolimι s` is homotopic to restricting to `A[t, t]` and including by `vertexHocolimι t`.
+For `s < t` the homotopy is minus the restriction of `A[s, t]` to the summand of the flag
+`{s, t}`, as `homotopyMapVertexHocolimι_hom_of_lt` states (Pardon, Appendix A.7). -/
+def homotopyMapVertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
+    (h : s ≤ t) :
+    Homotopy (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨le_rfl, h⟩ :
+        NonemptyInterval.pure s ≤ ⟨(s, t), h⟩)).op ≫ A.vertexHocolimι s)
+      (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨h, le_rfl⟩ :
+        NonemptyInterval.pure t ≤ ⟨(s, t), h⟩)).op ≫ A.vertexHocolimι t) :=
+  open Classical in
+  if hst : s = t then Homotopy.ofEq (by subst hst; rfl)
+  else homotopyMapVertexHocolimιOfLT A (h.lt_of_ne hst)
+
+/-- Along an edge `s < t`, the component `A[s, t]^(q + 1) ⟶ (hocolim A)^q` of
+`homotopyMapVertexHocolimι` is minus the restriction of `A[s, t]` to the summand of the two-vertex
+flag `{s, t}`. -/
+lemma homotopyMapVertexHocolimι_hom_of_lt (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
+    (h : s < t) (q : ℤ) :
+    (A.homotopyMapVertexHocolimι h.le).hom (q + 1) q =
+      -((A.map (homOfLE (flagInterval_pair h.le).le).op).f (q + 1) ≫
+        A.hocolimι (IsFlag.pair h.le) (card_pair (strictMono_toLinearExtension h).ne) q (q + 1)
+          rfl) := by
+  rw [homotopyMapVertexHocolimι, dite_eq_right h.ne]
+  dsimp only [homotopyMapVertexHocolimιOfLT]
+  rw [dite_eq_left rfl]
+
+/-- Along an edge `s ≤ t` of `S`, the two vertex inclusions of the homotopy colimit, restricted
+from `A[s, t]`, induce the same maps on cohomology. -/
+lemma homologyMap_map_vertexHocolimι_eq (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
+    (h : s ≤ t) (n : ℤ) [(A.obj (op ⟨(s, t), h⟩)).HasHomology n] [(hocolim A).HasHomology n] :
+    HomologicalComplex.homologyMap (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨le_rfl, h⟩ :
+        NonemptyInterval.pure s ≤ ⟨(s, t), h⟩)).op ≫ A.vertexHocolimι s) n =
+      HomologicalComplex.homologyMap (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨h, le_rfl⟩ :
+        NonemptyInterval.pure t ≤ ⟨(s, t), h⟩)).op ≫ A.vertexHocolimι t) n :=
+  (A.homotopyMapVertexHocolimι h).homologyMap_eq n
 
 end Vertex
 

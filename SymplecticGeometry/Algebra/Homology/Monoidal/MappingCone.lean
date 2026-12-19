@@ -19,7 +19,9 @@ import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 Let `φ : K ⟶ L` be a morphism of cochain complexes indexed by `ℤ`, `M` a cochain complex, and
 `F` a bifunctor that is additive in each variable. This file constructs the isomorphism
 `CochainComplex.mapBifunctorMappingCone₁Iso F φ M` between `mapBifunctor (mappingCone φ) M F`
-and the mapping cone of `mapBifunctorMap φ (𝟙 M) F`. For the tensor product of complexes
+and the mapping cone of `mapBifunctorMap φ (𝟙 M) F`. It needs only `HasMapBifunctor K M F`
+and `HasMapBifunctor L M F`: the instance `CochainComplex.hasMapBifunctor_mappingCone` derives
+`HasMapBifunctor (mappingCone φ) M F` from them. For the tensor product of complexes
 (`F = curriedTensor C`, where `HomologicalComplex.tensorObj` and `HomologicalComplex.tensorHom`
 are abbreviations of `mapBifunctor` and `mapBifunctorMap`) this is an isomorphism
 `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`; Tau Ceti's
@@ -69,14 +71,15 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
   (F : C₁ ⥤ C₂ ⥤ D) [F.Additive] [∀ X₁, (F.obj X₁).Additive]
 
 variable {K L : CochainComplex C₁ ℤ} (φ : K ⟶ L) (M : CochainComplex C₂ ℤ)
-  [HasMapBifunctor K M F] [HasMapBifunctor L M F] [HasMapBifunctor (mappingCone φ) M F]
+  [HasMapBifunctor K M F] [HasMapBifunctor L M F]
 
-instance : HomologicalComplex₂.HasTotal
-    (mappingCone
-      ((((F.flip.mapHomologicalComplex _).obj M).asFunctor.mapHomologicalComplex _).map φ))
-      (.up ℤ) :=
+/-- If `F(K, M)` and `F(L, M)` have total complexes, so does `F(mappingCone φ, M)`: the
+bicomplex `F(mappingCone φ, M)` is the horizontal mapping cone of the morphism of bicomplexes
+induced by `φ`, whose total complex exists by `HomologicalComplex₂.hasTotal_mappingCone`. -/
+instance hasMapBifunctor_mappingCone : HasMapBifunctor (mappingCone φ) M F :=
   HomologicalComplex₂.hasTotal_of_iso
-    (mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor) _
+    (F.mapBifunctorHomologicalComplexObjObjIso _ _ M (mappingCone φ) ≪≫
+      mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor).symm _
 
 /-- The isomorphism `mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F)`;
 for the tensor product, `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`. -/
@@ -193,8 +196,8 @@ and `g` with the map of mapping cones induced by `mapBifunctorMap a g F` and
 lemma mapBifunctorMappingCone₁Iso_hom_naturality {K₁ L₁ K₂ L₂ : CochainComplex C₁ ℤ}
     (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
     {M M' : CochainComplex C₂ ℤ} (g : M ⟶ M')
-    [HasMapBifunctor K₁ M F] [HasMapBifunctor L₁ M F] [HasMapBifunctor (mappingCone φ₁) M F]
-    [HasMapBifunctor K₂ M' F] [HasMapBifunctor L₂ M' F] [HasMapBifunctor (mappingCone φ₂) M' F] :
+    [HasMapBifunctor K₁ M F] [HasMapBifunctor L₁ M F] [HasMapBifunctor K₂ M' F]
+    [HasMapBifunctor L₂ M' F] :
     mapBifunctorMap (map φ₁ φ₂ a b comm) g F (.up ℤ) ≫
         (mapBifunctorMappingCone₁Iso F φ₂ M').hom =
       (mapBifunctorMappingCone₁Iso F φ₁ M).hom ≫

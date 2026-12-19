@@ -55,7 +55,9 @@ positive distance from each regular value, since its regular values form an open
 interval `[c - s, c)` with no critical value
 (`TauCeti.IsRegularValue.exists_pos_criticalPoints_inter_preimage_Icc_sub_eq`). For the same
 reason, if every critical value of such a function lies below `c`, then all lie below some
-`c' < c` (`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`).
+`c' < c` (`TauCeti.exists_lt_criticalPoints_subset_preimage_Iio`). For a Morse function on a compact
+manifold, every value close enough to a given one, other than that value, is regular
+(`TauCeti.IsMorse.exists_pos_isRegularValue`).
 
 By the chain rule, if `φ y` is a critical point of `f` and `f` and `φ` are differentiable there,
 then `y` is a critical point of `f ∘ φ` (`TauCeti.mem_criticalPoints_comp`).
@@ -192,6 +194,15 @@ theorem exists_lt_criticalPoints_subset_preimage_Iio (hf : ContMDiff I 𝓘(ℝ)
   have : f x < c := hc hx
   rw [Metric.mem_ball, Real.dist_eq, abs_lt]
   constructor <;> linarith
+
+/-- For a Morse function on a compact manifold, every value close enough to `v`, other than `v`
+itself, is a regular value. -/
+theorem IsMorse.exists_pos_isRegularValue [CompactSpace M] (hf : IsMorse I f) (v : ℝ) :
+    ∃ ε > 0, ∀ w, w ≠ v → |w - v| < ε → IsRegularValue I 𝓘(ℝ) f w := by
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
+    ((hf.finite_criticalPoints.image f).sdiff (t := {v})).isClosed.isOpen_compl v (by simp)
+  refine ⟨ε, hε, fun w hwv hw ↦ isRegularValue_iff_notMem_image_criticalPoints.2 fun hwC ↦ ?_⟩
+  exact hball (by rwa [Metric.mem_ball, Real.dist_eq]) ⟨hwC, hwv⟩
 
 omit [IsManifold I 1 M] in
 /-- If `φ y` is a critical point of `f`, where `f` is differentiable, and `φ` is differentiable

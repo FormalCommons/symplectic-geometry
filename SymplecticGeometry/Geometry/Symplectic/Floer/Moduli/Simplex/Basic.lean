@@ -15,7 +15,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
-import SymplecticGeometry.Order.Interval.Finset.Fin
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -88,8 +87,9 @@ point `x` of the simplex; it is determined by its point at time `0`
 `(a +ᵥ ℓ) s = ℓ (s + a)`. Its start vertex `Floer.SimplexFlowLine.startVertex ℓ` counts the
 positive coordinates of its points and its end vertex `Floer.SimplexFlowLine.endVertex ℓ` the
 coordinates equal to `1`; neither depends on the point, and the line runs from the first of these
-vertices at time `-∞` to the second at time `∞`. Counting rests on
-`Fin.mem_iff_le_card_add_of_isUpperSet`, as the coordinates of a point of the simplex increase.
+vertices at time `-∞` to the second at time `∞`. The counting is done for every point of the
+simplex in `SymplecticGeometry.Analysis.Convex.OrderedSimplex` (`apply_pos_iff_le_card_add`,
+`apply_eq_one_iff_le_card_add`).
 
 The coordinates that move along a non-constant line are those strictly between `0` and `1`, a
 block of consecutive coordinates. Along the line each `tan (π x_k / 2)` is multiplied by the same
@@ -130,7 +130,9 @@ ratios in `(0, 1]` at the places between moving coordinates occur, on the line w
   is `Floer.simplexFlow n`.
 * `Floer.SimplexFlowLine.tendsto_atBot`, `Floer.SimplexFlowLine.tendsto_atTop`: a flow line
   tends to its start vertex at `-∞` and to its end vertex at `∞`; it is constant exactly when
-  the two agree (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_forall_apply_eq`).
+  the two agree (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_forall_apply_eq`), and it
+  then stays at `simplexVertex n ℓ.startVertex`
+  (`Floer.SimplexFlowLine.startVertex_eq_endVertex_iff_simplexVertex_eq`).
 * `Floer.SimplexFlowLine.existsUnique_vadd_eq`: two non-constant flow lines with the same end
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in
@@ -639,6 +641,13 @@ theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
     tan (π * (2 / π * arctan u) / 2) = u := by
   rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
 
+/-- For `y ∈ [0, 1)`, the number `π y / 2` lies in `(-(π / 2), π / 2)`, the interval on which
+`tan` is strictly increasing and `arctan` inverts it. -/
+theorem pi_mul_div_two_mem_Ioo_of_mem_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
+  have := pi_pos
+  constructor <;> nlinarith [hy.1, hy.2]
+
 /-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
 with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
 `(2 / π) arctan (exp (-π² s) tan (π y / 2))` for `y ≠ 1`, and the constant `1` for `y = 1`, where
@@ -664,10 +673,11 @@ theorem simplexFlowCoord_zero_right (s : ℝ) : simplexFlowCoord s 0 = 0 := by
 
 theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Ico (0 : ℝ) 1 := by
-  have hpi := pi_pos
+  have := hy.1
   rw [simplexFlowCoord_of_ne_one s hy.2.ne]
   exact two_div_pi_mul_arctan_mem_Ico (mul_nonneg (exp_pos _).le
-    (tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [hy.1]) (by nlinarith [hy.2])))
+    (tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity)
+      (pi_mul_div_two_mem_Ioo_of_mem_Ico hy).2.le))
 
 theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Icc (0 : ℝ) 1 := by
@@ -684,10 +694,9 @@ theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
   rcases eq_or_ne y 1 with rfl | h1
   · exact simplexFlowCoord_one_right 0
-  have hpi := pi_pos
-  have hy1 := lt_of_le_of_ne hy.2 h1
-  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
-    arctan_tan (by nlinarith [hy.1]) (by nlinarith)]
+  have hy' := pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1, lt_of_le_of_ne hy.2 h1⟩
+  have := pi_pos
+  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul, arctan_tan hy'.1 hy'.2]
   field_simp
 
 /-- Following the flow for time `t` and then for time `s` is following it for time `s + t`. -/
@@ -709,13 +718,11 @@ theorem strictMonoOn_simplexFlowCoord (s : ℝ) :
   rcases eq_or_ne b 1 with rfl | hb1
   · rw [simplexFlowCoord_one_right]
     exact (simplexFlowCoord_mem_Ico s ha').2
-  have hpi := pi_pos
-  have hb1' := lt_of_le_of_ne hb.2 hb1
   rw [simplexFlowCoord_of_ne_one s ha'.2.ne, simplexFlowCoord_of_ne_one s hb1]
   refine mul_lt_mul_of_pos_left (arctan_strictMono (mul_lt_mul_of_pos_left ?_ (exp_pos _)))
     (by positivity)
-  exact strictMonoOn_tan ⟨by nlinarith [ha.1], by nlinarith [ha'.2]⟩
-    ⟨by nlinarith [hb.1], by nlinarith⟩ (by nlinarith)
+  exact strictMonoOn_tan (pi_mul_div_two_mem_Ioo_of_mem_Ico ha')
+    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hb.1, lt_of_le_of_ne hb.2 hb1⟩) (by gcongr)
 
 theorem simplexFlowCoord_eq_zero_iff (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y = 0 ↔ y = 0 := by
@@ -832,8 +839,9 @@ theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
   · simp
   simp only [simplexFlowCoord_of_ne_one _ h1]
   have hpi := pi_pos
-  have hT : 0 < tan (π * y / 2) :=
-    tan_pos_of_pos_of_lt_pi_div_two (by nlinarith [hy.1]) (by nlinarith [lt_of_le_of_ne hy.2 h1])
+  have := hy.1
+  have hT : 0 < tan (π * y / 2) := tan_pos_of_pos_of_lt_pi_div_two (by positivity)
+    (pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hy.1.le, lt_of_le_of_ne hy.2 h1⟩).2
   have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s) * tan (π * y / 2)) atBot atTop :=
     (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
   have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
@@ -1059,23 +1067,15 @@ theorem val_endVertex (ℓ : SimplexFlowLine n) (s : ℝ) :
 the start vertex is `1`. -/
 theorem apply_pos_iff_le_startVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
     0 < ℓ s k ↔ n ≤ ℓ.startVertex + k := by
-  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
-  rw [val_startVertex ℓ s, ← Fin.mem_iff_le_card_add_of_isUpperSet, mem_filter]
-  · simp
-  · intro i j hij hi
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi ⊢
-    exact hi.trans_le (hx.2 hij)
+  rw [val_startVertex ℓ s]
+  exact apply_pos_iff_le_card_add (ℓ.apply_mem_orderPolytope s) k
 
 /-- The coordinate `k` of a point of a flow line is `1` exactly when the coordinate `k` of the
 end vertex is `1`. -/
 theorem apply_eq_one_iff_le_endVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
     ℓ s k = 1 ↔ n ≤ ℓ.endVertex + k := by
-  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
-  rw [val_endVertex ℓ s, ← Fin.mem_iff_le_card_add_of_isUpperSet, mem_filter]
-  · simp
-  · intro i j hij hi
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi ⊢
-    exact le_antisymm (hx.1 j).2 (hi ▸ hx.2 hij)
+  rw [val_endVertex ℓ s]
+  exact apply_eq_one_iff_le_card_add (ℓ.apply_mem_orderPolytope s) k
 
 /-- As the time goes to `-∞`, a flow line tends to the vertex `simplexVertex n ℓ.startVertex`. -/
 theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
@@ -1105,9 +1105,7 @@ theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
 /-- A flow line ends at a vertex no larger than the one it starts from. -/
 theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by
   rw [Fin.le_iff_val_le_val, val_endVertex ℓ 0, val_startVertex ℓ 0]
-  exact card_le_card fun k hk ↦ by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-    exact hk ▸ one_pos
+  exact card_filter_eq_one_le_card_filter_pos (ℓ 0)
 
 @[simp]
 theorem startVertex_vadd (a : ℝ) (ℓ : SimplexFlowLine n) :
@@ -1123,21 +1121,18 @@ theorem endVertex_vadd (a : ℝ) (ℓ : SimplexFlowLine n) :
 point of it, is a vertex of the simplex. -/
 theorem startVertex_eq_endVertex_iff_exists_simplexVertex_eq (ℓ : SimplexFlowLine n) (s : ℝ) :
     ℓ.startVertex = ℓ.endVertex ↔ ∃ i, simplexVertex n i = ℓ s := by
-  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
-  rw [exists_simplexVertex_eq_iff, Fin.ext_iff]
-  simp only [ℓ.apply_mem_orderPolytope s, true_and]
-  constructor
-  · intro h k
-    by_contra! hk
-    have := (ℓ.apply_pos_iff_le_startVertex_add s k).1 (lt_of_le_of_ne (hx.1 k).1 hk.1.symm)
-    rw [h, ← ℓ.apply_eq_one_iff_le_endVertex_add s k] at this
-    exact hk.2 this
-  · intro h
-    refine Nat.le_antisymm ?_ (Fin.le_iff_val_le_val.1 ℓ.endVertex_le_startVertex)
-    rw [val_endVertex ℓ s, val_startVertex ℓ s]
-    exact card_le_card fun k hk ↦ by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-      exact (h k).resolve_left hk.ne'
+  rw [Fin.ext_iff, val_startVertex ℓ s, val_endVertex ℓ s, eq_comm]
+  exact card_filter_eq_one_eq_card_filter_pos_iff (ℓ.apply_mem_orderPolytope s)
+
+/-- The two end vertices of a flow line agree exactly when a point of it, or equivalently each
+point of it, is the vertex `simplexVertex n ℓ.startVertex`. -/
+theorem startVertex_eq_endVertex_iff_simplexVertex_eq (ℓ : SimplexFlowLine n) (s : ℝ) :
+    ℓ.startVertex = ℓ.endVertex ↔ simplexVertex n ℓ.startVertex = ℓ s := by
+  refine ⟨fun h ↦ ?_, fun h ↦ (ℓ.startVertex_eq_endVertex_iff_exists_simplexVertex_eq s).2 ⟨_, h⟩⟩
+  obtain ⟨i, hi⟩ := (ℓ.startVertex_eq_endVertex_iff_exists_simplexVertex_eq s).1 h
+  have hie : i = ℓ.endVertex := Fin.ext <| by
+    rw [val_endVertex ℓ s, ← hi, card_filter_simplexVertex_eq_one]
+  rwa [h, ← hie]
 
 /-- A flow line is constant exactly when its two end vertices agree. -/
 theorem startVertex_eq_endVertex_iff_forall_apply_eq (ℓ : SimplexFlowLine n) :
@@ -1200,9 +1195,7 @@ strictly increasing. -/
 theorem pi_mul_apply_div_two_mem_Ioo (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fin n}
     (h1 : ℓ s k ≠ 1) : π * ℓ s k / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
   have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
-  have := lt_of_le_of_ne hk.2 h1
-  have := pi_pos
-  constructor <;> nlinarith [hk.1]
+  exact pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hk.1, lt_of_le_of_ne hk.2 h1⟩
 
 /-- The ratios of a flow line lie in `[0, 1]`. -/
 theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j ∈ Icc (0 : ℝ) 1 := by
@@ -1215,10 +1208,10 @@ theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j 
     exact ⟨le_rfl, zero_le_one⟩
   have hA := ℓ.pi_mul_apply_div_two_mem_Ioo (hle.trans_lt (lt_of_le_of_ne (hx.1 _).2 h)).ne
   have hB := ℓ.pi_mul_apply_div_two_mem_Ioo h
-  have := pi_pos
+  have := (hx.1 ⟨j, by omega⟩).1
   have h0 : 0 ≤ tan (π * ℓ 0 ⟨j, by omega⟩ / 2) :=
-    tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [(hx.1 ⟨j, by omega⟩).1]) hA.2.le
-  have hAB := strictMonoOn_tan.monotoneOn hA hB (by nlinarith)
+    tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity) hA.2.le
+  have hAB := strictMonoOn_tan.monotoneOn hA hB (by gcongr)
   exact ⟨div_nonneg h0 (h0.trans hAB), div_le_one_of_le₀ hAB (h0.trans hAB)⟩
 
 theorem ratio_nonneg (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : 0 ≤ ℓ.ratio j :=

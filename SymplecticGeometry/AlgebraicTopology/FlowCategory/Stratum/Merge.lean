@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
-import Mathlib.Order.SuccPred.Archimedean
-import Mathlib.Order.SuccPred.Fin
 
 /-!
 # Merging two adjacent factors of a stratum
@@ -19,13 +17,11 @@ generator. This is one of the one-step operations that generate the order on str
 
 ## Main definitions and results
 
-* `Stratum.a_p_lt_of_a_eq`: the action increases strictly between two cut points at the same
-  vertex.
 * `Stratum.merge s i h₀ h₁`: the merged stratum, with its cut points and generators along
   `Fin.omitOrderEmb s.m i`.
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
-  `Stratum.cuts_merge` and `Stratum.insert_cut_cuts_merge`: it keeps the vertices and removes
-  exactly the cut pair at `i`.
+  `Stratum.cuts_merge`, `Stratum.insert_cut_cuts_merge` and `Stratum.cut_notMem_cuts_merge`: it
+  keeps the vertices and removes exactly the cut pair at `i`.
 
 ## References
 
@@ -42,17 +38,6 @@ universe v u
 namespace Stratum
 
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t : Triple P} (s : Stratum t)
-
-/-- On a stratum, the action of the generators increases strictly between two cut points that
-are the same vertex: then every factor between them has a single vertex. -/
-lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
-    P.a (s.p k) < P.a (s.p k') := by
-  refine strictMonoOn_of_lt_succ (f := fun k ↦ P.a (s.p k))
-    ((Set.ordConnected_singleton (a := s.a k)).preimage_mono s.a.monotone) ?_ rfl h.symm hk
-  intro x hx hxs hsx
-  obtain ⟨y, rfl⟩ := (Fin.exists_castSucc_eq (i := x)).2 (by rintro rfl; exact hx isMax_top)
-  rw [Fin.orderSucc_castSucc] at hsx ⊢
-  exact s.lt y (hxs.trans hsx.symm)
 
 /-- The stratum obtained from `s` by merging its factors `i - 1` and `i`, for `0 < i < s.m`: it
 keeps the vertices of `s` and drops the cut point `s.a i` with its generator `s.p i`. Its cut
@@ -124,6 +109,7 @@ lemma cut_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
   exact Sigma.ext (congrArg s.j (Fin.ext (val_a_merge s i h₀ h₁ k))) (p_merge_heq s i h₀ h₁ k)
 
 /-- The cut pairs of the merged stratum are those of `s` at every index but `i`. -/
+@[simp]
 lemma cuts_merge : (s.merge i h₀ h₁).cuts = s.cut '' {⟨i, by omega⟩}ᶜ := by
   rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp,
     ← (finCongr (by simp : (s.merge i h₀ h₁).m + 1 = _)).surjective.range_comp
@@ -138,6 +124,11 @@ lemma cuts_merge_subset : (s.merge i h₀ h₁).cuts ⊆ s.cuts := by
 lemma insert_cut_cuts_merge :
     insert (s.cut ⟨i, by omega⟩) (s.merge i h₀ h₁).cuts = s.cuts := by
   rw [cuts_merge, cuts_def, Set.insert_image_compl_eq_range]
+
+/-- The cut pair dropped by a merge is not a cut pair of the merged stratum. -/
+lemma cut_notMem_cuts_merge : s.cut ⟨i, by omega⟩ ∉ (s.merge i h₀ h₁).cuts := by
+  rw [cuts_merge, s.cut_injective.mem_set_image]
+  exact fun h ↦ h rfl
 
 end Stratum
 

@@ -218,7 +218,8 @@ theorem leaf_characteristicFoliation_zeroLevel_subset_orbit [ProperSMul G h.zero
     fun x ↦ by
       rw [IsNondegenerate.IsCoisotropicMap.characteristicFoliation_distribution,
         h.ker_bilinFormAt_mpullback_coe_zeroLevel hσ.isNondegenerate hfree hn]
-  exact MulAction.mem_orbit_symm.1 (MulAction.orbitRel_apply.1 (Quotient.exact hq))
+  exact MulAction.mem_orbit_iff.2
+    (TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hq)
 
 /-- **The characteristic leaves of the zero level are the orbits.** If `σ` is symplectic and the
 connected group `G` acts freely at every point of `μ⁻¹(0)` and properly on the zero level, then

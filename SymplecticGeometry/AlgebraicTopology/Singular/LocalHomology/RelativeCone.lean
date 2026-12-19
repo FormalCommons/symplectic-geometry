@@ -9,6 +9,8 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
@@ -121,10 +123,6 @@ for the cone along any support map and used for both cones.
   `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheafOf_coeOrderHom` apply it on
   `OnePoint X`, for `X` closed in `M`, Hausdorff and weakly locally compact, and on `M`, for `M`
   Hausdorff and weakly locally compact.
-* `SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace`: for a Hausdorff
-  `m`-manifold with boundary `M` and a closed `Z ⊆ M`, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`,
-  with coefficients in a module. It is Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed` with
-  `TauCeti.isZero_localHomology_of_isCompact_halfSpace` in the charts `chartedSpaceHalfSpace`.
 * `SymplecticGeometry.exactAt_relativeConeKPresheafOf_obj_singleton`: for a Hausdorff
   `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, and a support map `Z` from the
   compact sets of any space `Y` to the subsets of `M`, the stalk at `y` of
@@ -134,18 +132,21 @@ for the cone along any support map and used for both cones.
   `k ≠ n + 1`, Tau Ceti's `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace` in the
   charts `chartedSpaceHalfSpace`, and of `Hₖ(N, N ∖ {x})` for `k ≠ n`, through Tau Ceti's
   `TauCeti.localChainComplex_extend_exactAt_iff`.
-* `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_isClosed` and
-  `SymplecticGeometry.IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed`: with
-  coefficients in a module, the cohomology of the K-presheaves of relative chains of `M` and of
-  `N` along a support map vanishes in degrees `≤ -2` and `≤ -1` respectively on every compact set
-  whose support is closed, since local homology along closed sets vanishes above the dimension
-  plus one (`SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace` for `M`, and
-  `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed` for `N`).
+* `SymplecticGeometry.IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed`: with
+  coefficients in a module, the cohomology of the K-presheaf of relative chains of `N` along a
+  support map vanishes in degrees `≤ -1` on every compact set whose support is closed, since
+  local homology of `N` along closed sets vanishes above `n + 1`
+  (`SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed`). The same bound
+  for `M`, in degrees `≤ -2`, is `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_isClosed`
+  in `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/ManifoldWithBoundary.lean`,
+  with the vanishing of the local homology of a manifold with boundary along closed sets
+  (`SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace`).
 * `SymplecticGeometry.isPure_relativeConeKPresheafOf`: the cone along a support map with closed
   values that have at most one point over each point is pure (Tau
   Ceti's `TopCat.KPresheaf.IsPure`) once it is a homotopy K-sheaf. The bound below is uniform,
-  from the two previous results and `TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor`, as
-  in Tau Ceti's `TauCeti.ImplicitAtlas.locallyBoundedBelow_partialVirtualComplex`.
+  from the bounds for `M` and `N` above and
+  `TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor`, as in Tau Ceti's
+  `TauCeti.ImplicitAtlas.locallyBoundedBelow_partialVirtualComplex`.
 * `SymplecticGeometry.exactAt_relativeConeKPresheaf_obj_singleton` and
   `SymplecticGeometry.isPure_relativeConeKPresheaf`: for `X` closed and `N` a tame boundary
   subset, the stalks of `relativeConeKPresheaf R X N (n + 1)` are exact outside degree `0`, and
@@ -155,6 +156,15 @@ for the cone along any support map and used for both cones.
   `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, `p = n + 1` and coefficients
   in a module. Its cohomology in degree `0` is then a K-sheaf, by Tau Ceti's
   `TopCat.KPresheaf.IsPure.isKSheaf_homology_zero`.
+* `SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`: the pullback of the cone along a
+  support map `Z` by a continuous map `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the cone
+  along `K ↦ Z (f K)`.
+* `SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_coeOrderHom` and
+  `SymplecticGeometry.relativeConeKPresheafPullbackIso`: for any `X ⊆ M`, the cone on `M` pulled
+  back along the inclusion `X → M` and the cone on `OnePoint X` pulled back along
+  `X → OnePoint X` are equal, hence isomorphic as K-presheaves on `X`: both are the cone along
+  `K ↦ K` seen in `M`
+  (`SymplecticGeometry.coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe`).
 
 ## References
 
@@ -598,28 +608,6 @@ theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w}
 end Homotopy
 
 
-/-! ### Local homology of a manifold with boundary along closed sets -/
-
-section ClosedBound
-
-open scoped Manifold
-
-variable {m : ℕ} [NeZero m] {M : Type w} [TopologicalSpace M] [T2Space M]
-  [ChartedSpace (EuclideanHalfSpace m) M] {Λ : Type w} [Ring Λ] (R : ModuleCat.{w} Λ)
-
-attribute [local instance] chartedSpaceHalfSpace in
-/-- **Local homology of a manifold with boundary along closed sets vanishes above one more than
-its dimension.** For a Hausdorff `m`-manifold with boundary `M` and a closed `Z ⊆ M`, compact or
-not, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`, with coefficients in a module. -/
-theorem isZero_localHomology_of_isClosed_euclideanHalfSpace {Z : Set M} (hZ : IsClosed Z)
-    {k : ℕ} (hk : m + 1 < k) : IsZero (localHomology R Z k) :=
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ m) (M := M)
-  isZero_localHomology_of_isClosed (n := m) R
-    (fun _ hK _ hk ↦ isZero_localHomology_of_isCompact_halfSpace R
-      (euclideanHalfSpaceFunctional_ne_zero m) (by simp) hK hk) hZ hk
-
-end ClosedBound
-
 /-! ### Stalks and purity of cones of relative chains along a support map -/
 
 section SupportMap
@@ -656,18 +644,6 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton (hN : IsTameBoundarySubset
     · exact h ▸ hN.isZero_localHomology_singleton R x (by omega)
 
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
-
-/-- For a Hausdorff `(n + 1)`-manifold with boundary `M`, coefficients in a module and a monotone
-map `Z` from the compact subsets of a space `Y` to the subsets of `M`, the cohomology of
-`K ↦ C_(n + 1 - •)(M, M ∖ Z K)` vanishes in degrees `≤ -2` on every `K` with `Z K` closed, since
-`Hₖ(M, M ∖ Z K)` then vanishes for `k > n + 2`
-(`isZero_localHomology_of_isClosed_euclideanHalfSpace`). -/
-theorem exactAt_localChainKPresheaf_obj_of_isClosed (Z : Compacts Y →o Set M)
-    (K : (Compacts Y)ᵒᵖ) (hZ : IsClosed (Z K.unop)) {i : ℤ} (hi : i ≤ -2) :
-    ((localChainKPresheaf S Z (n + 1)).obj K).ExactAt i := by
-  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
-  intro k hk
-  exact isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) S hZ (by omega)
 
 /-- For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary, coefficients
 in a module and a monotone map `Z'` from the compact subsets of a space `Y` to the subsets of `N`,
@@ -801,6 +777,112 @@ theorem isPure_relativeConeKPresheaf (hX : IsClosed X) (hN : IsTameBoundarySubse
     (isClosed_relativeConeSupport hX)
 
 end Pure
+
+/-! ### The cones on `M` and on `OnePoint X`, pulled back to `X` -/
+
+section Pullback
+
+variable {X N} {Y Y' : TopCat.{w}}
+
+/-- The pullback of the relative cone K-presheaf along a support map `Z` on `Y` by a continuous
+map `f : Y' ⟶ Y` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the relative cone K-presheaf along
+the support map `K ↦ Z (f K)` on `Y'`. -/
+lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' ⟶ Y) :
+    (TopCat.KPresheaf.pullback f).obj (relativeConeKPresheafOf R N Z p) =
+      relativeConeKPresheafOf R N
+        (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p := by
+  -- Restricted along `K ↦ f K`, the inclusion morphism along `Z` is the one along
+  -- `K ↦ Z (f K)`. Its two sides have the same type because the restricted K-presheaves of
+  -- relative chains are those along the composite support maps, which
+  -- `TauCeti.pullback_obj_localChainKPresheaf` states.
+  have h : Functor.whiskerLeft (Compacts.map_mono f f.hom.continuous).functor.op
+      (relativeConeInclusion R N Z p) =
+        relativeConeInclusion R N
+          (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p := by
+    ext K : 2
+    simp only [Functor.whiskerLeft_app, relativeConeInclusion_app]
+    -- The two sides differ only in the proofs of the inclusions of supports.
+    rfl
+  rw [relativeConeKPresheafOf_def, relativeConeKPresheafOf_def, TopCat.KPresheaf.pullback,
+    Functor.whiskeringLeft_obj_obj, NatTrans.comp_mappingConeFunctor]
+  exact congrArg NatTrans.mappingConeFunctor h
+
+/-- For a compact subset `K` of `X ⊆ M`, the support `K' ∩ X` of its image `K'` in `OnePoint X`
+is `K`, seen in `M`. -/
+@[simp]
+lemma relativeConeSupport_map_coe (K : Compacts X) :
+    relativeConeSupport X (K.map ((↑) : X → OnePoint X) OnePoint.continuous_coe) =
+      (↑) '' (K : Set X) := by
+  rw [relativeConeSupport_apply, Compacts.coe_map,
+    preimage_image_eq _ OnePoint.coe_injective]
+
+variable (X N)
+
+/-- The support maps of the two relative cones, pulled back to the compact subsets of `X ⊆ M`,
+agree: both send `K` to `K` seen in `M`, the first through the inclusion `X → M`, the second
+through `X → OnePoint X` and `relativeConeSupport X`. -/
+theorem coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe :
+    (Compacts.coeOrderHom (TopCat.of M)).comp
+        ⟨Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
+          (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous, Compacts.map_mono _ _⟩ =
+      (relativeConeSupport X).comp
+        ⟨Compacts.map (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩).hom.continuous,
+          Compacts.map_mono _ _⟩ := by
+  ext K : 2
+  simp
+
+/-- The relative cone K-presheaf on `M` (along `Compacts.coeOrderHom`), pulled back along the
+inclusion `X → M`, equals the relative cone K-presheaf `relativeConeKPresheaf R X N p` on
+`OnePoint X`, pulled back along `X → OnePoint X`, for any `X ⊆ M`: on a compact `K ⊆ X`, both are
+the mapping cone of `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)`, with `K` seen in `M`. -/
+theorem pullback_obj_relativeConeKPresheafOf_coeOrderHom :
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) =
+      (TopCat.KPresheaf.pullback
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+        (relativeConeKPresheaf R X N p) := by
+  rw [relativeConeKPresheaf_def, pullback_obj_relativeConeKPresheafOf,
+    pullback_obj_relativeConeKPresheafOf,
+    coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe]
+
+/-- The isomorphism of K-presheaves on `X ⊆ M` between the pullback of the relative cone
+K-presheaf on `M` along the inclusion `X → M` and the pullback of
+`relativeConeKPresheaf R X N p` along `X → OnePoint X`, natural in the compact subsets of `X`.
+It is `eqToIso` of their equality `pullback_obj_relativeConeKPresheafOf_coeOrderHom`, so each of
+its components is an `eqToHom` (`relativeConeKPresheafPullbackIso_hom_app`,
+`relativeConeKPresheafPullbackIso_inv_app`). -/
+def relativeConeKPresheafPullbackIso :
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) ≅
+      (TopCat.KPresheaf.pullback
+          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+        (relativeConeKPresheaf R X N p) :=
+  eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p)
+
+lemma relativeConeKPresheafPullbackIso_def :
+    relativeConeKPresheafPullbackIso R X N p =
+      eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) :=
+  (rfl)
+
+/-- The component at `K` of `relativeConeKPresheafPullbackIso` is the `eqToHom` of the equality
+of the values at `K` of the two pullbacks. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_hom_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.hom, eqToHom_app]
+
+/-- The component at `K` of the inverse of `relativeConeKPresheafPullbackIso` is the `eqToHom`
+of the equality of the values at `K` of the two pullbacks, read from right to left. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_inv_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).inv.app K =
+      eqToHom (Functor.congr_obj
+        (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p).symm K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.inv, eqToHom_app]
+
+end Pullback
 
 end SymplecticGeometry
 

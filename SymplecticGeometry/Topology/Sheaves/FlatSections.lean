@@ -14,7 +14,7 @@ public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
 public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
-public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 -- Public, so that files importing this one have `FundamentalGroupoid.map_obj` and the lemmas on
 -- the operations of the fibres of a pullback in `simp`, which the value lemmas of flat sections of
 -- a pullback need (see the implementation notes).
@@ -860,49 +860,88 @@ def locallyConstantToFlatSections :
     TopCat.locallyConstantModuleCatSheaf Y k M ⟶
       ((constantFunctor Y).obj M).flatSectionsSheaf where
   hom :=
-    { app U := ModuleCat.ofHom (locallyConstantToFlatSubmodule M (U.unop : Set Y))
-      naturality _ _ _ := rfl }
+    { app U := ModuleCat.ofHom (locallyConstantToFlatSubmodule M (U.unop : Set Y) ∘ₗ
+        (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm.toLinearMap)
+      naturality _ _ i := by
+        ext t
+        -- Restricting the function of `t` and taking its flat section is restricting the flat
+        -- section of the function of `t`.
+        exact congrArg (locallyConstantToFlatSubmodule M _)
+          (TopCat.locallyConstantModuleCatSheafObjEquiv_symm_map i t) }
 
-/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a locally constant
-function `f` to `f`. -/
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a section `t` to the
+flat section of the function of `t`. -/
+theorem locallyConstantToFlatSections_hom_app_apply (U : (Opens Y)ᵒᵖ)
+    (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
+    (locallyConstantToFlatSections Y M).hom.app U t =
+      locallyConstantToFlatSubmodule M (U.unop : Set Y)
+        ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) :=
+  (rfl)
+
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a section `t` to a flat
+section whose function is the function of `t`. -/
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
-theorem coe_locallyConstantToFlatSections_hom_app_apply (U : (Opens Y)ᵒᵖ)
-    (f : LocallyConstant U.unop M) :
-    ((locallyConstantToFlatSections Y M).hom.app U f).val = ⇑f :=
-  (rfl)
+theorem coe_locallyConstantToFlatSections_hom_app (U : (Opens Y)ᵒᵖ)
+    (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
+    ((locallyConstantToFlatSections Y M).hom.app U t).val =
+      ⇑((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) := by
+  rw [locallyConstantToFlatSections_hom_app_apply, coe_locallyConstantToFlatSubmodule_apply]
+
+example (U : (Opens Y)ᵒᵖ) (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U)
+    (x : U.unop) :
+    ((locallyConstantToFlatSections Y M).hom.app U t).val x =
+      (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t x := by
+  simp
+
+example (U : (Opens Y)ᵒᵖ) (f : LocallyConstant U.unop M) :
+    ((locallyConstantToFlatSections Y M).hom.app U
+        (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U f)).val = ⇑f := by
+  simp
 
 variable [LocallyPathConnectedSpace Y]
 
 variable (Y) in
 /-- **Flat sections of a constant local system.** On a locally path-connected space `Y`, the sheaf
 of flat sections of the constant local system with fibre `M` is the sheaf of locally constant
-`M`-valued functions: a flat section over an open `U` is sent to the same function on `U`. -/
+`M`-valued functions: a flat section over an open `U` is sent to the section of its function. -/
 def flatSectionsConstantIso :
     ((constantFunctor Y).obj M).flatSectionsSheaf ≅ TopCat.locallyConstantModuleCatSheaf Y k M :=
   ObjectProperty.isoMk _ <| NatIso.ofComponents
     (fun U ↦
       haveI := U.unop.isOpen.locallyPathConnectedSpace
-      (locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm.toModuleIso)
-    fun _ ↦ rfl
+      ((locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm ≪≫ₗ
+        TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).toModuleIso)
+    fun {U _} i ↦ by
+      have := U.unop.isOpen.locallyPathConnectedSpace
+      ext s
+      -- Restricting a flat section and taking its function is restricting its function.
+      exact (TopCat.locallyConstantModuleCatSheaf_map_objEquiv i
+        ((locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm s)).symm
 
 /-- Over an open `U`, the isomorphism `flatSectionsConstantIso` sends a flat section `s` to the
-function `s`. -/
+section of the function `s`. -/
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
 theorem flatSectionsConstantIso_hom_hom_app_apply (U : (Opens Y)ᵒᵖ)
     (s : ((constantFunctor Y).obj M).flatSubmodule (U.unop : Set Y))
     (x : U.unop) :
-    DFunLike.coe (F := LocallyConstant U.unop M) ((flatSectionsConstantIso Y M).hom.hom.app U s) x =
+    (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm
+        ((flatSectionsConstantIso Y M).hom.hom.app U s) x =
       s.val x :=
-  (rfl)
+  -- The component sends `s` to the section of its function.
+  congrArg (fun g : LocallyConstant U.unop M ↦ g x)
+    (LinearEquiv.symm_apply_apply (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U) _)
 
 /-- The inverse of `flatSectionsConstantIso` is the inclusion of locally constant functions into
 flat sections. -/
 @[simp]
 theorem flatSectionsConstantIso_inv :
-    (flatSectionsConstantIso Y M).inv = locallyConstantToFlatSections Y M :=
-  (rfl)
+    (flatSectionsConstantIso Y M).inv = locallyConstantToFlatSections Y M := by
+  ext U t
+  rw [locallyConstantToFlatSections_hom_app_apply]
+  -- The inverse component also takes the function of `t`, then its flat section.
+  rfl
 
 variable (k Y) in
 /-- **Flat sections of constant local systems, naturally in the fibre.** On a locally
@@ -916,10 +955,14 @@ def flatSectionsConstantNatIso :
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom]
     simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply, Functor.comp_map,
       TopCat.locallyConstantModuleCatSheafFunctor_map]
-    -- Both sides apply `f` to the values of `s`; rewrite the right side to show it.
-    refine Eq.trans ?_ (TopCat.locallyConstantModuleCatSheafMap_hom_app_apply Y f.hom U
-      ((flatSectionsConstantIso Y _).hom.hom.app U s)).symm
-    rfl
+    -- Both sides apply `f` to the values of `s`: compare their functions pointwise.
+    apply (TopCat.locallyConstantModuleCatSheafObjEquiv Y k _ U).symm.injective
+    ext x
+    refine (flatSectionsConstantIso_hom_hom_app_apply _ U _ x).trans (Eq.trans ?_
+      (DFunLike.congr_fun
+        (TopCat.locallyConstantModuleCatSheafObjEquiv_symm_hom_app Y f.hom U _) x).symm)
+    -- The left side is `f` applied to the value of `s` at `x`.
+    exact congrArg f.hom (flatSectionsConstantIso_hom_hom_app_apply _ U s x).symm
 
 @[simp]
 theorem flatSectionsConstantNatIso_app :

@@ -186,7 +186,7 @@ into a nodal domain or follow data that vary along a broken flow line.
 
 ## Files
 
-### `Simplex.lean`: the simplicial set $\mathcal{JH}$ and flow lines on a simplex
+### `Simplex/Basic.lean`: the simplicial set $\mathcal{JH}$ and flow lines on a simplex
 
 Imports Mathlib's `SSet` and Tau Ceti's almost complex structures and
 periodic orbits; nothing of this library but *Compatible structure space*
@@ -232,10 +232,10 @@ periodic orbits; nothing of this library but *Compatible structure space*
   flow is global and preserves the order of the coordinates; the issue
   proves it from this formula rather than from a general ODE theorem.
 - `Floer.SimplexFlowLine n` (a flow line, possibly constant at a vertex)
-  and `Floer.BrokenSimplexFlowLine n` (a finite chain of flow lines from
-  vertex `n` to vertex `0`, each ending where the next starts, non-constant
-  ones counted up to translation), with the quotient by translations and
-  the topology of convergence of chains. Main theorem, part of `4CBV7`:
+  and `Floer.BrokenSimplexFlowLine n` (in `BrokenFlowLine.lean`: a finite
+  chain of non-constant flow lines from vertex `n` to vertex `0`, each ending
+  where the next starts and counted up to translation), with the quotient
+  by translations and the topology of convergence of chains. Main theorem, part of `4CBV7`:
   `Floer.brokenSimplexFlowLineHomeomorphCube (hn : 1 ≤ n) : BrokenSimplexFlowLine n ≃ₜ (Fin (n - 1) → unitInterval)`.
 
 Issues: one for the coordinates, `JHSimplex` and `jh`; one for the
@@ -307,14 +307,14 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `grading_eq_sub_grading_toCappedOrbit`, which tie the two definitions above
   to Tau Ceti's on the capped orbits that Tau Ceti has.
 
-Together with `Simplex.lean` this gives the *orbits* clause of `4CBV7`: the
+Together with `Simplex/Basic.lean` this gives the *orbits* clause of `4CBV7`: the
 generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
 Issues: one for `DiscClass` and `DiscCappedOrbit` with the action of $\pi$; one
 for the action, the grading and the normalization.
 
 ### `Trajectory.lean`: trajectories and their thickenings
 
-Imports `Simplex.lean`, `Orbit.lean`, the genus-zero universal curves of
+Imports `Simplex/Basic.lean`, `Orbit.lean`, the genus-zero universal curves of
 *Stable curves* and `ImplicitAtlas.lean` of *Flow category diagrams* (for
 the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$). It does not use
 *Gromov–Witten atlas*: the Floer thickening data have their divisors in
@@ -543,7 +543,7 @@ Imports `Hausdorff.lean`, `Limit/`, and `Module.lean`, the files under
 
 - `Floer.Trajectory.energy_le`: $0\le E\le a(q)-a(p)+c(\sigma)$ for every
   trajectory, with `Floer.JHSimplex.variation σ` the plan's $c(\sigma)$
-  (defined in `Simplex.lean` as the sum over $j$ of the maxima of
+  (defined in `Simplex/Basic.lean` as the sum over $j$ of the maxima of
   $|\partial H/\partial x_j|$).
 - `Floer.exists_subseq_eq_tendsto`: for $q_\nu$ with $a(q_\nu)$ bounded above
   and $x_\nu\in\overline{\mathcal M}(\sigma,p,q_\nu)$, a subsequence has all
@@ -568,7 +568,7 @@ compactness, one for the two finiteness statements.
 
 ## Build order and dependencies
 
-`Simplex.lean` and `Orbit.lean` can start at once. `Trajectory.lean` waits
+`Simplex/Basic.lean` and `Orbit.lean` can start at once. `Trajectory.lean` waits
 for the genus-zero curves of *Stable curves* and for `ImplicitAtlas.lean` of
 *Flow category diagrams*; `GromovTopology.lean` and `Hausdorff.lean` follow
 it; `Limit/Energy.lean` needs only `Trajectory.lean`, and `Limit/Bubbling.lean`

@@ -57,6 +57,22 @@ projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBor
 An equivariant map of pairs that is injective induces injective maps of the spaces $E$ and $B$
 (`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`).
 
+For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
+`CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
+$E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`), equivariant for the
+action on the factor $E(Y)$. It descends to a homeomorphism $B(Y \times Z) \cong B(Y) \times Z$
+(`circleBorel.baseSpaceProdHomeomorph`), by Tau Ceti's
+`Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map of a group action is open
+(`MulAction.isOpenQuotientMap_quotientMk`), so that its product with the identity of $Z$ is a
+quotient map (`IsOpenQuotientMap.prodMap`), the argument of Tau Ceti's
+`TauCeti.MulAction.orbitRelQuotientProdHomeomorph`. Both carry the subspaces onto the unions of
+preimages of Tau Ceti's `TopCat.shufflePair`, which gives the isomorphisms of pairs
+`circleBorel.totalProdIso` and `circleBorel.baseProdIso`. Under them, `circleBorel` and
+`circleBorel.proj` of the product are the products of those of `P` with the identity of $Z$
+(`circleBorel.app_prodObj_comp_baseProdIso_hom`, `circleBorel.totalProdIso_inv_comp_proj_app`),
+and they are natural in `P` and `Q` (`circleBorel.total_map_prodMap_comp_totalProdIso_hom`,
+`circleBorel.base_map_prodMap_comp_baseProdIso_hom`).
+
 The equivariant chains are the mapping cone (`CochainComplex.mappingCone`) of the map
 $\pi_*$ of relative singular chains from $(E(Y), E(Y'))$ to $(B(Y), B(Y'))$, after reading chains in
 degree $n$ in cochain degree $1 - n$ (`ComplexShape.embeddingUpIntLE 1`). In cochain degree $-j$
@@ -102,6 +118,11 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
   (B(Y), B(Y'))$.
 * `SymplecticGeometry.circleBorel.proj`: the natural projection $E(Y) \to Y$.
 * `SymplecticGeometry.circleBorel.atlas`: the atlas of $\pi$ given by the Milnor labels.
+* `SymplecticGeometry.circleBorel.totalSpaceProdHomeomorph`,
+  `SymplecticGeometry.circleBorel.baseSpaceProdHomeomorph`: the homeomorphisms
+  $E(Y \times Z) \cong E(Y) \times Z$ and $B(Y \times Z) \cong B(Y) \times Z$ for a pair $(Z, Z')$
+  with the trivial action, and `SymplecticGeometry.circleBorel.totalProdIso`,
+  `SymplecticGeometry.circleBorel.baseProdIso`, the isomorphisms of pairs that they give.
 * `SymplecticGeometry.circleChains.bifunctor`: the cone of $\pi_*$, as a functor of the coefficient
   object and the circle pair.
 * `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`.
@@ -197,8 +218,8 @@ lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
 /-- Two points of $E(Y)$ have the same image in $B(Y)$ exactly when they lie in one orbit. -/
 lemma quotientMap_eq_quotientMap_iff {x y : totalSpace P} :
     quotientMap P x = quotientMap P y ↔ ∃ g : Circle, g • y = x := by
-  rw [quotientMap_apply, quotientMap_apply, Quotient.eq, MulAction.orbitRel_apply,
-    MulAction.mem_orbit_iff]
+  rw [quotientMap_apply, quotientMap_apply, eq_comm]
+  exact TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq
 
 lemma coe_quotientMap : ⇑(quotientMap P) = Quotient.mk _ := funext (quotientMap_apply P)
 
@@ -485,6 +506,291 @@ lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.m
     funext (baseSpaceMap_apply f)]
   exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
     (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
+
+end circleBorel
+
+/-! ### Products with a pair with trivial action -/
+
+namespace circleBorel
+
+open CategoryTheory MonoidalCategory CartesianMonoidalCategory CirclePair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable (P : CirclePair.{u}) (Q : TopPair.{u})
+
+/-- The homeomorphism $E(Y \times Z) \cong E(Y) \times Z$, $((y, z), e) \mapsto ((y, e), z)$, for
+a circle pair `P` with ambient space $Y$ and a pair `Q` with ambient space $Z$, on which `Circle`
+acts trivially (`CirclePair.prodObj`). It is equivariant for the action of `Circle` on the factor
+$E(Y)$ (`totalSpaceProdHomeomorph_smul`). -/
+def totalSpaceProdHomeomorph : totalSpace (prodObj P Q) ≃ₜ totalSpace P × Q.fst where
+  toFun (x : ((forget.obj P).fst × Q.fst) × ULift.{u} circleUniversalSpace) :=
+    ((x.1.1, x.2), x.1.2)
+  invFun x := ((x.1.1, x.2), x.1.2)
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun := by fun_prop
+  continuous_invFun := by fun_prop
+
+@[simp]
+lemma totalSpaceProdHomeomorph_apply (y : (forget.obj P).fst) (z : Q.fst)
+    (e : ULift.{u} circleUniversalSpace) :
+    totalSpaceProdHomeomorph P Q ((y, z), e) = ((y, e), z) :=
+  (rfl)
+
+@[simp]
+lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
+    (totalSpaceProdHomeomorph P Q).symm (x, z) = ((x.1, z), x.2) :=
+  (rfl)
+
+/-- On $E(Y \times Z)$, `g : Circle` acts by `((y, z), e) ↦ ((g • y, z), g • e)`. -/
+private lemma smul_prodObj_mk (g : Circle) (y : (forget.obj P).fst) (z : Q.fst)
+    (e : ULift.{u} circleUniversalSpace) :
+    (g • (((y, z), e) : totalSpace (prodObj P Q))) =
+      (((TopPair.Hom.fst (act P g) y, z), g • e) : totalSpace (prodObj P Q)) :=
+  Prod.ext ((smul_fst _ g _).trans (act_prodObj_fst_apply P Q g (y, z))) rfl
+
+/-- The homeomorphism $E(Y \times Z) \cong E(Y) \times Z$ is equivariant, for the action of
+`Circle` on the factor $E(Y)$ of the target. -/
+lemma totalSpaceProdHomeomorph_smul (g : Circle) (x : totalSpace (prodObj P Q)) :
+    totalSpaceProdHomeomorph P Q (g • x) =
+      (g • (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) := by
+  obtain ⟨⟨y, z⟩, e⟩ := x
+  rw [smul_prodObj_mk, totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply]
+  exact Prod.ext (Prod.ext (smul_fst P g (y, e)).symm rfl) rfl
+
+lemma totalSpaceProdHomeomorph_symm_smul (g : Circle) (x : totalSpace P × Q.fst) :
+    (totalSpaceProdHomeomorph P Q).symm (g • x.1, x.2) =
+      g • (totalSpaceProdHomeomorph P Q).symm x :=
+  (totalSpaceProdHomeomorph P Q).injective <| by
+    rw [Homeomorph.apply_symm_apply, totalSpaceProdHomeomorph_smul, Homeomorph.apply_symm_apply]
+
+/-- Two points of $E(Y \times Z)$ lie in one orbit exactly when their images in $B(Y) \times Z$
+under `totalSpaceProdHomeomorph` followed by the quotient map of $E(Y)$ agree. -/
+private lemma prodMap_quotientMap_comp_totalSpaceProdHomeomorph_eq_iff
+    (x x' : totalSpace (prodObj P Q)) :
+    Prod.map (quotientMap P) id (totalSpaceProdHomeomorph P Q x) =
+        Prod.map (quotientMap P) id (totalSpaceProdHomeomorph P Q x') ↔
+      x ∈ MulAction.orbit Circle x' := by
+  rw [MulAction.mem_orbit_iff, Prod.map_apply, Prod.map_apply, Prod.mk.injEq,
+    quotientMap_eq_quotientMap_iff, id, id]
+  constructor
+  · rintro ⟨⟨g, hg⟩, h⟩
+    refine ⟨g, (totalSpaceProdHomeomorph P Q).injective ?_⟩
+    rw [totalSpaceProdHomeomorph_smul]
+    exact Prod.ext hg h.symm
+  · rintro ⟨g, rfl⟩
+    rw [totalSpaceProdHomeomorph_smul]
+    exact ⟨⟨g, rfl⟩, rfl⟩
+
+/-- The homeomorphism $B(Y \times Z) \cong B(Y) \times Z$ that `totalSpaceProdHomeomorph` induces
+on orbit spaces, given by Tau Ceti's `Topology.IsQuotientMap.orbitRelQuotientHomeomorph`. -/
+noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseSpace P × Q.fst :=
+  Topology.IsQuotientMap.orbitRelQuotientHomeomorph
+    (q := Prod.map (quotientMap P) id ∘ totalSpaceProdHomeomorph P Q)
+    ((MulAction.isOpenQuotientMap_quotientMk.prodMap IsOpenQuotientMap.id).isQuotientMap.comp
+      (totalSpaceProdHomeomorph P Q).isQuotientMap)
+    (prodMap_quotientMap_comp_totalSpaceProdHomeomorph_eq_iff P Q)
+
+@[simp]
+lemma baseSpaceProdHomeomorph_quotientMap (x : totalSpace (prodObj P Q)) :
+    baseSpaceProdHomeomorph P Q (quotientMap _ x) =
+      (quotientMap P (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) :=
+  Topology.IsQuotientMap.orbitRelQuotientHomeomorph_mk _ _ x
+
+@[simp]
+lemma baseSpaceProdHomeomorph_symm_quotientMap (x : totalSpace P) (z : Q.fst) :
+    (baseSpaceProdHomeomorph P Q).symm (quotientMap P x, z) =
+      quotientMap _ ((totalSpaceProdHomeomorph P Q).symm (x, z)) := by
+  rw [Homeomorph.symm_apply_eq, baseSpaceProdHomeomorph_quotientMap, Homeomorph.apply_symm_apply]
+
+/-- A point of $E(Y \times Z)$ lies in $E(Y' \times Z \cup Y \times Z')$ exactly when its image in
+$E(Y) \times Z$ lies in $E(Y') \times Z \cup E(Y) \times Z'$. -/
+lemma mem_totalSubset_prodObj_iff (x : totalSpace (prodObj P Q)) :
+    x ∈ totalSubset (prodObj P Q) ↔
+      totalSpaceProdHomeomorph P Q x ∈
+        fst (totalSpace P) Q.fst ⁻¹' totalSubset P ∪
+          snd (totalSpace P) Q.fst ⁻¹' Set.range Q.map := by
+  obtain ⟨⟨y, z⟩, e⟩ := x
+  rw [mem_totalSubset_iff, totalSpaceProdHomeomorph_apply]
+  -- The cartesian projections of `TopCat` are `Prod.fst` and `Prod.snd` by definition, and
+  -- `totalSubset` and `TopPair.prodSubspace` are preimages under them.
+  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := (forget.obj P).prodSubspace Q))
+    (y, z)).trans Iff.rfl
+
+/-- A point of $B(Y \times Z)$ lies in $B(Y' \times Z \cup Y \times Z')$ exactly when its image in
+$B(Y) \times Z$ lies in $B(Y') \times Z \cup B(Y) \times Z'$. -/
+lemma mem_baseSubset_prodObj_iff (b : baseSpace (prodObj P Q)) :
+    b ∈ baseSubset (prodObj P Q) ↔
+      baseSpaceProdHomeomorph P Q b ∈
+        fst (baseSpace P) Q.fst ⁻¹' baseSubset P ∪
+          snd (baseSpace P) Q.fst ⁻¹' Set.range Q.map := by
+  obtain ⟨x, rfl⟩ := quotientMap_surjective _ b
+  rw [quotientMap_mem_baseSubset_iff, mem_totalSubset_prodObj_iff,
+    baseSpaceProdHomeomorph_quotientMap]
+  exact or_congr (quotientMap_mem_baseSubset_iff P).symm Iff.rfl
+
+/-- The isomorphism of pairs $(E(Y \times Z), E(Y' \times Z \cup Y \times Z')) \cong
+(E(Y) \times Z, E(Y') \times Z \cup E(Y) \times Z')$ given by `totalSpaceProdHomeomorph`. Its
+target is the pair of Tau Ceti's `TopCat.shufflePair` for the pairs $(E(Y), E(Y'))$ and
+$(Z, Z')$. -/
+def totalProdIso : forget.obj (total.obj (prodObj P Q)) ≅
+    TopPair.ofSubset
+      (fst (totalSpace P) Q.fst ⁻¹' totalSubset P ∪ snd (totalSpace P) Q.fst ⁻¹' Set.range Q.map) :=
+  TopPair.ofSubsetIso (Y := totalSpace P ⊗ Q.fst) (totalSpaceProdHomeomorph P Q)
+    (mem_totalSubset_prodObj_iff P Q)
+
+/-- The isomorphism of pairs $(B(Y \times Z), B(Y' \times Z \cup Y \times Z')) \cong
+(B(Y) \times Z, B(Y') \times Z \cup B(Y) \times Z')$ given by `baseSpaceProdHomeomorph`. -/
+def baseProdIso : base.obj (prodObj P Q) ≅
+    TopPair.ofSubset
+      (fst (baseSpace P) Q.fst ⁻¹' baseSubset P ∪ snd (baseSpace P) Q.fst ⁻¹' Set.range Q.map) :=
+  TopPair.ofSubsetIso (Y := baseSpace P ⊗ Q.fst) (baseSpaceProdHomeomorph P Q)
+    (mem_baseSubset_prodObj_iff P Q)
+
+lemma totalProdIso_hom_fst :
+    TopPair.Hom.fst (totalProdIso P Q).hom =
+      TopCat.ofHom (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
+        (totalSpaceProdHomeomorph P Q).toContinuousMap := by
+  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+
+lemma totalProdIso_inv_fst :
+    TopPair.Hom.fst (totalProdIso P Q).inv =
+      TopCat.ofHom (X := (totalSpace P ⊗ Q.fst : TopCat.{u}))
+        (totalSpaceProdHomeomorph P Q).symm.toContinuousMap := by
+  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+
+lemma baseProdIso_hom_fst :
+    TopPair.Hom.fst (baseProdIso P Q).hom =
+      TopCat.ofHom (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+        (baseSpaceProdHomeomorph P Q).toContinuousMap := by
+  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+
+lemma baseProdIso_inv_fst :
+    TopPair.Hom.fst (baseProdIso P Q).inv =
+      TopCat.ofHom (X := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+        (baseSpaceProdHomeomorph P Q).symm.toContinuousMap := by
+  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+
+lemma totalProdIso_hom_fst_apply (x : (forget.obj (total.obj (prodObj P Q))).fst) :
+    TopPair.Hom.fst (totalProdIso P Q).hom x = totalSpaceProdHomeomorph P Q x :=
+  ConcreteCategory.congr_hom (totalProdIso_hom_fst P Q) x
+
+lemma totalProdIso_inv_fst_apply (x : (totalSpace P ⊗ Q.fst : TopCat.{u})) :
+    TopPair.Hom.fst (totalProdIso P Q).inv x = (totalSpaceProdHomeomorph P Q).symm x :=
+  ConcreteCategory.congr_hom (totalProdIso_inv_fst P Q) x
+
+lemma baseProdIso_hom_fst_apply (x : (base.obj (prodObj P Q)).fst) :
+    TopPair.Hom.fst (baseProdIso P Q).hom x = baseSpaceProdHomeomorph P Q x :=
+  ConcreteCategory.congr_hom (baseProdIso_hom_fst P Q) x
+
+lemma baseProdIso_inv_fst_apply (x : (baseSpace P ⊗ Q.fst : TopCat.{u})) :
+    TopPair.Hom.fst (baseProdIso P Q).inv x = (baseSpaceProdHomeomorph P Q).symm x :=
+  ConcreteCategory.congr_hom (baseProdIso_inv_fst P Q) x
+
+/-- Under the homeomorphisms $E(Y \times Z) \cong E(Y) \times Z$ and
+$B(Y \times Z) \cong B(Y) \times Z$, the quotient map of $Y \times Z$ is the product of that of
+$Y$ with the identity of $Z$. -/
+@[reassoc]
+lemma quotientMap_comp_baseSpaceProdHomeomorph :
+    quotientMap (prodObj P Q) ≫
+        TopCat.ofHom (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+          (baseSpaceProdHomeomorph P Q).toContinuousMap =
+      TopCat.ofHom (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
+          (totalSpaceProdHomeomorph P Q).toContinuousMap ≫ (quotientMap P ⊗ₘ 𝟙 Q.fst) :=
+  ConcreteCategory.hom_ext _ _ fun x ↦ by
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, TopCat.tensor_apply]
+    exact baseSpaceProdHomeomorph_quotientMap P Q x
+
+/-- Under the isomorphisms `totalProdIso` and `baseProdIso`, the Borel projection `circleBorel`
+of the product of `P` and `Q` is the product of that of `P` with the identity of `Q`. -/
+@[reassoc]
+lemma app_prodObj_comp_baseProdIso_hom :
+    circleBorel.app (prodObj P Q) ≫ (baseProdIso P Q).hom =
+      (totalProdIso P Q).hom ≫ TopPair.ofSubsetMap (quotientMap P ⊗ₘ 𝟙 Q.fst)
+        (TopCat.mapsTo_tensorHom_preimage_union _ _
+          (fun _ hx ↦ (quotientMap_mem_baseSubset_iff P).2 hx)
+          (Set.mapsTo_id _)) :=
+  TopPair.hom_ext_of_fst _ <| by
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, app_fst, baseProdIso_hom_fst,
+      totalProdIso_hom_fst, TopPair.ofSubsetMap_fst]
+    exact quotientMap_comp_baseSpaceProdHomeomorph P Q
+
+/-- Under the isomorphism `totalProdIso`, the projection `circleBorel.proj` of the product of `P`
+and `Q` is the product of the projection $E(Y) \to Y$ with the identity of $Z$. -/
+@[reassoc]
+lemma totalProdIso_inv_comp_proj_app :
+    (totalProdIso P Q).inv ≫ forget.map (proj.app (prodObj P Q)) =
+      TopPair.ofSubsetMap
+        (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ 𝟙 Q.fst)
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (fun x hx ↦ (mem_totalSubset_iff x).1 hx)
+          (Set.mapsTo_id _)) :=
+  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
+    rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, proj_app_fst_apply,
+      totalProdIso_inv_fst_apply]
+    exact ((TopPair.ofSubsetMap_fst_apply
+      (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ 𝟙 Q.fst) _ x).trans
+        (TopCat.tensor_apply _ _ x)).symm
+
+variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
+
+/-- The homeomorphism $E(Y \times Z) \cong E(Y) \times Z$ is natural in the circle pair `P` and in
+the pair `Q`. -/
+lemma totalSpaceProdHomeomorph_totalSpaceMap_prodMap (f : P ⟶ P') (f' : Q ⟶ Q')
+    (x : totalSpace (prodObj P Q)) :
+    totalSpaceProdHomeomorph P' Q' (totalSpaceMap (prodMap f f') x) =
+      (totalSpaceMap f (totalSpaceProdHomeomorph P Q x).1,
+        TopPair.Hom.fst f' (totalSpaceProdHomeomorph P Q x).2) := by
+  obtain ⟨⟨y, z⟩, e⟩ := x
+  rw [totalSpaceMap_apply, totalSpaceProdHomeomorph_apply, totalSpaceMap_apply]
+  simp only [forget_map_prodMap_fst_apply]
+  -- Both sides are `((f y, e), f' z)`; `rw [totalSpaceProdHomeomorph_apply]` does not apply to the
+  -- left side, whose argument is typed as a point of `((Y × Z) × ES¹)` and not of `E(Y × Z)`.
+  rfl
+
+/-- The homeomorphism $B(Y \times Z) \cong B(Y) \times Z$ is natural in the circle pair `P` and in
+the pair `Q`. -/
+lemma baseSpaceProdHomeomorph_baseSpaceMap_prodMap (f : P ⟶ P') (f' : Q ⟶ Q')
+    (b : baseSpace (prodObj P Q)) :
+    baseSpaceProdHomeomorph P' Q' (baseSpaceMap (prodMap f f') b) =
+      (baseSpaceMap f (baseSpaceProdHomeomorph P Q b).1,
+        TopPair.Hom.fst f' (baseSpaceProdHomeomorph P Q b).2) := by
+  obtain ⟨x, rfl⟩ := quotientMap_surjective _ b
+  rw [baseSpaceMap_quotientMap_apply, baseSpaceProdHomeomorph_quotientMap,
+    baseSpaceProdHomeomorph_quotientMap, totalSpaceProdHomeomorph_totalSpaceMap_prodMap,
+    baseSpaceMap_quotientMap_apply]
+
+/-- The isomorphism `totalProdIso` is natural in the circle pair `P` and in the pair `Q`. -/
+@[reassoc]
+lemma total_map_prodMap_comp_totalProdIso_hom (f : P ⟶ P') (f' : Q ⟶ Q') :
+    forget.map (total.map (prodMap f f')) ≫ (totalProdIso P' Q').hom =
+      (totalProdIso P Q).hom ≫ TopPair.ofSubsetMap (totalSpaceMap f ⊗ₘ TopPair.Hom.fst f')
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_totalSpaceMap f)
+          (TopPair.mapsTo_range_map f')) :=
+  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply, totalProdIso_hom_fst_apply, totalProdIso_hom_fst_apply,
+      total_map_fst]
+    exact ((TopPair.ofSubsetMap_fst_apply (totalSpaceMap f ⊗ₘ TopPair.Hom.fst f') _
+      (totalSpaceProdHomeomorph P Q x : (totalSpace P ⊗ Q.fst : TopCat.{u}))).trans
+        ((TopCat.tensor_apply _ _ _).trans
+          (totalSpaceProdHomeomorph_totalSpaceMap_prodMap f f' x).symm)).symm
+
+/-- The isomorphism `baseProdIso` is natural in the circle pair `P` and in the pair `Q`. -/
+@[reassoc]
+lemma base_map_prodMap_comp_baseProdIso_hom (f : P ⟶ P') (f' : Q ⟶ Q') :
+    base.map (prodMap f f') ≫ (baseProdIso P' Q').hom =
+      (baseProdIso P Q).hom ≫ TopPair.ofSubsetMap (baseSpaceMap f ⊗ₘ TopPair.Hom.fst f')
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_baseSpaceMap f)
+          (TopPair.mapsTo_range_map f')) :=
+  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun b ↦ by
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply, baseProdIso_hom_fst_apply, baseProdIso_hom_fst_apply,
+      base_map_fst_apply]
+    exact ((TopPair.ofSubsetMap_fst_apply (baseSpaceMap f ⊗ₘ TopPair.Hom.fst f') _
+      (baseSpaceProdHomeomorph P Q b : (baseSpace P ⊗ Q.fst : TopCat.{u}))).trans
+        ((TopCat.tensor_apply _ _ _).trans
+          (baseSpaceProdHomeomorph_baseSpaceMap_prodMap f f' b).symm)).symm
 
 end circleBorel
 

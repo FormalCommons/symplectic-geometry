@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 
 /-!
-# Records of broken trajectories of a negative gradient flow
+# Spaces of broken trajectories of a negative gradient flow
 
 Let `M` be a compact boundaryless manifold, `g` a smooth Riemannian metric on `M` and `f` a `C²`
 function. The function `f` is a continuous strict Lyapunov function of the negative gradient flow
@@ -17,13 +17,23 @@ function. The function `f` is a continuous strict Lyapunov function of the negat
 rest points of that flow are the critical points of `f`
 (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). So the records of trajectories and of
 broken trajectories `Flow.trajectoryRecords` and `Flow.brokenTrajectoryRecords` of that flow on
-levels `c : ι → ℝ` have the properties proved in `SymplecticGeometry.Dynamics.Flow.BrokenTrajectory`
-for any such flow: `f` decreases strictly along the chain of a broken trajectory, and the points
+levels `c : ι → ℝ` have the properties proved in
+`SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic` for any such flow: `f` decreases strictly
+along the chain of a broken trajectory, and the points
 and levels of a record from `p` to `r` lie in `Ioo (f r) (f p)`. This file states in terms of
 critical points the facts that involve the rest points of the flow, as Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords` does for the flow of an adapted
 pseudo-gradient (`TauCeti/Geometry/Manifold/Morse/Stable/Compactification.lean`). No Morse
 charts, adaptedness or transversality are assumed.
+
+It then specializes to the negative gradient flow the spaces of broken trajectories, their
+boundary and their concatenation, built for any flow with a continuous strict Lyapunov function in
+`SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space`. Indexed by the critical points of `f`,
+the concatenations are the composition maps
+`SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` of the negative gradient flow; they
+adapt Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceComp` and its lemmas
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`).
 
 ## Main declarations
 
@@ -34,11 +44,18 @@ charts, adaptedness or transversality are assumed.
 * `SymplecticGeometry.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords`: without a
   critical value strictly between `f r` and `f p`, broken trajectories from `p` to `r` are
   unbroken.
+* `SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem`:
+  without a critical value strictly between `f y` and `f x`, the boundary of the space of broken
+  trajectories from `x` to `y` is empty.
+* `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp`: the composition maps of the negative
+  gradient flow, indexed by critical points, with
+  `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_assoc` and
+  `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary`.
 
 ## References
 
 * [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
-  associative gluing*][Wehrheim2012], §2.1 (broken trajectories).
+  associative gluing*][Wehrheim2012], §2.1 (broken trajectories and their concatenation).
 -/
 
 public section
@@ -83,9 +100,97 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
     (negGradientFlow g hf).brokenTrajectoryRecords f p r c =
       (negGradientFlow g hf).trajectoryRecords f p r c :=
   Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
-    (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c
+
+/-! ### The spaces of broken trajectories of the negative gradient flow -/
+
+section Spaces
+
+variable {x y : M}
+
+/-- Along a space of broken trajectories of the negative gradient flow, `f` decreases strictly
+from the source to the target. -/
+theorem value_lt_of_mem_brokenTrajectorySpace_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {w : c ⁻¹' Ioo (f y) (f x) → M}
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) :
+    f y < f x :=
+  Flow.value_lt_of_mem_brokenTrajectorySpace (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hw
+
+/-- The space of broken trajectories of the negative gradient flow from `x` to `y` is empty when
+`f x ≤ f y`. -/
+theorem brokenTrajectorySpace_negGradientFlow_eq_empty_of_value_le
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hxy : f x ≤ f y) :
+    (negGradientFlow g hf).brokenTrajectorySpace f c x y = ∅ :=
+  Flow.brokenTrajectorySpace_eq_empty_of_value_le (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hxy
+
+/-- **Without an intermediate critical value the boundary is empty.** If no critical point of `f`
+takes a value strictly between `f y` and `f x`, the boundary of the space of broken trajectories
+of the negative gradient flow from `x` to `y` is empty. -/
+theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hcrit : ∀ z ∈ criticalPoints 𝓘(ℝ, E) f, f z ∉ Ioo (f y) (f x)) :
+    (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y = ∅ :=
+  Flow.brokenTrajectorySpaceBoundary_eq_empty_of_forall_notMem (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
+    fun z hz ↦ hcrit z ((forall_negGradientFlow_eq_self_iff g hf).1 hz)
+
+end Spaces
+
+/-! ### The composition maps -/
+
+section Comp
+
+variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hc : ∀ i (x : criticalPoints 𝓘(ℝ, E) f), c i ≠ f x)
+
+/-- **The composition maps of the spaces of broken trajectories of the negative gradient flow**,
+indexed by the critical points of `f`: concatenation at the middle critical point. No level of `c`
+is a critical value. -/
+noncomputable def negGradientBrokenTrajectorySpaceComp (x y z : criticalPoints 𝓘(ℝ, E) f) :
+    C((negGradientFlow g hf).brokenTrajectorySpace f c x y ×
+        (negGradientFlow g hf).brokenTrajectorySpace f c y z,
+      (negGradientFlow g hf).brokenTrajectorySpace f c x z) :=
+  Flow.brokenTrajectorySpaceConcat (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) fun i ↦ hc i y
+
+/-- The record underlying a composite is the concatenation of the records. -/
+@[simp]
+theorem coe_negGradientBrokenTrajectorySpaceComp_apply (x y z : criticalPoints 𝓘(ℝ, E) f)
+    (w : (negGradientFlow g hf).brokenTrajectorySpace f c x y ×
+      (negGradientFlow g hf).brokenTrajectorySpace f c y z) :
+    (negGradientBrokenTrajectorySpaceComp g hf hc x y z w : c ⁻¹' Ioo (f z) (f x) → M) =
+      concatLevelRecords c (fun i ↦ hc i y) w.1.val w.2.val :=
+  Flow.coe_brokenTrajectorySpaceConcat_apply _ _ _ _ w
+
+/-- **The composition maps are associative.** -/
+theorem negGradientBrokenTrajectorySpaceComp_assoc (x w z y : criticalPoints 𝓘(ℝ, E) f)
+    (a : (negGradientFlow g hf).brokenTrajectorySpace f c x w)
+    (b : (negGradientFlow g hf).brokenTrajectorySpace f c w z)
+    (d : (negGradientFlow g hf).brokenTrajectorySpace f c z y) :
+    negGradientBrokenTrajectorySpaceComp g hf hc x z y
+        (negGradientBrokenTrajectorySpaceComp g hf hc x w z (a, b), d) =
+      negGradientBrokenTrajectorySpaceComp g hf hc x w y
+        (a, negGradientBrokenTrajectorySpaceComp g hf hc w z y (b, d)) :=
+  Flow.brokenTrajectorySpaceConcat_assoc _ _ _ _ _ a b d
+
+/-- **The composition maps take values in the boundary.** -/
+theorem negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary
+    (x z y : criticalPoints 𝓘(ℝ, E) f)
+    (w : (negGradientFlow g hf).brokenTrajectorySpace f c x z ×
+      (negGradientFlow g hf).brokenTrajectorySpace f c z y) :
+    negGradientBrokenTrajectorySpaceComp g hf hc x z y w ∈
+      (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y :=
+  Flow.brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary _ _ _ _ w
+
+end Comp
 
 end SymplecticGeometry
 

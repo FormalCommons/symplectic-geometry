@@ -33,6 +33,15 @@ the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`). So a morphism of presheav
 on the values on `{x}` exactly when it is one on the stalks at `x`
 (`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`).
 
+## Main results
+
+* `TopCat.KSheaf.isIso_of_forall_isIso_app_singleton`: on a locally compact Hausdorff space, a
+  morphism of K-sheaves whose components on all the sets `{x}` are isomorphisms is an isomorphism.
+  Through `stalkIso`, this is Mathlib's `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso` for the
+  attached sheaves.
+* `TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`: the same for a morphism of
+  K-presheaves between two K-presheaves that are K-sheaves.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -123,7 +132,7 @@ namespace TopCat.KSheaf
 variable {C : Type u} [Category.{w} C] {X : TopCat.{w}} [HasLimitsOfSize.{w, w} C]
   [HasColimitsOfSize.{w, w} C] [T2Space X] [LocallyCompactSpace X]
   {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-  [ConcreteCategory C FC] [(forget C).ReflectsIsomorphisms]
+  [instCC : ConcreteCategory C FC] [(forget C).ReflectsIsomorphisms]
   [PreservesLimitsOfSize.{w, w} (forget C)] [PreservesFilteredColimitsOfSize.{w, w} (forget C)]
 
 /-- On a locally compact Hausdorff space, the stalk at `x` of the sheaf attached to a K-sheaf `F`
@@ -166,4 +175,44 @@ theorem stalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   simp [Presheaf.stalkFunctor_map_germ_assoc]
 
+include instCC in
+/-- On a locally compact Hausdorff space, a morphism of K-sheaves is an isomorphism as soon as its
+component on the compact set `{x}` is an isomorphism for every point `x`. -/
+theorem isIso_of_forall_isIso_app_singleton {F G : KSheaf C X} (φ : F ⟶ G)
+    (h : ∀ x : X, IsIso (φ.hom.app (op {x}))) : IsIso φ := by
+  have (x : X) :
+      IsIso ((Presheaf.stalkFunctor C x).map (KPresheaf.toPresheafFunctorMap φ.hom)) := by
+    have := h x
+    rw [(Iso.eq_comp_inv _).2 (stalkIso_hom_naturality φ x)]
+    infer_instance
+  -- `sheafEquivKSheaf_inverse_map_hom` leaves the stalks typed as those of
+  -- `(sheafEquivKSheaf C X).inverse.obj F`, which `exact` identifies with those of
+  -- `F.obj.toPresheaf` (`sheafEquivKSheaf_inverse_obj_obj`); rewriting further would not typecheck.
+  have (x : X) : IsIso ((Presheaf.stalkFunctor C x).map
+      ((sheafEquivKSheaf C X).inverse.map φ).hom) := by
+    rw [sheafEquivKSheaf_inverse_map_hom]
+    exact this x
+  have := Presheaf.isIso_of_stalkFunctor_map_iso ((sheafEquivKSheaf C X).inverse.map φ)
+  exact isIso_of_reflects_iso φ (sheafEquivKSheaf C X).inverse
+
 end TopCat.KSheaf
+
+namespace TopCat.KPresheaf.IsKSheaf
+
+variable {C : Type u} [Category.{w} C] {X : TopCat.{w}} [HasLimitsOfSize.{w, w} C]
+  [HasColimitsOfSize.{w, w} C] [T2Space X] [LocallyCompactSpace X]
+  {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [instCC : ConcreteCategory C FC] [(forget C).ReflectsIsomorphisms]
+  [PreservesLimitsOfSize.{w, w} (forget C)] [PreservesFilteredColimitsOfSize.{w, w} (forget C)]
+
+include instCC in
+/-- On a locally compact Hausdorff space, a morphism between two K-presheaves that are K-sheaves is
+an isomorphism as soon as its component on the compact set `{x}` is an isomorphism for every point
+`x`. -/
+theorem isIso_of_forall_isIso_app_singleton {F G : KPresheaf C X} (hF : F.IsKSheaf)
+    (hG : G.IsKSheaf) (φ : F ⟶ G) (h : ∀ x : X, IsIso (φ.app (op {x}))) : IsIso φ := by
+  let ψ : (⟨F, hF⟩ : KSheaf C X) ⟶ ⟨G, hG⟩ := ObjectProperty.homMk φ
+  have := KSheaf.isIso_of_forall_isIso_app_singleton ψ h
+  simpa [ψ] using (ObjectProperty.ι _).map_isIso ψ
+
+end TopCat.KPresheaf.IsKSheaf

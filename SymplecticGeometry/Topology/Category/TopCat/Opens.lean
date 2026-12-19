@@ -9,10 +9,7 @@ public import Mathlib.Topology.Category.TopCat.Opens
 public import TauCeti.Topology.Sets.Compacts
 
 /-!
-# Open subsets and open embeddings in `TopCat`: local compactness and compact subsets
-
-An open subset `U` of a locally compact space `X` is locally compact as the object
-`(Opens.toTopCat X).obj U` of `TopCat`, as it is as a subtype.
+# Open embeddings in `TopCat`: compact subsets
 
 Let `f : Y ⟶ X` be an open embedding and `V` an open subset of `Y`. The compact subsets of `V`
 correspond to the compact subsets of `X` inside the image `f(V)`: the image of a compact subset of
@@ -22,8 +19,6 @@ since an inducing map takes compact sets inside its range back to compact sets
 
 ## Main definitions
 
-* `TopologicalSpace.Opens.locallyCompactSpace_toTopCat_obj`: an open subset of a locally compact
-  space is locally compact as an object of `TopCat`.
 * `Topology.IsOpenEmbedding.compactsInsideOrderIso`: for an open embedding `f` and an open `V` of
   its domain, the order isomorphism between the compact subsets of `V` and those of `f(V)`.
 -/
@@ -33,15 +28,6 @@ public section
 open CategoryTheory TopologicalSpace
 
 universe u
-
-namespace TopologicalSpace.Opens
-
-/-- An open subset of a locally compact space is locally compact, as an object of `TopCat`. -/
-instance locallyCompactSpace_toTopCat_obj {X : TopCat} [LocallyCompactSpace X] (U : Opens X) :
-    LocallyCompactSpace ((Opens.toTopCat X).obj U) :=
-  inferInstanceAs (LocallyCompactSpace U)
-
-end TopologicalSpace.Opens
 
 namespace Topology.IsOpenEmbedding
 

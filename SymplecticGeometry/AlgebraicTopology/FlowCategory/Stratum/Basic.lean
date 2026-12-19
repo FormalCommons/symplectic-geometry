@@ -5,8 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Order.Prod.Lex.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
 public import SymplecticGeometry.Data.Sigma.Basic
+import Mathlib.Order.SuccPred.Archimedean
+import Mathlib.Order.SuccPred.Fin
+import SymplecticGeometry.Data.Fin.Range
+import SymplecticGeometry.Order.Fin.StrictMono
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
 
@@ -17,7 +22,7 @@ A stratum of a triple `t = (σ, p, q)` of a flow module [Pardon2016, §7.1] (the
 `SymplecticGeometry.AlgebraicTopology.FlowCategory.Module`) breaks `t` into a chain of triples
 along some of the vertices of `σ`.
 
-## Main definitions
+## Main definitions and results
 
 * `Stratum t`: a stratum of a triple `t`, given by vertices `j` of `t.σ` that contain the
   first and last one, cut points `a` among them and generators `p` at the cut points.
@@ -26,6 +31,9 @@ along some of the vertices of `σ`.
   codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
   vertices and its cut pairs `Stratum.cut`, each a cut point with its generator, as subsets of
   those of `t`.
+* `Stratum.strictMono_toLex_cut`: the cut pairs increase strictly in the lexicographic order of
+  vertex and action (by `Stratum.a_p_lt_of_a_eq`), hence `Stratum.cut_injective`;
+  `Stratum.ext_of_vertices_cuts`: a stratum is determined by its vertices and its cut pairs.
 * `Stratum.prod h s₁ s₂` and `Stratum.face h s`: the strata of the target of a product or a face
   map given by strata of its sources. Their factors are those of `s₁` followed by those of
   `s₂` (`Stratum.factors_prod`), and those of `s` (`Stratum.factors_face`). The vertices and
@@ -96,6 +104,17 @@ lemma ℓ_le : s.ℓ ≤ t.n := by simpa using Fintype.card_le_of_embedding s.j.
 
 lemma a_castSucc_le_succ (i : Fin s.m) : (s.a i.castSucc : ℕ) ≤ s.a i.succ :=
   Fin.le_def.1 (s.a.monotone (Fin.castSucc_le_succ i))
+
+/-- On a stratum, the action of the generators increases strictly between two cut points that
+are the same vertex: then every factor between them has a single vertex. -/
+lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
+    P.a (s.p k) < P.a (s.p k') := by
+  refine strictMonoOn_of_lt_succ (f := fun k ↦ P.a (s.p k))
+    ((Set.ordConnected_singleton (a := s.a k)).preimage_mono s.a.monotone) ?_ rfl h.symm hk
+  intro x hx hxs hsx
+  obtain ⟨y, rfl⟩ := (Fin.exists_castSucc_eq (i := x)).2 (by rintro rfl; exact hx isMax_top)
+  rw [Fin.orderSucc_castSucc] at hsx ⊢
+  exact s.lt y (hxs.trans hsx.symm)
 
 /-- The embedding of the vertices of the `i`-th factor of a stratum into those of `t.σ`. -/
 def factorEmb (i : Fin s.m) :
@@ -295,6 +314,21 @@ lemma cut_zero : s.cut 0 = ⟨0, t.p⟩ :=
 lemma cut_last : s.cut (Fin.last s.m) = ⟨Fin.last t.n, t.q⟩ :=
   Sigma.ext ((congrArg s.j s.a_last).trans s.j_last) s.p_last
 
+/-- Listed by index, the cut pairs of a stratum increase strictly when ordered lexicographically
+by their vertex and then by the action of their generator: at a vertex that is cut several times,
+the action increases strictly (`a_p_lt_of_a_eq`). -/
+lemma strictMono_toLex_cut : StrictMono fun i ↦ toLex ((s.cut i).1, P.a (s.cut i).2) := by
+  intro i i' hi
+  beta_reduce
+  rw [cut_def, cut_def, Prod.Lex.toLex_lt_toLex]
+  rcases (s.a.monotone hi.le).lt_or_eq with h | h
+  · exact .inl (s.j.strictMono h)
+  · exact .inr ⟨congrArg s.j h, s.a_p_lt_of_a_eq hi h⟩
+
+/-- Distinct cut points of a stratum have distinct cut pairs. -/
+lemma cut_injective : Function.Injective s.cut :=
+  fun _ _ h ↦ s.strictMono_toLex_cut.injective (congrArg (fun x ↦ toLex (x.1, P.a x.2)) h)
+
 /-- The cut pairs of a stratum: the range of `s.cut`. -/
 def cuts : Set (Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) := Set.range s.cut
 
@@ -327,6 +361,37 @@ lemma cuts_top : (top t).cuts = {⟨0, t.p⟩, ⟨Fin.last t.n, t.q⟩} := by
     · simp at hk
   · exact .inl (top t).cut_zero
   · exact .inr (top t).cut_last
+
+/-- A stratum is determined by its vertices and its cut pairs: the vertices, listed in increasing
+order, give `ℓ` and `j`, and the cut pairs, listed in the lexicographic order of vertex and action
+(`strictMono_toLex_cut`), give `m`, `a` and `p`. -/
+theorem ext_of_vertices_cuts {s s' : Stratum t} (hv : s.vertices = s'.vertices)
+    (hc : s.cuts = s'.cuts) : s = s' := by
+  obtain ⟨hℓ, hj⟩ :=
+    Fin.exists_eq_cast_of_strictMono_of_range_eq s.j.strictMono s'.j.strictMono
+      (by rwa [vertices_def, vertices_def] at hv)
+  obtain ⟨hm, hk⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq s.strictMono_toLex_cut
+    s'.strictMono_toLex_cut <| by
+      simpa only [cuts_def, ← Set.range_comp, Function.comp_def] using
+        congrArg (Set.image fun x : Σ v, P.P (vertex t.σ v) ↦ toLex (x.1, P.a x.2)) hc
+  -- each cut pair of `s` is the cut pair of `s'` at the same index
+  have hcut (i : Fin (s.m + 1)) : s.cut i = s'.cut (i.cast hm) := by
+    obtain ⟨k, hk'⟩ := s'.mem_cuts.1 (hc ▸ s.cut_mem_cuts i)
+    rw [← hk', s'.strictMono_toLex_cut.injective
+      ((congrArg (fun x ↦ toLex (x.1, P.a x.2)) hk').trans (hk i))]
+  clear hk hc hv
+  revert hℓ hj hm hcut
+  obtain ⟨ℓ, j, -, -, m, -, a, -, -, p, -, -, -⟩ := s
+  obtain ⟨ℓ', j', -, -, m', -, a', -, -, p', -, -, -⟩ := s'
+  intro hℓ hj hm hcut
+  dsimp only at hℓ hm
+  obtain rfl : ℓ = ℓ' := Nat.add_right_cancel hℓ
+  obtain rfl : m = m' := Nat.add_right_cancel hm
+  simp only [Fin.cast_eq_self, cut_def, Sigma.mk.injEq] at hj hcut
+  obtain rfl : j = j' := DFunLike.ext _ _ hj
+  obtain rfl : a = a' := OrderHom.ext _ _ (funext fun i ↦ j.injective (hcut i).1)
+  obtain rfl : p = p' := funext fun i ↦ eq_of_heq (hcut i).2
+  rfl
 
 /-! ### Strata of codimension zero -/
 
@@ -745,20 +810,12 @@ lemma factors_prod : (prod h s₁ s₂).factors = s₁.factors ++ s₂.factors :
 @[simp]
 lemma vertices_prod : (prod h s₁ s₂).vertices =
     h.embLeft '' s₁.vertices ∪ h.embRight '' s₂.vertices := by
-  rw [vertices_def, vertices_def, vertices_def]
-  have hℓ := ℓ_prod h s₁ s₂
-  ext v
-  constructor
-  · rintro ⟨i, rfl⟩
-    by_cases hi : (i : ℕ) ≤ s₁.ℓ
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩,
-        Fin.ext ((h.val_embLeft _).trans (val_j_prod_of_le h s₁ s₂ hi).symm)⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.ℓ, by omega⟩, rfl⟩,
-        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by omega)).trans (by simp)).symm⟩
-  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, Fin.ext ((val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp))⟩
-    · exact ⟨⟨s₁.ℓ + x, by omega⟩,
-        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp))⟩
+  rw [vertices_def, vertices_def, vertices_def, ← Set.range_comp, ← Set.range_comp]
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).j).trans ?_
+  congr 1 <;> congr 1 <;> funext x <;> refine Fin.ext ?_
+  · exact (val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp)
+  · exact (val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp)
 
 /-- The cut vertices of `prod h s₁ s₂` up to the cut `t₁.n` are those of `s₁`. -/
 lemma j_a_prod_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
@@ -804,18 +861,12 @@ lemma cuts_prod :
     (prod h s₁ s₂).cuts =
       Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) '' s₁.cuts ∪
         Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) '' s₂.cuts := by
-  have hm := m_prod h s₁ s₂
-  rw [cuts_def, cuts_def, cuts_def]
-  ext x
-  constructor
-  · rintro ⟨i, rfl⟩
-    by_cases hi : (i : ℕ) ≤ s₁.m
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (cut_prod_of_le h s₁ s₂ hi).symm⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (cut_prod_of_ge h s₁ s₂ (by omega)).symm⟩
-  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, cut_prod_of_le h s₁ s₂ (by simp; omega)⟩
-    · refine ⟨⟨s₁.m + x, by omega⟩, (cut_prod_of_ge h s₁ s₂ (by simp)).trans ?_⟩
-      exact congrArg _ (congrArg s₂.cut (Fin.ext (by simp)))
+  rw [cuts_def, cuts_def, cuts_def, ← Set.range_comp, ← Set.range_comp]
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).cut).trans ?_
+  congr 1 <;> congr 1 <;> funext x
+  · exact (cut_prod_of_le h s₁ s₂ (by simp; omega)).trans (congrArg _ (congrArg s₁.cut (by simp)))
+  · exact (cut_prod_of_ge h s₁ s₂ (by simp)).trans (congrArg _ (congrArg s₂.cut (by simp)))
 
 end prod
 

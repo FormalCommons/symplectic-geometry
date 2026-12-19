@@ -17,9 +17,13 @@ normalization component that are flag points or marks: its unfolding
 (`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
+A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
+embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
+`TauCeti.NodalGluing.Marking.reindex_reindex`).
 It also records that a mark is never a flag point
-(`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), and that the points of the normalization
-that are not flag points are dense when the components have no isolated points
+(`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
+to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), and that the points of the
+normalization that are not flag points are dense when the components have no isolated points
 (`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
 -/
 
@@ -38,7 +42,43 @@ theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
     Dense (flagPointSet d)ᶜ := by
   simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite (flagPointSet_finite d)
 
+/-- **The points glued to a flag point.** A point of the normalization has the same class in the
+glued curve as the flag point selected by `p` exactly when it is that flag point or the other point
+of the same flag pair. -/
+theorem mk_eq_mk_flagPoint_iff {x : Σ i, X i} {p : Flag × Bool} :
+    Quotient.mk (gluedRelSetoid d) x = Quotient.mk _ (flagPoint d p) ↔
+      x = flagPoint d p ∨ x = flagPoint d (p.1, !p.2) := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · rcases (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact h)) with h | h
+    · exact .inl h
+    · have hx := (mem_flagPointSet_iff_exists_flagRel d x).2 ⟨_, h⟩
+      rw [flagPointSet_eq_range] at hx
+      obtain ⟨q, rfl⟩ := hx
+      exact .inr (by rw [(flagRel_flagPoint_iff d _ _).1 (flagRel_symm d h)])
+  · rintro (rfl | rfl)
+    · rfl
+    · rw [mk_flagPoint, mk_flagPoint]
+
 namespace Marking
+
+/-- A marking is determined by its marks. -/
+@[ext]
+theorem ext {m m' : Marking d L} (h : ∀ l, m.point l = m'.point l) : m = m' := by
+  cases m
+  cases m'
+  congr
+  exact funext h
+
+/-- Relabelling along the identity of the labels does not change the marks. -/
+@[simp]
+theorem reindex_refl (m : Marking d L) : m.reindex (Function.Embedding.refl L) = m :=
+  ext fun _ ↦ point_reindex _ _ _
+
+/-- Relabelling twice is relabelling along the composite embedding of labels. -/
+@[simp]
+theorem reindex_reindex {L' L'' : Type*} (m : Marking d L) (e : L' ↪ L) (e' : L'' ↪ L') :
+    (m.reindex e).reindex e' = m.reindex (e'.trans e) :=
+  ext fun l ↦ by simp only [point_reindex, Function.Embedding.trans_apply]
 
 /-- A mark is never a flag point. -/
 theorem point_ne_flagPoint (m : Marking d L) (l : L) (p : Flag × Bool) :

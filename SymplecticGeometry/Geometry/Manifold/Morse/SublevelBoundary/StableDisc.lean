@@ -10,8 +10,10 @@ public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Topology.Category.TopPair
+import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
 /-!
 # The stable disc of a critical point of a band
@@ -81,27 +83,48 @@ cell of a critical point `q'`, `σ_q` is the characteristic map of that cell int
 `(M_{c+ε}, M_{c-ε})` followed by `ρ'_q`
 (`TauCeti.MorseOrientation.BandCellChoice.bandCellMap_comp_upperBandNormalSliceMap`).
 
+The normal-slice map of `q` does not see the cells of the other critical points: for `q' ≠ q` of
+index `m` on the level `c`, the characteristic map of the cell of `q'` takes its values in the
+source of `D.chart q'`
+(`TauCeti.MorseOrientation.bandCellCharacteristicMap_fst_apply_mem_chart_source`), which misses
+the source of `D.chart q` and so `S_q`
+(`TauCeti.MorseOrientation.BandCellChoice.disjoint_stableDisc_chart_source_of_ne`). Its
+composite with the inclusion into `(M_{c+ε}, M_{c+ε} ∖ S_q)` then factors through
+`M_{c+ε} ∖ S_q` (`TopPair.codRestrict_comp_ofSubset_map`) and is zero on homology, and `ρ_q` sends
+the class of the cell of `q'` to `0`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_of_ne`). The argument is
+that of Tau Ceti's
+`TauCeti.ι_cellularChainGroupIso_inv_comp_singularHomologyMap_skeletonPairToComplSingleton_of_ne`
+for the cells of a CW complex.
+
 ## The normal-slice map on the cell of the critical point
 
 The cell of `q` itself lies in `V_q`, and its boundary sphere, which goes into `M_{c-ε}`, misses
 `S_q`; so its characteristic map is a map of pairs `(Dᵐ, ∂Dᵐ) ⟶ (V_q, V_q ∖ S_q)`
 (`TauCeti.MorseOrientation.BandCellChoice.bandCellToStableDiscNeighborhood`). Followed by `ν_q`,
-it is `w ↦ √ε • w`, which the homotopy through the factors `(1 - t) √ε + t > 0` joins, as a map of
-pairs, to the inclusion `(Dᵐ, ∂Dᵐ) ⟶ (ℝᵐ, ℝᵐ ∖ {0})` of Tau Ceti's
-`TauCeti.diskBoundaryPairToComplZero`. Hence the characteristic map of the cell of `q`, followed by
-`ρ'_q`, induces the map of that inclusion on homology, with any coefficients
+it is `w ↦ √ε • w`: the inclusion `(Dᵐ, ∂Dᵐ) ⟶ (ℝᵐ, ℝᵐ ∖ {0})` of Tau Ceti's
+`TauCeti.diskBoundaryPairToComplZero` followed by the dilation by `√ε`, a linear map of positive
+determinant, which acts as the identity on `Hₘ(ℝᵐ, ℝᵐ ∖ {0})` by Tau Ceti's
+`TauCeti.singularHomologyMap_continuousLinearMap_compl_zero`. Hence the characteristic map of the
+cell of `q`, followed by `ρ'_q`, induces the map of that inclusion on homology, with any
+coefficients
 (`BandCellChoice.singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap`),
 and `ρ_q` sends the class of the cell of `q` to the image of `TauCeti.diskFundamentalClass m`
-under the inclusion (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self`),
-for every `m`, `m = 0` included. For `m = n + 1`, Tau Ceti's
+under the inclusion (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self`).
+Against the generator of the target this is the sign `+1`. For `m = 0` the image is the class
+of the point `0` of `ℝ⁰`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_zero`).
+For `m = n + 1`, Tau Ceti's
 `singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`
-identifies that image with the generator of `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of the standard
-orientation, `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1`, with no sign
-(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_succ`). The sign
-`(-1) ^ (m (m + 1) / 2)` of `TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one` lies
-between `TauCeti.diskFundamentalClass m` and the coordinate disc class
-`TauCeti.coordinateDiskClass`, and so does not appear in these statements. This is the local
-degree computation of Hatcher (§2.2): the cell of `q` meets the normal slice of `S_q` once,
+identifies it with the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of
+`Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of Tau Ceti's standard local orientation
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_succ`). Measured
+instead against the image of the coordinate disc class `TauCeti.coordinateDiskClass`, the sign is
+`(-1) ^ (m (m + 1) / 2)`, which is `-1` for `m ≡ 1, 2 (mod 4)`: by
+`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`, `TauCeti.diskFundamentalClass m` is
+that multiple of the coordinate disc class. Tau Ceti proves this for coefficients a ring over
+itself; it is not proved here for the coefficients `ULift ℤ`. This is the local degree
+computation of Hatcher (§2.2): the cell of `q` meets the normal slice of `S_q` once,
 transversally, and there it is a dilation in the coordinates of `ν_q`.
 
 The coefficients are any object of an abelian category with coproducts indexed by the universe
@@ -187,13 +210,10 @@ theorem continuousOn_negativeCoord : ContinuousOn (D.negativeCoord q) (D.chart q
 chart. -/
 theorem apply_eq_add_norm_sq {y : M} (hy : y ∈ (D.chart q.val).source)
     (h0 : D.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
-  rw [D.eq_quadratic q.val y hy, EuclideanSpace.real_norm_sq_eq]
-  refine congrArg (c + ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
-  rw [q.property]
-  split_ifs with hj
-  · rw [(D.negativeCoord_eq_zero_iff q).1 h0 j hj]
-    ring
-  · rw [one_mul]
+  rw [chart_source] at hy
+  rw [negativeCoord_def, Function.comp_apply, coe_chart] at h0
+  rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_take_eq_zero q.property _ hy.1 h0,
+    q.val.property]
 
 /-- The **stable disc** `S_q` of a critical point `q` of index `m` on the level `c`: the points of
 the source of `D.chart q` where `ν_q` vanishes and the chart has norm at most `√ε`. -/
@@ -275,6 +295,15 @@ theorem disjoint_stableDisc_sublevel_sub_ε : Disjoint (D.stableDisc q) {y | f y
 /-- The stable disc misses `M_a`. -/
 theorem disjoint_stableDisc_sublevel_lower : Disjoint (D.stableDisc q) {y | f y ≤ a} :=
   D.disjoint_stableDisc_sublevel q (D.le_sub_ε.trans_lt (sub_lt_self c D.ε_pos))
+
+/-- The stable disc of `q` misses the source of the chart of any other critical point `q'` of index
+`m` on the level `c`. -/
+theorem disjoint_stableDisc_chart_source_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    Disjoint (D.stableDisc q) (D.chart q'.val).source :=
+  (D.pairwise_disjoint_chart_source fun h ↦ hq (Subtype.ext h)).symm.mono_left
+    fun _ hy ↦ ((D.mem_stableDisc_iff q).1 hy).1
 
 /-- The neighbourhood `V_q` of the stable disc in `M_{c+ε}`: the points of the source of
 `D.chart q` with `f ≤ c + ε` that the chart sends into the open ball of radius `√(2ε)`. -/
@@ -400,31 +429,7 @@ theorem negativeCoordPairMap_fst_apply_ofLp
     (ofSubsetMap_fst_apply _ _ z)).trans ?_
   simp
 
-
 /-! ### The cell of the critical point in the normal slice -/
-
-/-- In the chart at `q`, the characteristic map of the cell of `q` sends a point `w` of the unit
-disc to `√ε • (w, 0)`. -/
-theorem chart_bandCellCharacteristicMap (w : TopCat.disk.{u} m) :
-    D.chart q.val (Hom.fst (bandCellCharacteristicMap D m q) w).val =
-      √D.ε • LinearIsometry.piLpExtendByZero 2 ℝ ℝ
-        (Fin.castLEEmb (q.property ▸ manifoldMorseIndex_le_finrank))
-        (w.down : EuclideanSpace ℝ (Fin m)) := by
-  rw [bandCellCharacteristicMap_def, OpenPartialHomeomorph.morseCharacteristicPairMap_fst,
-    OpenPartialHomeomorph.coe_morseCharacteristicMap_apply,
-    ← PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
-  exact OpenPartialHomeomorph.apply_morseCellMap (ψ := (D.chart q.val).toOpenPartialHomeomorph)
-    (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
-      (D.closedBall_subset_chart_target q.val)) _ (mem_closedBall_zero_iff.1 w.down.property)
-
-/-- The characteristic map of the cell of `q` lands in the source of the chart at `q`. -/
-theorem bandCellCharacteristicMap_mem_chart_source (w : TopCat.disk.{u} m) :
-    (Hom.fst (bandCellCharacteristicMap D m q) w).val ∈ (D.chart q.val).source := by
-  rw [bandCellCharacteristicMap_def, OpenPartialHomeomorph.morseCharacteristicPairMap_fst,
-    OpenPartialHomeomorph.coe_morseCharacteristicMap_apply]
-  exact OpenPartialHomeomorph.morseCellMap_mem_source (ψ := (D.chart q.val).toOpenPartialHomeomorph)
-    (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
-      (D.closedBall_subset_chart_target q.val)) _ (mem_closedBall_zero_iff.1 w.down.property)
 
 /-- **`ν_q` on the cell of `q`**: the characteristic map of the cell of `q`, followed by `ν_q`, is
 the dilation `w ↦ √ε • w` of the unit disc. -/
@@ -432,17 +437,17 @@ theorem negativeCoord_bandCellCharacteristicMap (w : TopCat.disk.{u} m) :
     D.negativeCoord q (Hom.fst (bandCellCharacteristicMap D m q) w).val =
       √D.ε • (w.down : EuclideanSpace ℝ (Fin m)) := by
   ext j
-  rw [negativeCoord_apply, chart_bandCellCharacteristicMap, PiLp.smul_apply, PiLp.smul_apply,
-    EuclideanSpace.piLpExtendByZero_castLEEmb_apply_castLE]
+  rw [negativeCoord_apply, chart_bandCellCharacteristicMap_fst_apply, PiLp.smul_apply,
+    PiLp.smul_apply, EuclideanSpace.piLpExtendByZero_castLEEmb_apply_castLE]
 
 /-- The cell of `q` lies in the neighbourhood `V_q` of the stable disc: in the chart it has norm at
 most `√ε < √(2ε)`. -/
 theorem bandCellCharacteristicMap_mem_stableDiscNeighborhood (w : TopCat.disk.{u} m) :
     (Hom.fst (bandCellCharacteristicMap D m q) w).val ∈ D.stableDiscNeighborhood q := by
-  refine ⟨D.bandCellCharacteristicMap_mem_chart_source q w,
+  refine ⟨bandCellCharacteristicMap_fst_apply_mem_chart_source D m q w,
     (Hom.fst (bandCellCharacteristicMap D m q) w).property, ?_⟩
-  rw [chart_bandCellCharacteristicMap, mem_ball_zero_iff, norm_smul, LinearIsometry.norm_map,
-    Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  rw [chart_bandCellCharacteristicMap_fst_apply, mem_ball_zero_iff, norm_smul,
+    LinearIsometry.norm_map, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   have hw : ‖(w.down : EuclideanSpace ℝ (Fin m))‖ ≤ 1 := mem_closedBall_zero_iff.1 w.down.property
   calc √D.ε * ‖(w.down : EuclideanSpace ℝ (Fin m))‖ ≤ √D.ε :=
         mul_le_of_le_one_right (Real.sqrt_nonneg _) hw
@@ -494,49 +499,21 @@ theorem bandCellToStableDiscNeighborhood_comp_excisionMap :
     excisionMap_fst_apply, sublevelPairToComplStableDisc_fst_apply,
     coe_bandCellToStableDiscNeighborhood_fst_apply]
 
-/-- In coordinates, the map of the cell of `q` into `(V_q, V_q ∖ S_q)`, followed by `ν_q`, is `√ε`
-times the inclusion `(Dᵐ, ∂Dᵐ) ⟶ (ℝᵐ, ℝᵐ ∖ {0})`. -/
-theorem negativeCoordPairMap_fst_bandCellToStableDiscNeighborhood_fst_apply
-    (x : (diskBoundaryPair.{u} m).fst) :
-    (show EuclideanSpace ℝ (ULift.{u} (Fin m)) from
-        Hom.fst (D.negativeCoordPairMap q) (Hom.fst (D.bandCellToStableDiscNeighborhood q) x)) =
-      √D.ε • (show EuclideanSpace ℝ (ULift.{u} (Fin m)) from
-        Hom.fst (diskBoundaryPairToComplZero.{u} m) x) := by
-  ext j
-  rw [negativeCoordPairMap_fst_apply_ofLp, PiLp.smul_apply,
-    diskBoundaryPairToComplZero_fst_apply_ofLp, coe_bandCellToStableDiscNeighborhood_fst_apply]
-  exact congrArg (· j.down) (D.negativeCoord_bandCellCharacteristicMap q x)
-
-/-- The map of the cell of `q` into `(V_q, V_q ∖ S_q)`, followed by `ν_q`, is homotopic as a map of
-pairs to the inclusion `(Dᵐ, ∂Dᵐ) ⟶ (ℝᵐ, ℝᵐ ∖ {0})`, by the homotopy that moves the factor `√ε` to
-`1` through positive factors. -/
-theorem homotopic_bandCellToStableDiscNeighborhood_comp_negativeCoordPairMap :
-    Homotopic (D.bandCellToStableDiscNeighborhood q ≫ D.negativeCoordPairMap q)
-      (diskBoundaryPairToComplZero.{u} m) := by
-  refine homotopic_of_homotopy_fst
-    { toFun := fun p ↦ (((1 - (p.1 : ℝ)) * √D.ε + p.1) •
-        (show EuclideanSpace ℝ (ULift.{u} (Fin m)) from
-          Hom.fst (diskBoundaryPairToComplZero.{u} m) p.2) : EuclideanSpace ℝ (ULift.{u} (Fin m)))
-      continuous_toFun := by fun_prop
-      map_zero_left := fun x ↦ by
-        rw [Set.Icc.coe_zero, sub_zero, one_mul, add_zero]
-        exact (D.negativeCoordPairMap_fst_bandCellToStableDiscNeighborhood_fst_apply q x).symm
-      map_one_left := fun x ↦ by
-        rw [Set.Icc.coe_one, sub_self, zero_mul, zero_add, one_smul] } ?_
-  rintro t _ ⟨s, rfl⟩
-  have hs : (show EuclideanSpace ℝ (ULift.{u} (Fin m)) from
-      Hom.fst (diskBoundaryPairToComplZero.{u} m) ((diskBoundaryPair.{u} m).map s)) ≠ 0 := by
-    rw [← Hom.w_apply]
-    exact (Hom.snd (diskBoundaryPairToComplZero.{u} m) s).property
-  refine smul_ne_zero (ne_of_gt ?_) hs
-  have hε := Real.sqrt_pos.2 D.ε_pos
-  have h1 : (0 : ℝ) ≤ (1 - (t : ℝ)) * √D.ε := mul_nonneg (sub_nonneg.2 t.property.2) hε.le
-  -- The factor is stated through the homotopy applied to `(t, x)`; `change` beta-reduces it.
-  change (0 : ℝ) < (1 - (t : ℝ)) * √D.ε + t
-  rcases t.property.1.eq_or_lt with h | h
-  · rw [← h, sub_zero, one_mul, add_zero]
-    exact hε
-  · linarith
+/-- **The cell of another critical point misses the stable disc.** For a critical point `q' ≠ q`
+of index `m` on the level `c`, the characteristic map of the cell of `q'`, followed by the
+inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`, induces the zero map on homology: the
+cell lies in the source of `D.chart q'`, which is disjoint from that of `D.chart q` and so from
+`S_q`, and the map factors through `M_{c+ε} ∖ S_q`. -/
+theorem singularHomologyMap_bandCellCharacteristicMap_comp_sublevelPairToComplStableDisc_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) (n : ℕ) :
+    TopPair.singularHomologyMap
+      (bandCellCharacteristicMap D m q' ≫ D.sublevelPairToComplStableDisc q) R n = 0 :=
+  singularHomologyMap_eq_zero_of_fac _ R (TopCat.codRestrict _ _ fun w ↦ by
+      rw [Hom.fst_comp, ConcreteCategory.comp_apply, sublevelPairToComplStableDisc_fst_apply]
+      exact disjoint_right.1 (D.disjoint_stableDisc_chart_source_of_ne q hq)
+        (bandCellCharacteristicMap_fst_apply_mem_chart_source D m q' w))
+    (codRestrict_comp_ofSubset_map _ _ _) n
 
 variable [T2Space M]
 
@@ -597,11 +574,46 @@ theorem singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSl
     TopPair.singularHomologyMap (bandCellCharacteristicMap D m q) R m ≫
         D.symmetricBandNormalSliceMap q R =
       TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m) R m := by
-  obtain ⟨G⟩ := D.homotopic_bandCellToStableDiscNeighborhood_comp_negativeCoordPairMap q
+  -- Followed by `ν_q`, the cell of `q` is the inclusion of the disc pair followed by the dilation
+  -- `L = √ε • id` of `(ℝᵐ, ℝᵐ ∖ {0})`, which acts on homology by the sign of its determinant.
+  set L := √D.ε • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (ULift.{u} (Fin m)))
+  have hε : 0 < √D.ε := Real.sqrt_pos.2 D.ε_pos
+  have hL : MapsTo L {0}ᶜ {0}ᶜ := fun v hv h ↦
+    hv <| by simpa [L, hε.ne'] using h
+  have hdet : 0 < L.det := by
+    rw [ContinuousLinearMap.det, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul,
+      ContinuousLinearMap.coe_id, LinearMap.det_id, mul_one]
+    exact pow_pos hε _
+  have hfac : D.bandCellToStableDiscNeighborhood q ≫ D.negativeCoordPairMap q =
+      diskBoundaryPairToComplZero.{u} m ≫
+        ofSubsetMap (TopCat.ofHom (ContinuousMap.ofClass L)) hL := by
+    refine hom_ext_of_fst _ ?_
+    ext x
+    refine PiLp.ext fun j ↦ ?_
+    rw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+      negativeCoordPairMap_fst_apply_ofLp, coe_bandCellToStableDiscNeighborhood_fst_apply,
+      negativeCoord_bandCellCharacteristicMap]
+    refine Eq.trans ?_ (congrArg (fun v : EuclideanSpace ℝ (ULift.{u} (Fin m)) ↦ v.ofLp j)
+      (ofSubsetMap_fst_apply _ hL _)).symm
+    simp [L, ← diskBoundaryPairToComplZero_fst_apply_ofLp]
   rw [symmetricBandNormalSliceMap_def, ← Category.assoc, ← TopPair.singularHomologyMap_comp,
     ← bandCellToStableDiscNeighborhood_comp_excisionMap, TopPair.singularHomologyMap_comp,
     ← stableDiscExcisionIso_hom, Category.assoc, Iso.hom_inv_id_assoc,
-    ← TopPair.singularHomologyMap_comp, G.congr_singularHomologyMap]
+    ← TopPair.singularHomologyMap_comp, hfac, TopPair.singularHomologyMap_comp,
+    singularHomologyMap_continuousLinearMap_compl_zero, sign_pos hdet, SignType.coe_one, one_smul,
+    Category.comp_id]
+
+/-- **`ρ'_q` kills the cells of the other critical points**: for a critical point `q' ≠ q` of
+index `m` on the level `c`, the map induced by the characteristic map of the cell of `q'`,
+followed by `ρ'_q`, is zero. -/
+theorem singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    TopPair.singularHomologyMap (bandCellCharacteristicMap D m q') R m ≫
+        D.symmetricBandNormalSliceMap q R = 0 := by
+  rw [symmetricBandNormalSliceMap_def, ← Category.assoc, ← TopPair.singularHomologyMap_comp,
+    D.singularHomologyMap_bandCellCharacteristicMap_comp_sublevelPairToComplStableDisc_of_ne q R hq,
+    zero_comp]
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
   (hcompact : IsCompact (f ⁻¹' Icc a b))
@@ -680,7 +692,6 @@ theorem bandCellMap_comp_upperBandNormalSliceMap
   rw [bandCellMap_def, Category.assoc,
     singularHomologyMap_bandUpperInclusion_comp_upperBandNormalSliceMap]
 
-
 /-- **The normal-slice map of a critical point on its own cell.** For a critical point `q` of index
 `m` on the level `c`, `ρ_q` sends the class of the cell of `q` to the image of the generator
 `TauCeti.diskFundamentalClass m` of `Hₘ(Dᵐ, ∂Dᵐ; ℤ)` under the inclusion
@@ -694,13 +705,34 @@ theorem normalSliceMap_bandCellClass_self :
     ← ConcreteCategory.comp_apply, bandCellMap_comp_upperBandNormalSliceMap,
     singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap]
 
+/-- **The normal-slice map of a critical point of index `0` on its own cell.** For a critical
+point `q` of index `0` on the level `c`, `ρ_q` sends the class of the cell of `q` to the class of
+the point `0` of `ℝ⁰` in `H₀(ℝ⁰, ∅; ℤ)`, the generator of the target, with the sign `+1`. -/
+theorem normalSliceMap_bandCellClass_self_zero
+    (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = 0}) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
+        (bandCellClass D 0 hfs hcompact hcrit q) =
+      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
+          (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
+        (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
+  rw [normalSliceMap_bandCellClass_self, diskFundamentalClass_def,
+    singularHomologyDiskBoundaryPairIso_zero_inv, ← ConcreteCategory.comp_apply]
+  -- The homology of `ofSubset` and of the target of `diskBoundaryPairToComplZero` agree only up to
+  -- unfolding, so the point-class lemma is applied with `exact` rather than rewritten with.
+  exact ConcreteCategory.congr_hom (TopPair.singularHomology₀Section_singularHomologyMap _ _ _ _ _
+    (PiLp.ext fun j ↦ j.down.elim0)) _
+
 /-- **The normal-slice map of a critical point on its own cell, in positive index.** For a
 critical point `q` of index `n + 1` on the level `c`, `ρ_q` sends the class of the cell of `q` to
-the generator of `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` selected by the standard orientation of
-`EuclideanSpace ℝ (ULift (Fin (n + 1)))`, with no sign. The sign `(-1) ^ (m (m + 1) / 2)` of
-`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one` does not enter here: it compares the
-generator `TauCeti.diskFundamentalClass` of the disc pair with the coordinate disc class
-`TauCeti.coordinateDiskClass`, not with this generator. -/
+the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of
+Tau Ceti's standard local orientation of `EuclideanSpace ℝ (ULift (Fin (n + 1)))`: against that
+generator the sign is `+1`. Against the image of the coordinate disc class
+`TauCeti.coordinateDiskClass` the sign is `(-1) ^ ((n + 1) (n + 2) / 2)`, since by
+`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one` that class is this multiple of
+`TauCeti.diskFundamentalClass`; Tau Ceti proves that comparison for coefficients a ring over
+itself, and it is not proved here for the coefficients `ULift ℤ`. -/
 theorem normalSliceMap_bandCellClass_self_succ {n : ℕ}
     (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = n + 1}) :
@@ -709,6 +741,30 @@ theorem normalSliceMap_bandCellClass_self_succ {n : ℕ}
       (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
   rw [normalSliceMap_bandCellClass_self, diskFundamentalClass_def, ← ConcreteCategory.comp_apply,
     singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
+
+/-- **`σ_q` kills the cells of the other critical points**: for a critical point `q' ≠ q` of index
+`m` on the level `c`, the map `TauCeti.MorseOrientation.bandCellMap` of the cell of `q'`, followed
+by `σ_q`, is zero. -/
+theorem bandCellMap_comp_upperBandNormalSliceMap_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    bandCellMap D m q' ≫
+        D.upperBandNormalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit = 0 := by
+  rw [bandCellMap_comp_upperBandNormalSliceMap,
+    singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap_of_ne D q _ hq]
+
+/-- **The normal-slice map kills the cells of the other critical points**: for critical points
+`q' ≠ q` of index `m` on the level `c`, `ρ_q` sends the class of the cell of `q'` in
+`Hₘ(M_b, M_a)` to `0`. -/
+theorem normalSliceMap_bandCellClass_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
+        (bandCellClass D m hfs hcompact hcrit q') = 0 := by
+  rw [normalSliceMap_eq_comp, ConcreteCategory.comp_apply, singularHomologyMap_bandCellClass,
+    ← ConcreteCategory.comp_apply, bandCellMap_comp_upperBandNormalSliceMap_of_ne D q hfs hcompact
+      hcrit hq]
+  simp
 
 end NormalSlice
 

@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -19,7 +21,9 @@ components of the two marks in the dual tree has `x⁻` in the direction of `0 �
 `x⁺` in the direction of `∞` (through `SymplecticGeometry.StableCurve.TreeCurve.pointToward`).
 These components are the cylinders of the domain: on a cylinder, the coordinates `(s, t)` given by
 `z = e^{2π(s + i t)}` send `s → -∞` towards `x⁻` and `s → +∞` towards `x⁺`. The other components
-form trees of spheres attached to the cylinders. Stability is not asked.
+form trees of spheres attached to the cylinders. Stability is not asked. Removing the classes of
+the points `0` and `∞` of the cylinders, that is the two marks and the nodes between consecutive
+cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 
 ## Main definitions
 
@@ -28,6 +32,7 @@ form trees of spheres attached to the cylinders. Stability is not asked.
   components of `x⁻` and `x⁺`, the number of nodes that join consecutive cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders`: the cylinders in their order from `x⁻`
   to `x⁺`, indexed by `Fin (length + 1)`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.punctured`: the punctured domain `C°`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder` and
   `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex`: the cylinder to which a component is
   attached, and its index. It is the median in the dual tree of the component and of the
@@ -35,6 +40,13 @@ form trees of spheres attached to the cylinders. Stability is not asked.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint`: for a component that is not a
   cylinder, the point of its attached cylinder at which the branch of the dual tree leading to the
   component leaves that cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord`: the coordinates `(s, t)` on the
+  glued curve, meaningful on the punctured domain. On a cylinder they are the cylindrical
+  coordinates `OnePoint.cylinderCoord`, so that `s → -∞` toward `x⁻` and `s → +∞` toward `x⁺`; on
+  a component that is not a cylinder they are constant, equal to the coordinates of its point of
+  attachment. They descend, through Tau Ceti's `NodalGluing.GluedCurve.lift`, from the map
+  `SymplecticGeometry.Floer.TrajectoryDomain.sigmaCylinderCoord` on the disjoint union of the
+  components.
 * `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
   and `x⁺` at `∞`.
 
@@ -56,6 +68,15 @@ form trees of spheres attached to the cylinders. Stability is not asked.
   cylinder and `x⁺` the point `∞` of the last.
 * `SymplecticGeometry.Floer.TrajectoryDomain.card_range_cylinders`: there are `length + 1`
   cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_zero_iff` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_infty_iff`: the only point glued
+  to the point `0` (or `∞`) of a cylinder is the point `∞` of the cylinder before (or `0` of the
+  next), if there is one; at the ends, where the point is a mark, no other point is glued to it.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
+  representatives.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
+  cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_cylinders`: a cylinder is attached
   to itself.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_tgt` and
@@ -68,6 +89,13 @@ form trees of spheres attached to the cylinders. Stability is not asked.
   point of the node.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_attachmentPoint_eq_coe`: the point of
   attachment is a nonzero complex number.
+* `SymplecticGeometry.Floer.TrajectoryDomain.sigmaCylinderCoord_flagPoint_not`: the coordinates
+  take the same value at the two points of every node.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_mk_cylinders` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_mk_of_notMem_range`: the coordinates on
+  a cylinder, and on a component that is not a cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_cylinderCoord`: the coordinates are
+  continuous on the punctured domain.
 
 ## References
 
@@ -235,6 +263,164 @@ theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.lengt
 theorem card_range_cylinders : Nat.card (range D.cylinders) = D.length + 1 := by
   rw [Nat.card_range_of_injective D.cylinders_injective, Nat.card_eq_fintype_card,
     Fintype.card_fin]
+
+/-! ### The punctured domain -/
+
+/-- **The node between consecutive cylinders, by its flag points.** For `i < length`, some branch
+`e` of a node has as flag point the point `∞` of the `i`-th cylinder, and the other branch
+`(e.1, !e.2)` of the same node has the point `0` of the next cylinder. -/
+theorem exists_flagPoint_eq_cylinders (i : Fin D.length) :
+    ∃ e : D.Flag × Bool,
+      flagPoint D.data e = ⟨D.cylinders i.castSucc, ∞⟩ ∧
+      flagPoint D.data (e.1, !e.2) = ⟨D.cylinders i.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  obtain ⟨e, -, hs, ht, hinf, h0⟩ := D.exists_node_cylinders i
+  exact ⟨e, Sigma.ext hs (heq_of_eq hinf), Sigma.ext ht (heq_of_eq h0)⟩
+
+/-- **The points glued to the point `0` of a cylinder.** A point of the normalization has the
+same class as the point `0` of the `i`-th cylinder exactly when it is that point, or when `i` is
+not the first index and it is the point `∞` of the cylinder before. -/
+theorem mk_eq_mk_cylinders_zero_iff {x : Σ _ : D.V, OnePoint ℂ} {i : Fin (D.length + 1)} :
+    Quotient.mk (gluedRelSetoid D.data) x =
+        Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ↔
+      x = ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∨
+        ∃ j : Fin D.length, j.succ = i ∧ x = ⟨D.cylinders j.castSucc, ∞⟩ := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction i using Fin.cases with
+    | zero =>
+      rw [← marking_point_zero] at h ⊢
+      exact .inl ((D.marking.mk_eq_mk_point_iff _ _).1 h)
+    | succ j =>
+      obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he'] at h ⊢
+      refine (mk_eq_mk_flagPoint_iff.1 h).imp_right fun hx ↦ ⟨j, rfl, ?_⟩
+      rw [hx, ← he, Bool.not_not]
+  · rintro (rfl | ⟨j, rfl, rfl⟩)
+    · rfl
+    · obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he', ← he, mk_eq_mk_flagPoint_iff, Bool.not_not]
+      exact .inr rfl
+
+/-- **The points glued to the point `∞` of a cylinder.** A point of the normalization has the
+same class as the point `∞` of the `i`-th cylinder exactly when it is that point, or when `i` is
+not the last index and it is the point `0` of the next cylinder. -/
+theorem mk_eq_mk_cylinders_infty_iff {x : Σ _ : D.V, OnePoint ℂ} {i : Fin (D.length + 1)} :
+    Quotient.mk (gluedRelSetoid D.data) x = Quotient.mk _ ⟨D.cylinders i, ∞⟩ ↔
+      x = ⟨D.cylinders i, ∞⟩ ∨
+        ∃ j : Fin D.length, j.castSucc = i ∧ x = ⟨D.cylinders j.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction i using Fin.lastCases with
+    | last =>
+      rw [← marking_point_one] at h ⊢
+      exact .inl ((D.marking.mk_eq_mk_point_iff _ _).1 h)
+    | cast j =>
+      obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he] at h ⊢
+      exact (mk_eq_mk_flagPoint_iff.1 h).imp_right fun hx ↦ ⟨j, rfl, hx.trans he'⟩
+  · rintro (rfl | ⟨j, rfl, rfl⟩)
+    · rfl
+    · obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he, ← he', mk_eq_mk_flagPoint_iff]
+      exact .inr rfl
+
+/-- **The punctured domain** `C°`: the glued curve without the classes of the points `0` and `∞`
+of the cylinders. These are the marks `x⁻` and `x⁺` (`marking_point_zero`, `marking_point_one`)
+and the nodes between consecutive cylinders (`exists_flagPoint_eq_cylinders`). It is open, since
+finitely many points of a Hausdorff space are removed. -/
+def punctured : TopologicalSpace.Opens (GluedCurve D.data) where
+  carrier := (range (fun i ↦ Quotient.mk (gluedRelSetoid D.data)
+      ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) ∪
+    range (fun i ↦ Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩))ᶜ
+  is_open' := ((finite_range _).union (finite_range _)).isClosed.isOpen_compl
+
+/-- The punctured domain is the complement of the classes of the points `0` and `∞` of the
+cylinders. -/
+@[simp]
+theorem coe_punctured : (D.punctured : Set (GluedCurve D.data)) =
+    (range (fun i ↦ Quotient.mk (gluedRelSetoid D.data)
+        ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) ∪
+      range (fun i ↦ Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩))ᶜ :=
+  (rfl)
+
+/-- A point lies in the punctured domain exactly when it is neither the class of the point `0`
+nor that of the point `∞` of a cylinder. -/
+theorem mem_punctured_iff {x : GluedCurve D.data} : x ∈ D.punctured ↔
+    ∀ i, x ≠ Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∧
+      x ≠ Quotient.mk _ ⟨D.cylinders i, ∞⟩ := by
+  rw [← SetLike.mem_coe, coe_punctured]
+  simp only [mem_compl_iff, mem_union, mem_range, not_or, not_exists, ← forall_and, ne_comm]
+
+/-- **The punctured domain, by representatives.** The class of a point of the normalization lies
+in the punctured domain exactly when that point is neither the point `0` nor the point `∞` of a
+cylinder. -/
+theorem mk_mem_punctured_iff {x : Σ _ : D.V, OnePoint ℂ} :
+    Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured ↔
+      ∀ i, x ≠ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∧ x ≠ ⟨D.cylinders i, ∞⟩ := by
+  rw [mem_punctured_iff]
+  refine ⟨fun h i ↦ ⟨fun hx ↦ (h i).1 (hx ▸ rfl), fun hx ↦ (h i).2 (hx ▸ rfl)⟩,
+    fun h i ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩⟩
+  · obtain hx | ⟨j, -, hx⟩ := D.mk_eq_mk_cylinders_zero_iff.1 hx
+    exacts [(h i).1 hx, (h _).2 hx]
+  · obtain hx | ⟨j, -, hx⟩ := D.mk_eq_mk_cylinders_infty_iff.1 hx
+    exacts [(h i).2 hx, (h _).1 hx]
+
+/-- Only finitely many points of the glued curve lie outside the punctured domain. -/
+theorem finite_compl_punctured : (D.punctured : Set (GluedCurve D.data))ᶜ.Finite := by
+  rw [coe_punctured, compl_compl]
+  exact (finite_range _).union (finite_range _)
+
+/-- The point `0` of a cylinder does not lie in the punctured domain. -/
+@[simp]
+theorem mk_cylinders_zero_notMem_punctured (i : Fin (D.length + 1)) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∉
+      D.punctured :=
+  fun h ↦ (D.mem_punctured_iff.1 h i).1 rfl
+
+/-- The point `∞` of a cylinder does not lie in the punctured domain. -/
+@[simp]
+theorem mk_cylinders_infty_notMem_punctured (i : Fin (D.length + 1)) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩ ∉ D.punctured :=
+  fun h ↦ (D.mem_punctured_iff.1 h i).2 rfl
+
+/-- The marks `x⁻` and `x⁺` do not lie in the punctured domain. -/
+@[simp]
+theorem mk_marking_point_notMem_punctured (l : Fin 2) :
+    Quotient.mk (gluedRelSetoid D.data) (D.marking.point l) ∉ D.punctured := by
+  match l with
+  | 0 => rw [marking_point_zero]; exact D.mk_cylinders_zero_notMem_punctured 0
+  | 1 => rw [marking_point_one]; exact D.mk_cylinders_infty_notMem_punctured (Fin.last _)
+
+/-- The point `0` of the component of `x⁻` does not lie in the punctured domain. This is
+`mk_cylinders_zero_notMem_punctured 0` in the form that `simp` reaches after `cylinders_zero`. -/
+@[simp]
+theorem mk_fst_marking_point_zero_notMem_punctured :
+    Quotient.mk (gluedRelSetoid D.data) ⟨(D.marking.point 0).1, ((0 : ℂ) : OnePoint ℂ)⟩ ∉
+      D.punctured := by
+  simpa only [cylinders_zero] using D.mk_cylinders_zero_notMem_punctured 0
+
+/-- The point `∞` of the component of `x⁺` does not lie in the punctured domain. This is
+`mk_cylinders_infty_notMem_punctured (Fin.last _)` in the form that `simp` reaches after
+`cylinders_last`. -/
+@[simp]
+theorem mk_fst_marking_point_one_notMem_punctured :
+    Quotient.mk (gluedRelSetoid D.data) ⟨(D.marking.point 1).1, ∞⟩ ∉ D.punctured := by
+  simpa only [cylinders_last] using D.mk_cylinders_infty_notMem_punctured (Fin.last _)
+
+/-- **The trees of spheres lie in the punctured domain.** Every point of a component that is not a
+cylinder lies in the punctured domain. -/
+@[simp]
+theorem mk_mem_punctured_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders)
+    (z : OnePoint ℂ) : Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured :=
+  D.mk_mem_punctured_iff.2 fun i ↦
+    ⟨fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩, fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩⟩
+
+/-- **The cylinders without their ends lie in the punctured domain.** On every component, and so on
+every cylinder, the class of a point `z ∈ ℂ` with `z ≠ 0` lies in the punctured domain. -/
+@[simp]
+theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨v, (z : OnePoint ℂ)⟩ ∈ D.punctured :=
+  D.mk_mem_punctured_iff.2 fun _ ↦
+    ⟨fun h ↦ hz (OnePoint.coe_injective (eq_of_heq (Sigma.mk.inj h).2)),
+      fun h ↦ OnePoint.coe_ne_infty z (eq_of_heq (Sigma.mk.inj h).2)⟩
 
 /-! ### The cylinder and the point to which a component is attached -/
 
@@ -483,6 +669,169 @@ theorem attachmentPoint_tgt {e : (serreGraph D.data).E}
     D.attachmentPoint ((serreGraph D.data).tgt e) =
       D.attachmentPoint ((serreGraph D.data).src e) :=
   (D.attached_tgt hs).2 ht
+
+/-! ### The coordinates `(s, t)` on the punctured domain -/
+
+/-- **The flag point of a node between two cylinders is `0` or `∞`.** If a branch `e` of the dual
+tree goes from a cylinder to a cylinder, its flag point is the point `0` or the point `∞` of its
+source. -/
+theorem snd_flagPoint_eq_zero_or_eq_infty {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∈ range D.cylinders)
+    (ht : (serreGraph D.data).tgt e ∈ range D.cylinders) :
+    (flagPoint D.data e).2 = ((0 : ℂ) : OnePoint ℂ) ∨ (flagPoint D.data e).2 = ∞ := by
+  obtain ⟨i, hi⟩ := hs
+  have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
+    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+    (D.isTree.nonempty_path _ (D.marking.point l).1)
+  rcases hor 0 with h0 | h0
+  · left
+    rw [← D.pointToward_cylinders_zero i, hi]
+    exact (TreeCurve.pointToward_eq_flagPoint rfl h0).symm
+  rcases hor 1 with h1 | h1
+  · right
+    rw [← D.pointToward_cylinders_one i, hi]
+    exact (TreeCurve.pointToward_eq_flagPoint rfl h1).symm
+  -- Otherwise `e` would be crossed in both directions from `x⁻` to `x⁺`.
+  have hb := D.mem_range_cylinders_iff.1 ht
+  exact ((hb.crosses_of_crosses_left h0).not_crosses_rev
+    (hb.crosses_of_crosses_right (SerreGraph.crosses_rev.2 h1))).elim
+
+open Classical in
+/-- **The coordinates `(s, t)` on the normalization.** At a point `z` of a cylinder, the
+cylindrical coordinates `OnePoint.cylinderCoord z`, given by `z = e^{2π(s + i t)}`; at a point of
+a component `v` that is not a cylinder, the coordinates of the point of attachment of `v` on its
+attached cylinder. At the points `0` and `∞` of a cylinder the value `(0, 0)` carries no
+meaning. -/
+def sigmaCylinderCoord (x : Σ _ : D.V, OnePoint ℂ) : ℝ × AddCircle (1 : ℝ) :=
+  OnePoint.cylinderCoord (if x.1 ∈ range D.cylinders then x.2 else D.attachmentPoint x.1)
+
+open Classical in
+/-- The definition of the coordinates on the normalization. -/
+theorem sigmaCylinderCoord_def (x : Σ _ : D.V, OnePoint ℂ) : D.sigmaCylinderCoord x =
+    OnePoint.cylinderCoord (if x.1 ∈ range D.cylinders then x.2 else D.attachmentPoint x.1) :=
+  (rfl)
+
+/-- At a point of a cylinder, the coordinates on the normalization are the cylindrical
+coordinates. -/
+theorem sigmaCylinderCoord_of_mem_range {x : Σ _ : D.V, OnePoint ℂ}
+    (hx : x.1 ∈ range D.cylinders) : D.sigmaCylinderCoord x = OnePoint.cylinderCoord x.2 := by
+  simp [sigmaCylinderCoord_def, hx]
+
+/-- At a point of a cylinder, the coordinates on the normalization are the cylindrical
+coordinates; `sigmaCylinderCoord_of_mem_range` in the form that `simp` uses. -/
+@[simp]
+theorem sigmaCylinderCoord_cylinders (i : Fin (D.length + 1)) (z : OnePoint ℂ) :
+    D.sigmaCylinderCoord ⟨D.cylinders i, z⟩ = OnePoint.cylinderCoord z :=
+  D.sigmaCylinderCoord_of_mem_range ⟨i, rfl⟩
+
+/-- At a point of a component that is not a cylinder, the coordinates on the normalization are
+those of the point of attachment of the component. -/
+theorem sigmaCylinderCoord_of_notMem_range {x : Σ _ : D.V, OnePoint ℂ}
+    (hx : x.1 ∉ range D.cylinders) :
+    D.sigmaCylinderCoord x = OnePoint.cylinderCoord (D.attachmentPoint x.1) := by
+  simp [sigmaCylinderCoord_def, hx]
+
+/-- A step of `sigmaCylinderCoord_flagPoint_not`: the case where the first flag point lies on a
+cylinder. -/
+private theorem sigmaCylinderCoord_flagPoint_not_of_mem_range {p : D.Flag × Bool}
+    (hs : (flagPoint D.data p).1 ∈ range D.cylinders) :
+    D.sigmaCylinderCoord (flagPoint D.data p) =
+      D.sigmaCylinderCoord (flagPoint D.data (p.1, !p.2)) := by
+  have hs' : (serreGraph D.data).src p ∈ range D.cylinders := by rwa [serreGraph_src]
+  rw [D.sigmaCylinderCoord_of_mem_range hs]
+  by_cases ht : (flagPoint D.data (p.1, !p.2)).1 ∈ range D.cylinders
+  · -- A node between two cylinders: both flag points are `0` or `∞`.
+    have ht' : (serreGraph D.data).tgt p ∈ range D.cylinders := by rwa [serreGraph_tgt]
+    have hr := D.snd_flagPoint_eq_zero_or_eq_infty (e := (p.1, !p.2))
+      (by rwa [serreGraph_src]) (by rwa [serreGraph_tgt, Bool.not_not])
+    rw [D.sigmaCylinderCoord_of_mem_range ht]
+    rcases D.snd_flagPoint_eq_zero_or_eq_infty hs' ht' with h | h <;> rcases hr with h' | h' <;>
+      simp [h, h', Complex.cylinderCoord_zero]
+  · -- A node between a cylinder and a tree: the point of attachment is the flag point.
+    have ht' : (serreGraph D.data).tgt p ∉ range D.cylinders := by rwa [serreGraph_tgt]
+    have h := D.attachmentPoint_tgt_of_src_mem_range hs' ht'
+    rw [serreGraph_tgt] at h
+    rw [D.sigmaCylinderCoord_of_notMem_range ht, h]
+
+/-- **The coordinates agree on the two sides of every node.** The coordinates on the normalization
+take the same value at the two flag points `p` and `(p.1, !p.2)` of a node: between two cylinders
+both are `(0, 0)`, between a cylinder and a tree the point of attachment is the flag point on the
+cylinder, and inside a tree both sides have the same point of attachment. -/
+theorem sigmaCylinderCoord_flagPoint_not (p : D.Flag × Bool) :
+    D.sigmaCylinderCoord (flagPoint D.data p) =
+      D.sigmaCylinderCoord (flagPoint D.data (p.1, !p.2)) := by
+  by_cases hs : (flagPoint D.data p).1 ∈ range D.cylinders
+  · exact D.sigmaCylinderCoord_flagPoint_not_of_mem_range hs
+  by_cases ht : (flagPoint D.data (p.1, !p.2)).1 ∈ range D.cylinders
+  · simpa only [Bool.not_not] using (D.sigmaCylinderCoord_flagPoint_not_of_mem_range ht).symm
+  · have h := D.attachmentPoint_tgt (e := p) (by rwa [serreGraph_src]) (by rwa [serreGraph_tgt])
+    rw [serreGraph_tgt, serreGraph_src] at h
+    rw [D.sigmaCylinderCoord_of_notMem_range hs, D.sigmaCylinderCoord_of_notMem_range ht, h]
+
+/-- **The coordinates `(s, t)` on a trajectory domain.** The coordinates on the normalization
+(`sigmaCylinderCoord`), descended to the glued curve (`sigmaCylinderCoord_flagPoint_not`). On a
+cylinder they are the cylindrical coordinates given by `z = e^{2π(s + i t)}`, so that `s → -∞`
+toward `x⁻` and `s → +∞` toward `x⁺`; on a tree of spheres they are constant, equal to the
+coordinates of its point of attachment. They carry meaning on the punctured domain, where they are
+continuous (`continuousOn_cylinderCoord`). -/
+def cylinderCoord : GluedCurve D.data → ℝ × AddCircle (1 : ℝ) :=
+  GluedCurve.lift D.data D.sigmaCylinderCoord fun f ↦ by
+    simpa using D.sigmaCylinderCoord_flagPoint_not (f, false)
+
+/-- The coordinates at the class of a point of the normalization. -/
+@[simp]
+theorem cylinderCoord_mk (x : Σ _ : D.V, OnePoint ℂ) :
+    D.cylinderCoord (Quotient.mk _ x) = D.sigmaCylinderCoord x :=
+  GluedCurve.lift_mk _ _ _ x
+
+/-- **The coordinates on a cylinder.** At the class of a point `z ∈ ℂ` of a cylinder, the
+coordinates are the cylindrical coordinates of `z`, given by `z = e^{2π(s + i t)}` for `z ≠ 0`. -/
+theorem cylinderCoord_mk_cylinders (i : Fin (D.length + 1)) (z : ℂ) :
+    D.cylinderCoord (Quotient.mk _ ⟨D.cylinders i, (z : OnePoint ℂ)⟩) =
+      Complex.cylinderCoord z := by
+  simp
+
+/-- **The coordinates on a tree of spheres.** At every point of a component `v` that is not a
+cylinder, the coordinates are those of the point of attachment of `v` on its attached cylinder. -/
+theorem cylinderCoord_mk_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders)
+    (z : OnePoint ℂ) :
+    D.cylinderCoord (Quotient.mk _ ⟨v, z⟩) =
+      D.cylinderCoord (Quotient.mk _ ⟨D.attachedCylinder v, D.attachmentPoint v⟩) := by
+  rw [cylinderCoord_mk, cylinderCoord_mk, D.sigmaCylinderCoord_of_notMem_range hv,
+    D.sigmaCylinderCoord_of_mem_range (D.attachedCylinder_mem_range v)]
+
+/-- The coordinates on the normalization are continuous at every point whose class lies in the
+punctured domain. -/
+theorem continuousAt_sigmaCylinderCoord {x : Σ _ : D.V, OnePoint ℂ}
+    (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
+    ContinuousAt D.sigmaCylinderCoord x := by
+  obtain ⟨v, z⟩ := x
+  rw [ContinuousAt, Sigma.nhds_mk, Filter.tendsto_map'_iff]
+  by_cases hv : v ∈ range D.cylinders
+  · obtain ⟨i, rfl⟩ := hv
+    have hz := D.mk_mem_punctured_iff.1 hx i
+    have hz' : z ∈ ({((0 : ℂ) : OnePoint ℂ), ∞} : Set (OnePoint ℂ))ᶜ := by
+      simp only [mem_compl_iff, mem_insert_iff, mem_singleton_iff, not_or]
+      exact ⟨fun h ↦ hz.1 (h ▸ rfl), fun h ↦ hz.2 (h ▸ rfl)⟩
+    have h : (D.sigmaCylinderCoord ∘ Sigma.mk (D.cylinders i)) = OnePoint.cylinderCoord :=
+      funext fun w ↦ D.sigmaCylinderCoord_of_mem_range (x := ⟨_, w⟩) ⟨i, rfl⟩
+    rw [h, D.sigmaCylinderCoord_of_mem_range ⟨i, rfl⟩]
+    exact OnePoint.continuousOn_cylinderCoord.continuousAt
+      ((toFinite _).isClosed.isOpen_compl.mem_nhds hz')
+  · have h : (D.sigmaCylinderCoord ∘ Sigma.mk v) =
+        fun _ ↦ OnePoint.cylinderCoord (D.attachmentPoint v) :=
+      funext fun w ↦ D.sigmaCylinderCoord_of_notMem_range (x := ⟨_, w⟩) hv
+    rw [h, D.sigmaCylinderCoord_of_notMem_range hv]
+    exact tendsto_const_nhds
+
+/-- **The coordinates are continuous on the punctured domain.** -/
+theorem continuousOn_cylinderCoord :
+    ContinuousOn D.cylinderCoord (D.punctured : Set (GluedCurve D.data)) := by
+  rw [isQuotientMap_quotient_mk'.continuousOn_isOpen_iff D.punctured.isOpen]
+  -- `Quotient.mk'` is `Quotient.mk` with the setoid found as an instance; core Lean states
+  -- no lemma for this, so `cylinderCoord_mk` is matched up to unfolding it.
+  exact fun x hx ↦ (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt.congr
+    (fun y _ ↦ D.cylinderCoord_mk y) (D.cylinderCoord_mk x)
 
 /-! ### The domain with one cylinder -/
 

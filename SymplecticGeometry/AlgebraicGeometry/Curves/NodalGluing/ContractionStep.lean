@@ -22,7 +22,9 @@ one mark, or a bridge carrying no mark.
 The contracted curve has the components other than the contracted one, each with the topology and
 the charts it has in the original curve; its gluing data and marks are those of Tau Ceti's
 contractions. A step removes exactly one component, so iterated steps on a curve with finitely
-many components end.
+many components end. On dual graphs, a step is a stabilization step of Tau Ceti's
+`DualGraph/Contraction.lean`, up to isomorphism, and a curve admits a step exactly when its dual
+graph admits one.
 
 ## Main definitions
 
@@ -42,6 +44,21 @@ many components end.
   exactly one component.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.wellFounded_contractionStep`: there is no infinite
   sequence of steps through curves with finitely many components.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_forall_not`: from
+  a curve with finitely many components, iterated steps reach a curve that admits no step. The
+  proof adapts Tau Ceti's
+  `TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_forall_not`, by well-founded
+  induction along `wellFounded_contractionStep` in place of induction on the number of vertices.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_stabilizationStep_iso`: a step
+  gives a `TauCeti.DualGraph.StabilizationStep` of the dual graph, labelled by the genera of the
+  components, to a graph isomorphic to the dual graph of the contracted curve. The graph is Tau
+  Ceti's contraction of the dual graph, through `dualGraphContractTailIso` and
+  `dualGraphContractBridgeIso`.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_iff`: a curve admits a step
+  exactly when its dual graph admits a stabilization step. The translation of rational tails and
+  bridges of the dual graph into tails and bridges of the curve is
+  `TauCeti.NodalGluing.isRationalTail_dualGraph_iff` and
+  `TauCeti.NodalGluing.isRationalBridge_dualGraph_iff`.
 
 ## References
 
@@ -200,6 +217,178 @@ theorem wellFounded_contractionStep :
     (InvImage.wf (fun C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R ↦ Nat.card C.ι)
       wellFounded_lt)
 
+/-- **Iterated contraction steps reach a curve admitting none.** From a curve with finitely many
+components, contraction steps can be run until a curve is reached that admits no contraction
+step. -/
+theorem exists_reflTransGen_contractionStep_forall_not
+    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) [Finite C.ι] :
+    ∃ C', Relation.ReflTransGen ContractionStep C C' ∧ ∀ C'', ¬ ContractionStep C' C'' := by
+  -- The finiteness of the components goes into the motive: the induction runs along steps out of
+  -- curves with finitely many components.
+  revert ‹Finite C.ι›
+  induction C using wellFounded_contractionStep.induction with
+  | _ C ih =>
+    intro hC
+    by_cases hs : ∃ C', ContractionStep C C'
+    · obtain ⟨C', h⟩ := hs
+      have := h.finite_ι
+      obtain ⟨D, hD, hDs⟩ := ih C' ⟨h, hC⟩
+      exact ⟨D, .head h hD, hDs⟩
+    · exact ⟨C, .refl, fun C' h ↦ hs ⟨C', h⟩⟩
+
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
+
+/-! ### Contraction steps and stabilization steps of the dual graph -/
+
+namespace TauCeti.NodalGluing
+
+section DualGraph
+
+universe u
+
+variable {ι Flag : Type u} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ConnectedSpace (X i)] {d : FlagPairData ι Flag X} [ConnectedSpace (GluedCurve d)]
+  [Fintype ι] [DecidableEq ι] [Fintype Flag] [DecidableEq Flag] {L : Type*}
+  (g : ι → ℕ) (m : Marking d L) {v : ι}
+
+/-- The valence of a component in the dual graph is the number of flag points on it. -/
+theorem valence_dualGraph_eq_ncard (v : ι) :
+    (dualGraph g m).valence v = {q | (flagPoint d q).1 = v}.ncard := by
+  rw [valence_dualGraph, flagPointSet_eq_range,
+    Set.ncard_preimage_sigmaMk_range (flagPoint_injective d).injOn]
+
+/-- A component has valence one in the dual graph exactly when it carries a single flag point,
+that is, when it is a tail. -/
+theorem valence_dualGraph_eq_one_iff :
+    (dualGraph g m).valence v = 1 ↔ ∃ p₀, ∀ p, (flagPoint d p).1 = v ↔ p = p₀ := by
+  simp [valence_dualGraph_eq_ncard, Set.ncard_eq_one, Set.ext_iff]
+
+/-- A component has valence two and carries no loop in the dual graph exactly when it carries
+exactly two flag points, of two different nodes, that is, when it is a bridge. -/
+theorem valence_dualGraph_eq_two_and_forall_endpoint_one_ne_iff :
+    ((dualGraph g m).valence v = 2 ∧
+        ∀ f, (dualGraph g m).endpoint f 0 = v → (dualGraph g m).endpoint f 1 ≠ v) ↔
+      ∃ p : Fin 2 → Flag × Bool,
+        (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1 := by
+  refine ⟨fun ⟨h2, hloop⟩ ↦ ?_, fun ⟨p, hbridge, hp⟩ ↦
+    ⟨valence_dualGraph_of_bridge g m hbridge hp, forall_endpoint_one_ne_of_bridge g m hbridge hp⟩⟩
+  obtain ⟨a, b, hab, hs⟩ := Set.ncard_eq_two.mp ((valence_dualGraph_eq_ncard g m v).symm.trans h2)
+  have hq (q : Flag × Bool) : (flagPoint d q).1 = v ↔ q = a ∨ q = b := by
+    simpa using Set.ext_iff.mp hs q
+  refine ⟨![a, b], by simpa using hq, fun hf ↦ ?_⟩
+  -- Two flag points of one node on `v` are its two branches, which would make it a loop.
+  obtain ⟨f, x⟩ := a
+  obtain ⟨f', y⟩ := b
+  obtain rfl : f = f' := hf
+  have hx := (hq (f, x)).mpr (.inl rfl)
+  have hy := (hq (f, y)).mpr (.inr rfl)
+  refine hloop f ?_ ?_ <;> cases x <;> cases y <;>
+    simp_all [fstPoint_def, sndPoint_def]
+
+/-- A component is a rational tail of the dual graph exactly when its genus label is zero and it
+is a tail, carrying a single flag point. -/
+theorem isRationalTail_dualGraph_iff :
+    (dualGraph g m).IsRationalTail v ↔ g v = 0 ∧ ∃ p₀, ∀ p, (flagPoint d p).1 = v ↔ p = p₀ := by
+  rw [DualGraph.isRationalTail_iff, genus_dualGraph, valence_dualGraph_eq_one_iff]
+
+/-- A component is a rational bridge of the dual graph exactly when its genus label is zero and it
+is a bridge, carrying exactly two flag points, of two different nodes. -/
+theorem isRationalBridge_dualGraph_iff :
+    (dualGraph g m).IsRationalBridge v ↔ g v = 0 ∧ ∃ p : Fin 2 → Flag × Bool,
+      (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1 := by
+  rw [DualGraph.isRationalBridge_iff, genus_dualGraph,
+    ← valence_dualGraph_eq_two_and_forall_endpoint_one_ne_iff]
+
+/-- A component carries at most one marking of the dual graph exactly when it carries at most one
+mark. -/
+theorem numMarkings_dualGraph_le_one_iff [Fintype L] :
+    (dualGraph g m).numMarkings v ≤ 1 ↔ {l | (m.point l).1 = v}.Subsingleton := by
+  simp [DualGraph.numMarkings_def, Finset.card_le_one, Set.Subsingleton]
+
+/-- **Contracting a tail of genus label zero is a stabilization step of the dual graph**, when the
+tail carries at most one mark. -/
+theorem stabilizationStep_dualGraph_contractTail [Fintype L] {p₀ : Flag × Bool}
+    (htail : ∀ p, (flagPoint d p).1 = v ↔ p = p₀) (hm : {l | (m.point l).1 = v}.Subsingleton)
+    (hg : g v = 0) :
+    (dualGraph g m).StabilizationStep
+      ((dualGraph g m).contractTail (valence_dualGraph_of_tail g m htail)) :=
+  .contractTail _ ((isRationalTail_dualGraph_iff g m).mpr ⟨hg, _, htail⟩)
+    ((numMarkings_dualGraph_le_one_iff g m).mpr hm)
+
+/-- **Contracting a bridge of genus label zero is a stabilization step of the dual graph**, when
+the bridge carries no mark. -/
+theorem stabilizationStep_dualGraph_contractBridge [Fintype L] {p : Fin 2 → Flag × Bool}
+    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+    (hm : ∀ l, (m.point l).1 ≠ v) (hg : g v = 0) :
+    (dualGraph g m).StabilizationStep
+      ((dualGraph g m).contractBridge (valence_dualGraph_of_bridge g m hbridge hp)
+        (forall_endpoint_one_ne_of_bridge g m hbridge hp) hm) :=
+  .contractBridge _ ((isRationalBridge_dualGraph_iff g m).mpr ⟨hg, p, hbridge, hp⟩) hm
+
+end DualGraph
+
+namespace AuxiliaryMarkedCurve
+
+universe u
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+  {N R : Type*} [Fintype N] [Fintype R] {C C' : AuxiliaryMarkedCurve.{u, u, 0} I n N R}
+  [∀ i, ConnectedSpace (C.X i)] [ConnectedSpace (GluedCurve C.data)]
+  [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag] [DecidableEq C.Flag]
+
+/-- **A contraction step is a stabilization step of the dual graph.** If `C'` is obtained from `C`
+by a contraction step, then the dual graph of `C`, with the genera `TauCeti.surfaceGenus` of the
+components as labels, has a stabilization step to a graph `G` isomorphic to the dual graph of
+`C'`. -/
+theorem ContractionStep.exists_stabilizationStep_iso
+    [∀ i, ConnectedSpace (C'.X i)] [ConnectedSpace (GluedCurve C'.data)]
+    [Fintype C'.ι] [DecidableEq C'.ι] [Fintype C'.Flag] [DecidableEq C'.Flag]
+    (h : ContractionStep C C') :
+    ∃ G, (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).StabilizationStep G ∧
+      Nonempty ((dualGraph (fun i ↦ surfaceGenus (C'.X i)) C'.marking).Iso G) := by
+  -- `G` is the contracted dual graph, and the isomorphism is Tau Ceti's comparison. The instances
+  -- on `C'` agree with those that the comparison uses, as instances of subsingleton classes, and
+  -- `convert` leaves only the genus labels of the remaining components.
+  cases h with
+  | tail htail hm hg =>
+    refine ⟨_,
+      stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ htail hm hg, ?_⟩
+    convert (⟨dualGraphContractTailIso _ _ htail hm⟩ : Nonempty (DualGraph.Iso _ _))
+    simp only [contractTail_X]
+  | bridge hbridge hp hm hg =>
+    refine ⟨_,
+      stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hbridge hp hm hg,
+      ?_⟩
+    convert (⟨dualGraphContractBridgeIso _ _ hbridge hp hm⟩ : Nonempty (DualGraph.Iso _ _))
+    simp only [contractBridge_X]
+
+/-- **A curve admits a contraction step exactly when its dual graph admits a stabilization
+step.** The dual graph has the genera `TauCeti.surfaceGenus` of the components as labels; a
+rational tail of it carrying at most one marking is a component of genus zero that is a tail
+carrying at most one mark, and an unmarked rational bridge is a component of genus zero that is a
+bridge carrying no mark. -/
+theorem exists_contractionStep_iff :
+    (∃ C', ContractionStep C C') ↔
+      ∃ G, (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).StabilizationStep G := by
+  refine ⟨fun ⟨C', h⟩ ↦ ?_, fun ⟨G, hG⟩ ↦ ?_⟩
+  · cases h with
+    | tail htail hm hg =>
+      exact ⟨_, stabilizationStep_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) _ htail
+        hm hg⟩
+    | bridge hbridge hp hm hg =>
+      exact ⟨_, stabilizationStep_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) _ hbridge
+        hp hm hg⟩
+  · cases hG with
+    | contractTail hv hm =>
+      obtain ⟨hg, p₀, htail⟩ := (isRationalTail_dualGraph_iff _ _).mp hv
+      exact ⟨_, .tail C htail ((numMarkings_dualGraph_le_one_iff _ _).mp hm) hg⟩
+    | contractBridge hv hm =>
+      obtain ⟨hg, p, hbridge, hp⟩ := (isRationalBridge_dualGraph_iff _ _).mp hv
+      exact ⟨_, .bridge C hbridge hp hm hg⟩
+
+end AuxiliaryMarkedCurve
+
+end TauCeti.NodalGluing
 
 end

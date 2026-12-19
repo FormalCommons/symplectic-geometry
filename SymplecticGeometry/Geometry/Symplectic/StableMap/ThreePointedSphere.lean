@@ -11,7 +11,7 @@ public import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
@@ -23,10 +23,9 @@ which checks the fields of a chart together on an actual curve. Over the point `
 trivial group, its family is the trivial family of the Riemann sphere and its curve is the sphere
 with the three ordered marks `0`, `1`, `∞`, built as the one-component curve
 `SymplecticGeometry.StableCurve.TreeCurve.ofConfig` of Tau Ceti's triple
-`OnePoint.zeroOneInftyTriple`. This curve has no automorphism but the identity. The proof of that
-fact follows the steps of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_of_finite_fixingSubgroup`, with the triviality of
-the biholomorphisms of the sphere fixing three points in place of their finiteness.
+`OnePoint.zeroOneInftyTriple`. This curve has no automorphism but the identity, by
+`TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`, since it has one
+component, no node and three special points.
 
 No auxiliary mark is used: with two or more auxiliary marks among three, the Möbius maps that
 permute them are further automorphisms, and the trivial group could not act as the stabilizer.
@@ -104,27 +103,16 @@ theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePoin
     exact two_lt_encard_specialPoints_threePointedSphere
 
 /-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
-fixes the marks, since there are no auxiliary marks, and it fixes the only component; on it, it is
-a biholomorphism of the Riemann sphere fixing three points
-(`Diffeomorph.fixingSubgroup_eq_bot_of_two_lt_encard`). -/
+fixes the marks, since there are no auxiliary marks, and the curve has one component, no node and
+three special points (`AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`). -/
 instance : Subsingleton (AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) := by
-  have hbot (i : threePointedSphere.ι) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
-      (threePointedSphere.marking.specialPoints i) = ⊥ :=
-    (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞).fixingSubgroup_eq_bot_of_two_lt_encard (by simp)
-      (two_lt_encard_specialPoints_threePointedSphere i)
+  have := AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
+    (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) two_lt_encard_specialPoints_threePointedSphere
   have hord (e : AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) :
       e ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking :=
     (AuxiliaryAut.mem_ordered_iff e).2 (Subsingleton.elim _ _)
-  have hker (e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking) :
-      e ∈ (AuxiliaryAut.combinatorialAction 𝓘(ℂ) ∞ threePointedSphere.marking).ker :=
-    Subsingleton.elim _ _
-  refine ⟨fun e f ↦ ?_⟩
-  have := AuxiliaryAut.kernelComponent_injective (a₁ := ⟨⟨e, hord e⟩, hker _⟩)
-    (a₂ := ⟨⟨f, hord f⟩, hker _⟩) (funext fun i ↦ ?_)
-  · exact congrArg (fun x ↦ x.val.val) this
-  · refine Subtype.ext ?_
-    rw [(Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _),
-      (Subgroup.eq_bot_iff_forall _).mp (hbot i) _ (Subtype.property _)]
+  exact ⟨fun e f ↦ congrArg Subtype.val
+    (Subsingleton.elim (⟨e, hord e⟩ : AuxiliaryAut.ordered _ _ _) ⟨f, hord f⟩)⟩
 
 /-- The trivial family of the Riemann sphere over the point `CurveChartModel 0 3 0`. -/
 local notation "pointFamily" =>

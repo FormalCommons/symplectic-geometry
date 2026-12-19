@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Dynamics.Flow.ConnectingOrbit
-import SymplecticGeometry.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Dynamics.Flow.LevelCrossing
+import TauCeti.Geometry.Manifold.PullbackGroupoid
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -37,6 +39,16 @@ point (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
 The points `a` and `b` need not be critical points of `f`, and nothing is assumed of the critical
 points: no nondegeneracy, no adaptedness of `g`, no transversality.
 
+When the negative gradient is Morse–Smale (`SymplecticGeometry.IsMorseSmaleGradient`) and `a`,
+`b` are nondegenerate critical points, the slices of
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality` give more, in the namespace
+`SymplecticGeometry.IsMorseSmaleGradient`:
+
+* if some trajectory runs from `a` to `b`, the space of unparametrized trajectories is a smooth
+  manifold of dimension `ind a - ind b - 1`, with the charts of a level slice carried over by the
+  homeomorphism above (`exists_isManifold_orbitQuotient`);
+* if `ind a ≤ ind b`, that space is empty (`isEmpty_orbitQuotient`).
+
 The first two items are the generic `Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`
 and `Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`, the last two Tau Ceti's
 `Flow.isProperMap_restrict_pair` and `Flow.orbitQuotientHomeomorphLevelSlice`
@@ -48,7 +60,9 @@ and `Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`, the last two Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.isProperMap_restrict_pair` and
 `TauCeti.IsAdaptedPseudoGradient.exists_orbitQuotient_homeomorph_levelSlice`
 (`TauCeti/Geometry/Manifold/Morse/Stable/TrajectorySpace.lean`), for the negative gradient of an
-arbitrary metric in place of an adapted pseudo-gradient.
+arbitrary metric in place of an adapted pseudo-gradient. So does the proof of
+`exists_isManifold_orbitQuotient`, which follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isManifold_orbitQuotient` in the same file.
 
 ## References
 
@@ -141,6 +155,51 @@ theorem exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
     fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
       hc).exists⟩
+
+namespace IsMorseSmaleGradient
+
+/-- **No unparametrized trajectory runs up in index.** Let the negative gradient of `f` for `g` be
+Morse–Smale, and `a ≠ b` nondegenerate critical points of `f` with `ind a ≤ ind b`. Then the
+space of unparametrized trajectories from `a` to `b` is empty. -/
+theorem isEmpty_orbitQuotient (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f a ≤ manifoldMorseIndex 𝓘(ℝ, E) f b) :
+    IsEmpty (Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b)) :=
+  ⟨fun γ ↦ Quotient.inductionOn γ fun z ↦
+    (h.manifoldMorseIndex_lt hf ha hb hab z.property).not_ge hind⟩
+
+/-- **The space of unparametrized trajectories is a smooth manifold.** Let the negative gradient
+of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f` joined by some
+trajectory. Then the space of unparametrized trajectories from `a` to `b` carries the structure of
+a smooth manifold modelled on a subspace `L` of `E` of dimension `ind a - ind b - 1`. The
+statement records only that such a structure exists; the one built is that of the level slice at
+the value `f z` of a point `z` of such a trajectory
+(`IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`),
+carried over by the homeomorphism
+`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`. -/
+theorem exists_isManifold_orbitQuotient (h : IsMorseSmaleGradient g f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hne : ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b).Nonempty) :
+    ∃ L : Submodule ℝ E,
+      Module.finrank ℝ L + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 =
+        manifoldMorseIndex 𝓘(ℝ, E) f a ∧
+      ∃ C : ChartedSpace L (Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b)),
+        letI := C
+        IsManifold 𝓘(ℝ, L) ∞
+          (Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b)) := by
+  obtain ⟨z, hz⟩ := hne
+  -- Slice at the level of `z` itself, which lies strictly between `f b` and `f a`.
+  have hc := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+  obtain ⟨L, hL, C, hC, -⟩ :=
+    h.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level hf ha hb hab ⟨z, hz, rfl⟩
+  obtain ⟨e, -⟩ := exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice g hf hab hc
+  let := C
+  exact ⟨L, hL, e.pullbackChartedSpace, e.pullback_isManifold _ _⟩
+
+end IsMorseSmaleGradient
 
 end SymplecticGeometry
 
