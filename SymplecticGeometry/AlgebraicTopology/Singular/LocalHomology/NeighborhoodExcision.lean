@@ -63,7 +63,7 @@ theorem isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds (hT : π �
   have : IsIso (TauCeti.localHomologyMap R (ContinuousMap.subtypeVal (π ⁻¹' T)) h k) :=
     TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding R
       (g := ContinuousMap.subtypeVal (π ⁻¹' T)) IsEmbedding.subtypeVal (x := ⟨y, hy⟩)
-      (by rw [ContinuousMap.subtypeVal_apply]; convert hT; ext; simp) h k
+      (Subtype.range_coe ▸ hT) h k
   rw [TauCeti.localHomologyMap_def] at this
   -- The inclusion of pairs is that of the local homology of the subspace `π ⁻¹' T`, read through
   -- the identification of `(π ⁻¹' T, π ⁻¹' T ∖ {y})` with the pair of subsets of `M`.
