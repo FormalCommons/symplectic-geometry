@@ -9,7 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Geometry.Manifold.Foliation.Leaf
 public import TauCeti.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Foliation.Transport
-import SymplecticGeometry.LinearAlgebra.FiniteDimensional.IsCompl
+import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!

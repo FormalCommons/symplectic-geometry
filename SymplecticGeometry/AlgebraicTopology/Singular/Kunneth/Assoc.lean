@@ -12,7 +12,6 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
 import SymplecticGeometry.Algebra.Homology.Monoidal.SplitMono
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
-import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
 
 /-!
 # Associativity of the homology cross product of pairs
@@ -33,43 +32,26 @@ coefficients in `ULift ℤ` and the multiplication of `ModuleCat.uliftTensorSelf
 Tau Ceti proves the absolute statement `TopCat.singularHomologyCross_assoc` by cancelling the
 isomorphism that the Alexander–Whitney map induces on homology. For pairs that argument would need
 the relative Eilenberg–Zilber theorem `TopCat.quasiIso_shufflePair` of Tau Ceti's
-`Singular/Kunneth/Pair.lean`. Here, instead, the two iterated shuffle maps are compared at chain
-level. The natural homotopy `SSet.shuffleAssocHomotopy` between them,
-transported to singular chains along the lax monoidal structure of `TopCat.toSSet`, is
-`TopCat.shuffleAssocHomotopy`, natural in the three spaces. By this naturality along the
-inclusions of `A`, `B` and `D`, the homotopy followed by the projection to the relative chains
-vanishes on the chains of the three pieces of the subspace, so it descends to the tensor product
-of the relative chains, one factor at a time, as `TopCat.shufflePair` is built: in the first two
-factors by `Homotopy.descCokernel₂`, then in the third by `Homotopy.descCokernel`. This is
-`TopCat.shufflePairAssocHomotopy`. On homology, the associativity of the algebraic cross product
-and its naturality conclude
-(`HomologicalComplex.homologyCross_homologyMap_assoc_of_homotopy`).
-
-The two iterated shuffle maps are in fact equal. For spaces this is `TopCat.shuffle_assoc`, the
-simplicial equation `SSet.shuffle_assoc` moved along the lax monoidal structure of `toSSet`. For
-pairs it is `TopCat.shufflePair_assoc`: both sides, after the projection
+`Singular/Kunneth/Pair.lean`. Here, instead, the two iterated shuffle maps are shown to be equal
+at chain level. For spaces this is `TopCat.shuffle_assoc`, the simplicial equation
+`SSet.shuffle_assoc` moved along the lax monoidal structure of `toSSet`. For pairs it is
+`TopCat.shufflePair_assoc`: both sides, after the projection
 `(C(X) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X, A) ⊗ C(Y, B)) ⊗ C(Z, D)`, are the sides of `TopCat.shuffle_assoc`
-followed by the projection to the relative chains, and that projection is an epimorphism, the
-composite of the cokernel maps of the three short exact sequences of the descent above. The
-homotopies are kept alongside the equations.
+followed by the projection to the relative chains, and that projection is an epimorphism: it is
+the composite of the cokernel maps of three short exact sequences, which bring in the subspaces
+one factor at a time, as `TopCat.shufflePair` is built. On homology, the associativity of the
+algebraic cross product and its naturality conclude
+(`HomologicalComplex.homologyCross_homologyMap_assoc_of_homotopy`, applied to the homotopy that
+the equation gives).
 
-The descent of the homotopy follows that of `TopCat.shuffleAlexanderWhitneyPairHomotopy`
-(`Singular/Kunneth/RelativePair.lean`), and the homology step follows the proof of Tau Ceti's
-`TopCat.singularHomologyCross_assoc` (`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`),
-with the homotopy in place of the Alexander–Whitney map.
-
-## Main definitions
-
-* `TopCat.shuffleAssocHomotopy`: the chain homotopy between the two iterated shuffle maps of
-  spaces.
-* `TopCat.shufflePairAssocHomotopy`: the chain homotopy between the two iterated shuffle maps of
-  pairs.
+The homology step follows the proof of Tau Ceti's `TopCat.singularHomologyCross_assoc`
+(`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`), with the chain-level equation in place
+of the Alexander–Whitney map.
 
 ## Main results
 
 * `TopCat.shuffle_assoc`: the two iterated shuffle maps of spaces are equal.
 * `TopCat.shufflePair_assoc`: the two iterated shuffle maps of pairs are equal.
-* `TopCat.shuffleAssocHomotopy_hom_naturality`: the homotopy of spaces is natural.
 * `TopCat.singularHomologyCrossRelPair_assoc`: associativity of the cross product of pairs.
 * `TopCat.singularHomologyCrossRelPair_mul_assoc`: the same, followed by an associative
   multiplication of the coefficients.
@@ -156,62 +138,11 @@ private lemma whiskerLeft_shuffle_shuffle_eq :
   simp only [shuffle_def, whiskerLeft_comp, Category.assoc]
   rw [reassoc_of% h₁, ← Functor.map_comp]
 
-/-- **Associativity of the shuffle map of spaces up to a natural homotopy.** The two iterated
-shuffle maps `(C(X; R) ⊗ C(Y; S)) ⊗ C(Z; T) ⟶ C(X × (Y × Z); R ⊗ (S ⊗ T))` are chain homotopic:
-the shuffle map of `X × Y` followed by that of `(X × Y) × Z`, the coefficient associator and the
-map induced by the associator `(X × Y) × Z ≅ X × (Y × Z)`, and the associator of chain complexes
-followed by the shuffle map of `Y × Z` and that of `X × (Y × Z)`. The homotopy is natural in the
-three spaces (`TopCat.shuffleAssocHomotopy_hom_naturality`). -/
-def shuffleAssocHomotopy :
-    _root_.Homotopy ((shuffle X Y R S ▷ (toSSet.obj Z).chainComplex T) ≫
-        shuffle (X ⊗ Y) Z (R ⊗ S) T ≫
-          ((SSet.chainComplexFunctor C).map (α_ R S T).hom).app (toSSet.obj ((X ⊗ Y) ⊗ Z)) ≫
-            SSet.chainComplexMap (toSSet.map (α_ X Y Z).hom) (R ⊗ (S ⊗ T)))
-      ((α_ ((toSSet.obj X).chainComplex R) ((toSSet.obj Y).chainComplex S)
-          ((toSSet.obj Z).chainComplex T)).hom ≫ ((toSSet.obj X).chainComplex R ◁ shuffle Y Z S T) ≫
-        shuffle X (Y ⊗ Z) R (S ⊗ T)) :=
-  (_root_.Homotopy.ofEq (shuffle_whiskerRight_shuffle_eq X Y Z R S T)).trans <|
-    ((SSet.shuffleAssocHomotopy (toSSet.obj X) (toSSet.obj Y) (toSSet.obj Z) R S T).compRight
-      _).trans (_root_.Homotopy.ofEq (whiskerLeft_shuffle_shuffle_eq X Y Z R S T).symm)
-
-/-- The homotopy `TopCat.shuffleAssocHomotopy` is that of the singular simplicial sets, followed
-by the lax monoidal structure maps of `toSSet`. -/
-lemma shuffleAssocHomotopy_hom (i j : ℕ) :
-    (shuffleAssocHomotopy X Y Z R S T).hom i j =
-      (SSet.shuffleAssocHomotopy (toSSet.obj X) (toSSet.obj Y) (toSSet.obj Z) R S T).hom i j ≫
-        (SSet.chainComplexMap (toSSet.obj X ◁ Functor.LaxMonoidal.μ toSSet Y Z ≫
-          Functor.LaxMonoidal.μ toSSet X (Y ⊗ Z)) (R ⊗ (S ⊗ T))).f j := by
-  simp [shuffleAssocHomotopy]
-
-variable {X Y Z} in
-/-- The homotopy of `TopCat.shuffleAssocHomotopy` is natural in the three spaces: continuous maps
-`f : X ⟶ X'`, `g : Y ⟶ Y'` and `h : Z ⟶ Z'` intertwine it with the homotopy for `X'`, `Y'` and
-`Z'`, the chains of the target being mapped by `f × (g × h)`. -/
-@[reassoc]
-lemma shuffleAssocHomotopy_hom_naturality {X' Y' Z' : TopCat.{w}} (f : X ⟶ X') (g : Y ⟶ Y')
-    (h : Z ⟶ Z') (i j : ℕ) :
-    ((SSet.chainComplexMap (toSSet.map f) R ⊗ₘ SSet.chainComplexMap (toSSet.map g) S) ⊗ₘ
-        SSet.chainComplexMap (toSSet.map h) T).f i ≫
-        (shuffleAssocHomotopy X' Y' Z' R S T).hom i j =
-      (shuffleAssocHomotopy X Y Z R S T).hom i j ≫
-        (SSet.chainComplexMap (toSSet.map (f ⊗ₘ (g ⊗ₘ h))) (R ⊗ (S ⊗ T))).f j := by
-  have hμ : (toSSet.map f ⊗ₘ (toSSet.map g ⊗ₘ toSSet.map h)) ≫
-      (toSSet.obj X' ◁ Functor.LaxMonoidal.μ toSSet Y' Z') ≫
-        Functor.LaxMonoidal.μ toSSet X' (Y' ⊗ Z') =
-      ((toSSet.obj X ◁ Functor.LaxMonoidal.μ toSSet Y Z) ≫
-        Functor.LaxMonoidal.μ toSSet X (Y ⊗ Z)) ≫ toSSet.map (f ⊗ₘ (g ⊗ₘ h)) := by
-    rw [Category.assoc, ← Functor.LaxMonoidal.μ_natural, tensorHom_comp_whiskerLeft_assoc,
-      Functor.LaxMonoidal.μ_natural, whiskerLeft_comp_tensorHom_assoc]
-  rw [shuffleAssocHomotopy_hom, shuffleAssocHomotopy_hom,
-    SSet.shuffleAssocHomotopy_hom_naturality_assoc, Category.assoc, SSet.chainComplexMap_f_comp,
-    SSet.chainComplexMap_f_comp, hμ]
-
 /-- **Associativity of the shuffle map of spaces.** The two iterated shuffle maps
 `(C(X; R) ⊗ C(Y; S)) ⊗ C(Z; T) ⟶ C(X × (Y × Z); R ⊗ (S ⊗ T))` are equal: the shuffle map of
 `X × Y` followed by that of `(X × Y) × Z`, the coefficient associator and the map induced by the
 associator `(X × Y) × Z ≅ X × (Y × Z)`, and the associator of chain complexes followed by the
-shuffle map of `Y × Z` and that of `X × (Y × Z)`. These are the two sides of
-`TopCat.shuffleAssocHomotopy`. -/
+shuffle map of `Y × Z` and that of `X × (Y × Z)`. -/
 @[reassoc]
 theorem shuffle_assoc :
     (shuffle X Y R S ▷ (toSSet.obj Z).chainComplex T) ≫ shuffle (X ⊗ Y) Z (R ⊗ S) T ≫
@@ -296,48 +227,6 @@ private theorem singularChainComplexπ_tensorHom_shufflePair_assoc_right :
     singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair]
   simp only [Category.assoc]
 
-/-- The homotopy `TopCat.shuffleAssocHomotopy`, followed by the projection to the relative chains
-of the product of the three pairs, vanishes on the chains of `X' × (Y' × Z')` for maps `f`, `g`,
-`h` whose product lands in the subspace. -/
-private theorem shuffleAssocHomotopy_hom_comp_singularChainComplexπ_eq_zero {X' Y' Z' : TopCat.{w}}
-    (f : X' ⟶ X) (g : Y' ⟶ Y) (h : Z' ⟶ Z)
-    (hfgh : Set.range (f ⊗ₘ (g ⊗ₘ h)) ⊆
-      fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) (i j : ℕ) :
-    ((SSet.chainComplexMap (toSSet.map f) R ⊗ₘ SSet.chainComplexMap (toSSet.map g) S) ⊗ₘ
-        SSet.chainComplexMap (toSSet.map h) T).f i ≫
-      (shuffleAssocHomotopy X Y Z R S T).hom i j ≫
-        (TopPair.singularChainComplexπOfSubset (R ⊗ (S ⊗ T)) (fst X (Y ⊗ Z) ⁻¹' A ∪
-          snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).f j = 0 := by
-  rw [shuffleAssocHomotopy_hom_naturality_assoc, ← comp_f,
-    TopPair.chainComplexMap_comp_singularChainComplexπOfSubset_eq_zero_of_range_subset _ hfgh,
-    zero_f, comp_zero]
-
-/-- The first iterated shuffle map of the three pairs, followed by the coefficient associator and
-the map induced by the associator of the spaces. -/
-private abbrev shufflePairAssocLeft :
-    ((TopPair.ofSubset A).singularChainComplex R ⊗ (TopPair.ofSubset B).singularChainComplex S) ⊗
-        (TopPair.ofSubset D).singularChainComplex T ⟶
-      (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
-        snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).singularChainComplex (R ⊗ (S ⊗ T)) :=
-  (shufflePair X Y A B R S ▷ (TopPair.ofSubset D).singularChainComplex T) ≫
-    shufflePair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D (R ⊗ S) T ≫
-      ((SSetPair.chainComplexFunctor C).map (α_ R S T).hom).app (TopPair.toSSetPair.obj
-        (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
-          snd (X ⊗ Y) Z ⁻¹' D))) ≫
-        TopPair.singularChainComplexMap (TopPair.ofSubsetMap (α_ X Y Z).hom
-          (mapsTo_associator_hom_preimage_union X Y Z A B D)) (R ⊗ (S ⊗ T))
-
-/-- The second iterated shuffle map of the three pairs. -/
-private abbrev shufflePairAssocRight :
-    ((TopPair.ofSubset A).singularChainComplex R ⊗ (TopPair.ofSubset B).singularChainComplex S) ⊗
-        (TopPair.ofSubset D).singularChainComplex T ⟶
-      (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
-        snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).singularChainComplex (R ⊗ (S ⊗ T)) :=
-  (α_ ((TopPair.ofSubset A).singularChainComplex R) ((TopPair.ofSubset B).singularChainComplex S)
-      ((TopPair.ofSubset D).singularChainComplex T)).hom ≫
-    ((TopPair.ofSubset A).singularChainComplex R ◁ shufflePair Y Z B D S T) ≫
-      shufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R (S ⊗ T)
-
 /-- The short complex `(C(A) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X, A) ⊗ C(Y)) ⊗ C(Z)`. -/
 private abbrev shortComplex₁ (Y' : TopCat.{w}) : ShortComplex (ChainComplex C ℕ) :=
   tensorRightShortComplex ((toSSet.obj Z).chainComplex T)
@@ -392,7 +281,7 @@ private theorem shortExact_shortComplex₃ :
 
 omit [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
   [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight T)] in
-/-- The three projections of the descent compose to the projection
+/-- The three projections of the short exact sequences compose to the projection
 `(C(X) ⊗ C(Y)) ⊗ C(Z) ⟶ (C(X, A) ⊗ C(Y, B)) ⊗ C(Z, D)`. -/
 @[reassoc]
 private theorem singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularChainComplexπ_comp :
@@ -413,8 +302,7 @@ the two iterated shuffle maps
 are equal: the shuffle map of the pairs `(X, A)` and `(Y, B)`, followed by that of the product
 pair with `(Z, D)`, the coefficient associator and the map of pairs induced by the associator of
 the spaces, and the associator of chain complexes followed by the shuffle map of `(Y, B)` and
-`(Z, D)` and that of `(X, A)` with the product pair. These are the two sides of
-`TopCat.shufflePairAssocHomotopy`. -/
+`(Z, D)` and that of `(X, A)` with the product pair. -/
 @[reassoc]
 theorem shufflePair_assoc :
     (shufflePair X Y A B R S ▷ (TopPair.ofSubset D).singularChainComplex T) ≫
@@ -441,141 +329,6 @@ theorem shufflePair_assoc :
       TopPair.singularChainComplexπOfSubset S B) ⊗ₘ TopPair.singularChainComplexπOfSubset T D),
     singularChainComplexπ_tensorHom_shufflePair_assoc_left,
     singularChainComplexπ_tensorHom_shufflePair_assoc_right, shuffle_assoc]
-
-/-- The first two steps of the descent of `TopCat.shuffleAssocHomotopy`: to
-`(C(X, A) ⊗ C(Y, B)) ⊗ C(Z)`, along the projections in the first and in the second factor. -/
-private def shufflePairAssocHomotopy₁₂ :
-    _root_.Homotopy
-      ((𝟙 ((TopPair.ofSubset A).singularChainComplex R ⊗
-          (TopPair.ofSubset B).singularChainComplex S) ⊗ₘ
-          TopPair.singularChainComplexπOfSubset T D) ≫
-        shufflePairAssocLeft X Y Z A B D R S T)
-      ((𝟙 ((TopPair.ofSubset A).singularChainComplex R ⊗
-          (TopPair.ofSubset B).singularChainComplex S) ⊗ₘ
-          TopPair.singularChainComplexπOfSubset T D) ≫
-        shufflePairAssocRight X Y Z A B D R S T) :=
-  have hS₁ := shortExact_shortComplex₁ X Z A R S T Y
-  have hS₂ := shortExact_shortComplex₂ X Y A B R S T Z
-  -- the maps of the short exact sequences, written through `TopPair.ιOfSubset` and
-  -- `TopPair.singularChainComplexπOfSubset`, so that the conditions below hold by `rw`
-  _root_.Homotopy.descCokernel₂ (shuffleAssocHomotopy X Y Z R S T)
-    (TopPair.singularChainComplexπOfSubset (R ⊗ (S ⊗ T)) (fst X (Y ⊗ Z) ⁻¹' A ∪
-      snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)))
-    ((SSet.chainComplexMap (toSSet.map (TopPair.ιOfSubset A)) R ⊗ₘ
-      𝟙 ((toSSet.obj Y).chainComplex S)) ⊗ₘ 𝟙 ((toSSet.obj Z).chainComplex T))
-    ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ 𝟙 ((toSSet.obj Y).chainComplex S)) ⊗ₘ
-      𝟙 ((toSSet.obj Z).chainComplex T)) _
-    (fun i ↦ (hS₁.map_of_exact (HomologicalComplex.eval C _ i)).gIsCokernel)
-    (fun i j ↦ by
-      have h := shuffleAssocHomotopy_hom_comp_singularChainComplexπ_eq_zero X Y Z A B D R S T
-        (TopPair.ιOfSubset A) (𝟙 Y) (𝟙 Z) (by rintro _ ⟨x, rfl⟩; exact Or.inl x.1.property) i j
-      simp only [CategoryTheory.Functor.map_id] at h
-      exact h)
-    ((𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-      SSet.chainComplexMap (toSSet.map (TopPair.ιOfSubset B)) S) ⊗ₘ
-        𝟙 ((toSSet.obj Z).chainComplex T))
-    ((𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-      TopPair.singularChainComplexπOfSubset S B) ⊗ₘ 𝟙 ((toSSet.obj Z).chainComplex T)) _
-    (fun i ↦ (hS₂.map_of_exact (HomologicalComplex.eval C _ i)).gIsCokernel)
-    ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-      𝟙 ((toSSet.obj (TopPair.ofSubset B).snd).chainComplex S)) ⊗ₘ
-        𝟙 ((toSSet.obj Z).chainComplex T))
-    (fun i ↦ ((shortExact_shortComplex₁ X Z A R S T (TopPair.ofSubset B).snd).map_of_exact
-      (HomologicalComplex.eval C _ i)).epi_g)
-    ((𝟙 ((toSSet.obj X).chainComplex R) ⊗ₘ
-      SSet.chainComplexMap (toSSet.map (TopPair.ιOfSubset B)) S) ⊗ₘ
-        𝟙 ((toSSet.obj Z).chainComplex T))
-    (by simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id])
-    (fun i j ↦ by
-      -- the vanishing of `TopCat.shuffleAssocHomotopy` on the chains of `X × (B × Z)`
-      have h := shuffleAssocHomotopy_hom_comp_singularChainComplexπ_eq_zero X Y Z A B D R S T
-        (𝟙 X) (TopPair.ιOfSubset B) (𝟙 Z)
-        (by rintro _ ⟨x, rfl⟩; exact Or.inr (Or.inl x.2.1.property)) i j
-      simp only [CategoryTheory.Functor.map_id] at h
-      exact h)
-    (by rw [singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularChainComplexπ_comp_assoc,
-      singularChainComplexπ_tensorHom_shufflePair_assoc_left])
-    (by rw [singularChainComplexπ_tensorHom_id_comp_id_tensorHom_singularChainComplexπ_comp_assoc,
-      singularChainComplexπ_tensorHom_shufflePair_assoc_right])
-
-/-- The homotopy `shufflePairAssocHomotopy₁₂` is the homotopy `TopCat.shuffleAssocHomotopy`,
-descended. -/
-private theorem singularChainComplexπ_f_shufflePairAssocHomotopy₁₂_hom (i j : ℕ) :
-    ((TopPair.singularChainComplexπOfSubset R A ⊗ₘ 𝟙 ((toSSet.obj Y).chainComplex S)) ⊗ₘ
-        𝟙 ((toSSet.obj Z).chainComplex T)).f i ≫
-      ((𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-        TopPair.singularChainComplexπOfSubset S B) ⊗ₘ 𝟙 ((toSSet.obj Z).chainComplex T)).f i ≫
-        (shufflePairAssocHomotopy₁₂ X Y Z A B D R S T).hom i j =
-      (shuffleAssocHomotopy X Y Z R S T).hom i j ≫
-        (TopPair.singularChainComplexπOfSubset (R ⊗ (S ⊗ T)) (fst X (Y ⊗ Z) ⁻¹' A ∪
-          snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))).f j :=
-  _root_.Homotopy.π_π_descCokernel₂_hom ..
-
-/-- **Associativity of the shuffle map of pairs up to homotopy.** For subsets `A ⊆ X`, `B ⊆ Y`
-and `D ⊆ Z`, the two iterated shuffle maps
-`(C(X, A; R) ⊗ C(Y, B; S)) ⊗ C(Z, D; T) ⟶ C(X × (Y × Z), A × (Y × Z) ∪ X × (B × Z ∪ Y × D))`
-are chain homotopic: the shuffle map of the pairs `(X, A)` and `(Y, B)`, followed by that of the
-product pair with `(Z, D)`, the coefficient associator and the map of pairs induced by the
-associator of the spaces, and the associator of chain complexes followed by the shuffle map of
-`(Y, B)` and `(Z, D)` and that of `(X, A)` with the product pair. -/
-def shufflePairAssocHomotopy :
-    _root_.Homotopy
-      ((shufflePair X Y A B R S ▷ (TopPair.ofSubset D).singularChainComplex T) ≫
-        shufflePair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D (R ⊗ S) T ≫
-          ((SSetPair.chainComplexFunctor C).map (α_ R S T).hom).app (TopPair.toSSetPair.obj
-            (TopPair.ofSubset (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪
-              snd (X ⊗ Y) Z ⁻¹' D))) ≫
-            TopPair.singularChainComplexMap (TopPair.ofSubsetMap (α_ X Y Z).hom
-              (mapsTo_associator_hom_preimage_union X Y Z A B D)) (R ⊗ (S ⊗ T)))
-      ((α_ ((TopPair.ofSubset A).singularChainComplex R)
-          ((TopPair.ofSubset B).singularChainComplex S)
-          ((TopPair.ofSubset D).singularChainComplex T)).hom ≫
-        ((TopPair.ofSubset A).singularChainComplex R ◁ shufflePair Y Z B D S T) ≫
-          shufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R (S ⊗ T)) :=
-  have hS := shortExact_shortComplex₃ X Y Z A B D R S T
-  -- the maps of the short exact sequence, written as in `shufflePairAssocHomotopy₁₂`
-  _root_.Homotopy.descCokernel (shufflePairAssocHomotopy₁₂ X Y Z A B D R S T)
-    (𝟙 ((TopPair.ofSubset A).singularChainComplex R ⊗
-      (TopPair.ofSubset B).singularChainComplex S) ⊗ₘ
-      SSet.chainComplexMap (toSSet.map (TopPair.ιOfSubset D)) T)
-    (𝟙 ((TopPair.ofSubset A).singularChainComplex R ⊗
-      (TopPair.ofSubset B).singularChainComplex S) ⊗ₘ
-      TopPair.singularChainComplexπOfSubset T D)
-    (𝟙 _) _
-    (fun i ↦ (hS.map_of_exact (HomologicalComplex.eval C _ i)).gIsCokernel)
-    (fun i j ↦ by
-      -- After the epimorphism `(C(X) ⊗ C(Y)) ⊗ C(D) ⟶ (C(X, A) ⊗ C(Y, B)) ⊗ C(D)`, this is the
-      -- vanishing of `TopCat.shuffleAssocHomotopy` on the chains of `X × (Y × D)`.
-      have : Epi (((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-          𝟙 ((toSSet.obj Y).chainComplex S)) ⊗ₘ
-            𝟙 ((toSSet.obj (TopPair.ofSubset D).snd).chainComplex T)).f i ≫
-          ((𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-            TopPair.singularChainComplexπOfSubset S B) ⊗ₘ
-              𝟙 ((toSSet.obj (TopPair.ofSubset D).snd).chainComplex T)).f i) :=
-        @epi_comp _ _ _ _ _ _
-          ((shortExact_shortComplex₁ X (TopPair.ofSubset D).snd A R S T Y).map_of_exact
-            (HomologicalComplex.eval C _ i)).epi_g _
-          ((shortExact_shortComplex₂ X Y A B R S T (TopPair.ofSubset D).snd).map_of_exact
-            (HomologicalComplex.eval C _ i)).epi_g
-      refine (cancel_epi (((TopPair.singularChainComplexπOfSubset R A ⊗ₘ
-          𝟙 ((toSSet.obj Y).chainComplex S)) ⊗ₘ
-            𝟙 ((toSSet.obj (TopPair.ofSubset D).snd).chainComplex T)).f i ≫
-          ((𝟙 ((TopPair.ofSubset A).singularChainComplex R) ⊗ₘ
-            TopPair.singularChainComplexπOfSubset S B) ⊗ₘ
-              𝟙 ((toSSet.obj (TopPair.ofSubset D).snd).chainComplex T)).f i)).1 ?_
-      have e₁ {K₁ K₂ K₃ L₁ L₂ L₃ : ChainComplex C ℕ} (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂)
-          (f₃ : K₃ ⟶ L₃) :
-          ((f₁ ⊗ₘ 𝟙 K₂) ⊗ₘ 𝟙 K₃) ≫ ((𝟙 L₁ ⊗ₘ f₂) ⊗ₘ 𝟙 K₃) ≫ (𝟙 (L₁ ⊗ L₂) ⊗ₘ f₃) =
-            ((𝟙 K₁ ⊗ₘ 𝟙 K₂) ⊗ₘ f₃) ≫ ((f₁ ⊗ₘ 𝟙 K₂) ⊗ₘ 𝟙 L₃) ≫ ((𝟙 L₁ ⊗ₘ f₂) ⊗ₘ 𝟙 L₃) := by
-        simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
-      have h := shuffleAssocHomotopy_hom_comp_singularChainComplexπ_eq_zero X Y Z A B D R S T
-        (𝟙 X) (𝟙 Y) (TopPair.ιOfSubset D)
-        (by rintro _ ⟨x, rfl⟩; exact Or.inr (Or.inr x.2.2.property)) i j
-      simp only [CategoryTheory.Functor.map_id] at h
-      rw [id_f, Category.comp_id, ← comp_f, ← comp_f_assoc, Category.assoc, e₁, comp_f, comp_f,
-        Category.assoc, Category.assoc, singularChainComplexπ_f_shufflePairAssocHomotopy₁₂_hom, h,
-        comp_zero])
-    (Category.comp_id _).symm (Category.comp_id _).symm
 
 variable [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft T)]
   [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight T)]
@@ -609,7 +362,7 @@ theorem singularHomologyCrossRelPair_assoc :
         TopPair.singularChainComplexMap (TopPair.ofSubsetMap (α_ X Y Z).hom
           (mapsTo_associator_hom_preimage_union X Y Z A B D)) (R ⊗ (S ⊗ T)))
     (shufflePair Y Z B D S T) (shufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D) R (S ⊗ T))
-    (shufflePairAssocHomotopy X Y Z A B D R S T) p q r pq qr n hpq hqr hn hn'
+    (_root_.Homotopy.ofEq (shufflePair_assoc X Y Z A B D R S T)) p q r pq qr n hpq hqr hn hn'
   simp only [homologyMap_comp] at this
   simp only [singularHomologyCrossRelPair_def, TopPair.singularHomologyCoefficientMap_def,
     Category.assoc]
