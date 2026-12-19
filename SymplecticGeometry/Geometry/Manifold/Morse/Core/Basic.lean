@@ -59,7 +59,8 @@ core without cubes (`SymplecticGeometry.BandCore.ofNoCriticalPoint`), whose comp
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.1.
 * [Y. Eliashberg and N. Mishachev, *Introduction to the h-Principle*][EliashbergMishachev2002]
 -/

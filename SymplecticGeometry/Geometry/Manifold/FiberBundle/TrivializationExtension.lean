@@ -75,7 +75,8 @@ of index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingAr
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §3.
 * [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §2 (coordinate bundles with a
   structure group).
