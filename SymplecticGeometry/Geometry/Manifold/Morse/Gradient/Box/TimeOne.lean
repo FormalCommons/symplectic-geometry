@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
+public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
@@ -235,9 +236,9 @@ box chart.** With the hypotheses and notation of
 the time-one map read on the range `Eₛ` and the kernel `Eᵤ` of `P`, with the norm of the metric
 at `c`, and `T` the restriction of `exp A` to `Eᵤ`. For every slope bound `σ` there are constants
 `k < 1 < m`, `ε` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`,
-such that on every box of radius `0 < r ≤ r₀`, `F` keeps both axes and satisfies the estimates
-of `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound
-`L`. -/
+such that on every box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
+`SymplecticGeometry.SlabBoxEstimates F r k ε T`, the hypotheses on `F` of
+`SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound `L`. -/
 theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
     (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
@@ -270,18 +271,7 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
           (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) = exp A (y : TangentSpace 𝓘(ℝ, E) c)) ∧
           ∀ σ : ℝ≥0, ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧
             m + ε * (1 + L) ≤ ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
-            ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) ∧
-              (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) ∧
-              (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-                ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-                  ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖) ∧
-              (∀ η : ℝ≥0, 0 < η → ∃ δ > 0,
-                ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-                  ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
-                    ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖) ∧
-              (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-                ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-                  ‖(F p).2 - (F q).2 - T (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖)) := by
+            ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SlabBoxEstimates F r k ε T := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   obtain ⟨F, hF, hFc, S, T, -, hTA, hFd, hFs, hFu, hS, hT⟩ :=
     exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf hn hfn hc hind hA hP hAP hα

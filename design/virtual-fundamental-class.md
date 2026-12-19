@@ -11,7 +11,7 @@ Techniques* (`VVR8A`):
 | `C5TRZ` *Calculation of virtual cohomology* | `NHFBJ@1` | `isPure_virtualComplex`, `isPure_absoluteVirtualComplex`, `virtualComplexHomologyZeroIso`, `absoluteVirtualComplexHomologyZeroIso`, `virtualCohomologyIso`, `absoluteVirtualCohomologyIso`, `virtualCohomologyIso_comp_δ` |
 | `2CW15` *Virtual fundamental class* | `K62P0@1` | `virtualClassOf`, `virtualClass`, `virtualClassPushforward` |
 | `F4776` *Properties of the virtual fundamental class* | `R7AS3@1` | `virtualClass_restrict`, `TauCeti.ImplicitAtlas.Core.Shrinking`, `virtualClass_shrinking`, `virtualClass_restrictRegLocus`, `virtualClass_restrictThickening`, `virtualClass_union`, `virtualClass_boundaryAtlas`, `virtualClass_boundaryAtlas_comp_restrict`, `virtualClass_eq_fundamentalClass` |
-| `Z9RRD` *The zero set of a section as a space with an implicit atlas* | `TDZSB@1` | `sectionZeroSetAtlas`, `virtualOrientationSheafSectionZeroSetIso`, `virtualClass_sectionZeroSetAtlas` |
+| `Z9RRD` *The zero set of a section as a space with an implicit atlas* | `TDZSB@1` | `sectionZeroSetAtlas`, `sectionZeroSetAtlasOfBoundaryless`, `virtualOrientationSheafSectionZeroSetIso`, `virtualClass_sectionZeroSetAtlas` |
 
 All six follow Pardon [Pardon2016]: Definitions 4.1.1–4.1.3 and A.6.2,
 Definitions 4.2.1 and 4.2.4–4.2.7, Lemma 4.3.1, Proposition 4.3.3, Theorem
@@ -884,32 +884,49 @@ form of Tau Ceti's `exists_openPartialHomeomorph_zeroSet`. About 300 lines.
 
 ### `Topology/ImplicitAtlas/ZeroSet/Atlas.lean`
 
-For a smooth manifold `B` with boundary over a model with boundary, a
-smooth vector bundle `V → B` of rank `r` and a smooth section `s` with
-compact zero set `X`:
+For a smooth manifold `B` over a model `IB`, a smooth vector bundle `V → B`
+of rank `r` and a smooth section `s` with compact zero set `X`. The
+thickenings, footprint maps and boundaries are defined over any model. The
+regular loci, and so the atlas, come in two forms: for `B` modelled on the
+half-space `𝓡∂ (m + 1)`, where the boundary condition uses Tau Ceti's
+`TauCeti.boundaryTangentSpace`, which exists only for that model; and for
+`B` over a boundaryless model `IB` (`[IB.Boundaryless]`) of any dimension,
+zero included, where `B` has no boundary and the regular loci are the
+transverse points alone. The file gives:
 
 - `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
-- `sectionZeroSetAtlas s hX : TauCeti.ImplicitAtlasWithBoundary`, of virtual
+- for `B` modelled on `𝓡∂ (m + 1)`, `sectionZeroSetAtlas s hX :
+  TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of
   $s+\sum_{\alpha\in I}\lambda_\alpha$, Kuranishi maps the coordinates
   $e_\alpha$, footprint maps forgetting coordinates, regular loci the points at which
   the thickened section is transverse, together with its restriction to
   $\partial B$ at points of $\partial B$, and boundary the part over $\partial B$;
   `@[simp]` lemmas for each datum;
-- `isLocallyOrientable_sectionZeroSetAtlas`, from
+- `SectionThickeningIndex.transverseLocus s I`, over any model, the points
+  of `X_I` at which the linearization of the thickened section is onto (the
+  first clause of `regLocus`), and
+  `sectionZeroSetAtlasOfBoundaryless s hX : TauCeti.ImplicitAtlas`, for a
+  boundaryless model, with the same data, these regular loci and no
+  boundary; it enters the theory through
+  `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary`;
+- `isLocallyOrientable_sectionZeroSetAtlas` and
+  `isLocallyOrientable_sectionZeroSetAtlasOfBoundaryless`, from
   `isLocallyOrientable_of_subsingleton`.
 
 The submersion axiom comes from Tau Ceti's
 `exists_openPartialHomeomorph_zeroSet` in the interior and from
-`HalfSpace.lean` at the boundary. Milestone line, on `sectionZeroSetAtlas`:
+`HalfSpace.lean` at the boundary. Milestone line, on `sectionZeroSetAtlas` and
+`sectionZeroSetAtlasOfBoundaryless`:
 *The zero set of a section as a space with an implicit atlas* (`Z9RRD`,
 `TDZSB@1`), the atlas. About 700 lines; its issue may split the interior
 from the boundary.
 
 ### `Topology/ImplicitAtlas/ZeroSet/EulerClass.lean`
 
-For a boundaryless `B`, with `d = dim B - r`:
+For `B` over a boundaryless model `IB` on a space of dimension `n`, zero
+included, with `d = n - r` and the atlas `sectionZeroSetAtlasOfBoundaryless`:
 
 - `virtualOrientationSheafSectionZeroSetIso`: $\mathfrak o_X\cong(\mathfrak
   o_B\otimes\mathfrak o_V^\vee)|_X$, from the exact sequence of the
@@ -924,7 +941,11 @@ For a boundaryless `B`, with `d = dim B - r`:
   class of `B` along `X`.
 
 The proof follows the plan's and Pardon's: a homotopy to a transverse
-section through `sectionZeroSetAtlas` on $B\times[0,1]$,
+section through `sectionZeroSetAtlas` on $B\times[0,1]$, which gets the
+half-space model `𝓡∂ (n + 1)` from `ModelWithCorners.prodIccBandChartedSpace`,
+with its boundary the two copies of `B` by `prodIccBandBoundaryDiffeomorph`,
+on each of which its boundary atlas is compared with
+`sectionZeroSetAtlasOfBoundaryless`,
 `virtualClass_restrict`, `virtualClass_union`,
 `virtualClass_boundaryAtlas_comp_restrict`, `virtualClass_eq_fundamentalClass`,
 and for the transverse section the library's

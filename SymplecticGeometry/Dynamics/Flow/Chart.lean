@@ -33,8 +33,11 @@ which is what makes the time maps defined and well behaved near `0`.
   on every small box `closedBall 0 r ×ˢ closedBall 0 r` the hypotheses on the flow of the
   continuous-time λ-lemmas `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
   `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`
-  (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`): `Φ 0` is the identity there, `Φ` is a
-  semiflow on the box, continuous in time, and its time-`s` maps, `|s| ≤ 1`, keep both axes.
+  (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`): `Φ 0` is the identity there, and `Φ` is a
+  semiflow on the box, continuous in time. Its time-`s` maps, `|s| ≤ 1`, also keep both axes: this
+  gives the axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the
+  `SymplecticGeometry.BoxEstimates` that those theorems take for `Φ s`, `0 < s ≤ 1`, and for the
+  `Prod.swap` conjugate of `Φ (-s)`.
 
   The point `Φ t x` is the decomposition of `q (φ t (q.symm (x.1 + x.2)))` when `φ t` keeps
   `q.symm (x.1 + x.2)` in the source of `q`, and a fixed point outside every small box otherwise.
