@@ -5,10 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorField.Chart.IntegralCurve
 
 /-!
@@ -40,6 +42,15 @@ When `v p = 0`, `V` vanishes at `e p` with derivative the linearization of `v` a
 `MDifferentiableAt.hasFDerivAt_mpullback_extChartAt_symm`), so these statements carry results
 on the forward solutions near a rest point of a field on a normed space, such as local stable
 graphs, over to the flow.
+
+For a `C¹` field `v`, not necessarily complete, on a Hausdorff boundaryless manifold modelled on
+a finite-dimensional space, with maximal flow `φ = TauCeti.flowOf v`, and an extended chart `e`
+whose source contains `φᵤ x`:
+
+* `TauCeti.isInvertible_mfderiv_extChartAt_comp_flowOf`: the differential `d(e ∘ φᵤ)ₓ` is
+  invertible;
+* `TauCeti.ringInverse_mfderiv_extChartAt_comp_flowOf_apply`: its inverse sends `de w` to
+  `dφ₋ᵤ w`.
 
 ## References
 
@@ -120,6 +131,47 @@ theorem isIntegralCurveOn_centeredExtChartAt_globalFlow {p x : M} {s : Set ℝ}
       (fun _ w ↦ mpullback 𝓘(ℝ, E) I (extChartAt I p).symm v (extChartAt I p p + w)) s :=
   ((isMIntegralCurve_globalFlow hv hcomplete x).isMIntegralCurveOn s)
     |>.isIntegralCurveOn_centeredExtChartAt hmem
+
+end TauCeti
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [T2Space M] [BoundarylessManifold I M] [IsManifold I 1 M] {v : (x : M) → TangentSpace I x}
+
+/-- **The differential of a flow map read in a chart is invertible.** Let `v` be a `C¹` vector
+field on a Hausdorff boundaryless manifold modelled on a finite-dimensional space, `(u, x)` a
+point of the domain of its flow `φ = flowOf v`, and `e = extChartAt I z` an extended chart whose
+source contains `φᵤ x`. Then `d(e ∘ φᵤ)ₓ` is invertible. -/
+theorem isInvertible_mfderiv_extChartAt_comp_flowOf
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) {u : ℝ} {x z : M}
+    (hu : (u, x) ∈ flowDomain v) (hy : flowOf v u x ∈ (extChartAt I z).source) :
+    (mfderiv I 𝓘(ℝ, E) (extChartAt I z ∘ flowOf v u) x).IsInvertible :=
+  isInvertible_mfderiv_comp (isInvertible_mfderiv_extChartAt hy)
+    ((isInvertible_mfderiv_iff_injective rfl).2 (bijective_mfderiv_flowOf hv hu).1)
+
+/-- **The inverse of the differential of a flow map read in a chart.** In the setting of
+`TauCeti.isInvertible_mfderiv_extChartAt_comp_flowOf`, the inverse of `d(e ∘ φᵤ)ₓ` sends the
+chart reading `de w` of a tangent vector `w` at `φᵤ x` to `dφ₋ᵤ w`. -/
+theorem ringInverse_mfderiv_extChartAt_comp_flowOf_apply
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) {u : ℝ} {x z : M}
+    (hu : (u, x) ∈ flowDomain v) (hy : flowOf v u x ∈ (extChartAt I z).source)
+    (w : TangentSpace I (flowOf v u x)) :
+    Ring.inverse (M₀ := E →L[ℝ] E) (mfderiv I 𝓘(ℝ, E) (extChartAt I z ∘ flowOf v u) x)
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I z) (flowOf v u x) w) =
+      (mfderiv I I (flowOf v (-u)) (flowOf v u x) w : E) := by
+  have he := mdifferentiableAt_extChartAt (I := I) (x := z)
+    (by rwa [← extChartAt_source I] : flowOf v u x ∈ (chartAt H z).source)
+  have hinv := isInvertible_mfderiv_extChartAt_comp_flowOf hv hu hy
+  rw [mfderiv_comp x he (mdifferentiableAt_flowOf_apply hv hu)] at hinv ⊢
+  rw [ContinuousLinearMap.ringInverse_eq_inverse]
+  refine hinv.inverse_apply_eq.mpr ?_
+  -- The composite is applied to a vector at `flowOf v (-u) (flowOf v u x)`, a point equal to
+  -- `x` but not by definition, so `ContinuousLinearMap.comp_apply` cannot rewrite it; both
+  -- tangent spaces are `E`, and the composite applies the two maps in turn by definition.
+  exact congrArg (fun a : E ↦ (mfderiv I 𝓘(ℝ, E) (extChartAt I z) (flowOf v u x) a : E))
+    (mfderiv_flowOf_mfderiv_flowOf_neg_apply hv hu w).symm
 
 end TauCeti
 
