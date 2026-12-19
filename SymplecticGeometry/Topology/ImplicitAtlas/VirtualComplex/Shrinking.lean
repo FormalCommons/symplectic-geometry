@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Shrinking
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
@@ -25,7 +26,11 @@ complexes, the flag totals of the partial complexes (`TauCeti.ImplicitAtlas.Core
   (Tau Ceti's `TopCat.KPresheaf.intervalDiagramTotalMap`), is a map of K-presheaves on `X`
   `C_vir^{𝒜'}(−; B) ⟶ C_vir^𝒜(−; B)` (`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking`). It
   restricts on the top partial complexes `R_BB` to their map
-  (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexShrinking`). Its commutation
+  (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexShrinking`): Tau Ceti's
+  inclusion of `R_BB` is the inclusion of the vertex `⊤` into the flag total
+  (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`), so this is the
+  naturality of that inclusion
+  (`TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap`). Its commutation
   with the global traces is in `SymplecticGeometry.Topology.ImplicitAtlas.Trace.Shrinking`.
 * **The absolute virtual complexes.** For a shrinking of atlases with boundary
   (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), the maps of absolute partial complexes
@@ -117,6 +122,13 @@ def virtualComplexShrinking (B : Finset A) :
 
 variable {k hΓ d}
 
+/-- The map of virtual cochain complexes of a shrinking is the map of flag totals induced by the
+map of interval diagrams of partial virtual complexes. -/
+theorem virtualComplexShrinking_def (B : Finset A) :
+    virtualComplexShrinking S k hΓ d B =
+      TopCat.KPresheaf.intervalDiagramTotalMap _ (S.partialVirtualDiagramHom k hΓ d B) :=
+  (rfl)
+
 /-- The component at `K` of the map of virtual cochain complexes of a shrinking is the extension to
 cochain degrees of the map of flag totals induced by the map of the diagrams of partial virtual
 complexes of `K`, restricted to chain degrees. -/
@@ -125,8 +137,23 @@ theorem virtualComplexShrinking_app (B : Finset A) (K : (Compacts (TopCat.of X))
       HomologicalComplex.extendMap
         (IntervalDiagram.totalMap ((TopCat.KPresheaf.intervalDiagramRestrictionMap
           (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (S.partialVirtualDiagramHom k hΓ d B)).app K))
-        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
-  TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) := by
+  rw [virtualComplexShrinking_def]
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
+
+/-- Tau Ceti's inclusion of the top partial complex `R_BB` into the virtual cochain complex
+(`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`) is the inclusion of the vertex `⊤ = B` into the
+flag total of the interval diagram of partial virtual complexes. -/
+theorem virtualComplexTopι_eq_intervalDiagramTotalVertexι (B : Finset A) :
+    𝒜.virtualComplexTopι k hΓ d B =
+      TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒜.partialVirtualDiagram k hΓ d B)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⊤ := by
+  ext K : 2
+  rw [virtualComplexTopι_app, TopCat.KPresheaf.intervalDiagramTotalVertexι_app]
+  -- Tau Ceti exposes `partialVirtualChainDiagram` as this restriction, and the value of the
+  -- diagram at `[⊤, ⊤]` is `R_BB` by `partialVirtualDiagram_obj`, a `rfl` lemma. Both occur in
+  -- the types of the two composites, so `rw` cannot change them.
+  rfl
 
 /-- **The map of virtual cochain complexes of a shrinking restricts to the map of the top partial
 complexes**: on the summand `R^{𝒜'}_BB` of the one-vertex flag `(B)`
@@ -136,26 +163,14 @@ complexes**: on the summand `R^{𝒜'}_BB` of the one-vertex flag `(B)`
 theorem virtualComplexTopι_comp_virtualComplexShrinking (B : Finset A) :
     𝒜'.virtualComplexTopι k hΓ d B ≫ virtualComplexShrinking S k hΓ d B =
       S.partialVirtualComplexHom k d B (subset_refl B) ≫ 𝒜.virtualComplexTopι k hΓ d B := by
-  refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, virtualComplexTopι_app, virtualComplexTopι_app,
-    virtualComplexShrinking_app]
-  -- On the summand of the one-vertex flag `(B)`, the map of totals is the component of the map
-  -- of diagrams at the top interval `(B, B)`.
-  have hTop := congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE
-    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))))
-    (IntervalDiagram.vertexι_totalMap ((TopCat.KPresheaf.intervalDiagramRestrictionMap
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (S.partialVirtualDiagramHom k hΓ d B)).app K) ⊤)
-  simp only [HomologicalComplex.extendMap_comp] at hTop
-  rw [TopCat.KPresheaf.intervalDiagramRestrictionMap_app_app,
-    Shrinking.partialVirtualDiagramHom_app] at hTop
-  -- `πStupidTrunc` is natural, so the extended restricted map is the map of partial complexes.
-  have hN := HomologicalComplex.πStupidTrunc_naturality
-    ((S.partialVirtualComplexHom k d B (subset_refl B)).app K)
-    (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
-  -- The intermediate complexes agree only up to unfolding the truncations and the diagrams, so
-  -- `rw` cannot reassociate; the two squares are pasted by unification instead.
-  exact (Category.assoc _ _ _).trans ((_ ≫= hTop).trans
-    ((Category.assoc _ _ _).symm.trans ((hN =≫ _).trans (Category.assoc _ _ _))))
+  rw [virtualComplexTopι_eq_intervalDiagramTotalVertexι,
+    virtualComplexTopι_eq_intervalDiagramTotalVertexι,
+    virtualComplexShrinking_def]
+  -- The component at `[⊤, ⊤]` of the map of diagrams is `partialVirtualComplexHom` by
+  -- `Shrinking.partialVirtualDiagramHom_app`, a `rfl` lemma that `rw` cannot use under the
+  -- dependent types of the composites.
+  exact TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap _ ⊤
+    (S.partialVirtualDiagramHom k hΓ d B)
 
 end TauCeti.ImplicitAtlas.Core
 
@@ -223,6 +238,13 @@ def absoluteVirtualComplexShrinking (B : Finset A) :
 
 variable {k hΓ}
 
+/-- The map of absolute virtual cochain complexes of a shrinking is the map of flag totals induced
+by the map of interval diagrams of absolute partial virtual complexes. -/
+theorem absoluteVirtualComplexShrinking_def (B : Finset A) :
+    absoluteVirtualComplexShrinking S k hΓ B =
+      TopCat.KPresheaf.intervalDiagramTotalMap _ (S.absolutePartialVirtualDiagramHom k hΓ B) :=
+  (rfl)
+
 /-- On a compact set `K`, the map of absolute virtual cochain complexes of a shrinking is the map of
 extended totals induced by the maps of the absolute partial complexes of `K`. -/
 theorem absoluteVirtualComplexShrinking_app (B : Finset A) (K : (Compacts (TopCat.of X))ᵒᵖ) :
@@ -230,8 +252,9 @@ theorem absoluteVirtualComplexShrinking_app (B : Finset A) (K : (Compacts (TopCa
       HomologicalComplex.extendMap
         (IntervalDiagram.totalMap ((TopCat.KPresheaf.intervalDiagramRestrictionMap
           (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (S.absolutePartialVirtualDiagramHom k hΓ B)).app K))
-        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
-  TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) := by
+  rw [absoluteVirtualComplexShrinking_def]
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
 
 /-- **The maps of virtual cochain complexes of a shrinking commute with the restriction from the
 relative to the absolute virtual complex**
@@ -253,10 +276,11 @@ theorem virtualComplexShrinking_comp_virtualComplexToAbsolute (B : Finset A) :
       Shrinking.partialVirtualDiagramHom_comp_partialVirtualDiagramToAbsolute]
   -- The relative and absolute virtual complexes are flag totals only by their exposed definitions,
   -- so the composites are compared as terms rather than rewritten.
-  exact (congrArg₂ (· ≫ ·) (virtualComplexShrinking.eq_1 S.toShrinking k hΓ d B)
+  exact (congrArg₂ (· ≫ ·) (virtualComplexShrinking_def S.toShrinking B)
     (𝒜.virtualComplexToAbsolute_eq_intervalDiagramTotalMap k hΓ B)).trans
     (h.trans (congrArg₂ (· ≫ ·)
-      (𝒜'.virtualComplexToAbsolute_eq_intervalDiagramTotalMap k hΓ B).symm rfl))
+      (𝒜'.virtualComplexToAbsolute_eq_intervalDiagramTotalMap k hΓ B).symm
+      (absoluteVirtualComplexShrinking_def S B).symm))
 
 end TauCeti.ImplicitAtlasWithBoundary
 
