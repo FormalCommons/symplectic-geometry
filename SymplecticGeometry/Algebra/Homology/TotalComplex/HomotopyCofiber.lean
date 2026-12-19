@@ -35,9 +35,9 @@ open CategoryTheory Limits HomologicalComplex
 
 namespace HomologicalComplex₂
 
-variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+variable {C : Type*} [Category* C] [Preadditive C]
   (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
-  [K.HasTotal (ComplexShape.down ℕ)] {F G : ChainComplex C ℕ} (φ : F ⟶ G)
+  [K.HasTotal (ComplexShape.down ℕ)] {F G : ChainComplex C ℕ} (φ : F ⟶ G) [HasHomotopyCofiber φ]
   (α : K.X 1 ⟶ F) (β : K.X 0 ⟶ G)
 
 /-- The components of `totalToHomotopyCofiber`: `β` on the column `0`, `α` on the column `1`, and
