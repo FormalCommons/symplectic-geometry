@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Finset.Image
 public import TauCeti.Order.Extension.Linear
 
 /-!
@@ -13,7 +14,8 @@ public import TauCeti.Order.Extension.Linear
 Mathlib's `toLinearExtension` is a monotone map from a partial order `α` to its linear extension
 `LinearExtension α`. Since it is injective, it is strictly monotone
 (`strictMono_toLinearExtension`). The identity map back, Tau Ceti's `TauCeti.ofLinearExtension`,
-is injective as well (`TauCeti.ofLinearExtension_injective`).
+is injective as well (`TauCeti.ofLinearExtension_injective`), and it carries a finite set read in
+the linear extension back to itself (`TauCeti.image_ofLinearExtension_map_linearExtensionEquiv`).
 -/
 
 public section
@@ -29,5 +31,24 @@ injective. -/
 theorem TauCeti.ofLinearExtension_injective :
     Function.Injective (TauCeti.ofLinearExtension (S := α)) :=
   Function.LeftInverse.injective TauCeti.toLinearExtension_ofLinearExtension
+
+/-- Carrying a finite set of a partial order to its linear extension along
+`TauCeti.linearExtensionEquiv` and back by `TauCeti.ofLinearExtension` gives the set back. Since
+`Equiv.finsetCongr_apply` is a `simp` lemma, `simp` uses this one to show
+`(Equiv.finsetCongr linearExtensionEquiv s).image ofLinearExtension = s`. -/
+@[simp]
+theorem TauCeti.image_ofLinearExtension_map_linearExtensionEquiv [DecidableEq α]
+    (s : Finset α) :
+    (s.map TauCeti.linearExtensionEquiv.toEmbedding).image TauCeti.ofLinearExtension = s := by
+  simp [Finset.map_eq_image, Finset.image_image, Function.comp_def]
+
+/-- Carrying a finite set of the linear extension of a partial order to the lexicographic copy
+`Lex α` along `toLex ∘ TauCeti.ofLinearExtension` and reading it through `ofLex` is the same as
+mapping it to `α` by `TauCeti.ofLinearExtension`. -/
+theorem TauCeti.image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex [DecidableEq α]
+    (s : Finset (LinearExtension α)) :
+    (Equiv.finsetCongr (TauCeti.linearExtensionEquiv.symm.trans toLex) s).image ofLex =
+      s.image TauCeti.ofLinearExtension := by
+  simp [Finset.map_eq_image, Finset.image_image, Function.comp_def]
 
 end

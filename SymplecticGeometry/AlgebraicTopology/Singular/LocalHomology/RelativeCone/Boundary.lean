@@ -70,6 +70,11 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
   `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
   monomorphism when `H_p(M, M ∖ Z K)` vanishes, and an isomorphism when `H_k(M, M ∖ Z K)` vanishes
   too.
+* `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint_hom_naturality`: for `L' ≤ L` with
+  `Z L` disjoint from `N`, `relativeConeHomologyZeroIsoOfDisjoint` turns the restriction of the
+  cone from `L` to `L'` into the restriction `H_(k+1)(M, M ∖ Z L) ⟶ H_(k+1)(M, M ∖ Z L')`; so
+  one is an isomorphism exactly when the other is
+  (`SymplecticGeometry.isIso_homologyMap_relativeConeKPresheafOf_map_iff`).
 * `SymplecticGeometry.relativeConeHomologyZeroδ_comp_singularHomologyMap`: the comparison with the
   connecting morphism of the triple `(M, M ∖ Z L, M ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroδ_collarSegment`: its case `K = σ`, `L = {p}` for
@@ -106,7 +111,6 @@ public section
 noncomputable section
 
 open CategoryTheory Limits Opposite Set TopologicalSpace HomologicalComplex TauCeti Topology
-open scoped Manifold
 
 universe w v u
 
@@ -254,6 +258,76 @@ lemma relativeConeHomologyZeroIsoOfDisjoint_def {L : Compacts Y} (hL : Disjoint 
         (localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
           (by simp) :=
   (rfl)
+
+variable {N Z} in
+/-- After the inclusion `inr` of the second term into the cone, the isomorphism
+`relativeConeHomologyZeroIsoOfDisjoint` is the identification of the cohomology in degree `0` of
+`C_(p - •)(M, M ∖ Z L)` with `H_p(M, M ∖ Z L)`, `p = k + 1`. -/
+lemma homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom {L : Compacts Y}
+    (hL : Disjoint N (Z L)) :
+    homologyMap (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
+        (op L))) 0 ≫ (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom =
+      ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+        (by simp)).hom := by
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
+  rw [relativeConeHomologyZeroIsoOfDisjoint_def]
+  -- the values of the cone are mapping cones only once `relativeConeKPresheafOf` is unfolded
+  change homologyMap _ 0 ≫ homologyMap (inv _) 0 ≫ _ = _
+  rw [← homologyMap_comp_assoc, IsIso.hom_inv_id, homologyMap_id, Category.id_comp]
+
+variable {N Z} in
+/-- **Naturality of `relativeConeHomologyZeroIsoOfDisjoint`.** For compact sets `L' ≤ L` with
+`Z L` disjoint from `N`, and `p = k + 1`, the restriction of the cohomology in degree `0` of the
+relative cone from `L` to `L'`, read in local homology at both ends
+(`relativeConeHomologyZeroIsoOfDisjoint`), is the restriction
+`H_p(M, M ∖ Z L) ⟶ H_p(M, M ∖ Z L')`. -/
+theorem relativeConeHomologyZeroIsoOfDisjoint_hom_naturality {L L' : Compacts Y} (hLL' : L' ≤ L)
+    (hL : Disjoint N (Z L)) :
+    homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLL').op) 0 ≫
+        (relativeConeHomologyZeroIsoOfDisjoint R k (hL.mono_right (Z.monotone hLL'))).hom =
+      (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom ≫
+        localHomologyRestriction R (Z.monotone hLL') (k + 1) := by
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
+  have hL' : Disjoint N (Z L') := hL.mono_right (Z.monotone hLL')
+  -- on chains, the restriction of the cone is that of its second term, through `inr`
+  have hchain : CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
+        (op L)) ≫ (relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLL').op =
+      (localChainKPresheaf R Z (k + 1)).map (homOfLE hLL').op ≫
+        CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app (op L')) := by
+    rw [relativeConeKPresheafOf_map, CochainComplex.mappingCone.map]
+    exact CochainComplex.mappingCone.inr_desc _ _ _ _
+  refine (cancel_epi (homologyMap (CochainComplex.mappingCone.inr
+    ((relativeConeInclusion R N Z (k + 1)).app (op L))) 0)).1 ?_
+  -- the values of the cone appear both as values of `relativeConeKPresheafOf` and as mapping
+  -- cones, so the steps are composed by `Eq.trans` rather than rewritten
+  calc _ = homologyMap ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLL').op ≫
+          CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app (op L'))) 0 ≫
+          (relativeConeHomologyZeroIsoOfDisjoint R k hL').hom :=
+        (homologyMap_comp_assoc _ _ _ _).symm.trans (by rw [hchain]; rfl)
+    _ = homologyMap ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLL').op) 0 ≫
+          ((localChainComplex R (Z L')).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+            (by simp)).hom :=
+        (homologyMap_comp_assoc _ _ _ _).trans (congrArg (_ ≫ ·)
+          (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL'))
+    _ = _ := by
+      rw [localChainKPresheaf_map]
+      exact (extendHomologyIso_hom_naturality _ _ _).trans
+        ((congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ (k + 1))).trans
+          ((congrArg (· ≫ _)
+            (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL).symm).trans
+            (Category.assoc _ _ _)))
+
+variable {N Z} in
+/-- For compact sets `L' ≤ L` with `Z L` disjoint from `N`, the restriction of the cohomology in
+degree `0` of the relative cone from `L` to `L'` is an isomorphism if and only if the restriction
+`H_(k+1)(M, M ∖ Z L) ⟶ H_(k+1)(M, M ∖ Z L')` is. -/
+theorem isIso_homologyMap_relativeConeKPresheafOf_map_iff {L L' : Compacts Y} (hLL' : L' ≤ L)
+    (hL : Disjoint N (Z L)) :
+    IsIso (homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLL').op) 0) ↔
+      IsIso (localHomologyRestriction R (Z.monotone hLL') (k + 1)) := by
+  rw [← isIso_comp_right_iff _ (relativeConeHomologyZeroIsoOfDisjoint R k
+    (hL.mono_right (Z.monotone hLL'))).hom,
+    relativeConeHomologyZeroIsoOfDisjoint_hom_naturality R k hLL' hL, isIso_comp_left_iff]
 
 variable {N Z} in
 /-- The inclusion of pairs `(N, N ∖ S) ⟶ (M ∖ Z L, M ∖ Z K)`, into the inner pair of the triple
@@ -548,6 +622,8 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_collarSegment
 end Collar
 
 /-! ### The relative cone at a point of the boundary -/
+
+open scoped Manifold
 
 variable {M : Type w} [TopologicalSpace M] {N : Set M} {Λ : Type w} [Ring Λ]
   (S : ModuleCat.{w} Λ)
