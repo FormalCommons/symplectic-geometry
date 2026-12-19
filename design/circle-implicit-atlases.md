@@ -422,7 +422,8 @@ namespace is named.
 ### `Circle/Basic.lean`
 
 - `MulAction.IsAlmostFree (G X) : Prop := ∀ x : X, Finite (stabilizer G x)`,
-  for a group acting on a type, with `isAlmostFree_iff`, the restriction to
+  in `GroupTheory/GroupAction/AlmostFree.lean`, for a group acting on a
+  type, with `isAlmostFree_iff`, the restriction to
   an invariant subset (`IsAlmostFree.subtype`), and an example: an action
   in which `g • x = x` forces `g = 1` is almost free
   (`IsAlmostFree.of_eq_one`).
@@ -441,7 +442,8 @@ namespace is named.
   `deformationSpace`, `deformationSupport`), commuting with
   `deformationAction`.
 - Restriction to subatlases and to shrinkings of charts
-  (`CircleEquivariantAtlas.subatlas`, `.shrink`), along Tau Ceti's
+  (`CircleEquivariantAtlas.subatlas`, for atlases without boundary, the
+  only ones that Tau Ceti restricts, and `.shrink`), along Tau Ceti's
   `Subatlas.lean` and `Shrinking.lean`, which the independence argument
   needs.
 - `CircleEquivariantAtlas.orientationSheafAction`: the lift of the action

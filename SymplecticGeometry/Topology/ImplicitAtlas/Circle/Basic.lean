@@ -1,0 +1,335 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Complex.Circle
+public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
+public import TauCeti.Topology.ImplicitAtlas.Subatlas
+
+/-!
+# Circle-equivariant implicit atlases
+
+Let the circle `S¹` (Mathlib's `Circle`) act on `X`, and let `𝒜` be an implicit atlas with
+boundary on `X` (`TauCeti.ImplicitAtlasWithBoundary`). An **`S¹`-equivariant structure** on `𝒜`
+(`SymplecticGeometry.CircleEquivariantAtlas`, Pardon's Definition 8.2.1) is a jointly continuous
+action of `S¹` on every thickening `X_I` that commutes with the action of `Γ_I`, is identified
+with the given action on `X` by the base homeomorphism `X_∅ ≃ₜ X`, makes the footprint maps
+`ψ_IJ` equivariant and the Kuranishi maps `s_α` invariant, and preserves the regular loci
+`X_I^reg` and the boundaries `∂X_I`. The circle thus acts trivially on the obstruction spaces.
+The invariance of the images `U_IJ` of the footprint maps is not asked for: it follows from the
+equivariance of the footprint maps
+(`SymplecticGeometry.CircleEquivariantAtlas.circleAct_mem_range_footprintMap`).
+
+## Main definitions and results
+
+* `SymplecticGeometry.CircleEquivariantAtlas`: the structure.
+* `SymplecticGeometry.CircleEquivariantAtlas.mulAction` and
+  `SymplecticGeometry.CircleEquivariantAtlas.continuousSMul`: the action on a thickening as a
+  continuous `MulAction`, to be used as a local instance.
+* `SymplecticGeometry.CircleEquivariantAtlas.deformationCircleAction`: the induced jointly
+  continuous action on Tau Ceti's deformation spaces `D_(I,J,B)`
+  (`TauCeti.ImplicitAtlas.Core.deformationSpace`), trivial on the obstruction and parameter
+  coordinates. It commutes with the action of `Γ_B`
+  (`SymplecticGeometry.CircleEquivariantAtlas.deformationCircleAction_deformationAction`) and
+  carries the support of `K` to the support of `z • K`
+  (`SymplecticGeometry.CircleEquivariantAtlas.deformationCircleAction_mem_deformationSupport_iff`),
+  so it preserves the supports of invariant sets.
+* `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
+  `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
+  structure on an implicit atlas without boundary to its relabellings
+  (`TauCeti.ImplicitAtlas.relabel`) and to its subatlases (`TauCeti.ImplicitAtlas.restrict`).
+
+The invariance of the deformation spaces under the circle is proved as Tau Ceti proves their
+invariance under `Γ_B` for `TauCeti.ImplicitAtlas.Core.deformationAction`.
+
+Tau Ceti relabels and restricts only atlases without boundary, so `relabel` and `subatlas` are
+stated for those, seen as atlases with empty boundary
+(`TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary`). As in Tau Ceti's
+`TauCeti.ImplicitAtlas.IsLocallyOrientable.restrict`, the subatlas is reduced to the relabelling
+along the inclusion of the indices (`TauCeti.ImplicitAtlas.restrict_eq_relabel`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 8.2.1
+-/
+
+public section
+
+open Set TauCeti TauCeti.ImplicitAtlas Pointwise
+
+namespace SymplecticGeometry
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+
+/-- An **`S¹`-equivariant structure** on an implicit atlas with boundary `𝒜` on a space `X`
+with an action of the circle: an action `circleAct I` of `Circle` on every thickening `X_I` by
+homeomorphisms, jointly continuous, commuting with the action of `Γ_I`, extending the action on
+`X` through the base homeomorphism `X_∅ ≃ₜ X`, such that the footprint maps are equivariant, the
+Kuranishi maps are invariant, and the regular loci and the boundaries are invariant. The
+invariance of the images of the footprint maps follows
+(`CircleEquivariantAtlas.circleAct_mem_range_footprintMap`).
+
+Milestone: *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`), the equivariant atlases. -/
+@[ext]
+structure CircleEquivariantAtlas (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+    [MulAction Circle X] [ContinuousSMul Circle X] where
+  /-- The action of the circle on the thickening `X_I`. -/
+  circleAct : ∀ I : Finset A, Circle →* (T I ≃ₜ T I)
+  continuous_circleAct : ∀ I : Finset A,
+    Continuous fun p : Circle × T I ↦ circleAct I p.1 p.2
+  /-- The actions of the circle and of `Γ_I` on `X_I` commute. -/
+  circleAct_act : ∀ (I : Finset A) (z : Circle) (g : (α : I) → Γ α) (x : T I),
+    circleAct I z (act I g x) = act I g (circleAct I z x)
+  /-- The action on `X_∅` is the action on `X`. -/
+  baseHomeomorph_circleAct : ∀ (z : Circle) (x : T ∅),
+    𝒜.baseHomeomorph (circleAct ∅ z x) = z • 𝒜.baseHomeomorph x
+  /-- The Kuranishi maps are invariant. -/
+  kuranishi_circleAct : ∀ (I : Finset A) (α : I) (z : Circle) (x : T I),
+    𝒜.kuranishi I α (circleAct I z x) = 𝒜.kuranishi I α x
+  /-- The footprint maps are equivariant. -/
+  footprintMap_circleAct : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J) (z : Circle)
+    (x : kuranishiZeroSet 𝒜.kuranishi I J)
+    (hx : circleAct J z x ∈ kuranishiZeroSet 𝒜.kuranishi I J),
+    𝒜.footprintMap h ⟨circleAct J z x, hx⟩ = circleAct I z (𝒜.footprintMap h x)
+  circleAct_mem_regLocus : ∀ (I : Finset A) (z : Circle) (x : T I),
+    x ∈ 𝒜.regLocus I → circleAct I z x ∈ 𝒜.regLocus I
+  circleAct_mem_boundary : ∀ (I : Finset A) (z : Circle) (x : T I),
+    x ∈ 𝒜.boundary I → circleAct I z x ∈ 𝒜.boundary I
+
+namespace CircleEquivariantAtlas
+
+variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
+  [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
+
+/-- Since the Kuranishi maps are invariant, the zero sets `Z_IJ` are invariant under the
+circle. -/
+theorem circleAct_mem_kuranishiZeroSet_iff {I J : Finset A} (z : Circle) {x : T J} :
+    𝒮.circleAct J z x ∈ kuranishiZeroSet 𝒜.kuranishi I J ↔
+      x ∈ kuranishiZeroSet 𝒜.kuranishi I J := by
+  simp only [mem_kuranishiZeroSet, 𝒮.kuranishi_circleAct]
+
+@[simp]
+theorem circleAct_mem_regLocus_iff (I : Finset A) (z : Circle) (x : T I) :
+    𝒮.circleAct I z x ∈ 𝒜.regLocus I ↔ x ∈ 𝒜.regLocus I :=
+  ⟨fun h ↦ by simpa using 𝒮.circleAct_mem_regLocus I z⁻¹ _ h, 𝒮.circleAct_mem_regLocus I z x⟩
+
+@[simp]
+theorem circleAct_mem_boundary_iff (I : Finset A) (z : Circle) (x : T I) :
+    𝒮.circleAct I z x ∈ 𝒜.boundary I ↔ x ∈ 𝒜.boundary I :=
+  ⟨fun h ↦ by simpa using 𝒮.circleAct_mem_boundary I z⁻¹ _ h, 𝒮.circleAct_mem_boundary I z x⟩
+
+/-- The images `U_IJ` of the footprint maps are invariant under the circle. -/
+theorem circleAct_mem_range_footprintMap {I J : Finset A} (h : I ⊆ J) (z : Circle) {y : T I}
+    (hy : y ∈ range (𝒜.footprintMap h)) : 𝒮.circleAct I z y ∈ range (𝒜.footprintMap h) := by
+  obtain ⟨x, rfl⟩ := hy
+  exact ⟨⟨_, (𝒮.circleAct_mem_kuranishiZeroSet_iff z).2 x.property⟩,
+    𝒮.footprintMap_circleAct h z x _⟩
+
+/-! ### The action on a thickening as an instance -/
+
+/-- The action of the circle on the thickening `X_I`, as a `MulAction`; it is meant to be used
+as a local instance. -/
+noncomputable abbrev mulAction (I : Finset A) : MulAction Circle (T I) :=
+  MulAction.compHom _ (𝒮.circleAct I)
+
+theorem smul_def (I : Finset A) (z : Circle) (x : T I) :
+    (letI := 𝒮.mulAction I; z • x) = 𝒮.circleAct I z x :=
+  (rfl)
+
+/-- The action `CircleEquivariantAtlas.mulAction` of the circle on a thickening is jointly
+continuous. -/
+theorem continuousSMul (I : Finset A) :
+    letI := 𝒮.mulAction I; ContinuousSMul Circle (T I) :=
+  letI := 𝒮.mulAction I
+  ⟨by simpa only [smul_def] using 𝒮.continuous_circleAct I⟩
+
+/-! ### Deformation spaces -/
+
+/-- The deformation space `D_(I,J,B)` is invariant under the circle acting on the
+coordinate `x ∈ X_J` alone. -/
+private theorem mem_deformationSpace_circleAct {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
+    {p : ((α : B) → E α) × (B → ℝ) × T J} (hp : p ∈ 𝒜.deformationSpace I hJB) :
+    (p.1, p.2.1, 𝒮.circleAct J z p.2.2) ∈ 𝒜.deformationSpace I hJB := by
+  obtain ⟨ht, htI, hs, h, hx, hreg⟩ := Core.mem_deformationSpace.1 hp
+  refine Core.mem_deformationSpace.2
+    ⟨ht, htI, fun α ↦ ?_, h, (𝒮.circleAct_mem_kuranishiZeroSet_iff z).2 hx, ?_⟩
+  · rw [𝒮.kuranishi_circleAct]
+    exact hs α
+  · rw [𝒮.footprintMap_circleAct h z ⟨p.2.2, hx⟩]
+    exact 𝒮.circleAct_mem_regLocus _ _ _ hreg
+
+private theorem mem_deformationSpace_circleAct_iff {I J B : Finset A} {hJB : J ⊆ B}
+    (z : Circle) (p : ((α : B) → E α) × (B → ℝ) × T J) :
+    p ∈ 𝒜.deformationSpace I hJB ↔
+      (p.1, p.2.1, 𝒮.circleAct J z p.2.2) ∈ 𝒜.deformationSpace I hJB :=
+  ⟨𝒮.mem_deformationSpace_circleAct z, fun h ↦ by
+    simpa using 𝒮.mem_deformationSpace_circleAct z⁻¹ h⟩
+
+/-- The homeomorphism of `E_B × ℝ^B × X_J` by which `z` acts on the coordinate in `X_J`. -/
+private def deformationCircleHomeomorph (J B : Finset A) (z : Circle) :
+    ((α : B) → E α) × (B → ℝ) × T J ≃ₜ ((α : B) → E α) × (B → ℝ) × T J :=
+  (Homeomorph.refl _).prodCongr ((Homeomorph.refl _).prodCongr (𝒮.circleAct J z))
+
+/-- **The action of the circle on the deformation space** `D_(I,J,B)`: trivial on the
+obstruction coordinates `e ∈ E_B` and the parameters `t ∈ ℝ^B`, and by `circleAct J` on the
+coordinate `x ∈ X_J`. -/
+def deformationCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    Circle →* (𝒜.deformationSpace I hJB ≃ₜ 𝒜.deformationSpace I hJB) where
+  toFun z := (𝒮.deformationCircleHomeomorph J B z).subtype
+    (𝒮.mem_deformationSpace_circleAct_iff z)
+  map_one' := by
+    ext p : 2
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    simp [deformationCircleHomeomorph]
+  map_mul' z w := by
+    ext p : 2
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    simp [deformationCircleHomeomorph]
+
+@[simp]
+theorem val_deformationCircleAction_apply {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
+    (p : 𝒜.deformationSpace I hJB) :
+    (𝒮.deformationCircleAction I hJB z p).val =
+      (p.val.1, p.val.2.1, 𝒮.circleAct J z p.val.2.2) :=
+  (rfl)
+
+/-- The action of the circle on `D_(I,J,B)` is jointly continuous. -/
+theorem continuous_deformationCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    Continuous fun q : Circle × 𝒜.deformationSpace I hJB ↦
+      𝒮.deformationCircleAction I hJB q.1 q.2 := by
+  have hfun : (fun q : Circle × 𝒜.deformationSpace I hJB ↦
+      (𝒮.deformationCircleAction I hJB q.1 q.2).val) =
+      fun q ↦ (q.2.val.1, q.2.val.2.1, 𝒮.circleAct J q.1 q.2.val.2.2) :=
+    funext fun q ↦ 𝒮.val_deformationCircleAction_apply q.1 q.2
+  refine continuous_induced_rng.2 ?_
+  rw [Function.comp_def, hfun]
+  have hval : Continuous fun q : Circle × 𝒜.deformationSpace I hJB ↦ q.2.val :=
+    continuous_subtypeVal.comp continuous_snd
+  exact hval.fst.prodMk (hval.snd.fst.prodMk
+    ((𝒮.continuous_circleAct J).comp (continuous_fst.prodMk hval.snd.snd)))
+
+/-- The actions of the circle and of `Γ_B` on `D_(I,J,B)` commute. -/
+theorem deformationCircleAction_deformationAction {I J B : Finset A} {hJB : J ⊆ B}
+    (z : Circle) (g : (α : B) → Γ α) (p : 𝒜.deformationSpace I hJB) :
+    𝒮.deformationCircleAction I hJB z (𝒜.deformationAction I hJB g p) =
+      𝒜.deformationAction I hJB g (𝒮.deformationCircleAction I hJB z p) := by
+  apply Subtype.ext
+  rw [val_deformationCircleAction_apply, Core.val_deformationAction_apply,
+    Core.val_deformationAction_apply, val_deformationCircleAction_apply, 𝒮.circleAct_act]
+
+/-- The circle carries the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` to the support of `z • K`. -/
+theorem deformationCircleAction_mem_deformationSupport_iff {I J B : Finset A} {hJB : J ⊆ B}
+    (z : Circle) (p : 𝒜.deformationSpace I hJB) (K : Set X) :
+    𝒮.deformationCircleAction I hJB z p ∈ 𝒜.deformationSupport I hJB (z • K) ↔
+      p ∈ 𝒜.deformationSupport I hJB K := by
+  simp only [Core.mem_deformationSupport, val_deformationCircleAction_apply]
+  refine and_congr_right fun _ ↦ ⟨fun ⟨hx, hK⟩ ↦ ?_, fun ⟨hx, hK⟩ ↦ ?_⟩
+  · refine ⟨(𝒮.circleAct_mem_kuranishiZeroSet_iff z).1 hx, ?_⟩
+    rwa [𝒮.footprintMap_circleAct (Finset.empty_subset J) z ⟨_, _⟩,
+      𝒮.baseHomeomorph_circleAct, Set.smul_mem_smul_set_iff] at hK
+  · refine ⟨(𝒮.circleAct_mem_kuranishiZeroSet_iff z).2 hx, ?_⟩
+    rwa [𝒮.footprintMap_circleAct (Finset.empty_subset J) z ⟨_, hx⟩,
+      𝒮.baseHomeomorph_circleAct, Set.smul_mem_smul_set_iff]
+
+/-- The supports of an invariant set `K ⊆ X` are invariant under the circle. -/
+theorem deformationCircleAction_mem_deformationSupport_iff_of_smul_eq {I J B : Finset A}
+    {hJB : J ⊆ B} {K : Set X} (hK : ∀ z : Circle, z • K = K) (z : Circle)
+    (p : 𝒜.deformationSpace I hJB) :
+    𝒮.deformationCircleAction I hJB z p ∈ 𝒜.deformationSupport I hJB K ↔
+      p ∈ 𝒜.deformationSupport I hJB K := by
+  conv_lhs => rw [← hK z]
+  exact 𝒮.deformationCircleAction_mem_deformationSupport_iff z p K
+
+end CircleEquivariantAtlas
+
+/-! ### Subatlases -/
+
+namespace CircleEquivariantAtlas
+
+variable {𝒜 : ImplicitAtlas Γ E ρ T act X d} [MulAction Circle X] [ContinuousSMul Circle X]
+
+variable {A' : Type*} [DecidableEq A'] (f : A' ↪ A)
+  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+
+/-- The restriction of a circle-equivariant structure on an implicit atlas `𝒜` to its
+relabelling `𝒜.relabel f hf` along an embedding `f` of index types: the thickening of the
+relabelled atlas at `I` is the thickening of `𝒜` at `f I`, with the same action. -/
+noncomputable def relabel (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary) :
+    CircleEquivariantAtlas (𝒜.relabel f hf).toImplicitAtlasWithBoundary where
+  circleAct I := 𝒮.circleAct (I.map f)
+  continuous_circleAct I := 𝒮.continuous_circleAct _
+  circleAct_act I z g x := by
+    rw [relabelAct_apply]
+    exact 𝒮.circleAct_act _ z _ x
+  baseHomeomorph_circleAct z x := by
+    have H := 𝒮.baseHomeomorph_circleAct z x
+    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
+    rw [baseHomeomorph_relabel]
+    exact H
+  kuranishi_circleAct I α z x := by
+    have H := 𝒮.kuranishi_circleAct _ ⟨f α, Finset.mem_map_of_mem _ α.property⟩ z x
+    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
+    rw [kuranishi_relabel, relabelKuranishi_apply, relabelKuranishi_apply]
+    exact H
+  footprintMap_circleAct I J h z := by
+    have H := 𝒮.footprintMap_circleAct (Finset.map_subset_map (f := f).2 h) z
+    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H
+    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]
+    intro x hx
+    rw [footprintMap_relabel, footprintMap_relabel]
+    exact H ⟨x.val, _⟩ _
+  circleAct_mem_regLocus I z x := by
+    have H := 𝒮.circleAct_mem_regLocus (I.map f) z x
+    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at H ⊢
+    rw [regLocus_relabel]
+    exact H
+  circleAct_mem_boundary I z x hx := by
+    rw [ImplicitAtlas.boundary_toImplicitAtlasWithBoundary] at hx
+    exact hx.elim
+
+@[simp]
+theorem circleAct_relabel (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
+    (I : Finset A') : (𝒮.relabel f hf).circleAct I = 𝒮.circleAct (I.map f) :=
+  (rfl)
+
+/-- A circle-equivariant structure transported along an equality of atlases has the same
+actions. -/
+private theorem circleAct_eqRec {𝒜₁ 𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+    (h : 𝒜₁ = 𝒜₂) (𝒮 : CircleEquivariantAtlas 𝒜₁) :
+    (h ▸ 𝒮 : CircleEquivariantAtlas 𝒜₂).circleAct = 𝒮.circleAct := by
+  subst h
+  rfl
+
+/-- The restriction of a circle-equivariant structure on an implicit atlas `𝒜` to the subatlas
+`𝒜.restrict S hS` on a set `S` of indices whose footprints cover: the thickening of the subatlas
+at `I` is the thickening of `𝒜` at the image of `I`, with the same action. -/
+noncomputable def subatlas (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
+    (S : Set A) (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
+    CircleEquivariantAtlas (𝒜.restrict S hS).toImplicitAtlasWithBoundary :=
+  have hS' : ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ := by
+    simpa only [footprint_restrict] using (𝒜.restrict S hS).iUnion_footprint
+  congrArg ImplicitAtlas.toImplicitAtlasWithBoundary (restrict_eq_relabel 𝒜 S hS hS').symm ▸
+    𝒮.relabel _ hS'
+
+@[simp]
+theorem circleAct_subatlas (𝒮 : CircleEquivariantAtlas 𝒜.toImplicitAtlasWithBoundary)
+    (S : Set A) (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ)
+    (I : Finset S) : (𝒮.subatlas S hS).circleAct I = 𝒮.circleAct (I.map (.subtype (· ∈ S))) := by
+  unfold subatlas
+  exact congrFun (circleAct_eqRec _ _) I
+
+end CircleEquivariantAtlas
+
+end SymplecticGeometry
+
+end
