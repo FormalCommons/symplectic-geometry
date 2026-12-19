@@ -286,22 +286,11 @@ theorem Compatible.exists_cayleyParam_family_of_isClosed [CompactSpace M]
   -- a cutoff `ρ`, equal to `1` on `K` and to `0` off `U`
   obtain ⟨ρ, hρ, hρr, hρ0, hρ1⟩ := exists_contDiff_zero_iff_one_iff_of_isClosed (n := ⊤)
     hU.isClosed_compl hK (disjoint_compl_left_iff_subset.2 hKU)
-  have hc (α : M) : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Q × E ↦
-      inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
-        ((extChartAt I α).symm p.2) (ρ p.1 • ζ p.1 ((extChartAt I α).symm p.2)))
-      (T ×ˢ (extChartAt I α).target) :=
-    ((hρ.comp contDiff_fst).contDiffOn.smul (hζ α)).congr fun p _ ↦ inCoordinates_smul (ρ p.1) _
-  have hb (z : Q) (hz : z ∈ T) (x : M) : (ρ z • ζ z x).toLinearMap ∈
-      (hω.symplecticFormAt x).cayleyBall (J₀.almostComplexStructureAt x) := by
-    have htame := hω.tames_iff.1 h₀.tames x
-    rw [ContinuousLinearMap.toLinearMap_smul]
-    by_cases hzU : z ∈ U
-    · refine htame.balanced_cayleyBall.smul_mem ?_ (hUball z ⟨hzU, hz⟩ x)
+  obtain ⟨J, hJ, hJt, hJc⟩ := h₀.exists_cayleyParam_smul_family hζ hρ.contDiffOn
+    (fun z _ ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (hρr ⟨z, rfl⟩).1]
-      exact (hρr ⟨z, rfl⟩).2
-    · rw [(hρ0 z).1 hzU, zero_smul]
-      exact htame.zero_mem_cayleyBall
-  obtain ⟨J, hJ, hJt, hJc⟩ := h₀.exists_cayleyParam_family hc hb
+      exact (hρr ⟨z, rfl⟩).2)
+    fun z hz hρz x ↦ hUball z ⟨by_contra fun hzU ↦ hρz ((hρ0 z).1 hzU), hz⟩ x
   refine ⟨J, fun z hz x ↦ ?_, hJt, hJc⟩
   rw [hJ z (hKT hz) x, (hρ1 z).1 hz, one_smul]
 
