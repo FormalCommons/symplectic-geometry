@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 /-!
 # Smoothness of sections read in charts
 
-A section `s` of a vector bundle `V` over a manifold `M` is `Cⁿ` at `x₀` as soon as its fibre
+A section `s` of a fibre bundle `V` over a manifold `M`, with fibre a normed space `F`, is `Cⁿ` at `x₀` as soon as its fibre
 coordinates in the trivialization at `x₀`, read through the inverse of the extended chart at `x₀`,
 form a `Cⁿ` map on the chart's target (`Bundle.contMDiffAt_section_of_contDiffOn`). The target need
 not be open: on a manifold with boundary it is a neighbourhood of the base point only within the
