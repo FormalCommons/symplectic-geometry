@@ -44,7 +44,7 @@ def isColimitCofanBiprodSigma : IsColimit (cofanBiprodSigma A B) :=
       (Sigma.hom_ext _ _ fun i ↦ by simp [← hm i]))
 
 /-- If two families `A` and `B` have coproducts, so does `fun i ↦ A i ⊞ B i`. -/
-theorem hasCoproduct_biprod : HasCoproduct fun i ↦ A i ⊞ B i :=
+instance hasCoproduct_biprod : HasCoproduct fun i ↦ A i ⊞ B i :=
   ⟨⟨⟨_, isColimitCofanBiprodSigma A B⟩⟩⟩
 
 end CategoryTheory.Limits

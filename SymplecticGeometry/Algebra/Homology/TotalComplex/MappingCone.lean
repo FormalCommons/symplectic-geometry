@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 public import TauCeti.Algebra.Homology.TotalComplex.MappingCone
 public import TauCeti.CategoryTheory.Exact.HomologicalComplex
+import Mathlib.Algebra.Homology.TotalComplexShift
 import SymplecticGeometry.CategoryTheory.Limits.Shapes.BinaryBiproducts
 
 /-!
@@ -23,9 +24,10 @@ total maps with the total of the map induced on the horizontal mapping cones, an
 `HomologicalComplex₂.totalMappingConeIso_inv_naturality` says the same for the inverse.
 The horizontal mapping cone has a total complex as soon as the source and the target of `ψ` have
 one (`HomologicalComplex₂.hasTotal_mappingCone`), since its terms are binary biproducts of terms
-of the two (`CategoryTheory.Limits.hasCoproduct_biprod`); the reindexing of the summands of `K`
-follows Mathlib's `HasTotal` instance for `HomologicalComplex₂.shiftFunctor₁`. The file also
-describes the inverse of the comparison on the summands of the total complex
+of the two (`CategoryTheory.Limits.hasCoproduct_biprod`); the summands that come from `K`
+are those of the shifted double complex `(HomologicalComplex₂.shiftFunctor₁ C 1).obj K`, which
+has a total complex by Mathlib's `HasTotal` instance for `HomologicalComplex₂.shiftFunctor₁`.
+The file also describes the inverse of the comparison on the summands of the total complex
 (`HomologicalComplex₂.inl_v_f_ιTotal_totalMappingConeIso_inv_f`,
 `HomologicalComplex₂.inr_f_f_ιTotal_totalMappingConeIso_inv_f`).
 
@@ -65,23 +67,10 @@ instance hasTotal_mappingCone : HasTotal (mappingCone ψ) (ComplexShape.up ℤ) 
   let A : ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n} → C := fun ⟨⟨p, q⟩, _⟩ ↦
     (K.X (p + 1)).X q
   let B : ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n} → C := fun ⟨⟨p, q⟩, _⟩ ↦ (L.X p).X q
-  -- the summands of `A` are those of `K.total` in degree `n + 1`, reindexed by `p ↦ p + 1`
-  let e : ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n} ≃
-      ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n + 1} :=
-    { toFun := fun ⟨⟨p, q⟩, h⟩ ↦ ⟨(p + 1, q), by
-        simp only [Set.mem_preimage, ComplexShape.π_def, Set.mem_singleton_iff] at h ⊢
-        omega⟩
-      invFun := fun ⟨⟨p, q⟩, h⟩ ↦ ⟨(p - 1, q), by
-        simp only [Set.mem_preimage, ComplexShape.π_def, Set.mem_singleton_iff] at h ⊢
-        omega⟩
-      left_inv := fun ⟨⟨p, q⟩, h⟩ ↦ by ext <;> simp
-      right_inv := fun ⟨⟨p, q⟩, h⟩ ↦ by ext <;> simp }
+  -- `A` is the degree-`n` family of the shifted bicomplex `(shiftFunctor₁ C 1).obj K`
   have : HasCoproduct A :=
-    hasCoproduct_of_equiv_of_iso
-      (K.toGradedObject.mapObjFun (ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ)) (n + 1)) _ e
-      fun ⟨⟨_, _⟩, _⟩ ↦ Iso.refl _
+    inferInstanceAs (HasCoproduct (((shiftFunctor₁ C 1).obj K).toGradedObject.mapObjFun _ n))
   have : HasCoproduct B := inferInstanceAs (HasCoproduct (L.toGradedObject.mapObjFun _ n))
-  have := hasCoproduct_biprod A B
   exact hasCoproduct_of_equiv_of_iso (fun x ↦ A x ⊞ B x) _ (Equiv.refl _) fun ⟨⟨p, q⟩, _⟩ ↦
     (HomologicalComplex.eval C _ q).mapIso
         (HomologicalComplex.homotopyCofiber.XIsoBiprod ψ p (p + 1) rfl) ≪≫
