@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HalfBall
-import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
+import TauCeti.Analysis.Convex.Topology
 
 /-!
 # The relative cone from a closed half-ball to a star-convex set over its centre
@@ -69,7 +70,7 @@ be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset, and
 `φ : M → {x | 0 ≤ f x}` a chart to a half-space of a finite-dimensional space, `f ≠ 0`, with
 `p ∈ φ.source`, `φ p` on the hyperplane `f = 0`, `closedBall (φ p) r` in the target of `φ`, the
 interior points of `M` in the source of `φ` being those that `φ` sends to `f > 0`, and the
-half-ball `φ.chartBall p r` inside `M° ∪ int N`. Let `0 ≤ s < r`,
+half-ball `φ.chartBall p r` inside `M° ∪ int N`. Let `s < r`,
 `B = φ.symm '' closedBall (φ p) s`,
 and `σ = φ.symm '' K ⊆ B` for a compact set `K` in the target of `φ` that contains `φ p`, is
 star-convex about it in `E`, and meets the hyperplane only at `φ p`. Then the restriction of
@@ -79,23 +80,22 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall (hN : IsTameBoundarySu
     (hp : p ∈ φ.source) (hp0 : f (φ p) = 0) (hpr : closedBall (φ p) r ⊆ φ.target)
     (hint : ∀ y ∈ φ.source, y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < f (φ y))
     (hW : φ.chartBall p r ⊆ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N)
-    {s : ℝ} (hs : 0 ≤ s) (hsr : s < r) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
+    {s : ℝ} (hsr : s < r) {K : Set {x : E | 0 ≤ f x}} (hKc : IsCompact K)
     (hKφ : K ⊆ φ.target) (hK : StarConvex ℝ (φ p : E) (Subtype.val '' K)) (hpK : φ p ∈ K)
     (hK0 : ∀ x ∈ K, f x = 0 → x = φ p) {B σ : Compacts M}
     (hB : (B : Set M) = φ.symm '' closedBall (φ p) s) (hσ : (σ : Set M) = φ.symm '' K)
     (hσB : σ ≤ B) :
     IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hσB).op) := by
+  have hpσ : p ∈ (σ : Set M) := by
+    rw [hσ]
+    exact ⟨φ p, hpK, φ.left_inv hp⟩
+  obtain ⟨x, hx, -⟩ : p ∈ φ.symm '' closedBall (φ p) s := hB ▸ hσB hpσ
+  have hs : 0 ≤ s := nonempty_closedBall.1 ⟨x, hx⟩
   -- on the half-ball, the points of `N` are those that `φ` sends to the hyperplane
-  have hbd {y : M} (hy : y ∈ φ.source) (hyN : y ∈ N) : f (φ y) = 0 := by
-    refine ((φ y).property.eq_or_lt.resolve_right fun h ↦ ?_).symm
-    exact (ModelWithCorners.disjoint_interior_boundary (I := 𝓡∂ (n + 1))).le_bot
-      ⟨(hint y hy).2 h, hN.subset_boundary hyN⟩
-  have hNφ : ∀ y ∈ φ.source ∩ φ ⁻¹' ball (φ p) r, y ∈ N ↔ f (φ y) = 0 := by
-    refine fun y hy ↦ ⟨hbd hy.1, fun h0 ↦ ?_⟩
-    refine (𝓡∂ (n + 1)).interiorUnionInteriorOpens_inter_boundary_subset N
-      ⟨hW (φ.mem_chartBall.2 hy), ?_⟩
-    rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy.1, h0]
-    exact lt_irrefl 0
+  have hbd {y : M} (hy : y ∈ φ.source) (hyN : y ∈ N) : f (φ y) = 0 :=
+    (mem_boundary_iff_apply_eq_zero φ hint hy).1 (hN.subset_boundary hyN)
+  have hNφ : ∀ y ∈ φ.source ∩ φ ⁻¹' ball (φ p) r, y ∈ N ↔ f (φ y) = 0 := fun y hy ↦
+    mem_iff_apply_eq_zero_of_mem_chartBall φ hint hN.subset_boundary hW (φ.mem_chartBall.2 hy)
   have hpN : p ∈ N := (hNφ p ⟨hp, mem_ball_self (hs.trans_lt hsr)⟩).2 hp0
   have hsφ : closedBall (φ p) s ⊆ φ.target :=
     (closedBall_subset_closedBall hsr.le).trans hpr
@@ -132,7 +132,7 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall (hN : IsTameBoundarySu
       IsIso (localHomologyRestriction S h n) := by
     rintro T U h rfl rfl
     exact isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace S φ hf
-      (q := ⟨p, hpN⟩) hp hp0 (ball_subset_closedBall.trans hpr) hNφ hs hsr n
+      (q := ⟨p, hpN⟩) hp (ball_subset_closedBall.trans hpr) hNφ hs hsr n
   have hG := hres ((relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))).monotone
     hσB) hσN hBN
   rw [relativeConeHomologyZeroKSheaf_obj]
@@ -160,14 +160,10 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_segment
     (hσB : σ ≤ B) :
     IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hσB).op) := by
   set I := segment ℝ (φ p : E) (φ p + t • v)
-  have hs : 0 ≤ s := (mul_nonneg ht (norm_nonneg v)).trans hts
-  have hIc : IsCompact I := by
-    rw [show I = _ from segment_eq_image' ℝ _ _]
-    exact isCompact_Icc.image (by fun_prop)
-  have hIs : I ⊆ closedBall (φ p : E) s := (convex_closedBall _ _).segment_subset
-    (mem_closedBall_self hs) (by
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht]
-      exact hts)
+  have hIs : I ⊆ closedBall (φ p : E) s := (segment_subset_closedBall_left _ _).trans
+    (closedBall_subset_closedBall (by
+      rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht]
+      exact hts))
   have hIH : I ⊆ {x : E | 0 ≤ f x} := (convex_halfSpace_ge f.toLinearMap.isLinear 0).segment_subset
     (φ p).property (by
       rw [mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
@@ -176,8 +172,8 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_segment
     hpr (closedBall_subset_closedBall hsr.le (by
       rw [mem_closedBall, Subtype.dist_eq]
       exact hIs hx))
-  refine isIso_relativeConeHomologyZeroKSheaf_map_halfBall S hN hf φ hp hp0 hpr hint hW hs hsr
-    (Topology.IsInducing.subtypeVal.isCompact_preimage' hIc
+  refine isIso_relativeConeHomologyZeroKSheaf_map_halfBall S hN hf φ hp hp0 hpr hint hW hsr
+    (Topology.IsInducing.subtypeVal.isCompact_preimage' (isCompact_segment ℝ _ _)
       (by rwa [Subtype.range_coe])) hKφ ?_ (left_mem_segment ℝ _ _) ?_ hB hσ hσB
   · rw [Subtype.image_preimage_coe]
     exact ((convex_halfSpace_ge f.toLinearMap.isLinear 0).inter (convex_segment _ _)).starConvex
