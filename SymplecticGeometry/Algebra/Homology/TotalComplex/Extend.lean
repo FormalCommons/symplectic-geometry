@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.TotalComplex
 import Mathlib.Tactic.Ring
+import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
 # Totals of bicomplexes commute with extension along embeddings
@@ -74,10 +75,9 @@ variable (C) (e₁ : c₁.Embedding c₁') (e₂ : c₂.Embedding c₂')
 `e₂ : c₂.Embedding c₂'` of both complex shapes: each column is extended along `e₂`, and then
 the resulting complex of columns is extended along `e₁`. Its term in bidegree `(e₁.f i, e₂.f j)`
 is `(K.X i).X j` (`HomologicalComplex₂.extendFunctorObjXXIso`), and its other terms are zero. -/
-@[expose, simps obj map]
-def extendFunctor : HomologicalComplex₂ C c₁ c₂ ⥤ HomologicalComplex₂ C c₁' c₂' where
-  obj K := (((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K).extend e₁
-  map φ := HomologicalComplex.extendMap (((e₂.extendFunctor C).mapHomologicalComplex c₁).map φ) e₁
+@[expose, simps! obj map]
+def extendFunctor : HomologicalComplex₂ C c₁ c₂ ⥤ HomologicalComplex₂ C c₁' c₂' :=
+  (e₂.extendFunctor C).mapHomologicalComplex c₁ ⋙ e₁.extendFunctor (HomologicalComplex C c₂')
 
 variable {C}
 
@@ -126,16 +126,13 @@ lemma extendFunctorObjXXIso_hom_naturality (φ : K ⟶ L) {i : ι₁} {j : ι₂
     (((extendFunctor C e₁ e₂).map φ).f i').f j' ≫ (L.extendFunctorObjXXIso hi hj).hom =
       (K.extendFunctorObjXXIso hi hj).hom ≫ (φ.f i).f j := by
   unfold extendFunctor
-  dsimp only
+  dsimp only [Functor.comp_obj, Functor.comp_map, ComplexShape.Embedding.extendFunctor_obj,
+    ComplexShape.Embedding.extendFunctor_map]
   rw [extendFunctorObjXXIso_hom, extendFunctorObjXXIso_hom]
   rw [HomologicalComplex.extendMap_f _ e₁ hi]
   simp only [HomologicalComplex.comp_f, Category.assoc, Functor.mapHomologicalComplex_map_f,
     ComplexShape.Embedding.extendFunctor_map]
-  have key {X Y : HomologicalComplex C c₂'} (a : X ≅ Y) {Z : C} (g : Y.X j' ⟶ Z) :
-      a.inv.f j' ≫ a.hom.f j' ≫ g = g := by
-    rw [← Category.assoc, ← HomologicalComplex.comp_f, a.inv_hom_id, HomologicalComplex.id_f,
-      Category.id_comp]
-  simp [key, HomologicalComplex.extendMap_f _ e₂ hj]
+  simp [HomologicalComplex.extendMap_f _ e₂ hj]
 
 variable (K)
 
@@ -147,13 +144,13 @@ lemma extendFunctorObjXXIso_inv_d_f {i i₁ : ι₁} {j : ι₂} {i' i₁' : ι�
     (K.extendFunctorObjXXIso hi hj).inv ≫ (((extendFunctor C e₁ e₂).obj K).d i' i₁').f j' =
       (K.d i i₁).f j ≫ (K.extendFunctorObjXXIso hi₁ hj).inv := by
   unfold extendFunctor
-  dsimp only
+  dsimp only [Functor.comp_obj, Functor.comp_map, ComplexShape.Embedding.extendFunctor_obj,
+    ComplexShape.Embedding.extendFunctor_map]
   rw [extendFunctorObjXXIso_inv, extendFunctorObjXXIso_inv]
   rw [HomologicalComplex.extend_d_eq _ e₁ hi hi₁]
   simp only [HomologicalComplex.comp_f, Category.assoc, Functor.mapHomologicalComplex_obj_d,
     ComplexShape.Embedding.extendFunctor_map]
-  rw [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id, HomologicalComplex.id_f,
-    Category.id_comp, HomologicalComplex.extendMap_f _ e₂ hj]
+  rw [HomologicalComplex.inv_hom_id_f_assoc, HomologicalComplex.extendMap_f _ e₂ hj]
   simp
 
 /-- The vertical differential of the extension of a bicomplex, between terms in the images
@@ -164,7 +161,8 @@ lemma extendFunctorObjXXIso_inv_X_d {i : ι₁} {j j₁ : ι₂} {i' : ι₁'} {
     (K.extendFunctorObjXXIso hi hj).inv ≫ (((extendFunctor C e₁ e₂).obj K).X i').d j' j₁' =
       (K.X i).d j j₁ ≫ (K.extendFunctorObjXXIso hi hj₁).inv := by
   unfold extendFunctor
-  dsimp only
+  dsimp only [Functor.comp_obj, Functor.comp_map, ComplexShape.Embedding.extendFunctor_obj,
+    ComplexShape.Embedding.extendFunctor_map]
   rw [extendFunctorObjXXIso_inv, extendFunctorObjXXIso_inv]
   rw [Category.assoc, HomologicalComplex.Hom.comm, ← Category.assoc, ← Category.assoc]
   congr 1
@@ -183,6 +181,8 @@ lemma extendFunctor_obj_d_eq_zero {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i')
     (hr : ¬ c₁.Rel i (c₁.next i)) (i₁' : ι₁') :
     ((extendFunctor C e₁ e₂).obj K).d i' i₁' = 0 := by
   unfold extendFunctor
+  dsimp only [Functor.comp_obj, Functor.comp_map, ComplexShape.Embedding.extendFunctor_obj,
+    ComplexShape.Embedding.extendFunctor_map]
   exact HomologicalComplex.extend_d_from_eq_zero _ e₁ i' i₁' i hi hr
 
 /-- The vertical differential of the extension of a bicomplex vanishes on the terms
@@ -191,7 +191,8 @@ lemma extendFunctor_obj_X_d_eq_zero {i : ι₁} {j : ι₂} {i' : ι₁'} {j' : 
     (hj : e₂.f j = j') (hr : ¬ c₂.Rel j (c₂.next j)) (j₁' : ι₂') :
     (((extendFunctor C e₁ e₂).obj K).X i').d j' j₁' = 0 := by
   unfold extendFunctor
-  dsimp only
+  dsimp only [Functor.comp_obj, Functor.comp_map, ComplexShape.Embedding.extendFunctor_obj,
+    ComplexShape.Embedding.extendFunctor_map]
   rw [← cancel_epi (((((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K).extendXIso e₁
     hi).inv.f j'), comp_zero, HomologicalComplex.Hom.comm]
   dsimp only [Functor.mapHomologicalComplex_obj_X, ComplexShape.Embedding.extendFunctor_obj]
@@ -468,8 +469,8 @@ lemma totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n
 lemma totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') :
     (K.totalExtendIso h).inv.f n' =
       (K.totalExtendXIso h hn).hom ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv := by
-  rw [← cancel_epi ((K.totalExtendIso h).hom.f n'), ← HomologicalComplex.comp_f,
-    Iso.hom_inv_id, HomologicalComplex.id_f, totalExtendIso_hom_f h K hn]
+  rw [← cancel_epi ((K.totalExtendIso h).hom.f n'), HomologicalComplex.hom_inv_id_f,
+    totalExtendIso_hom_f h K hn]
   simp
 
 /-- On the summand of `K` in bidegree `(i, j)`, the isomorphism
