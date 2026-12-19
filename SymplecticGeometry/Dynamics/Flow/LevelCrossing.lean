@@ -36,8 +36,8 @@ If instead `f` is monotone along the orbit of `x` and `f x < c`, the crossing ti
 nonnegative (`Flow.levelCrossingTime_nonneg_of_monotone`): the orbit lies below the level at
 every negative time, and the convention gives `0` when it never meets the level.
 
-More generally than for levels, if every orbit of an invariant set `W` meets each of two sets `S`
-and `S'` at exactly one time, then following the flow from `S'` to `S` is a bijection of
+More generally than for levels, if every orbit of an invariant set `W` meets a set `S'` at exactly
+one time and a set `S` at most once, then following the flow from `S'` to `S` is a bijection of
 `W ∩ S'` onto `W ∩ S` (`Flow.bijOn_inter_of_existsUnique`). For two levels of one function
 along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCrossingTime`.
 
@@ -54,8 +54,8 @@ along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCros
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
-* `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between two sets that every orbit
-  of an invariant set meets once.
+* `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
+  of an invariant set meets once and a set that it meets at most once.
 -/
 
 public section
@@ -140,11 +140,11 @@ theorem levelCrossingTime_nonneg_of_monotone {X : Type*} [TopologicalSpace X] {�
   · exact (levelCrossingTime_of_forall_ne (not_exists.1 h)).ge
 
 /-- **Moving between two sets that every orbit meets once.** Let `W` be an invariant set of the
-flow `φ`, and `S`, `S'` two sets that the orbit of every point of `W` meets at exactly one time.
-If `τ` sends each point `x` of `W ∩ S'` to a time at which its orbit lies in `S`, then
-`x ↦ φ (τ x) x` is a bijection from `W ∩ S'` onto `W ∩ S`. -/
+flow `φ`, `S'` a set that the orbit of every point of `W` meets at exactly one time, and `S` a set
+that it meets at most once. If `τ` sends each point `x` of `W ∩ S'` to a time at which its orbit
+lies in `S`, then `x ↦ φ (τ x) x` is a bijection from `W ∩ S'` onto `W ∩ S`. -/
 theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X}
-    {W S S' : Set X} (hW : IsInvariant φ W) (hS : ∀ x ∈ W, ∃! t, φ t x ∈ S)
+    {W S S' : Set X} (hW : IsInvariant φ W) (hS : ∀ x ∈ W, {t | φ t x ∈ S}.Subsingleton)
     (hS' : ∀ x ∈ W, ∃! t, φ t x ∈ S') {τ : X → ℝ} (hτ : ∀ x ∈ W ∩ S', φ (τ x) x ∈ S) :
     Set.BijOn (fun x ↦ φ (τ x) x) (W ∩ S') (W ∩ S) := by
   refine ⟨fun x hx ↦ ⟨hW _ hx.1, hτ x hx⟩, fun x hx y hy hxy ↦ ?_, fun z hz ↦ ?_⟩
@@ -157,8 +157,9 @@ theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow 
     rw [hyx, h0, map_zero_apply]
   · obtain ⟨s, hs, -⟩ := hS' z hz.1
     have hy : φ s z ∈ W ∩ S' := ⟨hW s hz.1, hs⟩
-    have hτs : τ (φ s z) + s = 0 := (hS z hz.1).unique (by rw [φ.map_add]; exact hτ _ hy)
-      (by rw [map_zero_apply]; exact hz.2)
+    have hτs : τ (φ s z) + s = 0 := hS z hz.1
+      (by rw [Set.mem_ofPred_eq, φ.map_add]; exact hτ _ hy)
+      (by rw [Set.mem_ofPred_eq, map_zero_apply]; exact hz.2)
     exact ⟨φ s z, hy, by dsimp only; rw [← φ.map_add, hτs, map_zero_apply]⟩
 
 end Flow

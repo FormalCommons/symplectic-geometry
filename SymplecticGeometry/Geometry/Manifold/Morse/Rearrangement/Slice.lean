@@ -84,15 +84,13 @@ theorem signedTrajectoryCount_eq_finsum_of_existsUnique
       ∑ᶠ y ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet q ∩ S,
         hX.trajectorySign φp φq op oq hpq y := by
   have hne : p ≠ q := by rintro rfl; omega
-  have hmid : ∀ y ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet q,
-      ∃! t, hX.flow t y ∈ {z | f z = (f p + f q) / 2} := fun y hy ↦ by
-    have h := hX.mem_Ioo_of_mem_unstableSet_inter_stableSet hne hy
-    exact hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy (by linarith [h.1, h.2])
-      (by linarith [h.1, h.2])
   choose! τ hτ using fun y hy ↦ (hS y hy).exists
   rw [signedTrajectoryCount_def, morseTrajectorySlice_eq_inter]
   refine finsum_mem_eq_of_bijOn _ (Flow.bijOn_inter_of_existsUnique
-    (hX.flow.isInvariant_unstableSet_inter_stableSet p q) hS hmid fun y hy ↦ hτ y hy.1)
+    (hX.flow.isInvariant_unstableSet_inter_stableSet p q)
+    (fun y hy _ hs _ ht ↦ (hS y hy).unique hs ht)
+    (fun _ hy ↦ hX.existsUnique_flow_eq_midpoint_of_mem_unstableSet_inter_stableSet hne hy)
+    fun y hy ↦ hτ y hy.1)
     fun y hy ↦ ?_
   exact (trajectorySign_flow hφp hφq hMS hf hy.1 _).symm
 
@@ -137,15 +135,8 @@ theorem signedTrajectoryCount_eq_finsum_morseTrajectorySlice
   have hne : p ≠ q := by rintro rfl; omega
   have hfl := hX.flow_congr hX'
   rw [morseTrajectorySlice_eq_inter, ← hfl]
-  by_cases hW : (hX.flow.unstableSet p ∩ hX.flow.stableSet q).Nonempty
-  · obtain ⟨y₀, hy₀⟩ := hW
-    have hg := hX'.mem_Ioo_of_mem_unstableSet_inter_stableSet hne (hfl ▸ hy₀)
-    refine signedTrajectoryCount_eq_finsum_level hφp hφq hMS hf hX'.mdifferentiable.continuous
-      (fun y hy ↦ hfl ▸ hX'.strictAnti_flow_of_mem_unstableSet_inter_stableSet hne (hfl ▸ hy))
-      ⟨by linarith [hg.1, hg.2], by linarith [hg.1, hg.2]⟩
-  · -- Without trajectories from `p` to `q`, both sums are empty.
-    rw [not_nonempty_iff_eq_empty] at hW
-    rw [signedTrajectoryCount_def, morseTrajectorySlice_eq_inter, hW, empty_inter, empty_inter]
+  exact signedTrajectoryCount_eq_finsum_of_existsUnique hφp hφq hMS hf fun y hy ↦
+    hfl ▸ hX'.existsUnique_flow_eq_midpoint_of_mem_unstableSet_inter_stableSet hne (hfl ▸ hy)
 
 end IsAdaptedPseudoGradient
 
