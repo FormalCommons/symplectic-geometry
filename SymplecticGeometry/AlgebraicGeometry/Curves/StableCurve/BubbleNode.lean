@@ -41,8 +41,8 @@ component of `C` keeps its special points, and the new sphere has the three spec
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_some`,
-  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_none`: the special points of
-  the components.
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_none`: the special
+  points of the components.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_bubbleNode_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleNode`: inserting the new sphere at a
   node keeps stability.
@@ -102,7 +102,8 @@ theorem bubbleNodeFlagPoint_injective : Function.Injective (C.bubbleNodeFlagPoin
   have hfp := @(flagPoint_injective C.data).eq_iff
   rintro ⟨_ | g₁, _ | _⟩ ⟨_ | g₂, _ | _⟩ h <;>
     simp only [bubbleNodeFlagPoint, Bool.false_eq_true, and_false, and_true, ite_false] at h ⊢
-  all_goals (try split_ifs at h) <;> (try simp only [hinj, hfp, Prod.mk.injEq] at h) <;> clear hinj hfp <;>
+  all_goals
+    (try split_ifs at h) <;> (try simp only [hinj, hfp, Prod.mk.injEq] at h) <;> clear hinj hfp <;>
     first
       | exact absurd h (toOptionSigma_ne_mk_none _ _)
       | exact absurd h.symm (toOptionSigma_ne_mk_none _ _)
@@ -245,7 +246,8 @@ theorem bubbleNodeDartEquiv_some_false (g : C.Flag) :
   simp [bubbleNodeDartEquiv]
 
 @[simp]
-theorem bubbleNodeDartEquiv_some_self_true : C.bubbleNodeDartEquiv f (some f, true) = .inr false := by
+theorem bubbleNodeDartEquiv_some_self_true :
+    C.bubbleNodeDartEquiv f (some f, true) = .inr false := by
   simp [bubbleNodeDartEquiv]
 
 @[simp]
@@ -280,6 +282,8 @@ def serreGraphBubbleNodeIso :
   map_rev := by
     let Γ := serreGraph C.data
     have hrev : Γ.rev (f, false) = (f, true) := serreGraph_rev _
+    have hne {g : C.Flag} {b c : Bool} (hg : g ≠ f) : ((g, b) : C.Flag × Bool) ≠ (f, c) :=
+      fun h ↦ hg (congrArg Prod.fst h)
     rintro ⟨_ | g, _ | _⟩ <;> simp only [serreGraph_rev, Bool.not_false, Bool.not_true]
     · rw [bubbleNodeDartEquiv_none_true, bubbleNodeDartEquiv_none_false]
       exact (SerreGraph.subdivideRev_inr (Γ := Γ) (f, false) true).symm
@@ -291,14 +295,14 @@ def serreGraphBubbleNodeIso :
         exact (SerreGraph.subdivideRev_inl_self (Γ := Γ) (g, false)).symm
       · rw [bubbleNodeDartEquiv_some_of_ne hg true, bubbleNodeDartEquiv_some_false]
         exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, false))
-          (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) h)) (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) (h.trans hrev)))).symm
+          (hne hg) fun h ↦ hne hg (h.trans hrev)).symm
     · by_cases hg : g = f
       · subst hg
         rw [bubbleNodeDartEquiv_some_self_true, bubbleNodeDartEquiv_some_false]
         exact (SerreGraph.subdivideRev_inr (Γ := Γ) (g, false) false).symm
       · rw [bubbleNodeDartEquiv_some_false, bubbleNodeDartEquiv_some_of_ne hg true]
         exact (SerreGraph.subdivideRev_inl_of_ne (Γ := Γ) (a := (f, false)) (e := (g, true))
-          (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) h)) (fun h ↦ hg (congrArg (Prod.fst : C.Flag × Bool → C.Flag) (h.trans hrev)))).symm
+          (hne hg) fun h ↦ hne hg (h.trans hrev)).symm
 
 /-- The Serre graph of `C.bubbleNodeData f` is a tree. -/
 theorem isTree_serreGraph_bubbleNodeData : (serreGraph (C.bubbleNodeData f)).IsTree :=
@@ -340,41 +344,49 @@ theorem bubbleNodeMarking_point_none :
     (C.bubbleNodeMarking f).point none = ⟨none, ((1 : ℂ) : OnePoint ℂ)⟩ :=
   (rfl)
 
+variable {C f} in
 /-- A node `g ≠ f` of `C` is the node `some g` of `C.bubbleNode f`, with the same points. -/
 theorem flagPoint_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
     flagPoint (C.bubbleNodeData f) (some g, b) = C.toOptionSigma (flagPoint C.data (g, b)) := by
   rw [flagPoint_bubbleNodeData]
   simp only [bubbleNodeFlagPoint, hg, false_and, ↓reduceIte]
 
-/-- The node `some f` of `C.bubbleNode f` has the point of `f` on `C.data.fst f` as first
-point. -/
+/-- The first point of the node `some g` of `C.bubbleNode f` is the first point of the node `g`
+of `C`; for `g = f`, this is the point of `f` on `C.data.fst f`. -/
 @[simp]
-theorem flagPoint_bubbleNodeData_some_self_false :
-    flagPoint (C.bubbleNodeData f) (some f, false) = C.toOptionSigma (flagPoint C.data (f, false))
-    := by
-  rw [flagPoint_bubbleNodeData]
+theorem fstPoint_bubbleNodeData_some (g : C.Flag) :
+    fstPoint (C.bubbleNodeData f) (some g) = C.toOptionSigma (fstPoint C.data g) := by
+  rw [← flagPoint_false, ← flagPoint_false, flagPoint_bubbleNodeData]
   simp only [bubbleNodeFlagPoint, Bool.false_eq_true, and_false, ↓reduceIte]
 
-/-- The node `some f` of `C.bubbleNode f` has the point `0` of the new sphere as second
-point. -/
+variable {C f} in
+/-- The second point of the node `some g` of `C.bubbleNode f`, for `g ≠ f`, is the second point
+of the node `g` of `C`. -/
+theorem sndPoint_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) :
+    sndPoint (C.bubbleNodeData f) (some g) = C.toOptionSigma (sndPoint C.data g) := by
+  rw [← flagPoint_true, ← flagPoint_true, flagPoint_bubbleNodeData_some_of_ne hg]
+
+/-- The second point of the node `some f` of `C.bubbleNode f` is the point `0` of the new
+sphere. -/
 @[simp]
-theorem flagPoint_bubbleNodeData_some_self_true :
-    flagPoint (C.bubbleNodeData f) (some f, true) = ⟨none, ((0 : ℂ) : OnePoint ℂ)⟩ := by
-  rw [flagPoint_bubbleNodeData]
+theorem sndPoint_bubbleNodeData_some_self :
+    sndPoint (C.bubbleNodeData f) (some f) = ⟨none, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  rw [← flagPoint_true, flagPoint_bubbleNodeData]
   simp only [bubbleNodeFlagPoint, and_self, ↓reduceIte]
 
-/-- The node `none` of `C.bubbleNode f` has the point `∞` of the new sphere as first point. -/
+/-- The first point of the node `none` of `C.bubbleNode f` is the point `∞` of the new
+sphere. -/
 @[simp]
-theorem flagPoint_bubbleNodeData_none_false :
-    flagPoint (C.bubbleNodeData f) (none, false) = ⟨none, OnePoint.infty⟩ := by
-  rw [flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+theorem fstPoint_bubbleNodeData_none :
+    fstPoint (C.bubbleNodeData f) none = ⟨none, OnePoint.infty⟩ := by
+  rw [← flagPoint_false, flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
 
-/-- The node `none` of `C.bubbleNode f` has the point of `f` on `C.data.snd f` as second
-point. -/
+/-- The second point of the node `none` of `C.bubbleNode f` is the point of `f` on
+`C.data.snd f`. -/
 @[simp]
-theorem flagPoint_bubbleNodeData_none_true :
-    flagPoint (C.bubbleNodeData f) (none, true) = C.toOptionSigma (flagPoint C.data (f, true)) := by
-  rw [flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+theorem sndPoint_bubbleNodeData_none :
+    sndPoint (C.bubbleNodeData f) none = C.toOptionSigma (sndPoint C.data f) := by
+  rw [← flagPoint_true, ← flagPoint_true, flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
 
 /-! ### Special points and stability -/
 
