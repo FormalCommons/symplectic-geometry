@@ -69,33 +69,48 @@ variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {F : Type
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 /-- The map of pairs from the universe lift of `(E, E ∖ {0})` to `(F, F ∖ {0})` that a linear
-isometry `f : E →ₗᵢ[ℝ] F` induces. -/
+isometry `f : E →ₗᵢ[ℝ] F` induces: the isomorphism `TopPair.uliftFunctorObjOfSubsetIso` with the
+pair of the lift of `E` and the preimage of `E ∖ {0}`, followed by the map of pairs that `f` induces
+on the lift of `E`. -/
 def _root_.LinearIsometry.uliftComplZeroPairHom (f : E →ₗᵢ[ℝ] F) :
     TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) ⟶
       TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F)) :=
-  TopPair.ofHom
-    (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
-      (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
-    (TopCat.ofHom ((⟨fun x ↦ ⟨f x, fun h ↦ x.property (f.injective (h.trans f.map_zero.symm))⟩,
-        (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩ :
-          C(({0}ᶜ : Set E), ({0}ᶜ : Set F))).comp
-      (TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
-    (by ext; rfl)
+  (TopPair.uliftFunctorObjOfSubsetIso ({0}ᶜ : Set (TopCat.of E))).hom ≫
+    TopPair.ofSubsetMap
+      (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
+        (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
+      fun _ hx h ↦ hx (f.injective (h.trans f.map_zero.symm))
+
+/-- The definition of `LinearIsometry.uliftComplZeroPairHom`. -/
+lemma _root_.LinearIsometry.uliftComplZeroPairHom_def (f : E →ₗᵢ[ℝ] F) :
+    f.uliftComplZeroPairHom =
+      (TopPair.uliftFunctorObjOfSubsetIso ({0}ᶜ : Set (TopCat.of E))).hom ≫
+        TopPair.ofSubsetMap (B' := ({0}ᶜ : Set (TopCat.of F)))
+          (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
+            (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
+          fun _ hx h ↦ hx (f.injective (h.trans f.map_zero.symm)) :=
+  (rfl)
 
 /-- On the ambient spaces, `LinearIsometry.uliftComplZeroPairHom` is `f` at the point that a point
 of the universe lift comes from. -/
 lemma _root_.LinearIsometry.uliftComplZeroPairHom_fst_apply (f : E →ₗᵢ[ℝ] F)
     (x : TopCat.uliftFunctor.{u}.obj (TopCat.of E)) :
-    TopPair.Hom.fst f.uliftComplZeroPairHom x = f ((TopCat.of E).uliftFunctorObjHomeo.symm x) :=
-  (rfl)
+    TopPair.Hom.fst f.uliftComplZeroPairHom x = f ((TopCat.of E).uliftFunctorObjHomeo.symm x) := by
+  rw [f.uliftComplZeroPairHom_def, TopPair.Hom.fst_comp, TopCat.comp_app,
+    TopPair.uliftFunctorObjOfSubsetIso_hom_fst_apply]
+  exact TopPair.ofSubsetMap_fst_apply _ _ x
 
 /-- On the punctured spaces, `LinearIsometry.uliftComplZeroPairHom` is `f` at the point that a
 point of the universe lift comes from. -/
 lemma _root_.LinearIsometry.coe_uliftComplZeroPairHom_snd_apply (f : E →ₗᵢ[ℝ] F)
     (x : TopCat.uliftFunctor.{u}.obj (TopCat.of ({0}ᶜ : Set E))) :
     (TopPair.Hom.snd f.uliftComplZeroPairHom x).val =
-      f ((TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.symm x) :=
-  (rfl)
+      f ((TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.symm x) := by
+  rw [f.uliftComplZeroPairHom_def]
+  refine (TopPair.ofSubsetMap_snd_apply _ _ (TopPair.Hom.snd
+    (TopPair.uliftFunctorObjOfSubsetIso ({0}ᶜ : Set (TopCat.of E))).hom x)).trans ?_
+  rw [TopPair.coe_uliftFunctorObjOfSubsetIso_hom_snd_apply]
+  simp
 
 /-- Radial projection onto the unit sphere commutes with `LinearIsometry.uliftComplZeroPairHom`
 and `LinearIsometry.uliftUnitSphereHom`. -/
