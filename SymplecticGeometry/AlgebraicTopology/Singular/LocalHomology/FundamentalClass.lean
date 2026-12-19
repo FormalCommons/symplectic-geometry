@@ -40,8 +40,9 @@ of each simplex.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (the fundamental
-  class) and Section 3.A (change of coefficients).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (the fundamental class)
+  and Section 3.A (change of coefficients).
 -/
 
 public section

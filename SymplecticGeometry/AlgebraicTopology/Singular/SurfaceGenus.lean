@@ -35,7 +35,8 @@ Ceti's `TauCeti.HomologicalOrientation.eulerChar_eq_two_sub_two_mul_genus` toget
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1, Corollary 2.14.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1, Corollary 2.14.
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017]
 -/
 

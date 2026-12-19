@@ -68,8 +68,9 @@ with the homotopy in place of the Alexander–Whitney map.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.B, the cross product and its associativity.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B, the cross product and
+  its associativity.
 * [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
   Amer. J. Math. 75 (1953).
 -/

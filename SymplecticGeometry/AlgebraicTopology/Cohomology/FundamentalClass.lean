@@ -54,9 +54,9 @@ because a connected manifold is path connected.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.1 (the Kronecker pairing) and Section 3.3 (fundamental classes, the cap product and
-  Poincaré duality, Theorem 3.30).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (the Kronecker pairing)
+  and Section 3.3 (fundamental classes, the cap product and Poincaré duality, Theorem 3.30).
 -/
 
 public section

@@ -52,8 +52,9 @@ loop `Circle.expLoop`, `t ↦ exp (2πit)`, whose class is minus the generator
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (orientations
-  and fundamental classes).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (orientations and
+  fundamental classes).
 -/
 
 public section

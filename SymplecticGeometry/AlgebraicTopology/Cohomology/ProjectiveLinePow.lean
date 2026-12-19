@@ -41,8 +41,8 @@ the product on `Pᵐ⁺¹` back to a nonzero multiple of `pr₁^* θ ⌣ pr₂^*
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Theorem 3.15 (the Künneth
-  formula).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 3.15 (the Künneth formula).
 -/
 
 public section

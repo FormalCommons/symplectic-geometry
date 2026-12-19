@@ -20,7 +20,8 @@ model `X` over the image of an embedding is usually given.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 0.16.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 0.16.
 -/
 
 public section

@@ -57,8 +57,9 @@ same simplices and the coefficients cast to `ℝ`
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Chapter 18 (the de Rham theorem).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.1 (the Kronecker
-  pairing and change of coefficients).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (the Kronecker pairing
+  and change of coefficients).
 -/
 
 public section

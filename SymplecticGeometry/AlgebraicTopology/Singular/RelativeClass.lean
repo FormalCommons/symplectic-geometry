@@ -41,8 +41,9 @@ pair of `P`, its faces lifted to singular simplices of `A` (`TopPair.liftSimplex
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1, relative
-  homology groups and the long exact sequence of a pair.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1, relative homology
+  groups and the long exact sequence of a pair.
 -/
 
 public section

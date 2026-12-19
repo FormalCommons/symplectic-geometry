@@ -18,8 +18,9 @@ is a cup product, which vanishes by Tau Ceti's `TopCat.singularCup_eq_zero_of_un
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §3.2 (the relative cup
-  product `Hᵏ(X, A) × Hˡ(X, B) → Hᵏ⁺ˡ(X, A ∪ B)` for open `A` and `B`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §3.2 (the relative cup product
+  `Hᵏ(X, A) × Hˡ(X, B) → Hᵏ⁺ˡ(X, A ∪ B)` for open `A` and `B`).
 -/
 
 public section

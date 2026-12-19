@@ -39,8 +39,9 @@ determined by these images.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, Proposition 2.6
-  (the homology of a disjoint union is the direct sum of the homologies of its components).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, Proposition 2.6 (the homology
+  of a disjoint union is the direct sum of the homologies of its components).
 -/
 
 public section

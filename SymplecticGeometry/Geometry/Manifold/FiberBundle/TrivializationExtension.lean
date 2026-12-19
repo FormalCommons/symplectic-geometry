@@ -77,8 +77,8 @@ of index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingAr
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
   §3.
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §2 (coordinate
-  bundles with a structure group).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §2 (coordinate bundles with a
+  structure group).
 -/
 
 public section

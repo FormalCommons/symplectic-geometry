@@ -54,9 +54,9 @@ Every loop is the loop of a circle map (`ContinuousMap.toLoop_toAddCircle`, in
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Cambridge University Press, 2002, §1.1, Exercise 6 (free homotopy classes of loops and
-  conjugacy classes in `π₁`) and Exercise 2 (change of base point).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §1.1, Exercise 6 (free homotopy
+  classes of loops and conjugacy classes in `π₁`) and Exercise 2 (change of base point).
 -/
 
 public section

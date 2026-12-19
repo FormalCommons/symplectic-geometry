@@ -45,8 +45,9 @@ of maps into `X` then reassociate by `rw`.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 2.1, Proposition 2.21, the chains subordinate to a cover.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1, Proposition 2.21, the
+  chains subordinate to a cover.
 -/
 
 public section

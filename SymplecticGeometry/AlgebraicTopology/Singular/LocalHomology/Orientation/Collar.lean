@@ -79,8 +79,9 @@ boundary at `y` with a generator of the local homology of the depth interval at 
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 3.3 (local orientations) and Section 3.B (the cross
-  product).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations)
+  and Section 3.B (the cross product).
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
   Chapter 15 (product and boundary orientations).
 -/

@@ -65,8 +65,9 @@ on, gives `(z / ‖z‖) ^ k` up to radius `r₁` without changing `w` from radi
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 1.33 (the
-  lifting criterion).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 1.33 (the lifting
+  criterion).
 -/
 
 public section

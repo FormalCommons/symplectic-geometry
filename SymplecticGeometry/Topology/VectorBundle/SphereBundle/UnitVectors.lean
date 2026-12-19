@@ -60,8 +60,8 @@ isometry (`Bundle.Trivialization.norm_coordChangeL_apply_of_forall_norm_eq`).
 
 ## References
 
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §12 (sphere
-  bundles of Euclidean vector bundles and their structure group).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §12 (sphere bundles of Euclidean
+  vector bundles and their structure group).
 -/
 
 public section

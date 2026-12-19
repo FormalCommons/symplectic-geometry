@@ -76,8 +76,9 @@ fixed closed form instead of a curvature form. The corollary for the first Chern
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Example 4.3.3 (the Fubini–Study form and the area of a line).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (fundamental classes of closed oriented manifolds).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (fundamental classes of
+  closed oriented manifolds).
 -/
 
 public section

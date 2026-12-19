@@ -39,8 +39,9 @@ to `0` in `ℕ`, and the embedding `O(0) → O(1) = {±1}` misses the path compo
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   §2.2 (the fibrations of unitary groups over spheres).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.2
-  (the fibrations `U(n - 1) → U(n) → S^(2n-1)` and the stable range of `U(n)`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §4.2 (the fibrations `U(n - 1) →
+  U(n) → S^(2n-1)` and the stable range of `U(n)`).
 -/
 
 public section

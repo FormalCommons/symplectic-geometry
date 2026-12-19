@@ -24,7 +24,8 @@ on the normed space itself.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002), Theorem 2.44.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 2.44.
 -/
 
 public section

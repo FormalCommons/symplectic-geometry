@@ -48,10 +48,11 @@ transported along the same isomorphism.
 
 ## References
 
-* [S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
-  Princeton University Press, 1952, Chapter I, Section 3 (the additivity axiom).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, Proposition 2.6
-  (homology of a disjoint union).
+* [J. Milnor, *On axiomatic homology theory*][Milnor1962], Pacific J. Math. 12 (1962),
+  337–341 (the additivity axiom for arbitrary disjoint unions).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, Proposition 2.6 (homology of
+  a disjoint union).
 -/
 
 public section

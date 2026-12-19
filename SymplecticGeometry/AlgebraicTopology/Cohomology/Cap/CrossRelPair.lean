@@ -63,8 +63,9 @@ general formula applies to it.
 
 * E. H. Spanier, *Algebraic Topology*, Chapter 5, Sections 6 and 7 (the slant and cap products of
   cross products, and the Thom isomorphism).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.2 (the relative cross product) and Section 3.3 (cap products).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.2 (the relative cross
+  product) and Section 3.3 (cap products).
 -/
 
 public section

@@ -96,7 +96,8 @@ no generator of genus `g` is conjugated.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §1.2 (the Seifert–van Kampen
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §1.2 (the Seifert–van Kampen
   theorem).
 -/
 

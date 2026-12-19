@@ -65,8 +65,9 @@ the points where it is less than `1/5`.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7,
   where the first Chern number of a bundle over a surface is computed from trivializations over a
   disc and over its complement.
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (local orientations and orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations and
+  orientations).
 -/
 
 public section

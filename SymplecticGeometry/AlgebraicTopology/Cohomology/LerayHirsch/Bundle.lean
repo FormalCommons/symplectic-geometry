@@ -66,8 +66,9 @@ integral cup product (`TopCat.integralLerayHirsch_integralCohomologyEquiv_symm`)
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Theorem 4D.1 (Leray–Hirsch) and its proof.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 4D.1 (Leray–Hirsch) and its
+  proof.
 -/
 
 public section

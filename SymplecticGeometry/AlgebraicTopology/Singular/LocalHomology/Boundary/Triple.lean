@@ -92,7 +92,8 @@ the composite of `TauCeti.CollarModel.toLowerAt` and `TauCeti.CollarModel.collar
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1, the long exact
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1, the long exact
   sequence of a triple, and Section 3.3, local homology.
 -/
 

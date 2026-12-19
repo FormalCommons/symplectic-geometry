@@ -43,8 +43,9 @@ the rank of `H₁(M; ℚ)` (`TauCeti.surfaceGenus_def`).
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (Poincaré
-  duality and the cup product pairing).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (Poincaré duality and
+  the cup product pairing).
 -/
 
 public section

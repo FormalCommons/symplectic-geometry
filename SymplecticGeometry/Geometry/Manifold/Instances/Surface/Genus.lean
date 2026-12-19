@@ -103,8 +103,9 @@ say where they send the base point, the summands and the balls.
 * [A. A. Kosinski, *Differential Manifolds*][Kosinski1993] (connected sums of manifolds).
 * [R. E. Gompf, *A new construction of symplectic manifolds*][Gompf1995] (the closed
   surfaces of genus `g` used to realize finitely presented fundamental groups).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Proposition 1.14 (the simple connectivity of the sphere `S²`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 1.14 (the simple
+  connectivity of the sphere `S²`).
 -/
 
 public section

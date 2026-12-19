@@ -52,8 +52,9 @@ the vertices. Arcs of two distinct edges meet only at vertices
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Proposition 1.26 and Corollary 4.12.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 1.26 and Corollary
+  4.12.
 -/
 
 public section

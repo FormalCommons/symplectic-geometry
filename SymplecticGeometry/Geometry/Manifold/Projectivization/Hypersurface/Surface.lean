@@ -60,7 +60,8 @@ The following are in the namespace `SymplecticGeometry.SmoothProjectiveHypersurf
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Example 4.4.3 and Exercise 4.4.6.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3.
 -/
 
 public section

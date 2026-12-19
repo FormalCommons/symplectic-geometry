@@ -79,8 +79,9 @@ the local orientation of `ℂ` at the origin
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: the fundamental
-  class of a compact manifold with boundary and its image in the homology of the boundary.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: the fundamental class
+  of a compact manifold with boundary and its image in the homology of the boundary.
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7: degrees
   of circle-valued maps on the boundary of a surface.
 -/

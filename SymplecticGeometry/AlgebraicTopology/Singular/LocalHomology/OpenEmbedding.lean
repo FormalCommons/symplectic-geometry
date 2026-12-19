@@ -41,8 +41,9 @@ of `M` at `x` can be read in `c`: in the source of `c` first, through the invers
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: local
-  homology, computed by excision in a neighbourhood.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
+  computed by excision in a neighbourhood.
 -/
 
 public section

@@ -42,7 +42,8 @@ filtration of a CW complex to any filtration whose steps have cohomology in one 
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.1, Theorem 3.5.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1, Theorem 3.5.
 -/
 
 public section

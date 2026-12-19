@@ -37,8 +37,9 @@ after composing with any isomorphism of pairs
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 2.2 (local homology groups) and Section 3.1 (excision in cohomology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (local homology groups)
+  and Section 3.1 (excision in cohomology).
 -/
 
 public section

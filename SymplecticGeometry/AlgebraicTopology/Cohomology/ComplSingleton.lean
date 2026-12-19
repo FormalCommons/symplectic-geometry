@@ -28,8 +28,9 @@ the space `F ∖ {x}` is empty, and the statement covers every positive degree.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.1 (the long exact sequence of a pair) and Section 3.3 (local homology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (the long exact
+  sequence of a pair) and Section 3.3 (local homology).
 -/
 
 public section

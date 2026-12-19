@@ -30,8 +30,9 @@ compactness of `Q` is needed.
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], third
   edition, Theorem 3.3.2, whose proof uses this step.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1 (homotopy
-  invariance of singular homology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (homotopy invariance of
+  singular homology).
 -/
 
 public section

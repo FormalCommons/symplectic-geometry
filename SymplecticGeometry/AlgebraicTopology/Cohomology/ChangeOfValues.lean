@@ -27,8 +27,8 @@ values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`. The proof combines
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Sections 3.1 and 3.2.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 3.1 and 3.2.
 -/
 
 public section

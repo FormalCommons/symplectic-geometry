@@ -69,9 +69,10 @@ image `[σ]` under `g` is minus that of `o` at `x`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1 (the class of a
-  simplex in relative homology) and Section 3.3 (local orientations and the fundamental class
-  along a compact set, Lemma 3.27).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (the class of a simplex
+  in relative homology) and Section 3.3 (local orientations and the fundamental class along a
+  compact set, Lemma 3.27).
 -/
 
 public section

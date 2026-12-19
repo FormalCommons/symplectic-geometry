@@ -96,8 +96,8 @@ Tau Ceti's `TauCeti.AssociatedBundle.coordChange_trivializationAt`.
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.1.
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §2 (coordinate
-  bundles with a structure group, and their equivalence).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §2 (coordinate bundles with a
+  structure group, and their equivalence).
 -/
 
 public section

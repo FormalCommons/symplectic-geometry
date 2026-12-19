@@ -39,8 +39,9 @@ neighbourhood (Tau Ceti's `TopPair.singularCohomologyMap_ofSubsetMap_eq_of_homot
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 2.2 (local degree) and Section 3.1 (excision and homotopy invariance in cohomology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (local degree) and
+  Section 3.1 (excision and homotopy invariance in cohomology).
 -/
 
 public section

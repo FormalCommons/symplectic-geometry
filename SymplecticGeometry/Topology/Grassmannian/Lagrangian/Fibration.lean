@@ -51,7 +51,7 @@ the Gram–Schmidt process.
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.3.
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §7.
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §7.
 -/
 
 public section

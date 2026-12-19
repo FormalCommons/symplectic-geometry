@@ -18,7 +18,8 @@ the images of singular simplices of the subspaces `U i` under their inclusions i
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Proposition 2.21.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 2.21.
 -/
 
 public section

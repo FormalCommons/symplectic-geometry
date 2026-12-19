@@ -87,8 +87,8 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Sections 3.1 and 3.2.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 3.1 and 3.2.
 -/
 
 public section

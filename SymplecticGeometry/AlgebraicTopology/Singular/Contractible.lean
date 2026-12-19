@@ -21,8 +21,9 @@ for the pair of a cube and its boundary.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 2.1 (the long exact sequence of a pair, and the homology of contractible spaces).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (the long exact
+  sequence of a pair, and the homology of contractible spaces).
 -/
 
 public section

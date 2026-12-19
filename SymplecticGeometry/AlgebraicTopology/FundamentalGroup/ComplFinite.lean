@@ -37,8 +37,9 @@ from `s` to `S`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002), §1.2: the van Kampen
-  theorem 1.20 and Proposition 1.26.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §1.2: the van Kampen theorem 1.20
+  and Proposition 1.26.
 -/
 
 public section

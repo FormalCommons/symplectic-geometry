@@ -68,8 +68,9 @@ charted structure on `∂S` only to make its value a homological orientation.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 3.3 (local orientations and the fundamental class) and
-  Section 3.B (the boundary formula for the cross product).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations and
+  the fundamental class) and Section 3.B (the boundary formula for the cross product).
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
   Chapter 15 (the outward-first boundary orientation).
 -/

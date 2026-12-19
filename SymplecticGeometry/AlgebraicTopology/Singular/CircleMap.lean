@@ -49,8 +49,9 @@ of the class of a free loop `ℓ : S¹ → Y` is the degree of `u ∘ ℓ`
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.2 (degree of a map
-  of spheres) and §2.A, Theorem 2A.1 (`H₁` as the abelianization of `π₁`).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.2 (degree of a map of spheres)
+  and §2.A, Theorem 2A.1 (`H₁` as the abelianization of `π₁`).
 -/
 
 public section

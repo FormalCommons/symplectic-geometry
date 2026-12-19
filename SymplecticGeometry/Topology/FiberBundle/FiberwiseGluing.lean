@@ -34,8 +34,8 @@ diffeomorphism when the data are smooth.
 
 ## References
 
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §2 (equivalence
-  of coordinate bundles through maps of the coordinate functions).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §2 (equivalence of coordinate
+  bundles through maps of the coordinate functions).
 -/
 
 public section

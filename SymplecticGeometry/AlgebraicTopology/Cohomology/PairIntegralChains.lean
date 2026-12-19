@@ -49,7 +49,8 @@ naturality follow `TopCat.singularCohomologyIntChainsIso` and
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Sections 3.1 and 3.A.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Sections 3.1 and 3.A.
 -/
 
 public section

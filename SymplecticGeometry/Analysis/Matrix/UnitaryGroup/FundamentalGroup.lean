@@ -55,8 +55,9 @@ the determinant is not surjective on `π₁`: the hypothesis `Nonempty ι` canno
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Proposition 2.2.6.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.2 (the fibrations
-  `U(n - 1) → U(n) → S^(2n-1)` and their long exact sequences).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §4.2 (the fibrations `U(n - 1) →
+  U(n) → S^(2n-1)` and their long exact sequences).
 -/
 
 public section

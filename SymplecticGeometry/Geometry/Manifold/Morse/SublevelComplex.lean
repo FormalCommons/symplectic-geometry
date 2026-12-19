@@ -66,8 +66,9 @@ here.
 ## References
 
 * [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], Section 7.
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2, Lemma 2.34, and Section 3.1,
-  Theorem 3.5.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2, Lemma 2.34, and
+  Section 3.1, Theorem 3.5.
 -/
 
 public section

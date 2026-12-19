@@ -44,8 +44,9 @@ comparison made after the centred chart, which detects classes of local homology
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (cap products, local orientations and the fundamental class, Lemma 3.27).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (cap products, local
+  orientations and the fundamental class, Lemma 3.27).
 -/
 
 public section

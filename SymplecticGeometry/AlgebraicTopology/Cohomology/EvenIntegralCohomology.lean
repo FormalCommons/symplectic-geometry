@@ -65,7 +65,8 @@ of `LinearMap.cohomologyGRing_smul_one_mul` and `LinearMap.cohomologyGRing_mul_s
 ## References
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §20
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §3.2
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §3.2
 -/
 
 public section

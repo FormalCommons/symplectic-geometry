@@ -26,8 +26,9 @@ of `x` generates the local homology `H₀(M, M ∖ {x})`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.1: the zeroth
-  homology of a space and of a pair.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1: the zeroth homology of
+  a space and of a pair.
 -/
 
 public section

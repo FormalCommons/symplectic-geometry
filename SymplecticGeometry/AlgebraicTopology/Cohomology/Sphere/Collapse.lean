@@ -99,9 +99,9 @@ one of `Projectivization.not_isOfFinAddOrder_prod_singularCohomologyMap`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Chapter 0 (the smash
-  product of spheres, `S^a ∧ S^b ≅ S^{a+b}`), and Section 3.3 (fundamental classes and the
-  local degree).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Chapter 0 (the smash product of
+  spheres, `S^a ∧ S^b ≅ S^{a+b}`), and Section 3.3 (fundamental classes and the local degree).
 * [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], Version 2.2, 2017, Chapter 4 (the
   reduction of Bott integrality on `S^{2m}` to `(ℂP¹)^m` through the collapse map).
 -/

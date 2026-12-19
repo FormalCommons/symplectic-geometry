@@ -48,8 +48,9 @@ complement, and a closed map since its source is compact, so it is a homeomorphi
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 4.1, where `πₙ(X, x₀)` is described by maps out of `Iⁿ / ∂Iⁿ = Sⁿ`.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 4.1, where `πₙ(X, x₀)` is
+  described by maps out of `Iⁿ / ∂Iⁿ = Sⁿ`.
 -/
 
 public section

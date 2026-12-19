@@ -66,7 +66,8 @@ are isomorphic, compatibly with the two maps, and the restriction is a quasi-iso
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Proposition 2.21 (small chains) and
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 2.21 (small chains) and
   Section 3.H (local coefficients).
 -/
 
