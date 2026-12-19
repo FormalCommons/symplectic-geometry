@@ -60,6 +60,11 @@ those of `τ`; these are the faces that the differentials of `hocolim A` and `ho
 differentials match through the differential of Mathlib's tensor product of complexes and the
 Koszul sign.
 
+The shuffle map is natural in `A` and `B` (`TauCeti.IntervalDiagram.hocolimTensor_naturality`):
+on each summand both sides apply the components of the two maps of diagrams, which commute with
+the identifications of the values of the products on the staircase flags
+(`TauCeti.IntervalDiagram.eqToHom_comp_tensorMap_app`).
+
 Morphisms out of `(hocolim A).X i ⊗ (hocolim B).X j` are given summand by summand, for
 complexes in any preadditive braided monoidal closed category `D` with coproducts: tensoring
 with an object preserves direct sums, on the left since `D` is monoidal closed
@@ -94,6 +99,8 @@ through the braiding (`TauCeti.IntervalDiagram.hocolimWhiskerRightDesc`).
   along the arrows of `A` and `B` moves that flag sum to a larger interval.
 * `TauCeti.IntervalDiagram.δ_hocolimTensorCochain`: the shuffle map commutes with the
   differentials.
+* `TauCeti.IntervalDiagram.hocolimTensor_naturality`: the shuffle map is natural in both interval
+  diagrams.
 
 ## References
 
@@ -183,6 +190,22 @@ lemma tensorMap_comp {A A' A'' : IntervalDiagram S D} {B B' B'' : IntervalDiagra
     tensorMap (α ≫ α') (β ≫ β') = tensorMap α β ≫ tensorMap α' β' := by
   ext
   simp [tensorHom_comp_tensorHom]
+
+/-- On an interval `I` of `S × T` with factors `J` and `K`, the component of the product of maps
+`α : A ⟶ A'` and `β : B ⟶ B'` is `α[J] ⊗ β[K]`, under any identifications of the values of the
+products on `I` with `A[J] ⊗ B[K]` and `A'[J] ⊗ B'[K]`. -/
+@[reassoc]
+lemma eqToHom_comp_tensorMap_app {A A' : IntervalDiagram S D} {B B' : IntervalDiagram T D}
+    (α : A ⟶ A') (β : B ⟶ B') {I : NonemptyInterval (S × T)} {J : NonemptyInterval S}
+    {K : NonemptyInterval T} (hI : prodEquiv I = (J, K))
+    (h : A.obj (op J) ⊗ B.obj (op K) = (tensor A B).obj (op I))
+    (h' : A'.obj (op J) ⊗ B'.obj (op K) = (tensor A' B').obj (op I)) :
+    eqToHom h ≫ (tensorMap α β).app (op I) = (α.app (op J) ⊗ₘ β.app (op K)) ≫ eqToHom h' := by
+  obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 hI
+  rw [tensorMap_app]
+  -- With `J` and `K` the factors of `I`, both identifications are identities, up to unfolding
+  -- `tensor_obj`.
+  exact (Category.id_comp _).trans (Category.comp_id _).symm
 
 /-- The product of three interval diagrams, taken as `(A ⊗ B) ⊗ C` on `(S × T) × U` and as
 `A ⊗ (B ⊗ C)` on `S × (T × U)` reindexed along the order isomorphism `OrderIso.prodAssoc`: on
@@ -752,7 +775,8 @@ over the `(p, q)`-shuffles `c` of `(-1) ^ (q * a) * sign c.shufflePerm` times th
 (`ι_hocolimTensor`).
 
 Milestone: *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`), the
-chain map of the products, without its naturality and its associativity. -/
+chain map of the products, without its associativity; its naturality is
+`hocolimTensor_naturality`. -/
 def hocolimTensor : hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B) :=
   Cocycle.homOf (Cocycle.mk (hocolimTensorCochain A B) 1 (zero_add 1) δ_hocolimTensorCochain)
 
@@ -788,6 +812,34 @@ lemma ι_hocolimTensor {σ : Finset (LinearExtension S)} (hσ' : IsFlag σ) {p :
   rw [hocolimTensor_f, ι_hocolimTensorCochain]
 
 end Cocycle
+
+/-- The shuffle map is natural in both interval diagrams: for maps `α : A ⟶ A'` and
+`β : B ⟶ B'`, it intertwines `hocolimMap α ⊗ hocolimMap β` with the map induced by their product
+`tensorMap α β`. Taking `α` or `β` an identity gives the naturality in one diagram, by `simp`
+(`hocolimMap_id`, `id_tensorHom`, `tensorHom_id`). -/
+@[reassoc]
+theorem hocolimTensor_naturality {A' : IntervalDiagram S (CochainComplex (ModuleCat.{v} R) ℤ)}
+    {B' : IntervalDiagram T (CochainComplex (ModuleCat.{v} R) ℤ)} (α : A ⟶ A') (β : B ⟶ B') :
+    (hocolimMap α ⊗ₘ hocolimMap β) ≫ hocolimTensor A' B' =
+      hocolimTensor A B ≫ hocolimMap (tensorMap α β) := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun i j hij ↦ ?_
+  refine hocolim_tensor_hom_ext fun σ hσ' p hσ a ha τ hτ' q hτ b hb ↦ ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f]
+  simp only [hocolimTensor_f, HomologicalComplex.ι_tensorHom_f_assoc,
+    tensorHom_comp_tensorHom_assoc, hocolimι_hocolimMap]
+  rw [← tensorHom_comp_tensorHom_assoc, ι_hocolimTensorCochain _ _ _ _ _ _ _ _ _ hij,
+    ι_hocolimTensorCochain_assoc _ _ _ _ _ _ _ _ _ hij, Preadditive.comp_sum, Preadditive.sum_comp]
+  refine sum_congr rfl fun c _ ↦ ?_
+  rw [Units.smul_def, Units.smul_def, Preadditive.comp_zsmul, Preadditive.zsmul_comp]
+  congr 1
+  -- On the summand of the staircase flag along `c`, move the components of `α` and `β` past the
+  -- identification of its value with `A[s₀, sₚ] ⊗ B[t₀, t_q]` and the inclusion of the summand.
+  rw [Category.assoc, Category.assoc, hocolimι_hocolimMap, ← HomologicalComplex.comp_f_assoc,
+    eqToHom_comp_tensorMap_app α β ((congrArg prodEquiv
+      (flagInterval_staircaseFlag hσ' hτ' hσ hτ c.property)).trans (OrderIso.apply_symm_apply _ _)),
+    HomologicalComplex.comp_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc]
+
 end Shuffle
 
 end IntervalDiagram
