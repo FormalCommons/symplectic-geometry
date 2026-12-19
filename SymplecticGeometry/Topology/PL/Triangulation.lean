@@ -5,15 +5,20 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
+public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
+public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.Topology.PL.Map
 public import TauCeti.Topology.Triangulable.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import TauCeti.Topology.PL.Simplicial
+import TauCeti.Analysis.Convex.SimplicialComplex.Relative
+import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Basic
 
 /-!
-# Ordered triangulations and piecewise-linear maps
+# Ordered triangulations, piecewise-linear maps and retriangulations
 
 An **ordered triangulation** of a topological space `M` is a finite, linearly ordered vertex type
 `ι`, an abstract simplicial complex `K` on `ι`, and a homeomorphism from the weak realization of
@@ -30,6 +35,16 @@ coordinate vectors of that realization. Such maps include the identity, are clos
 composition and continuous, and a homeomorphism among them has an inverse among them. Hence
 the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a groupoid.
 
+A **retriangulation** of an ordered triangulation `s` (`OrderedTriangulation.Retriangulation`)
+is a finite geometric simplicial complex in the coordinate space `s.ι → ℝ` that subdivides the
+coordinate complex of `s.K` (`AbstractSimplicialComplex.coordComplex`, whose simplices are
+spanned by the standard basis vectors), together with an order of its vertices. Its vertex scheme
+triangulates `M` (`Retriangulation.toOrderedTriangulation`), and the identity of `M` is a
+piecewise-linear homeomorphism between this triangulation and `s`. Working in the coordinate
+space makes Tau Ceti's subdivision theorems for geometric complexes available: a finite
+subdivision of a subcomplex of a retriangulation extends to a retriangulation subdividing it, and
+two retriangulations have a common refinement.
+
 ## Main definitions
 
 * `OrderedTriangulation M`: a triangulation of `M` by a complex on a finite, linearly ordered
@@ -42,6 +57,10 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`.
+* `AbstractSimplicialComplex.coordComplex`: a complex on `ι`, realized as a geometric complex in
+  `ι → ℝ`.
+* `OrderedTriangulation.Retriangulation`: retriangulations, with
+  `Retriangulation.toOrderedTriangulation` and `Retriangulation.toPLHomeomorph`.
 
 ## Main results
 
@@ -52,6 +71,11 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
   `OrderedTriangulation.IsPLMap.continuous`, `OrderedTriangulation.IsPLMap.symm`.
 * `OrderedTriangulation.isPLMap_map_left_iff`, `OrderedTriangulation.isPLMap_map_right_iff`,
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
+* `OrderedTriangulation.Retriangulation.exists_isSubdivision_restrict_eq`: a retriangulation
+  subdividing a given one, extending a given finite subdivision of a subcomplex, and compatible
+  with every subcomplex of the given one.
+* `OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`: two
+  retriangulations have a common refinement.
 
 ## Implementation notes
 
@@ -69,6 +93,14 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
 from Tau Ceti.
 
+`AbstractSimplicialComplex.linearExtension_piSingle_apply` and
+`AbstractSimplicialComplex.injective_linearExtension_piSingle` state two steps of the proof of
+Tau Ceti's `AbstractSimplicialComplex.exists_space_eq_range_coe`, and `coordComplex` names the
+complex that this proof constructs. The proof of
+`Retriangulation.exists_isSubdivision_isSubdivision` gets finiteness of the common subdivision
+as the proof of Tau Ceti's `Geometry.SimplicialComplex.IsSubdivision.exists_finite_extension`
+does, from compactness of the underlying space.
+
 ## References
 
 * [C. P. Rourke, B. J. Sanderson,
@@ -80,6 +112,59 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex Set
+
+namespace AbstractSimplicialComplex
+
+variable {ι : Type*} [DecidableEq ι] (K : AbstractSimplicialComplex ι)
+
+/-- The linear extension of the standard basis vectors `Pi.single v 1` over the realization of
+`K` sends a point to its vector of barycentric coordinates. -/
+theorem linearExtension_piSingle_apply (y : Realization K) :
+    K.linearExtension (fun v : ι => Pi.single v (1 : ℝ)) y = (y.val : ι → ℝ) := by
+  ext w
+  simp [linearExtension_apply, Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply,
+    Pi.single_apply, eq_comm]
+
+/-- The linear extension of the standard basis vectors over the realization of `K` is
+injective. -/
+theorem injective_linearExtension_piSingle :
+    Function.Injective (K.linearExtension fun v : ι => Pi.single v (1 : ℝ)) := fun y y' h =>
+  Subtype.ext (DFunLike.coe_injective (by
+    rwa [linearExtension_piSingle_apply, linearExtension_piSingle_apply] at h))
+
+/-- The **coordinate complex** of `K`: the geometric simplicial complex in the coordinate space
+`ι → ℝ` whose simplices are spanned by the standard basis vectors `Pi.single v 1` of the vertices
+`v` of the simplices of `K`. Its underlying space is the set of barycentric coordinate vectors of
+the realization of `K` (`AbstractSimplicialComplex.space_coordComplex`). -/
+def coordComplex : Geometry.SimplicialComplex ℝ (ι → ℝ) :=
+  K.imageComplex (fun v => Pi.single v 1) K.injective_linearExtension_piSingle
+
+variable {K} in
+/-- The simplices of the coordinate complex are the images of the simplices of `K` under
+`v ↦ Pi.single v 1`. -/
+theorem mem_coordComplex_faces {t : Finset (ι → ℝ)} :
+    t ∈ K.coordComplex.faces ↔ ∃ σ ∈ K, (fun v => Pi.single v (1 : ℝ)) '' (σ : Set ι) = t :=
+  mem_imageComplex_faces
+
+/-- The underlying space of the coordinate complex is the set of barycentric coordinate vectors
+of the realization of `K`. -/
+theorem space_coordComplex :
+    K.coordComplex.space = range fun y : Realization K => (y.val : ι → ℝ) := by
+  rw [coordComplex, space_imageComplex]
+  exact congrArg range (funext K.linearExtension_piSingle_apply)
+
+/-- For a finite vertex type, the coordinate complex has finitely many simplices. -/
+theorem finite_faces_coordComplex [Finite ι] : K.coordComplex.faces.Finite :=
+  finite_faces_imageComplex_iff.2 K.toPreAbstractSimplicialComplex.finite_faces
+
+end AbstractSimplicialComplex
+
+/-- A geometric simplicial complex with finitely many simplices has finitely many vertices. -/
+theorem Geometry.SimplicialComplex.finite_vertices {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] {K : Geometry.SimplicialComplex 𝕜 E} (hK : K.faces.Finite) :
+    K.vertices.Finite := by
+  rw [Geometry.SimplicialComplex.vertices_eq]
+  exact hK.biUnion fun t _ => t.finite_toSet
 
 namespace SymplecticGeometry
 
@@ -432,6 +517,170 @@ theorem ofMap_toHomeomorph {N' : Type u} [TopologicalSpace N'] (s : OrderedTrian
   (rfl)
 
 end PLHomeomorph
+
+/-! ### The coordinate complex -/
+
+/-- The homeomorphism from the underlying space of the coordinate complex onto `M`: a coordinate
+vector is read as a point of the realization of `s.K`, which `s.e` carries to `M`. -/
+def coordComplexHomeomorph (s : OrderedTriangulation M) : s.K.coordComplex.space ≃ₜ M :=
+  (Homeomorph.setCongr s.K.space_coordComplex).trans
+    ((s.K.realizationHomeomorphRange s.K.toPreAbstractSimplicialComplex.finite_faces).symm.trans
+      s.e)
+
+/-- The inverse of `coordComplexHomeomorph` sends a point of `M` to the barycentric coordinates
+of its preimage under `s.e`. -/
+@[simp]
+theorem coe_coordComplexHomeomorph_symm_apply (s : OrderedTriangulation M) (x : M) :
+    (s.coordComplexHomeomorph.symm x : s.ι → ℝ) = ((s.e.symm x).val : s.ι → ℝ) := by
+  simp [coordComplexHomeomorph, Homeomorph.setCongr]
+
+/-! ### Retriangulations -/
+
+/-- A **retriangulation** of an ordered triangulation `s` of `M`: a finite geometric simplicial
+complex in the coordinate space `s.ι → ℝ` that subdivides the coordinate complex of `s`, with a
+linear order on its vertices. It triangulates `M` (`Retriangulation.toOrderedTriangulation`), and
+the identity of `M` is a piecewise-linear homeomorphism between this triangulation and `s`
+(`Retriangulation.toPLHomeomorph`). -/
+structure Retriangulation (s : OrderedTriangulation M) where
+  /-- The subdividing complex, in the barycentric coordinates of `s`. -/
+  complex : Geometry.SimplicialComplex ℝ (s.ι → ℝ)
+  /-- The subdividing complex has finitely many simplices. -/
+  finite_faces : complex.faces.Finite
+  /-- The complex subdivides the coordinate complex of `s`. -/
+  isSubdivision : complex.IsSubdivision s.K.coordComplex
+  /-- The order of the vertices. -/
+  [linearOrder : LinearOrder complex.vertices]
+
+namespace Retriangulation
+
+attribute [instance] linearOrder
+
+variable {s : OrderedTriangulation M}
+
+/-- The retriangulation given by a finite subdivision of the coordinate complex, with its
+vertices ordered by a chosen well-order. -/
+def ofIsSubdivision (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)) (hL : L.faces.Finite)
+    (h : L.IsSubdivision s.K.coordComplex) : s.Retriangulation where
+  complex := L
+  finite_faces := hL
+  isSubdivision := h
+  linearOrder := IsWellOrder.linearOrder WellOrderingRel
+
+@[simp]
+theorem ofIsSubdivision_complex (L : Geometry.SimplicialComplex ℝ (s.ι → ℝ))
+    (hL : L.faces.Finite) (h : L.IsSubdivision s.K.coordComplex) :
+    (ofIsSubdivision L hL h).complex = L :=
+  (rfl)
+
+/-- The trivial retriangulation: the coordinate complex itself. -/
+instance : Inhabited s.Retriangulation :=
+  ⟨ofIsSubdivision s.K.coordComplex s.K.finite_faces_coordComplex
+    (Geometry.SimplicialComplex.IsSubdivision.refl _)⟩
+
+/-- A retriangulation has the underlying space of the coordinate complex. -/
+theorem space_complex (r : s.Retriangulation) : r.complex.space = s.K.coordComplex.space :=
+  r.isSubdivision.space_eq
+
+instance (r : s.Retriangulation) : Finite r.complex.vertices :=
+  (Geometry.SimplicialComplex.finite_vertices r.finite_faces).to_subtype
+
+/-- The simplices of a retriangulation form a locally finite family in its underlying space. -/
+private theorem locallyFinite_preimage_convexHull (r : s.Retriangulation) :
+    LocallyFinite fun t : r.complex.faces =>
+      ((↑) : r.complex.space → s.ι → ℝ) ⁻¹' convexHull ℝ (t : Set (s.ι → ℝ)) :=
+  have := r.finite_faces.to_subtype
+  locallyFinite_of_finite _
+
+/-- The homeomorphism from the realization of the vertex scheme of a retriangulation `r` of `s`
+onto `M`: the realization is carried onto the underlying space of `r.complex`, which is that of
+the coordinate complex of `s`, and from there onto `M` by `s.coordComplexHomeomorph`. -/
+def homeomorph (r : s.Retriangulation) : Realization r.complex.vertexScheme ≃ₜ M :=
+  (r.complex.realizationHomeomorph r.locallyFinite_preimage_convexHull).trans
+    ((Homeomorph.setCongr r.space_complex).trans s.coordComplexHomeomorph)
+
+/-- In the barycentric coordinates of `s`, the homeomorphism of a retriangulation onto `M` is
+the comparison map of the realization of its vertex scheme into the coordinate space. -/
+theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
+    (y : Realization r.complex.vertexScheme) :
+    ((s.e.symm (r.homeomorph y)).val : s.ι → ℝ) = r.complex.realizationToAmbient y := by
+  rw [← coe_coordComplexHomeomorph_symm_apply]
+  simp [homeomorph, Homeomorph.setCongr]
+
+/-- The ordered triangulation of `M` given by a retriangulation `r` of `s`: the vertex scheme of
+`r.complex`, with the order of `r` and the homeomorphism `r.homeomorph`. The body is exposed so
+that its vertex type and complex are those of `r.complex` by definition. -/
+@[expose] def toOrderedTriangulation (r : s.Retriangulation) : OrderedTriangulation M where
+  ι := r.complex.vertices
+  K := r.complex.vertexScheme
+  e := r.homeomorph
+
+@[simp]
+theorem toOrderedTriangulation_e (r : s.Retriangulation) :
+    r.toOrderedTriangulation.e = r.homeomorph :=
+  (rfl)
+
+/-- The identity of `M` is piecewise linear from a retriangulation of `s` to `s`: in barycentric
+coordinates it is the linear map sending each vertex of the retriangulation to its position in
+the coordinate space of `s`. -/
+theorem isPLMap_id (r : s.Retriangulation) : r.toOrderedTriangulation.IsPLMap s id := by
+  have := Fintype.ofFinite r.complex.vertices
+  let F : (r.complex.vertices → ℝ) →L[ℝ] (s.ι → ℝ) :=
+    (Fintype.linearCombination ℝ (Subtype.val : r.complex.vertices → s.ι → ℝ)).toContinuousLinearMap
+  have key (y : Realization r.complex.vertexScheme) :
+      F (y.val : r.complex.vertices → ℝ) = ((s.e.symm (r.homeomorph y)).val : s.ι → ℝ) := by
+    rw [coe_e_symm_homeomorph_apply, Geometry.SimplicialComplex.realizationToAmbient_apply,
+      Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by simp)]
+    simp [F, Fintype.linearCombination_apply]
+  -- The vertex type and complex of `r.toOrderedTriangulation` are those of `r.complex` by
+  -- definition, so `key` is the required identity.
+  exact ⟨F, TauCeti.isPLOn_continuousAffineMap F.toContinuousAffineMap _, key⟩
+
+/-- The identity of `M` is piecewise linear from `s` to a retriangulation of `s`. -/
+theorem isPLMap_id_symm (r : s.Retriangulation) : s.IsPLMap r.toOrderedTriangulation id :=
+  IsPLMap.symm (f := Homeomorph.refl M) r.isPLMap_id
+
+/-- The identity of `M`, as a piecewise-linear homeomorphism from a retriangulation of `s` to
+`s`. -/
+def toPLHomeomorph (r : s.Retriangulation) : PLHomeomorph r.toOrderedTriangulation s where
+  toHomeomorph := Homeomorph.refl M
+  isPLMap := r.isPLMap_id
+
+@[simp]
+theorem coe_toPLHomeomorph (r : s.Retriangulation) : ⇑r.toPLHomeomorph = id :=
+  (rfl)
+
+/-- **Relative retriangulation.** Let `r` be a retriangulation of `s`, `A` a subcomplex of
+`r.complex`, and `L` a finite subdivision of `A`. Then some retriangulation `r'` of `s`
+subdivides `r.complex`, agrees with `L` on the underlying space of `A`, and is compatible with
+every subcomplex `B` of `r.complex`: its simplices lying in the underlying space of `B` form a
+subdivision of `B`. -/
+theorem exists_isSubdivision_restrict_eq (r : s.Retriangulation)
+    {A L : Geometry.SimplicialComplex ℝ (s.ι → ℝ)} (hA : A ≤ r.complex) (hLA : L.IsSubdivision A)
+    (hL : L.faces.Finite) :
+    ∃ r' : s.Retriangulation, r'.complex.IsSubdivision r.complex ∧
+      r'.complex.restrict A.space = L ∧
+      ∀ B ≤ r.complex, (r'.complex.restrictConvexHull B.space).IsSubdivision B := by
+  have := Fintype.ofFinite s.ι
+  obtain ⟨N, hN, hNA, hNf⟩ := hLA.exists_finite_extension hA r.finite_faces hL
+  exact ⟨ofIsSubdivision N hNf (hN.trans r.isSubdivision), hN, hNA,
+    fun B hB => hN.restrictConvexHull hB⟩
+
+/-- **Common refinement.** Two retriangulations of `s` have a common subdivision which is again
+a retriangulation of `s`. -/
+theorem exists_isSubdivision_isSubdivision (r₁ r₂ : s.Retriangulation) :
+    ∃ r : s.Retriangulation, r.complex.IsSubdivision r₁.complex ∧
+      r.complex.IsSubdivision r₂.complex := by
+  have := Fintype.ofFinite s.ι
+  have := r₁.finite_faces.to_subtype
+  have := r₂.finite_faces.to_subtype
+  obtain ⟨N, hN₁, hN₂, hNlf⟩ := Geometry.SimplicialComplex.exists_isSubdivision_isSubdivision
+    (locallyFinite_of_finite _) (locallyFinite_of_finite _)
+    (r₁.space_complex.trans r₂.space_complex.symm)
+  have hNf : N.faces.Finite := Geometry.SimplicialComplex.finite_faces_of_isCompact_space hNlf
+    (hN₁.space_eq ▸ Geometry.SimplicialComplex.isCompact_space_of_finite r₁.finite_faces)
+  exact ⟨ofIsSubdivision N hNf (hN₁.trans r₁.isSubdivision), hN₁, hN₂⟩
+
+end Retriangulation
 
 end OrderedTriangulation
 
