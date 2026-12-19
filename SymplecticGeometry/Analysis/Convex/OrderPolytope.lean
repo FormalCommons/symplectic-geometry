@@ -8,18 +8,21 @@ module
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import TauCeti.Combinatorics.PosetPolytope.Basic
-import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.Pi
 import Mathlib.Tactic.Positivity
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.OrderClosed
+import TauCeti.Data.Fintype.Sort
 
 /-!
 # Convexity and topology of the order polytope
 
 Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ` with values in
-`[0, 1]`. This file shows that it is convex (`TauCeti.convex_orderPolytope`), closed and compact
-in the product topology (`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`),
+`[0, 1]`. It is first written as `Icc 0 1 ∩ {f | Monotone f}` in the pointwise order
+(`TauCeti.orderPolytope_eq_Icc_inter`), the form that Tau Ceti's
+`TauCeti.volume_Icc_inter_setOf_monotone` uses; from it, this file shows that it is convex
+(`TauCeti.convex_orderPolytope`), closed and compact in the product topology
+(`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`),
 and, for a finite partial order, that it has nonempty interior
 (`TauCeti.interior_orderPolytope_nonempty`). For `P = Fin n` it is the `n`-simplex in ordered
 coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`.
@@ -37,33 +40,24 @@ namespace TauCeti
 
 variable {P : Type*} [Preorder P]
 
-theorem convex_orderPolytope : Convex ℝ (orderPolytope P) := by
-  intro x hx y hy a b ha hb hab
-  rw [mem_orderPolytope] at hx hy ⊢
-  refine ⟨fun i ↦ ⟨?_, ?_⟩, fun i j hij ↦ ?_⟩ <;> simp only [Pi.add_apply, Pi.smul_apply,
-    smul_eq_mul]
-  · exact add_nonneg (mul_nonneg ha (hx.1 i).1) (mul_nonneg hb (hy.1 i).1)
-  · calc a * x i + b * y i ≤ a * 1 + b * 1 :=
-          add_le_add (mul_le_mul_of_nonneg_left (hx.1 i).2 ha)
-            (mul_le_mul_of_nonneg_left (hy.1 i).2 hb)
-      _ = 1 := by rw [mul_one, mul_one, hab]
-  · exact add_le_add (mul_le_mul_of_nonneg_left (hx.2 hij) ha)
-      (mul_le_mul_of_nonneg_left (hy.2 hij) hb)
+/-- The order polytope is the intersection of the unit cube, the interval `Icc 0 1` in the
+pointwise order, with the set of monotone functions. -/
+theorem orderPolytope_eq_Icc_inter : orderPolytope P = Icc 0 1 ∩ {f | Monotone f} := by
+  ext f
+  simp [mem_orderPolytope, Pi.le_def, forall_and]
 
-theorem orderPolytope_subset_pi_Icc : orderPolytope P ⊆ Set.pi univ fun _ ↦ Icc (0 : ℝ) 1 :=
-  fun _ hx i _ ↦ (mem_orderPolytope.1 hx).1 i
+theorem convex_orderPolytope : Convex ℝ (orderPolytope P) := by
+  rw [orderPolytope_eq_Icc_inter]
+  exact (convex_Icc 0 1).inter fun f hf g hg a b ha hb _ ↦
+    (hf.const_smul ha).add (hg.const_smul hb)
 
 theorem isClosed_orderPolytope : IsClosed (orderPolytope P) := by
-  have : orderPolytope P = (Set.pi univ fun _ ↦ Icc (0 : ℝ) 1) ∩ {x | Monotone x} := by
-    ext x
-    simp only [mem_orderPolytope, mem_inter_iff, mem_pi, mem_univ, forall_const, mem_Icc,
-      mem_ofPred_eq]
-  rw [this]
-  exact (isClosed_set_pi fun _ _ ↦ isClosed_Icc).inter isClosed_monotone
+  rw [orderPolytope_eq_Icc_inter]
+  exact isClosed_Icc.inter isClosed_monotone
 
-theorem isCompact_orderPolytope : IsCompact (orderPolytope P) :=
-  (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset isClosed_orderPolytope
-    orderPolytope_subset_pi_Icc
+theorem isCompact_orderPolytope : IsCompact (orderPolytope P) := by
+  rw [orderPolytope_eq_Icc_inter]
+  exact isCompact_Icc.inter_right isClosed_monotone
 
 /-- The order polytope of a finite partial order has nonempty interior in `P → ℝ`: it contains
 the open set of the functions with values in `(0, 1)` that are strictly monotone. -/
@@ -83,22 +77,19 @@ theorem interior_orderPolytope_nonempty {P : Type*} [PartialOrder P] [Finite P] 
     simp only [O, mem_inter_iff, mem_iInter, mem_ofPred_eq] at hx
     exact mem_orderPolytope.2 ⟨fun i ↦ ⟨(hx.2.1 i).le, (hx.2.2 i).le⟩,
       fun i j hij ↦ hij.eq_or_lt.elim (fun h ↦ h ▸ le_rfl) fun h ↦ (hx.1 i j h).le⟩
-  -- The number of elements below `i` is strictly monotone in `i` and less than `card P`.
-  let r : P → ℕ := fun i ↦ (Finset.univ.filter (· < i)).card
-  have hr : StrictMono r := fun i j hij ↦ Finset.card_lt_card <|
-    Finset.ssubset_iff_of_subset (fun k hk ↦ by
-      simp only [Finset.mem_filter] at hk ⊢; exact ⟨hk.1, hk.2.trans hij⟩) |>.2
-      ⟨i, by simp [hij], by simp⟩
-  have hrc : ∀ i, r i < Fintype.card P := fun i ↦ Finset.card_lt_card <|
-    Finset.ssubset_iff_of_subset (Finset.subset_univ _) |>.2 ⟨i, by simp, by simp⟩
-  refine ⟨fun i ↦ ((r i : ℝ) + 1) / (Fintype.card P + 1), interior_maximal hsub hO ?_⟩
+  -- A monotone bijection `P ≃ Fin (card P)`, that is, a linear extension of the order of `P`.
+  obtain ⟨e, he, -⟩ :=
+    (monotone_const (α := P) (β := ℕ) (c := 0)).exists_monotone_equiv_fin_monotone_comp_symm
+  have hr : StrictMono fun i ↦ (e i : ℕ) :=
+    Fin.val_strictMono.comp (he.strictMono_of_injective e.injective)
+  refine ⟨fun i ↦ (((e i : ℕ) : ℝ) + 1) / (Fintype.card P + 1), interior_maximal hsub hO ?_⟩
   have hn : (0 : ℝ) < Fintype.card P + 1 := by positivity
   simp only [O, mem_inter_iff, mem_iInter, mem_ofPred_eq]
   refine ⟨fun i j hij ↦ ?_, fun i ↦ by positivity, fun i ↦ ?_⟩
-  · have : (r i : ℝ) < r j := by exact_mod_cast hr hij
+  · have : ((e i : ℕ) : ℝ) < (e j : ℕ) := by exact_mod_cast hr hij
     exact div_lt_div_of_pos_right (by linarith) hn
   · rw [div_lt_one hn]
-    have : (r i : ℝ) < Fintype.card P := by exact_mod_cast hrc i
+    have : ((e i : ℕ) : ℝ) < Fintype.card P := by exact_mod_cast (e i).isLt
     linarith
 
 end TauCeti
