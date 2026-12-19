@@ -56,6 +56,11 @@ Chern number, a quotient of these classes; this file builds the classes with the
   `TauCeti.Floer.SphericalCapClass.conleyZehnderIndex`, `TauCeti.Floer.SphericalCapClass.grading`
   and `TauCeti.Floer.SphericalCapClass.grading_vadd`, which instead lift the real index and round
   it afterwards.
+* **Comparison with Tau Ceti's capped orbits.** On a path-connected `M`,
+  `SymplecticGeometry.Floer.DiscCappedOrbit.toCappedOrbit` sends `⟨x, q⟩` to Tau Ceti's capped
+  orbit `⟨x, toOrbitCapClass q⟩` in `TauCeti.Floer.CappedOrbit`. It turns the translation by `h`
+  into Tau Ceti's translation by minus the class of `h`, the action into minus Tau Ceti's capped
+  action for `-H`, and the grading into `n - μ` for Tau Ceti's grading `μ`.
 
 ## Main definitions
 
@@ -69,6 +74,7 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * `SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex`: the Conley–Zehnder index of
   a raw cap of an orbit.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.grading`: the grading of a capped orbit.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.toCappedOrbit`: the map to Tau Ceti's capped orbits.
 
 ## Main results
 
@@ -95,6 +101,11 @@ Chern number, a quotient of these classes; this file builds the classes with the
   cap.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`: translating a capped orbit by a spherical
   class `h` raises its grading by `2 c₁(h)`.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.toCappedOrbit_vadd`,
+  `SymplecticGeometry.Floer.DiscCappedOrbit.action_eq_neg_action_toCappedOrbit`,
+  `SymplecticGeometry.Floer.DiscCappedOrbit.grading_eq_sub_grading_toCappedOrbit`: the comparison
+  with Tau Ceti's capped orbits negates the translations and the action, and turns the grading
+  `μ` into `n - μ`.
 
 ## References
 
@@ -289,6 +300,49 @@ theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManif
     (Quotient.lift (s := AddAction.orbitRel _ _) Sigma.fst fun _ _ ↦ orbitRel_iff.1)
     (Quotient.ind₂ fun _ _ h ↦ Quotient.sound (orbitRel_iff.2 h))
 
+section toCappedOrbit
+
+variable [PathConnectedSpace M]
+  (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+    (TopCat.of M) →+ ℝ)
+  (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+    (TopCat.of M) →+ ℤ)
+
+/-- The **comparison with Tau Ceti's capped orbits**, on a path-connected `M`: the capped orbit
+`⟨x, q⟩` goes to Tau Ceti's capped orbit `⟨x, q'⟩` of the same field
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)`, for the image `q'` of `q` in Tau Ceti's cap classes
+`TauCeti.Floer.OrbitCapClass area chern x`
+(`SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`). -/
+def toCappedOrbit (p : DiscCappedOrbit ω H) :
+    CappedOrbit area chern (fun t ↦ ω.hamiltonianVectorField (-H t)) :=
+  ⟨p.1, DiscClass.toOrbitCapClass area chern p.2⟩
+
+/-- The comparison with Tau Ceti's capped orbits keeps the orbit. -/
+@[simp]
+theorem toCappedOrbit_fst (p : DiscCappedOrbit ω H) : (toCappedOrbit area chern p).1 = p.1 :=
+  (rfl)
+
+/-- The comparison with Tau Ceti's capped orbits sends `⟨x, q⟩` to `x` with the image of `q` in
+Tau Ceti's cap classes. -/
+@[simp]
+theorem toCappedOrbit_mk
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (q : DiscClass x) :
+    toCappedOrbit area chern ⟨x, q⟩ = ⟨x, DiscClass.toOrbitCapClass area chern q⟩ :=
+  (rfl)
+
+/-- **The comparison turns the plan's recapping into Tau Ceti's**: translating a capped orbit by a
+spherical class `h` translates its image by minus the class of `h` in the period group
+`TauCeti.Floer.SphericalPeriodGroup area chern`. -/
+theorem toCappedOrbit_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
+    toCappedOrbit area chern (h +ᵥ p) =
+      (-(h : SphericalPeriodGroup area chern)) +ᵥ toCappedOrbit area chern p := by
+  obtain ⟨x, q⟩ := p
+  rw [Sigma.vadd_mk]
+  exact congrArg (Sigma.mk x) (DiscClass.toOrbitCapClass_vadd area chern h q)
+
+end toCappedOrbit
+
 section action
 
 variable [FiniteDimensional ℝ E] [I.Boundaryless] [CompactSpace M] [T2Space M]
@@ -364,6 +418,22 @@ theorem action_mk_disc
         rectangleIntegral σ (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
   rw [action_discClass_mk, RawCap.action_homotopyClass hσ hdσ (-H) hu, cappedLoopAction_def]
   simp only [Pi.neg_apply, intervalIntegral.integral_neg]
+  ring
+
+/-- **The action is minus Tau Ceti's**: on a path-connected `M`, the action of a capped orbit `p`
+is minus Tau Ceti's capped action `TauCeti.Floer.CappedOrbit.action`, for the Hamiltonian `-H`, of
+its image `toCappedOrbit area chern p`, for any `chern`. -/
+theorem action_eq_neg_action_toCappedOrbit [PathConnectedSpace M]
+    (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of M) →+ ℤ) (p : DiscCappedOrbit ω H) :
+    action hX hσ hdσ harea p =
+      -CappedOrbit.action hX hσ hdσ harea (-H) (toCappedOrbit area chern p) := by
+  obtain ⟨x, q⟩ := p
+  obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
+  rw [action_vadd, action_discClass_mk, ← Sigma.vadd_mk, toCappedOrbit_vadd, toCappedOrbit_mk,
+    Sigma.vadd_mk, CappedOrbit.action_vadd, DiscClass.toOrbitCapClass_mk,
+    CappedOrbit.action_def, Equiv.apply_symm_apply, SphericalCapClass.action_mk, map_neg,
+    PeriodGroup.area_mk, AddMonoidHom.comp_apply, AddSubgroup.subtype_apply]
   ring
 
 end action
@@ -456,6 +526,28 @@ theorem grading_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
   obtain ⟨x, q⟩ := p
   rw [Sigma.vadd_mk, grading, grading, InducedAddTorsor.lift_vadd, vadd_eq_add]
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
+  ring
+
+/-- **The grading is `n` minus Tau Ceti's**: on a path-connected `M`, the grading of a capped
+orbit `p` is `n - μ`, where `2 n` is the dimension of `M` and `μ` is Tau Ceti's grading
+`TauCeti.Floer.CappedOrbit.grading`, for the Hamiltonian `-H`, of its image
+`toCappedOrbit area chern p`, for any `area`. -/
+theorem grading_eq_sub_grading_toCappedOrbit [PathConnectedSpace M]
+    (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of M) →+ ℝ) (p : DiscCappedOrbit ω H) :
+    grading hX hω hH chern hc p =
+      ((Module.finrank ℝ E / 2 : ℕ) : ℤ) -
+        CappedOrbit.grading hX hω
+          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+          (fun t ↦ (hH t).neg) hc (toCappedOrbit area chern p) := by
+  obtain ⟨x, q⟩ := p
+  obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
+  rw [← Sigma.vadd_mk, grading_vadd, toCappedOrbit_vadd, toCappedOrbit_mk,
+    Sigma.vadd_mk, CappedOrbit.grading_vadd,
+    DiscClass.toOrbitCapClass_mk, DiscClass.mk_def, grading_mk, CappedOrbit.grading_def,
+    Equiv.apply_symm_apply, SphericalCapClass.grading_def, SphericalCapClass.conleyZehnderIndex_mk,
+    map_neg, PeriodGroup.degree_apply, PeriodGroup.chern_mk, rawCapConleyZehnderIndex_def,
+    ZeroMemClass.coe_zero, map_zero, AddMonoidHom.comp_apply, AddSubgroup.subtype_apply]
   ring
 
 end grading
