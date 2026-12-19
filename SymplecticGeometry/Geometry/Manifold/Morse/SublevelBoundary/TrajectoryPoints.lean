@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
+public import TauCeti.Geometry.Manifold.Morse.Boundary.Basic
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
@@ -39,6 +40,13 @@ manifold of `p` there.
   and `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`: pushing the
   attaching sphere down to such a level `d ≤ f p - ε` is a continuous bijection from the unit
   sphere onto `W^u(p) ∩ {f = d}`.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice`:
+  for a point `q` with `f q < d`, the points of the sphere that the push-down sends into
+  `W^s(q)` correspond, through the point of their orbit on the level `(f p + f q) / 2`, to the
+  middle-level slice `hX.morseTrajectorySlice p q` of the trajectories from `p` to `q`.
+* `TauCeti.IsAdaptedPseudoGradient.finite_sphere_levelPoint_morseCellMap_mem_stableSet`: when
+  `X` is Morse–Smale and the index of `p` is one more than that of `q`, these points are
+  finitely many.
 
 For the surjectivity, a point `x` of `W^u(p)` on the level is `Φ s y` for a point `y` of the
 boundary sphere of the descending cell
@@ -49,10 +57,16 @@ is continuous since the sphere is compact and `M` is Hausdorff.
 Pushing the sphere down to the level `d` composes the cell with the level point on `d`
 (`TauCeti.IsAdaptedPseudoGradient.levelPoint`), a continuous bijection between the two level
 slices of `W^u(p)` (`SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice`).
+Restricted to the points over `W^s(q)`, it is a bijection onto `W^u(p) ∩ W^s(q) ∩ {f = d}`, and
+the level point on `(f p + f q) / 2` carries that slice bijectively onto the middle one
+(`TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_stableSet_inter_level`).
+Finiteness then comes from Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.finite_morseTrajectorySlice`.
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §§3 and 5.
+* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §§3, 5
+  and 7.
 -/
 
 public section
@@ -190,6 +204,69 @@ theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (
       (sphere 0 1) (hX.flow.unstableSet p ∩ {x | f x = d}) :=
   (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
+
+
+/-- **The points of the pushed-down attaching sphere on `W^s(q)` are the trajectories from `p`
+to `q`.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let `q` be a
+point and `d` a level with `f q < d ≤ f p - ε` such that no critical value of `f` lies in
+`[d, f p - ε]`. Consider the points `w` of the unit sphere of `ℝᵏ` whose image
+`ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`, flowed down to the level `d`, lies
+in the stable set of `q`. Sending such a `w` to the point of its orbit on the level
+`(f p + f q) / 2` is a bijection from these points onto the middle-level slice
+`hX.morseTrajectorySlice p q` of the trajectories from `p` to `q`. -/
+theorem bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice {q : M} {d : ℝ}
+    (hqd : f q < d) (hd : d ≤ f p - ε)
+    (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε)) :
+    BijOn
+      (fun w ↦ hX.levelPoint ((f p + f q) / 2)
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      {w ∈ sphere 0 1 | hX.levelPoint d
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈ hX.flow.stableSet q}
+      (hX.morseTrajectorySlice p q) := by
+  set cell := φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
+  have hF := hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc
+    hd hgap
+  have hpq : p ≠ q := ne_of_apply_ne f (by linarith)
+  -- Restricted to the points over `W^s(q)`, pushing down is a bijection onto the slice of the
+  -- trajectories from `p` to `q` on the level `d`.
+  have hS : BijOn (fun w ↦ hX.levelPoint d (cell w))
+      {w ∈ sphere 0 1 | hX.levelPoint d (cell w) ∈ hX.flow.stableSet q}
+      ((hX.flow.unstableSet p ∩ hX.flow.stableSet q) ∩ {z | f z = d}) := by
+    refine ⟨fun w ⟨hw, hwq⟩ ↦ ⟨⟨(hF.mapsTo hw).1, hwq⟩, (hF.mapsTo hw).2⟩,
+      hF.injOn.mono (sep_subset _ _), fun z ⟨⟨hzp, hzq⟩, hzd⟩ ↦ ?_⟩
+    obtain ⟨w, hw, rfl⟩ := hF.surjOn ⟨hzp, hzd⟩
+    exact ⟨w, ⟨hw, hzq⟩, rfl⟩
+  have hslice : hX.morseTrajectorySlice p q =
+      (hX.flow.unstableSet p ∩ hX.flow.stableSet q) ∩ {z | f z = (f p + f q) / 2} := by
+    ext z
+    simp [and_assoc]
+  rw [hslice]
+  refine ((hX.bijOn_levelPoint_unstableSet_inter_stableSet_inter_level hpq (by linarith)
+    (by linarith) hqd (by linarith)).comp hS).congr fun w ⟨hw, hwq⟩ ↦ ?_
+  have hx : cell w ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet q :=
+    ⟨(hX.levelPoint_mem_unstableSet_iff d).1 (hF.mapsTo hw).1,
+      (hX.levelPoint_mem_stableSet_iff d).1 hwq⟩
+  exact hX.levelPoint_levelPoint hpq hx (by linarith) (by linarith) d
+
+/-- **The pushed-down attaching sphere meets `W^s(q)` in finitely many points.** Under the
+hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice`, if
+`X` is Morse–Smale, `f` is Morse and the index `k` of `p` is one more than that of `q`, then the
+points `w` of the unit sphere of `ℝᵏ` whose image `ψ⁻¹(√ε • (w, 0))`, flowed down to the level
+`d`, lies in the stable set of `q` are finitely many. -/
+theorem finite_sphere_levelPoint_morseCellMap_mem_stableSet (h : hX.IsMorseSmale)
+    (hf : IsMorse 𝓘(ℝ, E) f) {q : M} (hind : k = manifoldMorseIndex 𝓘(ℝ, E) f q + 1) {d : ℝ}
+    (hqd : f q < d) (hd : d ≤ f p - ε)
+    (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε)) :
+    {w ∈ sphere (0 : EuclideanSpace ℝ (Fin k)) 1 | hX.levelPoint d
+      (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
+        hX.flow.stableSet q}.Finite :=
+  have hB := hX.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice φ hφ hk hkp hε hdisc
+    hqd hd hgap
+  ((h.finite_morseTrajectorySlice hf (hkp.trans hind)).subset
+    hB.mapsTo.image_subset).of_finite_image
+    hB.injOn
 
 end IsAdaptedPseudoGradient
 
