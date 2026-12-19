@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
-public import Mathlib.Topology.Algebra.Field
 public import Mathlib.Topology.MetricSpace.ProperSpace
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
@@ -126,8 +125,8 @@ theorem tendsto_scaledInversion_smul_prod {b : OnePoint 𝕜} (hb : b ≠ ((0 : 
     refine ((continuous_coe.tendsto 0).comp h).congr fun p ↦ ?_
     exact (scaledInversion_smul_inversion_smul_coe p.1 p.2).symm
   refine (hmul.comp hinv).congr fun p ↦ ?_
-  change scaledInversion p.1 • inversion (K := 𝕜) • inversion (K := 𝕜) • p.2 = _
-  rw [← mul_smul (inversion (K := 𝕜)) inversion, inversion_mul_self, one_smul]
+  rw [Function.comp_apply, ← mul_smul (inversion (K := 𝕜)) inversion, inversion_mul_self,
+    one_smul]
 
 /-- **The plumbing limit, along a filter.** If units `t x` tend to `0` and points `z x` of the
 projective line tend to a point `b ≠ 0`, possibly `∞`, then `t x / z x` tends to `0`. -/

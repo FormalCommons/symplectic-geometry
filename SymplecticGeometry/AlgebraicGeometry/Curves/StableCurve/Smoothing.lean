@@ -142,7 +142,7 @@ theorem transition_mul_transition (t : ℂˣ) (u v w : C.V) :
 theorem transition_self (t : ℂˣ) (v : C.V) : C.transition t v v = 1 :=
   mul_eq_right.1 (C.transition_mul_transition t v v v)
 
-/-- The transition maps in the two directions are inverse to each other. -/
+/-- The transition map from `w` to `v` is the inverse of the one from `v` to `w`. -/
 @[simp]
 theorem inv_transition (t : ℂˣ) (v w : C.V) : (C.transition t v w)⁻¹ = C.transition t w v :=
   inv_eq_of_mul_eq_one_right <| by rw [transition_mul_transition, transition_self]
