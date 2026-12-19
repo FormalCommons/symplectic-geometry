@@ -74,7 +74,6 @@ section Data
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {v₁ v₂ : ι}
   {p₁ p₂ : Fin 2 → Flag × Bool}
 
-
 section Adjacent
 
 variable (hbridge₁ : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1)
