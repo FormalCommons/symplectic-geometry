@@ -106,9 +106,9 @@ of a chart, an open embedding `U → E`. On `U` the sheaf is that of the orienta
 `U` (`orientationSheafRestrictIso`), hence that of locally constant functions
 (`orientationSheafIsoOfIsOpenEmbedding`); these are the restriction to `U` of the locally constant
 functions on `M` (`TopCat.locallyConstantModuleCatSheafRestrictIso`), which form the constant
-sheaf (`TopCat.constantSheafIsoLocallyConstantModuleCat`). Mathlib's
-`TopologicalSpace.Opens.sheafRestrictSheafEquivOver` passes from restriction to `U` to the site
-over `U`. Applied to the interior `I.interior M` of a manifold with corners, it says that the
+sheaf (`TopCat.constantSheafIsoLocallyConstantModuleCat`). This is local constancy
+on the site of opens (`CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`).
+Applied to the interior `I.interior M` of a manifold with corners, it says that the
 sheaf that `orientationSheaf k M I` pushes forward is locally constant.
 
 For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the orientation sheaf
@@ -609,22 +609,19 @@ theorem isLocallyConstantIn_orientationKSheaf :
       (Opens.grothendieckTopology (TopCat.of M))
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have := ChartedSpace.locallyCompactSpace E M
-  rw [Sheaf.isLocallyConstantIn_iff_of_isTerminal _ _ isTerminalTop]
-  intro x _
+  rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff]
+  intro x
   let e := chartAt E x
   let U : Opens (TopCat.of M) := ⟨e.source, e.open_source⟩
   have hj : Topology.IsOpenEmbedding (⟨_, e.isOpenEmbedding_restrict.continuous⟩ : C(U, E)) :=
     e.isOpenEmbedding_restrict
   -- on `U`, the sheaf is that of locally constant functions, which is the constant sheaf
-  let i := orientationSheafRestrictIso k U (E := E) ≪≫
-    (orientationSheafIsoOfIsOpenEmbedding k hj (Module.finBasis ℝ E).orientation).symm ≪≫
-    (TopCat.locallyConstantModuleCatSheafRestrictIso (TopCat.of M) k k U).symm ≪≫
-    U.sheafRestrict.mapIso (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm
-  refine ⟨U, homOfLE le_top, (Sheaf.locallyConstantSieve_apply _ _ _).2 ⟨ModuleCat.of k k,
-    ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()), ⟨?_⟩⟩,
-    mem_chart_source E x⟩
-  exact ((Opens.sheafRestrictSheafEquivOver U).app _).symm ≪≫
-    U.sheafEquivOver.inverse.mapIso i ≪≫ (Opens.sheafRestrictSheafEquivOver U).app _
+  exact ⟨U, mem_chart_source E x, ModuleCat.of k k,
+    ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
+    ⟨orientationSheafRestrictIso k U (E := E) ≪≫
+      (orientationSheafIsoOfIsOpenEmbedding k hj (Module.finBasis ℝ E).orientation).symm ≪≫
+      (TopCat.locallyConstantModuleCatSheafRestrictIso (TopCat.of M) k k U).symm ≪≫
+      U.sheafRestrict.mapIso (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm⟩⟩
 
 end LocallyConstant
 
