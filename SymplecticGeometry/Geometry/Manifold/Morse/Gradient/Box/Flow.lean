@@ -27,7 +27,8 @@ This is the case of the negative gradient flow of `Flow.exists_semiflow_prod_of_
 (`SymplecticGeometry.Dynamics.Flow.Chart`), which holds for any flow fixing `c` whose time maps,
 `|t| ≤ 1`, keep two complementary subspaces near `0`. The time maps of the negative gradient flow
 keep the range and the kernel of `P` near `0`, uniformly in `|t| ≤ 1`, by
-`Flow.eventually_forall_comp_comp_symm_mem_and_mem`.
+`Flow.eventually_forall_comp_comp_symm_mem` and
+`Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`.
 
 ## Main results
 
@@ -124,10 +125,13 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     rw [h₁, h₂]
     exact LinearMap.IsIdempotentElem.isCompl
       (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
-  obtain ⟨hax₁, hax₂⟩ := φ.eventually_forall_comp_comp_symm_mem_and_mem
-    (A := (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)))
+  have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)))
+    (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
+    (by simpa only [hEₛ] using fun z hz ↦ (hPq z hz).1) isCompact_Icc (K := Icc (-1) 1)
+  have hax₂ := φ.eventually_forall_comp_comp_symm_mem_of_nonpos
     (B := (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c))) (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
-    (by simpa only [hEₛ, hEᵤ, mem_ofPred_eq] using hPq) isCompact_Icc (K := Icc (-1) 1)
+    (by simpa only [hEᵤ, mem_ofPred_eq] using fun z hz ↦ (hPq z hz).2) isCompact_Icc
+    (K := Icc (-1) 1)
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
   obtain ⟨Φ, hΦ⟩ := φ.exists_semiflow_prod_of_isCompl (negGradientFlow_eq_self g hf hc) (q := q')
     (by simpa [q'] using hcq) (by simp [q', hqc, ContinuousLinearEquiv.coe_toHomeomorph]) hE
