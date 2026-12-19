@@ -7,10 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import Mathlib.RepresentationTheory.Basic
+public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
-# Thickening data of the Gromov–Witten atlas
+# Thickening data and thickened maps of the Gromov–Witten atlas
 
 This file defines the thickening data of the implicit atlas on the moduli space of stable maps
 of genus `g` with `n` marks in a manifold `M` ([Pardon2016], Definition 9.2.1).
@@ -34,6 +36,21 @@ whose group `Datum.Γ` is the finite group of the datum, a finite-dimensional re
 `ρ` of that group on a normed space `E`, and an equivariant linear map `perturbation` from `E`
 into the perturbation forms of the chart.
 
+For a finite set `A` of data and a family `Jfam` of almost complex structures on `M` over `P`,
+`SymplecticGeometry.StableMap.ThickenedMap Jfam β A` is an `A`-thickened map of class `β`
+([Pardon2016], Definition 9.2.3): a parameter `p`, a map `u` from a marked nodal curve, and for
+each datum `α` a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
+isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation. The
+perturbation of `e α` is pulled back along `φ α`
+(`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
+the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`).
+The isomorphisms of thickened maps are the arrows of the map groupoid between thickened maps with
+the same parameter and vectors that intertwine the `φ α`. As for
+`SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
+with the map groupoid, here with target `M` times the total spaces of the charts
+(`SymplecticGeometry.StableMap.ThickenedMap.toChartElements`); its API is `homMk`,
+`homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `isIsomorphic_iff`.
+
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
@@ -42,7 +59,7 @@ perturbation onto its antilinear part for the structure at hand.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.1.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1 and 9.2.3.
 -/
 
 public noncomputable section
@@ -190,6 +207,398 @@ theorem perturbation_apply_eq (γ : α.Γ) {f : α.chart.Y → α.chart.Y}
   α.isEquivariant_perturbation γ f hf e y x v w hw
 
 end Datum
+
+/-! ### Thickened maps -/
+
+section ThickenedMap
+
+open CategoryTheory TauCeti TauCeti.NodalGluing
+open scoped TauCeti.ComplexManifold
+
+namespace Datum
+
+variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+
+/-- **The pullback of the perturbation of a datum** along an isomorphism `φ` from a curve with
+`n + r` marks `m` to the fibre of the chart over `b`, for a map `u` from the curve to `M`. At a
+point `z` of the normalization it is the real linear map from the tangent space at `z` to
+`T_{u z} M` that sends `v` to the perturbation of `e` at `(y, u z)`, `y` the image of `φ z` in
+the smooth locus (`CurveChart.normalizationLift`), applied to the image of `v` under the
+differential of `φ` followed by the vertical differential of the lift
+(`CurveChart.verticalDeriv`). It is zero where `φ z` is a flag point. -/
+def pullback (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
+  (α.perturbation e : α.chart.family.RelativeForms I M) (α.chart.normalizationLift b (φ z), u z) ∘ₗ
+    α.chart.verticalDeriv b (φ z) ∘ₗ
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z))
+
+theorem pullback_apply (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    α.pullback e φ u z v = (α.perturbation e : α.chart.family.RelativeForms I M)
+      (α.chart.normalizationLift b (φ z), u z)
+        (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) :=
+  (rfl)
+
+/-- The pullback of the zero vector of the obstruction space is zero. -/
+@[simp]
+theorem pullback_zero (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.pullback 0 φ u z = 0 := by
+  ext v
+  simp [pullback_apply]
+
+/-- The pullback is additive in the vector of the obstruction space. -/
+theorem pullback_add (α : Datum I M g n) (e e' : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.pullback (e + e') φ u z = α.pullback e φ u z + α.pullback e' φ u z := by
+  ext v
+  simp [pullback_apply]
+
+/-- The pullback is homogeneous in the vector of the obstruction space. -/
+theorem pullback_smul (α : Datum I M g n) (t : ℝ) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.pullback (t • e) φ u z = t • α.pullback e φ u z := by
+  ext v
+  simp [pullback_apply]
+
+/-- The pullback vanishes at the points that `φ` sends to flag points of the fibre. -/
+theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
+  ext v
+  simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
+
+end Datum
+
+variable {P : Type}
+
+/-- **A thickened map** for a finite set `A` of thickening data ([Pardon2016], Definition 9.2.3),
+for a family `Jfam` of almost complex structures on `M` over `P`, in the class `β`:
+
+* a parameter `p`, and a nodal curve with `n` ordered marks and no auxiliary marks, presented by
+  finitely many Hausdorff compact connected Riemann surfaces glued into a connected curve of
+  arithmetic genus `g`;
+* a map `u` from its normalization to `M`, smooth on each component, taking the same value at the
+  two points of each flag pair, of class `β`;
+* for each datum `α ∈ A`: a vector `e α` of its obstruction space; transversality of `u` to its
+  divisor; a marking `marking α` with `n + r α` labels whose first `n` points are the marks of the
+  curve and whose last `r α` points are exactly the points that `u` sends into the divisor, so
+  that there are `r α` of them; a point `b α` of the base of its chart; and an isomorphism `φ α`
+  of curves with `n + r α` marks, which may permute the last `r α`, from the curve with
+  `marking α` to the fibre of the chart over `b α`;
+* the thickened equation: at every point of the normalization, `∂bar_{J_p} u` plus the sum over
+  `α ∈ A` of the antilinear parts, for `J_p`, of the pullbacks of the perturbations of `e α`
+  along `φ α` (`StableMap.Datum.pullback`) vanishes.
+
+Each datum has its own marking, so the extra points of two data may coincide. Pardon's
+perturbations are already antilinear; here they are projected to their antilinear part, since a
+datum does not depend on the almost complex structure. Pardon does not ask explicitly that the
+curve be connected; here it is, as for `SymplecticGeometry.StableMap`. -/
+structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
+    (A : Finset (Datum I M g n)) where
+  /-- The parameter of the thickened map. -/
+  p : P
+  /-- The marked nodal curve. -/
+  curve : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty
+  /-- The map, on the normalization of the curve. -/
+  u : (Σ i, curve.X i) → M
+  [fintypeIndex : Fintype curve.ι]
+  [decidableEqIndex : DecidableEq curve.ι]
+  [fintypeFlag : Fintype curve.Flag]
+  [decidableEqFlag : DecidableEq curve.Flag]
+  [t2Space (i : curve.ι) : T2Space (curve.X i)]
+  [isManifold (i : curve.ι) : IsManifold 𝓘(ℂ) ∞ (curve.X i)]
+  [compactSpace (i : curve.ι) : CompactSpace (curve.X i)]
+  [connectedSpace (i : curve.ι) : ConnectedSpace (curve.X i)]
+  [connectedSpace_gluedCurve : ConnectedSpace (GluedCurve curve.data)]
+  /-- The map is smooth on every component. -/
+  contMDiff (i : curve.ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun z : curve.X i ↦ u ⟨i, z⟩
+  /-- The map takes the same value at the two points of every flag pair. -/
+  apply_fstPoint (f : curve.Flag) : u (fstPoint curve.data f) = u (sndPoint curve.data f)
+  /-- The curve has arithmetic genus `g`. -/
+  genus_eq : (dualGraph (fun i ↦ surfaceGenus (curve.X i)) curve.marking).arithmeticGenus = g
+  /-- The class of the map is `β`. -/
+  class_eq : normalizationClass ⟨u, continuous_sigma fun i ↦ (contMDiff i).continuous⟩ = β
+  /-- The vector of the obstruction space of each datum. -/
+  e (α : A) : α.val.E
+  /-- The map is transverse to the divisor of each datum. -/
+  isTransverse (α : A) : IsTransverse curve.marking u α.val.divisor
+  /-- The marking by the ordered marks and the points sent into the divisor of a datum. -/
+  marking (α : A) : Marking curve.data (Fin n ⊕ Fin α.val.r)
+  /-- The marking of a datum extends the ordered marks. -/
+  marking_point_inl (α : A) (i : Fin n) :
+    (marking α).point (.inl i) = curve.marking.point (.inl i)
+  /-- The extra points of the marking of a datum are the points sent into its divisor. -/
+  range_marking_point_inr (α : A) :
+    Set.range (fun k ↦ (marking α).point (.inr k)) = transversePoints u α.val.divisor
+  /-- The point of the base of the chart of each datum. -/
+  b (α : A) : α.val.chart.B
+  /-- The isomorphism from the curve, marked by `marking α`, to the fibre of the chart. -/
+  φ (α : A) : AuxiliaryIso 𝓘(ℂ) ∞ (marking α) (α.val.chart.fibre (b α)).marking
+  /-- **The thickened equation.** -/
+  delbar_add_sum_eq_zero (z : Σ i, curve.X i) :
+    (delbar (Jfam p) u z : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z)) +
+      ∑ α : A, complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (curve.X z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        ((Jfam p).almostComplexStructureAt (u z)).toLinearMap
+        (α.val.pullback (e α) (φ α) u z) = 0
+
+namespace ThickenedMap
+
+attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t2Space isManifold
+  compactSpace connectedSpace connectedSpace_gluedCurve
+
+variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {A : Finset (Datum I M g n)}
+
+/-- The curve of a thickened map is a prestable domain of genus `g`. -/
+theorem isPrestableDomain (x : ThickenedMap Jfam β A) : IsPrestableDomain g x.curve :=
+  .mk x.genus_eq
+
+/-- The map of a thickened map is continuous on the normalization. -/
+theorem continuous_u (x : ThickenedMap Jfam β A) : Continuous x.u :=
+  continuous_sigma fun i ↦ (x.contMDiff i).continuous
+
+/-- **A thickened map for no data is pseudoholomorphic**: for `A = ∅` the thickened equation
+says that the map is `J_p`-holomorphic on every component. -/
+theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = ∅)
+    (i : x.curve.ι) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X i))
+      (Jfam x.p) fun z : x.curve.X i ↦ x.u ⟨i, z⟩ := by
+  subst hA
+  refine (forall_delbar_mk_eq_zero_iff (J := Jfam x.p) ((x.contMDiff i).mdifferentiable
+    (by simp))).mp fun z ↦ ?_
+  have h := x.delbar_add_sum_eq_zero ⟨i, z⟩
+  rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
+  exact ContinuousLinearMap.coe_injective h
+
+-- Exposed and reducible as `StableMap.toElements`, so that `x.toElements.obj` is `x.curve`.
+/-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
+@[expose, reducible] def toElements (x : ThickenedMap Jfam β A) :
+    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
+  Functor.elementsMk _ x.curve x.u
+
+@[simp]
+theorem toElements_obj (x : ThickenedMap Jfam β A) : x.toElements.obj = x.curve :=
+  (rfl)
+
+@[simp]
+theorem toElements_val (x : ThickenedMap Jfam β A) : x.toElements.val = x.u :=
+  (rfl)
+
+/-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
+to a point `z` of the normalization: the image of `φ α z` in the fibre over `b α`. -/
+def chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) : α.val.chart.X :=
+  α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.φ α z))
+
+theorem chartPoint_def (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) :
+    x.chartPoint α z = α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ (x.φ α z)) :=
+  (rfl)
+
+/-- The point that a thickened map assigns to `z` in the chart of `α` lies over `b α`. -/
+theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) :
+    α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
+  (α.val.chart.family.mem_fibre_iff).mp (α.val.chart.fibreHomeomorph (x.b α) _).property
+
+/-! ### Isomorphisms of thickened maps -/
+
+-- Exposed and reducible as `toElements`, so that `x.toChartElements.obj` is `x.curve`.
+/-- The map of a thickened map together with its points in the charts of the data, as an object
+of Tau Ceti's map groupoid with target `M × ((α : A) → α.val.chart.X)`. An arrow of this
+groupoid intertwines both the maps and the isomorphisms to the charts. -/
+@[expose, reducible] def toChartElements (x : ThickenedMap Jfam β A) :
+    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 1} 𝓘(ℂ) ∞ (Fin n) Empty
+      (M × ((α : A) → α.val.chart.X))).Elements :=
+  Functor.elementsMk _ x.curve fun z ↦ (x.u z, fun α ↦ x.chartPoint α z)
+
+/-- The thickened maps as objects of the product of the discrete groupoid on the parameters and
+vectors with the map groupoid of `toChartElements`. -/
+-- Exposed so that the arrows of the induced groupoid have components out of `x.toChartElements`,
+-- for `homToChartElements`.
+@[expose] def toProd (x : ThickenedMap Jfam β A) :
+    Discrete (P × ((α : A) → α.val.E)) ×
+      (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 1} 𝓘(ℂ) ∞ (Fin n) Empty
+        (M × ((α : A) → α.val.chart.X))).Elements :=
+  (⟨(x.p, x.e)⟩, x.toChartElements)
+
+/-- **The groupoid of thickened maps.** An arrow `x ⟶ y` is an isomorphism `e` of the marked
+curves with `y.u ∘ e = x.u` that intertwines the isomorphisms `φ α` to the charts, a point and its
+image having the same point in the total space of the chart of each datum; it exists only when
+the parameters and the vectors agree. It need not respect the order of the extra marks of the
+markings. -/
+instance : Groupoid.{1} (ThickenedMap Jfam β A) :=
+  inferInstanceAs (Groupoid (InducedCategory _ (toProd (Jfam := Jfam) (β := β) (A := A))))
+
+variable {x y z : ThickenedMap Jfam β A}
+
+/-- The arrow of the map groupoid of `toChartElements` underlying an arrow of thickened maps: an
+isomorphism of the curves that intertwines the maps and the points in the charts. -/
+def homToChartElements (f : x ⟶ y) : x.toChartElements ⟶ y.toChartElements :=
+  (InducedCategory.Hom.hom f).2
+
+theorem homToChartElements_def (f : x ⟶ y) :
+    homToChartElements f = (InducedCategory.Hom.hom f).2 :=
+  (rfl)
+
+@[simp]
+theorem homToChartElements_id (x : ThickenedMap Jfam β A) :
+    homToChartElements (𝟙 x) = 𝟙 x.toChartElements :=
+  (rfl)
+
+@[simp]
+theorem homToChartElements_comp (f : x ⟶ y) (f' : y ⟶ z) :
+    homToChartElements (f ≫ f') = homToChartElements f ≫ homToChartElements f' :=
+  (rfl)
+
+@[simp]
+theorem toChartElements_val (x : ThickenedMap Jfam β A) (w : Σ i, x.curve.X i) :
+    x.toChartElements.val w = (x.u w, fun α ↦ x.chartPoint α w) :=
+  (rfl)
+
+/-- The underlying arrow of the map groupoid of an arrow of thickened maps. -/
+def homToElements (f : x ⟶ y) : x.toElements ⟶ y.toElements :=
+  AuxiliaryMarkedCurve.mapHomMk (p := x.toElements) (q := y.toElements)
+    (homToChartElements f).hom
+    (funext fun w ↦ by
+      simpa only [toChartElements_val, Function.comp_apply] using
+        congrArg Prod.fst (AuxiliaryMarkedCurve.val_hom_apply (homToChartElements f) w))
+
+/-- The isomorphism of curves of `homToElements f` is that of `homToChartElements f`. -/
+theorem homToElements_hom (f : x ⟶ y) :
+    (homToElements f).hom = (homToChartElements f).hom :=
+  AuxiliaryMarkedCurve.mapHomMk_hom _ _
+
+@[simp]
+theorem homToElements_id (x : ThickenedMap Jfam β A) :
+    homToElements (𝟙 x) = 𝟙 x.toElements :=
+  Functor.Elements.Hom.ext (by simp [homToElements_hom])
+
+@[simp]
+theorem homToElements_comp (f : x ⟶ y) (f' : y ⟶ z) :
+    homToElements (f ≫ f') = homToElements f ≫ homToElements f' :=
+  Functor.Elements.Hom.ext (by simp [homToElements_hom])
+
+variable (Jfam β A) in
+-- Exposed and reducible as `StableMap.toElementsFunctor`, so that `simp` sees its object and
+-- arrow maps.
+/-- The forgetful functor from thickened maps to Tau Ceti's map groupoid, which forgets the
+parameter, the vectors, the markings and the isomorphisms to the charts. -/
+@[expose, reducible] def toElementsFunctor : ThickenedMap Jfam β A ⥤
+    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements where
+  obj x := x.toElements
+  map f := homToElements f
+  map_id := homToElements_id
+  map_comp := homToElements_comp
+
+@[simp]
+theorem toElementsFunctor_obj (x : ThickenedMap Jfam β A) :
+    (toElementsFunctor Jfam β A).obj x = x.toElements :=
+  (rfl)
+
+@[simp]
+theorem toElementsFunctor_map (f : x ⟶ y) :
+    (toElementsFunctor Jfam β A).map f = homToElements f :=
+  (rfl)
+
+@[simp]
+theorem homToElements_inv (f : x ⟶ y) : homToElements (inv f) = inv (homToElements f) :=
+  (toElementsFunctor Jfam β A).map_inv f
+
+/-- Two arrows of thickened maps are equal when their arrows of the map groupoid are. -/
+@[ext]
+theorem hom_ext {f f' : x ⟶ y} (h : homToElements f = homToElements f') : f = f' :=
+  InducedCategory.hom_ext (Prod.ext (Subsingleton.elim _ _) (by
+    rw [← homToChartElements_def, ← homToChartElements_def]
+    exact Functor.Elements.Hom.ext (by
+      simpa only [homToElements_hom] using congrArg Functor.Elements.Hom.hom h)))
+
+/-- An arrow of thickened maps preserves the parameter. -/
+theorem p_eq_of_hom (f : x ⟶ y) : x.p = y.p :=
+  congrArg Prod.fst (Discrete.eq_of_hom (InducedCategory.Hom.hom f).1)
+
+/-- An arrow of thickened maps preserves the vectors of the obstruction spaces. -/
+theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
+  congrArg Prod.snd (Discrete.eq_of_hom (InducedCategory.Hom.hom f).1)
+
+/-- **An arrow of thickened maps intertwines the maps**: `y.u (e w) = x.u w` for the underlying
+isomorphism `e` of curves. -/
+@[simp]
+theorem u_map_hom_apply (f : x ⟶ y) (w : Σ i, x.curve.X i) :
+    y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
+      (homToElements f).hom w) = x.u w :=
+  AuxiliaryMarkedCurve.val_hom_apply (homToElements f) w
+
+/-- **An arrow of thickened maps intertwines the isomorphisms to the charts**: a point and its
+image under the underlying isomorphism of curves have the same point in the chart of each datum. -/
+@[simp]
+theorem chartPoint_map_hom_apply (f : x ⟶ y) (α : A) (w : Σ i, x.curve.X i) :
+    y.chartPoint α (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
+      (homToElements f).hom w) = x.chartPoint α w :=
+  by simpa only [homToElements_hom, toChartElements_val] using
+    congrFun (congrArg Prod.snd (AuxiliaryMarkedCurve.val_hom_apply (homToChartElements f) w)) α
+
+/-- An arrow of thickened maps preserves the points of the bases of the charts. -/
+theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
+  obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
+  obtain ⟨w, -⟩ := Quotient.exists_rep q
+  rw [← x.proj_chartPoint α w, ← chartPoint_map_hom_apply f α w, proj_chartPoint]
+
+/-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
+the same parameter and the same vectors that intertwines the isomorphisms to the charts. -/
+def homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
+    (hf : ∀ α w, y.chartPoint α (DFunLike.coe
+      (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) = x.chartPoint α w) :
+    x ⟶ y :=
+  InducedCategory.homMk
+    ((Discrete.eqToHom (Prod.ext hp he) : Discrete.mk (x.p, x.e) ⟶ Discrete.mk (y.p, y.e)),
+      AuxiliaryMarkedCurve.mapHomMk (p := x.toChartElements) (q := y.toChartElements) f.hom
+        (funext fun w ↦ by
+          rw [Function.comp_apply, Prod.mk.injEq]
+          exact ⟨by simpa only [toElements_val] using AuxiliaryMarkedCurve.val_hom_apply f w,
+            funext (hf · w)⟩))
+
+@[simp]
+theorem homToElements_homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
+    (hf : ∀ α w, y.chartPoint α (DFunLike.coe
+      (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) = x.chartPoint α w) :
+    homToElements (homMk f hp he hf) = f :=
+  Functor.Elements.Hom.ext (by simp [homToElements_hom, homMk, homToChartElements_def])
+
+/-- **Arrows of thickened maps from isomorphisms of curves.** An isomorphism `e` of the marked
+curves of two thickened maps with the same parameter and the same vectors, such that
+`y.u ∘ e = x.u` and `e` intertwines the isomorphisms to the charts, is an arrow `x ⟶ y`. -/
+def homMkOfAuxiliaryIso (hp : x.p = y.p) (he : x.e = y.e)
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (hu : y.u ∘ e = x.u)
+    (hf : ∀ α w, y.chartPoint α (e w) = x.chartPoint α w) : x ⟶ y :=
+  homMk (AuxiliaryMarkedCurve.mapHomMk (p := x.toElements) (q := y.toElements) e hu) hp he
+    (by simpa only [AuxiliaryMarkedCurve.mapHomMk_hom] using hf)
+
+/-- The isomorphism of curves underlying `homMkOfAuxiliaryIso hp he e hu hf` is `e`. -/
+@[simp]
+theorem homToElements_homMkOfAuxiliaryIso_hom (hp : x.p = y.p) (he : x.e = y.e)
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (hu : y.u ∘ e = x.u)
+    (hf : ∀ α w, y.chartPoint α (e w) = x.chartPoint α w) :
+    (homToElements (homMkOfAuxiliaryIso hp he e hu hf)).hom = e := by
+  rw [homMkOfAuxiliaryIso, homToElements_homMk]
+  exact AuxiliaryMarkedCurve.mapHomMk_hom (p := x.toElements) (q := y.toElements) e hu
+
+/-- Two thickened maps are isomorphic exactly when they have the same parameter and the same
+vectors, and an arrow of the map groupoid between them intertwines the isomorphisms to the
+charts. -/
+theorem isIsomorphic_iff : IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧
+    ∃ f : x.toElements ⟶ y.toElements, ∀ α w, y.chartPoint α (DFunLike.coe
+      (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) = x.chartPoint α w :=
+  ⟨fun ⟨e⟩ ↦ ⟨p_eq_of_hom e.hom, e_eq_of_hom e.hom, homToElements e.hom,
+      chartPoint_map_hom_apply e.hom⟩,
+    fun ⟨hp, he, f, hf⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk f hp he hf)⟩⟩
+
+end ThickenedMap
+
+end ThickenedMap
 
 end StableMap
 

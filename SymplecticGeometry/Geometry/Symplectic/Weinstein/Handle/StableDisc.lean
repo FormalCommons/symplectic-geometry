@@ -208,7 +208,7 @@ them with the local stable graph, follows the plan of Tau Ceti's
 
 Along an orbit of the disc, with `w t = c (φ_t (ι z))` and `ζ t = Q (w t)`, the derivative
 of `-H (ζ t) (ζ t)` is `-2 * H (P w) (P (Y w))`, where `Y` is the field read in `e` and recentred
-at `p` (`ContinuousLinearMap.hasDerivAt_neg_apply_self_comp`). The linear bound on the disc puts
+at `p` (by `ContinuousLinearMap.hasDerivAt_apply_self_comp`). The linear bound on the disc puts
 `w t` in a cone `‖w‖ ≤ C * ‖P w‖`, on which
 `ContinuousLinearMap.exists_forall_half_mul_norm_sq_le_apply`, applied with the bound
 `c * ‖v‖ ^ 2 ≤ H v (A v)` of
@@ -878,8 +878,9 @@ theorem exists_forall_flow_strictAntiOn
     have hfun : (fun s ↦ -H (ζ s) (ζ s)) = fun s ↦ -H (D.P (w s)) (D.P (w s)) := by
       funext s
       simp only [hζdef, hwdef, hκ, D.coe_π_apply]
-    have hd := ContinuousLinearMap.hasDerivAt_neg_apply_self_comp hB D.P hwt
-    rw [← hfun] at hd
+    have hd : HasDerivAt (fun s ↦ -H (ζ s) (ζ s)) (-(2 * H (D.P (w t)) (D.P (Y (w t))))) t := by
+      rw [hfun]
+      exact (ContinuousLinearMap.hasDerivAt_apply_self_comp hB D.P hwt).neg
     refine ⟨_, ?_, hd⟩
     -- `w t` is the chart point of `ι (ζ t)`, and `ζ t ≠ 0` since the orbit of `ι z` avoids `p`.
     have hwζ : w t = κ (D.ι (ζ t)) := by simp only [hwdef, (hinv' t ht).2]

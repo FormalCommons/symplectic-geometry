@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 
 /-!
 # The complex structure on Sobolev sections of smooth sections
@@ -44,7 +45,7 @@ data (`TauCeti.SectionChartData.chartValueL_toOrderOne`), so it commutes with mu
 public section
 
 open Bundle MeasureTheory
-open scoped Manifold ENNReal
+open scoped Manifold ENNReal VectorBundle.ComplexToReal
 
 namespace TauCeti
 
@@ -54,9 +55,6 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
   {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
   [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)] [∀ x, IsScalarTower ℝ ℂ (V x)]
   [∀ x, TopologicalSpace (V x)] [FiberBundle F V] [VectorBundle ℂ F V]
-
-local instance instVectorBundleRealSobolevComplexSmooth : VectorBundle ℝ F V :=
-  VectorBundle.restrictScalars ℝ ℂ F V
 
 namespace SobolevSection
 
