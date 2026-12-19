@@ -34,8 +34,8 @@ nondegenerate critical point, with the same Morse index.
 A function equal near `p` to `y ↦ a + Q (e y - e p)` has, in `e`, the second derivative
 `fderiv ℝ Q` at `e p`. If `Q` is nondegenerate, `p` is a nondegenerate critical point of it of
 Morse index `sigNeg Q`
-(`SymplecticGeometry.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_quadraticForm`,
-`SymplecticGeometry.manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm`).
+(`TauCeti.isManifoldNondegenerateCriticalPoint_of_eventuallyEq_quadraticForm`,
+`TauCeti.manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm`).
 
 ## Main results
 
@@ -46,9 +46,12 @@ Morse index `sigNeg Q`
 
 ## Implementation notes
 
-Let `P₀ z = B z z / 2`, where `B` is the second derivative of `f ∘ e.symm` at `e p`; it is
-nondegenerate with negative index the Morse index
-(`TauCeti.IsNondegenerateCriticalPoint.exists_quadraticForm_fderiv_eq`). Join `P₀` to `Q` by the
+Let `P₀` be half the Hessian quadratic form of `f ∘ e.symm` at `e p`, so `P₀ z = B z z / 2`,
+where `B` is the second derivative of `f ∘ e.symm` at `e p`. Its derivative is `B`, it is
+nondegenerate, and its negative index is the Morse index
+(`TauCeti.fderiv_inv_two_smul_hessianQuadraticForm_apply`,
+`TauCeti.IsNondegenerateCriticalPoint.associated_inv_two_smul_hessianQuadraticForm_nondegenerate`,
+`TauCeti.sigNeg_inv_two_smul_hessianQuadraticForm`). Join `P₀` to `Q` by the
 chain of `SymplecticGeometry.exists_gradientLike_chain_of_sigNeg_eq`. A first change makes
 `f` equal to `y ↦ f p + P₀ (e y - e p)` near `p`, with the linear field of a splitting adapted
 to `P₀` (`SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair`);
@@ -73,7 +76,7 @@ open TauCeti SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-namespace SymplecticGeometry
+namespace TauCeti
 
 section Model
 
@@ -136,10 +139,6 @@ theorem manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
 
 end Model
 
-end SymplecticGeometry
-
-namespace TauCeti
-
 namespace IsManifoldNondegenerateCriticalPoint
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] [SigmaCompactSpace M] {e : OpenPartialHomeomorph M E}
@@ -192,8 +191,11 @@ theorem exists_isCompact_eventuallyEq_quadraticForm {f : M → ℝ}
   have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
   have hpc := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     he₂ hpe).1 hp
-  -- The quadratic part `P₀` of `f` in `e`, whose derivative is the second derivative of `f`.
-  obtain ⟨P₀, hP₀, hsig, hB⟩ := hpc.exists_quadraticForm_fderiv_eq
+  -- The quadratic part `P₀` of `f` in `e`, half its Hessian quadratic form, whose derivative is
+  -- the second derivative of `f` in `e`.
+  have hP₀ := hpc.associated_inv_two_smul_hessianQuadraticForm_nondegenerate
+  have hB (z : E) := (fderiv_inv_two_smul_hessianQuadraticForm_apply hpc.contDiffAt z).symm
+  have hsig := sigNeg_inv_two_smul_hessianQuadraticForm (f := f ∘ e.symm) (x := e p)
   rw [← manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas he₂ hpe
     hp.contMDiffAt (TauCeti.mem_criticalPoints.1 hp.mem_criticalPoints), ← hQp] at hsig
   obtain ⟨m, P, hP0, hPm, hPnd, hPA⟩ := exists_gradientLike_chain_of_sigNeg_eq hP₀ hQ hsig

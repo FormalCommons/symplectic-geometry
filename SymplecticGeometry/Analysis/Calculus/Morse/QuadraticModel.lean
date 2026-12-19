@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import TauCeti.Analysis.Calculus.Morse.Index
 import TauCeti.Analysis.Calculus.FDeriv.QuadraticMap
+import TauCeti.LinearAlgebra.QuadraticForm.Radical
 import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
@@ -26,9 +27,14 @@ negative index `sigNeg Q`.
 * `QuadraticMap.isNondegenerateCriticalPoint_const_add_comp_sub`: the nondegenerate critical
   point.
 * `QuadraticMap.morseIndex_const_add_comp_sub`: its Morse index.
-* `TauCeti.IsNondegenerateCriticalPoint.exists_quadraticForm_fderiv_eq`: conversely, at a
-  nondegenerate critical point `x` of `f`, a nondegenerate quadratic form whose derivative is the
-  second derivative of `f` at `x`, with the Morse index of `f` at `x` as negative index.
+* `TauCeti.fderiv_hessianQuadraticForm_apply`: for `f` of class `C²` at `x`, the derivative of
+  the Hessian quadratic form of `f` at `x` is twice the second derivative of `f` at `x`.
+* `TauCeti.fderiv_inv_two_smul_hessianQuadraticForm_apply`,
+  `TauCeti.IsNondegenerateCriticalPoint.associated_inv_two_smul_hessianQuadraticForm_nondegenerate`,
+  `TauCeti.sigNeg_inv_two_smul_hessianQuadraticForm`: conversely, half the Hessian quadratic form
+  of `f` at a nondegenerate critical point `x` is such a model of `f` at `x`: its derivative is the
+  second derivative of `f` at `x`, its associated bilinear form is nondegenerate, and its negative
+  index is the Morse index of `f` at `x`.
 -/
 
 public section
@@ -76,31 +82,44 @@ theorem morseIndex_const_add_comp_sub (Q : QuadraticForm ℝ E) (a : ℝ) (z₀ 
 
 end QuadraticMap
 
-namespace TauCeti.IsNondegenerateCriticalPoint
+namespace TauCeti
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℝ} {x : E}
 
-/-- **The quadratic part at a nondegenerate critical point.** At a nondegenerate critical point
-`x` of `f`, there is a quadratic form `P` whose derivative at every `z` is `D²f(x) z`, with
-nondegenerate associated bilinear form and with negative index the Morse index of `f` at `x`. Such
-a `P` is `z ↦ D²f(x)(z, z) / 2`. -/
-theorem exists_quadraticForm_fderiv_eq {f : E → ℝ} {x : E} (h : IsNondegenerateCriticalPoint f x) :
-    ∃ P : QuadraticForm ℝ E, (QuadraticMap.associated P).Nondegenerate ∧
-      sigNeg P = morseIndex f x ∧ ∀ z, fderiv ℝ (fderiv ℝ f) x z = fderiv ℝ P z := by
-  set P : QuadraticForm ℝ E := (2⁻¹ : ℝ) • hessianQuadraticForm f x
-  have hP (z : E) : fderiv ℝ (fderiv ℝ f) x z = fderiv ℝ P z := by
-    ext w
-    have hsymm := h.contDiffAt.isSymmSndFDerivAt (by simp) w z
-    rw [P.fderiv_apply, QuadraticMap.polar]
-    simp [P, hessianQuadraticForm_apply, hsymm]
-    ring
-  refine ⟨P, QuadraticMap.nondegenerate_associated_iff.2
-    (QuadraticMap.nondegenerate_iff_radical_eq_bot.2 ?_), ?_, hP⟩
-  · rw [QuadraticMap.radical_eq_ker_polarBilin, LinearMap.ker_eq_bot']
-    refine fun v hv ↦ h.separatingLeft v fun w ↦ ?_
-    simpa [← P.fderiv_apply, ← hP] using LinearMap.congr_fun hv w
-  · rw [QuadraticForm.sigNeg_smul_of_pos _ (by norm_num), morseIndex_def]
+/-- For `f` of class `C²` at `x`, the derivative at `z` of the Hessian quadratic form of `f` at
+`x` is twice the second derivative `D²f(x) z`. -/
+theorem fderiv_hessianQuadraticForm_apply [FiniteDimensional ℝ E] (hf : ContDiffAt ℝ 2 f x)
+    (z : E) :
+    fderiv ℝ (hessianQuadraticForm f x) z = (2 : ℝ) • fderiv ℝ (fderiv ℝ f) x z := by
+  ext w
+  have hsymm := hf.isSymmSndFDerivAt (by simp) w z
+  simp [QuadraticMap.fderiv_apply, QuadraticMap.polar, hessianQuadraticForm_apply, hsymm]
+  ring
 
-end TauCeti.IsNondegenerateCriticalPoint
+/-- For `f` of class `C²` at `x`, the derivative at `z` of half the Hessian quadratic form of `f`
+at `x` is the second derivative `D²f(x) z`. -/
+theorem fderiv_inv_two_smul_hessianQuadraticForm_apply [FiniteDimensional ℝ E]
+    (hf : ContDiffAt ℝ 2 f x) (z : E) :
+    fderiv ℝ ((2⁻¹ : ℝ) • hessianQuadraticForm f x) z = fderiv ℝ (fderiv ℝ f) x z := by
+  ext w
+  rw [QuadraticMap.fderiv_apply, FunLike.coe_smul, QuadraticMap.polar_smul,
+    ← QuadraticMap.fderiv_apply, fderiv_hessianQuadraticForm_apply hf]
+  simp
+
+/-- At a nondegenerate critical point, the bilinear form associated to half the Hessian quadratic
+form is nondegenerate. -/
+theorem IsNondegenerateCriticalPoint.associated_inv_two_smul_hessianQuadraticForm_nondegenerate
+    (h : IsNondegenerateCriticalPoint f x) :
+    (QuadraticMap.associated ((2⁻¹ : ℝ) • hessianQuadraticForm f x)).Nondegenerate :=
+  QuadraticMap.nondegenerate_associated_iff.2
+    ((QuadraticMap.nondegenerate_smul_iff (by norm_num) _).2 h.hessianQuadraticForm_nondegenerate)
+
+/-- The negative index of half the Hessian quadratic form of `f` at `x` is the Morse index of `f`
+at `x`. -/
+theorem sigNeg_inv_two_smul_hessianQuadraticForm :
+    sigNeg ((2⁻¹ : ℝ) • hessianQuadraticForm f x) = morseIndex f x := by
+  rw [QuadraticForm.sigNeg_smul_of_pos _ (by norm_num), morseIndex_def]
+
+end TauCeti
 
 end
