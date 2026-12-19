@@ -50,7 +50,8 @@ lemmas on its range, the interior and the frontier of the range adapt
 and `TauCeti.frontier_range_modelWithCornersHalfSpace`.
 
 Mathlib's `EuclideanHalfSpace m` is, up to `ULift`, the half-space of the first coordinate
-`SymplecticGeometry.euclideanHalfSpaceFunctional m` on `ULift (EuclideanSpace ℝ (Fin m))`.
+`SymplecticGeometry.euclideanHalfSpaceFunctional m` on `ULift (EuclideanSpace ℝ (Fin m))`, through
+the homeomorphism `SymplecticGeometry.euclideanHalfSpaceHomeomorph m`.
 Reading the charts of an `m`-manifold with boundary in that half-space gives
 `SymplecticGeometry.chartedSpaceHalfSpace m M`. Used as a local instance, it lets lemmas stated
 for spaces charted on `{x : E | 0 ≤ f x}`, such as Tau Ceti's local homology lemmas, apply to
@@ -322,6 +323,31 @@ lemma euclideanHalfSpaceFunctional_apply (x : ULift.{w} (EuclideanSpace ℝ (Fin
 lemma euclideanHalfSpaceFunctional_ne_zero : euclideanHalfSpaceFunctional.{w} m ≠ 0 := fun h ↦ by
   simpa using congr($h (ULift.up (EuclideanSpace.single (0 : Fin m) 1)))
 
+/-- Mathlib's `EuclideanHalfSpace m` is homeomorphic to the half-space
+`{x | 0 ≤ euclideanHalfSpaceFunctional m x}` of `ULift.{w} (EuclideanSpace ℝ (Fin m))`, by
+`x ↦ ULift.up x`. -/
+noncomputable def euclideanHalfSpaceHomeomorph :
+    EuclideanHalfSpace m ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
+      0 ≤ euclideanHalfSpaceFunctional m x} :=
+  Homeomorph.ulift.symm.subtype fun x ↦ by simp
+
+variable {m}
+
+/-- The homeomorphism `euclideanHalfSpaceHomeomorph m` sends `x` to `ULift.up x`. -/
+@[simp]
+lemma coe_euclideanHalfSpaceHomeomorph_apply (x : EuclideanHalfSpace m) :
+    (euclideanHalfSpaceHomeomorph.{w} m x : ULift (EuclideanSpace ℝ (Fin m))) =
+      ULift.up (Subtype.val x) := by
+  rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_apply_coe, Homeomorph.coe_ulift_symm]
+
+/-- The inverse of `euclideanHalfSpaceHomeomorph m` sends `x` to `x.down`. -/
+@[simp]
+lemma coe_euclideanHalfSpaceHomeomorph_symm_apply
+    (x : {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) | 0 ≤ euclideanHalfSpaceFunctional m x}) :
+    Subtype.val ((euclideanHalfSpaceHomeomorph.{w} m).symm x) = (Subtype.val x).down := by
+  rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_symm_apply_coe, Homeomorph.symm_symm,
+    Homeomorph.coe_ulift]
+
 end Functional
 
 /-! ### Charts in a half-space cut out by a functional -/
@@ -336,16 +362,14 @@ variable (m : ℕ) [NeZero m] (M : Type*) [TopologicalSpace M]
 /-- The charts of an `m`-manifold `M` with boundary, modelled on `EuclideanHalfSpace m`, read in
 the half-space `{x | 0 ≤ euclideanHalfSpaceFunctional m x}` of
 `ULift.{w} (EuclideanSpace ℝ (Fin m))`: each chart is followed by the homeomorphism
-`x ↦ ULift.up x` between the two half-spaces. With it as a local instance, Tau Ceti's local
-homology lemmas for spaces charted on a half-space `{x : E | 0 ≤ f x}`, which ask for `E` in the
-universe of the space, apply to `M : Type w`. -/
+`euclideanHalfSpaceHomeomorph m` between the two half-spaces. With it as a local instance, Tau
+Ceti's local homology lemmas for spaces charted on a half-space `{x : E | 0 ≤ f x}`, which ask for
+`E` in the universe of the space, apply to `M : Type w`. -/
 @[instance_reducible]
 noncomputable def chartedSpaceHalfSpace :
     ChartedSpace {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
       0 ≤ euclideanHalfSpaceFunctional m x} M :=
-  let e : EuclideanHalfSpace m ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
-      0 ≤ euclideanHalfSpaceFunctional m x} := Homeomorph.ulift.symm.subtype fun x ↦ by simp
-  e.chartedSpaceComp M
+  (euclideanHalfSpaceHomeomorph.{w} m).chartedSpaceComp M
 
 variable {m M}
 
@@ -365,8 +389,8 @@ lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
       EuclideanSpace ℝ (Fin m)) =
       Subtype.val (chartAt (EuclideanHalfSpace m) x y) := by
   rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp, OpenPartialHomeomorph.coe_trans,
-    Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply, Homeomorph.subtype_apply_coe]
-  simp
+    Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
+    coe_euclideanHalfSpaceHomeomorph_apply, ULift.down_up]
 
 end HalfSpace
 
