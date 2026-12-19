@@ -43,6 +43,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 
 * `TauCeti.IntervalDiagram.flagFaceSum`: the face operator, a `ℤ`-linear map.
 * `TauCeti.IntervalDiagram.staircaseSum`: the signed staircase sum.
+* `TauCeti.IntervalDiagram.singletonIndicator`: the function on finite sets that is `1` at the
+  singleton of each element of a finite set, a `0`-chain killed by the face operator.
 
 ## Main results
 
@@ -139,6 +141,41 @@ lemma flagFaceSum_single_of_two_le {s : Finset α} (hs : 2 ≤ #s) (n : ℤ) :
 lemma flagFaceSum_single_of_card_le_one {s : Finset α} (hs : #s ≤ 1) (n : ℤ) :
     flagFaceSum (Finsupp.single s n) = 0 := by
   rw [flagFaceSum_def, Finsupp.linearCombination_single, ite_eq_right (by omega), smul_zero]
+
+/-! ### The `0`-chain that is `1` on each element of a finite set -/
+
+omit [LinearOrder α] in
+/-- The function on finite sets of `α` that is `1` at the singleton `{v}` of each `v ∈ s` and `0`
+elsewhere: the `0`-chain that is `1` on each vertex of `s`. -/
+def singletonIndicator (s : Finset α) : Finset α →₀ ℤ :=
+  ∑ v ∈ s, Finsupp.single {v} 1
+
+omit [LinearOrder α] in
+lemma singletonIndicator_def (s : Finset α) :
+    singletonIndicator s = ∑ v ∈ s, Finsupp.single {v} 1 := (rfl)
+
+omit [LinearOrder α] in
+/-- The value of `singletonIndicator s` at a singleton `{v}` is `1` if `v ∈ s` and `0` otherwise. -/
+@[simp]
+lemma singletonIndicator_apply_singleton [DecidableEq α] (s : Finset α) (v : α) :
+    singletonIndicator s {v} = if v ∈ s then 1 else 0 := by
+  simp [singletonIndicator_def, Finsupp.single_apply]
+
+omit [LinearOrder α] in
+/-- The support of `singletonIndicator s` is the set of singletons of the elements of `s`. -/
+lemma support_singletonIndicator (s : Finset α) :
+    (singletonIndicator s).support = s.map ⟨singleton, singleton_injective⟩ := by
+  classical
+  rw [singletonIndicator_def, Finsupp.support_sum_eq_biUnion _ fun i j hij ↦ by simpa using hij]
+  ext
+  simp [eq_comm]
+
+/-- The face operator sends `singletonIndicator s` to `0`. -/
+@[simp]
+lemma flagFaceSum_singletonIndicator (s : Finset α) :
+    flagFaceSum (singletonIndicator s) = 0 := by
+  rw [singletonIndicator_def, map_sum]
+  exact sum_eq_zero fun v _ ↦ flagFaceSum_single_of_card_le_one (card_singleton v).le _
 
 variable {β : Type*} [LinearOrder β]
 

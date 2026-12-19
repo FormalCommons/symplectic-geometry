@@ -3418,6 +3418,31 @@ Palais1960.
   and the plan.
 - **Issue:** #17335, #17402.
 
+### Perturbations of the Gromov–Witten thickening data are not antilinear
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, item 6 of the thickening data; [Pardon2016], Definition
+  9.2.1 (vi).
+- **Difference:** the plan and the source take the perturbation of a
+  thickening datum with values in the smooth sections, over the pulled-back
+  universal curve times $X$, of the relative $(0,1)$-forms with values in
+  $TX$, which are antilinear for the almost complex structure $J$. The
+  library's `SymplecticGeometry.StableMap.Datum` takes it with values in
+  `SymplecticGeometry.CurveChart.perturbationForms`: smooth families of
+  all real linear maps from the tangent spaces of the fibres to $TX$,
+  vanishing near the nodes and marks, with no condition of antilinearity.
+  So a datum does not refer to $J$, and one index set serves every
+  structure of a family, as the independence of $J$ (the source's Lemma
+  9.3.2) needs at both ends of a path. The thickened equation is to use
+  the $J$-antilinear part of the perturbation. For one fixed $J$, taking
+  that part sends the library's data onto the source's, with the same
+  thickened equation; the index set is larger, but the source's
+  arguments treat each datum on its own and apply to it unchanged.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
+- **Issue:** #19131.
+
 ### Regularity over a path of structures is taken at a fixed parameter
 
 - **Kind:** `difference`.

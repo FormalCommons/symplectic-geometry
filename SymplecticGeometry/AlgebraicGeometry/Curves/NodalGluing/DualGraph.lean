@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 
 /-!
 # Rational tails and bridges of the dual graph of a marked nodal curve
@@ -31,6 +32,12 @@ stabilization step, into conditions on the flag points and marks of the curve.
 * `TauCeti.NodalGluing.stabilizationStep_dualGraph_contractTail`,
   `TauCeti.NodalGluing.stabilizationStep_dualGraph_contractBridge`: contracting such a tail or
   bridge of the dual graph is a `TauCeti.DualGraph.StabilizationStep`.
+* `TauCeti.NodalGluing.Marking.IsContractibleTail.encard_specialPoints_le_two`,
+  `TauCeti.NodalGluing.Marking.IsUnmarkedBridge.encard_specialPoints_le_two`: such a tail or
+  bridge has at most two special points, by Tau Ceti's
+  `TauCeti.NodalGluing.Marking.encard_specialPoints_le_degree_add` and
+  `TauCeti.NodalGluing.Marking.encard_specialPoints_le_degree`, which bound the special points of
+  a component by its degree in the Serre graph of the curve.
 
 ## References
 
@@ -142,6 +149,33 @@ theorem stabilizationStep_dualGraph_contractBridge [Fintype L] (hv : m.IsUnmarke
     hv.point_fst_ne
 
 end DualGraph
+
+/-! ### Special points of tails and bridges -/
+
+section SpecialPoints
+
+variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
+  {m : Marking d L} {v : ι}
+
+/-- A tail with at most one mark has at most two special points: its flag point and its mark. -/
+theorem Marking.IsContractibleTail.encard_specialPoints_le_two (h : m.IsContractibleTail v) :
+    (m.specialPoints v).encard ≤ 2 := by
+  have hflag : {p : Flag × Bool | (flagPoint d p).1 = v} = {h.flag} :=
+    Set.ext h.flagPoint_fst_eq_iff
+  refine (m.encard_specialPoints_le_degree_add v).trans ?_
+  rw [serreGraph_degree, hflag, Set.encard_singleton, ← one_add_one_eq_two]
+  exact add_le_add_right (Set.encard_le_one_iff_subsingleton.2 h.subsingleton_marks) 1
+
+/-- An unmarked bridge has at most two special points: its two flag points. -/
+theorem Marking.IsUnmarkedBridge.encard_specialPoints_le_two (h : m.IsUnmarkedBridge v) :
+    (m.specialPoints v).encard ≤ 2 := by
+  have hflag : {q : Flag × Bool | (flagPoint d q).1 = v} = {h.flags 0, h.flags 1} :=
+    Set.ext h.flagPoint_fst_eq_iff
+  refine (Marking.encard_specialPoints_le_degree h.point_fst_ne).trans ?_
+  rw [serreGraph_degree, hflag]
+  exact (Set.encard_insert_le _ _).trans (by simp [one_add_one_eq_two])
+
+end SpecialPoints
 
 end TauCeti.NodalGluing
 
