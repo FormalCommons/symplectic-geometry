@@ -319,7 +319,7 @@ manifold. The part maps them to Čech cohomology by
 `Y`, a compact `K ⊆ Y` and a local system `L` on `Y`, the natural map
 $H^n(Y;L)\to\check H^n(K;L|_K)$, the inverse of the comparison
 isomorphism $\check H^n(Y;L)\cong H^n(Y;L)$ followed by restriction. This is
-`Topology/Sheaves/Cech/Singular.lean`, the largest new piece of the part;
+`Topology/Sheaves/Cech/Singular/`, the largest new piece of the part;
 its issue may split it.
 
 **The pushforward is a functional on singular cohomology.** `K62P0`
@@ -571,7 +571,7 @@ Milestone line, on `virtualComplexEnlarge`: *Virtual cochain complexes*
 (`XZYGS`, `CF3FA@1`), the maps for larger atlases; the rest of `CF3FA` is
 Tau Ceti's, as *Decisions* says. About 500 lines.
 
-### `Topology/Sheaves/Cech/Singular.lean`
+### `Topology/Sheaves/Cech/Singular/`
 
 For a paracompact Hausdorff, locally contractible `Y` (Tau Ceti's
 `Topology/Homotopy/LocallyContractible.lean`) and a local system `L` of
@@ -775,7 +775,7 @@ In an order in which they can be done, each with what it waits for:
    Waits for 1.
 3. **The virtual orientation sheaf.** `ImplicitAtlas/OrientationSheaf.lean`.
    Waits for 2.
-4. **Singular and Čech cohomology.** `Cech/Singular.lean`. Waits for
+4. **Singular and Čech cohomology.** `Cech/Singular/`. Waits for
    nothing.
 5. **Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
    for 3 and for *Homotopy K-sheaves*' duality.
