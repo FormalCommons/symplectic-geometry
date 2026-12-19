@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -25,6 +27,14 @@ the points of the configurations tend to the normalized coordinates of `w`
 (`tendsto_of_tendsto_crossRatios`). When the normalized coordinates are distinct, they form a
 configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
 
+When some normalized coordinates coincide, the labels whose coordinate is a given point `c` form
+a cluster. The limit lemmas of `Quadruple/Cluster.lean`, applied to normalized approximating
+configurations, constrain `w` at a quadruple `q` of labels that meets the cluster. If `q` has a
+single label in the cluster, swapping it for another label of the cluster leaves `w q` unchanged;
+the same holds for a single label of `q` outside the cluster and the labels outside it. If `q`
+has exactly two labels in the cluster, at the positions `k` and `l`, then `w q` is
+`crossRatioOfPair ℂ k l`, the value of the cross ratio at a coincidence of those two points.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.exists_tendsto_crossRatios_of_mem_moduliSet`: normalized
@@ -33,6 +43,12 @@ configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
   normalized coordinates.
 * `SymplecticGeometry.StableCurve.eq_crossRatios_normalizedCoords`: a point of `moduliSet L`
   whose normalized coordinates are distinct is the vector of cross ratios of a configuration.
+* `SymplecticGeometry.StableCurve.exists_tendsto_normalizedCoords_of_mem_moduliSet`: the same
+  approximation, stated label by label and quadruple by quadruple.
+* `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_eq`,
+  `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_ne`,
+  `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_normalizedCoords_eq`: the
+  constraints on `w` at quadruples that meet a cluster.
 
 ## References
 
@@ -95,6 +111,79 @@ theorem eq_crossRatios_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw
   exact tendsto_nhds_unique hp (tendsto_crossRatios
     (tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
       (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)))
+
+/-! ### Clusters of normalized coordinates -/
+
+/-- Every point `w` of `moduliSet L` is approached by a sequence of configurations whose points
+tend to the normalized coordinates of `w` with respect to `t`, label by label, and whose cross
+ratio at each quadruple `q` of labels tends to `w q`. -/
+theorem exists_tendsto_normalizedCoords_of_mem_moduliSet {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) (t : Fin 3 ↪ L) :
+    ∃ p : ℕ → L ↪ OnePoint ℂ,
+      (∀ i, Tendsto (fun n ↦ p n i) atTop (𝓝 (normalizedCoords w t i))) ∧
+      ∀ q : Fin 4 ↪ L, Tendsto (fun n ↦ crossRatio (p n (q 0)) (p n (q 1)) (p n (q 2))
+        (p n (q 3))) atTop (𝓝 (w q)) := by
+  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
+  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
+    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
+  exact ⟨p, fun i ↦ tendsto_pi_nhds.1 hc i, fun q ↦ by
+    simpa only [crossRatios_apply] using tendsto_pi_nhds.1 hp q⟩
+
+/-- **Replacing a label of a cluster.** Let `w ∈ moduliSet L`, and let `q`, `q'` be quadruples of
+labels that agree away from the position `k`, such that the normalized coordinates of `q k` and
+`q' k` are a point `c` and those of the other labels of `q` are not. Then `w q' = w q`. -/
+theorem apply_eq_apply_of_normalizedCoords_eq {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {c : OnePoint ℂ} {q q' : Fin 4 ↪ L} {k : Fin 4}
+    (hq : ∀ j, j ≠ k → q' j = q j) (hk : normalizedCoords w t (q k) = c)
+    (hk' : normalizedCoords w t (q' k) = c)
+    (hne : ∀ j, j ≠ k → normalizedCoords w t (q j) ≠ c) :
+    w q' = w q := by
+  obtain ⟨p, hpc, hpw⟩ := exists_tendsto_normalizedCoords_of_mem_moduliSet hw t
+  have e (n : ℕ) : update (⇑(p n) ∘ ⇑q) k (p n (q' k)) = ⇑(p n) ∘ ⇑q' := by
+    rw [← comp_update, ← eq_update_iff.2 ⟨rfl, hq⟩]
+  have h := tendsto_crossRatio_update_of_tendsto_of_ne (k := k) (z := fun n ↦ p n (q' k))
+    (x := fun n ↦ ⇑(p n) ∘ ⇑q) (p := fun j ↦ normalizedCoords w t (q j))
+    (.of_forall fun n ↦ (p n).injective.comp q.injective)
+    (.of_forall fun n ↦ e n ▸ (p n).injective.comp q'.injective)
+    (fun j ↦ hpc (q j)) (by rw [hk, ← hk']; exact hpc (q' k)) (fun j hj ↦ hk ▸ hne j hj)
+    (hpw q)
+  refine tendsto_nhds_unique (hpw q') (h.congr fun n ↦ ?_)
+  simp only [e, comp_apply]
+
+/-- **Replacing a label away from a cluster.** Let `w ∈ moduliSet L`, and let `q`, `q'` be
+quadruples of labels that agree away from the position `k`, such that the normalized coordinates
+of the labels `q j`, `j ≠ k`, are a point `c` and those of `q k` and `q' k` are not. Then
+`w q' = w q`. -/
+theorem apply_eq_apply_of_normalizedCoords_ne {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {c : OnePoint ℂ} {q q' : Fin 4 ↪ L} {k : Fin 4}
+    (hq : ∀ j, j ≠ k → q' j = q j) (hk : normalizedCoords w t (q k) ≠ c)
+    (hk' : normalizedCoords w t (q' k) ≠ c)
+    (heq : ∀ j, j ≠ k → normalizedCoords w t (q j) = c) :
+    w q' = w q := by
+  obtain ⟨p, hpc, hpw⟩ := exists_tendsto_normalizedCoords_of_mem_moduliSet hw t
+  have e (n : ℕ) : update (⇑(p n) ∘ ⇑q) k (p n (q' k)) = ⇑(p n) ∘ ⇑q' := by
+    rw [← comp_update, ← eq_update_iff.2 ⟨rfl, hq⟩]
+  have h := tendsto_crossRatio_update_of_tendsto_of_forall_ne (k := k)
+    (x := fun n ↦ ⇑(p n) ∘ ⇑q) (z := fun n ↦ p n (q' k))
+    (.of_forall fun n ↦ (p n).injective.comp q.injective)
+    (.of_forall fun n ↦ e n ▸ (p n).injective.comp q'.injective)
+    (fun j hj ↦ heq j hj ▸ hpc (q j)) (hpc (q k)) (hpc (q' k)) hk hk' (hpw q)
+  refine tendsto_nhds_unique (hpw q') (h.congr fun n ↦ ?_)
+  simp only [e, comp_apply]
+
+/-- **A quadruple with two labels in a cluster.** Let `w ∈ moduliSet L`, and let `q` be a
+quadruple of labels such that the normalized coordinates of `q k` and `q l`, for positions
+`k ≠ l`, are a point `c` and those of the two other labels of `q` are not. Then `w q` is
+`crossRatioOfPair ℂ k l`. -/
+theorem apply_eq_crossRatioOfPair_of_normalizedCoords_eq {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t : Fin 3 ↪ L} {c : OnePoint ℂ} {q : Fin 4 ↪ L} {k l : Fin 4}
+    (hkl : k ≠ l) (hk : normalizedCoords w t (q k) = c) (hl : normalizedCoords w t (q l) = c)
+    (hne : ∀ m, m ≠ k → m ≠ l → normalizedCoords w t (q m) ≠ c) :
+    w q = crossRatioOfPair ℂ k l := by
+  obtain ⟨p, hpc, hpw⟩ := exists_tendsto_normalizedCoords_of_mem_moduliSet hw t
+  exact tendsto_nhds_unique (hpw q) (tendsto_crossRatio_crossRatioOfPair_of_tendsto hkl
+    (.of_forall fun n ↦ (p n).injective.comp q.injective) (fun m ↦ hpc (q m))
+    (hk.trans hl.symm) (fun m hm₁ hm₂ ↦ hk ▸ hne m hm₁ hm₂))
 
 end StableCurve
 
