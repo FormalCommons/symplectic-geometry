@@ -380,12 +380,9 @@ lemma addVertexMap_eq_listFaceMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v �
         W.listFaceMap pre post h ≫
         eqToHom ((congrArg (listTensor W.obj) hs'.symm).trans (W.totalObj_def _).symm) := by
   subst hk
-  have hlen : (s.factors.take (s.addVertexIndex hv)).length = pre.length := by simp [hpre]
-  obtain ⟨rfl, h₂⟩ := List.append_inj
-    ((s.take_append_factor_cons_drop (s.addVertexIndex hv)).trans hs) hlen
-  obtain ⟨rfl, rfl⟩ := List.cons.inj h₂
-  obtain ⟨-, h₃⟩ := List.append_inj ((s.factors_addVertex hv).symm.trans hs') rfl
-  obtain ⟨rfl, -⟩ := List.cons.inj h₃
+  obtain ⟨rfl, rfl, rfl⟩ := s.eq_take_factors_of_factors_eq_append_cons hs hpre
+  obtain ⟨-, rfl, -⟩ := (s.addVertex hv).eq_take_factors_of_factors_eq_append_cons
+    (c := s.addVertexIndex hv) hs' hpre
   rw [addVertexMap_def]
 
 /-! ### Two added vertices commute -/

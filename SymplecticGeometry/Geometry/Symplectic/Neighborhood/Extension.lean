@@ -432,16 +432,8 @@ private theorem contMDiff_extendFormula {k : ℕ}
   have hk₁ (q : Q) : finrank ℝ (LinearMap.ker
       ((SmoothForm.mpullback f₁ f₁.contMDiff σ₁).bilinFormAt q)) = k := hσ ▸ hk q
   -- The derivatives and the projections, as smooth sections of bundles of linear maps.
-  have hT₀ : ContMDiff J (J.prod 𝓘(ℝ, E' →L[ℝ] E₀)) ∞ (fun q ↦ TotalSpace.mk' (E' →L[ℝ] E₀)
-      (E := fun q ↦ TangentSpace J q →L[ℝ] ((f₀ : Q → M₀) *ᵖ (TangentSpace I₀)) q) q
-      (mfderiv J I₀ f₀ q)) :=
-    (contMDiff_hom_bundle_iff (E₂ := (f₀ : Q → M₀) *ᵖ (TangentSpace I₀)) _).2
-      (Pullback.contMDiff_totalSpace_mfderiv f₀ f₀.contMDiff)
-  have hT₁ : ContMDiff J (J.prod 𝓘(ℝ, E' →L[ℝ] E₁)) ∞ (fun q ↦ TotalSpace.mk' (E' →L[ℝ] E₁)
-      (E := fun q ↦ TangentSpace J q →L[ℝ] ((f₁ : Q → M₁) *ᵖ (TangentSpace I₁)) q) q
-      (mfderiv J I₁ f₁ q)) :=
-    (contMDiff_hom_bundle_iff (E₂ := (f₁ : Q → M₁) *ᵖ (TangentSpace I₁)) _).2
-      (Pullback.contMDiff_totalSpace_mfderiv f₁ f₁.contMDiff)
+  have hT₀ := Pullback.contMDiff_mfderiv_hom f₀ f₀.contMDiff
+  have hT₁ := Pullback.contMDiff_mfderiv_hom f₁ f₁.contMDiff
   have hW₀ := contMDiff_projRange f₀ hc₀ hk
   have hW₁ := contMDiff_projRange f₁ hc₁ hk₁
   have hJK₀ := contMDiff_projMapRadical f₀ hc₀ hk
