@@ -15,6 +15,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -105,6 +106,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   configuration of at least three points has no automorphism fixing every mark but the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
+* `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
+  between two others exactly when its flag points toward them differ.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
@@ -467,6 +470,15 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
+/-- **Betweenness read off from flag points.** A component `x`, other than `a` and `b`, lies
+between `a` and `b` in the tree exactly when the flag points on `x` toward `a` and toward `b`
+differ. -/
+theorem isBetween_iff_flagPointToward_ne {a x b : C.V} (hxa : x ≠ a) (hxb : x ≠ b) :
+    (serreGraph C.data).IsBetween a x b ↔ C.flagPointToward x a ≠ C.flagPointToward x b := by
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
+  rw [flagPointToward_eq_flagPoint hs he, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
+  exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs he (C.isTree.nonempty_path x b)
+
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     C.pointToward v i ∈ C.marking.specialPoints v := by
@@ -582,6 +594,18 @@ theorem pointToward_eq_flagPoint_or {v w : C.V} {e f : (serreGraph C.data).E}
   -- which leaves from `v`.
   have hcv := (hfs ▸ hcf.isBetween_src).crosses_of_crosses_left hce
   exact SerreGraph.not_crosses_self _ e (hes ▸ hcv.crosses_src)
+
+/-- **A mark not beyond the branch toward `a` lies beyond `x` as seen from `a`.** For components
+`x ≠ a`, if the mark of `i` does not project onto `x` at the flag point toward `a`, then it
+projects onto `a` at the flag point toward `x`. -/
+theorem pointToward_eq_flagPointToward_of_pointToward_ne {a x : C.V} {i : L} (hxa : x ≠ a)
+    (hi : C.pointToward x i ≠ C.flagPointToward x a) :
+    C.pointToward a i = C.flagPointToward a x := by
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hxa
+  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne hxa.symm
+  rw [flagPointToward_eq_flagPoint hes he] at hi
+  rw [flagPointToward_eq_flagPoint hfs hf]
+  exact (pointToward_eq_flagPoint_or he hes hf hfs i).resolve_left hi
 
 end PointToward
 
