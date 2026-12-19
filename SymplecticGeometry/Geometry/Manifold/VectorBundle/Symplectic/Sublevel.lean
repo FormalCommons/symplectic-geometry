@@ -39,8 +39,8 @@ inclusion of `S` into `M` is the inclusion of `{f < a}`; and
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Proposition 5.47 (regular sublevel sets are manifolds with boundary).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Proposition 5.47 (regular sublevel sets are manifolds with boundary).
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Theorem 2.1.3 and Proposition 2.6.7
 -/

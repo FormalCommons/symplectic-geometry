@@ -54,8 +54,8 @@ the extension `FiberBundle.extend E v`.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 14.32 (the invariant
-  formula for the exterior derivative).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Proposition 14.32 (the
+  invariant formula for the exterior derivative).
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.4 (proof of Theorem 6.4.1), with [McDuffSalamon2019Errata]: the argument of
   `TauCeti.RoughForm.mextDeriv_prod_apply_inl_eq_zero`.

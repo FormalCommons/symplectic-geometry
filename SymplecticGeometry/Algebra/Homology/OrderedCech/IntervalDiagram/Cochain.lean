@@ -641,23 +641,10 @@ lemma hocolimι_hocolimExtendIso_hom_f (A : IntervalDiagram S (ChainComplex D �
       ((A.obj (op (flagInterval hs))).extendXIso _ hk).hom ≫ (A.flagComplexι hs hp).f k ≫
         HomologicalComplex₂.ιTotal A.flagComplex (ComplexShape.down ℕ) p k m hm ≫
           (A.total.extendXIso _ hn).inv := by
-  -- The column `-p` is reached as `(embeddingUpIntLE 0).f p`, which is `-p` only
-  -- propositionally.
-  have key : ∀ (i : ℤ) (hi : (ComplexShape.embeddingUpIntLE 0).f p = i) h',
-      HomologicalComplex₂.ιTotal ((HomologicalComplex₂.extendFunctor D
-          (ComplexShape.embeddingUpIntLE 0) (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex)
-          (ComplexShape.up ℤ) i q n h' ≫
-        (HomologicalComplex₂.totalExtendIso
-          (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex).inv.f n =
-      (HomologicalComplex₂.extendFunctorObjXXIso A.flagComplex hi hk).hom ≫
-        HomologicalComplex₂.ιTotal A.flagComplex (ComplexShape.down ℕ) p k m hm ≫
-          (A.total.extendXIso _ hn).inv := by
-    rintro _ rfl h'
-    subst hk
-    simpa using HomologicalComplex₂.ιTotal_totalExtendIso_inv_f
-      (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) A.flagComplex hn p k h'
   rw [hocolimι, hocolimExtendIso_hom, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
-    HomologicalComplex₂.ιTotal_map_assoc, key _ (embeddingUpIntLE_zero_f p),
+    HomologicalComplex₂.ιTotal_map_assoc,
+    HomologicalComplex₂.ιTotal_totalExtendIso_inv_f _ _ hn p k (embeddingUpIntLE_zero_f p)
+      hk, one_smul,
     flagBicomplexXIso_inv_flagBicomplexExtendIso_hom_assoc,
     ← HomologicalComplex.comp_f_assoc, flagComplexι_flagComplexCompIso_hom_f,
     ComplexShape.Embedding.extendFunctor_map, HomologicalComplex.extendMap_f _ _ hk,

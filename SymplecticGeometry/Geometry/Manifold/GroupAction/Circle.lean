@@ -69,8 +69,8 @@ group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 20 (one-parameter subgroups and
-  infinitesimal generators of actions).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Chapter 20 (one-parameter
+  subgroups and infinitesimal generators of actions).
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Section 5.1
   (circle actions and their fundamental vector fields).
 -/

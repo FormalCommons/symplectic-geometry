@@ -45,8 +45,8 @@ many such null sets, every slice is transverse to the diagonal, and since
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorems 6.26 (Whitney approximation) and 6.35 (parametric transversality).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorems 6.26 (Whitney approximation) and 6.35 (parametric transversality).
 -/
 
 public section

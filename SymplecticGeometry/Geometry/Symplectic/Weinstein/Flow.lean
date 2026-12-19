@@ -33,6 +33,8 @@ rest points and `f` increases along every orbit.
   `SymplecticGeometry.IsWeinsteinStructure.contMDiff_flow_apply` and
   `SymplecticGeometry.IsWeinsteinStructure.flowDiffeomorph`: the flow is smooth in time and space,
   and each time map is a diffeomorphism, with inverse the map at the opposite time.
+* `SymplecticGeometry.IsWeinsteinStructure.coe_flowDiffeomorph`: as a function, that
+  diffeomorphism is the time map of the flow.
 * `SymplecticGeometry.IsWeinsteinStructure.mfderiv_flow_apply_self`: the differential of each time
   map carries `X` to `X`; by `SymplecticGeometry.IsWeinsteinStructure.injective_mfderiv_flow` it
   is injective.
@@ -130,6 +132,10 @@ theorem flowDiffeomorph_def (t : ℝ) :
 @[simp]
 theorem flowDiffeomorph_apply (t : ℝ) (y : M) : hW.flowDiffeomorph t y = hW.flow t y := by
   rw [flowDiffeomorph_def, globalFlowDiffeomorph_apply, hW.flow_apply, globalFlow_apply]
+
+/-- As a function, the diffeomorphism `flowDiffeomorph t` is the time-`t` map of the flow. -/
+theorem coe_flowDiffeomorph (t : ℝ) : ⇑(hW.flowDiffeomorph t) = hW.flow t :=
+  funext (hW.flowDiffeomorph_apply t)
 
 /-- The inverse of `flowDiffeomorph t` is the time-`(-t)` map of the flow. -/
 @[simp]

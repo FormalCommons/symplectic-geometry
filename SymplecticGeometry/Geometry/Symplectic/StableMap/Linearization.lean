@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
@@ -79,7 +80,12 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
   In the chart at `u 0 z` itself, `SymplecticGeometry.StableMap.sectionDeriv_eq_deriv_self`
   holds without the zero;
 * `SymplecticGeometry.StableMap.sectionDeriv_add`, `SymplecticGeometry.StableMap.sectionDeriv_smul`
-  and `SymplecticGeometry.StableMap.sectionDeriv_zero`: it is real-linear in the family;
+  and `SymplecticGeometry.StableMap.sectionDeriv_zero`: it is real-linear in the family, by the
+  linearity of the linearization of a section of any vector bundle
+  (`TauCeti.sectionLinearization_add`, `TauCeti.sectionLinearization_smul`, from
+  `SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization`), since the reading of
+  the family in a chart is its fibre coordinate in the preferred trivialization
+  (`SymplecticGeometry.StableMap.trivializationAt_snd_eventuallyEq_sectionInChart`);
 * `SymplecticGeometry.StableMap.isComplexAntilinear_sectionDeriv`: at a zero, if the `s t z` are
   antilinear for `J (u t z)`, then so is the derivative, for `J (u 0 z)`: the derivative of the
   factor `J (u t z)` drops out, by Tau Ceti's zero-value product rule
@@ -337,6 +343,17 @@ theorem sectionDeriv_def (u : ℝ → (Σ i, C i) → M)
 variable {u : ℝ → (Σ i, C i) → M}
   {s s' : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)} {z : Σ i, C i}
 
+/-- Near `t = 0`, the fibre coordinate of `t ↦ s t z` in the preferred trivialization at `y` of
+the bundle of continuous linear maps from the trivial bundle with fibre `ℂ` to the tangent bundle
+is the reading of the family in the extended chart of `M` at `y`, for a family along a family of
+maps continuous at `0` with `u 0 z` in the chart at `y`. -/
+theorem trivializationAt_snd_eventuallyEq_sectionInChart (y : M)
+    (hy : u 0 z ∈ (chartAt H' y).source) (hu : ContinuousAt (fun t ↦ u t z) 0) :
+    (fun t ↦ (trivializationAt (ℂ →L[ℝ] E') (fun x ↦ Trivial M ℂ x →L[ℝ] TangentSpace I x) y
+      ⟨u t z, s t z⟩).2) =ᶠ[nhds 0] sectionInChart y u s z := by
+  filter_upwards [hu.preimage_mem_nhds ((chartAt H' y).open_source.mem_nhds hy)] with t ht
+  exact TangentBundle.trivializationAt_hom_trivial_snd (F := ℂ) y ht (s t z)
+
 /-- **The derivative of a family of sections in a chart.** At a zero, `s 0 z = 0`, of a family
 along a family of maps continuous at `0`, if the reading of the family in the extended chart of
 `M` at `y` is differentiable at `0`, the derivative of the family is the derivative of that
@@ -349,9 +366,8 @@ theorem sectionDeriv_eq_inverse_comp_deriv (y : M) (hy : u 0 z ∈ (chartAt H' y
       (deriv (sectionInChart y u s z) 0 :) := by
   set e := trivializationAt (ℂ →L[ℝ] E') (fun x ↦ Trivial M ℂ x →L[ℝ] TangentSpace I x) y
   have he : u 0 z ∈ e.baseSet := by simpa [e] using hy
-  have hev : (fun t ↦ (e ⟨u t z, s t z⟩).2) =ᶠ[nhds 0] sectionInChart y u s z := by
-    filter_upwards [hu.preimage_mem_nhds ((chartAt H' y).open_source.mem_nhds hy)] with t ht
-    exact TangentBundle.trivializationAt_hom_trivial_snd (F := ℂ) y ht (s t z)
+  have hev : (fun t ↦ (e ⟨u t z, s t z⟩).2) =ᶠ[nhds 0] sectionInChart y u s z :=
+    trivializationAt_snd_eventuallyEq_sectionInChart y hy hu
   rw [sectionDeriv_def, sectionLinearization_eq_symmL_comp hu he
     (hs.mdifferentiableAt.congr_of_eventuallyEq hev) h0, hev.mvfderiv_eq]
   exact (congrArg (e.symmL ℝ (u 0 z)) (mvfderiv_apply_one_eq_deriv _ _)).trans
@@ -364,12 +380,7 @@ neither a zero nor differentiability: it is the definition, read in this chart. 
 theorem sectionDeriv_eq_deriv_self (hu : ContinuousAt (fun t ↦ u t z) 0) :
     sectionDeriv u s z = (deriv (sectionInChart (u 0 z) u s z) 0 :) := by
   have hx := mem_chart_source H' (u 0 z)
-  have hev : (fun t ↦ (trivializationAt (ℂ →L[ℝ] E')
-      (fun x ↦ Trivial M ℂ x →L[ℝ] TangentSpace I x) (u 0 z) ⟨u t z, s t z⟩).2)
-      =ᶠ[nhds 0] sectionInChart (u 0 z) u s z := by
-    filter_upwards [hu.preimage_mem_nhds ((chartAt H' (u 0 z)).open_source.mem_nhds hx)]
-      with t ht
-    exact TangentBundle.trivializationAt_hom_trivial_snd (F := ℂ) _ ht (s t z)
+  have hev := trivializationAt_snd_eventuallyEq_sectionInChart (s := s) (u 0 z) hx hu
   rw [sectionDeriv_def, sectionLinearization_def (IM := 𝓘(ℝ, ℝ)) (F := ℂ →L[ℝ] E')
     (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) (b := fun t ↦ u t z)
     (s := fun t ↦ s t z) (x := 0), hev.mvfderiv_eq]
@@ -390,16 +401,25 @@ theorem sectionDeriv_add (hu : ContinuousAt (fun t ↦ u t z) 0)
     (hs : DifferentiableAt ℝ (sectionInChart (u 0 z) u s z) 0)
     (hs' : DifferentiableAt ℝ (sectionInChart (u 0 z) u s' z) 0) :
     sectionDeriv u (fun t z ↦ s t z + s' t z) z = sectionDeriv u s z + sectionDeriv u s' z := by
-  rw [sectionDeriv_eq_deriv_self hu, sectionDeriv_eq_deriv_self (s := s) hu,
-    sectionDeriv_eq_deriv_self (s := s') hu, sectionInChart_add]
-  exact deriv_add hs hs'
+  have hx := mem_chart_source H' (u 0 z)
+  have h := sectionLinearization_add (I := 𝓘(ℝ)) (F := ℂ →L[ℝ] E')
+    (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) hu
+    (hs.mdifferentiableAt.congr_of_eventuallyEq
+      (trivializationAt_snd_eventuallyEq_sectionInChart (u 0 z) hx hu))
+    (hs'.mdifferentiableAt.congr_of_eventuallyEq
+      (trivializationAt_snd_eventuallyEq_sectionInChart (u 0 z) hx hu))
+  -- The fibres `TangentSpace 𝓘(ℝ, ℂ) z.2` of `s` and `Trivial M ℂ (u t z)` of the bundle are both
+  -- `ℂ`, so `h` applies to `sectionDeriv` only up to that identification.
+  exact (congrArg (fun L ↦ L (1 : ℝ)) h).trans (IsAddApply.add_apply _ _ _)
 
 /-- The derivative of a real multiple of a family of sections is that multiple of its
 derivative, for a family along a family of maps continuous at `0`. -/
 theorem sectionDeriv_smul (hu : ContinuousAt (fun t ↦ u t z) 0) (c : ℝ) :
     sectionDeriv u (fun t z ↦ c • s t z) z = c • sectionDeriv u s z := by
-  rw [sectionDeriv_eq_deriv_self hu, sectionDeriv_eq_deriv_self (s := s) hu, sectionInChart_smul]
-  exact deriv_fun_const_smul_field c (sectionInChart (u 0 z) u s z)
+  -- As in `sectionDeriv_add`, the fibres of `s` and of the bundle agree only up to unfolding.
+  exact (congrArg (fun L ↦ L (1 : ℝ)) (sectionLinearization_smul (I := 𝓘(ℝ))
+    (F := ℂ →L[ℝ] E') (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y)
+    (s := fun t ↦ s t z) hu c)).trans (IsSMulApply.smul_apply _ _ _)
 
 /-- The zero family of sections, along a family of maps continuous at `0`, has derivative `0`. -/
 @[simp]

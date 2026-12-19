@@ -54,7 +54,7 @@ whose source contains `φᵤ x`:
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapters 8 and 9 (vector fields and integral curves in coordinates).
 -/
 

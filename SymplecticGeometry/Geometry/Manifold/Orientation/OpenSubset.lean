@@ -25,8 +25,8 @@ import SymplecticGeometry.Topology.VectorBundle.Orientation.Dense
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer (2013), Chapter 15 (orientations of open submanifolds).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer (2013), Chapter 15 (orientations of open submanifolds).
 -/
 
 public section
