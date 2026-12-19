@@ -40,6 +40,8 @@ since the clutching of two stable trees is stable and the new component has thre
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_none_false`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_none_true`: the new node joins
   the mark `i` of `C` to the point `∞` of the new component.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_some_inl`: the nodes of `C` stay
+  where they are.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleMark`: `C.bubbleMark i` is stable when
   `C` is.
 
@@ -211,6 +213,21 @@ theorem flagPoint_bubbleMark_none_true :
   rw [marking_point_ofConfig, bubbleMarkConfig_none] at h
   -- `C.bubbleMark i` has the gluing data of the clutching by the definition of `reindex`, and
   -- the two sides agree once `Sigma.map` is unfolded.
+  exact h
+
+/-! ### The old nodes -/
+
+/-- Each node `f` of `C` is the node `some (.inl f)` of `C.bubbleMark i`, with both its points at
+the same positions, on the images of the same components. -/
+theorem flagPoint_bubbleMark_some_inl (f : C.Flag) (b : Bool) :
+    flagPoint (C.bubbleMark i).data (some (.inl f), b) =
+      ⟨.inl (flagPoint C.data (f, b)).1, (flagPoint C.data (f, b)).2⟩ := by
+  have h := flagPoint_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
+    (d₂ := (ofConfig bubbleMarkConfig).data)
+    (C.reindex (Equiv.optionSubtypeNe i).toEmbedding).marking (ofConfig bubbleMarkConfig).marking
+    f b
+  -- `C.bubbleMark i` has the gluing data of the clutching by the definition of `reindex`, and
+  -- `C.reindex _` has the gluing data of `C`; the two sides agree once `Sigma.map` is unfolded.
   exact h
 
 /-! ### Stability -/
