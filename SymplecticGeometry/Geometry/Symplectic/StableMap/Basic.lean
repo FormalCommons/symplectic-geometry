@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap.StableClasses
 public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.IsomorphismClasses
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Domain
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 
 /-!
 # Stable maps and their moduli set

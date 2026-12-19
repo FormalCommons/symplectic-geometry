@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Domain
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 
 /-!
