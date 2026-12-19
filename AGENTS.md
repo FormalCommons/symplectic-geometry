@@ -310,32 +310,35 @@ end
     changes beyond those above, and the module docstring says so. Do not
     write such a declaration anew under another name, since Tau Ceti has
     it (*Use what exists*). Such a file is
-    `SymplecticGeometry/Dynamics/LambdaLemma/Nonlinear.lean`. In place of
-    the deletion that the first point asks for:
+    `SymplecticGeometry/Dynamics/LambdaLemma/Nonlinear.lean`. For these
+    copies, the following points hold, both when you make one and at a
+    move, in place of the first point's deletion at a move:
     - Tau Ceti needs a `private` name to be unique only in its own file,
       so once public, a copy's full name may be that of a public
       declaration of Tau Ceti, in any module, or of the library, another
       copy included. Check this when you make the copy, and at a move
       for each copy's name that `node .github/name-clashes.mjs` reports.
-      If the declaration of that name is the original made public, or
-      says the same, drop the copy and move its uses to that declaration;
-      of two copies that say the same, keep one. Otherwise give the copy
-      the closest free name in the same namespace, such as Tau Ceti's
-      name with a suffix, rename its uses in the copy to match, and give
-      each such name with Tau Ceti's in the module docstring. The script
-      cannot match a renamed copy to its original, so the next point
-      finds that by its Tau Ceti name.
+      If the declaration of that name is Tau Ceti's, and is the original
+      made public or says the same, drop the copy and move its uses to
+      it. If it is the library's own, not a copy, and says the same, keep
+      the copy, move that declaration's uses to it and delete that
+      declaration. Of two copies that say the same, keep one. Otherwise
+      give the copy the closest free name in the same namespace, such as
+      Tau Ceti's name with a suffix, rename its uses in the copy to
+      match, and give each such name with Tau Ceti's in the module
+      docstring. The script cannot match a renamed copy to its original,
+      so the next point finds that by its Tau Ceti name.
     - At each move, look up every copied declaration in Tau Ceti's file
       at the new commit: by its Tau Ceti name, and if that name is gone,
-      by its statement. While Tau Ceti keeps it `private`, under either,
-      keep the copy as it is, a copy of the commit that it names. Once
-      Tau Ceti has it public, under any name, or has a public declaration
-      that says the same or more, delete the copy and move its uses to
-      Tau Ceti's declaration, specialized where it is more general. If
-      Tau Ceti has removed it with nothing in its place, keep the copy.
-      Then delete every copied declaration that nothing left in the
-      library uses, such as a helper copied only for one now deleted, and
-      the file once it holds none.
+      by its statement. If Tau Ceti has it public, under any name, or has
+      a public declaration that says the same or more, delete the copy
+      and move its uses to Tau Ceti's declaration, specialized where it
+      is more general. Otherwise keep the copy as it is, a copy of the
+      commit that it names: while Tau Ceti keeps it `private`, under
+      either name, and also if Tau Ceti has removed it with nothing in
+      its place. Then delete every copied declaration that nothing left
+      in the library uses, such as a helper copied only for one now
+      deleted, and the file once it holds none.
     - One copy can hold both declarations that the pinned version lacks
       and `private` ones made public. A move treats the former as the
       first point says for a copy of which Tau Ceti has only some
