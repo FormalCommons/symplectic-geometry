@@ -444,6 +444,13 @@ variable (P) in
 lemma app_fst : TopPair.Hom.fst (circleBorel.app P) = quotientMap P :=
   TopPair.ofSubsetMap_fst _ _
 
+variable (P) in
+/-- The Borel projection of `P` is the map of pairs given by the quotient map $E(Y) \to B(Y)$. -/
+lemma app_eq_ofSubsetMap :
+    circleBorel.app P = TopPair.ofSubsetMap (quotientMap P)
+      (fun _ hx ↦ (quotientMap_mem_baseSubset_iff P).2 hx) :=
+  TopPair.hom_ext_of_fst _ ((app_fst P).trans (TopPair.ofSubsetMap_fst _ _).symm)
+
 /- Not `@[simp]`: the source of `circleBorel.app P` is `(total ⋙ forget).obj P`, which `simp`
 rewrites in the types of the left side. The same holds for `proj_app_fst_apply` and `𝟭`. -/
 lemma app_fst_apply (x : ((total ⋙ forget).obj P).fst) :
@@ -821,6 +828,36 @@ lemma borelChainMap_app (X : C × CirclePair.{u}) :
       ((𝟙 X.1, circleBorel.app X.2) : (X.1, _) ⟶ (X.1, _)) :=
   (rfl)
 
+/-- The relative singular chains, as a functor of the coefficient object and the pair, with chain
+degree $n$ read in cochain degree $-n$. -/
+abbrev chainsFunctorZero : C × TopPair.{u} ⥤ CochainComplex C ℤ :=
+  Functor.uncurry.obj (TopPair.singularChainComplexFunctor C) ⋙
+    (ComplexShape.embeddingUpIntLE 0).extendFunctor C
+
+variable {C}
+
+/-- With the identity on coefficients, `chainsFunctor` sends a map of pairs to the extension of
+the map of relative chains. -/
+lemma chainsFunctor_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
+    (chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) =
+      HomologicalComplex.extendMap (((TopPair.singularChainComplexFunctor C).obj M).map g) _ := by
+  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
+    Category.id_comp]
+  -- `extendFunctor` sends a map to its `extendMap` by definition.
+  rfl
+
+/-- With the identity on coefficients, `chainsFunctorZero` sends a map of pairs to the extension
+of the map of relative chains. -/
+lemma chainsFunctorZero_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
+    (chainsFunctorZero C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) =
+      HomologicalComplex.extendMap (((TopPair.singularChainComplexFunctor C).obj M).map g) _ := by
+  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
+    Category.id_comp]
+  -- `extendFunctor` sends a map to its `extendMap` by definition.
+  rfl
+
+variable (C)
+
 variable [HasBinaryBiproducts C]
 
 /-- The cone of the Borel projection as a functor of the coefficient object and the circle pair:
@@ -925,8 +962,7 @@ private lemma mono_chainsFunctor_map_f (M : C) {P P' : TopPair.{u}} (g : P ⟶ P
     (hA : ∀ x, TopPair.Hom.fst g x ∈ Set.range P'.map → x ∈ Set.range P.map) (i : ℤ) :
     Mono (((chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P'))).f i) := by
   have := TopPair.mono_singularChainComplexFunctor_obj_map_f g M hg hA
-  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
-    Category.id_comp]
+  rw [chainsFunctor_map_id_prod]
   exact HomologicalComplex.mono_extendMap_f _ _ i
 
 variable {P Q : CirclePair.{u}} {f : P ⟶ Q}
