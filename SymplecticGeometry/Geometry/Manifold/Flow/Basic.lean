@@ -36,6 +36,8 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
 * `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
   times between `0` and `t` that lies in an open set extends to an open interval of times on
   which the trajectory is defined and stays in that set.
+* `TauCeti.eventually_mem_flowDomain_and_flowOf_mem`: if the trajectory of `x` is defined at
+  time `t` and then lies in an open set, it does so at all times near `t`.
 * `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
   field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
   `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
@@ -195,6 +197,20 @@ theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold 
   obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
     fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
   exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
+
+/-- **Near a defined time the trajectory stays defined and in an open set.** If the trajectory of
+`x` under a `C¹` field `v` is defined at time `t` and then lies in an open set `U`, then at all
+times near `t` it is defined and lies in `U`. Unlike Tau Ceti's
+`TauCeti.isOpen_setOf_mem_flowDomain_and_flowOf_mem`, which varies the point too, this needs no
+completeness of the model space. -/
+theorem eventually_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold I 1 M]
+    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
+    {U : Set M} (hU : IsOpen U) {x : M} (ht : (t, x) ∈ flowDomain v) (hx : flowOf v t x ∈ U) :
+    ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain v ∧ flowOf v u x ∈ U := by
+  have hdom : IsOpen {s | (s, x) ∈ flowDomain v} := by
+    simpa only [mem_flowDomain, ofPred_mem_eq] using isOpen_maximalIntegralCurveInterval
+  exact ((isMIntegralCurveOn_flowOf hv x).continuousOn.isOpen_inter_preimage hdom hU).mem_nhds
+    ⟨ht, hx⟩
 
 /-- **An integral curve of a field agreeing with `v` along a segment is a trajectory of `v`.**
 On a Hausdorff boundaryless manifold, let `γ` be an integral curve of a field `Y`, and `v` a `C¹`
