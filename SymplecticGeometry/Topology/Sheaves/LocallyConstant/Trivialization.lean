@@ -32,6 +32,8 @@ functions on sections requires.
   `TopCat.locallyConstantModuleCatSheaf X k k ⟶ F` that sends `f` to `f • s|_U`.
 * `TopCat.Sheaf.locallyConstantSMulIso hs`: the same morphism as an isomorphism, when `s`
   freely generates every stalk.
+* `TopCat.Sheaf.locallyConstantSMulEquiv hs U`: the same map on the sections over `U`, as a
+  `k`-linear equivalence; its inverse sends a section to its coefficient function.
 
 ## Main results
 
@@ -39,6 +41,10 @@ functions on sections requires.
   generates every stalk.
 * `TopCat.Sheaf.bijective_locallyConstantSMulHom_hom_app`: under the same hypothesis, it is a
   bijection on the sections over every open.
+* `TopCat.Sheaf.germ_eq_locallyConstantSMulEquiv_symm_apply_smul`: the germ of a section `t` at
+  `x` is its coefficient at `x` times `sₓ`.
+* `TopCat.Sheaf.locallyConstantSMulIso_inv_hom_app_apply`: on sections, the inverse of the
+  isomorphism is the inverse of `locallyConstantSMulEquiv`.
 -/
 
 public section
@@ -77,13 +83,10 @@ def locallyConstantSMulHom : TopCat.locallyConstantModuleCatSheaf X k k ⟶ F wh
     { app U := ModuleCat.ofHom (locallyConstantSMulₗ F s U.unop)
       naturality U V i := by
         ext f
-        refine Presheaf.section_ext F _ _ _ fun x hx ↦ ?_
-        -- Both sides have germ `f x • sₓ`. The composites in `ModuleCat` and the restriction of
-        -- locally constant functions are unfolded by `exact`: after `ext`, the goal is not
-        -- well typed at reducible transparency, so `rw` and `simp` cannot reach them.
-        exact (germ_locallyConstantSMulₗ F s V.unop _ x hx).trans
-          ((germ_locallyConstantSMulₗ F s U.unop f x (i.unop.le hx)).symm.trans
-            (Presheaf.germ_res_apply F.presheaf i.unop x hx _).symm) }
+        have h : F.presheaf.map i.unop.op (F.presheaf.map (homOfLE le_top).op s) =
+            F.presheaf.map (homOfLE le_top).op s := by
+          rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]; rfl
+        exact ((map_smul_locallyConstant F i.unop f _).trans (congrArg (_ • ·) h)).symm }
 
 @[simp]
 theorem locallyConstantSMulHom_hom_app_apply (U : (Opens X)ᵒᵖ)
@@ -155,6 +158,44 @@ theorem locallyConstantSMulIso_hom
     (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s) :
     (locallyConstantSMulIso hs).hom = F.locallyConstantSMulHom s :=
   (rfl)
+
+/-- If a global section `s` freely generates every stalk, the map `f ↦ f • s|_U` as a `k`-linear
+equivalence from the locally constant functions on `U` onto the sections over `U`. Its inverse
+sends a section to its coefficient function. -/
+def locallyConstantSMulEquiv
+    (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
+    (U : Opens X) : LocallyConstant U k ≃ₗ[k] F.presheaf.obj (op U) :=
+  LinearEquiv.ofBijective ((F.locallyConstantSMulHom s).hom.app (op U)).hom
+    (bijective_locallyConstantSMulHom_hom_app hs U)
+
+@[simp]
+theorem locallyConstantSMulEquiv_apply
+    (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
+    (U : Opens X) (f : LocallyConstant U k) :
+    locallyConstantSMulEquiv hs U f = (F.locallyConstantSMulHom s).hom.app (op U) f :=
+  (rfl)
+
+/-- The germ at `x` of a section `t` over `U` is its coefficient at `x` times `sₓ`, where the
+coefficient function of `t` is its image under the inverse of `locallyConstantSMulEquiv`. -/
+theorem germ_eq_locallyConstantSMulEquiv_symm_apply_smul
+    (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
+    (U : Opens X) (t : F.presheaf.obj (op U)) (x : X) (hx : x ∈ U) :
+    F.presheaf.germ U x hx t =
+      (locallyConstantSMulEquiv hs U).symm t ⟨x, hx⟩ • F.presheaf.germ ⊤ x _root_.trivial s := by
+  conv_lhs => rw [← (locallyConstantSMulEquiv hs U).apply_symm_apply t]
+  rw [locallyConstantSMulEquiv_apply, germ_locallyConstantSMulHom_hom_app_apply]
+
+/-- On the sections over `U`, the inverse of `locallyConstantSMulIso` is the inverse of
+`locallyConstantSMulEquiv`, which sends a section to its coefficient function. -/
+theorem locallyConstantSMulIso_inv_hom_app_apply
+    (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s)
+    (U : Opens X) (t : F.presheaf.obj (op U)) :
+    (locallyConstantSMulIso hs).inv.hom.app (op U) t = (locallyConstantSMulEquiv hs U).symm t := by
+  refine (locallyConstantSMulEquiv hs U).injective ?_
+  rw [LinearEquiv.apply_symm_apply]
+  -- The sections of `locallyConstantModuleCatSheaf` are `LocallyConstant U k` only up to
+  -- unfolding, so `rw` cannot reach the composite; `exact` unfolds it.
+  exact congrArg (fun φ : F ⟶ F ↦ φ.hom.app (op U) t) (locallyConstantSMulIso hs).inv_hom_id
 
 end TopCat.Sheaf
 
