@@ -131,11 +131,10 @@ they are not instance arguments, so that an ordinary `@[simp]` lemma no longer m
 has visited the subterms. After the rewrite, `FundamentalGroupoid.map_obj` brings the fibre types
 of the two sides to the same form, so `simp` closes an equation between such a value and a value
 of a flat section of `L`. The same holds when `+`, `-` or `•` is applied to values on both
-sides: these operations keep their instance on the fibre of the pullback, which `simp` does not
-rewrite, and the `@[simp]` lemmas `pullback_obj_obj_add`, `pullback_obj_obj_neg`,
-`pullback_obj_obj_sub` and `pullback_obj_obj_smul` replace it by that of the fibre of `L`. Other
-terms whose instance arguments mention a fibre of the pullback, such as `0` in that fibre, are
-not covered.
+sides, and for an equation with `0`: these terms keep their instance on the fibre of the pullback,
+which `simp` does not rewrite, and the `@[simp]` lemmas of
+`SymplecticGeometry/AlgebraicTopology/LocalCoefficient/Pullback.lean`, such as
+`pullback_obj_obj_zero` and `pullback_obj_obj_add`, replace it by that of the fibre of `L`.
 
 ## References
 
@@ -649,6 +648,16 @@ example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s t : L.fl
     (x : V) :
     (flatSubmodulePullback f h s).val x + (flatSubmodulePullback f h t).val x =
       (s + t).val ⟨f x, h x.property⟩ := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (x : V) :
+    (flatSubmodulePullback f h s).val x = 0 ↔ s.val ⟨f x, h x.property⟩ = 0 := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (n : ℕ) (x : V) :
+    n • (flatSubmodulePullback f h s).val x = n • s.val ⟨f x, h x.property⟩ := by
   simp
 
 end Submodule

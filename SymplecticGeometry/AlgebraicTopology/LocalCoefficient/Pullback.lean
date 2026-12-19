@@ -12,23 +12,28 @@ public import TauCeti.AlgebraicTopology.LocalCoefficient
 
 The fibre at `x` of the pullback `(pullback f).obj L` of a local coefficient system `L` along a
 continuous map `f` (Tau Ceti's `TauCeti.LocalCoefficientSystem.pullback`) is by definition the
-fibre `L.obj (FundamentalGroupoid.mk (f x))` of `L`, and so are its addition, negation,
-subtraction and scalar multiplication.
+fibre `L.obj (FundamentalGroupoid.mk (f x))` of `L`, and so are its zero, addition, negation,
+subtraction and scalar multiplications.
 
 `simp` rewrites the type of such a fibre to that of the fibre of `L`, by Tau Ceti's
 `pullback_obj_obj` and the library's `FundamentalGroupoid.map_obj`, but it leaves instance arguments
-alone. So after it, a sum `v + w` of two vectors of the fibre of the pullback is a sum of vectors of
-`L.obj (FundamentalGroupoid.mk (f x))` whose instance is still that of the fibre of the pullback,
-and an equation with the same sum taken in the fibre of `L` on the other side is not closed by `rfl`
-at reducible transparency. The `@[simp]` lemmas of this file replace such an instance by that of the
-fibre of `L`, for `+`, negation, subtraction and `•`.
+alone. So after it, a sum `v + w` in the fibre of the pullback of two values `v w` of sections
+of `L` is a sum of vectors of `L.obj (FundamentalGroupoid.mk (f x))` whose instance is still that
+of the fibre of the pullback, and an equation with the same sum taken in the fibre of `L` on the
+other side is not closed by `rfl` at reducible transparency. The `@[simp]` lemmas of this file
+replace such an instance by that of the fibre of `L`, for `0`, `+`, negation, subtraction and
+scalar multiplication by `R`, `ℕ` and `ℤ`.
 
 ## Main results
 
+* `TauCeti.LocalCoefficientSystem.pullback_obj_obj_zero`: the zero of the fibre of the pullback
+  at `x` is that of the fibre of `L` at `f x`.
 * `TauCeti.LocalCoefficientSystem.pullback_obj_obj_add`,
   `TauCeti.LocalCoefficientSystem.pullback_obj_obj_neg`,
   `TauCeti.LocalCoefficientSystem.pullback_obj_obj_sub`,
-  `TauCeti.LocalCoefficientSystem.pullback_obj_obj_smul`: the operations of the fibre of the
+  `TauCeti.LocalCoefficientSystem.pullback_obj_obj_smul`,
+  `TauCeti.LocalCoefficientSystem.pullback_obj_obj_nsmul`,
+  `TauCeti.LocalCoefficientSystem.pullback_obj_obj_zsmul`: the operations of the fibre of the
   pullback at `x` are those of the fibre of `L` at `f x`.
 
 ## Implementation notes
@@ -39,6 +44,10 @@ pullback. This is the form of the terms that `simp` leaves behind; the lemmas ar
 They are stated at the fibre over `FundamentalGroupoid.mk x` for a point `x`, where the values
 of a family over a subset live, and do not apply at the fibre over a variable object of the
 fundamental groupoid, whose type `simp` brings to `L.obj (FundamentalGroupoid.mk (f x.as))`.
+Their operands have the type `L.obj (FundamentalGroupoid.mk (f x))` of the fibre of `L`, as the
+values of sections of `L` do. They do not apply to variables whose type is the fibre of the
+pullback itself: `pullback` is not reducible, so such a variable does not match an operand of the
+pattern, and `simp` leaves, for instance, `v + w = (v : L.obj _) + (w : L.obj _)` unproved.
 
 ## References
 
@@ -56,6 +65,14 @@ namespace TauCeti.LocalCoefficientSystem
 
 variable {R : Type u} [Ring R] {X : TopCat.{v₁}} {Y : TopCat.{v₂}} (f : C(X, Y))
   (L : LocalCoefficientSystem.{u, v₂, w} R Y) (x : X)
+
+/-- The zero of the fibre at `x` of the pullback of `L` along `f` is the zero of the fibre of
+`L` at `f x`. -/
+@[simp]
+theorem pullback_obj_obj_zero :
+    (0 : ((pullback f).obj L).obj (FundamentalGroupoid.mk x)) =
+      (0 : L.obj (FundamentalGroupoid.mk (f x))) :=
+  rfl
 
 /-- The sum in the fibre at `x` of the pullback of `L` along `f` is the sum in the fibre of `L`
 at `f x`. -/
@@ -89,6 +106,22 @@ the fibre of `L` at `f x`. -/
 theorem pullback_obj_obj_smul (c : R) (v : L.obj (FundamentalGroupoid.mk (f x))) :
     @HSMul.hSMul R (L.obj (FundamentalGroupoid.mk (f x))) (L.obj (FundamentalGroupoid.mk (f x)))
       (@instHSMul R (((pullback f).obj L).obj (FundamentalGroupoid.mk x)) _) c v = c • v :=
+  rfl
+
+/-- The multiplication by a natural number in the fibre at `x` of the pullback of `L` along `f`
+is that of the fibre of `L` at `f x`. -/
+@[simp]
+theorem pullback_obj_obj_nsmul (n : ℕ) (v : L.obj (FundamentalGroupoid.mk (f x))) :
+    @HSMul.hSMul ℕ (L.obj (FundamentalGroupoid.mk (f x))) (L.obj (FundamentalGroupoid.mk (f x)))
+      (@instHSMul ℕ (((pullback f).obj L).obj (FundamentalGroupoid.mk x)) _) n v = n • v :=
+  rfl
+
+/-- The multiplication by an integer in the fibre at `x` of the pullback of `L` along `f` is that
+of the fibre of `L` at `f x`. -/
+@[simp]
+theorem pullback_obj_obj_zsmul (n : ℤ) (v : L.obj (FundamentalGroupoid.mk (f x))) :
+    @HSMul.hSMul ℤ (L.obj (FundamentalGroupoid.mk (f x))) (L.obj (FundamentalGroupoid.mk (f x)))
+      (@instHSMul ℤ (((pullback f).obj L).obj (FundamentalGroupoid.mk x)) _) n v = n • v :=
   rfl
 
 end TauCeti.LocalCoefficientSystem
