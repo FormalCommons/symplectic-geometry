@@ -54,7 +54,7 @@ public section
 
 open CategoryTheory MonoidalCategory Opposite Simplicial
 
-universe w v u
+universe v u
 
 namespace SymplecticGeometry
 
