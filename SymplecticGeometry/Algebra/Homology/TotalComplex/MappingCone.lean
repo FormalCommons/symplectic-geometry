@@ -9,6 +9,8 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 public import TauCeti.Algebra.Homology.TotalComplex.MappingCone
 public import TauCeti.CategoryTheory.Exact.HomologicalComplex
+import Mathlib.Algebra.Homology.TotalComplexShift
+import SymplecticGeometry.CategoryTheory.Limits.Shapes.BinaryBiproducts
 
 /-!
 # Naturality of the total mapping-cone comparison
@@ -20,6 +22,11 @@ commutative squares: `HomologicalComplex₂.totalMappingConeIso_hom_naturality`
 says that it intertwines the map of mapping cones `CochainComplex.mappingCone.map` induced on the
 total maps with the total of the map induced on the horizontal mapping cones, and
 `HomologicalComplex₂.totalMappingConeIso_inv_naturality` says the same for the inverse.
+The horizontal mapping cone has a total complex as soon as the source and the target of `ψ` have
+one (`HomologicalComplex₂.hasTotal_mappingCone`), since its terms are binary biproducts of terms
+of the two (`CategoryTheory.Limits.hasCoproduct_biprod`); the summands that come from `K`
+are those of the shifted double complex `(HomologicalComplex₂.shiftFunctor₁ C 1).obj K`, which
+has a total complex by Mathlib's `HasTotal` instance for `HomologicalComplex₂.shiftFunctor₁`.
 The file also describes the inverse of the comparison on the summands of the total complex
 (`HomologicalComplex₂.inl_v_f_ιTotal_totalMappingConeIso_inv_f`,
 `HomologicalComplex₂.inr_f_f_ιTotal_totalMappingConeIso_inv_f`).
@@ -46,12 +53,37 @@ open CategoryTheory Limits CochainComplex
 
 namespace HomologicalComplex₂
 
+section
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {K L : HomologicalComplex₂ C (ComplexShape.up ℤ) (ComplexShape.up ℤ)} (ψ : K ⟶ L)
+  [K.HasTotal (ComplexShape.up ℤ)] [L.HasTotal (ComplexShape.up ℤ)]
+
+/-- The horizontal mapping cone of a morphism of double complexes indexed by `ℤ × ℤ` has a total
+complex when its source and target have one: in degree `n`, the summands
+`((K.X (p + 1)).X q) ⊞ ((L.X p).X q)` with `p + q = n` have the coproduct
+`(K.total _).X (n + 1) ⊞ (L.total _).X n`. -/
+instance hasTotal_mappingCone : HasTotal (mappingCone ψ) (ComplexShape.up ℤ) := fun n ↦ by
+  let A : ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n} → C := fun ⟨⟨p, q⟩, _⟩ ↦
+    (K.X (p + 1)).X q
+  let B : ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {n} → C := fun ⟨⟨p, q⟩, _⟩ ↦ (L.X p).X q
+  -- `A` is the degree-`n` family of the shifted bicomplex `(shiftFunctor₁ C 1).obj K`
+  have : HasCoproduct A :=
+    inferInstanceAs (HasCoproduct (((shiftFunctor₁ C 1).obj K).toGradedObject.mapObjFun _ n))
+  have : HasCoproduct B := inferInstanceAs (HasCoproduct (L.toGradedObject.mapObjFun _ n))
+  exact hasCoproduct_of_equiv_of_iso (fun x ↦ A x ⊞ B x) _ (Equiv.refl _) fun ⟨⟨p, q⟩, _⟩ ↦
+    (HomologicalComplex.eval C _ q).mapIso
+        (HomologicalComplex.homotopyCofiber.XIsoBiprod ψ p (p + 1) rfl) ≪≫
+      (HomologicalComplex.eval C _ q).mapBiprod _ _
+
+end
+
+
 variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   {K L K' L' : HomologicalComplex₂ C (ComplexShape.up ℤ) (ComplexShape.up ℤ)}
   (ψ : K ⟶ L) (ψ' : K' ⟶ L') (α : K ⟶ K') (β : L ⟶ L') (comm : ψ ≫ β = α ≫ ψ')
   [K.HasTotal (ComplexShape.up ℤ)] [L.HasTotal (ComplexShape.up ℤ)]
   [K'.HasTotal (ComplexShape.up ℤ)] [L'.HasTotal (ComplexShape.up ℤ)]
-  [HasTotal (mappingCone ψ) (ComplexShape.up ℤ)] [HasTotal (mappingCone ψ') (ComplexShape.up ℤ)]
 
 /-- The comparison `totalMappingConeIso` is natural for commutative squares: the map of mapping
 cones induced by the totals of `α` and `β` corresponds to the total of the map of horizontal

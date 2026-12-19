@@ -169,17 +169,6 @@ def locallyConstantModuleCatSheafMap (f : M →ₗ[k] N) :
     { app _ := ModuleCat.ofHom (LocallyConstant.mapₗ k f)
       naturality _ _ _ := rfl }
 
-/-- The morphism given by `f` sends a locally constant function `g`, taken as a section by
-unfolding the definition of the sheaf, to `f ∘ g`. This is not a `simp` lemma: use
-`locallyConstantModuleCatSheafMap_hom_app_objEquiv` and
-`locallyConstantModuleCatSheafObjEquiv_symm_hom_app`, which do not unfold sections. It stays for
-`TauCeti.LocalCoefficientSystem.flatSectionsConstantNatIso`, whose components take functions as
-sections in the same way. -/
-theorem locallyConstantModuleCatSheafMap_hom_app_apply (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
-    (g : LocallyConstant U.unop M) :
-    (locallyConstantModuleCatSheafMap X f).hom.app U g = g.map f :=
-  (rfl)
-
 /-- The morphism given by `f` sends the section of a locally constant function `g` to the section
 of `f ∘ g`. -/
 @[simp]

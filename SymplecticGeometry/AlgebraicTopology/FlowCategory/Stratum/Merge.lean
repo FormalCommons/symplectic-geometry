@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Order.Prod.Lex.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 
 /-!
@@ -17,11 +18,13 @@ generator. This is one of the one-step operations that generate the order on str
 
 ## Main definitions and results
 
+* `Stratum.strictMono_toLex_cut`: the cut pairs increase strictly in the lexicographic order of
+  vertex and action (by `Stratum.a_p_lt_of_a_eq`), hence `Stratum.cut_injective`.
 * `Stratum.merge s i h₀ h₁`: the merged stratum, with its cut points and generators along
   `Fin.omitOrderEmb s.m i`.
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
-  `Stratum.cuts_merge` and `Stratum.insert_cut_cuts_merge`: it keeps the vertices and removes
-  exactly the cut pair at `i`.
+  `Stratum.cuts_merge`, `Stratum.insert_cut_cuts_merge` and `Stratum.cut_notMem_cuts_merge`: it
+  keeps the vertices and removes exactly the cut pair at `i`.
 
 ## References
 
@@ -38,6 +41,21 @@ universe v u
 namespace Stratum
 
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t : Triple P} (s : Stratum t)
+
+/-- Listed by index, the cut pairs of a stratum increase strictly when ordered lexicographically
+by their vertex and then by the action of their generator: at a vertex that is cut several times,
+the action increases strictly (`a_p_lt_of_a_eq`). -/
+lemma strictMono_toLex_cut : StrictMono fun i ↦ toLex ((s.cut i).1, P.a (s.cut i).2) := by
+  intro i i' hi
+  beta_reduce
+  rw [cut_def, cut_def, Prod.Lex.toLex_lt_toLex]
+  rcases (s.a.monotone hi.le).lt_or_eq with h | h
+  · exact .inl (s.j.strictMono h)
+  · exact .inr ⟨congrArg s.j h, s.a_p_lt_of_a_eq hi h⟩
+
+/-- Distinct cut points of a stratum have distinct cut pairs. -/
+lemma cut_injective : Function.Injective s.cut :=
+  fun _ _ h ↦ s.strictMono_toLex_cut.injective (congrArg (fun x ↦ toLex (x.1, P.a x.2)) h)
 
 /-- The stratum obtained from `s` by merging its factors `i - 1` and `i`, for `0 < i < s.m`: it
 keeps the vertices of `s` and drops the cut point `s.a i` with its generator `s.p i`. Its cut
@@ -109,6 +127,7 @@ lemma cut_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
   exact Sigma.ext (congrArg s.j (Fin.ext (val_a_merge s i h₀ h₁ k))) (p_merge_heq s i h₀ h₁ k)
 
 /-- The cut pairs of the merged stratum are those of `s` at every index but `i`. -/
+@[simp]
 lemma cuts_merge : (s.merge i h₀ h₁).cuts = s.cut '' {⟨i, by omega⟩}ᶜ := by
   rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp,
     ← (finCongr (by simp : (s.merge i h₀ h₁).m + 1 = _)).surjective.range_comp
@@ -123,6 +142,11 @@ lemma cuts_merge_subset : (s.merge i h₀ h₁).cuts ⊆ s.cuts := by
 lemma insert_cut_cuts_merge :
     insert (s.cut ⟨i, by omega⟩) (s.merge i h₀ h₁).cuts = s.cuts := by
   rw [cuts_merge, cuts_def, Set.insert_image_compl_eq_range]
+
+/-- The cut pair dropped by a merge is not a cut pair of the merged stratum. -/
+lemma cut_notMem_cuts_merge : s.cut ⟨i, by omega⟩ ∉ (s.merge i h₀ h₁).cuts := by
+  rw [cuts_merge, s.cut_injective.mem_set_image]
+  exact fun h ↦ h rfl
 
 end Stratum
 

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.ChartedSpace
 
@@ -47,11 +48,18 @@ automorphisms fixing every mark, and is satisfied by the curve of every
   `TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`.
 * `SymplecticGeometry.IsPrestableDomain.gluedCurveHomeomorph_injective`: an arrow out of a
   prestable domain is determined by the homeomorphism of glued curves that it induces.
+* `SymplecticGeometry.IsPrestableDomain.of_contractionStep`: a contraction step
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep`) out of a prestable domain of genus
+  `g` gives a prestable domain of genus `g`; the two cases are
+  `SymplecticGeometry.IsPrestableDomain.contractTail` and
+  `SymplecticGeometry.IsPrestableDomain.contractBridge`.
+* `SymplecticGeometry.IsPrestableDomain.forgetAuxiliary`: forgetting the auxiliary marks keeps a
+  prestable domain of genus `g`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1.
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1 and §9.3.
 -/
 
 public section
@@ -149,6 +157,54 @@ theorem gluedCurveHomeomorph_injective (h : IsPrestableDomain g C)
       e.toIso.gluedCurveHomeomorph :=
   (Iso.gluedCurveHomeomorph_injective h.dense_compl_flagPointSet).comp
     AuxiliaryIso.toIso_injective
+
+/-! ### Contraction steps and forgetting the auxiliary marks -/
+
+/-- **Contracting a rational tail keeps a prestable domain.** If `C` is a prestable domain of
+genus `g`, contracting a component of genus zero that is a tail carrying at most one mark gives a
+prestable domain of genus `g`. -/
+theorem contractTail (h : IsPrestableDomain g C) {v : C.ι} {p₀ : C.Flag × Bool}
+    (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
+    (hm : {l | (C.marking.point l).1 = v}.Subsingleton) (hg : surfaceGenus (C.X v) = 0) :
+    IsPrestableDomain g (C.contractTail htail hm) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
+  have := connectedSpace_gluedCurve_deleteComponent_of_tail htail (d := C.data)
+  refine mk ?_
+  have := arithmeticGenus_dualGraph_contractTail (fun i ↦ surfaceGenus (C.X i)) C.marking htail hm
+  rw [hg, add_zero, h.arithmeticGenus_eq] at this
+  convert this
+
+/-- **Contracting a rational bridge keeps a prestable domain.** If `C` is a prestable domain of
+genus `g`, contracting a component of genus zero that is a bridge carrying no mark gives a
+prestable domain of genus `g`. -/
+theorem contractBridge (h : IsPrestableDomain g C) {v : C.ι} {p : Fin 2 → C.Flag × Bool}
+    (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+    (hm : ∀ l, (C.marking.point l).1 ≠ v) (hg : surfaceGenus (C.X v) = 0) :
+    IsPrestableDomain g (C.contractBridge hbridge hp hm) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
+  have := connectedSpace_gluedCurve_contractBridge hbridge hp (d := C.data)
+  refine mk ?_
+  have := arithmeticGenus_dualGraph_contractBridge (fun i ↦ surfaceGenus (C.X i)) C.marking
+    hbridge hp hm
+  rw [hg, add_zero, h.arithmeticGenus_eq] at this
+  convert this
+
+/-- **A contraction step keeps a prestable domain.** If `C` is a prestable domain of genus `g` and
+`C'` is obtained from `C` by one contraction step, then `C'` is a prestable domain of genus `g`. -/
+theorem of_contractionStep (h : IsPrestableDomain g C)
+    {C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    (hs : AuxiliaryMarkedCurve.ContractionStep C C') : IsPrestableDomain g C' := by
+  cases hs with
+  | tail htail hm hg => exact h.contractTail htail hm hg
+  | bridge hbridge hp hm hg => exact h.contractBridge hbridge hp hm hg
+
+/-- **Forgetting the auxiliary marks keeps a prestable domain**: the components and their gluing
+are unchanged, and the dual graph changes only in its markings. -/
+theorem forgetAuxiliary (h : IsPrestableDomain g C) : IsPrestableDomain g C.forgetAuxiliary := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, hg⟩ := h
+  exact ⟨_, _, _, _, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, by
+    rw [AuxiliaryMarkedCurve.forgetAuxiliary_marking, dualGraph_reindex,
+      DualGraph.arithmeticGenus_reindex, hg]⟩
 
 end IsPrestableDomain
 

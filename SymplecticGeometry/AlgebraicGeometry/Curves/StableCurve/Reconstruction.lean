@@ -48,6 +48,14 @@ the cross ratio of the four projections onto `v`, so two marks project to the sa
 exactly when these values agree. Finally, the mark of `i` lies on `v` exactly when no other mark
 projects onto `v` where it does (`TreeCurve.fst_marking_point_eq_iff`).
 
+Write `C.median q` for the component seen by three labels `q`; it lies between the components of
+any two of their marks (`TreeCurve.isBetween_median`). If `C'` has the same cross ratios as `C`,
+the projections onto `C.median q` and onto `C'.median q` have the same coincidences, since both
+are read off from the same cross ratios. So a second triple sees `C.median q` exactly when it sees
+`C'.median q`, and for stable `C` and `C'` the map that sends `C.median q` to `C'.median q` is a
+well defined bijection `TreeCurve.componentEquiv : C.V ≃ C'.V`. It preserves coincidences of
+projections and, by the description of the component of a mark above, the components of the marks.
+
 The proof of `TreeCurve.exists_ne_crosses` adapts that of Tau Ceti's
 `TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree` to the set of components beyond a
 branch: a farthest component of the set has one branch
@@ -62,6 +70,9 @@ and third of the four points.
 
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatioWith`: the cross ratio of three labels with
   a fourth.
+* `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv`: the bijection of components of
+  stable trees with the same cross ratios.
 
 ## Main results
 
@@ -86,6 +97,14 @@ and third of the four points.
   ratios with the three labels agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_eq_iff`: in a stable tree, a mark
   lies on a component exactly when no other mark projects onto it at the same point.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_median_iff`, `isBetween_median`: the component
+  seen by three labels is the only one, and it is the median of the components of their marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.median_eq_median_iff_of_crossRatios_eq`: trees with
+  the same cross ratios have the same coincidences of medians.
+* `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv_median`,
+  `injective_pointToward_componentEquiv_iff`, `pointToward_componentEquiv_eq_iff`,
+  `componentEquiv_fst_marking_point`: the bijection of components matches medians, the triples
+  that see a component, coincidences of projections, and the components of the marks.
 
 ## References
 
@@ -404,6 +423,180 @@ theorem pointToward_eq_pointToward_iff_crossRatioWith_eq {q : Fin 3 ↪ L} {v : 
     hv.ne (by decide)⟩).injective.eq_iff).symm
 
 end CrossRatioWith
+
+/-! ### The component seen by three labels -/
+
+section Median
+
+open TauCeti NodalGluing
+
+variable (C)
+
+/-- **The component seen by three labels.** For three distinct labels `q`, the component of the
+tree onto which the marks of `q` project to pairwise distinct points. It is unique
+(`eq_median_iff`), and it is the median of the components of the three marks. -/
+def median (q : Fin 3 ↪ L) : C.V :=
+  (C.exists_injective_pointToward q).choose
+
+variable {C}
+
+/-- The marks of three labels project onto the component they see to pairwise distinct points. -/
+theorem injective_pointToward_median (q : Fin 3 ↪ L) :
+    Injective fun k ↦ C.pointToward (C.median q) (q k) :=
+  (C.exists_injective_pointToward q).choose_spec
+
+/-- **The component seen by three labels is the only one.** A component is the one seen by `q`
+exactly when the marks of `q` project onto it to pairwise distinct points. -/
+theorem eq_median_iff {q : Fin 3 ↪ L} {v : C.V} :
+    v = C.median q ↔ Injective fun k ↦ C.pointToward v (q k) :=
+  ⟨fun h ↦ h ▸ injective_pointToward_median q,
+    fun h ↦ eq_of_injective_pointToward h (injective_pointToward_median q)⟩
+
+/-- **The component seen by three labels is their median.** A component that lies between the
+components of the marks of any two of the labels of `q` is the component seen by `q`. -/
+theorem median_eq_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
+    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 1)).1)
+    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
+      (C.marking.point (q 2)).1)
+    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 2)).1) :
+    C.median q = m :=
+  (eq_median_iff.2 (injective_pointToward_of_isBetween h01 h12 h02)).symm
+
+/-- **The component seen by three labels lies between their marks.** It lies between the
+components of the marks of any two of the labels of `q`. -/
+theorem isBetween_median (q : Fin 3 ↪ L) :
+    (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 1)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 (C.median q)
+        (C.marking.point (q 2)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 2)).1 := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  rw [median_eq_of_isBetween h01 h12 h02]
+  exact ⟨h01, h12, h02⟩
+
+/-- Every component of a stable tree is the component seen by some three labels. -/
+theorem exists_median_eq [Fintype L] (hC : C.IsStable) (v : C.V) : ∃ q, C.median q = v :=
+  ⟨_, (eq_median_iff.2 (exists_embedding_injective_pointToward hC v).choose_spec).symm⟩
+
+end Median
+
+/-! ### Trees with the same cross ratios -/
+
+section SameCrossRatios
+
+variable {C' : TreeCurve L}
+
+/-- **Coincidences of projections in trees with the same cross ratios.** Let `C` and `C'` have
+the same cross ratios, and let the marks of three labels `q` project to pairwise distinct points
+onto the component `v` of `C` and onto the component `v'` of `C'`. Then the marks of `i` and `j`
+project onto `v` to the same point exactly when they project onto `v'` to the same point. -/
+theorem pointToward_eq_pointToward_iff_of_crossRatios_eq (h : C.crossRatios = C'.crossRatios)
+    {q : Fin 3 ↪ L} {v : C.V} {v' : C'.V} (hv : Injective fun k ↦ C.pointToward v (q k))
+    (hv' : Injective fun k ↦ C'.pointToward v' (q k)) (i j : L) :
+    C.pointToward v i = C.pointToward v j ↔ C'.pointToward v' i = C'.pointToward v' j := by
+  rw [pointToward_eq_pointToward_iff_crossRatioWith_eq hv,
+    pointToward_eq_pointToward_iff_crossRatioWith_eq hv', crossRatioWith_eq_of_crossRatios_eq h]
+
+/-- **Trees with the same cross ratios see the same families on corresponding components.** Under
+the hypotheses of `pointToward_eq_pointToward_iff_of_crossRatios_eq`, the marks of the labels of
+`p` project onto `v` to pairwise distinct points exactly when they do so onto `v'`. -/
+theorem injective_pointToward_iff_of_crossRatios_eq {ι : Type*}
+    (h : C.crossRatios = C'.crossRatios) {q : Fin 3 ↪ L} {v : C.V} {v' : C'.V}
+    (hv : Injective fun k ↦ C.pointToward v (q k))
+    (hv' : Injective fun k ↦ C'.pointToward v' (q k)) (p : ι → L) :
+    (Injective fun k ↦ C.pointToward v (p k)) ↔ Injective fun k ↦ C'.pointToward v' (p k) := by
+  simp only [Injective, pointToward_eq_pointToward_iff_of_crossRatios_eq h hv hv']
+
+/-- **Trees with the same cross ratios have the same coincidences of medians.** If `C` and `C'`
+have the same cross ratios, two triples of labels see the same component of `C` exactly when they
+see the same component of `C'`. -/
+theorem median_eq_median_iff_of_crossRatios_eq (h : C.crossRatios = C'.crossRatios)
+    (q q' : Fin 3 ↪ L) : C.median q = C.median q' ↔ C'.median q = C'.median q' := by
+  rw [eq_median_iff, eq_median_iff, injective_pointToward_iff_of_crossRatios_eq h
+    (injective_pointToward_median q) (injective_pointToward_median q)]
+
+variable [Fintype L]
+
+/-- The component of `C'` seen by a triple of labels chosen to see `C.median q` in `C` is
+`C'.median q`. -/
+private theorem median_choose_median (h : C.crossRatios = C'.crossRatios) (hC : C.IsStable)
+    (q : Fin 3 ↪ L) :
+    C'.median (exists_embedding_injective_pointToward hC (C.median q)).choose = C'.median q :=
+  (median_eq_median_iff_of_crossRatios_eq h _ q).1
+    (eq_median_iff.2 (exists_embedding_injective_pointToward hC (C.median q)).choose_spec).symm
+
+/-- **The bijection of components of stable trees with the same cross ratios.** For stable trees
+`C` and `C'` with the same cross ratios, the bijection `C.V ≃ C'.V` that sends the component seen
+by three labels in `C` to the component seen by them in `C'` (`componentEquiv_median`). -/
+def componentEquiv (hC : C.IsStable) (hC' : C'.IsStable) (h : C.crossRatios = C'.crossRatios) :
+    C.V ≃ C'.V where
+  toFun v := C'.median (exists_embedding_injective_pointToward hC v).choose
+  invFun v' := C.median (exists_embedding_injective_pointToward hC' v').choose
+  left_inv v := by
+    obtain ⟨q, rfl⟩ := exists_median_eq hC v
+    simp only [median_choose_median h hC, median_choose_median h.symm hC']
+  right_inv v' := by
+    obtain ⟨q, rfl⟩ := exists_median_eq hC' v'
+    simp only [median_choose_median h hC, median_choose_median h.symm hC']
+
+variable {hC : C.IsStable} {hC' : C'.IsStable} {h : C.crossRatios = C'.crossRatios}
+
+/-- **The bijection of components matches medians.** It sends the component seen by three labels
+in `C`, the median of the components of their marks, to the component seen by them in `C'`. -/
+@[simp]
+theorem componentEquiv_median (q : Fin 3 ↪ L) :
+    componentEquiv hC hC' h (C.median q) = C'.median q :=
+  median_choose_median h hC q
+
+/-- The inverse of the bijection of components is the bijection the other way. -/
+@[simp]
+theorem componentEquiv_symm : (componentEquiv hC hC' h).symm = componentEquiv hC' hC h.symm :=
+  Equiv.ext fun v' ↦ by
+    obtain ⟨q, rfl⟩ := exists_median_eq hC' v'
+    rw [Equiv.symm_apply_eq, componentEquiv_median, componentEquiv_median]
+
+/-- The bijection of components followed by the bijection the other way is the identity. -/
+@[simp]
+theorem componentEquiv_componentEquiv {h' : C'.crossRatios = C.crossRatios} (v : C.V) :
+    componentEquiv hC' hC h' (componentEquiv hC hC' h v) = v := by
+  rw [← componentEquiv_symm]
+  exact (componentEquiv hC hC' h).symm_apply_apply v
+
+/-- **The bijection of components matches the triples that see a component.** The marks of three
+labels project onto the image of `v` in `C'` to pairwise distinct points exactly when they project
+onto `v` in `C` to pairwise distinct points. -/
+@[simp]
+theorem injective_pointToward_componentEquiv_iff {v : C.V} {q : Fin 3 ↪ L} :
+    (Injective fun k ↦ C'.pointToward (componentEquiv hC hC' h v) (q k)) ↔
+      Injective fun k ↦ C.pointToward v (q k) := by
+  rw [← eq_median_iff, ← eq_median_iff, ← componentEquiv_median (hC := hC) (hC' := hC') (h := h),
+    (componentEquiv hC hC' h).apply_eq_iff_eq]
+
+/-- **The bijection of components matches coincidences of projections.** The marks of `i` and `j`
+project onto the image of `v` in `C'` to the same point exactly when they project onto `v` in `C`
+to the same point. -/
+@[simp]
+theorem pointToward_componentEquiv_eq_iff {v : C.V} {i j : L} :
+    C'.pointToward (componentEquiv hC hC' h v) i = C'.pointToward (componentEquiv hC hC' h v) j ↔
+      C.pointToward v i = C.pointToward v j := by
+  obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
+  exact (pointToward_eq_pointToward_iff_of_crossRatios_eq h hq
+    (injective_pointToward_componentEquiv_iff.2 hq) i j).symm
+
+/-- **The bijection of components matches the components of the marks.** It sends the component
+that carries the mark of `i` in `C` to the component that carries the mark of `i` in `C'`. -/
+@[simp]
+theorem componentEquiv_fst_marking_point (i : L) :
+    componentEquiv hC hC' h (C.marking.point i).1 = (C'.marking.point i).1 := by
+  refine ((fst_marking_point_eq_iff hC').2 fun j hji ↦ ?_).symm
+  rw [Ne, pointToward_componentEquiv_eq_iff]
+  exact (fst_marking_point_eq_iff hC).1 rfl j hji
+
+end SameCrossRatios
 
 end SymplecticGeometry.StableCurve.TreeCurve
 
