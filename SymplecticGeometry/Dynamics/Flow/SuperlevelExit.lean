@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.ExitTime
 import Mathlib.Topology.Semicontinuity.Basic
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.ExitTime.Level
 
