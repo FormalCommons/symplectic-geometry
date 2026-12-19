@@ -28,6 +28,12 @@ Ceti's graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`, restr
 neighbourhood; Tau Ceti's `TauCeti.trans_mem_maximalAtlas_of_contDiffAt` shows that it is in the
 maximal atlas.
 
+The construction adapts Tau Ceti's `TauCeti.exists_chart_comp_sub`, which restricts a translation
+of a normed space to an open set and composes a chart with it, to a chart of the maximal atlas of
+a manifold, with the centred chart in place of the translation. The step that rewrites membership
+in the range of `Q` through the graph chart follows Tau Ceti's
+`TauCeti.IsNondegenerateCriticalPoint.exists_stableSet_chart_neg_metricGradient_hasFDerivAt_id`.
+
 ## Main declarations
 
 * `SymplecticGeometry.exists_mem_maximalAtlas_mem_iff_mem_range`: a chart of the maximal atlas
@@ -94,9 +100,10 @@ theorem exists_mem_maximalAtlas_mem_iff_mem_range {n : WithTop ℕ∞}
     refine ⟨z, hz, ?_⟩
     rw [hκy, e.right_inv (htgt z hz), add_sub_cancel_left]
   · rintro ⟨z, hz, hzy⟩
+    simp only at hzy
     refine ⟨z, hz, ?_⟩
-    beta_reduce
-    rw [show z + G z = κ y from hzy, hκy, add_sub_cancel, e.left_inv hye]
+    dsimp only
+    rw [hzy, hκy, add_sub_cancel, e.left_inv hye]
 
 end SymplecticGeometry
 
