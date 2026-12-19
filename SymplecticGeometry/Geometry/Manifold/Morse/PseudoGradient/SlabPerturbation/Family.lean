@@ -123,8 +123,7 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
       LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, E)
         (fun s : Fin n → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) 0).toLinearMap = ⊤ := fun x ↦ by
     obtain ⟨σ₀, hσ₀, hslab, hret⟩ := hX₀.exists_mem_Icc_apply_flowOf_mem_Ioo hc hT
-      (hCreg x x.property) (hC₁ x x.property)
-      (hC₂ x x.property)
+      (hCreg x x.property) (hC₁ x x.property) (hC₂ x x.property)
     exact exists_range_mfderiv_flowOf_add_sum_smul_eq_top hX₀.contMDiff hT hσ₀ hret
       (hW.mem_nhds hslab)
   choose n Y K hK hKW hY hYK hsurj using hpt
@@ -142,7 +141,7 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
     simp only [mem_preimage, mem_ofPred_eq, id_eq, hid]
     rw [hsurj x, top_sup_eq]
   obtain ⟨t, ht⟩ := hC.elim_nhds_subcover' (fun x hx ↦ U ⟨x, hx⟩) fun x hx ↦ hU ⟨x, hx⟩
-  -- The union of the families of the points of `t`, indexed by `Fin N`.
+  -- The union of the families of the points of `t`, reindexed by a `Fin`.
   let e := Fintype.equivFin (Σ j : t, Fin (n j))
   let Z : Fin (Fintype.card (Σ j : t, Fin (n j))) → (p : M) → TangentSpace 𝓘(ℝ, E) p :=
     fun k ↦ Y (e.symm k).1 (e.symm k).2
