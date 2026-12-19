@@ -156,14 +156,14 @@ section ChainMap
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] (T : C)
 
-/-- If a map `g` of simplicial sets corresponds to `g'` under the associators, then the chain map
-of `g` is that of `g'` conjugated by the chain maps of the associators. -/
+/-- If maps `g : A ⟶ B` and `g' : A' ⟶ B'` of simplicial sets correspond under isomorphisms
+`e : A ≅ A'` and `e' : B ≅ B'`, then the chain map of `g` is that of `g'` conjugated by the chain
+maps of `e` and `e'`. -/
 @[reassoc]
-lemma chainComplexMap_associator_conj_f {X Y Z X' Y' Z' : SSet.{w}}
-    {g : (X ⊗ Y) ⊗ Z ⟶ (X' ⊗ Y') ⊗ Z'} {g' : X ⊗ (Y ⊗ Z) ⟶ X' ⊗ (Y' ⊗ Z')}
-    (hg : g ≫ (α_ X' Y' Z').hom = (α_ X Y Z).hom ≫ g') (m : ℕ) :
-    (chainComplexMap (α_ X Y Z).hom T).f m ≫ (chainComplexMap g' T).f m ≫
-        (chainComplexMap (α_ X' Y' Z').inv T).f m = (chainComplexMap g T).f m := by
+lemma chainComplexMap_conj_f {A B A' B' : SSet.{w}} (e : A ≅ A') (e' : B ≅ B')
+    {g : A ⟶ B} {g' : A' ⟶ B'} (hg : g ≫ e'.hom = e.hom ≫ g') (m : ℕ) :
+    (chainComplexMap e.hom T).f m ≫ (chainComplexMap g' T).f m ≫
+        (chainComplexMap e'.inv T).f m = (chainComplexMap g T).f m := by
   rw [chainComplexMap_f_comp, chainComplexMap_f_comp, ← Category.assoc, ← hg, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
 

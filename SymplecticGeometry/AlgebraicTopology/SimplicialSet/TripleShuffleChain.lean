@@ -48,8 +48,9 @@ vertex `0` is `(0, 0)` carries the cone from `(0, 0)` on `Δ[p] × Δ[a]` to the
 
 The definition of the triple shuffle chain and its naturality in the coefficient object follow
 Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
-on cones and its analogue for the second factor adapt Tau Ceti's `SSet.stdSimplex.map_cone`, and
-their chain-level forms adapt
+on cones `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone` adapts Tau Ceti's
+`SSet.stdSimplex.map_cone`, its analogue for the second factor applies it, and their chain-level
+forms adapt
 `SSet.stdSimplex.chainComplexMap_f_prodConeChain`.  Tau Ceti's module does not
 expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` both key steps
 read; this file imports it with `import all` for that reason.
@@ -145,19 +146,8 @@ lemma whiskerLeft_yonedaEquiv_symm_app_prodCone {p q r a m : ℕ}
         ((α_ (Δ[p] : SSet.{w}) Δ[q] Δ[r]).inv.app _
           (((Δ[p] : SSet.{w}) ◁ yonedaEquiv.symm y).app _ x))) := by
   rw [tripleProdCone_def]
-  -- the components of `prodCone` are the cones `cone`, read through `import all`; the first
-  -- component is the cone on the first component of `x` on both sides
-  refine Prod.ext rfl (Prod.ext ?_ ?_)
-  · ext j
-    cases j using Fin.cases with
-    | zero => exact congrArg Fin.val h₁
-    -- both sides are the vertex of `y` at the vertex `j` of `x`
-    | succ j => rfl
-  · ext j
-    cases j using Fin.cases with
-    | zero => exact congrArg Fin.val h₂
-    -- both sides are the vertex of `y` at the vertex `j` of `x`
-    | succ j => rfl
+  exact Prod.ext rfl
+    (Prod.ext (map_cone (objEquiv y.1) h₁ x.2) (map_cone (objEquiv y.2) h₂ x.2))
 
 section Chain
 
@@ -759,7 +749,7 @@ private lemma topShuffle_shuffleChain_zero_zero {R S : C} (hm : 0 + 0 = 0) :
       ← topShuffle_ιChainComplex_assoc (R := R) (S := S) _ p n (by omega),
       ← shuffleChain_zero_zero S hm,
       topShuffle_shuffleChain_zero_zero hm p n (by omega) (by omega), Category.assoc,
-      chainComplexMap_associator_conj_f_assoc _ (associator_naturality_left _ _ _),
+      chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
       tripleShuffleChain_succ_zero_zero, Category.assoc, Category.assoc]
 
 /-- The shuffle map of the top simplex of `Δ[p]` with the shuffle chain of `Δ[q] ⊗ Δ[r]` is the
@@ -781,7 +771,7 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain q 0 q (by omega) 0 q (by omega) (by omega),
         tripleShuffleChain_zero_succ_zero]
       simp only [Category.assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_middle _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
       rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_chainComplexMap,
@@ -789,8 +779,8 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain q 0 q (by omega) (p + 1) n (by omega) (by omega),
         tripleShuffleChain_succ_succ_zero]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_left _ _ _),
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_middle _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _)]
   | 0, r + 1, m + 1, hm, p, n, h, h' => by
     obtain rfl : r = m := by omega
     have hd := shuffleChain_zero_succ S r r hm
@@ -802,7 +792,7 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain 0 r r (by omega) 0 r (by omega) (by omega),
         tripleShuffleChain_zero_zero_succ]
       simp only [Category.assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_right _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
       rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_chainComplexMap,
@@ -810,8 +800,8 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain 0 r r (by omega) (p + 1) n (by omega) (by omega),
         tripleShuffleChain_succ_zero_succ]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_left _ _ _),
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_right _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
   | q + 1, r + 1, m + 1, hm, p, n, h, h' => by
     have hd := shuffleChain_succ_succ S q r m hm
     rw [← Category.assoc, ← Category.assoc, ← Preadditive.zsmul_comp,
@@ -825,8 +815,8 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain (q + 1) r m (by omega) 0 m (by omega) (by omega),
         tripleShuffleChain_zero_succ_succ]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_middle _ _ _),
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_right _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _),
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
       rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_add, topShuffle_zsmul,
@@ -836,9 +826,9 @@ private lemma topShuffle_shuffleChain {R S : C} :
         topShuffle_shuffleChain (q + 1) r m (by omega) (p + 1) n (by omega) (by omega),
         tripleShuffleChain_succ_succ_succ, pow_add (-1 : ℤ) (p + 1) (q + 1), mul_smul]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc, smul_add, add_assoc,
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_left _ _ _),
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_middle _ _ _),
-        chainComplexMap_associator_conj_f_assoc _ (associator_naturality_right _ _ _)]
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _),
+        chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
   | 0, 0, _ + 1, hm, _, _, _, _ | _ + 1, _, 0, hm, _, _, _, _ | 0, _ + 1, 0, hm, _, _, _, _ =>
     absurd hm (by omega)
 termination_by q r _ _ p => p + q + r
