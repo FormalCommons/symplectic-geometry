@@ -1,0 +1,242 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
+public import SymplecticGeometry.AlgebraicTopology.Singular.SphereULift
+
+/-!
+# Local homology generators across universes
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Metric Module
+
+universe w v u v'
+
+namespace TauCeti
+
+variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {F : Type (max v u)}
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- The map of pairs from the universe lift of `(E, E ∖ {0})` to `(F, F ∖ {0})` that a linear
+isometry `f : E →ₗᵢ[ℝ] F` induces. -/
+def _root_.LinearIsometry.uliftComplZeroPairHom (f : E →ₗᵢ[ℝ] F) :
+    TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) ⟶
+      TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F)) :=
+  TopPair.ofHom
+    (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
+      (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
+    (TopCat.ofHom ((⟨fun x ↦ ⟨f x, fun h ↦ x.2 (f.injective (h.trans f.map_zero.symm))⟩,
+        (f.continuous.comp continuous_subtypeVal).subtype_mk _⟩ :
+          C(({0}ᶜ : Set E), ({0}ᶜ : Set F))).comp
+      (TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
+    (by ext; rfl)
+
+/-- On the punctured spaces, `LinearIsometry.uliftComplZeroPairHom` is `f` at the point that a
+point of the universe lift comes from. -/
+lemma _root_.LinearIsometry.coe_uliftComplZeroPairHom_snd_apply (f : E →ₗᵢ[ℝ] F)
+    (x : TopCat.uliftFunctor.{u}.obj (TopCat.of ({0}ᶜ : Set E))) :
+    (TopPair.Hom.snd f.uliftComplZeroPairHom x).val =
+      f ((TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.symm x) :=
+  (rfl)
+
+/-- Radial projection onto the unit sphere commutes with `LinearIsometry.uliftComplZeroPairHom`
+and `LinearIsometry.uliftUnitSphereHom`. -/
+lemma _root_.LinearIsometry.uliftComplZeroPairHom_snd_comp_complSingletonHomotopyEquivSphere
+    (f : E →ₗᵢ[ℝ] F) :
+    TopPair.Hom.snd f.uliftComplZeroPairHom ≫
+        TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun =
+      TopCat.uliftFunctor.{u}.map (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun) ≫
+        f.uliftUnitSphereHom := by
+  ext x
+  obtain ⟨x, rfl⟩ := (TopCat.of ({0}ᶜ : Set E)).uliftFunctorObjHomeo.{u}.surjective x
+  simp only [CategoryTheory.comp_apply, LinearIsometry.uliftUnitSphereHom_apply]
+  rw [TopCat.uliftFunctorObjHomeo_symm_naturality_apply, Homeomorph.symm_apply_apply]
+  simp only [TopCat.hom_ofHom, LinearIsometry.coe_unitSphereMap_apply]
+  erw [coe_complSingletonHomotopyEquivSphere_apply, coe_complSingletonHomotopyEquivSphere_apply]
+  rw [f.coe_uliftComplZeroPairHom_snd_apply, Homeomorph.symm_apply_apply]
+  simp
+
+variable {k : Type w} [Ring k] (M : ModuleCat.{v} k)
+
+/-- The generator of `Hₙ₊₁(E, E ∖ {0}; M)` selected by an orientation `o`, followed by the
+reduced connecting morphism and radial projection onto the unit sphere, is the generator of the
+reduced homology of the sphere selected by `o`. -/
+@[reassoc]
+lemma singularHomologyComplSingletonIsoOfOrientation_refl_inv_reducedSingularHomologyδ {n : ℕ}
+    (o : Orientation ℝ E (Fin (n + 1))) (hE : finrank ℝ E = n + 1) :
+    (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+        (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).reducedSingularHomologyδ M n ≫
+        (reducedSingularHomologyFunctor M n).map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun) =
+      (reducedSingularHomologySphereIsoOfOrientation M o hE).inv := by
+  rw [← cancel_mono (reducedSingularHomologySphereIsoOfOrientation M o hE).hom, Iso.inv_hom_id,
+    Category.assoc, Category.assoc,
+    ← singularHomologyComplSingletonIsoOfOrientation_refl_hom M (OpenPartialHomeomorph.mem_refl_source _),
+    Iso.inv_hom_id]
+
+-- The pair `(V, V ∖ {0})` has the punctured space as its subspace only up to unfolding
+-- `TopPair.ofSubset`, so `TopPair.reducedSingularHomologyδ_comp_ι` is restated at the punctured
+-- space, followed by a map out of it, for `rw`.
+private lemma reducedSingularHomologyδ_ι_homologyMap_complZero {V : Type v'}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] (N : ModuleCat.{v'} k) (n : ℕ)
+    {Y : TopCat.{v'}} (g : TopCat.of ({0}ᶜ : Set V) ⟶ Y) :
+    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of V))).reducedSingularHomologyδ N n ≫
+        (reducedSingularHomologyι N n).app (TopCat.of ({0}ᶜ : Set V)) ≫
+          ((AlgebraicTopology.singularHomologyFunctor _ n).obj N).map g =
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of V))).singularHomologyδ N (n + 1) n ≫
+        SSet.homologyMap (TopCat.toSSet.map g) N n :=
+  TopPair.reducedSingularHomologyδ_comp_ι_assoc _ _ _ _
+
+/-- **Local homology generators across universes.** Let `f : E →ₗᵢ[ℝ] F` be a linear isometry
+from a real inner product space `E : Type v` to one `F : Type (max v u)`, both of dimension
+`n + 1`, and let `b` and `c` be orthonormal bases of `E` and `F`, of orientations `o` and `o'`,
+with `f (b i) = c i` for every `i`. Then the universe lift of the generator of
+`Hₙ₊₁(E, E ∖ {0}; M)` selected by `o`, followed by the comparison
+`TopPair.uliftSingularHomologyIso` and the map of pairs `f.uliftComplZeroPairHom`, is the generator
+of `Hₙ₊₁(F, F ∖ {0}; M')` selected by `o'`, where `M'` is the universe lift of `M`. -/
+@[reassoc]
+theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingularHomologyIso_hom
+    {n : ℕ} (b : OrthonormalBasis (Fin (n + 1)) ℝ E) (c : OrthonormalBasis (Fin (n + 1)) ℝ F)
+    (f : E →ₗᵢ[ℝ] F) (hf : ∀ i, f (b i) = c i) {o : Orientation ℝ E (Fin (n + 1))}
+    {o' : Orientation ℝ F (Fin (n + 1))} (hb : b.toBasis.orientation = o)
+    (hc : c.toBasis.orientation = o') (hE : finrank ℝ E = n + 1) (hF : finrank ℝ F = n + 1) :
+    (ModuleCat.uliftFunctor.{u} k).map
+        (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+          (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso M (n + 1)).hom ≫
+        TopPair.singularHomologyMap f.uliftComplZeroPairHom _ (n + 1) =
+      (singularHomologyComplSingletonIsoOfOrientation ((ModuleCat.uliftFunctor.{u} k).obj M)
+        (OpenPartialHomeomorph.refl F) (OpenPartialHomeomorph.mem_refl_source 0) o' hF).inv := by
+  have hι := (reducedSingularHomologyι M n).naturality
+    (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)
+  have hι' := (reducedSingularHomologyι ((ModuleCat.uliftFunctor.{u} k).obj M) n).naturality
+    (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun)
+
+  -- The generator of `E`, followed by the connecting morphism and radial projection, is the
+  -- generator of the sphere of `E`, read in ordinary homology.
+  have hgen : (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+        (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ M (n + 1) n ≫
+        SSet.homologyMap (TopCat.toSSet.map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)) M n =
+      (reducedSingularHomologySphereIso M b).inv ≫ (reducedSingularHomologyι M n).app _ := by
+    rw [← reducedSingularHomologySphereIsoOfOrientation_eq M o hE b hb,
+      ← singularHomologyComplSingletonIsoOfOrientation_refl_inv_reducedSingularHomologyδ_assoc,
+      hι, reducedSingularHomologyδ_ι_homologyMap_complZero]
+    rfl
+  -- The same composite for `F`, after the comparison and the map of pairs.
+  have key : (ModuleCat.uliftFunctor.{u} k).map
+        (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+          (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso M (n + 1)).hom ≫
+        TopPair.singularHomologyMap f.uliftComplZeroPairHom _ (n + 1) ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).reducedSingularHomologyδ
+          ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
+        (reducedSingularHomologyFunctor ((ModuleCat.uliftFunctor.{u} k).obj M) n).map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun) =
+      (reducedSingularHomologySphereIso ((ModuleCat.uliftFunctor.{u} k).obj M) c).inv := by
+    rw [← cancel_mono ((reducedSingularHomologyι ((ModuleCat.uliftFunctor.{u} k).obj M) n).app _),
+      Category.assoc, Category.assoc, Category.assoc, Category.assoc, hι',
+      reducedSingularHomologyδ_ι_homologyMap_complZero]
+    have h₁ := reassoc_of% (TopPair.singularHomologyδ_naturality
+      (R := (ModuleCat.uliftFunctor.{u} k).obj M) (f := f.uliftComplZeroPairHom) (n + 1) n)
+    have h₂ : SSet.homologyMap (TopCat.toSSet.map (TopPair.Hom.snd f.uliftComplZeroPairHom))
+          ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
+        SSet.homologyMap (TopCat.toSSet.map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun))
+          ((ModuleCat.uliftFunctor.{u} k).obj M) n =
+        SSet.homologyMap (TopCat.toSSet.map (TopCat.uliftFunctor.{u}.map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)))
+          ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
+        SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
+          ((ModuleCat.uliftFunctor.{u} k).obj M) n := by
+      rw [← SSet.homologyMap_comp, ← Functor.map_comp,
+        f.uliftComplZeroPairHom_snd_comp_complSingletonHomotopyEquivSphere, Functor.map_comp,
+        SSet.homologyMap_comp]
+    -- The composites meet the homology of the punctured spaces in their two definitionally equal
+    -- forms, as subspaces of pairs and as spaces, so the steps are composed as terms.
+    refine Eq.trans (b := (ModuleCat.uliftFunctor.{u} k).map
+        ((singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+          (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ M (n + 1) n ≫
+        SSet.homologyMap (TopCat.toSSet.map
+          (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)) M n) ≫
+      ((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M n).hom ≫
+      SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
+        ((ModuleCat.uliftFunctor.{u} k).obj M) n) ?_ ?_
+    swap
+    · exact (congrArg (fun φ ↦ (ModuleCat.uliftFunctor.{u} k).map φ ≫
+          ((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M n).hom ≫
+          SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom.{v, u}) _ n) hgen).trans
+        (map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom M b c f hf)
+    calc _ = (ModuleCat.uliftFunctor.{u} k).map
+            (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+              (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso M (n + 1)).hom ≫
+          (TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E)))).singularHomologyδ
+            ((ModuleCat.uliftFunctor.{u} k).obj M) (n + 1) n ≫
+          SSet.homologyMap (TopCat.toSSet.map (TopPair.Hom.snd f.uliftComplZeroPairHom))
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
+          SSet.homologyMap (TopCat.toSSet.map
+            (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : F)).toFun))
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+          congrArg (fun φ ↦ _ ≫ _ ≫ φ) (h₁ _).symm
+      _ = (ModuleCat.uliftFunctor.{u} k).map
+            (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+              (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+          (ModuleCat.uliftFunctor.{u} k).map
+            ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ M (n + 1) n) ≫
+          ((TopCat.of ({0}ᶜ : Set E)).uliftSingularHomologyIso M n).hom ≫
+          SSet.homologyMap (TopCat.toSSet.map (TopCat.uliftFunctor.{u}.map
+            (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)))
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n ≫
+          SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+          (congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ φ) h₂).trans (congrArg (fun φ ↦ _ ≫ φ)
+            ((Category.assoc _ _ _).symm.trans
+              ((TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom_assoc.{w, v, u}
+                (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) M (n + 1) n rfl _).trans
+                (Category.assoc _ _ _))).symm)
+      _ = (ModuleCat.uliftFunctor.{u} k).map
+            (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+              (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+          (ModuleCat.uliftFunctor.{u} k).map
+            ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ M (n + 1) n) ≫
+          (ModuleCat.uliftFunctor.{u} k).map (SSet.homologyMap (TopCat.toSSet.map
+            (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)) M n) ≫
+          ((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M n).hom ≫
+          SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+          congrArg (fun φ ↦ _ ≫ _ ≫ φ)
+            (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc _ M n _).symm
+      _ = (ModuleCat.uliftFunctor.{u} k).map
+            ((singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
+              (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫
+            (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyδ M (n + 1) n ≫
+            SSet.homologyMap (TopCat.toSSet.map
+              (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun)) M n) ≫
+          ((TopCat.of (sphere (0 : E) 1)).uliftSingularHomologyIso M n).hom ≫
+          SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
+            ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+          ((congrArg (fun φ ↦ _ ≫ φ) (Functor.map_comp_assoc _ _ _ _).symm).trans
+            (Functor.map_comp_assoc _ _ _ _).symm)
+  rw [← cancel_mono (singularHomologyComplSingletonIsoOfOrientation _
+      (OpenPartialHomeomorph.refl F) (OpenPartialHomeomorph.mem_refl_source 0) o' hF).hom,
+    Iso.inv_hom_id, singularHomologyComplSingletonIsoOfOrientation_refl_hom _
+      (OpenPartialHomeomorph.mem_refl_source _),
+    reducedSingularHomologySphereIsoOfOrientation_eq _ o' hF c hc]
+  simp only [Category.assoc] at key ⊢
+  rw [reassoc_of% key, Iso.inv_hom_id]
+
+end TauCeti
+
+end
