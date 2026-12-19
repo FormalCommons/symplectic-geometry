@@ -49,9 +49,9 @@ vertex `0` is `(0, 0)` carries the cone from `(0, 0)` on `Δ[p] × Δ[a]` to the
 
 The definition of the triple shuffle chain and its naturality in the coefficient object follow
 Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
-on cones `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone` adapts Tau Ceti's
-`SSet.stdSimplex.map_cone`, its analogue for the second factor applies it, and their chain-level
-forms adapt
+on cones `SSet.stdSimplex.yonedaEquiv_symm_whiskerRight_app_prodCone` and its analogue for the
+second factor apply Tau Ceti's `SSet.stdSimplex.map_cone` to each component, and their
+chain-level forms adapt
 `SSet.stdSimplex.chainComplexMap_f_prodConeChain`.  Tau Ceti's module does not
 expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` both key steps
 read; this file imports it with `import all` for that reason.
@@ -103,19 +103,7 @@ lemma yonedaEquiv_symm_whiskerRight_app_prodCone {p q a c m : ℕ}
     (yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ (prodCone x) =
       tripleProdCone ((yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ x) := by
   rw [tripleProdCone_def]
-  -- the components of `prodCone` are the cones `cone`, read through `import all`; the third
-  -- component is the cone on the last component of `x` on both sides
-  refine Prod.ext (Prod.ext ?_ ?_) rfl
-  · ext j
-    cases j using Fin.cases with
-    | zero => exact congrArg Fin.val h₁
-    -- both sides are the vertex of `y` at the vertex `j` of `x`
-    | succ j => rfl
-  · ext j
-    cases j using Fin.cases with
-    | zero => exact congrArg Fin.val h₂
-    -- both sides are the vertex of `y` at the vertex `j` of `x`
-    | succ j => rfl
+  exact Prod.ext (Prod.ext (map_cone (objEquiv y.1) h₁ x.1) (map_cone (objEquiv y.2) h₂ x.1)) rfl
 
 section Chain
 
@@ -404,136 +392,111 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] [Mo
 
 open stdSimplex
 
-/-- The shuffle map of `K` and `Δ[r]` applied to a chain `c` of `K` of degree `m` and the top
-simplex of `Δ[r]`. -/
-private def shuffleTop {K : SSet.{w}} {R T A : C} {m : ℕ} (c : A ⟶ (K.chainComplex R).X m)
-    (r n : ℕ) (h : m + r = n) : A ⊗ T ⟶ ((K ⊗ Δ[r]).chainComplex (R ⊗ T)).X n :=
-  (c ⊗ₘ (Δ[r] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _))) ≫
+/-- The shuffle map of `K` and `Δ[r]` on the chains of `K` of degree `m` and the top simplex of
+`Δ[r]`.  Its value on a chain `c : A ⟶ (K.chainComplex R).X m` is `(c ▷ T) ≫ shuffleTop …`. -/
+private def shuffleTop (K : SSet.{w}) (R T : C) (m r n : ℕ) (h : m + r = n) :
+    (K.chainComplex R).X m ⊗ T ⟶ ((K ⊗ Δ[r]).chainComplex (R ⊗ T)).X n :=
+  ((K.chainComplex R).X m ◁ (Δ[r] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _))) ≫
     ιTensorObj (K.chainComplex R) ((Δ[r] : SSet.{w}).chainComplex T) m r n h ≫
       (shuffle K Δ[r] R T).f n
 
 @[reassoc]
-private lemma shuffleTop_comp {K : SSet.{w}} {R T A A' : C} {m : ℕ} (a : A' ⟶ A)
-    (c : A ⟶ (K.chainComplex R).X m) (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) (a ≫ c) r n h = (a ▷ T) ≫ shuffleTop c r n h := by
-  rw [shuffleTop, shuffleTop, ← Category.assoc, ← Category.assoc, ← Category.assoc,
-    ← tensorHom_id, tensorHom_comp_tensorHom, Category.id_comp]
-
-private lemma shuffleTop_add {K : SSet.{w}} {R T A : C} {m : ℕ}
-    (c c' : A ⟶ (K.chainComplex R).X m) (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) (c + c') r n h = shuffleTop c r n h + shuffleTop c' r n h := by
-  rw [shuffleTop, shuffleTop, shuffleTop, MonoidalPreadditive.add_tensor, Preadditive.add_comp]
-
-private lemma shuffleTop_zsmul {K : SSet.{w}} {R T A : C} {m : ℕ} (k : ℤ)
-    (c : A ⟶ (K.chainComplex R).X m) (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) (k • c) r n h = k • shuffleTop c r n h := by
-  rw [shuffleTop, shuffleTop, zsmul_tensorHom, Preadditive.zsmul_comp]
-
-private lemma shuffleTop_chainComplexMap {K K' : SSet.{w}} {R T A : C} {m : ℕ}
-    (c : A ⟶ (K.chainComplex R).X m) (f : K ⟶ K') (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) (c ≫ (chainComplexMap f R).f m) r n h =
-      shuffleTop c r n h ≫ (chainComplexMap (f ▷ (Δ[r] : SSet.{w})) (R ⊗ T)).f n := by
+private lemma chainComplexMap_whiskerRight_shuffleTop {K K' : SSet.{w}} (f : K ⟶ K') (R T : C)
+    (m r n : ℕ) (h : m + r = n) :
+    ((chainComplexMap f R).f m ▷ T) ≫ shuffleTop K' R T m r n h =
+      shuffleTop K R T m r n h ≫ (chainComplexMap (f ▷ (Δ[r] : SSet.{w})) (R ⊗ T)).f n := by
   have := congrArg (fun φ ↦ ιTensorObj (K.chainComplex R) ((Δ[r] : SSet.{w}).chainComplex T)
     m r n h ≫ φ.f n) (shuffle_naturality R T f (𝟙 (Δ[r] : SSet.{w})))
   simp only [HomologicalComplex.comp_f, ι_whiskerRight_assoc, chainComplexMap_id,
     tensorHom_id] at this
-  rw [shuffleTop, shuffleTop, Category.assoc, Category.assoc, ← this, ← tensorHom_id,
-    tensorHom_comp_tensorHom_assoc, Category.comp_id]
+  rw [shuffleTop, shuffleTop, Category.assoc, Category.assoc, ← this, whisker_exchange_assoc]
 
 @[reassoc]
-private lemma shuffleTop_ιChainComplex {K : SSet.{w}} {R T : C} {m : ℕ} (x : K _⦋m⦌)
+private lemma ιChainComplex_whiskerRight_shuffleTop {K : SSet.{w}} (R T : C) {m : ℕ} (x : K _⦋m⦌)
     (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) (K.ιChainComplex (R := R) x) r n h =
+    (K.ιChainComplex (R := R) x ▷ T) ≫ shuffleTop K R T m r n h =
       shuffleChain (R ⊗ T) m r n h ≫
         (chainComplexMap (yonedaEquiv.symm x ▷ (Δ[r] : SSet.{w})) (R ⊗ T)).f n := by
-  rw [shuffleTop, ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply,
-    tensorHom_id]
-
-/-- The shuffle map of `K` and `Δ[r]` on a chain `c` and the top simplex of `Δ[r]` is determined by
-its value on the chain `𝟙`. -/
-@[reassoc]
-private lemma shuffleTop_eq_whiskerRight {K : SSet.{w}} {R T A : C} {m : ℕ}
-    (c : A ⟶ (K.chainComplex R).X m) (r n : ℕ) (h : m + r = n) :
-    shuffleTop (T := T) c r n h = (c ▷ T) ≫ shuffleTop (𝟙 _) r n h := by
-  rw [← shuffleTop_comp, Category.comp_id]
+  rw [shuffleTop, ← tensorHom_def_assoc, ιChainComplex_tensorHom_ιChainComplex_shuffle_f,
+    Equiv.symm_apply_apply, tensorHom_id]
 
 /-- The shuffle map with the top simplex of `Δ[0]` commutes with the cones. -/
-private lemma shuffleTop_prodConeChain_zero {p q : ℕ} {R T A : C} {m : ℕ}
+private lemma whiskerRight_shuffleTop_of_eq_prodConeChain_zero {p q : ℕ} {R T A : C} {m : ℕ}
     (c : A ⟶ (((Δ[p] : SSet.{w}) ⊗ Δ[q]).chainComplex R).X m)
     (d : A ⟶ (((Δ[p] : SSet.{w}) ⊗ Δ[q]).chainComplex R).X (m + 1))
     (hd : d = c ≫ prodConeChain p q R m) (h : m + 1 + 0 = m + 1) :
-    shuffleTop (T := T) d 0 (m + 1) h =
-      shuffleTop c 0 m (add_zero m) ≫ tripleProdConeChain p q 0 (R ⊗ T) m := by
+    (d ▷ T) ≫ shuffleTop _ R T (m + 1) 0 (m + 1) h =
+      (c ▷ T) ≫ shuffleTop _ R T m 0 m (add_zero m) ≫ tripleProdConeChain p q 0 (R ⊗ T) m := by
   subst hd
-  rw [shuffleTop_eq_whiskerRight, shuffleTop_eq_whiskerRight c, comp_whiskerRight,
-    Category.assoc, Category.assoc]
+  rw [comp_whiskerRight, Category.assoc]
   congr 1
   refine chainComplexX_whiskerRight_hom_ext fun x ↦ ?_
-  simp only [← shuffleTop_comp, ← shuffleTop_comp_assoc, Category.comp_id]
-  rw [ιChainComplex_prodConeChain]
-  simp only [shuffleTop_ιChainComplex]
-  rw [shuffleChain_succ_zero, Category.assoc, Category.assoc,
+  rw [← comp_whiskerRight_assoc, ιChainComplex_prodConeChain,
+    ιChainComplex_whiskerRight_shuffleTop, ιChainComplex_whiskerRight_shuffleTop_assoc,
+    shuffleChain_succ_zero, Category.assoc, Category.assoc,
     prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _ rfl rfl,
     chainComplexMap_f_comp_assoc,
-    ← comp_whiskerRight, stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone, Category.assoc]
+    ← comp_whiskerRight, stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone]
 
 /-- The shuffle map with the top simplex of `Δ[r + 1]` on a cone: the cone on the shuffle map
 of the chain, plus `(-1)^(m + 1)` times the cone on the shuffle map with the top simplex of
 `Δ[r]`, pushed along the zeroth face of `Δ[r + 1]`. -/
-private lemma shuffleTop_prodConeChain_succ {p q : ℕ} {R T A : C} {m : ℕ}
+private lemma whiskerRight_shuffleTop_of_eq_prodConeChain_succ {p q : ℕ} {R T A : C} {m : ℕ}
     (c : A ⟶ (((Δ[p] : SSet.{w}) ⊗ Δ[q]).chainComplex R).X m)
     (d : A ⟶ (((Δ[p] : SSet.{w}) ⊗ Δ[q]).chainComplex R).X (m + 1))
     (hd : d = c ≫ prodConeChain p q R m) (r n : ℕ) (h : m + 1 + (r + 1) = n + 1) :
-    shuffleTop (T := T) d (r + 1) (n + 1) h =
-      shuffleTop c (r + 1) n (by omega) ≫ tripleProdConeChain p q (r + 1) (R ⊗ T) n +
-        (-1 : ℤ) ^ (m + 1) • shuffleTop d r n (by omega) ≫
+    (d ▷ T) ≫ shuffleTop _ R T (m + 1) (r + 1) (n + 1) h =
+      (c ▷ T) ≫ shuffleTop _ R T m (r + 1) n (by omega) ≫
+          tripleProdConeChain p q (r + 1) (R ⊗ T) n +
+        (-1 : ℤ) ^ (m + 1) • (d ▷ T) ≫ shuffleTop _ R T (m + 1) r n (by omega) ≫
           (chainComplexMap (((Δ[p] : SSet.{w}) ⊗ Δ[q]) ◁ stdSimplex.δ 0) (R ⊗ T)).f n ≫
             tripleProdConeChain p q (r + 1) (R ⊗ T) n := by
   subst hd
-  rw [shuffleTop_eq_whiskerRight, shuffleTop_eq_whiskerRight c,
-    shuffleTop_eq_whiskerRight (c ≫ _), comp_whiskerRight]
-  simp only [Category.assoc]
+  simp only [comp_whiskerRight, Category.assoc]
   rw [← Preadditive.comp_zsmul, ← Preadditive.comp_add]
   congr 1
   refine chainComplexX_whiskerRight_hom_ext fun x ↦ ?_
   rw [Preadditive.comp_add, Preadditive.comp_zsmul]
-  simp only [← shuffleTop_comp, ← shuffleTop_comp_assoc, Category.comp_id]
-  rw [ιChainComplex_prodConeChain]
-  simp only [shuffleTop_ιChainComplex]
+  simp only [← comp_whiskerRight_assoc, ιChainComplex_prodConeChain]
+  simp only [ιChainComplex_whiskerRight_shuffleTop, ιChainComplex_whiskerRight_shuffleTop_assoc]
   rw [shuffleChain_succ_succ, Preadditive.add_comp, Preadditive.zsmul_comp]
   simp only [Category.assoc]
   rw [prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _ rfl rfl]
   simp only [chainComplexMap_f_comp_assoc]
   rw [← comp_whiskerRight, stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone, whisker_exchange]
+
 /-- The shuffle map of the unique vertex of `Δ[0] ⊗ Δ[0]` with the top simplex of `Δ[r]` is the
 triple shuffle chain of `(Δ[0] ⊗ Δ[0]) ⊗ Δ[r]`. -/
-private lemma shuffleTop_shuffleChain_zero_zero {R T : C} (hm : 0 + 0 = 0) :
+private lemma shuffleChain_zero_zero_whiskerRight_shuffleTop {R T : C} (hm : 0 + 0 = 0) :
     ∀ (r n : ℕ) (h : 0 + r = n) (h' : 0 + 0 + r = n),
-      shuffleTop (T := T) (shuffleChain R 0 0 0 hm) r n h =
+      (shuffleChain R 0 0 0 hm ▷ T) ≫ shuffleTop _ R T 0 r n h =
         tripleShuffleChain (R ⊗ T) 0 0 r n h'
   | 0, n, h, h' => by
     obtain rfl : n = 0 := by omega
     rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
-      shuffleTop_ιChainComplex, shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
+      ιChainComplex_whiskerRight_shuffleTop,
+      shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
       ι_chainComplexMap_f, tripleShuffleChain_zero_zero_zero]
   | r + 1, n, h, h' => by
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
-      shuffleTop_ιChainComplex, shuffleChain_zero_succ, Category.assoc, Category.assoc,
+      ιChainComplex_whiskerRight_shuffleTop, shuffleChain_zero_succ, Category.assoc,
+      Category.assoc,
       prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight _ _
         (Subsingleton.elim (α := Fin 1) _ _) (Subsingleton.elim (α := Fin 1) _ _),
       chainComplexMap_f_comp_assoc, whisker_exchange, ← chainComplexMap_f_comp_assoc,
-      ← shuffleTop_ιChainComplex_assoc (R := R) (T := T) _ r n (by omega),
+      ← ιChainComplex_whiskerRight_shuffleTop_assoc R T _ r n (by omega),
       ← shuffleChain_zero_zero R hm,
-      shuffleTop_shuffleChain_zero_zero hm r n (by omega) (by omega),
+      reassoc_of% (shuffleChain_zero_zero_whiskerRight_shuffleTop hm r n (by omega) (by omega)),
       tripleShuffleChain_zero_zero_succ]
+
 /-- The shuffle map of the shuffle chain of `Δ[p] ⊗ Δ[q]` with the top simplex of `Δ[r]` is the
 triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`. -/
-private lemma shuffleTop_shuffleChain {R T : C} :
+private lemma shuffleChain_whiskerRight_shuffleTop {R T : C} :
     ∀ (p q m : ℕ) (hm : p + q = m) (r n : ℕ) (h : m + r = n) (h' : p + q + r = n),
-      shuffleTop (T := T) (shuffleChain R p q m hm) r n h =
+      (shuffleChain R p q m hm ▷ T) ≫ shuffleTop _ R T m r n h =
         tripleShuffleChain (R ⊗ T) p q r n h'
-  | 0, 0, 0, hm, r, n, h, h' => shuffleTop_shuffleChain_zero_zero hm r n h h'
+  | 0, 0, 0, hm, r, n, h, h' => shuffleChain_zero_zero_whiskerRight_shuffleTop hm r n h h'
   | p + 1, 0, m + 1, hm, r, n, h, h' => by
     obtain rfl : p = m := by omega
     have hd := shuffleChain_succ_zero R p p hm
@@ -541,15 +504,20 @@ private lemma shuffleTop_shuffleChain {R T : C} :
     cases r with
     | zero =>
       obtain rfl : n = p + 1 := by omega
-      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain p 0 p (by omega) 0 p (by omega) (by omega),
-        tripleShuffleChain_succ_zero_zero, Category.assoc]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_zero _ _ hd, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop p 0 p (by omega) 0 p (by omega)
+          (by omega)),
+        tripleShuffleChain_succ_zero_zero]
     | succ r =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain p 0 p (by omega) (r + 1) n (by omega) (by omega),
-        shuffleTop_shuffleChain (p + 1) 0 (p + 1) hm r n (by omega) (by omega),
-        tripleShuffleChain_succ_zero_succ, Category.assoc]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_succ _ _ hd, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop p 0 p (by omega) (r + 1) n (by omega)
+          (by omega)),
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop (p + 1) 0 (p + 1) hm r n (by omega)
+          (by omega)),
+        tripleShuffleChain_succ_zero_succ]
   | 0, q + 1, m + 1, hm, r, n, h, h' => by
     obtain rfl : q = m := by omega
     have hd := shuffleChain_zero_succ R q q hm
@@ -557,15 +525,20 @@ private lemma shuffleTop_shuffleChain {R T : C} :
     cases r with
     | zero =>
       obtain rfl : n = q + 1 := by omega
-      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain 0 q q (by omega) 0 q (by omega) (by omega),
-        tripleShuffleChain_zero_succ_zero, Category.assoc]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_zero _ _ hd, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop 0 q q (by omega) 0 q (by omega)
+          (by omega)),
+        tripleShuffleChain_zero_succ_zero]
     | succ r =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain 0 q q (by omega) (r + 1) n (by omega) (by omega),
-        shuffleTop_shuffleChain 0 (q + 1) (q + 1) hm r n (by omega) (by omega),
-        tripleShuffleChain_zero_succ_succ, Category.assoc]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_succ _ _ hd, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop 0 q q (by omega) (r + 1) n (by omega)
+          (by omega)),
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop 0 (q + 1) (q + 1) hm r n (by omega)
+          (by omega)),
+        tripleShuffleChain_zero_succ_succ]
   | p + 1, q + 1, m + 1, hm, r, n, h, h' => by
     have hd := shuffleChain_succ_succ R p q m hm
     rw [← Category.assoc, ← Category.assoc, ← Preadditive.zsmul_comp,
@@ -573,25 +546,35 @@ private lemma shuffleTop_shuffleChain {R T : C} :
     cases r with
     | zero =>
       obtain rfl : n = m + 1 := by omega
-      rw [shuffleTop_prodConeChain_zero _ _ hd, shuffleTop_add, shuffleTop_zsmul,
-        shuffleTop_chainComplexMap, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain p (q + 1) m (by omega) 0 m (by omega) (by omega),
-        shuffleTop_shuffleChain (p + 1) q m (by omega) 0 m (by omega) (by omega),
-        tripleShuffleChain_succ_succ_zero, Preadditive.add_comp, Preadditive.zsmul_comp,
-        Category.assoc, Category.assoc]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_zero _ _ hd,
+        MonoidalPreadditive.add_whiskerRight, Preadditive.add_comp, zsmul_whiskerRight,
+        Preadditive.zsmul_comp, comp_whiskerRight_assoc, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop p (q + 1) m (by omega) 0 m (by omega)
+          (by omega)),
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop (p + 1) q m (by omega) 0 m (by omega)
+          (by omega)),
+        tripleShuffleChain_succ_succ_zero]
     | succ r =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
       have hs : (-1 : ℤ) ^ (m + 1) = (-1 : ℤ) ^ (p + 1 + (q + 1)) := by rw [hm]
-      rw [shuffleTop_prodConeChain_succ _ _ hd, shuffleTop_add, shuffleTop_zsmul,
-        shuffleTop_chainComplexMap, shuffleTop_chainComplexMap,
-        shuffleTop_shuffleChain p (q + 1) m (by omega) (r + 1) n (by omega) (by omega),
-        shuffleTop_shuffleChain (p + 1) q m (by omega) (r + 1) n (by omega) (by omega),
-        shuffleTop_shuffleChain (p + 1) (q + 1) (m + 1) hm r n (by omega) (by omega),
-        tripleShuffleChain_succ_succ_succ, Preadditive.add_comp, Preadditive.zsmul_comp,
-        Category.assoc, Category.assoc, hs]
+      rw [whiskerRight_shuffleTop_of_eq_prodConeChain_succ _ _ hd,
+        MonoidalPreadditive.add_whiskerRight, Preadditive.add_comp, zsmul_whiskerRight,
+        Preadditive.zsmul_comp, comp_whiskerRight_assoc, comp_whiskerRight_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        chainComplexMap_whiskerRight_shuffleTop_assoc,
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop p (q + 1) m (by omega) (r + 1) n
+          (by omega) (by omega)),
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop (p + 1) q m (by omega) (r + 1) n
+          (by omega) (by omega)),
+        reassoc_of% (shuffleChain_whiskerRight_shuffleTop (p + 1) (q + 1) (m + 1) hm r n
+          (by omega) (by omega)),
+        tripleShuffleChain_succ_succ_succ, hs]
   | 0, 0, _ + 1, hm, _, _, _, _ | _ + 1, _, 0, hm, _, _, _, _ | 0, _ + 1, 0, hm, _, _, _, _ =>
     absurd hm (by omega)
 termination_by p q _ _ r => p + q + r
+
 /-- **The first iterated shuffle map on the models.**  Shuffling the first two factors, then the
 result with the third, sends the summand of the triple of top simplices of `Δ[p]`, `Δ[q]` and
 `Δ[r]` to the triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`. -/
@@ -602,119 +585,89 @@ theorem ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f (R S T : 
       ((shuffle Δ[p] Δ[q] R S ▷ (Δ[r] : SSet.{w}).chainComplex T) ≫
         shuffle ((Δ[p] : SSet.{w}) ⊗ Δ[q]) Δ[r] (R ⊗ S) T).f n =
       tripleShuffleChain ((R ⊗ S) ⊗ T) p q r n h := by
-  rw [← shuffleTop_shuffleChain (R := R ⊗ S) p q (p + q) rfl r n h h, shuffleTop,
-    ιTripleTensorChainComplex_def, HomologicalComplex.comp_f]
+  rw [← shuffleChain_whiskerRight_shuffleTop (R := R ⊗ S) p q (p + q) rfl r n h h, shuffleTop,
+    ← tensorHom_def_assoc, ιTripleTensorChainComplex_def, HomologicalComplex.comp_f]
   simp only [Category.assoc, ι_whiskerRight_assoc]
   rw [← comp_whiskerRight_assoc, ← tensorHom_id, tensorHom_comp_tensorHom_assoc, Category.comp_id,
     ← Category.assoc, ιChainComplex_tensorHom_ιChainComplex_shuffle_f]
   rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, id_tensorHom_id, chainComplexMap_id, id_f,
     Category.comp_id, Category.assoc]
 
-/-- The shuffle map of `Δ[p]` and `K` applied to the top simplex of `Δ[p]` and a chain `c` of `K`
-of degree `m`. -/
-private def topShuffle {K : SSet.{w}} {R S A : C} {m : ℕ} (c : A ⟶ (K.chainComplex S).X m)
-    (p n : ℕ) (h : p + m = n) : R ⊗ A ⟶ (((Δ[p] : SSet.{w}) ⊗ K).chainComplex (R ⊗ S)).X n :=
-  ((Δ[p] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _)) ⊗ₘ c) ≫
+/-- The shuffle map of `Δ[p]` and `K` on the top simplex of `Δ[p]` and the chains of `K` of degree
+`m`.  Its value on a chain `c : A ⟶ (K.chainComplex S).X m` is `(R ◁ c) ≫ topShuffle …`. -/
+private def topShuffle (K : SSet.{w}) (R S : C) (p m n : ℕ) (h : p + m = n) :
+    R ⊗ (K.chainComplex S).X m ⟶ (((Δ[p] : SSet.{w}) ⊗ K).chainComplex (R ⊗ S)).X n :=
+  ((Δ[p] : SSet.{w}).ιChainComplex (yonedaEquiv (𝟙 _)) ▷ (K.chainComplex S).X m) ≫
     ιTensorObj ((Δ[p] : SSet.{w}).chainComplex R) (K.chainComplex S) p m n h ≫
       (shuffle Δ[p] K R S).f n
 
 @[reassoc]
-private lemma topShuffle_comp {K : SSet.{w}} {R S A A' : C} {m : ℕ} (a : A' ⟶ A)
-    (c : A ⟶ (K.chainComplex S).X m) (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) (a ≫ c) p n h = (R ◁ a) ≫ topShuffle c p n h := by
-  rw [topShuffle, topShuffle, ← Category.assoc, ← Category.assoc, ← Category.assoc,
-    ← id_tensorHom, tensorHom_comp_tensorHom, Category.id_comp]
-
-private lemma topShuffle_add {K : SSet.{w}} {R S A : C} {m : ℕ}
-    (c c' : A ⟶ (K.chainComplex S).X m) (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) (c + c') p n h = topShuffle c p n h + topShuffle c' p n h := by
-  rw [topShuffle, topShuffle, topShuffle, MonoidalPreadditive.tensor_add, Preadditive.add_comp]
-
-private lemma topShuffle_zsmul {K : SSet.{w}} {R S A : C} {m : ℕ} (k : ℤ)
-    (c : A ⟶ (K.chainComplex S).X m) (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) (k • c) p n h = k • topShuffle c p n h := by
-  rw [topShuffle, topShuffle, tensorHom_zsmul, Preadditive.zsmul_comp]
-
-private lemma topShuffle_chainComplexMap {K K' : SSet.{w}} {R S A : C} {m : ℕ}
-    (c : A ⟶ (K.chainComplex S).X m) (f : K ⟶ K') (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) (c ≫ (chainComplexMap f S).f m) p n h =
-      topShuffle c p n h ≫ (chainComplexMap ((Δ[p] : SSet.{w}) ◁ f) (R ⊗ S)).f n := by
+private lemma whiskerLeft_chainComplexMap_topShuffle {K K' : SSet.{w}} (f : K ⟶ K') (R S : C)
+    (p m n : ℕ) (h : p + m = n) :
+    (R ◁ (chainComplexMap f S).f m) ≫ topShuffle K' R S p m n h =
+      topShuffle K R S p m n h ≫ (chainComplexMap ((Δ[p] : SSet.{w}) ◁ f) (R ⊗ S)).f n := by
   have := congrArg (fun φ ↦ ιTensorObj ((Δ[p] : SSet.{w}).chainComplex R) (K.chainComplex S)
     p m n h ≫ φ.f n) (shuffle_naturality R S (𝟙 (Δ[p] : SSet.{w})) f)
   simp only [HomologicalComplex.comp_f, chainComplexMap_id, id_tensorHom,
     ι_whiskerLeft_assoc] at this
-  rw [topShuffle, topShuffle, Category.assoc, Category.assoc, ← this, ← id_tensorHom,
-    tensorHom_comp_tensorHom_assoc, Category.comp_id]
+  rw [topShuffle, topShuffle, Category.assoc, Category.assoc, ← this, whisker_exchange_assoc]
 
 @[reassoc]
-private lemma topShuffle_ιChainComplex {K : SSet.{w}} {R S : C} {m : ℕ} (y : K _⦋m⦌)
+private lemma whiskerLeft_ιChainComplex_topShuffle {K : SSet.{w}} (R S : C) {m : ℕ} (y : K _⦋m⦌)
     (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) (K.ιChainComplex (R := S) y) p n h =
+    (R ◁ K.ιChainComplex (R := S) y) ≫ topShuffle K R S p m n h =
       shuffleChain (R ⊗ S) p m n h ≫
         (chainComplexMap ((Δ[p] : SSet.{w}) ◁ yonedaEquiv.symm y) (R ⊗ S)).f n := by
-  rw [topShuffle, ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply,
-    id_tensorHom]
-
-/-- The shuffle map of `Δ[p]` and `K` on the top simplex of `Δ[p]` and a chain `c` is determined
-by its value on the chain `𝟙`. -/
-@[reassoc]
-private lemma topShuffle_eq_whiskerLeft {K : SSet.{w}} {R S A : C} {m : ℕ}
-    (c : A ⟶ (K.chainComplex S).X m) (p n : ℕ) (h : p + m = n) :
-    topShuffle (R := R) c p n h = (R ◁ c) ≫ topShuffle (𝟙 _) p n h := by
-  rw [← topShuffle_comp, Category.comp_id]
+  rw [topShuffle, whisker_exchange_assoc, ← tensorHom_def_assoc,
+    ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply, id_tensorHom]
 
 /-- The shuffle map with the top simplex of `Δ[0]` commutes with the cones, up to the
 associator. -/
-private lemma topShuffle_prodConeChain_zero {q r : ℕ} {R S A : C} {m : ℕ}
+private lemma whiskerLeft_topShuffle_of_eq_prodConeChain_zero {q r : ℕ} {R S A : C} {m : ℕ}
     (c : A ⟶ (((Δ[q] : SSet.{w}) ⊗ Δ[r]).chainComplex S).X m)
     (d : A ⟶ (((Δ[q] : SSet.{w}) ⊗ Δ[r]).chainComplex S).X (m + 1))
     (hd : d = c ≫ prodConeChain q r S m) (h : 0 + (m + 1) = m + 1) :
-    topShuffle (R := R) d 0 (m + 1) h =
-      topShuffle c 0 m (zero_add m) ≫
+    (R ◁ d) ≫ topShuffle _ R S 0 (m + 1) (m + 1) h =
+      (R ◁ c) ≫ topShuffle _ R S 0 m m (zero_add m) ≫
         (chainComplexMap (α_ (Δ[0] : SSet.{w}) Δ[q] Δ[r]).inv (R ⊗ S)).f m ≫
           tripleProdConeChain 0 q r (R ⊗ S) m ≫
             (chainComplexMap (α_ (Δ[0] : SSet.{w}) Δ[q] Δ[r]).hom (R ⊗ S)).f (m + 1) := by
   subst hd
-  rw [topShuffle_eq_whiskerLeft, topShuffle_eq_whiskerLeft c, MonoidalCategory.whiskerLeft_comp,
-    Category.assoc, Category.assoc]
+  rw [MonoidalCategory.whiskerLeft_comp, Category.assoc]
   congr 1
   refine chainComplexX_whiskerLeft_hom_ext fun x ↦ ?_
-  simp only [← topShuffle_comp, ← topShuffle_comp_assoc, Category.comp_id]
-  rw [ιChainComplex_prodConeChain]
-  simp only [topShuffle_ιChainComplex]
-  rw [shuffleChain_zero_succ, Category.assoc, Category.assoc,
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc, ιChainComplex_prodConeChain,
+    whiskerLeft_ιChainComplex_topShuffle, whiskerLeft_ιChainComplex_topShuffle_assoc,
+    shuffleChain_zero_succ, Category.assoc, Category.assoc,
     prodConeChain_chainComplexMap_whiskerLeft_yonedaEquiv_symm _ _ rfl rfl,
     chainComplexMap_f_comp_assoc, ← MonoidalCategory.whiskerLeft_comp,
-    stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone, Category.assoc]
+    stdSimplex.δ_comp_yonedaEquiv_symm, δ_zero_prodCone]
 
 /-- The shuffle map with the top simplex of `Δ[p + 1]` on a cone: the cone on the shuffle map
 with the top simplex of `Δ[p]`, pushed along the zeroth face of `Δ[p + 1]`, plus `(-1)^(p + 1)`
 times the cone on the shuffle map of the chain, all up to the associator. -/
-private lemma topShuffle_prodConeChain_succ {q r : ℕ} {R S A : C} {m : ℕ}
+private lemma whiskerLeft_topShuffle_of_eq_prodConeChain_succ {q r : ℕ} {R S A : C} {m : ℕ}
     (c : A ⟶ (((Δ[q] : SSet.{w}) ⊗ Δ[r]).chainComplex S).X m)
     (d : A ⟶ (((Δ[q] : SSet.{w}) ⊗ Δ[r]).chainComplex S).X (m + 1))
     (hd : d = c ≫ prodConeChain q r S m) (p n : ℕ) (h : p + 1 + (m + 1) = n + 1) :
-    topShuffle (R := R) d (p + 1) (n + 1) h =
-      topShuffle d p n (by omega) ≫
+    (R ◁ d) ≫ topShuffle _ R S (p + 1) (m + 1) (n + 1) h =
+      (R ◁ d) ≫ topShuffle _ R S p (m + 1) n (by omega) ≫
           (chainComplexMap (stdSimplex.δ 0 ▷ ((Δ[q] : SSet.{w}) ⊗ Δ[r])) (R ⊗ S)).f n ≫
             (chainComplexMap (α_ (Δ[p + 1] : SSet.{w}) Δ[q] Δ[r]).inv (R ⊗ S)).f n ≫
               tripleProdConeChain (p + 1) q r (R ⊗ S) n ≫
                 (chainComplexMap (α_ (Δ[p + 1] : SSet.{w}) Δ[q] Δ[r]).hom (R ⊗ S)).f (n + 1) +
-        (-1 : ℤ) ^ (p + 1) • topShuffle c (p + 1) n (by omega) ≫
+        (-1 : ℤ) ^ (p + 1) • (R ◁ c) ≫ topShuffle _ R S (p + 1) m n (by omega) ≫
             (chainComplexMap (α_ (Δ[p + 1] : SSet.{w}) Δ[q] Δ[r]).inv (R ⊗ S)).f n ≫
               tripleProdConeChain (p + 1) q r (R ⊗ S) n ≫
                 (chainComplexMap (α_ (Δ[p + 1] : SSet.{w}) Δ[q] Δ[r]).hom (R ⊗ S)).f (n + 1) := by
   subst hd
-  rw [topShuffle_eq_whiskerLeft, topShuffle_eq_whiskerLeft c,
-    topShuffle_eq_whiskerLeft (c ≫ _), MonoidalCategory.whiskerLeft_comp]
-  simp only [Category.assoc]
+  simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc]
   rw [← Preadditive.comp_zsmul, ← Preadditive.comp_add]
   congr 1
   refine chainComplexX_whiskerLeft_hom_ext fun x ↦ ?_
   rw [Preadditive.comp_add, Preadditive.comp_zsmul]
-  simp only [← topShuffle_comp, ← topShuffle_comp_assoc, Category.comp_id]
-  rw [ιChainComplex_prodConeChain]
-  simp only [topShuffle_ιChainComplex]
+  simp only [← MonoidalCategory.whiskerLeft_comp_assoc, ιChainComplex_prodConeChain]
+  simp only [whiskerLeft_ιChainComplex_topShuffle, whiskerLeft_ιChainComplex_topShuffle_assoc]
   rw [shuffleChain_succ_succ, Preadditive.add_comp, Preadditive.zsmul_comp]
   simp only [Category.assoc]
   rw [prodConeChain_chainComplexMap_whiskerLeft_yonedaEquiv_symm _ _ rfl rfl]
@@ -724,15 +677,16 @@ private lemma topShuffle_prodConeChain_succ {q r : ℕ} {R S A : C} {m : ℕ}
 
 /-- The shuffle map of the top simplex of `Δ[p]` with the unique vertex of `Δ[0] ⊗ Δ[0]` is the
 triple shuffle chain of `(Δ[p] ⊗ Δ[0]) ⊗ Δ[0]`, moved along the associator. -/
-private lemma topShuffle_shuffleChain_zero_zero {R S : C} (hm : 0 + 0 = 0) :
+private lemma whiskerLeft_shuffleChain_zero_zero_topShuffle {R S : C} (hm : 0 + 0 = 0) :
     ∀ (p n : ℕ) (h : p + 0 = n) (h' : p + 0 + 0 = n),
-      topShuffle (R := R) (shuffleChain S 0 0 0 hm) p n h =
+      (R ◁ shuffleChain S 0 0 0 hm) ≫ topShuffle _ R S p 0 n h =
         tripleShuffleChain (R ⊗ S) p 0 0 n h' ≫
           (chainComplexMap (α_ (Δ[p] : SSet.{w}) Δ[0] Δ[0]).hom (R ⊗ S)).f n
   | 0, n, h, h' => by
     obtain rfl : n = 0 := by omega
     rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
-      topShuffle_ιChainComplex, shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
+      whiskerLeft_ιChainComplex_topShuffle,
+      shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
       ι_chainComplexMap_f, tripleShuffleChain_zero_zero_zero _ _
         ((yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)), yonedaEquiv (𝟙 _)), ι_chainComplexMap_f]
     -- both vertices are the triple of the unique vertices of `Δ[0]`, by definition
@@ -740,24 +694,25 @@ private lemma topShuffle_shuffleChain_zero_zero {R S : C} (hm : 0 + 0 = 0) :
   | p + 1, n, h, h' => by
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     rw [shuffleChain_zero_zero _ _ (yonedaEquiv (𝟙 _), yonedaEquiv (𝟙 _)),
-      topShuffle_ιChainComplex, shuffleChain_succ_zero, Category.assoc, Category.assoc,
+      whiskerLeft_ιChainComplex_topShuffle, shuffleChain_succ_zero, Category.assoc,
+      Category.assoc,
       prodConeChain_chainComplexMap_whiskerLeft_yonedaEquiv_symm _ _
         (Subsingleton.elim (α := Fin 1) _ _) (Subsingleton.elim (α := Fin 1) _ _),
       chainComplexMap_f_comp_assoc, ← whisker_exchange, ← chainComplexMap_f_comp_assoc,
-      ← topShuffle_ιChainComplex_assoc (R := R) (S := S) _ p n (by omega),
+      ← whiskerLeft_ιChainComplex_topShuffle_assoc R S _ p n (by omega),
       ← shuffleChain_zero_zero S hm,
-      topShuffle_shuffleChain_zero_zero hm p n (by omega) (by omega), Category.assoc,
+      reassoc_of% (whiskerLeft_shuffleChain_zero_zero_topShuffle hm p n (by omega) (by omega)),
       chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
       tripleShuffleChain_succ_zero_zero, Category.assoc, Category.assoc]
 
 /-- The shuffle map of the top simplex of `Δ[p]` with the shuffle chain of `Δ[q] ⊗ Δ[r]` is the
 triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`, moved along the associator. -/
-private lemma topShuffle_shuffleChain {R S : C} :
+private lemma whiskerLeft_shuffleChain_topShuffle {R S : C} :
     ∀ (q r m : ℕ) (hm : q + r = m) (p n : ℕ) (h : p + m = n) (h' : p + q + r = n),
-      topShuffle (R := R) (shuffleChain S q r m hm) p n h =
+      (R ◁ shuffleChain S q r m hm) ≫ topShuffle _ R S p m n h =
         tripleShuffleChain (R ⊗ S) p q r n h' ≫
           (chainComplexMap (α_ (Δ[p] : SSet.{w}) Δ[q] Δ[r]).hom (R ⊗ S)).f n
-  | 0, 0, 0, hm, p, n, h, h' => topShuffle_shuffleChain_zero_zero hm p n h h'
+  | 0, 0, 0, hm, p, n, h, h' => whiskerLeft_shuffleChain_zero_zero_topShuffle hm p n h h'
   | q + 1, 0, m + 1, hm, p, n, h, h' => by
     obtain rfl : q = m := by omega
     have hd := shuffleChain_succ_zero S q q hm
@@ -765,16 +720,21 @@ private lemma topShuffle_shuffleChain {R S : C} :
     cases p with
     | zero =>
       obtain rfl : n = q + 1 := by omega
-      rw [topShuffle_prodConeChain_zero _ _ hd, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain q 0 q (by omega) 0 q (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_zero _ _ hd,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle q 0 q (by omega) 0 q (by omega)
+          (by omega)),
         tripleShuffleChain_zero_succ_zero]
       simp only [Category.assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain (q + 1) 0 (q + 1) hm p n (by omega) (by omega),
-        topShuffle_shuffleChain q 0 q (by omega) (p + 1) n (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_succ _ _ hd,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle (q + 1) 0 (q + 1) hm p n (by omega)
+          (by omega)),
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle q 0 q (by omega) (p + 1) n (by omega)
+          (by omega)),
         tripleShuffleChain_succ_succ_zero]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
@@ -786,16 +746,21 @@ private lemma topShuffle_shuffleChain {R S : C} :
     cases p with
     | zero =>
       obtain rfl : n = r + 1 := by omega
-      rw [topShuffle_prodConeChain_zero _ _ hd, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain 0 r r (by omega) 0 r (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_zero _ _ hd,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle 0 r r (by omega) 0 r (by omega)
+          (by omega)),
         tripleShuffleChain_zero_zero_succ]
       simp only [Category.assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain 0 (r + 1) (r + 1) hm p n (by omega) (by omega),
-        topShuffle_shuffleChain 0 r r (by omega) (p + 1) n (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_succ _ _ hd,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle 0 (r + 1) (r + 1) hm p n (by omega)
+          (by omega)),
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle 0 r r (by omega) (p + 1) n (by omega)
+          (by omega)),
         tripleShuffleChain_succ_zero_succ]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
@@ -807,21 +772,32 @@ private lemma topShuffle_shuffleChain {R S : C} :
     cases p with
     | zero =>
       obtain rfl : n = m + 1 := by omega
-      rw [topShuffle_prodConeChain_zero _ _ hd, topShuffle_add, topShuffle_zsmul,
-        topShuffle_chainComplexMap, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain q (r + 1) m (by omega) 0 m (by omega) (by omega),
-        topShuffle_shuffleChain (q + 1) r m (by omega) 0 m (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_zero _ _ hd,
+        MonoidalPreadditive.whiskerLeft_add, Preadditive.add_comp, whiskerLeft_zsmul,
+        Preadditive.zsmul_comp, MonoidalCategory.whiskerLeft_comp_assoc,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle q (r + 1) m (by omega) 0 m (by omega)
+          (by omega)),
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle (q + 1) r m (by omega) 0 m (by omega)
+          (by omega)),
         tripleShuffleChain_zero_succ_succ]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_middle _ _ _),
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_right _ _ _)]
     | succ p =>
       obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [topShuffle_prodConeChain_succ _ _ hd, topShuffle_add, topShuffle_zsmul,
-        topShuffle_chainComplexMap, topShuffle_chainComplexMap,
-        topShuffle_shuffleChain (q + 1) (r + 1) (m + 1) hm p n (by omega) (by omega),
-        topShuffle_shuffleChain q (r + 1) m (by omega) (p + 1) n (by omega) (by omega),
-        topShuffle_shuffleChain (q + 1) r m (by omega) (p + 1) n (by omega) (by omega),
+      rw [whiskerLeft_topShuffle_of_eq_prodConeChain_succ _ _ hd,
+        MonoidalPreadditive.whiskerLeft_add, Preadditive.add_comp, whiskerLeft_zsmul,
+        Preadditive.zsmul_comp, MonoidalCategory.whiskerLeft_comp_assoc,
+        MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_chainComplexMap_topShuffle_assoc,
+        whiskerLeft_chainComplexMap_topShuffle_assoc,
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle (q + 1) (r + 1) (m + 1) hm p n
+          (by omega) (by omega)),
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle q (r + 1) m (by omega) (p + 1) n
+          (by omega) (by omega)),
+        reassoc_of% (whiskerLeft_shuffleChain_topShuffle (q + 1) r m (by omega) (p + 1) n
+          (by omega) (by omega)),
         tripleShuffleChain_succ_succ_succ, pow_add (-1 : ℤ) (p + 1) (q + 1), mul_smul]
       simp only [Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc, smul_add, add_assoc,
         chainComplexMap_conj_f_assoc _ _ _ (associator_naturality_left _ _ _),
@@ -844,14 +820,15 @@ theorem ιTripleTensorChainComplex_associator_whiskerLeft_shuffle_comp_shuffle_f
         shuffle (Δ[p] : SSet.{w}) ((Δ[q] : SSet.{w}) ⊗ Δ[r]) R (S ⊗ T)).f n =
       (α_ R S T).hom ≫ tripleShuffleChain (R ⊗ (S ⊗ T)) p q r n h ≫
         (chainComplexMap (α_ (Δ[p] : SSet.{w}) Δ[q] Δ[r]).hom (R ⊗ (S ⊗ T))).f n := by
-  rw [← topShuffle_shuffleChain (R := R) (S := S ⊗ T) q r (q + r) rfl p n (by omega) h,
+  rw [← whiskerLeft_shuffleChain_topShuffle (R := R) (S := S ⊗ T) q r (q + r) rfl p n (by omega) h,
     ιTripleTensorChainComplex_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f]
   simp only [Category.assoc]
   rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h (by omega),
     associator_naturality_assoc, ι_whiskerLeft_assoc, tensorHom_comp_whiskerLeft_assoc,
     tensorHom_comp_whiskerLeft_assoc, Category.assoc,
     ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply,
-    Equiv.symm_apply_apply, id_tensorHom_id, chainComplexMap_id, id_f, Category.comp_id, topShuffle]
+    Equiv.symm_apply_apply, id_tensorHom_id, chainComplexMap_id, id_f, Category.comp_id, topShuffle,
+    whisker_exchange_assoc, ← tensorHom_def_assoc]
 
 end Shuffle
 
