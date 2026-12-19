@@ -158,34 +158,18 @@ private theorem matchBranch_not
   revert this
   cases matchBranch h (p.1, !p.2) <;> cases matchBranch h p <;> simp
 
-/-- Every flag point of `d'` is the image of a flag point of `d`. -/
-private theorem exists_sigmaCongr_flagPoint_eq
-    (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
-      flagPoint d' (φ p.1, b)) (q : Flag' × Bool) :
-    ∃ p : Flag × Bool, Diffeomorph.sigmaCongr σ e (flagPoint d p) = flagPoint d' q := by
-  obtain ⟨b, hb⟩ := (Finite.injective_iff_surjective.mp (matchBranch_injective h (φ.symm q.1)))
-    q.2
-  refine ⟨(φ.symm q.1, b), ?_⟩
-  rw [sigmaCongr_flagPoint h, Equiv.apply_symm_apply]
-  exact congrArg (fun c ↦ flagPoint d' (q.1, c)) hb
-
 /-- The bijection of branches that sends the branch `p` to the branch `matchBranch h p` of the
 flag pair `φ p.1`. -/
 private def matchBranchEquiv
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
       flagPoint d' (φ p.1, b)) : Flag × Bool ≃ Flag' × Bool :=
-  Equiv.ofBijective (fun p ↦ (φ p.1, matchBranch h p))
-    ⟨fun p q hpq ↦ flagPoint_injective d <| EquivLike.injective (Diffeomorph.sigmaCongr σ e) <| by
-      rw [sigmaCongr_flagPoint h, sigmaCongr_flagPoint h]
-      exact congrArg (flagPoint d') hpq,
-    fun q ↦ (exists_sigmaCongr_flagPoint_eq h q).imp fun p hp ↦
-      flagPoint_injective d' (by rw [← sigmaCongr_flagPoint h, hp])⟩
+  Equiv.prodShear φ fun f ↦ Equiv.ofBijective _ (matchBranch_injective h f).bijective_of_finite
 
 private theorem matchBranchEquiv_apply
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
       flagPoint d' (φ p.1, b)) (p : Flag × Bool) :
     matchBranchEquiv h p = (φ p.1, matchBranch h p) :=
-  Equiv.ofBijective_apply _ _ _
+  rfl
 
 private theorem matchBranchEquiv_not
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
@@ -210,21 +194,14 @@ def ofMatching (σ : ι ≃ ι') (e : ∀ i, X i ≃ₘ^n⟮I, I⟯ X' (σ i)) (
   ofBranchEquiv σ e (matchBranchEquiv h) (matchBranchEquiv_not h)
     (sigmaCongr_flagPoint_eq_matchBranchEquiv h)
 
-private theorem ofMatching_eq_ofBranchEquiv
-    (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
-      flagPoint d' (φ p.1, b)) :
-    ofMatching σ e φ h = ofBranchEquiv σ e (matchBranchEquiv h)
-      (matchBranchEquiv_not h) (sigmaCongr_flagPoint_eq_matchBranchEquiv h) :=
-  rfl
-
 /-- The isomorphism from a matching sends the point `x` of the component `i` to the point `e i x`
 of the component `σ i`. -/
 @[simp]
 theorem ofMatching_apply
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
       flagPoint d' (φ p.1, b)) (x : Σ i, X i) :
-    ofMatching σ e φ h x = ⟨σ x.1, e x.1 x.2⟩ := by
-  rw [ofMatching_eq_ofBranchEquiv, ofBranchEquiv_apply]
+    ofMatching σ e φ h x = ⟨σ x.1, e x.1 x.2⟩ :=
+  ofBranchEquiv_apply ..
 
 /-- The underlying diffeomorphism of the isomorphism from a matching is
 `Diffeomorph.sigmaCongr σ e`. -/
@@ -232,8 +209,8 @@ theorem ofMatching_apply
 theorem toDiffeomorph_ofMatching
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
       flagPoint d' (φ p.1, b)) :
-    (ofMatching σ e φ h).toDiffeomorph = Diffeomorph.sigmaCongr σ e := by
-  rw [ofMatching_eq_ofBranchEquiv, toDiffeomorph_ofBranchEquiv]
+    (ofMatching σ e φ h).toDiffeomorph = Diffeomorph.sigmaCongr σ e :=
+  (rfl)
 
 /-- The isomorphism from a matching acts on the flag pairs by `φ`. -/
 @[simp]
@@ -242,8 +219,7 @@ theorem edgeEquiv_ofMatching
       flagPoint d' (φ p.1, b)) :
     (ofMatching σ e φ h).edgeEquiv = φ :=
   Equiv.ext fun f ↦ by
-    rw [edgeEquiv_apply _ f false, ofMatching_eq_ofBranchEquiv, branchEquiv_ofBranchEquiv,
-      matchBranchEquiv_apply]
+    rw [edgeEquiv_apply _ f false, ofMatching, branchEquiv_ofBranchEquiv, matchBranchEquiv_apply]
 
 /-- When the components are connected, the isomorphism from a matching acts on the components
 by `σ`. -/
@@ -251,8 +227,8 @@ by `σ`. -/
 theorem vertexEquiv_ofMatching [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSpace (X' i)]
     (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
       flagPoint d' (φ p.1, b)) :
-    (ofMatching σ e φ h).vertexEquiv = σ := by
-  rw [ofMatching_eq_ofBranchEquiv, vertexEquiv_ofBranchEquiv]
+    (ofMatching σ e φ h).vertexEquiv = σ :=
+  vertexEquiv_ofBranchEquiv ..
 
 end Iso
 
