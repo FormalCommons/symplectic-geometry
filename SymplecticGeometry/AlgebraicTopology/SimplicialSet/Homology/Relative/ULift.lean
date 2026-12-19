@@ -159,7 +159,6 @@ lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
     chainComplexShortComplexMapIso_hom_τ₃, HomologicalComplex.homologyMap_comp, Functor.id_obj,
     Category.assoc] using hδ
 
-
 /-- The comparison `SSetPair.uliftHomologyIso` commutes with the maps from the homology of the
 larger simplicial set to relative homology, the former being compared by `SSet.uliftHomologyIso`. -/
 @[reassoc]
@@ -171,6 +170,7 @@ lemma map_homologyπ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
     map_homologyπ_comp_homologyMapCoefficientsIso_hom_assoc, Category.assoc, homologyπ, homologyπ,
     ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     chainComplexπ_comp_chainComplexUliftIso_hom]
+
 end SSetPair
 
 end
