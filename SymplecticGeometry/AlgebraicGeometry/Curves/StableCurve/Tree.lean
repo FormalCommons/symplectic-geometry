@@ -11,9 +11,11 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # Trees of spheres
@@ -58,6 +60,14 @@ point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint
 `OnePoint.crossRatioExtend_eq_of_forall_or` gives the equality. On the curve of a configuration,
 the cross ratios are those of the configuration.
 
+An isomorphism `e : C.Iso C'` carries each component `v` onto the component
+`e.toIso.vertexEquiv v` by a biholomorphism of the sphere
+(`TauCeti.NodalGluing.Iso.componentDiffeomorph`), and the paths in the two trees correspond
+(`TauCeti.NodalGluing.Iso.crosses_branchEquiv_iff`). So it carries the projections of the marks
+onto `v` to their projections onto the image of `v`. Every biholomorphism of the sphere is a Möbius
+transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossRatioExtend`
+(`OnePoint.crossRatioExtend_smul`), so isomorphic trees of spheres have the same cross ratios.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve`: trees of spheres with marks labelled by `L`.
@@ -89,6 +99,10 @@ the cross ratios are those of the configuration.
   can be computed on any component on which three of the four projections are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
   of a configuration are those of the configuration.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`: an isomorphism carries
+  the projections of the marks onto a component to their projections onto its image.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_iso`: isomorphic trees of spheres
+  have the same cross ratios.
 
 ## References
 
@@ -525,6 +539,59 @@ theorem crossRatios_ofConfig (p : L ↪ OnePoint ℂ) :
   simp
 
 end CrossRatios
+
+/-! ### Isomorphisms preserve the cross ratios -/
+
+section Iso
+
+variable {C' : TreeCurve L}
+
+/-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
+projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the
+image of its projection onto `v` under the biholomorphism `e.toIso.componentDiffeomorph v` by
+which `e` acts on `v`. -/
+theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
+    C'.pointToward (e.toIso.vertexEquiv v) i =
+      e.toIso.componentDiffeomorph v (C.pointToward v i) := by
+  -- On the component `v`, the isomorphism acts by its restriction to `v`.
+  have he (x : Σ _ : C.V, OnePoint ℂ) (hx : x.1 = v) :
+      e.toIso x = ⟨e.toIso.vertexEquiv v, e.toIso.componentDiffeomorph v x.2⟩ := by
+    rw [NodalGluing.Iso.mk_componentDiffeomorph_apply]
+    exact congrArg e.toIso (Sigma.ext hx HEq.rfl)
+  have hmark : C'.marking.point i = e.toIso (C.marking.point i) := by
+    rw [AuxiliaryIso.coe_toIso, Iso.apply_point]
+  by_cases hi : (C.marking.point i).1 = v
+  · have h := hmark.trans (he _ hi)
+    rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
+  obtain ⟨b, hb, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = v ∧
+      (serreGraph C.data).Crosses v (C.marking.point i).1 b := exists_crosses_of_fst_ne hi
+  have hb' : (serreGraph C'.data).src (e.toIso.branchEquiv b) = e.toIso.vertexEquiv v := by
+    have h := e.toIso.toSerreGraphIso.map_src b
+    rwa [NodalGluing.Iso.toSerreGraphIso_equivE, NodalGluing.Iso.toSerreGraphIso_equivV, hb] at h
+  have hc' : (serreGraph C'.data).Crosses (e.toIso.vertexEquiv v) (C'.marking.point i).1
+      (e.toIso.branchEquiv b) := by
+    rw [hmark, NodalGluing.Iso.fst_apply]
+    exact e.toIso.crosses_branchEquiv_iff.2 hc
+  rw [pointToward_eq_flagPoint hb hc, pointToward_eq_flagPoint hb' hc',
+    NodalGluing.Iso.flagPoint_branchEquiv, he _ ((serreGraph_src b).symm.trans hb)]
+
+/-- **Isomorphic trees of spheres have the same cross ratios.** -/
+theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
+  ext q
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  have hv3 : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
+    hv.mono fun m hm ↦ by fin_cases m <;> simp_all
+  have hv3' : InjOn (fun m ↦ C'.pointToward (e.toIso.vertexEquiv v) (q m)) {3}ᶜ := by
+    simp_rw [Iso.pointToward_vertexEquiv]
+    exact (e.toIso.componentDiffeomorph v).injective.comp_injOn hv3
+  rw [crossRatios_eq_crossRatioExtend hv3, crossRatios_eq_crossRatioExtend hv3']
+  -- The isomorphism acts on the component `v` by a Möbius transformation.
+  obtain ⟨g, hg⟩ := (e.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
+  simp_rw [Iso.pointToward_vertexEquiv, hg]
+  simpa using (OnePoint.crossRatioExtend_smul (Matrix.ProjGenLinGroup.mk g)
+    fun m ↦ C.pointToward v (q m)).symm
+
+end Iso
 
 end TreeCurve
 
