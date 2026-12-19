@@ -32,7 +32,7 @@ the vertices `0` and `n` of the simplex (`Floer.simplexVertex_zero_mem_cubeCurve
 `Floer.simplexVertex_last_mem_cubeCurve`), and treats the cases `n ≤ 1`, where there are no
 equations and the curve is the whole simplex (`Floer.cubeCurve_of_le_one`), a single point when
 `n = 0` (`Floer.cubeCurve_zero`). The set of pairs `(x, y)` with `y` on the curve of `x` is
-closed (`Floer.isClosed_setOf_mem_cubeCurve`).
+closed (`Floer.isClosed_setOfPred_mem_cubeCurve`).
 
 For `x ≥ 0`, any two points of the curve are comparable coordinatewise
 (`Floer.le_total_of_mem_cubeCurve`): moving along the curve, all coordinates move in the same
@@ -83,10 +83,15 @@ theorem cubeCurve_subset_orderPolytope (x : Fin (n - 1) → ℝ) :
     cubeCurve x ⊆ orderPolytope (Fin n) :=
   fun _ hy ↦ hy.1
 
-theorem isClosed_cubeCurve (x : Fin (n - 1) → ℝ) : IsClosed (cubeCurve x) := by
-  rw [cubeCurve, ofPred_and, ofPred_mem_eq, ofPred_forall]
-  exact isClosed_orderPolytope.inter
+/-- The set of pairs `(x, y)` with `y` on the curve of `x` is closed. -/
+theorem isClosed_setOfPred_mem_cubeCurve :
+    IsClosed {p : (Fin (n - 1) → ℝ) × (Fin n → ℝ) | p.2 ∈ cubeCurve p.1} := by
+  simp only [mem_cubeCurve_iff, ofPred_and, ofPred_forall]
+  exact (isClosed_orderPolytope.preimage continuous_snd).inter
     (isClosed_iInter fun j ↦ isClosed_eq (by fun_prop) (by fun_prop))
+
+theorem isClosed_cubeCurve (x : Fin (n - 1) → ℝ) : IsClosed (cubeCurve x) :=
+  isClosed_setOfPred_mem_cubeCurve.preimage (Continuous.prodMk_right x)
 
 theorem isCompact_cubeCurve (x : Fin (n - 1) → ℝ) : IsCompact (cubeCurve x) :=
   isCompact_orderPolytope.of_isClosed_subset (isClosed_cubeCurve x)
@@ -242,13 +247,6 @@ theorem injOn_sum_cubeCurve {x : Fin (n - 1) → ℝ} (hx : ∀ j, 0 ≤ x j) :
   · exact (funext ((Finset.sum_eq_sum_iff_of_le fun i _ ↦ hle i).1 h.symm ·
       (Finset.mem_univ _))).symm
 
-/-- The set of pairs `(x, y)` with `y` on the curve of `x` is closed. -/
-theorem isClosed_setOf_mem_cubeCurve :
-    IsClosed {p : (Fin (n - 1) → ℝ) × (Fin n → ℝ) | p.2 ∈ cubeCurve p.1} := by
-  simp only [mem_cubeCurve_iff, ofPred_and, ofPred_forall]
-  exact (isClosed_orderPolytope.preimage continuous_snd).inter
-    (isClosed_iInter fun j ↦ isClosed_eq (by fun_prop) (by fun_prop))
-
 /-! ### Existence of a point with a given coordinate sum -/
 
 /-- For `q > 0`, the angle of the vector `(cos t, q sin t)`, which satisfies
@@ -327,15 +325,9 @@ private lemma tailProd_eq_mul (x : Fin (n - 1) → ℝ) (j : Fin (n - 1)) :
   omega
 
 private lemma tailProd_le {x : Fin (n - 1) → ℝ} (hx : ∀ j, x j ∈ Ioc 0 1) {k l : ℕ}
-    (hkl : k ≤ l) : tailProd x k ≤ tailProd x l := by
-  rw [tailProd, ← Finset.prod_filter_mul_prod_filter_not _ (fun i : Fin (n - 1) ↦ l ≤ (i : ℕ)),
-    Finset.filter_filter]
-  have e : Finset.univ.filter (fun i : Fin (n - 1) ↦ k ≤ (i : ℕ) ∧ l ≤ (i : ℕ)) =
-      Finset.univ.filter (fun i : Fin (n - 1) ↦ l ≤ (i : ℕ)) := by
-    ext i; simp; omega
-  rw [e, ← tailProd]
-  exact mul_le_of_le_one_right (tailProd_pos (fun j ↦ (hx j).1) l).le
-    (Finset.prod_le_one₀ (fun i _ ↦ (hx i).1.le) fun i _ ↦ (hx i).2)
+    (hkl : k ≤ l) : tailProd x k ≤ tailProd x l :=
+  Finset.prod_le_prod_of_subset_of_le_one₀ (Finset.monotone_filter_right _ fun _ _ ↦ hkl.trans)
+    (fun i _ ↦ (hx i).1.le) fun i _ _ ↦ (hx i).2
 
 /-- For `x` with coordinates in `(0, 1]`, the point of the curve of `x` with last angle `t`. -/
 private noncomputable def cubeCurvePath (x : Fin (n - 1) → ℝ) (t : ℝ) : Fin n → ℝ :=
@@ -381,7 +373,7 @@ theorem exists_mem_cubeCurve_sum_eq {x : Fin (n - 1) → ℝ} (hx : ∀ j, x j �
     refine (isCompact_Icc.prod isCompact_orderPolytope).of_isClosed_subset ?_
       fun p hp ↦ ⟨hp.1, hp.2.1.1⟩
     exact (isClosed_Icc.preimage continuous_fst).inter
-      ((isClosed_setOf_mem_cubeCurve.preimage
+      ((isClosed_setOfPred_mem_cubeCurve.preimage
         (by fun_prop : Continuous fun p : ℝ × (Fin n → ℝ) ↦ (fun j ↦ max (x j) p.1, p.2))).inter
         (isClosed_eq (by fun_prop) continuous_const))
   have hsub : Ioc (0 : ℝ) 1 ⊆ Prod.fst '' K := fun ε hε ↦ by
