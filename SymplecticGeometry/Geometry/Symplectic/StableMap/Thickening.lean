@@ -386,12 +386,9 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
 /-- The point that a thickened map assigns in the chart of a datum depends continuously on the
 point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
-    Continuous (x.chartPoint α) := by
-  have hφ : Continuous (x.φ α) := by
-    simpa only [AuxiliaryIso.coe_toIso, Iso.coe_toDiffeomorph] using
-      (x.φ α).toIso.toDiffeomorph.continuous
-  exact continuous_subtypeVal.comp
-    ((α.val.chart.fibreHomeomorph (x.b α)).continuous.comp (continuous_quot_mk.comp hφ))
+    Continuous (x.chartPoint α) :=
+  continuous_subtypeVal.comp ((α.val.chart.fibreHomeomorph (x.b α)).continuous.comp
+    (continuous_quot_mk.comp (x.φ α).toIso.continuous))
 
 /-- Two points of the normalization have the same point in the chart of a datum exactly when
 they have the same image in the glued curve. -/
@@ -613,6 +610,15 @@ theorem coe_chartImage (x : ThickenedMap Jfam β A) :
       Set.range fun w ↦ (x.u w, fun α ↦ x.chartPoint α w) :=
   (rfl)
 
+@[simp]
+theorem mem_chartImage_iff (x : ThickenedMap Jfam β A) {q : M × ((α : A) → α.val.chart.X)} :
+    q ∈ x.chartImage ↔ ∃ w, (x.u w, fun α ↦ x.chartPoint α w) = q :=
+  Set.mem_range
+
+theorem mk_mem_chartImage (x : ThickenedMap Jfam β A) (w : Σ i, x.curve.X i) :
+    (x.u w, fun α ↦ x.chartPoint α w) ∈ x.chartImage :=
+  x.mem_chartImage_iff.mpr ⟨w, rfl⟩
+
 /-- Isomorphic thickened maps have the same image in the charts. -/
 theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
   let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
@@ -622,21 +628,18 @@ theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
   funext w
   simp only [Function.comp_apply, e, u_map_hom_apply, chartPoint_map_hom_apply]
 
-/-- **A thickened map is determined by its image in the charts.** If `A` has a datum `α`, two
+/-- **A thickened map is determined by its image in the charts.** If `A` is not empty, two
 thickened maps with the same parameter and the same vectors are isomorphic as soon as the image
-in the charts of the first lies in that of the second. The images fix the point `b α` of the
-base, and the isomorphism of curves is `φ α` of the first followed by the inverse of `φ α` of
-the second. -/
-theorem isIsomorphic_of_chartImage_le (α : A) (hp : x.p = y.p) (he : x.e = y.e)
+in the charts of the first lies in that of the second. For a datum `α` of `A`, the images fix
+the point `b α` of the base, and the isomorphism of curves is `φ α` of the first followed by the
+inverse of `φ α` of the second. -/
+theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x.e = y.e)
     (h : x.chartImage ≤ y.chartImage) : IsIsomorphic x y := by
+  obtain ⟨a, ha⟩ := hA
+  let α : A := ⟨a, ha⟩
   have hw (w : Σ i, x.curve.X i) :
       ∃ w', y.u w' = x.u w ∧ ∀ γ, y.chartPoint γ w' = x.chartPoint γ w := by
-    have hmem := SetLike.coe_subset_coe.mpr h
-      (show (x.u w, fun γ ↦ x.chartPoint γ w) ∈ (x.chartImage : Set _) by
-        rw [coe_chartImage]
-        exact Set.mem_range_self w)
-    rw [coe_chartImage] at hmem
-    obtain ⟨w', hw'⟩ := hmem
+    obtain ⟨w', hw'⟩ := y.mem_chartImage_iff.mp (h (x.mk_mem_chartImage w))
     exact ⟨w', congrArg Prod.fst hw', fun γ ↦ congrFun (congrArg Prod.snd hw') γ⟩
   have hb : x.b α = y.b α := by
     obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
@@ -678,12 +681,12 @@ theorem isIsomorphic_of_chartImage_le (α : A) (hp : x.p = y.p) (he : x.e = y.e)
   · obtain ⟨w', -, hc, hq⟩ := hglued w
     rw [(y.chartPoint_eq_chartPoint_iff γ).mpr hq, hc]
 
-/-- If `A` has a datum `α`, two thickened maps are isomorphic exactly when they have the same
+/-- If `A` is not empty, two thickened maps are isomorphic exactly when they have the same
 parameter, the same vectors and the same image in the charts. -/
-theorem isIsomorphic_iff_chartImage_eq (α : A) :
+theorem isIsomorphic_iff_chartImage_eq (hA : A.Nonempty) :
     IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧ x.chartImage = y.chartImage :=
   ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f.hom, e_eq_of_hom f.hom, chartImage_eq_of_hom f.hom⟩,
-    fun ⟨hp, he, h⟩ ↦ isIsomorphic_of_chartImage_le α hp he h.le⟩
+    fun ⟨hp, he, h⟩ ↦ isIsomorphic_of_chartImage_le hA hp he h.le⟩
 
 end ThickenedMap
 
@@ -774,13 +777,12 @@ theorem graph_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
 /-- **The graph map is injective** when `A` is not empty: a point of the thickened space is
 determined by its parameter, its image in the charts and its vectors. -/
 theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) := by
-  obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hA
   intro c c' h
   induction c with | h x hx => ?_
   induction c' with | h y hy => ?_
   rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
-  exact thickened.mk_eq_mk_iff.mpr
-    (ThickenedMap.isIsomorphic_of_chartImage_le ⟨α, hα⟩ h.1 h.2.2 h.2.1.le)
+  exact thickened.mk_eq_mk_iff.mpr (ThickenedMap.isIsomorphic_of_chartImage_le
+    (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le)
 
 end ThickenedMap
 
