@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 
 /-!
 # The node subspace of Sobolev sections along a stable map
@@ -43,17 +45,13 @@ Pardon's `W^{1,p}`, `p > 2`, is `k = 0`.
 
 ## Implementation notes
 
-The two points of a node lie on different components, so the values there lie in fibres of
-different bundles; both are tangent spaces of `M`, and so `E'`, by definition. They are compared
-in `E'` through `pullbackFiberEquivModel`, which is Tau Ceti's
-`Bundle.ContinuousComplexStructure.fiberEquiv` with its codomain, the fibre of the pullback of
-`TM`, written as `E'`: the two are the same type only after unfolding `Bundle.Pullback`, and a
-composition whose stated codomain differs from the inferred one in this way cannot be rewritten
-with `ContinuousLinearMap.comp_apply`.
+The two points of a node may lie on different components, and then the values there lie in
+fibres of different bundles. All of these fibres are tangent spaces of `M`, and so `E'`, by
+definition, and the values are compared in `E'` through
+`TauCeti.SmoothAlmostComplexStructure.pullbackFiberEquivModel`.
 
 The real vector bundle structure of `f^*(TM, J)` is the restriction of scalars of its complex
-one, as a local instance, as in Tau Ceti's
-`Geometry/Symplectic/Manifold/CauchyRiemann/Cokernel.lean`.
+one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
 
 ## References
 
@@ -66,29 +64,9 @@ one, as a local instance, as in Tau Ceti's
 public section
 
 open Bundle
-open scoped Manifold ContDiff ENNReal
+open scoped Manifold ContDiff ENNReal VectorBundle.ComplexToReal
 
 noncomputable section
-
-namespace TauCeti.SmoothAlmostComplexStructure
-
-variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
-  {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I ∞ M]
-  {X K : Type*} [TopologicalSpace X] [FunLike K X M] [ContinuousMapClass K X M]
-
-/-- The fibre at `x` of the complex bundle `f^*(TM, J)`, as a real vector space, is the model
-space `E'` of `M`: both are the tangent space of `M` at `f x`. -/
-def pullbackFiberEquivModel (J : SmoothAlmostComplexStructure I M) (f : K) (x : X) :
-    (J.pullbackComplexStructure f).Fiber x ≃L[ℝ] E' :=
-  (J.pullbackComplexStructure f).fiberEquiv x
-
-/-- `pullbackFiberEquivModel` is `fiberEquiv`, with its codomain written as `E'`. -/
-theorem pullbackFiberEquivModel_apply (J : SmoothAlmostComplexStructure I M) (f : K) (x : X)
-    (v : (J.pullbackComplexStructure f).Fiber x) :
-    J.pullbackFiberEquivModel f x v = (J.pullbackComplexStructure f).fiberEquiv x v :=
-  (rfl)
-
-end TauCeti.SmoothAlmostComplexStructure
 
 namespace SymplecticGeometry
 
@@ -120,12 +98,6 @@ variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
   {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Flag : Type*}
 
-/-- `f^*(TM, J)` as a real vector bundle, by restriction of scalars. -/
-local instance {X K : Type*} [TopologicalSpace X] [FunLike K X M] [ContinuousMapClass K X M]
-    [FiniteDimensional ℝ E'] (f : K) :
-    VectorBundle ℝ G (J.pullbackComplexStructure f).Fiber :=
-  VectorBundle.restrictScalars ℝ ℂ G (J.pullbackComplexStructure f).Fiber
-
 variable [FiniteDimensional ℝ E']
   (A : ∀ i, FiniteBundleAtlas ℂ (C i) G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber)
   (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ)
@@ -141,6 +113,7 @@ def sobolevEvalL (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (z : Σ i, C i) :
     (ContinuousLinearMap.proj z.1)
 
 /-- The value at `z` is that of the continuous representative of the section on `C z.1`. -/
+@[simp]
 theorem sobolevEvalL_apply (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (z : Σ i, C i)
     (w : ∀ i, SobolevSection (A i) volume p (k + 1)) :
     sobolevEvalL A p k hkp z w =
@@ -163,6 +136,7 @@ def sobolevNodeDiffL (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
 
 /-- At a flag `f`, the node difference is the value at the first point of `f` minus the value at
 the second. -/
+@[simp]
 theorem sobolevNodeDiffL_apply (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
     (x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E) (f : Flag) :
     sobolevNodeDiffL E A p k d hkp x f =
@@ -174,8 +148,13 @@ theorem sobolevNodeDiffL_apply (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
 /-- The **node subspace** of Sobolev sections: the pairs `(w, ė)` of a family `w` of Sobolev
 sections of order `k + 1` of the bundles `f_i^*(TM, J)`, one on each component, and a parameter
 direction `ė : E`, such that the sections take equal values, in `E'`, at the two points of each
-node of `d`. It is closed (`SymplecticGeometry.StableMap.isClosed_sobolevDomain`) and of finite
-codimension (`SymplecticGeometry.StableMap.finrank_quotient_sobolevDomain_le`). -/
+node of `d`. It is closed (`SymplecticGeometry.StableMap.isClosed_sobolevDomain`). For finitely
+many flags it has finite codimension (`SymplecticGeometry.StableMap.coFG_sobolevDomain`), at most
+the number of flags times the dimension of `M`
+(`SymplecticGeometry.StableMap.finrank_quotient_sobolevDomain_le`).
+
+The two values at a node are compared in `E'`, which has a geometric meaning only where `u₀`
+sends both points of the node to the same point of `M`; the definition does not assume this. -/
 def sobolevDomain (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     Submodule ℝ ((∀ i, SobolevSection (A i) volume p (k + 1)) × E) :=
   (sobolevNodeDiffL E A p k d hkp).ker
