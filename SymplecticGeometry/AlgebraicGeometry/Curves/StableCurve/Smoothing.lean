@@ -295,7 +295,7 @@ theorem tendsto_crossRatio_plumbingCoord (v : C.V) (q : Fin 4 ↪ L) :
     (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
       ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
         (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds
-      (show (fun k ↦ C.pointToward w (q k)) ∈ _ from ⟨h01, h02, h12⟩))
+      (x := fun k ↦ C.pointToward w (q k)) ⟨h01, h02, h12⟩)
   rw [crossRatios_eq_crossRatio h01 h02 h12]
   refine (hc.tendsto.comp hlim).congr fun t ↦ ?_
   simp only [Function.comp_apply, C.plumbingCoord_eq_transition_smul t v w, crossRatio_smul]
