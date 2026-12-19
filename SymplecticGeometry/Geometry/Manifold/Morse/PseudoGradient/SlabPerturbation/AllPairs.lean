@@ -9,11 +9,11 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Spanning
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Transport
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.InvariantSets
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Transversality
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
@@ -149,7 +149,8 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
   obtain ⟨δ₀, hδ₀, hadapt⟩ := hX₀.exists_pos_forall_norm_lt_add_sum_smul
     (hf.contMDiff.of_le (by simp)) hY hK hYK hKf
   obtain ⟨δ₁, hδ₁, hspanT⟩ :=
-    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀s hY R hC
+    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
+      (hX₀s.of_le (by simp)) (fun i ↦ (hY i).of_le (by simp)) R hC
       fun x hx ↦ by
         have h := mfderiv_flowOf_add_sum_smul_comp_eq (hX₀s.of_le (by simp))
           (fun i ↦ (hY i).of_le (by simp)) R hR T x 0
