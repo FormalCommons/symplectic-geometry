@@ -9,6 +9,7 @@ public import Mathlib.Data.Finset.Sort
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
+import TauCeti.Data.Fin.PrefixCount
 
 /-!
 # Staircase flags of a product of two flags
@@ -23,9 +24,8 @@ triangulation (Appendix A.7).
 A path is recorded, as Tau Ceti indexes `(p, q)`-shuffles in `GroupTheory/Perm/Shuffle.lean`, by
 the set `c : Finset (Fin (p + q))` of its steps taken in `S`, with `#c = p`. After `k` steps the
 path has taken `i = #{l ∈ c | l < k}` steps in `S` (`staircaseFst c k`) and `k - i` steps in `T`
-(`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`). The first count is
-Mathlib's `Nat.count` of the image of `c` in `ℕ` (`staircaseFst_eq_count`), and its lemmas come
-from that API.
+(`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`). The lemmas on
+the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/PrefixCount.lean`.
 
 ## Main definitions
 
@@ -86,11 +86,6 @@ lemma staircaseFst_def (k : ℕ) : staircaseFst c k = #{l ∈ c | l.val < k} := 
 
 lemma staircaseSnd_def (k : ℕ) : staircaseSnd c k = k - staircaseFst c k := (rfl)
 
-/-- The count of the first factor is `Nat.count` of the image of `c` in `ℕ`. -/
-lemma staircaseFst_eq_count (k : ℕ) :
-    staircaseFst c k = Nat.count (· ∈ c.map Fin.valEmbedding) k := by
-  rw [staircaseFst_def, card_filter_val_lt_eq_count]
-
 @[simp]
 lemma staircaseFst_zero : staircaseFst c 0 = 0 := by
   simp [staircaseFst_def]
@@ -99,9 +94,8 @@ lemma staircaseFst_zero : staircaseFst c 0 = 0 := by
 lemma staircaseSnd_zero : staircaseSnd c 0 = 0 := by
   simp [staircaseSnd_def]
 
-lemma staircaseFst_le_self (k : ℕ) : staircaseFst c k ≤ k := by
-  rw [staircaseFst_eq_count]
-  exact Nat.count_le _
+lemma staircaseFst_le_self (k : ℕ) : staircaseFst c k ≤ k :=
+  card_filter_val_lt_le c k
 
 @[simp]
 lemma staircaseFst_add_staircaseSnd (k : ℕ) : staircaseFst c k + staircaseSnd c k = k := by
@@ -112,8 +106,8 @@ lemma staircaseFst_add_staircaseSnd (k : ℕ) : staircaseFst c k + staircaseSnd 
 lemma staircaseFst_le_card (k : ℕ) : staircaseFst c k ≤ #c :=
   card_filter_le _ _
 
-lemma staircaseFst_of_le {k : ℕ} (hk : n ≤ k) : staircaseFst c k = #c := by
-  rw [staircaseFst_def, filter_true_of_mem fun l _ ↦ l.isLt.trans_le hk]
+lemma staircaseFst_of_le {k : ℕ} (hk : n ≤ k) : staircaseFst c k = #c :=
+  card_filter_val_lt_of_le c hk
 
 lemma staircaseSnd_of_le {k : ℕ} (hk : n ≤ k) : staircaseSnd c k = k - #c := by
   rw [staircaseSnd_def, staircaseFst_of_le c hk]
@@ -121,9 +115,8 @@ lemma staircaseSnd_of_le {k : ℕ} (hk : n ≤ k) : staircaseSnd c k = k - #c :=
 /-- One more step adds one to the count of the first factor if it is a position of `c`, and
 nothing otherwise. -/
 lemma staircaseFst_succ (k : Fin n) :
-    staircaseFst c (k.val + 1) = staircaseFst c k.val + if k ∈ c then 1 else 0 := by
-  simp only [staircaseFst_eq_count, Nat.count_succ, mem_map, Fin.valEmbedding_apply, Fin.val_inj,
-    exists_eq_right]
+    staircaseFst c (k.val + 1) = staircaseFst c k.val + if k ∈ c then 1 else 0 :=
+  card_filter_val_lt_add_one c k
 
 /-- One more step adds one to the count of the second factor if it is not a position of `c`,
 and nothing otherwise. -/
@@ -135,11 +128,10 @@ lemma staircaseSnd_succ (k : Fin n) :
   split_ifs at h₂ ⊢ <;> omega
 
 lemma staircaseFst_succ_le (k : ℕ) : staircaseFst c (k + 1) ≤ staircaseFst c k + 1 := by
-  rw [staircaseFst_eq_count, staircaseFst_eq_count, Nat.count_succ]
-  split_ifs <;> simp
+  simpa only [staircaseFst_def, Nat.add_sub_cancel_left] using card_filter_val_lt_le_add c k (k + 1)
 
-lemma monotone_staircaseFst : Monotone (staircaseFst c) := by
-  simpa only [funext (staircaseFst_eq_count c)] using Nat.count_monotone _
+lemma monotone_staircaseFst : Monotone (staircaseFst c) :=
+  card_filter_val_lt_mono c
 
 lemma monotone_staircaseSnd : Monotone (staircaseSnd c) := by
   refine monotone_nat_of_le_succ fun k ↦ ?_

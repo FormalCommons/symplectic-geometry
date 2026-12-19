@@ -5,19 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Nat.Count
-import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Fin
+import TauCeti.Data.Fin.PrefixCount
 
 /-!
 # Counting the elements of a set of `Fin n` below a bound
 
-For a finset `c` of `Fin n`, the number `#{l ∈ c | l.val < k}` of its elements below `k` is
-`Nat.count` of the image of `c` in `ℕ`, so Mathlib's `Nat.count` API applies to it.
+For a finset `c` of `Fin n`, Tau Ceti's `TauCeti/Data/Fin/PrefixCount.lean` describes how the
+number `#{l ∈ c | l.val < k}` of its elements below `k` grows with `k`. This file adds two facts
+that it lacks: the counts of `c` and of its complement add up to the bound, and the counts below
+every bound determine `c`.
 
 ## Main results
 
-* `Finset.card_filter_val_lt_eq_count`: `#{l ∈ c | l.val < k}` is `Nat.count` of the image of
-  `c` in `ℕ`.
 * `Finset.card_filter_val_lt_add_card_compl_filter_val_lt`: for `k ≤ n`, the elements of `c` and
   of `cᶜ` below `k` are `k` in all.
 * `Finset.card_filter_val_lt_injective`: a finset of `Fin n` is determined by its counts below
@@ -31,20 +31,6 @@ open Function
 namespace Finset
 
 variable {n : ℕ}
-
-/-- The number of elements of a finset `c` of `Fin n` below `k` is the count, up to `k`, of the
-image of `c` in `ℕ`. -/
-lemma card_filter_val_lt_eq_count (c : Finset (Fin n)) (k : ℕ) :
-    #{l ∈ c | l.val < k} = Nat.count (· ∈ c.map Fin.valEmbedding) k := by
-  rw [Nat.count_eq_card_filter_range, ← card_map Fin.valEmbedding]
-  congr 1
-  ext m
-  simp only [mem_map, mem_filter, mem_range, Fin.valEmbedding_apply]
-  constructor
-  · rintro ⟨l, ⟨hl, hlk⟩, rfl⟩
-    exact ⟨hlk, l, hl, rfl⟩
-  · rintro ⟨hmk, l, hl, rfl⟩
-    exact ⟨l, ⟨hl, hmk⟩, rfl⟩
 
 /-- For `k ≤ n`, the elements of `c` below `k` and those of its complement below `k` are `k` in
 all. -/
@@ -60,14 +46,10 @@ lemma card_filter_val_lt_add_card_compl_filter_val_lt (c : Finset (Fin n)) {k : 
 lemma card_filter_val_lt_injective :
     Injective fun (c : Finset (Fin n)) (k : ℕ) ↦ #{l ∈ c | l.val < k} := by
   intro c c' h
-  have h' (k : ℕ) : Nat.count (· ∈ c.map Fin.valEmbedding) k =
-      Nat.count (· ∈ c'.map Fin.valEmbedding) k := by
-    simpa only [card_filter_val_lt_eq_count] using congrFun h k
-  have e (d : Finset (Fin n)) (l : Fin n) : l ∈ d ↔ l.val ∈ d.map Fin.valEmbedding := by
-    simp [Fin.val_inj]
   ext l
-  rw [e c, e c', ← Nat.count_succ_eq_succ_count_iff (p := (· ∈ c.map Fin.valEmbedding)),
-    ← Nat.count_succ_eq_succ_count_iff (p := (· ∈ c'.map Fin.valEmbedding)), h', h']
+  have := congrFun h (l.val + 1)
+  simp only [card_filter_val_lt_add_one, congrFun h l.val] at this
+  split_ifs at this <;> simp_all
 
 end Finset
 
