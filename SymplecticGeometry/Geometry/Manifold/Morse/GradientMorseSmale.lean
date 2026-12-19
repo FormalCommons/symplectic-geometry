@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.Morse.Trajectory
 
 /-!
 # Morse–Smale negative gradients
@@ -32,7 +33,10 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`. It fixes the
   critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f` decreases along
-  its orbits (`SymplecticGeometry.antitone_negGradientFlow`). Its time maps are `C^n` when `f` is
+  its orbits (`SymplecticGeometry.antitone_negGradientFlow`), strictly along those that are not
+  rest points (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
+  `IsMIntegralCurve.strictAnti_comp_neg_mgradient`). Its rest points are the critical points
+  (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). Its time maps are `C^n` when `f` is
   `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 * `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
   and `b` of `f`, at each point `y` of the unstable set of `a` and the stable set of `b` for the
@@ -123,6 +127,30 @@ theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x 
   simp only [negGradientFlow_apply]
   exact antitoneOn_comp_maximalIntegralCurve_neg_mgradient hf (by simp [huniv]) (by simp [huniv])
     hst
+
+/-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
+point.** -/
+theorem strictAnti_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
+    (hx : ∃ t, negGradientFlow g hf t x ≠ x) :
+    StrictAnti fun t ↦ f (negGradientFlow g hf t x) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- A critical point is a rest point, so `x` is not one.
+  have hx₀ : negGradientFlow g hf 0 x ∉ criticalPoints 𝓘(ℝ, E) f := fun hc ↦ by
+    obtain ⟨s, hs⟩ := hx
+    rw [Flow.map_zero_apply] at hc
+    exact hs (negGradientFlow_eq_self g hf hc s)
+  exact (isMIntegralCurve_negGradientFlow g hf x).strictAnti_comp_neg_mgradient hf hx₀
+
+/-- The rest points of the negative gradient flow are the critical points of `f`. -/
+theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p : M} :
+    (∀ t, negGradientFlow g hf t p = p) ↔ p ∈ criticalPoints 𝓘(ℝ, E) f := by
+  refine ⟨fun h ↦ by_contra fun hp ↦ ?_, fun hp ↦ negGradientFlow_eq_self g hf hp⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- `f` would drop strictly along the orbit of `p`, which is constant.
+  have := (isMIntegralCurve_negGradientFlow g hf p).strictAnti_comp_neg_mgradient hf
+    (by rwa [Flow.map_zero_apply]) zero_lt_one
+  simp only [h] at this
+  exact lt_irrefl _ this
 
 /-- For a `C^(n+1)` function `f`, `1 ≤ n`, each time map of the negative gradient flow of `f` is
 `C^n`. -/
