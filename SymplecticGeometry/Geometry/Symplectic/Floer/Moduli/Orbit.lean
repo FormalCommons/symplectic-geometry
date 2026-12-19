@@ -43,10 +43,12 @@ Chern number, a quotient of these classes; this file builds the classes with the
   (`SymplecticGeometry.Floer.DiscCappedOrbit.rawCapConleyZehnderIndex`), the first
   Chern number `c₁` on spherical classes and `2 n = dim M`: the grading `n - μ` for Tau Ceti's
   grading `μ = round (CZ)` of `TauCeti.Floer.CappedOrbit.grading`. Gluing a sphere `a` to `D`
-  lowers `CZ(D)` by the integer `2 c₁(a)`, so it is well defined. Lifting the real index along
-  the torsor and rounding it afterwards, with `round_intCast_add` for the recapping law, follows
-  Tau Ceti's `TauCeti.Floer.SphericalCapClass.conleyZehnderIndex`,
-  `TauCeti.Floer.SphericalCapClass.grading` and `TauCeti.Floer.SphericalCapClass.grading_vadd`.
+  lowers `CZ(D)` by the integer `2 c₁(a)`, so it is well defined. The construction rounds the
+  index of each raw cap first and then lifts that integer-valued function along the torsor, with
+  `round_intCast_add` for the well-definedness of the lift. It adapts Tau Ceti's
+  `TauCeti.Floer.SphericalCapClass.conleyZehnderIndex`, `TauCeti.Floer.SphericalCapClass.grading`
+  and `TauCeti.Floer.SphericalCapClass.grading_vadd`, which instead lift the real index and round
+  it afterwards.
 
 ## Main definitions
 
