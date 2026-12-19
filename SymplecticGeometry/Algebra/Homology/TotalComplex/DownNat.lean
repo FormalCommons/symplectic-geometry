@@ -1,0 +1,238 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.TotalComplex
+public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
+import TauCeti.Algebra.Homology.Embedding.HomEquiv
+import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
+
+/-!
+# Total complexes of first-quadrant double complexes concentrated in one column
+
+Let `K` be a double complex indexed by `ℕ × ℕ` with homological differentials in both directions
+(`HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)`), and suppose that its
+columns `K.X i` vanish for `i ≠ i₀`. Then the total complex of `K` is the column `K.X i₀` placed
+`i₀` degrees higher, that is, extended along Tau Ceti's embedding
+`ComplexShape.embeddingDownNatAdd i₀ : n ↦ n + i₀`
+(`HomologicalComplex₂.extendIsoTotalOfIsZero`). Its terms of degree `< i₀` vanish as soon as
+the columns `< i₀` do (`HomologicalComplex₂.isZero_total_X_of_isZero_of_lt`), so it is exact there
+(`HomologicalComplex₂.exactAt_total_of_isZero_of_lt`), and its homology in degree `i₀ + j` is that
+of `K.X i₀` in degree `j` (`HomologicalComplex₂.homologyIsoTotalOfIsZero`).
+
+## Signs
+
+On the column `i₀` the total differential is `(-1) ^ i₀` times the differential of `K.X i₀`, the
+sign `ComplexShape.ε₂` of `down ℕ` being `(-1) ^ i` on the column `i`. So the inclusions
+`HomologicalComplex₂.ιTotal` of the terms `(K.X i₀).X j` do not form a chain map when `i₀` is
+odd. The isomorphism `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the inclusion in degree
+`i₀ + j` (`HomologicalComplex₂.extendXIso_inv_extendIsoTotalOfIsZero_hom_f`); these signs satisfy
+`(-1) ^ (i₀ * (j + 1)) = (-1) ^ (i₀ * j) * (-1) ^ i₀`.
+
+## Proof
+
+This is the analogue for `down ℕ` of Tau Ceti's `HomologicalComplex₂.shiftIsoTotalOfIsZero`, for
+cochain double complexes indexed by `ℤ × ℤ`, and its proof follows that one: in each degree the
+comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`, and
+it commutes with the differentials because the horizontal part of the total differential lands in
+a zero column. Here the comparison map is built from the total complex to the extended column,
+by Mathlib's `ComplexShape.Embedding.liftExtend`, whose lifting condition holds along
+`embeddingDownNatAdd i₀` by Tau Ceti's `ComplexShape.Embedding.hasLift_of_isTruncLE`. For
+`i₀ = 0` the components of the inverse correspond, under `HomologicalComplex.extendXIso`, to those
+of Tau Ceti's augmentation `HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
+-/
+
+public section
+
+open CategoryTheory Limits ComplexShape
+
+namespace HomologicalComplex₂
+
+variable {C : Type*} [Category* C] [Preadditive C]
+  (K : HomologicalComplex₂ C (down ℕ) (down ℕ)) [K.HasTotal (down ℕ)] (i₀ : ℕ)
+
+/-- The terms of degree `n < i₀` of the total complex of a first-quadrant double complex whose
+columns `i < i₀` vanish are zero. -/
+lemma isZero_total_X_of_isZero_of_lt (hK : ∀ i, i < i₀ → IsZero (K.X i)) {n : ℕ} (hn : n < i₀) :
+    IsZero ((K.total (down ℕ)).X n) :=
+  K.isZero_total_X n fun i j h ↦
+    (HomologicalComplex.eval C _ j).map_isZero (hK i (by simp at h; omega))
+
+/-- The terms of degree `n < i₀` of the total complex of a first-quadrant double complex whose
+columns `i < i₀` vanish are zero, so the total complex is exact there. -/
+lemma exactAt_total_of_isZero_of_lt (hK : ∀ i, i < i₀ → IsZero (K.X i)) {n : ℕ} (hn : n < i₀) :
+    (K.total (down ℕ)).ExactAt n :=
+  .of_isZero (K.isZero_total_X_of_isZero_of_lt i₀ hK hn)
+
+variable (hK : ∀ i, i ≠ i₀ → IsZero (K.X i))
+
+include hK
+
+/-- The horizontal part of the total differential on the column `i₀` lands in a zero column. -/
+private lemma d₁_eq_zero_of_isZero (j n : ℕ) : K.d₁ (down ℕ) i₀ j n = 0 := by
+  by_cases h : (down ℕ).Rel i₀ ((down ℕ).next i₀)
+  · rw [d₁_eq' _ _ h]
+    rw [down_Rel] at h
+    simp [((HomologicalComplex.eval C _ j).map_isZero
+      (hK ((down ℕ).next i₀) (by omega))).eq_of_tgt ((K.d i₀ _).f j) 0]
+  · exact d₁_eq_zero _ _ _ _ _ h
+
+/-- A cycle of the column `i₀` in degree `j`, followed by the inclusion of the term `(i₀, j)`, is a
+cycle of the total complex in degree `i₀ + j`. -/
+@[reassoc (attr := simp)]
+lemma iCycles_ιTotal_d (j n m : ℕ) (h : i₀ + j = n) [(K.X i₀).HasHomology j] :
+    (K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j n h ≫ (K.total (down ℕ)).d n m = 0 := by
+  rw [total_d, Preadditive.comp_add, ι_D₁, ι_D₂, K.d₁_eq_zero_of_isZero i₀ hK, zero_add]
+  by_cases hj : (down ℕ).Rel j ((down ℕ).next j)
+  · rw [d₂_eq' _ _ _ hj]
+    simp
+  · rw [d₂_eq_zero _ _ _ _ _ hj, comp_zero]
+
+/-- The inclusion of the term `(i₀, j)` is an isomorphism onto the term of degree `i₀ + j` of the
+total complex. -/
+private noncomputable def xIso (j n : ℕ) (h : i₀ + j = n) :
+    (K.X i₀).X j ≅ (K.total (down ℕ)).X n :=
+  have := K.isIso_ιTotal_of_isZero (down ℕ) i₀ hK (fun _ _ h ↦ by simpa using h) h
+  asIso (K.ιTotal (down ℕ) i₀ j n h)
+
+/-- The degree `j` component of `totalRestrictionToX`: `(-1) ^ (i₀ * j)` times the inverse of
+`xIso`. -/
+private noncomputable def totalRestrictionToXf (j : ℕ) :
+    ((K.total (down ℕ)).restriction (embeddingDownNatAdd i₀)).X j ⟶ (K.X i₀).X j :=
+  ((-1 : ℤˣ) ^ (i₀ * j)) • (((K.total (down ℕ)).restrictionXIso (embeddingDownNatAdd i₀)
+      (embeddingDownNatAdd_f i₀ j)).hom ≫
+    (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).inv)
+
+/-- The chain map from the restriction of the total complex along `n ↦ n + i₀` to the column
+`i₀`, whose lift to the extension is the inverse of `extendIsoTotalOfIsZero`. -/
+private noncomputable def totalRestrictionToX :
+    (K.total (down ℕ)).restriction (embeddingDownNatAdd i₀) ⟶ K.X i₀ where
+  f j := K.totalRestrictionToXf i₀ hK j
+  comm' := by
+    rintro _ j rfl
+    -- The horizontal part of the total differential on the column `i₀` lands in a zero column.
+    have hd₁ := K.d₁_eq_zero_of_isZero i₀ hK (j + 1) (j + i₀)
+    have hD : (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) =
+        (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).inv ≫
+          ((-1 : ℤˣ) ^ i₀ • (K.X i₀).d (j + 1) j) ≫
+            (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).hom := by
+      rw [← cancel_epi (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).hom]
+      simp only [xIso, asIso_hom, ι_D₁, ι_D₂, total_d, Preadditive.comp_add, hd₁, zero_add]
+      rw [d₂_eq K _ i₀ (show (down ℕ).Rel (j + 1) j by simp) (j + i₀) (by dsimp; omega)]
+      simp
+    rw [HomologicalComplex.restriction_d_eq _ _ (embeddingDownNatAdd_f i₀ (j + 1))
+      (embeddingDownNatAdd_f i₀ j)]
+    simp only [totalRestrictionToXf, HomologicalComplex.restrictionXIso, hD, Category.assoc,
+      Units.smul_def, Preadditive.comp_zsmul, Preadditive.zsmul_comp, smul_smul,
+      Iso.inv_hom_id_assoc, Iso.hom_inv_id, Category.comp_id, ← Units.val_mul, ← pow_add,
+      mul_add, mul_one]
+
+variable [HasZeroObject C]
+
+/-- The chain map from the total complex to the column `i₀` placed `i₀` degrees higher, the
+inverse of `extendIsoTotalOfIsZero`. -/
+private noncomputable def totalToExtendOfIsZero :
+    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
+  (embeddingDownNatAdd i₀).liftExtend (K.totalRestrictionToX i₀ hK)
+    ((embeddingDownNatAdd i₀).hasLift_of_isTruncLE _)
+
+private lemma ιTotal_totalToExtendOfIsZero_f (j n : ℕ) (h : i₀ + j = n) :
+    K.ιTotal (down ℕ) i₀ j n h ≫ (K.totalToExtendOfIsZero i₀ hK).f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) •
+        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
+  obtain rfl : n = j + i₀ := by omega
+  rw [totalToExtendOfIsZero, Embedding.liftExtend_f _ _ _ (i := j) (embeddingDownNatAdd_f i₀ j)]
+  simp [totalRestrictionToX, totalRestrictionToXf, xIso, HomologicalComplex.restrictionXIso]
+
+private lemma isIso_totalToExtendOfIsZero : IsIso (K.totalToExtendOfIsZero i₀ hK) := by
+  have (n : ℕ) : IsIso ((K.totalToExtendOfIsZero i₀ hK).f n) := by
+    by_cases hn : n < i₀
+    · exact isIso_of_source_target_iso_zero _
+        (K.isZero_total_X_of_isZero_of_lt i₀ (fun i hi ↦ hK i (by omega)) hn).isoZero
+        ((K.X i₀).isZero_extend_embeddingDownNatAdd_X hn).isoZero
+    · obtain ⟨j, rfl⟩ : ∃ j, i₀ + j = n := ⟨n - i₀, by omega⟩
+      have := K.isIso_ιTotal_of_isZero (down ℕ) i₀ hK (fun _ _ h ↦ by simpa using h)
+        (q := j) rfl
+      rw [(IsIso.eq_inv_comp _).2 (K.ιTotal_totalToExtendOfIsZero_f i₀ hK j _ rfl)]
+      set e := (K.X i₀).extendXIso (embeddingDownNatAdd i₀) (i := j) (i' := i₀ + j)
+        (by simp [add_comm])
+      have : IsIso (((-1 : ℤˣ) ^ (i₀ * j)) • e.inv) :=
+        ⟨((-1 : ℤˣ) ^ (i₀ * j)) • e.hom, by simp [Units.smul_def, smul_smul, ← mul_pow],
+          by simp [Units.smul_def, smul_smul, ← mul_pow]⟩
+      infer_instance
+  exact HomologicalComplex.Hom.isIso_of_components _
+
+/-- The total complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish is the
+column `i₀` placed `i₀` degrees higher. In degree `i₀ + j` the isomorphism is `(-1) ^ (i₀ * j)`
+times the inclusion of the term `(i₀, j)`
+(`HomologicalComplex₂.extendXIso_inv_extendIsoTotalOfIsZero_hom_f`). -/
+noncomputable def extendIsoTotalOfIsZero :
+    (K.X i₀).extend (embeddingDownNatAdd i₀) ≅ K.total (down ℕ) :=
+  have := K.isIso_totalToExtendOfIsZero i₀ hK
+  (asIso (K.totalToExtendOfIsZero i₀ hK)).symm
+
+/-- On the term `(i₀, j)`, the inverse of `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
+identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_extendIsoTotalOfIsZero_inv_f (j n : ℕ) (h : i₀ + j = n) :
+    K.ιTotal (down ℕ) i₀ j n h ≫ (K.extendIsoTotalOfIsZero i₀ hK).inv.f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) •
+        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
+  simp only [extendIsoTotalOfIsZero, Iso.symm_inv, asIso_hom]
+  exact K.ιTotal_totalToExtendOfIsZero_f i₀ hK j n h
+
+/-- In degree `i₀ + j`, the isomorphism `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
+inclusion of the term `(i₀, j)` into the total complex. -/
+@[reassoc (attr := simp)]
+lemma extendXIso_inv_extendIsoTotalOfIsZero_hom_f (j n : ℕ) (h : i₀ + j = n) :
+    ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv ≫
+        (K.extendIsoTotalOfIsZero i₀ hK).hom.f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) • K.ιTotal (down ℕ) i₀ j n h := by
+  rw [← cancel_mono ((K.extendIsoTotalOfIsZero i₀ hK).inv.f n), Category.assoc,
+    ← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f, Category.comp_id]
+  simp [Units.smul_def, ιTotal_extendIsoTotalOfIsZero_inv_f, smul_smul, ← mul_pow]
+
+variable [CategoryWithHomology C]
+
+/-- The homology of the column `i₀` in degree `j` is the homology in degree `i₀ + j` of the total
+complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish: Mathlib's
+`HomologicalComplex.extendHomologyIso` followed by the map that `extendIsoTotalOfIsZero` induces in
+homology. -/
+noncomputable def homologyIsoTotalOfIsZero (j : ℕ) :
+    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
+  ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).symm ≪≫
+    (HomologicalComplex.homologyFunctor C _ (i₀ + j)).mapIso (K.extendIsoTotalOfIsZero i₀ hK)
+
+lemma homologyIsoTotalOfIsZero_hom (j : ℕ) :
+    (K.homologyIsoTotalOfIsZero i₀ hK j).hom =
+      ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).inv ≫
+        HomologicalComplex.homologyMap (K.extendIsoTotalOfIsZero i₀ hK).hom (i₀ + j) := by
+  simp [homologyIsoTotalOfIsZero]
+
+/-- The isomorphism `homologyIsoTotalOfIsZero` sends the class of a cycle of the column `i₀` in
+degree `j` to `(-1) ^ (i₀ * j)` times the class of its image under the inclusion of the term
+`(i₀, j)` into the total complex. -/
+@[reassoc (attr := simp)]
+lemma homologyπ_homologyIsoTotalOfIsZero_hom (j : ℕ) :
+    (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfIsZero i₀ hK j).hom =
+      ((-1 : ℤˣ) ^ (i₀ * j)) • ((K.total (down ℕ)).liftCycles
+        ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl) _ rfl
+        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ hK j _ _ rfl]) ≫
+          (K.total (down ℕ)).homologyπ (i₀ + j)) := by
+  rw [homologyIsoTotalOfIsZero_hom, HomologicalComplex.homologyπ_extendHomologyIso_inv_assoc,
+    HomologicalComplex.homologyπ_naturality, ← Category.assoc, Units.smul_def,
+    ← Preadditive.zsmul_comp]
+  congr 1
+  rw [← cancel_mono ((K.total (down ℕ)).iCycles (i₀ + j))]
+  simp [Units.smul_def]
+
+end HomologicalComplex₂
+
+end
