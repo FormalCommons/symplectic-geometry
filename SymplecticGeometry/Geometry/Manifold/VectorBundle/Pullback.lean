@@ -117,6 +117,14 @@ tangent bundles these coordinates are tangent coordinates. So, for `g` into an o
 along `g` followed by the inclusion of `U`
 (`Bundle.Pullback.contMDiffAt_hom_section_subtypeVal_iff`).
 
+When the source bundle `V` lies over `X` itself and has finite rank, and `g : X → C` is `Cⁿ`,
+a family of maps `A x : V x → W (g x)` is a `Cⁿ` section of the bundle of maps from `V` to
+`g *ᵖ W` exactly when the map of total spaces `(x, v) ↦ (g x, A x v)` from `V` to `W` is `Cⁿ`
+(`Bundle.Pullback.contMDiffAt_hom_section_iff_totalSpace`, with the global form
+`Bundle.Pullback.contMDiff_hom_section_iff_totalSpace`): Tau Ceti's
+`TauCeti.contMDiffAt_hom_bundle_iff` turns the section into the map of total spaces from `V` to
+`g *ᵖ W`, and Tau Ceti's `Bundle.Pullback.contMDiffAt_iff` reads that map through its lift to `W`.
+
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.6
@@ -752,5 +760,59 @@ theorem contMDiffAt_hom_section_subtypeVal_iff {U : TopologicalSpace.Opens M'} {
 end Bundle.Pullback
 
 end HomTangentSpaceAlongMaps
+
+section HomTotalSpace
+
+variable {𝕜 C X F G L EC HC EX HX : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [NormedAddCommGroup EC] [NormedSpace 𝕜 EC] [TopologicalSpace HC]
+  {IC : ModelWithCorners 𝕜 EC HC} [TopologicalSpace C] [ChartedSpace HC C]
+  [NormedAddCommGroup EX] [NormedSpace 𝕜 EX] [TopologicalSpace HX]
+  {IX : ModelWithCorners 𝕜 EX HX} [TopologicalSpace X] [ChartedSpace HX X]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
+  [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {V : X → Type*} {W : C → Type*}
+  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ c, AddCommGroup (W c)] [∀ c, Module 𝕜 (W c)] [∀ c, TopologicalSpace (W c)]
+  [∀ c, IsTopologicalAddGroup (W c)] [∀ c, ContinuousSMul 𝕜 (W c)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle 𝕜 F V]
+  [TopologicalSpace (TotalSpace G W)] [FiberBundle G W] [VectorBundle 𝕜 G W]
+  [FunLike L X C] [ContinuousMapClass L X C] {n : WithTop ℕ∞}
+
+namespace Bundle.Pullback
+
+/-- Let `g : X → C` be `Cⁿ` at `x₀`, and let `A x : V x → W (g x)` be a family of linear maps
+from the fibres of a bundle `V` over `X`, of finite rank, to those of a bundle `W` over `C`. Then
+`A` is a `Cⁿ` section at `x₀` of the bundle of linear maps from `V` to `g *ᵖ W` exactly when the
+map of total spaces `(x, v) ↦ (g x, A x v)` from `V` to `W` is `Cⁿ` at each point of the fibre
+over `x₀`. -/
+theorem contMDiffAt_hom_section_iff_totalSpace (g : L) {x₀ : X} (hg : ContMDiffAt IX IC n g x₀)
+    (A : ∀ x, V x →L[𝕜] W (g x)) :
+    ContMDiffAt IX (IX.prod 𝓘(𝕜, F →L[𝕜] G)) n
+        (fun x ↦ TotalSpace.mk' (F →L[𝕜] G)
+          (E := fun x ↦ V x →L[𝕜] ((g : X → C) *ᵖ W) x) x (A x)) x₀ ↔
+      ∀ v : V x₀, ContMDiffAt (IX.prod 𝓘(𝕜, F)) (IC.prod 𝓘(𝕜, G)) n
+        (fun p : TotalSpace F V ↦ TotalSpace.mk' G (g p.proj) (A p.proj p.snd)) ⟨x₀, v⟩ := by
+  refine (TauCeti.contMDiffAt_hom_bundle_iff (E₂ := (g : X → C) *ᵖ W) A x₀).trans
+    (forall_congr' fun v ↦ ?_)
+  rw [Bundle.Pullback.contMDiffAt_iff g hg]
+  exact and_iff_right (contMDiff_proj _).contMDiffAt
+
+/-- Let `g : X → C` be `Cⁿ`, and let `A x : V x → W (g x)` be a family of linear maps from the
+fibres of a bundle `V` over `X`, of finite rank, to those of a bundle `W` over `C`. Then `A` is a
+`Cⁿ` section of the bundle of linear maps from `V` to `g *ᵖ W` exactly when the map of total
+spaces `(x, v) ↦ (g x, A x v)` from `V` to `W` is `Cⁿ`. -/
+theorem contMDiff_hom_section_iff_totalSpace (g : L) (hg : ContMDiff IX IC n g)
+    (A : ∀ x, V x →L[𝕜] W (g x)) :
+    ContMDiff IX (IX.prod 𝓘(𝕜, F →L[𝕜] G)) n
+        (fun x ↦ TotalSpace.mk' (F →L[𝕜] G)
+          (E := fun x ↦ V x →L[𝕜] ((g : X → C) *ᵖ W) x) x (A x)) ↔
+      ContMDiff (IX.prod 𝓘(𝕜, F)) (IC.prod 𝓘(𝕜, G)) n
+        (fun p : TotalSpace F V ↦ TotalSpace.mk' G (g p.proj) (A p.proj p.snd)) :=
+  ⟨fun hA p ↦ (contMDiffAt_hom_section_iff_totalSpace g (hg _) A).1 (hA p.proj) p.snd,
+    fun hA x ↦ (contMDiffAt_hom_section_iff_totalSpace g (hg x) A).2 fun v ↦ hA ⟨x, v⟩⟩
+
+end Bundle.Pullback
+
+end HomTotalSpace
 
 end
