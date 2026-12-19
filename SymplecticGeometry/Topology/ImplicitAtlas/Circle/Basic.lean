@@ -37,7 +37,11 @@ equivariance of the footprint maps
   (`SymplecticGeometry.CircleEquivariantAtlas.deformationCircleAction_deformationAction`) and
   carries the support of `K` to the support of `z • K`
   (`SymplecticGeometry.CircleEquivariantAtlas.deformationCircleAction_mem_deformationSupport_iff`),
-  so it preserves the supports of invariant sets.
+  so it preserves the supports of invariant sets. The comparison maps of deformation spaces
+  commute with it (`deformationMap_deformationCircleAction`).
+* `SymplecticGeometry.CircleEquivariantAtlas.deformationMulAction` and
+  `SymplecticGeometry.CircleEquivariantAtlas.deformationContinuousSMul`: that action as a
+  continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance.
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
   structure on an implicit atlas without boundary to its relabellings
@@ -254,6 +258,51 @@ theorem deformationCircleAction_mem_deformationSupport_iff_of_smul_eq {I J B : F
       p ∈ 𝒜.deformationSupport I hJB K := by
   conv_lhs => rw [← hK z]
   exact 𝒮.deformationCircleAction_mem_deformationSupport_iff z p K
+
+/-- The comparison map `D_(I,J,B) ⟶ D_(I',J',B)` of deformation spaces, with no new obstruction
+coordinates, commutes with the action of the circle. -/
+theorem deformationMap_deformationCircleAction {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (z : Circle) (p : 𝒜.deformationSpace I hJB) :
+    𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+        (𝒮.deformationCircleAction I hJB z p) 0 =
+      𝒮.deformationCircleAction I' (hJ'J.trans hJB) z
+        (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) := by
+  refine Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext (funext fun α ↦ ?_) ?_))
+  · simp
+  · simp
+  · simp only [val_deformationCircleAction_apply, Core.val_deformationMap_snd_snd]
+    exact 𝒮.footprintMap_circleAct hJ'J z ⟨_, _⟩ _
+
+/-! ### The action on a deformation space as an instance -/
+
+/-- The action `deformationCircleAction` of the circle on the deformation space `D_(I,J,B)`, as a
+`MulAction`; it is meant to be used as a local instance. -/
+noncomputable abbrev deformationMulAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    MulAction Circle (TopCat.of (𝒜.deformationSpace I hJB)) :=
+  MulAction.compHom _ (𝒮.deformationCircleAction I hJB)
+
+/-- Under `deformationMulAction`, `z • p` is `deformationCircleAction I hJB z p`. -/
+theorem deformation_smul_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle)
+    (p : TopCat.of (𝒜.deformationSpace I hJB)) :
+    (letI := 𝒮.deformationMulAction I hJB; z • p) = 𝒮.deformationCircleAction I hJB z p :=
+  (rfl)
+
+/-- The action `deformationMulAction` of the circle on a deformation space is jointly
+continuous. -/
+theorem deformationContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    letI := 𝒮.deformationMulAction I hJB
+    ContinuousSMul Circle (TopCat.of (𝒜.deformationSpace I hJB)) :=
+  letI := 𝒮.deformationMulAction I hJB
+  ⟨𝒮.continuous_deformationCircleAction I hJB⟩
+
+/-- For a set `K` invariant under the circle, the circle preserves the complement of the support
+of `K` in `D_(I,J,B)`. -/
+theorem mapsTo_smul_compl_deformationSupport {K : Set X} (hK : ∀ z : Circle, z • K = K)
+    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle) :
+    letI := 𝒮.deformationMulAction I hJB
+    Set.MapsTo (z • · : TopCat.of (𝒜.deformationSpace I hJB) → _) (𝒜.deformationSupport I hJB K)ᶜ
+      (𝒜.deformationSupport I hJB K)ᶜ :=
+  fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p).1 h)
 
 end CircleEquivariantAtlas
 

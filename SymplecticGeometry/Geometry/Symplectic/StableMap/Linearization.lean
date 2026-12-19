@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Geometry.Symplectic.JHolomorphic.Linearization
+public import TauCeti.Geometry.Manifold.MFDeriv.FamilyVariation
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
@@ -17,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The Cauchy–Riemann operator on the normalization of a nodal curve
@@ -142,7 +144,11 @@ families through `(u₀, e₀)` is a real-linear function of the variation of `u
 in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u z) conj`, on maps to
 `ℂ`, is an example. Reparametrizing a smooth family as `t ↦ u (c * t)` keeps it smooth
 (`SymplecticGeometry.StableMap.IsSmoothFamily.comp_mul`) and multiplies its variation by `c`
-(`SymplecticGeometry.StableMap.variation_comp_mul`), by the chain rule.
+(`SymplecticGeometry.StableMap.variation_comp_mul`), by the chain rule. The variation
+is Tau Ceti's variation field `TauCeti.familyVariationField` of the family at `t = 0`
+(`SymplecticGeometry.StableMap.variation_def`), and on each component it is
+a smooth section of the tangent bundle of `M` along `u 0`
+(`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`).
 
 * `SymplecticGeometry.StableMap.linearization`: the vertical linearization along a family
   `t ↦ (u t, e t)`, the derivative `sectionDeriv` of `t ↦ ∂bar_J (u t) + η (u t) (e t)`.
@@ -910,15 +916,23 @@ theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmooth
 
 variable (I) in
 /-- The **variation** `∂_t u t z` at `t = 0` of a family of maps from the normalization: the
-derivative of `t ↦ u t z` at `0` on the unit vector, a tangent vector of `M` at `u 0 z`. -/
+derivative of `t ↦ u t z` at `0` on the unit vector, a tangent vector of `M` at `u 0 z`. It is
+Tau Ceti's variation field `TauCeti.familyVariationField` of the family at `t = 0`. -/
 def variation (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) : TangentSpace I (u 0 z) :=
-  mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ)
+  familyVariationField I u 0 z
 
 omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
-/-- The definition of the variation of a family of maps. -/
-theorem variation_def (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
-    variation I u z = mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ) :=
+/-- The variation of a family of maps is Tau Ceti's variation field of the family at `t = 0`. -/
+theorem variation_def (u : ℝ → (Σ i, C i) → M) :
+    variation I u = familyVariationField I u 0 :=
   (rfl)
+
+omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
+/-- The variation of a family of maps at a point is the derivative at `0` of its value there,
+on the unit vector. -/
+theorem variation_eq_mfderiv (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
+    variation I u z = mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ) := by
+  rw [variation_def, familyVariationField_apply, TauCeti.Manifold.curveVelocity_apply]
 
 /-- Reparametrizing a smooth family linearly in time, `t ↦ u (c * t)`, gives a smooth family. -/
 theorem IsSmoothFamily.comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (c : ℝ) :
@@ -941,7 +955,7 @@ theorem variation_comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily 
     rw [mfderiv_eq_fderiv, fderiv_const_mul differentiableAt_id, fderiv_fun_id]
     -- `NormedSpace.fromTangentSpace` is the identity of `ℝ`, by definition.
     exact mul_one c
-  rw [variation_def, variation_def]
+  rw [variation_eq_mfderiv, variation_eq_mfderiv]
   have h := mfderiv_comp_apply_of_eq (x := (0 : ℝ)) (g := fun t ↦ u t ⟨i, x⟩) hg hf (mul_zero c)
     ((1 : ℝ) : TangentSpace 𝓘(ℝ) (0 : ℝ))
   rw [Function.comp_def] at h
@@ -950,6 +964,25 @@ theorem variation_comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily 
   have h1 :=
     (mfderiv 𝓘(ℝ) I (fun t ↦ u t ⟨i, x⟩) 0).map_smul c ((1 : ℝ) : TangentSpace 𝓘(ℝ) (0 : ℝ))
   exact (congrArg _ (mul_one c).symm).trans h1
+
+/-- **The variation of a smooth family is a smooth section.** On each component `C i`, the
+variation of a smooth family, as a vector field along `u 0`, is a smooth map into the tangent
+bundle of `M`: it is the partial derivative in `t` of the jointly smooth map
+`(t, y) ↦ u t ⟨i, y⟩` at `t = 0`. -/
+theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
+    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (i : ι) :
+    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u 0 ⟨i, y⟩, variation I u ⟨i, y⟩⟩ : TangentBundle I M) := by
+  -- the partial derivative in the second factor of `(y, t) ↦ u t ⟨i, y⟩` on the constant unit
+  -- vector of `ℝ`, restricted to `t = 0`
+  have hf : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ)) I ∞ fun q : C i × ℝ ↦ u q.2 ⟨i, q.1⟩ :=
+    (isSmoothFamily_iff.1 hu i).comp (contMDiff_snd.prodMk contMDiff_fst)
+  have h := (hf.contMDiffOn (s := Set.univ)).contMDiffOn_totalSpaceMk_mfderiv_snd_apply
+    isOpen_univ (A := fun _ ↦ (1 : ℝ))
+    (((contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℝ ↦ (1 : ℝ))).2 contDiff_const).comp
+      contMDiff_snd).contMDiffOn (m := ∞) le_rfl
+  simp only [variation_eq_mfderiv]
+  exact (contMDiffOn_univ.1 h).comp (contMDiff_id.prodMk contMDiff_const)
 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
 
@@ -1173,7 +1206,8 @@ example : ∃ η : Perturbation C ℝ (SmoothAlmostComplexStructure.ofComplexMan
       (Complex.conjCLE : ℂ →L[ℝ] ℂ)
     -- The model-space tangent identifications are the identity by definition.
     have hvar : variation 𝓘(ℝ, ℂ) u z = deriv (fun t ↦ u t z) 0 :=
-      (h1.hasFDerivAt.mfderiv_apply (1 : ℝ)).trans (one_smul ℝ _)
+      (variation_eq_mfderiv _ _).trans
+        ((h1.hasFDerivAt.mfderiv_apply (1 : ℝ)).trans (one_smul ℝ _))
     rw [hvar]
     simpa [add_comm, mul_comm] using h3
   have hanti (a e : ℝ) (v : ℂ) :
@@ -1256,7 +1290,9 @@ theorem linearization_eq_of_eq [I.Boundaryless] (η : Perturbation C E J)
   obtain ⟨i, x⟩ := z
   congr 1
   · exact sectionDeriv_delbar_eq_of_eventuallyEq J (hu.contMDiffAt i (0, x))
-      (hu'.contMDiffAt i (0, x)) (.of_forall fun y ↦ ⟨congrFun h0 _, hξ _⟩)
+      (hu'.contMDiffAt i (0, x)) (.of_forall fun y ↦
+        ⟨congrFun h0 _,
+          (variation_eq_mfderiv _ _).symm.trans ((hξ _).trans (variation_eq_mfderiv _ _))⟩)
   · exact η.sectionDeriv_eq_of_eq hu hu' he he' h0 he0 hξ hė _
 
 /-- **The vertical linearization at a zero is antilinear.** If the thickened operator
