@@ -20,7 +20,12 @@ between `f y` and `f x`. Its **boundary** (`Flow.brokenTrajectorySpaceBoundary`)
 records that come from a broken trajectory with at least two components. Records from `x` to `z`
 and from `z` to `y` are **concatenated** at `z` by Tau Ceti's `TauCeti.concatLevelRecords`, when
 no level of `c` is `f z`; this is a continuous map between the spaces
-(`Flow.brokenTrajectorySpaceConcat`), it is associative, and it lands in the boundary.
+(`Flow.brokenTrajectorySpaceConcat`), it is associative and injective, and it lands in the
+boundary. When no level of `c` is the value of a rest point, the boundary is the union, over the
+rest points `z` with `f y < f z < f x`, of the images of the concatenations at `z`
+(`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range`): a broken trajectory with at least two
+components is the concatenation at its first breaking point of its first component and of the
+broken trajectory formed by the others.
 
 The definitions and the proofs follow Tau Ceti's, for the flow of an adapted pseudo-gradient, in
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean` and
@@ -36,6 +41,18 @@ and its lemmas adapt `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceConcat` and their lemmas. The boundary
 differs from Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary`, the
 records that are not unbroken, which is contained in it; see `Flow.brokenTrajectorySpaceBoundary`.
+The splitting of a point of the boundary, in
+`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range`, follows the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords_eq_union` (in the file
+`TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`, section `Split`), with rest points
+in place of critical points and the boundary in place of the records that are not unbroken.
+The injectivity of the concatenation and the description of the boundary adapt Tau Ceti's
+`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`:
+`Flow.brokenTrajectorySpaceConcat_injective` adapts
+`TauCeti.IsAdaptedPseudoGradient.injective_morseBrokenTrajectorySpaceConcat`, and
+`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range` adapts
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary_eq_iUnion_range`, with rest
+points in place of critical points.
 
 ## Main declarations
 
@@ -50,6 +67,14 @@ In the namespace `Flow`:
 * `brokenTrajectorySpaceConcat`: concatenation at a point, as a continuous map, with
   `brokenTrajectorySpaceConcat_assoc` and
   `brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary`.
+* `brokenTrajectorySpaceConcat_injective`: concatenation is injective.
+* `brokenTrajectorySpaceBoundary_eq_iUnion_range`: the boundary is the union of the images of the
+  concatenations.
+
+In the namespace `TauCeti`:
+
+* `concatLevelRecords_injective`, `concatLevelRecords_inj`: concatenation of records is injective
+  in both arguments.
 
 ## References
 
@@ -60,6 +85,33 @@ In the namespace `Flow`:
 public section
 
 open Set TauCeti
+
+namespace TauCeti
+
+variable {M : Type*} {f : M → ℝ} {ι : Type*} {p q r : M} {c : ι → ℝ}
+
+/-- **Concatenation of records is injective in both arguments** when `f r ≤ f q ≤ f p`: the first
+record is the concatenation on the levels above `f q`, and the second one is the concatenation on
+the levels below `f q`. -/
+theorem concatLevelRecords_injective (hq : ∀ i, c i ≠ f q) (hrq : f r ≤ f q) (hqp : f q ≤ f p) :
+    Function.Injective2 (concatLevelRecords (p := p) (r := r) c hq) := by
+  intro a a' b b' h
+  refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
+  · have h' := congrFun h ⟨i, hrq.trans_lt i.property.1, i.property.2⟩
+    rwa [concatLevelRecords_of_lt (i := ⟨i, _⟩) hq a b i.property.1,
+      concatLevelRecords_of_lt (i := ⟨i, _⟩) hq a' b' i.property.1] at h'
+  · have h' := congrFun h ⟨i, i.property.1, i.property.2.trans_le hqp⟩
+    rwa [concatLevelRecords_of_gt (i := ⟨i, _⟩) hq a b i.property.2,
+      concatLevelRecords_of_gt (i := ⟨i, _⟩) hq a' b' i.property.2] at h'
+
+/-- When `f r ≤ f q ≤ f p`, two concatenations of records at `q` are equal if and only if their
+first records are equal and their second records are equal. -/
+theorem concatLevelRecords_inj (hq : ∀ i, c i ≠ f q) (hrq : f r ≤ f q) (hqp : f q ≤ f p)
+    {a b : c ⁻¹' Ioo (f q) (f p) → M} {a' b' : c ⁻¹' Ioo (f r) (f q) → M} :
+    concatLevelRecords c hq a a' = concatLevelRecords c hq b b' ↔ a = b ∧ a' = b' :=
+  (concatLevelRecords_injective hq hrq hqp).eq_iff
+
+end TauCeti
 
 namespace Flow
 
@@ -320,6 +372,71 @@ theorem brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary (hz : ∀ 
     Fin.append z₁ z₂, ?_⟩
   simp only [coe_brokenTrajectorySpaceConcat_apply]
   exact chain_concatLevelRecords hz hx0₁ hxk₁ hxc₁ hxne₁ hz₁ hrec₁ hx0₂ hxk₂ hxc₂ hxne₂ hz₂ hrec₂
+
+/-- **Concatenation of broken trajectories is injective**: a concatenation at `z` is its first
+factor on the levels above `f z` and its second factor on the levels below `f z`. -/
+theorem brokenTrajectorySpaceConcat_injective (hz : ∀ i, c i ≠ f z) :
+    Function.Injective (brokenTrajectorySpaceConcat (x := x) (y := y) hf hanti hrest hz) := by
+  rintro ⟨a, b⟩ ⟨a', b'⟩ h
+  have h' := congrArg Subtype.val h
+  simp only [coe_brokenTrajectorySpaceConcat_apply] at h'
+  obtain ⟨h₁, h₂⟩ := (concatLevelRecords_inj hz
+    (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest b.property).le
+    (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest a.property).le).1 h'
+  exact Prod.ext (Subtype.ext h₁) (Subtype.ext h₂)
+
+/-- **Splitting a broken trajectory with at least two components at its first breaking point.**
+Let no level of `c` be the value of a rest point. A point of the boundary of the space of broken
+trajectories from `x` to `y`, through the chain `x = x' 0, x' 1, …, x' (k + 2) = y`, is the
+concatenation at the rest point `x' 1` of the trajectory from `x` to `x' 1` formed by its first
+component and of the broken trajectory from `x' 1` to `y` formed by the others. -/
+private theorem mem_iUnion_range_brokenTrajectorySpaceConcat_of_chain
+    (hc : ∀ z, (∀ t, φ t z = z) → ∀ i, c i ≠ f z) {w : φ.brokenTrajectorySpace f c x y} {k : ℕ}
+    {x' : Fin (k + 2 + 1) → M} {z : Fin (k + 2) → M} (hx0 : x' 0 = x)
+    (hxk : x' (Fin.last (k + 2)) = y) (hxc : ∀ j t, φ t (x' j) = x' j)
+    (hxne : ∀ j : Fin (k + 2), x' j.castSucc ≠ x' j.succ)
+    (hz : ∀ j : Fin (k + 2), z j ∈ φ.unstableSet (x' j.castSucc) ∩ φ.stableSet (x' j.succ))
+    (hw : ∀ i, f ((w : c ⁻¹' Ioo (f y) (f x) → M) i) = (c ⁻¹' Ioo (f y) (f x)).domRestrict c i ∧
+      ∃ j t, φ t (z j) = (w : c ⁻¹' Ioo (f y) (f x) → M) i) :
+    w ∈ ⋃ (q : M) (hq : (∀ t, φ t q = q) ∧ f q ∈ Ioo (f y) (f x)),
+      range (brokenTrajectorySpaceConcat hf hanti hrest (hc q hq.1)) := by
+  set q := x' 1
+  have hfq : f q ∈ Ioo (f y) (f x) := by
+    rw [← hx0, ← hxk]
+    exact value_apply_one_mem_Ioo_of_chain hf hanti hrest hxne hz
+  have hxq : x ≠ q := fun h ↦ hfq.2.ne (congrArg f h).symm
+  have hqy : q ≠ y := fun h ↦ hfq.1.ne' (congrArg f h)
+  -- The part of the record above `f q` and the part below it.
+  have h₁ : (fun i : c ⁻¹' Ioo (f q) (f x) ↦ (w : c ⁻¹' Ioo (f y) (f x) → M)
+      ⟨i, hfq.1.trans i.property.1, i.property.2⟩) ∈ φ.brokenTrajectorySpace f c x q := by
+    refine ⟨hxq, trajectoryRecords_subset_brokenTrajectoryRecords (hx0 ▸ hxc 0) (hxc 1) hxq _ ?_⟩
+    exact mem_trajectoryRecords_of_chain hf hanti hx0 rfl hz (fun _ ↦ hw _) fun i ↦ i.property
+  have h₂ : (fun i : c ⁻¹' Ioo (f y) (f q) ↦ (w : c ⁻¹' Ioo (f y) (f x) → M)
+      ⟨i, i.property.1, i.property.2.trans hfq.2⟩) ∈ φ.brokenTrajectorySpace f c q y :=
+    ⟨hqy, mem_brokenTrajectoryRecords_of_chain hf hanti rfl hxk hxc hxne hz (fun _ ↦ hw _)
+      fun i ↦ i.property.2⟩
+  refine mem_iUnion₂.2 ⟨q, ⟨hxc 1, hfq⟩, (⟨_, h₁⟩, ⟨_, h₂⟩), Subtype.ext (funext fun i ↦ ?_)⟩
+  -- The two parts concatenate to the record, since no level is `f q`.
+  rw [coe_brokenTrajectorySpaceConcat_apply]
+  rcases lt_or_gt_of_ne (hc q (hxc 1) i) with h | h
+  · rw [concatLevelRecords_of_gt _ _ _ h]
+  · rw [concatLevelRecords_of_lt _ _ _ h]
+
+/-- **The boundary of a space of broken trajectories is the union of the images of the
+concatenations.** Let no level of `c` be the value of a rest point. The boundary of the space of
+broken trajectories from `x` to `y` is the union, over the rest points `z` with
+`f y < f z < f x`, of the images of the concatenation maps at `z`. -/
+theorem brokenTrajectorySpaceBoundary_eq_iUnion_range
+    (hc : ∀ z, (∀ t, φ t z = z) → ∀ i, c i ≠ f z) :
+    φ.brokenTrajectorySpaceBoundary f c x y =
+      ⋃ (z : M) (hz : (∀ t, φ t z = z) ∧ f z ∈ Ioo (f y) (f x)),
+        range (brokenTrajectorySpaceConcat hf hanti hrest (hc z hz.1)) := by
+  refine subset_antisymm (fun w hw ↦ ?_) (iUnion₂_subset fun z hz ↦ range_subset_iff.2
+    (brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary hf hanti hrest (hc z hz.1)))
+  obtain ⟨k, hk, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩ := hw
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  exact mem_iUnion_range_brokenTrajectorySpaceConcat_of_chain hf hanti hrest hc hx0 hxk hxc hxne
+    hz hrec
 
 end Spaces
 

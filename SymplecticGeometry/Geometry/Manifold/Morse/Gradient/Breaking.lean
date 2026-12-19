@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
-import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Flow
 
 /-!
 # Breaking and sequential compactness of negative gradient trajectories
@@ -30,8 +29,6 @@ metrizable by `Manifold.metrizableSpace`.
 
 ## Main declarations
 
-* `SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`: a point along whose
-  orbit `f` is constant is critical.
 * `SymplecticGeometry.exists_mem_stableSet_negGradientFlow_of_forall_mem` and
   `SymplecticGeometry.exists_mem_unstableSet_negGradientFlow_of_forall_mem`: a trajectory trapped,
   in forward (respectively backward) time, in a closed set with finitely many critical points
@@ -67,25 +64,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/-! ### Critical points from the orbits of the negative gradient flow -/
-
-/-- **A point along whose orbit `f` is constant is critical**, since `-∇f` is gradient-like for
-`-f` (`SymplecticGeometry.isGradientLike_mgradient`). -/
-theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) : y ∈ criticalPoints 𝓘(ℝ, E) f := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) :=
-    (funext fun _ ↦ mgradient_neg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f) ▸
-      isGradientLike_mgradient g (-f)
-  rw [← criticalPoints_neg]
-  exact hX.mem_criticalPoints_of_forall_flow_apply_eq (isMIntegralCurve_negGradientFlow g hf y)
-    (hf.neg.mdifferentiableAt (by norm_num)) fun t ↦ by simp only [Pi.neg_apply, hy t]
-
-/-- The rest points of the negative gradient flow are critical points of `f`. -/
-theorem mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {y : M} (hy : ∀ t, negGradientFlow g hf t y = y) : y ∈ criticalPoints 𝓘(ℝ, E) f :=
-  mem_criticalPoints_of_forall_apply_negGradientFlow_eq g hf fun t ↦ by rw [hy t]
-
 /-! ### Trapped trajectories -/
 
 /-- **A trapped forward trajectory converges to a critical point.** If the forward orbit of `w`
@@ -99,7 +77,7 @@ theorem exists_mem_stableSet_negGradientFlow_of_forall_mem (hf : ContMDiff 𝓘(
     (antitone_negGradientFlow g hf w)
     (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     hK hfin (fun _ hx hfix ↦
-      ⟨mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix, hx⟩)
+      ⟨(forall_negGradientFlow_eq_self_iff g hf).1 hfix, hx⟩)
     hw
 
 /-- **A trapped backward trajectory converges to a critical point.** If the backward orbit of `w`
@@ -113,7 +91,7 @@ theorem exists_mem_unstableSet_negGradientFlow_of_forall_mem (hf : ContMDiff �
     (antitone_negGradientFlow g hf w)
     (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     hK hfin (fun _ hx hfix ↦
-      ⟨mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix, hx⟩)
+      ⟨(forall_negGradientFlow_eq_self_iff g hf).1 hfix, hx⟩)
     hw
 
 /-! ### Breaking at an isolated critical point -/
@@ -136,7 +114,7 @@ theorem exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet_negGradientFlow
   Flow.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet_of_antitone hf.continuous
     (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     (hx.mono fun _ hy hfix ↦
-      hy (mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix))
+      hy ((forall_negGradientFlow_eq_self_iff g hf).1 hfix))
     hy hu hux
 
 /-- **Sequences converging into an unstable set break at its critical point.** The time reversal
@@ -156,7 +134,7 @@ theorem exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet_negGradientFlow
   Flow.exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet_of_antitone hf.continuous
     (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     (hx.mono fun _ hy hfix ↦
-      hy (mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix))
+      hy ((forall_negGradientFlow_eq_self_iff g hf).1 hfix))
     hy hu hux
 
 /-! ### Sequential compactness -/
@@ -185,10 +163,10 @@ theorem exists_subseq_tendsto_broken_of_tendsto_mem_stableSet_negGradientFlow
     Flow.exists_subseq_tendsto_broken_of_tendsto_mem_stableSet_of_antitone hf.continuous
       (antitone_negGradientFlow g hf)
       (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-      (hfin.subset fun _ ↦ mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf)
+      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
       hy hv hvr
   exact ⟨k, x, z, s, n, hn, hx0, hxk,
-    fun i ↦ mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf (hxc i), h⟩
+    fun i ↦ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc i), h⟩
 
 /-- **Sequential compactness of negative gradient trajectories, with broken limits.** Let `f` have
 finitely many critical points (for instance, a Morse function on the compact manifold `M`), and
@@ -216,9 +194,9 @@ theorem exists_subseq_tendsto_broken_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E
   obtain ⟨k, x, z, s, n, hn, hx0, hxk, hxc, h⟩ :=
     Flow.exists_subseq_tendsto_broken_of_antitone hf.continuous (antitone_negGradientFlow g hf)
       (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-      (hfin.subset fun _ ↦ mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf) hu
+      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1) hu
   exact ⟨k, x, z, s, n, hn, hx0, hxk,
-    fun i ↦ mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf (hxc i), h⟩
+    fun i ↦ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc i), h⟩
 
 end SymplecticGeometry
 
