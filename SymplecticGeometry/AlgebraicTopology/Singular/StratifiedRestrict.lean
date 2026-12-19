@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
 public import SymplecticGeometry.Data.Set.Restrict
+public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Data.Set.Restrict
 
 /-!
@@ -158,28 +159,6 @@ theorem stratumPairRestrictPreimageIso_hom_comp_stratumPairMap {s t : T} (hst : 
   rw [stratumPairMap_def, stratumPairMap_def]
   exact TopPair.ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl
 
-/-- The inclusion of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` into `(M, M \ {p})`. -/
-def restrictPreimagePointComplPairMap :
-    TopPair.ofSubset (X := TopCat.of (σ ⁻¹' T)) ({p}ᶜ : Set (σ ⁻¹' T)) ⟶
-      TopPair.ofSubset (X := TopCat.of M) ({p.val}ᶜ : Set M) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal _))
-    fun _ hx h ↦ hx (Subtype.ext h)
-
-omit [PartialOrder S] in
-/-- The map of ambient spaces of `SymplecticGeometry.restrictPreimagePointComplPairMap` is the
-inclusion of `σ ⁻¹' T` into `M`. -/
-theorem restrictPreimagePointComplPairMap_fst :
-    TopPair.Hom.fst (restrictPreimagePointComplPairMap p) =
-      TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' T)) :=
-  TopPair.ofSubsetMap_fst _ _
-
-omit [PartialOrder S] in
-@[simp]
-theorem restrictPreimagePointComplPairMap_fst_apply (x : σ ⁻¹' T) :
-    TopPair.Hom.fst (restrictPreimagePointComplPairMap p) x = x.val := by
-  rw [restrictPreimagePointComplPairMap_fst]
-  rfl
-
 /-- The isomorphism of pairs of closed strata, followed by the inclusion of the pair of the closed
 stratum of `s` in `M` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum of
 `s` in `σ ⁻¹' T` into `(σ ⁻¹' T, σ ⁻¹' T \ {p})`, followed by the inclusion into
@@ -190,10 +169,10 @@ theorem stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap (s : T) 
         TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p.val}ᶜ : Set M) (Iic (s : S)) =
       TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
           ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s) ≫
-        restrictPreimagePointComplPairMap p :=
+        TopPair.ofSubsetComplSingletonSubtypeValMap p :=
   TopPair.hom_ext_of_fst _ (by
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.restrictPreimagePairMap_fst,
-      TopCat.restrictPreimagePairMap_fst, restrictPreimagePointComplPairMap_fst,
+      TopCat.restrictPreimagePairMap_fst, TopPair.ofSubsetComplSingletonSubtypeValMap_fst,
       stratumPairRestrictPreimageIso_hom_fst]
     rfl)
 
@@ -251,7 +230,7 @@ theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPr
           (TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
             ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s)) f ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
-          (restrictPreimagePointComplPairMap p) := by
+          (TopPair.ofSubsetComplSingletonSubtypeValMap p) := by
   rw [stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair,
     stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap, stratumChainsToPair_comp_map]
 
