@@ -15,8 +15,8 @@ Let `A` be a finite bundle atlas of a vector bundle `V` over a manifold `M` mode
 nontrivial finite-dimensional inner product space `E`, let `μ` be an additive Haar measure on `E`,
 and let `1 ≤ p < ∞`. Tau Ceti's `TauCeti.SobolevSection.contMDiffSMulL` multiplies an element of
 `W^{k,p}(V)` by a smooth function. This file shows that at order zero, multiplication by smooth
-functions `φ n`, bounded uniformly in `n` and `x`, that tend to one at every point outside a
-countable set, converges to the identity pointwise on `L^p(V)`
+functions `φ n` that are eventually bounded along the filter, uniformly in `x`, and that tend to
+one at every point outside a countable set, converges to the identity pointwise on `L^p(V)`
 (`TauCeti.SobolevSection.tendsto_contMDiffSMulL_of_tendsto_one`).
 
 The norm of an element of the Sobolev sections is at most the sum of the norms of its chart
@@ -49,13 +49,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [IsManifold 𝓘(ℝ, E) ∞ M]
 
 /-- **Multipliers tending to one off a countable set.** Let `E` be nontrivial and `p < ∞`. If
-the smooth functions `φ n` are bounded by `C` uniformly in `n` and `x`, and `φ n x → 1` for every
-`x` outside a countable set `Z`, then `φ n • w → w` in `L^p(V)` for every order-zero Sobolev
-section `w`. -/
+the smooth functions `φ n` are eventually bounded by `C` along `l`, uniformly in `x`, and
+`φ n x → 1` for every `x` outside a countable set `Z`, then `φ n • w → w` in `L^p(V)` for every
+order-zero Sobolev section `w`. -/
 theorem tendsto_contMDiffSMulL_of_tendsto_one [Nontrivial E] (hp : p ≠ ⊤) {ι : Type*}
     {l : Filter ι} [l.IsCountablyGenerated] {φ : ι → M → ℝ}
-    (hφ : ∀ n, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (φ n)) {C : ℝ} (hC : ∀ n x, |φ n x| ≤ C) {Z : Set M}
-    (hZ : Z.Countable) (hlim : ∀ x ∉ Z, Tendsto (fun n ↦ φ n x) l (𝓝 1))
+    (hφ : ∀ n, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (φ n)) {C : ℝ} (hC : ∀ᶠ n in l, ∀ x, |φ n x| ≤ C)
+    {Z : Set M} (hZ : Z.Countable) (hlim : ∀ x ∉ Z, Tendsto (fun n ↦ φ n x) l (𝓝 1))
     (w : SobolevSection A μ p 0) :
     Tendsto (fun n ↦ contMDiffSMulL A μ p 0 (hφ n) w) l (𝓝 w) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -85,7 +85,7 @@ theorem tendsto_contMDiffSMulL_of_tendsto_one [Nontrivial E] (hp : p ≠ ⊤) {�
       fun _ hy ↦ (A.image_subset_target_inter_preimage_baseSet i hy).1).aestronglyMeasurable
         (A.image i).isOpen.measurableSet
   have h := tendsto_eLpNorm_smul_sub_of_ae_tendsto_one hp (Lp.memLp (Wkp.value 0 g))
-    (.of_forall hmeas) (C := C) (.of_forall fun n ↦ .of_forall fun y ↦ (hC n _)) hae
+    (.of_forall hmeas) (C := C) (hC.mono fun n hn ↦ .of_forall fun y ↦ hn _) hae
   have h' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   refine h'.congr' (.of_forall fun n ↦ ?_)
   dsimp only [Function.comp_apply]
