@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Module.Submodule.EqLocus
+public import Mathlib.CategoryTheory.Limits.IsLimit
+public import Mathlib.CategoryTheory.SingleObj
 public import Mathlib.Topology.Sheaves.Functors
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
@@ -34,17 +36,27 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
   its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
   through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
   it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
+* `TopCat.Sheaf.isLimitFixedPointsCone`: for an action `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`
+  of a monoid, the subsheaf of the sections that every `g` fixes, with its inclusion
+  (`TopCat.Sheaf.fixedPointsCone`), is a limit of `J`: it is the sheaf of invariants of `J`.
 * `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
   components of its conditions (`EquivariantStructure.iso_one_hom_app`,
   `EquivariantStructure.iso_mul_hom_app`), and the structure `EquivariantStructure.trivial` of any
   sheaf for the trivial action.
 * `SymplecticGeometry.EquivariantStructure.pushforwardAction`: the endomorphism of `p_* F` by
-  which `g` acts.
+  which `g` acts. It is an action (`EquivariantStructure.pushforwardAction_one`,
+  `EquivariantStructure.pushforwardAction_mul`), a monoid hom
+  `EquivariantStructure.pushforwardActionHom` to the endomorphisms of `p_* F`, and so a functor
+  `SingleObj G ⥤ X.Sheaf (ModuleCat k)` by `CategoryTheory.SingleObj.functor`.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforward`: the sheaf of invariant sections
   of `p_* F`, with its sections `EquivariantStructure.invariantSubmodule`
   (`EquivariantStructure.mem_invariantSubmodule_iff`) and its restriction maps
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
+  The sheaf of invariant sections is the limit of the action of `G` on `p_* F`
+  (`EquivariantStructure.invariantPushforwardIsoLimit`), the form in which Tau Ceti's
+  comparison `TauCeti.Topology.isIso_limit_post_sheafToPresheaf_comp_cechCohomology` of the Čech
+  cohomology of invariants with the invariants of Čech cohomology applies to it.
 
 ## Implementation notes
 
@@ -195,6 +207,32 @@ def fixedPointsIsoSelf (h : ∀ i, φ i = 𝟙 F.obj) : fixedPoints F φ ≅ F w
 @[simp]
 theorem fixedPointsIsoSelf_hom (h : ∀ i, φ i = 𝟙 F.obj) :
     (fixedPointsIsoSelf F φ h).hom = fixedPointsι F φ := (rfl)
+
+section SingleObj
+
+variable {G : Type*} [Monoid G] (J : SingleObj G ⥤ X.Sheaf (ModuleCat.{u} k))
+
+/-- For an action `J` of a monoid `G` on a sheaf of modules, the cone over `J` whose point is the
+subsheaf of the sections that every element of `G` fixes, with its inclusion. -/
+@[expose, simps]
+def fixedPointsCone : Limits.Cone J where
+  pt := fixedPoints (J.obj (SingleObj.star G)) fun g : G ↦ (J.map g).hom
+  π := SingleObj.natTrans (fixedPointsι _ _) fun g ↦ by
+    ext1
+    simp only [Functor.const_obj_map, ObjectProperty.FullSubcategory.comp_hom,
+      ObjectProperty.FullSubcategory.id_hom, fixedPointsι_hom_comp]
+    -- `simp` leaves an identity of the presheaf category, which `Category.id_comp` sees through
+    exact Category.id_comp _
+
+/-- The subsheaf of the sections that every element of `G` fixes is the limit of the action
+`J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`: the invariants of the action. -/
+def isLimitFixedPointsCone : Limits.IsLimit (fixedPointsCone J) where
+  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦ by
+    rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
+  fac s _ := fixedPointsLift_comp_fixedPointsι _ _
+  uniq s m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
+
+end SingleObj
 
 end FixedPoints
 
@@ -365,6 +403,43 @@ theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
   -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
   rfl
 
+/-- The unit of `G` acts on `p_* F` as the identity. -/
+theorem pushforwardAction_one (hp : ∀ g y, p (ρ g y) = p y) :
+    e.pushforwardAction p hp 1 = 𝟙 _ := by
+  ext U : 2
+  rw [pushforwardAction_hom_app, iso_one_hom_app, ← Functor.map_comp, eqToHom_trans,
+    eqToHom_refl, CategoryTheory.Functor.map_id, NatTrans.id_app]
+  -- the two sides are identities of the same object, written differently
+  rfl
+
+/-- The action on `p_* F` is a left action: `g * h` acts as `h` followed by `g`. -/
+theorem pushforwardAction_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) :
+    e.pushforwardAction p hp (g * h) =
+      e.pushforwardAction p hp h ≫ e.pushforwardAction p hp g := by
+  ext U : 2
+  rw [NatTrans.comp_app, pushforwardAction_hom_app, pushforwardAction_hom_app,
+    pushforwardAction_hom_app, iso_mul_hom_app, Category.assoc,
+    ← (e.iso h).hom.naturality_assoc, Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc,
+    ← Functor.map_comp_assoc]
+  exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
+
+/-- The action of `G` on the sheaf `p_* F`, as a monoid hom to its endomorphisms. Through
+`CategoryTheory.SingleObj.functor`, it is a functor `SingleObj G ⥤ X.Sheaf (ModuleCat k)`. -/
+def pushforwardActionHom (hp : ∀ g y, p (ρ g y) = p y) :
+    G →* End ((Sheaf.pushforward _ p).obj F) where
+  toFun g := .of (ObjectProperty.homMk (e.pushforwardAction p hp g))
+  map_one' := by
+    ext1
+    exact ObjectProperty.hom_ext _ (e.pushforwardAction_one p hp)
+  map_mul' g h := by
+    ext1
+    exact ObjectProperty.hom_ext _ (e.pushforwardAction_mul p hp g h)
+
+@[simp]
+theorem pushforwardActionHom_apply_asHom_hom (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
+    (e.pushforwardActionHom p hp g).asHom.hom = e.pushforwardAction p hp g :=
+  (rfl)
+
 /-- The sheaf on `X` of the `G`-invariant sections of the pushforward `p_* F` of a
 `G`-equivariant sheaf `F` along a map `p` with `p ∘ ρ g = p` for all `g`: its sections over `U`
 are the sections of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantSubmodule_iff`), and
@@ -375,6 +450,29 @@ its restriction maps are those of `F` (`invariantPushforward_map_apply_coe`). -/
 theorem invariantPushforward_def (hp : ∀ g y, p (ρ g y) = p y) :
     e.invariantPushforward p hp =
       ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp) := (rfl)
+
+/-- The sheaf of invariant sections of `p_* F` is the point of the cone of fixed sections over the
+action of `G` on `p_* F`, which is a limit cone (`TopCat.Sheaf.isLimitFixedPointsCone`). -/
+theorem fixedPointsCone_functor_pushforwardActionHom_pt (hp : ∀ g y, p (ρ g y) = p y) :
+    (Sheaf.fixedPointsCone (SingleObj.functor (e.pushforwardActionHom p hp))).pt =
+      e.invariantPushforward p hp :=
+  (rfl)
+
+/-- The sheaf of invariant sections of `p_* F` is the limit of the action of `G` on `p_* F`. -/
+noncomputable def invariantPushforwardIsoLimit (hp : ∀ g y, p (ρ g y) = p y)
+    [Limits.HasLimit (SingleObj.functor (e.pushforwardActionHom p hp))] :
+    e.invariantPushforward p hp ≅ Limits.limit (SingleObj.functor (e.pushforwardActionHom p hp)) :=
+  Limits.IsLimit.conePointUniqueUpToIso
+    (Sheaf.isLimitFixedPointsCone (SingleObj.functor (e.pushforwardActionHom p hp)))
+    (Limits.limit.isLimit _)
+
+@[reassoc (attr := simp)]
+theorem invariantPushforwardIsoLimit_hom_π (hp : ∀ g y, p (ρ g y) = p y)
+    [Limits.HasLimit (SingleObj.functor (e.pushforwardActionHom p hp))] (x : SingleObj G) :
+    (e.invariantPushforwardIsoLimit p hp).hom ≫ Limits.limit.π _ x =
+      Sheaf.fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) := by
+  rw [invariantPushforwardIsoLimit]
+  exact Limits.IsLimit.conePointUniqueUpToIso_hom_comp _ _ x
 
 /-- The sections of `F` over `p⁻¹ U` that every `g` fixes, as a submodule: the sections of the
 sheaf of invariant sections over `U` (`invariantPushforward_obj_obj`). -/
