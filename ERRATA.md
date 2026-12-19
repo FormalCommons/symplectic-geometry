@@ -3271,9 +3271,14 @@ Palais1960.
   statement `HMKGQ@1`.
 - **Difference:** The plan makes $R[[\mathcal P_z]]$ a module over
   $R[[H]]$, with $H$ acting on the left on $\mathcal P_z$. Following the
-  convention of *Conventions* in `design/flow-category-diagrams.md`, which
-  uses Tau Ceti's `TauCeti.IsDGRightModule`, the library makes
-  `SymplecticGeometry.novikovCompletion R gr a` a right module over
+  convention of *Conventions* in `design/flow-category-diagrams.md`, the
+  library uses Tau Ceti's `TauCeti.IsDGRightModule`: Tau Ceti's theory of DG
+  modules (`TauCeti.DGRightModuleCat`, its Hom complexes and cohomology) is
+  for right modules, while for left ones (`TauCeti.IsDGLeftModule`) it has
+  only the axioms, their first lemmas, and their reading as right modules
+  over the Koszul-signed graded opposite, whose signs the plan does not
+  have. So it makes `SymplecticGeometry.novikovCompletion R gr a` a right
+  module over
   `SymplecticGeometry.novikovRing R G N'` of the opposite group `Hᵃᵒᵖ`
   (`SymplecticGeometry.novikovCompletion.rightModule`). An element `b` of
   that ring acts by the convolution with the series on `H` that has the
