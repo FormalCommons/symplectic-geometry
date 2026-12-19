@@ -245,7 +245,7 @@ theorem serreGraphContractBridgeIso_equivV_collapseVertex_self :
 
 /-- The inverse of `serreGraphContractBridgeIso` sends a component to its class. -/
 @[simp]
-theorem serreGraphContractBridgeIso_symm_equivV (i : {i // i ≠ v}) :
+theorem serreGraphContractBridgeIso_equivV_symm_apply (i : {i // i ≠ v}) :
     (serreGraphContractBridgeIso d hbridge hp).equivV.symm i =
       (serreGraph d).collapseVertex _ _ i.val := by
   rfl
@@ -272,7 +272,7 @@ theorem serreGraphContractBridgeIso_equivE_of_eq
 
 /-- The inverse of `serreGraphContractBridgeIso` sends a branch of an old node to itself. -/
 @[simp]
-theorem coe_serreGraphContractBridgeIso_symm_equivE_some
+theorem coe_serreGraphContractBridgeIso_equivE_symm_some
     (f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}) (b : Bool) :
     ((serreGraphContractBridgeIso d hbridge hp).equivE.symm (some f, b)).val = (f.val, b) :=
   (rfl)
@@ -280,7 +280,7 @@ theorem coe_serreGraphContractBridgeIso_symm_equivE_some
 /-- The inverse of `serreGraphContractBridgeIso` sends the branch `b` of the new node to the
 branch `b ^^ (p 1).2` of the second node of the bridge. -/
 @[simp]
-theorem coe_serreGraphContractBridgeIso_symm_equivE_none (b : Bool) :
+theorem coe_serreGraphContractBridgeIso_equivE_symm_none (b : Bool) :
     ((serreGraphContractBridgeIso d hbridge hp).equivE.symm (none, b)).val =
       ((p 1).1, b ^^ (p 1).2) :=
   (rfl)
