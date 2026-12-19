@@ -194,6 +194,13 @@ lemma tensorAssocIso_inv_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
         (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).inv :=
   (rfl)
 
+/-- On the interval of `S × T` whose factors are `I` and `J`, the product of interval diagrams
+takes the value `A[I] ⊗ B[J]`. -/
+lemma tensor_obj_prodEquiv_symm (A : IntervalDiagram S D) (B : IntervalDiagram T D)
+    (I : NonemptyInterval S) (J : NonemptyInterval T) :
+    (tensor A B).obj (op (prodEquiv.symm (I, J))) = A.obj (op I) ⊗ B.obj (op J) := by
+  rw [tensor_obj, OrderIso.apply_symm_apply]
+
 open Finset in
 /-- On a staircase flag of flags `σ` of `S` and `τ` of `T`, the product of interval diagrams takes
 the value `A[s₀, sₚ] ⊗ B[t₀, t_q]`. -/
@@ -203,14 +210,7 @@ lemma tensor_obj_staircaseFlag (A : IntervalDiagram S D) (B : IntervalDiagram T 
     (hτ : #τ = q + 1) (hc : #c = p) :
     (tensor A B).obj (op (flagInterval (isFlag_staircaseFlag hσ' hτ' hσ hτ hc))) =
       A.obj (op (flagInterval hσ')) ⊗ B.obj (op (flagInterval hτ')) := by
-  rw [tensor_obj, prodEquiv_flagInterval_staircaseFlag]
-
-/-- On the interval of `S × T` whose factors are `I` and `J`, the product of interval diagrams
-takes the value `A[I] ⊗ B[J]`. -/
-lemma tensor_obj_prodEquiv_symm (A : IntervalDiagram S D) (B : IntervalDiagram T D)
-    (I : NonemptyInterval S) (J : NonemptyInterval T) :
-    (tensor A B).obj (op (prodEquiv.symm (I, J))) = A.obj (op I) ⊗ B.obj (op J) := by
-  rw [tensor_obj, OrderIso.apply_symm_apply]
+  rw [flagInterval_staircaseFlag, tensor_obj_prodEquiv_symm]
 
 /-- The arrow of the product of interval diagrams from the interval of `S × T` with factors `I₁`
 and `I₂` to the one with factors `J₁ ≤ I₁` and `J₂ ≤ I₂` is the tensor product of the arrows
@@ -414,6 +414,7 @@ and `τ = {t₀ < ⋯ < t_q}` of `T`, as `(-1) ^ (q * a)` times `hocolimFlagSum`
 staircase sum `staircaseSum σ τ` on the interval of `S × T` with factors `[s₀, sₚ]` and
 `[t₀, t_q]`, after the identification of `A[s₀, sₚ] ⊗ B[t₀, t_q]` with the value of
 `tensor A B` on that interval (`tensor_obj_prodEquiv_symm`). -/
+@[reassoc]
 lemma ι_hocolimTensorCochain_eq_hocolimFlagSum {σ : Finset (LinearExtension S)}
     (hσ' : IsFlag σ) {p : ℕ} (hσ : #σ = p + 1) {τ : Finset (LinearExtension T)} (hτ' : IsFlag τ)
     {q : ℕ} (hτ : #τ = q + 1) (i j n a b : ℤ) (hn : i + j = n) (ha : i + p = a)
@@ -437,26 +438,23 @@ lemma ι_hocolimTensorCochain_eq_hocolimFlagSum {σ : Finset (LinearExtension S)
     hmap, eqToHom_map, one_smul, Preadditive.comp_zsmul, Preadditive.comp_zsmul,
     ← HomologicalComplex.comp_f_assoc, eqToHom_trans, mul_smul, Units.smul_def (Equiv.Perm.sign _)]
 
-/-- Restricting from the interval of `S × T` with factors `[s₀, sₚ]` and `[t₀, t_q]`, for flags
-`σ` of `S` and `τ` of `T`, to the one with factors `[s'₀, s'ₚ]` and `[t'₀, t'_q]`, for flags
-`σ'` and `τ'` with `p + 1` and `q + 1` vertices whose intervals lie in those of `σ` and `τ`,
-turns `hocolimFlagSum` of the signed staircase sum `staircaseSum σ' τ'` on the smaller interval
-into `hocolimFlagSum` of the same function on the larger one. The restriction is the tensor
-product of the arrows of `A` and `B`, as in `tensor_map`, between the values identified by
-`tensor_obj_prodEquiv_symm`. -/
+/-- Restricting from the interval of `S × T` with factors `I` and `J` to the one with factors
+`[s₀, sₚ]` and `[t₀, t_q]`, for flags `σ` of `S` and `τ` of `T` with `p + 1` and `q + 1` vertices
+whose intervals lie in `I` and `J`, turns `hocolimFlagSum` of the signed staircase sum
+`staircaseSum σ τ` on the smaller interval into `hocolimFlagSum` of the same function on the
+larger one. The restriction is the tensor product of the arrows of `A` and `B`, as in
+`tensor_map`, between the values identified by `tensor_obj_prodEquiv_symm`. -/
 @[reassoc]
-lemma tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum {σ σ' : Finset (LinearExtension S)}
-    (hσ : IsFlag σ) (hσ' : IsFlag σ') {τ τ' : Finset (LinearExtension T)} (hτ : IsFlag τ)
-    (hτ' : IsFlag τ') {p q : ℕ} (hσp : #σ' = p + 1) (hτq : #τ' = q + 1)
-    (h₁ : flagInterval hσ' ≤ flagInterval hσ) (h₂ : flagInterval hτ' ≤ flagInterval hτ)
-    (n m : ℤ) (h : n + (p + q : ℕ) = m) :
+lemma tensorHom_f_eqToHom_f_hocolimFlagSum_staircaseSum {σ : Finset (LinearExtension S)}
+    (hσ' : IsFlag σ) {τ : Finset (LinearExtension T)} (hτ' : IsFlag τ) {p q : ℕ}
+    (hσp : #σ = p + 1) (hτq : #τ = q + 1) {I : NonemptyInterval S} {J : NonemptyInterval T}
+    (h₁ : flagInterval hσ' ≤ I) (h₂ : flagInterval hτ' ≤ J) (n m : ℤ) (h : n + (p + q : ℕ) = m) :
     (A.map (homOfLE h₁).op ⊗ₘ B.map (homOfLE h₂).op).f m ≫
       (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f m ≫
         hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ', flagInterval hτ'))
-          (p + q) n m h (staircaseSum σ' τ') =
+          (p + q) n m h (staircaseSum σ τ) =
       (eqToHom (tensor_obj_prodEquiv_symm A B _ _).symm).f m ≫
-        hocolimFlagSum (tensor A B) (prodEquiv.symm (flagInterval hσ, flagInterval hτ))
-          (p + q) n m h (staircaseSum σ' τ') := by
+        hocolimFlagSum (tensor A B) (prodEquiv.symm (I, J)) (p + q) n m h (staircaseSum σ τ) := by
   rw [← map_f_hocolimFlagSum (tensor A B) (prodEquiv.symm.monotone (Prod.mk_le_mk.2 ⟨h₁, h₂⟩))
       n m h _ fun s hs _ _ ↦ by
         obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσp hτq hs

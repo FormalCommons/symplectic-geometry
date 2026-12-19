@@ -51,7 +51,7 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
   the vertices are distinct (`TauCeti.IntervalDiagram.staircaseVertex_injective`).
 * `TauCeti.IntervalDiagram.orderEmbOfFin_staircaseFlag`: its `k`-th vertex in the order of the
   linear extension is `staircaseVertex … k`.
-* `TauCeti.IntervalDiagram.prodEquiv_flagInterval_staircaseFlag`: it spans the interval of
+* `TauCeti.IntervalDiagram.flagInterval_staircaseFlag`: it spans the interval of
   `S × T` that corresponds to the pair of intervals spanned by `σ` and `τ`.
 * `TauCeti.IntervalDiagram.staircaseFlag_inj`: distinct shuffles give distinct staircase flags.
 * `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
@@ -643,24 +643,17 @@ lemma max'_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 
   rw [← orderEmbOfFin_last (card_staircaseFlag hσ hτ hc) (by omega)]
   exact orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ hc (Fin.last _)
 
-/-- A staircase flag of `σ` and `τ` spans the interval `[(s₀, t₀), (sₚ, t_q)]` of `S × T`, which
-corresponds to the pair of the intervals `[s₀, sₚ]` and `[t₀, t_q]` spanned by `σ` and `τ`.
-With `tensor_obj`, it gives the value `A[s₀, sₚ] ⊗ B[t₀, t_q]` of the product `tensor A B` of
-interval diagrams on the staircase flag. -/
-lemma prodEquiv_flagInterval_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ)
-    (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
-    NonemptyInterval.prodEquiv (flagInterval (isFlag_staircaseFlag hσ' hτ' hσ hτ hc)) =
-      (flagInterval hσ', flagInterval hτ') := by
-  ext <;> simp [min'_staircaseFlag hσ' hτ' hσ hτ hc, max'_staircaseFlag hσ' hτ' hσ hτ hc,
-    staircaseVertex_zero, staircaseVertex_last]
-
-/-- A staircase flag of `σ` and `τ` spans the interval of `S × T` whose factors are the intervals
-`[s₀, sₚ]` and `[t₀, t_q]` spanned by `σ` and `τ`. -/
+/-- A staircase flag of `σ` and `τ` spans the interval `[(s₀, t₀), (sₚ, t_q)]` of `S × T`, whose
+factors are the intervals `[s₀, sₚ]` and `[t₀, t_q]` spanned by `σ` and `τ`. With
+`tensor_obj_prodEquiv_symm`, it gives the value `A[s₀, sₚ] ⊗ B[t₀, t_q]` of the product
+`tensor A B` of interval diagrams on the staircase flag. -/
 lemma flagInterval_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ)
     (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
     flagInterval (isFlag_staircaseFlag hσ' hτ' hσ hτ hc) =
       NonemptyInterval.prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
-  rw [← prodEquiv_flagInterval_staircaseFlag hσ' hτ' hσ hτ hc, OrderIso.symm_apply_apply]
+  rw [OrderIso.eq_symm_apply]
+  ext <;> simp [min'_staircaseFlag hσ' hτ' hσ hτ hc, max'_staircaseFlag hσ' hτ' hσ hτ hc,
+    staircaseVertex_zero, staircaseVertex_last]
 
 /-- Distinct shuffles give distinct staircase flags. -/
 lemma staircaseFlag_inj (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1)
