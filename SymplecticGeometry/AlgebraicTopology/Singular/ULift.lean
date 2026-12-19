@@ -231,6 +231,11 @@ def uliftFunctor : TopPair.{v} ⥤ TopPair.{max v u} where
     ((Functor.map_comp ..).symm.trans ((congrArg TopCat.uliftFunctor.{u}.map (Arrow.w f.hom)).trans
       (Functor.map_comp ..)))
 
+/-- On the ambient spaces, the universe lift of a map of pairs is the universe lift of its map. -/
+lemma uliftFunctor_map_fst {P Q : TopPair.{v}} (f : P ⟶ Q) :
+    Hom.fst (uliftFunctor.{v, u}.map f) = TopCat.uliftFunctor.map (Hom.fst f) :=
+  (rfl)
+
 section OfSubset
 
 variable {X : TopCat.{v}} (S : Set X)

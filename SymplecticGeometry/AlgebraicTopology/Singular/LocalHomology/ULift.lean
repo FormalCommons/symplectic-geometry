@@ -14,9 +14,11 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
 
 Let `E : Type v` and `F : Type (max v u)` be real inner product spaces and `f : E →ₗᵢ[ℝ] F` a
 linear isometry. It induces a map of pairs `LinearIsometry.uliftComplZeroPairHom` from the universe
-lift of `(E, E ∖ {0})` to `(F, F ∖ {0})`. This file shows that the comparison of relative singular
-homology across universes `TopPair.uliftSingularHomologyIso`, followed by this map, carries the
-local homology generators at `0` to each other, with sign `+1`:
+lift of `(E, E ∖ {0})` to `(F, F ∖ {0})`, compatibly with the maps of pairs of continuous linear
+equivalences (`LinearIsometry.uliftFunctor_map_complZeroPairIso_hom_comp_uliftComplZeroPairHom`).
+This file shows that the comparison of relative singular homology across universes
+`TopPair.uliftSingularHomologyIso`, followed by this map, carries the local homology generators
+at `0` to each other, with sign `+1`:
 
 * in dimension `n + 1`, for orthonormal bases `b` of `E` and `c` of `F` with `f (b i) = c i`, the
   generator of `Hₙ₊₁(E, E ∖ {0}; M)` selected by the orientation of `b` in the identity chart
@@ -111,6 +113,24 @@ lemma _root_.LinearIsometry.coe_uliftComplZeroPairHom_snd_apply (f : E →ₗᵢ
     (TopPair.uliftFunctorObjOfSubsetIso ({0}ᶜ : Set (TopCat.of E))).hom x)).trans ?_
   rw [TopPair.coe_uliftFunctorObjOfSubsetIso_hom_snd_apply]
   simp
+
+/-- `LinearIsometry.uliftComplZeroPairHom` after the universe lift of the map of pairs of a
+continuous linear equivalence: if `g ∘ e = f`, then lifting the map of pairs of `e` and following it
+by the map of pairs of `g` is the map of pairs of `f`. -/
+lemma _root_.LinearIsometry.uliftFunctor_map_complZeroPairIso_hom_comp_uliftComplZeroPairHom
+    {E' : Type v} [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] (e : E ≃L[ℝ] E')
+    (g : E' →ₗᵢ[ℝ] F) (f : E →ₗᵢ[ℝ] F) (h : ∀ x, g (e x) = f x) :
+    TopPair.uliftFunctor.{v, u}.map e.complZeroPairIso.hom ≫ g.uliftComplZeroPairHom =
+      f.uliftComplZeroPairHom := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  obtain ⟨x, rfl⟩ :=
+    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).fst.uliftFunctorObjHomeo.{u}.surjective x
+  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, g.uliftComplZeroPairHom_fst_apply,
+    f.uliftComplZeroPairHom_fst_apply, TopPair.uliftFunctor_map_fst,
+    TopCat.uliftFunctorObjHomeo_symm_naturality_apply,
+    Homeomorph.symm_apply_apply, ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply, h]
+  exact congrArg f ((TopCat.uliftFunctorObjHomeo.{u} _).symm_apply_apply x).symm
 
 /-- Radial projection onto the unit sphere commutes with `LinearIsometry.uliftComplZeroPairHom`
 and `LinearIsometry.uliftUnitSphereHom`. -/
