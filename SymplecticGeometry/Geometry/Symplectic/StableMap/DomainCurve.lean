@@ -122,6 +122,12 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
   components are all biholomorphic to the Riemann sphere, stability is the finiteness of the
   automorphisms fixing every mark.
+* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_of_forall_not_contractionStep`: in the
+  stable range, a prestable domain that admits no contraction step is stable, from the dual-graph
+  statement `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`. Hence the stabilized
+  curve is stable: forgetting the auxiliary marks and contracting until no step applies gives a
+  curve whose components all satisfy `2 gᵢ - 2 + nᵢ > 0`
+  (`IsPrestableDomain.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary`).
 * `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
   `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
   smooth locus is open.
@@ -248,6 +254,55 @@ theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestabl
   have := h.connectedSpace_gluedCurve
   rw [isStableDomainCurve_iff_isStable_dualGraph,
     AuxiliaryAut.finite_ordered_iff_isStable_dualGraph (by simp) e, and_iff_right h]
+
+namespace IsPrestableDomain
+
+/-- **A prestable domain admitting no contraction step is stable**, in the stable range: if `D` is
+a prestable domain of genus `g` with finitely many marks, `2 < 2g + #marks`, and `D` admits no
+contraction step, then every component of `D` satisfies `2 gᵢ - 2 + nᵢ > 0`. Its dual graph
+admits no stabilization step (`AuxiliaryMarkedCurve.exists_contractionStep_iff`), so it is
+stable (`TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`). -/
+theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    {N R : Type} [Finite N] [Finite R] {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    (h : IsPrestableDomain g D) (hr : 2 < 2 * g + Nat.card (N ⊕ R))
+    (hD : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') (i : D.ι) :
+    0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := isPrestableDomain_iff.mp h
+  have := Fintype.ofFinite N
+  have := Fintype.ofFinite R
+  have hs : (dualGraph (fun i ↦ surfaceGenus (D.X i)) D.marking).IsStable := by
+    refine (DualGraph.isStable_iff_forall_not_stabilizationStep _ ?_).mpr fun G hG ↦ ?_
+    · rw [hg, ← Nat.card_eq_fintype_card]
+      omega
+    · obtain ⟨D', hD'⟩ := AuxiliaryMarkedCurve.exists_contractionStep_iff.mpr ⟨G, hG⟩
+      exact hD D' hD'
+  rw [isStable_dualGraph_iff] at hs
+  simpa only [Marking.specialPoints_def] using hs i
+
+/-- **A prestable domain admitting no contraction step is a stable domain curve**, in the stable
+range `2 < 2g + n + r`. -/
+theorem isStableDomainCurve_of_forall_not_contractionStep
+    (h : IsPrestableDomain g C) (hr : 2 < 2 * g + n + r)
+    (hC : ∀ C', ¬ AuxiliaryMarkedCurve.ContractionStep C C') : IsStableDomainCurve g C :=
+  ⟨h, h.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    (by simpa [add_assoc] using hr) hC⟩
+
+/-- **The stabilized curve is stable.** Let `C` be a prestable domain of genus `g` with finitely
+many distinguished marks `N`, with `2 < 2g + #N`. Forget its auxiliary marks and contract
+genus-zero tails and bridges until no step applies: every component of the resulting curve `D`
+satisfies `2 gᵢ - 2 + nᵢ > 0`. With `IsPrestableDomain.of_reflTransGen_contractionStep`, which
+gives that `D` is a prestable domain of genus `g`, this says that `D` is stable. -/
+theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary
+    {N R : Type} [Finite N] {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N Empty} (h : IsPrestableDomain g C)
+    (hr : 2 < 2 * g + Nat.card N)
+    (hs : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep C.forgetAuxiliary D)
+    (hD : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') (i : D.ι) :
+    0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard :=
+  two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    (h.forgetAuxiliary.of_reflTransGen_contractionStep hs) (by simpa using hr) hD i
+
+end IsPrestableDomain
 
 end IsStableDomainCurve
 
