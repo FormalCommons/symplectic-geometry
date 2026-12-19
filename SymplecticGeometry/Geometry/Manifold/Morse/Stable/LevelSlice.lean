@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 
 /-!
 # Flowing down between level slices of an unstable manifold
@@ -20,7 +21,8 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 
 Near a point `x` of a trajectory from `a` to `b`, with `f b < d < f a`, the level point on `d`
 is as regular as `f` is at the crossing point. The orbits of the points near `x` cross each level
-at most once, since `x` is regular and so are the points near it (they are not rest points), and
+at most once, since `x` is regular and so are the points near it (they are not rest points;
+see `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOf_apply_flow_eq`), and
 they all cross `d`, near the crossing of the orbit of `x`. There `df (X) < 0`, as the crossing
 point lies on the same trajectory. So the library's results on the map to a level,
 `TauCeti.contMDiffAt_flow_levelCrossingTime` and `TauCeti.ker_mfderiv_flow_levelCrossingTime`
@@ -46,8 +48,6 @@ constant near `x`, that derivative takes values in the kernel of `df` at the cro
   Ceti's `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_midpoint`, from the middle level to
   any level, and its proof is that of Tau Ceti's lemma, through
   `Flow.bijOn_flow_levelCrossingTime`.
-* `TauCeti.IsAdaptedPseudoGradient.eventually_strictAnti_flow_of_mfderiv_ne_zero`: `f` strictly
-  decreases along the orbits of the points near a regular point.
 * `TauCeti.IsAdaptedPseudoGradient.eventually_exists_apply_flow_eq`: the orbits of the points
   near a connecting trajectory cross its intermediate levels.
 * `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`: the level point is `C^n` near a
@@ -173,23 +173,6 @@ theorem bijOn_levelPoint_unstableSet_inter_stableSet_inter_level {a b : M} {c c'
 
 /-! ### Smoothness of the level point near a connecting trajectory -/
 
-/-- **Orbits near a regular point are strictly descending.** If `x` is a regular point of `f`, then
-`f` strictly decreases along the orbit of every point near `x`. -/
-theorem eventually_strictAnti_flow_of_mfderiv_ne_zero {x : M}
-    (hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0) :
-    ∀ᶠ y in 𝓝 x, StrictAnti fun t ↦ f (hX.flow t y) := by
-  -- `f` drops along the orbit of `x` by time `1`, hence along that of each nearby `y`, which is
-  -- therefore not a rest point, so not a critical point.
-  have h1 : f (hX.flow 1 x) < f x := by
-    simpa using hX.strictAnti_flow_of_mfderiv_ne_zero hx one_pos
-  have hcont : Continuous fun y ↦ f (hX.flow 1 y) - f y :=
-    (hX.mdifferentiable.continuous.comp (hX.contMDiff_flow_apply 1).continuous).sub
-      hX.mdifferentiable.continuous
-  filter_upwards [hcont.continuousAt.eventually (gt_mem_nhds (sub_neg.2 h1))] with y hy
-  refine hX.strictAnti_flow_of_mfderiv_ne_zero fun hy0 ↦ ?_
-  rw [hX.flow_apply_of_mfderiv_eq_zero hy0, sub_self] at hy
-  exact hy.false
-
 /-- **Orbits near a connecting trajectory cross its intermediate levels.** If `x` lies on a
 trajectory from `a` to `b` and `f b < c < f a`, then the orbit of every point near `x` meets the
 level `{f = c}`. -/
@@ -204,17 +187,6 @@ theorem eventually_exists_apply_flow_eq {a b x : M}
   filter_upwards [hlim.eventually (hX.eventually_exists_mem_Icc_apply_flow_eq hab hz one_pos)]
     with y ⟨σ, _, hσ⟩
   exact ⟨σ + T, by rw [Flow.map_add, hσ, hT]⟩
-
-/-- The flow of the field `X`, in the sense of `TauCeti.flowOf`, is the flow `hX.flow`. -/
-theorem flowOf_eq_flow : flowOf X = ⇑hX.flow :=
-  funext fun t ↦ funext fun y ↦ by rw [flowOf_apply, hX.flow_apply]
-
-/-- **Orbits near a regular point cross each level at most once.** -/
-theorem eventually_subsingleton_setOf_apply_flow_eq {x : M}
-    (hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0) (c : ℝ) :
-    ∀ᶠ y in 𝓝 x, {t | f (hX.flow t y) = c}.Subsingleton :=
-  (hX.eventually_strictAnti_flow_of_mfderiv_ne_zero hx).mono fun _ hy _ hs _ ht ↦
-    hy.injective (hs.trans ht.symm)
 
 /-- **`X` crosses the levels of a connecting trajectory downwards.** If `x` lies on a trajectory
 from `a` to `b` and `f b < c < f a`, then `df (X) < 0` at the level point of `x` on `c`. -/

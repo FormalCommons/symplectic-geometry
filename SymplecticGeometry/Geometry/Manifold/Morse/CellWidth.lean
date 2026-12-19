@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Category.TopPair
 public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 import SymplecticGeometry.Topology.Category.TopPair
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # Changing the width of a Morse characteristic map of pairs
@@ -36,7 +37,7 @@ moves it linearly and keeps the sphere below the lower level through its square,
 negative disc bundle, and the homotopy shrinks the larger disc onto the smaller one, instead of
 widening the smaller disc onto the larger one, so that no rescaling of the source is needed. Since
 the source is the disc pair and not a pair of nested subsets, the homotopy of pairs is built from
-its map of ambient spaces by `TopPair.homotopic_of_homotopy_fst`.
+its map of ambient spaces by `TopPair.homotopic_of_homotopy_fst_ofInclusion`.
 
 ## Main results
 
@@ -143,44 +144,22 @@ theorem homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion (hk : k 
       continuous_toFun := hcont.subtype_mk _ }
   have hH (q : unitInterval × TopCat.disk.{u} k) :
       (H q : M) = morseCellMap ψ hk ε (morseCellShrinkFactor ε ε' q.1 • q.2.down.val) := rfl
-  -- Both maps of pairs, read through `TopPair.ofSubsetPreimageValIso`, are maps into a pair of
-  -- the form `(X, A)`, to which `TopPair.homotopic_of_homotopy_fst` applies.
-  set e := TopPair.ofSubsetPreimageValIso (X := TopCat.of M)
-    (sublevel_mono f (by linarith : c - ε' ≤ c + ε))
-  suffices h : TopPair.Homotopic
-      ((morseCharacteristicPairMap hdisc hf hk (hε'.trans hε) ≫
-        sublevelPairInclusion f (by linarith) (by linarith : c - ε' ≤ c + ε) (by linarith)
-          le_rfl) ≫ e.inv)
-      ((morseCharacteristicPairMap (closedBall_sqrt_inter_subset_of_le hε hdisc) hf hk hε' ≫
-        sublevelPairInclusion f (by linarith) (by linarith : c - ε' ≤ c + ε) le_rfl
-          (by linarith)) ≫ e.inv) by
-    obtain ⟨G⟩ := h
-    have G' := (TopPair.Homotopy.refl e.hom).comp G
-    rw [Category.assoc, Category.assoc, e.inv_hom_id, Category.comp_id, Category.assoc,
-      Category.assoc, e.inv_hom_id, Category.comp_id] at G'
-    exact ⟨G'⟩
-  refine TopPair.homotopic_of_homotopy_fst
+  refine TopPair.homotopic_of_homotopy_fst_ofInclusion
     { toContinuousMap := H
       map_zero_left w := Subtype.ext ?_
       map_one_left w := Subtype.ext ?_ } ?_
   · simp only [ContinuousMap.toFun_eq_coe, hH, morseCellShrinkFactor, Set.Icc.coe_zero, zero_mul,
-      sub_zero, one_smul, TopPair.Hom.fst_comp, e, TopPair.ofSubsetPreimageValIso_inv_fst,
-      TopCat.hom_comp, TopCat.hom_id, ContinuousMap.comp_apply, ContinuousMap.id_apply,
-      sublevelPairInclusion_fst, TopCat.hom_ofHom, morseCharacteristicPairMap_fst]
-    exact ((ContinuousMap.inclusion_apply_coe _ _).trans
-      (coe_morseCharacteristicMap_apply _ _ _ _ _)).symm
+      sub_zero, one_smul, coe_comp_sublevelPairInclusion_fst_apply, morseCharacteristicPairMap_fst]
+    exact (coe_morseCharacteristicMap_apply _ _ _ _ _).symm
   · have h1 : morseCellShrinkFactor ε ε' 1 = √(ε' / ε) := by simp [morseCellShrinkFactor]
     have h2 : ε * (ε' / ε) = ε' := by
       rcases (hε'.trans hε).eq_or_lt with h | h
       · rw [← h, div_zero, mul_zero, le_antisymm (h ▸ hε) hε']
       · rw [mul_div_cancel₀ _ h.ne']
     rw [ContinuousMap.toFun_eq_coe, hH, h1, morseCellMap_smul hk (Real.sqrt_nonneg _),
-      Real.sq_sqrt (div_nonneg hε' (hε'.trans hε)), h2]
-    simp only [TopPair.Hom.fst_comp, e, TopPair.ofSubsetPreimageValIso_inv_fst, TopCat.hom_comp,
-      TopCat.hom_id, ContinuousMap.comp_apply, ContinuousMap.id_apply, sublevelPairInclusion_fst,
-      TopCat.hom_ofHom, morseCharacteristicPairMap_fst]
-    exact ((ContinuousMap.inclusion_apply_coe _ _).trans
-      (coe_morseCharacteristicMap_apply _ _ _ _ _)).symm
+      Real.sq_sqrt (div_nonneg hε' (hε'.trans hε)), h2, coe_comp_sublevelPairInclusion_fst_apply,
+      morseCharacteristicPairMap_fst]
+    exact (coe_morseCharacteristicMap_apply _ _ _ _ _).symm
   · intro t w hw
     rw [TauCeti.diskBoundaryPair_map, mem_range_diskBoundaryInclusion_iff] at hw
     have hs := morseCellShrinkFactor_nonneg hε' hε t
