@@ -44,7 +44,8 @@ An isomorphism of tree curves, `TreeCurve.Iso`, is a biholomorphism of the norma
 matches the nodes and carries the mark of each label to the mark of the same label. It is Tau
 Ceti's `TauCeti.NodalGluing.AuxiliaryIso` for marks labelled by `L ⊕ PEmpty`, with no auxiliary
 labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl`,
-`AuxiliaryIso.symm` and `AuxiliaryIso.trans`.
+`AuxiliaryIso.symm` and `AuxiliaryIso.trans`. They make isomorphism an equivalence relation on
+the stable trees, `TreeCurve.isoSetoid`.
 
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
 with one component and no node, which is stable exactly when `L` has at least three elements;
@@ -89,6 +90,7 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve`: trees of spheres with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable`: stability of a tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso`: isomorphisms of trees of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.isoSetoid`: isomorphism of stable trees of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
@@ -298,6 +300,18 @@ theorem Iso.coe_mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
 @[simp]
 theorem Iso.apply_point (e : C.Iso C') (l : L) : e (C.marking.point l) = C'.marking.point l := by
   simpa only [markingSumEmpty_point_inl] using e.apply_inl l
+
+variable (L) in
+/-- **Isomorphism of stable trees of spheres**, as a setoid on the stable trees with marks labelled
+by `L`: two of them are related when there is an isomorphism between them. -/
+def isoSetoid [Fintype L] : Setoid {C : TreeCurve L // C.IsStable} where
+  r C C' := Nonempty (C.val.Iso C'.val)
+  iseqv := ⟨fun _ ↦ ⟨AuxiliaryIso.refl _ _ _⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ ↦ ⟨e.trans e'⟩⟩
+
+/-- Two stable trees of spheres are related by `isoSetoid` exactly when they are isomorphic. -/
+theorem isoSetoid_apply [Fintype L] {C C' : {C : TreeCurve L // C.IsStable}} :
+    isoSetoid L C C' ↔ Nonempty (C.val.Iso C'.val) :=
+  Iff.rfl
 
 /-! ### Curves with one component -/
 
