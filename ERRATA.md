@@ -4142,6 +4142,31 @@ Palais1960.
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
 
+### Milnor's rearrangement theorem in a band of a closed manifold
+
+- **Kind:** `difference`.
+- **Where:** [Milnor1965], §4, Theorem 4.1 (rearrangement of two critical
+  points of a Morse function on a triad).
+- **Difference:** Milnor works on a triad $(W; V, V')$ with exactly two
+  critical points $p$, $q$ whose trajectory sets are disjoint, and finds a
+  Morse function $g$, equal to $f$ near $V \cup V'$, with any prescribed
+  values $g(p)$, $g(q)$ in $(0, 1)$, for which the same field is
+  gradient-like. The library's
+  `TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`
+  and `exists_isAdaptedPseudoGradient_eventuallyEq_add_const`
+  (`Geometry/Manifold/Morse/Rearrangement/Band.lean`) work instead in a
+  band $f^{-1}[a, b]$ between two regular values of a Morse function on a
+  compact manifold without boundary, with two sets $P$, $Q$ of critical
+  points that no trajectory joins, shifting the values on $P$ by one
+  constant $s$ and those on $Q$ by one constant $t$; the field is Tau
+  Ceti's adapted pseudo-gradient rather than Milnor's gradient-like field.
+  For one point in each set, any values in $(a, b)$ are reached, but a
+  triad that is not a band of a closed manifold is not covered, so the two
+  statements are not comparable.
+- **Compared with:** the account of the source in #17558 and #17709; the
+  source itself was not read (the free scan found could not be rendered).
+- **Issue:** #17709.
+
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
 - **Kind:** `difference`.

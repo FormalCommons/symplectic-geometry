@@ -11,13 +11,14 @@ import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Shift
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
 import TauCeti.Data.Set.Card
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Geometry.Manifold.Morse.Stable.Breaking
 
 /-!
-# The trajectories of two unlinked sets of critical points in a band
+# The trajectories of two unlinked sets of critical points in a band, and their rearrangement
 
 Let `f` be a Morse function on a compact boundaryless manifold `M`, with an adapted pseudo-gradient
 `X` (`TauCeti.IsAdaptedPseudoGradient f X`), and let `a < b` be regular values of `f`. Split the
@@ -60,6 +61,15 @@ meet the level. A point of the band whose orbit misses the level lies on the sta
 of `P` or of `Q`; near such points, the previous step shows that `φ ∘ hX.levelPoint a` is already
 `0` (respectively `1`), so `μ` is set to that constant there.
 
+Finally, Milnor's rearranged function is `g = f + (1 - μ) · α ∘ f + μ · β ∘ f`, where
+`y ↦ y + α y` and `y ↦ y + β y` are smooth with positive derivative, equal to the identity near
+the complement of `(a, b)` and to the translations by `s` and by `t` near the values of `f` on `P`
+and on `Q` (`SymplecticGeometry.exists_contDiff_eventually_eq_const_neg_one_lt_deriv`). Since `μ`
+is constant along `X`, the derivative of `g` along `X` is `df (X)` times a convex combination of
+`1 + α' ∘ f` and `1 + β' ∘ f`, hence negative wherever `df ≠ 0`. Then `g` is `f + s` near `P`,
+`f + t` near `Q` and `f` near the other critical points, so `X` is also adapted to `g`, by
+`TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const`.
+
 ## Main definitions
 
 * `TauCeti.IsAdaptedPseudoGradient.bandTrajectorySet`: the points of the band `f⁻¹[a, b]` on the
@@ -89,6 +99,11 @@ of `P` or of `Q`; near such points, the previous step shows that `φ ∘ hX.leve
 * `TauCeti.IsAdaptedPseudoGradient.exists_contMDiffOn_mvfderiv_eq_zero_separating`: a function with
   values in `[0, 1]`, smooth with derivative zero along `X` on an open set containing the band,
   equal to `0` near `K P` and to `1` near `K Q`.
+* `TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`: Milnor's
+  rearrangement in a band, a smooth `g` equal to `f` near the complement of the open band, to
+  `f + s` near `P` and to `f + t` near `Q`, and decreasing along `X` wherever `df ≠ 0`.
+* `TauCeti.IsAdaptedPseudoGradient.exists_isAdaptedPseudoGradient_eventuallyEq_add_const`: such a
+  `g` for which `X` is an adapted pseudo-gradient.
 
 ## References
 
@@ -594,6 +609,32 @@ theorem exists_contMDiff_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
       nlinarith [mul_neg_of_pos_of_neg hpos hlt]
     · rw [(hgf_nhds hxb).mvfderiv_eq]
       exact hX.mvfderiv_apply_lt_zero x hx
+
+/-- **The rearranged function keeps the adapted pseudo-gradient.** In the setting of
+`TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`, the function `g` given
+there can be chosen so that `X` is also a pseudo-gradient adapted to `g`. Since `g` is `f` plus a
+constant near each critical point of `f`, it has the same critical points as `f`, with the same
+Morse indices (`TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`,
+`TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const`), and `X` keeps the
+Morse–Smale condition (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.congr`). -/
+theorem exists_isAdaptedPseudoGradient_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q)
+    (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hQ : Q ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
+    (hQP : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet q) (hX.flow.stableSet p)) {s t : ℝ}
+    (hs : ∀ p ∈ P, f p + s ∈ Ioo a b) (ht : ∀ q ∈ Q, f q + t ∈ Ioo a b) :
+    ∃ g : M → ℝ, IsAdaptedPseudoGradient g X ∧ (∀ᶠ x in 𝓝ˢ (f ⁻¹' (Ioo a b)ᶜ), g x = f x) ∧
+      (∀ p ∈ P, g =ᶠ[𝓝 p] fun x ↦ f x + s) ∧ (∀ q ∈ Q, g =ᶠ[𝓝 q] fun x ↦ f x + t) := by
+  obtain ⟨g, -, hgf, hgP, hgQ, hdg⟩ :=
+    exists_contMDiff_eventuallyEq_add_const hf ha hb hcrit hP hQ hPQ hQP hs ht
+  refine ⟨g, hX.of_forall_eventuallyEq_add_const hdg fun p hp ↦ ?_, hgf, hgP, hgQ⟩
+  by_cases hpb : f p ∈ Ioo a b
+  · rcases hcrit ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hp, hpb⟩ with hpP | hpQ
+    · exact ⟨s, hgP p hpP⟩
+    · exact ⟨t, hgQ p hpQ⟩
+  · exact ⟨0, ((eventually_nhdsSet_iff_forall.1 hgf) p hpb).mono fun x hx ↦ by simp [hx]⟩
 
 end IsAdaptedPseudoGradient
 
