@@ -468,6 +468,14 @@ def stratifiedChainsι (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ) (hs
       ⟨s, hs⟩).f j ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j ≫
     (stratifiedChainsDoubleComplex p L d h).ιTotal (ComplexShape.down ℕ) i j n hn
 
+theorem stratifiedChainsι_def (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n) :
+    stratifiedChainsι p L d h s i j n hs hn =
+      (biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
+          ⟨s, hs⟩).f j ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j ≫
+        (stratifiedChainsDoubleComplex p L d h).ιTotal (ComplexShape.down ℕ) i j n hn :=
+  (rfl)
+
 /-- The degree `n` of the stratified chains is the sum of the degree-`j` chains of the strata of
 codimension `i`, over `i + j = n`: morphisms out of it agree when they agree on each of these
 pieces. -/
