@@ -182,16 +182,16 @@ theorem constOrbit_apply (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀
 by `h`. -/
 def cappedOrbit (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
     (x : criticalPoints I f) (h : sphericalClasses M 1) : DiscCappedOrbit ω Ham :=
-  ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
-    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])).homotopyClass⟩
+  ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.const
+    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])⟩
 
 /-- The capped orbit of `(x, h)` is the constant orbit at `x` with the class of the constant disc
 translated by `h`. -/
 theorem cappedOrbit_def (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
     (x : criticalPoints I f) (h : sphericalClasses M 1) :
     cappedOrbit hω hε hHε x h =
-      ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
-        (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])).homotopyClass⟩ :=
+      ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.const
+        (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])⟩ :=
   (rfl)
 
 /-- The orbit of the capped orbit of `(x, h)` is the constant orbit at `x`. -/
@@ -206,8 +206,8 @@ translated by `h`. -/
 @[simp]
 theorem cappedOrbit_snd (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
     (x : criticalPoints I f) (h : sphericalClasses M 1) :
-    (cappedOrbit hω hε hHε x h).2 = h +ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
-      (fun t ↦ by rw [cappedOrbit_fst, constOrbit_apply, constOrbit_apply])).homotopyClass :=
+    (cappedOrbit hω hε hHε x h).2 = h +ᵥ DiscClass.const
+      (fun t ↦ by rw [cappedOrbit_fst, constOrbit_apply, constOrbit_apply]) :=
   (rfl)
 
 /-- Translating the capped orbit of `(x, h)` by a spherical class `h'` gives that of
@@ -249,8 +249,8 @@ theorem exists_pos_forall_bijective_cappedOrbit [I.Boundaryless] [T2Space M] [Co
     rw [← (hper ε hε hεle hHε).2]
     exact γ.property
   obtain rfl : constOrbit hω hε.ne' hHε ⟨z, hz⟩ = γ := Subtype.ext hγ
-  exact ⟨(⟨z, hz⟩, q -ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
-    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])).homotopyClass), by
+  exact ⟨(⟨z, hz⟩, q -ᵥ DiscClass.const
+    (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])), by
       dsimp only
       rw [cappedOrbit_def, vsub_vadd]⟩
 
