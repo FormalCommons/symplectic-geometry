@@ -229,6 +229,15 @@ lemma chainComplexX_whiskerRight_hom_ext {B : C} {m : ℕ}
   Cofan.IsColimit.hom_ext (isColimitCofanMkObjOfIsColimit (tensorRight T) _ _
     (K.isColimitChainComplexXCofan R m)) _ _ fun x ↦ by simpa using H x
 
+omit [∀ J : Type w, PreservesColimitsOfShape (Discrete J) (tensorLeft (R ⊗ S))]
+  [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight X)] in
+/-- Maps out of `R ⊗ Cₘ(K; S)` are determined on the summands of the `m`-simplices of `K`. -/
+lemma chainComplexX_whiskerLeft_hom_ext {B : C} {m : ℕ}
+    {f g : R ⊗ (K.chainComplex S).X m ⟶ B}
+    (H : ∀ x : K _⦋m⦌, (R ◁ K.ιChainComplex x) ≫ f = (R ◁ K.ιChainComplex x) ≫ g) : f = g :=
+  Cofan.IsColimit.hom_ext (isColimitCofanMkObjOfIsColimit (tensorLeft R) _ _
+    (K.isColimitChainComplexXCofan S m)) _ _ fun x ↦ by simpa using H x
+
 end TripleTensor
 
 section TripleAcyclicModels
