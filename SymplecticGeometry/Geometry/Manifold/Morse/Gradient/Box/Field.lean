@@ -29,12 +29,17 @@ atlas, in `SymplecticGeometry.Geometry.Manifold.VectorField.Chart`:
 `MDifferentiableAt.hasFDerivAt_mpullback_symm_of_eq_zero` for the derivative and
 `HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas` for the orbits.
 
+When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is moreover
+`C¹` on the target of `q`, by `ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`.
+
 ## Main results
 
 * `SymplecticGeometry.mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt`: the coordinate field
   of `-∇f` in `q` vanishes at `q c`, with derivative `A` there.
 * `SymplecticGeometry.hasDerivAt_comp_negGradientFlow`: the orbits of the negative gradient flow,
   read through `q`, move with that coordinate field in the source of `q`.
+* `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`: in a chart of the maximal `C²`
+  atlas, that coordinate field is `C¹`.
 -/
 
 public section
@@ -92,6 +97,21 @@ theorem hasDerivAt_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
   have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
   exact HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas hq
     (isMIntegralCurve_negGradientFlow g hf x s) hs
+
+omit [CompactSpace M] [T2Space M] in
+/-- **The negative gradient field read in a chart is `C¹`.** For `f` of class `C²` and `q` a
+chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is `C¹` at every point of the
+target of `q`. -/
+theorem contDiffAt_mpullback_symm_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) {z : E}
+    (hz : z ∈ q.target) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContDiffAt ℝ 1 (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)) z := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
+  exact ((g.contMDiff_neg_mgradient hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
+    (by norm_num) hq hz
 
 end SymplecticGeometry
 
