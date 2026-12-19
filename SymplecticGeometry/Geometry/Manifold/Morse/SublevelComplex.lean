@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Cell.Band
 public import TauCeti.Geometry.Manifold.Morse.TopHomology
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.CellularFiltration
 
 /-!
 # Relative (co)homology of consecutive sublevels of a Morse function ordered by index
@@ -47,6 +48,15 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_apply_eq_manifoldMorseIndex`;
   the relative cohomology vanishes for `n ≠ k`
   (`TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_apply_eq_manifoldMorseIndex`).
+* `TauCeti.IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex`: for such a
+  function, the sublevel cochain complex, with `Hⁿ(M_{n+1/2}, M_{n-1/2})` in degree `n` and the
+  connecting maps of the triples `(M_{n+3/2}, M_{n+1/2}, M_{n-1/2})` as differentials, has
+  cohomology `Hⁿ(M)` in degree `n`, over `ℤ` and any hereditary ring. The sublevels
+  `M_{q+1/2}`, `q : ℤ`, form a filtration of `M` that starts empty at `q = -1` and ends at `M`,
+  whose steps have cohomology in one degree, so this is
+  `TauCeti.filteredSpaceCochainComplexHomologyIso`
+  (`SymplecticGeometry.AlgebraicTopology.Cohomology.CellularFiltration`), the argument by which
+  cellular cohomology computes singular cohomology.
 
 The case of a band with several critical values, all of index `k`, in degree `k` is not treated
 here.
@@ -54,7 +64,8 @@ here.
 ## References
 
 * [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], Section 7.
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2, Lemma 2.34.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.2, Lemma 2.34, and Section 3.1,
+  Theorem 3.5.
 -/
 
 public section
@@ -103,6 +114,15 @@ theorem isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex (k : ℕ)
     have := Nat.cast_injective this
     omega
 
+/-- If the value of `f` at each critical point is its Morse index, `z + 1/2` is a regular value
+of `f` for every integer `z`. -/
+theorem isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex (z : ℤ) :
+    IsRegularValue I 𝓘(ℝ) f ((z : ℝ) + 1 / 2) :=
+  isRegularValue_of_apply_eq_manifoldMorseIndex hself fun m hm ↦ by
+    have : ((2 * m : ℤ) : ℝ) = ((2 * z + 1 : ℤ) : ℝ) := by push_cast; linarith
+    have := Int.cast_injective this
+    omega
+
 /-- If the value of `f` at each critical point is its Morse index, the critical points of `f` with
 value in `[k - 1/2, k + 1/2]` are those of index `k`. -/
 theorem manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex (k : ℕ) {x : M}
@@ -123,6 +143,12 @@ theorem apply_eq_of_apply_eq_manifoldMorseIndex (k : ℕ) :
   rw [hself x hx, (manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex hself k hx).2 hfx]
 
 end SelfIndexingValues
+
+/-- The sublevels `{f ≤ q + 1/2}`, `q : ℤ`, of a real function form an increasing family of
+subsets. -/
+theorem monotone_setOf_le_intCast_add_half (f : M → ℝ) :
+    Monotone fun q : ℤ ↦ ({x | f x ≤ (q : ℝ) + 1 / 2} : Set (TopCat.of M)) :=
+  fun _ _ h ↦ sublevel_mono f (by gcongr)
 
 variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space M]
 
@@ -245,6 +271,76 @@ theorem IsMorse.isZero_singularCohomology_sublevelPair_of_apply_eq_manifoldMorse
     (isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex hself k)
     (fun p hp ↦ (manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex hself k hp.1).2 hp.2)
     V N hn
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] in
+/-- **A self-indexing Morse function is nonnegative.** A Morse function on a compact manifold
+whose value at each critical point is its Morse index takes no negative value: it attains its
+minimum at a critical point. -/
+theorem IsMorse.nonneg_of_apply_eq_manifoldMorseIndex (hf : IsMorse I f)
+    (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p) (x : M) : 0 ≤ f x := by
+  obtain ⟨y, -, hy⟩ := isCompact_univ.exists_isMinOn ⟨x, Set.mem_univ x⟩
+    hf.contMDiff.continuous.continuousOn
+  have hcrit := IsLocalMin.mem_criticalPoints (I := I) (hy.isLocalMin Filter.univ_mem)
+    BoundarylessManifold.isInteriorPoint
+  have h₁ : f y ≤ f x := hy (Set.mem_univ x)
+  exact (hself y hcrit ▸ Nat.cast_nonneg _ : (0 : ℝ) ≤ f y).trans h₁
+
+/-- The steps `({f ≤ j + 1/2}, {f ≤ j - 1/2})` of the sublevel filtration of a self-indexing Morse
+function on a compact manifold have relative cohomology only in degree `j`. -/
+private theorem IsMorse.isZero_singularCohomology_setOf_le_intCast_add_half
+    (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p) (hf : IsMorse I f)
+    {R : Type*} [CommRing R] [∀ W : ModuleCat.{u} R, HasProjectiveDimensionLE W 1]
+    (V N : ModuleCat.{u} R) [Module.Projective R V] (j : ℤ) (n : ℕ) (hn : (n : ℤ) ≠ j) :
+    IsZero ((TopPair.ofInclusion (monotone_setOf_le_intCast_add_half f
+      (by lia : j - 1 ≤ j))).singularCohomology V R N n) := by
+  have hab : (((j - 1 : ℤ) : ℝ) + 1 / 2) ≤ (j : ℝ) + 1 / 2 := by push_cast; linarith
+  -- A critical point in the band `[j - 1/2, j + 1/2]` has index `j`.
+  have hband : ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (((j - 1 : ℤ) : ℝ) + 1 / 2) ((j : ℝ) + 1 / 2),
+      (manifoldMorseIndex I f p : ℤ) = j := by
+    rintro p ⟨hp, h₁, h₂⟩
+    rw [hself p hp] at h₁ h₂
+    have h₃ : ((manifoldMorseIndex I f p : ℤ) : ℝ) < ((j + 1 : ℤ) : ℝ) := by push_cast; linarith
+    have h₄ : ((j - 1 : ℤ) : ℝ) < ((manifoldMorseIndex I f p : ℤ) : ℝ) := by
+      push_cast at h₁ ⊢; linarith
+    have := Int.cast_lt.1 h₃
+    have := Int.cast_lt.1 h₄
+    lia
+  refine hf.isZero_singularCohomology_sublevelPair_of_manifoldMorseIndex_eq hab
+    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+    (isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex hself _)
+    (isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex hself _)
+    (k := if 0 ≤ j then j.toNat else n + 1) (fun p hp ↦ ?_) V N ?_
+  · have := hband p hp
+    split_ifs with h <;> lia
+  · split_ifs with h <;> lia
+
+/-- **The sublevel cochain complex of a self-indexing Morse function computes the cohomology of the
+manifold.** Let `f` be a Morse function on a compact boundaryless manifold `M` whose value at each
+critical point is its Morse index. The cochain complex `TauCeti.filteredSpaceCochainComplex` of the
+sublevels `M_{q + 1/2} = {f ≤ q + 1/2}` has in degree `n` the relative cohomology
+`Hⁿ(M_{n + 1/2}, M_{n - 1/2}; V, N)`, whose differential is the connecting map of the triple
+`(M_{n + 3/2}, M_{n + 1/2}, M_{n - 1/2})`. Its cohomology in degree `n` is `Hⁿ(M; V, N)`, for every
+projective module `V` over a hereditary commutative ring (such as `ℤ`) and every module `N`. -/
+def IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex (hf : IsMorse I f)
+    (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
+    {R : Type*} [CommRing R] [∀ W : ModuleCat.{u} R, HasProjectiveDimensionLE W 1]
+    (V N : ModuleCat.{u} R) [Module.Projective R V] (n : ℕ) :
+    (filteredSpaceCochainComplex V R N (monotone_setOf_le_intCast_add_half f)).homology n ≅
+      (TopCat.of M).singularCohomology V R N n :=
+  filteredSpaceCochainComplexHomologyIso (monotone_setOf_le_intCast_add_half f)
+    (hf.isZero_singularCohomology_setOf_le_intCast_add_half hself V N)
+    -- Membership in a sublevel is, by definition, the inequality on the value.
+    (Set.eq_empty_of_forall_notMem fun x (hx : f x ≤ ((-1 : ℤ) : ℝ) + 1 / 2) ↦ by
+      have := hf.nonneg_of_apply_eq_manifoldMorseIndex hself x
+      push_cast at hx
+      linarith)
+    (b := ⌈⨆ x, f x⌉) (Set.eq_univ_of_forall fun x ↦ by
+      have := le_ciSup (isCompact_range hf.contMDiff.continuous).bddAbove x
+      have := Int.le_ceil (⨆ x, f x)
+      -- As above, membership in the sublevel is the inequality.
+      change f x ≤ _
+      linarith)
+    n
 
 end SelfIndexing
 
