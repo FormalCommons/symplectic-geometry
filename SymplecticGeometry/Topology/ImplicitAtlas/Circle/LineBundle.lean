@@ -129,6 +129,9 @@ private def sphereOne : Metric.sphere (0 : 𝕃 1) 1 :=
   ⟨(CharacterLine.toComplex _).symm 1, by
     rw [mem_sphere_zero_iff_norm, CharacterLine.norm_toComplex_symm, norm_one]⟩
 
+private theorem coe_sphereOne : (sphereOne : 𝕃 1) = (CharacterLine.toComplex _).symm 1 :=
+  (rfl)
+
 /-- The map `x ↦ [x, 1]` from $E(Y)$ to the total space of `lineBundle P`, through the bundle
 associated with the unit circle of `𝕃 1`. -/
 private def toLineBundle : totalSpace P → TotalSpace (𝕃 1) (lineBundle P) :=
@@ -141,8 +144,7 @@ private theorem toLineBundle_apply (x : totalSpace P) :
       (⟨x, rfl⟩ : fiber P (Quotient.mk _ x)) ((CharacterLine.toComplex _).symm 1)⟩ := by
   simp only [toLineBundle, Function.comp_apply, MapFiber.totalSpaceHomeomorph_symm_apply,
     AssociatedBundle.principalHomeomorph_apply, AssociatedBundle.totalSpaceMap_mk,
-    Sphere.coe_subtypeMulActionHom]
-  rfl
+    Sphere.coe_subtypeMulActionHom, coe_sphereOne]
 
 private theorem isEmbedding_toLineBundle : Topology.IsEmbedding (toLineBundle P) :=
   (AssociatedBundle.isEmbedding_totalSpaceMap _ Sphere.isEmbedding_subtypeMulActionHom).comp
@@ -214,7 +216,6 @@ theorem sphereBundleHomeomorph_symm_mk {b : baseSpace P} (p : fiber P b) (g : Ci
   exact zpow_one _
 
 end SphereBundle
-
 
 /-! The structures of Tau Ceti's associated bundles apply to `lineBundle P`. -/
 
