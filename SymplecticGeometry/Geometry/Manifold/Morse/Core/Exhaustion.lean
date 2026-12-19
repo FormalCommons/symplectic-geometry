@@ -32,7 +32,8 @@ critical point of `g` in `g⁻¹[d k, e (k + 1)]` lies on the level `v (k + 1)`,
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §3.
 * [Y. Eliashberg and N. Mishachev, *Introduction to the h-Principle*][EliashbergMishachev2002]
 -/

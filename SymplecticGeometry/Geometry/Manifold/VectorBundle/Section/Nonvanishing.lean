@@ -141,7 +141,7 @@ theorem exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
   -- Move the zeros of `σ` off `K`, inside the interior.
   let U := (𝓡∂ (n + 2)).interior M
   have hKU : IsCompact ((↑) ⁻¹' K : Set U) :=
-    (((𝓡∂ (n + 2)).isOpen_interior (n := ∞) (by simp)).isOpenEmbedding_subtypeVal.isInducing
+    (((𝓡∂ (n + 2)).isOpenEmbedding_subtypeVal_interior M).isInducing
       |>.isCompact_preimage_iff (by simpa using hKi)).2 hK
   obtain ⟨x₀, hx₀⟩ := hO hM
   obtain ⟨G, hGc, hG0, hG1⟩ := exists_homotopy_interior_ne_zero (I := 𝓡∂ (n + 2)) (by simp) σ hσ
