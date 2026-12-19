@@ -17,8 +17,8 @@ outside `tsupport f = closedBall c f.rOut`. This complements Mathlib's
 `ContDiffBump.eventuallyEq_one_of_mem_ball` and the pointwise `ContDiffBump.zero_of_le_dist`.
 
 At finitely many distinct points, bump functions of a common small radius give smooth cutoffs
-with values in `[0, 1]`, each equal to `1` near its point, supported in a given neighbourhood of
-it, and with pairwise disjoint supports
+with values in `[0, 1]`, each equal to `1` near its point and to `0` near each of the other
+points, supported in a given neighbourhood of its point, and with pairwise disjoint supports
 (`SymplecticGeometry.exists_contDiff_pairwise_disjoint_tsupport`).
 -/
 
@@ -45,12 +45,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [HasContDiffBump
 
 /-- Smooth cutoffs at finitely many distinct points `p i`: for neighbourhoods `N i` of the
 `p i`, there are smooth functions `χ i` with values in `[0, 1]`, each equal to `1` on a
-neighbourhood of `p i`, with `tsupport (χ i) ⊆ N i`, and with pairwise disjoint topological
-supports. -/
+neighbourhood of `p i` and to `0` on a neighbourhood of each `p j` with `j ≠ i`, with
+`tsupport (χ i) ⊆ N i`, and with pairwise disjoint topological supports. -/
 theorem exists_contDiff_pairwise_disjoint_tsupport {ι : Type*} [Finite ι] {p : ι → E}
     (hp : Function.Injective p) {N : ι → Set E} (hN : ∀ i, N i ∈ 𝓝 (p i)) :
     ∃ χ : ι → E → ℝ, (∀ i, ContDiff ℝ ∞ (χ i)) ∧ (∀ i x, χ i x ∈ Set.Icc 0 1) ∧
-      (∀ i, χ i =ᶠ[𝓝 (p i)] 1) ∧ (∀ i, tsupport (χ i) ⊆ N i) ∧
+      (∀ i, χ i =ᶠ[𝓝 (p i)] 1) ∧ (∀ i j, i ≠ j → χ j =ᶠ[𝓝 (p i)] 0) ∧
+      (∀ i, tsupport (χ i) ⊆ N i) ∧
       Pairwise (Function.onFun Disjoint fun i ↦ tsupport (χ i)) := by
   obtain ⟨r, hr0 : 0 < r, hN', -, hsep⟩ := (eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds
     ((eventually_all.2 fun i ↦ eventually_closedBall_subset (hN i)).and
@@ -58,8 +59,9 @@ theorem exists_contDiff_pairwise_disjoint_tsupport {ι : Type*} [Finite ι] {p :
         (U := fun _ ↦ Set.univ) fun _ _ ↦ univ_mem)))).exists (f := 𝓝[>] (0 : ℝ))
   let f : ∀ i, ContDiffBump (p i) := fun _ ↦ ⟨r / 2, r, half_pos hr0, half_lt_self hr0⟩
   refine ⟨fun i ↦ f i, fun i ↦ (f i).contDiff, fun i _ ↦ ⟨(f i).nonneg, (f i).le_one⟩,
-    fun i ↦ (f i).eventuallyEq_one, fun i ↦ (f i).tsupport_eq.trans_subset (hN' i),
-    fun i j hij ↦ ?_⟩
+    fun i ↦ (f i).eventuallyEq_one, fun i j hij ↦ (f j).eventuallyEq_zero_of_rOut_lt_dist ?_,
+    fun i ↦ (f i).tsupport_eq.trans_subset (hN' i), fun i j hij ↦ ?_⟩
+  · linarith [hsep _ (Set.mem_range_self i) _ (Set.mem_range_self j) (hp.ne hij)]
   simp only [Function.onFun, ContDiffBump.tsupport_eq]
   exact closedBall_disjoint_closedBall (by
     linarith [hsep _ (Set.mem_range_self i) _ (Set.mem_range_self j) (hp.ne hij)])

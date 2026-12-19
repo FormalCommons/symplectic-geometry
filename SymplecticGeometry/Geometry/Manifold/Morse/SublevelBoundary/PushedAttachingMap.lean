@@ -82,23 +82,21 @@ include hφ hkp hε hdisc hd hgap
 /-- **The attaching sphere pushed down to a lower level.** Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`, the map
 `∂Dᵏ ⟶ M_d` into the sublevel `{f ≤ d}` that sends `w` to the point on the level `d` of the orbit
-of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`. -/
+of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`: the map
+`TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap` with its values in `M_d`. -/
 noncomputable def pushedMorseAttachingMap : TopCat.diskBoundary.{u} k ⟶ TopCat.of {x | f x ≤ d} :=
   TopCat.ofHom
-    { toFun w := ⟨hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
-          w.down),
-        ((hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc hd
-          hgap).mapsTo w.down.property).2.le⟩
-      continuous_toFun := ((hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd
-        hgap).comp_continuous (continuous_subtypeVal.comp continuous_uliftDown)
-        fun w ↦ w.down.property).subtype_mk _ }
+    { toFun w := ⟨hX.pushedMorseSphereMap φ hk ε d w.down,
+        (hX.apply_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap w.down).le⟩
+      continuous_toFun := ((hX.continuous_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd
+        hgap).comp continuous_uliftDown).subtype_mk _ }
 
-/-- The pushed-down attaching map sends `w` to the point on the level `d` of the orbit of
-`ψ⁻¹(√ε • (w, 0))`. -/
+/-- The pushed-down attaching map sends `w` to `σ_d w`, the point on the level `d` of the orbit
+of `ψ⁻¹(√ε • (w, 0))`. -/
 @[simp]
 theorem coe_pushedMorseAttachingMap_apply (w : TopCat.diskBoundary.{u} k) :
     (hX.pushedMorseAttachingMap φ hφ hk hkp hε hdisc hd hgap w : M) =
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w.down) :=
+      hX.pushedMorseSphereMap φ hk ε d w.down :=
   (rfl)
 
 /-- **Pushing the attaching sphere down does not change its homotopy class.** Under the hypotheses
@@ -127,7 +125,8 @@ theorem homotopic_morseAttachingMap_pushedMorseAttachingMap
   · rw [OpenPartialHomeomorph.coe_morseAttachingMap_apply]
     exact (Flow.map_zero_apply _ _).symm
   · rw [TopCat.hom_comp, ContinuousMap.comp_apply, TopCat.hom_ofHom, coe_sublevelInclusion_apply,
-      coe_pushedMorseAttachingMap_apply, levelPoint_def, Function.comp_apply]
+      coe_pushedMorseAttachingMap_apply, pushedMorseSphereMap_apply, levelPoint_def,
+      Function.comp_apply]
   -- Along the way, `f` stays below its value `f p - ε` on the attaching sphere.
   have hs : (0 : ℝ) ≤ (1 - t) * 0 + t * Flow.levelCrossingTime hX.flow f d (cell w.down) := by
     simpa using mul_nonneg ht.1 (hX.levelCrossingTime_nonneg_of_mem_unstableSet_inter_level hd hcp

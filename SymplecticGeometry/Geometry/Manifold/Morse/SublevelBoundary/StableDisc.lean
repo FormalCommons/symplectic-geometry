@@ -5,13 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
@@ -25,7 +25,7 @@ on the level `c`. In the chart `D.chart q`, the function is
 radius `√(2ε)` in its target. This file sets up the pieces with which the homology of the band is
 read near `q`:
 
-* `TauCeti.MorseOrientation.BandCellChoice.negativeCoord`: the map `ν_q : M → ℝᵐ` that takes the
+* `TauCeti.MorseOrientation.negativeCoord`: the map `ν_q : M → ℝᵐ` that takes the
   first `m` coordinates of `D.chart q`, those of negative weight;
 * `TauCeti.MorseOrientation.BandCellChoice.stableDisc`: the disc `S_q` of the points of the chart
   source where `ν_q` vanishes and the chart has norm at most `√ε`. It is the image under the
@@ -165,64 +165,77 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type u} [To
   [ChartedSpace E M] [FiniteDimensional ℝ E] {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {𝔬 : MorseOrientation f X} {a b c : ℝ}
 
-namespace MorseOrientation.BandCellChoice
+namespace MorseOrientation
 
-variable (D : 𝔬.BandCellChoice a b c) {m : ℕ}
+variable (𝔬) {m : ℕ}
 
 /-- The map `ν_q : M → ℝᵐ` of a critical point `q` of index `m` on the level `c`: the first `m`
-coordinates of the chart `D.chart q`, the coordinates of negative weight. It is meaningful on the
-source of the chart. -/
+normalized coordinates of the Morse chart `𝔬.chart q` (`TauCeti.MorseChart.normalizedChartTake`),
+the coordinates of negative weight. It is meaningful on the source of the chart. -/
 def negativeCoord
     (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
-      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) (y : M) :
-    EuclideanSpace ℝ (Fin m) :=
-  EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) (D.chart q.val y)
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) : M → EuclideanSpace ℝ (Fin m) :=
+  (𝔬.chart q.val).normalizedChartTake (q.property ▸ manifoldMorseIndex_le_finrank)
 
 variable (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
   manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m})
 
 theorem negativeCoord_def :
-    D.negativeCoord q =
-      EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) ∘ D.chart q.val :=
+    𝔬.negativeCoord q =
+      (𝔬.chart q.val).normalizedChartTake (q.property ▸ manifoldMorseIndex_le_finrank) :=
   (rfl)
 
+/-- `ν_q` vanishes at the critical point `q`, the centre of the chart. -/
+@[simp]
+theorem negativeCoord_self : 𝔬.negativeCoord q q = 0 := by
+  rw [negativeCoord_def, MorseChart.normalizedChartTake_self]
+
+end MorseOrientation
+
+namespace MorseOrientation.BandCellChoice
+
+variable (D : 𝔬.BandCellChoice a b c) {m : ℕ}
+  (q : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+    manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m})
+
 theorem negativeCoord_apply (y : M) (j : Fin m) :
-    D.negativeCoord q y j =
+    𝔬.negativeCoord q y j =
       D.chart q.val y (Fin.castLE (q.property ▸ manifoldMorseIndex_le_finrank) j) := by
-  rw [negativeCoord_def, Function.comp_apply, EuclideanSpace.take_apply]
+  rw [negativeCoord_def, MorseChart.normalizedChartTake_apply, coe_chart]
+
+/-- `ν_q` is the first `m` coordinates of the chart `D.chart q`. -/
+theorem negativeCoord_eq_take (y : M) :
+    𝔬.negativeCoord q y =
+      EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) (D.chart q.val y) := by
+  rw [negativeCoord_def, MorseChart.normalizedChartTake_def, coe_chart]
 
 /-- `ν_q` vanishes at `y` exactly when the first `m` coordinates of `D.chart q` vanish at `y`. -/
 theorem negativeCoord_eq_zero_iff {y : M} :
-    D.negativeCoord q y = 0 ↔ ∀ j : Fin (finrank ℝ E), j.val < m → D.chart q.val y j = 0 :=
-  EuclideanSpace.take_eq_zero_iff _
-
-/-- `ν_q` vanishes at the critical point `q`, the centre of the chart. -/
-theorem negativeCoord_self : D.negativeCoord q q = 0 := by
-  rw [negativeCoord_def, Function.comp_apply, coe_chart, MorseChart.normalizedChart_apply_self,
-    EuclideanSpace.take_zero]
+    𝔬.negativeCoord q y = 0 ↔ ∀ j : Fin (finrank ℝ E), j.val < m → D.chart q.val y j = 0 := by
+  rw [negativeCoord_def, MorseChart.normalizedChartTake_eq_zero_iff, coe_chart]
 
 /-- `ν_q` is continuous on the source of the chart. -/
-theorem continuousOn_negativeCoord : ContinuousOn (D.negativeCoord q) (D.chart q.val).source :=
-  (EuclideanSpace.continuous_take _).comp_continuousOn
-    (D.chart q.val).toOpenPartialHomeomorph.continuousOn
+theorem continuousOn_negativeCoord : ContinuousOn (𝔬.negativeCoord q) (D.chart q.val).source := by
+  rw [negativeCoord_def, chart_source]
+  exact ((𝔬.chart q.val).continuousOn_normalizedChartTake _).mono inter_subset_left
 
 /-- Where `ν_q` vanishes on the source of the chart, `f` is `c` plus the square of the norm of the
 chart. -/
 theorem apply_eq_add_norm_sq {y : M} (hy : y ∈ (D.chart q.val).source)
-    (h0 : D.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
+    (h0 : 𝔬.negativeCoord q y = 0) : f y = c + ‖D.chart q.val y‖ ^ 2 := by
   rw [chart_source] at hy
-  rw [negativeCoord_def, Function.comp_apply, coe_chart] at h0
+  rw [D.negativeCoord_eq_take q, coe_chart] at h0
   rw [coe_chart, (𝔬.chart q.val).apply_eq_add_norm_sq_of_take_eq_zero q.property _ hy.1 h0,
     q.val.property]
 
 /-- The **stable disc** `S_q` of a critical point `q` of index `m` on the level `c`: the points of
 the source of `D.chart q` where `ν_q` vanishes and the chart has norm at most `√ε`. -/
 def stableDisc : Set M :=
-  {y ∈ (D.chart q.val).source | D.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε}
+  {y ∈ (D.chart q.val).source | 𝔬.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε}
 
 theorem mem_stableDisc_iff {y : M} :
     y ∈ D.stableDisc q ↔
-      y ∈ (D.chart q.val).source ∧ D.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε :=
+      y ∈ (D.chart q.val).source ∧ 𝔬.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε :=
   Iff.rfl
 
 /-- The stable disc is the image, under the inverse of the chart, of the closed disc of radius
@@ -235,7 +248,8 @@ theorem stableDisc_eq_image :
   constructor
   · rintro ⟨hy, h0, hr⟩
     exact ⟨D.chart q.val y,
-      ⟨mem_closedBall_zero_iff.2 hr, mem_preimage.2 (mem_singleton_iff.2 h0)⟩,
+      ⟨mem_closedBall_zero_iff.2 hr, mem_preimage.2 (mem_singleton_iff.2
+        ((D.negativeCoord_eq_take q y).symm.trans h0))⟩,
       (D.chart q.val).toPartialEquiv.left_inv hy⟩
   · rintro ⟨v, hv, rfl⟩
     have ht := closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
@@ -243,7 +257,7 @@ theorem stableDisc_eq_image :
     have hv' : D.chart q.val ((D.chart q.val).toPartialEquiv.symm v) = v :=
       (D.chart q.val).toPartialEquiv.right_inv ht
     refine ⟨(D.chart q.val).toPartialEquiv.map_target ht, ?_, ?_⟩
-    · rw [negativeCoord_def, Function.comp_apply, hv']
+    · rw [D.negativeCoord_eq_take q, hv']
       exact mem_singleton_iff.1 (mem_preimage.1 hv.2)
     · rw [hv']
       exact mem_closedBall_zero_iff.1 hv.1
@@ -263,7 +277,7 @@ theorem isClosed_stableDisc [T2Space M] : IsClosed (D.stableDisc q) :=
 
 /-- The critical point `q` lies on its stable disc. -/
 theorem self_mem_stableDisc : (q : M) ∈ D.stableDisc q := by
-  refine ⟨D.mem_chart_source q.val, D.negativeCoord_self q, ?_⟩
+  refine ⟨D.mem_chart_source q.val, 𝔬.negativeCoord_self q, ?_⟩
   rw [coe_chart, MorseChart.normalizedChart_apply_self, norm_zero]
   exact Real.sqrt_nonneg _
 
@@ -339,7 +353,7 @@ theorem stableDisc_subset_stableDiscNeighborhood :
 
 /-- **The neighbourhood meets the zero set of `ν_q` exactly in the stable disc.** -/
 theorem stableDiscNeighborhood_inter_preimage_zero :
-    D.stableDiscNeighborhood q ∩ D.negativeCoord q ⁻¹' {0} = D.stableDisc q := by
+    D.stableDiscNeighborhood q ∩ 𝔬.negativeCoord q ⁻¹' {0} = D.stableDisc q := by
   refine Subset.antisymm (fun y ⟨hy, h0⟩ ↦ ⟨hy.1, h0, ?_⟩) fun y hy ↦
     ⟨D.stableDisc_subset_stableDiscNeighborhood q hy, hy.2.1⟩
   have h := hy.2.1
@@ -350,8 +364,8 @@ theorem stableDiscNeighborhood_inter_preimage_zero :
 theorem stableDiscNeighborhood_eq_stableDisc_of_eq_zero (hm : m = 0) :
     D.stableDiscNeighborhood q = D.stableDisc q := by
   subst hm
-  have h : D.negativeCoord q ⁻¹' {0} = univ :=
-    eq_univ_of_forall fun y ↦ Subsingleton.elim (D.negativeCoord q y) 0
+  have h : 𝔬.negativeCoord q ⁻¹' {0} = univ :=
+    eq_univ_of_forall fun y ↦ Subsingleton.elim (𝔬.negativeCoord q y) 0
   rw [← D.stableDiscNeighborhood_inter_preimage_zero q, h, inter_univ]
 
 /-- For a critical point of index `dim M`, the stable disc is the point itself. -/
@@ -410,7 +424,7 @@ def negativeCoordPairMap :
       ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m))))) :=
   ofSubsetMap
     (TopCat.ofHom ⟨fun z ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-        (Equiv.ulift.{u}.symm : Fin m ≃ ULift.{u} (Fin m)) (D.negativeCoord q z.val.val),
+        (Equiv.ulift.{u}.symm : Fin m ≃ ULift.{u} (Fin m)) (𝔬.negativeCoord q z.val.val),
       (LinearIsometryEquiv.continuous _).comp ((D.continuousOn_negativeCoord q).comp_continuous
         (f := fun z : ((↑) ⁻¹' D.stableDiscNeighborhood q : Set {y | f y ≤ c + D.ε}) ↦
           (z.val.val : M)) (by fun_prop) fun z ↦ z.property.1)⟩)
@@ -423,7 +437,7 @@ def negativeCoordPairMap :
 theorem negativeCoordPairMap_fst_apply_ofLp
     (z : (D.stableDiscNeighborhoodPair q).fst) (j : ULift.{u} (Fin m)) :
     (Hom.fst (D.negativeCoordPairMap q) z : EuclideanSpace ℝ (ULift.{u} (Fin m))).ofLp j =
-      D.negativeCoord q z.val.val j.down := by
+      𝔬.negativeCoord q z.val.val j.down := by
   rw [negativeCoordPairMap]
   refine (congrArg (fun v : EuclideanSpace ℝ (ULift.{u} (Fin m)) ↦ v.ofLp j)
     (ofSubsetMap_fst_apply _ _ z)).trans ?_
