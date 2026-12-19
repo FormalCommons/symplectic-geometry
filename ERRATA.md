@@ -3095,6 +3095,27 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17656.
 
+### Domains of stable maps are connected
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, the moduli space of stable maps; [Pardon2016], Definitions
+  9.1.1–9.1.3.
+- **Difference:** the plan and the source ask the domain of a stable map
+  to be a compact nodal Riemann surface of arithmetic genus $g$, and say
+  nothing explicit about connectedness. The library's
+  `SymplecticGeometry.StableMap` asks the glued curve to be connected, and
+  each normalization component to be connected, as Tau Ceti's
+  `TauCeti.effectiveClasses` does, so its moduli set
+  `SymplecticGeometry.StableMap.moduli` has only connected domains. This
+  is the usual reading, under which the arithmetic genus is that of the
+  dual graph and the domains stabilize to points of the Deligne–Mumford
+  space $\overline{\mathcal M}_{g,n}$ that the source uses; but the wording
+  of the plan and of the source also admits disconnected domains.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370 (the LaTeX source of its last version).
+- **Issue:** #17627.
+
 ### Gromov compactness of stable maps is a hypothesis
 
 - **Kind:** `difference`.
