@@ -41,6 +41,10 @@ isomorphism since both restrict isomorphically to the point `q` that `φ` reads 
 
 ## Main results
 
+* `SymplecticGeometry.isIso_relativeConeHomologyZeroKSheaf_map_halfBall_inter_halfSpace`: the
+  restriction map of `relativeConeHomologyZeroKSheaf S hN` from the closed half-ball
+  `φ⁻¹ (closedBall (φ p) s)` to its part `φ⁻¹ (closedBall (φ p) s ∩ {x₀ ≥ ε})`, for `s < r` and
+  `0 < ε ≤ s / 2`, is an isomorphism.
 * `SymplecticGeometry.isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens`: the
   restriction map of `relativeConeHomologyZeroSheaf S hN` from the open half-ball `U` to
   `U ⊓ M°` is an isomorphism.
@@ -69,6 +73,76 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M} {Λ : Type w} [Ring Λ]
   (S : ModuleCat.{w} Λ)
 
+/-- **The relative cone K-sheaf from a closed half-ball to its part away from the boundary.** Let
+`M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset, and `φ`, `p`, `r`
+as in `SymplecticGeometry.isIso_relativeConeHomologyZeroKSheaf_map_halfBall_point`. For `s < r`
+and `0 < ε ≤ s / 2`, the restriction map of `relativeConeHomologyZeroKSheaf S hN` from
+`B = φ⁻¹ (closedBall (φ p) s)` to `L = φ⁻¹ (closedBall (φ p) s ∩ {x | ε ≤ x₀})` is an
+isomorphism. -/
+theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_inter_halfSpace
+    (hN : IsTameBoundarySubset n N) {p : M}
+    (φ : OpenPartialHomeomorph M {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) |
+      0 ≤ euclideanHalfSpaceFunctional (n + 1) x}) {r : ℝ}
+    (hp : p ∈ φ.source) (hp0 : euclideanHalfSpaceFunctional (n + 1) (φ p) = 0)
+    (hr : closedBall (φ p) r ⊆ φ.target)
+    (hint : ∀ y ∈ φ.source,
+      y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < euclideanHalfSpaceFunctional (n + 1) (φ y))
+    (hW : φ.chartBall p r ⊆ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N)
+    {s : ℝ} (hsr : s < r) {ε : ℝ} (hε0 : 0 < ε) (hεs : ε ≤ s / 2) {B L : Compacts M}
+    (hLB : L ≤ B) (hB : (B : Set M) = φ.symm '' closedBall (φ p) s)
+    (hL : (L : Set M) = φ.symm '' (closedBall (φ p) s ∩
+      {x | ε ≤ euclideanHalfSpaceFunctional (n + 1) x})) :
+    IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hLB).op) := by
+  let F := euclideanHalfSpaceFunctional (n + 1)
+  set e : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) :=
+    ULift.up (EuclideanSpace.single (0 : Fin (n + 1)) (1 : ℝ))
+  have hFe : F e = 1 := by simp [F, e]
+  have he : ‖e‖ = 1 := by simp [e]
+  have hball : closedBall (φ p) s ⊆ φ.target := (closedBall_subset_closedBall hsr.le).trans hr
+  set T : Set {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) | 0 ≤ F x} :=
+    closedBall (φ p) s ∩ Subtype.val ⁻¹' {y | ε ≤ F y}
+  have hTc : IsCompact T :=
+    (isCompact_closedBall _ _).inter_right
+      (isClosed_le continuous_const (F.continuous.comp continuous_subtypeVal))
+  -- the point `q` that `φ` reads as `φ p + (s / 2) e` lies in `L`
+  have hqF : 0 ≤ F ((φ p : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) + (s / 2) • e) :=
+    StrongDual.nonneg_apply_add_smul hFe (φ p).property (by linarith)
+  obtain ⟨x, hxv⟩ : ∃ x : {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) | 0 ≤ F x},
+      (x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) = φ p + (s / 2) • e :=
+    ⟨⟨_, hqF⟩, rfl⟩
+  have hxF : F x = s / 2 := by
+    rw [hxv, map_add, map_smul, hp0, hFe, smul_eq_mul, mul_one, zero_add]
+  have hxB : x ∈ closedBall (φ p) s := by
+    rw [mem_closedBall, Subtype.dist_eq, hxv, dist_self_add_left, norm_smul, he, mul_one,
+      Real.norm_of_nonneg (by linarith)]
+    linarith
+  have hxT : x ∈ T := ⟨hxB, hεs.trans hxF.ge⟩
+  have hxt := hball hxB
+  set q := φ.symm x
+  have hq : q ∈ φ.source := φ.map_target hxt
+  have hφq : φ q = x := φ.right_inv hxt
+  have hqL : ({q} : Compacts M) ≤ L := by
+    rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff, hL]
+    exact ⟨x, hxT, rfl⟩
+  -- `T` is convex in the ambient space, so star-convex about `φ q`
+  have hTconv : StarConvex ℝ ((φ q : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))))
+      (Subtype.val '' T) := by
+    refine Convex.starConvex ?_ ⟨φ q, by rw [hφq]; exact hxT, rfl⟩
+    rw [image_inter_preimage, Subtype.image_closedBall]
+    exact ((convex_closedBall _ _).inter (convex_halfSpace_ge F.toLinearMap.isLinear _)).inter
+      (convex_halfSpace_ge F.toLinearMap.isLinear _)
+  have h₁ := isIso_relativeConeHomologyZeroKSheaf_map_halfBall_point S hN φ hp hp0 hr hint hW
+    hsr (by linarith) le_rfl hq (by rw [hφq, hxv]) (hqL.trans hLB) hB (Compacts.coe_singleton q)
+  have h₂ : IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hqL).op) := by
+    rw [isIso_relativeConeHomologyZeroKSheaf_obj_map_iff]
+    exact isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary S (𝓡∂ (n + 1))
+      hN.subset_boundary F.continuous φ (fun y hy h ↦ (hint y hy).2 h) hq hTc
+      (inter_subset_left.trans hball) (fun y hy ↦ hε0.trans_le hy.2) (by rw [hφq]; exact hxT)
+      hTconv hL n
+  rw [← homOfLE_comp hqL hLB, op_comp, Functor.map_comp] at h₁
+  exact IsIso.of_isIso_comp_right _ ((relativeConeHomologyZeroKSheaf S hN).obj.map
+    (homOfLE hqL).op)
+
 /-- **The relative cone sheaf from a half-ball to its trace on the interior.** Let `M` be a
 Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset, and `φ` a chart of `M` to
 the half-space `{x | 0 ≤ x₀}` of `ULift (EuclideanSpace ℝ (Fin (n + 1)))` with `p` in its source,
@@ -91,16 +165,9 @@ theorem isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens
     IsIso ((relativeConeHomologyZeroSheaf S hN).presheaf.map
       (homOfLE (inf_le_left : U ⊓ (𝓡∂ (n + 1)).interiorOpens M ≤ U)).op) := by
   let F := euclideanHalfSpaceFunctional (n + 1)
-  set e : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) :=
-    ULift.up (EuclideanSpace.single (0 : Fin (n + 1)) (1 : ℝ))
-  have hFe : F e = 1 := by simp [F, e]
-  have he : ‖e‖ = 1 := by simp [e]
   -- the radii `s m = r - r / (m + 2)` increase to `r`, the heights `ε m` decrease to `0`
   set s : ℕ → ℝ := fun m ↦ r - r / (m + 2)
   set ε : ℕ → ℝ := fun m ↦ r / (2 * (m + 2))
-  have hs0 (m : ℕ) : 0 < s m := by
-    simp only [s, sub_pos]
-    exact div_lt_self hr0 (by linarith)
   have hsr (m : ℕ) : s m < r := sub_lt_self _ (by positivity)
   have hε0 (m : ℕ) : 0 < ε m := by positivity
   have hεs (m : ℕ) : ε m ≤ s m / 2 := by
@@ -188,54 +255,8 @@ theorem isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens
     exact (hεm (le_max_right _ _)).trans (hεm₂.trans hx)
   · -- each restriction from `K m` to `L m` is an isomorphism
     intro m
-    have hqF : 0 ≤ F ((φ p : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) + (s m / 2) • e) :=
-      StrongDual.nonneg_apply_add_smul hFe (φ p).property (by linarith [hs0 m])
-    obtain ⟨x, hxv⟩ : ∃ x : {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) | 0 ≤ F x},
-        (x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) = φ p + (s m / 2) • e :=
-      ⟨⟨_, hqF⟩, rfl⟩
-    have hxF : F x = s m / 2 := by
-      rw [hxv, map_add, map_smul, hp0, hFe, smul_eq_mul, mul_one, zero_add]
-    have hxB : x ∈ closedBall (φ p) (s m) := by
-      rw [mem_closedBall, Subtype.dist_eq, hxv, dist_self_add_left, norm_smul, he, mul_one,
-        Real.norm_of_nonneg (by linarith [hs0 m])]
-      linarith [hs0 m]
-    have hxT : x ∈ T m := ⟨hxB, (hεs m).trans hxF.ge⟩
-    have hxt := hball m hxB
-    set q := φ.symm x
-    have hq : q ∈ φ.source := φ.map_target hxt
-    have hφq : φ q = x := φ.right_inv hxt
-    have hqL : ({q} : Compacts M) ≤ L m := by
-      rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
-      exact ⟨x, hxT, rfl⟩
-    -- `T m` is convex in the ambient space, so star-convex about `φ q`
-    have hTconv : StarConvex ℝ ((φ q : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))))
-        (Subtype.val '' T m) := by
-      have hTE : Subtype.val '' T m = closedBall (φ p : ULift.{w} (EuclideanSpace ℝ
-          (Fin (n + 1)))) (s m) ∩ {x | ε m ≤ F x} := by
-        ext y
-        simp only [T, mem_image, mem_inter_iff, mem_closedBall, mem_ofPred_eq]
-        constructor
-        · rintro ⟨y, ⟨hyb, hyF⟩, rfl⟩
-          exact ⟨by rwa [Subtype.dist_eq] at hyb, hyF⟩
-        · rintro ⟨hyb, hyF⟩
-          exact ⟨⟨y, (hε0 m).le.trans hyF⟩, ⟨by rwa [Subtype.dist_eq], hyF⟩, rfl⟩
-      refine Convex.starConvex ?_ ⟨φ q, by rw [hφq]; exact hxT, rfl⟩
-      rw [hTE]
-      exact (convex_closedBall _ _).inter (convex_halfSpace_ge F.toLinearMap.isLinear _)
-    have h₁ := isIso_relativeConeHomologyZeroKSheaf_map_halfBall_point S hN φ hp hp0 hr hint hW
-      (hsr m) (by linarith [hs0 m]) le_rfl hq (by rw [hφq, hxv]) (hqL.trans (hLK m))
-      (Compacts.coe_mk _ _) (Compacts.coe_singleton q)
-    have h₂ := isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary S (𝓡∂ (n + 1))
-      hN.subset_boundary F.continuous φ (fun y hy h ↦ (hint y hy).2 h) hq (hTc m)
-      (inter_subset_left.trans (hball m)) (fun y hy ↦ (hε0 m).trans_le hy.2)
-      (by rw [hφq]; exact hxT) hTconv (L := L m) (Compacts.coe_mk _ _) n
-    have h₂' : IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hqL).op) := by
-      rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN) (homOfLE _).op,
-        Functor.comp_map, HomologicalComplex.homologyFunctor_map]
-      infer_instance
-    rw [← homOfLE_comp hqL (hLK m), op_comp, Functor.map_comp] at h₁
-    exact IsIso.of_isIso_comp_right _ ((relativeConeHomologyZeroKSheaf S hN).obj.map
-      (homOfLE hqL).op)
+    exact isIso_relativeConeHomologyZeroKSheaf_map_halfBall_inter_halfSpace S hN φ hp hp0 hr hint
+      hW (hsr m) (hε0 m) (hεs m) (hLK m) (Compacts.coe_mk _ _) (Compacts.coe_mk _ _)
 
 /-- **Small neighbourhoods on which the relative cone sheaf restricts isomorphically to the
 interior.** Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset,
@@ -254,9 +275,8 @@ theorem exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
   by_cases hpi : p ∈ (𝓡∂ (n + 1)).interior M
   · -- `V = W ⊓ M°` lies in `M°`, so the restriction is along an isomorphism of opens
     refine ⟨W ⊓ (𝓡∂ (n + 1)).interiorOpens M, inf_le_left, ⟨hpW, hpi⟩, ?_⟩
-    have : IsIso (homOfLE (inf_le_left : W ⊓ (𝓡∂ (n + 1)).interiorOpens M ⊓
-        (𝓡∂ (n + 1)).interiorOpens M ≤ W ⊓ (𝓡∂ (n + 1)).interiorOpens M)) :=
-      ⟨homOfLE (le_inf le_rfl inf_le_right), Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+    have := homOfLE_isIso_of_eq (inf_le_left : W ⊓ (𝓡∂ (n + 1)).interiorOpens M ⊓
+      (𝓡∂ (n + 1)).interiorOpens M ≤ W ⊓ (𝓡∂ (n + 1)).interiorOpens M) (inf_right_idem _ _)
     infer_instance
   · obtain ⟨φ, r, hr0, hpφ, hp0, hr, hint, hrW⟩ :=
       exists_halfBall_subset_interiorUnionInteriorOpens hp hpi (W.isOpen.mem_nhds hpW)
