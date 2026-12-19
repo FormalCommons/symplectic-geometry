@@ -21,12 +21,12 @@ maps near `0` that use only the continuity of `φ` and its group law. Over a com
 the orbits of the points near `c` stay near `c` (`Flow.eventually_forall_apply_mem_of_isCompact`),
 which is what makes the time maps defined and well behaved near `0`.
 
-* Let `A` and `B` be sets such that for `z` near `0` the forward orbit of `q.symm z` stays in
-  `q.symm '' closedBall 0 r` exactly when `z ∈ A`, and its backward orbit stays there exactly
-  when `z ∈ B`, as for the range and the kernel of a projection in a box chart. Then the time
-  maps keep `A` and `B` near `0`, uniformly over a compact set of times: the
+* Let `A` be a set such that for `z` near `0` the forward orbit of `q.symm z` stays in
+  `q.symm '' closedBall 0 r` exactly when `z ∈ A`, as for the range of a projection in a box
+  chart. Then the time maps keep `A` near `0`, uniformly over a compact set of times: the
   orbit of the image of `z` is that of `q.symm z` shifted in time by `t`, and the piece of orbit
-  between times `0` and `t` stays near `c`.
+  between times `0` and `t` stays near `c`. Applied to the reversed flow `Flow.reverse`, this
+  gives the same for a set `B` described by backward orbits, as the kernel of that projection.
 * Let `Eₛ` and `Eᵤ` be complementary subspaces of a finite-dimensional target of `q` that the
   time maps, `|t| ≤ 1`, keep near `0`. Then `φ`, read on the product `Eₛ × Eᵤ` through the
   splitting `Submodule.prodEquivOfIsCompl`, gives a map `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that satisfies
@@ -40,21 +40,22 @@ which is what makes the time maps defined and well behaved near `0`.
   `Prod.swap` conjugate of `Φ (-s)`.
 
   The point `Φ t x` is the decomposition of `q (φ t (q.symm (x.1 + x.2)))` when `φ t` keeps
-  `q.symm (x.1 + x.2)` in the source of `q`, and a chosen point outside every small box otherwise.
+  `q.symm (x.1 + x.2)` in the source of `q`, and a chosen point outside every small box otherwise,
+  unless `Eₛ × Eᵤ` is zero, where every point is `0`.
   The value of `q` outside its source means nothing, and could lie in the box: with this cut-off,
   `Φ b x` lies in the box only when `φ b` keeps `q.symm (x.1 + x.2)` in the source of `q`, and the
   group law of `φ` gives `Φ (a + b) x = Φ a (Φ b x)` for all real `a` and `b`.
 
 The main example is the negative gradient flow of a function in the box chart at a critical point
-(`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap` and
+(`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne` and
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow`).
 
 ## Main results
 
-* `Flow.eventually_forall_comp_comp_symm_mem_and_mem`: the time maps of a flow fixing `c` keep,
-  near `0`, the set of points whose forward orbit stays near `c` and that of points whose backward
-  orbit stays near `c`, uniformly over a compact set of times.
-* `Flow.eventually_comp_comp_symm_mem_and_mem`: the same for one time.
+* `Flow.eventually_forall_comp_comp_symm_mem`: the time maps of a flow fixing `c` keep, near `0`,
+  the set of points whose forward orbit stays near `c`, uniformly over a compact set of times.
+* `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`: the same for the set of points whose
+  backward orbit stays near `c`.
 * `Flow.exists_semiflow_prod_of_isCompl`: a flow fixing `c`, read through `q` on `Eₛ × Eᵤ`, is a
   semiflow on every small box, continuous in time, whose time-`s` maps, `|s| ≤ 1`, keep both axes
   and are the time maps read on `Eₛ × Eᵤ`.
@@ -75,23 +76,19 @@ section Box
 
 variable {E : Type*} [NormedAddCommGroup E] {M : Type*} [TopologicalSpace M]
 
-/-- **The time maps of a flow keep the points whose forward, or backward, orbit stays near a fixed
-point, uniformly over a compact set of times.** Let `φ` be a flow on `M` fixing `c`, `q` a
-partial homeomorphism with `c` in its source and `q c = 0`, and let `0 < ρ` and `0 < r` be such
-that for every `z` with `‖z‖ ≤ ρ`, the forward orbit of `q.symm z` stays in
-`q.symm '' closedBall 0 r` exactly when `z ∈ A`, and its backward orbit stays there exactly when
-`z ∈ B`. Then for every compact set `K` of times, the time-`t` map of `φ` read through `q` maps
-the points of `A` near `0` into `A`, and those of `B` near `0` into `B`, for every `t ∈ K` at
-once. -/
-theorem eventually_forall_comp_comp_symm_mem_and_mem (φ : Flow ℝ M)
+/-- **The time maps of a flow keep the points whose forward orbit stays near a fixed point,
+uniformly over a compact set of times.** Let `φ` be a flow on `M` fixing `c`, `q` a partial
+homeomorphism with `c` in its source and `q c = 0`, and let `0 < ρ` and `0 < r` be such that for
+every `z` with `‖z‖ ≤ ρ`, the forward orbit of `q.symm z` stays in `q.symm '' closedBall 0 r`
+exactly when `z ∈ A`. Then for every compact set `K` of times, the time-`t` map of `φ` read
+through `q` maps the points of `A` near `0` into `A`, for every `t ∈ K` at once. -/
+theorem eventually_forall_comp_comp_symm_mem (φ : Flow ℝ M)
     {c : M} (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source)
-    (hqc : q c = 0) {A B : Set E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
-    (hAB : ∀ z ∈ closedBall (0 : E) ρ,
-      ((∀ t, 0 ≤ t → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ A) ∧
-      ((∀ t, t ≤ 0 → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ B))
+    (hqc : q c = 0) {A : Set E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hA : ∀ z ∈ closedBall (0 : E) ρ,
+      (∀ t, 0 ≤ t → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ A)
     {K : Set ℝ} (hK : IsCompact K) :
-    (∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ A → (q ∘ φ t ∘ q.symm) z ∈ A) ∧
-      ∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ B → (q ∘ φ t ∘ q.symm) z ∈ B := by
+    ∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ A → (q ∘ φ t ∘ q.symm) z ∈ A := by
   set S := q.symm '' closedBall 0 r
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
   have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
@@ -116,43 +113,35 @@ theorem eventually_forall_comp_comp_symm_mem_and_mem (φ : Flow ℝ M)
       rw [hcs, hφc]
       exact inter_mem (q.open_source.mem_nhds hcq)
         ((q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds 0 hρ))
-  have hz : ∀ᶠ z in 𝓝 (0 : E), z ∈ closedBall 0 ρ := closedBall_mem_nhds 0 hρ
+  filter_upwards [htube, hsrc, closedBall_mem_nhds (0 : E) hρ] with z hzt hzs hzρ t ht hzA
+  refine (hA _ (hzs t ht).2).1 fun s hs ↦ ?_
   -- The orbit of the image of `z` is the orbit of `q.symm z` shifted by `t`.
-  have hshift {z : E} {t : ℝ} (hzs : φ t (q.symm z) ∈ q.source) (s : ℝ) :
-      φ s (q.symm (q (φ t (q.symm z)))) = φ (s + t) (q.symm z) := by
-    rw [q.left_inv hzs, Flow.map_add]
-  constructor
-  · filter_upwards [htube, hsrc, hz] with z hzt hzs hzρ t ht hzA
-    refine (hAB _ (hzs t ht).2).1.1 fun s hs ↦ ?_
-    rw [hshift (hzs t ht).1]
-    rcases le_total 0 (s + t) with h | h
-    · exact (hAB z hzρ).1.2 hzA _ h
-    · exact hzt _ (hKR ht (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩)))
-  · filter_upwards [htube, hsrc, hz] with z hzt hzs hzρ t ht hzA
-    refine (hAB _ (hzs t ht).2).2.1 fun s hs ↦ ?_
-    rw [hshift (hzs t ht).1]
-    rcases le_total (s + t) 0 with h | h
-    · exact (hAB z hzρ).2.2 hzA _ h
-    · exact hzt _ (hKR ht (mem_uIcc.2 (Or.inl ⟨h, by linarith⟩)))
+  rw [q.left_inv (hzs t ht).1, ← Flow.map_add]
+  rcases le_total 0 (s + t) with h | h
+  · exact (hA z hzρ).2 hzA _ h
+  · exact hzt _ (hKR ht (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩)))
 
-/-- **The time maps of a flow keep the points whose forward, or backward, orbit stays near a fixed
-point.** Let `φ` be a flow on `M` fixing `c`, `q` a partial homeomorphism with `c` in its source
-and `q c = 0`, and let `0 < ρ` and `0 < r` be such that for every `z` with `‖z‖ ≤ ρ`, the forward
-orbit of `q.symm z` stays in `q.symm '' closedBall 0 r` exactly when `z ∈ A`, and its backward
-orbit stays there exactly when `z ∈ B`. Then for every `t`, the time-`t` map of `φ`, read through
-`q`, maps the points of `A` near `0` into `A`, and those of `B` near `0` into `B`. -/
-theorem eventually_comp_comp_symm_mem_and_mem (φ : Flow ℝ M) {c : M}
-    (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source) (hqc : q c = 0)
-    {A B : Set E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
-    (hAB : ∀ z ∈ closedBall (0 : E) ρ,
-      ((∀ t, 0 ≤ t → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ A) ∧
-      ((∀ t, t ≤ 0 → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ B))
-    (t : ℝ) :
-    (∀ᶠ z in 𝓝 0, z ∈ A → (q ∘ φ t ∘ q.symm) z ∈ A) ∧
-      ∀ᶠ z in 𝓝 0, z ∈ B → (q ∘ φ t ∘ q.symm) z ∈ B := by
-  obtain ⟨h₁, h₂⟩ := φ.eventually_forall_comp_comp_symm_mem_and_mem hφc hcq hqc hρ hr hAB
-    isCompact_singleton (K := {t})
-  exact ⟨h₁.mono fun z hz ↦ hz t rfl, h₂.mono fun z hz ↦ hz t rfl⟩
+/-- **The time maps of a flow keep the points whose backward orbit stays near a fixed point,
+uniformly over a compact set of times.** Let `φ` be a flow on `M` fixing `c`, `q` a partial
+homeomorphism with `c` in its source and `q c = 0`, and let `0 < ρ` and `0 < r` be such that for
+every `z` with `‖z‖ ≤ ρ`, the backward orbit of `q.symm z` stays in `q.symm '' closedBall 0 r`
+exactly when `z ∈ B`. Then for every compact set `K` of times, the time-`t` map of `φ` read
+through `q` maps the points of `B` near `0` into `B`, for every `t ∈ K` at once. This is
+`Flow.eventually_forall_comp_comp_symm_mem` for the reversed flow `φ.reverse`. -/
+theorem eventually_forall_comp_comp_symm_mem_of_nonpos (φ : Flow ℝ M)
+    {c : M} (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source)
+    (hqc : q c = 0) {B : Set E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hB : ∀ z ∈ closedBall (0 : E) ρ,
+      (∀ t, t ≤ 0 → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ B)
+    {K : Set ℝ} (hK : IsCompact K) :
+    ∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ B → (q ∘ φ t ∘ q.symm) z ∈ B := by
+  have h := φ.reverse.eventually_forall_comp_comp_symm_mem (fun s ↦ by rw [reverse_apply, hφc])
+    hcq hqc hρ hr (A := B) (fun z hz ↦ by
+      rw [← hB z hz]
+      exact ⟨fun h t ht ↦ by simpa [reverse_apply] using h (-t) (by linarith),
+        fun h t ht ↦ by rw [reverse_apply]; exact h (-t) (by linarith)⟩) hK.neg
+  filter_upwards [h] with z hz t ht hzB
+  simpa [reverse_apply] using hz (-t) (by simpa using ht) hzB
 
 end Box
 
