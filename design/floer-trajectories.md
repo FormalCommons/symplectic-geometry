@@ -288,7 +288,7 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `n - (Tau Ceti's CappedOrbit.grading of ⟨x, class of D⟩) + 2 * c h`,
   well defined by `RawCap.conleyZehnderIndex_vadd`, with `c` the first
   Chern number on spherical classes; with `grading_mk`,
-  `grading_vadd : grading (h +ᵥ p) = grading p + 2 * c h`, and
+  `grading_vadd : grading ⟨x, h +ᵥ q⟩ = grading ⟨x, q⟩ + 2 * c h`, and
   the normalization `Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
   for a Morse function $f$ there is $\varepsilon_0>0$ such that for
   $0<\varepsilon\le\varepsilon_0$ every orbit of $\varepsilon f$ is constant
