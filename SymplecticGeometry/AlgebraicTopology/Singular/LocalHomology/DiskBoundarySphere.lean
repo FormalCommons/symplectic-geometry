@@ -9,9 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ExcisionDegree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.PointClass
-import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Sphere
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SphereGenerator
 
 /-!
 # The orientation of the boundary sphere of a disc from the disc pair
@@ -23,18 +21,10 @@ sends the fixed generator `TauCeti.diskFundamentalClass (m + 1)` to a class of t
 is a copy `ULift S` of `S`. This file shows that this class is a fundamental class, for every `m`,
 and orients `S` by it.
 
-* For `m ≥ 1` the class is the image of Tau Ceti's standard generator of the reduced homology of
-  the sphere (`TauCeti.singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyδ`), and its
-  image in the local homology at a point `x` is Tau Ceti's sphere class
-  `TauCeti.diskBoundaryFundamentalClass` for `S ∖ {x}`, an isomorphism
-  (`TauCeti.isIso_diskBoundaryFundamentalClass_compl_singleton`). This adapts Tau Ceti's proofs of
-  `TauCeti.isFundamentalClass_singularHomologyTopCatSphereGenerator` and of its local step
-  `TauCeti.singularHomologyToLocalHomology_singularHomologyTopCatSphereGenerator` to the
-  coefficients `ULift ℤ` of `TauCeti.diskFundamentalClass`.
-* For `m = 0` the sphere is the two poles and the class is `[-e₀] - [e₀]`
-  (`TauCeti.reducedSingularHomologyTopCatSphereIso_zero_inv_ι`); its local image at either pole is
-  the class of that pole up to sign
-  (`TauCeti.span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top`).
+The class is the image of Tau Ceti's standard generator of the reduced homology of the sphere
+(`TauCeti.singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyδ`), so it is a fundamental
+class by `TauCeti.isFundamentalClass_reducedSingularHomologyTopCatSphereIso_inv`, which holds for
+any coefficients and in every degree, `m = 0` included.
 
 The orientation is then Tau Ceti's `TauCeti.HomologicalOrientation.ofIsFundamentalClass`, whose
 fundamental class is the class itself
@@ -97,33 +87,11 @@ theorem isFundamentalClass_singularHomologyδ_diskFundamentalClass (m : ℕ) :
   rw [diskFundamentalClass_def]
   refine (isFundamentalClass_iff _).2 fun x ↦
     (congrArg (ℤ ∙ singularHomologyToLocalHomology _ x m · = ⊤) hδ).mpr ?_
-  cases m with
-  | zero =>
-    have h0 := congrArg (fun φ ↦ φ.hom (ULift.up (1 : ℤ)))
-      (reducedSingularHomologyTopCatSphereIso_zero_inv_ι.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)))
-    -- `h0` is stated over `TopCat.sphere 0`, which unfolds to the boundary of the `1`-disc.
-    erw [h0]
-    exact span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top
-      sphereMinus_ne_spherePlus (eq_sphereMinus_or_eq_spherePlus x)
-  | succ k =>
-    have hx : singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) x (k + 1)
-        (((reducedSingularHomologyTopCatSphereIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (k + 1)).inv ≫
-          (reducedSingularHomologyι (ModuleCat.of ℤ (ULift.{u} ℤ)) (k + 1)).app
-            (TopCat.diskBoundary.{u} (k + 1 + 1))).hom (ULift.up 1)) =
-        (diskBoundaryFundamentalClass (ModuleCat.of ℤ (ULift.{u} ℤ))
-          ({x}ᶜ : Set (TopCat.diskBoundary.{u} (k + 1 + 1)))).hom (ULift.up 1) := by
-      refine (singularHomologyToLocalHomology_eq_singularHomologyπ _ x _).trans ?_
-      rw [diskBoundaryFundamentalClass_def]
-      -- Both sides are the same composite, with the homology of the sphere presented as the
-      -- homology of its singular simplicial set on the left.
-      rfl
-    have h := isIso_diskBoundaryFundamentalClass_compl_singleton
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) k x
-    -- As in `TauCeti.isFundamentalClass_singularHomologyTopCatSphereGenerator`, the goal carries
-    -- the topology of the lifted metric sphere, so it is transported along `hx` by `congrArg`.
-    refine (congrArg (ℤ ∙ · = ⊤) hx).mpr ?_
-    exact (isLocalOrientation_iff_span_eq_top _ _ _).1
-      (isLocalOrientation_inv_one (@asIso _ _ _ _ _ h).symm)
+  -- The standard generator is a fundamental class of `TopCat.sphere m`, which is the boundary of
+  -- the disc up to unfolding.
+  exact (isFundamentalClass_iff _).1 (isFundamentalClass_reducedSingularHomologyTopCatSphereIso_inv
+    _ m ((ULift.moduleEquiv (R := ℤ) (M := ℤ)).symm.span_singleton_apply_eq_top_iff.2
+      Ideal.span_singleton_one)) x
 
 /-- **The fundamental class of the boundary sphere of a disc**, from the disc pair: the image of
 the fixed generator `TauCeti.diskFundamentalClass (m + 1)` of `Hₘ₊₁(Dᵐ⁺¹, ∂Dᵐ⁺¹; ℤ)` under the

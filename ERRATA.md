@@ -3477,6 +3477,39 @@ Palais1960.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 
+### Wehrheim's Theorem 2.3 only between critical points and with topological corners
+
+- **Kind:** `difference`.
+- **Where:** `EZVVT` *The circle action for small Hamiltonian functions —
+  statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) relies on
+  [Wehrheim2012] for the corners of the fixed point set, as its sources
+  (`1STCE@2`) say; `1STCE@2` cites the paper without a theorem number, and
+  taking Theorem 2.3 as the result meant is the library's reading.
+- **Difference:** for a Morse–Smale pair on a compact manifold
+  $X$, [Wehrheim2012], Theorem 2.3, makes each space of generalized
+  trajectories, with ends at critical points or on all of $X$
+  (half-infinite and finite trajectories, with a stratum of trajectories
+  of length zero), a compact metric space with the structure of a smooth
+  manifold with corners whose strata are given by the breakings.
+  `design/hamiltonian-floer-cohomology.md` (section
+  `Geometry/Manifold/Morse/GradientTrajectories.lean`, *Corners for any
+  metric*) states less:
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` and
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
+  give only topological charts and a charted space on a quadrant, for the
+  space of broken trajectories between two critical points, topologized by
+  its records on regular levels rather than by Wehrheim's metric, with the
+  depth of a point in every chart equal to its number of breaks. They give
+  no smooth structure and no statement for ends on $X$; the topological
+  structure is what `RES86@1` uses (invariance of domain). Wehrheim
+  builds smooth charts only for pairs whose metric is Euclidean in Morse
+  coordinates of $f$ (Definition 1.1, Theorem 2.7) and reaches the general
+  case by a topological conjugacy (Remark 1.2 (ii), Remark 3.6); the library takes
+  another route to the general case.
+- **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, Definition 1.1,
+  Theorems 2.3 and 2.7, Remarks 1.2, 2.4 and 3.6.
+- **Issue:** #18094.
+
 ## Other sources
 
 ### Banyaga–Hurtubise's stable manifold theorem with C^n slice charts
@@ -3491,15 +3524,16 @@ Palais1960.
   discs. The library's
   `SymplecticGeometry.exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`
   and `exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`
-  (`Geometry/Manifold/Morse/Gradient/StableManifold.lean`) give, for any smooth metric, one linear subspace, the same for every finite
-  `n`, and, for each `n` such that `f` is of class `C^(n+1)`, a slice chart
-  of the maximal `C^n` atlas with that slice around every point of the set. Tau Ceti's local stable graph is `C^n` only on a ball
-  whose radius depends on `n`, so no chart of the smooth atlas is built.
-  Neither the library nor its design shows that these sets are discs.
+  (`Geometry/Manifold/Morse/Gradient/StableManifold.lean`) give, for any smooth metric, one linear subspace, the same for every
+  `n`, finite or `∞`, and, for each such `n` with `f` of class `C^(n+1)`,
+  a slice chart of the maximal `C^n` atlas with that slice around every
+  point of the set; for a smooth `f`, this includes the maximal smooth
+  atlas. Neither the library nor its design shows that these sets
+  are discs.
 - **Compared with:** the account of the source in
   `design/hamiltonian-floer-cohomology.md` and in #17661; the source itself
   was not read.
-- **Issue:** #17684.
+- **Issue:** #17684, #18047.
 
 ### Bott's integrality on spheres without its converse
 
@@ -4141,6 +4175,31 @@ Palais1960.
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
+
+### Milnor's rearrangement theorem in a band of a closed manifold
+
+- **Kind:** `difference`.
+- **Where:** [Milnor1965], §4, Theorem 4.1 (rearrangement of two critical
+  points of a Morse function on a triad).
+- **Difference:** Milnor works on a triad $(W; V, V')$ with exactly two
+  critical points $p$, $q$ whose trajectory sets are disjoint, and finds a
+  Morse function $g$, equal to $f$ near $V \cup V'$, with any prescribed
+  values $g(p)$, $g(q)$ in $(0, 1)$, for which the same field is
+  gradient-like. The library's
+  `TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`
+  and `exists_isAdaptedPseudoGradient_eventuallyEq_add_const`
+  (`Geometry/Manifold/Morse/Rearrangement/Band.lean`) work instead in a
+  band $f^{-1}[a, b]$ between two regular values of a Morse function on a
+  compact manifold without boundary, with two sets $P$, $Q$ of critical
+  points that no trajectory joins, shifting the values on $P$ by one
+  constant $s$ and those on $Q$ by one constant $t$; the field is Tau
+  Ceti's adapted pseudo-gradient rather than Milnor's gradient-like field.
+  For one point in each set, any values in $(a, b)$ are reached, but a
+  triad that is not a band of a closed manifold is not covered, so the two
+  statements are not comparable.
+- **Compared with:** the account of the source in #17558 and #17709; the
+  source itself was not read (the free scan found could not be rendered).
+- **Issue:** #17709.
 
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
