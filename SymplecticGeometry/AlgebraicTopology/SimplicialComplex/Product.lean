@@ -37,6 +37,9 @@ simplicial maps.
 ## Main results
 
 * `AbstractSimplicialComplex.mem_orderedProdLex_iff`: the faces of `K.orderedProdLex L`.
+* `PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff`,
+  `PreAbstractSimplicialComplex.map_orderedProd_swap`: swapping the coordinates exchanges the
+  factors of the staircase product of pre-complexes.
 * `AbstractSimplicialComplex.image_swap_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_symm_mem_orderedProd`: swapping and reassociating the
@@ -88,6 +91,24 @@ theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
     {L' : PreAbstractSimplicialComplex β} (hK : K ≤ K') (hL : L ≤ L') :
     K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
   mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
+
+/-- Swapping the coordinates carries the faces of `K.orderedProd L` exactly to those of
+`L.orderedProd K`. -/
+theorem image_swap_mem_orderedProd_iff {σ : Finset (α × β)} :
+    σ.image Prod.swap ∈ L.orderedProd K ↔ σ ∈ K.orderedProd L := by
+  simp only [mem_orderedProd_iff, Finset.image_image, Function.comp_def,
+    Finset.coe_image, ← OrderIso.coe_prodComm, IsChain.image_iso_iff]
+  tauto
+
+/-- Swapping the coordinates exchanges the factors of a staircase product. -/
+@[simp]
+theorem map_orderedProd_swap : (K.orderedProd L).map Prod.swap = L.orderedProd K := by
+  refine SetLike.ext fun τ => ⟨?_, fun hτ => mem_map_iff.mpr ⟨τ.image Prod.swap, ?_, ?_⟩⟩
+  · rintro ⟨σ, hσ, rfl⟩
+    exact image_swap_mem_orderedProd_iff.mpr hσ
+  · rwa [← image_swap_mem_orderedProd_iff, Finset.image_image, Prod.swap_swap_eq,
+      Finset.image_id]
+  · rw [Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
 
 end PreAbstractSimplicialComplex
 
