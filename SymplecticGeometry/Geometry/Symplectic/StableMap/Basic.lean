@@ -541,10 +541,10 @@ theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space
   have hs (z : Σ i, X i) (y : p.N) (hzy : u z = p.ι y) :=
     h.range_mfderiv_sup_range_mfderiv z p hc y hzy.symm
   refine ((finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv hu (map_continuous p.ι)
-    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top (hs z y hzy) hd)
+    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top (hs z y hzy) hd.le)
     (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top ((sup_comm _ _).trans (hs z y hzy))
-      ((add_comm _ _).trans hd))
-    (fun z y hzy ↦ LinearMap.disjoint_range_of_sup_range_eq_top (hs z y hzy) hd)).image
+      ((add_comm _ _).trans hd).le)
+    (fun z y hzy ↦ LinearMap.disjoint_range_of_sup_range_eq_top (hs z y hzy) hd.le)).image
     Prod.fst).subset fun z hz ↦ ?_
   obtain ⟨y, hy⟩ : u z ∈ range p.ι := hc ▸ hz
   exact ⟨(z, y), hy.symm, rfl⟩
