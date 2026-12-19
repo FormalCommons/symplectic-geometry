@@ -213,7 +213,8 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y ×ˢ univ) :=
   (Flow.continuousOn_brokenTrajectoryLevelPoint (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun _ ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
+    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
+      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)).mono
     (prod_mono (Flow.brokenTrajectorySpace_subset x y) subset_rfl)
 
@@ -353,7 +354,8 @@ theorem continuousOn_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   (Flow.continuousOn_brokenTrajectoryTransitTime (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun _ ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
+    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
+      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) ha hba).mono
     (Flow.brokenTrajectorySpace_subset x y)
 

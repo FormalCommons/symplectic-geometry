@@ -200,15 +200,13 @@ theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
   simp only [h] at this
   exact lt_irrefl _ this
 
-/-- **Isolated critical points are isolated rest points.** If the critical points of `f` are
-isolated, then near each rest point `q` of the negative gradient flow there is no other rest
-point. -/
+/-- **Isolated critical points are isolated rest points.** If no critical point of `f` other than
+`q` lies near `q`, then no rest point of the negative gradient flow other than `q` lies near
+`q`. -/
 theorem eventually_forall_negGradientFlow_eq_self_imp_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    {q : M} (hq : ∀ t, negGradientFlow g hf t q = q) :
+    {q : M} (hq : ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
     ∀ᶠ y in 𝓝 q, (∀ t, negGradientFlow g hf t y = y) → y = q :=
-  (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)).mono fun _ h h' ↦
-    h ((forall_negGradientFlow_eq_self_iff g hf).1 h')
+  hq.mono fun _ h h' ↦ h ((forall_negGradientFlow_eq_self_iff g hf).1 h')
 
 /-- **The source of a trajectory of the negative gradient flow is critical**: a point `x` whose
 unstable set for the flow contains some point is a rest point of the flow, hence a critical point

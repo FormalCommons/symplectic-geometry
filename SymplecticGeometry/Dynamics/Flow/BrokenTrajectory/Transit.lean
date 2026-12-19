@@ -90,7 +90,7 @@ ends to a lower level `b` is positive. -/
 theorem brokenTrajectoryTransitTime_pos (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     (ha : a ∈ Icc (f r) (f p)) (hba : b < a) :
     0 < φ.brokenTrajectoryTransitTime f p r c w a b :=
-  exitTime_preimage_Ici_pos (antitone_apply_of_strictAnti hstrict) hf
+  exitTime_preimage_Ici_pos (antitone_apply_of_strictAnti hstrict _) hf
     (by rwa [apply_brokenTrajectoryLevelPoint hf hstrict hw ha])
 
 /-- **A finite transit time carries the point on one level to the point on the other.** If the
@@ -106,7 +106,7 @@ theorem brokenTrajectoryLevelPoint_eq_flow_toReal_brokenTrajectoryTransitTime
   obtain ⟨m, hm⟩ : ∃ m, φ.brokenTrajectoryLevelPoint f p r c w a = m := ⟨_, rfl⟩
   have hfm : f m = a := hm ▸ apply_brokenTrajectoryLevelPoint hf hstrict hw ha
   rw [brokenTrajectoryTransitTime_def, hm] at hT ⊢
-  have hft := apply_flow_toReal_exitTime_preimage_Ici (antitone_apply_of_strictAnti hstrict) hf
+  have hft := apply_flow_toReal_exitTime_preimage_Ici (antitone_apply_of_strictAnti hstrict _) hf
     (hfm ▸ hba) hT
   by_cases hmove : ∃ s, φ s m ≠ m
   · have := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hm.symm ▸ hmove)
@@ -148,7 +148,7 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
     (fun i ↦ ⟨(hw i).1, 0, (hw i).2⟩) (Or.inr ⟨0, _, rfl⟩)
   rw [hτa] at hma
   rw [brokenTrajectoryTransitTime_def, hma,
-    exitTime_preimage_Ici_eq_ofReal_iff hf hstrict (by rwa [hτa]) (sub_nonneg.2 hlt.le),
+    exitTime_preimage_Ici_eq_ofReal_iff hf (hstrict _) (by rwa [hτa]) (sub_nonneg.2 hlt.le),
     ← map_add, sub_add_cancel, hτb]
 
 /-- **The transit time is infinite exactly when the broken trajectory rests between the levels.**

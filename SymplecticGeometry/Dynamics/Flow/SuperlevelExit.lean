@@ -19,21 +19,22 @@ of the times up to which the orbit of `x` stays in that set, and it is `∞` whe
 `{b ≤ f}` for all times `t ≥ 0`. This file gives it the properties of a time of arrival at the
 level `b`.
 
-If `f` is antitone along the orbits, then for `b < f x` the exit time is positive
-(`Flow.exitTime_preimage_Ici_pos`), and a finite exit time from a point with `b ≤ f x` is a time at
-which the orbit lies on the level `b` (`Flow.apply_flow_toReal_exitTime_preimage_Ici`).
+If `f` is antitone along the orbit of `x`, then for `b < f x` the exit time of `x` is positive
+(`Flow.exitTime_preimage_Ici_pos`), and for `b ≤ f x` a finite exit time of `x` is a time at
+which its orbit lies on the level `b` (`Flow.apply_flow_toReal_exitTime_preimage_Ici`).
 
-If `f` decreases strictly along the orbit of each point that `φ` moves, a hypothesis that allows
-rest points on the level `b`, then for `b < f x` the exit time is `t` exactly when the orbit lies
-on the level `b` at the time `t` (`Flow.exitTime_preimage_Ici_eq_ofReal_iff`), and the exit time
-is continuous at `x` as a map to `[0, ∞]` (`Flow.continuousAt_exitTime_preimage_Ici`).
+If `f` decreases strictly along the orbit of `x` when `φ` moves `x`, a hypothesis that allows `x`
+to be a rest point, then for `b < f x` the exit time of `x` is `t` exactly when its orbit lies on
+the level `b` at the time `t` (`Flow.exitTime_preimage_Ici_eq_ofReal_iff`). If this holds at every
+point, so that rest points are allowed on the level `b`, the exit time is continuous at each `x`
+with `b < f x`, as a map to `[0, ∞]` (`Flow.continuousAt_exitTime_preimage_Ici`).
 
 Tau Ceti proves the analogous statements for the exit time from a band `f⁻¹[a, b]`, under the
 hypothesis that the orbits through the lower level all decrease strictly below it, which excludes
 rest points there: `Flow.exitTime_preimage_Icc_eq_ofReal_iff` and
 `Flow.continuousOn_exitTime_preimage_Icc` (`TauCeti/Dynamics/Flow/ExitTime/Level.lean`). The proofs
-here follow theirs, with the strict decrease along the one orbit of `x` in place of that
-hypothesis.
+here follow theirs, with the strict decrease along the orbit of `x` alone in place of that
+hypothesis for the first, and along the orbits of the points moved by `φ` for the second.
 
 ## Main results
 
@@ -56,55 +57,60 @@ variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {b :
 
 section Antitone
 
-variable (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+variable (hanti : Antitone fun t ↦ f (φ t x))
 include hanti
 
-/-- If `f` is antitone along the orbits, a time at which the orbit is still in `{b ≤ f}` is at
-most the exit time from `{b ≤ f}`. -/
+/-- If `f` is antitone along the orbit of `x`, a time at which that orbit is still in `{b ≤ f}` is
+at most the exit time of `x` from `{b ≤ f}`. -/
 theorem ofReal_le_exitTime_preimage_Ici {t : ℝ} (ht : b ≤ f (φ t x)) :
     ENNReal.ofReal t ≤ φ.exitTime (f ⁻¹' Ici b) x :=
-  ofReal_le_exitTime fun _ hs ↦ mem_preimage.2 (mem_Ici.2 (ht.trans (hanti x hs.2)))
+  ofReal_le_exitTime fun _ hs ↦ mem_preimage.2 (mem_Ici.2 (ht.trans (hanti hs.2)))
 
 variable (hf : Continuous f)
 include hf
 
-/-- If `f` is continuous and antitone along the orbits, the exit time from `{b ≤ f}` of a point
-strictly above the level `b` is positive. -/
+/-- If `f` is continuous and antitone along the orbit of `x`, and `x` is strictly above the level
+`b`, the exit time of `x` from `{b ≤ f}` is positive. -/
 theorem exitTime_preimage_Ici_pos (hx : b < f x) : 0 < φ.exitTime (f ⁻¹' Ici b) x := by
   obtain ⟨δ, hδ, hδx⟩ := exists_pos_lt_apply (ϕ := φ) hf hx
   exact (ENNReal.ofReal_pos.2 hδ).trans_le (ofReal_le_exitTime_preimage_Ici hanti hδx.le)
 
 /-- **At a finite exit time the orbit is on the level.** If `f` is continuous and antitone along
-the orbits, and the exit time of a point of `{b ≤ f}` from that set is finite, then the orbit lies
-on the level `b` at that time. -/
+the orbit of a point `x` of `{b ≤ f}`, and the exit time of `x` from that set is finite, then the
+orbit of `x` lies on the level `b` at that time. -/
 theorem apply_flow_toReal_exitTime_preimage_Ici (hx : b ≤ f x)
     (h : φ.exitTime (f ⁻¹' Ici b) x ≠ ∞) :
     f (φ (φ.exitTime (f ⁻¹' Ici b) x).toReal x) = b := by
+  set T := (φ.exitTime (f ⁻¹' Ici b) x).toReal
   have hmem := apply_mem_of_le_exitTime (isClosed_Ici.preimage hf) (mem_preimage.2 (mem_Ici.2 hx))
     ENNReal.toReal_nonneg (ENNReal.ofReal_toReal h).le
   refine le_antisymm (not_lt.1 fun hlt ↦ ?_) (mem_Ici.1 (mem_preimage.1 hmem))
-  exact (exitTime_preimage_Ici_pos hanti hf hlt).ne' (exitTime_flow_exitTime_eq_zero h)
+  -- `f` is antitone along the orbit of `φ T x` too, which is the orbit of `x` shifted by `T`
+  have hantiT : Antitone fun t ↦ f (φ t (φ T x)) := fun s t hst ↦ by
+    simpa only [← φ.map_add] using hanti (add_le_add_left hst T)
+  exact (exitTime_preimage_Ici_pos hantiT hf hlt).ne' (exitTime_flow_exitTime_eq_zero h)
 
 end Antitone
 
-section StrictAnti
-
-variable (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
-include hf hstrict
-
-/-- **The exit time is the time of arrival at the level.** If `f` is continuous and decreases
-strictly along the orbit of each point that `φ` moves, then for a point strictly above the level
-`b` and a time `t ≥ 0`, the exit time from `{b ≤ f}` is `t` exactly when the orbit lies on the
+/-- **The exit time is the time of arrival at the level.** Let `f` be continuous, and let it
+decrease strictly along the orbit of `x` if `φ` moves `x`. If `x` is strictly above the level `b`
+and `t ≥ 0`, the exit time of `x` from `{b ≤ f}` is `t` exactly when the orbit of `x` lies on the
 level `b` at the time `t`. -/
-theorem exitTime_preimage_Ici_eq_ofReal_iff (hx : b < f x) {t : ℝ} (ht : 0 ≤ t) :
+theorem exitTime_preimage_Ici_eq_ofReal_iff (hf : Continuous f)
+    (hstrict : (∃ t, φ t x ≠ x) → StrictAnti fun t ↦ f (φ t x)) (hx : b < f x) {t : ℝ}
+    (ht : 0 ≤ t) :
     φ.exitTime (f ⁻¹' Ici b) x = ENNReal.ofReal t ↔ f (φ t x) = b := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti : Antitone fun t ↦ f (φ t x) := by
+    by_cases hmove : ∃ t, φ t x ≠ x
+    · exact (hstrict hmove).antitone
+    · push Not at hmove
+      exact fun s t _ ↦ by simp only [hmove, le_refl]
   refine ⟨fun h ↦ ?_, fun h ↦ le_antisymm ?_ (ofReal_le_exitTime_preimage_Ici hanti h.ge)⟩
   · have := apply_flow_toReal_exitTime_preimage_Ici hanti hf hx.le (h ▸ ENNReal.ofReal_ne_top)
     rwa [h, ENNReal.toReal_ofReal ht] at this
   · -- the orbit meets the level `b ≠ f x`, so `φ` moves `x` and `f` decreases strictly along it
     have hs : StrictAnti fun t ↦ f (φ t x) :=
-      hstrict x ⟨t, fun h' ↦ hx.ne' (by rw [← h, h'])⟩
+      hstrict ⟨t, fun h' ↦ hx.ne' (by rw [← h, h'])⟩
     refine not_lt.1 fun hlt ↦ ?_
     obtain ⟨r, -, htr, hr⟩ := ENNReal.lt_iff_exists_real_btwn.1 hlt
     have htr' : t < r := (ENNReal.ofReal_lt_ofReal_iff'.1 htr).1
@@ -114,7 +120,8 @@ theorem exitTime_preimage_Ici_eq_ofReal_iff (hx : b < f x) {t : ℝ} (ht : 0 ≤
 /-- **Continuity of the exit time from a superlevel set.** If `f` is continuous and decreases
 strictly along the orbit of each point that `φ` moves, the exit time from `{b ≤ f}` is continuous,
 as a map to `[0, ∞]`, at each point strictly above the level `b`. -/
-theorem continuousAt_exitTime_preimage_Ici (hx : b < f x) :
+theorem continuousAt_exitTime_preimage_Ici (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) (hx : b < f x) :
     ContinuousAt (φ.exitTime (f ⁻¹' Ici b)) x := by
   have hanti := antitone_apply_of_strictAnti hstrict
   have hopen : IsOpen (f ⁻¹' Ioi b) := isOpen_Ioi.preimage hf
@@ -136,9 +143,7 @@ theorem continuousAt_exitTime_preimage_Ici (hx : b < f x) :
     refine interior_maximal (preimage_mono Ioi_subset_Ici_self) hopen (mem_preimage.2 ?_)
     refine mem_Ioi.2 ((mem_Ici.1 (mem_preimage.1 (apply_mem_of_lt_exitTime hs.le hlt))).lt_of_ne
       fun heq ↦ hlt.ne ?_)
-    exact ((exitTime_preimage_Ici_eq_ofReal_iff hf hstrict hx hs.le).2 heq.symm).symm
-
-end StrictAnti
+    exact ((exitTime_preimage_Ici_eq_ofReal_iff hf (hstrict x) hx hs.le).2 heq.symm).symm
 
 end Flow
 
