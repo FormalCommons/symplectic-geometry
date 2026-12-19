@@ -235,11 +235,11 @@ data near the vertices, in `Simplex/Vertex.lean`).
   flow is global and preserves the order of the coordinates; the issue
   proves it from this formula rather than from a general ODE theorem.
 - `Floer.SimplexFlowLine n` (in `Simplex/FlowLine.lean`: a flow line, possibly constant at a vertex)
-  and `Floer.BrokenSimplexFlowLine n` (in `BrokenFlowLine.lean`: a finite
+  and `Floer.BrokenSimplexFlowLine n` (in `BrokenFlowLine/Basic.lean`: a finite
   chain of non-constant flow lines from vertex `n` to vertex `0`, each ending
   where the next starts and counted up to translation), with the quotient
-  by translations and the topology of convergence of chains. Main theorem, part of `4CBV7`:
-  `Floer.brokenSimplexFlowLineHomeomorphCube (hn : 1 ≤ n) : BrokenSimplexFlowLine n ≃ₜ (Fin (n - 1) → unitInterval)`.
+  by translations and the topology of convergence of chains. Main theorem, part of `4CBV7`, in `BrokenFlowLine/Cube.lean`:
+  `Floer.brokenSimplexFlowLineHomeomorphCube n : BrokenSimplexFlowLine n ≃ₜ (Fin (n - 1) → unitInterval)`.
 
 Issues: one for the coordinates, `JHSimplex` and `jh`; one for the
 extension theorem; one for the flow and the cube.
