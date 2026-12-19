@@ -1083,6 +1083,7 @@ theorem tan_pi_mul_apply_div_two_pos (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fi
     (h0 : 0 < ℓ s k) (h1 : ℓ s k ≠ 1) : 0 < tan (π * ℓ s k / 2) := by
   have := pi_pos
   exact tan_pos_of_pos_of_lt_pi_div_two (by positivity) (ℓ.pi_mul_apply_div_two_mem_Ioo h1).2
+
 /-- The coordinate `k` of a flow line moves, that is, it is neither `0` nor `1`, exactly when
 `n - ℓ.startVertex ≤ k < n - ℓ.endVertex`. -/
 theorem apply_pos_and_ne_one_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
