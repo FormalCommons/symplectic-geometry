@@ -580,7 +580,7 @@ variable [ChartedSpace E M]
 space `M` charted on a finite-dimensional real normed space `E` and a ring `k`, the sheaf of the
 orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`, `n = dim E`, is locally constant with value
 `k`: every point of `M` has an open neighbourhood `U` over which the sheaf is isomorphic to the
-restriction of the constant sheaf `k`. Any chart domain is such a `U`.
+restriction of the constant sheaf `k`. The proof takes for `U` the source of a chart.
 
 For the interior `I.interior M` of a manifold with corners, charted on `E` by
 `ModelWithCorners.instChartedSpaceInterior`, this is the local constancy of the sheaf that
