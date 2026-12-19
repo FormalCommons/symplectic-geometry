@@ -86,14 +86,15 @@ theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
 
 /-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
 range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
-the map of ambient spaces of `f` induces. -/
+the map of ambient spaces of `f` induces. It is Tau Ceti's
+`TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap`, read for a target pair `Q` that need not be of the
+form `TopPair.ofSubset B`, applied to `f ≫ (isoOfSubsetRange Q).hom`. -/
 @[reassoc]
 theorem isoOfSubsetRange_hom_naturality {P Q : TopPair.{w}} (f : P ⟶ Q) :
     f ≫ (isoOfSubsetRange Q).hom =
       (isoOfSubsetRange P).hom ≫ ofSubsetMap (Hom.fst f) (mapsTo_range_map f) :=
-  hom_ext_of_fst _ <| by
-    rw [Hom.fst_comp, Hom.fst_comp, isoOfSubsetRange_hom_fst, isoOfSubsetRange_hom_fst,
-      ofSubsetMap_fst, Category.comp_id, Category.id_comp]
+  (isoOfSubsetRange_hom_comp_ofSubsetMap (f ≫ (isoOfSubsetRange Q).hom)).symm.trans <| by
+    simp only [Hom.fst_comp, isoOfSubsetRange_hom_fst, Category.comp_id]
 
 variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
 
