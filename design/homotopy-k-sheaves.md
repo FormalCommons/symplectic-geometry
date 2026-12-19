@@ -198,8 +198,9 @@ finite poset. Variables: `{S : Type w} [PartialOrder S] [Finite S]`,
   ((embeddingUpIntLE N).extendFunctor D).obj A.total`, natural in `A`
   (`hocolimExtendIso_hom_naturality`), with
   `vertexHocolimι_hocolimExtendIso_hom` relating the two vertex maps:
-  the agreement with Tau Ceti's total in the bounded case, from
-  `totalExtendShift₂Iso`. Finiteness of `S` is used only where `6DBAK@1`
+  the agreement with Tau Ceti's total in the bounded case, from the
+  library's `HomologicalComplex₂.totalExtendIso`
+  (`Algebra/Homology/TotalComplex/Extend.lean`). Finiteness of `S` is used only where `6DBAK@1`
   uses it, for the existence of the total.
 
 Names avoid Tau Ceti's `total`, `totalMap`, `totalFunctor`, `vertexι` and
