@@ -161,8 +161,8 @@ def flagComplexMappingConeXIso (p : ℕ) :
             (flagComplexMap φ))) :=
   mappingCone.coproductIso
     (fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
-      φ.app (op (flagInterval s.2.1)))
-    (fun s ↦ (flagComplexι_flagComplexMap_f φ s.2.1 s.2.2).symm)
+      φ.app (op (flagInterval s.property.1)))
+    (fun s ↦ (flagComplexι_flagComplexMap_f φ s.property.1 s.property.2).symm)
     (A.isColimitFlagComplexCofan p) (B.isColimitFlagComplexCofan p)
     (isColimitFlagComplexCofan (NatTrans.mappingConeFunctor φ) p)
 
@@ -181,8 +181,8 @@ lemma mappingConeFlagComplexι_flagComplexMappingConeXIso_hom {p : ℕ}
         (flagComplexι_flagComplexMap_f φ hs hp).symm :=
   mappingCone.inj_coproductIso_hom
     (fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
-      φ.app (op (flagInterval s.2.1)))
-    (fun s ↦ (flagComplexι_flagComplexMap_f φ s.2.1 s.2.2).symm)
+      φ.app (op (flagInterval s.property.1)))
+    (fun s ↦ (flagComplexι_flagComplexMap_f φ s.property.1 s.property.2).symm)
     (A.isColimitFlagComplexCofan p) (B.isColimitFlagComplexCofan p)
     (isColimitFlagComplexCofan (NatTrans.mappingConeFunctor φ) p) ⟨s, hs, hp⟩
 
@@ -281,8 +281,8 @@ lemma flagComplexMap_mappingConeFunctorInr_f_comp (p : ℕ) :
   exact (flagComplexι_flagComplexMap_f _ hs hp).trans
     (mappingCone.inj_inr_coproductIso_inv
       (fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
-        φ.app (op (flagInterval s.2.1)))
-      (fun s ↦ (flagComplexι_flagComplexMap_f φ s.2.1 s.2.2).symm)
+        φ.app (op (flagInterval s.property.1)))
+      (fun s ↦ (flagComplexι_flagComplexMap_f φ s.property.1 s.property.2).symm)
       (A.isColimitFlagComplexCofan p) (B.isColimitFlagComplexCofan p)
       (isColimitFlagComplexCofan (NatTrans.mappingConeFunctor φ) p) ⟨s, hs, hp⟩).symm
 
