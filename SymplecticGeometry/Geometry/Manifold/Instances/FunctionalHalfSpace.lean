@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
+import SymplecticGeometry.Geometry.Manifold.ModelTransport.Homeomorph
 import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
@@ -393,9 +394,7 @@ variable {m M}
 lemma chartedSpaceHalfSpace_chartAt_source (x : M) :
     (@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x).source =
       (chartAt (EuclideanHalfSpace m) x).source := by
-  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp,
-    OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source, preimage_univ,
-    inter_univ]
+  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp_source]
 
 /-- The chart at `x` of `chartedSpaceHalfSpace m M` is the chart at `x` of `M`, followed by
 `ULift.up`. -/
@@ -468,9 +467,7 @@ variable {M}
 theorem euclideanHalfSpaceChartedSpace_chartAt_source (x : M) :
     (@chartAt _ _ M _ (euclideanHalfSpaceChartedSpace hf hn M) x).source =
       (chartAt {x : E | 0 ≤ f x} x).source := by
-  rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp,
-    OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source, preimage_univ,
-    inter_univ]
+  rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp_source]
 
 /-- The chart at `x` of `euclideanHalfSpaceChartedSpace hf hn M` reads `y` with first coordinate
 the value of `f` at the point that the chart at `x` of `M` gives it. -/
