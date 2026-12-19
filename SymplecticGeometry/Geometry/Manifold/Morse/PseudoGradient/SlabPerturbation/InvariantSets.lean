@@ -28,6 +28,11 @@ change below `c`, and if `K` lies below `c`, the unstable sets do not change abo
 the case of a perturbation supported in a slab `f ⁻¹' Ioo c₁ c₂`, with `c := c₁` for stable sets
 and `c := c₂` for unstable sets.
 
+Finally, two fields adapted to `f` that agree on a band `f ⁻¹' Ioo c' c''` give each point of
+level above `c'` stable sets that agree below `c''`, and each point of level below `c''` unstable
+sets that agree above `c'`. So a perturbation that stays adapted to `f` and is supported off the
+band keeps these sets, even when it reaches above the level of the point.
+
 On a vector space, Tau Ceti proves the analogues for perturbations of the function instead of
 the field, `TauCeti.unstableSet_perturb_eq` and `TauCeti.stableSet_perturb_eq`.
 
@@ -41,6 +46,11 @@ the field, `TauCeti.unstableSet_perturb_eq` and `TauCeti.stableSet_perturb_eq`.
   `TauCeti.IsAdaptedPseudoGradient.unstableSet_add_sum_smul_inter_eq`: for a perturbation
   supported in a set `K ⊆ {x | c ≤ f x}`, the stable sets agree on `{x | f x < c}`; for one
   supported in `K ⊆ {x | f x ≤ c}`, the unstable sets agree on `{x | c < f x}`.
+* `TauCeti.IsAdaptedPseudoGradient.stableSet_add_sum_smul_inter_eq_of_disjoint` and
+  `TauCeti.IsAdaptedPseudoGradient.unstableSet_add_sum_smul_inter_eq_of_disjoint`: for a
+  perturbation adapted to `f` and supported off the band `f ⁻¹' Ioo c' c''`, the stable sets of a
+  point `q` with `c' < f q` agree on `{x | f x < c''}`, and the unstable sets of a point `q` with
+  `f q < c''` agree on `{x | c' < f x}`.
 
 ## Implementation notes
 
@@ -54,6 +64,11 @@ The last two results are `TauCeti.IsAdaptedPseudoGradient.stableSet_inter_eq_of_
 compare lies off `K`. Their flat-space counterparts, for perturbations of the function on a vector
 space, are Tau Ceti's `TauCeti.stableSet_perturb_inter_preimage_Iic` and
 `TauCeti.unstableSet_perturb_inter_preimage_Ici`, whose proofs the general statements adapt.
+
+The band results are `TauCeti.IsAdaptedPseudoGradient.stableSet_inter_eq_of_eqOn_Ioo` and
+`TauCeti.IsAdaptedPseudoGradient.unstableSet_inter_eq_of_eqOn_Ioo`; their flat-space counterparts
+are `TauCeti.stableSet_perturb_inter_preimage_Iio_of_abs_sub_le` and
+`TauCeti.unstableSet_perturb_inter_preimage_Ioi_of_abs_sub_le`.
 
 ## References
 
@@ -125,6 +140,32 @@ theorem unstableSet_add_sum_smul_inter_eq (hX₀ : IsAdaptedPseudoGradient f X�
   hX₀.unstableSet_inter_eq_of_eqOn hX (fun _ (hx : c < f _) ↦
     Pi.eqOn_add_sum_smul_compl (t := Finset.univ) (fun i _ ↦ hYK i) s fun hK ↦
       hx.not_ge (hKc hK)) a
+
+/-- **Perturbations off a band keep the stable sets of its points below its top.** Let `X₀` be
+adapted to `f`, and let the fields `Y i` vanish outside a set `K` disjoint from the band
+`f ⁻¹' Ioo c' c''`. If `X₀ + ∑ i, s i • Y i` is again adapted to `f`, then for every point `q`
+with `c' < f q`, its stable sets for the perturbed flow and for the flow of `X₀` meet
+`{x | f x < c''}` in the same set. -/
+theorem stableSet_add_sum_smul_inter_eq_of_disjoint (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hX : IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i)) (hYK : ∀ i, ∀ x ∉ K, Y i x = 0)
+    {c' c'' : ℝ} (hKc : Disjoint K (f ⁻¹' Ioo c' c'')) {q : M} (hq : c' < f q) :
+    hX.flow.stableSet q ∩ {x | f x < c''} = hX₀.flow.stableSet q ∩ {x | f x < c''} :=
+  hX₀.stableSet_inter_eq_of_eqOn_Ioo hX (fun _ hx ↦
+    Pi.eqOn_add_sum_smul_compl (t := Finset.univ) (fun i _ ↦ hYK i) s
+      (hKc.notMem_of_mem_right hx)) hq
+
+/-- **Perturbations off a band keep the unstable sets of its points above its bottom.** Let `X₀`
+be adapted to `f`, and let the fields `Y i` vanish outside a set `K` disjoint from the band
+`f ⁻¹' Ioo c' c''`. If `X₀ + ∑ i, s i • Y i` is again adapted to `f`, then for every point `q`
+with `f q < c''`, its unstable sets for the perturbed flow and for the flow of `X₀` meet
+`{x | c' < f x}` in the same set. -/
+theorem unstableSet_add_sum_smul_inter_eq_of_disjoint (hX₀ : IsAdaptedPseudoGradient f X₀)
+    (hX : IsAdaptedPseudoGradient f (X₀ + ∑ i, s i • Y i)) (hYK : ∀ i, ∀ x ∉ K, Y i x = 0)
+    {c' c'' : ℝ} (hKc : Disjoint K (f ⁻¹' Ioo c' c'')) {q : M} (hq : f q < c'') :
+    hX.flow.unstableSet q ∩ {x | c' < f x} = hX₀.flow.unstableSet q ∩ {x | c' < f x} :=
+  hX₀.unstableSet_inter_eq_of_eqOn_Ioo hX (fun _ hx ↦
+    Pi.eqOn_add_sum_smul_compl (t := Finset.univ) (fun i _ ↦ hYK i) s
+      (hKc.notMem_of_mem_right hx)) hq
 
 end IsAdaptedPseudoGradient
 

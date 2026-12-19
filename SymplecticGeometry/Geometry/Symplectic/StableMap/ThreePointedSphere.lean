@@ -5,14 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.TreeCurve
 public import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
@@ -25,7 +23,8 @@ with the three ordered marks `0`, `1`, `∞`, built as the one-component curve
 `SymplecticGeometry.StableCurve.TreeCurve.ofConfig` of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`. This curve has no automorphism but the identity, by
 `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`, since it has one
-component, no node and three special points.
+component, no node and three special points. It is a stable curve of genus `0` as every stable
+tree of spheres is (`SymplecticGeometry.StableCurve.TreeCurve.IsStable.isStableDomainCurve`).
 
 No auxiliary mark is used: with two or more auxiliary marks among three, the Möbius maps that
 permute them are further automorphisms, and the trivial group could not act as the stabilizer.
@@ -73,9 +72,9 @@ curve (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`) of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`, with one component and no node. It is reducible, so that the
 instances of `OnePoint ℂ` and of the curve of a configuration apply to its components and nodes. -/
 abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3) (Fin 0) :=
-  let C := StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
-    (Equiv.subtypeInjectiveEquivEmbedding _ _ (OnePoint.zeroOneInftyTriple ℂ)))
-  ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
+  (StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
+    (Equiv.subtypeInjectiveEquivEmbedding _ _
+      (OnePoint.zeroOneInftyTriple ℂ)))).toAuxiliaryMarkedCurve
 
 /-- The marks of `threePointedSphere` are `0`, `1` and `∞`, in this order, on its only
 component. -/
@@ -92,15 +91,8 @@ private theorem two_lt_encard_specialPoints_threePointedSphere (i : threePointed
     (StableCurve.TreeCurve.isStable_ofConfig _ (by simp)) i
 
 /-- **The thrice-marked Riemann sphere is a stable curve of genus `0`.** -/
-theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePointedSphere := by
-  refine .mk ?_ ?_
-  · have := arithmeticGenus_dualGraph_add_card (fun i ↦ surfaceGenus (threePointedSphere.X i))
-      threePointedSphere.marking
-    simpa [surfaceGenus_onePoint_complex, nodeSet_eq_range_nodeOfFlag, Set.range_eq_empty]
-      using this
-  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
-      (fun _ ↦ Diffeomorph.refl _ _ _)]
-    exact two_lt_encard_specialPoints_threePointedSphere
+theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePointedSphere :=
+  (StableCurve.TreeCurve.isStable_ofConfig _ (by simp)).isStableDomainCurve
 
 /-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
 fixes the marks, since there are no auxiliary marks, and the curve has one component, no node and
