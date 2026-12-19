@@ -224,53 +224,9 @@ theorem coe_prodAssoc_symm :
 
 end ProductIso
 
-/-! ### Subtraction on the triangulated circle -/
+/-! ### Products of piecewise-linear maps -/
 
-/-- Subtraction on the triangulated circle is piecewise linear for the product triangulation. -/
-theorem isPLMap_addCircle_sub :
-    (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 - p.2 := by
-  -- The two marginals of barycentric coordinates on the product, as linear maps.
-  set A₁ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).1
-  set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
-  -- The coordinates of the two factors of a point of the product.
-  have h₁ (y : Realization (addCircle.prod addCircle).K) :
-      ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val := by
-    simp only [A₁, FunOnFinite.coe_continuousLinearMap]
-    exact (congrArg DFunLike.coe (symm_prod_e_fst_val addCircle addCircle y)).trans
-      (FunOnFinite.linearMap_coe _ _ y.val).symm
-  have h₂ (y : Realization (addCircle.prod addCircle).K) :
-      ((addCircle.e.symm ((addCircle.prod addCircle).e y).2).val : Fin 3 → ℝ) = A₂ y.val := by
-    simp only [A₂, FunOnFinite.coe_continuousLinearMap]
-    exact (congrArg DFunLike.coe (symm_prod_e_snd_val addCircle addCircle y)).trans
-      (FunOnFinite.linearMap_coe _ _ y.val).symm
-  -- Each factor is read through an affine lift where the corresponding coordinate is positive.
-  have hfac (x : AddCircle (1 : ℝ)) {i : Fin 3}
-      (hi : 0 < ((addCircle.e.symm x).val : Fin 3 → ℝ) i) :
-      x = (addCircleLift i (addCircle.e.symm x).val : ℝ) := by
-    conv_lhs => rw [← addCircle.e.apply_symm_apply x]
-    exact addCircleHomeomorph_apply _ hi
-  refine isPLMap_addCircle_of_locally fun y => ?_
-  obtain ⟨i, hi⟩ := addCircle.K.exists_mem_openStarRealization
-    (addCircle.e.symm ((addCircle.prod addCircle).e y).1)
-  obtain ⟨j, hj⟩ := addCircle.K.exists_mem_openStarRealization
-    (addCircle.e.symm ((addCircle.prod addCircle).e y).2)
-  rw [mem_openStarRealization] at hi hj
-  refine ⟨{z | 0 < A₁ z i} ∩ {z | 0 < A₂ z j},
-    (isOpen_lt continuous_const ((continuous_apply i).comp A₁.continuous)).inter
-      (isOpen_lt continuous_const ((continuous_apply j).comp A₂.continuous)),
-    ⟨hi.trans_eq (congrFun (h₁ y) i), hj.trans_eq (congrFun (h₂ y) j)⟩,
-    fun z => addCircleLift i (A₁ z) - addCircleLift j (A₂ z), ?_, fun y' hy' => ?_⟩
-  · exact (TauCeti.isPLOn_continuousAffineMap
-      ((addCircleLift i).comp A₁.toContinuousAffineMap -
-        (addCircleLift j).comp A₂.toContinuousAffineMap) _).congr fun z _ => by simp
-  · have hy₁ := lt_of_lt_of_eq (show 0 < A₁ y'.val i from hy'.1) (congrFun (h₁ y') i).symm
-    have hy₂ := lt_of_lt_of_eq (show 0 < A₂ y'.val j from hy'.2) (congrFun (h₂ y') j).symm
-    calc _ = ((addCircleLift i (addCircle.e.symm ((addCircle.prod addCircle).e y').1).val : ℝ) :
-          AddCircle (1 : ℝ)) -
-          (addCircleLift j (addCircle.e.symm ((addCircle.prod addCircle).e y').2).val : ℝ) := by
-          rw [← hfac _ hy₁, ← hfac _ hy₂]
-      _ = _ := by
-          rw [h₁, h₂, ← AddCircle.coe_sub]
+section PLMapProd
 
 variable {M : Type u} {M' : Type v} {N' : Type w} [TopologicalSpace M] [TopologicalSpace M']
   [TopologicalSpace N']
@@ -374,6 +330,56 @@ theorem prod_trans {M'' : Type w'} {N''' : Type u''} [TopologicalSpace M''] [Top
   ext fun _ => Prod.ext (by simp) (by simp)
 
 end PLHomeomorph
+
+end PLMapProd
+
+/-! ### Subtraction on the triangulated circle -/
+
+/-- Subtraction on the triangulated circle is piecewise linear for the product triangulation. -/
+theorem isPLMap_addCircle_sub :
+    (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 - p.2 := by
+  -- The two marginals of barycentric coordinates on the product, as linear maps.
+  set A₁ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).1
+  set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
+  -- The coordinates of the two factors of a point of the product.
+  have h₁ (y : Realization (addCircle.prod addCircle).K) :
+      ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val := by
+    simp only [A₁, FunOnFinite.coe_continuousLinearMap]
+    exact (congrArg DFunLike.coe (symm_prod_e_fst_val addCircle addCircle y)).trans
+      (FunOnFinite.linearMap_coe _ _ y.val).symm
+  have h₂ (y : Realization (addCircle.prod addCircle).K) :
+      ((addCircle.e.symm ((addCircle.prod addCircle).e y).2).val : Fin 3 → ℝ) = A₂ y.val := by
+    simp only [A₂, FunOnFinite.coe_continuousLinearMap]
+    exact (congrArg DFunLike.coe (symm_prod_e_snd_val addCircle addCircle y)).trans
+      (FunOnFinite.linearMap_coe _ _ y.val).symm
+  -- Each factor is read through an affine lift where the corresponding coordinate is positive.
+  have hfac (x : AddCircle (1 : ℝ)) {i : Fin 3}
+      (hi : 0 < ((addCircle.e.symm x).val : Fin 3 → ℝ) i) :
+      x = (addCircleLift i (addCircle.e.symm x).val : ℝ) := by
+    conv_lhs => rw [← addCircle.e.apply_symm_apply x]
+    exact addCircleHomeomorph_apply _ hi
+  refine isPLMap_addCircle_of_locally fun y => ?_
+  obtain ⟨i, hi⟩ := addCircle.K.exists_mem_openStarRealization
+    (addCircle.e.symm ((addCircle.prod addCircle).e y).1)
+  obtain ⟨j, hj⟩ := addCircle.K.exists_mem_openStarRealization
+    (addCircle.e.symm ((addCircle.prod addCircle).e y).2)
+  rw [mem_openStarRealization] at hi hj
+  refine ⟨{z | 0 < A₁ z i} ∩ {z | 0 < A₂ z j},
+    (isOpen_lt continuous_const ((continuous_apply i).comp A₁.continuous)).inter
+      (isOpen_lt continuous_const ((continuous_apply j).comp A₂.continuous)),
+    ⟨hi.trans_eq (congrFun (h₁ y) i), hj.trans_eq (congrFun (h₂ y) j)⟩,
+    fun z => addCircleLift i (A₁ z) - addCircleLift j (A₂ z), ?_, fun y' hy' => ?_⟩
+  · exact (TauCeti.isPLOn_continuousAffineMap
+      ((addCircleLift i).comp A₁.toContinuousAffineMap -
+        (addCircleLift j).comp A₂.toContinuousAffineMap) _).congr fun z _ => by simp
+  · have hy₁ := lt_of_lt_of_eq (show 0 < A₁ y'.val i from hy'.1) (congrFun (h₁ y') i).symm
+    have hy₂ := lt_of_lt_of_eq (show 0 < A₂ y'.val j from hy'.2) (congrFun (h₂ y') j).symm
+    calc _ = ((addCircleLift i (addCircle.e.symm ((addCircle.prod addCircle).e y').1).val : ℝ) :
+          AddCircle (1 : ℝ)) -
+          (addCircleLift j (addCircle.e.symm ((addCircle.prod addCircle).e y').2).val : ℝ) := by
+          rw [← hfac _ hy₁, ← hfac _ hy₂]
+      _ = _ := by
+          rw [h₁, h₂, ← AddCircle.coe_sub]
 
 end OrderedTriangulation
 
