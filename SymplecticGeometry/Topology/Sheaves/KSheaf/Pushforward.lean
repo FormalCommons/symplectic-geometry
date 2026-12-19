@@ -27,6 +27,14 @@ components gives Tau Ceti's comparison followed by the counits of the two equiva
 `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app` states this on germs along a compact
 set `K ⊆ Y`.
 
+Both comparisons are compatible with composition and identities:
+`TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_comp` and
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp` write the comparison for
+`f ≫ g` through those for `f` and `g`, and the lemmas `_hom_app_id` say that the comparisons for
+the identity are identities. Tau Ceti's comparison is checked on germs along compact sets
+(`TopCat.Presheaf.kGerm_toKPresheafPushforwardIso_hom_app`); the library's follows by the
+naturality of Tau Ceti's.
+
 ## Main definitions
 
 * `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`: pushing forward along a proper map the

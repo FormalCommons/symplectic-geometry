@@ -15,7 +15,9 @@ public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 Tau Ceti's `TauCeti.localHomologyKPresheaf R X k` sends a compact set `K ⊆ X` to the local
 homology `Hₖ(X, X ∖ K)`. This file shows that it is carried to itself by homeomorphisms: the
 pushforward of the local homology K-presheaf of `X` along a homeomorphism `f : X → Y` is the
-local homology K-presheaf of `Y`, through the maps of local homology that `f` induces.
+local homology K-presheaf of `Y`, through the maps of local homology that `f` induces. This
+identification is functorial in `f`, by the functoriality of the maps of local homology
+(`TauCeti.localHomologyKPresheafPushforwardIso_hom_comp`, `_hom_id`).
 
 It also shows that the local homology K-presheaf only depends on a neighbourhood of each compact
 set: for an open embedding `j : M → N` into a Hausdorff space, the pullback
@@ -157,6 +159,7 @@ lemma localHomologyKPresheafPushforwardIso_inv_app_comp_localHomologyMap_assoc (
       g := by
   simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
     (localHomologyKPresheafPushforwardIso R f hf k).inv_hom_id_app_assoc K g
+
 /-- `localHomologyKPresheafPushforwardIso` for a composite `g ∘ f` of homeomorphisms is the
 pushforward along `g` of the isomorphism for `f` followed by the isomorphism for `g`: at a compact
 `K`, the map induced by `g ∘ f` is the map induced by `f` followed by the map induced by `g`. -/
@@ -182,7 +185,6 @@ lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (Continuou
   ext K : 2
   rw [localHomologyKPresheafPushforwardIso_hom_app, NatTrans.id_app]
   exact localHomologyMap_eq_id R rfl _ k
-
 
 section OpenEmbedding
 

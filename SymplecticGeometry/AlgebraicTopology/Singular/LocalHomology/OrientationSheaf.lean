@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.Functors
-public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
@@ -69,7 +68,12 @@ K-presheaf along a homeomorphism is the local homology K-presheaf of the target,
 maps of local homology that the homeomorphism induces. Its lemma
 `orientationSheafPushforwardIso_def` states the construction, and
 `orientationSheafPushforwardIso_hom_app` gives the map of germs along a compact set `K ⊆ N` that
-it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`.
+it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`. It is functorial in `f`:
+`orientationSheafPushforwardIso_hom_comp` writes the isomorphism for `g ∘ f` as the pushforward
+along `g` of the one for `f` followed by the one for `g`, and
+`orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. Both
+follow from the functoriality of the maps of local homology, through the corresponding lemmas
+for `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`.
 
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
 and its inclusion is a homeomorphism (`ModelWithCorners.isHomeomorph_subtypeVal_interior`). Then
@@ -436,6 +440,8 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
       (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) (g.comp f) (hg.comp hf)
         (Module.finrank ℝ E)).hom ≫
       eqToHom (TauCeti.orientationKSheaf_obj _ P E).symm)
+  -- the three isomorphisms unfold, by `orientationSheafPushforwardIso_def`, into the morphisms
+  -- of K-sheaves `φf`, `φg` and `φgf` above
   have hf' : (orientationSheafPushforwardIso k f hf).hom =
       (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _ hf.isProperMap).hom.app oM ≫
         eN.inverse.map φf := by
@@ -454,6 +460,7 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
   have hφ : φgf = (TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map φf ≫ φg := by
     refine ObjectProperty.hom_ext _ ?_
     simp only [φgf, φg, ObjectProperty.homMk_hom, ObjectProperty.FullSubcategory.comp_hom]
+    -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
     erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_comp _ f hf g hg]
     erw [show ((TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map φf).hom =
       (TopCat.KPresheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map φf.hom from rfl]
@@ -502,10 +509,13 @@ theorem orientationSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap
   have hφ : φ = 𝟙 oM := by
     refine ObjectProperty.hom_ext _ ?_
     simp only [φ, ObjectProperty.homMk_hom]
+    -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
     erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_id, Category.id_comp, eqToHom_trans]
+    -- the pushforward along the identity of a K-presheaf is that K-presheaf, by definition
     rfl
   refine h.trans ?_
   rw [hφ]
+  -- `erw`: the identity is that of `oM`, the pushforward of `oM` along the identity
   erw [CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).trans
     (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_id oM)
