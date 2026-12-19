@@ -92,9 +92,9 @@ projective bundle. The coordinate changes of the projective bundle are continuou
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §20 (the
   projective bundle of a vector bundle).
-* A. Hatcher, *Vector Bundles and K-Theory*, version 2.2 (2017), §3.1, proof of Theorem 3.2 (the
-  projective bundles of the summands of a direct sum, and the deformation retraction of the
-  complement of one onto the other).
+* [A. Hatcher, *Vector Bundles and K-Theory*, version 2.2 (2017)][Hatcher2017], §3.1, proof of
+  Theorem 3.2 (the projective bundles of the summands of a direct sum, and the deformation
+  retraction of the complement of one onto the other).
 -/
 
 public section
