@@ -138,9 +138,8 @@ theorem prod_toHomeomorph (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
 
 @[simp]
 theorem coe_prod (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
-    ⇑(f.prod g) = Prod.map f g := by
-  rw [← coe_toHomeomorph, prod_toHomeomorph, Homeomorph.coe_prodCongr, coe_toHomeomorph,
-    coe_toHomeomorph]
+    ⇑(f.prod g) = Prod.map f g :=
+  (rfl)
 
 @[simp]
 theorem prod_symm (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
@@ -152,6 +151,7 @@ theorem refl_prod_refl (s : OrderedTriangulation M) (t : OrderedTriangulation N)
     (PLHomeomorph.refl s).prod (PLHomeomorph.refl t) = PLHomeomorph.refl (s.prod t) :=
   ext fun _ => by simp
 
+@[simp]
 theorem prod_trans {M'' : Type w'} {N''' : Type u''} [TopologicalSpace M''] [TopologicalSpace N''']
     {s'' : OrderedTriangulation M''} {t'' : OrderedTriangulation N'''}
     (f : PLHomeomorph s s') (g : PLHomeomorph t t') (f' : PLHomeomorph s' s'')
