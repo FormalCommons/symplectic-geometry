@@ -25,6 +25,7 @@ and the insertion of a new position `k : Fin (n + 1)` along `k.succAbove`.
 * `Finset.insert_map_preimage_succAbove`, `Finset.map_preimage_succAbove`: every set of positions
   of `Fin (n + 1)` is its preimage along `k.succAbove`, moved back, with `k` inserted if it
   contains `k`.
+* `Finset.insert_map_succAboveEmb_injective`: inserting `k` along `k.succAbove` is injective.
 * `Finset.preimage_succAbove_map_succAboveEmb`: a set moved along `k.succAbove` has the set as
   its preimage along `k.succAbove`.
 * `Finset.card_preimage_succAbove`: the preimage along `k.succAbove` of a set that does not
@@ -54,6 +55,13 @@ variable {n : ℕ}
 theorem card_insert_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1)) :
     #(insert k (s.map k.succAboveEmb)) = #s + 1 := by
   rw [card_insert_of_notMem (by simp [Fin.succAbove_ne]), card_map]
+
+/-- Inserting the position `k` into sets of positions, along `k.succAbove`, is injective. -/
+theorem insert_map_succAboveEmb_injective (k : Fin (n + 1)) :
+    Function.Injective fun s : Finset (Fin n) ↦ insert k (s.map k.succAboveEmb) := by
+  intro s t h
+  ext x
+  simpa [Fin.succAbove_ne] using congrArg (k.succAbove x ∈ ·) h
 
 /-- The complement of `s` moved along `k.succAbove`, with the position `k` inserted, is the
 complement of `s`, moved along `k.succAbove`. -/
