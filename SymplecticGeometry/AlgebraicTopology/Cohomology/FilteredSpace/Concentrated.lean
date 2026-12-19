@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.FilteredSpace
+public import SymplecticGeometry.AlgebraicTopology.Singular.FilteredSpace.Step
 import TauCeti.Algebra.Homology.SpectralSequence.Degeneration
 
 /-!
@@ -60,13 +61,6 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
   [Ring k] [Linear k C] (M : C) {Y : TopCat.{w}} {X : ℤ → Set Y} (hX : Monotone X)
 
 /-! ### The cochain complex of a filtration -/
-
-/-- The pair `(X (n + 1), X n)` reached by the connecting map from degree `n` is the step of the
-filtration in degree `n + 1`. -/
-lemma filteredSpace_ofInclusion_succ (n : ℕ) :
-    TopPair.ofInclusion (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ))) =
-      TopPair.ofInclusion (hX (by lia : ((n + 1 : ℕ) : ℤ) - 1 ≤ ((n + 1 : ℕ) : ℤ))) :=
-  TopPair.ofInclusion_congr _ _ (congrArg X (by lia)) rfl
 
 /-- The connecting map `Hⁿ(X n, X (n - 1)) ⟶ Hⁿ⁺¹(X (n + 1), X n)` of the triple
 `(X (n + 1), X n, X (n - 1))`, the differential of `TauCeti.filteredSpaceCochainComplex`. -/

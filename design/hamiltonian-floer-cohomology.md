@@ -332,7 +332,8 @@ charts:
   Chapter 4);
 - if `IsMorseSmaleGradient g f` holds, the spaces of broken trajectories
   between two critical points are compact topological manifolds with
-  corners, the corner strata being the breakings ([Wehrheim2012]);
+  corners, the corner strata being the breakings ([Wehrheim2012]), by the
+  route of *Corners for any metric* below;
 - orientations of the unstable manifolds, and from them orientations of
   the spaces of trajectories, the data behind Tau Ceti's
   `TauCeti.MorseOrientation` for this field.
@@ -345,6 +346,211 @@ adapted versions (`Stable/Broken/TrajectorySpace.lean`,
 (`Geometry/Manifold/Morse/GradientFlow.lean`) and the metric gradient
 (`Analysis/Calculus/Morse/MetricGradient/`). It may split the file into
 these three steps.
+
+#### Corners for any metric
+
+[Wehrheim2012] (arXiv 1205.0713v1) builds charts only when the metric is
+Euclidean in Morse coordinates near each critical point (Theorem 2.7, and
+Remark 2.4), and deduces Theorem 2.3 for an arbitrary Morse–Smale pair
+from a topological conjugacy with such a pair (Remark 1.2 (ii)); the proof
+of the conjugacy that Remark 3.6 sketches uses structural stability of
+Morse–Smale flows. Tau Ceti's charts for an adapted pseudo-gradient
+(`Stable/Broken/Face/Chart.lean`, `Face/TwiceBroken.lean`,
+`Face/Corner.lean`, `Gluing/Corner.lean`) cover one break in every index
+difference and two breaks in a model, and read the flow in Morse boxes
+where it is linear. The arbitrary metric is needed even at the vertex of
+the calculation: `SmallHamiltonian/Corners.lean` works with the sum of $H$
+and a function on the simplex, for a product metric that is not Euclidean
+in a Morse chart (see *For `SmallHamiltonian/Corners.lean`* below).
+
+Routes weighed:
+
+1. *Conjugacy, as Wehrheim.* Needs structural stability of Morse–Smale
+   gradient flows, which neither Tau Ceti nor the library has (no
+   conjugacy, Hartman–Grobman or structural stability results), and then
+   still charts at every corner for adapted fields. Several thousand lines
+   before the first chart. Not taken.
+2. *Topological linearization at each critical point* (Hartman–Grobman).
+   A homeomorphism does not carry the transversality and the Lipschitz
+   graphs that the box gluing reads, and a $C^1$ linearization does not
+   exist in general (Tau Ceti's `Dynamics/LambdaLemma.lean` notes this).
+   Not taken.
+3. *Analytic gluing* with Fredholm theory of the linearized operator on the
+   line. It proves more than the topological statement needs, with more
+   analysis. Not taken.
+4. *Straightened boxes and the nonlinear λ-lemma* (taken). Near a critical
+   point, straighten the local stable and unstable manifolds onto two
+   coordinate subspaces instead of linearizing the field, and replace the
+   explicit passage map of Tau Ceti's split box (`TauCeti.splitPassage`,
+   `TauCeti.splitPassage_toLp_smul`) by the graph transform of Tau Ceti's
+   λ-lemma for maps that are not linear
+   (`TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`,
+   `Dynamics/LambdaLemma/Nonlinear.lean`, and its `C¹` form
+   `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`,
+   in the root namespace).
+   About 2500 lines in four files, below.
+
+**The model.** The space of broken trajectories from `x` to `y` is the set
+of records on countably many regular levels, Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords` and
+`morseBrokenTrajectorySpace` generalized to a flow along which `f`
+decreases and whose critical points are hyperbolic, and applied to
+`SymplecticGeometry.negGradientFlow g hf`
+(`Morse/Gradient/BrokenTrajectory.lean`, #18095), with the number of breaks
+of a record, the number of critical points other than `x` and `y` that it
+passes through. Its unbroken stratum is `Morse/Gradient/Trajectory.lean`
+(#18096).
+
+**Manifolds with corners.** Tau Ceti has the depth of a point of a model
+with corners (`ModelWithCorners.depthAt`, the number of vanishing
+coordinates for the quadrant by
+`ModelWithCorners.depthAt_modelWithCornersEuclideanQuadrant`), but it is
+independent of the chart only on a `C¹` manifold
+(`ModelWithCorners.depthAt_extend_eq_depth`), and it has no predicate for a
+topological manifold with corners. So the statement gives the charts
+themselves, in a form that says which coordinate belongs to which break
+and how the others read the trajectory, and a charted space built from
+them. No new predicate is introduced.
+
+*Level charts.* Let `γ` be a broken trajectory from `x` to `y`, broken at
+$c_1,\dots,c_k$ (in the order of the flow; $c_0=x$, $c_{k+1}=y$). Choose
+regular values $a_j^+>f(c_j)>a_j^-$ with no other critical value of `f` in
+$[a_j^-,a_j^+]$, and for each segment $s=0,\dots,k$ a regular value
+$b_s\in(f(c_{s+1}),f(c_s))$ outside these intervals. Every broken
+trajectory near `γ` meets each regular level once, so it has a point
+$\gamma'(b_s)$ on $\{f=b_s\}$ and a transit time
+$T_j(\gamma')\in(0,\infty]$ from $\{f=a_j^+\}$ to $\{f=a_j^-\}$, infinite
+exactly when it breaks at $c_j$. For each `s`, let $\varphi_s$ be a `C¹`
+map from a neighbourhood of $\gamma(b_s)$ in $\{f=b_s\}$ to
+$\mathbb R^{d_s}$, $d_s=\operatorname{ind}c_s-\operatorname{ind}c_{s+1}-1$,
+whose derivative at $\gamma(b_s)$ is invertible on the tangent space of
+$W^u(c_s)\cap W^s(c_{s+1})\cap\{f=b_s\}$. Then
+
+$$
+\gamma'\mapsto\bigl((e^{-T_j(\gamma')})_{j\le k},\
+(\varphi_s(\gamma'(b_s)))_{s\le k}\bigr)
+$$
+
+is a homeomorphism from a neighbourhood of `γ` onto a neighbourhood of its
+image in $[0,\infty)^k\times\mathbb R^{n-k}$, with
+$n=\operatorname{ind}x-\operatorname{ind}y-1$ (indeed $k+\sum_s d_s=n$).
+So the corner coordinate of $c_j$ vanishes exactly at the trajectories
+broken at $c_j$, and the other coordinates may be any `C¹` functions of the
+points on the levels $b_s$ that are coordinates on the stratum of `γ`. The
+charted space on `EuclideanQuadrant n` is built from such charts,
+translated into the quadrant, so every chart of its atlas sends a broken
+trajectory to a point whose depth is its number of breaks.
+
+**Files** (under `Geometry/Manifold/Morse/Gradient/`):
+
+- `Box.lean`: a box at a critical point `c` for any metric. A chart at `c`
+  in which the local stable and unstable sets are the two factors of
+  $E_s\times E_u$, from Tau Ceti's local graphs
+  (`ContinuousLinearMap.exists_localStableGraph_of_contMDiffAt`,
+  `exists_localUnstableGraph_of_contMDiffAt`, which are `C^n` with zero
+  derivative at `c`). The Hessian of `f` at `c` is self-adjoint for $g_c$,
+  so for the norm of $g_c$ on its positive and negative eigenspaces the
+  derivative of the time-one map at `c` contracts $E_s$ and expands $E_u$,
+  and the time-one map satisfies the hypotheses of the `C¹` λ-lemma. Since
+  `f` decreases along orbits, an orbit enters the box near the stable
+  factor at most once (the argument of Tau Ceti's
+  `TauCeti.IsAdaptedPseudoGradient.eq_of_flow_eq_of_norm_fst_eq`, which
+  uses only that `f` is a Lyapunov function). About 400 lines.
+- `Passage.lean`: gluing through one box. The λ-lemma in continuous time,
+  for the flow and for the reversed flow, uniformly over a compact family
+  of discs with a common Lipschitz bound. Tau Ceti states it for one disc,
+  so the uniform form is proved from its graph transform. With it, for
+  entrance discs that are Lipschitz graphs over $E_u$ and exit discs that
+  are Lipschitz graphs over $E_s$, and each long transit time `t`, there is
+  exactly one orbit segment of time `t` between them, depending
+  continuously on `t` and on the discs, and tending to the broken pair as
+  `t → ∞`: the form of Tau Ceti's
+  `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` for a field
+  that is not linear, with $e^{-t}$ as gluing parameter. The contraction of
+  Tau Ceti's proof stays; the exit point comes from the λ-lemma instead of
+  `splitPassage_toLp_smul`. About 800 lines; it may be split into the
+  uniform λ-lemma and the gluing.
+- `CornerModel.lean`: gluing through `k` boxes. The exits of the glued
+  segments of one box, together with the unstable set at $t=\infty$, form
+  a family of Lipschitz graphs whose constants tend to zero; the flow
+  between levels carries them into the next box, where the Morse–Smale
+  condition makes the limit transverse to the stable factor, so they are
+  again entrance discs with uniform constants. By induction on `k`, the
+  closure of the glued chains is homeomorphic to $[0,r_0]^k\times S$, the
+  broken ones at the faces. Tau Ceti's two-box model
+  (`TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`)
+  uses the strict derivative of the explicit passage map
+  (`TauCeti.hasStrictFDerivAt_toLp_smul_smul`), which the nonlinear case
+  does not have; the Lipschitz control replaces it. About 700 lines.
+- `Corners.lean`: the charts. Read a trajectory near one broken `k` times
+  on levels on both sides of each break, as Tau Ceti's `Face/Chart.lean`
+  and `Face/TwiceBroken.lean` do for one and two breaks: near it, every
+  broken trajectory breaks only at some of its critical points, and the
+  points on the levels determine it (as
+  `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_eq_of_morseLevelPoint_eq`).
+  The reading is then a homeomorphism onto a neighbourhood in the corner
+  model, by a criterion with `k` corner coordinates generalizing
+  `TauCeti.exists_homeomorph_Ico_prod_ball_of_injOn` and
+  `exists_homeomorph_Ico_prod_ball_of_injOn_quadrant`. Injectivity off
+  the stratum comes from `CornerModel.lean`: the glued chains read on the
+  level $b_s$ form Lipschitz graphs over the stratum with constants tending
+  to zero, and $\varphi_s$ is injective on them by the condition on its
+  derivative. Main statements:
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` (the level
+  charts above, for every choice of the levels and of the maps
+  $\varphi_s$),
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
+  (a charted space of level charts, for critical points `x`, `y` with
+  `ind y < ind x`), and
+  `IsMorseSmaleGradient.closure_trajectorySpace` (the unbroken
+  trajectories are dense, the depth-zero points of a quadrant being dense).
+  About 600 lines.
+
+**For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
+boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
+the negative gradient of $x\mapsto-\sum_k\cos(\pi x_k)$ for the flat metric
+on the torus $(\mathbb R/2\mathbb Z)^i$, a function that is not quadratic
+in the flat coordinates near its critical points. So `Corners.lean`
+applies the theorem to the sum of $H=\varepsilon H_0$ and that function on
+$M\times(\mathbb R/2\mathbb Z)^i$ with the product of $g_J$ and the flat
+metric, proving the Morse–Smale condition of the product from those of the
+factors, whose stable and unstable sets are products. The broken lines on
+$M\times\Delta^i$ from $(q,(1,\dots,1))$ to $(p,0)$ are the records in
+$M\times{}$`orderPolytope (Fin i)`, a closed subspace that the flow
+preserves. Its strata are not only the breaks. A line on which two
+consecutive coordinates coincide lies on a face of the simplex, but in the
+torus space it may be unbroken, of depth zero in every chart: for $M$ a
+point and $i=2$, the torus space is the interval $[-\infty,\infty]$ of
+relative time shifts, the simplex part is $[0,\infty]$, and its end $0$ is
+the diagonal line (compare the faces of
+`Floer.brokenSimplexFlowLineHomeomorphCube`, at coinciding coordinates and
+at breaks).
+
+So `Corners.lean` builds the charts of the simplex part from level charts
+of the torus space, choosing the maps $\varphi_s$. At a broken line `γ`,
+each pair of consecutive coordinates $x_m=x_{m+1}$ that coincide on `γ`
+moves during one segment `s`. On the stratum of `γ` at the level $b_s$,
+the differentials of the functions $x_m-x_{m+1}$ of those pairs are
+linearly independent: they vanish on each vector that moves a block of
+coinciding coordinates together, and $d(H+F)$, $F$ the function on the
+torus, is positive on it. So $\varphi_s$ can be chosen with these functions
+among its coordinates. The flow moves each coordinate by the same
+increasing map, so it preserves their order: near `γ`, the simplex part is
+the set where these coordinates are nonnegative, the pairs that do not
+coincide on `γ` staying strictly ordered. In these charts the simplex part
+is a neighbourhood in $[0,\infty)^{k+e}\times\mathbb R^{n-k-e}$, with one
+corner coordinate for each of the `k` breaks and one for each of the `e`
+coincidences. The depth of a broken line is thus its number of breaks plus
+its number of coinciding consecutive coordinates, the codimension of the
+face of the simplex that it lies on. These are the strata that Step 3 of
+`RES86@1` compares with those of the regular locus.
+
+**Differences from [Wehrheim2012].** Theorem 2.3 gives a smooth structure,
+also allows half-infinite and finite trajectories (an end on `X` instead of
+a critical point), and topologizes them by a metric of its own. The
+library gives a topological structure, between critical points only, on
+the space of records. `ERRATA.md` records this (*Wehrheim's Theorem 2.3 only between
+critical points and with topological corners*).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 
@@ -499,8 +705,10 @@ $H=\varepsilon H_0$:
   `Morse/GradientTrajectories.lean`, and the splitting of the
   linearization over a degenerate simplex).
 - `SmallHamiltonian/Corners.lean`: the spaces of broken gradient lines on
-  $M\times\Delta^i$ are compact topological manifolds with corners
-  (Decision 4, from those on $M$ of `Morse/GradientTrajectories.lean`), and the fixed points are open and closed, by invariance of
+  $M\times\Delta^i$ are compact topological manifolds with corners, of
+  depth the number of breaks plus the codimension of the simplex face
+  (Decision 4, from the level charts of `Morse/GradientTrajectories.lean`
+  on $M\times(\mathbb R/2\mathbb Z)^i$), and the fixed points are open and closed, by invariance of
   domain after reflection in the corner coordinates.
 - `SmallHamiltonian/Thickening.lean`: the modified thickenings that allow
   unstabilized gradient-line components, and the invariant stabilizing
@@ -625,7 +833,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 1 | The rank of homology; the milestone `V8GAY` | `HomologyRank.lean` | — | 150 |
 | 2 | Morse homology and singular homology (may be split) | `Morse/SingularCohomology.lean` | — | 900 |
 | 3 | Morse–Smale negative gradients | `Morse/GradientMorseSmale.lean` | — | 200 |
-| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | 800 |
+| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
