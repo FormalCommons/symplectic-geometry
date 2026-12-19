@@ -451,11 +451,15 @@ trajectory to a point whose depth is its number of breaks.
   derivative at `c`). The Hessian of `f` at `c` is self-adjoint for $g_c$,
   so for the norm of $g_c$ on its positive and negative eigenspaces the
   derivative of the time-one map at `c` contracts $E_s$ and expands $E_u$,
-  and the time-one map satisfies the hypotheses of the `C¹` λ-lemma. Since
-  `f` decreases along orbits, an orbit enters the box near the stable
-  factor at most once (the argument of Tau Ceti's
-  `TauCeti.IsAdaptedPseudoGradient.eq_of_flow_eq_of_norm_fst_eq`, which
-  uses only that `f` is a Lyapunov function). About 400 lines.
+  and the time-one map satisfies the hypotheses of the `C¹` λ-lemma. An
+  orbit enters the box near the stable factor at most once, for norms such
+  as those of $g_c$ for which the field crosses the faces transversally:
+  `f` alone does not give this, since Tau Ceti's
+  `TauCeti.IsAdaptedPseudoGradient.eq_of_flow_eq_of_norm_fst_eq` uses the
+  linear flow of a Morse chart; here `f > f(c)` on the entrance face keeps
+  the orbit near `c` between two entrances, and a cone condition for the
+  field near its zero makes the stable norm strictly decrease along it.
+  About 400 lines.
 - `Passage.lean`: gluing through one box. It uses the λ-lemma in
   continuous time, for the flow and for the reversed flow, uniformly over
   the discs with a common Lipschitz bound, of
