@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
+public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.PartOrd
 public import TauCeti.CategoryTheory.Monoidal.ListTensor
 
 /-!
@@ -22,6 +23,19 @@ These are the maps that the coherence of a flow module composes.
 
 * `FlowModule.Iic_prod_inter_strata`: the strata of `W` (`FlowModule.strata`) below a product
   `Stratum.prod h s₁ s₂` are the products of strata of `W` below `s₁` and below `s₂`.
+* `FlowModule.strataPartOrd`: the strata of `W` at a triple, as an object of `PartOrd`.
+* `FlowModule.strataProd` and `FlowModule.strataFace`: the products and faces of strata of `W`,
+  as monotone maps in `PartOrd` with its cartesian monoidal structure; they satisfy the
+  identities of a flow module (`FlowModule.strataProd_assoc`, `FlowModule.strataFace_face`,
+  `FlowModule.strataProd_face_left`, `FlowModule.strataProd_face_right`), by the identities of
+  strata `Stratum.prod_assoc`, `Stratum.face_face`, `Stratum.prod_face_left` and
+  `Stratum.prod_face_right`.
+* `FlowModule.strataFlowModule W empty`: the strata of `W` as a flow module in `PartOrd`, with
+  `strataProd` and `strataFace` as its product and face maps [Pardon2016, Definition 7.1.7];
+  `FlowModule.strataFlowModule_obj`, `FlowModule.strataFlowModule_prod` and
+  `FlowModule.strataFlowModule_face` give its objects and maps, and
+  `FlowModule.strataFlowModule_prod_apply` and `FlowModule.strataFlowModule_face_apply` evaluate
+  its maps.
 * `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
@@ -100,6 +114,158 @@ theorem Iic_prod_inter_strata (empty : C → Prop) {t t₁ t₂ : Triple P} (h :
     exact ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
   · rintro ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
     exact ⟨⟨s₁', h₁, s₂', h₂, rfl⟩, prod_mem_strata h hs₁ hs₂⟩
+
+/-! ### The flow module of strata -/
+
+section strataFlowModule
+
+variable (empty : C → Prop) {t t₁ t₂ t₃ t₁₂ t₂₃ t' t₁' t₂' : Triple P} {j k : ℕ}
+
+/-- The strata of `W` at a triple `t`, as an object of `PartOrd`. This is `PartOrd.of` applied to
+`W.strata empty t`, under a name of its own: `simp` does not use an evaluation lemma for a named
+morphism whose source or target is written as `PartOrd.of …`, but it does use the evaluation
+lemmas of `strataProd` and `strataFace`, stated between these objects. -/
+@[expose]
+def strataPartOrd (t : Triple P) : PartOrd.{v} :=
+  PartOrd.of (W.strata empty t)
+
+/-- The underlying type of `W.strataPartOrd empty t` is the type of strata of `W` at `t`. Not
+`@[simp]`, to avoid rewriting in types. -/
+lemma coe_strataPartOrd (t : Triple P) : (W.strataPartOrd empty t : Type _) = W.strata empty t :=
+  rfl
+
+/-- The product of strata along a product map `h : t.IsProd t₁ t₂`, as a monotone map from pairs
+of strata of `W` at `t₁` and `t₂` to the strata of `W` at `t`. -/
+def strataProd (h : t.IsProd t₁ t₂) :
+    W.strataPartOrd empty t₁ ⊗ W.strataPartOrd empty t₂ ⟶ W.strataPartOrd empty t :=
+  PartOrd.ofHom
+    { toFun x := ⟨Stratum.prod h x.fst.val x.snd.val, prod_mem_strata h x.fst.prop x.snd.prop⟩
+      monotone' _ _ hx := Stratum.prod_le_prod h hx.1 hx.2 }
+
+/-- The product of strata of `W` sends a pair of strata to their product. -/
+@[simp]
+lemma coe_strataProd_apply (h : t.IsProd t₁ t₂)
+    (x : ↑(W.strataPartOrd empty t₁ ⊗ W.strataPartOrd empty t₂)) :
+    (W.strataProd empty h x).val = Stratum.prod h x.fst.val x.snd.val :=
+  (rfl)
+
+/-- `coe_strataProd_apply` for a pair of strata of `W` given as an element of
+`W.strata empty t₁ × W.strata empty t₂`, which `simp` does not identify with the product of the
+objects `W.strataPartOrd empty _`. -/
+@[simp]
+lemma coe_strataProd_apply' (h : t.IsProd t₁ t₂) (x : W.strata empty t₁ × W.strata empty t₂) :
+    (W.strataProd empty h x).val = Stratum.prod h x.fst.val x.snd.val :=
+  (rfl)
+
+/-- The face of strata along a face map `h : t.IsFace k t'`, as a monotone map from the strata
+of `W` at `t'` to those at `t`. -/
+def strataFace (h : t.IsFace k t') : W.strataPartOrd empty t' ⟶ W.strataPartOrd empty t :=
+  PartOrd.ofHom
+    { toFun s := ⟨s.val.face h, face_mem_strata h s.prop⟩
+      monotone' _ _ hs := Stratum.face_le_face h hs }
+
+/-- The face of strata of `W` along `h` sends a stratum `s` to `s.face h`. -/
+@[simp]
+lemma coe_strataFace_apply (h : t.IsFace k t') (s : W.strataPartOrd empty t') :
+    (W.strataFace empty h s).val = s.val.face h :=
+  (rfl)
+
+/-- `coe_strataFace_apply` for a stratum of `W` given as an element of `W.strata empty t'`, which
+`simp` does not identify with the object `W.strataPartOrd empty t'`. -/
+@[simp]
+lemma coe_strataFace_apply' (h : t.IsFace k t') (s : W.strata empty t') :
+    (W.strataFace empty h s).val = s.val.face h :=
+  (rfl)
+
+/-- The products of strata of `W` satisfy the associativity of a flow module, by
+`Stratum.prod_assoc`. -/
+lemma strataProd_assoc (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t₃)
+    (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) :
+    (W.strataProd empty h₁₂ ▷ _) ≫ W.strataProd empty h =
+      (α_ _ _ _).hom ≫ (_ ◁ W.strataProd empty h₂₃) ≫ W.strataProd empty h' := by
+  refine PartOrd.ext fun x ↦ Subtype.ext ?_
+  simp [Stratum.prod_assoc h₁₂ h h₂₃ h']
+
+/-- The faces of strata of `W` along two face maps commute, by `Stratum.face_face`. -/
+lemma strataFace_face (hjk : j < k) (h₁ : t.IsFace k t₁) (h₂ : t₁.IsFace j t₂)
+    (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) :
+    W.strataFace empty h₂ ≫ W.strataFace empty h₁ =
+      W.strataFace empty h₄ ≫ W.strataFace empty h₃ := by
+  refine PartOrd.ext fun s ↦ Subtype.ext ?_
+  simp [Stratum.face_face hjk h₁ h₂ h₃ h₄]
+
+/-- A face of the first factor of a product of strata of `W` is a face of the product, by
+`Stratum.prod_face_left`. -/
+lemma strataProd_face_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁' t₂) (hf : t.IsFace j t') :
+    (W.strataFace empty h₁ ▷ _) ≫ W.strataProd empty h =
+      W.strataProd empty h' ≫ W.strataFace empty hf := by
+  refine PartOrd.ext fun x ↦ Subtype.ext ?_
+  simp [Stratum.prod_face_left h₁ h h' hf]
+
+/-- A face of the second factor of a product of strata of `W` is a face of the product, by
+`Stratum.prod_face_right`. -/
+lemma strataProd_face_right (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂)
+    (h' : t'.IsProd t₁ t₂') (hf : t.IsFace (t₁.n + j) t') :
+    (_ ◁ W.strataFace empty h₂) ≫ W.strataProd empty h =
+      W.strataProd empty h' ≫ W.strataFace empty hf := by
+  refine PartOrd.ext fun x ↦ Subtype.ext ?_
+  simp [Stratum.prod_face_right h₂ h h' hf]
+
+/-- The flow module of strata of a flow module `W` [Pardon2016, Definition 7.1.7]: a flow module
+in the category `PartOrd` of partial orders, with its cartesian monoidal structure, whose object
+at a triple `t` is the partial order `W.strata empty t` of strata of `W` at `t`. Its product map
+along `h : t.IsProd t₁ t₂` is `strataProd`, which sends a pair of strata to `Stratum.prod h`, and
+its face map along `h : t.IsFace k t'` is `strataFace`, which sends a stratum `s` to
+`s.face h`. -/
+@[expose]
+def strataFlowModule : FlowModule P PartOrd.{v} where
+  obj t := W.strataPartOrd empty t
+  prod h := W.strataProd empty h
+  face h := W.strataFace empty h
+  prod_assoc := W.strataProd_assoc empty
+  face_face := W.strataFace_face empty
+  prod_face_left := W.strataProd_face_left empty
+  prod_face_right := W.strataProd_face_right empty
+
+/-- The object of the flow module of strata at a triple `t` is the partial order of the strata
+of `W` at `t`. -/
+@[simp]
+lemma strataFlowModule_obj (t : Triple P) :
+    (W.strataFlowModule empty).obj t = W.strataPartOrd empty t :=
+  (rfl)
+
+/-- The product map of the flow module of strata along `h` is the product of strata
+`strataProd`. Not `@[simp]`: rewriting the map leaves its argument typed by the objects of
+`W.strataFlowModule empty`, where `coe_strataProd_apply` does not apply, so `simp` evaluates the
+map by `strataFlowModule_prod_apply` instead. -/
+lemma strataFlowModule_prod (h : t.IsProd t₁ t₂) :
+    (W.strataFlowModule empty).prod h = W.strataProd empty h :=
+  (rfl)
+
+/-- The face map of the flow module of strata along `h` is the face of strata `strataFace`. Not
+`@[simp]`, for the reason given at `strataFlowModule_prod`; `simp` evaluates the map by
+`strataFlowModule_face_apply`. -/
+lemma strataFlowModule_face (h : t.IsFace k t') :
+    (W.strataFlowModule empty).face h = W.strataFace empty h :=
+  (rfl)
+
+/-- The product map of the flow module of strata along `h : t.IsProd t₁ t₂` sends a pair of strata
+to their product `Stratum.prod h`. -/
+@[simp]
+lemma strataFlowModule_prod_apply (h : t.IsProd t₁ t₂)
+    (x : ↑((W.strataFlowModule empty).obj t₁ ⊗ (W.strataFlowModule empty).obj t₂)) :
+    ((W.strataFlowModule empty).prod h x).val = Stratum.prod h x.fst.val x.snd.val :=
+  (rfl)
+
+/-- The face map of the flow module of strata along `h : t.IsFace k t'` sends a stratum `s` to
+`s.face h`. -/
+@[simp]
+lemma strataFlowModule_face_apply (h : t.IsFace k t') (s : (W.strataFlowModule empty).obj t') :
+    ((W.strataFlowModule empty).face h s).val = s.val.face h :=
+  (rfl)
+
+end strataFlowModule
 
 /-! ### One-step maps on products along a list of triples -/
 
