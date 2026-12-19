@@ -355,6 +355,22 @@ theorem mk_marking_point_notMem_punctured (l : Fin 2) :
   | 0 => rw [marking_point_zero]; exact D.mk_cylinders_zero_notMem_punctured 0
   | 1 => rw [marking_point_one]; exact D.mk_cylinders_infty_notMem_punctured (Fin.last _)
 
+/-- The point `0` of the component of `x⁻` does not lie in the punctured domain. This is
+`mk_cylinders_zero_notMem_punctured 0` in the form that `simp` reaches after `cylinders_zero`. -/
+@[simp]
+theorem mk_fst_marking_point_zero_notMem_punctured :
+    Quotient.mk (gluedRelSetoid D.data) ⟨(D.marking.point 0).1, ((0 : ℂ) : OnePoint ℂ)⟩ ∉
+      D.punctured := by
+  simpa only [cylinders_zero] using D.mk_cylinders_zero_notMem_punctured 0
+
+/-- The point `∞` of the component of `x⁺` does not lie in the punctured domain. This is
+`mk_cylinders_infty_notMem_punctured (Fin.last _)` in the form that `simp` reaches after
+`cylinders_last`. -/
+@[simp]
+theorem mk_fst_marking_point_one_notMem_punctured :
+    Quotient.mk (gluedRelSetoid D.data) ⟨(D.marking.point 1).1, ∞⟩ ∉ D.punctured := by
+  simpa only [cylinders_last] using D.mk_cylinders_infty_notMem_punctured (Fin.last _)
+
 /-- **The trees of spheres lie in the punctured domain.** Every point of a component that is not a
 cylinder lies in the punctured domain. -/
 @[simp]
