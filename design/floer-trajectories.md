@@ -192,14 +192,15 @@ Imports Mathlib's `SSet` and Tau Ceti's almost complex structures and
 periodic orbits; nothing of this library but *Compatible structure space*
 (`Geometry/Symplectic/CompatibleSpace/`) for the extension property.
 
-- `Floer.simplexCoords n : Set (Fin n → ℝ)`, the set
+- In `Analysis/Convex/OrderedSimplex.lean`, outside the namespace `Floer`:
+  `simplexCoords n : Set (Fin n → ℝ)`, the set
   $0\le x_1\le\dots\le x_n\le1$ (indexed from `0` in Lean), convex with
   nonempty interior, so `ContDiffOn` on it is the usual notion; and
-  `Floer.simplexVertex n i`, the vertex `i : Fin (n + 1)` with its first
+  `simplexVertex n i`, the vertex `i : Fin (n + 1)` with its first
   `n - i` coordinates `0` and the others `1`, as in `D7YBY`. API:
   `convex_simplexCoords`, `isCompact_simplexCoords`,
   `interior_simplexCoords_nonempty`, `simplexVertex_mem`, and the affine
-  map `Floer.simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
+  map `simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
   `SimplexCategory`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).
 - `Floer.JHSimplex ω n`, a structure: a family `J` over `simplexCoords n` of

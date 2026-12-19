@@ -21,36 +21,42 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Ordered coordinates on the simplex
 
-The thickened moduli spaces of Floer trajectories are indexed by families of Floer data over
-simplices. This file gives the coordinates on the `n`-simplex in which those families are written:
-`Floer.simplexCoords n` is the set of `x : Fin n → ℝ` with `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`, and
-its vertex `Floer.simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates
+This file describes the `n`-simplex in ordered coordinates and the action of `SimplexCategory` on
+it by affine maps. `simplexCoords n` is the set of `x : Fin n → ℝ` with
+`0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`, a convex compact set with nonempty interior, and its vertex
+`simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates
 equal to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point
 with all coordinates `1`.
 
 A morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory` gives the affine map
-`Floer.simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
+`simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
 It is defined on the whole space, so that it is smooth, and it maps `simplexCoords m` into
-`simplexCoords n` (`Floer.mapsTo_simplexCoordsMap`). These maps are functorial
-(`Floer.simplexCoordsMap_id`, `Floer.simplexCoordsMap_comp`).
+`simplexCoords n` (`mapsTo_simplexCoordsMap`). These maps are functorial
+(`simplexCoordsMap_id`, `simplexCoordsMap_comp`).
 
-The map is built through barycentric coordinates: `Floer.simplexCoordsToBary n` sends a point to
+The map is built through barycentric coordinates: `simplexCoordsToBary n` sends a point to
 its barycentric coordinates on `Fin (n + 1) → ℝ`, with respect to the vertices above, and
-`Floer.baryToSimplexCoords n` goes back. In between acts Mathlib's `FunOnFinite.linearMap ℝ ℝ f`,
+`baryToSimplexCoords n` goes back. In between acts Mathlib's `FunOnFinite.linearMap ℝ ℝ f`,
 which sums weights over the fibres of `f`. The barycentric coordinates are Tau Ceti's gaps
 `TauCeti.tupleSpacings 0 1 x`, read in the reverse order, so their sum is one by
 `TauCeti.sum_tupleSpacings`; the two passages are inverse to each other on the hyperplane of sum
-one (`Floer.simplexCoordsToBary_baryToSimplexCoords`,
-`Floer.baryToSimplexCoords_simplexCoordsToBary`), by `TauCeti.sum_Iic_tupleSpacings` and the
+one (`simplexCoordsToBary_baryToSimplexCoords`,
+`baryToSimplexCoords_simplexCoordsToBary`), by `TauCeti.sum_Iic_tupleSpacings` and the
 injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `simplexCoords n` and the
-nonnegative weights of sum one (`Floer.simplexCoordsToBary_nonneg`,
-`Floer.sum_simplexCoordsToBary`, `Floer.baryToSimplexCoords_mem_simplexCoords`).
+nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
+`sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_simplexCoords`).
+
+Tau Ceti's `TauCeti.fullSimplex` and `TauCeti.simplexMapAmbient` give the same simplex and maps
+in corner coordinates on `EuclideanSpace ℝ (Fin n)`, with vertex `0` at the origin and the other
+vertices at the basis vectors. The ordered coordinates are those in which families of data over
+simplices are written in Floer theory, for instance the families of Floer data that index the
+thickened moduli spaces of Floer trajectories.
 
 ## Main definitions
 
-* `Floer.simplexCoords n`, `Floer.simplexVertex n i`;
-* `Floer.simplexCoordsToBary n`, `Floer.baryToSimplexCoords n`;
-* `Floer.simplexCoordsMap f`.
+* `simplexCoords n`, `simplexVertex n i`;
+* `simplexCoordsToBary n`, `baryToSimplexCoords n`;
+* `simplexCoordsMap f`.
 
 ## References
 
@@ -63,8 +69,6 @@ public section
 open CategoryTheory Finset Set TauCeti
 
 namespace SymplecticGeometry
-
-namespace Floer
 
 /-! ### The simplex and its vertices -/
 
@@ -325,8 +329,6 @@ theorem simplexCoordsMap_comp {m n p : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     simplexCoordsToBary_baryToSimplexCoords hsum, simplexCoordsMap_apply,
     SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, FunOnFinite.linearMap_comp,
     LinearMap.comp_apply]
-
-end Floer
 
 end SymplecticGeometry
 
