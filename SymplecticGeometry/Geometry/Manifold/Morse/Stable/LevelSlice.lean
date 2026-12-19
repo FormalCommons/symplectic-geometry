@@ -23,7 +23,7 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 Near a point `x` of a trajectory from `a` to `b`, with `f b < d < f a`, the level point on `d`
 is as regular as `f` is at the crossing point. The orbits of the points near `x` cross each level
 at most once, since `x` is regular and so are the points near it (they are not rest points;
-see `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOf_apply_flow_eq`), and
+see `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOfPred_apply_flow_eq`), and
 they all cross `d`, near the crossing of the orbit of `x`. There `df (X) < 0`, as the crossing
 point lies on the same trajectory. So the library's results on the map to a level,
 `TauCeti.contMDiffAt_flow_levelCrossingTime` and `TauCeti.ker_mfderiv_flow_levelCrossingTime`
@@ -38,7 +38,7 @@ constant near `x`, that derivative takes values in the kernel of `df` at the cro
   from `p` to a critical point below `d`.
 * `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level`: the level point on
   `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
-* `unstableSet_inter_level_subset_setOf_exists_apply_flow_eq`, in the namespace
+* `unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq`, in the namespace
   `TauCeti.IsAdaptedPseudoGradient`: the orbit of each point of `W^u(p) ∩ {f = c}` meets the
   level `d`.
 * `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_unstableSet_inter_level`: the level
@@ -135,8 +135,8 @@ theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
 
 /-- Let `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. The orbit of
 each point of the slice `W^u(p) ∩ {f = c}` meets the level `d`. -/
-theorem unstableSet_inter_level_subset_setOf_exists_apply_flow_eq (hdc : d ≤ c) (hcp : c < f p)
-    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+theorem unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq (hdc : d ≤ c)
+    (hcp : c < f p) (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     hX.flow.unstableSet p ∩ {x | f x = c} ⊆ {x | ∃ t, f (hX.flow t x) = d} := by
   intro x ⟨hx, hxc⟩
   obtain ⟨b, -, hxb, hbd⟩ :=
@@ -152,7 +152,7 @@ theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c
     ContinuousOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
   (hX.continuousOn_levelPoint (isRegularValue_iff_notMem_image_criticalPoints.2
     fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
-    (hX.unstableSet_inter_level_subset_setOf_exists_apply_flow_eq hdc hcp hgap)
+    (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is continuous.** Let
 `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. Then the time at which
@@ -162,7 +162,7 @@ theorem continuousOn_levelCrossingTime_unstableSet_inter_level (hdc : d ≤ c) (
     ContinuousOn (Flow.levelCrossingTime hX.flow f d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
   (hX.continuousOn_levelCrossingTime (isRegularValue_iff_notMem_image_criticalPoints.2
     fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono
-    (hX.unstableSet_inter_level_subset_setOf_exists_apply_flow_eq hdc hcp hgap)
+    (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is nonnegative.** Let
 `d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. Then the orbit of a
@@ -251,7 +251,7 @@ theorem contMDiffAt_levelPoint {a b x : M}
   rw [hX.levelPoint_def] at hf hgv
   rw [funext (hX.levelPoint_def d)]
   exact contMDiffAt_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOf_apply_flow_eq
+    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
 
@@ -268,7 +268,7 @@ theorem ker_mfderiv_levelPoint {a b x : M}
   rw [hX.levelPoint_def] at hf hgv
   rw [funext (hX.levelPoint_def d)]
   exact ker_mfderiv_flow_levelCrossingTime (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOf_apply_flow_eq
+    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
 

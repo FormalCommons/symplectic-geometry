@@ -91,7 +91,7 @@ of `f` (`TauCeti.IsMorse.of_forall_eventuallyEq_add_const`) and `X` is also adap
 * `TauCeti.IsAdaptedPseudoGradient.disjoint_closure_inter_preimage_levelPoint_stableSet`: the orbits
   through a closed subset of the level `a` disjoint from `K P` do not accumulate on the stable set
   of a point of `P`.
-* `exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq` and
+* `exists_mem_union_mem_stableSet_of_notMem_setOfPred_exists_apply_flow_eq` and
   `preimage_Icc_subset_union_bandTrajectorySet`, both in `TauCeti.IsAdaptedPseudoGradient`: a
   point of the band whose orbit misses the level `a` lies on the stable set of a point of `P ∪ Q`,
   so the band is covered by those orbits that meet the level, `K P` and `K Q`.
@@ -317,7 +317,7 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
     rw [levelPoint_def]
     exact .inr ((Flow.apply_mem_stableSet_iff _ _).2 h)
   have hSinv : IsInvariant hX.flow S := fun t x hx ↦
-    ⟨Flow.isInvariant_setOf_exists_apply_eq hX.flow f a t hx.1, by
+    ⟨Flow.isInvariant_setOfPred_exists_apply_eq hX.flow f a t hx.1, by
       rw [mem_preimage, hX.levelPoint_flow_of_isRegularValue ha hx.1]; exact hx.2⟩
   -- Induct on the number of critical points below `p`.
   induction hn : {c ∈ criticalPoints 𝓘(ℝ, E) f | f c < f p}.ncard
@@ -349,12 +349,12 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
 Let `a` and `b` be regular values of `f`, and let `P ∪ Q` contain the critical points of `f` in
 `f⁻¹(a, b)`. A point `x` of `f⁻¹[a, b]` whose orbit never meets the level `{f = a}` lies on the
 stable set of a point of `P ∪ Q`. -/
-theorem exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq
+theorem exists_mem_union_mem_stableSet_of_notMem_setOfPred_exists_apply_flow_eq
     (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b)
     (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q) (hx : x ∈ f ⁻¹' Icc a b)
     (hxO : x ∉ {x | ∃ t, f (hX.flow t x) = a}) : ∃ r ∈ P ∪ Q, x ∈ hX.flow.stableSet r := by
   obtain ⟨r, hr, hrab, hxr⟩ :=
-    hX.exists_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hx hxO
+    hX.exists_mem_stableSet_of_notMem_setOfPred_exists_apply_flow_eq ha hb hx hxO
   exact ⟨r, hcrit ⟨hr, hrab⟩, hxr⟩
 
 /-- **The band is covered by the orbits through the lower level and the trajectories of `P` and
@@ -370,7 +370,7 @@ theorem preimage_Icc_subset_union_bandTrajectorySet (ha : IsRegularValue 𝓘(�
   by_cases hxO : x ∈ {x | ∃ t, f (hX.flow t x) = a}
   · exact .inl hxO
   obtain ⟨r, hrP | hrQ, hxr⟩ :=
-    exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hcrit hx hxO
+    exists_mem_union_mem_stableSet_of_notMem_setOfPred_exists_apply_flow_eq ha hb hcrit hx hxO
   · exact .inr (.inl (mem_bandTrajectorySet_iff.2 ⟨hx, r, hrP, .inr hxr⟩))
   · exact .inr (.inr (mem_bandTrajectorySet_iff.2 ⟨hx, r, hrQ, .inr hxr⟩))
 
@@ -402,7 +402,7 @@ theorem disjoint_bandTrajectorySet_closure_inter_preimage_levelPoint (hf : IsMor
       exact ⟨le_rfl, hxab.1.trans hxab.2⟩
     · -- Otherwise the orbit of `x` ends at a critical point `r` of the band, which lies in `P`.
       obtain ⟨r, hr, hxr⟩ :=
-        exists_mem_union_mem_stableSet_of_notMem_setOf_exists_apply_flow_eq ha hb hcrit hxab hxO
+        exists_mem_union_mem_stableSet_of_notMem_setOfPred_exists_apply_flow_eq ha hb hcrit hxab hxO
       refine hst r (hr.resolve_right fun hrQ ↦ ?_) hxr
       exact disjoint_left.1 (hPQ p hp r hrQ) hxp hxr
   · exact hst p hp hxp
@@ -434,7 +434,7 @@ theorem exists_contMDiffOn_mvfderiv_eq_zero_separating (hf : IsMorse 𝓘(ℝ, E
   classical
   set O := {x | ∃ t, f (hX.flow t x) = a}
   set L := f ⁻¹' {a}
-  have hO : IsOpen O := hX.isOpen_setOf_exists_apply_flow_eq ha
+  have hO : IsOpen O := hX.isOpen_setOfPred_exists_apply_flow_eq ha
   have hL : IsClosed L := isClosed_singleton.preimage hX.mdifferentiable.continuous
   -- The data of the roles of `P` and `Q` swapped.
   have hcrit' : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ Q ∪ P := union_comm P Q ▸ hcrit

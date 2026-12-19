@@ -57,7 +57,7 @@ boundary `(U, B)` of dimension `n`.
   (`TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`), a manifold of dimension `n - 1` without
   boundary, cell-like stratified by that lower set. Counting there, a
   point of `B` in a stratum of dimension `n - 2` lies below exactly two boundary faces
-  (`TauCeti.IsCellLikeOn.ncard_setOf_lt_dim_add_one_eq_mem_eq_two`).
+  (`TauCeti.IsCellLikeOn.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two`).
 
 These are the facts on boundary faces that Pardon uses in Lemma 6.1.5 and in the proof of
 Proposition 6.2.3. Each has a companion under `TauCeti.IsCellLike`. The stratification also gives
@@ -248,7 +248,7 @@ itself, and it is the part of `U` lying over the lower closure of such boundary 
 (`TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`). Restricted to it, the stratification stays
 cell-like (`TauCeti.IsCellLikeOn.restrictPreimage`), so `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two`
 (Pardon, Lemma 6.1.5) counts the strata above `σ x` there. -/
-theorem ncard_setOf_lt_dim_add_one_eq_mem_eq_two (h : IsCellLikeOn σ U dim)
+theorem ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two (h : IsCellLikeOn σ U dim)
     (hσ : IsStratification σ) (hM : IsManifoldBoundaryPair U B n) (hxB : x ∈ B)
     (hdim : dim (σ x) + 2 = n) :
     {t | σ x < t ∧ dim t + 1 = n ∧ ∃ z ∈ B, σ z = t}.ncard = 2 := by
@@ -389,10 +389,10 @@ theorem preimage_lowerClosure_eq (h : IsCellLike σ dim) (hM : IsManifoldBoundar
 stratification by a finite poset of a manifold with boundary `(X, B)` of dimension `n`, let
 `x ∈ B` lie in a stratum of dimension `n - 2`. Then exactly two strata `t` above `σ x` have
 dimension `n - 1` and a point in `B`. -/
-theorem ncard_setOf_lt_dim_add_one_eq_mem_eq_two (h : IsCellLike σ dim)
+theorem ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two (h : IsCellLike σ dim)
     (hM : IsManifoldBoundaryPair univ B n) {x : X} (hxB : x ∈ B) (hdim : dim (σ x) + 2 = n) :
     {t | σ x < t ∧ dim t + 1 = n ∧ ∃ z ∈ B, σ z = t}.ncard = 2 :=
-  h.isCellLikeOn_univ.ncard_setOf_lt_dim_add_one_eq_mem_eq_two h.isStratification hM hxB hdim
+  h.isCellLikeOn_univ.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two h.isStratification hM hxB hdim
 
 end BoundaryFace
 

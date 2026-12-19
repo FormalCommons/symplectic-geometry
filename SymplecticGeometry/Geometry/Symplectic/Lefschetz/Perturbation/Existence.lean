@@ -161,7 +161,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   obtain ⟨R₃, hR₃, c₃, hc₃, hjet⟩ :=
     D.exists_jetNorm_add_sum_sub_le hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := M) hlam
   obtain ⟨R₄, hR₄, hzero⟩ :=
-    IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := M)
+    IsUniformlyTransversePair.setOfPred_add_sum_apply_eq_zero D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := M)
   obtain ⟨R₅, hR₅, hsmooth⟩ :=
     IsUniformlyTransversePair.contDiffAt_reading_add_sum D hg hJ hα hρ₀ hη hs₁ hs₂ hs (κ := M)
   obtain ⟨R₆, hR₆, hcentre⟩ :=

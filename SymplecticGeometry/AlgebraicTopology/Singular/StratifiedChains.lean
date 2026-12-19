@@ -104,7 +104,7 @@ the map of relative chains `C(B, B \ {p}) ⟶ C(M, M \ {p})`.
   coboundary followed by `e t` is `f s`, since exactly one stratum lies above `s`
   (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_one`); and `StratumLines.IsBoundarySignCompatible`, that the
   two boundary faces above a stratum of codimension two with a point in `B`
-  (`TauCeti.IsCellLike.ncard_setOf_lt_dim_add_one_eq_mem_eq_two`) contribute opposite terms.
+  (`TauCeti.IsCellLike.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two`) contribute opposite terms.
   Like the sign condition of the interior case, these concern only strata whose closed stratum
   contains `p`.
 
@@ -1029,7 +1029,7 @@ morphisms `f s : L.line s ⟶ R`, for `dim s = d - 1`, satisfy the sign conditio
 (`StratumLines.IsBoundarySignCompatible`). Then the first differential of the double complex
 followed by `stratifiedChainsColumnOneToBoundary` vanishes: above a stratum of codimension `2`
 with a point in `B` lie exactly two boundary faces
-(`TauCeti.IsCellLike.ncard_setOf_lt_dim_add_one_eq_mem_eq_two`), whose terms cancel, and above a
+(`TauCeti.IsCellLike.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two`), whose terms cancel, and above a
 stratum with a point off `B` lies none (`TauCeti.IsCellLike.not_le_of_notMem`). -/
 theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnOneToBoundary
     (h : TauCeti.IsCellLike σ dim) (hM : TauCeti.IsManifoldBoundaryPair univ B d)
@@ -1063,7 +1063,7 @@ theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnOneToBoundary
   by_cases hzB : z ∈ B
   · -- Exactly two boundary faces lie above `u`, and their terms cancel.
     obtain ⟨a, b, hab, hT⟩ := ncard_eq_two.1
-      (h.ncard_setOf_lt_dim_add_one_eq_mem_eq_two hM hzB (hz ▸ hud))
+      (h.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two hM hzB (hz ▸ hud))
     rw [hz] at hT
     have ha : a ∈ {t | u.val < t ∧ dim t + 1 = d ∧ ∃ w ∈ B, σ w = t} :=
       hT ▸ mem_insert a {b}

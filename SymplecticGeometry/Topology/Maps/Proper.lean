@@ -53,7 +53,7 @@ closed set (`Filter.Tendsto.isClosed_image_Ici`). The proof uses Tau Ceti's
 
 A jointly continuous family `F t` that agrees with a proper `f : X → ℝ` outside a compact set, for
 `t` in a compact set `T`, has compact bands `{(t, x) | t ∈ T, |F t x - d t| ≤ r}` around a moving
-level `d` (`IsProperMap.isCompact_setOf_abs_sub_le`).
+level `d` (`IsProperMap.isCompact_setOfPred_abs_sub_le`).
 -/
 
 public section
@@ -207,7 +207,7 @@ theorem Filter.Tendsto.isClosed_image_Ici [ClosedIciTopology α] [T2Space X]
 be jointly continuous, with `F t = f` outside a compact set `K` for every `t` in a compact set
 `T`. For a continuous `d : Y → ℝ` and any `r : ℝ`, the set of `(t, x)` with `t ∈ T` and
 `|F t x - d t| ≤ r` is compact. -/
-theorem IsProperMap.isCompact_setOf_abs_sub_le {Y : Type*} [TopologicalSpace Y] {f : X → ℝ}
+theorem IsProperMap.isCompact_setOfPred_abs_sub_le {Y : Type*} [TopologicalSpace Y] {f : X → ℝ}
     (hf : IsProperMap f) {F : Y → X → ℝ} (hF : Continuous fun p : Y × X ↦ F p.1 p.2)
     {T : Set Y} (hT : IsCompact T) {K : Set X} (hK : IsCompact K)
     (hFK : ∀ t ∈ T, EqOn (F t) f Kᶜ) {d : Y → ℝ} (hd : Continuous d) (r : ℝ) :

@@ -42,7 +42,7 @@ and then makes the move.
 Fact (1) needs no statement of its own: it is the library's
 `IsMIntegralCurve.lt_apply_of_le_apply` and `IsMIntegralCurve.apply_lt_of_apply_le`, applied to
 the orbit `hW.isMIntegralCurve_flow x` of `Φ`, and
-`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`.
+`TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos`.
 Facts (2) and (3) follow from the statements about gradient-like flows in a compact region of
 `Morse/GradientLike/Flow.lean`. A backward orbit that never enters `{f ≤ a}` clusters at `-∞`
 at a critical point in the region (`IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`),
@@ -139,7 +139,7 @@ time that varies from orbit to orbit and with critical points inside `{g < 0}`.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_image_sublevel_eq_image_level_eq`:
   the same move for a Weinstein structure whose critical points all lie in `{g < 0}`, taking the
   cobordism from a level below the range of `f` to `b`; the stable sets lie in `{g < 0}` by
-  `Flow.stableSet_subset_setOf_lt`.
+  `Flow.stableSet_subset_setOfPred_lt`.
 
 ## References
 
@@ -282,7 +282,7 @@ theorem exists_forall_levelCrossingTime_mem_Ioc {a b : ℝ}
       ∃ t, 0 < t ∧ f (hW.flow t x) = b ∧ Flow.levelCrossingTime hW.flow f b x = t := by
     obtain ⟨t, ht, hft⟩ := hW.exists_flow_apply_eq_upper hK hx (hgb x hx)
     exact ⟨t, ht, hft, Flow.levelCrossingTime_eq_of_subsingleton
-      (_root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+      (_root_.TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
         (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow
         (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp))
         (fun _ ↦ hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb) x) hft⟩
@@ -350,7 +350,7 @@ theorem attachmentTime_flow_apply (hg : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ) g
     (hgX : ∀ y, g y = 0 → 0 < mvfderiv 𝓘(ℝ, E) g y (X y)) {y : M} (hy : g y = 0) (s : ℝ) :
     hW.attachmentTime g b μ (hW.flow s y) = Flow.levelCrossingTime hW.flow f b y * μ s := by
   rw [attachmentTime_def, Flow.levelFlowOut_flow_apply_of_mem (fun _ _ _ ↦ trivial)
-    (fun y _ ↦ _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+    (fun y _ ↦ _root_.TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
       (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX y)
     (mem_univ y) hy]
 
@@ -438,7 +438,7 @@ theorem one_add_mvfderiv_attachmentTime_pos (hg : MDifferentiable 𝓘(ℝ, E) �
   -- `dτ(X)` is the weighted flow-out of the time to `f ⁻¹' {b}` with weight `μ'`.
   rw [attachmentTime_def] at hd ⊢
   rw [_root_.TauCeti.mvfderiv_levelFlowOut (fun _ _ _ ↦ trivial)
-    (fun y _ ↦ _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+    (fun y _ ↦ _root_.TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
       (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX y)
     (hW.isMIntegralCurve_flow x) hd (hμ _)]
   by_cases h : x ∈ univ ∩ {x | ∃ t, g (hW.flow t x) = 0}
@@ -659,7 +659,7 @@ theorem exists_diffeomorph_image_sublevel_eq_image_level_eq
     rintro x (hx | hx)
     · exact ((hfa x).not_ge hx).elim
     · obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.1 hx
-      exact Flow.stableSet_subset_setOf_lt hW.isMIntegralCurve_flow
+      exact Flow.stableSet_subset_setOfPred_lt hW.isMIntegralCurve_flow
         (hg.mdifferentiable (by simp)) hgX (hc hp.1) hxp
   obtain ⟨τ, hτ, hτ0, -, -, hτc, hpos, Ψ, hΨ, hΨK, hΨL⟩ :=
     hC.exists_diffeomorph_image_sublevel_eq hg hgX hK hgb

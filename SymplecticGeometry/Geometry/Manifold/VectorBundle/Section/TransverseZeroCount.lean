@@ -195,7 +195,7 @@ open Classical in
 manifold of dimension `n + 1` with a boundaryless model `I` and an orientation `oM`, and let
 `o` orient a real vector bundle `V` over `M`, of rank `n + 1`. For a continuous section
 `s`, differentiable at each of its zeros with surjective linearization, the zeros are finitely
-many (`TauCeti.finite_setOf_eq_zero_of_surjective_sectionLinearization`), and the Euler class of
+many (`TauCeti.finite_setOfPred_eq_zero_of_surjective_sectionLinearization`), and the Euler class of
 `V` evaluated on the fundamental class of the homological orientation of `oM` is the number of
 zeros at which the linearization `T_z M → V_z` preserves the orientations minus the number at
 which it reverses them. -/
@@ -211,7 +211,7 @@ theorem evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless [CompactSpac
         then 1 else -1 := by
   have := FiniteDimensional.of_finrank_eq_succ hF
   have hZ : {x | s x = 0}.Finite :=
-    finite_setOf_eq_zero_of_surjective_sectionLinearization (hE.trans hF.symm) hs
+    finite_setOfPred_eq_zero_of_surjective_sectionLinearization (hE.trans hF.symm) hs
       (fun z hz ↦ ((mdifferentiableAt_totalSpace_iff I _).1 (hsd z hz)).2) hreg
   rw [finsum_mem_eq_finite_toFinset_sum _ hZ,
     evalFundamentalClass_eulerClass_eq_sum_sectionIndex o hF _ hs hE hZ]
