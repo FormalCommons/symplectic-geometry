@@ -76,6 +76,20 @@ points, and Morse charts near a critical point, here the set of rest points is c
 estimates of `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Trapping.lean` hold for any such
 flow.
 
+When the rest points are moreover finitely many, the continuity controls the records near a record
+`w₀`. For each rest point `q` that `w₀` misses, the point on the level of `q` stays away from
+`q` near `w₀`, so near `w₀` a record passes only through rest points of `w₀`
+(`Flow.eventually_brokenTrajectoryLevelPoint_eq_imp`). Two consecutive rest points of such a
+record `w` are then rest points of `w₀`, so a set of levels that meets the interval between any
+two rest points of `w₀` meets each component of `w`, and the points of `w` on these levels fix
+`w` (`Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`). This last step follows the
+proofs of Tau Ceti's private lemma `eq_of_morseLevelPoint_eq`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/Chart.lean`) and of
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eq_of_morseLevelPoint_eq_corner`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/TwiceBroken.lean`), which treat records near
+a trajectory broken once and twice, for an adapted pseudo-gradient; here the number of breaks is
+arbitrary and the components of `w` are found from those of `w₀`.
+
 ## Main declarations
 
 In the namespace `Flow`:
@@ -100,6 +114,14 @@ In the namespace `Flow`:
 * `continuousOn_brokenTrajectoryLevelPoint`: for isolated rest points on a compact Hausdorff
   space, it is continuous in the record and the level together.
 * `continuous_brokenTrajectoryLevelPoint`: for a fixed record, it is continuous in the level.
+* `exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet`: a point that `φ` moves
+  lies on a trajectory between two rest points of the broken trajectory.
+* `eventually_brokenTrajectoryLevelPoint_eq_imp`,
+  `eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet`,
+  `eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`: for finitely many rest points on a
+  compact Hausdorff space, records near a record `w₀` pass only through rest points of `w₀`, cross
+  the levels where `w₀` is moved on trajectories between rest points of `w₀`, and are fixed by
+  their points on one level between any two rest points of `w₀`.
 
 ## References
 
@@ -764,6 +786,146 @@ theorem continuous_brokenTrajectoryLevelPoint (hdense : Ioo (f r) (f p) ⊆ clos
     (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
 
 end Continuity
+
+/-! ### Records near a record -/
+
+section Near
+
+variable {p r : M} {c : ι → ℝ} {w₀ : ι → M} [CompactSpace M]
+  (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+  (hfin : {y | ∀ t, φ t y = y}.Finite) (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+  (hw₀ : w₀ ∈ φ.brokenTrajectoryRecords f p r c)
+include hf hstrict
+
+omit [CompactSpace M] in
+/-- **A point of a recorded broken trajectory that the flow moves lies on a trajectory between two
+of its rest points.** If `w` records a broken trajectory from `p` to `r` on levels dense between
+`f r` and `f p`, and `φ` moves its point on the level `a`, then that point lies in
+`W^u(q₁) ∩ W^s(q₂)` for two distinct rest points `q₁` and `q₂` that are the points of the broken
+trajectory on their own levels. -/
+theorem exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet {w : ι → M} {a : ℝ}
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    (hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
+      φ.brokenTrajectoryLevelPoint f p r c w a) :
+    ∃ q₁ q₂, q₁ ≠ q₂ ∧ (∀ t, φ t q₁ = q₁) ∧ (∀ t, φ t q₂ = q₂) ∧
+      φ.brokenTrajectoryLevelPoint f p r c w (f q₁) = q₁ ∧
+      φ.brokenTrajectoryLevelPoint f p r c w (f q₂) = q₂ ∧
+      φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet q₁ ∩ φ.stableSet q₂ := by
+  obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw
+  obtain ⟨s, hs⟩ := hmove
+  rcases exists_brokenTrajectoryLevelPoint_eq (a := a) hf hstrict hdense hx0 hxk hxc hxne hz
+      hrec with ⟨l, hl⟩ | ⟨j, t, ht⟩
+  · exact absurd (hl ▸ hxc l s) (hl ▸ hs)
+  · refine ⟨_, _, hxne j, hxc _, hxc _,
+      brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hrec (Or.inl ⟨_, rfl⟩),
+      brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hrec (Or.inl ⟨_, rfl⟩),
+      ?_⟩
+    rw [← ht]
+    exact isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j)
+
+include hfin hdense hw₀
+
+/-- **Near a recorded broken trajectory, broken trajectories pass only through its rest points.**
+Let `φ` be a flow on a compact Hausdorff space with finitely many rest points, and `f` a continuous
+function that decreases strictly along the orbit of each point that `φ` moves. Near a record `w₀`
+of a broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, every record `w`
+of such a broken trajectory passes only through rest points through which `w₀` passes: if the
+point of `w` on the level of a rest point `q` is `q`, so is the point of `w₀`. -/
+theorem eventually_brokenTrajectoryLevelPoint_eq_imp :
+    ∀ᶠ w in 𝓝[φ.brokenTrajectoryRecords f p r c] w₀, ∀ q, (∀ t, φ t q = q) →
+      φ.brokenTrajectoryLevelPoint f p r c w (f q) = q →
+        φ.brokenTrajectoryLevelPoint f p r c w₀ (f q) = q := by
+  have hisol : ∀ q, (∀ t, φ t q = q) → ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q := fun q _ ↦ by
+    filter_upwards [(hfin.sdiff (t := {q})).isClosed.isOpen_compl.mem_nhds
+      (fun h ↦ h.2 rfl)] with y hy hyc
+    by_contra hne
+    exact hy ⟨hyc, hne⟩
+  have hcont : ∀ b, ContinuousOn (fun w ↦ φ.brokenTrajectoryLevelPoint f p r c w b)
+      (φ.brokenTrajectoryRecords f p r c) := fun b ↦
+    (continuousOn_brokenTrajectoryLevelPoint hf hstrict hisol hdense).comp
+      (continuous_id.prodMk continuous_const).continuousOn fun _ hw ↦ ⟨hw, mem_univ b⟩
+  have h := hfin.eventually_all (l := 𝓝[φ.brokenTrajectoryRecords f p r c] w₀)
+    (p := fun q w ↦ φ.brokenTrajectoryLevelPoint f p r c w (f q) = q →
+      φ.brokenTrajectoryLevelPoint f p r c w₀ (f q) = q)
+  refine (h.2 fun q _ ↦ ?_).mono fun w hw q hq ↦ hw q hq
+  by_cases hq : φ.brokenTrajectoryLevelPoint f p r c w₀ (f q) = q
+  · exact Eventually.of_forall fun _ _ ↦ hq
+  · exact ((hcont (f q) w₀ hw₀).eventually_ne hq).mono fun _ h h' ↦ absurd h' h
+
+/-- **Near a recorded broken trajectory, the point on a level that the flow moves lies on a
+trajectory between two of its rest points.** Under the hypotheses of
+`Flow.eventually_brokenTrajectoryLevelPoint_eq_imp`, let `φ` move the point of `w₀` on the level
+`a`. Then for every record `w` near `w₀`, the point of `w` on the level `a` lies in
+`W^u(q₁) ∩ W^s(q₂)` for two distinct rest points `q₁`, `q₂` through which both `w` and `w₀` pass,
+and on the level `a`. -/
+theorem eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet {a : ℝ}
+    (hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w₀ a) ≠
+      φ.brokenTrajectoryLevelPoint f p r c w₀ a) :
+    ∀ᶠ w in 𝓝[φ.brokenTrajectoryRecords f p r c] w₀,
+      ∃ q₁ q₂, q₁ ≠ q₂ ∧ (∀ t, φ t q₁ = q₁) ∧ (∀ t, φ t q₂ = q₂) ∧
+        φ.brokenTrajectoryLevelPoint f p r c w₀ (f q₁) = q₁ ∧
+        φ.brokenTrajectoryLevelPoint f p r c w₀ (f q₂) = q₂ ∧
+        φ.brokenTrajectoryLevelPoint f p r c w (f q₁) = q₁ ∧
+        φ.brokenTrajectoryLevelPoint f p r c w (f q₂) = q₂ ∧
+        φ.brokenTrajectoryLevelPoint f p r c w a ∈
+          φ.unstableSet q₁ ∩ φ.stableSet q₂ ∩ f ⁻¹' {a} := by
+  -- The level `a` lies between `f r` and `f p`, since above and below the point is an end.
+  have ha : a ∈ Icc (f r) (f p) := by
+    obtain ⟨s, hs⟩ := hmove
+    by_contra ha
+    rcases not_and_or.1 ha with h | h
+    · rw [brokenTrajectoryLevelPoint_of_le_apply hf hstrict hw₀ (not_le.1 h).le] at hs
+      exact hs (apply_eq_of_mem_brokenTrajectoryRecords_right hw₀ s)
+    · rw [brokenTrajectoryLevelPoint_of_apply_le (not_le.1 h).le] at hs
+      exact hs (apply_eq_of_mem_brokenTrajectoryRecords_left hw₀ s)
+  filter_upwards [eventually_brokenTrajectoryLevelPoint_eq_imp hf hstrict hfin hdense hw₀,
+    self_mem_nhdsWithin] with w hpass hw
+  have hfa := apply_brokenTrajectoryLevelPoint hf hstrict hw ha
+  -- The flow moves the point of `w`: a rest point there would be a rest point of `w₀` too.
+  have hmove' : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
+      φ.brokenTrajectoryLevelPoint f p r c w a := by
+    by_contra! hfix
+    have h := hpass _ hfix (by rw [hfa])
+    rw [hfa] at h
+    exact hmove.elim fun s hs ↦ hs (h ▸ hfix s)
+  obtain ⟨q₁, q₂, hq, hq₁, hq₂, h₁, h₂, hm⟩ :=
+    exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet hf hstrict hdense hw hmove'
+  exact ⟨q₁, q₂, hq, hq₁, hq₂, hpass q₁ hq₁ h₁, hpass q₂ hq₂ h₂, h₁, h₂, hm, hfa⟩
+
+/-- **Near a recorded broken trajectory, a broken trajectory is determined by its points on a few
+levels.** Under the hypotheses of `Flow.eventually_brokenTrajectoryLevelPoint_eq_imp`, let `B` be
+a set of levels that meets the interval between the levels of any two rest points through which
+`w₀` passes. Then every record `w` near `w₀` is equal to each record `w'` of a broken trajectory
+from `p` to `r` that has the same points as `w` on the levels of `B`. -/
+theorem eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq {B : Set ℝ}
+    (hB : ∀ q₁ q₂, (∀ t, φ t q₁ = q₁) → (∀ t, φ t q₂ = q₂) →
+      φ.brokenTrajectoryLevelPoint f p r c w₀ (f q₁) = q₁ →
+      φ.brokenTrajectoryLevelPoint f p r c w₀ (f q₂) = q₂ → f q₂ < f q₁ →
+        ∃ b ∈ B, b ∈ Ioo (f q₂) (f q₁)) :
+    ∀ᶠ w in 𝓝[φ.brokenTrajectoryRecords f p r c] w₀, ∀ w' ∈ φ.brokenTrajectoryRecords f p r c,
+      (∀ b ∈ B, φ.brokenTrajectoryLevelPoint f p r c w b =
+        φ.brokenTrajectoryLevelPoint f p r c w' b) → w = w' := by
+  filter_upwards [eventually_brokenTrajectoryLevelPoint_eq_imp hf hstrict hfin hdense hw₀,
+    self_mem_nhdsWithin] with w hpass hw w' hw' heq
+  funext i
+  rw [← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense hw i,
+    ← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense hw' i]
+  -- The recorded point lies on the orbit of `z j`, between the rest points `x j` and `x (j + 1)`
+  -- of `w`, which are rest points of `w₀`; a level of `B` lies between them.
+  obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw
+  obtain ⟨-, j, t, ht⟩ := hrec i
+  have hci : c i ∈ Ioo (f (x j.succ)) (f (x j.castSucc)) := by
+    rw [← (hrec i).1, ← ht]
+    exact value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
+  have hx : ∀ l, φ.brokenTrajectoryLevelPoint f p r c w (f (x l)) = x l := fun l ↦
+    brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hrec (Or.inl ⟨l, rfl⟩)
+  obtain ⟨b, hbB, hb⟩ := hB _ _ (hxc _) (hxc _) (hpass _ (hxc _) (hx _))
+    (hpass _ (hxc _) (hx _)) (hci.1.trans hci.2)
+  exact brokenTrajectoryLevelPoint_eq_of_eq hf hstrict hdense hw hw' (heq b hbB) (hxne j)
+    (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet hf hstrict hdense hx0 hxk hxc hxne
+      hz hrec hb).1 hci
+
+end Near
 
 end Flow
 
