@@ -66,9 +66,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
 
 /-- **The variational equation in the parameter, in a chart.** Let `V` be a family of vector
 fields indexed by a Banach space `Λ`, jointly `C¹` in the parameter and the point, on a Hausdorff
-`C²` manifold with a boundaryless model in a Banach space, let `(t, x)` lie in the flow domain of `V a`, and let `e` be
-an extended chart whose source contains `flowOf (V a) t x`. Then the parameter derivative
-`J(u) = ∂_b e(flowOf (V b) u x)` at `b = a` has, at time `t`, the derivative
+`C²` manifold with a boundaryless model in a Banach space. Let `(t, x)` lie in the flow domain of
+`V a`, and let `e` be an extended chart whose source contains `flowOf (V a) t x`. Then the
+parameter derivative `J(u) = ∂_b e(flowOf (V b) u x)` at `b = a` has, at time `t`, the derivative
 `∂_b Vᵇ(q) + D(Vᵃ)(q) ∘ J(t)`, where `Vᵇ` is the coordinate field of `V b` in `e`, its pullback
 along `e.symm`, and `q = e(flowOf (V a) t x)`. -/
 theorem hasDerivAt_fderiv_extChartAt_flowOf_param [IsManifold I 2 M] {Λ : Type*}
@@ -99,7 +99,7 @@ theorem hasDerivAt_fderiv_extChartAt_flowOf_param [IsManifold I 2 M] {Λ : Type*
       (p.1, x) ∈ flowDomain (V p.2) ∧ flowOf (V p.2) p.1 x ∈ e.source := by
     have hc : Tendsto (fun p : ℝ × Λ ↦ (p.2, p.1, x)) (𝓝 (t, a)) (𝓝 (a, t, x)) :=
       hin.continuous.tendsto' _ _ rfl
-    exact (hc.eventually (eventually_mem_flowDomain_param (hV.of_le le_rfl) hP)).and
+    exact (hc.eventually (eventually_mem_flowDomain_param hV hP)).and
       (hc.eventually (hfl.continuousAt.preimage_mem_nhds
         ((isOpen_extChartAt_source z).mem_nhds hz)))
   have hG : ContDiffAt ℝ 1 G (t, a) := by
@@ -133,6 +133,7 @@ theorem hasDerivAt_fderiv_extChartAt_flowOf_param [IsManifold I 2 M] {Λ : Type*
       (ContinuousLinearMap.inl ℝ Λ E) := fderiv_slice_left hFd
   have hr : fderiv ℝ (fun w ↦ F (a, w)) q₀ = (fderiv ℝ F (a, q₀)).comp
       (ContinuousLinearMap.inr ℝ Λ E) := fderiv_slice_right hFd
+  -- The two terms of the statement are the slices of `F` at `(a, q₀)`, written out.
   change _ = fderiv ℝ (fun b ↦ F (b, q₀)) a + (fderiv ℝ (fun w ↦ F (a, w)) q₀).comp
     (fderiv ℝ (fun b ↦ G (t, b)) a)
   rw [hl, hr]
