@@ -104,13 +104,8 @@ theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : 
     have h4 := card_filter_le t (· ≤ p.2)
     simp only [coe_Icc, Set.mem_Icc, f]
     omega
-  have hinj : Set.InjOn f σ := by
-    intro p hp q hq hf
-    by_contra hne
-    rcases hσ hp hq hne with h | h
-    · exact (hlt q hq p h hne).ne hf
-    · exact (hlt p hp q h (Ne.symm hne)).ne hf.symm
-  have := card_le_card_of_injOn f hmaps hinj
+  have := card_le_card_of_injOn f hmaps
+    (hσ.injOn_of_strictMonoOn fun p _ q hq h => hlt q hq p h.le h.ne)
   rw [Nat.card_Icc] at this
   omega
 
