@@ -15,6 +15,7 @@ public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 public import TauCeti.Topology.Category.TopCat.Cech.Nerve
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Small
+import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
 import SymplecticGeometry.AlgebraicTopology.AlternatingCofaceMapComplex
 
 /-!
@@ -53,7 +54,11 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   `cechSingularBicomplexπ` to the factors, the maps `cechSingularBicomplexLift` built from
   factors, and the extensionality lemma `cechSingularBicomplex_hom_ext`. The projections are
   chain maps, so they commute with the second differential; on elements, Tau Ceti's
-  `HomologicalComplex.Hom.comm_apply` says so.
+  `HomologicalComplex.Hom.comm_apply` says so. A single term of bidegree `(p, q)` is the product
+  of the modules of `q`-cochains of the intersections, since evaluation in a degree preserves
+  products: `cechSingularBicomplexXLift` builds maps from a module into it out of their
+  components, and `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
+  its elements and such maps through the components `(cechSingularBicomplexπ L U p a).f q`.
 * `SymplecticGeometry.cechSingularBicomplexRowIso L U q`: the row of the double complex in
   singular degree `q` is, with identity components, the alternating coface map complex of the
   cosimplicial module of degree `q` cochains. It is the general comparison
@@ -312,6 +317,76 @@ lemma cechSingularBicomplex_hom_ext {p : ℕ} {Z : CochainComplex (ModuleCat.{ma
     (h : ∀ a, f ≫ cechSingularBicomplexπ L U p a = g ≫ cechSingularBicomplexπ L U p a) :
     f = g :=
   Pi.hom_ext _ _ h
+
+/-- The map from a module `M` into the term of bidegree `(p, q)` of the double complex whose
+component at each tuple `a` is `φ a`. Evaluation in degree `q` preserves products, so this term
+is the product of the modules of `q`-cochains of the intersections. -/
+def cechSingularBicomplexXLift (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
+    M ⟶ ((cechSingularBicomplex L U).X p).X q :=
+  Pi.lift φ ≫ (PreservesProduct.iso (HomologicalComplex.eval _ _ q)
+    (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))).inv
+
+/-- The map `cechSingularBicomplexXLift` is `Pi.lift` into the product of the modules of
+`q`-cochains, followed by the inverse of the comparison of Mathlib's `PreservesProduct.iso` for
+evaluation in degree `q`, into the term that `cechSingularBicomplex_X` identifies with the
+evaluation of the product. -/
+lemma cechSingularBicomplexXLift_eq (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q) :
+    cechSingularBicomplexXLift L U p q φ =
+      (Pi.lift φ ≫ (PreservesProduct.iso (HomologicalComplex.eval _ _ q)
+          (fun a : Fin (p + 1) → ι ↦
+            restrictCochainComplex L (openCoverTupleIntersection U a))).inv) ≫
+        eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q)
+          (cechSingularBicomplex_X L U p).symm) := by
+  -- Here `cechSingularBicomplex` unfolds, so `cechSingularBicomplex_X L U p` is `rfl`, and
+  -- `eqToHom` of it is the identity; a `rw` would leave a goal that is ill-typed at reducible
+  -- transparency.
+  exact (Category.comp_id _).symm
+
+/-- The component of `cechSingularBicomplexXLift L U p q φ` at the tuple `a` is `φ a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexXLift_π (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+    (a : Fin (p + 1) → ι) :
+    cechSingularBicomplexXLift L U p q φ ≫ (cechSingularBicomplexπ L U p a).f q = φ a := by
+  rw [cechSingularBicomplexXLift]
+  -- The term of bidegree `(p, q)` is the evaluation of the product only where
+  -- `cechSingularBicomplex` unfolds, so the composite is well typed for `rw` only at default
+  -- transparency; the steps are therefore given as terms.
+  refine (Category.assoc _ _ _).trans ((congrArg (Pi.lift φ ≫ ·) ?_).trans (Pi.lift_comp_π φ a))
+  exact (Iso.inv_comp_eq _).2 (piComparison_comp_π (HomologicalComplex.eval _ _ q)
+    (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a).symm
+
+/-- The component of `cechSingularBicomplexXLift L U p q φ` at the tuple `a`, on elements. -/
+@[simp]
+lemma cechSingularBicomplexXLift_π_apply (p q : ℕ) {M : ModuleCat.{max v w} R}
+    (φ : ∀ a : Fin (p + 1) → ι,
+      M ⟶ (restrictCochainComplex L (openCoverTupleIntersection U a)).X q)
+    (a : Fin (p + 1) → ι) (m : M) :
+    (cechSingularBicomplexπ L U p a).f q (cechSingularBicomplexXLift L U p q φ m) = φ a m := by
+  rw [← ModuleCat.comp_apply, cechSingularBicomplexXLift_π]
+
+/-- Two elements of the term of bidegree `(p, q)` of the double complex are equal if their
+components at every tuple are. -/
+lemma cechSingularBicomplex_X_X_ext {p q : ℕ} {x y : ((cechSingularBicomplex L U).X p).X q}
+    (h : ∀ a, (cechSingularBicomplexπ L U p a).f q x = (cechSingularBicomplexπ L U p a).f q y) :
+    x = y :=
+  Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
+
+/-- Maps from a module into the term of bidegree `(p, q)` of the double complex agree if they
+agree after the component at every tuple. -/
+@[ext]
+lemma cechSingularBicomplex_X_X_hom_ext {p q : ℕ} {M : ModuleCat.{max v w} R}
+    {f g : M ⟶ ((cechSingularBicomplex L U).X p).X q}
+    (h : ∀ a,
+      f ≫ (cechSingularBicomplexπ L U p a).f q = g ≫ (cechSingularBicomplexπ L U p a).f q) :
+    f = g :=
+  ModuleCat.hom_ext (LinearMap.ext fun m ↦ cechSingularBicomplex_X_X_ext L U fun a ↦ by
+    rw [← ModuleCat.comp_apply, h, ModuleCat.comp_apply])
 
 /-- The Čech differential is the alternating sum of the coface maps. -/
 private lemma cechSingularBicomplex_d (p : ℕ) :
