@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.IsImage
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -64,6 +65,14 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
 
 ## Main results
 
+* `SymplecticGeometry.IsTameBoundarySubset.exists_openPartialHomeomorph`: the local models of a
+  tame boundary subset `N`, seen as a space of its own. Each point of `N` lies in the source of an
+  open partial homeomorphism from `N` to a closed half-space `{y | 0 ≤ f y}` of
+  `ULift (EuclideanSpace ℝ (Fin n))`, and is interior to `N` in `∂M` when its image is off the
+  hyperplane `f = 0`, or it is interior to `N` in `∂M` and has an open partial homeomorphism to
+  `ULift (EuclideanSpace ℝ (Fin n))`. These are charts of the form that Tau Ceti's local homology
+  lemmas take, restricted from the charts of `∂M` that the definition provides
+  (`OpenPartialHomeomorph.IsImage.exists_openPartialHomeomorph_subtype`).
 * `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in `M`, Hausdorff
   and weakly locally compact, with filtered colimits of coefficients that exist and are exact, the
   relative cone K-presheaf is a homotopy K-sheaf.
@@ -127,6 +136,81 @@ theorem isTameBoundarySubset_boundary : IsTameBoundarySubset n ((𝓡∂ (n + 1)
     Or.inr <| Or.inr fun y _ ↦ iff_of_true (mem_univ _) y.property⟩
 
 end Tame
+
+/-! ### Local models of a tame boundary subset -/
+
+section LocalModel
+
+open scoped Manifold
+open Topology
+
+variable {n : ℕ} {M : Type w} [TopologicalSpace M]
+  [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M}
+
+/-- **Local models of a tame boundary subset.** Let `N` be a tame boundary subset of an
+`(n + 1)`-manifold with boundary `M`, seen as a space of its own, and let `x ∈ N`. Then either
+`x` lies in the source of an open partial homeomorphism from `N` to a closed half-space
+`{y | 0 ≤ f y}` of `E = ULift (EuclideanSpace ℝ (Fin n))`, for a nonzero continuous linear form
+`f` on `E`, and `x` lies in the interior of `N` in `∂M` if `φ x` is not on the hyperplane
+`f = 0`; or `x` lies in the interior of `N` in `∂M` and in the source of an open partial
+homeomorphism from `N` to `E`. The model `E` lives in the universe of `M`, as Tau Ceti's local
+homology lemmas ask; in dimension `n = 0` only the second case arises. -/
+theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySubset n N)
+    (x : N) :
+    (∃ (f : ULift.{w} (EuclideanSpace ℝ (Fin n)) →L[ℝ] ℝ)
+        (φ : OpenPartialHomeomorph N {y | 0 ≤ f y}), f ≠ 0 ∧ x ∈ φ.source ∧
+        (f (φ x) ≠ 0 → inclusion hN.subset_boundary x ∈ interior ((↑) ⁻¹' N))) ∨
+      ((∃ φ : OpenPartialHomeomorph N (ULift.{w} (EuclideanSpace ℝ (Fin n))), x ∈ φ.source) ∧
+        inclusion hN.subset_boundary x ∈ interior ((↑) ⁻¹' N)) := by
+  set ι := inclusion hN.subset_boundary
+  have hι : IsEmbedding ι := IsEmbedding.inclusion _
+  have hr : range ι = (↑) ⁻¹' N := range_inclusion _
+  obtain ⟨e, hxe, he⟩ := hN.exists_isImage (ι x)
+  -- The chart `e`, read in the model `ULift (EuclideanSpace ℝ (Fin n))`.
+  set e' := e.transHomeomorph (Homeomorph.ulift.{w}).symm
+  -- `rfl`: Mathlib states no lemma for the values of `Homeomorph.ulift` and
+  -- `ContinuousLinearEquiv.ulift`, which are `ULift.up` and `ULift.down` by definition.
+  have he' (y) : e' y = ULift.up (e y) := rfl
+  have hxe' : ι x ∈ e'.source := by rwa [OpenPartialHomeomorph.transHomeomorph_source]
+  -- If `e` carries `N` to everything, then `x` is interior and has a chart to `E`.
+  have huniv (he : e.IsImage ((↑) ⁻¹' N) univ) : ((∃ φ : OpenPartialHomeomorph N
+      (ULift.{w} (EuclideanSpace ℝ (Fin n))), x ∈ φ.source) ∧ ι x ∈ interior ((↑) ⁻¹' N)) := by
+    refine ⟨?_, mem_interior.2 ⟨e.source, fun y hy ↦ (he hy).1 (mem_univ _), e.open_source, hxe⟩⟩
+    have hi : e'.IsImage (range ι) univ := fun y hy ↦ by
+      rw [hr]
+      exact he hy
+    obtain ⟨φ, hφ, -⟩ := hi.exists_openPartialHomeomorph_subtype hι hxe'
+    exact ⟨φ.transHomeomorph (Homeomorph.Set.univ _), by
+      rw [OpenPartialHomeomorph.transHomeomorph_source, hφ]; exact hxe'⟩
+  rcases he with he | he | he
+  · exact absurd ((he hxe).2 x.property) (notMem_empty _)
+  swap
+  · exact Or.inr (huniv he)
+  -- In dimension `0` the half-space is everything.
+  rcases n.eq_zero_or_pos with rfl | hn
+  · refine Or.inr (huniv fun y hy ↦ ?_)
+    rw [← he hy]
+    simp
+  left
+  let f : ULift.{w} (EuclideanSpace ℝ (Fin n)) →L[ℝ] ℝ :=
+    (EuclideanSpace.proj (⟨0, hn⟩ : Fin n)).comp
+      (ContinuousLinearEquiv.ulift (R₁ := ℝ) (M₁ := EuclideanSpace ℝ (Fin n))).toContinuousLinearMap
+  have hf (y) : f y = y.down ⟨0, hn⟩ := rfl
+  have hi : e'.IsImage (range ι) {y | 0 ≤ f y} := fun y hy ↦ by
+    rw [hr, ← he hy]
+    simp [hf, he', hn]
+  obtain ⟨φ, hφ, hφe⟩ := hi.exists_openPartialHomeomorph_subtype hι hxe'
+  have hxφ : x ∈ φ.source := hφ ▸ hxe'
+  refine ⟨f, φ, fun h ↦ ?_, hxφ, fun hfx ↦ ?_⟩
+  · simpa [hf] using congr($h (ULift.up (EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1)))
+  · rw [hφe x hxφ, hf, he'] at hfx
+    refine mem_interior.2 ⟨e.source ∩ e ⁻¹' {y | 0 < y ⟨0, hn⟩}, fun y hy ↦ ?_,
+      e.isOpen_inter_preimage (isOpen_lt continuous_const (EuclideanSpace.proj _).continuous),
+      hxe, (lt_of_le_of_ne (?_) (Ne.symm hfx))⟩
+    · exact (he hy.1).1 fun _ ↦ hy.2.le
+    · exact (he hxe).2 (hr ▸ mem_range_self x) hn
+
+end LocalModel
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] (X : Set M) (N : Set M) (p : ℤ)
