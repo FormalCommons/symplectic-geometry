@@ -33,7 +33,9 @@ These are the maps that the coherence of a flow module composes.
 * `FlowModule.strataFlowModule W empty`: the strata of `W` as a flow module in `PartOrd`, with
   `strataProd` and `strataFace` as its product and face maps [Pardon2016, Definition 7.1.7];
   `FlowModule.strataFlowModule_obj`, `FlowModule.strataFlowModule_prod` and
-  `FlowModule.strataFlowModule_face` give its objects and maps.
+  `FlowModule.strataFlowModule_face` give its objects and maps, and
+  `FlowModule.strataFlowModule_prod_apply` and `FlowModule.strataFlowModule_face_apply` evaluate
+  its maps.
 * `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
@@ -120,8 +122,9 @@ section strataFlowModule
 variable (empty : C → Prop) {t t₁ t₂ t₃ t₁₂ t₂₃ t' t₁' t₂' : Triple P} {j k : ℕ}
 
 /-- The strata of `W` at a triple `t`, as an object of `PartOrd`. This is `PartOrd.of` applied to
-`W.strata empty t`, under a name of its own: `simp` does not use lemmas about morphisms whose
-source or target is written as `PartOrd.of …`, but it does use those stated for this object. -/
+`W.strata empty t`, under a name of its own: `simp` does not use an evaluation lemma for a named
+morphism whose source or target is written as `PartOrd.of …`, but it does use the evaluation
+lemmas of `strataProd` and `strataFace`, stated between these objects. -/
 @[expose]
 def strataPartOrd (t : Triple P) : PartOrd.{v} :=
   PartOrd.of (W.strata empty t)
@@ -146,6 +149,14 @@ lemma coe_strataProd_apply (h : t.IsProd t₁ t₂)
     (W.strataProd empty h x).val = Stratum.prod h x.fst.val x.snd.val :=
   (rfl)
 
+/-- `coe_strataProd_apply` for a pair of strata of `W` given as an element of
+`W.strata empty t₁ × W.strata empty t₂`, which `simp` does not identify with the product of the
+objects `W.strataPartOrd empty _`. -/
+@[simp]
+lemma coe_strataProd_apply' (h : t.IsProd t₁ t₂) (x : W.strata empty t₁ × W.strata empty t₂) :
+    (W.strataProd empty h x).val = Stratum.prod h x.fst.val x.snd.val :=
+  (rfl)
+
 /-- The face of strata along a face map `h : t.IsFace k t'`, as a monotone map from the strata
 of `W` at `t'` to those at `t`. -/
 def strataFace (h : t.IsFace k t') : W.strataPartOrd empty t' ⟶ W.strataPartOrd empty t :=
@@ -156,6 +167,13 @@ def strataFace (h : t.IsFace k t') : W.strataPartOrd empty t' ⟶ W.strataPartOr
 /-- The face of strata of `W` along `h` sends a stratum `s` to `s.face h`. -/
 @[simp]
 lemma coe_strataFace_apply (h : t.IsFace k t') (s : W.strataPartOrd empty t') :
+    (W.strataFace empty h s).val = s.val.face h :=
+  (rfl)
+
+/-- `coe_strataFace_apply` for a stratum of `W` given as an element of `W.strata empty t'`, which
+`simp` does not identify with the object `W.strataPartOrd empty t'`. -/
+@[simp]
+lemma coe_strataFace_apply' (h : t.IsFace k t') (s : W.strata empty t') :
     (W.strataFace empty h s).val = s.val.face h :=
   (rfl)
 
@@ -218,16 +236,33 @@ lemma strataFlowModule_obj (t : Triple P) :
   (rfl)
 
 /-- The product map of the flow module of strata along `h` is the product of strata
-`strataProd`. -/
-@[simp]
+`strataProd`. Not `@[simp]`: rewriting the map leaves its argument typed by the objects of
+`W.strataFlowModule empty`, where `coe_strataProd_apply` does not apply, so `simp` evaluates the
+map by `strataFlowModule_prod_apply` instead. -/
 lemma strataFlowModule_prod (h : t.IsProd t₁ t₂) :
     (W.strataFlowModule empty).prod h = W.strataProd empty h :=
   (rfl)
 
-/-- The face map of the flow module of strata along `h` is the face of strata `strataFace`. -/
-@[simp]
+/-- The face map of the flow module of strata along `h` is the face of strata `strataFace`. Not
+`@[simp]`, for the reason given at `strataFlowModule_prod`; `simp` evaluates the map by
+`strataFlowModule_face_apply`. -/
 lemma strataFlowModule_face (h : t.IsFace k t') :
     (W.strataFlowModule empty).face h = W.strataFace empty h :=
+  (rfl)
+
+/-- The product map of the flow module of strata along `h : t.IsProd t₁ t₂` sends a pair of strata
+to their product `Stratum.prod h`. -/
+@[simp]
+lemma strataFlowModule_prod_apply (h : t.IsProd t₁ t₂)
+    (x : ↑((W.strataFlowModule empty).obj t₁ ⊗ (W.strataFlowModule empty).obj t₂)) :
+    ((W.strataFlowModule empty).prod h x).val = Stratum.prod h x.fst.val x.snd.val :=
+  (rfl)
+
+/-- The face map of the flow module of strata along `h : t.IsFace k t'` sends a stratum `s` to
+`s.face h`. -/
+@[simp]
+lemma strataFlowModule_face_apply (h : t.IsFace k t') (s : (W.strataFlowModule empty).obj t') :
+    ((W.strataFlowModule empty).face h s).val = s.val.face h :=
   (rfl)
 
 end strataFlowModule
