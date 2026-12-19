@@ -61,22 +61,6 @@ open Stratum
 variable {t : Triple P} (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) {v : Fin (t.n + 1)}
   (hv : v ∉ s.vertices)
 
-/-- The factors of `s` split around the factor `c` and the factors `i - 1`, `i`, for
-`c + 1 < i`. -/
-private lemma exists_factors_eq_of_lt {c : Fin s.m} (hc : (c : ℕ) + 1 < i) :
-    ∃ pre mid post, s.factors = pre ++ s.factor c :: (mid ++ s.factor ⟨i - 1, by omega⟩ ::
-      s.factor ⟨i, h₁⟩ :: post) ∧ pre.length = c ∧ (pre ++ s.factor c :: mid).length = i - 1 := by
-  refine ⟨s.factors.take c, (s.factors.take (i - 1)).drop (c + 1), s.factors.drop (i + 1), ?_,
-    by simp, ?_⟩
-  · conv_lhs => rw [← s.take_append_factor_cons_factor_cons_drop i h₀ h₁]
-    have h := (s.factors.take (i - 1)).take_append_drop c
-    rw [List.drop_eq_getElem_cons (by simp; omega)] at h
-    simp only [List.take_take, List.getElem_take, getElem_factors,
-      show min (c : ℕ) (i - 1) = c by omega] at h
-    conv_lhs => rw [← h]
-    simp
-  · simp; omega
-
 /-- `mergeMap_comp_addVertexMap` when `v` falls in a factor before the two merged ones: the face
 map and the product map act on disjoint entries. -/
 private lemma mergeMap_comp_addVertexMap_of_lt (hc : (s.addVertexIndex hv : ℕ) + 1 < i) :
@@ -89,7 +73,19 @@ private lemma mergeMap_comp_addVertexMap_of_lt (hc : (s.addVertexIndex hv : ℕ)
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_left (by omega)]
   have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_ne i h₀ h₁ hv hv' (by omega)).symm
-  obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_lt s i h₀ h₁ hc
+  -- split the factors of `s` at `c` and `i - 1`, then split off the factor `i` after them
+  have hcd : s.addVertexIndex hv < ⟨i - 1, by omega⟩ := Fin.lt_def.2 (by simp; omega)
+  obtain ⟨pre, mid, post, hF, hpre, hlen⟩ : ∃ pre mid post,
+      s.factors = pre ++ s.factor (s.addVertexIndex hv) ::
+        (mid ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: post) ∧
+      pre.length = s.addVertexIndex hv ∧
+      (pre ++ s.factor (s.addVertexIndex hv) :: mid).length = i - 1 := by
+    refine ⟨s.factors.take (s.addVertexIndex hv),
+      (s.factors.drop (s.addVertexIndex hv + 1)).take (i - 1 - (s.addVertexIndex hv + 1)),
+      s.factors.drop (i + 1), ?_, by simp, by simp; omega⟩
+    conv_lhs => rw [← s.take_append_factor_cons_append_factor_cons_drop hcd]
+    simp only [show i - 1 + 1 = i by omega]
+    rw [List.drop_eq_getElem_cons (i := i) (by simpa), getElem_factors]
   have hA := s.factors_addVertex_of_eq_append hv hF hpre
   have hF' : s.factors = (pre ++ s.factor (s.addVertexIndex hv) :: mid) ++
       s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: post := by simp [hF]
@@ -123,21 +119,6 @@ private lemma mergeMap_comp_addVertexMap_of_lt (hc : (s.addVertexIndex hv : ℕ)
   rw [reassoc_of% key]
   simp
 
-/-- The factors of `s` split around the factors `i - 1`, `i` and the factor `c`, for
-`i < c`. -/
-private lemma exists_factors_eq_of_gt {c : Fin s.m} (hc : i < c) :
-    ∃ pre mid post, s.factors = pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ ::
-      (mid ++ s.factor c :: post) ∧ pre.length = i - 1 ∧
-      (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: mid).length = c := by
-  refine ⟨s.factors.take (i - 1), (s.factors.drop (i + 1)).take (c - i - 1),
-    s.factors.drop (c + 1), ?_, by simp; omega, ?_⟩
-  · conv_lhs => rw [← s.take_append_factor_cons_factor_cons_drop i h₀ h₁]
-    have h := (s.factors.drop (i + 1)).take_append_drop (c - i - 1)
-    rw [List.drop_drop, show i + 1 + (c - i - 1) = (c : ℕ) by omega,
-      List.drop_eq_getElem_cons (i := c) (by simp), getElem_factors] at h
-    conv_lhs => rw [← h]
-  · simp; omega
-
 /-- `mergeMap_comp_addVertexMap` when `v` falls in a factor after the two merged ones: the face
 map and the product map act on disjoint entries. -/
 private lemma mergeMap_comp_addVertexMap_of_gt (hc : i < (s.addVertexIndex hv : ℕ)) :
@@ -150,7 +131,20 @@ private lemma mergeMap_comp_addVertexMap_of_gt (hc : i < (s.addVertexIndex hv : 
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv - 1 := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_right (by omega)]
   have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_ne i h₀ h₁ hv hv' (by omega)).symm
-  obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_gt s i h₀ h₁ hc
+  -- split the factors of `s` at `i` and `c`, then split off the factor `i - 1` before them
+  have hcd : (⟨i, h₁⟩ : Fin s.m) < s.addVertexIndex hv := Fin.lt_def.2 hc
+  obtain ⟨pre, mid, post, hF, hpre, hlen⟩ : ∃ pre mid post,
+      s.factors = pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ ::
+        (mid ++ s.factor (s.addVertexIndex hv) :: post) ∧ pre.length = i - 1 ∧
+      (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: mid).length =
+        s.addVertexIndex hv := by
+    refine ⟨s.factors.take (i - 1),
+      (s.factors.drop (i + 1)).take (s.addVertexIndex hv - (i + 1)),
+      s.factors.drop (s.addVertexIndex hv + 1), ?_, by simp; omega, by simp; omega⟩
+    conv_lhs => rw [← s.take_append_factor_cons_append_factor_cons_drop hcd]
+    have ht := s.factors.take_succ_eq_append_getElem (i := i - 1) (by simp; omega)
+    rw [Nat.sub_add_cancel h₀, getElem_factors] at ht
+    simp only [ht, List.append_assoc, List.singleton_append]
   have hF' : s.factors = (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: mid) ++
       s.factor (s.addVertexIndex hv) :: post := by simp [hF]
   have hA := s.factors_addVertex_of_eq_append hv hF' hlen
