@@ -32,7 +32,8 @@ homotopy equivalence `M → W`, this gives a map pulling `h` back to `b`, by hom
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 4.3 (maps into `ℂPᴺ`).
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.5 (the CW model of a manifold from a Morse function).
 -/
 

@@ -43,7 +43,8 @@ in `SymplecticGeometry.Geometry.Manifold.Flow.Basic`.
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press
   (1963), Theorem 3.1 (the cut-off normalized gradient field).
 * G. E. Bredon, *Introduction to Compact Transformation Groups*, Academic Press (1972),
   Chapter VI (averaging over a compact group).

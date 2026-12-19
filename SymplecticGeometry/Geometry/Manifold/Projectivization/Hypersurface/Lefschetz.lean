@@ -44,7 +44,7 @@ of the empty family of polynomials, which is all of `ℂℙⁿ⁺¹`, cut by the
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton (1963), §7.
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51, Princeton (1963), §7.
 * [A. Andreotti, T. Frankel, *The Lefschetz theorem on hyperplane sections*][AndreottiFrankel1959].
 -/
 
