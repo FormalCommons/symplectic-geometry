@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 
 /-!
 # The fundamental class of a finite set of signed points
@@ -34,9 +35,10 @@ with `[M]` to the sum of the signs, and to the number of points `Nat.card M` whe
 
 A smooth orientation `o` of a zero-dimensional manifold gives the homological orientation
 `o.toHomologicalOrientationOfZeroDim`, which is `ofUnits` of the sign of the tangent orientation
-at each point (`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`), so
-the formulas above apply to it after a rewrite; for instance, when `o` is positive at every point
-the unit class pairs to `Nat.card M`. Together these extend Tau Ceti's
+at each point (`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`, in
+`Orientation/ZeroDim/Basic.lean`), so the formulas above apply to it after a rewrite; for
+instance, when `o` is positive at every point the unit class pairs to `Nat.card M`. Together these
+extend Tau Ceti's
 `TauCeti.Manifold.Orientation.fundamentalClass_toHomologicalOrientationOfZeroDim_of_subsingleton`
 from one point to finitely many.
 
@@ -51,8 +53,6 @@ from one point to finitely many.
   `⟨1, [M]⟩ = ∑ₓ s x`, and
   `TauCeti.HomologicalOrientation.evalFundamentalClass_ofUnits_one_eq_card`:
   `⟨1, [M]⟩ = Nat.card M` when every sign is `+1`.
-* `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`: the homological
-  orientation of a smooth orientation is given by its signs.
 * `TauCeti.Manifold.Orientation.evalFundamentalClass_toHomologicalOrientationOfZeroDim_eq_card`:
   `⟨1, [M]⟩ = Nat.card M` for a smooth orientation that is positive at every point.
 
@@ -169,19 +169,6 @@ variable {M E : Type} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [TopologicalSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I 1 M] [ChartedSpace E M]
 
-open Classical in
-/-- The homological orientation of a zero-dimensional smooth orientation `o` is the one given by
-the signs of `o`: `+1` at the points where the tangent orientation is the positive one, `-1`
-elsewhere. -/
-theorem toHomologicalOrientationOfZeroDim_eq_ofUnits (o : Manifold.Orientation I M (Fin 0)) :
-    o.toHomologicalOrientationOfZeroDim = HomologicalOrientation.ofUnits o.finrank_eq_zero
-      fun x ↦ if o.orientationAt x = positiveOrientation then 1 else -1 := by
-  refine HomologicalOrientation.ext fun x ↦ Subtype.ext ?_
-  rw [toHomologicalOrientationOfZeroDim_apply, localOrientationOfZeroDim_coe,
-    HomologicalOrientation.coe_ofUnits_apply]
-  split_ifs <;> simp
-
-open Classical in
 /-- **The unit class counts the points of a positively oriented finite set.** For a compact
 zero-dimensional manifold with a smooth orientation `o` that is the positive one at every point,
 the unit class `1 ∈ H⁰(M; ℤ)` pairs to `Nat.card M` with the fundamental class. -/
@@ -191,9 +178,7 @@ theorem evalFundamentalClass_toHomologicalOrientationOfZeroDim_eq_card
     o.toHomologicalOrientationOfZeroDim.evalFundamentalClass o.finrank_eq_zero
         (ModuleCat.of ℤ ℤ) (ContinuousMap.id M) (TopCat.of M).integralCohomologyOne =
       Nat.card M := by
-  have hs : (fun x ↦ if o.orientationAt x = positiveOrientation then 1 else -1 : M → ℤˣ) = 1 :=
-    funext fun x ↦ by simp [ho x]
-  rw [toHomologicalOrientationOfZeroDim_eq_ofUnits o, hs,
+  rw [toHomologicalOrientationOfZeroDim_eq_ofUnits_one o ho,
     HomologicalOrientation.evalFundamentalClass_ofUnits_one_eq_card]
 
 end Manifold.Orientation
