@@ -93,9 +93,9 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall (hN : IsTameBoundarySu
   have hs : 0 ≤ s := nonempty_closedBall.1 ⟨x, hx⟩
   -- on the half-ball, the points of `N` are those that `φ` sends to the hyperplane
   have hbd {y : M} (hy : y ∈ φ.source) (hyN : y ∈ N) : f (φ y) = 0 :=
-    (mem_boundary_iff_apply_eq_zero φ hint hy).1 (hN.subset_boundary hyN)
+    (φ.mem_boundary_iff_apply_eq_zero hint hy).1 (hN.subset_boundary hyN)
   have hNφ : ∀ y ∈ φ.source ∩ φ ⁻¹' ball (φ p) r, y ∈ N ↔ f (φ y) = 0 := fun y hy ↦
-    mem_iff_apply_eq_zero_of_mem_chartBall φ hint hN.subset_boundary hW (φ.mem_chartBall.2 hy)
+    φ.mem_iff_apply_eq_zero_of_mem_chartBall hint hN.subset_boundary hW (φ.mem_chartBall.2 hy)
   have hpN : p ∈ N := (hNφ p ⟨hp, mem_ball_self (hs.trans_lt hsr)⟩).2 hp0
   have hsφ : closedBall (φ p) s ⊆ φ.target :=
     (closedBall_subset_closedBall hsr.le).trans hpr

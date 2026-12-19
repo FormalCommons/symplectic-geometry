@@ -48,9 +48,13 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   `ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))` cut out by the first coordinate.
   In that chart a point is interior to `M` exactly when its first coordinate is positive (Tau
   Ceti's `TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`).
-* `SymplecticGeometry.mem_iff_apply_eq_zero_of_mem_chartBall`: for such a half-ball and a set `N`
-  of boundary points, the points of `N` in the half-ball are those that the chart sends to the
-  hyperplane, which is what `OpenPartialHomeomorph.halfBallKerChart` asks of `N`.
+* `OpenPartialHomeomorph.mem_iff_apply_eq_zero_of_mem_chartBall`: for a chart `φ` to `{x | 0 ≤ f x}`
+  of a manifold over any finite-dimensional model that reads the interior points as those with
+  `f > 0`, a half-ball of `φ` inside `M° ∪ int N`, as above, and a set `N` of boundary points,
+  the points of `N` in the half-ball are those that `φ` sends to the hyperplane `f = 0`, which is
+  what `OpenPartialHomeomorph.halfBallKerChart` asks of `N`. It rests on
+  `OpenPartialHomeomorph.mem_boundary_iff_apply_eq_zero`: such a chart reads the boundary points
+  in its source as those on the hyperplane.
 
 The chart `halfBallKerChart` follows Tau Ceti's
 `OpenPartialHomeomorph.hyperplaneChart`, which restricts a chart to `EuclideanHalfSpace (n + 1) × F`
@@ -344,6 +348,12 @@ theorem exists_halfBall_subset_interiorUnionInteriorOpens {N : Set M} {p : M}
 
 end EuclideanHalfSpace
 
+end SymplecticGeometry
+
+/-! ### The boundary trace of a half-ball -/
+
+namespace OpenPartialHomeomorph
+
 section BoundaryTrace
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E' H : Type*} [NormedAddCommGroup E']
@@ -363,19 +373,19 @@ theorem mem_boundary_iff_apply_eq_zero (φ : OpenPartialHomeomorph M {x : E | 0 
 /-- **The boundary trace of a half-ball in `M° ∪ int N`.** Let `N` be a set of boundary points of
 `M`, and `φ : M → {x | 0 ≤ f x}` a chart that reads the interior points of `M` in its source as
 the points sent to `f > 0`, with a half-ball `φ.chartBall p r` inside `M° ∪ int N`, as
-`exists_halfBall_subset_interiorUnionInteriorOpens` gives. Then a point of the half-ball lies in
-`N` exactly when `φ` sends it to the hyperplane `f = 0`. -/
+`SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens` gives. Then a point of the
+half-ball lies in `N` exactly when `φ` sends it to the hyperplane `f = 0`. -/
 theorem mem_iff_apply_eq_zero_of_mem_chartBall [FiniteDimensional 𝕜 E']
     (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
     (hint : ∀ y ∈ φ.source, y ∈ I.interior M ↔ 0 < f (φ y)) {N : Set M}
     (hN : N ⊆ I.boundary M) {p : M} {r : ℝ}
     (hW : φ.chartBall p r ⊆ I.interiorUnionInteriorOpens M N) {y : M}
     (hy : y ∈ φ.chartBall p r) : y ∈ N ↔ f (φ y) = 0 := by
-  rw [← mem_boundary_iff_apply_eq_zero φ hint (φ.mem_chartBall.1 hy).1]
+  rw [← φ.mem_boundary_iff_apply_eq_zero hint (φ.mem_chartBall.1 hy).1]
   exact ⟨fun h ↦ hN h, fun h ↦ I.interiorUnionInteriorOpens_inter_boundary_subset N ⟨hW hy, h⟩⟩
 
 end BoundaryTrace
 
-end SymplecticGeometry
+end OpenPartialHomeomorph
 
 end

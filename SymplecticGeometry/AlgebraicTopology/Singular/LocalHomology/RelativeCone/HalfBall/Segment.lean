@@ -113,11 +113,11 @@ private lemma symm_image_hyperplane_inter_ball (hN : IsTameBoundarySubset n N) {
     have hxB : φ.symm x ∈ φ.chartBall p r := by
       refine φ.mem_chartBall.2 ⟨φ.map_target hxT, ?_⟩
       rwa [mem_ball, φ.right_inv hxT]
-    refine (mem_iff_apply_eq_zero_of_mem_chartBall φ hint hN.subset_boundary hW hxB).2 ?_
+    refine (φ.mem_iff_apply_eq_zero_of_mem_chartBall hint hN.subset_boundary hW hxB).2 ?_
     rwa [φ.right_inv hxT]
   · rintro y ⟨hyB, hyN⟩
     rw [φ.mem_chartBall] at hyB
-    exact ⟨φ y, ⟨(mem_boundary_iff_apply_eq_zero φ hint hyB.1).1 (hN.subset_boundary hyN), hyB.2⟩,
+    exact ⟨φ y, ⟨(φ.mem_boundary_iff_apply_eq_zero hint hyB.1).1 (hN.subset_boundary hyN), hyB.2⟩,
       φ.left_inv hyB.1⟩
 
 /-- **The relative cone from a vertical segment to its top point.** Let `M` be a Hausdorff
@@ -182,7 +182,7 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
     obtain ⟨x, hxT, hcx, hx⟩ := hcT τ
     rw [hcx] at hyN ⊢
     have h0 :=
-      (mem_boundary_iff_apply_eq_zero φ hint (φ.map_target hxT)).1 (hN.subset_boundary hyN)
+      (φ.mem_boundary_iff_apply_eq_zero hint (φ.map_target hxT)).1 (hN.subset_boundary hyN)
     rw [φ.right_inv hxT, hx, map_add, map_smul, hp0, hFe, smul_eq_mul, mul_one, zero_add] at h0
     have hτ0 : (τ : ℝ) = 0 := (mul_eq_zero.1 h0).resolve_left hδ.ne'
     have hxp : x = φ p := Subtype.ext (by rw [hx, hτ0, mul_zero, zero_smul, add_zero])
