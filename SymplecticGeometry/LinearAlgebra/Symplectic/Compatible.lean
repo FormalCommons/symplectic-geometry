@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.WeightDecomposition
@@ -14,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import TauCeti.Geometry.Symplectic.CompatibleMetric
 import TauCeti.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -40,6 +42,9 @@ converses.
   compatible with `ω` exactly when `g_J` is symmetric and positive definite.
 * `TauCeti.SymplecticForm.compatible_iff_associatedBilinForm`: `J` is compatible with `ω`
   exactly when `g_J` is a `J`-invariant inner product.
+* `TauCeti.SymplecticForm.compatible_of_apply_apply_eq_inner`: on a real inner product space,
+  `J` is compatible with `ω` when `g_J` is the inner product; the invariance is Tau Ceti's
+  `TauCeti.SymplecticForm.invariant_of_apply_apply_eq_inner`.
 * `TauCeti.SymplecticForm.invariant_iff_complexAssociatedForm_conj_symm`: `ω` is `J`-invariant
   exactly when `H` is conjugate symmetric.
 * `TauCeti.SymplecticForm.compatible_iff_exists_innerProductCore`: `J` is compatible with `ω`
@@ -204,6 +209,21 @@ theorem compatible_iff_exists_isDarbouxBasis [FiniteDimensional ℝ V] :
   exact ⟨n, b, hb, hbJ⟩
 
 end Characterizations
+
+section InnerProductSpace
+
+open scoped RealInnerProductSpace
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {ω : SymplecticForm V}
+  {J : AlmostComplexStructure V}
+
+/-- A symplectic form `ω` is compatible with an almost complex structure `J` when the metric
+`ω(·, J ·)` is a real inner product: `ω(v, J w) = ⟪v, w⟫`. -/
+theorem compatible_of_apply_apply_eq_inner (hg : ∀ v w, ω v (J w) = ⟪v, w⟫) : ω.Compatible J :=
+  .of_tames (invariant_of_apply_apply_eq_inner hg) fun v hv ↦
+    (real_inner_self_pos.2 hv).trans_eq (hg v v).symm
+
+end InnerProductSpace
 
 section Lagrangian
 
