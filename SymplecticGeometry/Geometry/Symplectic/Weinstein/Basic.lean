@@ -607,11 +607,11 @@ points. -/
 theorem finite_criticalPoints [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) :
     (criticalPoints (𝓡∂ (n + 1)) f).Finite := by
   have hsub := h.criticalPoints_subset_interior
-  have hS : IsOpen ((𝓡∂ (n + 1)).interior W) := (𝓡∂ (n + 1)).isOpen_interior one_ne_zero
   -- The critical set is closed in the compact `W`, and lies in the open interior.
   have hK : IsCompact (Subtype.val ⁻¹' criticalPoints (𝓡∂ (n + 1)) f :
       Set ((𝓡∂ (n + 1)).interior W)) :=
-    (hS.isOpenEmbedding_subtypeVal.isCompact_preimage_iff (by simpa using hsub)).2
+    (((𝓡∂ (n + 1)).isOpenEmbedding_subtypeVal_interior W).isCompact_preimage_iff
+      (by simpa using hsub)).2
       (isClosed_criticalPoints (h.contMDiff.of_le (by simp))).isCompact
   -- The inclusion of the interior is a local diffeomorphism, so it preserves critical points.
   have hcrit : (Subtype.val ⁻¹' criticalPoints (𝓡∂ (n + 1)) f : Set ((𝓡∂ (n + 1)).interior W)) ⊆
