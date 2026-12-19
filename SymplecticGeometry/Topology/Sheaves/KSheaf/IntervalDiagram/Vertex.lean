@@ -88,7 +88,7 @@ theorem intervalDiagramTotalVertexι_app (K : (Compacts X)ᵒᵖ) :
 /-- The inclusion of the vertex `m` into the flag total is natural in the diagram: it commutes with
 the map of flag totals `TopCat.KPresheaf.intervalDiagramTotalMap` induced by a map of diagrams
 `φ : D ⟶ D'` and with the component of `φ` at the one-point interval `[m, m]`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap
     {D D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
     intervalDiagramTotalVertexι D N m ≫ intervalDiagramTotalMap N φ =
