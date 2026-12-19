@@ -209,6 +209,12 @@ lemma restrictCohomologyPresheafMap_comp (q : ℕ) :
 
 end CoefficientMap
 
+/-- The value of `restrictCohomologyPresheaf L q` on the empty open set is zero. -/
+lemma isZero_restrictCohomologyPresheaf_obj_bot (q : ℕ) :
+    Limits.IsZero ((restrictCohomologyPresheaf L q).obj (op ⊥)) :=
+  haveI : IsEmpty (TopCat.of ↥((⊥ : Opens X) : Set X)) := ⟨fun ⟨_, hx⟩ ↦ by simp at hx⟩
+  isZero_cohomology_of_isEmpty _ q
+
 /-! ### The presheaf of `ℤ`-indexed cochain complexes -/
 
 /-- The presheaf of singular cochain complexes `V ↦ C^•(V; L|V)` on the open sets of `X`, indexed
@@ -294,53 +300,6 @@ end CoefficientMap
 
 /-! ### The value on the whole space -/
 
-/-- The cochain complex of `X` with values in `L` is that of the open set `⊤` with values in the
-restriction of `L`: the pullback of cochains along the inclusion of `⊤` into `X`, a
-homeomorphism. -/
-def restrictCochainComplexTopIso :
-    L.cochainComplex ≅ L.restrictCochainComplex ((⊤ : Opens X) : Set X) :=
-  haveI : Mono (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) :=
-    (TopCat.mono_iff_injective _).2 Subtype.val_injective
-  haveI : IsSplitMono (cochainComplexPullback
-      (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) L) := by
-    let i := TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))
-    let j : X ⟶ TopCat.of ↥((⊤ : Opens X) : Set X) :=
-      TopCat.ofHom ⟨fun x ↦ ⟨x, trivial⟩, by fun_prop⟩
-    have h := cochainComplexPullback_comp_eqToHom (f := j) (g := i) (h := j ≫ i) rfl L
-      (pullback_obj_comp j.hom i.hom L).symm
-    -- `j ≫ i` is `𝟙 X` once unfolded; it cannot be rewritten, since the pulled back system
-    -- depends on it.
-    change _ = cochainComplexPullback (𝟙 X) L at h
-    rw [cochainComplexPullback_id] at h
-    obtain ⟨g, hg⟩ : ∃ g, cochainComplexPullback i L ≫ g =
-        cochainComplexCoefficientMap ((pullbackIdIso (R := R) X).inv.app L) := ⟨_, h⟩
-    refine IsSplitMono.mk' ⟨g ≫ cochainComplexCoefficientMap ((pullbackIdIso (R := R) X).hom.app L),
-      ?_⟩
-    rw [← Category.assoc, hg, ← cochainComplexCoefficientMap_comp, Iso.inv_hom_id_app,
-      cochainComplexCoefficientMap_id]
-    -- `(𝟭 _).obj L` is `L` (`Functor.id_obj`); `rw` cannot use this under `cochainComplex`.
-    rfl
-  haveI := isIso_of_epi_of_isSplitMono (cochainComplexPullback
-      (TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X))) L)
-  asIso (cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal _)) L)
-
-@[simp]
-lemma restrictCochainComplexTopIso_hom :
-    (restrictCochainComplexTopIso L).hom =
-      cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal _)) L :=
-  (rfl)
-
-/-- The identification `restrictCochainComplexTopIso` is natural in the local system. -/
-@[reassoc]
-lemma restrictCochainComplexTopIso_hom_naturality {K : LocalCoefficientSystem.{u, v, w} R X}
-    (η : L ⟶ K) :
-    cochainComplexCoefficientMap η ≫ (restrictCochainComplexTopIso K).hom =
-      (restrictCochainComplexTopIso L).hom ≫
-        (restrictCochainComplexPresheafMap η).app (op ⊤) := by
-  rw [restrictCochainComplexTopIso_hom, restrictCochainComplexTopIso_hom,
-    restrictCochainComplexPresheafMap_app]
-  exact cochainComplexPullback_coefficient_naturality _ _ η
-
 /-- The value of `restrictIntCochainComplexPresheaf L` on `⊤` is the extension to `ℤ` of the
 cochain complex of `X` with values in `L`. -/
 def restrictIntCochainComplexPresheafObjTopIso :
@@ -348,6 +307,14 @@ def restrictIntCochainComplexPresheafObjTopIso :
       L.cochainComplex.extend ComplexShape.embeddingUpNat :=
   (ComplexShape.embeddingUpNat.extendFunctor _).mapIso (restrictCochainComplexTopIso L).symm
 
+@[simp]
+lemma restrictIntCochainComplexPresheafObjTopIso_hom :
+    (restrictIntCochainComplexPresheafObjTopIso L).hom =
+      HomologicalComplex.extendMap (restrictCochainComplexTopIso L).inv
+        ComplexShape.embeddingUpNat :=
+  (rfl)
+
+@[simp]
 lemma restrictIntCochainComplexPresheafObjTopIso_inv :
     (restrictIntCochainComplexPresheafObjTopIso L).inv =
       HomologicalComplex.extendMap (restrictCochainComplexTopIso L).hom
@@ -367,8 +334,14 @@ lemma restrictIntCochainComplexPresheafObjTopIso_hom_naturality
   have h : HomologicalComplex.extendMap (cochainComplexCoefficientMap η)
         ComplexShape.embeddingUpNat ≫ (restrictIntCochainComplexPresheafObjTopIso K).inv =
       (restrictIntCochainComplexPresheafObjTopIso L).inv ≫
-        (restrictIntCochainComplexPresheafMap η).app (op ⊤) :=
-    (HomologicalComplex.extendMap_comp _ _ _).symm.trans
+        (restrictIntCochainComplexPresheafMap η).app (op ⊤) := by
+    rw [restrictIntCochainComplexPresheafObjTopIso_inv,
+      restrictIntCochainComplexPresheafObjTopIso_inv, restrictIntCochainComplexPresheafMap_app,
+      restrictCochainComplexPresheafMap_app]
+    -- The middle object of each side is `(restrictIntCochainComplexPresheaf _).obj (op ⊤)`,
+    -- which `extendMap_comp` sees as an extension only through
+    -- `restrictIntCochainComplexPresheaf_obj`; `rw` cannot use that lemma inside the types.
+    exact (HomologicalComplex.extendMap_comp _ _ _).symm.trans
       ((congrArg (HomologicalComplex.extendMap · ComplexShape.embeddingUpNat)
         (restrictCochainComplexTopIso_hom_naturality L η)).trans
       (HomologicalComplex.extendMap_comp _ _ _))
@@ -382,6 +355,7 @@ def restrictIntCochainComplexPresheafTopHomologyIso (n : ℕ) :
   HomologicalComplex.homologyMapIso (restrictIntCochainComplexPresheafObjTopIso L) _ ≪≫
     L.cochainComplex.extendHomologyIso ComplexShape.embeddingUpNat rfl
 
+@[simp]
 lemma restrictIntCochainComplexPresheafTopHomologyIso_hom (n : ℕ) :
     (restrictIntCochainComplexPresheafTopHomologyIso L n).hom =
       HomologicalComplex.homologyMap (restrictIntCochainComplexPresheafObjTopIso L).hom (n : ℤ) ≫
@@ -403,12 +377,6 @@ lemma restrictIntCochainComplexPresheafTopHomologyIso_hom_naturality
     restrictIntCochainComplexPresheafObjTopIso_hom_naturality,
     HomologicalComplex.homologyMap_comp_assoc, Category.assoc,
     HomologicalComplex.extendHomologyIso_hom_naturality]
-
-/-- The value of `restrictCohomologyPresheaf L q` on the empty open set is zero. -/
-lemma isZero_restrictCohomologyPresheaf_obj_bot (q : ℕ) :
-    Limits.IsZero ((restrictCohomologyPresheaf L q).obj (op ⊥)) :=
-  haveI : IsEmpty (TopCat.of ↥((⊥ : Opens X) : Set X)) := ⟨fun ⟨_, hx⟩ ↦ by simp at hx⟩
-  isZero_cohomology_of_isEmpty _ q
 
 end TauCeti.LocalCoefficientSystem
 
