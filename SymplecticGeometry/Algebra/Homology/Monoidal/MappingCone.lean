@@ -60,7 +60,9 @@ For the tensor product, `CochainComplex.mapBifunctorMappingCone₁Iso_inr_whiske
 `CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight` and
 `CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom` state these three
 compatibilities with `▷` and `⊗ₘ` in place of `mapBifunctorMap`, so that they apply by `rw` to
-morphisms written in the monoidal notation.
+morphisms written in the monoidal notation. Likewise,
+`CochainComplex.inr_mapBifunctorMappingCone₁Iso_inv_whiskerRight` gives the inverse of the
+isomorphism on `inr (φ ▷ M)`.
 -/
 
 public section
@@ -240,6 +242,14 @@ lemma mapBifunctorMappingCone₁Iso_inr_whiskerRight {K L : CochainComplex C ℤ
     (M : CochainComplex C ℤ) :
     inr φ ▷ M ≫ (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).hom = inr (φ ▷ M) := by
   simpa only [whiskerRight_eq_mapBifunctorMap] using mapBifunctorMappingCone₁Iso_inr _ φ M
+
+/-- `inr_mapBifunctorMappingCone₁Iso_inv` for the tensor product: the inverse of the isomorphism
+`mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)` sends `inr (φ ▷ M)` to `inr φ ▷ M`. -/
+@[reassoc (attr := simp)]
+lemma inr_mapBifunctorMappingCone₁Iso_inv_whiskerRight {K L : CochainComplex C ℤ} (φ : K ⟶ L)
+    (M : CochainComplex C ℤ) :
+    inr (φ ▷ M) ≫ (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).inv = inr φ ▷ M := by
+  simpa only [whiskerRight_eq_mapBifunctorMap] using inr_mapBifunctorMappingCone₁Iso_inv _ φ M
 
 /-- `mapBifunctorMappingCone₁Iso_hom_triangle_mor₃` for the tensor product: the isomorphism
 `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)` is compatible with the third morphisms of the
