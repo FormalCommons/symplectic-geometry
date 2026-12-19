@@ -39,7 +39,7 @@ values, at a point that the orbit passes only once.
 * `TauCeti.IsAdaptedPseudoGradient.flowOf_eq_flow`: `flowOf X = ⇑hX.flow`.
 * `TauCeti.IsAdaptedPseudoGradient.eventually_strictAnti_flow_of_mfderiv_ne_zero`: `f` strictly
   decreases along the orbits of the points near a regular point.
-* `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOf_apply_flow_eq`: those orbits
+* `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOfPred_apply_flow_eq`: those orbits
   meet each level at most once.
 * `TauCeti.IsAdaptedPseudoGradient.exists_mem_Icc_apply_flowOf_mem_Ioo`: such an orbit meets the
   slab `f⁻¹(c₁, c₂)` at a point that it passes only once.
@@ -98,7 +98,7 @@ theorem IsAdaptedPseudoGradient.eventually_strictAnti_flow_of_mfderiv_ne_zero {f
 
 /-- **Orbits near a regular point cross each level at most once.** If `x` is a regular point of
 `f`, then the orbit of every point near `x` meets the level `{f = c}` at most once. -/
-theorem IsAdaptedPseudoGradient.eventually_subsingleton_setOf_apply_flow_eq {f : M → ℝ}
+theorem IsAdaptedPseudoGradient.eventually_subsingleton_setOfPred_apply_flow_eq {f : M → ℝ}
     {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsAdaptedPseudoGradient f X) {x : M}
     (hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0) (c : ℝ) :
     ∀ᶠ y in 𝓝 x, {t | f (hX.flow t y) = c}.Subsingleton :=

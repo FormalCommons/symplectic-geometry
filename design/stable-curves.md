@@ -198,7 +198,7 @@ the space with isomorphism classes of stable trees, and the universal curve.
    map, where `nodeLocus L` is the set of points of `Moduli (Option L)`
    whose tree carries `none` on a component with no other mark and two
    nodes (the images of nodes under `fiberHomeomorph`). The second is
-   `isOpen_setOf_forget_injective`: the set of `w : Moduli L` over which
+   `isOpen_setOfPred_forget_injective`: the set of `w : Moduli L` over which
    the contraction of a representing tree is injective (no component is
    contracted) is open. The metrics, graphs and Hausdorff distances of the
    Gromov topology are *Floer trajectories*' own.
@@ -224,7 +224,7 @@ the space with isomorphism classes of stable trees, and the universal curve.
    of arithmetic genus `(dualGraph g m).arithmeticGenus` for the
    component genera `g` (Tau Ceti's `surfaceGenus`), with isomorphisms
    `AuxiliaryIso`, whose permutations of the extra marks give the quotient
-   by $S_r$, and stable when `AuxiliaryAut.ordered` is finite. So this
+   by $S_r$, and stable when its dual graph is (`TauCeti.DualGraph.IsStable`). So this
    part adds no higher-genus definition. The design of *Gromov–Witten
    atlas* (#17340) defines the families and charts with the thickening data
    that use them and takes their existence as a hypothesis of its
@@ -315,7 +315,7 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   in the image of the nodes).
 - `TreeCurve.forget_fiberHomeomorph` (decision 5).
 - `isOpenMap_proj_restrict_nodeLocusCompl` and
-  `isOpen_setOf_forget_injective` (decision 6).
+  `isOpen_setOfPred_forget_injective` (decision 6).
 
 ## What the part uses
 
@@ -329,7 +329,7 @@ maps and `NodalGluing`. It uses no other part.
   `TreeCurve` with `IsStable`, `toModuli`, `isoClassEquiv`,
   `fiberHomeomorph`, `forget_fiberHomeomorph`, `contraction`, compactness
   and metrizability, `isOpenMap_proj_restrict_nodeLocusCompl` and
-  `isOpen_setOf_forget_injective`. A marked trajectory's curve, with
+  `isOpen_setOfPred_forget_injective`. A marked trajectory's curve, with
   $x^\pm$ and the points $P$, is a `TreeCurve (Fin 2 ⊕ Fin r)`, and its
   graph lies in `Moduli (Option (Fin 2 ⊕ Fin r))` times the target through
   `fiberHomeomorph`.

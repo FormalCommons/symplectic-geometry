@@ -49,7 +49,7 @@ restriction to that interior of the form of `W'` and the restriction of `σ` to 
 `completionMap` after the inclusion `j` of that interior in the completion, a local
 diffeomorphism (`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), so by the
 chain rule it is enough that `completionMap` pulls `σ` back to `completionForm` at the points
-`j z`. These are of two kinds (`IsStrongFilling.interior_setOf_completionHeight_le`). Over an
+`j z`. These are of two kinds (`IsStrongFilling.interior_setOfPred_completionHeight_le`). Over an
 interior point `p` of `W`, the inclusion `toCompletion` of `W` is a local diffeomorphism at `p`
 (`IsStrongFilling.isLocalDiffeomorphAt_toCompletion`), along which `completionMap` pulls back to
 `ι`, so the identity there is the hypothesis on `ι` and
@@ -530,7 +530,8 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph
     hqG, mpullback_comp_at ((hj z).mdifferentiableAt (by simp)) (hGz.mdifferentiableAt (by simp))]
   refine mpullback_apply_congr ?_
   -- The completion map pulls `σ` back to `completionForm` at `j z`, by the two kinds of points.
-  rcases (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT.le).subset z.property with
+  rcases (IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT.le).subset
+      z.property with
     ⟨p, hp, hpz⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htz⟩
   · rw [← hpz]
     exact mpullback_completionMap_toCompletion_apply f hW ι e.toHomeomorph hk hε.le hkε hsrc he
@@ -636,7 +637,7 @@ theorem correctedPrimitive_apply_mfderiv_completionMap
       -hW.completionPrimitive.val c v := by
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   -- The two kinds of points below the height `T`.
-  rcases (IsStrongFilling.setOf_completionHeight_lt (h := hW) hT.le).subset hc with
+  rcases (IsStrongFilling.setOfPred_completionHeight_lt (h := hW) hT.le).subset hc with
     ⟨p, hp, hpc⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htc⟩
   · exact correctedPrimitive_completionMap_toCompletion f hk hα hs hσ hh hW ι hε hkε hsrc e he hι
       hιs hισ hιY hp hpc hGd hG v
@@ -714,7 +715,7 @@ theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive
     mpullback_apply, NegMemClass.coe_neg, Pi.neg_apply, neg_apply]
   exact correctedPrimitive_apply_mfderiv_completionMap f hf hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
     hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
-    ((IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).1 z.property) hGd hG _
+    ((IsStrongFilling.mem_interior_setOfPred_completionHeight_le_iff hT.le _).1 z.property) hGd hG _
 
 end TruncationInterior
 

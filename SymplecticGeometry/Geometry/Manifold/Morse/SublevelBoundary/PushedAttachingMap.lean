@@ -80,7 +80,7 @@ variable (hX : IsAdaptedPseudoGradient f X) {p : M} (φ : MorseChart E f p)
 include hφ hkp hε hdisc hd hgap
 
 /-- **The attaching sphere pushed down to a lower level.** Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`, the map
+`TauCeti.IsAdaptedPseudoGradient.continuousOn_pushedMorseCellMap_sphere`, the map
 `∂Dᵏ ⟶ M_d` into the sublevel `{f ≤ d}` that sends `w` to the point on the level `d` of the orbit
 of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`: the map
 `TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap` with its values in `M_d`. -/
@@ -100,7 +100,7 @@ theorem coe_pushedMorseAttachingMap_apply (w : TopCat.diskBoundary.{u} k) :
   (rfl)
 
 /-- **Pushing the attaching sphere down does not change its homotopy class.** Under the hypotheses
-of `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`, with `hf` the
+of `TauCeti.IsAdaptedPseudoGradient.continuousOn_pushedMorseCellMap_sphere`, with `hf` the
 quadratic form of `f` in the normalized chart `ψ` of `φ`, the attaching map
 `∂Dᵏ ⟶ M_{f p - ε}` of the cell of `p` is homotopic to the attaching sphere pushed down to the
 level `d`, followed by the inclusion `M_d ⊆ M_{f p - ε}`. -/
@@ -125,8 +125,8 @@ theorem homotopic_morseAttachingMap_pushedMorseAttachingMap
   · rw [OpenPartialHomeomorph.coe_morseAttachingMap_apply]
     exact (Flow.map_zero_apply _ _).symm
   · rw [TopCat.hom_comp, ContinuousMap.comp_apply, TopCat.hom_ofHom, coe_sublevelInclusion_apply,
-      coe_pushedMorseAttachingMap_apply, pushedMorseSphereMap_apply, levelPoint_def,
-      Function.comp_apply]
+      coe_pushedMorseAttachingMap_apply, pushedMorseSphereMap_apply, pushedMorseCellMap_apply,
+      levelPoint_def, Function.comp_apply]
   -- Along the way, `f` stays below its value `f p - ε` on the attaching sphere.
   have hs : (0 : ℝ) ≤ (1 - t) * 0 + t * Flow.levelCrossingTime hX.flow f d (cell w.down) := by
     simpa using mul_nonneg ht.1 (hX.levelCrossingTime_nonneg_of_mem_unstableSet_inter_level hd hcp

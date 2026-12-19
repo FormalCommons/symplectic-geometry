@@ -10,7 +10,7 @@ public import TauCeti.Combinatorics.Graph.Serre.Degree
 import TauCeti.Combinatorics.Graph.Serre.Leaf
 
 /-!
-# Leaves beyond a dart of a finite tree
+# Leaves of trees
 
 In a tree with finitely many vertices, every dart `e` has a leaf beyond it: a vertex `w` of
 degree one such that the path from the source of `e` to `w` crosses `e`
@@ -23,10 +23,16 @@ The proof adapts the leaf step of Tau Ceti's
 `TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree`, with the farthest vertex taken among
 the vertices beyond `e`.
 
+In any Serre graph, the vertices other than one from which at most one dart issues form a convex
+set (`TauCeti.SerreGraph.isConvex_compl_singleton_of_subsingleton`), so that removing a leaf from
+a tree leaves a tree, by Tau Ceti's `TauCeti.SerreGraph.IsTree.induce`.
+
 ## Main results
 
 * `TauCeti.SerreGraph.IsTree.exists_crosses_and_degree_eq_one`: beyond each dart of a finite tree
   lies a leaf.
+* `TauCeti.SerreGraph.isConvex_compl_singleton_of_subsingleton`: the vertices other than a leaf
+  form a convex set.
 
 ## References
 
@@ -57,6 +63,24 @@ theorem IsTree.exists_crosses_and_degree_eq_one [Finite Γ.V] (h : Γ.IsTree) (e
     simpa [hd] using Γ.dist_src_tgt_le_one (Γ.rev d)
   refine (hc.isBetween_src.eq_or_eq_of_dist_le_one h1).elim (fun h ↦ hdv h.symm) fun h ↦ ?_
   exact not_crosses_self _ e (h ▸ hw)
+
+/-- **Removing a leaf leaves a convex set.** If at most one dart issues from the vertex `v`, the
+other vertices form a convex set: a reduced path between two of them that entered `v` would have
+to leave it along the reverse of the dart it came in by. -/
+theorem isConvex_compl_singleton_of_subsingleton {v : Γ.V}
+    (h : {e | Γ.src e = v}.Subsingleton) : Γ.IsConvex {v}ᶜ := by
+  refine isConvex_iff.2 fun a ha b _ p hp e he hev ↦ ?_
+  obtain ⟨q, r, rfl⟩ := Path.exists_eq_cons_comp_of_mem_darts Γ p he
+  have hav : a ≠ Γ.src e := fun h ↦ ha (h.trans hev)
+  -- The dart `f` before `e` on the path enters `v`, so its reverse leaves `v` and is `e`.
+  obtain ⟨f, hf⟩ : ∃ f, (Path.darts Γ q).getLast? = some f := by
+    cases hq : Path.darts Γ q with
+    | nil => exact absurd (Path.eq_of_darts_eq_nil Γ q hq) hav
+    | cons f l => exact ⟨_, List.getLast?_eq_some_getLast (List.cons_ne_nil f l)⟩
+  have hft : Γ.tgt f = Γ.src e := Path.tgt_eq_of_mem_getLast?_darts Γ q hf
+  have hred := (Path.isReduced_iff_isChain Γ _).1 (hp.of_comp_left Γ)
+  rw [Path.darts_cons, List.isChain_append] at hred
+  exact hred.2.2 f hf e (by simp) (h hev ((src_rev Γ f).trans (hft.trans hev)))
 
 end TauCeti.SerreGraph
 

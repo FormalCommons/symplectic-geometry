@@ -41,7 +41,7 @@ smaller one.
 
 ## Main results
 
-* `TauCeti.isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: spanning is an
+* `TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: spanning is an
   open condition on the time, the start point and the parameter.
 * `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`: spanning at
   the parameter `0` on a compact set of start points persists for small parameters.
@@ -73,7 +73,7 @@ modelled on a finite-dimensional space, let `X₀` and every `Y i` be smooth vec
 The triples `(t, x, s)` at which the range of the derivative at `s` of `s' ↦ φₛ'(t, x)`,
 composed with `L`, and the line of `X₀ + ∑ i, s i • Y i` at `φₛ(t, x)` together span the tangent
 space at `φₛ(t, x)` form an open subset of `ℝ × M × (ι → ℝ)`. -/
-theorem isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
+theorem isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
     (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
       (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
     (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
@@ -104,7 +104,7 @@ theorem isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
   exact hdiag.continuousAt.preimage_mem_nhds key
 
 /-- **Spanning at the parameter `0` persists for small parameters.** In the setting of
-`TauCeti.isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, let `C` be a
+`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, let `C` be a
 compact set and `T` a time such that, for every `x ∈ C`, the range of the derivative at `0` of
 `s ↦ φₛ(T, x)`, composed with `L`, and the line of `X₀` at `φ₀(T, x) = flowOf X₀ T x` together
 span the tangent space there. Then there is `δ > 0` such that for every parameter `s` with
@@ -124,7 +124,7 @@ theorem exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
       LinearMap.range ((mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
           (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) s).comp L).toLinearMap ⊔
         (ℝ ∙ (X₀ + ∑ i, s i • Y i) (flowOf (X₀ + ∑ i, s i • Y i) T x)) = ⊤ := by
-  have hS := isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀ hY L
+  have hS := isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀ hY L
   have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
   have hcont : Continuous fun z : (ι → ℝ) × M ↦ ((T, z.2, z.1) : ℝ × M × (ι → ℝ)) :=
     continuous_const.prodMk (continuous_snd.prodMk continuous_fst)
@@ -138,7 +138,7 @@ theorem exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
 
 /-- **Enlarging the family enlarges the range of the parameter derivative.** Let `X₀` and every
 `Y i` be smooth vector fields, as in
-`TauCeti.isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, and `Z : κ → _`
+`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`, and `Z : κ → _`
 a finite family of fields of `Y`: `Z k = Y (e k)` for a map `e : κ → ι`.
 Then for every time `T` and point `x`, the range of the derivative at `0` of
 `s ↦ flowOf (X₀ + ∑ k, s k • Z k) T x` is contained in that of
