@@ -49,6 +49,8 @@ pairs.
   two iterated products of three pairs.
 * `TopCat.mapsTo_associator_hom_preimage_union`: hence the associator is a map of pairs from
   the first of these iterated products to the second.
+* `TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq`: a square of isomorphisms of pairs with
+  the associator of `TopCat`, read with the inverses.
 
 ## References
 
@@ -319,5 +321,48 @@ theorem mapsTo_associator_hom_preimage_union (X Y Z : TopCat.{w}) (A : Set X) (B
   Set.mapsTo_iff_subset_preimage.2 (preimage_associator_hom_preimage_union X Y Z A B D).ge
 
 end TopCat
+
+namespace TopPair
+
+open MonoidalCategory CartesianMonoidalCategory
+
+/-- Moving the inverses across a square of isomorphisms of pairs with the associator of `TopCat`.
+Let `e : (X₁, A₁) ≅ (X × Y, B)` be an isomorphism of pairs whose map of ambient spaces is `φ`,
+and let `e₂ : P₂ ≅ (X₁ × Q'.fst, A₁ × Q'.fst ∪ X₁ × Q'.sub)` and `e₃ : P₃ ≅ (X × (Y × Q'.fst), C)`
+be isomorphisms of pairs. If a map of pairs `g : P₂ ⟶ P₃` satisfies
+`e₂.hom ≫ (φ × 𝟙) ≫ α = g ≫ e₃.hom`, then `(e.inv × 𝟙) ≫ e₂.inv ≫ g = α ≫ e₃.inv`. -/
+theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁ : Set X₁}
+    {B : Set (X ⊗ Y : TopCat.{w})} (Q' : TopPair.{w}) {C : Set (X ⊗ (Y ⊗ Q'.fst) : TopCat.{w})}
+    {P₂ P₃ : TopPair.{w}}
+    (e : ofSubset A₁ ≅ ofSubset B)
+    (e₂ : P₂ ≅ ofSubset (CartesianMonoidalCategory.fst X₁ Q'.fst ⁻¹' A₁ ∪
+      CartesianMonoidalCategory.snd X₁ Q'.fst ⁻¹' Set.range Q'.map))
+    (e₃ : P₃ ≅ ofSubset C) (g : P₂ ⟶ P₃) (φ : X₁ ⟶ X ⊗ Y) (hφ : Hom.fst e.hom = φ)
+    (hφB : Set.MapsTo φ A₁ B)
+    (hα : Set.MapsTo (α_ X Y Q'.fst).hom
+      (CartesianMonoidalCategory.fst (X ⊗ Y) Q'.fst ⁻¹' B ∪
+        CartesianMonoidalCategory.snd (X ⊗ Y) Q'.fst ⁻¹' Set.range Q'.map) C)
+    (h : e₂.hom ≫ ofSubsetMap (φ ⊗ₘ 𝟙 Q'.fst)
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ hφB (Set.mapsTo_id _)) ≫
+        ofSubsetMap (α_ X Y Q'.fst).hom hα = g ≫ e₃.hom) :
+    ofSubsetMap (Y := X₁ ⊗ Q'.fst) (Hom.fst e.inv ⊗ₘ Hom.fst (𝟙 Q'))
+        (TopCat.mapsTo_tensorHom_preimage_union _ _
+          (fun _ hx ↦ mapsTo_range_map_of_hom e.inv (by rwa [range_ofSubset_map]))
+          (mapsTo_range_map (𝟙 Q'))) ≫ e₂.inv ≫ g =
+      ofSubsetMap (α_ X Y Q'.fst).hom hα ≫ e₃.inv := by
+  rw [Iso.eq_comp_inv]
+  simp only [Category.assoc]
+  rw [← h, Iso.inv_hom_id_assoc]
+  refine hom_ext_of_fst _ ?_
+  rw [Hom.fst_comp, Hom.fst_comp, ofSubsetMap_fst, ofSubsetMap_fst, ofSubsetMap_fst]
+  -- The ambient space of `ofSubset A₁` is `X₁` only by definition, so the composites below are
+  -- taken apart with `refine` rather than `rw`.
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ?_).trans (Category.id_comp _))
+  refine (tensorHom_comp_tensorHom _ _ _ _).trans
+    ((congrArg₂ (· ⊗ₘ ·) ?_ (Category.comp_id _)).trans (id_tensorHom_id _ _))
+  refine (congrArg (_ ≫ ·) hφ.symm).trans ?_
+  exact (Hom.fst_comp _ _).symm.trans ((congrArg Hom.fst (Iso.inv_hom_id _)).trans (Hom.fst_id _))
+
+end TopPair
 
 end

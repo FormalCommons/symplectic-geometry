@@ -60,7 +60,13 @@ For a second pair `Q'` with trivial action, the Borel homeomorphisms of products
 with the associator `CirclePair.prodAssoc` of `prodObj (prodObj P Q) Q'` and
 `prodObj P (Q × Q')`: `circleBorel.totalProdIso_hom_comp_associator` on total spaces and
 `circleBorel.baseProdIso_hom_comp_associator` on orbit spaces. These are the topological inputs to
-the associativity of `circleChains.totalShuffle` and `circleChains.baseShuffle`.
+the associativity of `circleChains.totalShuffle` and `circleChains.baseShuffle`. The total and
+the orbit space versions of each statement about these shuffle maps are instances of one lemma for
+the shuffle map followed by the inverse of an isomorphism of pairs:
+`TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_naturality` for naturality and
+`TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit` for
+associativity, with `TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq` reading the associator
+squares with the inverses.
 
 The cross product is associative (`circleChains.crossProduct_assoc`): taking the cross product with
 `C(Q)` and then with `C(Q')`, followed by the map that `CirclePair.prodAssoc` induces, is the
@@ -197,88 +203,6 @@ lemma baseProdIso_hom_comp_associator :
   -- Both sides are `([y, e], (z, z'))`, up to projections of pairs and the identity of `Z'`.
   rfl
 
-/-- The inverse of `totalProdIso` maps the subspace $E(Y') \times Z \cup E(Y) \times Z'$ of
-$E(Y) \times Z$ into the subspace $E(Y' \times Z \cup Y \times Z')$ of $E(Y \times Z)$. -/
-lemma mapsTo_totalProdIso_inv_fst :
-    Set.MapsTo (TopPair.Hom.fst (totalProdIso P Q).inv : _ ⟶ totalSpace (prodObj P Q))
-      (fst (totalSpace P) Q.fst ⁻¹' totalSubset P ∪ snd (totalSpace P) Q.fst ⁻¹' Set.range Q.map)
-      (totalSubset (prodObj P Q)) :=
-  fun x hx ↦ (mem_totalSubset_prodObj_iff P Q _).2 (by
-    -- `erw`: `x` is a point of `totalSpace P ⊗ Q.fst`, which `apply_symm_apply` reads as a product.
-    erw [totalProdIso_inv_fst_apply, Homeomorph.apply_symm_apply]
-    exact hx)
-
-/-- `totalProdIso_hom_comp_associator` with the inverses: the map of pairs that the inverse of
-`totalProdIso P Q` times the identity of $Z'$ induces, followed by the inverse of `totalProdIso`
-for `prodObj P Q` and `Q'` and by the map that `prodAssoc` induces on total spaces, is the
-associator of `TopCat` followed by the inverse of `totalProdIso` for `P` and `Q × Q'`. -/
-lemma ofSubsetMap_comp_totalProdIso_inv_comp_associator :
-    TopPair.ofSubsetMap (Y := totalSpace (prodObj P Q) ⊗ Q'.fst)
-        ((TopPair.Hom.fst (totalProdIso P Q).inv : _ ⟶ totalSpace (prodObj P Q)) ⊗ₘ
-          TopPair.Hom.fst (𝟙 Q'))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_totalProdIso_inv_fst P Q)
-          (TopPair.mapsTo_range_map (𝟙 Q'))) ≫
-      (totalProdIso (prodObj P Q) Q').inv ≫ forget.map (total.map (prodAssoc P Q Q').hom) =
-    TopPair.ofSubsetMap (α_ (totalSpace P) Q.fst Q'.fst).hom (by
-          rw [TopPair.range_ofSubset_map]
-          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) ≫
-      (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).inv := by
-  rw [Iso.eq_comp_inv]
-  simp only [Category.assoc]
-  rw [← totalProdIso_hom_comp_associator, Iso.inv_hom_id_assoc]
-  refine TopPair.hom_ext_of_fst _ ?_
-  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
-    TopPair.ofSubsetMap_fst]
-  -- The ambient space of `forget.obj (total.obj (prodObj P Q))` is `totalSpace (prodObj P Q)` only
-  -- by definition, so the composites below are taken apart with `refine` rather than `rw`.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ?_).trans (Category.id_comp _))
-  refine (tensorHom_comp_tensorHom _ _ _ _).trans
-    ((congrArg₂ (· ⊗ₘ ·) ?_ (Category.comp_id _)).trans (id_tensorHom_id _ _))
-  refine (congrArg (_ ≫ ·) (totalProdIso_hom_fst P Q).symm).trans ?_
-  exact (TopPair.Hom.fst_comp _ _).symm.trans
-    ((congrArg TopPair.Hom.fst (Iso.inv_hom_id _)).trans (TopPair.Hom.fst_id _))
-
-/-- The inverse of `baseProdIso` maps the subspace $B(Y') \times Z \cup B(Y) \times Z'$ of
-$B(Y) \times Z$ into the subspace $B(Y' \times Z \cup Y \times Z')$ of $B(Y \times Z)$. -/
-lemma mapsTo_baseProdIso_inv_fst :
-    Set.MapsTo (TopPair.Hom.fst (baseProdIso P Q).inv : _ ⟶ baseSpace (prodObj P Q))
-      (fst (baseSpace P) Q.fst ⁻¹' baseSubset P ∪ snd (baseSpace P) Q.fst ⁻¹' Set.range Q.map)
-      (baseSubset (prodObj P Q)) :=
-  fun x hx ↦ (mem_baseSubset_prodObj_iff P Q _).2 (by
-    -- `erw`: `x` is a point of `baseSpace P ⊗ Q.fst`, which `apply_symm_apply` reads as a product.
-    erw [baseProdIso_inv_fst_apply, Homeomorph.apply_symm_apply]
-    exact hx)
-
-/-- `baseProdIso_hom_comp_associator` with the inverses: the map of pairs that the inverse of
-`baseProdIso P Q` times the identity of $Z'$ induces, followed by the inverse of `baseProdIso`
-for `prodObj P Q` and `Q'` and by the map that `prodAssoc` induces on orbit spaces, is the
-associator of `TopCat` followed by the inverse of `baseProdIso` for `P` and `Q × Q'`. -/
-lemma ofSubsetMap_comp_baseProdIso_inv_comp_associator :
-    TopPair.ofSubsetMap (Y := baseSpace (prodObj P Q) ⊗ Q'.fst)
-        ((TopPair.Hom.fst (baseProdIso P Q).inv : _ ⟶ baseSpace (prodObj P Q)) ⊗ₘ
-          TopPair.Hom.fst (𝟙 Q'))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_baseProdIso_inv_fst P Q)
-          (TopPair.mapsTo_range_map (𝟙 Q'))) ≫
-      (baseProdIso (prodObj P Q) Q').inv ≫ base.map (prodAssoc P Q Q').hom =
-    TopPair.ofSubsetMap (α_ (baseSpace P) Q.fst Q'.fst).hom (by
-          rw [TopPair.range_ofSubset_map]
-          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) ≫
-      (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).inv := by
-  rw [Iso.eq_comp_inv]
-  simp only [Category.assoc]
-  rw [← baseProdIso_hom_comp_associator, Iso.inv_hom_id_assoc]
-  refine TopPair.hom_ext_of_fst _ ?_
-  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
-    TopPair.ofSubsetMap_fst]
-  -- The ambient space of `base.obj (prodObj P Q)` is `baseSpace (prodObj P Q)` only
-  -- by definition, so the composites below are taken apart with `refine` rather than `rw`.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ?_).trans (Category.id_comp _))
-  refine (tensorHom_comp_tensorHom _ _ _ _).trans
-    ((congrArg₂ (· ⊗ₘ ·) ?_ (Category.comp_id _)).trans (id_tensorHom_id _ _))
-  refine (congrArg (_ ≫ ·) (baseProdIso_hom_fst P Q).symm).trans ?_
-  exact (TopPair.Hom.fst_comp _ _).symm.trans
-    ((congrArg TopPair.Hom.fst (Iso.inv_hom_id _)).trans (TopPair.Hom.fst_id _))
-
 end circleBorel
 
 namespace circleChains
@@ -341,21 +265,12 @@ lemma totalShuffle_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       totalShuffle R P' Q' =
     totalShuffle R P Q ≫ ((TopPair.singularChainComplexFunctor _).obj _).map
       (forget.map (total.map (prodMap f f'))) := by
-  have key : TopPair.ofSubsetMap (totalSpaceMap f ⊗ₘ TopPair.Hom.fst f')
-      (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_totalSpaceMap f)
-        (TopPair.mapsTo_range_map f')) ≫ (totalProdIso P' Q').inv =
-        (totalProdIso P Q).inv ≫ forget.map (total.map (prodMap f f')) := by
-    rw [Iso.comp_inv_eq, Category.assoc, total_map_prodMap_comp_totalProdIso_hom,
-      Iso.inv_hom_id_assoc]
-  have h := TopCat.singularChainComplexFunctorShuffleTopPair_naturality_assoc (totalSpace P)
-    (totalSubset P) (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (totalSpaceMap f) (mapsTo_totalSpaceMap f) f'
-    (((TopPair.singularChainComplexFunctor _).obj _).map (totalProdIso P' Q').inv)
-  rw [← CategoryTheory.Functor.map_comp, key, CategoryTheory.Functor.map_comp] at h
   rw [totalShuffle_def, totalShuffle_def, forget_map_total]
   -- The source of the goal is presented as `forget.obj (total.obj P)`, which is
-  -- `TopPair.ofSubset (totalSubset P)` (`circleBorel.forget_obj_total`), that of `h`.
-  exact h.trans (Category.assoc _ _ _).symm
+  -- `TopPair.ofSubset (totalSubset P)` (`circleBorel.forget_obj_total`), that of the lemma.
+  exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_naturality _ _ _ _ _
+    (totalSpaceMap f) (mapsTo_totalSpaceMap f) f' (totalProdIso P Q) (totalProdIso P' Q') _
+    (total_map_prodMap_comp_totalProdIso_hom f f')
 
 /-- `circleChains.baseShuffle` is natural in the circle pair and the pair. -/
 @[reassoc]
@@ -365,21 +280,12 @@ lemma baseShuffle_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       baseShuffle R P' Q' =
     baseShuffle R P Q ≫ ((TopPair.singularChainComplexFunctor _).obj _).map
       (base.map (prodMap f f')) := by
-  have key : TopPair.ofSubsetMap (baseSpaceMap f ⊗ₘ TopPair.Hom.fst f')
-      (TopCat.mapsTo_tensorHom_preimage_union _ _ (mapsTo_baseSpaceMap f)
-        (TopPair.mapsTo_range_map f')) ≫ (baseProdIso P' Q').inv =
-        (baseProdIso P Q).inv ≫ base.map (prodMap f f') := by
-    rw [Iso.comp_inv_eq, Category.assoc, base_map_prodMap_comp_baseProdIso_hom,
-      Iso.inv_hom_id_assoc]
-  have h := TopCat.singularChainComplexFunctorShuffleTopPair_naturality_assoc (baseSpace P)
-    (baseSubset P) (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (baseSpaceMap f) (mapsTo_baseSpaceMap f) f'
-    (((TopPair.singularChainComplexFunctor _).obj _).map (baseProdIso P' Q').inv)
-  rw [← CategoryTheory.Functor.map_comp, key, CategoryTheory.Functor.map_comp] at h
   rw [baseShuffle_def, baseShuffle_def, base_map f]
   -- The source of the goal is presented as `base.obj P`, which is
-  -- `TopPair.ofSubset (baseSubset P)` (`circleBorel.base_obj`), that of `h`.
-  exact h.trans (Category.assoc _ _ _).symm
+  -- `TopPair.ofSubset (baseSubset P)` (`circleBorel.base_obj`), that of the lemma.
+  exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_naturality _ _ _ _ _
+    (baseSpaceMap f) (mapsTo_baseSpaceMap f) f' (baseProdIso P Q) (baseProdIso P' Q') _
+    (base_map_prodMap_comp_baseProdIso_hom f f')
 
 end Naturality
 
@@ -390,24 +296,16 @@ lemma whiskerRight_comp_baseShuffle :
         baseShuffle R P Q =
       totalShuffle R P Q ≫
         ((TopPair.singularChainComplexFunctor _).obj _).map (circleBorel.app (prodObj P Q)) := by
-  have key : TopPair.ofSubsetMap (quotientMap P ⊗ₘ TopPair.Hom.fst (𝟙 Q))
-      (TopCat.mapsTo_tensorHom_preimage_union _ _
-        (fun _ hx ↦ (quotientMap_mem_baseSubset_iff P).2 hx) (TopPair.mapsTo_range_map (𝟙 Q))) ≫
-        (baseProdIso P Q).inv = (totalProdIso P Q).inv ≫ circleBorel.app (prodObj P Q) := by
-    rw [Iso.comp_inv_eq, Category.assoc, app_prodObj_comp_baseProdIso_hom, Iso.inv_hom_id_assoc]
-    exact TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.Hom.fst_id])
-  have h := TopCat.singularChainComplexFunctorShuffleTopPair_naturality_assoc (totalSpace P)
-    (totalSubset P) (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (quotientMap P) (fun _ hx ↦ (quotientMap_mem_baseSubset_iff P).2 hx) (𝟙 Q)
-    (((TopPair.singularChainComplexFunctor _).obj _).map (baseProdIso P Q).inv)
-  rw [← CategoryTheory.Functor.map_comp, key, CategoryTheory.Functor.map_comp,
-    CategoryTheory.Functor.map_id] at h
-  rw [baseShuffle_def, totalShuffle_def, app_eq_ofSubsetMap]
+  rw [baseShuffle_def, totalShuffle_def, app_eq_ofSubsetMap P,
+    ← CategoryTheory.Functor.map_id ((TopPair.singularChainComplexFunctor _).obj _) Q]
   -- The sources of the goal are presented as `forget.obj (total.obj P)` and `base.obj P`,
-  -- which are the `TopPair.ofSubset` of `h` (`circleBorel.forget_obj_total`,
+  -- which are the `TopPair.ofSubset` of the lemma (`circleBorel.forget_obj_total`,
   -- `circleBorel.base_obj`).
-  exact h.trans (Category.assoc _ _ _).symm
+  exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_naturality _ _ _ _ _
+    (quotientMap P) (fun _ hx ↦ (quotientMap_mem_baseSubset_iff P).2 hx) (𝟙 Q) (totalProdIso P Q)
+    (baseProdIso P Q) _ ((app_prodObj_comp_baseProdIso_hom P Q).trans (congrArg _
+      (TopPair.hom_ext_of_fst _ (by
+        rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.Hom.fst_id]))))
 
 /-- The product $C(E(Y), E(Y')) \otimes C(Z, Z') \to C(E(Y \times Z), E(Y' \times Z \cup
 Y \times Z'))$ of the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`:
@@ -608,7 +506,7 @@ associator `CirclePair.prodAssoc` induces on the chains of total spaces, is the 
 chain complexes followed by the shuffle map of `Q` and `Q'`
 (`TopPair.singularChainComplexFunctorShuffle`) and the shuffle map with the product pair. It is
 `TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit`, transported along the Borel
-homeomorphisms by `circleBorel.ofSubsetMap_comp_totalProdIso_inv_comp_associator`. -/
+homeomorphisms by `circleBorel.totalProdIso_hom_comp_associator`. -/
 lemma totalShuffle_assoc :
     totalShuffle R P Q ▷ ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
         (ModuleCat.of R R)).obj Q' ≫
@@ -618,33 +516,13 @@ lemma totalShuffle_assoc :
     (α_ _ _ _).hom ≫ (_ ◁ TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R)
         (ModuleCat.of R R) Q Q' (λ_ (ModuleCat.of R R)).hom) ≫
       totalShuffle R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  have e : (totalProdIso P Q).inv = TopPair.ofSubsetMap
-      (TopPair.Hom.fst (totalProdIso P Q).inv : _ ⟶ totalSpace (prodObj P Q))
-      (mapsTo_totalProdIso_inv_fst P Q) :=
-    TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
-  have hn := TopCat.singularChainComplexFunctorShuffleTopPair_naturality_assoc
-    (totalSpace P ⊗ Q.fst)
-    (fst (totalSpace P) Q.fst ⁻¹' totalSubset P ∪ snd (totalSpace P) Q.fst ⁻¹' Set.range Q.map)
-    (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (TopPair.Hom.fst (totalProdIso P Q).inv : _ ⟶ totalSpace (prodObj P Q))
-    (mapsTo_totalProdIso_inv_fst P Q) (𝟙 Q')
-    (((TopPair.singularChainComplexFunctor _).obj _).map
-      ((totalProdIso (prodObj P Q) Q').inv ≫ forget.map (total.map (prodAssoc P Q Q').hom)))
-  rw [← e, CategoryTheory.Functor.map_id, tensorHom_id, ← CategoryTheory.Functor.map_comp] at hn
-  -- `hn` is stated with `TopPair.ofSubset (totalSubset _)`, which is `forget.obj (total.obj _)`
-  -- by definition (`circleBorel.forget_obj_total`), so `rw` cannot use it or the next lemma.
-  replace hn := hn.trans (congrArg (_ ≫ ((TopPair.singularChainComplexFunctor _).obj _).map ·)
-    (ofSubsetMap_comp_totalProdIso_inv_comp_associator P Q Q'))
-  rw [CategoryTheory.Functor.map_comp] at hn
   rw [totalShuffle_def, totalShuffle_def, totalShuffle_def]
-  refine (congrArg (· ≫ _) (comp_whiskerRight _ _ _)).trans ?_
-  refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_comp _ _ _).symm))).trans ?_
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hn).trans ?_)
-  exact (reassoc_of% (TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit
-    (C := ModuleCat.{u} R) (totalSpace P) (totalSubset P) Q Q'))
-    (((TopPair.singularChainComplexFunctor _).obj _).map
-      (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).inv)
+  exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
+    (C := ModuleCat.{u} R) (totalSpace P) (totalSubset P) Q Q' (totalProdIso P Q)
+    (totalProdIso (prodObj P Q) Q') (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))) _
+    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq Q' (totalProdIso P Q) _ _ _ _
+      (totalProdIso_hom_fst P Q) (fun x hx ↦ (mem_totalSubset_prodObj_iff P Q x).1 hx) _
+      (totalProdIso_hom_comp_associator P Q Q'))
 
 /-- The shuffle map `circleChains.baseShuffle` is associative: for pairs `Q`, `Q'` with trivial
 action, taking the shuffle map with `Q` and then with `Q'`, followed by the map that the
@@ -652,7 +530,7 @@ associator `CirclePair.prodAssoc` induces on the chains of orbit spaces, is the 
 chain complexes followed by the shuffle map of `Q` and `Q'`
 (`TopPair.singularChainComplexFunctorShuffle`) and the shuffle map with the product pair. It is
 `TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit`, transported along the Borel
-homeomorphisms by `circleBorel.ofSubsetMap_comp_baseProdIso_inv_comp_associator`. -/
+homeomorphisms by `circleBorel.baseProdIso_hom_comp_associator`. -/
 lemma baseShuffle_assoc :
     baseShuffle R P Q ▷ ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
         (ModuleCat.of R R)).obj Q' ≫
@@ -662,33 +540,13 @@ lemma baseShuffle_assoc :
     (α_ _ _ _).hom ≫ (_ ◁ TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R)
         (ModuleCat.of R R) Q Q' (λ_ (ModuleCat.of R R)).hom) ≫
       baseShuffle R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  have e : (baseProdIso P Q).inv = TopPair.ofSubsetMap
-      (TopPair.Hom.fst (baseProdIso P Q).inv : _ ⟶ baseSpace (prodObj P Q))
-      (mapsTo_baseProdIso_inv_fst P Q) :=
-    TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
-  have hn := TopCat.singularChainComplexFunctorShuffleTopPair_naturality_assoc
-    (baseSpace P ⊗ Q.fst)
-    (fst (baseSpace P) Q.fst ⁻¹' baseSubset P ∪ snd (baseSpace P) Q.fst ⁻¹' Set.range Q.map)
-    (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
-    (TopPair.Hom.fst (baseProdIso P Q).inv : _ ⟶ baseSpace (prodObj P Q))
-    (mapsTo_baseProdIso_inv_fst P Q) (𝟙 Q')
-    (((TopPair.singularChainComplexFunctor _).obj _).map
-      ((baseProdIso (prodObj P Q) Q').inv ≫ base.map (prodAssoc P Q Q').hom))
-  rw [← e, CategoryTheory.Functor.map_id, tensorHom_id, ← CategoryTheory.Functor.map_comp] at hn
-  -- `hn` is stated with `TopPair.ofSubset (baseSubset _)`, which is `base.obj _`
-  -- by definition (`circleBorel.base_obj`), so `rw` cannot use it or the next lemma.
-  replace hn := hn.trans (congrArg (_ ≫ ((TopPair.singularChainComplexFunctor _).obj _).map ·)
-    (ofSubsetMap_comp_baseProdIso_inv_comp_associator P Q Q'))
-  rw [CategoryTheory.Functor.map_comp] at hn
   rw [baseShuffle_def, baseShuffle_def, baseShuffle_def]
-  refine (congrArg (· ≫ _) (comp_whiskerRight _ _ _)).trans ?_
-  refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_comp _ _ _).symm))).trans ?_
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hn).trans ?_)
-  exact (reassoc_of% (TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit
-    (C := ModuleCat.{u} R) (baseSpace P) (baseSubset P) Q Q'))
-    (((TopPair.singularChainComplexFunctor _).obj _).map
-      (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).inv)
+  exact TopCat.singularChainComplexFunctorShuffleTopPair_comp_map_inv_assoc_tensorUnit
+    (C := ModuleCat.{u} R) (baseSpace P) (baseSubset P) Q Q' (baseProdIso P Q)
+    (baseProdIso (prodObj P Q) Q') (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))) _
+    (TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq Q' (baseProdIso P Q) _ _ _ _
+      (baseProdIso_hom_fst P Q) (fun x hx ↦ (mem_baseSubset_prodObj_iff P Q x).1 hx) _
+      (baseProdIso_hom_comp_associator P Q Q'))
 
 /-- The cross product $C(Z, Z') \otimes C(W, W') \to C(Z \times W, Z' \times W \cup Z \times W')$
 of the chains of `circleChains.chainsFunctorZero` for pairs `Q` and `Q'`: the shuffle map
