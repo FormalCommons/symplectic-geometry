@@ -7,15 +7,22 @@ module
 
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
+public import Mathlib.Topology.Sheaves.Stalks
+import Mathlib.Geometry.RingedSpace.Stalks
 
 /-!
-# Restricting a pushforward along an open inclusion
+# Restricting sheaves to an open subset
 
 Let `U` be an open subset of a topological space `X`, with inclusion `ι : U → X`. For a sheaf `G`
 on `U`, the sections of `ι_* G` on an open `W ⊆ X` are `G(ι⁻¹ W)`, and restricting `ι_* G` back to
 `U` evaluates them on the images `ι(V)` of opens `V ⊆ U`. Since `ι` is injective, `ι⁻¹(ι(V)) = V`,
 so the restriction of `ι_* G` to `U` is `G` again. This file records this as a natural
 isomorphism, first for any open embedding in place of `ι`.
+
+The file also compares stalks: a morphism of sheaves whose restriction to `U` is an isomorphism
+is an isomorphism on the stalks at the points of `U`. The proof identifies these stalks with those
+of the restrictions by Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, as Tau
+Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
 
 ## Main declarations
 
@@ -29,6 +36,8 @@ isomorphism, first for any open embedding in place of `ι`.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`).
+* `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
+  that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -122,5 +131,34 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
     (U.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
       G.obj.map (eqToHom (map_functor_eq V)).op :=
   U.isOpenEmbedding.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
+
+section Stalks
+
+variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} (U : Opens X)
+
+/-- If a morphism of sheaves `φ` restricts to an isomorphism on an open subset `U`, then it induces
+an isomorphism on the stalk at every point of `U`. -/
+theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
+    [IsIso (U.sheafRestrict.map φ)] {x : X} (hx : x ∈ U) :
+    IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
+  let eF := (AlgebraicGeometry.PresheafedSpace.mk X F.presheaf).restrictStalkIso
+    U.isOpenEmbedding ⟨x, hx⟩
+  let eG := (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf).restrictStalkIso
+    U.isOpenEmbedding ⟨x, hx⟩
+  have e : eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom =
+      (TopCat.Presheaf.stalkFunctor C _).map (U.sheafRestrict.map φ).hom ≫ eG.hom := by
+    refine TopCat.Presheaf.stalk_hom_ext _ fun V hxV ↦ ?_
+    -- `erw`: the point is typed in `U`, the lemma in the carrier of `PresheafedSpace.restrict`
+    erw [AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ_assoc,
+      TopCat.Presheaf.stalkFunctor_map_germ_assoc, TopCat.Presheaf.stalkFunctor_map_germ]
+    exact congrArg (_ ≫ ·) (AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ
+      (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf) _ V _ hxV).symm
+  have hφ : IsIso (U.sheafRestrict.map φ).hom :=
+    inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)))
+  have : IsIso (eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
+    rw [e]; exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hφ) (Iso.isIso_hom eG)
+  exact IsIso.of_isIso_comp_left eF.hom _
+
+end Stalks
 
 end TopologicalSpace.Opens
