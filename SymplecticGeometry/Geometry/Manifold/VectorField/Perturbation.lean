@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Derivatives along perturbed vector fields
@@ -14,8 +15,8 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 Let `f`, `h` be `C¹` functions and `X`, `Z` continuous vector fields on a manifold `M`. The
 derivative `d(f + s h) (X + (s l) Z)` is a polynomial in `s` whose coefficients are continuous on
 `M`, so it depends jointly continuously on `(s, y)`. Where `df (X) > 0` on a compact set, the tube
-lemma `IsCompact.eventually_forall_of_forall_eventually` then keeps it positive on that set for
-all `s` near `0`.
+lemma `IsCompact.isOpen_setOfPred_forall_prodMk_mem`, applied to the open set of pairs `(s, y)`
+where it is positive, then keeps it positive on that set for all `s` near `0`.
 
 ## Main results
 
@@ -66,6 +67,5 @@ theorem IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos {f h : M
     ((hc hf hX).add (continuous_fst.mul ((continuous_const.mul (hc hf hZ)).add (hc hh hX)))).add
       (continuous_fst.mul (continuous_fst.mul (continuous_const.mul (hc hh hZ))))
   simp only [hexp]
-  exact hA.eventually_forall_of_forall_eventually fun y hy ↦
-    (hcont.continuousAt (x := (0, y))).eventually_const_lt
-      ((hpos y hy).trans_eq (by simp only [F, zero_mul]; rw [add_zero, add_zero]))
+  exact (hA.isOpen_setOfPred_forall_prodMk_mem (isOpen_lt continuous_const hcont)).mem_nhds
+    fun y hy ↦ (hpos y hy).trans_eq (by simp only [F, zero_mul]; rw [add_zero, add_zero])
