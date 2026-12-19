@@ -3482,8 +3482,9 @@ Palais1960.
 - **Kind:** `difference`.
 - **Where:** `EZVVT` *The circle action for small Hamiltonian functions —
   statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) relies on
-  [Wehrheim2012], Theorem 2.3, for the corners of the fixed point set, as
-  its sources (`1STCE@2`) say.
+  [Wehrheim2012] for the corners of the fixed point set, as its sources
+  (`1STCE@2`) say; `1STCE@2` cites the paper without a theorem number, and
+  taking Theorem 2.3 as the result meant is the library's reading.
 - **Difference:** for a Morse–Smale pair on a compact manifold
   $X$, [Wehrheim2012], Theorem 2.3, makes each space of generalized
   trajectories, with ends at critical points or on all of $X$
@@ -3493,19 +3494,20 @@ Palais1960.
   `design/hamiltonian-floer-cohomology.md` (section
   `Geometry/Manifold/Morse/GradientTrajectories.lean`, *Corners for any
   metric*) states less:
+  `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` and
   `SymplecticGeometry.IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
-  gives only a topological charted space on a quadrant, for the space of
-  broken trajectories between two critical points, topologized by its
-  records on regular levels rather than by Wehrheim's metric, with the
-  depth of a point in every chart equal to its number of breaks. It gives
+  give only topological charts and a charted space on a quadrant, for the
+  space of broken trajectories between two critical points, topologized by
+  its records on regular levels rather than by Wehrheim's metric, with the
+  depth of a point in every chart equal to its number of breaks. They give
   no smooth structure and no statement for ends on $X$; the topological
   structure is what `RES86@1` uses (invariance of domain). Wehrheim
-  builds smooth charts only for metrics that are Euclidean near the
-  critical points (Theorem 2.7) and reaches the general case by a
-  topological conjugacy (Remark 1.2 (ii), Remark 3.6); the library takes
+  builds smooth charts only for pairs whose metric is Euclidean in Morse
+  coordinates of $f$ (Definition 1.1, Theorem 2.7) and reaches the general
+  case by a topological conjugacy (Remark 1.2 (ii), Remark 3.6); the library takes
   another route to the general case.
-- **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, Theorems 2.3 and
-  2.7, Remarks 1.2, 2.4 and 3.6.
+- **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, Definition 1.1,
+  Theorems 2.3 and 2.7, Remarks 1.2, 2.4 and 3.6.
 - **Issue:** #18094.
 
 ## Other sources
