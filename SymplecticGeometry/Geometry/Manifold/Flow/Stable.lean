@@ -60,8 +60,8 @@ tends to `q` by `Flow.mem_stableSet`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 9 (uniqueness of integral curves)
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 9 (uniqueness of integral curves)
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], for flows of vector fields and the
   uniqueness of their integral curves.
 -/

@@ -82,7 +82,7 @@ boundary at `y` with a generator of the local homology of the depth interval at 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations)
   and Section 3.B (the cross product).
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218, 2013,
   Chapter 15 (product and boundary orientations).
 -/
 
@@ -354,7 +354,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
         (m + 1 + 1)
       (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
       c.isCollar_complCollar.collarCrossDepthClass z (m + 1) τ h₀ h₁
         (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -413,7 +413,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
       localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hp' (m + 1 + 1)
         (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (T := {p})

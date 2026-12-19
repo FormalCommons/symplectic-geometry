@@ -122,6 +122,12 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
   components are all biholomorphic to the Riemann sphere, stability is the finiteness of the
   automorphisms fixing every mark.
+* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_of_forall_not_contractionStep`: in the
+  stable range, a prestable domain that admits no contraction step is stable, from the dual-graph
+  statement `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`. Hence the stabilized
+  curve is stable: forgetting the auxiliary marks and contracting until no step applies gives a
+  curve whose components all satisfy `2 gᵢ - 2 + nᵢ > 0`
+  (`IsPrestableDomain.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary`).
 * `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
   `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
   smooth locus is open.
@@ -248,6 +254,55 @@ theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestabl
   have := h.connectedSpace_gluedCurve
   rw [isStableDomainCurve_iff_isStable_dualGraph,
     AuxiliaryAut.finite_ordered_iff_isStable_dualGraph (by simp) e, and_iff_right h]
+
+namespace IsPrestableDomain
+
+/-- **A prestable domain admitting no contraction step is stable**, in the stable range: if `D` is
+a prestable domain of genus `g` with finitely many marks, `2 < 2g + #marks`, and `D` admits no
+contraction step, then every component of `D` satisfies `2 gᵢ - 2 + nᵢ > 0`. Its dual graph
+admits no stabilization step (`AuxiliaryMarkedCurve.exists_contractionStep_iff`), so it is
+stable (`TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`). -/
+theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    {N R : Type} [Finite N] [Finite R] {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    (h : IsPrestableDomain g D) (hr : 2 < 2 * g + Nat.card (N ⊕ R))
+    (hD : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') (i : D.ι) :
+    0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := isPrestableDomain_iff.mp h
+  have := Fintype.ofFinite N
+  have := Fintype.ofFinite R
+  have hs : (dualGraph (fun i ↦ surfaceGenus (D.X i)) D.marking).IsStable := by
+    refine (DualGraph.isStable_iff_forall_not_stabilizationStep _ ?_).mpr fun G hG ↦ ?_
+    · rw [hg, ← Nat.card_eq_fintype_card]
+      omega
+    · obtain ⟨D', hD'⟩ := AuxiliaryMarkedCurve.exists_contractionStep_iff.mpr ⟨G, hG⟩
+      exact hD D' hD'
+  rw [isStable_dualGraph_iff] at hs
+  simpa only [Marking.specialPoints_def] using hs i
+
+/-- **A prestable domain admitting no contraction step is a stable domain curve**, in the stable
+range `2 < 2g + n + r`. -/
+theorem isStableDomainCurve_of_forall_not_contractionStep
+    (h : IsPrestableDomain g C) (hr : 2 < 2 * g + n + r)
+    (hC : ∀ C', ¬ AuxiliaryMarkedCurve.ContractionStep C C') : IsStableDomainCurve g C :=
+  ⟨h, h.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    (by simpa [add_assoc] using hr) hC⟩
+
+/-- **The stabilized curve is stable.** Let `C` be a prestable domain of genus `g` with finitely
+many distinguished marks `N`, with `2 < 2g + #N`. Forget its auxiliary marks and contract
+genus-zero tails and bridges until no step applies: every component of the resulting curve `D`
+satisfies `2 gᵢ - 2 + nᵢ > 0`. With `IsPrestableDomain.of_reflTransGen_contractionStep`, which
+gives that `D` is a prestable domain of genus `g`, this says that `D` is stable. -/
+theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary
+    {N R : Type} [Finite N] {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N Empty} (h : IsPrestableDomain g C)
+    (hr : 2 < 2 * g + Nat.card N)
+    (hs : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep C.forgetAuxiliary D)
+    (hD : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') (i : D.ι) :
+    0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard :=
+  two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
+    (h.forgetAuxiliary.of_reflTransGen_contractionStep hs) (by simpa using hr) hD i
+
+end IsPrestableDomain
 
 end IsStableDomainCurve
 
@@ -914,18 +969,19 @@ of the Deligne–Mumford spaces that are assumed of the charts of stable curves 
 them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
 §9.1).
 
-* For every `r` with `2g + n + r > 2`, every stable curve with `r` auxiliary marks is the class
-  of a point of the base of some chart.
+* For every `r`, every stable curve with `r` auxiliary marks is the class of a point of the base
+  of some chart. There are no such curves unless `2g + n + r > 2`
+  (`IsStableDomainCurve.two_lt_two_mul_add_add`), so this bound need not be assumed.
 * The classifying map of every chart is open. With its continuity and
   `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
   base by the group of the chart onto its range, an open set
   (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
 * The stable curves without auxiliary marks form a compact Hausdorff space. -/
 structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
-  /-- Every stable curve with `r` auxiliary marks, for `2g + n + r > 2`, lies in the range of
-  the classifying map of some chart. -/
-  exists_classify_eq : ∀ r, 2 < 2 * g + n + r →
-    ∀ x : curveModuli g n r, ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
+  /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
+  some chart. -/
+  exists_classify_eq : ∀ r (x : curveModuli g n r),
+    ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
   /-- The classifying map of every chart is an open map. -/
   isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
   /-- The stable curves without auxiliary marks form a compact space. -/
@@ -961,7 +1017,7 @@ automorphisms are the stabilizer of that point in the finite group of the chart
 theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
     (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r hC.two_lt_two_mul_add_add (curveModuli.mk C hC)
+  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
   have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=

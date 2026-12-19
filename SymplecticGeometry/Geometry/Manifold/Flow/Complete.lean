@@ -76,9 +76,9 @@ neighbourhoods by continuity of the flow and the tube lemma
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Lemma 12.1 (i), whose rescaled Liouville field is such a multiple, with `0 < a ≤ 1`.
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Lemma 9.19 (the escape lemma) and Theorem 9.16 (compactly supported fields are
-  complete).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Lemma 9.19 (the escape lemma) and Theorem 9.16 (compactly supported fields
+  are complete).
 -/
 
 public section

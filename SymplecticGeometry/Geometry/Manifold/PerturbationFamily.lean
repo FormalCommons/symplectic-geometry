@@ -47,8 +47,8 @@ contains `N × B(0, ε)` for some `ε > 0`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorems 6.35 and 6.36.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorems 6.35 and 6.36.
 * J. W. Milnor, *Topology from the Differentiable Viewpoint* (1965), §4, Homogeneity Lemma (the
   local motions).
 -/

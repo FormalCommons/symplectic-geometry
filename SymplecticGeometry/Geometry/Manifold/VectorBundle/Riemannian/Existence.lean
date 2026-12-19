@@ -29,8 +29,8 @@ and Mathlib's notions.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Proposition 13.3
-  (existence of Riemannian metrics, by partitions of unity).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Proposition 13.3 (existence of Riemannian metrics, by partitions of unity).
 -/
 
 public section

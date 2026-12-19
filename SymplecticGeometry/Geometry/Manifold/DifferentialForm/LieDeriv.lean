@@ -91,8 +91,8 @@ products of related fields (`TauCeti.mpullback_interior_at`) and with the exteri
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 14, and Corollary 12.33 (the bracket formula for Lie derivatives of
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 14, and Corollary 12.33 (the bracket formula for Lie derivatives of
   forms).
 -/
 

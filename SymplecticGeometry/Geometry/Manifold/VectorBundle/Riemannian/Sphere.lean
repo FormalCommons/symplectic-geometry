@@ -32,7 +32,7 @@ constant, the kernel can differ from that of the derivative of the squared fibre
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
   Proposition 5.38 (the tangent space of a level set is the kernel of the differential).
 -/
 

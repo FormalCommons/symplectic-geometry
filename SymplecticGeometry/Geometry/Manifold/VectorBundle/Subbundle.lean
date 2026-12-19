@@ -46,8 +46,8 @@ surjective exactly when the ambient one has range `V (b x)`
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Lemma 10.32,
-  the local frame criterion for subbundles.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013), Lemma
+  10.32, the local frame criterion for subbundles.
 -/
 
 public section
