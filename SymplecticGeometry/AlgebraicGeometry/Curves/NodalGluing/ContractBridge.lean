@@ -19,8 +19,12 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
 Let `v` be a bridge of flag-pair data `d`: a component carrying exactly two branches, `p 0` and
 `p 1`, of two different nodes. Contracting it (Tau Ceti's
 `TauCeti.NodalGluing.FlagPairData.contractBridge`) deletes `v` and its two nodes and glues the two
-attaching points into a new node `none`. On Serre graphs, this is the collapse of the edge of the
-node `(p 0).1`: collapsing that edge merges `v` with the component on the other side of the node,
+attaching points into a new node `none`. The flag points of the new node are the two attaching
+points (`TauCeti.NodalGluing.flagPoint_contractBridge_none`), and each old node keeps its flag
+points (`TauCeti.NodalGluing.sigmaMap_flagPoint_contractBridge_some`).
+
+On Serre graphs, contracting the bridge is the collapse of the edge of the node `(p 0).1`:
+collapsing that edge merges `v` with the component on the other side of the node,
 and the two branches of the node `(p 1).1` become the two branches of the new node.
 
 So the Serre graph of the contracted data is isomorphic to the collapse of `serreGraph d` along
@@ -47,6 +51,9 @@ bridge of `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`.
 
 ## Main results
 
+* `TauCeti.NodalGluing.flagPoint_contractBridge_none`,
+  `TauCeti.NodalGluing.sigmaMap_flagPoint_contractBridge_some`: the flag points of the new node
+  and of the old nodes of the contracted data.
 * `TauCeti.NodalGluing.isTree_serreGraph_contractBridge`: contracting a bridge of a tree of
   components leaves a tree.
 * `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_iff`: in a forest, a branch of the
@@ -80,6 +87,26 @@ theorem rev_mem_setOf_fst_eq (f : Flag) :
   fun _ he ↦ he
 
 variable (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+
+/-! ### Flag points of the contracted data -/
+
+/-- The new node `none` of the curve with a bridge contracted has the two attaching points of the
+bridge as its flag points. -/
+@[simp]
+theorem flagPoint_contractBridge_none (b : Bool) :
+    flagPoint (d.contractBridge hbridge hp) (none, b) =
+      bridgeAttachPoint d hbridge hp (bif b then 1 else 0) := by
+  cases b <;> simp [fstPoint_selfClutch_none, sndPoint_selfClutch_none]
+
+/-- The old nodes of the curve with a bridge contracted keep their flag points: on the
+normalization of `d`, the flag point of a branch `(some f, c)` is the flag point of `(f, c)`. -/
+theorem sigmaMap_flagPoint_contractBridge_some
+    (f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}) (c : Bool) :
+    Sigma.map Subtype.val (fun _ ↦ id) (flagPoint (d.contractBridge hbridge hp) (some f, c)) =
+      flagPoint d (f.val, c) := by
+  rw [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+
+/-! ### The Serre graph of the contracted data -/
 
 open scoped Classical in
 /-- The component of the contracted curve that a component of `d` lies in: itself, or, for the
@@ -198,15 +225,14 @@ private theorem src_contractBridgeDart (e : Flag × Bool) (he : e.1 ≠ (p 0).1)
         point_bridgeAttachMarking_inr, contractBridgeVertex_of_ne hbridge hp
           (fst_flagPoint_ne_of_bridge hbridge hp 1)]
       exact Subtype.ext (coe_fst_bridgeAttachPoint hbridge hp 1)
-  · rw [contractBridgeDart_of_ne hbridge he h, serreGraph_src, flagPoint_selfClutch_some]
+  · rw [contractBridgeDart_of_ne hbridge he h, serreGraph_src]
     have hf := (fst_ne_and_snd_ne_iff_of_bridge hbridge f).2 ⟨he, h⟩
-    have hv := congrArg Sigma.fst
-      (sigmaMap_flagPoint_deleteComponent (d := d) (v := v) (⟨f, hf⟩, b))
+    have hv := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
     refine Subtype.ext ?_
     rw [contractBridgeVertex_of_ne hbridge hp]
     · exact hv
     · rw [← hv]
-      exact (flagPoint (d.deleteComponent v) (⟨f, hf⟩, b)).1.property
+      exact (flagPoint (d.contractBridge hbridge hp) (some ⟨f, hf⟩, b)).1.property
 
 variable (d) in
 /-- **The Serre graph of the curve with a bridge contracted.** Collapsing the edge of the node

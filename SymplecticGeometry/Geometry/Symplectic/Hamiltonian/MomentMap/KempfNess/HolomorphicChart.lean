@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import TauCeti.RepresentationTheory.Compact.Haar
 import TauCeti.RepresentationTheory.Continuous.Average
 import TauCeti.Topology.Algebra.ConstMulAction
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Equivariant holomorphic charts at points with compact stabilizer
@@ -399,13 +400,13 @@ theorem mfderiv_expI_smul_eq_exp {C : LieComplexification I G IC Gc}
   -- For `v` near `0`, the curve `s ↦ exp (s • T) v`, `s ∈ [0, 1]`, stays in the target of `e`.
   have hN : ∀ᶠ v in 𝓝 (0 : E'), ∀ s ∈ uIcc (0 : ℝ) 1,
       NormedSpace.exp (s • T) v ∈ e.chart.target := by
-    refine isCompact_uIcc.eventually_forall_of_forall_eventually fun s _ ↦ ?_
     -- The linear flow of `T` is jointly continuous.
     have hc : Continuous fun p : E' × ℝ ↦ NormedSpace.exp (p.2 • T) p.1 := by
       simpa only [ContinuousLinearMap.flow_apply] using
         T.flow.continuous continuous_snd continuous_fst
-    refine hc.continuousAt.preimage_mem_nhds (e.chart.open_target.mem_nhds ?_)
-    simpa only [map_zero] using e.zero_mem_target
+    refine (isCompact_uIcc.isOpen_setOfPred_forall_prodMk_mem
+      (e.chart.open_target.preimage hc)).mem_nhds fun s _ ↦ ?_
+    simpa only [mem_preimage, map_zero] using e.zero_mem_target
   -- Near `x`, `C.expI ξ • ·` is `e.symm ∘ exp T ∘ e`.
   have hEq : (fun y : M ↦ C.expI (ξ : GroupLieAlgebra I G) • y) =ᶠ[𝓝 x]
       e.chart.symm ∘ ⇑(NormedSpace.exp T) ∘ e.chart := by

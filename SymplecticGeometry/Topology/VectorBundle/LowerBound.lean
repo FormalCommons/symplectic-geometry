@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.Compactness.Compact
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -135,14 +136,15 @@ theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) 
     e.continuousOn_symm.norm_bundle_of_continuousFiberNorm
   -- On the compact unit sphere, the strict upper bound at `x₀` persists near `x₀`.
   have hsphere : ∀ᶠ x in 𝓝 x₀, ∀ u ∈ Metric.sphere (0 : F) 1, ‖e.symm x u‖ < C' + 1 := by
-    refine (isCompact_sphere (0 : F) 1).eventually_forall_of_forall_eventually fun u hu ↦ ?_
-    have hcont : ContinuousAt (fun z : B × F ↦ ‖e.symm z.1 z.2‖) (x₀, u) :=
-      hφ.continuousAt (prod_mem_nhds (e.open_baseSet.mem_nhds hx₀) univ_mem)
-    have h₀ : ‖e.symm x₀ u‖ < C' + 1 := by
-      have h₁ := (hC' x₀ rfl u).1
-      rw [mem_sphere_zero_iff_norm.1 hu, mul_one] at h₁
-      linarith
-    exact hcont.eventually (gt_mem_nhds h₀)
+    have hW : IsOpen (e.baseSet ×ˢ univ ∩ (fun z : B × F ↦ ‖e.symm z.1 z.2‖) ⁻¹' Iio (C' + 1)) :=
+      hφ.isOpen_inter_preimage (e.open_baseSet.prod isOpen_univ) isOpen_Iio
+    filter_upwards [((isCompact_sphere (0 : F) 1).isOpen_setOfPred_forall_prodMk_mem hW).mem_nhds
+      fun u hu ↦ ⟨⟨hx₀, mem_univ u⟩, by
+        have h₁ := (hC' x₀ rfl u).1
+        rw [mem_sphere_zero_iff_norm.1 hu, mul_one] at h₁
+        rw [mem_preimage, mem_Iio]
+        linarith⟩] with x hx u hu
+    exact (hx u hu).2
   filter_upwards [hsphere, e.open_baseSet.mem_nhds hx₀] with x hx hxe v
   -- The bound on the unit sphere bounds the operator norm of `e.symmL 𝕜 x`.
   rw [← e.symmL_apply (R := 𝕜) hxe]
