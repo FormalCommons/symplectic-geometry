@@ -31,7 +31,8 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`. It fixes the
   critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f` decreases along
-  its orbits (`SymplecticGeometry.antitone_negGradientFlow`).
+  its orbits (`SymplecticGeometry.antitone_negGradientFlow`). Its time maps are `C^n` when `f` is
+  `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 * `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
   and `b` of `f`, at each point `y` of the unstable set of `a` and the stable set of `b` for the
   flow of `-∇f`, the spans of the tangent cones of these two sets span the tangent space at `y`.
@@ -119,6 +120,21 @@ theorem antitone_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (x 
   simp only [negGradientFlow_apply]
   exact antitoneOn_comp_maximalIntegralCurve_neg_mgradient hf (by simp [huniv]) (by simp [huniv])
     hst
+
+/-- For a `C^(n+1)` function `f`, `1 ≤ n`, each time map of the negative gradient flow of `f` is
+`C^n`. -/
+theorem contMDiff_negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ∞} (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (t : ℝ) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (negGradientFlow g hf t) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
+    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
+  rw [negGradientFlow]
+  exact contMDiff_globalFlow_apply _ hn (contMDiff_neg_mgradient hfn) t
 
 /-- **The negative gradient flow of `f` is Morse–Smale** for the metric `g`: `f` is smooth, and
 for all critical points `a` and `b` of `f` and each point `y` of the unstable set of `a` and of
