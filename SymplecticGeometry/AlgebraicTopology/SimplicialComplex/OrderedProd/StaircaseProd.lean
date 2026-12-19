@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
-import SymplecticGeometry.Order.Extension.Linear
 
 /-!
 # The signed staircase product of `ℤ`-valued functions on finite sets

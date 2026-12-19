@@ -55,6 +55,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
+  in the support of the signed staircase sum is a flag.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
