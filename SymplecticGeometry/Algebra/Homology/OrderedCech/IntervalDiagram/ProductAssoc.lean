@@ -14,67 +14,49 @@ import TauCeti.CategoryTheory.Monoidal.Preadditive
 /-!
 # Associativity of the product of homotopy colimits
 
-TODO
+For interval diagrams `A`, `B` and `C` of cochain complexes of modules over a commutative ring on
+finite partially ordered sets `S`, `T` and `U`, the shuffle map
+`TauCeti.IntervalDiagram.hocolimTensor` is associative
+(`TauCeti.IntervalDiagram.hocolimTensor_assoc`). The two maps from
+`(hocolim A ⊗ hocolim B) ⊗ hocolim C`, the one through `hocolim (tensor A B) ⊗ hocolim C` and the
+one through Mathlib's associator of complexes and `hocolim A ⊗ hocolim (tensor B C)`, agree once
+the first is carried to `hocolim (tensor A (tensor B C))` by the associator of the products of
+diagrams `TauCeti.IntervalDiagram.tensorAssocIso` and the reindexing along `OrderIso.prodAssoc`
+`TauCeti.IntervalDiagram.hocolimReindexIso`.
+
+The proof works summand by summand (`TauCeti.IntervalDiagram.hocolim_tensor_tensor_hom_ext`). On
+the summands of flags `σ`, `τ` and `υ` with `p + 1`, `q + 1` and `r + 1` vertices, in degrees `a`,
+`b` and `c`, both composites are flag sums (`TauCeti.IntervalDiagram.hocolimFlagSum`) of the
+bilinear extension of the signed staircase sum, by
+`TauCeti.IntervalDiagram.hocolimFlagSum_tensorHom_hocolimι_hocolimTensor` and
+`TauCeti.IntervalDiagram.hocolimι_tensorHom_hocolimFlagSum_hocolimTensor`; the maps of homotopy
+colimits move these flag sums along (`TauCeti.IntervalDiagram.hocolimFlagSum_hocolimMap_f`,
+`TauCeti.IntervalDiagram.hocolimFlagSum_hocolimReindex_f`). The two functions on flags agree by
+the associativity of the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum_assoc`, the
+Koszul signs `(-1) ^ (q * a + r * (a + b))` and `(-1) ^ (r * b + (q + r) * a)` agree, and the
+inclusions of the summands agree by Tau Ceti's `HomologicalComplex.ι_ι_associator_hom`.
+
+## Main results
+
+* `TauCeti.IntervalDiagram.hocolimTensor_assoc`: the associativity of the shuffle map.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix A.7.
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory Opposite NonemptyInterval Finset MonoidalClosed Limits
+open CategoryTheory MonoidalCategory Opposite NonemptyInterval Finset
 
-universe w v u
+universe v
 
 namespace TauCeti
 
 namespace IntervalDiagram
-
-section Desc
-
-variable {D : Type u} [Category.{v} D] [Preadditive D] [HasCoproducts.{w} D]
-  [MonoidalCategory D] [MonoidalClosed D] [BraidedCategory D] {S T U : Type w}
-  [PartialOrder S] [PartialOrder T] [PartialOrder U] [Finite S] [Finite T] [Finite U]
-  {A : IntervalDiagram S (CochainComplex D ℤ)} {B : IntervalDiagram T (CochainComplex D ℤ)}
-  {C : IntervalDiagram U (CochainComplex D ℤ)}
-
-/-- Morphisms out of `((hocolim A).X i ⊗ (hocolim B).X j) ⊗ (hocolim C).X k` agree when they agree
-on the tensor product of the summands of every flag `σ` of `S`, `τ` of `T` and `υ` of `U`. -/
-lemma hocolim_tensor_tensor_hom_ext {i j k : ℤ} {Z : D}
-    {f g : ((hocolim A).X i ⊗ (hocolim B).X j) ⊗ (hocolim C).X k ⟶ Z}
-    (h : ∀ (σ : Finset (LinearExtension S)) (hσ' : IsFlag σ) (p : ℕ) (hσ : #σ = p + 1) (a : ℤ)
-      (ha : i + p = a) (τ : Finset (LinearExtension T)) (hτ' : IsFlag τ) (q : ℕ)
-      (hτ : #τ = q + 1) (b : ℤ) (hb : j + q = b) (υ : Finset (LinearExtension U))
-      (hυ' : IsFlag υ) (r : ℕ) (hυ : #υ = r + 1) (c : ℤ) (hc : k + r = c),
-      ((A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ⊗ₘ C.hocolimι hυ' hυ k c hc) ≫ f =
-        ((A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ⊗ₘ
-          C.hocolimι hυ' hυ k c hc) ≫ g) :
-    f = g := by
-  refine hocolim_whiskerLeft_hom_ext fun υ hυ' r hυ c hc ↦ ?_
-  rw [← cancel_epi (β_ _ _).hom]
-  refine curry_injective (hocolim_tensor_hom_ext fun σ hσ' p hσ a ha τ hτ' q hτ b hb ↦ ?_)
-  simp only [← curry_natural_left, BraidedCategory.braiding_naturality_right_assoc,
-    ← tensorHom_def_assoc, h σ hσ' p hσ a ha τ hτ' q hτ b hb υ hυ' r hυ c hc]
-
-end Desc
-
-section FlagSum
-
-variable {S : Type w} [PartialOrder S] [Finite S] {D : Type u} [Category.{v} D] [Preadditive D]
-  [HasCoproducts.{w} D]
-
-/-- `hocolimFlagSum` on equal intervals and in equal degrees agree, up to the identification of
-the values of the diagram. -/
-lemma hocolimFlagSum_congr (E : IntervalDiagram S (CochainComplex D ℤ)) {I I' : NonemptyInterval S}
-    (hI : I = I') {p p' : ℕ} (hp : p = p') (n : ℤ) {q q' : ℤ} (hq : q = q') (h : n + p = q)
-    (h' : n + p' = q')
-    (f : Finset (LinearExtension S) →₀ ℤ) :
-    hocolimFlagSum E I p n q h f =
-      (eqToHom (congrArg (fun J ↦ E.obj (op J)) hI)).f q ≫ ((E.obj (op I')).XIsoOfEq hq).hom ≫
-        hocolimFlagSum E I' p' n q' h' f := by
-  subst hI hp hq
-  simp
-
-end FlagSum
 
 section Assoc
 
@@ -115,6 +97,18 @@ private lemma ιTensorObj_eqToHom_associator
   erw [HomologicalComplex.ιTensorObj_comp_XIsoOfEq_hom, MonoidalCategory.whiskerLeft_id,
     Category.id_comp, Category.comp_id]
 
+/-- The **associativity of the shuffle map** `hocolimTensor` (Pardon, Appendix A.7). For interval
+diagrams `A`, `B`, `C` on `S`, `T`, `U`, the shuffle map of `tensor A B` and `C` after the shuffle
+map of `A` and `B` on the left factor, carried from `hocolim (tensor (tensor A B) C)` to
+`hocolim (tensor A (tensor B C))` by the associator of the products of diagrams
+`tensorAssocIso` and the reindexing along `OrderIso.prodAssoc`, is the associator of complexes
+followed by the shuffle map of `B` and `C` on the right factor and the shuffle map of `A` and
+`tensor B C`.
+
+Pardon's Definition A.7.5 defines the map but does not state its associativity.
+
+Milestone: *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`), the
+associativity of the products. -/
 theorem hocolimTensor_assoc :
     (hocolimTensor A B ▷ hocolim C) ≫ hocolimTensor (tensor A B) C ≫
         hocolimMap (tensorAssocIso A B C).hom ≫
@@ -140,7 +134,7 @@ theorem hocolimTensor_assoc :
   rw [associator_naturality_assoc, HomologicalComplex.ι_whiskerLeft_assoc, ← id_tensorHom,
     tensorHom_comp_tensorHom_assoc, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
     Category.comp_id, Category.comp_id, Category.assoc, hocolimTensor_f B C,
-    ι_hocolimTensorCochain_eq_hocolimFlagSum hτ' hτ hυ' hυ j k (j + k) b c rfl hb hc,]
+    ι_hocolimTensorCochain_eq_hocolimFlagSum hτ' hτ hυ' hυ j k (j + k) b c rfl hb hc]
   simp only [Units.smul_def]
   rw [tensorHom_zsmul, ← whiskerLeft_comp_tensorHom, ← whiskerLeft_comp_tensorHom]
   simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc]
@@ -156,10 +150,6 @@ theorem hocolimTensor_assoc :
     ring
   rw [hs, hocolimFlagSum_hocolimMap_f_assoc, hocolimReindexIso_hom, hocolimFlagSum_hocolimReindex_f]
   congr 1
-  have hI : (prodEquiv.symm (prodEquiv.symm (flagInterval hσ', flagInterval hτ'),
-      flagInterval hυ')).map (OrderIso.prodAssoc S T U).toOrderHom =
-        prodEquiv.symm (flagInterval hσ', prodEquiv.symm (flagInterval hτ', flagInterval hυ')) :=
-    prodEquiv.injective (by simp [prodEquiv_map_prodAssoc])
   have hg : Finsupp.mapDomain (Finset.map (flagEmbedding (OrderIso.prodAssoc S T U).toOrderHom
       fun _ _ h ↦ (OrderIso.prodAssoc S T U).le_iff_le.1 h))
         ((staircaseSum σ τ).sum fun ρ k ↦ k • staircaseSum ρ υ) =
@@ -171,24 +161,12 @@ theorem hocolimTensor_assoc :
     rw [Equiv.finsetCongr_apply]
     refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
     simp [flagEmbedding_apply]
-  rw [hg, hocolimFlagSum_congr _ hI (add_assoc p q r) n (add_assoc a b c) _
+  rw [hg, hocolimFlagSum_congr _ (map_prodAssoc_prodEquiv_symm _ _ _) (add_assoc p q r) n (add_assoc a b c) _
     (by push_cast; omega)]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
-  have hφ : (tensorAssocIso A B C).hom.app (op (prodEquiv.symm (prodEquiv.symm
-      (flagInterval hσ', flagInterval hτ'), flagInterval hυ'))) =
-      eqToHom (by rw [tensor_obj_prodEquiv_symm, tensor_obj_prodEquiv_symm]) ≫
-        (α_ (A.obj (op (flagInterval hσ'))) (B.obj (op (flagInterval hτ')))
-          (C.obj (op (flagInterval hυ')))).hom ≫
-        eqToHom (by
-          dsimp only [Functor.comp_obj, Functor.op_obj, Monotone.functor_obj, unop_op]
-          rw [hI, tensor_obj_prodEquiv_symm, tensor_obj_prodEquiv_symm]) := by
-    rw [tensorAssocIso_hom_app]
-    -- The three factors of the interval are those of `σ`, `τ` and `υ` up to unfolding
-    -- `prodEquiv`, so both identifications are identities by definition.
-    exact ((Category.id_comp _).trans (Category.comp_id _)).symm
-  rw [hφ]
+  rw [tensorAssocIso_hom_app_prodEquiv_symm]
   exact ιTensorObj_eqToHom_associator _ _ _ _ _ _ _ a b c
 
 end Assoc

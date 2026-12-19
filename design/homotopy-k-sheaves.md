@@ -230,12 +230,14 @@ The product of homotopy colimits (Pardon, Definition A.7.5), in
   and the sign is that of the Eilenberg–Zilber shuffle map.
   - `ι_hocolimTensor`: its value on a summand;
   - `hocolimTensor_naturality` in `A` and `B`;
-  - `hocolimTensor_assoc`: associativity, the two maps
-    `(hocolim A ⊗ hocolim B) ⊗ hocolim C ⟶ hocolim (tensor (tensor A B) C)`
-    agree up to Mathlib's associator and the reindexing along
-    `OrderIso.prodAssoc`, by the associativity of shuffles.
-- Milestone docstring: `hocolim` and `hocolimTensor` together carry the
-  line for `9J86N` (see *Milestones*).
+  - `hocolimTensor_assoc`, in `IntervalDiagram/ProductAssoc.lean`:
+    associativity, the two maps
+    `(hocolim A ⊗ hocolim B) ⊗ hocolim C ⟶ hocolim (tensor A (tensor B C))`,
+    one through `tensor A B`, `hocolimMap` of `tensorAssocIso` and the
+    reindexing along `OrderIso.prodAssoc`, the other through Mathlib's
+    associator, agree, by the associativity of shuffles.
+- Milestone docstring: `hocolim`, `hocolimTensor` and `hocolimTensor_assoc`
+  together carry the line for `9J86N` (see *Milestones*).
 
 The released statement does not ask that the product be a
 quasi-isomorphism, and the file does not prove it.
@@ -468,7 +470,7 @@ from Pardon's.
 |---|---|---|
 | *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | first statement: `TopCat.KPresheaf.IsPure.exactAt_of_neg`, `IsPure.isKSheaf_homology_zero`; second: `IsPure.homologyIsoCompactCoverCechCohomology`; fourth: `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton` (all Tau Ceti); third: `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology` | `Pure/Complex.lean` |
 | *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology` (the general statement), `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` (the case `N = ∅`) | `LocalHomology/Duality.lean` |
-| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | the diagrams: `TauCeti.IntervalDiagram`; the homotopy colimit: `TauCeti.IntervalDiagram.hocolim`; the products: `TauCeti.IntervalDiagram.hocolimTensor` with `hocolimTensor_assoc` | `IntervalDiagram/Cochain.lean`, `IntervalDiagram/Product.lean` |
+| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | the diagrams: `TauCeti.IntervalDiagram`; the homotopy colimit: `TauCeti.IntervalDiagram.hocolim`; the products: `TauCeti.IntervalDiagram.hocolimTensor` with `hocolimTensor_assoc` | `IntervalDiagram/Cochain.lean`, `IntervalDiagram/Product.lean`, `IntervalDiagram/ProductAssoc.lean` |
 | *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | first statement: `TauCeti.IntervalDiagram.quasiIso_hocolimMap`; second: `quasiIso_vertexHocolimι_top`; third: `TopCat.KPresheaf.isPure_comp_hocolimFunctor` and `hocolimHomologyZeroIso` | `IntervalDiagram/Cochain.lean`, `Pure/GluingIso.lean` |
 
 Each new declaration of the table ends its docstring with the milestone
@@ -490,7 +492,8 @@ In this order; 1, 3 and 4 can start at once and side by side.
    `quasiIso_vertexHocolimι` and `quasiIso_vertexHocolimι_top`, which use
    it.
 2. `IntervalDiagram/Product.lean`: `tensor`, `hocolimTensor`, its
-   naturality and associativity. Needs 1.
+   naturality; its associativity in `IntervalDiagram/ProductAssoc.lean`.
+   Needs 1.
 3. `LocalHomology/RelativeCone/Basic.lean`: `IsTameBoundarySubset` (in
    `LocalHomology/TameBoundarySubset.lean`), `relativeConeKPresheaf`, its
    homotopy axioms and purity, and
