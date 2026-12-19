@@ -319,11 +319,14 @@ end
       copy included. Check this when you make the copy, and at a move
       for each copy's name that `node .github/name-clashes.mjs` reports.
       If the declaration of that name is Tau Ceti's, and is the original
-      made public or says the same, drop the copy and move its uses to
-      it. If it is the library's own, not a copy, and says the same, keep
-      the copy, move that declaration's uses to it and delete that
-      declaration. Of two copies that say the same, keep one. Otherwise
-      give the copy the closest free name in the same namespace, such as
+      made public or says the same or more, drop the copy and move its
+      uses to it, specialized where it is more general. If it is the
+      library's own, not a copy, and says the same or less, keep the
+      copy, move that declaration's uses to it, specialized where needed,
+      and delete that declaration. Of two copies that say the same, keep
+      one. Otherwise, where neither implies the other or the library's
+      declaration says more, give the copy the closest free name in the
+      same namespace, such as
       Tau Ceti's name with a suffix, rename its uses in the copy to
       match, and give each such name with Tau Ceti's in the module
       docstring. The script cannot match a renamed copy to its original,
