@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.FiberBundle.Associated.Basic
+import TauCeti.Topology.FiberBundle.Associated.Lift
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # A principal bundle is its own associated bundle with a torsor fibre
@@ -14,12 +16,15 @@ Let `P` be a principal `G`-bundle over `B`, for a group `G` with continuous mult
 `F` be a space with a continuous action of `G` and a point `v₀` whose orbit map `g ↦ g • v₀` is a
 homeomorphism `G ≃ₜ F`: `F` is a copy of `G` as a left `G`-space, for instance `G` itself with `v₀ =
 1`. Then `p ↦ [p, v₀]` is a homeomorphism over `B` from the total space of `P` onto that of the
-associated bundle `P ×_G F` (`TauCeti.AssociatedBundle.principalHomeomorph`). It is injective
-since `[p, v₀] = [q, v₀]` forces the division of `p` and `q` to fix `v₀`, and its inverse sends
-`[p, g • v₀]` to `p · g` (`TauCeti.AssociatedBundle.principalHomeomorph_symm_mk`), which is
-continuous on the total space of `P ×_G F`, a quotient of pairs `(p, v)`
-(`TauCeti.AssociatedBundle.isOpenQuotientMap_totalSpaceMk_mk`), because the right action of `G`
-on the total space of `P` is (`Continuous.totalSpaceMk_smul`).
+associated bundle `P ×_G F` (`TauCeti.AssociatedBundle.principalHomeomorph`). Its inverse sends
+`[p, g • v₀]` to `p · g` (`TauCeti.AssociatedBundle.principalHomeomorph_symm_mk_smul`).
+
+The homeomorphism is a special case of Tau Ceti's
+`TauCeti.AssociatedBundle.totalSpaceLiftTrivialization`, in
+`TauCeti.Topology.FiberBundle.Associated.Lift`, taken over a point. The inverse of the orbit map
+of `v₀` is a trivialization of the constant map `F → Unit` that intertwines the action on `F`
+with left multiplication on `G`. The trivialization of `P ×_G F → Unit` that Tau Ceti builds from
+it sends `[p, g • v₀]` to `((), p · g)`, and its inverse sends `((), p)` to `[p, v₀]`.
 
 ## Main definitions
 
@@ -43,56 +48,67 @@ namespace TauCeti.AssociatedBundle
 variable {G B F : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G]
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [PrincipalBundle G P]
-  [TopologicalSpace F] [MulAction G F] [ContinuousSMul G F] {v₀ : F}
+  [TopologicalSpace F] [MulAction G F] {v₀ : F}
+  (hv₀ : IsHomeomorph fun g : G ↦ g • v₀)
 
-/-- For a point `v₀` of `F` with injective orbit map, `[p, v₀]` and `[q, v₀]` agree only for
-`p = q`. -/
-private theorem mk_left_injective (hv₀ : IsHomeomorph fun g : G ↦ g • v₀) {b : B} {p q : P b}
-    (h : mk G p v₀ = mk G q v₀) : p = q := by
-  rw [mk_eq_mk_iff (G := G)] at h
-  have h1 : PrincipalBundle.division G p q = 1 :=
-    hv₀.injective (show PrincipalBundle.division G p q • v₀ = (1 : G) • v₀ by
-      rw [one_smul, ← h])
-  rw [← PrincipalBundle.smul_division (G := G) p q, h1, op_one, one_smul]
+/-- The trivialization of the constant map `F → Unit` given by the inverse of the orbit map of
+`v₀`. -/
+private def orbitTrivialization : Trivialization G (ContinuousMap.const F ()) :=
+  ((hv₀.homeomorph _).symm.trans (Homeomorph.punitProd G).symm).toTrivialization fun _ ↦ rfl
 
-/-- The class of `(p · g, v₀)` is that of `(p, g • v₀)`, read on total spaces. -/
-private theorem totalSpaceMk_mk_smul (hv₀ : IsHomeomorph fun g : G ↦ g • v₀)
-    (x : TotalSpace G P × F) :
-    (⟨x.1.proj, mk G (op ((hv₀.homeomorph _).symm x.2) • x.1.snd) v₀⟩ :
-        TotalSpace F (AssociatedBundle G P F)) = ⟨x.1.proj, mk G x.1.snd x.2⟩ := by
-  rw [mk_smul]
-  congr 2
-  exact (hv₀.homeomorph _).apply_symm_apply x.2
+private theorem orbitTrivialization_apply (v : F) :
+    orbitTrivialization hv₀ v = ((), (hv₀.homeomorph _).symm v) := by
+  simp [orbitTrivialization, Homeomorph.symm_apply_eq]
 
-/-- The map `p ↦ [p, v₀]` from the total space of `P` to that of `P ×_G F` is a bijection when
-the orbit map of `v₀` is a homeomorphism. -/
-private theorem bijective_totalSpaceMk_mk (hv₀ : IsHomeomorph fun g : G ↦ g • v₀) :
-    Function.Bijective fun z : TotalSpace G P ↦
-      (⟨z.proj, mk G z.snd v₀⟩ : TotalSpace F (AssociatedBundle G P F)) := by
-  refine ⟨fun ⟨b, p⟩ ⟨b', q⟩ h ↦ ?_, fun y ↦ ?_⟩
-  · obtain rfl : b = b' := congrArg TotalSpace.proj h
-    have h' : mk G p v₀ = mk G q v₀ := TotalSpace.mk_inj.1 h
-    rw [mk_left_injective hv₀ h']
-  · obtain ⟨x, rfl⟩ := (isOpenQuotientMap_totalSpaceMk_mk G P F).surjective y
-    exact ⟨⟨x.1.proj, op ((hv₀.homeomorph _).symm x.2) • x.1.snd⟩, totalSpaceMk_mk_smul hv₀ x⟩
+/-- The trivialization `orbitTrivialization` intertwines the action on `F` with left
+multiplication on `G`. -/
+private theorem orbitTrivialization_smul (g : G) (v : F) :
+    (orbitTrivialization hv₀ (g • v)).2 = g * (orbitTrivialization hv₀ v).2 := by
+  rw [orbitTrivialization_apply, orbitTrivialization_apply, Homeomorph.symm_apply_eq]
+  change g • v = (g * _) • v₀
+  rw [mul_smul]
+  exact congrArg (g • ·) ((hv₀.homeomorph _).apply_symm_apply v).symm
 
-variable [ContinuousMul G] (hv₀ : IsHomeomorph fun g : G ↦ g • v₀)
+variable [ContinuousSMul G F] [ContinuousMul G]
+
+/-- The trivialization of `[p, v] ↦ ()` with fibre the total space of `P`, over the whole point. -/
+private abbrev liftTrivialization :
+    Trivialization (TotalSpace G P) (totalSpaceLift G P (ContinuousMap.const F ()) fun _ _ ↦ rfl) :=
+  totalSpaceLiftTrivialization P _ (orbitTrivialization hv₀) fun g v _ ↦
+    orbitTrivialization_smul hv₀ g v
+
+private theorem liftTrivialization_source :
+    (liftTrivialization (P := P) hv₀).source = Set.univ := by
+  simp [Trivialization.source_eq, orbitTrivialization]
+
+private theorem liftTrivialization_mk {b : B} (p : P b) (v : F) :
+    liftTrivialization hv₀ ⟨b, mk G p v⟩ = ((), op ((hv₀.homeomorph _).symm v) • ⟨b, p⟩) := by
+  rw [totalSpaceLiftTrivialization_mk _ _ _ _ (by simp [orbitTrivialization]),
+    orbitTrivialization_apply]
 
 /-- **A principal bundle is its own associated bundle with a torsor fibre.** If the orbit map
 `g ↦ g • v₀` of a point `v₀` of `F` is a homeomorphism `G ≃ₜ F`, then `p ↦ [p, v₀]` is a
 homeomorphism over `B` from the total space of `P` onto that of `P ×_G F`
 (`TauCeti.AssociatedBundle.principalHomeomorph_apply`). Its inverse sends `[p, g • v₀]` to `p · g`
-(`TauCeti.AssociatedBundle.principalHomeomorph_symm_mk`). -/
+(`TauCeti.AssociatedBundle.principalHomeomorph_symm_mk_smul`). -/
 def principalHomeomorph : TotalSpace G P ≃ₜ TotalSpace F (AssociatedBundle G P F) where
-  toEquiv := Equiv.ofBijective _ (bijective_totalSpaceMk_mk hv₀)
+  toFun z := ⟨z.proj, mk G z.snd v₀⟩
+  invFun y := (liftTrivialization hv₀ y).2
+  left_inv := fun ⟨b, p⟩ ↦ by
+    simp only [liftTrivialization_mk, TotalSpace.smul_mk]
+    rw [show (hv₀.homeomorph _).symm v₀ = 1 from
+      (hv₀.homeomorph _).symm_apply_eq.2 (one_smul G v₀).symm, op_one, one_smul]
+  right_inv y := by
+    have hy : y ∈ (liftTrivialization (P := P) hv₀).source := by
+      rw [liftTrivialization_source]; trivial
+    conv_rhs => rw [← (liftTrivialization hv₀).left_inv hy]
+    simp [orbitTrivialization]
   continuous_toFun := Continuous.totalSpaceMk_associatedBundleMk (f := TotalSpace.proj)
     continuous_id continuous_const
   continuous_invFun := by
-    refine (isOpenQuotientMap_totalSpaceMk_mk G P F).isQuotientMap.continuous_iff.2 ?_
-    refine (Continuous.totalSpaceMk_smul (f := fun x : TotalSpace G P × F ↦ x.1.proj)
-      continuous_fst ((hv₀.homeomorph _).symm.continuous.comp continuous_snd)).congr fun x ↦ ?_
-    exact (Equiv.ofBijective_symm_apply_apply _ (bijective_totalSpaceMk_mk hv₀) _).symm.trans
-      (congrArg _ (totalSpaceMk_mk_smul hv₀ x))
+    refine continuous_snd.comp (continuousOn_univ.1 ?_)
+    rw [← liftTrivialization_source (P := P) hv₀]
+    exact (liftTrivialization hv₀).toOpenPartialHomeomorph.continuousOn
 
 /-- The homeomorphism `principalHomeomorph` sends `p` to `[p, v₀]`. -/
 @[simp]
@@ -107,11 +123,25 @@ theorem proj_principalHomeomorph (z : TotalSpace G P) :
 
 /-- The inverse of `principalHomeomorph` sends `[p, v]` to `p · g`, for the element `g` of `G`
 with `g • v₀ = v`. -/
-@[simp]
 theorem principalHomeomorph_symm_mk {b : B} (p : P b) (v : F) :
     (principalHomeomorph hv₀).symm ⟨b, mk G p v⟩ =
-      ⟨b, op ((hv₀.homeomorph _).symm v) • p⟩ :=
-  (principalHomeomorph hv₀).symm_apply_eq.2 (totalSpaceMk_mk_smul hv₀ (⟨b, p⟩, v)).symm
+      ⟨b, op ((hv₀.homeomorph _).symm v) • p⟩ := by
+  change (liftTrivialization hv₀ ⟨b, mk G p v⟩).2 = _
+  rw [liftTrivialization_mk, TotalSpace.smul_mk]
+
+/-- The inverse of `principalHomeomorph` sends `[p, g • v₀]` to `p · g`. -/
+@[simp]
+theorem principalHomeomorph_symm_mk_smul {b : B} (p : P b) (g : G) :
+    (principalHomeomorph hv₀).symm ⟨b, mk G p (g • v₀)⟩ = ⟨b, op g • p⟩ := by
+  rw [principalHomeomorph_symm_mk]
+  congr
+  exact (hv₀.homeomorph _).symm_apply_apply g
+
+/-- The inverse of `principalHomeomorph` sends `[p, v₀]` to `p`. -/
+@[simp]
+theorem principalHomeomorph_symm_mk_self {b : B} (p : P b) :
+    (principalHomeomorph hv₀).symm ⟨b, mk G p v₀⟩ = ⟨b, p⟩ := by
+  simpa using principalHomeomorph_symm_mk_smul hv₀ p 1
 
 /-- The inverse of `principalHomeomorph` lies over the base. -/
 @[simp]
