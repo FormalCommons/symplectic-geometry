@@ -211,6 +211,8 @@ lemma map_δ {n : ℕ} (f : X ⟶ Y) (i : Fin (n + 2)) (σ : X.obj (op ⦋n + 1�
 
 /-- The standard `n`-simplex, the semisimplicial set represented by `⦋n⦌ₛ`: its `m`-simplices
 are the order embeddings `Fin (m + 1) ↪o Fin (n + 1)`. -/
+-- `@[expose]`: without it, the compiler rejects `stdSimplex.hom`, `stdSimplex.ofHom` and the
+-- definitions built on them, as their compiled types would differ in importing modules.
 @[expose] def stdSimplex (n : ℕ) : SemiSSet.{u} := uliftYoneda.{u}.obj ⦋n⦌ₛ
 
 /-- The morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` of a simplex of `stdSimplex n`. -/
@@ -387,24 +389,40 @@ noncomputable def boundary.desc {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌
       ConcreteCategory.comp_apply, ← boundary.descApp_eq x hx i g] at h
     exact h
 
-/-- The value of `boundary.desc x hx` on a face of the `i`-th face is the same face of
-`x i`. -/
-lemma boundary.desc_app_map_face {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
+/-- The value of `boundary.desc x hx` on the simplex `g ≫ δ i`, a face of the `i`-th face, is
+the face of `x i` along `g`.
+
+Here `(boundary.desc x hx).app m` is applied as a function on the subtype
+`(boundary (n + 1)).obj m`, the form to which `simp` brings `(boundary (n + 1)).toFunctor.obj m`
+by `Subfunctor.toFunctor_obj`; stated on the latter, the lemma would not fire in `simp`. -/
+@[simp]
+lemma boundary.desc_app_ofHom_comp_δ {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
     (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
       g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
         X.map g.op (x i) = X.map g'.op (x j))
-    {m : SemiSimplexCategoryᵒᵖ} (i : Fin (n + 2)) (g : op ⦋n⦌ₛ ⟶ m) :
-    (boundary.desc x hx).app m ((boundary (n + 1)).toFunctor.map g (boundary.face i)) =
-      X.map g (x i) :=
-  boundary.descApp_eq x hx i g
+    {m : SemiSimplexCategoryᵒᵖ} (i : Fin (n + 2)) (g : m.unop ⟶ ⦋n⦌ₛ)
+    (h : stdSimplex.ofHom (g ≫ SemiSimplexCategory.δ i) ∈ (boundary.{u} (n + 1)).obj m) :
+    ConcreteCategory.hom (X := ((boundary.{u} (n + 1)).obj m : Type u))
+        ((boundary.desc x hx).app m) ⟨stdSimplex.ofHom (g ≫ SemiSimplexCategory.δ i), h⟩ =
+      X.map g.op (x i) := by
+  have : (boundary.desc x hx).app m ((boundary (n + 1)).toFunctor.map g.op (boundary.face i)) =
+      X.map g.op (x i) := boundary.descApp_eq x hx i g.op
+  simpa using this
 
-/-- The value of `boundary.desc x hx` on the `i`-th face is `x i`. -/
+/-- The value of `boundary.desc x hx` on the `i`-th face is `x i`. As in
+`boundary.desc_app_ofHom_comp_δ`, the function is applied on the subtype
+`(boundary (n + 1)).obj (op ⦋n⦌ₛ)`, the form that `simp` gives it. -/
+@[simp]
 lemma boundary.desc_app_face {n : ℕ} (x : Fin (n + 2) → X.obj (op ⦋n⦌ₛ))
     (hx : ∀ ⦃a : SemiSimplexCategory⦄ (i j : Fin (n + 2)) (g g' : a ⟶ ⦋n⦌ₛ),
       g ≫ SemiSimplexCategory.δ i = g' ≫ SemiSimplexCategory.δ j →
         X.map g.op (x i) = X.map g'.op (x j))
-    (i : Fin (n + 2)) : (boundary.desc x hx).app _ (boundary.face i) = x i := by
-  simpa using boundary.desc_app_map_face x hx i (𝟙 _)
+    (i : Fin (n + 2)) :
+    ConcreteCategory.hom (X := ((boundary.{u} (n + 1)).obj (op ⦋n⦌ₛ) : Type u))
+      ((boundary.desc x hx).app _) (boundary.face i) = x i := by
+  have : (boundary.desc x hx).app _ ((boundary (n + 1)).toFunctor.map (𝟙 _) (boundary.face i)) =
+      X.map (𝟙 _) (x i) := boundary.descApp_eq x hx i (𝟙 _)
+  simpa using this
 
 /-- Any pair of vertices satisfies the condition of `boundary.desc`: two faces `g ≫ δ i` and
 `g' ≫ δ j` of the standard `1`-simplex coincide only if `i = j` and `g = g'`. -/
