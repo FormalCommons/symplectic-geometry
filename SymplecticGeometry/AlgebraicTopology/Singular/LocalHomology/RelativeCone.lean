@@ -11,10 +11,10 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBo
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChainKPresheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -109,8 +109,8 @@ for the cone along any support map and used for both cones.
   `CochainComplex.exactAt_mappingCone` reduces this to the vanishing of `Hₖ(M, M ∖ {x})` for
   `k ≠ n + 1`, Tau Ceti's `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace` in the
   charts `chartedSpaceHalfSpace`, and of `Hₖ(N, N ∖ {x})` for `k ≠ n`
-  (`SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_singleton`), through Tau Ceti's
-  `TauCeti.localChainComplex_extend_exactAt_iff`.
+  (`SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_singleton`), through
+  `SymplecticGeometry.exactAt_localChainKPresheaf_obj_iff`.
 * `SymplecticGeometry.isPure_relativeConeKPresheafOf`: the cone along a support map with closed
   values that have at most one point over each point is pure (Tau
   Ceti's `TopCat.KPresheaf.IsPure`) once it is a homotopy K-sheaf. The bound below is uniform,
@@ -414,7 +414,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton (hN : IsTameBoundarySubset
     ((relativeConeKPresheafOf R N Z (n + 1)).obj (op {y})).ExactAt i := by
   rw [relativeConeKPresheafOf_obj]
   refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op]
+  · rw [exactAt_localChainKPresheaf_obj_iff, unop_op]
     intro k hk
     obtain h | ⟨x, h⟩ := hZ.eq_empty_or_singleton
     · exact h ▸ isZero_localHomology_empty R k
@@ -422,7 +422,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton (hN : IsTameBoundarySubset
       exact isZero_localHomology_singleton_of_mem_source_halfSpace (n := n + 1) R
         (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp)
         (mem_chart_source _ _) (by omega)
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op,
+  · rw [exactAt_localChainKPresheaf_obj_iff, unop_op,
       relativeConeSupportOf_apply]
     intro k hk
     obtain h | ⟨x, h⟩ := (hZ.preimage Subtype.val_injective).eq_empty_or_singleton
@@ -450,7 +450,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
     fun h ↦ hx (Or.inr ⟨_, h, rfl⟩)
   rw [relativeConeKPresheafOf_obj]
   refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op]
+  · rw [exactAt_localChainKPresheaf_obj_iff, unop_op]
     intro k _
     obtain h | h := subset_singleton_iff_eq.1 hZ
     · exact h ▸ isZero_localHomology_empty R k
@@ -459,7 +459,7 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
         (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _) ?_ k
       simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
         (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hxb
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op,
+  · rw [exactAt_localChainKPresheaf_obj_iff, unop_op,
       relativeConeSupportOf_apply]
     intro k _
     obtain h | ⟨x', h⟩ := ((subsingleton_singleton.anti hZ).preimage

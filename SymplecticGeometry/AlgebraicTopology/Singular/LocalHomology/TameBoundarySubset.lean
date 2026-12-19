@@ -7,12 +7,12 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 public import TauCeti.Geometry.Manifold.Boundary.Charts
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChainKPresheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Geometry.Manifold.Corners.RangeChart
 
 /-!
@@ -64,7 +64,7 @@ homology of `N` that the purity of the relative cone K-presheaf
 * `SymplecticGeometry.IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed`: with
   coefficients in a module, the cohomology of the K-presheaf of relative chains of `N` along a
   support map vanishes in degrees `≤ -1` on every compact set whose support is closed, through
-  Tau Ceti's `TauCeti.localChainComplex_extend_exactAt_iff`.
+  `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_lt`.
 
 ## References
 
@@ -294,10 +294,9 @@ the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ Z' K)` vanishes in degrees `�
 theorem IsTameBoundarySubset.exactAt_localChainKPresheaf_obj_of_isClosed
     (hN : IsTameBoundarySubset n N) (Z' : Compacts Y →o Set N) (K : (Compacts Y)ᵒᵖ)
     (hZ' : IsClosed (Z' K.unop)) {i : ℤ} (hi : i ≤ -1) :
-    ((localChainKPresheaf S Z' (n + 1)).obj K).ExactAt i := by
-  rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
-  intro k hk
-  exact hN.isZero_localHomology_of_isClosed S hZ' (by omega)
+    ((localChainKPresheaf S Z' (n + 1)).obj K).ExactAt i :=
+  exactAt_localChainKPresheaf_obj_of_lt S Z' _ K (d := n + 1)
+    (fun _ hk ↦ hN.isZero_localHomology_of_isClosed S hZ' hk) (by omega)
 
 end Presheaf
 
