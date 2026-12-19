@@ -422,9 +422,10 @@ the comparison of #19138 and Tau Ceti's
   `linearization η u e ⟨i, y⟩` is `fiberEquiv` of `D i` applied to the
   variation on `C i`, at `y`, plus `K i` of the values of the variation at
   the points and of `deriv e 0`, at `y`.
-- `LinearizationSplitting.ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
-  (hη : ∀ e, η.toFun u₀ · e smooth on each component) :
-  LinearizationSplitting G d η u₀ 0 hu₀`.
+- `LinearizationSplitting.ofDelbarEqZero G (h : ∀ z, delbar J u₀ z = 0)
+  (hη : ∀ i e, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v ↦
+    (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
+  LinearizationSplitting G d η u₀ 0 hu₀`, for `[I.Boundaryless]`.
 - `sobolevDomain E A p k d hkp`, for
   `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
   `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose

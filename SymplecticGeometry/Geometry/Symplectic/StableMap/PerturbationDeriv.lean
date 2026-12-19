@@ -27,6 +27,10 @@ the existential:
   derivative of `∂bar_J` (`SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_smul_add_smul`)
   to the first, and so needs a manifold `M` without boundary; the first holds on any manifold.
 
+* `SymplecticGeometry.StableMap.Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`: along a
+  smooth family with `e 0 = 0`, the derivative of the perturbation term is `η (u 0) z (∂_t e t)`.
+  It follows from the first, applied to the families `t ↦ (u t, 0)` and `t ↦ (u 0, e t)`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -83,6 +87,31 @@ theorem sectionDeriv_eq_smul_add_smul (η : Perturbation C E J) (a b : ℝ)
   -- `TangentSpace I (u₂ 0 z)` that the statement elaborates; all of them are those of `E'` by
   -- definition of the tangent spaces.
   rfl
+
+/-- **The derivative of a perturbation term at the zero parameter.** Along a smooth family
+`t ↦ (u t, e t)` with `e 0 = 0`, the derivative at `t = 0` of `t ↦ η (u t) z (e t)` is
+`η (u 0) z (∂_t e t)`: since `η` is linear in the parameter, the variation of the map contributes
+nothing. -/
+theorem sectionDeriv_eq_toFun_deriv_of_eq_zero (η : Perturbation C E J)
+    (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e) (he0 : e 0 = 0) (z : Σ i, C i) :
+    sectionDeriv u (fun t w ↦ η.toFun (u t) w (e t)) z = η.toFun (u 0) z (deriv e 0) := by
+  have hc : IsSmoothFamily I fun _ : ℝ ↦ u 0 := isSmoothFamily_const (hu.contMDiff_apply 0)
+  -- Split the variation into that of `t ↦ (u t, 0)` and that of `t ↦ (u 0, e t)`.
+  rw [η.sectionDeriv_eq_smul_add_smul 1 1 hu hu hc he contDiff_const he rfl rfl he0.symm rfl
+    (fun z ↦ by simp [variation_apply]) (by simp)]
+  simp only [map_zero, sectionDeriv_zero (hu.continuous z).continuousAt, smul_zero, zero_add,
+    one_smul]
+  -- Along the constant family, the reading in the chart at `u 0 z` is `t ↦ η (u 0) z (e t)`.
+  have hread : sectionInChart (u 0 z) (fun _ : ℝ ↦ u 0)
+      (fun t w ↦ η.toFun (u 0) w (e t)) z = fun t ↦ η.toFun (u 0) z (e t) := by
+    funext t
+    rw [sectionInChart_def, mfderiv_extChartAt_self]
+    exact ContinuousLinearMap.id_comp _
+  rw [sectionDeriv_eq_deriv_self continuousAt_const, hread]
+  -- The derivative is computed in `ℂ →L[ℝ] E'`: Lean finds no norm on the maps between the
+  -- tangent spaces, which are that space only by definition.
+  exact (HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun (u 0) z).hasFDerivAt
+    ((he.differentiable (by simp)) 0).hasDerivAt).deriv
 
 end Perturbation
 
