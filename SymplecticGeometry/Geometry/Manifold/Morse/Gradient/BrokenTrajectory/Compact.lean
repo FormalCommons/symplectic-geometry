@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Compact
 
@@ -19,7 +18,9 @@ function with finitely many critical points (for instance a Morse function,
 value of `f`, limits of broken trajectories of the negative gradient flow
 `SymplecticGeometry.negGradientFlow g hf` are broken: the records of broken trajectories
 (`Flow.brokenTrajectoryRecords`) form a closed, hence compact, subset of the space of all records,
-and the spaces of broken trajectories (`Flow.brokenTrajectorySpace`) are compact.
+and the spaces of broken trajectories (`Flow.brokenTrajectorySpace`) are compact. So the composition
+maps `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` are closed embeddings, and the
+boundary of each space of broken trajectories, a finite union of their images, is closed.
 This is the case of the negative gradient flow of
 `SymplecticGeometry/Dynamics/Flow/BrokenTrajectory/Compact.lean`, which holds for any flow on a
 compact metrizable space with a continuous strict Lyapunov function and finitely many rest points;
@@ -34,7 +35,10 @@ The statements are those of Tau Ceti's
 (`TauCeti/Geometry/Manifold/Morse/Gluing/Compactification.lean` and
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`) for the flow of an adapted
 Morse–Smale pseudo-gradient, which Tau Ceti deduces from the density of the unbroken
-trajectories.
+trajectories. That the boundary is closed is stated in Tau Ceti by
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`), for a different boundary;
+its proof is adapted in `Flow.isClosed_brokenTrajectorySpaceBoundary`.
 
 ## Main results
 
@@ -45,6 +49,10 @@ trajectories.
   `SymplecticGeometry.isCompact_brokenTrajectorySpace_negGradientFlow` and
   `SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`: the spaces of broken
   trajectories are closed and compact.
+* `SymplecticGeometry.isClosedEmbedding_negGradientBrokenTrajectorySpaceComp`: the composition maps
+  are closed embeddings.
+* `SymplecticGeometry.isClosed_brokenTrajectorySpaceBoundary_negGradientFlow`: the boundary of a
+  space of broken trajectories is closed.
 
 ## References
 
@@ -124,6 +132,38 @@ value, for any metric. -/
 theorem compactSpace_brokenTrajectorySpace_negGradientFlow (x y : M) :
     CompactSpace ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace_negGradientFlow g hf hfin hc x y)
+
+/-- **The composition maps of the negative gradient flow are closed embeddings**, when `f` has
+finitely many critical points and none of the countably many levels of `c` is a critical value,
+for any metric.
+
+Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.isEmbedding_morseBrokenTrajectorySpaceComp` proves
+that the composition maps of an adapted pseudo-gradient are embeddings, without compactness. -/
+theorem isClosedEmbedding_negGradientBrokenTrajectorySpaceComp
+    (x z y : criticalPoints 𝓘(ℝ, E) f) :
+    Topology.IsClosedEmbedding (negGradientBrokenTrajectorySpaceComp g hf hc x z y) := by
+  have := Manifold.metrizableSpace 𝓘(ℝ, E) M
+  rw [negGradientBrokenTrajectorySpaceComp_def]
+  exact Flow.isClosedEmbedding_brokenTrajectorySpaceConcat (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) _ _ _
+
+/-- **The boundary of a space of broken trajectories of the negative gradient flow is closed**,
+when `f` has finitely many critical points and none of the countably many levels of `c` is a
+critical value, for any metric.
+
+Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary` proves
+this, for its boundary, for an adapted Morse–Smale pseudo-gradient of a Morse function, on levels
+dense between the critical values; here none of these is assumed. -/
+theorem isClosed_brokenTrajectorySpaceBoundary_negGradientFlow (x y : M) :
+    IsClosed ((negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y) :=
+  have := Manifold.metrizableSpace 𝓘(ℝ, E) M
+  Flow.isClosed_brokenTrajectorySpaceBoundary (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) x y
 
 end SymplecticGeometry
 

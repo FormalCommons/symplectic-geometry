@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
@@ -446,14 +447,13 @@ in every degree: both complexes are acyclic, since `x` is a boundary point of `M
 interior to `N` in `∂M`. -/
 theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoundarySubset n N)
     (Z : Compacts Y →o Set M) (y : Y) {x : M} (hZ : Z {y} ⊆ {x})
-    (hx : x ∉ (𝓡∂ (n + 1)).interior M ∪
-      (↑) '' interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N)) (i : ℤ) :
+    (hx : x ∉ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) (i : ℤ) :
     ((relativeConeKPresheafOf R N Z (n + 1)).obj (op {y})).ExactAt i := by
   have hxb : x ∈ (𝓡∂ (n + 1)).boundary M := by
     rw [← ModelWithCorners.compl_interior]
-    exact fun h ↦ hx (Or.inl h)
+    exact fun h ↦ hx (ModelWithCorners.mem_interiorUnionInteriorOpens_iff.2 (Or.inl h))
   have hxN : (⟨x, hxb⟩ : (𝓡∂ (n + 1)).boundary M) ∉ interior ((↑) ⁻¹' N) :=
-    fun h ↦ hx (Or.inr ⟨_, h, rfl⟩)
+    fun h ↦ hx (ModelWithCorners.mem_interiorUnionInteriorOpens_iff.2 (Or.inr ⟨_, h, rfl⟩))
   rw [relativeConeKPresheafOf_obj]
   refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
   · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k _ ↦ ?_
@@ -585,8 +585,7 @@ For a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`
 in a module, the stalk of `relativeConeHomologyZeroSheaf S hN` is zero at every point that lies
 neither in the interior of `M` nor in the image of the interior of `N` in `∂M`. -/
 theorem isZero_stalk_relativeConeHomologyZeroSheaf (hN : IsTameBoundarySubset n N) {x : M}
-    (hx : x ∉ (𝓡∂ (n + 1)).interior M ∪
-      (↑) '' interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N)) :
+    (hx : x ∉ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
     IsZero ((relativeConeHomologyZeroSheaf S hN).presheaf.stalk x) :=
   have h := exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
     (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0
