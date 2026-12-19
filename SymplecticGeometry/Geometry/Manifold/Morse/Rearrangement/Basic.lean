@@ -36,7 +36,8 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
   `TauCeti.manifoldMorseIndex_eq_of_eventuallyEq_add_const`: at one point, they have the same
   nondegenerate critical points, with the same Morse indices. These lemmas, like the first,
   take their hypotheses only at that point, so they apply when `f` changes near a single
-  critical point.
+  critical point. `TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const` gives the
+  equality of the Morse indices at every critical point of `f`.
 * `TauCeti.IsMorse.of_forall_eventuallyEq_add_const`: if `f` is Morse and `g` is smooth, then `g`
   is Morse.
 * `TauCeti.MorseChart.congrAddConst`: a Morse chart of `f` is a Morse chart, with the same chart,
@@ -283,6 +284,15 @@ theorem manifoldMorseIndex_eq_of_eventuallyEq_add_const {p : M} {c : ℝ}
     (hc : g =ᶠ[𝓝 p] fun y ↦ f y + c) :
     manifoldMorseIndex 𝓘(ℝ, E) g p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
   rw [manifoldMorseIndex_congr_of_eventuallyEq hc, manifoldMorseIndex_add_const]
+
+/-- If `g` is `f` plus a constant near each critical point of `f`, then at each critical point of
+`f` the Morse index of `g` is that of `f`. -/
+theorem manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const
+    (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c)
+    {p : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) f) :
+    manifoldMorseIndex 𝓘(ℝ, E) g p = manifoldMorseIndex 𝓘(ℝ, E) f p :=
+  manifoldMorseIndex_eq_of_eventuallyEq_add_const
+    (hloc p (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp)).choose_spec
 
 /-- **A change of function under a fixed field keeps the Morse property.** If `f` is Morse, `g`
 is smooth, `g` strictly decreases along `X` wherever `df ≠ 0`, and `g` is `f` plus a constant near
