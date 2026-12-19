@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # Stratified relative chains at a point
@@ -53,28 +52,29 @@ chains of `(M, M \ {p})`.
   `SymplecticGeometry.stratifiedChainsι_D₁` and `SymplecticGeometry.stratifiedChainsι_D₂`.
 * `SymplecticGeometry.stratifiedChainsToPointCompl`: when `M` is a manifold with boundary
   `(univ, B)` of dimension `d` (`TauCeti.IsManifoldBoundaryPair`) and `p ∉ B`, the chain map
-  to the relative chains `SymplecticGeometry.pointComplChains` of `(M, M \ {p})` with
-  coefficients in `R` that Pardon's proof of Proposition 6.2.3 uses at a point. It is given by
+  to the relative chains of the pair `TopPair.ofSubset {p}ᶜ`, that is `(M, M \ {p})`, with
+  coefficients in `R` that Pardon's proof of Proposition 6.2.3 uses at a point. This is the
+  pair of Tau Ceti's local homology `TauCeti.localHomology`. The map is given by
   morphisms `e t : L.line t ⟶ R` for the strata `t` of codimension `0`: on their chains it is
   `e t` on the coefficients followed by the map of the inclusion `M^{≤t} ⊆ M`
   (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
   chains of the other strata it is zero
   (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is Tau
   Ceti's `HomologicalComplex₂.totalAugmentation` of the map from the column `0`. The morphisms
-  `e t` are asked to satisfy a sign condition like `StratumLines.coboundary_comp_coboundary`:
-  for a nonempty stratum `s` of dimension `d - 1` and distinct strata `t ≠ t'` above it, the
+  `e t` are asked to satisfy a sign condition like `StratumLines.coboundary_comp_coboundary`
+  (`SymplecticGeometry.StratumLines.IsTopSignCompatible`): for a nonempty stratum `s` of
+  dimension `d - 1` whose closed stratum contains `p`, and distinct strata `t ≠ t'` above it, the
   coboundary of `s` followed by `e t` is minus the one followed by `e t'`. The map commutes
   with the differentials because the strata of dimension `d - 1` contribute nothing
   (`SymplecticGeometry.stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl`).
-  If `p` is not in the closed stratum of such a stratum `s`, its chains vanish. Otherwise a
-  chart at `p` missing `B`
-  (`TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_of_notMem`) contains a point of
-  the open stratum of `s` off `B` (`TauCeti.IsManifoldBoundaryPair.inter_diff_nonempty`), so
-  exactly two strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two`), both of
-  dimension `d` (`TauCeti.IsCellLikeOn.dim_eq_of_lt`), and their terms cancel by the sign
+  If `p` is not in the closed stratum of such a stratum `s`, its chains vanish. Otherwise
+  exactly two strata lie above `s` (`TauCeti.IsCellLike.ncard_Ioi_eq_two_of_le`), both of
+  dimension `d` (`TauCeti.IsCellLike.dim_eq_of_le_of_lt`), and their terms cancel by the sign
   condition. For an implicit atlas, the lines of the top strata are identified with the
-  coefficients only locally, through locally constant signs; at the single point `p` the
-  identification is one morphism per stratum, given as data, so nothing local is needed here.
+  coefficients only locally, through locally constant signs. At the single point `p` the
+  identification is one morphism per stratum, given as data, and the sign condition concerns
+  only the strata whose closed stratum contains `p`, so it can be met by identifications that
+  exist only near `p`, as on a non-orientable manifold.
 
 Strata of dimension larger than `d` appear in no column. For a manifold of dimension `d` those
 strata are empty (Pardon, Lemma 6.1.5, `TauCeti.IsCellLikeOn.dim_le_of_isManifoldBoundaryPair`).
@@ -439,22 +439,25 @@ section Interior
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   {M : Type w} [TopologicalSpace M] (σ : M → S) (p : M)
 
-/-- The pair `(M, M \ {p})`, as the pair of subsets `univ \ {p} ⊆ univ` of `M`. It is the pair
-`TopPair.ofSubset {p}ᶜ` of local homology up to `TopPair.ofInclusionIsoOfSubset`. -/
-abbrev pointComplPair : TopPair.{w} :=
-  TopPair.ofInclusion (X := TopCat.of M) (sdiff_subset : (univ : Set M) \ {p} ⊆ univ)
-
-/-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ {p})`. -/
-def stratumPairToPointComplPair (s : S) : stratumPair σ p s ⟶ pointComplPair p :=
-  TopPair.ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) _ _
-    (ContinuousMap.inclusion (subset_univ (σ ⁻¹' Iic s)))
-    fun _ hx ↦ sdiff_subset_sdiff_left (subset_univ _) hx
+/-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ {p})`, into the pair
+`TopPair.ofSubset {p}ᶜ` of local homology. -/
+def stratumPairToPointComplPair (s : S) :
+    stratumPair σ p s ⟶ TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)) :=
+  TopPair.ofHom (TopCat.ofHom (ContinuousMap.subtypeVal _))
+    (TopCat.ofHom ⟨fun x ↦ ⟨x.val, x.property.2⟩, by fun_prop⟩)
 
 theorem stratumPairToPointComplPair_def (s : S) :
     stratumPairToPointComplPair σ p s =
-      TopPair.ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) _ _
-    (ContinuousMap.inclusion (subset_univ (σ ⁻¹' Iic s)))
-        fun _ hx ↦ sdiff_subset_sdiff_left (subset_univ _) hx :=
+      TopPair.ofHom (TopCat.ofHom (ContinuousMap.subtypeVal _))
+        (TopCat.ofHom (⟨fun x ↦ ⟨x.val, x.property.2⟩, by fun_prop⟩ :
+          C(↥(σ ⁻¹' Iic s \ {p}), ↥({p}ᶜ : Set M)))) :=
+  (rfl)
+
+/-- On ambient spaces, the inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ {p})` is the
+inclusion of the closed stratum. -/
+@[simp]
+theorem stratumPairToPointComplPair_fst_apply (s : S) (x : (stratumPair σ p s).fst) :
+    TopPair.Hom.fst (stratumPairToPointComplPair σ p s) x = x.val :=
   (rfl)
 
 /-- The inclusions of pairs of closed strata are compatible with the inclusions into
@@ -463,24 +466,22 @@ theorem stratumPairToPointComplPair_def (s : S) :
 theorem stratumPairMap_comp_stratumPairToPointComplPair {s t : S} (hst : s ≤ t) :
     stratumPairMap σ p hst ≫ stratumPairToPointComplPair σ p t =
       stratumPairToPointComplPair σ p s := by
-  rw [stratumPairMap, stratumPairToPointComplPair, stratumPairToPointComplPair,
-    ← TopPair.ofInclusionMap_comp]
-  simp only [ContinuousMap.inclusion_comp_inclusion]
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun x ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopCat.comp_app, stratumPairToPointComplPair_fst_apply,
+    stratumPairToPointComplPair_fst_apply, stratumPairMap, TopPair.ofInclusionMap_fst_apply]
+  exact Set.coe_inclusion (preimage_mono (Iic_subset_Iic.2 hst)) x
 
 section Preadditive
 
 variable [HasCoproducts.{w} C] [Preadditive C]
 
-variable (C) in
-/-- The relative singular chains of `(M, M \ {p})` with coefficients in `R`. -/
-abbrev pointComplChains (R : C) : ChainComplex C ℕ :=
-  ((TopPair.singularChainComplexFunctor C).obj R).obj (pointComplPair p)
-
 /-- The map from the chains of a stratum `t` with coefficients in `X` to the relative chains of
 `(M, M \ {p})` with coefficients in `R`: the map `f : X ⟶ R` on the coefficients, followed by the
 map induced by the inclusion `M^{≤t} ⊆ M`. -/
 def stratumChainsToPointCompl (t : S) {X R : C} (f : X ⟶ R) :
-    stratumChains C σ p X t ⟶ pointComplChains C p R :=
+    stratumChains C σ p X t ⟶
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
   ((TopPair.singularChainComplexFunctor C).map f).app _ ≫
     ((TopPair.singularChainComplexFunctor C).obj R).map (stratumPairToPointComplPair σ p t)
 
@@ -529,6 +530,35 @@ theorem stratumChainsMap_comp_stratumChainsToPointCompl {s t : S} (hst : s < t)
 
 end Preadditive
 
+section SignCondition
+
+variable {σ} [Preadditive C] (L : StratumLines σ dim C)
+
+omit [TopologicalSpace M] in
+/-- The sign condition at `p` on morphisms `e t : L.line t ⟶ R` from the lines of the strata of
+dimension `d`, the analogue of `StratumLines.coboundary_comp_coboundary`: for a nonempty stratum
+`s` whose closed stratum contains `p` and two distinct strata `t ≠ t'` of dimension `d` one
+dimension above `s`, the coboundary of `s` followed by `e t` is minus the one followed by
+`e t'`. Nothing is asked of the strata whose closed stratum misses `p`. -/
+def StratumLines.IsTopSignCompatible (d : ℤ) {R : C} (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
+    Prop :=
+  ∀ ⦃s t t' : S⦄ (_ : σ p ≤ s) (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t')
+    (_ : t ≠ t') (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d)
+    (ht'd : dim t' = d),
+    (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd)
+
+omit [TopologicalSpace M] in
+theorem StratumLines.isTopSignCompatible_iff (d : ℤ) {R : C}
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
+    L.IsTopSignCompatible p d e ↔
+      ∀ ⦃s t t' : S⦄ (_ : σ p ≤ s) (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t')
+        (_ : t ≠ t') (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d)
+        (ht'd : dim t' = d),
+        (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd) :=
+  Iff.rfl
+
+end SignCondition
+
 section Abelian
 
 variable {σ} [HasCoproducts.{w} C] [Abelian C] (L : StratumLines σ dim C) (d : ℤ) [Finite S]
@@ -540,7 +570,9 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 `(M, M \ {p})` with coefficients in `R`: on the chains of a stratum `t` with `dim t = d`, the map
 `stratumChainsToPointCompl` for the given morphism `e t : L.line t ⟶ R`. -/
 def stratifiedChainsColumnZeroToPointCompl (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
-    stratifiedChainsColumn p L d 0 ⟶ pointComplChains C p R :=
+    stratifiedChainsColumn p L d 0 ⟶
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
   biproduct.desc fun t ↦ stratumChainsToPointCompl σ p t.val
     (e t.val (by simpa using t.property))
 
@@ -557,17 +589,12 @@ variable {p}
 
 /-- **The codimension-one strata cancel at an interior point.** Let `M` be a manifold with
 boundary `(univ, B)` of dimension `d` with a cell-like stratification by a finite poset, and let
-`p ∉ B`. Let the morphisms `e t : L.line t ⟶ R`, for `dim t = d`, satisfy the sign condition: for
-a nonempty stratum `s` of dimension `d - 1` and distinct strata `t ≠ t'` above it, the composites
-of the coboundaries of `s` with `e t` and with `e t'` differ by the sign `-1`. Then the first
-differential of the double complex, followed by `stratifiedChainsColumnZeroToPointCompl`,
-vanishes. -/
+`p ∉ B`. Let the morphisms `e t : L.line t ⟶ R`, for `dim t = d`, satisfy the sign condition at
+`p` (`StratumLines.IsTopSignCompatible`). Then the first differential of the double complex,
+followed by `stratifiedChainsColumnZeroToPointCompl`, vanishes. -/
 theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl
     (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
-    (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R))
-    (he : ∀ ⦃s t t' : S⦄ (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t') (_ : t ≠ t')
-      (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d) (ht'd : dim t' = d),
-      (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd)) :
+    (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
     stratifiedChainsColumnD p L d 0 ≫ stratifiedChainsColumnZeroToPointCompl p L d e = 0 := by
   classical
   have := Fintype.ofFinite S
@@ -593,27 +620,19 @@ theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl
   by_cases hps : σ p ≤ s.val
   swap
   · exact (isZero_stratumChains_of_not_le hps _).eq_of_src _ _
-  -- Otherwise an interior chart at `p` meets the open stratum of `s` at a point `z ∉ B`.
-  obtain ⟨m, -, c, hpc, hcB⟩ := hM.exists_openPartialHomeomorph_of_notMem (mem_univ p) hpB
-  obtain ⟨y, ⟨⟨z, hz, rfl⟩, hy⟩, hys⟩ := (h.isManifoldBoundaryPair s.val).inter_diff_nonempty
-    hps (isOpen_univ.isOpenMap_subtypeVal _ c.open_source) ⟨⟨p, mem_univ p⟩, hpc, rfl⟩
-  have hσy : σ z = s.val := (mem_Iic.1 hy).eq_of_not_lt hys
-  have hyB : (z : M) ∉ B := hcB z hz
-  -- Exactly two strata lie above `s`, both of dimension `d`.
-  have hdim : dim (σ z) + 1 = d := hσy ▸ hsd
-  obtain ⟨a, b, hab, hIoi⟩ := ncard_eq_two.1
-    (h.isCellLikeOn_univ.ncard_Ioi_eq_two h.isStratification hM (mem_univ _) hyB hdim)
-  rw [hσy] at hIoi
+  -- Otherwise exactly two strata lie above `s`, both of dimension `d`.
+  obtain ⟨z, hσz, -⟩ := h.exists_preimage_singleton_notMem hM hpB hps
+  obtain ⟨a, b, hab, hIoi⟩ := ncard_eq_two.1 (h.ncard_Ioi_eq_two_of_le hM hpB hps hsd)
   have ha : s.val < a := mem_Ioi.1 (hIoi ▸ mem_insert a {b})
   have hb : s.val < b := mem_Ioi.1 (hIoi ▸ mem_insert_of_mem a rfl)
-  have hda : dim a = d := h.isCellLikeOn_univ.dim_eq_of_lt hM (mem_univ _) hdim (hσy ▸ ha)
-  have hdb : dim b = d := h.isCellLikeOn_univ.dim_eq_of_lt hM (mem_univ _) hdim (hσy ▸ hb)
+  have hda : dim a = d := h.dim_eq_of_le_of_lt hM hps hsd ha
+  have hdb : dim b = d := h.dim_eq_of_le_of_lt hM hps hsd hb
   let a' : {t : S // dim t = d - ↑(0 : ℕ)} := ⟨a, by simpa using hda⟩
   let b' : {t : S // dim t = d - ↑(0 : ℕ)} := ⟨b, by simpa using hdb⟩
   rw [Fintype.sum_eq_add a' b' (fun h' ↦ hab (congrArg Subtype.val h')) fun t ht ↦ ?_]
   · simp only [a', b', ha, hb, ↓reduceDIte]
     rw [← stratumChainsToPointCompl_add,
-      he ⟨z, hσy⟩ ha hb hab (by omega) (by omega) hda hdb, neg_add_cancel,
+      he hps ⟨z, hσz⟩ ha hb hab (by omega) (by omega) hda hdb, neg_add_cancel,
       stratumChainsToPointCompl_zero]
   · have htIoi : t.val ∉ Ioi s.val := by
       rw [hIoi]
@@ -627,19 +646,17 @@ variable (p) in
 local form, at a point of a manifold, of the map in Pardon's proof of Proposition 6.2.3. Let `M`
 be a manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification by a
 finite poset, let `p ∉ B`, and let `e t : L.line t ⟶ R`, for the strata `t` of dimension `d`,
-satisfy the sign condition of
-`stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl`. The chain map from the
+satisfy the sign condition at `p` (`StratumLines.IsTopSignCompatible`). The chain map from the
 stratified chains at `p` to the relative chains of `(M, M \ {p})` with coefficients in `R` is
 `stratumChainsToPointCompl` for `e t` on the chains of a stratum `t` of codimension `0`, and zero
 on the chains of the strata of codimension at least one. Pardon's proof also shows that it is
 a quasi-isomorphism; that is not proved here. -/
 def stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
-    (e : ∀ t, dim t = d → (L.line t ⟶ R))
-    (he : ∀ ⦃s t t' : S⦄ (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t') (_ : t ≠ t')
-      (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d) (ht'd : dim t' = d),
-      (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd)) :
-    stratifiedChains p L d h ⟶ pointComplChains C p R :=
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChains p L d h ⟶
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
   (stratifiedChainsDoubleComplex p L d h).totalAugmentation
     ((stratifiedChainsDoubleComplexXIso p L d h 0).hom ≫
       stratifiedChainsColumnZeroToPointCompl p L d e) (by
@@ -648,10 +665,7 @@ def stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
       comp_zero])
 
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
-  (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R))
-  (he : ∀ ⦃s t t' : S⦄ (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t') (_ : t ≠ t')
-    (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d) (ht'd : dim t' = d),
-    (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd))
+  (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
 
 /-- On the degree-`n` chains of a stratum `t` of codimension `0`, the map from the stratified
 chains to the relative chains of `(M, M \ {p})` is `stratumChainsToPointCompl` for `e t`. -/
