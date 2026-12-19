@@ -23,7 +23,9 @@ complex `Č(U, P ⋙ F)`. This file shows how this comparison behaves as a funct
 
 Together they relate the comparisons for `F ⋙ G` and for a functor `H` given with a natural
 transformation `F ⋙ G ⟶ H`, such as extension from `ℕ` to `ℤ` followed by evaluation in degree
-`0`, against evaluation in degree `0`. Both are checked on the factors of the products, through
+`0`, against evaluation in degree `0`
+(`TauCeti.CategoryTheory.cechComplexFunctorMap_app_f_comp_map_whiskerLeft`). The first two are
+checked on the factors of the products, through
 `TauCeti.CategoryTheory.cechComplexFunctorMap_app_f_π` and `CategoryTheory.Limits.Pi.hom_ext`.
 -/
 
@@ -70,6 +72,19 @@ theorem cechComplexFunctorMap_app_f_naturality {F F' : A ⥤ B} [F.Additive] [F'
     (cechComplexFunctorMap_app_f_π U F P n a =≫ _).symm.trans <|
       (Category.assoc _ _ _).trans (_ ≫= (cechComplexFunctor_map_f_π U (P ⋙ F)
         (Functor.whiskerLeft P τ) n a).symm)
+
+/-- The Čech coefficient comparisons for `F ⋙ G` and for `H`, given a natural transformation
+`τ : F ⋙ G ⟶ H`: `G` applied to the comparison for `F`, then the comparison for `G` at `P ⋙ F`,
+then the Čech map of `P ⋙ F ⋙ G ⟶ P ⋙ H`, is `τ` on the terms of `Č(U, P)` followed by the
+comparison for `H`. -/
+@[reassoc]
+theorem cechComplexFunctorMap_app_f_comp_map_whiskerLeft (F : A ⥤ B) (G : B ⥤ D) (H : A ⥤ D)
+    [F.Additive] [G.Additive] [H.Additive] (τ : F ⋙ G ⟶ H) (P : Cᵒᵖ ⥤ A) (n : ℕ) :
+    G.map (((cechComplexFunctorMap U F).app P).f n) ≫
+        ((cechComplexFunctorMap U G).app (P ⋙ F)).f n ≫
+        ((cechComplexFunctor U).map (Functor.whiskerLeft P τ)).f n =
+      τ.app (((cechComplexFunctor U).obj P).X n) ≫ ((cechComplexFunctorMap U H).app P).f n := by
+  rw [← cechComplexFunctorMap_comp_app_f_assoc, cechComplexFunctorMap_app_f_naturality]
 
 end TauCeti.CategoryTheory
 
