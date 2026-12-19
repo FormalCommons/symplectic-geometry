@@ -488,6 +488,14 @@ lemma IsProd.val_embLeft (h : t.IsProd t₁ t₂) (i : Fin (t₁.n + 1)) :
 lemma IsProd.val_embRight (h : t.IsProd t₁ t₂) (i : Fin (t₂.n + 1)) :
     (h.embRight i : ℕ) = t₁.n + i := by simp [IsProd.embRight, Fin.intervalOrderEmb_apply_val]
 
+/-- The images of the two sources of a product map meet only at the vertex `t₁.n`, the last vertex
+of `t₁` and the first of `t₂`. -/
+lemma IsProd.embLeft_eq_embRight_iff (h : t.IsProd t₁ t₂) {x : Fin (t₁.n + 1)}
+    {y : Fin (t₂.n + 1)} : h.embLeft x = h.embRight y ↔ x = Fin.last _ ∧ y = 0 := by
+  have := x.isLt
+  simp only [Fin.ext_iff, val_embLeft, val_embRight, Fin.val_last, Fin.val_zero]
+  omega
+
 lemma IsProd.face_embLeft (h : t.IsProd t₁ t₂) : SemiSSet.face t.σ h.embLeft = t₁.σ := by
   obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
   rw [σ_prodLeft]; congr 1

@@ -58,6 +58,15 @@ lemma cut_def :
     h.cut = Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) ⟨Fin.last t₁.n, t₁.q⟩ :=
   (rfl)
 
+@[simp]
+lemma cut_fst : h.cut.1 = h.embLeft (Fin.last _) := by
+  rw [cut_def, Sigma.fst_map]
+
+@[simp]
+lemma a_cut_snd : P.a h.cut.2 = P.a t₁.q := by
+  rw [cut_def]
+  exact Generators.a_cast (h.vertex_left _) _
+
 /-- The cut pair of a product map is also the first vertex of the second source, with its first
 generator `t₂.p`, carried into `t.σ`. -/
 lemma cut_eq_map_embRight :
@@ -115,9 +124,7 @@ theorem preimage_embLeft_vertices_prod : h.embLeft ⁻¹' (prod h s₁ s₂).ver
   rw [vertices_prod, Set.preimage_union, Set.preimage_image_eq _ h.embLeft.injective,
     Set.union_eq_left]
   rintro x ⟨y, -, hxy⟩
-  obtain rfl : x = Fin.last _ := Fin.ext (by
-    have e := congrArg Fin.val hxy; have := x.isLt; simp only [Triple.IsProd.val_embLeft,
-      Triple.IsProd.val_embRight] at e; simp; omega)
+  obtain ⟨rfl, -⟩ := h.embLeft_eq_embRight_iff.1 hxy.symm
   exact s₁.last_mem_vertices
 
 /-- The vertices of `s₂` are those of `prod h s₁ s₂` in the second source: the image of `s₁`
@@ -127,9 +134,7 @@ theorem preimage_embRight_vertices_prod :
   rw [vertices_prod, Set.preimage_union, Set.preimage_image_eq _ h.embRight.injective,
     Set.union_eq_right]
   rintro y ⟨x, -, hxy⟩
-  obtain rfl : y = 0 := Fin.ext (by
-    have e := congrArg Fin.val hxy; have := x.isLt; simp only [Triple.IsProd.val_embLeft,
-      Triple.IsProd.val_embRight] at e; rw [Fin.val_zero]; omega)
+  obtain ⟨-, rfl⟩ := h.embLeft_eq_embRight_iff.1 hxy
   exact s₂.zero_mem_vertices
 
 /-- The cut pairs of `s₁` are those cut pairs of `prod h s₁ s₂` in the first source that are at
@@ -180,6 +185,7 @@ theorem preimage_map_embRight_cuts_prod :
 
 /-- `Stratum.prod h` is injective in both arguments: the strata `s₁` and `s₂` are determined by
 `prod h s₁ s₂`, through their vertices and cut pairs (`ext_of_vertices_cuts`). -/
+@[simp]
 theorem prod_inj {s₁' : Stratum t₁} {s₂' : Stratum t₂} :
     prod h s₁ s₂ = prod h s₁' s₂' ↔ s₁ = s₁' ∧ s₂ = s₂' := by
   refine ⟨fun e ↦ ⟨ext_of_vertices_cuts ?_ ?_, ext_of_vertices_cuts ?_ ?_⟩,
