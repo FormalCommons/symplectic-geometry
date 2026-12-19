@@ -31,7 +31,9 @@ decreases along the orbit of every point near `x`, since it drops by time `1` al
 `x` and so, by continuity, along the nearby orbits, which are therefore not rest points; hence
 those orbits cross each level at most once. Along the orbit of a regular point that starts above a
 level `c₁` and ends below a level `c₂ > c₁`, `f` takes a value of `(c₁, c₂)`, by intermediate
-values, at a point that the orbit passes only once.
+values, at a point that the orbit passes only once. The global counterparts, for the orbits
+that meet a regular level, are in
+`SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.RegularLevel`.
 
 ## Main declarations
 

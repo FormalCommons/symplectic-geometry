@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.RegularLevel
 import SymplecticGeometry.Topology.ContinuousOn
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
@@ -21,17 +22,18 @@ import TauCeti.Geometry.Manifold.Morse.PseudoGradient.ExitTime
 Let `X` be a pseudo-gradient adapted to `f` on a compact boundaryless manifold `M`, and `a` a
 regular value of `f`. The orbits that meet the level `{f = a}` form the set
 `O a = {x | ∃ t, f (hX.flow t x) = a}`, which the flow preserves
-(`Flow.isInvariant_setOfPred_exists_apply_eq`). Along such an orbit `f` strictly decreases, so the
-orbit meets the level exactly once, at its level point `hX.levelPoint a x`
-(`TauCeti.IsAdaptedPseudoGradient.levelPoint`). This file shows that `x ↦ hX.levelPoint a x` is a
-retraction of `O a` onto the level that is constant along the orbits, and as regular as `f` on the
-open set `O a`. Functions on the level are thus carried along the orbits to `O a`, as in Milnor's
-construction of a function constant along the trajectories through a band (Milnor, §4).
+(`Flow.isInvariant_setOfPred_exists_apply_eq`) and which is open. Along such an orbit `f` strictly
+decreases, so the orbit meets the level exactly once, at its level point `hX.levelPoint a x`
+(`TauCeti.IsAdaptedPseudoGradient.levelPoint`); these facts about the orbits are in
+`SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.RegularLevel`. This file shows that
+`x ↦ hX.levelPoint a x` is a retraction of `O a` onto the level that is constant along the orbits,
+and as regular as `f` on the open set `O a`. Functions on the level are thus carried along the
+orbits to `O a`, as in Milnor's construction of a function constant along the trajectories through
+a band (Milnor, §4).
 
-Since the level is crossed downwards, the openness of `O a` is the library's
-`TauCeti.isOpen_setOfPred_exists_flow_apply_eq` for the function `-f`, and the smoothness of the
-level point is `TauCeti.contMDiffOn_flow_levelCrossingTime`. An adapted pseudo-gradient only makes
-`f` differentiable, so the smoothness statements take the smoothness of `f` as a hypothesis.
+The smoothness of the level point is `TauCeti.contMDiffOn_flow_levelCrossingTime`. An adapted
+pseudo-gradient only makes `f` differentiable, so the smoothness statements take the smoothness of
+`f` as a hypothesis.
 
 Points of the band `{a ≤ f ≤ b}` whose orbits do not meet the lower level converge to a critical
 point strictly inside the band, when `a` and `b` are regular values. This follows from Tau Ceti's
@@ -42,9 +44,6 @@ the band.
 
 All in the namespace `TauCeti.IsAdaptedPseudoGradient`:
 
-* `strictAnti_flow_of_isRegularValue`: `f` strictly decreases along an orbit that meets a regular
-  level.
-* `isOpen_setOfPred_exists_apply_flow_eq`: the orbits that meet a regular level form an open set.
 * `levelPoint_flow_of_isRegularValue`, `levelPoint_of_apply_eq`: the level point is constant along
   these orbits, and fixes the points of the level.
 * `continuousOn_levelCrossingTime`: the time at which an orbit crosses the regular level is
@@ -83,31 +82,6 @@ variable [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
 namespace IsAdaptedPseudoGradient
 
 variable (hX : IsAdaptedPseudoGradient f X) {a : ℝ} {x : M}
-
-/-- **`f` strictly decreases along an orbit that meets a regular level.** The orbit meets the
-level at a regular point, so it consists of regular points. -/
-theorem strictAnti_flow_of_isRegularValue (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a)
-    (hx : ∃ t, f (hX.flow t x) = a) : StrictAnti fun t ↦ f (hX.flow t x) := by
-  obtain ⟨t, ht⟩ := hx
-  refine hX.strictAnti_flow_of_mfderiv_ne_zero ?_
-  have h := hX.mfderiv_flow_ne_zero (ha.mfderiv_ne_zero ht) (-t)
-  rwa [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at h
-
-/-- An orbit meets a regular level at most once. -/
-theorem subsingleton_setOfPred_apply_flow_eq (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) (x : M) :
-    {t | f (hX.flow t x) = a}.Subsingleton := fun _ hs _ ht ↦
-  (hX.strictAnti_flow_of_isRegularValue ha ⟨_, hs⟩).injective (hs.trans ht.symm)
-
-/-- **The orbits that meet a regular level form an open set.** -/
-theorem isOpen_setOfPred_exists_apply_flow_eq (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) :
-    IsOpen {x | ∃ t, f (hX.flow t x) = a} := by
-  -- The level is crossed downwards, so it is crossed upwards by `-f`.
-  have h := isOpen_setOfPred_exists_flow_apply_eq (g := -f) (c := -a) hX.isMIntegralCurve_flow
-    hX.mdifferentiable.continuous.neg fun y hy ↦ by
-      have hya : f y = a := neg_injective hy
-      refine ⟨(hX.mdifferentiable y).neg, ?_⟩
-      simpa using hX.mvfderiv_apply_lt_zero y (ha.mfderiv_ne_zero hya)
-  simpa only [Pi.neg_apply, neg_inj] using h
 
 /-- **The level point is constant along an orbit that meets a regular level.** -/
 theorem levelPoint_flow_of_isRegularValue (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a)
