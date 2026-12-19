@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
 
 /-!
 # Contracting a tail and a bridge apart from it, in either order
@@ -17,9 +16,9 @@ the same two nodes and no new mark, and contracting the bridge leaves `v₁` a t
 node and the same marks. This file shows that the two orders of contraction give isomorphic
 curves: both delete the two components, move a mark of the tail to its attaching point, and glue
 the two attaching points of the bridge to each other. The isomorphism is the identity on the
-normalization, built with `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`. This is the case of the
-diamond of two contraction steps in which the two contracted components are a tail and a bridge
-that do not meet.
+normalization, built with `TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe`. This is the
+case of the diamond of two contraction steps in which the two contracted components are a tail
+and a bridge that do not meet.
 
 ## Main results
 
@@ -66,20 +65,12 @@ theorem bridge_deleteComponent (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q 
     (q : {f : Flag // d.fst f ≠ v₁ ∧ d.snd f ≠ v₁} × Bool) :
     (flagPoint (d.deleteComponent v₁) q).1 = ⟨v₂, hne⟩ ↔
       q = (⟨(p 0).1, h 0⟩, (p 0).2) ∨ q = (⟨(p 1).1, h 1⟩, (p 1).2) := by
-  have hq : ((flagPoint (d.deleteComponent v₁) q).1 : ι) = (flagPoint d (q.1.val, q.2)).1 :=
-    congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent q)
+  rw [Subtype.ext_iff, coe_fst_flagPoint_deleteComponent, hbridge]
   obtain ⟨⟨f, hf⟩, b⟩ := q
-  rw [Subtype.ext_iff, hq, hbridge]
   simp [Prod.ext_iff]
 
 variable (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₀)
   (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-
-include htail hbridge hp in
-/-- A tail and a bridge are different components. -/
-theorem ne_of_tail_of_bridge : v₁ ≠ v₂ := by
-  rintro rfl
-  exact false_of_tail_of_bridge htail hbridge hp
 
 variable (hatt : (flagPoint d (p₀.1, !p₀.2)).1 ≠ v₂)
 include htail hbridge hp hatt
@@ -135,7 +126,7 @@ theorem tail_contractBridge_of_tail
   · have hq : ((flagPoint (d.contractBridge hbridge hp) (some ⟨f, hf⟩, b)).1 : ι) =
         (flagPoint d (f, b)).1 := by
       rw [flagPoint_selfClutch_some]
-      exact congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent (⟨f, hf⟩, b))
+      exact coe_fst_flagPoint_deleteComponent (⟨f, hf⟩, b)
     rw [Subtype.ext_iff, hq, htail]
     simp [Prod.ext_iff]
 
@@ -161,14 +152,6 @@ theorem Marking.fst_point_contractTail_ne (htail : ∀ q, (flagPoint d q).1 = v�
     exact hatt (by simpa using h)
   · rw [Marking.point_contractTail_of_fst_ne htail m hm hl] at h
     exact hm₂ l h
-
-/-- **Contracting a bridge does not change the marks of another component.** -/
-theorem Marking.setOf_fst_point_contractBridge_eq
-    (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (hm : ∀ l, (m.point l).1 ≠ v₂) (hne : v₁ ≠ v₂) :
-    {l | ((m.contractBridge hbridge hp hm).point l).1 = ⟨v₁, hne⟩} = {l | (m.point l).1 = v₁} := by
-  ext l
-  simp [Marking.point_contractBridge, Subtype.ext_iff]
 
 end Marking
 
@@ -203,42 +186,19 @@ theorem exists_iso_contractTail_contractBridge_of_ne
       ⟨(p 1).1, h₁ 1⟩ := fun h ↦ hp (congrArg Subtype.val h)
   have htail' := tail_contractBridge_of_tail htail hbridge hp hatt
   have hm₂' := Marking.fst_point_contractTail_ne C.marking htail hm₁ hne.symm hm₂ hatt
-  have hm₁' :
-      {l | ((C.marking.contractBridge hbridge hp hm₂).point l).1 = ⟨v₁, hne⟩}.Subsingleton := by
-    rwa [Marking.setOf_fst_point_contractBridge_eq]
+  have hm₁' := C.subsingleton_contractBridge_of_subsingleton hm₁ hbridge hp hm₂ hne
   refine ⟨_, _, .bridge (C.contractTail htail hm₁) (p := fun k ↦ (⟨(p k).1, h₁ k⟩, (p k).2))
     hbridge' hp' hm₂' hg₂, .tail _ htail' hm₁' hg₁, ⟨?_⟩⟩
-  -- Both curves have the components other than `v₁` and `v₂`, nested in the two orders.
-  let σ : {j : {i // i ≠ v₁} // j ≠ ⟨v₂, hne.symm⟩} ≃ {j : {i // i ≠ v₂} // j ≠ ⟨v₁, hne⟩} :=
-    { toFun j := ⟨⟨j.val.val, fun h ↦ j.property (Subtype.ext h)⟩,
-        fun h ↦ j.val.property (congrArg Subtype.val h)⟩
-      invFun j := ⟨⟨j.val.val, fun h ↦ j.property (Subtype.ext h)⟩,
-        fun h ↦ j.val.property (congrArg Subtype.val h)⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  -- Both curves lie over the normalization of `C`, and the arrow is the identity there.
-  have hψ₂ : Function.Injective fun x : Σ j : {j : {i // i ≠ v₂} // j ≠ ⟨v₁, hne⟩}, C.X j.val.val ↦
-      Sigma.map Subtype.val (fun _ ↦ id)
-        (Sigma.map Subtype.val (fun _ ↦ id) x : Σ j : {i // i ≠ v₂}, C.X j) :=
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
-      (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
-  have hσ (x : Σ j : {j : {i // i ≠ v₁} // j ≠ ⟨v₂, hne.symm⟩}, C.X j.val.val) :
-      Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        (Diffeomorph.sigmaCongr σ (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n) x) :
-          Σ j : {i // i ≠ v₂}, C.X j) =
-      Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x :
-        Σ j : {i // i ≠ v₁}, C.X j) := by
-    obtain ⟨i, y⟩ := x
-    simp [Diffeomorph.sigmaCongr_apply, σ, Sigma.map_mk]
   -- Both orders move a mark of the tail to its attaching point, and keep the other marks.
   have key (l : N ⊕ R) :
-      Diffeomorph.sigmaCongr σ (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n)
-          (((C.contractTail htail hm₁).contractBridge
-            (p := fun k ↦ (⟨(p k).1, h₁ k⟩, (p k).2)) hbridge' hp' hm₂').marking.point l) =
-        ((C.contractBridge hbridge hp hm₂).contractTail htail' hm₁').marking.point l := by
-    refine hψ₂ ?_
-    beta_reduce
-    rw [hσ, contractBridge_marking, Marking.sigmaMap_point_contractBridge]
+      Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
+        (((C.contractTail htail hm₁).contractBridge
+          (p := fun k ↦ (⟨(p k).1, h₁ k⟩, (p k).2)) hbridge' hp' hm₂').marking.point l) :
+            Σ j : {i // i ≠ v₁}, C.X j) =
+        Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
+          (((C.contractBridge hbridge hp hm₂).contractTail htail' hm₁').marking.point l) :
+            Σ j : {i // i ≠ v₂}, C.X j) := by
+    rw [contractBridge_marking, Marking.sigmaMap_point_contractBridge]
     by_cases hl : (C.marking.point l).1 = v₁
     · have hl' : ((C.marking.contractBridge hbridge hp hm₂).point l).1 = ⟨v₁, hne⟩ :=
         Subtype.ext (by rw [Marking.point_contractBridge]; exact hl)
@@ -250,8 +210,10 @@ theorem exists_iso_contractTail_contractBridge_of_ne
       rw [contractTail_marking, Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl,
         Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl',
         Marking.sigmaMap_point_contractBridge]
-  refine AuxiliaryIso.ofMatching σ (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n) ?_ ?_
-    (Equiv.refl R) ?_ ?_
+  -- Both curves have the components other than `v₁` and `v₂`, and the arrow is the identity on
+  -- the normalization of `C`.
+  refine AuxiliaryIso.ofSubtypeNeSubtypeNe hne ?_ ?_ (Equiv.refl R) (fun a ↦ key _)
+    (fun j ↦ key _)
   · -- The flag pairs that survive both contractions, and the new node of either bridge
     -- contraction.
     exact
@@ -266,15 +228,11 @@ theorem exists_iso_contractTail_contractBridge_of_ne
         left_inv := by rintro (_ | _) <;> rfl
         right_inv := by rintro ⟨_ | _, _⟩ <;> rfl }
   · rintro ⟨q, b⟩
-    refine ⟨b, hψ₂ ?_⟩
-    beta_reduce
-    rw [hσ]
+    refine ⟨b, ?_⟩
     rcases q with _ | ⟨⟨f, hf₁⟩, hf₂⟩
     · simp only [sigmaMap_flagPoint_deleteComponent]
       cases b <;> simp
     · simp
-  · exact fun a ↦ key _
-  · exact fun j ↦ key _
 
 end AuxiliaryMarkedCurve
 
