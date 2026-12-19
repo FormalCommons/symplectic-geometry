@@ -13,9 +13,10 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 
 For a complex line bundle `V` with a smooth Hermitian metric over a compact oriented surface, and
 `P` its principal `Circle`-bundle of unitary frames, the power `SymplecticGeometry.PowerBundle P k`
-of `Power/Basic.lean` has first Chern number `k` times that of `V`
-(`SymplecticGeometry.PowerBundle.chernNumber_power`). This follows from the identity of Euler
-classes `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`, since the first
+of `Topology/VectorBundle/Associated/Circle/Power.lean` has first Chern number `k` times that of
+`V` (`SymplecticGeometry.PowerBundle.chernNumber_power`). This follows from the identity of Euler
+classes `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric` of
+`Power/Basic.lean`, since the first
 Chern class of a line bundle is its Euler class
 (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`).
 

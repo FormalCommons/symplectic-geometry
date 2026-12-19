@@ -898,10 +898,11 @@ and the prerequisites, placed by topic.
   frame bundle with `hα.curvature = -(2 * π) • ω`
   (`g.IsConnectionCurvature hI (-(2 * π) • ω)`, for any closed $\omega$);
   the sign of the Euler class is that of prerequisite 3.
-- `Power/Basic.lean`: `L k`, the associated bundle for $g\cdot z=g^kz$; its
-  Hermitian metric; `powerOneEquiv : L 1 ≃ L`; its Euler class as Tau
-  Ceti's `characterFirstChernClass` of `z ↦ zᵏ`; `complexEulerClass_power` (`k •` the class of
-  `L`, so $-k\,a$ for the bundle of `LineBundle.lean`).
+- `Power/Basic.lean`: the smooth structure of `L k`; `powerOneEquiv : L 1 ≃ L`; its Euler class
+  as Tau Ceti's `characterFirstChernClass` of `z ↦ zᵏ`; `complexEulerClass_power` (`k •` the
+  class of `L`, so $-k\,a$ for the bundle of `LineBundle.lean`). `L k` itself, the associated
+  bundle `PowerBundle P k` for $g\cdot z=g^kz$, with its Hermitian metric and its frames, is in
+  `Topology/VectorBundle/Associated/Circle/Power.lean`.
 - `Power/Connection.lean`: the connection $D_k$ on `L k` as a Mathlib
   `CovariantDerivative`. It is complex linear and metric, has the local
   formula $d+ik\,\sigma^*\alpha$ in a unitary frame
