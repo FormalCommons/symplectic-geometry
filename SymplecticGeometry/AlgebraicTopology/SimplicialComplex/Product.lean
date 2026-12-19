@@ -23,6 +23,10 @@ simplicial maps.
 
 * `AbstractSimplicialComplex.orderedProdLex K L`: the ordered product on `α ×ₗ β`, with the
   relabelling simplicial maps `orderedProdToLex` and `orderedProdOfLex`, mutually inverse.
+* `PreAbstractSimplicialComplex.orderedProdLex K L`: the same relabelling for pre-complexes,
+  for subcomplexes that do not contain every vertex; for complexes it is the underlying
+  pre-complex of `AbstractSimplicialComplex.orderedProdLex`
+  (`AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex`).
 * `AbstractSimplicialComplex.orderedProdLexComm`: the symmetry
   `toLex (a, b) ↦ toLex (b, a)`, a simplicial involution.
 * `AbstractSimplicialComplex.orderedProdLexAssoc` and `orderedProdLexAssocSymm`: the associator,
@@ -48,6 +52,45 @@ simplicial maps.
 
 public section
 
+namespace PreAbstractSimplicialComplex
+
+variable {α β : Type*} [LE α] [LE β] [DecidableEq α] [DecidableEq β]
+
+/-- The ordered (staircase) product `K.orderedProd L` of two pre-complexes, with its vertices
+relabelled through `toLex`. When `α` and `β` are linear orders, so is the vertex type `α ×ₗ β`. -/
+def orderedProdLex (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
+    PreAbstractSimplicialComplex (α ×ₗ β) :=
+  (K.orderedProd L).map toLex
+
+variable {K : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β}
+
+theorem orderedProdLex_def : K.orderedProdLex L = (K.orderedProd L).map toLex :=
+  (rfl)
+
+/-- A face of `K.orderedProdLex L` is a finite set whose image under `ofLex` is a face of the
+ordered product. -/
+theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
+    σ ∈ K.orderedProdLex L ↔ σ.image ofLex ∈ K.orderedProd L := by
+  rw [orderedProdLex_def, mem_map_iff]
+  refine ⟨fun ⟨τ, hτ, h⟩ => ?_, fun h => ⟨σ.image ofLex, h, ?_⟩⟩
+  · subst h
+    simpa [Finset.image_image, Function.comp_def] using hτ
+  · simp [Finset.image_image, Function.comp_def]
+
+/-- A finite set of pairs, relabelled through `toLex`, is a face of `K.orderedProdLex L` exactly
+when it is a face of the ordered product. -/
+theorem image_toLex_mem_orderedProdLex_iff {σ : Finset (α × β)} :
+    σ.image toLex ∈ K.orderedProdLex L ↔ σ ∈ K.orderedProd L :=
+  image_mem_map_iff toLex.injective
+
+/-- The staircase product on `α ×ₗ β` is monotone in both factors. -/
+theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
+    {L' : PreAbstractSimplicialComplex β} (hK : K ≤ K') (hL : L ≤ L') :
+    K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
+  mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
+
+end PreAbstractSimplicialComplex
+
 namespace AbstractSimplicialComplex
 
 open PreAbstractSimplicialComplex.SimplicialMap
@@ -65,24 +108,28 @@ def orderedProdLex (K : AbstractSimplicialComplex α) (L : AbstractSimplicialCom
 
 variable {K : AbstractSimplicialComplex α} {L : AbstractSimplicialComplex β}
 
-/-- Forgetting the singletons, `K.orderedProdLex L` is the image of the ordered product under
-`toLex`. -/
+/-- Forgetting the singletons, `K.orderedProdLex L` is the staircase product on `α ×ₗ β` of the
+underlying pre-complexes. -/
+@[simp]
 theorem orderedProdLex_toPreAbstractSimplicialComplex :
     (K.orderedProdLex L).toPreAbstractSimplicialComplex =
+      K.toPreAbstractSimplicialComplex.orderedProdLex L.toPreAbstractSimplicialComplex := by
+  -- `orderedProdLex` forgets to the image of the ordered product under `toLex` by definition;
+  -- Tau Ceti's `orderedProd` is not unfolded here, so rewrite with its lemma instead.
+  have : (K.orderedProdLex L).toPreAbstractSimplicialComplex =
       (K.orderedProd L).toPreAbstractSimplicialComplex.map toLex := by
-  ext σ
-  rfl
+    ext σ
+    rfl
+  rw [this, orderedProd_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.orderedProdLex_def]
 
 /-- A face of `K.orderedProdLex L` is a finite set whose image under `ofLex` is a face of the
 ordered product. -/
 theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
     σ ∈ K.orderedProdLex L ↔ σ.image ofLex ∈ K.orderedProd L := by
   rw [← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex,
-    PreAbstractSimplicialComplex.mem_map_iff]
-  refine ⟨fun ⟨τ, hτ, h⟩ => ?_, fun h => ⟨σ.image ofLex, h, ?_⟩⟩
-  · subst h
-    simpa [Finset.image_image, Function.comp_def] using hτ
-  · simp [Finset.image_image, Function.comp_def]
+    PreAbstractSimplicialComplex.mem_orderedProdLex_iff, ← mem_toPreAbstractSimplicialComplex,
+    orderedProd_toPreAbstractSimplicialComplex]
 
 variable (K L)
 
