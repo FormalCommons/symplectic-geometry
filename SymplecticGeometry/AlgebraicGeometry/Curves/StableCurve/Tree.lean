@@ -62,6 +62,9 @@ when it lies on `v`, and otherwise the flag point on `v` toward the component of
 component that lies between the components of two marks, the projections of these marks are
 distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
+The flag points depend only on the gluing data, so a new marking `m` of the same components and
+nodes, `TreeCurve.withMarking C m`, keeps them, and its projections are computed from the points
+of `m` and the flag points of `C`.
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
 cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
@@ -95,6 +98,8 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso`: isomorphisms of trees of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.isoSetoid`: isomorphism of stable trees of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
+* `SymplecticGeometry.StableCurve.TreeCurve.withMarking`: a tree of spheres with another marking
+  of the same gluing data.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios`: the cross ratios of a tree of spheres.
@@ -438,6 +443,33 @@ theorem subsingleton_ordered_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) :
     Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ (ofConfig p).markingSumEmpty) :=
   subsingleton_ordered_of_isStable _ (isStable_ofConfig p h)
 
+/-! ### Another marking of a tree of spheres -/
+
+section WithMarking
+
+variable {L' : Type*} (m : Marking C.data L')
+
+/-- **A tree of spheres with another marking.** For marks `m` labelled by `L'` on the gluing data
+of `C`, the tree of spheres with the components, nodes and gluing data of `C` and the marks `m`.
+It is reducible so that its components and nodes are seen to be those of `C`, also by
+instances. -/
+abbrev withMarking : TreeCurve L' where
+  V := C.V
+  Flag := C.Flag
+  data := C.data
+  marking := m
+  isTree := C.isTree
+
+/-- The tree with another marking has the gluing data of `C`. -/
+theorem data_withMarking : (C.withMarking m).data = C.data :=
+  (rfl)
+
+/-- The marks of the tree with the marking `m` are `m`. -/
+theorem marking_withMarking : (C.withMarking m).marking = m :=
+  (rfl)
+
+end WithMarking
+
 /-! ### Projections of the marks onto the components -/
 
 section PointToward
@@ -520,6 +552,32 @@ of the mark. -/
 theorem pointToward_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 ≠ v) :
     C.pointToward v i = C.flagPointToward v (C.marking.point i).1 := by
   rw [pointToward_def, ite_eq_right_of_eq_false _ _ (eq_false h)]
+
+variable (C) in
+/-- Another marking does not change the flag point of a component toward another: it depends only
+on the gluing data. -/
+@[simp]
+theorem flagPointToward_withMarking {L' : Type*} (m : Marking C.data L') (u w : C.V) :
+    (C.withMarking m).flagPointToward u w = C.flagPointToward u w :=
+  -- The two unfolded sides agree because `C.withMarking m` has the gluing data of `C`.
+  (flagPointToward_def (C.withMarking m) u w).trans (flagPointToward_def C u w).symm
+
+variable (C) in
+/-- The projection of the mark of `l` of the tree with the marking `m` onto a component `v` is the
+position of `m.point l` when it lies on `v`, and otherwise the flag point of `C` on `v` toward the
+component of `m.point l`. -/
+theorem pointToward_withMarking {L' : Type*} (m : Marking C.data L') (v : C.V) (l : L') :
+    (C.withMarking m).pointToward v l =
+      if (m.point l).1 = v then (m.point l).2 else C.flagPointToward v (m.point l).1 := by
+  rw [pointToward_def, marking_withMarking, flagPointToward_withMarking]
+
+variable (C) in
+/-- If the mark of `l` of the tree with the marking `m` is the mark of `i` of `C`, the two marks
+have the same projections. -/
+theorem pointToward_withMarking_of_point_eq {L' : Type*} {m : Marking C.data L'} {l : L'} {i : L}
+    (h : m.point l = C.marking.point i) (v : C.V) :
+    (C.withMarking m).pointToward v l = C.pointToward v i := by
+  rw [pointToward_withMarking, h, pointToward_def]
 
 /-- The projection of the mark of `i` onto its own component is its position. -/
 @[simp]
