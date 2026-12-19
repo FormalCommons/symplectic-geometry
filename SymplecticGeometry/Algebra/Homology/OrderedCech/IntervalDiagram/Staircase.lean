@@ -225,12 +225,6 @@ section Step
 
 variable {n m : ℕ} {c : Finset (Fin n)}
 
-/-- A set of `p` positions in `Fin (p + q)` leaves out `q` positions. -/
-lemma _root_.Finset.card_compl_of_card_eq {p q : ℕ} {c : Finset (Fin (p + q))} (hc : #c = p) :
-    #cᶜ = q := by
-  rw [card_compl, Fintype.card_fin, hc]
-  omega
-
 /-- A set `c` of `m` positions in `Fin n` has `m + 1` steps, read in `Fin (n + 1)`: the position
 of its `j`-th element for `j < m`, and `n` for `j = m`. For the shuffle `c` of a staircase, it is
 the position of the step from `sⱼ` to `s_(j + 1)`, or the end of the path; for `cᶜ`, the same for
@@ -442,7 +436,7 @@ lemma staircaseFst_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseFst c k < p
 /-- The number of steps in the second factor stays at most `q`. -/
 lemma staircaseSnd_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseSnd c k < q + 1 :=
   Nat.lt_succ_of_le ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-    (by simp [card_compl, hc]))
+    (card_compl_of_card_eq hc))
 
 /-- The `k`-th vertex `(sᵢ, t_(k - i))`, with `i = #{l ∈ c | l < k}`, of the staircase flag of
 the flags `σ = {s₀ < ⋯ < sₚ}` and `τ = {t₀ < ⋯ < t_q}` along the `(p, q)`-shuffle `c`. -/
