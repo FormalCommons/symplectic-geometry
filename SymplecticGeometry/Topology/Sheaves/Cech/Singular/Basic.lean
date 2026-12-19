@@ -111,12 +111,16 @@ the Čech nerve of the cover is fed into singular chains and then into
 cochain complexes is fed into Mathlib's `AlgebraicTopology.alternatingCofaceMapComplex` and
 `HomologicalComplex₂.total`. The tuples `a` may repeat indices.
 
-Mathlib's `CategoryTheory.cechComplexFunctor`, applied to the presheaf `V ↦ C(V; L|V)` on
-`Opens Y`, would give a complex isomorphic to this one but not equal to it: its term at a tuple `a`
-is the presheaf at the categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`, which `limit`
-chooses and which equals `openCoverTupleIntersection U a` only propositionally. Its columns would
-then be cochains of other subspaces than the intersections, joined to them by `eqToHom`, and the
-coaugmentation would start from the cochains of the subspace `⊤` rather than from those of `Y`.
+Tau Ceti's `TauCeti.CategoryTheory.cechComplexFunctor`
+(`CategoryTheory/Sites/SheafCohomology/Cech/Basic.lean`), applied to the presheaf
+`V ↦ C(V; L|V)` on `Opens Y`, gives a complex isomorphic to this one but not equal to it: its term
+at a tuple `a` is the presheaf at the categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`, which
+`limit` chooses and which equals `openCoverTupleIntersection U a` only propositionally. Its columns
+are cochains of other subspaces than the intersections, joined to them by `eqToHom`, and its
+coaugmentation starts from the cochains of the subspace `⊤` rather than from those of `Y`.
+The isomorphism between the two is `cechComplexRestrictCochainComplexPresheafIso`, and
+`cechTotalComplexRestrictIntCochainComplexPresheafIso` compares the totals over `ℤ`; both are in
+`SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology`.
 So the cosimplicial object is written out here, over the intersections themselves, and the double
 complex is the unfolded body of its alternating coface map complex (`cechSingularBicomplex_eq`).
 The formula for the Čech differential, `cechSingularBicomplex_d_π`, and its proof follow Tau
