@@ -6,14 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Flow.Basic
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import SymplecticGeometry.Geometry.Manifold.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.Flow.Variational
-import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
@@ -39,15 +40,13 @@ The derivative of `K` is computed in an extended chart `e` around `φ u₀ x`: n
 `(P⁻¹ J)' = -P⁻¹ A P P⁻¹ J + P⁻¹ (A J + b) = P⁻¹ b`. The argument is that of Tau Ceti's
 `TauCeti.fst_fderiv_perturbedFlow_apply_eq_neg_integral` in a normed space, adapted here to a
 manifold, where it runs chart by chart; that theorem is stated for the negative gradient flow, so
-its right-hand side carries a minus sign that does not appear here.
+its right-hand side carries a minus sign that does not appear here. The derivative of `P⁻¹ J` is
+Tau Ceti's `HasDerivAt.clm_inverse_apply_of_completeSpace`, and `P⁻¹` is read off by
+`TauCeti.ringInverse_mfderiv_extChartAt_comp_flowOf_apply` and `b` by
+`VectorField.sum_smul_mpullbackWithin_extChartAt_symm_apply`.
 
 ## Main declarations
 
-* `TauCeti.isInvertible_mfderiv_extChartAt_comp_flowOf`,
-  `TauCeti.ringInverse_mfderiv_extChartAt_comp_flowOf_apply`: read in a chart, the differential
-  of a flow map is invertible, and its inverse is the differential of the flow map back.
-* `TauCeti.sum_smul_mpullbackWithin_extChartAt_symm_apply`: the chart reading of a linear
-  combination of vector fields.
 * `TauCeti.hasDerivAt_mfderiv_flowOf_neg_mfderiv_flowOf_add_sum_smul`: the derivative of the
   parameter derivative transported back to the initial point.
 * `TauCeti.continuous_mfderiv_flowOf_neg_apply_sum_smul`: the transported perturbation depends
@@ -66,65 +65,6 @@ open Set Filter
 open scoped ContDiff Manifold Topology
 
 namespace TauCeti
-
-section Chart
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I 1 M]
-
-/-- **The differential of a flow map read in a chart is invertible.** Let `v` be a `C¹` vector
-field on a Hausdorff boundaryless manifold modelled on a finite-dimensional space, `(u, x)` a
-point of the domain of its flow `φ = flowOf v`, and `e = extChartAt I z` an extended chart whose
-source contains `φᵤ x`. Then `d(e ∘ φᵤ)ₓ` is invertible. -/
-theorem isInvertible_mfderiv_extChartAt_comp_flowOf [T2Space M]
-    {v : (x : M) → TangentSpace I x} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-    {u : ℝ} {x z : M} (hu : (u, x) ∈ flowDomain v)
-    (hy : flowOf v u x ∈ (extChartAt I z).source) :
-    (mfderiv I 𝓘(ℝ, E) (extChartAt I z ∘ flowOf v u) x).IsInvertible := by
-  have he := mdifferentiableAt_extChartAt (I := I) (x := z)
-    (by rwa [← extChartAt_source I] : flowOf v u x ∈ (chartAt H z).source)
-  rw [mfderiv_comp x he (mdifferentiableAt_flowOf_apply hv hu)]
-  exact (isInvertible_mfderiv_extChartAt hy).comp
-    ((isInvertible_mfderiv_iff_injective rfl).2 (bijective_mfderiv_flowOf hv hu).1)
-
-/-- **The inverse of the differential of a flow map read in a chart.** In the setting of
-`TauCeti.isInvertible_mfderiv_extChartAt_comp_flowOf`, the inverse of `d(e ∘ φᵤ)ₓ` sends the
-chart reading `de w` of a tangent vector `w` at `φᵤ x` to `dφ₋ᵤ w`. -/
-theorem ringInverse_mfderiv_extChartAt_comp_flowOf_apply [T2Space M]
-    {v : (x : M) → TangentSpace I x} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-    {u : ℝ} {x z : M} (hu : (u, x) ∈ flowDomain v)
-    (hy : flowOf v u x ∈ (extChartAt I z).source) (w : TangentSpace I (flowOf v u x)) :
-    Ring.inverse (M₀ := E →L[ℝ] E) (mfderiv I 𝓘(ℝ, E) (extChartAt I z ∘ flowOf v u) x)
-        (mfderiv I 𝓘(ℝ, E) (extChartAt I z) (flowOf v u x) w) =
-      (mfderiv I I (flowOf v (-u)) (flowOf v u x) w : E) := by
-  have he := mdifferentiableAt_extChartAt (I := I) (x := z)
-    (by rwa [← extChartAt_source I] : flowOf v u x ∈ (chartAt H z).source)
-  have hinv := isInvertible_mfderiv_extChartAt_comp_flowOf hv hu hy
-  rw [mfderiv_comp x he (mdifferentiableAt_flowOf_apply hv hu)] at hinv ⊢
-  rw [ContinuousLinearMap.ringInverse_eq_inverse]
-  refine hinv.inverse_apply_eq.mpr ?_
-  -- The composite is applied to a vector at `flowOf v (-u) (flowOf v u x)`, a point equal to
-  -- `x` but not by definition, so `ContinuousLinearMap.comp_apply` cannot rewrite it; both
-  -- tangent spaces are `E`, and the composite applies the two maps in turn by definition.
-  exact congrArg (fun a : E ↦ (mfderiv I 𝓘(ℝ, E) (extChartAt I z) (flowOf v u x) a : E))
-    (mfderiv_flowOf_mfderiv_flowOf_neg_apply hv hu w).symm
-
-omit [FiniteDimensional ℝ E] in
-/-- **The chart reading of a linear combination of vector fields.** On a boundaryless model, the
-inverse-chart pullbacks of vector fields `Y i`, combined with coefficients `w i` at the chart
-image of a point `y` of the chart source, give the image of `∑ i, w i • Y i y` under the
-derivative of the chart. -/
-theorem sum_smul_mpullbackWithin_extChartAt_symm_apply {ι : Type*} [Fintype ι] (w : ι → ℝ)
-    (Y : ι → (x : M) → TangentSpace I x) {y z : M} (hy : y ∈ (extChartAt I z).source) :
-    ∑ i, w i • (show E from VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I z).symm (Y i)
-        (range I) (extChartAt I z y)) =
-      mfderiv I 𝓘(ℝ, E) (extChartAt I z) y (∑ i, w i • Y i y) := by
-  simp only [map_sum, map_smul, I.range_eq_univ, VectorField.mpullbackWithin_univ]
-  exact Finset.sum_congr rfl fun i _ ↦ congrArg (w i • ·)
-    (VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv _ hy (by simp [I.range_eq_univ]))
-
-end Chart
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -170,32 +110,21 @@ theorem hasDerivAt_mfderiv_flowOf_neg_mfderiv_flowOf_add_sum_smul (x : M) (w : �
   have hJ : HasDerivAt J (A (J t) + b) t :=
     hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul hX₀ hY hz w
   -- `P t` is invertible, with inverse `de v ↦ dφ₋ₜ v`.
-  have hPu : IsUnit (P t) := ContinuousLinearMap.isInvertible_iff_isUnit.1
-    (isInvertible_mfderiv_extChartAt_comp_flowOf hv ht hz)
-  have hinvP := (hasFDerivAt_ringInverse (𝕜 := ℝ) hPu.unit).comp_hasDerivAt t
-    (hPu.unit_spec ▸ hP)
-  rw [hPu.unit_spec] at hinvP
-  have hK := hinvP.clm_apply hJ
-  refine (hK.congr_of_eventuallyEq ?_).congr_deriv ?_
+  have hPi : (P t).IsInvertible := isInvertible_mfderiv_extChartAt_comp_flowOf hv ht hz
+  refine ((hP.clm_inverse_apply_of_completeSpace hPi hJ).congr_of_eventuallyEq ?_).congr_deriv ?_
   · filter_upwards [hnear] with u hu
+    rw [← ContinuousLinearMap.ringInverse_eq_inverse]
     exact (ringInverse_mfderiv_extChartAt_comp_flowOf_apply hv (hcomplete.mem_flowDomain u x)
       hu _).symm
-  · -- `(P⁻¹ J)' = -P⁻¹ A P P⁻¹ J + P⁻¹ (A J + b) = P⁻¹ b`.
-    have hPP : P t * Ring.inverse (P t) = 1 := Ring.mul_inverse_cancel _ hPu
+  · -- `(P⁻¹ J)' = P⁻¹ (A J + b) - P⁻¹ A P P⁻¹ J = P⁻¹ b`.
     have hb : b = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z (∑ i, w i • Y i z) :=
-      sum_smul_mpullbackWithin_extChartAt_symm_apply w Y hz
-    have hfin : Ring.inverse (P t) b =
+      VectorField.sum_smul_mpullbackWithin_extChartAt_symm_apply w Y hz
+    have hfin : (P t).inverse b =
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ (-t)) z (∑ i, w i • Y i z) : E) := by
-      rw [hb]
+      rw [hb, ← ContinuousLinearMap.ringInverse_eq_inverse]
       exact ringInverse_mfderiv_extChartAt_comp_flowOf_apply hv ht hz _
-    rw [← hfin]
-    have hPP' : ∀ v, P t (Ring.inverse (P t) v) = v := fun v ↦ by
-      simpa using DFunLike.congr_fun hPP v
-    have hUi : (↑hPu.unit⁻¹ : E →L[ℝ] E) = Ring.inverse (P t) := by
-      rw [← Ring.inverse_unit, hPu.unit_spec]
-    rw [neg_apply, ContinuousLinearMap.mulLeftRight_apply, neg_apply, hUi, mul_apply_eq_comp,
-      mul_apply_eq_comp, ContinuousLinearMap.comp_apply, hPP', map_add, Function.comp_apply]
-    abel
+    rw [← hfin, ContinuousLinearMap.comp_apply, hPi.self_apply_inverse, map_add,
+      add_sub_cancel_left]
 
 /-- **The transported perturbation is continuous in the time.** In the setting of
 `TauCeti.contMDiff_flowOf_add_sum_smul`, with `φ = flowOf X₀`, the vector
@@ -217,8 +146,7 @@ theorem continuous_mfderiv_flowOf_neg_apply_sum_smul (x : M) (w : ι → ℝ) :
   have hP : ContinuousAt P t := (hasDerivAt_mfderiv_extChartAt_comp_flowOf hv ht hz).continuousAt
   have hPu : IsUnit (P t) := ContinuousLinearMap.isInvertible_iff_isUnit.1
     (isInvertible_mfderiv_extChartAt_comp_flowOf hv ht hz)
-  have hinv : ContinuousAt (fun u ↦ Ring.inverse (P u)) t :=
-    (hPu.unit_spec ▸ NormedRing.inverse_continuousAt hPu.unit).comp hP
+  have hinv : ContinuousAt (fun u ↦ Ring.inverse (P u)) t := hP.ringInverse hPu
   -- The chart reading of the perturbation along the orbit.
   set b : ℝ → E := fun u ↦ ∑ i, w i • (show E from VectorField.mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
     e.symm (Y i) (range 𝓘(ℝ, E)) (e (flowOf X₀ u x)))
@@ -234,7 +162,7 @@ theorem continuous_mfderiv_flowOf_neg_apply_sum_smul (x : M) (w : ι → ℝ) :
   refine (hinv.clm_apply hb).congr ?_
   filter_upwards [hnear] with u hu
   simp only [b]
-  rw [sum_smul_mpullbackWithin_extChartAt_symm_apply w Y hu]
+  rw [VectorField.sum_smul_mpullbackWithin_extChartAt_symm_apply w Y hu]
   exact ringInverse_mfderiv_extChartAt_comp_flowOf_apply hv (hcomplete.mem_flowDomain u x) hu _
 
 /-- **Duhamel's formula for a perturbed flow.** In the setting of
