@@ -98,6 +98,7 @@ theorem tamesSmoothFamily_iff {Jfam : P → SmoothAlmostComplexStructure I M} :
 
 /-- The frozen structures of a smooth domain-dependent structure form a smooth family of
 `σ`-tame structures exactly when `σ` tames each of them. -/
+@[simp]
 theorem tamesSmoothFamily_freezeSmooth_iff
     (K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤) :
     σ.TamesSmoothFamily IP K.freezeSmooth ↔ ∀ p, σ.Tames (K.freezeSmooth p) :=
@@ -111,6 +112,7 @@ theorem tamesSmoothFamily_const {J : SmoothAlmostComplexStructure I M} (hJ : σ.
 
 /-- Over a nonempty parameter space, the constant family at `J` is a smooth family of `σ`-tame
 structures exactly when `σ` tames `J`. -/
+@[simp]
 theorem tamesSmoothFamily_const_iff [Nonempty P] {J : SmoothAlmostComplexStructure I M} :
     σ.TamesSmoothFamily IP (fun _ : P ↦ J) ↔ σ.Tames J :=
   ⟨fun h ↦ h.tames (Classical.arbitrary P), tamesSmoothFamily_const⟩
