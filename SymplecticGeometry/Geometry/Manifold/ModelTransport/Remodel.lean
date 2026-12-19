@@ -49,7 +49,7 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 1 (smooth structures and the smooth manifold chart lemma).
 -/
 

@@ -55,7 +55,7 @@ diffeomorphism it gives, followed by the inclusion of `U`, is the one sought.
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4.
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Theorem 6.24.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Theorem 6.24.
 -/
 
 public section

@@ -23,7 +23,7 @@ submersions, so that it can move to Tau Ceti unchanged.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
   Mathematics 218, Springer, 2013, Chapter 14 (pullbacks of differential forms).
 -/
 

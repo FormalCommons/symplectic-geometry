@@ -38,8 +38,8 @@ becomes `A₀`.
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7
   (connection forms on circle bundles and their curvature) and §7.4.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 17 (the Poincaré lemma).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 17 (the Poincaré lemma).
 -/
 
 public section

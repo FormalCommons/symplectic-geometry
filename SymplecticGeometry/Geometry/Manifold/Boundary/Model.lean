@@ -32,7 +32,7 @@ flow-out theorem at the boundary.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218, 2013,
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218, 2013,
   Chapter 9 (the flow-out theorem 9.20).
 -/
 
