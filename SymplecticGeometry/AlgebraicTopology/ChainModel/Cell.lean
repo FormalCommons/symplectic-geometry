@@ -1152,7 +1152,6 @@ theorem prodComm_toPLHomeomorph :
       OrderedTriangulation.prodComm X.triangulation Y.triangulation :=
   (rfl)
 
-@[simp]
 theorem prodComm_idxIso :
     (prodComm X Y).idxIso = (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx) :=
   (rfl)
@@ -1161,8 +1160,14 @@ theorem prodComm_idxIso :
 -- triangulations only after unfolding `PLCell.prod` (`prod_triangulation`), so the lemmas of
 -- `OrderedTriangulation.prodComm` and `OrderedTriangulation.prodAssoc` cannot be rewritten with
 -- and are applied as terms.
+--
+-- `coe_prodComm`, `coe_prodAssoc`, `coe_prodAssoc_symm`, `prodComm_idxIso` and
+-- `prodAssoc_idxIso` are not `@[simp]`: their right sides are maps of `X × Y` and of
+-- `X.Idx × Y.Idx` taken at the types of `X.prod Y`, which are products only after unfolding
+-- `PLCell.prod`, so Mathlib's simp lemmas on products do not apply after rewriting with them, and
+-- rewriting the coercion first would keep `Iso.symm_apply_apply` from applying. The `@[simp]`
+-- lemmas at the end of this section give the coordinates of the images instead.
 
-@[simp]
 theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) :=
   (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodComm _ _)
 
@@ -1178,17 +1183,95 @@ theorem prodAssoc_toPLHomeomorph :
       OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation :=
   (rfl)
 
-@[simp]
 theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y.Idx Z.Idx :=
   (rfl)
 
-@[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z :=
   (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodAssoc _ _ _)
 
-@[simp]
 theorem coe_prodAssoc_symm : ⇑(prodAssoc X Y Z).symm = (Equiv.prodAssoc X Y Z).symm :=
   (Iso.coe_toPLHomeomorph_symm _).symm.trans (OrderedTriangulation.coe_prodAssoc_symm _ _ _)
+
+@[simp]
+theorem fst_prodComm_apply (p : X.prod Y) : (prodComm X Y p).1 = p.2 := by
+  rw [coe_prodComm]
+  exact Prod.fst_swap
+
+@[simp]
+theorem snd_prodComm_apply (p : X.prod Y) : (prodComm X Y p).2 = p.1 := by
+  rw [coe_prodComm]
+  exact Prod.snd_swap
+
+/-- The symmetry `prodComm Y X` undoes the symmetry `prodComm X Y`. -/
+@[simp]
+theorem prodComm_apply_prodComm_apply (p : X.prod Y) : prodComm Y X (prodComm X Y p) = p := by
+  rw [← prodComm_symm]
+  exact (prodComm X Y).symm_apply_apply p
+
+@[simp]
+theorem fst_prodAssoc_apply (p : (X.prod Y).prod Z) : (prodAssoc X Y Z p).1 = p.1.1 := by
+  rw [coe_prodAssoc]
+  exact congrArg Prod.fst (Equiv.prodAssoc_apply X Y Z p)
+
+@[simp]
+theorem snd_prodAssoc_apply (p : (X.prod Y).prod Z) :
+    (prodAssoc X Y Z p).2 = ((p.1.2, p.2) : Y.prod Z) := by
+  rw [coe_prodAssoc]
+  exact congrArg Prod.snd (Equiv.prodAssoc_apply X Y Z p)
+
+@[simp]
+theorem fst_prodAssoc_symm_apply (p : X.prod (Y.prod Z)) :
+    ((prodAssoc X Y Z).symm p).1 = ((p.1, p.2.1) : X.prod Y) := by
+  rw [coe_prodAssoc_symm]
+  exact congrArg Prod.fst (Equiv.prodAssoc_symm_apply X Y Z p)
+
+@[simp]
+theorem snd_prodAssoc_symm_apply (p : X.prod (Y.prod Z)) :
+    ((prodAssoc X Y Z).symm p).2 = p.2.2 := by
+  rw [coe_prodAssoc_symm]
+  exact congrArg Prod.snd (Equiv.prodAssoc_symm_apply X Y Z p)
+
+@[simp]
+theorem fst_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
+    ((prodComm X Y).idxIso s : Y.Idx × X.Idx).1 = (s : X.Idx × Y.Idx).2 := by
+  rw [prodComm_idxIso]
+  exact Prod.fst_swap
+
+@[simp]
+theorem snd_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
+    ((prodComm X Y).idxIso s : Y.Idx × X.Idx).2 = (s : X.Idx × Y.Idx).1 := by
+  rw [prodComm_idxIso]
+  exact Prod.snd_swap
+
+@[simp]
+theorem fst_prodAssoc_idxIso_apply (s : ((X.prod Y).prod Z).Idx) :
+    ((prodAssoc X Y Z).idxIso s : X.Idx × (Y.prod Z).Idx).1 =
+      ((s : (X.prod Y).Idx × Z.Idx).1 : X.Idx × Y.Idx).1 := by
+  rw [prodAssoc_idxIso]
+  exact congrArg Prod.fst (OrderIso.prodAssoc_apply X.Idx Y.Idx Z.Idx s)
+
+@[simp]
+theorem snd_prodAssoc_idxIso_apply (s : ((X.prod Y).prod Z).Idx) :
+    ((prodAssoc X Y Z).idxIso s : X.Idx × (Y.prod Z).Idx).2 =
+      ((((s : (X.prod Y).Idx × Z.Idx).1 : X.Idx × Y.Idx).2, (s : (X.prod Y).Idx × Z.Idx).2) :
+        Y.Idx × Z.Idx) := by
+  rw [prodAssoc_idxIso]
+  exact congrArg Prod.snd (OrderIso.prodAssoc_apply X.Idx Y.Idx Z.Idx s)
+
+@[simp]
+theorem fst_prodAssoc_idxIso_symm_apply (s : (X.prod (Y.prod Z)).Idx) :
+    ((prodAssoc X Y Z).idxIso.symm s : (X.prod Y).Idx × Z.Idx).1 =
+      (((s : X.Idx × (Y.prod Z).Idx).1, ((s : X.Idx × (Y.prod Z).Idx).2 : Y.Idx × Z.Idx).1) :
+        X.Idx × Y.Idx) := by
+  rw [prodAssoc_idxIso]
+  exact congrArg Prod.fst (OrderIso.prodAssoc_symm_apply X.Idx Y.Idx Z.Idx s)
+
+@[simp]
+theorem snd_prodAssoc_idxIso_symm_apply (s : (X.prod (Y.prod Z)).Idx) :
+    ((prodAssoc X Y Z).idxIso.symm s : (X.prod Y).Idx × Z.Idx).2 =
+      ((s : X.Idx × (Y.prod Z).Idx).2 : Y.Idx × Z.Idx).2 := by
+  rw [prodAssoc_idxIso]
+  exact congrArg Prod.snd (OrderIso.prodAssoc_symm_apply X.Idx Y.Idx Z.Idx s)
 
 end ProdIso
 
