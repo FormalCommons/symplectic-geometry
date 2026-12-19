@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
-# Extension by zero: degreewise monomorphisms and limits
+# Extension of chain maps along an embedding of complex shapes
 
 Extending a chain map along an embedding of complex shapes `e` keeps it a monomorphism in each
 degree (`HomologicalComplex.mono_extendMap_f`): in a degree `e.f i` the extended map is the map in
@@ -21,6 +21,10 @@ Extension by zero also preserves the limits of every shape that the category has
 (`ComplexShape.Embedding.extendFunctor`): in a degree `e.f i` it is evaluation in degree `i`,
 and in the other degrees it is zero. The proof is that of Tau Ceti's instance for colimits, in
 `TauCeti.Algebra.Homology.Embedding.MapExtend`.
+
+For a functor `F` of two variables to complexes, the functor `Functor.uncurry.obj F` followed by
+the extension along `e` sends a map `(𝟙 M, g)` to the extension of `(F.obj M).map g`
+(`ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod`).
 -/
 
 public section
@@ -48,9 +52,10 @@ end HomologicalComplex
 namespace ComplexShape.Embedding
 
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
-  (C : Type*) [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
+  {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
   {J : Type*} [Category* J] [HasLimitsOfShape J C]
 
+variable (C) in
 /-- Extension by zero along an embedding of complex shapes preserves limits: in a degree `e.f i`
 it is evaluation in degree `i`, and in the other degrees it is zero. -/
 instance : PreservesLimitsOfShape J (e.extendFunctor C) :=
@@ -60,6 +65,15 @@ instance : PreservesLimitsOfShape J (e.extendFunctor C) :=
       exact preservesLimitsOfShape_of_natIso (e.extendFunctorCompEvalIso C hi).symm
     · exact Functor.preservesLimitsOfShape_of_isZero _
         (Functor.isZero _ fun K ↦ K.isZero_extend_X e i' fun i h ↦ hi' ⟨i, h⟩) _
+
+/-- With the identity in the first variable, `Functor.uncurry.obj F` followed by the extension
+along `e` sends a map `g` in the second variable to the extension of `(F.obj M).map g`. -/
+lemma uncurry_comp_extendFunctor_map_id_prod {D₁ D₂ : Type*} [Category* D₁] [Category* D₂]
+    (F : D₁ ⥤ D₂ ⥤ HomologicalComplex C c) (M : D₁) {X Y : D₂} (g : X ⟶ Y) :
+    (Functor.uncurry.obj F ⋙ e.extendFunctor C).map ((𝟙 M, g) : (M, X) ⟶ (M, Y)) =
+      HomologicalComplex.extendMap ((F.obj M).map g) e := by
+  simp only [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id,
+    NatTrans.id_app, Category.id_comp, extendFunctor_map]
 
 end ComplexShape.Embedding
 

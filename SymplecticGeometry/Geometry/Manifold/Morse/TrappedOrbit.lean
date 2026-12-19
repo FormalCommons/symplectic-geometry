@@ -77,8 +77,7 @@ The backward statement then follows from `Flow.exists_forall_ge_mapsTo_neg` as b
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Proposition 2.1.6.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Proposition 2.1.6.
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012]
 -/
 
