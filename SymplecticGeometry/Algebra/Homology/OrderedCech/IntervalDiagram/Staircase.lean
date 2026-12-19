@@ -11,6 +11,7 @@ public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
 public import SymplecticGeometry.GroupTheory.Perm.Shuffle
 import SymplecticGeometry.Data.Finset.Sort
+import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.PrefixCount
 
 /-!
@@ -144,11 +145,6 @@ lemma staircaseSnd_succ (k : Fin n) :
   have h₂ := staircaseFst_add_staircaseSnd c (k.val + 1)
   rw [staircaseFst_succ] at h₂
   split_ifs at h₂ ⊢ <;> omega
-
-/-- At a position of `c`, the count of the first factor goes up by one. -/
-lemma staircaseFst_succ_of_mem {k : Fin n} (hk : k ∈ c) :
-    staircaseFst c (k.val + 1) = staircaseFst c k.val + 1 := by
-  simp [staircaseFst_succ, hk]
 
 /-- At a position outside `c`, the count of the second factor goes up by one. -/
 lemma staircaseSnd_succ_of_notMem {k : Fin n} (hk : k ∉ c) :
@@ -533,8 +529,8 @@ theorem staircaseFlag_map_succAboveEmb_erase_succ (hσ : #σ = p + 1) (hτ : #τ
     rw [← staircaseSnd_succ_of_notMem c (hk ⟨k, hk'⟩ rfl)]
     exact monotone_staircaseSnd c h
   congr 4 <;> refine Fin.ext ?_ <;>
-    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.succAbove,
-      Fin.lt_def, Fin.val_castSucc, apply_ite Fin.val, Fin.val_succ] <;>
+    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_succ] <;>
     split_ifs <;> first | rfl | omega
 
 /-- Inserting a step in the second factor at position `k` into a `(p, q)`-shuffle `c` whose
@@ -562,8 +558,8 @@ theorem staircaseFlag_map_succAboveEmb_erase_castSucc (hσ : #σ = p + 1) (hτ :
     rw [e]
     exact Nat.succ_le_succ (monotone_staircaseSnd c (show l.val ≤ k.val - 1 by omega))
   congr 4 <;> refine Fin.ext ?_ <;>
-    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.succAbove,
-      Fin.lt_def, Fin.val_castSucc, apply_ite Fin.val, Fin.val_succ] <;>
+    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_castSucc] <;>
     split_ifs <;> first | rfl | omega
 
 /-- Inserting a step in the first factor at position `k` into a `(p, q)`-shuffle `c` whose
@@ -591,13 +587,12 @@ theorem staircaseFlag_insert_map_succAboveEmb_erase_succ (hσ : #σ = p + 1 + 1)
     monotone_staircaseFst c h
   have h₂ : k.val < l.val → staircaseFst c k + 1 ≤ staircaseFst c l := fun h ↦ by
     have hk' : k.val < p + q := lt_of_lt_of_le h (Nat.lt_succ_iff.1 l.isLt)
-    rw [← staircaseFst_succ_of_mem c (hk ⟨k, hk'⟩ rfl)]
+    rw [← (mem_iff_staircaseFst_succ c _).1 (hk ⟨k, hk'⟩ rfl)]
     exact monotone_staircaseFst c h
   congr 4 <;> refine Fin.ext ?_ <;>
     simp only [staircaseFst_map_finCongr, staircaseSnd_map_finCongr,
-      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.succAbove,
-      Fin.lt_def, Fin.val_castSucc, apply_ite Fin.val, Fin.val_succ, Fin.val_cast,
-      finCongr_apply] <;>
+      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_succ, Fin.val_cast, finCongr_apply] <;>
     split_ifs <;> first | rfl | omega
 
 /-- Inserting a step in the first factor at position `k` into a `(p, q)`-shuffle `c` whose
@@ -625,16 +620,15 @@ theorem staircaseFlag_insert_map_succAboveEmb_erase_castSucc (hσ : #σ = p + 1 
     monotone_staircaseFst c h
   have h₂ : l.val < k.val → staircaseFst c l + 1 ≤ staircaseFst c k := fun h ↦ by
     have hk' : k.val - 1 < p + q := by omega
-    have e := staircaseFst_succ_of_mem c
+    have e := (mem_iff_staircaseFst_succ c _).1
       (hk ⟨k.val - 1, hk'⟩ (show k.val - 1 + 1 = k.val by omega))
     simp only [show k.val - 1 + 1 = k.val by omega] at e
     rw [e]
     exact Nat.succ_le_succ (monotone_staircaseFst c (show l.val ≤ k.val - 1 by omega))
   congr 4 <;> refine Fin.ext ?_ <;>
     simp only [staircaseFst_map_finCongr, staircaseSnd_map_finCongr,
-      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.succAbove,
-      Fin.lt_def, Fin.val_castSucc, apply_ite Fin.val, Fin.val_succ, Fin.val_cast,
-      finCongr_apply] <;>
+      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_castSucc, Fin.val_cast, finCongr_apply] <;>
     split_ifs <;> first | rfl | omega
 
 end IntervalDiagram

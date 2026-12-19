@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Data.Finset.Sort
+import TauCeti.Data.Finset.Sort
 
 /-!
 # Increasing enumerations of images and of sets with an element removed
@@ -20,8 +21,8 @@ one element removed.
 * `Finset.orderEmbOfFin_map_of_strictMonoOn`: the increasing enumeration of `s.map e`, for an
   embedding `e` that is increasing on `s`, is `e` applied to that of `s`.
 * `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
-  the elements of `s` at the positions `i.succAbove l`. Its proof follows the step on
-  enumerations in Tau Ceti's `SSet.stdSimplex.δ_objMk_orderEmbOfFin`.
+  the elements of `s` at the positions `i.succAbove l`. It specializes Tau Ceti's
+  `Finset.removeNth_orderEmbOfFin_symm_eq` to an element given by its index.
 -/
 
 public section
@@ -39,15 +40,14 @@ theorem orderEmbOfFin_map_of_strictMonoOn {α β : Type*} [LinearOrder α] [Line
   exact he (orderEmbOfFin_mem ..) (orderEmbOfFin_mem ..) ((orderEmbOfFin _ _).strictMono hij)
 
 /-- Removing the `i`-th smallest element of a finite set of a linear order: the `l`-th smallest
-element of what remains is the `i.succAbove l`-th smallest element of the set. -/
+element of what remains is the `i.succAbove l`-th smallest element of the set. This is Tau Ceti's
+`Finset.removeNth_orderEmbOfFin_symm_eq` for the element `s.orderEmbOfFin h i`. -/
 theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
     (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m)
     (l : Fin m) :
-    (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) :=
-  congrFun (orderEmbOfFin_unique h' (f := fun l ↦ s.orderEmbOfFin h (i.succAbove l))
-    (fun l ↦ mem_erase.2 ⟨fun hl ↦ i.succAbove_ne l ((s.orderEmbOfFin h).injective hl),
-      s.orderEmbOfFin_mem h _⟩)
-    ((s.orderEmbOfFin h).strictMono.comp (Fin.strictMono_succAbove i))).symm l
+    (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) := by
+  rw [← removeNth_orderEmbOfFin_symm_eq _ s (s.orderEmbOfFin_mem h i) h h']
+  simp [Fin.removeNth, ← coe_orderIsoOfFin_apply]
 
 end Finset
 
