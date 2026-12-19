@@ -117,12 +117,6 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
           C.exists_iso_contractTail_contractBridge_of_ne hv₂ hg₂ hv₁ hg₁ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, ⟨Groupoid.inv e⟩⟩
     | @bridge v₂ hv₂ hg₂ =>
-      have hbridge₁ := hv₁.flagPoint_fst_eq_iff
-      have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
-      have hm₁ := hv₁.point_fst_ne
-      have hbridge₂ := hv₂.flagPoint_fst_eq_iff
-      have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
-      have hm₂ := hv₂.point_fst_ne
       by_cases hne : v₁ = v₂
       · subst hne
         exact ⟨_, _, .refl, .refl, ⟨𝟙 _⟩⟩
@@ -132,8 +126,8 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
           C.exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq hrange hne hv₁ hg₁ hv₂
             hg₂ hj
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
-      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractBridge_iso hne hbridge₁
-          hp₁ hm₁ hg₁ hbridge₂ hp₂ hm₂ hg₂ fun k hk ↦ hadj ⟨k, hk⟩
+      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractBridge_iso hne hv₁ hg₁ hv₂
+          hg₂ fun k hk ↦ hadj ⟨k, hk⟩
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve

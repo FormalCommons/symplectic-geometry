@@ -12,7 +12,7 @@ public import SymplecticGeometry.Algebra.Homology.HomologicalComplexLimits
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Presheaf
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.SmallRows
-import SymplecticGeometry.Topology.Sheaves.Cech.HypercohomologyAugmentation
+import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.Augmentation
 import TauCeti.Topology.Sets.Opens
 
 /-!
