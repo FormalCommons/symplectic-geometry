@@ -84,8 +84,8 @@ the pull-backs of `β` are `Ad(exp (-t ξ)) ∘ β`, whose velocity at `0` is `-
 * S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963,
   Chapter II, §5 (tensorial forms of type `ad` on a principal bundle; basic forms are the
   pull-backs of forms on the base).
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 14.35 (Cartan's formula for the Lie derivative of forms).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorem 14.35 (Cartan's formula for the Lie derivative of forms).
 -/
 
 public section

@@ -37,7 +37,7 @@ form an interval, by monotonicity of `g` and convexity of the ball
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 5, for slice charts of embedded submanifolds.
 -/
 
