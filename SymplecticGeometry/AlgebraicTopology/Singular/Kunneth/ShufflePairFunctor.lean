@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Singular.Kunneth.Pair
+import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.Algebra.Homology.Monoidal.Basic
 
@@ -48,6 +50,8 @@ public noncomputable section
 universe u
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomologicalComplex
+
+open scoped ChainComplex
 
 namespace TopCat
 
@@ -95,6 +99,53 @@ theorem singularChainComplexFunctorShufflePair_naturality {X' Y' : TopCat.{u}} {
     ← mapBifunctorMap_comp_assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id,
     eqToHom_trans_assoc, Category.id_comp]
   rw [mapBifunctorMap_comp_assoc, reassoc_of% h]
+
+/-- Naturality of `TopCat.singularChainComplexFunctorShufflePair` in the coefficients, from
+`TopCat.shufflePair_coefficient_naturality`. -/
+@[reassoc]
+theorem singularChainComplexFunctorShufflePair_coefficient_naturality {R' S' : C} (f : R ⟶ R')
+    (g : S ⟶ S') :
+    (((TopPair.singularChainComplexFunctor C).map f).app (TopPair.ofSubset A) ⊗ₘ
+        ((TopPair.singularChainComplexFunctor C).map g).app (TopPair.ofSubset B)) ≫
+        singularChainComplexFunctorShufflePair X Y A B R' S' =
+      singularChainComplexFunctorShufflePair X Y A B R S ≫
+        ((TopPair.singularChainComplexFunctor C).map (f ⊗ₘ g)).app _ := by
+  have h := shufflePair_coefficient_naturality X Y A B R S f g
+  simp only [tensorHom_eq_mapBifunctorMap] at h ⊢
+  simp only [singularChainComplexFunctorShufflePair_def,
+    TopPair.singularChainComplexFunctor_map_app, tensorHom_eq_mapBifunctorMap,
+    ← mapBifunctorMap_comp_assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id,
+    eqToHom_trans_assoc, Category.id_comp]
+  rw [mapBifunctorMap_comp_assoc, reassoc_of% h]
+
+/-- **Associativity of the shuffle map of pairs**, `TopCat.shufflePair_assoc`, read in the values
+of `TopPair.singularChainComplexFunctor`. -/
+@[reassoc]
+theorem singularChainComplexFunctorShufflePair_assoc (Z : TopCat.{u}) (D : Set Z) (T : C) :
+    (singularChainComplexFunctorShufflePair X Y A B R S ▷
+        ((TopPair.singularChainComplexFunctor C).obj T).obj (TopPair.ofSubset D)) ≫
+      singularChainComplexFunctorShufflePair (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D
+          (R ⊗ S) T ≫
+        ((TopPair.singularChainComplexFunctor C).map (α_ R S T).hom).app _ ≫
+          ((TopPair.singularChainComplexFunctor C).obj (R ⊗ (S ⊗ T))).map
+            (TopPair.ofSubsetMap (α_ X Y Z).hom
+              (mapsTo_associator_hom_preimage_union X Y Z A B D)) =
+      (α_ _ _ _).hom ≫
+        (((TopPair.singularChainComplexFunctor C).obj R).obj (TopPair.ofSubset A) ◁
+          singularChainComplexFunctorShufflePair Y Z B D S T) ≫
+        singularChainComplexFunctorShufflePair X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)
+          R (S ⊗ T) := by
+  rw [← cancel_epi ((eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset A) R).symm ⊗ᵢ
+      eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset B) S).symm) ⊗ᵢ
+      eqToIso (TopPair.singularChainComplexFunctor_obj_obj (C := C) (TopPair.ofSubset D) T).symm).hom,
+    tensorIso_hom, tensorIso_hom, eqToIso.hom, eqToIso.hom, eqToIso.hom,
+    associator_naturality_assoc]
+  simp only [singularChainComplexFunctorShufflePair_def,
+    TopPair.singularChainComplexFunctor_map_app, TopPair.singularChainComplexFunctor_obj_map,
+    Category.assoc, whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc,
+    tensorHom_comp_tensorHom_assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
+    Category.id_comp, Category.comp_id, tensorHom_id, id_tensorHom, id_whiskerRight]
+  exact shufflePair_assoc_assoc X Y Z A B D R S T _
 
 /-- The shuffle map of the pair `(X, A)` with a topological pair `Q`, followed by a map of
 coefficients `μ : R ⊗ S ⟶ T`: `TopCat.singularChainComplexFunctorShufflePair` for `(X, A)` and
