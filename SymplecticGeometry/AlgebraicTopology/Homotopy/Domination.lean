@@ -30,8 +30,9 @@ equivalence, and `X` has CW type by `ContinuousMap.HomotopyEquiv.cwType`.
 
 * J. Milnor, *On spaces having the homotopy type of a CW-complex*, Trans. Amer. Math. Soc. 90
   (1959), 272–280.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1,
-  Propositions 4.13 and 4.22.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 4.1, Propositions 4.13 and
+  4.22.
 -/
 
 public section

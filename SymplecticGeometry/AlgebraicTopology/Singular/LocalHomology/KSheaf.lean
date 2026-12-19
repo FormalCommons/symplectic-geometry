@@ -40,8 +40,9 @@ each compact set.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2.
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3: local homology, computed by
-  excision in a neighbourhood.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
+  computed by excision in a neighbourhood.
 -/
 
 public section
@@ -86,6 +87,70 @@ lemma localHomologyKPresheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomo
     (localHomologyKPresheafPushforwardIso R f hf k).hom.app K =
       localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k :=
   (rfl)
+
+/-! The four lemmas below let `simp` cancel `localHomologyKPresheafPushforwardIso` against its
+inverse after `localHomologyKPresheafPushforwardIso_hom_app` has rewritten the component of the
+isomorphism. As for `localHomologyKPresheafPullbackIso` below, the objects of the composites are
+given explicitly as the objects of the two K-presheaves at `K`, which `simp` leaves there; the
+`_assoc` forms are written out because `@[reassoc]` would give the middle object as the source or
+target of the map of local homology, which is only definitionally equal to it. -/
+
+/-- The map `Hₖ(X, X ∖ f⁻¹(K)) → Hₖ(Y, Y ∖ K)` induced by `f`, followed by the component at `K`
+of the inverse of `localHomologyKPresheafPushforwardIso`, is the identity. -/
+@[simp]
+lemma localHomologyMap_comp_localHomologyKPresheafPushforwardIso_inv_app (f : C(X, Y))
+    (hf : IsHomeomorph f) (k : ℕ) (K : (Compacts (TopCat.of Y))ᵒᵖ) :
+    CategoryStruct.comp
+        (X := ((TopCat.KPresheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
+          (localHomologyKPresheaf R X k)).obj K)
+        (Y := (localHomologyKPresheaf R Y k).obj K)
+        (localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k)
+        ((localHomologyKPresheafPushforwardIso R f hf k).inv.app K) =
+      𝟙 _ := by
+  simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
+    (localHomologyKPresheafPushforwardIso R f hf k).hom_inv_id_app K
+
+@[simp]
+lemma localHomologyMap_comp_localHomologyKPresheafPushforwardIso_inv_app_assoc (f : C(X, Y))
+    (hf : IsHomeomorph f) (k : ℕ) (K : (Compacts (TopCat.of Y))ᵒᵖ) {Z : A}
+    (g : ((TopCat.KPresheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
+      (localHomologyKPresheaf R X k)).obj K ⟶ Z) :
+    CategoryStruct.comp
+        (X := ((TopCat.KPresheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
+          (localHomologyKPresheaf R X k)).obj K)
+        (Y := (localHomologyKPresheaf R Y k).obj K)
+        (localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k)
+        ((localHomologyKPresheafPushforwardIso R f hf k).inv.app K ≫ g) =
+      g := by
+  simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
+    (localHomologyKPresheafPushforwardIso R f hf k).hom_inv_id_app_assoc K g
+
+/-- The component at `K` of the inverse of `localHomologyKPresheafPushforwardIso`, followed by
+the map `Hₖ(X, X ∖ f⁻¹(K)) → Hₖ(Y, Y ∖ K)` induced by `f`, is the identity. -/
+@[simp]
+lemma localHomologyKPresheafPushforwardIso_inv_app_comp_localHomologyMap (f : C(X, Y))
+    (hf : IsHomeomorph f) (k : ℕ) (K : (Compacts (TopCat.of Y))ᵒᵖ) :
+    CategoryStruct.comp
+        (Z := (localHomologyKPresheaf R Y k).obj K)
+        ((localHomologyKPresheafPushforwardIso R f hf k).inv.app K)
+        (localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k) =
+      𝟙 _ := by
+  simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
+    (localHomologyKPresheafPushforwardIso R f hf k).inv_hom_id_app K
+
+@[simp]
+lemma localHomologyKPresheafPushforwardIso_inv_app_comp_localHomologyMap_assoc (f : C(X, Y))
+    (hf : IsHomeomorph f) (k : ℕ) (K : (Compacts (TopCat.of Y))ᵒᵖ) {Z : A}
+    (g : (localHomologyKPresheaf R Y k).obj K ⟶ Z) :
+    (localHomologyKPresheafPushforwardIso R f hf k).inv.app K ≫
+        CategoryStruct.comp
+          (X := ((TopCat.KPresheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
+            (localHomologyKPresheaf R X k)).obj K)
+          (Y := (localHomologyKPresheaf R Y k).obj K)
+          (localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k) g =
+      g := by
+  simpa only [localHomologyKPresheafPushforwardIso_hom_app] using
+    (localHomologyKPresheafPushforwardIso R f hf k).inv_hom_id_app_assoc K g
 
 section OpenEmbedding
 

@@ -57,9 +57,9 @@ The homotopy of `StarConvex.radialProjectionFiberHomotopyEquiv` is Tau Ceti's
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Chapter 0 (the radial deformation retraction of `ℝⁿ ∖ {0}` onto the sphere) and Section 2.2
-  (Example 2.46).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Chapter 0 (the radial deformation
+  retraction of `ℝⁿ ∖ {0}` onto the sphere) and Section 2.2 (Example 2.46).
 -/
 
 public section

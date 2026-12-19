@@ -17,8 +17,9 @@ a map `g : S¹ → S¹` is the degree of `g` times the degree of `γ` (`Circle.d
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §1.1 (the fundamental
-  group of the circle) and §2.2 (degree of a map of spheres).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §1.1 (the fundamental group of the
+  circle) and §2.2 (degree of a map of spheres).
 -/
 
 public section
