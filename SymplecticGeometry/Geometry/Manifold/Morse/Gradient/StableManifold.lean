@@ -185,9 +185,8 @@ theorem exists_isOpen_stableSet_negGradientFlow_eq_graph
       (contMDiff_neg_mgradient (n := n) hfn a)
       (neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints) hA
   -- The energy barrier for `-∇f`, gradient-like for `-f`.
-  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) :=
-    (funext fun _ ↦ mgradient_neg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f) ▸
-      isGradientLike_mgradient g (-f)
+  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) := by
+    simpa only [mgradient_neg'] using isGradientLike_mgradient g (-f)
   have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
   obtain ⟨r₀, hr₀, -, hconf⟩ := hX.exists_forall_mem_source_and_norm_centeredExtChartAt_le
     hf1.neg (g.contMDiff_neg_mgradient hf).continuous ha.neg.eventually_notMem_criticalPoints
@@ -275,9 +274,7 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
   -- derivative `-A`, with the dichotomy `1 - P`.
   have hA' : ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E) =
       vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) (-f)) a := by
-    have hneg : -mgradient 𝓘(ℝ, E) (-f) = -(-mgradient 𝓘(ℝ, E) f) :=
-      congrArg Neg.neg (funext fun _ ↦ mgradient_neg)
-    rw [hneg, vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
+    rw [mgradient_neg', vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
   obtain ⟨hs', hu'⟩ := ContinuousLinearMap.exponential_bounds_neg_one_sub hs hu
   obtain ⟨q, hq, haq, hqy⟩ := exists_mem_maximalAtlas_stableSet_negGradientFlow_iff g hf.neg hn
     hfn.neg ha.neg hA' hP.one_sub ((Commute.one_right _).sub_right hAP).neg_left hα hs' hu'
