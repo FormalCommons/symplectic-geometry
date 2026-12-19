@@ -34,6 +34,11 @@ dimension and so also allows convex sets off the boundary.
   homology of `M` along the preimage of a compact set star-convex about a boundary point vanishes.
 * `SymplecticGeometry.isZero_localHomology_symm_image_closedBall_halfSpace`: the same for a closed
   half-ball.
+* `SymplecticGeometry.isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace`: for
+  a set `N` whose points in a half-ball about `q ∈ N` are those that `φ` sends to the hyperplane,
+  the restriction `Hₖ(N, N ∖ (N ∩ B)) ⟶ Hₖ(N, N ∖ {q})` is an isomorphism for a smaller closed
+  half-ball `B` about `q`: in the chart of `N` to `ker f` that `φ` restricts to, `N ∩ B` is a
+  closed ball, along which Tau Ceti's `TauCeti.isIso_localHomologyRestriction_symm_image` applies.
 
 ## References
 

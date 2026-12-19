@@ -36,6 +36,10 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   such as a finite-dimensional space, the preimages of closed balls `closedBall c s` with
   `0 ≤ s < r` are compact subsets of the preimage of a ball `ball c r` in the target, and every
   compact subset of it lies in one.
+* `OpenPartialHomeomorph.exists_openPartialHomeomorph_ker_halfSpace`: if the points of a set `N`
+  in a half-ball are those that `φ` sends to the hyperplane `f = 0`, then `φ` restricts to a chart
+  of `N` to `ker f` on that half-ball, built by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord`
+  with the projection `ContinuousLinearMap.projKerAlong`.
 * `SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens`: in an
   `(n + 1)`-manifold with boundary `M : Type w`, every neighbourhood of a point `p` of
   `M° ∪ int N` that is not interior to `M` contains a half-ball about `p` inside `M° ∪ int N`,
@@ -43,6 +47,12 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   `ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))` cut out by the first coordinate.
   In that chart a point is interior to `M` exactly when its first coordinate is positive (Tau
   Ceti's `TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`).
+
+The chart of `exists_openPartialHomeomorph_ker_halfSpace` follows Tau Ceti's
+`OpenPartialHomeomorph.hyperplaneChart`, which restricts a chart to `EuclideanHalfSpace (n + 1) × F`
+to the set it reads as the hyperplane by `OpenPartialHomeomorph.subtypeCoord`. Here the chart takes
+values in the half-space of a functional, it is first restricted to a half-ball, and the hyperplane
+is `ker f`.
 
 ## References
 
