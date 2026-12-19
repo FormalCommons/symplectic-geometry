@@ -20,7 +20,12 @@ between `f y` and `f x`. Its **boundary** (`Flow.brokenTrajectorySpaceBoundary`)
 records that come from a broken trajectory with at least two components. Records from `x` to `z`
 and from `z` to `y` are **concatenated** at `z` by Tau Ceti's `TauCeti.concatLevelRecords`, when
 no level of `c` is `f z`; this is a continuous map between the spaces
-(`Flow.brokenTrajectorySpaceConcat`), it is associative, and it lands in the boundary.
+(`Flow.brokenTrajectorySpaceConcat`), it is associative and injective, and it lands in the
+boundary. When no level of `c` is the value of a rest point, the boundary is the union, over the
+rest points `z` with `f y < f z < f x`, of the images of the concatenations at `z`
+(`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range`): a broken trajectory with at least two
+components is the concatenation at its first breaking point of its first component and of the
+broken trajectory formed by the others.
 
 The definitions and the proofs follow Tau Ceti's, for the flow of an adapted pseudo-gradient, in
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean` and
@@ -36,6 +41,11 @@ and its lemmas adapt `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceConcat` and their lemmas. The boundary
 differs from Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary`, the
 records that are not unbroken, which is contained in it; see `Flow.brokenTrajectorySpaceBoundary`.
+The splitting of a point of the boundary, in
+`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range`, follows the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords_eq_union` (in the file
+`TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`, section `Split`), with rest points
+in place of critical points and the boundary in place of the records that are not unbroken.
 
 ## Main declarations
 
@@ -50,6 +60,13 @@ In the namespace `Flow`:
 * `brokenTrajectorySpaceConcat`: concatenation at a point, as a continuous map, with
   `brokenTrajectorySpaceConcat_assoc` and
   `brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary`.
+* `brokenTrajectorySpaceConcat_injective`: concatenation is injective.
+* `brokenTrajectorySpaceBoundary_eq_iUnion_range`: the boundary is the union of the images of the
+  concatenations.
+
+In the namespace `TauCeti`:
+
+* `concatLevelRecords_injective`: concatenation of records is injective.
 
 ## References
 
