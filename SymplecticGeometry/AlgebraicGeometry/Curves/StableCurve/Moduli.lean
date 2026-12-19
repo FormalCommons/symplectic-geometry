@@ -10,7 +10,13 @@ public import TauCeti.Topology.Compactification.OnePoint.SecondCountable
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Data.Fintype.Card
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.Logic.Embedding.Extend
+import SymplecticGeometry.Logic.Embedding.Option
+import Mathlib.Topology.DiscreteSubset
+import Mathlib.Data.Fintype.Option
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Logic.Embedding.Set
 
 /-!
 # The space of genus-zero stable curves
@@ -29,6 +35,14 @@ An embedding of labels `e : L' ↪ L` gives the map `forget e` that forgets the 
 whose labels are not in the range of `e`: it restricts a vector of cross ratios to the
 quadruples of labels in `L'`. It is continuous and surjective, and is functorial in `e`.
 
+The universal curve over `Moduli L` is `Moduli (Option L)`, whose extra label `none` is the point
+that moves on the curve, with the projection `proj` that forgets it. Each mark `i` gives a
+continuous section `markSection i`, the curve on which `none` has come together with the mark
+`i`. On a quadruple that contains `none` and `some i` its cross ratio is the limit
+`OnePoint.crossRatioOfPair` of the cross ratio at a coincidence of two points, and it lies in
+`moduliSet` because it is the limit of the configurations in which the new point tends to the
+mark `i`. The sections of distinct marks are disjoint.
+
 The cross ratio is Tau Ceti's `OnePoint.crossRatio`: `crossRatio a b c d` is the image of `d`
 under the Möbius map that sends `a`, `b`, `c` to `0`, `1`, `∞`. McDuff and Salamon use another
 order of the four points; the two conventions differ by a permutation of the quadruple.
@@ -40,6 +54,8 @@ order of the four points; the two conventions differ by a permutation of the qua
   of stable genus-zero curves with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.smoothLocus`: the points given by configurations.
 * `SymplecticGeometry.StableCurve.forget`: the map that forgets marked points.
+* `SymplecticGeometry.StableCurve.proj`, `SymplecticGeometry.StableCurve.markSection`: the
+  projection of the universal curve and the sections given by the marks.
 
 ## Main results
 
@@ -49,6 +65,10 @@ order of the four points; the two conventions differ by a permutation of the qua
   are fewer than three labels.
 * `SymplecticGeometry.StableCurve.dense_smoothLocus`: the configurations are dense.
 * `SymplecticGeometry.StableCurve.surjective_forget`: forgetting marked points is surjective.
+* `SymplecticGeometry.StableCurve.proj_markSection`: the marks give sections of the universal
+  curve.
+* `SymplecticGeometry.StableCurve.disjoint_range_markSection`: the sections of distinct marks
+  are disjoint.
 
 ## References
 
@@ -58,7 +78,7 @@ order of the four points; the two conventions differ by a permutation of the qua
 
 public section
 
-open Set Topology OnePoint
+open Filter Function Set Topology OnePoint
 open scoped MatrixGroups
 
 namespace SymplecticGeometry
@@ -201,6 +221,151 @@ theorem surjective_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') :
       (forget_crossRatios e h p).trans (Subtype.ext hw)⟩
   rw [← range_eq_univ, ← (isCompact_range (continuous_forget e h)).isClosed.closure_eq]
   exact (dense_smoothLocus.mono hsub).closure_eq
+
+/-! ### The universal curve and its sections -/
+
+/-- The universal curve over `Moduli L` is `Moduli (Option L)`, with the new label `none` as the
+moving point; `proj` forgets that point. It needs `3 ≤ Fintype.card L`: with two labels
+`Moduli (Option L)` is a point and `Moduli L` is empty. -/
+def proj (h : 3 ≤ Fintype.card L) : Moduli (Option L) → Moduli L :=
+  forget .some h
+
+theorem proj_def (h : 3 ≤ Fintype.card L) : proj h = forget .some h :=
+  (rfl)
+
+@[simp]
+theorem proj_apply (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (q : Fin 4 ↪ L) :
+    (proj h w : (Fin 4 ↪ L) → OnePoint ℂ) q =
+      (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (q.trans .some) :=
+  (rfl)
+
+@[fun_prop]
+theorem continuous_proj (h : 3 ≤ Fintype.card L) : Continuous (proj h) :=
+  continuous_forget _ h
+
+open Classical in
+/-- The vector of cross ratios of the section of the mark `i` at `w`: on a quadruple `q` of labels
+in `Option L` in which replacing `none` by `i` gives distinct labels, the value of `w` there; on a
+quadruple with `none` and `some i` at the positions `a` and `b`, the limit
+`crossRatioOfPair ℂ a b`. -/
+private noncomputable def markSectionFun (i : L) (w : (Fin 4 ↪ L) → OnePoint ℂ) :
+    (Fin 4 ↪ Option L) → OnePoint ℂ := fun q ↦
+  if h : Injective fun k ↦ (q k).getD i then w ⟨fun k ↦ (q k).getD i, h⟩
+  else crossRatioOfPair ℂ (invFun q none) (invFun q (Option.some i))
+
+omit [Fintype L] in
+private theorem continuous_markSectionFun (i : L) : Continuous (markSectionFun i) := by
+  refine continuous_pi fun q ↦ ?_
+  by_cases h : Injective fun k ↦ (q k).getD i
+  · simpa only [markSectionFun, dite_eq_left h] using continuous_apply _
+  · simpa only [markSectionFun, dite_eq_right h] using continuous_const
+
+omit [Fintype L] in
+private theorem markSectionFun_of_eq_none_of_eq_some {i : L} {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    {q : Fin 4 ↪ Option L} {a b : Fin 4} (ha : q a = none) (hb : q b = Option.some i) :
+    markSectionFun i w q = crossRatioOfPair ℂ a b := by
+  have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
+  have h : ¬Injective fun k ↦ (q k).getD i := fun h ↦ hab (h (by simp [ha, hb]))
+  rw [markSectionFun, dite_eq_right h, ← ha, ← hb, leftInverse_invFun q.injective a,
+    leftInverse_invFun q.injective b]
+
+omit [Fintype L] in
+/-- The section of the mark `i` at the curve of a configuration `p` is a limit of configurations:
+those in which the new point tends to `p i`. -/
+private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L ↪ OnePoint ℂ) :
+    markSectionFun i (crossRatios p) ∈ closure (range (crossRatios (L := Option L))) := by
+  -- The configuration with the new point at `z`, as a function of `z`.
+  let g : OnePoint ℂ → Option L → OnePoint ℂ := fun z ↦ Option.elim' z p
+  have hg : Continuous g := continuous_pi fun o ↦ by
+    cases o
+    · exact continuous_id
+    · exact continuous_const
+  have hgi : g (p i) = fun o ↦ p (o.getD i) := by
+    funext o
+    cases o <;> rfl
+  have hev : ∀ᶠ z in 𝓝[≠] (p i), z ∉ range p :=
+    nhdsNE_le_codiscrete (p i) (finite_range p).compl_mem_codiscrete
+  have hlim : Tendsto (fun z ↦ fun q : Fin 4 ↪ Option L ↦
+      crossRatio (g z (q 0)) (g z (q 1)) (g z (q 2)) (g z (q 3))) (𝓝[≠] (p i))
+      (𝓝 (markSectionFun i (crossRatios p))) := by
+    refine tendsto_pi_nhds.2 fun q ↦ ?_
+    have hq : Tendsto (fun z ↦ g z ∘ q) (𝓝[≠] (p i))
+        (𝓝[{x | Injective x}] fun k ↦ p ((q k).getD i)) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have hc : Continuous fun z ↦ g z ∘ q :=
+          continuous_pi fun k ↦ (continuous_apply (q k)).comp hg
+        have h0 : (fun k ↦ p ((q k).getD i)) = g (p i) ∘ q := by rw [hgi]; rfl
+        exact h0 ▸ (hc.tendsto _).mono_left nhdsWithin_le_nhds
+      · filter_upwards [hev] with z hz
+        exact (p.optionElim z hz).injective.comp q.injective
+    by_cases h : Injective fun k ↦ (q k).getD i
+    · simp only [markSectionFun, dite_eq_left h, crossRatios_apply]
+      have hp : Injective fun k ↦ p ((q k).getD i) := p.injective.comp h
+      exact (((continuousOn_crossRatio_of_pairwise_ne (𝕜 := ℂ)).mono
+        (t := {x | Injective x}) fun x (hx : Injective x) ↦
+          ⟨hx.ne (by decide), hx.ne (by decide), hx.ne (by decide)⟩) _ hp).tendsto.comp hq
+    · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD h
+      have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
+      have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ :=
+        p.injective.comp_injOn (q.injOn_getD_of_eq_none ha)
+      rw [markSectionFun_of_eq_none_of_eq_some ha hb]
+      exact (tendsto_crossRatio_crossRatioOfPair hab (by simp [ha, hb]) hinj).comp hq
+  refine mem_closure_of_tendsto hlim ?_
+  filter_upwards [hev] with z hz
+  exact ⟨p.optionElim z hz, funext fun q ↦ by simp [crossRatios_apply, g]⟩
+
+/-- The section of the universal curve given by the mark `i`: the point of the fibre of `proj`
+over `w` at which the new point `none` has come together with the mark `i`. On a quadruple of
+labels in `Option L` in which replacing `none` by `i` gives distinct labels, its cross ratio is
+that of `w` at the new quadruple (`markSection_apply_of_injective`); on a quadruple that contains
+`none` and `some i` at the positions `a` and `b`, it is `crossRatioOfPair ℂ a b`
+(`markSection_apply_of_eq_none_of_eq_some`). -/
+noncomputable def markSection (i : L) : Moduli L → Moduli (Option L) := fun w ↦
+  ⟨markSectionFun i w, by have := w.property.1; rw [Fintype.card_option]; omega,
+    closure_closure (s := range (crossRatios (L := Option L))) ▸
+      map_mem_closure (continuous_markSectionFun i) w.property.2
+        (by rintro _ ⟨p, rfl⟩; exact markSectionFun_crossRatios_mem_closure i p)⟩
+
+theorem markSection_apply_of_injective (i : L) (w : Moduli L) {q : Fin 4 ↪ Option L}
+    (hq : Injective fun k ↦ (q k).getD i) :
+    (markSection i w : (Fin 4 ↪ Option L) → OnePoint ℂ) q =
+      (w : (Fin 4 ↪ L) → OnePoint ℂ) ⟨fun k ↦ (q k).getD i, hq⟩ :=
+  dite_eq_left hq
+
+theorem markSection_apply_of_eq_none_of_eq_some (i : L) (w : Moduli L) {q : Fin 4 ↪ Option L}
+    {a b : Fin 4} (ha : q a = none) (hb : q b = Option.some i) :
+    (markSection i w : (Fin 4 ↪ Option L) → OnePoint ℂ) q = crossRatioOfPair ℂ a b :=
+  markSectionFun_of_eq_none_of_eq_some ha hb
+
+@[fun_prop]
+theorem continuous_markSection (i : L) : Continuous (markSection i) :=
+  ((continuous_markSectionFun i).comp continuous_subtypeVal).subtype_mk _
+
+/-- `markSection i` is a section of the universal curve. -/
+@[simp]
+theorem proj_markSection (h : 3 ≤ Fintype.card L) (i : L) (w : Moduli L) :
+    proj h (markSection i w) = w := by
+  ext q
+  rw [proj_apply, markSection_apply_of_injective i w (by simpa using q.injective)]
+  simp
+
+/-- The sections of distinct marks are disjoint: the cross ratio of the quadruple
+`(none, some i, some j, some k)` is `∞` on the section of `i` and `1` on the section of `j`. -/
+theorem disjoint_range_markSection {i j : L} (hij : i ≠ j) :
+    Disjoint (range (markSection i)) (range (markSection j)) := by
+  classical
+  refine disjoint_left.2 ?_
+  rintro _ ⟨w, rfl⟩ ⟨w', hw⟩
+  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {i, j})
+    (t := Finset.univ) ((Finset.card_le_two).trans_lt (w.property.1))
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
+  let q : Fin 4 ↪ Option L := ⟨![none, Option.some i, Option.some j, Option.some k], by
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> simp_all [eq_comm]⟩
+  have h₁ := markSection_apply_of_eq_none_of_eq_some i w (q := q) (a := 0) (b := 1) rfl rfl
+  have h₂ := markSection_apply_of_eq_none_of_eq_some j w' (q := q) (a := 0) (b := 2) rfl rfl
+  rw [← hw, h₂] at h₁
+  simp at h₁
 
 end StableCurve
 
