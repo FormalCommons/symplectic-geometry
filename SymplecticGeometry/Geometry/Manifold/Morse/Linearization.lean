@@ -698,6 +698,23 @@ theorem finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
   have hle := hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank
   omega
 
+/-- **The unstable dimension of the negative gradient is the Morse index**, as the range of
+`1 - P`. Under the hypotheses of `finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient`, the range
+of `1 - P` has dimension the Morse index of `f` at `p`. -/
+theorem finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    finrank ℝ (LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) =
+      manifoldMorseIndex 𝓘(ℝ, E) f p := by
+  rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one,
+    ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub
+      ((ContinuousLinearMap.isIdempotentElem_toLinearMap_iff).2 hP)]
+  exact finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hp hA hP hAP hα hs hu
+
 end TauCeti.IsManifoldNondegenerateCriticalPoint
 
 end
