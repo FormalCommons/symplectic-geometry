@@ -111,10 +111,10 @@ projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natura
 ## Implementation notes
 
 A map of pairs `(ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q')` is written
-`𝟙 (ModuleCat.of R R) ×ₘ f'` (`Prod.mkHom`), as in `circleChains_map`. Written as an ascribed pair
-`((𝟙 _, f') : _ ⟶ _)`, the types of its components are unreduced projections such as
-`(ModuleCat.of R R, Q).1`, which stay in the key under which `simp` files a lemma, so that `simp`
-never uses a lemma stated that way.
+`𝟙 (ModuleCat.of R R) ×ₘ f'` (`Prod.mkHom`), as in `circleChains_map`. A lemma stated with an
+ascribed pair `((𝟙 _, f') : _ ⟶ _)` can be used by `rw` but not by `simp`. The `Prod.mk` of the
+ascribed pair has the implicit hom types `(ModuleCat.of R R, Q).1 ⟶ (ModuleCat.of R R, Q').1` and
+`Q ⟶ Q'`, while `×ₘ` gives those of the product category, `X.1 ⟶ Y.1` and `X.2 ⟶ Y.2`.
 
 ## References
 
