@@ -439,12 +439,11 @@ section OfTrivialization
 
 variable [ContMDiffVectorBundle ∞ F V IB] {n : ℕ}
 
+-- Exposed so that its rank is `n` by definition, which the statements of
+-- `ofTrivialization_map` and `ofTrivialization_map_apply` need in order to type-check.
 /-- The **index of a trivialization**: for a trivialization `e` of `V` in its atlas and a
 continuous linear map `L : ℝ^n → F`, the index with domain `U = e.baseSet`, rank `n` and bundle
-map `λ(b) = e_b⁻¹ ∘ L`, which vanishes off `U` since `e.symmL` does.
-
-It is exposed so that its rank is `n` by definition, which the statement of
-`ofTrivialization_map` needs to type-check. -/
+map `λ(b) = e_b⁻¹ ∘ L`, which vanishes off `U` since `e.symmL` does. -/
 @[expose] noncomputable def ofTrivialization
     (e : Bundle.Trivialization F (Bundle.TotalSpace.proj : Bundle.TotalSpace F V → B))
     [MemTrivializationAtlas e] (L : EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
