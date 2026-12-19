@@ -490,12 +490,10 @@ theorem prod_assoc (h₁₂ : t₁₂.IsProd t₁ t₂) (h : t.IsProd t₁₂ t�
       h₁₂.embLeft_embLeft h h', h₁₂.embLeft_embRight h h₂₃ h', h₁₂.embRight_embRight h h₂₃ h']
   · rw [cuts_prod, cuts_prod, cuts_prod, cuts_prod, Set.image_union, Set.image_union,
       Set.union_assoc,
-      Generators.image_sigma_map_cast_image _ _ h'.vertex_left (h₁₂.embLeft_embLeft h h'),
-      Generators.image_sigma_map_cast_image _ _ h.vertex_right (h₁₂.embRight_embRight h h₂₃ h'),
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₂₃.vertex_left v).trans (h'.vertex_right _)) (h₁₂.embLeft_embRight h h₂₃ h'),
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₂₃.vertex_left v).trans (h'.vertex_right _)) fun _ ↦ rfl]
+      Generators.image_sigma_map_cast_image _ _ (h₁₂.embLeft_embLeft h h'),
+      Generators.image_sigma_map_cast_image _ _ (h₁₂.embRight_embRight h h₂₃ h'),
+      Generators.image_sigma_map_cast_image _ _ (h₁₂.embLeft_embRight h h₂₃ h'),
+      Generators.image_sigma_map_cast_image _ _ fun _ ↦ rfl]
 
 /-- A product of strata with a face of the first one is a face of a product of strata
 [Pardon2016, Definition 7.1.7]. -/
@@ -506,13 +504,9 @@ theorem prod_face_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂) (h'
   · simp only [vertices_prod, vertices_face, Set.image_union, Set.image_image,
       h₁.emb_embLeft_of_isFace_left h h' hf, h₁.emb_embRight_of_isFace_left h h' hf]
   · rw [cuts_prod, cuts_face, cuts_face, cuts_prod, Set.image_union,
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₁.vertex_eq v).trans (h.vertex_left _)) fun _ ↦ rfl,
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₁.vertex_eq v).trans (h.vertex_left _))
-        (h₁.emb_embLeft_of_isFace_left h h' hf),
-      Generators.image_sigma_map_cast_image _ _ h.vertex_right
-        (h₁.emb_embRight_of_isFace_left h h' hf)]
+      Generators.image_sigma_map_cast_image _ _ fun _ ↦ rfl,
+      Generators.image_sigma_map_cast_image _ _ (h₁.emb_embLeft_of_isFace_left h h' hf),
+      Generators.image_sigma_map_cast_image _ _ (h₁.emb_embRight_of_isFace_left h h' hf)]
 
 /-- A product of strata with a face of the second one is a face of a product of strata
 [Pardon2016, Definition 7.1.7]. -/
@@ -523,13 +517,9 @@ theorem prod_face_right (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂) (h
   · simp only [vertices_prod, vertices_face, Set.image_union, Set.image_image,
       h₂.emb_embLeft_of_isFace_right h h' hf, h₂.emb_embRight_of_isFace_right h h' hf]
   · rw [cuts_prod, cuts_face, cuts_face, cuts_prod, Set.image_union,
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₂.vertex_eq v).trans (h.vertex_right _)) fun _ ↦ rfl,
-      Generators.image_sigma_map_cast_image _ _
-        (fun v ↦ (h₂.vertex_eq v).trans (h.vertex_right _))
-        (h₂.emb_embRight_of_isFace_right h h' hf),
-      Generators.image_sigma_map_cast_image _ _ h.vertex_left
-        (h₂.emb_embLeft_of_isFace_right h h' hf)]
+      Generators.image_sigma_map_cast_image _ _ fun _ ↦ rfl,
+      Generators.image_sigma_map_cast_image _ _ (h₂.emb_embRight_of_isFace_right h h' hf),
+      Generators.image_sigma_map_cast_image _ _ (h₂.emb_embLeft_of_isFace_right h h' hf)]
 
 end Stratum
 

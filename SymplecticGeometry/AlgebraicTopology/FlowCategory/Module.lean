@@ -101,23 +101,25 @@ lemma cast_cast {z z' z'' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (h' : z' = z'') 
 generator each time, is carrying it along a map `k` that agrees with `g ∘ f`. -/
 lemma sigma_map_cast_sigma_map_cast {α β γ : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
     {v : β → Z.obj (op ⦋0⦌ₛ)} {w : γ → Z.obj (op ⦋0⦌ₛ)} {f : α → β} {g : β → γ} {k : α → γ}
-    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hk : ∀ x, u x = w (k x))
-    (hgf : ∀ x, g (f x) = k x) (x : Σ a, P.P (u a)) :
+    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hgf : ∀ x, g (f x) = k x)
+    (x : Σ a, P.P (u a)) :
     Sigma.map g (fun y ↦ P.cast (hg y)) (Sigma.map f (fun a ↦ P.cast (hf a)) x) =
-      (Sigma.map k (fun a ↦ P.cast (hk a)) x : Σ c, P.P (w c)) :=
-  Sigma.ext (hgf x.1)
-    ((cast_heq (hg _) _).trans ((cast_heq (hf _) _).trans (cast_heq (hk _) _).symm))
+      (Sigma.map k (fun a ↦ P.cast ((hf a).trans ((hg _).trans (congrArg w (hgf a))))) x :
+        Σ c, P.P (w c)) :=
+  Sigma.ext (hgf x.1) ((cast_heq (hg _) _).trans ((cast_heq (hf _) _).trans
+    (cast_heq ((hf _).trans ((hg _).trans (congrArg w (hgf _)))) _).symm))
 
 /-- A set of vertices with generators over them, carried along `f` and then along `g`, is the
 set carried along a map `k` that agrees with `g ∘ f`. -/
 lemma image_sigma_map_cast_image {α β γ : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
     {v : β → Z.obj (op ⦋0⦌ₛ)} {w : γ → Z.obj (op ⦋0⦌ₛ)} {f : α → β} {g : β → γ} {k : α → γ}
-    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hk : ∀ x, u x = w (k x))
-    (hgf : ∀ x, g (f x) = k x) (S : Set (Σ a, P.P (u a))) :
+    (hf : ∀ x, u x = v (f x)) (hg : ∀ y, v y = w (g y)) (hgf : ∀ x, g (f x) = k x)
+    (S : Set (Σ a, P.P (u a))) :
     Sigma.map g (fun y ↦ P.cast (hg y)) '' (Sigma.map f (fun a ↦ P.cast (hf a)) '' S) =
-      Sigma.map (β₂ := fun c ↦ P.P (w c)) k (fun a ↦ P.cast (hk a)) '' S := by
+      Sigma.map (β₂ := fun c ↦ P.P (w c)) k
+        (fun a ↦ P.cast ((hf a).trans ((hg _).trans (congrArg w (hgf a))))) '' S := by
   rw [Set.image_image]
-  exact Set.image_congr fun x _ ↦ sigma_map_cast_sigma_map_cast hf hg hk hgf x
+  exact Set.image_congr fun x _ ↦ sigma_map_cast_sigma_map_cast hf hg hgf x
 
 @[simp]
 lemma gr_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.gr (P.cast h x) = P.gr x := by
