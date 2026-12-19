@@ -28,7 +28,11 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
   followed by the passage to `Hₖ(D, D ∖ {z})` and by `ψ` is the restriction to the local homology
   `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the triple;
 * the slice `m ↦ c (m, t)` of the collar, as a map of pairs into the inner pair of the triple,
-  induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`.
+  induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`;
+* for `D` open in a subset `B ⊇ D` of `X`, and `σ` meeting `B` at most in `z`, the inclusion
+  `(B, B ∖ {z}) ⟶ (X ∖ {p}, X ∖ σ)` induces isomorphisms on singular homology too, and followed by
+  the inverse of the connecting morphism of the triple it gives the collar suspension
+  `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {p})`, natural in the coefficients.
 
 Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` is built from this triple,
 but its construction is not visible from outside Tau Ceti's file, so computations of it in
@@ -40,6 +44,10 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.collarSegmentTriple`: the triple `(X, X ∖ {c (z, 1 / 2)}, X ∖ σ)`.
 * `TauCeti.IsCollar.collarSegmentTripleInnerMap`: the inclusion of `(D, D ∖ {z})` into the inner
   pair of that triple.
+* `TauCeti.IsCollar.boundaryCollarSegmentMap`: the inclusion of `(B, B ∖ {z})` into the inner
+  pair of the triple, for `z ∈ D ⊆ B`.
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso`: the collar suspension
+  `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {c (z, 1 / 2)})` for a given local collar.
 * `TauCeti.CollarModel.toLowerAt`: the inclusion `m ↦ (m, t)` of `(B, B ∖ {b})` into the model
   pair `TauCeti.CollarModel.lowerPair b`, at a depth `t < 1 / 2`.
 * `TauCeti.IsCollar.collarSlicePairHom`: the slice `m ↦ c (m, t)` at a depth `t ≠ 1 / 2`, as a
@@ -61,6 +69,15 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_gt` and
   `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_lt`: the slice at a depth above
   `1 / 2` induces zero, and below `1 / 2` the same map as `ψ`.
+* `TauCeti.IsCollar.inter_collarSegment_subset`: the segment meets `B` at most in `z` when the
+  points of positive depth of the collar miss `B`.
+* `TauCeti.IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap`: for `D` open in `B`,
+  the inclusion of `(B, B ∖ {z})` induces isomorphisms on singular homology.
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom`: the collar suspension is that inclusion
+  followed by the inverse of the connecting morphism of the triple.
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_coefficient_naturality`: the collar
+  suspension and its inverse are natural in the coefficients.
 
 ## Implementation notes
 
@@ -85,7 +102,11 @@ of them:
   `1 / 2`, and `TauCeti.CollarModel.isIso_singularHomologyMap_fromLower` and
   `TauCeti.CollarModel.singularHomologyMap_toLowerAt` follow from
   `TauCeti.CollarModel.toLower_comp_fromLower` and the instance
-  `TauCeti.CollarModel.isIso_singularHomologyMap_toLower`.
+  `TauCeti.CollarModel.isIso_singularHomologyMap_toLower`;
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso` follows the construction of
+  `TauCeti.IsCollar.localHomologySuccIso`, for a collar of a subset `D` open in `B` in place of a
+  collar of the whole of `B`; the passage from `D` to `B` is the excision
+  `TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding`.
 
 The file imports the bodies of the definitions of the copied
 `Boundary/FundamentalClass.lean` (`import all`), so that a slice of the collar can be compared with
@@ -96,6 +117,11 @@ the composite of `TauCeti.CollarModel.toLowerAt` and `TauCeti.CollarModel.collar
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1, the long exact
   sequence of a triple, and Section 3.3, local homology.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], proof of Proposition 6.2.3:
+  the collar suspension at a boundary point, which
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso` gives for a local collar fixed once for all
+  coefficients.
 -/
 
 public section
@@ -331,6 +357,138 @@ instance isIso_singularHomologyMap_collarSegmentTripleInnerMap (k : ℕ) :
     (isIso_singularHomologyMap_innerPair_collarTripleMap hc z R k)
 
 end Collar
+
+/-! ### The collar suspension at a boundary point, for a given local collar -/
+
+section CollarSuspension
+
+variable {X : Type w} [TopologicalSpace X] {B D : Set X} {c : D × Ico (0 : ℝ) 1 → X}
+  (hc : IsCollar (Subtype.val : D → X) c) (z : D)
+include hc
+
+/-- If the points of positive depth of a collar `c` of `D` miss `B`, then the segment
+`c ({z} × [0, 1 / 2])` meets `B` at most in `z`. -/
+lemma inter_collarSegment_subset (hcB : ∀ x, c x ∈ B → (x.2 : ℝ) = 0) :
+    B ∩ collarSegment c z ⊆ {(z : X)} := by
+  rintro x ⟨hxB, hxK⟩
+  obtain ⟨t, -, rfl⟩ := (mem_collarSegment_iff c z).1 hxK
+  have ht0 : t = ⟨0, by norm_num⟩ := Subtype.ext (hcB _ hxB)
+  rw [ht0, hc.apply_zero, mem_singleton_iff]
+
+variable (hDB : D ⊆ B) (hKB : B ∩ collarSegment c z ⊆ {(z : X)})
+include hDB hKB
+
+/-- For `D ⊆ B` and a collar segment `K = c ({z} × [0, 1 / 2])` that meets `B` at most in `z`, the
+inclusion of pairs `(B, B ∖ {z}) ⟶ (X ∖ {c (z, 1 / 2)}, X ∖ K)`, into the inner pair of
+`TauCeti.IsCollar.collarSegmentTriple`. -/
+def boundaryCollarSegmentMap :
+    TopPair.ofSubset ({⟨z, hDB z.property⟩}ᶜ : Set (TopCat.of B)) ⟶
+      TopTriple.innerPair.obj (collarSegmentTriple c z) :=
+  TopTriple.ofSubsetInnerPairMap _ (TopCat.ofHom (ContinuousMap.subtypeVal B))
+    (fun x hx ↦ apply_half_notMem_of_inter_collarSegment_subset hc z hKB (by
+      have hxq : (x : X) = c (z, CollarModel.half) := hx
+      exact hxq ▸ x.property))
+    (fun x hx hxK ↦ hx (Subtype.ext (hKB ⟨x.property, hxK⟩)))
+
+/-- The inclusion `TauCeti.IsCollar.boundaryCollarSegmentMap` sends `x ∈ B` to `x`. -/
+lemma boundaryCollarSegmentMap_fst_apply (x : B) :
+    (TopPair.Hom.fst (boundaryCollarSegmentMap hc z hDB hKB) x).val = x := by
+  rw [boundaryCollarSegmentMap]
+  exact TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  [T2Space X] (hDo : IsOpen (Subtype.val ⁻¹' D : Set B))
+include hDo
+
+/-- If `X` is Hausdorff, `D` is open in `B` and the collar segment `K = c ({z} × [0, 1 / 2])`
+meets `B` at most in `z`, then the inclusion of pairs
+`(B, B ∖ {z}) ⟶ (X ∖ {c (z, 1 / 2)}, X ∖ K)` induces isomorphisms on singular homology in every
+degree. -/
+theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (k : ℕ) :
+    IsIso (TopPair.singularHomologyMap (boundaryCollarSegmentMap hc z hDB hKB) R k) := by
+  -- The inclusion of `(D, D ∖ {z})` into `(B, B ∖ {z})` is an excision, since `D` is open in `B`.
+  have hjp : ContinuousMap.inclusion hDB ⁻¹' {⟨z, hDB z.property⟩} ⊆ {z} := fun x hx ↦ by
+    simpa [Subtype.ext_iff] using hx
+  have : IsIso (localHomologyMap R _ hjp k) :=
+    isIso_localHomologyMap_singleton_of_isOpenEmbedding R (ContinuousMap.inclusion hDB)
+      (IsOpenEmbedding.inclusion hDB hDo) (a := z) rfl hjp k
+  -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
+  refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
+  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
+    TopPair.hom_ext_of_fst (_ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
+  · exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
+  · ext x
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, boundaryCollarSegmentMap_fst_apply,
+      collarSegmentTripleInnerMap_fst_apply, TopPair.ofSubsetMap_fst_apply]
+    -- Both sides are `x` in `X`, since `ContinuousMap.inclusion` is `Set.inclusion`, for which
+    -- Mathlib has no lemma on its coercion.
+    rfl
+
+/-- **The collar suspension at a boundary point, for a given local collar.** Let `X` be
+Hausdorff, `D ⊆ B` open in `B`, `c` a collar of `D` in `X` and `z ∈ D` such that the segment
+`K = c ({z} × [0, 1 / 2])` meets `B` at most in `z`, and write `q = c (z, 1 / 2)`. The isomorphism
+`Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {q})` is the map induced by the inclusion
+`(B, B ∖ {z}) ⟶ (X ∖ {q}, X ∖ K)` followed by the inverse of the connecting morphism of the
+triple `(X, X ∖ {q}, X ∖ K)`. -/
+def localHomologyCollarSuspensionIso (k : ℕ) :
+    localHomology R ({⟨z, hDB z.property⟩} : Set B) k ≅
+      localHomology R {c (z, CollarModel.half)} (k + 1) :=
+  @asIso _ _ _ _ _ (isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hKB R hDo k) ≪≫
+    (@asIso _ _ _ _ (TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c z)
+      (k + 1) k) (isIso_singularHomologyδ_collarSegmentTriple hc z R k)).symm
+
+/-- The collar suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso` is the map induced by
+the inclusion `(B, B ∖ {z}) ⟶ (X ∖ {q}, X ∖ K)`, followed by the inverse of the connecting
+morphism of the triple `(X, X ∖ {q}, X ∖ K)`. -/
+lemma localHomologyCollarSuspensionIso_hom (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hDo k).hom =
+      TopPair.singularHomologyMap (boundaryCollarSegmentMap hc z hDB hKB) R k ≫
+        @inv _ _ _ _ (TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c z)
+          (k + 1) k) (isIso_singularHomologyδ_collarSegmentTriple hc z R k) :=
+  (rfl)
+
+/-- Followed by the connecting morphism of the triple `(X, X ∖ {q}, X ∖ K)`, the collar suspension
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` is the map induced by the inclusion
+`(B, B ∖ {z}) ⟶ (X ∖ {q}, X ∖ K)`. -/
+@[reassoc]
+lemma localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hDo k).hom ≫
+        TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c z) (k + 1) k =
+      TopPair.singularHomologyMap (boundaryCollarSegmentMap hc z hDB hKB) R k := by
+  have := isIso_singularHomologyδ_collarSegmentTriple hc z R k
+  rw [localHomologyCollarSuspensionIso_hom, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+
+/-- **The collar suspension at a boundary point is natural in the coefficients**: it commutes
+with the maps `TopPair.singularHomologyCoefficientMap φ` induced by a morphism `φ : R ⟶ R'` of
+coefficients. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_hom_coefficient_naturality {R' : A} (φ : R ⟶ R')
+    (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hDo k).hom ≫
+        TopPair.singularHomologyCoefficientMap φ _ (k + 1) =
+      TopPair.singularHomologyCoefficientMap φ _ k ≫
+        (localHomologyCollarSuspensionIso hc z hDB hKB R' hDo k).hom := by
+  have := isIso_singularHomologyδ_collarSegmentTriple hc z R' k
+  rw [← cancel_mono (TopTriple.singularHomologyδOfSubset R' (compl_collarSegment_subset c z)
+    (k + 1) k), Category.assoc, Category.assoc,
+    localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset,
+    ← TopTriple.singularHomologyδOfSubset_coefficient_naturality,
+    localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+
+/-- The inverse of the collar suspension at a boundary point is natural in the coefficients. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R' : A} (φ : R ⟶ R')
+    (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hDo k).inv ≫
+        TopPair.singularHomologyCoefficientMap φ _ k =
+      TopPair.singularHomologyCoefficientMap φ _ (k + 1) ≫
+        (localHomologyCollarSuspensionIso hc z hDB hKB R' hDo k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyCollarSuspensionIso_hom_coefficient_naturality]
+
+end CollarSuspension
 
 /-! ### The slices of the collar -/
 
