@@ -7,7 +7,7 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Basic.Finite.Defs
-import Mathlib.Algebra.Group.Subgroup.Finite
+import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
 # Almost free group actions
@@ -21,8 +21,8 @@ theorem for circle actions on implicit atlases.
 * `MulAction.IsAlmostFree G X`: every stabilizer `stabilizer G x` is finite.
 * `MulAction.IsAlmostFree.subtype`: the restriction of an almost free action to an invariant
   subset (a `SubMulAction`) is almost free.
-* `MulAction.IsAlmostFree.of_eq_one`: an action in which `g • x = x` forces `g = 1` is almost
-  free; `MulAction.IsAlmostFree.of_finite`: every action of a finite group is almost free.
+* `MulAction.IsAlmostFree.of_isCancelSMul`: a free action (`IsCancelSMul`) is almost free;
+  `MulAction.IsAlmostFree.of_finite`: every action of a finite group is almost free.
 
 ## References
 
@@ -52,11 +52,9 @@ theorem IsAlmostFree.subtype (h : IsAlmostFree G X) (p : SubMulAction G X) :
   rw [SubMulAction.stabilizer_of_subMul]
   exact h x
 
-/-- An action in which only the identity has a fixed point is almost free: all stabilizers are
-trivial. -/
-theorem IsAlmostFree.of_eq_one (h : ∀ (g : G) (x : X), g • x = x → g = 1) :
-    IsAlmostFree G X := fun x ↦ by
-  rw [(Subgroup.eq_bot_iff_forall (stabilizer G x)).2 fun g hg ↦ h g x hg]
+/-- A free action (`IsCancelSMul`) is almost free: all stabilizers are trivial. -/
+theorem IsAlmostFree.of_isCancelSMul [IsCancelSMul G X] : IsAlmostFree G X := fun x ↦ by
+  rw [IsCancelSMul.stabilizer_eq_bot]
   infer_instance
 
 /-- Every action of a finite group is almost free. -/

@@ -425,9 +425,9 @@ namespace is named.
 - `MulAction.IsAlmostFree (G X) : Prop := ∀ x : X, Finite (stabilizer G x)`,
   in `GroupTheory/GroupAction/AlmostFree.lean`, for a group acting on a
   type, with `isAlmostFree_iff`, the restriction to
-  an invariant subset (`IsAlmostFree.subtype`), and an example: an action
-  in which `g • x = x` forces `g = 1` is almost free
-  (`IsAlmostFree.of_eq_one`).
+  an invariant subset (`IsAlmostFree.subtype`), and an example: a free
+  action (`IsCancelSMul`) is almost free
+  (`IsAlmostFree.of_isCancelSMul`).
 - `CircleEquivariantAtlas 𝒜` for `𝒜 : TauCeti.ImplicitAtlasWithBoundary Γ E ρ T act X bd d`
   and `[MulAction Circle X] [ContinuousSMul Circle X]`, a structure with
   fields: `circleAct : ∀ I, Circle →* (T I ≃ₜ T I)`, joint continuity
