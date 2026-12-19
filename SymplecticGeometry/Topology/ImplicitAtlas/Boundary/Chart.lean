@@ -239,4 +239,58 @@ private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
         ULift.down_up, OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
       exact ⟨le_of_eq, fun h' ↦ le_antisymm h' this⟩
 
+/-- **The charts of the regular locus** `X_I^reg` of an implicit atlas with boundary, modelled on
+`HalfSpaceOrSelf (regLocusDim I)` with the model `modelWithCornersHalfSpaceOrSelf`. They come
+from the atlas's local product model at `J = I`: at a point off the boundary `∂X_I` a chart reads
+it in the interior of the range of the model, and at a point of `∂X_I` a half-space chart reads it
+on the hyperplane `x₀ = 0`. So the manifold interior of `X_I^reg` is the complement of `∂X_I`
+(`TauCeti.ImplicitAtlasWithBoundary.interior_regLocus`). -/
+@[instance_reducible]
+noncomputable def regLocusChartedSpace (I : Finset A) :
+    ChartedSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) (𝒜.regLocus I) where
+  atlas := range fun x ↦ (𝒜.exists_regLocusChart x).choose
+  chartAt x := (𝒜.exists_regLocusChart x).choose
+  mem_chart_source x := (𝒜.exists_regLocusChart x).choose_spec.1
+  chart_mem_atlas x := mem_range_self x
+
+/-- A point of `X_I^reg` lies on the boundary `∂X_I` exactly when the model does not send its
+image under its chart into the interior of its range. -/
+private theorem mem_boundary_iff_chartAt {I : Finset A} (x : 𝒜.regLocus I) :
+    (x : T I) ∈ 𝒜.boundary I ↔
+      modelWithCornersHalfSpaceOrSelf _ (@chartAt _ _ _ _ (𝒜.regLocusChartedSpace I) x x) ∉
+        interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
+  (𝒜.exists_regLocusChart x).choose_spec.2 x (𝒜.exists_regLocusChart x).choose_spec.1
+
+/-- **The manifold interior of the regular locus** `X_I^reg`, for the charts
+`regLocusChartedSpace`, is the complement of the boundary `∂X_I`. -/
+theorem interior_regLocus (I : Finset A) :
+    @ModelWithCorners.interior _ _ _ _ _ _ _ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) = {x : 𝒜.regLocus I | (x : T I) ∉ 𝒜.boundary I} := by
+  let := 𝒜.regLocusChartedSpace I
+  ext x
+  rw [ModelWithCorners.interior, mem_ofPred_eq, mem_ofPred_eq, 𝒜.mem_boundary_iff_chartAt, not_not,
+    ModelWithCorners.IsInteriorPoint, extChartAt_coe, Function.comp_apply]
+
+/-- **The manifold boundary of the regular locus** `X_I^reg`, for the charts
+`regLocusChartedSpace`, is its intersection with the boundary `∂X_I`. -/
+theorem boundary_regLocus (I : Finset A) :
+    @ModelWithCorners.boundary _ _ _ _ _ _ _ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) = {x : 𝒜.regLocus I | (x : T I) ∈ 𝒜.boundary I} := by
+  let := 𝒜.regLocusChartedSpace I
+  rw [← ModelWithCorners.compl_interior, interior_regLocus]
+  ext x
+  simp
+
+/-- The action of `Γ_I` on `X_I^reg` maps the manifold interior of `X_I^reg` to itself, as it maps
+the boundary `∂X_I` to itself. -/
+theorem act_mem_interior_regLocus_iff {I : Finset A} (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
+    (⟨act I g x, 𝒜.act_mem_regLocus I g x x.property⟩ : 𝒜.regLocus I) ∈
+        @ModelWithCorners.interior _ _ _ _ _ _ _
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocus I) _
+          (𝒜.regLocusChartedSpace I) ↔
+      x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocus I) _
+          (𝒜.regLocusChartedSpace I) := by
+  simp [interior_regLocus]
+
 end TauCeti.ImplicitAtlasWithBoundary
