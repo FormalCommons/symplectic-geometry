@@ -121,6 +121,9 @@ the previous paragraph.
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
   between two others exactly when its flag points toward them differ.
+* `SymplecticGeometry.StableCurve.TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`:
+  a component onto which three marks project to pairwise distinct points has at least three
+  special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
@@ -559,6 +562,15 @@ theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     rw [pointToward_eq_flagPoint hv he]
     rw [flagPointSet_eq_range]
     exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+
+/-- **Three distinct projections give three special points.** If three labels have marks whose
+projections onto a component `v` are pairwise distinct, then `v` has at least three special
+points. -/
+theorem three_le_encard_specialPoints_of_injective_pointToward {v : C.V} {q : Fin 3 → L}
+    (hq : Function.Injective fun k ↦ C.pointToward v (q k)) :
+    3 ≤ (C.marking.specialPoints v).encard := by
+  have h := encard_le_encard (range_subset_iff.2 fun k ↦ C.pointToward_mem_specialPoints v (q k))
+  rwa [hq.encard_range, ENat.card_eq_coe_fintype_card, Fintype.card_fin] at h
 
 /-- **Projections onto a component between two marks are distinct.** If the component `v` lies
 between the components of the marks of two distinct labels `i` and `j` in the tree, the
