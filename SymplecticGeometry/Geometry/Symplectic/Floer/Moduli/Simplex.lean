@@ -758,9 +758,13 @@ theorem hasDerivAt (ℓ : SimplexFlowLine n) (s : ℝ) :
   have h := hasDerivAt_simplexFlow (ℓ.apply_mem_orderPolytope 0) s
   rwa [← ℓ.apply_eq_simplexFlow, ← ℓ.coe_eq_simplexFlow] at h
 
+/-- A flow line is differentiable. -/
+@[fun_prop]
 theorem differentiable (ℓ : SimplexFlowLine n) : Differentiable ℝ ℓ :=
   fun s ↦ (ℓ.hasDerivAt s).differentiableAt
 
+/-- A flow line is continuous. -/
+@[fun_prop]
 theorem continuous (ℓ : SimplexFlowLine n) : Continuous ℓ :=
   ℓ.differentiable.continuous
 
