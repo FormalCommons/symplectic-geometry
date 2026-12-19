@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 
 /-!
@@ -424,10 +425,8 @@ theorem exists_stagePath (c : BandCore I g a₀ a b) (hg : Continuous g) {K : Se
       ∀ l ∈ K, ∀ t, (stagePath he hρ s τ α B' (l, t)).IsNondegenerate := by
   -- The points sent into `U` over all of `K` by a continuous family of maps form an open set.
   have hopen (h : Λ × M → M) (hh : Continuous h) : IsOpen {x | ∀ l ∈ K, (l, h (l, x)) ∈ U} :=
-    isOpen_iff_mem_nhds.2 fun x hx ↦ hK.eventually_forall_of_forall_eventually
-      (P := fun x l ↦ (l, h (l, x)) ∈ U) fun l hl ↦
-        ((continuous_snd.prodMk (hh.comp (continuous_snd.prodMk continuous_fst))).continuousAt
-          (x := (x, l))).preimage_mem_nhds (hU.mem_nhds (hx l hl))
+    hK.isOpen_setOfPred_forall_prodMk_mem (W := {q : M × Λ | (q.2, h (q.2, q.1)) ∈ U})
+      (hU.preimage (continuous_snd.prodMk (hh.comp (continuous_snd.prodMk continuous_fst))))
   -- Step 1: the open set to compress into.
   set W := {x | ∀ l ∈ K, (l, Φ ((s l, 1), x)) ∈ U}
   have hW : IsOpen W := hopen (fun p ↦ Φ ((s p.1, 1), p.2))
