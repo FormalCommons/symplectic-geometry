@@ -5,14 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.TreeCurve
 public import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
@@ -40,8 +38,6 @@ permute them are further automorphisms, and the trivial group could not act as t
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.IsStable.isStableDomainCurve`: a stable tree of
-  spheres, with its labels split into ordered and auxiliary ones, is a stable curve of genus `0`.
 * `SymplecticGeometry.isStableDomainCurve_threePointedSphere`: the Riemann sphere with the marks
   `0`, `1`, `∞` is a stable curve of genus `0`; an instance gives that its automorphism group is
   trivial.
@@ -71,27 +67,14 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
-/-- **A stable tree of spheres is a stable curve of genus `0`.** A stable tree of spheres whose
-labels are split into `n` ordered and `r` auxiliary ones, seen as a marked nodal curve with these
-labels, is a stable domain curve of arithmetic genus `0`. -/
-theorem StableCurve.TreeCurve.IsStable.isStableDomainCurve {n r : ℕ}
-    {C : StableCurve.TreeCurve (Fin n ⊕ Fin r)} (hC : C.IsStable) :
-    IsStableDomainCurve 0 (⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩ :
-      AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)) := by
-  refine .mk ?_ ?_
-  · simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph
-  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
-      (fun _ ↦ Diffeomorph.refl _ _ _)]
-    exact (C.isStable_iff_forall_two_lt_encard).1 hC
-
 /-- **The Riemann sphere with the three ordered marks `0`, `1`, `∞`** and no auxiliary mark: the
 curve (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`) of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`, with one component and no node. It is reducible, so that the
 instances of `OnePoint ℂ` and of the curve of a configuration apply to its components and nodes. -/
 abbrev threePointedSphere : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 3) (Fin 0) :=
-  let C := StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
-    (Equiv.subtypeInjectiveEquivEmbedding _ _ (OnePoint.zeroOneInftyTriple ℂ)))
-  ⟨C.V, C.Flag, fun _ ↦ OnePoint ℂ, C.data, C.marking⟩
+  (StableCurve.TreeCurve.ofConfig ((Equiv.sumEmpty (Fin 3) (Fin 0)).toEmbedding.trans
+    (Equiv.subtypeInjectiveEquivEmbedding _ _
+      (OnePoint.zeroOneInftyTriple ℂ)))).toAuxiliaryMarkedCurve
 
 /-- The marks of `threePointedSphere` are `0`, `1` and `∞`, in this order, on its only
 component. -/
