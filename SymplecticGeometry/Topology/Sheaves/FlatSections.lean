@@ -9,9 +9,12 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
 public import Mathlib.Topology.Subpath
+public import Mathlib.Topology.Sheaves.Stalks
+public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
+public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 import SymplecticGeometry.Topology.Path
-import TauCeti.Topology.Homotopy.Path
+import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
 
 /-!
@@ -37,6 +40,26 @@ what Tau Ceti calls a flat section of the pullback of `L` to `U` with values in 
 from a constant system on `U` to the pullback of `L` is a linear map from its fibre to the flat
 sections of `L` over `U` (`TauCeti.LocalCoefficientSystem.constHomEquivFlatSubmodule`).
 
+On a path-connected set, a flat section is determined by its value at one point. When in addition
+any two paths in the set with the same ends are homotopic in `Y`, every vector of a fibre extends
+to a flat section over the set, by transport along paths in it. On a locally path-connected space
+that is semilocally simply connected at `y` (Tau Ceti's `SemilocallySimplyConnectedAt`), `y` has an
+open neighbourhood of this kind, and the stalk at `y` of the sheaf of flat sections is the fibre of
+`L` at `y`, by evaluation of germs. The evaluation of germs and the outline of the proof that it
+is an isomorphism, by an explicit inverse checked on germs, follow Tau Ceti's
+`TopCat.locallyConstantStalkEval` and `TopCat.locallyConstantRingCatStalkIso`, in
+`TauCeti/Topology/Sheaves/LocallyConstant/Stalks.lean`, for locally constant sheaves.
+
+Without semilocal simple connectedness this fails. On the Hawaiian earring, which is locally
+path-connected, take the rank-one system over `ℚ` on which each circle acts by `-1`. It exists:
+the retractions onto the circles map the fundamental group to the group of sequences of signs, and
+a homomorphism from that group to `±1` can be chosen that sends each sequence with a single `-1`
+to `-1`. Every neighbourhood of the wedge point contains a whole circle, so every flat section near
+the wedge point vanishes at it, and the stalk there is zero.
+
+The stalk is defined only for local systems of modules in the universe of the space, as Mathlib's
+stalks require.
+
 Flat sections pull back along a continuous map `f : X ⟶ Y`: a flat section `s` of `L` over `U`
 gives the flat section `x ↦ s (f x)` of the pullback of `L` along `f` (Tau Ceti's
 `TauCeti.LocalCoefficientSystem.pullback`) over `f ⁻¹' U`. This is a morphism from the sheaf of
@@ -53,6 +76,10 @@ that of `L`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsSheaf L`: the sheaf of `k`-modules of flat sections.
 * `TauCeti.LocalCoefficientSystem.flatSectionsMap η`: the morphism of sheaves given by a morphism
   of local systems, and `TauCeti.LocalCoefficientSystem.flatSectionsFunctor k Y`, the functor.
+* `TauCeti.LocalCoefficientSystem.flatSectionsStalkToFiber L y`: evaluation of germs at `y`.
+* `TauCeti.LocalCoefficientSystem.flatSectionsStalkIso`: on a locally path-connected space that is
+  semilocally simply connected at `y`, the stalk at `y` of the sheaf of flat sections is the fibre
+  of `L` at `y`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap L f`: the comparison morphism from the
   sheaf of flat sections of `L` to the pushforward along `f` of that of the pullback of `L`.
 * `TauCeti.LocalCoefficientSystem.flatSubmodulePullbackEquiv`: along an embedding `f`, the flat
@@ -65,20 +92,24 @@ that of `L`.
 * `TauCeti.LocalCoefficientSystem.isSheaf_flatSectionsPresheaf`: flat sections glue.
 * `TauCeti.LocalCoefficientSystem.constHomEquivFlatSubmodule`: morphisms from a constant system
   to the pullback of `L` to `U` are linear maps to the flat sections over `U`.
+* `TauCeti.LocalCoefficientSystem.isIso_flatSectionsStalkToFiber`: evaluation of germs is an
+  isomorphism, and `stalkFunctor_map_flatSectionsMap_comp_flatSectionsStalkToFiber`, its naturality
+  in `L`.
 * `TauCeti.LocalCoefficientSystem.bijective_flatSubmodulePullback`: along an embedding `f`,
   pulling flat sections back from `f '' V` to `V` is bijective.
 
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.H, for local coefficient systems.
+  Section 1.3, for semilocally simply connected spaces and transport over a neighbourhood in
+  which paths with the same ends are homotopic, and Section 3.H, for local coefficient systems.
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory Opposite TopologicalSpace Topology
+open CategoryTheory Limits Opposite TopologicalSpace Topology
 open scoped unitInterval
 
 universe u v v' w
@@ -373,6 +404,170 @@ theorem constHomEquivFlatSubmodule_symm_apply_app (f : M →ₗ[k] L.flatSubmodu
   (rfl)
 
 end Pullback
+
+section Stalk
+
+variable {L} {U : Set Y}
+
+/-- On a path-connected subset, two flat sections that agree at one point are equal. -/
+theorem flatSubmodule_ext_of_isPathConnected (hU : IsPathConnected U) {s t : L.flatSubmodule U}
+    (y : U) (h : s.val y = t.val y) : s = t := by
+  refine Subtype.ext <| funext fun x ↦ ?_
+  obtain ⟨γ⟩ := (hU.joinedIn y y.property x x.property).joined_subtype
+  rw [← transport_flatSubmodule s γ, ← transport_flatSubmodule t γ, h]
+
+/-- In a set `U` in which any two paths with the same ends are homotopic in `Y`, transport along
+two paths in `U` with the same ends is the same. -/
+theorem transport_mk_eq_of_isPathHomotopyTrivial (hU : IsPathHomotopyTrivial U) {a b : Y}
+    {p q : Path a b} (hp : ∀ t, p t ∈ U) (hq : ∀ t, q t ∈ U) :
+    transport L (Path.Homotopic.Quotient.mk p) = transport L (Path.Homotopic.Quotient.mk q) :=
+  congrArg _ <| Path.Homotopic.Quotient.eq.2 <|
+    isPathHomotopyTrivial_def.1 hU p q (Set.range_subset_iff.2 hp) (Set.range_subset_iff.2 hq)
+
+/-- In a set `U` in which any two paths with the same ends are homotopic in `Y`, transport along
+a loop in `U` is the identity. -/
+theorem transport_mk_eq_refl_of_isPathHomotopyTrivial (hU : IsPathHomotopyTrivial U) {a : Y}
+    {p : Path a a} (hp : ∀ t, p t ∈ U) :
+    transport L (Path.Homotopic.Quotient.mk p) = LinearEquiv.refl k _ := by
+  rw [transport_mk_eq_of_isPathHomotopyTrivial hU hp (q := Path.refl a)
+    fun _ ↦ p.source ▸ hp 0, Path.Homotopic.Quotient.mk_refl, transport_refl]
+
+variable (L) in
+/-- On a path-connected set `U` in which any two paths with the same ends are homotopic in `Y`, a
+flat section over `U` is the same as its value at a point `y` of `U`. The inverse transports a
+vector from `y` along paths in `U`. -/
+def flatSubmoduleEquivOfIsPathHomotopyTrivial (hU : IsPathConnected U)
+    (hU' : IsPathHomotopyTrivial U) (y : U) :
+    L.flatSubmodule U ≃ₗ[k] L.obj (FundamentalGroupoid.mk (y : Y)) where
+  toFun s := s.val y
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  invFun v := ⟨fun x ↦ transport L (Path.Homotopic.Quotient.mk
+      (hU.joinedIn y y.property x x.property).somePath) v, fun x x' γ ↦ by
+    rw [← LinearEquiv.trans_apply, ← transport_trans, ← Path.Homotopic.Quotient.mk_trans]
+    refine LinearEquiv.congr_fun (transport_mk_eq_of_isPathHomotopyTrivial hU'
+      (Set.range_subset_iff.1 ?_) (JoinedIn.somePath_mem _)) v
+    rw [Path.trans_range]
+    exact Set.union_subset (Set.range_subset_iff.2 (JoinedIn.somePath_mem _))
+      (Set.range_subset_iff.2 fun t ↦ (γ t).property)⟩
+  left_inv s := flatSubmodule_ext_of_isPathConnected hU y <|
+    LinearEquiv.congr_fun
+      (transport_mk_eq_refl_of_isPathHomotopyTrivial hU' (JoinedIn.somePath_mem _)) _
+  right_inv v :=
+    LinearEquiv.congr_fun
+      (transport_mk_eq_refl_of_isPathHomotopyTrivial hU' (JoinedIn.somePath_mem _)) v
+
+@[simp]
+theorem flatSubmoduleEquivOfIsPathHomotopyTrivial_apply (hU : IsPathConnected U)
+    (hU' : IsPathHomotopyTrivial U) (y : U) (s : L.flatSubmodule U) :
+    L.flatSubmoduleEquivOfIsPathHomotopyTrivial hU hU' y s = s.val y :=
+  (rfl)
+
+/-- The flat section that `flatSubmoduleEquivOfIsPathHomotopyTrivial` gives for a vector `v` at
+`y`, evaluated at `x`: the transport of `v` along any path from `y` to `x` in `U`. This is not a
+`simp` lemma, since the path does not appear on its left-hand side. -/
+theorem flatSubmoduleEquivOfIsPathHomotopyTrivial_symm_apply (hU : IsPathConnected U)
+    (hU' : IsPathHomotopyTrivial U) (y : U) (v : L.obj (FundamentalGroupoid.mk (y : Y))) {x : U}
+    (p : Path (y : Y) x) (hp : ∀ t, p t ∈ U) :
+    ((L.flatSubmoduleEquivOfIsPathHomotopyTrivial hU hU' y).symm v).val x =
+      transport L (Path.Homotopic.Quotient.mk p) v :=
+  LinearEquiv.congr_fun
+    (transport_mk_eq_of_isPathHomotopyTrivial hU' (JoinedIn.somePath_mem _) hp) v
+
+section StalkToFiber
+
+variable (L : LocalCoefficientSystem.{u, v, v} k Y)
+
+/-- Evaluation of germs at `y`, from the stalk at `y` of the sheaf of flat sections of `L` to
+the fibre of `L` at `y`: the germ of a flat section goes to its value at `y`. -/
+def flatSectionsStalkToFiber (y : Y) :
+    L.flatSectionsSheaf.presheaf.stalk y ⟶ L.obj (FundamentalGroupoid.mk y) :=
+  colimit.desc ((OpenNhds.inclusion y).op ⋙ L.flatSectionsSheaf.presheaf)
+    { pt := L.obj (FundamentalGroupoid.mk y)
+      ι :=
+        { app V := ModuleCat.ofHom
+            (LinearMap.proj (⟨y, V.unop.property⟩ : ((OpenNhds.inclusion y).obj V.unop : Set Y)) ∘ₗ
+              (L.flatSubmodule ((OpenNhds.inclusion y).obj V.unop : Set Y)).subtype)
+          naturality _ _ _ := rfl } }
+
+/-- Evaluation of germs sends the germ at `y` of a flat section over `V` to its value at `y`. -/
+@[simp]
+theorem flatSectionsStalkToFiber_germ (y : Y) (V : Opens Y) (hy : y ∈ V)
+    (s : L.flatSubmodule (V : Set Y)) :
+    (L.flatSectionsStalkToFiber y).hom ((L.flatSectionsSheaf.presheaf.germ V y hy).hom s) =
+      s.val ⟨y, hy⟩ :=
+  ConcreteCategory.congr_hom
+    (colimit.ι_desc (F := (OpenNhds.inclusion y).op ⋙ L.flatSectionsSheaf.presheaf) _
+      (op (⟨V, hy⟩ : OpenNhds y))) s
+
+/-- **Evaluation of germs is an isomorphism** on a locally path-connected space that is
+semilocally simply connected at `y`. The inverse sends a vector to the germ of the flat section
+that transports it from `y` along paths in a small neighbourhood of `y`. -/
+theorem isIso_flatSectionsStalkToFiber [LocallyPathConnectedSpace Y] {y : Y}
+    (hy : SemilocallySimplyConnectedAt y) : IsIso (L.flatSectionsStalkToFiber y) := by
+  obtain ⟨W, hWo, hyW, hWc, hWt⟩ := hy.exists_isOpen_mem_isPathConnected_isPathHomotopyTrivial
+  -- The value at `y`, typed as a map from the sections of the sheaf over `W`.
+  let e : L.flatSectionsSheaf.presheaf.obj (op ⟨W, hWo⟩) ≃ₗ[k] L.obj (FundamentalGroupoid.mk y) :=
+    L.flatSubmoduleEquivOfIsPathHomotopyTrivial hWc hWt ⟨y, hyW⟩
+  refine ⟨ConcreteCategory.ofHom e.symm.toLinearMap ≫
+      L.flatSectionsSheaf.presheaf.germ ⟨W, hWo⟩ y hyW,
+    TopCat.Presheaf.stalk_hom_ext _ fun V hyV ↦ ?_, ?_⟩
+  · refine ModuleCat.hom_ext (LinearMap.ext fun (s : L.flatSubmodule (V : Set Y)) ↦ ?_)
+    rw [Category.comp_id]
+    refine (congrArg (fun v ↦ (L.flatSectionsSheaf.presheaf.germ ⟨W, hWo⟩ y hyW).hom (e.symm v))
+      (L.flatSectionsStalkToFiber_germ y V hyV s)).trans ?_
+    -- The two sections agree on the path component `P` of `y` in `V ∩ W`.
+    have hyVW : y ∈ (V : Set Y) ∩ W := ⟨hyV, hyW⟩
+    let P : Opens Y :=
+      ⟨pathComponentIn ((V : Set Y) ∩ W) y, (V.isOpen.inter hWo).pathComponentIn y⟩
+    have hPV : P ≤ V := fun _ hx ↦ (pathComponentIn_subset hx).1
+    have hPW : P ≤ ⟨W, hWo⟩ := fun _ hx ↦ (pathComponentIn_subset hx).2
+    refine TopCat.Presheaf.germ_ext _ P (mem_pathComponentIn_self hyVW) (homOfLE hPW)
+      (homOfLE hPV) ?_
+    refine flatSubmodule_ext_of_isPathConnected (isPathConnected_pathComponentIn hyVW)
+      ⟨y, mem_pathComponentIn_self hyVW⟩ ?_
+    -- Both sides are values at `y`: restriction is evaluation at the same point, but the
+    -- sections are typed as sections of the sheaf, which `flatSubmoduleRestrict_apply` does not
+    -- match.
+    exact e.apply_symm_apply _
+  · refine ModuleCat.hom_ext (LinearMap.ext fun v ↦ ?_)
+    exact (L.flatSectionsStalkToFiber_germ y _ hyW (e.symm v)).trans (e.apply_symm_apply v)
+
+/-- **The stalks of the sheaf of flat sections.** On a locally path-connected space that is
+semilocally simply connected at `y`, the stalk at `y` of the sheaf of flat sections of `L` is the
+fibre of `L` at `y`: the isomorphism sends the germ of a flat section to its value at `y`
+(`flatSectionsStalkIso_hom` and `flatSectionsStalkToFiber_germ`). -/
+def flatSectionsStalkIso [LocallyPathConnectedSpace Y] {y : Y}
+    (hy : SemilocallySimplyConnectedAt y) :
+    L.flatSectionsSheaf.presheaf.stalk y ≅ L.obj (FundamentalGroupoid.mk y) :=
+  have := L.isIso_flatSectionsStalkToFiber hy
+  asIso (L.flatSectionsStalkToFiber y)
+
+@[simp]
+theorem flatSectionsStalkIso_hom [LocallyPathConnectedSpace Y] {y : Y}
+    (hy : SemilocallySimplyConnectedAt y) :
+    (L.flatSectionsStalkIso hy).hom = L.flatSectionsStalkToFiber y :=
+  (rfl)
+
+end StalkToFiber
+
+variable {L L' : LocalCoefficientSystem.{u, v, v} k Y}
+
+/-- Evaluation of germs is natural in the local system: a morphism `η` of local systems, applied
+to germs of flat sections and then evaluated at `y`, is evaluation at `y` followed by the
+component of `η` at `y`. -/
+@[reassoc]
+theorem stalkFunctor_map_flatSectionsMap_comp_flatSectionsStalkToFiber (η : L ⟶ L') (y : Y) :
+    (TopCat.Presheaf.stalkFunctor _ y).map (flatSectionsMap η).hom ≫
+        L'.flatSectionsStalkToFiber y =
+      L.flatSectionsStalkToFiber y ≫ η.app (FundamentalGroupoid.mk y) := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hy ↦ ?_
+  refine ModuleCat.hom_ext (LinearMap.ext fun (s : L.flatSubmodule (V : Set Y)) ↦ ?_)
+  simp only [TopCat.Presheaf.stalkFunctor_map_germ_assoc, ModuleCat.hom_comp]
+  exact (L'.flatSectionsStalkToFiber_germ y V hy _).trans
+    (congrArg (η.app _).hom (L.flatSectionsStalkToFiber_germ y V hy s)).symm
+
+end Stalk
 
 section PullbackAlongMaps
 
