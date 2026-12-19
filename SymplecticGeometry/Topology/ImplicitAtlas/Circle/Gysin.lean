@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+import TauCeti.Topology.Algebra.GroupAction.Quotient
 
 /-!
 # The exact sequence of the equivariant chains, and the trivial action
@@ -65,23 +67,19 @@ attribute [local instance] CirclePair.mulAction
 
 variable {P : CirclePair.{u}} (h : ∀ g : Circle, act P g = 𝟙 _)
 
-include h in
-/-- For a trivial action, the projection $E(Y) \to Y$ is invariant. -/
-private lemma fst_smul_of_trivial (g : Circle) (x : totalSpace P) : (g • x).1 = x.1 := by
-  rw [smul_fst, h]
-  simp
-
 /-- For a circle pair on which `Circle` acts trivially, the map $B(Y) \to Y$ through which the
 projection $E(Y) \to Y$ factors. -/
 def baseSpaceProj (h : ∀ g : Circle, act P g = 𝟙 _) : baseSpace P ⟶ (forget.obj P).fst :=
-  TopCat.ofHom ⟨fun b ↦ Quotient.liftOn' b Prod.fst fun _ _ ⟨g, hg⟩ ↦
-      hg ▸ fst_smul_of_trivial h g _,
-    continuous_quot_lift _ continuous_fst⟩
+  TopCat.ofHom ⟨TauCeti.MulAction.orbitRelQuotientLift Prod.fst
+      (fun g x ↦ by rw [smul_fst, h]; simp),
+    TauCeti.continuous_orbitRelQuotientLift_iff.2 continuous_fst⟩
 
+@[simp]
 lemma baseSpaceProj_quotientMap (x : totalSpace P) :
     baseSpaceProj h (quotientMap P x) = x.1 := by
   rw [quotientMap_apply]
-  rfl
+  -- `baseSpaceProj h` is the orbit descent of `Prod.fst` once `TopCat.ofHom` is unfolded.
+  exact TauCeti.MulAction.orbitRelQuotientLift_mk x
 
 include h in
 private lemma mapsTo_baseSpaceProj :
@@ -98,6 +96,7 @@ def baseProj (h : ∀ g : Circle, act P g = 𝟙 _) : base.obj P ⟶ forget.obj 
   TopPair.ofSubsetMap (baseSpaceProj h) (mapsTo_baseSpaceProj h) ≫
     (TopPair.isoOfSubsetRange (forget.obj P)).inv
 
+@[simp]
 lemma baseProj_fst_apply (b : (base.obj P).fst) :
     TopPair.Hom.fst (baseProj h) b = baseSpaceProj h b :=
   (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ b)
@@ -146,31 +145,41 @@ theorem exact_transfer_borelChainMap (n : ℤ) :
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n)).Exact :=
   mappingCone.homology_exact₁ _ n
 
+/-- On homology, the transfer is the transfer to $E(Y)$ (the third map of the mapping cone
+triangle of the Borel chain map) followed by the map that the projection $E(Y) \to Y$ induces. -/
+lemma homologyMap_transfer_app (n : ℤ) :
+    homologyMap ((transfer R).app P) n =
+      homologyMap (mappingCone.triangle
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
+      homologyMap (((chainsFunctor (ModuleCat.{u} R)).map
+        ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
+          (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)))⟦(1 : ℤ)⟧') n := by
+  rw [transfer_app]
+  -- `rw [bifunctorTransfer_app, homologyMap_comp]` fails: the composite on the right of
+  -- `bifunctorTransfer_app` has the source and target of the transfer only up to unfolding.
+  exact (congrArg (homologyMap · n) (bifunctorTransfer_app (ModuleCat.{u} R) _)).trans
+    (homologyMap_comp _ _ n)
+
 /-- **The transfer vanishes for a trivial action.** If `Circle` acts trivially on the circle pair
 `P`, then the transfer $\pi^! : H^{S^1}_{j-1}(Y, Y') \to H_j(Y, Y')$ (`circleChains.transfer`) is
 zero on homology, in every degree. This is the vanishing of [Pardon2016], Lemma 8.1.2, for the
 chain model `circleChains R`. -/
 theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙 _) (n : ℤ) :
     homologyMap ((transfer R).app P) n = 0 := by
-  set φ := (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) with hφ_def
   have hφ : (chainsFunctor (ModuleCat.{u} R)).map
       ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
         (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) =
-      φ ≫ (chainsFunctor (ModuleCat.{u} R)).map
-        ((𝟙 (ModuleCat.of R R), circleBorel.baseProj h) :
-          (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
-    rw [hφ_def, borelChainMap_app, ← Functor.map_comp, ← circleBorel.app_comp_baseProj h]
+      (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ≫
+        (chainsFunctor (ModuleCat.{u} R)).map
+          ((𝟙 (ModuleCat.of R R), circleBorel.baseProj h) :
+            (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
+    rw [borelChainMap_app, ← Functor.map_comp, ← circleBorel.app_comp_baseProj h]
     simp only [prod_comp, Category.id_comp]
-  have key : (transfer R).app P = ((mappingCone.triangle φ).mor₃ ≫ φ⟦(1 : ℤ)⟧') ≫
-      ((chainsFunctor (ModuleCat.{u} R)).map
-        ((𝟙 (ModuleCat.of R R), circleBorel.baseProj h) :
-          (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)))⟦(1 : ℤ)⟧' := by
-    rw [transfer_app, bifunctorTransfer_app, hφ, Functor.map_comp, Category.assoc]
-  -- `rw [key]` fails here: the source and target of `key`'s right side are those of the transfer
-  -- only up to unfolding, so the goal after the rewrite would not typecheck.
-  refine (congrArg (fun f ↦ homologyMap f n) key).trans ((homologyMap_comp _ _ n).trans ?_)
-  exact (congrArg (· ≫ _) ((homologyMap_comp _ _ n).trans
-    (mappingCone.homologyMap_triangle_mor₃_comp_homologyMap_shift_map φ n))).trans zero_comp
+  rw [homologyMap_transfer_app, hφ, Functor.map_comp, homologyMap_comp,
+    mappingCone.homologyMap_triangle_mor₃_comp_homologyMap_shift_map_assoc]
+  -- The zero on the left is a map out of the homology of the mapping cone, the one on the right
+  -- a map out of the homology of `(circleChains R).obj P`, which is that cone by definition.
+  exact zero_comp
 
 end circleChains
 

@@ -11,7 +11,8 @@ public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
+import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-!
@@ -89,11 +90,13 @@ In an abelian category, on cohomology:
   `CochainComplex.mappingCone.homology_exact₂`), `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)` (by
   `inr φ` and the third map of the triangle, `CochainComplex.mappingCone.homology_exact₃`) and
   `H^n(mappingCone φ) ⟶ H^n(K⟦1⟧) ⟶ H^n(L⟦1⟧)` (by the third map of the triangle and `φ⟦1⟧'`,
-  `CochainComplex.mappingCone.homology_exact₁`) are exact. These come from Mathlib's
-  `Functor.IsHomological` instance for `HomotopyCategory.homologyFunctor`, applied to the
-  distinguished triangle `CochainComplex.mappingCone.triangleh φ` and its rotations, and read
-  outside the homotopy category through `HomotopyCategory.homologyFunctorFactors`
-  (`HomotopyCategory.exact_homologyMap_of_distinguished`).
+  `CochainComplex.mappingCone.homology_exact₁`) are exact. The first and the third come from
+  Mathlib's `CochainComplex.homologyMap_exact₂_of_distTriang`, applied to `triangle φ` and its
+  second rotation, which are distinguished in the standard derived category
+  (`HasDerivedCategory.standard`), as in Tau Ceti's `TopCat.KPresheaf.isPullback_homologyMap`.
+  The second is the exactness of the degreewise split short exact sequence
+  `CochainComplex.mappingCone.triangleRotateShortComplex φ`, as in Tau Ceti's
+  `CochainComplex.exactAt_mappingCone`.
 -/
 
 public section
@@ -329,101 +332,67 @@ lemma homologyMap_triangle_mor₃_comp_shiftIso_hom (hS : S.ShortExact) (n₀ n�
 
 section HomologySequence
 
-open HomotopyCategory Pretriangulated
+open Pretriangulated
 
 variable {K L : CochainComplex C ℤ} (φ : K ⟶ L)
 
-/-- Exactness on cohomology of two composable maps of cochain complexes whose images in the
-homotopy category are, up to isomorphisms, the first two maps of a distinguished triangle. -/
-theorem _root_.HomotopyCategory.exact_homologyMap_of_distinguished
-    {X Y Z : CochainComplex C ℤ} {f : X ⟶ Y} {g : Y ⟶ Z}
-    (T : Triangle (HomotopyCategory C (ComplexShape.up ℤ))) (hT : T ∈ distTriang _)
-    (e₁ : T.obj₁ ≅ (quotient _ _).obj X) (e₂ : T.obj₂ ≅ (quotient _ _).obj Y)
-    (e₃ : T.obj₃ ≅ (quotient _ _).obj Z)
-    (h₁ : T.mor₁ ≫ e₂.hom = e₁.hom ≫ (quotient _ _).map f)
-    (h₂ : T.mor₂ ≫ e₃.hom = e₂.hom ≫ (quotient _ _).map g) (n : ℤ) (w) :
-    (ShortComplex.mk (HomologicalComplex.homologyMap f n) (HomologicalComplex.homologyMap g n)
-      w).Exact := by
-  refine (ShortComplex.exact_iff_of_iso ?_).1
-    ((homologyFunctor C (ComplexShape.up ℤ) n).map_distinguished_exact T hT)
-  refine ShortComplex.isoMk
-    ((homologyFunctor C _ n).mapIso e₁ ≪≫ (homologyFunctorFactors C _ n).app X)
-    ((homologyFunctor C _ n).mapIso e₂ ≪≫ (homologyFunctorFactors C _ n).app Y)
-    ((homologyFunctor C _ n).mapIso e₃ ≪≫ (homologyFunctorFactors C _ n).app Z) ?_ ?_
-  · have := (homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.naturality f
-    dsimp at this ⊢
-    rw [Category.assoc, ← this, ← Functor.map_comp_assoc, ← h₁, Functor.map_comp_assoc]
-  · have := (homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.naturality g
-    dsimp at this ⊢
-    rw [Category.assoc, ← this, ← Functor.map_comp_assoc, ← h₂, Functor.map_comp_assoc]
-
 /-- On cohomology, `φ` followed by `inr φ` is zero. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyMap_comp_homologyMap_inr (n : ℤ) :
     HomologicalComplex.homologyMap φ n ≫ HomologicalComplex.homologyMap (inr φ) n = 0 := by
-  rw [← HomologicalComplex.homologyMap_comp, (inrCompHomotopy φ).homologyMap_eq,
-    HomologicalComplex.homologyMap_zero]
+  let := HasDerivedCategory.standard C
+  exact homologyMap_comp_eq_zero_of_distTriang _
+    (DerivedCategory.mappingCone_triangle_distinguished φ) n
 
 /-- On cohomology, `inr φ` followed by the third map of the triangle is zero. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyMap_inr_comp_homologyMap_triangle_mor₃ (n : ℤ) :
     HomologicalComplex.homologyMap (inr φ) n ≫
       HomologicalComplex.homologyMap (triangle φ).mor₃ n = 0 := by
   rw [← HomologicalComplex.homologyMap_comp, inr_triangleδ, HomologicalComplex.homologyMap_zero]
 
-/-- The third map of the triangle of `φ`, followed by `φ⟦1⟧'`, is zero in the homotopy
-category. -/
-lemma quotient_map_triangle_mor₃_comp_shift_map :
-    (quotient C (ComplexShape.up ℤ)).map ((triangle φ).mor₃ ≫ φ⟦(1 : ℤ)⟧') = 0 := by
-  have h := comp_distTriang_mor_zero₃₁ _ (mappingCone_triangleh_distinguished φ)
-  have e := ((quotient C (ComplexShape.up ℤ)).commShiftIso (1 : ℤ)).hom.naturality φ
-  dsimp at h e
-  rw [Functor.map_comp,
-    ← cancel_mono (((quotient C (ComplexShape.up ℤ)).commShiftIso (1 : ℤ)).hom.app L),
-    Category.assoc, e, zero_comp]
-  simpa using h
+/-- The image in the derived category of the second rotation of the triangle of `φ` is
+distinguished. -/
+private lemma rotate_rotate_triangle_distinguished [HasDerivedCategory C] :
+    DerivedCategory.Q.mapTriangle.obj (triangle φ).rotate.rotate ∈ distTriang _ :=
+  isomorphic_distinguished _ (rot_of_distTriang _
+    (rot_of_distTriang _ (DerivedCategory.mappingCone_triangle_distinguished φ))) _
+    ((rotate _).mapIso (DerivedCategory.Q.mapTriangleRotateIso.app _) ≪≫
+      DerivedCategory.Q.mapTriangleRotateIso.app _).symm
 
 /-- On cohomology, the third map of the triangle of `φ` followed by `φ⟦1⟧'` is zero. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyMap_triangle_mor₃_comp_homologyMap_shift_map (n : ℤ) :
     HomologicalComplex.homologyMap (triangle φ).mor₃ n ≫
       HomologicalComplex.homologyMap (φ⟦(1 : ℤ)⟧') n = 0 := by
-  obtain ⟨h⟩ := (quotient_map_eq_zero_iff _).1 (quotient_map_triangle_mor₃_comp_shift_map φ)
-  rw [← HomologicalComplex.homologyMap_comp, h.homologyMap_eq, HomologicalComplex.homologyMap_zero]
+  let := HasDerivedCategory.standard C
+  have := homologyMap_comp_eq_zero_of_distTriang _ (rotate_rotate_triangle_distinguished φ) n
+  simpa [HomologicalComplex.homologyMap_neg] using this
 
 /-- **Exactness at the target** of the long exact sequence of a mapping cone: in each degree,
 `H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)`, by `φ` and `inr φ`, is exact. -/
 theorem homology_exact₂ (n : ℤ) :
-    (ShortComplex.mk _ _ (homologyMap_comp_homologyMap_inr φ n)).Exact :=
-  HomotopyCategory.exact_homologyMap_of_distinguished _ (mappingCone_triangleh_distinguished φ)
-    (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp) n _
+    (ShortComplex.mk _ _ (homologyMap_comp_homologyMap_inr φ n)).Exact := by
+  let := HasDerivedCategory.standard C
+  exact homologyMap_exact₂_of_distTriang _
+    (DerivedCategory.mappingCone_triangle_distinguished φ) n
 
 /-- **Exactness at the cone** of the long exact sequence of a mapping cone: in each degree,
 `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)`, by `inr φ` and the third map of the triangle, is
 exact. -/
 theorem homology_exact₃ (n : ℤ) :
     (ShortComplex.mk _ _ (homologyMap_inr_comp_homologyMap_triangle_mor₃ φ n)).Exact :=
-  HomotopyCategory.exact_homologyMap_of_distinguished _
-    (rot_of_distTriang _ (mappingCone_triangleh_distinguished φ))
-    (Iso.refl _) (Iso.refl _) (((quotient C _).commShiftIso (1 : ℤ)).app K).symm (by simp)
-    (by simp) n _
+  (HomologicalComplex.shortExact_of_degreewise_shortExact (triangleRotateShortComplex φ)
+    fun i ↦ (triangleRotateShortComplexSplitting φ i).shortExact).homology_exact₂ n
 
 /-- **Exactness at the shifted source** of the long exact sequence of a mapping cone: in each
 degree, `H^n(mappingCone φ) ⟶ H^n(K⟦1⟧) ⟶ H^n(L⟦1⟧)`, by the third map of the triangle and
 `φ⟦1⟧'`, is exact. -/
 theorem homology_exact₁ (n : ℤ) :
     (ShortComplex.mk _ _ (homologyMap_triangle_mor₃_comp_homologyMap_shift_map φ n)).Exact := by
-  have h := HomotopyCategory.exact_homologyMap_of_distinguished (f := (triangle φ).mor₃)
-    (g := -φ⟦(1 : ℤ)⟧') _
-    (rot_of_distTriang _ (rot_of_distTriang _ (mappingCone_triangleh_distinguished φ)))
-    (Iso.refl _) (((quotient C _).commShiftIso (1 : ℤ)).app K).symm
-    (((quotient C _).commShiftIso (1 : ℤ)).app L).symm (by simp) (by
-      have := ((quotient C (ComplexShape.up ℤ)).commShiftIso (1 : ℤ)).inv.naturality φ
-      dsimp at this ⊢
-      rw [Functor.map_neg, Preadditive.neg_comp, Preadditive.comp_neg, this]) n (by
-      rw [HomologicalComplex.homologyMap_neg, Preadditive.comp_neg,
-        homologyMap_triangle_mor₃_comp_homologyMap_shift_map, neg_zero])
-  refine (ShortComplex.exact_iff_of_iso ?_).1 h
+  let := HasDerivedCategory.standard C
+  refine (ShortComplex.exact_iff_of_iso ?_).1
+    (homologyMap_exact₂_of_distTriang _ (rotate_rotate_triangle_distinguished φ) n)
   exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
     { hom := -𝟙 _, inv := -𝟙 _ } (by simp) (by simp [HomologicalComplex.homologyMap_neg])
 
