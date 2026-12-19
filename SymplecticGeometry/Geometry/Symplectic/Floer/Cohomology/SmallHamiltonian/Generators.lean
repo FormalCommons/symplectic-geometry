@@ -17,8 +17,8 @@ vector field of `H` is `X_{H_t} = ω.hamiltonianVectorField (-H_t)`, the field o
 function `ε (-f)`. This file reads Tau Ceti's results on small autonomous Hamiltonians for `-f`
 and describes the generators of the Floer complex of `H` for small `ε`:
 
-* **Nondegeneracy.** The fixed points of the time-one map of `X_{H_t}` are the critical points of
-  `f`, and each of them is nondegenerate (Tau Ceti's
+* **Nondegeneracy.** The time-one map of `X_{H_t}` fixes exactly the critical points of `f`,
+  and each of them is a nondegenerate fixed point (Tau Ceti's
   `exists_pos_forall_fixedPoints_timeDependentFlowOf_smul_eq_criticalPoints` and
   `exists_pos_forall_encard_fixedPoints_eq_and_isNondegenerateFixedPt_timeDependentFlowOf_smul`,
   in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, which rest on the linearization of the
@@ -98,9 +98,8 @@ variable [I.Boundaryless] [T2Space M] [CompactSpace M]
 
 /-- **Small multiples of a Morse function are nondegenerate.** Let `ω` be a nondegenerate two-form
 on a compact boundaryless manifold `M` and `f` a Morse function. There is `ε₀ > 0` such that for
-`0 < ε ≤ ε₀` and `H t = ε f`, the fixed points of the time-one map of
-`X_{H_t} = ω.hamiltonianVectorField (-H_t)` are exactly the critical points of `f`, and each of
-them is a nondegenerate fixed point. -/
+`0 < ε ≤ ε₀` and `H t = ε f`, the time-one map of `X_{H_t} = ω.hamiltonianVectorField (-H_t)`
+fixes exactly the critical points of `f`, and each of them is a nondegenerate fixed point. -/
 theorem exists_pos_forall_fixedPoints_eq_and_isNondegenerateFixedPt (hω : ω.IsNondegenerate)
     (hf : IsMorse I f) :
     ∃ ε₀ > (0 : ℝ), ∀ ε, 0 < ε → ε ≤ ε₀ → ∀ {Ham : ℝ → M → ℝ}, (∀ t, Ham t = ε • f) →
