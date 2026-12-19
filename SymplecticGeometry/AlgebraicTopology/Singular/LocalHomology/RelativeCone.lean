@@ -414,17 +414,16 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton (hN : IsTameBoundarySubset
     ((relativeConeKPresheafOf R N Z (n + 1)).obj (op {y})).ExactAt i := by
   rw [relativeConeKPresheafOf_obj]
   refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op]
-    intro k hk
+  · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k hk ↦ ?_
+    rw [unop_op]
     obtain h | ⟨x, h⟩ := hZ.eq_empty_or_singleton
     · exact h ▸ isZero_localHomology_empty R k
     · rw [h]
       exact isZero_localHomology_singleton_of_mem_source_halfSpace (n := n + 1) R
         (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp)
         (mem_chart_source _ _) (by omega)
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op,
-      relativeConeSupportOf_apply]
-    intro k hk
+  · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k hk ↦ ?_
+    rw [unop_op, relativeConeSupportOf_apply]
     obtain h | ⟨x, h⟩ := (hZ.preimage Subtype.val_injective).eq_empty_or_singleton
     · exact h ▸ isZero_localHomology_empty R k
     · exact h ▸ hN.isZero_localHomology_singleton R x (by omega)
@@ -450,8 +449,8 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
     fun h ↦ hx (Or.inr ⟨_, h, rfl⟩)
   rw [relativeConeKPresheafOf_obj]
   refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op]
-    intro k _
+  · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k _ ↦ ?_
+    rw [unop_op]
     obtain h | h := subset_singleton_iff_eq.1 hZ
     · exact h ▸ isZero_localHomology_empty R k
     · rw [h]
@@ -459,9 +458,8 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
         (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _) ?_ k
       simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
         (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hxb
-  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op,
-      relativeConeSupportOf_apply]
-    intro k _
+  · refine (localChainComplex_extend_exactAt_iff R _ _ _).2 fun k _ ↦ ?_
+    rw [unop_op, relativeConeSupportOf_apply]
     obtain h | ⟨x', h⟩ := ((subsingleton_singleton.anti hZ).preimage
       Subtype.val_injective).eq_empty_or_singleton
     · exact h ▸ isZero_localHomology_empty R k
