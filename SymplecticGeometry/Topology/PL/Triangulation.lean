@@ -21,13 +21,14 @@ An **ordered triangulation** of a topological space `M` is a finite, linearly or
 can be read as a singular simplex. No condition is put on the links of `K`: unlike a
 `TauCeti.PLStructure`, an ordered triangulation need not be a combinatorial manifold.
 
-The homeomorphism is part of the data. A map `f : M → N` is piecewise linear for ordered
-triangulations `s` of `M` and `t` of `N` (`OrderedTriangulation.IsPLMap`) when, read in
-barycentric coordinates through the two homeomorphisms, it is the restriction of a map of
-coordinate spaces that is piecewise linear (`TauCeti.IsPLOn`) on the coordinate image of the
-realization of the complex of `s`. Piecewise-linear maps contain the identity, compose and are
-continuous, and the inverse of a piecewise-linear homeomorphism is piecewise linear; so the
-piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a groupoid.
+The triangulation homeomorphism belongs to the data, so one complex may triangulate `M` in
+several ways that no piecewise-linear map relates. For ordered triangulations `s` of `M` and `t`
+of `N`, `OrderedTriangulation.IsPLMap s t f` asks that `f : M → N`, conjugated by `s.e` and
+`t.e`, agree on the realization of `s.K` with a map `(s.ι → ℝ) → (t.ι → ℝ)` that satisfies
+`TauCeti.IsPLOn` on the set of barycentric coordinate vectors of that realization. Such maps
+include the identity, are closed under composition and continuous, and a homeomorphism among
+them has an inverse among them. Hence the piecewise-linear homeomorphisms
+(`OrderedTriangulation.PLHomeomorph`) form a groupoid.
 
 ## Main definitions
 
@@ -54,12 +55,19 @@ piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a gro
 
 ## Implementation notes
 
-The structure, its transport, and the proofs of `isPLMap_id`, `IsPLMap.comp`,
-`IsPLMap.continuous` and `IsPLMap.symm` are adapted from `TauCeti.PLStructure`,
-`TauCeti.PLStructure.map` and `TauCeti.PLStructure.isPLMap_id`,
-`TauCeti.PLStructure.IsPLMap.comp`, `TauCeti.PLStructure.IsPLMap.continuous` and
-`TauCeti.PLStructure.IsPLMap.symm` (Tau Ceti, `TauCeti/Topology/PL/Structure.lean`), with a vertex
-order added and the combinatorial manifold condition left out.
+Most of this file adapts Tau Ceti's `TauCeti/Topology/PL/Structure.lean`, with a vertex order
+added and the combinatorial manifold condition left out. The following follow, in statement and
+proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
+
+* the structure `OrderedTriangulation` itself, from `TauCeti.PLStructure`;
+* `ofRealization`, `ofRealization_e`, `map`, `map_e`, `map_refl` and `map_map`;
+* `compactSpace` and `t2Space`;
+* `IsPLMap`, from `TauCeti.PLStructure.IsPLMap`, and `isPLMap_iff`;
+* `isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and `IsPLMap.symm`;
+* `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
+
+The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
+from Tau Ceti.
 
 ## References
 
@@ -276,7 +284,7 @@ theorem isPLMap_map {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulatio
 
 /-- A **piecewise-linear homeomorphism** from `(M, s)` to `(N, t)`: a homeomorphism `M ≃ₜ N`
 that is piecewise linear for `s` and `t`. Its inverse is then piecewise linear too
-(`OrderedTriangulation.PLHomeomorph.isPLMap_symm`). -/
+(`OrderedTriangulation.IsPLMap.symm`). -/
 structure PLHomeomorph (s : OrderedTriangulation M) (t : OrderedTriangulation N) where
   /-- The underlying homeomorphism. -/
   toHomeomorph : M ≃ₜ N
@@ -298,8 +306,16 @@ instance : EquivLike (PLHomeomorph s t) M N where
     obtain rfl : f = g := Homeomorph.ext (congrFun h)
     rfl
 
+instance : HomeomorphClass (PLHomeomorph s t) M N where
+  map_continuous f := f.toHomeomorph.continuous
+  inv_continuous f := f.toHomeomorph.symm.continuous
+
 @[simp]
 theorem coe_toHomeomorph (f : PLHomeomorph s t) : ⇑f.toHomeomorph = f :=
+  (rfl)
+
+@[simp]
+theorem coe_mk (h : M ≃ₜ N) (hh : s.IsPLMap t h) : ⇑(⟨h, hh⟩ : PLHomeomorph s t) = h :=
   (rfl)
 
 @[ext]
@@ -311,22 +327,20 @@ theorem toHomeomorph_injective :
   ext fun x => congrArg (· x) h
 
 /-- A piecewise-linear homeomorphism is piecewise linear. -/
+@[simp]
 theorem isPLMap_coe (f : PLHomeomorph s t) : s.IsPLMap t f :=
   f.isPLMap
-
-/-- The inverse of a piecewise-linear homeomorphism is piecewise linear. -/
-theorem isPLMap_symm (f : PLHomeomorph s t) : t.IsPLMap s f.toHomeomorph.symm :=
-  f.isPLMap.symm
 
 /-- The identity, as a piecewise-linear homeomorphism. -/
 protected def refl (s : OrderedTriangulation M) : PLHomeomorph s s where
   toHomeomorph := Homeomorph.refl M
   isPLMap := isPLMap_id s
 
-/-- The inverse of a piecewise-linear homeomorphism. -/
+/-- The inverse of a piecewise-linear homeomorphism; it is piecewise linear by
+`OrderedTriangulation.IsPLMap.symm`. -/
 protected def symm (f : PLHomeomorph s t) : PLHomeomorph t s where
   toHomeomorph := f.toHomeomorph.symm
-  isPLMap := f.isPLMap_symm
+  isPLMap := f.isPLMap.symm
 
 /-- The composite of two piecewise-linear homeomorphisms. -/
 protected def trans (f : PLHomeomorph s t) (g : PLHomeomorph t r) : PLHomeomorph s r where
@@ -348,11 +362,34 @@ theorem trans_toHomeomorph (f : PLHomeomorph s t) (g : PLHomeomorph t r) :
   (rfl)
 
 @[simp]
-theorem coe_refl (s : OrderedTriangulation M) : ⇑(PLHomeomorph.refl s) = id :=
+theorem coe_toHomeomorph_symm (f : PLHomeomorph s t) : ⇑f.toHomeomorph.symm = f.symm :=
   (rfl)
 
 @[simp]
+theorem coe_refl (s : OrderedTriangulation M) : ⇑(PLHomeomorph.refl s) = id :=
+  (rfl)
+
 theorem coe_trans (f : PLHomeomorph s t) (g : PLHomeomorph t r) : ⇑(f.trans g) = g ∘ f :=
+  (rfl)
+
+@[simp]
+theorem trans_apply (f : PLHomeomorph s t) (g : PLHomeomorph t r) (x : M) :
+    f.trans g x = g (f x) :=
+  (rfl)
+
+@[simp]
+theorem symm_trans_apply (f : PLHomeomorph s t) (g : PLHomeomorph t r) (z : P) :
+    (f.trans g).symm z = f.symm (g.symm z) :=
+  (rfl)
+
+@[simp]
+theorem refl_symm (s : OrderedTriangulation M) :
+    (PLHomeomorph.refl s).symm = PLHomeomorph.refl s :=
+  (rfl)
+
+theorem trans_assoc {Q : Type*} [TopologicalSpace Q] {q : OrderedTriangulation Q}
+    (f : PLHomeomorph s t) (g : PLHomeomorph t r) (h : PLHomeomorph r q) :
+    (f.trans g).trans h = f.trans (g.trans h) :=
   (rfl)
 
 @[simp]
