@@ -56,6 +56,12 @@ followed by the third map of the mapping cone triangle it is that map tensored w
 followed by `circleChains.totalCross` (`circleChains.crossProduct_triangle_mor₃`). It is natural
 in `P` and `Q` (`circleChains.crossProduct_naturality`).
 
+For a second pair `Q'` with trivial action, the Borel homeomorphisms of products are compatible
+with the associator `CirclePair.prodAssoc` of `prodObj (prodObj P Q) Q'` and
+`prodObj P (Q × Q')`: `circleBorel.totalProdIso_hom_comp_associator` on total spaces and
+`circleBorel.baseProdIso_hom_comp_associator` on orbit spaces. These are the topological inputs to
+the associativity of `circleChains.totalShuffle` and `circleChains.baseShuffle`.
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.crossProduct`: the cross product.
@@ -66,6 +72,9 @@ in `P` and `Q` (`circleChains.crossProduct_naturality`).
 * `SymplecticGeometry.circleChains.inr_whiskerRight_crossProduct`,
   `SymplecticGeometry.circleChains.crossProduct_triangle_mor₃`: the cross product on the two
   summands of the cone.
+* `SymplecticGeometry.circleBorel.totalProdIso_hom_comp_associator`,
+  `SymplecticGeometry.circleBorel.baseProdIso_hom_comp_associator`: the Borel homeomorphisms of
+  products and the associator `CirclePair.prodAssoc`.
 
 ## References
 
@@ -80,6 +89,91 @@ universe u
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomologicalComplex
 
 namespace SymplecticGeometry
+
+namespace circleBorel
+
+open CirclePair
+
+variable (P : CirclePair.{u}) (Q Q' : TopPair.{u})
+
+/-- The isomorphisms `totalProdIso` are compatible with the associator `CirclePair.prodAssoc`:
+for a circle pair `P` with ambient space $Y$ and pairs `Q`, `Q'` with ambient spaces $Z$, $Z'$,
+the map of pairs $E((Y \times Z) \times Z') \to E(Y \times Z) \times Z' \to
+(E(Y) \times Z) \times Z' \to E(Y) \times (Z \times Z')$ given by `totalProdIso` for
+`prodObj P Q` and `Q'`, then the homeomorphism of `totalProdIso P Q` on the first factor
+(`totalProdIso_hom_fst`), then the associator of `TopCat`, is the map that `prodAssoc` induces on
+total spaces followed by `totalProdIso` for `P` and the pair `Q × Q'`. Both send
+$(((y, z), z'), e)$ to $((y, e), (z, z'))$. -/
+@[reassoc]
+lemma totalProdIso_hom_comp_associator :
+    (totalProdIso (prodObj P Q) Q').hom ≫
+        TopPair.ofSubsetMap (X := totalSpace (prodObj P Q) ⊗ Q'.fst)
+          (Y := (totalSpace P ⊗ Q.fst) ⊗ Q'.fst)
+          (TopCat.ofHom (X := totalSpace (prodObj P Q)) (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
+            (totalSpaceProdHomeomorph P Q).toContinuousMap ⊗ₘ 𝟙 Q'.fst)
+          (TopCat.mapsTo_tensorHom_preimage_union _ _
+            (fun x hx ↦ (mem_totalSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
+        TopPair.ofSubsetMap (α_ (totalSpace P) Q.fst Q'.fst).hom (by
+          rw [TopPair.range_ofSubset_map]
+          exact fun x hx ↦
+            (Set.ext_iff.1 (TopCat.preimage_associator_hom_preimage_union _ _ _ _ _ _) x).2 hx) =
+      forget.map (total.map (prodAssoc P Q Q').hom) ≫
+        (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, totalProdIso_hom_fst_apply,
+    totalProdIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply, total_map_fst_apply]
+  refine (congrArg _ ((TopPair.ofSubsetMap_fst_apply
+    (X := totalSpace (prodObj P Q) ⊗ Q'.fst) _ _ _).trans (TopCat.tensor_apply _ _ _))).trans ?_
+  obtain ⟨⟨⟨y, z⟩, z'⟩, e⟩ := x
+  -- `erw`: the points are typed in the ambient spaces of `forget.obj _` and in `X ⊗ Y`, which are
+  -- the products of these lemmas only after unfolding.
+  erw [totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply, TopCat.associator_hom_apply,
+    forget_map_prodAssoc_hom_fst_apply, totalSpaceProdHomeomorph_apply]
+  -- Both sides are `((y, e), (z, z'))`, up to projections of pairs and the identity of `Z'`.
+  rfl
+
+/-- The isomorphisms `baseProdIso` are compatible with the associator `CirclePair.prodAssoc`:
+for a circle pair `P` with ambient space $Y$ and pairs `Q`, `Q'` with ambient spaces $Z$, $Z'$,
+the map of pairs $B((Y \times Z) \times Z') \to B(Y \times Z) \times Z' \to
+(B(Y) \times Z) \times Z' \to B(Y) \times (Z \times Z')$ given by `baseProdIso` for
+`prodObj P Q` and `Q'`, then the homeomorphism of `baseProdIso P Q` on the first factor
+(`baseProdIso_hom_fst`), then the associator of `TopCat`, is the map that `prodAssoc` induces on
+orbit spaces followed by `baseProdIso` for `P` and the pair `Q × Q'`. Both send the orbit of
+$(((y, z), z'), e)$ to $([y, e], (z, z'))$, where $[y, e]$ is the orbit of $(y, e)$. -/
+@[reassoc]
+lemma baseProdIso_hom_comp_associator :
+    (baseProdIso (prodObj P Q) Q').hom ≫
+        TopPair.ofSubsetMap (X := baseSpace (prodObj P Q) ⊗ Q'.fst)
+          (Y := (baseSpace P ⊗ Q.fst) ⊗ Q'.fst)
+          (TopCat.ofHom (X := baseSpace (prodObj P Q)) (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+            (baseSpaceProdHomeomorph P Q).toContinuousMap ⊗ₘ 𝟙 Q'.fst)
+          (TopCat.mapsTo_tensorHom_preimage_union _ _
+            (fun x hx ↦ (mem_baseSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
+        TopPair.ofSubsetMap (α_ (baseSpace P) Q.fst Q'.fst).hom (by
+          rw [TopPair.range_ofSubset_map]
+          exact fun x hx ↦
+            (Set.ext_iff.1 (TopCat.preimage_associator_hom_preimage_union _ _ _ _ _ _) x).2 hx) =
+      base.map (prodAssoc P Q Q').hom ≫
+        (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun b ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, baseProdIso_hom_fst_apply,
+    baseProdIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply, base_map_fst_apply]
+  obtain ⟨x, rfl⟩ := quotientMap_surjective _ b
+  refine (congrArg _ ((TopPair.ofSubsetMap_fst_apply
+    (X := baseSpace (prodObj P Q) ⊗ Q'.fst) _ _ _).trans (TopCat.tensor_apply _ _ _))).trans ?_
+  -- `erw`, as in `totalProdIso_hom_comp_associator`: the points are typed in the ambient spaces of
+  -- `base.obj _` and `forget.obj _` and in `X ⊗ Y`.
+  erw [baseSpaceProdHomeomorph_quotientMap, baseSpaceMap_quotientMap_apply,
+    baseSpaceProdHomeomorph_quotientMap, baseSpaceProdHomeomorph_quotientMap]
+  obtain ⟨⟨⟨y, z⟩, z'⟩, e⟩ := x
+  erw [totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply, totalSpaceMap_apply,
+    forget_map_prodAssoc_hom_fst_apply, totalSpaceProdHomeomorph_apply, TopCat.associator_hom_apply]
+  -- Both sides are `([y, e], (z, z'))`, up to projections of pairs and the identity of `Z'`.
+  rfl
+
+end circleBorel
 
 namespace circleChains
 
