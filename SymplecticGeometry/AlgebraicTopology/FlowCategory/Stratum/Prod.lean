@@ -31,8 +31,9 @@ those that have the cut pair of `h` among their cut pairs.
 * `Stratum.prod_inj`, `Stratum.prod_injective2`: `Stratum.prod h` is injective in both arguments.
 * `Stratum.cut_mem_cuts_iff_exists_prod`: a stratum of `t` is a product of strata of `t₁` and
   `t₂` exactly when the cut pair of `h` is one of its cut pairs. Such a stratum splits at that
-  cut pair into a stratum of `t₁`, which keeps its vertices and cut pairs up to the vertex `t₁.n`,
-  and one of `t₂`, which keeps those from `t₁.n` on, shifted back by `t₁.n`.
+  cut pair into a stratum of `t₁`, which keeps its vertices up to `t₁.n` and its cut pairs up to
+  the cut pair of `h`, and one of `t₂`, which keeps the rest from that cut pair on, with its
+  vertices shifted back by `t₁.n`.
 
 ## References
 
@@ -224,37 +225,17 @@ private lemma p_heq_q_of_cut_eq (hi : s.cut i = h.cut) : s.p i ≍ t₁.q := by
   rw [Triple.IsProd.cut_def, Sigma.snd_map]
   exact Generators.cast_heq _ _
 
-private lemma a_p_of_cut_eq (hi : s.cut i = h.cut) : P.a (s.p i) = P.a t₁.q := by
-  rw [cut_def] at hi
-  exact (congrArg (fun x ↦ P.a x.2) hi).trans h.a_cut_snd
-
 private lemma ne_zero_of_cut_eq (hi : s.cut i = h.cut) : i ≠ 0 := by
   rintro rfl
-  have hn := s.val_j_a_of_cut_eq hi
-  rw [s.a_zero, s.j_zero, Fin.val_zero] at hn
-  have h₀ : P.a (s.p 0) = P.a t.p := by
-    have e := s.cut_zero
-    rw [cut_def] at e
-    exact congrArg (fun x ↦ P.a x.2) e
-  have h₁ : P.a t₁.p = P.a t.p :=
-    Generators.a_eq_of_heq ((h.vertex_left 0).trans (congrArg _ (Fin.ext (by simp)))) h.p_heq
-  exact (t₁.lt hn.symm).ne (h₁.trans (h₀.symm.trans (s.a_p_of_cut_eq hi)))
+  have := (prod h (top t₁) (top t₂)).cut_injective
+    ((cut_prod_m h _ _).trans (hi.symm.trans (s.cut_zero.trans (cut_zero _).symm)))
+  simp [Fin.ext_iff] at this
 
 private lemma ne_last_of_cut_eq (hi : s.cut i = h.cut) : i ≠ Fin.last s.m := by
   rintro rfl
-  have hn := s.val_j_a_of_cut_eq hi
-  rw [s.a_last, s.j_last, Fin.val_last, ← h.n_eq] at hn
-  have h₀ : P.a (s.p (Fin.last s.m)) = P.a t.q := by
-    have e := s.cut_last
-    rw [cut_def] at e
-    exact congrArg (fun x ↦ P.a x.2) e
-  have h₁ : P.a t₂.q = P.a t.q := Generators.a_eq_of_heq
-    ((h.vertex_right _).trans (congrArg _ (Fin.ext (by simp; have := h.n_eq; omega)))) h.q_heq
-  have h₂ : P.a h.cut.2 = P.a t₂.p :=
-    (congrArg (fun x ↦ P.a x.2) h.cut_eq_map_embRight).trans
-      (Generators.a_cast (h.vertex_right 0) _)
-  exact (t₂.lt (by omega)).ne (h₂.symm.trans (h.a_cut_snd.trans
-    ((s.a_p_of_cut_eq hi).symm.trans (h₀.trans h₁.symm))))
+  have := (prod h (top t₁) (top t₂)).cut_injective
+    ((cut_prod_m h _ _).trans (hi.symm.trans (s.cut_last.trans (cut_last _).symm)))
+  simp [Fin.ext_iff] at this
 
 /-- The cut points of the left factor: those of `s` up to the `i`-th. -/
 private def leftA (i : Fin (s.m + 1)) : Fin (i + 1) →o Fin (s.a i + 1) :=
