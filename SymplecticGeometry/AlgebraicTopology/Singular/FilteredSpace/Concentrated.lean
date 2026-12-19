@@ -92,8 +92,8 @@ homology `Hₙ(X n, X (n - 1))` of the step in degree `n`. -/
 abbrev filteredSpaceChainGroup (n : ℕ) : A :=
   (TopPair.ofInclusion (hX (by lia : (n : ℤ) - 1 ≤ n))).singularHomology R n
 
-/-- The chain group `Hₙ₊₁(X (n + 1), X n)` in degree `n + 1` is the homology of the pair
-`(X (n + 1), X n)`: the transport along `X ((n + 1) - 1) = X n`. -/
+/-- The chain group `Hₙ₊₁(X (n + 1), X ((n + 1) - 1))` in degree `n + 1` is the homology of the
+pair `(X (n + 1), X n)`: the transport along `X ((n + 1) - 1) = X n`. -/
 abbrev filteredSpaceChainGroupSuccIso (n : ℕ) :
     filteredSpaceChainGroup R hX (n + 1) ≅
       (TopPair.ofInclusion (hX (by lia : (n : ℤ) ≤ ((n + 1 : ℕ) : ℤ)))).singularHomology R
