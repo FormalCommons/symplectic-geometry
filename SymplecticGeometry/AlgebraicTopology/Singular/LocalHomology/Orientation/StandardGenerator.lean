@@ -26,7 +26,8 @@ universe, and finds no sign:
   isometry `EuclideanSpace ℝ (ULift (Fin (n + 1))) ≃ EuclideanSpace ℝ (Fin (n + 1))` that relabels
   the coordinates by `Equiv.ulift`
   (`TauCeti.HomologicalOrientation.coe_euclideanSpace_succ_apply_zero`);
-* for `m = 0`, the local orientation at `0` is the class of the point `0` of `ℝ⁰`
+* for `m = 0`, the local orientation at `0` is the class `TauCeti.localHomologyPointClass` of the
+  point `0` of `ℝ⁰`
   (`TauCeti.HomologicalOrientation.coe_euclideanSpace_zero_apply_zero`), the form in which
   `TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_zero` gives the disc
   generator.
@@ -93,16 +94,13 @@ theorem coe_euclideanSpace_succ_apply_zero (n : ℕ) :
 
 /-- **The standard local orientation of `ℝ⁰` at `0` is the class of the point.** The local
 orientation at `0` of the standard homological orientation of `EuclideanSpace ℝ (Fin 0)` is the
-image in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ℤ)` of the class of the point `0` in `H₀(ℝ⁰; ℤ)`, with sign `+1`. -/
+class `localHomologyPointClass` of the point `0` in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ℤ)`, with sign `+1`. -/
 theorem coe_euclideanSpace_zero_apply_zero :
     (euclideanSpace 0 0 : localHomology (A := ModuleCat.{0} ℤ)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0) =
-      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (0 : TopCat.of (EuclideanSpace ℝ (Fin 0))) ≫
-        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (Fin 0))))).singularHomologyπ
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) 0) (ULift.up 1) := by
-  rw [euclideanSpace_zero_eq_ofUnits, coe_ofUnits_apply, Pi.one_apply, Units.val_one, one_smul,
-    localHomologyPointClass_def]
+      localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ))
+        ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0 (ULift.up 1) := by
+  rw [euclideanSpace_zero_eq_ofUnits, coe_ofUnits_apply, Pi.one_apply, Units.val_one, one_smul]
   exact congrArg _ (ULift.down_injective ULift.one_down)
 
 end TauCeti.HomologicalOrientation

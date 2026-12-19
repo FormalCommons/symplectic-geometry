@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Degree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.Combinatorics.Graph.Serre.Leaf
 
 /-!
@@ -53,7 +54,7 @@ theorem IsTree.exists_crosses_and_degree_eq_one [Finite Γ.V] (h : Γ.IsTree) (e
   have hpath := h.nonempty_path
   obtain ⟨w, hw, g, hgw, hg⟩ := h.exists_mem_forall_tgt_notMem
     (S := {w | Γ.Crosses (Γ.src e) w e}) (not_crosses_self _ e)
-    ⟨_, (h.isAcyclic.crosses_iff_mem_darts (Path.isReduced_toPath Γ (Γ.dart e))).2 (by simp)⟩
+    ⟨_, (h.isAcyclic.crosses_src_tgt_iff e).2 rfl⟩
   refine ⟨w, hw, degree_eq_one_iff.2 ⟨g, hgw, fun d hd ↦ ?_⟩⟩
   -- Only the dart `g` leaves `w`: another one would lead back towards the source of `e`.
   by_contra hdg
