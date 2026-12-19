@@ -294,9 +294,9 @@ second action or grading of a cap: the action is read off Tau Ceti's
   $0<\varepsilon\le\varepsilon_0$ every orbit of $\varepsilon f$ is constant
   at a critical point, and with the constant disc its grading is
   $\operatorname{ind}_p(f)$. It comes from Tau Ceti's theorem for $-f$ and
-  `manifoldMorseIndex` of $-f$ being $2n-\operatorname{ind}_p(f)$; if Tau Ceti
-  lacks that last identity, the issue proves it in
-  `Geometry/Manifold/Morse/` of this library with its topic.
+  `manifoldMorseIndex` of $-f$ being $2n-\operatorname{ind}_p(f)$, which is
+  Tau Ceti's
+  `IsManifoldNondegenerateCriticalPoint.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank`.
 - `Floer.DiscCappedOrbit.finite_quotient`: for nondegenerate $H$ there are
   finitely many orbits of $\pi$ on `DiscCappedOrbit H`, from Tau Ceti's
   `finite_contractiblePeriodicSolutions_hamiltonianVectorField`.
