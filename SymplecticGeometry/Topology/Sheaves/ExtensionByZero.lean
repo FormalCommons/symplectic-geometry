@@ -75,16 +75,11 @@ theorem isIso_extendByZeroAdjunction_counit_app_hom_app {V W : Opens X} (h : V �
     (F : X.Sheaf D) :
     IsIso (((W.extendByZeroAdjunction D).counit.app F).hom.app (Opposite.op V)) := by
   have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app h F
-  -- the sections over `V` are those of the restriction to `V` over its top open subset
-  have : IsIso (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)).hom := by
-    infer_instance
-  have := NatIso.isIso_app_of_isIso
-    (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)).hom (Opposite.op ⊤)
-  rw [sheafRestrict_map_hom_app] at this
-  -- the image of the top open subset of `V` is `V`, though not by definition
-  exact (fun Y (hY : Y = V) (hc : IsIso (((W.extendByZeroAdjunction D).counit.app F).hom.app
-    (Opposite.op Y))) ↦ hY ▸ hc) _
-    (Opens.ext (Set.image_univ.trans Subtype.range_coe)) this
+  -- the sections over `V` are naturally those of the restriction to `V` over its top open subset
+  exact (NatIso.isIso_map_iff (sheafRestrictSectionsTopIso (A := D) V)
+    ((W.extendByZeroAdjunction D).counit.app F)).2
+    (Functor.map_isIso ((sheafSections _ D).obj (Opposite.op ⊤))
+      (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)))
 
 /-- For open subsets `V ≤ W`, the morphism `j_{V!} j_V^* F → j_{W!} j_W^* F` between the extensions
 by zero of the restrictions of a sheaf `F`: the unique one whose composite with the counit of `W`
