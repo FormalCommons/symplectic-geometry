@@ -52,7 +52,9 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
   `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
-  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification.
+  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification;
+  morphisms out of `f^* F` are determined by their composites with it
+  (`TopCat.Sheaf.pullback_hom_ext`).
 * `TopCat.Sheaf.stalkPullbackIso`: for any continuous map `f` and a sheaf `F` on `Y`, the
   isomorphism `(f^* F)_x ≅ F_{f x}` for the sheaf pullback `TopCat.Sheaf.pullback`.
 * `TopCat.Sheaf.germ_stalkPullbackIso_inv`, `TopCat.Sheaf.germ_stalkPullbackIso_hom`: the

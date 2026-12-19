@@ -13,7 +13,7 @@ import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 /-!
-# Equivariant sheaves and invariant sections of a pushforward
+# Equivariant sheaves, invariant sections of a pushforward, and pullbacks
 
 Let a monoid `G` act on a space `Y` by homeomorphisms, through a monoid hom
 `ρ : G →* (Y ≃ₜ Y)`. A `G`-equivariant structure on a sheaf `F` on `Y` is a family of
@@ -27,6 +27,17 @@ For a continuous map `p : Y → X` with `p ∘ ρ(g) = p` for all `g`, each `g` 
 every `g` fixes form a sheaf of `k`-modules on `X`, the sheaf of invariant sections of `p_* F`.
 It is a sheaf for a general reason: the sections of a sheaf of modules that a family of
 endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be checked locally.
+
+For an action `σ` of `G` on a second space `X` and a continuous map `f : X → Y` with
+`f ∘ σ(g) = ρ(g) ∘ f` for all `g`, the pullback `f^* F` of a `G`-equivariant sheaf is
+`G`-equivariant. Since the sections of `f^* F` are not explicit, the action of `g` is built
+through the adjunction `f^* ⊣ f_*`: the morphism `f^* F ⟶ σ(g)_* f^* F` is the transpose of
+`F ≅ ρ(g)_* F ⟶ ρ(g)_* f_* f^* F = f_* σ(g)_* f^* F`, the isomorphism of `g` followed by the
+pushforward of the unit. Two morphisms out of `f^* F` agree as soon as they agree after the
+unit, which reduces the conditions on `1` and on products to the corresponding conditions for
+`F`. For a group `G`, the morphism of `g⁻¹` gives the inverse. The case of the inclusion of a
+subset `Z` that every `ρ g` maps into itself is the restriction of `F` to `Z`, with the
+restricted action.
 
 ## Main declarations
 
@@ -46,6 +57,18 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
   (`EquivariantStructure.mem_invariantSubmodule_iff`) and its restriction maps
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
+* `SymplecticGeometry.EquivariantStructure.pullbackAction`: for a map `f` with
+  `f ∘ σ(g) = ρ(g) ∘ f`, the morphism `f^* F ⟶ σ(g)_* f^* F` by which `g` acts on the pullback,
+  characterized on the images of sections of `F` under the unit
+  (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullbackAction_app`) and on germs
+  (`EquivariantStructure.pullbackAction_hom_app_germ_stalkPullbackIso_hom`): there `g` acts
+  through the equivariant structure of `F`.
+* `SymplecticGeometry.EquivariantStructure.pullback`: for a group `G`, the equivariant structure
+  of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`
+  (`EquivariantStructure.pullback_iso_inv`).
+* `SymplecticGeometry.restrictAction`: the action of a group on a subset that each `ρ g` maps
+  into itself, and `SymplecticGeometry.EquivariantStructure.restrict`, the restriction of an
+  equivariant sheaf to such a subset (`EquivariantStructure.restrict_def`).
 
 ## Implementation notes
 
@@ -258,6 +281,8 @@ theorem actionHom_comp_eq_comp_actionHom (hf : ∀ g x, f (σ g x) = ρ g (f x))
   ext x
   exact hf g x
 
+/-- For `f` with `f ∘ σ(g) = ρ(g) ∘ f`, the preimages `f⁻¹ (ρ(g)⁻¹ U)` and `σ(g)⁻¹ (f⁻¹ U)`
+agree. -/
 theorem map_map_actionHom_obj (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
     (Opens.map f).obj ((Opens.map (actionHom ρ g)).obj U) =
       (Opens.map (actionHom σ g)).obj ((Opens.map f).obj U) := by
@@ -313,6 +338,8 @@ theorem iso_mul_hom_app (g h : G) (V : Opens Y) :
   -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
   rfl
 
+/-- The inverse of the isomorphism of `1` maps a section of `F` over `V` to itself, over
+`ρ(1)⁻¹ V = V`. -/
 theorem iso_one_inv_app (V : Opens Y) :
     (e.iso 1).inv.app (op V) =
       F.obj.map (eqToHom (congrArg op (map_actionHom_one_obj ρ V).symm)) := by
@@ -320,6 +347,8 @@ theorem iso_one_inv_app (V : Opens Y) :
     ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
   rfl
 
+/-- The inverse of the isomorphism of `g * h` on sections over `V` is that of `g` over `V`
+followed by that of `h` over `ρ(g)⁻¹ V`. -/
 @[reassoc]
 theorem iso_mul_inv_app (g h : G) (V : Opens Y) :
     (e.iso (g * h)).inv.app (op V) =
@@ -480,6 +509,8 @@ noncomputable def pullbackActionTranspose (hf : ∀ g x, f (σ g x) = ρ g (f x)
       (Presheaf.pushforwardEq (actionHom_comp_eq_comp_actionHom f hf g).symm _).hom ≫
         (Presheaf.Pushforward.comp (actionHom σ g) f _).hom
 
+/-- On sections over `U`, `pullbackActionTranspose` is the inverse of the isomorphism of `g`
+followed by the unit over `ρ(g)⁻¹ U`, read over `f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`. -/
 theorem pullbackActionTranspose_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
     (e.pullbackActionTranspose f hf g).app (op U) =
       (e.iso g).inv.app (op U) ≫
@@ -500,13 +531,17 @@ noncomputable def pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G)
   ((Sheaf.pullbackPushforwardAdjunction A f).homEquiv _ _).symm
     (ObjectProperty.homMk (e.pullbackActionTranspose f hf g))
 
-@[reassoc]
+/-- `pullbackAction` is the transpose of `pullbackActionTranspose`: the unit followed by the
+pushforward of `pullbackAction` is `pullbackActionTranspose`. -/
 theorem pullbackPushforwardUnit_comp_pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x))
     (g : G) : Sheaf.pullbackPushforwardUnit f F ≫
       (Presheaf.pushforward A f).map (e.pullbackAction f hf g).hom =
         e.pullbackActionTranspose f hf g :=
   Sheaf.pullbackPushforwardUnit_comp_homEquiv_symm f _
 
+/-- On the image under the unit `F ⟶ f_* f^* F` of a section of `F` over `U`, `g` acts on the
+pullback through `e`: by the inverse of the isomorphism of `g`, followed by the unit over
+`ρ(g)⁻¹ U`. -/
 theorem pullbackPushforwardUnit_app_comp_pullbackAction_app (hf : ∀ g x, f (σ g x) = ρ g (f x))
     (g : G) (U : Opens Y) :
     (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
@@ -518,6 +553,7 @@ theorem pullbackPushforwardUnit_app_comp_pullbackAction_app (hf : ∀ g x, f (σ
   rw [← pullbackActionTranspose_app, ← pullbackPushforwardUnit_comp_pullbackAction]
   rfl
 
+/-- `pullbackPushforwardUnit_app_comp_pullbackAction_app`, followed by a morphism `k`. -/
 theorem pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc
     (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) {Z : A}
     (k : ((Sheaf.pushforward A (actionHom σ g)).obj ((Sheaf.pullback A f).obj F)).obj.obj
@@ -532,6 +568,8 @@ theorem pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc
     ((congrArg (· ≫ k) (pullbackPushforwardUnit_app_comp_pullbackAction_app e f hf g U)).trans
       ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))))
 
+/-- The element `1` acts on the pullback by the identity: on sections over `V`, its action
+identifies the sections over `V` with those over `σ(1)⁻¹ V = V`. -/
 theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x)) {g : G}
     (hg : g = 1) (V : Opens X) :
     (e.pullbackAction f hf g).hom.app (op V) =
@@ -557,6 +595,8 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
   simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.id_inv_app]
   exact Category.id_comp _
 
+/-- The action of `g * h` on the pullback, on sections over `V`, is that of `g` over `V` followed by
+that of `h` over `σ(g)⁻¹ V`. -/
 theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h : G)
     (V : Opens X) :
     (e.pullbackAction f hf (g * h)).hom.app (op V) =
@@ -601,6 +641,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     Sheaf.pushforward_map]
   rfl
 
+/-- For `g * h = 1`, the action of `g` followed by that of `h` identifies the sections of the
+pullback over `V` with those over `σ(h)⁻¹ (σ(g)⁻¹ V) = V`. -/
 theorem pullbackAction_hom_app_comp_hom_app_of_mul_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
     {g h : G} (hgh : g * h = 1) (V : Opens X) :
     (e.pullbackAction f hf g).hom.app (op V) ≫
@@ -653,6 +695,7 @@ section Group
 
 variable {G : Type*} [Group G] {X Y : TopCat.{u}}
 
+/-- For a group action, `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
 theorem map_actionHom_inv_map_actionHom_obj (σ : G →* (X ≃ₜ X)) (g : G) (V : Opens X) :
     (Opens.map (actionHom σ g⁻¹)).obj ((Opens.map (actionHom σ g)).obj V) = V := by
   rw [← Opens.map_comp_obj, ← actionHom_mul, mul_inv_cancel, actionHom_one]
