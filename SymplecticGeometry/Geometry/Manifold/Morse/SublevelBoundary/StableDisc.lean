@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBa
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The stable disc of a critical point of a band
