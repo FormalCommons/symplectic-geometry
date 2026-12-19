@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
 
 /-!

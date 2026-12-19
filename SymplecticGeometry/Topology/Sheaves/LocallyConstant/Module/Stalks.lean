@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Topology.Sheaves.Stalks
-public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 import Mathlib.Algebra.Module.FunLike
 
 /-!
@@ -43,6 +43,8 @@ through `TopCat.locallyConstantModuleCatSheafObjEquiv`.
   of the constant global section `m`.
 * `TopCat.germ_locallyConstantModuleCatSheaf_eq_iff`: two sections have the same germ at `x` if
   and only if their values at `x` agree.
+* `TopCat.locallyConstantModuleCatSheafStalkEquiv_naturality`: the equivalence is natural in `M`,
+  for the morphisms of sheaves `TopCat.locallyConstantModuleCatSheafMap X f` given by linear maps.
 -/
 
 public section
@@ -106,7 +108,7 @@ of the constant global section with its value at `x`. -/
 theorem germ_locallyConstantModuleCatSheaf_eq_germ_const (x : X) (U : Opens X) (hx : x ∈ U)
     (t : (locallyConstantModuleCatSheaf X k M).presheaf.obj (op U)) :
     (locallyConstantModuleCatSheaf X k M).presheaf.germ U x hx t =
-      (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x _root_.trivial
+      (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x (Opens.mem_top x)
         (locallyConstantModuleCatSheafObjEquiv X k M (op ⊤)
           (LocallyConstant.const _ ((locallyConstantModuleCatSheafObjEquiv X k M (op U)).symm t
             ⟨x, hx⟩))) := by
@@ -139,7 +141,7 @@ private def locallyConstantModuleCatSheafStalkIso (x : X) :
   inv := ModuleCat.ofHom
       ((locallyConstantModuleCatSheafObjEquiv X k M (op ⊤)).toLinearMap ∘ₗ
         LocallyConstant.constₗ k) ≫
-    (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x _root_.trivial
+    (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x (Opens.mem_top x)
   hom_inv_id := by
     refine Presheaf.stalk_hom_ext _ fun U hx ↦ ConcreteCategory.hom_ext _ _ fun t ↦ ?_
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
@@ -151,7 +153,7 @@ private def locallyConstantModuleCatSheafStalkIso (x : X) :
   inv_hom_id := by
     refine ConcreteCategory.hom_ext _ _ fun m ↦ ?_
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
-    refine (locallyConstantModuleCatSheafStalkEval_germ x ⊤ _root_.trivial _).trans ?_
+    refine (locallyConstantModuleCatSheafStalkEval_germ x ⊤ (Opens.mem_top x) _).trans ?_
     simp
 
 variable (X k M) in
@@ -176,7 +178,7 @@ section `m`. -/
 @[simp]
 theorem locallyConstantModuleCatSheafStalkEquiv_symm_apply (x : X) (m : M) :
     (locallyConstantModuleCatSheafStalkEquiv X k M x).symm m =
-      (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x _root_.trivial
+      (locallyConstantModuleCatSheaf X k M).presheaf.germ ⊤ x (Opens.mem_top x)
         (locallyConstantModuleCatSheafObjEquiv X k M (op ⊤) (LocallyConstant.const _ m)) :=
   (rfl)
 
@@ -192,6 +194,21 @@ theorem germ_locallyConstantModuleCatSheaf_eq_iff (x : X) {U V : Opens X} (hxU :
         (locallyConstantModuleCatSheafObjEquiv X k M (op V)).symm t ⟨x, hxV⟩ := by
   rw [← (locallyConstantModuleCatSheafStalkEquiv X k M x).injective.eq_iff,
     locallyConstantModuleCatSheafStalkEquiv_germ, locallyConstantModuleCatSheafStalkEquiv_germ]
+
+variable {N : Type v} [AddCommGroup N] [Module k N]
+
+/-- The stalk equivalence is natural in the module: on stalks at `x`, the morphism of sheaves given
+by a linear map `f : M →ₗ[k] N` corresponds to `f`. -/
+theorem locallyConstantModuleCatSheafStalkEquiv_naturality (x : X) (f : M →ₗ[k] N)
+    (s : (locallyConstantModuleCatSheaf X k M).presheaf.stalk x) :
+    locallyConstantModuleCatSheafStalkEquiv X k N x
+        ((Presheaf.stalkFunctor _ x).map (locallyConstantModuleCatSheafMap X f).hom s) =
+      f (locallyConstantModuleCatSheafStalkEquiv X k M x s) := by
+  rw [← (locallyConstantModuleCatSheafStalkEquiv X k M x).symm_apply_apply s,
+    locallyConstantModuleCatSheafStalkEquiv_symm_apply, Presheaf.stalkFunctor_map_germ_apply,
+    locallyConstantModuleCatSheafStalkEquiv_germ,
+    locallyConstantModuleCatSheafObjEquiv_symm_hom_app]
+  simp
 
 end TopCat
 
