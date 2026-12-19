@@ -180,21 +180,61 @@ theorem singularChainComplexFunctorShuffleTopPair_naturality {X' : TopCat.{u}} {
         ((TopPair.singularChainComplexFunctor C).obj T).map
           (TopPair.ofSubsetMap (h ⊗ₘ TopPair.Hom.fst f)
             (mapsTo_tensorHom_preimage_union _ _ hh (TopPair.mapsTo_range_map f))) := by
-  have hQ : f ≫ (TopPair.isoOfSubsetRange Q').hom =
-      (TopPair.isoOfSubsetRange Q).hom ≫
-        TopPair.ofSubsetMap (TopPair.Hom.fst f) (TopPair.mapsTo_range_map f) :=
-    TopPair.hom_ext_of_fst _ <| by
-      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.isoOfSubsetRange_hom_fst,
-        TopPair.isoOfSubsetRange_hom_fst, TopPair.ofSubsetMap_fst, Category.comp_id,
-        Category.id_comp]
   have hn := singularChainComplexFunctorShufflePair_naturality X Q.fst A (Set.range Q.map) R S h hh
     (TopPair.Hom.fst f) (TopPair.mapsTo_range_map f)
   simp only [tensorHom_eq_mapBifunctorMap] at hn ⊢
   rw [singularChainComplexFunctorShuffleTopPair_def, singularChainComplexFunctorShuffleTopPair_def,
     tensorHom_eq_mapBifunctorMap, tensorHom_eq_mapBifunctorMap, ← mapBifunctorMap_comp_assoc,
-    Category.comp_id, ← CategoryTheory.Functor.map_comp, hQ, CategoryTheory.Functor.map_comp,
+    Category.comp_id, ← CategoryTheory.Functor.map_comp, TopPair.isoOfSubsetRange_hom_naturality,
+    CategoryTheory.Functor.map_comp,
     ← Category.id_comp (((TopPair.singularChainComplexFunctor C).obj R).map _),
     mapBifunctorMap_comp_assoc, reassoc_of% hn, NatTrans.naturality]
+  simp only [Category.assoc]
+
+/-- The shuffle map of two topological pairs `Q` and `Q'`, followed by a map of coefficients
+`μ : R ⊗ S ⟶ T`, into the chains of the product pair `(Q.fst × Q'.fst, TopPair.prodSubspace Q Q')`:
+`TopCat.singularChainComplexFunctorShufflePair` for the pairs `(Q.fst, Set.range Q.map)` and
+`(Q'.fst, Set.range Q'.map)`, which `TopPair.isoOfSubsetRange` identifies with `Q` and `Q'`. -/
+def _root_.TopPair.singularChainComplexFunctorShuffle (Q Q' : TopPair.{u}) {T : C}
+    (μ : R ⊗ S ⟶ T) :
+    ((TopPair.singularChainComplexFunctor C).obj R).obj Q ⊗
+        ((TopPair.singularChainComplexFunctor C).obj S).obj Q' ⟶
+      ((TopPair.singularChainComplexFunctor C).obj T).obj (TopPair.ofSubset (Q.prodSubspace Q')) :=
+  (((TopPair.singularChainComplexFunctor C).obj R).map (TopPair.isoOfSubsetRange Q).hom ⊗ₘ
+      ((TopPair.singularChainComplexFunctor C).obj S).map (TopPair.isoOfSubsetRange Q').hom) ≫
+    singularChainComplexFunctorShufflePair Q.fst Q'.fst (Set.range Q.map) (Set.range Q'.map) R S ≫
+      ((TopPair.singularChainComplexFunctor C).map μ).app _
+
+lemma _root_.TopPair.singularChainComplexFunctorShuffle_def (Q Q' : TopPair.{u}) {T : C}
+    (μ : R ⊗ S ⟶ T) :
+    TopPair.singularChainComplexFunctorShuffle R S Q Q' μ =
+      (((TopPair.singularChainComplexFunctor C).obj R).map (TopPair.isoOfSubsetRange Q).hom ⊗ₘ
+          ((TopPair.singularChainComplexFunctor C).obj S).map (TopPair.isoOfSubsetRange Q').hom) ≫
+        singularChainComplexFunctorShufflePair Q.fst Q'.fst (Set.range Q.map) (Set.range Q'.map)
+          R S ≫
+          ((TopPair.singularChainComplexFunctor C).map μ).app _ :=
+  (rfl)
+
+/-- Naturality of `TopPair.singularChainComplexFunctorShuffle` in maps of both pairs
+`Q₁ ⟶ Q₂` and `Q₁' ⟶ Q₂'`. -/
+@[reassoc]
+theorem _root_.TopPair.singularChainComplexFunctorShuffle_naturality {Q₁ Q₂ Q₁' Q₂' : TopPair.{u}}
+    {T : C} (μ : R ⊗ S ⟶ T) (f : Q₁ ⟶ Q₂) (g : Q₁' ⟶ Q₂') :
+    (((TopPair.singularChainComplexFunctor C).obj R).map f ⊗ₘ
+        ((TopPair.singularChainComplexFunctor C).obj S).map g) ≫
+        TopPair.singularChainComplexFunctorShuffle R S Q₂ Q₂' μ =
+      TopPair.singularChainComplexFunctorShuffle R S Q₁ Q₁' μ ≫
+        ((TopPair.singularChainComplexFunctor C).obj T).map
+          (TopPair.ofSubsetMap (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst g)
+            (mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_range_map f)
+              (TopPair.mapsTo_range_map g))) := by
+  rw [TopPair.singularChainComplexFunctorShuffle_def,
+    TopPair.singularChainComplexFunctorShuffle_def, tensorHom_comp_tensorHom_assoc,
+    ← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
+    TopPair.isoOfSubsetRange_hom_naturality, TopPair.isoOfSubsetRange_hom_naturality,
+    CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
+    ← tensorHom_comp_tensorHom_assoc, singularChainComplexFunctorShufflePair_naturality_assoc,
+    NatTrans.naturality]
   simp only [Category.assoc]
 
 end TopCat

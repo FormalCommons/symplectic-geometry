@@ -18,6 +18,8 @@ send points.
 
 * `TopPair.mapsTo_range_map`: a map of pairs `P ⟶ Q` sends the subspace of `P` into that of `Q`.
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
+* `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
+  `TopPair.isoOfSubsetRange` in maps of pairs.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -81,6 +83,17 @@ theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
     Set.MapsTo (Hom.fst f) (Set.range P.map) (Set.range Q.map) := by
   rintro _ ⟨a, rfl⟩
   exact ⟨Hom.snd f a, Hom.w_apply f a⟩
+
+/-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
+range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
+the map of ambient spaces of `f` induces. -/
+@[reassoc]
+theorem isoOfSubsetRange_hom_naturality {P Q : TopPair.{w}} (f : P ⟶ Q) :
+    f ≫ (isoOfSubsetRange Q).hom =
+      (isoOfSubsetRange P).hom ≫ ofSubsetMap (Hom.fst f) (mapsTo_range_map f) :=
+  hom_ext_of_fst _ <| by
+    rw [Hom.fst_comp, Hom.fst_comp, isoOfSubsetRange_hom_fst, isoOfSubsetRange_hom_fst,
+      ofSubsetMap_fst, Category.comp_id, Category.id_comp]
 
 variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
 
