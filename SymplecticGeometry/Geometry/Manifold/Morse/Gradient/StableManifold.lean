@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
+import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Flow.SliceChart
@@ -23,9 +24,9 @@ import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
 # Stable and unstable sets of a negative gradient flow: embedded submanifolds and dimensions
 
 Let `M` be a compact boundaryless manifold modelled on a finite-dimensional real space `E`, `g` a
-smooth Riemannian metric on `M`, `f` a `C^(n+1)` function with `n ≥ 1`, and `a` a nondegenerate
-critical point of `f`. Let `A` be the chart derivative at `a` of `-∇f`, and `P` a projection
-giving an exponential dichotomy of `A`, as
+smooth Riemannian metric on `M`, `f` a `C^(n+1)` function with `n ≥ 1` finite or `∞`, and `a` a
+nondegenerate critical point of `f`. Let `A` be the chart derivative at `a` of `-∇f`, and `P` a
+projection giving an exponential dichotomy of `A`, as
 `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`
 provides. No assumption is made on `g` near `a`.
 
@@ -62,7 +63,13 @@ how Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_stableSet_neg` tr
 pseudo-gradients.
 
 Tau Ceti's local graphs are `C^n` for each finite `n`, on a ball whose radius depends on `n`, so
-the charts are in the `C^n` atlas for each `n`, not in the smooth one.
+this gives charts in the `C^n` atlas for each finite `n`. For a smooth `f`, the graph `G` given
+for `n = 1` is smooth on a smaller ball. Near a point `v` of the range of `P` close to `0`, the
+point of the graph over `v` lies in the stable set, so it has a slice chart of the `C^n` atlas
+with slice the range of `P`, for each finite `n`, and `G` is `C^n` at `v`
+(`SymplecticGeometry.contDiffAt_of_isSliceChart_graph`). Since `G` factors through `P`, it is
+then smooth on a ball (`ContinuousLinearMap.contDiffAt_infty_of_forall_nat_mem_range`), and the
+chart at `a` is in the smooth atlas.
 
 The slice of the stable set is the range of `P`, whose dimension is the Morse coindex, and that of
 the unstable set is the range of `1 - P`, the kernel of `P`, whose dimension is the Morse index:
@@ -88,8 +95,8 @@ submanifold given by a slice chart.
   stable or of the unstable set.
 * `SymplecticGeometry.exists_submodule_forall_isSliceChart_stableSet_negGradientFlow` and
   `SymplecticGeometry.exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`: one
-  linear subspace that is the slice of such charts around every point of the set, for every
-  finite `n` such that `f` is `C^(n+1)`; it has dimension the Morse coindex
+  linear subspace that is the slice of such charts around every point of the set, for every `n`,
+  finite or `∞`, such that `f` is `C^(n+1)`; it has dimension the Morse coindex
   `finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f a` for the stable set and the Morse index
   `manifoldMorseIndex 𝓘(ℝ, E) f a` for the unstable set.
 * `exists_submodule_forall_span_mtangentConeAt_stableSet_negGradientFlow_eq_comap`
@@ -134,14 +141,17 @@ variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/-- **The stable set of a negative gradient flow is a slice near the critical point.** Let `g` be
-a smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^(n+1)` function with
-`n ≥ 1`, and `a` a nondegenerate critical point of `f`. Let `A` be the chart derivative at `a` of
-`-∇f`, and `P` a projection commuting with `A` such that `exp (t • A)` contracts the range of `P`
-exponentially forward in time and the kernel of `P` exponentially backward in time. Then some
-chart `q` of the maximal `C^n` atlas has `a` in its source, and a point `y` of that source belongs
-to the stable set of `a` under the flow of `-∇f` exactly when `q y` is in the range of `P`. -/
-theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+/-- **Near the critical point, the stable set is a graph over the range of `P`.** Under the
+hypotheses of `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`, with
+`n` finite, write `e` for the extended chart at `a`. There are an open neighbourhood `U` of `a`, a
+radius `ρ > 0` and a continuous map `G : E → E`, vanishing with derivative zero at `0`, with
+values in the kernel of `P`, factoring through `P` and `C^n` on the closed ball of radius `ρ`,
+such that
+`e a + (z + G z)` lies in the target of `e` for every `z` in the range of `P` with `‖z‖ ≤ ρ`, and
+a point `y` of `U` in the source of `e` with `‖P (e y - e a)‖ ≤ ρ` lies in the stable set of `a`
+exactly when it is `e.symm (e a + (z + G z))` for such a `z`. -/
+theorem exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -151,15 +161,22 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
       ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
       ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M, a ∈ q.source ∧ ∀ y ∈ q.source,
-      y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ q y ∈ range P := by
+    ∃ U : Set M, IsOpen U ∧ a ∈ U ∧ ∃ ρ > 0, ∃ G : E → E, Continuous G ∧ G 0 = 0 ∧
+      (∀ v, P (G v) = 0) ∧ (∀ v, G (P v) = G v) ∧ HasFDerivAt G (0 : E →L[ℝ] E) 0 ∧
+      (∀ v ∈ closedBall (0 : E) ρ, ContDiffAt ℝ n G v) ∧
+      (∀ z ∈ range P ∩ closedBall 0 ρ,
+        extChartAt 𝓘(ℝ, E) a a + (z + G z) ∈ (extChartAt 𝓘(ℝ, E) a).target) ∧
+      ∀ y ∈ U, y ∈ (extChartAt 𝓘(ℝ, E) a).source →
+        ‖P (extChartAt 𝓘(ℝ, E) a y - extChartAt 𝓘(ℝ, E) a a)‖ ≤ ρ →
+        (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ y ∈ (fun z ↦ (extChartAt 𝓘(ℝ, E) a).symm
+          (extChartAt 𝓘(ℝ, E) a a + (z + G z))) '' (range P ∩ closedBall 0 ρ)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
   have : IsManifold 𝓘(ℝ, E) (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   -- The local stable graph of the zero `a` of the `C^n` vector field `-∇f`.
-  obtain ⟨r, hr, ρ, hρ, G, C, hGL, -, hGd, hGn, hPG, -, hrt, hnorm, hset, -, -, htend⟩ :=
+  obtain ⟨r, hr, ρ, hρ, G, C, hGL, hG0, hGd, hGn, hPG, hGP, hrt, hnorm, hset, -, -, htend⟩ :=
     A.exists_localStableGraph_of_contMDiffAt P hs hu hα hP hAP hn
       (contMDiff_neg_mgradient (n := n) hfn a)
       (neg_mgradient_eq_zero_of_mem_criticalPoints ha.mem_criticalPoints) hA
@@ -172,13 +189,13 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   obtain ⟨ε, hε, hconf⟩ := hconf (min r r₀) ⟨lt_min hr hr₀, min_le_right _ _⟩
   -- On the open set of points near `a`, in the chart, at which `f` is below `f a + ε`, the
   -- stable set is the local stable graph.
-  refine exists_mem_maximalAtlas_mem_iff_mem_range a
-    (U := chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f y < f a + ε})
-    ((chartBall 𝓘(ℝ, E) a (min r r₀ / 2)).isOpen.inter (isOpen_lt hf1.continuous continuous_const))
+  refine ⟨chartBall 𝓘(ℝ, E) a (min r r₀ / 2) ∩ {y | f y < f a + ε},
+    (chartBall 𝓘(ℝ, E) a (min r r₀ / 2)).isOpen.inter (isOpen_lt hf1.continuous continuous_const),
     ⟨(mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
-      ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩
-    hP hGL.continuous hPG hGd hρ hGn (fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz))
-    fun y ⟨hyb, hyf⟩ _ hyP ↦ ?_
+      ⟨mem_centeredExtChartAt_source _ a, by simp [hr, hr₀]⟩, by simpa using hε⟩,
+    ρ, hρ, G, hGL.continuous, hG0, hPG, hGP, hGd, hGn,
+    fun z hz ↦ hrt (by simpa [dist_eq_norm] using hnorm z hz),
+    fun y ⟨hyb, hyf⟩ _ hyP ↦ ?_⟩
   obtain ⟨hyκ, hyr⟩ := (mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hyb
   rw [← hset]
   simp only [mem_ofPred_eq, hyP, and_true]
@@ -206,6 +223,108 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
       simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1
       (htend γ hγ hγB)
 
+/-- **The stable set of a negative gradient flow is a slice near the critical point.** Let `g` be
+a smooth Riemannian metric on a compact boundaryless manifold, `n ≥ 1` finite or `∞`, `f` a
+`C^(n+1)` function, and `a` a nondegenerate critical point of `f`. Let `A` be the chart derivative
+at `a` of `-∇f`, and `P` a projection commuting with `A` such that `exp (t • A)` contracts the
+range of `P` exponentially forward in time and the kernel of `P` exponentially backward in time.
+Then some chart `q` of the maximal `C^n` atlas has `a` in its source, and a point `y` of that
+source belongs to the stable set of `a` under the flow of `-∇f` exactly when `q y` is in the range
+of `P`. -/
+theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {n : ℕ∞} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ≥0} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M, a ∈ q.source ∧ ∀ y ∈ q.source,
+      y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ q y ∈ range P := by
+  -- At a finite level `m`, the local stable graph is `C^m`, and the graph chart straightens it.
+  have hfin (m : ℕ) (hm : 1 ≤ m) (hfm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (m + 1) f) :
+      ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) m M, a ∈ q.source ∧ ∀ y ∈ q.source,
+        y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ q y ∈ range P := by
+    obtain ⟨U, hU, haU, ρ, hρ, G, hGc, -, hPG, -, hGd, hGn, htgt, hS⟩ :=
+      exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf hm hfm ha hA hP hAP hα hs hu
+    have : IsManifold 𝓘(ℝ, E) m M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+    exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ hGn htgt hS
+  induction n using ENat.recTopCoe with
+  | coe n => exact hfin n (by exact_mod_cast hn) (by exact_mod_cast hfn)
+  | top => ?_
+  have hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := by simpa using hfn
+  -- The local stable graph `G` for `n = 1`, `C^1` on the ball of radius `ρ`.
+  obtain ⟨U, hU, haU, ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hG1, htgt, hS⟩ :=
+    exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf le_rfl
+      (hf.of_le (by norm_num)) ha hA hP hAP hα hs hu
+  set e := extChartAt 𝓘(ℝ, E) a with he
+  set Γ : E → M := fun z ↦ e.symm (e a + (z + G z)) with hΓ
+  have hPz {z : E} (hz : z ∈ range P) : P z = z :=
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)).1 (LinearMap.mem_range.2 hz)
+  have hPΓ {z : E} (hz : z ∈ range P ∩ closedBall 0 ρ) : P (e (Γ z) - e a) = z := by
+    rw [hΓ, e.right_inv (htgt z hz), add_sub_cancel_left, map_add, hPG, add_zero, hPz hz.1]
+  have hz0 : (0 : E) ∈ range P ∩ closedBall 0 ρ := ⟨⟨0, map_zero P⟩, by simp [hρ.le]⟩
+  have hΓc : ContinuousAt Γ 0 :=
+    (continuousAt_extChartAt_symm'' (htgt 0 hz0)).comp (f := fun z ↦ e a + (z + G z))
+      (by fun_prop)
+  have hΓ0 : Γ 0 = a := by simp [hΓ, hG0, he]
+  -- Near `0`, the graph lies in `U`, hence in the stable set.
+  obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 (hΓc.preimage_mem_nhds (hΓ0 ▸ hU.mem_nhds haU))
+  set ρ₁ := min δ ρ
+  have hρ₁ : 0 < ρ₁ := lt_min hδ hρ
+  have hsub {z : E} (hz : z ∈ range P ∩ ball 0 ρ₁) : z ∈ range P ∩ closedBall 0 ρ :=
+    ⟨hz.1, mem_closedBall_zero_iff.2 ((mem_ball_zero_iff.1 hz.2).le.trans (min_le_right _ _))⟩
+  have hmemS {z : E} (hz : z ∈ range P ∩ ball 0 ρ₁) :
+      Γ z ∈ Flow.stableSet (negGradientFlow g hf) a := by
+    have hzρ := hsub hz
+    refine (hS (Γ z) (hδU (ball_subset_ball (min_le_left _ _) hz.2)) (e.map_target (htgt z hzρ))
+      ?_).2 ⟨z, hzρ, rfl⟩
+    rw [hPΓ hzρ]
+    exact mem_closedBall_zero_iff.1 hzρ.2
+  -- At every point `v` of the graph over that ball, `G` is `C^m` for every finite `m`: the chart
+  -- of level `m` at `a`, moved along the flow, is a slice chart at the point over `v`.
+  have hGn (m : ℕ) (v : E) (hv : v ∈ range P ∩ ball 0 ρ₁) : ContDiffAt ℝ m G v := by
+    suffices h : ContDiffAt ℝ (max m 1 : ℕ) G v from h.of_le (by exact_mod_cast le_max_left m 1)
+    have hm : 1 ≤ max m 1 := le_max_right m 1
+    have : IsManifold 𝓘(ℝ, E) (max m 1 : ℕ) M :=
+      IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+    have hfm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max m 1 : ℕ) + 1) f := hf'.of_le (by exact_mod_cast le_top)
+    obtain ⟨q₀, hq₀, haq₀, hq₀S⟩ := hfin _ hm hfm
+    obtain ⟨T, hT⟩ :=
+      ((Flow.mem_stableSet.1 (hmemS hv)).eventually (q₀.open_source.mem_nhds haq₀)).exists
+    obtain ⟨q, hvq, hq, hsl⟩ := Flow.exists_isSliceChart_of_mem
+      (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hm) (by exact_mod_cast hfm)) hq₀
+      (Flow.isInvariant_stableSet _ a) q₀.open_source subset_rfl hq₀S hT
+    exact contDiffAt_of_isSliceChart_graph (by exact_mod_cast (zero_lt_one.trans_le hm).ne') a hP
+      hPG hGP hv.1 ((hG1 v (hsub hv).2).differentiableAt one_ne_zero) (htgt v (hsub hv))
+      (Filter.mem_of_superset (isOpen_ball.mem_nhds hv.2) fun w hw hwP ↦ hmemS ⟨hwP, hw⟩) hq hvq
+      hsl
+  -- Since `G = G ∘ P`, `G` is smooth on a closed ball around `0`.
+  set ρ₂ := ρ₁ / (2 * (‖P‖ + 1))
+  have hc : 0 < 2 * (‖P‖ + 1) := by positivity
+  have hρ₂ : 0 < ρ₂ := div_pos hρ₁ hc
+  have hρ₂ρ : ρ₂ ≤ ρ := (div_le_self hρ₁.le (by linarith [norm_nonneg P])).trans (min_le_right _ _)
+  have hGinf (z : E) (hz : z ∈ closedBall (0 : E) ρ₂) : ContDiffAt ℝ ∞ G z := by
+    refine P.contDiffAt_infty_of_forall_nat_mem_range hGP (fun m v hv ↦ hGn m v hv)
+      (mem_ball_zero_iff.2 ?_)
+    calc ‖P z‖ ≤ ‖P‖ * ‖z‖ := P.le_opNorm z
+      _ ≤ ‖P‖ * ρ₂ := by gcongr; exact mem_closedBall_zero_iff.1 hz
+      _ < ρ₁ := by
+        rw [mul_div_assoc', div_lt_iff₀ hc]
+        nlinarith [norm_nonneg P]
+  refine exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ₂ hGinf
+    (fun z hz ↦ htgt z ⟨hz.1, closedBall_subset_closedBall hρ₂ρ hz.2⟩) fun y hyU hye hyP ↦ ?_
+  rw [hS y hyU hye (hyP.trans hρ₂ρ)]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    refine ⟨z, ⟨hz.1, mem_closedBall_zero_iff.2 ?_⟩, rfl⟩
+    rwa [hPΓ hz] at hyP
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨z, ⟨hz.1, closedBall_subset_closedBall hρ₂ρ hz.2⟩, rfl⟩
+
 /-- **The unstable set of a negative gradient flow is a slice near the critical point.** Under the
 hypotheses of `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`, there is
 a chart `q` of the maximal `C^n` atlas with `a` in its source, and a point `y` of that source
@@ -213,7 +332,7 @@ belongs to the unstable set of `a` under the flow of `-∇f` exactly when `q y` 
 `1 - P`. -/
 theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
+    {n : ℕ∞} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
@@ -241,7 +360,7 @@ theorem exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff
 stable set of `a` under the flow of `-∇f` lies in the source of a chart of the maximal `C^n` atlas
 that is a slice chart for that stable set, with slice the range of `P`. -/
 theorem exists_isSliceChart_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
+    {n : ℕ∞} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
@@ -253,13 +372,12 @@ theorem exists_isSliceChart_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     {p : M} (hp : p ∈ Flow.stableSet (negGradientFlow g hf) a) :
     ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
       IsSliceChart q (range P) (Flow.stableSet (negGradientFlow g hf) a) := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   -- The chart at `a`, moved along the flow to a time at which the orbit of `p` is in its source.
   obtain ⟨e, he, hae, hDW⟩ :=
     exists_mem_maximalAtlas_stableSet_negGradientFlow_iff g hf hn hfn ha hA hP hAP hα hs hu
   obtain ⟨T, hT⟩ := ((Flow.mem_stableSet.1 hp).eventually (e.open_source.mem_nhds hae)).exists
-  exact Flow.exists_isSliceChart_of_mem
-    (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn)) he
+  exact Flow.exists_isSliceChart_of_mem (contMDiff_negGradientFlow_apply g hf hn hfn) he
     (Flow.isInvariant_stableSet _ a) e.open_source subset_rfl hDW hT
 
 /-- **Slice charts of the unstable set of a negative gradient flow.** Under the hypotheses of
@@ -267,7 +385,7 @@ theorem exists_isSliceChart_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
 unstable set of `a` under the flow of `-∇f` lies in the source of a chart of the maximal `C^n`
 atlas that is a slice chart for that unstable set, with slice the range of `1 - P`. -/
 theorem exists_isSliceChart_unstableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
+    {n : ℕ∞} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
@@ -279,27 +397,26 @@ theorem exists_isSliceChart_unstableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ
     {p : M} (hp : p ∈ Flow.unstableSet (negGradientFlow g hf) a) :
     ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
       IsSliceChart q (range ⇑(1 - P)) (Flow.unstableSet (negGradientFlow g hf) a) := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   -- The chart at `a`, moved along the flow to a time at which the orbit of `p` is in its source.
   obtain ⟨e, he, hae, hDW⟩ :=
     exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff g hf hn hfn ha hA hP hAP hα hs hu
   obtain ⟨T, hT⟩ := ((Flow.mem_unstableSet.1 hp).eventually (e.open_source.mem_nhds hae)).exists
-  exact Flow.exists_isSliceChart_of_mem
-    (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn)) he
+  exact Flow.exists_isSliceChart_of_mem (contMDiff_negGradientFlow_apply g hf hn hfn) he
     (Flow.isInvariant_unstableSet _ a) e.open_source subset_rfl hDW hT
 
 /-- **The stable set of a nondegenerate critical point is an embedded submanifold.** Let `g` be a
 smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a
 nondegenerate critical point of `f`. There is a linear subspace `L` of the model, of dimension the
-Morse coindex `finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f a`, such that, for
-every finite `n` for which `f` is `C^(n+1)`, every point of the stable set of `a` under the flow
-of `-∇f` lies in the source of a chart of the maximal `C^n` atlas that is a slice chart for that
-stable set, with slice `L`. -/
+Morse coindex `finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f a`, such that, for every `n`, finite or
+`∞`, for which `f` is `C^(n+1)`, every point of the stable set of `a` under the flow of `-∇f` lies
+in the source of a chart of the maximal `C^n` atlas that is a slice chart for that stable set,
+with slice `L`. -/
 theorem exists_submodule_forall_isSliceChart_stableSet_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) :
     ∃ L : Submodule ℝ E, finrank ℝ L = finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f a ∧
-      ∀ n : ℕ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
+      ∀ n : ℕ∞, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
       ∀ p ∈ Flow.stableSet (negGradientFlow g hf) a,
       ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧
         q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
@@ -313,27 +430,27 @@ theorem exists_submodule_forall_isSliceChart_stableSet_negGradientFlow
     ha.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g rfl hP hAP hα hs hu,
     fun n hfn p hp ↦ ?_⟩
   -- The chart needs `1 ≤ n`; for `n = 0` it is taken in the `C^1` atlas.
-  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ) + 1) f := by
+  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ∞) + 1) f := by
     rcases le_total n 1 with h | h
     · rw [max_eq_right h]; exact hf
     · rw [max_eq_left h]; exact hfn
   obtain ⟨q, hpq, hq, hslice⟩ := exists_isSliceChart_stableSet_negGradientFlow g hf
     (le_max_right n 1) hfn' ha rfl hP hAP hα hs hu hp
-  exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast le_max_left n 1) hq,
+  exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (WithTop.coe_le_coe.2 (le_max_left n 1)) hq,
     by rwa [LinearMap.coe_range, ContinuousLinearMap.coe_coe]⟩
 
 /-- **The unstable set of a nondegenerate critical point is an embedded submanifold.** Let `g` be
 a smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a
 nondegenerate critical point of `f`. There is a linear subspace `L` of the model, of dimension the
-Morse index `manifoldMorseIndex 𝓘(ℝ, E) f a`, such that, for
-every finite `n` for which `f` is `C^(n+1)`, every point of the unstable set of `a` under the
-flow of `-∇f` lies in the source of a chart of the maximal `C^n` atlas that is a slice chart for
-that unstable set, with slice `L`. -/
+Morse index `manifoldMorseIndex 𝓘(ℝ, E) f a`, such that, for every `n`, finite or `∞`, for which
+`f` is `C^(n+1)`, every point of the unstable set of `a` under the flow of `-∇f` lies in the
+source of a chart of the maximal `C^n` atlas that is a slice chart for that unstable set, with
+slice `L`. -/
 theorem exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) :
     ∃ L : Submodule ℝ E, finrank ℝ L = manifoldMorseIndex 𝓘(ℝ, E) f a ∧
-      ∀ n : ℕ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
+      ∀ n : ℕ∞, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
       ∀ p ∈ Flow.unstableSet (negGradientFlow g hf) a,
       ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧
         q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
@@ -343,21 +460,17 @@ theorem exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow
     LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     ha.exists_projection_exponential_bounds_neg_mgradient g (A := A) rfl
-  refine ⟨LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E), ?_, fun n hfn p hp ↦ ?_⟩
-  · -- The range of `1 - P` is the kernel of `P`, whose dimension is the index.
-    have hker : P.ker = LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
-      rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one,
-        ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub
-          ((ContinuousLinearMap.isIdempotentElem_toLinearMap_iff).2 hP)]
-    rw [← hker, ha.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g rfl hP hAP hα hs hu]
+  refine ⟨LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E),
+    ha.finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient g rfl hP hAP hα hs hu,
+    fun n hfn p hp ↦ ?_⟩
   -- The chart needs `1 ≤ n`; for `n = 0` it is taken in the `C^1` atlas.
-  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ) + 1) f := by
+  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ∞) + 1) f := by
     rcases le_total n 1 with h | h
     · rw [max_eq_right h]; exact hf
     · rw [max_eq_left h]; exact hfn
   obtain ⟨q, hpq, hq, hslice⟩ := exists_isSliceChart_unstableSet_negGradientFlow g hf
     (le_max_right n 1) hfn' ha rfl hP hAP hα hs hu hp
-  exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast le_max_left n 1) hq,
+  exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (WithTop.coe_le_coe.2 (le_max_left n 1)) hq,
     by rwa [LinearMap.coe_range, ContinuousLinearMap.coe_coe]⟩
 
 /-- **The tangent spaces of the stable set of a nondegenerate critical point.** Let `g` be a
