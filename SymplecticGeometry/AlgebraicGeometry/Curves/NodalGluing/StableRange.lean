@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.DualGraph.Closed
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 
 /-!
 # Two contractible components of a curve in the stable range
@@ -76,51 +76,51 @@ theorem logCanonicalDegree_dualGraph_add_logCanonicalDegree_dualGraph (hne : v�
   exact h _ hk
 
 /-- **Two tails are not attached to each other in the stable range.** Let `v₁ ≠ v₂` be tails of
-genus label zero, each carrying at most one mark, `p₀` the flag point on `v₁`. If the dual graph
-is in the stable range `2pₐ - 2 + n > 0`, the other branch `(p₀.1, !p₀.2)` of the node at `v₁`,
-where the tail `v₁` is attached, does not lie on `v₂`. -/
+genus label zero, each carrying at most one mark. If the dual graph is in the stable range
+`2pₐ - 2 + n > 0`, the other branch of the node of the flag point `hv₁.flag` on `v₁`, where the
+tail `v₁` is attached, does not lie on `v₂`. -/
 theorem fst_flagPoint_ne_of_tail_of_tail
     (hrange : 0 < 2 * ((dualGraph g m).arithmeticGenus : ℤ) - 2 + Fintype.card L)
-    (hne : v₁ ≠ v₂) {p₀ q₀ : Flag × Bool}
-    (htail₁ : ∀ p, (flagPoint d p).1 = v₁ ↔ p = p₀) (hm₁ : {l | (m.point l).1 = v₁}.Subsingleton)
-    (hg₁ : g v₁ = 0)
-    (htail₂ : ∀ p, (flagPoint d p).1 = v₂ ↔ p = q₀) (hm₂ : {l | (m.point l).1 = v₂}.Subsingleton)
-    (hg₂ : g v₂ = 0) :
-    (flagPoint d (p₀.1, !p₀.2)).1 ≠ v₂ := by
+    (hne : v₁ ≠ v₂) (hv₁ : m.IsContractibleTail v₁) (hg₁ : g v₁ = 0)
+    (hv₂ : m.IsContractibleTail v₂) (hg₂ : g v₂ = 0) :
+    (flagPoint d (hv₁.flag.1, !hv₁.flag.2)).1 ≠ v₂ := by
   intro hatt
-  obtain rfl : (p₀.1, !p₀.2) = q₀ := (htail₂ _).mp hatt
+  have htail₁ := hv₁.flagPoint_fst_eq_iff
+  have htail₂ := hv₂.flagPoint_fst_eq_iff
   have hsum := logCanonicalDegree_dualGraph_add_logCanonicalDegree_dualGraph g m hne fun p hp ↦ by
     rcases hp with hp | hp
     · obtain rfl := (htail₁ p).mp hp
       exact .inr hatt
     · obtain rfl := (htail₂ p).mp hp
+      rw [← (htail₂ _).mp hatt]
       exact .inl ((htail₁ _).mpr (by simp))
-  have h₁ := ((isRationalTail_dualGraph_iff g m).mpr ⟨hg₁, _, htail₁⟩).logCanonicalDegree_eq
-  have h₂ := ((isRationalTail_dualGraph_iff g m).mpr ⟨hg₂, _, htail₂⟩).logCanonicalDegree_eq
-  have hn₁ := (numMarkings_dualGraph_le_one_iff g m).mpr hm₁
-  have hn₂ := (numMarkings_dualGraph_le_one_iff g m).mpr hm₂
+  obtain ⟨h₁, hn₁⟩ := (isRationalTail_dualGraph_and_numMarkings_le_one_iff g m).mpr ⟨hg₁, hv₁⟩
+  obtain ⟨h₂, hn₂⟩ := (isRationalTail_dualGraph_and_numMarkings_le_one_iff g m).mpr ⟨hg₂, hv₂⟩
+  have := h₁.logCanonicalDegree_eq
+  have := h₂.logCanonicalDegree_eq
   omega
 
-/-- **Two bridges are not joined by two nodes in the stable range.** Let `v₁` be a bridge of genus
-label zero carrying no mark, with flag points `p 0` and `p 1` of two different nodes, and let
-`v₂ ≠ v₁` be another such bridge, with flag points `q 0` and `q 1`. If the dual graph is in the
-stable range `2pₐ - 2 + n > 0`, one of the attaching points `((p k).1, !(p k).2)` of `v₁` does not
-lie on `v₂`. -/
+/-- **Two bridges are not joined by two nodes in the stable range.** Let `v₁ ≠ v₂` be bridges of
+genus label zero carrying no mark. If the dual graph is in the stable range `2pₐ - 2 + n > 0`, some
+flag point `q` on `v₁` has the other branch `(q.1, !q.2)` of its node off `v₂`. -/
 theorem exists_fst_flagPoint_ne_of_bridge_of_bridge
     (hrange : 0 < 2 * ((dualGraph g m).arithmeticGenus : ℤ) - 2 + Fintype.card L)
-    (hne : v₁ ≠ v₂) {p q : Fin 2 → Flag × Bool}
-    (hbridge₁ : ∀ x, (flagPoint d x).1 = v₁ ↔ x = p 0 ∨ x = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (hm₁ : ∀ l, (m.point l).1 ≠ v₁) (hg₁ : g v₁ = 0)
-    (hbridge₂ : ∀ x, (flagPoint d x).1 = v₂ ↔ x = q 0 ∨ x = q 1) (hq : (q 0).1 ≠ (q 1).1)
-    (hm₂ : ∀ l, (m.point l).1 ≠ v₂) (hg₂ : g v₂ = 0) :
-    ∃ k, (flagPoint d ((p k).1, !(p k).2)).1 ≠ v₂ := by
+    (hne : v₁ ≠ v₂) (hv₁ : m.IsUnmarkedBridge v₁) (hg₁ : g v₁ = 0)
+    (hv₂ : m.IsUnmarkedBridge v₂) (hg₂ : g v₂ = 0) :
+    ∃ q, (flagPoint d q).1 = v₁ ∧ (flagPoint d (q.1, !q.2)).1 ≠ v₂ := by
   by_contra! hatt
+  have hbridge₁ := hv₁.flagPoint_fst_eq_iff
+  have hbridge₂ := hv₂.flagPoint_fst_eq_iff
+  have hp := hv₁.fst_flags_zero_ne_fst_flags_one
+  set p := hv₁.flags
+  have hatt' (k : Fin 2) : (flagPoint d ((p k).1, !(p k).2)).1 = v₂ :=
+    hatt _ ((hbridge₁ _).mpr (by fin_cases k <;> simp))
   -- The other branches of the two nodes at `v₁` are two different flag points on `v₂`, so they
   -- are all the flag points on `v₂`.
   have hother (x : Flag × Bool) (hx : (flagPoint d x).1 = v₂) :
       ∃ k, x = ((p k).1, !(p k).2) := by
-    have h0 := (hbridge₂ _).mp (hatt 0)
-    have h1 := (hbridge₂ _).mp (hatt 1)
+    have h0 := (hbridge₂ _).mp (hatt' 0)
+    have h1 := (hbridge₂ _).mp (hatt' 1)
     rcases (hbridge₂ x).mp hx with rfl | rfl <;> rcases h0 with h0 | h0 <;>
       rcases h1 with h1 | h1 <;>
       first
@@ -129,12 +129,15 @@ theorem exists_fst_flagPoint_ne_of_bridge_of_bridge
         | exact absurd (congrArg Prod.fst (h0.trans h1.symm)) hp
   have hsum := logCanonicalDegree_dualGraph_add_logCanonicalDegree_dualGraph g m hne fun x hx ↦ by
     rcases hx with hx | hx
-    · obtain rfl | rfl := (hbridge₁ x).mp hx
-      exacts [.inr (hatt 0), .inr (hatt 1)]
+    · exact .inr (hatt x hx)
     · obtain ⟨k, rfl⟩ := hother x hx
       exact .inl ((hbridge₁ _).mpr (by fin_cases k <;> simp))
-  have h₁ := ((isRationalBridge_dualGraph_iff g m).mpr ⟨hg₁, p, hbridge₁, hp⟩).logCanonicalDegree_eq
-  have h₂ := ((isRationalBridge_dualGraph_iff g m).mpr ⟨hg₂, q, hbridge₂, hq⟩).logCanonicalDegree_eq
+  obtain ⟨h₁, hm₁⟩ :=
+    (isRationalBridge_dualGraph_and_forall_marking_ne_iff g m).mpr ⟨hg₁, hv₁⟩
+  obtain ⟨h₂, hm₂⟩ :=
+    (isRationalBridge_dualGraph_and_forall_marking_ne_iff g m).mpr ⟨hg₂, hv₂⟩
+  have h₁ := h₁.logCanonicalDegree_eq
+  have h₂ := h₂.logCanonicalDegree_eq
   simp [DualGraph.numMarkings_def, hm₁, hm₂] at h₁ h₂
   omega
 
