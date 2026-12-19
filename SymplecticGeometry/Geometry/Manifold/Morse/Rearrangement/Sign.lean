@@ -13,7 +13,7 @@ import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Prod
 
 /-!
-# Orientation data under a change of function with a fixed pseudo-gradient
+# Orientation data and signs under a change of function with a fixed pseudo-gradient
 
 Let `X` be a pseudo-gradient adapted to `f : M → ℝ`, and let `g : M → ℝ` strictly decrease along
 `X` wherever `df ≠ 0` and be `f` plus a constant near each critical point of `f`, so that `X` is
@@ -31,6 +31,16 @@ coordinates of negative weight is a different type. The orientation of that spac
 by the linear equivalence that keeps each coordinate, and its index type is recast along the
 equality of the Morse indices of `f` and `g` at `p`.
 
+With these data, the sign of each trajectory between critical points of consecutive index is the
+same for `(f, X)` and for `(g, X)`. The charts of `g` are first read back as charts of `f` with the
+same map, coordinates and weights, which changes no sign
+(`TauCeti.IsAdaptedPseudoGradient.trajectorySign_map_negativeChange`). In such charts the
+comparison maps for `f` and for `g` differ only in their first component, the derivative of the
+function along the unstable frame
+(`TauCeti.IsAdaptedPseudoGradient.trajectoryComparison_congrAddConst`), and both derivatives are
+negative on the vector of the frame that is sent to the velocity, which has no normal coordinates.
+So the two maps have the same sign (`Orientation.linearMapSign_prod_eq_of_mul_pos`).
+
 ## Main definitions
 
 * `TauCeti.MorseChart.negativeWeightCongr`: for two Morse charts with the same weights, the linear
@@ -46,11 +56,24 @@ equality of the Morse indices of `f` and `g` at `p`.
 * `TauCeti.MorseChart.trajectoryTargetOrientation_congrEventuallyAddConst`: the orientation of
   `ℝ × V`, for `V` the coordinates of negative weight, against which the signs of trajectories
   are measured, is carried across in the same way.
+* `TauCeti.MorseChart.negativeChange_eq_negativeWeightCongr`: between Morse charts with the same
+  map, coordinates and weights, the change of negative coordinates keeps each coordinate.
+* `TauCeti.IsAdaptedPseudoGradient.exists_unstableFrame_eq` and `stableNormal_apply_self`: the
+  velocity is in the range of the unstable frame, and has no normal coordinates.
+* `TauCeti.IsAdaptedPseudoGradient.trajectorySign_congrAddConst` and
+  `trajectorySign_map_congrEventuallyAddConst`: the signs agree in charts of `f` and of `g` where
+  `g` is `f` plus a constant.
+* `TauCeti.IsAdaptedPseudoGradient.trajectorySign_congrEventuallyAddConst`: the sign of the
+  trajectory through a point of `W^u(p) ∩ W^s(q)` for `(f, X)` and orientation data `𝔬` is its
+  sign for `(g, X)` and `𝔬.congrEventuallyAddConst hdg hloc`.
 
 `TauCeti.MorseOrientation.congrEventuallyAddConst` and its lemmas follow Tau Ceti's
 `TauCeti.MorseOrientation.pullback`, `pullback_chart`, `pullback_orientation` and
 `TauCeti.MorseChart.trajectoryTargetOrientation_pullback`, where the weights agree by definition
-and only the index type of the orientation is recast.
+and only the index type of the orientation is recast. `exists_unstableFrame_eq` and
+`stableNormal_apply_self` are steps of the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.surjective_trajectoryComparison`, and the proof of
+`negativeChange_eq_negativeWeightCongr` follows that of `TauCeti.MorseChart.negativeChange_self`.
 
 ## References
 
