@@ -37,8 +37,9 @@ classes be written without naming it.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.1 (the Kronecker
-  pairing) and Section 3.B (cross products).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (the Kronecker pairing)
+  and Section 3.B (cross products).
 -/
 
 public section

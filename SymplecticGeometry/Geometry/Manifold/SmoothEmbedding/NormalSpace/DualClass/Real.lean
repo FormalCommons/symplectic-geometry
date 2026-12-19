@@ -106,8 +106,9 @@ of the real image of the dual class.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6.
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §10 (the Thom isomorphism with coefficients in a field).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (local
-  orientations and the class of a simplex in local homology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations and
+  the class of a simplex in local homology).
 -/
 
 public section

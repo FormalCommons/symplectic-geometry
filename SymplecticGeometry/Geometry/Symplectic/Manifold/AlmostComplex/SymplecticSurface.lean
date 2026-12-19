@@ -59,8 +59,9 @@ So `TauCeti.SmoothEmbedding.adjunction_formula` applies to `g` and `J₀`, and, 
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   Example 4.4.5 and §2.5.
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (cap products and Poincaré duality).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (cap products and
+  Poincaré duality).
 -/
 
 public section

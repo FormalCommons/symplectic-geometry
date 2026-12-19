@@ -32,9 +32,9 @@ coefficients, Tau Ceti's homology Thom map `TauCeti.homologyThomMap`.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3, the cap product `Hₙ(X, A ∪ B) × Hᵖ(X, A) ⟶ H_{n - p}(X, B)` and
-  Lemma 3.27.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, the cap product `Hₙ(X,
+  A ∪ B) × Hᵖ(X, A) ⟶ H_{n - p}(X, B)` and Lemma 3.27.
 -/
 
 public section
