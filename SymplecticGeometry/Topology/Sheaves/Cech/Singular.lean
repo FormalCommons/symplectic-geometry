@@ -1058,8 +1058,8 @@ lemma exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex {q : ℕ}
 
 /-- The extra codegeneracy of the row of singular degree `q`, from Čech degree `p + 1` to `p`: the
 component at a tuple `a` of its value on `x` takes, on a simplex `τ` of
-`U (a 0) ∩ ⋯ ∩ U (a p)`, the value of the component of `x` at the tuple
-`cechSingularSmallIndex U τ, a 0, …, a p` on `τ`. -/
+`U (a 0) ∩ ⋯ ∩ U (a p)`, the value on `τ` of the component of `x` at the tuple that starts with
+the index `cechSingularSmallIndex` of the image of `τ` in `Y`, followed by `a 0, …, a p`. -/
 noncomputable def cechSingularExtraCodegeneracy (p q : ℕ) :
     ((cechSingularBicomplex L U).X (p + 1)).X q ⟶ ((cechSingularBicomplex L U).X p).X q :=
   cechSingularBicomplexXLift L U p q fun a ↦
