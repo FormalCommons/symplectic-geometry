@@ -964,6 +964,17 @@ theorem classify_eq_iff {b b' : c.B} : c.classify b = c.classify b' ↔ ∃ γ :
 theorem classify_smul (γ : c.Γ) (b : c.B) : c.classify (γ • b) = c.classify b :=
   c.classify_eq_iff.mpr ⟨γ⁻¹, inv_smul_smul γ b⟩
 
+/-- **A lift of the action of `γ` to the smooth locus is smooth**: the inclusion of the smooth
+locus is injective, so such a lift is the smooth map of `CurveChart.exists_contMDiff_smul_incl`. -/
+theorem contMDiff_of_incl_eq_smul (γ : c.Γ) {f : c.Y → c.Y}
+    (hf : ∀ y, c.family.incl (f y) = γ • c.family.incl y) :
+    ContMDiff (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞ f := by
+  obtain ⟨f₀, hf₀, hf₀'⟩ := c.exists_contMDiff_smul_incl γ
+  have : f = f₀ := funext fun y ↦
+    c.family.isOpenEmbedding_incl.injective ((hf y).trans (hf₀' y).symm)
+  exact this ▸ hf₀
+
 /-- Transporting a point of the glued curve of `fibre b₁` along an equality `b₁ = b₂` does not
 move its image in the total space. -/
 private theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
@@ -1176,15 +1187,14 @@ theorem normalizationLift_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
 /-- **The vertical differential of the lift of the normalization commutes with the action of the
 group of the chart**: let `f` lift the action of `γ` to the smooth locus, `ψ` be the isomorphism
 of normalizations underlying `c.fibreIso γ b`, and `z` a point off the flag points of
-`c.fibre b` at whose lift `f` is differentiable. Then the vertical differential over `γ • b` at
-`ψ z`, applied to the image of `v` under the differential of `ψ` at `z`, is the differential of
-`f` applied to the vertical differential over `b` at `z` of `v`. Both sides are read in the
-tangent space of the smooth locus at `f (c.normalizationLift b z)`, which is
-`c.normalizationLift (γ • b) (ψ z)` (`CurveChart.normalizationLift_fibreIso`). -/
+`c.fibre b`. Then the vertical differential over `γ • b` at `ψ z`, applied to the image of `v`
+under the differential of `ψ` at `z`, is the differential of `f` applied to the vertical
+differential over `b` at `z` of `v`. Both sides are read in the tangent space of the smooth locus
+at `f (c.normalizationLift b z)`, which is `c.normalizationLift (γ • b) (ψ z)`
+(`CurveChart.normalizationLift_fibreIso`). The map `f` is smooth by
+`CurveChart.contMDiff_of_incl_eq_smul`. -/
 theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
     (hf : ∀ y, c.family.incl (f y) = γ • c.family.incl y) {z : Σ i, (c.fibre b).X i}
-    (hfz : MDifferentiableAt (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f (c.normalizationLift b z))
     (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     (c.verticalDeriv (γ • b) ((c.fibreIso γ b).toIso z)
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (c.fibreIso γ b).toIso z v) :
@@ -1204,7 +1214,8 @@ theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
       fun _ hz'' ↦ c.normalizationLift_fibreIso γ b hf hz''
   have h := hev.mfderiv_eq (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
   rw [mfderiv_comp z (c.normalizationLift_spec (γ • b) hz').2.1 (ψ.mdifferentiableAt_real z),
-    mfderiv_comp z hfz (c.normalizationLift_spec b hz).2.1] at h
+    mfderiv_comp z ((c.contMDiff_of_incl_eq_smul γ hf).mdifferentiableAt (by simp))
+      (c.normalizationLift_spec b hz).2.1] at h
   rw [c.coe_verticalDeriv_apply _ hz', c.coe_verticalDeriv_apply _ hz]
   exact congrArg (fun L ↦ L v) h
 
