@@ -41,8 +41,6 @@ and third of the four points.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_pairwise_ne_pointToward`: there is a component
-  onto which the first three projections of a quadruple are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_zero_iff_of_pairwise_ne`,
   `crossRatios_eq_one_iff_of_pairwise_ne`, `crossRatios_eq_infty_iff_of_pairwise_ne`: on a
   component on which the first three projections are pairwise distinct, the cross ratio is `0`,
@@ -127,16 +125,6 @@ theorem crossRatios_ne_zero_one_infty_iff_of_pairwise_ne
 
 /-! ### The values `0`, `1` and `∞` on some component -/
 
-/-- There is a component onto which the marks of `q 0`, `q 1`, `q 2` project to pairwise distinct
-points; the median of the components of these three marks is one. -/
-theorem exists_pairwise_ne_pointToward (C : TreeCurve L) (q : Fin 4 ↪ L) :
-    ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
-      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
-      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  exact ⟨v, hv.ne (by simp) (by simp) (by decide), hv.ne (by simp) (by simp) (by decide),
-    hv.ne (by simp) (by simp) (by decide)⟩
-
 /-- **When the cross ratio is `0`.** `C.crossRatios q = 0` exactly when on some component the
 marks of `q 0`, `q 1`, `q 2` project to pairwise distinct points and the mark of `q 3` projects
 where that of `q 0` does. -/
@@ -147,7 +135,10 @@ theorem crossRatios_eq_zero_iff :
       C.pointToward v (q 3) = C.pointToward v (q 0) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, h01, h02, h12⟩ := exists_pairwise_ne_pointToward C q
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
+  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
+  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `1`.** `C.crossRatios q = 1` exactly when on some component the
@@ -160,7 +151,10 @@ theorem crossRatios_eq_one_iff :
       C.pointToward v (q 3) = C.pointToward v (q 1) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, h01, h02, h12⟩ := exists_pairwise_ne_pointToward C q
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
+  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
+  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `∞`.** `C.crossRatios q = ∞` exactly when on some component the
@@ -173,7 +167,10 @@ theorem crossRatios_eq_infty_iff :
       C.pointToward v (q 3) = C.pointToward v (q 2) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, h01, h02, h12⟩ := exists_pairwise_ne_pointToward C q
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
+  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
+  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio takes none of the values `0`, `1`, `∞`.** This happens exactly when
@@ -182,7 +179,10 @@ theorem crossRatios_ne_zero_one_infty_iff :
     (C.crossRatios q ≠ (0 : ℂ) ∧ C.crossRatios q ≠ (1 : ℂ) ∧ C.crossRatios q ≠ OnePoint.infty) ↔
       ∃ v, Injective fun k ↦ C.pointToward v (q k) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
-  · obtain ⟨v, h01, h02, h12⟩ := exists_pairwise_ne_pointToward C q
+  · obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+    have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
+    have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
+    have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
     exact ⟨v, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
   · exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne (hv.ne (by decide))
       (hv.ne (by decide)) (hv.ne (by decide))).2 hv
