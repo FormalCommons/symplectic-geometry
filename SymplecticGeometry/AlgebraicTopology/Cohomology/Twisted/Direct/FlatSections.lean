@@ -192,18 +192,33 @@ def sheafifyRestrictCohomologyPresheafZeroIso
     (sheafificationIso L.flatSectionsSheaf).symm
 
 /-- The unit of sheafification followed by `sheafifyRestrictCohomologyPresheafZeroIso` is
-`restrictCohomologyPresheafZeroIso`. -/
+`restrictCohomologyPresheafZeroIso`, followed by the identification of the presheaf of flat
+sections with the presheaf underlying the sheaf of flat sections. -/
 @[reassoc (attr := simp)]
 lemma toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] :
     toSheafify _ _ ≫ (sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom =
-      (restrictCohomologyPresheafZeroIso L).hom := by
+      (restrictCohomologyPresheafZeroIso L).hom ≫ eqToHom (flatSectionsSheaf_presheaf L).symm := by
   simp only [sheafifyRestrictCohomologyPresheafZeroIso, Functor.mapIso_trans, sheafificationIso,
     isoSheafify_hom, isoSheafify_inv, Iso.symm_mk, Iso.trans_assoc, Iso.trans_hom,
     Functor.mapIso_hom, eqToIso.hom, ObjectProperty.FullSubcategory.comp_hom,
     sheafifyMap_sheafifyLift, Category.comp_id, toSheafify_sheafifyLift]
-  -- `flatSectionsSheaf_presheaf` is `rfl`, so its `eqToHom` is the identity; `eqToHom_refl`
-  -- does not match, since the two sides of the equation differ syntactically.
-  exact Category.comp_id _
+
+/-- The value at `x` of the section of the sheaf of flat sections given by the image of a class
+`c` over `V` in the sheafification is the value of `c` at `x`. -/
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma sheafifyRestrictCohomologyPresheafZeroIso_hom_hom_app_toSheafify_apply_coe
+    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] (V : (Opens X)ᵒᵖ)
+    (c : (restrictCohomologyPresheaf L 0).obj V) (x : V.unop) :
+    ((sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom.app V
+      ((toSheafify (Opens.grothendieckTopology X) (restrictCohomologyPresheaf L 0)).app V c)).val
+        x = cohomology₀Eval _ x c := by
+  rw [← ModuleCat.comp_apply, ← NatTrans.comp_app,
+    toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom]
+  -- The `eqToHom` of the `rfl`-equation `flatSectionsSheaf_presheaf` is the identity by
+  -- definition; `eqToHom_refl` does not match, since the two sides differ syntactically.
+  exact restrictCohomologyPresheafZeroIso_hom_app_apply_coe L V c x
 
 end TauCeti.LocalCoefficientSystem
