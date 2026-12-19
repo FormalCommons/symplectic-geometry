@@ -37,12 +37,18 @@ simplicial maps.
 ## Main results
 
 * `AbstractSimplicialComplex.mem_orderedProdLex_iff`: the faces of `K.orderedProdLex L`.
+* `PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff`,
+  `PreAbstractSimplicialComplex.map_orderedProd_swap`: swapping the coordinates exchanges the
+  factors of the staircase product of pre-complexes.
 * `AbstractSimplicialComplex.image_swap_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_mem_orderedProd`,
   `AbstractSimplicialComplex.image_assoc_symm_mem_orderedProd`: swapping and reassociating the
   coordinates carry faces to faces.
 * `AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`: the symmetry keeps the order of the
   vertices of each face (it is not monotone on all vertices).
+
+The proof of `PreAbstractSimplicialComplex.map_orderedProd_swap` follows that of Tau Ceti's
+`PreAbstractSimplicialComplex.map_join_swap`, with the staircase product in place of the join.
 
 ## References
 
@@ -88,6 +94,24 @@ theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
     {L' : PreAbstractSimplicialComplex β} (hK : K ≤ K') (hL : L ≤ L') :
     K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
   mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
+
+/-- Swapping the coordinates carries the faces of `K.orderedProd L` exactly to those of
+`L.orderedProd K`. -/
+theorem image_swap_mem_orderedProd_iff {σ : Finset (α × β)} :
+    σ.image Prod.swap ∈ L.orderedProd K ↔ σ ∈ K.orderedProd L := by
+  simp only [mem_orderedProd_iff, Finset.image_image, Function.comp_def,
+    Finset.coe_image, ← OrderIso.coe_prodComm, IsChain.image_iso_iff]
+  tauto
+
+/-- Swapping the coordinates exchanges the factors of a staircase product. -/
+@[simp]
+theorem map_orderedProd_swap : (K.orderedProd L).map Prod.swap = L.orderedProd K := by
+  refine SetLike.ext fun τ => ⟨?_, fun hτ => mem_map_iff.mpr ⟨τ.image Prod.swap, ?_, ?_⟩⟩
+  · rintro ⟨σ, hσ, rfl⟩
+    exact image_swap_mem_orderedProd_iff.mpr hσ
+  · rwa [← image_swap_mem_orderedProd_iff, Finset.image_image, Prod.swap_swap_eq,
+      Finset.image_id]
+  · rw [Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
 
 end PreAbstractSimplicialComplex
 
@@ -180,12 +204,10 @@ variable {K L}
 `L.orderedProd K`. -/
 theorem image_swap_mem_orderedProd {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L) :
     σ.image Prod.swap ∈ L.orderedProd K := by
-  rw [mem_orderedProd_iff] at hσ ⊢
-  refine ⟨?_, ?_, ?_⟩
-  · simpa [Finset.image_image, Function.comp_def] using hσ.2.1
-  · simpa [Finset.image_image, Function.comp_def] using hσ.1
-  · rw [Finset.coe_image]
-    exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ.2.2
+  rw [← mem_toPreAbstractSimplicialComplex, orderedProd_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.image_swap_mem_orderedProd_iff,
+    ← orderedProd_toPreAbstractSimplicialComplex, mem_toPreAbstractSimplicialComplex]
+  exact hσ
 
 variable (K L)
 

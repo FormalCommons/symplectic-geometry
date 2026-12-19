@@ -35,6 +35,9 @@ product. Purity passes to the product on the vertex type `α ×ₗ β` through t
 * `PreAbstractSimplicialComplex.exists_mem_orderedProd_card_eq`,
   `PreAbstractSimplicialComplex.exists_mem_orderedProdLex_card_eq`: a `k`-simplex of `K` and an
   `l`-simplex of `L` give a `(k + l)`-simplex of the staircase product.
+* `PreAbstractSimplicialComplex.card_image_fst_snd_eq_of_mem_orderedProd`: conversely, when the
+  faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, the projections of a
+  `(k + l)`-simplex of `K.orderedProd L` have `k + 1` and `l + 1` vertices.
 
 ## References
 
@@ -114,6 +117,18 @@ theorem exists_mem_orderedProdLex_card_eq {s : Finset α} {t : Finset β} (hs : 
   obtain ⟨τ, hτ, hτc⟩ := exists_mem_orderedProd_card_eq hs hsc ht htc
   exact ⟨τ.image toLex, image_toLex_mem_orderedProdLex_iff.mpr hτ,
     by rw [card_image_of_injective _ toLex.injective, hτc]⟩
+
+/-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, the projections of a
+`(k + l)`-simplex of `K.orderedProd L` have `k + 1` and `l + 1` vertices. -/
+theorem card_image_fst_snd_eq_of_mem_orderedProd (hK : ∀ s ∈ K, s.card ≤ k + 1)
+    (hL : ∀ t ∈ L, t.card ≤ l + 1) {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L)
+    (hσc : σ.card = k + l + 1) :
+    (σ.image Prod.fst).card = k + 1 ∧ (σ.image Prod.snd).card = l + 1 := by
+  obtain ⟨h₁, h₂, hch⟩ := mem_orderedProd_iff.mp hσ
+  have := hch.card_le_of_subset_product subset_product
+  have := hK _ h₁
+  have := hL _ h₂
+  omega
 
 end PreAbstractSimplicialComplex
 
