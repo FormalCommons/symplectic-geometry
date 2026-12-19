@@ -260,32 +260,36 @@ theorem face_triangulation :
 /-- The stratification of the face of `X` at `s` is that of `X`, restricted to the closed stratum
 of `s`. -/
 theorem face_stratum_eq :
-    (X.face s).stratum = ((Iic s).restrictPreimage X.stratum : X.stratum ⁻¹' Iic s → Iic s) :=
+    (X.face s).stratum = ((Iic s).restrictPreimage X.stratum : X.face s → (X.face s).Idx) :=
+  (rfl)
+
+/-- The greatest stratum of the face of `X` at `s` is `s`. -/
+@[simp]
+theorem coe_top_face : (⊤ : (X.face s).Idx).val = s :=
   (rfl)
 
 /-- The stratum of a point of the face of `X` at `s` is its stratum in `X`. -/
 @[simp]
-theorem face_stratum (x : X.stratum ⁻¹' Iic s) :
-    Subtype.val (α := X.Idx) ((X.face s).stratum x) = X.stratum x :=
+theorem face_stratum (x : X.face s) : ((X.face s).stratum x).val = X.stratum x.val :=
   (rfl)
 
 /-- The subcomplex of the stratum `t` of the face of `X` at `s` is the subcomplex of `t` in `X`,
 on the vertices of the subcomplex of `s`. -/
 @[simp]
-theorem face_subcomplex (t : Iic s) :
-    (X.face s).subcomplex t = (X.subcomplex t).restrict (X.faceVertices s) :=
+theorem face_subcomplex (t : (X.face s).Idx) :
+    (X.face s).subcomplex t = (X.subcomplex t.val).restrict (X.faceVertices s) :=
   (rfl)
 
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
 @[simp]
-theorem face_dim (t : Iic s) : (X.face s).dim t = X.dim t :=
+theorem face_dim (t : (X.face s).Idx) : (X.face s).dim t = X.dim t.val :=
   (rfl)
 
 /-- A point of the face of `X` at `s` lies in the closed stratum of `t` of the face exactly when
 it lies in that of `t` in `X`. -/
 @[simp]
-theorem face_stratum_le_iff {x : X.stratum ⁻¹' Iic s} {t : Iic s} :
-    (X.face s).stratum x ≤ t ↔ X.stratum x ≤ t :=
+theorem face_stratum_le_iff {x : X.face s} {t : (X.face s).Idx} :
+    (X.face s).stratum x ≤ t ↔ X.stratum x.val ≤ t.val :=
   Subtype.coe_le_coe.symm
 
 /-- The stratification of the face of `X` at `s` is the restriction of the stratification of `X`
@@ -296,16 +300,14 @@ theorem isStratification_face :
 
 /-- The inclusion of the face of `X` at `s` into `X` is piecewise linear. -/
 theorem isPLMap_face_val :
-    (X.face s).triangulation.IsPLMap X.triangulation
-      (Subtype.val : X.stratum ⁻¹' Iic s → X) :=
+    (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
   X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) fun x => X.stratum_le_iff x s
 
 /-- The inclusion of the face of `X` at `s` into `X` maps the stratum of index `t` of the face
 onto the stratum of index `t` of `X`. -/
-theorem image_val_face_preimage_singleton (t : Iic s) :
-    (Subtype.val : X.stratum ⁻¹' Iic s → X) '' ((X.face s).stratum ⁻¹' {t}) =
-      X.stratum ⁻¹' {(t : X.Idx)} := by
-  exact (image_val_preimage_restrictPreimage _).trans (congrArg _ (image_singleton (a := t)))
+theorem image_val_face_preimage_singleton (t : (X.face s).Idx) :
+    (Subtype.val : X.face s → X) '' ((X.face s).stratum ⁻¹' {t}) = X.stratum ⁻¹' {t.val} :=
+  (image_val_preimage_restrictPreimage _).trans (congrArg _ (image_singleton (a := t)))
 
 end Face
 
