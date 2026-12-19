@@ -37,8 +37,9 @@ naturality of the relative cap product along the map of pairs of the tube
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (naturality of the cap product).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (naturality of the cap
+  product).
 -/
 
 public section

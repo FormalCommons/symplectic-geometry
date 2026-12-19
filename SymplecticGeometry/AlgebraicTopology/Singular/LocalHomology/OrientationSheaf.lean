@@ -13,6 +13,10 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
+public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+public import Mathlib.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 
 /-!
 # The orientation sheaves of a manifold with boundary
@@ -64,6 +68,15 @@ Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
 the interior, with integer coefficients; this file does not compare it with the sheaves.
 
+The last section computes stalks. `SymplecticGeometry.orientationRelBoundarySheafStalkIso`
+identifies the stalk of the relative sheaf at `x` with `Hₙ(M, M ∖ {x}; k)`, and
+`SymplecticGeometry.isZero_stalk_orientationRelBoundarySheaf` shows that it vanishes at the
+boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifies the stalk of
+`orientationSheaf k M I` at a point `x` of the interior `M°` with `Hₙ(M°, M° ∖ {x}; k)`, and at
+such a point `SymplecticGeometry.orientationSheafRelBoundaryStalkIso` compares the stalks of the
+two sheaves through the excision map `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`. Each comes with
+a lemma that computes it on germs.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -74,7 +87,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopologicalSpace Manifold
+open CategoryTheory Limits TopologicalSpace Manifold
 
 universe w
 
@@ -107,6 +120,13 @@ theorem orientationRelBoundarySheaf_def (hf : f ≠ 0) :
           TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ :=
   (rfl)
 
+/-- The presheaf underlying the orientation sheaf relative to the boundary is the presheaf of
+the K-presheaf of local homology in the dimension. -/
+theorem orientationRelBoundarySheaf_presheaf (hf : f ≠ 0) :
+    (orientationRelBoundarySheaf k M hf).presheaf =
+      (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).toPresheaf :=
+  (rfl)
+
 end RelBoundary
 
 section Interior
@@ -135,6 +155,15 @@ theorem orientationSheaf_def :
             ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) :=
+  (rfl)
+
+/-- The presheaf underlying the orientation sheaf is the pushforward from the interior `M°` of
+the presheaf of the orientation K-sheaf of `M°`. -/
+theorem orientationSheaf_presheaf :
+    (orientationSheaf k M I).presheaf =
+      (TopCat.Presheaf.pushforward (ModuleCat.{w} k) (Opens.inclusion' (X := TopCat.of M)
+          ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.toPresheaf :=
   (rfl)
 
 end Interior
@@ -383,6 +412,171 @@ theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
   exact orientationSheafRestrictIso_hom_app_kRestrict k U V K h
 
 end Restrict
+
+section Stalks
+
+/-! ### Stalks
+
+The stalks of the two orientation sheaves are local homology groups at a point. For the relative
+sheaf this is `TopCat.KSheaf.stalkIso`; for the pushforward from the interior it is Mathlib's
+comparison of stalks along an inducing map (`TopCat.Presheaf.stalkPushforward`) followed by
+`TopCat.KSheaf.stalkIso` on the interior. At an interior point the two are related by excision,
+`TauCeti.localHomologyIsoOfIsOpenEmbedding`. -/
+
+section RelBoundary
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- The stalk at `x` of the orientation sheaf of `M` relative to its boundary is the local
+homology `Hₙ(M, M ∖ {x}; k)`, `n = dim E`. -/
+def orientationRelBoundarySheafStalkIso (hf : f ≠ 0) (x : M) :
+    (orientationRelBoundarySheaf k M hf).presheaf.stalk x ≅
+      TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  TopCat.KSheaf.stalkIso
+    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x
+
+/-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
+component on `{x}`, in `Hₙ(M, M ∖ {x}; k)`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U : Opens M)
+    (hx : x ∈ U) :
+    (orientationRelBoundarySheaf k M hf).presheaf.germ U x hx ≫
+        (orientationRelBoundarySheafStalkIso k M hf x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U))
+        (orientationRelBoundarySheaf_presheaf k M hf)) ≫
+      (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict U {x}
+        (Set.singleton_subset_iff.2 hx) := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  -- the presheaves agree by definition, so the `eqToHom` is an identity
+  exact (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
+    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x U hx).trans
+    (Category.id_comp _).symm
+
+variable {M} in
+/-- The orientation sheaf of `M` relative to its boundary has zero stalks at the boundary points
+of `M`: there the local homology of `M` vanishes in every degree. -/
+theorem isZero_stalk_orientationRelBoundarySheaf (hf : f ≠ 0) {x : M}
+    (hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M) :
+    IsZero ((orientationRelBoundarySheaf k M hf).presheaf.stalk x) :=
+  (TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero _
+    (chartAt {x : E | 0 ≤ f x} x) hf (mem_chart_source _ x)
+    ((f.mem_boundary_halfSpaceModelWithCorners_iff hf).1 hx) _).of_iso
+    (orientationRelBoundarySheafStalkIso k M hf x)
+
+end RelBoundary
+
+section Interior
+
+variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
+
+/-- At a point `x` of the interior `M°` of `M`, the stalk of the orientation sheaf of `M` is the
+local homology `Hₙ(M°, M° ∖ {x}; k)` of the interior, `n = dim E`. -/
+def orientationSheafInteriorStalkIso (x : I.interior M) :
+    (orientationSheaf k M I).presheaf.stalk x.val ≅
+      TauCeti.localHomology (ModuleCat.of k k) ({x} : Set (I.interior M)) (Module.finrank ℝ E) :=
+  haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+  @asIso _ _ _ _ (TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
+      (Opens.inclusion' (X := TopCat.of M) ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf x)
+    (TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing (ModuleCat.{w} k)
+      (Opens.isOpenEmbedding (X := TopCat.of M)
+        ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩).isInducing _ x) ≪≫
+    TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x ≪≫
+    eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
+      (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E))
+
+/-- `orientationSheafInteriorStalkIso` sends the germ at `x` of a section over an open set `U` of
+`M` to its component on `{x}`, in `Hₙ(M°, M° ∖ {x}; k)`: a section of the orientation sheaf over
+`U` is a section of the orientation sheaf of `M°` over `U ∩ M°`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens M)
+    (hx : x.val ∈ U) :
+    (orientationSheaf k M I).presheaf.germ U x.val hx ≫
+        (orientationSheafInteriorStalkIso k M I x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U)) (orientationSheaf_presheaf k M I)) ≫
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
+        ((Opens.map (Opens.inclusion' (X := TopCat.of M)
+          ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj U) {x}
+        (Set.singleton_subset_iff.2 hx) ≫
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
+        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) := by
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
+  rw [orientationSheafInteriorStalkIso]
+  -- `erw`: the stalk of `orientationSheaf` is the stalk of a pushforward only up to unfolding
+  -- `orientationSheaf`
+  erw [Iso.trans_hom, Iso.trans_hom, asIso_hom, TopCat.Presheaf.stalkPushforward_germ_assoc,
+    TopCat.KSheaf.germ_stalkIso_hom_assoc (X := TopCat.of (I.interior M))
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x
+      ((Opens.map (Opens.inclusion' (X := TopCat.of M)
+          ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj U) hx, eqToIso.hom]
+  -- the first `eqToHom` is an identity: the two presheaves agree by definition
+  exact (Category.id_comp _).symm
+
+end Interior
+
+section Comparison
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
+  (I : ModelWithCorners ℝ E {x : E | 0 ≤ f x})
+
+/-- At a point `x` of the interior `M°` of `M`, the stalks of the orientation sheaf of `M` and of
+the orientation sheaf relative to the boundary are isomorphic through excision: the map
+`Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)` that the inclusion of `M°` induces
+(`orientationSheafRelBoundaryStalkIso_hom`). -/
+def orientationSheafRelBoundaryStalkIso (hf : f ≠ 0) (x : I.interior M) :
+    (orientationSheaf k M I).presheaf.stalk x.val ≅
+      (orientationRelBoundarySheaf k M hf).presheaf.stalk x.val :=
+  orientationSheafInteriorStalkIso k M I x ≪≫
+    TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      (I.isOpen_interior_of_finiteDimensional M).isOpenEmbedding_subtypeVal x _ ≪≫
+    (orientationRelBoundarySheafStalkIso k M hf x.val).symm
+
+/-- The forward map of `orientationSheafRelBoundaryStalkIso` is the map of local homology at `x`
+that the inclusion of the interior induces, read through the two stalk isomorphisms. -/
+theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M) :
+    (orientationSheafRelBoundaryStalkIso k M I hf x).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (S := {x}) (T := {x.val})
+          (by
+            rw [ContinuousMap.coe_mk, ← Set.image_singleton, Subtype.val_injective.preimage_image])
+          (Module.finrank ℝ E) ≫
+        (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
+  rw [orientationSheafRelBoundaryStalkIso, Iso.trans_hom, Iso.trans_hom,
+    TauCeti.localHomologyIsoOfIsOpenEmbedding_hom, Iso.symm_hom]
+
+/-- On germs, `orientationSheafRelBoundaryStalkIso` followed by
+`orientationRelBoundarySheafStalkIso` takes the component on `{x}` of a section over `U ∩ M°`
+in `Hₙ(M°, M° ∖ {x}; k)` and maps it to `Hₙ(M, M ∖ {x}; k)` by the inclusion of the interior. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.interior M)
+    (U : Opens M) (hx : x.val ∈ U) :
+    (orientationSheaf k M I).presheaf.germ U x.val hx ≫
+        (orientationSheafRelBoundaryStalkIso k M I hf x).hom ≫
+        (orientationRelBoundarySheafStalkIso k M hf x.val).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U)) (orientationSheaf_presheaf k M I)) ≫
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
+        ((Opens.map (Opens.inclusion' (X := TopCat.of M)
+          ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)).obj U) {x}
+        (Set.singleton_subset_iff.2 hx) ≫
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
+        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
+      TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (S := {x}) (T := {x.val})
+        (by rw [ContinuousMap.coe_mk, ← Set.image_singleton, Subtype.val_injective.preimage_image])
+        (Module.finrank ℝ E) := by
+  rw [orientationSheafRelBoundaryStalkIso_hom, Category.assoc, Category.assoc, Iso.inv_hom_id,
+    Category.comp_id, germ_orientationSheafInteriorStalkIso_hom_assoc]
+  -- the two sides differ only in proofs of the inclusions of compact sets
+  rfl
+
+end Comparison
+
+end Stalks
 
 end SymplecticGeometry
 

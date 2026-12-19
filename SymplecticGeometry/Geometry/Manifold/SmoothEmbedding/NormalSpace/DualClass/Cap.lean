@@ -53,8 +53,9 @@ covers the canonical Thom class of a normal orientation and the case of codimens
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the Poincaré
   dual of a closed submanifold through the Thom class of its normal bundle).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (naturality of the cap product, fundamental classes along compact sets).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (naturality of the cap
+  product, fundamental classes along compact sets).
 -/
 
 public section

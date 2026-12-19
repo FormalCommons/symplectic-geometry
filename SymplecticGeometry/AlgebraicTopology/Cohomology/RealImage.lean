@@ -45,8 +45,9 @@ codomain, so that its values add to other real classes with `+`.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.1 (change of coefficients) and Section 3.3 (fundamental classes).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1 (change of
+  coefficients) and Section 3.3 (fundamental classes).
 -/
 
 public section

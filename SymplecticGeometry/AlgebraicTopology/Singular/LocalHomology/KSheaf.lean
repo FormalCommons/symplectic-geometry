@@ -40,8 +40,9 @@ each compact set.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2.
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3: local homology, computed by
-  excision in a neighbourhood.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
+  computed by excision in a neighbourhood.
 -/
 
 public section

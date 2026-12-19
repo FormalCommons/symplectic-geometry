@@ -22,8 +22,9 @@ homology in place of cohomology.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.2, the cellular
-  homology of `CPⁿ` after Theorem 2.35.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2, the cellular homology
+  of `CPⁿ` after Theorem 2.35.
 -/
 
 public section

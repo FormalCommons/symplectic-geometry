@@ -52,7 +52,8 @@ pair.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Theorem 18.7.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1.
 -/
 
 public section
