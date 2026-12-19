@@ -18,7 +18,9 @@ set of points that `e` sends into the range of `ι`
 submanifold along a parametrization is shrunk until the submanifold is a slice of it.
 
 The file also shows that the corestriction of an open embedding to a set containing its range is
-an open embedding (`Topology.IsOpenEmbedding.codRestrict`), and that an inducing map whose image
+an open embedding (`Topology.IsOpenEmbedding.codRestrict`), that an open embedding restricts to
+one from the preimage of a set into that set (`Topology.IsOpenEmbedding.restrict_of_mem_iff`), and
+that an inducing map whose image
 of a set `t` is closed maps each closed subset of `t` onto a closed set
 (`Topology.IsInducing.isClosed_image_of_subset`).
 It also shows that a continuous map with a left inverse that is continuous on its range is an
@@ -36,6 +38,22 @@ protected theorem Topology.IsOpenEmbedding.codRestrict {X Y : Type*} [Topologica
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) (s : Set Y) (h : ∀ x, f x ∈ s) :
     IsOpenEmbedding (codRestrict f s h) :=
   .of_isEmbedding_isOpenMap (hf.isEmbedding.codRestrict s h) (hf.isOpenMap.codRestrict h)
+
+/-- An open embedding `f : X → Y` restricts to an open embedding of `t` into `s` when `t` is the
+preimage `f ⁻¹' s`, stated pointwise as `f x ∈ s ↔ x ∈ t`. Unlike
+`Topology.IsOpenEmbedding.restrict`, this does not ask `t` to be open. -/
+theorem Topology.IsOpenEmbedding.restrict_of_mem_iff {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) {s : Set Y} {t : Set X}
+    (h : ∀ x, f x ∈ s ↔ x ∈ t) : IsOpenEmbedding fun x : t ↦ (⟨f x, (h x).2 x.property⟩ : s) := by
+  refine ⟨hf.isEmbedding.restrict fun x hx ↦ (h x).2 hx, ?_⟩
+  -- The range is the trace on `s` of the open set `range f`.
+  convert hf.isOpen_range.preimage continuous_subtypeVal using 1
+  ext ⟨y, hy⟩
+  constructor
+  · rintro ⟨x, hx⟩
+    exact ⟨x, congrArg Subtype.val hx⟩
+  · rintro ⟨x, rfl⟩
+    exact ⟨⟨x, (h x).1 hy⟩, rfl⟩
 
 /-- A continuous map `f` with a left inverse `g` that is continuous on the range of `f` is an
 embedding. -/
