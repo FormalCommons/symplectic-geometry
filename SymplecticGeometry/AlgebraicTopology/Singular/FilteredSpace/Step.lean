@@ -12,12 +12,12 @@ public import TauCeti.Topology.Category.TopPair
 
 For an increasing family `X : ℤ → Set Y` of subsets of a space, the step of the filtration in
 degree `m` is the pair `(X m, X (m - 1))`. In degree `n + 1`, for `n : ℕ`, this pair is
-`(X (n + 1), X n)`, which is how it appears as the target of the connecting map of the triple
-`(X (n + 1), X n, X (n - 1))`. The equality of the two pairs
-(`TauCeti.filteredSpace_ofInclusion_succ`) is shared by the chain complex
-`TauCeti.filteredSpaceChainComplex` and the cochain complex `TauCeti.filteredSpaceCochainComplex`
-of the filtration, whose differentials are such connecting maps. It is an instance of Tau Ceti's
-`TopPair.ofInclusion_congr`.
+`(X (n + 1), X n)`, which is how it appears as the outer pair of the triple
+`(X (n + 1), X n, X (n - 1))`: the target of the triple's connecting map in cohomology, and its
+source in homology. The equality of the two pairs (`TauCeti.filteredSpace_ofInclusion_succ`) is
+shared by the chain complex `TauCeti.filteredSpaceChainComplex` and the cochain complex
+`TauCeti.filteredSpaceCochainComplex` of the filtration, whose differentials are these
+connecting maps. It is an instance of Tau Ceti's `TopPair.ofInclusion_congr`.
 -/
 
 public section
