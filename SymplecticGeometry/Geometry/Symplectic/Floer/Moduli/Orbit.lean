@@ -228,6 +228,7 @@ theorem toOrbitCapClass_mk (D : RawCap (orbitLoop x)) :
 /-- **The comparison turns the plan's recapping into Tau Ceti's**: translating a disc class by a
 spherical class `h` translates its image by minus the class of `h` in the period group, for the
 recapping of `TauCeti.Floer.OrbitCapClass`. -/
+@[simp]
 theorem toOrbitCapClass_vadd (h : sphericalClasses M 1) (q : DiscClass x) :
     toOrbitCapClass area chern (h +ᵥ q) =
       (-(h : SphericalPeriodGroup area chern)) +ᵥ toOrbitCapClass area chern q := by
@@ -430,11 +431,7 @@ theorem action_eq_neg_action_toCappedOrbit [PathConnectedSpace M]
       -CappedOrbit.action hX hσ hdσ harea (-H) (toCappedOrbit area chern p) := by
   obtain ⟨x, q⟩ := p
   obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
-  rw [action_vadd, action_discClass_mk, ← Sigma.vadd_mk, toCappedOrbit_vadd, toCappedOrbit_mk,
-    Sigma.vadd_mk, CappedOrbit.action_vadd, DiscClass.toOrbitCapClass_mk,
-    CappedOrbit.action_def, Equiv.apply_symm_apply, SphericalCapClass.action_mk, map_neg,
-    PeriodGroup.area_mk, AddMonoidHom.comp_apply, AddSubgroup.subtype_apply]
-  ring
+  simp [CappedOrbit.action_def]
 
 end action
 
@@ -542,12 +539,10 @@ theorem grading_eq_sub_grading_toCappedOrbit [PathConnectedSpace M]
           (fun t ↦ (hH t).neg) hc (toCappedOrbit area chern p) := by
   obtain ⟨x, q⟩ := p
   obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
-  rw [← Sigma.vadd_mk, grading_vadd, toCappedOrbit_vadd, toCappedOrbit_mk,
-    Sigma.vadd_mk, CappedOrbit.grading_vadd,
-    DiscClass.toOrbitCapClass_mk, DiscClass.mk_def, grading_mk, CappedOrbit.grading_def,
-    Equiv.apply_symm_apply, SphericalCapClass.grading_def, SphericalCapClass.conleyZehnderIndex_mk,
-    map_neg, PeriodGroup.degree_apply, PeriodGroup.chern_mk, rawCapConleyZehnderIndex_def,
-    ZeroMemClass.coe_zero, map_zero, AddMonoidHom.comp_apply, AddSubgroup.subtype_apply]
+  rw [← Sigma.vadd_mk, grading_vadd, toCappedOrbit_vadd, toCappedOrbit_mk, Sigma.vadd_mk,
+    CappedOrbit.grading_vadd, DiscClass.mk_def, grading_mk, ← DiscClass.mk_def]
+  simp [CappedOrbit.grading_def, SphericalCapClass.grading_def,
+    rawCapConleyZehnderIndex_def]
   ring
 
 end grading
