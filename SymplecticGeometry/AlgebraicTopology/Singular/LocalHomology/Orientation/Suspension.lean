@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Basis.Fin
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 public import SymplecticGeometry.Topology.Homotopy.PuncturedStarConvex
+import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # The sphere suspension read in local homology
@@ -201,14 +202,17 @@ theorem singularHomologyComplSingletonIsoOfOrientation_inv_singularHomologyδ_ma
     -- `TopPair.ofSubset`.
     erw [Category.assoc, singularHomologyδ_reducedMayerVietorisδ_complRayInterHomotopyEquiv,
       Iso.inv_hom_id]
-  -- Pass back to ordinary homology through the inclusion of reduced homology. The connecting
-  -- morphisms target the subspaces of the pairs, which are `{0}ᶜ` after unfolding
-  -- `TopPair.ofSubset`, so the rewrites go through `erw`.
+  -- Pass back to ordinary homology through the inclusion of reduced homology.
   have h := hred =≫ (reducedSingularHomologyι R m).app (TopCat.of ↥(complRay p ∩ complRay (-p)))
   erw [Category.assoc, Category.assoc] at h
   rw [← TopCat.reducedMayerVietorisδ_comp_ι]
-  erw [h, ← TopPair.reducedSingularHomologyδ_comp_ι_assoc,
-    ← (reducedSingularHomologyι R m).naturality, Category.assoc, Category.assoc]
+  refine h.trans ?_
+  rw [Category.assoc, Category.assoc,
+    (reducedSingularHomologyι R m).naturality (TopCat.ofHom (complZeroOrthogonalInclusion p)),
+    TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map, singularHomologyFunctor_obj_map]
+  -- The two sides differ only in the implicit middle objects, the homology of `{0}ᶜ` written as
+  -- that of the subspace of the pair or as that of the space.
+  rfl
 
 /-- **The sphere suspension for local orientations.** Let `b` be an orthonormal basis of a real
 inner product space `E` of dimension `m + 2`, `p` its last vector and `G = (ℝ ∙ p)ᗮ`. Cover
