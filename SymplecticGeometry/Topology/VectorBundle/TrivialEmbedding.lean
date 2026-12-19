@@ -30,8 +30,8 @@ projections in the trivial bundle are available.
 
 ## References
 
-* A. Hatcher, *Vector Bundles and K-Theory*, Proposition 1.4, whose proof embeds a bundle over a
-  compact Hausdorff base in a trivial bundle.
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], Proposition 1.4, whose proof embeds a
+  bundle over a compact Hausdorff base in a trivial bundle.
 -/
 
 public section

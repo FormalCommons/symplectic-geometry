@@ -55,8 +55,8 @@ positive degree.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §20 (the
   naturality of the Chern classes, from that of the tautological class and the uniqueness of the
   coefficients of the relation).
-* A. Hatcher, *Vector Bundles and K-Theory*, §3.1 (the proof of Theorem 3.2: naturality from
-  the pull-back of the projective bundle).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], §3.1 (the proof of Theorem 3.2:
+  naturality from the pull-back of the projective bundle).
 -/
 
 public section

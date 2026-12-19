@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
+import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
 
 /-!
@@ -25,6 +26,8 @@ chart of the maximal atlas.
 
 * `OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas`: in a manifold without
   boundary, every chart of the maximal atlas has an open extended target.
+* `ModelWithCorners.isHomeomorph_subtypeVal_interior`: in a manifold without boundary, the
+  inclusion of the interior is a homeomorphism.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M` is a manifold without
   boundary.
@@ -72,6 +75,13 @@ theorem _root_.OpenPartialHomeomorph.isOpen_extend_target_of_mem_maximalAtlas
       BoundarylessManifold.isInteriorPoint)
   rw [← Function.comp_apply (f := I) (g := e), ← e.extend_coe, (e.extend I).right_inv hy] at h
   exact mem_interior_iff_mem_nhds.1 h
+
+/-- In a manifold `M` without boundary, the interior of `M` is all of `M`, so its inclusion into
+`M` is a homeomorphism. -/
+theorem isHomeomorph_subtypeVal_interior [BoundarylessManifold I M] :
+    IsHomeomorph (ContinuousMap.subtypeVal (I.interior M)) :=
+  (Homeomorph.subtypeUnivEquiv
+    (Set.eq_univ_iff_forall.1 (I.interior_eq_univ (M := M)))).isHomeomorph
 
 /-- The interior of a connected `C¹` manifold is connected. -/
 theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]
