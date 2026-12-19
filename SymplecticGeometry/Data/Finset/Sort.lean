@@ -9,6 +9,7 @@ public import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Finset.Sort
 import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Card
+import SymplecticGeometry.Data.Finset.Preimage
 
 /-!
 # Increasing enumerations of images, of subsets and of sets with an element removed
@@ -77,11 +78,8 @@ of its elements. -/
 theorem map_preimage_orderEmbOfFin {α : Type*} [LinearOrder α] {t u : Finset α} {m : ℕ}
     (h : #t = m) (hu : u ⊆ t) :
     (u.preimage (t.orderEmbOfFin h) (t.orderEmbOfFin h).injective.injOn).map
-      (t.orderEmbOfFin h).toEmbedding = u := by
-  classical
-  rw [map_eq_image, RelEmbedding.coe_toEmbedding, image_preimage, filter_true_of_mem]
-  intro x hx
-  simpa [range_orderEmbOfFin] using hu hx
+      (t.orderEmbOfFin h).toEmbedding = u :=
+  map_preimage_of_subset_range fun x hx ↦ by simpa [range_orderEmbOfFin] using hu hx
 
 /-- The image under the increasing enumeration of `t` of the complement of `c` is `t` minus the
 image of `c`. -/

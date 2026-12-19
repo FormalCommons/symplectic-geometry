@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
-import SymplecticGeometry.Data.Fin.Count
-import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 
 /-!
@@ -24,7 +22,7 @@ pairs `(c, d)` and `(c', d')` describe the same splitting, which is how
 `Finset.shuffleAssocEquiv` matches them, both give the same flag of `S × T × U`, up to
 `Equiv.prodAssoc`. After `k` steps both paths stand at `(sᵢ, tⱼ, uₗ)`, where `i`, `j` and `l`
 count the positions of `X`, `Y` and `Z` before `k`; for the nested counts this is
-`Finset.card_filter_val_lt_map_orderEmbOfFin`.
+`TauCeti.IntervalDiagram.staircaseFst_map_orderEmbOfFin`.
 
 This is the combinatorial step of the associativity of Pardon's product of homotopy colimits,
 which is built on the triangulation of a product of simplices by lattice paths (Appendix A.7).
@@ -57,13 +55,6 @@ namespace IntervalDiagram
 variable {S : Type w₁} {T : Type w₂} {U : Type w₃} [PartialOrder S] [PartialOrder T]
   [PartialOrder U] {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)}
   {υ : Finset (LinearExtension U)} {p q r : ℕ}
-
-/-- The count of the first factor of the image of `a` under the increasing enumeration of `s` is
-the count of `a` at the count of `s`. -/
-private lemma staircaseFst_map_orderEmbOfFin {n m : ℕ} {s : Finset (Fin n)} (h : #s = m)
-    (a : Finset (Fin m)) (k : ℕ) :
-    staircaseFst (a.map (s.orderEmbOfFin h).toEmbedding) k = staircaseFst a (staircaseFst s k) :=
-  by simpa only [staircaseFst_def] using card_filter_val_lt_map_orderEmbOfFin h a k
 
 /-- The `k`-th vertex of the staircase flag of `staircaseFlag σ τ c` and `υ` along `d`, carried
 to `S × (T × U)` along `Equiv.prodAssoc`, is the `k`-th vertex of the staircase flag of `σ` and

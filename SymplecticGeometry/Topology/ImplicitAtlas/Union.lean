@@ -513,6 +513,30 @@ theorem inr_mem_boundary_union {I : Finset A} {y : T₂ I} :
     (.inr y : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).boundary I ↔ y ∈ 𝒜₂.boundary I :=
   Iff.rfl
 
+/-- A point `x` of `X₁_I` is a regular point of the union exactly when it is one of `𝒜₁`. -/
+theorem inl_mem_regLocus_union {I : Finset A} {x : T₁ I} :
+    (.inl x : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).regLocus I ↔ x ∈ 𝒜₁.regLocus I :=
+  ImplicitAtlas.Core.inl_mem_regLocus_union 𝒜₁.toCore 𝒜₂.toCore
+
+/-- A point `y` of `X₂_I` is a regular point of the union exactly when it is one of `𝒜₂`. -/
+theorem inr_mem_regLocus_union {I : Finset A} {y : T₂ I} :
+    (.inr y : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).regLocus I ↔ y ∈ 𝒜₂.regLocus I :=
+  ImplicitAtlas.Core.inr_mem_regLocus_union 𝒜₁.toCore 𝒜₂.toCore
+
+/-- A point `x` of `X₁_J` lies in the zero set `Z_IJ` of the union exactly when it lies in that
+of `𝒜₁`. -/
+theorem inl_mem_kuranishiZeroSet_union {I J : Finset A} {x : T₁ J} :
+    (.inl x : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J ↔
+      x ∈ kuranishiZeroSet 𝒜₁.kuranishi I J :=
+  ImplicitAtlas.Core.inl_mem_kuranishiZeroSet_union 𝒜₁.toCore 𝒜₂.toCore
+
+/-- A point `y` of `X₂_J` lies in the zero set `Z_IJ` of the union exactly when it lies in that
+of `𝒜₂`. -/
+theorem inr_mem_kuranishiZeroSet_union {I J : Finset A} {y : T₂ J} :
+    (.inr y : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J ↔
+      y ∈ kuranishiZeroSet 𝒜₂.kuranishi I J :=
+  ImplicitAtlas.Core.inr_mem_kuranishiZeroSet_union 𝒜₁.toCore 𝒜₂.toCore
+
 /-- The boundary `∂X₁_I` of `𝒜₁` is an open subspace of the boundary `∂X₁_I ⊕ ∂X₂_I` of the
 union, through `Sum.inl`. -/
 theorem isOpenEmbedding_inl_boundary_union (I : Finset A) :
@@ -534,8 +558,7 @@ theorem isOpenEmbedding_inr_boundary_union (I : Finset A) :
 theorem footprintMap_union_inl {I J : Finset A} (h : I ⊆ J) (x : T₁ J)
     (hx : (.inl x : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) :
     (𝒜₁.union 𝒜₂).footprintMap h ⟨.inl x, hx⟩ =
-      .inl (𝒜₁.footprintMap h
-        ⟨x, by rwa [toCore_union, ImplicitAtlas.Core.inl_mem_kuranishiZeroSet_union] at hx⟩) :=
+      .inl (𝒜₁.footprintMap h ⟨x, (inl_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hx⟩) :=
   (rfl)
 
 /-- On the second summand, the footprint map `ψ_IJ` of the union is `ψ₂_IJ`. -/
@@ -543,8 +566,7 @@ theorem footprintMap_union_inl {I J : Finset A} (h : I ⊆ J) (x : T₁ J)
 theorem footprintMap_union_inr {I J : Finset A} (h : I ⊆ J) (y : T₂ J)
     (hy : (.inr y : T₁ J ⊕ T₂ J) ∈ kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) :
     (𝒜₁.union 𝒜₂).footprintMap h ⟨.inr y, hy⟩ =
-      .inr (𝒜₂.footprintMap h
-        ⟨y, by rwa [toCore_union, ImplicitAtlas.Core.inr_mem_kuranishiZeroSet_union] at hy⟩) :=
+      .inr (𝒜₂.footprintMap h ⟨y, (inr_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hy⟩) :=
   (rfl)
 
 end ImplicitAtlasWithBoundary

@@ -239,6 +239,14 @@ lemma staircaseSnd_map_finCongr {m : ℕ} (h : n = m) (j : ℕ) :
     staircaseSnd (c.map (finCongr h).toEmbedding) j = staircaseSnd c j := by
   rw [staircaseSnd_def, staircaseSnd_def, staircaseFst_map_finCongr]
 
+/-- The count of the first factor of the image of `a` under the increasing enumeration of `s` is
+the count of `a` at the count of `s`. -/
+lemma staircaseFst_map_orderEmbOfFin {m : ℕ} {s : Finset (Fin n)} (h : #s = m)
+    (a : Finset (Fin m)) (k : ℕ) :
+    staircaseFst (a.map (s.orderEmbOfFin h).toEmbedding) k =
+      staircaseFst a (staircaseFst s k) := by
+  simpa only [staircaseFst_def] using card_filter_val_lt_map_orderEmbOfFin h a k
+
 end Count
 
 /-! ### The position of the `j`-th step in one factor -/
@@ -502,7 +510,7 @@ lemma staircaseFst_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseFst c k < p
 /-- The number of steps in the second factor stays at most `q`. -/
 lemma staircaseSnd_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseSnd c k < q + 1 :=
   Nat.lt_succ_of_le ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-    (card_compl_of_card_eq hc))
+    (card_compl_of_card_eq hc rfl))
 
 /-- The `k`-th vertex `(sᵢ, t_(k - i))`, with `i = #{l ∈ c | l < k}`, of the staircase flag of
 the flags `σ = {s₀ < ⋯ < sₚ}` and `τ = {t₀ < ⋯ < t_q}` along the `(p, q)`-shuffle `c`. -/
@@ -1033,18 +1041,18 @@ theorem staircaseFlag_map_succAboveEmb_zero_erase_zero (hσ : #σ = p + 1) (hτ 
   convert h using 3 <;> first | exact Fin.ext (by simp) | rw [e]
 
 /-- Inserting a step in the second factor into a `(p, q)`-shuffle `c` at the position
-`k = staircaseStep (card_compl_of_card_eq hc) j` of its step from `tⱼ` to `t_(j + 1)` (or at its
+`k = staircaseStep (card_compl_of_card_eq hc rfl) j` of its step from `tⱼ` to `t_(j + 1)` (or at its
 end if `j = q`), and removing the vertex after the inserted step from the staircase flag along the
 new shuffle, gives the staircase flag along `c` of `σ` and of `τ` with its vertex `t_(j + 1)`
 removed. By `notMem_map_succAboveEmb_staircaseStep_compl`, the removed vertex is not a corner. -/
 theorem staircaseFlag_map_succAboveEmb_staircaseStep_compl_erase_succ (hσ : #σ = p + 1)
     (hτ : #τ = q + 1 + 1) (hc : #c = p) (j : Fin (q + 1))
-    (hc' : #(c.map (staircaseStep (card_compl_of_card_eq hc) j).succAboveEmb) = p)
+    (hc' : #(c.map (staircaseStep (card_compl_of_card_eq hc rfl) j).succAboveEmb) = p)
     (hτ' : #(τ.erase (τ.orderEmbOfFin hτ j.succ)) = q + 1) :
     (staircaseFlag hσ hτ hc').erase
-        (staircaseVertex hσ hτ hc' (staircaseStep (card_compl_of_card_eq hc) j).succ) =
+        (staircaseVertex hσ hτ hc' (staircaseStep (card_compl_of_card_eq hc rfl) j).succ) =
       staircaseFlag hσ hτ' hc := by
-  have e : (⟨staircaseSnd c (staircaseStep (card_compl_of_card_eq hc) j) + 1,
+  have e : (⟨staircaseSnd c (staircaseStep (card_compl_of_card_eq hc rfl) j) + 1,
       Nat.succ_lt_succ (staircaseSnd_lt hc _)⟩ : Fin (q + 1 + 1)) = j.succ :=
     Fin.ext (by simp)
   have h := staircaseFlag_map_succAboveEmb_erase_succ hσ hτ hc _
