@@ -197,13 +197,13 @@ private lemma ιTotal_closedStratumBoundaryToPointCompl_f_zero (q : ℕ) :
     ι_stratifiedChainsColumnD_π_of_lt_assoc (closedStratumPoint p) (L.restrictPreimage (Iic t))
       (dim t) 0 ⟨⟨s, hst.le⟩, by push_cast at hs ⊢; omega⟩ ⟨⟨t, le_rfl⟩, by simp⟩
       (Subtype.mk_lt_mk.2 hst)]
+  rw [closedStratumPieceIso_inv, Category.assoc]
   have hm := stratumChainsMap_comp_stratumChainsIsoOfForallLE_hom (closedStratumPoint p)
     (L.restrictPreimage (Iic t)) (s := (⟨s, hst.le⟩ : Iic t)) (t := (⟨t, le_rfl⟩ : Iic t))
     (fun x ↦ x.property) (Subtype.mk_lt_mk.2 hst) (by push_cast at hs ⊢; omega)
   -- `hm` has the line of `t` and the coboundary of `L.restrictPreimage (Iic t)` where the goal has
   -- those of `L`; they agree by unfolding the reducible `StratumLines.restrictPreimage`, which
   -- `rw` does not do, so the step is closed as a term.
-  rw [closedStratumPieceIso_inv, Category.assoc]
   exact congrArg (fun f ↦ (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line s)
     ⟨s, hst⟩).hom ≫ (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p)
       (L.line s) ⟨s, hst.le⟩).inv ≫ f) hm.symm
