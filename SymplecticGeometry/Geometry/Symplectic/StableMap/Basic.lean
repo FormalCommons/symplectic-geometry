@@ -8,9 +8,14 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap.StableClasses
 public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.IsomorphismClasses
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
-# Stable maps and their moduli set
+# Stable maps, their moduli set, and divisors
 
 Let `M` be a manifold with a family `Jfam : P → TauCeti.SmoothAlmostComplexStructure I M` of
 almost complex structures over a parameter type `P`. A **stable map** of type `(g, n)` in the
@@ -48,6 +53,19 @@ the set $\overline{\mathcal M}^\beta_{g,n}$ of the parameter family. It comes wi
 `moduli.param` and the evaluation `moduli.eval` at the marks. The case of one structure is
 `P = PUnit`. The topology of the moduli set is not defined here.
 
+A **divisor** `D ⊆ M` (`SymplecticGeometry.StableMap.Divisor`) is a compact codimension-two
+submanifold, possibly with boundary: a set and its boundary that are the image of a smooth
+embedding of a compact manifold of dimension `dim M - 2` and the image of that manifold's
+boundary. The embedding is asked to exist and is not part of the data.
+
+A map `u` out of the normalization of a marked nodal curve is **transverse** to `D`
+(`SymplecticGeometry.StableMap.IsTransverse`, Pardon's Definition 9.2.2) when it misses the
+boundary of `D`, sends no flag point and no mark into `D`, and at every point `z` it sends into `D`
+the real tangent image of `u` and the tangent space of `D` span the tangent space of `M`.
+Tau Ceti's `TauCeti.IsTransverseAt` states this condition only for maps into a normed space, so it
+is not used here. Transversality, and the set `SymplecticGeometry.StableMap.transversePoints u D`
+of points sent into `D`, are invariant under arrows of the map groupoid.
+
 The structures `Jfam p` are not asked to be smooth in `p` or tamed by a symplectic form: nothing
 here uses it.
 
@@ -65,6 +83,10 @@ in that universe; every curve of the source is isomorphic to one of them.
   `SymplecticGeometry.StableMap.moduli.lift` and `SymplecticGeometry.StableMap.moduli.ind`.
 * `SymplecticGeometry.StableMap.moduli.param`, `SymplecticGeometry.StableMap.moduli.eval`: the
   parameter of a class and the values at its marks.
+* `SymplecticGeometry.StableMap.Divisor`: compact codimension-two submanifolds with boundary, with
+  their parametrizations `SymplecticGeometry.StableMap.Divisor.Parametrization`.
+* `SymplecticGeometry.StableMap.IsTransverse m u D`: transversality of a map to a divisor.
+* `SymplecticGeometry.StableMap.transversePoints u D`: the points that `u` sends into `D`.
 
 ## Main results
 
@@ -74,18 +96,24 @@ in that universe; every curve of the source is isomorphic to one of them.
   their parameters agree and their underlying maps are isomorphic in the map groupoid.
 * `SymplecticGeometry.StableMap.moduli.mk_eq_mk_iff`: two stable maps have the same class in the
   moduli set exactly when they are isomorphic.
+* `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
+  transverse to it.
+* `SymplecticGeometry.StableMap.isTransverse_comp_iff`,
+  `SymplecticGeometry.StableMap.isTransverse_iff_of_hom`,
+  `SymplecticGeometry.StableMap.transversePointsEquivOfHom`: invariance under isomorphisms of
+  curves and arrows of the map groupoid.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.1.1–9.1.3.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.1.1–9.1.3 and 9.2.2.
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory TauCeti TauCeti.NodalGluing
+open CategoryTheory TauCeti TauCeti.NodalGluing Set Module Manifold
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -335,6 +363,193 @@ def moduli.eval : moduli Jfam g n β → (Fin n → M) :=
 @[simp]
 theorem moduli.eval_mk (x : StableMap Jfam g n β) : (moduli.mk x).eval = x.eval :=
   moduli.lift_mk _ _ x
+
+/-! ### Divisors -/
+
+section Divisors
+
+omit [IsManifold I ∞ M]
+
+/-- **A parametrized divisor**: a smooth embedding `ι : N → M` (a `TauCeti.SmoothEmbedding`) of a
+compact smooth manifold `N`, possibly with boundary, modelled on a finite-dimensional real space
+`F` with `dim F + 2 = dim E`. Its image is a compact submanifold of `M` of codimension two, whose
+boundary is the image of the boundary of `N`.
+
+The model `J` of `N` is any model with corners: Mathlib's half-space `𝓡∂ k` needs `k ≠ 0`, so it
+does not cover the divisors of a surface, which are finite sets of points; the boundaryless
+model `𝓘(ℝ, EuclideanSpace ℝ (Fin 0))` does. -/
+structure Divisor.Parametrization (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M]
+    [ChartedSpace H M] where
+  /-- The model space of the parametrizing manifold. -/
+  F : Type
+  /-- The model of the parametrizing manifold, with its corners. -/
+  G : Type
+  /-- The parametrizing manifold. -/
+  N : Type
+  [normedAddCommGroup : NormedAddCommGroup F]
+  [normedSpace : NormedSpace ℝ F]
+  [finiteDimensional : FiniteDimensional ℝ F]
+  [topologicalSpaceModel : TopologicalSpace G]
+  /-- The model with corners of the parametrizing manifold. -/
+  J : ModelWithCorners ℝ F G
+  [topologicalSpace : TopologicalSpace N]
+  [chartedSpace : ChartedSpace G N]
+  [isManifold : IsManifold J ∞ N]
+  [compactSpace : CompactSpace N]
+  /-- The embedding. -/
+  ι : SmoothEmbedding J I ∞ N M
+  /-- The image has codimension two. -/
+  finrank_add_two : finrank ℝ F + 2 = finrank ℝ E
+
+attribute [instance] Divisor.Parametrization.normedAddCommGroup
+  Divisor.Parametrization.normedSpace Divisor.Parametrization.finiteDimensional
+  Divisor.Parametrization.topologicalSpaceModel Divisor.Parametrization.topologicalSpace
+  Divisor.Parametrization.chartedSpace Divisor.Parametrization.isManifold
+  Divisor.Parametrization.compactSpace
+
+/-- **A divisor** `D ⊆ M`: a compact codimension-two submanifold, possibly with boundary, given
+by its set `D.carrier` and its boundary `D.boundary`, which are the image of some smooth embedding
+of a compact manifold and the image of the boundary of that manifold
+(`SymplecticGeometry.StableMap.Divisor.Parametrization`). The embedding is not part of the data,
+so that two divisors with the same set and boundary are equal
+(`SymplecticGeometry.StableMap.Divisor.ext`). -/
+@[ext]
+structure Divisor (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M] [ChartedSpace H M] :
+    Type 1 where
+  /-- The points of the divisor. -/
+  carrier : Set M
+  /-- The boundary of the divisor. -/
+  boundary : Set M
+  exists_parametrization : ∃ p : Divisor.Parametrization I M,
+    range p.ι = carrier ∧ p.ι '' p.J.boundary p.N = boundary
+
+namespace Divisor
+
+variable (D : Divisor I M)
+
+/-- The boundary of a divisor is contained in it. -/
+theorem boundary_subset_carrier : D.boundary ⊆ D.carrier := by
+  obtain ⟨p, hc, hb⟩ := D.exists_parametrization
+  rw [← hc, ← hb]
+  exact image_subset_range _ _
+
+/-- A divisor is compact. -/
+theorem isCompact_carrier : IsCompact D.carrier := by
+  obtain ⟨p, hc, -⟩ := D.exists_parametrization
+  rw [← hc]
+  exact isCompact_range (map_continuous p.ι)
+
+end Divisor
+
+/-! ### Transversality to a divisor -/
+
+variable {ι Flag L : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+
+/-- **Transversality to a divisor** `u ⋔ D` of a map `u` out of the normalization of a nodal
+curve presented by the flag-pair data `d` with marks `m` (Pardon's Definition 9.2.2): `u` misses
+the boundary of `D`, and every point `z` that `u` sends into `D` is neither a flag point (a point
+over a node) nor a mark, and the real tangent image of `u` at `z` and the tangent space of `D` at
+`u z` together span the tangent space of `M` at `u z`. The tangent space of `D` at `u z` is read as
+the image of the differential of any parametrization of `D` at any preimage of `u z`, and the
+condition is asked for each of them.
+
+Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), transversality of a
+map to a divisor. -/
+structure IsTransverse (m : Marking d L) (u : (Σ i, X i) → M) (D : Divisor I M) : Prop where
+  /-- The map misses the boundary of the divisor. -/
+  notMem_boundary (z : Σ i, X i) : u z ∉ D.boundary
+  /-- No point mapped into the divisor is a flag point or a mark. -/
+  notMem_flagPointSet_union_range (z : Σ i, X i) (hz : u z ∈ D.carrier) :
+    z ∉ flagPointSet d ∪ range m.point
+  /-- At a point mapped into the divisor, the tangent images of the map and of the divisor span
+  the tangent space of `M`. -/
+  range_mfderiv_sup_range_mfderiv (z : Σ i, X i) (p : Divisor.Parametrization I M)
+    (hp : range p.ι = D.carrier) (y : p.N) (hy : p.ι y = u z) :
+    (mfderiv 𝓘(ℝ, ℂ) I u z).range ⊔ (mfderiv p.J I p.ι y).range = ⊤
+
+variable {m : Marking d L} {u : (Σ i, X i) → M} {D : Divisor I M}
+
+/-- **A map that misses a divisor is transverse to it.** -/
+theorem isTransverse_of_forall_notMem (h : ∀ z, u z ∉ D.carrier) : IsTransverse m u D where
+  notMem_boundary z hz := h z (D.boundary_subset_carrier hz)
+  notMem_flagPointSet_union_range z hz := (h z hz).elim
+  range_mfderiv_sup_range_mfderiv z _ hp y hy := (h z (hp ▸ hy ▸ mem_range_self y)).elim
+
+/-- The points that a map `u` sends into a divisor `D`. For a map out of the normalization of a
+curve with `u ⋔ D`, these are its transverse intersection points with `D`. -/
+def transversePoints {α : Type*} (u : α → M) (D : Divisor I M) : Set α :=
+  u ⁻¹' D.carrier
+
+@[simp]
+theorem mem_transversePoints {α : Type*} {u : α → M} {z : α} :
+    z ∈ transversePoints u D ↔ u z ∈ D.carrier :=
+  Iff.rfl
+
+/-! ### Invariance under isomorphisms of curves -/
+
+section Invariance
+
+variable {N R ι' Flag' : Type*} {X' : ι' → Type*}
+  [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)]
+  {d' : FlagPairData ι' Flag' X'} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- Transversality is carried along an isomorphism `e` of marked nodal curves: if `u' ⋔ D`, then
+`u' ∘ e ⋔ D`. -/
+theorem IsTransverse.comp {u' : (Σ i, X' i) → M} (h : IsTransverse m' u' D)
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') : IsTransverse m (u' ∘ e) D where
+  notMem_boundary z := h.notMem_boundary (e z)
+  notMem_flagPointSet_union_range z hz := by
+    rintro (hf | ⟨l, rfl⟩)
+    · exact h.notMem_flagPointSet_union_range (e z) hz
+        (Or.inl ((e.toIso.apply_mem_flagPointSet_iff z).2 hf))
+    · exact h.notMem_flagPointSet_union_range _ hz (Or.inr ⟨_, (e.apply_point l).symm⟩)
+  range_mfderiv_sup_range_mfderiv z p hp y hy := by
+    have he := ((e.toIso.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph z).range_mfderiv_comp
+      (g := u') (I' := I) (by simp)
+    rw [Diffeomorph.coe_restrictScalars', Iso.coe_toDiffeomorph, AuxiliaryIso.coe_toIso] at he
+    rw [he]
+    exact h.range_mfderiv_sup_range_mfderiv (e z) p hp y hy
+
+/-- **Transversality is invariant under isomorphisms of marked nodal curves**: for an isomorphism
+`e`, `u' ∘ e ⋔ D` exactly when `u' ⋔ D`. -/
+theorem isTransverse_comp_iff {u' : (Σ i, X' i) → M} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') :
+    IsTransverse m (u' ∘ e) D ↔ IsTransverse m' u' D := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp e⟩
+  have h' := h.comp e.symm
+  rwa [Function.comp_assoc, show ⇑e ∘ ⇑e.symm = id from funext e.apply_symm_apply,
+    Function.comp_id] at h'
+
+end Invariance
+
+section MapGroupoid
+
+variable {N R : Type*} {p q : (AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ N R M).Elements}
+
+/-- **Transversality is invariant under arrows of the map groupoid**: if `p ⟶ q`, then
+`p.val ⋔ D` exactly when `q.val ⋔ D`. -/
+theorem isTransverse_iff_of_hom (f : p ⟶ q) :
+    IsTransverse p.obj.marking p.val D ↔ IsTransverse q.obj.marking q.val D := by
+  rw [← AuxiliaryMarkedCurve.val_comp_hom f]
+  exact isTransverse_comp_iff _
+
+/-- An arrow `p ⟶ q` of the map groupoid restricts to a bijection between the points that `p.val`
+and `q.val` send into a divisor. -/
+def transversePointsEquivOfHom (f : p ⟶ q) :
+    transversePoints p.val D ≃ transversePoints q.val D :=
+  (EquivLike.toEquiv (F := AuxiliaryIso 𝓘(ℂ) ∞ p.obj.marking q.obj.marking) f.hom).subtypeEquiv
+    fun z ↦ Iff.of_eq (congrArg (· ∈ D.carrier) (AuxiliaryMarkedCurve.val_hom_apply f z).symm)
+
+@[simp]
+theorem coe_transversePointsEquivOfHom_apply (f : p ⟶ q) (z : transversePoints p.val D) :
+    (transversePointsEquivOfHom f z : Σ i, q.obj.X i) =
+      DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ p.obj.marking q.obj.marking) f.hom
+        (z : Σ i, p.obj.X i) :=
+  (rfl)
+
+end MapGroupoid
+
+end Divisors
 
 end StableMap
 
