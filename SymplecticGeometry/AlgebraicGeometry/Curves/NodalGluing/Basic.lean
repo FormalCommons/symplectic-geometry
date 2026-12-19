@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Perfect
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.Topology.Perfect
 
 /-!
 # Special points of a marked nodal curve
@@ -16,7 +18,9 @@ normalization component that are flag points or marks: its unfolding
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
 It also records that a mark is never a flag point
-(`TauCeti.NodalGluing.Marking.point_ne_flagPoint`).
+(`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), and that the points of the normalization
+that are not flag points are dense when the components have no isolated points
+(`TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`).
 -/
 
 public section
@@ -26,6 +30,13 @@ open Set
 namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
+
+/-- When the flag pairs are finitely many and the components are T1 spaces without isolated
+points, the points of the normalization that are not flag points are dense. -/
+theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
+    [∀ i, T1Space (X i)] [∀ i, PerfectSpace (X i)] [Finite Flag] (d : FlagPairData ι Flag X) :
+    Dense (flagPointSet d)ᶜ := by
+  simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite (flagPointSet_finite d)
 
 namespace Marking
 

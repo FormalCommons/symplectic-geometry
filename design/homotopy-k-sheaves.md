@@ -211,12 +211,13 @@ Names avoid Tau Ceti's `total`, `totalMap`, `totalFunctor`, `vertexι` and
 The product of homotopy colimits (Pardon, Definition A.7.5), in
 `ModuleCat R`, `R` commutative, with `S`, `T`, `U` finite posets.
 
-- `TauCeti.IntervalDiagram.tensor (A : IntervalDiagram S (CochainComplex (ModuleCat R) ℤ))
-  (B : IntervalDiagram T …) : IntervalDiagram (S × T) …`, notation-free,
+- `TauCeti.IntervalDiagram.tensor (A : IntervalDiagram S D) (B : IntervalDiagram T D) :
+  IntervalDiagram (S × T) D` for any monoidal category `D`, here
+  `CochainComplex (ModuleCat R) ℤ`, notation-free,
   with value `A[s, s'] ⊗ B[t, t']` on the interval
   `[(s, t), (s', t')]` (`tensor_obj`, `tensor_map`), built from the
   order isomorphism of the intervals of `S × T` with pairs of intervals
-  (`NonemptyInterval.prodEquiv`, added here if neither library has it);
+  (`NonemptyInterval.prodEquiv`, in `Order/Interval/Basic.lean`);
   functorial in `A` and `B` (`tensorMap`).
 - `TauCeti.IntervalDiagram.hocolimTensor A B :
   hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B)`: on the summand of a
@@ -402,8 +403,9 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   The bounds are Tau Ceti's `isZero_localHomology_of_isCompact_halfSpace`.
   Tau Ceti states these for charts in `↥{x : E | 0 ≤ f x}`; Mathlib's
   `EuclideanHalfSpace (n + 1)` is that half-space for `f` the first
-  coordinate, as a subtype, and the file transports the charted space
-  along this identification once (`chartedSpaceHalfSpace`, a local
+  coordinate, as a subtype, and the file uses the charted space
+  transported along this identification (`chartedSpaceHalfSpace`, in
+  `Geometry/Manifold/Instances/FunctionalHalfSpace.lean`, as a local
   instance) rather than restating Tau Ceti's lemmas.
 - `SymplecticGeometry.relativeConeHomologyZeroIso`: the `H⁰` of
   `relativeConeKPresheaf` is the K-presheaf of the sheaf

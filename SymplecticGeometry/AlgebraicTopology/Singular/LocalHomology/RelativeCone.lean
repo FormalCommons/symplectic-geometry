@@ -13,8 +13,8 @@ import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Geometry.Manifold.Corners.RangeChart
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -68,7 +68,6 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)` of K-presheaves on `OnePoint X` induced by the
   inclusion of `N`.
 * `SymplecticGeometry.relativeConeKPresheaf R X N p`: its mapping cone.
-
 ## Main results
 
 * `SymplecticGeometry.IsTameBoundarySubset.exists_openPartialHomeomorph`: the local models of a
@@ -98,6 +97,14 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
 * `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in `M`, Hausdorff
   and weakly locally compact, with filtered colimits of coefficients that exist and are exact, the
   relative cone K-presheaf is a homotopy K-sheaf.
+* `SymplecticGeometry.exactAt_relativeConeKPresheaf_obj_singleton`: for a Hausdorff
+  `(n + 1)`-manifold with boundary `M` and a tame boundary subset `N`, the stalks of
+  `relativeConeKPresheaf R X N (n + 1)` are exact outside degree `0`. Tau Ceti's
+  `CochainComplex.exactAt_mappingCone` reduces this to the vanishing of `Hₖ(M, M ∖ {x})` for
+  `k ≠ n + 1`, Tau Ceti's `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace` in the
+  charts `chartedSpaceHalfSpace`, and of `Hₖ(N, N ∖ {x})` for `k ≠ n`, through Tau Ceti's
+  `TauCeti.localChainComplex_extend_exactAt_iff`; at the point at infinity both supports are
+  empty.
 
 ## References
 
@@ -227,21 +234,18 @@ theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySu
     rw [← he hy]
     simp
   left
-  let f : ULift.{w} (EuclideanSpace ℝ (Fin n)) →L[ℝ] ℝ :=
-    (EuclideanSpace.proj (⟨0, hn⟩ : Fin n)).comp
-      (ContinuousLinearEquiv.ulift (R₁ := ℝ) (M₁ := EuclideanSpace ℝ (Fin n))).toContinuousLinearMap
-  have hf (y) : f y = y.down ⟨0, hn⟩ := by simp [f]
-  have hf0 : f ≠ 0 := fun h ↦ by
-    simpa [hf] using congr($h (ULift.up (EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1)))
+  have : NeZero n := ⟨hn.ne'⟩
+  set f := euclideanHalfSpaceFunctional.{w} n
+  have hf0 : f ≠ 0 := euclideanHalfSpaceFunctional_ne_zero n
   obtain ⟨φ, hxφ, hφe⟩ := hchart (f.halfSpaceModelWithCorners hf0) fun y hy ↦ by
     rw [OpenPartialHomeomorph.transHomeomorph_source] at hy
     rw [ContinuousLinearMap.range_halfSpaceModelWithCorners, ← he hy]
-    simp [hf, he', hn]
+    simp [f, he', hn]
   refine ⟨f, φ, hf0, hxφ, fun hfx ↦ ?_⟩
   have hφx := hφe x hxφ
   rw [ContinuousLinearMap.coe_halfSpaceModelWithCorners] at hφx
-  rw [hφx, hf, he'] at hfx
-  refine mem_interior.2 ⟨e.source ∩ e ⁻¹' {y | 0 < y ⟨0, hn⟩}, fun y hy ↦ ?_,
+  rw [hφx, euclideanHalfSpaceFunctional_apply, he'] at hfx
+  refine mem_interior.2 ⟨e.source ∩ e ⁻¹' {y | 0 < y 0}, fun y hy ↦ ?_,
     e.isOpen_inter_preimage (isOpen_lt continuous_const (EuclideanSpace.proj _).continuous),
     hxe, (lt_of_le_of_ne (?_) (Ne.symm hfx))⟩
   · exact (he hy.1).1 fun _ ↦ hy.2.le
@@ -480,6 +484,80 @@ theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w}
     (isHomotopyKSheaf_localChainKPresheaf_relativeConeSupport R p hX)
 
 end Homotopy
+
+/-! ### Stalks of the relative cone K-presheaf -/
+
+section Stalk
+
+open scoped Manifold
+
+variable {X N}
+
+/-- At a point of `X`, the support `K ∩ X` of the singleton `{x}` of `OnePoint X` is `{x}`. -/
+@[simp]
+lemma relativeConeSupport_singleton_coe (x : X) :
+    relativeConeSupport X {(x : OnePoint X)} = {(x : M)} := by
+  ext y
+  simp only [mem_relativeConeSupport, Compacts.mem_singleton, OnePoint.coe_eq_coe,
+    Subtype.ext_iff, mem_singleton_iff]
+  exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨h ▸ x.property, h⟩⟩
+
+/-- At the point at infinity, the support `K ∩ X` of the singleton `{∞}` is empty. -/
+@[simp]
+lemma relativeConeSupport_singleton_infty : relativeConeSupport X {OnePoint.infty} = ∅ := by
+  ext y
+  simp
+
+/-- At a point `x` of `X` that lies in `N`, the subset `N ∩ K ∩ X` of `N` for the singleton
+`{x}` of `OnePoint X` is the point `x` of `N`. -/
+lemma relativeConeSupportOf_singleton_coe_of_mem {x : X} (hx : (x : M) ∈ N) :
+    relativeConeSupportOf X N {(x : OnePoint X)} = {⟨x, hx⟩} := by
+  ext
+  simp [Subtype.ext_iff]
+
+/-- At a point `x` of `X` outside `N`, the subset `N ∩ K ∩ X` of `N` for the singleton `{x}`
+of `OnePoint X` is empty. -/
+lemma relativeConeSupportOf_singleton_coe_of_notMem {x : X} (hx : (x : M) ∉ N) :
+    relativeConeSupportOf X N {(x : OnePoint X)} = ∅ :=
+  eq_empty_of_forall_notMem fun y hy ↦ hx <| by
+    rw [relativeConeSupportOf_apply, mem_preimage, relativeConeSupport_singleton_coe,
+      mem_singleton_iff] at hy
+    exact hy ▸ y.property
+
+variable {n : ℕ} [T2Space M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+attribute [local instance] chartedSpaceHalfSpace in
+/-- **The stalks of the relative cone K-presheaf are concentrated in degree `0`.** Let `M` be a
+Hausdorff `(n + 1)`-manifold with boundary, `X ⊆ M` and `N` a tame boundary subset of `M`. At
+every point `x` of `OnePoint X`, the stalk `(relativeConeKPresheaf R X N (n + 1)).obj {x}`, the
+mapping cone of `C_(n + 1 - •)(N, N ∖ {x}) ⟶ C_(n + 1 - •)(M, M ∖ {x})`, is exact in every
+degree `i ≠ 0`. -/
+theorem exactAt_relativeConeKPresheaf_obj_singleton (hN : IsTameBoundarySubset n N)
+    (x : OnePoint X) {i : ℤ} (hi : i ≠ 0) :
+    ((relativeConeKPresheaf R X N (n + 1)).obj (op {x})).ExactAt i := by
+  rw [relativeConeKPresheaf_obj]
+  refine CochainComplex.exactAt_mappingCone _ rfl ?_ ?_
+  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
+    intro k hk
+    induction x using OnePoint.rec with
+    | infty => simpa using isZero_localHomology_empty R k
+    | coe x =>
+      rw [relativeConeSupport_singleton_coe]
+      exact isZero_localHomology_singleton_of_mem_source_halfSpace (n := n + 1) R
+        (chartAt _ (x : M)) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp)
+        (mem_chart_source _ _) (by omega)
+  · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
+    intro k hk
+    induction x using OnePoint.rec with
+    | infty => simpa using isZero_localHomology_empty R k
+    | coe x =>
+      by_cases hxN : (x : M) ∈ N
+      · rw [relativeConeSupportOf_singleton_coe_of_mem hxN]
+        exact hN.isZero_localHomology_singleton R _ (by omega)
+      · rw [relativeConeSupportOf_singleton_coe_of_notMem hxN]
+        exact isZero_localHomology_empty R k
+
+end Stalk
 
 end SymplecticGeometry
 

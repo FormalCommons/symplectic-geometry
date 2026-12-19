@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
@@ -647,10 +648,10 @@ theorem exists_projection_exponential_bounds_neg_mgradient
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
-  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
   have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
     ContinuousLinearMap.coe_injective <| by
-      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, hneg]
+      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative,
+        SymplecticGeometry.mgradient_neg']
   exact (SymplecticGeometry.isGradientLike_mgradient g (-f)).exists_projection_exponential_bounds
     hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA'
 
@@ -671,10 +672,10 @@ theorem finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
-  have hneg : mgradient 𝓘(ℝ, E) (-f) = -mgradient 𝓘(ℝ, E) f := funext fun _ ↦ mgradient_neg
   have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
     ContinuousLinearMap.coe_injective <| by
-      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, hneg]
+      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative,
+        SymplecticGeometry.mgradient_neg']
   rw [(SymplecticGeometry.isGradientLike_mgradient g (-f)).finrank_range_eq_manifoldMorseIndex
       hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA' hP hAP hα hs hu,
     ← hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank, Nat.add_sub_cancel]
