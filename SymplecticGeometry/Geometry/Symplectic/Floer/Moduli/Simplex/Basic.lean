@@ -497,7 +497,7 @@ theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex 
     eventually_forall_simplexCoordsMap_succAbove_eq_imp
       (G := fun x : orderPolytope (Fin (n + 1)) ↦ H' x) (g := fun i y ↦ (σ i).H y)
       (fun i y ↦ by rw [coe_simplexCoordsRestrict, hface]) (fun i w ↦ (σ i).eventually_H_eq w) v
-  obtain ⟨χ, hχ, -, hχ1, hχN, hχd⟩ :=
+  obtain ⟨χ, hχ, -, hχ1, hχ0, hχN, -⟩ :=
     exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
   refine ⟨fun x t m ↦ H' x t m + ∑ v, χ v x * (Hv v t m - H' x t m), fun x t ↦ ?_, ?_,
     fun i y ↦ ?_, fun v ↦ ?_⟩
@@ -528,16 +528,9 @@ theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex 
     · rw [h, zero_mul]
     · rw [hface, ← hχN v (subset_tsupport _ h) i y rfl, sub_self, mul_zero]
   · -- near `v`, `χ v = 1` and every other cutoff vanishes
-    have hv : simplexVertex (n + 1) v ∈ tsupport (χ v) :=
-      subset_tsupport _ <| Function.mem_support.2 <| by
-        rw [(hχ1 v).eq_of_nhds]; exact one_ne_zero
     have h0 : ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), ∀ w, w ≠ v → χ w x = 0 :=
-      Filter.eventually_all.2 fun w ↦ by
-        by_cases hw : w = v
-        · exact Filter.Eventually.of_forall fun _ h ↦ absurd hw h
-        have : simplexVertex (n + 1) v ∉ tsupport (χ w) := fun h ↦ (hχd hw).ne_of_mem h hv rfl
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.1 this] with x hx _
-        exact hx
+      Filter.eventually_all.2 fun w ↦
+        Filter.eventually_imp_distrib_left.2 fun hw ↦ hχ0 v w (Ne.symm hw)
     filter_upwards [hχ1 v, h0] with x h1 h0
     ext t m
     rw [Finset.sum_eq_single v (fun w _ hw ↦ by rw [h0 w hw, zero_mul])
