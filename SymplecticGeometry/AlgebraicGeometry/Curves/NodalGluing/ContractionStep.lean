@@ -514,8 +514,8 @@ theorem prodMap_branchEquiv_deleteComponent_apply
   rw [flagPoint_branchEquiv]
   exact h.symm
 
-/-- The restriction of an isomorphism to the components other than `v` carries a branch to the
-branch of the same index as the image of the branch under the isomorphism. -/
+/-- The restriction of an isomorphism to the components other than `v` carries a branch to a
+branch with the same index in its flag pair as the image of the branch under the isomorphism. -/
 @[simp]
 theorem snd_branchEquiv_deleteComponent_apply
     (p : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v} × Bool) :
