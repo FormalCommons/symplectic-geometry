@@ -22,6 +22,10 @@ composing with it (`MulAction.compHom`) gives an action of `G` itself, by `g •
   may carry another action of `G`.
 * `MulAction.isCentralScalar_ofMulOpposite`: this action agrees with the action of `Gᵐᵒᵖ`.
 * `MulAction.isCancelSMul_ofMulOpposite`: it is free when the action of `Gᵐᵒᵖ` is.
+* `MulAction.toMulOpposite`: conversely, the action of `Gᵐᵒᵖ` on `X` given by an action of `G`,
+  by `op g • x = g • x`, through the inverse isomorphism `unop : Gᵐᵒᵖ ≃* G`. Tau Ceti's
+  principal bundles act on the right, and this lets a commutative group acting on the left act on
+  their fibres.
 
 The continuity of this action is `MulAction.continuousSMul_ofMulOpposite`, in
 `SymplecticGeometry.Topology.Algebra.MulAction`.
@@ -66,6 +70,19 @@ theorem isCancelSMul_ofMulOpposite [CommMonoid G] [MulAction Gᵐᵒᵖ X] [IsCa
       ((ofMulOpposite_smul_def g a).symm.trans (h.trans (ofMulOpposite_smul_def g b)))
     right_cancel' := fun a b c h ↦ op_injective (IsCancelSMul.right_cancel (op a) (op b) c
       ((ofMulOpposite_smul_def a c).symm.trans (h.trans (ofMulOpposite_smul_def b c)))) }
+
+variable (G X) in
+/-- For a commutative monoid `G`, the action of `Gᵐᵒᵖ` on `X` given by an action of `G`, through
+the isomorphism `unop : Gᵐᵒᵖ ≃* G`: `op g • x = g • x`. It is a definition and not an instance,
+since `X` may carry another action of `Gᵐᵒᵖ`. -/
+abbrev toMulOpposite [CommMonoid G] [MulAction G X] : MulAction Gᵐᵒᵖ X :=
+  compHom X (opMulEquiv : G ≃* Gᵐᵒᵖ).symm.toMonoidHom
+
+/-- Under `MulAction.toMulOpposite`, `op g` acts as `g` does. -/
+theorem toMulOpposite_op_smul [CommMonoid G] [MulAction G X] (g : G) (x : X) :
+    letI := toMulOpposite G X
+    op g • x = g • x :=
+  (rfl)
 
 end MulAction
 

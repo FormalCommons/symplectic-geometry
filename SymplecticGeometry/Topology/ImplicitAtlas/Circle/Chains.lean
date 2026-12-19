@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Circle
 public import SymplecticGeometry.Topology.Category.CirclePair
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
+public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Contractible
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
@@ -43,6 +44,13 @@ equivariant maps of pairs; the map that one induces on orbit spaces is Tau Ceti'
 The quotient map $\pi : E(Y) \to B(Y)$ is a natural map of pairs `circleBorel`, as is the
 projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBorel.proj`).
 
+The quotient map $\pi : E(Y) \to B(Y)$ is a principal `Circle`-bundle (`circleBorel.isPrincipal`).
+This is the case of the Borel construction in
+`SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle`, for the equivariant
+projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate has positive
+`i`-th Milnor weight, the `i`-th label of that coordinate trivializes $\pi$, as
+`TauCeti.milnorTrivialization` does for $ES^1 \to BS^1$ (`circleBorel.atlas`).
+
 ## Main definitions
 
 * `SymplecticGeometry.circleUniversalSpace`: the space $ES^1$ with its free, jointly continuous
@@ -54,6 +62,12 @@ projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBor
 * `SymplecticGeometry.circleBorel`: the natural quotient map $\pi : (E(Y), E(Y')) \to
   (B(Y), B(Y'))$.
 * `SymplecticGeometry.circleBorel.proj`: the natural projection $E(Y) \to Y$.
+* `SymplecticGeometry.circleBorel.atlas`: the atlas of $\pi$ given by the Milnor labels.
+
+## Main results
+
+* `SymplecticGeometry.circleBorel.isPrincipal`: $\pi : E(Y) \to B(Y)$ is a principal
+  `Circle`-bundle.
 
 ## References
 
@@ -397,6 +411,43 @@ lemma proj_app_fst_apply (x : (forget.obj (total.obj P)).fst) :
     TopPair.Hom.fst (forget.map (proj.app P)) x = x.1 := by
   rw [proj, forget_map_homMk]
   exact projPair_fst_apply x
+
+end circleBorel
+
+/-! ### The Borel projection is a principal bundle -/
+
+namespace circleBorel
+
+open CategoryTheory CirclePair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable (P : CirclePair.{u})
+
+/-- The projection $E(Y) \to ES^1$ to the second factor is equivariant. -/
+lemma smul_snd_down (g : Circle) (x : totalSpace P) : (g • x).2.down = g • x.2.down := by
+  rw [Prod.smul_snd, ULift.smul_down]
+
+/-- The atlas of the quotient map $E(Y) \to B(Y)$ whose charts are read off the vertex labels of
+the second factor: the chart of index `i` lies over the points of $B(Y)$ whose $ES^1$ coordinate
+has positive `i`-th Milnor weight, and sends a point to its orbit and the `i`-th label of its
+$ES^1$ coordinate (`SymplecticGeometry.milnorOrbitAtlas`). -/
+def atlas :
+    TauCeti.MapFiber.Atlas Circle (Quotient.mk (MulAction.orbitRel Circle (totalSpace P))) :=
+  milnorOrbitAtlas (fun x : totalSpace P ↦ x.2.down) (by fun_prop) (smul_snd_down P)
+
+/-- **The Borel projection is a principal bundle.** For a circle pair `P` with ambient space `Y`,
+the fibres of the quotient map $\pi : E(Y) \to B(Y)$ (`circleBorel.quotientMap`, whose underlying
+map is `Quotient.mk _` by `circleBorel.coe_quotientMap`) form a principal `Circle`-bundle, with
+the charts of `circleBorel.atlas` and with `Circle` acting on the right as it acts on $E(Y)$. -/
+theorem isPrincipal :
+    letI := (atlas P).fiberBundle
+    letI := MulAction.toMulOpposite Circle (totalSpace P)
+    letI := TauCeti.MapFiber.mulAction
+      (MulAction.quotientMk_toMulOpposite_smul (G := Circle) (X := totalSpace P))
+    TauCeti.PrincipalBundle Circle
+      (TauCeti.MapFiber (Quotient.mk (MulAction.orbitRel Circle (totalSpace P)))) :=
+  principalBundle_milnorOrbitAtlas _ _ _
 
 end circleBorel
 
