@@ -120,12 +120,16 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   charts `chartedSpaceHalfSpace`, and of `Hₖ(N, N ∖ {x})` for `k ≠ n`, through Tau Ceti's
   `TauCeti.localChainComplex_extend_exactAt_iff`; at the point at infinity both supports are
   empty.
+* `SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace`: for a Hausdorff
+  `m`-manifold with boundary `M` and a closed `Z ⊆ M`, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`,
+  with coefficients in a module. It is Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed` with
+  `TauCeti.isZero_localHomology_of_isCompact_halfSpace` in the charts `chartedSpaceHalfSpace`.
 * `SymplecticGeometry.exactAt_localChainKPresheaf_relativeConeSupport_obj` and
   `SymplecticGeometry.exactAt_localChainKPresheaf_relativeConeSupportOf_obj`: for `X` closed, with
-  coefficients in a module, the cohomology of both K-presheaves of relative chains vanishes in
-  degrees `≤ -2` on every compact set, since `K ∩ X` is closed and local homology along closed
-  sets vanishes above the dimension plus one (Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed`
-  with `TauCeti.isZero_localHomology_of_isCompact_halfSpace` for `M`, and
+  coefficients in a module, the cohomology of the K-presheaves of relative chains of `M` and of
+  `N` vanishes on every compact set in degrees `≤ -2` and `≤ -1` respectively, since `K ∩ X` is
+  closed and local homology along closed sets vanishes above the dimension plus one
+  (`SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace` for `M`, and
   `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed` for `N`).
 * `SymplecticGeometry.isPure_relativeConeKPresheaf`: for `X` closed and `N` a tame boundary
   subset, the relative cone K-presheaf `relativeConeKPresheaf R X N (n + 1)`, with coefficients
@@ -582,6 +586,28 @@ lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
 
 end HalfSpace
 
+/-! ### Local homology of a manifold with boundary along closed sets -/
+
+section ClosedBound
+
+open scoped Manifold
+
+variable {m : ℕ} [NeZero m] {M : Type w} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanHalfSpace m) M] {Λ : Type w} [Ring Λ] (R : ModuleCat.{w} Λ)
+
+attribute [local instance] chartedSpaceHalfSpace in
+/-- **Local homology of a manifold with boundary along closed sets vanishes above one more than
+its dimension.** For a Hausdorff `m`-manifold with boundary `M` and a closed `Z ⊆ M`, compact or
+not, `Hₖ(M, M ∖ Z)` vanishes for `k > m + 1`, with coefficients in a module. -/
+theorem isZero_localHomology_of_isClosed_euclideanHalfSpace {Z : Set M} (hZ : IsClosed Z)
+    {k : ℕ} (hk : m + 1 < k) : IsZero (localHomology R Z k) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ m) (M := M)
+  isZero_localHomology_of_isClosed (n := m) R
+    (fun _ hK _ hk ↦ isZero_localHomology_of_isCompact_halfSpace R
+      (euclideanHalfSpaceFunctional_ne_zero m) (by simp) hK hk) hZ hk
+
+end ClosedBound
+
 /-! ### Stalks of the relative cone K-presheaf -/
 
 section Stalk
@@ -665,11 +691,10 @@ open scoped Manifold
 variable {X N} {n : ℕ} [T2Space M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
   {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
 
-attribute [local instance] chartedSpaceHalfSpace in
 /-- For a closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients
 in a module, the cohomology of `K ↦ C_(n + 1 - •)(M, M ∖ (K ∩ X))` vanishes in degrees `≤ -2` on
 every compact subset `K` of `OnePoint X`, since `Hₖ(M, M ∖ Z)` vanishes for `k > n + 2` and every
-closed `Z ⊆ M`. -/
+closed `Z ⊆ M` (`isZero_localHomology_of_isClosed_euclideanHalfSpace`). -/
 theorem exactAt_localChainKPresheaf_relativeConeSupport_obj (hX : IsClosed X)
     (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) {i : ℤ} (hi : i ≤ -2) :
     ((localChainKPresheaf (X := TopCat.of (OnePoint X)) S (relativeConeSupport X)
@@ -678,18 +703,16 @@ theorem exactAt_localChainKPresheaf_relativeConeSupport_obj (hX : IsClosed X)
   have := hX.weaklyLocallyCompactSpace
   rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff]
   intro k hk
-  exact isZero_localHomology_of_isClosed (n := n + 1) S
-    (fun _ hK _ hk ↦ isZero_localHomology_of_isCompact_halfSpace S
-      (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp) hK hk)
+  exact isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) S
     (isClosed_relativeConeSupport hX K.unop) (by omega)
 
 /-- For a closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary
 subset `N` and coefficients in a module, the cohomology of `K ↦ C_(n + 1 - •)(N, N ∖ (K ∩ X))`
-vanishes in degrees `≤ -2` on every compact subset `K` of `OnePoint X`, since `Hₖ(N, N ∖ Z)`
+vanishes in degrees `≤ -1` on every compact subset `K` of `OnePoint X`, since `Hₖ(N, N ∖ Z)`
 vanishes for `k > n + 1` and every closed `Z ⊆ N`. -/
 theorem exactAt_localChainKPresheaf_relativeConeSupportOf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) {i : ℤ}
-    (hi : i ≤ -2) :
+    (hi : i ≤ -1) :
     ((localChainKPresheaf (X := TopCat.of (OnePoint X)) S (relativeConeSupportOf X N)
       (n + 1)).obj K).ExactAt i := by
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
@@ -718,7 +741,8 @@ theorem isPure_relativeConeKPresheaf (hX : IsClosed X) (hN : IsTameBoundarySubse
   exactAt_singleton x _ hi := exactAt_relativeConeKPresheaf_obj_singleton S hN x hi
   locallyBoundedBelow := TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor _
     (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
-      fun K _ _ hi ↦ exactAt_localChainKPresheaf_relativeConeSupportOf_obj S hX hN (op K) hi⟩)
+      fun K _ _ hi ↦ exactAt_localChainKPresheaf_relativeConeSupportOf_obj S hX hN (op K)
+        (by omega)⟩)
     (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
       fun K _ _ hi ↦ exactAt_localChainKPresheaf_relativeConeSupport_obj S hX (op K) hi⟩)
 
