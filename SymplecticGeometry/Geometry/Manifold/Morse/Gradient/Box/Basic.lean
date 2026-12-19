@@ -12,8 +12,8 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
-import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
 
@@ -63,12 +63,12 @@ The construction has two steps.
 
 The first step follows the proof of the library's
 `SymplecticGeometry.exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image`, with confinement
-to a set `S` in place of membership in the stable set. As there, the passage from a confined
-integral curve to the stable set follows Tau Ceti's private
-`TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
-(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). The second step replaces the
-graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`, which straightens one graph,
-by the inverse of a map that adds both graphs, which comes from the inverse function theorem.
+to a set `S` in place of membership in the stable set, and shares with it the passage from a
+confined integral curve to the stable set
+(`SymplecticGeometry.mem_stableSet_negGradientFlow_of_isMIntegralCurveOn`). The second step
+replaces the graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`, which
+straightens one graph, by the inverse of a map that adds both graphs, which comes from the inverse
+function theorem.
 
 ## References
 
@@ -189,13 +189,8 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
     exact (centeredExtChartAt_symm_apply _ a v).symm.trans hvy
   · -- A confined integral curve is the orbit, which tends to `a`; the barrier keeps it in `S`.
     rintro ⟨γ, hγ, rfl, hγB⟩
-    have heq := eqOn_globalFlow_of_isMIntegralCurveOn (g.contMDiff_neg_mgradient hf)
-      (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)) hγ
-      isPreconnected_Ici self_mem_Ici
     have hst : γ 0 ∈ Flow.stableSet (negGradientFlow g hf) a :=
-      (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
-      simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1
-      (htend γ hγ hγB)
+      mem_stableSet_negGradientFlow_of_isMIntegralCurveOn g hf hγ (htend γ hγ hγB)
     have h0 : negGradientFlow g hf 0 (γ 0) = γ 0 := Flow.map_zero_apply _ _
     have hyf : f (γ 0) < f a + ε := by
       have := hη₀f (mem_ball_zero_iff.2 (hyη.trans_le ((min_le_left _ _).trans
@@ -284,7 +279,9 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hQ')).1 (LinearMap.mem_range.2 hv)
   -- The map adding both graphs, a local diffeomorphism near `0` tangent to the identity.
   obtain ⟨Θ, hΘz, h0Θ, hΘs, hΘn, hΘsymm, hΘd⟩ :=
-    P.exists_openPartialHomeomorph_add_comp_add_comp Q (by exact_mod_cast hn) hρs hρu hGsn hGun
+    P.exists_openPartialHomeomorph_add_comp_add_comp Q (by exact_mod_cast hn) hρs hρu
+      (fun v hv ↦ hGsn v (ball_subset_closedBall hv))
+      (fun v hv ↦ hGun v (ball_subset_closedBall hv))
       hGsd hGud
   have hΘ0 : Θ 0 = 0 := by simp [hΘz, hGs0, hGu0]
   have hΘs0 : Θ.symm 0 = 0 := by simpa [hΘ0] using Θ.left_inv h0Θ
