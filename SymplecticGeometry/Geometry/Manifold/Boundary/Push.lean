@@ -28,8 +28,8 @@ is, since the boundary lies outside the closed set `K` and the interior is dense
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3, proof of
-  Theorem 3.43.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, proof of Theorem 3.43.
 -/
 
 public section

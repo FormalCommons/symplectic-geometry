@@ -25,7 +25,8 @@ So it is a group hom, which gives the degrees of pointwise inverses, quotients a
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 1.1.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 1.1.
 -/
 
 public section
