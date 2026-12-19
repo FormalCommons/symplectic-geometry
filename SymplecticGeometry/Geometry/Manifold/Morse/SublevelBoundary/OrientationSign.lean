@@ -9,7 +9,9 @@ public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 public import TauCeti.LinearAlgebra.Orientation.Basis
-import TauCeti.LinearAlgebra.Orientation.Basic
+import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.LinearAlgebra.Orientation.Basic
+import SymplecticGeometry.LinearAlgebra.Orientation.Basis
 
 /-!
 # The sign of a Morse orientation in the normalized chart
@@ -71,15 +73,9 @@ order of `Tuple.sort φ.weight`: the coordinate that `TauCeti.MorseChart.normali
 position `j`. -/
 noncomputable def negativeWeightEquiv :
     Fin (manifoldMorseIndex 𝓘(ℝ, E) f x) ≃ {i // φ.weight i < 0} :=
-  Equiv.ofBijective
-    (fun j ↦ ⟨Tuple.sort φ.weight (Fin.castLE manifoldMorseIndex_le_finrank j), by
-      rw [weight_sort_apply]
-      simp⟩)
-    ((Fintype.bijective_iff_injective_and_card _).2
-      ⟨fun _ _ h ↦ Fin.castLE_injective _ ((Tuple.sort φ.weight).injective
-        (congrArg Subtype.val h)), by
-        rw [Fintype.card_fin, ← φ.finrank_negativeWeight_fun,
-          Module.finrank_fintype_fun_eq_card]⟩)
+  (Fin.castLEquiv manifoldMorseIndex_le_finrank).trans
+    ((Tuple.sort φ.weight).subtypeEquiv fun j ↦ by
+      rw [weight_sort_apply]; split_ifs with h <;> simp [h])
 
 /-- The `j`-th coordinate of negative weight is the coordinate at position `j` of the sorted
 order. -/
@@ -108,14 +104,15 @@ theorem negativeNormalizedCoord_apply (c : {i // φ.weight i < 0} → ℝ)
   simp [negativeNormalizedCoord, LinearEquiv.funCongrLeft_apply]
 
 /-- **The negative normalized coordinates are induced by the normalized coordinates.** On the
-vector whose coordinates of negative weight are `c` and whose other coordinates vanish, the first
-`k` normalized coordinates are `φ.negativeNormalizedCoord c` and the others vanish. -/
-theorem normalizedCoord_negativeExtend [FiniteDimensional ℝ E] (c : {i // φ.weight i < 0} → ℝ)
-    (i : Fin (finrank ℝ E)) :
-    φ.normalizedCoord (φ.negativeExtend c) i =
-      if h : i.val < manifoldMorseIndex 𝓘(ℝ, E) f x then
-        φ.negativeNormalizedCoord c ⟨i, h⟩ else 0 := by
-  rw [normalizedCoord_apply]
+vector whose coordinates of negative weight are `c` and whose other coordinates vanish, the
+normalized coordinates are `φ.negativeNormalizedCoord c` extended by zero from the first `k`
+coordinates, as in Tau Ceti's Morse cell maps. -/
+theorem normalizedCoord_negativeExtend [FiniteDimensional ℝ E] (c : {i // φ.weight i < 0} → ℝ) :
+    φ.normalizedCoord (φ.negativeExtend c) =
+      LinearIsometry.piLpExtendByZero 2 ℝ ℝ (Fin.castLEEmb manifoldMorseIndex_le_finrank)
+        (φ.negativeNormalizedCoord c) := by
+  ext i
+  rw [LinearIsometry.piLpExtendByZero_castLEEmb_apply, normalizedCoord_apply]
   split_ifs with h
   · rw [negativeNormalizedCoord_apply]
     congr 1
@@ -151,16 +148,8 @@ orientation `𝔬.orientation p` to the sign times the standard orientation of
 theorem map_orientation_eq_normalizedSign_smul (p : criticalPoints 𝓘(ℝ, E) f) :
     Orientation.map _ (𝔬.chart p).negativeNormalizedCoord (𝔬.orientation p) =
       Units.map (Int.castRingHom ℝ).toMonoidHom (𝔬.normalizedSign p) •
-        (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation := by
-  rw [normalizedSign_def]
-  rcases (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis
-    |>.orientation_eq_or_eq_neg
-      (Orientation.map _ (𝔬.chart p).negativeNormalizedCoord (𝔬.orientation p)) with h | h <;>
-    rw [h]
-  · rw [Orientation.signBasis_orientation, map_one, one_smul]
-  · rw [Orientation.signBasis_neg, Orientation.signBasis_orientation,
-      Orientation.intCast_units_smul_eq_ite]
-    simp
+        (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation :=
+  (Orientation.signBasis_smul_orientation _ _).symm
 
 /-- **The sign is determined by its defining property**: if the negative normalized coordinates
 carry `𝔬.orientation p` to `u` times the standard orientation, the sign is `u`. -/
@@ -169,8 +158,7 @@ theorem normalizedSign_eq_of_map_eq {p : criticalPoints 𝓘(ℝ, E) f} {u : ℤ
       Units.map (Int.castRingHom ℝ).toMonoidHom u •
         (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation) :
     𝔬.normalizedSign p = u :=
-  Orientation.intCast_units_smul_injective _
-    ((𝔬.map_orientation_eq_normalizedSign_smul p).symm.trans h)
+  Orientation.signBasis_eq_iff_eq_smul.2 h
 
 /-- The sign is `1` or `-1`. -/
 theorem normalizedSign_eq_one_or_eq_neg_one (p : criticalPoints 𝓘(ℝ, E) f) :
@@ -199,13 +187,8 @@ theorem normalizedSign_eq_one_iff_of_manifoldMorseIndex_eq_zero {p : criticalPoi
     haveI : IsEmpty (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) := h ▸ Fin.isEmpty'
     𝔬.normalizedSign p = 1 ↔ 𝔬.orientation p = positiveOrientation := by
   have : IsEmpty (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) := h ▸ Fin.isEmpty'
-  have hstd :=
-    (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation_isEmpty
-  rw [← (Orientation.map _ (𝔬.chart p).negativeNormalizedCoord).injective.eq_iff,
-    Orientation.map_positiveOrientation_of_isEmpty, map_orientation_eq_normalizedSign_smul, hstd]
-  rcases 𝔬.normalizedSign_eq_one_or_eq_neg_one p with hs | hs <;> rw [hs]
-  · simp
-  · simp [Module.Ray.neg_units_smul, (Module.Ray.ne_neg_self _).symm]
+  rw [normalizedSign_def, Orientation.signBasis_eq_one_iff, Basis.orientation_isEmpty,
+    Orientation.map_eq_positiveOrientation_iff]
 
 end MorseOrientation
 
