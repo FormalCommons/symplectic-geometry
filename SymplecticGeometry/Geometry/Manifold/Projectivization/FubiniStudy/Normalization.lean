@@ -59,8 +59,8 @@ follows the proof of Tau Ceti's
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   Example 4.3.3, p. 168, and Exercises 4.3.4–4.3.5, p. 169.
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapters 15 and 16 (the outward-normal orientation and the volume form of the
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapters 15 and 16 (the outward-normal orientation and the volume form of the
   sphere).
 -/
 public section

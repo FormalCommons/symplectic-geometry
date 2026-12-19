@@ -6,26 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 
 /-!
 # Extending the Hamiltonians of the faces of a simplex
 
 The Hamiltonians of families over the faces of the `(n + 1)`-simplex that agree where the faces
 meet extend to a periodic family over the simplex that is smooth there
-(`Floer.JHSimplex.exists_extension_H`). Such an extension can then be made constant near each
-vertex of the simplex without changing it on the faces
-(`Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`): add to it, near each vertex, a
-smooth cutoff times its difference from its value there, with cutoffs of disjoint supports that
-vanish wherever a face does not already carry that value.
+(`Floer.JHSimplex.exists_extension_H`). Making such an extension constant near the vertices,
+keeping the faces, is done in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Vertex`, together with the same
+step for the almost complex structures.
 
 ## Main results
 
 * `Floer.JHSimplex.exists_extension_H`: the Hamiltonians of families over the faces of a simplex
   that agree where the faces meet extend to a smooth periodic family over the simplex.
-* `Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`: such an extension can be made
-  constant near the vertices, keeping its values on the faces.
 
 ## References
 
@@ -104,77 +99,6 @@ theorem exists_extension_H (σ : Fin (n + 2) → JHSimplex ω n)
     rw [← coe_simplexCoordsRestrict]
     simp only [Subtype.coe_prop, ↓reduceDIte, Subtype.coe_eta, Hb]
     exact simplexBoundaryExtension_simplexCoordsRestrict_succAbove hσ i y
-
-/-- **The extended Hamiltonians can be made constant near the vertices, keeping the faces.** Let
-`σ i`, for `i : Fin (n + 2)`, be families of Floer data over the faces of the `(n + 1)`-simplex,
-and let `H'` be a family of time-dependent Hamiltonians indexed by `Fin (n + 1) → ℝ`,
-`1`-periodic in time, smooth on the simplex times `ℝ × M` in the form of
-`JHSimplex.exists_contMDiffOn_H`, whose value on the face `i` is the Hamiltonian of `σ i`, as
-`exists_extension_H` gives. Then there is a family `H''` with the same three properties that, near
-each vertex `v` of the simplex, equals the value of `H'` at `v`. -/
-theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
-    (H' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ) (hper : ∀ x t, H' x (t + 1) = H' x t)
-    (hH' : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
-      (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ H' p.1.1 p.1.2 p.2)
-      ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ))
-    (hface : ∀ i (y : orderPolytope (Fin n)), H' (simplexCoordsMap i.succAbove y) = (σ i).H y) :
-    ∃ H'' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ, (∀ x t, H'' x (t + 1) = H'' x t) ∧
-      ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
-        (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ H'' p.1.1 p.1.2 p.2)
-        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) ∧
-      (∀ i (y : orderPolytope (Fin n)), H'' (simplexCoordsMap i.succAbove y) = (σ i).H y) ∧
-      ∀ v, ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), H'' x = H' (simplexVertex (n + 1) v) := by
-  -- The witness is `H' + ∑ v, χ v • (H' v - H')`, with `H' v` the value at the vertex `v`, for
-  -- smooth cutoffs `χ v` at the vertices with disjoint supports, each supported where the faces
-  -- carry that value.
-  classical
-  set Hv : Fin (n + 2) → ℝ → M → ℝ := fun v ↦ H' (simplexVertex (n + 1) v) with hHv
-  -- near each vertex `v`, the faces carry the value of `H'` at `v`
-  have hN (v : Fin (n + 2)) : {x | ∀ i (y : orderPolytope (Fin n)),
-      simplexCoordsMap i.succAbove (y : Fin n → ℝ) = x → (σ i).H y = Hv v} ∈
-        𝓝 (simplexVertex (n + 1) v) :=
-    eventually_forall_simplexCoordsMap_succAbove_eq_imp
-      (G := fun x : orderPolytope (Fin (n + 1)) ↦ H' x) (g := fun i y ↦ (σ i).H y)
-      (fun i y ↦ by rw [coe_simplexCoordsRestrict, hface]) (fun i w ↦ (σ i).eventually_H_eq w) v
-  obtain ⟨χ, hχ, -, hχ1, hχ0, hχN, -⟩ :=
-    exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
-  refine ⟨fun x t m ↦ H' x t m + ∑ v, χ v x * (Hv v t m - H' x t m), fun x t ↦ ?_, ?_,
-    fun i y ↦ ?_, fun v ↦ ?_⟩
-  · simp only [hHv, hper]
-  · have hHv' (v : Fin (n + 2)) : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ)
-        (⊤ : ℕ∞) (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ Hv v p.1.2 p.2)
-        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) := by
-      have hm : ContMDiff (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I)
-          (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
-          (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ ((simplexVertex (n + 1) v, p.1.2), p.2)) :=
-        (contMDiff_const.prodMk_space (contDiff_snd.contMDiff.comp contMDiff_fst)).prodMk
-          contMDiff_snd
-      exact hH'.comp hm.contMDiffOn fun p _ ↦
-        ⟨⟨simplexVertex_mem (n + 1) v, mem_univ _⟩, mem_univ _⟩
-    have hχ' (v : Fin (n + 2)) : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ)
-        (⊤ : ℕ∞) (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ χ v p.1.1)
-        ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ) :=
-      ((hχ v).contMDiff.comp (contDiff_fst.contMDiff.comp contMDiff_fst)).contMDiffOn
-    exact hH'.add (contMDiffOn_finsetSum (t := Finset.univ)
-      (f := fun v (p : ((Fin (n + 1) → ℝ) × ℝ) × M) ↦
-        χ v p.1.1 * (Hv v p.1.2 p.2 - H' p.1.1 p.1.2 p.2))
-      fun v _ ↦ (hχ' v).mul ((hHv' v).sub hH'))
-  · -- on a face, `χ v x ≠ 0` only where the face already carries the value at `v`
-    ext t m
-    beta_reduce
-    rw [Finset.sum_eq_zero fun v _ ↦ ?_, add_zero, hface]
-    by_cases h : χ v (simplexCoordsMap i.succAbove y) = 0
-    · rw [h, zero_mul]
-    · rw [hface, ← hχN v (subset_tsupport _ h) i y rfl, sub_self, mul_zero]
-  · -- near `v`, `χ v = 1` and every other cutoff vanishes
-    have h0 : ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), ∀ w, w ≠ v → χ w x = 0 :=
-      Filter.eventually_all.2 fun w ↦
-        Filter.eventually_imp_distrib_left.2 fun hw ↦ hχ0 v w (Ne.symm hw)
-    filter_upwards [hχ1 v, h0] with x h1 h0
-    ext t m
-    rw [Finset.sum_eq_single v (fun w _ hw ↦ by rw [h0 w hw, zero_mul])
-      (fun h ↦ absurd (Finset.mem_univ v) h), h1]
-    simp only [Pi.one_apply, one_mul, add_sub_cancel, hHv]
 
 end JHSimplex
 

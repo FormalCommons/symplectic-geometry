@@ -43,7 +43,7 @@ All in the namespace `SymplecticGeometry.HasLeftTrivializedDerivOn`:
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
   Theorem 9.48 (time-dependent flows, through the suspension on `ℝ × M`).
 -/
 

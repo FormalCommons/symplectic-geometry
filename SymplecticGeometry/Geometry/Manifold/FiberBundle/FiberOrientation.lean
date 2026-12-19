@@ -54,7 +54,8 @@ it at every point. The argument has three steps:
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.1.
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Chapter 15 (orientations).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Chapter 15
+  (orientations).
 -/
 
 public section

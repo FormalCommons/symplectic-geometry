@@ -55,8 +55,8 @@ and a small `ε > 0`, by
 
 The rest of the theory of these families is in the sibling files: the extension of the
 Hamiltonians of the faces to the simplex in
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Extension`, and the step that makes
-the almost complex structures constant near the vertices in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Extension`, and the steps that make
+the Hamiltonians and the almost complex structures constant near the vertices in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Vertex`. The flow lines on the
 simplex that index broken trajectories do not involve Floer data, and are in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow` and

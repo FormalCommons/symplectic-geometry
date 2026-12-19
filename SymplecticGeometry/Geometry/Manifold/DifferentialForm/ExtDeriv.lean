@@ -105,8 +105,8 @@ hypothesis holds at every point of `U` when `ω` is of class `Cⁿ` with `n ≠ 
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 11 (the differential of a function).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 11 (the differential of a function).
 -/
 
 public section
