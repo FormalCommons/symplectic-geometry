@@ -481,6 +481,8 @@ theorem isIso_sheafRestrict_map_of_isIso_stalkFunctor_map {FC : C → C → Type
     IsIso (U.sheafRestrict.map φ) := by
   have : ∀ V : (Opens U)ᵒᵖ, IsIso ((U.sheafRestrict.map φ).hom.app V) := fun V ↦ by
     rw [Opens.sheafRestrict_map_hom_app]
+    -- `@`: the stalk hypotheses are an instance argument, quantified over the points of an open
+    -- that instance search cannot produce from `h`, so they are given as a goal
     refine @TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ _
       fun x ↦ ?_
     obtain ⟨y, -, hy⟩ := x.property
