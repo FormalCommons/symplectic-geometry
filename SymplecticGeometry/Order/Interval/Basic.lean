@@ -74,6 +74,7 @@ theorem snd_prodEquiv_symm_apply (p : NonemptyInterval α × NonemptyInterval β
     (prodEquiv.symm p).snd = (p.1.snd, p.2.snd) :=
   (rfl)
 
+@[simp]
 theorem prodEquiv_pure (x : α × β) : prodEquiv (pure x) = (pure x.1, pure x.2) :=
   (rfl)
 
