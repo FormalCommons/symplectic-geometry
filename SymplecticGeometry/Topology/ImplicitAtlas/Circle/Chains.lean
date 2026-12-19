@@ -971,11 +971,19 @@ lemma chainsFunctor_def (N : ℤ) :
       (ComplexShape.embeddingUpIntLE N).extendFunctor C :=
   (rfl)
 
+/-- The value of `chainsFunctor C N` at a coefficient object and a pair is the complex of relative
+singular chains of the pair with those coefficients, extended along
+`ComplexShape.embeddingUpIntLE N`. -/
+-- Proved by `rfl` and tagged `@[simp]`, so that `simp` and `dsimp` can also rewrite values of
+-- `chainsFunctor` where other terms depend on them, as in `𝟙 ((chainsFunctor C N).obj X)` and in
+-- the types of morphisms. Without this, `simp` leaves goals such as `𝟙 X ≫ f = f` when `f` is
+-- typed by the extended complex, as in the components of `sectRCompChainsFunctorIso`.
+@[simp]
 lemma chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
     (chainsFunctor C N).obj X =
       (((TopPair.singularChainComplexFunctor C).obj X.1).obj X.2).extend
         (ComplexShape.embeddingUpIntLE N) :=
-  (rfl)
+  rfl
 
 lemma chainsFunctor_map (N : ℤ) {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
     (chainsFunctor C N).map f = HomologicalComplex.extendMap
@@ -1007,18 +1015,12 @@ noncomputable def sectRCompChainsFunctorIso (N : ℤ) (M : C) :
 lemma sectRCompChainsFunctorIso_hom_app (N : ℤ) (M : C) (P : TopPair.{u}) :
     (sectRCompChainsFunctorIso C N M).hom.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
   simp [sectRCompChainsFunctorIso]
-  -- `simp` leaves `𝟙 X = 𝟙 Y`, where `X` and `Y` are the same complex written as a value of
-  -- `chainsFunctor` and as an extended complex, in categories whose instances agree only after
-  -- unfolding; `rw [chainsFunctor_obj]` cannot reach `X` inside `𝟙`, whose type depends on it.
-  rfl
 
 /-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
 @[simp]
 lemma sectRCompChainsFunctorIso_inv_app (N : ℤ) (M : C) (P : TopPair.{u}) :
     (sectRCompChainsFunctorIso C N M).inv.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
   simp [sectRCompChainsFunctorIso]
-  -- As in `sectRCompChainsFunctorIso_hom_app`.
-  rfl
 
 /-- The complexes of `chainsFunctor C N`, with chain degree $n$ in cochain degree $N - n$, are zero
 in the cochain degrees above `N`. -/
