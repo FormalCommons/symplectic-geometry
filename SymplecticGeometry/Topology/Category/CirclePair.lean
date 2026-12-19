@@ -80,6 +80,8 @@ abbrev CirclePair : Type (u + 1) := CirclePair.isContinuousAction.{u}.FullSubcat
 namespace CirclePair
 
 /-- The forgetful functor from circle pairs to topological pairs. -/
+-- Exposed so that the statements about `of` and `ofHom` below can type `forget.obj (of X S hS)`
+-- as `TopPair.ofSubset S`.
 @[expose]
 def forget : CirclePair.{u} ⥤ TopPair.{u} :=
   isContinuousAction.ι ⋙ Action.forget TopPair.{u} Circle
@@ -93,32 +95,48 @@ lemma forget_map {P Q : CirclePair.{u}} (f : P ⟶ Q) : forget.map f = f.hom.hom
 instance : forget.{u}.Faithful :=
   inferInstanceAs (isContinuousAction.ι ⋙ Action.forget TopPair.{u} Circle).Faithful
 
-/-- Two morphisms of circle pairs are equal once their maps of pairs are. -/
+/-- Two morphisms of circle pairs are equal once their maps of ambient spaces are. -/
 @[ext]
-lemma hom_ext {P Q : CirclePair.{u}} {f f' : P ⟶ Q} (h : forget.map f = forget.map f') :
-    f = f' :=
-  forget.map_injective h
+lemma hom_ext {P Q : CirclePair.{u}} {f f' : P ⟶ Q}
+    (h : TopPair.Hom.fst (forget.map f) = TopPair.Hom.fst (forget.map f')) : f = f' :=
+  forget.map_injective (TopPair.hom_ext_of_fst _ h)
+
+/-- The map of pairs by which `g : Circle` acts on the pair underlying a circle pair. -/
+def act (P : CirclePair.{u}) (g : Circle) : forget.obj P ⟶ forget.obj P :=
+  (P.obj.ρ g).asHom
+
+lemma act_def (P : CirclePair.{u}) (g : Circle) : act P g = (P.obj.ρ g).asHom := (rfl)
 
 /-- The action of `Circle` on the ambient space of a circle pair is jointly continuous. -/
 lemma continuous_act (P : CirclePair.{u}) :
-    Continuous fun p : Circle × (forget.obj P).fst ↦ TopPair.Hom.fst (P.obj.ρ p.1).asHom p.2 :=
+    Continuous fun p : Circle × (forget.obj P).fst ↦ TopPair.Hom.fst (act P p.1) p.2 :=
   (isContinuousAction_iff _).1 P.property
 
 /-- A morphism of circle pairs commutes with the actions of `Circle`. -/
 @[reassoc]
 lemma act_comp_forget_map {P Q : CirclePair.{u}} (f : P ⟶ Q) (g : Circle) :
-    (P.obj.ρ g).asHom ≫ forget.map f = forget.map f ≫ (Q.obj.ρ g).asHom :=
+    act P g ≫ forget.map f = forget.map f ≫ act Q g :=
   f.hom.comm g
+
+/-- A morphism of circle pairs commutes with the actions of `Circle` on the ambient spaces,
+pointwise. -/
+@[simp]
+lemma forget_map_act_apply {P Q : CirclePair.{u}} (f : P ⟶ Q) (g : Circle)
+    (x : (forget.obj P).fst) :
+    TopPair.Hom.fst (forget.map f) (TopPair.Hom.fst (act P g) x) =
+      TopPair.Hom.fst (act Q g) (TopPair.Hom.fst (forget.map f) x) := by
+  rw [← TopCat.comp_app, ← TopPair.Hom.fst_comp, act_comp_forget_map, TopPair.Hom.fst_comp,
+    TopCat.comp_app]
 
 /-- The morphism of circle pairs given by a map of the underlying pairs that commutes with the
 actions of `Circle`. -/
 def homMk {P Q : CirclePair.{u}} (f : forget.obj P ⟶ forget.obj Q)
-    (hf : ∀ g : Circle, (P.obj.ρ g).asHom ≫ f = f ≫ (Q.obj.ρ g).asHom) : P ⟶ Q :=
+    (hf : ∀ g : Circle, act P g ≫ f = f ≫ act Q g) : P ⟶ Q :=
   ObjectProperty.homMk ⟨f, hf⟩
 
 @[simp]
 lemma forget_map_homMk {P Q : CirclePair.{u}} (f : forget.obj P ⟶ forget.obj Q)
-    (hf : ∀ g : Circle, (P.obj.ρ g).asHom ≫ f = f ≫ (Q.obj.ρ g).asHom) :
+    (hf : ∀ g : Circle, act P g ≫ f = f ≫ act Q g) :
     forget.map (homMk f hf) = f :=
   (rfl)
 
@@ -142,13 +160,13 @@ lemma forget_obj_of : forget.obj (of X S hS) = TopPair.ofSubset S := (rfl)
 /-- In the circle pair `(X, S)`, an element of `Circle` acts on `X` by `g • ·`. -/
 @[simp]
 lemma of_act_fst_apply (g : Circle) (x : X) :
-    TopPair.Hom.fst ((of X S hS).obj.ρ g).asHom x = g • x :=
+    TopPair.Hom.fst (act (of X S hS) g) x = g • x :=
   TopPair.ofSubsetActionFunctor_map_fst_apply X Circle S hS g x
 
 /-- In the circle pair `(X, S)`, an element `g` of `Circle` acts by the map of pairs induced by
 `g • ·`. -/
 lemma of_act (g : Circle) :
-    ((of X S hS).obj.ρ g).asHom =
+    act (of X S hS) g =
       TopPair.ofSubsetMap (TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩) (hS g) :=
   (rfl)
 
@@ -177,7 +195,8 @@ lemma ofHom_id (hf : ∀ (g : Circle) (x : X), (𝟙 X : X ⟶ X) (g • x) = g 
     (hfS : Set.MapsTo (𝟙 X : X ⟶ X) S S) :
     ofHom (hS := hS) (hT := hS) (𝟙 X) hf hfS = 𝟙 (of X S hS) := by
   ext1
-  exact (TopPair.ofSubsetMap_id hfS).trans (forget.map_id (of X S hS)).symm
+  exact congrArg TopPair.Hom.fst
+    ((TopPair.ofSubsetMap_id hfS).trans (forget.map_id (of X S hS)).symm)
 
 @[reassoc]
 lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
@@ -187,7 +206,7 @@ lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g �
       ofHom (f ≫ f') (fun g x ↦ by simp [hf, hf']) (hf'T.comp hfS) := by
   ext1
   rw [Functor.map_comp, forget_map_ofHom, forget_map_ofHom, forget_map_ofHom]
-  exact (TopPair.ofSubsetMap_comp _ _ _ _ _).symm
+  exact congrArg TopPair.Hom.fst (TopPair.ofSubsetMap_comp _ _ _ _ _).symm
 
 end Of
 
