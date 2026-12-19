@@ -75,15 +75,13 @@ theorem flagPoint_contractBridge_none
       bridgeAttachPoint d hbridge hp k := by
   fin_cases k <;> simp [finTwoEquiv]
 
-/-- **A tail attached to a bridge is not the bridge**: the node `k` of the bridge joins it to the
-tail, whose only flag point is the other branch of that node. -/
-theorem ne_of_tail_of_bridge_of_attach (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₀)
-    (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) {k : Fin 2}
-    (hk : p k = (p₀.1, !p₀.2)) : v₁ ≠ v₂ := by
+/-- **A tail is not a bridge**: a component carrying a single flag point is not a component
+carrying two flag points of different nodes. -/
+theorem ne_of_tail_of_bridge (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₀)
+    (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
+    v₁ ≠ v₂ := by
   rintro rfl
-  have h := (htail (p k)).mp ((hbridge _).mpr (by fin_cases k <;> simp))
-  rw [hk] at h
-  simpa using congrArg Prod.snd h
+  exact false_of_tail_of_bridge htail hbridge hp
 
 /-- **The other node of a bridge attached to a tail has no branch on the tail.** If the node `k`
 of the bridge joins it to the tail, the node `k.rev` has no branch on the tail. -/
@@ -114,13 +112,12 @@ variable (C : AuxiliaryMarkedCurve I n N R) {v₁ v₂ : C.ι} {p₀ : C.Flag ×
 
 /-! ### Contracting the tail first -/
 
-include hk in
 /-- **After the tail is contracted, the bridge is a tail**: it carries a single flag point, the
 branch on it of its node that did not join it to the tail. -/
 theorem fst_flagPoint_contractTail_eq_iff_of_bridge
     (q : (C.contractTail htail hm₁).Flag × Bool) :
     (flagPoint (C.contractTail htail hm₁).data q).1 =
-        ⟨v₂, (ne_of_tail_of_bridge_of_attach htail hbridge hk).symm⟩ ↔
+        ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩ ↔
       q = (⟨(p k.rev).1, fst_ne_and_snd_ne_rev_of_attach htail hp hk⟩, (p k.rev).2) := by
   obtain ⟨⟨f, hf⟩, b⟩ := q
   have hq : f ≠ (p k).1 := by
@@ -132,14 +129,14 @@ theorem fst_flagPoint_contractTail_eq_iff_of_bridge
   rw [sigmaMap_flagPoint_deleteComponent, hbridge]
   fin_cases k <;> simp_all [Prod.ext_iff]
 
-include hm₂ hk in
+include hm₂ in
 /-- After the tail is contracted, the bridge carries at most one mark: the mark of the old tail,
 if it had one. -/
 theorem subsingleton_contractTail_of_bridge :
     {l | ((C.contractTail htail hm₁).marking.point l).1 =
-      ⟨v₂, (ne_of_tail_of_bridge_of_attach htail hbridge hk).symm⟩}.Subsingleton := by
+      ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩}.Subsingleton := by
   have h (l : N ⊕ R) (hl : ((C.contractTail htail hm₁).marking.point l).1 =
-      ⟨v₂, (ne_of_tail_of_bridge_of_attach htail hbridge hk).symm⟩) :
+      ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩) :
       (C.marking.point l).1 = v₁ := by
     by_contra h
     rw [contractTail_marking, Marking.point_contractTail_of_fst_ne _ _ _ h] at hl
@@ -148,13 +145,13 @@ theorem subsingleton_contractTail_of_bridge :
 
 /-! ### Contracting the bridge first -/
 
-include htail hk in
+include hk in
 /-- **After the bridge is contracted, the tail is still a tail**: it carries a single flag point,
 the branch on it of the node that replaces the bridge. -/
 theorem fst_flagPoint_contractBridge_eq_iff_of_tail
     (q : (C.contractBridge hbridge hp hm₂).Flag × Bool) :
     (flagPoint (C.contractBridge hbridge hp hm₂).data q).1 =
-        ⟨v₁, ne_of_tail_of_bridge_of_attach htail hbridge hk⟩ ↔
+        ⟨v₁, ne_of_tail_of_bridge htail hbridge hp⟩ ↔
       q = (none, finTwoEquiv k) := by
   obtain ⟨_ | ⟨f, hf⟩, b⟩ := q
   · obtain ⟨j, rfl⟩ := finTwoEquiv.surjective b
@@ -193,12 +190,12 @@ def contractTailBridgeIso :
     AuxiliaryIso I n
       ((C.contractTail htail hm₁).contractTail
         (fst_flagPoint_contractTail_eq_iff_of_bridge C htail hm₁ hbridge hp hk)
-        (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hm₂ hk)).marking
+        (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).marking
       ((C.contractBridge hbridge hp hm₂).contractTail
         (fst_flagPoint_contractBridge_eq_iff_of_tail C htail hbridge hp hm₂ hk)
         (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂ _)).marking := by
   classical
-  have hne := ne_of_tail_of_bridge_of_attach htail hbridge hk
+  have hne := ne_of_tail_of_bridge htail hbridge hp
   -- Points of the normalizations of both curves are determined by their images in that of `C`.
   have hinj {P : C.ι → Prop} {Q : Subtype P → Prop} :
       Function.Injective fun x : Σ j : Subtype Q, C.X j.val.val ↦
@@ -210,7 +207,7 @@ def contractTailBridgeIso :
   have hA (l : N ⊕ R) : Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
       (((C.contractTail htail hm₁).contractTail
         (fst_flagPoint_contractTail_eq_iff_of_bridge C htail hm₁ hbridge hp hk)
-        (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hm₂ hk)).marking.point l)) =
+        (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).marking.point l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data ((p k.rev).1, !(p k.rev).2)
       else C.marking.point l := by
     by_cases hl : (C.marking.point l).1 = v₁
