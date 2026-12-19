@@ -35,7 +35,8 @@ The local index of the pushed-down sphere at such a point is read through a line
 tangent space at `y`, such as the differential of normal coordinates of `W^s(q)`, that vanishes on
 the tangent space of `W^s(q) ∩ {f = d}` and maps `ker df_y` onto a space `V` of dimension `k - 1`.
 Transversality makes `L ∘ dF` map `(ℝ ∙ w)ᗮ` onto `V`, hence bijectively: its determinant in any
-bases is nonzero, and its sign is the local index.
+bases is nonzero. The local index is its sign only for bases that agree with chosen orientations
+of `(ℝ ∙ w)ᗮ`, as the boundary of the disc, and of `V`.
 
 ## Main results
 
@@ -49,8 +50,8 @@ bases is nonzero, and its sign is the local index.
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §§5 and 7.
-* A. Banyaga and D. Hurtubise, *Lectures on Morse homology*, Kluwer, 2004.
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], §§5 and 7.
+* [A. Banyaga and D. Hurtubise, *Lectures on Morse Homology*][BanyagaHurtubise2004].
 -/
 
 public section
@@ -154,7 +155,7 @@ theorem bijective_comp_mfderiv_levelPoint_morseCellMap_subtype (h : hX.IsMorseSm
     (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1)
     (hq : hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
       hX.flow.stableSet q)
-    {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V] (L : E →ₗ[ℝ] V)
+    {V : Type*} [AddCommGroup V] [Module ℝ V] (L : E →ₗ[ℝ] V)
     (hL : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet q)
         (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))) ⊓
       (mvfderiv 𝓘(ℝ, E) f
@@ -174,10 +175,11 @@ theorem bijective_comp_mfderiv_levelPoint_morseCellMap_subtype (h : hX.IsMorseSm
     rw [← LinearMap.range_eq_top, LinearMap.range_comp, Submodule.range_subtype]
     exact hX.map_comp_mfderiv_levelPoint_morseCellMap_orthogonal_eq_top φ hφ hk hkp hε hdisc hd
       hgap h hf hw hq L hL hLsurj
-  have horth := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ w)
-  rw [finrank_span_singleton (norm_ne_zero_iff.1 (by rw [hw]; exact one_ne_zero)),
-    finrank_euclideanSpace_fin] at horth
-  have hdim : Module.finrank ℝ (ℝ ∙ w)ᗮ = Module.finrank ℝ V := by omega
+  have : FiniteDimensional ℝ V := Module.Finite.of_surjective _ hsurj
+  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin k)) = Module.finrank ℝ V + 1) :=
+    ⟨by simp [hV]⟩
+  have hdim : Module.finrank ℝ (ℝ ∙ w)ᗮ = Module.finrank ℝ V :=
+    Submodule.finrank_orthogonal_span_singleton (norm_ne_zero_iff.1 (by simp [hw]))
   exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).2 hsurj, hsurj⟩
 
 end IsAdaptedPseudoGradient
