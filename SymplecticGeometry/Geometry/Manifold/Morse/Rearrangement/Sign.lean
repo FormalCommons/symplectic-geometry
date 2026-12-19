@@ -21,7 +21,9 @@ orientation data `TauCeti.MorseOrientation f X`, which the signs of the integral
 built from, over to `(g, X)`.
 
 At a critical point `p`, the Morse chart of `g` is the Morse chart of `f` cut down to the interior
-of the set where `g` is `f` plus `g p - f p`, and read as a chart of `g`. Its weights are those of
+of the set where `g` is `f` plus `g p - f p`, and read as a chart of `g`
+(`TauCeti.MorseChart.congrEventuallyAddConst`, from
+`SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Basic`). Its weights are those of
 the chart of `f`, but only up to an equality that does not hold by definition, so its space of
 coordinates of negative weight is a different type. The orientation of that space is moved across
 by the linear equivalence that keeps each coordinate, and its index type is recast along the
@@ -31,23 +33,19 @@ equality of the Morse indices of `f` and `g` at `p`.
 
 * `TauCeti.MorseChart.negativeWeightCongr`: for two Morse charts with the same weights, the linear
   equivalence between their spaces of coordinates of negative weight that keeps each coordinate.
-* `TauCeti.MorseChart.congrEventuallyAddConst`: a Morse chart of `f` at `x`, cut down to the
-  interior of the set where `g` is `f` plus `g x - f x`, as a Morse chart of `g`, when `g` is `f`
-  plus a constant near `x`.
-* `TauCeti.MorseOrientation.congrAddConst`: orientation data for `(f, X)` give orientation data
-  for `(g, X)`.
+* `TauCeti.MorseOrientation.congrEventuallyAddConst`: orientation data for `(f, X)` give
+  orientation data for `(g, X)`.
 
 ## Main results
 
-* `TauCeti.MorseChart.coord_mfderiv_congrEventuallyAddConst`: a field that is linear in the chart
-  of `f` is linear in the chart of `g`.
-* `TauCeti.MorseOrientation.congrAddConst_chart` and `congrAddConst_orientation`: the charts and
+* `TauCeti.MorseOrientation.congrEventuallyAddConst_chart` and
+  `congrEventuallyAddConst_orientation`: the charts and
   orientations of the new orientation data.
 * `TauCeti.MorseChart.trajectoryTargetOrientation_congrEventuallyAddConst`: the orientation of
   `ℝ × V`, for `V` the coordinates of negative weight, against which the signs of trajectories
   are measured, is carried across in the same way.
 
-`TauCeti.MorseOrientation.congrAddConst` and its lemmas follow Tau Ceti's
+`TauCeti.MorseOrientation.congrEventuallyAddConst` and its lemmas follow Tau Ceti's
 `TauCeti.MorseOrientation.pullback`, `pullback_chart`, `pullback_orientation` and
 `TauCeti.MorseChart.trajectoryTargetOrientation_pullback`, where the weights agree by definition
 and only the index type of the orientation is recast.
@@ -68,19 +66,6 @@ namespace TauCeti
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
   {f g : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-
-/-- If `g` is `f` plus a constant near `x`, then `x` lies in the interior of the set where `g` is
-`f` plus `g x - f x`. -/
-theorem mem_interior_setOf_eq_add_sub {x : M} (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c) :
-    x ∈ interior {y | g y = f y + (g x - f x)} := by
-  obtain ⟨c, hc⟩ := h
-  have hcx : c = g x - f x := by
-    have := hc.self_of_nhds
-    simp only at this
-    linarith
-  rw [mem_interior_iff_mem_nhds]
-  filter_upwards [hc] with y hy
-  rw [hy, hcx]
 
 namespace MorseChart
 
@@ -117,83 +102,6 @@ end NegativeWeightCongr
 section CongrEventuallyAddConst
 
 variable {x : M} (φ : MorseChart E f x) (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c)
-
-/-- **A Morse chart of `f` as a Morse chart of `g`, where `g` is `f` plus a constant near the
-centre.** The chart `φ` is cut down to the interior of the set where `g` is `f` plus `g x - f x`,
-and read there as a Morse chart of `g`, with the same coordinates and weights. -/
-noncomputable def congrEventuallyAddConst : MorseChart E g x :=
-  (φ.restr isOpen_interior (mem_interior_setOf_eq_add_sub h)).congrAddConst (c := g x - f x)
-    fun y hy ↦ by
-      rw [restr_source] at hy
-      exact interior_subset hy.2
-
-/-- The defining formula of `φ.congrEventuallyAddConst h`. -/
-theorem congrEventuallyAddConst_def :
-    φ.congrEventuallyAddConst h =
-      (φ.restr isOpen_interior (mem_interior_setOf_eq_add_sub h)).congrAddConst (c := g x - f x)
-        fun y hy ↦ by
-          rw [restr_source] at hy
-          exact interior_subset hy.2 :=
-  (rfl)
-
-/-- The chart of `φ.congrEventuallyAddConst h` is that of `φ`, restricted to the interior of the
-set where `g` is `f` plus `g x - f x`. -/
-theorem congrEventuallyAddConst_toChart :
-    (φ.congrEventuallyAddConst h).toChart =
-      φ.toChart.restr (interior {y | g y = f y + (g x - f x)}) := by
-  rw [congrEventuallyAddConst_def, congrAddConst_toChart, restr_toChart]
-
-/-- As a map, the chart of `φ.congrEventuallyAddConst h` is that of `φ`. -/
-@[simp]
-theorem coe_congrEventuallyAddConst_toChart :
-    ⇑(φ.congrEventuallyAddConst h).toChart = φ.toChart := by
-  rw [congrEventuallyAddConst_toChart, OpenPartialHomeomorph.restr_apply]
-
-/-- The source of `φ.congrEventuallyAddConst h` is that of `φ`, intersected with the interior of
-the set where `g` is `f` plus `g x - f x`. -/
-theorem congrEventuallyAddConst_source :
-    (φ.congrEventuallyAddConst h).toChart.source =
-      φ.toChart.source ∩ interior {y | g y = f y + (g x - f x)} := by
-  rw [congrEventuallyAddConst_def, congrAddConst_toChart, restr_source]
-
-/-- The coordinates of `φ.congrEventuallyAddConst h` are those of `φ`. -/
-@[simp]
-theorem congrEventuallyAddConst_coord : (φ.congrEventuallyAddConst h).coord = φ.coord := by
-  rw [congrEventuallyAddConst_def, congrAddConst_coord, restr_coord]
-
-/-- The weights of `φ.congrEventuallyAddConst h` are those of `φ`. -/
-@[simp]
-theorem congrEventuallyAddConst_weight : (φ.congrEventuallyAddConst h).weight = φ.weight := by
-  rw [congrEventuallyAddConst_def, congrAddConst_weight, restr_weight]
-
-/-- The source of `φ.congrEventuallyAddConst h` lies in that of `φ`. -/
-theorem congrEventuallyAddConst_source_subset :
-    (φ.congrEventuallyAddConst h).toChart.source ⊆ φ.toChart.source := by
-  rw [congrEventuallyAddConst_source]
-  exact inter_subset_left
-
-/-- On the source of `φ.congrEventuallyAddConst h`, the function `g` is `f` plus `g x - f x`. -/
-theorem apply_eq_add_sub_of_mem_congrEventuallyAddConst_source {y : M}
-    (hy : y ∈ (φ.congrEventuallyAddConst h).toChart.source) : g y = f y + (g x - f x) := by
-  rw [congrEventuallyAddConst_source] at hy
-  exact interior_subset hy.2
-
-variable {φ} in
-/-- **Linear fields stay linear.** If `X` is the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse chart
-`φ` of `f`, then it is the same linear field in the Morse chart `φ.congrEventuallyAddConst h` of
-`g`. -/
-theorem coord_mfderiv_congrEventuallyAddConst
-    (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
-      fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i)) :
-    ∀ y ∈ (φ.congrEventuallyAddConst h).toChart.source,
-      (φ.congrEventuallyAddConst h).coord
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (φ.congrEventuallyAddConst h).toChart y (X y)) =
-        fun i ↦ -((φ.congrEventuallyAddConst h).weight i *
-          (φ.congrEventuallyAddConst h).coord ((φ.congrEventuallyAddConst h).toChart y) i) := by
-  intro y hy
-  rw [coe_congrEventuallyAddConst_toChart, congrEventuallyAddConst_coord,
-    congrEventuallyAddConst_weight]
-  exact hφ y (φ.congrEventuallyAddConst_source_subset h hy)
 
 /-- **The target orientation is carried across.** Moving the orientation `oq` of the coordinates
 of negative weight of `φ` to `φ.congrEventuallyAddConst h`, along the linear equivalence that keeps
@@ -238,9 +146,10 @@ Morse chart of `𝔬` at `p` cut down to the interior of the set where `g` is `f
 the linear equivalence of the coordinates of negative weight that keeps each coordinate, and its
 index type recast along the equality of the Morse indices of `f` and `g` at `p`. -/
 -- The body is exposed: the type of `orientation` depends on `chart`, and stating
--- `congrAddConst_orientation` needs `(𝔬.congrAddConst hdg hloc).chart` to reduce to the new charts.
+-- `congrEventuallyAddConst_orientation` needs `(𝔬.congrEventuallyAddConst hdg hloc).chart` to
+-- reduce to the new charts.
 @[expose]
-noncomputable def congrAddConst : MorseOrientation g X where
+noncomputable def congrEventuallyAddConst : MorseOrientation g X where
   chart p :=
     (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ p.property⟩)
     |>.congrEventuallyAddConst
@@ -257,73 +166,37 @@ noncomputable def congrAddConst : MorseOrientation g X where
       (𝔬.orientation
         ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ p.property⟩))
 
-section Chart
+variable (p : criticalPoints 𝓘(ℝ, E) g)
 
-variable (p : criticalPoints 𝓘(ℝ, E) g) (hp : (p : M) ∈ criticalPoints 𝓘(ℝ, E) f)
-  (h : ∃ c, g =ᶠ[𝓝 (p : M)] fun x ↦ f x + c)
-
-/-- The Morse chart of `𝔬.congrAddConst hdg hloc` at `p` is that of `𝔬`, cut down and read as a
-chart of `g`. -/
-theorem congrAddConst_chart :
-    (𝔬.congrAddConst hdg hloc).chart p = (𝔬.chart ⟨p, hp⟩).congrEventuallyAddConst h :=
+/-- The Morse chart of `𝔬.congrEventuallyAddConst hdg hloc` at `p` is that of `𝔬`, cut down and
+read as a chart of `g`. -/
+@[simp]
+theorem congrEventuallyAddConst_chart :
+    (𝔬.congrEventuallyAddConst hdg hloc).chart p =
+      (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸
+        p.property⟩).congrEventuallyAddConst
+        (exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property) :=
   rfl
 
-/-- The orientation of `𝔬.congrAddConst hdg hloc` at `p` is that of `𝔬`, moved along the linear
-equivalence of the coordinates of negative weight that keeps each coordinate, with its index type
-recast. -/
-theorem congrAddConst_orientation
+variable (hp : (p : M) ∈ criticalPoints 𝓘(ℝ, E) f) (h : ∃ c, g =ᶠ[𝓝 (p : M)] fun x ↦ f x + c)
+
+/-- The form of `TauCeti.MorseOrientation.congrEventuallyAddConst_chart` for any proofs `hp`
+that `p` is a critical point of `f` and `h` that `g` is `f` plus a constant near `p`. -/
+theorem congrEventuallyAddConst_chart' :
+    (𝔬.congrEventuallyAddConst hdg hloc).chart p = (𝔬.chart ⟨p, hp⟩).congrEventuallyAddConst h :=
+  rfl
+
+/-- The orientation of `𝔬.congrEventuallyAddConst hdg hloc` at `p` is that of `𝔬`, moved along
+the linear equivalence of the coordinates of negative weight that keeps each coordinate, with its
+index type recast. -/
+theorem congrEventuallyAddConst_orientation
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) g p) :
-    (𝔬.congrAddConst hdg hloc).orientation p = Orientation.reindex ℝ _ (finCongr hind)
+    (𝔬.congrEventuallyAddConst hdg hloc).orientation p = Orientation.reindex ℝ _ (finCongr hind)
       (Orientation.map _ ((𝔬.chart ⟨p, hp⟩).negativeWeightCongr
         ((𝔬.chart ⟨p, hp⟩).congrEventuallyAddConst h)
         ((𝔬.chart ⟨p, hp⟩).congrEventuallyAddConst_weight h).symm)
         (𝔬.orientation ⟨p, hp⟩)) :=
   rfl
-
-end Chart
-
-variable (p : criticalPoints 𝓘(ℝ, E) g)
-
-/-- As a map, the Morse chart of `𝔬.congrAddConst hdg hloc` at `p` is that of `𝔬`. -/
-@[simp]
-theorem coe_congrAddConst_chart_toChart :
-    ⇑((𝔬.congrAddConst hdg hloc).chart p).toChart =
-      (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸
-        p.property⟩).toChart := by
-  rw [congrAddConst_chart _ _ _ _ _
-    (exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property),
-    MorseChart.coe_congrEventuallyAddConst_toChart]
-
-/-- The source of the Morse chart of `𝔬.congrAddConst hdg hloc` at `p` is that of `𝔬`,
-intersected with the interior of the set where `g` is `f` plus `g p - f p`. -/
-@[simp]
-theorem congrAddConst_chart_source :
-    ((𝔬.congrAddConst hdg hloc).chart p).toChart.source =
-      (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸
-        p.property⟩).toChart.source ∩ interior {y | g y = f y + (g p - f p)} := by
-  rw [congrAddConst_chart _ _ _ _ _
-    (exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property),
-    MorseChart.congrEventuallyAddConst_source]
-
-/-- The coordinates of the Morse chart of `𝔬.congrAddConst hdg hloc` at `p` are those of `𝔬`. -/
-@[simp]
-theorem congrAddConst_chart_coord :
-    ((𝔬.congrAddConst hdg hloc).chart p).coord =
-      (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸
-        p.property⟩).coord := by
-  rw [congrAddConst_chart _ _ _ _ _
-    (exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property),
-    MorseChart.congrEventuallyAddConst_coord]
-
-/-- The weights of the Morse chart of `𝔬.congrAddConst hdg hloc` at `p` are those of `𝔬`. -/
-@[simp]
-theorem congrAddConst_chart_weight :
-    ((𝔬.congrAddConst hdg hloc).chart p).weight =
-      (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸
-        p.property⟩).weight := by
-  rw [congrAddConst_chart _ _ _ _ _
-    (exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property),
-    MorseChart.congrEventuallyAddConst_weight]
 
 end MorseOrientation
 
