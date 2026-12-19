@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Cayley.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Chart
+import Mathlib.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
@@ -33,8 +35,15 @@ the points of `L`, on which it still does
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_isOpen_forall_mem_cayleyBall`).
 For a compact manifold, `L` is all of `M`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_isOpen_forall_mem_cayleyBall_of_compactSpace`).
+Then take a family `ζ` that is smooth in the charts over a set `T` of parameters and lies in the
+Cayley balls over a closed set `K ⊆ T`. Multiplied by a smooth cutoff equal to `1` on `K` and to
+`0` off such a neighbourhood of `K`, it lies in the balls over all of `T`, since the balls are
+balanced and contain `0`. Its Cayley parametrization
+(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_smul_family`) is then a family of tame
+structures, smooth in the charts over `T`, whose member at `z ∈ K` is the Cayley parametrization
+of `ζ z` (`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`).
 
-The argument follows Tau Ceti's
+The openness argument follows Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_mem_nhds_forall_mul_norm_mvfderiv_sq_le`, which
 reads tameness in the same charts through `associatedBilinFormInChartAt`.
 
@@ -44,6 +53,9 @@ reads tameness in the same charts through `associatedBilinFormInChartAt`.
   is open jointly in the parameter and the point.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isOpen_forall_mem_cayleyBall`: it holds on an open
   neighbourhood of a set of parameters where it holds, uniformly over a compact set of points.
+* `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`: on a compact
+  manifold, the Cayley parametrization of a family in the Cayley balls over a closed set of
+  parameters extends from that set to a smooth family of tame structures.
 
 ## References
 
@@ -241,6 +253,46 @@ theorem IsNondegenerate.exists_isOpen_forall_mem_cayleyBall_of_compactSpace [Com
   obtain ⟨U, hU, hKU, h⟩ := hω.exists_isOpen_forall_mem_cayleyBall hKS isCompact_univ
     (fun α _ ↦ hη α) (fun z hz x _ ↦ hanti z hz x) fun z hz x _ ↦ hball z hz x
   exact ⟨U, hU, hKU, fun z hz x ↦ h z hz x (mem_univ x)⟩
+
+/-- **A family of fields in the Cayley balls over a closed set of parameters gives a family of
+tame structures.** Let `J₀` be compatible with `ω` on a compact manifold, and let `ζ z`, for `z`
+in a finite-dimensional space `Q`, be a family of fields of endomorphisms of the tangent spaces
+that is `C^∞` in the charts over `T ⊆ Q`, anticommutes with `J₀` over `T`, and lies in the
+Cayley balls of `ω` at `J₀` over a closed set `K ⊆ T`. Then there is a family `J` of smooth almost
+complex structures, tamed by `ω` over `T` and `C^∞` in the charts over `T`, such that `J z` is
+the Cayley parametrization of `ζ z` relative to `J₀` for `z ∈ K`. -/
+theorem Compatible.exists_cayleyParam_family_of_isClosed [CompactSpace M]
+    {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q] [FiniteDimensional ℝ Q] {T K : Set Q}
+    (h₀ : ω.Compatible J₀) (hK : IsClosed K) (hKT : K ⊆ T)
+    {ζ : Q → (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x}
+    (hζ : ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Q × E ↦
+      inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
+        ((extChartAt I α).symm p.2) (ζ p.1 ((extChartAt I α).symm p.2)))
+      (T ×ˢ (extChartAt I α).target))
+    (hanti : ∀ z ∈ T, ∀ x,
+      (ζ z x).toLinearMap * (J₀.almostComplexStructureAt x).toLinearMap =
+        -((J₀.almostComplexStructureAt x).toLinearMap * (ζ z x).toLinearMap))
+    (hball : ∀ z ∈ K, ∀ x, (ζ z x).toLinearMap ∈
+      (h₀.isNondegenerate.symplecticFormAt x).cayleyBall (J₀.almostComplexStructureAt x)) :
+    ∃ J : Q → SmoothAlmostComplexStructure I M,
+      (∀ z ∈ K, ∀ x, (J z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x) (ζ z x)) ∧
+      (∀ z ∈ T, ω.Tames (J z)) ∧
+      ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+        (Floer.almostComplexInChartAt I α fun z ↦ (J z).almostComplexStructureAt)
+        (T ×ˢ (extChartAt I α).target) := by
+  have hω := h₀.isNondegenerate
+  obtain ⟨U, hU, hKU, hUball⟩ := hω.exists_isOpen_forall_mem_cayleyBall_of_compactSpace hKT
+    (fun α ↦ (hζ α).continuousOn) hanti hball
+  -- a cutoff `ρ`, equal to `1` on `K` and to `0` off `U`
+  obtain ⟨ρ, hρ, hρr, hρ0, hρ1⟩ := exists_contDiff_zero_iff_one_iff_of_isClosed (n := ⊤)
+    hU.isClosed_compl hK (disjoint_compl_left_iff_subset.2 hKU)
+  obtain ⟨J, hJ, hJt, hJc⟩ := h₀.exists_cayleyParam_smul_family hζ hρ.contDiffOn
+    (fun z _ ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (hρr ⟨z, rfl⟩).1]
+      exact (hρr ⟨z, rfl⟩).2)
+    fun z hz hρz x ↦ hUball z ⟨by_contra fun hzU ↦ hρz ((hρ0 z).1 hzU), hz⟩ x
+  refine ⟨J, fun z hz x ↦ ?_, hJt, hJc⟩
+  rw [hJ z (hKT hz) x, (hρ1 z).1 hz, one_smul]
 
 end SmoothTwoForm
 

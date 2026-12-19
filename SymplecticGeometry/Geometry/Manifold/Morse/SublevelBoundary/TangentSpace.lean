@@ -28,10 +28,11 @@ sphere down to the level `d` is the map
 
 `F w = hX.levelPoint d (ψ⁻¹(√ε • (w, 0)))`
 
-on the unit sphere of `ℝᵏ`. We show that it is an immersion of the sphere whose differential at
-each point `w` maps the tangent space `(ℝ ∙ w)ᗮ` of the sphere onto the tangent space of the slice
-`W^u(p) ∩ {f = d}` at `F w`, that is onto the intersection of the span of the tangent cone of
-`W^u(p)` with the kernel of `df`, a space of dimension `k - 1` when `f` is Morse.
+(`TauCeti.IsAdaptedPseudoGradient.pushedMorseCellMap`) on the unit sphere of `ℝᵏ`. We show that it
+is an immersion of the sphere whose differential at each point `w` maps the tangent space
+`(ℝ ∙ w)ᗮ` of the sphere onto the tangent space of the slice `W^u(p) ∩ {f = d}` at `F w`, that
+is onto the intersection of the span of the tangent cone of `W^u(p)` with the kernel of `df`, a
+space of dimension `k - 1` when `f` is Morse.
 
 The cell `w ↦ ψ⁻¹(√ε • (w, 0))` is smooth with injective differential near the closed disc, and
 the differential of `f` along it vanishes on `(ℝ ∙ w)ᗮ` when `‖w‖ = 1`
@@ -51,14 +52,14 @@ the dimension of the image of `(ℝ ∙ w)ᗮ`.
 
 * `TauCeti.IsAdaptedPseudoGradient.exists_morseCellMap_mem_unstableSet_inter_stableSet`: each point
   of the attaching sphere lies on a trajectory from `p` to a point below the level `d`.
-* `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`: the pushed-down
+* `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`: the pushed-down
   attaching sphere is smooth near each point of the unit sphere.
-* `TauCeti.IsAdaptedPseudoGradient.mfderiv_levelPoint_morseCellMap`: its differential is that of
+* `TauCeti.IsAdaptedPseudoGradient.mfderiv_pushedMorseCellMap`: its differential is that of
   the level point after that of the cell.
-* `TauCeti.IsAdaptedPseudoGradient.injOn_mfderiv_levelPoint_morseCellMap`: its differential is
+* `TauCeti.IsAdaptedPseudoGradient.injOn_mfderiv_pushedMorseCellMap`: its differential is
   injective on the tangent space `(ℝ ∙ w)ᗮ` of the sphere.
-* `TauCeti.IsAdaptedPseudoGradient.map_mfderiv_levelPoint_morseCellMap_orthogonal` and
-  `TauCeti.IsAdaptedPseudoGradient.finrank_map_mfderiv_levelPoint_morseCellMap_orthogonal_add_one`:
+* `TauCeti.IsAdaptedPseudoGradient.map_mfderiv_pushedMorseCellMap_orthogonal` and
+  `TauCeti.IsAdaptedPseudoGradient.finrank_map_mfderiv_pushedMorseCellMap_orthogonal_add_one`:
   it maps that tangent space onto the tangent space of the slice `W^u(p) ∩ {f = d}`, of
   dimension `k - 1`.
 
@@ -118,12 +119,11 @@ include hφ hkp hε hdisc hd hgap in
 Morse and `d ≤ f p - ε` a level such that no critical value of `f` lies in `[d, f p - ε]`. Then
 the map sending `w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is
 the normalized chart of `φ`, is smooth at each point of the unit sphere of `ℝᵏ`. -/
-theorem contMDiffAt_levelPoint_morseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
-    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-      w := by
+theorem contMDiffAt_pushedMorseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
+    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) ∞ (hX.pushedMorseCellMap φ hk ε d) w := by
   obtain ⟨b, -, hxb, hbd⟩ :=
     hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
+  rw [pushedMorseCellMap_def]
   exact (hX.contMDiffAt_levelPoint hxb hbd (by linarith) (n := ⊤) le_top
     hf.contMDiff.contMDiffAt).comp w
     (φ.normalizedChart.contMDiffAt_morseCellMap hk
@@ -131,19 +131,18 @@ theorem contMDiffAt_levelPoint_morseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : 
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The differential of the pushed-down attaching sphere.** Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`, the differential at a point
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`, the differential at a point
 `w` of the unit sphere of the map sending `w` to the point on the level `d` of the orbit of
 `ψ⁻¹(√ε • (w, 0))` is the differential of the level point after that of the cell. -/
-theorem mfderiv_levelPoint_morseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
-    mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-        (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-        w =
+theorem mfderiv_pushedMorseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (hX.pushedMorseCellMap φ hk ε d) w =
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d)
         (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)).comp
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
         (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w) := by
   obtain ⟨b, -, hxb, hbd⟩ :=
     hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
+  rw [pushedMorseCellMap_def]
   exact mfderiv_comp w ((hX.contMDiffAt_levelPoint hxb hbd (by linarith) (n := 1) le_rfl
       (hf.contMDiff.contMDiffAt.of_le (by simp))).mdifferentiableAt one_ne_zero)
     ((φ.normalizedChart.contMDiffAt_morseCellMap hk
@@ -152,18 +151,18 @@ theorem mfderiv_levelPoint_morseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The kernel of the differential of the pushed-down attaching sphere.** Under the hypotheses
-of `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`, the differential at a
+of `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`, the differential at a
 point `w` of the unit sphere of the map sending `w` to the point on the level `d` of the orbit of
 `ψ⁻¹(√ε • (w, 0))` vanishes on no nonzero vector of `(ℝ ∙ w)ᗮ`. -/
-theorem eq_zero_of_mfderiv_levelPoint_morseCellMap_eq_zero (hf : IsMorse 𝓘(ℝ, E) f)
+theorem eq_zero_of_mfderiv_pushedMorseCellMap_eq_zero (hf : IsMorse 𝓘(ℝ, E) f)
     (hw : ‖w‖ = 1) {u : EuclideanSpace ℝ (Fin k)} (hu : u ∈ (ℝ ∙ w)ᗮ)
     (h0 : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (hX.pushedMorseCellMap φ hk ε d)
       w u = 0) : u = 0 := by
   set ψ := φ.normalizedChart.toOpenPartialHomeomorph
   obtain ⟨b, hpb, hxb, hbd⟩ :=
     hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
-  rw [hX.mfderiv_levelPoint_morseCellMap φ hφ hk hkp hε hdisc hd hgap hf hw] at h0
+  rw [hX.mfderiv_pushedMorseCellMap φ hφ hk hkp hε hdisc hd hgap hf hw] at h0
   -- The image of `u` under the differential of the cell is a multiple of `X`, and is tangent to
   -- the level of `f`, which `X` is not.
   have hker : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ψ.morseCellMap hk ε) w u ∈
@@ -183,36 +182,36 @@ theorem eq_zero_of_mfderiv_levelPoint_morseCellMap_eq_zero (hf : IsMorse 𝓘(�
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The pushed-down attaching sphere is immersed.** Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`, the differential at a point
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`, the differential at a point
 `w` of the unit sphere of the map sending `w` to the point on the level `d` of the orbit of
 `ψ⁻¹(√ε • (w, 0))` is injective on the tangent space `(ℝ ∙ w)ᗮ` of the sphere. -/
-theorem injOn_mfderiv_levelPoint_morseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
+theorem injOn_mfderiv_pushedMorseCellMap (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
     InjOn (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (hX.pushedMorseCellMap φ hk ε d)
       w) (((ℝ ∙ w)ᗮ : Submodule ℝ (EuclideanSpace ℝ (Fin k))) :
         Set (EuclideanSpace ℝ (Fin k))) := by
   intro u hu v hv huv
-  exact sub_eq_zero.1 (hX.eq_zero_of_mfderiv_levelPoint_morseCellMap_eq_zero φ hφ hk hkp hε hdisc
+  exact sub_eq_zero.1 (hX.eq_zero_of_mfderiv_pushedMorseCellMap_eq_zero φ hφ hk hkp hε hdisc
     hd hgap hf hw (sub_mem hu hv) ((map_sub _ u v).trans (by rw [huv, sub_self])))
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The image of the tangent space of the sphere has dimension `k - 1`.** Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`, the differential at a point
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`, the differential at a point
 `w` of the unit sphere of the map sending `w` to the point on the level `d` of the orbit of
 `ψ⁻¹(√ε • (w, 0))` maps the tangent space `(ℝ ∙ w)ᗮ` of the sphere onto a space of dimension
 `k - 1`. -/
-theorem finrank_map_mfderiv_levelPoint_morseCellMap_orthogonal_add_one
+theorem finrank_map_mfderiv_pushedMorseCellMap_orthogonal_add_one
     (hf : IsMorse 𝓘(ℝ, E) f) (hw : ‖w‖ = 1) :
     Module.finrank ℝ ((ℝ ∙ w)ᗮ.map ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (hX.pushedMorseCellMap φ hk ε d)
       w).toLinearMap : EuclideanSpace ℝ (Fin k) →ₗ[ℝ] E)) + 1 = k := by
   -- A copy of the differential typed as a map `ℝᵏ → E`, for instance search.
   let D : EuclideanSpace ℝ (Fin k) →ₗ[ℝ] E := (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-    (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+    (hX.pushedMorseCellMap φ hk ε d)
     w).toLinearMap
   have hker : (ℝ ∙ w)ᗮ ⊓ LinearMap.ker D = ⊥ :=
     eq_bot_iff.2 fun u ⟨hu, h0⟩ ↦ (Submodule.mem_bot ℝ).2
-      (hX.eq_zero_of_mfderiv_levelPoint_morseCellMap_eq_zero φ hφ hk hkp hε hdisc hd hgap hf hw
+      (hX.eq_zero_of_mfderiv_pushedMorseCellMap_eq_zero φ hφ hk hkp hε hdisc hd hgap hf hw
         hu h0)
   have hmap := LinearMap.finrank_map_add_finrank_inf_ker D (ℝ ∙ w)ᗮ
   rw [hker, finrank_bot, add_zero] at hmap
@@ -224,33 +223,33 @@ theorem finrank_map_mfderiv_levelPoint_morseCellMap_orthogonal_add_one
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The pushed-down attaching sphere is tangent to the level slice of the unstable manifold.**
-Under the hypotheses of `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint_morseCellMap`,
+Under the hypotheses of `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`,
 let `F` send `w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`. At a point `w`
 of the unit sphere, the differential of `F` maps the tangent space `(ℝ ∙ w)ᗮ` of the sphere onto
 the intersection of the span of the tangent cone of `W^u(p)` at `F w` with the kernel of
 `df (F w)`, the tangent space of the slice `W^u(p) ∩ {f = d}`, a space of dimension `k - 1`
-(`TauCeti.IsAdaptedPseudoGradient.finrank_map_mfderiv_levelPoint_morseCellMap_orthogonal_add_one`).
+(`TauCeti.IsAdaptedPseudoGradient.finrank_map_mfderiv_pushedMorseCellMap_orthogonal_add_one`).
 -/
-theorem map_mfderiv_levelPoint_morseCellMap_orthogonal (hf : IsMorse 𝓘(ℝ, E) f)
+theorem map_mfderiv_pushedMorseCellMap_orthogonal (hf : IsMorse 𝓘(ℝ, E) f)
     (hw : ‖w‖ = 1) :
-    (ℝ ∙ w)ᗮ.map ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+    (ℝ ∙ w)ᗮ.map ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (hX.pushedMorseCellMap φ hk ε d)
       w).toLinearMap : EuclideanSpace ℝ (Fin k) →ₗ[ℝ] E) =
       Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.unstableSet p)
-        (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))) ⊓
+        (hX.pushedMorseCellMap φ hk ε d w)) ⊓
       (mvfderiv 𝓘(ℝ, E) f
-        (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))).ker := by
+        (hX.pushedMorseCellMap φ hk ε d w)).ker := by
   set ψ := φ.normalizedChart.toOpenPartialHomeomorph
-  set F := fun w ↦ hX.levelPoint d (ψ.morseCellMap hk ε w)
+  set F := hX.pushedMorseCellMap φ hk ε d
+  have hF (v) : F v = hX.levelPoint d (ψ.morseCellMap hk ε v) :=
+    hX.pushedMorseCellMap_apply φ hk ε d v
   obtain ⟨b, hpb, hxb, hbd⟩ :=
     hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
   have hdp : d < f p := by linarith
-  have hFD := ((hX.contMDiffAt_levelPoint_morseCellMap φ hφ hk hkp hε hdisc hd hgap hf
+  have hFD := ((hX.contMDiffAt_pushedMorseCellMap φ hφ hk hkp hε hdisc hd hgap hf
     hw).mdifferentiableAt (by simp)).hasMFDerivAt
-  have hFu : MapsTo F (closedBall 0 1) (hX.flow.unstableSet p) := fun v hv ↦
-    (hX.levelPoint_mem_unstableSet_iff d).2
-      (hX.mapsTo_morseCellMap_closedBall_unstableSet φ hφ hk hkp hε hdisc hv)
+  have hFu := hX.mapsTo_pushedMorseCellMap_closedBall_unstableSet φ hφ hk hkp hε hdisc d
   have hy := hX.mapsTo_levelPoint hpb hbd hdp hxb
+  rw [← hF] at hy
   -- The image lies in the tangent space of `W^u(p)` and in the kernel of `df`.
   have hle : (ℝ ∙ w)ᗮ.map ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) F w).toLinearMap :
       EuclideanSpace ℝ (Fin k) →ₗ[ℝ] E) ≤
@@ -269,10 +268,10 @@ theorem map_mfderiv_levelPoint_morseCellMap_orthogonal (hf : IsMorse 𝓘(ℝ, E
         ((hFD.hasMFDerivWithinAt (s := closedBall 0 1)).map_span_mtangentConeAt_le ?_)
       exact ⟨u, by rw [hspan]; trivial, rfl⟩
     · have heq : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) F w = _ :=
-        hX.mfderiv_levelPoint_morseCellMap φ hφ hk hkp hε hdisc hd hgap hf hw
+        hX.mfderiv_pushedMorseCellMap φ hφ hk hkp hε hdisc hd hgap hf hw
       -- Membership in the kernel of `mvfderiv`, read as the vanishing of `mvfderiv`.
       change mvfderiv 𝓘(ℝ, E) f (F w) (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) F w u) = 0
-      rw [heq]
+      rw [heq, hF]
       exact hX.range_mfderiv_levelPoint_le_ker hxb hbd hdp ⟨_, rfl⟩
   -- The instance argument is given by hand: the kernel of `mvfderiv` is a submodule of the tangent
   -- space, which instance search does not identify with `E`.
@@ -285,7 +284,7 @@ theorem map_mfderiv_levelPoint_morseCellMap_orthogonal (hf : IsMorse 𝓘(ℝ, E
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hpb hy.1)
   rw [hX.finrank_span_mtangentConeAt_unstableSet hf hy.1.1, hkp] at hS
   exact Nat.le_of_add_le_add_right (hS.trans
-    (hX.finrank_map_mfderiv_levelPoint_morseCellMap_orthogonal_add_one φ hφ hk hkp hε hdisc hd
+    (hX.finrank_map_mfderiv_pushedMorseCellMap_orthogonal_add_one φ hφ hk hkp hε hdisc hd
       hgap hf hw).symm).le
 
 end IsAdaptedPseudoGradient

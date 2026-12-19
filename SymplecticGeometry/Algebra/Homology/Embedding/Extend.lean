@@ -8,13 +8,17 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 
 /-!
-# Extension of degreewise monomorphisms
+# Extension of chain maps along an embedding of complex shapes
 
 Extending a chain map along an embedding of complex shapes `e` keeps it a monomorphism in each
 degree (`HomologicalComplex.mono_extendMap_f`): in a degree `e.f i` the extended map is the map in
 degree `i`, up to isomorphisms, and in the other degrees its source is zero. The proof is the
 degreewise step of Tau Ceti's `HomologicalComplex.mono_extendMap_of_mono_f`, which concludes that
 the extended map is a monomorphism of complexes.
+
+For a functor `F` of two variables to complexes, the functor `Functor.uncurry.obj F` followed by
+the extension along `e` sends a map `(𝟙 M, g)` to the extension of `(F.obj M).map g`
+(`ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod`).
 -/
 
 public section
@@ -38,5 +42,21 @@ lemma mono_extendMap_f [∀ i, Mono (φ.f i)] (i' : ι') : Mono ((extendMap φ e
     exact ⟨fun g h _ ↦ (K.isZero_extend_X e i' hi').eq_of_tgt g h⟩
 
 end HomologicalComplex
+
+namespace ComplexShape.Embedding
+
+variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
+  {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
+
+/-- With the identity in the first variable, `Functor.uncurry.obj F` followed by the extension
+along `e` sends a map `g` in the second variable to the extension of `(F.obj M).map g`. -/
+lemma uncurry_comp_extendFunctor_map_id_prod {D₁ D₂ : Type*} [Category* D₁] [Category* D₂]
+    (F : D₁ ⥤ D₂ ⥤ HomologicalComplex C c) (M : D₁) {X Y : D₂} (g : X ⟶ Y) :
+    (Functor.uncurry.obj F ⋙ e.extendFunctor C).map ((𝟙 M, g) : (M, X) ⟶ (M, Y)) =
+      HomologicalComplex.extendMap ((F.obj M).map g) e := by
+  simp only [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id,
+    NatTrans.id_app, Category.id_comp, extendFunctor_map]
+
+end ComplexShape.Embedding
 
 end
