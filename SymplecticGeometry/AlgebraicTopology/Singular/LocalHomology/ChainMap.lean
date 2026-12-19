@@ -15,7 +15,9 @@ pairs `j : (M, M ∖ S) ⟶ (N, N ∖ T)` induces a chain map `C(M, M ∖ S) ⟶
 relative singular chains of Tau Ceti's `TauCeti.localChainComplex` (`TauCeti.localChainMap`). It
 commutes with the restriction maps `TauCeti.localChainRestriction`, and on homology it is Tau
 Ceti's map of local homology `TauCeti.localHomologyMap`, whose definition this one follows at the
-level of chains.
+level of chains. The identity and composition lemmas `TauCeti.localChainMap_id` and
+`TauCeti.localChainMap_comp` follow Tau Ceti's `TauCeti.localHomologyMap_id` and
+`TauCeti.localHomologyMap_comp` step for step, at the level of chains.
 
 So for monotone maps `Z` and `Z'` from the compact subsets of a space `X` to the subsets of `M`
 and of `N`, with `j ⁻¹' Z' K ⊆ Z K` for every `K`, these chain maps form a morphism
@@ -65,13 +67,14 @@ lemma localChainMap_def {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) :
   (rfl)
 
 /-- The chain map induced by the identity is the restriction map. -/
+@[simp]
 lemma localChainMap_id {S T : Set M} (h : ContinuousMap.id M ⁻¹' T ⊆ S) :
     localChainMap R (ContinuousMap.id M) h = localChainRestriction R h := by
   rw [localChainMap_def, localChainRestriction_def]
   exact congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ (rfl))
 
 /-- The chain maps induced by `j` and `j'` compose to the chain map induced by `j' ∘ j`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma localChainMap_comp {P : Type w} [TopologicalSpace P] (j' : C(N, P)) {S : Set M}
     {T : Set N} {W : Set P} (h : j ⁻¹' T ⊆ S) (h' : j' ⁻¹' W ⊆ T) :
     localChainMap R j h ≫ localChainMap R j' h' =
