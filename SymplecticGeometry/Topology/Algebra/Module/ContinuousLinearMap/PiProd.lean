@@ -9,13 +9,23 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.LinearAlgebra.Prod
 
 /-!
-# Injectivity of a continuous linear map with one column added
+# Products of continuous linear maps: one column added, and projections of `single`
+
+## Injectivity of a continuous linear map with one column added
 
 Over a topological division ring `K`, a continuous linear map `A : V →L[K] W` and a vector
 `z : W` give the continuous linear map `A.coprod (toSpanSingleton K z) : V × K →L[K] W`,
 `(v, t) ↦ A v + t • z`. It is injective exactly when `A` is injective and `z` is not in the
 range of `A` (`ContinuousLinearMap.injective_coprod_toSpanSingleton_iff`); this is
 `LinearMap.injective_coprod_toSpanSingleton_iff` for the underlying linear maps.
+
+## Projections of `single`
+
+For a family `φ` of topological modules, the projection `proj i` onto the factor `i`, composed
+with the inclusion `single R φ j` of the factor `j`, is the identity of `φ i` when `j = i`
+(`ContinuousLinearMap.proj_comp_single_same`) and `0` otherwise
+(`ContinuousLinearMap.proj_comp_single_ne`). These are `LinearMap.proj_comp_single_same` and
+`LinearMap.proj_comp_single_ne` for continuous linear maps, with the same proofs.
 -/
 
 public section
@@ -31,5 +41,22 @@ theorem ContinuousLinearMap.injective_coprod_toSpanSingleton_iff {K V W : Type*}
     Injective (A.coprod (ContinuousLinearMap.toSpanSingleton K z)) ↔
       Injective A ∧ z ∉ A.range :=
   LinearMap.injective_coprod_toSpanSingleton_iff (A : V →ₗ[K] W) z
+
+namespace ContinuousLinearMap
+
+variable (R : Type*) [Semiring R] {ι : Type*} [DecidableEq ι] (φ : ι → Type*)
+  [∀ i, TopologicalSpace (φ i)] [∀ i, AddCommMonoid (φ i)] [∀ i, Module R (φ i)]
+
+/-- The projection onto a factor of a product, composed with the inclusion of that same factor,
+is the identity of the factor. -/
+theorem proj_comp_single_same (i : ι) : (proj i).comp (single R φ i) = .id R (φ i) :=
+  ext <| Pi.single_eq_same i
+
+/-- The projection onto a factor `i` of a product, composed with the inclusion of a factor
+`j ≠ i`, is `0`. -/
+theorem proj_comp_single_ne (i j : ι) (h : i ≠ j) : (proj i).comp (single R φ j) = 0 :=
+  ext <| Pi.single_eq_of_ne h
+
+end ContinuousLinearMap
 
 end
