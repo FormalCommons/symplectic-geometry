@@ -53,8 +53,9 @@ For `k = 0` the boundary subcomplex of `K` is empty, so only `L` contributes, an
 When `L` is a simplex `simplex V`, its boundary subcomplex is `simplexBoundary V`
 (`PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`), so the boundary of the product
 is the union of the products of `K` with `simplexBoundary V` and of the boundary of `K` with
-`simplex V`. For the cylinder `K.orderedProdLex (simplex univ)` on `α ×ₗ Fin 2`, the product of
-`K` with `simplexBoundary univ` is the union of the two ends, the copies of `K` at `0` and at `1`
+`simplex V`. For the cylinder `K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, where the full complex `⊤`
+is `simplex univ` (`PreAbstractSimplicialComplex.simplex_univ`), the product of `K` with
+`simplexBoundary univ` is the union of the two ends, the copies of `K` at `0` and at `1`
 (`PreAbstractSimplicialComplex.orderedProdLex_simplex_singleton`).
 
 ## Main results
@@ -424,14 +425,15 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (hK : K.IsPure k) 
   tauto
 
 /-- If `K` is pure of dimension `k`, the boundary subcomplex of the cylinder
-`K.orderedProdLex (simplex univ)` on `α ×ₗ Fin 2`, as a pseudomanifold of dimension `k + 1`, has
-three pieces: the cylinder `(K.pseudomanifoldBoundary k).orderedProdLex (simplex univ)` on the
-boundary of `K`, and the copies of `K` at the ends `0` and `1`. -/
+`K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, as a pseudomanifold of dimension `k + 1`, has three
+pieces: the cylinder `(K.pseudomanifoldBoundary k).orderedProdLex ⊤` on the boundary of `K`, and
+the copies of `K` at the ends `0` and `1`. -/
 theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_univ_iff (hK : K.IsPure k)
     {σ : Finset (α ×ₗ Fin 2)} :
-    σ ∈ (K.orderedProdLex (simplex univ)).pseudomanifoldBoundary (k + 1) ↔
-      σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex (simplex univ) ∨
+    σ ∈ (K.orderedProdLex ⊤).pseudomanifoldBoundary (k + 1) ↔
+      σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex ⊤ ∨
         σ ∈ K.map (fun a => toLex (a, 0)) ∨ σ ∈ K.map (fun a => toLex (a, 1)) := by
+  rw [← simplex_univ]
   have hV : ∀ t : Finset (Fin 2),
       t ∈ simplexBoundary univ ↔ t ∈ simplex {0} ∨ t ∈ simplex {1} := by
     simp only [mem_simplexBoundary, mem_simplex]
