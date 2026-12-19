@@ -312,6 +312,23 @@ theorem bandCellCharacteristicMap_fst_apply_mem_chart_source
     (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
       (D.closedBall_subset_chart_target p.val)) _ (mem_closedBall_zero_iff.1 w.down.property)
 
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+/-- In the chart `D.chart p`, the characteristic map of the cell of `p` sends a point `w` of the
+unit disc to `√ε • (w, 0)`. -/
+theorem chart_bandCellCharacteristicMap_fst_apply
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) (w : TopCat.disk.{u} m) :
+    D.chart p.val (TopPair.Hom.fst (bandCellCharacteristicMap D m p) w).val =
+      √D.ε • LinearIsometry.piLpExtendByZero 2 ℝ ℝ
+        (Fin.castLEEmb (p.property ▸ manifoldMorseIndex_le_finrank))
+        (w.down : EuclideanSpace ℝ (Fin m)) := by
+  rw [bandCellCharacteristicMap_def, OpenPartialHomeomorph.morseCharacteristicPairMap_fst,
+    OpenPartialHomeomorph.coe_morseCharacteristicMap_apply,
+    ← PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
+  exact OpenPartialHomeomorph.apply_morseCellMap (ψ := (D.chart p.val).toOpenPartialHomeomorph)
+    (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+      (D.closedBall_subset_chart_target p.val)) _ (mem_closedBall_zero_iff.1 w.down.property)
+
 variable {D m} in
 /-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` of the narrow band into the band. -/
 abbrev bandUpperInclusion (D : 𝔬.BandCellChoice a b c) :

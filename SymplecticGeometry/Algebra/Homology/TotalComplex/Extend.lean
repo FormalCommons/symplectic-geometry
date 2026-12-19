@@ -588,27 +588,33 @@ lemma totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n
 
 /-- On the summand of `K` in bidegree `(i, j)`, the isomorphism
 `HomologicalComplex₂.totalExtendIso` is the multiplication by `(t j)⁻¹` followed by the
-inclusion of the summand of the extension of `K` in bidegree `(e₁.f i, e₂.f j)`. -/
+inclusion of the summand of the extension of `K` in bidegree `(i', j')`, where `e₁.f i = i'`
+and `e₂.f j = j'`. -/
 @[reassoc]
 lemma ιTotal_extendXIso_inv_totalExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n')
-    (i : ι₁) (j : ι₂) (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) :
+    (i : ι₁) (j : ι₂) (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) {i' : ι₁'} {j' : ι₂'}
+    (hi : e₁.f i = i') (hj : e₂.f j = j') :
     K.ιTotal c₁₂ i j n hij ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv ≫
         (K.totalExtendIso h).hom.f n' =
-      (t j)⁻¹ • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).inv ≫
-        ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n'
-          (by rw [h.π_f_f, hij, hn])) := by
+      (t j)⁻¹ • ((K.extendFunctorObjXXIso hi hj).inv ≫
+        ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' i' j' n'
+          (by rw [← hi, ← hj, h.π_f_f, hij, hn])) := by
+  subst hi hj
   rw [totalExtendIso_hom_f h K hn, Iso.inv_hom_id_assoc, ιTotal_totalExtendXIso_inv]
 
-/-- On the summand of the extension of `K` in bidegree `(e₁.f i, e₂.f j)`, the inverse of
-`HomologicalComplex₂.totalExtendIso` is the multiplication by `t j` followed by the inclusion
-of the summand of `K` in bidegree `(i, j)`. -/
+/-- On the summand of the extension of `K` in bidegree `(i', j')`, where `e₁.f i = i'` and
+`e₂.f j = j'`, the inverse of `HomologicalComplex₂.totalExtendIso` is the multiplication by
+`t j` followed by the inclusion of the summand of `K` in bidegree `(i, j)`. -/
 @[reassoc]
 lemma ιTotal_totalExtendIso_inv_f {n : ι₁₂} {n' : ι₁₂'} (hn : e₁₂.f n = n') (i : ι₁) (j : ι₂)
-    (hk : ComplexShape.π c₁' c₂' c₁₂' (e₁.f i, e₂.f j) = n') :
-    ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' (e₁.f i) (e₂.f j) n' hk ≫
+    {i' : ι₁'} {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j')
+    (hk : ComplexShape.π c₁' c₂' c₁₂' (i', j') = n') :
+    ((extendFunctor C e₁ e₂).obj K).ιTotal c₁₂' i' j' n' hk ≫
         (K.totalExtendIso h).inv.f n' =
-      t j • ((K.extendFunctorObjXXIso (e₁ := e₁) (e₂ := e₂) rfl rfl).hom ≫
-        K.ιTotal c₁₂ i j n (h.π_eq hn hk) ≫ ((K.total c₁₂).extendXIso e₁₂ hn).inv) := by
+      t j • ((K.extendFunctorObjXXIso hi hj).hom ≫
+        K.ιTotal c₁₂ i j n (h.π_eq hn (by rw [hi, hj, hk])) ≫
+          ((K.total c₁₂).extendXIso e₁₂ hn).inv) := by
+  subst hi hj
   rw [totalExtendIso_inv_f h K hn, ιTotal_totalExtendXIso_hom_assoc, Linear.units_smul_comp,
     Category.assoc]
 
@@ -739,11 +745,8 @@ lemma extendMap_totalCoaugmentation_comp_totalExtendIso_hom :
       HomologicalComplex.extendMap_f _ _ hm, totalCoaugmentationUpInt_f,
       extendXIso_inv_extendColumnMap_f_assoc, totalCoaugmentation_f]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [ιTotal_extendXIso_inv_totalExtendIso_hom_f _ _ hm 0 m (by simp), inv_one, one_smul]
-    subst hm
-    -- The two sides differ only in the column index, `embeddingUpNat.f 0` against `0`, which
-    -- agree by definition.
-    rfl
+    rw [ιTotal_extendXIso_inv_totalExtendIso_hom_f _ _ hm 0 m (by simp) (i' := 0) (by simp) hm,
+      inv_one, one_smul]
   · exact (E.isZero_extend_X _ n (fun m h ↦ hn ⟨m, h⟩)).eq_of_src _ _
 
 end HomologicalComplex₂

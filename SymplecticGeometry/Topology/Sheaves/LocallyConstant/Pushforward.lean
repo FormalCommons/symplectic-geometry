@@ -163,6 +163,22 @@ theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatC
       (locallyConstantModuleCatSheafObjEquiv Y k M U).symm t ⟨f x, x.property⟩ :=
   locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply k M f U t x
 
+/-- The function of the image of a section `t` over an open `V ⊆ Y` under
+`f.locallyConstantModuleCatComap k M` takes the value at `x` that the function of `t` takes at
+`f x`; the open of `Y` is written `op V` and that of `X` is `op ((Opens.map f).obj V)`. -/
+-- A third form of the open, the one that `simp` produces from the pushforward over `op V` by
+-- `Opposite.unop_op`: the pattern `unop U` of the lemma for `U : (Opens Y)ᵒᵖ` does not match `V`.
+@[simp↓]
+theorem
+    Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_op_apply
+    (V : Opens Y) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj (op V))
+    (x : (Opens.map f).obj V) :
+    (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj V))).symm
+        ((f.locallyConstantModuleCatComap k M).hom.app (op V) t) x =
+      (locallyConstantModuleCatSheafObjEquiv Y k M (op V)).symm t ⟨f x, x.property⟩ :=
+  locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply k M f
+    (op V) t x
+
 /-- Composition with an inducing map `f` with dense range is an isomorphism from the sheaf of
 locally constant functions on `Y` to the pushforward of that on `X`, when every point of `Y` has
 arbitrarily small neighbourhoods whose traces on the range of `f` are preconnected. -/
