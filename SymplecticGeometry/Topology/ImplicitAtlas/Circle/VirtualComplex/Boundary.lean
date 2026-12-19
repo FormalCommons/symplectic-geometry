@@ -67,6 +67,31 @@ open TauCeti TauCeti.ImplicitAtlas Pointwise
 
 universe u
 
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- The comparison map of physical boundary pieces maps the complement of the support
+`Z_K ∩ ∂ₓD_(I,J,B)` of a subset `K ⊆ X` into the complement of `Z_K ∩ ∂ₓD_(I',J',B)`
+(`deformationMap_mem_deformationSupport_iff`). Unlike Tau Ceti's
+`mapsTo_deformationBoundaryMap_compl_boundarySupportHom`, `K` need not be compact. -/
+theorem mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (K : Set X) :
+    MapsTo (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)
+      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
+      (Subtype.val ⁻¹' 𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ := fun p hp h ↦ by
+  rw [mem_preimage, coe_deformationBoundaryMap_apply,
+    ImplicitAtlas.Core.deformationMap_mem_deformationSupport_iff] at h
+  exact hp h.1
+
+end TauCeti.ImplicitAtlasWithBoundary
+
 namespace SymplecticGeometry
 
 namespace CircleEquivariantAtlas
@@ -83,7 +108,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 /-! ### The action of the circle on the physical boundary -/
 
 /-- The physical boundary `∂ₓD ⊆ D_(I,J,B)` is invariant under the circle. -/
-@[simp]
 theorem deformationCircleAction_mem_deformationBoundary_iff {I J B : Finset A} {hJB : J ⊆ B}
     (z : Circle) (p : 𝒜.deformationSpace I hJB) :
     𝒮.deformationCircleAction I hJB z p ∈ 𝒜.deformationBoundary I hJB ↔
@@ -207,7 +231,8 @@ theorem forget_map_deformationBoundaryCirclePairSMul_fst_apply (I : Finset A) {J
       g • p := by
   let := 𝒮.deformationBoundaryMulAction I hJB
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
-  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB)) (Y := TopCat.of (𝒜.deformationBoundary I hJB))
+  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
+    (Y := TopCat.of (𝒜.deformationBoundary I hJB))
     (TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩) _ _ p
 
 /-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by the map of pairs induced
@@ -301,7 +326,8 @@ theorem forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply (I : F
       ((𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h).app Y)) p = p := by
   let := 𝒮.deformationBoundaryMulAction I hJB
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
-  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB)) (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (𝟙 _) _ _ p
+  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
+    (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (𝟙 _) _ _ p
 
 /-- **The inclusion of the boundary circle pairs.** The inclusion `∂ₓD ⟶ D_(I,J,B)`, as an
 equivariant map of circle pairs `(∂ₓD, ∂ₓD ∖ Z_K) ⟶ (D_(I,J,B), D_(I,J,B) ∖ Z_K)`. -/
@@ -332,7 +358,8 @@ def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB 
         (g := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩)
         (g' := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
         (a' := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
-        (b' := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩) _ _ _ _ (ConcreteCategory.hom_ext _ _ fun p ↦
+        (b' := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩) _ _ _ _
+        (ConcreteCategory.hom_ext _ _ fun p ↦
         (Core.deformationSpace_smul_def g p.val).symm)).trans <|
       (congrArg₂ (· ≫ ·) (CirclePair.forget_map_ofHom
           (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) _ _)
@@ -350,20 +377,9 @@ theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply (I : Fin
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
   let := 𝒮.deformationMulAction I hJB
   have := 𝒮.deformationContinuousSMul I hJB
-  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB)) (Y := TopCat.of (𝒜.deformationSpace I hJB))
+  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
+    (Y := TopCat.of (𝒜.deformationSpace I hJB))
     (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) _ _ p
-
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- The comparison map of physical boundary pieces maps the complement of the support of `K` into
-the complement of the support of `K`. -/
-theorem mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport {I I' J J' B : Finset A}
-    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (K : Set X) :
-    MapsTo (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)
-      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
-      (Subtype.val ⁻¹' 𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ := fun p hp h ↦ by
-  rw [mem_preimage, ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply,
-    Core.deformationMap_mem_deformationSupport_iff] at h
-  exact hp h.1
 
 /-- **The comparison of the boundary circle pairs.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and an invariant
 set `K`, Tau Ceti's comparison map of physical boundary pieces `deformationBoundaryMap`, as an
@@ -379,7 +395,7 @@ def deformationBoundaryCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I'
     haveI := 𝒮.deformationBoundaryContinuousSMul I' (hJ'J.trans hJB)
     CirclePair.ofHom (TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB))
       (𝒮.deformationBoundaryMap_deformationBoundaryCircleAction hII' hI'J' hJ'J hJB)
-      (mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport hII' hI'J' hJ'J hJB K)
+      (𝒜.mapsTo_deformationBoundaryMap_compl_preimage_deformationSupport hII' hI'J' hJ'J hJB K)
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
@@ -398,7 +414,8 @@ def deformationBoundaryCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I'
         (g := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩)
         (g' := TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB))
         (a' := TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB))
-        (b' := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩) _ _ _ _ (ConcreteCategory.hom_ext _ _ fun p ↦
+        (b' := TopCat.ofHom ⟨(g • ·), continuous_const_smul g⟩) _ _ _ _
+        (ConcreteCategory.hom_ext _ _ fun p ↦
         𝒜.deformationBoundaryMap_smul hII' hI'J' hJ'J hJB g p)).trans <|
       (congrArg₂ (· ≫ ·) (CirclePair.forget_map_ofHom
           (TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)) _ _)
@@ -418,7 +435,8 @@ theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply {I I' J J' B
   have := 𝒮.deformationBoundaryContinuousSMul I hJB
   let := 𝒮.deformationBoundaryMulAction I' (hJ'J.trans hJB)
   have := 𝒮.deformationBoundaryContinuousSMul I' (hJ'J.trans hJB)
-  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB)) (Y := TopCat.of (𝒜.deformationBoundary I' (hJ'J.trans hJB)))
+  exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
+    (Y := TopCat.of (𝒜.deformationBoundary I' (hJ'J.trans hJB)))
     (TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)) _ _ p
 
 end Pairs
@@ -486,7 +504,8 @@ theorem deformationBoundaryCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) 
   NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
     (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK subset_rfl hIJ subset_rfl
       hJB Y p).trans
-      (ContinuousMap.congr_fun (ImplicitAtlasWithBoundary.deformationBoundaryMap_self (𝒜 := 𝒜) hIJ hJB)
+      (ContinuousMap.congr_fun
+        (ImplicitAtlasWithBoundary.deformationBoundaryMap_self (𝒜 := 𝒜) hIJ hJB)
         p)
 
 @[reassoc (attr := simp)]
@@ -552,7 +571,8 @@ def deformationBoundaryCirclePairPresheaf :
     (MulAction.smul_preimage_orbitRel_mk _) I hJB
     (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
   map_id _ := 𝒮.deformationBoundaryCirclePairRestriction_refl _ hJB
-  map_comp _ _ := (𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
+  map_comp _ _ :=
+    (𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
     _ _ _ hJB _ _).symm
 
 @[simp]
@@ -638,7 +658,8 @@ theorem
 /-- The comparisons of the boundary circle pairs commute with their inclusions, as maps of
 K-presheaves on `X/S¹`. -/
 @[reassoc]
-theorem deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafInclusion
+theorem
+    deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafInclusion
     {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
     𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J ≫
         𝒮.deformationBoundaryCirclePairPresheafInclusion I' (hJ'J.trans hJB) =
