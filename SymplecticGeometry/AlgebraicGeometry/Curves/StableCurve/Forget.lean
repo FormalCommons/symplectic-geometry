@@ -152,8 +152,6 @@ components (`TreeCurve.eq_of_contraction_mk_eq`).
   forgotten; `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_contraction_mk`: its
   sphere then embeds; `SymplecticGeometry.StableCurve.TreeCurve.eq_of_contraction_mk_eq`: two such
   components go to different components.
-* `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
-  component of a tree of spheres embeds in its glued curve.
 
 ## References
 
@@ -745,39 +743,6 @@ section Components
 
 variable {C}
 
-/-- In a tree of spheres no node joins a component to itself. -/
-theorem data_fst_ne_data_snd (f : C.Flag) : C.data.fst f ≠ C.data.snd f := by
-  have h := C.isTree.isAcyclic.src_ne_tgt (f, false)
-  rwa [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
-    serreGraph_src, Bool.not_false, flagPoint_false, flagPoint_true, fstPoint_def,
-    sndPoint_def] at h
-
-variable (C) in
-/-- **A component of a tree of spheres embeds in its glued curve**, as a closed subset. -/
-theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
-    Topology.IsClosedEmbedding
-      fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) :=
-  NodalGluing.isClosedEmbedding_mk_sigmaMk data_fst_ne_data_snd w
-
-/-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
-theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
-    ¬ ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) = x := fun h ↦
-  OnePoint.coe_ne_infty 0
-    ((C.isClosedEmbedding_mk_sigmaMk w).injective ((h _).trans (h OnePoint.infty).symm))
-
-/-- Two components of a tree of spheres whose spheres have the same image in the glued curve, point
-by point, are equal. -/
-theorem eq_of_forall_mk_sigmaMk_eq {v w : C.V}
-    (h : ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨v, z⟩ : GluedCurve C.data) = Quotient.mk _ ⟨w, z⟩) :
-    v = w := by
-  by_contra hvw
-  -- Otherwise every point of the sphere of `v` would be a flag point.
-  refine Set.infinite_univ (α := OnePoint ℂ) (((flagPointSet_finite C.data).preimage
-    (sigma_mk_injective (i := v)).injOn).subset fun z _ ↦ ?_)
-  rcases eq_or_mem_flagPointSet_of_gluedRel C.data
-    ((gluedRelSetoid_r _ _ _).1 (Quotient.exact (h z))) with h | h
-  exacts [(hvw (Sigma.mk.inj h).1).elim, h.1]
-
 /-- Each step of the stabilization, and so their composite, collapses each component to a point
 or keeps it in coordinates as a component of the result. -/
 private theorem stabilizeAux_mk_dichotomy (n : ℕ) (C : TreeCurve L) (v : C.V) :
@@ -799,7 +764,7 @@ private theorem stabilizeAux_mk_dichotomy (n : ℕ) (C : TreeCurve L) (v : C.V) 
     · exact .inl ⟨_, fun z ↦ congrArg r.2 (contractBridgeMap_mk_of_fst_eq (d := C.data)
         hu.flagPoint_fst_eq_iff hu.fst_flags_zero_ne_fst_flags_one (x := ⟨v, z⟩) hv)⟩
     · have hstep (z : OnePoint ℂ) :=
-        congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.marking_point_fst_ne hv z)
+        congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hv z)
       exact (ih ⟨v, hv⟩).imp (fun ⟨x, hx⟩ ↦ ⟨x, fun z ↦ (hstep z).trans (hx z)⟩)
         fun ⟨w, hw⟩ ↦ ⟨w, fun z ↦ (hstep z).trans (hw z)⟩
 
@@ -832,7 +797,7 @@ private theorem stabilizeAux_mk_injective (n : ℕ) (C : TreeCurve L) {v v' : C.
         (contractBridgeMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
           hu.fst_flags_zero_ne_fst_flags_one (x := ⟨x, z⟩) hxu))
     have hstep (x : C.V) (hx : x ≠ u) (z : OnePoint ℂ) :=
-      congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.marking_point_fst_ne hx z)
+      congrArg r.2 (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hx z)
     exact congrArg Subtype.val (ih ⟨v, hne v hv⟩ ⟨v', hne v' hv'⟩ w
       (fun z ↦ (hstep v _ z).symm.trans (hv z)) fun z ↦ (hstep v' _ z).symm.trans (hv' z))
 

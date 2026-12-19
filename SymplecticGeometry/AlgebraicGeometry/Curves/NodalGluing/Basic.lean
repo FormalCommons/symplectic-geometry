@@ -75,7 +75,7 @@ theorem flagRel_iff_exists_flagPoint {x y : Σ i, X i} :
 
 /-- **A component injects into the glued curve** when no node joins it to itself: two distinct
 points of one normalization component never have the same class in the glued curve. -/
-theorem injective_mk_sigmaMk (hd : ∀ f, d.fst f ≠ d.snd f) (i : ι) :
+theorem injective_mk_sigmaMk (i : ι) (hd : ∀ f, d.fst f = i → d.snd f ≠ i) :
     Function.Injective fun x : X i ↦ Quotient.mk (gluedRelSetoid d) (⟨i, x⟩ : Σ i, X i) := by
   intro x y h
   rcases (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact h)) with h | h
@@ -83,18 +83,18 @@ theorem injective_mk_sigmaMk (hd : ∀ f, d.fst f ≠ d.snd f) (i : ι) :
   · obtain ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩ := (flagRel_def d _ _).mp h
     · rw [fstPoint_def] at hx
       rw [sndPoint_def] at hy
-      exact (hd f ((Sigma.mk.inj hx).1.symm.trans (Sigma.mk.inj hy).1)).elim
+      exact (hd f (Sigma.mk.inj hx).1.symm (Sigma.mk.inj hy).1.symm).elim
     · rw [sndPoint_def] at hx
       rw [fstPoint_def] at hy
-      exact (hd f ((Sigma.mk.inj hy).1.symm.trans (Sigma.mk.inj hx).1)).elim
+      exact (hd f (Sigma.mk.inj hy).1.symm (Sigma.mk.inj hx).1.symm).elim
 
 /-- **A compact component embeds in the glued curve** as a closed subset, when no node joins it to
 itself, the components are Hausdorff and there are finitely many nodes. -/
 theorem isClosedEmbedding_mk_sigmaMk [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
-    [Finite Flag] (hd : ∀ f, d.fst f ≠ d.snd f) (i : ι) [CompactSpace (X i)] :
+    [Finite Flag] (i : ι) (hd : ∀ f, d.fst f = i → d.snd f ≠ i) [CompactSpace (X i)] :
     Topology.IsClosedEmbedding
       fun x : X i ↦ Quotient.mk (gluedRelSetoid d) (⟨i, x⟩ : Σ i, X i) :=
-  (continuous_quotient_mk'.comp continuous_sigmaMk).isClosedEmbedding (injective_mk_sigmaMk hd i)
+  (continuous_quotient_mk'.comp continuous_sigmaMk).isClosedEmbedding (injective_mk_sigmaMk i hd)
 
 namespace Marking
 
