@@ -47,9 +47,10 @@ namespace LocallyConstant
 
 variable {X Y M : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- A locally constant function on `Y` is, near each point of `X`, constant on the part of the
-range of `e` there, provided that `e` is inducing, has dense range, and each point of `X` has a
-neighbourhood whose trace on the range of `e` is preconnected. -/
+/-- If `e : Y → X` is inducing with dense range, and each point of `X` has a neighbourhood whose
+trace on the range of `e` is preconnected, then for each point `x` of `X`, a locally constant
+function on `Y` takes a single value at all points of `Y` that `e` sends close enough to
+`x`. -/
 theorem exists_eventually_eq_of_isPreconnected_inter_range {e : Y → X} (he : IsInducing e)
     (hd : DenseRange e) (h : ∀ x, ∃ V ∈ 𝓝 x, IsPreconnected (V ∩ range e)) (g : LocallyConstant Y M)
     (x : X) : ∃ c, ∀ᶠ z in 𝓝 x, ∀ y, e y = z → g y = c := by
