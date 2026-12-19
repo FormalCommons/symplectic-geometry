@@ -148,6 +148,7 @@ private def bandCollar (p : BandParam n W) : (𝓡∂ (n + 1)).interiorOpens W :
     rw [← SetLike.mem_coe, ModelWithCorners.coe_interiorOpens, c.apply_mem_interior_iff_pos]
     exact bandDepth_pos p.2⟩
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem isLocalDiffeomorph_bandCollar :
     IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡∂ (n + 1)) ∞ (bandCollar c) := fun p ↦ by
   refine IsLocalDiffeomorphAt.subtypeVal_comp_iff.1 ?_
@@ -160,6 +161,7 @@ private theorem isLocalDiffeomorph_bandCollar :
 private def bandInterior (p : BandParam n W) : (𝓡∂ (n + 1)).interior W :=
   (𝓡∂ (n + 1)).interiorOpensDiffeomorph W ∞ (bandCollar c p)
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem isLocalDiffeomorph_bandInterior :
     IsLocalDiffeomorph ((𝓡 n).prod 𝓘(ℝ)) (𝓡 (n + 1)) ∞ (bandInterior c) := fun p ↦
   (isLocalDiffeomorph_bandCollar c p).comp (hg := Diffeomorph.isLocalDiffeomorph _ _)
@@ -269,6 +271,7 @@ private theorem det_mfderiv_bandParamAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : s
 
 /-! ### The band read in the copies of the interior -/
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem val_bandInterior (p : BandParam n W) :
     (bandInterior c p).val = c (p.1, bandDepth p.2) :=
   ModelWithCorners.coe_interiorOpensDiffeomorph_apply _
@@ -284,11 +287,13 @@ private def copyParam (p : BandParam n W) : (𝓡∂ (n + 1)).interior W :=
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
   (hj.toOpenPartialHomeomorph j).symm (seamCollar c c (.refl _ _ _) p)
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem copyParam_def (p : BandParam n W) :
     have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨bandInterior c p⟩
     copyParam hj p = (hj.toOpenPartialHomeomorph j).symm (seamCollar c c (.refl _ _ _) p) :=
   (rfl)
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem apply_copyParam {p : BandParam n W}
     (hp : seamCollar c c (.refl _ _ _) p ∈ range j) :
     j (copyParam hj p) = seamCollar c c (.refl _ _ _) p := by
@@ -296,12 +301,14 @@ private theorem apply_copyParam {p : BandParam n W}
   rw [copyParam_def]
   exact (hj.toOpenPartialHomeomorph j).right_inv (by rwa [hj.toOpenPartialHomeomorph_target])
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem copyParam_eq {p : BandParam n W} {q : (𝓡∂ (n + 1)).interior W}
     (h : j q = seamCollar c c (.refl _ _ _) p) : copyParam hj p = q := by
   have : Nonempty ((𝓡∂ (n + 1)).interior W) := ⟨q⟩
   rw [copyParam_def, ← h]
   exact (hj.toOpenPartialHomeomorph j).left_inv (by simp)
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 private theorem eventuallyEq_copyParam {p : BandParam n W}
     (hp : seamCollar c c (.refl _ _ _) p ∈ range j) :
     j ∘ copyParam hj =ᶠ[𝓝 p] seamCollar c c (.refl _ _ _) :=
@@ -393,6 +400,7 @@ private def inlRef : signedDepth := ⟨2 / 3, mem_signedDepth.2 ⟨by norm_num, 
 /-- The point `(·, -2/5)` of the band, a fixed point of `t ↦ -4 t - 2`. -/
 private def inrRef : signedDepth := ⟨-2 / 5, mem_signedDepth.2 ⟨by norm_num, by norm_num⟩⟩
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(x, 2/3)`, the seam-collar point is `c (x, 1/2 + (4 t - 2)/4) = c (x, t)` of the first
 copy. -/
 private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).boundary W) :
@@ -405,6 +413,7 @@ private theorem eventually_inlInterior_bandInterior (x : (𝓡∂ (n + 1)).bound
   rw [inlInterior_apply, val_bandInterior, bandParamAffine_fst,
     seamCollar_eq_inl c y hp.le, bandDepth_eq hp.le (signedDepth_lt_one s) (by rw [hA]; ring)]
 
+omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- Near `(x, -2/5)`, the seam-collar point is `c (x, 1/2 + (-4 t - 2)/4) = c (x, -t)` of the second
 copy. -/
 private theorem eventually_inrInterior_bandInterior (x : (𝓡∂ (n + 1)).boundary W) :

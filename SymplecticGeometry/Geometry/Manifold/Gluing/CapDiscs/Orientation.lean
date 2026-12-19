@@ -205,6 +205,7 @@ private def collarPoint (i : ι) (u : annulusParam) : (𝓡∂ 2).interiorOpens 
     rw [← SetLike.mem_coe, ModelWithCorners.coe_interiorOpens, c.apply_mem_interior_iff_pos]
     exact mem_annulusParam.1 u.property⟩
 
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 private theorem val_comp_collarPoint (i : ι) :
     Subtype.val ∘ collarPoint (c := c) (γ := γ) i =
       (c ∘ Prod.map (γ i) id) ∘ (Subtype.val : annulusParam → _) :=
