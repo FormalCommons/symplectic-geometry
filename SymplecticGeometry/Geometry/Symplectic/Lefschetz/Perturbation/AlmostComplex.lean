@@ -26,16 +26,15 @@ charts at the points of `S` are pairwise disjoint, the theorem
 each `x ∈ S` is `J₀` on the closed ball of radius `r`.
 
 The theorem is a corollary of
-`PartialDiffeomorph.exists_compatible_eq_pushforwardAt`
-(`Geometry/Symplectic/Manifold/AlmostComplex/Chart.lean`), the relative extension of
-pushforwards along finitely many partial diffeomorphisms with disjoint images, applied to the
-inverses of the charts, the constant structure `J₀.constSmooth`, the form `2π k σ` (compatible
-with `J` by `TauCeti.SmoothTwoForm.Compatible.smul`) and the background `J`. The inverse of each
-chart pulls `2π k σ` back to `stdForm ι` (`SymplecticGeometry.RescaledUnitaryCharts.eval₂_eq`),
-which is compatible with `J₀` (`SymplecticGeometry.stdForm_compatible`), and
-`TauCeti.SmoothAlmostComplexStructure.chartPushforward_eq_of_almostComplexStructureAt_eq` reads
-the result in the charts. Dividing the form by `2π k` again gives compatibility with `σ`. For
-`k = 0` the radius `r` is negative, so there is nothing to prescribe and `J` itself does.
+`PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq`
+(`Geometry/Symplectic/Manifold/AlmostComplex/Chart.lean`), which prescribes constant compatible
+structures in finitely many Darboux charts with disjoint balls, applied to the charts, the
+constant structure `J₀`, the form `2π k σ` (compatible with `J` by
+`TauCeti.SmoothTwoForm.Compatible.smul`) and the background `J`. Each chart pulls `stdForm ι`
+back to `2π k σ` (`SymplecticGeometry.RescaledUnitaryCharts.eval₂_eq`), and `stdForm ι` is
+compatible with `J₀` (`SymplecticGeometry.stdForm_compatible`). Dividing the form by `2π k`
+again gives compatibility with `σ`. For `k = 0` the radius `r` is negative, so there is nothing
+to prescribe and `J` itself does.
 
 ## Main results
 
@@ -94,30 +93,19 @@ theorem exists_compatible_chartPushforward_eq [T2Space M] [SigmaCompactSpace M]
   have h₀ := hJ.smul hπ
   have hb (x : M) : ball (0 : StdSpace ι) r' ⊆ (D.chart k x).target :=
     D.ball_subset_target_of_le hk x hr'
-  -- The inverses of the charts pull `2π k σ` back to `stdForm ι`, compatible with `J₀`.
-  obtain ⟨J'', hJ'', hJK, hJU⟩ := PartialDiffeomorph.exists_compatible_eq_pushforwardAt h₀ S
-    (fun x ↦ (D.chart k x).symm) (fun _ ↦ (stdComplexStructure ι).constSmooth)
-    (W := fun _ ↦ ball 0 r') (K := fun _ ↦ closedBall 0 r) (fun _ _ ↦ isOpen_ball)
-    (fun x _ ↦ by simpa using hb x) hS (fun _ _ ↦ stdForm ι)
-    (fun _ _ _ _ ↦ by
-      rw [AlmostComplexStructure.constSmooth_almostComplexStructureAt]
-      exact stdForm_compatible)
-    (fun x _ z hz v w ↦ by
-      have hzt := hb x hz
-      rw [SmoothForm.eval₂_smul, smul_eq_mul]
-      refine (D.eval₂_eq hk x _ ((D.chart k x).map_target hzt) _ _).trans ?_
-      have h := (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hzt
-      exact congrArg₂ (fun a b ↦ stdForm ι a b) (h v) (h w))
-    (fun _ _ ↦ isCompact_closedBall 0 r) (fun _ _ ↦ closedBall_subset_ball hrr')
-  refine ⟨J'', ?_, fun x hx z hz ↦ ?_, hJU⟩
-  · exact (SmoothTwoForm.compatible_smul_iff _ hπ).1 hJ''
-  · have hzt := hb x (closedBall_subset_ball hrr' hz)
-    have hy := (D.chart k x).symm.map_source (by simpa using hzt)
-    rw [J''.chartPushforward_eq_of_almostComplexStructureAt_eq (D.chart k x) _ hzt
-      (hJK x hx _ hy (mem_image_of_mem _ hz))]
-    ext w
-    exact (AlmostComplexStructure.constSmooth_apply _ z w).trans
-      (stdComplexStructureCLM_apply w).symm
+  -- The charts pull `2π k σ` back to `stdForm ι`, compatible with `J₀`.
+  obtain ⟨J'', hJ'', hJK, hJU⟩ :=
+    PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq h₀ S (D.chart k)
+      (fun _ ↦ stdForm ι) (fun _ ↦ stdComplexStructure ι) (fun _ _ ↦ stdForm_compatible)
+      (fun x _ y hy v w ↦ by
+        rw [SmoothForm.eval₂_smul, smul_eq_mul]
+        exact D.eval₂_eq hk x y hy v w)
+      (W := fun _ ↦ ball 0 r') (K := fun _ ↦ closedBall 0 r) (fun _ _ ↦ isOpen_ball)
+      (fun x _ ↦ hb x) hS (fun _ _ ↦ isCompact_closedBall 0 r)
+      (fun _ _ ↦ closedBall_subset_ball hrr')
+  refine ⟨J'', (SmoothTwoForm.compatible_smul_iff _ hπ).1 hJ'', fun x hx z hz ↦ ?_, hJU⟩
+  refine ContinuousLinearMap.ext fun w ↦ ?_
+  exact (hJK x hx z hz w).trans (stdComplexStructureCLM_apply w).symm
 
 end RescaledUnitaryCharts
 

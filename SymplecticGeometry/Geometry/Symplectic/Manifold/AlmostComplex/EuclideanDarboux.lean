@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import Mathlib.Data.Finset.Pairwise
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
@@ -31,8 +30,8 @@ comes with a constant almost complex structure `J₀` on `W` whose metric for th
 the inner product, restricts these charts to pairwise disjoint neighbourhoods of the points, and
 glues the pushforwards of the constant structures `J₀` along their inverses to a background
 compatible structure (Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`) with
-the library's `PartialDiffeomorph.exists_compatible_eq_pushforwardAt`. On a small ball around
-the centre of each chart the glued structure is the pushforward of `J₀`, so there its metric is
+the library's `PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq`. On a small ball
+around the centre of each chart the glued structure reads as `J₀`, so there its metric is
 the inner product of `W` read in the chart.
 
 ## Main results
@@ -105,22 +104,14 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
       ((ψ x).open_target.mem_nhds (h0ψ x ▸ (ψ x).map_source (hxψ x)))
   choose r hr0 hrt using hr
   obtain ⟨J₁, hJ₁⟩ := hσ.isNondegenerate.exists_compatible
-  obtain ⟨J, hJ, hJK, -⟩ := PartialDiffeomorph.exists_compatible_eq_pushforwardAt hJ₁
-    Finset.univ (fun x ↦ (ψ x).symm) (fun x ↦ (J₀ x).constSmooth)
+  obtain ⟨J, hJ, hJK, -⟩ := PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq hJ₁
+    Finset.univ ψ form₀ J₀
+    (fun x _ ↦ SymplecticForm.compatible_of_apply_apply_eq_inner (hJ₀ x)) (fun x _ ↦ hψ x)
     (W := fun x ↦ (ψ x).target) (K := fun x ↦ Metric.closedBall 0 (r x))
-    (fun x _ ↦ (ψ x).open_target) (fun x _ ↦ by simp)
+    (fun x _ ↦ (ψ x).open_target) (fun _ _ ↦ subset_rfl)
     (by
       refine (Set.PairwiseDisjoint.attach hUd).mono fun x ↦ image_subset_iff.2 fun p hp ↦ ?_
       exact ((hψs x).le ((ψ x).map_target hp)).2)
-    (fun x _ ↦ form₀ x)
-    (fun x _ p _ ↦ by
-      rw [AlmostComplexStructure.constSmooth_almostComplexStructureAt]
-      exact SymplecticForm.compatible_of_apply_apply_eq_inner (hJ₀ x))
-    (fun x _ p hp v w ↦ by
-      have hp' : (ψ x).symm p ∈ (ψ x).source := (ψ x).map_target hp
-      exact (hψ x _ hp' _ _).trans (congrArg₂ (form₀ x)
-        ((ψ x).mvfderiv_apply_mfderiv_symm_apply (by simp) hp v)
-        ((ψ x).mvfderiv_apply_mfderiv_symm_apply (by simp) hp w)))
     (fun x _ ↦ isCompact_closedBall 0 (r x)) (fun x _ ↦ hrt x)
   refine ⟨J, hJ, fun x₀ hx₀ ↦ ?_⟩
   let x : S := ⟨x₀, hx₀⟩
@@ -132,15 +123,9 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
   obtain ⟨χ, hxχ, hχs, hχc, hχ⟩ := exists_darbouxChart_source_subset (hψ x) (hxψ x) hs
   refine ⟨χ, form₀ x, hxχ, by rw [hχc]; exact h0ψ x, hχ, fun y hy u v ↦ ?_⟩
   obtain ⟨hyψ, hyr⟩ := hχs hy
-  have hy' : (ψ x).symm (ψ x y) ∈ (ψ x).symm.target :=
-    (ψ x).map_target ((ψ x).map_source hyψ)
-  have hJy := hJK x (Finset.mem_univ x) _ hy'
-    ⟨ψ x y, Metric.ball_subset_closedBall hyr, rfl⟩
-  have hpush := J.chartPushforward_eq_of_almostComplexStructureAt_eq (ψ x) (J₀ x).constSmooth
-    ((ψ x).map_source hyψ) hJy
   have hJv : mvfderiv I (ψ x) y (J y v) = J₀ x (mvfderiv I (ψ x) y v) := by
-    rw [← J.chartPushforward_apply_mvfderiv (ψ x) hyψ v, hpush]
-    exact AlmostComplexStructure.constSmooth_apply _ _ _
+    rw [← J.chartPushforward_apply_mvfderiv (ψ x) hyψ v]
+    exact hJK x (Finset.mem_univ x) _ (Metric.ball_subset_closedBall hyr) _
   rw [hχc, hJ.inner_eq_eval₂ y u v, hψ x y hyψ, hJv]
   exact hJ₀ x _ _
 

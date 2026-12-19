@@ -30,12 +30,14 @@ symplectic form `σ₀` on `G` back to a two-form compatible with `J`, then `σ�
 it. Along finitely many partial diffeomorphisms with disjoint images, pushforwards of compatible
 structures extend to one compatible structure that keeps a given background structure off the
 images; the proof follows Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq`,
-for several maps at once and with a background structure. Finally, a chart into `StdSpace ι`
-that pushes `J` forward to the standard structure `J₀` at the image of a point, read in `ι → ℂ`
-through `complexToRealEuclidean` and followed by a continuous complex-linear map into a complex
-normed space, is pseudoholomorphic at that point for multiplication by `i` on the target; and the
-inverse of such a chart, precomposed with a real dilation, is pseudoholomorphic from the constant
-structure `J₀` to `J`.
+for several maps at once and with a background structure. Applied to the inverses of charts
+that pull constant symplectic forms back to `σ`, it gives a compatible structure whose
+pushforward along each chart is a prescribed constant compatible structure. Finally, a chart
+into `StdSpace ι` that pushes `J` forward to the standard structure `J₀` at the image of a point,
+read in `ι → ℂ` through `complexToRealEuclidean` and followed by a continuous complex-linear map
+into a complex normed space, is pseudoholomorphic at that point for multiplication by `i` on the
+target; and the inverse of such a chart, precomposed with a real dilation, is pseudoholomorphic
+from the constant structure `J₀` to `J`.
 
 ## Main declarations
 
@@ -70,6 +72,9 @@ structure `J₀` to `J`.
 * `PartialDiffeomorph.exists_compatible_eq_pushforwardAt`: a compatible structure that is the
   pushforward along each of finitely many partial diffeomorphisms with disjoint images on
   compact sets, and a given background structure off the images.
+* `PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq`: its form for finitely many
+  charts that pull constant symplectic forms back to `σ`: a compatible structure whose
+  pushforward along each chart is a given constant compatible structure on a compact set.
 * `TauCeti.SmoothAlmostComplexStructure.contDiffOn_chartPushforward_toOpenPartialHomeomorph` and
   `TauCeti.SmoothAlmostComplexStructure.contDiffAt_chartPushforward`: on a boundaryless manifold,
   the pushforward along a smooth chart is smooth on its target, and at each point of it; Tau
@@ -337,7 +342,7 @@ namespace PartialDiffeomorph
 
 open TauCeti Bundle Set
 
-variable {E H M E' H' M' : Type*}
+variable {E H M E' H' M' G : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
@@ -410,6 +415,50 @@ theorem exists_compatible_eq_pushforwardAt [T2Space M] [SigmaCompactSpace M]
     (biUnion_mono subset_rfl fun i hi ↦ image_mono (hKW i hi)) hLs
   refine ⟨J, hJ, fun i hi y hy hyK ↦ ?_, hJU⟩
   rw [hJA y (mem_biUnion hi hyK), hL hi (image_mono (hKW i hi) hyK)]
+
+variable [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
+
+/-- **Constant compatible structures in finitely many Darboux charts.** Let `σ` be a two-form on
+a Hausdorff σ-compact manifold `M`, compatible with a smooth almost complex structure `J₁`, and
+let `χ i : M → G`, `i ∈ S`, be finitely many smooth charts into a finite-dimensional normed space
+that pull symplectic forms `form₀ i` on `G` back to `σ` on their sources. Let `J₀ i` be a linear
+complex structure on `G` compatible with `form₀ i`, and `K i ⊆ W i ⊆ (χ i).target` sets with
+`K i` compact and `W i` open, such that the images `χ i ⁻¹ '' W i` are pairwise disjoint. Then
+there is a smooth almost complex structure `J` compatible with `σ` whose pushforward along `χ i`
+is `J₀ i` at every point of `K i`, and which is `J₁` at every point outside the images
+`χ i ⁻¹ '' W i`. -/
+theorem exists_compatible_chartPushforward_apply_eq [T2Space M] [SigmaCompactSpace M]
+    {σ : SmoothTwoForm I M} {J₁ : SmoothAlmostComplexStructure I M} (hJ₁ : σ.Compatible J₁)
+    {κ : Type*} (S : Finset κ) (χ : κ → PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
+    (form₀ : κ → SymplecticForm G) (J₀ : κ → AlmostComplexStructure G)
+    (hJ₀ : ∀ i ∈ S, (form₀ i).Compatible (J₀ i))
+    (hχ : ∀ i ∈ S, ∀ y ∈ (χ i).source, ∀ u v : TangentSpace I y,
+      σ.eval₂ y u v = form₀ i (mvfderiv I (χ i) y u) (mvfderiv I (χ i) y v))
+    {W K : κ → Set G} (hW : ∀ i ∈ S, IsOpen (W i)) (hWt : ∀ i ∈ S, W i ⊆ (χ i).target)
+    (hS : (S : Set κ).PairwiseDisjoint fun i ↦ (χ i).symm '' W i)
+    (hK : ∀ i ∈ S, IsCompact (K i)) (hKW : ∀ i ∈ S, K i ⊆ W i) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      (∀ i ∈ S, ∀ z ∈ K i, ∀ w : G,
+        J.chartPushforward (χ i).toOpenPartialHomeomorph z w = J₀ i w) ∧
+      ∀ y ∉ ⋃ i ∈ S, (χ i).symm '' W i,
+        J.almostComplexStructureAt y = J₁.almostComplexStructureAt y := by
+  obtain ⟨J, hJ, hJK, hJU⟩ := exists_compatible_eq_pushforwardAt hJ₁ S (fun i ↦ (χ i).symm)
+    (fun i ↦ (J₀ i).constSmooth) hW (fun i hi ↦ by simpa using hWt i hi) hS (fun i _ ↦ form₀ i)
+    (fun i hi _ _ ↦ by
+      rw [AlmostComplexStructure.constSmooth_almostComplexStructureAt]
+      exact hJ₀ i hi)
+    (fun i hi p hp v w ↦ by
+      have hpt := hWt i hi hp
+      exact (hχ i hi _ ((χ i).map_target hpt) _ _).trans (congrArg₂ (form₀ i)
+        ((χ i).mvfderiv_apply_mfderiv_symm_apply (by simp) hpt v)
+        ((χ i).mvfderiv_apply_mfderiv_symm_apply (by simp) hpt w)))
+    hK hKW
+  refine ⟨J, hJ, fun i hi z hz w ↦ ?_, hJU⟩
+  have hzt := hWt i hi (hKW i hi hz)
+  have hy := (χ i).symm.map_source (by simpa using hzt)
+  rw [J.chartPushforward_eq_of_almostComplexStructureAt_eq (χ i) _ hzt
+    (hJK i hi _ hy (mem_image_of_mem _ hz))]
+  exact AlmostComplexStructure.constSmooth_apply _ z w
 
 end PartialDiffeomorph
 
