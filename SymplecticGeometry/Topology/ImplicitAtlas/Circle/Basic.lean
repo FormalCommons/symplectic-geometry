@@ -142,6 +142,7 @@ as a local instance. -/
 noncomputable abbrev mulAction (I : Finset A) : MulAction Circle (T I) :=
   MulAction.compHom _ (𝒮.circleAct I)
 
+/-- Under `CircleEquivariantAtlas.mulAction`, `z • x` is `circleAct I z x`. -/
 theorem smul_def (I : Finset A) (z : Circle) (x : T I) :
     (letI := 𝒮.mulAction I; z • x) = 𝒮.circleAct I z x :=
   (rfl)
