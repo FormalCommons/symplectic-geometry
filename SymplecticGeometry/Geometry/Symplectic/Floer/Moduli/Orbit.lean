@@ -48,6 +48,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
 
 ## Main results
 
+* `SymplecticGeometry.Floer.sphericalCapClass_mk_vadd`: gluing a sphere to a raw cap translates its
+  cap class by the class of its Hurewicz image in the period group.
 * `SymplecticGeometry.Floer.DiscClass.mk_vadd`: gluing a sphere to a raw cap translates its disc
   class by the Hurewicz class of the sphere.
 * `SymplecticGeometry.Floer.DiscClass.exists_vadd_mk`: every disc class is a translate of the class
