@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TauCeti.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 
 /-!
 # Contraction by a symmetric operator from a decay of its powers
@@ -151,12 +152,13 @@ theorem norm_exp_neg_apply_sub_projection_le (hA : (A : E →ₗ[ℝ] E).IsSymme
     (hP : IsIdempotentElem P)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     (v : E) : ‖exp (-A) (v - P v)‖ ≤ Real.exp (-α) * ‖v - P v‖ := by
-  have hw : P (v - P v) = 0 := by
-    rw [map_sub, ← mul_apply_eq_comp, hP.eq, sub_self]
-  refine hA.isSelfAdjoint.neg.isSymmetric.norm_exp_apply_le_of_norm_exp_smul_apply_le (K := K)
-    fun n ↦ ?_
-  have h := hu (-n) (neg_nonpos.mpr n.cast_nonneg) (v - P v)
-  rwa [hw, sub_zero, neg_smul, ← smul_neg, mul_neg, ← neg_mul] at h
+  -- This is the stable case for `-A` and the complementary projection `1 - P`.
+  have hA' : ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E).IsSymmetric := by
+    rw [ContinuousLinearMap.toLinearMap_neg]
+    exact hA.isSelfAdjoint.neg.isSymmetric
+  simpa only [sub_apply, one_apply_eq_self] using
+    hA'.norm_exp_apply_projection_le hP.one_sub
+      (ContinuousLinearMap.forward_exponential_bound_neg_one_sub hu) v
 
 end Real
 
@@ -216,9 +218,8 @@ theorem norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
   -- This is the stable case for `-A` and the complementary projection `1 - P`.
   have hA' (u w : E) : ⟪e ((-A) u), e w⟫_ℝ = ⟪e u, e ((-A) w)⟫_ℝ := by
     simpa only [neg_apply, map_neg, inner_neg_left, inner_neg_right, neg_inj] using hA u w
-  refine norm_continuousLinearEquiv_exp_apply_projection_le e hA' hP.one_sub (K := K)
-    (fun t ht w ↦ ?_) v
-  simpa only [smul_neg, ← neg_smul, sub_apply, one_apply_eq_self, neg_mul, mul_neg] using
-    hu (-t) (neg_nonpos.mpr ht) w
+  simpa only [sub_apply, one_apply_eq_self] using
+    norm_continuousLinearEquiv_exp_apply_projection_le e hA' hP.one_sub
+      (forward_exponential_bound_neg_one_sub hu) v
 
 end ContinuousLinearMap
