@@ -33,7 +33,14 @@ the concatenations are the composition maps
 `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` of the negative gradient flow; they
 adapt Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceComp` and its lemmas
-(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`).
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`). They are injective, and
+when no level of `c` is a critical value, the boundary of the space of broken trajectories from `x`
+to `y` is the union of their images over the critical points `z` with `f y < f z < f x`. These
+two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` and
+`SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range`, adapt
+`TauCeti.IsAdaptedPseudoGradient.injective_morseBrokenTrajectorySpaceComp` and
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary_eq_iUnion_range`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
 
 ## Main declarations
 
@@ -51,6 +58,10 @@ adapt Tau Ceti's
   gradient flow, indexed by critical points, with
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_assoc` and
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary`.
+* `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective`: the composition maps are
+  injective.
+* `SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range`: the boundary
+  is the union of the images of the composition maps.
 
 ## References
 
@@ -189,6 +200,33 @@ theorem negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary
     negGradientBrokenTrajectorySpaceComp g hf hc x z y w ∈
       (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y :=
   Flow.brokenTrajectorySpaceConcat_mem_brokenTrajectorySpaceBoundary _ _ _ _ w
+
+/-- **The composition maps are injective**: a composite at `z` is its first factor on the levels
+above `f z` and its second factor on the levels below `f z`. -/
+theorem negGradientBrokenTrajectorySpaceComp_injective (x z y : criticalPoints 𝓘(ℝ, E) f) :
+    Function.Injective (negGradientBrokenTrajectorySpaceComp g hf hc x z y) :=
+  Flow.brokenTrajectorySpaceConcat_injective _ _ _ _
+
+/-- **The boundary of a space of broken trajectories of the negative gradient flow is the union of
+the images of the composition maps.** If no level of `c` is a critical value of `f`, the boundary
+of the space of broken trajectories from `x` to `y` is the union, over the critical points `z` with
+`f y < f z < f x`, of the images of the composition maps at `z`. -/
+theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range
+    (x y : criticalPoints 𝓘(ℝ, E) f) :
+    (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y =
+      ⋃ (z : criticalPoints 𝓘(ℝ, E) f) (_ : f z ∈ Ioo (f y) (f x)),
+        range (negGradientBrokenTrajectorySpaceComp g hf hc x z y) := by
+  rw [Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range (hf.continuous (n := 2))
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
+    fun z hz i ↦ hc i ⟨z, (forall_negGradientFlow_eq_self_iff g hf).1 hz⟩]
+  ext w
+  simp only [mem_iUnion, exists_prop, Subtype.exists]
+  constructor
+  · rintro ⟨z, ⟨hz, hfz⟩, hw⟩
+    exact ⟨z, (forall_negGradientFlow_eq_self_iff g hf).1 hz, hfz, hw⟩
+  · rintro ⟨z, hz, hfz, hw⟩
+    exact ⟨z, ⟨negGradientFlow_eq_self g hf hz, hfz⟩, hw⟩
 
 end Comp
 

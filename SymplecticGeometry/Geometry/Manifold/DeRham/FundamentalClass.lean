@@ -33,7 +33,7 @@ fundamental classes have coefficients `ULift ℤ` and its periods are defined on
 coefficients `ℤ`, so `[C]` is read with coefficients `ℤ` through `TauCeti.uliftIntHomologyIso`.
 The fundamental class is that of the homological orientation of `-o`: Tau Ceti's homological
 orientation of a smooth orientation selects at each point minus the class of a positively oriented
-simplex (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`), and it is the classes
+simplex (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`), and it is the classes
 of positively oriented simplices that integration sees.
 
 ## Proof
