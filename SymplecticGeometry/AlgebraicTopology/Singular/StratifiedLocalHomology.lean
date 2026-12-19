@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
-import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
+public import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
+import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
@@ -29,8 +30,9 @@ first step of his proof of Proposition 6.2.3: it is the line `L.line (σ p)` in 
   (`SymplecticGeometry.nonempty_homology_stratumChains_self_iso`,
   `SymplecticGeometry.isZero_homology_stratumChains_self`). When `¬ σ p ≤ s` they vanish
   (`SymplecticGeometry.isZero_stratumChains_of_not_le`).
-* **The columns.** Since the dimension is strictly monotone on the strata above `σ p`
-  (`TauCeti.IsCellLike.dim_lt_of_lt`), the column of index `i` of
+* **The columns.** Since the dimension is monotone on the strata above `σ p`
+  (`TauCeti.IsCellLike.dim_le_of_le`), and the only stratum above `σ p` of its dimension is `σ p`
+  (`TauCeti.IsCellLike.eq_of_le_of_dim_le`), the column of index `i` of
   `SymplecticGeometry.stratifiedChainsDoubleComplex` is acyclic unless `i = d - dim (σ p)`
   (`SymplecticGeometry.acyclic_stratifiedChainsColumn`), it is zero when `i > d - dim (σ p)`
   (`SymplecticGeometry.isZero_stratifiedChainsColumn_of_lt`), and the column of index
@@ -80,24 +82,12 @@ variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v
 
 section Stratum
 
-/-- The homology of the chains of a stratum is the relative singular homology of the pair
-`(M^{≤s}, M^{≤s} \ {p})`. -/
-private def stratumChainsHomologyIso (X : C) (s : S) (j : ℕ) :
-    (stratumChains C σ p X s).homology j ≅ (stratumPair σ p s).singularHomology X j :=
-  eqToIso (by simp only [stratumChains, TopPair.singularChainComplexFunctor_obj_obj])
-
-/-- The chains of a stratum `t` of the dimension of the stratum of `p` vanish unless `t = σ p`. -/
-private theorem isZero_stratumChains_of_dim_eq (h : TauCeti.IsCellLike σ dim) {t : S}
-    (ht : dim t = dim (σ p)) (hne : t ≠ σ p) (X : C) : IsZero (stratumChains C σ p X t) :=
-  isZero_stratumChains_of_not_le (fun hle ↦
-    (h.dim_lt_of_lt (lt_of_le_of_ne hle (Ne.symm hne))).ne ht.symm) X
-
 /-- The chains of a stratum above the stratum of `p` have zero homology: `p` lies in the boundary
 `M^{<s}` of the manifold with boundary `M^{≤s}`. -/
 theorem isZero_homology_stratumChains_of_lt (h : TauCeti.IsCellLike σ dim) {s : S}
     (hs : σ p < s) (X : C) (j : ℕ) : IsZero ((stratumChains C σ p X s).homology j) :=
   ((h.isManifoldBoundaryPair s).isZero_singularHomology_ofInclusion_of_mem X
-    (mem_preimage.2 hs) j).of_iso (stratumChainsHomologyIso X _ j)
+    (mem_preimage.2 hs) j).of_iso (TopPair.singularChainComplexFunctorHomologyIso _ X j)
 
 /-- The chains of a stratum above the stratum of `p` are acyclic. -/
 theorem acyclic_stratumChains_of_lt (h : TauCeti.IsCellLike σ dim) {s : S} (hs : σ p < s)
@@ -111,7 +101,7 @@ theorem isZero_homology_stratumChains_self (h : TauCeti.IsCellLike σ dim) (X : 
     (hj : (j : ℤ) ≠ dim (σ p)) : IsZero ((stratumChains C σ p X (σ p)).homology j) :=
   ((h.isManifoldBoundaryPair (σ p)).isZero_singularHomology_ofInclusion_of_notMem X
     (mem_preimage.2 le_rfl) (fun hp ↦ lt_irrefl _ (mem_preimage.1 hp)) hj).of_iso
-    (stratumChainsHomologyIso X _ j)
+    (TopPair.singularChainComplexFunctorHomologyIso _ X j)
 
 /-- The homology of the chains of the stratum of `p` in degree `dim (σ p)` is isomorphic to the
 coefficients. -/
@@ -119,7 +109,7 @@ theorem nonempty_homology_stratumChains_self_iso (h : TauCeti.IsCellLike σ dim)
     (hj : (j : ℤ) = dim (σ p)) : Nonempty ((stratumChains C σ p X (σ p)).homology j ≅ X) :=
   let ⟨e⟩ := (h.isManifoldBoundaryPair (σ p)).nonempty_singularHomology_ofInclusion_iso_of_notMem
     X (mem_preimage.2 le_rfl) (fun hp ↦ lt_irrefl _ (mem_preimage.1 hp)) hj
-  ⟨stratumChainsHomologyIso X _ j ≪≫ e⟩
+  ⟨TopPair.singularChainComplexFunctorHomologyIso _ X j ≪≫ e⟩
 
 end Stratum
 
@@ -164,18 +154,13 @@ inclusion of that summand as inverse
 (`SymplecticGeometry.stratifiedChainsColumnIsoStratumChains_inv`). -/
 def stratifiedChainsColumnIsoStratumChains (h : TauCeti.IsCellLike σ dim) (i : ℕ)
     (hi : (i : ℤ) = d - dim (σ p)) :
-    stratifiedChainsColumn p L d i ≅ stratumChains C σ p (L.line (σ p)) (σ p) where
-  hom := biproduct.π (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
-    ⟨σ p, by omega⟩
-  inv := biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
-    ⟨σ p, by omega⟩
-  hom_inv_id := biproduct.hom_ext' _ _ fun t ↦ by
-    by_cases ht : t.val = σ p
-    · obtain ⟨t, ht'⟩ := t
-      obtain rfl : t = σ p := ht
-      simp
-    · exact (isZero_stratumChains_of_dim_eq h (by have := t.property; omega) ht _).eq_of_src _ _
-  inv_hom_id := biproduct.ι_π_self _ _
+    stratifiedChainsColumn p L d i ≅ stratumChains C σ p (L.line (σ p)) (σ p) :=
+  let s : {t : S // dim t = d - i} := ⟨σ p, by omega⟩
+  (TauCeti.biproductSubtypeIsoOfIsZero _ (· = s) fun t ht ↦
+      isZero_stratumChains_of_not_le (fun hle ↦ ht (Subtype.ext
+        (h.eq_of_le_of_dim_le hle (by have := t.property; omega)).symm)) _).symm ≪≫
+    biproductUniqueIso (Subtype.restrict (· = s)
+      fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
 
 /-- The isomorphism `stratifiedChainsColumnIsoStratumChains` is the projection onto the summand of
 the stratum of `p`. -/
@@ -184,8 +169,8 @@ theorem stratifiedChainsColumnIsoStratumChains_hom (h : TauCeti.IsCellLike σ di
     (hi : (i : ℤ) = d - dim (σ p)) :
     (stratifiedChainsColumnIsoStratumChains p L d h i hi).hom =
       biproduct.π (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
-        ⟨σ p, by omega⟩ :=
-  (rfl)
+        ⟨σ p, by omega⟩ := by
+  simp [stratifiedChainsColumnIsoStratumChains]
 
 /-- The inverse of `stratifiedChainsColumnIsoStratumChains` is the inclusion of the summand of the
 stratum of `p`. -/
@@ -194,8 +179,8 @@ theorem stratifiedChainsColumnIsoStratumChains_inv (h : TauCeti.IsCellLike σ di
     (hi : (i : ℤ) = d - dim (σ p)) :
     (stratifiedChainsColumnIsoStratumChains p L d h i hi).inv =
       biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
-        ⟨σ p, by omega⟩ :=
-  (rfl)
+        ⟨σ p, by omega⟩ := by
+  simp [stratifiedChainsColumnIsoStratumChains]
 
 end Columns
 
@@ -211,7 +196,7 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 stratified chains in degree `i + j`, where `i = d - dim (σ p)`. Its inverse is induced by the
 projection of the double complex onto its column `i`
 (`HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv`), followed by the projection of
-that column onto the summand of `σ p` (`stratifiedChainsColumnIsoStratumChains_hom`). -/
+that column onto the summand of `σ p` (`stratifiedChainsHomologyIso_inv`). -/
 def stratifiedChainsHomologyIso (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
     (hi : (i : ℤ) = d - dim (σ p)) :
     (stratumChains C σ p (L.line (σ p)) (σ p)).homology j ≅
@@ -224,6 +209,24 @@ def stratifiedChainsHomologyIso (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
         (stratifiedChainsDoubleComplexXIso p L d h k).symm)
       (((isZero_stratifiedChainsColumn_of_lt p L d h (by omega)).of_iso
         (stratifiedChainsDoubleComplexXIso p L d h (i + 1))).eq_of_src _ _) j
+
+/-- The inverse of `stratifiedChainsHomologyIso` is the inverse of the assembly isomorphism
+`HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` of the double complex at its column
+`i = d - dim (σ p)`, followed by the map induced in homology by the projection of that column onto
+the summand of the stratum of `p`. -/
+theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
+    (hi : (i : ℤ) = d - dim (σ p)) :
+    (stratifiedChainsHomologyIso p L d h i j hi).inv =
+      (HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero _ i
+          (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
+            (stratifiedChainsDoubleComplexXIso p L d h k).symm)
+          (((isZero_stratifiedChainsColumn_of_lt p L d h (by omega)).of_iso
+            (stratifiedChainsDoubleComplexXIso p L d h (i + 1))).eq_of_src _ _) j).inv ≫
+        HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
+          biproduct.π
+            (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
+            ⟨σ p, by omega⟩) j := by
+  simp [stratifiedChainsHomologyIso]
 
 /-- The stratified chains are exact in degrees below `d - dim (σ p)`. -/
 theorem exactAt_stratifiedChains_of_lt (h : TauCeti.IsCellLike σ dim) {n : ℕ}
