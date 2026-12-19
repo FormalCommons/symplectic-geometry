@@ -7,17 +7,17 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.UnitInterval
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # Broken flow lines on a simplex
 
 The flow lines of `Floer.simplexFlowField n` on the simplex `orderPolytope (Fin n)` are the
-`Floer.SimplexFlowLine n` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex`. This
-file counts the non-constant ones up to translation of time, chains them into broken lines that
-run from the top vertex `n` down to `0`, and shows that these chains are in bijection with the
-cube `[0, 1]ⁿ⁻¹`.
+`Floer.SimplexFlowLine n` of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic`. This file counts the
+non-constant ones up to translation of time, chains them into broken lines that run from the
+top vertex `n` down to `0`, and shows that these chains are in bijection with the cube `[0, 1]ⁿ⁻¹`.
 
 The non-constant flow lines, those whose two end vertices differ, form a sub-action
 `Floer.SimplexFlowLine.nonconst n` of the action of `ℝ` by translations, and
