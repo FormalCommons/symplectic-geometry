@@ -374,7 +374,8 @@ strictly increasing. -/
 theorem pi_mul_apply_div_two_mem_Ioo (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fin n}
     (h1 : ℓ s k ≠ 1) : π * ℓ s k / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
   have hk := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
-  exact pi_mul_div_two_mem_Ioo_of_mem_Ico ⟨hk.1, lt_of_le_of_ne hk.2 h1⟩
+  exact
+    pi_mul_div_two_mem_Ioo_of_mem_Ioo ⟨neg_one_lt_zero.trans_le hk.1, lt_of_le_of_ne hk.2 h1⟩
 
 /-- The ratios of a flow line lie in `[0, 1]`. -/
 theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j ∈ Icc (0 : ℝ) 1 := by
