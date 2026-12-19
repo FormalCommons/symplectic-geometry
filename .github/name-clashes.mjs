@@ -41,7 +41,7 @@
 // clear a name, remove the library's declaration if Tau Ceti's says the
 // same or more, and move its uses to Tau Ceti's, specialized where needed;
 // rename it if not (AGENTS.md, *Use what exists*, and *Files* for a public
-// copy of a declaration that Tau Ceti keeps `private`).
+// copy of a declaration that Tau Ceti kept `private`).
 import fs from 'node:fs';
 import path from 'node:path';
 
