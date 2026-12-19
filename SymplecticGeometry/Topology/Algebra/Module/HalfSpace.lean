@@ -31,8 +31,8 @@ uniquely to the closed one (`LocallyConstant.comap_bijective_of_isPreconnected_i
 
 ## Main results
 
-* `ContinuousLinearMap.closure_setOf_pos`: for `f ≠ 0`, the closure of `{x | 0 < f x}` in `E` is
-  `{x | 0 ≤ f x}`.
+* `ContinuousLinearMap.closure_setOfPred_pos`: for `f ≠ 0`, the closure of `{x | 0 < f x}` in
+  `E` is `{x | 0 ≤ f x}`; this holds on any real topological vector space.
 * `ContinuousLinearMap.dense_openHalfSpace`: the open half-space is dense in the closed one.
 * `ContinuousLinearMap.exists_isPreconnected_inter_openHalfSpace`: every point of the closed
   half-space has arbitrarily small neighbourhoods whose traces on the open half-space are
@@ -44,6 +44,16 @@ public section
 open Set Topology
 
 namespace ContinuousLinearMap
+
+/-- The closure of the set where a nonzero continuous linear functional `f` is positive is the
+set where it is nonnegative. -/
+theorem closure_setOfPred_pos {E : Type*} [AddCommGroup E] [TopologicalSpace E]
+    [ContinuousAdd E] [Module ℝ E] [ContinuousSMul ℝ E] (f : StrongDual ℝ E) (hf : f ≠ 0) :
+    closure {x : E | 0 < f x} = {x : E | 0 ≤ f x} := by
+  have h₁ : {x : E | 0 < f x} = f ⁻¹' Ioi 0 := rfl
+  have h₂ : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := rfl
+  rw [h₁, h₂, ← (f.isOpenMap_of_ne_zero hf).preimage_closure_eq_closure_preimage f.continuous,
+    closure_Ioi]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : StrongDual ℝ E)
 
@@ -66,18 +76,10 @@ theorem image_coe_openHalfSpace :
   rw [coe_openHalfSpace, Subtype.image_preimage_coe]
   exact inter_eq_right.mpr fun _ h ↦ mem_ofPred.mpr (le_of_lt h)
 
-/-- The closure of the set where a nonzero continuous linear functional `f` is positive is the
-set where it is nonnegative. -/
-theorem closure_setOf_pos (hf : f ≠ 0) : closure {x : E | 0 < f x} = {x : E | 0 ≤ f x} := by
-  have h₁ : {x : E | 0 < f x} = f ⁻¹' Ioi 0 := rfl
-  have h₂ : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := rfl
-  rw [h₁, h₂, ← (f.isOpenMap_of_ne_zero hf).preimage_closure_eq_closure_preimage f.continuous,
-    closure_Ioi]
-
 /-- For a nonzero continuous linear functional `f`, the open half-space `{x | 0 < f x}` is dense
 in the closed half-space `{x | 0 ≤ f x}`. -/
 theorem dense_openHalfSpace (hf : f ≠ 0) : Dense (f.openHalfSpace : Set {x : E | 0 ≤ f x}) := by
-  rw [Subtype.dense_iff, image_coe_openHalfSpace, closure_setOf_pos f hf]
+  rw [Subtype.dense_iff, image_coe_openHalfSpace, closure_setOfPred_pos f hf]
 
 /-- Every point of the closed half-space `{x | 0 ≤ f x}` has arbitrarily small neighbourhoods
 whose traces on the open half-space are preconnected: the traces of open balls, which are

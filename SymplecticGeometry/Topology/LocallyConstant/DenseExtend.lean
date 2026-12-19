@@ -108,7 +108,8 @@ theorem comap_restrictPreimage_bijective_of_isPreconnected_inter_range (e : C(Y,
       (comap (e.restrictPreimage U) : LocallyConstant U M → LocallyConstant (e ⁻¹' U) M) := by
   refine comap_bijective_of_isPreconnected_inter_range _ (U.restrictPreimage_isInducing he)
     ?_ fun z ↦ ?_
-  · change Dense (range (U.restrictPreimage e))
+  · -- Mathlib has no lemma for the coercion of `ContinuousMap.restrictPreimage`.
+    change Dense (range (U.restrictPreimage e))
     rw [range_restrictPreimage]
     exact hd.preimage hU.isOpenMap_subtypeVal
   · obtain ⟨V, hV, -, hVc⟩ :=
