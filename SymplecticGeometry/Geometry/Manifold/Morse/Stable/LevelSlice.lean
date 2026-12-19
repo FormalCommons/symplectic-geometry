@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Diffeomorph
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
@@ -31,6 +33,9 @@ point lies on the same trajectory. So the library's results on the map to a leve
 (`Flow/LevelCrossing.lean`), apply to the flow of `X`: the level point is `C^n` at `x`, and the
 kernel of its derivative is the line through `X x`. As `f` composed with the level point is
 constant near `x`, that derivative takes values in the kernel of `df` at the crossing point.
+For a `C^n` function `f`, the library's `Flow.levelSliceDiffeomorph` then makes the level point a
+`C^n` diffeomorphism between any two smoothly embedded slices of `W^u(a) ∩ W^s(b)` on levels
+strictly between `f b` and `f a`.
 
 ## Main results
 
@@ -67,6 +72,8 @@ constant near `x`, that derivative takes values in the kernel of `df` at the cro
   the line through `X`.
 * `TauCeti.IsAdaptedPseudoGradient.range_mfderiv_levelPoint_le_ker`: its derivative takes values
   in the kernel of `df` at the crossing point.
+* `TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph`: the level point is a `C^n`
+  diffeomorphism between two smoothly embedded level slices of `W^u(a) ∩ W^s(b)`.
 
 ## References
 
@@ -278,6 +285,88 @@ theorem range_mfderiv_levelPoint_le_ker {a b x : M}
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (hX.levelPoint d x)).ker :=
   range_mfderiv_le_ker_mfderiv_of_eventually_eq
     ((hX.eventually_exists_apply_flow_eq hx hbd hda).mono fun _ hy ↦ hX.apply_levelPoint hy)
+
+/-! ### The flow between two level slices of a connecting set -/
+
+section LevelSliceDiffeomorph
+
+variable {F F' G G' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F'] [TopologicalSpace G] [TopologicalSpace G'] {J : ModelWithCorners ℝ F G}
+  {J' : ModelWithCorners ℝ F' G'} {n : ℕ∞} {a b : M} {c' : ℝ}
+
+/-- **The flow between two level slices of a connecting set is a diffeomorphism.** Let `f` be
+`C^n`, `1 ≤ n`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
+`W^u(a) ∩ W^s(b) ∩ {f = c}` and `W^u(a) ∩ W^s(b) ∩ {f = c'}` any manifold structures for which
+their inclusions into `M` are `C^n` smooth embeddings. Then the level point on `c'` is a `C^n`
+diffeomorphism from the first slice onto the second
+(`TauCeti.IsAdaptedPseudoGradient.coe_levelSliceDiffeomorph_apply`), whose inverse is the level
+point on `c` (`TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph_symm`). It is
+`Flow.levelSliceDiffeomorph` for the flow of `X`, so its underlying homeomorphism is Tau Ceti's
+`Flow.levelSliceHomeomorph` (`TauCeti.IsAdaptedPseudoGradient.toHomeomorph_levelSliceDiffeomorph`),
+with the smoothness of the level point from
+`TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`. -/
+noncomputable def levelSliceDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    [ChartedSpace G ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})]
+    [ChartedSpace G' ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J' 𝓘(ℝ, E) n
+      (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) → M)) :
+    ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) ≃ₘ^n⟮J, J'⟯
+      ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) :=
+  Flow.levelSliceDiffeomorph (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
+    (hf.continuous.continuousOn)
+    (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+      (ne_of_apply_ne f (hc.1.trans hc.2).ne') hy)
+    (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc.1 hc.2).exists)
+    (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc'.1
+      hc'.2).exists) hι hι'
+    (fun _ hy ↦ (hX.contMDiffAt_levelPoint hy.1 hc'.1 hc'.2 hn (hf _)).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ (hX.levelPoint_def c' z).symm))
+    (fun _ hy ↦ (hX.contMDiffAt_levelPoint hy.1 hc.1 hc.2 hn (hf _)).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ (hX.levelPoint_def c z).symm))
+
+variable (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f) (hc : f b < c ∧ c < f a)
+  (hc' : f b < c' ∧ c' < f a)
+  [ChartedSpace G ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})]
+  [ChartedSpace G' ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'})]
+  (hι : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+    (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c}) → M))
+  (hι' : Manifold.IsSmoothEmbedding J' 𝓘(ℝ, E) n
+    (Subtype.val : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c'}) → M))
+
+/-- The flow diffeomorphism between level slices of a connecting set sends a point of the slice
+at `c` to its level point on `c'`. -/
+@[simp]
+theorem coe_levelSliceDiffeomorph_apply
+    (y : ↥(hX.flow.unstableSet a ∩ hX.flow.stableSet b ∩ {x | f x = c})) :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι' y : M) = hX.levelPoint c' y := by
+  rw [levelSliceDiffeomorph, Flow.coe_levelSliceDiffeomorph_apply, levelPoint_def]
+
+/-- The homeomorphism underlying the flow diffeomorphism between level slices of a connecting set
+is Tau Ceti's `Flow.levelSliceHomeomorph` for the flow of `X`. -/
+theorem toHomeomorph_levelSliceDiffeomorph :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι').toHomeomorph =
+      Flow.levelSliceHomeomorph (hX.flow.isInvariant_unstableSet_inter_stableSet a b)
+        hf.continuous.continuousOn
+        (fun _ hy ↦ hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet
+          (ne_of_apply_ne f (hc.1.trans hc.2).ne') hy)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc.1 hc.2).exists)
+        (fun _ hy ↦
+          (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hc'.1 hc'.2).exists) := by
+  rw [levelSliceDiffeomorph, Flow.toHomeomorph_levelSliceDiffeomorph]
+
+/-- The inverse of the flow diffeomorphism from the level slice at `c` of a connecting set to the
+one at `c'` is the flow diffeomorphism from the slice at `c'` to the one at `c`. -/
+@[simp]
+theorem levelSliceDiffeomorph_symm :
+    (hX.levelSliceDiffeomorph hn hf hc hc' hι hι').symm =
+      hX.levelSliceDiffeomorph hn hf hc' hc hι' hι := by
+  rw [levelSliceDiffeomorph, levelSliceDiffeomorph, Flow.levelSliceDiffeomorph_symm]
+
+end LevelSliceDiffeomorph
 
 end IsAdaptedPseudoGradient
 

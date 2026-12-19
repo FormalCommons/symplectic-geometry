@@ -25,8 +25,8 @@ to `0`; in the middle it follows a path in `S` joining the two values so reached
 
 ## References
 
-* J. Milnor, *Morse theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
-  §3 (attaching a handle).
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963, §3 (attaching a handle).
 -/
 
 public section
