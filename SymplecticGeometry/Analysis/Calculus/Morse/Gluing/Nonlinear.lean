@@ -55,7 +55,7 @@ variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
 
 /-- **At most one orbit segment through the box from an entrance disc to an exit disc.** Let `Φ`
 be a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`, satisfy
-the box estimates of the λ-lemma with a slope bound `S` (the hypotheses on the time-`s` maps of
+the box estimates of the λ-lemma with a slope bound `S` (as they do under the hypotheses of
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`). Let the entrance disc be the graph
 `{(g₀ w, w)}` of an `S`-Lipschitz map `g₀` on a set `D ⊆ closedBall 0 r` of `Eᵤ`, with values in
 the ball of radius `r`, and the exit disc the graph `{(z, h₀ z)}` of an `S'`-Lipschitz map `h₀`
