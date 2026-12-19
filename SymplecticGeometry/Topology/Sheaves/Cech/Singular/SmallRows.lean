@@ -297,7 +297,7 @@ private lemma pi_π_f_cechSingularCosimplicial_map_f_cechSingularSmallCoaugmenta
       (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
         (openCoverTupleIntersection_subset U b (g.toOrderHom 0))).f q c := by
   refine (cechSingularCosimplicial_map_f_π_apply L U g q b _).trans ?_
-  refine (congrArg _ ((pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q 0 _ _).trans
+  refine (congrArg _ ((cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 _ _).trans
     (cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply L U _ q c))).trans ?_
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
     smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback]
@@ -374,10 +374,10 @@ private lemma δ_zero_comp_cechSingularExtraCodegeneracy (n q : ℕ) :
   -- The terms of the row are the columns of the double complex only up to
   -- `cechSingularBicomplexRowIso`, so the steps are composed as terms.
   refine (congrArg (cochainComplexEval _ q τ)
-    (pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q n a _)).trans ?_
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q n a _)).trans ?_
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ h)
-    ((cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply L U q (n + 1) _ _).trans
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (n + 1) _ _).trans
       (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 0) q _ x))).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
   refine (restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_zero _ a) _ _
@@ -414,20 +414,20 @@ private lemma map_comp_cechSingularExtraCodegeneracy (q : ℕ) {m n : ℕ} (α :
     exact h₁
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
   refine (congrArg (cochainComplexEval _ q τ)
-    (pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q n a _)).trans ?_
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q n a _)).trans ?_
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ h)
-    ((cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply L U q (n + 1) _ _).trans
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (n + 1) _ _).trans
       (cechSingularCosimplicial_map_f_π_apply L U α' q _ x))).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
   refine (restrictCochainComplexValue_pi_π_congr L U (hα _ a) _ h₁ h₂ x).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ h₂)
-    (cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply L U q (m + 1) _ x)).symm.trans
+    (cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (m + 1) _ x)).symm.trans
     ?_
   symm
   refine (congrArg (cochainComplexEval _ q τ)
     ((cechSingularCosimplicial_map_f_π_apply L U α q a _).trans (congrArg _
-      (pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q m _ _)))).trans ?_
+      (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q m _ _)))).trans ?_
   refine (subsetCochainComplexPullback_eval L
     (openCoverTupleIntersection_subset_comp U a α.toOrderHom) q
     ((cechSingularBicomplexπ L U _ (a ∘ α.toOrderHom)).f q
@@ -451,10 +451,10 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
   have h := exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
   refine (congrArg (cochainComplexEval _ q τ)
-    (pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q 0 a _)).trans ?_
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 a _)).trans ?_
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U 0 q _ a τ).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ h)
-    ((cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply L U q (0 + 1) _ _).trans
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (0 + 1) _ _).trans
       (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 1) q _ x))).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
   refine (restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_one _ a) _ _
@@ -462,10 +462,10 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
       TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
         (openCoverTupleIntersection_subset U a 0) τ⟩) x).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ _)
-    (cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply L U q 0 _ x)).symm.trans ?_
+    (cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q 0 _ x)).symm.trans ?_
   symm
   refine (congrArg (cochainComplexEval _ q τ)
-    (pi_π_f_cechSingularBicomplexRowIso_hom_f_apply L U q 0 a _)).trans ?_
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 a _)).trans ?_
   exact (cochainComplexEval_cechSingularSmallCoaugmentation L U a q _ τ).trans
     (smallCochainComplexOfFamilyEval_cechSingularSmallRetraction L U q _ _)
 
