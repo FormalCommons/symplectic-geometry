@@ -15,11 +15,11 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Splitting a quadratic form into a positive and a negative definite part
 
-Throughout, `K` is a linearly ordered field and `Q` a quadratic form on a `K`-vector space `V`.
-We say informally that `Q` is *adapted* to a pair of subspaces `(U, W)` if `U` and `W` are
-complementary, `Q` is positive definite on `U` and `Q` is negative definite on `W`. As in Mathlib's
-`exists_finrank_eq_sigNeg_and_negDef`, the last two conditions are written
-`(Q.restrict U).PosDef` and `((-Q).restrict W).PosDef`; no new predicate is introduced.
+Except for the first three results below, `K` is a linearly ordered field and `Q` a quadratic
+form on a `K`-vector space `V`. We say informally that `Q` is *adapted* to a pair of subspaces
+`(U, W)` if `U` and `W` are complementary, `Q` is positive definite on `U` and `Q` is negative
+definite on `W`. As in Mathlib's `exists_finrank_eq_sigNeg_and_negDef`, the last two conditions
+are written `(Q.restrict U).PosDef` and `((-Q).restrict W).PosDef`; no new predicate is introduced.
 
 This file shows that, in finite dimension, a quadratic form is nondegenerate exactly when it is
 adapted to some pair, and that the second subspace of such a pair can be taken of dimension
@@ -36,8 +36,13 @@ least `N ∘ p`, which is positive away from `W`.
 
 * `QuadraticForm.exists_isCompl_posDef_negDef`: a nondegenerate form is adapted to some pair
   `(U, W)` with `finrank W = sigNeg Q`.
-* `QuadraticForm.radical_eq_bot_of_isCompl`, `QuadraticForm.nondegenerate_associated_of_isCompl`:
-  a form adapted to some pair has trivial radical, so it is nondegenerate.
+* `QuadraticForm.disjoint_of_posDef_negDef`: a subspace on which a form is positive definite
+  and one on which it is negative definite meet only in `0`.
+* `QuadraticForm.radical_eq_bot_of_codisjoint`,
+  `QuadraticForm.nondegenerate_associated_of_codisjoint`: a form that is positive definite on `U`
+  and negative definite on a subspace `W` with `U ⊔ W = ⊤` has trivial radical, so it is
+  nondegenerate. These two, and the previous one, hold over any linearly ordered commutative ring
+  (with `2` invertible for nondegeneracy).
 * `QuadraticForm.exists_posDef_negDef_posDef`: for complementary `U`, `W` and `U'` disjoint
   from `W`, some form is adapted to `(U, W)` and positive definite on `U'`.
 * `QuadraticForm.exists_posDef_negDef_negDef`: the same with the roles of the two signs swapped.
@@ -49,17 +54,31 @@ namespace QuadraticForm
 
 open Module
 
-variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-  [AddCommGroup V] [Module K V]
+section CommRing
+
+variable {R V : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+  [AddCommGroup V] [Module R V]
+
+/-- A subspace on which a quadratic form is positive definite meets a subspace on which it is
+negative definite only in `0`. -/
+theorem disjoint_of_posDef_negDef {Q : QuadraticForm R V} {U W : Submodule R V}
+    (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef) : Disjoint U W := by
+  rw [Submodule.disjoint_def]
+  intro x hxU hxW
+  by_contra hx
+  have hpos := hU ⟨x, hxU⟩ (by simpa using hx)
+  have hneg := hW ⟨x, hxW⟩ (by simpa using hx)
+  simp only [QuadraticMap.restrict_apply, neg_apply] at hpos hneg
+  linarith
 
 /-- A quadratic form that is positive definite on a subspace `U` and negative definite on a
-complement `W` of `U` has trivial radical. -/
-theorem radical_eq_bot_of_isCompl {Q : QuadraticForm K V} {U W : Submodule K V}
-    (hUW : IsCompl U W) (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef) :
+subspace `W` with `U ⊔ W = ⊤` has trivial radical. -/
+theorem radical_eq_bot_of_codisjoint {Q : QuadraticForm R V} {U W : Submodule R V}
+    (hUW : Codisjoint U W) (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef) :
     Q.radical = ⊥ := by
   rw [Submodule.eq_bot_iff]
   intro x hx
-  obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp (hUW.sup_eq_top ▸ Submodule.mem_top (x := x))
+  obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp (hUW.eq_top ▸ Submodule.mem_top (x := x))
   -- Adding the radical vector `u + w` to `-w` does not change the value of `Q`.
   have hQ : Q u = Q w := by
     have := (QuadraticMap.mem_radical_iff'.mp hx).2 (-w)
@@ -67,24 +86,26 @@ theorem radical_eq_bot_of_isCompl {Q : QuadraticForm K V} {U W : Submodule K V}
   have hu0 : 0 ≤ Q u := by simpa using hU.nonneg ⟨u, hu⟩
   have hw0 : 0 ≤ -Q w := by simpa using hW.nonneg ⟨w, hw⟩
   have hu' : u = 0 := by
-    by_contra h
-    have := hU ⟨u, hu⟩ (by simpa using h)
-    simp only [QuadraticMap.restrict_apply] at this
-    linarith
+    simpa using hU.anisotropic ⟨u, hu⟩ (by simp only [QuadraticMap.restrict_apply]; linarith)
   have hw' : w = 0 := by
-    by_contra h
-    have := hW ⟨w, hw⟩ (by simpa using h)
-    simp only [QuadraticMap.restrict_apply, neg_apply] at this
-    linarith
+    simpa using hW.anisotropic ⟨w, hw⟩
+      (by simp only [QuadraticMap.restrict_apply, neg_apply]; linarith)
   rw [hu', hw', add_zero]
 
 /-- A quadratic form that is positive definite on a subspace `U` and negative definite on a
-complement `W` of `U` is nondegenerate: its associated bilinear form is nondegenerate. -/
-theorem nondegenerate_associated_of_isCompl {Q : QuadraticForm K V} {U W : Submodule K V}
-    (hUW : IsCompl U W) (hU : (Q.restrict U).PosDef) (hW : ((-Q).restrict W).PosDef) :
+subspace `W` with `U ⊔ W = ⊤` is nondegenerate: its associated bilinear form is
+nondegenerate. -/
+theorem nondegenerate_associated_of_codisjoint [Invertible (2 : R)] {Q : QuadraticForm R V}
+    {U W : Submodule R V} (hUW : Codisjoint U W) (hU : (Q.restrict U).PosDef)
+    (hW : ((-Q).restrict W).PosDef) :
     (QuadraticMap.associated Q).Nondegenerate :=
   QuadraticMap.nondegenerate_associated_iff.mpr
-    (QuadraticMap.nondegenerate_iff_radical_eq_bot.mpr (radical_eq_bot_of_isCompl hUW hU hW))
+    (QuadraticMap.nondegenerate_iff_radical_eq_bot.mpr (radical_eq_bot_of_codisjoint hUW hU hW))
+
+end CommRing
+
+variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  [AddCommGroup V] [Module K V]
 
 variable [FiniteDimensional K V]
 
@@ -98,14 +119,8 @@ theorem exists_isCompl_posDef_negDef {Q : QuadraticForm K V}
   obtain ⟨W, hWdim, hW⟩ := exists_finrank_eq_sigNeg_and_negDef Q
   have hsum := sigPos_add_sigNeg_of_nondegenerate Q
     (QuadraticMap.nondegenerate_associated_iff.mp hQ)
-  refine ⟨U, W, (Submodule.isCompl_iff_disjoint U W (by omega)).mpr ?_, hU, hW, hWdim⟩
-  rw [Submodule.disjoint_def]
-  intro x hxU hxW
-  by_contra hx
-  have hpos := hU ⟨x, hxU⟩ (by simpa using hx)
-  have hneg := hW ⟨x, hxW⟩ (by simpa using hx)
-  simp only [QuadraticMap.restrict_apply, neg_apply] at hpos hneg
-  linarith
+  refine ⟨U, W, (Submodule.isCompl_iff_disjoint U W (by omega)).mpr
+    (disjoint_of_posDef_negDef hU hW), hU, hW, hWdim⟩
 
 /-- Let `U` and `W` be complementary subspaces of a finite-dimensional space, and `U'` a
 subspace meeting `W` only in `0`. Some quadratic form is positive definite on `U` and on `U'`,
