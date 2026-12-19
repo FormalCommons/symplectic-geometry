@@ -286,7 +286,7 @@ theorem finite_setOfPred_normalMap_eq_zero (h : hX.IsMorseSmale) (hf : IsMorse �
       hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source ∧
       ‖φq.normalizedChart (hX.pushedMorseSphereMap φ hk ε d w)‖ < ρ ∧
         hX.normalMap φ φq hk ε d w = 0}.Finite := by
-  have hfin := hX.finite_sphere_levelPoint_morseCellMap_mem_stableSet φ hφ hk hkp hε hdisc h hf
+  have hfin := hX.finite_sphere_pushedMorseCellMap_mem_stableSet φ hφ hk hkp hε hdisc h hf
     (by rw [hmq]) hqd hd hgap
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   rintro w ⟨hw, hwρ, h0⟩
