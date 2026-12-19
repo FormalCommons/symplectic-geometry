@@ -12,7 +12,7 @@ public import SymplecticGeometry.Algebra.Homology.Bifunctor
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
-import TauCeti.Algebra.Homology.Monoidal.Basic
+import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 
 /-!
@@ -63,6 +63,13 @@ compatibilities with `▷` and `⊗ₘ` in place of `mapBifunctorMap`, so that t
 morphisms written in the monoidal notation. Likewise,
 `CochainComplex.inr_mapBifunctorMappingCone₁Iso_inv_whiskerRight` gives the inverse of the
 isomorphism on `inr (φ ▷ M)`.
+
+The isomorphism is also compatible with the associator of a monoidal category of cochain
+complexes (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_associator`): moving `M` and then `N`
+into the cone of `φ` agrees with moving `M ⊗ N` into it, up to the associators of `K` and `L`.
+On the summand `(mappingCone φ)^p ⊗ M^q ⊗ N^r` this uses Tau Ceti's
+`HomologicalComplex.mapBifunctor₁₂.ι_eq_whiskerRight` and `HomologicalComplex.ι_ι_associator_hom`,
+as in `ChainComplex.extendTensorObjExtendZeroIso_associativity`.
 -/
 
 public section
@@ -74,6 +81,8 @@ open CategoryTheory Limits Category Preadditive HomologicalComplex
 namespace CochainComplex
 
 open mappingCone
+
+section Bifunctor
 
 variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
   [Preadditive C₁] [HasBinaryBiproducts C₁] [Preadditive C₂] [Preadditive D]
@@ -220,6 +229,8 @@ lemma mapBifunctorMappingCone₁Iso_hom_naturality {K₁ L₁ K₂ L₂ : Cochai
     add_comp, assoc, inl_v_map_f, inr_f_map_f, NatTrans.naturality_assoc,
     ← NatTrans.comp_app_assoc, ← F.map_comp, map_f_fst_v, map_f_snd_v]
 
+end Bifunctor
+
 section Monoidal
 
 /-! ### The tensor product
@@ -280,6 +291,62 @@ lemma mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom {K₁ L₁ K₂ L�
               HomologicalComplex.tensorHom_comp_tensorHom, comm, id_comp, comp_id]) := by
   simp only [tensorHom_eq_mapBifunctorMap, whiskerRight_eq_mapBifunctorMap]
   exact mapBifunctorMappingCone₁Iso_hom_naturality φ₁ φ₂ a b comm g
+
+section Associator
+
+variable
+  [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  {K L : CochainComplex C ℤ} (φ : K ⟶ L) (M N : CochainComplex C ℤ)
+
+/-- In a monoidal category of cochain complexes, `mapBifunctorMappingCone₁Iso` for the tensor
+product is compatible with the associator. For `φ : K ⟶ L` and complexes `M`, `N`, the two
+morphisms from `(mappingCone φ ⊗ M) ⊗ N` to `mappingCone (φ ▷ (M ⊗ N))` agree: the first
+moves `M` and then `N` into the cone, giving `mappingCone ((φ ▷ M) ▷ N)`, and ends with the map of
+mapping cones induced by the associators of `K` and `L`; the second is the associator followed
+by moving `M ⊗ N` into the cone. No sign appears. -/
+@[reassoc]
+lemma mapBifunctorMappingCone₁Iso_hom_associator :
+    (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).hom ▷ N ≫
+        (mapBifunctorMappingCone₁Iso (curriedTensor C) (φ ▷ M) N).hom ≫
+          map _ _ (α_ K M N).hom (α_ L M N).hom (associator_naturality_left φ M N) =
+      (α_ (mappingCone φ) M N).hom ≫
+        (mapBifunctorMappingCone₁Iso (curriedTensor C) φ (M ⊗ N)).hom := by
+  ext n : 1
+  apply mapBifunctor₁₂.hom_ext
+  intro p q r h
+  have h' : p + (q + r) = n := by simp [ComplexShape.r] at h; omega
+  -- `· ▷ Z` is the component at `Z` of the additive functor `curriedTensor C`.
+  have add_whiskerRight {X Y : C} (f g : X ⟶ Y) (Z : C) : (f + g) ▷ Z = f ▷ Z + g ▷ Z := by
+    simp only [← curriedTensor_map_app, Functor.map_add, NatTrans.app_add]
+  have zero_whiskerRight {X Y : C} (Z : C) : (0 : X ⟶ Y) ▷ Z = 0 := by
+    simp only [← curriedTensor_map_app, Functor.map_zero, NatTrans.app_zero]
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ _ _ _ (p + q) n rfl h]
+  simp only [HomologicalComplex.comp_f, assoc]
+  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h h', ι_whiskerRight_assoc,
+    ← comp_whiskerRight_assoc, ι_mapBifunctorMappingCone₁Iso_hom_f]
+  simp only [curriedTensor_map_app, add_whiskerRight, add_comp]
+  simp only [comp_whiskerRight, assoc]
+  -- `φ ▷ M` is `mapBifunctorMap φ (𝟙 M)` by definition; the summand formula for the iso of
+  -- `φ ▷ M` and `N` produces the latter.
+  dsimp only [whiskerRight_eq_mapBifunctorMap]
+  rw [ι_mapBifunctorMappingCone₁Iso_hom_f_assoc, ι_mapBifunctorMappingCone₁Iso_hom_f]
+  simp only [curriedTensor_map_app, comp_add, add_comp, assoc]
+  simp only [← comp_whiskerRight_assoc, inl_v_fst_v, inl_v_snd_v, inr_f_fst_v, inr_f_snd_v,
+    comp_zero, MonoidalCategory.id_whiskerRight, id_comp]
+  simp only [comp_whiskerRight, assoc, inl_v_map_f, inr_f_map_f,
+    zero_whiskerRight, zero_comp, add_zero, zero_add]
+  have hK := ι_ι_associator_hom K M N (p + 1) q r (p + q + 1) (q + r) (n + 1) (by omega) rfl
+    (by omega) (by omega)
+  have hL := ι_ι_associator_hom L M N p q r (p + q) (q + r) n rfl rfl h h'
+  -- The summand formulas for the isos write `K ⊗ M` as `mapBifunctor K M (curriedTensor C) _`,
+  -- which it is by definition, and the associator lemmas write it with `⊗`.
+  dsimp only [ιTensorObj, MonoidalCategoryStruct.tensorObj, HomologicalComplex.tensorObj] at hK hL ⊢
+  rw [reassoc_of% hK, reassoc_of% hL, associator_naturality_left_assoc,
+    associator_naturality_left_assoc, whisker_exchange_assoc, whisker_exchange_assoc]
+
+end Associator
 
 end Monoidal
 

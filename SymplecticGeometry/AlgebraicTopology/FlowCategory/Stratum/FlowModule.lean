@@ -32,7 +32,8 @@ These are the maps that the coherence of a flow module composes.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
   map on the factors `i - 1` and `i`, and
   `FlowModule.addVertexMap W s hv : totalObj W s ⟶ totalObj W (s.addVertex hv)`, the face map
-  on the factor that receives the added vertex.
+  on the factor that receives the added vertex. `FlowModule.mergeMap_eq_listProdMap` and
+  `FlowModule.addVertexMap_eq_listFaceMap` give them through any split of the factors.
 * `FlowModule.chainMap W c`: the composite of the one-step maps along a chain `c` of strata
   (`Stratum.Chain`, in `SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order`), and
   `FlowModule.chainMap_append`: it turns concatenation into composition.
@@ -258,6 +259,49 @@ lemma addVertexMap_def (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertice
         eqToHom ((congrArg (listTensor W.obj) (s.factors_addVertex hv).symm).trans
       (W.totalObj_def _).symm) :=
   (rfl)
+
+/-- The map along the merge of the factors `i - 1` and `i` of `s` is the product map of lists
+`listProdMap pre post h` through any split `pre ++ u₁ :: u₂ :: post` of the factors of `s` with
+`i - 1` entries before the two merged ones, where the merged stratum has the factors
+`pre ++ u :: post`. -/
+lemma mergeMap_eq_listProdMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    {pre post : List (Triple P)} {u u₁ u₂ : Triple P} (h : u.IsProd u₁ u₂)
+    (hpre : pre.length = i - 1) (hs : s.factors = pre ++ u₁ :: u₂ :: post)
+    (hs' : (s.merge i h₀ h₁).factors = pre ++ u :: post) :
+    W.mergeMap s i h₀ h₁ =
+      eqToHom ((W.totalObj_def s).trans (congrArg (listTensor W.obj) hs)) ≫
+        W.listProdMap pre post h ≫
+        eqToHom ((congrArg (listTensor W.obj) hs'.symm).trans (W.totalObj_def _).symm) := by
+  have hlen : (s.factors.take (i - 1)).length = pre.length := by simp [hpre]; omega
+  obtain ⟨rfl, h₂⟩ := List.append_inj
+    ((s.take_append_factor_cons_factor_cons_drop i h₀ h₁).trans hs) hlen
+  simp only [List.cons.injEq] at h₂
+  obtain ⟨rfl, rfl, rfl⟩ := h₂
+  obtain ⟨-, h₃⟩ := List.append_inj ((s.factors_merge i h₀ h₁).symm.trans hs') rfl
+  obtain ⟨rfl, -⟩ := List.cons.inj h₃
+  rw [mergeMap_def]
+
+/-- The map along the addition of a vertex `v` to `s` is the face map of lists
+`listFaceMap pre post h` through any split `pre ++ u' :: post` of the factors of `s` with
+`s.addVertexIndex hv` entries before the factor that receives `v`, where `s.addVertex hv` has
+the factors `pre ++ u :: post` and `k` is the position of `v` in that factor. -/
+lemma addVertexMap_eq_listFaceMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+    {pre post : List (Triple P)} {u u' : Triple P} {k : ℕ} (h : u.IsFace k u')
+    (hpre : pre.length = s.addVertexIndex hv)
+    (hk : k = s.indexAbove hv - s.a (s.addVertexIndex hv).castSucc)
+    (hs : s.factors = pre ++ u' :: post) (hs' : (s.addVertex hv).factors = pre ++ u :: post) :
+    W.addVertexMap s hv =
+      eqToHom ((W.totalObj_def s).trans (congrArg (listTensor W.obj) hs)) ≫
+        W.listFaceMap pre post h ≫
+        eqToHom ((congrArg (listTensor W.obj) hs'.symm).trans (W.totalObj_def _).symm) := by
+  subst hk
+  have hlen : (s.factors.take (s.addVertexIndex hv)).length = pre.length := by simp [hpre]
+  obtain ⟨rfl, h₂⟩ := List.append_inj
+    ((s.take_append_factor_cons_drop (s.addVertexIndex hv)).trans hs) hlen
+  obtain ⟨rfl, rfl⟩ := List.cons.inj h₂
+  obtain ⟨-, h₃⟩ := List.append_inj ((s.factors_addVertex hv).symm.trans hs') rfl
+  obtain ⟨rfl, -⟩ := List.cons.inj h₃
+  rw [addVertexMap_def]
 
 /-! ### Maps along chains of steps -/
 
