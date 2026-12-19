@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.CategoryTheory.Conj
 
 /-!
 # Thickening data and thickened maps of the Gromov–Witten atlas
@@ -62,6 +63,9 @@ kept because the pullback of the perturbation is invariant
 (`SymplecticGeometry.StableMap.Datum.pullback_trans_fibreIso`). The action carries arrows to
 arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`), and its laws hold up to the arrows
 `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
+So it keeps the finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and
+descends to a `MulAction` on the thickened space below (`thickened.smul_mk`), for which the
+Kuranishi maps are equivariant (`SymplecticGeometry.StableMap.kuranishi_act`).
 
 The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
 isomorphism classes of the `A`-thickened maps of class `β` with finite automorphism group, with
@@ -950,7 +954,79 @@ theorem homToElements_mulSmulHom_hom (γ δ : (α : A) → α.val.Γ) (x : Thick
     (homToElements (mulSmulHom γ δ x)).hom = AuxiliaryIso.refl 𝓘(ℂ) ∞ x.curve.marking :=
   homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
 
+/-- The isomorphism `γ • x ≅ γ • y` given by an isomorphism `e : x ≅ y` of thickened maps, with
+the arrows `ThickenedMap.smulHom γ e.hom` and `ThickenedMap.smulHom γ e.inv`. -/
+def smulIso (γ : (α : A) → α.val.Γ) (e : x ≅ y) : γ • x ≅ γ • y where
+  hom := smulHom γ e.hom
+  inv := smulHom γ e.inv
+  hom_inv_id := by rw [← smulHom_comp, e.hom_inv_id, smulHom_id]
+  inv_hom_id := by rw [← smulHom_comp, e.inv_hom_id, smulHom_id]
+
+@[simp]
+theorem smulIso_hom (γ : (α : A) → α.val.Γ) (e : x ≅ y) : (smulIso γ e).hom = smulHom γ e.hom :=
+  (rfl)
+
+@[simp]
+theorem smulIso_inv (γ : (α : A) → α.val.Γ) (e : x ≅ y) : (smulIso γ e).inv = smulHom γ e.inv :=
+  (rfl)
+
+/-- `ThickenedMap.smulHom` keeps the isomorphism of curves, so it is injective. -/
+theorem smulHom_injective (γ : (α : A) → α.val.Γ) :
+    Function.Injective (smulHom γ : (x ⟶ y) → (γ • x ⟶ γ • y)) := fun f f' h ↦
+  hom_ext (Functor.Elements.Hom.ext (by
+    rw [← homToElements_smulHom_hom γ f, ← homToElements_smulHom_hom γ f', h]))
+
+/-- The isomorphism `γ⁻¹ • γ • x ≅ x`, from the arrows `ThickenedMap.mulSmulHom` and
+`ThickenedMap.oneSmulHom`. -/
+def invSmulSmulIso (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) : γ⁻¹ • γ • x ≅ x :=
+  (Groupoid.isoEquivHom _ _).symm
+    (Groupoid.inv (mulSmulHom γ⁻¹ γ x) ≫ eqToHom (by rw [inv_mul_cancel]) ≫ oneSmulHom x)
+
+/-- **The action keeps the finiteness of the automorphism group**: `γ • x` has finite
+automorphism group exactly when `x` has. -/
+theorem finite_aut_smul_iff (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
+    Finite (Aut (γ • x)) ↔ Finite (Aut x) := by
+  -- `smulIso` embeds the automorphism group of `y` into that of `δ • y`.
+  have h : ∀ (δ : (α : A) → α.val.Γ) (y : ThickenedMap Jfam β A),
+      Finite (Aut (δ • y)) → Finite (Aut y) := fun δ y _ ↦
+    Finite.of_injective (fun a : Aut y ↦ Aut.of (smulIso δ a.asIso)) fun a b hab ↦
+      Aut.ext (Iso.ext (smulHom_injective δ (by simpa using congr(($hab).asIso.hom))))
+  exact ⟨h γ x, fun hx ↦ h γ⁻¹ _ ((CategoryTheory.Iso.finite_aut_iff (invSmulSmulIso γ x)).mpr hx)⟩
+
 end ThickenedMap
+
+/-- **The action of the groups of the data on the thickened space**: a family `γ` of elements of
+the groups of the data of `A` sends the class of a thickened map `x` to the class of `γ • x`
+(`thickened.smul_mk`). It is well defined since the action carries arrows to arrows
+(`ThickenedMap.smulIso`) and keeps the finiteness of the automorphism group
+(`ThickenedMap.finite_aut_smul_iff`); its laws hold on classes, through the arrows
+`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
+instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  smul γ := thickened.lift
+    (fun x hx ↦ thickened.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx))
+    fun _ _ _ _ ⟨e⟩ ↦ thickened.mk_eq_mk_of_iso (ThickenedMap.smulIso γ e)
+  one_smul c := by
+    induction c with | h x hx => ?_
+    exact thickened.mk_eq_mk_of_iso ((Groupoid.isoEquivHom _ _).symm (ThickenedMap.oneSmulHom x))
+  mul_smul γ δ c := by
+    induction c with | h x hx => ?_
+    exact thickened.mk_eq_mk_of_iso
+      ((Groupoid.isoEquivHom _ _).symm (ThickenedMap.mulSmulHom γ δ x))
+
+@[simp]
+theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
+    (hx : Finite (Aut x)) :
+    γ • thickened.mk x hx =
+      thickened.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) :=
+  thickened.lift_mk _ _ x hx
+
+/-- **The Kuranishi map is equivariant**: the Kuranishi map of a datum `α` of `A` intertwines the
+action of a family `γ` on the thickened space with the representation of `γ α` on the obstruction
+space of `α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
+theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    kuranishi A α (γ • c) = α.val.ρ (γ α) (kuranishi A α c) := by
+  induction c with | h x hx => ?_
+  rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
 
 end ThickenedMap
 
