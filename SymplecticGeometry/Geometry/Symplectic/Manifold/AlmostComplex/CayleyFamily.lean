@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Chart
 import SymplecticGeometry.Topology.VectorBundle.Cayley
 
 /-!
@@ -51,6 +52,14 @@ parametrization with values in the Cayley balls is tame
 `TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Chart`, for a structure that is a
 Cayley parametrization only pointwise.
 
+Together these turn a family `η z` of endomorphisms with values in the Cayley balls, smooth in the
+charts over `S`, into a family of tame smooth structures, smooth in the charts over `S`
+(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`). For a fixed `z ∈ S`, the chart
+expressions of `η z` are smooth on every chart target, so `η z` is a smooth section of `End(TM)`
+(`Bundle.contMDiffAt_section_of_contDiffOn`), and Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructure.cayleyParam` gives the structure; off `S` the family is
+`J₀`.
+
 ## Main results
 
 * `TauCeti.Floer.contDiffOn_inCoordinates_cayleyCoord`: the Cayley coordinate of a family that is
@@ -62,6 +71,9 @@ Cayley parametrization only pointwise.
   `TauCeti.SmoothTwoForm.Compatible.tames_of_mem_cayleyBall`: tame structures have their Cayley
   coordinates in the Cayley balls, and the Cayley parametrization of a family of endomorphisms in
   the Cayley balls is tame.
+* `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`: a family of endomorphisms in the
+  Cayley balls, smooth in the charts over a set of parameters, has as Cayley parametrizations a
+  family of tame smooth structures that is smooth in the charts over the same set.
 
 ## References
 
@@ -219,6 +231,51 @@ theorem Compatible.tames_of_mem_cayleyBall (h₀ : ω.Compatible J₀)
     exact ContinuousLinearMap.coe_cayleyParam (V := E) _ _
   rw [hJx]
   exact (hx.cayleyEquiv.symm _).property
+
+
+/-- **A chart-smooth family of endomorphisms in the Cayley balls parametrizes a chart-smooth
+family of tame structures.** Let `J₀` be compatible with `ω`, and let `η z`, `z ∈ P`, be
+endomorphisms of the tangent spaces of `M` whose expression in the trivialization of `End(TM)` at
+every point `α` is smooth on `S ×ˢ (extChartAt I α).target`, and whose values lie in the Cayley
+balls of `ω` at `J₀` for `z ∈ S`. Then there are smooth almost complex structures `J z` that are
+the Cayley parametrizations `(1 + η z)⁻¹ J₀ (1 + η z)` and are tamed by `ω` for `z ∈ S`, and whose
+family, read in the chart at every `α`, is smooth on `S ×ˢ (extChartAt I α).target`. The set `S`
+need not be open. -/
+theorem Compatible.exists_cayleyParam_family {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    {S : Set P} (h₀ : ω.Compatible J₀) {η : P → (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x}
+    (hη : ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞) (fun p : P × E ↦
+      inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
+        ((extChartAt I α).symm p.2) (η p.1 ((extChartAt I α).symm p.2)))
+      (S ×ˢ (extChartAt I α).target))
+    (hC : ∀ z ∈ S, ∀ x, (η z x).toLinearMap ∈
+      (h₀.isNondegenerate.symplecticFormAt x).cayleyBall (J₀.almostComplexStructureAt x)) :
+    ∃ J : P → SmoothAlmostComplexStructure I M,
+      (∀ z ∈ S, ∀ x, (J z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x) (η z x)) ∧
+      (∀ z ∈ S, ω.Tames (J z)) ∧
+      ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+        (Floer.almostComplexInChartAt I α fun z ↦ (J z).almostComplexStructureAt)
+        (S ×ˢ (extChartAt I α).target) := by
+  classical
+  -- For `z ∈ S`, the chart smoothness at each `α`, read at `z`, makes `η z` a smooth section.
+  have hs : ∀ z ∈ S, ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun x ↦
+      Bundle.TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x (η z x) := fun z hz α ↦
+    Bundle.contMDiffAt_section_of_contDiffOn <| ((hη α).comp
+      (contDiff_const.prodMk contDiff_id).contDiffOn fun _ hy ↦ ⟨hz, hy⟩).congr fun y _ ↦ by
+        simp only [hom_trivializationAt_apply, Function.comp_apply, id]
+  let ηs : ∀ z ∈ S, ContMDiffSection I (E →L[ℝ] E) (⊤ : ℕ∞)
+      fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x := fun z hz ↦ ⟨η z, hs z hz⟩
+  have hu : ∀ z (hz : z ∈ S) x, IsUnit (1 + ηs z hz x) := fun z hz x ↦
+    ContMDiffAlmostComplexStructure.isUnit_one_add_of_mem_cayleyBall (J₀ := J₀.toContMDiff ⊤)
+      h₀.isNondegenerate (by simpa [ηs] using hC z hz x)
+  -- Off `S`, any smooth structure does; take `J₀`.
+  let J : P → SmoothAlmostComplexStructure I M := fun z ↦ if hz : z ∈ S then
+    ((J₀.toContMDiff ⊤).cayleyParam (ηs z hz) (hu z hz)).toSmooth else J₀
+  have hJ : ∀ z ∈ S, ∀ x, (J z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x) (η z x) :=
+    fun z hz x ↦ by simp [J, hz, ηs]
+  refine ⟨J, hJ, fun z hz ↦ h₀.tames_of_mem_cayleyBall (hC z hz) (hJ z hz), fun α ↦ ?_⟩
+  exact Floer.contDiffOn_almostComplexInChartAt_of_cayleyParam (hη α)
+    (fun z hz x _ ↦ by simpa [ηs] using hu z hz x) fun z hz x _ ↦ hJ z hz x
 
 end SmoothTwoForm
 
