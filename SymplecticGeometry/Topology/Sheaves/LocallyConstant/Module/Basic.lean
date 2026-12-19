@@ -50,6 +50,13 @@ marked `no_index`. Its coercion to a function carries the type `LocallyConstant 
 section over `op V` simp reduces `(op V).unop` to `V` inside that type before it looks the lemma
 up, so a key that indexed the section would never match there. The morphism alone still indexes
 the lemma, and the lemma then fires over `U` and over `op V` alike.
+
+The `simp` lemmas whose left-hand side applies the inverse
+`(locallyConstantModuleCatPresheafObjEquiv X k M U).symm` (or its sheaf version) to a section meet
+the same problem in the coercion itself: its type, and the implicit types of `LinearEquiv.symm`,
+contain `LocallyConstant U.unop M`. These lemmas therefore write the coercion as
+`DFunLike.coe (F := no_index _) (no_index e.symm)`, so that it is indexed by `DFunLike.coe` and by
+the section it is applied to, and fires over `U` and over `op V` alike.
 -/
 
 public section
@@ -94,7 +101,8 @@ theorem locallyConstantModuleCatPresheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i
 @[simp]
 theorem locallyConstantModuleCatPresheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     (t : (locallyConstantModuleCatPresheaf X k M).obj U) :
-    (locallyConstantModuleCatPresheafObjEquiv X k M V).symm
+    DFunLike.coe (F := no_index _)
+        (no_index (locallyConstantModuleCatPresheafObjEquiv X k M V).symm)
         ((locallyConstantModuleCatPresheaf X k M).map i t) =
       ((locallyConstantModuleCatPresheafObjEquiv X k M U).symm t).comap
         ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
@@ -162,7 +170,8 @@ variable {X k M} in
 @[simp]
 theorem locallyConstantModuleCatSheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     (t : (locallyConstantModuleCatSheaf X k M).presheaf.obj U) :
-    (locallyConstantModuleCatSheafObjEquiv X k M V).symm
+    DFunLike.coe (F := no_index _)
+        (no_index (locallyConstantModuleCatSheafObjEquiv X k M V).symm)
         ((locallyConstantModuleCatSheaf X k M).presheaf.map i t) =
       ((locallyConstantModuleCatSheafObjEquiv X k M U).symm t).comap
         ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
@@ -193,7 +202,8 @@ with the function of `t`. -/
 @[simp]
 theorem locallyConstantModuleCatSheafObjEquiv_symm_hom_app (f : M →ₗ[k] N) (U : (Opens X)ᵒᵖ)
     (t : (locallyConstantModuleCatSheaf X k M).presheaf.obj U) :
-    (locallyConstantModuleCatSheafObjEquiv X k N U).symm
+    DFunLike.coe (F := no_index _)
+        (no_index (locallyConstantModuleCatSheafObjEquiv X k N U).symm)
         ((locallyConstantModuleCatSheafMap X f).hom.app U t) =
       ((locallyConstantModuleCatSheafObjEquiv X k M U).symm t).map f :=
   (rfl)

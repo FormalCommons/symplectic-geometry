@@ -260,13 +260,23 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
 (*Decisions*). Imports Tau Ceti only; can start at once.
 
 - `curveModuli g n r`: the stable objects of
-  `AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)` (finite
-  `TauCeti.NodalGluing.AuxiliaryAut.ordered`), with compact connected
+  `AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)` (`IsStableDomainCurve g`:
+  every component satisfies $2g_i-2+n_i>0$, so that the dual graph is
+  stable in the sense of `TauCeti.DualGraph.IsStable`), with compact connected
   components, a connected glued curve and arithmetic genus `g`, up to
   isomorphism (`CategoryTheory.isIsomorphicSetoid`). Since an
   `AuxiliaryIso` may permute the auxiliary marks, this is
   $\overline{\mathcal M}_{g,n+r}/S_r$ as a set, and $\overline{\mathcal
-  M}_{g,n}$ for `r = 0`.
+  M}_{g,n}$ for `r = 0`. Stability is combinatorial, as for
+  Deligne–Mumford and Knudsen, and not the finiteness of
+  `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in every genus the
+  equivalence of the two needs analytic input, uniformization in genus
+  0 and 1 and the Hurwitz finiteness theorem in higher genus, which
+  neither Tau Ceti nor the library has. The library has it for curves
+  whose components are given as biholomorphic to the Riemann sphere. In general,
+  finiteness of the automorphisms of a stable curve follows from
+  `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
+  finite group has its automorphisms as stabilizer.
 - `CurveChart g n r`: the data of item 4 of the thickening data. A
   manifold `B` of real dimension $6g-6+2(n+r)$ with a smooth action of a
   finite group; a family over `B` of stable curves of type $(g, n+r)$,
@@ -293,7 +303,12 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   contractions of tails and bridges (`NodalGluing/Contraction.lean`:
   `FlagPairData.deleteComponent`, `Marking.contractTail`,
   `FlagPairData.contractBridge`, `Marking.contractBridge`), for
-  $2g+n>2$; the class of the result does not depend on the order
+  $2g+n>2$. The result is stable by the combinatorics of dual graphs alone:
+  the contraction steps of curves are the stabilization steps of their
+  dual graphs, and Tau Ceti's
+  `TauCeti.DualGraph.IsStable.exists_reflGen_stabilizationStep_reindex_some_isStable`
+  and `TauCeti.DualGraph.nonempty_iso_of_reflTransGen_of_isStable` give a
+  stable graph; no analytic input is needed. The class of the result does not depend on the order
   (`stabilize_iso`), which gives
   `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
 - `DeligneMumfordHypothesis g n`: for every `r` with $2g+n+r>2$, every
