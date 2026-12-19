@@ -37,7 +37,7 @@ hypotheses, so that any chart with them can be used.
   stays in `q.symm '' closedBall 0 r` are those of the range of a map `P`, and those whose
   backward orbit stays there are those of its kernel, the map keeps both the range and the kernel
   of `P` near `0`. This is the case of the negative gradient flow of
-  `Flow.eventually_comp_comp_symm_mem_range_and_eq_zero`
+  `Flow.eventually_comp_comp_symm_mem_and_mem`
   (`SymplecticGeometry.Dynamics.Flow.Chart`), which holds for any flow fixing `c`.
 * When `q` is a chart of the maximal `C²` atlas, the derivatives at a point `z` of the target of
   `q` of the time-`u` maps solve the variational equation at every time `s` at which `φ s` keeps
@@ -155,9 +155,10 @@ theorem eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero
         P z = 0))
     (t : ℝ) :
     (∀ᶠ z in 𝓝 0, z ∈ range P → (q ∘ negGradientFlow g hf t ∘ q.symm) z ∈ range P) ∧
-      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 :=
-  (negGradientFlow g hf).eventually_comp_comp_symm_mem_range_and_eq_zero
-    (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr hPq t
+      ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ negGradientFlow g hf t ∘ q.symm) z) = 0 := by
+  simpa only [mem_ofPred_eq] using (negGradientFlow g hf).eventually_comp_comp_symm_mem_and_mem
+    (B := {z | P z = 0}) (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
+    (by simpa only [mem_ofPred_eq] using hPq) t
 
 /-- **The variational equation of the time maps of the negative gradient flow in a chart.** Let
 `f` be `C²`, `q` a chart of the maximal `C²` atlas and `z` a point of the target of `q` such that
