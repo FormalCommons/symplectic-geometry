@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.Topology.Category.TopPair
 import SymplecticGeometry.Topology.Category.TopPair
+import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -99,15 +100,9 @@ functor `TopPair.singularChainComplexFunctor` gives to the inclusion of pairs
 degree. -/
 theorem isIso_homologyMap_restrictPreimagePairMap_of_mem_nhds (hT : π ⁻¹' T ∈ 𝓝 y) (k : ℕ) :
     IsIso (HomologicalComplex.homologyMap (((TopPair.singularChainComplexFunctor A).obj R).map
-      (restrictPreimagePairMap (X := TopCat.of M) π ({y}ᶜ : Set M) T)) k) := by
-  -- The map induced on relative singular homology is, by definition, the map induced on the
-  -- homology of the relative singular chains by `TopPair.singularChainComplexMap`.
-  have : IsIso (HomologicalComplex.homologyMap (TopPair.singularChainComplexMap
-      (restrictPreimagePairMap (X := TopCat.of M) π ({y}ᶜ : Set M) T) R) k) :=
-    isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds R π hT k
-  rw [TopPair.singularChainComplexFunctor_obj_map, HomologicalComplex.homologyMap_comp,
-    HomologicalComplex.homologyMap_comp]
-  infer_instance
+      (restrictPreimagePairMap (X := TopCat.of M) π ({y}ᶜ : Set M) T)) k) :=
+  (TopPair.isIso_homologyMap_singularChainComplexFunctor_obj_map_iff _ R k).2
+    (isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds R π hT k)
 
 end TopCat
 
