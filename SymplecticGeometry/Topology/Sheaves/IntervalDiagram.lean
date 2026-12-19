@@ -53,15 +53,14 @@ variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D]
 /-- The interval diagram of extensions by zero of a sheaf `G`: its value on an interval `[s, t]` is
 the extension by zero along `U s ⊓ U t` of the restriction of `G` to `U s ⊓ U t`, and its map for an
 inclusion `[s', t'] ⊆ [s, t]` is `TopologicalSpace.Opens.extendByZeroRestrictMap` for
-`U s ⊓ U t ≤ U s' ⊓ U t'`. The hypothesis on `U` makes these inclusions hold. -/
+`U s ⊓ U t ≤ U s' ⊓ U t'`: it is `[s, t] ↦ U s ⊓ U t` followed by
+`TopCat.Sheaf.extendByZeroRestrictFunctor`. The hypothesis on `U` makes these inclusions hold. -/
 noncomputable abbrev extendByZeroIntervalDiagram (G : X.Sheaf D)
     (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) :
-    TauCeti.IntervalDiagram S (X.Sheaf D) where
-  obj I := ((U I.unop.fst ⊓ U I.unop.snd).extendByZero D).obj
-    ((U I.unop.fst ⊓ U I.unop.snd).sheafRestrict.obj G)
-  map f := extendByZeroRestrictMap (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) G
-  map_id _ := extendByZeroRestrictMap_refl _ G
-  map_comp _ _ := (extendByZeroRestrictMap_comp _ _ G).symm
+    TauCeti.IntervalDiagram S (X.Sheaf D) :=
+  { obj I := U I.unop.fst ⊓ U I.unop.snd
+    map f := homOfLE (NonemptyInterval.inf_le_inf_of_le hU (leOfHom f.unop)) } ⋙
+    extendByZeroRestrictFunctor G
 
 @[simp]
 theorem extendByZeroIntervalDiagram_obj (G : X.Sheaf D)
