@@ -609,6 +609,7 @@ def deformationBoundaryCirclePairPresheafInclusion :
     exact 𝒮.deformationBoundaryCirclePairInclusion
       (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB
   naturality _ _ h := by
+    rw [deformationBoundaryCirclePairPresheaf_map, deformationCirclePairPresheaf_map]
     exact 𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairInclusion
       _ _ hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
 
