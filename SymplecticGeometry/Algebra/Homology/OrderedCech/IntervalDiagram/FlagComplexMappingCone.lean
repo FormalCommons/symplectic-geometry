@@ -158,6 +158,19 @@ def mappingConeFunctorInr : G ⟶ mappingConeFunctor τ where
   app X := mappingCone.inr (τ.app X)
   naturality _ _ f := (mappingCone.triangleMap _ _ _ _ (τ.naturality f).symm).comm₂.symm
 
+variable {τ} {F' G' : D ⥤ CochainComplex C ℤ} {τ' : F' ⟶ G'} (α : F ⟶ F') (β : G ⟶ G')
+  (comm : τ ≫ β = α ≫ τ')
+
+/-- map nat -/
+@[expose, simps]
+def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeFunctor τ' where
+  app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
+    (by simpa using congr_app comm X)
+  naturality X Y f := by
+    refine Eq.trans (mappingCone.map_comp (comm := (τ.naturality f).symm) ..).symm
+      (Eq.trans ?_ (mappingCone.map_comp (comm' := (τ'.naturality f).symm) ..))
+    congr 1 <;> simp
+
 end CategoryTheory.NatTrans
 
 namespace TauCeti.IntervalDiagram
@@ -192,5 +205,59 @@ lemma inr_flagComplexMappingConeIso_inv :
   rw [Iso.comp_inv_eq]
   ext n p : 2
   exact congrArg (fun f ↦ f.f n) (flagComplexMap_mappingConeFunctorInr_f_comp φ p).symm
+
+
+@[reassoc]
+lemma mappingConeFlagComplexι_flagComplexMap_f {A' B' : IntervalDiagram S (CochainComplex C ℤ)}
+    {φ' : A' ⟶ B'} (α : A ⟶ A') (β : B ⟶ B') (comm : φ ≫ β = α ≫ φ') {p : ℕ}
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
+    mappingConeFlagComplexι φ hs hp ≫
+        (flagComplexMap (NatTrans.mappingConeFunctorMap α β comm)).f p =
+      mappingCone.map _ _ (α.app (op (flagInterval hs))) (β.app (op (flagInterval hs)))
+        (by simpa using NatTrans.congr_app comm (op (flagInterval hs))) ≫
+        mappingConeFlagComplexι φ' hs hp :=
+  flagComplexι_flagComplexMap_f _ hs hp
+
+variable {A' B' : IntervalDiagram S (CochainComplex C ℤ)} {φ' : A' ⟶ B'} (α : A ⟶ A')
+  (β : B ⟶ B')
+
+lemma flipFlagComplexMap_comm (comm : φ ≫ β = α ≫ φ') :
+    (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+        (flagComplexMap φ) ≫
+      (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+        (flagComplexMap β) =
+    (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+        (flagComplexMap α) ≫
+      (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+        (flagComplexMap φ') := by
+  simp only [← Functor.map_comp, ← flagComplexMap_comp, comm]
+
+lemma flagComplexMap_mappingConeFunctorMap_f_comp (comm : φ ≫ β = α ≫ φ') (p : ℕ) :
+    (flagComplexMap (NatTrans.mappingConeFunctorMap α β comm)).f p ≫
+        (flagComplexMappingConeEvalIso φ' p).hom =
+      (flagComplexMappingConeEvalIso φ p).hom ≫
+        ((HomologicalComplex.eval C (ComplexShape.down ℕ) p).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map (mappingCone.map _ _ _ _ (flipFlagComplexMap_comm φ α β comm)) := by
+  refine mappingConeFlagComplex_hom_ext φ fun s hs hp ↦ ?_
+  simp only [flagComplexMappingConeEvalIso, Iso.trans_hom, Iso.symm_hom,
+    mappingConeFlagComplexι_flagComplexMap_f_assoc,
+    mappingConeFlagComplexι_flagComplexMappingConeXIso_hom_assoc,
+    mappingConeFlagComplexι_flagComplexMappingConeXIso_hom, ← mappingCone.map_comp_assoc]
+  ext n : 1
+  refine mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
+  · have h₁ := congrArg (fun f ↦ HomologicalComplex.Hom.f f p)
+      (mappingCone.inl_v_map_f _ _ _ _ (flipFlagComplexMap_comm φ α β comm) (n + 1) n (by omega))
+    have h₂ := congrArg (fun f ↦ HomologicalComplex.Hom.f f (n + 1))
+      (flagComplexι_flagComplexMap_f α hs hp)
+    simp only [HomologicalComplex.comp_f, HomologicalComplex₂.flipFunctor_map_f_f] at h₁ h₂
+    simp [mappingCone.mapHomologicalComplexIso,
+      mappingCone.mapHomologicalComplexXIso_eq _ _ n (n + 1) rfl, h₁, reassoc_of% h₂]
+  · have h₁ := congrArg (fun f ↦ HomologicalComplex.Hom.f f p)
+      (mappingCone.inr_f_map_f _ _ _ _ (flipFlagComplexMap_comm φ α β comm) n)
+    have h₂ := congrArg (fun f ↦ HomologicalComplex.Hom.f f n)
+      (flagComplexι_flagComplexMap_f β hs hp)
+    simp only [HomologicalComplex.comp_f, HomologicalComplex₂.flipFunctor_map_f_f] at h₁ h₂
+    simp [mappingCone.mapHomologicalComplexIso,
+      mappingCone.mapHomologicalComplexXIso_eq _ _ n (n + 1) rfl, h₁, reassoc_of% h₂]
 
 end TauCeti.IntervalDiagram
