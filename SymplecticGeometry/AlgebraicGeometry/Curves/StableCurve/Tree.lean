@@ -520,6 +520,16 @@ theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
   obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
   exact ⟨v, hv.mono fun m hm ↦ by fin_cases m <;> simp_all⟩
 
+/-- For four distinct labels, there is a component onto which the projections of the first three
+marks are pairwise distinct: `exists_injOn_pointToward` as three inequalities. -/
+theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
+      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
+      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  exact ⟨v, hv.ne (by simp) (by simp) (by decide), hv.ne (by simp) (by simp) (by decide),
+    hv.ne (by simp) (by simp) (by decide)⟩
+
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
 at the flag point of `e`, or onto `w` at the flag point of `f`. -/

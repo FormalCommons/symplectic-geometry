@@ -18,8 +18,8 @@ take one of the three values `0`, `1`, `∞`.
 
 Let `q : Fin 4 ↪ L` be a quadruple of distinct labels, and `v` a component onto which the marks
 of `q 0`, `q 1`, `q 2` project to pairwise distinct points; the median of the components of these
-three marks in the tree is one (`TreeCurve.exists_injOn_pointToward`). There `C.crossRatios q` is
-the cross ratio `OnePoint.crossRatio x₀ x₁ x₂ x₃` of the four projections
+three marks in the tree is one (`TreeCurve.exists_pairwise_ne_pointToward`). There
+`C.crossRatios q` is the cross ratio `OnePoint.crossRatio x₀ x₁ x₂ x₃` of the four projections
 (`TreeCurve.crossRatios_eq_crossRatio`). In Tau Ceti's normalization this sends `x₀`, `x₁`, `x₂`
 to `0`, `1`, `∞` and is injective in `x₃`, so:
 
@@ -189,10 +189,7 @@ theorem crossRatios_eq_zero_iff :
       C.pointToward v (q 3) = C.pointToward v (q 0) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
-  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
-  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
+  obtain ⟨v, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `1`.** `C.crossRatios q = 1` exactly when on some component the
@@ -205,10 +202,7 @@ theorem crossRatios_eq_one_iff :
       C.pointToward v (q 3) = C.pointToward v (q 1) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
-  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
-  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
+  obtain ⟨v, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `∞`.** `C.crossRatios q = ∞` exactly when on some component the
@@ -221,10 +215,7 @@ theorem crossRatios_eq_infty_iff :
       C.pointToward v (q 3) = C.pointToward v (q 2) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
-  have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
-  have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
+  obtain ⟨v, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
   exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio takes none of the values `0`, `1`, `∞`.** This happens exactly when
@@ -233,10 +224,7 @@ theorem crossRatios_ne_zero_one_infty_iff :
     (C.crossRatios q ≠ (0 : ℂ) ∧ C.crossRatios q ≠ (1 : ℂ) ∧ C.crossRatios q ≠ OnePoint.infty) ↔
       ∃ v, Injective fun k ↦ C.pointToward v (q k) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
-  · obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-    have h01 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 1)
-    have h02 := hv.ne (by simp) (by simp) (by decide : (0 : Fin 4) ≠ 2)
-    have h12 := hv.ne (by simp) (by simp) (by decide : (1 : Fin 4) ≠ 2)
+  · obtain ⟨v, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
     exact ⟨v, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
   · exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne (hv.ne (by decide))
       (hv.ne (by decide)) (hv.ne (by decide))).2 hv
