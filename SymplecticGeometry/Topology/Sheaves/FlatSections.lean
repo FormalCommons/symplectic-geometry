@@ -43,7 +43,10 @@ any two paths in the set with the same ends are homotopic in `Y`, every vector o
 to a flat section over the set, by transport along paths in it. On a locally path-connected space
 that is semilocally simply connected at `y` (Tau Ceti's `SemilocallySimplyConnectedAt`), `y` has an
 open neighbourhood of this kind, and the stalk at `y` of the sheaf of flat sections is the fibre of
-`L` at `y`, by evaluation of germs.
+`L` at `y`, by evaluation of germs. The evaluation of germs and the outline of the proof that it
+is an isomorphism, by an explicit inverse checked on germs, follow Tau Ceti's
+`TopCat.locallyConstantStalkEval` and `TopCat.locallyConstantRingCatStalkIso`, in
+`TauCeti/Topology/Sheaves/LocallyConstant/Stalks.lean`, for locally constant sheaves.
 
 Without semilocal simple connectedness this fails. On the Hawaiian earring, which is locally
 path-connected, take the rank-one system over `ℚ` on which each circle acts by `-1`. It exists:
@@ -79,7 +82,8 @@ stalks require.
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.H, for local coefficient systems.
+  Section 1.3, for semilocally simply connected spaces and transport over a neighbourhood in
+  which paths with the same ends are homotopic, and Section 3.H, for local coefficient systems.
 -/
 
 public section
@@ -425,6 +429,17 @@ theorem flatSubmoduleEquivOfIsPathHomotopyTrivial_apply (hU : IsPathConnected U)
     (hU' : IsPathHomotopyTrivial U) (y : U) (s : L.flatSubmodule U) :
     L.flatSubmoduleEquivOfIsPathHomotopyTrivial hU hU' y s = s.val y :=
   (rfl)
+
+/-- The flat section that `flatSubmoduleEquivOfIsPathHomotopyTrivial` gives for a vector `v` at
+`y`, evaluated at `x`: the transport of `v` along any path from `y` to `x` in `U`. This is not a
+`simp` lemma, since the path does not appear on its left-hand side. -/
+theorem flatSubmoduleEquivOfIsPathHomotopyTrivial_symm_apply (hU : IsPathConnected U)
+    (hU' : IsPathHomotopyTrivial U) (y : U) (v : L.obj (FundamentalGroupoid.mk (y : Y))) {x : U}
+    (p : Path (y : Y) x) (hp : ∀ t, p t ∈ U) :
+    ((L.flatSubmoduleEquivOfIsPathHomotopyTrivial hU hU' y).symm v).val x =
+      transport L (Path.Homotopic.Quotient.mk p) v :=
+  LinearEquiv.congr_fun
+    (transport_mk_eq_of_isPathHomotopyTrivial hU' (JoinedIn.somePath_mem _) hp) v
 
 section StalkToFiber
 
