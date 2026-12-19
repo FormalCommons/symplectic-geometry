@@ -74,6 +74,8 @@ the total complex over `up ℤ` of its extension, with no signs on the summands.
 the extension of Tau Ceti's `HomologicalComplex₂.totalCoaugmentation` to
 `HomologicalComplex₂.totalCoaugmentationUpInt` of the extended coaugmentation.
 
+## References
+
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.TotalComplex`
 and `Mathlib.Algebra.Homology.Embedding.Extend`.
 -/
@@ -276,20 +278,36 @@ lemma extendXIso_inv_extendColumnMap_f {i : ι₁} {i' : ι₁'} (hi : e₁.f i 
     HomologicalComplex.extendMap_f _ _ hj, Category.assoc]
   exact (Iso.inv_hom_id_assoc (E.extendXIso e₂ hj) _).trans (Category.assoc _ _ _)
 
-/-- The extension of a morphism to a column that the horizontal differential of `K` kills is
-killed by the horizontal differential of the extension of `K`. -/
+@[simp]
+lemma extendColumnMap_zero {i : ι₁} {i' : ι₁'} (hi : e₁.f i = i') :
+    extendColumnMap e₁ e₂ hi (0 : E ⟶ K.X i) = 0 := by
+  rw [extendColumnMap_def, HomologicalComplex.extendMap_zero]
+  -- `zero_comp` gives the zero morphism of `HasZeroMorphisms`, while the statement's `0` is that
+  -- of the preadditive structure on morphisms of complexes; they agree by definition.
+  exact zero_comp
+
+/-- The extension of a morphism to a column, followed by the horizontal differential of the
+extension of `K`, is the extension of the morphism followed by the horizontal differential
+of `K`. -/
 @[reassoc]
 lemma extendColumnMap_comp_d {i i₁ : ι₁} {i' i₁' : ι₁'} (hi : e₁.f i = i') (hi₁ : e₁.f i₁ = i₁')
-    (φ : E ⟶ K.X i) (hφ : φ ≫ K.d i i₁ = 0) :
-    extendColumnMap e₁ e₂ hi φ ≫ ((extendFunctor C e₁ e₂).obj K).d i' i₁' = 0 := by
+    (φ : E ⟶ K.X i) :
+    extendColumnMap e₁ e₂ hi φ ≫ ((extendFunctor C e₁ e₂).obj K).d i' i₁' =
+      extendColumnMap e₁ e₂ hi₁ (φ ≫ K.d i i₁) := by
   ext j'
   by_cases hj : ∃ j, e₂.f j = j'
   · obtain ⟨j, hj⟩ := hj
     rw [← cancel_epi (E.extendXIso e₂ hj).inv, HomologicalComplex.comp_f,
       extendXIso_inv_extendColumnMap_f_assoc, extendFunctorObjXXIso_inv_d_f _ hi hi₁,
-      ← HomologicalComplex.comp_f_assoc, hφ]
-    simp
+      extendXIso_inv_extendColumnMap_f, HomologicalComplex.comp_f, Category.assoc]
   · exact (E.isZero_extend_X e₂ j' (fun j h ↦ hj ⟨j, h⟩)).eq_of_src _ _
+
+/-- The extension of a morphism to a column that the horizontal differential of `K` kills is
+killed by the horizontal differential of the extension of `K`. -/
+lemma extendColumnMap_comp_d_eq_zero {i i₁ : ι₁} {i' i₁' : ι₁'} (hi : e₁.f i = i')
+    (hi₁ : e₁.f i₁ = i₁') (φ : E ⟶ K.X i) (hφ : φ ≫ K.d i i₁ = 0) :
+    extendColumnMap e₁ e₂ hi φ ≫ ((extendFunctor C e₁ e₂).obj K).d i' i₁' = 0 := by
+  rw [extendColumnMap_comp_d hi hi₁, hφ, extendColumnMap_zero]
 
 end ColumnMap
 
@@ -711,7 +729,7 @@ lemma extendMap_totalCoaugmentation_comp_totalExtendIso_hom :
       ((extendFunctor C ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat).obj
           K).totalCoaugmentationUpInt
         (extendColumnMap ComplexShape.embeddingUpNat ComplexShape.embeddingUpNat (i := 0) rfl η)
-        (extendColumnMap_comp_d (i₁ := 1) rfl rfl η hη) := by
+        (extendColumnMap_comp_d_eq_zero (i₁ := 1) rfl rfl η hη) := by
   ext n
   by_cases hn : ∃ m : ℕ, ComplexShape.embeddingUpNat.f m = n
   · obtain ⟨m, hm⟩ := hn
