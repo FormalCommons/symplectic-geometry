@@ -314,7 +314,8 @@ private lemma eventually_localHomologyRestriction_eq_localHomologyChartIso {k : 
 include hLS in
 /-- **`TauCeti.localHomologyChartIso` agrees with restriction along a preconnected set.** Let
 `L ⊆ φ.target` be compact and `S ⊆ φ.symm '' L` a preconnected set such that `L` is star-convex
-about `φ z` for every `z ∈ S`; a convex `L` is star-convex about each of its points. For two
+about `φ z` for every `z ∈ S`; a convex `L` is star-convex about each of its points. With
+coefficients in a module `N`, for two
 points `x, y` of `S`, the restriction `Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {x})` followed by the forward
 map of `TauCeti.localHomologyChartIso` from `x` to `y` is the restriction
 `Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {y})`, in every degree `k`. -/
