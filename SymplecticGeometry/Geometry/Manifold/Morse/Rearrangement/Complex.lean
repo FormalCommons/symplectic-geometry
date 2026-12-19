@@ -78,7 +78,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **The critical points of index `n` of `f` and of `g`.** If `g` strictly decreases along `X`
 wherever `df ≠ 0`, and is `f` plus a constant near each critical point of `f`, the critical points
-of `f` of Morse index `n` are those of `g` of Morse index `n`. -/
+of `f` of Morse index `n` are identified with those of `g` of Morse index `n`, each point with
+itself. -/
 noncomputable def criticalPointsOfIndexEquivOfForallEventuallyEqAddConst (n : ℕ) :
     {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} ≃
       {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} :=
