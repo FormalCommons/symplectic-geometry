@@ -480,10 +480,10 @@ lemma flagFlipBicomplexTotalIso_hom_naturality {A B : IntervalDiagram S (Cochain
           (L := HomologicalComplex₂.flip _) ((HomologicalComplex₂.flipFunctor C _ _).map
           (flagComplexMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C))))
           (down ℕ) := by
-    rw [Iso.comp_inv_eq, Category.assoc, HomologicalComplex₂.total_map_flip_totalFlipIso_hom,
-      Iso.inv_hom_id_assoc]
-    ext n p k hpk
-    rw [ιTotal_totalMap, HomologicalComplex₂.ιTotal_map]
+    -- This is the naturality square of Tau Ceti's `totalFunctorIsoFlip`.
+    have := (totalFunctorIsoFlip S C).hom.naturality
+      (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C))
+    rwa [totalFunctorIsoFlip_hom_app, totalFunctorIsoFlip_hom_app] at this
   rw [flagFlipBicomplexTotalIso_hom, flagFlipBicomplexTotalIso_hom,
     ← HomologicalComplex.extendMap_comp_assoc, h, HomologicalComplex.extendMap_comp_assoc,
     HomologicalComplex₂.totalExtendIso_hom_naturality_assoc, Category.assoc, Category.assoc,
