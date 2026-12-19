@@ -81,7 +81,8 @@ descent of the homotopy adapts the use of `SSet.shuffleAlexanderWhitneyHomotopy`
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   Section 3.B, the relative cross product `Hₚ(X, A) ⊗ H_q(Y, B) ⟶ Hₙ(X × Y, A × Y ∪ X × B)`.
-* S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
+* [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
+  Amer. J. Math. 75 (1953).
 -/
 
 public section
