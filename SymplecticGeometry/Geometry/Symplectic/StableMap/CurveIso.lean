@@ -38,13 +38,16 @@ real derivative `TauCeti.NodalGluing.Iso.realMFDeriv` of `e`.
   linearization of `t ↦ (u' t ∘ e, ε t)` at `z` is that of `t ↦ (u' t, ε t)` at `e z`, followed
   by `de_z`. It differentiates `delbar_comp_iso` with
   `SymplecticGeometry.StableMap.sectionDeriv_comp`;
+* `SymplecticGeometry.StableMap.perturbation_comp_iso_symm`: perturbation terms related by `e`
+  are related by `e.symm` the other way round;
 * `SymplecticGeometry.StableMap.IsRegularAt.comp_iso` and
   `SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`: for perturbation terms related by `e`,
   `(u' ∘ e, p)` is a regular point on the curve `d` exactly when `(u', p)` is one on the curve
   `d'`. Smooth antilinear sections are moved across `e` with
   `SymplecticGeometry.StableMap.contMDiff_totalSpace_comp_iso` and
   `TauCeti.NodalGluing.Iso.isComplexAntilinear_comp_realMFDeriv_of_eq`, and families of maps with
-  `SymplecticGeometry.StableMap.IsSmoothFamily.comp_iso`.
+  `SymplecticGeometry.StableMap.IsSmoothFamily.comp_iso`. The converse applies the forward
+  direction to `e.symm`.
 
 Reading `∂bar_J` on the whole normalization lets Tau Ceti's
 `TauCeti.cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right` apply to `e` itself, so that no
@@ -171,6 +174,30 @@ theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
   exact (key _ (e.symm_apply_apply z) _).trans
     (congrArg (s z) (e.realMFDeriv_symm_apply_realMFDeriv z v))
 
+/-- **Perturbation terms related by an isomorphism are related by its inverse.** If the
+perturbation terms `η` and `η'` are related by an isomorphism `e` of nodal curves as in
+`linearization_comp_iso`, then `η'` and `η` are related in the same way by `e.symm`: `η'` at
+`v ∘ e.symm` and `w` is `η` at `v` and `e.symm w` followed by the derivative of `e.symm` at `w`. -/
+theorem perturbation_comp_iso_symm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J} {η' : Perturbation C' E J}
+    (hη : ∀ (v : (Σ j, C' j) → M) (z : Σ i, C i) (p : E),
+      η.toFun (v ∘ e) z p = (η'.toFun v (e z) p).comp (e.realMFDeriv z))
+    (v : (Σ i, C i) → M) (w : Σ j, C' j) (p : E) :
+    η'.toFun (v ∘ e.symm) w p = (η.toFun v (e.symm w) p).comp (e.symm.realMFDeriv w) := by
+  obtain ⟨z, rfl⟩ := EquivLike.surjective e w
+  refine e.comp_realMFDeriv_injective z ?_
+  have hv : (v ∘ e.symm) ∘ e = v := funext fun z ↦ by simp
+  dsimp only
+  rw [← hη, hv]
+  ext x
+  -- `η` is evaluated at `e.symm (e z)`, which is `z` only propositionally.
+  have key : ∀ z', z' = z → ∀ x' : TangentSpace 𝓘(ℝ, ℂ) z'.2,
+      η.toFun v z' p x' = η.toFun v z p x' := by
+    rintro _ rfl x'
+    rfl
+  exact ((key _ (e.symm_apply_apply z) _).trans
+    (congrArg (η.toFun v z p) (e.realMFDeriv_symm_apply_realMFDeriv z x))).symm
+
 /-- **Regularity is invariant under isomorphisms of nodal curves.** Let `e` be an isomorphism of
 nodal curves from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
 `linearization_comp_iso`. Then `(u' ∘ e, p)` is a regular point for `η` on the curve `d` exactly
@@ -183,32 +210,8 @@ theorem isRegularAt_comp_iso_iff [I.Boundaryless] {E : Type*} [NormedAddCommGrou
     {u' : (Σ j, C' j) → M} {p : E} :
     IsRegularAt d η (u' ∘ e) p ↔ IsRegularAt d' η' u' p := by
   refine ⟨fun h ↦ ?_, IsRegularAt.comp_iso e hη⟩
-  obtain ⟨hu, h0, hs⟩ := isRegularAt_iff.1 h
-  have hu' : (u' ∘ e) ∘ e.symm = u' := funext fun w ↦ by
-    rw [Function.comp_apply, Function.comp_apply, NodalGluing.Iso.apply_symm_apply]
-  refine isRegularAt_iff.2 ⟨fun j ↦ ?_, fun w ↦ ?_, fun s hsm hsa ↦ ?_⟩
-  · rw [← hu']
-    exact contMDiff_comp_iso e.symm hu j
-  · obtain ⟨z, rfl⟩ := EquivLike.surjective e w
-    refine e.comp_realMFDeriv_injective z ?_
-    dsimp only
-    rw [ContinuousLinearMap.zero_comp, ContinuousLinearMap.add_comp, ← delbar_comp_iso, ← hη]
-    exact h0 z
-  obtain ⟨u, ε, hu0, rfl, hu, hε, hn, hlin⟩ := hs _
-    (contMDiff_totalSpace_comp_iso e (u₀ := u' ∘ e) (fun _ ↦ Function.comp_apply) s hsm)
-    (e.isComplexAntilinear_comp_realMFDeriv_of_eq (u₀ := u' ∘ e) (fun _ ↦ Function.comp_apply)
-      hsa)
-  refine ⟨fun t ↦ u t ∘ e.symm, ε, (congrArg (· ∘ e.symm) hu0).trans hu', rfl,
-    hu.comp_iso e.symm, hε,
-    fun t f ↦ e.symm.comp_apply_fstPoint_eq_comp_apply_sndPoint (hn t) f, fun w ↦ ?_⟩
-  obtain ⟨z, rfl⟩ := EquivLike.surjective e w
-  refine e.comp_realMFDeriv_injective z ?_
-  have hue : (fun t ↦ (u t ∘ e.symm) ∘ e) = u := funext fun t ↦ funext fun z ↦ by
-    rw [Function.comp_apply, Function.comp_apply, NodalGluing.Iso.symm_apply_apply]
-  dsimp only
-  refine (linearization_comp_iso e hη (hu.comp_iso e.symm) hε z).symm.trans ?_
-  rw [hue]
-  exact hlin z
+  have hu' : (u' ∘ e) ∘ e.symm = u' := funext fun w ↦ by simp
+  simpa [hu'] using h.comp_iso e.symm (perturbation_comp_iso_symm e hη)
 
 end StableMap
 
