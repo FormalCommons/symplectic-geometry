@@ -53,8 +53,9 @@ boundary `(U, B)` of dimension `n`.
   `B` whose stratum is maximal among the uncovered ones has a neighbourhood in `B` inside its
   closed stratum, whose dimension is then at least `dim B = n - 1`
   (`TauCeti.IsManifoldBoundaryPair.le_of_mem_nhdsWithin`).
-* So `B` is the part of `U` over the lower set of strata below boundary faces, a manifold of
-  dimension `n - 1` without boundary, cell-like stratified by that lower set. Counting there, a
+* So `B` is the part of `U` over the lower closure of the boundary faces
+  (`TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`), a manifold of dimension `n - 1` without
+  boundary, cell-like stratified by that lower set. Counting there, a
   point of `B` in a stratum of dimension `n - 2` lies below exactly two boundary faces
   (`TauCeti.IsCellLikeOn.ncard_setOf_lt_dim_add_one_eq_mem_eq_two`).
 
@@ -205,12 +206,13 @@ point `y ∈ B` lies in the closed stratum of some `z ∈ B` whose stratum has d
 theorem exists_mem_le_of_mem (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
     (hM : IsManifoldBoundaryPair U B n) {y : X} (hyB : y ∈ B) :
     ∃ z ∈ B, dim (σ z) + 1 = n ∧ σ y ≤ σ z := by
-  let L : Set S := {r | ∃ z ∈ B, dim (σ z) + 1 = n ∧ r ≤ σ z}
-  have hL : IsLowerSet L := fun _ _ hba ⟨z, hzB, hd, ha⟩ ↦ ⟨z, hzB, hd, hba.trans ha⟩
+  let L : Set S := lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n})
+  have hL : IsLowerSet L := (lowerClosure _).lower
+  have hmem {r : S} : r ∈ L ↔ ∃ z ∈ B, dim (σ z) + 1 = n ∧ r ≤ σ z := by simp [L, and_assoc]
   refine by_contra fun hy ↦ ?_
   -- Take a point `w` of `B` off `σ⁻¹ L` whose stratum is maximal among such points.
   obtain ⟨w, ⟨hwB, hwL⟩, hmax⟩ := Finite.exists_maximalFor' σ (B \ σ ⁻¹' L) (toFinite _)
-    ⟨y, hyB, hy⟩
+    ⟨y, hyB, fun hyL ↦ hy (hmem.1 hyL)⟩
   -- Near `w`, every point of `B` lies off `σ⁻¹ L` and above `σ w`, so in the stratum of `w`.
   have hO : IsOpen ((σ ⁻¹' L)ᶜ ∩ σ ⁻¹' Ici (σ w)) :=
     (hσ.isClosed_preimage hL).isOpen_compl.inter (hσ.isOpen_preimage (IsUpperSet.Ici _))
@@ -222,30 +224,40 @@ theorem exists_mem_le_of_mem (h : IsCellLikeOn σ U dim) (hσ : IsStratification
   have h₁ := hM.boundary.le_of_mem_nhdsWithin (isCellLikeOn_iff.1 h (σ w)) hwB hnhds
   have h₂ := h.dim_le_of_isManifoldBoundaryPair hM hw le_rfl
   have h₃ : dim (σ w) ≠ n := fun he ↦ h.notMem_of_dim_eq hM hw he hwB
-  exact hwL ⟨w, hwB, by omega, le_rfl⟩
+  exact hwL (hmem.2 ⟨w, hwB, by omega, le_rfl⟩)
 
-/-- **Two boundary faces above a boundary face of codimension two.** In a cell-like
+/-- **The boundary lies over the strata below the boundary faces.** In a cell-like stratification
+by a finite poset on a manifold with boundary `(U, B)` of dimension `n`, `B` is the part of `U`
+lying over the lower closure of the strata of dimension `n - 1` that meet `B`. -/
+theorem inter_preimage_lowerClosure_eq (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
+    (hM : IsManifoldBoundaryPair U B n) :
+    U ∩ σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n}) = B := by
+  ext y
+  simp only [mem_inter_iff, mem_preimage, SetLike.mem_coe, mem_lowerClosure, exists_mem_image,
+    mem_sep_iff, and_assoc]
+  exact ⟨fun ⟨hyU, z, hzB, hd, hyz⟩ ↦ h.inter_preimage_Iic_subset_of_mem hσ hM hzB hd ⟨hyU, hyz⟩,
+    fun hyB ↦ ⟨hM.subset hyB, h.exists_mem_le_of_mem hσ hM hyB⟩⟩
+
+/-- **Two boundary faces above a stratum of codimension two in the boundary.** In a cell-like
 stratification by a finite poset on a manifold with boundary `(U, B)` of dimension `n`, let
 `x ∈ B` lie in a stratum of dimension `n - 2`. Then exactly two strata `t` above `σ x` have
 dimension `n - 1` and a point in `B`.
 
 As `TauCeti.IsManifoldBoundaryPair.boundary` shows, `B` has dimension `n - 1` and empty boundary
-itself, and it is the part of `U` lying over the lower set of
-strata below such boundary faces (`TauCeti.IsCellLikeOn.inter_preimage_Iic_subset_of_mem` and
-`TauCeti.IsCellLikeOn.exists_mem_le_of_mem`). Restricted to it, the stratification stays
+itself, and it is the part of `U` lying over the lower closure of such boundary faces
+(`TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`). Restricted to it, the stratification stays
 cell-like (`TauCeti.IsCellLikeOn.restrictPreimage`), so `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two`
 (Pardon, Lemma 6.1.5) counts the strata above `σ x` there. -/
 theorem ncard_setOf_lt_dim_add_one_eq_mem_eq_two (h : IsCellLikeOn σ U dim)
     (hσ : IsStratification σ) (hM : IsManifoldBoundaryPair U B n) (hxB : x ∈ B)
     (hdim : dim (σ x) + 2 = n) :
     {t | σ x < t ∧ dim t + 1 = n ∧ ∃ z ∈ B, σ z = t}.ncard = 2 := by
-  let L : Set S := {r | ∃ z ∈ B, dim (σ z) + 1 = n ∧ r ≤ σ z}
-  have hL : IsLowerSet L := fun _ _ hba ⟨z, hzB, hd, ha⟩ ↦ ⟨z, hzB, hd, hba.trans ha⟩
+  let L : Set S := lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n})
+  have hL : IsLowerSet L := (lowerClosure _).lower
+  have hmem {r : S} : r ∈ L ↔ ∃ z ∈ B, dim (σ z) + 1 = n ∧ r ≤ σ z := by simp [L, and_assoc]
   have hx := hM.subset hxB
   -- The boundary `B` is the part of `U` lying over `L`.
-  have hBL : U ∩ σ ⁻¹' L = B := subset_antisymm
-    (fun _ ⟨hyU, _, hzB, hd, hyz⟩ ↦ h.inter_preimage_Iic_subset_of_mem hσ hM hzB hd ⟨hyU, hyz⟩)
-    fun _ hyB ↦ ⟨hM.subset hyB, h.exists_mem_le_of_mem hσ hM hyB⟩
+  have hBL : U ∩ σ ⁻¹' L = B := h.inter_preimage_lowerClosure_eq hσ hM
   let x' : σ ⁻¹' L := ⟨x, (hBL.symm ▸ hxB : x ∈ U ∩ σ ⁻¹' L).2⟩
   have hU : IsManifoldBoundaryPair (Subtype.val ⁻¹' U : Set (σ ⁻¹' L)) ∅ (n - 1) := by
     have := (hBL ▸ hM.boundary).preimage_subtypeVal (Z := σ ⁻¹' L) inter_subset_right
@@ -256,8 +268,10 @@ theorem ncard_setOf_lt_dim_add_one_eq_mem_eq_two (h : IsCellLikeOn σ U dim)
   have himage : Subtype.val '' Ioi (L.restrictPreimage σ x') =
       {t | σ x < t ∧ dim t + 1 = n ∧ ∃ z ∈ B, σ z = t} := by
     ext t
-    refine ⟨?_, fun ⟨hlt, hd, z, hzB, hzt⟩ ↦ ⟨⟨t, z, hzB, hzt ▸ hd, hzt.ge⟩, by simpa [x'], rfl⟩⟩
-    rintro ⟨⟨t, z, hzB, hd, htz⟩, hlt, rfl⟩
+    refine ⟨?_, fun ⟨hlt, hd, z, hzB, hzt⟩ ↦
+      ⟨⟨t, hmem.2 ⟨z, hzB, hzt ▸ hd, hzt.ge⟩⟩, by simpa [x'], rfl⟩⟩
+    rintro ⟨⟨t, htL⟩, hlt, rfl⟩
+    obtain ⟨z, hzB, hd, htz⟩ := hmem.1 htL
     have hlt : σ x < t := by simpa [x'] using hlt
     obtain ⟨y, hyU, hy⟩ := h.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, hlt.le⟩
     rw [mem_preimage, mem_singleton_iff] at hy
@@ -355,7 +369,14 @@ theorem exists_mem_le_of_mem (h : IsCellLike σ dim) (hM : IsManifoldBoundaryPai
     {y : X} (hyB : y ∈ B) : ∃ z ∈ B, dim (σ z) + 1 = n ∧ σ y ≤ σ z :=
   h.isCellLikeOn_univ.exists_mem_le_of_mem h.isStratification hM hyB
 
-/-- **Two boundary faces above a boundary face of codimension two.** In a cell-like
+/-- **The boundary lies over the strata below the boundary faces.** In a cell-like stratification
+by a finite poset of a manifold with boundary `(X, B)` of dimension `n`, `B` is the preimage of the
+lower closure of the strata of dimension `n - 1` that meet `B`. -/
+theorem preimage_lowerClosure_eq (h : IsCellLike σ dim) (hM : IsManifoldBoundaryPair univ B n) :
+    σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n}) = B := by
+  simpa using h.isCellLikeOn_univ.inter_preimage_lowerClosure_eq h.isStratification hM
+
+/-- **Two boundary faces above a stratum of codimension two in the boundary.** In a cell-like
 stratification by a finite poset of a manifold with boundary `(X, B)` of dimension `n`, let
 `x ∈ B` lie in a stratum of dimension `n - 2`. Then exactly two strata `t` above `σ x` have
 dimension `n - 1` and a point in `B`. -/
