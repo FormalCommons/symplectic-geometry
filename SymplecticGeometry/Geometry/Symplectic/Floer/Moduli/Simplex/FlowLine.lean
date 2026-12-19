@@ -177,15 +177,19 @@ theorem through_apply_zero_self (ℓ : SimplexFlowLine n) :
 
 /-- Flow lines on the simplex correspond to their points at time `0`. -/
 noncomputable def equivOrderPolytope : SimplexFlowLine n ≃ orderPolytope (Fin n) where
-  toFun ℓ := ⟨ℓ 0, ℓ.apply_mem_orderPolytope 0⟩
+  toFun ℓ := ℓ.curve 0
   invFun x := through x x.property
   left_inv := through_apply_zero_self
   right_inv x := Subtype.ext (through_apply_zero x.val x.property)
 
+/-- The point of the simplex that corresponds to a flow line is its curve's value at time `0`. -/
+theorem equivOrderPolytope_apply (ℓ : SimplexFlowLine n) : equivOrderPolytope ℓ = ℓ.curve 0 :=
+  (rfl)
+
 @[simp]
 theorem coe_equivOrderPolytope_apply (ℓ : SimplexFlowLine n) :
-    (equivOrderPolytope ℓ : Fin n → ℝ) = ℓ 0 :=
-  (rfl)
+    (equivOrderPolytope ℓ : Fin n → ℝ) = ℓ 0 := by
+  rw [equivOrderPolytope_apply, coe_curve_apply]
 
 @[simp]
 theorem equivOrderPolytope_symm_apply (x : orderPolytope (Fin n)) :
@@ -203,6 +207,11 @@ instance : VAdd ℝ (SimplexFlowLine n) where
 @[simp]
 theorem vadd_apply (a : ℝ) (ℓ : SimplexFlowLine n) (s : ℝ) : (a +ᵥ ℓ) s = ℓ (s + a) :=
   (rfl)
+
+/-- The curve of the translate `a +ᵥ ℓ` is the curve of `ℓ` shifted in time by `a`. -/
+theorem curve_vadd (a : ℝ) (ℓ : SimplexFlowLine n) (s : ℝ) :
+    (a +ᵥ ℓ).curve s = ℓ.curve (s + a) :=
+  Subtype.ext (by simp)
 
 /-- The point at time `0` of the translate `a +ᵥ ℓ` is the point of `ℓ` at time `a`. -/
 theorem vadd_apply_zero (a : ℝ) (ℓ : SimplexFlowLine n) : (a +ᵥ ℓ) 0 = ℓ a := by
