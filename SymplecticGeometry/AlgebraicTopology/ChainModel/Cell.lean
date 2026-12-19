@@ -74,6 +74,12 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 (`SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`), over Mathlib's
 `OrderIso.prodComm` and `OrderIso.prodAssoc` on the indices of the strata.
 
+The face of a product of cells at `(s, t)` is isomorphic to the product of the faces at `s` and
+at `t` (`SymplecticGeometry.PLCell.faceProdIso`; see Pardon [Pardon2016, §8.7.2]): the closed
+stratum of `(s, t)` is the product of the closed strata, and in barycentric coordinates the
+isomorphism is the realization of the simplicial map that splits each vertex of the face of the
+staircase product into its two coordinates.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell`: cells.
@@ -90,6 +96,8 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 * `SymplecticGeometry.PLCell.prod`: the product of two cells.
 * `SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`: the symmetry and
   the associator of products of cells, as isomorphisms of cells.
+* `SymplecticGeometry.PLCell.faceProdIso`: the face of a product of cells at `(s, t)` is
+  isomorphic to the product of the faces at `s` and at `t`.
 
 ## Main results
 
@@ -1115,6 +1123,24 @@ theorem isPLMap_prod_snd :
   -- As for `isPLMap_prod_fst`, the product triangulation is reached by definition.
   OrderedTriangulation.isPLMap_snd _ _
 
+/-- The barycentric coordinates of the first coordinate of a point `p` of the product of cells
+are the first marginal of the barycentric coordinates of `p`. -/
+theorem prod_e_symm_fst_val (p : X.prod Y) :
+    (X.triangulation.e.symm p.1).val =
+      Finsupp.mapDomain (fun q => (ofLex q).1) ((X.prod Y).triangulation.e.symm p).val :=
+  (congrArg (fun q : X.prod Y => (X.triangulation.e.symm q.1).val)
+    ((X.prod Y).triangulation.e.apply_symm_apply p)).symm.trans
+    (OrderedTriangulation.symm_prod_e_fst_val X.triangulation Y.triangulation _)
+
+/-- The barycentric coordinates of the second coordinate of a point `p` of the product of cells
+are the second marginal of the barycentric coordinates of `p`. -/
+theorem prod_e_symm_snd_val (p : X.prod Y) :
+    (Y.triangulation.e.symm p.2).val =
+      Finsupp.mapDomain (fun q => (ofLex q).2) ((X.prod Y).triangulation.e.symm p).val :=
+  (congrArg (fun q : X.prod Y => (Y.triangulation.e.symm q.2).val)
+    ((X.prod Y).triangulation.e.apply_symm_apply p)).symm.trans
+    (OrderedTriangulation.symm_prod_e_snd_val X.triangulation Y.triangulation _)
+
 end Prod
 
 /-! ### The symmetry and the associator of products of cells -/
@@ -1275,6 +1301,196 @@ theorem snd_prodAssoc_idxIso_symm_apply (s : (X.prod (Y.prod Z)).Idx) :
   exact congrArg Prod.snd (OrderIso.prodAssoc_symm_apply X.Idx Y.Idx Z.Idx s)
 
 end ProdIso
+
+/-! ### Faces of products of cells -/
+
+section FaceProd
+
+variable (Y : PLCell.{u})
+
+/-- A vertex of the face of `X.prod Y` at `(s, t)` is a pair of a vertex of the face of `X` at `s`
+and one of the face of `Y` at `t`. -/
+private def faceProdVertex (s : X.Idx) (t : Y.Idx)
+    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    ((X.face s).prod (Y.face t)).triangulation.ι :=
+  have hv := PreAbstractSimplicialComplex.singleton_mem_orderedProdLex_iff.mp v.property
+  toLex (⟨(ofLex v.val).1, hv.1⟩, ⟨(ofLex v.val).2, hv.2⟩)
+
+/-- The first coordinates of the vertices of a set `σ` of vertices of the face of `X.prod Y` at
+`(s, t)`, read in `X` through the face of `X` at `s`, are those read directly in `X`. -/
+private theorem map_image_fst_faceProdVertex (s : X.Idx) (t : Y.Idx)
+    (σ : Finset ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (((σ.image (faceProdVertex X Y s t)).image ofLex).image Prod.fst).map (X.faceVertexEmb s) =
+      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.fst := by
+  -- `simp` does not see through the vertex types of the faces, so the sets are compared pointwise.
+  ext a
+  constructor
+  · intro ha
+    obtain ⟨_, hb, rfl⟩ := Finset.mem_map.mp ha
+    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp hb
+    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hd
+    exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv))
+  · intro ha
+    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hd
+    exact Finset.mem_map_of_mem _ (Finset.mem_image_of_mem _
+      (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hv)))
+
+/-- The second coordinates of the vertices of a set `σ` of vertices of the face of `X.prod Y` at
+`(s, t)`, read in `Y` through the face of `Y` at `t`, are those read directly in `Y`. -/
+private theorem map_image_snd_faceProdVertex (s : X.Idx) (t : Y.Idx)
+    (σ : Finset ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (((σ.image (faceProdVertex X Y s t)).image ofLex).image Prod.snd).map (Y.faceVertexEmb t) =
+      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.snd := by
+  -- As for `map_image_fst_faceProdVertex`, the sets are compared pointwise.
+  ext a
+  constructor
+  · intro ha
+    obtain ⟨_, hb, rfl⟩ := Finset.mem_map.mp ha
+    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp hb
+    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hd
+    exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv))
+  · intro ha
+    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hd
+    exact Finset.mem_map_of_mem _ (Finset.mem_image_of_mem _
+      (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hv)))
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, as a simplicial map to
+the staircase product of the complexes of the faces of `X` at `s` and of `Y` at `t`. -/
+private def faceProdSimplicialMap (s : X.Idx) (t : Y.Idx) :
+    PreAbstractSimplicialComplex.SimplicialMap
+      ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.K.toPreAbstractSimplicialComplex
+      ((X.face s).prod (Y.face t)).triangulation.K.toPreAbstractSimplicialComplex where
+  toFun := faceProdVertex X Y s t
+  map_face' σ hσ := by
+    have hσ' := PreAbstractSimplicialComplex.mem_orderedProd_iff.mp
+      (PreAbstractSimplicialComplex.mem_orderedProdLex_iff.mp
+        ((mem_face_subcomplex_iff (X := X.prod Y) ⊤ σ).mp (by rwa [subcomplex_top])))
+    have key : σ.image (faceProdVertex X Y s t) ∈
+        (X.face s).triangulation.K.toPreAbstractSimplicialComplex.orderedProdLex
+          (Y.face t).triangulation.K.toPreAbstractSimplicialComplex := by
+      refine PreAbstractSimplicialComplex.mem_orderedProdLex_iff.mpr
+        (PreAbstractSimplicialComplex.mem_orderedProd_iff.mpr ⟨?_, ?_, ?_⟩)
+      · rw [← subcomplex_top]
+        refine (mem_face_subcomplex_iff ⊤ _).mpr ?_
+        exact cast (congrArg (· ∈ X.subcomplex s) (map_image_fst_faceProdVertex X Y s t σ).symm)
+          hσ'.1
+      · rw [← subcomplex_top]
+        refine (mem_face_subcomplex_iff ⊤ _).mpr ?_
+        exact cast (congrArg (· ∈ Y.subcomplex t) (map_image_snd_faceProdVertex X Y s t σ).symm)
+          hσ'.2.1
+      · -- Splitting a vertex reflects the order, so the chain condition carries over.
+        intro p hp q hq _
+        have hg : ∀ p ∈ ((σ.image (faceProdVertex X Y s t)).image ofLex),
+            (p.1.val, p.2.val) ∈ (σ.map ((X.prod Y).faceVertexEmb _)).image ofLex := by
+          intro p hp
+          obtain ⟨_, hw, rfl⟩ := Finset.mem_image.mp hp
+          obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
+          exact Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv)
+        exact hσ'.2.2.total (hg p hp) (hg q hq)
+    rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex] at key
+    exact key
+
+
+/-- The face of the product of cells `X` and `Y` at `(s, t)` is isomorphic to the product of the
+face of `X` at `s` and the face of `Y` at `t`: the closed stratum of `(s, t)` is the product of the
+closed strata, the map of points sends `⟨(x, y), h⟩` to `(⟨x, _⟩, ⟨y, _⟩)`, and the map of indices
+identifies `Set.Iic (s, t)` with `Set.Iic s × Set.Iic t`. -/
+def faceProdIso (s : X.Idx) (t : Y.Idx) :
+    Iso ((X.prod Y).face ((s, t) : (X.prod Y).Idx)) ((X.face s).prod (Y.face t)) where
+  toPLHomeomorph :=
+    { toHomeomorph := Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)
+      isPLMap := by
+        refine OrderedTriangulation.isPLMap_of_realizationMap (faceProdSimplicialMap X Y s t)
+          fun y => ?_
+        refine Prod.ext (Subtype.ext (X.triangulation.e.symm.injective (Subtype.ext ?_)))
+          (Subtype.ext (Y.triangulation.e.symm.injective (Subtype.ext ?_)))
+        · refine (prod_e_symm_fst_val (X := X) (Y := Y)
+            (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
+          refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
+            (Eq.trans ?_ (face_e_symm_val _))
+          rw [prod_e_symm_fst_val (X := X.face s) (Y := Y.face t),
+            Homeomorph.symm_apply_apply,
+            PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+            ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+          -- Both composites of vertex maps send a vertex to its first coordinate in `X`.
+          rfl
+        · refine (prod_e_symm_snd_val (X := X) (Y := Y)
+            (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
+          refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
+            (Eq.trans ?_ (face_e_symm_val _))
+          rw [prod_e_symm_snd_val (X := X.face s) (Y := Y.face t),
+            Homeomorph.symm_apply_apply,
+            PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+            ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+          -- Both composites of vertex maps send a vertex to its second coordinate in `Y`.
+          rfl }
+  idxIso :=
+    { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
+  stratum_apply' _ := (rfl)
+
+variable {X Y}
+
+/-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
+point to a pair whose first coordinate is the first coordinate of the point. -/
+@[simp]
+theorem faceProdIso_apply_fst_coe {s : X.Idx} {t : Y.Idx}
+    (p : (X.prod Y).face ((s, t) : (X.prod Y).Idx)) :
+    (faceProdIso X Y s t p).1.val = p.val.1 :=
+  (rfl)
+
+/-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
+point to a pair whose second coordinate is the second coordinate of the point. -/
+@[simp]
+theorem faceProdIso_apply_snd_coe {s : X.Idx} {t : Y.Idx}
+    (p : (X.prod Y).face ((s, t) : (X.prod Y).Idx)) :
+    (faceProdIso X Y s t p).2.val = p.val.2 :=
+  (rfl)
+
+/-- The inverse of the isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the
+faces maps a pair of points to the pair of the points. -/
+@[simp]
+theorem faceProdIso_symm_apply_coe {s : X.Idx} {t : Y.Idx} (q : (X.face s).prod (Y.face t)) :
+    ((faceProdIso X Y s t).symm q).val = (q.1.val, q.2.val) :=
+  Prod.ext ((faceProdIso_apply_fst_coe _).symm.trans
+      (congrArg (fun r : (X.face s).prod (Y.face t) => r.1.val)
+        ((faceProdIso X Y s t).apply_symm_apply q)))
+    ((faceProdIso_apply_snd_coe _).symm.trans
+      (congrArg (fun r : (X.face s).prod (Y.face t) => r.2.val)
+        ((faceProdIso X Y s t).apply_symm_apply q)))
+
+/-- The order isomorphism of the indices of `faceProdIso X Y s t` maps an index to a pair whose
+first coordinate is the first coordinate of the index. -/
+@[simp]
+theorem faceProdIso_idxIso_apply_fst_coe {s : X.Idx} {t : Y.Idx}
+    (u : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).Idx) :
+    ((faceProdIso X Y s t).idxIso u).1.val = (u.val : X.Idx × Y.Idx).1 :=
+  (rfl)
+
+/-- The order isomorphism of the indices of `faceProdIso X Y s t` maps an index to a pair whose
+second coordinate is the second coordinate of the index. -/
+@[simp]
+theorem faceProdIso_idxIso_apply_snd_coe {s : X.Idx} {t : Y.Idx}
+    (u : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).Idx) :
+    ((faceProdIso X Y s t).idxIso u).2.val = (u.val : X.Idx × Y.Idx).2 :=
+  (rfl)
+
+/-- The inverse of the order isomorphism of the indices of `faceProdIso X Y s t` maps a pair of
+indices to the pair of the indices. -/
+@[simp]
+theorem faceProdIso_idxIso_symm_apply_coe {s : X.Idx} {t : Y.Idx}
+    (u : ((X.face s).prod (Y.face t)).Idx) :
+    ((faceProdIso X Y s t).idxIso.symm u).val =
+      (((u : (X.face s).Idx × (Y.face t).Idx).1.val,
+        (u : (X.face s).Idx × (Y.face t).Idx).2.val) : X.Idx × Y.Idx) :=
+  (rfl)
+
+end FaceProd
 
 end PLCell
 

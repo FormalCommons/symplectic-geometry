@@ -97,8 +97,7 @@ theorem contMDiff_comp_iso {Flag Flag' : Type*} {d : NodalGluing.FlagPairData ι
     {d' : NodalGluing.FlagPairData ι' Flag' C'} (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d')
     {v : (Σ j, C' j) → M} (hv : ∀ j, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C' j ↦ v ⟨j, y⟩) (i : ι) :
     ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ (v ∘ e) ⟨i, y⟩ :=
-  (isSmoothFamily_iff.1 ((isSmoothFamily_const hv).comp_iso e) i).comp
-    ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_id)
+  ((isSmoothFamily_const hv).comp_iso e).contMDiff_apply 0 i
 
 omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   [∀ j, TopologicalSpace (C' j)] [∀ j, ChartedSpace ℂ (C' j)] in
