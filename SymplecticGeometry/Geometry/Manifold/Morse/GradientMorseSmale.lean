@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Gradient
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 
 /-!
 # Morse–Smale negative gradients
@@ -46,6 +47,8 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 * `SymplecticGeometry.isMorseSmaleGradient_smul_iff`: the predicate is unchanged when `f` is
   multiplied by a positive constant, since the flow is then the time change
   `Flow.timeChange` by that constant (`SymplecticGeometry.negGradientFlow_smul`).
+* `SymplecticGeometry.negGradientFlow_neg`: the flow for `-f` is the flow for `f` run backwards,
+  by `TauCeti.globalFlow_neg`.
 * `SymplecticGeometry.negGradientStableSet_eq_biUnion_stableSet`: Tau Ceti's stable set
   `TauCeti.negGradientStableSet` of a set `C` is the union of the stable sets of the points of `C`
   for `SymplecticGeometry.negGradientFlow`.
@@ -278,6 +281,25 @@ theorem isMorseSmaleGradient_smul_iff {c : ℝ} (hc : 0 < c) :
       Flow.unstableSet_timeChange _ hc]
   refine ⟨fun h ↦ (key ?_).1 h, fun h ↦ (key h.contMDiff).2 h⟩
   simpa only [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] using hsmul h.contMDiff c⁻¹
+
+/-! ### Reversing the function -/
+
+/-- The negative gradient flow of `-f` is the negative gradient flow of `f` run backwards, by
+`TauCeti.globalFlow_neg`, since the negative gradient of `-f` is the gradient of `f`. -/
+theorem negGradientFlow_neg (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 (-f)) :
+    negGradientFlow g hf' = (negGradientFlow g hf).reverse := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hneg : -mgradient 𝓘(ℝ, E) (-f) = -(-mgradient 𝓘(ℝ, E) f) :=
+    congrArg Neg.neg (funext fun _ ↦ mgradient_neg)
+  -- The field may be rewritten only together with the proofs that `globalFlow` takes.
+  have key (w : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hw hcw) (h : w = -(-mgradient 𝓘(ℝ, E) f)) :
+      globalFlow w hw hcw = (negGradientFlow g hf).reverse := by
+    subst h
+    rw [negGradientFlow]
+    exact globalFlow_neg _ _ _ _
+  rw [negGradientFlow]
+  exact key _ _ _ hneg
 
 /-! ### Stable sets of sets -/
 
