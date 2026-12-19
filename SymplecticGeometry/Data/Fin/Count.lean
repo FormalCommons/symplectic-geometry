@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Fin
 import TauCeti.Data.Fin.PrefixCount
+import TauCeti.Data.Finset.Sort
 
 /-!
 # Counting the elements of a set of `Fin n` below a bound
@@ -14,7 +16,8 @@ import TauCeti.Data.Fin.PrefixCount
 For a finset `c` of `Fin n`, Tau Ceti's `TauCeti/Data/Fin/PrefixCount.lean` describes how the
 number `#{l ∈ c | l.val < k}` of its elements below `k` grows with `k`. This file adds facts
 that it lacks: the counts of `c` and of its complement add up to the bound, the counts below
-every bound determine `c`, and `p` elements of `Fin n`, for `n = p + q`, leave out `q`.
+every bound determine `c`, `p` elements of `Fin n`, for `n = p + q`, leave out `q`, and the
+count of an image under an increasing enumeration `Finset.orderEmbOfFin` is a count of counts.
 
 ## Main results
 
@@ -23,6 +26,11 @@ every bound determine `c`, and `p` elements of `Fin n`, for `n = p + q`, leave o
 * `Finset.card_filter_val_lt_injective`: a finset of `Fin n` is determined by its counts below
   each bound.
 * `Finset.card_compl_of_card_eq`: for `n = p + q`, a set of `p` elements of `Fin n` leaves out `q`.
+* `Finset.filter_val_lt_map_orderEmbOfFin`: the elements below `k` of the image of `a` under the
+  increasing enumeration of `s` are the images of those indices of `a` that lie below the number
+  of elements of `s` below `k`.
+* `Finset.card_filter_val_lt_map_orderEmbOfFin`: hence the number of elements below `k` of that
+  image is the number of indices of `a` below the number of elements of `s` below `k`.
 -/
 
 public section
@@ -56,6 +64,28 @@ lemma card_filter_val_lt_injective :
 lemma card_compl_of_card_eq {p q : ℕ} {c : Finset (Fin n)} (hc : #c = p) (hn : n = p + q) :
     #cᶜ = q := by
   simp [card_compl, hc, hn]
+
+/-- Let `s` be a set of `m` elements of `Fin n`, enumerated in increasing order. The elements
+below `k` of the image of a set `a` of indices are the images of the indices of `a` below the
+number of elements of `s` below `k`. -/
+lemma filter_val_lt_map_orderEmbOfFin {m : ℕ} {s : Finset (Fin n)} (h : #s = m)
+    (a : Finset (Fin m)) (k : ℕ) :
+    {l ∈ a.map (s.orderEmbOfFin h).toEmbedding | l.val < k} =
+      {i ∈ a | i.val < #{l ∈ s | l.val < k}}.map (s.orderEmbOfFin h).toEmbedding := by
+  rw [filter_map]
+  congr 1
+  refine filter_congr fun i _ ↦ ?_
+  exact (lt_card_filter_iff_apply_orderEmbOfFin_of_imp s h i (fun l : Fin n ↦ l.val < k)
+    fun _ _ hba hp ↦ lt_of_le_of_lt (Fin.le_iff_val_le_val.1 hba) hp).symm
+
+/-- Let `s` be a set of `m` elements of `Fin n`, enumerated in increasing order. The number of
+elements below `k` of the image of a set `a` of indices is the number of indices of `a` below the
+number of elements of `s` below `k`. -/
+lemma card_filter_val_lt_map_orderEmbOfFin {m : ℕ} {s : Finset (Fin n)} (h : #s = m)
+    (a : Finset (Fin m)) (k : ℕ) :
+    #{l ∈ a.map (s.orderEmbOfFin h).toEmbedding | l.val < k} =
+      #{i ∈ a | i.val < #{l ∈ s | l.val < k}} := by
+  rw [filter_val_lt_map_orderEmbOfFin, card_map]
 
 end Finset
 
