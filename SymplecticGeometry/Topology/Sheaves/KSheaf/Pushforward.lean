@@ -63,6 +63,14 @@ noncomputable def sheafEquivKSheafInversePushforwardIso :
   (CatCommSq.vInv (pushforward C f) (sheafEquivKSheaf C X) (sheafEquivKSheaf C Y)
     (KSheaf.pushforward f hf) ⟨pushforwardSheafEquivKSheafFunctorIso f hf⟩).iso.symm
 
+/-- `sheafEquivKSheafInversePushforwardIso` is the inverse of the vertical inverse of the square
+that Tau Ceti's `pushforwardSheafEquivKSheafFunctorIso` makes commute. -/
+theorem sheafEquivKSheafInversePushforwardIso_def :
+    sheafEquivKSheafInversePushforwardIso (C := C) f hf =
+      (CatCommSq.vInv (pushforward C f) (sheafEquivKSheaf C X) (sheafEquivKSheaf C Y)
+        (KSheaf.pushforward f hf) ⟨pushforwardSheafEquivKSheafFunctorIso f hf⟩).iso.symm :=
+  (rfl)
+
 /-- The K-sheaf map of a component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F`
 on `X`: Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` at the sheaf of `F`, then
 `f_*` of the counit of the equivalence on `X` at `F`, then the inverse of the counit of the
@@ -73,7 +81,7 @@ theorem sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_a
       (pushforwardSheafEquivKSheafFunctorIso f hf).hom.app ((sheafEquivKSheaf C X).inverse.obj F) ≫
         (KSheaf.pushforward f hf).map ((sheafEquivKSheaf C X).counitIso.hom.app F) ≫
         (sheafEquivKSheaf C Y).counitIso.inv.app ((KSheaf.pushforward f hf).obj F) := by
-  rw [sheafEquivKSheafInversePushforwardIso, Iso.symm_hom, CatCommSq.vInv_iso_inv_app,
+  rw [sheafEquivKSheafInversePushforwardIso_def, Iso.symm_hom, CatCommSq.vInv_iso_inv_app,
     ← Functor.map_comp, Equivalence.functor_map_unit_app_comp_inverse_map, Category.assoc]
   -- the square's isomorphism is Tau Ceti's comparison, by the anonymous constructor above, and
   -- `counitInv` is `counitIso.inv` by definition
