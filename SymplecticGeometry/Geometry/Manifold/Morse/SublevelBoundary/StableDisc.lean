@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
+public import TauCeti.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The stable disc of a critical point of a band
