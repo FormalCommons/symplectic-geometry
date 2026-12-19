@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.WeightDecomposition
@@ -15,7 +14,6 @@ import SymplecticGeometry.LinearAlgebra.BilinearForm.Positive
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
-import TauCeti.Geometry.Symplectic.CompatibleMetric
 import TauCeti.LinearAlgebra.Dual.Lemmas
 
 /-!
