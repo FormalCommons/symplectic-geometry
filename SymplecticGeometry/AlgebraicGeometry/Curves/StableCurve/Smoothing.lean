@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ScaledInversion
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -47,6 +49,21 @@ map of `e` carries it to points tending to the flag point of `e`
 (`TreeCurve.tendsto_plumbing_smul`, from `OnePoint.tendsto_scaledInversion_smul`), which is the
 projection onto `v` (`TreeCurve.pointToward_eq_flagPoint`).
 
+For `t` near `0`, the coordinates of the marks on a component are pairwise distinct
+(`TreeCurve.eventually_injective_plumbingCoord`): on the component of the mark of `i`, the limits
+of the coordinates of the marks of `i` and of `j ≠ i` are distinct projections
+(`TreeCurve.pointToward_ne_of_isBetween`), and the coordinates on two components differ by a
+Möbius transformation. So they form a configuration of distinct points on the sphere. Its cross
+ratios do not depend on the component, since Möbius transformations preserve cross ratios. On a
+component onto which the first three projections of a quadruple are distinct
+(`TreeCurve.exists_injOn_pointToward`), the cross ratio is continuous at the limit
+(`OnePoint.continuousAt_crossRatio_of_pairwise_ne`), so the cross ratios of the configurations
+tend to `C.crossRatios` (`TreeCurve.tendsto_crossRatio_plumbingCoord`). A stable tree has at
+least three labels (`TreeCurve.three_le_card_of_isStable`), and so its cross ratios lie in the
+closure `moduliSet L` of the cross-ratio vectors of configurations
+(`TreeCurve.crossRatios_mem_moduliSet`), which defines its point `TreeCurve.toModuli C hC` of
+`Moduli L`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.plumbing`: the plumbing map of a branch.
@@ -54,6 +71,8 @@ projection onto `v` (`TreeCurve.pointToward_eq_flagPoint`).
   coordinates of two components.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumbingCoord`: the coordinate of a mark on a
   component of the smoothed curve.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli`: the point of the space of stable curves of
+  a stable tree of spheres.
 
 ## Main results
 
@@ -61,6 +80,10 @@ projection onto `v` (`TreeCurve.pointToward_eq_flagPoint`).
   on two components differ by the transition map, a Möbius transformation.
 * `SymplecticGeometry.StableCurve.TreeCurve.tendsto_plumbingCoord`: as the parameter tends to
   `0`, the coordinates of the marks on a component tend to their projections onto it.
+* `SymplecticGeometry.StableCurve.TreeCurve.tendsto_crossRatio_plumbingCoord`: the cross ratios
+  of the marks of the smoothed curve tend to the cross ratios of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
+  stable tree of spheres lie in the space of stable curves.
 
 ## References
 
@@ -230,6 +253,87 @@ theorem tendsto_plumbingCoord (v : C.V) (i : L) :
   refine hlim.congr fun t ↦ ?_
   rw [C.plumbingCoord_eq_transition_smul t v ((serreGraph C.data).tgt e), ← hes,
     transition_src_tgt, id_eq]
+
+/-! ### The cross ratios of the smoothed curve -/
+
+/-- **The marks of the smoothed curve are distinct.** For units `t` near `0`, the coordinates of
+the marks of distinct labels on a component are distinct. -/
+theorem eventually_injective_plumbingCoord [Finite L] (v : C.V) :
+    ∀ᶠ t in comap Units.val (𝓝 0), Function.Injective (C.plumbingCoord t v) := by
+  have h (i j : L) : ∀ᶠ t in comap Units.val (𝓝 0),
+      i ≠ j → C.plumbingCoord t v i ≠ C.plumbingCoord t v j := by
+    by_cases hij : i = j
+    · exact Eventually.of_forall fun _ h ↦ absurd hij h
+    -- On the component of the mark of `i`, the limits of the two coordinates are distinct.
+    set w := (C.marking.point i).1
+    have hne := pointToward_ne_of_isBetween hij
+      (SerreGraph.isBetween_left (C.isTree.nonempty_path w (C.marking.point j).1))
+    filter_upwards [((C.tendsto_plumbingCoord w i).prodMk_nhds (C.tendsto_plumbingCoord w j))
+      ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hne)] with t ht _
+    rw [C.plumbingCoord_eq_transition_smul t v w i, C.plumbingCoord_eq_transition_smul t v w j]
+    exact (MulAction.injective _).ne ht
+  filter_upwards [eventually_all.2 fun i ↦ eventually_all.2 (h i)] with t ht i j hij
+  by_contra hne
+  exact ht i j hne hij
+
+/-- **The cross ratios of the smoothed curve converge to those of the tree.** As the unit `t`
+tends to `0`, the cross ratio of the coordinates on any component of the marks of a quadruple `q`
+of distinct labels tends to `C.crossRatios q`. -/
+theorem tendsto_crossRatio_plumbingCoord (v : C.V) (q : Fin 4 ↪ L) :
+    Tendsto (fun t ↦ crossRatio (C.plumbingCoord t v (q 0)) (C.plumbingCoord t v (q 1))
+      (C.plumbingCoord t v (q 2)) (C.plumbingCoord t v (q 3))) (comap Units.val (𝓝 0))
+      (𝓝 (C.crossRatios q)) := by
+  -- Compute on a component onto which the first three projections are distinct.
+  obtain ⟨w, hw⟩ := C.exists_injOn_pointToward q
+  have h01 : C.pointToward w (q 0) ≠ C.pointToward w (q 1) := hw.ne (by simp) (by simp) (by simp)
+  have h02 : C.pointToward w (q 0) ≠ C.pointToward w (q 2) := hw.ne (by simp) (by simp) (by simp)
+  have h12 : C.pointToward w (q 1) ≠ C.pointToward w (q 2) := hw.ne (by simp) (by simp) (by simp)
+  have hlim : Tendsto (fun t k ↦ C.plumbingCoord t w (q k)) (comap Units.val (𝓝 0))
+      (𝓝 fun k ↦ C.pointToward w (q k)) :=
+    tendsto_pi_nhds.2 fun k ↦ C.tendsto_plumbingCoord w (q k)
+  have hc := continuousAt_crossRatio_of_pairwise_ne
+    (p := fun k ↦ C.pointToward w (q k)) h01 h02 h12
+  rw [crossRatios_eq_crossRatio h01 h02 h12]
+  refine (hc.tendsto.comp hlim).congr fun t ↦ ?_
+  simp only [Function.comp_apply, C.plumbingCoord_eq_transition_smul t v w, crossRatio_smul]
+
+/-- **The cross ratios of a stable tree of spheres lie in the space of stable curves.** They are
+the limit, as the gluing parameter tends to `0`, of the cross ratios of the configurations of the
+marks of the smoothed curve. -/
+theorem crossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable) : C.crossRatios ∈ moduliSet L := by
+  rw [moduliSet_def, mem_ofPred_eq]
+  refine ⟨C.three_le_card_of_isStable hC, ?_⟩
+  obtain ⟨v⟩ := (inferInstance : Nonempty C.V)
+  refine mem_closure_of_tendsto (tendsto_pi_nhds.2 (C.tendsto_crossRatio_plumbingCoord v)) ?_
+  filter_upwards [C.eventually_injective_plumbingCoord v] with t ht
+  refine ⟨⟨C.plumbingCoord t v, ht⟩, ?_⟩
+  ext q
+  rw [StableCurve.crossRatios_apply, Function.Embedding.coeFn_mk]
+
+/-- **The point of the space of stable curves of a stable tree of spheres**: its cross
+ratios. -/
+def toModuli [Fintype L] (hC : C.IsStable) : Moduli L :=
+  ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩
+
+/-- The coordinates of the point of a stable tree of spheres are its cross ratios. -/
+@[simp]
+theorem coe_toModuli [Fintype L] (hC : C.IsStable) :
+    (C.toModuli hC : (Fin 4 ↪ L) → OnePoint ℂ) = C.crossRatios :=
+  (rfl)
+
+/-- Isomorphic stable trees of spheres give the same point of the space of stable curves. -/
+theorem toModuli_eq_of_iso [Fintype L] {C' : TreeCurve L} (e : C.Iso C') (hC : C.IsStable)
+    (hC' : C'.IsStable) : C.toModuli hC = C'.toModuli hC' :=
+  Subtype.ext (crossRatios_eq_of_iso e)
+
+/-- The point of the space of stable curves of the curve of a configuration is the cross-ratio
+vector of the configuration. -/
+@[simp]
+theorem toModuli_ofConfig [Fintype L] (p : L ↪ OnePoint ℂ) (hC : (ofConfig p).IsStable) :
+    (ofConfig p).toModuli hC =
+      ⟨StableCurve.crossRatios p,
+        StableCurve.crossRatios_mem_moduliSet ((isStable_ofConfig_iff p).1 hC) p⟩ :=
+  Subtype.ext (crossRatios_ofConfig p)
 
 end TreeCurve
 
