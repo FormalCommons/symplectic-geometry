@@ -44,6 +44,19 @@ level `f q`, and near a broken trajectory through `q` exactly when it breaks at 
 critical points of `f` are isolated, it is continuous on the space of broken trajectories as a
 function to `[0, ∞]`, and so is its factor `EReal.exp (-T)`, which is `0` at `∞`.
 
+When `f` has finitely many critical points, the broken trajectories near a broken trajectory `w₀`
+break only at critical points of `w₀`; on a level where `w₀` is not at a critical point they lie
+on a trajectory between two critical points of `w₀`, which are critical points of the nearby
+broken trajectory too; and they are determined by their points on a set of levels that meets each
+interval between two critical points of `w₀`. These are the cases of the negative gradient flow
+of `Flow.eventually_brokenTrajectoryLevelPoint_eq_imp`,
+`Flow.eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet` and
+`Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`. Tau Ceti proves the cases of one
+and two breaks for an adapted Morse–Smale pseudo-gradient, in
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isOpen_forall_morseLevelPoint_mem` and
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eq_of_morseLevelPoint_eq_corner`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/`).
+
 ## Main results
 
 * `SymplecticGeometry.apply_brokenTrajectoryLevelPoint_negGradientFlow`: the point on the level
@@ -75,6 +88,14 @@ function to `[0, ∞]`, and so is its factor `EReal.exp (-T)`, which is `0` at `
 * `SymplecticGeometry.continuousOn_brokenTrajectoryTransitTime_negGradientFlow`,
   `SymplecticGeometry.continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`: the
   transit time and its factor `e^{-T}` are continuous on the space of broken trajectories.
+* `SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp`: near a
+  broken trajectory, broken trajectories break only at its critical points.
+* `SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem`: near a broken
+  trajectory, the point on a level where it is not at a critical point lies on a trajectory between
+  two of its critical points.
+* `SymplecticGeometry.eventually_eq_of_forall_brokenTrajectoryLevelPoint_negGradientFlow_eq`: near
+  a broken trajectory, broken trajectories are determined by their points on a level between any
+  two of its critical points.
 
 ## References
 
@@ -228,8 +249,12 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
           ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b)
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
-  (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hisol hdense).comp
-    (continuous_id.prodMk continuous_const).continuousOn fun _ hw ↦ ⟨hw, mem_univ b⟩
+  (Flow.continuousOn_brokenTrajectoryLevelPoint_level (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
+      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) b).mono
+    (Flow.brokenTrajectorySpace_subset x y)
 
 /-- **The point on a level of a broken trajectory of the negative gradient flow depends
 continuously on the level**, for a point of the space of broken trajectories from `x` to `y` on
@@ -374,6 +399,109 @@ theorem continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow {a : �
   ENNReal.continuous_exp.comp_continuousOn <| continuous_neg.comp_continuousOn <|
     continuous_coe_ennreal_ereal.comp_continuousOn <|
       continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba
+
+/-! ### Broken trajectories near a broken trajectory -/
+
+section Near
+
+variable {w₀ : c ⁻¹' Ioo (f y) (f x) → M}
+  (hfin : (criticalPoints 𝓘(ℝ, E) f).Finite) (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+  (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
+include hfin hdense hw₀
+
+/-- **Near a broken trajectory of the negative gradient flow, broken trajectories break only at
+its critical points.** Let `f` have finitely many critical points. Near a point `w₀` of the space
+of broken trajectories from `x` to `y`, on levels `c` dense between `f y` and `f x`, every broken
+trajectory `w` passes only through critical points through which `w₀` passes: if the point of `w`
+on the level of a critical point `q` is `q`, so is the point of `w₀`. No condition on the metric
+and no transversality is assumed. -/
+theorem eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f c x y] w₀,
+      ∀ q ∈ criticalPoints 𝓘(ℝ, E) f,
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+            ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q) = q →
+          (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+            ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q) = q :=
+  (Filter.Eventually.filter_mono
+    (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
+    (Flow.eventually_brokenTrajectoryLevelPoint_eq_imp (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+      (Flow.brokenTrajectorySpace_subset x y hw₀))) |>.mono
+    fun _ hw q hq ↦ hw q ((forall_negGradientFlow_eq_self_iff g hf).2 hq)
+
+/-- **Near a broken trajectory of the negative gradient flow, the point on a level where it is not
+at a critical point lies on a trajectory between two of its critical points.** Under the
+hypotheses of
+`SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp`, let the point
+of `w₀` on the level `a` not be a critical point. Then for every broken trajectory `w` near `w₀`,
+the point of `w` on the level `a` lies in `W^u(q₁) ∩ W^s(q₂) ∩ {f = a}` for two distinct critical
+points `q₁`, `q₂` through which both `w` and `w₀` pass. -/
+theorem eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem {a : ℝ}
+    (ha : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ a ∉ criticalPoints 𝓘(ℝ, E) f) :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f c x y] w₀,
+      ∃ q₁ ∈ criticalPoints 𝓘(ℝ, E) f, ∃ q₂ ∈ criticalPoints 𝓘(ℝ, E) f, q₁ ≠ q₂ ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q₁) = q₁ ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q₂) = q₂ ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q₁) = q₁ ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q₂) = q₂ ∧
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+            ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a ∈
+          (negGradientFlow g hf).unstableSet q₁ ∩ (negGradientFlow g hf).stableSet q₂ ∩
+            f ⁻¹' {a} := by
+  have hmove := not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 ha)
+  refine (Filter.Eventually.filter_mono
+    (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
+    (Flow.eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
+      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+      (Flow.brokenTrajectorySpace_subset x y hw₀) hmove)) |>.mono ?_
+  rintro w ⟨q₁, q₂, hq, hq₁, hq₂, h⟩
+  exact ⟨q₁, (forall_negGradientFlow_eq_self_iff g hf).1 hq₁, q₂,
+    (forall_negGradientFlow_eq_self_iff g hf).1 hq₂, hq, h⟩
+
+/-- **Near a broken trajectory of the negative gradient flow, a broken trajectory is determined by
+its points on a few levels.** Under the hypotheses of
+`SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp`, let `B` be a
+set of levels that meets the interval between the levels of any two critical points through which
+`w₀` passes, for instance one level between each two consecutive ones. Then every broken
+trajectory `w` near `w₀` is equal to each broken trajectory `w'` from `x` to `y` that has the same
+points as `w` on the levels of `B`; in particular they break at the same critical points.
+
+Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_eq_of_morseLevelPoint_eq` gives the
+step from one level to the levels of a whole trajectory, for an adapted pseudo-gradient. -/
+theorem eventually_eq_of_forall_brokenTrajectoryLevelPoint_negGradientFlow_eq {B : Set ℝ}
+    (hB : ∀ q₁ ∈ criticalPoints 𝓘(ℝ, E) f, ∀ q₂ ∈ criticalPoints 𝓘(ℝ, E) f,
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q₁) = q₁ →
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q₂) = q₂ → f q₂ < f q₁ →
+        ∃ b ∈ B, b ∈ Ioo (f q₂) (f q₁)) :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f c x y] w₀,
+      ∀ w' ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y,
+        (∀ b ∈ B, (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+            ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b =
+          (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+            ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w' b) → w = w' :=
+  (Filter.Eventually.filter_mono
+    (nhdsWithin_mono _ (Flow.brokenTrajectorySpace_subset x y))
+    (Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+      (Flow.brokenTrajectorySpace_subset x y hw₀)
+      fun q₁ q₂ hq₁ hq₂ ↦ hB q₁ ((forall_negGradientFlow_eq_self_iff g hf).1 hq₁) q₂
+        ((forall_negGradientFlow_eq_self_iff g hf).1 hq₂))) |>.mono
+    fun _ hw w' hw' ↦ hw w' (Flow.brokenTrajectorySpace_subset x y hw')
+
+end Near
 
 end SymplecticGeometry
 
