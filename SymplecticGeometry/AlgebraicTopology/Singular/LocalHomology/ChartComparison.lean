@@ -23,9 +23,9 @@ isomorphisms. The isomorphism `TauCeti.localHomologyChartIso` from `Hₖ(M, M �
 `Hₖ(M, M ∖ {y})` inverts the first and follows it by the second. It is characterized by
 `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom`, and it is natural in the
 coefficient object (`TauCeti.localHomologyChartIso_hom_coefficient_naturality`), since the
-restrictions are (`TauCeti.localHomologyRestriction_coefficient_naturality`). So are the maps
-`TauCeti.localHomologyMap` induced by continuous maps
-(`TauCeti.localHomologyMap_coefficient_naturality`).
+restrictions are (`TauCeti.localHomologyRestriction_coefficient_naturality`), as special cases of
+the maps `TauCeti.localHomologyMap` induced by continuous maps, which are natural in the
+coefficients too (`TauCeti.localHomologyMap_coefficient_naturality`).
 
 Tau Ceti's transport `TauCeti.localHomologyTransport` along path classes does the same job on a
 space with a `ChartedSpace` structure, and agrees with this isomorphism there along a path inside
@@ -73,19 +73,6 @@ section Coefficients
 
 variable {M : Type w} [TopologicalSpace M] {R} {R' : A}
 
-/-- **Restrictions of local homology are natural in the coefficients.** For `S ⊆ T`, the
-restriction `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` commutes with the maps induced by a morphism of
-coefficients `ψ : R ⟶ R'`. -/
-@[reassoc]
-theorem localHomologyRestriction_coefficient_naturality (ψ : R ⟶ R') {S T : Set M} (h : S ⊆ T)
-    (k : ℕ) :
-    localHomologyRestriction R h k ≫
-        (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k =
-      (TopPair.ofSubset (Tᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
-        localHomologyRestriction R' h k := by
-  rw [localHomologyRestriction_def, localHomologyRestriction_def]
-  exact TopPair.singularHomologyMap_singularHomologyCoefficientMap ψ _ k
-
 /-- **Maps of local homology are natural in the coefficients.** For a continuous map
 `j : M → N` and `j ⁻¹' T ⊆ S`, the map `Hₖ(M, M ∖ S) ⟶ Hₖ(N, N ∖ T)` commutes with the maps
 induced by a morphism of coefficients `ψ : R ⟶ R'`. -/
@@ -98,6 +85,22 @@ theorem localHomologyMap_coefficient_naturality {N : Type w} [TopologicalSpace N
         localHomologyMap R' j h k := by
   rw [localHomologyMap_def, localHomologyMap_def]
   exact TopPair.singularHomologyMap_singularHomologyCoefficientMap ψ _ k
+
+/-- **Restrictions of local homology are natural in the coefficients.** For `S ⊆ T`, the
+restriction `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` commutes with the maps induced by a morphism of
+coefficients `ψ : R ⟶ R'`. -/
+@[reassoc]
+theorem localHomologyRestriction_coefficient_naturality (ψ : R ⟶ R') {S T : Set M} (h : S ⊆ T)
+    (k : ℕ) :
+    localHomologyRestriction R h k ≫
+        (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k =
+      (TopPair.ofSubset (Tᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
+        localHomologyRestriction R' h k := by
+  have := localHomologyMap_coefficient_naturality ψ (ContinuousMap.id M) (S := T) (T := S) h k
+  -- `localHomologyMap_id` gives the restriction from `T` to `ContinuousMap.id M ⁻¹' S`, which
+  -- is `S` by definition; the implicit arguments must be named since `h` alone does not fix them.
+  rwa [localHomologyMap_id R (S := T) (T := S) h, localHomologyMap_id R' (S := T) (T := S) h]
+    at this
 
 end Coefficients
 
