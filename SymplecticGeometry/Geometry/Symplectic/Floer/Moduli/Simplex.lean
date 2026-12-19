@@ -63,6 +63,14 @@ the vertices (`Floer.simplexFlowField_eq_zero_iff`). Each coordinate of a flow l
 `1` for `y₀ = 1`. So the flow `Floer.simplexFlow n` is written down coordinatewise
 (`Floer.simplexFlowCoord`), without an existence theorem for ODEs; it is defined for all times,
 it preserves the simplex and the order of the coordinates, and so each face of the simplex.
+The field is smooth (`Floer.contMDiff_simplexFlowField`), so by uniqueness of integral curves the
+explicit flow agrees on the simplex with Tau Ceti's maximal flow `TauCeti.flowOf`
+(`Floer.flowOf_simplexFlowField`, proved as Tau Ceti proves `TauCeti.flowOf_dilation`, by
+`TauCeti.flowOf_eq_of_isMIntegralCurve`), and it inherits from Tau Ceti's
+`TauCeti.contMDiffOn_flowOf` its joint continuity in the time and the point
+(`Floer.continuousOn_simplexFlow`). As the time
+goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each coordinate above
+`0` tends to `1` (`Floer.tendsto_simplexFlowCoord_atTop`, `Floer.tendsto_simplexFlowCoord_atBot`).
 
 ## Main definitions
 
@@ -79,6 +87,8 @@ it preserves the simplex and the order of the coordinates, and so each face of t
 * `Floer.JHSimplex.nonempty`: on a compact boundaryless Hausdorff manifold with a nondegenerate
   two-form there is a family of Floer data over every simplex, in particular a `0`-simplex of
   `Floer.jh ω`.
+* `Floer.flowOf_simplexFlowField`: on the simplex, the maximal flow of `Floer.simplexFlowField n`
+  is `Floer.simplexFlow n`.
 
 ## References
 
@@ -405,7 +415,8 @@ end jh
 
 section Flow
 
-open Real
+open Real Filter
+open scoped Manifold Topology
 
 variable {n : ℕ}
 
@@ -621,6 +632,68 @@ theorem simplexFlow_simplexVertex (n : ℕ) (s : ℝ) (i : Fin (n + 1)) :
     simplexFlow n s (simplexVertex n i) = simplexVertex n i := by
   ext k
   simp [simplexVertex_apply, apply_ite]
+
+/-- As the time goes to `∞`, the flow of an initial value in `[0, 1)` tends to `0`. -/
+theorem tendsto_simplexFlowCoord_atTop {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    Tendsto (fun s ↦ simplexFlowCoord s y) atTop (𝓝 0) := by
+  simp only [simplexFlowCoord_of_ne_one _ hy.2.ne]
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atTop (𝓝 0) :=
+    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by nlinarith [pi_pos]))
+  have h := ((continuous_arctan.tendsto _).comp (hexp.mul_const (tan (π * y / 2)))).const_mul
+    (2 / π)
+  rwa [zero_mul, arctan_zero, mul_zero] at h
+
+/-- As the time goes to `-∞`, the flow of an initial value in `(0, 1]` tends to `1`. -/
+theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
+    Tendsto (fun s ↦ simplexFlowCoord s y) atBot (𝓝 1) := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · simp
+  simp only [simplexFlowCoord_of_ne_one _ h1]
+  have hpi := pi_pos
+  have hT : 0 < tan (π * y / 2) :=
+    tan_pos_of_pos_of_lt_pi_div_two (by nlinarith [hy.1]) (by nlinarith [lt_of_le_of_ne hy.2 h1])
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s) * tan (π * y / 2)) atBot atTop :=
+    (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
+  have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
+  rwa [div_mul_div_comm, mul_comm 2 π, div_self (by positivity)] at h
+
+/-! #### The flow on the simplex as a maximal flow -/
+
+/-- The flow field on the simplex is smooth. -/
+theorem contDiff_simplexFlowField (n : ℕ) (k : WithTop ℕ∞) : ContDiff ℝ k (simplexFlowField n) :=
+  contDiff_pi.2 fun i ↦ contDiff_const.mul
+    (Real.contDiff_sin.comp (contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)))
+
+/-- The flow field on the simplex is a smooth section of the tangent bundle of `Fin n → ℝ`. -/
+theorem contMDiff_simplexFlowField (n : ℕ) (k : WithTop ℕ∞) :
+    ContMDiff 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, Fin n → ℝ).tangent k
+      (fun x ↦ (⟨x, simplexFlowField n x⟩ : TangentBundle 𝓘(ℝ, Fin n → ℝ) (Fin n → ℝ))) :=
+  contMDiff_vectorSpace_iff_contDiff.2 (contDiff_simplexFlowField n k)
+
+/-- The flow line of a point of the simplex is an integral curve of `simplexFlowField n`. -/
+theorem isMIntegralCurve_simplexFlow {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    IsMIntegralCurve (I := 𝓘(ℝ, Fin n → ℝ)) (fun s ↦ simplexFlow n s x)
+      (simplexFlowField n) :=
+  fun s ↦ (hasDerivAt_simplexFlow hx s).hasFDerivAt.hasMFDerivAt
+
+/-- At the points of the simplex, Tau Ceti's maximal flow `flowOf` of `simplexFlowField n` is the
+explicit flow `simplexFlow n`, at every time. -/
+theorem flowOf_simplexFlowField (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    flowOf (I := 𝓘(ℝ, Fin n → ℝ)) (simplexFlowField n) s x = simplexFlow n s x := by
+  simpa only [simplexFlow_zero hx] using
+    flowOf_eq_of_isMIntegralCurve (contMDiff_simplexFlowField n 1)
+      (isMIntegralCurve_simplexFlow hx) s
+
+/-- The flow on the simplex is jointly continuous in the time and the point of the simplex. -/
+theorem continuousOn_simplexFlow (n : ℕ) :
+    ContinuousOn (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
+      (univ ×ˢ orderPolytope (Fin n)) := by
+  -- the maximal flow is continuous on its domain, which contains `ℝ × orderPolytope (Fin n)`
+  refine ((contMDiffOn_flowOf (n := 1) le_rfl (contMDiff_simplexFlowField n 1)).continuousOn.mono
+    fun p hp ↦ mem_flowDomain.2 ?_).congr fun p hp ↦ (flowOf_simplexFlowField p.1 hp.2).symm
+  rw [(isMIntegralCurve_simplexFlow hp.2).maximalIntegralCurveInterval_eq_univ
+    (simplexFlow_zero hp.2)]
+  exact mem_univ _
 
 end Flow
 
