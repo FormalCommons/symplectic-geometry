@@ -13,6 +13,9 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
 public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
@@ -69,6 +72,14 @@ carried to `f '' V` by the homeomorphism `V ≃ₜ f '' V`. So for an open embed
 inclusion of an open subset, the presheaf of flat sections of the pullback is the restriction of
 that of `L`.
 
+For the constant system with fibre `M`, transport is the identity, so a flat section over `U` is
+a function `U → M` that takes the same value at the two ends of each path in `U`. A locally
+constant function has this property on any subset, which gives a morphism from the sheaf of
+locally constant `M`-valued functions to the sheaf of flat sections. When `Y` is locally
+path-connected, so is each open subset, and path components of an open subset are open there:
+the flat sections are then exactly the locally constant functions, and the morphism is an
+isomorphism, natural in `M`.
+
 ## Main definitions
 
 * `TauCeti.LocalCoefficientSystem.flatSubmodule L U`: the flat sections of `L` over a subset `U`.
@@ -86,6 +97,11 @@ that of `L`.
   sections of `L` over `f '' V` are those of the pullback over `V`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsPullbackIso L hf`: along an open embedding, the
   restriction of the presheaf of flat sections of `L` is that of the pullback.
+* `TauCeti.LocalCoefficientSystem.locallyConstantToFlatSections Y M`: locally constant functions as
+  flat sections of the constant system with fibre `M`, on any space.
+* `TauCeti.LocalCoefficientSystem.flatSectionsConstantIso Y M`: on a locally path-connected `Y`,
+  the flat sections of the constant system with fibre `M` are the locally constant functions, and
+  `TauCeti.LocalCoefficientSystem.flatSectionsConstantNatIso k Y`, the same naturally in `M`.
 
 ## Main results
 
@@ -97,6 +113,8 @@ that of `L`.
   in `L`.
 * `TauCeti.LocalCoefficientSystem.bijective_flatSubmodulePullback`: along an embedding `f`,
   pulling flat sections back from `f '' V` to `V` is bijective.
+* `TauCeti.LocalCoefficientSystem.mem_flatSubmodule_constantFunctor_iff`: flat sections of a
+  constant system are the functions that are constant along paths.
 
 ## References
 
@@ -709,6 +727,147 @@ theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbe
   flatSubmodulePullbackEquiv_symm_apply hf.isEmbedding _ t x
 
 end PullbackAlongMaps
+
+section Constant
+
+variable (M : ModuleCat.{w} k)
+
+/-- A family over `U` is a flat section of the constant local system with fibre `M` when it takes
+the same value at any two points of `U` that a path in `U` joins. -/
+theorem mem_flatSubmodule_constantFunctor_iff {U : Set Y}
+    (s : ∀ x : U, ((constantFunctor Y).obj M).obj (FundamentalGroupoid.mk (x : Y))) :
+    s ∈ ((constantFunctor Y).obj M).flatSubmodule U ↔ ∀ x y : U, Joined x y → s x = s y := by
+  simp only [mem_flatSubmodule_iff, transport_constantFunctor]
+  exact ⟨fun h x y ⟨γ⟩ ↦ h x y γ, fun h x y γ ↦ h x y ⟨γ⟩⟩
+
+/-- A locally constant function on any subset `U` is a flat section of the constant local system
+over `U`: it is constant along each path in `U`. -/
+theorem coe_mem_flatSubmodule_constantFunctor {U : Set Y} (f : LocallyConstant U M) :
+    ⇑f ∈ ((constantFunctor Y).obj M).flatSubmodule U :=
+  (mem_flatSubmodule_constantFunctor_iff M f).mpr fun _ _ ↦ f.isLocallyConstant.apply_eq_of_joined
+
+/-- On a locally path-connected subset `U`, a flat section of the constant local system is a
+locally constant function. Without the hypothesis this fails: on the rationals every path is
+constant, so every function is a flat section. -/
+theorem isLocallyConstant_of_mem_flatSubmodule_constantFunctor {U : Set Y}
+    [LocallyPathConnectedSpace U]
+    {s : ∀ x : U, ((constantFunctor Y).obj M).obj (FundamentalGroupoid.mk (x : Y))}
+    (hs : s ∈ ((constantFunctor Y).obj M).flatSubmodule U) :
+    IsLocallyConstant (X := U) (Y := (M : Type w)) fun x ↦ s x :=
+  .of_forall_joined ((mem_flatSubmodule_constantFunctor_iff M s).mp hs)
+
+variable (U : Set Y)
+
+/-- Locally constant functions on `U`, as flat sections of the constant local system over `U`. -/
+def locallyConstantToFlatSubmodule :
+    LocallyConstant U M →ₗ[k] ((constantFunctor Y).obj M).flatSubmodule U where
+  toFun f := ⟨f, coe_mem_flatSubmodule_constantFunctor M f⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- The flat section given by a locally constant function `f` is `f`. This is not a `simp` lemma:
+`simp` first rewrites the fibres of the constant system to `M`, and no longer finds this left-hand
+side. -/
+theorem coe_locallyConstantToFlatSubmodule_apply (f : LocallyConstant U M) :
+    (locallyConstantToFlatSubmodule M U f).val = ⇑f :=
+  (rfl)
+
+/-- On a locally path-connected subset `U`, the locally constant functions on `U` are the flat
+sections of the constant local system over `U`. -/
+def locallyConstantEquivFlatSubmodule [LocallyPathConnectedSpace U] :
+    LocallyConstant U M ≃ₗ[k] ((constantFunctor Y).obj M).flatSubmodule U where
+  __ := locallyConstantToFlatSubmodule M U
+  invFun s := ⟨s.val, isLocallyConstant_of_mem_flatSubmodule_constantFunctor M s.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The flat section given by a locally constant function `f` is `f`. This is not a `simp` lemma:
+`simp` first rewrites the fibres of the constant system to `M`, and no longer finds this left-hand
+side. -/
+theorem coe_locallyConstantEquivFlatSubmodule_apply [LocallyPathConnectedSpace U]
+    (f : LocallyConstant U M) : (locallyConstantEquivFlatSubmodule M U f).val = ⇑f :=
+  (rfl)
+
+/-- The locally constant function given by a flat section `s` is `s`. This is not a `simp`
+lemma: `simp` first rewrites the fibres of the constant system to `M`, and no longer finds this
+left-hand side. -/
+theorem coe_locallyConstantEquivFlatSubmodule_symm_apply [LocallyPathConnectedSpace U]
+    (s : ((constantFunctor Y).obj M).flatSubmodule U) :
+    ⇑((locallyConstantEquivFlatSubmodule M U).symm s) = s.val :=
+  (rfl)
+
+variable (Y) in
+/-- On any space, locally constant `M`-valued functions are flat sections of the constant local
+system with fibre `M`, as a morphism of sheaves. -/
+def locallyConstantToFlatSections :
+    TopCat.locallyConstantModuleCatSheaf Y k M ⟶
+      ((constantFunctor Y).obj M).flatSectionsSheaf where
+  hom :=
+    { app U := ModuleCat.ofHom (locallyConstantToFlatSubmodule M (U.unop : Set Y))
+      naturality _ _ _ := rfl }
+
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a locally constant
+function `f` to `f`. This is not a `simp` lemma: `simp` first rewrites the fibres of the constant
+system to `M`, and no longer finds this left-hand side. -/
+theorem coe_locallyConstantToFlatSections_hom_app_apply (U : (Opens Y)ᵒᵖ)
+    (f : LocallyConstant U.unop M) :
+    ((locallyConstantToFlatSections Y M).hom.app U f).val = ⇑f :=
+  (rfl)
+
+variable [LocallyPathConnectedSpace Y]
+
+variable (Y) in
+/-- **Flat sections of a constant local system.** On a locally path-connected space `Y`, the sheaf
+of flat sections of the constant local system with fibre `M` is the sheaf of locally constant
+`M`-valued functions: a flat section over an open `U` is sent to the same function on `U`. -/
+def flatSectionsConstantIso :
+    ((constantFunctor Y).obj M).flatSectionsSheaf ≅ TopCat.locallyConstantModuleCatSheaf Y k M :=
+  ObjectProperty.isoMk _ <| NatIso.ofComponents
+    (fun U ↦
+      haveI := U.unop.isOpen.locallyPathConnectedSpace
+      (locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm.toModuleIso)
+    fun _ ↦ rfl
+
+/-- Over an open `U`, the isomorphism `flatSectionsConstantIso` sends a flat section `s` to the
+function `s`. This is not a `simp` lemma: `simp` first rewrites the type of the image, and no
+longer finds this left-hand side. -/
+theorem flatSectionsConstantIso_hom_hom_app_apply (U : (Opens Y)ᵒᵖ)
+    (s : ((constantFunctor Y).obj M).flatSubmodule (U.unop : Set Y))
+    (x : U.unop) :
+    DFunLike.coe (F := LocallyConstant U.unop M) ((flatSectionsConstantIso Y M).hom.hom.app U s) x =
+      s.val x :=
+  (rfl)
+
+/-- The inverse of `flatSectionsConstantIso` is the inclusion of locally constant functions into
+flat sections. -/
+@[simp]
+theorem flatSectionsConstantIso_inv :
+    (flatSectionsConstantIso Y M).inv = locallyConstantToFlatSections Y M :=
+  (rfl)
+
+variable (k Y) in
+/-- **Flat sections of constant local systems, naturally in the fibre.** On a locally
+path-connected space `Y`, taking flat sections of the constant local system with fibre `M` is
+naturally isomorphic, as a functor of the `k`-module `M`, to taking the sheaf of locally constant
+`M`-valued functions. Its component at `M` is `flatSectionsConstantIso Y M`. -/
+def flatSectionsConstantNatIso :
+    constantFunctor Y ⋙ flatSectionsFunctor k Y ≅ TopCat.locallyConstantModuleCatSheafFunctor Y k :=
+  NatIso.ofComponents (fun M ↦ flatSectionsConstantIso Y M) fun f ↦ by
+    ext U s
+    rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom]
+    simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply, Functor.comp_map,
+      TopCat.locallyConstantModuleCatSheafFunctor_map]
+    -- Both sides apply `f` to the values of `s`; rewrite the right side to show it.
+    refine Eq.trans ?_ (TopCat.locallyConstantModuleCatSheafMap_hom_app_apply Y f.hom U
+      ((flatSectionsConstantIso Y _).hom.hom.app U s)).symm
+    rfl
+
+@[simp]
+theorem flatSectionsConstantNatIso_app :
+    (flatSectionsConstantNatIso k Y).app M = flatSectionsConstantIso Y M :=
+  (rfl)
+
+end Constant
 
 /-! The orientation local system of a manifold with corners, Tau Ceti's
 `ModelWithCorners.orientationLocalSystem` in degree `dim E`, has a sheaf of flat sections: its
