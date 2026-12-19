@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
+import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
@@ -73,9 +74,17 @@ The cone `circleChains` has the equivariant chains `C^{S¹}_{j-1}` in cochain de
 cochain degree `d + m_B - n`, where Tau Ceti's partial complex has the singular chains `C_n`.
 Before `Γ_B`-invariants are taken, the cohomology in degree `q` is thus the equivariant homology
 `H^{S¹}_{d + m_B - q - 1}` of the deformation pair. The complexes are zero above degree
-`d + m_B + 1`, one degree higher than Tau Ceti's. So the totals are truncated at
-`N = d + m_B + 1` rather than at Tau Ceti's `d + m_B`: restricting the partial complexes to the
-cochain degrees `≤ N` then loses nothing.
+`d + m_B + 1`, one degree higher than Tau Ceti's
+(`SymplecticGeometry.CircleEquivariantAtlas.isZero_partialVirtualComplex_obj_X`). So the totals
+are truncated at `N = d + m_B + 1` rather than at Tau Ceti's `d + m_B`: restricting the partial
+complexes to the cochain degrees `≤ N` then loses nothing. The instance
+`isStrictlyLE_partialVirtualComplex_obj`, as Tau Ceti's
+`isStrictlySupported_invariantChainsFunctor_obj`, says that they are `IsStrictlyLE N`, so that
+their projections `HomologicalComplex.πStupidTrunc` are isomorphisms. It comes through
+Mathlib's `CochainComplex.isStrictlyLE_shift` from the instances
+`circleChains.isStrictlyLE_chainsFunctor_obj`, `circleChains.isStrictlyLE_bifunctor_obj` and
+`circleChains.isStrictlyLE_invariantFunctor_obj`, which say that the complexes before the shift are
+`IsStrictlyLE 1`.
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic`: the definitions and proofs of
@@ -84,9 +93,10 @@ The constructions follow those of Tau Ceti's file
 `partialVirtualComplexArrow_comp_partialVirtualComplexArrow`) and `partialVirtualDiagram` are
 adapted here, with circle pairs and the equivariant chains `circleChains.diagonalAction` in place
 of topological pairs and `TopPair.diagonalChainAction`. Those of `partialVirtualChainDiagram`,
-`virtualComplex` and `virtualComplexTopι` (with its proof of naturality) are adapted from Tau
-Ceti's file `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree
-`d + m_B + 1` in place of `d + m_B`.
+`virtualComplex` and `virtualComplexTopι` are adapted from Tau Ceti's file
+`TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree `d + m_B + 1` in
+place of `d + m_B`; `virtualComplexTopι` is the instance of the generic inclusion of a vertex
+`TopCat.KPresheaf.intervalDiagramTotalVertexι`, at the top vertex `⊤ = B`.
 
 ## References
 
@@ -138,6 +148,16 @@ lemma invariantFunctor_map {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q)
     (invariantFunctor C L).map τ =
       lim.map (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C)) :=
   (rfl)
+
+/-- The complex of invariant equivariant chains is zero in the cochain degrees `n ≥ 2`, as the cone
+`circleChains.bifunctor` is (`circleChains.isStrictlyLE_bifunctor_obj`): evaluation in a degree
+preserves limits, and a limit of zero objects is zero. -/
+instance isStrictlyLE_invariantFunctor_obj (P : SingleObj G ⥤ CirclePair.{u}) :
+    CochainComplex.IsStrictlyLE ((invariantFunctor C L).obj P) 1 := by
+  rw [CochainComplex.isStrictlyLE_iff]
+  intro n hn
+  exact (isLimitOfPreserves (HomologicalComplex.eval C _ n) (limit.isLimit _)).isZero_pt
+    (Functor.isZero _ fun _ ↦ CochainComplex.isZero_of_isStrictlyLE ((bifunctor C).obj _) 1 n)
 
 end circleChains
 
@@ -666,6 +686,32 @@ theorem partialVirtualComplex_map
         (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
   (rfl)
 
+/-- The equivariant partial virtual complexes are concentrated in the cochain degrees
+`≤ d + m_B + 1`, `m_B = dim E_B`: the complex of invariant equivariant chains is concentrated in
+the cochain degrees `≤ 1` (`circleChains.isStrictlyLE_invariantFunctor_obj`), and the shift by
+`-(d + m_B)` moves these to the degrees `≤ d + m_B + 1`. So the projection
+`HomologicalComplex.πStupidTrunc` onto the extension of their restriction to chain degrees, through
+which `virtualComplexTopι` reads `R_BB`, is an isomorphism (Mathlib's instance for strictly
+supported complexes). -/
+instance isStrictlyLE_partialVirtualComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    CochainComplex.IsStrictlyLE ((𝒮.partialVirtualComplex I hJB k).obj K)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  CochainComplex.isStrictlyLE_shift _ 1 _ _ (by lia)
+
+/-- **The equivariant partial virtual complexes vanish above degree `d + m_B + 1`**,
+`m_B = dim E_B` (`isStrictlyLE_partialVirtualComplex_obj`). -/
+theorem isZero_partialVirtualComplex_obj_X
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) {q : ℤ}
+    (hq : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1 < q) :
+    IsZero (((𝒮.partialVirtualComplex I hJB k).obj K).X q) :=
+  CochainComplex.isZero_of_isStrictlyLE _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) q
+
+example (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsIso (((𝒮.partialVirtualComplex I hJB k).obj K).πStupidTrunc
+      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) :=
+  inferInstance
+
 variable {I}
 
 /-- **The comparison of equivariant partial virtual complexes** `R_IJ ⟶ R_I'J'`, for
@@ -873,29 +919,15 @@ theorem virtualComplex_map
   (rfl)
 
 variable (B) in
-/-- **The inclusion of the top equivariant partial complex** `R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`, as
-the summand of the one-vertex flag `(B)` (`TauCeti.IntervalDiagram.vertexι`), read in cochain
-degrees through the projection of `R_BB(K)` onto the extension of its restriction to chain degrees
-(`HomologicalComplex.πStupidTrunc`), as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`.
--/
+/-- **The inclusion of the top equivariant partial complex** `R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`: the
+inclusion of the vertex `⊤ = B` into the flag total
+(`TopCat.KPresheaf.intervalDiagramTotalVertexι`), that is, the summand of the one-vertex flag `(B)`
+read in cochain degrees through the projection of `R_BB(K)` onto the extension of its restriction
+to chain degrees, as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`. -/
 def virtualComplexTopι :
-    𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ where
-  app K := ((𝒮.partialVirtualComplex B (subset_refl B) k).obj K).πStupidTrunc
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
-    HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
-  naturality K L h := by
-    -- As in Tau Ceti's proof: `πStupidTrunc` is natural, `vertexι` is natural in the diagram, and
-    -- the restriction of `R_BB` is, definitionally, the component of the map of diagrams at the
-    -- top interval `(⊤, ⊤) = (B, B)`.
-    have hTop := congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))
-      (IntervalDiagram.vertexι_totalMap ((𝒮.partialVirtualChainDiagram B k hΓ).map h) ⊤)
-    simp only [HomologicalComplex.extendMap_comp] at hTop
-    -- The goal typechecks only up to unfolding `stupidTrunc` and the diagram, so `rw` and `simp`
-    -- cannot rewrite in it; the two naturality squares are pasted by unification instead.
-    exact (HomologicalComplex.πStupidTrunc_naturality_assoc _ _ _).symm.trans <|
-      (_ ≫= hTop.symm).trans (Category.assoc _ _ _).symm
+    𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ :=
+  TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒮.partialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) ⊤
 
 /-- The component of the inclusion of the top equivariant partial complex at `K`. -/
 theorem virtualComplexTopι_app
@@ -905,7 +937,7 @@ theorem virtualComplexTopι_app
           (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
         HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
           (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
-  (rfl)
+  TopCat.KPresheaf.intervalDiagramTotalVertexι_app _ _ _ K
 
 end CircleEquivariantAtlas
 
