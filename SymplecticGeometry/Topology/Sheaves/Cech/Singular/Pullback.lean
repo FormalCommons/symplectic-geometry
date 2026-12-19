@@ -29,8 +29,9 @@ of `L` over the intersection of a tuple of members of `U` to the singular `0`-co
 
 * `TauCeti.LocalCoefficientSystem.cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal`:
   the square of chain maps commutes. The proof compares the two sides on each tuple, through
-  `cechFlatSectionsToCechSingularTotal_f`, and reduces the comparison to the naturality of the
-  inclusion of flat sections into `0`-cochains,
+  `cechFlatSectionsToCechSingularTotal_f` and its factors,
+  `cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ`, and
+  reduces the comparison to the naturality of the inclusion of flat sections into `0`-cochains,
   `flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f`.
 
 ## References
@@ -52,30 +53,6 @@ namespace TauCeti.LocalCoefficientSystem
 
 variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
   {ι : Type u} (U : ι → Opens Y)
-
-/-- The component of `cechFlatSectionsToCechSingularTotal_f` on the factor of the tuple `a` in
-bidegree `(p, 0)`: the factor of `a` of the Čech cochain, sent to the `0`-cochains of the
-categorical product of the selected members, read on their intersection. -/
-private lemma cechFlatSectionsToCechSingularTotal_f_aux_π (p : ℕ) (a : Fin (p + 1) → ι) :
-    ((cechComplexFunctor U).map (flatSectionsToRestrictCochainsZero L)).f p ≫
-        ((cechComplexFunctorMapIso U (HomologicalComplex.eval (ModuleCat.{u} k)
-          (ComplexShape.up ℕ) 0)).inv.app (restrictCochainComplexPresheaf L)).f p ≫
-        ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
-        (cechSingularBicomplexπ L U p a).f 0 =
-      Pi.π _ a ≫ (flatSectionsToRestrictCochainsZero L).app (op (∏ᶜ fun j ↦ U (a j))) ≫
-        (eqToHom (congrArg L.restrictCochainComplex
-          (coe_piObj_eq_openCoverTupleIntersection U a))).f 0 := by
-  have h₁ : ((cechComplexRestrictCochainComplexPresheafIso L U).hom.f p).f 0 ≫
-      (cechSingularBicomplexπ L U p a).f 0 =
-        (Pi.π _ a : ((cechComplexFunctor U).obj (restrictCochainComplexPresheaf L)).X p ⟶ _).f 0 ≫
-          (eqToHom (congrArg L.restrictCochainComplex
-            (coe_piObj_eq_openCoverTupleIntersection U a))).f 0 := by
-    rw [← HomologicalComplex.comp_f, cechComplexRestrictCochainComplexPresheafIso_hom_f_π,
-      cechXIso_hom_π_assoc]
-    exact HomologicalComplex.comp_f _ _ _
-  rw [h₁]
-  exact (_ ≫= cechComplexFunctorMapIso_inv_app_f_comp_map_π_assoc U _ _ p a _).trans
-    (cechComplexFunctor_map_f_π_assoc U _ (flatSectionsToRestrictCochainsZero L) p a _)
 
 /-- On one tuple `b`, pullback of flat sections along `f` followed by their inclusion into the
 `0`-cochains over the intersection of the preimages is the inclusion into the `0`-cochains over
@@ -135,9 +112,9 @@ private lemma cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal_f_aux
           (fun _ ↦ le_rfl)).f p).f 0 := by
   refine cechSingularBicomplex_X_X_hom_ext _ _ fun b ↦ ?_
   simp only [Category.assoc]
-  rw [cechFlatSectionsToCechSingularTotal_f_aux_π, ← HomologicalComplex.comp_f,
-    cechSingularBicomplexPullback_π, HomologicalComplex.comp_f,
-    reassoc_of% cechFlatSectionsToCechSingularTotal_f_aux_π]
+  rw [cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ,
+    ← HomologicalComplex.comp_f, cechSingularBicomplexPullback_π, HomologicalComplex.comp_f,
+    cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ_assoc]
   refine (Category.assoc _ _ _).symm.trans (((TopCat.Hom.cechComplexPullback_f_π f U
     (L.flatSectionsPullbackMap f).hom p b) =≫ _).trans ?_)
   -- the projections of the Čech terms agree with `Pi.π` only up to unfolding, so the steps are
