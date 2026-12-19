@@ -66,15 +66,10 @@ The Hamiltonians of families over the faces of the `(n + 1)`-simplex that agree 
 meet extend to a periodic family over the simplex that is smooth there
 (`Floer.JHSimplex.exists_extension_H`). On a compact manifold, their almost complex structures
 extend to a tame family over the simplex that is smooth there in the charts
-(`Floer.JHSimplex.exists_extension_J`). Tame structures form no vector space, so the extension
-is made in Cayley coordinates relative to a compatible structure `J₀`, in which the tame
-structures are the fields of the Cayley balls of `ω` at `J₀`, as in [McDuffSalamon2017], §2.5.
-The coordinates of the faces are extended by `simplexBoundaryExtension`, which leaves the balls in
-general but not near the boundary of the simplex, uniformly over `M`
-(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_isOpen_forall_mem_cayleyBall_of_compactSpace`).
-A cutoff that is `1` on the boundary and vanishes away from it brings the extension back into the
-balls, which are convex and contain `0`, and the Cayley parametrization turns it into structures
-(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`).
+(`Floer.JHSimplex.exists_extension_J`): their Cayley coordinates relative to a compatible `J₀`,
+which lie in the Cayley balls of `ω` at `J₀` ([McDuffSalamon2017], §2.5), are extended by
+`simplexBoundaryExtension` and turned back into structures by
+`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`.
 
 The flow lines on the simplex that index broken Floer trajectories are those of the vector field
 `Floer.simplexFlowField n`, `x ↦ (-π sin (π x i))_i`, which vanishes on the simplex exactly at
@@ -543,10 +538,6 @@ theorem exists_extension_J [CompactSpace M] (σ : Fin (n + 2) → JHSimplex ω n
   have hKS : K ⊆ S := iUnion_subset fun i ↦ (mapsTo_simplexCoordsMap _).image_subset
   have hK : IsCompact K := isCompact_iUnion fun i ↦
     isCompact_orderPolytope.image (simplexCoordsMap _).continuous_of_finiteDimensional
-  have hηK (z : Fin (n + 1) → ℝ) (hz : z ∈ K) :
-      ∃ i, ∃ y : orderPolytope (Fin n), η z = g i y := by
-    obtain ⟨i, y, hy, rfl⟩ := mem_iUnion.1 hz
-    exact ⟨i, ⟨y, hy⟩, by simpa only [coe_simplexCoordsRestrict] using hηface i ⟨y, hy⟩⟩
   have hanti (z : Fin (n + 1) → ℝ) (hz : z ∈ S) (x : M) :
       (η z x).toLinearMap * (J₀.almostComplexStructureAt x).toLinearMap =
         -((J₀.almostComplexStructureAt x).toLinearMap * (η z x).toLinearMap) := by
@@ -557,9 +548,9 @@ theorem exists_extension_J [CompactSpace M] (σ : Fin (n + 2) → JHSimplex ω n
     rw [(SymplecticForm.mem_cayleyBall.1 (hgball _ _ x)).1]
   obtain ⟨J', hJ'eq, hJ'tame, hJ'c⟩ :=
     h₀.exists_cayleyParam_family_of_isClosed hK.isClosed hKS hηc hanti fun z hz x ↦ by
-      obtain ⟨i, y, hy⟩ := hηK z hz
-      rw [hy]
-      exact hgball i y x
+      obtain ⟨i, y, hy, rfl⟩ := mem_iUnion.1 hz
+      rw [← coe_simplexCoordsRestrict i.succAbove ⟨y, hy⟩, hηface]
+      exact hgball i ⟨y, hy⟩ x
   refine ⟨fun x ↦ J' x, J', fun x ↦ hJ'tame x x.property, fun _ ↦ rfl, hJ'c, fun i y ↦ ?_⟩
   have hz : (simplexCoordsRestrict i.succAbove y : Fin (n + 1) → ℝ) ∈ K :=
     mem_iUnion.2 ⟨i, y, y.property, (coe_simplexCoordsRestrict _ y).symm⟩
