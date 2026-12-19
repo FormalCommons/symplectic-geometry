@@ -38,9 +38,10 @@ Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coo
 to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
 all coordinates `1`, and the vertices are the points of the simplex whose coordinates are all `0`
 or `1` (`exists_simplexVertex_eq_iff`). In a point `x` of the simplex the coordinates equal to `1`,
-and also the positive ones, form an upper set of `Fin n` (`TauCeti.isUpperSet_setOf_apply_eq_one`,
-`TauCeti.isUpperSet_setOf_apply_pos`), so by `Fin.mem_iff_le_card_add_of_isUpperSet` they are the
-last `#{k | x k = 1}`, respectively `#{k | 0 < x k}`, coordinates
+and also the positive ones, form an upper set of `Fin n`
+(`TauCeti.isUpperSet_setOfPred_apply_eq_one`, `TauCeti.isUpperSet_setOfPred_apply_pos`), so by
+`Fin.mem_iff_le_card_add_of_isUpperSet` they are the last `#{k | x k = 1}`, respectively
+`#{k | 0 < x k}`, coordinates
 (`apply_eq_one_iff_le_card_add`, `apply_pos_iff_le_card_add`). The first count is at most the
 second, with equality exactly at the vertices (`card_filter_eq_one_eq_card_filter_pos_iff`), and
 vertex `i` has `i` coordinates equal to `1` (`card_filter_simplexVertex_eq_one`).
@@ -140,15 +141,15 @@ namespace SymplecticGeometry
 `#{l | x l = 1}` indices. -/
 theorem apply_eq_one_iff_le_card_add {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (k : Fin n) : x k = 1 ↔ n ≤ #{l | x l = 1} + k := by
-  rw [← Fin.mem_iff_le_card_add_of_isUpperSet (by simpa using isUpperSet_setOf_apply_eq_one hx),
-    mem_filter]
+  rw [← Fin.mem_iff_le_card_add_of_isUpperSet
+    (by simpa using isUpperSet_setOfPred_apply_eq_one hx), mem_filter]
   simp
 
 /-- The coordinate `k` of a point `x` of the simplex is positive exactly when `k` is among the
 last `#{l | 0 < x l}` indices. -/
 theorem apply_pos_iff_le_card_add {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (k : Fin n) : 0 < x k ↔ n ≤ #{l | 0 < x l} + k := by
-  rw [← Fin.mem_iff_le_card_add_of_isUpperSet (by simpa using isUpperSet_setOf_apply_pos hx),
+  rw [← Fin.mem_iff_le_card_add_of_isUpperSet (by simpa using isUpperSet_setOfPred_apply_pos hx),
     mem_filter]
   simp
 

@@ -32,7 +32,7 @@ The proof assembles three results. Since `f` strictly decreases along the orbit 
 takes a value of `(c₁, c₂)` at some time `σ₀ ∈ [0, T]`, by intermediate values, and passes through
 that point only once. So `TauCeti.exists_range_mfderiv_flowOf_add_sum_smul_eq_top` gives a family
 supported in the slab whose parameter derivative at `x` is onto. Spanning is an open condition in
-the start point (`TauCeti.isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`),
+the start point (`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`),
 so finitely many of these families cover `C`; their union spans at every point of `C`, since
 enlarging a family enlarges the range (`TauCeti.range_mfderiv_flowOf_add_sum_smul_le`). The
 persistence is `TauCeti.exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`.
@@ -131,7 +131,7 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
             (ContinuousLinearMap.id ℝ _)).toLinearMap ⊔
         (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y x i) (flowOf (X₀ + ∑ i, q.2.2 i • Y x i) q.1 q.2.1)) = ⊤}}
   have hU : ∀ x : C, U x ∈ 𝓝 (x : M) := fun x ↦ by
-    refine ((isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀.contMDiff
+    refine ((isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top hX₀.contMDiff
       (hY x) (ContinuousLinearMap.id ℝ _)).preimage
         (continuous_const.prodMk (continuous_id.prodMk continuous_const))).mem_nhds ?_
     simp only [mem_preimage, mem_ofPred_eq, id_eq, hid]
