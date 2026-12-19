@@ -791,7 +791,8 @@ stratified chains at `p` to the relative chains of `(M, M \ {p})` with coefficie
 `stratumChainsToPair` for `e t`, along the inclusion of pairs, on the chains of a stratum `t` of
 codimension `0`, and zero
 on the chains of the strata of codimension at least one. Pardon's proof also shows that it is
-a quasi-isomorphism; that is not proved here. -/
+a quasi-isomorphism; this library proves that only when the stratum of `p` is a top stratum
+(`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`). -/
 def stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :

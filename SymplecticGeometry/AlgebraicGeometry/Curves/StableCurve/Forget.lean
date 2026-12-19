@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComponent
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -59,7 +59,7 @@ A tree of spheres with at least three labels that is not stable always has a com
 contract (`TreeCurve.exists_tail_or_bridge_of_not_isStable`): a tail, attached by a single node,
 with at most one mark, or a bridge, attached by two different nodes, with no mark (the predicates
 `TauCeti.NodalGluing.Marking.IsContractibleTail` and `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`
-of `NodalGluing/ContractionStep.lean`, applied to `C.marking`). This is Tau Ceti's criterion
+of `NodalGluing/Basic.lean`, applied to `C.marking`). This is Tau Ceti's criterion
 `TauCeti.DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge` in the
 stable range, applied to the dual graph of the curve, whose components all have genus zero.
 A choice of the flag points that these two predicates assert to exist
