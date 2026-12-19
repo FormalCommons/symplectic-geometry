@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.ExtraCodegeneracy
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic
+import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
@@ -46,7 +47,10 @@ a member of the family for each small simplex) and
 `TauCeti.TopCat.openCoverSmallSingularAugmentationRowHomotopyEquiv` (the homotopy equivalence of a
 row that it gives), in `AlgebraicTopology/Singular/Cech/SmallChains.lean`. Here the extra
 codegeneracy is not the image of one under a functor, since its components choose an index for
-each simplex separately; it is built from values on simplices and checked on them.
+each simplex separately; it is built from values on simplices and checked on them. The augmented
+row is the cosimplicial module of `cechSingularCosimplicial` in degree `q`, while
+`cechSingularExtraCodegeneracy` and `cechSingularSmallRetraction` act on the terms of the double
+complex, so the extra codegeneracy reads them through `cechSingularBicomplexRowIso`.
 
 The proof of `quasiIso_cechSingularAugmentation` follows Tau Ceti's
 `TauCeti.TopCat.quasiIso_openCoverSingularTotalAugmentation`
@@ -263,41 +267,66 @@ lemma cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply (a : Fin
   congrArg (fun f : _ ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) ↦ f.f q c)
     (cechSingularSmallCoaugmentation_π L U a)
 
+/-- The value on a simplex of `Y` of the component at `b` of an element of a term of
+`cechSingularCosimplicial` depends only on the tuple `b`: the cosimplicial counterpart of
+`restrictCochainComplexValue_cechSingularBicomplexπ_congr`. -/
+lemma restrictCochainComplexValue_pi_π_congr {p q : ℕ}
+    {b b' : Fin (p + 1) → ι} (e : b = b') (σ : (TopCat.toSSet.obj Y) _⦋q⦌)
+    (hb : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
+      (openCoverTupleIntersection U b)))).app _ τ = σ)
+    (hb' : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
+      (openCoverTupleIntersection U b')))).app _ τ = σ)
+    (x : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q) :
+    restrictCochainComplexValue L _ σ hb ((Pi.π (fun a : Fin (p + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)) b).f q x) =
+      restrictCochainComplexValue L _ σ hb' ((Pi.π (fun a : Fin (p + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)) b').f q x) := by
+  subst e
+  rfl
+
+/-- The coaugmentation by the small cochains, followed by a cosimplicial map `g` out of `⦋0⦌`, on
+elements: the component at `b` is the restriction of the small cochain to the intersection of
+`b`, which lies in `U (b (g 0))`. -/
+private lemma pi_π_f_cechSingularCosimplicial_map_f_cechSingularSmallCoaugmentation_f_apply
+    (q : ℕ) {i : SimplexCategory} (g : ⦋0⦌ ⟶ i) (b : Fin (i.len + 1) → ι)
+    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q) :
+    (Pi.π (fun a : Fin (i.len + 1) → ι ↦
+        restrictCochainComplex L (openCoverTupleIntersection U a)) b).f q
+        (((cechSingularCosimplicial L U).map g).f q ((cechSingularBicomplexRowIso L U q).hom.f 0
+          ((cechSingularSmallCoaugmentation L U).f q c))) =
+      (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+        (openCoverTupleIntersection_subset U b (g.toOrderHom 0))).f q c := by
+  refine (cechSingularCosimplicial_map_f_π_apply L U g q b _).trans ?_
+  refine (congrArg _ ((cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 _ _).trans
+    (cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply L U _ q c))).trans ?_
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+    smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback]
+
 /-- The row of the double complex in singular degree `q`, as a cosimplicial module, augmented by
-the small `q`-cochains through the coaugmentation `cechSingularSmallCoaugmentation`. -/
+the small `q`-cochains through the coaugmentation `cechSingularSmallCoaugmentation`, read in the
+cosimplicial module through `cechSingularBicomplexRowIso`. -/
 noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
     CosimplicialObject.Augmented (ModuleCat.{max v w} R) :=
   CosimplicialObject.augment (cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q)
     ((smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q)
-    ((cechSingularSmallCoaugmentation L U).f q) (fun i g₁ g₂ ↦ by
-      have key : ∀ g : ⦋0⦌ ⟶ i, cechSingularSmallCoaugmentation L U ≫
-          (cechSingularCosimplicial L U).map g =
-          Pi.lift fun b ↦ smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
-            (openCoverTupleIntersection_subset U b (g.toOrderHom 0)) := fun g ↦ by
-        refine Pi.hom_ext _ _ fun b ↦ ?_
-        -- The source of `map g` is the column of the double complex only after unfolding, so the
-        -- steps are composed as terms.
-        refine (Category.assoc _ _ _).trans ((congrArg (cechSingularSmallCoaugmentation L U ≫ ·)
-          (cechSingularCosimplicial_map_π L U g b)).trans ?_)
-        rw [← cechSingularBicomplexπ_eq_pi_π L U 0 (b ∘ g.toOrderHom)]
-        refine (cechSingularSmallCoaugmentation_π_assoc L U (b ∘ g.toOrderHom) _).trans ?_
-        rw [smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback]
-        exact (Pi.lift_comp_π (fun b : Fin (i.len + 1) → ι ↦ smallCochainComplexOfFamilyToSubset L
-          (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U b (g.toOrderHom 0))) b).symm
-      exact (HomologicalComplex.comp_f _ _ q).symm.trans
-        ((congrArg (fun f ↦ HomologicalComplex.Hom.f f q) ((key g₁).trans
-          ((congrArg Pi.lift (funext fun b ↦
-            smallCochainComplexOfFamilyToSubset_congr _ _ _ _)).trans
-            (key g₂).symm))).trans
-          (HomologicalComplex.comp_f _ _ q)))
+    ((cechSingularSmallCoaugmentation L U).f q ≫ (cechSingularBicomplexRowIso L U q).hom.f 0)
+    (fun _ g₁ g₂ ↦ ModuleCat.hom_ext (LinearMap.ext fun c ↦
+      cechSingularCosimplicial_obj_X_ext L U fun b ↦
+        (pi_π_f_cechSingularCosimplicial_map_f_cechSingularSmallCoaugmentation_f_apply
+          L U q g₁ b c).trans
+        ((congrArg (fun f : _ ⟶ restrictCochainComplex L (openCoverTupleIntersection U b) ↦ f.f q c)
+          (smallCochainComplexOfFamilyToSubset_congr _ _ _ _)).trans
+        (pi_π_f_cechSingularCosimplicial_map_f_cechSingularSmallCoaugmentation_f_apply
+          L U q g₂ b c).symm)))
 
 /-- The augmentation of `cechSingularSmallAugmentedRow` is the coaugmentation by the small
-cochains in degree `q`. -/
+cochains in degree `q`, followed by `cechSingularBicomplexRowIso`. -/
 -- Private: its two sides have the same type only once `cechSingularSmallAugmentedRow` is
 -- unfolded, and a public statement cannot see the body of that definition, which is not
 -- exposed, so this statement cannot be public.
 private lemma cechSingularSmallAugmentedRow_hom_app_zero (q : ℕ) :
-    (cechSingularSmallAugmentedRow L U q).hom.app ⦋0⦌ = (cechSingularSmallCoaugmentation L U).f q :=
+    (cechSingularSmallAugmentedRow L U q).hom.app ⦋0⦌ =
+      (cechSingularSmallCoaugmentation L U).f q ≫ (cechSingularBicomplexRowIso L U q).hom.f 0 :=
   CosimplicialObject.augment_hom_zero _ _ _ _
 
 /-- The retraction is a left inverse of the coaugmentation by the small cochains. -/
@@ -333,36 +362,45 @@ private lemma cons_comp_σ_succ {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) (i :
   · simp [SimplexCategory.σ]
   · simp [SimplexCategory.σ, Fin.succ_predAbove_succ]
 
-/-- The extra codegeneracy is a retraction of the zeroth coface. -/
+/-- The extra codegeneracy, read in the cosimplicial module through
+`cechSingularBicomplexRowIso`, is a retraction of the zeroth coface. -/
 private lemma δ_zero_comp_cechSingularExtraCodegeneracy (n q : ℕ) :
     ((cechSingularCosimplicial L U).map (SimplexCategory.δ (n := n) 0)).f q ≫
-      cechSingularExtraCodegeneracy L U n q = 𝟙 _ := by
-  refine cechSingularBicomplex_X_X_hom_ext L U fun a ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    cochainComplex_ext _ fun τ ↦ ?_)
+      (cechSingularBicomplexRowIso L U q).inv.f (n + 1) ≫ cechSingularExtraCodegeneracy L U n q ≫
+        (cechSingularBicomplexRowIso L U q).hom.f n = 𝟙 _ := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ cechSingularCosimplicial_obj_X_ext L U
+    fun a ↦ cochainComplex_ext _ fun τ ↦ ?_)
   have h := exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ
-  -- The terms of the row are the columns of the double complex only after unfolding, so the
-  -- steps are composed as terms.
+  -- The terms of the row are the columns of the double complex only up to
+  -- `cechSingularBicomplexRowIso`, so the steps are composed as terms.
+  refine (congrArg (cochainComplexEval _ q τ)
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q n a _)).trans ?_
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
-  rw [cechSingularBicomplexπ_eq_pi_π L U (n + 1)]
   refine (congrArg (restrictCochainComplexValue L _ _ h)
-    (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 0) q _ x)).trans ?_
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (n + 1) _ _).trans
+      (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 0) q _ x))).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
-  rw [← cechSingularBicomplexπ_eq_pi_π L U n]
-  refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (cons_comp_δ_zero _ a) _ _
+  refine (restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_zero _ a) _ _
     ⟨τ, rfl⟩ x).trans ?_
   exact restrictCochainComplexValue_toSSet_map_app L _ τ _
 
-/-- The extra codegeneracy commutes with the cosimplicial maps of `α' : ⦋m + 1⦌ ⟶ ⦋n + 1⦌` and
-`α : ⦋m⦌ ⟶ ⦋n⦌` when composing with `α'` fixes the first entry of each tuple and acts on the rest
-as `α`. The cofaces `δ (i + 1)`, `δ i` and the codegeneracies `σ (i + 1)`, `σ i` are such pairs. -/
+/-- The extra codegeneracy, read in the cosimplicial module through
+`cechSingularBicomplexRowIso`, commutes with the cosimplicial maps of `α' : ⦋m + 1⦌ ⟶ ⦋n + 1⦌`
+and `α : ⦋m⦌ ⟶ ⦋n⦌` when composing with `α'` fixes the first entry of each tuple and acts on the
+rest as `α`. The cofaces `δ (i + 1)`, `δ i` and the codegeneracies `σ (i + 1)`, `σ i` are such
+pairs. -/
 private lemma map_comp_cechSingularExtraCodegeneracy (q : ℕ) {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌)
     (α' : ⦋m + 1⦌ ⟶ ⦋n + 1⦌)
     (hα : ∀ (j : ι) (a : Fin (n + 1) → ι),
       (Fin.cons j a : Fin (n + 2) → ι) ∘ α'.toOrderHom = Fin.cons j (a ∘ α.toOrderHom)) :
-    ((cechSingularCosimplicial L U).map α').f q ≫ cechSingularExtraCodegeneracy L U n q =
-    cechSingularExtraCodegeneracy L U m q ≫ ((cechSingularCosimplicial L U).map α).f q := by
-  refine cechSingularBicomplex_X_X_hom_ext L U fun a ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    cochainComplex_ext _ fun τ ↦ ?_)
+    ((cechSingularCosimplicial L U).map α').f q ≫
+      ((cechSingularBicomplexRowIso L U q).inv.f (n + 1) ≫
+        cechSingularExtraCodegeneracy L U n q ≫ (cechSingularBicomplexRowIso L U q).hom.f n) =
+    ((cechSingularBicomplexRowIso L U q).inv.f (m + 1) ≫
+        cechSingularExtraCodegeneracy L U m q ≫ (cechSingularBicomplexRowIso L U q).hom.f m) ≫
+      ((cechSingularCosimplicial L U).map α).f q := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ cechSingularCosimplicial_obj_X_ext L U
+    fun a ↦ cochainComplex_ext _ fun τ ↦ ?_)
   have h := exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ
   have h₁ := TopCat.exists_toSSet_map_subtypeVal_app_eq_of_subset
     (openCoverTupleIntersection_subset_comp U _ α'.toOrderHom) h
@@ -375,64 +413,77 @@ private lemma map_comp_cechSingularExtraCodegeneracy (q : ℕ) {m n : ℕ} (α :
     rw [← hα]
     exact h₁
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
-  refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
-  rw [cechSingularBicomplexπ_eq_pi_π L U (n + 1)]
-  refine (congrArg (restrictCochainComplexValue L _ _ h)
-    (cechSingularCosimplicial_map_f_π_apply L U α' q _ x)).trans ?_
-  refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
-  rw [← cechSingularBicomplexπ_eq_pi_π L U (m + 1)]
-  refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (hα _ a) _ h₁ h₂ x).trans ?_
-  symm
-  rw [cechSingularBicomplexπ_eq_pi_π L U n a]
   refine (congrArg (cochainComplexEval _ q τ)
-    (cechSingularCosimplicial_map_f_π_apply L U α q a _)).trans ?_
-  rw [← cechSingularBicomplexπ_eq_pi_π L U m]
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q n a _)).trans ?_
+  refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
+  refine (congrArg (restrictCochainComplexValue L _ _ h)
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (n + 1) _ _).trans
+      (cechSingularCosimplicial_map_f_π_apply L U α' q _ x))).trans ?_
+  refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
+  refine (restrictCochainComplexValue_pi_π_congr L U (hα _ a) _ h₁ h₂ x).trans ?_
+  refine (congrArg (restrictCochainComplexValue L _ _ h₂)
+    (cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (m + 1) _ x)).symm.trans
+    ?_
+  symm
+  refine (congrArg (cochainComplexEval _ q τ)
+    ((cechSingularCosimplicial_map_f_π_apply L U α q a _).trans (congrArg _
+      (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q m _ _)))).trans ?_
   refine (subsetCochainComplexPullback_eval L
     (openCoverTupleIntersection_subset_comp U a α.toOrderHom) q
     ((cechSingularBicomplexπ L U _ (a ∘ α.toOrderHom)).f q
-      (cechSingularExtraCodegeneracy L U _ q x)) τ).trans ?_
-  refine (cochainComplexEval_cechSingularExtraCodegeneracy_of_eq L U m q x
+      (cechSingularExtraCodegeneracy L U _ q _)) τ).trans ?_
+  refine (cochainComplexEval_cechSingularExtraCodegeneracy_of_eq L U m q _
     (a ∘ α.toOrderHom) _ _
     (TopCat.toSSet_map_subtypeVal_app_toSSet_map_inclusion_app _ τ) h₂).trans ?_
   exact eq_of_heq (TauCeti.eqToHom_apply_heq _ _)
 
-/-- In Čech degree zero, the first coface followed by the extra codegeneracy is the retraction
-followed by the coaugmentation. -/
+/-- In Čech degree zero, the first coface followed by the extra codegeneracy, read in the
+cosimplicial module through `cechSingularBicomplexRowIso`, is the retraction followed by the
+coaugmentation. -/
 private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
     ((cechSingularCosimplicial L U).map (SimplexCategory.δ (n := 0) 1)).f q ≫
-      cechSingularExtraCodegeneracy L U 0 q =
-    cechSingularSmallRetraction L U q ≫ (cechSingularSmallCoaugmentation L U).f q := by
-  refine cechSingularBicomplex_X_X_hom_ext L U fun a ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    cochainComplex_ext _ fun τ ↦ ?_)
+      (cechSingularBicomplexRowIso L U q).inv.f 1 ≫ cechSingularExtraCodegeneracy L U 0 q ≫
+        (cechSingularBicomplexRowIso L U q).hom.f 0 =
+    ((cechSingularBicomplexRowIso L U q).inv.f 0 ≫ cechSingularSmallRetraction L U q) ≫
+      (cechSingularSmallCoaugmentation L U).f q ≫ (cechSingularBicomplexRowIso L U q).hom.f 0 := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ cechSingularCosimplicial_obj_X_ext L U
+    fun a ↦ cochainComplex_ext _ fun τ ↦ ?_)
   have h := exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
+  refine (congrArg (cochainComplexEval _ q τ)
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 a _)).trans ?_
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U 0 q _ a τ).trans ?_
-  rw [cechSingularBicomplexπ_eq_pi_π L U (0 + 1)]
   refine (congrArg (restrictCochainComplexValue L _ _ h)
-    (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 1) q _ x)).trans ?_
+    ((cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q (0 + 1) _ _).trans
+      (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 1) q _ x))).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
-  rw [← cechSingularBicomplexπ_eq_pi_π L U 0]
-  refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (cons_comp_δ_one _ a) _ _
+  refine (restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_one _ a) _ _
     (exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex U ⟨_,
       TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
         (openCoverTupleIntersection_subset U a 0) τ⟩) x).trans ?_
+  refine (congrArg (restrictCochainComplexValue L _ _ _)
+    (cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f_apply L U q 0 _ x)).symm.trans ?_
   symm
+  refine (congrArg (cochainComplexEval _ q τ)
+    (cechSingularBicomplexRowIso_hom_f_pi_π_f_apply L U q 0 a _)).trans ?_
   exact (cochainComplexEval_cechSingularSmallCoaugmentation L U a q _ τ).trans
-    (smallCochainComplexOfFamilyEval_cechSingularSmallRetraction L U q x _)
+    (smallCochainComplexOfFamilyEval_cechSingularSmallRetraction L U q _ _)
 
 /-- The extra codegeneracy of the row of singular degree `q`, augmented by the small cochains. It
 inserts, in front of each tuple, the index `cechSingularSmallIndex U τ` of the simplex `τ` on
 which a cochain is evaluated. -/
 noncomputable def cechSingularSmallAugmentedRowExtraCodegeneracy (q : ℕ) :
     CosimplicialObject.Augmented.ExtraCodegeneracy (cechSingularSmallAugmentedRow L U q) where
-  s' := cechSingularSmallRetraction L U q
-  s n := cechSingularExtraCodegeneracy L U n q
-  ε_comp_s' := (congrArg (· ≫ cechSingularSmallRetraction L U q)
-      (cechSingularSmallAugmentedRow_hom_app_zero L U q)).trans
-    (cechSingularSmallCoaugmentation_f_comp_cechSingularSmallRetraction L U q)
+  s' := (cechSingularBicomplexRowIso L U q).inv.f 0 ≫ cechSingularSmallRetraction L U q
+  s n := (cechSingularBicomplexRowIso L U q).inv.f (n + 1) ≫
+    cechSingularExtraCodegeneracy L U n q ≫ (cechSingularBicomplexRowIso L U q).hom.f n
+  ε_comp_s' := (congrArg (· ≫ _) (cechSingularSmallAugmentedRow_hom_app_zero L U q)).trans
+    ((Category.assoc _ _ _).trans ((congrArg ((cechSingularSmallCoaugmentation L U).f q ≫ ·)
+      (HomologicalComplex.hom_inv_id_f_assoc (cechSingularBicomplexRowIso L U q) 0
+        (cechSingularSmallRetraction L U q))).trans
+      (cechSingularSmallCoaugmentation_f_comp_cechSingularSmallRetraction L U q)))
   δ₁_comp_s₀ := (δ_one_comp_cechSingularExtraCodegeneracy L U q).trans
-    (congrArg (cechSingularSmallRetraction L U q ≫ ·)
-      (cechSingularSmallAugmentedRow_hom_app_zero L U q).symm)
+    (congrArg (_ ≫ ·) (cechSingularSmallAugmentedRow_hom_app_zero L U q).symm)
   δ₀_comp_s n := δ_zero_comp_cechSingularExtraCodegeneracy L U n q
   δ_comp_s _ i := map_comp_cechSingularExtraCodegeneracy L U q (SimplexCategory.δ i)
     (SimplexCategory.δ i.succ) (cons_comp_δ_succ · · i)
@@ -459,13 +510,14 @@ lemma cechSingularSmallRowHomotopyEquiv_hom (q : ℕ) :
   -- `rw` fails on the components of augmented cosimplicial objects (see the implementation notes
   -- of Tau Ceti's `TauCeti/AlgebraicTopology/ExtraCodegeneracy.lean`), so the component
   -- equations are composed as terms.
-  refine (HomologicalComplex.comp_f _ _ 0).trans ((congrArg₂ (· ≫ ·)
+  refine (HomologicalComplex.comp_f _ _ 0).trans ((congrArg (· ≫ _)
     ((congrArg (fun f ↦ HomologicalComplex.Hom.f f 0)
       (CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv_hom _)).trans
-      (AlgebraicTopology.AlternatingCofaceMapComplex.ε_app_f_zero _))
-    (cechSingularBicomplexRowIso_inv_f L U q 0)).trans ?_)
-  exact (congrArg (_ ≫ ·) (eqToHom_refl _ _)).trans ((Category.comp_id _).trans
-    (cechSingularSmallAugmentedRow_hom_app_zero L U q))
+      ((AlgebraicTopology.AlternatingCofaceMapComplex.ε_app_f_zero _).trans
+        (cechSingularSmallAugmentedRow_hom_app_zero L U q)))).trans ?_)
+  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    (HomologicalComplex.hom_inv_id_f (cechSingularBicomplexRowIso L U q) 0)).trans
+    (Category.comp_id _))
 
 /-- **The rows coaugmented by the small cochains are exact.** For every family `U` of opens, with
 no covering hypothesis, and every singular degree `q`, the coaugmentation of the row of degree `q`
