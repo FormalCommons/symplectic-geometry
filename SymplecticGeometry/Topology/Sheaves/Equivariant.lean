@@ -30,9 +30,10 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
 ## Main declarations
 
 * `TopCat.Sheaf.fixedPoints`: the subsheaf of the sections of a sheaf of modules that each of a
-  family of endomorphisms fixes, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`
-  and its inclusion `TopCat.Sheaf.fixedPointsι`; for a family of identities it is the whole sheaf
-  (`TopCat.Sheaf.fixedPointsIsoSelf`).
+  family of endomorphisms fixes, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`,
+  its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
+  through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
+  it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
 * `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
   components of its conditions (`EquivariantStructure.iso_one_hom_app`,
   `EquivariantStructure.iso_mul_hom_app`), and the structure `EquivariantStructure.trivial` of any
@@ -40,8 +41,8 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
 * `SymplecticGeometry.EquivariantStructure.pushforwardAction`: the endomorphism of `p_* F` by
   which `g` acts.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforward`: the sheaf of invariant sections
-  of `p_* F`, with the description of its sections
-  (`EquivariantStructure.mem_invariantPushforward_iff`) and of its restriction maps
+  of `p_* F`, with its sections `EquivariantStructure.invariantSubmodule`
+  (`EquivariantStructure.mem_invariantSubmodule_iff`) and its restriction maps
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
 
@@ -140,14 +141,47 @@ instance : Mono (fixedPointsι F φ) := by
   have : Mono (fixedPointsι F φ).hom := NatTrans.mono_of_mono_app _
   exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
 
+variable {F φ} in
+/-- A morphism `f : H ⟶ F` with `f ≫ φ i = f` for every `i` takes its values in the fixed
+sections, so it factors through the subsheaf of fixed sections. -/
+def fixedPointsLift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F) (hf : ∀ i, f.hom ≫ φ i = f.hom) :
+    H ⟶ fixedPoints F φ :=
+  ObjectProperty.homMk
+    { app U := ModuleCat.ofHom <| LinearMap.codRestrict _ (f.hom.app U).hom fun s ↦
+        mem_fixedPointsSubmodule_iff.mpr fun i ↦ by
+          rw [← NatTrans.comp_app_apply, hf i]
+      naturality _ _ g := by
+        ext s
+        exact Subtype.ext (NatTrans.naturality_apply f.hom g s) }
+
+variable {F φ} in
+@[simp]
+theorem fixedPointsLift_hom_app_apply_coe {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
+    (hf : ∀ i, f.hom ≫ φ i = f.hom) (U : Opens X) (s : H.obj.obj (op U)) :
+    Subtype.val ((fixedPointsLift f hf).hom.app (op U) s) = f.hom.app (op U) s := (rfl)
+
+variable {F φ} in
+@[reassoc (attr := simp)]
+theorem fixedPointsLift_comp_fixedPointsι {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
+    (hf : ∀ i, f.hom ≫ φ i = f.hom) : fixedPointsLift f hf ≫ fixedPointsι F φ = f := by
+  ext U s
+  exact fixedPointsLift_hom_app_apply_coe f hf U.unop s
+
+variable {F φ} in
+/-- The factorization through the subsheaf of fixed sections is unique. -/
+theorem fixedPointsLift_unique {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
+    (hf : ∀ i, f.hom ≫ φ i = f.hom) (g : H ⟶ fixedPoints F φ) (hg : g ≫ fixedPointsι F φ = f) :
+    g = fixedPointsLift f hf := by
+  rw [← cancel_mono (fixedPointsι F φ), hg, fixedPointsLift_comp_fixedPointsι]
+
 /-- If every `φ i` is the identity, every section is fixed, and the subsheaf of fixed sections is
 `F` itself, by its inclusion. -/
 def fixedPointsIsoSelf (h : ∀ i, φ i = 𝟙 F.obj) : fixedPoints F φ ≅ F where
   hom := fixedPointsι F φ
-  inv := ObjectProperty.homMk
-    { app U := ModuleCat.ofHom <| LinearMap.codRestrict _ LinearMap.id fun s ↦
-        mem_fixedPointsSubmodule_iff.mpr fun i ↦ by simp [h i]
-      naturality _ _ _ := rfl }
+  inv := fixedPointsLift (𝟙 F) fun i ↦ by rw [h i, Category.comp_id]
+  hom_inv_id := by
+    rw [← cancel_mono (fixedPointsι F φ), Category.assoc, fixedPointsLift_comp_fixedPointsι,
+      Category.comp_id, Category.id_comp]
 
 @[simp]
 theorem fixedPointsIsoSelf_hom (h : ∀ i, φ i = 𝟙 F.obj) :
@@ -211,6 +245,7 @@ homeomorphisms: for each `g : G`, an isomorphism `iso g : ρ(g)_* F ≅ F`, such
 comparison of the pushforward along `ρ 1 = id` with `F`, and `iso (g * h)` is the pushforward
 along `ρ g` of `iso h` followed by `iso g`, through the comparison
 `ρ(g h)_* F = ρ(g)_* ρ(h)_* F`. On sections, `iso g` maps `F(ρ(g)⁻¹ V)` to `F(V)`. -/
+@[ext]
 structure EquivariantStructure (F : Y.Sheaf C) where
   /-- The isomorphism `ρ(g)_* F ≅ F` attached to `g`. -/
   iso (g : G) : (Presheaf.pushforward C (actionHom ρ g)).obj F.obj ≅ F.obj
@@ -323,7 +358,7 @@ theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
 
 /-- The sheaf on `X` of the `G`-invariant sections of the pushforward `p_* F` of a
 `G`-equivariant sheaf `F` along a map `p` with `p ∘ ρ g = p` for all `g`: its sections over `U`
-are the sections of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantPushforward_iff`), and
+are the sections of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantSubmodule_iff`), and
 its restriction maps are those of `F` (`invariantPushforward_map_apply_coe`). -/
 @[expose] def invariantPushforward (hp : ∀ g y, p (ρ g y) = p y) : X.Sheaf (ModuleCat.{u} k) :=
   ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp)
@@ -332,22 +367,32 @@ theorem invariantPushforward_def (hp : ∀ g y, p (ρ g y) = p y) :
     e.invariantPushforward p hp =
       ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp) := (rfl)
 
-/-- The sections of the sheaf of invariant sections over `U` form the submodule of the sections
-of `F` over `p⁻¹ U` that every `g` fixes (`mem_invariantPushforward_iff`). -/
-theorem invariantPushforward_obj_obj (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
-    (e.invariantPushforward p hp).obj.obj (op U) =
-      ModuleCat.of k
-        (Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U) :=
+/-- The sections of `F` over `p⁻¹ U` that every `g` fixes, as a submodule: the sections of the
+sheaf of invariant sections over `U` (`invariantPushforward_obj_obj`). -/
+def invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    Submodule k (F.obj.obj (op ((Opens.map p).obj U))) :=
+  Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U
+
+theorem invariantSubmodule_def (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    e.invariantSubmodule p hp U =
+      Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U :=
   (rfl)
 
-/-- A section of `F` over `p⁻¹ U` is a section of the sheaf of invariant sections over `U` if and
-only if every `g` fixes it: identified with a section over `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, the
-isomorphism of `g` maps it to itself. -/
-theorem mem_invariantPushforward_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
+/-- The sections of the sheaf of invariant sections over `U` are the elements of
+`invariantSubmodule`: the sections of `F` over `p⁻¹ U` that every `g` fixes. -/
+theorem invariantPushforward_obj_obj (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
+    (e.invariantPushforward p hp).obj.obj (op U) = ModuleCat.of k (e.invariantSubmodule p hp U) :=
+  (rfl)
+
+/-- A section of `F` over `p⁻¹ U` lies in `invariantSubmodule`, that is, is a section of the sheaf
+of invariant sections over `U`, if and only if every `g` fixes it: identified with a section over
+`ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`, the isomorphism of `g` maps it to itself. -/
+theorem mem_invariantSubmodule_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
     (s : F.obj.obj (op ((Opens.map p).obj U))) :
-    s ∈ Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U ↔
+    s ∈ e.invariantSubmodule p hp U ↔
       ∀ g, (e.iso g).hom.app (op ((Opens.map p).obj U))
         (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s) = s := by
+  rw [invariantSubmodule_def]
   refine Sheaf.mem_fixedPointsSubmodule_iff.trans (forall_congr' fun g ↦ ?_)
   rw [pushforwardAction_hom_app]
   rfl
