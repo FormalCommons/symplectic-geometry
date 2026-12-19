@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
@@ -46,6 +47,8 @@ form trees of spheres attached to the cylinders. Stability is not asked.
 * `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_one`: `x⁻` is the point `0` of the first
   cylinder and `x⁺` the point `∞` of the last.
+* `SymplecticGeometry.Floer.TrajectoryDomain.card_range_cylinders`: there are `length + 1`
+  cylinders.
 
 ## References
 
@@ -191,54 +194,62 @@ theorem infty_mem_specialPoints_cylinders (i : Fin (D.length + 1)) :
     ∞ ∈ D.marking.specialPoints (D.cylinders i) :=
   D.pointToward_cylinders_one i ▸ D.pointToward_mem_specialPoints _ 1
 
-/-- The mark `x⁻` is the point `0` of the first cylinder. -/
-theorem marking_point_zero : D.marking.point 0 = ⟨D.cylinders 0, ((0 : ℂ) : OnePoint ℂ)⟩ := by
-  refine Sigma.ext D.cylinders_zero.symm (heq_of_eq ?_)
+/-- The mark `x⁻` is the point `0` of its component. -/
+@[simp]
+theorem snd_marking_point_zero : (D.marking.point 0).2 = ((0 : ℂ) : OnePoint ℂ) := by
   rw [← TreeCurve.pointToward_fst, ← D.pointToward_cylinders_zero 0, cylinders_zero]
 
-/-- The mark `x⁺` is the point `∞` of the last cylinder. -/
-theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.length), ∞⟩ := by
-  refine Sigma.ext D.cylinders_last.symm (heq_of_eq ?_)
+/-- The mark `x⁺` is the point `∞` of its component. -/
+@[simp]
+theorem snd_marking_point_one : (D.marking.point 1).2 = ∞ := by
   rw [← TreeCurve.pointToward_fst, ← D.pointToward_cylinders_one (Fin.last _), cylinders_last]
+
+/-- The mark `x⁻` is the point `0` of the first cylinder. -/
+theorem marking_point_zero : D.marking.point 0 = ⟨D.cylinders 0, ((0 : ℂ) : OnePoint ℂ)⟩ :=
+  Sigma.ext D.cylinders_zero.symm (heq_of_eq D.snd_marking_point_zero)
+
+/-- The mark `x⁺` is the point `∞` of the last cylinder. -/
+theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.length), ∞⟩ :=
+  Sigma.ext D.cylinders_last.symm (heq_of_eq D.snd_marking_point_one)
+
+/-- There are `length + 1` cylinders. -/
+theorem card_range_cylinders : Nat.card (range D.cylinders) = D.length + 1 := by
+  rw [Nat.card_range_of_injective D.cylinders_injective, Nat.card_eq_fintype_card,
+    Fintype.card_fin]
 
 /-! ### The domain with one cylinder -/
 
-/-- The two points `0` and `∞` of the Riemann sphere, labelled by `0` and `1`. -/
-def zeroInfty : Fin 2 ↪ OnePoint ℂ :=
-  ⟨![((0 : ℂ) : OnePoint ℂ), ∞], by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all⟩
-
-/-- The point labelled `0` is `0`. -/
-@[simp]
-theorem zeroInfty_zero : zeroInfty 0 = ((0 : ℂ) : OnePoint ℂ) :=
-  (rfl)
-
-/-- The point labelled `1` is `∞`. -/
-@[simp]
-theorem zeroInfty_one : zeroInfty 1 = ∞ :=
-  (rfl)
-
 /-- **The domain with one cylinder**: one component and no node, with `x⁻` at `0` and `x⁺` at
-`∞`; its tree of spheres is that of the configuration `zeroInfty`. -/
+`∞`; its tree of spheres is that of the configuration
+`Function.Embedding.embFinTwo (OnePoint.coe_ne_infty 0)` of the points `0` and `∞`. -/
 def single : TrajectoryDomain where
-  toTreeCurve := TreeCurve.ofConfig zeroInfty
-  pointToward_zero_of_isBetween v _ := TreeCurve.pointToward_ofConfig zeroInfty v 0
-  pointToward_one_of_isBetween v _ := TreeCurve.pointToward_ofConfig zeroInfty v 1
+  toTreeCurve := TreeCurve.ofConfig (Function.Embedding.embFinTwo (OnePoint.coe_ne_infty 0))
+  pointToward_zero_of_isBetween v _ := TreeCurve.pointToward_ofConfig _ v 0
+  pointToward_one_of_isBetween v _ := TreeCurve.pointToward_ofConfig _ v 1
 
-/-- The tree of spheres of the domain with one cylinder is that of the configuration
-`zeroInfty`. -/
+/-- The tree of spheres of the domain with one cylinder is that of the configuration of the
+points `0` and `∞`. -/
 @[simp]
-theorem toTreeCurve_single : single.toTreeCurve = TreeCurve.ofConfig zeroInfty :=
+theorem toTreeCurve_single : single.toTreeCurve =
+    TreeCurve.ofConfig (Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ))) :=
   (rfl)
 
 /-- The domain with one cylinder has one component. -/
 instance : Unique single.V :=
-  inferInstanceAs (Unique (TreeCurve.ofConfig zeroInfty).V)
+  inferInstanceAs
+    (Unique (TreeCurve.ofConfig (Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ)))).V)
 
 /-- The domain with one cylinder has no node. -/
 instance : IsEmpty single.Flag :=
-  inferInstanceAs (IsEmpty (TreeCurve.ofConfig zeroInfty).Flag)
+  inferInstanceAs (IsEmpty
+    (TreeCurve.ofConfig (Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ)))).Flag)
+
+/-- On the domain with one cylinder, the mark of `0` is the point `0` and the mark of `1` the
+point `∞` of its only component. -/
+@[simp]
+theorem marking_point_single (i : Fin 2) : single.marking.point i =
+    ⟨default, Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ)) i⟩ :=
+  TreeCurve.marking_point_ofConfig _ i
 
 /-- The domain with one cylinder has no node between cylinders. -/
 @[simp]
@@ -246,11 +257,6 @@ theorem length_single : single.length = 0 := by
   rw [length_def]
   exact (SerreGraph.dist_eq_zero_iff (single.isTree.nonempty_path _ _)).2
     (Subsingleton.elim (α := single.V) _ _)
-
-/-- The domain with one cylinder has exactly one cylinder. -/
-theorem card_range_cylinders_single : Nat.card (range single.cylinders) = 1 := by
-  rw [Nat.card_range_of_injective single.cylinders_injective, Nat.card_eq_fintype_card,
-    Fintype.card_fin, length_single]
 
 end TrajectoryDomain
 
