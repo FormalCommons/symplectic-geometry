@@ -1082,8 +1082,8 @@ theorem prod_dim (s : (X.prod Y).Idx) :
     (X.prod Y).dim s = X.dim (s : X.Idx × Y.Idx).1 + Y.dim (s : X.Idx × Y.Idx).2 :=
   (rfl)
 
-/-- `prod_subcomplex` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
-`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
+/-- `prod_subcomplex` for a stratum given as a pair `(s, t)`. `simp [prod_subcomplex]` does not
+prove this: it reaches two sides that print alike but that it cannot identify. -/
 @[simp]
 theorem prod_subcomplex_mk (s : X.Idx) (t : Y.Idx) :
     (X.prod Y).subcomplex ((s, t) : (X.prod Y).Idx) =
@@ -1135,12 +1135,9 @@ the points, and the swap `OrderIso.prodComm` on the indices of the strata. -/
 def prodComm : Iso (X.prod Y) (Y.prod X) where
   toPLHomeomorph := OrderedTriangulation.prodComm X.triangulation Y.triangulation
   idxIso := (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx)
-  -- The triangulations of the products of cells are the products of the triangulations only
-  -- after unfolding `PLCell.prod` (`prod_triangulation`), so `OrderedTriangulation.coe_prodComm`
-  -- cannot be rewritten with and is applied through `congrArg`; both sides are then the swapped
-  -- pair of the strata of the coordinates (`prod_stratum`).
-  stratum_apply' p := (congrArg (Y.prod X).stratum
-    (congrFun (OrderedTriangulation.coe_prodComm X.triangulation Y.triangulation) p)).trans (rfl)
+  stratum_apply' p := by
+    rw [OrderedTriangulation.coe_prodComm, prod_stratum, prod_stratum, OrderIso.prodComm_apply,
+      Prod.fst_swap, Prod.snd_swap, Prod.swap_prod_mk]
 
 /-- The **associator** of products of cells: `(X × Y) × Z ≃ X × (Y × Z)`, as an isomorphism of
 cells. It is the associator of products of triangulations (`OrderedTriangulation.prodAssoc`) on
@@ -1148,10 +1145,9 @@ the points, and `OrderIso.prodAssoc` on the indices of the strata. -/
 def prodAssoc : Iso ((X.prod Y).prod Z) (X.prod (Y.prod Z)) where
   toPLHomeomorph := OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation
   idxIso := OrderIso.prodAssoc X.Idx Y.Idx Z.Idx
-  -- As for `prodComm`, `OrderedTriangulation.coe_prodAssoc` is applied through `congrArg`.
-  stratum_apply' p := (congrArg (X.prod (Y.prod Z)).stratum
-    (congrFun (OrderedTriangulation.coe_prodAssoc X.triangulation Y.triangulation
-      Z.triangulation) p)).trans (rfl)
+  stratum_apply' p := by
+    rw [OrderedTriangulation.coe_prodAssoc, prod_stratum, prod_stratum, prod_stratum, prod_stratum,
+      OrderIso.prodAssoc_apply, Equiv.prodAssoc_apply]
 
 @[simp]
 theorem prodComm_toPLHomeomorph :
@@ -1163,25 +1159,21 @@ theorem prodComm_idxIso :
     (prodComm X Y).idxIso = (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx) :=
   (rfl)
 
--- In the lemmas below, the triangulations of the products of cells are the products of the
--- triangulations only after unfolding `PLCell.prod` (`prod_triangulation`), so the lemmas of
--- `OrderedTriangulation.prodComm` and `OrderedTriangulation.prodAssoc` cannot be rewritten with
--- and are applied as terms.
---
 -- `prodComm_idxIso` and `prodAssoc_idxIso` are not `@[simp]`: their right sides are order
 -- isomorphisms of `X.Idx × Y.Idx` taken at the type `(X.prod Y).Idx`, and the simp lemmas of
 -- `OrderIso.prodComm` and `OrderIso.prodAssoc` do not apply to them there. The `@[simp]` lemmas
 -- at the end of this section give the coordinates of the images instead.
 
 @[simp]
-theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) :=
-  (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodComm _ _)
+theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) := by
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph, OrderedTriangulation.coe_prodComm]
 
 /-- The inverse of the symmetry `prodComm X Y` is the symmetry `prodComm Y X`. -/
 @[simp]
 theorem prodComm_symm : (prodComm X Y).symm = prodComm Y X :=
-  Iso.toPLHomeomorph_injective <|
-    (Iso.symm_toPLHomeomorph _).trans (OrderedTriangulation.prodComm_symm _ _)
+  Iso.toPLHomeomorph_injective <| by
+    rw [Iso.symm_toPLHomeomorph, prodComm_toPLHomeomorph, prodComm_toPLHomeomorph,
+      OrderedTriangulation.prodComm_symm]
 
 @[simp]
 theorem prodAssoc_toPLHomeomorph :
@@ -1193,8 +1185,8 @@ theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y
   (rfl)
 
 @[simp]
-theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z :=
-  (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodAssoc _ _ _)
+theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z := by
+  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph, OrderedTriangulation.coe_prodAssoc]
 
 @[simp]
 theorem coe_prodAssoc_symm : ⇑(prodAssoc X Y Z).symm = (Equiv.prodAssoc X Y Z).symm :=
