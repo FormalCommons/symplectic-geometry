@@ -8,8 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HalfBall
+import SymplecticGeometry.Analysis.Convex.Topology
+import SymplecticGeometry.Analysis.Normed.Module.Convex
 import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
-import TauCeti.Analysis.Convex.Topology
 
 /-!
 # The relative cone from a closed half-ball to a star-convex set over its centre
@@ -160,23 +161,20 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_segment
     (hσB : σ ≤ B) :
     IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hσB).op) := by
   set I := segment ℝ (φ p : E) (φ p + t • v)
-  have hIs : I ⊆ closedBall (φ p : E) s := (segment_subset_closedBall_left _ _).trans
-    (closedBall_subset_closedBall (by
-      rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht]
-      exact hts))
-  have hIH : I ⊆ {x : E | 0 ≤ f x} := (convex_halfSpace_ge f.toLinearMap.isLinear 0).segment_subset
-    (φ p).property (by
-      rw [mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
-      exact add_nonneg (φ p).property (mul_nonneg ht hv.le))
+  have hIs : I ⊆ closedBall (φ p : E) s := segment_add_smul_subset_closedBall ht hts
   have hKφ : Subtype.val ⁻¹' I ⊆ φ.target := fun x hx ↦
     hpr (closedBall_subset_closedBall hsr.le (by
       rw [mem_closedBall, Subtype.dist_eq]
       exact hIs hx))
+  have hH : Convex ℝ {x : E | 0 ≤ f x} := convex_halfSpace_ge f.toLinearMap.isLinear 0
+  have hpv : (φ p : E) + t • v ∈ {x : E | 0 ≤ f x} := by
+    rw [mem_ofPred_eq, map_add, map_smul, smul_eq_mul]
+    exact add_nonneg (φ p).property (mul_nonneg ht hv.le)
   refine isIso_relativeConeHomologyZeroKSheaf_map_halfBall S hN hf φ hp hp0 hpr hint hW hsr
-    (Topology.IsInducing.subtypeVal.isCompact_preimage' (isCompact_segment ℝ _ _)
-      (by rwa [Subtype.range_coe])) hKφ ?_ (left_mem_segment ℝ _ _) ?_ hB hσ hσB
+    (hH.isCompact_preimage_subtypeVal_segment (φ p) ⟨_, hpv⟩) hKφ ?_ (left_mem_segment ℝ _ _) ?_
+    hB hσ hσB
   · rw [Subtype.image_preimage_coe]
-    exact ((convex_halfSpace_ge f.toLinearMap.isLinear 0).inter (convex_segment _ _)).starConvex
+    exact (hH.inter (convex_segment _ _)).starConvex
       ⟨(φ p).property, left_mem_segment ℝ _ _⟩
   · intro x hx hx0
     obtain ⟨θ, -, hθx⟩ := (segment_eq_image' ℝ _ _).subset hx
