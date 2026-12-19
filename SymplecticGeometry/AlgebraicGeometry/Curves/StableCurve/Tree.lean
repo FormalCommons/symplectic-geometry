@@ -65,7 +65,7 @@ the projections of these marks are distinct, so onto the median of the component
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
   is stable exactly when there are at least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
-  onto another component is the flag point of the branch on the path towards the mark.
+  onto a component is the flag point of a branch exactly when the path towards the mark uses it.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
@@ -314,13 +314,19 @@ theorem exists_crosses_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 �
     (SerreGraph.isBetween_left (C.isTree.nonempty_path v _)) h.symm
   exact ⟨e, hs, he⟩
 
-/-- **The projection of a mark onto another component is characterized by the path in the tree.**
-If the mark of `i` does not lie on `v`, its projection onto `v` is the flag point of a branch `e`
-out of `v` exactly when `e` lies on the path in the tree from `v` to the component of the mark. -/
+/-- **The projection of a mark onto a component is characterized by the path in the tree.** The
+projection of the mark of `i` onto `v` is the flag point of a branch `e` out of `v` exactly when `e`
+lies on the path in the tree from `v` to the component of the mark. When the mark lies on `v`, both
+sides are false. -/
 theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).E}
-    (hv : (serreGraph C.data).src e = v) (hi : (C.marking.point i).1 ≠ v) :
+    (hv : (serreGraph C.data).src e = v) :
     C.pointToward v i = (flagPoint C.data e).2 ↔
       (serreGraph C.data).Crosses v (C.marking.point i).1 e := by
+  by_cases hi : (C.marking.point i).1 = v
+  · refine iff_of_false (fun h ↦ C.marking.point_ne_flagPoint i e ?_)
+      (hi ▸ SerreGraph.not_crosses_self _ e)
+    rw [pointToward_of_fst_eq hi] at h
+    exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   refine ⟨fun h ↦ ?_, pointToward_eq_flagPoint hv⟩
   obtain ⟨e', hv', he'⟩ := exists_crosses_of_fst_ne hi
   rw [pointToward_eq_flagPoint hv' he'] at h
@@ -341,13 +347,6 @@ theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     rw [flagPointSet_eq_range]
     exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
 
-/-- A mark on `v` and a flag point on `v` are at different positions. -/
-private theorem snd_marking_point_ne_snd_flagPoint {v : C.V} {i : L} {e : (serreGraph C.data).E}
-    (hi : (C.marking.point i).1 = v) (hv : (serreGraph C.data).src e = v) :
-    (C.marking.point i).2 ≠ (flagPoint C.data e).2 := fun h ↦
-  C.marking.point_notMem_flagPointSet i <| (flagPointSet_eq_range C.data).symm ▸
-    ⟨e, Sigma.ext ((serreGraph_src e).symm.trans (hv.trans hi.symm)) (heq_of_eq h.symm)⟩
-
 /-- **Projections onto a component between two marks are distinct.** If the component `v` lies
 between the components of the marks of two distinct labels `i` and `j` in the tree, the
 projections of the two marks onto `v` are different. -/
@@ -358,20 +357,17 @@ theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
   · rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq hj]
     exact fun h ↦ hij (C.marking.point_injective (Sigma.ext (hi.trans hj.symm) (heq_of_eq h)))
   · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hj
-    rw [pointToward_of_fst_eq hi, pointToward_eq_flagPoint hev he]
-    exact snd_marking_point_ne_snd_flagPoint hi hev
+    rw [pointToward_eq_flagPoint hev he, Ne, pointToward_eq_flagPoint_iff hev, hi]
+    exact SerreGraph.not_crosses_self _ e
   · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
-    rw [pointToward_of_fst_eq hj, pointToward_eq_flagPoint hev he]
-    exact (snd_marking_point_ne_snd_flagPoint hj hev).symm
+    rw [pointToward_eq_flagPoint hev he, ne_comm, Ne, pointToward_eq_flagPoint_iff hev, hj]
+    exact SerreGraph.not_crosses_self _ e
   · obtain ⟨e, hev, he⟩ := exists_crosses_of_fst_ne hi
-    obtain ⟨e', hev', he'⟩ := exists_crosses_of_fst_ne hj
-    rw [pointToward_eq_flagPoint hev he, pointToward_eq_flagPoint hev' he']
+    rw [pointToward_eq_flagPoint hev he]
     intro h
-    obtain rfl : e = e' := flagPoint_injective C.data <|
-      Sigma.ext ((serreGraph_src e).symm.trans (hev.trans (hev'.symm.trans (serreGraph_src e'))))
-        (heq_of_eq h)
     -- The branch `e` would be crossed in both directions on the path between the two marks.
-    exact (hv.crosses_of_crosses_right he').not_crosses_rev
+    exact (hv.crosses_of_crosses_right
+      ((pointToward_eq_flagPoint_iff hev).1 h.symm)).not_crosses_rev
       (hv.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
 
 /-- **A component on which three projections are distinct.** For three distinct labels, there is a
@@ -404,9 +400,7 @@ theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
   have : ({0, 1, 2} : Set (Fin 4)) = range Fin.castSucc := by
     ext k
     fin_cases k <;> simp [Fin.ext_iff]
-  rw [this]
-  rintro _ ⟨k, rfl⟩ _ ⟨l, rfl⟩ h
-  exact congrArg _ (hv h)
+  exact this ▸ hv.injOn_range
 
 end PointToward
 
