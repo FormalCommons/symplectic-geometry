@@ -34,13 +34,15 @@ pseudo-gradient. This is the case of the negative gradient flow of
 `Flow.continuousOn_brokenTrajectoryLevelPoint`; in particular the point on a fixed level is a
 continuous function on the space of broken trajectories from `x` to `y`.
 
-For a critical point `q` and levels `b < f q < a` with no other critical value in `[b, a]`, the
-transit time `Flow.brokenTrajectoryTransitTime` from the level `a` to the level `b`
-(`SymplecticGeometry/Dynamics/Flow/BrokenTrajectory/Transit.lean`) lies in `(0, ⊤]`. It is `⊤`
-exactly when the broken trajectory breaks on the level `f q`, near a broken trajectory through `q`
-exactly when it breaks at `q`; when it is finite, the flow carries the point on the level `a` in
-that time to the point on the level `b`; and its factor `EReal.exp (-T)`, taken as `0` at `⊤`, is
-continuous on the space of broken trajectories when the critical points of `f` are isolated.
+The transit time `Flow.brokenTrajectoryTransitTime` from a level `a` to a level `b < a`
+(`SymplecticGeometry/Dynamics/Flow/BrokenTrajectory/Transit.lean`) is Tau Ceti's exit time from
+`{b ≤ f}` of the point on the level `a`, in `(0, ∞]`. When it is finite, the flow carries the point
+on the level `a` in that time to the point on the level `b`, and for an unbroken trajectory it is
+the difference of the crossing times of the two levels. For a critical point `q` with `b < f q < a`
+and no other critical value in `[b, a]`, it is `∞` exactly when the broken trajectory breaks on the
+level `f q`, and near a broken trajectory through `q` exactly when it breaks at `q`. When the
+critical points of `f` are isolated, it is continuous on the space of broken trajectories as a
+function to `[0, ∞]`, and so is its factor `EReal.exp (-T)`, which is `0` at `∞`.
 
 ## Main results
 
@@ -60,16 +62,19 @@ continuous on the space of broken trajectories when the critical points of `f` a
   level, it is continuous on the space of broken trajectories.
 * `SymplecticGeometry.continuous_brokenTrajectoryLevelPoint_negGradientFlow`: for a fixed broken
   trajectory, it is continuous in the level.
-* `brokenTrajectoryLevelPoint_negGradientFlow_eq_of_brokenTrajectoryTransitTime_eq`:
-  a finite transit time `t` from the level `a` to the level `b` carries the point on the level `a`
+* `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime`:
+  a finite transit time from the level `a` to a level `b ≤ a` carries the point on the level `a`
   to the point on the level `b`.
+* `SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_eq_ofReal_sub_levelCrossingTime`:
+  for an unbroken trajectory, the transit time is the difference of the crossing times.
 * `SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff`: past a critical
-  point `q`, the transit time is `⊤` exactly when the point on the level `f q` is critical.
+  point `q`, the transit time is `∞` exactly when the point on the level `f q` is critical.
 * `SymplecticGeometry.eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff`: near a
-  broken trajectory through `q`, the transit time is `⊤` exactly when the broken trajectory passes
+  broken trajectory through `q`, the transit time is `∞` exactly when the broken trajectory passes
   through `q`.
-* `SymplecticGeometry.continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`: the
-  factor `e^{-T}` of the transit time is continuous on the space of broken trajectories.
+* `SymplecticGeometry.continuousOn_brokenTrajectoryTransitTime_negGradientFlow`,
+  `SymplecticGeometry.continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`: the
+  transit time and its factor `e^{-T}` are continuous on the space of broken trajectories.
 
 ## References
 
@@ -208,8 +213,7 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y ×ˢ univ) :=
   (Flow.continuousOn_brokenTrajectoryLevelPoint (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun q hq ↦ (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)).mono fun _ h h' ↦
-      h ((forall_negGradientFlow_eq_self_iff g hf).1 h'))
+    (fun _ ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)).mono
     (prod_mono (Flow.brokenTrajectorySpace_subset x y) subset_rfl)
 
@@ -242,29 +246,49 @@ theorem continuous_brokenTrajectoryLevelPoint_negGradientFlow
 
 /-- **A finite transit time of a broken trajectory of the negative gradient flow carries its point
 on one level to its point on the other.** For `w` in the space of broken trajectories from `x` to
-`y` on levels `c` dense between `f y` and `f x`, a level `a ∈ [f y, f x]` and a level `b ≠ a`, if
-the transit time from the level `a` to the level `b` is a real number `t`, then the point on the
-level `b` is the image at time `t` of the point on the level `a`. -/
-theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_brokenTrajectoryTransitTime_eq {a : ℝ}
-    {t : ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+`y` on levels `c` dense between `f y` and `f x`, a level `a ∈ [f y, f x]` and a level `b ≤ a`, if
+the transit time from the level `a` to the level `b` is finite, then the point on the level `b` is
+the image in that time of the point on the level `a`. -/
+theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime
+    {a : ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range c))
     (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) (ha : a ∈ Icc (f y) (f x))
-    (hba : b ≠ a)
-    (ht : (negGradientFlow g hf).brokenTrajectoryTransitTime f x y
-      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b = t) :
+    (hba : b ≤ a)
+    (hT : (negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b ≠ ⊤) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
         ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b =
-      negGradientFlow g hf t ((negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
-        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a) :=
-  Flow.brokenTrajectoryLevelPoint_eq_flow_of_brokenTrajectoryTransitTime_eq
+      negGradientFlow g hf ((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b).toReal
+        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a) :=
+  Flow.brokenTrajectoryLevelPoint_eq_flow_toReal_brokenTrajectoryTransitTime
     (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha hba ht
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha hba hT
+
+/-- **The transit time of an unbroken trajectory of the negative gradient flow is the difference
+of the crossing times.** Let `w` record the trajectory of the negative gradient flow from `x` to
+`y ≠ x` through `z`, on levels `c` dense between `f y` and `f x`. For levels `b < a` strictly
+between `f y` and `f x`, the transit time from the level `a` to the level `b` is the difference of
+the crossing times of the levels `b` and `a` from `z`. -/
+theorem brokenTrajectoryTransitTime_negGradientFlow_eq_ofReal_sub_levelCrossingTime {a : ℝ}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (hxy : x ≠ y) {z : M}
+    (hz : z ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet y)
+    (hw : ∀ i, f (w i) = c i ∧ ∃ t, negGradientFlow g hf t z = w i)
+    (ha : a ∈ Ioo (f y) (f x)) (hb : b ∈ Ioo (f y) (f x)) (hba : b < a) :
+    (negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b =
+      ENNReal.ofReal (Flow.levelCrossingTime (negGradientFlow g hf) f b z -
+        Flow.levelCrossingTime (negGradientFlow g hf) f a z) :=
+  Flow.brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) hxy hz hw ha hb hba
 
 /-- **The transit time of a broken trajectory of the negative gradient flow past a critical point
 is infinite exactly when the broken trajectory breaks on the level of that point.** Let `q` be a
 critical point of `f` and `b < f q < a` levels between `f y` and `f x` such that `f q` is the only
 critical value in `[b, a]`. For `w` in the space of broken trajectories from `x` to `y` on levels
-`c` dense between `f y` and `f x`, the transit time from the level `a` to the level `b` is `⊤`
+`c` dense between `f y` and `f x`, the transit time from the level `a` to the level `b` is `∞`
 exactly when the point of the broken trajectory on the level `f q` is a critical point. -/
 theorem brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : ℝ} {q : M}
     (hdense : Ioo (f y) (f x) ⊆ closure (range c))
@@ -293,7 +317,7 @@ critical points of `f` be isolated, `q` a critical point of `f` and `b < f q < a
 `f y` and `f x` such that `f q` is the only critical value in `[b, a]`. If `w₀`, in the space of
 broken trajectories from `x` to `y` on levels `c` dense between `f y` and `f x`, passes through
 `q`, then for every `w` in that space near `w₀` the transit time from the level `a` to the level
-`b` is `⊤` exactly when `w` passes through `q`. -/
+`b` is `∞` exactly when `w` passes through `q`. -/
 theorem eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : ℝ} {q : M}
     {w₀ : c ⁻¹' Ioo (f y) (f x) → M}
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
@@ -316,25 +340,38 @@ theorem eventually_brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff {a : �
   rw [brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff g hf hdense hw ha hb hq honly]
   exact ⟨hcrit, fun h ↦ by rw [h]; exact hqc⟩
 
+/-- **The transit time of broken trajectories of the negative gradient flow is continuous.** Let
+the critical points of `f` be isolated. On the space of broken trajectories from `x` to `y` on
+levels `c` dense between `f y` and `f x`, for a level `a ∈ [f y, f x]` and a level `b < a`, the
+transit time from the level `a` to the level `b` is continuous as a function to `[0, ∞]`. -/
+theorem continuousOn_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (ha : a ∈ Icc (f y) (f x)) (hba : b < a) :
+    ContinuousOn (fun w : c ⁻¹' Ioo (f y) (f x) → M ↦
+        (negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b)
+      ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
+  (Flow.continuousOn_brokenTrajectoryTransitTime (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (fun _ ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) ha hba).mono
+    (Flow.brokenTrajectorySpace_subset x y)
+
 /-- **The factor `e^{-T}` of the transit time of broken trajectories of the negative gradient flow
 is continuous.** Let the critical points of `f` be isolated. On the space of broken trajectories
 from `x` to `y` on levels `c` dense between `f y` and `f x`, for a level `a ∈ [f y, f x]` and a
 level `b < a`, the function `EReal.exp (-T)` of the transit time `T` from the level `a` to the
-level `b`, which is `0` where `T = ⊤`, is continuous. -/
+level `b`, which is `0` where `T = ∞`, is continuous. -/
 theorem continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
     (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (ha : a ∈ Icc (f y) (f x)) (hba : b < a) :
     ContinuousOn (fun w : c ⁻¹' Ioo (f y) (f x) → M ↦
-        EReal.exp (-(negGradientFlow g hf).brokenTrajectoryTransitTime f x y
-          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b))
+        EReal.exp (-((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b : EReal)))
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   ENNReal.continuous_exp.comp_continuousOn <| continuous_neg.comp_continuousOn <|
-    (Flow.continuousOn_brokenTrajectoryTransitTime (hf.continuous (n := 2))
-      (fun _ ↦ strictAnti_negGradientFlow g hf)
-      (fun q hq ↦ (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)).mono fun _ h h' ↦
-        h ((forall_negGradientFlow_eq_self_iff g hf).1 h'))
-      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) ha hba).mono
-      (Flow.brokenTrajectorySpace_subset x y)
+    continuous_coe_ennreal_ereal.comp_continuousOn <|
+      continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba
 
 end SymplecticGeometry
 
