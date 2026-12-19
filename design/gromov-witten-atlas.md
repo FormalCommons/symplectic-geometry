@@ -227,9 +227,10 @@ and the declarations about it and about thickenings under
 
 Stable maps and divisors. Imports Tau Ceti only; can start at once.
 
-- `StableMap Jfam g n β`: a structure bundling a parameter `p : P` and an
-  object of `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements`
-  (a marked nodal curve with a map `u`), with the conditions of
+- `StableMap Jfam g n β`: a structure bundling a parameter `p : P`, a
+  marked nodal curve `curve` and a map `u` from it, which form the object
+  `toElements` of
+  `(AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements`, with the conditions of
   `TauCeti.effectiveClasses` on the components and the glued curve,
   `TauCeti.IsPrestableMap (Jfam p) d u`, arithmetic genus `g`, finite
   isotropy, and `TauCeti.normalizationClass = β`. API: `p`, `u`,
