@@ -17,20 +17,24 @@ import TauCeti.Topology.Sheaves.KSheaf.Gluing
 /-!
 # Gluing morphisms into a K-sheaf along an open cover
 
-Let `Q` be a K-sheaf on a Hausdorff space `X`, with values in any category `C`, and let `U` be a
-family of open subsets of `X`. For an object `W` of `C`, the K-presheaf of types
-`M ↦ (W ⟶ Q(M))` satisfies the first two K-sheaf axioms, so Tau Ceti's finite gluing
+Let `G` be a K-presheaf of types on a Hausdorff space `X` that meets the first two K-sheaf axioms,
+and let `U` be a family of open subsets of `X`. As every compact set `K` covered by `U` lies under a
+finite union of compact sets each inside one member of `U`, Tau Ceti's finite gluing
 (`TopCat.KPresheaf.eq_of_forall_map_eq_of_finset` and
-`TopCat.KPresheaf.exists_forall_map_eq_of_finset`) applies to it. As every compact set `K` covered
-by `U` lies under a finite union of compact sets each inside one member of `U`, a morphism
-`W ⟶ Q(K)` is the same as a family of morphisms `W ⟶ Q(L)`, for the compact sets `L ⊆ K` lying in
-a single member of `U`, compatible under restriction
-(`TopCat.KPresheaf.IsKSheaf.hom_ext_of_forall_comp_map_eq` and
-`TopCat.KPresheaf.IsKSheaf.existsUnique_forall_comp_map_eq`). These two statements and their proofs
-adapt Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
+`TopCat.KPresheaf.exists_forall_map_eq_of_finset`) shows that an element of `G(K)` is the same as a
+family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`,
+compatible under restriction (`TopCat.KPresheaf.eq_of_forall_map_eq_of_subset_iUnion` and
+`TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements and their
+proofs adapt Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
 `TopCat.KPresheaf.IsKSheaf.existsUnique_forall_map_eq_types`
-(`TauCeti/Topology/Sheaves/KSheaf/ToPresheaf.lean`) from elements of a K-sheaf of types to
-morphisms into a K-sheaf; the third K-sheaf axiom, which those statements assume, is not used.
+(`TauCeti/Topology/Sheaves/KSheaf/ToPresheaf.lean`), which assume all three K-sheaf axioms; here
+only the first two are assumed, and the family is given only on the compact subsets of `K`.
+
+For a K-sheaf `Q` with values in any category `C` and an object `W` of `C`, the K-presheaf of
+types `M ↦ (W ⟶ Q(M))` meets the first two K-sheaf axioms, so a morphism `W ⟶ Q(K)` is the same as
+a compatible family of morphisms `W ⟶ Q(L)` over those `L`
+(`TopCat.KPresheaf.IsKSheaf.hom_ext_of_forall_comp_map_eq` and
+`TopCat.KPresheaf.IsKSheaf.existsUnique_forall_comp_map_eq`).
 
 When `U` covers `X`, this glues morphisms of K-presheaves: for a K-presheaf `P`, morphisms
 `P(K) ⟶ Q(K)` given for the compact sets `K` inside each `U i`, natural in `K` within each `U i`
@@ -45,6 +49,8 @@ and independent of `i`, are the components of a unique morphism `P ⟶ Q`
 
 ## Main results
 
+* `TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`: on a compact set covered by `U`,
+  compatible sections on the compact subsets lying in single members of `U` glue uniquely.
 * `TopCat.KPresheaf.IsKSheaf.glueHom_app`: the glued morphism restricts to the given ones.
 * `TopCat.KPresheaf.IsKSheaf.hom_ext_of_isOpenCover`: two morphisms into a K-sheaf that agree on
   the compact subsets of each member of an open cover are equal.
@@ -63,40 +69,42 @@ open CategoryTheory Limits Opposite TopologicalSpace
 
 namespace TopCat.KPresheaf
 
-variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} [T2Space X] {Q : KPresheaf C X}
+section types
+
+variable {X : TopCat.{w}} [T2Space X] {G : KPresheaf (Type v) X}
+  (hG₀ : Nonempty (IsTerminal (G.obj (op ⊥))))
+  (hG : ∀ {K₁ K₂ K₃ K₄ : Compacts X} (h : Lattice.BicartSq K₁ K₂ K₃ K₄),
+    IsPullback (G.map (opHomOfLE h.le₂₄)) (G.map (opHomOfLE h.le₃₄)) (G.map (opHomOfLE h.le₁₂))
+      (G.map (opHomOfLE h.le₁₃)))
   {ι : Type*} {U : ι → Opens X}
 
-/-- **Locality on compact sets for morphisms.** Let `Q` be a K-sheaf on a Hausdorff space and let
-`K` be a compact set covered by a family `U` of open sets. Two morphisms `W ⟶ Q(K)` are equal if
-their composites with the restrictions to every compact subset of `K` lying in a single member of
-`U` are. -/
-theorem IsKSheaf.hom_ext_of_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts X}
-    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X)) {W : C} {f g : W ⟶ Q.obj (op K)}
+include hG₀ hG
+
+/-- **Locality on compact sets.** Let `G` be a K-presheaf of types on a Hausdorff space that meets
+the first two K-sheaf axioms, and let `K` be a compact set covered by a family `U` of open sets.
+Two elements of `G(K)` are equal if their restrictions to every compact subset of `K` lying in a
+single member of `U` are. -/
+theorem eq_of_forall_map_eq_of_subset_iUnion {K : Compacts X}
+    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X)) {y y' : G.obj (op K)}
     (h : ∀ (L : Compacts X) (hLK : L ≤ K), (∃ i, (L : Set X) ⊆ U i) →
-      f ≫ Q.map (opHomOfLE hLK) = g ≫ Q.map (opHomOfLE hLK)) :
-    f = g := by
+      G.map (opHomOfLE hLK) y = G.map (opHomOfLE hLK) y') :
+    y = y' := by
   obtain ⟨t, L, hLU, hKL⟩ := Compacts.exists_finset_le_sup_of_subset_iUnion hK
-  exact eq_of_forall_map_eq_of_finset (G := Q ⋙ coyoneda.obj (op W))
-    ⟨hQ.nonempty_isTerminal.some.isTerminalObj (coyoneda.obj (op W))⟩
-    (fun h ↦ (hQ.isPullback h).map (coyoneda.obj (op W))) L t hKL
+  exact eq_of_forall_map_eq_of_finset hG₀ hG L t hKL
     fun i _ M hM hMi ↦ h M hM ⟨i, (SetLike.coe_subset_coe.2 hMi).trans (hLU i)⟩
 
-/-- **Gluing on compact sets for morphisms.** Let `Q` be a K-sheaf on a Hausdorff space, let `U` be
-a family of open sets and let `K` be a compact set covered by `U`. A family of morphisms
-`W ⟶ Q(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`, compatible under
-restriction, is the family of composites of a unique morphism `W ⟶ Q(K)` with the restrictions. -/
-theorem IsKSheaf.existsUnique_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts X}
-    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X)) {W : C}
-    (x : ∀ (L : Compacts X), L ≤ K → (∃ i, (L : Set X) ⊆ U i) → (W ⟶ Q.obj (op L)))
+/-- **Gluing on compact sets.** Let `G` be a K-presheaf of types on a Hausdorff space that meets the
+first two K-sheaf axioms, let `U` be a family of open sets and let `K` be a compact set covered by
+`U`. A family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`,
+compatible under restriction, is the family of restrictions of a unique element of `G(K)`. -/
+theorem existsUnique_forall_map_eq_of_subset_iUnion {K : Compacts X}
+    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X))
+    (x : ∀ (L : Compacts X), L ≤ K → (∃ i, (L : Set X) ⊆ U i) → G.obj (op L))
     (hx : ∀ (L M : Compacts X) (hLK : L ≤ K) (hMK : M ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i)
-      (hM : ∃ i, (M : Set X) ⊆ U i) (h : M ≤ L), x L hLK hL ≫ Q.map (opHomOfLE h) = x M hMK hM) :
-    ∃! y : W ⟶ Q.obj (op K), ∀ (L : Compacts X) (h : L ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i),
-      y ≫ Q.map (opHomOfLE h) = x L h hL := by
+      (hM : ∃ i, (M : Set X) ⊆ U i) (h : M ≤ L), G.map (opHomOfLE h) (x L hLK hL) = x M hMK hM) :
+    ∃! y : G.obj (op K), ∀ (L : Compacts X) (h : L ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i),
+      G.map (opHomOfLE h) y = x L h hL := by
   obtain ⟨t, L, hLU, hKL⟩ := Compacts.exists_finset_le_sup_of_subset_iUnion hK
-  have hG₀ : Nonempty (IsTerminal ((Q ⋙ coyoneda.obj (op W)).obj (op ⊥))) :=
-    ⟨hQ.nonempty_isTerminal.some.isTerminalObj (coyoneda.obj (op W))⟩
-  have hG {K₁ K₂ K₃ K₄ : Compacts X} (h : Lattice.BicartSq K₁ K₂ K₃ K₄) :=
-    (hQ.isPullback h).map (coyoneda.obj (op W))
   -- glue over the finite cover of `K` by the compact sets `K ⊓ L i`, each in a member of `U`
   let L' (i : ι) : Compacts X := K ⊓ L i
   have hL'U (i : ι) (M : Compacts X) (hM : M ≤ L' i) : ∃ i, (M : Set X) ⊆ U i :=
@@ -111,15 +119,45 @@ theorem IsKSheaf.existsUnique_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts
   -- `y` restricts to `x M` on every compact `M ⊆ K` in a member of `U`, as both sides restrict to
   -- the values of `x` on the compact subsets of `M` in a single `L' i`.
   have hyx (M : Compacts X) (hM : M ≤ K) (hMU : ∃ i, (M : Set X) ⊆ U i) :
-      y ≫ Q.map (opHomOfLE hM) = x M hM hMU :=
+      G.map (opHomOfLE hM) y = x M hM hMU :=
     eq_of_forall_map_eq_of_finset hG₀ hG L' t (hM.trans hKL') fun i hi N hN hNi ↦ by
-      have := hy i hi N (hN.trans hM) hNi
-      simp only [Functor.comp_map, Functor.flip_obj_map, yoneda_map_app, TypeCat.hom_ofHom,
-        TypeCat.Fun.coe_mk] at this ⊢
-      rw [Category.assoc, map_opHomOfLE_comp_map_opHomOfLE, this,
+      rw [map_opHomOfLE_comp_map_opHomOfLE_apply, hy i hi N (hN.trans hM) hNi,
         hx _ _ _ (hN.trans hM) _ (hL'U i N hNi), hx _ _ _ (hN.trans hM) _ (hL'U i N hNi)]
-  exact ⟨y, hyx, fun y' hy' ↦ hQ.hom_ext_of_forall_comp_map_eq hK fun M h hM ↦
+  exact ⟨y, hyx, fun y' hy' ↦ eq_of_forall_map_eq_of_subset_iUnion hG₀ hG hK fun M h hM ↦
     (hy' M h hM).trans (hyx M h hM).symm⟩
+
+end types
+
+variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} [T2Space X] {Q : KPresheaf C X}
+  {ι : Type*} {U : ι → Opens X}
+
+/-- **Locality on compact sets for morphisms.** Let `Q` be a K-sheaf on a Hausdorff space and let
+`K` be a compact set covered by a family `U` of open sets. Two morphisms `W ⟶ Q(K)` are equal if
+their composites with the restrictions to every compact subset of `K` lying in a single member of
+`U` are. -/
+theorem IsKSheaf.hom_ext_of_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts X}
+    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X)) {W : C} {f g : W ⟶ Q.obj (op K)}
+    (h : ∀ (L : Compacts X) (hLK : L ≤ K), (∃ i, (L : Set X) ⊆ U i) →
+      f ≫ Q.map (opHomOfLE hLK) = g ≫ Q.map (opHomOfLE hLK)) :
+    f = g :=
+  eq_of_forall_map_eq_of_subset_iUnion (G := Q ⋙ coyoneda.obj (op W))
+    ⟨hQ.nonempty_isTerminal.some.isTerminalObj (coyoneda.obj (op W))⟩
+    (fun h ↦ (hQ.isPullback h).map (coyoneda.obj (op W))) hK h
+
+/-- **Gluing on compact sets for morphisms.** Let `Q` be a K-sheaf on a Hausdorff space, let `U` be
+a family of open sets and let `K` be a compact set covered by `U`. A family of morphisms
+`W ⟶ Q(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`, compatible under
+restriction, is the family of composites of a unique morphism `W ⟶ Q(K)` with the restrictions. -/
+theorem IsKSheaf.existsUnique_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts X}
+    (hK : (K : Set X) ⊆ ⋃ i, (U i : Set X)) {W : C}
+    (x : ∀ (L : Compacts X), L ≤ K → (∃ i, (L : Set X) ⊆ U i) → (W ⟶ Q.obj (op L)))
+    (hx : ∀ (L M : Compacts X) (hLK : L ≤ K) (hMK : M ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i)
+      (hM : ∃ i, (M : Set X) ⊆ U i) (h : M ≤ L), x L hLK hL ≫ Q.map (opHomOfLE h) = x M hMK hM) :
+    ∃! y : W ⟶ Q.obj (op K), ∀ (L : Compacts X) (h : L ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i),
+      y ≫ Q.map (opHomOfLE h) = x L h hL :=
+  existsUnique_forall_map_eq_of_subset_iUnion (G := Q ⋙ coyoneda.obj (op W))
+    ⟨hQ.nonempty_isTerminal.some.isTerminalObj (coyoneda.obj (op W))⟩
+    (fun h ↦ (hQ.isPullback h).map (coyoneda.obj (op W))) hK x hx
 
 variable {P : KPresheaf C X}
 
