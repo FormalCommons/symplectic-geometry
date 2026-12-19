@@ -38,6 +38,10 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.Chain s s'`: a chain of merges and added vertices from `s` to `s'`, as data, so that
   maps can be defined along it, with its concatenation `Stratum.Chain.append`;
   `Stratum.nonempty_chain_iff_le`: there is a chain from `s` to `s'` exactly when `s ≤ s'`.
+* `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
+  added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
+  moves down by one if it is the factor `i` of `s` or a later one
+  (`Stratum.val_addVertexIndex_merge`).
 
 ## Implementation notes
 
@@ -238,6 +242,57 @@ vertices of `s'` and the cut pairs of `s'` are cut pairs of `s`. -/
 theorem le_iff : s ≤ s' ↔ s.vertices ⊆ s'.vertices ∧ s'.cuts ⊆ s.cuts :=
   ⟨fun h ↦ ⟨vertices_subset_of_le h, cuts_subset_of_le h⟩,
     fun h ↦ le_of_vertices_subset_of_cuts_subset h.1 h.2⟩
+
+/-! ### A merge and an added vertex commute -/
+
+section MergeAddVertex
+
+variable (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) {v : Fin (t.n + 1)}
+  (hv : v ∉ s.vertices)
+
+/-- Merging the factors `i - 1` and `i` and then adding a vertex `v` gives the same stratum as
+adding `v` and then merging the same two factors. -/
+theorem addVertex_merge :
+    (s.merge i h₀ h₁).addVertex (v := v) (by rwa [vertices_merge]) =
+      (s.addVertex hv).merge i h₀ (by rwa [m_addVertex]) := by
+  refine ext_of_vertices_cuts (by simp) ?_
+  simp only [cuts_addVertex, cuts_merge]
+  -- `m_addVertex` holds by `rfl`, so `cut_addVertex` compares the two maps on the same indices
+  exact congrArg (· '' _) (funext (s.cut_addVertex hv)).symm
+
+/-- A merge keeps the index of the first kept vertex above `v`. -/
+lemma val_indexAbove_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices) :
+    ((s.merge i h₀ h₁).indexAbove hv' : ℕ) = s.indexAbove hv := by
+  rw [(s.merge i h₀ h₁).indexAbove_eq_iff hv' ((s.indexAbove hv).cast (by simp)) |>.2
+    fun k ↦ by rw [j_merge_apply, s.j_lt_iff_lt_indexAbove hv, Fin.lt_def, Fin.lt_def,
+      Fin.val_cast, Fin.val_cast], Fin.val_cast]
+
+/-- After a merge at `i`, the factor that receives `v` keeps its index `c` if `c < i`, that is, if
+it is the factor `i - 1` of `s` or one before it, and gets the index `c - 1` otherwise. -/
+lemma val_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices) :
+    ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) =
+      if (s.addVertexIndex hv : ℕ) < i then (s.addVertexIndex hv : ℕ)
+      else (s.addVertexIndex hv : ℕ) - 1 := by
+  have hlt := Fin.lt_def.1 (s.a_addVertexIndex_lt_indexAbove hv)
+  have hle := Fin.le_def.1 (s.indexAbove_le_a_addVertexIndex hv)
+  set c := s.addVertexIndex hv
+  have hI := s.val_indexAbove_merge i h₀ h₁ hv hv'
+  have hmono {x y : Fin (s.m + 1)} (hxy : (x : ℕ) ≤ y) : (s.a x : ℕ) ≤ s.a y :=
+    Fin.le_def.1 (s.a.monotone (Fin.le_def.2 hxy))
+  have hc' : (if (c : ℕ) < i then (c : ℕ) else c - 1) < (s.merge i h₀ h₁).m := by
+    simp only [m_merge]; split_ifs <;> omega
+  rw [show (s.merge i h₀ h₁).addVertexIndex hv' = ⟨_, hc'⟩ from
+    ((s.merge i h₀ h₁).addVertexIndex_eq_iff hv' _).2 ⟨?_, ?_⟩]
+  · rw [Fin.lt_def, hI, val_a_merge]
+    refine (hmono (y := c.castSucc) ?_).trans_lt hlt
+    simp only [Fin.val_omitOrderEmb, Fin.val_cast, Fin.val_castSucc]
+    split_ifs <;> omega
+  · rw [Fin.le_def, hI, val_a_merge]
+    refine hle.trans (hmono (x := c.succ) ?_)
+    simp only [Fin.val_omitOrderEmb, Fin.val_cast, Fin.val_succ]
+    split_ifs <;> omega
+
+end MergeAddVertex
 
 /-! ### Chains of steps -/
 

@@ -189,8 +189,11 @@ into a nodal domain or follow data that vary along a broken flow line.
 ### `Simplex/`: the simplicial set $\mathcal{JH}$ and flow lines on a simplex
 
 Imports Mathlib's `SSet` and Tau Ceti's almost complex structures and
-periodic orbits; nothing of this library but *Compatible structure space*
-(`Geometry/Symplectic/CompatibleSpace/`) for the extension property.
+periodic orbits; of this library, `Analysis/Convex/OrderedSimplex.lean`,
+`Analysis/SpecialFunctions/Trigonometric/Arctan.lean` (for the flow),
+`Analysis/Calculus/BumpFunction/Basic.lean` and
+`Geometry/Symplectic/Manifold/AlmostComplex/CayleyFamily.lean` (for the
+data near the vertices, in `Simplex/Vertex.lean`).
 
 - In `Analysis/Convex/OrderedSimplex.lean`, outside the namespace `Floer`:
   the simplex is Tau Ceti's `TauCeti.orderPolytope (Fin n)`, the set
