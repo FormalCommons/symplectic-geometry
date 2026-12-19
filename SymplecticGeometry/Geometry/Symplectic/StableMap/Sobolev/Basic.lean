@@ -11,7 +11,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
-public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 
 /-!
 # Splittings of the vertical linearization and the node subspace of Sobolev sections
@@ -105,11 +105,8 @@ For a splitting `S`, this file defines
 sections of `C^{k+1}` sections that read as the variation of a smooth family respecting the nodes,
 and on the parameter direction of that family, `sobolevL` gives the Sobolev forms of the vertical
 linearization along the family. Its proof uses
-`TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`, proved here: the
-realization of `D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections. It is the
-argument of Tau Ceti's `TauCeti.IsRealCauchyRiemannOperator.coe_sobolevL_ofContMDiffSection`
-(order one) at order `k + 1`, through Tau Ceti's
-`TauCeti.FiniteBundleAtlas.firstOrderSobolevSuccL_ofContMDiffSection`.
+`TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`: the realization of
+`D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections.
 
 ### Implementation notes
 
@@ -135,42 +132,6 @@ noncomputable section
 
 open Bundle Set
 open scoped Manifold ContDiff ENNReal TauCeti.ComplexManifold VectorBundle.ComplexToReal
-
-namespace TauCeti.IsRealCauchyRiemannOperator
-
-open SmoothAlmostComplexStructure _root_.MeasureTheory
-
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] [IsManifold 𝓘(ℂ) ∞ M] [T2Space M]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
-  [FiniteDimensional ℝ F]
-  {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)]
-  [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)] [∀ x, IsScalarTower ℝ ℂ (V x)]
-  [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
-  [FiberBundle F V] [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℝ, ℂ)]
-  (A : FiniteBundleAtlas ℂ M F V)
-  {D : (Π x : M, V x) → Π x : M, TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x}
-  (hD : IsRealCauchyRiemannOperator F (ofComplexManifold ℂ M) D)
-  (hDs : ContMDiffCovariantDerivativeOn F ∞ D univ)
-  (μ : Measure ℂ) [μ.IsAddHaarMeasure] (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ)
-
-/-- **The realization at order `k + 1` on smooth sections.** If `D s` is a `Cᵏ` one-form `η` for a
-`C^{k+1}` section `s`, then the realization of `D` at order `k + 1` sends the Sobolev section of
-`s` to the Sobolev section of `η`. -/
-theorem coe_sobolevSuccL_ofContMDiffSection {s : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); F, V⟯}
-    {η : Cₛ^((k : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] F,
-      fun x : M ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x⟯}
-    (h : ∀ x, D s x = η x) :
-    (hD.sobolevSuccL A hDs μ p k (SobolevSection.ofContMDiffSection A μ p (k + 1) s) :
-        SobolevSection A.tangentHom μ p k) =
-      SobolevSection.ofContMDiffSection A.tangentHom μ p k η := by
-  have : ∀ x, ContinuousSMul ℂ (V x) := VectorBundle.continuousSMul ℂ F V
-  rw [coe_sobolevSuccL]
-  exact FiniteBundleAtlas.firstOrderSobolevSuccL_ofContMDiffSection (A := A) (μ := μ) (p := p)
-    (k := k) (hD := fun s _ _ hz ↦
-      A.coord_tangentHom_eq_complexAntilinearPartL_fderiv_add_chartZeroOrder hD hz
-        ((s.contMDiff _).mdifferentiableAt one_ne_zero)) (h := h)
-
-end TauCeti.IsRealCauchyRiemannOperator
 
 namespace SymplecticGeometry
 
