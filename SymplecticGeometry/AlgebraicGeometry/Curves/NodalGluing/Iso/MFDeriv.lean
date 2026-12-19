@@ -36,7 +36,8 @@ curve.
   almost complex structures of the two components;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_symm_apply_realMFDeriv` and
   `TauCeti.NodalGluing.Iso.realMFDeriv_realMFDeriv_symm_apply`: the derivative of `e.symm` at `e z`
-  is its inverse;
+  is its inverse, and `TauCeti.NodalGluing.Iso.apply_realMFDeriv_symm_apply_realMFDeriv` carries
+  the first across the propositional equality `e.symm (e z) = z` for a family of linear maps;
 * `TauCeti.NodalGluing.Iso.isInvertible_realMFDeriv`: the derivative of `e` is invertible at each
   point, so that precomposition with it is injective
   (`TauCeti.NodalGluing.Iso.comp_realMFDeriv_injective`);
@@ -122,6 +123,22 @@ theorem realMFDeriv_realMFDeriv_symm_apply (w : Σ i, C' i) (v : TangentSpace �
     Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
     coe_toDiffeomorph] at h
   rwa [realMFDeriv_def, realMFDeriv_def]
+
+/-- A family `A` of real-linear maps out of the tangent spaces of the normalization, with values
+in the tangent spaces of a manifold `M` along a map `f`, takes the same value at `e.symm (e z)` on
+the vector `de⁻¹ (de v)` as at `z` on `v`. The point `e.symm (e z)` is `z` only propositionally, so
+this is not a plain rewrite by `realMFDeriv_symm_apply_realMFDeriv`. -/
+theorem apply_realMFDeriv_symm_apply_realMFDeriv {E' H' M : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M]
+    [ChartedSpace H' M] {f : (Σ i, C i) → M}
+    (A : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (f z)) (z : Σ i, C i)
+    (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    A (e.symm (e z)) (e.symm.realMFDeriv (e z) (e.realMFDeriv z v)) = A z v := by
+  have key : ∀ z', z' = z → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) z'.2, A z' v' = A z v' := by
+    rintro _ rfl v'
+    rfl
+  exact (key _ (e.symm_apply_apply z) _).trans
+    (congrArg (A z) (e.realMFDeriv_symm_apply_realMFDeriv z v))
 
 /-- The real derivative of an isomorphism of nodal curves at any point is invertible. -/
 theorem isInvertible_realMFDeriv (z : Σ i, C i) : (e.realMFDeriv z).IsInvertible := by
