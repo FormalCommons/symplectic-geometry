@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
 import TauCeti.Algebra.BigOperators.Fin
+import Mathlib.Order.Fin.Tuple
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
@@ -45,7 +46,8 @@ come from the faces of `σ` omitting an interior vertex.
   `Stratum.top` the stratum with all vertices and the single factor `t`, the only one of
   codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
   vertices and its cut pairs `Stratum.cut`, each a cut point with its generator, as subsets of
-  those of `t`.
+  those of `t`. `Stratum.addVertex` adds a vertex of `t.σ` to a stratum, with the same cut pairs
+  (`Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`); it lowers the codimension by one.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -926,6 +928,113 @@ lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
   have := s.ℓ_le
   rw [codim_def] at h
   exact s.eq_top_of_m_eq_one_of_ℓ_eq (by omega) (by omega)
+
+/-! ### Adding a vertex to a stratum -/
+
+section addVertex
+
+variable {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+include hv
+
+/-- A vertex that a stratum does not keep lies below some kept vertex, the last one. -/
+lemma nonempty_lt_j_of_notMem_vertices :
+    ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).Nonempty :=
+  ⟨Fin.last s.ℓ, by
+    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) fun h ↦ hv (h ▸ s.last_mem_vertices)⟩
+
+/-- For a vertex `v` of `t.σ` that a stratum does not keep, the index of the first kept vertex
+above `v`: the kept vertices below `v` are exactly those of smaller index
+(`j_lt_iff_lt_indexAbove`). -/
+def indexAbove : Fin (s.ℓ + 1) :=
+  ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).min' (s.nonempty_lt_j_of_notMem_vertices hv)
+
+lemma indexAbove_def :
+    s.indexAbove hv =
+      ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).min' (s.nonempty_lt_j_of_notMem_vertices hv) :=
+  (rfl)
+
+/-- The kept vertices below a vertex `v` that is not kept are those of index less than
+`s.indexAbove hv`. -/
+lemma j_lt_iff_lt_indexAbove (k : Fin (s.ℓ + 1)) : s.j k < v ↔ k < s.indexAbove hv := by
+  have hmem : v < s.j (s.indexAbove hv) := by
+    simpa [indexAbove_def] using Finset.min'_mem _ (s.nonempty_lt_j_of_notMem_vertices hv)
+  refine ⟨fun h ↦ lt_of_not_ge fun hk ↦ (h.trans hmem).not_ge (s.j.monotone hk), fun h ↦ ?_⟩
+  refine lt_of_le_of_ne (le_of_not_gt fun hk ↦ ?_) fun hk ↦ hv ⟨k, hk⟩
+  exact h.not_ge (s.indexAbove_def hv ▸ Finset.min'_le _ _ (by simpa using hk))
+
+/-- A vertex that is not kept lies above the first vertex, so it gets a positive index. -/
+lemma indexAbove_ne_zero : s.indexAbove hv ≠ 0 := by
+  intro h
+  have := (s.j_lt_iff_lt_indexAbove hv 0).not.2 (by simp [h])
+  exact this (lt_of_le_of_ne (s.j_zero ▸ Fin.zero_le v) fun h ↦ hv ⟨0, h⟩)
+
+/-- Inserting `v` into the kept vertices at the index `s.indexAbove hv` keeps them in increasing
+order. -/
+lemma strictMono_insertNth_indexAbove :
+    StrictMono (Fin.insertNth (α := fun _ ↦ Fin (t.n + 1)) (s.indexAbove hv).castSucc v s.j) := by
+  refine (Fin.strictMono_insertNth_iff ..).2 ⟨s.j.strictMono, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
+  · exact (s.j_lt_iff_lt_indexAbove hv k).2 (Fin.castSucc_lt_castSucc_iff.1 hk)
+  · refine lt_of_le_of_ne (le_of_not_gt fun h ↦ ?_) fun h ↦ hv ⟨k, h.symm⟩
+    exact (Fin.castSucc_le_castSucc_iff.1 hk).not_gt ((s.j_lt_iff_lt_indexAbove hv k).1 h)
+
+/-- The stratum obtained from `s` by adding a vertex `v` of `t.σ` that it does not keep, with the
+same cut pairs [Pardon2016, §7.1]. The vertex `v` gets the index `k = s.indexAbove hv`; the
+kept vertices of index at least `k`, and the cut points among them, move up by one. -/
+@[expose] def addVertex : Stratum t where
+  ℓ := s.ℓ + 1
+  j := OrderEmbedding.ofStrictMono _ (s.strictMono_insertNth_indexAbove hv)
+  j_zero := by
+    rw [OrderEmbedding.coe_ofStrictMono,
+      ← Fin.succAbove_ne_zero_zero (Fin.castSucc_ne_zero_iff.2 (s.indexAbove_ne_zero hv)),
+      Fin.insertNth_apply_succAbove, s.j_zero]
+  j_last := by
+    rw [OrderEmbedding.coe_ofStrictMono,
+      ← Fin.succAbove_ne_last_last (Fin.castSucc_ne_last _),
+      Fin.insertNth_apply_succAbove, s.j_last]
+  m := s.m
+  one_le_m := s.one_le_m
+  a := (Fin.succAboveOrderEmb (s.indexAbove hv).castSucc).toOrderHom.comp s.a
+  a_zero := by
+    simp [s.a_zero,
+      Fin.succAbove_ne_zero_zero (Fin.castSucc_ne_zero_iff.2 (s.indexAbove_ne_zero hv))]
+  a_last := by simp [s.a_last]
+  p i := P.cast (congrArg (vertex t.σ) (by simp)) (s.p i)
+  p_zero := (Generators.cast_heq _ _).trans s.p_zero
+  p_last := (Generators.cast_heq _ _).trans s.p_last
+  lt i h := by
+    simpa only [Generators.a_cast] using s.lt i (Fin.succAbove_right_injective h)
+
+@[simp]
+lemma ℓ_addVertex : (s.addVertex hv).ℓ = s.ℓ + 1 := (rfl)
+
+@[simp]
+lemma m_addVertex : (s.addVertex hv).m = s.m := (rfl)
+
+/-- Adding a vertex lowers the codimension by one. -/
+lemma codim_addVertex : (s.addVertex hv).codim + 1 = s.codim := by
+  have := (s.addVertex hv).ℓ_le
+  simp only [codim_def, ℓ_addVertex, m_addVertex] at this ⊢
+  omega
+
+/-- Adding a vertex `v` adds `v` to the kept vertices. -/
+@[simp]
+lemma vertices_addVertex : (s.addVertex hv).vertices = insert v s.vertices := by
+  rw [vertices_def, vertices_def]
+  -- `(s.addVertex hv).j` is, by its definition, `s.j` with `v` inserted
+  exact Fin.range_insertNth ..
+
+/-- Adding a vertex does not change the cut pairs. -/
+@[simp]
+lemma cuts_addVertex : (s.addVertex hv).cuts = s.cuts := by
+  rw [cuts_def, cuts_def]
+  -- by the definition of `s.addVertex hv`, its `i`-th cut point is that of `s` moved past the
+  -- added vertex, and its `i`-th generator is that of `s`, transported to the same vertex
+  refine congrArg Set.range (funext fun i ↦ ?_)
+  have h := Fin.insertNth_apply_succAbove (α := fun _ ↦ Fin (t.n + 1))
+    (s.indexAbove hv).castSucc v s.j (s.a i)
+  exact Sigma.ext h (Generators.cast_heq (congrArg (vertex t.σ) h.symm) (s.p i))
+
+end addVertex
 
 end Stratum
 
