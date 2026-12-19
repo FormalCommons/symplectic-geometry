@@ -198,11 +198,16 @@ theorem germ_locallyConstantModuleCatSheaf_eq_iff (x : X) {U V : Opens X} (hxU :
 variable {N : Type v} [AddCommGroup N] [Module k N]
 
 /-- The stalk equivalence is natural in the module: on stalks at `x`, the morphism of sheaves given
-by a linear map `f : M →ₗ[k] N` corresponds to `f`. -/
+by a linear map `f : M →ₗ[k] N` corresponds to `f`.
+
+The image of `s` under the morphism is marked `no_index`: before simp looks the lemma up, it
+rewrites the stalk written with `Presheaf.stalkFunctor` in the type of that image, so a key that
+indexed the image would not match. -/
+@[simp]
 theorem locallyConstantModuleCatSheafStalkEquiv_naturality (x : X) (f : M →ₗ[k] N)
     (s : (locallyConstantModuleCatSheaf X k M).presheaf.stalk x) :
     locallyConstantModuleCatSheafStalkEquiv X k N x
-        ((Presheaf.stalkFunctor _ x).map (locallyConstantModuleCatSheafMap X f).hom s) =
+        (no_index ((Presheaf.stalkFunctor _ x).map (locallyConstantModuleCatSheafMap X f).hom s)) =
       f (locallyConstantModuleCatSheafStalkEquiv X k M x s) := by
   rw [← (locallyConstantModuleCatSheafStalkEquiv X k M x).symm_apply_apply s,
     locallyConstantModuleCatSheafStalkEquiv_symm_apply, Presheaf.stalkFunctor_map_germ_apply,
