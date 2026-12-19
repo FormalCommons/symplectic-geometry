@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
+public import Mathlib.Topology.Sets.VietorisTopology
 public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Topology.Order.ClosureRange
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
@@ -597,6 +600,212 @@ theorem mem_levels_brokenSimplexFlowLineEquivCube_symm_iff (x : Fin (n - 1) → 
         c.ratio j = x j := by
   simp only [BrokenSimplexFlowLine.mem_levels_iff, ← coe_brokenSimplexFlowLineEquivCube_apply,
     Equiv.apply_symm_apply]
+
+/-! ### The topology of broken flow lines -/
+
+namespace SimplexFlowLine
+
+/-- Translation of time does not change the range of a flow line. -/
+@[simp]
+theorem range_vadd (a : ℝ) (ℓ : SimplexFlowLine n) : range ⇑(a +ᵥ ℓ) = range ℓ := by
+  have : ⇑(a +ᵥ ℓ) = ℓ ∘ (· + a) := funext (vadd_apply a ℓ)
+  rw [this]
+  exact (Equiv.addRight a).surjective.range_comp _
+
+/-- The closure of the range of a flow line is the range together with its start vertex and its
+end vertex. -/
+theorem closure_range (ℓ : SimplexFlowLine n) :
+    closure (range ℓ) =
+      insert (simplexVertex n ℓ.startVertex) (insert (simplexVertex n ℓ.endVertex) (range ℓ)) :=
+  ℓ.continuous.closure_range_eq_of_tendsto_atBot_atTop ℓ.tendsto_atBot ℓ.tendsto_atTop
+
+/-- The closure of the range of a flow line lies in the simplex. -/
+theorem closure_range_subset_orderPolytope (ℓ : SimplexFlowLine n) :
+    closure (range ℓ) ⊆ TauCeti.orderPolytope (Fin n) :=
+  closure_minimal (range_subset_iff.2 ℓ.apply_mem_orderPolytope) TauCeti.isClosed_orderPolytope
+
+/-- The closure of the range of a flow line is compact. -/
+theorem isCompact_closure_range (ℓ : SimplexFlowLine n) : IsCompact (closure (range ℓ)) :=
+  TauCeti.isCompact_orderPolytope.of_isClosed_subset isClosed_closure
+    ℓ.closure_range_subset_orderPolytope
+
+/-- No point of a non-constant flow line is a vertex of the simplex. -/
+theorem apply_ne_simplexVertex {ℓ : SimplexFlowLine n} (h : ℓ.startVertex ≠ ℓ.endVertex)
+    (s : ℝ) (i : Fin (n + 1)) : ℓ s ≠ simplexVertex n i := fun hi ↦
+  h ((ℓ.startVertex_eq_endVertex_iff_exists_simplexVertex_eq s).2 ⟨i, hi.symm⟩)
+
+end SimplexFlowLine
+
+namespace SimplexFlowLineClass
+
+/-- The **closed range** of a flow line class: the closure in `Fin n → ℝ` of the range of any of
+its lines, which is the range together with the two end vertices
+(`SimplexFlowLineClass.closedRange_mk_eq_insert`). -/
+noncomputable def closedRange : SimplexFlowLineClass n → Set (Fin n → ℝ) :=
+  lift (fun ℓ _ ↦ closure (range ℓ)) fun t ℓ _ _ ↦ by rw [SimplexFlowLine.range_vadd]
+
+@[simp]
+theorem closedRange_mk (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) :
+    (mk ℓ h).closedRange = closure (range ℓ) :=
+  lift_mk _ _ ℓ h
+
+/-- The closed range of the class of a line is the range of the line together with the start
+vertex and the end vertex. -/
+theorem closedRange_mk_eq_insert (ℓ : SimplexFlowLine n) (h : ℓ.startVertex ≠ ℓ.endVertex) :
+    (mk ℓ h).closedRange =
+      insert (simplexVertex n ℓ.startVertex) (insert (simplexVertex n ℓ.endVertex) (range ℓ)) :=
+  (closedRange_mk ℓ h).trans ℓ.closure_range
+
+theorem isCompact_closedRange (c : SimplexFlowLineClass n) : IsCompact c.closedRange :=
+  c.ind fun ℓ h ↦ (closedRange_mk ℓ h).symm ▸ ℓ.isCompact_closure_range
+
+theorem simplexVertex_startVertex_mem_closedRange (c : SimplexFlowLineClass n) :
+    simplexVertex n c.startVertex ∈ c.closedRange :=
+  c.ind fun ℓ h ↦ by
+    rw [closedRange_mk_eq_insert, startVertex_mk]
+    exact mem_insert _ _
+
+theorem simplexVertex_endVertex_mem_closedRange (c : SimplexFlowLineClass n) :
+    simplexVertex n c.endVertex ∈ c.closedRange :=
+  c.ind fun ℓ h ↦ by
+    rw [closedRange_mk_eq_insert, endVertex_mk]
+    exact mem_insert_of_mem _ (mem_insert _ _)
+
+/-- A point of a non-constant flow line `ℓ` lies in the closed range of only one class, that of
+`ℓ`: two flow lines through one point differ by a translation. -/
+theorem eq_mk_of_apply_mem_closedRange {c : SimplexFlowLineClass n} {ℓ : SimplexFlowLine n}
+    (h : ℓ.startVertex ≠ ℓ.endVertex) {s : ℝ} (hs : ℓ s ∈ c.closedRange) : c = mk ℓ h := by
+  induction c using ind with
+  | h ℓ' h' =>
+    rw [closedRange_mk_eq_insert] at hs
+    rcases hs with hs | hs | ⟨t, ht⟩
+    · exact (SimplexFlowLine.apply_ne_simplexVertex h s _ hs).elim
+    · exact (SimplexFlowLine.apply_ne_simplexVertex h s _ hs).elim
+    refine mk_eq_mk_iff.2 ⟨t - s, AddAction.injective s
+      (SimplexFlowLine.ext_apply_zero ?_)⟩
+    rw [SimplexFlowLine.vadd_apply_zero, SimplexFlowLine.vadd_apply_zero,
+      SimplexFlowLine.vadd_apply, add_sub_cancel, ht]
+
+/-- Two chains from the same vertex with the same levels, as sets, are equal. -/
+theorem IsChainFrom.eq_of_forall_mem_iff {a : Fin (n + 1)} {l₁ l₂ : List (SimplexFlowLineClass n)}
+    (h₁ : IsChainFrom a l₁) (h₂ : IsChainFrom a l₂) (h : ∀ c, c ∈ l₁ ↔ c ∈ l₂) : l₁ = l₂ := by
+  induction l₁ generalizing a l₂ with
+  | nil =>
+    cases l₂ with
+    | nil => rfl
+    | cons d l₂ => exact absurd ((h d).2 List.mem_cons_self) List.not_mem_nil
+  | cons c l₁ ih =>
+    cases l₂ with
+    | nil => exact absurd ((h c).1 List.mem_cons_self) List.not_mem_nil
+    | cons d l₂ =>
+      obtain ⟨hc, hl₁⟩ := isChainFrom_cons.1 h₁
+      obtain ⟨hd, hl₂⟩ := isChainFrom_cons.1 h₂
+      -- a level of the rest of a chain starts below the end of its first level
+      have hne {e : SimplexFlowLineClass n} {l : List (SimplexFlowLineClass n)}
+          (he : IsChainFrom e.endVertex l) : e ∉ l := fun hm ↦
+        (he.startVertex_le hm).not_gt e.endVertex_lt_startVertex
+      have hcd : c = d := by
+        rcases List.mem_cons.1 ((h c).1 List.mem_cons_self) with hcd | hcd
+        · exact hcd
+        · exact absurd ((hl₂.startVertex_le hcd).trans_lt d.endVertex_lt_startVertex)
+            (by rw [hc, hd]; exact lt_irrefl _)
+      subst hcd
+      refine congrArg _ (ih hl₁ hl₂ fun e ↦ ⟨fun he ↦ ?_, fun he ↦ ?_⟩)
+      · rcases List.mem_cons.1 ((h e).1 (List.mem_cons_of_mem _ he)) with rfl | he'
+        · exact (hne hl₁ he).elim
+        · exact he'
+      · rcases List.mem_cons.1 ((h e).2 (List.mem_cons_of_mem _ he)) with rfl | he'
+        · exact (hne hl₂ he).elim
+        · exact he'
+
+end SimplexFlowLineClass
+
+namespace BrokenSimplexFlowLine
+
+open SimplexFlowLineClass TopologicalSpace
+
+/-- The **image** of a broken flow line, as a nonempty compact subset of `Fin n → ℝ`: the union
+of the closed ranges of its levels, together with the vertices `n` and `0`. For `n ≥ 1` these two
+vertices lie on the first and on the last level; for `n = 0` there is no level, and the image is
+the one point of the simplex. -/
+noncomputable def toNonemptyCompacts (γ : BrokenSimplexFlowLine n) :
+    NonemptyCompacts (Fin n → ℝ) where
+  carrier := insert (simplexVertex n (Fin.last n))
+    (insert (simplexVertex n 0) (⋃ c ∈ γ.levels, c.closedRange))
+  isCompact' := (((γ.levels.finite_toSet.isCompact_biUnion fun c _ ↦
+    c.isCompact_closedRange).insert _).insert _)
+  nonempty' := insert_nonempty _ _
+
+@[simp]
+theorem coe_toNonemptyCompacts (γ : BrokenSimplexFlowLine n) :
+    (γ.toNonemptyCompacts : Set (Fin n → ℝ)) = insert (simplexVertex n (Fin.last n))
+      (insert (simplexVertex n 0) (⋃ c ∈ γ.levels, c.closedRange)) :=
+  (rfl)
+
+theorem mem_toNonemptyCompacts_iff (γ : BrokenSimplexFlowLine n) (x : Fin n → ℝ) :
+    x ∈ γ.toNonemptyCompacts ↔ x = simplexVertex n (Fin.last n) ∨ x = simplexVertex n 0 ∨
+      ∃ c ∈ γ.levels, x ∈ c.closedRange := by
+  rw [← SetLike.mem_coe, coe_toNonemptyCompacts]
+  simp only [mem_insert_iff, mem_iUnion, exists_prop]
+
+theorem closedRange_subset_toNonemptyCompacts (γ : BrokenSimplexFlowLine n)
+    {c : SimplexFlowLineClass n} (hc : c ∈ γ.levels) :
+    c.closedRange ⊆ γ.toNonemptyCompacts := fun x hx ↦
+  (γ.mem_toNonemptyCompacts_iff x).2 (Or.inr (Or.inr ⟨c, hc, hx⟩))
+
+/-- If the image of a broken flow line lies in that of another, each of its levels is a level of
+the other: a point of a level that is not a vertex lies on one level only. -/
+theorem levels_subset_of_toNonemptyCompacts_le {γ₁ γ₂ : BrokenSimplexFlowLine n}
+    (h : γ₁.toNonemptyCompacts ≤ γ₂.toNonemptyCompacts) : γ₁.levels ⊆ γ₂.levels := by
+  intro c hc
+  obtain ⟨ℓ, hℓ, rfl⟩ := c.exists_mk_eq
+  have hmem : ℓ 0 ∈ (SimplexFlowLineClass.mk ℓ hℓ).closedRange := by
+    rw [closedRange_mk]
+    exact subset_closure (mem_range_self 0)
+  rcases (γ₂.mem_toNonemptyCompacts_iff _).1 (h (γ₁.closedRange_subset_toNonemptyCompacts hc hmem))
+    with h0 | h0 | ⟨d, hd, hd'⟩
+  · exact (SimplexFlowLine.apply_ne_simplexVertex hℓ 0 _ h0).elim
+  · exact (SimplexFlowLine.apply_ne_simplexVertex hℓ 0 _ h0).elim
+  · rwa [← eq_mk_of_apply_mem_closedRange hℓ hd']
+
+/-- A broken flow line is determined by its image. -/
+theorem toNonemptyCompacts_injective :
+    Function.Injective (toNonemptyCompacts : BrokenSimplexFlowLine n → _) := fun γ₁ γ₂ h ↦
+  BrokenSimplexFlowLine.ext <| γ₁.isChainFrom_levels.eq_of_forall_mem_iff γ₂.isChainFrom_levels
+    fun _ ↦ ⟨fun hc ↦ levels_subset_of_toNonemptyCompacts_le h.le hc,
+      fun hc ↦ levels_subset_of_toNonemptyCompacts_le h.ge hc⟩
+
+@[simp]
+theorem toNonemptyCompacts_inj {γ₁ γ₂ : BrokenSimplexFlowLine n} :
+    γ₁.toNonemptyCompacts = γ₂.toNonemptyCompacts ↔ γ₁ = γ₂ :=
+  toNonemptyCompacts_injective.eq_iff
+
+/-- The **topology of broken flow lines** on the simplex: the topology induced by their images in
+`NonemptyCompacts (Fin n → ℝ)`, whose topology is that of the Hausdorff distance. It is the
+topology of convergence of chains: a sequence of broken flow lines converges when, up to
+translation of time, each level of the limit is a limit of pieces of the lines of the sequence,
+and every point of their lines comes close to the limit; a level of the sequence may break into
+several levels of the limit, through the vertices at which these meet. -/
+noncomputable instance : TopologicalSpace (BrokenSimplexFlowLine n) :=
+  .induced toNonemptyCompacts inferInstance
+
+theorem isInducing_toNonemptyCompacts :
+    Topology.IsInducing (toNonemptyCompacts : BrokenSimplexFlowLine n → _) :=
+  ⟨rfl⟩
+
+theorem isEmbedding_toNonemptyCompacts :
+    Topology.IsEmbedding (toNonemptyCompacts : BrokenSimplexFlowLine n → _) :=
+  ⟨isInducing_toNonemptyCompacts, toNonemptyCompacts_injective⟩
+
+@[fun_prop]
+theorem continuous_toNonemptyCompacts :
+    Continuous (toNonemptyCompacts : BrokenSimplexFlowLine n → _) :=
+  isInducing_toNonemptyCompacts.continuous
+
+instance : T2Space (BrokenSimplexFlowLine n) :=
+  isEmbedding_toNonemptyCompacts.t2Space
+
+end BrokenSimplexFlowLine
 
 end Floer
 
