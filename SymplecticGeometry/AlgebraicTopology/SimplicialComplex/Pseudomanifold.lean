@@ -366,7 +366,7 @@ theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
     (K.map f).IsCoherentOrientation n
         (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c) ↔
       K.IsCoherentOrientation n c := by
-  have hg : Function.Injective (addSingletonsMap K f) := by rwa [coe_addSingletonsMap]
+  have hg := addSingletonsMap_injective (K := K) hf
   have hF (m : ℕ) (σ : RealizationCell (addSingletons ι K) m) :
       σ.map (addSingletonsMap K f) hg.injOn = addSingletonsCellMap hf m σ :=
     (addSingletonsCellMap_apply hf m σ).symm

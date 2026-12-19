@@ -20,18 +20,18 @@ the same cut pairs [Pardon2016, §7.1].
 ## Main definitions and results
 
 * `Stratum.indexAbove`: the index of the first kept vertex above `v`, characterized by
-  `Stratum.j_lt_iff_lt_indexAbove`.
+  `Stratum.j_lt_iff_lt_indexAbove` and, as the only such index, `Stratum.indexAbove_eq_iff`.
 * `Stratum.addVertex`: the stratum with `v` inserted among the kept vertices at that index, with
   its kept vertices, cut points, generators and cut pairs at each index
   (`Stratum.j_addVertex_succAbove`, `Stratum.j_addVertex_indexAbove`, `Stratum.a_addVertex`,
   `Stratum.p_addVertex_heq`, `Stratum.cut_addVertex`).
 * `Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`: its vertices are those of `s` and `v`,
   and its cut pairs are those of `s`; `Stratum.codim_addVertex`: its codimension is one less.
-* `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`;
-  `Stratum.factors_addVertex`: the factors of `s.addVertex hv` are those of `s`, except at that
-  index, where `Stratum.isFace_factor_addVertex` makes the factor of `s` the source of a face map
-  into the factor of `s.addVertex hv`, its source `Triple.face`
-  (`Stratum.factor_eq_face_factor_addVertex`).
+* `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`,
+  characterized by `Stratum.addVertexIndex_eq_iff`; `Stratum.factors_addVertex`: the factors of
+  `s.addVertex hv` are those of `s`, except at that index, where `Stratum.isFace_factor_addVertex`
+  makes the factor of `s` the source of a face map into the factor of `s.addVertex hv`, its source
+  `Triple.face` (`Stratum.factor_eq_face_factor_addVertex`).
 
 ## References
 
@@ -68,6 +68,13 @@ lemma j_lt_iff_lt_indexAbove (k : Fin (s.ℓ + 1)) : s.j k < v ↔ k < s.indexAb
   rw [indexAbove, Fin.lt_find_iff]
   exact ⟨fun h m hm ↦ not_lt.2 ((s.j.monotone hm).trans h.le),
     fun h ↦ lt_of_le_of_ne (not_lt.1 (h k le_rfl)) fun hk ↦ hv (hk ▸ s.j_mem_vertices k)⟩
+
+/-- `s.indexAbove hv` is the only index `k` such that the kept vertices below `v` are those of
+index less than `k`. -/
+lemma indexAbove_eq_iff (k : Fin (s.ℓ + 1)) :
+    s.indexAbove hv = k ↔ ∀ k', s.j k' < v ↔ k' < k := by
+  refine ⟨fun h k' ↦ h ▸ s.j_lt_iff_lt_indexAbove hv k', fun h ↦ eq_of_forall_lt_iff fun k' ↦ ?_⟩
+  rw [← s.j_lt_iff_lt_indexAbove hv, h]
 
 /-- A vertex that is not kept lies above the first vertex, so it gets a positive index. -/
 lemma indexAbove_ne_zero : s.indexAbove hv ≠ 0 := by
@@ -204,6 +211,19 @@ lemma a_addVertexIndex_lt_indexAbove :
     rw [not_le] at this
     convert this using 3
     ext; simp; omega
+
+/-- `s.addVertexIndex hv` is the only factor of `s` that starts below the index of `v` and ends
+at or above it. -/
+lemma addVertexIndex_eq_iff (c : Fin s.m) :
+    s.addVertexIndex hv = c ↔ s.a c.castSucc < s.indexAbove hv ∧ s.indexAbove hv ≤ s.a c.succ := by
+  refine ⟨fun h ↦ h ▸ ⟨s.a_addVertexIndex_lt_indexAbove hv, s.indexAbove_le_a_addVertexIndex hv⟩,
+    fun ⟨hlt, hle⟩ ↦ ?_⟩
+  rcases lt_trichotomy (s.addVertexIndex hv) c with h | h | h
+  · exact absurd ((s.indexAbove_le_a_addVertexIndex hv).trans
+      (s.a.monotone (Fin.succ_le_castSucc_iff.2 h))) hlt.not_ge
+  · exact h
+  · exact absurd ((s.a.monotone (Fin.succ_le_castSucc_iff.2 h)).trans_lt
+      (s.a_addVertexIndex_lt_indexAbove hv)) hle.not_gt
 
 /-- The cut points of `s.addVertex hv`, as indices of its kept vertices: those of `s` below the
 index of `v` stay, and the others move up by one. -/

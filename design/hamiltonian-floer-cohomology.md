@@ -806,7 +806,7 @@ second is the plan's "in particular".
   (`Topology/ImplicitAtlas/Circle/Basic.lean`) and the theorem on homology
   groups with a circle action (`AlgebraicTopology/FlowCategory/Circle.lean`).
 - *Floer trajectories* (part 73): $\mathcal{JH}$ and the flow lines on a
-  simplex (`Simplex/Basic.lean`), capped orbits, action, grading and the action
+  simplex (`Simplex/`), capped orbits, action, grading and the action
   of $\pi$ (`Orbit.lean`), stable and thickened trajectories
   (`Trajectory.lean`) with their thickening data `Floer.ThickeningDatum`,
   the Gromov topology, Hausdorffness and compactness. The part does not

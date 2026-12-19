@@ -178,8 +178,8 @@ theorem exists_J_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
   -- the structure at each vertex is compatible, as that of a vertex of a face through it
   have hcomp : ∀ v, ω.Compatible (J (simplexVertexPt (n + 1) v)) := by
     intro v
-    obtain ⟨w, hw⟩ := Fin.exists_succAbove_eq (Fin.succAbove_ne v 0).symm
-    rw [← hw, ← simplexCoordsRestrict_vertex, hJσ]
+    obtain ⟨w, hw⟩ := exists_simplexCoordsRestrict_succAbove_vertex (Fin.succAbove_ne v 0).symm
+    rw [← hw, hJσ]
     exact (σ _).compatible w
   have hJ'S : ∀ z ∈ orderPolytope (Fin (n + 1)), ω.Tames (J' z) := fun z hz ↦ by
     simpa only [hJ'J ⟨z, hz⟩] using hJt ⟨z, hz⟩
@@ -282,13 +282,14 @@ theorem exists_forall_pullback_δ_eq (σ : Fin (n + 2) → JHSimplex ω n)
     exists_extension_H_eventually_eq_vertex σ H' hper hH' hHσ
   obtain ⟨J'', hJt'', hJs'', hJσ'', hJv⟩ := exists_J_eventually_eq_vertex σ hJt hJs hJσ
   -- the vertex `v` of the simplex is the vertex `w v` of the face `v.succAbove 0` through it
-  choose w hw using fun v : Fin (n + 2) ↦ Fin.exists_succAbove_eq (Fin.succAbove_ne v 0).symm
+  choose w hw using fun v : Fin (n + 2) ↦
+    exists_simplexCoordsRestrict_succAbove_vertex (Fin.succAbove_ne v 0).symm
   have hHw (v : Fin (n + 2)) :
       H'' (simplexVertex (n + 1) v) = (σ (v.succAbove 0)).H (simplexVertexPt n (w v)) := by
-    rw [(hHv v).self_of_nhds, ← hHσ, simplexCoordsMap_vertex, hw]
+    rw [(hHv v).self_of_nhds, ← hHσ, ← coe_simplexCoordsRestrict, hw]
   have hJw (v : Fin (n + 2)) :
       J'' (simplexVertexPt (n + 1) v) = (σ (v.succAbove 0)).J (simplexVertexPt n (w v)) := by
-    rw [(hJv v).self_of_nhds, ← hJσ, simplexCoordsRestrict_vertex, hw]
+    rw [(hJv v).self_of_nhds, ← hJσ, hw]
   refine ⟨{
       J := J''
       H := fun x ↦ H'' x
