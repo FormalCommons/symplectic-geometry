@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
+import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
 # Flow lines on a simplex
