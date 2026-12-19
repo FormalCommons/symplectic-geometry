@@ -49,8 +49,8 @@ are the Chern classes of `E₁ ⊕ E₂`.
 
 ## References
 
-* A. Hatcher, *Vector Bundles and K-Theory*, §3.1 (the proof of the Whitney sum formula in
-  Theorem 3.2, by the product of the two relations on the projective bundle of the sum).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], §3.1 (the proof of the Whitney sum
+  formula in Theorem 3.2, by the product of the two relations on the projective bundle of the sum).
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §20 (the Whitney
   product formula).
 -/
