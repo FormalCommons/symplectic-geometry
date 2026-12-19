@@ -32,10 +32,11 @@ product `Δ[p] × Δ[q]` is not a standard simplex, so the existing cone
 shuffle chain `SSet.tripleShuffleChain` of `SimplicialSet/TripleShuffleChain.lean` is built from
 this cone.
 
-The proofs adapt those of the auxiliary lemmas of Tau Ceti's `SSet.tensorChainComplexHomotopy`,
-and the cone and its boundary formula adapt Tau Ceti's `SSet.stdSimplex.prodConeChain` and
-`SSet.stdSimplex.prodConeChain_d`, and its naturality in the coefficient object
-(`SSet.stdSimplex.tripleProdConeChain_chainComplexFunctor_map_app_f`) adapts
+The proofs adapt those of the auxiliary lemmas of Tau Ceti's `SSet.tensorChainComplexHomotopy`;
+`SSet.tripleTensorChainComplexX_hom_ext` adapts Tau Ceti's `SSet.tensorChainComplexX_hom_ext`
+to three factors; the cone and its boundary formula adapt Tau Ceti's
+`SSet.stdSimplex.prodConeChain` and `SSet.stdSimplex.prodConeChain_d`, and its naturality in the
+coefficient object (`SSet.stdSimplex.tripleProdConeChain_chainComplexFunctor_map_app_f`) adapts
 `SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.
 
 ## Main definitions and results
