@@ -171,12 +171,17 @@ theorem isCoherentOrientation_iff {n : ℕ}
 `(k - 1)`-simplex lies in one or two `k`-simplices, any two `k`-simplices are joined by a chain
 of adjacent ones, and, if `k` is positive, `K` has a coherent orientation. -/
 structure IsPseudomanifold : Prop where
+  /-- Every face lies in a `k`-simplex. -/
   isPure : K.IsPure k
+  /-- There is a `k`-simplex. -/
   exists_facet : ∃ σ ∈ K, σ.card = k + 1
+  /-- Every `(k - 1)`-simplex lies in one or two `k`-simplices. -/
   ncard_cofacets : ∀ τ ∈ K, τ.card = k →
     (K.cofacets k τ).ncard = 1 ∨ (K.cofacets k τ).ncard = 2
+  /-- Any two `k`-simplices are joined by a chain of adjacent `k`-simplices. -/
   facets_connected : ∀ σ ∈ K, σ.card = k + 1 → ∀ σ' ∈ K, σ'.card = k + 1 →
     Relation.ReflTransGen (K.FacetAdj k) σ σ'
+  /-- In positive dimension, there is a coherent orientation. -/
   exists_isCoherentOrientation : ∀ n, k = n + 1 → ∃ c, K.IsCoherentOrientation n c
 
 section Simplex
