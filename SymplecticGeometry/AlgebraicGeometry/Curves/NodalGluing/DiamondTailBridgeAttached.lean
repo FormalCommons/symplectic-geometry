@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 
 /-!
 # The diamond of contraction steps: a tail attached to a bridge
@@ -146,8 +147,9 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_tail
       rw [← congrArg Prod.fst hk]
       fin_cases k
       exacts [h.1, h.2]
-    rw [contractBridge_data, flagPoint_selfClutch_some, Subtype.ext_iff,
-      coe_fst_flagPoint_deleteComponent, htail]
+    have hv := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
+    simp only [Sigma.map] at hv
+    rw [contractBridge_data, Subtype.ext_iff, hv, htail]
     simp [Prod.ext_iff, hq]
 
 /-! ### The two curves reached -/
@@ -273,8 +275,7 @@ def contractTailBridgeIso :
         (sigmaMap_flagPoint_deleteComponent (d := C.data.deleteComponent v₁) q)).trans
         (sigmaMap_flagPoint_deleteComponent _)
     · rw [sigmaMap_flagPoint_deleteComponent]
-      refine (sigmaMap_flagPoint_deleteComponent (v := v₂) (⟨q.1.val.val, ?_, ?_⟩, q.2)).symm.trans
-        (congrArg _ (flagPoint_selfClutch_some _ _).symm)
+      refine (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨q.1.val.val, ?_, ?_⟩ q.2).symm
       exacts [fun h ↦ q.1.property.1 (Subtype.ext (by simpa using h)),
         fun h ↦ q.1.property.2 (Subtype.ext (by simpa using h))]
   all_goals
