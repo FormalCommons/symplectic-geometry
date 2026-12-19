@@ -12,6 +12,7 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
 import SymplecticGeometry.Algebra.Homology.Monoidal.SplitMono
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
+import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # Associativity of the homology cross product of pairs
@@ -172,11 +173,8 @@ variable (X Y Z : TopCat.{w}) (A : Set X) (B : Set Y) (D : Set Z)
 theorem mapsTo_associator_hom_preimage_union :
     Set.MapsTo (α_ X Y Z).hom
       (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)
-      (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) := by
-  rintro ⟨⟨x, y⟩, z⟩ h
-  -- the associator sends `((x, y), z)` to `(x, (y, z))`, and the projections read off the
-  -- components, by definition
-  exact h.elim (fun h ↦ h.elim Or.inl fun h ↦ Or.inr (Or.inl h)) fun h ↦ Or.inr (Or.inr h)
+      (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) :=
+  Set.mapsTo_iff_subset_preimage.2 (preimage_associator_hom_preimage_union X Y Z A B D).ge
 
 variable (R S T : C)
 
