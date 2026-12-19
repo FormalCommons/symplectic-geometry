@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # Stable and unstable sets of a negative gradient flow: embedded submanifolds and dimensions
@@ -273,8 +274,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   set e := extChartAt 𝓘(ℝ, E) a with he
   set Γ : E → M := fun z ↦ e.symm (e a + (z + G z)) with hΓ
   have hPz {z : E} (hz : z ∈ range P) : P z = z :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)).1 (LinearMap.mem_range.2 hz)
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨z, LinearMap.mem_range.2 hz⟩
   have hPΓ {z : E} (hz : z ∈ range P ∩ closedBall 0 ρ) : P (e (Γ z) - e a) = z := by
     rw [hΓ, e.right_inv (htgt z hz), add_sub_cancel_left, map_add, hPG, add_zero, hPz hz.1]
   have hz0 : (0 : E) ∈ range P ∩ closedBall 0 ρ := ⟨⟨0, map_zero P⟩, by simp [hρ.le]⟩
