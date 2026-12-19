@@ -599,16 +599,11 @@ and then `j`, or first `j` and then `k - 1`, are the same, as the identity
 protected theorem face_face {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
     (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) (s : Stratum t₂) :
     (s.face h₂).face h₁ = (s.face h₄).face h₃ := by
-  have he := Triple.IsFace.emb_trans_emb hjk h₁ h₂ h₃ h₄
   refine ext_of_vertices_cuts ?_ ?_
-  · simp only [vertices_face, Set.image_image]
-    exact congrArg (· '' s.vertices) (funext (DFunLike.congr_fun he))
-  · simp only [cuts_face, Set.image_image]
-    refine congrArg (· '' s.cuts) (funext fun x ↦ Sigma.ext ?_ ?_)
-    · simpa using DFunLike.congr_fun he x.1
-    · simp only [Sigma.snd_map]
-      exact (Generators.cast_heq _ _).trans ((Generators.cast_heq _ _).trans
-        ((Generators.cast_heq _ _).trans (Generators.cast_heq _ _)).symm)
+  · simp only [vertices_face, Set.image_image, Triple.IsFace.emb_emb hjk h₁ h₂ h₃ h₄]
+  · rw [cuts_face, cuts_face, cuts_face, cuts_face,
+      Generators.image_sigma_map_cast_image _ _ (Triple.IsFace.emb_emb hjk h₁ h₂ h₃ h₄),
+      Generators.image_sigma_map_cast_image _ _ fun _ ↦ rfl]
 
 /-! #### The stratum from a product map -/
 
