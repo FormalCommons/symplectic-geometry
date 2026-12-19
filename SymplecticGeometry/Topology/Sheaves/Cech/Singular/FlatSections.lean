@@ -83,10 +83,10 @@ lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality
       (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).hom ≫
         (Topology.cechCohomology Y (ModuleCat.{u} k) n).map (flatSectionsMap η).hom := by
   simp only [cechHypercohomologyIsoCechCohomologyFlatSections, Iso.trans_hom, Functor.mapIso_hom]
-  rw [← Category.assoc, Topology.cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
+  rw [Topology.cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality_assoc
       (hH := fun _ hq m ↦
         isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m),
-    Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
+    Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
   -- `(α ≪≫ β).hom` is `α.hom ≫ β.hom` by definition; `Iso.trans_hom` does not rewrite here, since
   -- the two isomorphisms meet at `restrictCohomologyPresheaf _ 0` in two universe forms
