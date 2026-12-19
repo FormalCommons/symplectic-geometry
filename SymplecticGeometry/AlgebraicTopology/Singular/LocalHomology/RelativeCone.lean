@@ -8,8 +8,11 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Corners.RangeChart
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
@@ -77,6 +80,14 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   lemmas take: Tau Ceti's `OpenPartialHomeomorph.rangeChart` restricts the charts of `∂M` that
   the definition provides, with the model `ContinuousLinearMap.halfSpaceModelWithCorners` or the
   whole space.
+* `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isCompact` and
+  `SymplecticGeometry.IsTameBoundarySubset.isZero_localHomology_of_isClosed`: with coefficients
+  in a module, `Hₖ(N, N ∖ K)` vanishes for `k > n` when `K ⊆ N` is compact, and for `k > n + 1`
+  when `K` is only closed. The first is local, by Tau Ceti's
+  `TauCeti.isZero_localHomology_of_isCompact_of_forall_mem_nhds`, and near a point it is Tau
+  Ceti's `TauCeti.isZero_localHomology_of_subset_source_halfSpace` in a half-space model, or
+  `TauCeti.isZero_localHomology_of_isCompact` read in a chart to the whole space; the second is
+  Tau Ceti's `TauCeti.isZero_localHomology_of_isClosed`.
 * `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in `M`, Hausdorff
   and weakly locally compact, with filtered colimits of coefficients that exist and are exact, the
   relative cone K-presheaf is a homotopy K-sheaf.
@@ -230,6 +241,45 @@ theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySu
   · exact (he hxe).2 x.property hn
 
 end LocalModel
+
+/-! ### Local homology of a tame boundary subset above its dimension -/
+
+section Bounds
+
+open scoped Manifold
+open Module
+
+variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M} {Λ : Type w} [Ring Λ]
+  (R : ModuleCat.{w} Λ)
+
+/-- **Local homology of a tame boundary subset along compact sets vanishes above its
+dimension.** For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary,
+seen as a space of its own, and a compact `K ⊆ N`, `Hₖ(N, N ∖ K)` vanishes for `k > n`, with
+coefficients in a module. -/
+theorem IsTameBoundarySubset.isZero_localHomology_of_isCompact (hN : IsTameBoundarySubset n N)
+    {K : Set N} (hK : IsCompact K) {k : ℕ} (hk : n < k) : IsZero (localHomology R K k) := by
+  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n := by simp
+  refine isZero_localHomology_of_isCompact_of_forall_mem_nhds R (fun x ↦ ?_) hK hk
+  rcases hN.exists_openPartialHomeomorph x with ⟨f, φ, hf, hx, -⟩ | ⟨⟨φ, hx⟩, -⟩
+  · exact ⟨φ.source, φ.open_source.mem_nhds hx, fun B hB hBc k hk ↦
+      isZero_localHomology_of_subset_source_halfSpace R hf hE φ hBc hB hk⟩
+  · exact ⟨φ.source, φ.open_source.mem_nhds hx, fun B hB hBc k hk ↦
+      φ.isZero_localHomology_of_isCompact_of_subset_source R
+        (fun _ hK _ hk ↦ TauCeti.isZero_localHomology_of_isCompact R hE hK hk) hBc hB hk⟩
+
+/-- **Local homology of a tame boundary subset along closed sets vanishes above one more than
+its dimension.** For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary,
+seen as a space of its own, and a closed `Z ⊆ N`, compact or not, `Hₖ(N, N ∖ Z)` vanishes for
+`k > n + 1`, with coefficients in a module. -/
+theorem IsTameBoundarySubset.isZero_localHomology_of_isClosed (hN : IsTameBoundarySubset n N)
+    {Z : Set N} (hZ : IsClosed Z) {k : ℕ} (hk : n + 1 < k) : IsZero (localHomology R Z k) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hN.isClosed.weaklyLocallyCompactSpace
+  TauCeti.isZero_localHomology_of_isClosed R
+    (fun _ hK _ hk ↦ hN.isZero_localHomology_of_isCompact R hK hk) hZ hk
+
+end Bounds
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] (X : Set M) (N : Set M) (p : ℤ)
