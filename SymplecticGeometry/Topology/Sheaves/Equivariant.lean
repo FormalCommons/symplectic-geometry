@@ -6,13 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Module.Submodule.EqLocus
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Topology.Sheaves.Functors
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.Topology.Sheaves.Submodule
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 /-!
-# Equivariant sheaves and invariant sections of a pushforward
+# Equivariant sheaves, invariant sections of a pushforward, and twists by a line
 
 Let a monoid `G` act on a space `Y` by homeomorphisms, through a monoid hom
 `ρ : G →* (Y ≃ₜ Y)`. A `G`-equivariant structure on a sheaf `F` on `Y` is a family of
@@ -27,10 +32,17 @@ every `g` fixes form a sheaf of `k`-modules on `X`, the sheaf of invariant secti
 It is a sheaf for a general reason: the sections of a sheaf of modules that a family of
 endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be checked locally.
 
+For a commutative ring `k`, a group `G`, and a `k`-module `L` on which `G` acts linearly, a
+`G`-equivariant sheaf of `k`-modules `F` can be twisted by the dual of `L`: the sheaf `Hom(L, F)`,
+whose sections over `V` are the linear maps `L → F(V)`, is a sheaf because `Hom(L, -)` is a right
+adjoint, and `g` acts on it by `φ ↦ e_g ∘ φ ∘ g⁻¹`. For `L` finitely generated and projective it
+is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `dualTensorHomEquiv`.
+
 ## Main declarations
 
 * `TopCat.Sheaf.fixedPoints`: the subsheaf of the sections of a sheaf of modules that each of a
-  family of endomorphisms fixes, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`,
+  family of endomorphisms fixes, cut out by the local family of submodules
+  `TopCat.Sheaf.fixedPointsSubsheaf`, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`,
   its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
   through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
   it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
@@ -45,21 +57,26 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
   (`EquivariantStructure.mem_invariantSubmodule_iff`) and its restriction maps
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
+* `SymplecticGeometry.EquivariantStructure.twist`: the equivariant structure of the twist
+  `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
+  action on sections (`EquivariantStructure.twist_iso_hom_app_apply`); for `L = k` with the trivial
+  action, the identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
+  `F` intertwines it with the structure of `F`
+  (`EquivariantStructure.twist_trivial_iso_hom_app_comp`).
 
 ## Implementation notes
 
-The inclusion `TopCat.Sheaf.fixedPointsι`, its `Mono` instance, the lift
-`TopCat.Sheaf.fixedPointsLift` and `TopCat.Sheaf.fixedPointsLift_comp_fixedPointsι` adapt
-`CategoryTheory.Sheaf.supportedSubmoduleι`, `CategoryTheory.Sheaf.mono_supportedSubmoduleι`,
-`CategoryTheory.Sheaf.supportedSubmoduleLift` and `CategoryTheory.Sheaf.supportedSubmoduleLift_ι`
-of Tau Ceti's `TauCeti/Topology/Sheaves/SupportedCohomology/Sections.lean`, from the subsheaf of
-sections with support in a closed set to the subsheaf of fixed sections, with the same steps.
+The sheaf `TopCat.Sheaf.fixedPoints`, its inclusion `TopCat.Sheaf.fixedPointsι` and the lift
+`TopCat.Sheaf.fixedPointsLift` are those of the general construction
+`TopCat.Sheaf.Submodule.toSheaf`, `TopCat.Sheaf.Submodule.ι` and `TopCat.Sheaf.Submodule.lift`
+of `SymplecticGeometry/Topology/Sheaves/Submodule.lean`, applied to the fixed sections.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016]: the virtual orientation sheaf
-  of an implicit atlas is glued from sheaves of invariant sections of this kind.
+  of an implicit atlas is glued from sheaves of invariant sections of this kind, of orientation
+  sheaves of the charts twisted by the dual orientation lines of the obstruction spaces.
 -/
 
 public section
@@ -77,7 +94,7 @@ section FixedPoints
 variable (F : X.Sheaf (ModuleCat.{u} k)) {ι : Type*} (φ : ι → (F.obj ⟶ F.obj))
 
 /-- The sections of `F` over `U` that every endomorphism `φ i` fixes, as a submodule. -/
-def fixedPointsSubmodule (U : Opens X) : Submodule k (F.obj.obj (op U)) :=
+def fixedPointsSubmodule (U : Opens X) : _root_.Submodule k (F.obj.obj (op U)) :=
   ⨅ i, LinearMap.eqLocus ((φ i).app (op U)).hom LinearMap.id
 
 variable {F φ} in
@@ -92,34 +109,29 @@ theorem map_mem_fixedPointsSubmodule {U V : Opens X} (f : op U ⟶ op V) {s : F.
   intro i
   rw [NatTrans.naturality_apply, hs i]
 
-/-- The presheaf of the sections of `F` that every endomorphism `φ i` fixes. -/
-@[expose] def fixedPointsPresheaf : X.Presheaf (ModuleCat.{u} k) where
-  obj U := ModuleCat.of k (fixedPointsSubmodule F φ U.unop)
-  map f := ModuleCat.ofHom <| (F.obj.map f).hom.restrict fun _ hs ↦
-    map_mem_fixedPointsSubmodule f hs
-  map_id U := by ext; simp
-  map_comp f g := by ext; simp
-
-theorem isSheaf_fixedPointsPresheaf : (fixedPointsPresheaf F φ).IsSheaf := by
-  rw [Presheaf.isSheaf_iff_isSheafUniqueGluing]
-  intro ι' U sf hsf
-  have hcomp : Presheaf.IsCompatible F.obj U fun i ↦ (sf i).val := fun i j ↦
-    congr_arg Subtype.val (hsf i j)
-  obtain ⟨s, hs, hsu⟩ := existsUnique_gluing F U _ hcomp
-  have hfix : s ∈ fixedPointsSubmodule F φ (iSup U) := by
+/-- The sections of `F` that every endomorphism `φ i` fixes, as a family of submodules that is
+stable under restriction and local: a section is fixed if it is fixed near each point. -/
+def fixedPointsSubsheaf : F.Submodule where
+  obj := fixedPointsSubmodule F φ
+  map_mem f _ hs := map_mem_fixedPointsSubmodule f hs
+  mem_of_locally_mem {U} s h := by
+    choose V iV hxV hV using h
     rw [mem_fixedPointsSubmodule_iff]
     intro i
-    refine eq_of_locally_eq F U _ _ fun j ↦ ?_
-    rw [← NatTrans.naturality_apply, hs j]
-    exact (mem_fixedPointsSubmodule_iff.mp (sf j).property) i
-  refine ⟨⟨s, hfix⟩, fun j ↦ Subtype.ext (hs j), fun t ht ↦ Subtype.ext (hsu t.val fun j ↦ ?_)⟩
-  exact congr_arg Subtype.val (ht j)
+    refine eq_of_locally_eq' F (fun x : U ↦ V x.val x.property) _ (fun x ↦ iV x.val x.property)
+      (fun x hx ↦ Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV x hx⟩) _ _ fun x ↦ ?_
+    rw [← NatTrans.naturality_apply]
+    exact (mem_fixedPointsSubmodule_iff.mp (hV x.val x.property)) i
+
+@[simp]
+theorem fixedPointsSubsheaf_obj (U : Opens X) :
+    (fixedPointsSubsheaf F φ).obj U = fixedPointsSubmodule F φ U := (rfl)
 
 /-- The subsheaf of the sections of a sheaf of modules `F` that every endomorphism `φ i` of `F`
 fixes: its sections over `U` are the sections `s` of `F` over `U` with `φ i s = s` for all `i`
 (`mem_fixedPointsSubmodule_iff`), and its restriction maps are those of `F`. -/
 @[expose] def fixedPoints : X.Sheaf (ModuleCat.{u} k) :=
-  ⟨fixedPointsPresheaf F φ, isSheaf_fixedPointsPresheaf F φ⟩
+  (fixedPointsSubsheaf F φ).toSheaf
 
 theorem fixedPoints_obj_obj (U : Opens X) :
     (fixedPoints F φ).obj.obj (op U) = ModuleCat.of k (fixedPointsSubmodule F φ U) := (rfl)
@@ -132,56 +144,48 @@ theorem fixedPoints_map_apply_coe {U V : Opens X} (f : op U ⟶ op V)
 
 /-- The inclusion of the subsheaf of fixed sections into `F`. -/
 def fixedPointsι : fixedPoints F φ ⟶ F :=
-  ObjectProperty.homMk
-    { app U := ModuleCat.ofHom (fixedPointsSubmodule F φ U.unop).subtype
-      naturality _ _ _ := rfl }
+  (fixedPointsSubsheaf F φ).ι
 
 @[simp]
 theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
-    (fixedPointsι F φ).hom.app (op U) s = Subtype.val s := (rfl)
+    (fixedPointsι F φ).hom.app (op U) s = Subtype.val s :=
+  Submodule.ι_hom_app_apply _ U s
 
 theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
   ext U s
+  rw [NatTrans.comp_app_apply, fixedPointsι_hom_app_apply]
   exact (mem_fixedPointsSubmodule_iff.mp s.property) i
 
-instance : Mono (fixedPointsι F φ) := by
-  have (U : (Opens X)ᵒᵖ) : Mono ((fixedPointsι F φ).hom.app U) :=
-    ConcreteCategory.mono_of_injective _ Subtype.val_injective
-  have : Mono (fixedPointsι F φ).hom := NatTrans.mono_of_mono_app _
-  exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
+instance : Mono (fixedPointsι F φ) :=
+  inferInstanceAs (Mono (fixedPointsSubsheaf F φ).ι)
 
 variable {F φ} in
 /-- A morphism `f : H ⟶ F` with `f ≫ φ i = f` for every `i` takes its values in the fixed
 sections, so it factors through the subsheaf of fixed sections. -/
 def fixedPointsLift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F) (hf : ∀ i, f.hom ≫ φ i = f.hom) :
     H ⟶ fixedPoints F φ :=
-  ObjectProperty.homMk
-    { app U := ModuleCat.ofHom <| LinearMap.codRestrict _ (f.hom.app U).hom fun s ↦
-        mem_fixedPointsSubmodule_iff.mpr fun i ↦ by
-          rw [← NatTrans.comp_app_apply, hf i]
-      naturality _ _ g := by
-        ext s
-        exact Subtype.ext (NatTrans.naturality_apply f.hom g s) }
+  Submodule.lift (N := fixedPointsSubsheaf F φ) f fun U s ↦
+    mem_fixedPointsSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
 
 variable {F φ} in
 @[simp]
 theorem fixedPointsLift_hom_app_apply_coe {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ i, f.hom ≫ φ i = f.hom) (U : Opens X) (s : H.obj.obj (op U)) :
-    Subtype.val ((fixedPointsLift f hf).hom.app (op U) s) = f.hom.app (op U) s := (rfl)
+    Subtype.val ((fixedPointsLift f hf).hom.app (op U) s) = f.hom.app (op U) s :=
+  Submodule.lift_hom_app_apply_coe _ _ U s
 
 variable {F φ} in
 @[reassoc (attr := simp)]
 theorem fixedPointsLift_comp_fixedPointsι {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
-    (hf : ∀ i, f.hom ≫ φ i = f.hom) : fixedPointsLift f hf ≫ fixedPointsι F φ = f := by
-  ext U s
-  exact fixedPointsLift_hom_app_apply_coe f hf U.unop s
+    (hf : ∀ i, f.hom ≫ φ i = f.hom) : fixedPointsLift f hf ≫ fixedPointsι F φ = f :=
+  Submodule.lift_ι _ _
 
 variable {F φ} in
 /-- The factorization through the subsheaf of fixed sections is unique. -/
 theorem fixedPointsLift_unique {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ i, f.hom ≫ φ i = f.hom) (g : H ⟶ fixedPoints F φ) (hg : g ≫ fixedPointsι F φ = f) :
-    g = fixedPointsLift f hf := by
-  rw [← cancel_mono (fixedPointsι F φ), hg, fixedPointsLift_comp_fixedPointsι]
+    g = fixedPointsLift f hf :=
+  Submodule.lift_unique _ _ g hg
 
 /-- If every `φ i` is the identity, every section is fixed, and the subsheaf of fixed sections is
 `F` itself, by its inclusion. -/
@@ -423,6 +427,87 @@ def invariantPushforwardTrivialIso (hρ : ∀ g, ρ g = 1) :
     simp [pushforwardAction_hom_app, trivial_iso_hom_app, ← Functor.map_comp]
 
 end Invariants
+
+section Twist
+
+variable {G : Type*} [Group G] {ρ : G →* (Y ≃ₜ Y)} {k : Type u} [CommRing k]
+  {F : Y.Sheaf (ModuleCat.{u} k)} {L : Type u} [AddCommGroup L] [Module k L]
+
+/-- The isomorphism of `g` of the twist of `F` by a module `L` with a linear action `σ`: on
+sections over `V`, it maps `φ : L ⟶ F(ρ(g)⁻¹ V)` to `σ(g⁻¹) ≫ φ ≫ e_g`, where `e_g` is the
+isomorphism of `g` of `e` (`twist_iso_hom_app_apply`). -/
+def twistIso (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
+    (Presheaf.pushforward _ (actionHom ρ g)).obj
+        ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj ≅
+      ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F).obj :=
+  Functor.isoWhiskerRight (e.iso g) (ihom (ModuleCat.of k L)) ≪≫
+    Functor.isoWhiskerLeft F.obj (MonoidalClosed.internalHom.mapIso
+      (LinearMap.GeneralLinearGroup.toLinearEquiv (σ.asGroupHom g⁻¹)).toModuleIso.op)
+
+@[simp]
+theorem twistIso_hom_app (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G)
+    (V : Opens Y) :
+    (e.twistIso σ g).hom.app (op V) =
+      (ihom (ModuleCat.of k L)).map ((e.iso g).hom.app (op V)) ≫
+        (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹))).app (F.obj.obj (op V)) :=
+  (rfl)
+
+/-- **The twist of an equivariant sheaf of modules by the dual of a line.** For a commutative ring
+`k`, a group `G` acting on `Y` through `ρ`, a sheaf of `k`-modules `F` with a `G`-equivariant
+structure `e`, and a `k`-module `L` with a linear action `σ` of `G`, the sheaf
+`Hom(L, F) = (sheafCompose _ (ihom L)).obj F`, whose sections over `V` are the linear maps
+`L ⟶ F(V)` with the restriction maps of `F`, gets the `G`-equivariant structure whose isomorphism
+of `g` maps `φ : L ⟶ F(ρ(g)⁻¹ V)` to `σ(g⁻¹) ≫ φ ≫ e_g` (`twist_iso_hom_app_apply`).
+
+This is the twist `F ⊗ L^∨` of `F` by the dual `L^∨ = Hom(L, k)` with the contragredient action:
+for `L` finitely generated and projective, Mathlib's map `dualTensorHom : L^∨ ⊗ M → Hom(L, M)`,
+`λ ⊗ s ↦ (v ↦ λ(v) • s)`, is bijective (`dualTensorHomEquiv`), and with `M = F(V)` it commutes
+with the restriction maps and with the actions. For every `L`, `Hom(L, F)` is a sheaf, as
+`Hom(L, -)` preserves limits, which the sectionwise tensor product with `L^∨` need not do. -/
+def twist (e : EquivariantStructure ρ F) (σ : Representation k G L) :
+    EquivariantStructure ρ ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F) :=
+  mk' ρ (e.twistIso σ)
+    (fun V ↦ by
+      rw [twistIso_hom_app, e.iso_one_hom_app, inv_one, map_one, Module.End.one_eq_id,
+        ModuleCat.ofHom_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.comp_id]
+      simp only [sheafCompose_obj_obj, Functor.comp_map])
+    fun g h V ↦ by
+      rw [twistIso_hom_app, twistIso_hom_app, twistIso_hom_app, e.iso_mul_hom_app, mul_inv_rev,
+        map_mul, Module.End.mul_eq_comp, ModuleCat.ofHom_comp, MonoidalClosed.pre_map,
+        NatTrans.comp_app, Functor.map_comp, Functor.map_comp]
+      simp only [Category.assoc, sheafCompose_obj_obj, Functor.comp_map]
+      rw [(MonoidalClosed.pre (ModuleCat.ofHom (σ h⁻¹))).naturality_assoc]
+
+@[simp]
+theorem twist_iso (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
+    (e.twist σ).iso g = e.twistIso σ g :=
+  (rfl)
+
+/-- On a section `φ : L ⟶ F(ρ(g)⁻¹ V)`, the isomorphism of `g` of the twist is
+`v ↦ e_g (φ (σ(g⁻¹) v))`. -/
+theorem twist_iso_hom_app_apply (e : EquivariantStructure ρ F) (σ : Representation k G L)
+    (g : G) (V : Opens Y)
+    (φ : ModuleCat.of k L ⟶ F.obj.obj (op ((Opens.map (actionHom ρ g)).obj V))) :
+    (((e.twist σ).iso g).hom.app (op V) φ).hom =
+      ((e.iso g).hom.app (op V)).hom ∘ₗ φ.hom ∘ₗ σ g⁻¹ :=
+  (rfl)
+
+/-- For the trivial action of `G` on `k`, the identification of `Hom(k, F)` with `F`
+(`CategoryTheory.Sheaf.sheafComposeIhomUnitIso`) intertwines the isomorphism of `g` of the twisted
+structure with that of `e`: twisting by `k` with the trivial action changes nothing. -/
+theorem twist_trivial_iso_hom_app_comp (e : EquivariantStructure ρ F) (g : G) (V : Opens Y) :
+    ((e.twist (Representation.trivial k G k)).iso g).hom.app (op V) ≫
+        (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op V) =
+      (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
+        (e.iso g).hom.app (op V) := by
+  ext φ
+  have h := congrArg (fun f ↦ f 1)
+    (e.twist_iso_hom_app_apply (Representation.trivial k G k) g V φ)
+  simp only [Representation.trivial_apply, LinearMap.comp_apply] at h
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply,
+    Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply, h]
+
+end Twist
 
 end EquivariantStructure
 

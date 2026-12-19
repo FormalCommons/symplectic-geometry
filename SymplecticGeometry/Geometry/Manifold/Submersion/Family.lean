@@ -36,9 +36,9 @@ surjectivity of a continuous family of linear maps out of a product. This is the
 counterpart of the openness in Tau Ceti's
 `TauCeti.isOpen_setOf_range_fderiv_perturbedFlow_comp_sup_span_eq_top`, whose proof it follows.
 
-For a map `g : W × E → G` on a manifold `W` modelled on the half-space `𝓡∂ (n + 1)` times a normed
+For a map `g : W × EQ → G` on a manifold `W` modelled on the half-space `𝓡∂ (n + 1)` times a normed
 space, surjectivity of the differential together with, at boundary points, surjectivity of its
-restriction to `T∂W × E` (Tau Ceti's `TauCeti.boundaryTangentSpace`) persists near a point where
+restriction to `T∂W × EQ` (Tau Ceti's `TauCeti.boundaryTangentSpace`) persists near a point where
 `g` is `C¹` (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). The
 argument is the same, in the chart at the point, which sends the tangent spaces of the boundary at
 nearby boundary points into the tangent space of the boundary at the point.
@@ -160,10 +160,10 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W]
   {EQ : Type*} [NormedAddCommGroup EQ] [NormedSpace ℝ EQ]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
 
-/-- Let `W` be a manifold modelled on the half-space `𝓡∂ (n + 1)`, `E` a real normed space and
-`g : W × E → G` a map to a finite-dimensional space that is `C¹` at `x`. If the differential of `g`
+/-- Let `W` be a manifold modelled on the half-space `𝓡∂ (n + 1)`, `EQ` a real normed space and
+`g : W × EQ → G` a map to a finite-dimensional space that is `C¹` at `x`. If the differential of `g`
 at `x` is onto, and, when `x.1` lies in the boundary of `W`, so is its restriction to
-`T_{x.1}∂W × E`, then the same two conditions hold at every point near `x`.
+`T_{x.1}∂W × EQ`, then the same two conditions hold at every point near `x`.
 
 In the chart at `x` the differentials form a family of linear maps that is continuous at `x`
 (`ContMDiffAt.mfderiv_const`), surjectivity onto `G` is an open condition (Tau Ceti's
@@ -202,11 +202,11 @@ theorem ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod {g 
   have hchart : ∀ᶠ p in 𝓝 x, p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source :=
     (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).open_source.mem_nhds
       (mem_chart_source _ x)
-  -- The first condition persists.
-  have hA0 : Surjective (A x) := fun w ↦
-    let ⟨u, hu⟩ := h₁ w
-    ⟨u, (hAx u).trans hu⟩
-  have hAn := hA.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hA0)
+  -- The first condition persists, as for the constant family at `g`.
+  have hsurj : ∀ᶠ p in 𝓝 x, Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p) :=
+    (continuous_id.prodMk continuous_id).continuousAt.eventually
+      (ContMDiffAt.eventually_surjective_mfderiv (F := fun (_ : W × EQ) ↦ g)
+        (IP := (𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) (t₀ := x) (hg.comp (x, x) contMDiffAt_snd) le_rfl h₁)
   -- The second condition persists.
   have hbd : ∀ᶠ p in 𝓝 x, ∀ h : p.1 ∈ (𝓡∂ (n + 1)).boundary W,
       p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source →
@@ -244,10 +244,8 @@ theorem ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod {g 
         (((𝓡∂ (n + 1)).isClosed_boundary (M := W) one_ne_zero).isOpen_compl.mem_nhds hxb)]
         with p hp h
       exact absurd h hp
-  filter_upwards [hAn, hbd, hchart] with p hp hpb hpc
-  refine ⟨fun w ↦ ?_, fun h ↦ hpb h hpc⟩
-  obtain ⟨u, hu⟩ := hp w
-  exact ⟨T p p u, (hAeq p hpc u).symm.trans hu⟩
+  filter_upwards [hsurj, hbd, hchart] with p hp hpb hpc
+  exact ⟨hp, fun h ↦ hpb h hpc⟩
 
 end Boundary
 
