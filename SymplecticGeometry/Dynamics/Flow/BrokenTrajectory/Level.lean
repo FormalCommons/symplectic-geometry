@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
+import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Order.OrderClosed
 
@@ -372,6 +374,388 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
     brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw' (heq ▸ hmove)]
 
 end LevelPoint
+
+/-! ### Going along a broken trajectory -/
+
+section Chain
+
+variable {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M} (hf : Continuous f)
+  (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+  (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+  (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+include hf hstrict hxne hz
+
+/-- **Going down a broken trajectory.** A point `m` of a broken trajectory below a point `u` of the
+orbit of `z j` is either on the forward orbit of `u`, or at most at the level of the end
+`x (j + 1)` of that orbit. -/
+private theorem chain_forward {j : Fin k} {s : ℝ} {m : M}
+    (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hlt : f m < f (φ s (z j))) :
+    (∃ t, 0 ≤ t ∧ φ t (φ s (z j)) = m) ∨ f m ≤ f (x j.succ) := by
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hu := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j s
+  rcases hm with ⟨l, rfl⟩ | ⟨j', t', rfl⟩
+  · refine Or.inr (hanti ?_)
+    by_contra! h
+    exact (hlt.trans hu.2).not_ge (hanti (Fin.le_castSucc_iff.2 h))
+  · have hm := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t'
+    rcases lt_trichotomy j' j with h | rfl | h
+    · exact absurd (hm.1.trans_le' (hanti (Fin.succ_le_castSucc_iff.2 h))) (hlt.trans hu.2).not_gt
+    · refine Or.inl ⟨t' - s, ?_, by rw [← map_add, sub_add_cancel]⟩
+      have := (strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j')
+        (hz j')).lt_iff_gt.1 hlt
+      linarith
+    · exact Or.inr (hm.2.le.trans (hanti (Fin.succ_le_castSucc_iff.2 h)))
+
+/-- **Going up a broken trajectory.** A point `m` of a broken trajectory above a point `u` of the
+orbit of `z j` is either on the backward orbit of `u`, or at least at the level of the start `x j`
+of that orbit. -/
+private theorem chain_backward {j : Fin k} {s : ℝ} {m : M}
+    (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hgt : f (φ s (z j)) < f m) :
+    (∃ t, 0 ≤ t ∧ φ (-t) (φ s (z j)) = m) ∨ f (x j.castSucc) ≤ f m := by
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hu := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j s
+  rcases hm with ⟨l, rfl⟩ | ⟨j', t', rfl⟩
+  · refine Or.inr (hanti ?_)
+    by_contra! h
+    exact (hu.1.trans hgt).not_ge (hanti (Fin.castSucc_lt_iff_succ_le.1 h))
+  · have hm := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j' t'
+    rcases lt_trichotomy j' j with h | rfl | h
+    · exact Or.inr ((hanti (Fin.succ_le_castSucc_iff.2 h)).trans hm.1.le)
+    · refine Or.inl ⟨s - t', ?_, by rw [← map_add, neg_sub, sub_add_cancel]⟩
+      have := (strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j')
+        (hz j')).lt_iff_gt.1 hgt
+      linarith
+    · exact absurd (hm.2.trans_le (hanti (Fin.succ_le_castSucc_iff.2 h))) (hu.1.trans hgt).not_gt
+
+end Chain
+
+/-! ### Records near a point of a broken trajectory -/
+
+section Records
+
+variable {p r : M} {c : ι → ℝ} {w : ι → M} {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M}
+  (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+  (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+  (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+  (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i)
+include hf hstrict hxne hz hw
+
+/-- If the orbit of `z j` stays in `V` for times in `[t₁, t₂]`, then so do the recorded points on
+the levels it crosses during that time. -/
+private theorem apply_mem_of_mem_Icc {j : Fin k} {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) {V : Set M}
+    (hV : ∀ s ∈ Icc t₁ t₂, φ s (z j) ∈ V) {i : ι}
+    (hi : c i ∈ Icc (f (φ t₂ (z j))) (f (φ t₁ (z j)))) : w i ∈ V := by
+  have hg : Continuous fun t ↦ f (φ t (z j)) :=
+    hf.comp (φ.continuous continuous_id continuous_const)
+  obtain ⟨s, hs, hsi⟩ := intermediate_value_Icc' ht hg.continuousOn hi
+  obtain ⟨hwc, hwz⟩ := hw i
+  rw [eq_of_value_eq_of_chain hf hstrict hxne hz (m := w i) (m' := φ s (z j)) (Or.inr hwz)
+    (Or.inr ⟨j, s, rfl⟩) (hwc.trans hsi.symm)]
+  exact hV s hs
+
+omit hw in
+private theorem value_apply_flow_mem_Ioo_ends (hx0 : x 0 = p) (hxk : x (Fin.last k) = r)
+    (j : Fin k) (t : ℝ) : f (φ t (z j)) ∈ Ioo (f r) (f p) := by
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have h := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
+  rw [← hx0, ← hxk]
+  exact ⟨(hanti (Fin.le_last _)).trans_lt h.1, h.2.trans_le (hanti (Fin.zero_le _))⟩
+
+/-- **Records just above a point of a trajectory of the chain are close to it.** -/
+private theorem exists_lt_apply_mem_of_flow (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hx0 : x 0 = p) (hxk : x (Fin.last k) = r) {j : Fin k} {t₀ : ℝ} {V : Set M}
+    (hV : V ∈ 𝓝 (φ t₀ (z j))) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ i, c i ∈ Ioo (f (φ t₀ (z j))) (f (φ t₀ (z j)) + δ) ∧ w i ∈ V := by
+  have hanti := strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j) (hz j)
+  obtain ⟨η, hη, hηV⟩ := Metric.mem_nhds_iff.1
+    ((φ.continuous continuous_id continuous_const).continuousAt.preimage_mem_nhds hV)
+  set g := fun t ↦ f (φ t (z j))
+  have hlt : g t₀ < g (t₀ - η / 2) := hanti (by linarith)
+  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+    (lt_min hlt (lt_add_of_pos_right _ hδ))
+    fun b hb ↦ hdense
+      ⟨(value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j t₀).1.trans hb.1,
+        hb.2.trans_le ((min_le_left _ _).trans
+          (value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).2.le)⟩
+  refine ⟨i, ⟨hi.1, hi.2.trans_le (min_le_right _ _)⟩,
+    apply_mem_of_mem_Icc hf hstrict hxne hz hw (by linarith : t₀ - η / 2 ≤ t₀)
+      (fun s hs ↦ hηV ?_) ⟨hi.1.le, (hi.2.trans_le (min_le_left _ _)).le⟩⟩
+  rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+  constructor <;> linarith [hs.1, hs.2]
+
+/-- **Records just above a rest point of the chain are close to it.** -/
+private theorem exists_lt_apply_mem_of_succ (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hx0 : x 0 = p) (hxk : x (Fin.last k) = r) {j : Fin k} {V : Set M} (hV : V ∈ 𝓝 (x j.succ))
+    {δ : ℝ} (hδ : 0 < δ) : ∃ i, c i ∈ Ioo (f (x j.succ)) (f (x j.succ) + δ) ∧ w i ∈ V := by
+  have hlim := mem_stableSet.1 (hz j).2
+  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (hlim.eventually_mem hV)
+  set g := fun t ↦ f (φ t (z j))
+  have hT₀l := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j T₀
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+    (lt_min hT₀l.1 (lt_add_of_pos_right _ hδ))
+    fun b hb ↦ hdense ⟨by rw [← hxk]; exact (hanti (Fin.le_last _)).trans_lt hb.1,
+      hb.2.trans_le ((min_le_left _ _).trans
+        (value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).2.le)⟩
+  have hglim : Tendsto g atTop (𝓝 (f (x j.succ))) := (hf.tendsto _).comp hlim
+  obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (gt_mem_nhds hi.1)).and
+    (eventually_ge_atTop T₀)).exists
+  exact ⟨i, ⟨hi.1, hi.2.trans_le (min_le_right _ _)⟩,
+    apply_mem_of_mem_Icc hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.1)
+      ⟨hT₁.le, (hi.2.trans_le (min_le_left _ _)).le⟩⟩
+
+/-- **Records just below a rest point of the chain are close to it.** -/
+private theorem exists_apply_lt_mem_of_castSucc (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hx0 : x 0 = p) (hxk : x (Fin.last k) = r) {j : Fin k} {V : Set M}
+    (hV : V ∈ 𝓝 (x j.castSucc)) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ i, c i ∈ Ioo (f (x j.castSucc) - δ) (f (x j.castSucc)) ∧ w i ∈ V := by
+  have hlim := mem_unstableSet.1 (hz j).1
+  obtain ⟨T₀, hT₀⟩ := eventually_atBot.1 (hlim.eventually_mem hV)
+  set g := fun t ↦ f (φ t (z j))
+  have hT₀l := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j T₀
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+    (max_lt hT₀l.2 (sub_lt_self _ hδ))
+    fun b hb ↦ hdense ⟨((value_apply_flow_mem_Ioo_ends hf hstrict hxne hz hx0 hxk j _).1.trans_le
+      (le_max_left _ _)).trans hb.1, by rw [← hx0]; exact hb.2.trans_le (hanti (Fin.zero_le _))⟩
+  have hglim : Tendsto g atBot (𝓝 (f (x j.castSucc))) := (hf.tendsto _).comp hlim
+  obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (lt_mem_nhds hi.2)).and
+    (eventually_le_atBot T₀)).exists
+  exact ⟨i, ⟨(le_max_right _ _).trans_lt hi.1, hi.2⟩,
+    apply_mem_of_mem_Icc hf hstrict hxne hz hw hT₀₁ (fun s hs ↦ hT₀ s hs.2)
+      ⟨((le_max_left _ _).trans_lt hi.1).le, hT₁.le⟩⟩
+
+end Records
+
+/-! ### Continuity of the level points -/
+
+section Continuity
+
+variable {p r : M} {c : ι → ℝ} {w : ι → M} {a : ℝ} {m : M}
+  (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+include hf hstrict
+
+private theorem IsLevelPoint.eq_of_eq_top (h : IsLevelPoint φ f p r c w a m) (ha : a = f p) :
+    m = p := by
+  obtain ⟨k, x, z, hx0, -, -, hxne, hz, -, hm, rfl⟩ := h
+  rw [← hx0] at ha ⊢
+  exact eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨0, rfl⟩) ha
+
+private theorem IsLevelPoint.eq_of_eq_bot (h : IsLevelPoint φ f p r c w a m) (ha : a = f r) :
+    m = r := by
+  obtain ⟨k, x, z, -, hxk, -, hxne, hz, -, hm, rfl⟩ := h
+  rw [← hxk] at ha ⊢
+  exact eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨_, rfl⟩) ha
+
+/-- **The forward step of the continuity argument.** Let `m` be the point of a broken trajectory
+on the level `a`, below a recorded level `c i`. If the forward orbit of the recorded point `w i`
+lies in a closed set `U` as long as it stays at or above the level `a`, then either `m` lies in
+`U`, or the broken trajectory breaks, between the two levels, at a rest point of `U` above `a`. -/
+private theorem IsLevelPoint.mem_or_exists_of_lt (h : IsLevelPoint φ f p r c w a m) {i : ι}
+    (hlt : a < c i) {U : Set M} (hU : IsClosed U)
+    (hstep : ∀ t, 0 ≤ t → a ≤ f (φ t (w i)) → φ t (w i) ∈ U) :
+    m ∈ U ∨ ∃ y ∈ U, (∀ t, φ t y = y) ∧ a < f y := by
+  obtain ⟨k, x, z, -, -, hxc, hxne, hz, hw, hm, rfl⟩ := h
+  obtain ⟨hwc, j, s, hs⟩ := hw i
+  rw [← hwc, ← hs] at hlt
+  rw [← hs] at hstep
+  rcases chain_forward hf hstrict hxne hz hm hlt with ⟨t, ht, rfl⟩ | hle
+  · exact Or.inl (hstep t ht le_rfl)
+  -- The forward orbit converges to the end `x (j + 1)` of its trajectory, staying above its level.
+  have hst := (isInvariant_unstableSet_inter_stableSet φ _ _ s (hz j)).2
+  have hyU : x j.succ ∈ U := hU.mem_of_tendsto (mem_stableSet.1 hst)
+    (eventually_atTop.2 ⟨0, fun t ht ↦ hstep t ht (hle.trans
+      (le_of_mem_stableSet_of_antitone (isInvariant_stableSet _ _ t hst)
+        hf.continuousAt (antitone_apply_of_strictAnti hstrict _)))⟩)
+  by_cases heq : f m = f (x j.succ)
+  · exact Or.inl (eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨_, rfl⟩) heq ▸ hyU)
+  · exact Or.inr ⟨_, hyU, hxc _, lt_of_le_of_ne hle heq⟩
+
+/-- **The backward step of the continuity argument.** Let `m` be the point of a broken trajectory
+on the level `a`, above a recorded level `c i`. If the backward orbit of the recorded point `w i`
+lies in a closed set `U` as long as it stays at or below the level `a`, then either `m` lies in
+`U`, or the broken trajectory breaks, between the two levels, at a rest point of `U` below `a`. -/
+private theorem IsLevelPoint.mem_or_exists_of_gt (h : IsLevelPoint φ f p r c w a m) {i : ι}
+    (hgt : c i < a) {U : Set M} (hU : IsClosed U)
+    (hstep : ∀ t, 0 ≤ t → f (φ (-t) (w i)) ≤ a → φ (-t) (w i) ∈ U) :
+    m ∈ U ∨ ∃ y ∈ U, (∀ t, φ t y = y) ∧ f y < a := by
+  obtain ⟨k, x, z, -, -, hxc, hxne, hz, hw, hm, rfl⟩ := h
+  obtain ⟨hwc, j, s, hs⟩ := hw i
+  rw [← hwc, ← hs] at hgt
+  rw [← hs] at hstep
+  rcases chain_backward hf hstrict hxne hz hm hgt with ⟨t, ht, rfl⟩ | hle
+  · exact Or.inl (hstep t ht le_rfl)
+  -- The backward orbit converges to the start `x j` of its trajectory, staying below its level.
+  have hun := (isInvariant_unstableSet_inter_stableSet φ _ _ s (hz j)).1
+  have hyU : x j.castSucc ∈ U := hU.mem_of_tendsto
+    ((mem_unstableSet.1 hun).comp tendsto_neg_atTop_atBot)
+    (eventually_atTop.2 ⟨0, fun t ht ↦ hstep t ht
+      ((le_of_mem_unstableSet_of_antitone (isInvariant_unstableSet _ _ (-t) hun)
+        hf.continuousAt (antitone_apply_of_strictAnti hstrict _)).trans hle)⟩)
+  by_cases heq : f m = f (x j.castSucc)
+  · exact Or.inl (eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨_, rfl⟩) heq ▸ hyU)
+  · exact Or.inr ⟨_, hyU, hxc _, lt_of_le_of_ne hle (Ne.symm heq)⟩
+
+section Limit
+
+variable [CompactSpace M] {α : Type*} {l : Filter α} {w : α → ι → M} {w₀ : ι → M}
+  (hw : Tendsto w l (𝓝 w₀))
+  {a : α → ℝ} {m : α → M} {k : ℕ} {x : Fin (k + 1) → M} {z : Fin k → M} (hx0 : x 0 = p)
+  (hxk : x (Fin.last k) = r)
+  (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
+  (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ))
+  (hw₀ : ∀ i, f (w₀ i) = c i ∧ ∃ j t, φ t (z j) = w₀ i)
+include hw hx0 hxk hxne hz hw₀
+
+/-- **Continuity at a point that the flow moves.** If records `w n` of broken trajectories
+converge to a record `w₀` of a broken trajectory, and levels `a n` to the level of a point `m₀`
+of one of its orbits, then the points of `w n` on the levels `a n` converge to `m₀`. The records
+are compared on a recorded level slightly above, where `w₀` is close to `m₀`. -/
+private theorem tendsto_of_isLevelPoint_of_flow (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hm : ∀ᶠ n in l, IsLevelPoint φ f p r c (w n) (a n) (m n)) {j : Fin k} {t₀ : ℝ}
+    (ha : Tendsto a l (𝓝 (f (φ t₀ (z j))))) : Tendsto m l (𝓝 (φ t₀ (z j))) := by
+  refine tendsto_def.2 fun U hU ↦ ?_
+  -- `φ` moves the point `φ t₀ (z j)`, which lies on an orbit joining two distinct rest points.
+  have hmz := isInvariant_unstableSet_inter_stableSet φ _ _ t₀ (hz j)
+  have hmove : ∃ s, φ s (φ t₀ (z j)) ≠ φ t₀ (z j) := by
+    by_contra! hfix
+    exact hxne j ((eq_of_mem_unstableSet hfix hmz.1).symm.trans (eq_of_mem_stableSet hfix hmz.2))
+  -- Shrink `U` to a closed neighbourhood containing no rest point.
+  have hrestc : IsClosed {y | ∀ t, φ t y = y} := by
+    simp only [ofPred_forall]
+    exact isClosed_iInter fun t ↦ isClosed_eq (φ.continuous continuous_const continuous_id)
+      continuous_id
+  obtain ⟨U₁, ⟨hU₁, hU₁c⟩, hU₁U⟩ := (closed_nhds_basis _).mem_iff.1
+    (inter_mem hU (hrestc.compl_mem_nhds fun h ↦ hmove.elim fun s hs ↦ hs (h s)))
+  obtain ⟨V, hV, ε, hε, hVU⟩ := exists_mem_nhds_forall_apply_mem_of_sub_le hf
+    (antitone_apply_of_strictAnti hstrict) (hstrict _ hmove) hU₁
+  obtain ⟨i, hi, hwi⟩ := exists_lt_apply_mem_of_flow hf hstrict hxne hz hw₀ hdense hx0 hxk
+    (interior_mem_nhds.2 hV) (half_pos hε)
+  filter_upwards [hm, (tendsto_pi_nhds.1 hw i).eventually_mem (isOpen_interior.mem_nhds hwi),
+    ha.eventually (gt_mem_nhds hi.1),
+    ha.eventually (lt_mem_nhds (by linarith [hi.2] : c i - ε < f (φ t₀ (z j))))]
+    with n hn hni hnc hnε
+  have hwc : f (w n i) = c i := by
+    obtain ⟨_, _, _, _, _, _, _, _, hw', _⟩ := hn
+    exact (hw' i).1
+  rcases hn.mem_or_exists_of_lt hf hstrict hnc hU₁c
+    (fun t ht hlev ↦ hVU _ (interior_subset hni) t ht (by rw [hwc]; linarith))
+    with h | ⟨y, hy, hyc, -⟩
+  · exact (hU₁U h).1
+  · exact absurd hyc (hU₁U hy).2
+
+variable {l₀ : Fin (k + 1)} {U : Set M} (hU : U ∈ 𝓝 (x l₀)) (hUc : IsClosed U)
+  (honly : ∀ y ∈ U, (∀ t, φ t y = y) → y = x l₀)
+include hU hUc honly
+
+/-- **Continuity at a rest point, from above.** If records `w n` of broken trajectories converge
+to a record `w₀` of a broken trajectory through a rest point `x l₀`, and levels `a n` to the level
+of `x l₀`, then the points of `w n` on the levels `a n` at least that of `x l₀` lie, eventually, in
+a closed neighbourhood `U` of `x l₀` containing no other rest point. The records are compared on a
+recorded level slightly above. -/
+private theorem eventually_mem_of_isLevelPoint_of_le
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hm : ∀ᶠ n in l, IsLevelPoint φ f p r c (w n) (a n) (m n))
+    (hxc : ∀ j t, φ t (x j) = x j) (ha : Tendsto a l (𝓝 (f (x l₀)))) :
+    ∀ᶠ n in l, f (x l₀) ≤ a n → m n ∈ U := by
+  obtain ⟨V, hV, hVU⟩ := exists_mem_nhds_forall_apply_mem_of_le hf hstrict (hxc l₀)
+    (mem_of_superset hU honly) hU
+  rcases Fin.eq_zero_or_eq_succ l₀ with rfl | ⟨j, rfl⟩
+  · filter_upwards [hm] with n hn hle
+    have hp : a n = f p :=
+      le_antisymm (hn.mem_Icc hf hstrict).2 ((congrArg f hx0).symm.trans_le hle)
+    rw [hn.eq_of_eq_top hf hstrict hp, ← hx0]
+    exact mem_of_mem_nhds hU
+  obtain ⟨i, hi, hwi⟩ := exists_lt_apply_mem_of_succ hf hstrict hxne hz hw₀ hdense hx0 hxk
+    (interior_mem_nhds.2 hV) one_pos
+  filter_upwards [hm, (tendsto_pi_nhds.1 hw i).eventually_mem (isOpen_interior.mem_nhds hwi),
+    ha.eventually (gt_mem_nhds hi.1)] with n hn hni hnc hle
+  rcases hn.mem_or_exists_of_lt hf hstrict hnc hUc
+    (fun t ht hlev ↦ hVU _ (interior_subset hni) t ht (hle.trans hlev)) with h | ⟨y, hy, hyc, hlt⟩
+  · exact h
+  · exact absurd (honly y hy hyc ▸ hlt) hle.not_gt
+
+/-- **Continuity at a rest point, from below.** If records `w n` of broken trajectories converge
+to a record `w₀` of a broken trajectory through a rest point `x l₀`, and levels `a n` to the level
+of `x l₀`, then the points of `w n` on the levels `a n` at most that of `x l₀` lie, eventually, in
+a closed neighbourhood `U` of `x l₀` containing no other rest point. The records are compared on a
+recorded level slightly below. -/
+private theorem eventually_mem_of_isLevelPoint_of_ge
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hm : ∀ᶠ n in l, IsLevelPoint φ f p r c (w n) (a n) (m n))
+    (hxc : ∀ j t, φ t (x j) = x j) (ha : Tendsto a l (𝓝 (f (x l₀)))) :
+    ∀ᶠ n in l, a n ≤ f (x l₀) → m n ∈ U := by
+  obtain ⟨V, hV, hVU⟩ := exists_mem_nhds_forall_apply_neg_mem_of_le hf hstrict (hxc l₀)
+    (mem_of_superset hU honly) hU
+  rcases Fin.eq_castSucc_or_eq_last l₀ with ⟨j, rfl⟩ | rfl
+  · obtain ⟨i, hi, hwi⟩ := exists_apply_lt_mem_of_castSucc hf hstrict hxne hz hw₀ hdense hx0 hxk
+      (interior_mem_nhds.2 hV) one_pos
+    filter_upwards [hm, (tendsto_pi_nhds.1 hw i).eventually_mem (isOpen_interior.mem_nhds hwi),
+      ha.eventually (lt_mem_nhds hi.2)] with n hn hni hnc hle
+    rcases hn.mem_or_exists_of_gt hf hstrict hnc hUc
+      (fun t ht hlev ↦ hVU _ (interior_subset hni) t ht (hlev.trans hle)) with h | ⟨y, hy, hyc, hlt⟩
+    · exact h
+    · exact absurd (honly y hy hyc ▸ hlt) hle.not_gt
+  · filter_upwards [hm] with n hn hle
+    have hr : a n = f r := le_antisymm (hle.trans_eq (congrArg f hxk)) (hn.mem_Icc hf hstrict).1
+    rw [hn.eq_of_eq_bot hf hstrict hr, ← hxk]
+    exact mem_of_mem_nhds hU
+
+end Limit
+
+variable [CompactSpace M] (hisol : ∀ q, (∀ t, φ t q = q) → ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q)
+include hisol
+
+/-- **The points on the levels of recorded broken trajectories depend continuously on the record
+and the level.** If records `w n` of broken trajectories converge to a record `w₀`, and levels
+`a n` to `a₀`, then the points of `w n` on the levels `a n` converge to the point of `w₀` on the
+level `a₀`. -/
+private theorem tendsto_of_isLevelPoint (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    {α : Type*} {l : Filter α} {w : α → ι → M} {w₀ : ι → M} (hw : Tendsto w l (𝓝 w₀))
+    {a : α → ℝ} {a₀ : ℝ} (ha : Tendsto a l (𝓝 a₀)) {m : α → M}
+    (hm : ∀ᶠ n in l, IsLevelPoint φ f p r c (w n) (a n) (m n)) {m₀ : M}
+    (hm₀ : IsLevelPoint φ f p r c w₀ a₀ m₀) : Tendsto m l (𝓝 m₀) := by
+  obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw₀, hm₀, rfl⟩ := hm₀
+  rcases hm₀ with ⟨l₀, rfl⟩ | ⟨j, t₀, rfl⟩
+  · -- At a rest point, shrink `U` to a closed neighbourhood containing no other rest point, and
+    -- treat the levels above and below that of `x l₀` separately.
+    refine tendsto_def.2 fun U hU ↦ ?_
+    obtain ⟨U₁, ⟨hU₁, hU₁c⟩, hU₁U⟩ :=
+      (closed_nhds_basis (x l₀)).mem_iff.1 (inter_mem hU (hisol _ (hxc l₀)))
+    have honly : ∀ y ∈ U₁, (∀ t, φ t y = y) → y = x l₀ := fun y hy hyc ↦ (hU₁U hy).2 hyc
+    filter_upwards [eventually_mem_of_isLevelPoint_of_le hf hstrict hw hx0 hxk hxne hz hw₀ hU₁
+        hU₁c honly hdense hm hxc ha,
+      eventually_mem_of_isLevelPoint_of_ge hf hstrict hw hx0 hxk hxne hz hw₀ hU₁ hU₁c honly
+        hdense hm hxc ha] with n h₁ h₂
+    exact (hU₁U ((le_total (f (x l₀)) (a n)).elim h₁ h₂)).1
+  · exact tendsto_of_isLevelPoint_of_flow hf hstrict hw hx0 hxk hxne hz hw₀ hdense hm ha
+
+/-- **The points on the levels of recorded broken trajectories depend continuously on the record
+and the level together.** Let `φ` be a flow on a compact Hausdorff space whose rest points are
+isolated, and `f` a continuous function that decreases strictly along the orbit of each point that
+`φ` moves. On the records of broken trajectories from `p` to `r` on levels dense between `f r` and
+`f p`, the point on a level is a continuous function of the record and the level. -/
+theorem continuousOn_brokenTrajectoryLevelPoint (hdense : Ioo (f r) (f p) ⊆ closure (range c)) :
+    ContinuousOn (fun q : (ι → M) × ℝ ↦ φ.brokenTrajectoryLevelPoint f p r c q.1 q.2)
+      (φ.brokenTrajectoryRecords f p r c ×ˢ univ) := fun q hq ↦
+  tendsto_of_isLevelPoint hf hstrict hisol hdense
+    ((continuous_fst.tendsto q).mono_left nhdsWithin_le_nhds)
+    (((continuous_const.max (continuous_snd.min continuous_const)).tendsto q).mono_left
+      nhdsWithin_le_nhds)
+    (eventually_nhdsWithin_of_forall fun q' hq' ↦
+      isLevelPoint_brokenTrajectoryLevelPoint hf hstrict (mem_prod.1 hq').1 q'.2)
+    (isLevelPoint_brokenTrajectoryLevelPoint hf hstrict hq.1 q.2)
+
+/-- **The point on a level of a recorded broken trajectory depends continuously on the level**,
+for a flow on a compact Hausdorff space whose rest points are isolated, and a record on levels
+dense between `f r` and `f p`. -/
+theorem continuous_brokenTrajectoryLevelPoint (hdense : Ioo (f r) (f p) ⊆ closure (range c))
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) :
+    Continuous (φ.brokenTrajectoryLevelPoint f p r c w) :=
+  (continuousOn_brokenTrajectoryLevelPoint hf hstrict hisol hdense).comp_continuous
+    (continuous_const.prodMk continuous_id) fun _ ↦ ⟨hw, mem_univ _⟩
+
+end Continuity
 
 end Flow
 
