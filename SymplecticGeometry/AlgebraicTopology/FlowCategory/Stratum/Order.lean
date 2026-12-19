@@ -35,6 +35,9 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.le_iff` (reverse direction: `Stratum.le_of_vertices_subset_of_cuts_subset`): the order
   is refinement, `s ≤ s'` exactly when `s'` keeps the vertices of `s` and its cut pairs are cut
   pairs of `s`.
+* `Stratum.Chain s s'`: a chain of merges and added vertices from `s` to `s'`, as data, so that
+  maps can be defined along it, with its concatenation `Stratum.Chain.append`;
+  `Stratum.nonempty_chain_iff_le`: there is a chain from `s` to `s'` exactly when `s ≤ s'`.
 
 ## Implementation notes
 
@@ -235,6 +238,78 @@ vertices of `s'` and the cut pairs of `s'` are cut pairs of `s`. -/
 theorem le_iff : s ≤ s' ↔ s.vertices ⊆ s'.vertices ∧ s'.cuts ⊆ s.cuts :=
   ⟨fun h ↦ ⟨vertices_subset_of_le h, cuts_subset_of_le h⟩,
     fun h ↦ le_of_vertices_subset_of_cuts_subset h.1 h.2⟩
+
+/-! ### Chains of steps -/
+
+/-- A chain of one-step operations from a stratum `s` to a stratum `s'`: a list of merges of
+adjacent factors and additions of vertices that leads from `s` to `s'`. Unlike `Stratum.Step`
+and the order, a chain is data, so that maps can be defined along it. -/
+inductive Chain : Stratum t → Stratum t → Type (max u v)
+  /-- The empty chain from a stratum to itself. -/
+  | nil (s : Stratum t) : Chain s s
+  /-- Merge the factors `i - 1` and `i` of `s`, then follow a chain. -/
+  | merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+      (c : Chain (s.merge i h₀ h₁) s') : Chain s s'
+  /-- Add a vertex `v` to `s`, then follow a chain. -/
+  | addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+      (c : Chain (s.addVertex hv) s') : Chain s s'
+
+namespace Chain
+
+/-- The concatenation of a chain from `s` to `s'` and a chain from `s'` to `s''`. -/
+def append {s s' s'' : Stratum t} : Chain s s' → Chain s' s'' → Chain s s''
+  | nil _, c' => c'
+  | merge i h₀ h₁ c, c' => merge i h₀ h₁ (c.append c')
+  | addVertex hv c, c' => addVertex hv (c.append c')
+
+@[simp]
+lemma nil_append {s s' : Stratum t} (c : Chain s s') : (nil s).append c = c := (rfl)
+
+@[simp]
+lemma merge_append {s s' s'' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    (c : Chain (s.merge i h₀ h₁) s') (c' : Chain s' s'') :
+    (merge i h₀ h₁ c).append c' = merge i h₀ h₁ (c.append c') := (rfl)
+
+@[simp]
+lemma addVertex_append {s s' s'' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+    (c : Chain (s.addVertex hv) s') (c' : Chain s' s'') :
+    (addVertex hv c).append c' = addVertex hv (c.append c') := (rfl)
+
+@[simp]
+lemma append_nil {s s' : Stratum t} (c : Chain s s') : c.append (nil s') = c := by
+  induction c with
+  | nil => rfl
+  | merge i h₀ h₁ c ih => rw [merge_append, ih]
+  | addVertex hv c ih => rw [addVertex_append, ih]
+
+@[simp]
+lemma append_assoc {s₁ s₂ s₃ s₄ : Stratum t} (c₁ : Chain s₁ s₂) (c₂ : Chain s₂ s₃)
+    (c₃ : Chain s₃ s₄) : (c₁.append c₂).append c₃ = c₁.append (c₂.append c₃) := by
+  induction c₁ with
+  | nil => rfl
+  | merge i h₀ h₁ c ih => simp only [merge_append, ih]
+  | addVertex hv c ih => simp only [addVertex_append, ih]
+
+/-- A chain goes up in the order on strata. -/
+lemma le {s s' : Stratum t} (c : Chain s s') : s ≤ s' := by
+  induction c with
+  | nil => exact le_rfl
+  | merge i h₀ h₁ _ ih => exact (le_merge _ i h₀ h₁).trans ih
+  | addVertex hv _ ih => exact (le_addVertex _ hv).trans ih
+
+end Chain
+
+/-- There is a chain of merges and added vertices from `s` to `s'` exactly when `s ≤ s'`. -/
+theorem nonempty_chain_iff_le {s s' : Stratum t} : Nonempty (Chain s s') ↔ s ≤ s' := by
+  refine ⟨fun ⟨c⟩ ↦ c.le, fun h ↦ ?_⟩
+  rw [le_def] at h
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨.nil _⟩
+  | head hstep _ ih =>
+    obtain ⟨c⟩ := ih
+    cases hstep with
+    | merge i h₀ h₁ => exact ⟨.merge i h₀ h₁ c⟩
+    | addVertex hv => exact ⟨.addVertex hv c⟩
 
 end Stratum
 
