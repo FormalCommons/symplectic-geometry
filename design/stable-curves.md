@@ -261,7 +261,7 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   contains the dense smooth locus).
 - `proj : Moduli (Option L) → Moduli L`, `forget Embedding.some`, and
   `markSection i` with `continuous_markSection`, `proj_markSection` and
-  `markSection_apply_ne_of_ne` (sections of distinct marks are disjoint).
+  `disjoint_range_markSection` (sections of distinct marks are disjoint).
 
 ### `Tree.lean`
 

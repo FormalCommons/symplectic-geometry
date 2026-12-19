@@ -393,9 +393,10 @@ chains of $\mathcal Y(\sigma,p,q)$ from the start, so that
 $\mathbb H(\mathcal X)$ of part 70 is the group the milestone compares.
 The extension step of the trivial Kan fibration uses Pardon's Proposition
 8.7.11, which this part proves in `FlowCategory/ChainModel.lean`. That
-file needs only `Basic.lean` of part 70, so part 70's `Resolution.lean`
-builds on it; the change to the build order of `DESIGN.md` that this
-implies is proposed in an issue of its own.
+file needs only `Basic.lean` and `ImplicitAtlas.lean` of part 70 (the
+chains of a triple are indexed by its atlas indices), so part 70's
+`Augmented.lean` and `Resolution.lean` build on it, as `DESIGN.md`
+records.
 
 ## Files
 
@@ -763,7 +764,8 @@ by the building issues of the other parts named.
     Blocked by 3 and 11.
 13. **Chain models over a flow category diagram.**
     `AlgebraicTopology/FlowCategory/ChainModel.lean`. Blocked by 12 and
-    part 70's `Basic.lean`; part 70's `Resolution.lean` is blocked by it.
+    part 70's `Basic.lean` and `ImplicitAtlas.lean`; part 70's
+    `Augmented.lean` and `Resolution.lean` are blocked by it.
 14. **The doubled atlas.** `FlowCategory/Circle/Partition.lean`. Blocked
     by 1 and part 70's `Homology.lean`.
 15. **Localization in homology.** `FlowCategory/Circle.lean`. Blocked by

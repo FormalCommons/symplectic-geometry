@@ -62,7 +62,7 @@ part's design file once it is merged.
   (`TauCeti.not_isAdaptedPseudoGradient_sq_real_neg_mgradient`), so Tau
   Ceti's `IsMorseSmale`, which takes an `IsAdaptedPseudoGradient` proof,
   cannot state the hypothesis of `EZVVT`. The hypothesis is
-  `IsMorseSmaleGradient f` of `Morse/GradientMorseSmale.lean` (Decision
+  `IsMorseSmaleGradient g f` of `Morse/GradientMorseSmale.lean` (Decision
   10), stated with the flow of $-\nabla f$ alone.
 - **The group $\pi$ and the ring $\mathbb Q[[\pi]]$.** $\pi$ is Tau Ceti's
   `TauCeti.sphericalClasses M 1`
@@ -177,14 +177,14 @@ part's design file once it is merged.
    The file is Morse theory and uses nothing symplectic, so it is placed
    with Tau Ceti's Morse files' topic, under the library's own path (it is
    not a copy of a Tau Ceti file).
-6. **The rank lemma is stated for projective homology of any rank.**
+6. **The rank lemma is stated for any homology of any rank.**
    Pardon's Lemma 10.8.1 has free modules of any rank, and the plan's
    second statement has finite rank. The library proves the inequality of
-   `Module.rank` for any ring, any module $F$ and projective homology,
-   since the proof (a section of $\ker d\to H$, then
-   `LinearMap.rank_le_of_injective`) needs no more, and derives the
-   finite-rank form of the plan with `Module.finrank` for a nontrivial
-   commutative ring. The first statement of `T3M1K` is Mathlib's
+   `Module.rank` for any ring, any module $F$ and any square-zero $d$,
+   since the proof (`rank_quotient_le`, then `Submodule.rank_le`) needs
+   no more, and derives the finite-rank form of the plan with
+   `Module.finrank` for a ring with the strong rank condition and $F$
+   finitely generated. The first statement of `T3M1K` is Mathlib's
    `le_of_fin_injective` with the instance `commRing_strongRankCondition`,
    and needs no new declaration; Pardon's Lemma 10.8.2, for index sets of
    any cardinality, is Mathlib's `LinearMap.lift_rank_le_of_injective`
@@ -253,21 +253,15 @@ part's design file once it is merged.
 
 ### `LinearAlgebra/Dimension/HomologyRank.lean`
 
-Imports Mathlib only. For a ring `R`, an `R`-module `F` and
-`d : F →ₗ[R] F` with `d ∘ₗ d = 0`, the homology is
-`LinearMap.ker d ⧸ (LinearMap.range d).comap (LinearMap.ker d).subtype`,
-written out, with no new definition.
+Imports Tau Ceti's `Algebra/Homology/SquareZero.lean`. For a ring `R`, an
+`R`-module `F` and `d : F →ₗ[R] F` with `hd : d ∘ₗ d = 0`, the homology
+is Tau Ceti's `LinearMap.homology d hd`, with no new definition.
 
-- `LinearMap.exists_injective_homology_to` (or the name that reads its
-  statement): if the homology is projective, there is an injective linear
-  map from it to `F` (a section of the quotient map by
-  `Module.projective_lifting_property`, followed by the inclusion of
-  `ker d`).
-- `LinearMap.rank_homology_le`: if the homology is projective, its
-  `Module.rank` is at most that of `F`.
-- `LinearMap.finrank_homology_le`: for a nontrivial commutative ring, `F`
-  free of finite rank and the homology free of finite rank, its
-  `Module.finrank` is at most that of `F`. Milestone: *Rank of the homology
+- `LinearMap.rank_homology_le`: its `Module.rank` is at most that of
+  `F`.
+- `LinearMap.finrank_homology_le`: for a ring with the strong rank
+  condition and `F` finitely generated, its `Module.finrank` is at most
+  that of `F`. Milestone: *Rank of the homology
   of a free module with a differential* (`V8GAY`, `T3M1K@1`), the second
   statement. The docstring says that the first statement is Mathlib's
   `le_of_fin_injective`.
@@ -294,7 +288,8 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
 (`TauCeti.isCompleteVectorField_of_compactSpace`) and has the flow
 `TauCeti.globalFlow`.
 
-- `IsMorseSmaleGradient f`: for all critical points `a`, `b` of `f` and
+- `IsMorseSmaleGradient g f`, for a metric `g` given as an argument: `f`
+  is smooth, and for all critical points `a`, `b` of `f` and
   each point `y` of the unstable set of `a` and the stable set of `b` for
   that flow (`Flow.unstableSet`, `Flow.stableSet`), the spans of the
   tangent cones of the two sets at `y` together are the whole tangent
@@ -304,7 +299,7 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
 - `isMorseSmaleGradient_iff_isMorseSmale`: if the metric is Euclidean in
   a Morse chart at each critical point, so that Tau Ceti's
   `TauCeti.isAdaptedPseudoGradient_neg_mgradient` gives `hX`, then
-  `IsMorseSmaleGradient f ↔ hX.IsMorseSmale`, both flows being
+  `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, both flows being
   `TauCeti.globalFlow` of the same field. With Tau Ceti's sufficient
   conditions for `IsMorseSmale` (such as
   `IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`) this gives
@@ -334,7 +329,7 @@ charts:
   does on a vector space, together with their dimensions and the
   identification of their tangent spaces ([BanyagaHurtubise2004],
   Chapter 4);
-- if `IsMorseSmaleGradient f` holds, the spaces of broken trajectories
+- if `IsMorseSmaleGradient g f` holds, the spaces of broken trajectories
   between two critical points are compact topological manifolds with
   corners, the corner strata being the breakings ([Wehrheim2012]);
 - orientations of the unstable manifolds, and from them orientations of
@@ -475,7 +470,7 @@ simplices of a vertex.
 ### `Geometry/Symplectic/Floer/Cohomology/SmallHamiltonian/`
 
 For a compatible `J`, a Morse function $H_0$ whose negative gradient for
-$g_J$ is Morse–Smale (`IsMorseSmaleGradient H₀` for $g_J$), and
+$g_J$ is Morse–Smale (`IsMorseSmaleGradient g H₀` for $g = g_J$), and
 $H=\varepsilon H_0$:
 
 - `SmallHamiltonian/Generators.lean`: for small $\varepsilon>0$, $H$ is
@@ -520,8 +515,8 @@ $H=\varepsilon H_0$:
   manifolds of `Morse/GradientTrajectories.lean`).
 - `SmallHamiltonian/Existence.lean` (Decision 10): a compatible `J` and a
   Morse function $H_0$ such that $g_J$ is Euclidean in a Morse chart of
-  $H_0$ at each critical point and `IsMorseSmaleGradient H₀` holds for
-  $g_J$. Near each critical point, `J` is the standard structure of a
+  $H_0$ at each critical point and `IsMorseSmaleGradient g H₀` holds for
+  $g = g_J$. Near each critical point, `J` is the standard structure of a
   Darboux chart (`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart`)
   and $H_0$ a quadratic form with eigenvalues $\pm1$ for its Euclidean
   metric; the Morse–Smale condition is then reached by perturbing `J`
@@ -614,7 +609,7 @@ second is the plan's "in particular".
   gradients as adapted pseudo-gradients and global flows (Decision 10),
   Darboux charts, compatible almost complex structures.
 - Mathlib: `le_of_fin_injective`, `commRing_strongRankCondition`,
-  `LinearMap.rank_le_of_injective`, `Module.projective_lifting_property`,
+  `rank_quotient_le`, `Submodule.rank_le`,
   `Module.Flat`, homology of complexes and exact functors.
 
 ## Building issues
