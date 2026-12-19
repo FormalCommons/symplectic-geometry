@@ -144,6 +144,8 @@ the previous paragraph.
   when their projections agree up to Möbius transformations along a map of components.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq`: the same when the
   projections agree; each step of forgetting marks keeps the cross ratios by this lemma.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.flagPointToward_vertexEquiv`: an isomorphism carries
+  the flag point on a component toward another to the flag point on its image toward the image.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`: an isomorphism carries
   the projections of the marks onto a component to their projections onto its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_iso`: isomorphic trees of spheres
@@ -839,6 +841,21 @@ section Iso
 
 variable {C' : TreeCurve L}
 
+/-- **An isomorphism carries flag points toward a component to flag points toward its image.**
+For an isomorphism `e : C.Iso C'` and components `u ≠ w`, the flag point on `e.toIso.vertexEquiv u`
+toward `e.toIso.vertexEquiv w` is the image of the flag point on `u` toward `w` under the
+biholomorphism `e.toIso.componentDiffeomorph u` by which `e` acts on `u`. -/
+theorem Iso.flagPointToward_vertexEquiv (e : C.Iso C') {u w : C.V} (h : u ≠ w) :
+    C'.flagPointToward (e.toIso.vertexEquiv u) (e.toIso.vertexEquiv w) =
+      e.toIso.componentDiffeomorph u (C.flagPointToward u w) := by
+  obtain ⟨b, rfl, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = u ∧
+      (serreGraph C.data).Crosses u w b := exists_crosses_of_ne h
+  have hc' := e.toIso.crosses_branchEquiv_iff.2 hc
+  rw [flagPointToward_eq_flagPoint rfl hc]
+  exact (flagPointToward_eq_flagPoint (e.toIso.fst_flagPoint_branchEquiv b) hc').trans
+    (congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
+      (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
+
 /-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
 projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the
 image of its projection onto `v` under the biholomorphism `e.toIso.componentDiffeomorph v` by
@@ -846,27 +863,17 @@ which `e` acts on `v`. -/
 theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
     C'.pointToward (e.toIso.vertexEquiv v) i =
       e.toIso.componentDiffeomorph v (C.pointToward v i) := by
-  -- On the component `v`, the isomorphism acts by its restriction to `v`.
-  have he (x : Σ _ : C.V, OnePoint ℂ) (hx : x.1 = v) :
-      e.toIso x = ⟨e.toIso.vertexEquiv v, e.toIso.componentDiffeomorph v x.2⟩ := by
-    rw [NodalGluing.Iso.mk_componentDiffeomorph_apply]
-    exact congrArg e.toIso (Sigma.ext hx HEq.rfl)
   have hmark : C'.marking.point i = e.toIso (C.marking.point i) := by
     rw [AuxiliaryIso.coe_toIso, Iso.apply_point]
   by_cases hi : (C.marking.point i).1 = v
-  · have h := hmark.trans (he _ hi)
-    rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
-  obtain ⟨b, hb, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = v ∧
-      (serreGraph C.data).Crosses v (C.marking.point i).1 b := exists_crosses_of_fst_ne hi
-  have hb' : (serreGraph C'.data).src (e.toIso.branchEquiv b) = e.toIso.vertexEquiv v := by
-    have h := e.toIso.toSerreGraphIso.map_src b
-    rwa [NodalGluing.Iso.toSerreGraphIso_equivE, NodalGluing.Iso.toSerreGraphIso_equivV, hb] at h
-  have hc' : (serreGraph C'.data).Crosses (e.toIso.vertexEquiv v) (C'.marking.point i).1
-      (e.toIso.branchEquiv b) := by
-    rw [hmark, NodalGluing.Iso.fst_apply]
-    exact e.toIso.crosses_branchEquiv_iff.2 hc
-  rw [pointToward_eq_flagPoint hb hc, pointToward_eq_flagPoint hb' hc',
-    NodalGluing.Iso.flagPoint_branchEquiv, he _ ((serreGraph_src b).symm.trans hb)]
+  · subst hi
+    have h := hmark.trans (e.toIso.mk_componentDiffeomorph_apply _ _).symm
+    rw [pointToward_of_fst_eq rfl, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
+  have hi' : (C'.marking.point i).1 ≠ e.toIso.vertexEquiv v := by
+    rw [hmark, NodalGluing.Iso.fst_apply, Ne, e.toIso.vertexEquiv.apply_eq_iff_eq]
+    exact hi
+  rw [pointToward_of_fst_ne hi, pointToward_of_fst_ne hi', hmark, NodalGluing.Iso.fst_apply,
+    e.flagPointToward_vertexEquiv (Ne.symm hi)]
 
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
