@@ -411,9 +411,9 @@ theorem exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_uniq
     hπ Quotient.mk_surjective
     (h.ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator hσ.isNondegenerate hfree hn)
     (fun g ↦ ContMDiffSMul.contMDiff_const_smul (I := I) g)
-    (fun g z ↦ Quotient.sound (MulAction.orbitRel_apply.2 (MulAction.mem_orbit z g)))
-    (fun z z' hzz' ↦
-      MulAction.mem_orbit_iff.1 (MulAction.orbitRel_apply.1 (Quotient.exact hzz'.symm)))
+    (fun g _ ↦
+      (TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.2 ⟨g, rfl⟩).symm)
+    (fun _ _ ↦ TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1)
     id fun g z ↦ SubMulAction.val_smul g z
   -- Uniqueness among all two-forms: `π` is a surjective submersion.
   exact ⟨η, hη.1, hη.2, fun _ hη' ↦
