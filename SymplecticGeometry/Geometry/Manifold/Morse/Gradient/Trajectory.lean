@@ -172,8 +172,9 @@ theorem isEmpty_orbitQuotient (h : IsMorseSmaleGradient g f) (hf : ContMDiff �
 /-- **The space of unparametrized trajectories is a smooth manifold.** Let the negative gradient
 of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f` joined by some
 trajectory. Then the space of unparametrized trajectories from `a` to `b` carries the structure of
-a smooth manifold modelled on a subspace `L` of `E` of dimension `ind a - ind b - 1`. It is the
-structure of the level slice at `c = (f a + f b) / 2`
+a smooth manifold modelled on a subspace `L` of `E` of dimension `ind a - ind b - 1`. The
+statement records only that such a structure exists; the one built is that of the level slice at
+`c = (f a + f b) / 2`
 (`IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`),
 carried over by the homeomorphism
 `SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`. -/
