@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.IsolatedIntersection
 
 /-!
 # Stable maps, their moduli set, and divisors
@@ -67,7 +68,10 @@ boundary of `D`, sends no flag point and no mark into `D`, and at every point `z
 the real tangent image of `u` and the tangent space of `D` span the tangent space of `M`.
 Tau Ceti's `TauCeti.IsTransverseAt` states this condition only for maps into a normed space, so it
 is not used here. Transversality, and the set `SymplecticGeometry.StableMap.transversePoints u D`
-of points sent into `D`, are invariant under arrows of the map groupoid.
+of points sent into `D`, are invariant under arrows of the map groupoid. When the curve has
+finitely many compact components and `u` is differentiable, a transverse map sends only finitely
+many points into `D` (`SymplecticGeometry.StableMap.finite_transversePoints`): each of them is
+isolated, by `MDifferentiableAt.eventually_notMem_range`.
 
 The structures `Jfam p` are not asked to be smooth in `p` or tamed by a symplectic form: nothing
 here uses it.
@@ -104,6 +108,9 @@ in that universe; every curve of the source is isomorphic to one of them.
   moduli set exactly when they are isomorphic.
 * `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
   transverse to it.
+* `SymplecticGeometry.StableMap.finite_transversePoints`: a differentiable map from a curve with
+  finitely many compact components that is transverse to a divisor meets it in finitely many
+  points.
 * `SymplecticGeometry.StableMap.isTransverse_comp_iff`,
   `SymplecticGeometry.StableMap.isTransverse_iff_of_hom`,
   `SymplecticGeometry.StableMap.transversePointsEquivOfHom`: invariance under isomorphisms of
@@ -516,6 +523,25 @@ def transversePoints {α : Type*} (u : α → M) (D : Divisor I M) : Set α :=
 theorem mem_transversePoints {α : Type*} {u : α → M} {z : α} :
     z ∈ transversePoints u D ↔ u z ∈ D.carrier :=
   Iff.rfl
+
+/-- **A transverse map meets a divisor in finitely many points.** If `M` is Hausdorff, `u` is
+differentiable on the normalization of a curve with finitely many compact components and `u ⋔ D`,
+then `u` sends only finitely many points into `D`: by the dimension count
+`2 + (dim M - 2) = dim M`, each of them is isolated in `u ⁻¹' D`, which is compact since `D` is. -/
+theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space M]
+    (h : IsTransverse m u D) (hu : MDifferentiable 𝓘(ℝ, ℂ) I u) :
+    (transversePoints u D).Finite := by
+  obtain ⟨p, hc, -⟩ := D.exists_parametrization
+  refine (D.isCompact_carrier.isClosed.preimage hu.continuous).isCompact.finite
+    (isDiscrete_iff_nhdsNE.2 fun z hz ↦ ?_)
+  obtain ⟨y, hy⟩ : u z ∈ range p.ι := hc ▸ hz
+  have hdim : finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
+    rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two]
+  rw [Filter.inf_principal_eq_bot]
+  filter_upwards [(hu z).eventually_notMem_range p.ι.isEmbedding
+    (p.ι.contMDiff.mdifferentiableAt (by simp)) hy hdim
+    (h.range_mfderiv_sup_range_mfderiv z p hc y hy)] with w hw
+  rwa [hc] at hw
 
 /-! ### Invariance under isomorphisms of curves -/
 
