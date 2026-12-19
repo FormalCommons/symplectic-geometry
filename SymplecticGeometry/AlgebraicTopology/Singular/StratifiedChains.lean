@@ -229,34 +229,6 @@ abbrev stratumChains (R : C) (s : S) : ChainComplex C ℕ :=
 
 variable {σ dim C} (L : StratumLines σ dim C)
 
-/-- The map from the chains of `s` to those of `t`, for `s < t` with `dim t = dim s + 1`: the
-coboundary on the coefficients, followed by the map induced by the inclusion `M^{≤s} ⊆ M^{≤t}`. -/
-def stratumChainsMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
-    stratumChains C σ p (L.line s) s ⟶ stratumChains C σ p (L.line t) t :=
-  ((TopPair.singularChainComplexFunctor C).map (L.coboundary hst hdim).hom).app _ ≫
-    ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map (stratumPairMap σ p hst.le)
-
-theorem stratumChainsMap_def {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
-    stratumChainsMap p L hst hdim =
-      ((TopPair.singularChainComplexFunctor C).map (L.coboundary hst hdim).hom).app _ ≫
-        ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (stratumPairMap σ p hst.le) :=
-  (rfl)
-
-/-- The composite of two stratum maps is the map induced by the inclusion `M^{≤s} ⊆ M^{≤u}` and
-the composite of the coboundaries. -/
-@[reassoc]
-theorem stratumChainsMap_comp_stratumChainsMap {s t u : S} (hst : s < t) (htu : t < u)
-    (hs : dim t = dim s + 1) (hu : dim u = dim t + 1) :
-    stratumChainsMap p L hst hs ≫ stratumChainsMap p L htu hu =
-      ((TopPair.singularChainComplexFunctor C).map
-          ((L.coboundary hst hs).hom ≫ (L.coboundary htu hu).hom)).app _ ≫
-        ((TopPair.singularChainComplexFunctor C).obj (L.line u)).map
-          (stratumPairMap σ p (hst.trans htu).le) := by
-  simp only [stratumChainsMap, Category.assoc, Functor.map_comp, NatTrans.comp_app]
-  rw [((TopPair.singularChainComplexFunctor C).map (L.coboundary htu hu).hom).naturality_assoc,
-    ← Functor.map_comp, stratumPairMap_comp_stratumPairMap]
-
 /-- The map from the chains of a stratum `s` with coefficients in `X` to the relative chains of a
 pair `P` with coefficients in `R` given by a map of pairs `g : (M^{≤s}, M^{≤s} \ {p}) ⟶ P` and a
 morphism `f : X ⟶ R` of coefficients. -/
@@ -294,6 +266,17 @@ theorem stratumChainsToPair_comp_map {s : S} {P P' : TopPair.{w}} (g : stratumPa
       stratumChainsToPair p (g ≫ g') f := by
   rw [stratumChainsToPair, stratumChainsToPair, Category.assoc, Functor.map_comp]
 
+/-- The map from the chains of `s` to those of `t`, for `s < t` with `dim t = dim s + 1`: the
+coboundary on the coefficients, followed by the map induced by the inclusion `M^{≤s} ⊆ M^{≤t}`. -/
+def stratumChainsMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+    stratumChains C σ p (L.line s) s ⟶ stratumChains C σ p (L.line t) t :=
+  stratumChainsToPair p (stratumPairMap σ p hst.le) (L.coboundary hst hdim).hom
+
+theorem stratumChainsMap_def {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+    stratumChainsMap p L hst hdim =
+      stratumChainsToPair p (stratumPairMap σ p hst.le) (L.coboundary hst hdim).hom :=
+  (rfl)
+
 /-- A stratum map followed by the map from the chains of the upper stratum along `g` is the map
 from the chains of the lower stratum along the inclusion of pairs followed by `g`, with the
 coboundary composed into the coefficients. -/
@@ -306,6 +289,17 @@ theorem stratumChainsMap_comp_stratumChainsToPair {s t : S} (hst : s < t)
   simp only [stratumChainsMap, stratumChainsToPair, Category.assoc, Functor.map_comp,
     NatTrans.comp_app]
   rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc]
+
+/-- The composite of two stratum maps is the map induced by the inclusion `M^{≤s} ⊆ M^{≤u}` and
+the composite of the coboundaries. -/
+@[reassoc]
+theorem stratumChainsMap_comp_stratumChainsMap {s t u : S} (hst : s < t) (htu : t < u)
+    (hs : dim t = dim s + 1) (hu : dim u = dim t + 1) :
+    stratumChainsMap p L hst hs ≫ stratumChainsMap p L htu hu =
+      stratumChainsToPair p (stratumPairMap σ p (hst.trans htu).le)
+        ((L.coboundary hst hs).hom ≫ (L.coboundary htu hu).hom) := by
+  rw [stratumChainsMap_def p L htu hu, stratumChainsMap_comp_stratumChainsToPair,
+    stratumPairMap_comp_stratumPairMap]
 
 variable {p} in
 /-- The relative chains of `(M^{≤t}, M^{≤t} \ {p})` vanish when `p` does not lie in the closed
@@ -420,10 +414,9 @@ theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnD [Finite S]
   · rw [hx] at hdim
     simp only [a', b', ha.1, ha.2, hb.1, hb.2, ↓reduceDIte]
     rw [stratumChainsMap_comp_stratumChainsMap, stratumChainsMap_comp_stratumChainsMap,
-      ← Preadditive.add_comp, ← NatTrans.app_add, ← Functor.map_add,
+      ← stratumChainsToPair_add,
       L.coboundary_comp_coboundary ⟨x, hx⟩ ha.1 ha.2 hb.1 hb.2 hab, neg_add_cancel,
-      Functor.map_zero,
-      NatTrans.app_zero, zero_comp]
+      stratumChainsToPair_zero]
     all_goals omega
   · have htIoo : t.val ∉ Ioo s.val u.val := by
       rw [hIoo]
@@ -842,6 +835,15 @@ theorem boundaryPointChainsMap_def (R : C) :
       ((TopPair.singularChainComplexFunctor C).obj R).map (boundaryPointPairMap p B) :=
   (rfl)
 
+/-- The map from the chains of a stratum along a map of pairs into `(B, B \ {p})`, followed by
+the map of relative chains into `(M, M \ {p})`, is the map along the composite map of pairs. -/
+@[reassoc (attr := simp)]
+theorem stratumChainsToPair_comp_boundaryPointChainsMap {s : S}
+    (g : stratumPair σ p s ⟶ boundaryPointPair p B) {X R : C} (f : X ⟶ R) :
+    stratumChainsToPair p g f ≫ boundaryPointChainsMap p B R =
+      stratumChainsToPair p (g ≫ boundaryPointPairMap p B) f :=
+  stratumChainsToPair_comp_map p g _ f
+
 end Preadditive
 
 section SignCondition
@@ -973,7 +975,7 @@ theorem stratifiedChainsColumnOneToBoundary_comp_boundaryPointChainsMap
   by_cases hsB : ∃ z ∈ B, σ z = s.val
   · -- A boundary face lies below exactly one stratum, of dimension `d`.
     rw [ι_stratifiedChainsColumnOneToBoundary_of_exists_assoc L d h hM f s hsB,
-      boundaryPointChainsMap_def, stratumChainsToPair_comp_map,
+      stratumChainsToPair_comp_boundaryPointChainsMap,
       stratumPairToBoundary_comp_boundaryPointPairMap, stratifiedChainsColumnD,
       stratifiedChainsColumnZeroToPointCompl, biproduct.matrix_desc, biproduct.ι_desc]
     obtain ⟨z, hzB, hz⟩ := hsB
