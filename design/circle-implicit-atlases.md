@@ -410,7 +410,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, products and their associators, the model circle, retriangulations |
-| `AlgebraicTopology/ChainModel/Cell.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
+| `AlgebraicTopology/ChainModel/Cell.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders (in `ChainModel/Cylinder.lean`), the model circle, fundamental chains |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
@@ -578,7 +578,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   subcomplexes as in Decision 3, each closed stratum satisfying the
   pseudomanifold conditions given there; `PLCell.face`, `.prod`,
   `.cylinder` (the stratification of $M\times[0,1]$ that refines the top
-  end by the simplices), `.simplex n`, `.circle` (the model circle with
+  end by the simplices; in `ChainModel/Cylinder.lean`), `.simplex n`, `.circle` (the model circle with
   one stratum); isomorphisms of cells, PL homeomorphisms that keep the
   strata; the orientation module of a stratum, free of rank one, and the
   incidence signs, with `PLCell.incidence_comp_incidence` (the relation
