@@ -13,8 +13,8 @@ public import Mathlib.Algebra.DirectSum.Module
 Let `A i` be submodules of `M` whose sum is direct, in the sense that
 `DirectSum.coeAddMonoidHom A : (⨁ i, A i) → M` is injective, and let `f : N →ₗ[R] M` be injective
 with range `⨆ i, A i`. Then `N` is the internal direct sum of the submodules `(A i).comap f`. Over a
-semiring, injectivity of `DirectSum.coeAddMonoidHom A` is the right hypothesis: supremum
-independence of `A` does not imply it there.
+semiring, injectivity of `DirectSum.coeAddMonoidHom A` is the hypothesis to use: it implies supremum
+independence of `A`, and over a ring the two agree.
 
 ## Main results
 
