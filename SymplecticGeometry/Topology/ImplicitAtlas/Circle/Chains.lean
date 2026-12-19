@@ -882,6 +882,34 @@ lemma chainsFunctor_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
   -- `rw [chainsFunctor_def]` fails here, since the right side is typed by the unfolded functor.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
 
+/-- At a fixed coefficient object `M`, `chainsFunctor` is the functor of extended relative singular
+chains with coefficients in `M`, with chain degree $n$ read in cochain degree $1 - n$. -/
+noncomputable def sectRCompChainsFunctorIso (M : C) :
+    Prod.sectR M TopPair.{u} ⋙ chainsFunctor C ≅
+      (TopPair.singularChainComplexFunctor C).obj M ⋙
+        (ComplexShape.embeddingUpIntLE 1).extendFunctor C :=
+  Functor.isoWhiskerRight
+    ((Functor.currying.unitIso.app (TopPair.singularChainComplexFunctor C)).app M).symm
+    ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)
+
+/-- The components of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_hom_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C M).hom.app P = 𝟙 ((chainsFunctor C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- `simp` leaves `𝟙 X = 𝟙 Y`, where `X` and `Y` are the same complex written as a value of
+  -- `chainsFunctor` and as an extended complex, in categories whose instances agree only after
+  -- unfolding; `rw [chainsFunctor_obj]` cannot reach `X` inside `𝟙`, whose type depends on it.
+  rfl
+
+/-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_inv_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C M).inv.app P = 𝟙 ((chainsFunctor C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
+
 /-- The complexes of `chainsFunctor`, with chain degree $n$ in cochain degree $1 - n$, are zero in
 the cochain degrees `≥ 2`. -/
 instance isStrictlyLE_chainsFunctor_obj (X : C × TopPair.{u}) :
@@ -937,6 +965,32 @@ lemma chainsFunctorZero_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') 
       (ComplexShape.embeddingUpIntLE 0) :=
   -- As in `chainsFunctor_map_id_prod`.
   ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod _ _ _ _
+
+/-- At a fixed coefficient object `M`, `chainsFunctorZero` is the functor of extended relative
+singular chains with coefficients in `M`, with chain degree $n$ read in cochain degree $-n$. -/
+noncomputable def sectRCompChainsFunctorZeroIso (M : C) :
+    Prod.sectR M TopPair.{u} ⋙ chainsFunctorZero C ≅
+      (TopPair.singularChainComplexFunctor C).obj M ⋙
+        (ComplexShape.embeddingUpIntLE 0).extendFunctor C :=
+  Functor.isoWhiskerRight
+    ((Functor.currying.unitIso.app (TopPair.singularChainComplexFunctor C)).app M).symm
+    ((ComplexShape.embeddingUpIntLE 0).extendFunctor C)
+
+/-- The components of `sectRCompChainsFunctorZeroIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorZeroIso_hom_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorZeroIso C M).hom.app P = 𝟙 ((chainsFunctorZero C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorZeroIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
+
+/-- The components of the inverse of `sectRCompChainsFunctorZeroIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorZeroIso_inv_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorZeroIso C M).inv.app P = 𝟙 ((chainsFunctorZero C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorZeroIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
 
 variable [HasBinaryBiproducts C]
 
