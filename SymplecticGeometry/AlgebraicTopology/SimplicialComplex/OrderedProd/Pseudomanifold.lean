@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
+import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Order.Prod.Chain
 
 /-!
@@ -312,8 +313,7 @@ theorem card_image_fst_snd_of_mem_orderedProdLex (hK : ∀ s ∈ K, s.card ≤ k
 theorem ncard_cofacets_orderedProdLex (n : ℕ) (τ : Finset (α ×ₗ β)) :
     ((K.orderedProdLex L).cofacets n τ).ncard =
       ((K.orderedProd L).cofacets n (τ.image ofLex)).ncard := by
-  have hτ : (τ.image ofLex).image toLex = τ := by simp [image_image, Function.comp_def]
-  conv_lhs => rw [← hτ]
+  conv_lhs => rw [← image_toLex_image_ofLex τ]
   rw [orderedProdLex_def, ncard_cofacets_map_image toLex.injective]
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and the projections of
@@ -377,8 +377,7 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex {n : ℕ}
     {σ : Finset (α ×ₗ β)} :
     σ ∈ (K.orderedProdLex L).pseudomanifoldBoundary n ↔
       σ.image ofLex ∈ (K.orderedProd L).pseudomanifoldBoundary n := by
-  have hσ : (σ.image ofLex).image toLex = σ := by simp [image_image, Function.comp_def]
-  conv_lhs => rw [← hσ]
+  conv_lhs => rw [← image_toLex_image_ofLex σ]
   rw [orderedProdLex_def, image_mem_pseudomanifoldBoundary_map_iff toLex.injective]
 
 /-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
