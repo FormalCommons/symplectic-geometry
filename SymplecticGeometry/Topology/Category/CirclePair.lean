@@ -334,6 +334,155 @@ lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g �
 
 end Of
 
+section OfAction
+
+variable {G : Type*} [Monoid G] (X : TopCat.{u}) [MulAction Circle X] [ContinuousSMul Circle X]
+  [MulAction G X] [ContinuousConstSMul G X] [SMulCommClass G Circle X]
+
+/-- **A circle pair with a commuting action of a monoid `G`.** For a space `X` with a jointly
+continuous action of `Circle` and a commuting action of `G` by continuous maps, and a subset `S`
+that both actions preserve, the circle pair `(X, S)` of `of X S hS`, on which `g : G` acts by the
+morphism of circle pairs `ofHom` induced by `g • ·`, as a functor `SingleObj G ⥤ CirclePair`. It
+is the circle-pair counterpart of Tau Ceti's `TopPair.ofSubsetActionFunctor`. -/
+-- Exposed so that its values are definitionally the circle pairs `of X S hS`: maps of functors
+-- out of and into it typecheck only then.
+@[expose]
+def ofActionFunctor (S : Set X) (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
+    (hGS : ∀ g : G, Set.MapsTo (g • ·) S S) : SingleObj G ⥤ CirclePair.{u} :=
+  SingleObj.functor
+    { toFun g := .of <| ofHom (hS := hS) (hT := hS)
+        (TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩) (fun z x ↦ smul_comm g z x)
+        (hGS g)
+      map_one' := End.ext <| by ext x; simp
+      map_mul' g h := End.ext <| by ext x; simp [mul_smul] }
+
+variable (S T U : Set X) (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
+  (hT : ∀ g : Circle, Set.MapsTo (g • ·) T T) (hU : ∀ g : Circle, Set.MapsTo (g • ·) U U)
+  (hGS : ∀ g : G, Set.MapsTo (g • ·) S S) (hGT : ∀ g : G, Set.MapsTo (g • ·) T T)
+  (hGU : ∀ g : G, Set.MapsTo (g • ·) U U)
+
+@[simp]
+lemma ofActionFunctor_obj (Y : SingleObj G) : (ofActionFunctor X S hS hGS).obj Y = of X S hS :=
+  (rfl)
+
+/-- An element `g` of `G` acts on the pair `(X, S)` underlying the circle pair by the map of
+pairs induced by `g • ·`. -/
+-- Not `@[simp]`: it changes the type of the map to one out of `TopPair.ofSubset S`, after which
+-- the pointwise lemmas below no longer match, as for `forget_map_ofHom`.
+lemma forget_map_ofActionFunctor_map (g : G) :
+    forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _) (Y := SingleObj.star _)
+      g) = TopPair.ofSubsetMap (TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩) (hGS g) :=
+  (rfl)
+
+/-- An element `g` of `G` acts on the ambient space of the circle pair `(X, S)` by `g • ·`. -/
+@[simp]
+lemma forget_map_ofActionFunctor_map_fst_apply (g : G) (x : X) :
+    TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _)
+      (Y := SingleObj.star _) g)) x = g • x :=
+  TopPair.ofSubsetMap_fst_apply _ (hGS g) x
+
+/-- An element `g` of `G` acts on the ambient space of the circle pair `(X, S)` by `g • ·`, read
+through `ofHomeomorph`. Unlike `forget_map_ofActionFunctor_map_fst_apply`, this applies to `x`
+typed as a point of the ambient space of the value of the functor. -/
+@[simp]
+lemma forget_map_ofActionFunctor_map_fst_apply' (g : G)
+    (x : (forget.obj ((ofActionFunctor X S hS hGS).obj (SingleObj.star _))).fst) :
+    TopPair.Hom.fst (forget.map ((ofActionFunctor X S hS hGS).map (X := SingleObj.star _)
+      (Y := SingleObj.star _) g)) x = (ofHomeomorph X S hS).symm (g • ofHomeomorph X S hS x) :=
+  forget_map_ofActionFunctor_map_fst_apply X S hS hGS g x
+
+variable {S T U}
+
+omit [ContinuousSMul Circle X] in
+/-- The identity of `X` commutes with the action of `Circle`, in the form that `ofHom` asks. -/
+private lemma id_comm_smul (g : Circle) (x : X) : (𝟙 X : X ⟶ X) (g • x) = g • (𝟙 X : X ⟶ X) x :=
+  rfl
+
+omit [MulAction Circle X] [ContinuousSMul Circle X] in
+/-- An inclusion `S ⊆ T` says that the identity of `X` maps `S` into `T`, in the form that `ofHom`
+asks. -/
+private lemma mapsTo_id (h : S ⊆ T) : Set.MapsTo (𝟙 X : X ⟶ X) S T :=
+  h
+
+/-- For subsets `S ⊆ T` that both actions preserve, the identity of `X`, as a morphism of circle
+pairs `(X, S) ⟶ (X, T)` that commutes with the actions of `G`. -/
+def ofActionFunctorMap (h : S ⊆ T) : ofActionFunctor X S hS hGS ⟶ ofActionFunctor X T hT hGT where
+  app _ := ofHom (𝟙 X) (id_comm_smul X) (mapsTo_id X h)
+  naturality x y g := by
+    obtain rfl : x = SingleObj.star _ := rfl
+    obtain rfl : y = SingleObj.star _ := rfl
+    -- Both composites are `ofHom` of the map `g • ·` of `X`, as the restriction is the identity.
+    let f := TopCat.ofHom ⟨((g : G) • · : X → X), continuous_const_smul (g : G)⟩
+    have hf (z : Circle) (x : X) : f (z • x) = z • f x := smul_comm (g : G) z x
+    refine (ofHom_comp f hf (hGS g) (𝟙 X) (id_comm_smul X) (mapsTo_id X h)).trans
+      (Eq.trans ?_ (ofHom_comp (𝟙 X) (id_comm_smul X) (mapsTo_id X h) f hf (hGT g)).symm)
+    simp only [Category.comp_id, Category.id_comp]
+
+/-- On ambient spaces, `ofActionFunctorMap` is the identity of `X`. -/
+@[simp]
+lemma forget_map_ofActionFunctorMap_app_fst_apply (h : S ⊆ T) (Y : SingleObj G) (x : X) :
+    TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x = x :=
+  TopPair.ofSubsetMap_fst_apply (𝟙 X) h x
+
+/-- On ambient spaces, `ofActionFunctorMap` is the identity of `X`, read through `ofHomeomorph`.
+Unlike `forget_map_ofActionFunctorMap_app_fst_apply`, this applies to `x` typed as a point of the
+ambient space of the value of the source functor. -/
+@[simp]
+lemma forget_map_ofActionFunctorMap_app_fst_apply' (h : S ⊆ T) (Y : SingleObj G)
+    (x : (forget.obj ((ofActionFunctor X S hS hGS).obj Y)).fst) :
+    TopPair.Hom.fst (forget.map ((ofActionFunctorMap X hS hT hGS hGT h).app Y)) x =
+      (ofHomeomorph X T hT).symm (ofHomeomorph X S hS x) :=
+  forget_map_ofActionFunctorMap_app_fst_apply X hS hT hGS hGT h Y x
+
+@[simp]
+lemma ofActionFunctorMap_refl : ofActionFunctorMap X hS hS hGS hGS subset_rfl = 𝟙 _ := by
+  ext : 2
+  exact ofHom_id (id_comm_smul X) (mapsTo_id X subset_rfl)
+
+@[reassoc (attr := simp)]
+lemma ofActionFunctorMap_comp_ofActionFunctorMap (h : S ⊆ T) (h' : T ⊆ U) :
+    ofActionFunctorMap X hS hT hGS hGT h ≫ ofActionFunctorMap X hT hU hGT hGU h' =
+      ofActionFunctorMap X hS hU hGS hGU (h.trans h') := by
+  ext : 2
+  exact ofHom_comp (𝟙 X) (id_comm_smul X) (mapsTo_id X h) (𝟙 X) (id_comm_smul X) (mapsTo_id X h')
+
+/-- **The circle pairs along an equivariant family of supports.** For a space `X` with a jointly
+continuous action of `Circle` and a commuting action of a monoid `G` by continuous maps, and a
+monotone family `K ↦ Z_K` of subsets of `X`, indexed by a preorder, whose complements both actions
+preserve, the circle pairs `(X, X ∖ Z_K)` with the action of `G` (`ofActionFunctor`), as a
+contravariant functor of `K` whose maps are induced by the identity of `X`
+(`ofActionFunctorMap`). It is the circle-pair counterpart of Tau Ceti's
+`TauCeti.ImplicitAtlas.supportPairPresheaf`, indexed by any preorder rather than by the compact
+sets of a space. -/
+-- Exposed so that its values are definitionally the functors `ofActionFunctor`: maps out of and
+-- into them typecheck only then.
+@[expose]
+def supportPairPresheaf {ι : Type*} [Preorder ι] (Z : ι →o Set X)
+    (hZ : ∀ (g : Circle) (K : ι), Set.MapsTo (g • ·) (Z K)ᶜ (Z K)ᶜ)
+    (hGZ : ∀ (g : G) (K : ι), Set.MapsTo (g • ·) (Z K)ᶜ (Z K)ᶜ) :
+    ιᵒᵖ ⥤ (SingleObj G ⥤ CirclePair.{u}) where
+  obj K := ofActionFunctor X (Z K.unop)ᶜ (hZ · K.unop) (hGZ · K.unop)
+  map h := ofActionFunctorMap X _ _ _ _ (Set.compl_subset_compl.2 (Z.monotone (leOfHom h.unop)))
+  map_id _ := ofActionFunctorMap_refl X _ _
+  map_comp _ _ := (ofActionFunctorMap_comp_ofActionFunctorMap X _ _ _ _ _ _ _ _).symm
+
+variable {ι : Type*} [Preorder ι] (Z : ι →o Set X)
+  (hZ : ∀ (g : Circle) (K : ι), Set.MapsTo (g • ·) (Z K)ᶜ (Z K)ᶜ)
+  (hGZ : ∀ (g : G) (K : ι), Set.MapsTo (g • ·) (Z K)ᶜ (Z K)ᶜ)
+
+@[simp]
+lemma supportPairPresheaf_obj (K : ιᵒᵖ) :
+    (supportPairPresheaf X Z hZ hGZ).obj K =
+      ofActionFunctor X (Z K.unop)ᶜ (hZ · K.unop) (hGZ · K.unop) :=
+  (rfl)
+
+lemma supportPairPresheaf_map {K L : ιᵒᵖ} (h : K ⟶ L) :
+    (supportPairPresheaf X Z hZ hGZ).map h =
+      ofActionFunctorMap X _ _ _ _ (Set.compl_subset_compl.2 (Z.monotone (leOfHom h.unop))) :=
+  (rfl)
+
+end OfAction
+
 section Prod
 
 variable (P : CirclePair.{u}) (Q : TopPair.{u})
