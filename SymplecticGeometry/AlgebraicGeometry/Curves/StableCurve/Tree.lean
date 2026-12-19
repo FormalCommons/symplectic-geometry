@@ -14,6 +14,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
@@ -31,7 +32,8 @@ A tree curve is stable when the dual graph of its components, all of genus zero,
 Ceti's sense; this says that every component carries at least three special points, nodes and
 marks together (`TreeCurve.isStable_iff_forall_two_lt_encard`), and it is equivalent to the
 finiteness of the group of automorphisms that fix every mark
-(`TreeCurve.isStable_iff_finite_ordered`).
+(`TreeCurve.isStable_iff_finite_ordered`). A stable tree has at least three labels
+(`TreeCurve.three_le_card_of_isStable`).
 
 An isomorphism of tree curves, `TreeCurve.Iso`, is a biholomorphism of the normalizations that
 matches the nodes and carries the mark of each label to the mark of the same label. It is Tau
@@ -85,6 +87,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   condition that every component has at least three special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_finite_ordered`: stability is the
   finiteness of the automorphisms that fix every label.
+* `SymplecticGeometry.StableCurve.TreeCurve.three_le_card_of_isStable`: a stable tree has at
+  least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
   is stable exactly when there are at least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
@@ -200,6 +204,16 @@ theorem isStable_iff_finite_ordered [Fintype L] :
   rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
     (fun _ ↦ Diffeomorph.refl _ _ _), isStable_iff_forall_two_lt_encard]
   simp only [specialPoints_markingSumEmpty]
+
+/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
+dual graph of genus zero. -/
+theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
+  have h1 := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
+  have h2 := arithmeticGenus_dualGraph_add_card (fun _ ↦ 0) C.marking
+  have h3 := natCard_add_one_of_isTree C.isTree
+  rw [← card_edge_dualGraph (fun _ ↦ 0) C.marking] at h2
+  simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h2 h3
+  omega
 
 /-! ### Isomorphisms -/
 
