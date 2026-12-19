@@ -19,6 +19,8 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
   `ContinuousOn.isFredholm_of_isPreconnected`, for operators into a normed space that is only
   isomorphic to a Hilbert space. Along a preconnected family of operators with closed range and
   finite-dimensional kernel, Fredholmness spreads from one member to all of them.
+* `ContinuousLinearMap.isFredholm_fst`: the projection `E × S → E` is Fredholm for
+  finite-dimensional `S`.
 -/
 
 public section
@@ -46,3 +48,21 @@ theorem ContinuousOn.isFredholm_of_isPreconnected_of_continuousLinearEquiv
       rw [LinearMap.coe_range, LinearMap.coe_range, coe_coe, coe_coe, coe_comp,
         ContinuousLinearEquiv.coe_coe, Set.range_comp]
     exact this ▸ φ.toHomeomorph.isClosedMap _ (hrange y hy)
+
+namespace ContinuousLinearMap
+
+/-- The projection `E × S → E` is a Fredholm operator when `S` is finite-dimensional: it is
+surjective and open, and its kernel `0 × S` is finite-dimensional, with complement the image of
+`inl`. -/
+theorem isFredholm_fst {𝕜 E S : Type*} [NontriviallyNormedField 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    [AddCommGroup S] [Module 𝕜 S] [TopologicalSpace S] [IsTopologicalAddGroup S]
+    [FiniteDimensional 𝕜 S] :
+    IsFredholm (fst 𝕜 E S) := by
+  have : FiniteDimensional 𝕜 (fst 𝕜 E S).ker := by
+    rw [coe_fst, LinearMap.ker_fst]
+    infer_instance
+  exact isQuotientMap_fst.isFredholm
+    (closedComplemented_ker_of_rightInverse _ (inl 𝕜 E S) fun _ ↦ rfl) this
+
+end ContinuousLinearMap
