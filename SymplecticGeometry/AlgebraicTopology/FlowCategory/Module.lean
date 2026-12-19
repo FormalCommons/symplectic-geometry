@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Monoidal.Category
 public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
+public import SymplecticGeometry.Data.Sigma.Basic
 public import TauCeti.Order.Interval.Set.Fin
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
@@ -1080,29 +1081,30 @@ lemma j_a_face (i : Fin ((s.face h).m + 1)) :
   rw [j_face]
   exact congrArg (fun x ↦ h.emb (s.j x)) (Fin.ext ((Fin.val_cast ..).trans (val_a_face h s i)))
 
+/-- The cut pairs of `s.face h` are those of `s`, carried into `t.σ` along `h.emb`. -/
+@[simp]
+lemma cut_face (i : Fin ((s.face h).m + 1)) :
+    (s.face h).cut i = Sigma.map h.emb (fun v ↦ P.cast (h.vertex_eq v))
+      (s.cut (Fin.cast (congrArg (· + 1) (s.m_face h)) i)) := by
+  rw [cut_def, cut_def]
+  exact Sigma.ext (j_a_face h s i)
+    ((s.p_face_heq h i).trans (Generators.cast_heq (h.vertex_eq _) _).symm)
+
 /-- The vertices of `s.face h` are those of `s`, carried into `t.σ`. -/
+@[simp]
 lemma vertices_face : (s.face h).vertices = h.emb '' s.vertices := by
   rw [vertices_def, vertices_def,
     show ⇑(s.face h).j = h.emb ∘ s.j ∘ finCongr (congrArg (· + 1) (s.ℓ_face h)) from
     funext (j_face h s), Set.range_comp, Function.Surjective.range_comp (finCongr _).surjective]
 
-/-- The cut vertices of `s.face h` are those of `s`, carried into `t.σ`. -/
-lemma range_j_comp_a_face : Set.range ((s.face h).j ∘ (s.face h).a) =
-    h.emb '' Set.range (s.j ∘ s.a) := by
-  rw [show (s.face h).j ∘ (s.face h).a =
-      h.emb ∘ (s.j ∘ s.a) ∘ finCongr (congrArg (· + 1) (s.m_face h)) from
-    funext (j_a_face h s), Set.range_comp, Function.Surjective.range_comp (finCongr _).surjective]
-
 /-- The cut pairs of `s.face h`, each a cut vertex with its generator, are those of `s`,
 carried into `t.σ` along `h.emb`. -/
+@[simp]
 lemma cuts_face :
     (s.face h).cuts = Sigma.map h.emb (fun v ↦ P.cast (h.vertex_eq v)) '' s.cuts := by
   rw [cuts_def, cuts_def, ← Function.Surjective.range_comp
     (finCongr (congrArg (· + 1) (s.m_face h))).surjective, ← Set.range_comp]
-  refine congrArg Set.range (funext fun i ↦ ?_)
-  rw [Function.comp_apply, cut_def, Function.comp_apply, cut_def]
-  exact Sigma.ext (j_a_face h s i)
-    ((s.p_face_heq h i).trans (Generators.cast_heq (h.vertex_eq _) _).symm)
+  exact congrArg Set.range (funext (cut_face h s))
 
 /-- A face map raises the codimension by one. -/
 @[simp]
@@ -1405,6 +1407,7 @@ lemma factors_prod : (prod h s₁ s₂).factors = s₁.factors ++ s₂.factors :
   · exact (factor_prod_of_ge h s₁ s₂ _ (by simp)).trans (congrArg s₂.factor (Fin.ext (by simp)))
 
 /-- The vertices of `prod h s₁ s₂` are those of `s₁` and those of `s₂`, carried into `t.σ`. -/
+@[simp]
 lemma vertices_prod : (prod h s₁ s₂).vertices =
     h.embLeft '' s₁.vertices ∪ h.embRight '' s₂.vertices := by
   rw [vertices_def, vertices_def, vertices_def]
@@ -1438,55 +1441,44 @@ lemma j_a_prod_of_ge {i : Fin ((prod h s₁ s₂).m + 1)} (hi : s₁.m ≤ (i : 
   rw [Triple.IsProd.val_embRight]
   congr 3; ext; simp [val_a_prod_of_ge h s₁ s₂ hi]
 
-/-- The cut vertices of `prod h s₁ s₂` are those of `s₁` and those of `s₂`, carried into
-`t.σ`; the last of `s₁` and the first of `s₂` both become the vertex `t₁.n`. -/
-lemma range_j_comp_a_prod : Set.range ((prod h s₁ s₂).j ∘ (prod h s₁ s₂).a) =
-    h.embLeft '' Set.range (s₁.j ∘ s₁.a) ∪ h.embRight '' Set.range (s₂.j ∘ s₂.a) := by
-  have hm := m_prod h s₁ s₂
-  ext v
-  constructor
-  · rintro ⟨i, rfl⟩
-    by_cases hi : (i : ℕ) ≤ s₁.m
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (j_a_prod_of_le h s₁ s₂ hi).symm⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (j_a_prod_of_ge h s₁ s₂ (by omega)).symm⟩
-  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, j_a_prod_of_le h s₁ s₂ (by simp; omega)⟩
-    · refine ⟨⟨s₁.m + x, by omega⟩, (j_a_prod_of_ge h s₁ s₂ (by simp)).trans ?_⟩
-      simp
+/-- The cut pairs of `prod h s₁ s₂` up to the cut `t₁.n` are those of `s₁`, carried into
+`t.σ` along `h.embLeft`. -/
+lemma cut_prod_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    (prod h s₁ s₂).cut i =
+      Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) (s₁.cut ⟨i, by omega⟩) := by
+  rw [cut_def, cut_def]
+  exact Sigma.ext (j_a_prod_of_le h s₁ s₂ hi)
+    ((p_prod_heq_of_le h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_left _) _).symm)
+
+/-- The cut pairs of `prod h s₁ s₂` from the cut `t₁.n` on are those of `s₂`, carried into
+`t.σ` along `h.embRight`. -/
+lemma cut_prod_of_ge {i : Fin ((prod h s₁ s₂).m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    (prod h s₁ s₂).cut i =
+      Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v))
+        (s₂.cut ⟨i - s₁.m, by have := i.isLt; have := m_prod h s₁ s₂; omega⟩) := by
+  rw [cut_def, cut_def]
+  exact Sigma.ext (j_a_prod_of_ge h s₁ s₂ hi)
+    ((p_prod_heq_of_ge h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_right _) _).symm)
 
 /-- The cut pairs of `prod h s₁ s₂`, each a cut vertex with its generator, are those of `s₁` and
 those of `s₂`, carried into `t.σ`; the last pair of `s₁` and the first of `s₂` both become the
 vertex `t₁.n` with the generator of the cut. -/
+@[simp]
 lemma cuts_prod :
     (prod h s₁ s₂).cuts =
       Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) '' s₁.cuts ∪
         Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) '' s₂.cuts := by
   have hm := m_prod h s₁ s₂
-  have hl : ∀ (i : Fin ((prod h s₁ s₂).m + 1)) (hi : (i : ℕ) ≤ s₁.m),
-      (prod h s₁ s₂).cut i =
-        Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) (s₁.cut ⟨i, by omega⟩) := by
-    intro i hi
-    rw [cut_def, cut_def]
-    exact Sigma.ext (j_a_prod_of_le h s₁ s₂ hi)
-      ((p_prod_heq_of_le h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_left _) _).symm)
-  have hr : ∀ (i : Fin ((prod h s₁ s₂).m + 1)) (hi : s₁.m ≤ (i : ℕ)),
-      (prod h s₁ s₂).cut i =
-        Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v))
-          (s₂.cut ⟨i - s₁.m, by omega⟩) := by
-    intro i hi
-    rw [cut_def, cut_def]
-    exact Sigma.ext (j_a_prod_of_ge h s₁ s₂ hi)
-      ((p_prod_heq_of_ge h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_right _) _).symm)
   rw [cuts_def, cuts_def, cuts_def]
   ext x
   constructor
   · rintro ⟨i, rfl⟩
     by_cases hi : (i : ℕ) ≤ s₁.m
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (hl i hi).symm⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (hr i (by omega)).symm⟩
+    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (cut_prod_of_le h s₁ s₂ hi).symm⟩
+    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (cut_prod_of_ge h s₁ s₂ (by omega)).symm⟩
   · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, hl _ (by simp; omega)⟩
-    · refine ⟨⟨s₁.m + x, by omega⟩, (hr _ (by simp)).trans ?_⟩
+    · exact ⟨⟨x, by omega⟩, cut_prod_of_le h s₁ s₂ (by simp; omega)⟩
+    · refine ⟨⟨s₁.m + x, by omega⟩, (cut_prod_of_ge h s₁ s₂ (by simp)).trans ?_⟩
       exact congrArg _ (congrArg s₂.cut (Fin.ext (by simp)))
 
 end prod
