@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.CurveFamily
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The vertical linearization at a fixed point as a linear map
@@ -26,6 +29,13 @@ parameter direction.
   at a map that is smooth on each component and respects the nodes
   (`SymplecticGeometry.StableMap.isRealizedAt_zero`). The realized pairs are closed under
   scalars (`SymplecticGeometry.StableMap.IsRealizedAt.smul`), by reparametrizing the family.
+  The vector field of a realized pair is smooth on each component
+  (`SymplecticGeometry.StableMap.IsRealizedAt.contMDiff_tangentBundle`), as the variation of a
+  smooth family is (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`). When `M`
+  is σ-compact, Hausdorff, boundaryless and modelled on a finite-dimensional space, the realized
+  pairs are also closed under sums (`SymplecticGeometry.StableMap.IsRealizedAt.add`): the sum is
+  realized by following, from each `u₀ z`, a curve with initial velocity the sum of the two vector
+  fields at `z`, given by `SymplecticGeometry.exists_contMDiff_tangentBundle_curves`.
 * `SymplecticGeometry.StableMap.linearizationMap d η u₀ e₀ V hV`: for a submodule `V` of pairs
   each of which is realized (`hV`), the linear map from `V` to sections along `u₀` that sends a
   pair to the vertical linearization along any family that realizes it
@@ -38,9 +48,10 @@ parameter direction.
   `SymplecticGeometry.StableMap.isRegularAt_iff_forall_exists_mem_range` characterizes regular
   points this way, with a submodule that may depend on the section.
 
-*Why a submodule is an input.* Closure of the realized pairs under sums would need a smooth
-family whose variation is the sum of two given ones, which the library does not build. So the
-domain is any submodule of realized pairs, given with the proof that its elements are realized.
+*Why a submodule is an input.* `SymplecticGeometry.StableMap.linearizationMap` is defined for
+any submodule of realized pairs, given with the proof that its elements are realized, and asks
+nothing of `M` beyond what the vertical linearization needs. Closure under sums
+(`SymplecticGeometry.StableMap.IsRealizedAt.add`) uses further hypotheses on `M`.
 
 ## References
 
@@ -145,6 +156,62 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     rfl
   · rw [deriv_comp_mul_left, mul_zero, hė, Prod.smul_snd]
 
+/-- **The variation of a smooth family is a smooth section.** On each component `C i`, the
+variation of a smooth family, as a vector field along `u 0`, is a smooth map into the tangent
+bundle of `M`: it is the partial derivative in `t` of the jointly smooth map
+`(t, y) ↦ u t ⟨i, y⟩` at `t = 0`. -/
+theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
+    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (i : ι) :
+    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u 0 ⟨i, y⟩, variation I u ⟨i, y⟩⟩ : TangentBundle I M) := by
+  -- the partial derivative in the second factor of `(y, t) ↦ u t ⟨i, y⟩` on the constant unit
+  -- vector of `ℝ`, restricted to `t = 0`
+  have hf : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ)) I ∞ fun q : C i × ℝ ↦ u q.2 ⟨i, q.1⟩ :=
+    (isSmoothFamily_iff.1 hu i).comp (contMDiff_snd.prodMk contMDiff_fst)
+  have h := (hf.contMDiffOn (s := Set.univ)).contMDiffOn_totalSpaceMk_mfderiv_snd_apply
+    isOpen_univ (A := fun _ ↦ (1 : ℝ))
+    (((contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℝ ↦ (1 : ℝ))).2 contDiff_const).comp
+      contMDiff_snd).contMDiffOn (m := ∞) le_rfl
+  simp only [variation_def]
+  exact (contMDiffOn_univ.1 h).comp (contMDiff_id.prodMk contMDiff_const)
+
+/-- The vector field of a realized pair is, on each component `C i`, a smooth section of the
+tangent bundle of `M` along `u₀`. -/
+theorem IsRealizedAt.contMDiff_tangentBundle [IsManifold I 1 M]
+    [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)] {d : NodalGluing.FlagPairData ι Flag C}
+    {u₀ : (Σ i, C i) → M} {e₀ : E} {p : (∀ w, TangentSpace I (u₀ w)) × E}
+    (hp : IsRealizedAt I d u₀ e₀ p) (i : ι) :
+    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u₀ ⟨i, y⟩, p.1 ⟨i, y⟩⟩ : TangentBundle I M) := by
+  obtain ⟨u, e, rfl, -, hu, -, -, hξ, -⟩ := isRealizedAt_iff.1 hp
+  simpa only [hξ] using hu.contMDiff_variation i
+
+/-- **The realized pairs are closed under sums.** On a σ-compact Hausdorff boundaryless smooth
+manifold `M` modelled on a finite-dimensional space, if `p` and `q` are realized at `(u₀, e₀)`,
+so is `p + q`. -/
+theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold I ∞ M]
+    [T2Space M] [SigmaCompactSpace M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
+    {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M} {e₀ : E}
+    {p q : (∀ w, TangentSpace I (u₀ w)) × E} (hp : IsRealizedAt I d u₀ e₀ p)
+    (hq : IsRealizedAt I d u₀ e₀ q) :
+    IsRealizedAt I d u₀ e₀ (p + q) := by
+  -- `F (t, v)` is a curve through the base point of `v` with velocity `v`; the sum is realized by
+  -- `t ↦ (z ↦ F (t, (u₀ z, p.1 z + q.1 z)), e₀ + t • (p.2 + q.2))`, which respects the nodes as
+  -- `u₀` and `p.1 + q.1` take equal values at the two points of each node
+  obtain ⟨F, hF, hF0, hF1⟩ := exists_contMDiff_tangentBundle_curves (I := I) (M := M)
+  obtain ⟨u, -, rfl, -, -, -, hn, -, -⟩ := isRealizedAt_iff.1 hp
+  have hs : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u 0 ⟨i, y⟩, (p + q).1 ⟨i, y⟩⟩ : TangentBundle I M) := fun i ↦
+    (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i)
+  refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
+    funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
+    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_, fun z ↦ (variation_def _ z).trans
+    (hF1 _), ?_⟩
+  · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
+      congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
+    exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))
+  · exact (((hasDerivAt_id (0 : ℝ)).smul_const (p + q).2).const_add e₀).deriv.trans (one_smul _ _)
+
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [I.Boundaryless]
   {J : SmoothAlmostComplexStructure I M}
 
@@ -154,8 +221,9 @@ smooth family through `(u₀, e₀)` that respects the nodes `d` (`hV`): the lin
 `(ξ, ė)` to the section `z ↦ linearization η u e z` along `u₀`, for a family `t ↦ (u t, e t)`
 that realizes it. By `linearizationMap_apply` the value does not depend on that family.
 
-The domain is an input because the library does not show that the realized pairs are closed
-under sums; any submodule of realized pairs may be used. -/
+The domain is an input: any submodule of realized pairs may be used. Under the hypotheses of
+`IsRealizedAt.add` the realized pairs are closed under sums, and under scalars by
+`IsRealizedAt.smul`. -/
 def linearizationMap (d : NodalGluing.FlagPairData ι Flag C) (η : Perturbation C E J)
     (u₀ : (Σ i, C i) → M) (e₀ : E) (V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E))
     (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) :
