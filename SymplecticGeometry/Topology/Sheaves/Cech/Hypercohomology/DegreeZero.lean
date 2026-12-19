@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.TotalComplex
+public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Coefficients
 public import TauCeti.Topology.Sheaves.Cech.Hypercohomology
 public import TauCeti.Topology.Sheaves.Cech.LocallyZero
+import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality
 import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 import TauCeti.Algebra.Category.ModuleCat.AB
@@ -53,6 +56,13 @@ complexes is the step of its private `isZero_cechHypercohomology_obj_of_lt_add`.
 
 * `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero`: the isomorphism between
   the Čech hypercohomology of `Q` and the Čech cohomology of `V ↦ H^0(Q(V))`.
+* `TauCeti.Topology.homologyZeroToEvalZero`: the inclusion `H^0(Q(V)) ⟶ Q(V)^0`, as a morphism
+  of presheaves.
+* `TauCeti.Topology.cechComplexHomologyZeroToCechTotalComplex`: for a family `U` of opens, the
+  chain map from the Čech complex of `V ↦ H^0(Q(V))` on `U`, extended by zero to the integers,
+  to the total Čech complex of `Q` on `U`. It is the inverse of
+  `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero` for the truncations `τ^{≤0} Q`, followed
+  by the total Čech map of the inclusion `τ^{≤0} Q ⟶ Q`.
 
 ## Main results
 
@@ -61,6 +71,11 @@ complexes is the step of its private `isZero_cechHypercohomology_obj_of_lt_add`.
   `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero` in the presheaf, which
   `SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality`
   proves.
+* `TauCeti.Topology.extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f`: in each
+  Čech degree `p`, the chain map is the Čech map of the inclusion `H^0(Q(V)) ⟶ Q(V)^0`
+  followed by the inclusion of the term of bidegree `(p, 0)` in the total complex.
+* `TauCeti.Topology.cechComplexHomologyZeroToCechTotalComplex_naturality`: the chain map is
+  natural in `Q`.
 
 ## References
 
@@ -140,6 +155,13 @@ private lemma isIso_cechHypercohomology_map_truncLESequence_f
       fun _ _ ↦ shortExact_truncLESequence_map Q _)
     (isZero_cechHypercohomology_truncLESequence_X₃ Q hH) n
 
+/-- The degree `0` terms `τ^{≤0} Q(V)^0` of the truncations are the cohomology `H^0(Q(V))`,
+naturally in `V`. -/
+private def truncLESequenceX₁IsoHomologyZero :
+    (truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0 ≅ Q ⋙ homologyFunctor _ _ 0 :=
+  NatIso.ofComponents (fun V ↦ (Q.obj V).truncLEXIsoHomology 0)
+    fun f ↦ CochainComplex.truncLEXIsoHomology_hom_naturality _ (Q.map f) 0
+
 /-- **Čech hypercohomology of a complex with Čech-acyclic higher cohomology.** Let `Q` be a
 presheaf of complexes of modules on `X` whose values vanish in negative degrees, and whose
 cohomology presheaves `V ↦ H^q(Q(V))` in positive degrees have zero Čech cohomology in every
@@ -154,9 +176,7 @@ def cechHypercohomologyIsoCechCohomologyHomologyZero
   (asIso ((cechHypercohomology X (ModuleCat.{u} R) n).map (truncLESequence Q).f)).symm ≪≫
     TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero _ _ (truncLESequence Q).X₁ 0
       (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq) n n (zero_add _) ≪≫
-    (cechCohomology X (ModuleCat.{u} R) n).mapIso
-      (NatIso.ofComponents (fun V ↦ (Q.obj V).truncLEXIsoHomology 0)
-        fun f ↦ CochainComplex.truncLEXIsoHomology_hom_naturality _ (Q.map f) 0)
+    (cechCohomology X (ModuleCat.{u} R) n).mapIso (truncLESequenceX₁IsoHomologyZero Q)
 
 /-- The isomorphism `cechHypercohomologyIsoCechCohomologyHomologyZero` is natural in the presheaf
 of complexes. -/
@@ -199,5 +219,159 @@ lemma cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
   congr 3
   ext V : 2
   exact CochainComplex.truncLEXIsoHomology_hom_naturality _ (φ.app V) 0
+
+/-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` of the degree `0` cohomology, which is the kernel of the
+first differential since `Q(V)` vanishes in negative degrees, as a morphism of presheaves. -/
+def homologyZeroToEvalZero : Q ⋙ homologyFunctor _ _ 0 ⟶ Q ⋙ HomologicalComplex.eval _ _ 0 where
+  app V := ((Q.obj V).isoHomologyπ (-1) 0 (by simp)
+    ((Q.obj V).isZero_of_isStrictlyGE 0 (-1) (by omega) |>.eq_of_src _ _)).inv ≫
+      (Q.obj V).iCycles 0
+  naturality V W f := by
+    dsimp
+    rw [isoHomologyπ_inv_naturality_assoc, cyclesMap_i, Category.assoc]
+
+/-- On an open `V`, `homologyZeroToEvalZero` is the inverse of the identification of the
+cycles in degree `0` with `H^0(Q(V))`, followed by the inclusion of the cycles. -/
+lemma homologyZeroToEvalZero_app (V : (Opens X)ᵒᵖ) :
+    (homologyZeroToEvalZero Q).app V =
+      ((Q.obj V).isoHomologyπ (-1) 0 (by simp)
+        ((Q.obj V).isZero_of_isStrictlyGE 0 (-1) (by omega) |>.eq_of_src _ _)).inv ≫
+        (Q.obj V).iCycles 0 :=
+  (rfl)
+
+/-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` is the inverse of `truncLEXIsoHomology` followed by the
+inclusion of the truncation `τ^{≤0} Q(V)` in degree `0`. -/
+private lemma truncLESequenceX₁IsoHomologyZero_inv_comp :
+    (truncLESequenceX₁IsoHomologyZero Q).inv ≫
+        Functor.whiskerRight (truncLESequence Q).f (HomologicalComplex.eval _ _ 0) =
+      homologyZeroToEvalZero Q := by
+  ext V : 2
+  exact (Q.obj V).truncLEXIsoHomology_inv_comp_ιTruncLE_f 0 (-1) (by simp)
+
+variable {ι : Type u} (U : ι → Opens X)
+
+/-- The chain map from the Čech complex of the presheaf `V ↦ H^0(Q(V))`, extended by zero to the
+integers, to the total Čech complex of `Q`. In each Čech degree it is the Čech map of the
+inclusion `H^0(Q(V)) ⟶ Q(V)^0`, followed by the inclusion of the row `0` of the Čech bicomplex
+(`extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f`). -/
+def cechComplexHomologyZeroToCechTotalComplex :
+    ((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extend ComplexShape.embeddingUpNat ⟶
+      (TauCeti.CategoryTheory.cechTotalComplexFunctor U).obj Q :=
+  HomologicalComplex.extendMap
+      ((cechComplexFunctor U).map (truncLESequenceX₁IsoHomologyZero Q).inv)
+      ComplexShape.embeddingUpNat ≫
+    (CochainComplex.shiftFunctorZero' _ (-0) neg_zero).inv.app
+      (((cechComplexFunctor U).obj ((truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0)).extend
+        ComplexShape.embeddingUpNat) ≫
+    (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0
+      (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq)).inv ≫
+    (TauCeti.CategoryTheory.cechTotalComplexFunctor U).map (truncLESequence Q).f
+
+/-- The definition of `cechComplexHomologyZeroToCechTotalComplex`. It is private, as the
+truncations it passes through are. -/
+private lemma cechComplexHomologyZeroToCechTotalComplex_def :
+    cechComplexHomologyZeroToCechTotalComplex Q U =
+      HomologicalComplex.extendMap
+          ((cechComplexFunctor U).map (truncLESequenceX₁IsoHomologyZero Q).inv)
+          ComplexShape.embeddingUpNat ≫
+        (CochainComplex.shiftFunctorZero' _ (-0) neg_zero).inv.app
+          (((cechComplexFunctor U).obj
+            ((truncLESequence Q).X₁ ⋙ HomologicalComplex.eval _ _ 0)).extend
+              ComplexShape.embeddingUpNat) ≫
+        (TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero U (truncLESequence Q).X₁ 0
+          (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq)).inv ≫
+        (TauCeti.CategoryTheory.cechTotalComplexFunctor U).map (truncLESequence Q).f :=
+  (rfl)
+
+/-- In Čech degree `p`, the chain map `cechComplexHomologyZeroToCechTotalComplex` is the Čech map
+of the inclusion `H^0(Q(V)) ⟶ Q(V)^0`, followed by the inclusion of the bidegree `(p, 0)` term
+into the total Čech complex. -/
+lemma extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f (p : ℕ) :
+    (((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extendXIso
+        ComplexShape.embeddingUpNat (i := p) rfl).inv ≫
+        (cechComplexHomologyZeroToCechTotalComplex Q U).f p =
+      ((cechComplexFunctor U).map (homologyZeroToEvalZero Q)).f p ≫
+        ((TauCeti.CategoryTheory.cechComplexFunctorMapIso U
+          (HomologicalComplex.eval _ (ComplexShape.up ℤ) 0)).inv.app Q).f p ≫
+        (((cechComplexFunctor U).obj Q).extendXIso ComplexShape.embeddingUpNat
+          (i := p) rfl).inv.f 0 ≫
+        HomologicalComplex₂.ιTotal
+          (((cechComplexFunctor U).obj Q).extend ComplexShape.embeddingUpNat)
+          (ComplexShape.up ℤ) p 0 p (by simp) := by
+  -- the inclusion of `H^0` factors through the truncations
+  have hφ := (TauCeti.CategoryTheory.cechComplexFunctorMapIso U
+    (HomologicalComplex.eval _ (ComplexShape.up ℤ) 0)).inv.naturality (truncLESequence Q).f
+  have key := TauCeti.CategoryTheory.extendXIso_inv_comp_cechTotalComplexIsoOfIsZero_inv_f U
+    (P := (truncLESequence Q).X₁) 0 (fun V _ hq ↦ isZero_truncLESequence_X₁ Q V hq) p p (by simp)
+  simp only [CochainComplex.shiftFunctorObjXIso, mul_zero, Int.negOnePow_zero, one_smul] at key
+  rw [cechComplexHomologyZeroToCechTotalComplex_def, ← truncLESequenceX₁IsoHomologyZero_inv_comp]
+  simp only [HomologicalComplex.comp_f, CochainComplex.shiftFunctorZero'_inv_app_f]
+  rw [HomologicalComplex.extendMap_f _ _ (i := p) (i' := (p : ℤ)) rfl]
+  simp only [Category.assoc, reassoc_of% key, TauCeti.CategoryTheory.cechTotalComplexFunctor_map,
+    HomologicalComplex₂.ιTotal_map,
+    HomologicalComplex.extendMap_f _ ComplexShape.embeddingUpNat (i := p) (i' := (p : ℤ)) rfl,
+    HomologicalComplex.comp_f]
+  have hφp := congrArg (fun φ ↦ φ.f p) hφ
+  simp only [HomologicalComplex.comp_f, Functor.comp_map, Functor.whiskeringRight_obj_map,
+    Functor.mapHomologicalComplex_map_f, HomologicalComplex.eval_map] at hφp
+  have hext := congrArg (fun φ ↦ φ.f 0) (((cechComplexFunctor U).obj
+    (truncLESequence Q).X₁).extendXIso ComplexShape.embeddingUpNat (i := p) rfl).inv_hom_id
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hext
+  have hc := (cechComplexFunctor U).map_comp (truncLESequenceX₁IsoHomologyZero Q).inv
+    (Functor.whiskerRight (truncLESequence Q).f (HomologicalComplex.eval _ _ 0))
+  erw [Iso.inv_hom_id_assoc]
+  simp only [reassoc_of% hext, ← reassoc_of% hφp]
+  erw [hc, HomologicalComplex.comp_f, Category.assoc]
+  -- the middle term `(truncLESequence Q).X₂` of the cokernel sequences is `Q` by definition
+  rfl
+
+variable {Q} {Q' : (Opens X)ᵒᵖ ⥤ CochainComplex (ModuleCat.{u} R) ℤ}
+  [∀ V, (Q'.obj V).IsStrictlyGE 0]
+
+/-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` is natural in the presheaf of complexes `Q`. -/
+@[reassoc]
+lemma homologyZeroToEvalZero_naturality (φ : Q ⟶ Q') :
+    Functor.whiskerRight φ (homologyFunctor _ _ 0) ≫ homologyZeroToEvalZero Q' =
+      homologyZeroToEvalZero Q ≫ Functor.whiskerRight φ (HomologicalComplex.eval _ _ 0) := by
+  ext V : 2
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, homologyZeroToEvalZero_app,
+    homologyFunctor_map, HomologicalComplex.eval_map]
+  rw [isoHomologyπ_inv_naturality_assoc, cyclesMap_i, Category.assoc]
+
+/-- The chain map `cechComplexHomologyZeroToCechTotalComplex` is natural in the presheaf of
+complexes `Q`. -/
+@[reassoc]
+lemma cechComplexHomologyZeroToCechTotalComplex_naturality (φ : Q ⟶ Q') :
+    HomologicalComplex.extendMap
+        ((cechComplexFunctor U).map (Functor.whiskerRight φ (homologyFunctor _ _ 0)))
+        ComplexShape.embeddingUpNat ≫ cechComplexHomologyZeroToCechTotalComplex Q' U =
+      cechComplexHomologyZeroToCechTotalComplex Q U ≫
+        (TauCeti.CategoryTheory.cechTotalComplexFunctor U).map φ := by
+  ext i : 1
+  by_cases hi : ∃ p : ℕ, (p : ℤ) = i
+  · obtain ⟨p, rfl⟩ := hi
+    rw [← cancel_epi (((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).extendXIso
+      ComplexShape.embeddingUpNat (i := p) rfl).inv, HomologicalComplex.comp_f,
+      HomologicalComplex.comp_f,
+      HomologicalComplex.extendMap_f _ ComplexShape.embeddingUpNat (i := p) (i' := (p : ℤ)) rfl,
+      Category.assoc, Iso.inv_hom_id_assoc, Category.assoc,
+      extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f,
+      reassoc_of% extendXIso_inv_comp_cechComplexHomologyZeroToCechTotalComplex_f,
+      TauCeti.CategoryTheory.cechTotalComplexFunctor_map, HomologicalComplex₂.ιTotal_map,
+      HomologicalComplex.extendMap_f _ ComplexShape.embeddingUpNat (i := p) (i' := (p : ℤ)) rfl]
+    have hext := congrArg (fun φ ↦ φ.f 0) (((cechComplexFunctor U).obj Q).extendXIso
+      ComplexShape.embeddingUpNat (i := p) rfl).inv_hom_id
+    have hφ := congrArg (fun ψ ↦ ψ.f p) ((TauCeti.CategoryTheory.cechComplexFunctorMapIso U
+      (HomologicalComplex.eval _ (ComplexShape.up ℤ) 0)).inv.naturality φ)
+    have hi := congrArg (fun ψ ↦ ψ.f p) ((cechComplexFunctor U).congr_map
+      (homologyZeroToEvalZero_naturality φ))
+    simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f, Functor.comp_map,
+      Functor.whiskeringRight_obj_map, Functor.mapHomologicalComplex_map_f,
+      HomologicalComplex.eval_map, Functor.map_comp] at hext hφ hi
+    simp only [HomologicalComplex.comp_f, Category.assoc, reassoc_of% hext, ← reassoc_of% hφ,
+      reassoc_of% hi]
+  · apply IsZero.eq_of_src
+    exact ((cechComplexFunctor U).obj (Q ⋙ homologyFunctor _ _ 0)).isZero_extend_X
+      ComplexShape.embeddingUpNat i fun p hp ↦ hi ⟨p, hp⟩
 
 end TauCeti.Topology

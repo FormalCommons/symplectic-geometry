@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
-import TauCeti.Algebra.Homology.Embedding.CochainComplex
+public import TauCeti.Algebra.Homology.Embedding.CochainComplex
 
 /-!
 # Canonical truncations of cochain complexes bounded above in cohomology
@@ -21,6 +21,11 @@ The double truncation `(K.truncGE n).truncLE n` is concentrated in degree `n`, w
 the cohomology `H^n(K)` (`CochainComplex.truncLETruncGEXIsoHomology`), naturally in `K`. This
 composes Tau Ceti's `CochainComplex.truncLEXIsoHomology`, for the complex `K.truncGE n`, with the
 isomorphism that `K ⟶ K.truncGE n` induces on cohomology in degree `n`.
+
+For a complex `K` strictly bounded below by `n`, Tau Ceti's
+`CochainComplex.truncLEXIsoHomology` identifies the degree `n` term of `K.truncLE n` with
+`H^n(K)`; followed by the inclusion of the truncation, its inverse is the inclusion of `H^n(K)`,
+the cycles in degree `n`, into `K.X n` (`CochainComplex.truncLEXIsoHomology_inv_comp_ιTruncLE_f`).
 
 For a functor `F : J ⥤ A ⥤ CochainComplex C ℤ`, the instance
 `CochainComplex.isStrictlyLE_comp_evaluation_obj_obj` passes a bound `≤ N` on the terms of
@@ -55,6 +60,20 @@ instance isLE_truncGE (K : CochainComplex C ℤ) [∀ i, K.HasHomology i] (a b :
     exact (exactAt_iff_of_quasiIsoAt (K.πTruncGE a) i).1
       (K.exactAt_of_isLE b i hi)
   · exact (K.truncGE a).exactAt_of_isGE a i h
+
+/-- For a complex strictly bounded below by `n`, the inverse of
+`CochainComplex.truncLEXIsoHomology` followed by the inclusion of the truncation in degree `n`
+is the inclusion of `H^n(K)`, the cycles in degree `n`, into `K.X n`. -/
+@[reassoc]
+lemma truncLEXIsoHomology_inv_comp_ιTruncLE_f (K : CochainComplex C ℤ) [∀ i, K.HasHomology i]
+    (n : ℤ) [K.IsStrictlyGE n] (i : ℤ) (hi : i + 1 = n) :
+    (K.truncLEXIsoHomology n).inv ≫ (K.ιTruncLE n).f n =
+      (K.isoHomologyπ i n (by simp; omega)
+        ((K.isZero_of_isStrictlyGE n i (by omega)).eq_of_src _ _)).inv ≫ K.iCycles n := by
+  rw [Iso.inv_comp_eq, ← cancel_epi ((K.truncLE n).iCycles n),
+    iCycles_truncLEXIsoHomology_hom_assoc,
+    HomologicalComplex.homologyπ_naturality_assoc, HomologicalComplex.isoHomologyπ_hom_inv_id_assoc,
+    HomologicalComplex.cyclesMap_i]
 
 section Abelian
 
