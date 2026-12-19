@@ -15,6 +15,7 @@ public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 public import TauCeti.Topology.Category.TopCat.Cech.Nerve
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Small
+import SymplecticGeometry.AlgebraicTopology.AlternatingCofaceMapComplex
 
 /-!
 # The twisted Čech–singular double complex
@@ -53,6 +54,12 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   factors, and the extensionality lemma `cechSingularBicomplex_hom_ext`. The projections are
   chain maps, so they commute with the second differential; on elements, Tau Ceti's
   `HomologicalComplex.Hom.comm_apply` says so.
+* `SymplecticGeometry.cechSingularBicomplexRowIso L U q`: the row of the double complex in
+  singular degree `q` is, with identity components, the alternating coface map complex of the
+  cosimplicial module of degree `q` cochains. It is the general comparison
+  `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso` for evaluation in
+  degree `q`, and lets results on alternating coface map complexes, such as Tau Ceti's
+  `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -340,6 +347,39 @@ lemma cechSingularBicomplex_d_f_apply (p q : ℕ) (b : Fin (p + 2) → ι)
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularBicomplex_d_π,
     ← HomologicalComplex.eval_map, Functor.map_sum]
   simp
+
+/-- The row of the double complex in singular degree `q` is the alternating coface map complex
+of the cosimplicial module `cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q` of
+degree `q` cochains. The components are identities (`cechSingularBicomplexRowIso_hom_f`,
+`cechSingularBicomplexRowIso_inv_f`). -/
+def cechSingularBicomplexRowIso (q : ℕ) :
+    ((HomologicalComplex.eval _ _ q).mapHomologicalComplex _).obj (cechSingularBicomplex L U) ≅
+      (AlgebraicTopology.alternatingCofaceMapComplex _).obj
+        (cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q) :=
+  (AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso
+    (HomologicalComplex.eval _ _ q)).app (cechSingularCosimplicial L U)
+
+/-- The components of `cechSingularBicomplexRowIso` are identities: the `eqToHom` of the
+equation `cechSingularBicomplex_X`, which holds by definition. -/
+@[simp]
+lemma cechSingularBicomplexRowIso_hom_f (q p : ℕ) :
+    (cechSingularBicomplexRowIso L U q).hom.f p =
+      eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q) (cechSingularBicomplex_X L U p)) :=
+  -- Here `cechSingularBicomplex` unfolds, so the equation is `rfl` and its `eqToHom` is the
+  -- identity.
+  (AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_hom_app_f _ _ p).trans
+    (eqToHom_refl _ _).symm
+
+/-- The components of the inverse of `cechSingularBicomplexRowIso` are identities: the `eqToHom`
+of the equation `cechSingularBicomplex_X`, which holds by definition. -/
+@[simp]
+lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
+    (cechSingularBicomplexRowIso L U q).inv.f p =
+      eqToHom (congrArg (fun K ↦ HomologicalComplex.X K q) (cechSingularBicomplex_X L U p)).symm :=
+  -- Here `cechSingularBicomplex` unfolds, so the equation is `rfl` and its `eqToHom` is the
+  -- identity.
+  (AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_inv_app_f _ _ p).trans
+    (eqToHom_refl _ _).symm
 
 /-- The total complex of the twisted Čech–singular double complex. -/
 abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=
