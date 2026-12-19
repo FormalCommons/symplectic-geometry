@@ -22,13 +22,11 @@ and shows that the homotopy colimit of the glued values is pure.
 ## Main definitions
 
 * `SymplecticGeometry.IsConvexSupCover U`: the family of open sets `U : S → Opens X` covers `X`,
-  is convex along the order of `S`, and is closed under joins.
+  is convex along the order of `S`, and is closed under joins. A monotone family with a member
+  equal to `X` is one (`SymplecticGeometry.isConvexSupCover_of_monotone`).
 
 ## Main results
 
-* `TopCat.KPresheaf.isPure_comp_hocolimFunctor_iff`: if the values `K ↦ F(K)[I]` of a K-presheaf
-  of interval diagrams of `ℤ`-graded cochain complexes are pure, then their homotopy colimit is
-  pure exactly when its stalk cohomology vanishes outside degree `0`.
 * `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_isGreatest`: the homotopy colimit is pure if the
   values are attached to subsets `U s` as in Pardon's gluing (acyclic stalks off `U s ∩ U t`,
   quasi-isomorphisms on stalks for the arrows shrinking an interval at its upper end), the family
@@ -43,11 +41,10 @@ The two theorems on purity are the `ℤ`-graded counterparts of Tau Ceti's
 `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`
 (`TauCeti/Topology/Sheaves/KSheaf/Pure/Gluing.lean`), for chain complexes indexed by `ℕ`, and
 their proofs follow Tau Ceti's. Where every `U s` misses a point, the stalk of the homotopy colimit
-is acyclic by `TauCeti.IntervalDiagram.isGE_hocolim`, in place of Tau Ceti's
-`TauCeti.IntervalDiagram.exactAt_extend_total`. The criterion `isPure_comp_hocolimFunctor_iff`
-plays the part of Tau Ceti's
-`TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_iff`, with the
-condition in all nonzero degrees instead of the negative ones.
+is acyclic by `TauCeti.IntervalDiagram.acyclic_hocolim`, in place of Tau Ceti's
+`TauCeti.IntervalDiagram.exactAt_extend_total`, and the stalk criterion
+`TopCat.KPresheaf.isPure_comp_hocolimFunctor_iff` of `KSheaf/Hocolim.lean` plays the part of
+Tau Ceti's `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_iff`.
 
 ## References
 
@@ -83,6 +80,14 @@ theorem isConvexSupCover_const_top {X : Type*} [TopologicalSpace X] {S : Type*}
   inf_le_of_le_of_le _ _ _ _ _ := inf_le_left
   inf_le_sup _ _ := inf_le_left
 
+/-- A monotone family of open sets with a member equal to `⊤` is a convex sup-closed cover. -/
+theorem isConvexSupCover_of_monotone {X : Type*} [TopologicalSpace X] {S : Type*}
+    [SemilatticeSup S] {U : S → Opens X} (hU : Monotone U) {s₀ : S} (hs₀ : U s₀ = ⊤) :
+    IsConvexSupCover U where
+  iSup_eq_top := top_unique (hs₀ ▸ le_iSup U s₀)
+  inf_le_of_le_of_le _ _ _ hst _ := inf_le_left.trans (hU hst)
+  inf_le_sup _ _ := inf_le_left.trans (hU le_sup_left)
+
 end SymplecticGeometry
 
 namespace TopCat.KPresheaf
@@ -94,22 +99,6 @@ variable {X : TopCat.{w}} [T2Space X] {C : Type u} [Category.{v} C] [Abelian C]
 section PartialOrder
 
 variable [PartialOrder S] (F : KPresheaf (IntervalDiagram S (CochainComplex C ℤ)) X)
-
-/-- **The homotopy colimit of pure homotopy K-sheaves is pure exactly when its stalks are
-concentrated in degree `0`.** Let `S` be a finite partially ordered set and `F` a K-presheaf of
-interval diagrams on `S` of cochain complexes whose values `K ↦ F(K)[I]` are pure homotopy
-K-sheaves. Then the homotopy colimits `K ↦ hocolim F(K)` form a pure homotopy K-sheaf if and only
-if the cohomology of every stalk `hocolim F({x})` vanishes outside degree `0`. -/
-theorem isPure_comp_hocolimFunctor_iff
-    (hF : ∀ I : NonemptyInterval S, IsPure (F ⋙ (evaluation _ _).obj (op I))) :
-    IsPure (F ⋙ hocolimFunctor S C) ↔
-      ∀ (x : X) {i : ℤ}, i ≠ 0 → ((F ⋙ hocolimFunctor S C).obj (op {x})).ExactAt i :=
-  ⟨fun h x _ hi ↦ h.exactAt_singleton x hi, fun h ↦
-    { toIsHomotopyKSheaf :=
-        isHomotopyKSheaf_comp_hocolimFunctor F fun I ↦ (hF I).toIsHomotopyKSheaf
-      exactAt_singleton := h
-      locallyBoundedBelow :=
-        LocallyBoundedBelow.comp_hocolimFunctor fun I ↦ (hF I).locallyBoundedBelow }⟩
 
 /-- **The homotopy colimit of pure homotopy K-sheaves supported along an order-connected family is
 pure.** Let `S` be a finite partially ordered set and `F` a K-presheaf of interval diagrams on `S`
@@ -133,10 +122,8 @@ theorem isPure_comp_hocolimFunctor_of_isGreatest
   by_cases hx : {s | x ∈ U s}.Nonempty
   swap
   · -- No `U s` contains `x`, so every value of the stalk diagram at `x` is acyclic, and so is its
-    -- homotopy colimit, which has no cohomology below any degree.
-    have := isGE_hocolim (F.obj (op {x})) (i + Nat.card S) fun I ↦
-      (CochainComplex.isGE_iff _ _).2 fun j _ ↦ hA₀ x I.unop (fun h ↦ hx ⟨_, h.1⟩) j
-    exact CochainComplex.exactAt_of_isGE _ (i + Nat.card S + 1 - Nat.card S) i (by omega)
+    -- homotopy colimit.
+    exact acyclic_hocolim _ (fun I ↦ hA₀ x I.unop fun h ↦ hx ⟨_, h.1⟩) i
   obtain ⟨m, hm⟩ := hm x hx
   -- The value at the greatest index `m` computes the stalk of the homotopy colimit.
   have := quasiIso_vertexHocolimι_singleton F U hU hm (hA₀ x) (hA x)
