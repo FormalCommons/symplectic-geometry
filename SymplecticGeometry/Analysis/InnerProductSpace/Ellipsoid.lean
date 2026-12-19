@@ -28,6 +28,8 @@ the two descriptions agree.
 * `QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace`: a positive definite form
   `Q` on a real normed space of dimension `n` satisfies `Q (L u) = ‖u‖ ^ 2` for a continuous
   linear equivalence `L` from `EuclideanSpace ℝ (Fin n)`; the second result follows from it.
+* `QuadraticMap.PosDef.exists_pos_mul_norm_sq_le`: a positive definite form on a
+  finite-dimensional real normed space is at least a positive multiple of `‖x‖ ^ 2`.
 
 ## Implementation notes
 
@@ -81,6 +83,23 @@ theorem QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace
   rw [φ.symm.map_app, EuclideanSpace.real_norm_sq_eq]
   simp [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply', Matrix.dotProduct_self_eq_sum_sq]
+
+/-- **A positive definite form is coercive.** If `V` is a real normed space of finite dimension,
+a positive definite quadratic form `Q` on `V` is bounded below by a positive multiple of the squared
+norm: `m * ‖x‖ ^ 2 ≤ Q x` for some `m > 0`. -/
+theorem QuadraticMap.PosDef.exists_pos_mul_norm_sq_le
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {Q : QuadraticForm ℝ V} (hQ : Q.PosDef) : ∃ m > 0, ∀ x, m * ‖x‖ ^ 2 ≤ Q x := by
+  obtain ⟨L, hL⟩ := hQ.exists_continuousLinearEquiv_euclideanSpace rfl
+  set C := ‖(L : EuclideanSpace ℝ (Fin (Module.finrank ℝ V)) →L[ℝ] V)‖ + 1
+  refine ⟨1 / C ^ 2, by positivity, fun x ↦ ?_⟩
+  obtain ⟨u, rfl⟩ := L.surjective x
+  rw [hL u, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity), ← mul_pow]
+  -- `‖L u‖ ≤ ‖L‖ * ‖u‖ < C * ‖u‖`, with the norm of `L` as a continuous linear map.
+  have h := (L : EuclideanSpace ℝ (Fin (Module.finrank ℝ V)) →L[ℝ] V).le_opNorm u
+  rw [ContinuousLinearEquiv.coe_coe] at h
+  have : ‖L u‖ ≤ ‖u‖ * C := by nlinarith [norm_nonneg u]
+  exact pow_le_pow_left₀ (norm_nonneg _) this 2
 
 variable [FiniteDimensional ℝ E]
 
