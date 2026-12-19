@@ -46,7 +46,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-  {n : WithTop ℕ∞} [IsManifold I ∞ M] [IsManifold I' ∞ N]
+  {n : WithTop ℕ∞} [IsManifold I 1 M] [IsManifold I' 1 N]
 
 /-- **The product of two smooth tangent endomorphism fields**: the field of endomorphisms of the
 tangent bundle of `M × N` which is `f` on the tangent vectors of `M` and `g` on those of `N`. -/

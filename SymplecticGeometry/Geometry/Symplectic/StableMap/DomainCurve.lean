@@ -16,8 +16,9 @@ public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Submersion.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.TangentProdMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.LinearAlgebra.Complex.LinearPart
 
@@ -417,17 +418,12 @@ private theorem trivialEndomorphism_apply (p : B × S) (v : TangentSpace (I.prod
 
 /-- The complex structure of `S` on the vertical tangent spaces of `B × S → B`. -/
 private def trivialVerticalStructure (p : B × S) :
-    AlmostComplexStructure (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (Prod.fst ∘ id) p).ker where
-  toLinearMap := (trivialEndomorphism (I := I) p).toLinearMap.restrict fun v hv ↦ by
-    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Function.comp_id,
-      TauCeti.mfderiv_fst_apply] at hv ⊢
-    rw [ContinuousLinearMap.coe_coe, trivialEndomorphism_apply]
-    rfl
+    AlmostComplexStructure (mfderiv (I.prod 𝓘(ℝ, ℂ)) I Prod.fst p).ker where
+  toLinearMap := (trivialEndomorphism (I := I) p).toLinearMap.restrict fun v _ ↦ by
+    rw [mem_ker_mfderiv_fst_iff, ContinuousLinearMap.coe_coe, trivialEndomorphism_apply]
   square_neg := by
     ext ⟨v, hv⟩
-    have h := hv
-    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, Function.comp_id,
-      TauCeti.mfderiv_fst_apply] at h
+    have h := mem_ker_mfderiv_fst_iff.1 hv
     simp only [LinearMap.comp_apply, LinearMap.restrict_apply, LinearMap.neg_apply,
       LinearMap.id_apply, NegMemClass.coe_neg, ContinuousLinearMap.coe_coe,
       trivialEndomorphism_apply]
@@ -443,7 +439,7 @@ private def trivialVerticalStructure (p : B × S) :
 /-- The complex structure `trivialVerticalStructure` is the restriction of
 `trivialEndomorphism`. -/
 private theorem trivialVerticalStructure_apply (p : B × S)
-    (v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (Prod.fst ∘ id) p).ker) :
+    (v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I Prod.fst p).ker) :
     (trivialVerticalStructure p v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) =
       trivialEndomorphism (I := I) p v :=
   (rfl)
@@ -476,9 +472,14 @@ theorem NodalCurveFamily.trivial_proj : (NodalCurveFamily.trivial I B S).proj = 
 theorem NodalCurveFamily.trivial_incl : (NodalCurveFamily.trivial I B S).incl = id :=
   (rfl)
 
+/-- The vertical tangent vectors of the trivial family are those with zero component in `B`. -/
+theorem NodalCurveFamily.mem_trivial_verticalSpace_iff {p : B × S}
+    {v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p} :
+    v ∈ (NodalCurveFamily.trivial I B S).verticalSpace p ↔ (v : E × ℂ).1 = 0 :=
+  mem_ker_mfderiv_fst_iff
+
 /-- The complex structure of the fibres of the trivial family is that of `S`: on a vertical
 tangent vector it is multiplication by `i` on the component in `S`. -/
-@[simp]
 theorem NodalCurveFamily.trivial_verticalStructure_apply (p : B × S)
     (v : (NodalCurveFamily.trivial I B S).verticalSpace p) :
     ((NodalCurveFamily.trivial I B S).verticalStructure p v :
