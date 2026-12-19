@@ -176,6 +176,17 @@ lemma gr_p_factor (i : Fin s.m) : P.gr (s.factor i).p = P.gr (s.p i.castSucc) :=
 lemma gr_q_factor (i : Fin s.m) : P.gr (s.factor i).q = P.gr (s.p i.succ) :=
   Triple.gr_q_restrict ..
 
+/-- Two factors of strata of the same triple are equal when they have the same dimension, take
+the same vertices of `t.σ`, and have the same generators at their ends. -/
+lemma factor_eq_factor {s' : Stratum t} (i : Fin s.m) (i' : Fin s'.m)
+    (hn : (s.factor i).n = (s'.factor i').n)
+    (he : ∀ x, s.factorEmb i x = s'.factorEmb i' (Fin.cast (congrArg (· + 1) hn) x))
+    (hp : s.p i.castSucc ≍ s'.p i'.castSucc) (hq : s.p i.succ ≍ s'.p i'.succ) :
+    s.factor i = s'.factor i' :=
+  Triple.ext hn (face_heq_face _ _ _ hn he)
+    ((s.p_factor_heq i).trans (hp.trans (s'.p_factor_heq i').symm))
+    ((s.q_factor_heq i).trans (hq.trans (s'.q_factor_heq i').symm))
+
 /-- The factors of a stratum, in order: the triples `(σ|[j (a (i - 1)) … j (a i)], p (i - 1), p i)`
 for `1 ≤ i ≤ m`. -/
 def factors : List (Triple P) := List.ofFn s.factor
@@ -188,6 +199,12 @@ lemma length_factors : s.factors.length = s.m := List.length_ofFn
 @[simp]
 lemma getElem_factors (i : ℕ) (hi : i < s.factors.length) :
     s.factors[i] = s.factor ⟨i, by simpa using hi⟩ := List.getElem_ofFn ..
+
+/-- The factors of a stratum are those before the `c`-th, the `c`-th, and those after it. -/
+lemma take_append_factor_cons_drop (c : Fin s.m) :
+    s.factors.take c ++ s.factor c :: s.factors.drop (c + 1) = s.factors := by
+  conv_rhs => rw [← List.take_append_drop c s.factors]
+  rw [List.drop_eq_getElem_cons (i := c) (by simp), getElem_factors]
 
 @[simp]
 lemma mem_factors {t' : Triple P} : t' ∈ s.factors ↔ ∃ i, s.factor i = t' := List.mem_ofFn' ..
