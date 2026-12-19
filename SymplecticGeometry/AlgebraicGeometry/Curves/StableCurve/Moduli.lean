@@ -420,7 +420,9 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
       have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ :=
         p.injective.comp_injOn (q.injOn_getD_of_eq_none ha)
       rw [markSectionFun_of_eq_none_of_eq_some ha hb]
-      exact (tendsto_crossRatio_crossRatioOfPair hab (by simp [ha, hb]) hinj).comp hq
+      have hpab : p ((q a).getD i) = p ((q b).getD i) := by simp [ha, hb]
+      exact (tendsto_crossRatio_crossRatioOfPair hab hpab
+        fun _ hm₁ hm₂ h ↦ hm₂ (hinj hm₁ (Ne.symm hab) (h.trans hpab))).comp hq
   refine mem_closure_of_tendsto hlim ?_
   filter_upwards [hev] with z hz
   exact ⟨p.optionElim z hz, funext fun q ↦ by simp [crossRatios_apply, g]⟩

@@ -28,9 +28,9 @@ cluster at a node (McDuff–Salamon, Appendix D):
   (`OnePoint.tendsto_crossRatio_update_of_tendsto_of_forall_ne`);
 * if exactly two points, at the positions `i` and `j`, converge to the same limit, the cross
   ratio tends to `OnePoint.crossRatioOfPair 𝕜 i j`, also when the two other points come
-  together (`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto`). Where the two other
-  points of the limit differ, and the filter is that of neighbourhoods of the limit within the
-  injective quadruples, this is `OnePoint.tendsto_crossRatio_crossRatioOfPair`.
+  together (`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto`). For the filter of
+  neighbourhoods of the limit within the injective quadruples, this is
+  `OnePoint.tendsto_crossRatio_crossRatioOfPair`.
 
 In none of them are the limits of the other points required to be distinct.
 
@@ -331,16 +331,16 @@ theorem tendsto_crossRatio_crossRatioOfPair_of_tendsto {x : ι → Fin 4 → One
   · intro m hm₁ hm₂ h
     exact hne m hm₁ hm₂ (smul_left_cancel g (by rw [hgp, hgp, h]))
 
-/-- **The cross ratio at a quadruple with one coincidence.** At a quadruple `p` whose points are
-distinct except that `p i = p j`, the cross ratio of distinct points `x` tends to
-`crossRatioOfPair 𝕜 i j` as `x` tends to `p`. -/
+/-- **The cross ratio at a quadruple with one coincidence.** At a quadruple `p` with `p i = p j`
+for positions `i ≠ j`, whose two other points differ from `p i` (they may coincide with each
+other), the cross ratio of injective quadruples `x` tends to `crossRatioOfPair 𝕜 i j` as `x`
+tends to `p`. -/
 theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j : Fin 4} (hij : i ≠ j)
-    (hp : p i = p j) (hinj : Set.InjOn p {i}ᶜ) :
+    (hp : p i = p j) (hne : ∀ m, m ≠ i → m ≠ j → p m ≠ p i) :
     Tendsto (fun x : Fin 4 → OnePoint 𝕜 ↦ crossRatio (x 0) (x 1) (x 2) (x 3))
       (𝓝[{x | Injective x}] p) (𝓝 (crossRatioOfPair 𝕜 i j)) :=
   tendsto_crossRatio_crossRatioOfPair_of_tendsto hij self_mem_nhdsWithin
-    (fun m ↦ (continuous_apply m).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hp
-    (fun _ hm₁ hm₂ h ↦ hm₂ (hinj hm₁ (Ne.symm hij) (h.trans hp)))
+    (fun m ↦ (continuous_apply m).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hp hne
 
 end ProperField
 

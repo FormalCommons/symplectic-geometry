@@ -22,9 +22,10 @@ same proof: the Möbius transformation depends continuously on `(a, b, c)` by
 `OnePoint.pslHomeomorphDistinctTriples`, and the cross ratio is its inverse applied to `d`.
 
 `OnePoint.crossRatioOfPair i j` is the limit of the cross ratio of injective quadruples at a
-quadruple whose points are distinct except for one pair of positions `{i, j}`: `0` for `{0, 3}`
-and `{1, 2}`, `1` for `{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`. That it is the
-limit is proved in `SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster`
+quadruple whose points at the positions `i` and `j` coincide and differ from the two others: `0`
+for `{0, 3}` and `{1, 2}`, `1` for `{1, 3}` and `{0, 2}`, and `∞` for `{2, 3}` and `{0, 1}`.
+That it is the limit is proved in
+`SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster`
 (`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto` for any filter, and
 `OnePoint.tendsto_crossRatio_crossRatioOfPair` at a neighbourhood of the quadruple). Its values on
 complementary pairs agree (`OnePoint.crossRatioOfPair_eq_of_pairwise_ne`). The compactification of
