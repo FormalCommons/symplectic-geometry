@@ -125,7 +125,7 @@ theorem map_mayerVietorisδ_comp_uliftHomologyIso_hom (M : ModuleCat.{v} k) (n m
         (X₁.uliftHomologyIso.{w, v, u} M m).hom =
       (X₄.uliftHomologyIso.{w, v, u} M n).hom ≫
         mayerVietorisδ ((ModuleCat.uliftFunctor.{u} k).obj M) (sq.map uliftFunctor.{u}) n m h := by
-  rw [uliftHomologyIso_hom_eq, uliftHomologyIso_hom_eq, Category.assoc,
+  rw [uliftHomologyIso_hom, uliftHomologyIso_hom, Category.assoc,
     ← mayerVietorisδ_comp_homologyMap_chainComplexUliftIso_hom,
     mayerVietorisδ_functor_naturality_assoc]
 

@@ -168,7 +168,8 @@ lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
     (HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
       (ModuleCat.uliftFunctor.{u} k) hS
       (hS.map_of_exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _)) n m hnm).symm
-  rw [uliftHomologyIso_hom, SSet.uliftHomologyIso_hom]
+  rw [uliftHomologyIso_hom, SSet.uliftHomologyIso_hom, SSet.homologyMapCoefficientsIso_hom,
+    Category.assoc, ← HomologicalComplex.homologyMap_comp, ← SSet.mapChainComplexUliftIso_hom]
   rw [homologyδ, homologyδ, ← cancel_epi
       (((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
         (P.chainComplex M)),
