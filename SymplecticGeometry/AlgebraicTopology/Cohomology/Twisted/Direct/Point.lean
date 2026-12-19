@@ -94,6 +94,8 @@ theorem cohomologyPullback_eq_zero_of_nullhomotopic {X Y : TopCat.{u}} {f : X �
   obtain ⟨y, ⟨H⟩⟩ := hf
   let a : X ⟶ TopCat.of PUnit.{u + 1} := TopCat.ofHom (ContinuousMap.const X PUnit.unit)
   let b : TopCat.of PUnit.{u + 1} ⟶ Y := TopCat.ofHom (ContinuousMap.const _ y)
+  -- The underlying continuous map of `a ≫ b` is `ContinuousMap.const X y` by definition, so `H`
+  -- is a homotopy from `f` to `a ≫ b`.
   have H' : TopCat.Homotopy f (a ≫ b) := H
   have hb : cohomologyPullback b L n = 0 :=
     (isZero_cohomology_of_unique ((pullback b.hom).obj L) hn).eq_of_tgt _ _
