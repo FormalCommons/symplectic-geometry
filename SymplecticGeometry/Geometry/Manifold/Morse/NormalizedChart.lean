@@ -26,8 +26,10 @@ When `m = λ` these are the coordinates of negative weight, and the map is the n
 * `TauCeti.MorseChart.normalizedChartTake_eq_zero_iff`: it vanishes at `y` exactly when the
   first `m` coordinates of `ψ y` do.
 * `TauCeti.MorseChart.continuousOn_normalizedChartTake`: it is continuous on the chart source.
-* `TauCeti.MorseChart.apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero`: for `m = λ`, on its
-  zero set in the chart source, `f y = f x + ‖ψ y‖²`.
+
+For `m = λ`, the value of `f` on the zero set of this map in the chart source is
+`TauCeti.MorseChart.apply_eq_add_norm_sq_of_take_eq_zero`
+(`SymplecticGeometry/Geometry/Manifold/Morse/DescendingCell.lean`).
 
 ## References
 
@@ -83,20 +85,6 @@ theorem continuousOn_normalizedChartTake :
   rw [normalizedChartTake_def, ← normalizedChart_source]
   exact (EuclideanSpace.continuous_take hm).comp_continuousOn
     φ.normalizedChart.toOpenPartialHomeomorph.continuousOn
-
-/-- **On the zero set of the negative coordinates, `f` is its critical value plus the square of the
-norm of the normalized chart.** If `m` is the Morse index of `x` and the first `m` normalized
-coordinates vanish at a point `y` of the chart source, then `f y = f x + ‖ψ y‖²`. -/
-theorem apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero
-    (hidx : manifoldMorseIndex 𝓘(ℝ, E) f x = m) {y : M} (hy : y ∈ φ.toChart.source)
-    (h0 : φ.normalizedChartTake hm y = 0) :
-    f y = f x + ‖φ.normalizedChart y‖ ^ 2 := by
-  rw [φ.eq_quadratic_normalizedChart hy, EuclideanSpace.real_norm_sq_eq, hidx]
-  refine congrArg (f x + ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
-  split_ifs with hj
-  · rw [(φ.normalizedChartTake_eq_zero_iff hm).1 h0 j hj]
-    ring
-  · rw [one_mul]
 
 end MorseChart
 
