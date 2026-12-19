@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
+import Mathlib.Geometry.RingedSpace.Stalks
 
 /-!
 # Restricting sheaves to an open subset
@@ -19,9 +20,9 @@ so the restriction of `ι_* G` to `U` is `G` again. This file records this as a 
 isomorphism, first for any open embedding in place of `ι`.
 
 The file also compares stalks: a morphism of sheaves whose restriction to `U` is an isomorphism
-is an isomorphism on the stalks at the points of `U`. The injectivity half of the proof follows
-Mathlib's `TopCat.Presheaf.stalkFunctor_map_injective_of_app_injective`, with sections shrunk
-into `U`.
+is an isomorphism on the stalks at the points of `U`. The proof identifies these stalks with those
+of the restrictions by Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, as Tau
+Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
 
 ## Main declarations
 
@@ -36,9 +37,7 @@ into `U`.
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`).
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
-  that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`,
-  since the opens inside `U` are cofinal among the neighbourhoods of such a point
-  (`TopologicalSpace.Opens.isIso_app_of_isIso_sheafRestrict_map` gives its components on them).
+  that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -135,62 +134,30 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
 
 section Stalks
 
-variable {C : Type u} [Category.{v} C] {X : TopCat.{v}} (U : Opens X)
+variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} (U : Opens X)
 
-/-- If a morphism of sheaves `φ` restricts to an isomorphism on an open subset `U`, then its
-component on every open `W ⊆ U` is an isomorphism. -/
-theorem isIso_app_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
-    [IsIso (U.sheafRestrict.map φ)] {W : Opens X} (hW : W ≤ U) : IsIso (φ.hom.app (op W)) := by
-  have h : U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj W) = W := by
-    rw [Opens.functor_map_eq_inf]; exact inf_eq_left.2 hW
-  have := (inferInstance :
-    IsIso ((U.sheafRestrict.map φ).hom.app (op ((Opens.map U.inclusion').obj W))))
-  rw [sheafRestrict_map_hom_app] at this
-  -- `rw [h] at this` fails: the open on the left lives in `Opens U`, under two spellings of `U`
-  have key (V : Opens X) (hV : V = W) (hφ : IsIso (φ.hom.app (op V))) :
-      IsIso (φ.hom.app (op W)) := by
-    subst hV; exact hφ
-  exact key _ h this
-
-/-- If a morphism of sheaves `φ`, with values in a concrete category whose forgetful functor
-preserves filtered colimits and reflects isomorphisms, restricts to an isomorphism on an open
-subset `U`, then it induces an isomorphism on the stalk at every point of `U`. -/
-theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map [Limits.HasColimits C]
-    {FC : C → C → Type*} {CC : C → Type v} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-    [ConcreteCategory.{v} C FC] [Limits.PreservesFilteredColimits (CategoryTheory.forget C)]
-    [(CategoryTheory.forget C).ReflectsIsomorphisms] {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
+/-- If a morphism of sheaves `φ` restricts to an isomorphism on an open subset `U`, then it induces
+an isomorphism on the stalk at every point of `U`. -/
+theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
     [IsIso (U.sheafRestrict.map φ)] {x : X} (hx : x ∈ U) :
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
-  have hφ {W : Opens X} (hW : W ≤ U) :
-      Function.Bijective (ConcreteCategory.hom (φ.hom.app (op W))) := by
-    have := isIso_app_of_isIso_sheafRestrict_map U φ hW
-    exact (ConcreteCategory.isIso_iff_bijective _).1 inferInstance
-  rw [ConcreteCategory.isIso_iff_bijective]
-  refine ⟨fun s t hst ↦ ?_, fun t ↦ ?_⟩
-  · obtain ⟨U₁, hxU₁, s, rfl⟩ := F.presheaf.exists_germ_eq s
-    obtain ⟨U₂, hxU₂, t, rfl⟩ := F.presheaf.exists_germ_eq t
-    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply,
-      TopCat.Presheaf.stalkFunctor_map_germ_apply] at hst
-    obtain ⟨W, hxW, iWU₁, iWU₂, heq⟩ := G.presheaf.germ_eq x hxU₁ hxU₂ _ _ hst
-    have hxWU : x ∈ W ⊓ U := ⟨hxW, hx⟩
-    let i : W ⊓ U ⟶ W := homOfLE inf_le_left
-    -- the two sections agree on `W ∩ U` after applying `φ`, which is injective there
-    have key : φ.hom.app _ (F.presheaf.map (i ≫ iWU₁).op s) =
-        φ.hom.app _ (F.presheaf.map (i ≫ iWU₂).op t) := by
-      simp only [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
-      erw [NatTrans.naturality_apply, NatTrans.naturality_apply, NatTrans.naturality_apply,
-        NatTrans.naturality_apply]
-      exact congrArg _ heq
-    rw [← F.presheaf.germ_res_apply (i ≫ iWU₁) x hxWU s,
-      ← F.presheaf.germ_res_apply (i ≫ iWU₂) x hxWU t, (hφ inf_le_right).1 key]
-  · obtain ⟨W, hxW, t, rfl⟩ := G.presheaf.exists_germ_eq t
-    have hxWU : x ∈ W ⊓ U := ⟨hxW, hx⟩
-    let i : W ⊓ U ⟶ W := homOfLE inf_le_left
-    obtain ⟨r, hr⟩ := (hφ inf_le_right).2 (G.presheaf.map i.op t)
-    refine ⟨F.presheaf.germ (W ⊓ U) x hxWU r, ?_⟩
-    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-    erw [hr]
-    exact G.presheaf.germ_res_apply i x hxWU t
+  let eF := (AlgebraicGeometry.PresheafedSpace.mk X F.presheaf).restrictStalkIso
+    U.isOpenEmbedding ⟨x, hx⟩
+  let eG := (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf).restrictStalkIso
+    U.isOpenEmbedding ⟨x, hx⟩
+  have e : eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom =
+      (TopCat.Presheaf.stalkFunctor C _).map (U.sheafRestrict.map φ).hom ≫ eG.hom := by
+    refine TopCat.Presheaf.stalk_hom_ext _ fun V hxV ↦ ?_
+    -- `erw`: the point is typed in `U`, the lemma in the carrier of `PresheafedSpace.restrict`
+    erw [AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ_assoc,
+      TopCat.Presheaf.stalkFunctor_map_germ_assoc, TopCat.Presheaf.stalkFunctor_map_germ]
+    exact congrArg (_ ≫ ·) (AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ
+      (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf) _ V _ hxV).symm
+  have hφ : IsIso (U.sheafRestrict.map φ).hom :=
+    inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)))
+  have : IsIso (eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
+    rw [e]; exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hφ) (Iso.isIso_hom eG)
+  exact IsIso.of_isIso_comp_left eF.hom _
 
 end Stalks
 
