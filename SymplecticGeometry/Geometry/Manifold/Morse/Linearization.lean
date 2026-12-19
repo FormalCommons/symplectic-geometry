@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -886,10 +887,11 @@ theorem exists_pos_inner_apply_le_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ c > 0, (∀ v : E, inner ℝ (show TangentSpace 𝓘(ℝ, E) p from P v)
-        (show TangentSpace 𝓘(ℝ, E) p from A (P v)) ≤ -c * ‖P v‖ ^ 2) ∧
-      ∀ v : E, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (show TangentSpace 𝓘(ℝ, E) p from (1 - P) v)
-        (show TangentSpace 𝓘(ℝ, E) p from A ((1 - P) v)) := by
+    ∃ c > 0, (∀ v : E, inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v))
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A (P v))) ≤ -c * ‖P v‖ ^ 2) ∧
+      ∀ v : E, c * ‖(1 - P) v‖ ^ 2 ≤
+        inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm ((1 - P) v))
+          ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A ((1 - P) v))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   obtain ⟨c₁, hc₁, h₁⟩ := hp.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA hP hAP
@@ -899,7 +901,8 @@ theorem exists_pos_inner_apply_le_of_neg_mgradient
     SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
   obtain ⟨c₂, hc₂, h₂⟩ := hp.neg.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA'
     hP' hAP' hα hs' hu'
-  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun v ↦ ?_, fun v ↦ ?_⟩
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun v ↦ ?_, fun v ↦ ?_⟩ <;>
+    simp only [tangentSpaceCastModel_symm_apply]
   · have h := SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv g hf hcrit hA
       (P v) (P v)
     have hm := mul_le_mul_of_nonneg_right (min_le_left c₁ c₂) (sq_nonneg ‖P v‖)
@@ -926,8 +929,8 @@ theorem norm_exp_smul_apply_projection_le_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (s • A) (P v))‖ ≤
-      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (s • A) (P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
@@ -936,6 +939,7 @@ theorem norm_exp_smul_apply_projection_le_neg_mgradient
     (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
     (fun u w ↦ by
       rw [real_inner_comm]
+      simp only [tangentSpaceCastModel_symm_apply]
       exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
     hP hs hs₀ v
 
@@ -955,8 +959,8 @@ theorem norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-(s • A)) (v - P v))‖ ≤
-      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (-(s • A)) (v - P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (v - P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
@@ -965,6 +969,7 @@ theorem norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient
     (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
     (fun u w ↦ by
       rw [real_inner_comm]
+      simp only [tangentSpaceCastModel_symm_apply]
       exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
     hP hu hs₀ v
 
@@ -982,8 +987,8 @@ theorem norm_exp_apply_projection_le_neg_mgradient
     {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp A (P v))‖ ≤
-      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp A (P v))‖ ≤
+      Real.exp (-α) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v)‖ := by
   simpa only [one_smul, mul_one] using
     hp.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs zero_le_one v
 
@@ -1003,8 +1008,8 @@ theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-A) (v - P v))‖ ≤
-      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (-A) (v - P v))‖ ≤
+      Real.exp (-α) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (v - P v)‖ := by
   simpa only [one_smul, mul_one] using
     hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu zero_le_one v
 

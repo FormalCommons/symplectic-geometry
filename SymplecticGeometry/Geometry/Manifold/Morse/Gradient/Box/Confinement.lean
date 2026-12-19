@@ -201,23 +201,26 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric
       (extChartAt 𝓘(ℝ, E) a a)) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ r₀ > 0, ∀ r, r ≤ r₀ → ∀ z z' t,
-      ‖(show TangentSpace 𝓘(ℝ, E) a from P z)‖ ≤ r →
-      ‖(show TangentSpace 𝓘(ℝ, E) a from (1 - P) z)‖ ≤ r →
-      ‖(show TangentSpace 𝓘(ℝ, E) a from P z')‖ ≤ r →
-      ‖(show TangentSpace 𝓘(ℝ, E) a from (1 - P) z')‖ ≤ r →
+      ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm (P z)‖ ≤ r →
+      ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm ((1 - P) z)‖ ≤ r →
+      ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm (P z')‖ ≤ r →
+      ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm ((1 - P) z')‖ ≤ r →
       negGradientFlow g hf t (q.symm z) = q.symm z' →
       ∀ s ∈ Icc 0 t, negGradientFlow g hf s (q.symm z) ∈ q.source ∧
-        ‖(show TangentSpace 𝓘(ℝ, E) a from P (q (negGradientFlow g hf s (q.symm z))))‖ ≤ r ∧
-        ‖(show TangentSpace 𝓘(ℝ, E) a from
-          (1 - P) (q (negGradientFlow g hf s (q.symm z))))‖ ≤ r := by
+        ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm
+          (P (q (negGradientFlow g hf s (q.symm z))))‖ ≤ r ∧
+        ‖(tangentSpaceCastModel 𝓘(ℝ, E) a).symm
+          ((1 - P) (q (negGradientFlow g hf s (q.symm z))))‖ ≤ r := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The tangent space at `a` is `E` with the inner product of `g` at `a`; `ι` is the identity
-  -- of `E`, so `ι v` is `v` read in the tangent space, by definition.
+  -- The tangent space at `a` is `E` with the inner product of `g` at `a`, read through `ι`.
   let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) a := (tangentSpaceCastModel 𝓘(ℝ, E) a).symm
   obtain ⟨c, hc, h₁, h₂⟩ :=
     ha.exists_pos_inner_apply_le_of_neg_mgradient g hA hP hAP hα hs hu
-  exact exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq g hf ha hA hP hAP hq haq hqa
-    hqd (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) hc h₁ h₂
+  simpa only [ContinuousLinearEquiv.coe_coe] using
+    exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq g hf ha hA hP hAP hq haq hqa hqd
+      (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) hc
+      (by simpa only [ContinuousLinearEquiv.coe_coe] using h₁)
+      (by simpa only [ContinuousLinearEquiv.coe_coe] using h₂)
 
 end SymplecticGeometry
 
