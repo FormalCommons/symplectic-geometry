@@ -225,20 +225,9 @@ its derivative at `x` takes values in the kernel of the derivative of `f` at
 theorem range_mfderiv_levelPoint_le_ker {a b x : M}
     (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a) :
     LinearMap.range (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d) x).toLinearMap ≤
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (hX.levelPoint d x)).ker := by
-  rcases em' (MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d) x) with hL | hL
-  · rw [mfderiv_zero_of_not_mdifferentiableAt hL]
-    simp
-  have hconst : f ∘ hX.levelPoint d =ᶠ[𝓝 x] fun _ ↦ d := by
-    filter_upwards [hX.eventually_exists_apply_flow_eq hx hbd hda] with y hy
-    exact hX.apply_levelPoint hy
-  have h0 : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (f ∘ hX.levelPoint d) x = 0 := by
-    rw [hconst.mfderiv_eq]
-    simp
-  rintro _ ⟨w, rfl⟩
-  have h := DFunLike.congr_fun (mfderiv_comp x (hX.mdifferentiable _) hL) w
-  rw [h0] at h
-  simpa using h.symm
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (hX.levelPoint d x)).ker :=
+  range_mfderiv_le_ker_mfderiv_of_eventually_eq
+    ((hX.eventually_exists_apply_flow_eq hx hbd hda).mono fun _ hy ↦ hX.apply_levelPoint hy)
 
 end IsAdaptedPseudoGradient
 
