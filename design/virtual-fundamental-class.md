@@ -896,13 +896,14 @@ transverse points alone. The file gives:
 
 - `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
-- `sectionZeroSetAtlas s hX : TauCeti.ImplicitAtlasWithBoundary`, of virtual
+- for `B` modelled on `𝓡∂ (m + 1)`, `sectionZeroSetAtlas s hX :
+  TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of
   $s+\sum_{\alpha\in I}\lambda_\alpha$, Kuranishi maps the coordinates
   $e_\alpha$, footprint maps forgetting coordinates, regular loci the points at which
   the thickened section is transverse, together with its restriction to
   $\partial B$ at points of $\partial B$, and boundary the part over $\partial B$;
-  `@[simp]` lemmas for each datum; for `B` modelled on `𝓡∂ (m + 1)`;
+  `@[simp]` lemmas for each datum;
 - `SectionThickeningIndex.transverseLocus s I`, over any model, the points
   of `X_I` at which the linearization of the thickened section is onto (the
   first clause of `regLocus`), and
