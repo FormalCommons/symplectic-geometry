@@ -298,6 +298,17 @@ lemma sheafRestrictPushforwardAdjunction_counit :
     V).trans
     (U.isOpenEmbedding.pushforwardCompSheafPushforwardIso_hom_app_hom_app G (unop V)).symm
 
+/-- At a sheaf `G` on `U`, the counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
+`sheafRestrictPushforwardIso G`. -/
+@[simp]
+lemma sheafRestrictPushforwardAdjunction_counit_app (G : (TopCat.of U).Sheaf A) :
+    (U.sheafRestrictPushforwardAdjunction A).counit.app G =
+      (U.sheafRestrictPushforwardIso G).hom := by
+  rw [sheafRestrictPushforwardAdjunction_counit, sheafRestrictPushforwardIso]
+  -- `exact` rather than `rw`: `Iso.app` is typed with sheaves on `(toTopCat X).obj U`, the
+  -- statement with sheaves on `TopCat.of U`, whose category instances agree only up to unfolding
+  exact (Iso.app_hom _ _).symm
+
 /-- The counit of `sheafRestrictPushforwardAdjunction` is an isomorphism, so the pushforward of
 sheaves along the inclusion of `U` is fully faithful. -/
 instance : IsIso (U.sheafRestrictPushforwardAdjunction A).counit := by
@@ -333,10 +344,8 @@ lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_
   have := Adjunction.unit_leftAdjointUniq_hom_app
     ((constantSheafAdj _ A Limits.isTerminalTop).comp (U.sheafRestrictPushforwardAdjunction A))
     (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U))) M
-  -- `erw`: the right adjoint of `sheafRestrictPushforwardAdjunction` is typed with sheaves on
-  -- `(toTopCat X).obj U`, and `Adjunction.comp` here with sheaves on `U`, whose category
-  -- instances agree only up to unfolding
-  erw [Adjunction.comp_unit_app, Category.assoc] at this
+  rw [Adjunction.comp_unit_app (constantSheafAdj _ A Limits.isTerminalTop)
+    (U.sheafRestrictPushforwardAdjunction A), Category.assoc] at this
   simp only [Functor.flip_obj_map, ObjectProperty.ι_map,
     sheafRestrictPushforwardAdjunction_unit_app_hom_app] at this
   rw [constantSheafCompSheafRestrictIso]
