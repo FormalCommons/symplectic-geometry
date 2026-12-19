@@ -39,6 +39,9 @@ strengthens it in both directions.
   `SymplecticGeometry.mul_norm_snd_le_norm_snd_apply`: on the box, `F` multiplies the norm of the
   stable coordinate by at most `k`, and that of the unstable coordinate by at least `m` when
   `m + ε ≤ ‖B⁻¹‖⁻¹`.
+* `SymplecticGeometry.BoxEstimates.mul_norm_snd_sub_le_and_norm_fst_sub_le`: the cone step. When
+  `k S + ε ≤ m S`, `F` keeps the unstable cone `‖Δx‖ ≤ S ‖Δy‖` of differences of points of the
+  box, and multiplies the unstable part of such a difference by at least `m`.
 * `SymplecticGeometry.exists_forall_iterate_mem_graphIter`: for `k ≤ 1 ≤ m` and a slope bound
   `S` preserved by `F`, each point of the graph of the `n`-th map is `F^[n]` of a point of the
   graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, stay in the box.
@@ -135,6 +138,41 @@ theorem mul_norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ]
     (by simpa using hmε) hr le_rfl (LipschitzWith.const x.1).lipschitzOnWith
     (fun _ _ ↦ hx.1)).1 x.2 hx.2 0 (mem_closedBall_self hr)
   simpa [hF₂₀ x.1 hx.1] using this
+
+/-- **The cone step.** Let `F` satisfy the box estimates with `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and
+`k S + ε ≤ m S`. If two points `p`, `q` of the box differ by a vector of the unstable cone
+`‖Δx‖ ≤ S ‖Δy‖`, then `F` multiplies the norm of the unstable part `Δy` of their difference by at
+least `m`, and `F p`, `F q` again differ by a vector of that cone. -/
+theorem BoxEstimates.mul_norm_snd_sub_le_and_norm_fst_sub_le (hF : BoxEstimates F r k ε B)
+    {m S : ℝ≥0} (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    (hS : k * S + ε ≤ m * S) {p q : Eₛ × Eᵤ}
+    (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hpq : ‖p.1 - q.1‖ ≤ S * ‖p.2 - q.2‖) :
+    m * ‖p.2 - q.2‖ ≤ ‖(F p).2 - (F q).2‖ ∧
+      ‖(F p).1 - (F q).1‖ ≤ S * ‖(F p).2 - (F q).2‖ := by
+  set c : ℝ := (‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊ : ℝ)⁻¹
+  have hmS' : (m : ℝ) + ε * (1 + S) ≤ c := by exact_mod_cast hmS
+  have hS' : (k : ℝ) * S + ε ≤ m * S := by exact_mod_cast hS
+  -- `B` multiplies norms by at least `‖B⁻¹‖⁻¹`.
+  have hB : c * ‖p.2 - q.2‖ ≤ ‖B (p.2 - q.2)‖ := by
+    simpa [c, dist_eq_norm] using B.antilipschitzWith.mul_le_dist (p.2 - q.2) 0
+  have h₂ := hF.norm_snd_sub_sub_le p hp q hq
+  have hsub := (norm_sub_norm_le (B (p.2 - q.2)) ((F p).2 - (F q).2)).trans_eq
+    (norm_sub_rev _ _)
+  have hy : (m : ℝ) * ‖p.2 - q.2‖ ≤ ‖(F p).2 - (F q).2‖ :=
+    calc (m : ℝ) * ‖p.2 - q.2‖ ≤ (c - ε * (1 + S)) * ‖p.2 - q.2‖ := by
+          gcongr; linarith
+      _ = c * ‖p.2 - q.2‖ - ε * (S * ‖p.2 - q.2‖ + ‖p.2 - q.2‖) := by ring
+      _ ≤ ‖B (p.2 - q.2)‖ - ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖) := by gcongr
+      _ ≤ ‖(F p).2 - (F q).2‖ := by linarith
+  refine ⟨hy, ?_⟩
+  calc ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖ := hF.norm_fst_sub_le p hp q hq
+    _ ≤ k * (S * ‖p.2 - q.2‖) + ε * ‖p.2 - q.2‖ := by gcongr
+    _ = (k * S + ε) * ‖p.2 - q.2‖ := by ring
+    _ ≤ (m * S) * ‖p.2 - q.2‖ := by gcongr
+    _ = S * (m * ‖p.2 - q.2‖) := by ring
+    _ ≤ S * ‖(F p).2 - (F q).2‖ := by gcongr
 
 /-- The orbits of the iterated graph transform stay in the box, for `k ≤ 1 ≤ m` and a slope bound
 `S` preserved by `F`: each point `(gₙ z, z)` of the graph of the `n`-th map over the ball of radius
