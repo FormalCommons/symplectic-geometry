@@ -34,7 +34,8 @@ modules and of the simplicial sets.
   `SSet.ιChainComplex_restrictScalarsChainIso_hom_f` and
   `SSet.map_ιChainComplex_restrictScalarsChainIso_inv_f` on simplices. Hence the change of
   coefficients along a map `g` that is an isomorphism is an isomorphism of complexes (the instance
-  `SSet.isIso_restrictScalarsChainMap`).
+  `SSet.isIso_restrictScalarsChainMap`), and so is its map on cycles (the instance
+  `SSet.isIso_restrictScalarsCyclesMap`).
 * `SSet.intCastChainMap k S : C(S; ℤ) ⟶ F (C(S; k))`: for a ring `k` and `F` the
   restriction of scalars along `ℤ → k`, the chain map that casts the coefficients of the
   integral chains of `S` to `k`, the change of coefficients along Tau Ceti's cast of integers
@@ -213,6 +214,13 @@ isomorphism of complexes. -/
 instance isIso_restrictScalarsChainMap [IsIso g] (X : SSet.{u}) :
     IsIso (restrictScalarsChainMap f g X) := by
   rw [← asIso_hom g, ← restrictScalarsChainIso_hom]
+  infer_instance
+
+/-- The change of coefficients on cycles along an isomorphism `g : M ⟶ f^* N` is an
+isomorphism. -/
+instance isIso_restrictScalarsCyclesMap [IsIso g] (X : SSet.{u}) (n : ℕ) :
+    IsIso (restrictScalarsCyclesMap f g X n) := by
+  rw [restrictScalarsCyclesMap_def]
   infer_instance
 
 end Iso

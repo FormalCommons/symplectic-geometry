@@ -211,13 +211,14 @@ theorem stratifiedChainsColumnD_comp_closedStratumColumnSuccIso_hom (i : ℕ) :
   have hrt' : r < t := by
     simpa using (closedStratumColumnSuccEquiv (i + 1) ⟨⟨r, hrt⟩, hr⟩).val.property
   rw [Category.assoc, Category.assoc, closedStratumColumnSuccIso_hom_π p L i hut hu,
-    ι_closedStratumColumnSuccIso_hom_assoc p L (i + 1) hrt' hr]
-  simp only [Category.assoc]
+    ← Category.assoc (biproduct.ι _ _) (closedStratumColumnSuccIso p L (i + 1)).hom,
+    ι_closedStratumColumnSuccIso_hom p L (i + 1) hrt' hr]
   by_cases hru : r < u
-  · rw [ι_stratifiedChainsColumnD_π_of_lt_assoc _ _ _ _ _ _ hru,
-      ι_stratifiedChainsColumnD_π_of_lt _ _ _ _ _ _ hru,
+  · rw [ι_stratifiedChainsColumnD_π_of_lt_assoc _ _ _ _ _ _ hru, Category.assoc,
+      Category.assoc, ι_stratifiedChainsColumnD_π_of_lt _ _ _ _ _ _ hru,
       closedStratumPieceIso_hom_comp_stratumChainsMap]
   · rw [ι_stratifiedChainsColumnD_π_of_not_lt_assoc _ _ _ _ _ _ hru,
+      Category.assoc, Category.assoc,
       ι_stratifiedChainsColumnD_π_of_not_lt _ _ _ _ _ _ hru, zero_comp, comp_zero]
 
 /-- The column of index `0` of the double complex of stratified chains of the closed stratum
