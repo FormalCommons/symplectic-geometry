@@ -93,7 +93,9 @@ for the cone along any support map and used for both cones.
   Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients in a module, the K-sheaf on `M`
   of the cohomology in degree `0` of the cone on `M`, and the sheaf that corresponds to it.
   `SymplecticGeometry.relativeConeHomologyZeroSheafStalkIso` identifies the stalk of the sheaf at
-  `x` with the cohomology in degree `0` of the cone on `{x}` (`TopCat.KSheaf.stalkIso`).
+  `x` with the cohomology in degree `0` of the cone on `{x}` (`TopCat.KSheaf.stalkIso`), and
+  `SymplecticGeometry.germ_relativeConeHomologyZeroSheafStalkIso_hom` says that it sends a germ to
+  the restriction of its section to `{x}`.
 
 ## Main results
 
@@ -672,14 +674,14 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton (hN : IsTameBoundarySubset
     · exact h ▸ hN.isZero_localHomology_singleton R x (by omega)
 
 attribute [local instance] chartedSpaceHalfSpace in
-/-- **The stalks of a relative cone K-presheaf vanish away from `int M ∪ int N`.** Let `M` be a
-Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset of `M`, and `Z` a monotone
-map from the compact subsets of a space `Y` to the subsets of `M`. Let `x` be a point of `M` that
-lies neither in the interior of `M` nor in the image of the interior of `N` in `∂M`, and `y` a point
-of `Y` with `Z {y} ⊆ {x}`. Then the stalk of `relativeConeKPresheafOf R N Z (n + 1)` at `y`, the
-mapping cone of `C_(n + 1 - •)(N, N ∖ Z {y}) ⟶ C_(n + 1 - •)(M, M ∖ Z {y})`, is exact in every
-degree: both complexes are acyclic, since `x` is a boundary point of `M` and is not interior to
-`N` in `∂M`. -/
+/-- **The stalks of a relative cone K-presheaf are acyclic away from `int M ∪ int N`.** Let `M`
+be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset of `M`, and `Z` a
+monotone map from the compact subsets of a space `Y` to the subsets of `M`. Let `x` be a point of
+`M` that lies neither in the interior of `M` nor in the image of the interior of `N` in `∂M`, and
+`y` a point of `Y` with `Z {y} ⊆ {x}`. Then the stalk of `relativeConeKPresheafOf R N Z (n + 1)`
+at `y`, the mapping cone of `C_(n + 1 - •)(N, N ∖ Z {y}) ⟶ C_(n + 1 - •)(M, M ∖ Z {y})`, is exact
+in every degree: both complexes are acyclic, since `x` is a boundary point of `M` and is not
+interior to `N` in `∂M`. -/
 theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoundarySubset n N)
     (Z : Compacts Y →o Set M) (y : Y) {x : M} (hZ : Z {y} ⊆ {x})
     (hx : x ∉ (𝓡∂ (n + 1)).interior M ∪
@@ -699,9 +701,8 @@ theorem exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem (hN : IsTameBoun
     · rw [h]
       refine isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero R
         (chartAt _ x) (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _) ?_ k
-      have h0 := ModelWithCorners.isBoundaryPoint_iff.1 hxb
-      rw [frontier_range_modelWithCornersEuclideanHalfSpace] at h0
-      simpa [extChartAt] using h0.symm
+      simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
+        (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hxb
   · rw [localChainKPresheaf_obj, localChainComplex_extend_exactAt_iff, unop_op,
       relativeConeSupportOf_apply]
     intro k _
@@ -825,6 +826,28 @@ def relativeConeHomologyZeroSheafStalkIso (hN : IsTameBoundarySubset n N) (x : M
         (op {x})).homology 0 :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   TopCat.KSheaf.stalkIso (relativeConeHomologyZeroKSheaf S hN) x
+
+/-- The presheaf underlying `relativeConeHomologyZeroSheaf S hN` is the presheaf of the K-sheaf
+`relativeConeHomologyZeroKSheaf S hN`. -/
+lemma relativeConeHomologyZeroSheaf_presheaf (hN : IsTameBoundarySubset n N) :
+    (relativeConeHomologyZeroSheaf S hN).presheaf =
+      (relativeConeHomologyZeroKSheaf S hN).obj.toPresheaf :=
+  (rfl)
+
+/-- `relativeConeHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U` to its
+component on `{x}`, in the cohomology in degree `0` of the cone on `{x}`. -/
+@[reassoc (attr := simp)]
+lemma germ_relativeConeHomologyZeroSheafStalkIso_hom (hN : IsTameBoundarySubset n N) (x : M)
+    (U : Opens M) (hx : x ∈ U) :
+    (relativeConeHomologyZeroSheaf S hN).presheaf.germ U x hx ≫
+        (relativeConeHomologyZeroSheafStalkIso S hN x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (op U)) (relativeConeHomologyZeroSheaf_presheaf S hN)) ≫
+        (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict U {x} (singleton_subset_iff.2 hx) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op {x})) (relativeConeHomologyZeroKSheaf_obj S hN)) := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  -- the presheaves agree by definition, so the `eqToHom` is an identity
+  exact (TopCat.KSheaf.germ_stalkIso_hom (relativeConeHomologyZeroKSheaf S hN) x U hx).trans
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- **The stalks of the cohomology sheaf of the relative cone vanish away from `int M ∪ int N`.**
 For a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and coefficients
