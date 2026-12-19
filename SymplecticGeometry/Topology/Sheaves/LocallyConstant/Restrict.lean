@@ -26,9 +26,9 @@ homeomorphism from `V` onto that image (`Topology.IsEmbedding.homeomorphImage`).
 
 ## Main results
 
-* `TopCat.locallyConstantModuleCatSheafRestrictIso_hom_app_objEquiv` and
-  `TopCat.locallyConstantModuleCatSheafRestrictIso_inv_app_objEquiv`: what the isomorphism and its
-  inverse do to a section, given as a locally constant function through
+* `TopCat.locallyConstantModuleCatSheafRestrictIso_hom_hom_app_objEquiv` and
+  `TopCat.locallyConstantModuleCatSheafRestrictIso_inv_hom_app_objEquiv`: what the isomorphism and
+  its inverse do to a section, given as a locally constant function through
   `TopCat.locallyConstantModuleCatSheafObjEquiv`.
 
 ## Implementation notes
@@ -98,12 +98,12 @@ def locallyConstantModuleCatSheafRestrictIso :
       -- both sides apply a component after or before a map, by composition in `ModuleCat`
       exact restrictObjEquiv_naturality i t
 
-private theorem restrictIso_hom_app (V : (Opens U)ᵒᵖ)
+private theorem restrictIso_hom_hom_app (V : (Opens U)ᵒᵖ)
     (t : (U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.obj V) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).hom.hom.app V t = restrictObjEquiv V t :=
   (rfl)
 
-private theorem restrictIso_inv_app (V : (Opens U)ᵒᵖ)
+private theorem restrictIso_inv_hom_app (V : (Opens U)ᵒᵖ)
     (t : (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.obj V) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).inv.hom.app V t =
       (restrictObjEquiv V).symm t :=
@@ -112,14 +112,14 @@ private theorem restrictIso_inv_app (V : (Opens U)ᵒᵖ)
 /-- On an open `V ⊆ U`, the isomorphism `locallyConstantModuleCatSheafRestrictIso` sends the
 section of a locally constant function `f` on the image of `V` in `X` to the section of `f`
 composed with the homeomorphism from `V` onto its image. -/
-theorem locallyConstantModuleCatSheafRestrictIso_hom_app_objEquiv (V : (Opens U)ᵒᵖ)
+theorem locallyConstantModuleCatSheafRestrictIso_hom_hom_app_objEquiv (V : (Opens U)ᵒᵖ)
     (f : LocallyConstant (U.isOpenEmbedding.functor.obj V.unop) M) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).hom.hom.app V
         (locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))
           f) =
       locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V
         (f.comap (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap) :=
-  (restrictIso_hom_app V _).trans <| (restrictObjEquiv_apply V _).trans <|
+  (restrictIso_hom_hom_app V _).trans <| (restrictObjEquiv_apply V _).trans <|
     congrArg (fun g ↦ locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V
       (LocallyConstant.comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap g))
@@ -128,26 +128,26 @@ theorem locallyConstantModuleCatSheafRestrictIso_hom_app_objEquiv (V : (Opens U)
 /-- The function of the image of a section `t` over the image of `V` in `X` under
 `locallyConstantModuleCatSheafRestrictIso` is the function of `t` composed with the homeomorphism
 from `V` onto its image. -/
-theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_hom_app (V : (Opens U)ᵒᵖ)
+theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_hom_hom_app (V : (Opens U)ᵒᵖ)
     (t : (U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.obj V) :
     (locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V).symm
         ((locallyConstantModuleCatSheafRestrictIso X k M U).hom.hom.app V t) =
       ((locallyConstantModuleCatSheafObjEquiv X k M
           (op (U.isOpenEmbedding.functor.obj V.unop))).symm t).comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap :=
-  (congrArg _ ((restrictIso_hom_app V t).trans (restrictObjEquiv_apply V t))).trans
+  (congrArg _ ((restrictIso_hom_hom_app V t).trans (restrictObjEquiv_apply V t))).trans
     (LinearEquiv.symm_apply_apply _ _)
 
 /-- On an open `V ⊆ U`, the inverse of `locallyConstantModuleCatSheafRestrictIso` sends the
 section of a locally constant function `g` on `V` to the section of `g` composed with the inverse
 of the homeomorphism from `V` onto its image in `X`. -/
-theorem locallyConstantModuleCatSheafRestrictIso_inv_app_objEquiv (V : (Opens U)ᵒᵖ)
+theorem locallyConstantModuleCatSheafRestrictIso_inv_hom_app_objEquiv (V : (Opens U)ᵒᵖ)
     (g : LocallyConstant V.unop M) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).inv.hom.app V
         (locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V g) =
       locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))
         (g.comap (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap) :=
-  (restrictIso_inv_app V _).trans <| (restrictObjEquiv_symm_apply V _).trans <|
+  (restrictIso_inv_hom_app V _).trans <| (restrictObjEquiv_symm_apply V _).trans <|
     congrArg (fun g ↦ locallyConstantModuleCatSheafObjEquiv X k M
       (op (U.isOpenEmbedding.functor.obj V.unop)) (LocallyConstant.comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap g))
@@ -156,13 +156,13 @@ theorem locallyConstantModuleCatSheafRestrictIso_inv_app_objEquiv (V : (Opens U)
 /-- The function of the image of a section `t` over `V` under the inverse of
 `locallyConstantModuleCatSheafRestrictIso` is the function of `t` composed with the inverse of the
 homeomorphism from `V` onto its image in `X`. -/
-theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_inv_app (V : (Opens U)ᵒᵖ)
+theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_inv_hom_app (V : (Opens U)ᵒᵖ)
     (t : (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.obj V) :
     (locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))).symm
         ((locallyConstantModuleCatSheafRestrictIso X k M U).inv.hom.app V t) =
       ((locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V).symm t).comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap :=
-  (congrArg _ ((restrictIso_inv_app V t).trans (restrictObjEquiv_symm_apply V t))).trans
+  (congrArg _ ((restrictIso_inv_hom_app V t).trans (restrictObjEquiv_symm_apply V t))).trans
     (LinearEquiv.symm_apply_apply _ _)
 
 end TopCat
