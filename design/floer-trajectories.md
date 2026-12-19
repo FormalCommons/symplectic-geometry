@@ -551,7 +551,7 @@ Imports `Hausdorff.lean`, `Limit/`, and `Module.lean`, the files under
 - `Floer.trajectoryModuli.compactSpace` (instance), from the previous
   theorem and second countability (`Hausdorff.lean`), which make
   sequential compactness enough.
-- `Floer.finite_setOf_nonempty_action_le`: only finitely many $q$ of
+- `Floer.finite_setOfPred_nonempty_action_le`: only finitely many $q$ of
   action at most a given bound have a nonempty space. It follows from
   `exists_subseq_eq_tendsto`: infinitely many such $q$ would give a sequence
   of trajectories with pairwise distinct $q_\nu$ and no subsequence with

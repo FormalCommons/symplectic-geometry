@@ -151,7 +151,7 @@ theorem contMDiffAt_discBundleFrameMap {x : B}
     (PowerBundle Q k)).comp (TauCeti.Manifold.contMDiff_totalSpaceMk (IB := IB) x)).comp
       (φ.frame.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).contMDiff
       ).contMDiffAt.congr_of_eventuallyEq ?_
-  filter_upwards [(isOpen_setOf_mul_norm_sq_lt _).mem_nhds hz] with z hz
+  filter_upwards [(isOpen_setOfPred_mul_norm_sq_lt _).mem_nhds hz] with z hz
   exact val_discBundleFrameMap hz
 
 /-- **The normal class of the derivative of the line of a frame at `0`.** For a unitary frame `φ`
@@ -174,7 +174,7 @@ theorem normalClass_mfderiv_discBundleFrameMap_zero (x : B)
   rw [ContinuousLinearEquiv.eq_symm_apply, hderiv]
   refine discBundleZeroSectionNormalEquiv_normalClass_mfderiv
     (L := φ.frame.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ) ?_ v
-  filter_upwards [(isOpen_setOf_mul_norm_sq_lt _).mem_nhds h0] with z hz
+  filter_upwards [(isOpen_setOfPred_mul_norm_sq_lt _).mem_nhds h0] with z hz
   simp [val_discBundleFrameMap hz]
 
 /-- **The radial derivative of the polar map at the zero section.** For a unitary frame `φ` of
@@ -240,7 +240,7 @@ theorem continuousAt_totalSpaceMk_mfderiv_discBundleFrameMap_ofReal {x : B}
         (mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleFrameMap Q k x φ) r v)) r := by
   have hr' : π * k * ‖(r : ℂ)‖ ^ 2 < 1 := by simpa [sq_abs] using hr
   have h := ((contMDiffOn_totalSpaceMk_mfderiv_discBundleFrameMap (IB := IB) x φ v).continuousOn
-    |>.continuousAt ((isOpen_setOf_mul_norm_sq_lt _).mem_nhds hr')).comp
+    |>.continuousAt ((isOpen_setOfPred_mul_norm_sq_lt _).mem_nhds hr')).comp
       Complex.continuous_ofReal.continuousAt
   refine h.congr (.of_forall fun s ↦ ?_)
   rw [Function.comp_apply, discBundleFrameMap_ofReal]
