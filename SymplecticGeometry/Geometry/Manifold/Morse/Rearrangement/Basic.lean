@@ -30,6 +30,8 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
 * `TauCeti.mfderiv_eq_zero_iff_of_eventuallyEq_add_const` (at one point) and
   `TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`: `f` and `g` have the same
   critical points. `Equiv.setCongr` of this equality is the identity on points.
+  `TauCeti.exists_eventuallyEq_add_const_of_mem_criticalPoints`: so `g` is `f` plus a constant
+  near each critical point of `g`.
 * `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_eventuallyEq_add_const` and
   `TauCeti.manifoldMorseIndex_eq_of_eventuallyEq_add_const`: at one point, they have the same
   nondegenerate critical points, with the same Morse indices. These lemmas, like the first,
@@ -146,6 +148,15 @@ theorem criticalPoints_eq_of_forall_eventuallyEq_add_const
   Set.ext fun x ↦ by
     rw [mem_criticalPoints_iff_mfderiv_eq_zero, mem_criticalPoints_iff_mfderiv_eq_zero,
       mfderiv_eq_zero_iff_of_eventuallyEq_add_const (hdg x) (hloc x)]
+
+/-- Under the hypotheses of `TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`, `g` is
+`f` plus a constant near each critical point of `g`. -/
+theorem exists_eventuallyEq_add_const_of_mem_criticalPoints
+    (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
+    (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c)
+    {p : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) g) : ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c :=
+  hloc p ((mfderiv_eq_zero_iff_of_eventuallyEq_add_const (hdg p) (hloc p)).1
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp))
 
 /-- **A change of function under a fixed field keeps a nondegenerate critical point.** If `g`
 strictly decreases along `X` at `x` when `df x ≠ 0`, and is `f` plus a constant near `x` when
