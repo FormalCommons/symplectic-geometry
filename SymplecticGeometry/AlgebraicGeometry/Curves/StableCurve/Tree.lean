@@ -33,8 +33,11 @@ A tree curve is stable when the dual graph of its components, all of genus zero,
 Ceti's sense; this says that every component carries at least three special points, nodes and
 marks together (`TreeCurve.isStable_iff_forall_two_lt_encard`), and it is equivalent to the
 finiteness of the group of automorphisms that fix every mark
-(`TreeCurve.isStable_iff_finite_ordered`). A stable tree has at least three labels
-(`TreeCurve.three_le_card_of_isStable`).
+(`TreeCurve.isStable_iff_finite_ordered`), and to its triviality
+(`TreeCurve.isStable_iff_subsingleton_ordered`): on a stable tree, an automorphism fixing every
+mark fixes every component and every node branch, so on each component it is a biholomorphism of
+the sphere fixing three points, which is the identity. A tree of spheres has arithmetic genus
+`0`. A stable tree has at least three labels (`TreeCurve.three_le_card_of_isStable`).
 
 An isomorphism of tree curves, `TreeCurve.Iso`, is a biholomorphism of the normalizations that
 matches the nodes and carries the mark of each label to the mark of the same label. It is Tau
@@ -89,6 +92,11 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   condition that every component has at least three special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_finite_ordered`: stability is the
   finiteness of the automorphisms that fix every label.
+* `SymplecticGeometry.StableCurve.TreeCurve.subsingleton_ordered_of_isStable`,
+  `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_subsingleton_ordered`: stability is the
+  condition that the identity is the only automorphism fixing every label.
+* `SymplecticGeometry.StableCurve.TreeCurve.arithmeticGenus_dualGraph`: a tree of spheres has
+  arithmetic genus `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_card_of_isStable`: a stable tree has at
   least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
@@ -219,6 +227,31 @@ theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.
   simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h2 h3
   omega
 
+/-- **A tree of spheres has arithmetic genus zero**: its dual graph, every component having genus
+zero, has arithmetic genus `0`. -/
+theorem arithmeticGenus_dualGraph :
+    (dualGraph (fun _ ↦ 0) C.marking).arithmeticGenus = 0 := by
+  have h1 := arithmeticGenus_dualGraph_add_card (fun _ ↦ 0) C.marking
+  have h2 := natCard_add_one_of_isTree C.isTree
+  rw [nodeSet_eq_range_nodeOfFlag, ncard_range_of_injective (nodeOfFlag_injective _)] at h1
+  simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h1 h2
+  omega
+
+/-- **A stable tree of spheres is rigid.** The identity is the only automorphism of a stable tree
+of spheres that fixes every mark. -/
+theorem subsingleton_ordered_of_isStable [Fintype L] (hC : C.IsStable) :
+    Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.markingSumEmpty) := by
+  have : Nonempty L := Fintype.card_pos_iff.1 (by grind [three_le_card_of_isStable C hC])
+  exact AuxiliaryAut.subsingleton_ordered_of_isTree (by simp) (fun _ ↦ Diffeomorph.refl _ _ _)
+    C.isTree fun v ↦ (specialPoints_markingSumEmpty C v).symm ▸
+      (isStable_iff_forall_two_lt_encard C).1 hC v
+
+/-- **Stability is triviality of automorphisms.** A tree of spheres is stable exactly when the
+identity is its only automorphism that fixes every mark. -/
+theorem isStable_iff_subsingleton_ordered [Fintype L] :
+    C.IsStable ↔ Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.markingSumEmpty) :=
+  ⟨C.subsingleton_ordered_of_isStable, fun _ ↦ C.isStable_iff_finite_ordered.2 inferInstance⟩
+
 /-! ### Isomorphisms -/
 
 /-- **An isomorphism of trees of spheres** `C ≅ C'`: a biholomorphism of the normalizations that
@@ -306,9 +339,7 @@ theorem isStable_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) : (ofConfig p).
 identity** that fixes every mark. -/
 theorem subsingleton_ordered_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) :
     Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ (ofConfig p).markingSumEmpty) :=
-  AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
-    (fun _ ↦ Diffeomorph.refl _ _ _) fun v ↦ (specialPoints_markingSumEmpty _ v).symm ▸
-      (isStable_iff_forall_two_lt_encard _).1 (isStable_ofConfig p h) v
+  subsingleton_ordered_of_isStable _ (isStable_ofConfig p h)
 
 /-! ### Projections of the marks onto the components -/
 

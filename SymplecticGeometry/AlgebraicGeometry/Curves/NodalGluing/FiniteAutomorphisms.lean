@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 
@@ -27,6 +28,16 @@ which goes through the injectivity of the restriction to the components
 (`TauCeti.NodalGluing.AuxiliaryAut.kernelComponent_injective`), with subsingletons in place of
 finite types.
 
+On a curve whose Serre graph is a tree, with at least one mark and at least three special points
+on every component, every ordered automorphism fixes every component and every node branch. The
+component of a mark is fixed, a moved component carries no mark and so has at least three
+branches, and an automorphism of a finite tree that fixes a vertex and moves only vertices of
+degree at least three is the identity (`TauCeti.SerreGraph.IsTree.eq_one_of_three_le_degree`). The
+proof adapts the private lemma `mem_ker_combinatorialAction` of Tau Ceti's file
+`TauCeti/AlgebraicGeometry/Curves/NodalGluing/TreeIsotropy.lean`, with the component of a mark in
+place of the component that Tau Ceti's lemma assumes fixed. For components biholomorphic to
+the Riemann sphere, the ordered automorphism group is then trivial.
+
 ## Main results
 
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ker_combinatorialAction`: if every component has
@@ -37,6 +48,11 @@ finite types.
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`: a curve with one
   component, biholomorphic to the Riemann sphere, no node and at least three special points has no
   ordered automorphism but the identity.
+* `TauCeti.NodalGluing.AuxiliaryAut.combinatorialAction_eq_one_of_isTree`: on a marked tree with
+  at least three special points on every component, ordered automorphisms fix every component and
+  every branch.
+* `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_isTree`: such a tree of components
+  biholomorphic to the Riemann sphere has no ordered automorphism but the identity.
 
 * `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`: for curves with
   components biholomorphic to the Riemann sphere, finitely many ordered automorphisms is the
@@ -86,6 +102,37 @@ theorem subsingleton_ordered_of_combinatorialAction_eq_one
   exact ⟨fun e f ↦ congrArg Subtype.val
     (Subsingleton.elim (⟨e, hker e⟩ : (combinatorialAction I n m).ker) ⟨f, hker f⟩)⟩
 
+/-- **On a marked tree with three special points on each component, automorphisms fixing the marks
+fix every component and branch.** If the Serre graph of a marked curve with finitely many
+components is a tree, there is at least one mark, and every component carries at least three
+special points, then every ordered automorphism fixes every component and every node branch. -/
+theorem combinatorialAction_eq_one_of_isTree [Finite ι] [Nonempty (N ⊕ R)]
+    (hT : (serreGraph d).IsTree) (hstab : ∀ i, 2 < (m.specialPoints i).encard) :
+    combinatorialAction I n m = 1 := by
+  obtain ⟨l₀⟩ := ‹Nonempty (N ⊕ R)›
+  refine MonoidHom.ext fun ⟨e, he⟩ ↦ ?_
+  -- The components carrying a mark are fixed.
+  have hmark (l : N ⊕ R) : e.toIso.vertexEquiv (m.point l).1 = (m.point l).1 := by
+    rw [← Iso.fst_apply, AuxiliaryIso.coe_toIso, (mem_ordered_iff_forall e).mp he l]
+  -- A moved component carries no mark, so it has at least three branches.
+  have hφ : Aut.toSerreGraphAut I n d e.toIso = 1 := by
+    refine hT.eq_one_of_three_le_degree _ (a := (m.point l₀).1)
+      ((Aut.toSerreGraphAut_smul_vertex _ _).trans (hmark l₀)) fun i hi ↦ ?_
+    rw [Aut.toSerreGraphAut_smul_vertex] at hi
+    have hm (l : N ⊕ R) : (m.point l).1 ≠ i := by
+      rintro rfl
+      exact hi (hmark l)
+    exact (Order.add_one_le_of_lt (hstab i)).trans (Marking.encard_specialPoints_le_degree hm)
+  -- The vertices and darts of `serreGraph d` are the components and branches, by definition; the
+  -- binders name them as vertices and darts so that the action of `(serreGraph d).Aut` applies.
+  have hV : e.toIso.vertexEquiv = 1 := Equiv.ext fun (i : (serreGraph d).V) ↦
+    ((Aut.toSerreGraphAut_smul_vertex _ i).symm.trans ((congrArg (· • i) hφ).trans
+      (one_smul _ i))).trans (Equiv.Perm.one_apply i).symm
+  have hB : e.toIso.branchEquiv = 1 := Equiv.ext fun (p : (serreGraph d).E) ↦
+    ((Aut.toSerreGraphAut_smul_dart _ p).symm.trans ((congrArg (· • p) hφ).trans
+      (one_smul _ p))).trans (Equiv.Perm.one_apply p).symm
+  rw [combinatorialAction_apply, MonoidHom.one_apply, hV, hB, Prod.mk_one_one]
+
 end Trivial
 
 section RiemannSphere
@@ -110,6 +157,23 @@ theorem subsingleton_ordered_of_forall_two_lt_encard [Subsingleton ι] [IsEmpty 
     infer_instance
   exact subsingleton_ordered_of_combinatorialAction_eq_one
     (MonoidHom.ext fun _ ↦ Subsingleton.elim _ _)
+
+/-- **A tree of smooth rational curves with three special points on each component is rigid.** If
+a marked curve has finitely many components, each biholomorphic to the Riemann sphere, a tree as
+Serre graph, at least one mark, and at least three special points on every component, then the
+identity is its only automorphism fixing every mark. -/
+theorem subsingleton_ordered_of_isTree [Finite ι] [Nonempty (N ⊕ R)] (hn : n ≠ 0)
+    (e : ∀ i, X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ OnePoint ℂ) (hT : (serreGraph d).IsTree)
+    (h : ∀ i, 2 < (m.specialPoints i).encard) :
+    Subsingleton (ordered I n m) := by
+  have (i : ι) : ConnectedSpace (X i) :=
+    (e i).symm.surjective.connectedSpace (e i).symm.continuous
+  have (i : ι) :
+      Subsingleton (Diffeomorph.fixingSubgroup (I := I) (n := n) (m.specialPoints i)) := by
+    rw [(e i).fixingSubgroup_eq_bot_of_two_lt_encard hn (h i)]
+    infer_instance
+  exact subsingleton_ordered_of_combinatorialAction_eq_one
+    (combinatorialAction_eq_one_of_isTree hT h)
 
 end RiemannSphere
 
