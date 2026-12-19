@@ -62,8 +62,18 @@ expressions of `η z` are smooth on every chart target, so `η z` is a smooth se
 `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam` gives the structure; off `S` the family is
 `J₀`.
 
+Pointwise, the square of a smooth almost complex structure in the ring of endomorphisms of a
+tangent space is `-1` (`TauCeti.SmoothAlmostComplexStructure.toEndomorphism_mul_self`), and the
+Cayley parametrization inverts the Cayley coordinate at every point where `J₀ + J` is invertible
+(`TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`). These are the
+pointwise forms of Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.toEndomorphism_mul_self`
+and `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam_cayleyCoord`, with the same proofs.
+
 ## Main results
 
+* `TauCeti.SmoothAlmostComplexStructure.toEndomorphism_mul_self`,
+  `TauCeti.SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism`: `J x * J x = -1`,
+  and the Cayley parametrization relative to `J₀ x` of the Cayley coordinate of `J x` is `J x`.
 * `TauCeti.Floer.contDiffOn_inCoordinates_cayleyCoord`: the Cayley coordinate of a family that is
   smooth in the charts of `M` is smooth in the same charts, wherever `J₀ + J z` is invertible.
 * `TauCeti.Floer.contDiffOn_almostComplexInChartAt_of_cayleyParam`: conversely, a family whose
@@ -99,6 +109,30 @@ namespace TauCeti
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I (⊤ : ℕ∞) M]
+
+namespace SmoothAlmostComplexStructure
+
+omit [FiniteDimensional ℝ E] in
+/-- The defining identity `J² = -1` of a smooth almost complex structure, as a product in the ring
+of endomorphisms of the tangent space at `x`. -/
+@[simp]
+theorem toEndomorphism_mul_self (J : SmoothAlmostComplexStructure I M) (x : M) :
+    J.toEndomorphism x * J.toEndomorphism x = -1 := by
+  rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.one_def]
+  exact J.square_neg x
+
+omit [FiniteDimensional ℝ E] in
+/-- **The Cayley parametrization inverts the Cayley coordinate, pointwise.** If
+`J₀ x + J x` is invertible, the Cayley parametrization relative to `J₀ x` of the Cayley coordinate
+`(J₀ x - J x)(J₀ x + J x)⁻¹` is `J x`. -/
+theorem cayleyParam_cayleyCoord_toEndomorphism {J₀ J : SmoothAlmostComplexStructure I M} {x : M}
+    (hJ : IsUnit (J₀.toEndomorphism x + J.toEndomorphism x)) :
+    cayleyParam (J₀.toEndomorphism x) (cayleyCoord (J₀.toEndomorphism x) (J.toEndomorphism x)) =
+      J.toEndomorphism x :=
+  cayleyParam_cayleyCoord (IsUnit.ofNat_of_algebra (K := ℝ) two_ne_zero.isUnit)
+    (J₀.toEndomorphism_mul_self x) (J.toEndomorphism_mul_self x) hJ
+
+end SmoothAlmostComplexStructure
 
 namespace Floer
 
@@ -321,11 +355,8 @@ theorem Compatible.exists_smul_cayleyCoord_family {P : Type*} [NormedAddCommGrou
         (hκ z hz) (h₀.cayleyCoord_mem_cayleyBall (hJ z hz) x)
   refine ⟨J', hJ'1, hJ't, fun z hz h1 ↦ ?_, fun z hz h0 ↦ ?_, fun z hz hJ₀ ↦ ?_, hJ's⟩ <;>
     ext x v <;> dsimp only
-  · have hj (K : SmoothAlmostComplexStructure I M) :
-        K.toEndomorphism x * K.toEndomorphism x = -1 := by
-      simpa using (K.toContMDiff ⊤).toEndomorphism_mul_self x
-    rw [hJ'1 z hz, h1, one_smul, cayleyParam_cayleyCoord (IsUnit.ofNat_of_algebra (K := ℝ)
-      two_ne_zero.isUnit) (hj J₀) (hj (J z)) (hu z hz x)]
+  · rw [hJ'1 z hz, h1, one_smul,
+      SmoothAlmostComplexStructure.cayleyParam_cayleyCoord_toEndomorphism (hu z hz x)]
   · rw [hJ'1 z hz, h0, zero_smul, cayleyParam_zero]
   · rw [hJ'1 z hz, hJ₀, cayleyCoord_self, smul_zero, cayleyParam_zero]
 
