@@ -154,29 +154,18 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_criticalPoints_or
           ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈
           (negGradientFlow g hf).unstableSet q₁ ∩ (negGradientFlow g hf).stableSet q₂ ∩
             f ⁻¹' {b} := by
-  obtain ⟨k, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩ :=
-    Flow.mem_brokenTrajectoryRecords.1 (Flow.mem_brokenTrajectorySpace.1 hw).2
-  by_cases hb : b ∈ Icc (f y) (f x)
-  swap
-  · -- Outside the levels of the ends, the point is `x` or `y`, a critical point.
-    refine Or.inl ?_
-    rcases not_and_or.1 hb with h | h
-    · rw [Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
-        (fun _ ↦ strictAnti_negGradientFlow g hf) (Flow.mem_brokenTrajectorySpace.1 hw).2
-        (not_le.1 h).le, ← hxk]
-      exact (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _)
-    · rw [Flow.brokenTrajectoryLevelPoint_of_apply_le (not_le.1 h).le, ← hx0]
-      exact (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _)
-  have hfb := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw hb
-  rcases Flow.exists_brokenTrajectoryLevelPoint_eq (hf.continuous (n := 2))
-      (fun _ ↦ strictAnti_negGradientFlow g hf)
-      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) hx0 hxk hxc hxne hz hrec
-    with ⟨l, hl⟩ | ⟨j, t, ht⟩
-  · exact Or.inl (hl ▸ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc l))
-  · refine Or.inr ⟨_, (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _), _,
-      (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _), hxne j, ?_, hfb⟩
-    rw [← ht]
-    exact Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t (hz j)
+  by_cases hmove : ∀ t, negGradientFlow g hf t ((negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b) =
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b
+  · exact Or.inl ((forall_negGradientFlow_eq_self_iff g hf).1 hmove)
+  obtain ⟨q₁, q₂, hq, hq₁, hq₂, -, -, h⟩ :=
+    Flow.exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
+      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+      (Flow.mem_brokenTrajectorySpace.1 hw).2 (not_forall.1 hmove)
+  exact Or.inr ⟨q₁, (forall_negGradientFlow_eq_self_iff g hf).1 hq₁, q₂,
+    (forall_negGradientFlow_eq_self_iff g hf).1 hq₂, hq, h⟩
 
 /-- On the record of an unbroken trajectory of the negative gradient flow from `x` to `y ≠ x`, on
 levels `c` dense between `f y` and `f x`, the point on each level strictly between `f y` and `f x`
@@ -234,8 +223,7 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y ×ˢ univ) :=
   (Flow.continuousOn_brokenTrajectoryLevelPoint (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
-      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
+    (forall_eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)).mono
     (prod_mono (Flow.brokenTrajectorySpace_subset x y) subset_rfl)
 
@@ -251,8 +239,7 @@ theorem continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   (Flow.continuousOn_brokenTrajectoryLevelPoint_level (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
-      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
+    (forall_eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) b).mono
     (Flow.brokenTrajectorySpace_subset x y)
 
@@ -379,8 +366,7 @@ theorem continuousOn_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
       ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   (Flow.continuousOn_brokenTrajectoryTransitTime (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (fun q hq ↦ eventually_forall_negGradientFlow_eq_self_imp_eq g hf
-      (hisol q ((forall_negGradientFlow_eq_self_iff g hf).1 hq)))
+    (forall_eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) ha hba).mono
     (Flow.brokenTrajectorySpace_subset x y)
 

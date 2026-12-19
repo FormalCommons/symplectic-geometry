@@ -937,13 +937,6 @@ theorem variation_apply (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
     variation I u z = curveVelocity I (fun t ↦ u t z) 0 := by
   rw [variation_def, familyVariationField_apply]
 
-omit [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] in
-/-- The variation of a family of maps at a point is the derivative at `0` of its value there,
-on the unit vector. -/
-theorem variation_eq_mfderiv (u : ℝ → (Σ i, C i) → M) (z : Σ i, C i) :
-    variation I u z = mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ) := by
-  rw [variation_apply, curveVelocity_apply]
-
 /-- Reparametrizing a smooth family linearly in time, `t ↦ u (c * t)`, gives a smooth family. -/
 theorem IsSmoothFamily.comp_mul {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (c : ℝ) :
     IsSmoothFamily I fun t ↦ u (c * t) := fun i ↦
