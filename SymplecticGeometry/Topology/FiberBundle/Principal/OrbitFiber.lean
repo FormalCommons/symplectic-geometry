@@ -25,12 +25,21 @@ Tau Ceti's `TauCeti.orbitRelFiber` is the analogous family for a group that need
 commutative; it lives on a type copy of `X`, with the right action `x · g = g⁻¹ • x`, and so is
 not the family of fibres of `Quotient.mk (orbitRel G X)` itself.
 
+An equivariant map `φ : X →[G] Y` sends the orbit fibre over `b` into the orbit fibre over the
+image of `b` under the induced map of orbit spaces (Tau Ceti's
+`MulActionHom.orbitRelQuotientMap`), compatibly with the right actions:
+`SymplecticGeometry.OrbitFiber.map` is a map of the families of fibres over the map of orbit
+spaces.
+
 ## Main definitions and results
 
 * `SymplecticGeometry.OrbitFiber`: the fibres of the orbit projection `X → X ⧸ G`, with the right
   action of `G` as an instance.
 * `SymplecticGeometry.OrbitFiber.coe_smul`, `SymplecticGeometry.OrbitFiber.coe_op_smul`: on
   points of `X`, `g : Gᵐᵒᵖ` acts as `unop g` acts on `X`.
+* `SymplecticGeometry.OrbitFiber.map`: the map of orbit fibres induced by an equivariant map,
+  which commutes with the right actions (`SymplecticGeometry.OrbitFiber.map_op_smul`) and is
+  continuous on total spaces when `φ` is (`SymplecticGeometry.OrbitFiber.continuous_map`).
 
 ## References
 
@@ -40,7 +49,7 @@ not the family of fibres of `Quotient.mk (orbitRel G X)` itself.
 
 public section
 
-open MulAction MulOpposite TauCeti
+open Bundle MulAction MulOpposite TauCeti
 
 namespace SymplecticGeometry
 
@@ -68,6 +77,44 @@ instance (b : Quotient (orbitRel G X)) : MulAction Gᵐᵒᵖ (OrbitFiber G X b)
 theorem OrbitFiber.coe_op_smul {b : Quotient (orbitRel G X)} (g : G) (x : OrbitFiber G X b) :
     ((op g • x : OrbitFiber G X b) : X) = g • (x : X) := by
   simp only [OrbitFiber.coe_smul, unop_op]
+
+namespace OrbitFiber
+
+variable {Y : Type*} [MulAction G Y] {ψ : Quotient (orbitRel G X) → Quotient (orbitRel G Y)}
+
+/-- The map of orbit fibres induced by an equivariant map `φ : X →[G] Y` over a map `ψ` of orbit
+spaces that sends the orbit of each `x` to the orbit of `φ x`: it sends a point `x` of the
+orbit `b` to `φ x`, a point of the orbit `ψ b`. Such a `ψ` is Tau Ceti's
+`MulActionHom.orbitRelQuotientMap φ` (`MulActionHom.orbitRelQuotientMap_mk`); the map is stated
+for any `ψ` with this property, so that it lies over a map of orbit spaces that is defined
+otherwise and equals that one only propositionally. -/
+def map (φ : X →[G] Y) (hψ : ∀ x, ψ (Quotient.mk _ x) = Quotient.mk _ (φ x))
+    (b : Quotient (orbitRel G X)) (x : OrbitFiber G X b) : OrbitFiber G Y (ψ b) :=
+  ⟨φ x, by
+    obtain ⟨x, rfl⟩ := x
+    exact (hψ x).symm⟩
+
+/-- The map of orbit fibres induced by `φ` is `φ` on points of `X`. -/
+@[simp]
+theorem coe_map (φ : X →[G] Y) (hψ : ∀ x, ψ (Quotient.mk _ x) = Quotient.mk _ (φ x))
+    (b : Quotient (orbitRel G X)) (x : OrbitFiber G X b) : (map φ hψ b x : Y) = φ x :=
+  (rfl)
+
+/-- The map of orbit fibres induced by an equivariant map commutes with the right actions. -/
+theorem map_op_smul (φ : X →[G] Y) (hψ : ∀ x, ψ (Quotient.mk _ x) = Quotient.mk _ (φ x))
+    (b : Quotient (orbitRel G X)) (x : OrbitFiber G X b) (g : G) :
+    map φ hψ b (op g • x) = op g • map φ hψ b x :=
+  Subtype.ext (by rw [coe_map, coe_op_smul, coe_op_smul, coe_map, map_smul])
+
+/-- The map of orbit fibres induced by a continuous equivariant map is continuous on total
+spaces. -/
+theorem continuous_map [TopologicalSpace X] [TopologicalSpace Y] (φ : X →[G] Y)
+    (hψ : ∀ x, ψ (Quotient.mk _ x) = Quotient.mk _ (φ x)) (hφ : Continuous φ) :
+    Continuous fun x : TotalSpace G (OrbitFiber G X) ↦
+      TotalSpace.mk' G (ψ x.proj) (map φ hψ x.proj x.snd) :=
+  continuous_induced_rng.2 (hφ.comp continuous_induced_dom)
+
+end OrbitFiber
 
 end SymplecticGeometry
 
