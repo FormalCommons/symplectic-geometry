@@ -57,6 +57,9 @@ commutative squares of natural transformations:
   builds its special case `α = 𝟙` by hand, as a local definition in the proof of
   `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
 
+Precomposed with a functor `H`, the mapping cone functor of `τ` is that of the whiskered
+transformation `H ◁ τ` (`CategoryTheory.NatTrans.comp_mappingConeFunctor`).
+
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
 `CochainComplex.isStrictlyLE_mappingCone`.
@@ -282,6 +285,12 @@ lemma mappingConeFunctorMap_comp {F'' G'' : D ⥤ CochainComplex C ℤ} {τ'' : 
   ext X : 2
   simp only [mappingConeFunctorMap_app, NatTrans.comp_app]
   exact mappingCone.map_comp ..
+
+/-- The mapping cone functor of `τ : F ⟶ G`, precomposed with a functor `H : E ⥤ D`, is the
+mapping cone functor of the whiskered transformation `H ◁ τ : H ⋙ F ⟶ H ⋙ G`. -/
+lemma comp_mappingConeFunctor {E : Type*} [Category* E] (H : E ⥤ D) (τ : F ⟶ G) :
+    H ⋙ mappingConeFunctor τ = mappingConeFunctor (Functor.whiskerLeft H τ) :=
+  (rfl)
 
 /-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
 when those of `F` and `G` are. -/

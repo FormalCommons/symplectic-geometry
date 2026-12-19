@@ -9,6 +9,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
@@ -791,7 +792,9 @@ lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' �
       relativeConeKPresheafOf R N
         (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p := by
   -- Restricted along `K ↦ f K`, the inclusion morphism along `Z` is the one along
-  -- `K ↦ Z (f K)`.
+  -- `K ↦ Z (f K)`. Its two sides have the same type because the restricted K-presheaves of
+  -- relative chains are those along the composite support maps, which
+  -- `TauCeti.pullback_obj_localChainKPresheaf` states.
   have h : Functor.whiskerLeft (Compacts.map_mono f f.hom.continuous).functor.op
       (relativeConeInclusion R N Z p) =
         relativeConeInclusion R N
@@ -800,11 +803,9 @@ lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' �
     simp only [Functor.whiskerLeft_app, relativeConeInclusion_app]
     -- The two sides differ only in the proofs of the inclusions of supports.
     rfl
-  rw [relativeConeKPresheafOf_def, relativeConeKPresheafOf_def, ← h]
-  -- The pullback of the mapping cone functor of a morphism is, by the definitions of
-  -- `TopCat.KPresheaf.pullback` and `NatTrans.mappingConeFunctor`, the mapping cone functor of
-  -- the restricted morphism.
-  rfl
+  rw [relativeConeKPresheafOf_def, relativeConeKPresheafOf_def, TopCat.KPresheaf.pullback,
+    Functor.whiskeringLeft_obj_obj, NatTrans.comp_mappingConeFunctor]
+  exact congrArg NatTrans.mappingConeFunctor h
 
 /-- For a compact subset `K` of `X ⊆ M`, the support `K' ∩ X` of its image `K'` in `OnePoint X`
 is `K`, seen in `M`. -/
@@ -848,9 +849,9 @@ theorem pullback_obj_relativeConeKPresheafOf_coeOrderHom :
 /-- The isomorphism of K-presheaves on `X ⊆ M` between the pullback of the relative cone
 K-presheaf on `M` along the inclusion `X → M` and the pullback of
 `relativeConeKPresheaf R X N p` along `X → OnePoint X`, natural in the compact subsets of `X`.
-Both are the relative cone along the same support map
-(`pullback_obj_relativeConeKPresheafOf_coeOrderHom`), and the isomorphism is the identity on each
-value. -/
+It is `eqToIso` of their equality `pullback_obj_relativeConeKPresheafOf_coeOrderHom`, so each of
+its components is an `eqToHom` (`relativeConeKPresheafPullbackIso_hom_app`,
+`relativeConeKPresheafPullbackIso_inv_app`). -/
 def relativeConeKPresheafPullbackIso :
     (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
         (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) ≅
@@ -858,6 +859,28 @@ def relativeConeKPresheafPullbackIso :
           (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
         (relativeConeKPresheaf R X N p) :=
   eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p)
+
+lemma relativeConeKPresheafPullbackIso_def :
+    relativeConeKPresheafPullbackIso R X N p =
+      eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) :=
+  (rfl)
+
+/-- The component at `K` of `relativeConeKPresheafPullbackIso` is the `eqToHom` of the equality
+of the values at `K` of the two pullbacks. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_hom_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p) K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.hom, eqToHom_app]
+
+/-- The component at `K` of the inverse of `relativeConeKPresheafPullbackIso` is the `eqToHom`
+of the equality of the values at `K` of the two pullbacks, read from right to left. -/
+@[simp]
+lemma relativeConeKPresheafPullbackIso_inv_app (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeKPresheafPullbackIso R X N p).inv.app K =
+      eqToHom (Functor.congr_obj
+        (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p).symm K) := by
+  rw [relativeConeKPresheafPullbackIso_def, eqToIso.inv, eqToHom_app]
 
 end Pullback
 

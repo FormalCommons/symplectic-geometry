@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
+public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!
 # Maps of relative singular chains induced by continuous maps
@@ -22,7 +23,9 @@ level of chains. The identity and composition lemmas `TauCeti.localChainMap_id` 
 So for monotone maps `Z` and `Z'` from the compact subsets of a space `X` to the subsets of `M`
 and of `N`, with `j ⁻¹' Z' K ⊆ Z K` for every `K`, these chain maps form a morphism
 `C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(N, N ∖ Z' K)` of the K-presheaves of relative chains of Tau
-Ceti's `TauCeti.localChainKPresheaf` (`TauCeti.localChainKPresheafMap`).
+Ceti's `TauCeti.localChainKPresheaf` (`TauCeti.localChainKPresheafMap`). The pullback of that
+K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
+(`TauCeti.pullback_obj_localChainKPresheaf`).
 
 ## Main definitions
 
@@ -100,6 +103,15 @@ lemma localChainMap_comp_localChainRestriction {S S' : Set M} {T T' : Set N} (hS
 lemma homologyMap_localChainMap {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) (k : ℕ) :
     homologyMap (localChainMap R j h) k = localHomologyMap R j h k := by
   rw [localHomologyMap_def, localChainMap_def]
+
+/-- The pullback of the K-presheaf of relative chains `K ↦ C_(p - •)(M, M ∖ Z K)` on `X` by a
+continuous map `f : Y ⟶ X` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the K-presheaf of relative
+chains along the composite support map `K ↦ Z (f K)` on `Y`. -/
+lemma pullback_obj_localChainKPresheaf {X Y : TopCat.{w}} (Z : Compacts X →o Set M) (p : ℤ)
+    (f : Y ⟶ X) :
+    (TopCat.KPresheaf.pullback f).obj (localChainKPresheaf R Z p) =
+      localChainKPresheaf R (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p :=
+  (rfl)
 
 variable {X : TopCat.{w}} {Z : Compacts X →o Set M} {Z' : Compacts X →o Set N}
 
