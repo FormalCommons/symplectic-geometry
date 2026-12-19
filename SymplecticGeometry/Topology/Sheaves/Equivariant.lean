@@ -345,6 +345,7 @@ theorem iso_one_inv_app (V : Opens Y) :
       F.obj.map (eqToHom (congrArg op (map_actionHom_one_obj ρ V).symm)) := by
   rw [← cancel_epi ((e.iso 1).hom.app (op V)), Iso.hom_inv_id_app, iso_one_hom_app,
     ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
+  -- the identities of objects of `ρ(1)_* F` and of `F` agree only by unfolding the pushforward
   rfl
 
 /-- The inverse of the isomorphism of `g * h` on sections over `V` is that of `g` over `V`
@@ -357,6 +358,7 @@ theorem iso_mul_inv_app (g h : G) (V : Opens Y) :
   rw [← cancel_epi ((e.iso (g * h)).hom.app (op V)), Iso.hom_inv_id_app, iso_mul_hom_app]
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
   rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
+  -- the identities of objects of `ρ(g h)_* F` and of `F` agree only by unfolding the pushforward
   rfl
 
 variable (ρ) in
@@ -519,6 +521,7 @@ theorem pullbackActionTranspose_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g :
             (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
   simp only [pullbackActionTranspose, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
     Presheaf.Pushforward.comp_hom_app, Presheaf.Pushforward.comp_inv_app]
+  -- the comparisons of pushforwards along composites are identities, up to unfolding
   erw [Category.id_comp, Category.comp_id]
   rfl
 
@@ -551,6 +554,7 @@ theorem pullbackPushforwardUnit_app_comp_pullbackAction_app (hf : ∀ g x, f (σ
           ((Sheaf.pullback A f).obj F).obj.map
             (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
   rw [← pullbackActionTranspose_app, ← pullbackPushforwardUnit_comp_pullbackAction]
+  -- the component of the pushforward of a morphism along `f` is its component on preimages
   rfl
 
 /-- `pullbackPushforwardUnit_app_comp_pullbackAction_app`, followed by a morphism `k`. -/
@@ -589,6 +593,7 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
     rw [reassoc_of% hn]
     simp only [Presheaf.pushforward_obj_obj, Presheaf.pushforward_obj_map, ← Functor.map_comp,
       ObjectProperty.homMk_hom]
+    -- the identity comparison of the pushforward along `σ 1` matches only up to unfolding
     erw [Category.id_comp]
     congr 2
   rw [h]
@@ -619,6 +624,7 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
     have hp (W : Opens X) : ((Sheaf.pushforward A (actionHom σ g)).map
         (e.pullbackAction f hf h)).hom.app (op W) =
+    -- the component of a pushforward along `σ g` is the component on preimages, by definition
           (e.pullbackAction f hf h).hom.app (op ((Opens.map (actionHom σ g)).obj W)) := rfl
     simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
       Presheaf.pushforward_map_app, hp, ObjectProperty.homMk_hom]
@@ -627,6 +633,7 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     have hφ := (e.pullbackAction f hf h).hom.naturality
       (eqToHom (congrArg op (map_map_actionHom_obj f hf g U)))
     simp only [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
+    -- the naturality square of the action of `h`, whose objects are pushforwards up to unfolding
     erw [reassoc_of% hφ]
     simp only [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
     simp only [pullbackPushforwardUnit_app_comp_pullbackAction_app, iso_mul_inv_app_assoc]
@@ -639,6 +646,7 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
   rw [key]
   simp only [NatTrans.comp_app, ObjectProperty.homMk_hom, ObjectProperty.FullSubcategory.comp_hom,
     Sheaf.pushforward_map]
+  -- what remains is the component of `key`, with pushforwards unfolded
   rfl
 
 /-- For `g * h = 1`, the action of `g` followed by that of `h` identifies the sections of the
@@ -658,6 +666,7 @@ theorem pullbackAction_hom_app_comp_hom_app_of_mul_eq_one (hf : ∀ g x, f (σ g
   refine (key _ _ _ (((Sheaf.pullback A f).obj F).obj.map
     (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V)))) _ ?_ h1).trans ?_
   · rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
+    -- identities of objects written through `Presheaf.pushforward` and through preimages
     rfl
   · rw [← Functor.map_comp, eqToHom_trans]
 
@@ -673,6 +682,7 @@ theorem pullbackAction_hom_app_germ_stalkPullbackIso_hom (hf : ∀ g x, f (σ g 
         ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso f F x).hom =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (f x)
         (by simpa [actionHom, ← hf] using hx) := by
+  -- the continuation `k` of the lemma is typed through the sheaf pushforward along `σ g`
   erw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
   have key {W₁ W₂ W₃ W₄ W₅ : A} (b : W₁ ⟶ W₂) (c : W₂ ⟶ W₃) (m : W₃ ⟶ W₄) (m' : W₂ ⟶ W₄)
       (i : W₄ ⟶ W₅) (r : W₁ ⟶ W₅) (hc : c ≫ m = m') (h : b ≫ m' ≫ i = r) :
@@ -699,6 +709,7 @@ variable {G : Type*} [Group G] {X Y : TopCat.{u}}
 theorem map_actionHom_inv_map_actionHom_obj (σ : G →* (X ≃ₜ X)) (g : G) (V : Opens X) :
     (Opens.map (actionHom σ g⁻¹)).obj ((Opens.map (actionHom σ g)).obj V) = V := by
   rw [← Opens.map_comp_obj, ← actionHom_mul, mul_inv_cancel, actionHom_one]
+  -- `Opens.map (𝟙 X)` is the identity functor by definition
   rfl
 
 /-- The action of a group `G` on a subset `Z` of `Y` that each `ρ g` maps into itself: on `Z`,
