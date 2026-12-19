@@ -269,10 +269,11 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   $\overline{\mathcal M}_{g,n+r}/S_r$ as a set, and $\overline{\mathcal
   M}_{g,n}$ for `r = 0`. Stability is combinatorial, as for
   Deligne–Mumford and Knudsen, and not the finiteness of
-  `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in positive genus that
-  finiteness needs uniformization or the Hurwitz finiteness theorem,
-  which neither Tau Ceti nor the library has. The two agree for curves
-  whose components are biholomorphic to the Riemann sphere. In general,
+  `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in every genus the
+  equivalence of the two needs analytic input, uniformization in genus
+  0 and 1 and the Hurwitz finiteness theorem in higher genus, which
+  neither Tau Ceti nor the library has. The library has it for curves
+  whose components are given as biholomorphic to the Riemann sphere. In general,
   finiteness of the automorphisms of a stable curve follows from
   `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
   finite group has its automorphisms as stabilizer.

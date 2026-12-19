@@ -54,6 +54,8 @@ every component, and is satisfied by the curve of every
   `g` gives a prestable domain of genus `g`; the two cases are
   `SymplecticGeometry.IsPrestableDomain.contractTail` and
   `SymplecticGeometry.IsPrestableDomain.contractBridge`.
+* `SymplecticGeometry.IsPrestableDomain.of_reflTransGen_contractionStep`: the same for finitely
+  many contraction steps.
 * `SymplecticGeometry.IsPrestableDomain.forgetAuxiliary`: forgetting the auxiliary marks keeps a
   prestable domain of genus `g`.
 
@@ -198,6 +200,17 @@ theorem of_contractionStep (h : IsPrestableDomain g C)
   cases hs with
   | tail htail hm hg => exact h.contractTail htail hm hg
   | bridge hbridge hp hm hg => exact h.contractBridge hbridge hp hm hg
+
+/-- **Iterated contraction steps keep a prestable domain.** If `C` is a prestable domain of genus
+`g` and `C'` is obtained from `C` by finitely many contraction steps, then `C'` is a prestable
+domain of genus `g`. -/
+theorem of_reflTransGen_contractionStep (h : IsPrestableDomain g C)
+    {C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
+    (hs : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep C C') :
+    IsPrestableDomain g C' := by
+  induction hs with
+  | refl => exact h
+  | tail _ hs ih => exact ih.of_contractionStep hs
 
 /-- **Forgetting the auxiliary marks keeps a prestable domain**: the components and their gluing
 are unchanged, and the dual graph changes only in its markings. -/

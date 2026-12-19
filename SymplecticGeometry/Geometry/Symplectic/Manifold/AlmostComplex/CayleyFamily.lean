@@ -8,7 +8,9 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import SymplecticGeometry.Topology.VectorBundle.Cayley
+import TauCeti.Algebra.Algebra.NatCast
 
 /-!
 # Cayley coordinates of families of almost complex structures read in charts
@@ -74,6 +76,9 @@ expressions of `η z` are smooth on every chart target, so `η z` is a smooth se
 * `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`: a family of endomorphisms in the
   Cayley balls, smooth in the charts over a set of parameters, has as Cayley parametrizations a
   family of tame smooth structures that is smooth in the charts over the same set.
+* `TauCeti.SmoothTwoForm.Compatible.exists_smul_cayleyCoord_family`: multiplying the Cayley
+  coordinates of a chart-smooth family of tame structures by a smooth weight of norm at most `1`
+  gives again such a family.
 
 ## References
 
@@ -276,6 +281,53 @@ theorem Compatible.exists_cayleyParam_family {P : Type*} [NormedAddCommGroup P] 
   refine ⟨J, hJ, fun z hz ↦ h₀.tames_of_mem_cayleyBall (hC z hz) (hJ z hz), fun α ↦ ?_⟩
   exact Floer.contDiffOn_almostComplexInChartAt_of_cayleyParam (hη α)
     (fun z hz x _ ↦ by simpa [ηs] using hu z hz x) fun z hz x _ ↦ hJ z hz x
+
+/-- **Rescaling the Cayley coordinates of a chart-smooth family of tame structures.** Let `J₀` be
+compatible with `ω`, let `J z` be tamed by `ω` for `z ∈ S`, with `J` read in the chart at every
+`α` smooth on `S ×ˢ (extChartAt I α).target`, and let `κ` be smooth on `S` with `‖κ z‖ ≤ 1`
+there. Then there is a family `J'` such that, for `z ∈ S`, `J' z` is the Cayley parametrization
+of `κ z • cayleyCoord (J₀ x) (J z x)` at every point `x`, it is tamed by `ω`, it is `J z` if
+`κ z = 1`, and it is `J₀` if `κ z = 0` or `J z = J₀`; and `J'` read in the charts is smooth on
+the same sets as `J`. The rescaled coordinates stay in the Cayley balls since these are balanced,
+so this is `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`. -/
+theorem Compatible.exists_smul_cayleyCoord_family {P : Type*} [NormedAddCommGroup P]
+    [NormedSpace ℝ P] {S : Set P} (h₀ : ω.Compatible J₀)
+    {J : P → SmoothAlmostComplexStructure I M} (hJ : ∀ z ∈ S, ω.Tames (J z))
+    (hJs : ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+      (Floer.almostComplexInChartAt I α fun z ↦ (J z).almostComplexStructureAt)
+      (S ×ˢ (extChartAt I α).target))
+    {κ : P → ℝ} (hκs : ContDiffOn ℝ (⊤ : ℕ∞) κ S) (hκ : ∀ z ∈ S, ‖κ z‖ ≤ 1) :
+    ∃ J' : P → SmoothAlmostComplexStructure I M,
+      (∀ z ∈ S, ∀ x, (J' z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x)
+        (κ z • cayleyCoord (J₀.toEndomorphism x) ((J z).toEndomorphism x))) ∧
+      (∀ z ∈ S, ω.Tames (J' z)) ∧
+      (∀ z ∈ S, κ z = 1 → J' z = J z) ∧
+      (∀ z ∈ S, κ z = 0 → J' z = J₀) ∧
+      (∀ z ∈ S, J z = J₀ → J' z = J₀) ∧
+      ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+        (Floer.almostComplexInChartAt I α fun z ↦ (J' z).almostComplexStructureAt)
+        (S ×ˢ (extChartAt I α).target) := by
+  have hu : ∀ z ∈ S, ∀ x, IsUnit (J₀.toEndomorphism x + (J z).toEndomorphism x) :=
+    fun z hz ↦ h₀.tames.isUnit_toEndomorphism_add (hJ z hz)
+  obtain ⟨J', hJ'1, hJ't, hJ's⟩ := h₀.exists_cayleyParam_family
+    (η := fun z x ↦ κ z • cayleyCoord (J₀.toEndomorphism x) ((J z).toEndomorphism x))
+    (fun α ↦ by
+      simp only [ContinuousLinearMap.inCoordinates_smul]
+      exact (hκs.comp (s := S ×ˢ (extChartAt I α).target) contDiffOn_fst fun _ hp ↦ hp.1).smul
+        (Floer.contDiffOn_inCoordinates_cayleyCoord (hJs α) fun z hz x _ ↦ hu z hz x))
+    fun z hz x ↦ by
+      rw [ContinuousLinearMap.toLinearMap_smul]
+      exact (h₀.isNondegenerate.compatible_iff.1 h₀ x).tames.balanced_cayleyBall.smul_mem
+        (hκ z hz) (h₀.cayleyCoord_mem_cayleyBall (hJ z hz) x)
+  refine ⟨J', hJ'1, hJ't, fun z hz h1 ↦ ?_, fun z hz h0 ↦ ?_, fun z hz hJ₀ ↦ ?_, hJ's⟩ <;>
+    ext x v <;> dsimp only
+  · have hj (K : SmoothAlmostComplexStructure I M) :
+        K.toEndomorphism x * K.toEndomorphism x = -1 := by
+      simpa using (K.toContMDiff ⊤).toEndomorphism_mul_self x
+    rw [hJ'1 z hz, h1, one_smul, cayleyParam_cayleyCoord (IsUnit.ofNat_of_algebra (K := ℝ)
+      two_ne_zero.isUnit) (hj J₀) (hj (J z)) (hu z hz x)]
+  · rw [hJ'1 z hz, h0, zero_smul, cayleyParam_zero]
+  · rw [hJ'1 z hz, hJ₀, cayleyCoord_self, smul_zero, cayleyParam_zero]
 
 end SmoothTwoForm
 

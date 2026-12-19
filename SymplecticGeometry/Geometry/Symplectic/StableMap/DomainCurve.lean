@@ -51,10 +51,11 @@ the auxiliary marks. So it is the set of points of `\bar M_{g,n+r} / S_r`, and o
 `\bar M_{g,n}` when `r = 0`.
 
 Classically a curve is stable exactly when it has finitely many automorphisms fixing every mark.
-Stability is stated combinatorially here because the finiteness of the automorphisms of a compact
-Riemann surface of positive genus fixing a finite set is not available. For curves whose
-components are all biholomorphic to the Riemann sphere the two agree
-(`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
+Stability is stated combinatorially here because that equivalence needs analytic input in every
+genus, which is not available: uniformization in genus `0` and `1`, since `TauCeti.surfaceGenus`
+is homological, and the finiteness of the automorphisms of a compact Riemann surface (Hurwitz) in
+higher genus. For curves whose components are given as biholomorphic to the Riemann sphere the
+two agree (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
 `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). In general, the
 finiteness for a point of `curveModuli` follows from the Deligne–Mumford hypothesis, since a
 chart through it has a finite group whose stabilizers are the automorphism groups of the fibres
@@ -225,9 +226,19 @@ theorem IsStableDomainCurve.isStable_dualGraph [Fintype C.ι] [DecidableEq C.ι]
     (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).IsStable :=
   (isStableDomainCurve_iff_isStable_dualGraph.mp h).2
 
-/-- **In genus zero, stability is the finiteness of the ordered automorphisms**: a prestable
-domain whose components are all biholomorphic to the Riemann sphere is a stable domain curve
-exactly when it has finitely many automorphisms fixing every mark
+/-- A stable domain curve of genus `g` with `n` ordered and `r` auxiliary marks has
+`2g + n + r > 2`: summing `2 gᵢ - 2 + nᵢ > 0` over the components gives `2g - 2 + n + r > 0`
+(`TauCeti.DualGraph.IsStable.two_mul_arithmeticGenus_sub_two_add_card_pos`). -/
+theorem IsStableDomainCurve.two_lt_two_mul_add_add (h : IsStableDomainCurve g C) :
+    2 < 2 * g + n + r := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := isPrestableDomain_iff.mp h.isPrestableDomain
+  have := h.isStable_dualGraph.two_mul_arithmeticGenus_sub_two_add_card_pos
+  simp [hg] at this
+  omega
+
+/-- **For curves of spheres, stability is the finiteness of the ordered automorphisms**: a
+prestable domain whose components are all biholomorphic to the Riemann sphere is a stable
+domain curve exactly when it has finitely many automorphisms fixing every mark
 (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). -/
 theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestableDomain g C)
     (e : ∀ i, C.X i ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) :
@@ -944,13 +955,13 @@ theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
   (h.isOpenMap_classify c).isOpen_range
 
 /-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
-automorphisms**, for `2g + n + r > 2`: it is isomorphic to the curve over a point of the base of
-some chart, whose automorphisms are the stabilizer of that point in the finite group of the chart
+automorphisms**: it is isomorphic to the curve over a point of the base of some chart, whose
+automorphisms are the stabilizer of that point in the finite group of the chart
 (`CurveChart.bijective_stabilizerToAut`). -/
-theorem finite_auxiliaryAut (hr : 2 < 2 * g + n + r)
-    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (hC : IsStableDomainCurve g C) :
+theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+    (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r hr (curveModuli.mk C hC)
+  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r hC.two_lt_two_mul_add_add (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
   have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
@@ -960,11 +971,11 @@ theorem finite_auxiliaryAut (hr : 2 < 2 * g + n + r)
   exact Finite.of_equiv _ e
 
 /-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
-fixing every mark, for `2g + n + r > 2`. -/
-theorem finite_ordered (hr : 2 < 2 * g + n + r)
-    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (hC : IsStableDomainCurve g C) :
+fixing every mark. -/
+theorem finite_ordered {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+    (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
-  have := h.finite_auxiliaryAut hr hC
+  have := h.finite_auxiliaryAut hC
   inferInstance
 
 end StableMap.DeligneMumfordHypothesis
