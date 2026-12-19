@@ -52,7 +52,6 @@ bridge of `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`.
 
 ## Main results
 
-* `TauCeti.NodalGluing.false_of_tail_of_bridge`: no component is both a tail and a bridge.
 * `TauCeti.NodalGluing.exists_bridgeAttachPoint_eq`: the attaching points of a bridge do not
   depend on the order in which its two nodes are listed.
 * `TauCeti.NodalGluing.flagPoint_contractBridge_none`,
@@ -89,14 +88,6 @@ theorem rev_mem_setOf_fst_eq (f : Flag) :
     ∀ e ∈ {e : (serreGraph d).E | e.1 = f},
       (serreGraph d).rev e ∈ {e : (serreGraph d).E | e.1 = f} :=
   fun _ he ↦ he
-
-/-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
-two flag points of different nodes. -/
-theorem false_of_tail_of_bridge {p₀ : Flag × Bool} (htail : ∀ q, (flagPoint d q).1 = v ↔ q = p₀)
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
-    False :=
-  hp <| congrArg Prod.fst <| ((htail _).mp ((hbridge _).mpr (.inl rfl))).trans
-    ((htail _).mp ((hbridge _).mpr (.inr rfl))).symm
 
 variable (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
 

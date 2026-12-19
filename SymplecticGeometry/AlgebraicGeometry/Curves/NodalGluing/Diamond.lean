@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
@@ -63,7 +62,8 @@ theorem ne_of_tail_of_bridge (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p�
     (hbridge : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1) :
     v₁ ≠ v₂ := by
   rintro rfl
-  exact false_of_tail_of_bridge htail hbridge hp
+  exact hp <| congrArg Prod.fst <| ((htail _).mp ((hbridge _).mpr (.inl rfl))).trans
+    ((htail _).mp ((hbridge _).mpr (.inr rfl))).symm
 
 /-- The flag points of the data with a component deleted lie on the components of the flag points
 of the original data. -/
