@@ -434,8 +434,10 @@ theorem simplex_dim_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
     (simplex n).dim (⟨V, hV⟩ : (simplex n).Idx) = V.card - 1 :=
   simplex_dim _
 
-/-- A set of vertices of the standard simplex is a face of the closed stratum of `V` exactly when
-it is a nonempty subset of `V`.
+/-- A set `σ : Finset (Fin (n + 1))` of vertices of the standard simplex is a face of the closed
+stratum of `V` exactly when it is a nonempty subset of `V`. For `σ` on the vertex type
+`(simplex n).triangulation.ι`, as the general `PLCell` API gives it, see
+`simplex_mem_subcomplex_iff'`.
 
 This is a pre-simp lemma (`simp↓`), so that `simp` applies it before `simplex_subcomplex`
 rewrites the subcomplex. After that rewrite the complex is `PreAbstractSimplicialComplex.simplex`
@@ -450,12 +452,31 @@ theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset 
   PreAbstractSimplicialComplex.mem_simplex
 
 /-- `simplex_mem_subcomplex_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose
-type `{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. It is a pre-simp
-lemma (`simp↓`) for the same reason. -/
+type `{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`, and
+`σ : Finset (Fin (n + 1))`. It is a pre-simp lemma (`simp↓`) for the same reason. -/
 @[simp↓]
 theorem simplex_mem_subcomplex_mk_iff {n : ℕ} {V σ : Finset (Fin (n + 1))} (hV : V.Nonempty) :
     σ ∈ (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) ↔ σ.Nonempty ∧ σ ⊆ V :=
   simplex_mem_subcomplex_iff
+
+/-- `simplex_mem_subcomplex_iff` for `σ` on the vertex type `(simplex n).triangulation.ι` of the
+standard simplex, the type that the general `PLCell` API gives. That type is `Fin (n + 1)` only
+after unfolding `simplex`, so `simplex_mem_subcomplex_iff` does not match it. It is a pre-simp
+lemma (`simp↓`) for the same reason. -/
+@[simp↓]
+theorem simplex_mem_subcomplex_iff' {n : ℕ} {V : (simplex n).Idx}
+    {σ : Finset (simplex n).triangulation.ι} :
+    σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
+  PreAbstractSimplicialComplex.mem_simplex
+
+/-- `simplex_mem_subcomplex_iff'` for a face given by the anonymous constructor `⟨V, hV⟩`, with
+`σ` on the vertex type `(simplex n).triangulation.ι`. It is a pre-simp lemma (`simp↓`) for the
+same reason. -/
+@[simp↓]
+theorem simplex_mem_subcomplex_mk_iff' {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty)
+    {σ : Finset (simplex n).triangulation.ι} :
+    σ ∈ (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) ↔ σ.Nonempty ∧ σ ⊆ V :=
+  simplex_mem_subcomplex_iff'
 
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
