@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.HalfBall.Disc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.HalfBall.Segment
+import SymplecticGeometry.Analysis.Convex.Topology
 import SymplecticGeometry.Analysis.Normed.Module.Convex
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 
@@ -93,9 +94,10 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_point
       rw [mem_closedBall, Subtype.dist_eq]
       exact hIs hx))
   have hIc : IsCompact (φ.symm '' (Subtype.val ⁻¹' I)) :=
-    φ.isCompact_symm_image_preimage_segment
-      (convex_halfSpace_ge (euclideanHalfSpaceFunctional (n + 1)).toLinearMap.isLinear 0)
-      (b := ⟨_, StrongDual.nonneg_apply_add_smul hFe (φ p).property ht.le⟩) hIT
+    φ.symm.isCompact_image_of_subset_source
+      ((convex_halfSpace_ge (euclideanHalfSpaceFunctional (n + 1)).toLinearMap.isLinear
+        0).isCompact_preimage_subtypeVal_segment _
+        ⟨_, StrongDual.nonneg_apply_add_smul hFe (φ p).property ht.le⟩) hIT
   let σ : Compacts M := ⟨φ.symm '' (Subtype.val ⁻¹' I), hIc⟩
   have hσB : σ ≤ B := by
     rw [← SetLike.coe_subset_coe, Compacts.coe_mk _ hIc, hB]

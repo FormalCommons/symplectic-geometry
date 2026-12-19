@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
-import SymplecticGeometry.Analysis.Convex.Topology
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 
 /-!
@@ -28,11 +26,6 @@ When `X` is Hausdorff and the closure of `s ⊆ Y` is compact and lies in `e.tar
 proofs follow those of Tau Ceti's `OpenPartialHomeomorph.closure_image_norm_lt_bundle` and
 `OpenPartialHomeomorph.frontier_image_norm_lt_bundle`, for a general set in place of a fibre
 disc bundle.
-
-For an open partial homeomorphism `φ` to a convex subset `H` of a real topological vector space,
-the points of `H` on a segment between two points of `H` form a compact set
-(`Convex.isCompact_preimage_subtypeVal_segment`), so, if they lie in `φ.target`, their image
-under `φ.symm` is compact (`OpenPartialHomeomorph.isCompact_symm_image_preimage_segment`).
 -/
 
 public section
@@ -73,17 +66,6 @@ theorem frontier_symm_image_of_isCompact [T2Space X] {s : Set Y} (hso : IsOpen s
   rw [frontier, e.closure_symm_image_of_isCompact hs h,
     (e.isOpen_image_symm_of_subset_target hso (subset_closure.trans h)).interior_eq,
     hso.frontier_eq, (e.symm.injOn.mono h).image_sdiff_subset subset_closure]
-
-/-- Let `φ` be an open partial homeomorphism from `X` to a convex subset `H` of a real topological
-vector space, and `a b ∈ H`. If the points of `H` on the segment from `a` to `b` lie in the target
-of `φ`, then their image under `φ.symm` is compact. -/
-theorem isCompact_symm_image_preimage_segment {E : Type*} [AddCommGroup E] [Module ℝ E]
-    [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E] {H : Set E}
-    (φ : OpenPartialHomeomorph X H) (hH : Convex ℝ H) {a b : H}
-    (hT : Subtype.val ⁻¹' segment ℝ (a : E) b ⊆ φ.target) :
-    IsCompact (φ.symm '' (Subtype.val ⁻¹' segment ℝ (a : E) b)) :=
-  (hH.isCompact_preimage_subtypeVal_segment a b).image_of_continuousOn
-    (φ.continuousOn_symm.mono hT)
 
 end OpenPartialHomeomorph
 
