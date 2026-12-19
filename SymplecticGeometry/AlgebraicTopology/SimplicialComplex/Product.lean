@@ -54,10 +54,10 @@ public section
 
 namespace PreAbstractSimplicialComplex
 
-variable {α β : Type*} [LinearOrder α] [LinearOrder β]
+variable {α β : Type*} [LE α] [LE β] [DecidableEq α] [DecidableEq β]
 
 /-- The ordered (staircase) product `K.orderedProd L` of two pre-complexes, with its vertices
-relabelled through `toLex`, so that its vertex type `α ×ₗ β` is linearly ordered. -/
+relabelled through `toLex`. When `α` and `β` are linear orders, so is the vertex type `α ×ₗ β`. -/
 def orderedProdLex (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
     PreAbstractSimplicialComplex (α ×ₗ β) :=
   (K.orderedProd L).map toLex
@@ -80,8 +80,8 @@ theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
 /-- A finite set of pairs, relabelled through `toLex`, is a face of `K.orderedProdLex L` exactly
 when it is a face of the ordered product. -/
 theorem image_toLex_mem_orderedProdLex_iff {σ : Finset (α × β)} :
-    σ.image toLex ∈ K.orderedProdLex L ↔ σ ∈ K.orderedProd L := by
-  simp [mem_orderedProdLex_iff, Finset.image_image, Function.comp_def]
+    σ.image toLex ∈ K.orderedProdLex L ↔ σ ∈ K.orderedProd L :=
+  image_mem_map_iff toLex.injective
 
 /-- The staircase product on `α ×ₗ β` is monotone in both factors. -/
 theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
