@@ -11,8 +11,8 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.TotalComplex
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
+import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
-import TauCeti.Algebra.Homology.Embedding.HomEquiv
 import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
 
 /-!
@@ -60,8 +60,7 @@ cochain double complexes indexed by `ℤ × ℤ`, and its proof follows that one
 comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`, and
 it commutes with the differentials because the horizontal part of the total differential lands in
 a zero column. Here the comparison map is built from the total complex to the extended column,
-by Mathlib's `ComplexShape.Embedding.liftExtend`, whose lifting condition holds along
-`embeddingDownNatAdd i₀` by Tau Ceti's `ComplexShape.Embedding.hasLift_of_isTruncLE`. For
+by `ChainComplex.liftExtendDownNatAdd` from its components in the degrees `≥ i₀`. For
 `i₀ = 0` the components of the inverse correspond, under `HomologicalComplex.extendXIso`, to those
 of Tau Ceti's augmentation `HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
 -/
@@ -149,38 +148,29 @@ private noncomputable def xIso (j n : ℕ) (h : i₀ + j = n) :
   have := K.isIso_ιTotal_of_isZero (down ℕ) i₀ hK (fun _ _ h ↦ by simpa using h) h
   asIso (K.ιTotal (down ℕ) i₀ j n h)
 
-/-- The degree `j` component of `totalRestrictionToX`: `(-1) ^ (i₀ * j)` times the inverse of
-`xIso`. -/
-private noncomputable def totalRestrictionToXf (j : ℕ) :
-    ((K.total (down ℕ)).restriction (embeddingDownNatAdd i₀)).X j ⟶ (K.X i₀).X j :=
-  ((-1 : ℤˣ) ^ (i₀ * j)) • (((K.total (down ℕ)).restrictionXIso (embeddingDownNatAdd i₀)
-      (embeddingDownNatAdd_f i₀ j)).hom ≫
-    (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).inv)
+/-- The degree `j + i₀` component of `totalToExtendOfIsZero`, read in the column `i₀`:
+`(-1) ^ (i₀ * j)` times the inverse of `xIso`. -/
+private noncomputable def totalToXf (j : ℕ) : (K.total (down ℕ)).X (j + i₀) ⟶ (K.X i₀).X j :=
+  ((-1 : ℤˣ) ^ (i₀ * j)) • (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).inv
 
-/-- The chain map from the restriction of the total complex along `n ↦ n + i₀` to the column
-`i₀`, whose lift to the extension is the inverse of `extendIsoTotalOfIsZero`. -/
-private noncomputable def totalRestrictionToX :
-    (K.total (down ℕ)).restriction (embeddingDownNatAdd i₀) ⟶ K.X i₀ where
-  f j := K.totalRestrictionToXf i₀ hK j
-  comm' := by
-    rintro _ j rfl
-    -- The horizontal part of the total differential on the column `i₀` lands in a zero column.
-    have hd₁ := K.d₁_eq_zero_of_d_sub_one_eq_zero i₀ (K.d_sub_one_eq_zero_of_isZero i₀ hK)
-      (j + 1) (j + i₀)
-    have hD : (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) =
-        (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).inv ≫
-          ((-1 : ℤˣ) ^ i₀ • (K.X i₀).d (j + 1) j) ≫
-            (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).hom := by
-      rw [← cancel_epi (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).hom]
-      simp only [xIso, asIso_hom, ι_D₁, ι_D₂, total_d, Preadditive.comp_add, hd₁, zero_add]
-      rw [d₂_eq K _ i₀ (show (down ℕ).Rel (j + 1) j by simp) (j + i₀) (by dsimp; omega)]
-      simp
-    rw [HomologicalComplex.restriction_d_eq _ _ (embeddingDownNatAdd_f i₀ (j + 1))
-      (embeddingDownNatAdd_f i₀ j)]
-    simp only [totalRestrictionToXf, HomologicalComplex.restrictionXIso, hD, Category.assoc,
-      Units.smul_def, Preadditive.comp_zsmul, Preadditive.zsmul_comp, smul_smul,
-      Iso.inv_hom_id_assoc, Iso.hom_inv_id, Category.comp_id, ← Units.val_mul, ← pow_add,
-      mul_add, mul_one]
+/-- The components `totalToXf` commute with the differentials. -/
+private lemma totalToXf_comm (j : ℕ) :
+    (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) ≫ K.totalToXf i₀ hK j =
+      K.totalToXf i₀ hK (j + 1) ≫ (K.X i₀).d (j + 1) j := by
+  -- The horizontal part of the total differential on the column `i₀` lands in a zero column.
+  have hd₁ := K.d₁_eq_zero_of_d_sub_one_eq_zero i₀ (K.d_sub_one_eq_zero_of_isZero i₀ hK)
+    (j + 1) (j + i₀)
+  have hD : (K.total (down ℕ)).d (j + 1 + i₀) (j + i₀) =
+      (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).inv ≫
+        ((-1 : ℤˣ) ^ i₀ • (K.X i₀).d (j + 1) j) ≫
+          (K.xIso i₀ hK j (j + i₀) (add_comm _ _)).hom := by
+    rw [← cancel_epi (K.xIso i₀ hK (j + 1) (j + 1 + i₀) (add_comm _ _)).hom]
+    simp only [xIso, asIso_hom, ι_D₁, ι_D₂, total_d, Preadditive.comp_add, hd₁, zero_add]
+    rw [d₂_eq K _ i₀ (show (down ℕ).Rel (j + 1) j by simp) (j + i₀) (by dsimp; omega)]
+    simp
+  simp only [totalToXf, hD, Category.assoc, Units.smul_def, Preadditive.comp_zsmul,
+    Preadditive.zsmul_comp, smul_smul, Iso.hom_inv_id, Category.comp_id, ← Units.val_mul,
+    ← pow_add, mul_add, mul_one]
 
 variable [HasZeroObject C]
 
@@ -188,16 +178,15 @@ variable [HasZeroObject C]
 inverse of `extendIsoTotalOfIsZero`. -/
 private noncomputable def totalToExtendOfIsZero :
     K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
-  (embeddingDownNatAdd i₀).liftExtend (K.totalRestrictionToX i₀ hK)
-    ((embeddingDownNatAdd i₀).hasLift_of_isTruncLE _)
+  ChainComplex.liftExtendDownNatAdd i₀ (K.totalToXf i₀ hK) (K.totalToXf_comm i₀ hK)
 
 private lemma ιTotal_totalToExtendOfIsZero_f (j n : ℕ) (h : i₀ + j = n) :
     K.ιTotal (down ℕ) i₀ j n h ≫ (K.totalToExtendOfIsZero i₀ hK).f n =
       ((-1 : ℤˣ) ^ (i₀ * j)) •
         ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
   obtain rfl : n = j + i₀ := by omega
-  rw [totalToExtendOfIsZero, Embedding.liftExtend_f _ _ _ (i := j) (embeddingDownNatAdd_f i₀ j)]
-  simp [totalRestrictionToX, totalRestrictionToXf, xIso, HomologicalComplex.restrictionXIso]
+  rw [totalToExtendOfIsZero, ChainComplex.liftExtendDownNatAdd_f]
+  simp [totalToXf, xIso]
 
 private lemma isIso_totalToExtendOfIsZero : IsIso (K.totalToExtendOfIsZero i₀ hK) := by
   have (n : ℕ) : IsIso ((K.totalToExtendOfIsZero i₀ hK).f n) := by

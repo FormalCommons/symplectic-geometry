@@ -69,9 +69,11 @@ point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint
 `OnePoint.crossRatioExtend_eq_of_forall_or` gives the equality. On the curve of a configuration,
 the cross ratios are those of the configuration.
 
-Two trees of spheres have the same cross ratios, along an embedding of labels, as soon as there
-is a map of components along which the projections of the marks agree up to an element of
-`PGL(2, ℂ)` on each component: compute both cross ratios on corresponding components.
+A quadruple of labels of one tree of spheres has the same cross ratio as a quadruple of labels of
+another as soon as there is a map of components along which the projections of their marks agree
+up to an element of `PGL(2, ℂ)` on each component: compute both cross ratios on corresponding
+components. The two quadruples need not come from an embedding of labels: forgetting marks,
+contracting a tail, isomorphisms and clutching all follow from this one comparison.
 
 An isomorphism `e : C.Iso C'` carries each component `v` onto the component
 `e.toIso.vertexEquiv v` by a biholomorphism of the sphere
@@ -124,9 +126,9 @@ the previous paragraph.
   can be computed on any component on which three of the four projections are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
   of a configuration are those of the configuration.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq_smul`: two trees of
-  spheres whose projections agree up to Möbius transformations along a map of components and an
-  embedding of labels have the same cross ratios along that embedding.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq_smul`: a quadruple
+  of labels of one tree of spheres and a quadruple of labels of another have the same cross ratio
+  when their projections agree up to Möbius transformations along a map of components.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq`: the same when the
   projections agree; each step of forgetting marks keeps the cross ratios by this lemma.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`: an isomorphism carries
@@ -703,36 +705,41 @@ section CompareCrossRatios
 
 universe v
 
-variable {L' : Type v} (C) (e : L' ↪ L)
+variable {L' : Type v} (C)
 
 open scoped MatrixGroups
 
 /-- **Cross ratios are unchanged where the projections agree up to Möbius transformations.** Let
-`C'` be a tree of spheres with labels `L'`, `e : L' ↪ L` an embedding of labels, `f` a map from
-the components of `C'` to those of `C`, and `g` an element of `PGL(2, ℂ)` for each component of
-`C'`, such that the projection of the mark of `e l` onto `f u` in `C` is the image under `g u` of
-the projection of the mark of `l` onto `u` in `C'`. Then the cross ratio of `C'` of a quadruple
-`q` is the cross ratio of `C` of `q.trans e`. -/
-theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C'.V → C.V)
-    (g : C'.V → PGL(2, ℂ)) (h : ∀ u l, C.pointToward (f u) (e l) = g u • C'.pointToward u l)
-    (q : Fin 4 ↪ L') : C'.crossRatios q = C.crossRatios (q.trans e) := by
-  obtain ⟨u, hu⟩ := C'.exists_injOn_compl_pointToward q
-  have hu' : InjOn (fun m ↦ C.pointToward (f u) (q.trans e m)) {3}ᶜ := by
-    simpa only [Function.Embedding.trans_apply, h, Function.comp_def] using
-      (MulAction.injective (g u)).comp_injOn hu
-  rw [crossRatios_eq_crossRatioExtend hu, crossRatios_eq_crossRatioExtend hu']
-  simp only [Function.Embedding.trans_apply, h]
-  exact (OnePoint.crossRatioExtend_smul (g u) _).symm
+`C'` be a tree of spheres with labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of
+labels of `C`, `f` a map from the components of `C` to those of `C'`, and `g` an element of
+`PGL(2, ℂ)` for each component of `C`, such that for each component `v` of `C` and each position
+`k`, the projection of the mark of `q k` onto `f v` in `C'` is the image under `g v` of the
+projection of the mark of `q' k` onto `v` in `C`. Then the cross ratio of `q` in `C'` is the cross
+ratio of `q'` in `C`.
+
+Typically `q'` is the image of `q` under a map of labels `L' → L`, which then need only be
+injective on the labels of `q`. -/
+theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C.V → C'.V)
+    (g : C.V → PGL(2, ℂ)) {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
+    (h : ∀ v k, C'.pointToward (f v) (q k) = g v • C.pointToward v (q' k)) :
+    C'.crossRatios q = C.crossRatios q' := by
+  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q'
+  have hv' : InjOn (fun m ↦ C'.pointToward (f v) (q m)) {3}ᶜ := by
+    simpa only [h, Function.comp_def] using (MulAction.injective (g v)).comp_injOn hv
+  rw [crossRatios_eq_crossRatioExtend hv', crossRatios_eq_crossRatioExtend hv]
+  simp only [h]
+  exact OnePoint.crossRatioExtend_smul (g v) _
 
 /-- **Cross ratios are unchanged where the projections are.** Let `C'` be a tree of spheres with
-labels `L'`, `e : L' ↪ L` an embedding of labels and `f` a map from the components of `C'` to
-those of `C` such that the projection of the mark of each `l` onto each component `u` of `C'` is
-the projection of the mark of `e l` onto `f u` in `C`. Then the cross ratio of `C'` of a
-quadruple `q` is the cross ratio of `C` of `q.trans e`. -/
-theorem crossRatios_eq_of_pointToward_eq {C' : TreeCurve L'} (f : C'.V → C.V)
-    (h : ∀ u l, C'.pointToward u l = C.pointToward (f u) (e l)) (q : Fin 4 ↪ L') :
-    C'.crossRatios q = C.crossRatios (q.trans e) :=
-  C.crossRatios_eq_of_pointToward_eq_smul e f 1 (fun u l ↦ by rw [h, Pi.one_apply, one_smul]) q
+labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of labels of `C`, and `f` a map from
+the components of `C` to those of `C'` such that for each component `v` of `C` and each position
+`k`, the projection of the mark of `q k` onto `f v` in `C'` is the projection of the mark of
+`q' k` onto `v` in `C`. Then the cross ratio of `q` in `C'` is the cross ratio of `q'` in `C`. -/
+theorem crossRatios_eq_of_pointToward_eq {C' : TreeCurve L'} (f : C.V → C'.V)
+    {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
+    (h : ∀ v k, C'.pointToward (f v) (q k) = C.pointToward v (q' k)) :
+    C'.crossRatios q = C.crossRatios q' :=
+  C.crossRatios_eq_of_pointToward_eq_smul f 1 fun v k ↦ by rw [h, Pi.one_apply, one_smul]
 
 end CompareCrossRatios
 
@@ -776,9 +783,9 @@ theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios :=
   -- The isomorphism acts on each component by a Möbius transformation.
   choose g hg using fun v ↦ (e.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
   ext q
-  rw [C'.crossRatios_eq_of_pointToward_eq_smul (.refl L) e.toIso.vertexEquiv
-    (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) (fun v l ↦ ?_) q, Function.Embedding.trans_refl]
-  rw [Function.Embedding.refl_apply, Iso.pointToward_vertexEquiv, hg]
+  refine (C.crossRatios_eq_of_pointToward_eq_smul e.toIso.vertexEquiv
+    (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) fun v k ↦ ?_).symm
+  rw [Iso.pointToward_vertexEquiv, hg]
   simp
 
 end Iso

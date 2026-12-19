@@ -7,12 +7,12 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.ShuffleAssoc
+public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
 import SymplecticGeometry.Algebra.Homology.Monoidal.SplitMono
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
-import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # Associativity of the homology cross product of pairs
@@ -22,9 +22,10 @@ pairs `TopCat.singularHomologyCrossRelPair` is associative
 (`TopCat.singularHomologyCrossRelPair_assoc`): for `a ∈ Hₚ(X, A; R)`, `b ∈ H_q(Y, B; S)` and
 `c ∈ H_r(Z, D; T)`, the map induced by the coefficient associator `(R ⊗ S) ⊗ T ≅ R ⊗ (S ⊗ T)`
 and by the associator `(X × Y) × Z ≅ X × (Y × Z)`, a map of pairs
-(`TopCat.mapsTo_associator_hom_preimage_union`), sends `(a × b) × c` to `a × (b × c)`, with no
-sign. For a coefficient object `R` with an associative multiplication `μ : R ⊗ R ⟶ R`, applied
-after each cross product, the same holds without the coefficient associator
+(`TopCat.mapsTo_associator_hom_preimage_union` in `Topology/Category/TopPair.lean`), sends
+`(a × b) × c` to `a × (b × c)`, with no sign. For a coefficient object `R` with an associative
+multiplication `μ : R ⊗ R ⟶ R`, applied after each cross product, the same holds without the
+coefficient associator
 (`TopCat.singularHomologyCrossRelPair_mul_assoc`), by the naturality of the cross product of
 pairs in the coefficients (`TopCat.singularHomologyCrossRelPair_coefficient_naturality`). With
 coefficients in `ULift ℤ` and the multiplication of `ModuleCat.uliftTensorSelfIso`, this is
@@ -166,15 +167,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
 open scoped ChainComplex
 
 variable (X Y Z : TopCat.{w}) (A : Set X) (B : Set Y) (D : Set Z)
-
-/-- The associator `(X × Y) × Z ≅ X × (Y × Z)` carries the subspace
-`((A × Y ∪ X × B) × Z) ∪ (X × Y) × D` of the product of three pairs to
-`A × (Y × Z) ∪ X × (B × Z ∪ Y × D)`. -/
-theorem mapsTo_associator_hom_preimage_union :
-    Set.MapsTo (α_ X Y Z).hom
-      (fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D)
-      (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) :=
-  Set.mapsTo_iff_subset_preimage.2 (preimage_associator_hom_preimage_union X Y Z A B D).ge
 
 variable (R S T : C)
 
