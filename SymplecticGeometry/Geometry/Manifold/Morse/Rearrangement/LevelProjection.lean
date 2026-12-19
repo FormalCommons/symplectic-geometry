@@ -47,8 +47,10 @@ All in the namespace `TauCeti.IsAdaptedPseudoGradient`:
 * `isOpen_setOf_exists_apply_flow_eq`: the orbits that meet a regular level form an open set.
 * `levelPoint_flow_of_isRegularValue`, `levelPoint_of_apply_eq`: the level point is constant along
   these orbits, and fixes the points of the level.
-* `continuousOn_levelPoint`, `contMDiffOn_levelPoint`: it is continuous on `O a`, and `C^n` there
-  when `f` is.
+* `continuousOn_levelCrossingTime`: the time at which an orbit crosses the regular level is
+  continuous on `O a`.
+* `continuousOn_levelPoint`, `contMDiffOn_levelPoint`: the level point is continuous on `O a`, and
+  `C^n` there when `f` is.
 * `mvfderiv_comp_levelPoint_apply_eq_zero`: so a function carried from the level along the orbits
   has derivative zero along `X`.
 * `contMDiffOn_comp_levelPoint`: and it is `C^n` on `O a` when `f` is and the function is `C^n` on
@@ -121,13 +123,18 @@ theorem levelPoint_of_apply_eq (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) 
   rw [levelPoint_def, Flow.levelCrossingTime_eq_zero_of_subsingleton
     (hX.subsingleton_setOf_apply_flow_eq ha x) hx, Flow.map_zero_apply]
 
+/-- **The crossing time of a regular level is continuous** on the set of points whose orbits meet
+that level. -/
+theorem continuousOn_levelCrossingTime (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) :
+    ContinuousOn (Flow.levelCrossingTime hX.flow f a) {x | ∃ t, f (hX.flow t x) = a} :=
+  Flow.continuousOn_levelCrossingTime (Flow.isInvariant_setOf_exists_apply_eq hX.flow f a)
+    hX.mdifferentiable.continuous.continuousOn
+    (fun _ hx ↦ hX.strictAnti_flow_of_isRegularValue ha hx) fun _ hx ↦ hx
+
 /-- **The level point is continuous** on the set of points whose orbits meet a regular level. -/
 theorem continuousOn_levelPoint (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) :
     ContinuousOn (hX.levelPoint a) {x | ∃ t, f (hX.flow t x) = a} := by
-  have hτ : ContinuousOn (Flow.levelCrossingTime hX.flow f a) {x | ∃ t, f (hX.flow t x) = a} :=
-    Flow.continuousOn_levelCrossingTime (Flow.isInvariant_setOf_exists_apply_eq hX.flow f a)
-      hX.mdifferentiable.continuous.continuousOn
-      (fun _ hx ↦ hX.strictAnti_flow_of_isRegularValue ha hx) fun _ hx ↦ hx
+  have hτ := hX.continuousOn_levelCrossingTime ha
   rw [show hX.levelPoint a = fun y ↦ hX.flow (Flow.levelCrossingTime hX.flow f a y) y from
     funext (hX.levelPoint_def a)]
   exact (hX.flow.continuous continuous_fst continuous_snd).comp_continuousOn
