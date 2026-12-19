@@ -47,9 +47,13 @@ proof follows.
   `C` by contracting a genus-zero tail carrying at most one mark, or a genus-zero bridge carrying
   no mark.
 * `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
-  other than `v`, between the data `FlagPairData.deleteComponent`.
+  other than `v`, between the data `FlagPairData.deleteComponent`. It acts on components, nodes
+  and branches as the isomorphism does (`Iso.coe_vertexEquiv_deleteComponent_apply`,
+  `Iso.coe_edgeEquiv_deleteComponent_apply`, `Iso.prodMap_branchEquiv_deleteComponent_apply`).
 * `TauCeti.NodalGluing.Iso.contractBridge`: the restriction of an isomorphism to the curves with a
-  bridge and its image contracted, between the data `FlagPairData.contractBridge`.
+  bridge and its image contracted, between the data `FlagPairData.contractBridge`. It acts on
+  components and old nodes as `Iso.deleteComponent` does, and carries the new node to the new
+  node (`Iso.edgeEquiv_contractBridge_none`).
 
 ## Main results
 
@@ -463,6 +467,45 @@ theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
   rw [← sigmaMap_deleteComponent_apply,
     (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
 
+/-- The restriction of an isomorphism to the components other than `v` carries a component to its
+image under the isomorphism. -/
+@[simp]
+theorem coe_vertexEquiv_deleteComponent_apply (i : {i // i ≠ v}) :
+    ((e.deleteComponent v).vertexEquiv i : ι') = e.vertexEquiv i := by
+  have h := congrArg Sigma.fst
+    (e.sigmaMap_deleteComponent_apply v ⟨i, Classical.arbitrary (X i)⟩)
+  simp only [Sigma.map, fst_apply] at h
+  exact h
+
+/-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism on
+branches, as branches of the whole curves. -/
+theorem prodMap_branchEquiv_deleteComponent_apply
+    (p : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v} × Bool) :
+    Prod.map Subtype.val id ((e.deleteComponent v).branchEquiv p) =
+      e.branchEquiv (Prod.map Subtype.val id p) := by
+  have h := sigmaMap_flagPoint_deleteComponent ((e.deleteComponent v).branchEquiv p)
+  rw [flagPoint_branchEquiv, sigmaMap_deleteComponent_apply, sigmaMap_flagPoint_deleteComponent]
+    at h
+  refine flagPoint_injective d' ?_
+  rw [flagPoint_branchEquiv]
+  exact h.symm
+
+/-- The restriction of an isomorphism to the components other than `v` carries a branch to the
+branch of the same index as the image of the branch under the isomorphism. -/
+@[simp]
+theorem snd_branchEquiv_deleteComponent_apply
+    (p : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v} × Bool) :
+    ((e.deleteComponent v).branchEquiv p).2 = (e.branchEquiv (p.1.val, p.2)).2 :=
+  congrArg Prod.snd (e.prodMap_branchEquiv_deleteComponent_apply v p)
+
+/-- The restriction of an isomorphism to the components other than `v` carries a node to its image
+under the isomorphism. -/
+@[simp]
+theorem coe_edgeEquiv_deleteComponent_apply (f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}) :
+    ((e.deleteComponent v).edgeEquiv f : Flag') = e.edgeEquiv f := by
+  rw [edgeEquiv_apply _ f false, edgeEquiv_apply _ _ false]
+  exact congrArg Prod.fst (e.prodMap_branchEquiv_deleteComponent_apply v (f, false))
+
 /-! #### Tails and bridges along an isomorphism -/
 
 section Tail
@@ -558,6 +601,37 @@ restriction to the components other than the bridge. -/
 theorem contractBridge_apply (x : Σ i : {i // i ≠ v}, X i) :
     e.contractBridge v hbridge hp x = e.deleteComponent v x :=
   selfClutch_apply _ _ x
+
+/-- The restriction of an isomorphism to the curves with a bridge contracted carries a component to
+its image under the isomorphism. -/
+@[simp]
+theorem coe_vertexEquiv_contractBridge_apply (i : {i // i ≠ v}) :
+    ((e.contractBridge v hbridge hp).vertexEquiv i : ι') = e.vertexEquiv i := by
+  rw [← coe_vertexEquiv_deleteComponent_apply]
+  refine congrArg Subtype.val <| (vertexEquiv_apply_eq_iff _ _ _).mpr ⟨Classical.arbitrary _, ?_⟩
+  rw [contractBridge_apply, fst_apply]
+
+/-- The restriction of an isomorphism to the curves with a bridge contracted acts on the branches
+of the old nodes as the restriction to the components other than the bridge. -/
+@[simp]
+theorem branchEquiv_contractBridge_some (f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}) (b : Bool) :
+    (e.contractBridge v hbridge hp).branchEquiv (some f, b) =
+      (some ((e.deleteComponent v).branchEquiv (f, b)).1,
+        ((e.deleteComponent v).branchEquiv (f, b)).2) :=
+  branchEquiv_selfClutch_some _ _ f b
+
+/-- The restriction of an isomorphism to the curves with a bridge contracted acts on the old nodes
+as the restriction to the components other than the bridge. -/
+@[simp]
+theorem edgeEquiv_contractBridge_some (f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}) :
+    (e.contractBridge v hbridge hp).edgeEquiv (some f) = some ((e.deleteComponent v).edgeEquiv f) :=
+  edgeEquiv_selfClutch_some _ _ f
+
+/-- The restriction of an isomorphism to the curves with a bridge contracted carries the node that
+replaces the bridge to the node that replaces its image. -/
+@[simp]
+theorem edgeEquiv_contractBridge_none : (e.contractBridge v hbridge hp).edgeEquiv none = none :=
+  edgeEquiv_selfClutch_none _ _
 
 /-- The restriction of an isomorphism to the curves with a bridge contracted carries the marks to
 the marks: a mark `l` carried to the mark `l'` stays carried to it. -/
