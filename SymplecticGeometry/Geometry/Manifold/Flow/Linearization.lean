@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # The derivative of a flow at a zero of its vector field
@@ -136,9 +137,7 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
   -- The time maps are differentiable at `z` for small times: `F s` is close to `F 0 = id`, so
   -- it is invertible, and a map whose `fderiv` is invertible is differentiable.
   have hsmall : ∀ᶠ s in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ s) z := by
-    have hinv : (F 0).IsInvertible := by
-      rw [hF00, ← ContinuousLinearEquiv.coe_refl]
-      exact ContinuousLinearMap.isInvertible_equiv
+    have hinv : (F 0).IsInvertible := hF00 ▸ ContinuousLinearMap.isInvertible_id
     exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
       fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
   have hdiffAdd {s u : ℝ} (hs : DifferentiableAt ℝ (ψ s) z) (hu : DifferentiableAt ℝ (ψ u) z) :
