@@ -93,6 +93,11 @@ simplex, and is `C^k` on the simplex times a set of parameters, in a normed spac
 `apply_eq_apply_of_simplexCoordsMap_succAbove_eq` derives the agreement of the `g i` from the
 simplicial identities, in the form of Tau Ceti's `SSet.boundary.IsCompatible` for the faces of a
 map out of the boundary `∂Δ[n + 1]`.
+If the data on each face are constant near the vertices of the face, then near a vertex `v` of
+the `(n + 1)`-simplex every point of the boundary carries the value at `v`
+(`eventually_forall_simplexCoordsMap_succAbove_eq_imp`): the face opposite `v` keeps away from
+`v`, and on a face through `v` the retraction `simplexFaceRetract` stays close to the vertex of
+the face over `v`.
 
 The ordered coordinates are those in which families of data over simplices are written in Floer
 theory, for instance the families of Floer data that index the thickened moduli spaces of Floer
@@ -118,6 +123,7 @@ trajectories.
 public section
 
 open Convexity Finset Set TauCeti
+open scoped Topology
 
 namespace SymplecticGeometry
 
@@ -648,6 +654,37 @@ theorem simplexFaceRetract_simplexCoordsMap_succAbove (k : Fin (n + 2)) (y : Fin
   rw [simplexFaceRetract_apply]
   simp_rw [simplexCoordsToBary_simplexCoordsMap_succAbove_succAbove]
   exact baryToSimplexCoords_simplexCoordsToBary n y
+
+/-- Near a vertex of the `(n + 1)`-simplex, data on its faces take the value at that vertex, if
+they do so near every vertex of each face. Let `G` be a function on the `(n + 1)`-simplex whose
+restriction to the face `i` is `g i`, and let each `g i` be constant near every vertex of the
+`n`-simplex. Then near the vertex `v`, in `Fin (n + 1) → ℝ`, every point `y` of a face `i` takes
+the value `g i y = G (simplexVertexPt (n + 1) v)`. -/
+theorem eventually_forall_simplexCoordsMap_succAbove_eq_imp {X : Type*}
+    {G : orderPolytope (Fin (n + 1)) → X} {g : Fin (n + 2) → orderPolytope (Fin n) → X}
+    (hG : ∀ i y, G (simplexCoordsRestrict i.succAbove y) = g i y)
+    (hg : ∀ i w, ∀ᶠ y in 𝓝 (simplexVertexPt n w), g i y = g i (simplexVertexPt n w))
+    (v : Fin (n + 2)) :
+    ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), ∀ i (y : orderPolytope (Fin n)),
+      simplexCoordsMap i.succAbove (y : Fin n → ℝ) = x → g i y = G (simplexVertexPt (n + 1) v) := by
+  refine Filter.eventually_all.2 fun i ↦ ?_
+  rcases Fin.eq_self_or_eq_succAbove i v with h | ⟨w, rfl⟩
+  · subst h
+    have hc : Continuous fun x ↦ simplexCoordsToBary (n + 1) x v :=
+      (continuous_apply v).comp (simplexCoordsToBary (n + 1)).continuous_of_finiteDimensional
+    have h1 : simplexCoordsToBary (n + 1) (simplexVertex (n + 1) v) v ≠ 0 := by simp
+    filter_upwards [hc.continuousAt.eventually_ne h1] with x hx y hy
+    exact absurd (hy ▸ simplexCoordsToBary_simplexCoordsMap_succAbove_self v y) hx
+  · have hr : Filter.Tendsto (simplexFaceRetract i) (𝓝 (simplexVertex (n + 1) (i.succAbove w)))
+        (𝓝 (simplexVertex n w)) := by
+      have := (simplexFaceRetract i).continuous_of_finiteDimensional.tendsto
+        (simplexCoordsMap i.succAbove (simplexVertex n w))
+      rwa [simplexFaceRetract_simplexCoordsMap_succAbove, simplexCoordsMap_vertex] at this
+    have hgw := hg i w
+    rw [nhds_subtype, Filter.eventually_comap] at hgw
+    filter_upwards [hr.eventually hgw] with x hx y hy
+    rw [hx y (by rw [← hy, simplexFaceRetract_simplexCoordsMap_succAbove]), ← hG,
+      simplexCoordsRestrict_vertex]
 
 /-! The map `simplexCoordsMap (S.piecewise (fun _ ↦ v) id)` of the `n`-simplex to itself moves
 the barycentric coordinates of the vertices in `S` to the vertex `v`, so it maps the simplex onto
