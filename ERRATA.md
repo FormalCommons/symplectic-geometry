@@ -3542,18 +3542,26 @@ Palais1960.
   `ind a - ind b - 1`, pulled back from the slice at the value $f(z)$
   of a point $z$ of some trajectory along a homeomorphism
   (`SymplecticGeometry.IsMorseSmaleGradient.exists_isManifold_orbitQuotient`,
-  `Geometry/Manifold/Morse/Gradient/Trajectory.lean`). It does not show
-  that this structure does not depend on the level, that is, that the
-  flow maps the slices at two levels diffeomorphically onto each other,
-  nor that it is the structure of the quotient of the manifold
-  $W^u(a)\cap W^s(b)$ by its free and proper action of $\mathbb R$.
+  `Geometry/Manifold/Morse/Gradient/Trajectory.lean`). For `f` of
+  class `C^(n+1)` with `1 ≤ n`, it also proves that the structure does
+  not depend on the level: following the flow from one level slice to
+  another is a `C^n` diffeomorphism, for any structures on the two
+  slices whose inclusions into $M$ are smooth embeddings
+  (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), so the
+  identity of the quotient is a diffeomorphism between the structures
+  pulled back from the two slices
+  (`SymplecticGeometry.exists_diffeomorph_orbitQuotient_eq_id`, same
+  file). It does not show that this structure is that of the quotient
+  of the manifold $W^u(a)\cap W^s(b)$ by its free and proper action of
+  $\mathbb R$, and it gives the structure no name of its own: a
+  statement that uses it picks a level.
   The dimension, and the emptiness of the space when the index does not
   drop (`SymplecticGeometry.IsMorseSmaleGradient.isEmpty_orbitQuotient`),
   agree with the sources.
 - **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, §2.1; for
   [BanyagaHurtubise2004], the account of it in #18096 and #18123, the
   source itself was not read.
-- **Issue:** #18123.
+- **Issue:** #18123, #18394.
 
 ### Banyaga–Hurtubise's stable manifold theorem with C^n slice charts
 
