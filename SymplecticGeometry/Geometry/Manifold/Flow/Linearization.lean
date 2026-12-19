@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.VectorField.Regularity
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # The derivative of a flow at a zero of its vector field
@@ -133,19 +134,12 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
         h1.preimage_mem_nhds (by rw [h10]; exact extChartAt_source_mem_nhds c)
       filter_upwards [hsrc] with p hp
       exact (hϕ (e.symm p.2) p.1).hasDerivAt_extChartAt_comp_mpullbackWithin hp
-  -- The time maps are differentiable at `z` for small times, since `F s` is close to `id`.
+  -- The time maps are differentiable at `z` for small times: `F s` is close to `F 0 = id`, so
+  -- it is invertible, and a map whose `fderiv` is invertible is differentiable.
   have hsmall : ∀ᶠ s in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ s) z := by
-    rcases subsingleton_or_nontrivial E with hE | hE
-    · exact Eventually.of_forall fun s ↦ (differentiableAt_const z).congr_of_eventuallyEq
-        (Eventually.of_forall fun q ↦ Subsingleton.elim _ _)
-    · have hid : F 0 ≠ 0 := by
-        obtain ⟨x, hx⟩ := exists_ne (0 : E)
-        intro h
-        apply hx
-        simpa [hF00] using congr($h x)
-      filter_upwards [hF0.continuousAt.eventually_ne hid] with s hs
-      by_contra h
-      exact hs (fderiv_zero_of_not_differentiableAt h)
+    have hinv : (F 0).IsInvertible := hF00 ▸ ContinuousLinearMap.isInvertible_id
+    exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
+      fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
   have hdiffAdd {s u : ℝ} (hs : DifferentiableAt ℝ (ψ s) z) (hu : DifferentiableAt ℝ (ψ u) z) :
       DifferentiableAt ℝ (ψ (s + u)) z :=
     (DifferentiableAt.comp z (by rwa [hψz u]) hu).congr_of_eventuallyEq (hadd s u)

@@ -128,6 +128,9 @@ So the stabilization takes no step on a stable tree and returns it with the iden
   contracted.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridge`: a tree of spheres with an unmarked
   bridge contracted.
+* `SymplecticGeometry.StableCurve.TreeCurve.contractTailOf`,
+  `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeOf`: these two contractions at the flag
+  points chosen by `Marking.IsContractibleTail` and `Marking.IsUnmarkedBridge`.
 * `SymplecticGeometry.StableCurve.TreeCurve.stabilize`,
   `SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap`: the stabilization of a tree of spheres,
   by contracting tails and unmarked bridges, and the map of glued curves that contracts them.
@@ -583,6 +586,30 @@ theorem isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge [Fin
   obtain ⟨v, hv | hv⟩ := C.exists_tail_or_bridge_of_not_isStable hL hC
   exacts [(h v).1 hv, (h v).2 hv]
 
+variable (C)
+
+/-- **Contracting a tail at its chosen flag point.** For a tail `v` of `C` with at most one mark,
+this is `TreeCurve.contractTail` at the flag point `hv.flag` of `v`. -/
+@[expose, reducible]
+def contractTailOf {v : C.V} (hv : C.marking.IsContractibleTail v) : TreeCurve L :=
+  C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks
+
+theorem contractTailOf_def {v : C.V} (hv : C.marking.IsContractibleTail v) :
+    C.contractTailOf hv = C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks :=
+  (rfl)
+
+/-- **Contracting an unmarked bridge at its chosen flag points.** For an unmarked bridge `v` of
+`C`, this is `TreeCurve.contractBridge` at the two flag points `hv.flags` of `v`. -/
+@[expose, reducible]
+def contractBridgeOf {v : C.V} (hv : C.marking.IsUnmarkedBridge v) : TreeCurve L :=
+  C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one hv.point_fst_ne
+
+theorem contractBridgeOf_def {v : C.V} (hv : C.marking.IsUnmarkedBridge v) :
+    C.contractBridgeOf hv =
+      C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
+        hv.point_fst_ne :=
+  (rfl)
+
 end TailBridge
 
 /-! ### Stabilization and forgetting marks -/
@@ -603,16 +630,12 @@ def stabilizeAux :
   | 0, C => ⟨C, id⟩
   | n + 1, C =>
     if ht : ∃ v : C.V, C.marking.IsContractibleTail v then
-      ⟨(stabilizeAux n (C.contractTail ht.choose_spec.flagPoint_fst_eq_iff
-          ht.choose_spec.subsingleton_marks)).1,
-        (stabilizeAux n (C.contractTail ht.choose_spec.flagPoint_fst_eq_iff
-          ht.choose_spec.subsingleton_marks)).2 ∘
+      ⟨(stabilizeAux n (C.contractTailOf ht.choose_spec)).1,
+        (stabilizeAux n (C.contractTailOf ht.choose_spec)).2 ∘
             contractTailMap C.data ht.choose_spec.flagPoint_fst_eq_iff⟩
     else if hb : ∃ v : C.V, C.marking.IsUnmarkedBridge v then
-      ⟨(stabilizeAux n (C.contractBridge hb.choose_spec.flagPoint_fst_eq_iff
-          hb.choose_spec.fst_flags_zero_ne_fst_flags_one hb.choose_spec.point_fst_ne)).1,
-        (stabilizeAux n (C.contractBridge hb.choose_spec.flagPoint_fst_eq_iff
-          hb.choose_spec.fst_flags_zero_ne_fst_flags_one hb.choose_spec.point_fst_ne)).2 ∘
+      ⟨(stabilizeAux n (C.contractBridgeOf hb.choose_spec)).1,
+        (stabilizeAux n (C.contractBridgeOf hb.choose_spec)).2 ∘
             contractBridgeMap C.data hb.choose_spec.flagPoint_fst_eq_iff
               hb.choose_spec.fst_flags_zero_ne_fst_flags_one⟩
     else ⟨C, id⟩
@@ -626,11 +649,10 @@ theorem stabilizeAux_induction
     (P : (C : TreeCurve L) → (Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)) → Prop)
     (refl : ∀ C, P C ⟨C, id⟩)
     (tail : ∀ (C : TreeCurve L) {v : C.V} (hv : C.marking.IsContractibleTail v) r,
-      P (C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks) r →
+      P (C.contractTailOf hv) r →
         P C ⟨r.1, r.2 ∘ contractTailMap C.data hv.flagPoint_fst_eq_iff⟩)
     (bridge : ∀ (C : TreeCurve L) {v : C.V} (hv : C.marking.IsUnmarkedBridge v) r,
-      P (C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
-          hv.point_fst_ne) r →
+      P (C.contractBridgeOf hv) r →
         P C ⟨r.1, r.2 ∘ contractBridgeMap C.data hv.flagPoint_fst_eq_iff
           hv.fst_flags_zero_ne_fst_flags_one⟩)
     (n : ℕ) (C : TreeCurve L) : P C (stabilizeAux n C) := by

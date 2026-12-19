@@ -23,7 +23,7 @@ $$C^{S^1}(Y, Y') \otimes C(Z, Z') \to C^{S^1}(Y \times Z, Y' \times Z \cup Y \ti
 
 `circleChains.crossProduct R P Q` for a commutative ring `R`, where `C(Q)` $= C(Z, Z')$ is the
 relative singular chain complex of `Q` with coefficients in `R`, with chain degree $q$ read in
-cochain degree $-q$ (`circleChains.chainsFunctorZero`). Since
+cochain degree $-q$ (`circleChains.chainsFunctor` at shift `0`). Since
 `circleChains R` puts $C^{S^1}_{j-1}$ in cochain degree $-j$, it sends
 $C^{S^1}_{j-1}(Y, Y') \otimes C_q(Z, Z')$ to $C^{S^1}_{j+q-1}$ of the product.
 
@@ -319,15 +319,15 @@ lemma whiskerRight_comp_baseShuffle :
         rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.Hom.fst_id]))))
 
 /-- The product $C(E(Y), E(Y')) \otimes C(Z, Z') \to C(E(Y \times Z), E(Y' \times Z \cup
-Y \times Z'))$ of the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`:
+Y \times Z'))$ of the chains of `circleChains.chainsFunctor` at shifts `1` and `0`:
 `circleChains.totalShuffle` read in cochain degrees, `ChainComplex.extendCross`. On the summand
 $C_p(E(Y), E(Y')) \otimes C_q(Z, Z')$ it is $(-1)^q$ times the shuffle map: the first factor is
 read with a shift by one, and passing it past the second factor gives the Koszul sign
 (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
 def totalCross :
-    (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj (total.obj P)) ⊗
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
-      (chainsFunctor (ModuleCat.{u} R)).obj
+    (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj (total.obj P)) ⊗
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ⟶
+      (chainsFunctor (ModuleCat.{u} R) 1).obj
         (ModuleCat.of R R, forget.obj (total.obj (prodObj P Q))) :=
   ChainComplex.extendCross 1 (totalShuffle R P Q)
 
@@ -337,15 +337,15 @@ lemma totalCross_def :
   (rfl)
 
 /-- The product $C(B(Y), B(Y')) \otimes C(Z, Z') \to C(B(Y \times Z), B(Y' \times Z \cup
-Y \times Z'))$ of the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`:
+Y \times Z'))$ of the chains of `circleChains.chainsFunctor` at shifts `1` and `0`:
 `circleChains.baseShuffle` read in cochain degrees, `ChainComplex.extendCross`. On the summand
 $C_p(B(Y), B(Y')) \otimes C_q(Z, Z')$ it is $(-1)^q$ times the shuffle map: the first factor is
 read with a shift by one, and passing it past the second factor gives the Koszul sign
 (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
 def baseCross :
-    (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, base.obj P) ⊗
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
-      (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, base.obj (prodObj P Q)) :=
+    (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P) ⊗
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ⟶
+      (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj (prodObj P Q)) :=
   ChainComplex.extendCross 1 (baseShuffle R P Q)
 
 lemma baseCross_def :
@@ -357,7 +357,7 @@ lemma baseCross_def :
 @[reassoc]
 lemma borelChainMap_whiskerRight_comp_baseCross :
     (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫ baseCross R P Q =
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ≫ baseCross R P Q =
       totalCross R P Q ≫
         (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P Q) := by
   have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
@@ -384,12 +384,12 @@ passing that shift past the factor $C_q(Z, Z')$ gives the Koszul sign $(-1)^q$. 
 -- `crossProduct_def` see them as the mapping cones that `(circleChains R).obj` is by definition
 -- (`circleChains_obj`, `circleChains.bifunctor_obj`).
 def crossProduct :
-    (circleChains R).obj P ⊗ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
+    (circleChains R).obj P ⊗ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ⟶
       (circleChains R).obj (prodObj P Q) :=
   (CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
     CochainComplex.mappingCone.map
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q)) _
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q)) _
       (totalCross R P Q) (baseCross R P Q) (borelChainMap_whiskerRight_comp_baseCross R P Q)
 
 lemma crossProduct_def :
@@ -397,7 +397,7 @@ lemma crossProduct_def :
       (CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
         CochainComplex.mappingCone.map
           ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
-            (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q)) _
+            (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q)) _
           (totalCross R P Q) (baseCross R P Q) (borelChainMap_whiskerRight_comp_baseCross R P Q) :=
   (rfl)
 
@@ -406,7 +406,7 @@ lemma crossProduct_def :
 product. -/
 @[reassoc]
 lemma inr_whiskerRight_crossProduct :
-    inr R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫ crossProduct R P Q =
+    inr R P ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ≫ crossProduct R P Q =
       baseCross R P Q ≫ inr R (prodObj P Q) := by
   rw [inr_def, inr_def, crossProduct_def]
   -- The composites still pass through `(circleChains R).obj`, which `rw` does not match with the
@@ -421,7 +421,7 @@ tensored with the chains of `Q`, followed by the product `totalCross`, shifted. 
 @[reassoc]
 lemma crossProduct_triangleMor₃ :
     crossProduct R P Q ≫ triangleMor₃ R (prodObj P Q) =
-      triangleMor₃ R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
+      triangleMor₃ R P ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ≫
         (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat.{u} R)) 1).hom ≫
           (totalCross R P Q)⟦(1 : ℤ)⟧' := by
   rw [triangleMor₃_def, triangleMor₃_def, crossProduct_def]
@@ -440,25 +440,25 @@ variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
 /-- `circleChains.totalCross` is natural in the circle pair and the pair. -/
 @[reassoc]
 lemma totalCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
-    ((chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)) ⊗ₘ
-        (chainsFunctorZero (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
+    ((chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)) ⊗ₘ
+        (chainsFunctor (ModuleCat.{u} R) 0).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
       totalCross R P' Q' =
-    totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+    totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R) 1).map
       (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map (prodMap f f'))) := by
   rw [totalCross_def, totalCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
-    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
+    chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (totalShuffle_naturality R f f')
 
 /-- `circleChains.baseCross` is natural in the circle pair and the pair. -/
 @[reassoc]
 lemma baseCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
-    ((chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ⊗ₘ
-        (chainsFunctorZero (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
+    ((chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ⊗ₘ
+        (chainsFunctor (ModuleCat.{u} R) 0).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
       baseCross R P' Q' =
-    baseCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+    baseCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R) 1).map
       (𝟙 (ModuleCat.of R R) ×ₘ base.map (prodMap f f')) := by
   rw [baseCross_def, baseCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
-    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
+    chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (baseShuffle_naturality R f f')
 
 /-- **Naturality of the cross product** in the circle pair and in the pair with the trivial
@@ -466,7 +466,7 @@ action: for an equivariant map of pairs `f : P ⟶ P'` and a map of pairs `f' : 
 product intertwines the maps they induce with the map that `CirclePair.prodMap f f'` induces. -/
 @[reassoc]
 theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
-    ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
+    ((circleChains R).map f ⊗ₘ (chainsFunctor (ModuleCat.{u} R) 0).map
         (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫ crossProduct R P' Q' =
       crossProduct R P Q ≫ (circleChains R).map (prodMap f f') := by
   -- The same equation, with `(circleChains R).map`, `crossProduct` and their objects written as
@@ -474,29 +474,29 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
   -- `circleChains.bifunctor_map`, `crossProduct_def`), so that `rw` matches the lemmas about
   -- mapping cones.
   have h : (CochainComplex.mappingCone.map _ _
-          (((𝟭 _).prod (total ⋙ forget) ⋙ chainsFunctor (ModuleCat.{u} R)).map
+          (((𝟭 _).prod (total ⋙ forget) ⋙ chainsFunctor (ModuleCat.{u} R) 1).map
             (𝟙 (ModuleCat.of R R) ×ₘ f))
-          (((𝟭 _).prod base ⋙ chainsFunctor (ModuleCat.{u} R)).map
+          (((𝟭 _).prod base ⋙ chainsFunctor (ModuleCat.{u} R) 1).map
             (𝟙 (ModuleCat.of R R) ×ₘ f))
           ((borelChainMap (ModuleCat.{u} R)).naturality _).symm ⊗ₘ
-        (chainsFunctorZero (ModuleCat.{u} R)).map
+        (chainsFunctor (ModuleCat.{u} R) 0).map
           (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
         (CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
           CochainComplex.mappingCone.map
             ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P') ▷
-              (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q')) _
+              (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q')) _
             (totalCross R P' Q') (baseCross R P' Q')
             (borelChainMap_whiskerRight_comp_baseCross R P' Q') =
       ((CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
           CochainComplex.mappingCone.map
             ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
-              (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q)) _
+              (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q)) _
             (totalCross R P Q) (baseCross R P Q)
             (borelChainMap_whiskerRight_comp_baseCross R P Q)) ≫
         CochainComplex.mappingCone.map _ _
-          (((𝟭 _).prod (total ⋙ forget) ⋙ chainsFunctor (ModuleCat.{u} R)).map
+          (((𝟭 _).prod (total ⋙ forget) ⋙ chainsFunctor (ModuleCat.{u} R) 1).map
             (𝟙 (ModuleCat.of R R) ×ₘ prodMap f f'))
-          (((𝟭 _).prod base ⋙ chainsFunctor (ModuleCat.{u} R)).map
+          (((𝟭 _).prod base ⋙ chainsFunctor (ModuleCat.{u} R) 1).map
             (𝟙 (ModuleCat.of R R) ×ₘ prodMap f f'))
           ((borelChainMap (ModuleCat.{u} R)).naturality _).symm := by
     rw [CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
@@ -560,14 +560,14 @@ lemma baseShuffle_assoc :
       _ (baseProdIso_hom_comp_associator P Q Q'))
 
 /-- The cross product $C(Z, Z') \otimes C(W, W') \to C(Z \times W, Z' \times W \cup Z \times W')$
-of the chains of `circleChains.chainsFunctorZero` for pairs `Q` and `Q'`: the shuffle map
+of the chains of `circleChains.chainsFunctor` at shift `0` for pairs `Q` and `Q'`: the shuffle map
 `TopPair.singularChainComplexFunctorShuffle` with the coefficients `R ⊗ R ≅ R`, read in cochain
 degrees by `ChainComplex.extendZeroCross 0`. On the summand $C_p(Z, Z') \otimes C_q(W, W')$ it is
 the shuffle map, with no sign (`ChainComplex.ιTensorObj_extendZeroCross_f`). -/
 def chainsZeroCross :
-    (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⊗
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ⟶
-      (chainsFunctorZero (ModuleCat.{u} R)).obj
+    (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ⊗
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q') ⟶
+      (chainsFunctor (ModuleCat.{u} R) 0).obj
         (ModuleCat.of R R, TopPair.ofSubset (Q.prodSubspace Q')) :=
   ChainComplex.extendZeroCross 0 (TopPair.singularChainComplexFunctorShuffle (ModuleCat.of R R)
     (ModuleCat.of R R) Q Q' (λ_ (ModuleCat.of R R)).hom)
@@ -581,16 +581,16 @@ lemma chainsZeroCross_def :
 /-- `circleChains.chainsZeroCross` is natural in the two pairs. -/
 @[reassoc]
 lemma chainsZeroCross_naturality {Q₁ Q₂ Q₁' Q₂' : TopPair.{u}} (f : Q₁ ⟶ Q₂) (g : Q₁' ⟶ Q₂') :
-    ((chainsFunctorZero (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ f) ⊗ₘ
-        (chainsFunctorZero (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ g)) ≫
+    ((chainsFunctor (ModuleCat.{u} R) 0).map (𝟙 (ModuleCat.of R R) ×ₘ f) ⊗ₘ
+        (chainsFunctor (ModuleCat.{u} R) 0).map (𝟙 (ModuleCat.of R R) ×ₘ g)) ≫
       chainsZeroCross R Q₂ Q₂' =
-    chainsZeroCross R Q₁ Q₁' ≫ (chainsFunctorZero (ModuleCat.{u} R)).map
+    chainsZeroCross R Q₁ Q₁' ≫ (chainsFunctor (ModuleCat.{u} R) 0).map
       (𝟙 (ModuleCat.of R R) ×ₘ TopPair.ofSubsetMap (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst g)
           (TopCat.mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_range_map f)
             (TopPair.mapsTo_range_map g))) := by
   rw [chainsZeroCross_def, chainsZeroCross_def, tensorHom_eq_mapBifunctorMap,
-    chainsFunctorZero_map_id_prod, chainsFunctorZero_map_id_prod,
-    chainsFunctorZero_map_id_prod]
+    chainsFunctor_map_id_prod, chainsFunctor_map_id_prod,
+    chainsFunctor_map_id_prod]
   exact ChainComplex.extendZeroCross_naturality 0
     (TopPair.singularChainComplexFunctorShuffle_naturality _ _ _ f g)
 
@@ -601,9 +601,9 @@ chains of the product pair. It is `circleChains.totalShuffle_assoc` read in coch
 `ChainComplex.extendCross_assoc`; on the summand $C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both
 sides are $(-1)^{q+r}$ times the shuffle maps. -/
 lemma totalCross_assoc :
-    totalCross R P Q ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ≫
+    totalCross R P Q ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q') ≫
       totalCross R (prodObj P Q) Q' ≫
-        (chainsFunctor (ModuleCat.{u} R)).map
+        (chainsFunctor (ModuleCat.{u} R) 1).map
           (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map (prodAssoc P Q Q').hom)) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       totalCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
@@ -618,9 +618,9 @@ chains of the product pair. It is `circleChains.baseShuffle_assoc` read in cocha
 `ChainComplex.extendCross_assoc`; on the summand $C_p \otimes C_q(Z, Z') \otimes C_r(W, W')$ both
 sides are $(-1)^{q+r}$ times the shuffle maps. -/
 lemma baseCross_assoc :
-    baseCross R P Q ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ≫
+    baseCross R P Q ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q') ≫
       baseCross R (prodObj P Q) Q' ≫
-        (chainsFunctor (ModuleCat.{u} R)).map
+        (chainsFunctor (ModuleCat.{u} R) 1).map
           (𝟙 (ModuleCat.of R R) ×ₘ base.map (prodAssoc P Q Q').hom) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       baseCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
@@ -641,7 +641,7 @@ side the sign $(-1)^{q + r}$ of one cross product with a chain of degree $q + r$
 `circleChains.chainsZeroCross` adds no sign. The moves of the second and third factors into the
 cone (`CochainComplex.mapBifunctorMappingCone₁Iso`) add no sign either. -/
 theorem crossProduct_assoc :
-    crossProduct R P Q ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q') ≫
+    crossProduct R P Q ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q') ≫
       crossProduct R (prodObj P Q) Q' ≫ (circleChains R).map (prodAssoc P Q Q').hom =
     (α_ _ _ _).hom ≫ ((circleChains R).obj P ◁ chainsZeroCross R Q Q') ≫
       crossProduct R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
@@ -691,14 +691,14 @@ lemma pairShuffle_def :
   (rfl)
 
 /-- The product $C(Y, Y') \otimes C(Z, Z') \to C(Y \times Z, Y' \times Z \cup Y \times Z')$ of
-the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`, for the pair
+the chains of `circleChains.chainsFunctor` at shifts `1` and `0`, for the pair
 underlying `P`: `circleChains.pairShuffle` read in cochain degrees, `ChainComplex.extendCross`.
 As for `circleChains.totalCross`, on the summand $C_p(Y, Y') \otimes C_q(Z, Z')$ it is $(-1)^q$
 times the shuffle map (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
 def pairCross :
-    (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj P) ⊗
-        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
-      (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj (prodObj P Q)) :=
+    (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj P) ⊗
+        (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ⟶
+      (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj (prodObj P Q)) :=
   ChainComplex.extendCross 1 (pairShuffle R P Q)
 
 lemma pairCross_def :
@@ -724,13 +724,13 @@ lemma pairShuffle_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
 /-- `circleChains.pairCross` is natural in the circle pair and the pair. -/
 @[reassoc]
 lemma pairCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
-    ((chainsFunctor (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ forget.map f) ⊗ₘ
-        (chainsFunctorZero (ModuleCat.{u} R)).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
+    ((chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ forget.map f) ⊗ₘ
+        (chainsFunctor (ModuleCat.{u} R) 0).map (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫
       pairCross R P' Q' =
-    pairCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+    pairCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R) 1).map
       (𝟙 (ModuleCat.of R R) ×ₘ forget.map (prodMap f f')) := by
   rw [pairCross_def, pairCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
-    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
+    chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (pairShuffle_naturality R f f')
 
 end Naturality
@@ -775,11 +775,11 @@ $E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the 
 followed by the product `circleChains.pairCross`. -/
 @[reassoc]
 lemma totalCross_comp_chainsFunctor_map_proj :
-    totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+    totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app (prodObj P Q))) =
-      (chainsFunctor (ModuleCat.{u} R)).map
+      (chainsFunctor (ModuleCat.{u} R) 1).map
           (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)) ▷
-          (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
+          (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ≫
         pairCross R P Q := by
   have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
     ((congrArg (· ≫ _) (tensorHom_id _ _)).trans (totalShuffle_comp_map_proj R P Q).symm)
@@ -804,13 +804,13 @@ sign of the shift by one in `circleChains.chainsFunctor` passing $z$ (see
 applied to $\pi^!(c) \otimes z$, where $\pi^!$ is the transfer of `P`. -/
 theorem transfer_crossProduct :
     crossProduct R P Q ≫ (transfer R).app (prodObj P Q) =
-      (transfer R).app P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
+      (transfer R).app P ▷ (chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q) ≫
         (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat.{u} R)) 1).hom ≫
           (pairCross R P Q)⟦(1 : ℤ)⟧' := by
   have hnat := CochainComplex.mapBifunctorShift₁Iso_hom_naturality₁
-    ((chainsFunctor (ModuleCat.{u} R)).map
+    ((chainsFunctor (ModuleCat.{u} R) 1).map
       (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))
-    ((chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q))
+    ((chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q))
     (curriedTensor (ModuleCat.{u} R)) 1
   rw [← whiskerRight_eq_mapBifunctorMap, ← whiskerRight_eq_mapBifunctorMap] at hnat
   rw [transfer_app_eq_triangleMor₃_comp, transfer_app_eq_triangleMor₃_comp,
