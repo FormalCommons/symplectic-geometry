@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 public import TauCeti.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
 # Continuous bilinear forms
@@ -468,25 +469,12 @@ theorem exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible {A : E →L[ℝ] E}
     {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : B.IsInvertible) {c : ℝ} (hc : 0 < c)
     (h : ∀ v, c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)) :
     ∃ k > 0, ∀ v, k * ‖v‖ ^ 2 ≤ ‖A v‖ ^ 2 := by
-  obtain ⟨L, rfl⟩ := hB
-  -- `‖v‖ ≤ C * ‖B v‖` since `B` is invertible.
-  obtain ⟨C, hC, hv⟩ : ∃ C : ℝ, 0 ≤ C ∧ ∀ v, ‖v‖ ≤ C * ‖L v‖ :=
-    ⟨_, norm_nonneg (L.symm : (E →L[ℝ] ℝ) →L[ℝ] E), fun v ↦ by
-      simpa using (L.symm : (E →L[ℝ] ℝ) →L[ℝ] E).le_opNorm (L v)⟩
+  set C := ‖B.inverse‖
   refine ⟨(c / (C + 1)) ^ 2, by positivity, fun v ↦ ?_⟩
-  -- `c * ‖B v‖ ^ 2 ≤ B v (A v) ≤ ‖B v‖ * ‖A v‖`, so `c * ‖B v‖ ≤ ‖A v‖`.
-  have hBA : c * ‖L v‖ ≤ ‖A v‖ := by
-    have h₁ : (L v) (A v) ≤ ‖L v‖ * ‖A v‖ := (le_abs_self _).trans ((L v).le_opNorm _)
-    have h₂ : c * ‖L v‖ * ‖L v‖ ≤ ‖A v‖ * ‖L v‖ := by
-      have := h v
-      simp only [ContinuousLinearEquiv.coe_coe] at this
-      nlinarith [sq_nonneg ‖A v‖]
-    rcases (norm_nonneg (L v)).eq_or_lt with h0 | h0
-    · rw [← h0, mul_zero]
-      exact norm_nonneg _
-    · exact le_of_mul_le_mul_right h₂ h0
+  have hBA : c * ‖B v‖ ≤ ‖A v‖ := mul_opNorm_le_norm_of_mul_le_apply (h v)
   have hcv : c * ‖v‖ ≤ (C + 1) * ‖A v‖ := by
-    nlinarith [norm_nonneg (A v), norm_nonneg (L v), hv v]
+    nlinarith [norm_nonneg (A v), norm_nonneg (B v), norm_nonneg B.inverse,
+      hB.norm_le_norm_inverse_mul_norm v]
   rw [div_pow, div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← mul_pow, ← mul_pow,
     mul_comm (‖A v‖)]
   exact pow_le_pow_left₀ (by positivity) hcv 2

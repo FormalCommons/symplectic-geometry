@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 public import TauCeti.Geometry.Manifold.Morse.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -92,17 +91,10 @@ theorem exists_isCompact_eventuallyEq_of_mul_le_apply [T2Space M] [SigmaCompactS
   -- Since `B` is invertible, `A` is bounded below.
   obtain ⟨k, hk, hkA⟩ :=
     ContinuousLinearMap.exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible hpc.isInvertible hc hA
-  -- The linear field read through `e`.
-  set Y : (x : M) → TangentSpace 𝓘(ℝ, E) x :=
-    fun x ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (e x) (A (e x - e p))
-  have hY : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y =ᶠ[𝓝 (e p)]
-      fun z ↦ A (z - e p) := by
-    filter_upwards [e.open_target.mem_nhds (e.map_source hpe)] with z hz
-    rw [VectorField.mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas Y he₁ hz]
-    have h := e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he₁ hz (A (z - e p))
-    simp only [Y]
-    rw [e.right_inv hz]
-    exact h
+  -- A field whose coordinate field in `e` is `z ↦ A (z - e p)` near `e p`.
+  obtain ⟨Y, -, hY⟩ := VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq he₁
+    (U := ⟨e.source, e.open_source⟩) subset_rfl (fun z ↦ A (z - e p))
+  replace hY := hY p hpe
   -- It is gradient-like near `p` for every function with the inequality at `p`.
   have hYat (φ : M → ℝ) (hφ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ e.source)
       (hpφ : p ∈ criticalPoints 𝓘(ℝ, E) φ)
