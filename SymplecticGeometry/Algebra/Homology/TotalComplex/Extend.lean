@@ -104,6 +104,21 @@ lemma extendFunctorObjXXIso_inv {i : ι₁} {j : ι₂} {i' : ι₁'} {j' : ι�
         ((((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K).extendXIso e₁ hi).inv.f j' :=
   (rfl)
 
+/-- The term of the extension of a bicomplex `K` in bidegree `(e₁.f i, e₂.f j)`, reached through
+the extension along `e₁` of a map `φ` to the complex of the columns of `K` extended along `e₂`: on
+the term of bidegree `(i, e₂.f j)` it is the component of `φ` followed by `extendXIso` of the
+column `K.X i`. -/
+@[reassoc]
+lemma extendXIso_inv_f_extendMap_f_f_extendFunctorObjXXIso_hom
+    {L : HomologicalComplex₂ C c₁ c₂'}
+    (φ : L ⟶ ((e₂.extendFunctor C).mapHomologicalComplex c₁).obj K) {i : ι₁} {j : ι₂} {i' : ι₁'}
+    {j' : ι₂'} (hi : e₁.f i = i') (hj : e₂.f j = j') :
+    (L.extendXIso e₁ hi).inv.f j' ≫ ((HomologicalComplex.extendMap φ e₁).f i').f j' ≫
+        (K.extendFunctorObjXXIso hi hj).hom =
+      (φ.f i).f j' ≫ ((K.X i).extendXIso e₂ hj).hom := by
+  rw [HomologicalComplex.extendMap_f _ _ hi, extendFunctorObjXXIso_hom]
+  simp only [HomologicalComplex.comp_f, Category.assoc, HomologicalComplex.inv_hom_id_f_assoc]
+
 lemma isZero_extendFunctor_obj_X_X_of_fst (i' : ι₁') (hi : ∀ i, e₁.f i ≠ i') (j' : ι₂') :
     IsZero ((((extendFunctor C e₁ e₂).obj K).X i').X j') :=
   ((HomologicalComplex.eval _ _ j').map_isZero
@@ -542,5 +557,12 @@ lemma areTotalCompatible_embeddingUpIntLE (N M : ℤ) :
     rw [← Int.negOnePow_add, show ((-1 : ℤˣ) ^ i) = (i : ℤ).negOnePow by
       rw [Int.negOnePow_def, zpow_natCast], ← Int.negOnePow_add, Int.negOnePow_eq_iff]
     exact ⟨-(i : ℤ), by ring⟩
+
+/-- The embeddings `ComplexShape.embeddingUpIntLE 0` and `ComplexShape.embeddingUpIntLE N` are
+compatible with the total complex shapes of `down ℕ` and `up ℤ` with the trivial signs. -/
+lemma areTotalCompatible_embeddingUpIntLE_zero (N : ℤ) :
+    (embeddingUpIntLE 0).AreTotalCompatible (embeddingUpIntLE N) (embeddingUpIntLE N)
+      (fun _ ↦ 1) := by
+  simpa using areTotalCompatible_embeddingUpIntLE 0 N
 
 end ComplexShape
