@@ -155,7 +155,7 @@ omit [FiniteDimensional ℝ E] in
 `e p = 0`, `L : E ≃ (Fin n → ℝ)` linear coordinates and `w` weights in `{-1, 1}`. A function equal
 near `p` to `y ↦ g p + (1/2) Σᵢ wᵢ (L (e y))ᵢ²` has a Morse chart at `p` with the coordinates `L`
 and the weights `w`, whose chart agrees with `e` on a source contained in that of `e`. -/
-theorem exists_morseChart_of_eventuallyEq_sum_weight_mul_sq [IsManifold 𝓘(ℝ, E) ∞ M]
+theorem exists_morseChart_of_eventuallyEq_sum_weight_mul_sq
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) (hep : e p = 0)
     (L : E ≃ₗ[ℝ] (Fin (Module.finrank ℝ E) → ℝ)) {w : Fin (Module.finrank ℝ E) → ℝ}
     (hw : ∀ i, w i = -1 ∨ w i = 1)
