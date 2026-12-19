@@ -24,6 +24,8 @@ paths but nothing else of the topology of `Y`.
 * `TauCeti.LocalCoefficientSystem.transport_mk_transport_refl_cast`: transport along two paths
   with the same values, whose ends are written differently, agree up to the moves along constant
   classes between the ends.
+* `TauCeti.LocalCoefficientSystem.pullback_obj_map_mk_apply`: the class of a path acts on the
+  pullback of `L` along a map `f` by transport in `L` along the image of the path.
 * `TauCeti.LocalCoefficientSystem.transport_mk_eq_of_isPathHomotopyTrivial` and
   `TauCeti.LocalCoefficientSystem.transport_mk_eq_refl_of_isPathHomotopyTrivial`: in a set in
   which paths with the same ends are homotopic in `Y` (Tau Ceti's `IsPathHomotopyTrivial`),
@@ -41,7 +43,7 @@ public section
 open Topology
 open scoped unitInterval
 
-universe u v w
+universe u v w w'
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -81,6 +83,18 @@ theorem transport_mk_transport_refl_cast {a b a' b' : Y} (P : Path a b) (Q : Pat
   subst ha hb
   obtain rfl : P = Q := Path.ext (funext hPQ)
   simp
+
+/-- The action of the class of a path `γ` on the pullback of `L` along a continuous map `f` is
+transport in `L` along the image path `f ∘ γ`. -/
+theorem pullback_obj_map_mk_apply {X : TopCat.{w'}} (f : C(X, Y)) {x y : X} (γ : Path x y)
+    (a : L.obj (FundamentalGroupoid.mk (f x))) :
+    ((pullback f).obj L).map (Path.Homotopic.Quotient.mk γ) a =
+      transport L (Path.Homotopic.Quotient.mk (γ.map f.continuous)) a := by
+  have h := transport_apply ((pullback f).obj L) (Path.Homotopic.Quotient.mk γ) a
+  rw [pullback_transport] at h
+  -- The image of the class of `γ` under `f` is the class of `γ.map f.continuous`, by definition
+  -- of the map of path classes.
+  exact h.symm
 
 variable {L} {U : Set Y}
 

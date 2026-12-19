@@ -289,6 +289,10 @@ the value of `s` at its start to its value at its end. -/
 theorem flatSectionsSheaf_presheaf : L.flatSectionsSheaf.presheaf = L.flatSectionsPresheaf :=
   (rfl)
 
+/-- The module of flat sections over the empty open set is zero. -/
+theorem isZero_flatSectionsPresheaf_obj_bot : IsZero (L.flatSectionsPresheaf.obj (op ⊥)) :=
+  (isZero_zero _).of_iso ((isZero_zero _).isoIsTerminal L.flatSectionsSheaf.isTerminalOfEmpty).symm
+
 end Sheaf
 
 section Functoriality
