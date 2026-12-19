@@ -60,8 +60,8 @@ descending disc of `p` oriented by `𝔬` times that sign: the disc with the ori
 file does not prove that comparison with the coefficients `ULift.{u} ℤ`.
 
 Milnor (§7) takes the descending discs of the critical points, oriented, as a basis of the
-relative homology of the band; the basis here agrees with his up to the sign
-`(-1) ^ (m (m + 1) / 2)` above. The identification of that homology with the cells across the
+relative homology of the band; here each basis vector is such a disc, oriented by `𝔬` up to the
+sign `(-1) ^ (m (m + 1) / 2)` above. The identification of that homology with the cells across the
 critical level is Milnor's Theorem 3.2 of *Morse Theory*.
 
 ## Main declarations
