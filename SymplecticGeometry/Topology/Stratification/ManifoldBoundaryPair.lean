@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
+import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.Geometry.Manifold.Boundary.Model
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The boundary of a topological manifold with boundary
@@ -22,6 +25,15 @@ coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `
 A manifold with boundary is a `T₁` space (`TauCeti.IsManifoldBoundaryPair.t1Space`), since every
 point has a chart into a `T₁` space; it need not be Hausdorff.
 
+When `B` is the boundary of a manifold with boundary filling the whole space `X`, every point of
+`B` has a local collar inside any given neighbourhood
+(`TauCeti.IsManifoldBoundaryPair.exists_isCollar_of_mem_nhds`): an open part `D` of `B` around the
+point and a collar `D × [0, 1) → X` of the inclusion of `D`, with values in the neighbourhood and
+meeting `B` only at depth `0`. So the inclusion of `B` is locally collared in M. Brown's sense
+(`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). Both come from a half-space chart
+at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
+`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
+
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
 closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
 
@@ -29,6 +41,8 @@ closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), Section 6.1][Pardon2016]
+* [M. Brown, *Locally flat imbeddings of topological manifolds*, Ann. of Math. 75 (1962),
+  331–341][Brown1962]
 -/
 
 public section
@@ -87,6 +101,43 @@ theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
     ⟨m, -, e, hz, -⟩ | ⟨m, -, e, hz, -⟩
   · exact key e hz
   · exact key e hz
+
+end IsManifoldBoundaryPair
+
+namespace IsManifoldBoundaryPair
+
+variable {X : Type*} [TopologicalSpace X] {B : Set X} {n : ℤ}
+
+/-- **Local collars of the boundary of a manifold with boundary.** Let `X` be a topological
+manifold with boundary `B`. Every point `x ∈ B` has, inside any neighbourhood `V` of `x`, a local
+collar: a set `D ⊆ B` containing `x` and open in `B`, and a collar `c : D × [0, 1) → X` of the
+inclusion of `D`, with values in `V`, whose points of positive depth lie outside `B`. -/
+theorem exists_isCollar_of_mem_nhds (h : IsManifoldBoundaryPair (univ : Set X) B n) {x : X}
+    (hx : x ∈ B) {V : Set X} (hV : V ∈ 𝓝 x) :
+    ∃ (D : Set X) (c : D × Ico (0 : ℝ) 1 → X), D ⊆ B ∧ x ∈ D ∧
+      IsOpen (Subtype.val ⁻¹' D : Set B) ∧ IsCollar (Subtype.val : D → X) c ∧ range c ⊆ V ∧
+        ∀ q, c q ∈ B → (q.2 : ℝ) = 0 := by
+  rcases (isManifoldBoundaryPair_iff.1 h).2 x trivial with
+    ⟨m, -, e, hxe, heB⟩ | ⟨m, -, e, hxe, heB⟩
+  · exact (heB _ hxe hx).elim
+  -- Read the chart `e` of the subspace `univ` as a chart of `X`.
+  exact ((Homeomorph.Set.univ X).symm.toOpenPartialHomeomorph.trans e).exists_isCollar_of_mem_nhds
+    (fun z hz ↦ heB _ hz.2) ⟨trivial, hxe⟩ hx hV
+
+/-- **The boundary of a manifold with boundary is locally collared**, in M. Brown's sense: every
+point of `B` has an open neighbourhood in `B` whose inclusion into `X` has a collar meeting `B`
+only at depth `0`. -/
+theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) B n) :
+    IsLocallyCollared (Subtype.val : B → X) := by
+  refine isLocallyCollared_iff.2 fun x ↦ ?_
+  obtain ⟨D, c, hDB, hxD, hDo, hc, -, hcB⟩ :=
+    h.exists_isCollar_of_mem_nhds x.property Filter.univ_mem
+  refine ⟨_, hDo, hxD, c ∘ Prod.map (Homeomorph.Set.preimageVal hDB) id, ?_,
+    fun q ⟨y, hy⟩ ↦ hcB _ (hy ▸ y.property)⟩
+  -- Read the base `D` of the collar as the subset `Subtype.val ⁻¹' D` of `B`.
+  convert hc.comp_homeomorph (Homeomorph.Set.preimageVal hDB) using 1
+  funext
+  simp
 
 end IsManifoldBoundaryPair
 

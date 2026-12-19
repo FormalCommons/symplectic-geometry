@@ -35,8 +35,8 @@ given only over `s`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer (2013), Chapter 15 (continuous pointwise orientations).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer (2013), Chapter 15 (continuous pointwise orientations).
 -/
 
 public section

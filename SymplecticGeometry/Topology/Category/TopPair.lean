@@ -36,6 +36,8 @@ send points.
   is the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`. It is built from Tau Ceti's
   `TopPair.ofSubsetIso` and `TopPair.ofSubsetPreimageValIso`, and like them it is the identity
   on points (`TopPair.ofSubsetComplSingletonIso_hom_fst_apply` and its companions).
+* `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
+  inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
 
 ## References
 
@@ -169,6 +171,29 @@ lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
   exact ofSubsetPreimageValIso_inv_snd_apply x
 
 end ComplSingleton
+
+section ComplSingletonSubtypeVal
+
+variable {M : Type w} [TopologicalSpace M] {A : Set M}
+
+/-- For a subset `A` of a space `M` and a point `p` of `A`, the inclusion of the pair
+`(A, A ∖ {p})` into the pair `(M, M ∖ {p})`. -/
+def ofSubsetComplSingletonSubtypeValMap (p : A) :
+    ofSubset (X := TopCat.of A) ({p}ᶜ : Set A) ⟶ ofSubset (X := TopCat.of M) ({p.val}ᶜ : Set M) :=
+  ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal A)) fun _ hx h ↦ hx (Subtype.ext h)
+
+/-- The map of ambient spaces of `ofSubsetComplSingletonSubtypeValMap` is the inclusion of `A`
+into `M`. -/
+theorem ofSubsetComplSingletonSubtypeValMap_fst (p : A) :
+    Hom.fst (ofSubsetComplSingletonSubtypeValMap p) = TopCat.ofHom (ContinuousMap.subtypeVal A) :=
+  ofSubsetMap_fst _ _
+
+@[simp]
+theorem ofSubsetComplSingletonSubtypeValMap_fst_apply (p x : A) :
+    Hom.fst (ofSubsetComplSingletonSubtypeValMap p) x = x.val := by
+  rw [ofSubsetComplSingletonSubtypeValMap_fst, TopCat.ofHom_apply, ContinuousMap.subtypeVal_apply]
+
+end ComplSingletonSubtypeVal
 
 end TopPair
 

@@ -107,8 +107,8 @@ time-dependent field, from the parameter space `𝕜` to any normed space.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013), Chapter 8
-  (vector fields in coordinates).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
+  Chapter 8 (vector fields in coordinates).
 -/
 
 public section

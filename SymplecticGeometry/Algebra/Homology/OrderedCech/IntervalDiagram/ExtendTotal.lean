@@ -426,30 +426,29 @@ lemma flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom
     HomologicalComplex.extendMap_f _ _ hn, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
     HomologicalComplex₂.ιTotal_totalFlipIso_f_inv_assoc, Linear.units_smul_comp,
     Linear.comp_units_smul,
-    HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc]
+    HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc (hi := rfl)
+      (hj := (by simp : (embeddingUpIntLE 0).f p = -(p : ℤ)))]
   subst hq
-  have key : ∀ (j₁ j₂ : ℤ) (_ : j₁ = j₂) (hj₁ : (embeddingUpIntLE 0).f p = j₁)
-      (hj₂ : (embeddingUpIntLE 0).f p = j₂) (h₁ h₂) {Z : C}
+  have key : ∀ (h) {Z : C}
       (g : ((((HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).obj
         (HomologicalComplex₂.flip
           (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)))).total (up ℤ)).X n' ⟶ Z)),
-      (HomologicalComplex₂.extendFunctorObjXXIso (i := k) _ rfl hj₁).inv ≫
-          HomologicalComplex₂.ιTotal _ (up ℤ) _ j₁ n' h₁ ≫ g =
-        (HomologicalComplex₂.extendFunctorObjXXIso (i := k)
+      (HomologicalComplex₂.extendFunctorObjXXIso (i := k) (i' := (embeddingUpIntLE N).f k)
+          (j := p) (j' := -(p : ℤ)) _ rfl (by simp)).inv ≫
+          HomologicalComplex₂.ιTotal _ (up ℤ) _ (-(p : ℤ)) n' h ≫ g =
+        (HomologicalComplex₂.extendFunctorObjXXIso (i := k) (j := p) (j' := -(p : ℤ))
           ((HomologicalComplex₂.flipFunctor C _ _).obj
-            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) rfl hj₂).inv ≫
+            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) rfl (by simp)).inv ≫
           HomologicalComplex₂.ιTotal
             ((HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).obj
               ((HomologicalComplex₂.flipFunctor C _ _).obj
                 (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))))
-            (up ℤ) _ j₂ n' h₂ ≫ g := by
-    rintro _ _ rfl _ _ _ _ _ _
+            (up ℤ) _ (-(p : ℤ)) n' h ≫ g := fun _ _ _ =>
     -- The two sides differ only in writing the flipped flag complex as `HomologicalComplex₂.flip`
     -- or through `HomologicalComplex₂.flipFunctor`, as `flagFlipBicomplexRestrictionIso` does.
     rfl
   rw [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, Category.assoc,
-    key _ (-p) (by simp) rfl (by simp) _
-      (by simp only [ComplexShape.π_def, embeddingUpIntLE_f] at hkn hn ⊢; omega),
+    key (by simp only [ComplexShape.π_def, embeddingUpIntLE_f] at hkn hn ⊢; omega),
     HomologicalComplex₂.ιTotal_map,
     flagComplexι_flagFlipBicomplexRestrictionIso_hom_assoc]
   congr 1

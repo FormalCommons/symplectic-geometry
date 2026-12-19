@@ -532,6 +532,15 @@ def simplex (n : ℕ) : PLCell.{0} where
         fun ⟨_, hWV, hσW⟩ => ⟨(mem_simplex.mp hσW).1,
           (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩)
 
+/-- The standard simplex is triangulated by `OrderedTriangulation.simplex n`. As a `dsimp` lemma,
+together with `OrderedTriangulation.simplex_ι`, it puts the vertex type of `simplex n` in the form
+`Fin (n + 1)`, so that `simp` closes `simplex_subcomplex` without unfolding `simplex`. -/
+@[simp]
+theorem simplex_triangulation (n : ℕ) :
+    (simplex n).triangulation = OrderedTriangulation.simplex n :=
+  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
+  rfl
+
 /-- The top stratum of the standard simplex is indexed by the set of all vertices. -/
 @[simp]
 theorem coe_top_simplex {n : ℕ} :
@@ -631,6 +640,19 @@ def circle : PLCell.{0} where
         1 = ⊥ :=
       pseudomanifoldBoundary_standardSuccSimplexBoundary_one
     simp [h, PreAbstractSimplicialComplex.notMem_bot]
+
+/-- The model circle has a single stratum. With this instance, `simp` proves
+`circle.stratum x ≤ s` for every `s : circle.Idx`. -/
+instance : Unique circle.Idx :=
+  inferInstanceAs (Unique Unit)
+
+/-- The model circle is triangulated by `OrderedTriangulation.addCircle`. As a `dsimp` lemma, it
+puts the vertex type of `circle` in the form `OrderedTriangulation.addCircle.ι`, so that `simp`
+closes `circle_subcomplex` without unfolding `circle`. -/
+@[simp]
+theorem circle_triangulation : circle.triangulation = OrderedTriangulation.addCircle :=
+  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
+  rfl
 
 /-- Every point of the model circle lies in its single stratum, the top one. -/
 @[simp]
