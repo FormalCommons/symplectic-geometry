@@ -17,8 +17,8 @@ orbits (`Flow.antitone_apply_of_lt`), and along a trajectory from a point `a` to
 is a point `y` of `W^u(a) ∩ W^s(b)`, the value `f y` lies in `[f b, f a]`, and in `(f b, f a)` when
 `a ≠ b` (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`,
 `Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt`): if `f y` were `f a`, say, `f` would be
-constant along the backward orbit of `y`, whose points would then all be fixed by `φ 1`, so the
-orbit of `y` would be periodic, and a periodic orbit with a limit is the limit.
+constant on the orbit of `y` between the times `-1` and `0`, so `φ (-1) y` would be fixed by `φ 1`,
+the orbit of `y` would be periodic, and a periodic orbit with a limit is the limit.
 
 A *broken trajectory* from `p` to `r` is a chain of rest points `p = x 0, …, x k = r` of `φ`,
 consecutive ones distinct, with a point `z j` of a trajectory from `x j` to `x (j + 1)` for each
