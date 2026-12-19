@@ -32,6 +32,8 @@ here holding at every point rather than near one.
   any continuous linear field that is the identity on `U` and minus the identity on `W`.
 * `SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection`: the same for the
   field `U.projection W - W.projection U` itself.
+* `SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair`: the same
+  field and one constant for two adapted forms at once.
 
 ## Implementation notes
 
@@ -128,6 +130,30 @@ theorem exists_pos_mul_le_fderiv_apply_projection_sub_projection {U W : Submodul
       Submodule.projection_apply_eq_zero_iff, hu])
     (fun w hw ↦ by simp [Submodule.projection_apply_of_mem_left h.symm hw,
       Submodule.projection_apply_eq_zero_iff, hw])
+
+/-- **One field and one constant for two adapted forms.** For a splitting `E = U ⊕ W`, let
+`A = U.projection W - W.projection U`. If the quadratic forms `Q` and `Q'` are both positive
+definite on `U` and negative definite on `W`, there is `c > 0` with
+`c * (‖A z‖ ^ 2 + ‖dQ_z‖ ^ 2) ≤ dQ_z (A z)` and `c * (‖A z‖ ^ 2 + ‖dQ'_z‖ ^ 2) ≤ dQ'_z (A z)` at
+every point `z`. -/
+theorem exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair {U W : Submodule ℝ E}
+    (h : IsCompl U W) {Q Q' : QuadraticForm ℝ E} (hU : (Q.restrict U).PosDef)
+    (hW : ((-Q).restrict W).PosDef) (hU' : (Q'.restrict U).PosDef)
+    (hW' : ((-Q').restrict W).PosDef) :
+    ∃ c > 0, ∀ z,
+      c * (‖LinearMap.toContinuousLinearMap (U.projection W h - W.projection U h.symm) z‖ ^ 2 +
+          ‖fderiv ℝ Q z‖ ^ 2) ≤
+        fderiv ℝ Q z
+          (LinearMap.toContinuousLinearMap (U.projection W h - W.projection U h.symm) z) ∧
+      c * (‖LinearMap.toContinuousLinearMap (U.projection W h - W.projection U h.symm) z‖ ^ 2 +
+          ‖fderiv ℝ Q' z‖ ^ 2) ≤
+        fderiv ℝ Q' z
+          (LinearMap.toContinuousLinearMap (U.projection W h - W.projection U h.symm) z) := by
+  obtain ⟨c, hc, H⟩ := exists_pos_mul_le_fderiv_apply_projection_sub_projection h hU hW
+  obtain ⟨c', hc', H'⟩ := exists_pos_mul_le_fderiv_apply_projection_sub_projection h hU' hW'
+  refine ⟨min c c', lt_min hc hc', fun z ↦ ⟨?_, ?_⟩⟩
+  · exact (mul_le_mul_of_nonneg_right (min_le_left c c') (by positivity)).trans (H z)
+  · exact (mul_le_mul_of_nonneg_right (min_le_right c c') (by positivity)).trans (H' z)
 
 end SymplecticGeometry
 

@@ -79,8 +79,9 @@ of positive dimension, and both of dimension zero.
   a closed submanifold).
 * [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], §3.2 (Thom classes and Euler classes
   over the integers).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (cap products and fundamental classes).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (cap products and
+  fundamental classes).
 -/
 
 public section
