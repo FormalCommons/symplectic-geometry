@@ -11,7 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
 
 /-!
-# Almost complex structures over a simplex made constant near its vertices
+# Floer data over a simplex made constant near its vertices
 
 A tame family of almost complex structures over the `(n + 1)`-simplex, smooth in the charts of
 `M` and restricting on each face to the structures of a family of Floer data `Floer.JHSimplex`,
@@ -29,10 +29,20 @@ tame and smooth in the charts by
 structures already equal the one at `v`, since the families of the faces are constant near their
 vertices, so the rescaling does not change them there.
 
+Together with the same step for the Hamiltonians
+(`SymplecticGeometry.Floer.JHSimplex.exists_extension_H_eventually_eq_vertex`), this turns
+extensions of the data of families over the faces of the `(n + 1)`-simplex into a family of
+Floer data over the simplex whose faces are the given ones
+(`SymplecticGeometry.Floer.JHSimplex.exists_forall_pullback_δ_eq`). Its structures and
+Hamiltonians at a vertex are those of a face through it at one of that face's vertices, so they
+are compatible and nondegenerate there.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.JHSimplex.exists_J_eventually_eq_vertex`: the family made constant
   near the vertices, keeping the faces.
+* `SymplecticGeometry.Floer.JHSimplex.exists_forall_pullback_δ_eq`: a family of Floer data over
+  the simplex with the given faces, from extensions of the face data.
 
 ## References
 
@@ -160,5 +170,73 @@ theorem exists_J_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
       subset_tsupport _ (by simp [Function.mem_support, hx])
     rw [hKB v x x.property (hU v x hxs)]
     exact hB0 v x x.property (by simp [hx])
+
+/-- **Families of Floer data over the faces of a simplex extend to the simplex, given extensions
+of their data.** Let `σ i`, for `i : Fin (n + 2)`, be families of Floer data over the faces of the
+`(n + 1)`-simplex. Let `H'` be a family of time-dependent Hamiltonians indexed by
+`Fin (n + 1) → ℝ`, `1`-periodic in time and smooth on the simplex in the form of
+`JHSimplex.exists_contMDiffOn_H`, as `exists_extension_H` gives, and `J` a family of structures
+over the simplex tamed by `ω`, with an extension smooth in the charts in the form of
+`JHSimplex.exists_contDiffOn_J`, such that on the face `i` both restrict to the data of `σ i`.
+Then there is a family of Floer data `τ` over the `(n + 1)`-simplex whose face `i`, the pullback
+along `SimplexCategory.δ i`, is `σ i` for every `i`.
+
+The data of `τ` are those of `exists_extension_H_eventually_eq_vertex` and
+`exists_J_eventually_eq_vertex`, which are constant near the vertices; at each vertex they are the
+data of a face through it at one of its vertices, which gives compatibility and nondegeneracy. -/
+theorem exists_forall_pullback_δ_eq (σ : Fin (n + 2) → JHSimplex ω n)
+    (H' : (Fin (n + 1) → ℝ) → ℝ → M → ℝ) (hper : ∀ x t, H' x (t + 1) = H' x t)
+    (hH' : ContMDiffOn (𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
+      (fun p : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ H' p.1.1 p.1.2 p.2)
+      ((orderPolytope (Fin (n + 1)) ×ˢ univ) ×ˢ univ))
+    (hHσ : ∀ i (y : orderPolytope (Fin n)), H' (simplexCoordsMap i.succAbove y) = (σ i).H y)
+    {J : orderPolytope (Fin (n + 1)) → SmoothAlmostComplexStructure I M}
+    (hJt : ∀ x, ω.Tames (J x))
+    (hJs : ∃ J' : (Fin (n + 1) → ℝ) → SmoothAlmostComplexStructure I M,
+      (∀ x : orderPolytope (Fin (n + 1)), J' x = J x) ∧
+      ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+        (Floer.almostComplexInChartAt I α fun z ↦ (J' z).almostComplexStructureAt)
+        (orderPolytope (Fin (n + 1)) ×ˢ (extChartAt I α).target))
+    (hJσ : ∀ i y, J (simplexCoordsRestrict i.succAbove y) = (σ i).J y) :
+    ∃ τ : JHSimplex ω (n + 1), ∀ i, τ.pullback (SimplexCategory.δ i) = σ i := by
+  obtain ⟨H'', hper'', hH'', hHσ'', hHv⟩ :=
+    exists_extension_H_eventually_eq_vertex σ H' hper hH' hHσ
+  obtain ⟨J'', hJt'', hJs'', hJσ'', hJv⟩ := exists_J_eventually_eq_vertex σ hJt hJs hJσ
+  -- the vertex `v` of the simplex is the vertex `w v` of the face `v.succAbove 0` through it
+  choose w hw using fun v : Fin (n + 2) ↦ Fin.exists_succAbove_eq (Fin.succAbove_ne v 0).symm
+  have hHw (v : Fin (n + 2)) :
+      H'' (simplexVertex (n + 1) v) = (σ (v.succAbove 0)).H (simplexVertexPt n (w v)) := by
+    rw [(hHv v).self_of_nhds, ← hHσ, simplexCoordsMap_vertex, hw]
+  have hJw (v : Fin (n + 2)) :
+      J'' (simplexVertexPt (n + 1) v) = (σ (v.succAbove 0)).J (simplexVertexPt n (w v)) := by
+    rw [(hJv v).self_of_nhds, ← hJσ, simplexCoordsRestrict_vertex, hw]
+  have hδ (i : Fin (n + 2)) : ⇑(SimplexCategory.δ i).toOrderHom = i.succAbove :=
+    funext (SimplexCategory.δ_apply i)
+  refine ⟨{
+      J := J''
+      H := fun x ↦ H'' x
+      tames := hJt''
+      periodic := fun x ↦ hper'' x
+      exists_contDiffOn_J := hJs''
+      exists_contMDiffOn_H := ⟨H'', fun _ ↦ rfl, hH''⟩
+      eventually_J_eq := fun v ↦ by
+        filter_upwards [hJv v] with x hx
+        rw [hx, (hJv v).self_of_nhds]
+      eventually_H_eq := fun v ↦ by
+        filter_upwards [(continuous_subtypeVal.tendsto (simplexVertexPt (n + 1) v)).eventually
+          (hHv v)] with x hx
+        rw [hx, ← (hHv v).self_of_nhds]
+      compatible := fun v ↦ by
+        rw [hJw v]
+        exact (σ _).compatible _
+      nondegenerate := fun v ↦ by
+        simpa only [hHw v] using (σ (v.succAbove 0)).nondegenerate (w v) }, fun i ↦ ?_⟩
+  ext : 1 <;> funext x
+  · rw [pullback_J, hδ]
+    dsimp only
+    rw [hJσ'']
+  · rw [pullback_H, hδ]
+    dsimp only
+    rw [coe_simplexCoordsRestrict, hHσ'']
 
 end SymplecticGeometry.Floer.JHSimplex
