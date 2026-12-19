@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -65,12 +66,11 @@ of `P`, and the backward one exactly when `P z = 0`, as for the chart of
 of `P`, as subspaces of the tangent space at `c` with the norm of the metric at `c`.
 
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that on the box `closedBall 0 δ ×ˢ closedBall 0 δ`,
-for every small enough `δ > 0`: `Φ 0` is the identity; `Φ (a + b) x = Φ a (Φ b x)` and
-`Φ (-(a + b)) x = Φ (-a) (Φ (-b) x)` for `a, b ≥ 0` and `x` in the box with `Φ b x`, respectively
-`Φ (-b) x`, in the box; `t ↦ Φ t x` and `t ↦ Φ (-t) x` are continuous on `[0, 1]`; for
-`s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis; and
+for every small enough `δ > 0`: `Φ` and `t ↦ Φ (-t)` are semiflows on the box
+(`SymplecticGeometry.IsBoxSemiflow`); `t ↦ Φ t x` and `t ↦ Φ (-t) x` are continuous on
+`[0, 1]`; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis; and
 `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map `q ∘ φ s ∘ q.symm`.
-The first five are the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
+The first four are the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
 axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
 theorems take for `Φ s`, and for `Φ (-s)` of its `Prod.swap` conjugate. -/
@@ -88,13 +88,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
       (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
       ∃ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ, ∀ᶠ δ in 𝓝[>] 0,
-        (∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ, Φ 0 x = x) ∧
-        (∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
-          Φ b x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ →
-            Φ (a + b) x = Φ a (Φ b x)) ∧
-        (∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
-          Φ (-b) x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ →
-            Φ (-(a + b)) x = Φ (-a) (Φ (-b) x)) ∧
+        IsBoxSemiflow Φ δ ∧ IsBoxSemiflow (fun t ↦ Φ (-t)) δ ∧
         (∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
           ContinuousOn (fun t ↦ Φ t x) (Icc 0 1)) ∧
         (∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
@@ -135,8 +129,9 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzs))
     ((hι.eventually hax₂).mono fun z hz t ht hzu ↦ by
       rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzu))
-  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦ ⟨h₀, fun a _ b _ ↦ hadd a b,
-    fun a _ b _ x hx hb ↦ by rw [neg_add]; exact hadd _ _ x hx hb,
+  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦ ⟨⟨h₀, fun a _ b _ ↦ hadd a b⟩,
+    ⟨fun x hx ↦ by simpa using h₀ x hx, fun a _ b _ x hx hb ↦ by
+      rw [neg_add]; exact hadd _ _ x hx hb⟩,
     fun x hx ↦ (hcont x hx).mono (Icc_subset_Icc (by norm_num) le_rfl),
     fun x hx ↦ (hcont x hx).comp continuous_neg.continuousOn fun t ht ↦
       ⟨by linarith [ht.2], by linarith [ht.1]⟩, h₁, h₂, fun s hs x hx ↦ ?_⟩⟩
