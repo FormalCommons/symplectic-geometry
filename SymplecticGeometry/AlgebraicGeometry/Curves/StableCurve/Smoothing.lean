@@ -56,7 +56,7 @@ of the coordinates of the marks of `i` and of `j ≠ i` are distinct projections
 Möbius transformation. So they form a configuration of distinct points on the sphere. Its cross
 ratios do not depend on the component, since Möbius transformations preserve cross ratios. On a
 component onto which the first three projections of a quadruple are distinct
-(`TreeCurve.exists_injOn_pointToward`), the cross ratio is continuous at the limit
+(`TreeCurve.exists_pairwise_ne_pointToward`), the cross ratio is continuous at the limit
 (`OnePoint.continuousAt_crossRatio_of_pairwise_ne`), so the cross ratios of the configurations
 tend to `C.crossRatios` (`TreeCurve.tendsto_crossRatio_plumbingCoord`). A stable tree has at
 least three labels (`TreeCurve.three_le_card_of_isStable`), and so its cross ratios lie in the
@@ -284,10 +284,7 @@ theorem tendsto_crossRatio_plumbingCoord (v : C.V) (q : Fin 4 ↪ L) :
       (C.plumbingCoord t v (q 2)) (C.plumbingCoord t v (q 3))) (comap Units.val (𝓝 0))
       (𝓝 (C.crossRatios q)) := by
   -- Compute on a component onto which the first three projections are distinct.
-  obtain ⟨w, hw⟩ := C.exists_injOn_pointToward q
-  have h01 : C.pointToward w (q 0) ≠ C.pointToward w (q 1) := hw.ne (by simp) (by simp) (by simp)
-  have h02 : C.pointToward w (q 0) ≠ C.pointToward w (q 2) := hw.ne (by simp) (by simp) (by simp)
-  have h12 : C.pointToward w (q 1) ≠ C.pointToward w (q 2) := hw.ne (by simp) (by simp) (by simp)
+  obtain ⟨w, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
   have hlim : Tendsto (fun t k ↦ C.plumbingCoord t w (q k)) (comap Units.val (𝓝 0))
       (𝓝 fun k ↦ C.pointToward w (q k)) :=
     tendsto_pi_nhds.2 fun k ↦ C.tendsto_plumbingCoord w (q k)

@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Sheaves.ExtensionByZero
+public import Mathlib.Topology.Sheaves.KPresheaf
+import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Restrict
 
 /-!
@@ -26,7 +28,11 @@ that the counit restricts to an isomorphism on `U`, hence on stalks at points of
 
 The file also compares the sheaves `j_{V!} j_V^* F` for nested open subsets. For `V ≤ W`, the
 restriction to `V` of the counit `j_{W!} j_W^* F → F` is an isomorphism
-(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so the
+(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so is
+the counit on the sections over `V`
+(`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app_hom_app`) and, on the K-presheaves,
+on the compact subsets of `W`
+(`TopologicalSpace.Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app`). The
 adjunction for `V` gives a morphism `j_{V!} j_V^* F → j_{W!} j_W^* F`
 (`TopologicalSpace.Opens.extendByZeroRestrictMap`), the only one whose composite with the counit
 of `W` is the counit of `V` (`TopologicalSpace.Opens.extendByZeroRestrictMap_comp_counit`,
@@ -62,6 +68,18 @@ theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X
   have := isIso_of_hom_comp_eq_id _ ((W.extendByZeroAdjunction D).right_triangle_components F)
   exact (NatIso.isIso_map_iff (sheafRestrictionCompositionIso h) _).1
     (inferInstanceAs (IsIso ((restrictAlongInclusion h).map (W.sheafRestrict.map _))))
+
+/-- For open subsets `V ≤ W`, the counit `j_! j^* F → F` of extension by zero along `W` is an
+isomorphism on the sections over `V`. -/
+theorem isIso_extendByZeroAdjunction_counit_app_hom_app {V W : Opens X} (h : V ≤ W)
+    (F : X.Sheaf D) :
+    IsIso (((W.extendByZeroAdjunction D).counit.app F).hom.app (Opposite.op V)) := by
+  have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app h F
+  -- the sections over `V` are naturally those of the restriction to `V` over its top open subset
+  exact (NatIso.isIso_map_iff (sheafRestrictSectionsTopIso (A := D) V)
+    ((W.extendByZeroAdjunction D).counit.app F)).2
+    (Functor.map_isIso ((sheafSections _ D).obj (Opposite.op ⊤))
+      (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)))
 
 /-- For open subsets `V ≤ W`, the morphism `j_{V!} j_V^* F → j_{W!} j_W^* F` between the extensions
 by zero of the restrictions of a sheaf `F`: the unique one whose composite with the counit of `W`
@@ -126,6 +144,15 @@ theorem isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app (F : X.Sheaf C)
       ((U.extendByZeroAdjunction C).counit.app F).hom) :=
   have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app (le_refl U) F
   U.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ hx
+
+/-- On a compact subset `K` of `U`, the counit `j_! j^* F → F` of extension by zero along `U` is an
+isomorphism of the values of the K-presheaves on `K`. -/
+theorem isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app (F : X.Sheaf C)
+    {K : Compacts X} (hK : (K : Set X) ⊆ U) :
+    IsIso (TopCat.Presheaf.toKPresheafFunctorMapApp
+      ((U.extendByZeroAdjunction C).counit.app F).hom K) :=
+  TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le _
+    (fun _ hW ↦ isIso_extendByZeroAdjunction_counit_app_hom_app hW F) hK
 
 /-- At a point `x` of `U`, the stalk at `x` of `j_! j^* F`, the extension by zero of the
 restriction of `F` to `U`, is the stalk of `F`, by the counit of extension by zero along `U`. -/
