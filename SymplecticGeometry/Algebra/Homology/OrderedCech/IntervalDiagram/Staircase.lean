@@ -186,6 +186,10 @@ lemma staircaseSnd_eq_collapse {k : ℕ} (hk : k ≤ n) : staircaseSnd c k = c.c
 lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ :=
   (staircaseSnd_eq_collapse c hk).trans_le (collapse_le_card c k)
 
+/-- For `k ≤ n`, the count of the second factor is the number of positions of `cᶜ` before `k`. -/
+lemma staircaseFst_compl {k : ℕ} (hk : k ≤ n) : staircaseFst cᶜ k = staircaseSnd c k := by
+  rw [staircaseSnd_eq_collapse c hk, collapse_def, staircaseFst_def]
+
 /-- One more step adds one to the count of the second factor if it is not a position of `c`,
 and nothing otherwise. -/
 lemma staircaseSnd_succ (k : Fin n) :
@@ -323,8 +327,8 @@ lemma staircaseStep_compl_staircaseSnd (hc : #cᶜ = m) {k : Fin (n + 1)}
     (hk : ∀ l : Fin n, l.val = k.val → l ∉ c) :
     staircaseStep hc ⟨staircaseSnd c k, Nat.lt_succ_of_le
       ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq hc)⟩ = k := by
-  have e : staircaseSnd c k = staircaseFst cᶜ k := by
-    rw [staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 k.isLt), collapse_def, staircaseFst_def]
+  have e : staircaseSnd c k = staircaseFst cᶜ k :=
+    (staircaseFst_compl c (Nat.lt_succ_iff.1 k.isLt)).symm
   convert staircaseStep_staircaseFst hc k fun l hl ↦ mem_compl.2 (hk l hl) using 3
 
 /-- Inserting a position at `k = staircaseStep hc j` into `c` gives a set that has both `k` and
