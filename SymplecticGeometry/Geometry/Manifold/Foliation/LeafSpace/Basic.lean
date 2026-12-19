@@ -251,7 +251,7 @@ theorem injective_mfderiv (hs : 𝓕.IsSlice s) (u : U) :
   refine LinearMap.injective_of_codisjoint_range (hs.isCompl_range_mfderiv u).codisjoint ?_
   rw [𝓕.finrank_distribution]
   -- The tangent spaces are the model spaces, by the definition of `TangentSpace`.
-  change finrank ℝ (EuclideanSpace ℝ (Fin (finrank ℝ E - k))) + k = finrank ℝ E
+  change finrank ℝ (EuclideanSpace ℝ (Fin (finrank ℝ E - k))) + k ≤ finrank ℝ E
   rw [finrank_euclideanSpace_fin]
   omega
 

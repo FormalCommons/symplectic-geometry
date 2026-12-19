@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 
 /-!
@@ -109,18 +110,12 @@ theorem range_halfSpaceModelWithCorners :
 /-- The interior of the range of the half-space model is the open half-space. -/
 theorem interior_range_halfSpaceModelWithCorners :
     interior (range (f.halfSpaceModelWithCorners hf)) = {x : E | 0 < f x} := by
-  have h : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := by ext; simp
-  rw [range_halfSpaceModelWithCorners, h,
-    ← (f.isOpenMap_of_ne_zero hf).preimage_interior_eq_interior_preimage f.continuous]
-  ext; simp
+  rw [range_halfSpaceModelWithCorners, f.interior_setOfPred_nonneg hf]
 
 /-- The frontier of the range of the half-space model is the hyperplane `{x | f x = 0}`. -/
 theorem frontier_range_halfSpaceModelWithCorners :
     frontier (range (f.halfSpaceModelWithCorners hf)) = {x : E | f x = 0} := by
-  have h : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := by ext; simp
-  rw [range_halfSpaceModelWithCorners, h,
-    ← (f.isOpenMap_of_ne_zero hf).preimage_frontier_eq_frontier_preimage f.continuous]
-  ext; simp
+  rw [range_halfSpaceModelWithCorners, f.frontier_setOfPred_nonneg hf]
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace {x : E | 0 ≤ f x} M]
 
