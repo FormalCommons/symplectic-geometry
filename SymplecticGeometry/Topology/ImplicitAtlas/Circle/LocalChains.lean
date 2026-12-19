@@ -41,7 +41,10 @@ $E(M) = M \times ES^1$ and along its image in the orbit space $B(M) = E(M)/S^1$.
 pass to both. For the image, this uses that `Z K` is invariant, so that $E(Z(K))$ is the full
 preimage of its image, and that the orbit map of the compact group `Circle` is proper
 (`MulAction.isProperMap_quotientMk_of_compactSpace`), so that the preimage of a compact subset of
-$B(M)$ is compact.
+$B(M)$ is compact. The two K-presheaves of relative chains are compared with
+`TauCeti.localChainKPresheaf` through identity components, after rewriting the singular chain
+functor through `TopPair.toSSetPair`, as in the proof of Tau Ceti's
+`TauCeti.localChainKPresheaf.isColimitCoconeOfCompacts`.
 
 ## Main definitions
 
@@ -119,6 +122,11 @@ def circleLocalChainKPresheaf (R : Type u) [Ring R] :
 
 lemma circleLocalChainKPresheaf_def (R : Type u) [Ring R] :
     circleLocalChainKPresheaf Z hZ R = circleLocalPair Z hZ ⋙ circleChains R :=
+  (rfl)
+
+lemma circleLocalChainKPresheaf_obj (R : Type u) [Ring R] (K : (Compacts X)ᵒᵖ) :
+    (circleLocalChainKPresheaf Z hZ R).obj K =
+      (circleChains R).obj ((circleLocalPair Z hZ).obj K) :=
   (rfl)
 
 /-! ### The proof -/
