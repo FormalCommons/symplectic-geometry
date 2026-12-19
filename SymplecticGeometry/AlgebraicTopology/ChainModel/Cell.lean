@@ -65,7 +65,8 @@ indexed by `X.Idx × Y.Idx` under the product order: the stratum of `(x, y)` is 
 strata of `x` and `y`, the subcomplex of `(s, t)` is the staircase product of those of `s` and `t`,
 and its dimension is `X.dim s + Y.dim t`. Its pseudomanifold conditions are those of staircase
 products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`), and its
-stratification is the product of those of the factors (`TauCeti.IsStratification.prodMap`). The
+stratification is the product of those of the factors
+(`SymplecticGeometry.PLCell.isStratification_prod`, by `TauCeti.IsStratification.prodMap`). The
 two projections are piecewise linear (`SymplecticGeometry.PLCell.isPLMap_prod_fst`), and send
 each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`).
 
@@ -989,11 +990,16 @@ theorem prod_triangulation :
     (X.prod Y).triangulation = X.triangulation.prod Y.triangulation :=
   (rfl)
 
-/-- The stratification of the product of cells is the product of their stratifications; so the
-stratification `(X.prod Y).isStratification` is `X.isStratification.prodMap Y.isStratification`
-of Tau Ceti's `TauCeti.IsStratification.prodMap`. -/
+/-- The stratum map of the product of cells is the product of the stratum maps of the
+factors. -/
 theorem prod_stratum_eq :
     (X.prod Y).stratum = (Prod.map X.stratum Y.stratum : X.prod Y → (X.prod Y).Idx) :=
+  (rfl)
+
+/-- The stratification of the product of cells is the product of the stratifications of the
+factors (`TauCeti.IsStratification.prodMap`). -/
+theorem isStratification_prod :
+    (X.prod Y).isStratification = X.isStratification.prodMap Y.isStratification :=
   (rfl)
 
 /-- The stratum of a point of the product of cells is the pair of the strata of its
@@ -1009,6 +1015,35 @@ theorem prod_stratum_le_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
     (X.prod Y).stratum p ≤ s ↔
       X.stratum p.1 ≤ (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 ≤ (s : X.Idx × Y.Idx).2 :=
   Iff.rfl
+
+/-- The first coordinate of the stratum of a point of the product of cells is the stratum of the
+point's first coordinate. -/
+@[simp]
+theorem fst_prod_stratum (p : X.prod Y) :
+    ((X.prod Y).stratum p : X.Idx × Y.Idx).1 = X.stratum p.1 :=
+  (rfl)
+
+/-- The second coordinate of the stratum of a point of the product of cells is the stratum of the
+point's second coordinate. -/
+@[simp]
+theorem snd_prod_stratum (p : X.prod Y) :
+    ((X.prod Y).stratum p : X.Idx × Y.Idx).2 = Y.stratum p.2 :=
+  (rfl)
+
+/-- `prod_stratum_le_iff` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
+`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
+@[simp]
+theorem prod_stratum_le_mk_iff {p : X.prod Y} {s : X.Idx} {t : Y.Idx} :
+    (X.prod Y).stratum p ≤ ((s, t) : (X.prod Y).Idx) ↔ X.stratum p.1 ≤ s ∧ Y.stratum p.2 ≤ t :=
+  Iff.rfl
+
+/-- A point of the product of cells lies in the open stratum of `s` exactly when its first
+coordinate lies in the open stratum of `s.1` and its second in that of `s.2`. -/
+@[simp]
+theorem prod_stratum_eq_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
+    (X.prod Y).stratum p = s ↔
+      X.stratum p.1 = (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 = (s : X.Idx × Y.Idx).2 :=
+  Prod.ext_iff
 
 /-- The greatest stratum of the product of cells is the pair of the greatest strata. -/
 theorem prod_top : (⊤ : (X.prod Y).Idx) = ((⊤, ⊤) : X.Idx × Y.Idx) :=
@@ -1037,6 +1072,21 @@ theorem prod_subcomplex (s : (X.prod Y).Idx) :
 @[simp]
 theorem prod_dim (s : (X.prod Y).Idx) :
     (X.prod Y).dim s = X.dim (s : X.Idx × Y.Idx).1 + Y.dim (s : X.Idx × Y.Idx).2 :=
+  (rfl)
+
+/-- `prod_subcomplex` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
+`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
+@[simp]
+theorem prod_subcomplex_mk (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).subcomplex ((s, t) : (X.prod Y).Idx) =
+      (X.subcomplex s).orderedProdLex (Y.subcomplex t) :=
+  (rfl)
+
+/-- `prod_dim` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
+`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
+@[simp]
+theorem prod_dim_mk (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).dim ((s, t) : (X.prod Y).Idx) = X.dim s + Y.dim t :=
   (rfl)
 
 /-- The first projection from the product of cells is piecewise linear. -/
