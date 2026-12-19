@@ -12,7 +12,7 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Duhamel
 import TauCeti.Geometry.Manifold.Flow.Complete
-import TauCeti.Geometry.Manifold.VectorField.Chart.Spanning
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 /-!
 # Perturbations near one point of an orbit move its end point in every direction
@@ -32,8 +32,8 @@ By Duhamel's formula
 contributes `dφ_T(x) (∫ u in 0..T, dφ₋ᵤ(φᵤ x) (Y i (φᵤ x)))` to that range, and `dφ_T(x)` is
 invertible. So it is enough that these integrals, for `Y i` running over the smooth fields
 supported in a compact subset of `W`, span `T_x M`; a basis among them gives the family. If a
-nonzero covector `ℓ` killed all of them, choose a smooth field `V` with `ℓ(dφ₋σ₀(y) (V y)) ≠ 0`
-(from Tau Ceti's spanning fields `TauCeti.exists_span_range_eq_top_of_isCompact`). The function
+nonzero covector `ℓ` killed all of them, choose a smooth field `V` with `ℓ(dφ₋σ₀(y) (V y)) ≠ 0`,
+by prescribing its value at `y` (Tau Ceti's `FiberBundle.exists_contMDiff_section_eq`). The function
 `u ↦ ℓ(dφ₋ᵤ(φᵤ x) (V (φᵤ x)))` keeps the sign of its value at `σ₀` on an interval around `σ₀`,
 and the orbit segment meets a small neighbourhood of `y` only for times in that interval. A smooth
 bump `ρ ≥ 0`, equal to `1` at `y` and supported in that neighbourhood, then makes the integrand of
@@ -72,6 +72,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M] {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
+/-- The smooth vector fields on `M` that vanish outside a compact subset of `W`. -/
+private abbrev SmoothFieldSupportedIn (W : Set M) : Type _ :=
+  {Z : (p : M) → TangentSpace 𝓘(ℝ, E) p //
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (fun p ↦ (⟨p, Z p⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
+      ∃ K, IsCompact K ∧ K ⊆ W ∧ ∀ p ∉ K, Z p = 0}
+
+/-- The vector `∫ u in 0..T, dφ₋ᵤ(φᵤ x) (Z (φᵤ x))` of `T_x M`, `φ = flowOf X₀`. By Duhamel's
+formula, its image under `dφ_T(x)` is the derivative of the time-`T` flow of `X₀ + s • Z` at `x`
+with respect to `s` at `s = 0`. -/
+private noncomputable abbrev flowIntegral (X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (x : M)
+    (T : ℝ) (Z : (p : M) → TangentSpace 𝓘(ℝ, E) p) : E :=
+  ∫ u in (0 : ℝ)..T, (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ (-u)) (flowOf X₀ u x)
+    (Z (flowOf X₀ u x)) : E)
+
 /-- The vectors `∫ u in 0..T, dφ₋ᵤ(φᵤ x) (Z (φᵤ x))`, `φ = flowOf X₀`, for `Z` running over the
 smooth fields vanishing outside a compact subset of a neighbourhood `W` of a point `φ(σ₀, x)` that
 the orbit segment over `[0, T]` passes only once, span `T_x M`. -/
@@ -81,11 +95,8 @@ private theorem span_range_integral_mfderiv_flowOf_neg_eq_top
     {x : M} {T σ₀ : ℝ} (hT : 0 < T) (hσ₀ : σ₀ ∈ Icc 0 T)
     (hret : ∀ u ∈ Icc 0 T, flowOf X₀ u x = flowOf X₀ σ₀ x → u = σ₀)
     {W : Set M} (hW : W ∈ 𝓝 (flowOf X₀ σ₀ x)) :
-    Submodule.span ℝ (range fun Z : {Z : (p : M) → TangentSpace 𝓘(ℝ, E) p //
-        ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (fun p ↦ (⟨p, Z p⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
-          ∃ K, IsCompact K ∧ K ⊆ W ∧ ∀ p ∉ K, Z p = 0} ↦
-      ∫ u in (0 : ℝ)..T, (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ (-u)) (flowOf X₀ u x)
-        (Z.val (flowOf X₀ u x)) : E)) = ⊤ := by
+    Submodule.span ℝ (range fun Z : SmoothFieldSupportedIn W ↦ flowIntegral X₀ x T Z.val) =
+      ⊤ := by
   have hv : CMDiff 1 (fun y ↦ (⟨y, X₀ y⟩ : TangentBundle 𝓘(ℝ, E) M)) := hX₀.of_le (by simp)
   have hcomplete := isCompleteVectorField_of_compactSpace hv
   set y := flowOf X₀ σ₀ x
@@ -97,31 +108,22 @@ private theorem span_range_integral_mfderiv_flowOf_neg_eq_top
   obtain ⟨ℓ, hℓ0, hℓS⟩ :=
     Submodule.exists_dual_map_eq_bot_of_lt_top (lt_top_iff_ne_top.2 hS) inferInstance
   -- A smooth field `V` whose value at `y`, transported back to `x`, is not killed by `ℓ`.
-  obtain ⟨k, V, -, -, -, hV, -, hVspan⟩ := exists_span_range_eq_top_of_isCompact
-    (I := 𝓘(ℝ, E)) (isCompact_singleton (x := y)) isOpen_univ (subset_univ _)
-  obtain ⟨j, hj⟩ : ∃ j, ℓ (N σ₀ (V j y)) ≠ 0 := by
+  obtain ⟨w, hw⟩ : ∃ w, ℓ w ≠ 0 := by
     by_contra! h
-    obtain ⟨w, hw⟩ : ∃ w, ℓ w ≠ 0 := by
-      by_contra! h'
-      exact hℓ0 (LinearMap.ext h')
-    have hmem : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ σ₀) x w : TangentSpace 𝓘(ℝ, E) y) ∈
-        Submodule.span ℝ (range fun i ↦ V i y) := by
-      rw [hVspan y rfl]
-      exact Submodule.mem_top
-    have hker : Submodule.span ℝ (range fun i ↦ V i y) ≤
-        LinearMap.ker (ℓ ∘ₗ (N σ₀ : E →ₗ[ℝ] E)) :=
-      Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact h i)
-    have h0 : ℓ (N σ₀ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ σ₀) x w)) = 0 :=
-      LinearMap.mem_ker.1 (hker hmem)
-    have hNw : N σ₀ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ σ₀) x w) = w :=
-      mfderiv_flowOf_neg_mfderiv_flowOf_apply hv (hcomplete.mem_flowDomain σ₀ x) w
-    exact hw (hNw ▸ h0)
-  set a := ℓ (N σ₀ (V j y))
+    exact hℓ0 (LinearMap.ext h)
+  obtain ⟨V, hV, hVy⟩ := FiberBundle.exists_contMDiff_section_eq 𝓘(ℝ, E) E ∞
+    (V := fun p : M ↦ TangentSpace 𝓘(ℝ, E) p) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ σ₀) x w)
+  have hNw : N σ₀ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ σ₀) x w) = w :=
+    mfderiv_flowOf_neg_mfderiv_flowOf_apply hv (hcomplete.mem_flowDomain σ₀ x) w
+  have hj : ℓ (N σ₀ (V y)) ≠ 0 := by
+    rw [hVy, hNw]
+    exact hw
+  set a := ℓ (N σ₀ (V y))
   -- The covector `ℓ` applied to `V` along the orbit, transported back to `x`.
-  set g : ℝ → ℝ := fun u ↦ ℓ (N u (V j (flowOf X₀ u x)))
-  have hNV : Continuous fun u ↦ N u (V j (flowOf X₀ u x)) := by
-    have h := continuous_mfderiv_flowOf_neg_apply_sum_smul hX₀ (Y := fun _ : Fin 1 ↦ V j)
-      (fun _ ↦ hV j) x 1
+  set g : ℝ → ℝ := fun u ↦ ℓ (N u (V (flowOf X₀ u x)))
+  have hNV : Continuous fun u ↦ N u (V (flowOf X₀ u x)) := by
+    have h := continuous_mfderiv_flowOf_neg_apply_sum_smul hX₀ (Y := fun _ : Fin 1 ↦ V)
+      (fun _ ↦ hV) x 1
     simp only [Fin.sum_univ_one, Pi.one_apply, one_smul] at h
     -- `h` is stated with the derivative as a map of tangent spaces, `N u` reads it in `E`.
     exact h
@@ -150,23 +152,21 @@ private theorem span_range_integral_mfderiv_flowOf_neg_eq_top
   have hρy : ρ y = 1 := (hρ1 y).1 rfl
   -- The contribution of `ρ • V` is killed by `ℓ`.
   have hZ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-      (fun p ↦ (⟨p, (ρ • V j) p⟩ : TangentBundle 𝓘(ℝ, E) M)) := hρ.smul_section (hV j)
-  have hZt : ∀ p ∉ t, (ρ • V j) p = 0 := fun p hp ↦ by simp [hρt p hp]
+      (fun p ↦ (⟨p, (ρ • V) p⟩ : TangentBundle 𝓘(ℝ, E) M)) := hρ.smul_section hV
+  have hZt : ∀ p ∉ t, (ρ • V) p = 0 := fun p hp ↦ by simp [hρt p hp]
   have hℓZ := (Submodule.mem_bot ℝ).1 (hℓS ▸ Submodule.mem_map_of_mem (f := ℓ)
     (Submodule.subset_span (mem_range_self
-      (⟨ρ • V j, hZ, t, htc.isCompact, fun p hp ↦ interior_subset (htO hp).1, hZt⟩ :
-        {Z : (p : M) → TangentSpace 𝓘(ℝ, E) p // ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-          (fun p ↦ (⟨p, Z p⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
-            ∃ K, IsCompact K ∧ K ⊆ W ∧ ∀ p ∉ K, Z p = 0}))))
-  have hpt : ∀ u, N u ((ρ • V j) (flowOf X₀ u x)) =
-      ρ (flowOf X₀ u x) • N u (V j (flowOf X₀ u x)) := fun u ↦ by
+      (⟨ρ • V, hZ, t, htc.isCompact, fun p hp ↦ interior_subset (htO hp).1, hZt⟩ :
+        SmoothFieldSupportedIn W))))
+  have hpt : ∀ u, N u ((ρ • V) (flowOf X₀ u x)) =
+      ρ (flowOf X₀ u x) • N u (V (flowOf X₀ u x)) := fun u ↦ by
     rw [Pi.smul_apply']
     exact map_smul (N u) _ _
-  have hint : IntervalIntegrable (fun u ↦ N u ((ρ • V j) (flowOf X₀ u x)))
+  have hint : IntervalIntegrable (fun u ↦ N u ((ρ • V) (flowOf X₀ u x)))
       MeasureTheory.volume 0 T := by
     simp_rw [hpt]
     exact ((hρ.continuous.comp hγ).smul hNV).intervalIntegrable 0 T
-  have hcomm : ℓ (∫ u in (0 : ℝ)..T, N u ((ρ • V j) (flowOf X₀ u x))) =
+  have hcomm : ℓ (∫ u in (0 : ℝ)..T, N u ((ρ • V) (flowOf X₀ u x))) =
       ∫ u in (0 : ℝ)..T, ρ (flowOf X₀ u x) * g u := by
     rw [← LinearMap.coe_toContinuousLinearMap' ℓ,
       ← ContinuousLinearMap.intervalIntegral_comp_comm _ hint]
@@ -190,7 +190,7 @@ private theorem span_range_integral_mfderiv_flowOf_neg_eq_top
       exact mul_self_pos.2 hj
   rw [intervalIntegral.integral_zero, intervalIntegral.integral_const_mul, ← hcomm] at hpos
   -- `N u` is the derivative read as a map of `E`, so `hℓZ` states this up to that reading.
-  have h0 : ℓ (∫ u in (0 : ℝ)..T, N u ((ρ • V j) (flowOf X₀ u x))) = 0 := hℓZ
+  have h0 : ℓ (∫ u in (0 : ℝ)..T, N u ((ρ • V) (flowOf X₀ u x))) = 0 := hℓZ
   rw [h0, mul_zero] at hpos
   exact hpos.false
 
@@ -221,11 +221,7 @@ theorem exists_range_mfderiv_flowOf_add_sum_smul_eq_top
   have hv : CMDiff 1 (fun y ↦ (⟨y, X₀ y⟩ : TangentBundle 𝓘(ℝ, E) M)) := hX₀.of_le (by simp)
   have hTx := (isCompleteVectorField_of_compactSpace hv).mem_flowDomain T x
   have htop := span_range_integral_mfderiv_flowOf_neg_eq_top hX₀ hT hσ₀ hret hW
-  set S := range fun Z : {Z : (p : M) → TangentSpace 𝓘(ℝ, E) p //
-      ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (fun p ↦ (⟨p, Z p⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
-        ∃ K, IsCompact K ∧ K ⊆ W ∧ ∀ p ∉ K, Z p = 0} ↦
-    ∫ u in (0 : ℝ)..T, (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ (-u)) (flowOf X₀ u x)
-      (Z.val (flowOf X₀ u x)) : E)
+  set S := range fun Z : SmoothFieldSupportedIn W ↦ flowIntegral X₀ x T Z.val
   obtain ⟨v, hvS, hvspan, -⟩ := Submodule.exists_fun_fin_finrank_span_eq ℝ S
   choose Z hZ using hvS
   choose K hK hKW hZK using fun i ↦ (Z i).property.2
@@ -251,7 +247,8 @@ theorem exists_range_mfderiv_flowOf_add_sum_smul_eq_top
     exact h
   have hsurj : Function.Surjective D := by
     intro w
-    -- Transported back to `x`, `w` is a combination of the contributions `v i`.
+    -- Transported back to `x`, `w` is a combination of the contributions `v i`. The `show`
+    -- reads that vector of `T_x M` in `E`, the space that the span `range v` lives in.
     have hw : (show E from mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (flowOf X₀ (-T)) (flowOf X₀ T x) w) ∈
         Submodule.span ℝ (range v) := by
       rw [hvspan, htop]
