@@ -35,12 +35,13 @@ map on singular homology.
 * `TauCeti.IsAdaptedPseudoGradient.homologyMap_morseAttachingMap_eq`: hence both induce the same
   map `Hₙ(∂Dᵏ) ⟶ Hₙ(M_{f p - ε})` on singular homology, and
   `TauCeti.IsAdaptedPseudoGradient.homologyMap_morseAttachingMap_comp_singularHomologyπ` gives the
-  same for the maps into the relative homology `Hₙ(M_{f p - ε}, M_a)` for `a ≤ d`.
+  same for the maps into the relative homology `Hₙ(M_{f p - ε}, M_a)` for `a ≤ f p - ε`.
 
 The homotopy flows the point `ψ⁻¹(√ε • (w, 0))` for the time `t τ(w)`, `t ∈ [0, 1]`, where `τ(w)`
 is the time at which its orbit crosses the level `d`. The crossing time is continuous and
 nonnegative on the level slice of `W^u(p)`
-(`TauCeti.IsAdaptedPseudoGradient.continuousOn_levelCrossingTime_unstableSet_inter_level`), which
+(`TauCeti.IsAdaptedPseudoGradient.continuousOn_levelCrossingTime_unstableSet_inter_level` and
+`TauCeti.IsAdaptedPseudoGradient.levelCrossingTime_nonneg_of_mem_unstableSet_inter_level`), which
 contains the attaching sphere, and `f` decreases along the flow, so the homotopy stays in
 `M_{f p - ε}`. It is built by Tau Ceti's `Flow.homotopic_of_eq_apply`.
 
@@ -114,24 +115,22 @@ theorem homotopic_morseAttachingMap_pushedMorseAttachingMap
         TopCat.ofHom (sublevelInclusion f d (f p - ε) hd)).hom := by
   set cell := φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
   have hbij := hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc
-  obtain ⟨hτ, hτ₀⟩ := hX.continuousOn_levelCrossingTime_unstableSet_inter_level hd
-    (by linarith) hgap
+  have hcp : f p - ε < f p := by linarith
+  have hτ := hX.continuousOn_levelCrossingTime_unstableSet_inter_level hd hcp hgap
   have hcell : Continuous fun w : TopCat.diskBoundary.{u} k ↦ cell w.down :=
-    (OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).comp_continuous
-      (continuous_subtypeVal.comp continuous_uliftDown)
-      fun w ↦ sphere_subset_closedBall w.down.property
+    ((OpenPartialHomeomorph.morseAttachingMap _ hk hε.le hdisc hf).hom.continuous.subtypeVal.congr
+      fun w ↦ OpenPartialHomeomorph.coe_morseAttachingMap_apply hdisc hf hk hε.le w)
   refine hX.flow.homotopic_of_eq_apply Topology.IsEmbedding.subtypeVal hcell continuous_const
     (τ₀ := fun _ ↦ 0) (hτ.comp_continuous hcell fun w ↦ hbij.mapsTo w.down.property)
     (fun w ↦ ?_) (fun w ↦ ?_) fun w t ht ↦ ?_
   · rw [OpenPartialHomeomorph.coe_morseAttachingMap_apply]
     exact (Flow.map_zero_apply _ _).symm
   · rw [TopCat.hom_comp, ContinuousMap.comp_apply, TopCat.hom_ofHom, coe_sublevelInclusion_apply,
-      coe_pushedMorseAttachingMap_apply, levelPoint_def]
-    -- `Flow.homotopic_of_eq_apply` states this with `Flow.toFun`, the function behind `⇑hX.flow`.
-    rfl
+      coe_pushedMorseAttachingMap_apply, levelPoint_def, Function.comp_apply]
   -- Along the way, `f` stays below its value `f p - ε` on the attaching sphere.
   have hs : (0 : ℝ) ≤ (1 - t) * 0 + t * Flow.levelCrossingTime hX.flow f d (cell w.down) := by
-    simpa using mul_nonneg ht.1 (hτ₀ _ (hbij.mapsTo w.down.property))
+    simpa using mul_nonneg ht.1 (hX.levelCrossingTime_nonneg_of_mem_unstableSet_inter_level hd hcp
+      hgap (hbij.mapsTo w.down.property))
   have hle := hX.antitone_flow (cell w.down) hs
   simp only [Flow.map_zero_apply] at hle
   exact ⟨⟨_, hle.trans_eq (hbij.mapsTo w.down.property).2⟩, rfl⟩
@@ -158,21 +157,21 @@ theorem homologyMap_morseAttachingMap_eq
 /-- **The attaching map and the pushed-down attaching sphere give the same relative classes.**
 Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.homotopic_morseAttachingMap_pushedMorseAttachingMap`, for every
-level `a ≤ d`, the attaching map and the attaching sphere pushed down to the level `d` induce the
-same map `Hₙ(∂Dᵏ) ⟶ Hₙ(M_{f p - ε}, M_a)` into the relative singular homology of the sublevel
-pair. -/
+level `a ≤ f p - ε` (such as any `a ≤ d`), the attaching map and the attaching sphere pushed down
+to the level `d` induce the same map `Hₙ(∂Dᵏ) ⟶ Hₙ(M_{f p - ε}, M_a)` into the relative singular
+homology of the sublevel pair. -/
 theorem homologyMap_morseAttachingMap_comp_singularHomologyπ
     (hf : ∀ y ∈ φ.normalizedChart.toOpenPartialHomeomorph.source,
       f y = f p + ∑ j, (if j.val < k then -1 else 1) *
         φ.normalizedChart.toOpenPartialHomeomorph y j ^ 2)
     {C : Type*} [Category C] [Limits.HasCoproducts.{u} C] [Preadditive C]
-    [CategoryWithHomology C] (R : C) (n : ℕ) {a : ℝ} (ha : a ≤ d) :
+    [CategoryWithHomology C] (R : C) (n : ℕ) {a : ℝ} (ha : a ≤ f p - ε) :
     SSet.homologyMap (TopCat.toSSet.map (OpenPartialHomeomorph.morseAttachingMap
         φ.normalizedChart.toOpenPartialHomeomorph hk hε.le hdisc hf)) R n ≫
-        (sublevelPair f (ha.trans hd)).singularHomologyπ R n =
+        (sublevelPair f ha).singularHomologyπ R n =
       SSet.homologyMap (TopCat.toSSet.map (hX.pushedMorseAttachingMap φ hφ hk hkp hε hdisc hd hgap ≫
         TopCat.ofHom (sublevelInclusion f d (f p - ε) hd))) R n ≫
-        (sublevelPair f (ha.trans hd)).singularHomologyπ R n :=
+        (sublevelPair f ha).singularHomologyπ R n :=
   hX.homologyMap_morseAttachingMap_eq_assoc φ hφ hk hkp hε hdisc hd hgap hf R n _
 
 end IsAdaptedPseudoGradient
