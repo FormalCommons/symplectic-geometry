@@ -82,9 +82,9 @@ the same file.
 
 ## Main results
 
-* `TauCeti.IsAdaptedPseudoGradient.exists_ae_isMorseSmale_add_sum_smul`: for a finite family of
-  smooth fields `Y i` vanishing near the critical points, almost every small parameter `s` makes
-  `X₀ + ∑ i, s i • Y i` a Morse–Smale adapted pseudo-gradient.
+* `TauCeti.IsAdaptedPseudoGradient.exists_ae_isMorseSmale_add_sum_smul`: there is a finite family
+  of smooth fields `Y i` vanishing near the critical points such that every small parameter `s`
+  makes `X₀ + ∑ i, s i • Y i` adapted, and almost every one makes it Morse–Smale.
 * `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_add_sum_smul`: such parameters exist of
   arbitrarily small norm.
 * `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`: a Morse–Smale adapted
@@ -373,9 +373,10 @@ with `X₀` on an open set containing every critical point of `f` and satisfies 
 condition: for all critical points `a` and `b`, the unstable manifold of `a` and the stable
 manifold of `b` for `X` meet transversally.
 
-Closeness of `X` to `X₀` is stated by `exists_isMorseSmale_add_sum_smul`; density among all
-adapted pseudo-gradients is not stated (`ERRATA.md`, *Audin–Damian's Theorem 2.2.5 without
-density*). -/
+Closeness of `X` to `X₀` in the parameter `s`, hence in any norm on the span of the `Y i`, is
+stated by `exists_isMorseSmale_add_sum_smul`. Neither closeness in a topology on all vector fields
+nor density among adapted pseudo-gradients is stated (`ERRATA.md`, *Audin–Damian's Theorem 2.2.5
+without density*). -/
 theorem exists_isMorseSmale_eqOn (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f) :
     ∃ (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hX : IsAdaptedPseudoGradient f X) (U : Set M),
