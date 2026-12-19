@@ -208,6 +208,7 @@ theorem specialPoints_optionElim_self :
   simp [specialPoints_optionElim, or_comm]
 
 /-- On a component other than `i`, the new mark does not change the special points. -/
+@[simp]
 theorem specialPoints_optionElim_of_ne {j : ι} (hj : j ≠ i) :
     (m.optionElim i x hx).specialPoints j = m.specialPoints j := by
   ext y
