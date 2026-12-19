@@ -461,7 +461,8 @@ namespace is named.
 - `CirclePair`: the category of topological pairs with a continuous
   action of `Circle` preserving the subspace, and equivariant maps of
   pairs, with its forgetful functor `CirclePair.forget` to
-  `TopPair`.
+  `TopPair`; in `Topology/Category/CirclePair.lean`, since it is not
+  about atlases.
 - `circleBorel P`, for an $S^1$-pair `P`: the pairs $(E(Y),E(Y'))$ and
   $(B(Y),B(Y'))$ of Decision 1 and the projection between them,
   functorial in equivariant maps of pairs; the projection
