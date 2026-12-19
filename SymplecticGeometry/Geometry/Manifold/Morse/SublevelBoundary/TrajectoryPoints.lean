@@ -205,7 +205,6 @@ theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (
   (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
 
-
 /-- **The points of the pushed-down attaching sphere on `W^s(q)` are the trajectories from `p`
 to `q`.** Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let `q` be a
@@ -265,8 +264,7 @@ theorem finite_sphere_levelPoint_morseCellMap_mem_stableSet (h : hX.IsMorseSmale
   have hB := hX.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice φ hφ hk hkp hε hdisc
     hqd hd hgap
   ((h.finite_morseTrajectorySlice hf (hkp.trans hind)).subset
-    hB.mapsTo.image_subset).of_finite_image
-    hB.injOn
+    hB.mapsTo.image_subset).of_finite_image hB.injOn
 
 end IsAdaptedPseudoGradient
 
