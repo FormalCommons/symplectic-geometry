@@ -28,6 +28,9 @@ consequence of the basic commutation identities `FlowModule.prod_assoc`,
   `FlowModule.totalObjTopIso`, is `totalMap W s`.
 * `FlowModule.chainMap_comp_totalMap`: the map along a chain from `s` to `s'`, followed by
   `totalMap W s'`, is `totalMap W s`.
+* `FlowModule.mergeMap_comp_totalMap`, `FlowModule.addVertexMap_comp_totalMap`: the same for
+  the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
+  `FlowModule.chainMap_addVertex` have unfolded a chain.
 * `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
 
 ## Implementation notes
@@ -112,6 +115,22 @@ theorem chainMap_comp_totalMap {s s' : Stratum t} (c : Chain s s') :
     W.chainMap c ≫ W.totalMap s' = W.totalMap s := by
   obtain ⟨f⟩ := nonempty_chain_iff_le.2 s'.le_top
   rw [← W.totalMap_eq f, ← W.totalMap_eq (c.append f), chainMap_append, Category.assoc]
+
+/-- The product map of `W` that merges the factors `i - 1` and `i` of `s`, followed by the
+total map along the merged stratum, is the total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem mergeMap_comp_totalMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    W.mergeMap s i h₀ h₁ ≫ W.totalMap (s.merge i h₀ h₁) = W.totalMap s := by
+  simpa only [chainMap_merge, chainMap_nil, Category.comp_id] using
+    W.chainMap_comp_totalMap (.merge i h₀ h₁ (.nil _))
+
+/-- The face map of `W` that adds the vertex `v` to `s`, followed by the total map along the
+enlarged stratum, is the total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem addVertexMap_comp_totalMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    W.addVertexMap s hv ≫ W.totalMap (s.addVertex hv) = W.totalMap s := by
+  simpa only [chainMap_addVertex, chainMap_nil, Category.comp_id] using
+    W.chainMap_comp_totalMap (.addVertex hv (.nil _))
 
 /-- On the top stratum, the total map is the identification `FlowModule.totalObjTopIso` of the
 object along the top stratum with `W.obj t`. -/
