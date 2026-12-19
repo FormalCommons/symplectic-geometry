@@ -381,7 +381,7 @@ def orientationSheafRestrictIso :
   (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
       (TauCeti.orientationKSheafPullbackIso (M := U) (N := M) (ModuleCat.of k k) E
-        (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding)
+        (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding')
 
 /-- The isomorphism `orientationSheafRestrictIso` is the comparison of the restriction of the
 sheaf of a K-sheaf with the sheaf of its pullback, followed by the inverse of the equivalence of
@@ -394,7 +394,7 @@ theorem orientationSheafRestrictIso_def :
       (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (TauCeti.orientationKSheafPullbackIso (M := U) (N := M) (ModuleCat.of k k) E
-            (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding) :=
+            (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding') :=
   (rfl)
 
 /-- On sections over an open `V ⊆ U`: the component on a compact `L ⊆ V` of the image of a section
@@ -416,27 +416,21 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
         (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).obj
           (Opposite.op (L.map _ continuous_subtypeVal)))
         ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-          (U.isOpenEmbedding.isOpenMap.functor.obj V)
+          ((IsOpenMap.functor
+            (f := TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M)))
+            U.isOpenEmbedding'.isOpenMap).obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL))
         (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (L.map _ continuous_subtypeVal)))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E U
-  rw [orientationSheafRestrictIso_def]
-  -- `refine`: the K-sheaf isomorphism is a pullback along `Subtype.val`, which the lemma writes
-  -- as `Opens.inclusion' U`
-  refine Eq.trans
-    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
-      U V L hL _ _) ?_
+  rw [orientationSheafRestrictIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
+    TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc]
   -- the composite of the K-sheaf isomorphism with the map of local homology ends the goal, so it
   -- is rewritten with the lemma itself, behind the map before it
-  have h := TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap (M := U)
-    (N := M) (ModuleCat.of k k) E (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding
-    (Opposite.op L)
-  refine (whisker_eq _ h).trans ?_
-  -- the two sides differ only in how the inclusion `U → M` is written, as `Opens.inclusion' U` or
-  -- as `Subtype.val`, and in the proofs of the equalities in `eqToHom`
-  congr 1
+  exact whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
+    (M := U) (N := M) (ModuleCat.of k k) E (j := ⟨Subtype.val, continuous_subtypeVal⟩)
+    U.isOpenEmbedding' (Opposite.op L))
 
 /-- The map of germs along a compact `K ⊆ U` that `orientationSheafRestrictIso` induces. Send the
 germ along `K` of a section `s` over an open `V ⊇ K` of `U` to a germ of the sheaf of `U`, read
@@ -463,13 +457,16 @@ theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
         (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).obj
           (Opposite.op (K.map _ continuous_subtypeVal)))
         ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-          (U.isOpenEmbedding.isOpenMap.functor.obj V)
+          ((IsOpenMap.functor
+            (f := TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M)))
+            U.isOpenEmbedding'.isOpenMap).obj V)
           (K.map _ continuous_subtypeVal) (Set.image_mono h))
         (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (K.map _ continuous_subtypeVal)))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
   have := ChartedSpace.locallyCompactSpace E U
-  -- `erw`: the germ is one of the restriction of the sheaf of `M`, a presheaf on
-  -- `(Opens.toTopCat (TopCat.of M)).obj U`, along a compact set of `TopCat.of U`
+  -- `erw`: the germ is one of `U.sheafRestrict` of the sheaf of `M`, along a compact set of
+  -- `TopCat.of U`; inside Mathlib's `Opens.sheafRestrict` the topology of `U` is still that of
+  -- `(Opens.toTopCat (TopCat.of M)).obj U`, equal to that of `TopCat.of U` only by unfolding
   erw [TopCat.Presheaf.toKPresheafFunctorMap_app,
     TopCat.Presheaf.kGerm_toKPresheafFunctorMapApp_assoc,
     TopCat.sheafEquivKSheaf_counitIso_hom_app_hom,
@@ -743,13 +740,14 @@ def orientationRelBoundarySheafRestrictIso :
   let U : Opens (TopCat.of M) :=
     (f.halfSpaceModelWithCorners hf).interiorOpens M
   -- excision: the pullback to `M°` of the local homology K-sheaf of `M` is that of `M°`
-  let φ : (TopCat.KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj
+  let φ : (TopCat.KSheaf.pullback
+        (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M))) Subtype.val_injective).obj
         ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
           TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ ≅
       TauCeti.orientationKSheaf (ModuleCat.of k k)
         ((f.halfSpaceModelWithCorners hf).interior M) E :=
     ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
-      (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding (Module.finrank ℝ E) ≪≫
+      (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding' (Module.finrank ℝ E) ≪≫
       eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
         ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
   U.sheafRestrict.mapIso (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
@@ -769,13 +767,15 @@ theorem orientationRelBoundarySheafRestrictIso_def :
       haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
       let U : Opens (TopCat.of M) :=
         (f.halfSpaceModelWithCorners hf).interiorOpens M
-      let φ : (TopCat.KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj
+      let φ : (TopCat.KSheaf.pullback
+            (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M)))
+            Subtype.val_injective).obj
             ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
               TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ ≅
           TauCeti.orientationKSheaf (ModuleCat.of k k)
             ((f.halfSpaceModelWithCorners hf).interior M) E :=
         ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
-          (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding
+          (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding'
             (Module.finrank ℝ E) ≪≫
           eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
             ((f.halfSpaceModelWithCorners hf).interior M) E).symm)

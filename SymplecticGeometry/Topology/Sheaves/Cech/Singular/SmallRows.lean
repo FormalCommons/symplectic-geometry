@@ -14,7 +14,8 @@ import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 This file shows that each row of the double complex of
 `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic`, coaugmented by the cochains on
-simplices small for the family of opens, is exact.
+simplices small for the family of opens, is exact. From this it deduces that the augmentation into
+the total complex is a quasi-isomorphism when the family covers the space.
 
 ## Main results
 
@@ -29,6 +30,12 @@ simplices small for the family of opens, is exact.
   member of `U` containing it (`cechSingularSmallIndex`) and puts its index in front of each tuple;
   its components are written through values of cochains on simplices of `Y`
   (`TauCeti.LocalCoefficientSystem.restrictCochainComplexValue`).
+* `SymplecticGeometry.quasiIso_cechSingularAugmentation L U hU`: when `U` covers `Y`, the
+  augmentation `cechSingularAugmentation L U` is a quasi-isomorphism. Tau Ceti's
+  `HomologicalComplex₂.quasiIso_totalCoaugmentation` turns the exact rows into a
+  quasi-isomorphism from the small cochains to the total complex, and the small-cochain theorem
+  `TauCeti.LocalCoefficientSystem.quasiIso_cochainComplexToSmallOfFamily` gives the rest through
+  the factorization of `cechSingularCoaugmentation`.
 
 ## Implementation notes
 
@@ -40,6 +47,11 @@ a member of the family for each small simplex) and
 row that it gives), in `AlgebraicTopology/Singular/Cech/SmallChains.lean`. Here the extra
 codegeneracy is not the image of one under a functor, since its components choose an index for
 each simplex separately; it is built from values on simplices and checked on them.
+
+The proof of `quasiIso_cechSingularAugmentation` follows Tau Ceti's
+`TauCeti.TopCat.quasiIso_openCoverSingularTotalAugmentation`
+(`AlgebraicTopology/Singular/Cech/QuasiIso.lean`) on the cochain side: exact rows over the small
+(co)chains, then the small (co)chain theorem.
 
 ## References
 
@@ -456,5 +468,34 @@ theorem quasiIso_rowCoaugmentation_cechSingularSmallCoaugmentation (q : ℕ) :
   infer_instance
 
 end SmallRows
+
+section QuasiIso
+
+/-! ### The augmentation is a quasi-isomorphism -/
+
+/-- **The Čech–singular augmentation is a quasi-isomorphism.** For a family `U` of opens that
+covers `Y`, the augmentation `cechSingularAugmentation L U` from the singular cochains of `Y` with
+values in `L` into the total complex of the twisted Čech–singular double complex is a
+quasi-isomorphism. The fibres of `L` lie in a universe at least that of `R` and of `Y`, as the
+small-cochain theorem `TauCeti.LocalCoefficientSystem.quasiIso_cochainComplexToSmallOfFamily`
+requires. -/
+theorem quasiIso_cechSingularAugmentation (L : LocalCoefficientSystem.{u, v, max u v w} R Y)
+    (U : ι → Opens Y)
+    (hU : ⋃ i, (U i : Set Y) = Set.univ) : QuasiIso (cechSingularAugmentation L U) := by
+  have := quasiIso_cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y))
+    (fun i ↦ (U i).isOpen) hU
+  have := HomologicalComplex₂.quasiIso_totalCoaugmentation _ _
+    (cechSingularSmallCoaugmentation_d L U)
+    (quasiIso_rowCoaugmentation_cechSingularSmallCoaugmentation L U)
+  have h : cechSingularAugmentation L U = cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y)) ≫
+      (cechSingularBicomplex L U).totalCoaugmentation (cechSingularSmallCoaugmentation L U)
+        (cechSingularSmallCoaugmentation_d L U) := by
+    simp only [HomologicalComplex₂.comp_totalCoaugmentation,
+      cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation,
+      cechSingularAugmentation_eq]
+  rw [h]
+  infer_instance
+
+end QuasiIso
 
 end SymplecticGeometry

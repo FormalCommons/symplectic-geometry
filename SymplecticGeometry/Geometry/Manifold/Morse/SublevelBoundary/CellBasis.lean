@@ -86,6 +86,10 @@ critical level is Milnor's Theorem 3.2 of *Morse Theory*.
 * `TauCeti.MorseOrientation.BandCellChoice`: a width and restrictions of the normalized Morse
   charts, with the charts `TauCeti.MorseOrientation.BandCellChoice.chart`, and
   `TauCeti.MorseOrientation.BandCellChoice.nonempty`.
+* `TauCeti.MorseOrientation.bandCellCharacteristicMap` and `TauCeti.MorseOrientation.bandCellMap`:
+  the characteristic map of the cell of `p` into `(M_{c+ε}, M_{c-ε})`, and the map it induces on
+  homology followed by the inclusion `TauCeti.MorseOrientation.bandUpperInclusion` into
+  `(M_b, M_{c-ε})`.
 * `TauCeti.MorseOrientation.bandCellClass`: the class of the cell of `p` in `Hₘ(M_b, M_a; ℤ)`, with
   `TauCeti.MorseOrientation.singularHomologyMap_bandCellClass` and
   `TauCeti.MorseOrientation.eq_bandCellClass_iff`, which characterize it.
@@ -268,6 +272,38 @@ theorem BandCellChoice.nonempty (hf : IsMorse 𝓘(ℝ, E) f) (hcompact : IsComp
 
 variable (D : 𝔬.BandCellChoice a b c) (m : ℕ)
 
+/-- The characteristic map `(Dᵐ, ∂Dᵐ) ⟶ (M_{c+ε}, M_{c-ε})` of the cell of a critical point `p`
+of index `m` on the level `c`, in the chart `D.chart p`. -/
+def bandCellCharacteristicMap
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    diskBoundaryPair.{u} m ⟶ sublevelPair f D.sub_ε_le_add_ε :=
+  (D.chart p.val).toOpenPartialHomeomorph.morseCharacteristicPairMap (k := m)
+    (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+      (D.closedBall_subset_chart_target p.val))
+    (by obtain ⟨p, rfl⟩ := p; exact D.eq_quadratic p)
+    (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
+    D.ε_pos.le
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+theorem bandCellCharacteristicMap_def
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellCharacteristicMap D m p =
+      (D.chart p.val).toOpenPartialHomeomorph.morseCharacteristicPairMap (k := m)
+        (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+          (D.closedBall_subset_chart_target p.val))
+        (by obtain ⟨p, rfl⟩ := p; exact D.eq_quadratic p)
+        (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
+        D.ε_pos.le :=
+  (rfl)
+
+variable {D m} in
+/-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` of the narrow band into the band. -/
+abbrev bandUpperInclusion (D : 𝔬.BandCellChoice a b c) :
+    sublevelPair f D.sub_ε_le_add_ε ⟶ sublevelPair f D.sub_ε_le :=
+  sublevelPairInclusion f _ _ le_rfl D.add_ε_le
+
 /-- The map `Hₘ(Dᵐ, ∂Dᵐ; ℤ) ⟶ Hₘ(M_b, M_{c-ε}; ℤ)` of the cell of a critical point `p` of index
 `m` on the level `c`: the characteristic map of its cell in the chart `D.chart p`, followed by the
 inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`. -/
@@ -278,14 +314,18 @@ def bandCellMap
         (ModuleCat.of ℤ (ULift.{u} ℤ)) m ⟶
       (sublevelPair f D.sub_ε_le).singularHomology (C := ModuleCat.{u} ℤ)
         (ModuleCat.of ℤ (ULift.{u} ℤ)) m :=
-  TopPair.singularHomologyMap ((D.chart p.val).toOpenPartialHomeomorph.morseCharacteristicPairMap
-      (k := m) (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
-        (D.closedBall_subset_chart_target p.val))
-      (by obtain ⟨p, rfl⟩ := p; exact D.eq_quadratic p)
-      (by obtain ⟨p, rfl⟩ := p; exact manifoldMorseIndex_le_finrank)
-      D.ε_pos.le) (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≫
-    TopPair.singularHomologyMap (sublevelPairInclusion f D.sub_ε_le_add_ε D.sub_ε_le le_rfl
-      D.add_ε_le) (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+  TopPair.singularHomologyMap (bandCellCharacteristicMap D m p) (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≫
+    TopPair.singularHomologyMap (bandUpperInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] in
+theorem bandCellMap_def
+    (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellMap D m p =
+      TopPair.singularHomologyMap (bandCellCharacteristicMap D m p)
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≫
+        TopPair.singularHomologyMap (bandUpperInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m :=
+  (rfl)
 
 variable {D m} in
 /-- The inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` of a band. -/
@@ -302,6 +342,18 @@ theorem isIso_singularHomologyMap_bandLowerInclusion (hfs : ContMDiff 𝓘(ℝ, 
     IsIso (TopPair.singularHomologyMap (bandLowerInclusion D) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :=
   isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue hfs hcompact hcrit
     D.ε_pos D.ε_le _ m
+
+/-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology, with
+any coefficients, when `f` is smooth, its band `f⁻¹[a, b]` is compact, and its critical points in
+the band lie on the level `c`
+(`TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue`). -/
+theorem isIso_singularHomologyMap_bandUpperInclusion {A : Type*} [Category A] [Abelian A]
+    [HasCoproducts.{u} A] (R : A) (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+    (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (bandUpperInclusion D) R n) :=
+  isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue hfs hcompact hcrit D.ε_pos
+    D.ε_le R n
 
 /-- The maps of the cells of index `m` together give an isomorphism
 `∐ Hₘ(Dᵐ, ∂Dᵐ; ℤ) ≅ Hₘ(M_b, M_{c-ε}; ℤ)`. -/
@@ -445,7 +497,9 @@ theorem bandCellMap_comp_singularHomologyMap_sublevelPairInclusion
   have hψ : ⇑(D.chart p).toOpenPartialHomeomorph.symm =
       ⇑(D'.chart p).toOpenPartialHomeomorph.symm :=
     (D.coe_chart_symm p).trans (D'.coe_chart_symm p).symm
-  rw [bandCellMap, bandCellMap, Category.assoc, ← TopPair.singularHomologyMap_comp,
+  rw [bandCellMap_def, bandCellMap_def, bandCellCharacteristicMap_def,
+    bandCellCharacteristicMap_def,
+    Category.assoc, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
   convert G.congr_singularHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
     (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) using 2
