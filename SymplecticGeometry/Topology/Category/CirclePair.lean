@@ -34,6 +34,8 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   out.
 * `SymplecticGeometry.CirclePair.forget`: the forgetful functor `CirclePair ⥤ TopPair`, which is
   faithful.
+* `SymplecticGeometry.CirclePair.act P g`: the map of pairs `forget.obj P ⟶ forget.obj P` by which
+  `g : Circle` acts; the statements about the action are written through it.
 * `SymplecticGeometry.CirclePair.of X S hS`: the circle pair `(X, S)` of a space `X` with
   `[MulAction Circle X] [ContinuousSMul Circle X]` and an invariant subset `S`, read off Tau Ceti's
   functor `TopPair.ofSubsetActionFunctor`.
