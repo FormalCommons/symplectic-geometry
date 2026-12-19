@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
 public import Mathlib.Topology.Homotopy.LocallyContractible
@@ -25,6 +26,11 @@ The values lie in `ModuleCat.{max v w} R` for `X : TopCat.{v}` and fibres of `L`
 `w`; when `R`, `X` and the fibres all live in one universe `u`, this is `ModuleCat.{u} R`, which
 is what Tau Ceti's Čech cohomology of presheaves on `X` takes.
 
+Tau Ceti's Čech hypercohomology takes presheaves of `ℤ`-indexed complexes, so the file also
+extends `restrictCochainComplexPresheaf L` by zero to negative degrees, along Mathlib's
+`ComplexShape.embeddingUpNat`: this is
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheaf L`.
+
 ## Main results
 
 * `restrictCochainComplexPresheaf_obj`, `restrictCochainComplexPresheaf_map`,
@@ -37,6 +43,17 @@ is what Tau Ceti's Čech cohomology of presheaves on `X` takes.
 * `restrictCochainComplexPresheafMap η` and `restrictCohomologyPresheafMap η q`: the morphisms
   of presheaves given by a morphism `η : L ⟶ K` of local systems, with their identity and
   composition lemmas.
+* `restrictIntCochainComplexPresheaf_obj`, `restrictIntCochainComplexPresheaf_map`,
+  `restrictIntCochainComplexPresheaf_map_f`: the values and the restriction maps of the
+  `ℤ`-indexed presheaf, also in each degree `n : ℕ` through `HomologicalComplex.extendXIso`;
+  `isZero_restrictIntCochainComplexPresheaf_obj_X`: it vanishes in negative degrees.
+* `restrictIntCochainComplexPresheafMap η`: the morphism of `ℤ`-indexed presheaves given by a
+  morphism `η` of local systems, with its identity and composition lemmas.
+* `restrictIntCochainComplexPresheafObjTopIso`: the value of the `ℤ`-indexed presheaf on `⊤` is
+  the extension of `L.cochainComplex`, through `restrictCochainComplexTopIso`, which identifies
+  the cochains of `X` with those of `⊤`; and
+  `restrictIntCochainComplexPresheafTopHomologyIso L n`: its cohomology there in degree `(n : ℤ)`
+  is `H^n(X; L)`, by Mathlib's `HomologicalComplex.extendHomologyIso`. Both are natural in `L`.
 * `isZero_restrictCohomologyPresheaf_obj_bot`: the value on the empty open set is zero.
 * `restrictCohomologyPresheaf_map_eq_zero_of_nullhomotopic`: in positive degree, the restriction
   map from `W` to `V` vanishes when the inclusion of `V` into `W` is null-homotopic.
@@ -197,6 +214,169 @@ lemma isZero_restrictCohomologyPresheaf_obj_bot (q : ℕ) :
     Limits.IsZero ((restrictCohomologyPresheaf L q).obj (op ⊥)) :=
   haveI : IsEmpty (TopCat.of ↥((⊥ : Opens X) : Set X)) := ⟨fun ⟨_, hx⟩ ↦ by simp at hx⟩
   isZero_cohomology_of_isEmpty _ q
+
+/-! ### The presheaf of `ℤ`-indexed cochain complexes -/
+
+/-- The presheaf of singular cochain complexes `V ↦ C^•(V; L|V)` on the open sets of `X`, indexed
+by `ℤ`: the extension of `restrictCochainComplexPresheaf L` by zero to negative degrees, along
+`ComplexShape.embeddingUpNat`. -/
+@[expose] def restrictIntCochainComplexPresheaf :
+    (Opens X)ᵒᵖ ⥤ CochainComplex (ModuleCat.{max v w} R) ℤ :=
+  restrictCochainComplexPresheaf L ⋙ ComplexShape.embeddingUpNat.extendFunctor _
+
+lemma restrictIntCochainComplexPresheaf_def :
+    restrictIntCochainComplexPresheaf L =
+      restrictCochainComplexPresheaf L ⋙ ComplexShape.embeddingUpNat.extendFunctor _ :=
+  (rfl)
+
+@[simp]
+lemma restrictIntCochainComplexPresheaf_obj (V : (Opens X)ᵒᵖ) :
+    (restrictIntCochainComplexPresheaf L).obj V =
+      (L.restrictCochainComplex (V.unop : Set X)).extend ComplexShape.embeddingUpNat :=
+  (rfl)
+
+@[simp]
+lemma restrictIntCochainComplexPresheaf_map {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) :
+    (restrictIntCochainComplexPresheaf L).map f =
+      HomologicalComplex.extendMap
+        (L.subsetCochainComplexPullback (SetLike.coe_subset_coe.2 (leOfHom f.unop)))
+        ComplexShape.embeddingUpNat :=
+  (rfl)
+
+/-- In a degree `n : ℕ`, the restriction map of `restrictIntCochainComplexPresheaf L` is that of
+`restrictCochainComplexPresheaf L`, through the identifications `HomologicalComplex.extendXIso`
+of the terms in degree `(n : ℤ)` with those in degree `n`. -/
+lemma restrictIntCochainComplexPresheaf_map_f {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) (n : ℕ) :
+    ((restrictIntCochainComplexPresheaf L).map f).f n =
+      (HomologicalComplex.extendXIso _ ComplexShape.embeddingUpNat rfl).hom ≫
+        ((restrictCochainComplexPresheaf L).map f).f n ≫
+          (HomologicalComplex.extendXIso _ ComplexShape.embeddingUpNat rfl).inv :=
+  HomologicalComplex.extendMap_f _ _ rfl
+
+/-- The presheaf `restrictIntCochainComplexPresheaf L` vanishes in negative degrees. -/
+lemma isZero_restrictIntCochainComplexPresheaf_obj_X (V : (Opens X)ᵒᵖ) (q : ℤ) (hq : q < 0) :
+    Limits.IsZero (((restrictIntCochainComplexPresheaf L).obj V).X q) :=
+  HomologicalComplex.isZero_extend_X _ _ q fun n hn ↦ by
+    simp only [ComplexShape.embeddingUpNat_f] at hn
+    omega
+
+section CoefficientMap
+
+variable {L} {K N : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) (θ : K ⟶ N)
+
+/-- The morphism of presheaves of `ℤ`-indexed cochain complexes given by a morphism `η : L ⟶ K`
+of local systems: the extension of `restrictCochainComplexPresheafMap η` to `ℤ`. -/
+def restrictIntCochainComplexPresheafMap :
+    restrictIntCochainComplexPresheaf L ⟶ restrictIntCochainComplexPresheaf K :=
+  Functor.whiskerRight (restrictCochainComplexPresheafMap η) _
+
+@[simp]
+lemma restrictIntCochainComplexPresheafMap_app (V : (Opens X)ᵒᵖ) :
+    (restrictIntCochainComplexPresheafMap η).app V =
+      HomologicalComplex.extendMap ((restrictCochainComplexPresheafMap η).app V)
+        ComplexShape.embeddingUpNat :=
+  (rfl)
+
+variable (L) in
+@[simp]
+lemma restrictIntCochainComplexPresheafMap_id :
+    restrictIntCochainComplexPresheafMap (𝟙 L) = 𝟙 _ := by
+  ext V : 2
+  rw [restrictIntCochainComplexPresheafMap_app, restrictCochainComplexPresheafMap_id,
+    NatTrans.id_app, NatTrans.id_app]
+  exact HomologicalComplex.extendMap_id _ _
+
+@[simp, reassoc]
+lemma restrictIntCochainComplexPresheafMap_comp :
+    restrictIntCochainComplexPresheafMap (η ≫ θ) =
+      restrictIntCochainComplexPresheafMap η ≫ restrictIntCochainComplexPresheafMap θ := by
+  ext V : 2
+  rw [NatTrans.comp_app, restrictIntCochainComplexPresheafMap_app,
+    restrictIntCochainComplexPresheafMap_app, restrictIntCochainComplexPresheafMap_app,
+    restrictCochainComplexPresheafMap_comp, NatTrans.comp_app]
+  exact HomologicalComplex.extendMap_comp _ _ _
+
+end CoefficientMap
+
+/-! ### The value on the whole space -/
+
+/-- The value of `restrictIntCochainComplexPresheaf L` on `⊤` is the extension to `ℤ` of the
+cochain complex of `X` with values in `L`. -/
+def restrictIntCochainComplexPresheafObjTopIso :
+    (restrictIntCochainComplexPresheaf L).obj (op ⊤) ≅
+      L.cochainComplex.extend ComplexShape.embeddingUpNat :=
+  (ComplexShape.embeddingUpNat.extendFunctor _).mapIso (restrictCochainComplexTopIso L).symm
+
+@[simp]
+lemma restrictIntCochainComplexPresheafObjTopIso_hom :
+    (restrictIntCochainComplexPresheafObjTopIso L).hom =
+      HomologicalComplex.extendMap (restrictCochainComplexTopIso L).inv
+        ComplexShape.embeddingUpNat :=
+  (rfl)
+
+@[simp]
+lemma restrictIntCochainComplexPresheafObjTopIso_inv :
+    (restrictIntCochainComplexPresheafObjTopIso L).inv =
+      HomologicalComplex.extendMap (restrictCochainComplexTopIso L).hom
+        ComplexShape.embeddingUpNat :=
+  (rfl)
+
+/-- The identification `restrictIntCochainComplexPresheafObjTopIso` is natural in the local
+system. -/
+@[reassoc]
+lemma restrictIntCochainComplexPresheafObjTopIso_hom_naturality
+    {K : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) :
+    (restrictIntCochainComplexPresheafMap η).app (op ⊤) ≫
+        (restrictIntCochainComplexPresheafObjTopIso K).hom =
+      (restrictIntCochainComplexPresheafObjTopIso L).hom ≫
+        HomologicalComplex.extendMap (cochainComplexCoefficientMap η)
+          ComplexShape.embeddingUpNat := by
+  have h : HomologicalComplex.extendMap (cochainComplexCoefficientMap η)
+        ComplexShape.embeddingUpNat ≫ (restrictIntCochainComplexPresheafObjTopIso K).inv =
+      (restrictIntCochainComplexPresheafObjTopIso L).inv ≫
+        (restrictIntCochainComplexPresheafMap η).app (op ⊤) := by
+    rw [restrictIntCochainComplexPresheafObjTopIso_inv,
+      restrictIntCochainComplexPresheafObjTopIso_inv, restrictIntCochainComplexPresheafMap_app,
+      restrictCochainComplexPresheafMap_app]
+    -- The middle object of each side is `(restrictIntCochainComplexPresheaf _).obj (op ⊤)`,
+    -- which `extendMap_comp` sees as an extension only through
+    -- `restrictIntCochainComplexPresheaf_obj`; `rw` cannot use that lemma inside the types.
+    exact (HomologicalComplex.extendMap_comp _ _ _).symm.trans
+      ((congrArg (HomologicalComplex.extendMap · ComplexShape.embeddingUpNat)
+        (restrictCochainComplexTopIso_hom_naturality L η)).trans
+      (HomologicalComplex.extendMap_comp _ _ _))
+  rw [← Iso.inv_comp_eq, ← Category.assoc, ← h, Category.assoc, Iso.inv_hom_id,
+    Category.comp_id]
+
+/-- The cohomology in degree `(n : ℤ)` of the value of `restrictIntCochainComplexPresheaf L` on
+`⊤` is the singular cohomology `H^n(X; L)`. -/
+def restrictIntCochainComplexPresheafTopHomologyIso (n : ℕ) :
+    ((restrictIntCochainComplexPresheaf L).obj (op ⊤)).homology (n : ℤ) ≅ cohomology L n :=
+  HomologicalComplex.homologyMapIso (restrictIntCochainComplexPresheafObjTopIso L) _ ≪≫
+    L.cochainComplex.extendHomologyIso ComplexShape.embeddingUpNat rfl
+
+@[simp]
+lemma restrictIntCochainComplexPresheafTopHomologyIso_hom (n : ℕ) :
+    (restrictIntCochainComplexPresheafTopHomologyIso L n).hom =
+      HomologicalComplex.homologyMap (restrictIntCochainComplexPresheafObjTopIso L).hom (n : ℤ) ≫
+        (L.cochainComplex.extendHomologyIso ComplexShape.embeddingUpNat rfl).hom :=
+  (rfl)
+
+/-- The identification `restrictIntCochainComplexPresheafTopHomologyIso` is natural in the local
+system. -/
+@[reassoc]
+lemma restrictIntCochainComplexPresheafTopHomologyIso_hom_naturality
+    {K : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) (n : ℕ) :
+    HomologicalComplex.homologyMap ((restrictIntCochainComplexPresheafMap η).app (op ⊤)) n ≫
+        (restrictIntCochainComplexPresheafTopHomologyIso K n).hom =
+      (restrictIntCochainComplexPresheafTopHomologyIso L n).hom ≫
+        cohomologyCoefficientMap η n := by
+  rw [restrictIntCochainComplexPresheafTopHomologyIso_hom,
+    restrictIntCochainComplexPresheafTopHomologyIso_hom, cohomologyCoefficientMap_eq,
+    ← HomologicalComplex.homologyMap_comp_assoc,
+    restrictIntCochainComplexPresheafObjTopIso_hom_naturality,
+    HomologicalComplex.homologyMap_comp_assoc, Category.assoc,
+    HomologicalComplex.extendHomologyIso_hom_naturality]
 
 end TauCeti.LocalCoefficientSystem
 
