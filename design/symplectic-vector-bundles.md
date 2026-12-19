@@ -2213,18 +2213,20 @@ of *Constructions* for *First Chern number*.
     `IsManifold/InteriorBoundary.lean`, namespace `ModelWithCorners`:
     `I.interior M` is open (Mathlib's `ModelWithCorners.isOpen_interior`) and
     dense (Tau Ceti's `ModelWithCorners.dense_interior`); `I.interiorOpens M` is it as an
-    `Opens M`, for `[IsManifold I 1 M]`, and the instance
+    `Opens M`, for `[FiniteDimensional 𝕜 E]` and with no smoothness (Tau Ceti's
+    `ModelWithCorners.isOpen_interior_of_finiteDimensional`), and the instance
     `ModelWithCorners.BoundarylessManifold.interior` makes it, as
-    an open submanifold, boundaryless; this is a few lines from Mathlib's
+    an open subset, boundaryless; this is a few lines from Mathlib's
     `isInteriorPoint_iff_isInteriorPoint_val`, as Mathlib's instance
     `BoundarylessManifold.open` shows. Tau Ceti's `BoundarylessModel` gives
     it charts in the model vector space. For a connected `M` it is connected
-    (`ModelWithCorners.isConnected_interior`, and the instance
-    `ModelWithCorners.connectedSpace_interiorOpens`), with no hypothesis on
+    (`ModelWithCorners.isConnected_interior`), with no hypothesis on
     the dimension, since every point has a neighbourhood whose interior part
     is the image of a convex set in a chart; the topological step,
     `Dense.isPreconnected_of_forall_exists_mem_nhds`, goes in
-    `Topology/Connected/Clopen.lean`. Blockers: none.
+    `Topology/Connected/Clopen.lean`. The instance
+    `ModelWithCorners.connectedSpace_interiorOpens` is Tau Ceti's
+    `ModelWithCorners.connectedSpace_interior` for `I.interiorOpens M`. Blockers: none.
 13. **Pushing into the interior.** `Boundary/Push.lean`, namespace
     `ModelWithCorners`: for a compact Hausdorff charted space over a
     finite-dimensional real model `I`,
