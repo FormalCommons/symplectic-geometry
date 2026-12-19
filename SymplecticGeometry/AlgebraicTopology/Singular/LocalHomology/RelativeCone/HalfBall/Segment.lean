@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
-# The relative cone along a vertical segment of a half-ball
+# The relative cone along a segment of a half-ball
 
 Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset of `M`, and
 `φ` a chart of `M` to a half-space `{x | 0 ≤ f x}` of a real normed space, centred at a point `p`
@@ -113,7 +113,7 @@ private lemma symm_image_hyperplane_inter_ball (hN : IsTameBoundarySubset n N) {
     exact ⟨φ y, ⟨(φ.mem_boundary_iff_apply_eq_zero hint hyB.1).1 (hN.subset_boundary hyN), hyB.2⟩,
       φ.left_inv hyB.1⟩
 
-/-- **The relative cone from a vertical segment to its top point.** Let `M` be a Hausdorff
+/-- **The relative cone from a segment to its top point.** Let `M` be a Hausdorff
 `(n + 1)`-manifold with boundary, `N` a tame boundary subset, and `φ : M → {x | 0 ≤ f x}` a chart
 to a half-space of a real normed space with `p` in its source, `φ p` on the hyperplane `f = 0`,
 the closed ball of radius `r` about `φ p` in its target, a point of its source interior to `M`
