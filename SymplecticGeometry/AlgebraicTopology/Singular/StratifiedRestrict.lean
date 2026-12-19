@@ -72,6 +72,12 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   used for the inverse of `SymplecticGeometry.stratifiedChainsHomologyIso`), followed by the
   projections onto the summand of that stratum, up to
   `SymplecticGeometry.stratumChainsRestrictPreimageIso` and with no sign.
+* `SymplecticGeometry.homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv`:
+  hence, in homology, the restriction followed by `HomologicalComplex.extendHomologyIso` is
+  compatible with the isomorphisms `SymplecticGeometry.stratifiedChainsHomologyIso` of `M` and of
+  `M^{≤t}`, up to the map induced by `SymplecticGeometry.stratumChainsRestrictPreimageIso`, again
+  with no sign. It is checked on classes, by Mathlib's `HomologicalComplex.homologyπ_naturality`
+  and `HomologicalComplex.homologyπ_extendHomologyIso_hom`.
 * `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
   `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
   the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
@@ -773,6 +779,80 @@ theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
           (show i₁ ≠ i' by omega)]
     · simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j₁ _ hs hn
         hst]
+
+open HomologicalComplex in
+/-- The homology square of
+`SymplecticGeometry.homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv`,
+with the inverses of `SymplecticGeometry.stratifiedChainsHomologyIso` written out by
+`SymplecticGeometry.stratifiedChainsHomologyIso_inv`, and the stratum of `p` in `M^{≤t}` written
+as `⟨σ p, p.property⟩`, the form of
+`SymplecticGeometry.stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f`. -/
+private theorem homologyMap_stratifiedChainsRestrictIic_comp_homologyIsoTotal_inv {i' : ℕ}
+    (hi' : (i' : ℤ) = dim t - dim (σ p)) (j : ℕ)
+    (hK' : ∀ i ≠ i', ((stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+      (h.restrictPreimage (IsLowerSet.Iic t))).X i).Acyclic)
+    (hK : ∀ i ≠ i' + k, ((stratifiedChainsDoubleComplex p.val L d h).X i).Acyclic) :
+    homologyMap (stratifiedChainsRestrictIic L d h p hk) (i' + k + j) ≫
+        ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso (embeddingDownNatAdd k)
+            (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
+        ((stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).homologyIsoTotalOfAcyclicOfDToEqZero i' hK'
+            (stratifiedChainsDoubleComplex_d_eq_zero p (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t)) (by simp; omega)) j).inv ≫
+        homologyMap ((stratifiedChainsDoubleComplexXIso p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t)) i').hom ≫
+          biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - i'} ↦
+            stratumChains C ((Iic t).restrictPreimage σ) p (L.line s.val.val) s.val)
+            ⟨⟨σ p, p.property⟩, by dsimp only; omega⟩) j =
+      ((stratifiedChainsDoubleComplex p.val L d h).homologyIsoTotalOfAcyclicOfDToEqZero (i' + k)
+          hK (stratifiedChainsDoubleComplex_d_eq_zero p.val L d h (by omega)) j).inv ≫
+        homologyMap ((stratifiedChainsDoubleComplexXIso p.val L d h (i' + k)).hom ≫
+          biproduct.π (fun s : {s : S // dim s = d - ↑(i' + k)} ↦
+            stratumChains C σ p.val (L.line s.val) s.val) ⟨σ p, by push_cast; omega⟩) j ≫
+        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
+          ⟨σ p, p.property⟩).inv j := by
+  rw [← cancel_epi (homologyπ _ _),
+    HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq,
+    HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq]
+  simp only [Category.assoc, homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc]
+  rw [homologyπ_naturality, homologyπ_naturality]
+  simp only [← Category.assoc]
+  congr 1
+  rw [← cancel_mono (iCycles _ _)]
+  simp only [Category.assoc, cyclesMap_i, extendCyclesIso_hom_iCycles_assoc, cyclesMap_i_assoc]
+  rw [stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f L d h p hk hi' j _
+    (by omega)]
+
+open HomologicalComplex in
+/-- **The restriction to a closed stratum against `stratifiedChainsHomologyIso`** (Pardon,
+Example 6.2.1 and the proof of Proposition 6.2.3). Let `i' = dim t - dim (σ p)`, so that the
+stratum of `p` has codimension `i' + k` in `M` and `i'` in `M^{≤t}`. In homology, the map induced
+by the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` in degree `(i' + k) + j`,
+followed by Mathlib's `HomologicalComplex.extendHomologyIso` for the embedding
+`ComplexShape.embeddingDownNatAdd k` and by the inverse of
+`SymplecticGeometry.stratifiedChainsHomologyIso` for `M^{≤t}` in column `i'`, is the inverse of
+`SymplecticGeometry.stratifiedChainsHomologyIso` for `M` in column `i' + k`, followed by the map
+induced in degree `j` by the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`. No
+sign appears, as in
+`SymplecticGeometry.stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f`. -/
+@[reassoc]
+theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv {i' : ℕ}
+    (hi' : (i' : ℤ) = dim t - dim (σ p)) (j : ℕ) :
+    homologyMap (stratifiedChainsRestrictIic L d h p hk) (i' + k + j) ≫
+        ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso (embeddingDownNatAdd k)
+            (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
+        (stratifiedChainsHomologyIso p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t)) i' j (by rwa [Set.restrictPreimage_coe])).inv =
+      (stratifiedChainsHomologyIso p.val L d h (i' + k) j (by push_cast; omega)).inv ≫
+        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
+          ⟨σ p, p.property⟩).inv j := by
+  rw [stratifiedChainsHomologyIso_inv, stratifiedChainsHomologyIso_inv, Category.assoc]
+  -- `exact` rather than `rw`: the stratum `(Iic t).restrictPreimage σ p` of the left side is
+  -- `⟨σ p, p.property⟩` only by definition (`Set.restrictPreimage_mk`), and it occurs in the
+  -- types of the complexes, where a rewrite cannot reach it.
+  exact homologyMap_stratifiedChainsRestrictIic_comp_homologyIsoTotal_inv L d h p hk hi' j _ _
 
 end Restriction
 
