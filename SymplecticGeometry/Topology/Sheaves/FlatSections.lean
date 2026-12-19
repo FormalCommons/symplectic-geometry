@@ -304,7 +304,7 @@ theorem flatSectionsSheaf_presheaf : L.flatSectionsSheaf.presheaf = L.flatSectio
 
 /-- The module of flat sections over the empty open set is zero. -/
 theorem isZero_flatSectionsPresheaf_obj_bot : IsZero (L.flatSectionsPresheaf.obj (op ⊥)) :=
-  (isZero_zero _).of_iso ((isZero_zero _).isoIsTerminal L.flatSectionsSheaf.isTerminalOfEmpty).symm
+  L.flatSectionsSheaf.isTerminalOfEmpty.isZero
 
 end Sheaf
 
