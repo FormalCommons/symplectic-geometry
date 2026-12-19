@@ -300,11 +300,11 @@ second action or grading of a cap: the action is read off Tau Ceti's
 - `Floer.DiscCappedOrbit.finite_quotient`: for nondegenerate $H$ there are
   finitely many orbits of $\pi$ on `DiscCappedOrbit H`, from Tau Ceti's
   `finite_contractiblePeriodicSolutions_hamiltonianVectorField`.
-- On a path-connected `M`, `Floer.DiscCappedOrbit.toTauCeti : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`
-  (through `DiscClass.toOrbitCapClass`), with `toTauCeti_vadd` (the
+- On a path-connected `M`, `Floer.DiscCappedOrbit.toCappedOrbit : DiscCappedOrbit H → TauCeti.Floer.CappedOrbit ω c X`
+  (through `DiscClass.toOrbitCapClass`), with `toCappedOrbit_vadd` (the
   translation of the plan's `h` is Tau Ceti's translation by minus its
-  class), `action_eq_neg_action_toTauCeti` and
-  `grading_eq_sub_grading_toTauCeti`, which tie the two definitions above
+  class), `action_eq_neg_action_toCappedOrbit` and
+  `grading_eq_sub_grading_toCappedOrbit`, which tie the two definitions above
   to Tau Ceti's on the capped orbits that Tau Ceti has.
 
 Together with `Simplex.lean` this gives the *orbits* clause of `4CBV7`: the
