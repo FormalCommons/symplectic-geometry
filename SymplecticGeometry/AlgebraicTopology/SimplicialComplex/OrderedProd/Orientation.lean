@@ -21,8 +21,8 @@ Let `K` and `L` be pre-complexes on linearly ordered vertex types `α` and `β`,
 (`PreAbstractSimplicialComplex.IsCoherentOrientation`) of their staircase product
 `K.orderedProdLex L` on `α ×ₗ β` from coherent orientations of `K` and `L`. A factor of dimension
 `0` carries no orientation; it is replaced by the `0`-chain that is `1` on every vertex
-(`SymplecticGeometry.singletonIndicator`), which is finitely supported when the factor has finitely
-many vertices.
+(`TauCeti.IntervalDiagram.singletonIndicator`), which is finitely supported when the factor has
+finitely many vertices.
 
 The orientation of the product is the Eilenberg–Zilber shuffle product of the orientations of the
 factors: read as `ℤ`-valued functions on finite sets of vertices
@@ -40,11 +40,6 @@ in the boundary subcomplex of the product
 of the faces that cut a corner of a staircase is part of the boundary formula of the signed
 staircase product.
 
-## Main definitions
-
-* `SymplecticGeometry.singletonIndicator`: the function on finite sets that is `1` at the singleton
-  of each element of a finite set, a `0`-chain killed by the face operator.
-
 ## Main results
 
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_toFinsetFinsupp`: coherence of an
@@ -59,7 +54,7 @@ staircase product.
 * `PreAbstractSimplicialComplex.IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_left`,
   `PreAbstractSimplicialComplex.IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_right`:
   the same when one factor has dimension `0` and finitely many vertices, with
-  `SymplecticGeometry.singletonIndicator` of its vertices in place of its orientation.
+  `TauCeti.IntervalDiagram.singletonIndicator` of its vertices in place of its orientation.
 
 ## References
 
@@ -74,49 +69,6 @@ public section
 noncomputable section
 
 open Finset TauCeti TauCeti.IntervalDiagram SymplecticGeometry
-
-namespace SymplecticGeometry
-
-variable {α : Type*}
-
-/-! ### The `0`-chain that is `1` on each vertex of a finite set -/
-
-/-- The function on finite sets of `α` that is `1` at the singleton `{v}` of each `v ∈ s` and `0`
-elsewhere: the `0`-chain that is `1` on each vertex of `s`. -/
-def singletonIndicator (s : Finset α) : Finset α →₀ ℤ :=
-  ∑ v ∈ s, Finsupp.single {v} 1
-
-lemma singletonIndicator_def (s : Finset α) :
-    singletonIndicator s = ∑ v ∈ s, Finsupp.single {v} 1 := (rfl)
-
-/-- The value of `singletonIndicator s` at a singleton `{v}` is `1` if `v ∈ s` and `0` otherwise. -/
-@[simp]
-lemma singletonIndicator_apply_singleton [DecidableEq α] (s : Finset α) (v : α) :
-    singletonIndicator s {v} = if v ∈ s then 1 else 0 := by
-  simp [singletonIndicator_def, Finsupp.single_apply]
-
-/-- The support of `singletonIndicator s` is the set of singletons of the elements of `s`. -/
-lemma support_singletonIndicator (s : Finset α) :
-    (singletonIndicator s).support = s.map ⟨singleton, singleton_injective⟩ := by
-  classical
-  ext σ
-  rw [Finsupp.mem_support_iff, mem_map]
-  refine ⟨fun h ↦ ?_, ?_⟩
-  · by_contra h'
-    refine h ?_
-    rw [singletonIndicator_def, _root_.sum_apply]
-    exact sum_eq_zero fun v hv ↦ Finsupp.single_eq_of_ne fun e ↦ h' ⟨v, hv, e.symm⟩
-  · rintro ⟨v, hv, rfl⟩
-    simp [hv]
-
-/-- The face operator sends `singletonIndicator s` to `0`. -/
-@[simp]
-lemma flagFaceSum_singletonIndicator [LinearOrder α] (s : Finset α) :
-    flagFaceSum (singletonIndicator s) = 0 := by
-  rw [singletonIndicator_def, map_sum]
-  exact sum_eq_zero fun v _ ↦ flagFaceSum_single_of_card_le_one (card_singleton v).le _
-
-end SymplecticGeometry
 
 namespace PreAbstractSimplicialComplex
 
@@ -169,10 +121,12 @@ theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : {v | {v} ∈ K}.
   obtain ⟨v, hv, rfl⟩ := hs
   exact ⟨hKfin.mem_toFinset.1 hv, card_singleton v⟩
 
+omit [LinearOrder α] in
 /-- On a pre-complex `K` with finitely many vertices, the function that is `1` on each vertex
 takes the value `1` at each face of `K` with one element. -/
 theorem singletonIndicator_toFinset_apply_of_mem (hKfin : {v | {v} ∈ K}.Finite) {s : Finset α}
     (hsK : s ∈ K) (hs : #s = 1) : singletonIndicator hKfin.toFinset s = 1 := by
+  classical
   obtain ⟨v, rfl⟩ := card_eq_one.1 hs
   simp [hKfin.mem_toFinset.2 hsK]
 
