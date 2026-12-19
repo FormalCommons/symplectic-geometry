@@ -26,19 +26,21 @@ pointwise lemmas to a pair `(x, y)` nor close a goal `(a, b) = (a, b)` stated in
 ## Evaluating named morphisms
 
 For a named morphism `f : PartOrd.of X ⟶ PartOrd.of Y`, such as one defined by `PartOrd.ofHom`,
-an evaluation lemma `f x = …` marked `@[simp]` is never used by `simp`, whatever the type of
-`x`. The type arguments of `DFunLike.coe` in its left side contain the carrier
-`(PartOrd.of X).carrier`. Lean computes the keys of simp lemmas without reducing projections, so
-the key keeps that projection, while it looks up the goal with projections reduced, where the
-same position reads `X`; the two keys never meet. (`simp -proj` does use the lemma.)
+`simp` does not use a hand-written `@[simp]` lemma `f x = …` or `f.hom x = …` whose
+statement keeps the carrier `(PartOrd.of X).carrier` in the type arguments of `DFunLike.coe`.
+Lean computes the keys of simp lemmas without reducing projections, so the key of such a lemma
+keeps that projection, while it looks up the goal with projections reduced, where the same
+position reads `X`; the two keys never meet. (`simp -proj` does use the lemma.)
 
-So state such a lemma for the underlying monotone map instead, as a `@[simp]` lemma
-`f.hom = g` with `g : X →o Y`. Its left side `ConcreteCategory.hom f` has the objects, not
-their carriers, in its key. Once `simp` has rewritten it, the lemmas of `OrderHom` evaluate
-`g`, such as `OrderHom.coe_mk` for a structure `{ toFun := …, monotone' := … }`. That lemma
-applies only if the proof in the field `monotone'` has the type `Monotone _` itself, not the
-unfolded `∀ a b, a ≤ b → …` of a bare `fun`; a named lemma such as `monotone_fst`, or
-`show Monotone _ from …`, gives it.
+The recommended way is to name the underlying monotone map `g : X →o Y`, with its own
+evaluation lemmas, to define `f := PartOrd.ofHom g`, and to state the `@[simp]` lemma
+`f.hom = g`. Its left side `ConcreteCategory.hom f` has the objects, not their carriers, in its
+key; once `simp` has rewritten it, the evaluation lemmas of `g` apply. The coercion keeps the
+type of the source of `f`, so for a source `PartOrd.of X ⊗ PartOrd.of Y`, whose underlying type
+`simp` does not reduce to `X × Y`, write the domain of `g` as that underlying type.
+
+Another way is `@[simps]` on `f`: the evaluation lemma it generates is elaborated with the
+carrier already reduced to `X`, and `simp` uses it.
 
 The construction follows Mathlib's `CartesianMonoidalCategory` instance on `TopCat`
 (`Mathlib/Topology/Category/TopCat/Monoidal.lean`), and the pointwise lemmas are adapted from
