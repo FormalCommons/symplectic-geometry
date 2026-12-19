@@ -58,7 +58,6 @@ reads; this file imports it with `import all` for that reason.
 
 * S. Eilenberg and S. Mac Lane, *On the groups `H(Π, n)`, I*, Ann. of Math. 58 (1953).
 * S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
-
 -/
 
 public section
@@ -85,14 +84,18 @@ lemma yonedaEquiv_symm_whiskerRight_app_prodCone {p q a c m : ℕ}
     (yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ (prodCone x) =
       tripleProdCone ((yonedaEquiv.symm y ▷ (Δ[c] : SSet.{w})).app _ x) := by
   rw [tripleProdCone_def]
+  -- the components of `prodCone` are the cones `cone`, read through `import all`; the third
+  -- component is the cone on the last component of `x` on both sides
   refine Prod.ext (Prod.ext ?_ ?_) rfl
   · ext j
     cases j using Fin.cases with
     | zero => exact congrArg Fin.val h₁
+    -- both sides are the vertex of `y` at the vertex `j` of `x`
     | succ j => rfl
   · ext j
     cases j using Fin.cases with
     | zero => exact congrArg Fin.val h₂
+    -- both sides are the vertex of `y` at the vertex `j` of `x`
     | succ j => rfl
 
 section Chain
@@ -407,6 +410,7 @@ private lemma shuffleTop_ιChainComplex {K : SSet.{w}} {R T : C} {m : ℕ} (x : 
         (chainComplexMap (yonedaEquiv.symm x ▷ (Δ[r] : SSet.{w})) (R ⊗ T)).f n := by
   rw [shuffleTop, ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply,
     tensorHom_id]
+
 omit [MonoidalPreadditive C]
   [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft X)] in
 /-- Maps out of `Cₘ(K; R) ⊗ T` are determined on the summands of the `m`-simplices of `K`. -/
