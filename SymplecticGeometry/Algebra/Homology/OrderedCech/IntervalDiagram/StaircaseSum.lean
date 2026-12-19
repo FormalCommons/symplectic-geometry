@@ -63,6 +63,11 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
   staircase flag at the vertex after the inserted step is the old flag.
   `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_of_forall_notMem_eq_zero_of_card_eq_one`:
   when `τ` has one vertex and `p ≥ 1`, there are no such faces, so their sum is `0`.
+* `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum_eq_sum_add_sum`: the boundary formula. The
+  faces of `staircaseSum σ τ` are `∑ i, (-1) ^ i • staircaseSum (σ.erase sᵢ) τ` plus
+  `(-1) ^ p • ∑ j, (-1) ^ j • staircaseSum σ (τ.erase tⱼ)`, for all flags `σ` and `τ`, including
+  one-vertex flags. Each vertex of a staircase is an inner corner, or has only first-factor
+  steps next to it, or only second-factor steps, so the three results above add up to it.
 
 ## References
 
@@ -577,6 +582,97 @@ theorem sum_erase_staircaseVertex_of_forall_notMem_eq_zero_of_card_eq_one (hσ :
   · exact hk ⟨k - 1, by omega⟩ (Or.inl (by simp only; have := k.isLt; omega)) (hc ▸ mem_univ _)
 
 end SndRun
+
+/-! ### The boundary formula -/
+
+/-- Each vertex `k` of a `(p, q)`-shuffle `c` with `1 ≤ p + q` is of exactly one of three kinds,
+by the positions `k - 1` and `k` next to it (those that exist, at least one): an inner corner,
+where both exist and exactly one is in `c`; a vertex with all of them in `c`; or one with none
+of them in `c`. -/
+private lemma ite_corner_add_ite_fst_add_ite_snd {M : Type*} [AddCommMonoid M] {n : ℕ}
+    (hn : 1 ≤ n) (c : Finset (Fin n)) (k : Fin (n + 1)) (x : M) :
+    ((if ∃ l l' : Fin n, l.val + 1 = k.val ∧ l'.val = k.val ∧ (l ∈ c ↔ l' ∉ c) then x else 0) +
+      if ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∈ c then x else 0) +
+      (if ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∉ c then x else 0) = x := by
+  have hadj : ∃ l : Fin n, l.val + 1 = k.val ∨ l.val = k.val := by
+    rcases Nat.lt_or_ge k.val n with h | h
+    · exact ⟨⟨k, h⟩, Or.inr rfl⟩
+    · exact ⟨⟨k - 1, by omega⟩, Or.inl (by simp only; have := k.isLt; omega)⟩
+  obtain ⟨a, ha⟩ := hadj
+  by_cases hC : ∃ l l' : Fin n, l.val + 1 = k.val ∧ l'.val = k.val ∧ (l ∈ c ↔ l' ∉ c)
+  · obtain ⟨l, l', hl, hl', h⟩ := hC
+    have hF : ¬ ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∈ c := fun hF ↦
+      (h.1 (hF l (Or.inl hl))) (hF l' (Or.inr hl'))
+    have hS : ¬ ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∉ c := fun hS ↦
+      hS l (Or.inl hl) (h.2 (hS l' (Or.inr hl')))
+    rw [ite_eq_left ⟨l, l', hl, hl', h⟩, ite_eq_right hF, ite_eq_right hS, add_zero, add_zero]
+  · rw [ite_eq_right hC, zero_add]
+    by_cases hF : ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∈ c
+    · rw [ite_eq_left hF, ite_eq_right fun hS ↦ hS a ha (hF a ha), add_zero]
+    · rw [ite_eq_right hF, zero_add, ite_eq_left]
+      intro l hl hlc
+      push Not at hF
+      obtain ⟨m, hm, hmc⟩ := hF
+      have hlm : l ≠ m := fun h ↦ hmc (h ▸ hlc)
+      refine hC ?_
+      rcases hl with hl | hl <;> rcases hm with hm | hm
+      · exact absurd (Fin.ext (by omega)) hlm
+      · exact ⟨l, m, hl, hm, by tauto⟩
+      · exact ⟨m, l, hm, hl, by tauto⟩
+      · exact absurd (Fin.ext (by omega)) hlm
+
+/-- A sum over the vertices `k` of a `(p, q)`-shuffle `c` with `1 ≤ p + q`, split into the sums
+over its inner corners, over the vertices next to steps in `c` only, and over those next to steps
+outside `c` only. -/
+private lemma sum_eq_sum_corner_add_sum_fst_add_sum_snd {M : Type*} [AddCommMonoid M] {n : ℕ}
+    (hn : 1 ≤ n) (c : Finset (Fin n)) (f : Fin (n + 1) → M) :
+    ∑ k, f k =
+      (∑ k ∈ {k : Fin (n + 1) | ∃ l l' : Fin n, l.val + 1 = k.val ∧ l'.val = k.val ∧
+          (l ∈ c ↔ l' ∉ c)}, f k) +
+        (∑ k : Fin (n + 1) with ∀ l : Fin n, (l.val + 1 = k.val ∨ l.val = k.val) → l ∈ c, f k) +
+        ∑ k ∈ univ.filter fun k : Fin (n + 1) ↦
+          ∀ l : Fin n, l.val + 1 = k.val ∨ l.val = k.val → l ∉ c, f k := by
+  simp only [sum_filter, ← sum_add_distrib]
+  exact sum_congr rfl fun k _ ↦ (ite_corner_add_ite_fst_add_ite_snd hn c k (f k)).symm
+
+/-- The boundary formula of the signed staircase sum, the combinatorial step behind the
+compatibility of the Eilenberg–Zilber shuffle map with the differentials. For flags `σ` of `S`
+with `p + 1` vertices `sᵢ` and `τ` of `T` with `q + 1` vertices `tⱼ`, the faces of the signed
+staircase sum of `σ` and `τ` are the alternating sum of the signed staircase sums of the faces
+`σ.erase sᵢ` and `τ`, plus `(-1) ^ p` times the alternating sum of those of `σ` and the faces
+`τ.erase tⱼ`.
+
+The faces at the inner corners cancel in pairs (`sum_sum_corner_staircaseFlag_erase_eq_zero`),
+those at the vertices inside runs of steps in the first factor give the first sum
+(`sum_erase_staircaseVertex_fst`), and the others give the second
+(`sum_erase_staircaseVertex_of_forall_notMem`). When `p = q = 0` both sides are `0`: a flag with
+one vertex has no faces in `flagFaceSum`. -/
+theorem flagFaceSum_staircaseSum_eq_sum_add_sum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ' : IsFlag σ) (hτ' : IsFlag τ) {p q : ℕ}
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
+    flagFaceSum (staircaseSum σ τ) =
+      ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) • staircaseSum (σ.erase (σ.orderEmbOfFin hσ i)) τ +
+        (-1 : ℤ) ^ p • ∑ j : Fin (q + 1), (-1 : ℤ) ^ (j : ℕ) •
+          staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ j)) := by
+  have hσ₀ (h : p = 0) (i : Fin (p + 1)) : σ.erase (σ.orderEmbOfFin hσ i) = ∅ := by
+    rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hσ, h]
+  have hτ₀ (h : q = 0) (j : Fin (q + 1)) : τ.erase (τ.orderEmbOfFin hτ j) = ∅ := by
+    rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hτ, h]
+  rcases Nat.eq_zero_or_pos (p + q) with hpq | hpq
+  · obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
+    rw [staircaseSum_eq hσ hτ, map_sum, sum_eq_zero fun c _ ↦ by
+      rw [map_zsmul, flagFaceSum_single_of_card_le_one (by rw [card_staircaseFlag]), smul_zero]]
+    simp [hσ₀ rfl, hτ₀ rfl]
+  rw [flagFaceSum_staircaseSum hσ' hτ' hσ hτ hpq]
+  conv_lhs => enter [2, c]; rw [sum_eq_sum_corner_add_sum_fst_add_sum_snd hpq c.val]
+  simp only [sum_add_distrib]
+  rw [sum_sum_corner_staircaseFlag_erase_eq_zero hσ hτ, zero_add,
+    sum_erase_staircaseVertex_fst hσ hτ hpq]
+  congr 1
+  rcases q with _ | q
+  · rw [sum_erase_staircaseVertex_of_forall_notMem_eq_zero_of_card_eq_one hσ hτ (by omega)]
+    simp [hτ₀ rfl]
+  · exact sum_erase_staircaseVertex_of_forall_notMem hσ hτ
 
 end IntervalDiagram
 

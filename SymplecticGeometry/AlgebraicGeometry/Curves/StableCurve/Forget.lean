@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComponent
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
@@ -39,6 +40,19 @@ The paths between the remaining components do not pass through the tail, so the 
 them do not change (`TreeCurve.pointToward_contractTail`), and neither do the cross ratios
 (`TreeCurve.crossRatios_contractTail`).
 
+The third step contracts an unmarked bridge: a component `v` with no mark whose only flag points
+`p 0` and `p 1` belong to two different nodes. `C.contractBridge hbridge hp hm` is the tree of
+spheres on the other components, with Tau Ceti's `TauCeti.NodalGluing.FlagPairData.contractBridge`
+as gluing data, in which the two nodes of the bridge give way to one node joining their other
+points, and with the marks of `TauCeti.NodalGluing.Marking.contractBridge`, which are those of `C`.
+Its Serre graph is the collapse of an edge of the tree
+(`TauCeti.NodalGluing.isTree_serreGraph_contractBridge`). Tau Ceti's
+`TauCeti.NodalGluing.contractBridgeMap` collapses the bridge onto the new node and carries marks
+to marks (`TreeCurve.contractBridgeMap_mk_marking_point`). A path between two remaining
+components that went through the bridge now crosses the new node instead, at the same flag points,
+so the projections onto them do not change (`TreeCurve.pointToward_contractBridge`), and neither do
+the cross ratios (`TreeCurve.crossRatios_contractBridge`).
+
 A tree of spheres with at least three labels that is not stable always has a component to
 contract (`TreeCurve.exists_tail_or_bridge_of_not_isStable`): a tail, attached by a single node,
 with at most one mark, or a bridge, attached by two different nodes, with no mark. This is Tau
@@ -52,6 +66,8 @@ stable range, applied to the dual graph of the curve, whose components all have 
   range of an embedding of labels forgotten.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractTail`: a tree of spheres with a tail
   contracted.
+* `SymplecticGeometry.StableCurve.TreeCurve.contractBridge`: a tree of spheres with an unmarked
+  bridge contracted.
 
 ## Main results
 
@@ -67,6 +83,11 @@ stable range, applied to the dual graph of the curve, whose components all have 
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractTail`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_contractTail`: contracting a tail does not
   change the projections onto the remaining components, nor the cross ratios.
+* `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeMap_mk_marking_point`: contracting an
+  unmarked bridge carries the mark of each label to the mark of that label.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractBridge`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_contractBridge`: contracting an unmarked
+  bridge does not change the projections onto the remaining components, nor the cross ratios.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
   tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
   mark.
@@ -76,8 +97,8 @@ stable range, applied to the dual graph of the curve, whose components all have 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Appendix D.
 * [F. F. Knudsen, *The projectivity of the moduli space of stable curves, II: The stacks
-  `M_{g,n}`*, Math. Scand. 52 (1983), 161–199][Knudsen1983], for the contraction of tails, as
-  cited in Tau Ceti's `NodalGluing/Contraction.lean`.
+  `M_{g,n}`*, Math. Scand. 52 (1983), 161–199][Knudsen1983], for the contraction of tails and
+  bridges, as cited in Tau Ceti's `NodalGluing/Contraction.lean`.
 -/
 
 public noncomputable section
@@ -155,7 +176,7 @@ labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
 @[simp]
 theorem crossRatios_reindex (q : Fin 4 ↪ L') :
     (C.reindex e).crossRatios q = C.crossRatios (q.trans e) :=
-  C.crossRatios_eq_of_pointToward_eq e id (pointToward_reindex C e) q
+  C.crossRatios_eq_of_pointToward_eq (C' := C.reindex e) id fun v k ↦ by simp
 
 /-! ### Contracting a tail -/
 
@@ -282,10 +303,110 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
 @[simp]
 theorem crossRatios_contractTail (q : Fin 4 ↪ L) :
     (C.contractTail htail hm).crossRatios q = C.crossRatios q :=
-  (C.crossRatios_eq_of_pointToward_eq (.refl L) Subtype.val pointToward_contractTail q).trans
-    (congrArg C.crossRatios (Function.Embedding.trans_refl q))
+  ((C.contractTail htail hm).crossRatios_eq_of_pointToward_eq Subtype.val
+    fun u k ↦ (pointToward_contractTail u (q k)).symm).symm
 
 end ContractTail
+
+/-! ### Contracting an unmarked bridge -/
+
+section ContractBridge
+
+variable {v : C.V} {p : Fin 2 → C.Flag × Bool}
+  (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+  (hm : ∀ l, (C.marking.point l).1 ≠ v)
+
+/-- **Contracting an unmarked bridge.** For a bridge `v` of `C`, a component whose only flag points
+are `p 0` and `p 1`, of two different nodes, and which carries no mark, the tree of spheres on the
+other components in which the two nodes of the bridge are replaced by one node `none` joining their
+other points (Tau Ceti's `TauCeti.NodalGluing.FlagPairData.contractBridge`), with every mark kept
+(`TauCeti.NodalGluing.Marking.contractBridge`). Its components are the components of `C` other
+than `v`, by definition. -/
+@[expose] def contractBridge : TreeCurve L where
+  V := {i // i ≠ v}
+  Flag := Option {f : C.Flag // C.data.fst f ≠ v ∧ C.data.snd f ≠ v}
+  data := C.data.contractBridge hbridge hp
+  marking := C.marking.contractBridge hbridge hp hm
+  isTree := isTree_serreGraph_contractBridge C.isTree
+
+/-- The gluing data after contracting a bridge are those of Tau Ceti's
+`FlagPairData.contractBridge`. -/
+@[simp]
+theorem data_contractBridge :
+    (C.contractBridge hbridge hp hm).data = C.data.contractBridge hbridge hp :=
+  (rfl)
+
+/-- The marks after contracting a bridge are those of Tau Ceti's `Marking.contractBridge`. -/
+theorem marking_contractBridge :
+    (C.contractBridge hbridge hp hm).marking = C.marking.contractBridge hbridge hp hm :=
+  (rfl)
+
+/-- After contracting an unmarked bridge, every mark stays where it was. -/
+@[simp]
+theorem marking_point_contractBridge (l : L) :
+    (C.contractBridge hbridge hp hm).marking.point l =
+      ⟨⟨(C.marking.point l).1, hm l⟩, (C.marking.point l).2⟩ :=
+  (congrArg (·.point l) (marking_contractBridge C hbridge hp hm)).trans
+    (Marking.point_contractBridge hbridge hp C.marking hm l)
+
+/-- **Contracting a bridge carries marks to marks.** Tau Ceti's `contractBridgeMap`, the map of
+glued curves that collapses the bridge onto the new node, sends the mark of each label of `C` to
+the mark of the same label of `C.contractBridge hbridge hp hm`. -/
+theorem contractBridgeMap_mk_marking_point (l : L) :
+    contractBridgeMap C.data hbridge hp (Quotient.mk _ (C.marking.point l)) =
+      Quotient.mk _ ((C.contractBridge hbridge hp hm).marking.point l) :=
+  contractBridgeMap_mk_point hbridge hp C.marking hm l
+
+variable {C hbridge hp hm}
+
+/-- **Contracting a bridge keeps the flag points toward other components.** For distinct
+components `u` and `w` other than the bridge, the flag point on `u` toward `w` does not change. -/
+theorem flagPointToward_contractBridge {u w : (C.contractBridge hbridge hp hm).V} (huw : u ≠ w) :
+    (C.contractBridge hbridge hp hm).flagPointToward u w = C.flagPointToward u.val w.val := by
+  obtain ⟨⟨_ | f, c⟩, hu, he⟩ := exists_crosses_of_ne (C := C.contractBridge hbridge hp hm) huw
+  · -- A branch of the new node: its flag point is an attaching point of the bridge, and the path
+    -- of `C` leaves `u` along the node of that attaching point, toward the bridge.
+    have hc := flagPoint_contractBridge_none hbridge hp c
+    have he' := (crosses_serreGraph_contractBridge_none_iff C.isTree.isAcyclic _ hc).1 he
+    have hu' : (serreGraph C.data).src ((p (bif c then 1 else 0)).1,
+        !(p (bif c then 1 else 0)).2) = u.val := by
+      rw [serreGraph_src, ← coe_fst_bridgeAttachPoint hbridge hp, ← hc, ← serreGraph_src]
+      exact congrArg Subtype.val hu
+    rw [flagPointToward_eq_flagPoint hu he, flagPointToward_eq_flagPoint hu' he']
+    exact (congrArg Sigma.snd hc).trans
+      (congrArg Sigma.snd (sigmaMap_bridgeAttachPoint hbridge hp _))
+  · -- A branch of an old node, with the same flag point in `C`.
+    have he' := (crosses_serreGraph_contractBridge_some_iff C.isTree.isAcyclic).1 he
+    have hflag : Sigma.map Subtype.val (fun _ ↦ id)
+        (flagPoint (C.data.contractBridge hbridge hp) (some f, c)) =
+          flagPoint C.data (f.val, c) := by
+      rw [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent]
+    rw [flagPointToward_eq_flagPoint hu he, flagPointToward_eq_flagPoint (e := (f.val, c))
+      ((congrArg Sigma.fst hflag).symm.trans (congrArg Subtype.val hu)) he']
+    exact congrArg Sigma.snd hflag
+
+/-- **Contracting an unmarked bridge keeps the projections.** The projection of the mark of `l`
+onto a component `u` of `C.contractBridge hbridge hp hm` is its projection onto `u` in `C`. -/
+@[simp]
+theorem pointToward_contractBridge (u : (C.contractBridge hbridge hp hm).V) (l : L) :
+    (C.contractBridge hbridge hp hm).pointToward u l = C.pointToward u.val l := by
+  have hpt := marking_point_contractBridge C hbridge hp hm l
+  by_cases hu : (C.marking.point l).1 = u.val
+  · rw [pointToward_of_fst_eq hu, pointToward_of_fst_eq (by rw [hpt]; exact Subtype.ext hu), hpt]
+  · have hu' : ((C.contractBridge hbridge hp hm).marking.point l).1 ≠ u := by
+      rw [hpt]
+      exact fun h ↦ hu (congrArg Subtype.val h)
+    rw [pointToward_of_fst_ne hu, pointToward_of_fst_ne hu',
+      flagPointToward_contractBridge (Ne.symm hu'), hpt]
+
+/-- **Contracting an unmarked bridge keeps the cross ratios.** -/
+@[simp]
+theorem crossRatios_contractBridge (q : Fin 4 ↪ L) :
+    (C.contractBridge hbridge hp hm).crossRatios q = C.crossRatios q :=
+  ((C.contractBridge hbridge hp hm).crossRatios_eq_of_pointToward_eq Subtype.val
+    fun u k ↦ (pointToward_contractBridge u (q k)).symm).symm
+
+end ContractBridge
 
 /-- **An unstable tree of spheres has a component to contract.** If a tree of spheres with at least
 three labels is not stable, it has a component `v` that is either a tail carrying at most one mark,

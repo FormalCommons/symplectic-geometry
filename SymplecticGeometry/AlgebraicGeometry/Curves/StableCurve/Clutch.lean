@@ -155,7 +155,7 @@ theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
   have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
       ((C₁.clutch C₂).marking.point (.inl l)).1 (some (.inl e.1), e.2) := by
     rw [fst_marking_point_clutch_inl]
-    exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree).2 hec
+    exact (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree.isAcyclic).2 hec
   rw [C₁.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
     flagPoint_clutch_some_inl]
   -- The two sides agree once `Sigma.map` is unfolded.
@@ -177,7 +177,7 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
   have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
       ((C₁.clutch C₂).marking.point (.inr l)).1 (some (.inr e.1), e.2) := by
     rw [fst_marking_point_clutch_inr]
-    exact (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree C₂.isTree).2 hec
+    exact (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree).2 hec
   rw [C₂.pointToward_eq_flagPoint hes hec, pointToward_eq_flagPoint hs hc, clutch_data,
     flagPoint_clutch_some_inr]
   -- The two sides agree once `Sigma.map` is unfolded.
@@ -259,18 +259,12 @@ labels of `C₁` obtained from `q` by sending each `.inl l` to `some l` and a la
 ratio of `q` in the clutching is the cross ratio of `q'` in `C₁`. -/
 theorem crossRatios_clutch_of_inl {q : Fin 4 ↪ L₁ ⊕ L₂} {q' : Fin 4 ↪ Option L₁}
     (hq : ∀ k, q' k = Sum.elim some (fun _ ↦ none) (q k)) :
-    (C₁.clutch C₂).crossRatios q = C₁.crossRatios q' := by
-  obtain ⟨v, hv⟩ := C₁.exists_injOn_compl_pointToward q'
-  have key (k : Fin 4) :
-      (C₁.clutch C₂).pointToward (.inl v) (q k) = C₁.pointToward v (q' k) := by
+    (C₁.clutch C₂).crossRatios q = C₁.crossRatios q' :=
+  C₁.crossRatios_eq_of_pointToward_eq Sum.inl fun v k ↦ by
     rw [hq]
     rcases q k with l | l
     · exact pointToward_clutch_inl_inl C₁ C₂ v l
     · exact pointToward_clutch_inl_inr C₁ C₂ v l
-  have hv' : InjOn (fun m ↦ (C₁.clutch C₂).pointToward (.inl v) (q m)) {3}ᶜ := by
-    simpa only [key] using hv
-  rw [crossRatios_eq_crossRatioExtend hv', C₁.crossRatios_eq_crossRatioExtend hv]
-  simp only [key]
 
 /-- **Cross ratios of the clutching with at most one label of `C₁`.** Let `q'` be the quadruple of
 labels of `C₂` obtained from `q` by sending each `.inr l` to `some l` and a label of `C₁` to
@@ -278,18 +272,12 @@ labels of `C₂` obtained from `q` by sending each `.inr l` to `some l` and a la
 ratio of `q` in the clutching is the cross ratio of `q'` in `C₂`. -/
 theorem crossRatios_clutch_of_inr {q : Fin 4 ↪ L₁ ⊕ L₂} {q' : Fin 4 ↪ Option L₂}
     (hq : ∀ k, q' k = Sum.elim (fun _ ↦ none) some (q k)) :
-    (C₁.clutch C₂).crossRatios q = C₂.crossRatios q' := by
-  obtain ⟨v, hv⟩ := C₂.exists_injOn_compl_pointToward q'
-  have key (k : Fin 4) :
-      (C₁.clutch C₂).pointToward (.inr v) (q k) = C₂.pointToward v (q' k) := by
+    (C₁.clutch C₂).crossRatios q = C₂.crossRatios q' :=
+  C₂.crossRatios_eq_of_pointToward_eq Sum.inr fun v k ↦ by
     rw [hq]
     rcases q k with l | l
     · exact pointToward_clutch_inr_inl C₁ C₂ v l
     · exact pointToward_clutch_inr_inr C₁ C₂ v l
-  have hv' : InjOn (fun m ↦ (C₁.clutch C₂).pointToward (.inr v) (q m)) {3}ᶜ := by
-    simpa only [key] using hv
-  rw [crossRatios_eq_crossRatioExtend hv', C₂.crossRatios_eq_crossRatioExtend hv]
-  simp only [key]
 
 /-- **Cross ratios of the clutching with two labels of each tree.** If the labels of `q` at the
 positions `k ≠ l` are labels of `C₁` and the other two are labels of `C₂`, the cross ratio of `q`
