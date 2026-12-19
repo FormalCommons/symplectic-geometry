@@ -18,9 +18,9 @@ import TauCeti.Topology.Algebra.Module.BilinearForm
 /-!
 # Compatible almost complex structures with a prescribed negative gradient
 
-Let `ω` be a two-form on a boundaryless manifold `M` that is compatible with a smooth almost
-complex structure `J₀`. This file shows that a compatible `J` can be chosen so that it sends one
-given smooth vector field to minus another, relative to `J₀` on a closed set.
+Let `ω` be a two-form on a manifold `M` that is compatible with a smooth almost complex
+structure `J₀`. We show that a compatible `J` may be taken to send one given smooth vector field
+to minus another while agreeing with `J₀` where prescribed.
 
 * `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eq_and_apply_eq_neg`: let `X` and `Y` be
   smooth vector fields and `U` an open set such that `J₀ Y = -X` on `U` and `ω(X, Y) > 0` off `U`.
