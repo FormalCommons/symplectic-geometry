@@ -3163,10 +3163,20 @@ Palais1960.
   quotient, that the space of curves is compact and Hausdorff, and that
   forgetting extra marks and stabilizing is continuous. The smooth
   structure of the orbifold enters only through the smoothness of each
-  chart's family.
+  chart's family. A curve counts as stable when each of its components
+  satisfies $2g_i-2+n_i>0$ (`SymplecticGeometry.IsStableDomainCurve`),
+  the combinatorial stability of Deligne and Mumford, and not by the
+  finiteness of its automorphism group: the classical equivalence of the
+  two needs, in positive genus, uniformization or the finiteness of the
+  automorphisms of a compact Riemann surface fixing finitely many points,
+  which the library does not have. The library proves the equivalence
+  for curves whose components are biholomorphic to the Riemann sphere,
+  and the finiteness of the automorphisms of every stable curve under
+  `DeligneMumfordHypothesis`.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370.
-- **Issue:** #17340.
+  arXiv:1309.2370; the definition of stability with the plan alone, which
+  takes the Deligne–Mumford space of stable curves from the literature.
+- **Issue:** #17340, #18420.
 
 ### The gluing proposition for stable maps is a hypothesis
 

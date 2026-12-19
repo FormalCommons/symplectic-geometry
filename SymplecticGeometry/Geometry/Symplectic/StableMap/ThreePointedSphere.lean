@@ -93,14 +93,16 @@ private theorem two_lt_encard_specialPoints_threePointedSphere (i : threePointed
 
 /-- **The thrice-marked Riemann sphere is a stable curve of genus `0`.** -/
 theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePointedSphere := by
-  refine .mk ?_ ?_
-  · have := arithmeticGenus_dualGraph_add_card (fun i ↦ surfaceGenus (threePointedSphere.X i))
+  have hC : IsPrestableDomain 0 threePointedSphere := by
+    refine .mk ?_
+    have := arithmeticGenus_dualGraph_add_card (fun i ↦ surfaceGenus (threePointedSphere.X i))
       threePointedSphere.marking
     simpa [surfaceGenus_onePoint_complex, nodeSet_eq_range_nodeOfFlag, Set.range_eq_empty]
       using this
-  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
+  rw [hC.isStableDomainCurve_iff_finite_ordered (fun _ ↦ Diffeomorph.refl _ _ _),
+    AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
       (fun _ ↦ Diffeomorph.refl _ _ _)]
-    exact two_lt_encard_specialPoints_threePointedSphere
+  exact two_lt_encard_specialPoints_threePointedSphere
 
 /-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
 fixes the marks, since there are no auxiliary marks, and the curve has one component, no node and
