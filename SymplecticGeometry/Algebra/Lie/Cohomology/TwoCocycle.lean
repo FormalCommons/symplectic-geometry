@@ -50,8 +50,8 @@ Chevalley–Eilenberg differential in degree two, precomposed with the restricti
 
 ## References
 
-* C. Chevalley and S. Eilenberg, *Cohomology theory of Lie groups and Lie algebras*,
-  Trans. Amer. Math. Soc. 63 (1948), 85–124.
+* [C. Chevalley and S. Eilenberg, *Cohomology theory of Lie groups and Lie
+  algebras*][ChevalleyEilenberg1948], Trans. Amer. Math. Soc. 63 (1948), 85–124.
 -/
 
 public section

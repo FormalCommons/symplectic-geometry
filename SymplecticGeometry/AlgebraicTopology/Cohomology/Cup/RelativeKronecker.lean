@@ -50,7 +50,8 @@ The proof of the Kronecker pairing adapts that of
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   Section 3.2, the relative cross product and the Kronecker pairing of cross products, and
   Section 3.B, the cross product in homology.
-* S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
+* [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
+  Amer. J. Math. 75 (1953).
 -/
 
 public section
