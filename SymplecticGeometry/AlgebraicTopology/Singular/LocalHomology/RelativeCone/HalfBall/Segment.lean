@@ -87,6 +87,19 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M} {Λ : Type w} [Ring Λ]
   (S : ModuleCat.{w} Λ)
 
+/-- In a chart `φ` of `M` to the half-space `{x | 0 ≤ x₀}` that reads the interior of `M` as
+`x₀ > 0`, a point of the source of `φ` is a boundary point exactly when `φ` reads it on the
+hyperplane `x₀ = 0`. -/
+private lemma mem_boundary_iff_of_mem_source
+    (φ : OpenPartialHomeomorph M {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) |
+      0 ≤ euclideanHalfSpaceFunctional (n + 1) x})
+    (hint : ∀ y ∈ φ.source,
+      y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < euclideanHalfSpaceFunctional (n + 1) (φ y))
+    {y : M} (hy : y ∈ φ.source) :
+    y ∈ (𝓡∂ (n + 1)).boundary M ↔ euclideanHalfSpaceFunctional (n + 1) (φ y) = 0 := by
+  rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
+  exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
+
 /-- In a chart `φ` as `exists_halfBall_subset_interiorUnionInteriorOpens` gives it, the points
 that `φ` reads on the hyperplane `x₀ = 0` within distance `ρ ≤ r` of `φ p` lie in `N` and form
 a neighbourhood of `p` in `N`. -/
@@ -104,10 +117,7 @@ private lemma symm_image_hyperplane_inter_ball (hN : IsTameBoundarySubset n N) {
       φ.symm '' {x | euclideanHalfSpaceFunctional (n + 1) x = 0 ∧
         (x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) ∈
           ball (φ p : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) ρ} ∈ 𝓝[N] p := by
-  have hb (y) (hy : y ∈ φ.source) :
-      y ∈ (𝓡∂ (n + 1)).boundary M ↔ euclideanHalfSpaceFunctional (n + 1) (φ y) = 0 := by
-    rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
-    exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
+  have hb (y) (hy : y ∈ φ.source) := mem_boundary_iff_of_mem_source φ hint hy
   refine ⟨?_, mem_nhdsWithin.2 ⟨φ.chartBall p ρ, φ.isOpen_chartBall _ _,
     φ.mem_chartBall_self hp hρ, ?_⟩⟩
   · rintro _ ⟨x, ⟨hx0, hxρ⟩, rfl⟩
@@ -166,11 +176,7 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
   set c := fun q : D × Ico (0 : ℝ) 1 ↦ φ.symm ⟨(φ q.1 : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))))
     + (2 * t * q.2) • e, StrongDual.nonneg_apply_add_smul hFe (φ q.1).property
       (mul_nonneg hδ.le q.2.property.1)⟩
-  -- A point of the source that `φ` reads on the hyperplane is a boundary point, and conversely.
-  have hb (y) (hy : y ∈ φ.source) :
-      y ∈ (𝓡∂ (n + 1)).boundary M ↔ euclideanHalfSpaceFunctional (n + 1) (φ y) = 0 := by
-    rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
-    exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
+  have hb (y) (hy : y ∈ φ.source) := mem_boundary_iff_of_mem_source φ hint hy
   obtain ⟨hDN, hDnhds⟩ := symm_image_hyperplane_inter_ball hN φ hp hr hint hW hρ
     (by linarith : r - 2 * t ≤ r)
   -- The collar above `p` at depth `τ` is `φ⁻¹ (φ p + 2 t τ e)`, with `φ p + 2 t τ e` in the target.
@@ -193,7 +199,7 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
     have hτ0 : (τ : ℝ) = 0 := (mul_eq_zero.1 h0).resolve_left hδ.ne'
     have hxp : x = φ p := Subtype.ext (by rw [hx, hτ0, mul_zero, zero_smul, add_zero])
     rw [hxp, φ.left_inv hp]
-    rfl
+    exact mem_singleton p
   have hσ := φ.collarSegment_halfSpace_add_smul hFe hδ z
   rw [show 2 * t / 2 = t by ring] at hσ
   have hqc : q = c (z, CollarModel.half) := by
@@ -205,7 +211,8 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
     ring
   obtain rfl : K = ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩ :=
     Compacts.ext (hK.trans hσ.symm)
-  obtain rfl : L = {c (z, CollarModel.half)} := Compacts.ext (by rw [hL, hqc]; rfl)
+  obtain rfl : L = {c (z, CollarModel.half)} :=
+    Compacts.ext (by rw [hL, hqc, Compacts.coe_singleton])
   have := isIso_homologyMap_relativeConeKPresheafOf_map_collarSegment S n hc z hDN hNσ hDnhds
   rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN) (homOfLE _).op, Functor.comp_map,
     HomologicalComplex.homologyFunctor_map]
