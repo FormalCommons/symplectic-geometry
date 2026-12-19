@@ -136,7 +136,7 @@ lemma map_homologyMap_comp_uliftHomologyIso_hom {X Y : SSet.{v}} (f : X ⟶ Y)
 
 /-- The comparison `SSet.uliftHomologyIso` sends the universe lift of the class of a vertex `x` to
 the class of the vertex `ULift.up x` of the lifted simplicial set. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma map_ιHomology₀_comp_uliftHomologyIso_hom (X : SSet.{v}) (M : ModuleCat.{v} k)
     (x : X _⦋0⦌) :
     (ModuleCat.uliftFunctor.{u} k).map (ιHomology₀ M x) ≫ (X.uliftHomologyIso M 0).hom =

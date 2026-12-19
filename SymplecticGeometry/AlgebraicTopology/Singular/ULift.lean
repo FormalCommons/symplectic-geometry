@@ -320,7 +320,7 @@ lemma map_homologyMap_comp_uliftSingularHomologyIso_hom {X Y : TopCat.{v}} (f : 
 
 /-- The comparison `TopCat.uliftSingularHomologyIso` sends the universe lift of the class of a
 point `x` of `X` to the class of the corresponding point of the lift of `X`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom (X : TopCat.{v})
     (M : ModuleCat.{v} k) (x : X) :
     (ModuleCat.uliftFunctor.{u} k).map (TauCeti.singularHomology₀Section M x) ≫

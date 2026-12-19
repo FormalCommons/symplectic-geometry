@@ -45,7 +45,7 @@ a linear isometry within one universe.
 
 public section
 
-open CategoryTheory Limits Metric Module AlgebraicTopology
+open CategoryTheory Limits Metric AlgebraicTopology
 
 universe w v u u' v'
 
