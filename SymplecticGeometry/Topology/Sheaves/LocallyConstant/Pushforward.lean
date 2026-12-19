@@ -113,27 +113,43 @@ theorem Hom.locallyConstantModuleCatComap_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
 
 /-- The function of the image of a section `t` under `f.locallyConstantModuleCatComap k M` is the
 function of `t` composed with the restriction of `f` to `f⁻¹(U) ⟶ U`. -/
--- A pre-simp lemma, as `Hom.locallyConstantModuleCatComap_hom_app_objEquiv` is.
+-- A pre-simp lemma, as `Hom.locallyConstantModuleCatComap_hom_app_objEquiv` is. The domain of the
+-- restriction of `f` is `(Opens.map f).obj U` with its topology as an open of `X`, so that both
+-- sides have the same type up to reducible unfolding: otherwise `simp` rewrites the left-hand side
+-- of a goal of this form and then cannot close it by `rfl`. `by exact` delays the elaboration of
+-- the restriction, whose own type `C(f⁻¹(U), U)` would otherwise fix the domain and its topology as
+-- those of the preimage.
 @[simp↓]
 theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app
     (U : (Opens Y)ᵒᵖ) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
     (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))).symm
         ((f.locallyConstantModuleCatComap k M).hom.app U t) =
       ((locallyConstantModuleCatSheafObjEquiv Y k M U).symm t).comap
-        (f.hom.restrictPreimage U.unop) := by
+        (X := (Opens.map f).obj U.unop) (by exact f.hom.restrictPreimage U.unop) := by
   obtain ⟨g, rfl⟩ := (locallyConstantModuleCatSheafObjEquiv Y k M U).surjective t
   rw [locallyConstantModuleCatComap_hom_app_objEquiv, LinearEquiv.symm_apply_apply,
     LinearEquiv.symm_apply_apply]
-  -- the two sides differ only in whether the domain of the restriction of `f` is written
-  -- `(Opens.map f).obj U` or `f⁻¹(U)`
-  rfl
+
+/-- The function of the image of a section `t` over an open `V ⊆ Y` under
+`f.locallyConstantModuleCatComap k M` is the function of `t` composed with the restriction of `f`
+to `f⁻¹(V) ⟶ V`; the open of `Y` is written `op V`. -/
+-- The form of the open that `simp` produces from the pushforward over `op V`, as for
+-- `Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_op_apply`.
+@[simp↓]
+theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_op
+    (V : Opens Y) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj (op V)) :
+    (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj V))).symm
+        ((f.locallyConstantModuleCatComap k M).hom.app (op V) t) =
+      ((locallyConstantModuleCatSheafObjEquiv Y k M (op V)).symm t).comap
+        (X := (Opens.map f).obj V) (by exact f.hom.restrictPreimage V) :=
+  locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app k M f (op V) t
 
 /-- The function of the image of a section `t` under `f.locallyConstantModuleCatComap k M` takes
 the value at `x` that the function of `t` takes at `f x`. -/
 -- A pre-simp lemma, so that `simp` uses it before
--- `Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app`, whose
--- right-hand side is a function on `f⁻¹(U)` and so cannot be evaluated at a point of
--- `(Opens.map f).obj U` by `LocallyConstant.coe_comap_apply`.
+-- `Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app`: the
+-- restriction of `f` in the right-hand side of that lemma has the type `C(f⁻¹(U), U)` only up to
+-- unfolding `Opens.map`, so `LocallyConstant.coe_comap_apply` does not evaluate it at a point.
 @[simp↓]
 theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply
     (U : (Opens Y)ᵒᵖ) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj U)
