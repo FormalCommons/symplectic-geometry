@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Order.Prod.Chain
 
@@ -204,8 +205,8 @@ private lemma staircaseProd_flagFaceSum_single_left {s : Finset α} {p : ℕ} (h
             (Equiv.finsetCongr linearExtensionEquiv t)) := by
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · have he (i : Fin 1) : (Equiv.finsetCongr linearExtensionEquiv s).erase
-        ((Equiv.finsetCongr linearExtensionEquiv s).orderEmbOfFin hs' i) = ∅ := by
-      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), hs']
+        ((Equiv.finsetCongr linearExtensionEquiv s).orderEmbOfFin hs' i) = ∅ :=
+      card_eq_zero.1 (card_erase_orderEmbOfFin hs' _)
     rw [flagFaceSum_single_of_card_le_one (by omega), map_zero, LinearMap.zero_apply,
       sum_eq_zero fun i _ ↦ by rw [he, staircaseSum_empty_left, smul_zero], map_zero]
   rw [staircaseProd_eq_linearCombination, ← flagFaceSum_domCongr_finsetCongr_linearExtensionEquiv,
@@ -226,8 +227,8 @@ private lemma staircaseProd_flagFaceSum_single_right (s : Finset α) {t : Finset
               ((Equiv.finsetCongr linearExtensionEquiv t).orderEmbOfFin ht' j))) := by
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · have he (j : Fin 1) : (Equiv.finsetCongr linearExtensionEquiv t).erase
-        ((Equiv.finsetCongr linearExtensionEquiv t).orderEmbOfFin ht' j) = ∅ := by
-      rw [← card_eq_zero, card_erase_of_mem (orderEmbOfFin_mem _ _ _), ht']
+        ((Equiv.finsetCongr linearExtensionEquiv t).orderEmbOfFin ht' j) = ∅ :=
+      card_eq_zero.1 (card_erase_orderEmbOfFin ht' _)
     rw [flagFaceSum_single_of_card_le_one (by omega), map_zero,
       sum_eq_zero fun j _ ↦ by rw [he, staircaseSum_empty_right, smul_zero], map_zero]
   rw [staircaseProd_eq_linearCombination, ← flagFaceSum_domCongr_finsetCongr_linearExtensionEquiv,
