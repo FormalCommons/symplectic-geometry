@@ -480,13 +480,14 @@ lines; the issues may move a declaration to the file of its topic.
 
 1. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Boundary.lean`,
    for any space `M`, any `N ⊆ M` and support map `Z` (no manifold):
-   - `relativeConeHomologyZeroδ R N Z p`: the morphism of K-presheaves from
-     the $H^0$ of `relativeConeKPresheafOf R N Z p` to
-     $K\mapsto H_{p-1}(N,N\setminus Z K)$, the connecting morphism of the
+   - `relativeConeHomologyZeroδ R N Z k`: for $p=k+1$, the morphism of
+     K-presheaves from the $H^0$ of `relativeConeKPresheafOf R N Z (k + 1)` to
+     $K\mapsto H_k(N,N\setminus Z K)$, the connecting morphism of the
      short exact sequence of the cone (Tau Ceti's
      `CategoryTheory.NatTrans.mappingConeInrShortComplex` and
      `shortExact_mappingConeInrShortComplex`), read in homology through
-     `TauCeti.localChainKPresheafHomologyIso`, with the sign that makes
+     `TauCeti.localChainKPresheafHomologyIsoOf` (Tau Ceti's
+     `TauCeti.localChainKPresheafHomologyIso` for any `Z`), with the sign that makes
      the collar lemma below hold as stated, so that it agrees with the
      connecting morphisms of pairs and triples
      (`TopTriple.singularHomologyδ`) and with Pardon's;
@@ -515,8 +516,7 @@ lines; the issues may move a declaration to the file of its topic.
    `EuclideanHalfSpace (n + 1)` (a `def`, used as a local instance, like
    `chartedSpaceHalfSpace`, from the homeomorphism of half-spaces that a
    linear isomorphism `E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` carrying `f`
-   to a positive multiple of the first coordinate induces, composed with
-   `euclideanHalfSpaceHomeomorph`), and the equalities of
+   to a positive multiple of the first coordinate induces), and the equalities of
    `(𝓡∂ (n + 1)).boundary M` and `(𝓡∂ (n + 1)).interiorOpens M` for it with
    `I.boundary M` and `I.interiorOpens M`.
 3. `AlgebraicTopology/Singular/LocalHomology/Boundary/RelativeCone.lean`:

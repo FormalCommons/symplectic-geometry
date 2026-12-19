@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.ULift
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import SymplecticGeometry.Algebra.Homology.HomologySequence
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
@@ -24,8 +25,9 @@ homology commute with the universe lift of the pair and of the coefficient modul
   (`SSetPair.map_homologyMap_comp_uliftHomologyIso_hom`).
 * The comparison commutes with the connecting morphisms
   (`SSetPair.map_homologyδ_comp_uliftHomologyIso_hom`), by the compatibility of exact functors
-  with connecting morphisms (`CategoryTheory.ShortComplex.ShortExact.map_δ`) and the naturality
-  of the connecting morphism in maps of short exact sequences.
+  with connecting morphisms,
+  `HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`,
+  and the naturality of the connecting morphism in maps of short exact sequences.
 
 ## References
 
@@ -162,7 +164,10 @@ lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
   have hδ := HomologicalComplex.HomologySequence.δ_naturality φ
     (hS.map_of_exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _))
     ((uliftFunctor.{v, u}.obj P).shortExact_chainComplexShortComplex _) n m hnm
-  have hF := hS.map_δ (ModuleCat.uliftFunctor.{u} k) n m hnm
+  have hF :=
+    (HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
+      (ModuleCat.uliftFunctor.{u} k) hS
+      (hS.map_of_exact ((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplex _)) n m hnm).symm
   rw [uliftHomologyIso_hom, SSet.uliftHomologyIso_hom]
   rw [homologyδ, homologyδ, ← cancel_epi
       (((ModuleCat.uliftFunctor.{u} k).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
