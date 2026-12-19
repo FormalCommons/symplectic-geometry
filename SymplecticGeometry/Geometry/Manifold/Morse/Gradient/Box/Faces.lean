@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 
 /-!
 # The face inequalities of a box at a critical point
@@ -94,15 +95,10 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
     exact ⟨hqa ▸ q.map_source haq, mem_chart_source E a⟩
   have hχ0 : χ.symm 0 = e a := by
     simp [χ, hqs, e]
-  have hχ : HasFDerivAt χ ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E)
-      (χ.symm 0) := by
-    rw [hχ0]
-    have : (χ : E → E) = q ∘ e.symm := by
-      rw [extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ), OpenPartialHomeomorph.coe_trans]
-    rw [this]
-    simpa using hq
   have hψ : HasFDerivAt χ.symm (ContinuousLinearMap.id ℝ E) 0 := by
-    simpa using χ.hasFDerivAt_symm h0 hχ
+    have h := q.hasFDerivAt_extChartAt_comp_symm haq hq
+    rw [hqa] at h
+    simpa [χ, e, Function.comp_def] using h
   -- The second-order expansion of `f ∘ q.symm` at `0`.
   have hT := hφ.contDiffAt.isLittleO_comp_sub_sub_fderiv_fderiv hφ.fderiv_eq_zero hψ hχ0
   have hΦ : (fun z ↦ (f (q.symm z) - f a) - ((2⁻¹ : ℝ) • H) z z) =o[𝓝 0]
