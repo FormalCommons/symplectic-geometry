@@ -167,9 +167,13 @@ section along `u₀` with antilinear values
 is the vertical linearization along a smooth family through `(u₀, e₀)` whose maps agree at the
 two points of each node. Its docstring says how smoothness of a section is read and why the
 structure is fixed, so that for a family of structures the parameter is not varied.
-`SymplecticGeometry.StableMap.isRegularAt_iff` unfolds it, and
-`SymplecticGeometry.StableMap.IsRegularAt.comp_fst_add_comp_snd` shows that a regular point stays
-regular when a second term is added on new parameters set to `0`.
+`SymplecticGeometry.StableMap.isRegularAt_iff` unfolds it.
+`SymplecticGeometry.StableMap.IsRegularAt.of_comp` carries a regular point along a continuous
+linear map `g` of parameters: regular for `η.comp g` at `e₀` gives regular for `η` at `g e₀`.
+Two cases follow: `SymplecticGeometry.StableMap.IsRegularAt.comp_fst_add_comp_snd`, where a
+second term is added on new parameters set to `0`, and
+`SymplecticGeometry.StableMap.IsRegularAt.sum_comp_proj`, where one term of a finite family is
+regular and the parameters of the others are set to `0`.
 
 ## References
 
@@ -1011,6 +1015,12 @@ instance : AddCommMonoid (Perturbation C E J) where
   add_comm η η' := by ext1; funext u z; simp [add_comm]
   nsmul := nsmulRec
 
+/-- A finite sum of perturbation terms is the pointwise sum. -/
+@[simp]
+theorem toFun_sum {κ : Type*} (s : Finset κ) (η : κ → Perturbation C E J) (u : (Σ i, C i) → M)
+    (z : Σ i, C i) : (∑ k ∈ s, η k).toFun u z = ∑ k ∈ s, (η k).toFun u z :=
+  map_sum (AddMonoidHom.mk' (fun η : Perturbation C E J ↦ η.toFun u z) fun _ _ ↦ rfl) η s
+
 /-- A perturbation term read on other parameters: for a continuous linear map `f : E₁ →L[ℝ] E`,
 the term `(η.comp f) u z e = η u z (f e)`. With the projections of a product of parameter
 spaces, it reads the term of one thickening datum on the parameters of several. -/
@@ -1310,6 +1320,21 @@ theorem isRegularAt_iff {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbat
           ∀ z, linearization η u e z = s z :=
   Iff.rfl
 
+/-- **Regularity transfers along a linear map of parameters.** If `(u₀, e₀)` is a regular point
+for the perturbation term `η` read on `E₁` through a continuous linear map `g : E₁ →L[ℝ] E`, then
+`(u₀, g e₀)` is a regular point for `η`: a family `t ↦ (u t, e t)` for the first gives the family
+`t ↦ (u t, g (e t))` for the second, with the same vertical linearization. -/
+theorem IsRegularAt.of_comp {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbation C E J}
+    {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] {g : E₁ →L[ℝ] E}
+    {u₀ : (Σ i, C i) → M} {e₀ : E₁} (h : IsRegularAt d (η.comp g) u₀ e₀) :
+    IsRegularAt d η u₀ (g e₀) := by
+  obtain ⟨hsmooth, h0, hs⟩ := h
+  refine ⟨hsmooth, h0, fun s hsm hsa ↦ ?_⟩
+  obtain ⟨u, e, hu0, he0, hu, he, hnode, hlin⟩ := hs s hsm hsa
+  refine ⟨u, fun t ↦ g (e t), hu0, congrArg g he0, hu, g.contDiff.comp he, hnode, fun z ↦ ?_⟩
+  rw [← hlin z, linearization_def, linearization_def]
+  simp only [Perturbation.toFun_comp, ContinuousLinearMap.comp_apply]
+
 /-- **Regularity survives more parameters at zero.** If `(u₀, e₀)` is a regular point for the
 perturbation term `η` with parameters in `E`, and `η'` is another term with parameters in `E₁`,
 then `(u₀, (e₀, 0))` is a regular point for their sum on `E × E₁`: the families of the first,
@@ -1320,17 +1345,29 @@ theorem IsRegularAt.comp_fst_add_comp_snd {d : NodalGluing.FlagPairData ι Flag 
     {η : Perturbation C E J} {u₀ : (Σ i, C i) → M} {e₀ : E} (h : IsRegularAt d η u₀ e₀)
     {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (η' : Perturbation C E₁ J) :
     IsRegularAt d (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)) u₀ (e₀, 0) := by
-  -- With the second parameter at `0`, the sum is the first term.
-  have key (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
-      (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)).toFun u z (e, 0) = η.toFun u z e := by
-    simp
-  obtain ⟨hsmooth, h0, hs⟩ := h
-  refine ⟨hsmooth, fun z ↦ by rw [key]; exact h0 z, fun s hsm hsa ↦ ?_⟩
-  obtain ⟨u, e, hu0, he0, hu, he, hnode, hlin⟩ := hs s hsm hsa
-  refine ⟨u, fun t ↦ (e t, 0), hu0, Prod.ext he0 rfl, hu, he.prodMk contDiff_const, hnode,
-    fun z ↦ ?_⟩
-  rw [← hlin z, linearization_def, linearization_def]
-  simp only [key]
+  have hη : (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)).comp (.inl ℝ E E₁) = η := by
+    ext1; funext u z; ext1 e; simp
+  rw [← hη] at h
+  exact h.of_comp
+
+/-- **Regularity of one term of a finite family.** If `(u₀, e₀)` is a regular point for the
+term `η k` of a finite family of perturbation terms, then `(u₀, Pi.single k e₀)` is a regular
+point for the sum `∑ l, (η l).comp (proj l)` of the family on the product of the parameter
+spaces: the parameters of the other terms are kept at `0`. -/
+theorem IsRegularAt.sum_comp_proj {d : NodalGluing.FlagPairData ι Flag C} {κ : Type*}
+    [Fintype κ] [DecidableEq κ] {F : κ → Type*} [∀ l, NormedAddCommGroup (F l)]
+    [∀ l, NormedSpace ℝ (F l)] {η : ∀ l, Perturbation C (F l) J} {k : κ} {u₀ : (Σ i, C i) → M}
+    {e₀ : F k} (h : IsRegularAt d (η k) u₀ e₀) :
+    IsRegularAt d (∑ l, (η l).comp (.proj l)) u₀ (Pi.single k e₀) := by
+  have hη : (∑ l, (η l).comp (.proj l)).comp (.single ℝ F k) = η k := by
+    ext1; funext u z; ext1 e
+    simp only [Perturbation.toFun_comp, Perturbation.toFun_sum, ContinuousLinearMap.comp_apply,
+      sum_apply, ContinuousLinearMap.proj_apply,
+      ContinuousLinearMap.single_apply]
+    rw [Finset.sum_eq_single k (fun l _ hl ↦ by rw [Pi.single_eq_of_ne hl, map_zero])
+      (by simp), Pi.single_eq_same]
+  rw [← hη] at h
+  exact h.of_comp
 
 end Regular
 
