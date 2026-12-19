@@ -44,6 +44,9 @@ it takes identities, inverses and composites to the same, and on an automorphism
 * `TauCeti.NodalGluing.Iso.comp_apply_fstPoint_eq_comp_apply_sndPoint`: a map that agrees at the
   two points of each node of the target agrees, after precomposition with an isomorphism, at the
   two points of each node of the source.
+* `TauCeti.NodalGluing.Iso.isBetween_vertexEquiv_iff` and
+  `TauCeti.NodalGluing.Iso.dist_vertexEquiv`: the component map preserves betweenness and
+  distances in the Serre graphs.
 
 ## References
 
@@ -164,6 +167,19 @@ theorem crosses_branchEquiv_iff (e : Iso I n d d') {a b : ι} {p : Flag × Bool}
     (serreGraph d').Crosses (e.vertexEquiv a) (e.vertexEquiv b) (e.branchEquiv p) ↔
       (serreGraph d).Crosses a b p :=
   e.toSerreGraphIso.crosses_equivV_iff
+
+/-- **An isomorphism preserves betweenness in the Serre graphs.** -/
+@[simp]
+theorem isBetween_vertexEquiv_iff (e : Iso I n d d') {a x b : ι} :
+    (serreGraph d').IsBetween (e.vertexEquiv a) (e.vertexEquiv x) (e.vertexEquiv b) ↔
+      (serreGraph d).IsBetween a x b :=
+  e.toSerreGraphIso.isBetween_equivV_iff
+
+/-- **An isomorphism preserves distances in the Serre graphs.** -/
+@[simp]
+theorem dist_vertexEquiv (e : Iso I n d d') (a b : ι) :
+    (serreGraph d').dist (e.vertexEquiv a) (e.vertexEquiv b) = (serreGraph d).dist a b :=
+  e.toSerreGraphIso.dist_equivV a b
 
 /-! ### Maps that agree at the nodes -/
 
