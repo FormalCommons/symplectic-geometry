@@ -53,8 +53,9 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
   (`EquivariantStructure.mem_invariantSubmodule_iff`) and its restriction maps
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
-  The sheaf of invariant sections is the limit of the action of `G` on `p_* F`
-  (`EquivariantStructure.invariantPushforwardIsoLimit`), the form in which Tau Ceti's
+  The sheaf of invariant sections, with its inclusion `EquivariantStructure.invariantPushforwardι`
+  (`EquivariantStructure.invariantPushforwardCone`), is a limit of the action of `G` on `p_* F`
+  (`EquivariantStructure.isLimitInvariantPushforwardCone`), the form in which Tau Ceti's
   comparison `TauCeti.Topology.isIso_limit_post_sheafToPresheaf_comp_cechCohomology` of the Čech
   cohomology of invariants with the invariants of Čech cohomology applies to it.
 
@@ -66,6 +67,10 @@ The inclusion `TopCat.Sheaf.fixedPointsι`, its `Mono` instance, the lift
 `CategoryTheory.Sheaf.supportedSubmoduleLift` and `CategoryTheory.Sheaf.supportedSubmoduleLift_ι`
 of Tau Ceti's `TauCeti/Topology/Sheaves/SupportedCohomology/Sections.lean`, from the subsheaf of
 sections with support in a closed set to the subsheaf of fixed sections, with the same steps.
+The cone `TopCat.Sheaf.fixedPointsCone` and its limit property `TopCat.Sheaf.isLimitFixedPointsCone`
+adapt `ModuleCat.invariantsCone` and `ModuleCat.isLimitInvariantsCone` of Tau Ceti's
+`TauCeti/Algebra/Category/ModuleCat/Invariants.lean` from modules to sheaves of modules, with the
+same steps.
 
 ## References
 
@@ -219,10 +224,7 @@ def fixedPointsCone : Limits.Cone J where
   pt := fixedPoints (J.obj (SingleObj.star G)) fun g : G ↦ (J.map g).hom
   π := SingleObj.natTrans (fixedPointsι _ _) fun g ↦ by
     ext1
-    simp only [Functor.const_obj_map, ObjectProperty.FullSubcategory.comp_hom,
-      ObjectProperty.FullSubcategory.id_hom, fixedPointsι_hom_comp]
-    -- `simp` leaves an identity of the presheaf category, which `Category.id_comp` sees through
-    exact Category.id_comp _
+    simp [fixedPointsι_hom_comp]
 
 /-- The subsheaf of the sections that every element of `G` fixes is the limit of the action
 `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`: the invariants of the action. -/
@@ -231,6 +233,19 @@ def isLimitFixedPointsCone : Limits.IsLimit (fixedPointsCone J) where
     rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
   fac s _ := fixedPointsLift_comp_fixedPointsι _ _
   uniq s m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
+
+theorem isLimitFixedPointsCone_lift (s : Limits.Cone J) :
+    (isLimitFixedPointsCone J).lift s =
+      fixedPointsLift (H := s.pt) (s.π.app (SingleObj.star G)) fun g ↦ by
+        rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g] :=
+  (rfl)
+
+/-- The lift into the subsheaf of fixed sections, followed by its inclusion, is the leg of the
+cone at the object of `SingleObj G`. -/
+@[simp, reassoc]
+theorem isLimitFixedPointsCone_lift_comp_fixedPointsι (s : Limits.Cone J) :
+    (isLimitFixedPointsCone J).lift s ≫ fixedPointsι _ _ = s.π.app (SingleObj.star G) :=
+  (isLimitFixedPointsCone J).fac s (SingleObj.star G)
 
 end SingleObj
 
@@ -404,6 +419,7 @@ theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
   rfl
 
 /-- The unit of `G` acts on `p_* F` as the identity. -/
+@[simp]
 theorem pushforwardAction_one (hp : ∀ g y, p (ρ g y) = p y) :
     e.pushforwardAction p hp 1 = 𝟙 _ := by
   ext U : 2
@@ -451,28 +467,44 @@ theorem invariantPushforward_def (hp : ∀ g y, p (ρ g y) = p y) :
     e.invariantPushforward p hp =
       ((Sheaf.pushforward _ p).obj F).fixedPoints (e.pushforwardAction p hp) := (rfl)
 
-/-- The sheaf of invariant sections of `p_* F` is the point of the cone of fixed sections over the
-action of `G` on `p_* F`, which is a limit cone (`TopCat.Sheaf.isLimitFixedPointsCone`). -/
-theorem fixedPointsCone_functor_pushforwardActionHom_pt (hp : ∀ g y, p (ρ g y) = p y) :
-    (Sheaf.fixedPointsCone (SingleObj.functor (e.pushforwardActionHom p hp))).pt =
-      e.invariantPushforward p hp :=
-  (rfl)
+/-- The inclusion of the sheaf of invariant sections into `p_* F`. -/
+def invariantPushforwardι (hp : ∀ g y, p (ρ g y) = p y) :
+    e.invariantPushforward p hp ⟶ (Sheaf.pushforward _ p).obj F :=
+  Sheaf.fixedPointsι _ _
 
-/-- The sheaf of invariant sections of `p_* F` is the limit of the action of `G` on `p_* F`. -/
-noncomputable def invariantPushforwardIsoLimit (hp : ∀ g y, p (ρ g y) = p y)
-    [Limits.HasLimit (SingleObj.functor (e.pushforwardActionHom p hp))] :
-    e.invariantPushforward p hp ≅ Limits.limit (SingleObj.functor (e.pushforwardActionHom p hp)) :=
-  Limits.IsLimit.conePointUniqueUpToIso
-    (Sheaf.isLimitFixedPointsCone (SingleObj.functor (e.pushforwardActionHom p hp)))
-    (Limits.limit.isLimit _)
+theorem invariantPushforwardι_def (hp : ∀ g y, p (ρ g y) = p y) :
+    e.invariantPushforwardι p hp =
+      Sheaf.fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) := (rfl)
 
-@[reassoc (attr := simp)]
-theorem invariantPushforwardIsoLimit_hom_π (hp : ∀ g y, p (ρ g y) = p y)
-    [Limits.HasLimit (SingleObj.functor (e.pushforwardActionHom p hp))] (x : SingleObj G) :
-    (e.invariantPushforwardIsoLimit p hp).hom ≫ Limits.limit.π _ x =
-      Sheaf.fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) := by
-  rw [invariantPushforwardIsoLimit]
-  exact Limits.IsLimit.conePointUniqueUpToIso_hom_comp _ _ x
+/-- Every `g` fixes the invariant sections. -/
+theorem invariantPushforwardι_hom_comp (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
+    (e.invariantPushforwardι p hp).hom ≫ e.pushforwardAction p hp g =
+      (e.invariantPushforwardι p hp).hom :=
+  Sheaf.fixedPointsι_hom_comp _ _ g
+
+/-- The cone over the action of `G` on `p_* F` whose point is the sheaf of invariant sections
+and whose legs are its inclusion into `p_* F`. It is `implicit_reducible`, as
+`CategoryTheory.SingleObj.functor` is, so that its point and its legs unify with
+`invariantPushforward` and `invariantPushforwardι` in the lemmas of Mathlib about limit cones. -/
+@[expose, simps, implicit_reducible]
+def invariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
+    Limits.Cone (SingleObj.functor (e.pushforwardActionHom p hp)) where
+  pt := e.invariantPushforward p hp
+  π := SingleObj.natTrans (e.invariantPushforwardι p hp) fun g ↦ by
+    ext1
+    simp only [Functor.const_obj_map, SingleObj.functor_map,
+      ObjectProperty.FullSubcategory.comp_hom,
+      ObjectProperty.FullSubcategory.id_hom, pushforwardActionHom_apply_asHom_hom]
+    -- `simp` leaves an identity and a composite of the presheaf category, which
+    -- `Category.id_comp` and `invariantPushforwardι_hom_comp` see through
+    exact (Category.id_comp _).trans (e.invariantPushforwardι_hom_comp p hp g).symm
+
+/-- The sheaf of invariant sections of `p_* F`, with its inclusion, is a limit of the action of
+`G` on `p_* F`. -/
+def isLimitInvariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
+    Limits.IsLimit (e.invariantPushforwardCone p hp) :=
+  -- the two cones have the same point and the same legs, by definition
+  (Sheaf.isLimitFixedPointsCone _).ofIsoLimit (Limits.Cone.ext (Iso.refl _))
 
 /-- The sections of `F` over `p⁻¹ U` that every `g` fixes, as a submodule: the sections of the
 sheaf of invariant sections over `U` (`invariantPushforward_obj_obj`). -/
