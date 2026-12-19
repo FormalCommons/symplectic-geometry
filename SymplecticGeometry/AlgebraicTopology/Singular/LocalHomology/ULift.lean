@@ -35,9 +35,15 @@ For `E = EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))`, `F = EuclideanSpace ℝ 
 (Fin (n + 1)))` and the isometry that relabels the coordinates, this says that Tau Ceti's standard
 generators `TauCeti.stdULiftLocalHomologyIso` correspond
 (`TauCeti.map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom`); with coefficients
-`ULift ℤ`, after the change of coefficients from `ULift (ULift ℤ)` to `ULift ℤ`, the generator at
-`1` goes to the generator at `1`
-(`TauCeti.uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply`).
+`ULift ℤ`, the comparison and the map of pairs followed by the change of coefficients from
+`ULift (ULift ℤ)` to `ULift ℤ`, named `LinearIsometry.uliftComplZeroHomologyMap`, send the
+generator at `1` to the generator at `1`
+(`TauCeti.uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv`). For any linear isometry
+`f`, this map sends the class of the point `0` to the class of the point `0`
+(`LinearIsometry.uliftComplZeroHomologyMap_up_singularHomology₀Section_apply`), and after the
+universe lift of the map in homology of a continuous linear equivalence `e` it is the map of the
+composite of `f` with `e`
+(`LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap`).
 
 The proof in positive dimension follows the definition of the generators: the generator selected
 by an orientation is read off, through the connecting morphism of the pair and radial projection
@@ -363,6 +369,97 @@ theorem map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomo
   exact congrArg (fun x ↦ singularHomology₀Section _ x ≫ _)
     ((congrArg f (Homeomorph.symm_apply_apply _ _)).trans f.map_zero)
 
+/-- The map `Hₘ(E, E ∖ {0}; ULift.{v} ℤ) ⟶ Hₘ(F, F ∖ {0}; ULift.{max v u} ℤ)`, on the universe lift
+of its source, that a linear isometry `f : E →ₗᵢ[ℝ] F` induces: the comparison of relative
+singular homology across universes `TopPair.uliftSingularHomologyIso`, the map of pairs
+`f.uliftComplZeroPairHom`, and the change of coefficients from `ULift.{u} (ULift.{v} ℤ)` to
+`ULift.{max v u} ℤ` that unwraps and wraps again. -/
+def _root_.LinearIsometry.uliftComplZeroHomologyMap (f : E →ₗᵢ[ℝ] F) (m : ℕ) :
+    (ModuleCat.uliftFunctor.{u} ℤ).obj
+        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomology
+          (ModuleCat.of ℤ (ULift.{v} ℤ)) m) ⟶
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomology
+        (ModuleCat.of ℤ (ULift.{max v u} ℤ)) m :=
+  ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso
+      (ModuleCat.of ℤ (ULift.{v} ℤ)) m).hom ≫
+    TopPair.singularHomologyMap f.uliftComplZeroPairHom _ m ≫
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomologyCoefficientMap
+        (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+          ULift.moduleEquiv.symm).toLinearMap :
+          (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+            ModuleCat.of ℤ (ULift.{max v u} ℤ)) m
+
+/-- The definition of `LinearIsometry.uliftComplZeroHomologyMap`. -/
+lemma _root_.LinearIsometry.uliftComplZeroHomologyMap_def (f : E →ₗᵢ[ℝ] F) (m : ℕ) :
+    f.uliftComplZeroHomologyMap m =
+      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso
+          (ModuleCat.of ℤ (ULift.{v} ℤ)) m).hom ≫
+        TopPair.singularHomologyMap f.uliftComplZeroPairHom _ m ≫
+          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomologyCoefficientMap
+            (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+              ULift.moduleEquiv.symm).toLinearMap :
+              (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+                ModuleCat.of ℤ (ULift.{max v u} ℤ)) m :=
+  (rfl)
+
+/-- **The class of the origin under `LinearIsometry.uliftComplZeroHomologyMap`.** For a linear
+isometry `f : E →ₗᵢ[ℝ] F`, the map `f.uliftComplZeroHomologyMap 0` sends the universe lift of the
+class of the point `0` in `H₀(E, E ∖ {0}; ULift.{v} ℤ)` to the class of the point `0` in
+`H₀(F, F ∖ {0}; ULift.{max v u} ℤ)`. -/
+theorem _root_.LinearIsometry.uliftComplZeroHomologyMap_up_singularHomology₀Section_apply
+    (f : E →ₗᵢ[ℝ] F) :
+    f.uliftComplZeroHomologyMap 0 (ULift.up.{u}
+        ((singularHomology₀Section (ModuleCat.of ℤ (ULift.{v} ℤ)) (0 : TopCat.of E) ≫
+          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ _ 0) (ULift.up 1))) =
+      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{max v u} ℤ)) (0 : TopCat.of F) ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomologyπ _ 0) (ULift.up 1) := by
+  -- The steps below are stated for any change of coefficients `c`: the one of the definition is
+  -- typed through an ascription, which `rw` does not see through.
+  have key : ∀ {Z : ModuleCat.{max v u} ℤ} (c : (ModuleCat.uliftFunctor.{u} ℤ).obj
+      (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶ Z),
+      (ModuleCat.uliftFunctor.{u} ℤ).map (singularHomology₀Section
+        (ModuleCat.of ℤ (ULift.{v} ℤ)) (0 : TopCat.of E) ≫
+          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ _ 0) ≫
+        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso
+          (ModuleCat.of ℤ (ULift.{v} ℤ)) 0).hom ≫
+        TopPair.singularHomologyMap f.uliftComplZeroPairHom _ 0 ≫
+        TopPair.singularHomologyCoefficientMap c (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))) 0 =
+      c ≫ singularHomology₀Section Z (0 : TopCat.of F) ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomologyπ Z 0 := by
+    intro Z c
+    rw [map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc,
+      ← localHomologyPointClass_def, ← localHomologyPointClass_def]
+    exact localHomologyPointClass_coefficient_naturality c _ _
+  rw [f.uliftComplZeroHomologyMap_def]
+  -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, and the change of
+  -- coefficients sends `ULift.up (ULift.up 1)` to `ULift.up 1`, both by definition: the latter is
+  -- built from `ULift.moduleEquiv`, which only wraps and unwraps.
+  exact (ConcreteCategory.congr_hom (key _) (ULift.up (ULift.up 1))).trans
+    (ConcreteCategory.comp_apply _ _ _)
+
+/-- `LinearIsometry.uliftComplZeroHomologyMap` after the universe lift of the map in homology of
+the map of pairs of a continuous linear equivalence: if `g ∘ e = f`, then lifting the map in
+homology of `e` and following it by the map of `g` is the map of `f`. -/
+@[reassoc]
+lemma
+  _root_.LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap
+    {E' : Type v} [NormedAddCommGroup E'] [InnerProductSpace ℝ E'] (e : E ≃L[ℝ] E')
+    (g : E' →ₗᵢ[ℝ] F) (f : E →ₗᵢ[ℝ] F) (h : ∀ x, g (e x) = f x) (m : ℕ) :
+    (ModuleCat.uliftFunctor.{u} ℤ).map
+        (TopPair.singularHomologyMap e.complZeroPairIso.hom (ModuleCat.of ℤ (ULift.{v} ℤ)) m) ≫
+      g.uliftComplZeroHomologyMap m = f.uliftComplZeroHomologyMap m := by
+  have h₁ : TopPair.singularHomologyMap (TopPair.uliftFunctor.{v, u}.map e.complZeroPairIso.hom)
+        ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) m ≫
+        TopPair.singularHomologyMap g.uliftComplZeroPairHom _ m =
+      TopPair.singularHomologyMap f.uliftComplZeroPairHom _ m := by
+    rw [← TopPair.singularHomologyMap_comp,
+      g.uliftFunctor_map_complZeroPairIso_hom_comp_uliftComplZeroPairHom e f h]
+  rw [g.uliftComplZeroHomologyMap_def, f.uliftComplZeroHomologyMap_def]
+  -- The change of coefficients is typed through an ascription, which `rw` does not see through,
+  -- so the remaining steps are composed as terms.
+  exact (TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom_assoc _ _ _ _).trans
+    (congrArg (_ ≫ ·) ((reassoc_of% h₁) _))
+
 section Euclidean
 
 /-- **Tau Ceti's standard local generators across universes.** The universe lift of the generator
@@ -388,27 +485,16 @@ theorem map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom (n : 
     (fun i ↦ by simp) rfl rfl _ _
 
 /-- **Tau Ceti's standard local generators with integer coefficients across universes.** The
-generator `(stdULiftLocalHomologyIso (ModuleCat.of ℤ (ULift ℤ)) n).inv 1` of
-`Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ULift.{v} ℤ)`, for `ℝⁿ⁺¹ = EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))`, is
-carried by the comparison `TopPair.uliftSingularHomologyIso`, the map of pairs induced by the
-relabelling of coordinates onto `EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))`, and the change
-of coefficients from `ULift.{max v u} (ULift.{v} ℤ)` to `ULift.{max v u} ℤ`, to the same generator
-in the larger universe. The sign is `+1`. -/
-theorem uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply
-    (n : ℕ) :
-    (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{v} (Fin (n + 1))))))
-        ).uliftSingularHomologyIso (ModuleCat.of ℤ (ULift.{v} ℤ)) (n + 1)).hom ≫
-      TopPair.singularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-        (Equiv.ulift.trans Equiv.ulift.symm :
-          ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
-        ).toLinearIsometry.uliftComplZeroPairHom
-        ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) (n + 1) ≫
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))))
-        )).singularHomologyCoefficientMap
-        (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
-          ULift.moduleEquiv.symm).toLinearMap :
-          (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
-            ModuleCat.of ℤ (ULift.{max v u} ℤ)) (n + 1))
+map `LinearIsometry.uliftComplZeroHomologyMap` of the linear isometry that relabels the
+coordinates of `EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))` onto those of
+`EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))` sends the universe lift of the generator
+`(stdULiftLocalHomologyIso (ModuleCat.of ℤ (ULift ℤ)) n).inv 1` of
+`Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ULift.{v} ℤ)` to the same generator in the larger universe. The sign is
+`+1`. -/
+theorem uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv (n : ℕ) :
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.ulift.trans Equiv.ulift.symm :
+        ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
+        ).toLinearIsometry.uliftComplZeroHomologyMap (n + 1)
         (ULift.up.{u} ((stdULiftLocalHomologyIso.{v} (ModuleCat.of ℤ (ULift.{v} ℤ)) n).inv 1)) =
       (stdULiftLocalHomologyIso.{max v u} (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n).inv 1 := by
   have h₁ := ConcreteCategory.congr_hom
@@ -423,6 +509,7 @@ theorem uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoeffic
       (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))))
       (OpenPartialHomeomorph.mem_refl_source 0) (stdULiftOrientation.{max v u} n)
       (finrank_euclideanSpace_ulift_fin (n + 1))) (ULift.up 1)
+  rw [LinearIsometry.uliftComplZeroHomologyMap_def]
   -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, and the change of
   -- coefficients sends `ULift.up 1` to `1`, both by definition, so the steps are composed as
   -- terms.
