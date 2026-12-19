@@ -37,6 +37,8 @@ isomorphism for commutative squares
   cone diagram, given at each interval by `mappingCone.inr`.
 * `TopCat.KPresheaf.intervalDiagramTotalMappingConeIso`: the flag total of the cone diagram as
   the mapping cone of the map of flag totals.
+* `TopCat.KPresheaf.intervalDiagramTotalMapIso`: the isomorphism of flag totals induced by an
+  isomorphism of interval diagrams.
 
 ## Main results
 
@@ -145,6 +147,34 @@ variable [HasCoproducts.{w'} C] [Finite S] (N : ℤ) [∀ I K, ((D.obj I).obj K)
   [∀ I K, ((D'.obj I).obj K).IsStrictlyLE N]
 
 attribute [local instance] hasFiniteCoproducts_of_hasCoproducts hasZeroObject_of_hasInitial_object
+
+omit [HasBinaryBiproducts C] [Finite S] in
+/-- An isomorphism `e : D₁ ≅ D₂` of interval diagrams of K-presheaves of cochain complexes induces
+an isomorphism of flag totals, formed at `N`, given by the maps of flag totals induced by `e.hom`
+and `e.inv`. -/
+def intervalDiagramTotalMapIso {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
+    (e : D₁ ≅ D₂) : intervalDiagramTotal D₁ N ≅ intervalDiagramTotal D₂ N where
+  hom := intervalDiagramTotalMap N e.hom
+  inv := intervalDiagramTotalMap N e.inv
+  hom_inv_id := by rw [← intervalDiagramTotalMap_comp, e.hom_inv_id, intervalDiagramTotalMap_id]
+  inv_hom_id := by rw [← intervalDiagramTotalMap_comp, e.inv_hom_id, intervalDiagramTotalMap_id]
+
+omit [HasBinaryBiproducts C] [Finite S] in
+/-- The map `(intervalDiagramTotalMapIso N e).hom` is the map of flag totals induced by
+`e.hom`. -/
+@[simp]
+theorem intervalDiagramTotalMapIso_hom
+    {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (e : D₁ ≅ D₂) :
+    (intervalDiagramTotalMapIso N e).hom = intervalDiagramTotalMap N e.hom :=
+  (rfl)
+
+omit [HasBinaryBiproducts C] [Finite S] in
+/-- The inverse of `intervalDiagramTotalMapIso N e` is the map of flag totals induced by `e.inv`. -/
+@[simp]
+theorem intervalDiagramTotalMapIso_inv
+    {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (e : D₁ ≅ D₂) :
+    (intervalDiagramTotalMapIso N e).inv = intervalDiagramTotalMap N e.inv :=
+  (rfl)
 
 omit [HasBinaryBiproducts C] [Finite S] in
 /-- On a compact set `K`, the map of flag totals induced by `f` is the extended map of flag totals
