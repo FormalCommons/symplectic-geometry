@@ -275,10 +275,17 @@ theorem face_stratum (x : X.face s) : ((X.face s).stratum x).val = X.stratum x.v
 
 /-- The subcomplex of the stratum `t` of the face of `X` at `s` is the subcomplex of `t` in `X`,
 on the vertices of the subcomplex of `s`. -/
-@[simp]
 theorem face_subcomplex (t : (X.face s).Idx) :
     (X.face s).subcomplex t = (X.subcomplex t.val).restrict (X.faceVertices s) :=
   (rfl)
+
+/-- A simplex of the face of `X` at `s` lies in the subcomplex of the stratum `t` of the face
+exactly when its image in the vertices of `X` lies in the subcomplex of `t` in `X`. -/
+@[simp]
+theorem mem_face_subcomplex_iff (t : (X.face s).Idx) (σ : Finset (X.face s).triangulation.ι) :
+    σ ∈ (X.face s).subcomplex t ↔
+      σ.map (Function.Embedding.subtype _) ∈ X.subcomplex t.val :=
+  PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _
 
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
 @[simp]
