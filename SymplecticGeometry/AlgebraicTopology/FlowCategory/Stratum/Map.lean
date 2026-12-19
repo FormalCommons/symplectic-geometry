@@ -1,0 +1,247 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
+
+/-!
+# Strata along a map of semisimplicial sets
+
+For a map `f : Y ⟶ Z` of semisimplicial sets and a triple `t` over the pulled-back generators
+`P.pullback f`, the triple `t.map f` over `P` has the same dimension, and its generators over a
+vertex are those of `t` there. So a stratum of `t` [Pardon2016, §7.1] and a stratum of
+`t.map f` are given by the same data: the vertices `j`, the cut points `a`, and generators `p`
+that differ only by a transport along `SemiSSet.map_vertex`.
+
+## Main definitions and results
+
+* `Stratum.map f s`: the stratum of `t.map f` with the same vertices and cut points as the
+  stratum `s` of `t`, and the same generators.
+* `Stratum.mapEquiv f`: the bijection `Stratum t ≃ Stratum (t.map f)`, with inverse
+  `Stratum.comap f`.
+* `Stratum.vertices_map`, `Stratum.cuts_map`: the vertices of `s.map f` are those of `s`, and its
+  cut pairs are those of `s` with their generators transported.
+* `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
+* `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
+  `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
+-/
+
+public section
+
+open CategoryTheory Opposite Simplicial
+
+universe v u
+
+namespace SymplecticGeometry
+
+open SemiSSet
+
+variable {Y Z : SemiSSet.{u}} {P : Generators.{v, u} Z} (f : Y ⟶ Z)
+
+namespace Stratum
+
+variable {t : Triple (P.pullback f)}
+
+/-- The stratum of `t.map f` with the same vertices, cut points and generators as a stratum `s`
+of `t`, the generators transported along `SemiSSet.map_vertex`. -/
+@[expose] def map (s : Stratum t) : Stratum (t.map f) where
+  ℓ := s.ℓ
+  j := s.j
+  j_zero := s.j_zero
+  j_last := s.j_last
+  m := s.m
+  one_le_m := s.one_le_m
+  a := s.a
+  a_zero := s.a_zero
+  a_last := s.a_last
+  p i := P.cast (map_vertex f t.σ _) (s.p i)
+  p_zero := (Generators.cast_heq _ _).trans (s.p_zero.trans (Triple.p_map_heq f t).symm)
+  p_last := (Generators.cast_heq _ _).trans (s.p_last.trans (Triple.q_map_heq f t).symm)
+  lt i h := (Generators.a_cast (P := P) _ _).trans_lt
+    ((s.lt i h).trans_eq (Generators.a_cast (P := P) _ _).symm)
+
+/-- The stratum of `t` with the same vertices, cut points and generators as a stratum `s` of
+`t.map f`: the inverse of `Stratum.map f`. -/
+@[expose] def comap (s : Stratum (t.map f)) : Stratum t where
+  ℓ := s.ℓ
+  j := s.j
+  j_zero := s.j_zero
+  j_last := s.j_last
+  m := s.m
+  one_le_m := s.one_le_m
+  a := s.a
+  a_zero := s.a_zero
+  a_last := s.a_last
+  p i := P.cast (map_vertex f t.σ _).symm (s.p i)
+  p_zero := (Generators.cast_heq _ _).trans (s.p_zero.trans (Triple.p_map_heq f t))
+  p_last := (Generators.cast_heq _ _).trans (s.p_last.trans (Triple.q_map_heq f t))
+  lt i h := (Generators.a_cast (P := P) _ _).trans_lt
+    ((s.lt i h).trans_eq (Generators.a_cast (P := P) _ _).symm)
+
+variable {f} (s : Stratum t)
+
+@[simp]
+lemma ℓ_map : (s.map f).ℓ = s.ℓ := (rfl)
+
+@[simp]
+lemma j_map : (s.map f).j = s.j := (rfl)
+
+@[simp]
+lemma m_map : (s.map f).m = s.m := (rfl)
+
+@[simp]
+lemma a_map : (s.map f).a = s.a := (rfl)
+
+lemma p_map (i : Fin ((s.map f).m + 1)) :
+    (s.map f).p i = P.cast (map_vertex f t.σ _) (s.p i) := (rfl)
+
+lemma p_map_heq (i : Fin ((s.map f).m + 1)) : (s.map f).p i ≍ s.p i :=
+  Generators.cast_heq _ _
+
+@[simp]
+lemma a_p_map (i : Fin ((s.map f).m + 1)) :
+    P.a ((s.map f).p i) = P.a (z := f.app _ (vertex t.σ (s.j (s.a i)))) (s.p i) :=
+  Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_map (i : Fin ((s.map f).m + 1)) :
+    P.gr ((s.map f).p i) = P.gr (z := f.app _ (vertex t.σ (s.j (s.a i)))) (s.p i) :=
+  Generators.gr_cast _ _
+
+@[simp]
+lemma ℓ_comap (s : Stratum (t.map f)) : (s.comap f).ℓ = s.ℓ := (rfl)
+
+@[simp]
+lemma j_comap (s : Stratum (t.map f)) : (s.comap f).j = s.j := (rfl)
+
+@[simp]
+lemma m_comap (s : Stratum (t.map f)) : (s.comap f).m = s.m := (rfl)
+
+@[simp]
+lemma a_comap (s : Stratum (t.map f)) : (s.comap f).a = s.a := (rfl)
+
+lemma p_comap (s : Stratum (t.map f)) (i : Fin ((s.comap f).m + 1)) :
+    (s.comap f).p i = P.cast (map_vertex f t.σ _).symm (s.p i) := (rfl)
+
+lemma p_comap_heq (s : Stratum (t.map f)) (i : Fin ((s.comap f).m + 1)) :
+    (s.comap f).p i ≍ s.p i :=
+  Generators.cast_heq _ _
+
+@[simp]
+lemma comap_map : (s.map f).comap f = s := by
+  ext <;> try rfl
+  exact heq_of_eq (funext fun i ↦ (Generators.cast_cast _ _ _).trans (Generators.cast_rfl _))
+
+@[simp]
+lemma map_comap (s : Stratum (t.map f)) : (s.comap f).map f = s := by
+  ext <;> try rfl
+  exact heq_of_eq (funext fun i ↦ (Generators.cast_cast _ _ _).trans (Generators.cast_rfl _))
+
+variable (f t) in
+/-- The strata of `t` and those of `t.map f` correspond under `Stratum.map f`. -/
+@[expose, simps]
+def mapEquiv : Stratum t ≃ Stratum (t.map f) where
+  toFun := map f
+  invFun := comap f
+  left_inv := comap_map
+  right_inv := map_comap
+
+lemma map_injective : Function.Injective (map f : Stratum t → Stratum (t.map f)) :=
+  (mapEquiv f t).injective
+
+lemma map_surjective : Function.Surjective (map f : Stratum t → Stratum (t.map f)) :=
+  (mapEquiv f t).surjective
+
+/-! ### Vertices, cut pairs and the order -/
+
+@[simp]
+lemma vertices_map : (s.map f).vertices = s.vertices := by
+  rw [vertices_def, vertices_def]
+  rfl
+
+lemma cut_map (i : Fin ((s.map f).m + 1)) :
+    (s.map f).cut i = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
+      (fun v ↦ P.cast (map_vertex f t.σ v)) (s.cut i) :=
+  ((s.map f).cut_def i).trans (congrArg (Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
+    fun v ↦ P.cast (map_vertex f t.σ v)) (s.cut_def i)).symm
+
+/-- The cut pairs of `s.map f` are those of `s`, with their generators transported along
+`SemiSSet.map_vertex`. -/
+lemma cuts_map :
+    (s.map f).cuts = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
+      (fun v ↦ P.cast (map_vertex f t.σ v)) '' s.cuts :=
+  Set.ext fun _ ↦ ⟨fun h ↦ let ⟨i, hi⟩ := (s.map f).mem_cuts.1 h
+      ⟨s.cut i, s.cut_mem_cuts i, (s.cut_map i).symm.trans hi⟩,
+    fun ⟨_, hy, hx⟩ ↦ let ⟨i, hi⟩ := s.mem_cuts.1 hy
+      (s.map f).mem_cuts.2 ⟨i, (s.cut_map i).trans (hi ▸ hx)⟩⟩
+
+@[simp]
+lemma map_le_map_iff {s s' : Stratum t} : s.map f ≤ s'.map f ↔ s ≤ s' := by
+  rw [le_iff, le_iff, vertices_map, vertices_map, cuts_map, cuts_map]
+  exact and_congr_right' (Set.image_subset_image_iff
+    (Generators.sigma_map_cast_injective Function.injective_id _))
+
+variable (f t) in
+/-- `Stratum.map f` as an order isomorphism between the strata of `t` and those of `t.map f`. -/
+@[expose]
+def mapOrderIso : Stratum t ≃o Stratum (t.map f) where
+  toEquiv := mapEquiv f t
+  map_rel_iff' := map_le_map_iff
+
+@[simp]
+lemma mapOrderIso_apply : mapOrderIso f t s = s.map f := (rfl)
+
+@[simp]
+lemma mapOrderIso_symm_apply (s : Stratum (t.map f)) : (mapOrderIso f t).symm s = s.comap f :=
+  (rfl)
+
+lemma map_monotone : Monotone (map f : Stratum t → Stratum (t.map f)) :=
+  (mapOrderIso f t).monotone
+
+lemma map_strictMono : StrictMono (map f : Stratum t → Stratum (t.map f)) :=
+  (mapOrderIso f t).strictMono
+
+/-! ### Factors, codimension and the top stratum -/
+
+/-- The `i`-th factor of `s.map f` is the image under `Triple.map f` of that of `s`. -/
+lemma factor_map (i : Fin s.m) : (s.map f).factor i = (s.factor i).map f :=
+  (s.map f).factor_eq_of_σ_heq_face i rfl rfl (s.factorEmb i)
+    (heq_of_eq ((congrArg (f.app _) (s.σ_factor i)).trans (map_face f t.σ (s.factorEmb i))))
+    (fun _ _ ↦ ((s.map f).factorEmb_apply i _).trans (s.factorEmb_apply i _).symm)
+    ((s.p_map_heq _).trans ((s.p_factor_heq i).symm.trans (Triple.p_map_heq f _).symm))
+    ((s.p_map_heq _).trans ((s.q_factor_heq i).symm.trans (Triple.q_map_heq f _).symm))
+
+/-- The factors of `s.map f` are the images under `Triple.map f` of those of `s`. -/
+@[simp]
+lemma factors_map : (s.map f).factors = s.factors.map (Triple.map f) := by
+  rw [factors_def, factors_def, List.map_ofFn]
+  exact List.ofFn_inj.2 (funext s.factor_map)
+
+/-- A stratum and its image under `Stratum.map f` have the same codimension. -/
+@[simp]
+lemma codim_map : (s.map f).codim = s.codim := by
+  rw [codim_def, codim_def, m_map, ℓ_map, Triple.n_map]
+
+variable (f t) in
+/-- `Stratum.map f` takes the top stratum of `t` to that of `t.map f`. -/
+@[simp]
+lemma map_top : (top t).map f = top (t.map f) :=
+  eq_top_of_m_eq_one_of_ℓ_eq _ (m_top (t := t)) (ℓ_top (t := t))
+
+@[simp]
+lemma comap_top : (top (t.map f)).comap f = top t := by
+  rw [← map_top f t, comap_map]
+
+end Stratum
+
+end SymplecticGeometry
+
+end
