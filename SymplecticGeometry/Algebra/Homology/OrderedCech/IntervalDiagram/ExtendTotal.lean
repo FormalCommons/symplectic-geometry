@@ -426,7 +426,7 @@ lemma flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom
     HomologicalComplex.extendMap_f _ _ hn, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
     HomologicalComplex₂.ιTotal_totalFlipIso_f_inv_assoc, Linear.units_smul_comp,
     Linear.comp_units_smul,
-    HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc]
+    HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc (hi := rfl) (hj := rfl)]
   subst hq
   have key : ∀ (j₁ j₂ : ℤ) (_ : j₁ = j₂) (hj₁ : (embeddingUpIntLE 0).f p = j₁)
       (hj₂ : (embeddingUpIntLE 0).f p = j₂) (h₁ h₂) {Z : C}

@@ -314,7 +314,7 @@ lemma ιMapBifunctor_mapBifunctorExtendIso_hom_f {n : ι₁₂} {n' : ι₁₂'}
     HomologicalComplex₂.total.mapIso_hom, Iso.symm_hom]
   rw [HomologicalComplex₂.ιTotal_map_assoc,
     mapBifunctorHomologicalComplexExtendIso_inv_f_f _ _ _ _ _ rfl rfl, Category.assoc,
-    Category.assoc, HomologicalComplex₂.ιTotal_totalExtendIso_inv_f h _ hn,
+    Category.assoc, HomologicalComplex₂.ιTotal_totalExtendIso_inv_f h _ hn _ _ rfl rfl,
     Linear.comp_units_smul, Linear.comp_units_smul, Iso.inv_hom_id_assoc]
   simp only [Linear.comp_units_smul]
 
@@ -335,7 +335,7 @@ lemma ιMapBifunctor_extendXIso_inv_mapBifunctorExtendIso_inv_f {n : ι₁₂} {
     (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂)
   simp only [mapBifunctorExtendIso, Iso.trans_inv, Iso.symm_inv, HomologicalComplex.comp_f,
     HomologicalComplex₂.total.mapIso_inv, Iso.symm_inv]
-  rw [HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc h _ hn i j hij,
+  rw [HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc h _ hn i j hij rfl rfl,
     Linear.units_smul_comp, Category.assoc, HomologicalComplex₂.ιTotal_map,
     mapBifunctorHomologicalComplexExtendIso_hom_f_f _ _ _ _ _ rfl rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
