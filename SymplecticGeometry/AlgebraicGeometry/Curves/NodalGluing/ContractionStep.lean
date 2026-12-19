@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.Data.Sigma.Basic
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
@@ -229,7 +230,7 @@ theorem _root_.TauCeti.NodalGluing.exists_bridgeAttachPoint_eq {ι Flag : Type*}
   have hk : (flagPoint d (p k)).1 = v := (hbridge _).mpr (by fin_cases k <;> simp)
   have hinj : Function.Injective
       (Sigma.map (Subtype.val : {i // i ≠ v} → ι) fun i ↦ (id : X i → X i)) :=
-    Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+    Sigma.map_val_injective
   rcases (hbridge' _).mp hk with h | h
   · exact ⟨0, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
   · exact ⟨1, hinj (by rw [sigmaMap_bridgeAttachPoint, sigmaMap_bridgeAttachPoint, h])⟩
@@ -686,7 +687,7 @@ theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
     e.deleteComponent v x = y ↔
       e (Sigma.map Subtype.val (fun _ ↦ id) x) = Sigma.map Subtype.val (fun _ ↦ id) y := by
   rw [← sigmaMap_deleteComponent_apply,
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
+    Sigma.map_val_injective.eq_iff]
 
 /-- The restriction of an isomorphism to the components other than `v` carries a component to its
 image under the isomorphism. -/
