@@ -9,17 +9,23 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
-# Uniform lower bounds for families of injective linear maps
+# Lower bounds for injective linear maps and their families
 
 An injective linear map out of a finite-dimensional normed space over a complete field is
-antilipschitz (`LinearMap.injective_iff_antilipschitz`). This file makes the constant uniform
-along a family: if `L : X → E →L[𝕜] F` is continuous on a compact set `K` and each `L x`,
-`x ∈ K`, is injective, then one constant works for every `x ∈ K`. Applied to the frame maps
+antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`;
+the same holds on a finite-dimensional submodule on which the map vanishes at no nonzero vector.
+This file makes the constant uniform along a family: if `L : X → E →L[𝕜] F` is continuous on a
+compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works for every
+`x ∈ K`. Applied to the frame maps
 `c ↦ ∑ l, c l • b l x` of a family of vectors that depend continuously on `x` and are linearly
 independent at every point of `K`, this bounds the coordinates in the frame uniformly on `K`.
 
 ## Main results
 
+* `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
+  finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
+* `LinearMap.exists_forall_mem_norm_le_mul_norm_apply`: the same bound for every `v` of a
+  finite-dimensional submodule `V`, when `f` vanishes at no nonzero vector of `V`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -36,7 +42,7 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
 
 The step from bounds at each point of `K` to one uniform bound is Tau Ceti's
 `IsCompact.exists_forall_norm_le_mul_norm_apply`. This file only supplies the bound at each point,
-from injectivity by `LinearMap.injective_iff_antilipschitz`, and makes the constant positive.
+`LinearMap.exists_norm_le_mul_norm_apply`, and makes the constant positive.
 -/
 
 public section
@@ -45,6 +51,26 @@ variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace X]
   {K : Set X} {L : X → E →L[𝕜] F}
+
+namespace LinearMap
+
+/-- An injective linear map `f` out of a finite-dimensional normed space over a complete field is
+bounded below: there is `C > 0` with `‖v‖ ≤ C * ‖f v‖` for every `v`. -/
+theorem exists_norm_le_mul_norm_apply (f : E →ₗ[𝕜] F) (hf : Function.Injective f) :
+    ∃ C > 0, ∀ v, ‖v‖ ≤ C * ‖f v‖ := by
+  obtain ⟨C, hC, h⟩ := f.injective_iff_antilipschitz.mp hf
+  exact ⟨C, NNReal.coe_pos.2 hC, ZeroHomClass.bound_of_antilipschitz f h⟩
+
+/-- A linear map `f` that vanishes on no nonzero vector of a finite-dimensional submodule `V` is
+bounded below on `V`: there is `C > 0` with `‖v‖ ≤ C * ‖f v‖` for every `v ∈ V`. -/
+theorem exists_forall_mem_norm_le_mul_norm_apply {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace 𝕜 G] (f : G →ₗ[𝕜] F) {V : Submodule 𝕜 G} [FiniteDimensional 𝕜 V]
+    (hf : ∀ v ∈ V, f v = 0 → v = 0) : ∃ C > 0, ∀ v ∈ V, ‖v‖ ≤ C * ‖f v‖ := by
+  obtain ⟨C, hC, h⟩ := (f ∘ₗ V.subtype).exists_norm_le_mul_norm_apply
+    ((injective_iff_map_eq_zero _).2 fun v hv ↦ Subtype.ext (hf v v.property hv))
+  exact ⟨C, hC, fun v hv ↦ h ⟨v, hv⟩⟩
+
+end LinearMap
 
 namespace IsCompact
 
@@ -55,8 +81,8 @@ theorem exists_norm_le_mul_norm_apply_of_continuousOn (hK : IsCompact K)
     (hL : ContinuousOn L K) (hinj : ∀ x ∈ K, Function.Injective (L x)) :
     ∃ C > 0, ∀ x ∈ K, ∀ v, ‖v‖ ≤ C * ‖L x v‖ := by
   obtain ⟨C, hC⟩ := hK.exists_forall_norm_le_mul_norm_apply hL fun x hx ↦
-    let ⟨_, _, h⟩ := (L x).injective_iff_antilipschitz.mp (hinj x hx)
-    ⟨_, (L x).bound_of_antilipschitz h⟩
+    let ⟨C, _, h⟩ := (L x : E →ₗ[𝕜] F).exists_norm_le_mul_norm_apply (by simpa using hinj x hx)
+    ⟨C, fun v ↦ by simpa using h v⟩
   exact ⟨max C 1, by positivity, fun x hx v ↦
     (hC x hx v).trans (by gcongr; exact le_max_left _ _)⟩
 
