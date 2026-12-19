@@ -64,6 +64,11 @@ the vertices (`Floer.simplexFlowField_eq_zero_iff`). Each coordinate of a flow l
 (`Floer.simplexFlowCoord`), without an existence theorem for ODEs; it is defined for all times,
 it preserves the simplex and the order of the coordinates, and so each face of the simplex.
 
+A flow line on the simplex, `Floer.SimplexFlowLine n`, is the curve `s ↦ simplexFlow n s x` of a
+point `x` of the simplex; it is determined by its point at time `0`
+(`Floer.SimplexFlowLine.equivOrderPolytope`), and `ℝ` acts on flow lines by translation of time,
+`(a +ᵥ ℓ) s = ℓ (s + a)`.
+
 ## Main definitions
 
 * `Floer.JHSimplex ω n`, its data at the vertices `Floer.JHSimplex.vertexJ`,
@@ -72,7 +77,9 @@ it preserves the simplex and the order of the coordinates, and so each face of t
 * `Floer.JHSimplex.const`, the constant family;
 * `Floer.jh ω`, the simplicial set of families of Floer data, and the equivalence
   `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`;
-* `Floer.simplexFlowField n` and its flow `Floer.simplexFlow n`.
+* `Floer.simplexFlowField n` and its flow `Floer.simplexFlow n`;
+* `Floer.SimplexFlowLine n`, the line `Floer.SimplexFlowLine.through x hx` through a point of the
+  simplex, and the action `AddAction ℝ (Floer.SimplexFlowLine n)` of translations.
 
 ## Main results
 
@@ -623,6 +630,123 @@ theorem simplexFlow_simplexVertex (n : ℕ) (s : ℝ) (i : Fin (n + 1)) :
   simp [simplexVertex_apply, apply_ite]
 
 end Flow
+
+/-! ### Flow lines on the simplex -/
+
+section FlowLine
+
+variable {n : ℕ}
+
+/-- A **flow line on the simplex**: a curve `ℝ → Fin n → ℝ` that is the flow line
+`s ↦ simplexFlow n s x` of `simplexFlowField n` of some point `x` of `orderPolytope (Fin n)`.
+It is constant when `x` is a vertex (`simplexFlow_simplexVertex`). -/
+structure SimplexFlowLine (n : ℕ) where
+  /-- The curve. -/
+  toFun : ℝ → Fin n → ℝ
+  exists_eq_simplexFlow' : ∃ x ∈ orderPolytope (Fin n), toFun = fun s ↦ simplexFlow n s x
+
+namespace SimplexFlowLine
+
+instance : FunLike (SimplexFlowLine n) ℝ (Fin n → ℝ) where
+  coe := toFun
+  coe_injective ℓ₁ ℓ₂ h := by cases ℓ₁; cases ℓ₂; congr
+
+@[simp]
+theorem coe_mk (f : ℝ → Fin n → ℝ) (h) : ⇑(⟨f, h⟩ : SimplexFlowLine n) = f :=
+  (rfl)
+
+@[ext]
+theorem ext {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ∀ s, ℓ₁ s = ℓ₂ s) : ℓ₁ = ℓ₂ :=
+  DFunLike.ext _ _ h
+
+theorem exists_eq_simplexFlow (ℓ : SimplexFlowLine n) :
+    ∃ x ∈ orderPolytope (Fin n), ∀ s, ℓ s = simplexFlow n s x := by
+  obtain ⟨x, hx, h⟩ := ℓ.exists_eq_simplexFlow'
+  exact ⟨x, hx, fun s ↦ congrFun h s⟩
+
+/-- Every point of a flow line lies in the simplex. -/
+theorem apply_mem_orderPolytope (ℓ : SimplexFlowLine n) (s : ℝ) :
+    ℓ s ∈ orderPolytope (Fin n) := by
+  obtain ⟨x, hx, h⟩ := ℓ.exists_eq_simplexFlow
+  exact h s ▸ simplexFlow_mem_orderPolytope s hx
+
+/-- A flow line is the flow line of its point at time `0`. -/
+theorem apply_eq_simplexFlow (ℓ : SimplexFlowLine n) (s : ℝ) :
+    ℓ s = simplexFlow n s (ℓ 0) := by
+  obtain ⟨x, hx, h⟩ := ℓ.exists_eq_simplexFlow
+  rw [h, h, simplexFlow_simplexFlow s 0 hx, add_zero]
+
+/-- A flow line is determined by its point at time `0`. -/
+theorem ext_apply_zero {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁ 0 = ℓ₂ 0) : ℓ₁ = ℓ₂ :=
+  ext fun s ↦ by rw [apply_eq_simplexFlow, h, ← apply_eq_simplexFlow]
+
+theorem ext_apply_zero_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} : ℓ₁ = ℓ₂ ↔ ℓ₁ 0 = ℓ₂ 0 :=
+  ⟨fun h ↦ h ▸ rfl, ext_apply_zero⟩
+
+/-- The flow line of `simplexFlowField n` through a point `x` of the simplex, which is at `x` at
+time `0` (`through_apply_zero`). -/
+noncomputable def through (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) :
+    SimplexFlowLine n :=
+  ⟨fun s ↦ simplexFlow n s x, x, hx, rfl⟩
+
+@[simp]
+theorem through_apply (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) (s : ℝ) :
+    through x hx s = simplexFlow n s x :=
+  (rfl)
+
+theorem through_apply_zero (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) :
+    through x hx 0 = x := by
+  rw [through_apply, simplexFlow_zero hx]
+
+@[simp]
+theorem through_apply_zero_self (ℓ : SimplexFlowLine n) :
+    through (ℓ 0) (ℓ.apply_mem_orderPolytope 0) = ℓ :=
+  ext_apply_zero (through_apply_zero _ _)
+
+/-- Flow lines on the simplex correspond to their points at time `0`. -/
+noncomputable def equivOrderPolytope : SimplexFlowLine n ≃ orderPolytope (Fin n) where
+  toFun ℓ := ⟨ℓ 0, ℓ.apply_mem_orderPolytope 0⟩
+  invFun x := through x x.property
+  left_inv := through_apply_zero_self
+  right_inv x := Subtype.ext (through_apply_zero x.val x.property)
+
+@[simp]
+theorem coe_equivOrderPolytope_apply (ℓ : SimplexFlowLine n) :
+    (equivOrderPolytope ℓ : Fin n → ℝ) = ℓ 0 :=
+  (rfl)
+
+@[simp]
+theorem equivOrderPolytope_symm_apply (x : orderPolytope (Fin n)) :
+    equivOrderPolytope.symm x = through x x.property :=
+  (rfl)
+
+/-! #### Translations -/
+
+/-- The translate `a +ᵥ ℓ` of a flow line by a time `a`, `s ↦ ℓ (s + a)`. -/
+instance : VAdd ℝ (SimplexFlowLine n) where
+  vadd a ℓ := ⟨fun s ↦ ℓ (s + a), ℓ a, ℓ.apply_mem_orderPolytope a, funext fun s ↦ by
+    rw [apply_eq_simplexFlow, ← simplexFlow_simplexFlow s a (ℓ.apply_mem_orderPolytope 0),
+      ← apply_eq_simplexFlow]⟩
+
+@[simp]
+theorem vadd_apply (a : ℝ) (ℓ : SimplexFlowLine n) (s : ℝ) : (a +ᵥ ℓ) s = ℓ (s + a) :=
+  (rfl)
+
+/-- The point at time `0` of the translate `a +ᵥ ℓ` is the point of `ℓ` at time `a`. -/
+theorem vadd_apply_zero (a : ℝ) (ℓ : SimplexFlowLine n) : (a +ᵥ ℓ) 0 = ℓ a := by
+  simp
+
+instance : AddAction ℝ (SimplexFlowLine n) where
+  zero_vadd ℓ := ext fun s ↦ by simp
+  add_vadd a b ℓ := ext fun s ↦ by simp [add_assoc]
+
+theorem vadd_through (a : ℝ) (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fin n)) :
+    a +ᵥ through x hx = through (simplexFlow n a x) (simplexFlow_mem_orderPolytope a hx) :=
+  ext fun s ↦ by simp [simplexFlow_simplexFlow s a hx]
+
+end SimplexFlowLine
+
+end FlowLine
 
 end Floer
 
