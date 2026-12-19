@@ -881,8 +881,8 @@ theorem exists_forall_flow_strictAntiOn
       simp only [hζdef, hwdef, hκ, D.coe_π_apply]
     have hd : HasDerivAt (fun s ↦ -H (ζ s) (ζ s)) (-(2 * H (D.P (w t)) (D.P (Y (w t))))) t := by
       rw [hfun]
-      exact (ContinuousLinearMap.hasDerivAt_apply_self hB
-        (D.P.hasFDerivAt.comp_hasDerivAt t hwt)).neg
+      exact (ContinuousLinearMap.hasDerivAt_apply_self
+        (D.P.hasFDerivAt.comp_hasDerivAt t hwt) (hB _ _)).neg
     refine ⟨_, ?_, hd⟩
     -- `w t` is the chart point of `ι (ζ t)`, and `ζ t ≠ 0` since the orbit of `ι z` avoids `p`.
     have hwζ : w t = κ (D.ι (ζ t)) := by simp only [hwdef, (hinv' t ht).2]

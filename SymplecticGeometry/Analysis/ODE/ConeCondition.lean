@@ -136,7 +136,7 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
   have hmono : StrictMonoOn (fun s ↦ B (γ s) (γ s)) (Icc a b) := by
     have hBs (u v : E) : B u v = B v u := by rw [hB, hB, hB₁, hB₂]
     refine .of_forall_hasDerivAt_pos (convex_Icc a b) fun s hs ↦ ⟨2 * B (γ s) (V (γ s)), ?_,
-      hasDerivAt_apply_self hBs (hγ s hs)⟩
+      hasDerivAt_apply_self (hγ s hs) (hBs _ _)⟩
     have h := h₁ (γ s) ((hR s hs).trans_le (min_le_left _ _)) (by simp)
     simp only [one_apply_eq_self] at h
     nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos (norm_pos_iff.2 (h0 s hs)) 2)]
@@ -149,8 +149,8 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
     rw [hB, hB] at h
     exact norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le hc ((hB₂c _).trans (by linarith))
   refine .of_forall_hasDerivAt_neg (convex_Icc a b) fun s hs ↦
-    ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, hasDerivAt_apply_self hB₁
-      (P.hasFDerivAt.comp_hasDerivAt s (hγ s hs))⟩
+    ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, hasDerivAt_apply_self
+      (P.hasFDerivAt.comp_hasDerivAt s (hγ s hs)) (hB₁ _ _)⟩
   have h := h₂ (γ s) ((hR s hs).trans_le (min_le_right _ _)) (hcone s hs)
   rw [hB] at h
   simp only [sub_apply, one_apply_eq_self, IsIdempotentElem.apply_apply hP, sub_self, map_zero,
