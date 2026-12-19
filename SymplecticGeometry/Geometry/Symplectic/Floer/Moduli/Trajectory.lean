@@ -1,0 +1,259 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+
+/-!
+# The domains of Floer trajectories and their cylinders
+
+The domain of a Floer trajectory is a nodal curve of genus zero with two marked points `x⁻` and
+`x⁺`. Here it is a tree of spheres `SymplecticGeometry.StableCurve.TreeCurve (Fin 2)`, the mark
+of `0` being `x⁻` and the mark of `1` being `x⁺`, on which every component `v` lying between the
+components of the two marks in the dual tree has `x⁻` in the direction of `0 ∈ OnePoint ℂ` and
+`x⁺` in the direction of `∞` (through `SymplecticGeometry.StableCurve.TreeCurve.pointToward`).
+These components are the cylinders of the domain: on a cylinder, the coordinates `(s, t)` given by
+`z = e^{2π(s + i t)}` send `s → -∞` towards `x⁻` and `s → +∞` towards `x⁺`. The other components
+form trees of spheres attached to the cylinders. Stability is not asked.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.TrajectoryDomain`: the domain of a Floer trajectory.
+* `SymplecticGeometry.Floer.TrajectoryDomain.length`: the distance in the dual tree between the
+  components of `x⁻` and `x⁺`, the number of nodes that join consecutive cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinders`: the cylinders in their order from `x⁻`
+  to `x⁺`, indexed by `Fin (length + 1)`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
+  and `x⁺` at `∞`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_cylinders_iff`: the cylinders are the
+  components between those of `x⁻` and `x⁺`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_injective`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_zero` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_last`: the cylinders are distinct, the first
+  carries `x⁻` and the last `x⁺`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_node_cylinders`: consecutive cylinders are
+  joined by a node, which glues the point `∞` of the one to the point `0` of the next.
+* `SymplecticGeometry.Floer.TrajectoryDomain.zero_mem_specialPoints_cylinders` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.infty_mem_specialPoints_cylinders`: `0` and `∞` are
+  special points of every cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_zero` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.marking_point_one`: `x⁻` is the point `0` of the first
+  cylinder and `x⁺` the point `∞` of the last.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for the domains of Floer trajectories.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D, for trees of spheres.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer
+
+/-- **The domain of a Floer trajectory.** A tree of spheres with two marks, `x⁻` the mark of `0`
+and `x⁺` the mark of `1`, such that on every component between the components of `x⁻` and `x⁺`
+in the dual tree, the mark `x⁻` lies in the direction of `0` and the mark `x⁺` in the direction of
+`∞`. Stability is not asked. -/
+structure TrajectoryDomain : Type 1 extends TreeCurve (Fin 2) where
+  /-- On a component between the components of the marks, `x⁻` lies in the direction of `0`. -/
+  pointToward_zero_of_isBetween : ∀ v, (serreGraph data).IsBetween (marking.point 0).1 v
+    (marking.point 1).1 → toTreeCurve.pointToward v 0 = ((0 : ℂ) : OnePoint ℂ)
+  /-- On a component between the components of the marks, `x⁺` lies in the direction of `∞`. -/
+  pointToward_one_of_isBetween : ∀ v, (serreGraph data).IsBetween (marking.point 0).1 v
+    (marking.point 1).1 → toTreeCurve.pointToward v 1 = ∞
+
+namespace TrajectoryDomain
+
+variable (D : TrajectoryDomain)
+
+/-! ### The cylinders -/
+
+/-- The distance in the dual tree between the components of the marks `x⁻` and `x⁺`: the number
+of nodes that join consecutive cylinders, one less than the number of cylinders. -/
+def length : ℕ :=
+  (serreGraph D.data).dist (D.marking.point 0).1 (D.marking.point 1).1
+
+/-- The definition of the number of nodes between the cylinders. -/
+theorem length_def :
+    D.length = (serreGraph D.data).dist (D.marking.point 0).1 (D.marking.point 1).1 :=
+  (rfl)
+
+/-- **The cylinders of a trajectory domain**, in their order from `x⁻` to `x⁺`: the `i`-th is the
+component between the components of `x⁻` and `x⁺` at distance `i` from that of `x⁻`
+(`isBetween_cylinders`, `dist_cylinders`). -/
+def cylinders (i : Fin (D.length + 1)) : D.V :=
+  (SerreGraph.exists_isBetween_and_dist_eq (D.isTree.nonempty_path _ _)
+    (Nat.lt_succ_iff.1 i.isLt)).choose
+
+/-- A cylinder lies between the components of `x⁻` and `x⁺`. -/
+theorem isBetween_cylinders (i : Fin (D.length + 1)) :
+    (serreGraph D.data).IsBetween (D.marking.point 0).1 (D.cylinders i) (D.marking.point 1).1 :=
+  (SerreGraph.exists_isBetween_and_dist_eq (D.isTree.nonempty_path _ _)
+    (Nat.lt_succ_iff.1 i.isLt)).choose_spec.1
+
+/-- The `i`-th cylinder is at distance `i` from the component of `x⁻`. -/
+@[simp]
+theorem dist_cylinders (i : Fin (D.length + 1)) :
+    (serreGraph D.data).dist (D.marking.point 0).1 (D.cylinders i) = i :=
+  (SerreGraph.exists_isBetween_and_dist_eq (D.isTree.nonempty_path _ _)
+    (Nat.lt_succ_iff.1 i.isLt)).choose_spec.2
+
+/-- A component between the components of `x⁻` and `x⁺` is the cylinder indexed by its distance
+from the component of `x⁻`. -/
+theorem cylinders_eq_of_isBetween {v : D.V} {i : Fin (D.length + 1)}
+    (hv : (serreGraph D.data).IsBetween (D.marking.point 0).1 v (D.marking.point 1).1)
+    (hi : (serreGraph D.data).dist (D.marking.point 0).1 v = i) : D.cylinders i = v :=
+  D.isTree.isAcyclic.eq_of_isBetween_of_dist_eq (D.isBetween_cylinders i) hv
+    ((D.dist_cylinders i).trans hi.symm)
+
+/-- **The cylinders are the components between the components of the marks.** -/
+theorem mem_range_cylinders_iff {v : D.V} : v ∈ range D.cylinders ↔
+    (serreGraph D.data).IsBetween (D.marking.point 0).1 v (D.marking.point 1).1 := by
+  refine ⟨?_, fun hv ↦ ?_⟩
+  · rintro ⟨i, rfl⟩
+    exact D.isBetween_cylinders i
+  · have hle : (serreGraph D.data).dist (D.marking.point 0).1 v < D.length + 1 := by
+      have := hv.dist_add_dist
+      rw [length_def]
+      lia
+    exact ⟨⟨_, hle⟩, D.cylinders_eq_of_isBetween hv rfl⟩
+
+/-- Distinct indices give distinct cylinders. -/
+theorem cylinders_injective : Function.Injective D.cylinders := fun i j h ↦
+  Fin.ext <| by rw [← D.dist_cylinders i, ← D.dist_cylinders j, h]
+
+/-- The first cylinder is the component of `x⁻`. -/
+@[simp]
+theorem cylinders_zero : D.cylinders 0 = (D.marking.point 0).1 :=
+  D.cylinders_eq_of_isBetween (SerreGraph.isBetween_left (D.isTree.nonempty_path _ _))
+    ((SerreGraph.dist_eq_zero_iff ⟨.nil⟩).2 rfl)
+
+/-- The last cylinder is the component of `x⁺`. -/
+@[simp]
+theorem cylinders_last : D.cylinders (Fin.last D.length) = (D.marking.point 1).1 :=
+  D.cylinders_eq_of_isBetween (SerreGraph.isBetween_right (D.isTree.nonempty_path _ _)) rfl
+
+/-- On every cylinder, `x⁻` lies in the direction of `0`. -/
+@[simp]
+theorem pointToward_cylinders_zero (i : Fin (D.length + 1)) :
+    D.pointToward (D.cylinders i) 0 = ((0 : ℂ) : OnePoint ℂ) :=
+  D.pointToward_zero_of_isBetween _ (D.isBetween_cylinders i)
+
+/-- On every cylinder, `x⁺` lies in the direction of `∞`. -/
+@[simp]
+theorem pointToward_cylinders_one (i : Fin (D.length + 1)) :
+    D.pointToward (D.cylinders i) 1 = ∞ :=
+  D.pointToward_one_of_isBetween _ (D.isBetween_cylinders i)
+
+/-- **Consecutive cylinders are joined by a node.** For `i < length`, some branch `e` of the dual
+tree, crossed on the way from the component of `x⁻` to that of `x⁺`, goes from the `i`-th
+cylinder to the next; its node glues the point `∞` of the `i`-th cylinder to the point `0` of the
+next. -/
+theorem exists_node_cylinders (i : Fin D.length) :
+    ∃ e : (serreGraph D.data).E,
+      (serreGraph D.data).Crosses (D.marking.point 0).1 (D.marking.point 1).1 e ∧
+      (serreGraph D.data).src e = D.cylinders i.castSucc ∧
+      (serreGraph D.data).tgt e = D.cylinders i.succ ∧
+      (flagPoint D.data e).2 = ∞ ∧
+      (flagPoint D.data ((serreGraph D.data).rev e)).2 = ((0 : ℂ) : OnePoint ℂ) := by
+  obtain ⟨e, he, hs, ht⟩ := D.isTree.isAcyclic.exists_crosses_of_dist_eq_succ
+    (D.isBetween_cylinders i.castSucc) (D.isBetween_cylinders i.succ) (by simp)
+  refine ⟨e, he, hs, ht, ?_, ?_⟩
+  · rw [← D.pointToward_cylinders_one i.castSucc]
+    exact (TreeCurve.pointToward_eq_flagPoint hs (hs ▸ he.crosses_src)).symm
+  · rw [← D.pointToward_cylinders_zero i.succ]
+    have hr := SerreGraph.crosses_rev.2 he
+    have hrs : (serreGraph D.data).src ((serreGraph D.data).rev e) = D.cylinders i.succ := by
+      rw [SerreGraph.src_rev, ht]
+    exact (TreeCurve.pointToward_eq_flagPoint hrs (hrs ▸ hr.crosses_src)).symm
+
+/-! ### Special points of the cylinders -/
+
+/-- The point `0` is a special point of every cylinder. -/
+theorem zero_mem_specialPoints_cylinders (i : Fin (D.length + 1)) :
+    ((0 : ℂ) : OnePoint ℂ) ∈ D.marking.specialPoints (D.cylinders i) :=
+  D.pointToward_cylinders_zero i ▸ D.pointToward_mem_specialPoints _ 0
+
+/-- The point `∞` is a special point of every cylinder. -/
+theorem infty_mem_specialPoints_cylinders (i : Fin (D.length + 1)) :
+    ∞ ∈ D.marking.specialPoints (D.cylinders i) :=
+  D.pointToward_cylinders_one i ▸ D.pointToward_mem_specialPoints _ 1
+
+/-- The mark `x⁻` is the point `0` of the first cylinder. -/
+theorem marking_point_zero : D.marking.point 0 = ⟨D.cylinders 0, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  refine Sigma.ext D.cylinders_zero.symm (heq_of_eq ?_)
+  rw [← TreeCurve.pointToward_fst, ← D.pointToward_cylinders_zero 0, cylinders_zero]
+
+/-- The mark `x⁺` is the point `∞` of the last cylinder. -/
+theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.length), ∞⟩ := by
+  refine Sigma.ext D.cylinders_last.symm (heq_of_eq ?_)
+  rw [← TreeCurve.pointToward_fst, ← D.pointToward_cylinders_one (Fin.last _), cylinders_last]
+
+/-! ### The domain with one cylinder -/
+
+/-- The two points `0` and `∞` of the Riemann sphere, labelled by `0` and `1`. -/
+def zeroInfty : Fin 2 ↪ OnePoint ℂ :=
+  ⟨![((0 : ℂ) : OnePoint ℂ), ∞], by
+    intro i j h
+    fin_cases i <;> fin_cases j <;> simp_all⟩
+
+/-- The point labelled `0` is `0`. -/
+@[simp]
+theorem zeroInfty_zero : zeroInfty 0 = ((0 : ℂ) : OnePoint ℂ) :=
+  (rfl)
+
+/-- The point labelled `1` is `∞`. -/
+@[simp]
+theorem zeroInfty_one : zeroInfty 1 = ∞ :=
+  (rfl)
+
+/-- **The domain with one cylinder**: one component and no node, with `x⁻` at `0` and `x⁺` at
+`∞`; its tree of spheres is that of the configuration `zeroInfty`. -/
+def single : TrajectoryDomain where
+  toTreeCurve := TreeCurve.ofConfig zeroInfty
+  pointToward_zero_of_isBetween v _ := TreeCurve.pointToward_ofConfig zeroInfty v 0
+  pointToward_one_of_isBetween v _ := TreeCurve.pointToward_ofConfig zeroInfty v 1
+
+/-- The tree of spheres of the domain with one cylinder is that of the configuration
+`zeroInfty`. -/
+@[simp]
+theorem toTreeCurve_single : single.toTreeCurve = TreeCurve.ofConfig zeroInfty :=
+  (rfl)
+
+/-- The domain with one cylinder has one component. -/
+instance : Unique single.V :=
+  inferInstanceAs (Unique (TreeCurve.ofConfig zeroInfty).V)
+
+/-- The domain with one cylinder has no node. -/
+instance : IsEmpty single.Flag :=
+  inferInstanceAs (IsEmpty (TreeCurve.ofConfig zeroInfty).Flag)
+
+/-- The domain with one cylinder has no node between cylinders. -/
+@[simp]
+theorem length_single : single.length = 0 := by
+  rw [length_def]
+  exact (SerreGraph.dist_eq_zero_iff (single.isTree.nonempty_path _ _)).2
+    (Subsingleton.elim (α := single.V) _ _)
+
+/-- The domain with one cylinder has exactly one cylinder. -/
+theorem card_range_cylinders_single : Nat.card (range single.cylinders) = 1 := by
+  rw [Nat.card_range_of_injective single.cylinders_injective, Nat.card_eq_fintype_card,
+    Fintype.card_fin, length_single]
+
+end TrajectoryDomain
+
+end SymplecticGeometry.Floer
+
+end
