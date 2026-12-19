@@ -38,9 +38,9 @@ inverse function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 21.10 and its proof (local sections of the orbit projection give local
-  diffeomorphisms `K × U → M`).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorem 21.10 and its proof (local sections of the orbit projection give
+  local diffeomorphisms `K × U → M`).
 -/
 
 public section

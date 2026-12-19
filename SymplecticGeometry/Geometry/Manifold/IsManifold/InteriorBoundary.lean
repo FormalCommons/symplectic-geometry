@@ -34,6 +34,8 @@ chart of the maximal atlas.
   inclusion of the interior is a homeomorphism.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset, for a
   finite-dimensional model, with no smoothness. It is locally compact.
+* `ModelWithCorners.isOpenEmbedding_subtypeVal_interior`: for a finite-dimensional model, the
+  inclusion of the interior is an open embedding.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M`, as an open subset, has no
   boundary.
 * `ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`: a point whose extended
@@ -125,6 +127,13 @@ theorem mem_interiorOpens {x : M} : x ∈ I.interiorOpens M ↔ I.IsInteriorPoin
 of `M`, as a set. -/
 theorem mem_interiorOpens_iff_mem_interior {x : M} : x ∈ I.interiorOpens M ↔ x ∈ I.interior M :=
   (Iff.rfl)
+
+variable (I M) in
+/-- For a model on a finite-dimensional space, the inclusion of the interior of `M` into `M` is an
+open embedding. No smoothness is needed. -/
+theorem isOpenEmbedding_subtypeVal_interior :
+    IsOpenEmbedding (Subtype.val : I.interior M → M) :=
+  (I.isOpen_interior_of_finiteDimensional M).isOpenEmbedding_subtypeVal
 
 /-- The interior of `M`, as an open subset, is locally compact over a proper field such as `ℝ`:
 it is charted on the finite-dimensional space `E` (`ModelWithCorners.instChartedSpaceInterior`). -/

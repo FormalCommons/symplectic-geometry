@@ -135,8 +135,8 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4,
   where the symplectic normal bundle `(TQ)^ω ⧸ TQ` of an isotropic submanifold is the normal
   data of the isotropic neighbourhood theorem.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 10
-  (local frame criteria for subbundles and quotient bundles).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 10 (local frame criteria for subbundles and quotient bundles).
 -/
 
 public section

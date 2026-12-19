@@ -41,6 +41,19 @@ one time and a set `S` at most once, then following the flow from `S'` to `S` is
 `W ∩ S'` onto `W ∩ S` (`Flow.bijOn_inter_of_existsUnique`). For two levels of one function
 along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCrossingTime`.
 
+Crossing times depend continuously on the point near an orbit along which the function strictly
+decreases. Let `f` be continuous and antitone along the orbits, and strictly decreasing along the
+orbit of `y`. If `w i → y` and the orbit of `w i` meets the level `f y` at the time `σ i`, then
+`σ i → 0` (`Flow.tendsto_zero_of_apply_flow_eq`); so the points where orbits passing near `y` meet
+a level converge to the point where the orbit of `y` meets it (`Flow.tendsto_flow_of_tendsto_flow`).
+These generalize Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.tendsto_zero_of_flow_eq_of_mem_unstableSet_inter_stableSet`,
+`TauCeti.IsAdaptedPseudoGradient.tendsto_flow_of_flow_eq_of_mem_unstableSet_inter_stableSet` and
+`TauCeti.IsAdaptedPseudoGradient.tendsto_flow_of_tendsto_flow_of_mem_unstableSet_inter_stableSet`
+(`TauCeti/Geometry/Manifold/Morse/Stable/LevelSlice.lean`) from the flow of an adapted
+pseudo-gradient of a Morse function to any flow, and their proofs follow Tau Ceti's, with the
+strict decrease along the orbit of `y` as a hypothesis.
+
 ## Main results
 
 * `Flow.levelCrossingTime_eq_of_subsingleton`: on an orbit that meets the level at most once,
@@ -56,6 +69,9 @@ along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCros
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
   of an invariant set meets once and a set that it meets at most once.
+* `Flow.tendsto_zero_of_apply_flow_eq`, `Flow.tendsto_flow_of_tendsto_flow`: crossing times and
+  crossing points of a level converge along orbits passing near a point along whose orbit `f`
+  decreases strictly.
 -/
 
 public section
@@ -161,6 +177,61 @@ theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow 
       (by rw [Set.mem_ofPred_eq, φ.map_add]; exact hτ _ hy)
       (by rw [Set.mem_ofPred_eq, map_zero_apply]; exact hz.2)
     exact ⟨φ s z, hy, by dsimp only; rw [← φ.map_add, hτs, map_zero_apply]⟩
+
+section Convergence
+
+open Filter Topology
+
+variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {ι : Type*} {l : Filter ι}
+  {y : M}
+
+/-- **Crossing times converge.** Let `f` be continuous and antitone along the orbits, and strictly
+decreasing along the orbit of `y`. If `w i → y` and the orbit of `w i` meets the level `f y` at the
+time `σ i`, then `σ i → 0`. -/
+theorem tendsto_zero_of_apply_flow_eq (hf : Continuous f)
+    (hanti : ∀ x, Antitone fun t ↦ f (φ t x)) (hy : StrictAnti fun t ↦ f (φ t y)) {w : ι → M}
+    (hw : Tendsto w l (𝓝 y)) {σ : ι → ℝ} (hσ : ∀ i, f (φ (σ i) (w i)) = f y) :
+    Tendsto σ l (𝓝 0) := by
+  have hfw (t : ℝ) : Tendsto (fun i ↦ f (φ t (w i))) l (𝓝 (f (φ t y))) :=
+    ((hf.comp (φ.continuous continuous_const continuous_id)).tendsto y).comp hw
+  -- For `t ≠ 0`, the orbit of `w i` is eventually on the same side of the level at the time `t` as
+  -- the orbit of `y`; since `f` decreases along the orbits, it crosses the level between `0`
+  -- and `t`.
+  refine tendsto_order.2 ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+  · have hlt : f y < f (φ t y) := by simpa only [map_zero_apply] using hy ht
+    filter_upwards [(hfw t).eventually (lt_mem_nhds hlt)] with i hi
+    by_contra! hle
+    exact (hanti (w i) hle).not_gt ((hσ i).trans_lt hi)
+  · have hlt : f (φ t y) < f y := by simpa only [map_zero_apply] using hy ht
+    filter_upwards [(hfw t).eventually (gt_mem_nhds hlt)] with i hi
+    by_contra! hle
+    exact (hanti (w i) hle).not_gt (hi.trans_eq (hσ i).symm)
+
+/-- **Crossing points converge.** Let `f` be continuous and antitone along the orbits, and strictly
+decreasing along the orbit of `y`, which meets the level `c` at the time `σ`. If the orbits of the
+points `w i` pass, at the times `s i`, through points tending to `y`, and meet the level `c` at the
+times `τ i`, then the points `φ (τ i) (w i)` tend to `φ σ y`. -/
+theorem tendsto_flow_of_tendsto_flow (hf : Continuous f)
+    (hanti : ∀ x, Antitone fun t ↦ f (φ t x)) (hy : StrictAnti fun t ↦ f (φ t y)) {σ c : ℝ}
+    (hσ : f (φ σ y) = c) {w : ι → M} {s τ : ι → ℝ}
+    (hw : Tendsto (fun i ↦ φ (s i) (w i)) l (𝓝 y)) (hτ : ∀ i, f (φ (τ i) (w i)) = c) :
+    Tendsto (fun i ↦ φ (τ i) (w i)) l (𝓝 (φ σ y)) := by
+  have hv : Tendsto (fun i ↦ φ σ (φ (s i) (w i))) l (𝓝 (φ σ y)) :=
+    ((φ.continuous continuous_const continuous_id).tendsto y).comp hw
+  have hy' : StrictAnti fun t ↦ f (φ t (φ σ y)) := fun a b hab ↦ by
+    simpa only [← map_add] using hy (add_lt_add_left hab σ)
+  have hshift (i : ι) : φ (τ i - s i - σ) (φ σ (φ (s i) (w i))) = φ (τ i) (w i) := by
+    simp only [← map_add]
+    rw [show τ i - s i - σ + (σ + s i) = τ i by ring]
+  -- Measured from the crossing point of `y`, the crossing times tend to `0`.
+  have h0 := tendsto_zero_of_apply_flow_eq hf hanti hy' hv (σ := fun i ↦ τ i - s i - σ)
+    fun i ↦ by rw [hshift, hτ, hσ]
+  have hlim := ((φ.continuous continuous_fst continuous_snd).tendsto ((0 : ℝ), φ σ y)).comp
+    (h0.prodMk_nhds hv)
+  rw [Function.comp_def, map_zero_apply] at hlim
+  exact hlim.congr hshift
+
+end Convergence
 
 end Flow
 
