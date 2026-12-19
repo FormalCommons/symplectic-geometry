@@ -221,7 +221,7 @@ theorem map_homologyδ_comp_homologyMapCoefficientsIso_hom (P : SSetPair.{w}) (n
   open HomologicalComplex.HomologySequence in
   exact map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap F
     (P.shortExact_chainComplexShortComplex R) n m (by simpa using h)
-    (P.shortExact_chainComplexShortComplex (F.obj R)) (P.chainComplexShortComplexMapIso F R)
+    (P.shortExact_chainComplexShortComplex (F.obj R)) (P.chainComplexShortComplexMapIso F R).hom
 
 end Homology
 

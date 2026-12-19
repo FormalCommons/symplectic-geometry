@@ -22,9 +22,9 @@ morphism of the image of `S` is `F` applied to the connecting morphism of `S`
 (`HomologicalComplex.HomologySequence.δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`).
 Combined with Mathlib's naturality of the connecting morphism,
 `HomologicalComplex.HomologySequence.δ_naturality`, this gives the form used for homology with
-coefficients: when the image of `S` under `F` is identified with a short exact sequence `T` by an
-isomorphism `e`, `F` applied to the connecting morphism of `S` corresponds to the connecting
-morphism of `T`
+coefficients: for a morphism `φ` from the image of `S` under `F` to a short exact sequence `T`,
+`F` applied to the connecting morphism of `S` corresponds, through the maps that `φ` induces on
+homology, to the connecting morphism of `T`
 (`map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`).
 
 The proof takes, from Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.exists_cycles_lift_δ`,
@@ -91,23 +91,25 @@ theorem δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app :
 /-- **The connecting morphism of a short exact sequence mapped along an exact functor onto
 another.** Let `F` be an additive functor between abelian categories that preserves homology,
 let `S` and `T` be short exact sequences of complexes in the source and target, and let
-`e : S.map (F.mapHomologicalComplex c) ≅ T`. Then `F` applied to the connecting morphism of `S`,
+`φ : S.map (F.mapHomologicalComplex c) ⟶ T`. Then `F` applied to the connecting morphism of `S`,
 followed by the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` and the map
-induced on homology by the first component of `e`, is the comparison followed by the map induced
-by the third component of `e` and the connecting morphism of `T`. -/
+induced on homology by the first component of `φ`, is the comparison followed by the map induced
+by the third component of `φ` and the connecting morphism of `T`. -/
 @[reassoc]
 theorem map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap
     {T : ShortComplex (HomologicalComplex D c)} (hT : T.ShortExact)
-    (e : S.map (F.mapHomologicalComplex c) ≅ T) :
+    (φ : S.map (F.mapHomologicalComplex c) ⟶ T) :
     F.map (hS.δ i j hij) ≫ (F.mapHomologicalComplexCompHomologyFunctorIso c j).inv.app S.X₁ ≫
-        homologyMap e.hom.τ₁ j =
+        homologyMap φ.τ₁ j =
       (F.mapHomologicalComplexCompHomologyFunctorIso c i).inv.app S.X₃ ≫
-        homologyMap e.hom.τ₃ i ≫ hT.δ i j hij := by
-  have hS' := ShortComplex.shortExact_of_iso e.symm hT
+        homologyMap φ.τ₃ i ≫ hT.δ i j hij := by
+  have := F.preservesFiniteLimits_of_preservesHomology
+  have := F.preservesFiniteColimits_of_preservesHomology
+  have hS' := hS.map_of_exact (F.mapHomologicalComplex c)
   rw [← cancel_epi ((F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app S.X₃),
     ← δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app_assoc F hS hS',
     Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app_assoc]
-  exact δ_naturality e.hom hS' hT i j hij
+  exact δ_naturality φ hS' hT i j hij
 
 end HomologicalComplex.HomologySequence
 

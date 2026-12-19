@@ -111,6 +111,6 @@ theorem mayerVietorisδ_functor_naturality (n m : ℕ) (h : m + 1 = n) :
   open HomologicalComplex.HomologySequence in
   exact map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap F
     (shortExact_mayerVietorisShortComplex R sq) n m h
-    (shortExact_mayerVietorisShortComplex (F.obj R) sq) (mayerVietorisShortComplexMapIso F R sq)
+    (shortExact_mayerVietorisShortComplex (F.obj R) sq) (mayerVietorisShortComplexMapIso F R sq).hom
 
 end SSet
