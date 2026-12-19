@@ -221,7 +221,7 @@ def toContinuousSection : complexCompactlySupportedForms I M k →ₗ[ℝ]
     contMDiff_zero_iff.2 (TauCeti.SmoothForm.continuous_toWithHermitianGram α.val)⟩, by
       rw [ContMDiffSection.mem_compactlySupported, ContMDiffSection.tsupport_def]
       convert mem_complexCompactlySupportedForms.1 α.property using 1
-      exact TauCeti.SmoothForm.closure_setOf_toWithHermitianGram_ne_zero α.val⟩
+      exact TauCeti.SmoothForm.closure_setOfPred_toWithHermitianGram_ne_zero α.val⟩
   map_add' _ _ := by ext; simp
   map_smul' r α := by
     ext x
