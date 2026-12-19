@@ -108,6 +108,9 @@ theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.
   have h1 := dist_src_tgt_le_one e
   exact crosses_iff.2 ⟨isBetween_left hp, isBetween_right hp, by rw [dist_self]; lia⟩
 
+/-- The source and the target of a dart that is not a loop are at distance one. -/
+theorem dist_src_tgt_of_ne {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.dist (Γ.src e) (Γ.tgt e) = 1 := by
+  simpa using (crosses_src_tgt h).dist_tgt
 
 /-- **Vertices at distance one.** Two vertices are at distance one exactly when they are distinct,
 joined by a path, and no other vertex lies between them. -/
@@ -126,12 +129,6 @@ theorem dist_eq_one_iff : Γ.dist a b = 1 ↔
     · rw [dist_self] at hy1
       exact absurd hy1 (by decide)
     · exact hy1
-
-/-- In an acyclic graph, the source and the target of a dart are at distance one. -/
-theorem IsAcyclic.dist_src_tgt (h : Γ.IsAcyclic) (e : Γ.E) : Γ.dist (Γ.src e) (Γ.tgt e) = 1 := by
-  have h0 := mt (dist_eq_zero_iff ⟨(Γ.dart e).toPath⟩).1 (h.src_ne_tgt e)
-  have h1 := dist_src_tgt_le_one e
-  lia
 
 /-- **Betweenness at the branch towards a vertex.** In an acyclic graph, let `e` be a dart out of
 `x` crossed from `x` to `a`, and let `x` be joined to `b`. Then `x` lies between `a` and `b`
@@ -167,7 +164,7 @@ of each dart to the two ends of a dart. -/
 theorem IsAcyclic.exists_src_eq_and_tgt_eq_of_isBetween_iff (hΓ : Γ.IsAcyclic) (e : Γ.E) :
     ∃ e' : Δ.E, Δ.src e' = f (Γ.src e) ∧ Δ.tgt e' = f (Γ.tgt e) :=
   exists_src_eq_and_tgt_eq_of_dist_eq_one
-    ((dist_eq_one_iff_of_isBetween_iff f hf).2 (hΓ.dist_src_tgt e))
+    ((dist_eq_one_iff_of_isBetween_iff f hf).2 (dist_src_tgt_of_ne (hΓ.src_ne_tgt e)))
 
 end OfIsBetween
 
