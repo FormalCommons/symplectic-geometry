@@ -8,13 +8,15 @@ module
 public import Mathlib.Topology.ContinuousOn
 
 /-!
-# Gluing continuity on two relatively closed sets
+# Continuity and relatively closed sets
 
 Mathlib's `ContinuousOn.union_of_isClosed` glues continuity on two closed sets. Here the two
 sets `s` and `t` need only be closed relative to `s ∪ t`: continuity on each gives continuity on
 `s ∪ t`. The proof is that of `ContinuousOn.union_of_isClosed`, splitting at each point of the
 union according to whether it lies in the closure of each set. A special case is that of the
-traces `s ∩ u` and `t ∩ u` of closed sets `s` and `t` on an arbitrary set `u`.
+traces `s ∩ u` and `t ∩ u` of closed sets `s` and `t` on an arbitrary set `u`. The file also
+shows that the preimage of a closed set under a function continuous on `s` is closed relative
+to `s`.
 
 ## Main results
 
@@ -23,6 +25,8 @@ traces `s ∩ u` and `t ∩ u` of closed sets `s` and `t` on an arbitrary set `u
 * `ContinuousOn.union_inter_of_isClosed`: the gluing on the traces of `s` and `t` on `u`.
 * `ContinuousOn.union_prod_of_isClosed`: its form for products `s ×ˢ u` and `t ×ˢ u`, with `s`
   and `t` closed.
+* `ContinuousOn.closure_inter_preimage_inter`: the preimage of a closed set under a function
+  continuous on `s` is closed relative to `s`.
 -/
 
 public section
@@ -63,5 +67,13 @@ theorem ContinuousOn.union_prod_of_isClosed {f : α × β → γ} {s t : Set α}
   rw [preimage_union]
   exact hfs.union_inter_of_isClosed hft (hs.preimage continuous_fst)
     (ht.preimage continuous_fst)
+
+/-- The preimage of a closed set `t` under a function continuous on `s` is closed relative to `s`:
+the points of `s` in the closure of `s ∩ f ⁻¹' t` lie in `f ⁻¹' t`. -/
+theorem ContinuousOn.closure_inter_preimage_inter {f : α → β} {s : Set α} {t : Set β}
+    (hf : ContinuousOn f s) (ht : IsClosed t) : closure (s ∩ f ⁻¹' t) ∩ s = s ∩ f ⁻¹' t := by
+  refine Subset.antisymm (fun x ⟨hx, hxs⟩ ↦ ⟨hxs, ?_⟩) fun x hx ↦ ⟨subset_closure hx, hx.1⟩
+  exact ht.closure_subset_iff.2 (image_subset_iff.2 inter_subset_right)
+    (((hf x hxs).mono inter_subset_left).mem_closure_image hx)
 
 end
