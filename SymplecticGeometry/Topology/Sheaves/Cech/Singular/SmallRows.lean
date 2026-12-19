@@ -49,8 +49,9 @@ row that it gives), in `AlgebraicTopology/Singular/Cech/SmallChains.lean`. Here 
 codegeneracy is not the image of one under a functor, since its components choose an index for
 each simplex separately; it is built from values on simplices and checked on them. The augmented
 row is the cosimplicial module of `cechSingularCosimplicial` in degree `q`, and
-`cechSingularExtraCodegeneracy`, `cechSingularSmallRetraction` and the augmentation are maps
-between its terms, built with `Pi.lift` and read with `Pi.π`. The row of the double complex
+`cechSingularExtraCodegeneracy`, `cechSingularSmallRetraction` and the augmentation
+`cechSingularCosimplicialSmallCoaugmentation` are maps between its terms, built with
+`cechSingularCosimplicialXLift` and `Pi.lift` and read with `Pi.π`. The row of the double complex
 meets them only in `cechSingularSmallRowHomotopyEquiv`, through `cechSingularBicomplexRowIso`.
 
 The proof of `quasiIso_cechSingularAugmentation` follows Tau Ceti's
@@ -133,7 +134,7 @@ the index `cechSingularSmallIndex` of the image of `τ` in `Y`, followed by `a 0
 noncomputable def cechSingularExtraCodegeneracy (p q : ℕ) :
     ((cechSingularCosimplicial L U).obj ⦋p + 1⦌).X q ⟶
       ((cechSingularCosimplicial L U).obj ⦋p⦌).X q :=
-  Pi.lift (fun a : Fin (p + 1) → ι ↦
+  cechSingularCosimplicialXLift L U p q fun a ↦
     (ModuleCat.ofHom (LinearMap.pi fun τ ↦
       restrictCochainComplexValue L _ _
           (exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ) ∘ₗ
@@ -142,12 +143,10 @@ noncomputable def cechSingularExtraCodegeneracy (p q : ℕ) :
         _ ⟶ cochainsAt ((LocalCoefficientSystem.pullback
           (X := TopCat.of (openCoverTupleIntersection U a)) (ContinuousMap.subtypeVal _)).obj L)
             ⦋q⦌) ≫
-      (cochainComplexXIso _ q).inv) ≫
-    inv (piComparison (HomologicalComplex.eval _ _ q)
-      (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)))
+      (cochainComplexXIso _ q).inv
 
-/-- The retraction of the coaugmentation by the small cochains in singular degree `q`: the value
-of its image of `x` on a small simplex `σ` is the value of the component of `x` at the tuple
+/-- The retraction of `cechSingularCosimplicialSmallCoaugmentation` in singular degree `q`: the
+value of its image of `x` on a small simplex `σ` is the value of the component of `x` at the tuple
 `cechSingularSmallIndex U σ` on `σ`. -/
 noncomputable def cechSingularSmallRetraction (q : ℕ) :
     ((cechSingularCosimplicial L U).obj ⦋0⦌).X q ⟶
@@ -174,15 +173,8 @@ lemma cochainComplexEval_cechSingularExtraCodegeneracy (p q : ℕ)
         (exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ)
         ((Pi.π (fun b : Fin (p + 2) → ι ↦
           restrictCochainComplex L (openCoverTupleIntersection U b)) _).f q x) := by
-  have e : inv (piComparison (HomologicalComplex.eval _ _ q)
-      (fun b : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U b))) ≫
-        (Pi.π (fun b : Fin (p + 1) → ι ↦
-          restrictCochainComplex L (openCoverTupleIntersection U b)) a).f q =
-      Pi.π (fun b : Fin (p + 1) → ι ↦
-        (restrictCochainComplex L (openCoverTupleIntersection U b)).X q) a :=
-    inv_piComparison_comp_map_π _ _ a
-  rw [cechSingularExtraCodegeneracy, ← ModuleCat.comp_apply, Category.assoc, e,
-    Pi.lift_comp_π, ModuleCat.comp_apply, cochainComplexXIso_inv_eval]
+  rw [cechSingularExtraCodegeneracy, cechSingularCosimplicialXLift_π_apply, ModuleCat.comp_apply,
+    cochainComplexXIso_inv_eval]
   rfl
 
 /-- The value of the retraction on a small simplex `σ`. -/
@@ -264,15 +256,6 @@ lemma cechSingularCosimplicial_map_f_π_apply {m n : SimplexCategory} (α : m �
       restrictCochainComplex L (openCoverTupleIntersection U b) ↦ f.f q x)
     (cechSingularCosimplicial_map_π L U α b)
 
-/-- The coaugmentation by the small cochains on elements, at the tuple `a`. -/
-lemma cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply (a : Fin 1 → ι) (q : ℕ)
-    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q) :
-    (cechSingularBicomplexπ L U 0 a).f q ((cechSingularSmallCoaugmentation L U).f q c) =
-      (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
-        (openCoverTupleIntersection_subset U a 0)).f q c :=
-  congrArg (fun f : _ ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) ↦ f.f q c)
-    (cechSingularSmallCoaugmentation_π L U a)
-
 /-- The value on a simplex of `Y` of the component at `b` of an element of a term of
 `cechSingularCosimplicial` depends only on the tuple `b`. -/
 lemma restrictCochainComplexValue_pi_π_congr {p q : ℕ}
@@ -289,53 +272,39 @@ lemma restrictCochainComplexValue_pi_π_congr {p q : ℕ}
   subst e
   rfl
 
-/-- The restriction of the small cochains to the members of `U`, into the term of Čech degree zero
-of `cechSingularCosimplicial`, on elements: its component at `a` is the restriction to `U (a 0)`. -/
-lemma pi_π_f_pi_lift_smallCochainComplexOfFamilyToSubset_f_apply (q : ℕ) (a : Fin 1 → ι)
-    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q) :
-    (Pi.π (fun b : Fin 1 → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U b)) a).f q
-        ((Pi.lift fun b : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-          (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U b 0)).f q c) =
-      (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
-        (openCoverTupleIntersection_subset U a 0)).f q c :=
-  congrArg (fun f : _ ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) ↦ f.f q c)
-    (Pi.lift_comp_π (fun b : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-      (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U b 0)) a)
-
-/-- The coaugmentation by the small cochains, followed by a cosimplicial map `g` out of `⦋0⦌`, on
-elements: the component at `b` is the restriction of the small cochain to the intersection of
+/-- `cechSingularCosimplicialSmallCoaugmentation` followed by a cosimplicial map `g` out of `⦋0⦌`,
+on elements: the component at `b` is the restriction of the small cochain to the intersection of
 `b`, which lies in `U (b (g 0))`. -/
-private lemma pi_π_f_cechSingularCosimplicial_map_f_pi_lift_f_apply
+private lemma pi_π_f_map_f_cechSingularCosimplicialSmallCoaugmentation_f_apply
     (q : ℕ) {i : SimplexCategory} (g : ⦋0⦌ ⟶ i) (b : Fin (i.len + 1) → ι)
     (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q) :
     (Pi.π (fun a : Fin (i.len + 1) → ι ↦
         restrictCochainComplex L (openCoverTupleIntersection U a)) b).f q
         (((cechSingularCosimplicial L U).map g).f q
-          ((Pi.lift fun a : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-            (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)).f q c)) =
+          ((cechSingularCosimplicialSmallCoaugmentation L U).f q c)) =
       (smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
         (openCoverTupleIntersection_subset U b (g.toOrderHom 0))).f q c := by
   refine (cechSingularCosimplicial_map_f_π_apply L U g q b _).trans ?_
   refine (congrArg _
-    (pi_π_f_pi_lift_smallCochainComplexOfFamilyToSubset_f_apply L U q _ c)).trans ?_
+    (pi_π_f_cechSingularCosimplicialSmallCoaugmentation_f_apply L U q _ c)).trans ?_
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
     smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback]
 
 /-- The row of the double complex in singular degree `q`, as a cosimplicial module, augmented by
-the small `q`-cochains through their restrictions to the members of `U`, as the coaugmentation
-`cechSingularSmallCoaugmentation` does in each degree (`cechSingularSmallRowHomotopyEquiv_hom`). -/
+the small `q`-cochains through `cechSingularCosimplicialSmallCoaugmentation`, their restrictions
+to the members of `U`. On the row of the double complex this is the coaugmentation
+`cechSingularSmallCoaugmentation` (`cechSingularSmallRowHomotopyEquiv_hom`). -/
 noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
     CosimplicialObject.Augmented (ModuleCat.{max v w} R) :=
   CosimplicialObject.augment (cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q)
     ((smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X q)
-    ((Pi.lift fun a : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-      (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)).f q)
+    ((cechSingularCosimplicialSmallCoaugmentation L U).f q)
     (fun _ g₁ g₂ ↦ ModuleCat.hom_ext (LinearMap.ext fun c ↦
       cechSingularCosimplicial_obj_X_ext L U fun b ↦
-        (pi_π_f_cechSingularCosimplicial_map_f_pi_lift_f_apply L U q g₁ b c).trans
+        (pi_π_f_map_f_cechSingularCosimplicialSmallCoaugmentation_f_apply L U q g₁ b c).trans
         ((congrArg (fun f : _ ⟶ restrictCochainComplex L (openCoverTupleIntersection U b) ↦ f.f q c)
           (smallCochainComplexOfFamilyToSubset_congr _ _ _ _)).trans
-        (pi_π_f_cechSingularCosimplicial_map_f_pi_lift_f_apply L U q g₂ b c).symm)))
+        (pi_π_f_map_f_cechSingularCosimplicialSmallCoaugmentation_f_apply L U q g₂ b c).symm)))
 
 /-- The augmentation of `cechSingularSmallAugmentedRow` restricts the small cochains in degree
 `q` to every member of `U`. -/
@@ -344,21 +313,19 @@ noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
 -- exposed, so this statement cannot be public.
 private lemma cechSingularSmallAugmentedRow_hom_app_zero (q : ℕ) :
     (cechSingularSmallAugmentedRow L U q).hom.app ⦋0⦌ =
-      (Pi.lift fun a : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-        (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)).f q :=
+      (cechSingularCosimplicialSmallCoaugmentation L U).f q :=
   CosimplicialObject.augment_hom_zero _ _ _ _
 
-/-- The retraction is a left inverse of the restriction of the small cochains to the members of
-`U`. -/
+/-- The retraction is a left inverse of `cechSingularCosimplicialSmallCoaugmentation` in singular
+degree `q`. -/
 @[reassoc (attr := simp)]
-lemma pi_lift_f_comp_cechSingularSmallRetraction (q : ℕ) :
-    (Pi.lift fun a : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-        (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)).f q ≫
+lemma cechSingularCosimplicialSmallCoaugmentation_f_comp_cechSingularSmallRetraction (q : ℕ) :
+    (cechSingularCosimplicialSmallCoaugmentation L U).f q ≫
       cechSingularSmallRetraction L U q = 𝟙 _ := by
   refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ smallCochainComplexOfFamily_ext _ _ fun σ ↦ ?_)
   refine (smallCochainComplexOfFamilyEval_cechSingularSmallRetraction L U q _ σ).trans ?_
   refine (congrArg (restrictCochainComplexValue L _ _ _)
-    (pi_π_f_pi_lift_smallCochainComplexOfFamilyToSubset_f_apply L U q _ c)).trans ?_
+    (pi_π_f_cechSingularCosimplicialSmallCoaugmentation_f_apply L U q _ c)).trans ?_
   exact restrictCochainComplexValue_smallCochainComplexOfFamilyToSubset L U _ σ _ c
 
 private lemma cons_comp_δ_zero {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) :
@@ -434,8 +401,7 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
     ((cechSingularCosimplicial L U).map (SimplexCategory.δ (n := 0) 1)).f q ≫
       cechSingularExtraCodegeneracy L U 0 q =
     cechSingularSmallRetraction L U q ≫
-      (Pi.lift fun a : Fin 1 → ι ↦ smallCochainComplexOfFamilyToSubset L
-        (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)).f q := by
+      (cechSingularCosimplicialSmallCoaugmentation L U).f q := by
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ cechSingularCosimplicial_obj_X_ext L U
     fun a ↦ cochainComplex_ext _ fun τ ↦ ?_)
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, cochainComplexEval_cechSingularExtraCodegeneracy,
@@ -445,7 +411,7 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
       (exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex U ⟨_,
         TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
           (openCoverTupleIntersection_subset U a 0) τ⟩) x,
-    pi_π_f_pi_lift_smallCochainComplexOfFamilyToSubset_f_apply,
+    pi_π_f_cechSingularCosimplicialSmallCoaugmentation_f_apply,
     cochainComplexEval_smallCochainComplexOfFamilyToSubset,
     smallCochainComplexOfFamilyEval_cechSingularSmallRetraction]
 
@@ -457,7 +423,7 @@ noncomputable def cechSingularSmallAugmentedRowExtraCodegeneracy (q : ℕ) :
   s' := cechSingularSmallRetraction L U q
   s n := cechSingularExtraCodegeneracy L U n q
   ε_comp_s' := (congrArg (· ≫ _) (cechSingularSmallAugmentedRow_hom_app_zero L U q)).trans
-    (pi_lift_f_comp_cechSingularSmallRetraction L U q)
+    (cechSingularCosimplicialSmallCoaugmentation_f_comp_cechSingularSmallRetraction L U q)
   δ₁_comp_s₀ := (δ_one_comp_cechSingularExtraCodegeneracy L U q).trans
     (congrArg (_ ≫ ·) (cechSingularSmallAugmentedRow_hom_app_zero L U q).symm)
   δ₀_comp_s n := δ_zero_comp_cechSingularExtraCodegeneracy L U n q
@@ -491,12 +457,11 @@ lemma cechSingularSmallRowHomotopyEquiv_hom (q : ℕ) :
       (CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv_hom _)).trans
       ((AlgebraicTopology.AlternatingCofaceMapComplex.ε_app_f_zero _).trans
         (cechSingularSmallAugmentedRow_hom_app_zero L U q)))).trans ?_)
-  refine cechSingularBicomplex_X_X_hom_ext L U fun a ↦ (Category.assoc _ _ _).trans ?_
-  refine (congrArg (_ ≫ ·)
-    (cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f L U q 0 a)).trans ?_
-  exact ModuleCat.hom_ext (LinearMap.ext fun c ↦
-    (pi_π_f_pi_lift_smallCochainComplexOfFamilyToSubset_f_apply L U q a c).trans
-    (cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply L U a q c).symm)
+  refine (congrArg (· ≫ _)
+    (cechSingularSmallCoaugmentation_f_comp_cechSingularBicomplexRowIso_hom_f L U q).symm).trans ?_
+  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    ((HomologicalComplex.comp_f _ _ 0).symm.trans (congrArg (fun f ↦ HomologicalComplex.Hom.f f 0)
+      (cechSingularBicomplexRowIso L U q).hom_inv_id))).trans (Category.comp_id _))
 
 /-- **The rows coaugmented by the small cochains are exact.** For every family `U` of opens, with
 no covering hypothesis, and every singular degree `q`, the coaugmentation of the row of degree `q`
