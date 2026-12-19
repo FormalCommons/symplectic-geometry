@@ -72,13 +72,11 @@ universe u
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomologicalComplex
 
-
 namespace SymplecticGeometry
 
 namespace circleChains
 
 open CirclePair circleBorel
-
 
 variable (R : Type u) [CommRing R] (P : CirclePair.{u}) (Q : TopPair.{u})
 
@@ -147,6 +145,7 @@ lemma whiskerRight_comp_baseShuffle :
           (TopPair.ofSubsetMap (𝟙 Q.fst) (Set.mapsTo_id _))) (curriedTensor (ModuleCat.{u} R))
         (.down ℕ) := by
     rw [← mapBifunctorMap_comp, Category.id_comp, ← hid, Category.comp_id, app_eq_ofSubsetMap]
+    -- `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)` by definition.
     rfl
   simp only [tensorHom_eq_mapBifunctorMap] at hn
   simp only [baseShuffle, totalShuffle, tensorHom_eq_mapBifunctorMap]
@@ -251,8 +250,8 @@ section Naturality
 variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
 
 /-- The shuffle map of `TopCat.singularChainComplexFunctorShufflePair` for the pairs `(X, A)` and
-`(Z, Z')`, read through `TopPair.isoOfSubsetRange` and with the coefficients `R ⊗ R ≅ R`, is
-natural in maps `(X, A) ⟶ (X', A')` and `(Z, Z') ⟶ (Z'', Z''')`. -/
+`Q`, read through `TopPair.isoOfSubsetRange` and with the coefficients `R ⊗ R ≅ R`, is
+natural in maps `(X, A) ⟶ (X', A')` and `Q ⟶ Q'`. -/
 @[reassoc]
 lemma isoOfSubsetRange_shufflePair_naturality {X X' : TopCat.{u}} {A : Set X} {A' : Set X'}
     (h : X ⟶ X') (hh : Set.MapsTo h A A') (f' : Q ⟶ Q') :
