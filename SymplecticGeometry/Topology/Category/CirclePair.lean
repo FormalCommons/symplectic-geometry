@@ -431,13 +431,8 @@ a morphism `ofActionFunctor X S hS hGS ⟶ ofActionFunctor Y T hT hGT` whose com
 morphism of circle pairs `ofHom f hf hfS`. -/
 def ofActionFunctorHom (f : X ⟶ Y) (hf : ∀ (z : Circle) (x : X), f (z • x) = z • f x)
     (hGf : ∀ (g : G) (x : X), f (g • x) = g • f x) (hfS : Set.MapsTo f S T) :
-    ofActionFunctor X S hS hGS ⟶ ofActionFunctor Y T hT hGT where
-  app _ := ofHom f hf hfS
-  naturality x y g := by
-    obtain rfl : x = SingleObj.star _ := rfl
-    obtain rfl : y = SingleObj.star _ := rfl
-    revert g
-    intro (g : G)
+    ofActionFunctor X S hS hGS ⟶ ofActionFunctor Y T hT hGT :=
+  SingleObj.natTrans (ofHom f hf hfS) fun (g : G) ↦ by
     rw [ofActionFunctor_map, ofActionFunctor_map]
     -- Both composites are `ofHom` of `x ↦ f (g • x) = g • f x`.
     let a := TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩
@@ -485,6 +480,14 @@ lemma forget_map_ofActionFunctorHom_app_fst_apply' (f : X ⟶ Y)
       (hGT := hGT) f hf hGf hfS).app P)) x =
       (ofHomeomorph Y T hT).symm (f (ofHomeomorph X S hS x)) :=
   forget_map_ofActionFunctorHom_app_fst_apply f hf hGf hfS P x
+
+/-- `ofActionFunctorHom` sends the identity of `X` to the identity. -/
+@[simp]
+lemma ofActionFunctorHom_id (hS' : Set.MapsTo (𝟙 X : X ⟶ X) S S) :
+    ofActionFunctorHom (hS := hS) (hT := hS) (hGS := hGS) (hGT := hGS) (𝟙 X) (fun _ _ ↦ rfl)
+      (fun _ _ ↦ rfl) hS' = 𝟙 _ := by
+  ext : 2
+  exact ofHom_id (fun _ _ ↦ rfl) hS'
 
 @[reassoc]
 lemma ofActionFunctorHom_comp (f : X ⟶ Y) (hf : ∀ (z : Circle) (x : X), f (z • x) = z • f x)
@@ -535,18 +538,18 @@ lemma forget_map_ofActionFunctorMap_app_fst_apply' (h : S ⊆ T) (Y : SingleObj 
   forget_map_ofActionFunctorMap_app_fst_apply X hS hT hGS hGT h Y x
 
 @[simp]
-lemma ofActionFunctorMap_refl : ofActionFunctorMap X hS hS hGS hGS subset_rfl = 𝟙 _ := by
-  ext Y : 2
-  rw [NatTrans.id_app, ofActionFunctorMap_app]
-  exact ofHom_id _ _
+lemma ofActionFunctorMap_refl : ofActionFunctorMap X hS hS hGS hGS subset_rfl = 𝟙 _ :=
+  ofActionFunctorHom_id _
 
 @[reassoc (attr := simp)]
 lemma ofActionFunctorMap_comp_ofActionFunctorMap (h : S ⊆ T) (h' : T ⊆ U) :
     ofActionFunctorMap X hS hT hGS hGT h ≫ ofActionFunctorMap X hT hU hGT hGU h' =
-      ofActionFunctorMap X hS hU hGS hGU (h.trans h') := by
-  ext Y : 2
-  rw [NatTrans.comp_app, ofActionFunctorMap_app, ofActionFunctorMap_app, ofActionFunctorMap_app]
-  exact ofHom_comp (𝟙 X) (fun _ _ ↦ rfl) h (𝟙 X) (fun _ _ ↦ rfl) h'
+      ofActionFunctorMap X hS hU hGS hGU (h.trans h') :=
+  -- The right side of `ofActionFunctorHom_comp` is `ofActionFunctorHom (𝟙 X ≫ 𝟙 X) …`, which is
+  -- `ofActionFunctorHom (𝟙 X) …` by definition in `TopCat`. A rewrite cannot do this step: the
+  -- proof arguments `fun _ _ ↦ rfl` typecheck only up to unfolding `𝟙 X`.
+  ofActionFunctorHom_comp (𝟙 X) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) h (𝟙 X) (fun _ _ ↦ rfl)
+    (fun _ _ ↦ rfl) h'
 
 /-- **The circle pairs along an equivariant family of supports.** For a space `X` with a jointly
 continuous action of `Circle` and a commuting action of a monoid `G` by continuous maps, and a
