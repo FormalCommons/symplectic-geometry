@@ -8,8 +8,10 @@ module
 public import Mathlib.Logic.Relation
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Pseudomanifold conditions on simplicial complexes
@@ -55,6 +57,18 @@ dimension this adds no simplex of the dimension of the orientation.
   `AbstractSimplicialComplex.pseudomanifoldBoundary_standardSuccSimplexBoundary_one`: the boundary
   of the standard `2`-simplex, a triangulated circle, is a pseudomanifold of dimension `1` with
   empty boundary.
+* `PreAbstractSimplicialComplex.pseudomanifoldBoundary_map`,
+  `PreAbstractSimplicialComplex.isPseudomanifold_map_iff`: an injective relabeling carries the
+  boundary subcomplex to the boundary subcomplex, and a strictly monotone one keeps and reflects
+  the pseudomanifold conditions. The orientation condition is moved along Tau Ceti's
+  `TauCeti.OrderedSimplicialChain.map`, which commutes with the boundary.
+  The step that writes this chain map as `Finsupp.lmapDomain` of the map on cells follows
+  Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, which does the same
+  for the inclusion of a subcomplex.
+* `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
+  `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
+  `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
+  of `ι`.
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
   `[a, b]` with `a < b` is `[b] - [a]`.
 
@@ -131,6 +145,95 @@ variable {K k} in
 theorem facetAdj_iff {σ σ' : Finset ι} :
     K.FacetAdj k σ σ' ↔ ∃ τ ∈ K, τ.card = k ∧ σ ∈ K.cofacets k τ ∧ σ' ∈ K.cofacets k τ :=
   Iff.rfl
+
+section Map
+
+/-! ### Injective relabelings -/
+
+variable {K k} {κ : Type*} [DecidableEq κ] {f : ι → κ}
+
+/-- Under an injective relabeling, the `k`-simplices of the image that contain the image of `τ`
+are the images of the `k`-simplices that contain `τ`. -/
+theorem cofacets_map_image (hf : Function.Injective f) (τ : Finset ι) :
+    (K.map f).cofacets k (τ.image f) = Finset.image f '' K.cofacets k τ := by
+  ext σ'
+  simp only [mem_cofacets, Set.mem_image]
+  constructor
+  · rintro ⟨hσ', hcard, hτσ⟩
+    obtain ⟨σ, hσ, rfl⟩ := mem_map_iff.mp hσ'
+    refine ⟨σ, ⟨hσ, ?_, (Finset.image_subset_image_iff hf).mp hτσ⟩, rfl⟩
+    rwa [Finset.card_image_of_injective _ hf] at hcard
+  · rintro ⟨σ, ⟨hσ, hcard, hτσ⟩, rfl⟩
+    exact ⟨mem_map_iff.mpr ⟨σ, hσ, rfl⟩, by rwa [Finset.card_image_of_injective _ hf],
+      Finset.image_subset_image hτσ⟩
+
+/-- An injective relabeling keeps the number of `k`-simplices containing a face. -/
+theorem ncard_cofacets_map_image (hf : Function.Injective f) (τ : Finset ι) :
+    ((K.map f).cofacets k (τ.image f)).ncard = (K.cofacets k τ).ncard := by
+  rw [cofacets_map_image hf, Set.ncard_image_of_injective _ (Finset.image_injective hf)]
+
+/-- The boundary subcomplex of an injective relabeling is the relabeled boundary subcomplex. -/
+theorem pseudomanifoldBoundary_map (hf : Function.Injective f) :
+    (K.map f).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).map f := by
+  refine SetLike.ext fun σ' => ?_
+  rw [mem_pseudomanifoldBoundary, mem_map_iff]
+  constructor
+  · rintro ⟨hne, τ', hτ', hcard, h1, hστ⟩
+    obtain ⟨τ, hτ, rfl⟩ := mem_map_iff.mp hτ'
+    obtain ⟨σ, hσ, rfl⟩ := Finset.subset_image_iff.mp hστ
+    refine ⟨σ, mem_pseudomanifoldBoundary.mpr ⟨hne.of_image, τ, hτ, ?_, ?_, hσ⟩, rfl⟩
+    · rwa [Finset.card_image_of_injective _ hf] at hcard
+    · rwa [ncard_cofacets_map_image hf] at h1
+  · rintro ⟨σ, hσ, rfl⟩
+    obtain ⟨hne, τ, hτ, hcard, h1, hστ⟩ := mem_pseudomanifoldBoundary.mp hσ
+    exact ⟨hne.image f, τ.image f, mem_map_iff.mpr ⟨τ, hτ, rfl⟩,
+      by rwa [Finset.card_image_of_injective _ hf], by rwa [ncard_cofacets_map_image hf],
+      Finset.image_subset_image hστ⟩
+
+/-- Under an injective relabeling, the images of two finite sets are adjacent exactly when the
+sets are. -/
+theorem facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' : Finset ι} :
+    (K.map f).FacetAdj k (σ.image f) (σ'.image f) ↔ K.FacetAdj k σ σ' := by
+  constructor
+  · rintro ⟨τ', hτ', hcard, h, h'⟩
+    obtain ⟨τ, hτ, rfl⟩ := mem_map_iff.mp hτ'
+    rw [cofacets_map_image hf, (Finset.image_injective hf).mem_set_image] at h h'
+    exact ⟨τ, hτ, by rwa [Finset.card_image_of_injective _ hf] at hcard, h, h'⟩
+  · rintro ⟨τ, hτ, hcard, h, h'⟩
+    refine ⟨τ.image f, mem_map_iff.mpr ⟨τ, hτ, rfl⟩,
+      by rwa [Finset.card_image_of_injective _ hf], ?_, ?_⟩ <;>
+    rw [cofacets_map_image hf] <;> exact Set.mem_image_of_mem _ ‹_›
+
+/-- Under an injective relabeling, the images of two finite sets are joined by a chain of
+adjacent `k`-simplices exactly when the sets are. -/
+theorem reflTransGen_facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' : Finset ι} :
+    Relation.ReflTransGen ((K.map f).FacetAdj k) (σ.image f) (σ'.image f) ↔
+      Relation.ReflTransGen (K.FacetAdj k) σ σ' := by
+  refine ⟨fun h => ?_, fun h => h.lift _ fun _ _ hab => (facetAdj_map_image_iff hf).mpr hab⟩
+  suffices key : ∀ b', Relation.ReflTransGen ((K.map f).FacetAdj k) (σ.image f) b' →
+      ∀ b, b' = b.image f → Relation.ReflTransGen (K.FacetAdj k) σ b from key _ h σ' rfl
+  intro b' h
+  induction h with
+  | refl =>
+    intro b hb
+    obtain rfl := Finset.image_injective hf hb
+    exact .refl
+  | tail _ hadj ih =>
+    rintro b rfl
+    obtain ⟨τ, hτ, hτk, hc, hb⟩ := hadj
+    obtain ⟨c, -, rfl⟩ := mem_map_iff.mp hc.1
+    exact (ih c rfl).tail ((facetAdj_map_image_iff hf).mp ⟨τ, hτ, hτk, hc, hb⟩)
+
+/-- If `S` contains every vertex of `K`, the boundary subcomplex of `K.restrict S` is the
+restriction of that of `K`. -/
+theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : ∀ v, {v} ∈ K → v ∈ S) :
+    (K.restrict S).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).restrict S := by
+  classical
+  rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
+    ← pseudomanifoldBoundary_map Subtype.val_injective,
+    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+
+end Map
 
 variable [LinearOrder ι]
 
@@ -238,6 +341,147 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
       exact ⟨Finset.card_pos.mp (by rw [(e.face j).property]; omega), e.face_val_ssubset j⟩
 
 end Simplex
+
+section OrderedMap
+
+/-! ### Strictly monotone relabelings and restrictions -/
+
+open AbstractSimplicialComplex
+
+variable {K k} {κ : Type*} [LinearOrder κ] {f : ι → κ}
+
+/-- A vertex map `f`, as a simplicial map from the complex that carries the ordered chains of `K`
+to the one that carries those of `K.map f`. -/
+private def addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+    SimplicialMap (addSingletons ι K).toPreAbstractSimplicialComplex
+      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex where
+  toFun := f
+  map_face' σ hσ := by
+    rcases (mem_addSingletons K).mp hσ with h | ⟨v, rfl⟩
+    · exact (mem_addSingletons _).mpr (Or.inl (mem_map_iff.mpr ⟨σ, h, rfl⟩))
+    · exact (mem_addSingletons _).mpr (Or.inr ⟨f v, Finset.image_singleton f v⟩)
+
+omit [LinearOrder ι] in
+private theorem coe_addSingletonsMap : ⇑(addSingletonsMap K f) = f := (rfl)
+
+/-- The image of a cell under a strictly monotone vertex map. -/
+private abbrev cellMap (hf : StrictMono f) (m : ℕ) (c : RealizationCell (addSingletons ι K) m) :
+    RealizationCell (addSingletons κ (K.map f)) m :=
+  c.map (addSingletonsMap K f) (by rw [coe_addSingletonsMap]; exact hf.injective.injOn)
+
+private theorem val_cellMap (hf : StrictMono f) (m : ℕ)
+    (c : RealizationCell (addSingletons ι K) m) :
+    (cellMap hf m c).val.val = c.val.val.image f := by
+  rw [RealizationCell.map_face,
+    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply,
+    coe_addSingletonsMap]
+
+private theorem cellMap_injective (hf : StrictMono f) (m : ℕ) :
+    Function.Injective (cellMap (K := K) hf m) := fun c d h =>
+  RealizationCell.ext (Finset.image_injective hf.injective (by
+    rw [← val_cellMap hf, ← val_cellMap hf, h]))
+
+/-- In positive degree, every cell of `K.map f` is the image of a cell of `K`. -/
+private theorem cellMap_surjective (hf : StrictMono f) (n : ℕ) :
+    Function.Surjective (cellMap (K := K) hf (n + 1)) := by
+  intro d
+  rcases (mem_addSingletons _).mp d.val.property with h | ⟨v, hv⟩
+  · obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp h
+    refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
+    · rw [← Finset.card_image_of_injective σ hf.injective, he, d.property]
+    · rw [val_cellMap, he]
+  · have := d.property
+    rw [hv, Finset.card_singleton] at this
+    omega
+
+/-- The chain map of `addSingletonsMap K f` moves each cell to its image cell. -/
+private theorem map_addSingletonsMap (hf : StrictMono f) (m : ℕ) :
+    OrderedSimplicialChain.map ℤ (addSingletonsMap K f) m =
+      Finsupp.lmapDomain ℤ ℤ (cellMap hf m) := by
+  refine Finsupp.lhom_ext' fun c => LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Finsupp.lmapDomain_apply,
+    Finsupp.mapDomain_single]
+  refine OrderedSimplicialChain.map_single_of_strictMonoOn _ c ?_ 1
+  rw [coe_addSingletonsMap]
+  exact hf.strictMonoOn _
+
+private theorem isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ)
+    (c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) :
+    (K.map f).IsCoherentOrientation n
+        (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c) ↔
+      K.IsCoherentOrientation n c := by
+  rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
+    OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply, map_addSingletonsMap hf,
+    map_addSingletonsMap hf, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
+    Finsupp.mapDomain_support_of_injective (cellMap_injective hf n)]
+  refine and_congr ⟨fun h σ => ?_, fun h d => ?_⟩ ?_
+  · simpa only [Finsupp.mapDomain_apply_of_injective (cellMap_injective hf _)] using
+      h (cellMap hf _ σ)
+  · obtain ⟨σ, rfl⟩ := cellMap_surjective hf n d
+    rw [Finsupp.mapDomain_apply_of_injective (cellMap_injective hf _)]
+    exact h σ
+  · simp only [Finset.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    refine forall₂_congr fun τ _ => ?_
+    rw [val_cellMap, pseudomanifoldBoundary_map hf.injective, image_mem_map_iff hf.injective]
+
+/-- A strictly monotone relabeling has a coherent orientation exactly when the complex has one. -/
+theorem exists_isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ) :
+    (∃ c, (K.map f).IsCoherentOrientation n c) ↔ ∃ c, K.IsCoherentOrientation n c := by
+  refine ⟨fun ⟨c', h⟩ => ?_, fun ⟨c, h⟩ => ⟨_, (isCoherentOrientation_map_iff hf n c).mpr h⟩⟩
+  refine ⟨Finsupp.comapDomain (cellMap hf (n + 1)) c' (cellMap_injective hf _).injOn,
+    (isCoherentOrientation_map_iff hf n _).mp ?_⟩
+  rwa [map_addSingletonsMap hf, Finsupp.lmapDomain_apply,
+    Finsupp.mapDomain_comapDomain _ (cellMap_injective hf _) c'
+      fun d _ => cellMap_surjective hf n d]
+
+/-- A strictly monotone relabeling of `K` is a pseudomanifold of dimension `k` exactly when `K`
+is. Its boundary is the relabeled boundary of `K` (`pseudomanifoldBoundary_map`). -/
+theorem isPseudomanifold_map_iff (hf : StrictMono f) :
+    (K.map f).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
+  have hcard (σ : Finset ι) : (σ.image f).card = σ.card := Finset.card_image_of_injective _
+    hf.injective
+  have hmem (σ : Finset ι) : σ.image f ∈ K.map f ↔ σ ∈ K := image_mem_map_iff hf.injective
+  constructor
+  · intro h
+    refine ⟨(isPure_map_iff f hf.injective).mp h.isPure, ?_, fun τ hτ hτk => ?_,
+      fun σ hσ hσk σ' hσ' hσ'k => ?_, fun n hn => ?_⟩
+    · obtain ⟨σ', hσ', hc⟩ := h.exists_facet
+      obtain ⟨σ, hσ, rfl⟩ := mem_map_iff.mp hσ'
+      exact ⟨σ, hσ, hcard σ ▸ hc⟩
+    · simpa only [ncard_cofacets_map_image hf.injective] using
+        h.ncard_cofacets _ ((hmem τ).mpr hτ) ((hcard τ).trans hτk)
+    · exact (reflTransGen_facetAdj_map_image_iff hf.injective).mp
+        (h.facets_connected _ ((hmem σ).mpr hσ) ((hcard σ).trans hσk) _ ((hmem σ').mpr hσ')
+          ((hcard σ').trans hσ'k))
+    · exact (exists_isCoherentOrientation_map_iff hf n).mp (h.exists_isCoherentOrientation n hn)
+  · intro h
+    refine ⟨(isPure_map_iff f hf.injective).mpr h.isPure, ?_, fun τ' hτ' hτk => ?_,
+      fun σ₁ hσ₁ hσk σ₂ hσ₂ hσ'k => ?_, fun n hn => ?_⟩
+    · obtain ⟨σ, hσ, hc⟩ := h.exists_facet
+      exact ⟨σ.image f, (hmem σ).mpr hσ, (hcard σ).trans hc⟩
+    · obtain ⟨τ, hτ, rfl⟩ := mem_map_iff.mp hτ'
+      simpa only [ncard_cofacets_map_image hf.injective] using
+        h.ncard_cofacets τ hτ ((hcard τ).symm.trans hτk)
+    · obtain ⟨σ, hσ, rfl⟩ := mem_map_iff.mp hσ₁
+      obtain ⟨σ', hσ', rfl⟩ := mem_map_iff.mp hσ₂
+      exact (reflTransGen_facetAdj_map_image_iff hf.injective).mpr
+        (h.facets_connected σ hσ ((hcard σ).symm.trans hσk) σ' hσ' ((hcard σ').symm.trans hσ'k))
+    · exact (exists_isCoherentOrientation_map_iff hf n).mpr (h.exists_isCoherentOrientation n hn)
+
+end OrderedMap
+
+section Restrict
+
+variable {K k} {S : Set ι}
+
+/-- If `S` contains every vertex of `K`, then `K.restrict S`, with the order of `S` induced from
+`ι`, is a pseudomanifold of dimension `k` exactly when `K` is. -/
+theorem isPseudomanifold_restrict_iff (hS : ∀ v, {v} ∈ K → v ∈ S) :
+    (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
+  rw [← isPseudomanifold_map_iff (Subtype.val_strictMono (· ∈ S)),
+    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+
+end Restrict
 
 end PreAbstractSimplicialComplex
 
