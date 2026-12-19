@@ -34,7 +34,7 @@ finite types.
   components and branches is trivial.
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_combinatorialAction_eq_one`: if
   moreover that action is trivial, the ordered automorphism group is trivial.
-* `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_two_lt_encard`: a curve with one
+* `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`: a curve with one
   component, biholomorphic to the Riemann sphere, no node and at least three special points has no
   ordered automorphism but the identity.
 
@@ -98,8 +98,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {H : Type*} [Top
 /-- **A smooth rational curve with three special points is rigid.** If a marked curve has at most
 one component, biholomorphic to the Riemann sphere, and no node, and every component carries at
 least three special points, then the identity is its only automorphism fixing every mark. -/
-theorem subsingleton_ordered_of_two_lt_encard [Subsingleton ι] [IsEmpty Flag] (hn : n ≠ 0)
-    (e : ∀ i, X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ OnePoint ℂ) (h : ∀ i, 2 < (m.specialPoints i).encard) :
+theorem subsingleton_ordered_of_forall_two_lt_encard [Subsingleton ι] [IsEmpty Flag]
+    (hn : n ≠ 0) (e : ∀ i, X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ OnePoint ℂ)
+    (h : ∀ i, 2 < (m.specialPoints i).encard) :
     Subsingleton (ordered I n m) := by
   have (i : ι) : ConnectedSpace (X i) :=
     (e i).symm.surjective.connectedSpace (e i).symm.continuous

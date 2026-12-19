@@ -306,8 +306,8 @@ theorem isStable_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) : (ofConfig p).
 identity** that fixes every mark. -/
 theorem subsingleton_ordered_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) :
     Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ (ofConfig p).markingSumEmpty) :=
-  AuxiliaryAut.subsingleton_ordered_of_two_lt_encard (by simp) (fun _ ↦ Diffeomorph.refl _ _ _)
-    fun v ↦ (specialPoints_markingSumEmpty _ v).symm ▸
+  AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
+    (fun _ ↦ Diffeomorph.refl _ _ _) fun v ↦ (specialPoints_markingSumEmpty _ v).symm ▸
       (isStable_iff_forall_two_lt_encard _).1 (isStable_ofConfig p h) v
 
 /-! ### Projections of the marks onto the components -/

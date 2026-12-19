@@ -24,7 +24,7 @@ trivial group, its family is the trivial family of the Riemann sphere and its cu
 with the three ordered marks `0`, `1`, `∞`, built as the one-component curve
 `SymplecticGeometry.StableCurve.TreeCurve.ofConfig` of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`. This curve has no automorphism but the identity, by
-`TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_two_lt_encard`, since it has one
+`TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`, since it has one
 component, no node and three special points.
 
 No auxiliary mark is used: with two or more auxiliary marks among three, the Möbius maps that
@@ -104,9 +104,9 @@ theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePoin
 
 /-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
 fixes the marks, since there are no auxiliary marks, and the curve has one component, no node and
-three special points (`AuxiliaryAut.subsingleton_ordered_of_two_lt_encard`). -/
+three special points (`AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`). -/
 instance : Subsingleton (AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) := by
-  have := AuxiliaryAut.subsingleton_ordered_of_two_lt_encard (by simp)
+  have := AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
     (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) two_lt_encard_specialPoints_threePointedSphere
   have hord (e : AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) :
       e ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking :=
