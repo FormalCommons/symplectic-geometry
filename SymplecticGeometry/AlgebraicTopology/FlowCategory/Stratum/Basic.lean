@@ -39,6 +39,8 @@ along some of the vertices of `σ`.
   `s₂` (`Stratum.factors_prod`), and those of `s` (`Stratum.factors_face`). The vertices and
   cut points of `Stratum.prod h s₁ s₂` are Tau Ceti's gluing `EndpointGluing.map` of those of
   `s₁` and `s₂`.
+* `Stratum.face_face`: the strata given by two face maps omitting the same two vertices of
+  `t.σ`, in either order, are the same.
 
 ## References
 
@@ -590,6 +592,23 @@ lemma factors_face : (s.face h).factors = s.factors := by
   congr 1; funext i; simp [factor_face]
 
 end face
+
+/-- The strata given by two face maps, omitting the interior vertices `j < k` of `t.σ` first `k`
+and then `j`, or first `j` and then `k - 1`, are the same, as the identity
+`FlowModule.face_face` of a flow module asks of its face maps. -/
+protected theorem face_face {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) (s : Stratum t₂) :
+    (s.face h₂).face h₁ = (s.face h₄).face h₃ := by
+  have he := Triple.IsFace.emb_trans_emb hjk h₁ h₂ h₃ h₄
+  refine ext_of_vertices_cuts ?_ ?_
+  · simp only [vertices_face, Set.image_image]
+    exact congrArg (· '' s.vertices) (funext (DFunLike.congr_fun he))
+  · simp only [cuts_face, Set.image_image]
+    refine congrArg (· '' s.cuts) (funext fun x ↦ Sigma.ext ?_ ?_)
+    · simpa using DFunLike.congr_fun he x.1
+    · simp only [Sigma.snd_map]
+      exact (Generators.cast_heq _ _).trans ((Generators.cast_heq _ _).trans
+        ((Generators.cast_heq _ _).trans (Generators.cast_heq _ _)).symm)
 
 /-! #### The stratum from a product map -/
 
