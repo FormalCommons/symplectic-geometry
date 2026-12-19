@@ -562,7 +562,7 @@ theorem exists_startVertex_eq_endVertex_eq_tan_eq {a b : Fin (n + 1)} (hab : b �
   have harc (k : Fin n) (h0 : n ≤ a + k) (h1 : ¬n ≤ b + k) :
       0 < 2 / π * arctan (T k) ∧ 2 / π * arctan (T k) < 1 :=
     ⟨mul_pos (by positivity) (arctan_pos.2 (hT k h0 h1)),
-      (two_div_pi_mul_arctan_mem_Ico (hT k h0 h1).le).2⟩
+      (two_div_pi_mul_arctan_mem_Ioo _).2⟩
   have hxmov (k : Fin n) (h1 : ¬n ≤ b + k) (h0 : n ≤ a + k) :
       x k = 2 / π * arctan (T k) := by
     simp only [x, h1, h0, ↓reduceIte]
