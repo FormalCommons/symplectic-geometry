@@ -354,6 +354,13 @@ theorem Iso.coe_mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
 theorem Iso.apply_point (e : C.Iso C') (l : L) : e (C.marking.point l) = C'.marking.point l := by
   simpa only [markingSumEmpty_point_inl] using e.apply_inl l
 
+/-- An isomorphism carries the component of the mark of each label to the component of the mark
+of the same label. -/
+@[simp]
+theorem Iso.vertexEquiv_fst_point (e : C.Iso C') (l : L) :
+    e.toIso.vertexEquiv (C.marking.point l).1 = (C'.marking.point l).1 := by
+  rw [← NodalGluing.Iso.fst_apply, AuxiliaryIso.coe_toIso, Iso.apply_point]
+
 /-- **Isomorphisms of stable trees of spheres are unique.** If `C` is stable, there is at most one
 isomorphism `C ≅ C'`: two of them differ by an automorphism of `C` that fixes every mark, which
 is the identity (`subsingleton_ordered_of_isStable`). -/
