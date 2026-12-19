@@ -454,12 +454,6 @@ private lemma flagBicomplexXIso_inv_flagBicomplexExtendIso_hom
   exact HomologicalComplex₂.extendXIso_inv_f_extendMap_f_f_extendFunctorObjXXIso_hom A.flagComplex
     (flagComplexCompIso ((ComplexShape.embeddingUpIntLE N).extendFunctor D) A).hom _ hk
 
-private instance (A : IntervalDiagram S (ChainComplex D ℕ)) (N : ℤ) :
-    ((HomologicalComplex₂.extendFunctor D (ComplexShape.embeddingUpIntLE 0)
-        (ComplexShape.embeddingUpIntLE N)).obj A.flagComplex).HasTotal (ComplexShape.up ℤ) :=
-  HomologicalComplex₂.hasTotal_extendFunctor_obj
-    (ComplexShape.areTotalCompatible_embeddingUpIntLE_zero N) _
-
 /-- **The homotopy colimit agrees with Tau Ceti's total in the bounded case.** For an interval
 diagram `A` of chain complexes indexed by `ℕ`, read as cochain complexes in degrees `N - •`
 through `ComplexShape.embeddingUpIntLE N`, the homotopy colimit is Tau Ceti's total

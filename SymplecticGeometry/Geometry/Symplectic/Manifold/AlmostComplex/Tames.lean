@@ -13,6 +13,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import TauCeti.Topology.VectorBundle.Bilinear
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.FiniteDimensional
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Symplectic.AlmostComplex
 
@@ -23,6 +24,8 @@ Let `σ` be a smooth two-form on a manifold `M` that tames two smooth almost com
 `J` and `K`. Tau Ceti's `TauCeti.SmoothTwoForm.Tames.injective_add` shows that `J + K` is
 injective on every tangent space. This file draws pointwise consequences.
 
+* For a finite-dimensional model, `J + K` is invertible at every point, so each of `J`, `K` lies
+  in the Cayley chart of the other (`TauCeti.SmoothTwoForm.Tames.isUnit_toEndomorphism_add`).
 * At no point is `J` equal to `-K`, as soon as the tangent spaces are nonzero
   (`TauCeti.SmoothAlmostComplexStructure.ne_neg_of_tames`). For the Riemann sphere, with `K` the
   complex structure, this says that `J` is nowhere `-i`.
@@ -65,6 +68,7 @@ and Tau Ceti's `TauCeti.isOpen_setOf_forall_bilinear_apply_endomorphism_pos` app
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.Tames.isUnit_toEndomorphism_add`.
 * `TauCeti.SmoothAlmostComplexStructure.ne_neg_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.injOn_zeroOnePart_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.im_inChart_apply_one_pos_of_tames`.
@@ -190,6 +194,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] (σ : SmoothTwoForm I M)
   {A : ∀ x : M, TangentSpace I x →L[ℝ] TangentSpace I x}
+
+variable {σ} in
+/-- **Structures tamed by a common form lie in each other's Cayley charts**: for a
+finite-dimensional model, if `σ` tames `J₀` and `J`, then `J₀ + J` is invertible at every point. -/
+theorem Tames.isUnit_toEndomorphism_add {J₀ J : SmoothAlmostComplexStructure I M}
+    (h₀ : σ.Tames J₀) (h : σ.Tames J) (x : M) :
+    IsUnit (J₀.toEndomorphism x + J.toEndomorphism x) := by
+  have : FiniteDimensional ℝ (TangentSpace I x) := inferInstanceAs (FiniteDimensional ℝ E)
+  refine ContinuousLinearMap.isUnit_of_isUnit_toLinearMap_of_finiteDimensional ?_
+  exact LinearMap.isUnit_iff_ker_eq_bot _ |>.2 (LinearMap.ker_eq_bot.2 (h₀.injective_add h x))
 
 /-- For a finite-dimensional model, if `σ(v, A x₀ v) > 0` for every nonzero tangent vector `v`
 at `x₀`, and the field `A` of tangent endomorphisms is continuous at `x₀` as a section of
