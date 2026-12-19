@@ -42,7 +42,7 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
   extension to `ℤ` of `cechSingularTotal L U`. It combines the isomorphism above, Tau Ceti's
   change of coefficients `TauCeti.CategoryTheory.cechComplexFunctorMapIso` for extension by zero,
   and the comparison of totals `HomologicalComplex₂.totalExtendIso`.
-* `SymplecticGeometry.cohomologyIsoCechHypercohomology L n`: `H^n(Y; L)` is the Čech
+* `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology L n`: `H^n(Y; L)` is the Čech
   hypercohomology `TauCeti.Topology.cechHypercohomology` in degree `n` of the presheaf of
   `ℤ`-indexed cochain complexes, through Tau Ceti's comparison
   `TauCeti.Topology.cechHypercohomologyAugmentation`.
@@ -64,14 +64,16 @@ hypercohomology of that presheaf, with no hypothesis on `Y`.
   `TauCeti.CategoryTheory.quasiIso_cechTotalComplexAugmentation` does not apply here, since the
   rows of the augmented Čech complex of all cochains are not exact; only those of the cochains on
   simplices small for `U` are.
-* `SymplecticGeometry.isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf`:
-  Tau Ceti's comparison `TauCeti.Topology.cechHypercohomologyAugmentation` is an isomorphism for
-  this presheaf in every degree. Every point-neighbourhood cover covers `Y`, so this follows from
-  the result above and from
+* `isIso_cechHypercohomologyAugmentation_restrictIntCochainComplexPresheaf`, in the namespace
+  `TauCeti.LocalCoefficientSystem`: Tau Ceti's comparison
+  `TauCeti.Topology.cechHypercohomologyAugmentation` is an isomorphism for this presheaf in every
+  degree. Every point-neighbourhood cover covers `Y`, so this follows from the result above and
+  from
   `isIso_homologyMap_cechTotalComplexAugmentation_comp_cechHypercohomologyι_app`, in Tau Ceti's
   namespace `TauCeti.CategoryTheory`.
-* `SymplecticGeometry.cohomologyIsoCechHypercohomology_hom_naturality`: the isomorphism is natural
-  in `L`, by Tau Ceti's `TauCeti.Topology.cechHypercohomologyAugmentation_naturality`.
+* `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology_hom_naturality`: the
+  isomorphism is natural in `L`, by Tau Ceti's
+  `TauCeti.Topology.cechHypercohomologyAugmentation_naturality`.
 
 ## References
 
@@ -341,6 +343,12 @@ theorem quasiIso_cechTotalComplexAugmentation_restrictIntCochainComplexPresheaf
     quasiIso_iff_comp_left] at h
   exact (quasiIso_iff_comp_right _ _).1 h
 
+end SymplecticGeometry
+
+namespace TauCeti.LocalCoefficientSystem
+
+open SymplecticGeometry
+
 section Hypercohomology
 
 variable {R : Type u} [Ring R] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} R Y)
@@ -400,4 +408,4 @@ lemma cohomologyIsoCechHypercohomology_hom_naturality
 
 end Hypercohomology
 
-end SymplecticGeometry
+end TauCeti.LocalCoefficientSystem
