@@ -31,8 +31,7 @@ of `L` over the intersection of a tuple of members of `U` to the singular `0`-co
   the square of chain maps commutes. The proof compares the two sides on each tuple, through
   `cechFlatSectionsToCechSingularTotal_f` and its factors,
   `cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ`, and
-  reduces the comparison to the naturality of the
-  inclusion of flat sections into `0`-cochains,
+  reduces the comparison to the naturality of the inclusion of flat sections into `0`-cochains,
   `flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f`.
 
 ## References
