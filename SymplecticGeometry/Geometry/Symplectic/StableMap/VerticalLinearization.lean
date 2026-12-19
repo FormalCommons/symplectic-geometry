@@ -54,7 +54,9 @@ parameter direction.
   (`SymplecticGeometry.StableMap.mem_realizedPairs_iff`).
 * `SymplecticGeometry.StableMap.realizedLinearizationMap d η u₀ e₀ hu₀ hn`: `linearizationMap`
   on `realizedPairs I d u₀ e₀`, for `u₀` smooth on each component (`hu₀`) and respecting the
-  nodes (`hn`).
+  nodes (`hn`). On a submodule of realized pairs, `linearizationMap` is this map restricted
+  along the inclusion
+  (`SymplecticGeometry.StableMap.linearizationMap_eq_realizedLinearizationMap_comp_inclusion`).
   `SymplecticGeometry.StableMap.isRegularAt_iff_forall_mem_range_realizedLinearizationMap`
   characterizes regular points as those where this one map reaches every smooth antilinear
   section; a regular point respects the nodes
@@ -252,6 +254,13 @@ theorem IsRealizedAt.mem_realizedPairs {d : NodalGluing.FlagPairData ι Flag C}
   rw [realizedPairs_def]
   exact Submodule.subset_span hp
 
+/-- A submodule of pairs that are realized at `(u₀, e₀)` lies in the submodule of realized
+pairs. -/
+theorem le_realizedPairs {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M} {e₀ : E}
+    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) : V ≤ realizedPairs I d u₀ e₀ :=
+  fun p hp ↦ (hV p hp).mem_realizedPairs
+
 /-- **The submodule of realized pairs consists of the realized pairs.** On a σ-compact Hausdorff
 boundaryless smooth manifold `M` modelled on a finite-dimensional space, at a map `u₀` that is
 smooth on each component and takes equal values at the two points of each node, a pair lies in
@@ -444,6 +453,26 @@ theorem realizedLinearizationMap_apply [FiniteDimensional ℝ E'] [T2Space M]
     realizedLinearizationMap d η u₀ e₀ hu₀ hn p z = linearization η u e z :=
   linearizationMap_apply η _ p hu0 he0 hu he hξ hė z
 
+/-- On a submodule `V` of realized pairs, `linearizationMap` is the vertical linearization on all
+realized pairs restricted along the inclusion of `V` into `realizedPairs I d u₀ e₀`. -/
+theorem linearizationMap_eq_realizedLinearizationMap_comp_inclusion [FiniteDimensional ℝ E']
+    [T2Space M] [SigmaCompactSpace M] {d : NodalGluing.FlagPairData ι Flag C}
+    (η : Perturbation C E J) {u₀ : (Σ i, C i) → M} {e₀ : E}
+    (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    {V : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) :
+    linearizationMap d η u₀ e₀ V hV =
+      (realizedLinearizationMap d η u₀ e₀ hu₀ hn).comp
+        (Submodule.inclusion (le_realizedPairs hV)) := by
+  -- a complex curve is a smooth real surface
+  have (i : ι) : IsManifold 𝓘(ℝ, ℂ) 1 (C i) :=
+    IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
+  have hW : ∀ q ∈ realizedPairs I d u₀ e₀, IsRealizedAt I d u₀ e₀ q := fun q hq ↦
+    (mem_realizedPairs_iff hu₀ hn).1 hq
+  rw [realizedLinearizationMap_def hu₀ hn hW]
+  exact linearizationMap_eq_comp_inclusion η hV hW _
+
 omit [I.Boundaryless] in
 /-- At a regular point `(u₀, e₀)`, the map `u₀` takes equal values at the two points of each
 node: the zero section is smooth and antilinear, so regularity gives a family through `u₀` that
@@ -485,13 +514,7 @@ theorem isRegularAt_iff_forall_mem_range_realizedLinearizationMap [FiniteDimensi
   obtain ⟨hu₀, h0, hs⟩ := isRegularAt_iff_forall_exists_mem_range.1 h
   refine ⟨hu₀, h.fstPoint_eq, h0, fun s hsm hsa ↦ ?_⟩
   obtain ⟨V, hV, p, rfl⟩ := hs s hsm hsa
-  -- a complex curve is a smooth real surface
-  have (i : ι) : IsManifold 𝓘(ℝ, ℂ) 1 (C i) :=
-    IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero inferInstance
-  have hW : ∀ q ∈ realizedPairs I d u₀ e₀, IsRealizedAt I d u₀ e₀ q := fun q hq ↦
-    (mem_realizedPairs_iff hu₀ h.fstPoint_eq).1 hq
-  rw [realizedLinearizationMap_def hu₀ h.fstPoint_eq hW,
-    linearizationMap_eq_comp_inclusion η hV hW fun q hq ↦ (hV q hq).mem_realizedPairs,
+  rw [linearizationMap_eq_realizedLinearizationMap_comp_inclusion η hu₀ h.fstPoint_eq hV,
     LinearMap.comp_apply]
   exact LinearMap.mem_range_self _ _
 
