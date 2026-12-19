@@ -35,7 +35,9 @@ The statements are those of Tau Ceti's
 (`TauCeti/Geometry/Manifold/Morse/Gluing/Compactification.lean` and
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`) for the flow of an adapted
 Morse–Smale pseudo-gradient, which Tau Ceti deduces from the density of the unbroken
-trajectories.
+trajectories. The proof that the boundary is closed adapts that of
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
 
 ## Main results
 
@@ -146,8 +148,8 @@ theorem isClosedEmbedding_negGradientBrokenTrajectorySpaceComp
 
 /-- **The boundary of a space of broken trajectories of the negative gradient flow is closed**,
 when `f` has finitely many critical points and none of the countably many levels of `c` is a
-critical value, for any metric: it is the union of the images of finitely many composition maps,
-and each image is closed.
+critical value, for any metric, since finitely many composition maps cover it and each has a
+closed range.
 
 Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary` proves
