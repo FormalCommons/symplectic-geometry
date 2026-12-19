@@ -93,14 +93,12 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
     cases h₂ with
     | @tail v₂ hv₂ hg₂ =>
       have htail₂ := hv₂.flagPoint_fst_eq_iff
-      have hm₂ := hv₂.subsingleton_marks
       by_cases hne : v₁ = v₂
       · subst hne
         exact ⟨_, _, .refl, .refl, ⟨𝟙 _⟩⟩
-      have hatt := fst_flagPoint_ne_of_tail_of_tail _ C.marking hrange hne htail₁ hm₁ hg₁ htail₂
-        hm₂ hg₂
-      obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractTail_iso htail₁ hm₁ htail₂
-        hm₂ hne ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mpr hatt) hg₁ hg₂
+      have hatt := fst_flagPoint_ne_of_tail_of_tail _ C.marking hrange hne hv₁ hg₁ hv₂ hg₂
+      obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractTail_iso hv₁ hv₂ hne
+        ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mpr hatt) hg₁ hg₂
       exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
     | @bridge v₂ hv₂ hg₂ =>
       have hbridge₂ := hv₂.flagPoint_fst_eq_iff
