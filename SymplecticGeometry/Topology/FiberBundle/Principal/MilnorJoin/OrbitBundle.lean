@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Group.Action.Opposite
 public import TauCeti.Topology.Algebra.GroupAction.OrbitTrivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
+import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # Orbit spaces of spaces over Milnor's total space
@@ -78,7 +79,7 @@ theorem mk_mem_milnorOrbitBaseSet_iff (hf_smul : ∀ (g : G) (x : X), f (g • x
   rw [milnorOrbitBaseSet_def]
   refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
   rintro ⟨y, hy, hyx⟩
-  obtain ⟨g, rfl⟩ := Quotient.exact hyx
+  obtain ⟨g, rfl⟩ := MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hyx.symm
   rwa [mem_preimage, hf_smul, MilnorTotalSpace.smul_mem_coordSet_iff'] at hy
 
 /-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
