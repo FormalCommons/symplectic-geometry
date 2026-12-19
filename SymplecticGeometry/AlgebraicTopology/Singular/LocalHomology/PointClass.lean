@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+import Mathlib.Algebra.Category.ModuleCat.EpiMono
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 import TauCeti.AlgebraicTopology.Singular.Reduced
 
 /-!
@@ -23,6 +25,14 @@ of `x` generates the local homology `H₀(M, M ∖ {x})`.
   the classes of the points of `S`.
 * `TauCeti.epi_localHomologyPointClass_singleton`: the class of `x` is an epimorphism onto
   `H₀(M, M ∖ {x})`.
+* `TauCeti.span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top`: with integer
+  coefficients, the local image at `x` of `[y] - [z]`, where `x` is one of the distinct points `y`
+  and `z`, generates `H₀(M, M ∖ {x})`. Its computation of the local image follows Tau Ceti's
+  private `singularHomologyToLocalHomology_sub_singularHomology₀Section` in
+  `TauCeti/AlgebraicTopology/Singular/CoordinateSphere.lean`, which shows, for coefficients
+  `ModuleCat.of k k`, that the local image of `[x] - [y]` at `x` is the class of `x`. Here the
+  coefficients are `ULift ℤ`, `x` may be either of the two points, and the result is a statement
+  about the span, obtained from the epimorphism above.
 
 ## References
 
@@ -67,5 +77,35 @@ theorem localHomology_zero_hom_ext {S : Set M} {Y : A} {f g : localHomology R S 
 instance epi_localHomologyPointClass_singleton (x : M) :
     Epi (localHomologyPointClass R ({x} : Set M) x) :=
   ⟨fun _ _ h ↦ localHomology_zero_hom_ext R fun _ hy ↦ by rwa [mem_singleton_iff.1 hy]⟩
+
+/-- **Local images of a difference of two points.** If `x` is one of two distinct points `y` and
+`z` of `M`, the image of `[y] - [z]` in the local homology `H₀(M, M ∖ {x}; ℤ)` generates it: it is
+the class of `x`, up to sign. -/
+theorem span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top {x y z : M}
+    (hyz : y ≠ z) (hxyz : x = y ∨ x = z) :
+    ℤ ∙ singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) x 0
+      ((singularHomology₀Section (ModuleCat.of ℤ (ULift.{w} ℤ)) (X := TopCat.of M) y -
+        singularHomology₀Section (ModuleCat.of ℤ (ULift.{w} ℤ)) (X := TopCat.of M) z).hom
+          (ULift.up 1)) = ⊤ := by
+  have hP : ℤ ∙ ConcreteCategory.hom
+      (localHomologyPointClass (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} x) (ULift.up 1) = ⊤ := by
+    have hs := (ModuleCat.epi_iff_surjective
+      (localHomologyPointClass (ModuleCat.of ℤ (ULift.{w} ℤ)) ({x} : Set M) x)).1 inferInstance
+    have h1 : ℤ ∙ (ULift.up 1 : ULift.{w} ℤ) = ⊤ :=
+      (ULift.moduleEquiv (R := ℤ) (M := ℤ)).symm.span_singleton_apply_eq_top_iff.2
+        Ideal.span_singleton_one
+    rw [← Set.image_singleton, ← Submodule.map_span, h1, Submodule.map_top]
+    exact LinearMap.range_eq_top.2 hs
+  rw [ModuleCat.hom_sub, LinearMap.sub_apply]
+  -- `map_sub` does not see the argument as an element of the domain, as the two presentations of
+  -- the homology of `M` agree only up to unfolding, so it is applied explicitly.
+  refine (congrArg (ℤ ∙ · = ⊤) ((singularHomologyToLocalHomology _ x 0).map_sub _ _)).mpr ?_
+  rw [singularHomologyToLocalHomology_singularHomology₀Section,
+    singularHomologyToLocalHomology_singularHomology₀Section]
+  rcases hxyz with rfl | rfl
+  · rw [localHomologyPointClass_eq_zero_of_notMem _ (y := z) hyz.symm]
+    simpa using hP
+  · rw [localHomologyPointClass_eq_zero_of_notMem _ (y := y) hyz]
+    simpa [← Set.neg_singleton, Submodule.span_neg] using hP
 
 end TauCeti
