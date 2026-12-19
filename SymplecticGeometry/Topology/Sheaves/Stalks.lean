@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
+import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Stalks of a pushforward along an inducing map and of a sheaf pullback
@@ -29,6 +30,10 @@ stalks (Tau Ceti's `TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`), so the 
 pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes it on germs
 through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
 
+Finally, a morphism of presheaves that is an isomorphism on a cofinal family of open
+neighbourhoods of `x` is an isomorphism on the stalks at `x`, since by Mathlib's
+`CategoryTheory.Functor.Final.colimIso` the stalk is also the colimit over such a family.
+
 ## Main declarations
 
 * `TopCat.Presheaf.stalkPushforwardIso`: for an inducing map `f`, the isomorphism
@@ -47,6 +52,9 @@ through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushf
   inverse sends the germ at `f x` of a section of `F` to the germ at `x` of its image under the
   unit, and the isomorphism sends that germ back.
 * `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the isomorphism is natural in `F`.
+* `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
+  whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
+  isomorphism on the stalks at `x`.
 -/
 
 public section
@@ -105,6 +113,29 @@ theorem stalkPushforwardIso_hom_naturality {f : X ⟶ Y} (hf : IsInducing f) {F 
     (stalkFunctor C (f x)).map ((pushforward C f).map α) ≫ (stalkPushforwardIso hf G x).hom =
       (stalkPushforwardIso hf F x).hom ≫ (stalkFunctor C x).map α := by
   rw [stalkPushforwardIso_hom, stalkPushforwardIso_hom, stalkPushforward_naturality]
+
+/-- A morphism of presheaves `α : F ⟶ G` induces an isomorphism on the stalks at `x` as soon as
+every open neighbourhood of `x` contains an open neighbourhood `V` of `x` on which the component
+`α_V` is an isomorphism. -/
+theorem isIso_stalkFunctor_map_of_forall_exists_isIso_app {F G : X.Presheaf C} (α : F ⟶ G)
+    {x : X} (h : ∀ W : Opens X, x ∈ W → ∃ V ≤ W, x ∈ V ∧ IsIso (α.app (Opposite.op V))) :
+    IsIso ((stalkFunctor C x).map α) := by
+  let P : ObjectProperty (OpenNhds x)ᵒᵖ := fun V ↦ IsIso (α.app (Opposite.op V.unop.val))
+  have : P.ι.Final := by
+    rw [ObjectProperty.final_ι_iff_of_isFilteredOrEmpty]
+    intro W
+    obtain ⟨V, hVW, hxV, hV⟩ := h W.unop.val W.unop.property
+    exact ⟨Opposite.op ⟨V, hxV⟩, hV, ⟨(homOfLE hVW).op⟩⟩
+  let β := Functor.whiskerLeft (OpenNhds.inclusion x).op α
+  have : ∀ V : P.FullSubcategory, IsIso ((Functor.whiskerLeft P.ι β).app V) := fun V ↦ V.property
+  have : IsIso (Functor.whiskerLeft P.ι β) := NatIso.isIso_of_isIso_app _
+  have e := (Functor.Final.colimIso P.ι (E := C)).hom.naturality β
+  simp only [Functor.comp_map, Functor.whiskeringLeft_obj_map] at e
+  have H : IsIso ((Functor.Final.colimIso P.ι).hom.app _ ≫ Limits.colim.map β) := by
+    rw [← e]; infer_instance
+  have := IsIso.of_isIso_comp_left ((Functor.Final.colimIso P.ι).hom.app _) (Limits.colim.map β)
+  simp only [stalkFunctor, Functor.comp_map, Functor.whiskeringLeft_obj_map]
+  exact this
 
 end TopCat.Presheaf
 
