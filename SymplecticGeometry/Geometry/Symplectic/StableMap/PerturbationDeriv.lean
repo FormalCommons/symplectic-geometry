@@ -107,7 +107,7 @@ theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J
   have hd := sectionDeriv_delbar_eq_smul_add_smul J a b (hu.contMDiffAt i (0, x))
     (hu₁.contMDiffAt i (0, x)) (hu₂.contMDiffAt i (0, x))
     (.of_forall fun y ↦ ⟨congrFun h₁ _, congrFun h₂ _, by
-      simpa only [variation_eq_mfderiv] using hξ ⟨i, y⟩⟩)
+      simpa only [variation_apply] using hξ ⟨i, y⟩⟩)
   rw [linearization_eq_add η hu he, linearization_eq_add η hu₁ he₁,
     linearization_eq_add η hu₂ he₂, hd,
     η.sectionDeriv_eq_smul_add_smul a b hu hu₁ hu₂ he he₁ he₂ h₁ h₂ he₁0 he₂0 hξ hė]
