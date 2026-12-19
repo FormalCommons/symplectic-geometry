@@ -731,6 +731,17 @@ theorem boundaryPartialComplex_map
         (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
   (rfl)
 
+/-- The equivariant boundary complexes are concentrated in the cochain degrees `≤ d + m_B + 1`,
+`m_B = dim E_B`, as the equivariant partial virtual complexes are
+(`isStrictlyLE_partialVirtualComplex_obj`): the invariant equivariant chains are concentrated in
+the cochain degrees `≤ 1` (`circleChains.isStrictlyLE_invariantFunctor_obj`), and the shift by
+`-(d + m_B)` moves these to the degrees `≤ d + m_B + 1`. -/
+instance isStrictlyLE_boundaryPartialComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    CochainComplex.IsStrictlyLE ((𝒮.boundaryPartialComplex I hJB k).obj K)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  CochainComplex.isStrictlyLE_shift _ 1 _ _ (by lia)
+
 /-- **The inclusion of the boundary chains** `i_* : N'_IJ ⟶ R_IJ` into the equivariant partial
 virtual complex, induced by the inclusion of the boundary circle pairs. -/
 def boundaryPartialComplexInclusion :

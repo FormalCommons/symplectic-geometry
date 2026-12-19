@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
+import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported
 import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
@@ -152,15 +153,17 @@ lemma invariantFunctor_map {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q)
       lim.map (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C)) :=
   (rfl)
 
-/-- The complex of invariant equivariant chains is zero in the cochain degrees `n ≥ 2`, as the cone
-`circleChains.bifunctor` is (`circleChains.isStrictlyLE_bifunctor_obj`): evaluation in a degree
-preserves limits, and a limit of zero objects is zero. -/
+/-- The complex of invariant equivariant chains is zero in the cochain degrees `n ≥ 2`: it is
+a limit of values of the cone `circleChains.bifunctor`, which are
+(`circleChains.isStrictlyLE_bifunctor_obj`), and such a limit is too
+(`HomologicalComplex.isStrictlySupported_limit`). -/
 instance isStrictlyLE_invariantFunctor_obj (P : SingleObj G ⥤ CirclePair.{u}) :
     CochainComplex.IsStrictlyLE ((invariantFunctor C L).obj P) 1 := by
-  rw [CochainComplex.isStrictlyLE_iff]
-  intro n hn
-  exact (isLimitOfPreserves (HomologicalComplex.eval C _ n) (limit.isLimit _)).isZero_pt
-    (Functor.isZero _ fun _ ↦ CochainComplex.isZero_of_isStrictlyLE ((bifunctor C).obj _) 1 n)
+  rw [invariantFunctor_obj]
+  have (Y : SingleObj G) : ((diagonalAction L P).obj Y).IsStrictlyLE 1 := by
+    rw [diagonalAction_obj]
+    infer_instance
+  infer_instance
 
 /-- The complex of invariant equivariant chains vanishes on an action of `G` on a circle pair whose
 subspace is everything, since the cone of the Borel projection does

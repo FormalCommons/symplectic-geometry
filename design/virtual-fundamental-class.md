@@ -822,8 +822,10 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
   induced by $\iota_J$ (in `DeformationSpace/Shrinking.lean`), and
   `virtualComplexShrinking hS k hΓ d B`, the map of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
   vir}(-;B)_{\mathcal A}$ with its absolute form, adapted from Tau Ceti's
-  `partialVirtualComplexInclusion` and `virtualComplexInclusion`;
-  `virtualComplexShrinking_comp_globalTrace`, adapted from Tau Ceti's
+  `partialVirtualComplexInclusion` and `virtualComplexInclusion` (in
+  `VirtualComplex/Shrinking.lean`);
+  `virtualComplexShrinking_comp_globalTrace` (in `Trace/Shrinking.lean`),
+  adapted from Tau Ceti's
   `virtualComplexInclusionTop_comp_globalTrace`;
 - `virtualOrientationSheafShrinkingIso hS k`: `𝒜'` and `𝒜` have the same
   virtual orientation sheaf, through `existsUnique_virtualOrientationSheafIso`.
