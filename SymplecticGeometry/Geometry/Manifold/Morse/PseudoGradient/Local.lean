@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Local.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
