@@ -8,13 +8,10 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Atlas
 public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Basic
-import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
+import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 
 /-!
 # The regular loci of the atlas of a section
@@ -44,6 +41,9 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
   `IB` of any kind, if `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre
   coordinate of `s_I` in the trivialization of `V` at `b` is differentiable at `(b, 0)`, with
   derivative `(u, v) ↦ d(e ∘ s)_b(u) + ∑_(α ∈ I) e_b(λ_α(b)(v_α))`.
+* `SectionThickeningIndex.contMDiffAt_trivializationAt_thickenedSection`: for a model `IB` of
+  any kind, if `s` is `C¹` at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of `s_I`
+  in the trivialization of `V` at `b` is `C¹` at every point `(b, v)`.
 * `SectionThickeningIndex.regLocus`, with `SectionThickeningIndex.mem_regLocus`.
 * `SectionThickeningIndex.mem_regLocus_iff_of_mem_baseSet`: in a trivialization of `V` in which
   the fibre coordinate of `s_I` is differentiable at `x`, regularity is the same condition for the
@@ -51,6 +51,10 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.mk_zero_mem_regLocus`: if `s b = 0`, `s` is differentiable at `b`, `b`
   lies in `U_β` for every `β ∈ I` and `λ_α(b)` is onto `V b` for some `α ∈ I`, then `(b, 0)` is a
   regular point of `X_I`, also over the boundary of `B`.
+* `SectionThickeningIndex.isOpen_regLocus`: for a `C¹` manifold `B` and a `C¹` section `s`, the
+  regular locus is open in `X_I`, as Tau Ceti's
+  `TauCeti.ImplicitAtlas.ThickeningData.isOpen_regLocus` is for a map on an open subset of a vector
+  space.
 
 The regular locus is the analogue for sections of a vector bundle over a manifold with boundary of
 Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocus`, for a map on an open subset of a vector
@@ -285,13 +289,12 @@ theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1
 
 /-! ### Openness of the regular loci -/
 
-/-- **The regular loci are open.** If the manifold `B` is `C¹` and the section `s` is `C¹`, the
-regular locus of `X_I` is open in `X_I`. In the trivialization of `V` at a regular point `x`,
-the derivatives of the fibre coordinate of `s_I`, read in the chart at `x`, depend continuously
-on the point, and surjectivity onto the finite-dimensional fibre is an open condition. Over the
-boundary of `B` the chart at `x` sends the tangent spaces of `∂B` at nearby boundary points into
-the hyperplane `T_{x}∂B`, so the second condition persists as well; at points over the interior of
-`B` it is empty. -/
+/-- **The regular loci are open.** If `B` is a `C¹` manifold and the section `s` is `C¹`, the
+regular locus of `X_I` is open in `X_I`, also near points over the boundary of `B`.
+
+In the trivialization of `V` at the base point of a regular point, the fibre coordinate of `s_I`
+is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), and both conditions of regularity
+persist for it (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). -/
 theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
     (hs : ContMDiff (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
       (fun b ↦ TotalSpace.mk' F b (s b)))
@@ -300,7 +303,7 @@ theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
   set e := trivializationAt F V x.val.1
   set f : B × ((α : I) → Obstruction α.val) → F :=
-    fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2 with hf_def
+    fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2
   have hf : ContMDiffAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) 1 f
       x.val :=
     contMDiffAt_trivializationAt_thickenedSection (mem_thickening.1 x.property).1 (hs _)
@@ -311,10 +314,6 @@ theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
     exact hp.mdifferentiableAt one_ne_zero
   have hbase : ∀ᶠ p : B × ((α : I) → Obstruction α.val) in 𝓝 x.val, p.1 ∈ e.baseSet :=
     continuousAt_fst.preimage_mem_nhds (e.open_baseSet.mem_nhds hbe)
-  have hchart : ∀ᶠ p in 𝓝 x.val, p ∈ (chartAt (ModelProd (EuclideanHalfSpace (d + 1))
-      ((α : I) → Obstruction α.val)) x.val).source :=
-    (chartAt (ModelProd (EuclideanHalfSpace (d + 1)) ((α : I) → Obstruction α.val))
-      x.val).open_source.mem_nhds (mem_chart_source _ x.val)
   rw [mem_regLocus_iff_of_mem_baseSet e hbe hdiff.self_of_nhds] at hx
   -- The fibre is finite-dimensional, as the image of the tangent space of `B × ∏ ℝ^{n_α}`.
   have : Module.Finite ℝ
@@ -323,74 +322,11 @@ theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
       (Module.Finite ℝ (EuclideanSpace ℝ (Fin (d + 1)) × ((α : I) → Obstruction α.val)))
   have : FiniteDimensional ℝ F := Module.Finite.of_surjective
     (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f x.val).toLinearMap hx.1
-  -- The derivatives of `f` in the chart at `x`.
-  set T := tangentCoordChange ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) x.val
-  let A := inTangentCoordinates ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
-    id f (fun p ↦ mfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) f p)
-    x.val
-  have hA : ContinuousAt A x.val := (hf.mfderiv_const (m := 0) (by simp)).continuousAt
-  have hAeq (p) (hp : p ∈ (chartAt (ModelProd (EuclideanHalfSpace (d + 1))
-      ((α : I) → Obstruction α.val)) x.val).source) (w) :
-      A p w = mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f p (T p p w) := by
-    have h := inTangentCoordinates_eq (I := (𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
-      (I' := 𝓘(ℝ, F)) id f
-      (fun p ↦ mfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) f p)
-      (x₀ := x.val) (x := p) hp (by simp)
-    rw [show A p = _ from h, TangentBundle.coordChange_model_space]
-    rfl
-  have hAx (w) : A x.val w =
-      mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f x.val w := by
-    rw [hAeq _ (mem_chart_source _ _), tangentCoordChange_self (mem_extChartAt_source _)]
-  -- The first condition persists.
-  have hA0 : Surjective (A x.val) := fun w ↦
-    let ⟨u, hu⟩ := hx.1 w
-    ⟨u, (hAx u).trans hu⟩
-  have hAn := hA.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hA0)
-  -- The second condition, over the boundary of `B`, persists.
-  have hbd : ∀ᶠ p in 𝓝 x.val, ∀ h : p.1 ∈ (𝓡∂ (d + 1)).boundary B,
-      p ∈ (chartAt (ModelProd (EuclideanHalfSpace (d + 1))
-        ((α : I) → Obstruction α.val)) x.val).source →
-      Surjective ((mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f p).comp
-        ((TauCeti.boundaryTangentSpace (⟨p.1, h⟩ : (𝓡∂ (d + 1)).boundary B)).prod
-          (⊤ : Submodule ℝ ((α : I) → Obstruction α.val))).subtypeL) := by
-    by_cases hxb : x.val.1 ∈ (𝓡∂ (d + 1)).boundary B
-    · let K : Submodule ℝ (EuclideanSpace ℝ (Fin (d + 1)) × ((α : I) → Obstruction α.val)) :=
-        (TauCeti.boundaryTangentSpace (⟨x.val.1, hxb⟩ : (𝓡∂ (d + 1)).boundary B)).prod
-          (⊤ : Submodule ℝ ((α : I) → Obstruction α.val))
-      have hS : ContinuousAt (fun p ↦ (A p).comp K.subtypeL) x.val :=
-        hA.clm_comp continuousAt_const
-      have hS0 : Surjective ((A x.val).comp K.subtypeL) := by
-        intro w
-        obtain ⟨k, hk⟩ := hx.2 hxb w
-        refine ⟨⟨k.val, k.property⟩, ?_⟩
-        rw [ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hAx]
-        exact hk
-      filter_upwards [hS.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hS0)]
-        with p hp h hpc w
-      obtain ⟨k, hk⟩ := hp w
-      have hp1 : p.1 ∈ (extChartAt (𝓡∂ (d + 1)) x.val.1).source := by
-        simp only [prodChartedSpace_chartAt, OpenPartialHomeomorph.prod_source, mem_prod] at hpc
-        simpa [extChartAt_source] using hpc.1
-      have hT : T p p k.val = (tangentCoordChange (𝓡∂ (d + 1)) x.val.1 p.1 p.1 k.val.1,
-          tangentCoordChange 𝓘(ℝ, (α : I) → Obstruction α.val) x.val.2 p.2 p.2 k.val.2) :=
-        congrArg (fun L ↦ L k.val) (TauCeti.Manifold.tangentCoordChange_prod
-          (I := 𝓡∂ (d + 1)) (J := 𝓘(ℝ, (α : I) → Obstruction α.val)) (p := x.val) (q := p)
-          (z := p) ⟨by rw [extChartAt_source]; exact hpc, mem_extChartAt_source _⟩)
-      refine ⟨⟨T p p k.val, ?_, Submodule.mem_top⟩, (hAeq p hpc k.val).symm.trans hk⟩
-      rw [hT]
-      exact TauCeti.tangentCoordChange_mem_boundaryTangentSpace (p := ⟨x.val.1, hxb⟩)
-        (q := ⟨p.1, h⟩) hp1 k.property.1
-    · filter_upwards [continuousAt_fst.preimage_mem_nhds
-        (((𝓡∂ (d + 1)).isClosed_boundary (M := B) one_ne_zero).isOpen_compl.mem_nhds hxb)]
-        with p hp h
-      exact absurd h hp
   have hev : ∀ᶠ p in 𝓝 x.val, ∀ hp : p ∈ thickening s I,
       (⟨p, hp⟩ : thickening s I) ∈ regLocus s I := by
-    filter_upwards [hAn, hbd, hdiff, hbase, hchart] with p hp hpb hpd hpe hpc hpt
-    refine (mem_regLocus_iff_of_mem_baseSet e (x := ⟨p, hpt⟩) hpe hpd).2
-      ⟨fun w ↦ ?_, fun h ↦ hpb h hpc⟩
-    obtain ⟨u, hu⟩ := hp w
-    exact ⟨T p p u, (hAeq p hpc u).symm.trans hu⟩
+    filter_upwards [hf.eventually_surjective_mvfderiv_boundaryTangentSpace_prod hx.1 hx.2, hdiff,
+      hbase] with p hp hpd hpe hpt
+    exact (mem_regLocus_iff_of_mem_baseSet e (x := ⟨p, hpt⟩) hpe hpd).2 hp
   exact (mem_nhds_subtype _ _ _).2 ⟨_, hev, fun y hy ↦ hy y.property⟩
 
 end SectionThickeningIndex
