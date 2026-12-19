@@ -196,7 +196,7 @@ lemma cechSingularCosimplicial_map_π {m n : SimplexCategory} (α : m ⟶ n)
 of the restrictions, the second is the singular coboundary. It is the alternating coface map
 complex of `cechSingularCosimplicial`, unfolded so that its columns are the products themselves
 (`cechSingularBicomplex_eq`, `cechSingularBicomplex_X`). -/
-@[expose] def cechSingularBicomplex :
+def cechSingularBicomplex :
     HomologicalComplex₂ (ModuleCat.{max v w} R) (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   CochainComplex.of (fun p ↦ (cechSingularCosimplicial L U).obj ⦋p⦌)
     (AlgebraicTopology.AlternatingCofaceMapComplex.objD _)
@@ -220,13 +220,6 @@ singular cochains of `openCoverTupleIntersection U a`. -/
 def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplex L U).X p ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) :=
   Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a
-
-/-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product, read on the
-column through the unfolding of `cechSingularBicomplex`. -/
-lemma cechSingularBicomplexπ_eq_pi_π (p : ℕ) (a : Fin (p + 1) → ι) :
-    cechSingularBicomplexπ L U p a =
-      Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
-        a := (rfl)
 
 /-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product that
 `cechSingularBicomplex_X` identifies with the column. -/
@@ -331,6 +324,18 @@ lemma cechSingularBicomplex_X_X_ext {p q : ℕ} {x y : ((cechSingularBicomplex L
     x = y :=
   Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
 
+/-- Two elements of `((cechSingularCosimplicial L U).obj ⦋p⦌).X q` are equal if their components
+at every tuple are. -/
+lemma cechSingularCosimplicial_obj_X_ext {p q : ℕ}
+    {x y : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q}
+    (h : ∀ a : Fin (p + 1) → ι,
+      (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+          a).f q x =
+        (Pi.π (fun a : Fin (p + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q y) :
+    x = y :=
+  Concrete.Pi.map_ext _ (HomologicalComplex.eval _ _ q) x y h
+
 /-- Maps from a module into the term of bidegree `(p, q)` of the double complex agree if they
 agree after the component at every tuple. -/
 @[ext]
@@ -409,6 +414,31 @@ lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
   -- identity.
   (AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso_inv_app_f _ _ p).trans
     (eqToHom_refl _ _).symm
+
+/-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
+tuple `a`: it sends the component `(cechSingularBicomplexπ L U p a).f q x` of an element `x` of
+the double complex to the component of the product at `a`. -/
+@[simp]
+lemma pi_π_f_cechSingularBicomplexRowIso_hom_f_apply (q p : ℕ) (a : Fin (p + 1) → ι)
+    (x : ((cechSingularBicomplex L U).X p).X q) :
+    (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a).f q ((cechSingularBicomplexRowIso L U q).hom.f p x) =
+      (cechSingularBicomplexπ L U p a).f q x := by
+  rw [cechSingularBicomplexRowIso_hom_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  rfl
+
+/-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
+factor at each tuple `a`. -/
+@[simp]
+lemma cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply (q p : ℕ)
+    (a : Fin (p + 1) → ι) (x : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q) :
+    (cechSingularBicomplexπ L U p a).f q ((cechSingularBicomplexRowIso L U q).inv.f p x) =
+      (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a).f q x := by
+  rw [cechSingularBicomplexRowIso_inv_f]
+  -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
+  rfl
 
 /-- The total complex of the twisted Čech–singular double complex. -/
 abbrev cechSingularTotal : CochainComplex (ModuleCat.{max v w} R) ℕ :=
