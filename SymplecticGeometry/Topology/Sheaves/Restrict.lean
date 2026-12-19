@@ -12,6 +12,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 import Mathlib.Geometry.RingedSpace.Stalks
 import Mathlib.Topology.Sheaves.Over
+import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
 # Restricting sheaves to an open subset
@@ -30,6 +31,10 @@ The file also compares stalks: a morphism of sheaves whose restriction to `U` is
 is an isomorphism on the stalks at the points of `U`. The proof identifies these stalks with those
 of the restrictions by Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, as Tau
 Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
+At a point `x` that need not lie in `U`, the unit `F ⟶ ι_* ι^* F` of the adjunction between
+restriction and pushforward is still an isomorphism on the stalks at `x` when the restriction maps
+of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open neighbourhoods `V` of `x`:
+on such a `V` the unit is that restriction map.
 
 ## Main declarations
 
@@ -63,6 +68,10 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
   that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
+* `TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`: the
+  unit of `sheafRestrictPushforwardAdjunction` at `F` is an isomorphism on the stalks at `x` when
+  the restriction maps of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open
+  neighbourhoods `V` of `x`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -196,12 +205,10 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
     TopCat.of ((Opens.map f).obj U) ⟶ X)) := ((Opens.map f).obj U).isOpenEmbedding
   haveI := HU.functor_isContinuous
   haveI := HV.functor_isContinuous
-  haveI : (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
-      TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).IsContinuous
-      (Opens.grothendieckTopology (TopCat.of U))
-      (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj U))) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- Mathlib's instance that `Opens.map` is continuous, named because instance search does not
+  -- find it here: its key `TopCat.carrier _` does not match the reduced carrier of `TopCat.of _`
+  haveI := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom (f.hom.restrictPreimage U) : TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)
   haveI := Functor.isContinuous_comp
     (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
       TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)) HV.isOpenMap.functor
@@ -260,10 +267,9 @@ noncomputable def sheafRestrictPushforwardAdjunction :
   haveI H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   haveI := H.functor_isContinuous
-  haveI : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  haveI := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   H.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
 
 variable {A}
@@ -279,10 +285,9 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
   have H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   have := H.functor_isContinuous
-  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  have := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app H.isOpenMap.adjunction _ _ F (op W)
 
 variable (A) in
@@ -295,10 +300,9 @@ lemma sheafRestrictPushforwardAdjunction_counit :
   have H : IsOpenEmbedding (TopCat.Hom.hom
     (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
   have := H.functor_isContinuous
-  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
-    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
-      (coverPreserving_opens_map _)
+  -- named, as in `pushforwardCompSheafRestrictIsoRestrictPreimage`
+  have := instIsContinuousOpensCarrierMapGrothendieckTopology
+    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
   ext G V
   rw [sheafRestrictPushforwardAdjunction]
   -- `exact` rather than `rw`: the counit lives on sheaves on `(toTopCat X).obj U`, the lemma on
@@ -466,6 +470,28 @@ theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C 
   have : IsIso (eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
     rw [e]; exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hφ) (Iso.isIso_hom eG)
   exact IsIso.of_isIso_comp_left eF.hom _
+
+/-- Let `F` be a sheaf on `X` and `x` a point of `X`, not necessarily in `U`. If every open
+neighbourhood of `x` contains an open neighbourhood `V` of `x` on which the restriction map of `F`
+from `V` to `V ⊓ U` is an isomorphism, then the unit `F ⟶ ι_* ι^* F` of
+`sheafRestrictPushforwardAdjunction` induces an isomorphism on the stalks at `x`. -/
+theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : TopCat.Sheaf C X)
+    {x : X} (h : ∀ W : Opens X, x ∈ W → ∃ V ≤ W, x ∈ V ∧
+      IsIso (F.presheaf.map (homOfLE (inf_le_left : V ⊓ U ≤ V)).op)) :
+    IsIso ((TopCat.Presheaf.stalkFunctor C x).map
+      ((U.sheafRestrictPushforwardAdjunction C).unit.app F).hom) := by
+  refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
+  obtain ⟨V, hVW, hxV, hV⟩ := h W hxW
+  refine ⟨V, hVW, hxV, ?_⟩
+  have e : F.presheaf.map (homOfLE (Set.image_preimage_subset _ _) :
+      U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj V) ⟶ V).op =
+        F.presheaf.map (homOfLE inf_le_left).op ≫
+          F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op := by
+    rw [← Functor.map_comp, ← op_comp]
+    congr 2
+  have : IsIso (F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op) := inferInstance
+  rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app]
+  exact e ▸ IsIso.comp_isIso' hV this
 
 end Stalks
 
