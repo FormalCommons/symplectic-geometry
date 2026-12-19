@@ -57,7 +57,7 @@ Möbius transformation. So they form a configuration of distinct points on the s
 ratios do not depend on the component, since Möbius transformations preserve cross ratios. On a
 component onto which the first three projections of a quadruple are distinct
 (`TreeCurve.exists_injOn_pointToward`), the cross ratio is continuous at the limit
-(`OnePoint.continuousOn_crossRatio_of_pairwise_ne`), so the cross ratios of the configurations
+(`OnePoint.continuousAt_crossRatio_of_pairwise_ne`), so the cross ratios of the configurations
 tend to `C.crossRatios` (`TreeCurve.tendsto_crossRatio_plumbingCoord`). A stable tree has at
 least three labels (`TreeCurve.three_le_card_of_isStable`), and so its cross ratios lie in the
 closure `moduliSet L` of the cross-ratio vectors of configurations
@@ -291,11 +291,8 @@ theorem tendsto_crossRatio_plumbingCoord (v : C.V) (q : Fin 4 ↪ L) :
   have hlim : Tendsto (fun t k ↦ C.plumbingCoord t w (q k)) (comap Units.val (𝓝 0))
       (𝓝 fun k ↦ C.pointToward w (q k)) :=
     tendsto_pi_nhds.2 fun k ↦ C.tendsto_plumbingCoord w (q k)
-  have hc := (continuousOn_crossRatio_of_pairwise_ne (𝕜 := ℂ)).continuousAt
-    (((isOpen_ne_fun (continuous_apply 0) (continuous_apply 1)).inter
-      ((isOpen_ne_fun (continuous_apply 0) (continuous_apply 2)).inter
-        (isOpen_ne_fun (continuous_apply 1) (continuous_apply 2)))).mem_nhds
-      (x := fun k ↦ C.pointToward w (q k)) ⟨h01, h02, h12⟩)
+  have hc := continuousAt_crossRatio_of_pairwise_ne
+    (p := fun k ↦ C.pointToward w (q k)) h01 h02 h12
   rw [crossRatios_eq_crossRatio h01 h02 h12]
   refine (hc.tendsto.comp hlim).congr fun t ↦ ?_
   simp only [Function.comp_apply, C.plumbingCoord_eq_transition_smul t v w, crossRatio_smul]
@@ -307,11 +304,6 @@ theorem crossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable) : C.crossRatios 
   rw [moduliSet_def, mem_ofPred_eq]
   refine ⟨C.three_le_card_of_isStable hC, ?_⟩
   obtain ⟨v⟩ := (inferInstance : Nonempty C.V)
-  -- The filter of units tending to `0` is not trivial.
-  have : (comap Units.val (𝓝 (0 : ℂ))).NeBot := comap_neBot fun s hs ↦ by
-    obtain ⟨x, hxs, hx⟩ := Filter.nonempty_of_mem
-      (inter_mem (nhdsWithin_le_nhds hs) (self_mem_nhdsWithin (s := {(0 : ℂ)}ᶜ)))
-    exact ⟨Units.mk0 x hx, hxs⟩
   refine mem_closure_of_tendsto (tendsto_pi_nhds.2 (C.tendsto_crossRatio_plumbingCoord v)) ?_
   filter_upwards [C.eventually_injective_plumbingCoord v] with t ht
   refine ⟨⟨C.plumbingCoord t v, ht⟩, ?_⟩

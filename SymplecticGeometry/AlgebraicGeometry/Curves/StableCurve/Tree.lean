@@ -204,22 +204,15 @@ theorem isStable_iff_finite_ordered [Fintype L] :
     (fun _ ↦ Diffeomorph.refl _ _ _), isStable_iff_forall_two_lt_encard]
   simp only [specialPoints_markingSumEmpty]
 
-/-- **A stable tree of spheres has at least three labels.** Every component carries three
-special points, and counting the nodes and marks of the tree (Tau Ceti's
-`TauCeti.NodalGluing.Marking.natCard_add_degree_add_encard_le`) leaves at least three marks. -/
+/-- **A stable tree of spheres has at least three labels.** This is the stable range of a stable
+dual graph of genus zero. -/
 theorem three_le_card_of_isStable [Fintype L] (hC : C.IsStable) : 3 ≤ Fintype.card L := by
-  rw [isStable_iff_forall_two_lt_encard] at hC
-  obtain ⟨v⟩ := (inferInstance : Nonempty C.V)
-  have h := C.marking.natCard_add_degree_add_encard_le C.isTree (i₀ := v) fun i _ ↦ hC i
-  have hv := (Order.add_one_le_of_lt (hC v)).trans (C.marking.encard_specialPoints_le_degree_add v)
-  have h1 : (1 : ℕ∞) ≤ Nat.card C.V := by exact_mod_cast Nat.card_pos
-  rw [ENat.card_eq_coe_fintype_card, add_assoc] at h
-  have h4 : ((3 + 1 : ℕ) : ℕ∞) ≤ (Fintype.card L + 1 : ℕ) := by
-    push_cast
-    calc (3 : ℕ∞) + 1 = 1 + (2 + 1) := by norm_num
-      _ ≤ _ := add_le_add h1 hv
-      _ ≤ _ := h
-  exact Nat.le_of_add_le_add_right (by exact_mod_cast h4)
+  have h1 := hC.two_mul_arithmeticGenus_sub_two_add_card_pos
+  have h2 := arithmeticGenus_dualGraph_add_card (fun _ ↦ 0) C.marking
+  have h3 := natCard_add_one_of_isTree C.isTree
+  rw [← card_edge_dualGraph (fun _ ↦ 0) C.marking] at h2
+  simp only [Finset.sum_const_zero, Nat.card_eq_fintype_card] at h2 h3
+  omega
 
 /-! ### Isomorphisms -/
 
