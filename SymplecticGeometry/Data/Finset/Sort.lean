@@ -8,16 +8,20 @@ module
 public import Mathlib.Data.Finset.Sort
 
 /-!
-# Increasing enumerations of images
+# Increasing enumerations of images and of sets with an element removed
 
 Mathlib's `StrictMonoOn.map_finsetSort` says that sorting the image of a finset along a map that is
 increasing on it gives the image of the sorted list. This file states the same for the increasing
-enumeration `Finset.orderEmbOfFin`.
+enumeration `Finset.orderEmbOfFin`, and describes the increasing enumeration of a finset with
+one element removed.
 
 ## Main results
 
 * `Finset.orderEmbOfFin_map_of_strictMonoOn`: the increasing enumeration of `s.map e`, for an
   embedding `e` that is increasing on `s`, is `e` applied to that of `s`.
+* `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
+  the elements of `s` at the positions `i.succAbove l`. Its proof follows the step on
+  enumerations in Tau Ceti's `SSet.stdSimplex.δ_objMk_orderEmbOfFin`.
 -/
 
 public section
@@ -33,6 +37,17 @@ theorem orderEmbOfFin_map_of_strictMonoOn {α β : Type*} [LinearOrder α] [Line
   refine (congrFun (orderEmbOfFin_unique h (f := fun i ↦ e (s.orderEmbOfFin _ i))
     (fun i ↦ mem_map_of_mem _ (orderEmbOfFin_mem ..)) fun i j hij ↦ ?_) i).symm
   exact he (orderEmbOfFin_mem ..) (orderEmbOfFin_mem ..) ((orderEmbOfFin _ _).strictMono hij)
+
+/-- Removing the `i`-th smallest element of a finite set of a linear order: the `l`-th smallest
+element of what remains is the `i.succAbove l`-th smallest element of the set. -/
+theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
+    (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m)
+    (l : Fin m) :
+    (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) :=
+  congrFun (orderEmbOfFin_unique h' (f := fun l ↦ s.orderEmbOfFin h (i.succAbove l))
+    (fun l ↦ mem_erase.2 ⟨fun hl ↦ i.succAbove_ne l ((s.orderEmbOfFin h).injective hl),
+      s.orderEmbOfFin_mem h _⟩)
+    ((s.orderEmbOfFin h).strictMono.comp (Fin.strictMono_succAbove i))).symm l
 
 end Finset
 
