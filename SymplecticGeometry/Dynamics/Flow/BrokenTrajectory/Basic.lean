@@ -59,6 +59,8 @@ In the namespace `Flow`:
   broken trajectories from `p` to `r`, recorded on the levels `c`.
 * `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `value_apply_one_mem_Ioo_of_chain`,
   `chain_snoc`: chains joined by trajectories.
+* `apply_eq_of_mem_brokenTrajectoryRecords_left`, `apply_eq_of_mem_brokenTrajectoryRecords_right`:
+  the start and the end of a broken trajectory are rest points.
 * `value_lt_of_mem_brokenTrajectoryRecords`, `value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords`,
   `level_mem_Ioo_of_mem_brokenTrajectoryRecords`: the values along a broken trajectory.
 * `trajectoryRecords_subset_brokenTrajectoryRecords`, `mem_trajectoryRecords_of_chain_one`,
@@ -213,9 +215,15 @@ theorem value_lt_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Continuous f)
   refine strictAnti_apply_of_chain hf hanti hrest hxne hz (Fin.pos_iff_ne_zero.2 fun h ↦ hpr ?_)
   rw [h]
 
+/-- **The start of a broken trajectory is a rest point**, whatever the levels of the record. -/
+theorem apply_eq_of_mem_brokenTrajectoryRecords_left
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (t : ℝ) : φ t p = p := by
+  obtain ⟨k, x, -, rfl, -, hxc, -⟩ := hw
+  exact hxc _ t
+
 /-- **The end of a broken trajectory is a rest point**, whatever the levels of the record. -/
-theorem apply_eq_of_mem_brokenTrajectoryRecords (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
-    (t : ℝ) : φ t r = r := by
+theorem apply_eq_of_mem_brokenTrajectoryRecords_right
+    (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (t : ℝ) : φ t r = r := by
   obtain ⟨k, x, -, -, rfl, hxc, -⟩ := hw
   exact hxc _ t
 
