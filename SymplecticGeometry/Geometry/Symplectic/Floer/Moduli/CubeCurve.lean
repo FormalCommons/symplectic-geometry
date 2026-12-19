@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.MetricSpace.Closeds
 public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Topology.MetricSpace.Closeds
 import TauCeti.Topology.ContinuousOn.ClosedGraph
 
 /-!
@@ -54,6 +56,13 @@ The point `Floer.cubeCurvePoint x c` is jointly continuous in `(x, c)` on the cu
 graph is cut out by the closed conditions of lying on the curve and having coordinate sum `c`,
 so Tau Ceti's closed graph theorem on a set, `TauCeti.continuousOn_of_closure_graphOn_inter_subset`,
 applies.
+
+For `x` in the cube, the curve is therefore the image of `[0, n]` under `Floer.cubeCurvePoint x`
+(`Floer.cubeCurve_eq_image`). As a nonempty compact set, `Floer.cubeCurveNonemptyCompacts x`, it
+depends continuously on `x` in the cube for the Hausdorff distance
+(`Floer.continuousOn_cubeCurveNonemptyCompacts`): on the compact set cube times `[0, n]` the point
+is uniformly continuous, so the images of `[0, n]` for nearby `x` are close
+(`TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image`).
 
 ## References
 
@@ -478,6 +487,42 @@ theorem continuousOn_cubeCurvePoint :
   obtain ⟨hy, hsum⟩ := hsub hq
   exact mem_graphOn.2 ⟨⟨hx, hc⟩, (eq_cubeCurvePoint (fun j ↦ (hx j).1) hy hsum).symm⟩
 
+/-! ### The curve as a nonempty compact set, and its continuity -/
+
+/-- For `x` in the cube, the curve of `x` is the image of `[0, n]` under `cubeCurvePoint x`. -/
+theorem cubeCurve_eq_image {x : Fin (n - 1) → ℝ} (hx : ∀ j, x j ∈ Icc 0 1) :
+    cubeCurve x = cubeCurvePoint x '' Icc 0 (n : ℝ) := by
+  refine Subset.antisymm (fun y hy ↦ ⟨∑ i, y i, ?_, cubeCurvePoint_sum (fun j ↦ (hx j).1) hy⟩) ?_
+  · -- The coordinates of a point of the simplex lie in `[0, 1]`.
+    have hb := (mem_orderPolytope.1 (cubeCurve_subset_orderPolytope x hy)).1
+    refine ⟨Finset.sum_nonneg fun i _ ↦ (hb i).1, ?_⟩
+    simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ (hb i).2
+  · rintro _ ⟨c, hc, rfl⟩
+    exact cubeCurvePoint_mem hx hc
+
+/-- The curve of `x` as a nonempty compact subset of `Fin n → ℝ`. -/
+noncomputable def cubeCurveNonemptyCompacts (x : Fin (n - 1) → ℝ) :
+    TopologicalSpace.NonemptyCompacts (Fin n → ℝ) where
+  carrier := cubeCurve x
+  isCompact' := isCompact_cubeCurve x
+  nonempty' := cubeCurve_nonempty x
+
+@[simp]
+theorem coe_cubeCurveNonemptyCompacts (x : Fin (n - 1) → ℝ) :
+    (cubeCurveNonemptyCompacts x : Set (Fin n → ℝ)) = cubeCurve x :=
+  (rfl)
+
+@[simp]
+theorem mem_cubeCurveNonemptyCompacts {x : Fin (n - 1) → ℝ} {y : Fin n → ℝ} :
+    y ∈ cubeCurveNonemptyCompacts x ↔ y ∈ cubeCurve x :=
+  (Iff.rfl)
+
+/-- The curve of `x`, as a nonempty compact set with the Hausdorff distance, depends
+continuously on `x` in the cube `[0, 1]^(n - 1)`. -/
+theorem continuousOn_cubeCurveNonemptyCompacts :
+    ContinuousOn (cubeCurveNonemptyCompacts (n := n)) {x | ∀ j, x j ∈ Icc 0 1} :=
+  TopologicalSpace.NonemptyCompacts.continuousOn_of_coe_eq_image isCompact_Icc
+    continuousOn_cubeCurvePoint fun _ hx ↦ cubeCurve_eq_image hx
 end Floer
 
 end SymplecticGeometry
