@@ -19,7 +19,8 @@ Let `M` be a compact boundaryless manifold, `g` any smooth Riemannian metric on 
 function, with its negative gradient flow `SymplecticGeometry.negGradientFlow g hf`. This file
 shows that trajectories of this flow converge, up to time shifts and a subsequence, to broken
 trajectories. No adaptedness of `g` to Morse charts and no Morse–Smale condition is assumed: the
-function `f` is a Lyapunov function for the flow, and its critical points are isolated.
+function `f` is a Lyapunov function for the flow, and the critical points at which trajectories
+break are assumed isolated (for sequential compactness, `f` has finitely many critical points).
 
 The breaking step is Tau Ceti's `Flow.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet`,
 for any flow on a pseudometric space, applied in a metric compatible with the topology of `M` on a
@@ -199,7 +200,7 @@ private theorem exists_trapping_radius (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 
     rwa [hK hp] at hpw
 
 /-- **Sequences converging into a stable set break at its critical point.** Let `x` be an
-isolated critical point of `f` (as every critical point of a Morse function is), and `u` a
+isolated critical point of `f` (the critical points of a Morse function all are), and `u` a
 sequence converging to a point `y` of the stable set of `x` for the negative gradient flow, with
 infinitely many terms off that stable set. Then along indices `n k → ∞` and times `t k → +∞` the
 points of the orbits of the `u (n k)` at times `t k` converge to a point of the unstable set of
