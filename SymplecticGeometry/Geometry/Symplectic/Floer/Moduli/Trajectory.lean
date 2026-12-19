@@ -244,12 +244,16 @@ instance : IsEmpty single.Flag :=
   inferInstanceAs (IsEmpty
     (TreeCurve.ofConfig (Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ)))).Flag)
 
-/-- On the domain with one cylinder, the mark of `0` is the point `0` and the mark of `1` the
-point `∞` of its only component. -/
+/-- On the domain with one cylinder, the mark of `0` is the point `0` of its only component. -/
 @[simp]
-theorem marking_point_single (i : Fin 2) : single.marking.point i =
-    ⟨default, Function.Embedding.embFinTwo (OnePoint.coe_ne_infty (0 : ℂ)) i⟩ :=
-  TreeCurve.marking_point_ofConfig _ i
+theorem marking_point_single_zero :
+    single.marking.point 0 = ⟨default, ((0 : ℂ) : OnePoint ℂ)⟩ :=
+  TreeCurve.marking_point_ofConfig _ 0
+
+/-- On the domain with one cylinder, the mark of `1` is the point `∞` of its only component. -/
+@[simp]
+theorem marking_point_single_one : single.marking.point 1 = ⟨default, ∞⟩ :=
+  TreeCurve.marking_point_ofConfig _ 1
 
 /-- The domain with one cylinder has no node between cylinders. -/
 @[simp]
