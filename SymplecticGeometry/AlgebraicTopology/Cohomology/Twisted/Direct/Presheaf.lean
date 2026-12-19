@@ -12,6 +12,7 @@ public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
 public import Mathlib.Topology.Homotopy.LocallyContractible
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Point
+import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 
 /-!
 # The presheaves of twisted singular cochains and cohomology
@@ -309,20 +310,21 @@ instance isStrictlyGE_restrictIntCochainComplexPresheaf_obj (V : (Opens X)ᵒᵖ
     isZero_restrictIntCochainComplexPresheaf_obj_X L V i hi
 
 /-- In a degree `q : ℕ`, the cohomology presheaf of `restrictIntCochainComplexPresheaf L` is
-`V ↦ H^q(V; L|V)`, through Mathlib's `HomologicalComplex.extendHomologyIso` on each open. -/
+`V ↦ H^q(V; L|V)`: Tau Ceti's `ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso`,
+whiskered by `restrictCochainComplexPresheaf L`, which is Mathlib's
+`HomologicalComplex.extendHomologyIso` on each open. -/
 def restrictIntCochainComplexPresheafHomologyIso (q : ℕ) :
     restrictIntCochainComplexPresheaf L ⋙ HomologicalComplex.homologyFunctor _ _ (q : ℤ) ≅
       restrictCohomologyPresheaf L q :=
-  NatIso.ofComponents
-    (fun V ↦ (L.restrictCochainComplex (V.unop : Set X)).extendHomologyIso
-      ComplexShape.embeddingUpNat rfl)
-    fun _ ↦ HomologicalComplex.extendHomologyIso_hom_naturality _ _ _
+  Functor.isoWhiskerLeft (restrictCochainComplexPresheaf L)
+    (ComplexShape.embeddingUpNat.extendFunctorCompHomologyFunctorIso _ rfl)
 
+@[simp]
 lemma restrictIntCochainComplexPresheafHomologyIso_hom_app (q : ℕ) (V : (Opens X)ᵒᵖ) :
     (restrictIntCochainComplexPresheafHomologyIso L q).hom.app V =
       ((L.restrictCochainComplex (V.unop : Set X)).extendHomologyIso
         ComplexShape.embeddingUpNat rfl).hom :=
-  (rfl)
+  ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso_hom_app _ _ _ _
 
 /-- The identification `restrictIntCochainComplexPresheafHomologyIso` is natural in the local
 system. -/
@@ -335,6 +337,8 @@ lemma restrictIntCochainComplexPresheafHomologyIso_hom_naturality
       (restrictIntCochainComplexPresheafHomologyIso L q).hom ≫
         restrictCohomologyPresheafMap η q := by
   ext V : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, restrictIntCochainComplexPresheafHomologyIso_hom_app,
+    restrictIntCochainComplexPresheafHomologyIso_hom_app]
   exact HomologicalComplex.extendHomologyIso_hom_naturality _ _ _
 
 /-! ### The value on the whole space -/

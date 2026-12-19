@@ -190,7 +190,10 @@ lemma restrictCohomologyPresheafZeroIso_hom_naturality
       (restrictCohomologyPresheafZeroIso L).hom ≫ (flatSectionsMap η).hom := by
   ext V c
   refine Subtype.ext <| funext fun x ↦ ?_
-  -- the composites, applied to `c`, as flat sections
+  -- the values of `restrictCohomologyPresheaf` and of the sheaf of flat sections are those of
+  -- `cohomology` and `flatSubmodule` of the pulled-back system only by unfolding, so the
+  -- rewriting lemmas below do not apply to the goal as `ext` states it (their motives are not
+  -- type-correct); `change` states it with the composites applied to `c`
   change ((restrictCohomologyPresheafZeroIso K).hom.app V
       ((restrictCohomologyPresheafMap η 0).app V c)).val x =
     ((flatSectionsMap η).hom.app V ((restrictCohomologyPresheafZeroIso L).hom.app V c)).val x
@@ -198,11 +201,11 @@ lemma restrictCohomologyPresheafZeroIso_hom_naturality
     (η := (pullback (X := TopCat.of ↥(V.unop : Set X)) (ContinuousMap.subtypeVal _)).map η) x) c
   simp only [restrictCohomologyPresheafZeroIso_hom_app_apply_coe, restrictCohomologyPresheafMap_app]
   -- the map of flat sections applies `η` at each point, and the component of the pullback of
-  -- `η` at `x` is that of `η`, by definition
+  -- `η` at `x` is that of `η`
   refine h.trans ?_
   erw [flatSectionsMap_hom_app_apply, flatSubmoduleMap_apply,
-    restrictCohomologyPresheafZeroIso_hom_app_apply_coe]
-  rfl
+    restrictCohomologyPresheafZeroIso_hom_app_apply_coe, ConcreteCategory.comp_apply,
+    pullback_map_app]
 
 /-- The sheafification of the presheaf `V ↦ H^0(V; L|V)` is the sheaf of flat sections of `L`:
 the sheafification of `restrictCohomologyPresheafZeroIso`, followed by the identification of the
