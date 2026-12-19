@@ -260,30 +260,30 @@ theorem exists_iso_contractTail_contractBridge_of_ne
   -- The step contracts the bridge at its chosen flag points; the arrow `e₁` compares it with the
   -- contraction at the flag points of `v₂` in `C`.
   obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ := ContractionStep.exists_contractBridge_iso
-    (C.contractTail htail hv₁.subsingleton_marks)
+    (C.contractTailOf hv₁)
     (p := fun k ↦ (⟨(hv₂.flags k).1, h₁ k⟩, (hv₂.flags k).2)) hbridge' hp' hm₂' hg₂
   refine ⟨D₁, _, hD₁, .of_contractTail _ htail' hv₁'.subsingleton_marks hg₁,
     ⟨AuxiliaryIso.trans (AuxiliaryIso.symm e₁) ?_⟩⟩
   -- Both orders move a mark of the tail to its attaching point, and keep the other marks.
   have key (l : N ⊕ R) :
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        (((C.contractTail htail hv₁.subsingleton_marks).contractBridge
+        (((C.contractTailOf hv₁).contractBridge
           (p := fun k ↦ (⟨(hv₂.flags k).1, h₁ k⟩, (hv₂.flags k).2)) hbridge' hp'
             hm₂').marking.point l) :
             Σ j : {i // i ≠ v₁}, C.X j) =
         Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-          (((C.contractBridge hbridge hp hv₂.point_fst_ne).contractTail htail'
+          (((C.contractBridgeOf hv₂).contractTail htail'
             hv₁'.subsingleton_marks).marking.point l) :
             Σ j : {i // i ≠ v₂}, C.X j) := by
     rw [contractBridge_marking, Marking.sigmaMap_point_contractBridge]
     by_cases hl : (C.marking.point l).1 = v₁
-    · have hl' : ((C.marking.contractBridge hbridge hp hv₂.point_fst_ne).point l).1 =
+    · have hl' : ((C.marking.contractBridgeOf hv₂).point l).1 =
           ⟨v₁, hne⟩ :=
         Subtype.ext (by rw [Marking.point_contractBridge]; exact hl)
       rw [contractTail_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl,
         Marking.point_contractTail_of_fst_eq _ _ _ hl', sigmaMap_attachPoint, sigmaMap_attachPoint,
         sigmaMap_flagPoint_contractBridge_some]
-    · have hl' : ((C.marking.contractBridge hbridge hp hv₂.point_fst_ne).point l).1 ≠
+    · have hl' : ((C.marking.contractBridgeOf hv₂).point l).1 ≠
           ⟨v₁, hne⟩ :=
         fun h ↦ hl (by simpa [Marking.point_contractBridge] using congrArg Subtype.val h)
       rw [contractTail_marking, Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hl,

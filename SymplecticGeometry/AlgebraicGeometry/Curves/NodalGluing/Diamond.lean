@@ -112,7 +112,7 @@ theorem subsingleton_contractBridge_of_subsingleton (C : AuxiliaryMarkedCurve I 
     {v₁ v₂ : C.ι} (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton)
     (hv : C.marking.IsUnmarkedBridge v₂) (hne : v₁ ≠ v₂) :
     {l | ((C.contractBridgeOf hv).marking.point l).1 = ⟨v₁, hne⟩}.Subsingleton := by
-  rwa [contractBridge_marking, Marking.setOf_fst_point_contractBridge_eq hv]
+  rwa [contractBridgeOf_marking, Marking.setOf_fst_point_contractBridge_eq hv]
 
 end AuxiliaryMarkedCurve
 

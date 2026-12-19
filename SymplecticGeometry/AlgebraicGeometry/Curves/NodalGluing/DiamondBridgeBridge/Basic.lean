@@ -224,29 +224,29 @@ theorem exists_contractionStep_contractBridge_iso (C : AuxiliaryMarkedCurve.{u�
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   have hbridge₁ := hv₁.flagPoint_fst_eq_iff
   have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
-  have hm₁ := hv₁.point_fst_ne
   have hbridge₂ := hv₂.flagPoint_fst_eq_iff
   have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
-  have hm₂ := hv₂.point_fst_ne
   have hnb₂ := fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁
   have hb₂ := fst_flagPoint_contractBridge_eq_iff_of_bridge hbridge₁ hp₁ hbridge₂ hne hnb₁
   have hb₁ := fst_flagPoint_contractBridge_eq_iff_of_bridge hbridge₂ hp₂ hbridge₁ hne.symm hnb₂
   -- The steps contract the bridges at their chosen flag points; the arrows `e₁` and `e₂` compare
   -- them with the contractions at the flag points `hv₂.flags` and `hv₁.flags`.
   obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ :=
-    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₁ hp₁ hm₁)
+    ContractionStep.exists_contractBridge_iso (C.contractBridgeOf hv₁)
     (p := fun k ↦ (some ⟨(hv₂.flags k).1,
       fst_ne_and_snd_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hne hnb₁ k⟩,
       (hv₂.flags k).2)) hb₂
       (by simpa [Subtype.ext_iff] using hp₂)
-      (fun l h ↦ hm₂ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂
+      (fun l h ↦ hv₂.point_fst_ne l
+        (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₂
   obtain ⟨D₂, hD₂, ⟨e₂⟩⟩ :=
-    ContractionStep.exists_contractBridge_iso (C.contractBridge hbridge₂ hp₂ hm₂)
+    ContractionStep.exists_contractBridge_iso (C.contractBridgeOf hv₂)
     (p := fun k ↦ (some ⟨(hv₁.flags k).1,
       fst_ne_and_snd_ne_of_bridge_of_forall_ne hbridge₂ hbridge₁ hne.symm hnb₂ k⟩,
       (hv₁.flags k).2)) hb₁
       (by simpa [Subtype.ext_iff] using hp₁)
-      (fun l h ↦ hm₁ l (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁
+      (fun l h ↦ hv₁.point_fst_ne l
+        (by simpa [Marking.point_contractBridge, Subtype.ext_iff] using h)) hg₁
   refine ⟨D₁, D₂, hD₁, hD₂, ⟨(AuxiliaryIso.symm e₁).trans (AuxiliaryIso.trans ?_ e₂)⟩⟩
   refine AuxiliaryIso.ofSubtypeNeSubtypeNe hne
       (contractBridgeContractBridgeFlagEquiv hbridge₁ hp₁ hbridge₂ hp₂ hne hnb₁)

@@ -150,13 +150,13 @@ theorem sigmaMap_sigmaMap_point_contractTail_contractTail_of_bridge [DecidablePr
     hv₂.fst_flags_zero_ne_fst_flags_one).symm
   by_cases hl : (C.marking.point l).1 = v₁
   · have hlA : ((C.contractTailOf hv₁).marking.point l).1 = ⟨v₂, hne⟩ := by
-      rw [contractTail_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl, fst_attachPoint]
+      rw [contractTailOf_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl, fst_attachPoint]
       exact Subtype.ext ((hv₂.flagPoint_fst_eq_iff _).mpr (by rw [← hk]; fin_cases k <;> simp))
     rw [ite_eq_left_of_eq_true _ _ (eq_true hl),
       Marking.point_contractTail_of_fst_eq _ _ _ hlA,
       sigmaMap_attachPoint, sigmaMap_flagPoint_deleteComponent]
   · have hlA : ((C.contractTailOf hv₁).marking.point l).1 ≠ ⟨v₂, hne⟩ := by
-      rw [contractTail_marking, Marking.point_contractTail_of_fst_ne _ _ _ hl]
+      rw [contractTailOf_marking, Marking.point_contractTail_of_fst_ne _ _ _ hl]
       exact fun h ↦ hv₂.point_fst_ne l (congrArg Subtype.val h)
     rw [ite_eq_right_of_eq_false _ _ (eq_false hl),
       Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hlA,
@@ -179,7 +179,7 @@ theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· =
   have hp := hv₂.fst_flags_zero_ne_fst_flags_one
   have hne : v₁ ≠ v₂ := ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hbridge hp
   by_cases hl : (C.marking.point l).1 = v₁
-  · have hlB : ((C.contractBridge hbridge hp hv₂.point_fst_ne).marking.point l).1 = ⟨v₁, hne⟩ :=
+  · have hlB : ((C.contractBridgeOf hv₂).marking.point l).1 = ⟨v₁, hne⟩ :=
       Subtype.ext (by simpa [Marking.point_contractBridge] using hl)
     have hrev : (bif !finTwoEquiv k then (1 : Fin 2) else 0) = k.rev := by fin_cases k <;> rfl
     rw [ite_eq_left_of_eq_true _ _ (eq_true hl), contractTail_marking,
@@ -187,7 +187,7 @@ theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· =
       sigmaMap_attachPoint]
     dsimp only
     rw [flagPoint_contractBridge_none, hrev, sigmaMap_bridgeAttachPoint]
-  · have hlB : ((C.contractBridge hbridge hp hv₂.point_fst_ne).marking.point l).1 ≠ ⟨v₁, hne⟩ :=
+  · have hlB : ((C.contractBridgeOf hv₂).marking.point l).1 ≠ ⟨v₁, hne⟩ :=
       fun h ↦ hl (by simpa [Marking.point_contractBridge] using congrArg Subtype.val h)
     rw [ite_eq_right_of_eq_false _ _ (eq_false hl), contractTail_marking,
       Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ hlB,

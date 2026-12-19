@@ -116,7 +116,7 @@ for bridges. No component is both a tail and a bridge.
   Tau Ceti's `TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_iso`
   (`DualGraph/Iso.lean`), by the same induction along the chain, from labelled dual graphs to
   curves.
-* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTail`: a contraction of a
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTailOf`: a contraction of a
   tail at its flag point is the contraction at the chosen flag point. Hence it is a step
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.of_contractTail`), and a contraction
   of a bridge with its nodes in a given order has an arrow to a step
@@ -152,7 +152,7 @@ def contractTailOf (hv : m.IsContractibleTail v) : Marking (d.deleteComponent v)
 
 theorem contractTailOf_def (hv : m.IsContractibleTail v) :
     m.contractTailOf hv = m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks :=
-  rfl
+  (rfl)
 
 /-- **The marks with a bridge contracted.** For an unmarked bridge `v`, this is Tau Ceti's
 `Marking.contractBridge` at the two flag points `hv.flags` of `v`. -/
@@ -165,7 +165,7 @@ theorem contractBridgeOf_def (hv : m.IsUnmarkedBridge v) :
     m.contractBridgeOf hv =
       m.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
         hv.point_fst_ne :=
-  rfl
+  (rfl)
 
 end TauCeti.NodalGluing.Marking
 
@@ -252,7 +252,7 @@ def contractTailOf (hv : C.marking.IsContractibleTail v) : AuxiliaryMarkedCurve 
 
 theorem contractTailOf_def (hv : C.marking.IsContractibleTail v) :
     C.contractTailOf hv = C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks :=
-  rfl
+  (rfl)
 
 /-- **Contracting a bridge at its chosen flag points.** For an unmarked bridge `v` of `C`, this is
 `AuxiliaryMarkedCurve.contractBridge` at the two flag points `hv.flags` of `v`; its marks are
@@ -265,7 +265,17 @@ theorem contractBridgeOf_def (hv : C.marking.IsUnmarkedBridge v) :
     C.contractBridgeOf hv =
       C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
         hv.point_fst_ne :=
-  rfl
+  (rfl)
+
+@[simp]
+theorem contractTailOf_marking (hv : C.marking.IsContractibleTail v) :
+    (C.contractTailOf hv).marking = C.marking.contractTailOf hv :=
+  (rfl)
+
+@[simp]
+theorem contractBridgeOf_marking (hv : C.marking.IsUnmarkedBridge v) :
+    (C.contractBridgeOf hv).marking = C.marking.contractBridgeOf hv :=
+  (rfl)
 
 end Of
 
@@ -278,7 +288,7 @@ variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
 /-- **A tail contraction is the contraction at the chosen flag point.** A tail carries a single
 flag point, so contracting `v` at any flag point `p₀` of it gives the contraction at the flag
 point `hv.flag` chosen by `hv : C.marking.IsContractibleTail v`. -/
-theorem contractTail_eq_contractTail (hv : C.marking.IsContractibleTail v) {p₀ : C.Flag × Bool}
+theorem contractTail_eq_contractTailOf (hv : C.marking.IsContractibleTail v) {p₀ : C.Flag × Bool}
     (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) :
     C.contractTail htail hv.subsingleton_marks = C.contractTailOf hv := by
   obtain rfl : p₀ = hv.flag := (hv.flagPoint_fst_eq_iff p₀).mp ((htail p₀).mpr rfl)
@@ -414,13 +424,14 @@ variable {C C' : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R}
 namespace ContractionStep
 
 /-- **Contracting a tail at a given flag point is a contraction step.** The contraction of a tail
-of genus zero carrying at most one mark, at its flag point `p₀`, is the contraction at the flag
-point that `ContractionStep.tail` chooses (`AuxiliaryMarkedCurve.contractTail_eq_contractTail`). -/
+of genus zero carrying at most one mark, at its flag point `p₀`, is the contraction at the
+flag point that `ContractionStep.tail` chooses
+(`AuxiliaryMarkedCurve.contractTail_eq_contractTailOf`). -/
 theorem of_contractTail (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v : C.ι}
     {p₀ : C.Flag × Bool} (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
     (hm : {l | (C.marking.point l).1 = v}.Subsingleton) (hg : surfaceGenus (C.X v) = 0) :
     ContractionStep C (C.contractTail htail hm) := by
-  rw [C.contractTail_eq_contractTail ⟨⟨p₀, htail⟩, hm⟩ htail]
+  rw [C.contractTail_eq_contractTailOf ⟨⟨p₀, htail⟩, hm⟩ htail]
   exact .tail C _ hg
 
 /-- **Contracting a bridge in a given order of its nodes is a contraction step, up to an

@@ -596,7 +596,7 @@ def contractTailOf {v : C.V} (hv : C.marking.IsContractibleTail v) : TreeCurve L
 
 theorem contractTailOf_def {v : C.V} (hv : C.marking.IsContractibleTail v) :
     C.contractTailOf hv = C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks :=
-  rfl
+  (rfl)
 
 /-- **Contracting an unmarked bridge at its chosen flag points.** For an unmarked bridge `v` of
 `C`, this is `TreeCurve.contractBridge` at the two flag points `hv.flags` of `v`. -/
@@ -608,7 +608,7 @@ theorem contractBridgeOf_def {v : C.V} (hv : C.marking.IsUnmarkedBridge v) :
     C.contractBridgeOf hv =
       C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
         hv.point_fst_ne :=
-  rfl
+  (rfl)
 
 end TailBridge
 
