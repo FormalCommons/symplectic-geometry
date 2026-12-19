@@ -3264,6 +3264,31 @@ Palais1960.
   notes the same defect.
 - **Issue:** #17334.
 
+### Novikov completions are right modules over the ring of the opposite group
+
+- **Kind:** `difference`.
+- **Where:** `N2992` *Homology groups of a flow category diagram*,
+  statement `HMKGQ@1`.
+- **Difference:** The plan makes $R[[\mathcal P_z]]$ a module over
+  $R[[H]]$, with $H$ acting on the left on $\mathcal P_z$. Following the
+  convention of *Conventions* in `design/flow-category-diagrams.md`, which
+  uses Tau Ceti's `TauCeti.IsDGRightModule`, the library makes
+  `SymplecticGeometry.novikovCompletion R gr a` a right module over
+  `SymplecticGeometry.novikovRing R G N'` of the opposite group `Hᵃᵒᵖ`
+  (`SymplecticGeometry.novikovCompletion.rightModule`). An element `b` of
+  that ring acts by the convolution with the series on `H` that has the
+  same coefficients (`SymplecticGeometry.novikovRing.opToNovikovSeries`,
+  through `TauCeti.NovikovSeries.opAlgEquiv`), so right modules over the
+  ring of `Hᵃᵒᵖ` are left modules over the ring of `H`, and the plan's
+  statements translate by reading `op b • x` as $b\cdot x$. The degree and
+  the action on `Hᵃᵒᵖ` are maps `G` and `N'` with `N' (op h) = N h`. When
+  $H$ is commutative the two rings are the same.
+- **Compared with:** [Pardon2016], arXiv 1309.2370, in the TeX source of
+  its latest arXiv version, Definitions 7.7.2 and 7.7.3, where
+  $R[[\mathcal P_z]]$ is a graded $R[[H]]$-module; the plan; and the
+  conventions of `design/flow-category-diagrams.md`.
+- **Issue:** #17632.
+
 ### Orientation lines of strata without parity
 
 - **Kind:** `difference`.
