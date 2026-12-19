@@ -92,7 +92,6 @@ and the analysis of its stable discs build on these results.
 * `SymplecticGeometry.inner_apply_comm_neg_mgradient`: at a critical point of a `C²` function,
   the chart derivative of the negative gradient is symmetric for the inner product of the metric
   at `p`, on the tangent space at `p`.
-* `SymplecticGeometry.inner_smul_apply_comm_neg_mgradient`: so is every multiple `s • A` of it.
 * `SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv`: there, `g_p (v, A u)` is
   minus the second derivative of `f` read in the extended chart at `p`.
 * `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: if `A` is the
@@ -687,24 +686,6 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
   exact inner_vectorFieldChartDerivative_mgradient_comm (mdifferentiableAt_mgradient hf.neg)
     hf.neg hcrit' u v
 
-/-- **Multiples of the chart derivative of the negative gradient are symmetric for the metric.**
-Under the hypotheses of `inner_apply_comm_neg_mgradient`, every multiple `s • A` of the chart
-derivative `A` at `p` of the negative gradient of `f` is symmetric for the inner product of `g`
-at `p`: `g_p (v, (s • A) u) = g_p (u, (s • A) v)`. -/
-theorem inner_smul_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
-    (hcrit : mvfderiv 𝓘(ℝ, E) f p = 0) {A : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
-    (s : ℝ) (u v : TangentSpace 𝓘(ℝ, E) p) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    inner ℝ v ((s • A) u) = inner ℝ u ((s • A) v) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- `(s • A) u` is `s • A u` by definition; rewriting with `smul_apply` fails, since `u` is
-  -- a tangent vector at `p` and `A` a map on `E`, so the motive is not type-correct.
-  exact (real_inner_smul_right v (A u) s).trans
-    ((congrArg (s * ·) (inner_apply_comm_neg_mgradient g hf hcrit hA u v)).trans
-      (real_inner_smul_right u (A v) s).symm)
-
 /-- **The chart derivative of the negative gradient is minus the Hessian for the metric.** For a
 smooth Riemannian metric `g`, let `p` be a critical point of a function `f` that is `C²` at `p`,
 and `A` the chart derivative at `p` of `-∇f`. Then `g_p (v, A u)`, on the tangent space at `p`,
@@ -949,19 +930,14 @@ theorem norm_exp_smul_apply_projection_le_neg_mgradient
       Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
-  -- The bounds of `A` at time `t * s` are those of `s • A` at time `t`, with rate `α * s`.
-  have hs' (t : ℝ) (ht : 0 ≤ t) (w : E) :
-      ‖exp (t • s • A) (P w)‖ ≤ K * Real.exp (-(α * s) * t) * ‖w‖ := by
-    rw [smul_smul, show -(α * s) * t = -α * (t * s) by ring]
-    exact hs _ (mul_nonneg ht hs₀) w
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
-  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_apply_projection_le
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_smul_apply_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
     (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
     (fun u w ↦ by
       rw [real_inner_comm]
-      exact SymplecticGeometry.inner_smul_apply_comm_neg_mgradient g hf hcrit hA s u w)
-    hP hs' v
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hs hs₀ v
 
 /-- **The backward flow of the negative gradient contracts its unstable subspace for the metric at
 the critical point, at every time.** For a smooth Riemannian metric `g`, let `p` be a
@@ -983,19 +959,14 @@ theorem norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient
       Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
-  -- The bounds of `A` at time `t * s` are those of `s • A` at time `t`, with rate `α * s`.
-  have hu' (t : ℝ) (ht : t ≤ 0) (w : E) :
-      ‖exp (t • s • A) (w - P w)‖ ≤ K * Real.exp (α * s * t) * ‖w‖ := by
-    rw [smul_smul, show α * s * t = α * (t * s) by ring]
-    exact hu _ (mul_nonpos_of_nonpos_of_nonneg ht hs₀) w
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
-  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_smul_apply_sub_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
     (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p).toContinuousLinearEquiv
     (fun u w ↦ by
       rw [real_inner_comm]
-      exact SymplecticGeometry.inner_smul_apply_comm_neg_mgradient g hf hcrit hA s u w)
-    hP hu' v
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hu hs₀ v
 
 /-- **The flow of the negative gradient contracts its stable subspace for the metric at the
 critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of
