@@ -248,6 +248,7 @@ theorem iso_mul_hom_app (g h : G) (V : Opens Y) :
   simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
     Presheaf.Pushforward.comp_hom_app]
   erw [Category.id_comp]
+  -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
   rfl
 
 variable (ρ) in
@@ -317,6 +318,7 @@ theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
   simp only [pushforwardAction, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
     Presheaf.Pushforward.comp_hom_app]
   erw [Category.id_comp]
+  -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
   rfl
 
 /-- The sheaf on `X` of the `G`-invariant sections of the pushforward `p_* F` of a
