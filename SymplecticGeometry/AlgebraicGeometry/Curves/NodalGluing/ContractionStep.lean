@@ -99,7 +99,8 @@ the case of the diamond of two steps in which both steps contract the same compo
   and `e : C ⟶ D` is an arrow of the groupoid `unorderedAuxiliaryIsomorphismGroupoid` between
   curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
   `C' ⟶ D'`. Hence isomorphic curves admit steps together
-  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`).
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`), and admit none
+  together (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.forall_not_contractionStep_congr`).
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso`: the same for
   a chain of steps, which keeps the components connected
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.connectedSpace`). The proof adapts
@@ -931,6 +932,13 @@ theorem exists_contractionStep_congr (e : C ⟶ D) :
     (∃ C', ContractionStep C C') ↔ ∃ D', ContractionStep D D' :=
   ⟨fun ⟨_, h⟩ ↦ (h.exists_iso e).imp fun _ ↦ And.left,
     fun ⟨_, h⟩ ↦ (h.exists_iso (CategoryTheory.Groupoid.inv e)).imp fun _ ↦ And.left⟩
+
+/-- **Isomorphic curves admit no contraction step together.** If `e : C ⟶ D` is an arrow of curves
+whose components are connected, then `C` admits no contraction step exactly when `D` admits
+none. -/
+theorem forall_not_contractionStep_congr (e : C ⟶ D) :
+    (∀ C', ¬ ContractionStep C C') ↔ ∀ D', ¬ ContractionStep D D' := by
+  simpa only [not_exists] using (exists_contractionStep_congr e).not
 
 /-- **A contraction step keeps the components connected**: the components of the contracted curve
 are components of the original one. -/
