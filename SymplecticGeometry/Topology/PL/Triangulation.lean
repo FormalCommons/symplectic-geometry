@@ -11,6 +11,8 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.Topology.PL.Map
 public import TauCeti.Topology.Triangulable.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
+public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
@@ -20,7 +22,7 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
 
 /-!
-# Ordered triangulations, piecewise-linear maps and retriangulations
+# Ordered triangulations, piecewise-linear maps, products and retriangulations
 
 An **ordered triangulation** of a topological space `M` is a finite, linearly ordered vertex type
 `ι`, an abstract simplicial complex `K` on `ι`, and a homeomorphism from the weak realization of
@@ -36,6 +38,21 @@ map `(s.ι → ℝ) → (t.ι → ℝ)` that satisfies `TauCeti.IsPLOn` on the s
 coordinate vectors of that realization. Such maps include the identity, are closed under
 composition and continuous, and a homeomorphism among them has an inverse among them. Hence
 the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a groupoid.
+
+The product of ordered triangulations of `M` and `N` triangulates `M × N` by Tau Ceti's ordered
+(staircase) product `AbstractSimplicialComplex.orderedProd` of the two complexes, whose faces are
+the coordinatewise chains of pairs. Its vertex type `ι × κ` carries only the coordinatewise
+partial order, so the vertices are relabelled through `toLex`
+(`AbstractSimplicialComplex.orderedProdLex`, in
+`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Product.lean`), and the realization is
+identified with the product of the realizations by
+`AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph`, under which barycentric
+coordinates go to their two marginals. A map that, in barycentric coordinates, pushes the weights
+forward along a map of vertices is linear there, hence piecewise linear
+(`OrderedTriangulation.isPLMap_of_mapDomain`): this gives the projections, and the symmetry and
+the associator of products. These are realized by the simplicial isomorphisms
+`AbstractSimplicialComplex.orderedProdLexComm` and `AbstractSimplicialComplex.orderedProdLexAssoc`,
+which keep the order of the vertices of each simplex.
 
 A **retriangulation** of an ordered triangulation `s` (`OrderedTriangulation.Retriangulation`)
 is a finite geometric simplicial complex in the coordinate space `s.ι → ℝ` that subdivides the
@@ -60,6 +77,9 @@ retriangulations have a common refinement.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`.
+* `OrderedTriangulation.prod`: the product of two ordered triangulations.
+* `OrderedTriangulation.prodComm`, `OrderedTriangulation.prodAssoc`: the symmetry and the
+  associator of products, as piecewise-linear homeomorphisms.
 * `OrderedTriangulation.Retriangulation`: retriangulations, with
   `Retriangulation.toOrderedTriangulation` and `Retriangulation.toPLHomeomorph`.
 
@@ -72,6 +92,8 @@ retriangulations have a common refinement.
   `OrderedTriangulation.IsPLMap.continuous`, `OrderedTriangulation.IsPLMap.symm`.
 * `OrderedTriangulation.isPLMap_map_left_iff`, `OrderedTriangulation.isPLMap_map_right_iff`,
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
+* `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
+  product are piecewise linear.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_restrict_eq`: a retriangulation
   subdividing a given one and extending a given finite subdivision of a subcomplex.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrict_eq`: the same for
@@ -93,7 +115,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
-from Tau Ceti.
+from Tau Ceti, nor are the products.
 
 ## References
 
@@ -458,6 +480,162 @@ theorem ofMap_toHomeomorph {N' : Type u} [TopologicalSpace N'] (s : OrderedTrian
   (rfl)
 
 end PLHomeomorph
+
+/-! ### Products -/
+
+section Product
+
+variable {M' : Type u} {N' : Type v} [TopologicalSpace M'] [TopologicalSpace N']
+
+/-- A map that, read through the triangulations, pushes barycentric coordinates forward along a
+map of vertices is piecewise linear: in coordinates it is a linear map. -/
+theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : s.ι → t.ι)
+    (hf : ∀ y : Realization s.K, (t.e.symm (f (s.e y))).val = Finsupp.mapDomain φ y.val) :
+    s.IsPLMap t f := by
+  -- In coordinates, the map is `Finsupp.lmapDomain` read through finitely supported functions.
+  let A : (s.ι → ℝ) →ₗ[ℝ] (t.ι → ℝ) :=
+    (Finsupp.linearEquivFunOnFinite ℝ ℝ t.ι).toLinearMap ∘ₗ Finsupp.lmapDomain ℝ ℝ φ ∘ₗ
+      (Finsupp.linearEquivFunOnFinite ℝ ℝ s.ι).symm.toLinearMap
+  refine ⟨A, ?_, fun y => ?_⟩
+  · exact TauCeti.isPLOn_continuousAffineMap
+      (LinearMap.toContinuousLinearMap A).toContinuousAffineMap _
+  · ext b
+    simp [A, hf]
+
+/-- A map that, read through the triangulations, is the realization of a simplicial map is
+piecewise linear. -/
+theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
+      t.K.toPreAbstractSimplicialComplex)
+    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
+  isPLMap_of_mapDomain φ fun y => by
+    rw [hf, Homeomorph.symm_apply_apply,
+      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+
+/-- The product of ordered triangulations of `M` and `N`: the ordered product of the complexes,
+on the lexicographically ordered vertex type `s.ι ×ₗ t.ι`, triangulating `M × N` through Tau
+Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph` and the product of the two
+triangulation homeomorphisms. The body is exposed so that the vertex type and the complex of
+the product are these by definition. -/
+@[expose] protected def prod (s : OrderedTriangulation M') (t : OrderedTriangulation N') :
+    OrderedTriangulation (M' × N') where
+  ι := s.ι ×ₗ t.ι
+  K := s.K.orderedProdLex t.K
+  e := (s.K.orderedProdLexRealizationHomeomorph t.K
+    (PreAbstractSimplicialComplex.finite_faces _)).trans (s.e.prodCongr t.e)
+
+variable (s : OrderedTriangulation M') (t : OrderedTriangulation N')
+
+theorem prod_K : (s.prod t).K = s.K.orderedProdLex t.K :=
+  (rfl)
+
+theorem prod_e : (s.prod t).e = (s.K.orderedProdLexRealizationHomeomorph t.K
+    (PreAbstractSimplicialComplex.finite_faces _)).trans (s.e.prodCongr t.e) :=
+  (rfl)
+
+theorem prod_e_apply (y : Realization (s.prod t).K) :
+    (s.prod t).e y = (s.e (s.K.orderedProdLexRealizationHomeomorph t.K
+      (PreAbstractSimplicialComplex.finite_faces _) y).1,
+      t.e (s.K.orderedProdLexRealizationHomeomorph t.K
+        (PreAbstractSimplicialComplex.finite_faces _) y).2) :=
+  (rfl)
+
+/-- The first coordinate of a point of the product, read in the triangulation of `M'`, has the
+first marginal of the barycentric coordinates of the point. -/
+theorem symm_prod_e_fst_val (y : Realization (s.prod t).K) :
+    (s.e.symm ((s.prod t).e y).1).val = Finsupp.mapDomain (fun p => (ofLex p).1) y.val := by
+  rw [prod_e_apply, Homeomorph.symm_apply_apply]
+  exact orderedProdLexRealizationHomeomorph_fst_val _ _ _ y
+
+/-- The second coordinate of a point of the product, read in the triangulation of `N'`, has
+the second marginal of the barycentric coordinates of the point. -/
+theorem symm_prod_e_snd_val (y : Realization (s.prod t).K) :
+    (t.e.symm ((s.prod t).e y).2).val = Finsupp.mapDomain (fun p => (ofLex p).2) y.val := by
+  rw [prod_e_apply, Homeomorph.symm_apply_apply]
+  exact orderedProdLexRealizationHomeomorph_snd_val _ _ _ y
+
+/-- The first projection of a product of ordered triangulations is piecewise linear. -/
+theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
+  isPLMap_of_mapDomain _ (symm_prod_e_fst_val s t)
+
+/-- The second projection of a product of ordered triangulations is piecewise linear. -/
+theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
+  isPLMap_of_mapDomain _ (symm_prod_e_snd_val s t)
+
+end Product
+
+/-! ### The symmetry and the associator of products -/
+
+section ProductIso
+
+variable {M' : Type u} {N' : Type v} {P' : Type w} [TopologicalSpace M'] [TopologicalSpace N']
+  [TopologicalSpace P'] (s : OrderedTriangulation M') (t : OrderedTriangulation N')
+  (r : OrderedTriangulation P')
+
+/-- The symmetry `M' × N' ≃ₜ N' × M'` as a piecewise-linear homeomorphism of products of ordered
+triangulations. In barycentric coordinates it is the realization of the simplicial involution
+`AbstractSimplicialComplex.orderedProdLexComm`, which keeps the order of the vertices of each
+simplex (`AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`). -/
+def prodComm : PLHomeomorph (s.prod t) (t.prod s) where
+  toHomeomorph := Homeomorph.prodComm M' N'
+  isPLMap := isPLMap_of_realizationMap (orderedProdLexComm s.K t.K) fun y => by
+    have h := orderedProdLexRealizationHomeomorph_realizationMap_comm s.K t.K
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _) y
+    rw [prod_e_apply, prod_e_apply, Homeomorph.coe_prodComm, Prod.swap_prod_mk]
+    -- The complexes of the realization map are `(s.prod t).K` and `(t.prod s).K`, which are the
+    -- ordered products of `h` only after unfolding `OrderedTriangulation.prod`, so `h` cannot be
+    -- rewritten with and is applied through `congrArg`.
+    exact (congrArg (fun p : Realization t.K × Realization s.K => (t.e p.1, s.e p.2)) h).symm
+
+@[simp]
+theorem prodComm_toHomeomorph :
+    (prodComm s t).toHomeomorph = Homeomorph.prodComm M' N' :=
+  (rfl)
+
+@[simp]
+theorem coe_prodComm : ⇑(prodComm s t) = Prod.swap :=
+  (rfl)
+
+/-- The inverse of the symmetry `prodComm s t` is the symmetry `prodComm t s`. -/
+@[simp]
+theorem prodComm_symm : (prodComm s t).symm = prodComm t s :=
+  PLHomeomorph.toHomeomorph_injective (by simp)
+
+/-- The associator `(M' × N') × P' ≃ₜ M' × (N' × P')` as a piecewise-linear homeomorphism of
+products of ordered triangulations. In barycentric coordinates it is the realization of the
+simplicial isomorphism `AbstractSimplicialComplex.orderedProdLexAssoc`, whose vertex map is the
+order isomorphism `Prod.Lex.prodLexAssoc` and whose inverse is
+`AbstractSimplicialComplex.orderedProdLexAssocSymm`. -/
+def prodAssoc : PLHomeomorph ((s.prod t).prod r) (s.prod (t.prod r)) where
+  toHomeomorph := Homeomorph.prodAssoc M' N' P'
+  isPLMap := isPLMap_of_realizationMap (orderedProdLexAssoc s.K t.K r.K) fun y => by
+    have h := orderedProdLexRealizationHomeomorph_realizationMap_assoc s.K t.K r.K
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _)
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _) y
+    rw [prod_e_apply, prod_e_apply, prod_e_apply, prod_e_apply, ← Homeomorph.coe_toEquiv,
+      Homeomorph.prodAssoc_toEquiv, Equiv.prodAssoc_apply]
+    -- The complexes of the realization map are `(s.prod t).K` and so on, which are the ordered
+    -- products of `h` only after unfolding `OrderedTriangulation.prod`, so `h` cannot be
+    -- rewritten with and is applied through `congrArg`.
+    exact (congrArg (fun p : Realization s.K × Realization t.K × Realization r.K =>
+      (s.e p.1, t.e p.2.1, r.e p.2.2)) h).symm
+
+@[simp]
+theorem prodAssoc_toHomeomorph :
+    (prodAssoc s t r).toHomeomorph = Homeomorph.prodAssoc M' N' P' :=
+  (rfl)
+
+@[simp]
+theorem coe_prodAssoc : ⇑(prodAssoc s t r) = Equiv.prodAssoc M' N' P' :=
+  (rfl)
+
+@[simp]
+theorem coe_prodAssoc_symm :
+    ⇑(prodAssoc s t r).symm = (Equiv.prodAssoc M' N' P').symm :=
+  (rfl)
+
+end ProductIso
 
 /-! ### The coordinate complex -/
 

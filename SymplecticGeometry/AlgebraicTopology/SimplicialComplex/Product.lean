@@ -1,0 +1,295 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Order.Hom.Lex
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
+import SymplecticGeometry.Order.Prod.Lex.Basic
+
+/-!
+# Ordered products on the lexicographic vertex order
+
+Tau Ceti's ordered (staircase) product `AbstractSimplicialComplex.orderedProd K L` of complexes
+on linearly ordered vertex types lives on `α × β`, which carries only the coordinatewise partial
+order. This file relabels its vertices through `toLex`, so that the vertex type `α ×ₗ β` is
+linearly ordered; on each face the lexicographic order agrees with the coordinatewise one
+(`Prod.Lex.le_of_toLex_le`). It then gives the symmetry and the associator of these products as
+simplicial maps.
+
+## Main definitions
+
+* `AbstractSimplicialComplex.orderedProdLex K L`: the ordered product on `α ×ₗ β`, with the
+  relabelling simplicial maps `orderedProdToLex` and `orderedProdOfLex`, mutually inverse.
+* `AbstractSimplicialComplex.orderedProdLexComm`: the symmetry
+  `toLex (a, b) ↦ toLex (b, a)`, a simplicial involution.
+* `AbstractSimplicialComplex.orderedProdLexAssoc` and `orderedProdLexAssocSymm`: the associator,
+  whose vertex map is Mathlib's order isomorphism `Prod.Lex.prodLexAssoc`, and its inverse, as
+  mutually inverse simplicial maps. So the associator is an isomorphism of complexes that keeps
+  the order of the vertices.
+
+## Main results
+
+* `AbstractSimplicialComplex.mem_orderedProdLex_iff`: the faces of `K.orderedProdLex L`.
+* `AbstractSimplicialComplex.image_swap_mem_orderedProd`,
+  `AbstractSimplicialComplex.image_assoc_mem_orderedProd`,
+  `AbstractSimplicialComplex.image_assoc_symm_mem_orderedProd`: swapping and reassociating the
+  coordinates carry faces to faces.
+* `AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`: the symmetry keeps the order of the
+  vertices of each face (it is not monotone on all vertices).
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson,
+  *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972], Chapter 2
+-/
+
+public section
+
+namespace AbstractSimplicialComplex
+
+open PreAbstractSimplicialComplex.SimplicialMap
+
+variable {α β : Type*} [LinearOrder α] [LinearOrder β]
+
+/-- The ordered (staircase) product `K.orderedProd L`, with its vertices relabelled through
+`toLex`, so that its vertex type `α ×ₗ β` is linearly ordered. On each face the lexicographic
+order agrees with the coordinatewise one. -/
+def orderedProdLex (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
+    AbstractSimplicialComplex (α ×ₗ β) :=
+  PreAbstractSimplicialComplex.toAbstractSimplicialComplex (α ×ₗ β)
+    ((K.orderedProd L).toPreAbstractSimplicialComplex.map toLex) fun v =>
+      ⟨{ofLex v}, (K.orderedProd L).singleton_mem (ofLex v), by simp⟩
+
+variable {K : AbstractSimplicialComplex α} {L : AbstractSimplicialComplex β}
+
+/-- Forgetting the singletons, `K.orderedProdLex L` is the image of the ordered product under
+`toLex`. -/
+theorem orderedProdLex_toPreAbstractSimplicialComplex :
+    (K.orderedProdLex L).toPreAbstractSimplicialComplex =
+      (K.orderedProd L).toPreAbstractSimplicialComplex.map toLex := by
+  ext σ
+  rfl
+
+/-- A face of `K.orderedProdLex L` is a finite set whose image under `ofLex` is a face of the
+ordered product. -/
+theorem mem_orderedProdLex_iff {σ : Finset (α ×ₗ β)} :
+    σ ∈ K.orderedProdLex L ↔ σ.image ofLex ∈ K.orderedProd L := by
+  rw [← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex,
+    PreAbstractSimplicialComplex.mem_map_iff]
+  refine ⟨fun ⟨τ, hτ, h⟩ => ?_, fun h => ⟨σ.image ofLex, h, ?_⟩⟩
+  · subst h
+    simpa [Finset.image_image, Function.comp_def] using hτ
+  · simp [Finset.image_image, Function.comp_def]
+
+variable (K L)
+
+/-- The relabelling `toLex`, as a simplicial map from the ordered product to
+`K.orderedProdLex L`. -/
+def orderedProdToLex :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProd L).toPreAbstractSimplicialComplex
+      (K.orderedProdLex L).toPreAbstractSimplicialComplex where
+  toFun := toLex
+  map_face' _ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using hσ)
+
+/-- The relabelling `ofLex`, as a simplicial map from `K.orderedProdLex L` to the ordered
+product. -/
+def orderedProdOfLex :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
+      (K.orderedProd L).toPreAbstractSimplicialComplex where
+  toFun := ofLex
+  map_face' _ hσ := mem_orderedProdLex_iff.mp hσ
+
+@[simp]
+theorem coe_orderedProdToLex : ⇑(orderedProdToLex K L) = toLex :=
+  (rfl)
+
+@[simp]
+theorem coe_orderedProdOfLex : ⇑(orderedProdOfLex K L) = ofLex :=
+  (rfl)
+
+/-- Relabelling through `toLex` and back is the identity. -/
+@[simp]
+theorem orderedProdOfLex_comp_orderedProdToLex :
+    (orderedProdOfLex K L).comp (orderedProdToLex K L) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun x => by simp
+
+/-- Relabelling through `ofLex` and back is the identity. -/
+@[simp]
+theorem orderedProdToLex_comp_orderedProdOfLex :
+    (orderedProdToLex K L).comp (orderedProdOfLex K L) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun x => by simp
+
+/-! ### The symmetry -/
+
+variable {K L}
+
+/-- Swapping the coordinates carries the faces of `K.orderedProd L` to faces of
+`L.orderedProd K`. -/
+theorem image_swap_mem_orderedProd {σ : Finset (α × β)} (hσ : σ ∈ K.orderedProd L) :
+    σ.image Prod.swap ∈ L.orderedProd K := by
+  rw [mem_orderedProd_iff] at hσ ⊢
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [Finset.image_image, Function.comp_def] using hσ.2.1
+  · simpa [Finset.image_image, Function.comp_def] using hσ.1
+  · rw [Finset.coe_image]
+    exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ.2.2
+
+variable (K L)
+
+/-- The symmetry of ordered products, on the vertices: `toLex (a, b) ↦ toLex (b, a)`, a
+simplicial map from `K.orderedProdLex L` to `L.orderedProdLex K`. -/
+def orderedProdLexComm :
+    PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
+      (L.orderedProdLex K).toPreAbstractSimplicialComplex where
+  toFun p := toLex (ofLex p).swap
+  map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using
+      image_swap_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
+
+@[simp]
+theorem orderedProdLexComm_apply (p : α ×ₗ β) :
+    orderedProdLexComm K L p = toLex (ofLex p).swap :=
+  (rfl)
+
+variable {K L}
+
+/-- The symmetry of ordered products is its own inverse. -/
+@[simp]
+theorem orderedProdLexComm_comp_orderedProdLexComm :
+    (orderedProdLexComm L K).comp (orderedProdLexComm K L) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun p => by simp
+
+/-- The symmetry of ordered products keeps the order of the vertices of each face. -/
+theorem monotoneOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L) :
+    MonotoneOn (orderedProdLexComm K L) σ := by
+  intro p hp q hq hpq
+  have hch := (mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp hσ)).2.2
+  exact Prod.Lex.toLex_mono (Prod.swap_le_swap.mpr (Prod.Lex.le_of_toLex_le
+    (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hp))
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))) hpq))
+
+/-! ### The associator -/
+
+variable {γ : Type*} [LinearOrder γ] {R : AbstractSimplicialComplex γ}
+
+/-- Reassociating the vertices carries the faces of `(K.orderedProdLex L).orderedProd R` to
+faces of `K.orderedProd (L.orderedProdLex R)`: on a face, the lexicographic order of the first
+two coordinates agrees with the coordinatewise one. -/
+theorem image_assoc_mem_orderedProd {σ : Finset ((α ×ₗ β) × γ)}
+    (hσ : σ ∈ (K.orderedProdLex L).orderedProd R) :
+    σ.image (fun p => ((ofLex p.1).1, toLex ((ofLex p.1).2, p.2))) ∈
+      K.orderedProd (L.orderedProdLex R) := by
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ
+  obtain ⟨⟨hK, hL, hch⟩, hR, hch'⟩ := hσ
+  -- On two vertices of `σ`, the order of `σ` gives the coordinatewise order of all three
+  -- coordinates.
+  have key : ∀ x ∈ σ, ∀ y ∈ σ, x ≤ y → ofLex x.1 ≤ ofLex y.1 ∧ x.2 ≤ y.2 := fun x hx y hy h =>
+    ⟨Prod.Lex.le_of_toLex_le (hch.total
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hx)))
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hy)))) h.1, h.2⟩
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff]
+  simp only [Finset.image_image, Function.comp_def, ofLex_toLex] at hK hL hR ⊢
+  refine ⟨hK, ⟨hL, hR, ?_⟩, ?_⟩ <;> rw [Finset.coe_image] <;>
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ -
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨h₁.2, h₂⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨h₁.2, h₂⟩
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨h₁.1, Prod.Lex.toLex_mono ⟨h₁.2, h₂⟩⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨h₁.1, Prod.Lex.toLex_mono ⟨h₁.2, h₂⟩⟩
+
+/-- Reassociating the vertices back carries the faces of `K.orderedProd (L.orderedProdLex R)`
+to faces of `(K.orderedProdLex L).orderedProd R`: on a face, the lexicographic order of the
+last two coordinates agrees with the coordinatewise one. -/
+theorem image_assoc_symm_mem_orderedProd {σ : Finset (α × (β ×ₗ γ))}
+    (hσ : σ ∈ K.orderedProd (L.orderedProdLex R)) :
+    σ.image (fun p => (toLex (p.1, (ofLex p.2).1), (ofLex p.2).2)) ∈
+      (K.orderedProdLex L).orderedProd R := by
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ
+  obtain ⟨hK, ⟨hL, hR, hch⟩, hch'⟩ := hσ
+  -- On two vertices of `σ`, the order of `σ` gives the coordinatewise order of all three
+  -- coordinates.
+  have key : ∀ x ∈ σ, ∀ y ∈ σ, x ≤ y → x.1 ≤ y.1 ∧ ofLex x.2 ≤ ofLex y.2 := fun x hx y hy h =>
+    ⟨h.1, Prod.Lex.le_of_toLex_le (hch.total
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hx)))
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hy)))) h.2⟩
+  rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff]
+  simp only [Finset.image_image, Function.comp_def, ofLex_toLex] at hK hL hR ⊢
+  refine ⟨⟨hK, hL, ?_⟩, hR, ?_⟩ <;> rw [Finset.coe_image] <;>
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ -
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨h₁, h₂.1⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨h₁, h₂.1⟩
+  · rcases hch'.total (Finset.mem_coe.mpr hx) (Finset.mem_coe.mpr hy) with h | h
+    · obtain ⟨h₁, h₂⟩ := key x hx y hy h
+      exact Or.inl ⟨Prod.Lex.toLex_mono ⟨h₁, h₂.1⟩, h₂.2⟩
+    · obtain ⟨h₁, h₂⟩ := key y hy x hx h
+      exact Or.inr ⟨Prod.Lex.toLex_mono ⟨h₁, h₂.1⟩, h₂.2⟩
+
+variable (K L R)
+
+/-- The associator of ordered products, a simplicial map from
+`(K.orderedProdLex L).orderedProdLex R` to `K.orderedProdLex (L.orderedProdLex R)`. Its vertex
+map is the order isomorphism `Prod.Lex.prodLexAssoc`,
+`toLex (toLex (a, b), c) ↦ toLex (a, toLex (b, c))`. -/
+def orderedProdLexAssoc :
+    PreAbstractSimplicialComplex.SimplicialMap
+      ((K.orderedProdLex L).orderedProdLex R).toPreAbstractSimplicialComplex
+      (K.orderedProdLex (L.orderedProdLex R)).toPreAbstractSimplicialComplex where
+  toFun := Prod.Lex.prodLexAssoc α β γ
+  map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using
+      image_assoc_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
+
+/-- The inverse of the associator of ordered products, a simplicial map from
+`K.orderedProdLex (L.orderedProdLex R)` to `(K.orderedProdLex L).orderedProdLex R`. Its vertex
+map is the order isomorphism `(Prod.Lex.prodLexAssoc α β γ).symm`. -/
+def orderedProdLexAssocSymm :
+    PreAbstractSimplicialComplex.SimplicialMap
+      (K.orderedProdLex (L.orderedProdLex R)).toPreAbstractSimplicialComplex
+      ((K.orderedProdLex L).orderedProdLex R).toPreAbstractSimplicialComplex where
+  toFun := (Prod.Lex.prodLexAssoc α β γ).symm
+  map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
+    simpa [Finset.image_image, Function.comp_def] using
+      image_assoc_symm_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
+
+@[simp]
+theorem coe_orderedProdLexAssoc :
+    ⇑(orderedProdLexAssoc K L R) = Prod.Lex.prodLexAssoc α β γ :=
+  (rfl)
+
+@[simp]
+theorem coe_orderedProdLexAssocSymm :
+    ⇑(orderedProdLexAssocSymm K L R) = (Prod.Lex.prodLexAssoc α β γ).symm :=
+  (rfl)
+
+/-- The inverse of the associator is a left inverse. -/
+@[simp]
+theorem orderedProdLexAssocSymm_comp_orderedProdLexAssoc :
+    (orderedProdLexAssocSymm K L R).comp (orderedProdLexAssoc K L R) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun p => by simp
+
+/-- The inverse of the associator is a right inverse. -/
+@[simp]
+theorem orderedProdLexAssoc_comp_orderedProdLexAssocSymm :
+    (orderedProdLexAssoc K L R).comp (orderedProdLexAssocSymm K L R) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun p => by simp
+
+end AbstractSimplicialComplex
+
+end
