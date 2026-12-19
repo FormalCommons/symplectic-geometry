@@ -79,6 +79,18 @@ cell of a critical point `q'`, `σ_q` is the characteristic map of that cell int
 `(M_{c+ε}, M_{c-ε})` followed by `ρ'_q`
 (`TauCeti.MorseOrientation.BandCellChoice.bandCellMap_comp_upperBandNormalSliceMap`).
 
+The normal-slice map of `q` does not see the cells of the other critical points: for `q' ≠ q` of
+index `m` on the level `c`, the characteristic map of the cell of `q'` takes its values in the
+source of `D.chart q'`
+(`TauCeti.MorseOrientation.bandCellCharacteristicMap_fst_apply_mem_chart_source`), which misses
+the source of `D.chart q` and so `S_q`. Its composite with the inclusion into
+`(M_{c+ε}, M_{c+ε} ∖ S_q)` then factors through `M_{c+ε} ∖ S_q` and is zero on homology, and
+`ρ_q` sends the class of the cell of `q'` to `0`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_of_ne`). The argument is
+that of Tau Ceti's
+`TauCeti.ι_cellularChainGroupIso_inv_comp_singularHomologyMap_skeletonPairToComplSingleton_of_ne`
+for the cells of a CW complex.
+
 The coefficients are any object of an abelian category with coproducts indexed by the universe
 `u` of `M`, such as the `ModuleCat.of ℤ (ULift.{u} ℤ)` of
 `SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/CellBasis.lean`. Singular homology
@@ -375,6 +387,27 @@ theorem negativeCoordPairMap_fst_apply_ofLp
     (ofSubsetMap_fst_apply _ _ z)).trans ?_
   simp
 
+/-- **The cell of another critical point misses the stable disc.** For a critical point `q' ≠ q`
+of index `m` on the level `c`, the characteristic map of the cell of `q'`, followed by the
+inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`, induces the zero map on homology: the
+cell lies in the source of `D.chart q'`, which is disjoint from that of `D.chart q` and so from
+`S_q`, and the map factors through `M_{c+ε} ∖ S_q`. -/
+theorem singularHomologyMap_bandCellCharacteristicMap_comp_sublevelPairToComplStableDisc_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) (n : ℕ) :
+    TopPair.singularHomologyMap
+      (bandCellCharacteristicMap D m q' ≫ D.sublevelPairToComplStableDisc q) R n = 0 := by
+  let g : (diskBoundaryPair.{u} m).fst ⟶ (D.complStableDiscPair q).snd :=
+    TopCat.ofHom ⟨fun w ↦ ⟨Hom.fst (bandCellCharacteristicMap D m q') w, fun hS ↦
+      disjoint_left.1 (D.pairwise_disjoint_chart_source fun h ↦ hq (Subtype.ext h))
+        (bandCellCharacteristicMap_fst_apply_mem_chart_source D m q' w) hS.1⟩,
+      (Hom.fst (bandCellCharacteristicMap D m q')).hom.continuous.subtype_mk _⟩
+  refine TopPair.singularHomologyMap_eq_zero_of_fac _ R g ?_ n
+  ext w
+  simp only [Hom.fst_comp, TopCat.comp_app, sublevelPairToComplStableDisc_fst_apply]
+  -- `g w` is, by construction, the point `Hom.fst (bandCellCharacteristicMap D m q') w`.
+  rfl
+
 variable [T2Space M]
 
 /-- **Excision onto the neighbourhood of the stable disc**: the inclusion
@@ -426,6 +459,18 @@ theorem symmetricBandNormalSliceMap_eq_comp
       g ≫ TopPair.singularHomologyMap (D.negativeCoordPairMap q) R m := by
   rw [symmetricBandNormalSliceMap_def, ← hg, ← stableDiscExcisionIso_hom, Category.assoc,
     Iso.hom_inv_id_assoc]
+
+/-- **`ρ'_q` kills the cells of the other critical points**: for a critical point `q' ≠ q` of
+index `m` on the level `c`, the map induced by the characteristic map of the cell of `q'`,
+followed by `ρ'_q`, is zero. -/
+theorem singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    TopPair.singularHomologyMap (bandCellCharacteristicMap D m q') R m ≫
+        D.symmetricBandNormalSliceMap q R = 0 := by
+  rw [symmetricBandNormalSliceMap_def, ← Category.assoc, ← TopPair.singularHomologyMap_comp,
+    D.singularHomologyMap_bandCellCharacteristicMap_comp_sublevelPairToComplStableDisc_of_ne q R hq,
+    zero_comp]
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
   (hcompact : IsCompact (f ⁻¹' Icc a b))
@@ -503,6 +548,30 @@ theorem bandCellMap_comp_upperBandNormalSliceMap
         D.symmetricBandNormalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) := by
   rw [bandCellMap_def, Category.assoc,
     singularHomologyMap_bandUpperInclusion_comp_upperBandNormalSliceMap]
+
+/-- **`σ_q` kills the cells of the other critical points**: for a critical point `q' ≠ q` of index
+`m` on the level `c`, the map `TauCeti.MorseOrientation.bandCellMap` of the cell of `q'`, followed
+by `σ_q`, is zero. -/
+theorem bandCellMap_comp_upperBandNormalSliceMap_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    bandCellMap D m q' ≫
+        D.upperBandNormalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit = 0 := by
+  rw [bandCellMap_comp_upperBandNormalSliceMap,
+    singularHomologyMap_bandCellCharacteristicMap_comp_symmetricBandNormalSliceMap_of_ne D q _ hq]
+
+/-- **The normal-slice map kills the cells of the other critical points**: for critical points
+`q' ≠ q` of index `m` on the level `c`, `ρ_q` sends the class of the cell of `q'` in
+`Hₘ(M_b, M_a)` to `0`. -/
+theorem normalSliceMap_bandCellClass_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
+        (bandCellClass D m hfs hcompact hcrit q') = 0 := by
+  rw [normalSliceMap_eq_comp, ConcreteCategory.comp_apply, singularHomologyMap_bandCellClass,
+    ← ConcreteCategory.comp_apply, bandCellMap_comp_upperBandNormalSliceMap_of_ne D q hfs hcompact
+      hcrit hq]
+  simp
 
 end NormalSlice
 
