@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Relative
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # Relative chains of a subpair
@@ -41,7 +42,7 @@ open Classical in
 simplex that it comes from, and the other simplices go to zero. -/
 private noncomputable def ambientRetraction (n : ℕ) :
     (P'.right.chainComplex R).X n ⟶ (P.right.chainComplex R).X n :=
-  Cofan.IsColimit.desc (P'.right.isColimitChainComplexXCofan R n) fun y ↦
+  P'.right.chainComplexXDesc fun y ↦
     if h : y ∈ Set.range (f.right.app (op ⦋n⦌)) then P.right.ιChainComplex h.choose else 0
 
 open Classical in
@@ -49,8 +50,8 @@ open Classical in
 private lemma ιChainComplex_ambientRetraction {n : ℕ} (y : P'.right _⦋n⦌) :
     P'.right.ιChainComplex y ≫ ambientRetraction f R n =
       if h : y ∈ Set.range (f.right.app (op ⦋n⦌)) then P.right.ιChainComplex h.choose
-      else 0 := by
-  exact Cofan.IsColimit.fac (P'.right.isColimitChainComplexXCofan R n) _ y
+      else 0 :=
+  SSet.ιChainComplex_chainComplexXDesc ..
 
 private lemma chainComplexMap_f_ambientRetraction [Mono f.right] (n : ℕ) :
     (SSet.chainComplexMap f.right R).f n ≫ ambientRetraction f R n = 𝟙 _ := by

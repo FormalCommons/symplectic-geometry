@@ -36,7 +36,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   is refinement, `s ≤ s'` exactly when `s'` keeps the vertices of `s` and its cut pairs are cut
   pairs of `s`.
 * `Stratum.Chain s s'`: a chain of merges and added vertices from `s` to `s'`, as data, so that
-  maps can be defined along it, with its concatenation `Stratum.Chain.append`;
+  maps can be defined along it, with its concatenation `Stratum.Chain.append`; the only chain
+  from `s` to itself is `Stratum.Chain.nil s` (`Stratum.Chain.eq_nil`);
   `Stratum.nonempty_chain_iff_le`: there is a chain from `s` to `s'` exactly when `s ≤ s'`.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
@@ -386,6 +387,23 @@ lemma le {s s' : Stratum t} (c : Chain s s') : s ≤ s' := by
   | nil => exact le_rfl
   | merge i h₀ h₁ _ ih => exact (le_merge _ i h₀ h₁).trans ih
   | addVertex hv _ ih => exact (le_addVertex _ hv).trans ih
+
+/-- The only chain from a stratum to itself is the empty one: each step lowers the codimension. -/
+lemma eq_nil {s : Stratum t} (c : Chain s s) : c = nil s := by
+  cases c with
+  | nil => rfl
+  | merge i h₀ h₁ c =>
+    have := codim_le_of_le c.le
+    have := s.codim_merge i h₀ h₁
+    omega
+  | addVertex hv c =>
+    have := codim_le_of_le c.le
+    have := s.codim_addVertex hv
+    omega
+
+instance {s : Stratum t} : Unique (Chain s s) where
+  default := nil s
+  uniq := eq_nil
 
 end Chain
 
