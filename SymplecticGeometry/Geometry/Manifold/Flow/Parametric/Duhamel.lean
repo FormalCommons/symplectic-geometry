@@ -94,7 +94,7 @@ theorem hasDerivAt_mfderiv_flowOf_neg_mfderiv_flowOf_add_sum_smul {t : ℝ} {x :
   have hz : z ∈ e.source := mem_extChartAt_source z
   -- Near `t` the flow from `x` is defined and stays in the chart source.
   have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source :=
-    eventually_mem_flowDomain_and_flowOf_mem hX₀ (isOpen_extChartAt_source z) ht hz
+    eventually_mem_flowDomain_and_flowOf_mem hX₀ ht ((isOpen_extChartAt_source z).mem_nhds hz)
   set P : ℝ → E →L[ℝ] E := fun u ↦ mfderiv I 𝓘(ℝ, E) (e ∘ flowOf X₀ u) x
   set J : ℝ → E := fun u ↦ (mfderiv I 𝓘(ℝ, E) e (flowOf X₀ u x)
     (mfderiv 𝓘(ℝ, ι → ℝ) I (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) u x) 0 w) : E)
@@ -136,7 +136,7 @@ theorem continuousOn_mfderiv_flowOf_neg_apply_sum_smul (x : M) (w : ι → ℝ) 
   have hz : z ∈ e.source := mem_extChartAt_source z
   have hcurve := (mdifferentiableAt_flowOf hX₀ ht).continuousAt
   have hnear : ∀ᶠ u in 𝓝 t, (u, x) ∈ flowDomain X₀ ∧ flowOf X₀ u x ∈ e.source :=
-    eventually_mem_flowDomain_and_flowOf_mem hX₀ (isOpen_extChartAt_source z) ht hz
+    eventually_mem_flowDomain_and_flowOf_mem hX₀ ht ((isOpen_extChartAt_source z).mem_nhds hz)
   set P : ℝ → E →L[ℝ] E := fun u ↦ mfderiv I 𝓘(ℝ, E) (e ∘ flowOf X₀ u) x
   have hP : ContinuousAt P t := (hasDerivAt_mfderiv_extChartAt_comp_flowOf hX₀ ht hz).continuousAt
   have hPu : IsUnit (P t) := ContinuousLinearMap.isInvertible_iff_isUnit.1
