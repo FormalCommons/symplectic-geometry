@@ -141,10 +141,8 @@ theorem linearization_comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup 
 /-- **Regularity under an isomorphism of nodal curves.** Let `e` be an isomorphism of nodal curves
 from `d` to `d'`, and let the perturbation terms `η` and `η'` be related by `e` as in
 `linearization_comp_iso`. If `(u', p)` is a regular point for `η'` on the curve `d'`, then
-`(u' ∘ e, p)` is a regular point for `η` on the curve `d`. A smooth antilinear section along
-`u' ∘ e` is carried along `e.symm` to one along `u'`, which is the vertical linearization along a
-family `t ↦ (u t, ε t)`; precomposing that family with `e` gives the family for the section along
-`u' ∘ e`. -/
+`(u' ∘ e, p)` is a regular point for `η` on the curve `d`. The converse is
+`isRegularAt_comp_iso_iff`. -/
 theorem IsRegularAt.comp_iso [I.Boundaryless] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') {η : Perturbation C E J}
     {η' : Perturbation C' E J}
