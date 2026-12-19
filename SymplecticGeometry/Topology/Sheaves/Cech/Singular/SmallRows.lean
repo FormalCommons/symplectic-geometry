@@ -20,23 +20,23 @@ the total complex is a quasi-isomorphism when the family covers the space.
 
 ## Main results
 
-* `SymplecticGeometry.quasiIso_rowCoaugmentation_cechSingularSmallCoaugmentation L U q`: for any
-  family `U`, with no covering hypothesis, the row of singular degree `q` coaugmented by the small
-  `q`-cochains is exact: Tau Ceti's `HomologicalComplex₂.rowCoaugmentation` of
+* `TauCeti.LocalCoefficientSystem.quasiIso_rowCoaugmentation_cechSingularSmallCoaugmentation L U q`:
+  for any family `U`, with no covering hypothesis, the row of singular degree `q` coaugmented by the
+  small `q`-cochains is exact: Tau Ceti's `HomologicalComplex₂.rowCoaugmentation` of
   `cechSingularSmallCoaugmentation` is a quasi-isomorphism. It is in fact a homotopy equivalence,
   `cechSingularSmallRowHomotopyEquiv`, given by Tau Ceti's
   `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv` for the extra
   codegeneracy `cechSingularSmallAugmentedRowExtraCodegeneracy` of the augmented row
-  `cechSingularSmallAugmentedRow`. That extra codegeneracy chooses for every small simplex a
-  member of `U` containing it (`cechSingularSmallIndex`) and puts its index in front of each tuple;
-  its components are written through values of cochains on simplices of `Y`
+  `cechSingularSmallAugmentedRow`. That extra codegeneracy chooses for every small simplex a member
+  of `U` containing it (`cechSingularSmallIndex`) and puts its index in front of each tuple; its
+  components are written through values of cochains on simplices of `Y`
   (`TauCeti.LocalCoefficientSystem.restrictCochainComplexValue`).
-* `SymplecticGeometry.quasiIso_cechSingularAugmentation L U hU`: when `U` covers `Y`, the
-  augmentation `cechSingularAugmentation L U` is a quasi-isomorphism. Tau Ceti's
-  `HomologicalComplex₂.quasiIso_totalCoaugmentation` turns the exact rows into a
-  quasi-isomorphism from the small cochains to the total complex, and the small-cochain theorem
-  `TauCeti.LocalCoefficientSystem.quasiIso_cochainComplexToSmallOfFamily` gives the rest through
-  the factorization of `cechSingularCoaugmentation`.
+* `TauCeti.LocalCoefficientSystem.quasiIso_cechSingularAugmentation L U hU`: when `U` covers `Y`,
+  the augmentation `cechSingularAugmentation L U` is a quasi-isomorphism. Tau Ceti's
+  `HomologicalComplex₂.quasiIso_totalCoaugmentation` turns the exact rows into a quasi-isomorphism
+  from the small cochains to the total complex, and the small-cochain theorem
+  `TauCeti.LocalCoefficientSystem.quasiIso_cochainComplexToSmallOfFamily` gives the rest through the
+  factorization of `cechSingularCoaugmentation`.
 
 ## Implementation notes
 
@@ -77,14 +77,9 @@ universe u v w
 
 namespace SymplecticGeometry
 
-open LocalCoefficientSystem
+variable {Y : TopCat.{v}} {ι : Type v} (U : ι → Opens Y)
 
-variable {R : Type u} [Ring R] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} R Y)
-variable {ι : Type v} (U : ι → Opens Y)
-
-section SmallRows
-
-/-! ### Exactness of the rows coaugmented by the small cochains -/
+/-! ### Choosing a member of the cover for a small simplex -/
 
 /-- A member of the family `U` that contains the image of a `U`-small simplex, chosen once and for
 all. -/
@@ -92,14 +87,12 @@ noncomputable def cechSingularSmallIndex {q : ℕ}
     (σ : (Y.smallSingularSubcomplex (fun i ↦ (U i : Set Y)) : SSet) _⦋q⦌) : ι :=
   ((TopCat.mem_smallSingularSubcomplex_iff Y _ σ.val).1 σ.property).choose
 
-omit [Ring R] in
 /-- The image of a `U`-small simplex lies in the member `U (cechSingularSmallIndex U σ)`. -/
 lemma range_subset_cechSingularSmallIndex {q : ℕ}
     (σ : (Y.smallSingularSubcomplex (fun i ↦ (U i : Set Y)) : SSet) _⦋q⦌) :
     Set.range (Y.toSSetObjEquiv _ σ.val) ⊆ U (cechSingularSmallIndex U σ) :=
   ((TopCat.mem_smallSingularSubcomplex_iff Y _ σ.val).1 σ.property).choose_spec
 
-omit [Ring R] in
 /-- A simplex `τ` of `U (a 0) ∩ ⋯ ∩ U (a p)` also comes from the intersection for the tuple
 `cechSingularSmallIndex U τ, a 0, …, a p`. -/
 lemma exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex {p q : ℕ}
@@ -116,7 +109,6 @@ lemma exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex {p q : ℕ
   · exact (mem_openCoverTupleIntersection U a x).1
       ((TopCat.mem_range_toSSet_subtypeVal_iff _ _ _).1 ⟨τ, rfl⟩ hx) m
 
-omit [Ring R] in
 /-- A `U`-small simplex `σ` comes from the intersection for the tuple of length one
 `cechSingularSmallIndex U σ`. -/
 lemma exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex {q : ℕ}
@@ -126,6 +118,42 @@ lemma exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex {q : ℕ}
         σ.val :=
   (TopCat.mem_range_toSSet_subtypeVal_iff _ _ _).2 fun x hx ↦
     (mem_openCoverTupleIntersection U _ x).2 fun _ ↦ range_subset_cechSingularSmallIndex U σ hx
+
+private lemma cons_comp_δ_zero {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) :
+    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.δ (n := n) 0).toOrderHom = a :=
+  Fin.cons_comp_succ j a
+
+private lemma cons_comp_δ_one (j : ι) (a : Fin 1 → ι) :
+    (Fin.cons j a : Fin 2 → ι) ∘ (SimplexCategory.δ (n := 0) 1).toOrderHom = fun _ ↦ j := by
+  funext k
+  fin_cases k
+  rfl
+
+private lemma cons_comp_δ_succ {n : ℕ} (j : ι) (a : Fin (n + 2) → ι) (i : Fin (n + 2)) :
+    (Fin.cons j a : Fin (n + 3) → ι) ∘ (SimplexCategory.δ i.succ).toOrderHom =
+      Fin.cons j (a ∘ (SimplexCategory.δ i).toOrderHom) :=
+  Fin.cons_comp_succ_succAbove j a i
+
+private lemma cons_comp_σ_succ {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) (i : Fin (n + 1)) :
+    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.σ i.succ).toOrderHom =
+      Fin.cons j (a ∘ (SimplexCategory.σ i).toOrderHom) := by
+  funext k
+  refine Fin.cases ?_ (fun k ↦ ?_) k
+  · simp [SimplexCategory.σ]
+  · simp [SimplexCategory.σ, Fin.succ_predAbove_succ]
+
+end SymplecticGeometry
+
+namespace TauCeti.LocalCoefficientSystem
+
+open SymplecticGeometry
+
+variable {R : Type u} [Ring R] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} R Y)
+variable {ι : Type v} (U : ι → Opens Y)
+
+section SmallRows
+
+/-! ### Exactness of the rows coaugmented by the small cochains -/
 
 /-- The extra codegeneracy of the row of singular degree `q`, from Čech degree `p + 1` to `p`: the
 component at a tuple `a` of its value on `x` takes, on a simplex `τ` of
@@ -328,29 +356,6 @@ lemma cechSingularCosimplicialSmallCoaugmentation_f_comp_cechSingularSmallRetrac
     (pi_π_f_cechSingularCosimplicialSmallCoaugmentation_f_apply L U q _ c)).trans ?_
   exact restrictCochainComplexValue_smallCochainComplexOfFamilyToSubset L U _ σ _ c
 
-private lemma cons_comp_δ_zero {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) :
-    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.δ (n := n) 0).toOrderHom = a :=
-  Fin.cons_comp_succ j a
-
-private lemma cons_comp_δ_one (j : ι) (a : Fin 1 → ι) :
-    (Fin.cons j a : Fin 2 → ι) ∘ (SimplexCategory.δ (n := 0) 1).toOrderHom = fun _ ↦ j := by
-  funext k
-  fin_cases k
-  rfl
-
-private lemma cons_comp_δ_succ {n : ℕ} (j : ι) (a : Fin (n + 2) → ι) (i : Fin (n + 2)) :
-    (Fin.cons j a : Fin (n + 3) → ι) ∘ (SimplexCategory.δ i.succ).toOrderHom =
-      Fin.cons j (a ∘ (SimplexCategory.δ i).toOrderHom) :=
-  Fin.cons_comp_succ_succAbove j a i
-
-private lemma cons_comp_σ_succ {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) (i : Fin (n + 1)) :
-    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.σ i.succ).toOrderHom =
-      Fin.cons j (a ∘ (SimplexCategory.σ i).toOrderHom) := by
-  funext k
-  refine Fin.cases ?_ (fun k ↦ ?_) k
-  · simp [SimplexCategory.σ]
-  · simp [SimplexCategory.σ, Fin.succ_predAbove_succ]
-
 /-- The extra codegeneracy is a retraction of the zeroth coface. -/
 private lemma δ_zero_comp_cechSingularExtraCodegeneracy (n q : ℕ) :
     ((cechSingularCosimplicial L U).map (SimplexCategory.δ (n := n) 0)).f q ≫
@@ -503,4 +508,4 @@ theorem quasiIso_cechSingularAugmentation (L : LocalCoefficientSystem.{u, v, max
 
 end QuasiIso
 
-end SymplecticGeometry
+end TauCeti.LocalCoefficientSystem
