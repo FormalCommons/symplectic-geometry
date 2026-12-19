@@ -150,11 +150,19 @@ abbrev filtrationCyclesι (n : ℕ) :
       filtrationChainGroup R hX n :=
   TopPair.singularHomologyMap (TopTriple.totalToOuter.app (filtrationBaseTriple hX n)) R n
 
+/-- The map `Hₙ(X i, X 0) ⟶ Hₙ(X j, X 0)` induced by the inclusion of `X i` into `X j`, for
+`i ≤ j`. -/
+abbrev filtrationBaseMap {i j : ℕ} (hij : i ≤ j) (n : ℕ) :
+    (TopPair.ofInclusion (hX (Nat.zero_le i))).singularHomology R n ⟶
+      (TopPair.ofInclusion (hX (Nat.zero_le j))).singularHomology R n :=
+  TopPair.singularHomologyMap
+    (TopTriple.innerToTotal.app (TopTriple.ofInclusions (hX (Nat.zero_le i)) (hX hij))) R n
+
 /-- The map `Hₙ(X (n + 1), X 0) ⟶ Hₙ(X (n + 2), X 0)` induced by the inclusion of `X (n + 1)`. -/
 abbrev filtrationBaseToSucc (n : ℕ) :
     (TopPair.ofInclusion (hX (Nat.zero_le (n + 1)))).singularHomology R n ⟶
       (TopPair.ofInclusion (hX (Nat.zero_le (n + 2)))).singularHomology R n :=
-  TopPair.singularHomologyMap (TopTriple.innerToTotal.app (filtrationBaseTriple hX (n + 1))) R n
+  filtrationBaseMap R hX (n + 1).le_succ n
 
 /-- The differential of the step complex is the connecting morphism of the triple
 `(X (n + 2), X (n + 1), X 0)` followed by the map `Hₙ(X (n + 1), X 0) ⟶ Hₙ(X (n + 1), X n)`. -/
@@ -392,9 +400,7 @@ followed by the map `Hₙ(X (n + 2), X 0) ⟶ Hₙ(X m, X 0)` induced by the inc
 into `X m`. -/
 lemma filtrationHomologyIsoOfLE_hom (n : ℕ) {m : ℕ} (hm : n + 2 ≤ m) :
     (filtrationHomologyIsoOfLE R hX h n hm).hom =
-      (filtrationHomologyIso R hX h n).hom ≫ TopPair.singularHomologyMap
-        (TopTriple.innerToTotal.app (TopTriple.ofInclusions (hX (Nat.zero_le (n + 2))) (hX hm)))
-        R n :=
+      (filtrationHomologyIso R hX h n).hom ≫ filtrationBaseMap R hX hm n :=
   (rfl)
 
 /-- Under `TauCeti.filtrationCyclesIso` and `TauCeti.filtrationHomologyIsoOfLE`, the projection
@@ -403,9 +409,7 @@ induced by the inclusion of `X (n + 1)` into `X m`. -/
 @[reassoc (attr := simp)]
 lemma homologyπ_comp_filtrationHomologyIsoOfLE_hom (n : ℕ) {m : ℕ} (hm : n + 2 ≤ m) :
     (filtrationChainComplex R hX).homologyπ n ≫ (filtrationHomologyIsoOfLE R hX h n hm).hom =
-      (filtrationCyclesIso R hX h n).hom ≫ TopPair.singularHomologyMap
-        (TopTriple.innerToTotal.app
-          (TopTriple.ofInclusions (hX (Nat.zero_le (n + 1))) (hX (by lia : n + 1 ≤ m)))) R n := by
+      (filtrationCyclesIso R hX h n).hom ≫ filtrationBaseMap R hX (by lia : n + 1 ≤ m) n := by
   refine (congrArg (_ ≫ ·) (filtrationHomologyIsoOfLE_hom R hX h n hm)).trans <|
     (homologyπ_comp_filtrationHomologyIso_hom_assoc R hX h n _).trans <|
       congrArg (_ ≫ ·) ((TopPair.singularHomologyMap_comp ..).symm.trans ?_)

@@ -327,13 +327,11 @@ lemma IsMorse.homologyπ_comp_sublevelHomologyIso_hom (hf : IsMorse I f) {a : �
       (filtrationCyclesIso R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
           (fun _ _ h ↦ sublevel_mono f (ha h))
           (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n).hom ≫
-        TopPair.singularHomologyMap (TopTriple.innerToTotal.app
-          (TopTriple.ofInclusions (sublevel_mono f (ha (Nat.zero_le (n + 1))))
-            (sublevel_mono f (ha (by lia : n + 1 ≤ N))))) R n ≫
+        filtrationBaseMap R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+          (fun _ _ h ↦ sublevel_mono f (ha h)) (by lia : n + 1 ≤ N) n ≫
         (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).inv := by
   rw [IsMorse.sublevelHomologyIso, Iso.trans_hom, Iso.symm_hom,
     homologyπ_comp_filtrationHomologyIsoOfLE_hom_assoc]
-  exact Category.assoc _ _ _
 
 /-- The cut values `n - 1/2` of a self-indexing function increase with `n`. -/
 theorem monotone_natCast_sub_half : Monotone fun n : ℕ ↦ (n : ℝ) - 1 / 2 :=
