@@ -37,13 +37,15 @@ hold. Besides them:
   `q : P (σ.vertex n)`, and the condition `n = 0 → a p < a q`; the type
   `Triple P n` fixes the dimension.
 - **The group.** The plan's group $H$ acts on the left. Tau Ceti has DG
-  modules of both hands, but only the right ones (`TauCeti.IsDGRightModule`)
-  come with a theory: the DG category `TauCeti.DGRightModuleCat`, its Hom
-  complexes, cohomology and restriction (`Algebra/Homology/DG/Module/Right/`).
-  For left ones it has the axioms, `TauCeti.IsDGLeftModule`, their first
-  lemmas, and `IsDGLeftModule.gradedOppositeRight`, which reads them as
-  right modules over the Koszul-signed graded opposite, a ring with signs
-  that the plan does not have. So the library writes $H$ additively as
+  modules of both hands. Left ones (`TauCeti.IsDGLeftModule`) have
+  cohomology (`TauCeti.IsDGLeftModule.Cohomology`) and tensor products, but
+  no DG category of their own: only right ones (`TauCeti.IsDGRightModule`)
+  form one, `TauCeti.DGRightModuleCat`, with its Hom complexes and
+  restriction (`Algebra/Homology/DG/Module/Right/`), and
+  `TauCeti.DGBimoduleCat` extends it. A left module becomes a right one only
+  over the Koszul-signed graded opposite
+  (`TauCeti.IsDGLeftModule.gradedOppositeRight`), a ring with signs that the
+  plan does not have. So the library writes $H$ additively as
   `[AddGroup H]`, lets it act on the left on the generators and the flow
   spaces, and makes the vertex modules right modules over the Novikov ring
   of the opposite group `Hᵃᵒᵖ`, a ring without signs whose right modules are
