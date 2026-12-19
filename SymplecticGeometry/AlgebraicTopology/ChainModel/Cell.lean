@@ -1235,21 +1235,11 @@ private def faceProdSimplicialMap (s : X.Idx) (t : Y.Idx) :
 /-- The face of the product of cells `X` and `Y` at `(s, t)` is isomorphic to the product of the
 face of `X` at `s` and the face of `Y` at `t`: the closed stratum of `(s, t)` is the product of the
 closed strata, the map of points sends `⟨(x, y), h⟩` to `(⟨x, _⟩, ⟨y, _⟩)`, and the map of indices
-identifies `Set.Iic (s, t)` with `Set.Iic s × Set.Iic t`. In barycentric coordinates the map of
-points is the realization of the simplicial map that splits a vertex of the staircase product
-into its two coordinates. -/
+identifies `Set.Iic (s, t)` with `Set.Iic s × Set.Iic t`. -/
 def faceProdIso (s : X.Idx) (t : Y.Idx) :
     Iso ((X.prod Y).face ((s, t) : (X.prod Y).Idx)) ((X.face s).prod (Y.face t)) where
   toPLHomeomorph :=
-    { toHomeomorph :=
-        { toFun p := (⟨p.val.1, (prod_stratum_le_mk_iff.mp p.property).1⟩,
-            ⟨p.val.2, (prod_stratum_le_mk_iff.mp p.property).2⟩)
-          invFun q := ⟨(q.1.val, q.2.val),
-            prod_stratum_le_mk_iff.mpr ⟨q.1.property, q.2.property⟩⟩
-          left_inv _ := rfl
-          right_inv _ := rfl
-          continuous_toFun := by fun_prop
-          continuous_invFun := by fun_prop }
+    { toHomeomorph := Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)
       isPLMap := by
         refine OrderedTriangulation.isPLMap_of_realizationMap (faceProdSimplicialMap X Y s t)
           fun y => ?_
@@ -1276,11 +1266,7 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
           -- Both composites of vertex maps send a vertex to its second coordinate in `Y`.
           rfl }
   idxIso :=
-    { toFun u := (⟨u.val.1, u.property.1⟩, ⟨u.val.2, u.property.2⟩)
-      invFun u := ⟨(u.1.val, u.2.val), ⟨u.1.property, u.2.property⟩⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      map_rel_iff' := Iff.rfl }
+    { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
   stratum_apply' _ := (rfl)
 
 variable {X Y}
