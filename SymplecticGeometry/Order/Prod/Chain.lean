@@ -8,8 +8,10 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Order.Interval.Finset.Nat
+import TauCeti.Order.Chain
 
 /-!
 # Long chains in a product of two finite linear orders
@@ -28,6 +30,8 @@ chain and the facts about its top corner and its coordinates hold for partial or
 ## Main results
 
 * `IsChain.card_le_of_subset_product`: a chain of `s ×ˢ t` has at most `#s + #t - 1` elements.
+* `IsChain.exists_strictMono_val_add_val_eq`: in `Fin (p + 1) × Fin (q + 1)`, the sum of the
+  coordinates numbers the elements of a chain with `p + q + 1` elements from `0` to `p + q`.
 * `IsChain.mem_of_subset_product_of_card_eq`: a chain of `s ×ˢ t` with `#s + #t - 1` elements
   contains each upper bound of `s ×ˢ t` in `s ×ˢ t`.
 * `IsChain.erase_subset_product_erase_or`: a chain of `s ×ˢ t` with an upper bound `(a, b)`
@@ -109,6 +113,26 @@ theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : 
   have := card_le_card_of_injOn f hmaps hinj
   rw [Nat.card_Icc] at this
   omega
+
+/-- A chain of `Fin (p + 1) × Fin (q + 1)` with `p + q + 1` elements, for the coordinatewise order,
+is listed in increasing order by the sum of the coordinates, which takes each value from `0` to
+`p + q` once: there is a strictly monotone `r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1)` with
+values in the chain whose `k`-th value has coordinates of sum `k`. -/
+theorem IsChain.exists_strictMono_val_add_val_eq {p q : ℕ}
+    {ρ : Finset (Fin (p + 1) × Fin (q + 1))}
+    (hρ : IsChain (· ≤ ·) (ρ : Set (Fin (p + 1) × Fin (q + 1)))) (hρc : #ρ = p + q + 1) :
+    ∃ r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1), StrictMono r ∧ (∀ k, r k ∈ ρ) ∧
+      ∀ k, (r k).1.val + (r k).2.val = k := by
+  let f : Fin (p + 1) × Fin (q + 1) → ℕ := fun r ↦ r.1.val + r.2.val
+  have hf : StrictMono f := fun r r' h ↦ by
+    rcases Prod.lt_iff.1 h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+    · simp only [f, Fin.lt_def, Fin.le_def] at *; omega
+  have hsurj : Set.SurjOn f ρ (range (p + q + 1) : Finset ℕ) :=
+    surjOn_of_injOn_of_card_le f (fun r _ ↦ by simp only [coe_range, Set.mem_Iio, f]; omega)
+      (hρ.injOn_of_strictMonoOn (hf.strictMonoOn _)) (by simp [hρc])
+  choose r hrρ hrk using fun k : Fin (p + q + 1) ↦ hsurj (mem_coe.2 (mem_range.2 k.isLt))
+  refine ⟨r, strictMono_of_le_iff_le fun k k' ↦ ?_, hrρ, hrk⟩
+  rw [hρ.le_iff_le_of_strictMonoOn (hf.strictMonoOn _) (hrρ k) (hrρ k'), hrk, hrk, Fin.le_def]
 
 /-- Removing an upper bound `(a, b)` of `s ×ˢ t` from a chain of `s ×ˢ t` leaves a chain that
 avoids the column of `a` or the row of `b`: a point `(a, y)` with `y < b` and a point `(x, b)` with
