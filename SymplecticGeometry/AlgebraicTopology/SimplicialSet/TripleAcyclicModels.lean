@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.EilenbergZilber
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # Models for three factors of simplicial chains
@@ -109,7 +110,7 @@ variable (a b c : ℕ) (T : C)
 def tripleProdConeChain (m : ℕ) :
     ((((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).chainComplex T).X m ⟶
       ((((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).chainComplex T).X (m + 1) :=
-  Cofan.IsColimit.desc (isColimitChainComplexXCofan _ T m) fun x ↦
+  (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).chainComplexXDesc fun x ↦
     (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).ιChainComplex (tripleProdCone x)
 
 @[reassoc (attr := simp)]
@@ -117,7 +118,7 @@ lemma ιChainComplex_tripleProdConeChain {m : ℕ}
     (x : (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]) _⦋m⦌) :
     (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).ιChainComplex (R := T) x ≫ tripleProdConeChain a b c T m =
       (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c]).ιChainComplex (tripleProdCone x) :=
-  Cofan.IsColimit.fac _ _ x
+  ιChainComplex_chainComplexXDesc ..
 
 /-- The cone on the simplicial chains of `(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` is a contracting homotopy in
 positive degrees: `∂ (c ∘ σ) = σ - c ∘ ∂ σ` for a chain `σ` of positive degree. -/

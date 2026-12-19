@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Topology.Sets.Opens
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Neighborhood
@@ -201,11 +202,10 @@ private theorem contMDiff_symplecticNormalRepresentative_comp_normalClassL
   have hG := f₀.contMDiff_symplecticNormalRepresentative_comp_normalClass f₁ h₁ (f := φ) hn
     (fun q ↦ (Φ q : f₀.isImmersion.NormalSpace q hn →L[ℝ] f₁.isImmersion.NormalSpace (φ q) hn)) hP₀
         hP₁ hΦ
-  refine (contMDiff_hom_bundle_iff (F₁ := E₀) (F₂ := E₁)
-    (E₁ := (f₀ : Q₀ → M₀) *ᵖ (TangentSpace I₀))
-    (E₂ := (f₁.compDiffeomorphOfBoundaryless φ (by simp) : Q₀ → M₁) *ᵖ (TangentSpace I₁)) _).2 ?_
-  rw [Pullback.contMDiff_iff _ (f₁.compDiffeomorphOfBoundaryless φ (by simp)).contMDiff]
-  refine ⟨contMDiff_proj _, hG.congr fun p ↦ ?_⟩
+  refine (Pullback.contMDiff_hom_section_iff_totalSpace (V := (f₀ : Q₀ → M₀) *ᵖ
+    (TangentSpace I₀)) (W := TangentSpace I₁) _
+    (f₁.compDiffeomorphOfBoundaryless φ (by simp)).contMDiff _).2 ?_
+  refine hG.congr fun p ↦ ?_
   refine TotalSpace.ext (f₁.compDiffeomorphOfBoundaryless_apply φ (by simp) p.proj) (heq_of_eq ?_)
   -- `L` applied to a vector is the composite applied to it, by the definition of composition.
   exact congrArg (f₁.symplecticNormalRepresentative h₁ (φ p.proj) hn)
