@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import Mathlib.Analysis.Normed.Module.Convex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 
 /-!
 # Local homology along closed half-balls
@@ -19,7 +20,7 @@ hyperplane `f = 0`, the local homology `Hₖ(M, M ∖ φ.symm '' K)` vanishes in
 excision it is `Hₖ(H, H ∖ K)` (`OpenPartialHomeomorph.isZero_localHomology_symm_image_iff`), which
 Tau Ceti's `TauCeti.isZero_localHomology_halfSpace_of_starConvex` computes. Closed balls of `H`
 about a point of the hyperplane, the closed half-balls, are such sets when `E` is finite
-dimensional.
+dimensional (`ContinuousLinearMap.isCompact_closedBall_halfSpace`).
 
 This is the boundary case of the proof of Tau Ceti's
 `TauCeti.isZero_localHomology_symm_image_halfSpace`, which only needs vanishing above the
@@ -72,14 +73,11 @@ theorem isZero_localHomology_symm_image_closedBall_halfSpace [FiniteDimensional 
     (hf : f ≠ 0) {c : {x : E | 0 ≤ f x}} (hc : f c = 0) {r : ℝ} (hr : 0 ≤ r)
     (hcφ : closedBall c r ⊆ φ.target) (k : ℕ) :
     IsZero (localHomology R (φ.symm '' closedBall c r) k) := by
-  have hH : IsClosed {x : E | 0 ≤ f x} := isClosed_le continuous_const f.continuous
-  refine isZero_localHomology_symm_image_halfSpace_of_starConvex R φ hf ?_ hcφ ?_
-    ⟨c, mem_closedBall_self hr, rfl⟩ hc k
-  · rw [← Subtype.preimage_closedBall]
-    exact hH.isClosedEmbedding_subtypeVal.isCompact_preimage (isCompact_closedBall _ _)
-  · rw [Subtype.image_closedBall]
-    exact ((convex_closedBall _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).starConvex
-      ⟨mem_closedBall_self hr, c.property⟩
+  refine isZero_localHomology_symm_image_halfSpace_of_starConvex R φ hf
+    (f.isCompact_closedBall_halfSpace c r) hcφ ?_ ⟨c, mem_closedBall_self hr, rfl⟩ hc k
+  rw [Subtype.image_closedBall]
+  exact ((convex_closedBall _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).starConvex
+    ⟨mem_closedBall_self hr, c.property⟩
 
 end SymplecticGeometry
 

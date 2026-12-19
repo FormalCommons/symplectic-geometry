@@ -23,13 +23,16 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
 
 ## Main results
 
+* `ContinuousLinearMap.isCompact_closedBall_halfSpace`: closed balls of the half-space are
+  compact when `E` is finite dimensional.
 * `OpenPartialHomeomorph.isConnected_source_inter_preimage_ball_halfSpace`: the preimage of a
   ball of `H` in the target of `φ` is connected.
 * `OpenPartialHomeomorph.isConnected_source_inter_preimage_ball_inter_halfSpace`: so is its trace
   on a set `S` of `M` that `φ` reads as the open half-space `f > 0`, such as the interior of `M`.
-* `OpenPartialHomeomorph.exists_lt_subset_symm_image_closedBall_halfSpace`: when `E` is finite
-  dimensional, every compact subset of the preimage of a ball `ball c r` in the target lies in the
-  preimage of a closed ball `closedBall c s` with `s < r`.
+* `OpenPartialHomeomorph.isCompact_symm_image_closedBall_halfSpace` and
+  `OpenPartialHomeomorph.exists_subset_symm_image_closedBall_halfSpace`: when `E` is finite
+  dimensional, the preimages of closed balls `closedBall c s` with `0 ≤ s < r` are compact subsets
+  of the preimage of a ball `ball c r` in the target, and every compact subset of it lies in one.
 * `ModelWithCorners.interiorUnionInteriorOpens_inter_boundary_subset`: the open set
   `M° ∪ int N` meets the boundary of `M` inside `N`.
 * `SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens`: in an
@@ -53,6 +56,20 @@ open Set Metric Topology
 
 /-! ### Half-balls of a chart to a half-space -/
 
+namespace ContinuousLinearMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- A closed ball of the closed half-space `{x | 0 ≤ f x}` of a continuous linear functional `f`
+on a finite-dimensional real normed space is compact. -/
+theorem isCompact_closedBall_halfSpace (f : StrongDual ℝ E) (c : {x : E | 0 ≤ f x}) (r : ℝ) :
+    IsCompact (closedBall c r) := by
+  rw [← Subtype.preimage_closedBall]
+  exact (isClosed_le continuous_const f.continuous).isClosedEmbedding_subtypeVal
+    |>.isCompact_preimage (isCompact_closedBall _ _)
+
+end ContinuousLinearMap
+
 namespace OpenPartialHomeomorph
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E}
@@ -66,8 +83,7 @@ theorem isConnected_source_inter_preimage_ball_halfSpace (hr : 0 < r)
     (hc : ball c r ⊆ φ.target) : IsConnected (φ.source ∩ φ ⁻¹' ball c r) := by
   rw [← φ.symm_image_eq_source_inter_preimage hc]
   refine IsConnected.image ⟨⟨c, mem_ball_self hr⟩, ?_⟩ _ (φ.continuousOn_symm.mono hc)
-  rw [← IsInducing.subtypeVal.isPreconnected_image]
-  rw [Subtype.image_ball]
+  rw [← IsInducing.subtypeVal.isPreconnected_image, Subtype.image_ball]
   exact ((convex_ball _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).isPreconnected
 
 /-- Let `φ : M → {x | 0 ≤ f x}` be a chart, with `f ≠ 0`, and let `S` be a set of points of `M`
@@ -102,14 +118,24 @@ theorem isConnected_source_inter_preimage_ball_inter_halfSpace (hf : f ≠ 0) (h
   rw [← IsInducing.subtypeVal.isPreconnected_image, hTE]
   exact ((convex_ball _ _).inter (convex_halfSpace_gt f.toLinearMap.isLinear 0)).isPreconnected
 
-/-- Let `φ : M → {x | 0 ≤ f x}` be a chart, with `E` finite dimensional, and let `L` be a compact
-subset of the preimage under `φ` of a ball `ball c r` of the half-space that lies in the target
-of `φ`. Then `L` lies in the preimage of a smaller closed ball: there is `s < r` with
-`L ⊆ φ.symm '' closedBall c s`. -/
-theorem exists_lt_subset_symm_image_closedBall_halfSpace [FiniteDimensional ℝ E]
-    {L : Set M} (hL : IsCompact L)
+/-- For a chart `φ : M → {x | 0 ≤ f x}`, with `E` finite dimensional, the preimage under `φ` of
+a closed ball of the half-space that lies in the target of `φ` is compact. -/
+theorem isCompact_symm_image_closedBall_halfSpace [FiniteDimensional ℝ E]
+    (hc : closedBall c r ⊆ φ.target) : IsCompact (φ.symm '' closedBall c r) :=
+  (f.isCompact_closedBall_halfSpace c r).image_of_continuousOn (φ.continuousOn_symm.mono hc)
+
+/-- Let `φ : M → {x | 0 ≤ f x}` be a chart, with `E` finite dimensional, let `r > 0` with
+`ball c r` in the target of `φ`, and let `L` be a compact subset of the half-ball
+`φ.source ∩ φ ⁻¹' ball c r`. Then `L` lies in the preimage of a smaller closed ball, which lies in
+the half-ball: there is `0 ≤ s < r` with `L ⊆ φ.symm '' closedBall c s`. Together with
+`OpenPartialHomeomorph.isCompact_symm_image_closedBall_halfSpace`, the preimages of the closed
+balls `closedBall c s`, `0 ≤ s < r`, are compact subsets of the half-ball, cofinal among all of
+its compact subsets. -/
+theorem exists_subset_symm_image_closedBall_halfSpace [FiniteDimensional ℝ E] (hr : 0 < r)
+    (hc : ball c r ⊆ φ.target) {L : Set M} (hL : IsCompact L)
     (hLc : L ⊆ φ.source ∩ φ ⁻¹' ball c r) :
-    ∃ s < r, L ⊆ φ.symm '' closedBall c s := by
+    ∃ s, 0 ≤ s ∧ s < r ∧ L ⊆ φ.symm '' closedBall c s ∧
+      φ.symm '' closedBall c s ⊆ φ.source ∩ φ ⁻¹' ball c r := by
   have hLφ : IsCompact (Subtype.val '' (φ '' L)) :=
     ((hL.image_of_continuousOn (φ.continuousOn.mono fun _ hy ↦ (hLc hy).1)).image
       continuous_subtypeVal)
@@ -117,8 +143,13 @@ theorem exists_lt_subset_symm_image_closedBall_halfSpace [FiniteDimensional ℝ 
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     exact (hLc hy).2
   obtain ⟨s, hsr, hs⟩ := exists_lt_subset_ball hLφ.isClosed hLb
-  refine ⟨s, hsr, fun y hy ↦ ⟨φ y, ?_, φ.left_inv (hLc hy).1⟩⟩
-  exact ball_subset_closedBall (hs ⟨φ y, ⟨y, hy, rfl⟩, rfl⟩)
+  have hsub : closedBall c (max s 0) ⊆ ball c r := closedBall_subset_ball (max_lt hsr hr)
+  refine ⟨max s 0, le_max_right _ _, max_lt hsr hr, fun y hy ↦ ⟨φ y, ?_, φ.left_inv (hLc hy).1⟩,
+    ?_⟩
+  · exact closedBall_subset_closedBall (le_max_left _ _)
+      (ball_subset_closedBall (hs ⟨φ y, ⟨y, hy, rfl⟩, rfl⟩))
+  · rw [← φ.symm_image_eq_source_inter_preimage hc]
+    exact image_mono hsub
 
 end OpenPartialHomeomorph
 
