@@ -130,11 +130,16 @@ def uliftFunctorObjSubtypeHom {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
     h ((of S).uliftFunctorObjHomeo.symm x).property⟩, by fun_prop⟩
 
 /-- On points, `TopCat.uliftFunctorObjSubtypeHom` sends the lift of a point of `S` to the lift of
-that point, as a point of `T`. -/
+that point, as a point of `T`.
+
+The left side names the type of continuous maps `C(_, T)` explicitly: written as
+`uliftFunctorObjSubtypeHom h x`, its key for `simp` keeps the carrier of `TopCat.of T`, which
+the same term in a goal reduces to `T`, and `simp` would never use the lemma. -/
 @[simp]
 lemma uliftFunctorObjSubtypeHom_apply {S : Set X} {T : Set (uliftFunctor.{u}.obj X)}
     (h : Set.MapsTo X.uliftFunctorObjHomeo S T) (x : uliftFunctor.{u}.obj (of S)) :
-    uliftFunctorObjSubtypeHom h x =
+    @DFunLike.coe C(uliftFunctor.{u}.obj (of S), T) _ _ _
+        (ConcreteCategory.hom (uliftFunctorObjSubtypeHom h)) x =
       ⟨X.uliftFunctorObjHomeo ((of S).uliftFunctorObjHomeo.symm x).val,
         h ((of S).uliftFunctorObjHomeo.symm x).property⟩ :=
   (rfl)
