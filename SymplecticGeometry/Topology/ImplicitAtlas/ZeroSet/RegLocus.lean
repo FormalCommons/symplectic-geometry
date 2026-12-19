@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Atlas
 public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+public import TauCeti.Topology.Algebra.Module.ExtendByZero
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -35,11 +36,12 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 
 ## Main declarations
 
-* `SectionThickeningIndex.mdifferentiableAt_trivializationAt_thickenedSection_zero` and
-  `SectionThickeningIndex.mvfderiv_trivializationAt_thickenedSection_zero_apply`: for a model
-  `IB` of any kind, if `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre
-  coordinate of `s_I` in the trivialization of `V` at `b` is differentiable at `(b, 0)`, with
-  derivative `(u, v) ↦ d(e ∘ s)_b(u) + ∑_(α ∈ I) e_b(λ_α(b)(v_α))`.
+* `SectionThickeningIndex.mdifferentiableAt_trivializationAt_thickenedSection`: for a model `IB`
+  of any kind, if `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre
+  coordinate of `s_I` in the trivialization of `V` at `b` is differentiable at every `(b, v)`.
+* `SectionThickeningIndex.mvfderiv_trivializationAt_thickenedSection_zero_apply`: under the same
+  hypotheses, the derivative of that coordinate at `(b, 0)` is
+  `(u, v) ↦ d(e ∘ s)_b(u) + ∑_(α ∈ I) e_b(λ_α(b)(v_α))`.
 * `SectionThickeningIndex.regLocus`, with `SectionThickeningIndex.mem_regLocus`.
 * `SectionThickeningIndex.mem_regLocus_iff_of_mem_baseSet`: in a trivialization of `V` in which
   the fibre coordinate of `s_I` is differentiable at `x`, regularity is the same condition for the
@@ -47,10 +49,20 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.mk_zero_mem_regLocus`: if `s b = 0`, `s` is differentiable at `b`, `b`
   lies in `U_β` for every `β ∈ I` and `λ_α(b)` is onto `V b` for some `α ∈ I`, then `(b, 0)` is a
   regular point of `X_I`, also over the boundary of `B`.
+* `SectionThickeningIndex.sectionLinearization_thickenedSection_restrict₂_apply`: for `I ⊆ J`,
+  the linearization of `s_I` at `(b, v|_I)` is that of `s_J` at `(b, v)` along the extension by
+  zero, when `v` vanishes off `I`; by Tau Ceti's chain rule `TauCeti.sectionLinearization_comp`.
+* `SectionThickeningIndex.mem_regLocus_of_footprintMap_mem`: a point of `Z_IJ` whose footprint is
+  a regular point of `X_I` is a regular point of `X_J`, the condition over the boundary of `B`
+  included.
 
 The regular locus is the analogue for sections of a vector bundle over a manifold with boundary of
 Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocus`, for a map on an open subset of a vector
-space.
+space. The proof of `SectionThickeningIndex.mem_regLocus_of_footprintMap_mem` adapts that of
+`TauCeti.ImplicitAtlas.ThickeningData.mem_regLocus_of_footprintMap_mem`, and
+`SectionThickeningIndex.sectionLinearization_thickenedSection_restrict₂_apply` plays the part of
+its step `TauCeti.ImplicitAtlas.ThickeningData.fderiv_footprintMap_eq_comp`, with the chain rule
+for linearizations in place of that for Fréchet derivatives.
 
 ## References
 
@@ -77,24 +89,6 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
   [TopologicalSpace (TotalSpace F V)] [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] [VectorBundle ℝ F V] {s : (b : B) → V b}
   {I : Finset (SectionThickeningIndex IB F V)} {b : B}
-
-/-- If `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the
-thickened section in the trivialization of `V` at `b` is differentiable at `(b, 0)`. -/
-theorem mdifferentiableAt_trivializationAt_thickenedSection_zero
-    (hb : ∀ α : I, b ∈ α.val.domain)
-    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
-    MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
-      (fun p ↦ (trivializationAt F V b ⟨p.1, thickenedSection s I p⟩).2)
-      ((b, 0) : B × ((α : I) → Obstruction α.val)) := by
-  have hbe := mem_baseSet_trivializationAt F V b
-  refine ((((mdifferentiableAt_totalSpace_iff _ _).1 hs).2.comp _ mdifferentiableAt_fst).add
-    (TauCeti.mdifferentiableAt_of_eventuallyEq_clm_apply (u := Prod.snd)
-      (Filter.EventuallyEq.refl _ _)
-      ((continuousAt_sum_continuousLinearMapAt_comp_map_comp_proj _ hb hbe).comp
-        continuousAt_fst) mdifferentiableAt_snd rfl)).congr_of_eventuallyEq ?_
-  filter_upwards [continuousAt_fst.preimage_mem_nhds
-    ((trivializationAt F V b).open_baseSet.mem_nhds hbe)] with p hp
-  simp [trivialization_thickenedSection_snd _ hp]
 
 /-- If `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the derivative at `(b, 0)` of
 the fibre coordinate of the thickened section in the trivialization of `V` at `b` takes
@@ -147,6 +141,106 @@ theorem mvfderiv_trivializationAt_thickenedSection_zero_apply
     ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
     NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
   simp
+
+/-- If `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the
+thickened section in the trivialization of `V` at `b` is differentiable at every point `(b, v)`.
+-/
+theorem mdifferentiableAt_trivializationAt_thickenedSection
+    {p : B × ((α : I) → Obstruction α.val)} (hb : ∀ α : I, p.1 ∈ α.val.domain)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
+    MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
+      (fun q ↦ (trivializationAt F V p.1 ⟨q.1, thickenedSection s I q⟩).2) p := by
+  set e := trivializationAt F V p.1
+  -- The term of `α` is linear in `v_α`; expand it in the standard basis of `ℝ^{n_α}`.
+  have hα : ∀ (α : I) (i : Fin α.val.rank),
+      MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
+        (fun q : B × ((α : I) → Obstruction α.val) ↦
+          q.2 α i • (e ⟨q.1, α.val.map q.1 (EuclideanSpace.single i 1)⟩).2) p := by
+    intro α i
+    have h1 : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F))
+        (fun b' ↦ TotalSpace.mk' F b' (α.val.map b' (EuclideanSpace.single i 1))) p.1 :=
+      ((α.val.contMDiffOn_map _).contMDiffAt
+        (α.val.isOpen_domain.mem_nhds (hb α))).mdifferentiableAt (by simp)
+    exact ((((EuclideanSpace.proj i).comp (ContinuousLinearMap.proj (R := ℝ)
+      (φ := fun α : I ↦ Obstruction α.val) α)).mdifferentiableAt).comp _
+        mdifferentiableAt_snd).smul
+      (((mdifferentiableAt_totalSpace_iff _ _).1 h1).2.comp _ mdifferentiableAt_fst)
+  refine ((((mdifferentiableAt_totalSpace_iff _ _).1 hs).2.comp _ mdifferentiableAt_fst).add
+    (MDifferentiableAt.sum (t := Finset.univ) fun α _ ↦
+      MDifferentiableAt.sum (t := Finset.univ) fun i _ ↦ hα α i)).congr_of_eventuallyEq
+    ?_
+  filter_upwards [continuousAt_fst.preimage_mem_nhds
+    (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V p.1))] with q hq
+  rw [trivialization_thickenedSection_snd _ hq]
+  simp only [Pi.add_apply, Finset.sum_apply, Function.comp_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  conv_lhs => rw [← (EuclideanSpace.basisFun (Fin α.val.rank) ℝ).sum_repr (q.2 α)]
+  simp only [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr, map_sum, map_smul]
+  simp only [e.continuousLinearMapAt_apply_of_mem (R := ℝ) hq]
+
+/-- **The linearizations along the extension by zero.** Let `I ⊆ J`, and let `(b, v)` be a point
+of `B × ∏_(α ∈ J) ℝ^{n_α}` with `v_α = 0` for `α ∉ I`, `b ∈ U_α` for every `α ∈ J` and `s`
+differentiable at `b`. Then the linearization of `s_I` at `(b, v|_I)` takes `(u, w)` to the
+linearization of `s_J` at `(b, v)` applied to `(u, w')`, where `w'` extends `w` by zero. -/
+theorem sectionLinearization_thickenedSection_restrict₂_apply
+    [DecidableEq (SectionThickeningIndex IB F V)] {J : Finset (SectionThickeningIndex IB F V)}
+    (h : I ⊆ J) {q : B × ((α : J) → Obstruction α.val)} (hb : ∀ α : J, q.1 ∈ α.val.domain)
+    (hz : ∀ α : J, α.val ∉ I → q.2 α = 0)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) q.1)
+    (u : TangentSpace IB q.1) (w : (α : I) → Obstruction α.val) :
+    TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst
+        (thickenedSection s I) (q.1, Finset.restrict₂ h q.2) (u, w) =
+      TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+        Prod.fst (thickenedSection s J) q (u, Finset.extendByZero₂ J w) := by
+  obtain ⟨b, v⟩ := q
+  have hL := (Finset.extendByZero₂L ℝ (M := fun α ↦ Obstruction α) (s := I) J).mdifferentiableAt
+    (x := Finset.restrict₂ h v)
+  have hg : (fun z : B × ((α : I) → Obstruction α.val) ↦ (z.1, Finset.extendByZero₂ J z.2)) =
+      Prod.map id (Finset.extendByZero₂L ℝ (M := fun α ↦ Obstruction α) J) :=
+    funext fun z ↦ Prod.ext rfl (Finset.extendByZero₂L_apply _ _ _).symm
+  have hD : ∀ t, mfderiv (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+      (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+      (fun z : B × ((α : I) → Obstruction α.val) ↦ (z.1, Finset.extendByZero₂ J z.2))
+      (b, Finset.restrict₂ h v) t = (t.1, Finset.extendByZero₂ J t.2) := by
+    intro t
+    rw [hg, mfderiv_prodMap mdifferentiableAt_id hL, mfderiv_id, ContinuousLinearMap.mfderiv_eq]
+    -- `mfderiv_prodMap` types the tangent spaces as model spaces, so the components of
+    -- `ContinuousLinearMap.prodMap` cannot be rewritten here; they are its definition.
+    exact Prod.ext rfl (Finset.extendByZero₂L_apply _ _ _)
+  have key : TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+      Prod.fst (thickenedSection s I) (b, Finset.restrict₂ h v) =
+      (TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+        Prod.fst (thickenedSection s J) (b, Finset.extendByZero₂ J (Finset.restrict₂ h v))).comp
+      (mfderiv (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+        (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+        (fun z : B × ((α : I) → Obstruction α.val) ↦ (z.1, Finset.extendByZero₂ J z.2))
+        (b, Finset.restrict₂ h v)) := by
+    have key := TauCeti.sectionLinearization_comp (F := F) (b := Prod.fst)
+      (s := thickenedSection s J)
+      (g := fun z : B × ((α : I) → Obstruction α.val) ↦ (z.1, Finset.extendByZero₂ J z.2))
+      (hg ▸ (mdifferentiableAt_id (x := b)).prodMap' (p := (b, Finset.restrict₂ h v)) hL)
+      (mdifferentiableAt_trivializationAt_thickenedSection (I := J)
+        (p := (b, Finset.extendByZero₂ J (Finset.restrict₂ h v))) hb hs)
+    have hfun : (fun z : B × ((α : I) → Obstruction α.val) ↦
+        thickenedSection s J (z.1, Finset.extendByZero₂ J z.2)) = thickenedSection s I :=
+      funext fun z ↦ thickenedSection_extendByZero₂ s h z.1 z.2
+    rw [hfun] at key
+    -- `key` is stated along the base map `Prod.fst ∘ g`, which is `Prod.fst` up to unfolding the
+    -- composition and the projection of a pair.
+    exact key
+  -- The pair `(u, w)` is typed as a tangent vector of `B` and a vector of the model space, so
+  -- compute on a general tangent vector `t` of the product, as in
+  -- `mvfderiv_trivializationAt_thickenedSection_zero_apply`.
+  suffices key' : ∀ t : TangentSpace (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+      ((b, Finset.restrict₂ h v) : B × ((α : I) → Obstruction α.val)),
+      TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+        Prod.fst (thickenedSection s I) (b, Finset.restrict₂ h v) t =
+      TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+        Prod.fst (thickenedSection s J) (b, v) (t.1, Finset.extendByZero₂ J t.2) from
+    key' (u, w)
+  intro t
+  rw [key, ContinuousLinearMap.comp_apply, hD, Finset.extendByZero₂_restrict₂ h hz]
 
 end Derivative
 
@@ -242,10 +336,41 @@ theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1
       Pi.single_eq_same, hy, ← Trivialization.coe_continuousLinearEquivAt_eq _ hbe]
     exact ContinuousLinearEquiv.apply_symm_apply _ w
   rw [mem_regLocus_iff_of_mem_baseSet _ hbe
-    (mdifferentiableAt_trivializationAt_thickenedSection_zero hb hs)]
+    (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, 0)) hb hs)]
   refine ⟨fun w ↦ let ⟨v, hv⟩ := key w; ⟨(0, v), hv⟩, fun h w ↦ ?_⟩
   obtain ⟨v, hv⟩ := key w
   exact ⟨⟨(0, v), Submodule.zero_mem _, Submodule.mem_top⟩, hv⟩
+
+/-! ### Compatibility with the footprint maps -/
+
+/-- **Regularity along the footprint maps.** Let `I ⊆ J` and let `x` be a point of `Z_IJ` at
+whose base point `b` the section `s` is differentiable. If the footprint `ψ_IJ(x)` is a regular
+point of `X_I`, then `x` is a regular point of `X_J`: the linearization of `s_J` at `x` restricts,
+along the extension by zero of `∏_(α ∈ I) ℝ^{n_α}`, to that of `s_I` at `ψ_IJ(x)`, and this
+restriction keeps the directions tangent to the boundary of `B`. -/
+theorem mem_regLocus_of_footprintMap_mem
+    {I J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} (h : I ⊆ J)
+    (x : TauCeti.kuranishiZeroSet (kuranishi s) I J)
+    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+      (fun b ↦ TotalSpace.mk' F b (s b)) x.val.val.1)
+    (hx : footprintMap s h x ∈ regLocus s I) : x.val ∈ regLocus s J := by
+  classical
+  have hL := sectionLinearization_thickenedSection_restrict₂_apply h
+    (mem_thickening.1 x.val.property).1
+    (fun α hα ↦ by simpa using TauCeti.mem_kuranishiZeroSet.1 x.property α hα) hs
+  -- Name the footprint `(b, v|_I)` by its coordinates, so that `hx` reads at that point.
+  have hy := coe_footprintMap h x
+  generalize footprintMap s h x = y at hx hy
+  obtain ⟨⟨b', v'⟩, hy'⟩ := y
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
+  obtain ⟨hsurj, hbd⟩ := mem_regLocus.1 hx
+  refine ⟨fun f ↦ ?_, fun hb f ↦ ?_⟩
+  · obtain ⟨t, ht⟩ := hsurj f
+    exact ⟨(t.1, Finset.extendByZero₂ J t.2), (hL t.1 t.2).symm.trans ht⟩
+  · obtain ⟨⟨t, ht⟩, htf⟩ := hbd hb f
+    exact ⟨⟨(t.1, Finset.extendByZero₂ J t.2),
+      Submodule.mem_prod.2 ⟨(Submodule.mem_prod.1 ht).1, Submodule.mem_top⟩⟩,
+      (hL t.1 t.2).symm.trans htf⟩
 
 end SectionThickeningIndex
 
