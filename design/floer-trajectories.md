@@ -260,7 +260,7 @@ second action or grading of a cap: both are read off Tau Ceti's
   and needs no connectedness. API: `DiscClass.mk D` (the class of `(D, 0)`),
   the `AddTorsor (sphericalClasses M 1)` instance with the plan's
   translation, `h +ᵥ ⟦(D, h')⟧ = ⟦(D, h' + h)⟧`, that is $\bar x-h$
-  (`vadd_mk'`), free because Tau Ceti's raw caps are a torsor under
+  (`InducedAddTorsor.vadd_mk`), free because Tau Ceti's raw caps are a torsor under
   $\pi_2(M,x(0))$, and nonempty for a contractible `x`;
   `DiscClass.mk_vadd` (`mk (a +ᵥ D) = hurewiczIntHom M (x 0) 1 a +ᵥ mk D`)
   and `DiscClass.exists_vadd_mk` (every class is `h +ᵥ mk D`). On a
