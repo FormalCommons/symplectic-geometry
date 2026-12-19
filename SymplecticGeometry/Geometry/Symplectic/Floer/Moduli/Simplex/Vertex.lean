@@ -84,7 +84,7 @@ theorem exists_J_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
   -- near `v`, the faces carry the structure at `v`
   have hN := eventually_forall_simplexCoordsMap_succAbove_eq_imp (G := J)
     (g := fun i y ↦ (σ i).J y) hJσ (fun i w ↦ (σ i).eventually_J_eq w)
-  obtain ⟨χ, hχs, hχ01, hχ1, hχN, hχd⟩ :=
+  obtain ⟨χ, hχs, hχ01, hχ1, -, hχN, hχd⟩ :=
     exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
   -- the structure at each vertex is compatible, as that of a vertex of a face through it
   have hcomp : ∀ v, ω.Compatible (J (simplexVertexPt (n + 1) v)) := by

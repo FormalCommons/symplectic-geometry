@@ -303,10 +303,12 @@ semilattice (the subsets of a finite set, `Finset A`, in the plan),
   the `H⁰` of the values (an isomorphism of interval diagrams of
   K-presheaves, which is what the plan's compatibility asks). Then
   `F ⋙ hocolimFunctor S _` is pure, and
-  `hocolimHomologyZeroIso F e : G.toKPresheaf ≅ F ⋙ hocolimFunctor S _ ⋙ homologyFunctor _ _ 0`.
+  `hocolimHomologyZeroIso F hF hU e : G.presheaf.toKPresheaf ≅ F ⋙ hocolimFunctor S _ ⋙ homologyFunctor _ _ 0`,
+  with `hF` the purity of the values.
   Purity comes from the previous theorem, since the stalks of `e` give
   the hypotheses on stalks. The isomorphism is the map of K-sheaves that
-  is, on the compact subsets of `U s`, `e` at `[s, s]` followed by
+  is, on the compact subsets of `U s`, the inverse of the counit of
+  extension by zero along `U s`, then `e` at `[s, s]`, then
   `vertexHocolimι`; these agree on overlaps, glue by the sheaf property of
   `H⁰` (`IsPure.isKSheaf_homology_zero`), and are isomorphisms on stalks.
   Characterizing lemma: `hocolimHomologyZeroIso_hom_app_of_le` for
