@@ -49,6 +49,9 @@ The last two proofs follow those of Tau Ceti's
   `ULift.{u} ℤ` over `ℤ`, with `TauCeti.restrictScalarsHomologyMap_uliftIntCoordinateDiskClass`.
 * `TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`: the comparison of the two
   classes.
+* `TauCeti.singularHomologyDiskBoundaryPairIso_hom_add` and its neighbours: the linearity of
+  `TauCeti.singularHomologyDiskBoundaryPairIso`, as `simp↓` lemmas, so that `simp` also evaluates
+  it on sums and multiples of the two classes in every dimension.
 
 ## References
 
@@ -63,9 +66,75 @@ noncomputable section
 
 open CategoryTheory
 
-universe u
+universe u v
 
 namespace TauCeti
+
+section Linear
+
+variable {S : Type v} [Ring S] (R : ModuleCat.{u} S) (m : ℕ)
+  (x y : (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} S) R m)
+
+/-! ### Linearity of the identification, for `simp` before it unfolds
+
+In dimension `m + 1`, `simp` visits subterms first and rewrites
+`(singularHomologyDiskBoundaryPairIso R (m + 1)).hom` with Tau Ceti's `@[simp]` lemma
+`TauCeti.singularHomologyDiskBoundaryPairIso_succ_hom` before it reaches a sum or a multiple that
+the map is applied to; the evaluations on the classes of the disc below then never match. These
+forms of `map_add`, `map_neg`, `map_sub`, `map_nsmul`, `map_zsmul` and `map_smul` are
+tagged `simp↓`, so that `simp` splits the argument while the map is still the named
+identification. They are not tagged `simp`: in post-order, `map_add` and the others already prove
+them. The ring of coefficients has its own universe, since the classes of the disc below live over
+`ℤ : Type` in every universe of the disc. -/
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends a sum to the sum of the images. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_add :
+    (singularHomologyDiskBoundaryPairIso R m).hom (x + y) =
+      (singularHomologyDiskBoundaryPairIso R m).hom x +
+        (singularHomologyDiskBoundaryPairIso R m).hom y :=
+  map_add _ x y
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends a negative to the negative of the
+image. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_neg :
+    (singularHomologyDiskBoundaryPairIso R m).hom (-x) =
+      -(singularHomologyDiskBoundaryPairIso R m).hom x :=
+  map_neg _ x
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends a difference to the difference of the
+images. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_sub :
+    (singularHomologyDiskBoundaryPairIso R m).hom (x - y) =
+      (singularHomologyDiskBoundaryPairIso R m).hom x -
+        (singularHomologyDiskBoundaryPairIso R m).hom y :=
+  map_sub _ x y
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with multiplication by a natural
+number. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_nsmul (k : ℕ) :
+    (singularHomologyDiskBoundaryPairIso R m).hom (k • x) =
+      k • (singularHomologyDiskBoundaryPairIso R m).hom x :=
+  map_nsmul _ k x
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with multiplication by an integer. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_zsmul (k : ℤ) :
+    (singularHomologyDiskBoundaryPairIso R m).hom (k • x) =
+      k • (singularHomologyDiskBoundaryPairIso R m).hom x :=
+  map_zsmul _ k x
+
+/-- `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with multiplication by a scalar. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_smul (k : S) :
+    (singularHomologyDiskBoundaryPairIso R m).hom (k • x) =
+      k • (singularHomologyDiskBoundaryPairIso R m).hom x :=
+  map_smul _ k x
+
+end Linear
 
 /-- The **fixed generator of the homology of the disc pair** `(Dᵐ, ∂Dᵐ)` with integer coefficients:
 the class that Tau Ceti's identification `TauCeti.singularHomologyDiskBoundaryPairIso` of
