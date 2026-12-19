@@ -169,12 +169,14 @@ theorem crosses_branchEquiv_iff (e : Iso I n d d') {a b : ι} {p : Flag × Bool}
   e.toSerreGraphIso.crosses_equivV_iff
 
 /-- **An isomorphism preserves betweenness in the Serre graphs.** -/
+@[simp]
 theorem isBetween_vertexEquiv_iff (e : Iso I n d d') {a x b : ι} :
     (serreGraph d').IsBetween (e.vertexEquiv a) (e.vertexEquiv x) (e.vertexEquiv b) ↔
       (serreGraph d).IsBetween a x b :=
   e.toSerreGraphIso.isBetween_equivV_iff
 
 /-- **An isomorphism preserves distances in the Serre graphs.** -/
+@[simp]
 theorem dist_vertexEquiv (e : Iso I n d d') (a b : ι) :
     (serreGraph d').dist (e.vertexEquiv a) (e.vertexEquiv b) = (serreGraph d).dist a b :=
   e.toSerreGraphIso.dist_equivV a b

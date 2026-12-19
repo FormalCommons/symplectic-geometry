@@ -1151,6 +1151,7 @@ theorem length_eq_of_iso (e : D.toTreeCurve.Iso D'.toTreeCurve) : D.length = D'.
 
 /-- **An isomorphism of trajectory domains carries cylinders to cylinders, in order**: the `i`-th
 cylinder of `D` to the `i`-th cylinder of `D'`. -/
+@[simp]
 theorem vertexEquiv_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.length + 1)) :
     e.toIso.vertexEquiv (D.cylinders i) =
       D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i) := by
@@ -1162,6 +1163,7 @@ theorem vertexEquiv_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D
 
 /-- An isomorphism of trajectory domains carries the cylinder to which a component is attached to
 the cylinder to which its image is attached. -/
+@[simp]
 theorem vertexEquiv_attachedCylinder (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
     e.toIso.vertexEquiv (D.attachedCylinder v) = D'.attachedCylinder (e.toIso.vertexEquiv v) := by
   have h := (e.toIso.isBetween_vertexEquiv_iff).2 (D.isBetween_attachedCylinder v)
@@ -1172,6 +1174,7 @@ theorem vertexEquiv_attachedCylinder (e : D.toTreeCurve.Iso D'.toTreeCurve) (v :
 
 /-- An isomorphism of trajectory domains preserves the index of the cylinder to which a component
 is attached. -/
+@[simp]
 theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
     D'.attachedIndex (e.toIso.vertexEquiv v) =
       Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) (D.attachedIndex v) := by
