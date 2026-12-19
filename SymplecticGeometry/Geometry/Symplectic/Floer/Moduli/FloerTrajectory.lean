@@ -33,9 +33,6 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderPoint` and
-  `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint`: the point of a cylinder with given
-  coordinates `(s, t)`, and a point of a component that is not a cylinder, in the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
 * `SymplecticGeometry.Floer.Trajectory.cylinderMap` and
   `SymplecticGeometry.Floer.Trajectory.sphereMap`: the maps of a trajectory on its cylinders, in
@@ -43,8 +40,6 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 
 ## Main results
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
-  `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_zero`,
   `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_succ` and
   `SymplecticGeometry.Floer.Trajectory.endVertex_flowLine_last`: the flow lines of a trajectory
@@ -66,71 +61,6 @@ open Set TauCeti NodalGluing
 open scoped OnePoint
 
 namespace SymplecticGeometry.Floer
-
-namespace TrajectoryDomain
-
-variable (D : TrajectoryDomain)
-
-/-! ### Points of the punctured domain on the cylinders and on the trees -/
-
-/-- **The point of a cylinder with coordinates `(s, t)`**: the class of
-`e^{2π(s + i t)} = Complex.cylinderExp (s, t)` on the cylinder `i`, a point of the punctured
-domain (`mk_coe_mem_punctured`). It is `1`-periodic in `t` (`cylinderPoint_add_one`) and its
-coordinates are `(s, t)` (`cylinderCoord_cylinderPoint`). -/
-def cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) : D.punctured :=
-  ⟨Quotient.mk _ ⟨D.cylinders i,
-      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩,
-    D.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩
-
-theorem coe_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    (D.cylinderPoint i p : GluedCurve D.data) = Quotient.mk _ ⟨D.cylinders i,
-      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :=
-  (rfl)
-
-/-- The point of a cylinder with coordinates `(s, t)` is `1`-periodic in `t`. -/
-theorem cylinderPoint_add_one (i : Fin (D.length + 1)) (s t : ℝ) :
-    D.cylinderPoint i (s, t + 1) = D.cylinderPoint i (s, t) := by
-  have h : ((t + 1 : ℝ) : AddCircle (1 : ℝ)) = (t : AddCircle (1 : ℝ)) := by
-    rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
-  ext1
-  rw [coe_cylinderPoint, coe_cylinderPoint, h]
-
-/-- The points of a cylinder with coordinates `(s, 0)` and `(s, 1)` agree. -/
-theorem cylinderPoint_one (i : Fin (D.length + 1)) (s : ℝ) :
-    D.cylinderPoint i (s, 1) = D.cylinderPoint i (s, 0) := by
-  simpa using D.cylinderPoint_add_one i s 0
-
-/-- The point of a cylinder with coordinates `(s, t)` depends continuously on `(s, t)`. -/
-@[fun_prop]
-theorem continuous_cylinderPoint (i : Fin (D.length + 1)) : Continuous (D.cylinderPoint i) := by
-  refine Continuous.subtype_mk ?_ _
-  exact continuous_quot_mk.comp (continuous_sigmaMk.comp (OnePoint.continuous_coe.comp
-    (Complex.continuous_cylinderExp.comp (continuous_fst.prodMk
-      ((AddCircle.continuous_mk' 1).comp continuous_snd)))))
-
-/-- The coordinates of the point of a cylinder with coordinates `(s, t)` are `(s, t)`. -/
-@[simp]
-theorem cylinderCoord_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
-    D.cylinderCoord (D.cylinderPoint i p) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
-  rw [coe_cylinderPoint, cylinderCoord_mk_cylinders, Complex.cylinderCoord_cylinderExp]
-
-/-- **The point `z` of a component `v` that is not a cylinder**, a point of the punctured domain
-(`mk_mem_punctured_of_notMem_range`). -/
-def spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) : D.punctured :=
-  ⟨Quotient.mk _ ⟨v, z⟩, D.mk_mem_punctured_of_notMem_range hv z⟩
-
-theorem coe_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
-    (D.spherePoint hv z : GluedCurve D.data) = Quotient.mk _ ⟨v, z⟩ :=
-  (rfl)
-
-/-- The point `z` of a component that is not a cylinder depends continuously on `z`. -/
-@[fun_prop]
-theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
-    Continuous (D.spherePoint hv) :=
-  (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
-    fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
-
-end TrajectoryDomain
 
 /-! ### Floer trajectories -/
 
@@ -252,9 +182,16 @@ theorem cylinderMap_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
   rw [cylinderMap_def]
 
 /-- The map of a cylinder is `1`-periodic in `t`. -/
+@[simp]
 theorem cylinderMap_add_one (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     x.cylinderMap i (s, t + 1) = x.cylinderMap i (s, t) := by
   rw [cylinderMap_apply, cylinderMap_apply, TrajectoryDomain.cylinderPoint_add_one]
+
+/-- The map of a cylinder takes the same values at `(s, 1)` and `(s, 0)`. -/
+@[simp]
+theorem cylinderMap_one (i : Fin (x.domain.length + 1)) (s : ℝ) :
+    x.cylinderMap i (s, 1) = x.cylinderMap i (s, 0) := by
+  rw [cylinderMap_apply, cylinderMap_apply, TrajectoryDomain.cylinderPoint_one]
 
 /-- The map of a cylinder is continuous. -/
 @[fun_prop]
@@ -339,11 +276,10 @@ theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.
     -(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
       sphericalClass (x.sphereMap hv)) +ᵥ
       DiscClass.transportCylinder (x.continuous_cylinderMap i)
-        (fun s ↦ by rw [← zero_add (1 : ℝ), cylinderMap_add_one])
+        (fun s ↦ (x.cylinderMap_one i s).symm)
         (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
-        (x.orbit i.castSucc).2.2 := by
-  simp only [sphereMap_def, cylinderMap_def]
-  exact x.discClass_succ i
+        (x.orbit i.castSucc).2.2 :=
+  x.discClass_succ i
 
 end Trajectory
 
