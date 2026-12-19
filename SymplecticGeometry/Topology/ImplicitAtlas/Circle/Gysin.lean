@@ -150,7 +150,7 @@ lemma homologyMap_transfer_app (n : ℤ) :
     homologyMap ((transfer R).app P) n =
       homologyMap (mappingCone.triangle
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
-      homologyMap (((chainsFunctor (ModuleCat.{u} R)).map
+      homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
         ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
           (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)))⟦(1 : ℤ)⟧') n := by
   rw [transfer_app]
@@ -165,11 +165,11 @@ zero on homology, in every degree. This is the vanishing of [Pardon2016], Lemma 
 chain model `circleChains R`. -/
 theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙 _) (n : ℤ) :
     homologyMap ((transfer R).app P) n = 0 := by
-  have hφ : (chainsFunctor (ModuleCat.{u} R)).map
+  have hφ : (chainsFunctor (ModuleCat.{u} R) 1).map
       ((𝟙 (ModuleCat.of R R), forget.map (circleBorel.proj.app P)) :
         (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) =
       (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ≫
-        (chainsFunctor (ModuleCat.{u} R)).map
+        (chainsFunctor (ModuleCat.{u} R) 1).map
           ((𝟙 (ModuleCat.of R R), circleBorel.baseProj h) :
             (ModuleCat.of R R, _) ⟶ (ModuleCat.of R R, _)) := by
     rw [borelChainMap_app, ← Functor.map_comp, ← circleBorel.app_comp_baseProj h]
