@@ -28,7 +28,8 @@ only propositionally; rewriting with `tangentSpaceCast_apply` removes it there. 
 `x` and `y`, `map_tangentSpaceCast` says that `tangentSpaceCast I x y` maps the member at `x` of
 a family of submodules of the tangent spaces onto the member at `y`, so that a submodule given at
 one point, such as a kernel of a derivative, can be compared with the one at the other within
-the tangent space at `y`.
+the tangent space at `y`. Composing a continuous linear map into the tangent space at `x` with
+`tangentSpaceCast I x y` keeps its range (`range_tangentSpaceCast_comp`).
 In the same way, `tangentSpaceCastModel_apply` and `tangentSpaceCastModel_symm_apply` evaluate
 Mathlib's `tangentSpaceCastModel I x`, which identifies the tangent space at `x` with the model
 space, and its inverse.
@@ -94,6 +95,16 @@ theorem map_tangentSpaceCast (S : ∀ x : M, Submodule 𝕜 (TangentSpace I x)) 
   subst h
   rw [show (tangentSpaceCast I x x : TangentSpace I x →ₗ[𝕜] TangentSpace I x) = LinearMap.id from
     LinearMap.ext (tangentSpaceCast_apply x x), Submodule.map_id]
+
+/-- Composing a continuous linear map into the tangent space at `x` with the identification
+`tangentSpaceCast I x y` does not change its range, read in the model space. -/
+theorem range_tangentSpaceCast_comp {F : Type*} [AddCommGroup F] [TopologicalSpace F]
+    [Module 𝕜 F] (x y : M) (A : F →L[𝕜] TangentSpace I x) :
+    ((tangentSpaceCast I x y).toContinuousLinearMap.comp A).range =
+      LinearMap.range (A.toLinearMap : F →ₗ[𝕜] E) := by
+  ext v
+  exact ⟨fun ⟨w, hw⟩ ↦ ⟨w, (tangentSpaceCast_apply (I := I) _ _ _).symm.trans hw⟩,
+    fun ⟨w, hw⟩ ↦ ⟨w, (tangentSpaceCast_apply (I := I) _ _ _).trans hw⟩⟩
 
 end tangentSpaceCast
 

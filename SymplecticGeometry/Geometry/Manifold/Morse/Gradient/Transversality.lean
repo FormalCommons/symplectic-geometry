@@ -10,6 +10,7 @@ import Mathlib.Analysis.LocallyConvex.HahnBanach
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Dynamics.Flow.Stable
+import TauCeti.Geometry.Manifold.LinearSlice
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.TangentCone.Basic
 
@@ -33,7 +34,8 @@ point `z`. This file draws the consequences at such a point.
   `W^u(a) ∩ W^s(b)` is empty when `a ≠ b` and `ind a ≤ ind b`.
 * If `a ≠ b` and `f z = c`, the level `{f = c}` is transverse to `W^u(a) ∩ W^s(b)` at `z`, since
   `df_z (-∇f z) = -‖∇f z‖² < 0`; a chart of the maximal smooth atlas flattens the level slice
-  `W^u(a) ∩ W^s(b) ∩ {f = c}` near `z`, onto a subspace of dimension `ind a - ind b - 1`.
+  `W^u(a) ∩ W^s(b) ∩ {f = c}` near `z`, onto a subspace of dimension `ind a - ind b - 1`. So
+  a nonempty level slice is a smooth submanifold of `M` of that dimension.
 
 Tangent spaces of subsets of `M` are spans of tangent cones (`TauCeti.mtangentConeAt`), as in
 `SymplecticGeometry.IsMorseSmaleGradient`.
@@ -51,7 +53,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   strictly along a connecting trajectory;
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
-  dimension of its slice.
+  dimension of its slice;
+* `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`: a nonempty level slice is a smooth
+  manifold of dimension `ind a - ind b - 1`, smoothly embedded in `M`.
 
 These rest on statements, in the namespace `SymplecticGeometry`, that need no transversality:
 
@@ -81,7 +85,11 @@ chart. In `TauCeti.Geometry.Manifold.Morse.Stable.Transversality` these are
 `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`. The
 latter go through the Morse–Bott statement
 `TauCeti.IsBottAdaptedPseudoGradient.exists_isSliceChart_inter_level_of_isInvariant`
-(`TauCeti.Geometry.Manifold.Morse.Bott.LevelCrossing`). Here they are run for the negative
+(`TauCeti.Geometry.Manifold.Morse.Bott.LevelCrossing`). The manifold structure on a level slice
+follows `IsMorseSmale.exists_unstableSet_inter_stableSet_level_isManifold` of
+`TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice`, with Tau Ceti's
+`TauCeti.exists_isSmoothEmbedding_of_finrankSubspaceCharts` in place of
+`TauCeti.exists_isManifold_of_finrankSubspaceCharts`. Here they are run for the negative
 gradient of an arbitrary smooth metric, with the slice charts of the stable and unstable sets of
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold` in place of those of an
 adapted pseudo-gradient.
@@ -345,6 +353,38 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
   have hW :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   omega
+
+/-- **The level slice of a transverse intersection is a smooth submanifold.** Let the negative
+gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f`. If the
+level slice `W^u(a) ∩ W^s(b) ∩ {f = c}` is nonempty, it carries the structure of a smooth manifold
+modelled on a subspace `L` of `E` of dimension `ind a - ind b - 1`, for which its inclusion into
+`M` is a smooth embedding. -/
+theorem exists_isSmoothEmbedding_unstableSet_inter_stableSet_level
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b) {c : ℝ}
+    (hne : ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c}).Nonempty) :
+    ∃ L : Submodule ℝ E,
+      finrank ℝ L + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 = manifoldMorseIndex 𝓘(ℝ, E) f a ∧
+      ∃ C : ChartedSpace L ↥((negGradientFlow g hf).unstableSet a ∩
+          (negGradientFlow g hf).stableSet b ∩ {x | f x = c}),
+        letI := C
+        IsManifold 𝓘(ℝ, L) ∞ ↥((negGradientFlow g hf).unstableSet a ∩
+          (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) ∧
+        Manifold.IsSmoothEmbedding 𝓘(ℝ, L) 𝓘(ℝ, E) ∞
+          (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
+            (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M) := by
+  obtain ⟨z₀, hz₀, -⟩ := hne
+  -- Every slice has dimension `ind a - ind b - 1`; model the level slice on the one at `z₀`.
+  refine ⟨_, h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz₀,
+    exists_isSmoothEmbedding_of_finrankSubspaceCharts fun z hz ↦ ?_⟩
+  obtain ⟨q, hzq, hq, hs⟩ :=
+    h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb hab hz.1 hz.2
+  have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
+  have hdim₀ := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz₀
+  exact ⟨q, _, hzq, fun y hy ↦ contMDiffAt_of_mem_maximalAtlas hq hy,
+    fun y hy ↦ contMDiffAt_symm_of_mem_maximalAtlas hq hy, isSliceChart_iff.1 hs, by omega⟩
 
 end IsMorseSmaleGradient
 
