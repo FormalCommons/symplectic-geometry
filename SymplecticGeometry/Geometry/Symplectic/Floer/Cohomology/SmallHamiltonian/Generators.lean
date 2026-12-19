@@ -252,10 +252,7 @@ theorem exists_pos_forall_grading_cappedOrbit (hf : IsMorse I f) :
     DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex hω chern hc hf
   refine ⟨ε₀, hε₀, fun ε hε hεle Ham hX hH hHε x h ↦ ?_⟩
   obtain ⟨_, -, hgr⟩ := hnorm ε hε hεle hX hH hHε (constOrbit hω.isNondegenerate hε.ne' hHε x)
-  have hx := vadd_cappedOrbit hω.isNondegenerate hε.ne' hHε x 0 h
-  rw [add_zero] at hx
-  rw [← hx, DiscCappedOrbit.grading_vadd, cappedOrbit_def, zero_vadd, hgr, constOrbit_apply,
-    add_comm]
+  rw [cappedOrbit_def, DiscCappedOrbit.grading_vadd, hgr, constOrbit_apply, add_comm]
 
 end Grading
 
