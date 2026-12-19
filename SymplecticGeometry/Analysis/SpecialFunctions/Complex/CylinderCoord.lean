@@ -31,6 +31,8 @@ of Floer trajectories.
 
 * `Complex.cylinderExp_cylinderCoord`, `Complex.cylinderCoord_cylinderExp`: the two maps are
   inverse to each other on `ℂ \ {0}`.
+* `Complex.cylinderExp_add`, `Complex.cylinderCoord_mul`: they exchange addition on the
+  cylinder and multiplication on `ℂ \ {0}`.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -101,15 +103,25 @@ theorem norm_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
     ‖cylinderExp p‖ = Real.exp (2 * π * p.1) := by
   simp [cylinderExp_def, norm_exp]
 
+@[simp]
 theorem cylinderExp_ne_zero (p : ℝ × AddCircle (1 : ℝ)) : cylinderExp p ≠ 0 := by
   rw [← norm_ne_zero_iff, norm_cylinderExp]
   exact (Real.exp_pos _).ne'
+
+/-- The parametrization turns addition on the cylinder into multiplication; in particular the
+translation by `a` in `s` is the multiplication by `e^{2πa}`. -/
+theorem cylinderExp_add (p q : ℝ × AddCircle (1 : ℝ)) :
+    cylinderExp (p + q) = cylinderExp p * cylinderExp q := by
+  rw [cylinderExp_def, cylinderExp_def, cylinderExp_def, Prod.fst_add, Prod.snd_add,
+    AddCircle.toCircle_add, mul_add, Real.exp_add, Circle.coe_mul, ofReal_mul]
+  ring
 
 @[fun_prop]
 theorem continuous_cylinderExp : Continuous cylinderExp := by
   rw [show cylinderExp = _ from funext cylinderExp_def]
   fun_prop
 
+@[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by
   rw [cylinderExp_def, toCircle_cylinderCoord_snd, cylinderCoord_fst,
     mul_div_cancel₀ _ (by positivity : (2 * π : ℝ) ≠ 0), Real.exp_log (norm_pos_iff.2 hz),
@@ -133,9 +145,16 @@ theorem cylinderCoord_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
       Circle.exp_arg]
 
 /-- The cylindrical coordinates of `exp (2π (s + i t))` are `(s, [t])`. -/
+@[simp]
 theorem cylinderCoord_exp (s t : ℝ) :
     cylinderCoord (exp (2 * π * (s + t * I))) = (s, (t : AddCircle (1 : ℝ))) := by
   rw [← cylinderExp_mk, cylinderCoord_cylinderExp]
+
+/-- On the punctured plane, the cylindrical coordinates turn multiplication into addition. -/
+theorem cylinderCoord_mul {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
+    cylinderCoord (z * w) = cylinderCoord z + cylinderCoord w := by
+  rw [← cylinderCoord_cylinderExp (cylinderCoord z + cylinderCoord w), cylinderExp_add,
+    cylinderExp_cylinderCoord hz, cylinderExp_cylinderCoord hw]
 
 /-- The cylindrical coordinates are injective on the punctured plane. -/
 theorem cylinderCoord_injOn : Set.InjOn cylinderCoord {z | z ≠ 0} := fun z hz w hw h => by
