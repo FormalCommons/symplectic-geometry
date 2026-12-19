@@ -221,9 +221,16 @@ lemma quotientMap_apply (x : totalSpace P) :
     quotientMap P x = (Quotient.mk _ x : MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
 
+/- This lemma, `quotientMap_mem_baseSubset_iff`, `baseSpaceMap_quotientMap_apply`,
+`baseSpaceProdHomeomorph_quotientMap` and `baseSpaceProdHomeomorph_symm_quotientMap` write their
+left sides out with `no_index` on the types and the point, so that `simp` uses them; see the note
+before `TopCat.prodFiberRetraction_apply_self` in `Topology/Category/TopCat/Monoidal.lean`. Here
+the source type `α` needs `no_index` too, since `totalSpace P` and `baseSpace P` are abbreviations
+of `TopCat.of _`. -/
 @[simp]
 lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
-    quotientMap P (g • x) = quotientMap P x := by
+    DFunLike.coe (F := no_index C(↑(totalSpace P), ↑(baseSpace P))) (α := no_index ↑(totalSpace P))
+      (ConcreteCategory.hom (quotientMap P)) (no_index (g • x)) = quotientMap P x := by
   rw [quotientMap_apply, quotientMap_apply, MulAction.orbitRel.Quotient.quotient_smul_eq]
 
 /-- Two points of $E(Y)$ have the same image in $B(Y)$ exactly when they lie in one orbit. -/
@@ -255,7 +262,8 @@ lemma preimage_quotientMap_baseSubset : quotientMap P ⁻¹' baseSubset P = tota
 
 @[simp]
 lemma quotientMap_mem_baseSubset_iff {x : totalSpace P} :
-    quotientMap P x ∈ baseSubset P ↔ x ∈ totalSubset P :=
+    @Membership.mem (no_index ↑(baseSpace P)) (no_index (Set ↑(baseSpace P))) _ (baseSubset P)
+      (no_index (quotientMap P x)) ↔ x ∈ totalSubset P :=
   Set.ext_iff.1 (preimage_quotientMap_baseSubset P) x
 
 variable {P} {Q R : CirclePair.{u}}
@@ -302,7 +310,9 @@ lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
 
 @[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :
-    baseSpaceMap f (quotientMap P x) = quotientMap Q (totalSpaceMap f x) := by
+    DFunLike.coe (F := no_index C(↑(baseSpace P), ↑(baseSpace Q))) (α := no_index ↑(baseSpace P))
+      (ConcreteCategory.hom (baseSpaceMap f)) (no_index (quotientMap P x)) =
+      quotientMap Q (totalSpaceMap f x) := by
   rw [baseSpaceMap_apply, quotientMap_apply, quotientMap_apply,
     MulActionHom.orbitRelQuotientMap_mk, coe_totalSpaceMulActionHom]
 
@@ -616,13 +626,20 @@ noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseS
 
 @[simp]
 lemma baseSpaceProdHomeomorph_quotientMap (x : totalSpace (prodObj P Q)) :
-    baseSpaceProdHomeomorph P Q (quotientMap _ x) =
+    DFunLike.coe (F := no_index (baseSpace (prodObj P Q) ≃ₜ baseSpace P × Q.fst))
+      (α := no_index ↑(baseSpace (prodObj P Q))) (baseSpaceProdHomeomorph P Q)
+      (no_index (quotientMap _ x)) =
       (quotientMap P (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) :=
   Topology.IsQuotientMap.orbitRelQuotientHomeomorph_mk _ _ x
 
+/- Besides the coercion, the types of `Homeomorph.symm` need `no_index` here, since they are
+carriers of `TopCat.of _` as well. -/
 @[simp]
 lemma baseSpaceProdHomeomorph_symm_quotientMap (x : totalSpace P) (z : Q.fst) :
-    (baseSpaceProdHomeomorph P Q).symm (quotientMap P x, z) =
+    DFunLike.coe (F := no_index (baseSpace P × Q.fst ≃ₜ baseSpace (prodObj P Q)))
+      (α := no_index (↑(baseSpace P) × Q.fst))
+      (Homeomorph.symm (X := no_index _) (Y := no_index _) (baseSpaceProdHomeomorph P Q))
+      (no_index (quotientMap P x, z)) =
       quotientMap _ ((totalSpaceProdHomeomorph P Q).symm (x, z)) := by
   rw [Homeomorph.symm_apply_eq, baseSpaceProdHomeomorph_quotientMap, Homeomorph.apply_symm_apply]
 
