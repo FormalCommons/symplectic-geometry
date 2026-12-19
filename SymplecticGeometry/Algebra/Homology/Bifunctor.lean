@@ -65,6 +65,8 @@ components of this isomorphism are identities. -/
 def mapBifunctorHomologicalComplexObjObjIso (K : HomologicalComplex C₁ c₁) :
     ((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj M ≅
       ((F.mapHomologicalComplexFlipObj c₂ M).mapHomologicalComplex c₁).obj K :=
+  -- the two bicomplexes have the same objects and differentials, up to unfolding of
+  -- `mapHomologicalComplexFlipObj` and `Functor.mapHomologicalComplex`
   HomologicalComplex.Hom.isoOfComponents
     (fun p ↦ HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _)
       (fun _ _ _ ↦ (id_comp _).trans (comp_id _).symm))
@@ -92,6 +94,7 @@ lemma mapBifunctorHomologicalComplexObjObjIso_hom_naturality {K L : HomologicalC
         ((F.mapHomologicalComplexFlipObj c₂ M).mapHomologicalComplex c₁).map φ := by
   ext
   simp only [HomologicalComplex.comp_f, mapBifunctorHomologicalComplexObjObjIso_hom_f_f]
+  -- the two sides are `F(φ, M)` in a degree, written in the two ways
   exact (comp_id _).trans (id_comp _).symm
 
 end CategoryTheory.Functor
@@ -113,7 +116,7 @@ variable [DecidableEq J]
 /-- Through `mapBifunctorHomologicalComplexObjObjIso`, the inclusion of a summand of the total
 complex of the image of `K` by `X ↦ F(X, M)` is the inclusion `ιMapBifunctor` of the same
 summand of `mapBifunctor K M F c`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma ιTotal_total_map_mapBifunctorHomologicalComplexObjObjIso_inv_f (i₁ : I₁) (i₂ : I₂) (j : J)
     (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j) :
     HomologicalComplex₂.ιTotal
