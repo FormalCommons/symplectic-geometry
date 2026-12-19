@@ -409,7 +409,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | equivariant retraction onto an almost free orbit, vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
-| `Topology/PL/Triangulation.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, products and their associators, the model circle, retriangulations |
+| `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, products and their associators, the model circle, retriangulations |
 | `AlgebraicTopology/ChainModel/Cell.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
@@ -542,7 +542,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   relative to the boundary (Proposition 8.5.2).
 - The milestones of *Main results*.
 
-### `Topology/PL/Triangulation.lean`
+### `Topology/PL/Triangulation/Basic.lean`
 
 - `OrderedTriangulation M`, for a topological space `M`: a finite,
   linearly ordered vertex type, a finite `AbstractSimplicialComplex` on
@@ -758,7 +758,7 @@ by the building issues of the other parts named.
    Blocked by 3–6 and parts 67 and 68 (`VirtualCohomology.lean`).
 8. **Vanishing of the class.** `Circle/Localization.lean`, parts 2 and 3.
    Blocked by 7 and part 68 (`VirtualClass/`).
-9. **Triangulated spaces.** `Topology/PL/Triangulation.lean`. No
+9. **Triangulated spaces.** `Topology/PL/Triangulation/Basic.lean`. No
    blockers.
 10. **Cells.** `AlgebraicTopology/ChainModel/Cell.lean`.
     Blocked by 9.

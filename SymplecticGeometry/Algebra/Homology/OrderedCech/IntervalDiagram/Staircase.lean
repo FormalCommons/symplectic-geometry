@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
 public import SymplecticGeometry.GroupTheory.Perm.Shuffle
+public import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Sort
 import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.PrefixCount
@@ -30,6 +31,9 @@ the set `c : Finset (Fin (p + q))` of its steps taken in `S`, with `#c = p`. Aft
 path has taken `i = #{l ∈ c | l < k}` steps in `S` (`staircaseFst c k`) and `k - i` steps in `T`
 (`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`). The lemmas on
 the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/PrefixCount.lean`.
+For `k ≤ p + q` the second count is Tau Ceti's `Finset.collapse c k`
+(`TauCeti.IntervalDiagram.staircaseSnd_eq_collapse`), and its lemmas for such `k` come from Tau
+Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
 
 ## Main definitions
 
@@ -111,8 +115,9 @@ def staircaseFst (k : ℕ) : ℕ :=
   #{l ∈ c | l.val < k}
 
 /-- For a set `c` of positions in `Fin n`, the number `k - #{l ∈ c | l < k}`. For `k ≤ n` it is
-the number of positions before `k` that are not in `c` (`staircaseSnd_eq_card`); for the shuffle
-`c` of a staircase, the number of steps taken in the second factor among the first `k` steps. -/
+the number `Finset.collapse c k` of positions before `k` that are not in `c`
+(`staircaseSnd_eq_collapse`); for the shuffle `c` of a staircase, the number of steps taken in the
+second factor among the first `k` steps. -/
 def staircaseSnd (k : ℕ) : ℕ :=
   k - staircaseFst c k
 
@@ -152,19 +157,31 @@ lemma staircaseFst_succ (k : Fin n) :
     staircaseFst c (k.val + 1) = staircaseFst c k.val + if k ∈ c then 1 else 0 :=
   card_filter_val_lt_add_one c k
 
+/-- For `k ≤ n`, `staircaseSnd c k` is Tau Ceti's `Finset.collapse c k`, the number of positions
+before `k` that are not in `c`. For `k > n` the two differ: `staircaseSnd c k = k - #c`
+(`staircaseSnd_of_le`), while `Finset.collapse c k = #cᶜ`. -/
+lemma staircaseSnd_eq_collapse {k : ℕ} (hk : k ≤ n) : staircaseSnd c k = c.collapse k := by
+  have := card_filter_val_lt_add_card_compl_filter_val_lt c hk
+  rw [staircaseSnd_def, staircaseFst_def, collapse_def]
+  omega
+
+lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ :=
+  (staircaseSnd_eq_collapse c hk).trans_le (collapse_le_card c k)
+
 /-- One more step adds one to the count of the second factor if it is not a position of `c`,
 and nothing otherwise. -/
 lemma staircaseSnd_succ (k : Fin n) :
     staircaseSnd c (k.val + 1) = staircaseSnd c k.val + if k ∈ c then 0 else 1 := by
-  have h₁ := staircaseFst_add_staircaseSnd c k.val
-  have h₂ := staircaseFst_add_staircaseSnd c (k.val + 1)
-  rw [staircaseFst_succ] at h₂
-  split_ifs at h₂ ⊢ <;> omega
+  rw [staircaseSnd_eq_collapse c k.isLt, staircaseSnd_eq_collapse c k.isLt.le]
+  split_ifs with h
+  · exact collapse_succ_of_mem h
+  · exact collapse_succ_of_notMem h
 
 /-- At a position outside `c`, the count of the second factor goes up by one. -/
 lemma staircaseSnd_succ_of_notMem {k : Fin n} (hk : k ∉ c) :
     staircaseSnd c (k.val + 1) = staircaseSnd c k.val + 1 := by
-  simp [staircaseSnd_succ, hk]
+  rw [staircaseSnd_eq_collapse c k.isLt, staircaseSnd_eq_collapse c k.isLt.le]
+  exact collapse_succ_of_notMem hk
 
 lemma staircaseFst_succ_le (k : ℕ) : staircaseFst c (k + 1) ≤ staircaseFst c k + 1 := by
   simpa only [staircaseFst_def, Nat.add_sub_cancel_left] using card_filter_val_lt_le_add c k (k + 1)
@@ -178,17 +195,6 @@ lemma monotone_staircaseSnd : Monotone (staircaseSnd c) := by
   have h₂ := staircaseFst_add_staircaseSnd c (k + 1)
   have := staircaseFst_succ_le c k
   omega
-
-/-- For `k ≤ n`, `staircaseSnd c k` counts the positions before `k` that are not in `c`. -/
-lemma staircaseSnd_eq_card {k : ℕ} (hk : k ≤ n) :
-    staircaseSnd c k = #{l ∈ cᶜ | l.val < k} := by
-  have := card_filter_val_lt_add_card_compl_filter_val_lt c hk
-  rw [staircaseSnd_def, staircaseFst_def]
-  omega
-
-lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ := by
-  rw [staircaseSnd_eq_card c hk]
-  exact card_filter_le _ _
 
 /-- A position is in `c` exactly when the count of the first factor goes up there. -/
 lemma mem_iff_staircaseFst_succ (k : Fin n) :
@@ -293,7 +299,8 @@ lemma sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd (c : Finset (Fin 
     (k : Fin (n + 1)) :
     Equiv.Perm.sign (insert k (c.map k.succAboveEmb)).shufflePerm =
       (-1) ^ staircaseSnd c k * Equiv.Perm.sign c.shufflePerm := by
-  rw [sign_shufflePerm_insert_map_succAboveEmb, staircaseSnd_eq_card c (Nat.lt_succ_iff.1 k.isLt)]
+  rw [sign_shufflePerm_insert_map_succAboveEmb,
+    staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 k.isLt), collapse_def]
   simp only [Fin.lt_def, Fin.val_castSucc]
 
 /-- Inserting a step at position `k` taken in the second factor multiplies the sign of the
