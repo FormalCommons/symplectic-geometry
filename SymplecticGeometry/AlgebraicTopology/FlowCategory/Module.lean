@@ -231,8 +231,8 @@ lemma gr_q_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1)
 /-- The source of the face map of `t` at the interior vertex `k`: the triple
 `(σ|[0 … k̂ … n], p, q)`. -/
 @[expose] def face (t : Triple P) (k : ℕ) (h₀ : 0 < k) (h₁ : k < t.n) : Triple P :=
-  t.restrict (Fin.omitOrderEmb t.n k h₁) (by ext; simp [Fin.val_omitOrderEmb, h₀])
-    (by ext; simp only [Fin.val_omitOrderEmb, Fin.val_last]; split_ifs <;> omega) t.p t.q
+  t.restrict (Fin.omitOrderEmb t.n k h₁) (Fin.omitOrderEmb_zero h₁ h₀)
+    (Fin.omitOrderEmb_last h₁) t.p t.q
     (fun h ↦ absurd h (by omega))
 
 @[simp]

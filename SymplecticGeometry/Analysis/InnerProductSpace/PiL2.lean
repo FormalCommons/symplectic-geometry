@@ -7,13 +7,13 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import TauCeti.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
-import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -42,7 +42,8 @@ continuous linear map, `EuclideanSpace.row`, of norm at most one. The vector of 
 linear functional
 at the standard basis vectors has the operator norm of the functional, by the Fréchet–Riesz
 theorem. A nonzero vector, divided by a coordinate of largest norm, has all coordinates of norm
-at most one. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
+at most one. The first `m` coordinates of a point vanish exactly when its coordinates of index
+below `m` do. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
 basis is nonzero.
 
 ## Main results
@@ -85,6 +86,9 @@ basis is nonzero.
   coordinate `k` of largest norm is `v k • u` with `u k = 1` and `‖u j‖ ≤ 1` for every `j`, one
   chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`, by
   the library's `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`.
+* `EuclideanSpace.take_eq_zero_iff`, `EuclideanSpace.take_zero`: Tau Ceti's
+  `EuclideanSpace.take hm x` vanishes exactly when `x j = 0` for every `j < m`, and
+  `take hm 0 = 0`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
@@ -363,6 +367,26 @@ theorem exists_forall_norm_apply_le_and_eq_smul [Fintype ι] {v : EuclideanSpace
     exists_eq_smul_of_forall_norm_apply_le hv hk⟩
 
 end largestCoordinate
+
+section take
+
+variable {𝕜 : Type*} [RCLike 𝕜] {m n : ℕ}
+
+/-- The first `m` coordinates of `x` vanish exactly when `x j = 0` for every `j` of index below
+`m`. -/
+theorem take_eq_zero_iff (hm : m ≤ n) {x : EuclideanSpace 𝕜 (Fin n)} :
+    take hm x = 0 ↔ ∀ j : Fin n, j.val < m → x j = 0 := by
+  refine ⟨fun h j hj ↦ ?_, fun h ↦ ?_⟩
+  · simpa using congrArg (· ⟨j.val, hj⟩) h
+  · ext j
+    rw [take_apply, PiLp.zero_apply]
+    exact h _ j.isLt
+
+@[simp]
+theorem take_zero (hm : m ≤ n) : take hm (0 : EuclideanSpace 𝕜 (Fin n)) = 0 :=
+  (take_eq_zero_iff hm).2 fun _ _ ↦ PiLp.zero_apply _ _
+
+end take
 
 end EuclideanSpace
 
