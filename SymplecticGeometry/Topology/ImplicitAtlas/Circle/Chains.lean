@@ -213,7 +213,10 @@ lemma quotientMap_apply (x : totalSpace P) :
     quotientMap P x = (Quotient.mk _ x : MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
 
-@[simp]
+/- Not `@[simp]`, nor are the lemmas below that apply a map to a point of `baseSpace P`: the
+types `totalSpace P` and `baseSpace P` are abbreviations of `TopCat.of _`, which stays in the
+keys `simp` stores for the left side, while `simp` reduces it in the goal, so these lemmas never
+fire. -/
 lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
     quotientMap P (g • x) = quotientMap P x := by
   rw [quotientMap_apply, quotientMap_apply, MulAction.orbitRel.Quotient.quotient_smul_eq]
@@ -245,7 +248,6 @@ lemma preimage_quotientMap_baseSubset : quotientMap P ⁻¹' baseSubset P = tota
   exact TauCeti.isInvariantBlock_iff_preimage_image_quotientMk.1 fun g ↦
     Set.image_subset_iff.2 (mapsTo_smul_totalSubset P g)
 
-@[simp]
 lemma quotientMap_mem_baseSubset_iff {x : totalSpace P} :
     quotientMap P x ∈ baseSubset P ↔ x ∈ totalSubset P :=
   Set.ext_iff.1 (preimage_quotientMap_baseSubset P) x
@@ -292,7 +294,6 @@ lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
     baseSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
   (rfl)
 
-@[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :
     baseSpaceMap f (quotientMap P x) = quotientMap Q (totalSpaceMap f x) := by
   rw [baseSpaceMap_apply, quotientMap_apply, quotientMap_apply,
@@ -606,13 +607,11 @@ noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseS
       (totalSpaceProdHomeomorph P Q).isQuotientMap)
     (prodMap_quotientMap_comp_totalSpaceProdHomeomorph_eq_iff P Q)
 
-@[simp]
 lemma baseSpaceProdHomeomorph_quotientMap (x : totalSpace (prodObj P Q)) :
     baseSpaceProdHomeomorph P Q (quotientMap _ x) =
       (quotientMap P (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) :=
   Topology.IsQuotientMap.orbitRelQuotientHomeomorph_mk _ _ x
 
-@[simp]
 lemma baseSpaceProdHomeomorph_symm_quotientMap (x : totalSpace P) (z : Q.fst) :
     (baseSpaceProdHomeomorph P Q).symm (quotientMap P x, z) =
       quotientMap _ ((totalSpaceProdHomeomorph P Q).symm (x, z)) := by
