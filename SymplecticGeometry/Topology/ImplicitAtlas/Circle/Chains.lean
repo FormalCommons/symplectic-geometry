@@ -149,8 +149,7 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 A map of pairs `(ModuleCat.of R R, P) ⟶ (ModuleCat.of R R, Q)` is written
 `𝟙 (ModuleCat.of R R) ×ₘ f` (`Prod.mkHom`) rather than as an ascribed pair
 `((𝟙 _, f) : _ ⟶ _)`. A lemma stated with an ascribed pair can be used by `rw` but not by
-`simp`, since the implicit hom types of its `Prod.mk` differ from those of the product category,
-`X.1 ⟶ Y.1` and `X.2 ⟶ Y.2`, which `×ₘ` gives.
+`simp`, and one stated with `×ₘ` can be used by both.
 
 ## References
 
