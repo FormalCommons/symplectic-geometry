@@ -570,6 +570,21 @@ lemma vertexHocolimι_hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex 
 
 end Extend
 
+/-- **A lower bound on the values bounds the homotopy colimit termwise.** If the values of an
+interval diagram `A` of cochain complexes on a finite partially ordered set vanish in the degrees
+below `n`, then its homotopy colimit vanishes in the degrees below `n + 1 - Nat.card S`: the
+summand of a flag with `p + 1` vertices sits `p ≤ Nat.card S - 1` degrees below its value. -/
+theorem isStrictlyGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
+    (hA : ∀ I, (A.obj I).IsStrictlyGE n) : (hocolim A).IsStrictlyGE (n + 1 - Nat.card S) := by
+  have := Fintype.ofFinite (LinearExtension S)
+  rw [CochainComplex.isStrictlyGE_iff]
+  intro i hi
+  rw [IsZero.iff_id_eq_zero]
+  refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
+  have : #s ≤ Nat.card S := (card_le_univ s).trans_eq Nat.card_eq_fintype_card.symm
+  have := hA (op (flagInterval hs))
+  exact (CochainComplex.isZero_of_isStrictlyGE _ n q (by omega)).eq_of_src _ _
+
 end IntervalDiagram
 
 end TauCeti
@@ -685,26 +700,11 @@ theorem quasiIso_vertexHocolimι_top [OrderTop S] (A : IntervalDiagram S (Cochai
   quasiIso_vertexHocolimι A Set.ordConnected_univ isGreatest_univ
     (fun _ h ↦ (h ⟨Set.mem_univ _, Set.mem_univ _⟩).elim) fun _ _ h h' _ _ ↦ hA h h'
 
-/-- **A lower bound on the values bounds the homotopy colimit termwise.** If the values of an
-interval diagram `A` of cochain complexes on a finite partially ordered set vanish in the degrees
-below `n`, then its homotopy colimit vanishes in the degrees below `n + 1 - Nat.card S`: the
-summand of a flag with `p + 1` vertices sits `p ≤ Nat.card S - 1` degrees below its value. -/
-theorem isStrictlyGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
-    (hA : ∀ I, (A.obj I).IsStrictlyGE n) : (hocolim A).IsStrictlyGE (n + 1 - Nat.card S) := by
-  have := Fintype.ofFinite (LinearExtension S)
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro i hi
-  rw [IsZero.iff_id_eq_zero]
-  refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
-  have : #s ≤ Nat.card S := (card_le_univ s).trans_eq Nat.card_eq_fintype_card.symm
-  have := hA (op (flagInterval hs))
-  exact (CochainComplex.isZero_of_isStrictlyGE _ n q (by omega)).eq_of_src _ _
-
 /-- **A lower bound on the cohomology of the values bounds that of the homotopy colimit.** If the
 values of an interval diagram `A` of cochain complexes on a finite partially ordered set have no
 cohomology in the degrees below `n`, then its homotopy colimit has none in the degrees below
-`n + 1 - Nat.card S`: the summand of a flag with `p + 1` vertices sits `p ≤ Nat.card S - 1` degrees
-below its value. -/
+`n + 1 - Nat.card S`. The truncations `πTruncGE` are quasi-isomorphisms, so by
+`quasiIso_hocolimMap` this follows from `isStrictlyGE_hocolim` for the truncated diagram. -/
 theorem isGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
     (hA : ∀ I, (A.obj I).IsGE n) : (hocolim A).IsGE (n + 1 - Nat.card S) := by
   let e := ComplexShape.embeddingUpIntGE n
