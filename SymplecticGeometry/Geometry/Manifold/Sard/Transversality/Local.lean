@@ -34,7 +34,7 @@ wherever the slice meets `range g`.
 
 ## Main results
 
-* `ContMDiffOn.isNullSet_setOf_exists_not_transverse`: the parameters whose slice is not
+* `ContMDiffOn.isNullSet_setOfPred_exists_not_transverse`: the parameters whose slice is not
   transverse to `g` at some point of `W` form a null set.
 * `ContMDiffOn.ae_sup_range_mfderiv_eq_top`: for a family on an open set of `V × Λ`, for almost
   every parameter, the slice is transverse to `g` at the points of `W`.
@@ -97,9 +97,9 @@ variable {EM HM M ES HS S EN HN N EZ HZ Z : Type*}
   [LindelofSpace M] [MeasurableSpace ES] [BorelSpace ES]
   {F : M × S → N} {g : Z → N}
 
-/-- The case of `ContMDiffOn.isNullSet_setOf_exists_not_transverse` where `W` is a product
+/-- The case of `ContMDiffOn.isNullSet_setOfPred_exists_not_transverse` where `W` is a product
 `U ×ˢ P` of open sets, with `P` Lindelöf. -/
-private theorem isNullSet_setOf_exists_not_transverse_of_prod {U : Set M} {P : Set S}
+private theorem isNullSet_setOfPred_exists_not_transverse_of_prod {U : Set M} {P : Set S}
     (hU : IsOpen U) (hP : IsOpen P) (hPL : IsLindelof P)
     (hF : ContMDiffOn (IM.prod IS) IN n F (U ×ˢ P))
     (hg : ContMDiff IZ IN n g) (hgi : IsEmbedding g)
@@ -155,7 +155,7 @@ manifolds without boundary over finite-dimensional models, with `M` Lindelöf, a
 tangent space. Then the parameters `s` for which there are `x` with `(x, s) ∈ W` and `z` with
 `F (x, s) = g z` at which the ranges of the derivatives of `F (·, s)` at `x` and of `g` at `z`
 do not span the tangent space form a null set of `S`. -/
-theorem ContMDiffOn.isNullSet_setOf_exists_not_transverse {W : Set (M × S)} (hW : IsOpen W)
+theorem ContMDiffOn.isNullSet_setOfPred_exists_not_transverse {W : Set (M × S)} (hW : IsOpen W)
     (hF : ContMDiffOn (IM.prod IS) IN n F W) (hg : ContMDiff IZ IN n g) (hgi : IsEmbedding g)
     (hk : ((finrank ℝ EM + finrank ℝ EZ - finrank ℝ EN + 1 : ℕ) : ℕ∞ω) ≤ n)
     (htrans : ∀ p ∈ W, ∀ z, F p = g z →
@@ -183,7 +183,7 @@ theorem ContMDiffOn.isNullSet_setOf_exists_not_transverse {W : Set (M × S)} (hW
     {q | q ∈ countableBasis M ×ˢ countableBasis C ∧ q.1 ×ˢ ((↑) '' q.2) ⊆ W}
   have hT : T.Countable :=
     ((countable_countableBasis M).prod (countable_countableBasis C)).mono fun _ h ↦ h.1
-  refine (IsNullSet.biUnion hT fun q hq ↦ isNullSet_setOf_exists_not_transverse_of_prod
+  refine (IsNullSet.biUnion hT fun q hq ↦ isNullSet_setOfPred_exists_not_transverse_of_prod
     (isOpen_of_mem_countableBasis hq.1.1)
     ((chartAt HS s₀).open_source.isOpenMap_subtypeVal _ (isOpen_of_mem_countableBasis hq.1.2))
     ((HereditarilyLindelofSpace.isLindelof _).image continuous_subtypeVal)
@@ -233,7 +233,7 @@ theorem ContMDiffOn.ae_sup_range_mfderiv_eq_top (ν : Measure Λ) [ν.IsAddHaarM
         (((tangentSpaceCast I (g z) (F (v, l))).toContinuousLinearMap).comp
           (mfderiv IZ I g z)).range = ⊤ := by
   have hnull := (isNullSet_modelWithCornersSelf_iff ν).1
-    (hF.isNullSet_setOf_exists_not_transverse hW hg hgi hk htrans)
+    (hF.isNullSet_setOfPred_exists_not_transverse hW hg hgi hk htrans)
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hnull] with l hl v hvW z hz
   by_contra hne
   exact hl ⟨v, z, hvW, hz, hne⟩

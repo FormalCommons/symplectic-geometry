@@ -774,7 +774,7 @@ theorem IsGradientLikeAt.exists_isGradientLike_eventuallyEq [T2Space M] [SigmaCo
       (ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) :=
     nonempty_contMDiffRiemannianMetric
   obtain ⟨χ, -, hχ1, -, hχW, hχ⟩ := isCompact_singleton.exists_contMDiff_one_nhds_tsupport_subset
-    𝓘(ℝ, E) (isOpen_setOf_isGradientLikeAt (f := f) (X := Y)) (singleton_subset_iff.2 h)
+    𝓘(ℝ, E) (isOpen_setOfPred_isGradientLikeAt (f := f) (X := Y)) (singleton_subset_iff.2 h)
   refine ⟨_, (isGradientLike_mgradient g f).one_sub_smul_add_smul_right_of_forall_mem_tsupport hχ
     fun x hx ↦ hχW hx, ?_⟩
   filter_upwards [nhdsSet_singleton (x := p) ▸ hχ1] with y hy

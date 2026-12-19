@@ -23,8 +23,8 @@ faces are empty.
 ## Main results
 
 * `Convexity.StdSimplex.support_weights_subBarycenter`: the barycenter of `S` has support `S`.
-* `Convexity.StdSimplex.isClosed_setOf_support_subset`: closed faces are closed.
-* `Convexity.StdSimplex.closure_setOf_support_eq`: the closure of the open face of `V` is the
+* `Convexity.StdSimplex.isClosed_setOfPred_support_subset`: closed faces are closed.
+* `Convexity.StdSimplex.closure_setOfPred_support_eq`: the closure of the open face of `V` is the
   closed face of `V`.
 -/
 
@@ -46,7 +46,7 @@ theorem support_weights_subBarycenter {K M : Type*} [Field K] [LinearOrder K]
   by_cases hi : i ∈ S <;> simp [weights_subBarycenter, Finsupp.single_apply, hi, hS.ne_empty]
 
 /-- The points of the standard simplex whose weights are supported in `s` form a closed set. -/
-theorem isClosed_setOf_support_subset {R : Type*} [PartialOrder R] [Ring R] [TopologicalSpace R]
+theorem isClosed_setOfPred_support_subset {R : Type*} [PartialOrder R] [Ring R] [TopologicalSpace R]
     [IsStrictOrderedRing R] [IsTopologicalRing R] [T1Space R] (s : Set ι) :
     IsClosed {x : StdSimplex R ι | ↑x.weights.support ⊆ s} := by
   simp only [Finsupp.support_subset_iff, ofPred_forall]
@@ -55,7 +55,7 @@ theorem isClosed_setOf_support_subset {R : Type*} [PartialOrder R] [Ring R] [Top
 
 /-- The closure of the set of points of the standard simplex whose weights have support exactly
 `V`, a finite set, is the set of points whose weights are supported in `V`. -/
-theorem closure_setOf_support_eq (V : Finset ι) :
+theorem closure_setOfPred_support_eq (V : Finset ι) :
     closure {x : StdSimplex ℝ ι | x.weights.support = V} =
       {x : StdSimplex ℝ ι | x.weights.support ⊆ V} := by
   rcases V.eq_empty_or_nonempty with rfl | hV
@@ -63,7 +63,7 @@ theorem closure_setOf_support_eq (V : Finset ι) :
     simp [Finset.subset_empty, fun x : StdSimplex ℝ ι => x.support_weights_nonempty.ne_empty]
   refine subset_antisymm ?_ ?_
   · refine closure_minimal (fun _ hx => le_of_eq hx) ?_
-    exact_mod_cast isClosed_setOf_support_subset (V : Set ι)
+    exact_mod_cast isClosed_setOfPred_support_subset (V : Set ι)
   intro x (hx : x.weights.support ⊆ V)
   classical
   -- The segment from `x` to the barycenter `b` of `V`.
