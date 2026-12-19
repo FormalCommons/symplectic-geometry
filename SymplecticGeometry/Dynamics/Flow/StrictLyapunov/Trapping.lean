@@ -217,14 +217,11 @@ theorem exists_mem_nhds_forall_apply_neg_mem_of_le {q : M} (hqfix : ∀ t, φ t 
     simpa only [reverse_apply] using hVU y hy t ht (by simpa only [Pi.neg_apply, reverse_apply,
       neg_le_neg_iff] using hle)⟩
 
-
 /-- **Near an isolated rest point, a piece of orbit with both ends close stays close.** Let `f` be
 continuous and strictly decreasing along the orbit of each point that `φ` moves, on a compact
 Hausdorff space, and let `q` be a rest point with no other rest point nearby. For a neighbourhood
 `U` of `q` there is a neighbourhood `V` of `q` such that, if `y` and `φ t y` lie in `V`, then
-`φ s y` lies in `U` for every `s ∈ [0, t]`: where `f (φ s y)` is at least `f q` by
-`Flow.exists_mem_nhds_forall_apply_mem_of_le` from `y`, and where it is at most `f q` by
-`Flow.exists_mem_nhds_forall_apply_neg_mem_of_le` from `φ t y`. -/
+`φ s y` lies in `U` for every `s ∈ [0, t]`. -/
 theorem exists_mem_nhds_forall_apply_mem_of_apply_mem {q : M} (hqfix : ∀ t, φ t q = q)
     (hq : ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q) {U : Set M} (hU : U ∈ 𝓝 q) :
     ∃ V ∈ 𝓝 q, ∀ y ∈ V, ∀ t, φ t y ∈ V → ∀ s ∈ Icc 0 t, φ s y ∈ U := by
@@ -236,6 +233,7 @@ theorem exists_mem_nhds_forall_apply_mem_of_apply_mem {q : M} (hqfix : ∀ t, φ
   · have heq : φ (-(t - s)) (φ t y) = φ s y := by
       rw [← map_add, neg_sub, sub_add_cancel]
     exact heq ▸ hV₂U _ hty.2 (t - s) (sub_nonneg.2 hs.2) (heq ▸ hle)
+
 end Flow
 
 end

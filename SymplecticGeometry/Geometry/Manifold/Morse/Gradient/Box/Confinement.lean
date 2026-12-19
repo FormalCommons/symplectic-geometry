@@ -37,13 +37,9 @@ The argument has two steps.
   its end.
 * Near `a`, read in `q`, the orbit is a solution of `γ' = V γ` for the coordinate field `V` of
   `-∇f`, which vanishes at `0` with derivative `A`, and it avoids `0` unless it is constant there.
-  By the cone condition `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`,
-  `ν₂ - ν₁` increases along it, for `ν₁ = ‖L₁ (P ·)‖ ^ 2` and `ν₂ = ‖L₂ ((1 - P) ·)‖ ^ 2`. Before
-  a time at which `ν₂ < ν₁`, the stable component `ν₁` decreases, so it is at most its value at
-  the start; after a time at which `ν₁ < ν₂`, the unstable component `ν₂` increases (the same
-  cone condition for the reversed field `-V`, with the roles of `P` and `1 - P` exchanged), so it
-  is at most its value at the end. A time at which `ν₁ = ν₂` is a limit of times of the first
-  kind.
+  By `ContinuousLinearMap.exists_pos_forall_norm_le_max_norm`, which rests on the cone condition
+  for `V` and for `-V`, both components along it are at most the larger of `‖L₁ (P ·)‖` at its
+  start and `‖L₂ ((1 - P) ·)‖` at its end.
 
 This is the counterpart, for a field that is not linear and norms that are not Euclidean, of Tau
 Ceti's `TauCeti.IsAdaptedPseudoGradient.forall_norm_splitQuadraticFlow_le_of_flow_eq`, whose proof
@@ -143,25 +139,13 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   let V : E → E := mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)
   have hV0' : V 0 = 0 := hV0
   have hVd' : HasFDerivAt V A 0 := hVd
-  -- The cone condition for `V`, and for `-V` with the roles of `P` and `1 - P` exchanged.
-  obtain ⟨R₁, hR₁, hcone⟩ :=
-    ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0' hVd' hP hAP L₁
-      L₂ hL₂ hc hL₁A hL₂A
-  obtain ⟨R₂, hR₂, hcone'⟩ :=
-    ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq (V := -V)
-      (by simp [hV0']) hVd'.neg hP.one_sub ((Commute.one_right A).sub_right hAP).neg_left L₂ L₁
-      (fun v h ↦ by rw [sub_sub_cancel] at h ⊢; exact hL₁ v h) hc
-      (fun v ↦ by
-        simp only [neg_apply, map_neg, inner_neg_right]
-        linarith [hL₂A v])
-      (fun v ↦ by
-        simp only [sub_sub_cancel, neg_apply, map_neg, inner_neg_right]
-        linarith [hL₁A v])
-  set R := min R₁ R₂
+  -- Near `0`, solutions of `γ' = V γ` that avoid `0` stay in the box of their two ends.
+  obtain ⟨R, hR, hbox⟩ := ContinuousLinearMap.exists_pos_forall_norm_le_max_norm hV0' hVd' hP
+    hAP L₁ L₂ hL₁ hL₂ hc hL₁A hL₂A
   -- Pieces of orbits from near `a` to near `a` stay where the cone conditions hold.
   set U := q.source ∩ q ⁻¹' ball 0 R
   have hU : U ∈ 𝓝 a := inter_mem (q.open_source.mem_nhds haq)
-    ((q.continuousAt haq).preimage_mem_nhds (by rw [hqa]; exact ball_mem_nhds 0 (lt_min hR₁ hR₂)))
+    ((q.continuousAt haq).preimage_mem_nhds (by rw [hqa]; exact ball_mem_nhds 0 hR))
   have hisol : ∀ᶠ y in 𝓝 a, (∀ t, φ t y = y) → y = a :=
     eventually_forall_negGradientFlow_eq_self_imp_eq g hf
       (eventually_eq_of_mem_criticalPoints (hf.contMDiffAt.of_le one_le_two) fun _ ↦ ha)
@@ -184,7 +168,6 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
         _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
     nlinarith
   refine ⟨r₀, hr₀, fun r hrr z z' t h1 h2 h1' h2' hzz' ↦ ?_⟩
-  have hr : 0 ≤ r := (norm_nonneg _).trans h1
   obtain ⟨hzt, hzW⟩ := hpt r hrr z h1 h2
   obtain ⟨hz't, hz'W⟩ := hpt r hrr z' h1' h2'
   -- The orbit of `a` itself is constant.
@@ -210,61 +193,12 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
     hne s (q.injOn (hU' s hs).1 haq (h0.trans hqa.symm))
   have hγ0' : γ 0 = z := by simp only [γ, Flow.map_zero_apply, q.right_inv hzt]
   have hγt : γ t = z' := by simp only [γ, hzz', q.right_inv hz't]
-  set ν₁ : ℝ → ℝ := fun s ↦ ‖L₁ (P (γ s))‖ ^ 2
-  set ν₂ : ℝ → ℝ := fun s ↦ ‖L₂ ((1 - P) (γ s))‖ ^ 2
-  have hν₁0 : ν₁ 0 ≤ r ^ 2 := by
-    simp only [ν₁, hγ0']
-    exact pow_le_pow_left₀ (norm_nonneg _) h1 2
-  have hν₂t : ν₂ t ≤ r ^ 2 := by
-    simp only [ν₂, hγt]
-    exact pow_le_pow_left₀ (norm_nonneg _) h2' 2
-  have hsub : ∀ s ∈ Icc 0 t, Icc 0 s ⊆ Icc 0 t := fun s hs ↦ Icc_subset_Icc_right hs.2
-  -- `ν₂ - ν₁` increases along the piece of orbit.
-  have hmono : StrictMonoOn (fun s ↦ ν₂ s - ν₁ s) (Icc 0 t) :=
-    (hcone γ 0 t hγ (fun s hs ↦ (hγR s hs).trans_le (min_le_left _ _)) hγ0).1
-  -- Before a time in the cone `ν₂ < ν₁`, the stable component decreases.
-  have hstable (s : ℝ) (hs : s ∈ Icc 0 t) (hlt : ν₂ s < ν₁ s) : ν₁ s ≤ ν₁ 0 :=
-    ((hcone γ 0 s (fun u hu ↦ hγ u (hsub s hs hu))
-      (fun u hu ↦ (hγR u (hsub s hs hu)).trans_le (min_le_left _ _))
-      (fun u hu ↦ hγ0 u (hsub s hs hu))).2 hlt).antitoneOn (left_mem_Icc.2 hs.1)
-      (right_mem_Icc.2 hs.1) hs.1
-  -- After a time in the cone `ν₁ < ν₂`, the unstable component increases.
-  have hunstable (s : ℝ) (hs : s ∈ Icc 0 t) (hlt : ν₁ s < ν₂ s) : ν₂ s ≤ ν₂ t := by
-    have hmem (u : ℝ) (hu : u ∈ Icc (-t) (-s)) : -u ∈ Icc 0 t :=
-      ⟨hs.1.trans (le_neg.2 hu.2), neg_le.2 hu.1⟩
-    have h := (hcone' (fun u ↦ γ (-u)) (-t) (-s)
-      (fun u hu ↦ by
-        simpa [Function.comp_def] using (hγ (-u) (hmem u hu)).scomp u (hasDerivAt_neg u))
-      (fun u hu ↦ (hγR (-u) (hmem u hu)).trans_le (min_le_right _ _))
-      (fun u hu ↦ hγ0 (-u) (hmem u hu))).2 (by simpa only [neg_neg, sub_sub_cancel] using hlt)
-    simpa only [neg_neg] using h.antitoneOn (left_mem_Icc.2 (neg_le_neg hs.2))
-      (right_mem_Icc.2 (neg_le_neg hs.2)) (neg_le_neg hs.2)
-  -- Both components are at most `r ^ 2` along the piece of orbit.
-  have hbound (s : ℝ) (hs : s ∈ Icc 0 t) : ν₁ s ≤ r ^ 2 ∧ ν₂ s ≤ r ^ 2 := by
-    rcases lt_trichotomy (ν₂ s) (ν₁ s) with hlt | heq | hlt
-    · have := hstable s hs hlt
-      exact ⟨this.trans hν₁0, hlt.le.trans (this.trans hν₁0)⟩
-    · suffices h : ν₁ s ≤ ν₁ 0 from ⟨h.trans hν₁0, heq.le.trans (h.trans hν₁0)⟩
-      rcases hs.1.eq_or_lt with hs0 | hs0
-      · rw [← hs0]
-      -- `s` is a limit of earlier times in the cone `ν₂ < ν₁`.
-      have hcont : ContinuousAt ν₁ s := by
-        have := (hγ s hs).continuousAt
-        simp only [ν₁]
-        fun_prop
-      refine le_of_tendsto (hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio s))) ?_
-      filter_upwards [Ioo_mem_nhdsLT hs0] with u hu
-      have hu' : u ∈ Icc 0 t := ⟨hu.1.le, hu.2.le.trans hs.2⟩
-      refine hstable u hu' ?_
-      have := hmono hu' hs hu.2
-      simp only at this
-      linarith
-    · have := hunstable s hs hlt
-      exact ⟨hlt.le.trans (this.trans hν₂t), this.trans hν₂t⟩
+  have hm : max ‖L₁ (P (γ 0))‖ ‖L₂ ((1 - P) (γ t))‖ ≤ r := by
+    rw [hγ0', hγt]
+    exact max_le h1 h2'
   intro s hs
-  obtain ⟨hb₁, hb₂⟩ := hbound s hs
-  exact ⟨(hU' s hs).1, le_of_pow_le_pow_left₀ two_ne_zero hr hb₁,
-    le_of_pow_le_pow_left₀ two_ne_zero hr hb₂⟩
+  obtain ⟨hb₁, hb₂⟩ := hbox γ 0 t hγ hγR hγ0 s hs
+  exact ⟨(hU' s hs).1, hb₁.trans hm, hb₂.trans hm⟩
 
 /-- **A passage through a box at a critical point stays in the box, for the metric at the
 critical point.** With the hypotheses of
