@@ -145,13 +145,6 @@ lemma flagFlipBicomplexMappingConeIso_hom_naturality
 
 end Bicomplex
 
-/-- For finite `S`, the mapping cone of the map of flipped flag bicomplexes induced by `φ` has a
-total complex, since it is isomorphic to the flipped flag bicomplex of the pointwise mapping
-cones (`flagFlipBicomplexMappingConeIso`). -/
-instance [Finite S] :
-    HomologicalComplex₂.HasTotal (mappingCone ((flagFlipBicomplexFunctor S C).map φ)) (up ℤ) :=
-  HomologicalComplex₂.hasTotal_of_iso (flagFlipBicomplexMappingConeIso φ) _
-
 section Total
 
 variable [Finite S] (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N] [∀ I, (B.obj I).IsStrictlyLE N]
