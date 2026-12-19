@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import SymplecticGeometry.AlgebraicTopology.Singular.SphereULift
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
 
 /-!
 # Local homology generators across universes
@@ -268,6 +269,75 @@ theorem map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomo
     (singularHomology₀Section_naturality (R := (ModuleCat.uliftFunctor.{u} k).obj M)
       (TopPair.Hom.fst f.uliftComplZeroPairHom) _)).trans ?_)
   exact congrArg (fun x ↦ singularHomology₀Section _ x ≫ _) f.map_zero
+
+section Euclidean
+
+/-- **Tau Ceti's standard local generators across universes.** The universe lift of the generator
+of `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; M)` selected by the standard orientation, for
+`ℝⁿ⁺¹ = EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))`, followed by the comparison
+`TopPair.uliftSingularHomologyIso` and the map of pairs induced by the linear isometry onto
+`EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))` that relabels the coordinates, is the generator
+selected by the standard orientation there, with coefficients in the universe lift of `M`. The
+sign is `+1`. -/
+@[reassoc]
+theorem map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (stdULiftLocalHomologyIso.{v} M n).inv ≫
+      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))))))
+        |>.uliftSingularHomologyIso M (n + 1)).hom ≫
+        TopPair.singularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+          (Equiv.ulift.trans Equiv.ulift.symm : ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))
+          ).toLinearIsometry.uliftComplZeroPairHom _ (n + 1) =
+      (stdULiftLocalHomologyIso.{max v u} ((ModuleCat.uliftFunctor.{u} k).obj M) n).inv :=
+  map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingularHomologyIso_hom M
+    ((EuclideanSpace.basisFun (ULift.{v} (Fin (n + 1))) ℝ).reindex Equiv.ulift)
+    ((EuclideanSpace.basisFun (ULift.{max v u} (Fin (n + 1))) ℝ).reindex Equiv.ulift) _
+    (fun i ↦ by simp) rfl rfl _ _
+
+/-- **Tau Ceti's standard local generators with integer coefficients across universes.** The
+generator `(stdULiftLocalHomologyIso (ModuleCat.of ℤ (ULift ℤ)) n).inv 1` of
+`Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ULift.{v} ℤ)`, for `ℝⁿ⁺¹ = EuclideanSpace ℝ (ULift.{v} (Fin (n + 1)))`, is
+carried by the comparison `TopPair.uliftSingularHomologyIso`, the map of pairs induced by the
+relabelling of coordinates onto `EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))`, and the change
+of coefficients from `ULift.{max v u} (ULift.{v} ℤ)` to `ULift.{max v u} ℤ`, to the same generator
+in the larger universe. The sign is `+1`. -/
+theorem uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply
+    (n : ℕ) :
+    (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{v} (Fin (n + 1))))))
+        ).uliftSingularHomologyIso (ModuleCat.of ℤ (ULift.{v} ℤ)) (n + 1)).hom ≫
+      TopPair.singularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (Equiv.ulift.trans Equiv.ulift.symm :
+          ULift.{v} (Fin (n + 1)) ≃ ULift.{max v u} (Fin (n + 1)))).toLinearIsometry.uliftComplZeroPairHom
+        ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) (n + 1) ≫
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))))
+        )).singularHomologyCoefficientMap
+        (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+          ULift.moduleEquiv.symm).toLinearMap :
+          (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+            ModuleCat.of ℤ (ULift.{max v u} ℤ)) (n + 1))
+        (ULift.up.{u} ((stdULiftLocalHomologyIso.{v} (ModuleCat.of ℤ (ULift.{v} ℤ)) n).inv 1)) =
+      (stdULiftLocalHomologyIso.{max v u} (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n).inv 1 := by
+  have h₁ := ConcreteCategory.congr_hom
+    (map_stdULiftLocalHomologyIso_inv_comp_uliftSingularHomologyIso_hom.{0, v, u}
+      (ModuleCat.of ℤ (ULift.{v} ℤ)) n) (ULift.up 1)
+  have h₂ := ConcreteCategory.congr_hom
+    (singularHomologyComplSingletonIsoOfOrientation_inv_coefficient_naturality
+      (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+        ULift.moduleEquiv.symm).toLinearMap :
+        (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+          ModuleCat.of ℤ (ULift.{max v u} ℤ))
+      (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (ULift.{max v u} (Fin (n + 1)))))
+      (OpenPartialHomeomorph.mem_refl_source 0) (stdULiftOrientation.{max v u} n)
+      (finrank_euclideanSpace_ulift_fin (n + 1))) (ULift.up 1)
+  -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, and the change of
+  -- coefficients sends `ULift.up 1` to `1`, both by definition, so the steps are composed as
+  -- terms.
+  exact (congrArg (ConcreteCategory.hom (TopPair.singularHomologyCoefficientMap
+    (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+      ULift.moduleEquiv.symm).toLinearMap :
+      (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+        ModuleCat.of ℤ (ULift.{max v u} ℤ)) _ (n + 1))) h₁).trans h₂
+
+end Euclidean
 
 end TauCeti
 
