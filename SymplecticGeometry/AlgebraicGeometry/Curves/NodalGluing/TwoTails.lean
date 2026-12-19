@@ -118,11 +118,11 @@ theorem fst_point_contractTail_eq_iff {v : ι} (hv : m.IsContractibleTail v) {w 
     exact iff_of_false hatt hw.symm
   · rw [point_contractTail_of_fst_ne _ m _ hl, Subtype.mk.injEq]
 
-/-- **A tail stays a tail when a tail not attached to it is contracted.** If `v₁ ≠ v₂` are tails
-carrying at most one mark each, whose flag points belong to different nodes, then `v₂` is still a
-tail carrying at most one mark after `v₁` is contracted. -/
-theorem IsContractibleTail.contractTail {v₁ v₂ : ι} (hv₁ : m.IsContractibleTail v₁)
-    (hv₂ : m.IsContractibleTail v₂) (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1) :
+/-- **A tail stays a tail when a tail not attached to it is contracted.** If `v₂` is a tail
+carrying at most one mark, and `v₁ ≠ v₂` is another such tail whose flag point belongs to a
+different node, then `v₂` is still a tail carrying at most one mark after `v₁` is contracted. -/
+theorem IsContractibleTail.contractTail {v₁ v₂ : ι} (hv₂ : m.IsContractibleTail v₂)
+    (hv₁ : m.IsContractibleTail v₁) (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1) :
     (m.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).IsContractibleTail
       ⟨v₂, hne.symm⟩ where
   exists_flagPoint_fst_eq_iff := ⟨_, fst_flagPoint_deleteComponent_eq_iff_of_tail
@@ -156,7 +156,7 @@ private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ �
       (((C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).contractTail
         (fst_flagPoint_deleteComponent_eq_iff_of_tail hv₁.flagPoint_fst_eq_iff
           hv₂.flagPoint_fst_eq_iff hne hp)
-        (hv₁.contractTail hv₂ hne hp).subsingleton_marks).marking.point l)) =
+        (hv₂.contractTail hv₁ hne hp).subsingleton_marks).marking.point l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data (hv₁.flag.1, !hv₁.flag.2)
       else if (C.marking.point l).1 = v₂ then flagPoint C.data (hv₂.flag.1, !hv₂.flag.2)
       else C.marking.point l := by
@@ -204,8 +204,8 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : hv�
     hv₂.flagPoint_fst_eq_iff hne hp
   have htail₁' := fst_flagPoint_deleteComponent_eq_iff_of_tail hv₂.flagPoint_fst_eq_iff
     hv₁.flagPoint_fst_eq_iff hne.symm hp.symm
-  have hm₂' := (hv₁.contractTail hv₂ hne hp).subsingleton_marks
-  have hm₁' := (hv₂.contractTail hv₁ hne.symm hp.symm).subsingleton_marks
+  have hm₂' := (hv₂.contractTail hv₁ hne hp).subsingleton_marks
+  have hm₁' := (hv₁.contractTail hv₂ hne.symm hp.symm).subsingleton_marks
   refine ⟨_, _, .of_contractTail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
     .of_contractTail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
   -- The flag pairs left over are the same subtype of `C.Flag` in the two nested orders.
