@@ -21,14 +21,14 @@ An **ordered triangulation** of a topological space `M` is a finite, linearly or
 can be read as a singular simplex. No condition is put on the links of `K`: unlike a
 `TauCeti.PLStructure`, an ordered triangulation need not be a combinatorial manifold.
 
-The triangulation homeomorphism belongs to the data, so one complex may triangulate `M` in
-several ways that no piecewise-linear map relates. For ordered triangulations `s` of `M` and `t`
-of `N`, `OrderedTriangulation.IsPLMap s t f` asks that `f : M → N`, conjugated by `s.e` and
-`t.e`, agree on the realization of `s.K` with a map `(s.ι → ℝ) → (t.ι → ℝ)` that satisfies
-`TauCeti.IsPLOn` on the set of barycentric coordinate vectors of that realization. Such maps
-include the identity, are closed under composition and continuous, and a homeomorphism among
-them has an inverse among them. Hence the piecewise-linear homeomorphisms
-(`OrderedTriangulation.PLHomeomorph`) form a groupoid.
+The triangulation homeomorphism belongs to the data. So two ordered triangulations of `M`
+with the same complex need not make the identity of `M` piecewise linear between them.
+For ordered triangulations `s` of `M` and `t` of `N`, `OrderedTriangulation.IsPLMap s t f`
+asks that `f : M → N`, conjugated by `s.e` and `t.e`, agree on the realization of `s.K` with a
+map `(s.ι → ℝ) → (t.ι → ℝ)` that satisfies `TauCeti.IsPLOn` on the set of barycentric
+coordinate vectors of that realization. Such maps include the identity, are closed under
+composition and continuous, and a homeomorphism among them has an inverse among them. Hence
+the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a groupoid.
 
 ## Main definitions
 
