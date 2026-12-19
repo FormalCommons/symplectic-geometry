@@ -669,14 +669,6 @@ def stratifiedChainsRestrictIic :
   ChainComplex.liftExtendDownNatAdd k (stratifiedChainsRestrictIicX L d h p hk)
     (stratifiedChainsRestrictIicX_comm L d h p hk)
 
-private theorem stratifiedChainsRestrictIic_f (n : ℕ) :
-    (stratifiedChainsRestrictIic L d h p hk).f (n + k) =
-      stratifiedChainsRestrictIicX L d h p hk n ≫
-        ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
-          (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
-            (embeddingDownNatAdd_f k n)).inv :=
-  ChainComplex.liftExtendDownNatAdd_f _ _ _ n
-
 /-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, the restriction
 to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times the inverse of
 `stratumChainsRestrictPreimageIso` followed by the inclusion of the chains of `s`, of codimension
@@ -694,7 +686,7 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : 
           ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
             (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
               (embeddingDownNatAdd_f k n)).inv) := by
-  rw [stratifiedChainsRestrictIic_f,
+  rw [stratifiedChainsRestrictIic, ChainComplex.liftExtendDownNatAdd_f,
     stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s i j n hs hn i' hi hst,
     Preadditive.zsmul_comp, Category.assoc]
 
@@ -705,7 +697,7 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n :
     (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
     stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
       (stratifiedChainsRestrictIic L d h p hk).f (n + k) = 0 := by
-  rw [stratifiedChainsRestrictIic_f,
+  rw [stratifiedChainsRestrictIic, ChainComplex.liftExtendDownNatAdd_f,
     stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j n hs hn hst,
     zero_comp]
 
