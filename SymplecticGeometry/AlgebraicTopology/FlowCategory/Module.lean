@@ -44,7 +44,8 @@ come from the faces of `σ` omitting an interior vertex.
   `Stratum.factors` is the list of triples it is made of, `Stratum.codim` its codimension, and
   `Stratum.top` the stratum with all vertices and the single factor `t`, the only one of
   codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
-  vertices and its cut points with their generators, as subsets of those of `t`.
+  vertices and its cut pairs `Stratum.cut`, each a cut point with its generator, as subsets of
+  those of `t`.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -829,43 +830,56 @@ lemma vertices_def : s.vertices = Set.range s.j := (rfl)
 @[simp]
 lemma mem_vertices {v : Fin (t.n + 1)} : v ∈ s.vertices ↔ ∃ k, s.j k = v := Iff.rfl
 
+lemma j_mem_vertices (k : Fin (s.ℓ + 1)) : s.j k ∈ s.vertices := ⟨k, rfl⟩
+
+@[simp high]
 lemma zero_mem_vertices : 0 ∈ s.vertices := ⟨0, s.j_zero⟩
 
+@[simp high]
 lemma last_mem_vertices : Fin.last t.n ∈ s.vertices := ⟨Fin.last s.ℓ, s.j_last⟩
 
 @[simp]
 lemma vertices_top : (top t).vertices = Set.univ :=
   Set.eq_univ_of_forall fun v ↦ ⟨v, rfl⟩
 
-/-- The cut pairs of a stratum: each cut point `s.j (s.a i)`, as a vertex of `t.σ`, together with
-the generator `s.p i` over it. -/
-def cuts : Set (Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) :=
-  Set.range fun i ↦ ⟨s.j (s.a i), s.p i⟩
+/-- The `i`-th cut pair of a stratum: the cut point `s.j (s.a i)`, as a vertex of `t.σ`, together
+with the generator `s.p i` over it. -/
+def cut (i : Fin (s.m + 1)) : Σ v : Fin (t.n + 1), P.P (vertex t.σ v) := ⟨s.j (s.a i), s.p i⟩
 
-lemma cuts_def : s.cuts = Set.range fun i ↦ ⟨s.j (s.a i), s.p i⟩ := (rfl)
+lemma cut_def (i : Fin (s.m + 1)) : s.cut i = ⟨s.j (s.a i), s.p i⟩ := (rfl)
 
 @[simp]
-lemma mem_cuts {x : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)} :
-    x ∈ s.cuts ↔ ∃ i, (⟨s.j (s.a i), s.p i⟩ : Σ v, P.P (vertex t.σ v)) = x := Iff.rfl
+lemma cut_fst (i : Fin (s.m + 1)) : (s.cut i).1 = s.j (s.a i) := (rfl)
 
 /-- The first cut pair of a stratum is the first vertex with the generator `t.p`. -/
-lemma sigma_mk_zero :
-    (⟨s.j (s.a 0), s.p 0⟩ : Σ v, P.P (vertex t.σ v)) = ⟨0, t.p⟩ :=
+lemma cut_zero : s.cut 0 = ⟨0, t.p⟩ :=
   Sigma.ext ((congrArg s.j s.a_zero).trans s.j_zero) s.p_zero
 
 /-- The last cut pair of a stratum is the last vertex with the generator `t.q`. -/
-lemma sigma_mk_last :
-    (⟨s.j (s.a (Fin.last s.m)), s.p (Fin.last s.m)⟩ : Σ v, P.P (vertex t.σ v)) =
-      ⟨Fin.last t.n, t.q⟩ :=
+lemma cut_last : s.cut (Fin.last s.m) = ⟨Fin.last t.n, t.q⟩ :=
   Sigma.ext ((congrArg s.j s.a_last).trans s.j_last) s.p_last
 
-lemma zero_mem_cuts : (⟨0, t.p⟩ : Σ v, P.P (vertex t.σ v)) ∈ s.cuts := ⟨0, s.sigma_mk_zero⟩
+/-- The cut pairs of a stratum: the range of `s.cut`. -/
+def cuts : Set (Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) := Set.range s.cut
 
+lemma cuts_def : s.cuts = Set.range s.cut := (rfl)
+
+@[simp]
+lemma mem_cuts {x : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)} :
+    x ∈ s.cuts ↔ ∃ i, s.cut i = x := Iff.rfl
+
+lemma cut_mem_cuts (i : Fin (s.m + 1)) : s.cut i ∈ s.cuts := ⟨i, rfl⟩
+
+@[simp high]
+lemma zero_mem_cuts : (⟨0, t.p⟩ : Σ v, P.P (vertex t.σ v)) ∈ s.cuts := ⟨0, s.cut_zero⟩
+
+@[simp high]
 lemma last_mem_cuts : (⟨Fin.last t.n, t.q⟩ : Σ v, P.P (vertex t.σ v)) ∈ s.cuts :=
-  ⟨Fin.last s.m, s.sigma_mk_last⟩
+  ⟨Fin.last s.m, s.cut_last⟩
 
 /-- The cut pairs of the top stratum are the first vertex with `t.p` and the last vertex with
 `t.q`. -/
+@[simp]
 lemma cuts_top : (top t).cuts = {⟨0, t.p⟩, ⟨Fin.last t.n, t.q⟩} := by
   refine Set.Subset.antisymm ?_ (Set.insert_subset_iff.2
     ⟨(top t).zero_mem_cuts, Set.singleton_subset_iff.2 (top t).last_mem_cuts⟩)
@@ -875,8 +889,8 @@ lemma cuts_top : (top t).cuts = {⟨0, t.p⟩, ⟨Fin.last t.n, t.q⟩} := by
     · exact .inl rfl
     · exact .inr rfl
     · simp at hk
-  · exact .inl (top t).sigma_mk_zero
-  · exact .inr (top t).sigma_mk_last
+  · exact .inl (top t).cut_zero
+  · exact .inr (top t).cut_last
 
 /-! ### Strata of codimension zero -/
 
