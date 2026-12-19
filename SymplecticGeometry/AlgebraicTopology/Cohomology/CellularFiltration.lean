@@ -29,6 +29,8 @@ cohomology computes singular cohomology, for any such filtration.
 
 * `TauCeti.filteredSpaceCochainComplex`: the cochain complex of the relative cohomology of the
   steps of a filtration, with the connecting maps of triples as differentials.
+* `TauCeti.filteredSpaceCohomologySpectralSequenceSecondPageXIsoSingularCohomology`: the object
+  `E₂^{n,0}` of the second page is `Hⁿ(Y)`, when the steps have cohomology in one degree.
 * `TauCeti.filteredSpaceCochainComplexHomologyIso`: its cohomology is that of `Y`, when the steps
   have cohomology in one degree.
 
@@ -153,6 +155,7 @@ lemma filteredSpaceCochainComplex_X (n : ℕ) :
 
 /-- The differential of `TauCeti.filteredSpaceCochainComplex` from degree `n` is the connecting
 map of the triple `(X (n + 1), X n, X (n - 1))`. -/
+@[simp]
 lemma filteredSpaceCochainComplex_d (n : ℕ) :
     (filteredSpaceCochainComplex R k M hX).d n (n + 1) = filteredSpaceCochainComplexD R k M hX n :=
   by simp [filteredSpaceCochainComplex]
@@ -179,6 +182,8 @@ private def filteredSpaceCochainComplexScMap (n i : ℕ)
   τ₃ := (filteredSpaceCochainComplexXIso R k M hX (n + 1)).inv
   comm₁₂ := hτ.symm
   comm₂₃ := by
+    -- The differential of `sc'` is `d n (n + 1)` only up to unfolding `sc'`; a rewrite with
+    -- `HomologicalComplex.shortComplexFunctor'_obj_g` fails on a dependent-type mismatch.
     change _ = (filteredSpaceCochainComplex R k M hX).d n (n + 1) ≫ _
     rw [filteredSpaceCochainComplex_d]
     exact (filteredSpaceCochainComplexD_comp_inv R k M hX n).symm
@@ -255,7 +260,7 @@ lemma isZero_filteredSpaceCohomologySpectralSequence_page_one_X_of_snd_ne_zero (
 
 /-- From the second page on, the differentials at a position on the row `q = 0` leave that row,
 so their other ends vanish already on the second page. -/
-private lemma isZero_filteredSpaceCohomologySpectralSequence_page_two_X_of_rel {pq : ℤ × ℤ}
+lemma isZero_filteredSpaceCohomologySpectralSequence_page_two_X_of_rel {pq : ℤ × ℤ}
     (hq : pq.2 = 0) (r : ℤ) (hr : 2 ≤ r) (pq' : ℤ × ℤ)
     (hpq' : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).Rel pq pq' ∨
       (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).Rel pq' pq) :
@@ -296,7 +301,7 @@ private lemma isIso_filteredSpaceCohomologySpectralObject_abutmentFiltrationι (
 
 /-- The graded piece `F^n Hⁿ / F^{n+1} Hⁿ` of the filtration of `Hⁿ(Y)` induced by `X` is all of
 `Hⁿ(Y)`. The piece `F^n` sits at the index `-n` and `F^{n+1}` at `a = -n - 1`. -/
-private def cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso (n : ℕ)
+def cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso (n : ℕ)
     (a n' : ℤ) (ha : a = -n - 1) (hn : n' = n) :
     cokernel ((filteredSpaceCohomologySpectralObject R k M hX).abutmentFiltrationMap a n') ≅
       Y.singularCohomology R k M n := by
@@ -315,6 +320,59 @@ private def cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIs
     asIso ((filteredSpaceCohomologySpectralObject R k M hX).abutmentFiltrationι _ _) ≪≫
     filteredSpaceCohomologyAbutmentIso R k M hX n
 
+/-- The identification of the graded piece `F^n Hⁿ / F^{n+1} Hⁿ` with `Hⁿ(Y)` is induced by the
+inclusion of `F^n Hⁿ` into the abutment, followed by the identification of the abutment with
+`Hⁿ(Y)`. -/
+@[reassoc (attr := simp)]
+lemma π_cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso_hom (n : ℕ)
+    (a n' : ℤ) (ha : a = -n - 1) (hn : n' = n) :
+    cokernel.π _ ≫ (cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso hX hvan
+        h₀ hb n a n' ha hn).hom =
+      (filteredSpaceCohomologySpectralObject R k M hX).abutmentFiltrationι (a + 1) n' ≫
+        eqToHom (congrArg (filteredSpaceCohomologySpectralObject R k M hX).abutment hn) ≫
+        (filteredSpaceCohomologyAbutmentIso R k M hX n).hom := by
+  subst ha hn
+  simp only [cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso, Iso.trans_hom,
+    Iso.symm_hom, asIso_inv, IsIso.hom_inv_id_assoc, eqToHom_refl, Category.id_comp]
+  rfl
+
+/-- **The row `q = 0` of the second page.** When `X (-1) = ∅`, some `X b` is all of `Y`, and each
+step `(X j, X (j - 1))` has relative cohomology only in degree `j`, the object `E₂^{n,0}` of the
+second page of the cohomology spectral sequence of the filtration is `Hⁿ(Y)`. The first page is
+concentrated on the row `q = 0`, so this object survives to a late page, where it is the graded
+piece `F^n Hⁿ / F^{n+1} Hⁿ = Hⁿ(Y)` of the filtration of the abutment. -/
+def filteredSpaceCohomologySpectralSequenceSecondPageXIsoSingularCohomology (n : ℕ)
+    (pq : ℤ × ℤ) (hp : pq.1 = n) (hq : pq.2 = 0) :
+    ((filteredSpaceCohomologySpectralSequence R k M hX).page 2).X pq ≅
+      Y.singularCohomology R k M n :=
+  (filteredSpaceCohomologySpectralSequence R k M hX).pageXIsoOfStabilises pq 2 (by norm_num)
+      ((filteredSpaceCohomologySpectralSequence R k M hX).stabilisesAt_of_forall_isZero
+        (by norm_num) (isZero_filteredSpaceCohomologySpectralSequence_page_two_X_of_rel hX hvan hq))
+      (n + max b 0 + 2) (by lia) ≪≫
+    filteredSpaceCohomologySpectralSequencePageXIsoGradedOfFinite R k M hX h₀ hb
+      (n + max b 0 + 2) (by lia) pq.1 pq.2 (by lia) (by lia) ≪≫
+    cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso hX hvan h₀ hb n _ _
+      (by lia) (by lia)
+
+/-- The identification of the row `q = 0` of the second page with `Hⁿ(Y)` is the passage to a late
+page, where the object is the graded piece `F^n Hⁿ / F^{n+1} Hⁿ` of the filtration of the
+abutment, followed by the identification of that graded piece with `Hⁿ(Y)`
+(`TauCeti.π_cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso_hom`). -/
+lemma filteredSpaceCohomologySpectralSequenceSecondPageXIsoSingularCohomology_hom (n : ℕ)
+    (pq : ℤ × ℤ) (hp : pq.1 = n) (hq : pq.2 = 0) :
+    (filteredSpaceCohomologySpectralSequenceSecondPageXIsoSingularCohomology hX hvan h₀ hb n pq hp
+        hq).hom =
+      ((filteredSpaceCohomologySpectralSequence R k M hX).pageXIsoOfStabilises pq 2 (by norm_num)
+        ((filteredSpaceCohomologySpectralSequence R k M hX).stabilisesAt_of_forall_isZero
+          (by norm_num)
+          (isZero_filteredSpaceCohomologySpectralSequence_page_two_X_of_rel hX hvan hq))
+        (n + max b 0 + 2) (by lia)).hom ≫
+        (filteredSpaceCohomologySpectralSequencePageXIsoGradedOfFinite R k M hX h₀ hb
+          (n + max b 0 + 2) (by lia) pq.1 pq.2 (by lia) (by lia)).hom ≫
+        (cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso hX hvan h₀ hb n _ _
+          (by lia) (by lia)).hom :=
+  (rfl)
+
 /-- **The cochain complex of a filtration whose steps have cohomology in one degree computes the
 cohomology of the space.** Let `X : ℤ → Set Y` be an increasing family of subsets of `Y` with
 `X (-1) = ∅` and `X b = Y` for some `b`, such that each step `(X j, X (j - 1))` has relative
@@ -328,15 +386,8 @@ def filteredSpaceCochainComplexHomologyIso (n : ℕ) :
     (filteredSpaceCochainComplex R k M hX).homology n ≅ Y.singularCohomology R k M n :=
   filteredSpaceCochainComplexHomologyIsoPageOne R k M hX n ≪≫
     (filteredSpaceCohomologySpectralSequence R k M hX).iso 1 2 ((n : ℤ), 0) ≪≫
-    (filteredSpaceCohomologySpectralSequence R k M hX).pageXIsoOfStabilises _ 2 (by norm_num)
-      ((filteredSpaceCohomologySpectralSequence R k M hX).stabilisesAt_of_forall_isZero
-        (by norm_num)
-        (isZero_filteredSpaceCohomologySpectralSequence_page_two_X_of_rel hX hvan rfl))
-      (n + max b 0 + 2) (by lia) ≪≫
-    filteredSpaceCohomologySpectralSequencePageXIsoGradedOfFinite R k M hX h₀ hb
-      (n + max b 0 + 2) (by lia) n 0 (by lia) (by lia) ≪≫
-    cokernelFilteredSpaceCohomologySpectralObjectAbutmentFiltrationMapIso hX hvan h₀ hb n _ _ rfl
-      (add_zero _)
+    filteredSpaceCohomologySpectralSequenceSecondPageXIsoSingularCohomology hX hvan h₀ hb n _ rfl
+      rfl
 
 end Concentrated
 
