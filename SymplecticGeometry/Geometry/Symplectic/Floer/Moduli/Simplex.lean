@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.MFDeriv.FixedPoint
@@ -14,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
 /-!
 # The simplicial set of Floer data
@@ -298,6 +298,7 @@ variable {n : ℕ}
 noncomputable def simplexFlowField (n : ℕ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ -π * sin (π * x i)
 
+@[simp]
 theorem simplexFlowField_apply (n : ℕ) (x : Fin n → ℝ) (i : Fin n) :
     simplexFlowField n x i = -π * sin (π * x i) :=
   (rfl)
@@ -334,7 +335,7 @@ theorem simplexFlowCoord_def (s y : ℝ) : simplexFlowCoord s y =
   (rfl)
 
 @[simp]
-theorem simplexFlowCoord_one (s : ℝ) : simplexFlowCoord s 1 = 1 := by
+theorem simplexFlowCoord_one_right (s : ℝ) : simplexFlowCoord s 1 = 1 := by
   simp [simplexFlowCoord_def]
 
 theorem simplexFlowCoord_of_ne_one (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
@@ -342,7 +343,7 @@ theorem simplexFlowCoord_of_ne_one (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
   simp [simplexFlowCoord_def, hy]
 
 @[simp]
-theorem simplexFlowCoord_zero (s : ℝ) : simplexFlowCoord s 0 = 0 := by
+theorem simplexFlowCoord_zero_right (s : ℝ) : simplexFlowCoord s 0 = 0 := by
   simp [simplexFlowCoord_of_ne_one]
 
 theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
@@ -372,7 +373,7 @@ theorem tan_pi_mul_simplexFlowCoord_div_two (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
 theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
   rcases eq_or_ne y 1 with rfl | h1
-  · exact simplexFlowCoord_one 0
+  · exact simplexFlowCoord_one_right 0
   have hpi := pi_pos
   have hy1 := lt_of_le_of_ne hy.2 h1
   rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
@@ -396,7 +397,7 @@ theorem strictMonoOn_simplexFlowCoord (s : ℝ) :
   intro a ha b hb hab
   have ha' : a ∈ Ico (0 : ℝ) 1 := ⟨ha.1, hab.trans_le hb.2⟩
   rcases eq_or_ne b 1 with rfl | hb1
-  · rw [simplexFlowCoord_one]
+  · rw [simplexFlowCoord_one_right]
     exact (simplexFlowCoord_mem_Ico s ha').2
   have hpi := pi_pos
   have hb1' := lt_of_le_of_ne hb.2 hb1
@@ -445,6 +446,7 @@ coordinate by `simplexFlowCoord s`. It is the flow at the points of `orderPolyto
 noncomputable def simplexFlow (n : ℕ) (s : ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ simplexFlowCoord s (x i)
 
+@[simp]
 theorem simplexFlow_apply (n : ℕ) (s : ℝ) (x : Fin n → ℝ) (i : Fin n) :
     simplexFlow n s x i = simplexFlowCoord s (x i) :=
   (rfl)
@@ -501,8 +503,7 @@ theorem mapsTo_simplexFlow (n : ℕ) (s : ℝ) :
 theorem simplexFlow_simplexVertex (n : ℕ) (s : ℝ) (i : Fin (n + 1)) :
     simplexFlow n s (simplexVertex n i) = simplexVertex n i := by
   ext k
-  rw [simplexFlow_apply, simplexVertex_apply]
-  split_ifs <;> simp
+  simp [simplexVertex_apply, apply_ite]
 
 end Flow
 
