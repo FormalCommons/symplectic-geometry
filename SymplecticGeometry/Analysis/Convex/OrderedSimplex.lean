@@ -406,6 +406,13 @@ theorem simplexCoordsMap_vertex {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (i
   rw [simplexCoordsMap_apply, simplexCoordsToBary_simplexVertex, FunOnFinite.linearMap_piSingle,
     baryToSimplexCoords_single]
 
+/-- A vertex `v` of the `(n + 1)`-simplex that is not `i` is a vertex of the face opposite to
+`i`: the image under `simplexCoordsMap i.succAbove` of a vertex of the `n`-simplex. -/
+theorem exists_simplexCoordsMap_succAbove_vertex {n : ℕ} {i v : Fin (n + 2)} (h : v ≠ i) :
+    ∃ w, simplexCoordsMap i.succAbove (simplexVertex n w) = simplexVertex (n + 1) v := by
+  obtain ⟨w, rfl⟩ := Fin.exists_succAbove_eq h
+  exact ⟨w, simplexCoordsMap_vertex _ w⟩
+
 theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
     MapsTo (simplexCoordsMap f) (orderPolytope (Fin m)) (orderPolytope (Fin n)) := fun x hx ↦ by
   rw [simplexCoordsMap_apply]
@@ -464,6 +471,13 @@ theorem continuous_simplexCoordsRestrict (f : Fin (m + 1) → Fin (n + 1)) :
 theorem simplexCoordsRestrict_vertex (f : Fin (m + 1) → Fin (n + 1)) (i : Fin (m + 1)) :
     simplexCoordsRestrict f (simplexVertexPt m i) = simplexVertexPt n (f i) :=
   Subtype.ext (simplexCoordsMap_vertex f i)
+
+/-- A vertex `v` of the `(n + 1)`-simplex that is not `i` is a vertex of the face opposite to
+`i`: the image under `simplexCoordsRestrict i.succAbove` of a vertex of the `n`-simplex. -/
+theorem exists_simplexCoordsRestrict_succAbove_vertex {i v : Fin (n + 2)} (h : v ≠ i) :
+    ∃ w, simplexCoordsRestrict i.succAbove (simplexVertexPt n w) = simplexVertexPt (n + 1) v :=
+  (exists_simplexCoordsMap_succAbove_vertex h).imp fun _ hw ↦
+    Subtype.ext (by rw [coe_simplexCoordsRestrict, hw])
 
 /-- Near the vertex `i` of the `m`-simplex, `simplexCoordsRestrict f` tends to the vertex `f i`
 of the `n`-simplex. -/
