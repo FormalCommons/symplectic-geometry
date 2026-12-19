@@ -23,7 +23,9 @@ isomorphisms. The isomorphism `TauCeti.localHomologyChartIso` from `Hₖ(M, M �
 `Hₖ(M, M ∖ {y})` inverts the first and follows it by the second. It is characterized by
 `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom`, and it is natural in the
 coefficient object (`TauCeti.localHomologyChartIso_hom_coefficient_naturality`), since the
-restrictions are (`TauCeti.localHomologyRestriction_coefficient_naturality`).
+restrictions are (`TauCeti.localHomologyRestriction_coefficient_naturality`). So are the maps
+`TauCeti.localHomologyMap` induced by continuous maps
+(`TauCeti.localHomologyMap_coefficient_naturality`).
 
 Tau Ceti's transport `TauCeti.localHomologyTransport` along path classes does the same job on a
 space with a `ChartedSpace` structure, and agrees with this isomorphism there along a path inside
@@ -82,6 +84,19 @@ theorem localHomologyRestriction_coefficient_naturality (ψ : R ⟶ R') {S T : S
       (TopPair.ofSubset (Tᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
         localHomologyRestriction R' h k := by
   rw [localHomologyRestriction_def, localHomologyRestriction_def]
+  exact TopPair.singularHomologyMap_singularHomologyCoefficientMap ψ _ k
+
+/-- **Maps of local homology are natural in the coefficients.** For a continuous map
+`j : M → N` and `j ⁻¹' T ⊆ S`, the map `Hₖ(M, M ∖ S) ⟶ Hₖ(N, N ∖ T)` commutes with the maps
+induced by a morphism of coefficients `ψ : R ⟶ R'`. -/
+@[reassoc]
+theorem localHomologyMap_coefficient_naturality {N : Type w} [TopologicalSpace N] (ψ : R ⟶ R')
+    (j : C(M, N)) {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) (k : ℕ) :
+    localHomologyMap R j h k ≫
+        (TopPair.ofSubset (Tᶜ : Set (TopCat.of N))).singularHomologyCoefficientMap ψ k =
+      (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
+        localHomologyMap R' j h k := by
+  rw [localHomologyMap_def, localHomologyMap_def]
   exact TopPair.singularHomologyMap_singularHomologyCoefficientMap ψ _ k
 
 end Coefficients

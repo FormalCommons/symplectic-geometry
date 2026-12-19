@@ -341,8 +341,7 @@ theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
       (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
         (x.flowLine i).curve z.1) := by
   rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
-    TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.alongCylinders_mk_cylinders _ _ _
-      (Complex.cylinderExp_ne_zero _), Complex.cylinderCoord_cylinderExp]
+    TrajectoryDomain.alongCylinders_cylinderPoint]
 
 /-- **The map `w` on a tree of spheres.** At the point `z` of a component `v` that is not a
 cylinder, the map `w` is `(u, t, ℓ i s)`, where `i` is the cylinder to which `v` is attached and
@@ -353,11 +352,8 @@ theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (
       (x.u (x.domain.spherePoint hv z), (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).2,
         (x.flowLine (x.domain.attachedIndex v)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1) := by
-  rw [map_apply, TrajectoryDomain.coe_spherePoint,
-    TrajectoryDomain.alongCylinders_mk_of_mem_punctured _ _
-      (x.domain.mk_mem_punctured_of_notMem_range hv z),
-    TrajectoryDomain.sigmaAlongCylinders_of_notMem_range _ _ hv,
-    TrajectoryDomain.cylinderCoord_mk, TrajectoryDomain.sigmaCylinderCoord_of_notMem_range _ hv]
+  rw [map_apply, TrajectoryDomain.cylinderCoord_spherePoint,
+    TrajectoryDomain.alongCylinders_spherePoint]
 
 /-- The map `w` of a trajectory is continuous on the punctured domain. -/
 @[fun_prop]
