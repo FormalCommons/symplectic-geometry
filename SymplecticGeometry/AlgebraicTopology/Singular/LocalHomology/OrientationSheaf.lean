@@ -406,21 +406,18 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E U
-  simp only [orientationSheafRestrictIso_def, Iso.trans_hom,
-    ObjectProperty.FullSubcategory.comp_hom, Iso.app_hom,
-    TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom]
-  -- `erw`: the composite is one of presheaves on `(Opens.toTopCat (TopCat.of M)).obj U`, the
-  -- second map one of presheaves on `TopCat.of U`, and the two spaces agree only up to unfolding
-  erw [NatTrans.comp_app, Category.assoc, Functor.mapIso_hom,
-    TopCat.sheafEquivKSheaf_inverse_map_hom,
-    TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict_assoc]
+  rw [orientationSheafRestrictIso_def]
+  -- `refine`: the K-sheaf isomorphism is a pullback along `Subtype.val`, which the lemma writes
+  -- as `Opens.inclusion' U`
+  refine Eq.trans
+    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
+      U V L hL _ _) ?_
   -- the composite of the K-sheaf isomorphism with the map of local homology ends the goal, so it
-  -- is rewritten with the lemma itself, behind the two maps before it
+  -- is rewritten with the lemma itself, behind the map before it
   have h := TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap (M := U)
     (N := M) (ModuleCat.of k k) E (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding
     (Opposite.op L)
-  refine (whisker_eq _ (whisker_eq _ h)).trans ?_
-  refine (TopCat.KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _).trans ?_
+  refine (whisker_eq _ h).trans ?_
   -- the two sides differ only in how the inclusion `U → M` is written, as `Opens.inclusion' U` or
   -- as `Subtype.val`, and in the proofs of the equalities in `eqToHom`
   congr 1
