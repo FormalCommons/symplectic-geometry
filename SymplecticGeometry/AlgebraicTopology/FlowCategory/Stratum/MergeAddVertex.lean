@@ -17,9 +17,6 @@ of `W` along the two routes agree as well [Pardon2016, Definition 7.1.4].
 
 ## Main results
 
-* `FlowModule.listProdMap_face_left` and `FlowModule.listProdMap_face_right`: the identities
-  `FlowModule.prod_face_left` and `FlowModule.prod_face_right` of a flow module, on two adjacent
-  entries of a list of triples.
 * `FlowModule.mergeMap_comp_addVertexMap`: `W.mergeMap s i … ≫ W.addVertexMap _ _`, transported
   along `Stratum.addVertex_merge`, is `W.addVertexMap s hv ≫ W.mergeMap _ i …`.
 
@@ -29,7 +26,8 @@ The proof writes the four maps, by `FlowModule.mergeMap_eq_listProdMap` and
 `FlowModule.addVertexMap_eq_listFaceMap`, as maps of lists on one split of the factors of `s`,
 chosen by the place of the factor `c` of `s` that receives `v`. If `c + 1 < i` or `i < c`, the
 two maps act on disjoint entries; if `c = i - 1` or `c = i`, the face map acts on one of the two
-merged factors, and the square is `listProdMap_face_left` or `listProdMap_face_right`. The
+merged factors, and the square is `FlowModule.listProdMap_face_left` or
+`FlowModule.listProdMap_face_right`. The
 triples of the two strata at the end are compared entry by entry, through the equality of their
 lists of factors.
 
@@ -53,42 +51,6 @@ variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
 namespace FlowModule
 
 variable (W : FlowModule P C)
-
-/-! ### A face of a factor of a product, on a list of triples -/
-
-/-- `FlowModule.prod_face_left` on two adjacent entries of a list of triples: the face map on
-the first of them followed by the product map is the product map followed by the face map. -/
-@[reassoc]
-lemma listProdMap_face_left (pre post : List (Triple P)) {t t₁ t₂ t' t₁' : Triple P} {j : ℕ}
-    (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁' t₂) (hf : t.IsFace j t') :
-    W.listFaceMap pre (t₂ :: post) h₁ ≫ W.listProdMap pre post h =
-      W.listProdMap pre post h' ≫ W.listFaceMap pre post hf := by
-  induction pre with
-  | nil =>
-    simp only [List.nil_append, listFaceMap_nil, listProdMap_nil, listTensor_cons, Category.assoc]
-    rw [associator_inv_naturality_left_assoc, ← comp_whiskerRight, W.prod_face_left h₁ h h' hf,
-      comp_whiskerRight]
-  | cons a pre ih =>
-    simp only [List.cons_append, listFaceMap_cons, listProdMap_cons, ← whiskerLeft_comp, ih]
-
-/-- `FlowModule.prod_face_right` on two adjacent entries of a list of triples: the face map on
-the second of them followed by the product map is the product map followed by the face map, at
-the position shifted by the dimension of the first entry. -/
-@[reassoc]
-lemma listProdMap_face_right (pre post : List (Triple P)) {t t₁ t₂ t' t₂' : Triple P} {j : ℕ}
-    (h₂ : t₂.IsFace j t₂') (h : t.IsProd t₁ t₂) (h' : t'.IsProd t₁ t₂')
-    (hf : t.IsFace (t₁.n + j) t') :
-    W.listFaceMap (pre ++ [t₁]) post h₂ ≫ eqToHom (by simp) ≫ W.listProdMap pre post h =
-      eqToHom (by simp) ≫ W.listProdMap pre post h' ≫ W.listFaceMap pre post hf := by
-  induction pre with
-  | nil =>
-    simp only [List.nil_append, List.cons_append, listFaceMap_cons, listFaceMap_nil,
-      listProdMap_nil, eqToHom_refl, Category.id_comp, listTensor_cons, Category.assoc]
-    rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
-      W.prod_face_right h₂ h h' hf, comp_whiskerRight]
-  | cons a pre ih =>
-    simp only [List.cons_append, listFaceMap_cons, listProdMap_cons]
-    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
 
 /-! ### A merge and an added vertex -/
 
@@ -126,33 +88,20 @@ private lemma mergeMap_comp_addVertexMap_of_lt (hc : (s.addVertexIndex hv : ℕ)
   have e := congrArg Stratum.factors (s.addVertex_merge i h₀ h₁ hv)
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_left (by omega)]
-  have hk : s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ) =
-      (s.merge i h₀ h₁).indexAbove hv' -
-        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) := by
-    rw [s.val_indexAbove_merge i h₀ h₁ hv hv', val_a_merge]
-    congr 3; ext; rw [Fin.val_omitOrderEmb_of_lt _ (by simp; omega)]; simp [hc']
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_lt s i h₀ h₁ hc
-  have hA : (s.addVertex hv).factors = pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) ::
-      (mid ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: post) := by
-    rw [factors_addVertex, hF, ← hpre]; simp
+  have hA := s.factors_addVertex_of_eq_append hv hF hpre
   have hF' : s.factors = (pre ++ s.factor (s.addVertexIndex hv) :: mid) ++
       s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: post := by simp [hF]
   have hM : (s.merge i h₀ h₁).factors = pre ++ s.factor (s.addVertexIndex hv) ::
       (mid ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post) := by
-    rw [factors_merge, hF', List.take_left' hlen, show i + 1 = (pre ++ s.factor
-      (s.addVertexIndex hv) :: mid).length + 2 by omega, List.drop_length_add_append]
-    simp
-  have hMA := (s.merge i h₀ h₁).factors_addVertex hv'
-  rw [hM, hc', ← hpre, List.take_left' rfl, List.drop_length_add_append, List.drop_succ_cons,
-    List.drop_zero] at hMA
+    simp [s.factors_merge_of_eq_append i h₀ h₁ hF' hlen]
+  have hMA := (s.merge i h₀ h₁).factors_addVertex_of_eq_append hv' hM (by rw [hc', hpre])
   have hlenA : (pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) :: mid).length = i - 1 := by
     simpa using hlen
   have hA' : (s.addVertex hv).factors = (pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) ::
       mid) ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: post := by simp [hA]
-  have hAM := (s.addVertex hv).factors_merge i h₀ h₁'
-  rw [hA', List.take_left' hlenA, show i + 1 = (pre ++ (s.addVertex hv).factor
-    (s.addVertexIndex hv) :: mid).length + 2 by omega, List.drop_length_add_append,
-    List.drop_succ_cons, List.drop_succ_cons, List.drop_zero] at hAM
+  have hAM := (s.addVertex hv).factors_merge_of_eq_append i h₀ h₁' hA' hlenA
   have hid := hMA.symm.trans (e.trans hAM)
   simp only [List.append_assoc, List.cons_append, List.append_cancel_left_eq,
     List.cons.injEq] at hid
@@ -200,37 +149,21 @@ private lemma mergeMap_comp_addVertexMap_of_gt (hc : i < (s.addVertexIndex hv : 
   have e := congrArg Stratum.factors (s.addVertex_merge i h₀ h₁ hv)
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv - 1 := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_right (by omega)]
-  have hk : s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ) =
-      (s.merge i h₀ h₁).indexAbove hv' -
-        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) := by
-    rw [s.val_indexAbove_merge i h₀ h₁ hv hv', val_a_merge]
-    congr 3; ext; rw [Fin.val_omitOrderEmb_of_le _ (by simp; omega)]; simp [hc']; omega
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_gt s i h₀ h₁ hc
   have hF' : s.factors = (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: mid) ++
       s.factor (s.addVertexIndex hv) :: post := by simp [hF]
-  have hA : (s.addVertex hv).factors = (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ ::
-      mid) ++ (s.addVertex hv).factor (s.addVertexIndex hv) :: post := by
-    rw [factors_addVertex, hF', ← hlen, List.take_left' rfl, List.drop_length_add_append,
-      List.drop_succ_cons, List.drop_zero]
+  have hA := s.factors_addVertex_of_eq_append hv hF' hlen
   have hA' : (s.addVertex hv).factors = pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ ::
       (mid ++ (s.addVertex hv).factor (s.addVertexIndex hv) :: post) := by simp [hA]
-  have hM : (s.merge i h₀ h₁).factors = pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) ::
-      (mid ++ s.factor (s.addVertexIndex hv) :: post) := by
-    rw [factors_merge, hF, List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-      List.drop_length_add_append]
-    simp
+  have hM := s.factors_merge_of_eq_append i h₀ h₁ hF hpre
   have hM' : (s.merge i h₀ h₁).factors = (pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) ::
       mid) ++ s.factor (s.addVertexIndex hv) :: post := by simp [hM]
   have hlenM : (pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: mid).length =
       (s.merge i h₀ h₁).addVertexIndex hv' := by
     rw [hc']; simp at hlen ⊢; omega
-  have hMA := (s.merge i h₀ h₁).factors_addVertex hv'
-  rw [hM', ← hlenM] at hMA
-  simp only [List.take_left', List.drop_length_add_append, List.drop_succ_cons,
-    List.drop_zero] at hMA
-  have hAM := (s.addVertex hv).factors_merge i h₀ h₁'
-  rw [hA', List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-    List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero] at hAM
+  have hMA := (s.merge i h₀ h₁).factors_addVertex_of_eq_append hv' hM' hlenM
+  have hAM := (s.addVertex hv).factors_merge_of_eq_append i h₀ h₁' hA' hpre
   have hid := hMA.symm.trans (e.trans hAM)
   simp only [List.append_assoc, List.cons_append, List.append_cancel_left_eq,
     List.cons.injEq] at hid
@@ -262,28 +195,14 @@ private lemma mergeMap_comp_addVertexMap_of_eq_sub_one (hc : (s.addVertexIndex h
   have hceq : s.addVertexIndex hv = ⟨i - 1, by omega⟩ := Fin.ext hc
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv') = s.mergeIndex i h₀ h₁ := by
     ext; rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_left (by omega), hc]
-  have hk : s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ) =
-      (s.merge i h₀ h₁).indexAbove hv' -
-        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) := by
-    rw [s.val_indexAbove_merge i h₀ h₁ hv hv', val_a_merge]
-    congr 3; ext; rw [Fin.val_omitOrderEmb_of_lt _ (by simp [hc']; omega)]; simp [hc', hc]
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, post, hF, hpre⟩ : ∃ pre post, s.factors = pre ++ s.factor ⟨i - 1, by omega⟩ ::
       s.factor ⟨i, h₁⟩ :: post ∧ pre.length = i - 1 :=
     ⟨_, _, (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm, by simp; omega⟩
-  have hA : (s.addVertex hv).factors = pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) ::
-      s.factor ⟨i, h₁⟩ :: post := by
-    rw [factors_addVertex, hc, hF, List.take_left' hpre, show i - 1 + 1 = pre.length + 1 by omega,
-      List.drop_length_add_append, List.drop_succ_cons, List.drop_zero]
-  have hM : (s.merge i h₀ h₁).factors =
-      pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post := by
-    rw [factors_merge, hF, List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-      List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero]
-  have hMA := (s.merge i h₀ h₁).factors_addVertex hv'
-  rw [hM, hc', show ((s.mergeIndex i h₀ h₁ : Fin _) : ℕ) = pre.length by simp [hpre],
-    List.take_left' rfl, List.drop_length_add_append, List.drop_succ_cons, List.drop_zero] at hMA
-  have hAM := (s.addVertex hv).factors_merge i h₀ h₁'
-  rw [hA, List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-    List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero] at hAM
+  have hA := s.factors_addVertex_of_eq_append hv hF (hpre.trans hc.symm)
+  have hM := s.factors_merge_of_eq_append i h₀ h₁ hF hpre
+  have hMA := (s.merge i h₀ h₁).factors_addVertex_of_eq_append hv' hM (by simp [hc', hpre])
+  have hAM := (s.addVertex hv).factors_merge_of_eq_append i h₀ h₁' hA hpre
   have hid := hMA.symm.trans (e.trans hAM)
   simp only [List.append_cancel_left_eq, List.cons.injEq, and_true] at hid
   -- the four triples and the maps between them
@@ -291,7 +210,7 @@ private lemma mergeMap_comp_addVertexMap_of_eq_sub_one (hc : (s.addVertexIndex h
   have hx := s.isFace_factor_addVertex hv
   rw [congrArg s.factor hceq] at hx
   have hz := (s.merge i h₀ h₁).isFace_factor_addVertex hv'
-  rw [← hk, hc', hid] at hz
+  rw [← hk, hid, hc'] at hz
   rw [hid] at hMA
   have hz' := (s.addVertex hv).isProd_factor_merge i h₀ h₁'
   rw [show (s.addVertex hv).factor ⟨i, h₁'⟩ = s.factor ⟨i, h₁⟩ from
@@ -336,22 +255,12 @@ private lemma mergeMap_comp_addVertexMap_of_eq (hc : (s.addVertexIndex hv : ℕ)
     simp [hpre, hc]; omega
   have hF' : s.factors = (pre ++ [s.factor ⟨i - 1, by omega⟩]) ++ s.factor ⟨i, h₁⟩ :: post := by
     simp [hF]
-  have hA : (s.addVertex hv).factors = (pre ++ [s.factor ⟨i - 1, by omega⟩]) ++
-      (s.addVertex hv).factor (s.addVertexIndex hv) :: post := by
-    rw [factors_addVertex, hF', ← hlen, List.take_left' rfl, List.drop_length_add_append,
-      List.drop_succ_cons, List.drop_zero]
+  have hA := s.factors_addVertex_of_eq_append hv hF' hlen
   have hA' : (s.addVertex hv).factors = pre ++ s.factor ⟨i - 1, by omega⟩ ::
       (s.addVertex hv).factor (s.addVertexIndex hv) :: post := by simp [hA]
-  have hM : (s.merge i h₀ h₁).factors =
-      pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post := by
-    rw [factors_merge, hF, List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-      List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero]
-  have hMA := (s.merge i h₀ h₁).factors_addVertex hv'
-  rw [hM, hc', show ((s.mergeIndex i h₀ h₁ : Fin _) : ℕ) = pre.length by simp [hpre],
-    List.take_left' rfl, List.drop_length_add_append, List.drop_succ_cons, List.drop_zero] at hMA
-  have hAM := (s.addVertex hv).factors_merge i h₀ h₁'
-  rw [hA', List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
-    List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero] at hAM
+  have hM := s.factors_merge_of_eq_append i h₀ h₁ hF hpre
+  have hMA := (s.merge i h₀ h₁).factors_addVertex_of_eq_append hv' hM (by simp [hc', hpre])
+  have hAM := (s.addVertex hv).factors_merge_of_eq_append i h₀ h₁' hA' hpre
   have hid := hMA.symm.trans (e.trans hAM)
   simp only [List.append_cancel_left_eq, List.cons.injEq, and_true] at hid
   rw [hid] at hMA
@@ -360,7 +269,7 @@ private lemma mergeMap_comp_addVertexMap_of_eq (hc : (s.addVertexIndex hv : ℕ)
   have hx := s.isFace_factor_addVertex hv
   rw [congrArg s.factor hceq] at hx
   have hz := (s.merge i h₀ h₁).isFace_factor_addVertex hv'
-  rw [← hk, hc', hid] at hz
+  rw [← hk, hid, hc'] at hz
   have hz' := (s.addVertex hv).isProd_factor_merge i h₀ h₁'
   rw [show (s.addVertex hv).factor ⟨i - 1, by simp; omega⟩ = s.factor ⟨i - 1, by omega⟩ from
       s.factor_addVertex_of_lt hv (c := ⟨i - 1, by omega⟩) (Fin.lt_def.2 (by dsimp only; omega)),

@@ -41,7 +41,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
   moves down by one if it is the factor `i` of `s` or a later one
-  (`Stratum.val_addVertexIndex_merge`).
+  (`Stratum.val_addVertexIndex_merge`); unless it is the factor `i`, the position of the vertex in
+  that factor stays the same (`Stratum.indexAbove_sub_a_addVertexIndex_merge`).
 
 ## Implementation notes
 
@@ -291,6 +292,20 @@ lemma val_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices) :
     refine hle.trans (hmono (x := c.succ) ?_)
     simp only [Fin.val_omitOrderEmb, Fin.val_cast, Fin.val_succ]
     split_ifs <;> omega
+
+/-- Unless `v` falls in the factor `i` of `s`, a merge at `i` keeps the position of `v` in the
+factor that receives it. -/
+lemma indexAbove_sub_a_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices)
+    (hc : (s.addVertexIndex hv : ℕ) ≠ i) :
+    ((s.merge i h₀ h₁).indexAbove hv' : ℕ) -
+        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) =
+      s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ) := by
+  have hc' := s.val_addVertexIndex_merge i h₀ h₁ hv hv'
+  rw [s.val_indexAbove_merge i h₀ h₁ hv hv', val_a_merge]
+  congr 3
+  ext
+  simp only [Fin.val_omitOrderEmb, Fin.val_cast, Fin.val_castSucc, hc']
+  split_ifs <;> omega
 
 end MergeAddVertex
 

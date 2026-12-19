@@ -22,7 +22,8 @@ generator. This is one of the one-step operations that generate the order on str
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
   `Stratum.cuts_merge`, `Stratum.insert_cut_cuts_merge` and `Stratum.cut_notMem_cuts_merge`: it
   keeps the vertices and removes exactly the cut pair at `i`.
-* `Stratum.factors_merge`, `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
+* `Stratum.factors_merge` (through a given split: `Stratum.factors_merge_of_eq_append`),
+  `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
   of the merged stratum are those of `s`, except that the merged factor (of index
   `Stratum.mergeIndex`) replaces the factors `i - 1` and `i`; `Stratum.isProd_factor_merge`: the
   merged factor is the target of a product map from these two factors, which are its sources
@@ -331,6 +332,14 @@ lemma factors_merge :
       List.getElem_drop, getElem_factors]
     rw [factor_merge_of_le _ _ _ _ _ (by simp; omega)]
     congr 2; simp; omega
+
+/-- `Stratum.factors_merge` through a given split of the factors of `s` around the factors
+`i - 1` and `i`: the merged factor replaces these two. -/
+lemma factors_merge_of_eq_append {pre post : List (Triple P)} {u₁ u₂ : Triple P}
+    (hs : s.factors = pre ++ u₁ :: u₂ :: post) (hpre : pre.length = i - 1) :
+    (s.merge i h₀ h₁).factors = pre ++ (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) :: post := by
+  rw [factors_merge, hs, List.take_left' hpre, show i + 1 = pre.length + 2 by omega,
+    List.drop_length_add_append, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero]
 
 end Stratum
 
