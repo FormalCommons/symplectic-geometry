@@ -56,6 +56,12 @@ followed by the third map of the mapping cone triangle it is that map tensored w
 followed by `circleChains.totalCross` (`circleChains.crossProduct_triangle_mor₃`). It is natural
 in `P` and `Q` (`circleChains.crossProduct_naturality`).
 
+Followed by the transfer `circleChains.transfer` of the product, the cross product is the transfer
+of `P` tensored with `C(Q)`, followed by the shuffle map of the pairs $(Y, Y')$ and $(Z, Z')$
+(`circleChains.pairCross`), shifted by one (`circleChains.transfer_crossProduct`). This is so
+because the projection $E(Y \times Z) \to Y \times Z$ is, under `circleBorel.totalProdIso`, the
+projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natural.
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.crossProduct`: the cross product.
@@ -66,6 +72,8 @@ in `P` and `Q` (`circleChains.crossProduct_naturality`).
 * `SymplecticGeometry.circleChains.inr_whiskerRight_crossProduct`,
   `SymplecticGeometry.circleChains.crossProduct_triangle_mor₃`: the cross product on the two
   summands of the cone.
+* `SymplecticGeometry.circleChains.transfer_crossProduct`: the transfer of a cross product.
+
 
 ## References
 
@@ -385,6 +393,155 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
   · exact baseCross_naturality R f f'
 
 end Naturality
+
+section Transfer
+
+/-- The shuffle map $C(Y, Y') \otimes C(Z, Z') \to C(Y \times Z, Y' \times Z \cup Y \times Z')$
+of relative singular chains with coefficients in `R`, for the pair underlying `P`:
+`TopCat.singularChainComplexFunctorShuffleTopPairs` with the coefficients `R ⊗ R ≅ R`, whose
+target is the pair underlying `CirclePair.prodObj P Q` (`CirclePair.forget_obj_prodObj`). -/
+def pairShuffle :
+    ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (forget.obj P) ⊗
+        ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q ⟶
+      ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (forget.obj (prodObj P Q)) :=
+  TopCat.singularChainComplexFunctorShuffleTopPairs (ModuleCat.of R R) (ModuleCat.of R R)
+    (forget.obj P) Q (λ_ (ModuleCat.of R R)).hom
+
+lemma pairShuffle_def :
+    pairShuffle R P Q =
+      TopCat.singularChainComplexFunctorShuffleTopPairs (ModuleCat.of R R) (ModuleCat.of R R)
+        (forget.obj P) Q (λ_ (ModuleCat.of R R)).hom :=
+  (rfl)
+
+/-- The product $C(Y, Y') \otimes C(Z, Z') \to C(Y \times Z, Y' \times Z \cup Y \times Z')$ of
+the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`, for the pair
+underlying `P`: `circleChains.pairShuffle` through `ChainComplex.extendTensorObjExtendZeroIso`.
+As for `circleChains.totalCross`, on the summand $C_p(Y, Y') \otimes C_q(Z, Z')$ it is $(-1)^q$
+times the shuffle map (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
+def pairCross :
+    (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj P) ⊗
+        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
+      (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj (prodObj P Q)) :=
+  (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (pairShuffle R P Q) _
+
+lemma pairCross_def :
+    pairCross R P Q =
+      (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (pairShuffle R P Q) _ :=
+  (rfl)
+
+/-- The shuffle map `circleChains.totalShuffle` followed by the projection
+$E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,
+followed by the shuffle map of the pairs $(Y, Y')$ and $(Z, Z')$. -/
+@[reassoc]
+lemma totalShuffle_comp_map_proj :
+    totalShuffle R P Q ≫ ((TopPair.singularChainComplexFunctor _).obj _).map
+        (forget.map (proj.app (prodObj P Q)) : _ ⟶ forget.obj (prodObj P Q)) =
+      ((TopPair.singularChainComplexFunctor _).obj _).map
+          (forget.map (proj.app P) : _ ⟶ forget.obj P) ▷ _ ≫
+        pairShuffle R P Q := by
+  have hP : (forget.map (proj.app P) : _ ⟶ forget.obj P) ≫
+      (TopPair.isoOfSubsetRange (forget.obj P)).hom =
+        TopPair.ofSubsetMap
+          (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
+          (fun x hx ↦ (mem_totalSubset_iff x).1 hx) :=
+    TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
+      rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+        TopPair.isoOfSubsetRange_hom_fst_apply, proj_app_fst_apply]
+      exact (TopPair.ofSubsetMap_fst_apply
+        (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst))) _ x).symm
+  have hQ : TopPair.ofSubsetMap
+      (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ 𝟙 Q.fst)
+      (TopCat.mapsTo_tensorHom_preimage_union _ _ (fun x hx ↦ (mem_totalSubset_iff x).1 hx)
+        (Set.mapsTo_id _)) =
+      TopPair.ofSubsetMap
+        (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ
+          TopPair.Hom.fst (𝟙 Q))
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ (fun x hx ↦ (mem_totalSubset_iff x).1 hx)
+          (TopPair.mapsTo_range_map (𝟙 Q))) :=
+    TopPair.hom_ext_of_fst _ (by
+      rw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.Hom.fst_id])
+  have h := TopCat.singularChainComplexFunctorShuffleTopPair_naturality (totalSpace P)
+    (totalSubset P) (ModuleCat.of R R) (ModuleCat.of R R) (λ_ (ModuleCat.of R R)).hom
+    (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
+    (fun x hx ↦ (mem_totalSubset_iff x).1 hx) (𝟙 Q)
+  rw [CategoryTheory.Functor.map_id, tensorHom_id] at h
+  rw [totalShuffle_def, pairShuffle_def, TopCat.singularChainComplexFunctorShuffleTopPairs_def]
+  -- The sources of the goal are presented as `forget.obj (total.obj P)`, which is the
+  -- `TopPair.ofSubset (totalSubset P)` of `h` (`circleBorel.forget_obj_total`), so `rw` cannot
+  -- match these composites.
+  erw [Category.assoc, ← CategoryTheory.Functor.map_comp]
+  rw [totalProdIso_inv_comp_proj_app, hQ]
+  erw [← comp_whiskerRight_assoc, ← CategoryTheory.Functor.map_comp, hP]
+  exact h.symm
+
+/-- The product `circleChains.totalCross` followed by the projection
+$E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,
+followed by the product `circleChains.pairCross`. -/
+@[reassoc]
+lemma totalCross_comp_chainsFunctor_map_proj :
+    totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
+        ((𝟙 _, forget.map (proj.app (prodObj P Q))) :
+          (ModuleCat.of R R, forget.obj (total.obj (prodObj P Q))) ⟶
+            (ModuleCat.of R R, forget.obj (prodObj P Q))) =
+      (chainsFunctor (ModuleCat.{u} R)).map
+          ((𝟙 _, forget.map (proj.app P)) :
+            (ModuleCat.of R R, forget.obj (total.obj P)) ⟶ (ModuleCat.of R R, forget.obj P)) ▷
+          (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
+        pairCross R P Q := by
+  have h := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1
+    (((TopPair.singularChainComplexFunctor _).obj (ModuleCat.of R R)).map
+      (forget.map (proj.app P) : _ ⟶ forget.obj P))
+    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q))
+  rw [extendMap_id] at h
+  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
+    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, pairCross_def,
+    whiskerRight_eq_mapBifunctorMap]
+  erw [reassoc_of% h]
+  rw [Category.assoc, ← extendMap_comp, ← extendMap_comp]
+  congr 2
+  exact (totalShuffle_comp_map_proj R P Q).trans (congrArg (· ≫ _) (tensorHom_id _ _).symm)
+
+/-- **The transfer of a cross product**: for a circle pair `P` with pair $(Y, Y')$ and a pair `Q`
+with pair $(Z, Z')$, the cross product followed by the transfer `circleChains.transfer` of the
+product $(Y \times Z, Y' \times Z \cup Y \times Z')$ is the transfer of `P` tensored with the
+chains of `Q`, followed by the isomorphism `CochainComplex.mapBifunctorShift₁Iso`
+$C(Y, Y')[1] \otimes C(Z, Z') \cong (C(Y, Y') \otimes C(Z, Z'))[1]$ and the product
+`circleChains.pairCross`, shifted by one.
+
+**Sign.** `CochainComplex.mapBifunctorShift₁Iso` shifts the first factor and adds no sign, and
+both transfers contain the third map of the mapping cone triangle
+(`CochainComplex.mappingCone.triangle`) with Mathlib's sign. On a factor $z$ in $C_q(Z, Z')$, the
+cross product and `circleChains.pairCross` are both $(-1)^q$ times the shuffle maps: the Koszul
+sign of the shift by one in `circleChains.chainsFunctor` passing $z$ (see
+`circleChains.crossProduct`). So both sides send $c \otimes z$ to $(-1)^q$ times the shuffle map
+applied to $\pi^!(c) \otimes z$, where $\pi^!$ is the transfer of `P`. -/
+theorem transfer_crossProduct :
+    crossProduct R P Q ≫ (transfer R).app (prodObj P Q) =
+      (transfer R).app P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
+        (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat.{u} R)) 1).hom ≫
+          (pairCross R P Q)⟦(1 : ℤ)⟧' := by
+  have hnat := CochainComplex.mapBifunctorShift₁Iso_hom_naturality₁
+    ((chainsFunctor (ModuleCat.{u} R)).map
+      ((𝟙 _, forget.map (proj.app P)) :
+        (ModuleCat.of R R, forget.obj (total.obj P)) ⟶ (ModuleCat.of R R, forget.obj P)))
+    ((chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q))
+    (curriedTensor (ModuleCat.{u} R)) 1
+  rw [← whiskerRight_eq_mapBifunctorMap, ← whiskerRight_eq_mapBifunctorMap] at hnat
+  rw [transfer_app, transfer_app, bifunctorTransfer_app, bifunctorTransfer_app]
+  -- Reduce the projections `(M, P).1` and `(M, P).2` that `bifunctorTransfer_app` leaves.
+  dsimp only
+  -- The cone is presented as `(bifunctor _).obj (M, P)` here and as `(circleChains R).obj P` in
+  -- `crossProduct_triangle_mor₃`, so `rw` cannot match it.
+  erw [comp_whiskerRight, Category.assoc, crossProduct_triangle_mor₃_assoc, Category.assoc,
+    Category.assoc]
+  rw [← CategoryTheory.Functor.map_comp, totalCross_comp_chainsFunctor_map_proj,
+    CategoryTheory.Functor.map_comp]
+  exact (congrArg (_ ≫ ·) ((reassoc_of% hnat) ((pairCross R P Q)⟦(1 : ℤ)⟧'))).symm.trans
+    (Category.assoc _ _ _).symm
+
+end Transfer
 
 end circleChains
 
