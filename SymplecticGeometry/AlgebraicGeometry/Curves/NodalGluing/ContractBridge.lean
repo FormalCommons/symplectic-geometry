@@ -31,7 +31,7 @@ tree (`TauCeti.NodalGluing.isTree_serreGraph_contractBridge`).
 
 In a forest, collapsing edges does not change which of the other darts are crossed between two
 vertices (`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`). So when the Serre graph of `d` is a
-tree, the paths between the remaining components of the contracted curve cross the branches of
+forest, the paths between the remaining components of the contracted curve cross the branches of
 the old nodes that the paths of `d` cross
 (`TauCeti.NodalGluing.crosses_serreGraph_contractBridge_some_iff`), and they cross the branch of
 the new node at the attaching point `k` exactly when the path of `d` crosses the branch from the
@@ -49,9 +49,9 @@ bridge of `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`.
 
 * `TauCeti.NodalGluing.isTree_serreGraph_contractBridge`: contracting a bridge of a tree of
   components leaves a tree.
-* `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_iff`: in a tree, a branch of the contracted
-  curve is crossed between two remaining components exactly when the branch of `d` that the
-  isomorphism sends to it is.
+* `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_iff`: in a forest, a branch of the
+  contracted curve is crossed between two remaining components exactly when the branch of `d`
+  that the isomorphism sends to it is.
 * `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_some_iff`,
   `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_none_iff`: the same for the branches of the
   old nodes and of the new node, in terms of the branches of `d`.
@@ -314,11 +314,11 @@ theorem isTree_serreGraph_contractBridge (hT : (serreGraph d).IsTree) :
 
 variable {hbridge hp}
 
-/-- **Contracting a bridge of a tree keeps the crossings.** If the Serre graph of `d` is a tree, a
-branch `x` of the curve with the bridge `v` contracted is crossed from `a` to `b` exactly when the
+/-- **Contracting a bridge of a forest keeps the crossings.** If the Serre graph of `d` is a forest,
+a branch `x` of the curve with the bridge `v` contracted is crossed from `a` to `b` exactly when the
 branch of `d` that `serreGraphContractBridgeIso` sends to `x` is crossed from `a` to `b`. -/
-theorem crosses_serreGraph_contractBridge_iff (hT : (serreGraph d).IsTree) {a b : {i // i ≠ v}}
-    {x : (serreGraph (d.contractBridge hbridge hp)).E} :
+theorem crosses_serreGraph_contractBridge_iff (hT : (serreGraph d).IsAcyclic)
+    {a b : {i // i ≠ v}} {x : (serreGraph (d.contractBridge hbridge hp)).E} :
     (serreGraph (d.contractBridge hbridge hp)).Crosses a b x ↔
       (serreGraph d).Crosses a.val b.val
         ((serreGraphContractBridgeIso d hbridge hp).equivE.symm x).val := by
@@ -329,23 +329,23 @@ theorem crosses_serreGraph_contractBridge_iff (hT : (serreGraph d).IsTree) {a b 
   rw [serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp a.property,
     serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp b.property,
     Equiv.apply_symm_apply] at h
-  exact h.trans hT.isAcyclic.crosses_collapse_iff
+  exact h.trans hT.crosses_collapse_iff
 
-/-- **Contracting a bridge of a tree keeps the crossings of the old branches.** If the Serre graph
-of `d` is a tree, a branch `(some f, c)` of a node of the contracted curve that was a node of `d`
-is crossed from `a` to `b` exactly when the branch `(f, c)` of `d` is. -/
-theorem crosses_serreGraph_contractBridge_some_iff (hT : (serreGraph d).IsTree)
+/-- **Contracting a bridge of a forest keeps the crossings of the old branches.** If the Serre
+graph of `d` is a forest, a branch `(some f, c)` of a node of the contracted curve that was a node
+of `d` is crossed from `a` to `b` exactly when the branch `(f, c)` of `d` is. -/
+theorem crosses_serreGraph_contractBridge_some_iff (hT : (serreGraph d).IsAcyclic)
     {a b : {i // i ≠ v}} {f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}} {c : Bool} :
     (serreGraph (d.contractBridge hbridge hp)).Crosses a b (some f, c) ↔
       (serreGraph d).Crosses a.val b.val (f.val, c) := by
   refine (crosses_serreGraph_contractBridge_iff hT).trans ?_
   rw [coe_serreGraphContractBridgeIso_equivE_symm_some]
 
-/-- **Contracting a bridge of a tree keeps the crossings through the bridge.** If the Serre graph
-of `d` is a tree, the branch of the new node whose flag point is the attaching point `k` is crossed
-from `a` to `b` exactly when the branch `((p k).1, !(p k).2)` of `d`, from the component of the
-attaching point `k` into the bridge, is. -/
-theorem crosses_serreGraph_contractBridge_none_iff (hT : (serreGraph d).IsTree)
+/-- **Contracting a bridge of a forest keeps the crossings through the bridge.** If the Serre
+graph of `d` is a forest, the branch of the new node whose flag point is the attaching point `k` is
+crossed from `a` to `b` exactly when the branch `((p k).1, !(p k).2)` of `d`, from the component
+of the attaching point `k` into the bridge, is. -/
+theorem crosses_serreGraph_contractBridge_none_iff (hT : (serreGraph d).IsAcyclic)
     {a b : {i // i ≠ v}} {c : Bool} (k : Fin 2)
     (hc : flagPoint (d.contractBridge hbridge hp) (none, c) = bridgeAttachPoint d hbridge hp k) :
     (serreGraph (d.contractBridge hbridge hp)).Crosses a b (none, c) ↔
@@ -357,7 +357,7 @@ theorem crosses_serreGraph_contractBridge_none_iff (hT : (serreGraph d).IsTree)
     obtain rfl := bridgeAttachPoint_injective hbridge hp hc
     -- A path through the bridge enters it along one node and leaves it along the other.
     rw [Bool.false_xor, Prod.mk.eta, ← serreGraph_rev]
-    exact hT.isAcyclic.crosses_iff_crosses_rev_of_forall_src_eq
+    exact crosses_iff_crosses_rev_of_forall_src_eq
       (fun q ↦ (serreGraph_src q).symm ▸ hbridge q) a.property b.property
   · rw [flagPoint_true, sndPoint_selfClutch_none, point_bridgeAttachMarking_inr] at hc
     obtain rfl := bridgeAttachPoint_injective hbridge hp hc

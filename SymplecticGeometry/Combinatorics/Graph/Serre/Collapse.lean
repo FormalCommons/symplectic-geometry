@@ -16,6 +16,12 @@ collapse `Γ.collapse S hS` between the images of its ends, by dropping its dart
 of the collapse lifts to a path of `Γ` between any two vertices over its ends, by inserting paths of
 darts in `S` between its darts.
 
+The first construction (`TauCeti.SerreGraph.exists_collapse_path_forall_mem_darts`) adapts the
+proof of Tau Ceti's `TauCeti.SerreGraph.nonempty_collapse_path`, keeping track of the darts it
+uses. The second (`TauCeti.SerreGraph.exists_path_forall_mem_darts_of_collapse`) adapts the lift
+of paths in the proof of Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`, which is the private
+lemma `exists_isReduced_path_of_collapse` of Tau Ceti's file.
+
 In a forest, the reduced path between two vertices passes through the darts of every path between
 them (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.darts_sublist`), and the collapse is again a forest
 (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Comparing reduced paths through these two
