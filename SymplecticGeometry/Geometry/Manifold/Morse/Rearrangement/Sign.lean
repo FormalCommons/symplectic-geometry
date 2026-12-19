@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Basic
 public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Frame
+import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Frame
 import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Prod
@@ -38,7 +39,9 @@ same map, coordinates and weights, which changes no sign
 comparison maps for `f` and for `g` differ only in their first component, the derivative of the
 function along the unstable frame
 (`TauCeti.IsAdaptedPseudoGradient.trajectoryComparison_congrAddConst`), and both derivatives are
-negative on the vector of the frame that is sent to the velocity, which has no normal coordinates.
+negative on the vector of the frame that is sent to the velocity
+(`TauCeti.IsAdaptedPseudoGradient.unstableFrame_exp_smul_negativeCoord`), which has no normal
+coordinates (`TauCeti.IsAdaptedPseudoGradient.stableNormal_apply_eq_zero_of_mem_stableSet`).
 So the two maps have the same sign (`Orientation.linearMapSign_prod_eq_of_mul_pos`).
 
 ## Main definitions
@@ -58,8 +61,6 @@ So the two maps have the same sign (`Orientation.linearMapSign_prod_eq_of_mul_po
   are measured, is carried across in the same way.
 * `TauCeti.MorseChart.negativeChange_eq_negativeWeightCongr`: between Morse charts with the same
   map, coordinates and weights, the change of negative coordinates keeps each coordinate.
-* `TauCeti.IsAdaptedPseudoGradient.exists_unstableFrame_eq` and `stableNormal_apply_self`: the
-  velocity is in the range of the unstable frame, and has no normal coordinates.
 * `TauCeti.IsAdaptedPseudoGradient.trajectorySign_congrAddConst` and
   `trajectorySign_map_congrEventuallyAddConst`: the signs agree in charts of `f` and of `g` where
   `g` is `f` plus a constant.
@@ -70,9 +71,7 @@ So the two maps have the same sign (`Orientation.linearMapSign_prod_eq_of_mul_po
 `TauCeti.MorseOrientation.congrEventuallyAddConst` and its lemmas follow Tau Ceti's
 `TauCeti.MorseOrientation.pullback`, `pullback_chart`, `pullback_orientation` and
 `TauCeti.MorseChart.trajectoryTargetOrientation_pullback`, where the weights agree by definition
-and only the index type of the orientation is recast. `exists_unstableFrame_eq` and
-`stableNormal_apply_self` are steps of the proof of Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.surjective_trajectoryComparison`, and the proof of
+and only the index type of the orientation is recast. The proof of
 `negativeChange_eq_negativeWeightCongr` follows that of `TauCeti.MorseChart.negativeChange_self`.
 
 ## References
@@ -257,29 +256,6 @@ namespace IsAdaptedPseudoGradient
 
 variable (hX : IsAdaptedPseudoGradient f X) (hX' : IsAdaptedPseudoGradient g X)
 
-/-- **The velocity is in the range of the unstable frame.** If `f` is Morse and `X` is linear in
-a Morse chart `φ` of `f` at `x`, then at each point `y` of `W^u(x)` some vector of negative
-coordinates is sent to `X y` by the unstable frame. -/
-theorem exists_unstableFrame_eq (hf : IsMorse 𝓘(ℝ, E) f) {x : M} {φ : MorseChart E f x}
-    (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
-      fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
-    {y : M} (hy : y ∈ hX.flow.unstableSet x) :
-    ∃ v, hX.unstableFrame φ y v = X y := by
-  have hXu : (X y : E) ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.unstableSet x) y) :=
-    Submodule.subset_span
-      (hX.mem_mtangentConeAt_of_isInvariant (Flow.isInvariant_unstableSet hX.flow x) hy)
-  exact (Set.ext_iff.1 (hX.range_unstableFrame hφ hf hy) (X y)).2 hXu
-
-/-- **The velocity has no normal coordinates.** If `X` is linear in a Morse chart `φ` of `f` at
-`x`, then at each point `y` of `W^s(x)` the normal coordinates of `X y` vanish. -/
-theorem stableNormal_apply_self {x : M} {φ : MorseChart E f x}
-    (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
-      fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
-    {y : M} (hy : y ∈ hX.flow.stableSet x) :
-    hX.stableNormal φ y (X y) = 0 :=
-  (stableNormal_eq_zero_iff hφ hy _).2 (Submodule.subset_span
-    (hX.mem_mtangentConeAt_of_isInvariant (Flow.isInvariant_stableSet hX.flow x) hy))
-
 variable {p q : M} {φp : MorseChart E f p} {φq : MorseChart E f q}
   (hφp : ∀ y ∈ φp.toChart.source, φp.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φp.toChart y (X y)) =
     fun i ↦ -(φp.weight i * φp.coord (φp.toChart y) i))
@@ -320,16 +296,18 @@ theorem trajectorySign_congrAddConst (hf : IsMorse 𝓘(ℝ, E) f) {cp cq : ℝ}
     trajectoryComparison_congrAddConst hX hX' hf hp hq hφp hφq hy, trajectoryComparison_eq_prodL]
   beta_reduce
   rw [ContinuousLinearMap.prodL_apply, ContinuousLinearMap.coe_prod, ContinuousLinearMap.coe_prod]
-  obtain ⟨v, hv⟩ := hX.exists_unstableFrame_eq hf hφp hy.1
+  obtain ⟨T, hT⟩ := (hX.eventually_mem_linearBackwardTimes hφp hf hy.1).exists
+  have hv := hX.unstableFrame_exp_smul_negativeCoord hφp hf hy.1 hT
   have hdf := hX.mvfderiv_apply_lt_zero y (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet
     hne hy)
   have hdg := hX'.mvfderiv_apply_lt_zero y (hX'.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet
     hne (by rwa [← hX.flow_congr hX']))
-  refine (Orientation.linearMapSign_prod_eq_of_mul_pos (v := v) ?_ ?_ ?_).symm
+  refine (Orientation.linearMapSign_prod_eq_of_mul_pos
+    (v := Real.exp T • φp.negativeCoord (φp.toChart (hX.flow (-T) y))) ?_ ?_ ?_).symm
   · rw [Fintype.card_fin, φq.finrank_prod_negativeWeight_fun]
     omega
   · rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply, hv,
-      hX.stableNormal_apply_self hφq hy.2]
+      hX.stableNormal_apply_eq_zero_of_mem_stableSet hφq hy.2]
   · rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.comp_apply, hv]
     exact mul_pos_of_neg_of_neg hdf hdg
@@ -388,34 +366,43 @@ end IsAdaptedPseudoGradient
 
 /-- **The signs of the trajectories do not change with the function.** Let `X` be a
 pseudo-gradient adapted to a Morse function `f`, let `g` strictly decrease along `X` wherever
-`df ≠ 0` and be `f` plus a constant near each critical point of `f`, and let `X` be adapted to
-`g` (as it is by `TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const`). For
-orientation data `𝔬` for `(f, X)`, critical points `p` and `q` with `ind p = ind q + 1`, and a
+`df ≠ 0` and be `f` plus a constant near each critical point of `f`, so that `X` is adapted to
+`g` (`TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const`). For orientation data
+`𝔬` for `(f, X)`, critical points `p` and `q` of `g` with `ind p = ind q + 1`, and a
 point `y` of `W^u(p) ∩ W^s(q)`, the sign of the trajectory through `y` for `g` with the orientation
 data `𝔬.congrEventuallyAddConst hdg hloc` is its sign for `f` with `𝔬`. -/
 theorem IsAdaptedPseudoGradient.trajectorySign_congrEventuallyAddConst
-    (hX : IsAdaptedPseudoGradient f X) (hX' : IsAdaptedPseudoGradient g X)
-    (hf : IsMorse 𝓘(ℝ, E) f) (𝔬 : MorseOrientation f X)
+    (hX : IsAdaptedPseudoGradient f X) (hf : IsMorse 𝓘(ℝ, E) f) (𝔬 : MorseOrientation f X)
     (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
     (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c)
-    {p q : criticalPoints 𝓘(ℝ, E) g} (hp : (p : M) ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hq : (q : M) ∈ criticalPoints 𝓘(ℝ, E) f)
+    {p q : criticalPoints 𝓘(ℝ, E) g}
     (hpq : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1)
     (hpq' : manifoldMorseIndex 𝓘(ℝ, E) g p = manifoldMorseIndex 𝓘(ℝ, E) g q + 1)
     {y : M} (hy : y ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet q) :
-    hX'.trajectorySign ((𝔬.congrEventuallyAddConst hdg hloc).chart p)
+    (hX.of_forall_eventuallyEq_add_const hdg hloc).trajectorySign
+        ((𝔬.congrEventuallyAddConst hdg hloc).chart p)
         ((𝔬.congrEventuallyAddConst hdg hloc).chart q)
         ((𝔬.congrEventuallyAddConst hdg hloc).orientation p)
         ((𝔬.congrEventuallyAddConst hdg hloc).orientation q) hpq' y =
-      hX.trajectorySign (𝔬.chart ⟨p, hp⟩) (𝔬.chart ⟨q, hq⟩) (𝔬.orientation ⟨p, hp⟩)
-        (𝔬.orientation ⟨q, hq⟩) hpq y := by
+      hX.trajectorySign
+        (𝔬.chart ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ p.property⟩)
+        (𝔬.chart ⟨q, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ q.property⟩)
+        (𝔬.orientation
+          ⟨p, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ p.property⟩)
+        (𝔬.orientation
+          ⟨q, criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ q.property⟩)
+        hpq y := by
+  have hp : (p : M) ∈ criticalPoints 𝓘(ℝ, E) f :=
+    criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ p.property
+  have hq : (q : M) ∈ criticalPoints 𝓘(ℝ, E) f :=
+    criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc ▸ q.property
   obtain ⟨cp, hcp⟩ := exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc p.property
   obtain ⟨cq, hcq⟩ := exists_eventuallyEq_add_const_of_mem_criticalPoints hdg hloc q.property
   have hindp := manifoldMorseIndex_eq_of_eventuallyEq_add_const (E := E) hcp
   have hindq := manifoldMorseIndex_eq_of_eventuallyEq_add_const (E := E) hcq
   rw [MorseOrientation.congrEventuallyAddConst_orientation 𝔬 hdg hloc p hp ⟨cp, hcp⟩ hindp.symm,
     MorseOrientation.congrEventuallyAddConst_orientation 𝔬 hdg hloc q hq ⟨cq, hcq⟩ hindq.symm]
-  exact hX.trajectorySign_map_congrEventuallyAddConst hX' (𝔬.coord_mfderiv_chart ⟨p, hp⟩)
+  exact hX.trajectorySign_map_congrEventuallyAddConst _ (𝔬.coord_mfderiv_chart ⟨p, hp⟩)
     (𝔬.coord_mfderiv_chart ⟨q, hq⟩) _ _ hpq hpq' hindp.symm hindq.symm hf ⟨cp, hcp⟩ ⟨cq, hcq⟩ hy
 
 end TrajectorySign

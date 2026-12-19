@@ -17,7 +17,9 @@ vector `v` in the kernel of `n` has `a v` and `b v` of the same sign, then `a.pr
 `b.prod n` have the same sign `Orientation.linearMapSign` for any orientations of `V` and
 `K × W` (`Orientation.linearMapSign_prod_eq_of_mul_pos`). When `a.prod n` is an isomorphism,
 `b.prod n` is `a.prod n` followed by an endomorphism of `K × W` that keeps the second component,
-whose determinant is `b v / a v`: positive, so that it preserves every orientation.
+whose determinant is `b v / a v`: positive, so that it preserves every orientation. The
+determinant is computed as in the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`, by `LinearMap.det_eq_fst_of_snd_eq`.
 
 This is the linear algebra behind the invariance of the signs of Morse trajectories under a change
 of the function that keeps the pseudo-gradient: only the derivative of the function along the
