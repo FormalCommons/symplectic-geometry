@@ -398,6 +398,57 @@ private theorem stratifiedChainsι_D₂_stratifiedChainsRestrictIicX (s : S) (i 
         stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk s i j n hs _ hc,
         comp_zero, smul_zero]
 
+private theorem comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not {X : C} (s : S)
+    (i j n : ℕ) (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i))
+    (f : X ⟶ (stratumChains C σ p.val (L.line s) s).X j) :
+    (f ≫ stratifiedChainsι p.val L d h s i j (n + k) hs hn) ≫
+      stratifiedChainsRestrictIicX L d h p hk n = 0 := by
+  rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _
+    _ hst, comp_zero]
+
+/-- The case of `stratifiedChainsι_D₁_stratifiedChainsRestrictIicX` for a stratum `s ≤ t` whose
+codimension `i₁ + k + 1` is at least `k + 1`: the sum over the strata of `M` of codimension
+`i₁ + k` above `s` is the sum over those of the closed stratum. -/
+private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX_of_le (s : S) (i₁ j n : ℕ)
+    (hs : dim s = d - ↑(i₁ + k + 1)) (hn : i₁ + k + 1 + j = n + 1 + k) (hst : s ≤ t) :
+    stratifiedChainsι p.val L d h s (i₁ + k + 1) j (n + 1 + k) hs hn ≫
+        (stratifiedChainsDoubleComplex p.val L d h).D₁ (ComplexShape.down ℕ) (n + 1 + k) (n + k) ≫
+          stratifiedChainsRestrictIicX L d h p hk n =
+      stratifiedChainsι p.val L d h s (i₁ + k + 1) j (n + 1 + k) hs hn ≫
+        stratifiedChainsRestrictIicX L d h p hk (n + 1) ≫
+          (stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).D₁ (ComplexShape.down ℕ) (n + 1) n := by
+  classical
+  have := Fintype.ofFinite S
+  rw [stratifiedChainsι_D₁_assoc _ _ _ h s (i₁ + k) j _ _ hs hn (by omega), Preadditive.sum_comp,
+    stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
+      (i₁ + 1) (by omega) hst, Preadditive.zsmul_comp, Category.assoc,
+    stratifiedChainsι_D₁ _ _ _ _ _ _ _ _ _ _ _ (by omega),
+    Preadditive.comp_sum, Finset.smul_sum]
+  refine Eq.symm (Fintype.sum_of_injective
+    (fun x ↦ ⟨x.val.val, by have := x.property; push_cast at *; omega⟩)
+    (fun a b hab ↦ Subtype.ext (Subtype.ext (congrArg Subtype.val hab |>.trans rfl))) _ _ ?_
+    fun x ↦ ?_)
+  · -- The summand of a stratum above `s` that is not in the closed stratum vanishes.
+    intro t' ht'
+    by_cases hst' : s < t'.val
+    · refine comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (fun htt ↦ ht' ⟨⟨⟨t'.val, htt.1⟩, ?_⟩, rfl⟩) _
+      have := t'.property
+      push_cast at *
+      omega
+    · simp only [hst', ↓reduceDIte, zero_comp]
+  -- Each summand of a stratum of the closed stratum is the corresponding summand there.
+  by_cases hsx : s < x.val.val
+  · have hsx' : (⟨s, hst⟩ : Iic t) < x.val := hsx
+    simp only [hsx, hsx', ↓reduceDIte]
+    rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_le L d h p hk _ (i₁ + k) j
+      n _ _ i₁ rfl x.val.property, Preadditive.comp_zsmul, ← HomologicalComplex.comp_f_assoc,
+      ← stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv _ _ _ hsx',
+      HomologicalComplex.comp_f, Category.assoc]
+  · have hsx' : ¬(⟨s, hst⟩ : Iic t) < x.val := hsx
+    simp only [hsx, hsx', ↓reduceDIte, zero_comp, comp_zero, smul_zero]
+
 /-- The degreewise restriction maps commute with the parts of the differentials that come from the
 stratum maps. -/
 private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
@@ -412,7 +463,8 @@ private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i 
   classical
   have := Fintype.ofFinite S
   rcases i with _ | i₀
-  · rw [← Category.assoc, stratifiedChainsι_D₁_zero, zero_comp]
+  · -- In codimension zero both sides vanish, since `D₁` vanishes there.
+    rw [← Category.assoc, stratifiedChainsι_D₁_zero, zero_comp]
     by_cases hc : s ≤ t ∧ k ≤ 0
     · obtain rfl : k = 0 := by omega
       rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s 0 j (n + 1) hs hn
@@ -420,54 +472,29 @@ private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i 
         smul_zero]
     · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s 0 j (n + 1) hs hn
         hc, zero_comp]
-  rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp]
-  -- A summand of a stratum `t' > s` that is not in the closed stratum, or of too small a
-  -- codimension, vanishes.
-  have hzero (t' : {t' : S // dim t' = d - i₀}) (ht' : ¬(t'.val ≤ t ∧ k ≤ i₀)) :
-      ((if hst : s < t'.val then
-          (stratumChainsMap p.val L hst (by have := t'.property; push_cast at *; omega)).f j
-        else 0) ≫ stratifiedChainsι p.val L d h t'.val i₀ j (n + k) t'.property (by omega)) ≫
-        stratifiedChainsRestrictIicX L d h p hk n = 0 := by
-    rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _
-      _ ht', comp_zero]
   by_cases hc : s ≤ t ∧ k ≤ i₀ + 1
   swap
-  · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s _ j (n + 1) hs hn
-      hc, zero_comp]
+  · -- A piece that the restriction drops: every summand on the left is dropped too.
+    rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp,
+      stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s _ j (n + 1) hs hn
+        hc, zero_comp]
     refine Finset.sum_eq_zero fun t' _ ↦ ?_
     by_cases hst : s < t'.val
-    · exact hzero t' fun ht' ↦ hc ⟨hst.le.trans ht'.1, by omega⟩
+    · exact comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (fun ht' ↦ hc ⟨hst.le.trans ht'.1, by omega⟩) _
     · simp only [hst, ↓reduceDIte, zero_comp]
   by_cases hk0 : k = i₀ + 1
-  · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
+  · -- The piece lands in codimension zero of the closed stratum, where `D₁` vanishes, and the
+    -- summands on the left have codimension `i₀ < k`.
+    rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp,
+      stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
       0 (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero,
       comp_zero, smul_zero]
-    exact Finset.sum_eq_zero fun t' _ ↦ hzero t' (by omega)
+    exact Finset.sum_eq_zero fun t' _ ↦
+      comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (by omega) _
   obtain ⟨i₁, rfl⟩ : ∃ i₁, i₀ = i₁ + k := ⟨i₀ - k, by omega⟩
-  rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
-      (i₁ + 1) (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc,
-    stratifiedChainsι_D₁ _ _ _ _ _ _ _ _ _ _ _ (by omega),
-    Preadditive.comp_sum, Finset.smul_sum]
-  refine Eq.symm (Fintype.sum_of_injective
-    (fun x ↦ ⟨x.val.val, by have := x.property; push_cast at *; omega⟩)
-    (fun a b hab ↦ Subtype.ext (Subtype.ext (congrArg Subtype.val hab |>.trans rfl))) _ _ ?_
-    fun x ↦ ?_)
-  · intro t' ht'
-    by_cases hst : s < t'.val
-    · refine hzero t' fun htt ↦ ht' ⟨⟨⟨t'.val, htt.1⟩, ?_⟩, rfl⟩
-      have := t'.property
-      push_cast at *
-      omega
-    · simp only [hst, ↓reduceDIte, zero_comp]
-  by_cases hst : s < x.val.val
-  · have hst' : (⟨s, hc.1⟩ : Iic t) < x.val := hst
-    simp only [hst, hst', ↓reduceDIte]
-    rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_le L d h p hk _ (i₁ + k) j
-      n _ _ i₁ rfl x.val.property, Preadditive.comp_zsmul, ← HomologicalComplex.comp_f_assoc,
-      ← stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv _ _ _ hst',
-      HomologicalComplex.comp_f, Category.assoc]
-  · have hst' : ¬(⟨s, hc.1⟩ : Iic t) < x.val := hst
-    simp only [hst, hst', ↓reduceDIte, zero_comp, comp_zero, smul_zero]
+  exact stratifiedChainsι_D₁_stratifiedChainsRestrictIicX_of_le L d h p hk s i₁ j n hs hn hc.1
 
 /-- The degreewise restriction maps commute with the differentials. -/
 private theorem stratifiedChainsRestrictIicX_comm (n : ℕ) :
