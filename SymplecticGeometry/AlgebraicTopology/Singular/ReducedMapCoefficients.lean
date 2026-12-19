@@ -18,8 +18,10 @@ with `Hₙ(X; F R)`, naturally in the space `X`. This file shows that the identi
 compatible with the augmentation in degree zero and deduces the same identification for reduced
 singular homology. The degree-zero statements are those of
 `SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients` for the singular
-simplicial set, whose chain-level comparison is Tau Ceti's
-(`CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso_hom_app`).
+simplicial set. The component at a space of Tau Ceti's chain-level comparison
+`CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso` is Mathlib's comparison at its
+singular simplicial set; this file states that as
+`CategoryTheory.Functor.singularChainComplexFunctorObjCompMapIso_hom_app`.
 
 ## Main declarations
 
@@ -119,7 +121,8 @@ end Augmentation
 section Reduced
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
-  [Abelian C] [Abelian D] [HasCoproducts.{w} C] [HasCoproducts.{w} D]
+  [Preadditive C] [Preadditive D] [HasCoproducts.{w} C] [HasCoproducts.{w} D]
+  [CategoryWithHomology C] [CategoryWithHomology D] [HasKernels C] [HasKernels D]
   (F : C ⥤ D) [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] (R : C)
   [F.PreservesHomology]
 
@@ -146,10 +149,11 @@ private lemma reducedSingularHomologyFunctorCompIsoZeroApp_hom_comp_ι (X : TopC
   simp [reducedSingularHomologyFunctorCompIsoZeroApp, PreservesKernel.iso_hom]
 
 /-- **Reduced singular homology commutes with an exact coproduct-preserving functor of
-coefficients**: for an additive functor `F : C ⥤ D` of abelian categories preserving coproducts
-and homology, `F (H̃ₙ(X; R)) ≅ H̃ₙ(X; F R)`, naturally in the space. It is compatible with the
-inclusions into ordinary singular homology and the identification
-`singularHomologyFunctorObjCompIso` (`reducedSingularHomologyFunctorCompIso_hom_app_ι`). -/
+coefficients**: for an additive functor `F : C ⥤ D` of preadditive categories with
+homology and kernels, preserving coproducts and homology, `F (H̃ₙ(X; R)) ≅ H̃ₙ(X; F R)`,
+naturally in the space. It is compatible with the inclusions into ordinary singular homology and
+the identification `singularHomologyFunctorObjCompIso`
+(`reducedSingularHomologyFunctorCompIso_hom_app_ι`). -/
 def reducedSingularHomologyFunctorCompIso (n : ℕ) :
     reducedSingularHomologyFunctor R n ⋙ F ≅ reducedSingularHomologyFunctor (F.obj R) n :=
   match n with
