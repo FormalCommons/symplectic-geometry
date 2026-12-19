@@ -361,10 +361,8 @@ lemma borelChainMap_whiskerRight_comp_baseCross :
   have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
     (whiskerRight_comp_baseShuffle R P Q)
   rw [extendMap_id] at h
-  rw [borelChainMap_app, borelChainMap_app,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def, totalCross_def,
-    whiskerRight_eq_mapBifunctorMap]
+  rw [borelChainMap_app, borelChainMap_app, baseCross_def, totalCross_def,
+    whiskerRight_eq_mapBifunctorMap, chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
   exact h
 
 /-- **The cross product** of the cone of the Borel projection with the chains of a pair with the
@@ -404,6 +402,7 @@ lemma crossProduct_def :
 /-- On the summand $C_\bullet(B(Y), B(Y'))$ of the cone, the cross product is the product
 `baseCross` followed by the inclusion `circleChains.inr` of the summand of the cone of the
 product. -/
+@[reassoc]
 lemma inr_whiskerRight_crossProduct :
     inr R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫ crossProduct R P Q =
       baseCross R P Q ≫ inr R (prodObj P Q) := by
@@ -414,19 +413,10 @@ lemma inr_whiskerRight_crossProduct :
     (whisker_eq _ (CochainComplex.mappingCone.map_eq_mapOfHomotopy _ _ _ _ _)).trans
       (CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂ _)
 
-/-- `inr_whiskerRight_crossProduct` followed by a map `g` out of the cone of the product. -/
--- Stated by hand: the form that `@[reassoc]` generates unfolds `chainsFunctorZero`, so that
--- neither `rw` nor `simp` matches it on goals written with `chainsFunctorZero`.
-lemma inr_whiskerRight_crossProduct_assoc {Z : CochainComplex (ModuleCat.{u} R) ℤ}
-    (g : (circleChains R).obj (prodObj P Q) ⟶ Z) :
-    inr R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
-        crossProduct R P Q ≫ g =
-      baseCross R P Q ≫ inr R (prodObj P Q) ≫ g := by
-  rw [← Category.assoc, inr_whiskerRight_crossProduct, Category.assoc]
-
 /-- Followed by the third map `circleChains.triangleMor₃` of the mapping cone triangle, the map to
 the shifted chains of $E(Y \times Z)$, the cross product is the third map of the triangle of `P`
 tensored with the chains of `Q`, followed by the product `totalCross`, shifted. -/
+@[reassoc]
 lemma crossProduct_triangleMor₃ :
     crossProduct R P Q ≫ triangleMor₃ R (prodObj P Q) =
       triangleMor₃ R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
@@ -441,18 +431,6 @@ lemma crossProduct_triangleMor₃ :
     (eq_whisker (CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight _ _)
       _).trans (Category.assoc _ _ _)
 
-/-- `crossProduct_triangleMor₃` followed by a map `g` out of the shifted chains of
-$E(Y \times Z)$. -/
--- Stated by hand, as `inr_whiskerRight_crossProduct_assoc`.
-lemma crossProduct_triangleMor₃_assoc {Z : CochainComplex (ModuleCat.{u} R) ℤ}
-    (g : ((chainsFunctor (ModuleCat.{u} R)).obj
-      (ModuleCat.of R R, forget.obj (total.obj (prodObj P Q))))⟦(1 : ℤ)⟧ ⟶ Z) :
-    crossProduct R P Q ≫ triangleMor₃ R (prodObj P Q) ≫ g =
-      triangleMor₃ R P ▷ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
-        (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat.{u} R)) 1).hom ≫
-          (totalCross R P Q)⟦(1 : ℤ)⟧' ≫ g := by
-  rw [← Category.assoc, crossProduct_triangleMor₃, Category.assoc, Category.assoc]
-
 section Naturality
 
 variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
@@ -465,10 +443,8 @@ lemma totalCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       totalCross R P' Q' =
     totalCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
       (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map (prodMap f f'))) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, totalCross_def,
-    tensorHom_eq_mapBifunctorMap]
+  rw [totalCross_def, totalCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
+    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (totalShuffle_naturality R f f')
 
 /-- `circleChains.baseCross` is natural in the circle pair and the pair. -/
@@ -479,15 +455,14 @@ lemma baseCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       baseCross R P' Q' =
     baseCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
       (𝟙 (ModuleCat.of R R) ×ₘ base.map (prodMap f f')) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def, baseCross_def,
-    tensorHom_eq_mapBifunctorMap]
+  rw [baseCross_def, baseCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
+    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (baseShuffle_naturality R f f')
 
 /-- **Naturality of the cross product** in the circle pair and in the pair with the trivial
 action: for an equivariant map of pairs `f : P ⟶ P'` and a map of pairs `f' : Q ⟶ Q'`, the cross
 product intertwines the maps they induce with the map that `CirclePair.prodMap f f'` induces. -/
+@[reassoc]
 theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
     ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
         (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫ crossProduct R P' Q' =
@@ -529,16 +504,6 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
     · exact totalCross_naturality R f f'
     · exact baseCross_naturality R f f'
   exact h
-
-/-- `crossProduct_naturality` followed by a map `g` out of the cone of the product
-`CirclePair.prodObj P' Q'`. -/
--- Stated by hand, as `inr_whiskerRight_crossProduct_assoc`.
-theorem crossProduct_naturality_assoc (f : P ⟶ P') (f' : Q ⟶ Q')
-    {Z : CochainComplex (ModuleCat.{u} R) ℤ} (g : (circleChains R).obj (prodObj P' Q') ⟶ Z) :
-    ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
-        (𝟙 (ModuleCat.of R R) ×ₘ f')) ≫ crossProduct R P' Q' ≫ g =
-      crossProduct R P Q ≫ (circleChains R).map (prodMap f f') ≫ g := by
-  rw [← Category.assoc, crossProduct_naturality, Category.assoc]
 
 end Naturality
 
@@ -621,10 +586,9 @@ lemma chainsZeroCross_naturality {Q₁ Q₂ Q₁' Q₂' : TopPair.{u}} (f : Q₁
       (𝟙 (ModuleCat.of R R) ×ₘ TopPair.ofSubsetMap (TopPair.Hom.fst f ⊗ₘ TopPair.Hom.fst g)
           (TopCat.mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_range_map f)
             (TopPair.mapsTo_range_map g))) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, chainsZeroCross_def,
-    chainsZeroCross_def, tensorHom_eq_mapBifunctorMap]
+  rw [chainsZeroCross_def, chainsZeroCross_def, tensorHom_eq_mapBifunctorMap,
+    chainsFunctorZero_map_id_prod, chainsFunctorZero_map_id_prod,
+    chainsFunctorZero_map_id_prod]
   exact ChainComplex.extendZeroCross_naturality 0
     (TopPair.singularChainComplexFunctorShuffle_naturality _ _ _ f g)
 
@@ -641,7 +605,7 @@ lemma totalCross_assoc :
           (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map (prodAssoc P Q Q').hom)) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       totalCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def,
+  rw [chainsFunctor_map_id_prod, totalCross_def,
     totalCross_def, totalCross_def, chainsZeroCross_def]
   exact ChainComplex.extendCross_assoc _ _ _ _ _ (totalShuffle_assoc R P Q Q')
 
@@ -658,7 +622,7 @@ lemma baseCross_assoc :
           (𝟙 (ModuleCat.of R R) ×ₘ base.map (prodAssoc P Q Q').hom) =
     (α_ _ _ _).hom ≫ (_ ◁ chainsZeroCross R Q Q') ≫
       baseCross R P (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def,
+  rw [chainsFunctor_map_id_prod, baseCross_def,
     baseCross_def, baseCross_def, chainsZeroCross_def]
   exact ChainComplex.extendCross_assoc _ _ _ _ _ (baseShuffle_assoc R P Q Q')
 
@@ -763,10 +727,8 @@ lemma pairCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
       pairCross R P' Q' =
     pairCross R P Q ≫ (chainsFunctor (ModuleCat.{u} R)).map
       (𝟙 (ModuleCat.of R R) ×ₘ forget.map (prodMap f f')) := by
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, pairCross_def, pairCross_def,
-    tensorHom_eq_mapBifunctorMap]
+  rw [pairCross_def, pairCross_def, tensorHom_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
+    chainsFunctor_map_id_prod, chainsFunctorZero_map_id_prod]
   exact ChainComplex.extendCross_naturality 1 (pairShuffle_naturality R f f')
 
 end Naturality
@@ -820,9 +782,8 @@ lemma totalCross_comp_chainsFunctor_map_proj :
   have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
     ((congrArg (· ≫ _) (tensorHom_id _ _)).trans (totalShuffle_comp_map_proj R P Q).symm)
   rw [extendMap_id] at h
-  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
-    ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, pairCross_def,
-    whiskerRight_eq_mapBifunctorMap]
+  rw [totalCross_def, pairCross_def, whiskerRight_eq_mapBifunctorMap, chainsFunctor_map_id_prod,
+    chainsFunctor_map_id_prod]
   exact h.symm
 
 /-- **The transfer of a cross product**: for a circle pair `P` with pair $(Y, Y')$ and a pair `Q`
