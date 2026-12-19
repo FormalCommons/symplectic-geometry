@@ -1,0 +1,55 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.Algebra.Homology.TotalComplex
+import SymplecticGeometry.CategoryTheory.Preadditive.AdditiveFunctor
+
+/-!
+# Total complexes of double complexes with biproduct columns
+
+For a double complex `K`, a morphism out of `(K.total c₁₂).X n` is determined by its
+restrictions to the pieces `K.ιTotal c₁₂ i j n h` (Mathlib's
+`HomologicalComplex₂.total.hom_ext`). When each column `K.X i` is, up to an isomorphism, a finite
+biproduct `⨁ F i` of complexes, each such piece is in turn the biproduct of the degrees
+`(F i s).X j`. This file states the resulting extensionality principle,
+`HomologicalComplex₂.total.hom_ext_of_iso_biproduct`: morphisms out of `(K.total c₁₂).X n` agree
+when they agree on each `(biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n h`, where
+`e i : K.X i ≅ ⨁ F i`. The proof combines `HomologicalComplex₂.total.hom_ext` with
+`CategoryTheory.Functor.map_biproduct_hom_ext`, applied to the evaluation functor in degree `j`.
+-/
+
+public section
+
+open CategoryTheory Limits
+
+namespace HomologicalComplex₂
+
+variable {C : Type*} [Category* C] [Preadditive C] {I₁ I₂ I₁₂ : Type*}
+  {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂} (K : HomologicalComplex₂ C c₁ c₂)
+  (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂] [K.HasTotal c₁₂] [DecidableEq I₁₂]
+
+/-- If each column `K.X i` of a double complex is identified by `e i` with a finite biproduct
+`⨁ F i` of complexes, then morphisms out of the degree `n` of the total complex agree when they
+agree on the degree `j` of each summand `F i s`, for all `i` and `j` with
+`c₁.π c₂ c₁₂ (i, j) = n`. -/
+theorem total.hom_ext_of_iso_biproduct {σ : I₁ → Type*} [∀ i, Finite (σ i)]
+    {F : ∀ i, σ i → HomologicalComplex C c₂} [∀ i, HasBiproduct (F i)] (e : ∀ i, K.X i ≅ ⨁ F i)
+    {n : I₁₂} {A : C} {f g : (K.total c₁₂).X n ⟶ A}
+    (h : ∀ (i : I₁) (j : I₂) (hij : ComplexShape.π c₁ c₂ c₁₂ (i, j) = n) (s : σ i),
+      (biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n hij ≫ f =
+        (biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n hij ≫ g) :
+    f = g := by
+  refine total.hom_ext _ fun i j hij ↦ ?_
+  rw [← cancel_epi ((e i).inv.f j)]
+  refine (HomologicalComplex.eval C c₂ j).map_biproduct_hom_ext fun s ↦ ?_
+  rw [HomologicalComplex.eval_map]
+  exact h i j hij s
+
+end HomologicalComplex₂
+
+end
