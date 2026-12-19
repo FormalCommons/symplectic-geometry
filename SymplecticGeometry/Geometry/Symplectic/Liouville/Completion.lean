@@ -608,7 +608,7 @@ private theorem isSmoothForm_glue (hW : IsSmoothForm (𝓡∂ (n + 1)) ∞ αW)
     h.isLocalDiffeomorphOn_completionEnd hE hW fun z hz ↦ ?_
   obtain ⟨p, hp, rfl⟩ := (h.exists_completionEnd_or_toCompletion z).resolve_left hz
   refine ⟨p, rfl, h.isLocalDiffeomorphAt_toCompletion hp, ?_⟩
-  filter_upwards [((𝓡∂ (n + 1)).isOpen_interior one_ne_zero).mem_nhds hp] with r hr
+  filter_upwards [((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _).mem_nhds hp] with r hr
   exact h.mpullback_toCompletion_glue_of_mem_interior hc hr
 
 end Glue
@@ -765,7 +765,7 @@ theorem contMDiff_completionField :
   · obtain ⟨p, hp, rfl⟩ := (h.exists_completionEnd_or_toCompletion _).resolve_left hz
     exact (h.isLocalDiffeomorphAt_toCompletion hp).contMDiffAt_of_related
       (by simp) (h.isOutwardPointingField.contMDiff p)
-      (Filter.eventually_of_mem (((𝓡∂ (n + 1)).isOpen_interior one_ne_zero).mem_nhds hp)
+      (Filter.eventually_of_mem (((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _).mem_nhds hp)
         fun r hr ↦ h.mfderiv_toCompletion_apply_of_mem_interior hr)
 
 /-- The inclusion of `W` sends `Y` to the Liouville field of the completion. -/
