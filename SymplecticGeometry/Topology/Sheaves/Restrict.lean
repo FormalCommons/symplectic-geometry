@@ -10,7 +10,6 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
-import Mathlib.Geometry.RingedSpace.Stalks
 import Mathlib.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -29,9 +28,10 @@ More generally, for a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, restri
 `f⁻¹(U) → U` of `f`, naturally in `G`.
 
 The file also compares stalks: a morphism of sheaves whose restriction to `U` is an isomorphism
-is an isomorphism on the stalks at the points of `U`. The proof identifies these stalks with those
-of the restrictions by Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, as Tau
-Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
+is an isomorphism on the stalks at the points of `U`: at a point `x` of `U`, the open sets
+`W ∩ U` for open neighbourhoods `W` of `x` are arbitrarily small neighbourhoods of `x` on which
+the morphism is an isomorphism, so
+`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app` applies.
 At a point `x` that need not lie in `U`, the unit `F ⟶ ι_* ι^* F` of the adjunction between
 restriction and pushforward is still an isomorphism on the stalks at `x` when the restriction maps
 of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open neighbourhoods `V` of `x`:
@@ -435,23 +435,15 @@ an isomorphism on the stalk at every point of `U`. -/
 theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
     [IsIso (U.sheafRestrict.map φ)] {x : X} (hx : x ∈ U) :
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
-  let eF := (AlgebraicGeometry.PresheafedSpace.mk X F.presheaf).restrictStalkIso
-    U.isOpenEmbedding ⟨x, hx⟩
-  let eG := (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf).restrictStalkIso
-    U.isOpenEmbedding ⟨x, hx⟩
-  have e : eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom =
-      (TopCat.Presheaf.stalkFunctor C _).map (U.sheafRestrict.map φ).hom ≫ eG.hom := by
-    refine TopCat.Presheaf.stalk_hom_ext _ fun V hxV ↦ ?_
-    -- `erw`: the point is typed in `U`, the lemma in the carrier of `PresheafedSpace.restrict`
-    erw [AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ_assoc,
-      TopCat.Presheaf.stalkFunctor_map_germ_assoc, TopCat.Presheaf.stalkFunctor_map_germ]
-    exact congrArg (_ ≫ ·) (AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ
-      (AlgebraicGeometry.PresheafedSpace.mk X G.presheaf) _ V _ hxV).symm
-  have hφ : IsIso (U.sheafRestrict.map φ).hom :=
+  refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
+  -- the image in `X` of `W ∩ U`, seen as an open of `U`
+  refine ⟨U.isOpenEmbedding.functor.obj ((Opens.map U.inclusion').obj W),
+    Set.image_preimage_subset _ _, ⟨⟨x, hx⟩, hxW, rfl⟩, ?_⟩
+  have : IsIso (U.sheafRestrict.map φ).hom :=
     inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)))
-  have : IsIso (eF.hom ≫ (TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
-    rw [e]; exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hφ) (Iso.isIso_hom eG)
-  exact IsIso.of_isIso_comp_left eF.hom _
+  have := NatIso.isIso_app_of_isIso (U.sheafRestrict.map φ).hom
+    (op ((Opens.map U.inclusion').obj W))
+  rwa [Opens.sheafRestrict_map_hom_app] at this
 
 /-- Let `F` be a sheaf on `X` and `x` a point of `X`, not necessarily in `U`. If every open
 neighbourhood of `x` contains an open neighbourhood `V` of `x` on which the restriction map of `F`
