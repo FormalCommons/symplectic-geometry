@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Extension
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
