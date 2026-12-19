@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBo
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TrajectoryPoints
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
-public import TauCeti.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DomRestrict
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Local
 
@@ -20,9 +20,11 @@ Let `X` be a pseudo-gradient adapted to `f` on a compact boundaryless manifold `
 Morse chart at a critical point `p` with normalized chart `ψ`, and let `φ_q` be a Morse chart at a
 second point `q`. For `w` on the unit sphere `S` of `EuclideanSpace ℝ (Fin (m + 1))`, write
 `σ_d w = hX.levelPoint d (ψ.morseCellMap hk ε w)` for the point of the orbit of the attaching
-sphere of `p` on the level `d`, and `ν_q` for the first `m` coordinates of the normalized chart of
-`φ_q`: when `q` has index `m`, these are the coordinates of negative weight, and `ν_q` is the map
-`TauCeti.MorseOrientation.BandCellChoice.negativeCoord` for the charts of a band.
+sphere of `p` on the level `d` (`TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`), and
+`ν_q` for the first `m` coordinates of the normalized chart of `φ_q`
+(`TauCeti.MorseChart.normalizedChartTake`): when `q` has index `m`, these are the coordinates of
+negative weight, and for the charts of a band `ν_q` is
+`TauCeti.MorseOrientation.negativeCoord`.
 
 The *normal degree* of the pushed-down sphere at `q`, on an open set `W ⊆ S`, is the local degree
 at `0` of `ν_q ∘ σ_d : W → ℝᵐ`, for the orientation of `S` from the disc pair
@@ -55,8 +57,8 @@ proved here.
   many zeros in `W`, the normal degree is the sum of its local indices at them.
 * `TauCeti.IsAdaptedPseudoGradient.isCompact_setOfPred_normalMap_eq_zero`: the zeros of the map in
   the chart source at `q` form a compact set, and
-  `TauCeti.IsAdaptedPseudoGradient.norm_normalizedChart_levelPoint_eq_sqrt`: they lie on the
-  sphere of radius `√(d - f q)` of the normalized chart at `q`.
+  `TauCeti.IsAdaptedPseudoGradient.norm_normalizedChart_pushedMorseSphereMap_eq_sqrt`: they lie on
+  the sphere of radius `√(d - f q)` of the normalized chart at `q`.
 * `TauCeti.IsAdaptedPseudoGradient.exists_forall_normalMap_eq_zero_iff_mem_stableSet`: close to
   `q` in the chart, the zeros of the map are the points that `σ_d` sends to `W^s(q)`, and
   `TauCeti.IsAdaptedPseudoGradient.finite_setOfPred_normalMap_eq_zero`: under the Morse–Smale
@@ -97,18 +99,15 @@ variable (hX : IsAdaptedPseudoGradient f X) {p q : M} (φ : MorseChart E f p)
 
 /-- The **normal map** of the attaching sphere of `p` pushed down to the level `d`, at `q`: the
 map `ν_q ∘ σ_d` that sends `w` on the unit sphere of `ℝᵐ⁺¹` to the first `m` normalized
-coordinates at `q` of the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is
+coordinates at `q` (`TauCeti.MorseChart.normalizedChartTake`) of the point on the level `d` of the
+orbit of `ψ⁻¹(√ε • (w, 0))` (`TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`), where `ψ` is
 the normalized chart of `φ`. It is meaningful where that point lies in the chart source at `q`. -/
 def normalMap (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) : EuclideanSpace ℝ (Fin m) :=
-  EuclideanSpace.take ((Nat.le_succ m).trans hk)
-    (φq.normalizedChart
-      (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)))
+  φq.normalizedChartTake ((Nat.le_succ m).trans hk) (hX.pushedMorseSphereMap φ hk ε d w)
 
 theorem normalMap_def (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
     hX.normalMap φ φq hk ε d w =
-      EuclideanSpace.take ((Nat.le_succ m).trans hk)
-        (φq.normalizedChart
-          (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))) :=
+      φq.normalizedChartTake ((Nat.le_succ m).trans hk) (hX.pushedMorseSphereMap φ hk ε d w) :=
   (rfl)
 
 open scoped Classical in
@@ -142,9 +141,9 @@ theorem normalDegree_of_not_continuousOn (h : ¬ContinuousOn (hX.normalMap φ φ
   rw [normalDegree, dite_eq_right h]
 
 /-- **The normal map is continuous where the pushed-down sphere stays in the chart at `q`.** Under
-the hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`,
-if the push-down `σ_d` sends every point of a set `s` of the sphere into the source of the chart
-`φ_q`, the normal map is continuous on `s`. -/
+the hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`, if the
+push-down `σ_d` sends every point of a set `s` of the sphere into the source of the chart `φ_q`,
+the normal map is continuous on `s`. -/
 theorem continuousOn_normalMap {s : Set (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)}
     (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
       fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
@@ -153,18 +152,11 @@ theorem continuousOn_normalMap {s : Set (sphere (0 : EuclideanSpace ℝ (Fin (m 
       φ.normalizedChart.toOpenPartialHomeomorph.target)
     (hd : d ≤ f p - ε)
     (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε))
-    (hs : ∀ w ∈ s, hX.levelPoint d
-      (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈ φq.toChart.source) :
+    (hs : ∀ w ∈ s, hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source) :
     ContinuousOn (hX.normalMap φ φq hk ε d) s := by
   rw [show hX.normalMap φ φq hk ε d = _ from funext (hX.normalMap_def φ φq hk ε d)]
-  have hσ : Continuous fun w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
-    (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd hgap).comp_continuous
-      continuous_subtypeVal fun w ↦ w.property
-  have hψ : ContinuousOn φq.normalizedChart φq.toChart.source := by
-    rw [← φq.normalizedChart_source]
-    exact φq.normalizedChart.toOpenPartialHomeomorph.continuousOn
-  exact (EuclideanSpace.continuous_take _).comp_continuousOn (hψ.comp hσ.continuousOn hs)
+  exact (φq.continuousOn_normalizedChartTake _).comp
+    (hX.continuous_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap).continuousOn hs
 
 /-- **Shrinking the domain of the normal degree.** If the normal map is continuous on `W`, and
 `V ≤ W` is an open set which contains every zero of the normal map in `W`, then the normal
@@ -200,18 +192,15 @@ theorem exists_forall_normalMap_eq_zero_iff_mem_stableSet
       fun i ↦ -(φq.weight i * φq.coord (φq.toChart y) i))
     (hmq : manifoldMorseIndex 𝓘(ℝ, E) f q = m) :
     ∃ ρ > 0, ∀ (c : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1),
-      hX.levelPoint c (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-        φq.toChart.source →
-      ‖φq.normalizedChart
-          (hX.levelPoint c (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))‖ <
-        ρ →
+      hX.pushedMorseSphereMap φ hk ε c w ∈ φq.toChart.source →
+      ‖φq.normalizedChart (hX.pushedMorseSphereMap φ hk ε c w)‖ < ρ →
       (hX.normalMap φ φq hk ε c w = 0 ↔
-        hX.levelPoint c (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-          hX.flow.stableSet q) := by
+        hX.pushedMorseSphereMap φ hk ε c w ∈ hX.flow.stableSet q) := by
   obtain ⟨ρ, hρ, hs⟩ :=
     hX.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero φq hφq hmq
       ((Nat.le_succ m).trans hk)
-  exact ⟨ρ, hρ, fun c w hw hwρ ↦ by rw [normalMap_def, hs _ hw hwρ]⟩
+  exact ⟨ρ, hρ, fun c w hw hwρ ↦ by
+    rw [normalMap_def, MorseChart.normalizedChartTake_def, hs _ hw hwρ]⟩
 
 section Sphere
 
@@ -230,18 +219,15 @@ include hφ hkp hε hdisc hd hgap hmq
 `TauCeti.IsAdaptedPseudoGradient.continuousOn_normalMap`, let `q` have index `m`. If the push-down
 `σ_d w` lies in the source of the chart `φ_q` and the normal map vanishes at `w`, then the
 normalized chart `ψ_q` has norm `√(d - f q)` at `σ_d w`. -/
-theorem norm_normalizedChart_levelPoint_eq_sqrt {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1}
-    (hw : hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-      φq.toChart.source)
+theorem norm_normalizedChart_pushedMorseSphereMap_eq_sqrt
+    {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1}
+    (hw : hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source)
     (h0 : hX.normalMap φ φq hk ε d w = 0) :
-    ‖φq.normalizedChart
-        (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))‖ =
-      √(d - f q) := by
-  have hf := ((hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε
-    hdisc hd hgap).mapsTo w.property).2
-  rw [normalMap_def] at h0
+    ‖φq.normalizedChart (hX.pushedMorseSphereMap φ hk ε d w)‖ = √(d - f q) := by
+  have hf := hX.apply_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap w
+  rw [normalMap_def, MorseChart.normalizedChartTake_def] at h0
   have h := φq.apply_eq_add_norm_sq_of_take_eq_zero hmq _ hw h0
-  rw [show d - f q = _ ^ 2 by rw [← hf.out, h, add_sub_cancel_left],
+  rw [show d - f q = _ ^ 2 by rw [← hf, h, add_sub_cancel_left],
     Real.sqrt_sq (norm_nonneg _)]
 
 /-- **The zeros of the normal map form a compact set.** Under the hypotheses of
@@ -254,8 +240,8 @@ theorem isCompact_setOfPred_normalMap_eq_zero
     (hsph : sphere 0 √(d - f q) ∩ {v | EuclideanSpace.take ((Nat.le_succ m).trans hk) v = 0} ⊆
       φq.normalizedChart.target) :
     IsCompact {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 |
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-        φq.toChart.source ∧ hX.normalMap φ φq hk ε d w = 0} := by
+      hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source ∧
+        hX.normalMap φ φq hk ε d w = 0} := by
   set e := φq.normalizedChart.toOpenPartialHomeomorph
   have hsrc : e.source = φq.toChart.source := φq.normalizedChart_source
   set K := e.symm '' (sphere 0 √(d - f q) ∩
@@ -264,25 +250,20 @@ theorem isCompact_setOfPred_normalMap_eq_zero
     ((isCompact_sphere _ _).inter_right
       (isClosed_eq (EuclideanSpace.continuous_take _) continuous_const)).image_of_continuousOn
       (e.continuousOn_symm.mono hsph)
-  have hσ : Continuous fun w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
-    (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd hgap).comp_continuous
-      continuous_subtypeVal fun w ↦ w.property
-  convert (hK.isClosed.preimage hσ).isCompact using 1
+  convert (hK.isClosed.preimage
+    (hX.continuous_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap)).isCompact using 1
   ext w
   constructor
   · rintro ⟨hw, h0⟩
-    refine ⟨e (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)),
+    refine ⟨e (hX.pushedMorseSphereMap φ hk ε d w),
       ⟨?_, ?_⟩, e.left_inv (hsrc ▸ hw)⟩
     · exact mem_sphere_zero_iff_norm.2
-        (hX.norm_normalizedChart_levelPoint_eq_sqrt φq hφ hkp hε hdisc hd hgap hmq hw h0)
-    · rw [normalMap_def] at h0
-      exact h0
+        (hX.norm_normalizedChart_pushedMorseSphereMap_eq_sqrt φq hφ hkp hε hdisc hd hgap hmq hw h0)
+    · rwa [normalMap_def, MorseChart.normalizedChartTake_def] at h0
   · rintro ⟨v, ⟨hv, hv0⟩, hvw⟩
-    simp only at hvw
     have hvt := hsph ⟨hv, hv0⟩
     refine ⟨hsrc ▸ hvw ▸ e.map_target hvt, ?_⟩
-    rw [normalMap_def]
+    rw [normalMap_def, MorseChart.normalizedChartTake_def]
     have : e (e.symm v) = v := e.right_inv hvt
     rw [hvw, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph] at this
     rw [← hv0, ← this]
@@ -299,20 +280,20 @@ and at which the normal map vanishes are finitely many. -/
 theorem finite_setOfPred_normalMap_eq_zero (h : hX.IsMorseSmale) (hf : IsMorse 𝓘(ℝ, E) f)
     (hqd : f q < d) {ρ : ℝ}
     (hρ : ∀ y ∈ φq.toChart.source, ‖φq.normalizedChart y‖ < ρ →
-      EuclideanSpace.take ((Nat.le_succ m).trans hk) (φq.normalizedChart y) = 0 →
+      φq.normalizedChartTake ((Nat.le_succ m).trans hk) y = 0 →
       y ∈ hX.flow.stableSet q) :
     {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 |
-      hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-        φq.toChart.source ∧
-      ‖φq.normalizedChart
-          (hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))‖ <
-        ρ ∧ hX.normalMap φ φq hk ε d w = 0}.Finite := by
+      hX.pushedMorseSphereMap φ hk ε d w ∈ φq.toChart.source ∧
+      ‖φq.normalizedChart (hX.pushedMorseSphereMap φ hk ε d w)‖ < ρ ∧
+        hX.normalMap φ φq hk ε d w = 0}.Finite := by
   have hfin := hX.finite_sphere_levelPoint_morseCellMap_mem_stableSet φ hφ hk hkp hε hdisc h hf
     (by rw [hmq]) hqd hd hgap
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   rintro w ⟨hw, hwρ, h0⟩
   rw [normalMap_def] at h0
-  exact ⟨w.property, hρ _ hw hwρ h0⟩
+  refine ⟨w.property, ?_⟩
+  rw [← pushedMorseSphereMap_apply]
+  exact hρ _ hw hwρ h0
 
 
 end Sphere
