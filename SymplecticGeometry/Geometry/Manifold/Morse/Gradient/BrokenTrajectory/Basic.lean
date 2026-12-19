@@ -36,7 +36,12 @@ adapt Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceComp` and its lemmas
 (`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`). They are injective, and
 when no level of `c` is a critical value, the boundary of the space of broken trajectories from `x`
-to `y` is the union of their images over the critical points `z` with `f y < f z < f x`.
+to `y` is the union of their images over the critical points `z` with `f y < f z < f x`. These
+two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` and
+`SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range`, adapt
+`TauCeti.IsAdaptedPseudoGradient.injective_morseBrokenTrajectorySpaceComp` and
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary_eq_iUnion_range`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
 
 ## Main declarations
 

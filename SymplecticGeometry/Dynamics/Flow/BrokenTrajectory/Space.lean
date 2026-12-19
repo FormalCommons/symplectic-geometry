@@ -46,6 +46,13 @@ The splitting of a point of the boundary, in
 `TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectoryRecords_eq_union` (in the file
 `TauCeti/Geometry/Manifold/Morse/Stable/Concatenation.lean`, section `Split`), with rest points
 in place of critical points and the boundary in place of the records that are not unbroken.
+The injectivity of the concatenation and the description of the boundary adapt Tau Ceti's
+`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`:
+`Flow.brokenTrajectorySpaceConcat_injective` adapts
+`TauCeti.IsAdaptedPseudoGradient.injective_morseBrokenTrajectorySpaceConcat`, and
+`Flow.brokenTrajectorySpaceBoundary_eq_iUnion_range` adapts
+`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpaceBoundary_eq_iUnion_range`, with rest
+points in place of critical points.
 
 ## Main declarations
 
@@ -66,7 +73,8 @@ In the namespace `Flow`:
 
 In the namespace `TauCeti`:
 
-* `concatLevelRecords_injective`: concatenation of records is injective.
+* `concatLevelRecords_injective`, `concatLevelRecords_inj`: concatenation of records is injective
+  in both arguments.
 
 ## References
 
@@ -82,15 +90,12 @@ namespace TauCeti
 
 variable {M : Type*} {f : M → ℝ} {ι : Type*} {p q r : M} {c : ι → ℝ}
 
-/-- **Concatenation of records is injective** when `f r ≤ f q ≤ f p`: the first record is the
-concatenation on the levels above `f q`, and the second one is the concatenation on the levels
-below `f q`. -/
+/-- **Concatenation of records is injective in both arguments** when `f r ≤ f q ≤ f p`: the first
+record is the concatenation on the levels above `f q`, and the second one is the concatenation on
+the levels below `f q`. -/
 theorem concatLevelRecords_injective (hq : ∀ i, c i ≠ f q) (hrq : f r ≤ f q) (hqp : f q ≤ f p) :
-    Function.Injective fun w : (c ⁻¹' Ioo (f q) (f p) → M) × (c ⁻¹' Ioo (f r) (f q) → M) ↦
-      concatLevelRecords c hq w.1 w.2 := by
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  simp only at h
-  simp only [Prod.mk.injEq]
+    Function.Injective2 (concatLevelRecords (p := p) (r := r) c hq) := by
+  intro a a' b b' h
   refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
   · have h' := congrFun h ⟨i, hrq.trans_lt i.property.1, i.property.2⟩
     rwa [concatLevelRecords_of_lt (i := ⟨i, _⟩) hq a b i.property.1,
@@ -98,6 +103,13 @@ theorem concatLevelRecords_injective (hq : ∀ i, c i ≠ f q) (hrq : f r ≤ f 
   · have h' := congrFun h ⟨i, i.property.1, i.property.2.trans_le hqp⟩
     rwa [concatLevelRecords_of_gt (i := ⟨i, _⟩) hq a b i.property.2,
       concatLevelRecords_of_gt (i := ⟨i, _⟩) hq a' b' i.property.2] at h'
+
+/-- When `f r ≤ f q ≤ f p`, two concatenations of records at `q` are equal if and only if their
+first records are equal and their second records are equal. -/
+theorem concatLevelRecords_inj (hq : ∀ i, c i ≠ f q) (hrq : f r ≤ f q) (hqp : f q ≤ f p)
+    {a b : c ⁻¹' Ioo (f q) (f p) → M} {a' b' : c ⁻¹' Ioo (f r) (f q) → M} :
+    concatLevelRecords c hq a a' = concatLevelRecords c hq b b' ↔ a = b ∧ a' = b' :=
+  (concatLevelRecords_injective hq hrq hqp).eq_iff
 
 end TauCeti
 
@@ -368,10 +380,9 @@ theorem brokenTrajectorySpaceConcat_injective (hz : ∀ i, c i ≠ f z) :
   rintro ⟨a, b⟩ ⟨a', b'⟩ h
   have h' := congrArg Subtype.val h
   simp only [coe_brokenTrajectorySpaceConcat_apply] at h'
-  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 <| concatLevelRecords_injective hz
+  obtain ⟨h₁, h₂⟩ := (concatLevelRecords_inj hz
     (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest b.property).le
-    (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest a.property).le
-    (a₁ := (a.val, b.val)) (a₂ := (a'.val, b'.val)) h'
+    (value_lt_of_mem_brokenTrajectorySpace hf hanti hrest a.property).le).1 h'
   exact Prod.ext (Subtype.ext h₁) (Subtype.ext h₂)
 
 /-- **Splitting a broken trajectory with at least two components at its first breaking point.**
