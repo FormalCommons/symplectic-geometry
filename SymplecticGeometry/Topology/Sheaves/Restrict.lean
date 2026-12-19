@@ -32,7 +32,8 @@ isomorphism, first for any open embedding in place of `ι`.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
-`functorCompMapIso`. The components of `functorCompMapIso` are those of the counit of Tau Ceti's
+`functorCompMapIso`; Tau Ceti's `Topology.IsOpenEmbedding.overPullbackSheafCongrIso` follows
+the same pattern. The components of `functorCompMapIso` are those of the counit of Tau Ceti's
 `Topology.IsOpenEmbedding.overEquivalence`, given by Mathlib's
 `TopologicalSpace.Opens.map_functor_eq'`.
 -/
@@ -68,6 +69,7 @@ variable {A}
 
 /-- On an open `V` of `X`, the isomorphism `pushforwardCompSheafPushforwardIso` at a sheaf `G` is
 the restriction map of `G` along the equality of `V` with the preimage of its image. -/
+@[simp]
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op := by
@@ -77,6 +79,7 @@ lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Op
 
 /-- On an open `V` of `X`, the inverse of `pushforwardCompSheafPushforwardIso` at a sheaf `G` is
 the restriction map of `G` along the equality of the preimage of the image of `V` with `V`. -/
+@[simp]
 lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op := by
