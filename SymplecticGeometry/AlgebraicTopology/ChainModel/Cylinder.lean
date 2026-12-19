@@ -320,21 +320,24 @@ def cylinderSubcomplex :
 variable {X}
 
 /-- The subcomplex of `s × Δ¹` in the cylinder. -/
+@[simp]
 theorem cylinderSubcomplex_interval (s : X.Idx) :
     X.cylinderSubcomplex (interval s) = (X.subcomplex s).orderedProdLex ⊤ :=
   (rfl)
 
-/-- The subcomplex of `s × {0}` in the cylinder. -/
+/-- The subcomplex of `s × {0}` in the cylinder is the copy `a ↦ (a, 0)` of the subcomplex
+of `s`. -/
+@[simp]
 theorem cylinderSubcomplex_atZero (s : X.Idx) :
-    X.cylinderSubcomplex (atZero s) =
-      (X.subcomplex s).orderedProdLex (PreAbstractSimplicialComplex.simplex {0}) :=
-  (rfl)
+    X.cylinderSubcomplex (atZero s) = (X.subcomplex s).map fun a => toLex (a, (0 : Fin 2)) :=
+  orderedProdLex_simplex_singleton (K := X.subcomplex s) (0 : Fin 2)
 
-/-- The subcomplex of `σ × {1}` in the cylinder. -/
+/-- The subcomplex of `σ × {1}` in the cylinder is the copy `a ↦ (a, 1)` of the simplex `σ`. -/
+@[simp]
 theorem cylinderSubcomplex_atOne (σ : Face X.triangulation.K) :
-    X.cylinderSubcomplex (atOne σ) = (PreAbstractSimplicialComplex.simplex σ.val).orderedProdLex
-      (PreAbstractSimplicialComplex.simplex {1}) :=
-  (rfl)
+    X.cylinderSubcomplex (atOne σ) =
+      (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) :=
+  orderedProdLex_simplex_singleton (K := PreAbstractSimplicialComplex.simplex σ.val) (1 : Fin 2)
 
 /-- The boundary subcomplex of the subcomplex of `s × Δ¹`: the case `interval s` of
 `mem_pseudomanifoldBoundary_cylinderSubcomplex_iff`. -/
@@ -342,60 +345,45 @@ private theorem mem_pseudomanifoldBoundary_cylinderSubcomplex_interval_iff (s : 
     (τ : Finset (X.triangulation.ι ×ₗ Fin 2)) :
     τ ∈ (X.cylinderSubcomplex (interval s)).pseudomanifoldBoundary (interval s).dim ↔
       ∃ d < interval s, τ ∈ X.cylinderSubcomplex d := by
-  have lower : ∀ {K : PreAbstractSimplicialComplex X.triangulation.ι} {ρ ρ' : Finset _},
-      ρ' ∈ K → ρ.Nonempty → ρ ⊆ ρ' → ρ ∈ K := fun h hne hsub =>
-    (PreAbstractSimplicialComplex.isRelLowerSet_faces _ h).2 hsub hne
-  rw [cylinderSubcomplex_interval, dim_interval, ← simplex_univ]
-  refine (mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (X.isPseudomanifold s).isPure
-    (V := (Finset.univ : Finset (Fin 2))) (l := 1) (by simp)).trans ⟨?_, ?_⟩
-  · rintro (hτ | hτ)
+  rw [cylinderSubcomplex_interval, dim_interval,
+    mem_pseudomanifoldBoundary_orderedProdLex_top_iff (X.isPseudomanifold s).isPure]
+  constructor
+  · rintro (hτ | hτ | hτ)
     · have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
       obtain ⟨t, ht, hτt⟩ := (X.mem_pseudomanifoldBoundary_iff s _).mp h.1
       exact ⟨interval t, interval_lt_interval_iff.mpr ht,
-        (mem_orderedProdLex_iff_of_mem hτ).mpr ⟨hτt, (simplex_univ (ι := Fin 2)) ▸ h.2⟩⟩
-    · have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
-      obtain ⟨hne, hsub⟩ := mem_simplexBoundary.mp h.2
-      have hfst : (τ.image ofLex).image Prod.fst ∈ X.triangulation.K :=
-        X.subcomplex_le s h.1
-      by_cases h1 : (1 : Fin 2) ∈ (τ.image ofLex).image Prod.snd
-      · have h0 : (0 : Fin 2) ∉ (τ.image ofLex).image Prod.snd := fun h0 =>
-          hsub.ne (Finset.eq_univ_of_forall fun i => by fin_cases i <;> assumption)
-        have hfne : ((τ.image ofLex).image Prod.fst).Nonempty :=
-          (Finset.image_nonempty.mp hne).image _
-        refine ⟨atOne ⟨_, hfst⟩, atOne_lt_interval_iff.mpr h.1,
-          (mem_orderedProdLex_iff_of_mem hτ).mpr ⟨self_mem_simplex.mpr hfne,
-            mem_simplex.mpr ⟨hne, fun (i : Fin 2) hi => ?_⟩⟩⟩
-        fin_cases i
-        · exact absurd hi h0
-        · exact Finset.mem_singleton_self _
-      · refine ⟨atZero s, atZero_lt_interval_iff.mpr le_rfl,
-          (mem_orderedProdLex_iff_of_mem hτ).mpr
-            ⟨h.1, mem_simplex.mpr ⟨hne, fun (i : Fin 2) hi => ?_⟩⟩⟩
-        fin_cases i
-        · exact Finset.mem_singleton_self _
-        · exact absurd hi h1
+        (mem_orderedProdLex_iff_of_mem hτ).mpr ⟨hτt, h.2⟩⟩
+    · exact ⟨atZero s, atZero_lt_interval_iff.mpr le_rfl, by rwa [cylinderSubcomplex_atZero]⟩
+    · rw [← orderedProdLex_simplex_singleton] at hτ
+      have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
+      have hne : ((τ.image ofLex).image Prod.fst).Nonempty :=
+        (Finset.image_nonempty.mp (mem_simplex.mp h.2).1).image _
+      refine ⟨atOne ⟨_, X.subcomplex_le s h.1⟩, atOne_lt_interval_iff.mpr h.1, ?_⟩
+      rw [cylinderSubcomplex_atOne, ← orderedProdLex_simplex_singleton]
+      exact (mem_orderedProdLex_iff_of_mem hτ).mpr ⟨self_mem_simplex.mpr hne, h.2⟩
   · rintro ⟨c, hc, hτ⟩
     cases c with
     | interval t =>
       have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
-      refine Or.inl ((mem_orderedProdLex_iff_of_mem hτ).mpr
+      exact Or.inl ((mem_orderedProdLex_iff_of_mem hτ).mpr
         ⟨(X.mem_pseudomanifoldBoundary_iff s _).mpr ⟨t, interval_lt_interval_iff.mp hc, h.1⟩,
-          (simplex_univ (ι := Fin 2)) ▸ h.2⟩)
+          h.2⟩)
     | atZero t =>
+      rw [cylinderSubcomplex_atZero, ← orderedProdLex_simplex_singleton] at hτ
       have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
-      obtain ⟨hne, hsub⟩ := mem_simplex.mp h.2
-      refine Or.inr ((mem_orderedProdLex_iff_of_mem hτ).mpr
-        ⟨X.subcomplex_mono (atZero_lt_interval_iff.mp hc) h.1,
-          mem_simplexBoundary.mpr ⟨hne, ?_⟩⟩)
-      exact hsub.trans_ssubset (show ({0} : Finset (Fin 2)) ⊂ Finset.univ by decide)
+      refine Or.inr (Or.inl ?_)
+      rw [← orderedProdLex_simplex_singleton]
+      exact (mem_orderedProdLex_iff_of_mem hτ).mpr
+        ⟨X.subcomplex_mono (atZero_lt_interval_iff.mp hc) h.1, h.2⟩
     | atOne ρ =>
+      rw [cylinderSubcomplex_atOne, ← orderedProdLex_simplex_singleton] at hτ
       have h := (mem_orderedProdLex_iff_of_mem hτ).mp hτ
-      obtain ⟨hne, hsub⟩ := mem_simplex.mp h.2
-      obtain ⟨hne', hsub'⟩ := mem_simplex.mp h.1
-      refine Or.inr ((mem_orderedProdLex_iff_of_mem hτ).mpr
-        ⟨lower (atOne_lt_interval_iff.mp hc) hne' hsub',
-          mem_simplexBoundary.mpr ⟨hne, ?_⟩⟩)
-      exact hsub.trans_ssubset (show ({1} : Finset (Fin 2)) ⊂ Finset.univ by decide)
+      obtain ⟨hne, hsub⟩ := mem_simplex.mp h.1
+      refine Or.inr (Or.inr ?_)
+      rw [← orderedProdLex_simplex_singleton]
+      exact (mem_orderedProdLex_iff_of_mem hτ).mpr
+        ⟨(PreAbstractSimplicialComplex.isRelLowerSet_faces _
+          (atOne_lt_interval_iff.mp hc)).2 hsub hne, h.2⟩
 
 /-- The boundary subcomplex of the subcomplex of each stratum `c` of the cylinder, as a
 pseudomanifold of dimension `c.dim`, is the union of the subcomplexes of the strata below `c`. -/
@@ -504,12 +492,6 @@ noncomputable def cylinder : PLCell.{u} where
       simp [hne, hx, and_comm]
   closure_preimage_singleton c := by
     have hcl := Convexity.StdSimplex.closure_setOfPred_support_eq (ι := Fin 2)
-    have h0 : ∀ t : Convexity.StdSimplex ℝ (Fin 2), t.weights.support = {0} ↔ t.weights 1 = 0 :=
-      fun t => t.support_weights_nonempty.subset_singleton_iff.symm.trans
-        t.support_weights_subset_singleton_zero_iff
-    have h1 : ∀ t : Convexity.StdSimplex ℝ (Fin 2), t.weights.support = {1} ↔ t.weights 0 = 0 :=
-      fun t => t.support_weights_nonempty.subset_singleton_iff.symm.trans
-        t.support_weights_subset_singleton_one_iff
     cases c with
     | interval s =>
       have e1 : X.cylinderStratum ⁻¹' {interval s} =
@@ -527,7 +509,9 @@ noncomputable def cylinder : PLCell.{u} where
       have e1 : X.cylinderStratum ⁻¹' {atZero s} =
           (X.stratum ⁻¹' {s}) ×ˢ {t | t.weights.support = {0}} := by
         ext p
-        simp [h0, and_comm]
+        simp only [mem_preimage, mem_singleton_iff, mem_prod, mem_ofPred_eq,
+          cylinderStratum_eq_atZero_iff,
+          Convexity.StdSimplex.support_weights_eq_singleton_zero_iff, and_comm]
       have e2 : X.cylinderStratum ⁻¹' Iic (atZero s) =
           (X.stratum ⁻¹' Iic s) ×ˢ {t | t.weights.support ⊆ {0}} := by
         ext p
@@ -539,7 +523,9 @@ noncomputable def cylinder : PLCell.{u} where
           (X.triangulation.e.symm ⁻¹' {y | y.val.support = σ.val}) ×ˢ
             {t | t.weights.support = {1}} := by
         ext p
-        simp [h1, and_comm]
+        simp only [mem_preimage, mem_singleton_iff, mem_prod, mem_ofPred_eq,
+          cylinderStratum_eq_atOne_iff,
+          Convexity.StdSimplex.support_weights_eq_singleton_one_iff, and_comm]
       have e2 : X.cylinderStratum ⁻¹' Iic (atOne σ) =
           (X.triangulation.e.symm ⁻¹' {y | y.val.support ⊆ σ.val}) ×ˢ
             {t | t.weights.support ⊆ {1}} := by
@@ -588,6 +574,11 @@ theorem cylinder_stratum (p : X.cylinder) :
 theorem cylinder_top : (⊤ : X.cylinder.Idx) = (interval ⊤ : X.CylinderIdx) :=
   (rfl)
 
+/-- The subcomplexes of the strata of the cylinder of a cell are given by `cylinderSubcomplex`. -/
+theorem cylinder_subcomplex (c : X.cylinder.Idx) :
+    X.cylinder.subcomplex c = X.cylinderSubcomplex (c : X.CylinderIdx) :=
+  (rfl)
+
 /-- The subcomplex of the stratum `s × Δ¹` of the cylinder is the staircase product of the
 subcomplex of `s` with the full complex on `Fin 2`. -/
 @[simp]
@@ -602,7 +593,7 @@ subcomplex of `s`. -/
 theorem cylinder_subcomplex_atZero (s : X.Idx) :
     X.cylinder.subcomplex (atZero s : X.CylinderIdx) =
       (X.subcomplex s).map fun a => toLex (a, (0 : Fin 2)) :=
-  orderedProdLex_simplex_singleton (K := X.subcomplex s) (0 : Fin 2)
+  cylinderSubcomplex_atZero s
 
 /-- The subcomplex of the stratum `σ × {1}` of the cylinder is the copy `a ↦ (a, 1)` of the
 simplex `σ`. -/
@@ -610,7 +601,7 @@ simplex `σ`. -/
 theorem cylinder_subcomplex_atOne (σ : Face X.triangulation.K) :
     X.cylinder.subcomplex (atOne σ : X.CylinderIdx) =
       (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) :=
-  orderedProdLex_simplex_singleton (K := PreAbstractSimplicialComplex.simplex σ.val) (1 : Fin 2)
+  cylinderSubcomplex_atOne σ
 
 /-- The dimensions of the strata of the cylinder are given by `CylinderIdx.dim`. -/
 theorem cylinder_dim (c : X.cylinder.Idx) :
