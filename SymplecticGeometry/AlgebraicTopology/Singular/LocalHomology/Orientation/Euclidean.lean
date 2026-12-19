@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 public import TauCeti.Geometry.Manifold.Orientation.Euclidean
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 
 /-!
 # The standard homological orientation of `ℝᵐ`
@@ -77,10 +77,8 @@ theorem euclideanSpace_zero :
 sign `+1`. -/
 theorem euclideanSpace_zero_eq_ofUnits :
     euclideanSpace 0 = ofUnits finrank_euclideanSpace_fin 1 := by
-  rw [euclideanSpace_zero, Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits]
-  congr 1
-  funext x
-  rw [Pi.one_apply, ite_eq_left]
+  rw [euclideanSpace_zero]
+  refine Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits_one _ fun x ↦ ?_
   rw [Manifold.Orientation.orientationAt_euclideanSpace, Basis.orientation_isEmpty]
   -- The two sides are `positiveOrientation` for the module structures of `ℝ⁰` and of its
   -- tangent space at `x`, a type synonym of `ℝ⁰` whose instances are those of `ℝ⁰`.

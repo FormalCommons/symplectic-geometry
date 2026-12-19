@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 
@@ -56,6 +57,17 @@ are read off from the same cross ratios. So a second triple sees `C.median q` ex
 well defined bijection `TreeCurve.componentEquiv : C.V ≃ C'.V`. It preserves coincidences of
 projections and, by the description of the component of a mark above, the components of the marks.
 
+The bijection of components also preserves betweenness in the trees
+(`TreeCurve.isBetween_componentEquiv_iff`). If three labels see `a` and `x ≠ a`, two of their
+marks project to the same point of `x`, and that point is the flag point on `x` toward `a`: a
+mark that projects elsewhere on `x` projects onto `a` at the flag point toward `x`, and two marks
+cannot do so. A component `x` other than `a` and `b` lies between them exactly when the flag
+points on `x` toward `a` and toward `b` differ (`TreeCurve.isBetween_iff_flagPointToward_ne`), so
+betweenness is read off from coincidences of projections, which the bijection preserves. A
+bijection between the vertices of acyclic Serre graphs that preserves betweenness extends to an
+isomorphism of the graphs (`TauCeti.SerreGraph.Iso.ofIsBetween`); here this gives
+`TreeCurve.serreGraphIso`, which therefore preserves the darts crossed between two components.
+
 The proof of `TreeCurve.exists_ne_crosses` adapts that of Tau Ceti's
 `TauCeti.NodalGluing.Marking.exists_ne_apply_eq_of_isTree` to the set of components beyond a
 branch: a farthest component of the set has one branch
@@ -72,6 +84,8 @@ and third of the four points.
   a fourth.
 * `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv`: the bijection of components of
+  stable trees with the same cross ratios.
+* `SymplecticGeometry.StableCurve.TreeCurve.serreGraphIso`: the isomorphism of the Serre graphs of
   stable trees with the same cross ratios.
 
 ## Main results
@@ -105,6 +119,11 @@ and third of the four points.
   `injective_pointToward_componentEquiv_iff`, `pointToward_componentEquiv_eq_iff`,
   `componentEquiv_fst_marking_point`: the bijection of components matches medians, the triples
   that see a component, coincidences of projections, and the components of the marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.isBetween_componentEquiv_iff`: the bijection of
+  components preserves betweenness.
+* `SymplecticGeometry.StableCurve.TreeCurve.serreGraphIso_equivV`,
+  `crosses_serreGraphIso_iff`: the isomorphism of Serre graphs extends the bijection of components
+  and preserves the darts crossed between two components.
 
 ## References
 
@@ -312,6 +331,25 @@ theorem eq_of_injective_pointToward {q : Fin 3 → L} {v w : C.V}
     | exact absurd (hw (h0.trans h1.symm)) (by decide)
     | exact absurd (hw (h0.trans h2.symm)) (by decide)
     | exact absurd (hw (h1.trans h2.symm)) (by decide)
+
+/-- **Two marks of a triple coincide away from the component it sees.** If three labels `q` see
+`a`, then on every other component `x` the marks of two of them project to the same point. -/
+theorem exists_pointToward_eq_of_injective_pointToward {q : Fin 3 → L} {a x : C.V}
+    (hq : Injective fun k ↦ C.pointToward a (q k)) (hxa : x ≠ a) :
+    ∃ k l, C.pointToward x (q k) = C.pointToward x (q l) ∧ k ≠ l :=
+  not_injective_iff.1 fun hx ↦ hxa (eq_of_injective_pointToward hx hq)
+
+/-- **The flag point toward the component seen by a triple.** If three labels `q` see `a`, and
+the marks of two of them project to the same point of another component `x`, then that point is
+the flag point on `x` toward `a`. -/
+theorem pointToward_eq_flagPointToward_of_injective_pointToward {q : Fin 3 → L} {a x : C.V}
+    (hq : Injective fun k ↦ C.pointToward a (q k)) (hxa : x ≠ a) {k l : Fin 3} (hkl : k ≠ l)
+    (h : C.pointToward x (q k) = C.pointToward x (q l)) :
+    C.pointToward x (q k) = C.flagPointToward x a := by
+  by_contra hne
+  -- Otherwise both marks would project onto `a` at the flag point toward `x`.
+  exact hkl (hq ((pointToward_eq_flagPointToward_of_pointToward_ne hxa hne).trans
+    (pointToward_eq_flagPointToward_of_pointToward_ne hxa (h ▸ hne)).symm))
 
 /-- **The component of a mark is seen by the projections.** On a stable tree of spheres, the mark
 of `i` lies on the component `v` exactly when the mark of every other label projects onto `v` to a
@@ -583,6 +621,63 @@ theorem componentEquiv_fst_marking_point (i : L) :
   refine ((fst_marking_point_eq_iff hC').2 fun j hji ↦ ?_).symm
   rw [Ne, pointToward_componentEquiv_eq_iff]
   exact (fst_marking_point_eq_iff hC).1 rfl j hji
+
+open TauCeti NodalGluing
+
+/-- **The bijection of components preserves betweenness.** A component `x` lies between `a` and
+`b` in `C` exactly when its image lies between the images of `a` and `b` in `C'`. -/
+@[simp]
+theorem isBetween_componentEquiv_iff {a x b : C.V} :
+    (serreGraph C'.data).IsBetween (componentEquiv hC hC' h a) (componentEquiv hC hC' h x)
+      (componentEquiv hC hC' h b) ↔ (serreGraph C.data).IsBetween a x b := by
+  rcases eq_or_ne x a with rfl | hxa
+  · exact iff_of_true (SerreGraph.isBetween_left (C'.isTree.nonempty_path _ _))
+      (SerreGraph.isBetween_left (C.isTree.nonempty_path _ _))
+  rcases eq_or_ne x b with rfl | hxb
+  · exact iff_of_true (SerreGraph.isBetween_right (C'.isTree.nonempty_path _ _))
+      (SerreGraph.isBetween_right (C.isTree.nonempty_path _ _))
+  -- The flag points on `x` toward `a` and toward `b` are the common projections of two of the
+  -- labels that see `a`, and of two of those that see `b`; both trees have these coincidences.
+  obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC a
+  obtain ⟨r, hr⟩ := exists_embedding_injective_pointToward hC b
+  obtain ⟨k, l, hq', hkl⟩ := exists_pointToward_eq_of_injective_pointToward hq hxa
+  obtain ⟨k', l', hr', hkl'⟩ := exists_pointToward_eq_of_injective_pointToward hr hxb
+  have hφ := (componentEquiv hC hC' h).injective
+  rw [isBetween_iff_flagPointToward_ne hxa hxb,
+    isBetween_iff_flagPointToward_ne (hφ.ne hxa) (hφ.ne hxb),
+    ← pointToward_eq_flagPointToward_of_injective_pointToward hq hxa hkl hq',
+    ← pointToward_eq_flagPointToward_of_injective_pointToward hr hxb hkl' hr',
+    ← pointToward_eq_flagPointToward_of_injective_pointToward
+      (injective_pointToward_componentEquiv_iff.2 hq) (hφ.ne hxa) hkl
+      (pointToward_componentEquiv_eq_iff.2 hq'),
+    ← pointToward_eq_flagPointToward_of_injective_pointToward
+      (injective_pointToward_componentEquiv_iff.2 hr) (hφ.ne hxb) hkl'
+      (pointToward_componentEquiv_eq_iff.2 hr'),
+    Ne, Ne, pointToward_componentEquiv_eq_iff]
+
+variable (hC hC' h) in
+/-- **The isomorphism of Serre graphs of stable trees with the same cross ratios.** For stable
+trees `C` and `C'` with the same cross ratios, the isomorphism of their Serre graphs whose map of
+components is `componentEquiv` (`serreGraphIso_equivV`): it preserves betweenness, so it sends
+the two ends of each dart of `C` to the two ends of a dart of `C'`. -/
+def serreGraphIso : (serreGraph C.data).Iso (serreGraph C'.data) :=
+  SerreGraph.Iso.ofIsBetween C.isTree.isAcyclic C'.isTree.isAcyclic (componentEquiv hC hC' h)
+    fun _ _ _ ↦ isBetween_componentEquiv_iff
+
+/-- The map of components of `serreGraphIso` is the bijection of components. -/
+@[simp]
+theorem serreGraphIso_equivV : (serreGraphIso hC hC' h).equivV = componentEquiv hC hC' h :=
+  SerreGraph.Iso.ofIsBetween_equivV _ _ _ _
+
+/-- **The isomorphism of Serre graphs preserves crossings.** The image of a dart `e` under
+`serreGraphIso` is crossed from the image of `a` to the image of `b` exactly when `e` is crossed
+from `a` to `b`. -/
+@[simp]
+theorem crosses_serreGraphIso_iff {a b : C.V} {e : (serreGraph C.data).E} :
+    (serreGraph C'.data).Crosses (componentEquiv hC hC' h a) (componentEquiv hC hC' h b)
+      ((serreGraphIso hC hC' h).equivE e) ↔ (serreGraph C.data).Crosses a b e := by
+  rw [← serreGraphIso_equivV]
+  exact (serreGraphIso hC hC' h).crosses_equivV_iff
 
 end SameCrossRatios
 
