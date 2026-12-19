@@ -155,13 +155,15 @@ in `e`, that function depends on `e₀` as well as on `u₀`. The term `e Re (u 
 * `SymplecticGeometry.StableMap.isComplexAntilinear_linearization`: at a zero of the thickened
   operator its values are antilinear (`isComplexAntilinear_sectionDeriv`).
 * `SymplecticGeometry.StableMap.Perturbation.comp` and the sum of two perturbation terms: a term
-  read on other parameters through a continuous linear map, and the pointwise sum, so that the
-  terms of several thickening data become one term on the product of their parameter spaces.
+  read on other parameters through a continuous linear map, and the pointwise sum, which makes
+  the perturbation terms an additive commutative monoid, so that the terms of several thickening
+  data become one term on the product of their parameter spaces.
 
 ## Regular points
 
-`SymplecticGeometry.StableMap.IsRegularAt d η u₀ e₀`, for the nodes `d` of the curve: `(u₀, e₀)`
-is a zero of the thickened operator, and every smooth section along `u₀` with antilinear values
+`SymplecticGeometry.StableMap.IsRegularAt d η u₀ e₀`, for the nodes `d` of the curve: `u₀` is
+smooth on each component, `(u₀, e₀)` is a zero of the thickened operator, and every smooth
+section along `u₀` with antilinear values
 is the vertical linearization along a smooth family through `(u₀, e₀)` whose maps agree at the
 two points of each node. Its docstring says how smoothness of a section is read and why the
 structure is fixed, so that for a family of structures the parameter is not varied.
@@ -1000,6 +1002,15 @@ theorem toFun_add (η η' : Perturbation C E J) (u : (Σ i, C i) → M) (z : Σ 
     (η + η').toFun u z = η.toFun u z + η'.toFun u z :=
   (rfl)
 
+/-- The perturbation terms with parameters in `E` form an additive commutative monoid under the
+pointwise sum, so that finite sums of terms can be written. -/
+instance : AddCommMonoid (Perturbation C E J) where
+  add_assoc η η' η'' := by ext1; funext u z; simp [add_assoc]
+  zero_add η := by ext1; funext u z; simp
+  add_zero η := by ext1; funext u z; simp
+  add_comm η η' := by ext1; funext u z; simp [add_comm]
+  nsmul := nsmulRec
+
 /-- A perturbation term read on other parameters: for a continuous linear map `f : E₁ →L[ℝ] E`,
 the term `(η.comp f) u z e = η u z (f e)`. With the projections of a product of parameter
 spaces, it reads the term of one thickening datum on the parameters of several. -/
@@ -1028,6 +1039,23 @@ theorem toFun_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E�
     (η : Perturbation C E J) (f : E₁ →L[ℝ] E) (u : (Σ i, C i) → M) (z : Σ i, C i) :
     (η.comp f).toFun u z = (η.toFun u z).comp f :=
   (rfl)
+
+/-- Reading a sum of perturbation terms on other parameters reads each term. -/
+@[simp]
+theorem add_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
+    (η η' : Perturbation C E J) (f : E₁ →L[ℝ] E) : (η + η').comp f = η.comp f + η'.comp f := by
+  ext1; funext u z; simp [ContinuousLinearMap.add_comp]
+
+/-- The zero perturbation term read on other parameters is zero. -/
+@[simp]
+theorem zero_comp {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] (f : E₁ →L[ℝ] E) :
+    (0 : Perturbation C E J).comp f = 0 := by
+  ext1; funext u z; simp
+
+/-- Reading a perturbation term through the identity of its parameter space changes nothing. -/
+@[simp]
+theorem comp_id (η : Perturbation C E J) : η.comp (.id ℝ E) = η := by
+  ext1; funext u z; simp
 
 /-- **The derivative of a perturbation term depends only on the first-order data.** Along two
 smooth families `t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the
@@ -1215,10 +1243,11 @@ section Regular
 variable {Flag : Type*}
 
 /-- A point `(u₀, e₀)` of the thickened Cauchy–Riemann operator `(u, e) ↦ ∂bar_J u + η u e` on
-the nodal curve with nodes `d` is **regular** when it is a zero of the operator and its vertical
-linearization is onto: every smooth section `s z : T_z C →L[ℝ] T_{u₀ z} M` along `u₀` whose
-values are antilinear, for the complex structure of the component of `z` and `J (u₀ z)`, is the
-vertical linearization `linearization η u e` along a smooth family `t ↦ (u t, e t)` through
+the nodal curve with nodes `d` is **regular** when `u₀` is smooth on each component, `(u₀, e₀)`
+is a zero of the operator and its vertical linearization is onto: every smooth section
+`s z : T_z C →L[ℝ] T_{u₀ z} M` along `u₀` whose values are antilinear, for the complex
+structure of the component of `z` and `J (u₀ z)`, is the vertical linearization
+`linearization η u e` along a smooth family `t ↦ (u t, e t)` through
 `(u₀, e₀)` whose maps take equal values at the two points of each node.
 
 *Domain and codomain.* This is Pardon's surjectivity of the vertical linearization on smooth
@@ -1232,7 +1261,9 @@ of total spaces `v ↦ (u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd)` from the
 tangent bundle of `C i` to that of `M`. A fibrewise linear map of vector bundles is smooth
 exactly when it is a smooth section of the bundle of linear maps between them (in local
 trivializations both say that the matrix entries are smooth), so this is the usual smoothness
-of a section of `Hom(TC, u₀*TM)`; it also forces `u₀` to be smooth on each component.
+of a section of `Hom(TC, u₀*TM)`. The smoothness of `u₀` is assumed separately, as in Pardon's
+definition: without it, the condition on sections would hold vacuously at a map that is not
+smooth, since no section along such a map is smooth in this sense.
 
 *The parameter direction.* The structure `J` is fixed. For a family `Jfam : P → _` of
 structures, regularity of a point with parameter `p` is `IsRegularAt` for `J := Jfam p`: the
@@ -1246,6 +1277,7 @@ dimension; and at the ends `p = 0, 1` the regular points are those of the atlase
 proof of Pardon's Lemma 9.3.2 asks, with transversality along the boundary included. -/
 def IsRegularAt (d : NodalGluing.FlagPairData ι Flag C) (η : Perturbation C E J)
     (u₀ : (Σ i, C i) → M) (e₀ : E) : Prop :=
+  (∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) ∧
   (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
     ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
       (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
@@ -1258,12 +1290,13 @@ def IsRegularAt (d : NodalGluing.FlagPairData ι Flag C) (η : Perturbation C E 
         ContDiff ℝ ∞ e ∧ (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
         ∀ z, linearization η u e z = s z
 
-/-- The characterization of a regular point: a zero of the thickened operator at which every
-smooth antilinear section along the map is the vertical linearization along a smooth family
-through the point that respects the nodes. -/
+/-- The characterization of a regular point: a zero of the thickened operator, smooth on each
+component, at which every smooth antilinear section along the map is the vertical linearization
+along a smooth family through the point that respects the nodes. -/
 theorem isRegularAt_iff {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbation C E J}
     {u₀ : (Σ i, C i) → M} {e₀ : E} :
-    IsRegularAt d η u₀ e₀ ↔ (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
+    IsRegularAt d η u₀ e₀ ↔ (∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) ∧
+      (∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0) ∧
       ∀ s : ∀ z : Σ i, C i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z),
         (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
           (⟨u₀ ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
@@ -1291,8 +1324,8 @@ theorem IsRegularAt.comp_fst_add_comp_snd {d : NodalGluing.FlagPairData ι Flag 
   have key (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
       (η.comp (.fst ℝ E E₁) + η'.comp (.snd ℝ E E₁)).toFun u z (e, 0) = η.toFun u z e := by
     simp
-  obtain ⟨h0, hs⟩ := h
-  refine ⟨fun z ↦ by rw [key]; exact h0 z, fun s hsm hsa ↦ ?_⟩
+  obtain ⟨hsmooth, h0, hs⟩ := h
+  refine ⟨hsmooth, fun z ↦ by rw [key]; exact h0 z, fun s hsm hsa ↦ ?_⟩
   obtain ⟨u, e, hu0, he0, hu, he, hnode, hlin⟩ := hs s hsm hsa
   refine ⟨u, fun t ↦ (e t, 0), hu0, Prod.ext he0 rfl, hu, he.prodMk contDiff_const, hnode,
     fun z ↦ ?_⟩
