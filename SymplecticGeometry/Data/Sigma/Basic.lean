@@ -14,7 +14,9 @@ import Mathlib.Data.Subtype
 `Sigma.map f₁ f₂` sends a pair `⟨a, b⟩` of a dependent pair type to `⟨f₁ a, f₂ a b⟩`. Mathlib
 states this only on pairs written out (`Sigma.map_mk`), so `simp` cannot reduce the first or the
 second component of `Sigma.map f₁ f₂ x` for a pair `x` that is not of that form. This file adds the
-two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`. It also records that
+two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`. Mathlib has no lemma
+that composes two `Sigma.map`s of types; `Sigma.map_map_eq_map` is one that allows the fibre maps
+to be transports along equalities of indices, such as `cast`. The file also records that
 restricting the index of a dependent pair type to a subtype, by `Sigma.map Subtype.val`, is
 injective, once or twice over.
 
@@ -22,6 +24,8 @@ injective, once or twice over.
 
 * `Sigma.fst_map`: `(Sigma.map f₁ f₂ x).1 = f₁ x.1`.
 * `Sigma.snd_map`: `(Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2`.
+* `Sigma.map_map_eq_map`: `Sigma.map g₁ g₂ (Sigma.map f₁ f₂ x) = Sigma.map k₁ k₂ x` when
+  `g₁ ∘ f₁` agrees with `k₁` and the composite of the fibre maps agrees with `k₂` up to `HEq`.
 * `Sigma.map_val_injective`: a point of a dependent pair type whose index is restricted to a
   subtype is determined by its image in the original one.
 * `Sigma.map_val_map_val_injective`: a point of a twice restricted dependent pair type is
@@ -43,6 +47,17 @@ lemma fst_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)
 @[simp]
 lemma snd_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)) (x : Sigma β₁) :
     (Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2 := rfl
+
+/-- Applying `Sigma.map f₁ f₂` and then `Sigma.map g₁ g₂` is applying `Sigma.map k₁ k₂`, for any
+`k₁` that agrees with `g₁ ∘ f₁` and any `k₂` that agrees, up to `HEq`, with the composite of the
+fibre maps. Fibre maps that transport along equalities of indices, such as `cast`, meet the
+second hypothesis by `cast_heq`. -/
+theorem map_map_eq_map {α₃ : Type*} {β₃ : α₃ → Type*} {f₁ : α₁ → α₂}
+    {f₂ : ∀ a, β₁ a → β₂ (f₁ a)} {g₁ : α₂ → α₃} {g₂ : ∀ a, β₂ a → β₃ (g₁ a)} {k₁ : α₁ → α₃}
+    {k₂ : ∀ a, β₁ a → β₃ (k₁ a)} (h₁ : ∀ a, g₁ (f₁ a) = k₁ a)
+    (h₂ : ∀ a b, g₂ (f₁ a) (f₂ a b) ≍ k₂ a b) (x : Sigma β₁) :
+    Sigma.map g₁ g₂ (Sigma.map f₁ f₂ x) = Sigma.map k₁ k₂ x :=
+  Sigma.ext (h₁ x.1) (h₂ x.1 x.2)
 
 /-- **A point of a disjoint union restricted to a subtype of the index is determined by its image
 in the original one.** -/

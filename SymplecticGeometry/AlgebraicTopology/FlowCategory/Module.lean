@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # Flow modules
@@ -31,7 +32,7 @@ come from the faces of `σ` omitting an interior vertex.
   `Triple.face` are the triples that the product and face maps start from, and
   `Triple.IsProd`, `Triple.IsFace` say that given triples are these. The embeddings
   `Triple.IsProd.embLeft`, `Triple.IsProd.embRight` and `Triple.IsFace.emb` carry the vertices
-  of the source triples into those of the target. `Triple.IsFace.emb_trans_emb` is the
+  of the source triples into those of the target. `Triple.IsFace.emb_emb` is the
   simplicial identity for the embeddings of two face maps; `Triple.IsProd.embLeft_embLeft` and
   the lemmas after it say how the embeddings compose in the other identities of a flow module.
 * `FlowModule P C`: a flow module in a monoidal category `C`, given by its objects, its product
@@ -107,8 +108,8 @@ lemma sigma_map_cast_sigma_map_cast {α β γ : Type*} {u : α → Z.obj (op ⦋
     Sigma.map g (fun y ↦ P.cast (hg y)) (Sigma.map f (fun a ↦ P.cast (hf a)) x) =
       (Sigma.map k (fun a ↦ P.cast ((hf a).trans ((hg _).trans (congrArg w (hgf a))))) x :
         Σ c, P.P (w c)) :=
-  Sigma.ext (hgf x.1) ((cast_heq (hg _) _).trans ((cast_heq (hf _) _).trans
-    (cast_heq ((hf _).trans ((hg _).trans (congrArg w (hgf _)))) _).symm))
+  Sigma.map_map_eq_map hgf (fun _ _ ↦ (cast_heq _ _).trans ((cast_heq _ _).trans
+    (cast_heq _ _).symm)) x
 
 /-- A set of vertices with generators over them, carried along `f` and then along `g`, is the
 set carried along a map `k` that agrees with `g ∘ f`. -/
@@ -500,11 +501,11 @@ lemma IsFace.q_heq (h : t.IsFace k t') : t'.q ≍ t.q := by
 `j < k` of `t.σ`, first `k` and then `j`, or first `j` and then `k - 1`, gives the same embedding
 of the vertices of `t₂.σ` into those of `t.σ`. It is `Fin.omitOrderEmb_trans_omitOrderEmb` read
 through the casts in `IsFace.emb`. -/
-lemma IsFace.emb_trans_emb {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
-    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) :
-    h₂.emb.trans h₁.emb = h₄.emb.trans h₃.emb := by
-  refine RelEmbedding.ext fun i ↦ Fin.ext ?_
-  simp only [RelEmbedding.coe_trans, Function.comp_apply, IsFace.val_emb]
+lemma IsFace.emb_emb {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂) (i : Fin (t₂.n + 1)) :
+    h₁.emb (h₂.emb i) = h₃.emb (h₄.emb i) := by
+  refine Fin.ext ?_
+  simp only [IsFace.val_emb]
   split_ifs <;> omega
 
 /-- Carrying the pairs of a vertex and a generator of `t'.σ` into `t.σ` along a face map is
