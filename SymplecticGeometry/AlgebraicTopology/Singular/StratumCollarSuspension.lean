@@ -33,6 +33,11 @@ coefficients, of the boundary step in Pardon's proof of Proposition 6.2.3 [Pardo
 
 * `TauCeti.IsCellLike.exists_collarChartData`: data `SymplecticGeometry.CollarChartData` for the
   boundary of a closed top stratum at a point off the boundary of `M`.
+* `SymplecticGeometry.CollarChartData.apply_eq_of_mem_segment`,
+  `SymplecticGeometry.CollarChartData.apply_collar_half_eq`: for such data, the points of the
+  collar segment other than `p`, among them `q`, lie in the stratum of `t`.
+* `SymplecticGeometry.CollarChartData.preimage_Iic_inter_segment_subset`: a closed stratum
+  `M^{≤s}` with `¬ t ≤ s` meets the collar segment only in `p`.
 
 ## References
 
@@ -117,5 +122,34 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     starConvex_collar := hconv.starConvex hqb }⟩⟩
 
 end TauCeti.IsCellLike
+
+namespace SymplecticGeometry.CollarChartData
+
+/-! ### The collar segment of a closed stratum -/
+
+variable {S : Type*} [PartialOrder S] {M : Type w} [TopologicalSpace M] {σ : M → S} {t : S}
+  {p : M} {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) p E)
+
+/-- Every point other than `p` of the collar segment of data for the closed stratum `M^{≤t}`
+with boundary `M^{<t}` lies in the stratum of `t`. -/
+lemma apply_eq_of_mem_segment {x : M} (hx : x ∈ c.segment) (hxp : x ≠ p) : σ x = t :=
+  (c.segment_subset hx).lt_or_eq.resolve_left fun hxt ↦ hxp (c.inter_segment_subset ⟨hxt, hx⟩)
+
+/-- The point of the collar at depth `1 / 2`, for data for the closed stratum `M^{≤t}` with
+boundary `M^{<t}`, lies in the stratum of `t`. -/
+lemma apply_collar_half_eq : σ (c.collar (c.base, CollarModel.half) : M) = t :=
+  c.apply_eq_of_mem_segment c.collar_half_mem_segment c.collar_half_ne
+
+/-- For data for the closed stratum `M^{≤t}` with boundary `M^{<t}`, the closed stratum `M^{≤s}`
+of a stratum `s` with `¬ t ≤ s`, such as one with `s < t`, or any `s ≠ t` when `t` is maximal,
+meets the collar segment only in `p`. -/
+lemma preimage_Iic_inter_segment_subset {s : S} (hts : ¬ t ≤ s) :
+    σ ⁻¹' Iic s ∩ c.segment ⊆ {p} := by
+  rintro x ⟨hxs, hx⟩
+  by_contra hxp
+  exact hts (c.apply_eq_of_mem_segment hx hxp ▸ hxs)
+
+end SymplecticGeometry.CollarChartData
 
 end

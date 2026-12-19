@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
+import Mathlib.Topology.LocalAtTarget
 
 /-!
 # An inducing map cut out by a chart
@@ -18,9 +19,10 @@ set of points that `e` sends into the range of `ι`
 submanifold along a parametrization is shrunk until the submanifold is a slice of it.
 
 The file also shows that the corestriction of an open embedding to a set containing its range is
-an open embedding (`Topology.IsOpenEmbedding.codRestrict`), and that an inducing map whose image
-of a set `t` is closed maps each closed subset of `t` onto a closed set
-(`Topology.IsInducing.isClosed_image_of_subset`).
+an open embedding (`Topology.IsOpenEmbedding.codRestrict`), that an open embedding restricts to
+one from the preimage of a set into that set (`Topology.IsOpenEmbedding.restrict_of_mem_iff`), and
+that an inducing map whose image of a set `t` is closed maps each closed subset of `t` onto a
+closed set (`Topology.IsInducing.isClosed_image_of_subset`).
 It also shows that a continuous map with a left inverse that is continuous on its range is an
 embedding (`Function.LeftInverse.isEmbedding_of_continuousOn`).
 -/
@@ -36,6 +38,16 @@ protected theorem Topology.IsOpenEmbedding.codRestrict {X Y : Type*} [Topologica
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) (s : Set Y) (h : ∀ x, f x ∈ s) :
     IsOpenEmbedding (codRestrict f s h) :=
   .of_isEmbedding_isOpenMap (hf.isEmbedding.codRestrict s h) (hf.isOpenMap.codRestrict h)
+
+/-- An open embedding `f : X → Y` restricts to an open embedding of `t` into `s` when `t` is the
+preimage `f ⁻¹' s`, stated pointwise as `f x ∈ s ↔ x ∈ t`. Unlike
+`Topology.IsOpenEmbedding.restrict`, this does not ask `t` to be open. -/
+theorem Topology.IsOpenEmbedding.restrict_of_mem_iff {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) {s : Set Y} {t : Set X}
+    (h : ∀ x, f x ∈ s ↔ x ∈ t) :
+    IsOpenEmbedding (MapsTo.restrict f t s (show MapsTo f t s from fun x hx ↦ (h x).2 hx)) := by
+  obtain rfl : t = f ⁻¹' s := Set.ext fun x ↦ (h x).symm
+  exact hf.restrictPreimage s
 
 /-- A continuous map `f` with a left inverse `g` that is continuous on the range of `f` is an
 embedding. -/
