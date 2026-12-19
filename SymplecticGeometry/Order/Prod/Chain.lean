@@ -17,11 +17,14 @@ For finite nonempty subsets `s` of a linear order `α` and `t` of a linear order
 `s ×ˢ t` for the coordinatewise order is a monotone lattice path, possibly with gaps. This file
 shows that every such chain extends to one with `#s + #t - 1` elements, a lattice path from
 `(min s, min t)` to `(max s, max t)` that moves one step in one coordinate at a time. This is
-the step behind the purity of the staircase triangulation of a product of simplices.
+the step behind the purity of the staircase triangulation of a product of simplices. The bound on
+the size of a chain, and the facts about its top corner, hold for partial orders.
 
 ## Main results
 
 * `IsChain.card_le_of_subset_product`: a chain of `s ×ˢ t` has at most `#s + #t - 1` elements.
+* `IsChain.mem_of_subset_product_of_card_eq`: a chain of `s ×ˢ t` with `#s + #t - 1` elements
+  contains each upper bound of `s ×ˢ t` in `s ×ˢ t`.
 * `IsChain.erase_subset_product_erase_or`: a chain of `s ×ˢ t` with an upper bound `(a, b)`
   removed avoids the column of `a` or the row of `b`.
 * `IsChain.exists_superset_subset_product_card_eq`: every chain of `s ×ˢ t` lies in a chain of
@@ -37,23 +40,11 @@ public section
 
 open Finset
 
-variable {α β : Type*} [LinearOrder α] [LinearOrder β]
+variable {α β : Type*}
 
-/-- A chain of `{a} ×ˢ t` or of `s ×ˢ {b}`: a product of finite sets one of which has one element
-is a chain for the coordinatewise order. -/
-private theorem isChain_coe_product_of_card_eq_one {s : Finset α} {t : Finset β}
-    (h : s.card = 1 ∨ t.card = 1) : IsChain (· ≤ ·) ((s ×ˢ t : Finset (α × β)) : Set (α × β)) := by
-  rintro ⟨x, y⟩ hp ⟨x', y'⟩ hq -
-  simp only [coe_product, Set.mem_prod, mem_coe] at hp hq
-  rcases h with h | h
-  · obtain ⟨a, rfl⟩ := card_eq_one.mp h
-    obtain rfl := mem_singleton.mp hp.1
-    obtain rfl := mem_singleton.mp hq.1
-    exact (le_total y y').imp (fun h => ⟨le_rfl, h⟩) fun h => ⟨le_rfl, h⟩
-  · obtain ⟨b, rfl⟩ := card_eq_one.mp h
-    obtain rfl := mem_singleton.mp hp.2
-    obtain rfl := mem_singleton.mp hq.2
-    exact (le_total x x').imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
+section PartialOrder
+
+variable [PartialOrder α] [PartialOrder β]
 
 /-- A chain of `s ×ˢ t` for the coordinatewise order has at most `#s + #t - 1` elements: the
 number of elements of `s` below the first coordinate plus the number of elements of `t` below the
@@ -61,6 +52,7 @@ second strictly increases along the chain, and takes values from `2` to `#s + #t
 theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : Finset (α × β)}
     (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) :
     σ.card ≤ s.card + t.card - 1 := by
+  classical
   let f : α × β → ℕ := fun p => #{x ∈ s | x ≤ p.1} + #{y ∈ t | y ≤ p.2}
   have hlt : ∀ q ∈ σ, ∀ p, p ≤ q → p ≠ q → f p < f q := by
     intro q hq p hpq hne
@@ -107,9 +99,9 @@ theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : 
 /-- Removing an upper bound `(a, b)` of `s ×ˢ t` from a chain of `s ×ˢ t` leaves a chain that
 avoids the column of `a` or the row of `b`: a point `(a, y)` with `y < b` and a point `(x, b)` with
 `x < a` are not comparable. -/
-theorem IsChain.erase_subset_product_erase_or {s : Finset α} {t : Finset β}
-    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) {a : α}
-    {b : β} (ha : ∀ x ∈ s, x ≤ a) (hb : ∀ y ∈ t, y ≤ b) :
+theorem IsChain.erase_subset_product_erase_or [DecidableEq α] [DecidableEq β] {s : Finset α}
+    {t : Finset β} {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β)))
+    (hσst : σ ⊆ s ×ˢ t) {a : α} {b : β} (ha : ∀ x ∈ s, x ≤ a) (hb : ∀ y ∈ t, y ≤ b) :
     σ.erase (a, b) ⊆ s.erase a ×ˢ t ∨ σ.erase (a, b) ⊆ s ×ˢ t.erase b := by
   by_contra hc
   simp only [not_or, not_subset] at hc
@@ -131,6 +123,45 @@ theorem IsChain.erase_subset_product_erase_or {s : Finset α} {t : Finset β}
   rcases hσ (mem_coe.mpr hp) (mem_coe.mpr hq) hpq with h | h
   · exact hq1 (le_antisymm (ha _ hq'.1) (hpa ▸ h.1))
   · exact hp2 (le_antisymm (hb _ hp'.2) (hqb ▸ h.2))
+
+/-- A chain of `s ×ˢ t` with `#s + #t - 1` elements, for the coordinatewise order, contains every
+upper bound `(a, b)` of `s ×ˢ t` that lies in `s ×ˢ t`: adding it would give a longer chain. -/
+theorem IsChain.mem_of_subset_product_of_card_eq {s : Finset α} {t : Finset β}
+    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) {a : α}
+    {b : β} (has : a ∈ s) (hbt : b ∈ t) (ha : ∀ x ∈ s, x ≤ a) (hb : ∀ y ∈ t, y ≤ b)
+    (hσc : σ.card + 1 = s.card + t.card) : (a, b) ∈ σ := by
+  classical
+  by_contra h
+  have hch : IsChain (· ≤ ·) ((insert (a, b) σ : Finset (α × β)) : Set (α × β)) := by
+    rw [coe_insert]
+    exact hσ.insert fun p hp _ =>
+      Or.inr ⟨ha _ (mem_product.mp (hσst hp)).1, hb _ (mem_product.mp (hσst hp)).2⟩
+  have := hch.card_le_of_subset_product (insert_subset (mem_product.mpr ⟨has, hbt⟩) hσst)
+  rw [card_insert_of_notMem h] at this
+  omega
+
+
+end PartialOrder
+
+section LinearOrder
+
+variable [LinearOrder α] [LinearOrder β]
+
+/-- A chain of `{a} ×ˢ t` or of `s ×ˢ {b}`: a product of finite sets one of which has one element
+is a chain for the coordinatewise order. -/
+private theorem isChain_coe_product_of_card_eq_one {s : Finset α} {t : Finset β}
+    (h : s.card = 1 ∨ t.card = 1) : IsChain (· ≤ ·) ((s ×ˢ t : Finset (α × β)) : Set (α × β)) := by
+  rintro ⟨x, y⟩ hp ⟨x', y'⟩ hq -
+  simp only [coe_product, Set.mem_prod, mem_coe] at hp hq
+  rcases h with h | h
+  · obtain ⟨a, rfl⟩ := card_eq_one.mp h
+    obtain rfl := mem_singleton.mp hp.1
+    obtain rfl := mem_singleton.mp hq.1
+    exact (le_total y y').imp (fun h => ⟨le_rfl, h⟩) fun h => ⟨le_rfl, h⟩
+  · obtain ⟨b, rfl⟩ := card_eq_one.mp h
+    obtain rfl := mem_singleton.mp hp.2
+    obtain rfl := mem_singleton.mp hq.2
+    exact (le_total x x').imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
 
 /-- Every chain of `s ×ˢ t`, for the coordinatewise order, lies in a chain of `s ×ˢ t` with
 `#s + #t - 1` elements, when `s` and `t` are nonempty: a monotone lattice path from
@@ -186,3 +217,5 @@ theorem IsChain.exists_superset_subset_product_card_eq {s : Finset α} {t : Fins
     · exact (t.erase_nonempty hb).mpr (one_lt_card_iff_nontrivial.mp ht2)
     · rw [card_erase_of_mem hb]
       omega
+
+end LinearOrder

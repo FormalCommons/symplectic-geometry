@@ -63,9 +63,7 @@ private def FacetAdjIn (K : PreAbstractSimplicialComplex α) (L : PreAbstractSim
 
 private theorem FacetAdjIn.symm {n : ℕ} {s : Finset α} {t : Finset β} {σ σ' : Finset (α × β)}
     (h : FacetAdjIn K L n s t σ σ') : FacetAdjIn K L n s t σ' σ :=
-  ⟨by
-    obtain ⟨η, hη, hηc, h1, h2⟩ := facetAdj_iff.mp h.1
-    exact facetAdj_iff.mpr ⟨η, hη, hηc, h2, h1⟩, h.2.2, h.2.1⟩
+  ⟨h.1.symm, h.2.2, h.2.1⟩
 
 /-- Adding an upper bound `(a, b) ∈ s ×ˢ t` of `s ×ˢ t` to two adjacent faces of
 `K.orderedProd L` in `s ×ˢ t` that miss it gives two adjacent faces. -/
@@ -157,14 +155,8 @@ private theorem reflTransGen_facetAdjIn {n : ℕ} {s : Finset α} {t : Finset β
         IsChain (· ≤ ·) ((σ.erase (a, b) : Finset (α × β)) : Set (α × β)) ∧
         (σ.erase (a, b) ⊆ s.erase a ×ˢ t ∨ σ.erase (a, b) ⊆ s ×ˢ t.erase b) := by
     intro σ hσst hσ hσc
-    have hmem : (a, b) ∈ σ := by
-      by_contra h
-      have hch : IsChain (· ≤ ·) ((insert (a, b) σ : Finset (α × β)) : Set (α × β)) := by
-        rw [coe_insert]
-        exact hσ.insert fun p hp _ => Or.inr (hle p (hσst (mem_coe.mp hp)))
-      have := hch.card_le_of_subset_product (insert_subset hab hσst)
-      rw [card_insert_of_notMem h] at this
-      omega
+    have hmem : (a, b) ∈ σ := hσ.mem_of_subset_product_of_card_eq hσst ha hb
+      (fun x hx => s.le_max' x hx) (fun y hy => t.le_max' y hy) (by omega)
     exact ⟨(insert_erase hmem).symm, by rw [card_erase_of_mem hmem]; omega,
       hσ.mono (coe_subset.mpr (erase_subset _ _)),
       hσ.erase_subset_product_erase_or (a := a) (b := b) hσst (fun x hx => s.le_max' x hx)
@@ -350,26 +342,12 @@ theorem reflTransGen_facetAdj_orderedProdLex {k l : ℕ} (hK : ∀ s ∈ K, s.ca
     {σ σ' : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L) (hσc : σ.card = k + l + 1)
     (hσ' : σ' ∈ K.orderedProdLex L) (hσ'c : σ'.card = k + l + 1) :
     ReflTransGen ((K.orderedProdLex L).FacetAdj (k + l)) σ σ' := by
-  -- Relabel through `toLex`, which keeps faces, cardinalities and inclusions.
-  have hcard : ∀ ρ : Finset (α × β), (ρ.image toLex).card = ρ.card := fun ρ =>
-    card_image_of_injective _ toLex.injective
-  have hback : ∀ ρ : Finset (α ×ₗ β), (ρ.image ofLex).image toLex = ρ := fun ρ => by
-    rw [image_image]
-    exact (image_congr fun x _ => toLex_ofLex x).trans image_id
-  have hrel := reflTransGen_facetAdj_orderedProd hK hL hKc hLc (mem_orderedProdLex_iff.mp hσ)
-    (by rw [card_image_of_injective _ ofLex.injective, hσc])
-    (mem_orderedProdLex_iff.mp hσ') (by rw [card_image_of_injective _ ofLex.injective, hσ'c])
-  rw [← hback σ, ← hback σ']
-  refine hrel.lift (fun ρ => ρ.image toLex) fun ρ ρ' h => ?_
-  obtain ⟨η, hη, hηc, hρm, hρ'm⟩ := facetAdj_iff.mp h
-  obtain ⟨hρ, hρc, hηρ⟩ := mem_cofacets.mp hρm
-  obtain ⟨hρ', hρ'c, hηρ'⟩ := mem_cofacets.mp hρ'm
-  exact facetAdj_iff.mpr ⟨η.image toLex, image_toLex_mem_orderedProdLex_iff.mpr hη,
-    by rw [hcard, hηc],
-    mem_cofacets.mpr ⟨image_toLex_mem_orderedProdLex_iff.mpr hρ, by rw [hcard, hρc],
-      image_subset_image hηρ⟩,
-    mem_cofacets.mpr ⟨image_toLex_mem_orderedProdLex_iff.mpr hρ', by rw [hcard, hρ'c],
-      image_subset_image hηρ'⟩⟩
+  rw [orderedProdLex_def] at hσ hσ' ⊢
+  obtain ⟨ρ, hρ, rfl⟩ := mem_map_iff.mp hσ
+  obtain ⟨ρ', hρ', rfl⟩ := mem_map_iff.mp hσ'
+  rw [card_image_of_injective _ toLex.injective] at hσc hσ'c
+  rw [reflTransGen_facetAdj_map_image_iff toLex.injective]
+  exact reflTransGen_facetAdj_orderedProd hK hL hKc hLc hρ hσc hρ' hσ'c
 
 end PreAbstractSimplicialComplex
 
