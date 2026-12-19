@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 
 /-!
 # The Cauchy–Riemann operator on the normalization of a nodal curve
@@ -46,7 +47,10 @@ values,
 reads `∂bar_J u` in the extended charts at `x` and at `u z`: at the chart centre, Tau Ceti's
 coordinate operator `TauCeti.cauchyRiemannOperator` (`du ∘ j - J ∘ du`) of the restriction is
 `-2 J ∘ ∂bar_J u (z)`, so the local results of
-`TauCeti.Geometry.Symplectic.JHolomorphic.Linearization` apply to it.
+`TauCeti.Geometry.Symplectic.JHolomorphic.Linearization` apply to it. It is the case of one
+component of
+`TauCeti.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection`, the same
+statement for any map between almost complex manifolds.
 
 ## References
 
@@ -175,28 +179,10 @@ theorem cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_delbar
         (J.inChart (u ⟨i, x⟩)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u ⟨i, y⟩)
         (extChartAt 𝓘(ℝ, ℂ) x x) =
       (-2 : ℝ) • (J.toEndomorphism (u ⟨i, x⟩)).comp (delbar J u ⟨i, x⟩) := by
-  have hop : cauchyRiemannOperator
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).inChart x
-          (extChartAt 𝓘(ℝ, ℂ) x x))
-        (J.inChart (u ⟨i, x⟩)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u ⟨i, y⟩)
-        (extChartAt 𝓘(ℝ, ℂ) x x) =
-      (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u ⟨i, y⟩) x).comp
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).toEndomorphism x) -
-        (J.toEndomorphism (u ⟨i, x⟩)).comp (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u ⟨i, y⟩) x) := by
-    ext v
-    rw [cauchyRiemannOperator_apply, hu.fderiv_writtenInExtChartAt,
-      writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x), J.inChart_extChartAt_self,
-      SmoothAlmostComplexStructure.inChart_extChartAt_self]
-    -- `ext` reads `v` in the model space `ℂ`, while the right side is typed on the tangent spaces,
-    -- which are definitionally `ℂ` and `E'`; so `sub_apply` and `comp_apply` do not match.
-    rfl
-  rw [hop, delbar_def, cauchyRiemannSection_def, ContinuousLinearMap.comp_smul,
-    ContinuousLinearMap.comp_add, ← ContinuousLinearMap.comp_assoc, J.square_neg,
-    ContinuousLinearMap.neg_comp, ContinuousLinearMap.id_comp]
-  -- reduces the projections `⟨i, x⟩.1` and `⟨i, x⟩.2` that `delbar_def` leaves
-  dsimp only
-  rw [smul_smul, show (-2 : ℝ) * 2⁻¹ = -1 by norm_num, neg_one_smul, neg_add, neg_neg,
-    sub_eq_neg_add]
+  have h := cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)) J hu
+  rw [delbar_def]
+  exact h
 
 end StableMap
 
