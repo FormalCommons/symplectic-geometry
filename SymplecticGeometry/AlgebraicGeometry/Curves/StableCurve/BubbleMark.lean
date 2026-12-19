@@ -22,28 +22,41 @@ It is built from the clutching `SymplecticGeometry.StableCurve.TreeCurve.clutch`
 `i` of `C` as `none` (`SymplecticGeometry.StableCurve.TreeCurve.reindex` along Mathlib's
 `Equiv.optionSubtypeNe`), clutch it at `none` to the curve of the configuration `0, 1, ∞`
 (`SymplecticGeometry.StableCurve.TreeCurve.ofConfig`), and relabel the marks of the clutching by
-`Option L` along `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkEquiv`. Its components are
-those of `C`, as `Sum.inl`, and the new component `Sum.inr default`. It is stable when `C` is,
-since the clutching of two stable trees is stable and the new component has three special points.
+`Option L` along `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkEquiv`. It is stable when `C`
+is, since the clutching of two stable trees is stable and the new component has three special
+points.
 
 `C.bubbleMark i` is not reducible, so that `simp` rewrites its marks and its nodes by the lemmas of
-this file rather than unfolding it into the clutching.
+this file rather than unfolding it into the clutching. Its components and nodes are named by maps
+into `(C.bubbleMark i).V` and `(C.bubbleMark i).Flag`, which are the simp normal form: the
+components `C.bubbleMarkComponent i v` of `C` and the new component `C.bubbleMarkNewComponent i`,
+the nodes `C.bubbleMarkNode i f` of `C` and the new node `C.bubbleMarkNewNode i`. The terms of the
+clutching that they stand for have these types only after unfolding `bubbleMark`, so `simp` could
+not compare them, nor rewrite them by Tau Ceti's `flagPoint_false` and `flagPoint_true`.
 
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.bubbleMark`: the tree of spheres with a new component
   carrying the mark `i` and the new mark, glued at the mark `i`.
+* `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkComponent`,
+  `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkNewComponent`,
+  `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkNode`,
+  `SymplecticGeometry.StableCurve.TreeCurve.bubbleMarkNewNode`: the components and the nodes of
+  `C.bubbleMark i`.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.range_bubbleMarkComponent`,
+  `SymplecticGeometry.StableCurve.TreeCurve.range_bubbleMarkNode`: the components and the nodes of
+  `C.bubbleMark i` other than the new ones are those of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_bubbleMark_some_of_ne`,
   `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_bubbleMark_some_self`,
   `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_bubbleMark_none` and their `snd`
   versions: where the marks of `C.bubbleMark i` are.
-* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_none_false`,
-  `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_none_true`: the new node joins
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMarkNewNode_false`,
+  `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMarkNewNode_true`: the new node joins
   the mark `i` of `C` to the point `∞` of the new component.
-* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMark_some_inl`: the nodes of `C` stay
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_bubbleMarkNode`: the nodes of `C` stay
   where they are.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleMark`: `C.bubbleMark i` is stable when
   `C` is.
@@ -137,9 +150,9 @@ variable (C : TreeCurve L) (i : L)
 `none` at the point `∞` to the mark of `i` of `C`, which carries the mark `some i` at `0` and the
 new mark `none` at `1`; each other mark `some j` is the mark `j` of `C`. It is the clutching of `C`,
 with its mark `i` relabelled `none`, and the curve of the configuration `0, 1, ∞`, with its marks
-relabelled by `Option L`. Its components are those of `C`, as `Sum.inl`, and the new component, as
-`Sum.inr`. It is not reducible, so that `simp` stops at its marks and nodes, which the simp lemmas
-below then give. -/
+relabelled by `Option L`. Its components are those of `C`, as `bubbleMarkComponent`, and the new
+component `bubbleMarkNewComponent`. It is not reducible, so that `simp` stops at its marks and
+nodes, which the simp lemmas below then give. -/
 @[expose] def bubbleMark : TreeCurve (Option L) :=
   ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch (ofConfig bubbleMarkConfig)).reindex
     (bubbleMarkEquiv i).toEmbedding
@@ -151,18 +164,141 @@ theorem bubbleMark_def : C.bubbleMark i =
       (bubbleMarkEquiv i).toEmbedding :=
   (rfl)
 
+/-! ### The components and the nodes -/
+
+/-- The component of `C.bubbleMark i` that is the component `v` of `C`. -/
+def bubbleMarkComponent (v : C.V) : (C.bubbleMark i).V :=
+  Sum.inl v
+
+/-- The new component of `C.bubbleMark i`, which carries the marks `some i` and `none`. -/
+def bubbleMarkNewComponent : (C.bubbleMark i).V :=
+  Sum.inr default
+
+/-- The node of `C.bubbleMark i` that is the node `f` of `C`. -/
+def bubbleMarkNode (f : C.Flag) : (C.bubbleMark i).Flag :=
+  some (.inl f)
+
+/-- The new node of `C.bubbleMark i`, which joins the mark `i` of `C` to the new component. -/
+def bubbleMarkNewNode : (C.bubbleMark i).Flag :=
+  none
+
+/-- The component `v` of `C` in `C.bubbleMark i` is the component `Sum.inl v` of the clutching. -/
+theorem bubbleMarkComponent_def (v : C.V) : C.bubbleMarkComponent i v = Sum.inl v :=
+  (rfl)
+
+/-- The new component of `C.bubbleMark i` is the component of the curve of the configuration
+`0, 1, ∞` in the clutching. -/
+theorem bubbleMarkNewComponent_def : C.bubbleMarkNewComponent i = Sum.inr default :=
+  (rfl)
+
+/-- The node `f` of `C` in `C.bubbleMark i` is the node `some (Sum.inl f)` of the clutching. -/
+theorem bubbleMarkNode_def (f : C.Flag) : C.bubbleMarkNode i f = some (.inl f) :=
+  (rfl)
+
+/-- The new node of `C.bubbleMark i` is the node `none` of the clutching. -/
+theorem bubbleMarkNewNode_def : C.bubbleMarkNewNode i = none :=
+  (rfl)
+
+/-- Distinct components of `C` stay distinct in `C.bubbleMark i`. -/
+theorem bubbleMarkComponent_injective : Function.Injective (C.bubbleMarkComponent i) :=
+  -- The components of `C.bubbleMark i` are those of the clutching, by the definitions of
+  -- `bubbleMark` and of `reindex`.
+  fun v w h ↦ Sum.inl_injective (by rwa [bubbleMarkComponent_def, bubbleMarkComponent_def] at h)
+
+/-- Two components of `C` are the same component of `C.bubbleMark i` exactly when they are
+equal. -/
+@[simp]
+theorem bubbleMarkComponent_inj {v w : C.V} :
+    C.bubbleMarkComponent i v = C.bubbleMarkComponent i w ↔ v = w :=
+  (bubbleMarkComponent_injective C i).eq_iff
+
+/-- No component of `C` is the new component of `C.bubbleMark i`. -/
+@[simp]
+theorem bubbleMarkComponent_ne_bubbleMarkNewComponent (v : C.V) :
+    C.bubbleMarkComponent i v ≠ C.bubbleMarkNewComponent i := by
+  rw [bubbleMarkComponent_def, bubbleMarkNewComponent_def]
+  exact Sum.inl_ne_inr
+
+/-- The new component of `C.bubbleMark i` is not a component of `C`. -/
+@[simp]
+theorem bubbleMarkNewComponent_ne_bubbleMarkComponent (v : C.V) :
+    C.bubbleMarkNewComponent i ≠ C.bubbleMarkComponent i v :=
+  (bubbleMarkComponent_ne_bubbleMarkNewComponent C i v).symm
+
+/-- The components of `C.bubbleMark i` other than the new one are those of `C`. -/
+theorem range_bubbleMarkComponent :
+    Set.range (C.bubbleMarkComponent i) = {C.bubbleMarkNewComponent i}ᶜ := by
+  ext w
+  refine ⟨?_, fun hw ↦ ?_⟩
+  · rintro ⟨v, rfl⟩
+    exact bubbleMarkComponent_ne_bubbleMarkNewComponent C i v
+  · -- The components of `C.bubbleMark i` are those of the clutching, by the definitions of
+    -- `bubbleMark` and of `reindex`, and the curve of a configuration has one component.
+    obtain v | u := w
+    · exact ⟨v, rfl⟩
+    · exact absurd (congrArg Sum.inr (Subsingleton.elim u default)) hw
+
+/-- Distinct nodes of `C` stay distinct in `C.bubbleMark i`. -/
+theorem bubbleMarkNode_injective : Function.Injective (C.bubbleMarkNode i) :=
+  -- The nodes of `C.bubbleMark i` are those of the clutching, by the definitions of
+  -- `bubbleMark` and of `reindex`.
+  fun f g h ↦ Sum.inl_injective
+    (Option.some_injective _ (by rwa [bubbleMarkNode_def, bubbleMarkNode_def] at h))
+
+/-- Two nodes of `C` are the same node of `C.bubbleMark i` exactly when they are equal. -/
+@[simp]
+theorem bubbleMarkNode_inj {f g : C.Flag} :
+    C.bubbleMarkNode i f = C.bubbleMarkNode i g ↔ f = g :=
+  (bubbleMarkNode_injective C i).eq_iff
+
+/-- No node of `C` is the new node of `C.bubbleMark i`. -/
+@[simp]
+theorem bubbleMarkNode_ne_bubbleMarkNewNode (f : C.Flag) :
+    C.bubbleMarkNode i f ≠ C.bubbleMarkNewNode i := by
+  rw [bubbleMarkNode_def, bubbleMarkNewNode_def]
+  exact Option.some_ne_none _
+
+/-- The new node of `C.bubbleMark i` is not a node of `C`. -/
+@[simp]
+theorem bubbleMarkNewNode_ne_bubbleMarkNode (f : C.Flag) :
+    C.bubbleMarkNewNode i ≠ C.bubbleMarkNode i f :=
+  (bubbleMarkNode_ne_bubbleMarkNewNode C i f).symm
+
+/-- The nodes of `C.bubbleMark i` other than the new one are those of `C`. -/
+theorem range_bubbleMarkNode :
+    Set.range (C.bubbleMarkNode i) = {C.bubbleMarkNewNode i}ᶜ := by
+  ext g
+  refine ⟨?_, fun hg ↦ ?_⟩
+  · rintro ⟨f, rfl⟩
+    exact bubbleMarkNode_ne_bubbleMarkNewNode C i f
+  · -- The nodes of `C.bubbleMark i` are those of the clutching, by the definitions of
+    -- `bubbleMark` and of `reindex`, and the curve of a configuration has no node.
+    obtain _ | f | f := g
+    · exact absurd rfl hg
+    · exact ⟨f, rfl⟩
+    · exact isEmptyElim f
+
 /-! ### The marks -/
+
+/-- The mark of `l` of `C.bubbleMark i` is the mark of the clutching that `bubbleMarkEquiv i`
+relabels `l` as. -/
+theorem marking_point_bubbleMark (l : Option L) :
+    (C.bubbleMark i).marking.point l =
+      ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch
+        (ofConfig bubbleMarkConfig)).marking.point (bubbleMarkEquiv i l) :=
+  marking_point_reindex _ _ l
 
 /-- The mark `some j` of `C.bubbleMark i`, for `j ≠ i`, lies on the component of the mark `j` of
 `C`. -/
 @[simp]
 theorem fst_marking_point_bubbleMark_some_of_ne {j : L} (h : j ≠ i) :
-    ((C.bubbleMark i).marking.point (some j)).1 = .inl (C.marking.point j).1 := by
-  -- Not `rw [bubbleMark_def]`: the type of the right side depends on `C.bubbleMark i`.
-  delta bubbleMark
-  rw [marking_point_reindex, Equiv.coe_toEmbedding,
-    bubbleMarkEquiv_some_of_ne h, fst_marking_point_clutch_inl,
-    marking_point_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_some]
+    ((C.bubbleMark i).marking.point (some j)).1 =
+      C.bubbleMarkComponent i (C.marking.point j).1 := by
+  rw [marking_point_bubbleMark, bubbleMarkComponent_def, bubbleMarkEquiv_some_of_ne h,
+    fst_marking_point_clutch_inl,
+    marking_point_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_some, Subtype.coe_mk]
+  -- The two sides differ only in how the type of the components of `C.reindex _` is written.
+  rfl
 
 /-- The mark `some j` of `C.bubbleMark i`, for `j ≠ i`, is at the position of the mark `j` of
 `C`. -/
@@ -176,11 +312,9 @@ theorem snd_marking_point_bubbleMark_some_of_ne {j : L} (h : j ≠ i) :
 /-- The mark `some i` of `C.bubbleMark i` lies on the new component. -/
 @[simp]
 theorem fst_marking_point_bubbleMark_some_self :
-    ((C.bubbleMark i).marking.point (some i)).1 = .inr default := by
-  -- Not `rw [bubbleMark_def]`: the type of the right side depends on `C.bubbleMark i`.
-  delta bubbleMark
-  rw [marking_point_reindex, Equiv.coe_toEmbedding,
-    bubbleMarkEquiv_some_self, fst_marking_point_clutch_inr,
+    ((C.bubbleMark i).marking.point (some i)).1 = C.bubbleMarkNewComponent i := by
+  rw [marking_point_bubbleMark, bubbleMarkNewComponent_def, bubbleMarkEquiv_some_self,
+    fst_marking_point_clutch_inr,
     marking_point_ofConfig]
 
 /-- The mark `some i` of `C.bubbleMark i` is at the point `0` of the new component. -/
@@ -194,11 +328,9 @@ theorem snd_marking_point_bubbleMark_some_self :
 /-- The new mark `none` of `C.bubbleMark i` lies on the new component. -/
 @[simp]
 theorem fst_marking_point_bubbleMark_none :
-    ((C.bubbleMark i).marking.point none).1 = .inr default := by
-  -- Not `rw [bubbleMark_def]`: the type of the right side depends on `C.bubbleMark i`.
-  delta bubbleMark
-  rw [marking_point_reindex, Equiv.coe_toEmbedding,
-    bubbleMarkEquiv_none, fst_marking_point_clutch_inr,
+    ((C.bubbleMark i).marking.point none).1 = C.bubbleMarkNewComponent i := by
+  rw [marking_point_bubbleMark, bubbleMarkNewComponent_def, bubbleMarkEquiv_none,
+    fst_marking_point_clutch_inr,
     marking_point_ofConfig]
 
 /-- The new mark `none` of `C.bubbleMark i` is at the point `1` of the new component. -/
@@ -211,12 +343,12 @@ theorem snd_marking_point_bubbleMark_none :
 
 /-! ### The new node -/
 
-/-- The first point of the new node `none` of `C.bubbleMark i` is the mark of `i` of `C`, on the
-image of its component. -/
-@[simp]
-theorem flagPoint_bubbleMark_none_false :
-    flagPoint (C.bubbleMark i).data (none, false) =
-      ⟨.inl (C.marking.point i).1, (C.marking.point i).2⟩ := by
+/-- The first point of the new node of `C.bubbleMark i` is the mark of `i` of `C`, on the image of
+its component. -/
+theorem flagPoint_bubbleMarkNewNode_false :
+    flagPoint (C.bubbleMark i).data (C.bubbleMarkNewNode i, false) =
+      ⟨C.bubbleMarkComponent i (C.marking.point i).1, (C.marking.point i).2⟩ := by
+  rw [bubbleMarkNewNode_def, bubbleMarkComponent_def]
   -- `C.bubbleMark i` has the gluing data of the clutching, by the definitions of `bubbleMark`
   -- and of `reindex`.
   refine (flagPoint_clutch_none_false (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
@@ -224,11 +356,12 @@ theorem flagPoint_bubbleMark_none_false :
   rw [marking_point_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_none]
   rfl
 
-/-- The second point of the new node `none` of `C.bubbleMark i` is the point `∞` of the new
+/-- The second point of the new node of `C.bubbleMark i` is the point `∞` of the new
 component. -/
-@[simp]
-theorem flagPoint_bubbleMark_none_true :
-    flagPoint (C.bubbleMark i).data (none, true) = ⟨.inr default, ∞⟩ := by
+theorem flagPoint_bubbleMarkNewNode_true :
+    flagPoint (C.bubbleMark i).data (C.bubbleMarkNewNode i, true) =
+      ⟨C.bubbleMarkNewComponent i, ∞⟩ := by
+  rw [bubbleMarkNewNode_def, bubbleMarkNewComponent_def]
   -- `C.bubbleMark i` has the gluing data of the clutching, by the definitions of `bubbleMark`
   -- and of `reindex`.
   refine (flagPoint_clutch_none_true (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
@@ -236,53 +369,52 @@ theorem flagPoint_bubbleMark_none_true :
   rw [marking_point_ofConfig, bubbleMarkConfig_none]
   rfl
 
-/-- The first point of the new node `none` of `C.bubbleMark i` is the mark of `i` of `C`, on the
-image of its component: `flagPoint_bubbleMark_none_false` in the simp normal form that Tau Ceti's
+/-- The first point of the new node of `C.bubbleMark i` is the mark of `i` of `C`, on the image of
+its component: `flagPoint_bubbleMarkNewNode_false` in the simp normal form that Tau Ceti's
 `flagPoint_false` gives. -/
 @[simp]
-theorem fstPoint_bubbleMark_none :
-    fstPoint (C.bubbleMark i).data none =
-      ⟨.inl (C.marking.point i).1, (C.marking.point i).2⟩ :=
-  (flagPoint_false _ _).symm.trans (flagPoint_bubbleMark_none_false C i)
+theorem fstPoint_bubbleMarkNewNode :
+    fstPoint (C.bubbleMark i).data (C.bubbleMarkNewNode i) =
+      ⟨C.bubbleMarkComponent i (C.marking.point i).1, (C.marking.point i).2⟩ := by
+  rw [← flagPoint_false, flagPoint_bubbleMarkNewNode_false]
 
-/-- The second point of the new node `none` of `C.bubbleMark i` is the point `∞` of the new
-component: `flagPoint_bubbleMark_none_true` in the simp normal form that Tau Ceti's
-`flagPoint_true` gives. -/
+/-- The second point of the new node of `C.bubbleMark i` is the point `∞` of the new component:
+`flagPoint_bubbleMarkNewNode_true` in the simp normal form that Tau Ceti's `flagPoint_true`
+gives. -/
 @[simp]
-theorem sndPoint_bubbleMark_none :
-    sndPoint (C.bubbleMark i).data none = ⟨.inr default, ∞⟩ :=
-  (flagPoint_true _ _).symm.trans (flagPoint_bubbleMark_none_true C i)
+theorem sndPoint_bubbleMarkNewNode :
+    sndPoint (C.bubbleMark i).data (C.bubbleMarkNewNode i) = ⟨C.bubbleMarkNewComponent i, ∞⟩ := by
+  rw [← flagPoint_true, flagPoint_bubbleMarkNewNode_true]
 
 /-! ### The old nodes -/
 
-/-- Each node `f` of `C` is the node `some (.inl f)` of `C.bubbleMark i`, with both its points at
-the same positions, on the images of the same components. -/
+/-- Each node `f` of `C` is the node `C.bubbleMarkNode i f` of `C.bubbleMark i`, with both its
+points at the same positions, on the images of the same components. -/
 @[simp]
-theorem flagPoint_bubbleMark_some_inl (f : C.Flag) (b : Bool) :
-    flagPoint (C.bubbleMark i).data (some (.inl f), b) =
-      ⟨.inl (flagPoint C.data (f, b)).1, (flagPoint C.data (f, b)).2⟩ := by
+theorem flagPoint_bubbleMarkNode (f : C.Flag) (b : Bool) :
+    flagPoint (C.bubbleMark i).data (C.bubbleMarkNode i f, b) =
+      ⟨C.bubbleMarkComponent i (flagPoint C.data (f, b)).1, (flagPoint C.data (f, b)).2⟩ := by
+  rw [bubbleMarkNode_def, bubbleMarkComponent_def]
   -- `C.bubbleMark i` has the gluing data of the clutching, by the definitions of `bubbleMark`
   -- and of `reindex`, and `C.reindex _` has that of `C`.
   exact flagPoint_clutch_some_inl (C.reindex (Equiv.optionSubtypeNe i).toEmbedding)
     (ofConfig bubbleMarkConfig) f b
 
-/-- The first point of the node `some (.inl f)` of `C.bubbleMark i` is the first point of the node
-`f` of `C`, on the image of its component. -/
+/-- The first point of the node `C.bubbleMarkNode i f` of `C.bubbleMark i` is the first point of
+the node `f` of `C`, on the image of its component. -/
 @[simp]
-theorem fstPoint_bubbleMark_some_inl (f : C.Flag) :
-    fstPoint (C.bubbleMark i).data (some (.inl f)) =
-      ⟨.inl (fstPoint C.data f).1, (fstPoint C.data f).2⟩ :=
-  (flagPoint_false _ _).symm.trans <| (flagPoint_bubbleMark_some_inl C i f false).trans <| by
-    rw [flagPoint_false]
+theorem fstPoint_bubbleMarkNode (f : C.Flag) :
+    fstPoint (C.bubbleMark i).data (C.bubbleMarkNode i f) =
+      ⟨C.bubbleMarkComponent i (fstPoint C.data f).1, (fstPoint C.data f).2⟩ := by
+  rw [← flagPoint_false, flagPoint_bubbleMarkNode, flagPoint_false]
 
-/-- The second point of the node `some (.inl f)` of `C.bubbleMark i` is the second point of the
-node `f` of `C`, on the image of its component. -/
+/-- The second point of the node `C.bubbleMarkNode i f` of `C.bubbleMark i` is the second point of
+the node `f` of `C`, on the image of its component. -/
 @[simp]
-theorem sndPoint_bubbleMark_some_inl (f : C.Flag) :
-    sndPoint (C.bubbleMark i).data (some (.inl f)) =
-      ⟨.inl (sndPoint C.data f).1, (sndPoint C.data f).2⟩ :=
-  (flagPoint_true _ _).symm.trans <| (flagPoint_bubbleMark_some_inl C i f true).trans <| by
-    rw [flagPoint_true]
+theorem sndPoint_bubbleMarkNode (f : C.Flag) :
+    sndPoint (C.bubbleMark i).data (C.bubbleMarkNode i f) =
+      ⟨C.bubbleMarkComponent i (sndPoint C.data f).1, (sndPoint C.data f).2⟩ := by
+  rw [← flagPoint_true, flagPoint_bubbleMarkNode, flagPoint_true]
 
 /-! ### Stability -/
 
