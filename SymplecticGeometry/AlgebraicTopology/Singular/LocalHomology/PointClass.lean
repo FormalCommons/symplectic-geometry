@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 import Mathlib.Algebra.Category.ModuleCat.EpiMono
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 import TauCeti.AlgebraicTopology.Singular.Reduced
 
 /-!
@@ -26,10 +27,12 @@ of `x` generates the local homology `H₀(M, M ∖ {x})`.
   `H₀(M, M ∖ {x})`.
 * `TauCeti.span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top`: with integer
   coefficients, the local image at `x` of `[y] - [z]`, where `x` is one of the distinct points `y`
-  and `z`, generates `H₀(M, M ∖ {x})`. Its proof follows Tau Ceti's private
-  `singularHomologyToLocalHomology_sub_singularHomology₀Section` in
-  `TauCeti/AlgebraicTopology/Singular/CoordinateSphere.lean`, which asks the point `x` to be open
-  and closed; the epimorphism above makes that hypothesis unnecessary.
+  and `z`, generates `H₀(M, M ∖ {x})`. Its computation of the local image follows Tau Ceti's
+  private `singularHomologyToLocalHomology_sub_singularHomology₀Section` in
+  `TauCeti/AlgebraicTopology/Singular/CoordinateSphere.lean`, which shows, for coefficients
+  `ModuleCat.of k k`, that the local image of `[x] - [y]` at `x` is the class of `x`. Here the
+  coefficients are `ULift ℤ`, `x` may be either of the two points, and the result is a statement
+  about the span, obtained from the epimorphism above.
 
 ## References
 
@@ -88,10 +91,9 @@ theorem span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_t
       (localHomologyPointClass (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} x) (ULift.up 1) = ⊤ := by
     have hs := (ModuleCat.epi_iff_surjective
       (localHomologyPointClass (ModuleCat.of ℤ (ULift.{w} ℤ)) ({x} : Set M) x)).1 inferInstance
-    have h1 : ℤ ∙ (ULift.up 1 : ULift.{w} ℤ) = ⊤ := by
-      refine eq_top_iff.2 fun a _ ↦ Submodule.mem_span_singleton.2 ⟨a.down, ?_⟩
-      ext
-      simp
+    have h1 : ℤ ∙ (ULift.up 1 : ULift.{w} ℤ) = ⊤ :=
+      (ULift.moduleEquiv (R := ℤ) (M := ℤ)).symm.span_singleton_apply_eq_top_iff.2
+        Ideal.span_singleton_one
     rw [← Set.image_singleton, ← Submodule.map_span, h1, Submodule.map_top]
     exact LinearMap.range_eq_top.2 hs
   rw [ModuleCat.hom_sub, LinearMap.sub_apply]
