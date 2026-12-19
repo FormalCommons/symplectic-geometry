@@ -87,11 +87,10 @@ theorem fst_flagPoint_ne_of_bridge_of_forall_ne
   rw [← hj, Bool.not_not]
   exact h₂
 
-/-- The nodes of a bridge `v₂` that is not adjacent to the bridge `v₁` have no branch on `v₁`. -/
-theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
-    (hbridge₁ : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1)
-    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂)
-    (hnb₁ : ∀ k, (flagPoint d ((p₁ k).1, !(p₁ k).2)).1 ≠ v₂) (k : Fin 2) :
+/-- A node `k` of the bridge `v₂ ≠ v₁` whose other branch is off `v₁` has no branch on `v₁`. -/
+theorem fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne
+    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂) (k : Fin 2)
+    (hk : (flagPoint d ((p₂ k).1, !(p₂ k).2)).1 ≠ v₁) :
     d.fst (p₂ k).1 ≠ v₁ ∧ d.snd (p₂ k).1 ≠ v₁ := by
   refine (fst_ne_and_snd_ne_iff_forall_flagPoint _).mpr fun b ↦ ?_
   obtain h | h := (Bool.eq_or_eq_not b (p₂ k).2)
@@ -99,7 +98,16 @@ theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
     rw [(hbridge₂ _).mpr (by fin_cases k <;> simp)]
     exact hne.symm
   · subst h
-    exact fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁ k
+    exact hk
+
+/-- The nodes of a bridge `v₂` that is not adjacent to the bridge `v₁` have no branch on `v₁`. -/
+theorem fst_ne_and_snd_ne_of_bridge_of_forall_ne
+    (hbridge₁ : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1)
+    (hbridge₂ : ∀ q, (flagPoint d q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hne : v₁ ≠ v₂)
+    (hnb₁ : ∀ k, (flagPoint d ((p₁ k).1, !(p₁ k).2)).1 ≠ v₂) (k : Fin 2) :
+    d.fst (p₂ k).1 ≠ v₁ ∧ d.snd (p₂ k).1 ≠ v₁ :=
+  fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne hbridge₂ hne k
+    (fst_flagPoint_ne_of_bridge_of_forall_ne hbridge₁ hbridge₂ hnb₁ k)
 
 /-- The new node `none` of the curve with a bridge contracted has the two attaching points of the
 bridge as its flag points. -/

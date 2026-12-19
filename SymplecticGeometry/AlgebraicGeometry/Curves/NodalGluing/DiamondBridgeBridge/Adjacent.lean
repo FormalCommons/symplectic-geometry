@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DiamondBridgeBridge.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.StableRange
 
@@ -30,10 +31,12 @@ one.
 
 ## Main results
 
-* `TauCeti.NodalGluing.fst_flagPoint_rev_ne_of_bridge_of_bridge`: two bridges sharing one node
-  share no other.
-* `TauCeti.NodalGluing.fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge`: a bridge adjacent
-  to a contracted bridge is still a bridge, with the new node as one of its two nodes.
+* `TauCeti.NodalGluing.fst_flagPoint_rev_ne_of_bridge_of_bridge`: if the node `j` of the bridge
+  `v₁` is the node `k` of the bridge `v₂`, and the other attaching point of `v₁` is off `v₂`, then
+  the other attaching point of `v₂` is off `v₁`.
+* `TauCeti.NodalGluing.fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge`: if two bridges
+  share exactly one node, then one of them is still a bridge of the curve with the other
+  contracted, with the new node as one of its two nodes.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_contractBridge_iso_of_adjacent`:
   after contracting either of two bridges of genus zero carrying no mark and sharing exactly one
   node, the other one can be contracted, and the two results are isomorphic. The isomorphism is
@@ -103,18 +106,6 @@ theorem fst_flagPoint_rev_ne_of_bridge_of_bridge :
     rw [← hj', Bool.not_not]
     exact hrev
 
-/-- The node `k.rev` of the bridge `v₂`, which it does not share with the adjacent bridge `v₁`, has
-no branch on `v₁`. -/
-theorem fst_ne_and_snd_ne_rev_of_bridge_of_bridge (hne : v₁ ≠ v₂) :
-    d.fst (p₂ k.rev).1 ≠ v₁ ∧ d.snd (p₂ k.rev).1 ≠ v₁ := by
-  refine (fst_ne_and_snd_ne_iff_forall_flagPoint _).mpr fun b ↦ ?_
-  obtain h | h := Bool.eq_or_eq_not b (p₂ k.rev).2
-  · subst h
-    rw [(hbridge₂ _).mpr (by fin_cases k <;> simp)]
-    exact hne.symm
-  · subst h
-    exact fst_flagPoint_rev_ne_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA
-
 /-- **A bridge adjacent to a contracted bridge is still a bridge.** If the bridges `v₁` and `v₂`
 share exactly one node, the node `j` of `v₁` and `k` of `v₂`, then `v₂` is a bridge of the curve
 with `v₁` contracted. Its two flag points are the branch of the new node `none` at the attaching
@@ -124,7 +115,8 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge (hp₁ : (p₁ 0
     (flagPoint (d.contractBridge hbridge₁ hp₁) q).1 = ⟨v₂, hne.symm⟩ ↔
       q = (none, decide (j = 1)) ∨
         q = (some ⟨(p₂ k.rev).1,
-          fst_ne_and_snd_ne_rev_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA hne⟩,
+          fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne hbridge₂ hne k.rev
+            (fst_flagPoint_rev_ne_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA)⟩,
           (p₂ k.rev).2) := by
   have hon : (flagPoint d ((p₁ j).1, !(p₁ j).2)).1 = v₂ := by
     rw [← hjk]
@@ -132,8 +124,8 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge (hp₁ : (p₁ 0
   obtain ⟨_ | f, b⟩ := q
   · fin_cases j <;> cases b <;>
       first
-        | simpa [fstPoint_selfClutch_none, sndPoint_selfClutch_none, Subtype.ext_iff] using hon
-        | simpa [fstPoint_selfClutch_none, sndPoint_selfClutch_none, Subtype.ext_iff] using hA
+        | simpa [flagPoint_contractBridge_none, Subtype.ext_iff] using hon
+        | simpa [flagPoint_contractBridge_none, Subtype.ext_iff] using hA
   · rw [flagPoint_selfClutch_some]
     have h := congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent (v := v₁) (f, b))
     simp only [Sigma.map, Prod.mk.injEq, Option.some.injEq, Subtype.ext_iff, reduceCtorEq,
@@ -166,7 +158,8 @@ private def adjacentBridgeFlagPoints (hne : v₁ ≠ v₂) (i : Fin 2) :
     Option {f : Flag // d.fst f ≠ v₁ ∧ d.snd f ≠ v₁} × Bool :=
   if i = k then (none, decide (j = 1)) else
     (some ⟨(p₂ k.rev).1,
-      fst_ne_and_snd_ne_rev_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA hne⟩,
+      fst_ne_and_snd_ne_of_bridge_of_flagPoint_ne hbridge₂ hne k.rev
+        (fst_flagPoint_rev_ne_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA)⟩,
       (p₂ k.rev).2)
 
 /-- `fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge`, with the two flag points listed by
