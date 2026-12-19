@@ -118,12 +118,12 @@ restriction from `Hₖ(M, M ∖ φ.symm '' L)` to `Hₖ(M, M ∖ {x})`, is the r
 this determines it. -/
 @[reassoc (attr := simp)]
 theorem localHomologyRestriction_comp_localHomologyChartIso_hom
-    (hxS : ({x} : Set M) ⊆ φ.symm '' L) (hyS : ({y} : Set M) ⊆ φ.symm '' L) (k : ℕ) :
+    (hxS : ({x} : Set M) ⊆ φ.symm '' L) (k : ℕ) :
     localHomologyRestriction R hxS k ≫
         (localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k).hom =
-      localHomologyRestriction R hyS k := by
-  rw [localHomologyChartIso_hom_def R φ hLc hLφ hx hxL hLx hy hyL hLy hxS hyS,
-    IsIso.hom_inv_id_assoc]
+      localHomologyRestriction R
+        (singleton_subset_iff.2 (⟨φ y, hyL, φ.left_inv hy⟩ : y ∈ φ.symm '' L)) k := by
+  rw [localHomologyChartIso_hom_def R φ hLc hLφ hx hxL hLx hy hyL hLy hxS, IsIso.hom_inv_id_assoc]
 
 /-- A map out of `Hₖ(M, M ∖ {x})` is the forward map of `TauCeti.localHomologyChartIso` as soon
 as it satisfies the characterization
@@ -156,6 +156,21 @@ theorem localHomologyChartIso_self (k : ℕ) :
   Iso.ext (localHomologyChartIso_hom_eq_of_comp R φ hLc hLφ hx hxL hLx hx hxL hLx _ hxS hxS
     (Category.comp_id _))
 
+/-- **Composition of `TauCeti.localHomologyChartIso`.** For a third point `z` of the source of
+`φ`, with `φ z ∈ L` and `L` star-convex about `φ z`, the isomorphism from `x` to `y` followed by
+the one from `y` to `z` is the one from `x` to `z`. -/
+@[simp]
+theorem localHomologyChartIso_trans {z : M} (hz : z ∈ φ.source) (hzL : φ z ∈ L)
+    (hLz : StarConvex ℝ (φ z) L) (k : ℕ) :
+    localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k ≪≫
+        localHomologyChartIso R φ hLc hLφ hy hyL hLy hz hzL hLz k =
+      localHomologyChartIso R φ hLc hLφ hx hxL hLx hz hzL hLz k := by
+  have hxS : ({x} : Set M) ⊆ φ.symm '' L := singleton_subset_iff.2 ⟨φ x, hxL, φ.left_inv hx⟩
+  have hzS : ({z} : Set M) ⊆ φ.symm '' L := singleton_subset_iff.2 ⟨φ z, hzL, φ.left_inv hz⟩
+  refine Iso.ext (localHomologyChartIso_hom_eq_of_comp R φ hLc hLφ hx hxL hLx hz hzL hLz _ hxS hzS
+    ?_).symm
+  simp
+
 /-- **`TauCeti.localHomologyChartIso` is natural in the coefficients.** Its forward maps for the
 coefficient objects `R` and `R'` commute with the maps induced by a morphism `ψ : R ⟶ R'`. -/
 @[reassoc]
@@ -164,14 +179,11 @@ theorem localHomologyChartIso_hom_coefficient_naturality {R R' : A} (ψ : R ⟶ 
         (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k =
       (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
         (localHomologyChartIso R' φ hLc hLφ hx hxL hLx hy hyL hLy k).hom := by
-  have hxS : ({x} : Set M) ⊆ φ.symm '' L :=
-    singleton_subset_iff.2 ⟨φ x, hxL, φ.left_inv hx⟩
-  have hyS : ({y} : Set M) ⊆ φ.symm '' L :=
-    singleton_subset_iff.2 ⟨φ y, hyL, φ.left_inv hy⟩
+  have hxS : ({x} : Set M) ⊆ φ.symm '' L := singleton_subset_iff.2 ⟨φ x, hxL, φ.left_inv hx⟩
   have := isIso_localHomologyRestriction_symm_image R φ hLx hLc hLφ hx hxL k
   rw [← cancel_epi (localHomologyRestriction R hxS k),
-    localHomologyRestriction_comp_localHomologyChartIso_hom_assoc R φ hLc hLφ hx hxL hLx hy hyL
-      hLy hxS hyS, localHomologyRestriction_coefficient_naturality,
+    localHomologyRestriction_comp_localHomologyChartIso_hom_assoc,
+    localHomologyRestriction_coefficient_naturality,
     localHomologyRestriction_coefficient_naturality_assoc,
     localHomologyRestriction_comp_localHomologyChartIso_hom]
 
