@@ -61,7 +61,9 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   `simp` cannot pass a point from one to the other. Each pointwise `simp` lemma therefore comes in
   two forms: one for points typed as `X` or `Y × Z` (such as `of_act_fst_apply`), and a primed one
   for points typed as the ambient space (such as `of_act_fst_apply'`), which goes through these
-  homeomorphisms. With them, `ext x; simp` proves `ofHom_comp` and `prodMap_comp`.
+  homeomorphisms. With them, `ext x; simp` proves `ofHom_comp` and `prodMap_comp`. Lemmas such
+  as `ofHomeomorph_apply`, `fst_prodObjHomeomorph` and `prodHomeomorph_def` give the values of
+  these homeomorphisms; they are not `@[simp]`.
 
 ## References
 
@@ -254,6 +256,14 @@ unfolding `forget` and `of`, so the lemmas about points of that ambient space, s
 def ofHomeomorph : (forget.obj (of X S hS)).fst ≃ₜ X :=
   Homeomorph.refl X
 
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as said in the module docstring.
+lemma ofHomeomorph_apply (x : (forget.obj (of X S hS)).fst) : ofHomeomorph X S hS x = x :=
+  (rfl)
+
+lemma ofHomeomorph_symm_apply (x : X) : (ofHomeomorph X S hS).symm x = x :=
+  (rfl)
+
 /-- In the circle pair `(X, S)`, an element `g` of `Circle` acts on a point `x` of the ambient
 space by `g • ·` on `X`, read through `ofHomeomorph`. Unlike `of_act_fst_apply`, this applies to
 `x` typed as a point of the ambient space of `forget.obj (of X S hS)`. -/
@@ -390,6 +400,21 @@ such as those that `ext` produces, go through it (`act_prodObj_fst_apply'`,
 def prodObjHomeomorph : (forget.obj (prodObj P Q)).fst ≃ₜ (forget.obj P).fst × Q.fst :=
   Homeomorph.refl _
 
+-- Not `@[simp]`: they would rewrite the results of `act_prodObj_fst_apply'` and
+-- `forget_map_prodMap_fst_apply'` before `Homeomorph.symm_apply_apply` can cancel them, and
+-- `prodObjHomeomorph_symm_apply` retypes a point as `ofHomeomorph_apply` does.
+lemma fst_prodObjHomeomorph (x : (forget.obj (prodObj P Q)).fst) :
+    (prodObjHomeomorph P Q x).1 = x.1 :=
+  (rfl)
+
+lemma snd_prodObjHomeomorph (x : (forget.obj (prodObj P Q)).fst) :
+    (prodObjHomeomorph P Q x).2 = x.2 :=
+  (rfl)
+
+lemma prodObjHomeomorph_symm_apply (x : (forget.obj P).fst × Q.fst) :
+    (prodObjHomeomorph P Q).symm x = x :=
+  (rfl)
+
 /-- On `prodObj P Q`, an element `g` of `Circle` acts by `(y, z) ↦ (g • y, z)`, read through
 `prodObjHomeomorph`. Unlike `act_prodObj_fst_apply`, this applies to `x` typed as a point of the
 ambient space of `forget.obj (prodObj P Q)`. -/
@@ -496,6 +521,21 @@ lemma act_prod_obj_fst_apply (g : Circle) (x : (forget.obj X.1).fst × X.2.fst) 
 `Q`, with ambient space `Z`, is `Y × Z`: `prodObjHomeomorph P Q`, typed for `prod.obj (P, Q)`. -/
 def prodHomeomorph : (forget.obj (prod.obj X)).fst ≃ₜ (forget.obj X.1).fst × X.2.fst :=
   prodObjHomeomorph X.1 X.2
+
+-- Not `@[simp]`: `prodObjHomeomorph X.1 X.2` has the domain `forget.obj (prodObj X.1 X.2)`, as
+-- for `prod_map`. The lemmas after it are not `@[simp]` for the reasons at `fst_prodObjHomeomorph`.
+lemma prodHomeomorph_def : prodHomeomorph X = prodObjHomeomorph X.1 X.2 :=
+  (rfl)
+
+lemma fst_prodHomeomorph (x : (forget.obj (prod.obj X)).fst) : (prodHomeomorph X x).1 = x.1 :=
+  (rfl)
+
+lemma snd_prodHomeomorph (x : (forget.obj (prod.obj X)).fst) : (prodHomeomorph X x).2 = x.2 :=
+  (rfl)
+
+lemma prodHomeomorph_symm_apply (x : (forget.obj X.1).fst × X.2.fst) :
+    (prodHomeomorph X).symm x = x :=
+  (rfl)
 
 /-- On the product of a circle pair `P` and a pair `Q`, an element `g` of `Circle` acts by
 `(y, z) ↦ (g • y, z)`, read through `prodHomeomorph`. Unlike `act_prod_obj_fst_apply`, this applies
