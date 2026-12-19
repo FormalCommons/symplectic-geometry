@@ -151,6 +151,23 @@ end Chain
 
 end stdSimplex
 
+section ChainMap
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] (T : C)
+
+/-- If a map `g` of simplicial sets corresponds to `g'` under the associators, then the chain map
+of `g` is that of `g'` conjugated by the chain maps of the associators. -/
+@[reassoc]
+lemma chainComplexMap_associator_conj_f {X Y Z X' Y' Z' : SSet.{w}}
+    {g : (X ⊗ Y) ⊗ Z ⟶ (X' ⊗ Y') ⊗ Z'} {g' : X ⊗ (Y ⊗ Z) ⟶ X' ⊗ (Y' ⊗ Z')}
+    (hg : g ≫ (α_ X' Y' Z').hom = (α_ X Y Z).hom ≫ g') (m : ℕ) :
+    (chainComplexMap (α_ X Y Z).hom T).f m ≫ (chainComplexMap g' T).f m ≫
+        (chainComplexMap (α_ X' Y' Z').inv T).f m = (chainComplexMap g T).f m := by
+  rw [chainComplexMap_f_comp, chainComplexMap_f_comp, ← Category.assoc, ← hg, Category.assoc,
+    Iso.hom_inv_id, Category.comp_id]
+
+end ChainMap
+
 section TripleTensor
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] [MonoidalCategory C]

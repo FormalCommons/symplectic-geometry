@@ -33,12 +33,26 @@ that a simplex of `Δ[p] × Δ[q]` whose vertex `0` is `(0, 0)` carries the cone
 `Δ[p] × Δ[q]` and `Δ[r]`, applied to a cone and the top simplex of `Δ[r]`, unfolds by one step of
 the recursion of the shuffle chain into cones of the shuffle maps of one dimension less.
 
+The second main result,
+`SSet.ιTripleTensorChainComplex_associator_whiskerLeft_shuffle_comp_shuffle_f`, computes the other
+iterated shuffle map on the models: the associator of chain complexes, then shuffling the last two
+factors and then the first factor with the result, sends the same summand to the triple shuffle
+chain, through the coefficient associator and moved along the associator
+`(Δ[p] × Δ[q]) × Δ[r] ≅ Δ[p] × (Δ[q] × Δ[r])`.  The associator of chain complexes has no sign on
+the summands (`HomologicalComplex.ι_ι_associator_hom`).  The proof goes by induction on
+`p + q + r` as well, now through the recursion of the shuffle chain of `Δ[q] ⊗ Δ[r]` and of that
+of `Δ[p]` with a simplex of `Δ[q] ⊗ Δ[r]`.  Its key step is that a simplex of `Δ[q] × Δ[r]` whose
+vertex `0` is `(0, 0)` carries the cone from `(0, 0)` on `Δ[p] × Δ[a]` to the cone from
+`(0, (0, 0))` on `Δ[p] × (Δ[q] × Δ[r])`, which the associator identifies with the cone from
+`((0, 0), 0)` (`SSet.stdSimplex.whiskerLeft_yonedaEquiv_symm_app_prodCone`).
+
 The definition of the triple shuffle chain and its naturality in the coefficient object follow
 Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
-on cones adapts Tau Ceti's `SSet.stdSimplex.map_cone`, and its chain-level form adapts
+on cones and its analogue for the second factor adapt Tau Ceti's `SSet.stdSimplex.map_cone`, and
+their chain-level forms adapt
 `SSet.stdSimplex.chainComplexMap_f_prodConeChain`.  Tau Ceti's module does not
-expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` the key step
-reads; this file imports it with `import all` for that reason.
+expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` both key steps
+read; this file imports it with `import all` for that reason.
 
 ## Main definitions and results
 
@@ -51,6 +65,9 @@ reads; this file imports it with `import all` for that reason.
 * `SSet.ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f`: the iterated shuffle map
   `(shuffle ▷ _) ≫ shuffle` on the summand of the triple of top simplices is the triple shuffle
   chain.
+* `SSet.ιTripleTensorChainComplex_associator_whiskerLeft_shuffle_comp_shuffle_f`: the iterated
+  shuffle map `(α_ _ _ _).hom ≫ (_ ◁ shuffle) ≫ shuffle` on the same summand is the triple shuffle
+  chain, moved along the associators.
 
 ## References
 
@@ -384,17 +401,6 @@ lemma tripleShuffleChain_succ_succ_succ (p q r n : ℕ) (h : p + 1 + (q + 1) + (
           (chainComplexMap (((Δ[p + 1] : SSet.{w}) ⊗ Δ[q + 1]) ◁ stdSimplex.δ 0) T).f n ≫
             tripleProdConeChain (p + 1) (q + 1) (r + 1) T n := by
   rw [tripleShuffleChain]
-
-/-- If a map `g` of simplicial sets corresponds to `g'` under the associators, then the chain map
-of `g` is that of `g'` conjugated by the chain maps of the associators. -/
-@[reassoc]
-lemma chainComplexMap_associator_conj_f {X Y Z X' Y' Z' : SSet.{w}}
-    {g : (X ⊗ Y) ⊗ Z ⟶ (X' ⊗ Y') ⊗ Z'} {g' : X ⊗ (Y ⊗ Z) ⟶ X' ⊗ (Y' ⊗ Z')}
-    (hg : g ≫ (α_ X' Y' Z').hom = (α_ X Y Z).hom ≫ g') (m : ℕ) :
-    (chainComplexMap (α_ X Y Z).hom T).f m ≫ (chainComplexMap g' T).f m ≫
-        (chainComplexMap (α_ X' Y' Z').inv T).f m = (chainComplexMap g T).f m := by
-  rw [chainComplexMap_f_comp, chainComplexMap_f_comp, ← Category.assoc, ← hg, Category.assoc,
-    Iso.hom_inv_id, Category.comp_id]
 
 end TripleShuffleChain
 
