@@ -299,6 +299,18 @@ end
     its code. Apart from the module docstring, change nothing, docstrings
     and comments included, beyond what the pinned version requires and the
     correction of an error in Tau Ceti's text.
+  - The same rules hold for a declaration that the pinned Tau Ceti has
+    but keeps `private`, which no other file can use. Copy it, with the
+    `private` declarations of Tau Ceti's file that it needs, under Tau
+    Ceti's names and namespace, and make them public: that is the one
+    change beyond those above, and the module docstring says so. Do not
+    write such a declaration anew under another name, since Tau Ceti has
+    it (*Use what exists*). A move of Tau Ceti keeps the file while they
+    stay `private`, and it stays a copy of the commit that it names. Once
+    a move makes them public, `node .github/name-clashes.mjs` reports
+    their names, and CI fails until the move deletes the copies and
+    moves their uses to Tau Ceti's. Such a file is
+    `SymplecticGeometry/Dynamics/LambdaLemma/Nonlinear.lean`.
   - Only copied declarations take Tau Ceti's header. A proof written anew
     that follows a proof of Tau Ceti, or of Mathlib, in another setting
     stays in a file with the header above, and its module docstring credits
@@ -356,7 +368,8 @@ line of a comment with `axiom`.
   exists. Where the plan says that a result exists in a library, do not
   reprove it. The library defers to Tau Ceti at the commit it is on: it
   keeps no definition, lemma or step of a proof that Tau Ceti has there,
-  under any name. So after each move of Tau Ceti (*Leave the setup alone*,
+  under any name, `private` ones included, which *Files* says how to
+  take. So after each move of Tau Ceti (*Leave the setup alone*,
   below), issues "Use Tau Ceti `<commit>`: `<directory>`" go through what
   the move brought, remove the library's versions, and move every use to
   Tau Ceti's. A declaration of the library never has the full name of one
