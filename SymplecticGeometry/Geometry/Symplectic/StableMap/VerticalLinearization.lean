@@ -135,10 +135,10 @@ theorem variation_fstPoint_eq {d : NodalGluing.FlagPairData ι Flag C}
   -- The two variations lie in different tangent spaces, both `E'` by definition, so the
   -- comparison is made in `E'`.
   have key (g g' : ℝ → M) (hg : g = g') :
-      (mfderiv 𝓘(ℝ) I g 0 (1 : ℝ) : E') = mfderiv 𝓘(ℝ) I g' 0 (1 : ℝ) := by
+      (TauCeti.Manifold.curveVelocity I g 0 : E') = TauCeti.Manifold.curveVelocity I g' 0 := by
     subst hg
     rfl
-  rw [variation_eq_mfderiv, variation_eq_mfderiv]
+  rw [variation_apply, variation_apply]
   exact key _ _ h
 
 /-- The vector field of a realized pair agrees at the two points of each node. -/
@@ -158,8 +158,7 @@ theorem isRealizedAt_zero {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     IsRealizedAt I d u₀ e₀ 0 := by
   refine isRealizedAt_iff.2 ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀,
     contDiff_const, fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
-  rw [variation_eq_mfderiv, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
-  exact zero_apply _
+  rw [variation_apply, TauCeti.Manifold.curveVelocity_const, Prod.fst_zero, Pi.zero_apply]
 
 /-- The realized pairs are closed under scalars: if `(ξ, ė)` is realized by `t ↦ (u t, e t)`,
 then `c • (ξ, ė)` is realized by `t ↦ (u (c * t), e (c * t))`. -/
@@ -170,7 +169,7 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
   refine isRealizedAt_iff.2 ⟨fun t ↦ u (c * t), fun t ↦ e (c * t),
     by simp only [mul_zero, hu0], by simp only [mul_zero, he0], hu.comp_mul c,
     he.comp (contDiff_const.mul contDiff_id), fun t f ↦ hn _ f, fun z ↦ ?_, ?_⟩
-  · rw [variation_comp_mul hu c z, hξ z, Prod.smul_fst, Pi.smul_apply]
+  · rw [variation_comp_mul u c z, hξ z, Prod.smul_fst, Pi.smul_apply]
     -- The two sides use the scalar actions on two tangent spaces of `M`, both that of `E'`.
     rfl
   · rw [deriv_comp_mul_left, mul_zero, hė, Prod.smul_snd]
