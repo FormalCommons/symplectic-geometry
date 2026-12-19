@@ -15,6 +15,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Arctan
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -497,7 +499,7 @@ theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex 
     eventually_forall_simplexCoordsMap_succAbove_eq_imp
       (G := fun x : orderPolytope (Fin (n + 1)) ↦ H' x) (g := fun i y ↦ (σ i).H y)
       (fun i y ↦ by rw [coe_simplexCoordsRestrict, hface]) (fun i w ↦ (σ i).eventually_H_eq w) v
-  obtain ⟨χ, hχ, -, hχ1, hχN, hχd⟩ :=
+  obtain ⟨χ, hχ, -, hχ1, hχ0, hχN, -⟩ :=
     exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
   refine ⟨fun x t m ↦ H' x t m + ∑ v, χ v x * (Hv v t m - H' x t m), fun x t ↦ ?_, ?_,
     fun i y ↦ ?_, fun v ↦ ?_⟩
@@ -528,16 +530,9 @@ theorem exists_extension_H_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex 
     · rw [h, zero_mul]
     · rw [hface, ← hχN v (subset_tsupport _ h) i y rfl, sub_self, mul_zero]
   · -- near `v`, `χ v = 1` and every other cutoff vanishes
-    have hv : simplexVertex (n + 1) v ∈ tsupport (χ v) :=
-      subset_tsupport _ <| Function.mem_support.2 <| by
-        rw [(hχ1 v).eq_of_nhds]; exact one_ne_zero
     have h0 : ∀ᶠ x in 𝓝 (simplexVertex (n + 1) v), ∀ w, w ≠ v → χ w x = 0 :=
-      Filter.eventually_all.2 fun w ↦ by
-        by_cases hw : w = v
-        · exact Filter.Eventually.of_forall fun _ h ↦ absurd hw h
-        have : simplexVertex (n + 1) v ∉ tsupport (χ w) := fun h ↦ (hχd hw).ne_of_mem h hv rfl
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.1 this] with x hx _
-        exact hx
+      Filter.eventually_all.2 fun w ↦
+        Filter.eventually_imp_distrib_left.2 fun hw ↦ hχ0 v w (Ne.symm hw)
     filter_upwards [hχ1 v, h0] with x h1 h0
     ext t m
     rw [Finset.sum_eq_single v (fun w _ hw ↦ by rw [h0 w hw, zero_mul])
@@ -626,27 +621,6 @@ theorem simplexFlowField_eq_zero_iff {x : Fin n → ℝ} (hx : x ∈ orderPolyto
   have := h k
   rw [simplexFlowField_apply, Pi.zero_apply] at this
   nlinarith [pi_pos]
-
-/-- For `0 ≤ u`, the number `(2 / π) arctan u` lies in `[0, 1)`. -/
-theorem two_div_pi_mul_arctan_mem_Ico {u : ℝ} (hu : 0 ≤ u) :
-    2 / π * arctan u ∈ Ico (0 : ℝ) 1 := by
-  have hpi := pi_pos
-  have h2 := arctan_lt_pi_div_two u
-  refine ⟨mul_nonneg (by positivity) (arctan_nonneg.2 hu), ?_⟩
-  rw [div_mul_eq_mul_div, div_lt_one hpi]
-  linarith
-
-/-- The map `y ↦ tan (π y / 2)` takes `(2 / π) arctan u` to `u`. -/
-theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
-    tan (π * (2 / π * arctan u) / 2) = u := by
-  rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
-
-/-- For `y ∈ [0, 1)`, the number `π y / 2` lies in `(-(π / 2), π / 2)`, the interval on which
-`tan` is strictly increasing and `arctan` inverts it. -/
-theorem pi_mul_div_two_mem_Ioo_of_mem_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
-    π * y / 2 ∈ Ioo (-(π / 2)) (π / 2) := by
-  have := pi_pos
-  constructor <;> nlinarith [hy.1, hy.2]
 
 /-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
 with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
@@ -745,12 +719,9 @@ theorem hasDerivAt_simplexFlowCoord {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) (s : 
   have hd := ((((hasDerivAt_id s).const_mul (-π ^ 2)).exp.mul_const T).arctan).const_mul (2 / π)
   simp only [id] at hd
   convert hd using 1
-  -- `sin (2 arctan w) = 2 w / (1 + w²)`
-  have hw : 0 < 1 + w ^ 2 := by positivity
   have h2 : π * (2 / π * arctan w) = 2 * arctan w := by field_simp
-  rw [h2, sin_two_mul, sin_arctan, cos_arctan]
+  rw [h2, sin_two_mul_arctan]
   field_simp
-  rw [sq_sqrt hw.le]
   simp only [w, neg_mul]
   ring
 

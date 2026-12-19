@@ -146,6 +146,12 @@ theorem facetAdj_iff {σ σ' : Finset ι} :
     K.FacetAdj k σ σ' ↔ ∃ τ ∈ K, τ.card = k ∧ σ ∈ K.cofacets k τ ∧ σ' ∈ K.cofacets k τ :=
   Iff.rfl
 
+variable {K k} in
+/-- Adjacency of `k`-simplices is symmetric. -/
+theorem FacetAdj.symm {σ σ' : Finset ι} (h : K.FacetAdj k σ σ') : K.FacetAdj k σ' σ := by
+  obtain ⟨τ, hτ, hτc, hσ, hσ'⟩ := facetAdj_iff.mp h
+  exact facetAdj_iff.mpr ⟨τ, hτ, hτc, hσ', hσ⟩
+
 section Map
 
 /-! ### Injective relabelings -/
