@@ -1,0 +1,372 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+public import SymplecticGeometry.Topology.PL.Triangulation
+public import TauCeti.Topology.Stratification.CellLike
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
+
+/-!
+# Cells
+
+A **cell** (`SymplecticGeometry.PLCell`) is a compact space `M` with an ordered triangulation
+(`SymplecticGeometry.OrderedTriangulation`) and a stratification `σ : M → S` by a finite poset
+`S` with a greatest element. Each closed stratum `σ⁻¹(Iic s)` is the polyhedron of a subcomplex
+of the triangulating complex: the points of `M` whose barycentric coordinates are supported on a
+face of that subcomplex. The open stratum `σ⁻¹{s}` is dense in the closed one, and the subcomplex
+of `s` is an oriented pseudomanifold (`PreAbstractSimplicialComplex.IsPseudomanifold`) whose
+boundary subcomplex is the union of the subcomplexes of the strata below `s`.
+
+These are the cells from which the chain models of singular chains are built: maps from cells,
+up to isomorphism of cells, generate the chains, and the pseudomanifold conditions give the
+orientation modules, the incidence signs and the fundamental chains. Nothing here is specific to
+circle actions. Pardon [Pardon2016, §8.7.1] asks the closed strata to be PL manifolds with
+boundary; the pseudomanifold conditions are weaker (see
+`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`).
+
+An **isomorphism of cells** (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear homeomorphism
+(`SymplecticGeometry.OrderedTriangulation.PLHomeomorph`) that maps strata to strata along an
+order isomorphism of the index posets. Isomorphisms form a groupoid.
+
+The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulated by
+`SymplecticGeometry.OrderedTriangulation.addCircle`, with a single stratum.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell`: cells.
+* `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
+* `SymplecticGeometry.PLCell.circle`: the model circle.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
+  the sense of `TauCeti.IsStratification`.
+* `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
+* `SymplecticGeometry.PLCell.Iso.ext`: an isomorphism of cells is determined by its map of
+  points.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+-/
+
+public section
+
+noncomputable section
+
+open Set
+
+namespace SymplecticGeometry
+
+universe u
+
+/-- A **cell**: a space `carrier` with an ordered triangulation and a stratification
+`stratum : carrier → Idx` by a finite poset `Idx` with a greatest element, such that
+
+* for each `s`, the closed stratum `stratum ⁻¹' Iic s` is the set of points whose barycentric
+  coordinates are supported on a face of the subcomplex `subcomplex s` of the triangulating
+  complex;
+* each closed stratum is the closure of its open stratum `stratum ⁻¹' {s}`;
+* each `subcomplex s` is an oriented pseudomanifold of dimension `dim s`, whose boundary
+  subcomplex consists of the faces of the subcomplexes `subcomplex t` with `t < s`. -/
+structure PLCell where
+  /-- The underlying space. -/
+  carrier : Type u
+  /-- The topology of the underlying space. -/
+  [topologicalSpace : TopologicalSpace carrier]
+  /-- The triangulation of the underlying space. -/
+  triangulation : OrderedTriangulation carrier
+  /-- The poset that indexes the strata. -/
+  Idx : Type u
+  /-- The order of the strata. -/
+  [partialOrder : PartialOrder Idx]
+  /-- There are finitely many strata. -/
+  [finite : Finite Idx]
+  /-- There is a greatest stratum. -/
+  [orderTop : OrderTop Idx]
+  /-- The stratum of each point. -/
+  stratum : carrier → Idx
+  /-- The subcomplex that triangulates each closed stratum. -/
+  subcomplex : Idx → PreAbstractSimplicialComplex triangulation.ι
+  /-- The subcomplexes are subcomplexes of the triangulating complex. -/
+  subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
+  /-- A point lies in the closed stratum of `s` exactly when its barycentric coordinates are
+  supported on a face of `subcomplex s`. -/
+  stratum_le_iff : ∀ x s, stratum x ≤ s ↔ (triangulation.e.symm x).val.support ∈ subcomplex s
+  /-- Each closed stratum is the closure of its open stratum. -/
+  closure_preimage_singleton : ∀ s, closure (stratum ⁻¹' {s}) = stratum ⁻¹' Iic s
+  /-- The dimension of each stratum. -/
+  dim : Idx → ℕ
+  /-- Each closed stratum is an oriented pseudomanifold. -/
+  isPseudomanifold : ∀ s, (subcomplex s).IsPseudomanifold (dim s)
+  /-- The boundary of each closed stratum is the union of the closed strata below it. -/
+  mem_pseudomanifoldBoundary_iff : ∀ s σ,
+    σ ∈ (subcomplex s).pseudomanifoldBoundary (dim s) ↔ ∃ t < s, σ ∈ subcomplex t
+
+namespace PLCell
+
+attribute [instance] topologicalSpace partialOrder finite orderTop
+
+instance : CoeSort PLCell.{u} (Type u) :=
+  ⟨carrier⟩
+
+variable (X : PLCell.{u})
+
+/-- A closed stratum of a cell is the image, under the triangulation homeomorphism, of the
+polyhedron of its subcomplex. -/
+theorem preimage_Iic (s : X.Idx) :
+    X.stratum ⁻¹' Iic s =
+      X.triangulation.e '' {y | y.val.support ∈ X.subcomplex s} := by
+  rw [X.triangulation.e.image_eq_preimage_symm]
+  ext x
+  exact X.stratum_le_iff x s
+
+/-- The closed strata of a cell are closed. -/
+theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
+  rw [preimage_Iic]
+  exact X.triangulation.e.isClosedMap _
+    (AbstractSimplicialComplex.isClosed_setOf_support_mem (X.subcomplex_le s))
+
+/-- The strata of a cell form a stratification. -/
+theorem isStratification : TauCeti.IsStratification X.stratum :=
+  TauCeti.isStratification_iff.mpr X.isClosed_preimage_Iic
+
+/-- Every face of the triangulating complex lies in the subcomplex of the greatest stratum. -/
+theorem support_mem_subcomplex_top (x : X) :
+    (X.triangulation.e.symm x).val.support ∈ X.subcomplex ⊤ :=
+  (X.stratum_le_iff x ⊤).mp le_top
+
+/-- Every closed stratum of a cell is nonempty. -/
+theorem nonempty_preimage_Iic (s : X.Idx) : (X.stratum ⁻¹' Iic s).Nonempty := by
+  obtain ⟨σ, hσ, -⟩ := (X.isPseudomanifold s).exists_facet
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq (X.subcomplex_le s hσ)
+  refine ⟨X.triangulation.e y, (X.stratum_le_iff _ s).mpr ?_⟩
+  rwa [Homeomorph.symm_apply_apply, hy]
+
+/-- Every stratum of a cell is nonempty. -/
+theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
+  have h := X.nonempty_preimage_Iic s
+  rw [← X.closure_preimage_singleton s] at h
+  exact closure_nonempty_iff.mp h
+
+/-! ### Isomorphisms of cells -/
+
+/-- An **isomorphism of cells** from `X` to `Y`: a piecewise-linear homeomorphism of the
+underlying spaces and an order isomorphism of the index posets of the strata such that the
+homeomorphism maps the stratum of index `s` onto the stratum of index `idxIso s`. -/
+structure Iso (X Y : PLCell.{u}) where
+  /-- The underlying piecewise-linear homeomorphism. -/
+  toPLHomeomorph : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation
+  /-- The order isomorphism of the index posets. -/
+  idxIso : X.Idx ≃o Y.Idx
+  /-- The homeomorphism maps strata to strata. -/
+  stratum_apply : ∀ x, Y.stratum (toPLHomeomorph x) = idxIso (X.stratum x)
+
+namespace Iso
+
+variable {X} {Y Z W : PLCell.{u}}
+
+instance : EquivLike (Iso X Y) X Y where
+  coe f := f.toPLHomeomorph
+  inv f := f.toPLHomeomorph.symm
+  left_inv f := f.toPLHomeomorph.symm_apply_apply
+  right_inv f := f.toPLHomeomorph.apply_symm_apply
+  coe_injective' f g h _ := by
+    obtain ⟨f, φ, hf⟩ := f
+    obtain ⟨g, ψ, hg⟩ := g
+    obtain rfl : f = g := OrderedTriangulation.PLHomeomorph.ext (congrFun h)
+    obtain rfl : φ = ψ := OrderIso.ext <| funext fun s => by
+      obtain ⟨x, rfl⟩ := X.stratum_surjective s
+      rw [← hf, ← hg]
+    rfl
+
+instance : HomeomorphClass (Iso X Y) X Y where
+  map_continuous f := f.toPLHomeomorph.toHomeomorph.continuous
+  inv_continuous f := f.toPLHomeomorph.symm.toHomeomorph.continuous
+
+@[simp]
+theorem coe_toPLHomeomorph (f : Iso X Y) : ⇑f.toPLHomeomorph = f :=
+  (rfl)
+
+@[simp]
+theorem coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.triangulation)
+    (φ : X.Idx ≃o Y.Idx) (hh : ∀ x, Y.stratum (h x) = φ (X.stratum x)) :
+    ⇑(⟨h, φ, hh⟩ : Iso X Y) = h :=
+  (rfl)
+
+/-- An isomorphism of cells is determined by its map of points: the order isomorphism of the
+strata is then determined, since every stratum is nonempty. -/
+@[ext]
+theorem ext {f g : Iso X Y} (h : ∀ x, f x = g x) : f = g :=
+  DFunLike.ext _ _ h
+
+theorem toPLHomeomorph_injective :
+    Function.Injective (toPLHomeomorph : Iso X Y → _) := fun _ _ h =>
+  ext fun x => congrArg (· x) h
+
+/-- An isomorphism of cells maps strata to strata. -/
+@[simp]
+theorem stratum_map (f : Iso X Y) (x : X) : Y.stratum (f x) = f.idxIso (X.stratum x) :=
+  f.stratum_apply x
+
+/-- An isomorphism of cells is piecewise linear. -/
+theorem isPLMap (f : Iso X Y) : X.triangulation.IsPLMap Y.triangulation f :=
+  f.toPLHomeomorph.isPLMap
+
+/-- The identity of a cell. -/
+@[expose]
+protected def refl (X : PLCell.{u}) : Iso X X where
+  toPLHomeomorph := OrderedTriangulation.PLHomeomorph.refl X.triangulation
+  idxIso := OrderIso.refl X.Idx
+  stratum_apply x := by simp
+
+/-- The inverse of an isomorphism of cells. -/
+@[expose]
+protected def symm (f : Iso X Y) : Iso Y X where
+  toPLHomeomorph := f.toPLHomeomorph.symm
+  idxIso := f.idxIso.symm
+  stratum_apply y := by
+    rw [OrderIso.eq_symm_apply, ← f.stratum_apply]
+    exact congrArg Y.stratum (f.toPLHomeomorph.apply_symm_apply y)
+
+/-- The composite of two isomorphisms of cells. -/
+@[expose]
+protected def trans (f : Iso X Y) (g : Iso Y Z) : Iso X Z where
+  toPLHomeomorph := f.toPLHomeomorph.trans g.toPLHomeomorph
+  idxIso := f.idxIso.trans g.idxIso
+  stratum_apply x := by
+    rw [OrderedTriangulation.PLHomeomorph.trans_apply, g.stratum_apply, f.stratum_apply,
+      OrderIso.trans_apply]
+
+@[simp]
+theorem refl_toPLHomeomorph (X : PLCell.{u}) :
+    (Iso.refl X).toPLHomeomorph = OrderedTriangulation.PLHomeomorph.refl X.triangulation :=
+  (rfl)
+
+@[simp]
+theorem symm_toPLHomeomorph (f : Iso X Y) : f.symm.toPLHomeomorph = f.toPLHomeomorph.symm :=
+  (rfl)
+
+@[simp]
+theorem trans_toPLHomeomorph (f : Iso X Y) (g : Iso Y Z) :
+    (f.trans g).toPLHomeomorph = f.toPLHomeomorph.trans g.toPLHomeomorph :=
+  (rfl)
+
+@[simp]
+theorem refl_idxIso (X : PLCell.{u}) : (Iso.refl X).idxIso = OrderIso.refl X.Idx :=
+  (rfl)
+
+@[simp]
+theorem symm_idxIso (f : Iso X Y) : f.symm.idxIso = f.idxIso.symm :=
+  (rfl)
+
+@[simp]
+theorem trans_idxIso (f : Iso X Y) (g : Iso Y Z) :
+    (f.trans g).idxIso = f.idxIso.trans g.idxIso :=
+  (rfl)
+
+@[simp]
+theorem coe_toPLHomeomorph_symm (f : Iso X Y) : ⇑f.toPLHomeomorph.symm = f.symm := by
+  rw [← coe_toPLHomeomorph, symm_toPLHomeomorph]
+
+@[simp]
+theorem coe_refl (X : PLCell.{u}) : ⇑(Iso.refl X) = id := by
+  rw [← coe_toPLHomeomorph, refl_toPLHomeomorph, OrderedTriangulation.PLHomeomorph.coe_refl]
+
+theorem coe_trans (f : Iso X Y) (g : Iso Y Z) : ⇑(f.trans g) = g ∘ f := by
+  rw [← coe_toPLHomeomorph, trans_toPLHomeomorph, OrderedTriangulation.PLHomeomorph.coe_trans,
+    coe_toPLHomeomorph, coe_toPLHomeomorph]
+
+@[simp]
+theorem trans_apply (f : Iso X Y) (g : Iso Y Z) (x : X) : f.trans g x = g (f x) := by
+  rw [coe_trans, Function.comp_apply]
+
+@[simp]
+theorem symm_trans_apply (f : Iso X Y) (g : Iso Y Z) (z : Z) :
+    (f.trans g).symm z = f.symm (g.symm z) := by
+  rw [← coe_toPLHomeomorph, symm_toPLHomeomorph, trans_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.symm_trans_apply, coe_toPLHomeomorph_symm,
+    coe_toPLHomeomorph_symm]
+
+@[simp]
+theorem symm_apply_apply (f : Iso X Y) (x : X) : f.symm (f x) = x := by
+  rw [← coe_toPLHomeomorph_symm, ← coe_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.symm_apply_apply]
+
+@[simp]
+theorem apply_symm_apply (f : Iso X Y) (y : Y) : f (f.symm y) = y := by
+  rw [← coe_toPLHomeomorph_symm, ← coe_toPLHomeomorph,
+    OrderedTriangulation.PLHomeomorph.apply_symm_apply]
+
+@[simp]
+theorem refl_symm (X : PLCell.{u}) : (Iso.refl X).symm = Iso.refl X :=
+  ext fun x => by
+    rw [coe_refl, id]
+    simpa only [coe_refl, id] using (Iso.refl X).symm_apply_apply x
+
+theorem trans_assoc (f : Iso X Y) (g : Iso Y Z) (h : Iso Z W) :
+    (f.trans g).trans h = f.trans (g.trans h) :=
+  ext fun x => by simp only [trans_apply]
+
+@[simp]
+theorem symm_symm (f : Iso X Y) : f.symm.symm = f :=
+  ext fun x =>
+    calc f.symm.symm x = f.symm.symm (f.symm (f x)) := by rw [f.symm_apply_apply]
+      _ = f x := f.symm.symm_apply_apply (f x)
+
+@[simp]
+theorem refl_trans (f : Iso X Y) : (Iso.refl X).trans f = f :=
+  ext fun x => by rw [trans_apply, coe_refl, id]
+
+@[simp]
+theorem trans_refl (f : Iso X Y) : f.trans (Iso.refl Y) = f :=
+  ext fun x => by rw [trans_apply, coe_refl, id]
+
+@[simp]
+theorem self_trans_symm (f : Iso X Y) : f.trans f.symm = Iso.refl X :=
+  ext fun x => by rw [trans_apply, symm_apply_apply, coe_refl, id]
+
+@[simp]
+theorem symm_trans_self (f : Iso X Y) : f.symm.trans f = Iso.refl Y :=
+  ext fun y => by rw [trans_apply, apply_symm_apply, coe_refl, id]
+
+end Iso
+
+/-! ### The model circle -/
+
+open AbstractSimplicialComplex in
+/-- The **model circle**: `AddCircle 1`, triangulated by the boundary of the standard
+`2`-simplex (`OrderedTriangulation.addCircle`), with a single stratum of dimension `1`. -/
+def circle : PLCell.{0} where
+  carrier := AddCircle (1 : ℝ)
+  triangulation := OrderedTriangulation.addCircle
+  Idx := Unit
+  stratum _ := ()
+  subcomplex _ := OrderedTriangulation.addCircle.K.toPreAbstractSimplicialComplex
+  subcomplex_le _ := le_rfl
+  stratum_le_iff x _ := iff_of_true le_rfl (support_mem _ _)
+  closure_preimage_singleton _ := by simp
+  dim _ := 1
+  -- The complex of `OrderedTriangulation.addCircle` is `standardSuccSimplexBoundary 1` by
+  -- definition, on the vertex type `Fin (1 + 2)`; the statements below are about the latter.
+  isPseudomanifold _ := isPseudomanifold_standardSuccSimplexBoundary_one
+  mem_pseudomanifoldBoundary_iff _ σ := by
+    have h : OrderedTriangulation.addCircle.K.toPreAbstractSimplicialComplex.pseudomanifoldBoundary
+        1 = ⊥ :=
+      pseudomanifoldBoundary_standardSuccSimplexBoundary_one
+    simp [h, PreAbstractSimplicialComplex.notMem_bot]
+
+/-- The underlying space of the model circle is `AddCircle 1`. -/
+theorem circle_carrier : circle.carrier = AddCircle (1 : ℝ) :=
+  (rfl)
+
+end PLCell
+
+end SymplecticGeometry
+
+end
