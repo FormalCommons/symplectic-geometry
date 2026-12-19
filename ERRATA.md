@@ -3221,8 +3221,9 @@ Palais1960.
 - **Where:** `N2992` *Homology groups of a flow category diagram*,
   statement `HMKGQ@1`.
 - **Difference:** The plan makes $R[[\mathcal P_z]]$ a module over
-  $R[[H]]$, with $H$ acting on the left on $\mathcal P_z$. Tau Ceti's
-  differential graded modules are right modules, so the library makes
+  $R[[H]]$, with $H$ acting on the left on $\mathcal P_z$. Following the
+  convention of *Conventions* in `design/flow-category-diagrams.md`, which
+  uses Tau Ceti's `TauCeti.IsDGRightModule`, the library makes
   `SymplecticGeometry.novikovCompletion R gr a` a right module over
   `SymplecticGeometry.novikovRing R G N'` of the opposite group `Hᵃᵒᵖ`
   (`SymplecticGeometry.novikovCompletion.rightModule`). An element `b` of
