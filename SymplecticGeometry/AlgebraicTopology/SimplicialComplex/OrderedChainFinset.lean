@@ -35,6 +35,9 @@ finite sets, where no complex and no dimension is fixed.
   `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
   face of a cell removes the vertex with exactly `j` smaller vertices in the cell
   (`AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`).
+* `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_toFinsetFinsupp`: for a pre-complex
+  `K`, the function of an `(n + 1)`-chain of `addSingletons ι K` is supported on the faces of `K`
+  with `n + 2` elements.
 
 ## References
 
@@ -137,5 +140,23 @@ theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n 
 end OrderedSimplicialChain
 
 end TauCeti
+
+namespace PreAbstractSimplicialComplex
+
+/-- Each set in the support of the function on finite sets of an `(n + 1)`-chain of
+`addSingletons ι K` is a face of `K` with `n + 2` vertices. -/
+theorem mem_and_card_of_mem_support_toFinsetFinsupp {K : PreAbstractSimplicialComplex ι} {n : ℕ}
+    (c : TauCeti.OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) {σ : Finset ι}
+    (hσ : σ ∈ (TauCeti.OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c).support) :
+    σ ∈ K ∧ #σ = n + 1 + 1 := by
+  obtain ⟨hσK, hσc⟩ := (TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff.1
+    (LinearMap.mem_range_self _ c)) σ hσ
+  refine ⟨?_, hσc⟩
+  rcases (mem_addSingletons K).1 hσK with h | ⟨v, rfl⟩
+  · exact h
+  · rw [card_singleton] at hσc
+    omega
+
+end PreAbstractSimplicialComplex
 
 end
