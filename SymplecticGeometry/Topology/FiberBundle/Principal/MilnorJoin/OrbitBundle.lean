@@ -9,7 +9,6 @@ public import SymplecticGeometry.Algebra.Group.Action.Opposite
 public import TauCeti.Topology.Algebra.GroupAction.OrbitTrivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
-import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 
 /-!
 # Orbit spaces of spaces over Milnor's total space
@@ -31,15 +30,15 @@ The principal bundle is stated in Tau Ceti's terms. The fibres of the projection
 charts (`TauCeti.MapFiber.Atlas.fiberBundle`); a principal bundle has a right action, which is
 the action of `G` itself read through `MulOpposite.opMulEquiv` (`MulAction.toMulOpposite`, from
 `SymplecticGeometry.Algebra.Group.Action.Opposite`), since `G` is commutative; and the charts are
-equivariant for it (`TauCeti.MapFiber.Atlas.principalBundle`).
+equivariant for it (`TauCeti.MapFiber.Atlas.principalBundle`). The orbit projection preserves
+this right action (`MulAction.quotientMk_toMulOpposite_smul`, from the same file).
 
 ## Main definitions and results
 
-* `MulAction.quotientMk_toMulOpposite_smul`: the orbit projection preserves the right action
-  `MulAction.toMulOpposite`.
 * `SymplecticGeometry.milnorOrbitBaseSet`: the open set of orbits with positive `i`-th weight.
 * `SymplecticGeometry.milnorOrbitTrivialization`: the chart over it.
-* `SymplecticGeometry.milnorOrbitAtlas`: the atlas of these charts.
+* `SymplecticGeometry.milnorOrbitAtlas`: the atlas of these charts, which at an orbit takes the
+  chart of the least index at which the orbit has positive weight (`trivAt_milnorOrbitAtlas`).
 * `SymplecticGeometry.principalBundle_milnorOrbitAtlas`: the fibres of the orbit projection form
   a principal `G`-bundle.
 
@@ -56,18 +55,6 @@ noncomputable section
 
 open Bundle MulAction MulOpposite Set TauCeti
 
-namespace MulAction
-
-/-- For a commutative group `G`, the projection to the orbit space of the action of `G`
-preserves the right action `MulAction.toMulOpposite`. -/
-theorem quotientMk_toMulOpposite_smul {G X : Type*} [CommGroup G] [MulAction G X] (g : Gᵐᵒᵖ)
-    (x : X) :
-    letI := toMulOpposite G X
-    Quotient.mk (orbitRel G X) (g • x) = Quotient.mk (orbitRel G X) x :=
-  orbitRel.Quotient.quotient_smul_eq
-
-end MulAction
-
 namespace SymplecticGeometry
 
 variable {G X : Type*} [CommGroup G] [MulAction G X] {f : X → MilnorTotalSpace G}
@@ -78,15 +65,28 @@ of `f ⁻¹' coordSet G i` in the orbit space. -/
 def milnorOrbitBaseSet (i : ℕ) : Set (Quotient (orbitRel G X)) :=
   Quotient.mk _ '' (f ⁻¹' MilnorTotalSpace.coordSet G i)
 
+theorem milnorOrbitBaseSet_def (i : ℕ) :
+    milnorOrbitBaseSet f i = Quotient.mk _ '' (f ⁻¹' MilnorTotalSpace.coordSet G i) :=
+  (rfl)
+
+/-- For an equivariant `f`, the orbit of `x` lies in `milnorOrbitBaseSet f i` if and only if
+`f x` has positive `i`-th weight. -/
+theorem mk_mem_milnorOrbitBaseSet_iff (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x)
+    {i : ℕ} {x : X} :
+    Quotient.mk (orbitRel G X) x ∈ milnorOrbitBaseSet f i ↔
+      f x ∈ MilnorTotalSpace.coordSet G i := by
+  rw [milnorOrbitBaseSet_def]
+  refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
+  rintro ⟨y, hy, hyx⟩
+  obtain ⟨g, rfl⟩ := Quotient.exact hyx
+  rwa [mem_preimage, hf_smul, MilnorTotalSpace.smul_mem_coordSet_iff'] at hy
+
 /-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
 `f ⁻¹' coordSet G i`. -/
 theorem preimage_milnorOrbitBaseSet (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x)
     (i : ℕ) :
     Quotient.mk (orbitRel G X) ⁻¹' milnorOrbitBaseSet f i = f ⁻¹' MilnorTotalSpace.coordSet G i :=
-  isInvariantBlock_iff_preimage_image_quotientMk.1 fun g ↦ by
-    rintro _ ⟨x, hx, rfl⟩
-    rw [mem_preimage, hf_smul, MilnorTotalSpace.smul_mem_coordSet_iff']
-    exact hx
+  ext fun _ ↦ mk_mem_milnorOrbitBaseSet_iff hf_smul
 
 variable [TopologicalSpace G] [TopologicalSpace X]
 
@@ -151,9 +151,17 @@ def milnorOrbitAtlas (hf : Continuous f) (hf_smul : ∀ (g : G) (x : X), f (g �
     (fun b ↦ milnorOrbitTrivialization f hf hf_smul
       (Nat.find (MilnorTotalSpace.exists_weight_pos (f b.out))))
     fun b ↦ by
-      rw [milnorOrbitTrivialization_baseSet]
-      exact ⟨b.out, MilnorTotalSpace.mem_coordSet_iff.2
-        (Nat.find_spec (MilnorTotalSpace.exists_weight_pos (f b.out))), b.out_eq⟩
+      have h := (mk_mem_milnorOrbitBaseSet_iff hf_smul).2 <| MilnorTotalSpace.mem_coordSet_iff.2
+        (Nat.find_spec (MilnorTotalSpace.exists_weight_pos (f b.out)))
+      rwa [Quotient.out_eq, ← milnorOrbitTrivialization_baseSet (hf := hf)] at h
+
+open scoped Classical in
+/-- At an orbit `b`, the atlas `milnorOrbitAtlas` takes the chart of the least index `i` at which
+`f b.out` has positive `i`-th weight. -/
+theorem trivAt_milnorOrbitAtlas (b : Quotient (orbitRel G X)) :
+    (milnorOrbitAtlas f hf hf_smul).trivAt b = milnorOrbitTrivialization f hf hf_smul
+      (Nat.find (MilnorTotalSpace.exists_weight_pos (f b.out))) := by
+  rw [milnorOrbitAtlas, MapFiber.Atlas.trivAt_ofTrivAt]
 
 /-- Every chart of `milnorOrbitAtlas` is one of the charts `milnorOrbitTrivialization`. -/
 theorem mem_charts_milnorOrbitAtlas {t : Trivialization G (Quotient.mk (orbitRel G X))}

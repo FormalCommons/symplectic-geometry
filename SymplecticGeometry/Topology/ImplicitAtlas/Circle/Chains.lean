@@ -436,6 +436,10 @@ def atlas :
     TauCeti.MapFiber.Atlas Circle (Quotient.mk (MulAction.orbitRel Circle (totalSpace P))) :=
   milnorOrbitAtlas (fun x : totalSpace P ↦ x.2.down) (by fun_prop) (smul_snd_down P)
 
+theorem atlas_def :
+    atlas P = milnorOrbitAtlas (fun x : totalSpace P ↦ x.2.down) (by fun_prop) (smul_snd_down P) :=
+  (rfl)
+
 /-- **The Borel projection is a principal bundle.** For a circle pair `P` with ambient space `Y`,
 the fibres of the quotient map $\pi : E(Y) \to B(Y)$ (`circleBorel.quotientMap`, whose underlying
 map is `Quotient.mk _` by `circleBorel.coe_quotientMap`) form a principal `Circle`-bundle, with

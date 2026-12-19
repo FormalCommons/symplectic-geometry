@@ -7,13 +7,15 @@ module
 
 public import Mathlib.Algebra.Group.Action.Hom
 public import Mathlib.Algebra.Group.Equiv.Opposite
+public import Mathlib.GroupTheory.GroupAction.Defs
 
 /-!
-# The left action of a commutative monoid given by a right action
+# Left and right actions of a commutative monoid
 
 A right action of a monoid `G` on `X` is written in Mathlib as an action of `Gᵐᵒᵖ`. When `G` is
-commutative, `MulOpposite.op` is an isomorphism `G ≃* Gᵐᵒᵖ` (`MulOpposite.opMulEquiv`), so
-composing with it (`MulAction.compHom`) gives an action of `G` itself, by `g • x = op g • x`.
+commutative, `MulOpposite.op` is an isomorphism `G ≃* Gᵐᵒᵖ` (`MulOpposite.opMulEquiv`). Composing
+with it (`MulAction.compHom`) turns a right action into a left action, by `g • x = op g • x`, and
+composing with its inverse turns a left action into a right action, by `op g • x = g • x`.
 
 ## Main definitions and results
 
@@ -26,6 +28,9 @@ composing with it (`MulAction.compHom`) gives an action of `G` itself, by `g •
   by `op g • x = g • x`, through the inverse isomorphism `unop : Gᵐᵒᵖ ≃* G`. Tau Ceti's
   principal bundles act on the right, and this lets a commutative group acting on the left act on
   their fibres.
+* `MulAction.toMulOpposite_smul_def`: under it, `g : Gᵐᵒᵖ` acts as `unop g` does.
+* `MulAction.quotientMk_toMulOpposite_smul`: for a commutative group, the projection to the
+  orbit space of the left action preserves this right action.
 
 The continuity of this action is `MulAction.continuousSMul_ofMulOpposite`, in
 `SymplecticGeometry.Topology.Algebra.MulAction`.
@@ -83,6 +88,19 @@ theorem toMulOpposite_op_smul [CommMonoid G] [MulAction G X] (g : G) (x : X) :
     letI := toMulOpposite G X
     op g • x = g • x :=
   (rfl)
+
+/-- Under `MulAction.toMulOpposite`, `g : Gᵐᵒᵖ` acts as `unop g` does. -/
+theorem toMulOpposite_smul_def [CommMonoid G] [MulAction G X] (g : Gᵐᵒᵖ) (x : X) :
+    letI := toMulOpposite G X
+    g • x = unop g • x :=
+  (rfl)
+
+/-- For a commutative group `G`, the projection to the orbit space of the action of `G`
+preserves the right action `MulAction.toMulOpposite`. -/
+theorem quotientMk_toMulOpposite_smul [CommGroup G] [MulAction G X] (g : Gᵐᵒᵖ) (x : X) :
+    letI := toMulOpposite G X
+    Quotient.mk (orbitRel G X) (g • x) = Quotient.mk (orbitRel G X) x :=
+  orbitRel.Quotient.quotient_smul_eq
 
 end MulAction
 
