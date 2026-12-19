@@ -31,11 +31,12 @@ along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identifies this 
 
 * `SymplecticGeometry.relativeConeHomologyZeroKPresheafPullbackIso`: the pullback to `M°` of the
   K-sheaf `relativeConeHomologyZeroKSheaf S hN`, for coefficients in any module `S`, is the local
-  homology K-presheaf `K ↦ H_(n+1)(M°, M° ∖ K; S)`. Its lemma
-  `SymplecticGeometry.homologyMap_inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app`
-  computes it along a compact `K ⊆ M°`: through the inclusion into the cone and the map of local
-  homology that `M° → M` induces, it is the identification of the cohomology in degree `0` of
-  `C_(n + 1 - •)(M, M ∖ K)` with `H_(n+1)(M, M ∖ K)`.
+  homology K-presheaf `K ↦ H_(n+1)(M°, M° ∖ K; S)`. The lemma
+  `SymplecticGeometry.inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app`
+  computes it along a compact `K ⊆ M°`: after the inclusion into the cone
+  (`SymplecticGeometry.relativeConeHomologyZeroInteriorInr`), it is the identification of the
+  cohomology in degree `0` of `C_(n + 1 - •)(M, M ∖ K)` with `H_(n+1)(M, M ∖ K)`, followed by
+  excision.
 * `SymplecticGeometry.relativeConeHomologyZeroKSheafPullbackIso`: with coefficients `k`, the same
   as an isomorphism of K-sheaves with the orientation K-sheaf `TauCeti.orientationKSheaf` of `M°`.
 * `SymplecticGeometry.relativeConeHomologyZeroSheafRestrictIso`: the restrictions to `M°` of
@@ -97,7 +98,6 @@ lemma IsTameBoundarySubset.disjoint_map_subtypeVal_interiorOpens (hN : IsTameBou
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
 
 variable (n N) in
-
 /-- The inclusion of `C_(n + 1 - •)(M, M ∖ K)` into the relative cone on `M`, on cohomology in
 degree `0`, along the compact subsets `K` of the interior `M°`. -/
 def relativeConeHomologyZeroInteriorInr :
@@ -116,6 +116,8 @@ def relativeConeHomologyZeroInteriorInr :
     (relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1))).f)
     (homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0)
 
+/-- At a compact `K ⊆ M°`, `relativeConeHomologyZeroInteriorInr` is the map on cohomology in
+degree `0` of the inclusion `mappingCone.inr` of the target into the mapping cone at `K`. -/
 lemma relativeConeHomologyZeroInteriorInr_app
     (K : (Compacts (TopCat.of ((𝓡∂ (n + 1)).interiorOpens M)))ᵒᵖ) :
     (relativeConeHomologyZeroInteriorInr n N S).app K =
@@ -185,10 +187,11 @@ lemma relativeConeHomologyZeroKPresheafPullbackIso_def (hN : IsTameBoundarySubse
 `K ⊆ M°`, the inclusion of `C_(n + 1 - •)(M, M ∖ K)` into the relative cone, on cohomology in
 degree `0`, followed by the component of the isomorphism at `K`, is the identification of the
 cohomology in degree `0` of `C_(n + 1 - •)(M, M ∖ K)` with `H_(n+1)(M, M ∖ K)`
-(`HomologicalComplex.extendHomologyIso`) followed by the excision isomorphism
+(`TauCeti.localChainKPresheafHomologyIso`, by `HomologicalComplex.extendHomologyIso`) followed by
+the excision isomorphism
 `H_(n+1)(M, M ∖ K) ≅ H_(n+1)(M°, M° ∖ K)`, the inverse of the map that the inclusion `M° → M`
 induces (`TauCeti.localHomologyKPresheafPullbackIso_inv_app`). -/
-theorem homologyMap_inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app
+theorem inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app
     (hN : IsTameBoundarySubset n N) (K : Compacts (TopCat.of ((𝓡∂ (n + 1)).interiorOpens M))) :
     (relativeConeHomologyZeroInteriorInr n N S).app (op K) ≫
       eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback
