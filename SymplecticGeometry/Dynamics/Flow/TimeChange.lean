@@ -45,7 +45,8 @@ differentiable along the flow of a complete vector field and `1 + dτ(v) > 0`, i
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   §3, Theorem 3.1 (moving sublevels along the flow of a rescaled gradient field).
 -/
 

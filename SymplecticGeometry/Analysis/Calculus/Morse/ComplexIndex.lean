@@ -30,7 +30,7 @@ In infinite dimension both sides are `0`.
 ## References
 
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
-* J. Milnor, *Morse Theory*, Princeton University Press, 1963, Section 7.
+* [J. Milnor, *Morse Theory*][Milnor1963], Princeton University Press, 1963, Section 7.
 -/
 
 public section
