@@ -64,7 +64,8 @@ the dimension of the image of `(ℝ ∙ w)ᗮ`.
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §§5 and 7.
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965],
+  Princeton University Press, 1965, §§5 and 7.
 -/
 
 public section
