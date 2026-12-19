@@ -47,7 +47,9 @@ holds at the parameter `0` on a compact `C`, it holds for small `s` by
 
 ## Main results
 
-* `TauCeti.IsAdaptedPseudoGradient.ae_span_mtangentConeAt_unstableSet_sup_stableSet_add_sum_smul`:
+In the namespace `TauCeti.IsAdaptedPseudoGradient`:
+
+* `ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top`:
   for almost every small parameter, the perturbed unstable set of `a` and stable set of `b` are
   transverse at the time-`T` images of the points of `C` that lie in `O` and in the perturbed
   stable set of `b`.
@@ -113,7 +115,7 @@ every `x ∈ C` the range of the derivative at `s` of `s' ↦ φₛ'(T, x)` and 
 point `y = φₛ(T, x)` with `x ∈ C`, `y ∈ O` and `y` in the stable set of `b` for `Xₛ`, the tangent
 spaces of the unstable set of `a` and of the stable set of `b` for `Xₛ` together span the tangent
 space at `y`. -/
-theorem ae_span_mtangentConeAt_unstableSet_sup_stableSet_add_sum_smul
+theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top
     (ν : Measure (ι → ℝ)) [ν.IsAddHaarMeasure] (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f)
     (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
@@ -153,7 +155,6 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_stableSet_add_sum_smul
           (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2).comp
             (ContinuousLinearMap.id ℝ (ι → ℝ))).toLinearMap ⊔
         (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y i) (flowOf (X₀ + ∑ i, q.2.2 i • Y i) q.1 q.2.1)) = ⊤}
-    with hWdef
   have hιac : Continuous ιa := hιa.contMDiff.continuous
   have hW : IsOpen W :=
     (((isOpen_lt continuous_snd.norm continuous_const).inter
