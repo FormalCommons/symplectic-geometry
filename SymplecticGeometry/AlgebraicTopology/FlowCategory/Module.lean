@@ -56,7 +56,6 @@ open CategoryTheory MonoidalCategory Opposite Simplicial
 
 universe v u
 
-
 namespace Fin
 
 /-! ### The faces of a simplex used by flow modules -/
