@@ -34,7 +34,8 @@ The proof puts together three results of the library.
   `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eq_and_neg_mgradient_eq` gives a compatible
   `J` that equals `J₀` on `closure V` and for which `-∇_{g_J} H₀ = X`.
 
-The Morse charts of `H₀`, restricted to `V`, stay Euclidean for `g_J`, since `g_J = g_{J₀}` there.
+The Morse charts of `H₀`, restricted to `V`, stay Euclidean for `g_J`, since `g_J = g_{J₀}` there
+(`TauCeti.MorseChart.IsEuclidean.restr_of_inner_eq`).
 So `-∇_{g_J} H₀ = X` is the adapted pseudo-gradient of Tau Ceti's
 `TauCeti.isAdaptedPseudoGradient_neg_mgradient` for `g_J`, and
 `SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale` turns the Morse–Smale condition for
@@ -98,18 +99,15 @@ theorem IsSymplectic.exists_compatible_isMorse_isEuclidean_isMorseSmaleGradient 
   -- The Morse charts of `H₀`, restricted to `V`, are Euclidean for `g_J`.
   have hφ : letI := hJ.riemannianBundle
       ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) H₀ x = 0 → ∃ φ : MorseChart E H₀ x, φ.IsEuclidean := by
-    let := hJ.riemannianBundle
     intro x hx
     have hxc := mem_criticalPoints_iff_mfderiv_eq_zero.2 hx
     obtain ⟨φ, hφ⟩ := hφ₀ x hxc
-    have hφ' := by
-      letI := hJ₀.riemannianBundle
-      exact φ.isEuclidean_iff.1 hφ
-    refine ⟨φ.restr hV (hcV hxc), (φ.restr hV _).isEuclidean_iff.2 fun y hy v w ↦ ?_⟩
-    rw [φ.restr_source] at hy
-    rw [φ.restr_toChart, OpenPartialHomeomorph.restr_apply, φ.restr_coord, ← hφ' y hy.1 v w]
+    refine ⟨φ.restr hV (hcV hxc), MorseChart.IsEuclidean.restr_of_inner_eq _ _ hφ hV _
+      fun y hy v w ↦ ?_⟩
     -- `g_J = g_{J₀}` at `y ∈ V`, since `J y = J₀ y` there.
-    rw [hJ.inner_eq_eval₂ y v w, hJ₀.inner_eq_eval₂ y v w, hJV y (subset_closure hy.2) w]
+    rw [hJ.riemannianBundle_def, hJ₀.riemannianBundle_def]
+    simp only [Bundle.ContMDiffRiemannianMetric.toRiemannianMetric_inner, Compatible.metric_inner,
+      hJV y (subset_closure hy) w]
   refine ⟨J, hJ, H₀, hH₀, fun x hx ↦ hφ x (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx), ?_⟩
   rw [hJ.riemannianBundle_def] at hφ hJX
   rw [SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale (g := hJ.metric) hs hφ]
