@@ -24,7 +24,7 @@ along the zeroth face map of the factor whose index went down, applies the cone 
 `(-1)^p` and `(-1)^(p + q)`, leaving out the terms whose index is zero.
 
 The main result, `SSet.ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f`, computes
-the first of the two iterated shuffle maps of `SSet.shuffleAssocHomotopy` on the
+the first of the two iterated shuffle maps of `SSet.shuffle_assoc` on the
 models: shuffling the first two factors and then the result with the third sends the summand of
 the triple of top simplices of `Δ[p]`, `Δ[q]` and `Δ[r]` to the triple shuffle chain.  The proof
 goes by induction on `p + q + r`, through the recursion of `SSet.shuffleChain`.  Its key step is
