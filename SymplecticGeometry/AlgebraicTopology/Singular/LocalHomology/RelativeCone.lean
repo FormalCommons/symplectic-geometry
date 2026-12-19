@@ -395,8 +395,8 @@ lemma relativeConeSupportOf_apply (K : Compacts Y) :
     relativeConeSupportOf N Z K = (↑) ⁻¹' Z K :=
   (rfl)
 
-/-- The preimage of `Z K` under the inclusion of `N` in `M` lies in `relativeConeSupportOf N Z K`
-(the two are equal). -/
+/-- The preimage of `Z K` under the inclusion of `N` in `M` lies in
+`relativeConeSupportOf N Z K`. -/
 lemma subtypeVal_preimage_subset_relativeConeSupportOf (K : Compacts Y) :
     ContinuousMap.subtypeVal N ⁻¹' Z K ⊆ relativeConeSupportOf N Z K := fun x hx ↦ by
   rwa [relativeConeSupportOf_apply, mem_preimage, ← ContinuousMap.subtypeVal_apply]
