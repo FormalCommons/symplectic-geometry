@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Finset.Sort
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Interval.Basic
+public import SymplecticGeometry.Data.Fin.Count
 
 /-!
 # Staircase flags of a product of two flags
@@ -22,7 +23,9 @@ triangulation (Appendix A.7).
 A path is recorded, as Tau Ceti indexes `(p, q)`-shuffles in `GroupTheory/Perm/Shuffle.lean`, by
 the set `c : Finset (Fin (p + q))` of its steps taken in `S`, with `#c = p`. After `k` steps the
 path has taken `i = #{l ∈ c | l < k}` steps in `S` (`staircaseFst c k`) and `k - i` steps in `T`
-(`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`).
+(`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`). The first count is
+Mathlib's `Nat.count` of the image of `c` in `ℕ` (`staircaseFst_eq_count`), and its lemmas come
+from that API.
 
 ## Main definitions
 
@@ -35,7 +38,8 @@ path has taken `i = #{l ∈ c | l < k}` steps in `S` (`staircaseFst c k`) and `k
 ## Main results
 
 * `TauCeti.IntervalDiagram.isFlag_staircaseFlag`, `TauCeti.IntervalDiagram.card_staircaseFlag`:
-  a staircase flag is a flag with `p + q + 1` vertices.
+  a staircase flag is a flag with `p + q + 1` vertices. The count needs no flag hypothesis, since
+  the vertices are distinct (`TauCeti.IntervalDiagram.staircaseVertex_injective`).
 * `TauCeti.IntervalDiagram.orderEmbOfFin_staircaseFlag`: its `k`-th vertex in the order of the
   linear extension is `staircaseVertex … k`.
 * `TauCeti.IntervalDiagram.prodEquiv_flagInterval_staircaseFlag`: it spans the interval of
@@ -82,6 +86,11 @@ lemma staircaseFst_def (k : ℕ) : staircaseFst c k = #{l ∈ c | l.val < k} := 
 
 lemma staircaseSnd_def (k : ℕ) : staircaseSnd c k = k - staircaseFst c k := (rfl)
 
+/-- The count of the first factor is `Nat.count` of the image of `c` in `ℕ`. -/
+lemma staircaseFst_eq_count (k : ℕ) :
+    staircaseFst c k = Nat.count (· ∈ c.map Fin.valEmbedding) k := by
+  rw [staircaseFst_def, card_filter_val_lt_eq_count]
+
 @[simp]
 lemma staircaseFst_zero : staircaseFst c 0 = 0 := by
   simp [staircaseFst_def]
@@ -91,9 +100,8 @@ lemma staircaseSnd_zero : staircaseSnd c 0 = 0 := by
   simp [staircaseSnd_def]
 
 lemma staircaseFst_le_self (k : ℕ) : staircaseFst c k ≤ k := by
-  rw [staircaseFst_def, ← card_range k]
-  exact card_le_card_of_injOn Fin.val (fun l hl ↦ by simpa using (mem_filter.1 hl).2)
-    Fin.val_injective.injOn
+  rw [staircaseFst_eq_count]
+  exact Nat.count_le _
 
 @[simp]
 lemma staircaseFst_add_staircaseSnd (k : ℕ) : staircaseFst c k + staircaseSnd c k = k := by
@@ -114,14 +122,8 @@ lemma staircaseSnd_of_le {k : ℕ} (hk : n ≤ k) : staircaseSnd c k = k - #c :=
 nothing otherwise. -/
 lemma staircaseFst_succ (k : Fin n) :
     staircaseFst c (k.val + 1) = staircaseFst c k.val + if k ∈ c then 1 else 0 := by
-  have h : ({l ∈ c | l.val < k.val + 1} : Finset (Fin n)) =
-      {l ∈ c | l.val < k.val} ∪ {l ∈ c | l = k} := by
-    ext l
-    simp only [mem_filter, mem_union, Fin.ext_iff, ← and_or_left]
-    exact and_congr_right fun _ ↦ by omega
-  rw [staircaseFst_def, staircaseFst_def, h, card_union_of_disjoint]
-  · split_ifs with hk <;> simp [filter_eq', hk]
-  · exact disjoint_filter.2 fun l _ hl h ↦ by simp [h] at hl
+  simp only [staircaseFst_eq_count, Nat.count_succ, mem_map, Fin.valEmbedding_apply, Fin.val_inj,
+    exists_eq_right]
 
 /-- One more step adds one to the count of the second factor if it is not a position of `c`,
 and nothing otherwise. -/
@@ -133,14 +135,11 @@ lemma staircaseSnd_succ (k : Fin n) :
   split_ifs at h₂ ⊢ <;> omega
 
 lemma staircaseFst_succ_le (k : ℕ) : staircaseFst c (k + 1) ≤ staircaseFst c k + 1 := by
-  rcases lt_or_ge k n with hk | hk
-  · rw [staircaseFst_succ c ⟨k, hk⟩]
-    split_ifs <;> simp
-  · rw [staircaseFst_of_le c hk, staircaseFst_of_le c (hk.trans k.le_succ)]
-    exact Nat.le_succ _
+  rw [staircaseFst_eq_count, staircaseFst_eq_count, Nat.count_succ]
+  split_ifs <;> simp
 
-lemma monotone_staircaseFst : Monotone (staircaseFst c) := fun _ _ h ↦
-  card_le_card <| monotone_filter_right c fun _ _ hl ↦ hl.trans_le h
+lemma monotone_staircaseFst : Monotone (staircaseFst c) := by
+  simpa only [funext (staircaseFst_eq_count c)] using Nat.count_monotone _
 
 lemma monotone_staircaseSnd : Monotone (staircaseSnd c) := by
   refine monotone_nat_of_le_succ fun k ↦ ?_
@@ -152,18 +151,9 @@ lemma monotone_staircaseSnd : Monotone (staircaseSnd c) := by
 /-- For `k ≤ n`, `staircaseSnd c k` counts the positions before `k` that are not in `c`. -/
 lemma staircaseSnd_eq_card {k : ℕ} (hk : k ≤ n) :
     staircaseSnd c k = #{l ∈ cᶜ | l.val < k} := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h : ({l ∈ cᶜ | l.val < k + 1} : Finset (Fin n)) =
-        {l ∈ cᶜ | l.val < k} ∪ {l ∈ cᶜ | l = ⟨k, hk⟩} := by
-      ext l
-      simp only [mem_filter, mem_union, Fin.ext_iff, ← and_or_left]
-      exact and_congr_right fun _ ↦ by omega
-    rw [staircaseSnd_succ c ⟨k, hk⟩, ih (by omega), h, card_union_of_disjoint,
-      filter_eq' cᶜ ⟨k, hk⟩]
-    · split_ifs with h₁ h₂ h₂ <;> simp_all
-    · exact disjoint_filter.2 fun l _ hl h ↦ by simp [h] at hl
+  have := card_filter_val_lt_add_card_compl_filter_val_lt c hk
+  rw [staircaseSnd_def, staircaseFst_def]
+  omega
 
 lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ := by
   rw [staircaseSnd_eq_card c hk]
@@ -176,10 +166,9 @@ lemma mem_iff_staircaseFst_succ (k : Fin n) :
   split_ifs with h <;> simp [h]
 
 /-- The counts of the first factor determine the set of positions. -/
-lemma staircaseFst_injective : Function.Injective (staircaseFst (n := n)) := by
-  intro c c' h
-  ext k
-  rw [mem_iff_staircaseFst_succ, mem_iff_staircaseFst_succ, h]
+lemma staircaseFst_injective : Function.Injective (staircaseFst (n := n)) :=
+  fun _ _ h ↦ card_filter_val_lt_injective <| funext fun k ↦ by
+    simp only [← staircaseFst_def, h]
 
 end Count
 
@@ -262,6 +251,20 @@ lemma staircaseVertex_last (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p)
   · simp [staircaseFst_of_le c le_rfl, hc]
   · simp [staircaseSnd_of_le c le_rfl, hc]
 
+/-- The vertices of a staircase flag are distinct: the vertex `(sᵢ, t_j)` determines the number
+`i + j` of steps taken. This needs no flag hypothesis on `σ` and `τ`. -/
+lemma staircaseVertex_injective (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
+    Function.Injective (staircaseVertex hσ hτ hc) := by
+  intro k k' h
+  have h₁ := congrArg (fun a ↦ (ofLinearExtension a).1) h
+  have h₂ := congrArg (fun a ↦ (ofLinearExtension a).2) h
+  simp only [ofLinearExtension_staircaseVertex_fst, ofLinearExtension_staircaseVertex_snd] at h₁ h₂
+  rw [← coe_linearExtensionEquiv_symm, Equiv.apply_eq_iff_eq, OrderEmbedding.eq_iff_eq,
+    Fin.mk.injEq] at h₁ h₂
+  have := staircaseFst_add_staircaseSnd c k
+  have := staircaseFst_add_staircaseSnd c k'
+  exact Fin.ext (by omega)
+
 /-- The vertices of a staircase flag increase strictly in the order of `S × T`. -/
 lemma strictMono_ofLinearExtension_staircaseVertex (hσ' : IsFlag σ) (hτ' : IsFlag τ)
     (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
@@ -269,18 +272,10 @@ lemma strictMono_ofLinearExtension_staircaseVertex (hσ' : IsFlag σ) (hτ' : Is
   intro k k' hk
   have hf := monotone_staircaseFst c hk.le
   have hs := monotone_staircaseSnd c hk.le
-  refine lt_of_le_of_ne (Prod.le_def.2 ⟨?_, ?_⟩) fun h ↦ ?_
+  refine lt_of_le_of_ne (Prod.le_def.2 ⟨?_, ?_⟩) fun h ↦
+    hk.ne (staircaseVertex_injective hσ hτ hc (by simpa using congrArg toLinearExtension h))
   · simpa using (hσ'.strictMono_orderEmbOfFin hσ).monotone (Fin.mk_le_mk.2 hf)
   · simpa using (hτ'.strictMono_orderEmbOfFin hτ).monotone (Fin.mk_le_mk.2 hs)
-  · have h₁ := congrArg Prod.fst h
-    have h₂ := congrArg Prod.snd h
-    simp only [ofLinearExtension_staircaseVertex_fst,
-      ofLinearExtension_staircaseVertex_snd] at h₁ h₂
-    have e₁ := Fin.mk.inj_iff.1 ((hσ'.strictMono_orderEmbOfFin hσ).injective h₁)
-    have e₂ := Fin.mk.inj_iff.1 ((hτ'.strictMono_orderEmbOfFin hτ).injective h₂)
-    have := staircaseFst_add_staircaseSnd c k
-    have := staircaseFst_add_staircaseSnd c k'
-    exact hk.ne (Fin.ext (by omega))
 
 /-- The vertices of a staircase flag increase strictly in the order of the linear extension. -/
 lemma strictMono_staircaseVertex (hσ' : IsFlag σ) (hτ' : IsFlag τ)
@@ -320,19 +315,19 @@ lemma isFlag_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p 
       (fun h ↦ (strictMono_ofLinearExtension_staircaseVertex hσ' hτ' hσ hτ hc).monotone h)
       (fun h ↦ (strictMono_ofLinearExtension_staircaseVertex hσ' hτ' hσ hτ hc).monotone h)
 
-/-- A staircase flag of flags with `p + 1` and `q + 1` vertices has `p + q + 1` vertices. -/
-lemma card_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1)
-    (hτ : #τ = q + 1) (hc : #c = p) : #(staircaseFlag hσ hτ hc) = p + q + 1 := by
-  rw [staircaseFlag_def, card_image_of_injective _
-    (strictMono_staircaseVertex hσ' hτ' hσ hτ hc).injective, card_univ, Fintype.card_fin]
+/-- A staircase flag of sets with `p + 1` and `q + 1` elements has `p + q + 1` vertices. -/
+lemma card_staircaseFlag (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) :
+    #(staircaseFlag hσ hτ hc) = p + q + 1 := by
+  rw [staircaseFlag_def, card_image_of_injective _ (staircaseVertex_injective hσ hτ hc),
+    card_univ, Fintype.card_fin]
 
 /-- The `k`-th vertex of a staircase flag, in the order of the linear extension, is
 `staircaseVertex … k`. -/
 lemma orderEmbOfFin_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1)
     (hτ : #τ = q + 1) (hc : #c = p) (k : Fin (p + q + 1)) :
-    (staircaseFlag hσ hτ hc).orderEmbOfFin (card_staircaseFlag hσ' hτ' hσ hτ hc) k =
+    (staircaseFlag hσ hτ hc).orderEmbOfFin (card_staircaseFlag hσ hτ hc) k =
       staircaseVertex hσ hτ hc k := by
-  rw [← orderEmbOfFin_unique (card_staircaseFlag hσ' hτ' hσ hτ hc)
+  rw [← orderEmbOfFin_unique (card_staircaseFlag hσ hτ hc)
     (staircaseVertex_mem_staircaseFlag hσ hτ hc) (strictMono_staircaseVertex hσ' hτ' hσ hτ hc)]
 
 /-- The least vertex of a staircase flag is its first vertex. -/
@@ -340,7 +335,7 @@ lemma min'_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 
     (hτ : #τ = q + 1) (hc : #c = p) :
     (staircaseFlag hσ hτ hc).min' (isFlag_staircaseFlag hσ' hτ' hσ hτ hc).nonempty =
       staircaseVertex hσ hτ hc 0 := by
-  rw [← orderEmbOfFin_zero (card_staircaseFlag hσ' hτ' hσ hτ hc) (by omega)]
+  rw [← orderEmbOfFin_zero (card_staircaseFlag hσ hτ hc) (by omega)]
   exact orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ hc 0
 
 /-- The greatest vertex of a staircase flag is its last vertex. -/
@@ -348,7 +343,7 @@ lemma max'_staircaseFlag (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 
     (hτ : #τ = q + 1) (hc : #c = p) :
     (staircaseFlag hσ hτ hc).max' (isFlag_staircaseFlag hσ' hτ' hσ hτ hc).nonempty =
       staircaseVertex hσ hτ hc (Fin.last _) := by
-  rw [← orderEmbOfFin_last (card_staircaseFlag hσ' hτ' hσ hτ hc) (by omega)]
+  rw [← orderEmbOfFin_last (card_staircaseFlag hσ hτ hc) (by omega)]
   exact orderEmbOfFin_staircaseFlag hσ' hτ' hσ hτ hc (Fin.last _)
 
 /-- A staircase flag of `σ` and `τ` spans the interval `[(s₀, t₀), (sₚ, t_q)]` of `S × T`, which
