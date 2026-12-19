@@ -204,6 +204,10 @@ lemma cochainsToSmall_app (n : SimplexCategory) :
       cochainsToSmallApp L U n ≫ eqToHom (smallCochains_obj L U n).symm :=
   (rfl)
 
+instance epi_cochainsToSmall_app (n : SimplexCategory) : Epi ((cochainsToSmall L U).app n) := by
+  rw [cochainsToSmall_app]
+  infer_instance
+
 /-- The restriction of a cochain to the small simplices keeps its values there. -/
 @[simp]
 lemma smallCochainsEval_cochainsToSmall_app {n : SimplexCategory} (c : (cochains L).obj n)
@@ -367,14 +371,17 @@ def smallCochainsToSubset (h : S ⊆ U i) :
       cochains ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L) where
   app := smallCochainsToSubsetApp L U h
   naturality m n α := by
-    have : Epi ((cochainsToSmall L U).app m) := by
-      rw [cochainsToSmall_app]
-      infer_instance
     rw [← cancel_epi ((cochainsToSmall L U).app m), ← NatTrans.naturality_assoc,
       cochainsToSmall_app_comp_smallCochainsToSubsetApp,
       cochainsToSmall_app_comp_smallCochainsToSubsetApp_assoc]
     -- The two pullbacks of `L` differ only by `TopCat.Hom.hom (TopCat.ofHom _)`, which unfolds.
     exact (cochainsPullback _ L).naturality α
+
+/-- The components of the restriction of small cochains to `S` are the maps
+`smallCochainsToSubsetApp`. -/
+lemma smallCochainsToSubset_app (h : S ⊆ U i) (n : SimplexCategory) :
+    (smallCochainsToSubset L U h).app n = smallCochainsToSubsetApp L U h n :=
+  (rfl)
 
 /-- Restriction of the cochains on `U`-small simplices with values in `L` to the cochains of a
 subset `S` lying in a member `U i`, with values in the restriction of `L`. -/
@@ -384,6 +391,15 @@ def smallCochainComplexOfFamilyToSubset (h : S ⊆ U i) :
   eqToHom (smallCochainComplexOfFamily_eq L U) ≫
     (AlgebraicTopology.alternatingCofaceMapComplex _).map (smallCochainsToSubset L U h) ≫
       eqToHom (cochainComplex_eq _).symm
+
+/-- The restriction of small cochains to `S` is the alternating coface complex of the restriction
+`smallCochainsToSubset` of the cosimplicial small cochains. -/
+lemma smallCochainComplexOfFamilyToSubset_def (h : S ⊆ U i) :
+    smallCochainComplexOfFamilyToSubset L U h =
+      eqToHom (smallCochainComplexOfFamily_eq L U) ≫
+        (AlgebraicTopology.alternatingCofaceMapComplex _).map (smallCochainsToSubset L U h) ≫
+          eqToHom (cochainComplex_eq _).symm :=
+  (rfl)
 
 /-- The restriction of a small cochain to `S` takes, on a simplex of `S`, the value of the small
 cochain on that simplex pushed into `X`. -/
@@ -412,6 +428,22 @@ lemma cochainComplexToSmallOfFamily_comp_smallCochainComplexOfFamilyToSubset (h 
   exact (cochainComplexEval_smallCochainComplexOfFamilyToSubset L U h n _ τ).trans
     ((smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily L U n c _).trans
       (cochainComplexPullback_eval _ L n c τ).symm)
+
+/-- The restriction of small cochains to `S` does not depend on the member `U i` that contains
+`S`. -/
+lemma smallCochainComplexOfFamilyToSubset_congr {j : ι} (h : S ⊆ U i) (h' : S ⊆ U j) :
+    smallCochainComplexOfFamilyToSubset L U h = smallCochainComplexOfFamilyToSubset L U h' := by
+  rw [← cancel_epi (cochainComplexToSmallOfFamily L U)]
+  simp
+
+/-- Restricting small cochains to `S` and then to a subset `T ⊆ S` is restricting them to `T`. -/
+@[reassoc (attr := simp)]
+lemma smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback {T : Set X}
+    (h : S ⊆ U i) (hTS : T ⊆ S) :
+    smallCochainComplexOfFamilyToSubset L U h ≫ subsetCochainComplexPullback L hTS =
+      smallCochainComplexOfFamilyToSubset L U (hTS.trans h) := by
+  rw [← cancel_epi (cochainComplexToSmallOfFamily L U)]
+  simp [cochainComplexPullback_comp_subsetCochainComplexPullback]
 
 end Subset
 

@@ -65,6 +65,9 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   (`cechSingularSmallCoaugmentation_d`), and `cechSingularCoaugmentation` factors through it by
   restriction of all cochains to the small ones
   (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`).
+  It is the cochain counterpart of Tau Ceti's
+  `TauCeti.TopCat.openCoverSmallSingularAugmentation`
+  (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains.
 
 ## Implementation notes
 

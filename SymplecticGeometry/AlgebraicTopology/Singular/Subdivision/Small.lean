@@ -47,10 +47,8 @@ lemma mem_smallSingularSubcomplex_iff_exists_mem_range (U : ι → Set X)
 lemma toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex (U : ι → Set X) {S : Set X} {i : ι}
     (h : S ⊆ U i) {n : SimplexCategoryᵒᵖ} (τ : (toSSet.obj (of S)).obj n) :
     (toSSet.map (ofHom (ContinuousMap.subtypeVal S))).app n τ ∈
-      (X.smallSingularSubcomplex U).obj n := by
-  refine (mem_smallSingularSubcomplex_iff X U _).2 ⟨i, Set.Subset.trans ?_ h⟩
-  rw [← mem_range_toSSet_subtypeVal_iff, Subfunctor.range_obj]
-  exact ⟨τ, rfl⟩
+      (X.smallSingularSubcomplex U).obj n :=
+  toSmallSingularSubcomplex_app_coe U h τ ▸ ((toSmallSingularSubcomplex U h).app n τ).property
 
 end TopCat
 
