@@ -24,6 +24,8 @@ namespace Finset
 
 variable {α R M : Type*} [DecidableEq α] [Ring R] [AddCommGroup M] [Module R M]
 
+/-- If `f` takes the same value on `t` and on `insert a t` for every `t ⊆ s.erase a`, with
+`a ∈ s`, then the sum of `(-1) ^ #t • f t` over the subsets `t` of `s` is zero. -/
 theorem sum_powerset_neg_one_pow_card_smul_eq_zero {s : Finset α} {a : α} (ha : a ∈ s)
     (f : Finset α → M) (hf : ∀ t ⊆ s.erase a, f (insert a t) = f t) :
     ∑ t ∈ s.powerset, (-1 : R) ^ #t • f t = 0 := by

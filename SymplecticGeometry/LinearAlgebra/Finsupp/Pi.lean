@@ -28,6 +28,7 @@ theorem FunOnFinite.sum_linearMap_apply {R M X Y : Type*} [Semiring R] [AddCommM
   classical
   simp only [FunOnFinite.linearMap_apply_apply]
   exact sum_fiberwise univ f s
+
 namespace FunOnFinite
 
 variable {R M X Y : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [Finite X] [Finite Y]
