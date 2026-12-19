@@ -7,11 +7,14 @@ module
 
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.Flow.Complete
+public import Mathlib.Geometry.Manifold.Diffeomorph
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!
 # Smoothness of the level-crossing time of a complete flow
@@ -64,6 +67,16 @@ the crossing along each orbit and then the implicit function theorem through
 `TauCeti.MorseChart.exists_radial_extension_levelCrossingTime` (`Morse/Core/CrossingTime.lean`)
 to a level that moves.
 
+Finally, let `S` be a set invariant under a flow `φ`, along whose orbits `f` strictly decreases,
+and each of whose orbits meets the levels `c` and `c'`, so that Tau Ceti's
+`Flow.levelSliceHomeomorph` follows the flow from `S ∩ {f = c}` to `S ∩ {f = c'}`. If the two
+slices carry manifold structures for which their inclusions are `C^n` smooth embeddings, and the
+maps to each level are `C^n` at the points of the other slice, as the results above give near a
+transverse crossing, then that homeomorphism is a `C^n` diffeomorphism. A map into a smoothly
+embedded slice is `C^n` when its composite with the inclusion is (Tau Ceti's
+`Manifold.IsSmoothEmbedding.contMDiff_iff_comp`), and that composite is the map to the level
+restricted to the other slice.
+
 ## Main results
 
 * `TauCeti.levelCrossingTime_eventuallyEq_flowHittingTime`: near a point whose orbit crosses the
@@ -100,6 +113,8 @@ to a level that moves.
   `TauCeti.contMDiffAt_flow_levelCrossingTime_prod` and
   `TauCeti.contMDiffOn_flow_levelCrossingTime_prod`: the crossing time and the crossing point of a
   moving level are `C^n` in the point and the level.
+* `Flow.contMDiff_levelSliceHomeomorph`, `Flow.levelSliceDiffeomorph`: following the flow
+  between two smoothly embedded level slices of an invariant set is a `C^n` diffeomorphism.
 
 ## References
 
@@ -522,3 +537,91 @@ theorem contMDiffOn_flow_levelCrossingTime_prod {U : Set ℝ} (hU : IsOpen U)
     hp.2).contMDiffWithinAt
 
 end TauCeti
+
+/-! ### Following a flow between two embedded level slices -/
+
+namespace Flow
+
+section LevelSliceDiffeomorph
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F F' G G' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F'] [TopologicalSpace G] [TopologicalSpace G'] {J : ModelWithCorners ℝ F G}
+  {J' : ModelWithCorners ℝ F' G'} {n : ℕ∞ω} {φ : _root_.Flow ℝ M} {f : M → ℝ} {c c' : ℝ}
+  {S : Set M} (hS : IsInvariant φ S) (hf : ContinuousOn f S)
+  (hanti : ∀ x ∈ S, StrictAnti fun t ↦ f (φ t x)) (hex : ∀ x ∈ S, ∃ t, f (φ t x) = c)
+  (hex' : ∀ x ∈ S, ∃ t, f (φ t x) = c')
+  [ChartedSpace G ↥(S ∩ {x | f x = c})] [ChartedSpace G' ↥(S ∩ {x | f x = c'})]
+  (hι : Manifold.IsSmoothEmbedding J I n (Subtype.val : ↥(S ∩ {x | f x = c}) → M))
+  (hι' : Manifold.IsSmoothEmbedding J' I n (Subtype.val : ↥(S ∩ {x | f x = c'}) → M))
+  (hd : ∀ x ∈ S ∩ {x | f x = c},
+    ContMDiffAt I I n (fun y ↦ φ (levelCrossingTime φ f c' y) y) x)
+  (hd' : ∀ x ∈ S ∩ {x | f x = c'},
+    ContMDiffAt I I n (fun y ↦ φ (levelCrossingTime φ f c y) y) x)
+
+include hι hι' hd in
+/-- **Following the flow between embedded level slices is smooth.** Give the level slices
+`S ∩ {f = c}` and `S ∩ {f = c'}` of an invariant set `S` manifold structures for which their
+inclusions into `M` are `C^n` smooth embeddings. If the map `y ↦ φ (levelCrossingTime φ f c' y) y`
+of `M`, which follows each orbit to the level `c'`, is `C^n` at each point of the first slice, then
+Tau Ceti's `Flow.levelSliceHomeomorph` from the first slice to the second is `C^n`. -/
+theorem contMDiff_levelSliceHomeomorph :
+    ContMDiff J J' n (levelSliceHomeomorph hS hf hanti hex hex') := by
+  rw [hι'.contMDiff_iff_comp]
+  intro y
+  exact ((hd y y.property).comp y (hι.contMDiff y)).congr_of_eventuallyEq
+    (Eventually.of_forall fun x ↦ coe_levelSliceHomeomorph hS hf hanti hex hex' x)
+
+/-- **The flow between two embedded level slices is a diffeomorphism.** Let `S` be a set invariant
+under the flow `φ`, on which `f` is continuous, along whose orbits `f` strictly decreases, and each
+of whose orbits meets the levels `c` and `c'`. Give the level slices `S ∩ {f = c}` and
+`S ∩ {f = c'}` manifold structures for which their inclusions into `M` are `C^n` smooth
+embeddings, and suppose that following the orbits to the other level,
+`y ↦ φ (levelCrossingTime φ f c' y) y` and `y ↦ φ (levelCrossingTime φ f c y) y`, is `C^n` at
+each point of the first slice and of the second slice respectively. Then following the flow is a
+`C^n` diffeomorphism from the first slice onto the second
+(`Flow.coe_levelSliceDiffeomorph_apply`), whose underlying homeomorphism is Tau Ceti's
+`Flow.levelSliceHomeomorph` (`Flow.toHomeomorph_levelSliceDiffeomorph`), and whose inverse is the
+same construction from `c'` to `c` (`Flow.levelSliceDiffeomorph_symm`). -/
+noncomputable def levelSliceDiffeomorph :
+    ↥(S ∩ {x | f x = c}) ≃ₘ^n⟮J, J'⟯ ↥(S ∩ {x | f x = c'}) where
+  toEquiv := (levelSliceHomeomorph hS hf hanti hex hex').toEquiv
+  contMDiff_toFun := contMDiff_levelSliceHomeomorph hS hf hanti hex hex' hι hι' hd
+  contMDiff_invFun := by
+    rw [Homeomorph.coe_symm_toEquiv, levelSliceHomeomorph_symm]
+    exact contMDiff_levelSliceHomeomorph hS hf hanti hex' hex hι' hι hd'
+
+/-- The flow diffeomorphism between level slices sends a point of the slice at `c` to the point of
+its orbit on the level `c'`. -/
+@[simp]
+theorem coe_levelSliceDiffeomorph_apply (x : ↥(S ∩ {x | f x = c})) :
+    (levelSliceDiffeomorph hS hf hanti hex hex' hι hι' hd hd' x : M) =
+      φ (levelCrossingTime φ f c' x) x :=
+  coe_levelSliceHomeomorph hS hf hanti hex hex' x
+
+/-- The homeomorphism underlying the flow diffeomorphism between level slices is Tau Ceti's
+`Flow.levelSliceHomeomorph`. -/
+@[simp]
+theorem toHomeomorph_levelSliceDiffeomorph :
+    (levelSliceDiffeomorph hS hf hanti hex hex' hι hι' hd hd').toHomeomorph =
+      levelSliceHomeomorph hS hf hanti hex hex' :=
+  Homeomorph.ext fun x ↦ Subtype.ext <|
+    (coe_levelSliceDiffeomorph_apply hS hf hanti hex hex' hι hι' hd hd' x).trans
+      (coe_levelSliceHomeomorph hS hf hanti hex hex' x).symm
+
+/-- The inverse of the flow diffeomorphism from the level slice at `c` to the one at `c'` is the
+flow diffeomorphism from the slice at `c'` to the one at `c`. -/
+@[simp]
+theorem levelSliceDiffeomorph_symm :
+    (levelSliceDiffeomorph hS hf hanti hex hex' hι hι' hd hd').symm =
+      levelSliceDiffeomorph hS hf hanti hex' hex hι' hι hd' hd :=
+  Diffeomorph.ext fun y ↦ by
+    rw [← Diffeomorph.coe_toHomeomorph, Diffeomorph.symm_toHomeomorph,
+      toHomeomorph_levelSliceDiffeomorph, levelSliceHomeomorph_symm,
+      ← toHomeomorph_levelSliceDiffeomorph hS hf hanti hex' hex hι' hι hd' hd,
+      Diffeomorph.coe_toHomeomorph]
+
+end LevelSliceDiffeomorph
+
+end Flow
