@@ -68,7 +68,10 @@ products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`), and i
 stratification is the product of those of the factors
 (`SymplecticGeometry.PLCell.isStratification_prod`, by `TauCeti.IsStratification.prodMap`). The
 two projections are piecewise linear (`SymplecticGeometry.PLCell.isPLMap_prod_fst`), and send
-each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`).
+each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symmetry
+`X × Y ≃ Y × X` and the associator `(X × Y) × Z ≃ X × (Y × Z)` are isomorphisms of cells
+(`SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`), over Mathlib's
+`OrderIso.prodComm` and `OrderIso.prodAssoc` on the indices of the strata.
 
 ## Main definitions
 
@@ -84,6 +87,8 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`).
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 * `SymplecticGeometry.PLCell.prod`: the product of two cells.
+* `SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`: the symmetry and
+  the associator of products of cells, as isomorphisms of cells.
 
 ## Main results
 
@@ -1110,6 +1115,82 @@ theorem isPLMap_prod_snd :
   OrderedTriangulation.isPLMap_snd _ _
 
 end Prod
+
+/-! ### The symmetry and the associator of products of cells -/
+
+section ProdIso
+
+variable (Y Z : PLCell.{u})
+
+/-- The **symmetry** of products of cells: `X × Y ≃ Y × X`, `(x, y) ↦ (y, x)`, as an isomorphism
+of cells. It is the symmetry of products of triangulations (`OrderedTriangulation.prodComm`) on
+the points, and the swap `OrderIso.prodComm` on the indices of the strata. -/
+def prodComm : Iso (X.prod Y) (Y.prod X) where
+  toPLHomeomorph := OrderedTriangulation.prodComm X.triangulation Y.triangulation
+  idxIso := (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx)
+  -- The triangulations of the products of cells are the products of the triangulations only
+  -- after unfolding `PLCell.prod` (`prod_triangulation`), so `OrderedTriangulation.coe_prodComm`
+  -- cannot be rewritten with and is applied through `congrArg`; both sides are then the swapped
+  -- pair of the strata of the coordinates (`prod_stratum`).
+  stratum_apply' p := (congrArg (Y.prod X).stratum
+    (congrFun (OrderedTriangulation.coe_prodComm X.triangulation Y.triangulation) p)).trans (rfl)
+
+/-- The **associator** of products of cells: `(X × Y) × Z ≃ X × (Y × Z)`, as an isomorphism of
+cells. It is the associator of products of triangulations (`OrderedTriangulation.prodAssoc`) on
+the points, and `OrderIso.prodAssoc` on the indices of the strata. -/
+def prodAssoc : Iso ((X.prod Y).prod Z) (X.prod (Y.prod Z)) where
+  toPLHomeomorph := OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation
+  idxIso := OrderIso.prodAssoc X.Idx Y.Idx Z.Idx
+  -- As for `prodComm`, `OrderedTriangulation.coe_prodAssoc` is applied through `congrArg`.
+  stratum_apply' p := (congrArg (X.prod (Y.prod Z)).stratum
+    (congrFun (OrderedTriangulation.coe_prodAssoc X.triangulation Y.triangulation
+      Z.triangulation) p)).trans (rfl)
+
+@[simp]
+theorem prodComm_toPLHomeomorph :
+    (prodComm X Y).toPLHomeomorph =
+      OrderedTriangulation.prodComm X.triangulation Y.triangulation :=
+  (rfl)
+
+@[simp]
+theorem prodComm_idxIso :
+    (prodComm X Y).idxIso = (OrderIso.prodComm : X.Idx × Y.Idx ≃o Y.Idx × X.Idx) :=
+  (rfl)
+
+-- In the lemmas below, the triangulations of the products of cells are the products of the
+-- triangulations only after unfolding `PLCell.prod` (`prod_triangulation`), so the lemmas of
+-- `OrderedTriangulation.prodComm` and `OrderedTriangulation.prodAssoc` cannot be rewritten with
+-- and are applied as terms.
+
+@[simp]
+theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) :=
+  (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodComm _ _)
+
+/-- The inverse of the symmetry `prodComm X Y` is the symmetry `prodComm Y X`. -/
+@[simp]
+theorem prodComm_symm : (prodComm X Y).symm = prodComm Y X :=
+  Iso.toPLHomeomorph_injective <|
+    (Iso.symm_toPLHomeomorph _).trans (OrderedTriangulation.prodComm_symm _ _)
+
+@[simp]
+theorem prodAssoc_toPLHomeomorph :
+    (prodAssoc X Y Z).toPLHomeomorph =
+      OrderedTriangulation.prodAssoc X.triangulation Y.triangulation Z.triangulation :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y.Idx Z.Idx :=
+  (rfl)
+
+@[simp]
+theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z :=
+  (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodAssoc _ _ _)
+
+@[simp]
+theorem coe_prodAssoc_symm : ⇑(prodAssoc X Y Z).symm = (Equiv.prodAssoc X Y Z).symm :=
+  (Iso.coe_toPLHomeomorph_symm _).symm.trans (OrderedTriangulation.coe_prodAssoc_symm _ _ _)
+
+end ProdIso
 
 end PLCell
 
