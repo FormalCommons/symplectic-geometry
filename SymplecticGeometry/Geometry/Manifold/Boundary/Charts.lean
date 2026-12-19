@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Boundary.Orientation
+public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 public import TauCeti.Geometry.Manifold.VectorField.Transverse
-import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 
 /-!
 # Boundary points in the extended charts of the half-space model
@@ -25,6 +25,9 @@ vanishes. This complements Tau Ceti's `TauCeti.ModelWithCorners.mem_boundary_euc
   read as an interior point.
 * `TauCeti.extChartAt_self_apply_zero`: the extended chart at a boundary point sends it to the
   hyperplane where the zeroth coordinate vanishes.
+* `TauCeti.tangentCoordChange_mem_boundaryTangentSpace`: the tangent coordinate change from the
+  chart at a boundary point `p` to the chart at a boundary point `q` of its source sends
+  `T_p∂W` into `T_q∂W`.
 * `TauCeti.EuclideanHalfSpace.mem_interior_opens_iff`: a point of an open subset of the
   half-space is an interior point of it exactly when its zeroth coordinate is positive.
 * `TauCeti.IsOutwardPointingField.isTransverseAlong_subtypeVal`: an outward field is transverse to
@@ -54,6 +57,24 @@ theorem extChartAt_symm_mem_boundary_iff {q : W} {z : EuclideanSpace ℝ (Fin (n
   have h := (extChartAt (𝓡∂ (n + 1)) q).right_inv hz
   rw [extChartAt_coe, comp_apply, modelWithCornersEuclideanHalfSpace_apply] at h
   rw [h]
+
+/-- The tangent coordinate change from the chart at a boundary point `p` to the chart at a boundary
+point `q` in its source, taken at `q`, sends vectors tangent to the boundary at `p` to vectors
+tangent to the boundary at `q`. -/
+theorem tangentCoordChange_mem_boundaryTangentSpace [IsManifold (𝓡∂ (n + 1)) 1 W]
+    {p q : (𝓡∂ (n + 1)).boundary W} (hq : (q : W) ∈ (extChartAt (𝓡∂ (n + 1)) (p : W)).source)
+    {v : TangentSpace (𝓡∂ (n + 1)) (p : W)} (hv : v ∈ boundaryTangentSpace p) :
+    tangentCoordChange (𝓡∂ (n + 1)) (p : W) q q v ∈ boundaryTangentSpace q := by
+  have hv0 := (mem_boundaryTangentSpace_iff_tangentCoordChange (mem_extChartAt_source _) v).1 hv
+  have h₁ : tangentCoordChange (𝓡∂ (n + 1)) (p : W) p p v = v :=
+    tangentCoordChange_self (mem_extChartAt_source _)
+  have h₂ : tangentCoordChange (𝓡∂ (n + 1)) (q : W) p q
+      (tangentCoordChange (𝓡∂ (n + 1)) (p : W) q q v) = v :=
+    (tangentCoordChange_comp ⟨⟨hq, mem_extChartAt_source _⟩, hq⟩).trans
+      (tangentCoordChange_self hq)
+  refine (mem_boundaryTangentSpace_iff_tangentCoordChange hq _).2 ?_
+  rw [h₂]
+  rwa [h₁] at hv0
 
 /-- A point of the target of an extended chart whose zeroth coordinate is positive is read by the
 inverse chart as an interior point. -/

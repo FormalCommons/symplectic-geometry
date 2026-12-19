@@ -6,8 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Basic
+import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -31,6 +35,13 @@ tangent vector that varies continuously, persists
 surjectivity of a continuous family of linear maps out of a product. This is the manifold
 counterpart of the openness in Tau Ceti's
 `TauCeti.isOpen_setOf_range_fderiv_perturbedFlow_comp_sup_span_eq_top`, whose proof it follows.
+
+For a map `g : W × EQ → G` on a manifold `W` modelled on the half-space `𝓡∂ (n + 1)` times a normed
+space, surjectivity of the differential together with, at boundary points, surjectivity of its
+restriction to `T∂W × EQ` (Tau Ceti's `TauCeti.boundaryTangentSpace`) persists near a point where
+`g` is `C¹` (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). The
+argument is the same, in the chart at the point, which sends the tangent spaces of the boundary at
+nearby boundary points into the tangent space of the boundary at the point.
 -/
 
 public section
@@ -141,5 +152,101 @@ theorem ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top {F : P → E �
   have hyn := hF.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)
   filter_upwards [hBn, hyn] with p hp hy
   exact (hcoord p hy).1 hp
+
+section Boundary
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W]
+  [ChartedSpace (EuclideanHalfSpace (n + 1)) W] [IsManifold (𝓡∂ (n + 1)) 1 W]
+  {EQ : Type*} [NormedAddCommGroup EQ] [NormedSpace ℝ EQ]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
+
+/-- Let `W` be a manifold modelled on the half-space `𝓡∂ (n + 1)`, `EQ` a real normed space and
+`g : W × EQ → G` a map to a finite-dimensional space that is `C¹` at `x`. If the differential of `g`
+at `x` is onto, and, when `x.1` lies in the boundary of `W`, so is its restriction to
+`T_{x.1}∂W × EQ`, then the same two conditions hold at every point near `x`.
+
+In the chart at `x` the differentials form a family of linear maps that is continuous at `x`
+(`ContMDiffAt.mfderiv_const`), surjectivity onto `G` is an open condition (Tau Ceti's
+`TauCeti.isOpen_setOf_surjective`), and the tangent coordinate change from the chart at `x` sends
+`T_{x.1}∂W` into the tangent space of the boundary at every nearby boundary point
+(`TauCeti.tangentCoordChange_mem_boundaryTangentSpace`). Near an interior point there are no
+boundary points. -/
+theorem ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod {g : W × EQ → G}
+    {x : W × EQ} (hg : ContMDiffAt ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) 1 g x)
+    (h₁ : Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g x))
+    (h₂ : ∀ h : x.1 ∈ (𝓡∂ (n + 1)).boundary W,
+      Surjective ((mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g x).comp
+        ((TauCeti.boundaryTangentSpace (⟨x.1, h⟩ : (𝓡∂ (n + 1)).boundary W)).prod
+          (⊤ : Submodule ℝ EQ)).subtypeL)) :
+    ∀ᶠ p in 𝓝 x, Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p) ∧
+      ∀ h : p.1 ∈ (𝓡∂ (n + 1)).boundary W,
+        Surjective ((mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p).comp
+          ((TauCeti.boundaryTangentSpace (⟨p.1, h⟩ : (𝓡∂ (n + 1)).boundary W)).prod
+            (⊤ : Submodule ℝ EQ)).subtypeL) := by
+  set T := tangentCoordChange ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) x
+  -- The differentials of `g` in the chart at `x`.
+  let A := inTangentCoordinates ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) id g
+    (fun p ↦ mfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) g p) x
+  have hA : ContinuousAt A x := (hg.mfderiv_const (m := 0) (by simp)).continuousAt
+  have hAeq (p) (hp : p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source) (w) :
+      A p w = mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p (T p p w) := by
+    have h := inTangentCoordinates_eq (I := (𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) (I' := 𝓘(ℝ, G)) id g
+      (fun p ↦ mfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) g p) (x₀ := x) (x := p) hp
+      (by simp)
+    rw [show A p = _ from h, TangentBundle.coordChange_model_space]
+    -- The composite is typed with the tangent spaces at `id p` and `g p`, so the lemmas that
+    -- unfold `mvfderiv` do not rewrite it; the two sides agree by definition.
+    rfl
+  have hAx (w) : A x w = mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g x w := by
+    rw [hAeq _ (mem_chart_source _ _), tangentCoordChange_self (mem_extChartAt_source _)]
+  have hchart : ∀ᶠ p in 𝓝 x, p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source :=
+    (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).open_source.mem_nhds
+      (mem_chart_source _ x)
+  -- The first condition persists, as for the constant family at `g`.
+  have hsurj : ∀ᶠ p in 𝓝 x, Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p) :=
+    (continuous_id.prodMk continuous_id).continuousAt.eventually
+      (ContMDiffAt.eventually_surjective_mfderiv (F := fun (_ : W × EQ) ↦ g)
+        (IP := (𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) (t₀ := x) (hg.comp (x, x) contMDiffAt_snd) le_rfl h₁)
+  -- The second condition persists.
+  have hbd : ∀ᶠ p in 𝓝 x, ∀ h : p.1 ∈ (𝓡∂ (n + 1)).boundary W,
+      p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source →
+      Surjective ((mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p).comp
+        ((TauCeti.boundaryTangentSpace (⟨p.1, h⟩ : (𝓡∂ (n + 1)).boundary W)).prod
+          (⊤ : Submodule ℝ EQ)).subtypeL) := by
+    by_cases hxb : x.1 ∈ (𝓡∂ (n + 1)).boundary W
+    · let K : Submodule ℝ (EuclideanSpace ℝ (Fin (n + 1)) × EQ) :=
+        (TauCeti.boundaryTangentSpace (⟨x.1, hxb⟩ : (𝓡∂ (n + 1)).boundary W)).prod
+          (⊤ : Submodule ℝ EQ)
+      have hS : ContinuousAt (fun p ↦ (A p).comp K.subtypeL) x :=
+        hA.clm_comp continuousAt_const
+      have hS0 : Surjective ((A x).comp K.subtypeL) := by
+        intro w
+        obtain ⟨k, hk⟩ := h₂ hxb w
+        refine ⟨⟨k.val, k.property⟩, ?_⟩
+        rw [ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, hAx]
+        exact hk
+      filter_upwards [hS.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hS0)]
+        with p hp h hpc w
+      obtain ⟨k, hk⟩ := hp w
+      have hp1 : p.1 ∈ (extChartAt (𝓡∂ (n + 1)) x.1).source := by
+        simp only [prodChartedSpace_chartAt, OpenPartialHomeomorph.prod_source, mem_prod] at hpc
+        simpa [extChartAt_source] using hpc.1
+      have hT : T p p k.val = (tangentCoordChange (𝓡∂ (n + 1)) x.1 p.1 p.1 k.val.1,
+          tangentCoordChange 𝓘(ℝ, EQ) x.2 p.2 p.2 k.val.2) :=
+        congrArg (fun L ↦ L k.val) (TauCeti.Manifold.tangentCoordChange_prod
+          (I := 𝓡∂ (n + 1)) (J := 𝓘(ℝ, EQ)) (p := x) (q := p) (z := p)
+          ⟨by rw [extChartAt_source]; exact hpc, mem_extChartAt_source _⟩)
+      refine ⟨⟨T p p k.val, ?_, Submodule.mem_top⟩, (hAeq p hpc k.val).symm.trans hk⟩
+      rw [hT]
+      exact TauCeti.tangentCoordChange_mem_boundaryTangentSpace (p := ⟨x.1, hxb⟩)
+        (q := ⟨p.1, h⟩) hp1 k.property.1
+    · filter_upwards [continuousAt_fst.preimage_mem_nhds
+        (((𝓡∂ (n + 1)).isClosed_boundary (M := W) one_ne_zero).isOpen_compl.mem_nhds hxb)]
+        with p hp h
+      exact absurd h hp
+  filter_upwards [hsurj, hbd, hchart] with p hp hpb hpc
+  exact ⟨hp, fun h ↦ hpb h hpc⟩
+
+end Boundary
 
 end
