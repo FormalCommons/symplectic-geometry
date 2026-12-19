@@ -28,9 +28,6 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   finite-dimensional submodule `V`, when `f` vanishes at no nonzero vector of `V`.
 * `LinearMap.exists_norm_apply_le_mul_norm_apply_apply`: the same bound on the range of a linear
   map `P`, as `‖P v‖ ≤ C * ‖f (P v)‖` for every `v`.
-* `LinearMap.exists_pos_forall_mem_of_norm_apply_le`: with such bounds on the ranges of `P` and
-  `1 - P`, in any normed space, every neighbourhood of `0` contains the boxes
-  `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}` of small radius.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -88,36 +85,6 @@ theorem exists_norm_apply_le_mul_norm_apply_apply {G H : Type*} [AddCommGroup G]
     rintro _ ⟨v, rfl⟩
     exact hf v
   exact ⟨C, hC, fun v ↦ h _ (mem_range_self P v)⟩
-
-omit [CompleteSpace 𝕜] in
-/-- **Small boxes lie in a given neighbourhood of `0`.** Let `P` be a linear endomorphism of a
-normed space `G`, and `f₁`, `f₂` linear maps out of `G` with `‖P v‖ ≤ C₁ * ‖f₁ (P v)‖` and
-`‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖` for every `v`. Then for every neighbourhood `S` of `0`
-there is `r₀ > 0` such that `S` contains the box `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}`
-for every `r ≤ r₀`. -/
-theorem exists_pos_forall_mem_of_norm_apply_le {G F₁ F₂ : Type*}
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
-    [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂] (f₁ : G →ₗ[𝕜] F₁) (f₂ : G →ₗ[𝕜] F₂)
-    (P : G →ₗ[𝕜] G) {C₁ C₂ : ℝ} (h₁ : ∀ v, ‖P v‖ ≤ C₁ * ‖f₁ (P v)‖)
-    (h₂ : ∀ v, ‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖) {S : Set G} (hS : S ∈ 𝓝 0) :
-    ∃ r₀ > 0, ∀ r ≤ r₀, ∀ z, ‖f₁ (P z)‖ ≤ r → ‖f₂ ((1 - P) z)‖ ≤ r → z ∈ S := by
-  set D₁ := max C₁ 0
-  set D₂ := max C₂ 0
-  have hD₁ : 0 ≤ D₁ := le_max_right _ _
-  have hD₂ : 0 ≤ D₂ := le_max_right _ _
-  obtain ⟨ε, hε, hεS⟩ := Metric.mem_nhds_iff.1 hS
-  have hr₀ : ε / (D₁ + D₂ + 1) * (D₁ + D₂ + 1) = ε := div_mul_cancel₀ _ (by positivity)
-  refine ⟨ε / (D₁ + D₂ + 1), by positivity, fun r hr z h1 h2 ↦ hεS (mem_ball_zero_iff.2 ?_)⟩
-  have e1 : ‖P z‖ ≤ D₁ * (ε / (D₁ + D₂ + 1)) := (h₁ z).trans <|
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)).trans
-      (mul_le_mul_of_nonneg_left (h1.trans hr) hD₁)
-  have e2 : ‖(1 - P) z‖ ≤ D₂ * (ε / (D₁ + D₂ + 1)) := (h₂ z).trans <|
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)).trans
-      (mul_le_mul_of_nonneg_left (h2.trans hr) hD₂)
-  have e3 : ‖z‖ ≤ ‖P z‖ + ‖(1 - P) z‖ :=
-    calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
-      _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
-  nlinarith
 
 end LinearMap
 

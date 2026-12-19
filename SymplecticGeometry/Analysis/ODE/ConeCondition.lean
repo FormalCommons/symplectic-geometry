@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import TauCeti.Algebra.Group.Semiconj
+import TauCeti.Analysis.Normed.Module.Dual.Basic
 
 /-!
 # A cone condition near a hyperbolic zero of a vector field
@@ -37,6 +38,8 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 * `ContinuousLinearMap.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner`: by Cauchy–Schwarz, a
   bound `c * ‖x‖ ^ 2 ≤ ⟪L x, L (A x)⟫` with `0 < c` gives `‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖`; it turns
   the definiteness bounds below into lower bounds for `L₁` and `L₂`.
+* `ContinuousLinearMap.norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq`: the same bound from
+  `⟪L x, L (A x)⟫ ≤ -c * ‖x‖ ^ 2`.
 * `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
   form is a Lyapunov bilinear form of `A`.
 * `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le`: the points `z`
@@ -68,17 +71,25 @@ theorem norm_le_mul_norm_apply_of_mul_norm_sq_le_inner {X F : Type*} [Seminormed
     [NormedSpace ℝ X] [NormedAddCommGroup F] [InnerProductSpace ℝ F] (L : X →L[ℝ] F)
     (A : X →L[ℝ] X) {c : ℝ} (hc : 0 < c) {x : X} (h : c * ‖x‖ ^ 2 ≤ inner ℝ (L x) (L (A x))) :
     ‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖ := by
-  have h₁ : ‖L (A x)‖ ≤ ‖L‖ * ‖A‖ * ‖x‖ := by
-    rw [mul_assoc]
-    exact (L.le_opNorm _).trans (mul_le_mul_of_nonneg_left (A.le_opNorm x) (norm_nonneg _))
-  have h₂ := (h.trans (real_inner_le_norm _ _)).trans
-    (mul_le_mul_of_nonneg_left h₁ (norm_nonneg (L x)))
-  rcases (norm_nonneg x).eq_or_lt with h0 | hpos
-  · rw [← h0]
-    positivity
+  -- Apply Tau Ceti's bound to the functional `y ↦ ⟪L x, L (A y)⟫`, whose norm is at most
+  -- `‖L x‖ * (‖L‖ * ‖A‖)`.
+  have h₁ := mul_norm_le_norm_of_mul_sq_le (f := (innerSL ℝ (L x)).comp (L.comp A))
+    (by simpa using h)
+  have h₂ := (opNorm_comp_le _ _).trans (mul_le_mul (innerSL_apply_norm ℝ (L x)).le
+    (opNorm_comp_le L A) (norm_nonneg _) (norm_nonneg _))
   rw [div_mul_eq_mul_div, le_div_iff₀ hc]
-  refine le_of_mul_le_mul_right ?_ hpos
-  nlinarith
+  linarith
+
+/-- **A negative definiteness bound gives a lower bound.** If `c > 0` and
+`⟪L x, L (A x)⟫ ≤ -c * ‖x‖ ^ 2`, then `‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖`: this is
+`ContinuousLinearMap.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner` for `-A`. -/
+theorem norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq {X F : Type*}
+    [SeminormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    (L : X →L[ℝ] F) (A : X →L[ℝ] X) {c : ℝ} (hc : 0 < c) {x : X}
+    (h : inner ℝ (L x) (L (A x)) ≤ -c * ‖x‖ ^ 2) :
+    ‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖ := by
+  simpa using L.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner (-A) hc
+    (by rw [neg_apply, map_neg, inner_neg_right]; linarith)
 
 /-- Let `P` commute with `A`, and let `c ≥ 0` with `B₁ (P v) (A (P v)) ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ B₂ ((1 - P) v) (A ((1 - P) v))` for every `v`. Then the form
