@@ -540,7 +540,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 - In `RingTheory/NovikovModule/FinitelyGraded.lean`:
   `novikovCompletion R gr a : Submodule R (TauCeti.NovikovModule R (-a))`
   for a type `T` with `gr : T → ℤ` and `a : T → ℝ`, with
-  `mem_novikovCompletion_iff` (finitely many degrees), `single_mem`, the
+  `mem_novikovCompletion_iff` (finitely many degrees), `single_mem_novikovCompletion`, the
   graded pieces and the decomposition of an element into finitely many of
   them.
 - For `[AddMonoid H]` with `gr : H →+ ℤ` and `a : H →+ ℝ`, in
