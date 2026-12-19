@@ -96,6 +96,13 @@ coordinate field of `V`. It is Tau Ceti's `HasMFDerivAt.hasDerivAt_extChartAt_co
 for derivatives within a set, with the same proof, from Tau Ceti's
 `HasMFDerivWithinAt.hasDerivWithinAt_extChartAt_comp`.
 
+For a family `V b` of vector fields indexed by a normed space, jointly `C^m` as a map into the
+tangent bundle, `ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm` says that the
+coordinate fields form a jointly `C^m` map of the parameter and the point of the chart's target.
+Its proof adapts that of Tau Ceti's
+`ContMDiffAt.contDiffAt_uncurry_mpullbackWithin_extChartAt_symm`, which is the case of a
+time-dependent field, from the parameter space `𝕜` to any normed space.
+
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013), Chapter 8
@@ -150,6 +157,46 @@ theorem ContMDiffAt.contDiffAt_mpullback_extChartAt_symm {n : WithTop ℕ∞}
   have h := hV.contMDiffWithinAt (s := univ).contDiffWithinAt_mpullbackWithin_extChartAt_symm
   rw [I.range_eq_univ, mpullbackWithin_univ, inter_univ, preimage_univ] at h
   exact contDiffWithinAt_univ.1 h
+
+/-- **Joint regularity of the coordinate fields of a family.** On a `C^n` manifold with a
+boundaryless model, let `V a` be a family of vector fields indexed by a normed space `Λ` that is
+jointly `C^m` at `(a, e.symm q)`, as a map into the tangent bundle, where `e` is the extended
+chart at `x`, `q` lies in its target and `m + 1 ≤ n`. Then the coordinate fields
+`(b, w) ↦ (V b)^e(w)` form a map that is jointly `C^m` at `(a, q)`. -/
+theorem ContMDiffAt.contDiffAt_uncurry_mpullback_extChartAt_symm {Λ : Type*}
+    [NormedAddCommGroup Λ] [NormedSpace 𝕜 Λ] {m n : WithTop ℕ∞} [IsManifold I n M]
+    {V : Λ → (x : M) → TangentSpace I x} {a : Λ} {q : E}
+    (hV : ContMDiffAt (𝓘(𝕜, Λ).prod I) I.tangent m
+      (fun p : Λ × M ↦ (⟨p.2, V p.1 p.2⟩ : TangentBundle I M)) (a, (extChartAt I x).symm q))
+    (hmn : m + 1 ≤ n) (hq : q ∈ (extChartAt I x).target) :
+    ContDiffAt 𝕜 m (fun p : Λ × E ↦ mpullback 𝓘(𝕜, E) I (extChartAt I x).symm (V p.1) p.2)
+      (a, q) := by
+  have : IsManifold I (m + 1) M := IsManifold.of_le hmn
+  have := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := m)
+  have htarget : (extChartAt I x).target ∈ 𝓝 q := (isOpen_extChartAt_target x).mem_nhds hq
+  have hsymm : ContMDiffAt 𝓘(𝕜, E) I m (extChartAt I x).symm q :=
+    ((contMDiffOn_extChartAt_symm (n := n) x).contMDiffAt htarget).of_le (le_self_add.trans hmn)
+  -- The values of `V` along the inverse chart, as a jointly `C^m` map into the tangent bundle.
+  have hF : ContMDiffAt (𝓘(𝕜, Λ).prod 𝓘(𝕜, E)) I.tangent m
+      (fun p : Λ × E ↦ (⟨(extChartAt I x).symm p.2, V p.1 ((extChartAt I x).symm p.2)⟩ :
+        TangentBundle I M)) (a, q) :=
+    hV.comp (a, q) (contMDiffAt_fst.prodMk (hsymm.comp (a, q) contMDiffAt_snd))
+  have hmem : (⟨(extChartAt I x).symm q, V a ((extChartAt I x).symm q)⟩ : TangentBundle I M) ∈
+      (trivializationAt E (TangentSpace I) x).source := by
+    have h := (extChartAt I x).map_target hq
+    rw [extChartAt_source] at h
+    simpa using h
+  -- Its fibre coordinates in the trivialization at `x` are `C^m`, and they are the coordinate
+  -- fields.
+  have hcoord := (((trivializationAt E (TangentSpace I) x).contMDiffAt_iff
+    (f := fun p : Λ × E ↦ (⟨(extChartAt I x).symm p.2, V p.1 ((extChartAt I x).symm p.2)⟩ :
+      TangentBundle I M)) hmem).1 hF).2
+  rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod, contMDiffAt_iff_contDiffAt] at hcoord
+  refine hcoord.congr_of_eventuallyEq ?_
+  filter_upwards [continuousAt_snd.preimage_mem_nhds htarget] with p hp
+  have h := mpullbackWithin_extChartAt_symm_apply (V p.1) ((extChartAt I x).map_target hp)
+  rw [(extChartAt I x).right_inv hp, I.range_eq_univ, mpullbackWithin_univ] at h
+  exact h
 
 /-- On a boundaryless model, the linearization `TauCeti.sectionLinearization I id V x` of a vector
 field `V` at `x` is the derivative, at the chart image of `x`, of the coordinate field of `V` in
