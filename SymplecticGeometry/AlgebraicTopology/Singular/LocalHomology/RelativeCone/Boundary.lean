@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
+import TauCeti.Algebra.Homology.HomologySequenceLemmas
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 
 /-!
@@ -94,18 +94,13 @@ theorem isIso_relativeConeHomologyZeroToShift {p : M} (hp : p ∈ (𝓡∂ (n + 
   have hT : (CochainComplex.mappingCone.triangleRotateShortComplex φ).ShortExact :=
     shortExact_of_degreewise_shortExact _ fun i ↦
       (CochainComplex.mappingCone.triangleRotateShortComplexSplitting φ i).shortExact
-  have hL (i : ℤ) : IsZero (((localChainKPresheaf S (Compacts.coeOrderHom (TopCat.of M))
-      (n + 1)).obj (op {p})).homology i) :=
-    ((localChainComplex_extend_exactAt_iff S _ _ _).2 fun k _ ↦ by
+  have hL (i : ℤ) : ((localChainKPresheaf S (Compacts.coeOrderHom (TopCat.of M))
+      (n + 1)).obj (op {p})).ExactAt i :=
+    (localChainComplex_extend_exactAt_iff S _ _ _).2 fun k _ ↦ by
       rw [unop_op, Compacts.coeOrderHom_apply, Compacts.coe_singleton]
-      exact isZero_localHomology_singleton_of_mem_boundary S hp k).isZero_homology
+      exact isZero_localHomology_singleton_of_mem_boundary S hp k
   rw [relativeConeHomologyZeroToShift_def]
-  have : Mono (homologyMap (CochainComplex.mappingCone.triangleRotateShortComplex φ).g 0) :=
-    (hT.homology_exact₂ 0).mono_g ((hL 0).eq_of_src _ _)
-  have : Epi (homologyMap (CochainComplex.mappingCone.triangleRotateShortComplex φ).g 0) :=
-    (hT.homology_exact₃ 0 1 rfl).epi_f ((hL 1).eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi
-    (homologyMap (CochainComplex.mappingCone.triangleRotateShortComplex φ).g 0)
+  exact (quasiIsoAt_iff_isIso_homologyMap _ _).1 (hT.quasiIsoAt_g 0 (hL 0) fun j _ ↦ hL j)
 
 /-- **The cohomology of the relative cone at a boundary point.** Let `M` be a Hausdorff
 `(n + 1)`-manifold with boundary, `N ⊆ M`, and `p ∈ N` a point of `∂M`. The cohomology in degree
@@ -161,7 +156,7 @@ lemma relativeConeHomologyZeroSheafStalkBoundaryIso_def (hN : IsTameBoundarySubs
 /-- `relativeConeHomologyZeroSheafStalkBoundaryIso` sends the germ at `p ∈ N` of a section over
 `U` to its component on `{p}`, in the cohomology in degree `0` of the cone on `{p}`, followed by
 `relativeConeHomologyZeroBoundaryIso`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma germ_relativeConeHomologyZeroSheafStalkBoundaryIso_hom (hN : IsTameBoundarySubset n N)
     {p : M} (hp : p ∈ N) (U : Opens M) (hpU : p ∈ U) :
     (relativeConeHomologyZeroSheaf S hN).presheaf.germ U p hpU ≫

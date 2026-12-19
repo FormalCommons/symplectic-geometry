@@ -35,7 +35,8 @@ charts of `M` there through `SymplecticGeometry.chartedSpaceHalfSpace`, as a loc
   vanishes in degrees `≤ -2` on every `K` with `Z K` closed, through Tau Ceti's
   `TauCeti.localChainComplex_extend_exactAt_iff`.
 * `SymplecticGeometry.isZero_localHomology_singleton_of_mem_boundary`: at a point of `∂M`,
-  `Hₖ(M, M ∖ {x})` vanishes in every degree. It is Tau Ceti's
+  `Hₖ(M, M ∖ {x})` vanishes in every degree, with coefficients in any abelian category with
+  coproducts. It is Tau Ceti's
   `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero` in the chart at `x`.
 
 ## References
@@ -83,19 +84,27 @@ theorem exactAt_localChainKPresheaf_obj_of_isClosed {n : ℕ}
   (localChainComplex_extend_exactAt_iff R _ _ _).2 fun _ hk ↦
     isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) R hZ (by omega)
 
+section
+
+universe v u
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (A : C)
+
 attribute [local instance] chartedSpaceHalfSpace in
 /-- **The local homology of a manifold with boundary vanishes at a boundary point.** For a
 Hausdorff `(n + 1)`-manifold with boundary `M` and a point `x ∈ ∂M`, `Hₖ(M, M ∖ {x})` vanishes
-in every degree `k`, with coefficients in a module: the chart at `x` sends `x` to the boundary
-hyperplane of the half-space. -/
+in every degree `k`, with coefficients in an object of an abelian category with coproducts: the
+chart at `x` sends `x` to the boundary hyperplane of the half-space. -/
 theorem isZero_localHomology_singleton_of_mem_boundary {n : ℕ}
     [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {x : M} (hx : x ∈ (𝓡∂ (n + 1)).boundary M)
     (k : ℕ) :
-    IsZero (localHomology R {x} k) :=
-  isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero R (chartAt _ x)
+    IsZero (localHomology A {x} k) :=
+  isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero A (chartAt _ x)
     (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (mem_chart_source _ _)
     (by simpa using (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff
       (mem_chart_source (EuclideanHalfSpace (n + 1)) x)).1 hx) k
+
+end
 
 end SymplecticGeometry
 
