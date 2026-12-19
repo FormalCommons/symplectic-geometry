@@ -149,7 +149,7 @@ variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 
 /-- **The deformation circle pairs of `π⁻¹(K)` are Tau Ceti's deformation pairs of `π⁻¹(K)`**, as
 K-presheaves on `X/S¹`: the K-presheaf of deformation circle pairs, read as pairs through
-`CirclePair.forget`, is isomorphic to Tau Ceti's K-presheaf of deformation pairs on `X` composed
+`CirclePair.forget`, is isomorphic to Tau Ceti's K-presheaf of deformation pairs on `X`
 pushed forward along the proper quotient map `π : X → X/S¹`
 (`TopCat.KPresheaf.pushforward`), whose value at `K` is the deformation pair of `π⁻¹(K)`. Its
 components are `deformationCirclePairForgetIso`. -/
@@ -170,12 +170,21 @@ def deformationCirclePairPresheafForgetIso :
         (MulAction.smul_preimage_orbitRel_mk _) I hJB
         (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
 
+@[simp]
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
-        I hJB).hom := by
-  exact rfl
+        I hJB).hom :=
+  (rfl)
+
+@[simp]
+theorem deformationCirclePairPresheafForgetIso_inv_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
+      (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
+        I hJB).inv :=
+  (rfl)
 
 /-! ### The comparison of the chains -/
 
