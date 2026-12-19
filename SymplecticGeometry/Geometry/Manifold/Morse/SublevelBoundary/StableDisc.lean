@@ -63,6 +63,22 @@ identification `TauCeti.singularHomologySublevelPairIsoSymmetricBand` of `Hₘ(M
 `Hₘ(M_{c+ε}, M_{c-ε})`, for a smooth `f` whose band `f⁻¹[a, b]` is compact with its critical
 points on the level `c`.
 
+The cells of the band are defined in `Hₘ(M_b, M_{c-ε})`
+(`TauCeti.MorseOrientation.bandCellMap`), so `ρ_q` is also read there. The inclusion
+`(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})` induces an isomorphism on homology
+(`TauCeti.MorseOrientation.isIso_singularHomologyMap_bandUpperInclusion`), and
+`σ_q : Hₘ(M_b, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`
+(`TauCeti.MorseOrientation.BandCellChoice.upperBandNormalSliceMap`) is its inverse followed by
+`ρ'_q`. Then `ρ_q` is the map of the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` followed by `σ_q`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_eq_comp`), since Tau Ceti's
+identification, followed by the map of `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`, is the map of
+`(M_b, M_a) ⟶ (M_b, M_{c-ε})`
+(`TauCeti.singularHomologySublevelPairIsoSymmetricBand_hom_comp_singularHomologyMap`, in
+`SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/BandCells.lean`). On the map of the
+cell of a critical point `q'`, `σ_q` is the characteristic map of that cell into
+`(M_{c+ε}, M_{c-ε})` followed by `ρ'_q`
+(`TauCeti.MorseOrientation.BandCellChoice.bandCellMap_comp_upperBandNormalSliceMap`).
+
 The coefficients are any object of an abelian category with coproducts indexed by the universe
 `u` of `M`, such as the `ModuleCat.of ℤ (ULift.{u} ℤ)` of
 `SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/CellBasis.lean`. Singular homology
@@ -80,8 +96,10 @@ another. `S_q` is the part of the right-hand disc of `q` that lies in the chart 
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1 (excision).
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965],
+  Princeton University Press, 1965, §7.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Cambridge University Press, 2002,
+  §2.1 (excision).
 -/
 
 public section
@@ -433,6 +451,58 @@ theorem normalSliceMap_def :
         (by linarith [D.add_ε_le, D.ε_pos]) hcompact hcrit D.ε_pos D.ε_le R m).hom ≫
         D.symmetricBandNormalSliceMap q R :=
   (rfl)
+
+/-- The **normal-slice map of the band above `M_{c-ε}`**,
+`σ_q : Hₘ(M_b, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`, of a critical point `q` of index `m` on the level
+`c`: the inverse of the isomorphism induced by the inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`
+(`TauCeti.MorseOrientation.isIso_singularHomologyMap_bandUpperInclusion`), followed
+by the normal-slice map `ρ'_q` of the narrow band. -/
+def upperBandNormalSliceMap :
+    (sublevelPair f D.sub_ε_le).singularHomology R m ⟶
+      (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m)))))).singularHomology
+        R m :=
+  haveI := isIso_singularHomologyMap_bandUpperInclusion D R hfs hcompact hcrit m
+  inv (TopPair.singularHomologyMap (bandUpperInclusion D) R m) ≫ D.symmetricBandNormalSliceMap q R
+
+theorem upperBandNormalSliceMap_def :
+    D.upperBandNormalSliceMap q R hfs hcompact hcrit =
+      haveI := isIso_singularHomologyMap_bandUpperInclusion D R hfs hcompact hcrit m
+      inv (TopPair.singularHomologyMap (bandUpperInclusion D) R m) ≫
+        D.symmetricBandNormalSliceMap q R :=
+  (rfl)
+
+/-- `σ_q` extends `ρ'_q`: the map induced by the inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`,
+followed by `σ_q`, is `ρ'_q`. -/
+@[reassoc]
+theorem singularHomologyMap_bandUpperInclusion_comp_upperBandNormalSliceMap :
+    TopPair.singularHomologyMap (bandUpperInclusion D) R m ≫
+        D.upperBandNormalSliceMap q R hfs hcompact hcrit =
+      D.symmetricBandNormalSliceMap q R := by
+  rw [upperBandNormalSliceMap_def, IsIso.hom_inv_id_assoc]
+
+/-- **The normal-slice map through the lower inclusion of the band**: `ρ_q` is the map induced by
+the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})`, followed by `σ_q`. -/
+theorem normalSliceMap_eq_comp :
+    D.normalSliceMap q R hfs hcompact hcrit =
+      TopPair.singularHomologyMap (bandLowerInclusion D) R m ≫
+        D.upperBandNormalSliceMap q R hfs hcompact hcrit := by
+  rw [normalSliceMap_def,
+    ← singularHomologyMap_bandUpperInclusion_comp_upperBandNormalSliceMap D q R hfs hcompact hcrit,
+    singularHomologySublevelPairIsoSymmetricBand_hom_comp_singularHomologyMap_assoc]
+
+/-- **`σ_q` on the cells.** For a critical point `q'` of index `m` on the level `c`, the map
+`TauCeti.MorseOrientation.bandCellMap` of the cell of `q'`, followed by `σ_q`, is the map induced
+by the characteristic map of the cell of `q'` into `(M_{c+ε}, M_{c-ε})`, followed by `ρ'_q`. -/
+theorem bandCellMap_comp_upperBandNormalSliceMap
+    (q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
+    bandCellMap D m q' ≫
+        D.upperBandNormalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit =
+      TopPair.singularHomologyMap (bandCellCharacteristicMap D m q') (ModuleCat.of ℤ (ULift.{u} ℤ))
+          m ≫
+        D.symmetricBandNormalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) := by
+  rw [bandCellMap_def, Category.assoc,
+    singularHomologyMap_bandUpperInclusion_comp_upperBandNormalSliceMap]
 
 end NormalSlice
 
