@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Complete
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 
 /-!
 # Smooth families of vector fields and their flows
@@ -36,6 +37,8 @@ It also gives the simplest such family: a field perturbed by a finite family of 
   `X₀ + ∑ i, s i • Y i` of `C^n` fields is `C^n` in the parameter, the time and the point.
 * `TauCeti.mdifferentiable_flowOf_add_sum_smul`: for fixed time and point, that flow is
   differentiable in the parameter.
+* `TauCeti.mfderiv_flowOf_add_sum_smul_eq_mfderiv_zero`: the derivative of that flow in the
+  parameter at `s` is the derivative at `0` for the perturbations of `X₀ + ∑ i, s i • Y i`.
 -/
 
 public section
@@ -129,6 +132,30 @@ theorem mdifferentiable_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
       (ENat.one_le_iff_ne_zero_withTop.1 (mod_cast hn))
 
 end AddSumSmul
+
+end TauCeti
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {ι : Type*} [Fintype ι] {X₀ : (x : M) → TangentSpace I x} {Y : ι → (x : M) → TangentSpace I x}
+
+/-- **Re-centring the parameter of a perturbed flow.** For every parameter `s`, the derivative at
+`s` of `s' ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x` is the derivative at `0` of the same map for the
+perturbations `(X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i` of the field `X₀ + ∑ i, s i • Y i`. -/
+theorem mfderiv_flowOf_add_sum_smul_eq_mfderiv_zero (s : ι → ℝ) (t : ℝ) (x : M) :
+    mfderiv 𝓘(ℝ, ι → ℝ) I (fun s' : ι → ℝ ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x) s =
+      mfderiv 𝓘(ℝ, ι → ℝ) I
+        (fun r : ι → ℝ ↦ flowOf ((X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i) t x) 0 := by
+  have h : (fun r : ι → ℝ ↦ flowOf ((X₀ + ∑ i, s i • Y i) + ∑ i, r i • Y i) t x) =
+      fun r ↦ flowOf (X₀ + ∑ i, (r + s) i • Y i) t x := by
+    funext r
+    congr 1
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+    abel
+  rw [h, mfderiv_comp_add_right (fun s' : ι → ℝ ↦ flowOf (X₀ + ∑ i, s' i • Y i) t x) 0 s,
+    zero_add]
 
 end TauCeti
 
