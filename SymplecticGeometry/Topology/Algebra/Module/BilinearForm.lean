@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.BilinearMap.Multilinear
 public import TauCeti.Topology.Algebra.Module.BilinearForm
 public import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
 # Continuous bilinear forms
@@ -105,6 +106,8 @@ applied to a single form, so its sublevel sets `{x | B x x ≤ c}` are compact.
   dimension, `B.toContinuousBilinearMap.inverse f = (B.toDual hB).symm f`.
 * `ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`: a form `B` and an operator `A`
   with `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` have the same kernel.
+* `ContinuousLinearMap.exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible`: under that inequality,
+  with `B` invertible, `A` is bounded below.
 * `ContinuousLinearMap.exists_apply_eq_of_ker_le_ker`: in finite dimension, a symmetric form
   `B` takes as values `B w` every linear form that vanishes on its kernel.
 * `ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_of_mul_norm_sq_add_norm_sq_le`: if two
@@ -458,6 +461,23 @@ theorem ker_eq_ker_of_mul_norm_sq_add_norm_sq_le {F : Type*} [NormedAddCommGroup
     (h : ∀ v, c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)) : B.ker = A.ker := by
   ext v
   simpa using eq_zero_iff_eq_zero_of_mul_le_apply hc (h v)
+
+/-- If `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`, with `c > 0` and an invertible
+continuous bilinear form `B`, then `A` is bounded below: `k * ‖v‖ ^ 2 ≤ ‖A v‖ ^ 2` for some
+`k > 0` and every `v`. -/
+theorem exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : B.IsInvertible) {c : ℝ} (hc : 0 < c)
+    (h : ∀ v, c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)) :
+    ∃ k > 0, ∀ v, k * ‖v‖ ^ 2 ≤ ‖A v‖ ^ 2 := by
+  set C := ‖B.inverse‖
+  refine ⟨(c / (C + 1)) ^ 2, by positivity, fun v ↦ ?_⟩
+  have hBA : c * ‖B v‖ ≤ ‖A v‖ := mul_opNorm_le_norm_of_mul_le_apply (h v)
+  have hcv : c * ‖v‖ ≤ (C + 1) * ‖A v‖ := by
+    nlinarith [norm_nonneg (A v), norm_nonneg (B v), norm_nonneg B.inverse,
+      hB.norm_le_norm_inverse_mul_norm v]
+  rw [div_pow, div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← mul_pow, ← mul_pow,
+    mul_comm (‖A v‖)]
+  exact pow_le_pow_left₀ (by positivity) hcv 2
 
 /-- In finite dimension, a symmetric continuous bilinear form `B` takes as values `B w` every
 continuous linear form `ℓ` that vanishes on the kernel of `B`. -/

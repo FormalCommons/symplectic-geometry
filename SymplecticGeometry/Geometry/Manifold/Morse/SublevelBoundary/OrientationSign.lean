@@ -49,9 +49,10 @@ sign by which the standard oriented disc `D^k` enters as a cell.
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
-* M. Hutchings, *Lecture notes on Morse homology (with an eye towards Floer theory and
-  pseudoholomorphic curves)*, 2002, §2.3.
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965],
+  Princeton University Press, 1965, §7.
+* [M. Hutchings, *Lecture notes on Morse homology (with an eye towards Floer theory and
+  pseudoholomorphic curves)*][Hutchings2002], 2002, §2.3.
 -/
 
 public section
