@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Fin
 

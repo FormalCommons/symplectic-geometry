@@ -4285,7 +4285,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 ### 70. Flow category diagrams (needs `design/flow-category-diagrams.md`)
 
 - **Files:** under `AlgebraicTopology/FlowCategory/`: `Module.lean` (sets
-  of generators over a semisimplicial set, flow modules, their strata and
+  of generators over a semisimplicial set, flow modules and their
   supports), `Basic.lean` (flow category diagrams and their equivariance),
   `ImplicitAtlas.lean` (implicit atlases on a flow category diagram),
   `Orientation.lean` (coherent orientations), `Augmented.lean` (augmented
