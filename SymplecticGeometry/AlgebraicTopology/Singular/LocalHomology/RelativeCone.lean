@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -17,23 +17,32 @@ Let `X` be a closed subset and `N` any subset of a space `M`. On the one-point c
 `X` (`SymplecticGeometry.relativeConeSupport`), which takes closed values. For an integer `p`,
 the relative singular chains `C_(p - •)(N, N ∖ K)` and `C_(p - •)(M, M ∖ K)` are K-presheaves
 on `OnePoint X` (Tau Ceti's `TauCeti.localChainKPresheaf`), and the inclusion of `N` in `M`
-induces a morphism between them (`SymplecticGeometry.relativeConeInclusion`). Its objectwise
+induces a morphism between them (`SymplecticGeometry.relativeConeInclusion`, an instance of
+`TauCeti.localChainKPresheafMap`). Its objectwise
 mapping cone is the *relative cone K-presheaf* (`SymplecticGeometry.relativeConeKPresheaf`), whose
 term in degree `k` on `K` is `C_(p - 1 - k)(N, N ∖ K) ⊕ C_(p - k)(M, M ∖ K)`.
 
 For an `(n + 1)`-dimensional manifold `M` with boundary, `N` a subset of its boundary and
 `p = n + 1`, this is the complex of Pardon's relative Poincaré–Lefschetz duality
 [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)]. Its homotopy K-sheaf axioms need
-nothing of the manifold, so this file states them for any Hausdorff space `M`
-(`SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`): both K-presheaves of relative
-chains are homotopy K-sheaves by Pardon's Lemma A.6.3 (Lemma A.6.2 in arXiv:1309.2370v4), Tau
-Ceti's `TauCeti.isHomotopyKSheaf_localChainKPresheaf`, and mapping cones of homotopy K-sheaves are
-homotopy K-sheaves (`TopCat.KPresheaf.isHomotopyKSheaf_mappingConeFunctor`, Pardon's Lemma
-A.2.11). The construction and this argument follow Tau Ceti's absolute partial virtual complexes,
-the mapping cone of the chains on the boundary of a deformation space
+nothing of the manifold, so this file states them for any space `M` and any closed `X ⊆ M` that
+is Hausdorff and weakly locally compact, when filtered colimits of coefficients exist and are
+exact (`SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`): both
+K-presheaves of relative chains are homotopy K-sheaves by Pardon's Lemma A.6.3 (Lemma A.6.2 in
+arXiv:1309.2370v4), Tau Ceti's `TauCeti.isHomotopyKSheaf_localChainKPresheaf`, and mapping cones
+of homotopy K-sheaves are homotopy K-sheaves
+(`TopCat.KPresheaf.isHomotopyKSheaf_mappingConeFunctor`, Pardon's Lemma A.2.11). The construction
+and this argument follow Tau Ceti's absolute partial virtual complexes, the mapping cone of the
+chains on the boundary of a deformation space
 (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` and
 `TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_absolutePartialVirtualComplex`), with a closed
-subset of a space in place of an implicit atlas.
+subset of a space in place of an implicit atlas. In the same way,
+`SymplecticGeometry.isClosed_relativeConeSupport` and
+`SymplecticGeometry.exists_mem_compactNhds_disjoint_relativeConeSupport` follow
+`TauCeti.ImplicitAtlas.Core.isClosed_deformationSupport` and
+`TauCeti.ImplicitAtlas.Core.exists_mem_compactNhds_disjoint_deformationSupport`, and
+`SymplecticGeometry.isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf` follows
+`TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_boundaryPartialComplex`.
 
 ## Main definitions
 
@@ -46,8 +55,9 @@ subset of a space in place of an implicit atlas.
 
 ## Main results
 
-* `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in a Hausdorff
-  space, the relative cone K-presheaf is a homotopy K-sheaf.
+* `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in `M`, Hausdorff
+  and weakly locally compact, with filtered colimits of coefficients that exist and are exact, the
+  relative cone K-presheaf is a homotopy K-sheaf.
 
 ## References
 
@@ -98,32 +108,30 @@ lemma relativeConeSupportOf_apply (K : Compacts (OnePoint X)) :
     relativeConeSupportOf X N K = (↑) ⁻¹' relativeConeSupport X K :=
   (rfl)
 
-/-- The morphism of pairs `(N, N ∖ (K ∩ X)) ⟶ (M, M ∖ (K ∩ X))` given by the inclusion of `N`. -/
-abbrev relativeConeInclusionPair (K : Compacts (OnePoint X)) :
-    TopPair.ofSubset ((relativeConeSupportOf X N K)ᶜ : Set (TopCat.of N)) ⟶
-      TopPair.ofSubset ((relativeConeSupport X K)ᶜ : Set (TopCat.of M)) :=
-  TopPair.ofSubsetMap (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) fun _ h ↦ by
-    rwa [relativeConeSupportOf_apply] at h
+/-- The preimage of `K ∩ X` under the inclusion of `N` in `M` lies in `relativeConeSupportOf`. -/
+lemma subtypeVal_preimage_relativeConeSupport_subset (K : Compacts (OnePoint X)) :
+    ContinuousMap.subtypeVal N ⁻¹' relativeConeSupport X K ⊆ relativeConeSupportOf X N K :=
+  fun x hx ↦ by rwa [relativeConeSupportOf_apply, mem_preimage, ← ContinuousMap.subtypeVal_apply]
 
 /-- The morphism `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)` of K-presheaves on `OnePoint X`
 induced by the inclusion of `N` in `M`, where `K` stands for the subset `K ∩ X` of `M`. -/
 def relativeConeInclusion :
     localChainKPresheaf (X := TopCat.of (OnePoint X)) R (relativeConeSupportOf X N) p ⟶
-      localChainKPresheaf (X := TopCat.of (OnePoint X)) R (relativeConeSupport X) p where
-  app K := extendMap (TopPair.singularChainComplexMap
-    (relativeConeInclusionPair X N K.unop) R) _
-  naturality K L h := by
-    rw [localChainKPresheaf_map, localChainKPresheaf_map, localChainRestriction_def,
-      localChainRestriction_def]
-    refine (extendMap_comp ..).symm.trans (Eq.trans ?_ (extendMap_comp ..))
-    rw [← TopPair.singularChainComplexMap_comp, ← TopPair.singularChainComplexMap_comp]
-    exact congrArg (fun f ↦ extendMap (TopPair.singularChainComplexMap f R) _)
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ rfl)
+      localChainKPresheaf (X := TopCat.of (OnePoint X)) R (relativeConeSupport X) p :=
+  localChainKPresheafMap R (ContinuousMap.subtypeVal N)
+    (subtypeVal_preimage_relativeConeSupport_subset X N) p
 
+lemma relativeConeInclusion_def :
+    relativeConeInclusion R X N p = localChainKPresheafMap R (ContinuousMap.subtypeVal N)
+      (subtypeVal_preimage_relativeConeSupport_subset X N) p :=
+  (rfl)
+
+@[simp]
 lemma relativeConeInclusion_app (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) :
     (relativeConeInclusion R X N p).app K =
-      extendMap (TopPair.singularChainComplexMap (relativeConeInclusionPair X N K.unop) R) _ :=
-  (rfl)
+      extendMap (localChainMap R (ContinuousMap.subtypeVal N)
+        (subtypeVal_preimage_relativeConeSupport_subset X N K.unop)) _ := by
+  rw [relativeConeInclusion_def, localChainKPresheafMap_app]
 
 /-- The relative cone K-presheaf on the one-point compactification of `X ⊆ M`, for `N ⊆ M`: on a
 compact set `K`, the mapping cone of the map `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)` induced
@@ -135,6 +143,11 @@ is `C_(p - 1 - k)(N, N ∖ K) ⊕ C_(p - k)(M, M ∖ K)`. -/
 def relativeConeKPresheaf : TopCat.KPresheaf (CochainComplex A ℤ) (TopCat.of (OnePoint X)) :=
   NatTrans.mappingConeFunctor (relativeConeInclusion R X N p)
 
+lemma relativeConeKPresheaf_def :
+    relativeConeKPresheaf R X N p = NatTrans.mappingConeFunctor (relativeConeInclusion R X N p) :=
+  (rfl)
+
+@[simp]
 lemma relativeConeKPresheaf_obj (K : (Compacts (TopCat.of (OnePoint X)))ᵒᵖ) :
     (relativeConeKPresheaf R X N p).obj K =
       CochainComplex.mappingCone ((relativeConeInclusion R X N p).app K) :=
@@ -185,14 +198,12 @@ lemma exists_mem_compactNhds_disjoint_relativeConeSupport (hX : IsClosed X)
     ∃ L ∈ K.compactNhds, Disjoint T (relativeConeSupport X L) := by
   have hT' : IsCompact (((↑) : X → OnePoint X) '' ((↑) ⁻¹' T)) :=
     (hX.isClosedEmbedding_subtypeVal.isCompact_preimage hT).image OnePoint.continuous_coe
-  obtain ⟨L, hL, hLT⟩ := K.exists_mem_compactNhds_disjoint hT'.isClosed <|
-    Set.disjoint_left.2 fun _ hK ⟨y, hy, hyx⟩ ↦ Set.disjoint_left.1 hTK hy <| by
-      rw [relativeConeSupport_apply]
-      exact ⟨y, by rwa [mem_preimage, hyx], rfl⟩
-  refine ⟨L, hL, Set.disjoint_left.2 fun x hx hxL ↦ ?_⟩
-  rw [relativeConeSupport_apply] at hxL
-  obtain ⟨y, hyL, rfl⟩ := hxL
-  exact Set.disjoint_left.1 hLT hyL ⟨y, hx, rfl⟩
+  rw [relativeConeSupport_apply] at hTK
+  obtain ⟨L, hL, hLT⟩ := K.exists_mem_compactNhds_disjoint hT'.isClosed
+    (disjoint_image_right.2 (disjoint_image_left.1 hTK.symm))
+  refine ⟨L, hL, ?_⟩
+  rw [relativeConeSupport_apply]
+  exact (disjoint_image_left.2 (disjoint_image_right.1 hLT)).symm
 
 /-- `K ↦ C_(p - •)(M, M ∖ (K ∩ X))` is a homotopy K-sheaf on `OnePoint X` for `X` closed. -/
 theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupport (hX : IsClosed X) :
@@ -211,11 +222,9 @@ theorem isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf (hX : IsClose
     (fun K L ↦ by simp [preimage_inter])
     (fun K ↦ (isClosed_relativeConeSupport hX K).preimage continuous_subtypeVal)
     fun K T hT hTK ↦
-      have hTK' : Disjoint (Subtype.val '' T) (relativeConeSupport X K) :=
-        Set.disjoint_left.2 fun _ ⟨y, hy, hyx⟩ hxK ↦ Set.disjoint_left.1 hTK hy (by simp [hyx, hxK])
       let ⟨L, hL, hTL⟩ := exists_mem_compactNhds_disjoint_relativeConeSupport hX K
-        (hT.image continuous_subtypeVal) hTK'
-      ⟨L, hL, Set.disjoint_left.2 fun y hy hyL ↦ Set.disjoint_left.1 hTL ⟨y, hy, rfl⟩ hyL⟩
+        (hT.image continuous_subtypeVal) (disjoint_image_left.2 hTK)
+      ⟨L, hL, disjoint_image_left.1 hTL⟩
 
 /-- **The relative cone K-presheaf is a homotopy K-sheaf.** For a closed subset `X` of a space
 `M`, with `X` Hausdorff and weakly locally compact, and any `N ⊆ M`, the K-presheaf on
