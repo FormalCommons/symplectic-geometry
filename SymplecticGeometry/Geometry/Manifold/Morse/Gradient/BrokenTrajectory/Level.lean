@@ -83,10 +83,10 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_apply_level
 /-- **The point on a level of a broken trajectory of the negative gradient flow is a critical
 point, or lies on a trajectory between two distinct critical points**, on that level. Here `w`
 lies in the space of broken trajectories from `x` to `y` on levels `c` dense between `f y` and
-`f x`, and `b` is between `f y` and `f x`. -/
+`f x`. -/
 theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_criticalPoints_or
     (hdense : Ioo (f y) (f x) ⊆ closure (range c))
-    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) (hb : b ∈ Icc (f y) (f x)) :
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
         ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈ criticalPoints 𝓘(ℝ, E) f ∨
       ∃ q₁ ∈ criticalPoints 𝓘(ℝ, E) f, ∃ q₂ ∈ criticalPoints 𝓘(ℝ, E) f, q₁ ≠ q₂ ∧
@@ -94,12 +94,23 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_criticalPoints_or
           ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈
           (negGradientFlow g hf).unstableSet q₁ ∩ (negGradientFlow g hf).stableSet q₂ ∩
             f ⁻¹' {b} := by
-  have hfb := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw hb
   obtain ⟨k, x', z, hx0, hxk, hxc, hxne, hz, hrec⟩ :=
     Flow.mem_brokenTrajectoryRecords.1 (Flow.mem_brokenTrajectorySpace.1 hw).2
+  by_cases hb : b ∈ Icc (f y) (f x)
+  swap
+  · -- Outside the levels of the ends, the point is `x` or `y`, a critical point.
+    refine Or.inl ?_
+    rcases not_and_or.1 hb with h | h
+    · rw [Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
+        (fun _ ↦ strictAnti_negGradientFlow g hf) (Flow.mem_brokenTrajectorySpace.1 hw).2
+        (not_le.1 h).le, ← hxk]
+      exact (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _)
+    · rw [Flow.brokenTrajectoryLevelPoint_of_apply_le (not_le.1 h).le, ← hx0]
+      exact (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _)
+  have hfb := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw hb
   rcases Flow.exists_brokenTrajectoryLevelPoint_eq (hf.continuous (n := 2))
       (fun _ ↦ strictAnti_negGradientFlow g hf)
-      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) hx0 hxk hxc hxne hz hrec hb
+      (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) hx0 hxk hxc hxne hz hrec
     with ⟨l, hl⟩ | ⟨j, t, ht⟩
   · exact Or.inl (hl ▸ (forall_negGradientFlow_eq_self_iff g hf).1 (hxc l))
   · refine Or.inr ⟨_, (forall_negGradientFlow_eq_self_iff g hf).1 (hxc _), _,
@@ -129,7 +140,7 @@ trajectory from `q₁` to `q₂ ≠ q₁`, have the same points on every level b
 theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq {w' : c ⁻¹' Ioo (f y) (f x) → M}
     {a : ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range c))
     (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
-    (hw' : w' ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) (ha : a ∈ Icc (f y) (f x))
+    (hw' : w' ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
     (heq : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
         ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a =
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
@@ -146,7 +157,7 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq {w' : c ⁻¹' Ioo (
   Flow.brokenTrajectoryLevelPoint_eq_of_eq (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (Flow.mem_brokenTrajectorySpace.1 hw).2 (Flow.mem_brokenTrajectorySpace.1 hw').2 ha heq hq hm hb
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 (Flow.mem_brokenTrajectorySpace.1 hw').2 heq hq hm hb
 
 end SymplecticGeometry
 
