@@ -14,6 +14,7 @@ public import TauCeti.Algebra.Homology.ComplexShape.Signs
 public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 public import TauCeti.Topology.Category.TopCat.Cech.Nerve
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Small
 
 /-!
 # The twisted Čech–singular double complex
@@ -58,6 +59,12 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   total complex, restriction to each `U i` in Čech degree zero. It is Tau Ceti's
   `HomologicalComplex₂.totalCoaugmentation` of the column map `cechSingularCoaugmentation`, which
   vanishes after the Čech differential (`cechSingularCoaugmentation_d`).
+* `SymplecticGeometry.cechSingularSmallCoaugmentation L U`: the same column map out of the cochains
+  on simplices small for `U` (`TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`),
+  restricting them to every `U i`. It also vanishes after the Čech differential
+  (`cechSingularSmallCoaugmentation_d`), and `cechSingularCoaugmentation` factors through it by
+  restriction of all cochains to the small ones
+  (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`).
 
 ## Implementation notes
 
@@ -96,6 +103,12 @@ open CategoryTheory Limits TopologicalSpace TauCeti TauCeti.TopCat
 open scoped Simplicial
 
 universe u v w
+
+/-- The intersection of the members selected by a tuple `a` lies in each of them. -/
+lemma TauCeti.TopCat.openCoverTupleIntersection_subset {X : TopCat.{v}} {ι : Type v}
+    (U : ι → Opens X) {J : Type} (a : J → ι) (j : J) :
+    openCoverTupleIntersection U a ⊆ (U (a j) : Set X) :=
+  fun x hx ↦ (mem_openCoverTupleIntersection U a x).1 hx j
 
 namespace SymplecticGeometry
 
@@ -311,5 +324,56 @@ lemma cechSingularAugmentation_f (n : ℕ) :
     (cechSingularAugmentation L U).f n = (cechSingularCoaugmentation L U).f n ≫
       (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) 0 n n (zero_add n) := by
   rw [cechSingularAugmentation_eq, HomologicalComplex₂.totalCoaugmentation_f]
+
+/-- The coaugmentation of the Čech–singular construction by the small cochains: restriction of
+the cochains on simplices small for the family `U` to every member `U (a 0)`, into the column
+of Čech degree zero. -/
+def cechSingularSmallCoaugmentation :
+    smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y)) ⟶ (cechSingularBicomplex L U).X 0 :=
+  cechSingularBicomplexLift L U 0 fun a ↦ smallCochainComplexOfFamilyToSubset L
+    (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)
+
+/-- On the factor of `a`, the coaugmentation by the small cochains is restriction to
+`openCoverTupleIntersection U a = U (a 0)`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularSmallCoaugmentation_π (a : Fin 1 → ι) :
+    cechSingularSmallCoaugmentation L U ≫ cechSingularBicomplexπ L U 0 a =
+      smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+        (openCoverTupleIntersection_subset U a 0) :=
+  cechSingularBicomplexLift_π L U 0 _ a
+
+/-- The coaugmentation by the small cochains on elements: the component at `a` of the image of a
+small cochain `c` takes, on a simplex of `U (a 0)`, the value of `c` on that simplex pushed
+into `Y`. -/
+lemma cochainComplexEval_cechSingularSmallCoaugmentation (a : Fin 1 → ι) (n : ℕ)
+    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X n)
+    (τ : (TopCat.toSSet.obj (TopCat.of (openCoverTupleIntersection U a))) _⦋n⦌) :
+    cochainComplexEval _ n τ
+        ((cechSingularBicomplexπ L U 0 a).f n ((cechSingularSmallCoaugmentation L U).f n c)) =
+      smallCochainComplexOfFamilyEval L (fun i ↦ (U i : Set Y)) n
+        ⟨(TopCat.toSSet.map
+            (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a)))).app _ τ,
+          TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
+            (openCoverTupleIntersection_subset U a 0) τ⟩ c := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularSmallCoaugmentation_π,
+    cochainComplexEval_smallCochainComplexOfFamilyToSubset]
+
+/-- Restricting the cochains of `Y` to the small simplices and then coaugmenting is the
+coaugmentation `cechSingularCoaugmentation` of all cochains. -/
+@[reassoc (attr := simp)]
+lemma cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation :
+    cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y)) ≫
+        cechSingularSmallCoaugmentation L U =
+      cechSingularCoaugmentation L U := by
+  ext a
+  simp
+
+/-- The coaugmentation by the small cochains followed by the Čech differential vanishes. -/
+@[reassoc (attr := simp)]
+lemma cechSingularSmallCoaugmentation_d :
+    cechSingularSmallCoaugmentation L U ≫ (cechSingularBicomplex L U).d 0 1 = 0 := by
+  rw [← cancel_epi (cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y))),
+    cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation_assoc,
+    cechSingularCoaugmentation_d, comp_zero]
 
 end SymplecticGeometry

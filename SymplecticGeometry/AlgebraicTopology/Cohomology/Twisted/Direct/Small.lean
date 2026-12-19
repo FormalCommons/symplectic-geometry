@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Homology.QuasiIso
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Small.Chains
-import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
+public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
 import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.MayerVietoris
 
 /-!
@@ -36,6 +36,10 @@ they are described directly as functions on small simplices, which makes sense f
 * `TauCeti.LocalCoefficientSystem.cochainComplexToSmallOfFamily`: restriction of the cochains of
   `X`, surjective in every degree
   (`TauCeti.LocalCoefficientSystem.cochainComplexToSmallOfFamily_f_surjective`).
+* `TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamilyToSubset`: restriction of the small
+  cochains to the cochains of a subset of some `U i`, whose composite with the restriction of all
+  cochains is pullback along the inclusion
+  (`cochainComplexToSmallOfFamily_comp_smallCochainComplexOfFamilyToSubset`).
 * `TauCeti.LocalCoefficientSystem.exists_smallCochainComplexOfFamilyEval_eq`: cochains on the
   members of `U` that agree on their pairwise intersections glue to a small cochain.
 * `TauCeti.LocalCoefficientSystem.quasiIso_cochainComplexToSmallOfFamily`: **the small-cochain
@@ -296,6 +300,11 @@ theorem cochainComplexToSmallOfFamily_f_surjective (n : ℕ) :
     HomologicalComplex.comp_f]
   infer_instance
 
+/-- Restriction to the small cochains is an epimorphism of complexes. -/
+instance epi_cochainComplexToSmallOfFamily : Epi (cochainComplexToSmallOfFamily L U) :=
+  HomologicalComplex.epi_of_epi_f _ fun n ↦
+    (ModuleCat.epi_iff_surjective _).2 (cochainComplexToSmallOfFamily_f_surjective L U n)
+
 /-- The differential of the small cochains is the alternating sum of the values on the faces,
 transported back to the initial vertex, as for all cochains
 (`TauCeti.LocalCoefficientSystem.cochainComplex_d_eval`). -/
@@ -314,6 +323,97 @@ lemma smallCochainComplexOfFamily_d_eval (n : ℕ) (c : (smallCochainComplexOfFa
     (smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily L U n c
       ((X.smallSingularSubcomplex U : SSet).map (SimplexCategory.δ i).op σ)).symm)
 
+section Subset
+
+variable {S : Set X} {i : ι}
+
+/-- Restriction of the cochains on `U`-small `n`-simplices to the `n`-simplices of a subset `S`
+of a member `U i`: every singular simplex of `S` is `U`-small once pushed into `X`
+(`TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex`). -/
+def smallCochainsToSubsetApp (h : S ⊆ U i) (n : SimplexCategory) :
+    (smallCochains L U).obj n ⟶
+      (cochains ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L)).obj n :=
+  (ModuleCat.ofHom (LinearMap.pi fun τ ↦ smallCochainsEval L U
+      ⟨(TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S))).app _ τ,
+        TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex X U h τ⟩) :
+      _ ⟶ cochainsAt ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L) n) ≫
+    eqToHom (cochains_obj ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L) n).symm
+
+/-- The restriction of a small cochain to `S` takes, on a simplex of `S`, the value of the small
+cochain on that simplex pushed into `X`. -/
+lemma smallCochainsToSubsetApp_eval (h : S ⊆ U i) {n : SimplexCategory}
+    (c : (smallCochains L U).obj n) (τ : (TopCat.toSSet.obj (TopCat.of S)).obj (Opposite.op n)) :
+    cochainsEval _ τ (smallCochainsToSubsetApp L U h n c) =
+      smallCochainsEval L U
+        ⟨(TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S))).app _ τ,
+          TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex X U h τ⟩ c :=
+  cochainsEval_eqToHom_cochains_obj_symm _ _ τ
+
+/-- Restricting all cochains to the small simplices and then to `S` is pulling them back to `S`. -/
+@[reassoc]
+lemma cochainsToSmall_app_comp_smallCochainsToSubsetApp (h : S ⊆ U i)
+    (n : SimplexCategory) :
+    (cochainsToSmall L U).app n ≫ smallCochainsToSubsetApp L U h n =
+      (cochainsPullback (TopCat.ofHom (ContinuousMap.subtypeVal S)) L).app n := by
+  ext c τ
+  exact (smallCochainsToSubsetApp_eval L U h _ τ).trans
+    ((smallCochainsEval_cochainsToSmall_app L U c _).trans
+      (cochainsPullback_eval _ L n c τ).symm)
+
+/-- Restriction of the cochains on `U`-small simplices to the cochains of a subset `S` lying in a
+member `U i`, as a map of cosimplicial modules. -/
+def smallCochainsToSubset (h : S ⊆ U i) :
+    smallCochains L U ⟶
+      cochains ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L) where
+  app := smallCochainsToSubsetApp L U h
+  naturality m n α := by
+    have : Epi ((cochainsToSmall L U).app m) := by
+      rw [cochainsToSmall_app]
+      infer_instance
+    rw [← cancel_epi ((cochainsToSmall L U).app m), ← NatTrans.naturality_assoc,
+      cochainsToSmall_app_comp_smallCochainsToSubsetApp,
+      cochainsToSmall_app_comp_smallCochainsToSubsetApp_assoc]
+    -- The two pullbacks of `L` differ only by `TopCat.Hom.hom (TopCat.ofHom _)`, which unfolds.
+    exact (cochainsPullback _ L).naturality α
+
+/-- Restriction of the cochains on `U`-small simplices with values in `L` to the cochains of a
+subset `S` lying in a member `U i`, with values in the restriction of `L`. -/
+def smallCochainComplexOfFamilyToSubset (h : S ⊆ U i) :
+    smallCochainComplexOfFamily L U ⟶
+      ((pullback (X := TopCat.of S) (ContinuousMap.subtypeVal S)).obj L).cochainComplex :=
+  eqToHom (smallCochainComplexOfFamily_eq L U) ≫
+    (AlgebraicTopology.alternatingCofaceMapComplex _).map (smallCochainsToSubset L U h) ≫
+      eqToHom (cochainComplex_eq _).symm
+
+/-- The restriction of a small cochain to `S` takes, on a simplex of `S`, the value of the small
+cochain on that simplex pushed into `X`. -/
+-- Not `@[simp]`: simp first rewrites the type of the left-hand side by
+-- `TauCeti.LocalCoefficientSystem.pullback_obj_obj`.
+lemma cochainComplexEval_smallCochainComplexOfFamilyToSubset (h : S ⊆ U i) (n : ℕ)
+    (c : (smallCochainComplexOfFamily L U).X n) (τ : (TopCat.toSSet.obj (TopCat.of S)) _⦋n⦌) :
+    cochainComplexEval _ n τ ((smallCochainComplexOfFamilyToSubset L U h).f n c) =
+      smallCochainComplexOfFamilyEval L U n
+        ⟨(TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S))).app _ τ,
+          TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex X U h τ⟩ c := by
+  rw [← cochainsEval_eqToHom_f, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+    smallCochainComplexOfFamilyToSubset, Category.assoc, Category.assoc, eqToHom_trans,
+    eqToHom_refl, Category.comp_id]
+  exact smallCochainsToSubsetApp_eval L U h _ τ
+
+/-- Restricting the cochains of `X` to the small simplices and then to `S` is pulling them back
+along the inclusion of `S`. -/
+@[reassoc (attr := simp)]
+lemma cochainComplexToSmallOfFamily_comp_smallCochainComplexOfFamilyToSubset (h : S ⊆ U i) :
+    cochainComplexToSmallOfFamily L U ≫ smallCochainComplexOfFamilyToSubset L U h =
+      cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal S)) L := by
+  ext n c : 3
+  refine cochainComplex_ext _ fun τ ↦ ?_
+  rw [HomologicalComplex.comp_f, ModuleCat.comp_apply]
+  exact (cochainComplexEval_smallCochainComplexOfFamilyToSubset L U h n _ τ).trans
+    ((smallCochainComplexOfFamilyEval_cochainComplexToSmallOfFamily L U n c _).trans
+      (cochainComplexPullback_eval _ L n c τ).symm)
+
+end Subset
 
 /-- **Gluing cochains**: cochains on the members `U i` of a family with values in `L` that agree on
 every intersection `U i ∩ U j` are the restrictions of a single cochain on the `U`-small
