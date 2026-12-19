@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.CategoryTheory.EqToHom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -93,6 +94,12 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   complex structure.
 * `SymplecticGeometry.NodalCurveFamily.antilinearForms`: the relative antilinear forms at a smooth
   point, as a real vector space.
+* `SymplecticGeometry.NodalCurveFamily.RelativeForms`: the families of real linear maps from the
+  vertical tangent spaces to the tangent spaces of a manifold `M`, over `Y × M`;
+  `NodalCurveFamily.smoothRelativeForms` are those that are locally restrictions of smooth
+  sections of `Hom(TY, TM)` (Tau Ceti's `TauCeti.DomainDependentHomSection`), and
+  `NodalCurveFamily.relativeFormsVanishingNear S` those that vanish on a neighbourhood of a set
+  `S` of the total space.
 * `SymplecticGeometry.NodalCurveFamily.trivial`: the trivial family of a compact Riemann surface.
 * `SymplecticGeometry.CurveChart g n r`: a chart of stable curves, a family of stable curves of
   type `(g, n + r)` over a manifold of dimension `6g - 6 + 2(n + r)` with a finite group action.
@@ -100,6 +107,8 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.CurveChart.stabilizerToAut`: the automorphism of a fibre induced by an
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
+* `SymplecticGeometry.CurveChart.markSet`: the marks of the fibres of a chart, as a set of points
+  of its total space.
 * The topology on `SymplecticGeometry.curveModuli g n r`: the final topology of the classifying
   maps of all charts.
 * `SymplecticGeometry.CurveChart.classifyQuotient`: the injective map from the quotient of the
@@ -606,6 +615,86 @@ theorem mem_antilinearForms_iff {y : Y} {W : Type*} [AddCommGroup W] [Module ℝ
   rw [antilinearForms_def, mem_complexAntilinearMaps]
   exact ⟨fun h v ↦ h.apply v, isComplexAntilinear_of_apply⟩
 
+section RelativeForms
+
+open scoped Topology
+
+variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  (I' : ModelWithCorners ℝ E' H') (M : Type*) [TopologicalSpace M] [ChartedSpace H' M]
+
+/-- The relative forms of the family with values in the tangent bundle of a manifold `M`: the
+families of real linear maps from the vertical tangent space at `y` to `T_x M`, for `(y, x)` in
+`Y × M`. -/
+abbrev RelativeForms : Type _ :=
+  ∀ q : Y × M, F.verticalSpace q.1 →ₗ[ℝ] TangentSpace I' q.2
+
+/-- **The relative forms vanishing near a set `S`** of the total space: those for which some
+neighbourhood of `S` in the total space has the property that the form is zero at `(y, x)`, for
+every `x`, whenever `F.incl y` lies in it.
+Equivalently, the closure in the total space of the image of their support does not meet `S`. -/
+def relativeFormsVanishingNear (S : Set X) : Submodule ℝ (F.RelativeForms I' M) where
+  carrier := {η | ∀ᶠ x in 𝓝ˢ S, ∀ q : Y × M, F.incl q.1 = x → η q = 0}
+  zero_mem' := by
+    rw [Set.mem_ofPred_eq]
+    exact .of_forall fun _ _ _ ↦ rfl
+  add_mem' {η η'} hη hη' := by
+    rw [Set.mem_ofPred_eq] at *
+    exact (hη.and hη').mono fun x h q hq ↦ by simp [h.1 q hq, h.2 q hq]
+  smul_mem' a {η} hη := by
+    rw [Set.mem_ofPred_eq] at *
+    exact hη.mono fun x h q hq ↦ by simp [h q hq]
+
+variable {F I' M} in
+theorem mem_relativeFormsVanishingNear_iff {S : Set X} {η : F.RelativeForms I' M} :
+    η ∈ F.relativeFormsVanishingNear I' M S ↔
+      ∀ᶠ x in 𝓝ˢ S, ∀ q : Y × M, F.incl q.1 = x → η q = 0 := by
+  rw [← SetLike.mem_coe]
+  exact Set.mem_ofPred_eq.to_iff
+
+/-- A form vanishing near a set vanishes near every subset of it. -/
+theorem relativeFormsVanishingNear_anti {S T : Set X} (h : S ⊆ T) :
+    F.relativeFormsVanishingNear I' M T ≤ F.relativeFormsVanishingNear I' M S :=
+  fun _ hη ↦ mem_relativeFormsVanishingNear_iff.mpr <|
+    (mem_relativeFormsVanishingNear_iff.mp hη).filter_mono (nhdsSet_mono h)
+
+variable [IsManifold I' ∞ M]
+
+/-- **The smooth relative forms** with values in `TM`: the relative forms which near each point
+of `Y × M` are the restrictions to the vertical tangent spaces of a smooth section of
+`Hom(TY, TM)` over `Y × M`, a Tau Ceti `TauCeti.DomainDependentHomSection`. -/
+def smoothRelativeForms : Submodule ℝ (F.RelativeForms I' M) where
+  carrier := {η | ∀ q₀, ∃ A : DomainDependentHomSection I' M (I.prod 𝓘(ℝ, ℂ)) Y ⊤,
+    ∀ᶠ q in 𝓝 q₀, ∀ v, η q v = A.tangentHom q v}
+  zero_mem' q₀ := ⟨0, .of_forall fun q v ↦ by simp⟩
+  add_mem' {η η'} hη hη' q₀ := by
+    obtain ⟨A, hA⟩ := hη q₀
+    obtain ⟨A', hA'⟩ := hη' q₀
+    exact ⟨A + A', (hA.and hA').mono fun q h v ↦ by
+      rw [Pi.add_apply, LinearMap.add_apply, h.1 v, h.2 v]
+      simp⟩
+  smul_mem' a {η} hη q₀ := by
+    obtain ⟨A, hA⟩ := hη q₀
+    exact ⟨a • A, hA.mono fun q h v ↦ by
+      rw [Pi.smul_apply, LinearMap.smul_apply, h v]
+      simp⟩
+
+variable {F I' M} in
+theorem mem_smoothRelativeForms_iff {η : F.RelativeForms I' M} :
+    η ∈ F.smoothRelativeForms I' M ↔
+      ∀ q₀, ∃ A : DomainDependentHomSection I' M (I.prod 𝓘(ℝ, ℂ)) Y ⊤,
+        ∀ᶠ q in 𝓝 q₀, ∀ v, η q v = A.tangentHom q v :=
+  Iff.rfl
+
+/-- The restriction of a smooth section of `Hom(TY, TM)` over `Y × M` to the vertical tangent
+spaces is a smooth relative form. -/
+theorem restrict_mem_smoothRelativeForms
+    (A : DomainDependentHomSection I' M (I.prod 𝓘(ℝ, ℂ)) Y ⊤) :
+    (fun q ↦ (A.tangentHom q).toLinearMap.comp (F.verticalSpace q.1).subtype) ∈
+      F.smoothRelativeForms I' M :=
+  fun _ ↦ ⟨A, .of_forall fun _ _ ↦ rfl⟩
+
+end RelativeForms
+
 end NodalCurveFamily
 
 section Trivial
@@ -963,6 +1052,24 @@ theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.proj (c.family.incl (c.markSection k b)) = b := by
   rw [c.incl_markSection]
   exact c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property
+
+/-- The marks of the fibres of a chart, as a set of points of its total space: the union of the
+images of the sections `markSection`. -/
+def markSet : Set c.X :=
+  ⋃ k, Set.range (c.family.incl ∘ c.markSection k)
+
+theorem markSet_def : c.markSet = ⋃ k, Set.range (c.family.incl ∘ c.markSection k) :=
+  (rfl)
+
+@[simp]
+theorem mem_markSet_iff {x : c.X} :
+    x ∈ c.markSet ↔ ∃ k b, c.family.incl (c.markSection k b) = x := by
+  simp [markSet_def]
+
+/-- The value of a mark at a point of the base lies in `markSet`. -/
+theorem incl_markSection_mem_markSet (k : Fin n ⊕ Fin r) (b : c.B) :
+    c.family.incl (c.markSection k b) ∈ c.markSet :=
+  c.mem_markSet_iff.mpr ⟨k, b, rfl⟩
 
 end CurveChart
 
