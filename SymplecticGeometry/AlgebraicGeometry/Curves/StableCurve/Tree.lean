@@ -185,7 +185,7 @@ theorem Iso.apply_point (e : C.Iso C') (l : L) : e (C.marking.point l) = C'.mark
 
 /-- **The tree of spheres of a configuration.** For distinct points `p : L ↪ OnePoint ℂ`, the curve
 with one component, no node, and the mark of `l` at `p l`. -/
-@[expose] def ofConfig (p : L ↪ OnePoint ℂ) : TreeCurve L where
+def ofConfig (p : L ↪ OnePoint ℂ) : TreeCurve L where
   V := Unit
   Flag := Empty
   data := default
@@ -205,9 +205,10 @@ instance : IsEmpty (ofConfig p).Flag :=
 instance : Unique (ofConfig p).V :=
   inferInstanceAs (Unique Unit)
 
-/-- The mark of `l` on the curve of a configuration is `p l`. -/
+/-- The mark of `l` on the curve of a configuration is `p l`, on its only component. -/
+@[simp]
 theorem marking_point_ofConfig (l : L) :
-    (ofConfig p).marking.point l = ⟨(), p l⟩ :=
+    (ofConfig p).marking.point l = ⟨default, p l⟩ :=
   (rfl)
 
 /-- The special points of the component of the curve of a configuration are its points. -/

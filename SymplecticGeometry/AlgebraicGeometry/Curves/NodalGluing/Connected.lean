@@ -25,6 +25,12 @@ namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
 
+/-- The half-edge `p` of the Serre graph ends at the component that carries the other side of its
+node. -/
+@[simp]
+theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d (p.1, !p.2)).1 :=
+  (rfl)
+
 /-- A path in the Serre graph from `i` to `j` joins `i` to `j` by a chain of nodes, each crossed
 from its first to its second component or back. -/
 theorem eqvGen_of_path_serreGraph {i j : ι} (p : (serreGraph d).Path i j) :
@@ -32,21 +38,11 @@ theorem eqvGen_of_path_serreGraph {i j : ι} (p : (serreGraph d).Path i j) :
   induction p with
   | nil => exact .refl _
   | cons _ e ih =>
-    obtain ⟨e, hs, ht⟩ := e
-    have hs := (serreGraph_src (d := d) e).symm.trans hs
-    have ht := ((serreGraph_src (d := d) (e.1, !e.2)).symm.trans
-      (congrArg _ (serreGraph_rev (d := d) e).symm)).trans ((SerreGraph.tgt_def _ e).symm.trans ht)
-    obtain ⟨f, b⟩ := e
+    obtain ⟨⟨f, b⟩, rfl, rfl⟩ := e
     refine ih.trans _ _ _ ?_
     cases b with
-    | false =>
-      simp only [flagPoint_false, Bool.not_false, flagPoint_true, fstPoint_def,
-        sndPoint_def] at hs ht
-      exact .rel _ _ ⟨f, hs, ht⟩
-    | true =>
-      simp only [flagPoint_true, Bool.not_true, flagPoint_false, fstPoint_def,
-        sndPoint_def] at hs ht
-      exact .symm _ _ (.rel _ _ ⟨f, ht, hs⟩)
+    | false => exact .rel _ _ ⟨f, by simp [fstPoint_def, sndPoint_def]⟩
+    | true => exact .symm _ _ (.rel _ _ ⟨f, by simp [fstPoint_def, sndPoint_def]⟩)
 
 /-- **A connected Serre graph gives a connected glued curve**, when every normalization component
 is nonempty and preconnected. -/
