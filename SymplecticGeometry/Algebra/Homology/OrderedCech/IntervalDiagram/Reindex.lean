@@ -35,7 +35,8 @@ The map is stated for a monotone map with the order-reflecting hypothesis rather
   carries flags to flags (`TauCeti.IntervalDiagram.IsFlag.map`) and spanned intervals to their
   images (`TauCeti.IntervalDiagram.flagInterval_map_flagEmbedding`).
 * `TauCeti.IntervalDiagram.hocolimReindex`: the map of homotopy colimits along an order embedding,
-  with its value on a summand, `TauCeti.IntervalDiagram.hocolimι_hocolimReindex_f`, and its
+  with its value on a summand, `TauCeti.IntervalDiagram.hocolimι_hocolimReindex_f`, on the
+  inclusion of a vertex, `TauCeti.IntervalDiagram.vertexHocolimι_hocolimReindex`, and its
   naturality, `TauCeti.IntervalDiagram.hocolimReindex_naturality`.
 * `TauCeti.IntervalDiagram.hocolimReindexIso`: the isomorphism of homotopy colimits along an order
   isomorphism, with its inverse on a summand,
@@ -64,22 +65,22 @@ variable {S S' : Type w} [PartialOrder S] [PartialOrder S'] (f : S →o S')
 
 /-- An order embedding, given as a monotone map `f` that reflects the order, as a map of the linear
 extensions: it carries `a` to `f a`. It is injective, but it need not be monotone for the orders of
-the linear extensions; it is on each flag (`IntervalDiagram.IsFlag.flagEmbedding_le_iff`). -/
-def flagEmbedding : LinearExtension S ↪ LinearExtension S' where
-  toFun a := toLinearExtension (f (ofLinearExtension a))
-  inj' a b h := by
-    have h' : f (ofLinearExtension a) = f (ofLinearExtension b) := by
-      simpa using congrArg ofLinearExtension h
-    exact ofLinearExtension_injective (le_antisymm (hf h'.le) (hf h'.ge))
+the linear extensions; it is on each flag (`IntervalDiagram.IsFlag.flagEmbedding_le_iff`). It is
+the order embedding `OrderEmbedding.ofMapLEIff f` read through `linearExtensionEquiv` on both
+sides. -/
+def flagEmbedding : LinearExtension S ↪ LinearExtension S' :=
+  linearExtensionEquiv.symm.toEmbedding.trans <|
+    (OrderEmbedding.ofMapLEIff f fun _ _ ↦ ⟨fun h ↦ hf h, fun h ↦ f.mono h⟩).toEmbedding.trans
+      linearExtensionEquiv.toEmbedding
 
 lemma flagEmbedding_apply (a : LinearExtension S) :
-    flagEmbedding f hf a = toLinearExtension (f (ofLinearExtension a)) :=
-  (rfl)
+    flagEmbedding f hf a = toLinearExtension (f (ofLinearExtension a)) := by
+  simp [flagEmbedding]
 
 @[simp]
 lemma ofLinearExtension_flagEmbedding (a : LinearExtension S) :
-    ofLinearExtension (flagEmbedding f hf a) = f (ofLinearExtension a) :=
-  ofLinearExtension_toLinearExtension _
+    ofLinearExtension (flagEmbedding f hf a) = f (ofLinearExtension a) := by
+  rw [flagEmbedding_apply, ofLinearExtension_toLinearExtension]
 
 /-- For an order isomorphism `e`, a finite set of the linear extension of `S'` carried to `S` by
 `e.symm` and back by `e` is the set itself. -/
@@ -88,14 +89,7 @@ lemma map_flagEmbedding_map_flagEmbedding_symm (e : S ≃o S') (t : Finset (Line
     (t.map (flagEmbedding e.symm.toOrderHom fun _ _ h ↦ e.symm.le_iff_le.1 h)).map
       (flagEmbedding e.toOrderHom fun _ _ h ↦ e.le_iff_le.1 h) = t := by
   ext a
-  simp only [mem_map, exists_exists_and_eq_and]
-  refine ⟨fun ⟨b, hb, h⟩ ↦ ?_, fun ha ↦ ⟨a, ha, ?_⟩⟩
-  · rwa [← h, flagEmbedding_apply, flagEmbedding_apply, ofLinearExtension_toLinearExtension,
-      OrderIso.coe_toOrderHom, OrderIso.coe_toOrderHom, OrderIso.apply_symm_apply,
-      toLinearExtension_ofLinearExtension]
-  · rw [flagEmbedding_apply, flagEmbedding_apply, ofLinearExtension_toLinearExtension,
-      OrderIso.coe_toOrderHom, OrderIso.coe_toOrderHom, OrderIso.apply_symm_apply,
-      toLinearExtension_ofLinearExtension]
+  simp [flagEmbedding_apply]
 
 variable {s : Finset (LinearExtension S)}
 
@@ -119,9 +113,8 @@ lemma IsFlag.flagEmbedding_le_iff (hs : IsFlag s) {a b : LinearExtension S} (ha 
 /-- On a flag, the map of linear extensions of an order embedding preserves and reflects the
 strict order. -/
 lemma IsFlag.flagEmbedding_lt_iff (hs : IsFlag s) {a b : LinearExtension S} (ha : a ∈ s)
-    (hb : b ∈ s) : flagEmbedding f hf a < flagEmbedding f hf b ↔ a < b := by
-  rw [lt_iff_le_not_ge, lt_iff_le_not_ge, hs.flagEmbedding_le_iff ha hb,
-    hs.flagEmbedding_le_iff hb ha]
+    (hb : b ∈ s) : flagEmbedding f hf a < flagEmbedding f hf b ↔ a < b :=
+  lt_iff_lt_of_le_iff_le' (hs.flagEmbedding_le_iff hb ha) (hs.flagEmbedding_le_iff ha hb)
 
 /-- The least vertex of the image of a flag is the image of its least vertex. -/
 lemma IsFlag.min'_map (hs : IsFlag s) (h : (s.map (flagEmbedding f hf)).Nonempty) :
@@ -206,16 +199,10 @@ def hocolimReindex (A : IntervalDiagram S' (CochainComplex D ℤ)) :
         Category.assoc, hocolimι_hocolimDesc, Preadditive.comp_add, Preadditive.comp_sum,
         Preadditive.comp_zsmul, HomologicalComplex.Hom.comm_assoc]
       congr 1
-      have hbij : Function.Bijective
-          (fun i : s ↦ (⟨flagEmbedding f hf i, mem_map_of_mem _ i.property⟩ :
-            s.map (flagEmbedding f hf))) := by
-        refine ⟨fun i j hij ↦ Subtype.ext ((flagEmbedding f hf).injective ?_), fun ⟨y, hy⟩ ↦ ?_⟩
-        · simpa using hij
-        · obtain ⟨x, hx, rfl⟩ := mem_map.1 hy
-          exact ⟨⟨x, hx⟩, rfl⟩
-      refine (Fintype.sum_bijective _ hbij _ _ fun i ↦ ?_).symm
-      simp only [hs.card_filter_map_lt i.property, map_monotone_map_functor_op_comp_map,
-        ← HomologicalComplex.comp_f_assoc, ← Functor.map_comp, ← op_comp, homOfLE_comp]
+      refine (Fintype.sum_equiv (s.equivMap (flagEmbedding f hf)) _ _ fun i ↦ ?_).symm
+      simp only [Finset.equivMap_apply_coe, hs.card_filter_map_lt i.property,
+        map_monotone_map_functor_op_comp_map, ← HomologicalComplex.comp_f_assoc, ← Functor.map_comp,
+        ← op_comp, homOfLE_comp]
       congr 1
       exact map_f_hocolimι_congr A (map_erase _ _ _) _ _ _ _ _ _ _ _ _
 
@@ -230,6 +217,18 @@ lemma hocolimι_hocolimReindex_f (A : IntervalDiagram S' (CochainComplex D ℤ))
       (A.map (homOfLE (flagInterval_map_flagEmbedding hs).le).op).f q ≫
         A.hocolimι (hs.map f hf) (by rw [card_map, hp]) n q h :=
   hocolimι_hocolimDesc _ _ hs hp q h
+
+/-- The reindexing of the homotopy colimit along an order embedding `f` carries the inclusion of
+the value at a vertex `m` of `S` to the inclusion of the value at the vertex `f m` of `S'`. -/
+@[reassoc (attr := simp)]
+lemma vertexHocolimι_hocolimReindex (A : IntervalDiagram S' (CochainComplex D ℤ)) (m : S) :
+    vertexHocolimι ((NonemptyInterval.monotone_map f).functor.op ⋙ A) m ≫
+      hocolimReindex f hf A = A.vertexHocolimι (f m) := by
+  ext q : 1
+  rw [HomologicalComplex.comp_f, vertexHocolimι_f, vertexHocolimι_f, Category.assoc,
+    hocolimι_hocolimReindex_f, map_monotone_map_functor_op_comp_map,
+    ← HomologicalComplex.comp_f_assoc, ← Functor.map_comp, ← op_comp, homOfLE_comp]
+  exact map_f_hocolimι_congr A (by simp [flagEmbedding_apply]) _ _ _ _ _ _ _ _ _
 
 /-- The reindexing of the homotopy colimit along an order embedding is natural in the interval
 diagram. -/
