@@ -203,8 +203,7 @@ theorem sectionLinearization_add [∀ a, ContinuousAdd (E a)] {b : M → B} {s s
   set e := trivializationAt F E (b x)
   have hc : (fun y ↦ (e ⟨b y, s y + s' y⟩).2) =ᶠ[𝓝 x]
       (fun y ↦ (e ⟨b y, s y⟩).2) + fun y ↦ (e ⟨b y, s' y⟩).2 := by
-    filter_upwards [hb.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F E] with y hy
     exact (e.linear 𝕜 hy).map_add _ _
   rw [sectionLinearization_def, sectionLinearization_def, sectionLinearization_def,
     hc.mvfderiv_eq, mvfderiv_add hs hs', ContinuousLinearMap.comp_add]
@@ -219,8 +218,7 @@ theorem sectionLinearization_smul [∀ a, ContinuousConstSMul 𝕜 (E a)] {b : M
       c • sectionLinearization (F := F) I b s x := by
   set e := trivializationAt F E (b x)
   have hc : (fun y ↦ (e ⟨b y, c • s y⟩).2) =ᶠ[𝓝 x] c • fun y ↦ (e ⟨b y, s y⟩).2 := by
-    filter_upwards [hb.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F E] with y hy
     exact (e.linear 𝕜 hy).map_smul _ _
   rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq,
     mvfderiv_const_smul_field, ContinuousLinearMap.comp_smul]
@@ -234,8 +232,7 @@ theorem sectionLinearization_neg [∀ a, IsTopologicalAddGroup (E a)] {b : M →
       -sectionLinearization (F := F) I b s x := by
   set e := trivializationAt F E (b x)
   have hc : (fun y ↦ (e ⟨b y, -s y⟩).2) =ᶠ[𝓝 x] -fun y ↦ (e ⟨b y, s y⟩).2 := by
-    filter_upwards [hb.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt F E (b x)))] with y hy
+    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F E] with y hy
     exact (e.linear 𝕜 hy).map_neg _
   rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq, mvfderiv_neg,
     ContinuousLinearMap.comp_neg]
