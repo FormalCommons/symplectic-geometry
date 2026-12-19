@@ -498,6 +498,8 @@ lemma totalCross_comp_chainsFunctor_map_proj :
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, pairCross_def,
     whiskerRight_eq_mapBifunctorMap]
+  -- `h` is stated with `HomologicalComplex.tensorHom` and the goal with `mapBifunctorMap`, which
+  -- agree only after unfolding (as in `borelChainMap_whiskerRight_comp_baseCross`).
   erw [reassoc_of% h]
   rw [Category.assoc, ← extendMap_comp, ← extendMap_comp]
   congr 2
