@@ -61,6 +61,9 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   the support of the signed staircase sum is a staircase flag.
 * `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
   in the support of the signed staircase sum is a flag.
+* `TauCeti.IntervalDiagram.exists_isFlag_of_mem_support_staircaseSum`: moreover, it has
+  `p + q + 1` elements, and its interval lies in the interval of `S × T` whose factors are those
+  of `σ` and `τ`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
@@ -275,6 +278,19 @@ lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
   obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 hτ.nonempty.card_pos
   obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hp hq hρ
   exact isFlag_staircaseFlag hσ hτ hp hq hc
+
+/-- Each set in the support of the signed staircase sum of flags `σ` and `τ` with `p + 1` and
+`q + 1` elements is a flag with `p + q + 1` elements, whose interval lies in the interval of
+`S × T` with factors the intervals of `σ` and `τ`. -/
+lemma exists_isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ' : IsFlag σ) (hτ' : IsFlag τ) {p q m : ℕ}
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hm : p + q = m) {ρ : Finset (LinearExtension (S × T))}
+    (hρ : ρ ∈ (staircaseSum σ τ).support) :
+    ∃ hρ' : IsFlag ρ, #ρ = m + 1 ∧
+      flagInterval hρ' ≤ NonemptyInterval.prodEquiv.symm (flagInterval hσ', flagInterval hτ') := by
+  obtain ⟨c, hc, rfl⟩ := exists_eq_staircaseFlag_of_mem_support_staircaseSum hσ hτ hρ
+  exact ⟨isFlag_staircaseFlag hσ' hτ' hσ hτ hc, by rw [card_staircaseFlag, hm],
+    (flagInterval_staircaseFlag hσ' hτ' hσ hτ hc).le⟩
 
 /-- The signed staircase sum vanishes when the first set is empty. -/
 @[simp]
