@@ -135,7 +135,7 @@ boundary. This is `StratumLines.coboundary_comp_coboundary` for the diamonds wit
 theorem StratumLines.isTopSignCompatible_coboundaryToTop (t : S) (p : σ ⁻¹' Iio t) :
     (L.restrictPreimage (Iio t)).IsTopSignCompatible p (dim t - 1) (L.coboundaryToTop t) := by
   refine (isTopSignCompatible_iff ..).2 fun s u u' _ hs₀ hsu hsu' hne hu hu' hud hu'd ↦ ?_
-  simp only [restrictPreimage_coboundary, coboundaryToTop_def]
+  simp only [coboundaryToTop_def]
   exact L.coboundary_comp_coboundary (nonempty_preimage_restrictPreimage_singleton_iff _ |>.1 hs₀)
     (Subtype.coe_lt_coe.2 hsu) (mem_Iio.1 u.property) (Subtype.coe_lt_coe.2 hsu')
     (mem_Iio.1 u'.property) (Subtype.coe_injective.ne hne) hu (by omega) hu' (by omega)
