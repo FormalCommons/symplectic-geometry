@@ -45,7 +45,10 @@ those of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpace` and
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isCompact_morseBrokenTrajectorySpace`
 (`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`), which Tau Ceti deduces
-from the density of the unbroken trajectories.
+from the density of the unbroken trajectories. The proof that the boundary of a space of broken
+trajectories is closed adapts that of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
 
 ## Main results
 
@@ -57,6 +60,9 @@ In the namespace `Flow`:
   trajectories form a closed, hence compact, set.
 * `isClosed_brokenTrajectorySpace`, `isCompact_brokenTrajectorySpace`: so do the spaces of broken
   trajectories.
+* `isClosedEmbedding_brokenTrajectorySpaceConcat`: the concatenation maps are closed embeddings.
+* `isClosed_brokenTrajectorySpaceBoundary`: the boundary of a space of broken trajectories is
+  closed.
 
 ## References
 
@@ -220,6 +226,41 @@ theorem isCompact_brokenTrajectorySpace {c : ι → ℝ}
     (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (x y : M) :
     IsCompact (φ.brokenTrajectorySpace f c x y) :=
   (isClosed_brokenTrajectorySpace hf hstrict hfin hcrest x y).isCompact
+
+/-- **The concatenation maps are closed embeddings**, under the hypotheses of
+`Flow.isClosed_brokenTrajectorySpace`: they are continuous and injective, from a compact space to
+a Hausdorff one. -/
+theorem isClosedEmbedding_brokenTrajectorySpaceConcat {c : ι → ℝ}
+    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y) {x z y : M} (hz : ∀ i, c i ≠ f z) :
+    IsClosedEmbedding (brokenTrajectorySpaceConcat (x := x) (y := y) hf hanti hrest hz) :=
+  have := isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace hf hstrict hfin hcrest x z)
+  have := isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace hf hstrict hfin hcrest z y)
+  (brokenTrajectorySpaceConcat hf hanti hrest hz).continuous.isClosedEmbedding
+    (brokenTrajectorySpaceConcat_injective hf hanti hrest hz)
+
+/-- **The boundary of a space of broken trajectories is closed**, under the hypotheses of
+`Flow.isClosed_brokenTrajectorySpace`, since the images of finitely many concatenation maps cover
+it and each is closed.
+
+This adapts the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary`, which
+proves this for its boundary, a different set (see `Flow.brokenTrajectorySpaceBoundary`), for the
+flow of an adapted Morse–Smale pseudo-gradient of a Morse function, on levels dense between the
+critical values; here none of these is assumed. -/
+theorem isClosed_brokenTrajectorySpaceBoundary {c : ι → ℝ}
+    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
+    (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y) (x y : M) :
+    IsClosed (φ.brokenTrajectorySpaceBoundary f c x y) := by
+  rw [brokenTrajectorySpaceBoundary_eq_iUnion_range hf hanti hrest fun z hz i ↦ hcrest i z hz]
+  have := hfin.to_subtype
+  convert isClosed_iUnion_of_finite fun q : {z | ∀ t, φ t z = z} ↦
+    isClosed_iUnion_of_finite fun _ : f q ∈ Ioo (f y) (f x) ↦
+      (isClosedEmbedding_brokenTrajectorySpaceConcat hf hstrict hfin hcrest hanti hrest
+        fun i ↦ hcrest i q q.property).isClosed_range using 1
+  ext w
+  simp only [mem_iUnion, Subtype.exists, mem_ofPred_eq]
+  exact ⟨fun ⟨z, ⟨hz, hfz⟩, hw⟩ ↦ ⟨z, hz, hfz, hw⟩, fun ⟨z, hz, hfz, hw⟩ ↦ ⟨z, ⟨hz, hfz⟩, hw⟩⟩
 
 end Flow
 

@@ -35,9 +35,10 @@ The statements are those of Tau Ceti's
 (`TauCeti/Geometry/Manifold/Morse/Gluing/Compactification.lean` and
 `TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`) for the flow of an adapted
 Morse–Smale pseudo-gradient, which Tau Ceti deduces from the density of the unbroken
-trajectories. The proof that the boundary is closed adapts that of
+trajectories. That the boundary is closed is stated in Tau Ceti by
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary`
-(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`).
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Boundary/Basic.lean`), for a different boundary;
+its proof is adapted in `Flow.isClosed_brokenTrajectorySpaceBoundary`.
 
 ## Main results
 
@@ -134,34 +135,37 @@ theorem compactSpace_brokenTrajectorySpace_negGradientFlow (x y : M) :
 
 /-- **The composition maps of the negative gradient flow are closed embeddings**, when `f` has
 finitely many critical points and none of the countably many levels of `c` is a critical value,
-for any metric: they are continuous and injective, from a compact space to a Hausdorff one.
+for any metric.
 
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.isEmbedding_morseBrokenTrajectorySpaceComp` proves
 that the composition maps of an adapted pseudo-gradient are embeddings, without compactness. -/
 theorem isClosedEmbedding_negGradientBrokenTrajectorySpaceComp
     (x z y : criticalPoints 𝓘(ℝ, E) f) :
-    Topology.IsClosedEmbedding (negGradientBrokenTrajectorySpaceComp g hf hc x z y) :=
-  have := compactSpace_brokenTrajectorySpace_negGradientFlow g hf hfin hc x z
-  have := compactSpace_brokenTrajectorySpace_negGradientFlow g hf hfin hc z y
-  (negGradientBrokenTrajectorySpaceComp g hf hc x z y).continuous.isClosedEmbedding
-    (negGradientBrokenTrajectorySpaceComp_injective g hf hc x z y)
+    Topology.IsClosedEmbedding (negGradientBrokenTrajectorySpaceComp g hf hc x z y) := by
+  have := Manifold.metrizableSpace 𝓘(ℝ, E) M
+  rw [negGradientBrokenTrajectorySpaceComp_def]
+  exact Flow.isClosedEmbedding_brokenTrajectorySpaceConcat (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) _ _ _
 
 /-- **The boundary of a space of broken trajectories of the negative gradient flow is closed**,
 when `f` has finitely many critical points and none of the countably many levels of `c` is a
-critical value, for any metric, since finitely many composition maps cover it and each has a
-closed range.
+critical value, for any metric.
 
 Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectorySpaceBoundary` proves
-this in the same way for an adapted Morse–Smale pseudo-gradient of a Morse function, on levels
+this, for its boundary, for an adapted Morse–Smale pseudo-gradient of a Morse function, on levels
 dense between the critical values; here none of these is assumed. -/
-theorem isClosed_brokenTrajectorySpaceBoundary_negGradientFlow
-    (x y : criticalPoints 𝓘(ℝ, E) f) :
-    IsClosed ((negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y) := by
-  have := hfin.to_subtype
-  rw [brokenTrajectorySpaceBoundary_negGradientFlow_eq_iUnion_range g hf hc x y]
-  exact isClosed_iUnion_of_finite fun z ↦ isClosed_iUnion_of_finite fun _ ↦
-    (isClosedEmbedding_negGradientBrokenTrajectorySpaceComp g hf hfin hc x z y).isClosed_range
+theorem isClosed_brokenTrajectorySpaceBoundary_negGradientFlow (x y : M) :
+    IsClosed ((negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y) :=
+  have := Manifold.metrizableSpace 𝓘(ℝ, E) M
+  Flow.isClosed_brokenTrajectorySpaceBoundary (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
+    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩)
+    (antitone_negGradientFlow g hf)
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) x y
 
 end SymplecticGeometry
 

@@ -56,6 +56,7 @@ two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` a
   trajectories from `x` to `y` is empty.
 * `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp`: the composition maps of the negative
   gradient flow, indexed by critical points, with
+  `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_def`,
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_assoc` and
   `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_mem_brokenTrajectorySpaceBoundary`.
 * `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective`: the composition maps are
@@ -177,6 +178,14 @@ noncomputable def negGradientBrokenTrajectorySpaceComp (x y z : criticalPoints �
   Flow.brokenTrajectorySpaceConcat (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
     (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) fun i ↦ hc i y
+
+/-- A composition map is the concatenation of broken trajectories of the negative gradient flow at
+the middle critical point. -/
+theorem negGradientBrokenTrajectorySpaceComp_def (x y z : criticalPoints 𝓘(ℝ, E) f) :
+    negGradientBrokenTrajectorySpaceComp g hf hc x y z =
+      Flow.brokenTrajectorySpaceConcat (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
+        (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) fun i ↦ hc i y :=
+  (rfl)
 
 /-- The record underlying a composite is the concatenation of the records. -/
 @[simp]
