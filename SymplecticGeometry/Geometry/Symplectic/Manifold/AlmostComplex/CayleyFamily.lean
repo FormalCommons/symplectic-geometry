@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Chart
+import SymplecticGeometry.Topology.VectorBundle.Cayley
 
 /-!
 # Cayley coordinates of families of almost complex structures read in charts
@@ -22,14 +23,17 @@ a set `S` of a normed space of parameters, with the regularity of Tau Ceti's Flo
 manifolds: the family read in the charts of `M` through `TauCeti.Floer.almostComplexInChartAt` is
 `ContDiffOn` on `S ×ˢ (extChartAt I α).target`, for a set `S` that need not be open, such as a
 simplex. The Cayley coordinate is read in the same charts, in the trivializations of `End(TM)`
-given by `ContinuousLinearMap.inCoordinates`. Since reading in coordinates is conjugation by a
-linear isomorphism on the chart target, and conjugation commutes with both Cayley maps, the
-chart expression of the Cayley coordinate is the Cayley coordinate of the chart expressions, and
-smoothness follows from the analyticity of the Cayley maps in both arguments
+given by `ContinuousLinearMap.inCoordinates`. Reading in coordinates commutes with both Cayley
+maps on the chart target (`ContinuousLinearMap.inCoordinates_cayleyCoord`,
+`ContinuousLinearMap.inCoordinates_cayleyParam`), so the chart expression of the Cayley
+coordinate is the Cayley coordinate of the chart expressions, and smoothness follows from the
+analyticity of the Cayley maps in both arguments
 (`TauCeti.analyticAt_uncurry_cayleyCoord`, `TauCeti.analyticAt_uncurry_cayleyParam`). This is
 the argument of Tau Ceti's `ContMDiffAt.cayleyCoord_hom_bundle` and
 `ContMDiffAt.cayleyParam_hom_bundle`, carried out on the chart expressions over a set of
-parameters.
+parameters. The constant family `J₀` is smooth in the charts over any set of parameters
+(`TauCeti.Floer.contDiffOn_inChart_const`), by Tau Ceti's
+`TauCeti.Floer.contDiffOn_almostComplexInChartAt_const`.
 
 For a nondegenerate `ω` and an `ω`-compatible `J₀`, the Cayley coordinates of `ω`-tame structures
 lie in the Cayley balls of `ω` at `J₀`, and every section with values there is the coordinate of an
@@ -37,7 +41,10 @@ lie in the Cayley balls of `ω` at `J₀`, and every section with values there i
 `TauCeti.SymplecticForm.Tames.convex_cayleyBall` and
 `TauCeti.SymplecticForm.Tames.zero_mem_cayleyBall`). So the coordinates of tame structures can be
 combined convexly and multiplied by functions with values in `[0, 1]`, and families of tame
-structures can be glued and cut off through their coordinates. The proof that a Cayley
+structures can be glued and cut off through their coordinates. For tame families, the
+invertibility of `J₀ + J z` that the first theorem asks for is
+`TauCeti.SmoothTwoForm.Tames.isUnit_toEndomorphism_add`, in
+`SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames`. The proof that a Cayley
 parametrization with values in the Cayley balls is tame
 (`TauCeti.SmoothTwoForm.Compatible.tames_of_mem_cayleyBall`) follows Tau Ceti's private
 `TauCeti.ContMDiffAlmostComplexStructure.almostComplexStructureAt_cayleyParam` in
@@ -51,8 +58,6 @@ Cayley parametrization only pointwise.
 * `TauCeti.Floer.contDiffOn_almostComplexInChartAt_of_cayleyParam`: conversely, a family whose
   structures are the Cayley parametrizations of a family of endomorphisms smooth in the charts is
   smooth in the charts.
-* `TauCeti.SmoothTwoForm.Tames.isUnit_toEndomorphism_add`: structures tamed by a common form lie in
-  each other's Cayley charts.
 * `TauCeti.SmoothTwoForm.Compatible.cayleyCoord_mem_cayleyBall`,
   `TauCeti.SmoothTwoForm.Compatible.tames_of_mem_cayleyBall`: tame structures have their Cayley
   coordinates in the Cayley balls, and the Cayley parametrization of a family of endomorphisms in
@@ -83,26 +88,32 @@ namespace Floer
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {S : Set P} {α : M} {n : ℕ∞}
   {J₀ : SmoothAlmostComplexStructure I M} {J : P → SmoothAlmostComplexStructure I M}
 
+/-- A smooth almost complex structure `J₀`, read in the chart at `α` as a family constant over
+`P`, is `Cⁿ` on `S ×ˢ (extChartAt I α).target`. -/
+theorem contDiffOn_inChart_const (J₀ : SmoothAlmostComplexStructure I M) (α : M) :
+    ContDiffOn ℝ n (fun p : P × E ↦ J₀.inChart α p.2) (S ×ˢ (extChartAt I α).target) :=
+  ((contDiffOn_almostComplexInChartAt_const J₀ α (Q := P)).mono
+    (Set.prod_mono (Set.subset_univ S) le_rfl)).congr fun p _ ↦
+    (almostComplexInChartAt_almostComplexStructureAt (fun _ : P ↦ J₀) α p).symm
+
 /-- **The Cayley coordinate of a family is smooth in the charts.** Let `J z`, `z ∈ P`, be smooth
 almost complex structures on `M` whose expression `almostComplexInChartAt` in the chart at `α` is
-`Cⁿ` on `S ×ˢ (extChartAt I α).target`, and let `J₀ + J z` be invertible at every point for
-`z ∈ S`. Then the pointwise Cayley coordinates `(J₀ - J z)(J₀ + J z)⁻¹` relative to a smooth
-structure `J₀`, read in the trivialization of `End(TM)` at `α`, are `Cⁿ` on the same set. -/
+`Cⁿ` on `S ×ˢ (extChartAt I α).target`, and let `J₀ + J z` be invertible at every point of the
+chart's source for `z ∈ S`. Then the pointwise Cayley coordinates `(J₀ - J z)(J₀ + J z)⁻¹`
+relative to a smooth structure `J₀`, read in the trivialization of `End(TM)` at `α`, are `Cⁿ` on the
+same set. -/
 theorem contDiffOn_inCoordinates_cayleyCoord
     (hJ : ContDiffOn ℝ n (almostComplexInChartAt I α fun z ↦ (J z).almostComplexStructureAt)
       (S ×ˢ (extChartAt I α).target))
-    (hu : ∀ z ∈ S, ∀ x, IsUnit (J₀.toEndomorphism x + (J z).toEndomorphism x)) :
+    (hu : ∀ z ∈ S, ∀ x ∈ (extChartAt I α).source,
+      IsUnit (J₀.toEndomorphism x + (J z).toEndomorphism x)) :
     ContDiffOn ℝ n (fun p : P × E ↦
       inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
         ((extChartAt I α).symm p.2)
         (cayleyCoord (J₀.toEndomorphism ((extChartAt I α).symm p.2))
           ((J p.1).toEndomorphism ((extChartAt I α).symm p.2))))
       (S ×ˢ (extChartAt I α).target) := by
-  have h₀ : ContDiffOn ℝ n (fun p : P × E ↦ J₀.inChart α p.2) (S ×ˢ (extChartAt I α).target) :=
-    ((J₀.contDiffOn_inChart α).of_le (by exact_mod_cast le_top)).comp contDiff_snd.contDiffOn
-      fun p hp ↦ hp.2
-  -- On the chart target, reading in coordinates is conjugation by an algebra isomorphism `φ`,
-  -- which commutes with the Cayley coordinate.
+  -- Reading in coordinates on the chart target commutes with the Cayley coordinate.
   have key : ∀ p ∈ S ×ˢ (extChartAt I α).target,
       IsUnit (J₀.inChart α p.2 + almostComplexInChartAt I α
         (fun z ↦ (J z).almostComplexStructureAt) p) ∧
@@ -115,20 +126,21 @@ theorem contDiffOn_inCoordinates_cayleyCoord
     rintro p ⟨hz, hy⟩
     have hx := TangentBundle.extChartAt_symm_mem_trivializationAt_baseSet hy
     rw [almostComplexInChartAt_almostComplexStructureAt, SmoothAlmostComplexStructure.inChart_def,
-      SmoothAlmostComplexStructure.inChart_def, inCoordinates_eq_conjContinuousAlgEquiv hx,
-      inCoordinates_eq_conjContinuousAlgEquiv hx, inCoordinates_eq_conjContinuousAlgEquiv hx,
-      map_cayleyCoord, ← map_add]
-    exact ⟨(hu p.1 hz _).map _, rfl⟩
+      SmoothAlmostComplexStructure.inChart_def]
+    refine ⟨?_, inCoordinates_cayleyCoord hx _ _⟩
+    rw [inCoordinates_eq_conjContinuousAlgEquiv hx, inCoordinates_eq_conjContinuousAlgEquiv hx,
+      ← map_add]
+    exact (hu p.1 hz _ ((extChartAt I α).map_target hy)).map _
   refine ContDiffOn.congr (fun p hp ↦ ?_) fun p hp ↦ (key p hp).2
   exact ((analyticAt_uncurry_cayleyCoord (key p hp).1).contDiffAt.comp_contDiffWithinAt p
-    ((h₀.prodMk hJ) p hp) :)
+    ((contDiffOn_inChart_const J₀ α).prodMk hJ p hp) :)
 
 /-- **A family given by Cayley parametrizations is smooth in the charts.** Let `η z` be a family
 of endomorphisms of the tangent spaces of `M` whose expression in the trivialization of `End(TM)`
-at `α` is `Cⁿ` on `S ×ˢ (extChartAt I α).target`, with `1 + η z` invertible at every point for
-`z ∈ S`, and let the smooth almost complex structures `J z` be the Cayley parametrizations
-`(1 + η z)⁻¹ J₀ (1 + η z)` for `z ∈ S`. Then the family `J` read in the chart at `α` is `Cⁿ` on the
-same set. For smooth sections `η z`, such structures are Tau Ceti's
+at `α` is `Cⁿ` on `S ×ˢ (extChartAt I α).target`, and let `1 + η z` be invertible and the smooth
+almost complex structure `J z` be the Cayley parametrization `(1 + η z)⁻¹ J₀ (1 + η z)` at every
+point of the chart's source, for `z ∈ S`. Then the family `J` read in the chart at `α` is `Cⁿ` on
+the same set. For smooth sections `η z`, such structures are Tau Ceti's
 `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam`. -/
 theorem contDiffOn_almostComplexInChartAt_of_cayleyParam
     {η : P → (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x}
@@ -136,51 +148,37 @@ theorem contDiffOn_almostComplexInChartAt_of_cayleyParam
       inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
         ((extChartAt I α).symm p.2) (η p.1 ((extChartAt I α).symm p.2)))
       (S ×ˢ (extChartAt I α).target))
-    (hu : ∀ z ∈ S, ∀ x, IsUnit (1 + η z x))
-    (hJ : ∀ z ∈ S, ∀ x, (J z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x) (η z x)) :
+    (hu : ∀ z ∈ S, ∀ x ∈ (extChartAt I α).source, IsUnit (1 + η z x))
+    (hJ : ∀ z ∈ S, ∀ x ∈ (extChartAt I α).source,
+      (J z).toEndomorphism x = cayleyParam (J₀.toEndomorphism x) (η z x)) :
     ContDiffOn ℝ n (almostComplexInChartAt I α fun z ↦ (J z).almostComplexStructureAt)
       (S ×ˢ (extChartAt I α).target) := by
-  have h₀ : ContDiffOn ℝ n (fun p : P × E ↦ J₀.inChart α p.2) (S ×ˢ (extChartAt I α).target) :=
-    ((J₀.contDiffOn_inChart α).of_le (by exact_mod_cast le_top)).comp contDiff_snd.contDiffOn
-      fun p hp ↦ hp.2
   set ηc := fun p : P × E ↦
     inCoordinates E (TangentSpace I) E (TangentSpace I) α ((extChartAt I α).symm p.2) α
       ((extChartAt I α).symm p.2) (η p.1 ((extChartAt I α).symm p.2))
-  -- On the chart target, reading in coordinates is conjugation by an algebra isomorphism `φ`,
-  -- which commutes with the Cayley parametrization.
+  -- Reading in coordinates on the chart target commutes with the Cayley parametrization.
   have key : ∀ p ∈ S ×ˢ (extChartAt I α).target, IsUnit (1 + ηc p) ∧
       almostComplexInChartAt I α (fun z ↦ (J z).almostComplexStructureAt) p =
         cayleyParam (J₀.inChart α p.2) (ηc p) := by
     rintro p ⟨hz, hy⟩
     have hx := TangentBundle.extChartAt_symm_mem_trivializationAt_baseSet hy
+    have hs := (extChartAt I α).map_target hy
     simp only [ηc]
     rw [almostComplexInChartAt_almostComplexStructureAt, SmoothAlmostComplexStructure.inChart_def,
-      SmoothAlmostComplexStructure.inChart_def, inCoordinates_eq_conjContinuousAlgEquiv hx,
-      inCoordinates_eq_conjContinuousAlgEquiv hx, inCoordinates_eq_conjContinuousAlgEquiv hx,
-      hJ p.1 hz, map_cayleyParam]
-    refine ⟨?_, rfl⟩
-    simpa only [map_add, map_one] using (hu p.1 hz _).map ((trivializationAt E (TangentSpace I)
+      SmoothAlmostComplexStructure.inChart_def, hJ p.1 hz _ hs]
+    refine ⟨?_, inCoordinates_cayleyParam hx _ _⟩
+    rw [inCoordinates_eq_conjContinuousAlgEquiv hx]
+    simpa only [map_add, map_one] using (hu p.1 hz _ hs).map ((trivializationAt E (TangentSpace I)
       α).continuousLinearEquivAt ℝ _ hx).conjContinuousAlgEquiv
   refine ContDiffOn.congr (fun p hp ↦ ?_) fun p hp ↦ (key p hp).2
   exact ((analyticAt_uncurry_cayleyParam (key p hp).1).contDiffAt.comp_contDiffWithinAt p
-    ((h₀.prodMk hη) p hp) :)
+    ((contDiffOn_inChart_const J₀ α).prodMk hη p hp) :)
 
 end Floer
 
 namespace SmoothTwoForm
 
 variable {ω : SmoothTwoForm I M} {J₀ J : SmoothAlmostComplexStructure I M}
-
-/-- **Structures tamed by a common form lie in each other's Cayley charts**: if `ω` tames `J₀` and
-`J`, then `J₀ + J` is invertible at every point. -/
-theorem Tames.isUnit_toEndomorphism_add (h₀ : ω.Tames J₀) (h : ω.Tames J) (x : M) :
-    IsUnit (J₀.toEndomorphism x + J.toEndomorphism x) := by
-  simpa only [SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply,
-    SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt] using
-    ContMDiffAlmostComplexStructure.isUnit_add_of_tames (J₀ := J₀.toContMDiff ⊤)
-      (J := J.toContMDiff ⊤) h₀.isNondegenerate
-      (by simpa using h₀.isNondegenerate.tames_iff.1 h₀ x)
-      (by simpa using h₀.isNondegenerate.tames_iff.1 h x)
 
 /-- **Tame structures have their Cayley coordinates in the Cayley balls.** If `J₀` is compatible
 with `ω` and `J` is tamed by `ω`, the Cayley coordinate `(J₀ - J)(J₀ + J)⁻¹` at every point lies
