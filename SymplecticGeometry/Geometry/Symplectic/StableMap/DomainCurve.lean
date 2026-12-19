@@ -969,18 +969,19 @@ of the Deligne–Mumford spaces that are assumed of the charts of stable curves 
 them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
 §9.1).
 
-* For every `r` with `2g + n + r > 2`, every stable curve with `r` auxiliary marks is the class
-  of a point of the base of some chart.
+* For every `r`, every stable curve with `r` auxiliary marks is the class of a point of the base
+  of some chart. There are no such curves unless `2g + n + r > 2`
+  (`IsStableDomainCurve.two_lt_two_mul_add_add`), so this bound need not be assumed.
 * The classifying map of every chart is open. With its continuity and
   `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
   base by the group of the chart onto its range, an open set
   (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
 * The stable curves without auxiliary marks form a compact Hausdorff space. -/
 structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
-  /-- Every stable curve with `r` auxiliary marks, for `2g + n + r > 2`, lies in the range of
-  the classifying map of some chart. -/
-  exists_classify_eq : ∀ r, 2 < 2 * g + n + r →
-    ∀ x : curveModuli g n r, ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
+  /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
+  some chart. -/
+  exists_classify_eq : ∀ r (x : curveModuli g n r),
+    ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
   /-- The classifying map of every chart is an open map. -/
   isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
   /-- The stable curves without auxiliary marks form a compact space. -/
@@ -1016,7 +1017,7 @@ automorphisms are the stabilizer of that point in the finite group of the chart
 theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
     (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r hC.two_lt_two_mul_add_add (curveModuli.mk C hC)
+  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
   have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=

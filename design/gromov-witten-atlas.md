@@ -310,7 +310,7 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   no analytic input is needed. The class of the result does not depend on the order
   (`stabilize_iso`), which gives
   `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
-- `DeligneMumfordHypothesis g n`: for every `r` with $2g+n+r>2$, every
+- `DeligneMumfordHypothesis g n`: for every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
   homeomorphism from the quotient of `B` onto its range; and
