@@ -341,8 +341,7 @@ theorem bandCellEquiv_symm_single
         bandCellClass D m hf.contMDiff hcompact hcrit p := by
   simp only [bandCellEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
     Finsupp.mapRange.linearEquiv_symm, Finsupp.mapRange.linearEquiv_apply, Finsupp.mapRange_single]
-  have h1 : (ULift.moduleEquiv (R := ℤ) (M := ℤ)).symm (1 : ℤ) = ULift.up 1 := rfl
-  rw [h1]
+  rw [ULift.moduleEquiv_symm_apply]
   erw [ModuleCat.coprodLinearEquivFinsupp_symm_single]
   rw [Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, ← ConcreteCategory.comp_apply]
   simp only [Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, asIso_hom, asIso_inv, Category.assoc,
