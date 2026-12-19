@@ -7,8 +7,10 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import TauCeti.Analysis.Normed.Algebra.Exponential
 
 /-!
 # One-parameter families with a derivative at zero are exponentials
@@ -23,10 +25,14 @@ The proof follows that of Tau Ceti's `continuousMonoidHom_eq_expUnitHom_of_hasDe
 (`TauCeti/Geometry/Lie/Exponential/OneParameter.lean`), which states the result for a continuous
 homomorphism into the units `Rˣ`.
 
+The file also bounds `‖exp x‖` in a complete normed `ℚ`-algebra whose unit need not have norm
+`1`.
+
 ## Main results
 
 * `eq_exp_smul_of_map_add_of_hasDerivAt`: a family `F : ℝ → R` with `F (s + u) = F s * F u`,
   `F 0 = 1` and derivative `x` at `0` is `fun t ↦ exp (t • x)`.
+* `norm_exp_le_norm_one_add_exp_norm_sub_one`: `‖exp x‖ ≤ ‖1‖ + (Real.exp ‖x‖ - 1)`.
 -/
 
 public section
@@ -50,5 +56,13 @@ theorem eq_exp_smul_of_map_add_of_hasDerivAt {F : ℝ → R} {x : R}
     (fun u ↦ ⟨hderiv u, Set.mem_univ _⟩)
     (fun u ↦ ⟨hasDerivAt_exp_smul_const' x u, Set.mem_univ _⟩)
     (by rw [h0, zero_smul, exp_zero])
+
+/-- In a complete normed `ℚ`-algebra, `‖exp x‖ ≤ ‖1‖ + (Real.exp ‖x‖ - 1)`. Unlike Tau Ceti's
+`TauCeti.norm_exp_le_exp_norm`, this does not assume `‖1‖ = 1`. -/
+theorem norm_exp_le_norm_one_add_exp_norm_sub_one {𝔸 : Type*} [NormedRing 𝔸]
+    [NormedAlgebra ℚ 𝔸] [CompleteSpace 𝔸] (x : 𝔸) :
+    ‖exp x‖ ≤ ‖(1 : 𝔸)‖ + (Real.exp ‖x‖ - 1) := by
+  have := TauCeti.norm_exp_sub_one_le x
+  linarith [norm_le_norm_add_norm_sub' (exp x) 1]
 
 end
