@@ -889,12 +889,12 @@ steps, the shuffle map of the pairs into the small chains
 
 ### `AlgebraicTopology/SimplicialSet/TripleAcyclicModels.lean`
 
-Acyclic models for three factors of simplicial chains, which the
+Models for three factors of simplicial chains, which the
 associativity of the cross product of pairs needs:
-`SSet.tripleTensorChainComplexHomotopy`, a chain homotopy between two
-natural families of chain maps
-`(C(K; R) ⊗ C(L; S)) ⊗ C(M; T) ⟶ C((K ⊗ L) ⊗ M; U)` that agree in degree
-zero, and `SSet.tripleTensorChainComplexHomotopy_hom_naturality`. It adds
+`SSet.ιTripleTensorChainComplex_comp_eq_model`, that a natural family of
+maps out of `(C(K; R) ⊗ C(L; S)) ⊗ C(M; T)` is determined by its values on
+the triples of top simplices of standard simplices, with
+`SSet.tripleTensorChainComplex_X_hom_ext`. It adds
 the cone `SSet.stdSimplex.tripleProdConeChain` on the chains of
 `(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` and `SSet.tripleTensorChainComplexXDesc`, the maps
 out of a triple tensor product of chain groups.
@@ -902,11 +902,11 @@ out of a triple tensor product of chain groups.
 ### `AlgebraicTopology/SimplicialSet/ShuffleAssoc.lean`
 
 The chain-level associativity of Tau Ceti's shuffle map, from the file
-above: `SSet.shuffleAssocHomotopy`, a chain homotopy between the two
+above: `SSet.shuffle_assoc`, that the two
 iterated shuffle maps
 `(C(K; R) ⊗ C(L; S)) ⊗ C(M; T) ⟶ C(K ⊗ (L ⊗ M); R ⊗ (S ⊗ T))`, with the
 parenthesization and associators of `TopCat.singularHomologyCross_assoc`,
-and `SSet.shuffleAssocHomotopy_hom_naturality`.
+are equal.
 
 ### `Algebra/Homology/Monoidal/SplitMono.lean`
 
@@ -919,7 +919,7 @@ the file below needs.
 ### `AlgebraicTopology/Singular/Kunneth/Assoc.lean`
 
 The associativity of the cross product of pairs of `Kunneth/RelativePair.lean`,
-from the homotopy of `SimplicialSet/ShuffleAssoc.lean`:
+from the equation of `SimplicialSet/ShuffleAssoc.lean`:
 `TopCat.singularHomologyCrossRelPair_assoc`, that the
 map induced by the coefficient associator and by the associator
 `(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign;
@@ -927,9 +927,9 @@ and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
 with coefficients in `ULift ℤ` multiplied by
 `(ModuleCat.uliftTensorSelfIso ℤ).hom`, for
 `SymplecticGeometry.localHomologyCrossAt_assoc` in the file below. The
-chain-level steps are `TopCat.shuffleAssocHomotopy`, the homotopy of
-`SSet.shuffleAssocHomotopy` on singular chains, and
-`TopCat.shufflePairAssocHomotopy`, its descent to the relative chains.
+chain-level steps are `TopCat.shuffle_assoc`, the equation of
+`SSet.shuffle_assoc` on singular chains, and
+`TopCat.shufflePair_assoc`, the same for the relative chains.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Orientation/Cross/Basic.lean`
 
