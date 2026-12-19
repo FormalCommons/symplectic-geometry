@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
-import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.Flow.SliceChart
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
