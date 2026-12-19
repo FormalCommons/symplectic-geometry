@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.TotalComplex
 public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 
 /-!
 # The double complex of stratified relative chains at a point
@@ -330,26 +331,9 @@ theorem stratifiedChains_hom_ext (h : TauCeti.IsCellLike σ dim) {n : ℕ} {A : 
     {f g : (stratifiedChains p L d h).X n ⟶ A}
     (H : ∀ (s : S) (i j : ℕ) (hs : dim s = d - i) (hn : i + j = n),
       stratifiedChainsι p L d h s i j n hs hn ≫ f = stratifiedChainsι p L d h s i j n hs hn ≫ g) :
-    f = g := by
-  refine HomologicalComplex₂.total.hom_ext _ fun i j hn ↦ ?_
-  classical
-  have := Fintype.ofFinite S
-  let F := fun s : {s : S // dim s = d - ↑i} ↦ stratumChains C σ p (L.line s.val) s.val
-  let e := stratifiedChainsDoubleComplexXIso p L d h i
-  have hid : 𝟙 (((stratifiedChainsDoubleComplex p L d h).X i).X j) =
-      ∑ s, e.hom.f j ≫ (biproduct.π F s).f j ≫ (biproduct.ι F s).f j ≫ e.inv.f j := by
-    have h₁ : 𝟙 ((stratifiedChainsDoubleComplex p L d h).X i) =
-        e.hom ≫ (∑ s, biproduct.π F s ≫ biproduct.ι F s) ≫ e.inv := by
-      rw [biproduct.total, Category.id_comp, Iso.hom_inv_id]
-    simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc] at h₁
-    simpa using congrArg (fun φ ↦ φ.f j) h₁ |>.trans
-      ((HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_sum _ Finset.univ)
-  rw [← Category.id_comp (HomologicalComplex₂.ιTotal _ _ i j n hn ≫ f),
-    ← Category.id_comp (HomologicalComplex₂.ιTotal _ _ i j n hn ≫ g), hid]
-  simp only [Preadditive.sum_comp, Category.assoc]
-  refine Finset.sum_congr rfl fun s _ ↦ ?_
-  refine congrArg _ (congrArg _ ?_)
-  simpa only [stratifiedChainsι, Category.assoc] using H s.val i j s.property hn
+    f = g :=
+  HomologicalComplex₂.total.hom_ext_of_iso_biproduct _ _ (stratifiedChainsDoubleComplexXIso p L d h)
+    fun i j hn s ↦ by simpa only [stratifiedChainsι, Category.assoc] using H s.val i j s.property hn
 
 /-- **The vertical sign.** On the degree-`(j + 1)` chains of a stratum `s` of codimension `i`,
 the part of the differential of the stratified chains that comes from the relative chains of `s`
