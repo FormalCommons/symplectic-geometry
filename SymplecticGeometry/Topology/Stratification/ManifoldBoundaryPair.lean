@@ -132,8 +132,12 @@ theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) 
   refine isLocallyCollared_iff.2 fun x ↦ ?_
   obtain ⟨D, c, hDB, hxD, hDo, hc, -, hcB⟩ :=
     h.exists_isCollar_of_mem_nhds x.property Filter.univ_mem
-  exact ⟨_, hDo, hxD, _, hc.comp_homeomorph (Homeomorph.Set.preimageVal hDB),
+  refine ⟨_, hDo, hxD, c ∘ Prod.map (Homeomorph.Set.preimageVal hDB) id, ?_,
     fun q ⟨y, hy⟩ ↦ hcB _ (hy ▸ y.property)⟩
+  -- Read the base `D` of the collar as the subset `Subtype.val ⁻¹' D` of `B`.
+  convert hc.comp_homeomorph (Homeomorph.Set.preimageVal hDB) using 1
+  funext
+  simp
 
 end IsManifoldBoundaryPair
 

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 import TauCeti.Geometry.Manifold.Boundary.Collar.Euclidean
 
@@ -71,6 +72,7 @@ theorem exists_isCollar_restrict_range_subset (h : IsCollar f c) {W : Set M} (hW
     (h.restrict isOpen_interior).scale _ hr, ?_, fun q ↦ ⟨_, rfl⟩⟩
   rintro _ ⟨⟨p, t⟩, rfl⟩
   refine huv ⟨interior_subset p.property, hεv ?_⟩
+  simp only [Prod.map_apply, id_eq]
   rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq, sub_zero,
     abs_of_nonneg (mul_nonneg hr.1.le t.property.1)]
   exact (mul_lt_of_lt_one_right hr.1 t.property.2).trans_le (min_le_left _ _)
@@ -113,10 +115,14 @@ theorem OpenPartialHomeomorph.exists_isCollar_of_mem_nhds {M : Type*} [Topologic
       have hq : q = (q.1, ⟨0, by norm_num⟩) := hc₁.isOpenEmbedding.injective <| by
         rw [ht, hc₁.apply_zero, Function.comp_apply, ← hκ.apply_zero]
         exact congrArg _ (Prod.ext rfl (Subtype.ext ht₀))
-      rw [hq]
-    · have hq₀ : q = (q.1, ⟨0, by norm_num⟩) := Prod.ext rfl (Subtype.ext hq)
-      rw [← ht, hq₀, hc₁.apply_zero, Function.comp_apply, ← hκ.apply_zero,
-        EuclideanHalfSpace.boundaryCollar_apply_zero]
+      exact congrArg (fun q : U × Ico (0 : ℝ) 1 ↦ (q.2 : ℝ)) hq
+    · -- At depth `0`, `c₁` is the boundary, which the model collar meets only at depth `0`.
+      have hq₀ : q = (q.1, ⟨0, by norm_num⟩) := Prod.ext rfl (Subtype.ext hq)
+      have h₀ : c₁ q = EuclideanHalfSpace.boundaryCollar m ((q.1 : _), ⟨0, by norm_num⟩) := by
+        conv_lhs => rw [hq₀]
+        rw [hc₁.apply_zero, Function.comp_apply, hκ.apply_zero]
+      exact congrArg (fun q : _ × Ico (0 : ℝ) 1 ↦ (q.2 : ℝ))
+        (hκ.isOpenEmbedding.injective (ht.symm.trans h₀))
   -- Carry the collar into `M` by `e.symm`, and reparametrize its base by its image `D`.
   have hc₂ := hc₁.openPartialHomeomorph_comp e.symm (range_subset_iff.2 fun q ↦ (hc₁S q).1)
   let ψ := hc₂.isEmbedding.toHomeomorph
