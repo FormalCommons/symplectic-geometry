@@ -18,8 +18,9 @@ import TauCeti.Geometry.Manifold.ChartedSpace
 
 The domain of a stable map, and a stable domain curve, is a marked nodal curve in Tau Ceti's
 presentation by flag pairs, an object of `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ N R`.
-Both ask the same conditions of the curve, apart from a finiteness condition on automorphisms:
-this file states them once, as the predicate `SymplecticGeometry.IsPrestableDomain g C`.
+Both ask the same conditions of the curve, apart from a stability condition, on the isotropy of
+the map for the first and on the components for the second: this file states them once, as the
+predicate `SymplecticGeometry.IsPrestableDomain g C`.
 
 The curve `C` is a *prestable domain of genus `g`* when it has finitely many components and flag
 pairs, its components are Hausdorff, compact and connected complex manifolds, its glued curve is
@@ -29,8 +30,8 @@ genus `g`. These are the conditions on the curve in the existential of Tau Ceti'
 existential; `SymplecticGeometry.IsPrestableDomain.arithmeticGenus_eq` computes the genus with any
 other choice of them.
 
-The predicate is used by `SymplecticGeometry.IsStableDomainCurve`, which adds the finiteness of the
-automorphisms fixing every mark, and is satisfied by the curve of every
+The predicate is used by `SymplecticGeometry.IsStableDomainCurve`, which adds the stability of
+every component, and is satisfied by the curve of every
 `SymplecticGeometry.StableMap` (`SymplecticGeometry.StableMap.isPrestableDomain`).
 
 ## Main definitions
