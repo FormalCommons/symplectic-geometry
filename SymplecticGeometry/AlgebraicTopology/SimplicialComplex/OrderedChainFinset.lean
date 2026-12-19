@@ -1,0 +1,147 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
+public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
+import TauCeti.Data.Finset.Sort
+
+/-!
+# Ordered simplicial chains as functions on finite sets
+
+An `n`-cell of an abstract simplicial complex `K` on a linearly ordered vertex type `ι` is a face
+of `K` with `n + 1` vertices, so an ordered simplicial `n`-chain of `K` is the same as a finitely
+supported function on the finite sets of `ι` that vanishes off the faces of `K` with `n + 1`
+elements. This file makes that identification a linear map
+`TauCeti.OrderedSimplicialChain.toFinsetFinsupp`, and shows that, with integer coefficients, it
+carries the ordered simplicial boundary to the face operator `TauCeti.IntervalDiagram.flagFaceSum`
+on functions on finite sets. Boundaries of ordered chains can then be computed with functions on
+finite sets, where no complex and no dimension is fixed.
+
+## Main definitions
+
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp`: an ordered chain as a function on the finite
+  sets of vertices.
+
+## Main results
+
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_injective`: the map is injective.
+* `TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff`: its range consists of the
+  functions supported on faces of `K` with `n + 1` elements.
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: it carries the boundary
+  `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
+  face of a cell removes the vertex with exactly `j` smaller vertices in the cell.
+
+## References
+
+* A. Hatcher, *Algebraic Topology*, Section 2.1.
+-/
+
+public section
+
+noncomputable section
+
+open Finset
+
+variable {ι : Type*} {K : AbstractSimplicialComplex ι}
+
+/-- A cell of an abstract simplicial complex is determined by its vertex set. -/
+lemma AbstractSimplicialComplex.RealizationCell.val_val_injective {n : ℕ} :
+    Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
+  fun _ _ ↦ RealizationCell.ext
+
+namespace TauCeti
+
+namespace OrderedSimplicialChain
+
+open _root_.AbstractSimplicialComplex
+
+section Semiring
+
+variable (R : Type*) [Semiring R] (n : ℕ)
+
+/-- An ordered simplicial `n`-chain of `K` as a finitely supported function on the finite sets of
+vertices: the linear map that sends a cell `c` to its vertex set `c.val.val`. -/
+def toFinsetFinsupp : OrderedSimplicialChain K R n →ₗ[R] (Finset ι →₀ R) :=
+  Finsupp.lmapDomain R R fun c : RealizationCell K n ↦ c.val.val
+
+lemma toFinsetFinsupp_def :
+    toFinsetFinsupp (K := K) R n =
+      Finsupp.lmapDomain R R fun c : RealizationCell K n ↦ c.val.val := (rfl)
+
+variable {R n}
+
+/-- The function of a multiple of one cell is the same multiple of its vertex set. -/
+@[simp]
+lemma toFinsetFinsupp_single (c : RealizationCell K n) (a : R) :
+    toFinsetFinsupp R n (Finsupp.single c a) = Finsupp.single c.val.val a := by
+  rw [toFinsetFinsupp_def, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+
+/-- The value of the function of a chain at the vertex set of a cell is the coefficient of that
+cell in the chain. -/
+@[simp]
+lemma toFinsetFinsupp_apply_val (x : OrderedSimplicialChain K R n) (c : RealizationCell K n) :
+    toFinsetFinsupp R n x c.val.val = x c := by
+  rw [toFinsetFinsupp_def, Finsupp.lmapDomain_apply]
+  exact Finsupp.mapDomain_apply_of_injective RealizationCell.val_val_injective x c
+
+/-- The support of the function of a chain is the set of vertex sets of the cells in the support
+of the chain. -/
+lemma support_toFinsetFinsupp [DecidableEq ι] (x : OrderedSimplicialChain K R n) :
+    (toFinsetFinsupp R n x).support = x.support.image fun c ↦ c.val.val := by
+  rw [toFinsetFinsupp_def, Finsupp.lmapDomain_apply]
+  exact Finsupp.mapDomain_support_of_injective RealizationCell.val_val_injective x
+
+/-- An ordered chain is determined by its function on finite sets. -/
+lemma toFinsetFinsupp_injective : Function.Injective (toFinsetFinsupp (K := K) R n) := by
+  rw [toFinsetFinsupp_def]
+  exact Finsupp.mapDomain_injective RealizationCell.val_val_injective
+
+/-- A function on the finite sets of vertices comes from an ordered `n`-chain of `K` exactly when
+every set in its support is a face of `K` with `n + 1` elements. -/
+lemma mem_range_toFinsetFinsupp_iff {f : Finset ι →₀ R} :
+    f ∈ LinearMap.range (toFinsetFinsupp (K := K) R n) ↔ ∀ s ∈ f.support, s ∈ K ∧ #s = n + 1 := by
+  classical
+  constructor
+  · rintro ⟨x, rfl⟩ s hs
+    rw [support_toFinsetFinsupp, mem_image] at hs
+    obtain ⟨c, -, rfl⟩ := hs
+    exact ⟨c.val.property, c.property⟩
+  · intro hf
+    have hrange : (f.support : Set (Finset ι)) ⊆
+        Set.range fun c : RealizationCell K n ↦ c.val.val := fun s hs ↦
+      ⟨⟨⟨s, (hf s hs).1⟩, (hf s hs).2⟩, rfl⟩
+    exact ⟨Finsupp.comapDomain _ f RealizationCell.val_val_injective.injOn,
+      Finsupp.mapDomain_comapDomain _ RealizationCell.val_val_injective f hrange⟩
+
+end Semiring
+
+variable [LinearOrder ι]
+
+/-- The function on finite sets of the boundary of an ordered chain with integer coefficients is
+the face operator `TauCeti.IntervalDiagram.flagFaceSum` applied to the function of the chain. -/
+theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n + 1)) :
+    toFinsetFinsupp ℤ n (boundary ℤ n x) =
+      IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (n + 1) x) := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp only [map_zero]
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | single c a =>
+    rw [toFinsetFinsupp_single, IntervalDiagram.flagFaceSum_single_of_two_le
+      (by rw [c.property]; omega), boundary_single, map_sum, smul_sum,
+      ← c.map_vertexEmbedding, sum_map, c.map_vertexEmbedding]
+    refine sum_congr rfl fun j _ ↦ ?_
+    have hv : ⇑c.vertexEmbedding = c.val.val.orderEmbOfFin c.property :=
+      orderEmbOfFin_unique _ c.vertexEmbedding_mem c.strictMono_vertexEmbedding
+    rw [map_zsmul, toFinsetFinsupp_single, RealizationCell.face_val, hv,
+      card_filter_lt_orderEmbOfFin]
+    simp only [Finsupp.smul_single, smul_eq_mul, one_mul, mul_comm]
+
+end OrderedSimplicialChain
+
+end TauCeti
+
+end
