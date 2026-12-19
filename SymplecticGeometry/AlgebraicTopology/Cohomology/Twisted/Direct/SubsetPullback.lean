@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 
 /-!
-# Restriction of twisted cochains between subsets
+# Restriction and pullback of twisted cochains between subsets
 
 Tau Ceti's `TauCeti.LocalCoefficientSystem.subsetCochainComplexPullback` restricts singular
 cochains with values in a local system `L` from a subset `B` of a space to a subset `A ⊆ B`. This
@@ -23,7 +24,8 @@ More generally, for a continuous map `f : Y ⟶ X` and subsets `A` of `X` and `B
 `B ⊆ f ⁻¹' A`, `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback` pulls the cochains of
 `A` with values in `L` back to cochains of `B` with values in the pullback of `L` along `f`,
 along the restriction `TopCat.restrictOfSubsetPreimage f h` of `f`. It commutes with the
-restrictions between subsets on both sides, is the restriction between subsets for `f = 𝟙 X`,
+coefficient maps of a morphism of local systems and with the restrictions between subsets on
+both sides, is the restriction between subsets for `f = 𝟙 X`,
 and is compatible with composition of maps, up to Tau Ceti's identifications
 `TauCeti.LocalCoefficientSystem.pullbackIdIso` and `TauCeti.LocalCoefficientSystem.pullbackCompIso`
 of pulled back systems. Its definition follows Tau Ceti's `subsetCochainComplexPullback`, and
@@ -37,22 +39,6 @@ open CategoryTheory
 open scoped Simplicial
 
 universe u v w
-
-namespace TopCat
-
-/-- The restriction of a continuous map `f : Y ⟶ X` to a subset `B` of `Y` that `f` maps into a
-subset `A` of `X`, as a continuous map from `B` to `A`: Mathlib's
-`ContinuousMap.restrictPreimage` after the inclusion of `B` into the preimage of `A`. -/
-@[expose] def restrictOfSubsetPreimage {X Y : TopCat.{v}} (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) : TopCat.of ↥B ⟶ TopCat.of ↥A :=
-  TopCat.ofHom ((f.hom.restrictPreimage A).comp (ContinuousMap.inclusion h))
-
-/-- The restriction of `f` sends a point of `B` to its image under `f`. -/
-@[simp]
-lemma coe_restrictOfSubsetPreimage_apply {X Y : TopCat.{v}} (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) (y : ↥B) : (restrictOfSubsetPreimage f h y : X) = f y := (rfl)
-
-end TopCat
 
 namespace TauCeti.LocalCoefficientSystem
 
@@ -144,6 +130,27 @@ lemma restrictCochainComplexPullback_eval {A : Set X} {B : Set Y} (h : B ⊆ f �
   refine (ModuleCat.id_apply _ _).trans ?_
   exact cochainComplexPullback_eval _ _ n c σ
 
+/-- Pullback of cochains along `f` from `A` to `B` is natural in the local coefficient system: it
+commutes with the coefficient maps of the restriction of `η` to `A` and of the restriction to `B`
+of the pullback of `η` along `f`. -/
+@[reassoc]
+lemma restrictCochainComplexPullback_coefficient_naturality
+    {K : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) {A : Set X} {B : Set Y}
+    (h : B ⊆ f ⁻¹' A) :
+    cochainComplexCoefficientMap
+          ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).map η) ≫
+        restrictCochainComplexPullback K f h =
+      restrictCochainComplexPullback L f h ≫ cochainComplexCoefficientMap
+        ((pullback (X := TopCat.of ↥B) (ContinuousMap.subtypeVal B)).map
+          ((pullback f.hom).map η)) := by
+  ext n c : 3
+  refine cochainComplex_ext _ fun σ ↦ ?_
+  rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, restrictCochainComplexPullback_eval,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply, cochainComplexCoefficientMap_eval,
+    cochainComplexCoefficientMap_eval, restrictCochainComplexPullback_eval, pullback_map_app,
+    pullback_map_app, pullback_map_app]
+  rfl
+
 variable (L)
 
 /-- Restricting cochains of `X` to `A` and then pulling them back along `f` to `B` is pulling
@@ -175,7 +182,8 @@ lemma subsetCochainComplexPullback_comp_restrictCochainComplexPullback {A A' : S
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, restrictCochainComplexPullback_eval,
     subsetCochainComplexPullback_eval, restrictCochainComplexPullback_eval]
-  -- The two composed maps of simplices are the image under the restriction of `f` once unfolded.
+  -- `rw [← TopCat.restrictOfSubsetPreimage_comp_ofHom_inclusion]` fails here, since the type of
+  -- the value of a cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
 /-- Pulling cochains back along `f` from `A` to `B` and then restricting them to `B' ⊆ B` is
@@ -189,7 +197,8 @@ lemma restrictCochainComplexPullback_comp_subsetCochainComplexPullback {A : Set 
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, subsetCochainComplexPullback_eval,
     restrictCochainComplexPullback_eval, restrictCochainComplexPullback_eval]
-  -- The two composed maps of simplices are the image under the restriction of `f` once unfolded.
+  -- `rw [← TopCat.ofHom_inclusion_comp_restrictOfSubsetPreimage]` fails here, since the type of
+  -- the value of a cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
 /-- Pullback along the identity from `A` to `B ⊆ A` is restriction from `A` to `B`, followed by
@@ -208,7 +217,8 @@ lemma restrictCochainComplexPullback_id {A B : Set X} (h : B ⊆ A) :
   refine (restrictCochainComplexPullback_eval _ _ n c σ).trans
     (Eq.trans ?_ (ModuleCat.id_apply _ _).symm)
   rw [subsetCochainComplexPullback_eval]
-  -- The restriction of the identity is the inclusion once unfolded.
+  -- `rw [TopCat.restrictOfSubsetPreimage_id]` fails here, since the type of the value of a
+  -- cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
 /-- Pullback along a composite `f ≫ g`, from `A` to `C`, read in the coefficients pulled back
@@ -233,7 +243,8 @@ lemma restrictCochainComplexPullback_comp {Z : TopCat.{v}} (g : X ⟶ Z)
     (Eq.trans ?_ (restrictCochainComplexPullback_eval (L := (pullback g.hom).obj L) f hC n
       ((restrictCochainComplexPullback L g hB).f n c) σ).symm))
   rw [restrictCochainComplexPullback_eval]
-  -- The composite of the two restricted maps is the restriction of `f ≫ g` once unfolded.
+  -- `rw [TopCat.restrictOfSubsetPreimage_comp]` fails here, since the type of the value of a
+  -- cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
 end Along

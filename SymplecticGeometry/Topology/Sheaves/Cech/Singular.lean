@@ -150,16 +150,6 @@ lemma openCoverTupleIntersection_subset {X : TopCat.{v}} {ι : Type v}
     openCoverTupleIntersection U a ⊆ (U (a j) : Set X) :=
   fun x hx ↦ (mem_openCoverTupleIntersection U a x).1 hx j
 
-/-- If every member `V j` of a family lies in the member `U (r j)` of another, the intersection
-of the members of `V` selected by a tuple `b` lies in that of the members of `U` selected by
-`r ∘ b`. -/
-lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Type u}
-    {U : ι → Opens X} {V : κ → Opens X} {r : κ → ι} (h : ∀ j, V j ≤ U (r j)) {J : Type}
-    (b : J → κ) :
-    openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) :=
-  fun x hx ↦ (mem_openCoverTupleIntersection U (r ∘ b) x).2 fun j ↦
-    h (b j) ((mem_openCoverTupleIntersection V b x).1 hx j)
-
 /-- If every member `V j` of a family of opens of `X` lies in the preimage under `f` of the
 member `U (r j)` of a family of opens of `Y`, the intersection of the members of `V` selected by a
 tuple `b` lies in the preimage of that of the members of `U` selected by `r ∘ b`. -/
@@ -169,6 +159,16 @@ lemma openCoverTupleIntersection_subset_preimage_of_le {X Y : TopCat.{u}} {ι κ
     openCoverTupleIntersection V b ⊆ f ⁻¹' openCoverTupleIntersection U (r ∘ b) :=
   fun x hx ↦ (mem_openCoverTupleIntersection U (r ∘ b) (f x)).2 fun j ↦
     h (b j) ((mem_openCoverTupleIntersection V b x).1 hx j)
+
+/-- If every member `V j` of a family lies in the member `U (r j)` of another, the intersection
+of the members of `V` selected by a tuple `b` lies in that of the members of `U` selected by
+`r ∘ b`: the case `f = 𝟙 X` of `openCoverTupleIntersection_subset_preimage_of_le`, stated without
+the identity, so that the sets in it are those that the restriction lemmas match. -/
+lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Type u}
+    {U : ι → Opens X} {V : κ → Opens X} {r : κ → ι} (h : ∀ j, V j ≤ U (r j)) {J : Type}
+    (b : J → κ) :
+    openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) :=
+  by simpa using openCoverTupleIntersection_subset_preimage_of_le (f := 𝟙 X) (by simpa using h) b
 
 end TauCeti.TopCat
 
