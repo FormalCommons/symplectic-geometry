@@ -364,6 +364,16 @@ vertex `k`. -/
 def IsFace (t : Triple P) (k : ℕ) (t' : Triple P) : Prop :=
   ∃ (h₀ : 0 < k) (h₁ : k < t.n), t' = t.face k h₀ h₁
 
+lemma isProd_iff (t t₁ t₂ : Triple P) : t.IsProd t₁ t₂ ↔
+    ∃ (k : ℕ) (hk : k ≤ t.n) (q : P.P (vertex t.σ ⟨k, by omega⟩))
+      (hl : k = 0 → P.a t.p < P.a q) (hr : k = t.n → P.a q < P.a t.q),
+      t₁ = t.prodLeft k hk q hl ∧ t₂ = t.prodRight k hk q hr :=
+  Iff.rfl
+
+lemma isFace_iff (t : Triple P) (k : ℕ) (t' : Triple P) :
+    t.IsFace k t' ↔ ∃ (h₀ : 0 < k) (h₁ : k < t.n), t' = t.face k h₀ h₁ :=
+  Iff.rfl
+
 lemma isProd_prodLeft_prodRight (t : Triple P) (k hk q hl hr) :
     t.IsProd (t.prodLeft k hk q hl) (t.prodRight k hk q hr) :=
   ⟨k, hk, q, hl, hr, rfl, rfl⟩
