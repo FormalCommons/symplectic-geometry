@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.ExtraCodegeneracy
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplexCategory.Cons
 
 /-!
 # Exactness of the small-coaugmented rows of the twisted Čech–singular double complex
@@ -118,29 +119,6 @@ lemma exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex {q : ℕ}
         σ.val :=
   (TopCat.mem_range_toSSet_subtypeVal_iff _ _ _).2 fun x hx ↦
     (mem_openCoverTupleIntersection U _ x).2 fun _ ↦ range_subset_cechSingularSmallIndex U σ hx
-
-private lemma cons_comp_δ_zero {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) :
-    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.δ (n := n) 0).toOrderHom = a :=
-  Fin.cons_comp_succ j a
-
-private lemma cons_comp_δ_one (j : ι) (a : Fin 1 → ι) :
-    (Fin.cons j a : Fin 2 → ι) ∘ (SimplexCategory.δ (n := 0) 1).toOrderHom = fun _ ↦ j := by
-  funext k
-  fin_cases k
-  rfl
-
-private lemma cons_comp_δ_succ {n : ℕ} (j : ι) (a : Fin (n + 2) → ι) (i : Fin (n + 2)) :
-    (Fin.cons j a : Fin (n + 3) → ι) ∘ (SimplexCategory.δ i.succ).toOrderHom =
-      Fin.cons j (a ∘ (SimplexCategory.δ i).toOrderHom) :=
-  Fin.cons_comp_succ_succAbove j a i
-
-private lemma cons_comp_σ_succ {n : ℕ} (j : ι) (a : Fin (n + 1) → ι) (i : Fin (n + 1)) :
-    (Fin.cons j a : Fin (n + 2) → ι) ∘ (SimplexCategory.σ i.succ).toOrderHom =
-      Fin.cons j (a ∘ (SimplexCategory.σ i).toOrderHom) := by
-  funext k
-  refine Fin.cases ?_ (fun k ↦ ?_) k
-  · simp [SimplexCategory.σ]
-  · simp [SimplexCategory.σ, Fin.succ_predAbove_succ]
 
 end SymplecticGeometry
 
@@ -365,7 +343,8 @@ private lemma δ_zero_comp_cechSingularExtraCodegeneracy (n q : ℕ) :
   rw [ModuleCat.comp_apply, ModuleCat.id_apply, cochainComplexEval_cechSingularExtraCodegeneracy,
     cechSingularCosimplicial_map_f_π_apply,
     restrictCochainComplexValue_subsetCochainComplexPullback,
-    restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_zero _ a) _ _ ⟨τ, rfl⟩ x,
+    restrictCochainComplexValue_pi_π_congr L U (Fin.cons_comp_toOrderHom_δ_zero _ a) _ _
+      ⟨τ, rfl⟩ x,
     restrictCochainComplexValue_toSSet_map_app]
 
 /-- The extra codegeneracy commutes with the cosimplicial maps of `α' : ⦋m + 1⦌ ⟶ ⦋n + 1⦌` and
@@ -412,7 +391,7 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, cochainComplexEval_cechSingularExtraCodegeneracy,
     cechSingularCosimplicial_map_f_π_apply,
     restrictCochainComplexValue_subsetCochainComplexPullback,
-    restrictCochainComplexValue_pi_π_congr L U (cons_comp_δ_one _ a) _ _
+    restrictCochainComplexValue_pi_π_congr L U (Fin.cons_comp_toOrderHom_δ_one _ a) _ _
       (exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex U ⟨_,
         TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
           (openCoverTupleIntersection_subset U a 0) τ⟩) x,
@@ -433,9 +412,9 @@ noncomputable def cechSingularSmallAugmentedRowExtraCodegeneracy (q : ℕ) :
     (congrArg (_ ≫ ·) (cechSingularSmallAugmentedRow_hom_app_zero L U q).symm)
   δ₀_comp_s n := δ_zero_comp_cechSingularExtraCodegeneracy L U n q
   δ_comp_s _ i := map_comp_cechSingularExtraCodegeneracy L U q (SimplexCategory.δ i)
-    (SimplexCategory.δ i.succ) (cons_comp_δ_succ · · i)
+    (SimplexCategory.δ i.succ) (Fin.cons_comp_toOrderHom_δ_succ · · i)
   σ_comp_s _ i := map_comp_cechSingularExtraCodegeneracy L U q (SimplexCategory.σ i)
-    (SimplexCategory.σ i.succ) (cons_comp_σ_succ · · i)
+    (SimplexCategory.σ i.succ) (Fin.cons_comp_toOrderHom_σ_succ · · i)
 
 /-- The row of the double complex in singular degree `q` is homotopy equivalent to the small
 `q`-cochains, placed in degree zero, through the coaugmentation
