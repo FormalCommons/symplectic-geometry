@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.BandCe
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
 import SymplecticGeometry.Geometry.Manifold.Morse.CellWidth
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # The oriented cell basis of the homology of a band
@@ -434,19 +435,19 @@ theorem bandCellMap_comp_singularHomologyMap_sublevelPairInclusion
     (D.closedBall_subset_chart_target p)
   -- The width-`ε` cell of the chart of `D` is homotopic, in `(M_{c+ε}, M_{c-ε'})`, to its
   -- width-`ε'` cell, which is the width-`ε'` cell of the chart of `D'`.
-  obtain ⟨G⟩ :=
-    OpenPartialHomeomorph.homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion
+  obtain ⟨G⟩ := TopPair.Homotopic.comp_right
+    (OpenPartialHomeomorph.homotopic_morseCharacteristicPairMap_comp_sublevelPairInclusion
       (ψ := (D.chart p).toOpenPartialHomeomorph) hdisc (D.eq_quadratic p)
-      manifoldMorseIndex_le_finrank D'.ε_pos.le hε
+      manifoldMorseIndex_le_finrank D'.ε_pos.le hε)
+    (sublevelPairInclusion f _ D'.sub_ε_le le_rfl D.add_ε_le)
   -- The open partial homeomorphism of a chart has the inverse of its partial equivalence.
   have hψ : ⇑(D.chart p).toOpenPartialHomeomorph.symm =
       ⇑(D'.chart p).toOpenPartialHomeomorph.symm :=
     (D.coe_chart_symm p).trans (D'.coe_chart_symm p).symm
   rw [bandCellMap, bandCellMap, Category.assoc, ← TopPair.singularHomologyMap_comp,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
-  convert ((TopPair.Homotopy.refl (sublevelPairInclusion f _ D'.sub_ε_le le_rfl D.add_ε_le)).comp
-    G).congr_singularHomologyMap
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) using 2
+  convert G.congr_singularHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
+    (manifoldMorseIndex 𝓘(ℝ, E) f (p : M)) using 2
   · simp only [Category.assoc, sublevelPairInclusion_comp_sublevelPairInclusion]
   · simp only [Category.assoc, sublevelPairInclusion_comp_sublevelPairInclusion]
     congr 1

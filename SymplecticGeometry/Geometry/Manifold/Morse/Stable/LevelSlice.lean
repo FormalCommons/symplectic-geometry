@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
+import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 
 /-!
 # Flowing down between level slices of an unstable manifold
@@ -17,6 +20,17 @@ strictly decreases, so its orbit crosses the level `d` exactly once. We show tha
 that crossing, the level point `TauCeti.IsAdaptedPseudoGradient.levelPoint`, is a continuous
 bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 
+Near a point `x` of a trajectory from `a` to `b`, with `f b < d < f a`, the level point on `d`
+is as regular as `f` is at the crossing point. The orbits of the points near `x` cross each level
+at most once, since `x` is regular and so are the points near it (they are not rest points;
+see `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOf_apply_flow_eq`), and
+they all cross `d`, near the crossing of the orbit of `x`. There `df (X) < 0`, as the crossing
+point lies on the same trajectory. So the library's results on the map to a level,
+`TauCeti.contMDiffAt_flow_levelCrossingTime` and `TauCeti.ker_mfderiv_flow_levelCrossingTime`
+(`Flow/LevelCrossing.lean`), apply to the flow of `X`: the level point is `C^n` at `x`, and the
+kernel of its derivative is the line through `X x`. As `f` composed with the level point is
+constant near `x`, that derivative takes values in the kernel of `df` at the crossing point.
+
 ## Main results
 
 * `exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc`, in the namespace
@@ -26,6 +40,11 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
   `d` is a bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 * `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_unstableSet_inter_level`: it is
   continuous on `W^u(p) ∩ {f = c}`, by `TauCeti.IsAdaptedPseudoGradient.tendsto_levelPoint`.
+* `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelCrossingTime_unstableSet_inter_level`: the
+  time at which the orbit crosses `d` is continuous on `W^u(p) ∩ {f = c}`, by
+  `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelCrossingTime`, as `d` is a regular value.
+* `TauCeti.IsAdaptedPseudoGradient.levelCrossingTime_nonneg_of_mem_unstableSet_inter_level`: that
+  time is nonnegative on `W^u(p) ∩ {f = c}`.
 * `TauCeti.IsAdaptedPseudoGradient.levelPoint_mem_stableSet_iff` and
   `TauCeti.IsAdaptedPseudoGradient.levelPoint_levelPoint`: taking a level point keeps a point in
   its stable set, and on a trajectory a second level point forgets the first.
@@ -35,6 +54,14 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
   Ceti's `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_midpoint`, from the middle level to
   any level, and its proof is that of Tau Ceti's lemma, through
   `Flow.bijOn_flow_levelCrossingTime`.
+* `TauCeti.IsAdaptedPseudoGradient.eventually_exists_apply_flow_eq`: the orbits of the points
+  near a connecting trajectory cross its intermediate levels.
+* `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_levelPoint`: the level point is `C^n` near a
+  connecting trajectory where `f` is `C^n` at the crossing point.
+* `TauCeti.IsAdaptedPseudoGradient.ker_mfderiv_levelPoint`: the kernel of its derivative there is
+  the line through `X`.
+* `TauCeti.IsAdaptedPseudoGradient.range_mfderiv_levelPoint_le_ker`: its derivative takes values
+  in the kernel of `df` at the crossing point.
 
 ## References
 
@@ -43,7 +70,7 @@ bijection from `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
 
 public section
 
-open Function Set
+open Filter Function Set Topology
 open scoped ContDiff Manifold
 
 namespace TauCeti
@@ -118,6 +145,35 @@ theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c
   exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hyb' hb'd
     (hdc.trans_lt hcp)).exists
 
+/-- **The crossing time between level slices of an unstable manifold is continuous.** Let
+`d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. Then the time at which
+the orbit of a point of `W^u(p) ∩ {f = c}` crosses the level `d` is continuous on that slice. -/
+theorem continuousOn_levelCrossingTime_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+    ContinuousOn (Flow.levelCrossingTime hX.flow f d) (hX.flow.unstableSet p ∩ {x | f x = c}) := by
+  refine (hX.continuousOn_levelCrossingTime (isRegularValue_iff_notMem_image_criticalPoints.2
+    fun ⟨q, hq, hqd⟩ ↦ hgap q hq ⟨hqd.ge, hqd ▸ hdc⟩)).mono fun x ⟨hx, hxc⟩ ↦ ?_
+  obtain ⟨b, -, hxb, hbd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
+    (hdc.trans_lt hcp)).exists
+
+/-- **The crossing time between level slices of an unstable manifold is nonnegative.** Let
+`d ≤ c < f p` be levels such that no critical value of `f` lies in `[d, c]`. Then the orbit of a
+point of `W^u(p) ∩ {f = c}` crosses the level `d` at a nonnegative time. -/
+theorem levelCrossingTime_nonneg_of_mem_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) {x : M}
+    (hx : x ∈ hX.flow.unstableSet p ∩ {x | f x = c}) :
+    0 ≤ Flow.levelCrossingTime hX.flow f d x := by
+  obtain ⟨b, hpb, hxb, hbd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx.1 hx.2
+  have hanti := hX.strictAnti_flow_of_mem_unstableSet_inter_stableSet hpb hxb
+  have hex := (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd
+    (hdc.trans_lt hcp)).exists
+  refine not_lt.1 fun hneg ↦ ?_
+  rw [Flow.levelCrossingTime_lt_iff hanti hex, Flow.map_zero_apply, hx.2] at hneg
+  exact hneg.not_ge hdc
+
 /-- A point lies in the stable set of `q` exactly when its level point does. -/
 theorem levelPoint_mem_stableSet_iff (c : ℝ) {x q : M} :
     hX.levelPoint c x ∈ hX.flow.stableSet q ↔ x ∈ hX.flow.stableSet q := by
@@ -149,6 +205,77 @@ theorem bijOn_levelPoint_unstableSet_inter_stableSet_inter_level {a b : M} {c c'
       hc'a).exists)
     (fun _ hy ↦ (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hy hbc
       hca).exists) |>.congr fun z _ ↦ (hX.levelPoint_def c z).symm
+
+/-! ### Smoothness of the level point near a connecting trajectory -/
+
+/-- **Orbits near a connecting trajectory cross its intermediate levels.** If `x` lies on a
+trajectory from `a` to `b` and `f b < c < f a`, then the orbit of every point near `x` meets the
+level `{f = c}`. -/
+theorem eventually_exists_apply_flow_eq {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbc : f b < c) (hca : c < f a) :
+    ∀ᶠ y in 𝓝 x, ∃ t, f (hX.flow t y) = c := by
+  have hab : a ≠ b := by rintro rfl; exact (hbc.trans hca).false
+  obtain ⟨T, hT, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbc hca
+  have hz := hX.flow.isInvariant_unstableSet_inter_stableSet a b T hx
+  have hlim : Tendsto (hX.flow T) (𝓝 x) (𝓝 (hX.flow T x)) :=
+    (hX.contMDiff_flow_apply T).continuous.continuousAt
+  filter_upwards [hlim.eventually (hX.eventually_exists_mem_Icc_apply_flow_eq hab hz one_pos)]
+    with y ⟨σ, _, hσ⟩
+  exact ⟨σ + T, by rw [Flow.map_add, hσ, hT]⟩
+
+/-- **`X` crosses the levels of a connecting trajectory downwards.** If `x` lies on a trajectory
+from `a` to `b` and `f b < c < f a`, then `df (X) < 0` at the level point of `x` on `c`. -/
+theorem mvfderiv_levelPoint_apply_lt_zero {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbc : f b < c) (hca : c < f a) :
+    mvfderiv 𝓘(ℝ, E) f (hX.levelPoint c x) (X (hX.levelPoint c x)) < 0 := by
+  have hab : a ≠ b := by rintro rfl; exact (hbc.trans hca).false
+  exact hX.mvfderiv_apply_lt_zero _ (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab
+    (hX.mapsTo_levelPoint hab hbc hca hx).1)
+
+/-- **The level point is smooth near a connecting trajectory.** Let `x` lie on a trajectory from
+`a` to `b`, and `f b < d < f a`. If `f` is `C^n` (`1 ≤ n`) at the point where the orbit of `x`
+crosses the level `d`, then the level point `hX.levelPoint d` is `C^n` at `x`. -/
+theorem contMDiffAt_levelPoint {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a)
+    {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n f (hX.levelPoint d x)) :
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (hX.levelPoint d) x := by
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  have hab : a ≠ b := by rintro rfl; exact (hbd.trans hda).false
+  have hgv := (hX.mvfderiv_levelPoint_apply_lt_zero hx hbd hda).ne
+  rw [hX.levelPoint_def] at hf hgv
+  rw [funext (hX.levelPoint_def d)]
+  exact contMDiffAt_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
+    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOf_apply_flow_eq
+      (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
+    (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
+
+/-- **The kernel of the derivative of the level point is the line of `X`.** Let `x` lie on a
+trajectory from `a` to `b`, and `f b < d < f a`. If `f` is `C¹` at the point where the orbit of
+`x` crosses the level `d`, then the derivative of `hX.levelPoint d` at `x` has kernel the line
+spanned by `X x`. -/
+theorem ker_mfderiv_levelPoint {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a)
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f (hX.levelPoint d x)) :
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d) x).ker = ℝ ∙ X x := by
+  have hab : a ≠ b := by rintro rfl; exact (hbd.trans hda).false
+  have hgv := (hX.mvfderiv_levelPoint_apply_lt_zero hx hbd hda).ne
+  rw [hX.levelPoint_def] at hf hgv
+  rw [funext (hX.levelPoint_def d)]
+  exact ker_mfderiv_flow_levelCrossingTime (hX.contMDiff.of_le (by exact_mod_cast le_top))
+    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOf_apply_flow_eq
+      (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
+    (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
+
+/-- **The derivative of the level point is tangent to the level.** Let `x` lie on a trajectory
+from `a` to `b`, and `f b < d < f a`. Near `x` the level point takes values in the level `d`, so
+its derivative at `x` takes values in the kernel of the derivative of `f` at
+`hX.levelPoint d x`. -/
+theorem range_mfderiv_levelPoint_le_ker {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a) :
+    LinearMap.range (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d) x).toLinearMap ≤
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (hX.levelPoint d x)).ker :=
+  range_mfderiv_le_ker_mfderiv_of_eventually_eq
+    ((hX.eventually_exists_apply_flow_eq hx hbd hda).mono fun _ hy ↦ hX.apply_levelPoint hy)
 
 end IsAdaptedPseudoGradient
 

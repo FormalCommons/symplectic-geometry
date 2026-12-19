@@ -39,8 +39,8 @@ product on `V` is needed, since `V` is first carried to a Euclidean space.
 
 ## References
 
-* A. Hatcher, *Vector Bundles and K-Theory*, Proposition 1.4 (complements of subbundles of a
-  trivial bundle).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], Proposition 1.4 (complements of
+  subbundles of a trivial bundle).
 -/
 
 public section

@@ -12,6 +12,11 @@ public import TauCeti.Geometry.Manifold.MFDeriv.FixedPoint
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import TauCeti.Geometry.Manifold.Morse.Generic.Basic
+import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 
 /-!
 # The simplicial set of Floer data
@@ -35,18 +40,55 @@ asks for it, so that the data can be handed to Tau Ceti's theorems. Tau Ceti's
 manifold of parameters. Since the families are indexed by
 the simplex alone, two families are equal exactly when their data are (`Floer.JHSimplex.ext`);
 smoothness is asked of an extension to `Fin n → ℝ`, which `ContDiffOn` sees only on the simplex.
-A family pulls back along `simplexCoordsMap f` (`Floer.JHSimplex.pullback`), functorially,
+A family pulls back along `simplexCoordsMap f.toOrderHom`, for a morphism `f` of
+`SimplexCategory` (`Floer.JHSimplex.pullback`), functorially,
 and the families form the simplicial set `Floer.jh ω`. The number `Floer.JHSimplex.variation σ`
 is the sum over the coordinates of the suprema of the partial derivatives of `H` along the
 simplex.
+
+The constant family `Floer.JHSimplex.const` carries one compatible structure and one
+nondegenerate Hamiltonian at every point of the simplex. On a compact boundaryless Hausdorff
+manifold with a nondegenerate two-form such data exist (`Floer.JHSimplex.nonempty`): a compatible
+structure by Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`, and a
+Hamiltonian `-(ε • F)`, for a Morse function `F` given by Tau Ceti's `TauCeti.exists_isMorse`
+and a small `ε > 0`, by
+`exists_pos_forall_isNondegenerateFixedPt_timeDependentFlowOf_smul` of Tau Ceti, in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`.
+
+The flow lines on the simplex that index broken Floer trajectories are those of the vector field
+`Floer.simplexFlowField n`, `x ↦ (-π sin (π x i))_i`, which vanishes on the simplex exactly at
+the vertices (`Floer.simplexFlowField_eq_zero_iff`). Each coordinate of a flow line solves
+`ẏ = -π sin (π y)`, whose solution with `y 0 = y₀ ∈ [0, 1)` is
+`y s = (2 / π) arctan (exp (-π² s) tan (π y₀ / 2))`, as differentiation checks, and the constant
+`1` for `y₀ = 1`. So the flow `Floer.simplexFlow n` is written down coordinatewise
+(`Floer.simplexFlowCoord`), without an existence theorem for ODEs; it is defined for all times,
+it preserves the simplex and the order of the coordinates, and so each face of the simplex.
+The field is smooth (`Floer.contMDiff_simplexFlowField`), so by uniqueness of integral curves the
+explicit flow agrees on the simplex with Tau Ceti's maximal flow `TauCeti.flowOf`
+(`Floer.flowOf_simplexFlowField`, proved as Tau Ceti proves `TauCeti.flowOf_dilation`, by
+`TauCeti.flowOf_eq_of_isMIntegralCurve`), and it inherits from Tau Ceti's
+`TauCeti.contMDiffOn_flowOf` its joint continuity in the time and the point
+(`Floer.continuousOn_simplexFlow`). As the time
+goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each coordinate above
+`0` tends to `1` (`Floer.tendsto_simplexFlowCoord_atTop`, `Floer.tendsto_simplexFlowCoord_atBot`).
 
 ## Main definitions
 
 * `Floer.JHSimplex ω n`, its data at the vertices `Floer.JHSimplex.vertexJ`,
   `Floer.JHSimplex.vertexH`, and its pullback `Floer.JHSimplex.pullback f`;
 * `Floer.JHSimplex.variation σ`;
+* `Floer.JHSimplex.const`, the constant family;
 * `Floer.jh ω`, the simplicial set of families of Floer data, and the equivalence
-  `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`.
+  `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`;
+* `Floer.simplexFlowField n` and its flow `Floer.simplexFlow n`.
+
+## Main results
+
+* `Floer.JHSimplex.nonempty`: on a compact boundaryless Hausdorff manifold with a nondegenerate
+  two-form there is a family of Floer data over every simplex, in particular a `0`-simplex of
+  `Floer.jh ω`.
+* `Floer.flowOf_simplexFlowField`: on the simplex, the maximal flow of `Floer.simplexFlowField n`
+  is `Floer.simplexFlow n`.
 
 ## References
 
@@ -141,40 +183,43 @@ theorem compatible_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) :
   σ.compatible i
 
 /-- The **pullback** of a family of Floer data over the `n`-simplex along the affine map
-`simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family over the
-`m`-simplex whose data at `x` are those of `σ` at `simplexCoordsMap f x`. Its vertex `i` carries
-the data of `σ` at the vertex `f i` (`vertexJ_pullback`, `vertexH_pullback`). -/
+`simplexCoordsMap f.toOrderHom` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family
+over the `m`-simplex whose data at `x` are those of `σ` at `simplexCoordsMap f.toOrderHom x`. Its
+vertex `i` carries the data of `σ` at the vertex `f i` (`vertexJ_pullback`, `vertexH_pullback`). -/
 noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n) :
     JHSimplex ω m where
-  J x := σ.J (simplexCoordsRestrict f x)
-  H x := σ.H (simplexCoordsRestrict f x)
+  J x := σ.J (simplexCoordsRestrict f.toOrderHom x)
+  H x := σ.H (simplexCoordsRestrict f.toOrderHom x)
   tames x := σ.tames _
   periodic x := σ.periodic _
   exists_contDiffOn_J := by
     obtain ⟨J', hJ', hJ⟩ := σ.exists_contDiffOn_J
-    refine ⟨fun z ↦ J' (simplexCoordsMap f z), fun x ↦ ?_, fun α ↦ ?_⟩
+    refine ⟨fun z ↦ J' (simplexCoordsMap f.toOrderHom z), fun x ↦ ?_, fun α ↦ ?_⟩
     · simpa only [coe_simplexCoordsRestrict] using
-        hJ' (simplexCoordsRestrict f x)
+        hJ' (simplexCoordsRestrict f.toOrderHom x)
     exact Floer.contDiffOn_almostComplexInChartAt_comp
-      (J := fun z ↦ (J' z).almostComplexStructureAt) (hJ α) (contDiff_simplexCoordsMap f)
-      fun q hq ↦ ⟨mapsTo_simplexCoordsMap f hq.1, hq.2⟩
+      (J := fun z ↦ (J' z).almostComplexStructureAt) (hJ α)
+      (contDiff_simplexCoordsMap f.toOrderHom) fun q hq ↦
+        ⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1, hq.2⟩
   exists_contMDiffOn_H := by
     obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-    refine ⟨fun z ↦ H' (simplexCoordsMap f z), fun x ↦ ?_, ?_⟩
+    refine ⟨fun z ↦ H' (simplexCoordsMap f.toOrderHom z), fun x ↦ ?_, ?_⟩
     · simpa only [coe_simplexCoordsRestrict] using
-        hH' (simplexCoordsRestrict f x)
+        hH' (simplexCoordsRestrict f.toOrderHom x)
     have hg : ContMDiff (𝓘(ℝ, (Fin m → ℝ) × ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I)
         (⊤ : ℕ∞)
-        (fun q : ((Fin m → ℝ) × ℝ) × M ↦ ((simplexCoordsMap f q.1.1, q.1.2), q.2)) :=
-      ((contDiff_simplexCoordsMap f).prodMap contDiff_id).contMDiff.prodMap contMDiff_id
+        (fun q : ((Fin m → ℝ) × ℝ) × M ↦
+          ((simplexCoordsMap f.toOrderHom q.1.1, q.1.2), q.2)) :=
+      ((contDiff_simplexCoordsMap f.toOrderHom).prodMap contDiff_id).contMDiff.prodMap
+        contMDiff_id
     exact hH.comp hg.contMDiffOn fun q hq ↦
-      ⟨⟨mapsTo_simplexCoordsMap f hq.1.1, mem_univ _⟩, mem_univ _⟩
+      ⟨⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1.1, mem_univ _⟩, mem_univ _⟩
   eventually_J_eq i := by
     simpa only [simplexCoordsRestrict_vertex] using
-      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_J_eq _)
+      (tendsto_simplexCoordsRestrict_vertex f.toOrderHom i).eventually (σ.eventually_J_eq _)
   eventually_H_eq i := by
     simpa only [simplexCoordsRestrict_vertex] using
-      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_H_eq _)
+      (tendsto_simplexCoordsRestrict_vertex f.toOrderHom i).eventually (σ.eventually_H_eq _)
   compatible i := by
     simpa only [simplexCoordsRestrict_vertex] using σ.compatible (f.toOrderHom i)
   nondegenerate i := by
@@ -182,12 +227,14 @@ noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (
 
 @[simp]
 theorem pullback_J (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n)
-    (x : orderPolytope (Fin m)) : (σ.pullback f).J x = σ.J (simplexCoordsRestrict f x) :=
+    (x : orderPolytope (Fin m)) :
+    (σ.pullback f).J x = σ.J (simplexCoordsRestrict f.toOrderHom x) :=
   (rfl)
 
 @[simp]
 theorem pullback_H (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n)
-    (x : orderPolytope (Fin m)) : (σ.pullback f).H x = σ.H (simplexCoordsRestrict f x) :=
+    (x : orderPolytope (Fin m)) :
+    (σ.pullback f).H x = σ.H (simplexCoordsRestrict f.toOrderHom x) :=
   (rfl)
 
 @[simp]
@@ -228,6 +275,98 @@ theorem variation_def (σ : JHSimplex ω n) :
 theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
     Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
+/-- The **constant family** of Floer data over the `n`-simplex: the structure `J` and the
+time-dependent Hamiltonian `H` at every point. It asks of `J` that it be compatible with `ω`, and
+of `H` that it be smooth jointly in time and space, `1`-periodic in time, and that every
+`1`-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` start at a nondegenerate fixed
+point of the time-one map. -/
+noncomputable def const (n : ℕ) (J : SmoothAlmostComplexStructure I M) (H : ℝ → M → ℝ)
+    (hJ : ω.Compatible J) (hper : ∀ t, H (t + 1) = H t)
+    (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry H))
+    (hnd : ∀ γ ∈ periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+      IsNondegenerateFixedPt I (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H t)) 0 1)
+        (γ 0)) :
+    JHSimplex ω n where
+  J _ := J
+  H _ := H
+  tames _ := hJ.tames
+  periodic _ := hper
+  exists_contDiffOn_J := ⟨fun _ ↦ J, fun _ ↦ rfl, fun α ↦
+    (Floer.contDiffOn_almostComplexInChartAt_const J α).mono (prod_mono (subset_univ _) subset_rfl)⟩
+  exists_contMDiffOn_H := by
+    refine ⟨fun _ ↦ H, fun _ ↦ rfl, ?_⟩
+    have hg : ContMDiff (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (𝓘(ℝ).prod I) (⊤ : ℕ∞)
+        (fun p : ((Fin n → ℝ) × ℝ) × M ↦ (p.1.2, p.2)) :=
+      (contDiff_snd.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
+    exact (hH.comp hg).contMDiffOn
+  eventually_J_eq _ := Filter.Eventually.of_forall fun _ ↦ rfl
+  eventually_H_eq _ := Filter.Eventually.of_forall fun _ ↦ rfl
+  compatible _ := hJ
+  nondegenerate _ := hnd
+
+section const
+
+variable (J : SmoothAlmostComplexStructure I M) (H : ℝ → M → ℝ) (hJ : ω.Compatible J)
+  (hper : ∀ t, H (t + 1) = H t) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry H))
+  (hnd : ∀ γ ∈ periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+    IsNondegenerateFixedPt I (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H t)) 0 1)
+      (γ 0))
+
+@[simp]
+theorem const_J (x : orderPolytope (Fin n)) : (const n J H hJ hper hH hnd).J x = J :=
+  (rfl)
+
+@[simp]
+theorem const_H (x : orderPolytope (Fin n)) : (const n J H hJ hper hH hnd).H x = H :=
+  (rfl)
+
+@[simp]
+theorem vertexJ_const (i : Fin (n + 1)) : (const n J H hJ hper hH hnd).vertexJ i = J :=
+  (rfl)
+
+@[simp]
+theorem vertexH_const (i : Fin (n + 1)) : (const n J H hJ hper hH hnd).vertexH i = H :=
+  (rfl)
+
+/-- The pullback of a constant family along any morphism of `SimplexCategory` is the constant
+family with the same data. -/
+@[simp]
+theorem pullback_const (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+    (const n J H hJ hper hH hnd).pullback f = const m J H hJ hper hH hnd := by
+  ext : 1 <;> funext x <;> simp
+
+/-- A constant family has variation `0`: its Hamiltonian does not depend on the point of the
+simplex. -/
+@[simp]
+theorem variation_const : (const n J H hJ hper hH hnd).variation = 0 := by
+  rw [variation_def]
+  refine sum_eq_zero fun j _ ↦ ?_
+  have h (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
+      fderivWithin ℝ (Function.extend Subtype.val
+        (fun _ : orderPolytope (Fin n) ↦ H t y) 0) (orderPolytope (Fin n)) x = 0 := by
+    rw [fderivWithin_congr (f := fun _ ↦ H t y)
+      (fun z hz ↦ Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩)
+      (Subtype.val_injective.extend_apply _ _ x), fderivWithin_const_apply]
+  simp [h]
+
+end const
+
+/-- **Families of Floer data exist** over every simplex, in particular a `0`-simplex of
+`Floer.jh ω`, for a nondegenerate two-form `ω` on a compact boundaryless Hausdorff manifold: the
+constant family of a compatible structure and of the Hamiltonian `-(ε • F)`, constant in time, for
+a Morse function `F` and a small `ε > 0`. -/
+theorem nonempty [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsNondegenerate) (n : ℕ) :
+    Nonempty (JHSimplex ω n) := by
+  obtain ⟨J, hJ⟩ := hω.exists_compatible
+  obtain ⟨F, hF⟩ := exists_isMorse (I := I) (M := M)
+  obtain ⟨ε, hε, hnd⟩ := hω.exists_pos_forall_isNondegenerateFixedPt_timeDependentFlowOf_smul hF
+  have hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
+      (Function.uncurry fun (_ : ℝ) ↦ -(ε • F)) :=
+    ((contDiff_id.const_smul ε).neg.contMDiff.comp hF.contMDiff).comp contMDiff_snd
+  refine ⟨const n J (fun _ ↦ -(ε • F)) hJ (fun _ ↦ rfl) hH fun γ hγ ↦ ?_⟩
+  simp only [neg_neg] at hγ ⊢
+  exact hnd ε hε le_rfl γ hγ
 
 end JHSimplex
 
@@ -271,6 +410,292 @@ theorem jhObjEquiv_map_apply {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCa
   (rfl)
 
 end jh
+
+/-! ### The flow on a simplex -/
+
+section Flow
+
+open Real Filter
+open scoped Manifold Topology
+
+variable {n : ℕ}
+
+/-- The **flow field on the simplex**: the vector field on `Fin n → ℝ` whose coordinate `i` at
+`x` is `-π sin (π x i)`. On `orderPolytope (Fin n)` it vanishes exactly at the vertices
+(`simplexFlowField_eq_zero_iff`), and its flow is `simplexFlow n` (`hasDerivAt_simplexFlow`). -/
+noncomputable def simplexFlowField (n : ℕ) (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun i ↦ -π * sin (π * x i)
+
+@[simp]
+theorem simplexFlowField_apply (n : ℕ) (x : Fin n → ℝ) (i : Fin n) :
+    simplexFlowField n x i = -π * sin (π * x i) :=
+  (rfl)
+
+/-- The coordinate `i` of the flow field vanishes where `x i` is `0` or `1`. -/
+theorem simplexFlowField_apply_eq_zero {x : Fin n → ℝ} {i : Fin n} (h : x i = 0 ∨ x i = 1) :
+    simplexFlowField n x i = 0 := by
+  rcases h with h | h <;> simp [simplexFlowField_apply, h]
+
+/-- On the simplex `orderPolytope (Fin n)`, the flow field vanishes exactly at the vertices. -/
+theorem simplexFlowField_eq_zero_iff {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    simplexFlowField n x = 0 ↔ ∃ i, simplexVertex n i = x := by
+  rw [exists_simplexVertex_eq_iff, funext_iff]
+  refine ⟨fun h ↦ ⟨hx, fun k ↦ ?_⟩, fun h k ↦ simplexFlowField_apply_eq_zero (h.2 k)⟩
+  have hk := (mem_orderPolytope.1 hx).1 k
+  by_contra! hne
+  -- strictly between `0` and `1`, the sine of `π x k` is positive
+  have hsin : 0 < sin (π * x k) :=
+    sin_pos_of_pos_of_lt_pi (mul_pos pi_pos (lt_of_le_of_ne hk.1 (Ne.symm hne.1)))
+      (by nlinarith [pi_pos, lt_of_le_of_ne hk.2 hne.2])
+  have := h k
+  rw [simplexFlowField_apply, Pi.zero_apply] at this
+  nlinarith [pi_pos]
+
+/-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
+with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
+`(2 / π) arctan (exp (-π² s) tan (π y / 2))` for `y ≠ 1`, and the constant `1` for `y = 1`, where
+the tangent is not finite. Outside `[0, 1]` its values have no meaning. -/
+noncomputable def simplexFlowCoord (s y : ℝ) : ℝ :=
+  if y = 1 then 1 else 2 / π * arctan (exp (-π ^ 2 * s) * tan (π * y / 2))
+
+theorem simplexFlowCoord_def (s y : ℝ) : simplexFlowCoord s y =
+    if y = 1 then 1 else 2 / π * arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) :=
+  (rfl)
+
+@[simp]
+theorem simplexFlowCoord_one_right (s : ℝ) : simplexFlowCoord s 1 = 1 := by
+  simp [simplexFlowCoord_def]
+
+theorem simplexFlowCoord_of_ne_one (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
+    simplexFlowCoord s y = 2 / π * arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) := by
+  simp [simplexFlowCoord_def, hy]
+
+@[simp]
+theorem simplexFlowCoord_zero_right (s : ℝ) : simplexFlowCoord s 0 = 0 := by
+  simp [simplexFlowCoord_of_ne_one]
+
+theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    simplexFlowCoord s y ∈ Ico (0 : ℝ) 1 := by
+  have hpi := pi_pos
+  rw [simplexFlowCoord_of_ne_one s hy.2.ne]
+  have ha : 0 ≤ arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) :=
+    arctan_nonneg.2 (mul_nonneg (exp_pos _).le
+      (tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [hy.1]) (by nlinarith [hy.2])))
+  have h2 := arctan_lt_pi_div_two (exp (-π ^ 2 * s) * tan (π * y / 2))
+  refine ⟨by positivity, ?_⟩
+  rw [div_mul_eq_mul_div, div_lt_one hpi]
+  linarith
+
+theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    simplexFlowCoord s y ∈ Icc (0 : ℝ) 1 := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · simp
+  exact Ico_subset_Icc_self (simplexFlowCoord_mem_Ico s ⟨hy.1, lt_of_le_of_ne hy.2 h1⟩)
+
+/-- Along the flow, `tan (π y / 2)` is multiplied by `exp (-π² s)`. -/
+theorem tan_pi_mul_simplexFlowCoord_div_two (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
+    tan (π * simplexFlowCoord s y / 2) = exp (-π ^ 2 * s) * tan (π * y / 2) := by
+  have : ∀ a : ℝ, π * (2 / π * a) / 2 = a := fun a ↦ by field_simp
+  rw [simplexFlowCoord_of_ne_one s hy, this, tan_arctan]
+
+theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    simplexFlowCoord 0 y = y := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · exact simplexFlowCoord_one_right 0
+  have hpi := pi_pos
+  have hy1 := lt_of_le_of_ne hy.2 h1
+  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
+    arctan_tan (by nlinarith [hy.1]) (by nlinarith)]
+  field_simp
+
+/-- Following the flow for time `t` and then for time `s` is following it for time `s + t`. -/
+theorem simplexFlowCoord_simplexFlowCoord (s t : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    simplexFlowCoord s (simplexFlowCoord t y) = simplexFlowCoord (s + t) y := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · simp
+  rw [simplexFlowCoord_of_ne_one s
+      (simplexFlowCoord_mem_Ico t ⟨hy.1, lt_of_le_of_ne hy.2 h1⟩).2.ne,
+    tan_pi_mul_simplexFlowCoord_div_two t h1, simplexFlowCoord_of_ne_one _ h1, ← mul_assoc,
+    ← exp_add]
+  ring_nf
+
+/-- At each time, the flow is strictly increasing on `[0, 1]`. -/
+theorem strictMonoOn_simplexFlowCoord (s : ℝ) :
+    StrictMonoOn (simplexFlowCoord s) (Icc (0 : ℝ) 1) := by
+  intro a ha b hb hab
+  have ha' : a ∈ Ico (0 : ℝ) 1 := ⟨ha.1, hab.trans_le hb.2⟩
+  rcases eq_or_ne b 1 with rfl | hb1
+  · rw [simplexFlowCoord_one_right]
+    exact (simplexFlowCoord_mem_Ico s ha').2
+  have hpi := pi_pos
+  have hb1' := lt_of_le_of_ne hb.2 hb1
+  rw [simplexFlowCoord_of_ne_one s ha'.2.ne, simplexFlowCoord_of_ne_one s hb1]
+  refine mul_lt_mul_of_pos_left (arctan_strictMono (mul_lt_mul_of_pos_left ?_ (exp_pos _)))
+    (by positivity)
+  exact strictMonoOn_tan ⟨by nlinarith [ha.1], by nlinarith [ha'.2]⟩
+    ⟨by nlinarith [hb.1], by nlinarith⟩ (by nlinarith)
+
+theorem simplexFlowCoord_eq_zero_iff (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    simplexFlowCoord s y = 0 ↔ y = 0 := by
+  simpa using (strictMonoOn_simplexFlowCoord s).injOn.eq_iff hy
+    (show (0 : ℝ) ∈ Set.Icc 0 1 by norm_num)
+
+theorem simplexFlowCoord_eq_one_iff (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
+    simplexFlowCoord s y = 1 ↔ y = 1 := by
+  simpa using (strictMonoOn_simplexFlowCoord s).injOn.eq_iff hy
+    (show (1 : ℝ) ∈ Set.Icc 0 1 by norm_num)
+
+/-- The flow of an initial value in `[0, 1]` solves `ẏ = -π sin (π y)`. -/
+theorem hasDerivAt_simplexFlowCoord {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) (s : ℝ) :
+    HasDerivAt (fun s ↦ simplexFlowCoord s y) (-π * sin (π * simplexFlowCoord s y)) s := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · simpa using hasDerivAt_const s (1 : ℝ)
+  simp only [simplexFlowCoord_of_ne_one _ h1]
+  set T := tan (π * y / 2)
+  set w := exp (-π ^ 2 * s) * T
+  have hd := ((((hasDerivAt_id s).const_mul (-π ^ 2)).exp.mul_const T).arctan).const_mul (2 / π)
+  simp only [id] at hd
+  convert hd using 1
+  -- `sin (2 arctan w) = 2 w / (1 + w²)`
+  have hw : 0 < 1 + w ^ 2 := by positivity
+  have h2 : π * (2 / π * arctan w) = 2 * arctan w := by field_simp
+  rw [h2, sin_two_mul, sin_arctan, cos_arctan]
+  field_simp
+  rw [sq_sqrt hw.le]
+  simp only [w, neg_mul]
+  ring
+
+/-- The **flow on the simplex**: the flow of `simplexFlowField n` for time `s`, which acts on each
+coordinate by `simplexFlowCoord s`. It is the flow at the points of `orderPolytope (Fin n)`
+(`hasDerivAt_simplexFlow`, `simplexFlow_zero`, `simplexFlow_simplexFlow`), which it preserves
+(`simplexFlow_mem_orderPolytope`) together with each of its faces, where some coordinates are
+`0`, `1` or equal to each other (`simplexFlow_apply_eq_zero_iff`,
+`simplexFlow_apply_eq_one_iff`, `simplexFlow_apply_eq_apply_iff`). -/
+noncomputable def simplexFlow (n : ℕ) (s : ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun i ↦ simplexFlowCoord s (x i)
+
+@[simp]
+theorem simplexFlow_apply (n : ℕ) (s : ℝ) (x : Fin n → ℝ) (i : Fin n) :
+    simplexFlow n s x i = simplexFlowCoord s (x i) :=
+  (rfl)
+
+theorem simplexFlow_zero {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    simplexFlow n 0 x = x :=
+  funext fun i ↦ simplexFlowCoord_zero_left ((mem_orderPolytope.1 hx).1 i)
+
+theorem simplexFlow_simplexFlow (s t : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    simplexFlow n s (simplexFlow n t x) = simplexFlow n (s + t) x :=
+  funext fun i ↦ simplexFlowCoord_simplexFlowCoord s t ((mem_orderPolytope.1 hx).1 i)
+
+/-- The flow line of a point of the simplex solves the equation of `simplexFlowField n`. -/
+theorem hasDerivAt_simplexFlow {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) (s : ℝ) :
+    HasDerivAt (fun s ↦ simplexFlow n s x) (simplexFlowField n (simplexFlow n s x)) s :=
+  hasDerivAt_pi.2 fun i ↦ hasDerivAt_simplexFlowCoord ((mem_orderPolytope.1 hx).1 i) s
+
+/-- The flow on the simplex preserves the order of the coordinates of a point of the simplex. -/
+theorem simplexFlow_apply_le_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i j : Fin n) : simplexFlow n s x i ≤ simplexFlow n s x j ↔ x i ≤ x j :=
+  (strictMonoOn_simplexFlowCoord s).le_iff_le ((mem_orderPolytope.1 hx).1 i)
+    ((mem_orderPolytope.1 hx).1 j)
+
+theorem simplexFlow_apply_lt_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i j : Fin n) : simplexFlow n s x i < simplexFlow n s x j ↔ x i < x j :=
+  (strictMonoOn_simplexFlowCoord s).lt_iff_lt ((mem_orderPolytope.1 hx).1 i)
+    ((mem_orderPolytope.1 hx).1 j)
+
+theorem simplexFlow_apply_eq_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i j : Fin n) : simplexFlow n s x i = simplexFlow n s x j ↔ x i = x j :=
+  (strictMonoOn_simplexFlowCoord s).injOn.eq_iff ((mem_orderPolytope.1 hx).1 i)
+    ((mem_orderPolytope.1 hx).1 j)
+
+theorem simplexFlow_apply_eq_zero_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i : Fin n) : simplexFlow n s x i = 0 ↔ x i = 0 :=
+  simplexFlowCoord_eq_zero_iff s ((mem_orderPolytope.1 hx).1 i)
+
+theorem simplexFlow_apply_eq_one_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    (i : Fin n) : simplexFlow n s x i = 1 ↔ x i = 1 :=
+  simplexFlowCoord_eq_one_iff s ((mem_orderPolytope.1 hx).1 i)
+
+/-- The flow on the simplex preserves the simplex `orderPolytope (Fin n)`. -/
+theorem simplexFlow_mem_orderPolytope (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    simplexFlow n s x ∈ orderPolytope (Fin n) :=
+  mem_orderPolytope.2 ⟨fun i ↦ simplexFlowCoord_mem_Icc s ((mem_orderPolytope.1 hx).1 i),
+    fun i j hij ↦ (simplexFlow_apply_le_apply_iff s hx i j).2 ((mem_orderPolytope.1 hx).2 hij)⟩
+
+theorem mapsTo_simplexFlow (n : ℕ) (s : ℝ) :
+    MapsTo (simplexFlow n s) (orderPolytope (Fin n)) (orderPolytope (Fin n)) :=
+  fun _ hx ↦ simplexFlow_mem_orderPolytope s hx
+
+/-- The vertices of the simplex are fixed by the flow. -/
+@[simp]
+theorem simplexFlow_simplexVertex (n : ℕ) (s : ℝ) (i : Fin (n + 1)) :
+    simplexFlow n s (simplexVertex n i) = simplexVertex n i := by
+  ext k
+  simp [simplexVertex_apply, apply_ite]
+
+/-- As the time goes to `∞`, the flow of an initial value in `[0, 1)` tends to `0`. -/
+theorem tendsto_simplexFlowCoord_atTop {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
+    Tendsto (fun s ↦ simplexFlowCoord s y) atTop (𝓝 0) := by
+  simp only [simplexFlowCoord_of_ne_one _ hy.2.ne]
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atTop (𝓝 0) :=
+    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by nlinarith [pi_pos]))
+  have h := ((continuous_arctan.tendsto _).comp (hexp.mul_const (tan (π * y / 2)))).const_mul
+    (2 / π)
+  rwa [zero_mul, arctan_zero, mul_zero] at h
+
+/-- As the time goes to `-∞`, the flow of an initial value in `(0, 1]` tends to `1`. -/
+theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
+    Tendsto (fun s ↦ simplexFlowCoord s y) atBot (𝓝 1) := by
+  rcases eq_or_ne y 1 with rfl | h1
+  · simp
+  simp only [simplexFlowCoord_of_ne_one _ h1]
+  have hpi := pi_pos
+  have hT : 0 < tan (π * y / 2) :=
+    tan_pos_of_pos_of_lt_pi_div_two (by nlinarith [hy.1]) (by nlinarith [lt_of_le_of_ne hy.2 h1])
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s) * tan (π * y / 2)) atBot atTop :=
+    (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
+  have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
+  rwa [div_mul_div_comm, mul_comm 2 π, div_self (by positivity)] at h
+
+/-! #### The flow on the simplex as a maximal flow -/
+
+/-- The flow field on the simplex is smooth. -/
+theorem contDiff_simplexFlowField (n : ℕ) (k : WithTop ℕ∞) : ContDiff ℝ k (simplexFlowField n) :=
+  contDiff_pi.2 fun i ↦ contDiff_const.mul
+    (Real.contDiff_sin.comp (contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)))
+
+/-- The flow field on the simplex is a smooth section of the tangent bundle of `Fin n → ℝ`. -/
+theorem contMDiff_simplexFlowField (n : ℕ) (k : WithTop ℕ∞) :
+    ContMDiff 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, Fin n → ℝ).tangent k
+      (fun x ↦ (⟨x, simplexFlowField n x⟩ : TangentBundle 𝓘(ℝ, Fin n → ℝ) (Fin n → ℝ))) :=
+  contMDiff_vectorSpace_iff_contDiff.2 (contDiff_simplexFlowField n k)
+
+/-- The flow line of a point of the simplex is an integral curve of `simplexFlowField n`. -/
+theorem isMIntegralCurve_simplexFlow {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    IsMIntegralCurve (I := 𝓘(ℝ, Fin n → ℝ)) (fun s ↦ simplexFlow n s x)
+      (simplexFlowField n) :=
+  fun s ↦ (hasDerivAt_simplexFlow hx s).hasFDerivAt.hasMFDerivAt
+
+/-- At the points of the simplex, Tau Ceti's maximal flow `flowOf` of `simplexFlowField n` is the
+explicit flow `simplexFlow n`, at every time. -/
+theorem flowOf_simplexFlowField (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
+    flowOf (I := 𝓘(ℝ, Fin n → ℝ)) (simplexFlowField n) s x = simplexFlow n s x := by
+  simpa only [simplexFlow_zero hx] using
+    flowOf_eq_of_isMIntegralCurve (contMDiff_simplexFlowField n 1)
+      (isMIntegralCurve_simplexFlow hx) s
+
+/-- The flow on the simplex is jointly continuous in the time and the point of the simplex. -/
+theorem continuousOn_simplexFlow (n : ℕ) :
+    ContinuousOn (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
+      (univ ×ˢ orderPolytope (Fin n)) := by
+  -- the maximal flow is continuous on its domain, which contains `ℝ × orderPolytope (Fin n)`
+  refine ((contMDiffOn_flowOf (n := 1) le_rfl (contMDiff_simplexFlowField n 1)).continuousOn.mono
+    fun p hp ↦ mem_flowDomain.2 ?_).congr fun p hp ↦ (flowOf_simplexFlowField p.1 hp.2).symm
+  rw [(isMIntegralCurve_simplexFlow hp.2).maximalIntegralCurveInterval_eq_univ
+    (simplexFlow_zero hp.2)]
+  exact mem_univ _
+
+end Flow
 
 end Floer
 

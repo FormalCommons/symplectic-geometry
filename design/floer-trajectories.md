@@ -201,8 +201,8 @@ periodic orbits; nothing of this library but *Compatible structure space*
   `TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`,
   `TauCeti.interior_orderPolytope_nonempty` (in
   `Analysis/Convex/OrderPolytope.lean`), `simplexVertex_mem`, and the affine
-  map `simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
-  `SimplexCategory`, sending vertices to vertices
+  map `simplexCoordsMap f` of a map of vertices
+  `f : Fin (m + 1) → Fin (n + 1)`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).
 - `Floer.JHSimplex ω n`, a structure: a family `J` over `orderPolytope (Fin n)` of
   smooth almost complex structures on `M` tamed by `ω`
@@ -215,7 +215,7 @@ periodic orbits; nothing of this library but *Compatible structure space*
   smooth families of almost complex structures (as in
   `Floer/Transversality/Universal.lean`) and uses it if it is there. API:
   `@[ext]`, `JHSimplex.vertexJ`, `vertexH`, and `JHSimplex.pullback f`
-  along `simplexCoordsMap f` with `pullback_id`, `pullback_comp`,
+  along `simplexCoordsMap f.toOrderHom` with `pullback_id`, `pullback_comp`,
   `vertexH_pullback`.
 - `Floer.jh ω : SSet`, with `jh.obj ⦋n⦌ = JHSimplex ω n` and maps
   `pullback`. Main theorem, part of `4CBV7`:
@@ -288,7 +288,7 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `n - (Tau Ceti's CappedOrbit.grading of ⟨x, class of D⟩) + 2 * c h`,
   well defined by `RawCap.conleyZehnderIndex_vadd`, with `c` the first
   Chern number on spherical classes; with `grading_mk`,
-  `grading_vadd : grading (h +ᵥ p) = grading p + 2 * c h`, and
+  `grading_vadd : grading ⟨x, h +ᵥ q⟩ = grading ⟨x, q⟩ + 2 * c h`, and
   the normalization `Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`:
   for a Morse function $f$ there is $\varepsilon_0>0$ such that for
   $0<\varepsilon\le\varepsilon_0$ every orbit of $\varepsilon f$ is constant

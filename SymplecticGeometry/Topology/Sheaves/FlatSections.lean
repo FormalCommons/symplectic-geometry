@@ -15,9 +15,11 @@ public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
--- Public, so that files importing this one have `FundamentalGroupoid.map_obj` in `simp`, which
--- the value lemmas of flat sections of a pullback need (see the implementation notes).
+-- Public, so that files importing this one have `FundamentalGroupoid.map_obj` and the lemmas on
+-- the operations of the fibres of a pullback in `simp`, which the value lemmas of flat sections of
+-- a pullback need (see the implementation notes).
 public import SymplecticGeometry.AlgebraicTopology.FundamentalGroupoid.Basic
+public import SymplecticGeometry.AlgebraicTopology.LocalCoefficient.Pullback
 import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
@@ -127,11 +129,29 @@ their left-hand sides. Their left-hand sides mention the fibres `((pullback f).o
 their types, and Tau Ceti's `pullback_obj_obj` rewrites these to `L.obj ((map f).obj x)` only where
 they are not instance arguments, so that an ordinary `@[simp]` lemma no longer matches once `simp`
 has visited the subterms. After the rewrite, `FundamentalGroupoid.map_obj` brings the fibre types
-of the two sides to the same form, and `simp` can close the goal.
+of the two sides to the same form, so `simp` closes an equation between such a value and a value
+of a flat section of `L`. The same holds when `+`, `-` or `•` is applied to values on both
+sides, and for an equation with `0`: these terms keep their instance on the fibre of the pullback,
+which `simp` does not rewrite, and the `@[simp]` lemmas of
+`SymplecticGeometry/AlgebraicTopology/LocalCoefficient/Pullback.lean`, such as
+`pullback_obj_obj_zero` and `pullback_obj_obj_add`, replace it by that of the fibre of `L`.
 
 The lemmas that give the values of flat sections of the constant system, such as
 `coe_locallyConstantToFlatSubmodule_apply`, are `@[simp↓]` for the same reason: there Tau Ceti's
-`constantFunctor_obj_obj` rewrites the fibres `((constantFunctor Y).obj M).obj x` to `M`.
+`constantFunctor_obj_obj` rewrites the fibres `((constantFunctor Y).obj M).obj x` to `M`. That
+rewrite also stops Mathlib's `LinearEquiv.symm_apply_apply` and `LinearEquiv.apply_symm_apply`
+from matching the round trips of `locallyConstantEquivFlatSubmodule`, so these have `@[simp↓]`
+versions of their own, `locallyConstantEquivFlatSubmodule_symm_apply_apply` and
+`locallyConstantEquivFlatSubmodule_apply_symm_apply`.
+
+An equation between flat sections of the constant system needs more. `simp` also rewrites, by
+`constantFunctor_obj_obj`, the type that `=` carries as its first argument, and afterwards the type
+of `s` no longer agrees with that argument up to reducible unfolding; so `eq_self` does not apply,
+and `simp` leaves even `s = s` open. The `@[simp↓]` lemma
+`flatSubmodule_constantFunctor_eq_self_iff_true` closes `s = s` before that rewrite. For an equation
+`e (e.symm s) = t`, with `e = locallyConstantEquivFlatSubmodule M U`, the `@[simp↓]` lemma
+`locallyConstantEquivFlatSubmodule_apply_symm_apply_eq_iff` turns it into `s = t`, with the type of
+`=` still in its original form, so that the former lemma can close it when `t` is `s`.
 
 ## References
 
@@ -634,6 +654,29 @@ theorem flatSubmodulePullbackEquiv_symm_apply {f : C(X, Y)} (hf : IsEmbedding f)
       t.val x := by
   rw [← flatSubmodulePullbackEquiv_apply hf V, LinearEquiv.apply_symm_apply]
 
+-- `simp` closes equations between values of flat sections of a pullback with `•` and `+` applied
+-- (see the implementation notes).
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (c : k) (x : V) :
+    c • (flatSubmodulePullback f h s).val x = (c • s).val ⟨f x, h x.property⟩ := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s t : L.flatSubmodule U)
+    (x : V) :
+    (flatSubmodulePullback f h s).val x + (flatSubmodulePullback f h t).val x =
+      (s + t).val ⟨f x, h x.property⟩ := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (x : V) :
+    (flatSubmodulePullback f h s).val x = 0 ↔ s.val ⟨f x, h x.property⟩ = 0 := by
+  simp
+
+example (f : C(X, Y)) {U : Set Y} {V : Set X} (h : Set.MapsTo f V U) (s : L.flatSubmodule U)
+    (n : ℕ) (x : V) :
+    n • (flatSubmodulePullback f h s).val x = n • s.val ⟨f x, h x.property⟩ := by
+  simp
+
 end Submodule
 
 variable {X : TopCat.{v}}
@@ -706,6 +749,16 @@ theorem mem_flatSubmodule_constantFunctor_iff {U : Set Y}
   simp only [mem_flatSubmodule_iff, transport_constantFunctor]
   exact ⟨fun h x y ⟨γ⟩ ↦ h x y γ, fun h x y γ ↦ h x y ⟨γ⟩⟩
 
+/-- A flat section of the constant local system is equal to itself. -/
+-- A pre-simp lemma: see the implementation notes. Without it `simp` does not prove `s = s`.
+@[simp↓]
+theorem flatSubmodule_constantFunctor_eq_self_iff_true {U : Set Y}
+    (s : ((constantFunctor Y).obj M).flatSubmodule U) : s = s ↔ True :=
+  eq_self_iff_true s
+
+example {U : Set Y} (s : ((constantFunctor Y).obj M).flatSubmodule U) : s = s := by
+  simp
+
 /-- A locally constant function on any subset `U` is a flat section of the constant local system
 over `U`: it is constant along each path in `U`. -/
 theorem coe_mem_flatSubmodule_constantFunctor {U : Set Y} (f : LocallyConstant U M) :
@@ -761,6 +814,40 @@ theorem coe_locallyConstantEquivFlatSubmodule_symm_apply [LocallyPathConnectedSp
     (s : ((constantFunctor Y).obj M).flatSubmodule U) :
     ⇑((locallyConstantEquivFlatSubmodule M U).symm s) = s.val :=
   (rfl)
+
+/-- Sending a locally constant function to its flat section and back gives the function. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
+theorem locallyConstantEquivFlatSubmodule_symm_apply_apply [LocallyPathConnectedSpace U]
+    (f : LocallyConstant U M) :
+    (locallyConstantEquivFlatSubmodule M U).symm (locallyConstantEquivFlatSubmodule M U f) = f :=
+  (locallyConstantEquivFlatSubmodule M U).symm_apply_apply f
+
+/-- Sending a flat section to its locally constant function and back gives the flat section. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
+theorem locallyConstantEquivFlatSubmodule_apply_symm_apply [LocallyPathConnectedSpace U]
+    (s : ((constantFunctor Y).obj M).flatSubmodule U) :
+    locallyConstantEquivFlatSubmodule M U ((locallyConstantEquivFlatSubmodule M U).symm s) = s :=
+  (locallyConstantEquivFlatSubmodule M U).apply_symm_apply s
+
+/-- Sending a flat section `s` to its locally constant function and back gives a flat section
+`t` exactly when `s = t`. -/
+-- A pre-simp lemma: see the implementation notes.
+@[simp↓]
+theorem locallyConstantEquivFlatSubmodule_apply_symm_apply_eq_iff [LocallyPathConnectedSpace U]
+    (s t : ((constantFunctor Y).obj M).flatSubmodule U) :
+    locallyConstantEquivFlatSubmodule M U ((locallyConstantEquivFlatSubmodule M U).symm s) = t ↔
+      s = t := by
+  rw [locallyConstantEquivFlatSubmodule_apply_symm_apply]
+
+example [LocallyPathConnectedSpace U] (s : ((constantFunctor Y).obj M).flatSubmodule U) :
+    locallyConstantEquivFlatSubmodule M U ((locallyConstantEquivFlatSubmodule M U).symm s) = s := by
+  simp
+
+example [LocallyPathConnectedSpace U] (f : LocallyConstant U M) :
+    (locallyConstantEquivFlatSubmodule M U).symm (locallyConstantEquivFlatSubmodule M U f) = f := by
+  simp
 
 variable (Y) in
 /-- On any space, locally constant `M`-valued functions are flat sections of the constant local
