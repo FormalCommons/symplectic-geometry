@@ -25,7 +25,9 @@ crossings among them are the same in the induced subgraph as in the graph.
 An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the same length, and its
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
 between the images is the distance between the vertices, and `φ` preserves the relations
-`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`.
+`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. A map that is only injective on
+darts, from a tree to an acyclic graph, still preserves `TauCeti.SerreGraph.Crosses`: it carries
+the reduced path between two vertices to the reduced path between their images.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof.
@@ -54,6 +56,8 @@ starts the path to `a` does not start the path to `b`.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
+* `TauCeti.SerreGraph.Hom.crosses_mapV_iff`: a map that is injective on darts, from a tree to an
+  acyclic graph, preserves crossings of darts.
 * `TauCeti.SerreGraph.dist_eq_one_iff`: vertices at distance one are distinct joined vertices with
   nothing else between them.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
@@ -272,5 +276,23 @@ theorem ofIsBetween_equivV (hΓ : Γ.IsAcyclic) (hΔ : Δ.IsAcyclic) (f : Γ.V �
   (rfl)
 
 end TauCeti.SerreGraph.Iso
+
+namespace TauCeti.SerreGraph.Hom
+
+variable {Γ : SerreGraph} {Δ : SerreGraph} (f : Γ.Hom Δ)
+
+/-- **A map injective on darts from a tree to an acyclic graph preserves crossings.** The image
+of a dart `e` is crossed from `f u` to `f w` exactly when `e` is crossed from `u` to `w`. -/
+theorem crosses_mapV_iff (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.IsAcyclic)
+    {u w : Γ.V} {e : Γ.E} : Δ.Crosses (f.mapV u) (f.mapV w) (f.mapE e) ↔ Γ.Crosses u w e := by
+  -- The image of the reduced path from `u` to `w` is reduced, and has the images of its darts.
+  obtain ⟨p⟩ := hΓ.nonempty_path u w
+  have hp := Path.isReduced_reduce _ p
+  refine (hΔ.crosses_iff_mem_darts (f.isReduced_mapPath (fun _ _ _ h ↦ hf h) _ hp)).trans
+    (Iff.trans ?_ (hΓ.isAcyclic.crosses_iff_mem_darts hp).symm)
+  rw [Hom.darts_mapPath]
+  exact List.mem_map_of_injective hf
+
+end TauCeti.SerreGraph.Hom
 
 end

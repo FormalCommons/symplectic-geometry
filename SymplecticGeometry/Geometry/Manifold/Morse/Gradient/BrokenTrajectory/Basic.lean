@@ -44,8 +44,9 @@ two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` a
 
 ## Main declarations
 
-* `SymplecticGeometry.mem_criticalPoints_of_mem_brokenTrajectoryRecords_negGradientFlow`: the end
-  of a broken trajectory is a critical point.
+* `SymplecticGeometry.mem_criticalPoints_left_of_mem_brokenTrajectoryRecords_negGradientFlow` and
+  `SymplecticGeometry.mem_criticalPoints_right_of_mem_brokenTrajectoryRecords_negGradientFlow`:
+  the start and the end of a broken trajectory are critical points.
 * `SymplecticGeometry.trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords`:
   trajectories between distinct points are broken trajectories with one component.
 * `SymplecticGeometry.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords_of_forall_notMem`
@@ -83,13 +84,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ} {ι : Type*} {p r : M} {c : ι → ℝ}
 
+/-- **The start of a broken trajectory of the negative gradient flow is a critical point** of
+`f`, whatever the levels of the record. -/
+theorem mem_criticalPoints_left_of_mem_brokenTrajectoryRecords_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {w : ι → M}
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectoryRecords f p r c) :
+    p ∈ criticalPoints 𝓘(ℝ, E) f :=
+  (forall_negGradientFlow_eq_self_iff g hf).1
+    (Flow.apply_eq_of_mem_brokenTrajectoryRecords_left hw)
+
 /-- **The end of a broken trajectory of the negative gradient flow is a critical point** of `f`,
 whatever the levels of the record. -/
-theorem mem_criticalPoints_of_mem_brokenTrajectoryRecords_negGradientFlow
+theorem mem_criticalPoints_right_of_mem_brokenTrajectoryRecords_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {w : ι → M}
     (hw : w ∈ (negGradientFlow g hf).brokenTrajectoryRecords f p r c) :
     r ∈ criticalPoints 𝓘(ℝ, E) f :=
-  (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.apply_eq_of_mem_brokenTrajectoryRecords hw)
+  (forall_negGradientFlow_eq_self_iff g hf).1
+    (Flow.apply_eq_of_mem_brokenTrajectoryRecords_right hw)
 
 /-- **Trajectories of the negative gradient flow are broken trajectories with one component**,
 between distinct points `p` and `r`. These need not be assumed critical: the ends of a trajectory
@@ -114,13 +125,11 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords_of_forall_n
       (negGradientFlow g hf).trajectoryRecords f p r c := by
   refine Subset.antisymm (fun w hw ↦ ?_)
     (trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf hpr c)
-  obtain ⟨k, x, -, hx0, -, hxc, -⟩ := Flow.mem_brokenTrajectoryRecords.1 hw
-  have hp := (forall_negGradientFlow_eq_self_iff g hf).1 (hx0 ▸ hxc 0)
-  have hr := mem_criticalPoints_of_mem_brokenTrajectoryRecords_negGradientFlow g hf hw
   rwa [Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
     (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
     (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-    (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
+    (Flow.apply_eq_of_mem_brokenTrajectoryRecords_left hw)
+    (Flow.apply_eq_of_mem_brokenTrajectoryRecords_right hw) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c] at hw
 
 /-! ### The spaces of broken trajectories of the negative gradient flow -/
