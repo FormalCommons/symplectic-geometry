@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.D
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
@@ -77,6 +78,7 @@ noncomputable section
 
 open AlgebraicTopology Bundle CategoryTheory Module Set TauCeti
 open scoped Manifold ContDiff LinearAlgebra.Projectivization TauCeti.ComplexManifold
+  VectorBundle.ComplexToReal
 
 namespace SymplecticGeometry
 
@@ -193,8 +195,6 @@ def divisorNormalOrientation :
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
   letI := (divisorRealEmbedding c).normalSpaceVectorBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
-  letI : VectorBundle ℝ ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ)) :=
-    VectorBundle.restrictScalars ℝ ℂ ℂ _
   ((VectorBundleOrientation.complex ℂ
       (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ))).reindex
       (finCongr Complex.two_mul_finrank_self : Fin (2 * finrank ℂ ℂ) ≃ Fin 2)).comap
@@ -206,8 +206,6 @@ theorem divisorNormalOrientation_def :
       (Complex.finrank_real_eq_finrank_pi_succ_sub n)
     letI := (divisorRealEmbedding c).normalSpaceVectorBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_pi_succ_sub n)
-    letI : VectorBundle ℝ ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ)) :=
-      VectorBundle.restrictScalars ℝ ℂ ℂ _
     divisorNormalOrientation c =
       ((VectorBundleOrientation.complex ℂ
           (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ))).reindex
@@ -232,8 +230,6 @@ theorem orientation_map_eq_divisorNormalOrientation {ℓ : ℙ ℂ (Fin (n + 1) 
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
   let := (divisorRealEmbedding c).normalSpaceVectorBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
-  let : VectorBundle ℝ ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ)) :=
-    VectorBundle.restrictScalars ℝ ℂ ℂ _
   have hm' : m.toLinearEquiv = (Complex.orthonormalBasisOneI.repr.symm.toLinearEquiv.trans
       (e.restrictScalars ℝ)).trans (divisorNormalEquiv c ℓ).symm.toLinearEquiv := by
     ext w
@@ -326,8 +322,6 @@ theorem exceptionalClass_restrict_divisor_eq_complexEulerClass :
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
   let := (divisorRealEmbedding c).normalSpaceVectorBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_pi_succ_sub n)
-  let : VectorBundle ℝ ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ)) :=
-    VectorBundle.restrictScalars ℝ ℂ ℂ _
   rw [exceptionalClass_def, (divisorRealEmbedding c).dualClass_restrict_eq_eulerClass (m := 1),
     divisorNormalOrientation_def, VectorBundleOrientation.eulerClass_comap_id,
     complexEulerClass_def]

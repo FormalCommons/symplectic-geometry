@@ -693,26 +693,26 @@ def baseProdIso : base.obj (prodObj P Q) ≅
 lemma totalProdIso_hom_fst :
     TopPair.Hom.fst (totalProdIso P Q).hom =
       TopCat.ofHom (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
-        (totalSpaceProdHomeomorph P Q).toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (totalSpaceProdHomeomorph P Q).toContinuousMap :=
+  TopPair.ofSubsetIso_hom_fst _ _
 
 lemma totalProdIso_inv_fst :
     TopPair.Hom.fst (totalProdIso P Q).inv =
       TopCat.ofHom (X := (totalSpace P ⊗ Q.fst : TopCat.{u}))
-        (totalSpaceProdHomeomorph P Q).symm.toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (totalSpaceProdHomeomorph P Q).symm.toContinuousMap :=
+  TopPair.ofSubsetIso_inv_fst _ _
 
 lemma baseProdIso_hom_fst :
     TopPair.Hom.fst (baseProdIso P Q).hom =
       TopCat.ofHom (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
-        (baseSpaceProdHomeomorph P Q).toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_hom _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (baseSpaceProdHomeomorph P Q).toContinuousMap :=
+  TopPair.ofSubsetIso_hom_fst _ _
 
 lemma baseProdIso_inv_fst :
     TopPair.Hom.fst (baseProdIso P Q).inv =
       TopCat.ofHom (X := (baseSpace P ⊗ Q.fst : TopCat.{u}))
-        (baseSpaceProdHomeomorph P Q).symm.toContinuousMap := by
-  exact (congrArg TopPair.Hom.fst (TopPair.ofSubsetIso_inv _ _)).trans (TopPair.ofSubsetMap_fst _ _)
+        (baseSpaceProdHomeomorph P Q).symm.toContinuousMap :=
+  TopPair.ofSubsetIso_inv_fst _ _
 
 lemma totalProdIso_hom_fst_apply (x : (forget.obj (total.obj (prodObj P Q))).fst) :
     TopPair.Hom.fst (totalProdIso P Q).hom x = totalSpaceProdHomeomorph P Q x :=
