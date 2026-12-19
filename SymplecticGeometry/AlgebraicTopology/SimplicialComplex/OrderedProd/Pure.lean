@@ -24,6 +24,8 @@ product. Purity passes to the product on the vertex type `α ×ₗ β` through t
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.mem_orderedProd_of_subset_product`: a nonempty chain of `s ×ˢ t`,
+  for faces `s` of `K` and `t` of `L`, is a face of `K.orderedProd L`.
 * `PreAbstractSimplicialComplex.exists_superset_mem_orderedProd`: a face of `K.orderedProd L`
   in `s ×ˢ t`, for faces `s` of `K` and `t` of `L`, lies in a face of `K.orderedProd L` in
   `s ×ˢ t` with `#s + #t - 1` vertices.
@@ -51,6 +53,19 @@ namespace PreAbstractSimplicialComplex
 variable {α β : Type*} [LinearOrder α] [LinearOrder β]
   {K : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β} {k l : ℕ}
 
+/-- A nonempty chain of `s ×ˢ t`, for faces `s` of `K` and `t` of `L`, is a face of
+`K.orderedProd L`. -/
+theorem mem_orderedProd_of_subset_product {s : Finset α} {t : Finset β} {σ : Finset (α × β)}
+    (hs : s ∈ K) (ht : t ∈ L) (hσst : σ ⊆ s ×ˢ t) (hσne : σ.Nonempty)
+    (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) : σ ∈ K.orderedProd L := by
+  refine mem_orderedProd_iff.mpr ⟨?_, ?_, hσ⟩
+  · exact (K.isRelLowerSet_faces hs).2 (fun x hx => by
+      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
+      exact (mem_product.mp (hσst hp)).1) (hσne.image _)
+  · exact (L.isRelLowerSet_faces ht).2 (fun x hx => by
+      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
+      exact (mem_product.mp (hσst hp)).2) (hσne.image _)
+
 /-- A chain of `s ×ˢ t`, for faces `s` of `K` and `t` of `L`, lies in a face of `K.orderedProd L`
 contained in `s ×ˢ t` with `#s + #t - 1` vertices. -/
 theorem exists_superset_mem_orderedProd {s : Finset α} {t : Finset β} {σ : Finset (α × β)}
@@ -60,13 +75,7 @@ theorem exists_superset_mem_orderedProd {s : Finset α} {t : Finset β} {σ : Fi
   have htne := (L.isRelLowerSet_faces ht).1
   obtain ⟨τ, hστ, hτst, hτ, hτc⟩ := hσ.exists_superset_subset_product_card_eq hσst hsne htne
   have hτne : τ.Nonempty := card_pos.mp (by have := hsne.card_pos; have := htne.card_pos; omega)
-  refine ⟨τ, mem_orderedProd_iff.mpr ⟨?_, ?_, hτ⟩, hστ, hτst, hτc⟩
-  · exact (K.isRelLowerSet_faces hs).2 (fun x hx => by
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-      exact (mem_product.mp (hτst hp)).1) (hτne.image _)
-  · exact (L.isRelLowerSet_faces ht).2 (fun x hx => by
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-      exact (mem_product.mp (hτst hp)).2) (hτne.image _)
+  exact ⟨τ, mem_orderedProd_of_subset_product hs ht hτst hτne hτ, hστ, hτst, hτc⟩
 
 /-- The staircase product of a pure `k`-complex and a pure `l`-complex is pure of dimension
 `k + l`. -/

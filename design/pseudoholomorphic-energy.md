@@ -206,7 +206,7 @@ real singular cohomology.
    orientation). The homology statements then use `o.toHomologicalOrientation`
    if $s=1$ and `(-o).toHomologicalOrientation` if $s=-1$, and that issue
    records the outcome in this file. Outcome: $s=-1$
-   (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, in
+   (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`, in
    `LocalHomology/Orientation/StdSimplex.lean`), so the homology statements
    use `(-o).toHomologicalOrientation`. The comparison is proved for surfaces
    only: the milestone needs nothing more, and only the local lemma depends
@@ -442,9 +442,9 @@ defines nothing.
   Chern–Weil formula).
 - Recorded: $s=-1$. For `p` in the interior of `fullSimplex 2`, the class
   of the standard simplex in $H_2(\mathbb R^2,\mathbb R^2\setminus\{p\})$ is
-  minus the local orientation at `p` of
-  `(Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation`
-  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, and
+  minus the local orientation at `p` of `HomologicalOrientation.euclideanSpace 2`,
+  which is `(Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation`
+  (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`, and
   `TopPair.relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart` for
   the identity chart), in `LocalHomology/Orientation/StdSimplex.lean`. So the
   correctly signed homological orientation is
