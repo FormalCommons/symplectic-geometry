@@ -21458,7 +21458,7 @@ on `X` and needs no finite dimension.
   a family over `N = ℝ` and transversality at every
   `t ∈ Icc a b`, `exists_pos_forall_surjective_sectionLinearization`
   gives `δ > 0` with transversality at every `t ∈ Ioo (a - δ) (b + δ)`,
-  by Mathlib's `IsCompact.eventually_forall_of_forall_eventually` and the
+  by Tau Ceti's `TauCeti.isOpen_forall_prodMk_mem` and the
   library's `IsOpen.exists_pos_Ioo_subset_of_Icc_subset`. 200 lines.
 - 29z3, `Geometry/Manifold/VectorBundle/ZeroSet/SpaceTime.lean`: the
   zero set in space-time. For `s : ℝ → Π x, E' x`, jointly `C^∞` over

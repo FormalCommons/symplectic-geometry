@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.Order.NhdsSet
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
-import SymplecticGeometry.Topology.Compactness.Compact
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # Transversality to the zero section is open in a family of sections
@@ -30,7 +30,7 @@ Away from the zero set there is nothing to prove, and a continuous section that 
 at a point does not vanish nearby (`SymplecticGeometry.VectorBundle.eventually_ne_zero`).
 
 For a compact `X` and a family over `ℝ` that is transverse at every time of `[a, b]`, the times
-of transversality form an open set (`IsCompact.isOpen_setOfPred_forall_prodMk_mem`),
+of transversality form an open set (`TauCeti.isOpen_forall_prodMk_mem`),
 so they contain `(a - δ, b + δ)` for some `δ > 0`
 (`SymplecticGeometry.exists_pos_forall_surjective_sectionLinearization`).
 
@@ -129,8 +129,7 @@ theorem exists_pos_forall_surjective_sectionLinearization [CompactSpace X]
     Surjective (sectionLinearization (F := F') J id (s p.1) p.2)}
   have hU : IsOpen U := isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization hsm
   -- The times of transversality form an open set, since `X` is compact.
-  have hW : IsOpen {t : ℝ | ∀ x, (t, x) ∈ U} := by
-    simpa only [mem_univ, forall_const] using isCompact_univ.isOpen_setOfPred_forall_prodMk_mem hU
+  have hW : IsOpen {t : ℝ | ∀ x, (t, x) ∈ U} := isOpen_forall_prodMk_mem continuous_id hU
   exact hW.exists_pos_Ioo_subset_of_Icc_subset hs
 
 end Real

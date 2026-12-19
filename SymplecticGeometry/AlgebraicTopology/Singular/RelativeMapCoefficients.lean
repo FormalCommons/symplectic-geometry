@@ -91,11 +91,23 @@ def singularHomologyFunctorCompIso (n : ℕ) :
 /-- The component at a pair `P` of `TopPair.singularHomologyFunctorCompIso` is
 `TopPair.singularHomologyMapCoefficientsIso`, up to the identification of the value of
 `TopPair.singularHomologyFunctor` at `P` with `P.singularHomology`. -/
+@[simp]
 lemma singularHomologyFunctorCompIso_hom_app (n : ℕ) :
     (singularHomologyFunctorCompIso F R n).hom.app P =
       F.map (eqToHom (singularHomologyFunctor_obj P R n)) ≫
         (P.singularHomologyMapCoefficientsIso F R n).hom ≫
         eqToHom (singularHomologyFunctor_obj P (F.obj R) n).symm := by
+  simp [singularHomologyFunctorCompIso, singularHomologyMapCoefficientsIso_def, eqToHom_map]
+
+/-- The inverse of `TopPair.singularHomologyFunctorCompIso` at a pair `P` is that of
+`TopPair.singularHomologyMapCoefficientsIso`, up to the identification of the value of
+`TopPair.singularHomologyFunctor` at `P` with `P.singularHomology`. -/
+@[simp]
+lemma singularHomologyFunctorCompIso_inv_app (n : ℕ) :
+    (singularHomologyFunctorCompIso F R n).inv.app P =
+      eqToHom (singularHomologyFunctor_obj P (F.obj R) n) ≫
+        (P.singularHomologyMapCoefficientsIso F R n).inv ≫
+        F.map (eqToHom (singularHomologyFunctor_obj P R n).symm) := by
   simp [singularHomologyFunctorCompIso, singularHomologyMapCoefficientsIso_def, eqToHom_map]
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is compatible with the quotient maps from the
