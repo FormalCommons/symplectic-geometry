@@ -14,6 +14,9 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import TauCeti.Geometry.Manifold.Morse.Generic.Basic
+import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 
 /-!
 # The simplicial set of Floer data
@@ -43,6 +46,15 @@ and the families form the simplicial set `Floer.jh ω`. The number `Floer.JHSimp
 is the sum over the coordinates of the suprema of the partial derivatives of `H` along the
 simplex.
 
+The constant family `Floer.JHSimplex.const` carries one compatible structure and one
+nondegenerate Hamiltonian at every point of the simplex. On a compact boundaryless Hausdorff
+manifold with a nondegenerate two-form such data exist (`Floer.JHSimplex.nonempty`): a compatible
+structure by Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`, and a
+Hamiltonian `-(ε • F)`, for a Morse function `F` given by Tau Ceti's `TauCeti.exists_isMorse`
+and a small `ε > 0`, by
+`exists_pos_forall_isNondegenerateFixedPt_timeDependentFlowOf_smul` of Tau Ceti, in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`.
+
 The flow lines on the simplex that index broken Floer trajectories are those of the vector field
 `Floer.simplexFlowField n`, `x ↦ (-π sin (π x i))_i`, which vanishes on the simplex exactly at
 the vertices (`Floer.simplexFlowField_eq_zero_iff`). Each coordinate of a flow line solves
@@ -57,9 +69,16 @@ it preserves the simplex and the order of the coordinates, and so each face of t
 * `Floer.JHSimplex ω n`, its data at the vertices `Floer.JHSimplex.vertexJ`,
   `Floer.JHSimplex.vertexH`, and its pullback `Floer.JHSimplex.pullback f`;
 * `Floer.JHSimplex.variation σ`;
+* `Floer.JHSimplex.const`, the constant family;
 * `Floer.jh ω`, the simplicial set of families of Floer data, and the equivalence
   `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`;
 * `Floer.simplexFlowField n` and its flow `Floer.simplexFlow n`.
+
+## Main results
+
+* `Floer.JHSimplex.nonempty`: on a compact boundaryless Hausdorff manifold with a nondegenerate
+  two-form there is a family of Floer data over every simplex, in particular a `0`-simplex of
+  `Floer.jh ω`.
 
 ## References
 
@@ -246,6 +265,98 @@ theorem variation_def (σ : JHSimplex ω n) :
 theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
     Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
+/-- The **constant family** of Floer data over the `n`-simplex: the structure `J` and the
+time-dependent Hamiltonian `H` at every point. It asks of `J` that it be compatible with `ω`, and
+of `H` that it be smooth jointly in time and space, `1`-periodic in time, and that every
+`1`-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` start at a nondegenerate fixed
+point of the time-one map. -/
+noncomputable def const (n : ℕ) (J : SmoothAlmostComplexStructure I M) (H : ℝ → M → ℝ)
+    (hJ : ω.Compatible J) (hper : ∀ t, H (t + 1) = H t)
+    (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry H))
+    (hnd : ∀ γ ∈ periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+      IsNondegenerateFixedPt I (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H t)) 0 1)
+        (γ 0)) :
+    JHSimplex ω n where
+  J _ := J
+  H _ := H
+  tames _ := hJ.tames
+  periodic _ := hper
+  exists_contDiffOn_J := ⟨fun _ ↦ J, fun _ ↦ rfl, fun α ↦
+    (Floer.contDiffOn_almostComplexInChartAt_const J α).mono (prod_mono (subset_univ _) subset_rfl)⟩
+  exists_contMDiffOn_H := by
+    refine ⟨fun _ ↦ H, fun _ ↦ rfl, ?_⟩
+    have hg : ContMDiff (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (𝓘(ℝ).prod I) (⊤ : ℕ∞)
+        (fun p : ((Fin n → ℝ) × ℝ) × M ↦ (p.1.2, p.2)) :=
+      (contDiff_snd.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
+    exact (hH.comp hg).contMDiffOn
+  eventually_J_eq _ := Filter.Eventually.of_forall fun _ ↦ rfl
+  eventually_H_eq _ := Filter.Eventually.of_forall fun _ ↦ rfl
+  compatible _ := hJ
+  nondegenerate _ := hnd
+
+section const
+
+variable (J : SmoothAlmostComplexStructure I M) (H : ℝ → M → ℝ) (hJ : ω.Compatible J)
+  (hper : ∀ t, H (t + 1) = H t) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry H))
+  (hnd : ∀ γ ∈ periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+    IsNondegenerateFixedPt I (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H t)) 0 1)
+      (γ 0))
+
+@[simp]
+theorem const_J (x : orderPolytope (Fin n)) : (const n J H hJ hper hH hnd).J x = J :=
+  (rfl)
+
+@[simp]
+theorem const_H (x : orderPolytope (Fin n)) : (const n J H hJ hper hH hnd).H x = H :=
+  (rfl)
+
+@[simp]
+theorem vertexJ_const (i : Fin (n + 1)) : (const n J H hJ hper hH hnd).vertexJ i = J :=
+  (rfl)
+
+@[simp]
+theorem vertexH_const (i : Fin (n + 1)) : (const n J H hJ hper hH hnd).vertexH i = H :=
+  (rfl)
+
+/-- The pullback of a constant family along any morphism of `SimplexCategory` is the constant
+family with the same data. -/
+@[simp]
+theorem pullback_const (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+    (const n J H hJ hper hH hnd).pullback f = const m J H hJ hper hH hnd := by
+  ext : 1 <;> funext x <;> simp
+
+/-- A constant family has variation `0`: its Hamiltonian does not depend on the point of the
+simplex. -/
+@[simp]
+theorem variation_const : (const n J H hJ hper hH hnd).variation = 0 := by
+  rw [variation_def]
+  refine sum_eq_zero fun j _ ↦ ?_
+  have h (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
+      fderivWithin ℝ (Function.extend Subtype.val
+        (fun _ : orderPolytope (Fin n) ↦ H t y) 0) (orderPolytope (Fin n)) x = 0 := by
+    rw [fderivWithin_congr (f := fun _ ↦ H t y)
+      (fun z hz ↦ Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩)
+      (Subtype.val_injective.extend_apply _ _ x), fderivWithin_const_apply]
+  simp [h]
+
+end const
+
+/-- **Families of Floer data exist** over every simplex, in particular a `0`-simplex of
+`Floer.jh ω`, for a nondegenerate two-form `ω` on a compact boundaryless Hausdorff manifold: the
+constant family of a compatible structure and of the Hamiltonian `-(ε • F)`, constant in time, for
+a Morse function `F` and a small `ε > 0`. -/
+theorem nonempty [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsNondegenerate) (n : ℕ) :
+    Nonempty (JHSimplex ω n) := by
+  obtain ⟨J, hJ⟩ := hω.exists_compatible
+  obtain ⟨F, hF⟩ := exists_isMorse (I := I) (M := M)
+  obtain ⟨ε, hε, hnd⟩ := hω.exists_pos_forall_isNondegenerateFixedPt_timeDependentFlowOf_smul hF
+  have hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞)
+      (Function.uncurry fun (_ : ℝ) ↦ -(ε • F)) :=
+    ((contDiff_id.const_smul ε).neg.contMDiff.comp hF.contMDiff).comp contMDiff_snd
+  refine ⟨const n J (fun _ ↦ -(ε • F)) hJ (fun _ ↦ rfl) hH fun γ hγ ↦ ?_⟩
+  simp only [neg_neg] at hγ ⊢
+  exact hnd ε hε le_rfl γ hγ
 
 end JHSimplex
 

@@ -109,8 +109,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
   orbit by `h` raises its action by the area of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`: the action on the class of a smooth
   cap.
-* `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`: translating a capped orbit by a spherical
-  class `h` raises its grading by `2 c₁(h)`.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`: translating the disc class of a capped
+  orbit by a spherical class `h` raises its grading by `2 c₁(h)`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.toCappedOrbit_vadd`,
   `SymplecticGeometry.Floer.DiscCappedOrbit.action_eq_neg_action_toCappedOrbit`,
   `SymplecticGeometry.Floer.DiscCappedOrbit.grading_eq_sub_grading_toCappedOrbit`: the comparison
@@ -528,13 +528,14 @@ theorem grading_discClass_mk
     CappedOrbit.grading_def, Equiv.apply_symm_apply, SphericalCapClass.grading_def,
     SphericalCapClass.conleyZehnderIndex_mk, rawCapConleyZehnderIndex_def]
 
-/-- **The recapping law of the grading.** Translating a capped orbit by a spherical class `h`
-raises its grading by `2 c₁(h)`. -/
+/-- **The recapping law of the grading.** Translating the disc class `q` of a capped orbit
+`⟨x, q⟩` by a spherical class `h` raises its grading by `2 c₁(h)`. -/
 @[simp]
-theorem grading_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
-    grading hX hω hH chern hc (h +ᵥ p) = grading hX hω hH chern hc p + 2 * chern h := by
-  obtain ⟨x, q⟩ := p
-  rw [Sigma.vadd_mk, grading, grading, InducedAddTorsor.lift_vadd, vadd_eq_add]
+theorem grading_vadd
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (h : sphericalClasses M 1) (q : DiscClass x) :
+    grading hX hω hH chern hc ⟨x, h +ᵥ q⟩ = grading hX hω hH chern hc ⟨x, q⟩ + 2 * chern h := by
+  rw [grading, grading, InducedAddTorsor.lift_vadd, vadd_eq_add]
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
   ring
 
@@ -552,7 +553,7 @@ theorem grading_eq_sub_grading_toCappedOrbit [PathConnectedSpace M]
           (fun t ↦ (hH t).neg) hc (toCappedOrbit area chern p) := by
   obtain ⟨x, q⟩ := p
   obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
-  rw [← Sigma.vadd_mk, grading_vadd, toCappedOrbit_vadd, toCappedOrbit_mk, Sigma.vadd_mk,
+  rw [grading_vadd, ← Sigma.vadd_mk, toCappedOrbit_vadd, toCappedOrbit_mk, Sigma.vadd_mk,
     CappedOrbit.grading_vadd, DiscClass.toOrbitCapClass_mk,
     grading_discClass_mk hX hω hH chern hc area]
   simp [PeriodGroup.degree_apply]

@@ -66,6 +66,9 @@ a field which agrees on an open `U ⊆ e.source` with the pullback of a field `Z
 pullback by `0` (`TauCeti.extendSectionByZero`) gives such a field on the whole manifold
 (`VectorField.exists_forall_eq_mpullback_and_mpullback_symm_eventuallyEq`).
 
+Over any model, `TauCeti.vectorFieldChartDerivative_neg` says that Tau Ceti's chart derivative
+`TauCeti.vectorFieldChartDerivative` of `-V` at a point is the negative of that of `V`.
+
 For a chart `e` of the maximal atlas over any model with corners, at a point whose image has the
 model range as a neighbourhood, `VectorField.mpullback_extend_symm_apply_eq_mfderiv` is Tau Ceti's
 `VectorField.mpullback_extChartAt_symm_apply_eq_mfderiv` for `e.extend I` in place of an
@@ -113,6 +116,15 @@ value `V x` at the chart image of `x`. -/
 theorem VectorField.mpullback_extChartAt_symm_self (V : (x : M) → TangentSpace I x) (x : M) :
     mpullback 𝓘(𝕜, E) I (extChartAt I x).symm V (extChartAt I x x) = V x := by
   simpa [I.range_eq_univ, mpullbackWithin_univ] using mpullbackWithin_extChartAt_symm_self V x
+
+omit [I.Boundaryless] in
+/-- The chart derivative of `-V` is the negative of the chart derivative of `V`. -/
+@[simp]
+theorem TauCeti.vectorFieldChartDerivative_neg (V : (x : M) → TangentSpace I x) (x : M) :
+    TauCeti.vectorFieldChartDerivative I (-V) x = -TauCeti.vectorFieldChartDerivative I V x := by
+  rw [TauCeti.vectorFieldChartDerivative_def, TauCeti.vectorFieldChartDerivative_def,
+    mpullback_neg, ← ContinuousLinearMap.toLinearMap_neg]
+  exact congrArg _ (fderiv_neg (f := (mpullback 𝓘(𝕜, E) I (extChartAt I x).symm V : E → E)))
 
 variable [IsManifold I 1 M]
 
