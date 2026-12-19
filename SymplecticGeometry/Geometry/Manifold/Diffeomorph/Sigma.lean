@@ -91,6 +91,32 @@ theorem sigmaCongr_apply (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M'
     sigmaCongr σ e x = ⟨σ x.1, e x.1 x.2⟩ := by
   rw [sigmaCongr, coe_trans, Function.comp_apply, sigmaCongrRight_apply, sigmaCongrLeft_apply]
 
+/-- For components `M' j = N (f j)` restricted from a family `N` along `f : ι' → κ`, the image in
+`Σ k, N k` under `Sigma.map f` of the point `sigmaCongr σ e x` is the point `e x.1 x.2` of the copy
+of `N (f (σ x.1))`. Unlike `sigmaCongr_apply`, both sides lie in `Σ k, N k`, a type that does not
+involve the indices `ι'`, so this rewrites under further maps out of `Σ k, N k`. -/
+theorem sigmaMap_sigmaCongr_apply {κ : Type*} {N : κ → Type*} [∀ k, TopologicalSpace (N k)]
+    [∀ k, ChartedSpace H' (N k)] (f : ι' → κ) (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ N (f (σ i)))
+    (x : Σ i, M i) :
+    Sigma.map f (fun _ ↦ id) (sigmaCongr (M' := fun j ↦ N (f j)) σ e x) =
+      ⟨f (σ x.1), e x.1 x.2⟩ := by
+  rw [sigmaCongr_apply, Sigma.map_mk, id_eq]
+
+/-- Along the restriction `σ.subtypeEquiv h : Subtype p ≃ Subtype q` of an equivalence
+`σ : κ ≃ κ'`, with components `N j` of the target indexed by the underlying index `j : κ'`, the
+point `sigmaCongr (σ.subtypeEquiv h) e x` has underlying point `e x.1 x.2` of the copy of
+`N (σ x.1)`. The family `e` is given with values in `N (σ i)`, so this rewrites where `e` has that
+type, which `sigmaCongr` accepts only after unfolding `Equiv.subtypeEquiv`. -/
+@[simp]
+theorem sigmaMap_sigmaCongr_subtypeEquiv_apply {κ κ' : Type*} {p : κ → Prop} {q : κ' → Prop}
+    {M : Subtype p → Type*} [∀ i, TopologicalSpace (M i)] [∀ i, ChartedSpace H (M i)]
+    {N : κ' → Type*} [∀ k, TopologicalSpace (N k)] [∀ k, ChartedSpace H' (N k)] (σ : κ ≃ κ')
+    (h : ∀ a, p a ↔ q (σ a)) (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ N (σ i)) (x : Σ i, M i) :
+    Sigma.map Subtype.val (fun _ ↦ id)
+        (sigmaCongr (M' := fun j : Subtype q ↦ N j) (σ.subtypeEquiv h) e x) =
+      ⟨σ x.1, e x.1 x.2⟩ :=
+  sigmaMap_sigmaCongr_apply Subtype.val (σ.subtypeEquiv h) e x
+
 /-- The underlying equivalence of the diffeomorphism along `σ` is `Equiv.sigmaCongr`. -/
 @[simp]
 theorem sigmaCongr_toEquiv (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' (σ i)) :
@@ -125,8 +151,9 @@ theorem sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm {v₁ v₂ :
           (fun i ↦ Diffeomorph.refl I (M i.val.val) n) x) : Σ i : {i // i ≠ v₂}, M i) =
       Sigma.map Subtype.val (fun _ ↦ id)
         (Sigma.map Subtype.val (fun _ ↦ id) x : Σ i : {i // i ≠ v₁}, M i) := by
-  -- `Diffeomorph.sigmaCongr_apply` cannot be rewritten under `Sigma.map`, whose type depends on
-  -- the indices; both sides are `⟨x.1.1.1, x.2⟩` once it is applied.
+  -- Neither `sigmaCongr_apply` nor `sigmaMap_sigmaCongr_apply` rewrites here: the identity
+  -- diffeomorphisms form a family along `Equiv.subtypeNeSubtypeNeComm hne` only after unfolding
+  -- it. Both sides are `⟨x.1.1.1, x.2⟩` once `sigmaCongr_apply` is applied.
   exact (congrArg
     (fun z ↦ Sigma.map Subtype.val (fun _ ↦ id)
       (Sigma.map Subtype.val (fun _ ↦ id) z : Σ i : {i // i ≠ v₂}, M i))
