@@ -116,21 +116,24 @@ variable {B : Type w} [TopologicalSpace B] (b : B)
 depth `t < 1 / 2`. -/
 def toLowerAt (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
     TopPair.ofSubset ({b}ᶜ : Set (TopCat.of B)) ⟶ lowerPair b :=
-  TopPair.ofHom
-    (TopCat.ofHom ⟨fun m ↦ ⟨(m, t), ht⟩, (continuous_id.prodMk continuous_const).subtype_mk _⟩)
-    (TopCat.ofHom ⟨fun m ↦ ⟨(m.val, t), ht, fun h ↦ m.property h.1⟩,
-      (continuous_subtypeVal.prodMk continuous_const).subtype_mk _⟩) rfl
+  TopTriple.ofSubsetInnerPairMap (X := TopCat.of (B × Ico (0 : ℝ) 1)) inter_subset_left
+    (TopCat.ofHom ⟨fun m ↦ (m, t), by fun_prop⟩) (fun _ ↦ ht) (fun _ hm ↦ ⟨ht, fun h ↦ hm h.1⟩)
 
 /-- The first component of `TauCeti.CollarModel.toLowerAt b t ht` is `m ↦ (m, t)`. -/
 lemma toLowerAt_fst (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
     TopPair.Hom.fst (toLowerAt b t ht) =
-      TopCat.ofHom ⟨fun m ↦ ⟨(m, t), ht⟩, (continuous_id.prodMk continuous_const).subtype_mk _⟩ :=
-  (rfl)
+      TopCat.ofHom ⟨fun m ↦ ⟨(m, t), ht⟩,
+        (continuous_id.prodMk continuous_const).subtype_mk _⟩ := by
+  ext m
+  rw [toLowerAt]
+  exact Subtype.ext (TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ _)
 
 /-- The inclusion at depth `t` followed by the projection is the identity of `(B, B ∖ {b})`. -/
 lemma toLowerAt_comp_fromLower (t : Ico (0 : ℝ) 1) (ht : (t : ℝ) < 1 / 2) :
     toLowerAt b t ht ≫ fromLower b = 𝟙 _ :=
-  TopPair.hom_ext_of_fst _ rfl
+  -- `fromLower` comes from Tau Ceti's file without a lemma for its first component, so the
+  -- remaining equality is closed by unfolding it.
+  TopPair.hom_ext_of_fst _ (by rw [TopPair.Hom.fst_comp, toLowerAt_fst]; rfl)
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 
@@ -387,9 +390,11 @@ lemma singularHomologyMap_collarSlicePairHom_of_lt (t : Ico (0 : ℝ) 1) (ht : (
         (CollarModel.toLowerAt z t ht)
         (CollarModel.lowerPairMap z ≫ TopTriple.innerPair.map (CollarModel.collarTripleMap hc z)) :=
     -- The first components agree pointwise by definition, once `lowerPairMap_fst` exposes the
-    -- inclusion that `TopPair.ofInclusionMap` hides.
+    -- inclusion that `TopPair.ofInclusionMap` hides, and `toLowerAt_fst` the slice that
+    -- `TopTriple.ofSubsetInnerPairMap` hides.
     TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst]
+      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, CollarModel.lowerPairMap_fst,
+        CollarModel.toLowerAt_fst]
       ext m
       rw [← Subtype.coe_inj, collarSlicePairHom_fst_apply]
       rfl)

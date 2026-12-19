@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.CurveFamily
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # The vertical linearization at a fixed point as a linear map
@@ -119,7 +118,7 @@ theorem variation_fstPoint_eq {d : NodalGluing.FlagPairData ι Flag C}
       (mfderiv 𝓘(ℝ) I g 0 (1 : ℝ) : E') = mfderiv 𝓘(ℝ) I g' 0 (1 : ℝ) := by
     subst hg
     rfl
-  rw [variation_def, variation_def]
+  rw [variation_eq_mfderiv, variation_eq_mfderiv]
   exact key _ _ h
 
 /-- The vector field of a realized pair agrees at the two points of each node. -/
@@ -139,7 +138,7 @@ theorem isRealizedAt_zero {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     IsRealizedAt I d u₀ e₀ 0 := by
   refine isRealizedAt_iff.2 ⟨fun _ ↦ u₀, fun _ ↦ e₀, rfl, rfl, isSmoothFamily_const hu₀,
     contDiff_const, fun _ f ↦ hn f, fun z ↦ ?_, deriv_const 0 e₀⟩
-  rw [variation_def, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
+  rw [variation_eq_mfderiv, mfderiv_const, Prod.fst_zero, Pi.zero_apply]
   exact zero_apply _
 
 /-- The realized pairs are closed under scalars: if `(ξ, ė)` is realized by `t ↦ (u t, e t)`,
@@ -155,25 +154,6 @@ theorem IsRealizedAt.smul {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i
     -- The two sides use the scalar actions on two tangent spaces of `M`, both that of `E'`.
     rfl
   · rw [deriv_comp_mul_left, mul_zero, hė, Prod.smul_snd]
-
-/-- **The variation of a smooth family is a smooth section.** On each component `C i`, the
-variation of a smooth family, as a vector field along `u 0`, is a smooth map into the tangent
-bundle of `M`: it is the partial derivative in `t` of the jointly smooth map
-`(t, y) ↦ u t ⟨i, y⟩` at `t = 0`. -/
-theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
-    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) (i : ι) :
-    ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
-      (⟨u 0 ⟨i, y⟩, variation I u ⟨i, y⟩⟩ : TangentBundle I M) := by
-  -- the partial derivative in the second factor of `(y, t) ↦ u t ⟨i, y⟩` on the constant unit
-  -- vector of `ℝ`, restricted to `t = 0`
-  have hf : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ)) I ∞ fun q : C i × ℝ ↦ u q.2 ⟨i, q.1⟩ :=
-    (isSmoothFamily_iff.1 hu i).comp (contMDiff_snd.prodMk contMDiff_fst)
-  have h := (hf.contMDiffOn (s := Set.univ)).contMDiffOn_totalSpaceMk_mfderiv_snd_apply
-    isOpen_univ (A := fun _ ↦ (1 : ℝ))
-    (((contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℝ ↦ (1 : ℝ))).2 contDiff_const).comp
-      contMDiff_snd).contMDiffOn (m := ∞) le_rfl
-  simp only [variation_def]
-  exact (contMDiffOn_univ.1 h).comp (contMDiff_id.prodMk contMDiff_const)
 
 /-- The vector field of a realized pair is, on each component `C i`, a smooth section of the
 tangent bundle of `M` along `u₀`. -/
@@ -205,8 +185,8 @@ theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold
     (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i)
   refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
     funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
-    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_, fun z ↦ (variation_def _ z).trans
-    (hF1 _), ?_⟩
+    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
+    fun z ↦ (variation_eq_mfderiv _ z).trans (hF1 _), ?_⟩
   · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
       congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
     exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))
