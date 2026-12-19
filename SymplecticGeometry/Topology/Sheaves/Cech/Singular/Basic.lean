@@ -60,6 +60,12 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   products: `cechSingularBicomplexXLift` builds maps from a module into it out of their
   components, and `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
   its elements and such maps through the components `(cechSingularBicomplexπ L U p a).f q`.
+* `SymplecticGeometry.cechSingularBicomplexMap L U L' V r φ hφ`: the map of double complexes
+  from `U` with values in `L` to a family `V` of opens of another space with values in `L'`,
+  assembled factor by factor from a reindexing `r` of tuples and maps `φ p b` from the factor of
+  `r ∘ b` to the factor of `b` that commute with restriction (`cechSingularBicomplexMap_π`).
+  The coefficient, refinement and pullback maps of
+  `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Functoriality` are built with it.
 * `SymplecticGeometry.cechSingularBicomplexRowIso L U q`: the row of the double complex in
   singular degree `q` is, with identity components, the alternating coface map complex of the
   cosimplicial module of degree `q` cochains. It is the general comparison
@@ -387,6 +393,54 @@ lemma cechSingularBicomplex_d_f_apply (p q : ℕ) (b : Fin (p + 2) → ι)
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularBicomplex_d_π,
     ← HomologicalComplex.eval_map, Functor.map_sum]
   simp
+
+section Map
+
+variable {Y' : TopCat.{v}} (L' : LocalCoefficientSystem.{u, v, w} R Y') {κ : Type v}
+  (V : κ → Opens Y') (r : κ → ι)
+
+/-- The map of double complexes from the family `U` with values in `L` to the family `V` with
+values in `L'` assembled factor by factor: its factor at a tuple `b` of indices of `V` is the
+factor of the tuple `r ∘ b` of indices of `U` followed by `φ p b`
+(`cechSingularBicomplexMap_π`). It commutes with the Čech differentials because the maps `φ`
+commute with the restrictions `subsetCochainComplexPullback` along every map of tuples `g`. -/
+def cechSingularBicomplexMap
+    (φ : ∀ (p : ℕ) (b : Fin (p + 1) → κ),
+      restrictCochainComplex L (openCoverTupleIntersection U (r ∘ b)) ⟶
+        restrictCochainComplex L' (openCoverTupleIntersection V b))
+    (hφ : ∀ (m n : ℕ) (b : Fin (n + 1) → κ) (g : Fin (m + 1) → Fin (n + 1)),
+      subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp U (r ∘ b) g) ≫
+          φ n b =
+        φ m (b ∘ g) ≫
+          subsetCochainComplexPullback L' (openCoverTupleIntersection_subset_comp V b g)) :
+    cechSingularBicomplex L U ⟶ cechSingularBicomplex L' V where
+  f p := cechSingularBicomplexLift L' V p fun b ↦ cechSingularBicomplexπ L U p (r ∘ b) ≫ φ p b
+  comm' := by
+    rintro p _ rfl
+    ext b : 1
+    simp only [Category.assoc, cechSingularBicomplex_d_π, cechSingularBicomplexLift_π_assoc,
+      cechSingularBicomplexLift_π, Preadditive.comp_sum, Preadditive.comp_zsmul,
+      cechSingularBicomplex_d_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp, hφ,
+      Function.comp_assoc]
+
+/-- On the factor of a tuple `b` of indices of `V`, the map `cechSingularBicomplexMap` is the
+factor of `r ∘ b` followed by `φ p b`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexMap_π
+    (φ : ∀ (p : ℕ) (b : Fin (p + 1) → κ),
+      restrictCochainComplex L (openCoverTupleIntersection U (r ∘ b)) ⟶
+        restrictCochainComplex L' (openCoverTupleIntersection V b))
+    (hφ : ∀ (m n : ℕ) (b : Fin (n + 1) → κ) (g : Fin (m + 1) → Fin (n + 1)),
+      subsetCochainComplexPullback L (openCoverTupleIntersection_subset_comp U (r ∘ b) g) ≫
+          φ n b =
+        φ m (b ∘ g) ≫
+          subsetCochainComplexPullback L' (openCoverTupleIntersection_subset_comp V b g))
+    (p : ℕ) (b : Fin (p + 1) → κ) :
+    (cechSingularBicomplexMap L U L' V r φ hφ).f p ≫ cechSingularBicomplexπ L' V p b =
+      cechSingularBicomplexπ L U p (r ∘ b) ≫ φ p b :=
+  cechSingularBicomplexLift_π L' V p _ b
+
+end Map
 
 /-- The row of the double complex in singular degree `q` is the alternating coface map complex
 of the cosimplicial module `cechSingularCosimplicial L U ⋙ HomologicalComplex.eval _ _ q` of
