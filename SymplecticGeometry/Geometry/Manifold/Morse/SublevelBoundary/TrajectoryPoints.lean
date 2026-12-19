@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
-public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import TauCeti.Topology.Homeomorph.CompactQuotient
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The attaching sphere of a Morse cell is a level slice of the unstable manifold
@@ -151,9 +151,7 @@ noncomputable def morseCellMapSphereHomeomorph :
 theorem coe_morseCellMapSphereHomeomorph_apply (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
     (hX.morseCellMapSphereHomeomorph φ hφ hk hkp hε hdisc w : M) =
       φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w := by
-  rw [morseCellMapSphereHomeomorph, Homeomorph.trans_apply, IsCompact.imageHomeomorph_apply]
-  -- Mathlib has no lemma that applies `Homeomorph.setCongr`, which leaves the point unchanged.
-  rfl
+  simp [morseCellMapSphereHomeomorph, IsCompact.imageHomeomorph_apply]
 
 end IsAdaptedPseudoGradient
 
