@@ -12,8 +12,11 @@ public import TauCeti.Geometry.Manifold.MFDeriv.FixedPoint
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyRescale
 import SymplecticGeometry.Order.Interval.Finset.Fin
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
@@ -58,7 +61,13 @@ and a small `ε > 0`, by
 
 The Hamiltonians of families over the faces of the `(n + 1)`-simplex that agree where the faces
 meet extend to a periodic family over the simplex that is smooth there
-(`Floer.JHSimplex.exists_extension_H`).
+(`Floer.JHSimplex.exists_extension_H`). A tame family of structures over the `(n + 1)`-simplex,
+smooth in the charts and restricting to the structures of such families on the faces, can be made
+equal near each vertex to its structure there without changing it on the faces
+(`Floer.JHSimplex.exists_J_eventually_eq_vertex`): near a vertex `v` its Cayley coordinate
+relative to the structure at `v` is multiplied by `1 - χ v`, for cutoffs `χ v` with disjoint
+supports given by `SymplecticGeometry.exists_contDiff_pairwise_disjoint_tsupport`, by
+`TauCeti.SmoothTwoForm.Compatible.exists_smul_cayleyCoord_family`.
 
 The flow lines on the simplex that index broken Floer trajectories are those of the vector field
 `Floer.simplexFlowField n`, `x ↦ (-π sin (π x i))_i`, which vanishes on the simplex exactly at
@@ -439,6 +448,114 @@ theorem exists_extension_H (σ : Fin (n + 2) → JHSimplex ω n)
     rw [← coe_simplexCoordsRestrict]
     simp only [Subtype.coe_prop, ↓reduceDIte, Subtype.coe_eta, Hb]
     exact simplexBoundaryExtension_simplexCoordsRestrict_succAbove hσ i y
+
+/-- **Making a family of tame structures constant near the vertices, keeping the faces.** Let
+`J` be a family of smooth almost complex structures over the `(n + 1)`-simplex, tamed by `ω`,
+with an extension to `Fin (n + 1) → ℝ` that is smooth in the charts on the simplex (the form of
+`JHSimplex.exists_contDiffOn_J`), and whose restriction to the face `i` is the family of `σ i`.
+Then there is a family `J''` with the same three properties that is equal, near each vertex `v`,
+to the structure `J v` at that vertex.
+
+Near `v` it is the structure whose Cayley coordinate relative to `J v` is `1 - χ v` times that of
+`J`, for a cutoff `χ v` equal to `1` near `v`; on the faces near `v` the structures are already
+`J v`, so they do not change. -/
+theorem exists_J_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
+    {J : orderPolytope (Fin (n + 1)) → SmoothAlmostComplexStructure I M}
+    (hJt : ∀ x, ω.Tames (J x))
+    (hJs : ∃ J' : (Fin (n + 1) → ℝ) → SmoothAlmostComplexStructure I M,
+      (∀ x : orderPolytope (Fin (n + 1)), J' x = J x) ∧
+      ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+        (Floer.almostComplexInChartAt I α fun z ↦ (J' z).almostComplexStructureAt)
+        (orderPolytope (Fin (n + 1)) ×ˢ (extChartAt I α).target))
+    (hJσ : ∀ i y, J (simplexCoordsRestrict i.succAbove y) = (σ i).J y) :
+    ∃ J'' : orderPolytope (Fin (n + 1)) → SmoothAlmostComplexStructure I M,
+      (∀ x, ω.Tames (J'' x)) ∧
+      (∃ J' : (Fin (n + 1) → ℝ) → SmoothAlmostComplexStructure I M,
+        (∀ x : orderPolytope (Fin (n + 1)), J' x = J'' x) ∧
+        ∀ α : M, ContDiffOn ℝ (⊤ : ℕ∞)
+          (Floer.almostComplexInChartAt I α fun z ↦ (J' z).almostComplexStructureAt)
+          (orderPolytope (Fin (n + 1)) ×ˢ (extChartAt I α).target)) ∧
+      (∀ i y, J'' (simplexCoordsRestrict i.succAbove y) = (σ i).J y) ∧
+      ∀ v, ∀ᶠ x in 𝓝 (simplexVertexPt (n + 1) v), J'' x = J (simplexVertexPt (n + 1) v) := by
+  classical
+  obtain ⟨J', hJ'J, hJ's⟩ := hJs
+  -- near `v`, the faces carry the structure at `v`
+  have hN := eventually_forall_simplexCoordsMap_succAbove_eq_imp (G := J)
+    (g := fun i y ↦ (σ i).J y) hJσ (fun i w ↦ (σ i).eventually_J_eq w)
+  obtain ⟨χ, hχs, hχ01, hχ1, hχN, hχd⟩ :=
+    exists_contDiff_pairwise_disjoint_tsupport (simplexVertex_injective (n + 1)) hN
+  -- the structure at each vertex is compatible, as that of a vertex of a face through it
+  have hcomp : ∀ v, ω.Compatible (J (simplexVertexPt (n + 1) v)) := by
+    intro v
+    obtain ⟨w, hw⟩ := Fin.exists_succAbove_eq (Fin.succAbove_ne v 0).symm
+    rw [← hw, ← simplexCoordsRestrict_vertex, hJσ]
+    exact (σ _).compatible w
+  have hJ'S : ∀ z ∈ orderPolytope (Fin (n + 1)), ω.Tames (J' z) := fun z hz ↦ by
+    simpa only [hJ'J ⟨z, hz⟩] using hJt ⟨z, hz⟩
+  choose B _ hBt hB1 hB0 hBJ hBs using fun v ↦
+    (hcomp v).exists_smul_cayleyCoord_family hJ'S hJ's (κ := fun x ↦ 1 - χ v x)
+      (contDiff_const.sub (hχs v)).contDiffOn
+      fun z _ ↦ ⟨sub_nonneg.2 (hχ01 v z).2, sub_le_self _ (hχ01 v z).1⟩
+  -- the blend at `v` replaces `J'` near `v`
+  set U : Fin (n + 2) → Set (Fin (n + 1) → ℝ) := fun v ↦ ⋂ w, ⋂ (_ : w ≠ v), (tsupport (χ w))ᶜ
+  have hUo : ∀ v, IsOpen (U v) := fun v ↦
+    isOpen_iInter_of_finite fun w ↦ isOpen_iInter_of_finite fun _ ↦
+      (isClosed_tsupport _).isOpen_compl
+  have hU : ∀ v z, z ∈ tsupport (χ v) → z ∈ U v := by
+    intro v z hz
+    simp only [U, mem_iInter, mem_compl_iff]
+    exact fun w hw hzw ↦ (hχd hw).ne_of_mem hzw hz rfl
+  set K : (Fin (n + 1) → ℝ) → SmoothAlmostComplexStructure I M := fun z ↦
+    if h : ∃ v, z ∈ tsupport (χ v) then B h.choose z else J' z
+  have hcover : ∀ z, ∃ v, z ∈ U v := by
+    intro z
+    by_cases h : ∃ v, z ∈ tsupport (χ v)
+    · exact ⟨h.choose, hU _ _ h.choose_spec⟩
+    · refine ⟨0, ?_⟩
+      simp only [U, mem_iInter, mem_compl_iff]
+      exact fun w _ hw ↦ h ⟨w, hw⟩
+  have hKB : ∀ v, ∀ z ∈ orderPolytope (Fin (n + 1)), z ∈ U v → K z = B v z := by
+    intro v z hz hzU
+    simp only [K]
+    split_ifs with h
+    · have : h.choose = v := by
+        by_contra hne
+        simp only [U, mem_iInter, mem_compl_iff] at hzU
+        exact hzU _ hne h.choose_spec
+      rw [this]
+    · refine (hB1 v z hz ?_).symm
+      simp [image_eq_zero_of_notMem_tsupport fun hv ↦ h ⟨v, hv⟩]
+  refine ⟨fun x ↦ K x, fun x ↦ ?_, ⟨K, fun _ ↦ rfl, fun α ↦ ?_⟩, fun i y ↦ ?_, fun v ↦ ?_⟩
+  · obtain ⟨v, hv⟩ := hcover x
+    dsimp only
+    rw [hKB v x x.property hv]
+    exact hBt v x x.property
+  · intro q hq
+    obtain ⟨v, hv⟩ := hcover q.1
+    refine (hBs v α q hq).congr_of_eventuallyEq ?_ ?_
+    · filter_upwards [inter_mem_nhdsWithin _ (((hUo v).preimage continuous_fst).mem_nhds hv)]
+        with p hp
+      simp only [Floer.almostComplexInChartAt_almostComplexStructureAt,
+        hKB v p.1 hp.1.1 hp.2]
+    · simp only [Floer.almostComplexInChartAt_almostComplexStructureAt, hKB v q.1 hq.1 hv]
+  · obtain ⟨v, hv⟩ := hcover (simplexCoordsRestrict i.succAbove y)
+    have hzS := (simplexCoordsRestrict i.succAbove y).property
+    dsimp only
+    rw [hKB v _ hzS hv, ← hJσ, ← hJ'J]
+    by_cases hz : (simplexCoordsRestrict i.succAbove y : Fin (n + 1) → ℝ) ∈ tsupport (χ v)
+    · have hJv : J' (simplexCoordsRestrict i.succAbove y) = J (simplexVertexPt (n + 1) v) := by
+        rw [hJ'J, hJσ]
+        exact hχN v hz i y (coe_simplexCoordsRestrict _ _).symm
+      rw [hBJ v _ hzS hJv, hJv]
+    · exact hB1 v _ hzS (by rw [image_eq_zero_of_notMem_tsupport hz, sub_zero])
+  · have h1 : ∀ᶠ x : orderPolytope (Fin (n + 1)) in 𝓝 (simplexVertexPt (n + 1) v),
+        χ v x = 1 :=
+      (continuous_subtypeVal.tendsto (simplexVertexPt (n + 1) v)).eventually (hχ1 v)
+    filter_upwards [h1] with x hx
+    have hxs : (x : Fin (n + 1) → ℝ) ∈ tsupport (χ v) :=
+      subset_tsupport _ (by simp [Function.mem_support, hx])
+    rw [hKB v x x.property (hU v x hxs)]
+    exact hB0 v x x.property (by simp [hx])
 
 end JHSimplex
 
