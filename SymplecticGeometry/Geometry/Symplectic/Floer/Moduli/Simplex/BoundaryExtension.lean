@@ -79,7 +79,8 @@ private theorem faces_apply_eq_apply {X : Type*} {n : ℕ} (f : (∂Δ[n + 1] : 
     SimplicialObject.δ_def] at hf
   have := congrArg (fun τ ↦ d τ w) (congrArg (jhObjEquiv ω m) hf)
   simp only [jhObjEquiv_map_apply, hd] at this
-  -- `⇑(δ k).toOrderHom` is `k.succAbove` by definition (`SimplexCategory.coe_δ`)
+  -- `⇑(δ k).toOrderHom` is `k.succAbove` by definition (`SimplexCategory.coe_δ`); the instance
+  -- arguments of `coe_δ` differ syntactically from those here, so it does not rewrite
   exact this
 
 /-- **Maps from the boundary of a simplex into the simplicial set of Floer data extend to the
