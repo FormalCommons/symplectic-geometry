@@ -24,6 +24,9 @@ These are the maps that the coherence of a flow module composes.
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
   identity on the others. The `_nil` and `_cons` lemmas compute them by recursion on the prefix.
+* `FlowModule.listProdMap_comp_listProdMap`, `FlowModule.listFaceMap_comp_listFaceMap`,
+  `FlowModule.listProdMap_comp_listFaceMap` and `FlowModule.listFaceMap_comp_listProdMap`: two
+  of these maps commute when they act on disjoint entries of a list.
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
   `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
@@ -120,6 +123,80 @@ lemma listFaceMap_cons (a : Triple P) (pre post : List (Triple P)) {t t' : Tripl
     W.listFaceMap (a :: pre) post h = W.obj a ◁ W.listFaceMap pre post h := by
   simp [listFaceMap_def]
 
+/-! ### One-step maps on disjoint entries commute
+
+On a list `pre ++ x ++ mid ++ y ++ post`, where `x` and `y` are each two adjacent entries (for a
+product map) or one entry (for a face map), the map on `x` followed by the map on `y` is the map
+on `y` followed by the map on `x`. The two composites go between the same products only up to
+`List.append_assoc`, so they are compared through `eqToHom`s. By `listProdMap_cons` and
+`listFaceMap_cons` the proofs reduce to an empty prefix, where this is the interchange law
+`whisker_exchange`. -/
+
+/-- Product maps on disjoint pairs of adjacent entries of a list of triples commute. -/
+lemma listProdMap_comp_listProdMap (pre mid post : List (Triple P))
+    {t t₁ t₂ u u₁ u₂ : Triple P} (h : t.IsProd t₁ t₂) (h' : u.IsProd u₁ u₂) :
+    W.listProdMap pre (mid ++ u₁ :: u₂ :: post) h ≫ eqToHom (by simp) ≫
+        W.listProdMap (pre ++ t :: mid) post h' ≫ eqToHom (by simp) =
+      eqToHom (by simp) ≫ W.listProdMap (pre ++ t₁ :: t₂ :: mid) post h' ≫ eqToHom (by simp) ≫
+        W.listProdMap pre (mid ++ u :: post) h := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listProdMap_nil, List.cons_append, listProdMap_cons,
+      eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
+    rw [← whisker_exchange, ← associator_inv_naturality_right_assoc]
+  | cons a pre ih =>
+    simp only [List.cons_append, listProdMap_cons]
+    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
+/-- Face maps on disjoint entries of a list of triples commute. -/
+lemma listFaceMap_comp_listFaceMap (pre mid post : List (Triple P))
+    {t t' u u' : Triple P} {k k' : ℕ} (h : t.IsFace k t') (h' : u.IsFace k' u') :
+    W.listFaceMap pre (mid ++ u' :: post) h ≫ eqToHom (by simp) ≫
+        W.listFaceMap (pre ++ t :: mid) post h' ≫ eqToHom (by simp) =
+      eqToHom (by simp) ≫ W.listFaceMap (pre ++ t' :: mid) post h' ≫ eqToHom (by simp) ≫
+        W.listFaceMap pre (mid ++ u :: post) h := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listFaceMap_nil, List.cons_append, listFaceMap_cons,
+      eqToHom_refl, Category.id_comp, Category.comp_id]
+    rw [← whisker_exchange]
+  | cons a pre ih =>
+    simp only [List.cons_append, listFaceMap_cons]
+    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
+/-- A product map on two adjacent entries of a list of triples commutes with a face map on a
+later entry. -/
+lemma listProdMap_comp_listFaceMap (pre mid post : List (Triple P))
+    {t t₁ t₂ u u' : Triple P} {k : ℕ} (h : t.IsProd t₁ t₂) (h' : u.IsFace k u') :
+    W.listProdMap pre (mid ++ u' :: post) h ≫ eqToHom (by simp) ≫
+        W.listFaceMap (pre ++ t :: mid) post h' ≫ eqToHom (by simp) =
+      eqToHom (by simp) ≫ W.listFaceMap (pre ++ t₁ :: t₂ :: mid) post h' ≫ eqToHom (by simp) ≫
+        W.listProdMap pre (mid ++ u :: post) h := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listProdMap_nil, List.cons_append, listFaceMap_cons,
+      eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
+    rw [← whisker_exchange, ← associator_inv_naturality_right_assoc]
+  | cons a pre ih =>
+    simp only [List.cons_append, listProdMap_cons, listFaceMap_cons]
+    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
+/-- A face map on one entry of a list of triples commutes with a product map on two adjacent
+later entries. -/
+lemma listFaceMap_comp_listProdMap (pre mid post : List (Triple P))
+    {t t' u u₁ u₂ : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : u.IsProd u₁ u₂) :
+    W.listFaceMap pre (mid ++ u₁ :: u₂ :: post) h ≫ eqToHom (by simp) ≫
+        W.listProdMap (pre ++ t :: mid) post h' ≫ eqToHom (by simp) =
+      eqToHom (by simp) ≫ W.listProdMap (pre ++ t' :: mid) post h' ≫ eqToHom (by simp) ≫
+        W.listFaceMap pre (mid ++ u :: post) h := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listFaceMap_nil, List.cons_append, listProdMap_cons,
+      eqToHom_refl, Category.id_comp, Category.comp_id]
+    rw [← whisker_exchange]
+  | cons a pre ih =>
+    simp only [List.cons_append, listProdMap_cons, listFaceMap_cons]
+    simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
 /-! ### Products along a stratum -/
 
 /-- The object of a flow module along a stratum `s`: the monoidal product, in order, of the

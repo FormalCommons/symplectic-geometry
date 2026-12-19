@@ -29,9 +29,7 @@ squares of the Morse index `λ`.
   the descending cell is the set of points of the source whose normalized coordinates `u` have
   `‖u‖² ≤ r² / 2` and `u k = 0` for `k ≥ λ`.
 * `TauCeti.MorseChart.take_normalizedCoord_eq_zero_iff`: when the index is `m`, the first `m`
-  normalized coordinates vanish exactly when the coordinates of negative weight do, and
-  `TauCeti.MorseChart.apply_eq_add_norm_sq_of_take_eq_zero`: where they vanish, `f` is `f x`
-  plus the square of the norm of the normalized chart.
+  normalized coordinates vanish exactly when the coordinates of negative weight do.
 * `TauCeti.MorseChart.negativeExtend_mem_target_of_negativeDisc_subset`: if the closed disc of
   radius `√ε` in the first `λ` normalized coordinates lies in the target of the normalized
   chart, the closed ball of radius `√(2ε)` in the coordinates of negative weight lies in the
@@ -172,20 +170,6 @@ theorem take_normalizedCoord_eq_zero_iff {m : ℕ} (hm : manifoldMorseIndex 𝓘
   rw [φ.weight_sort_apply, normalizedCoord_apply, mul_eq_zero, inv_eq_zero,
     or_iff_right (by positivity)]
   split_ifs with hj <;> simp [hj]
-
-/-- **`f` on the stable coordinate plane of a normalized chart.** When the Morse index is `m` and
-the first `m` normalized coordinates of a point `y` of the chart source vanish, `f y` is the
-critical value plus the square of the norm of the normalized chart at `y`. -/
-theorem apply_eq_add_norm_sq_of_take_eq_zero {m : ℕ} (hm : manifoldMorseIndex 𝓘(ℝ, E) f x = m)
-    (hmE : m ≤ Module.finrank ℝ E) {y : M} (hy : y ∈ φ.toChart.source)
-    (h0 : EuclideanSpace.take hmE (φ.normalizedChart y) = 0) :
-    f y = f x + ‖φ.normalizedChart y‖ ^ 2 := by
-  rw [φ.eq_quadratic_normalizedChart hy, EuclideanSpace.real_norm_sq_eq]
-  refine congrArg (f x + ·) (Finset.sum_congr rfl fun j _ ↦ ?_)
-  split_ifs with hj
-  · rw [(EuclideanSpace.take_eq_zero_iff hmE).1 h0 j (hm ▸ hj)]
-    ring
-  · rw [one_mul]
 
 /-- **The descending cell in normalized coordinates.** If the closed ball of radius `r ≥ 0` in
 the coordinates of negative weight lies in the target of the Morse chart, its image under the
