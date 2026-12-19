@@ -194,6 +194,7 @@ theorem germ_stalkPullbackIso_inv (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Ope
 
 /-- `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F` over `U` under
 the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. -/
+@[reassoc]
 theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
     (hx : f x ∈ U) :
     ((pullbackPushforwardAdjunction A f).unit.app F).hom.app (op U) ≫
