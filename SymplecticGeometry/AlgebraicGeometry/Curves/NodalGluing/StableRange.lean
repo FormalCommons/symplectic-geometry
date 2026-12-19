@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.DualGraph.Closed
 
