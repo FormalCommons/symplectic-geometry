@@ -36,6 +36,8 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   faithful.
 * `SymplecticGeometry.CirclePair.act P g`: the map of pairs `forget.obj P ⟶ forget.obj P` by which
   `g : Circle` acts; the statements about the action are written through it.
+* `SymplecticGeometry.CirclePair.mulAction P`: the same action as a `MulAction` on the ambient
+  space, jointly continuous (`SymplecticGeometry.CirclePair.continuousSMul`); not an instance.
 * `SymplecticGeometry.CirclePair.of X S hS`: the circle pair `(X, S)` of a space `X` with
   `[MulAction Circle X] [ContinuousSMul Circle X]` and an invariant subset `S`, read off Tau Ceti's
   functor `TopPair.ofSubsetActionFunctor`.
@@ -141,6 +143,34 @@ lemma act_mul_apply (P : CirclePair.{u}) (g h : Circle) (x : (forget.obj P).fst)
 lemma continuous_act (P : CirclePair.{u}) :
     Continuous fun p : Circle × (forget.obj P).fst ↦ TopPair.Hom.fst (act P p.1) p.2 :=
   (isContinuousAction_iff _).1 P.property
+
+/-- The action of `Circle` on a circle pair preserves the subspace. -/
+lemma mapsTo_act_range (P : CirclePair.{u}) (g : Circle) :
+    Set.MapsTo (TopPair.Hom.fst (act P g)) (Set.range (forget.obj P).map)
+      (Set.range (forget.obj P).map) := by
+  rintro _ ⟨a, rfl⟩
+  exact ⟨TopPair.Hom.snd (act P g) a, TopPair.Hom.w_apply _ a⟩
+
+/-- The action of `Circle` on the ambient space of a circle pair, as a `MulAction`. It is not an
+instance: on `of X S hS` it would be a second action of `Circle` on `X`, equal to the given one
+only after unfolding. -/
+@[implicit_reducible]
+def mulAction (P : CirclePair.{u}) : MulAction Circle (forget.obj P).fst where
+  smul g x := TopPair.Hom.fst (act P g) x
+  one_smul := act_one_apply P
+  mul_smul := act_mul_apply P
+
+lemma smul_def (P : CirclePair.{u}) (g : Circle) (x : (forget.obj P).fst) :
+    letI := mulAction P
+    g • x = TopPair.Hom.fst (act P g) x :=
+  (rfl)
+
+/-- The action `mulAction P` on the ambient space of a circle pair is jointly continuous. -/
+lemma continuousSMul (P : CirclePair.{u}) :
+    letI := mulAction P
+    ContinuousSMul Circle (forget.obj P).fst :=
+  letI := mulAction P
+  ⟨continuous_act P⟩
 
 /-- A morphism of circle pairs commutes with the actions of `Circle`. -/
 @[reassoc]
