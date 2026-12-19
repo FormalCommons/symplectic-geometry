@@ -1,0 +1,403 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.TotalComplex
+public import SymplecticGeometry.Topology.Stratification.CellLike
+public import TauCeti.AlgebraicTopology.Singular.Relative
+
+/-!
+# The double complex of stratified relative chains at a point
+
+Let `M` be a space with a cell-like stratification `σ : M → S` by a finite poset, with dimension
+function `dim : S → ℤ` (`TauCeti.IsCellLike`), and let `p : M`. This file builds the stratified
+relative singular chains of `(M, M \ {p})` of Pardon's Example 6.2.1 as the total complex of a
+double complex.
+
+* `SymplecticGeometry.StratumLines`: a coefficient object `line s` of a preadditive category for
+  each stratum, with isomorphisms `line s ≅ line t` (the coboundaries) for `s < t` and
+  `dim t = dim s + 1`. The hypothesis on them (`coboundary_comp_coboundary`) is that for
+  `s < u` with `dim u = dim s + 2` and two distinct strata `t ≠ t'` in between, the composites
+  through `t` and through `t'` differ by the sign `-1`. For the orientation lines of an implicit
+  atlas, this is derived later from the orientation data; here it is a datum.
+* `SymplecticGeometry.stratumPair σ p s`: the pair `(M^{≤s}, M^{≤s} \ {p})`, and
+  `SymplecticGeometry.stratumChains`: its relative singular chains with coefficients in
+  `line s`, Tau Ceti's `TopPair.singularChainComplexFunctor`. For `ℤ`-modules these are the
+  chains with integer coefficients tensored with the line.
+* `SymplecticGeometry.stratumChainsMap`: for `s < t` with `dim t = dim s + 1`, the map induced by
+  the inclusion `M^{≤s} ⊆ M^{≤t}` and the coboundary. The composite of two of them through a
+  stratum of dimension `dim s + 1` depends only on the two ends and the composite of the
+  coboundaries (`SymplecticGeometry.stratumChainsMap_comp_stratumChainsMap`).
+* `SymplecticGeometry.stratifiedChainsDoubleComplex σ p L d h`: the double complex whose column
+  of index `i : ℕ` is the sum over the strata of codimension `i` (that is, `dim s = d - i`) of
+  their chains, with the stratum maps as first differential. Its square vanishes
+  (`SymplecticGeometry.stratifiedChainsColumnD_comp`): through the diamond property of cell-like
+  stratifications (`TauCeti.IsCellLike.ncard_Ioo_eq_two`) exactly two strata lie between two
+  strata of codimension two when the lower stratum is nonempty, and their contributions cancel by
+  the sign hypothesis; when the lower stratum is empty, so is its closed stratum
+  (`TauCeti.IsCellLike.preimage_Iic_eq_empty_iff`), and its relative chains vanish.
+* `SymplecticGeometry.stratifiedChains`: the total complex, with Mathlib's signs
+  (`HomologicalComplex₂.total`). Its degree `n` is the sum of the pieces of the strata `s` of
+  codimension `i` in degree `j` with `i + j = n` (`SymplecticGeometry.stratifiedChainsι` and
+  `SymplecticGeometry.stratifiedChains_hom_ext`), and its differential is given on each piece by
+  `SymplecticGeometry.stratifiedChainsι_D₁` and `SymplecticGeometry.stratifiedChainsι_D₂`.
+
+Strata of dimension larger than `d` appear in no column. For a manifold of dimension `d` those
+strata are empty (Pardon, Lemma 6.1.5, `TauCeti.IsCellLikeOn.dim_le_of_isManifoldBoundaryPair`).
+
+## Signs
+
+On the piece of a stratum `s` of codimension `i = d - dim s`, the differential of the total
+complex is the sum of the stratum maps, with no sign, and of `(-1) ^ i` times the boundary of
+relative chains (`SymplecticGeometry.stratifiedChainsι_D₂`). Pardon gives the line of `s` the
+parity `d - dim s` and makes the coboundaries odd. With the line written to the left of the
+chains, `o_s ⊗ C_*`, the Koszul rule gives exactly these signs: the odd coboundary meets nothing
+before it, and the boundary of chains passes the line, of parity `i`. Pardon and the plan write
+the line to the right, `C_* ⊗ o_s`; the Koszul isomorphism `c ⊗ o ↦ (-1) ^ (i * j) o ⊗ c`, for
+`c` of degree `j`, identifies their complex with this one.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), Example 6.2.1][Pardon2016]
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Set
+
+universe w v u
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasFiniteCoproducts C]
+
+/-- A double complex of chain complexes indexed by `ℕ` has a total complex in a category with
+finite coproducts, since a total degree is the sum of finitely many pieces. -/
+instance hasTotal_down_nat
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    K.HasTotal (ComplexShape.down ℕ) := fun n ↦ by
+  have : Finite ((ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ)) ⁻¹' {n}) := by
+    refine Set.Finite.subset (Set.finite_Iic (n, n)) ?_
+    rintro ⟨a, b⟩ h
+    simp only [mem_preimage, mem_singleton_iff] at h
+    simp only [mem_Iic, Prod.mk_le_mk]
+    simp at h
+    omega
+  infer_instance
+
+end HomologicalComplex₂
+
+namespace SymplecticGeometry
+
+variable {S : Type} [PartialOrder S] (dim : S → ℤ) (C : Type u) [Category.{v} C]
+
+/-- Coefficient lines on the strata of a poset with a dimension function: an object `line s` for
+each stratum, an isomorphism `line s ≅ line t` (a coboundary) for `s < t` with
+`dim t = dim s + 1`, and the condition that the two composites of coboundaries around a diamond
+`s < t, t' < u` with `t ≠ t'` and `dim u = dim s + 2` differ by the sign `-1`. -/
+structure StratumLines [Preadditive C] where
+  /-- The line of a stratum. -/
+  line : S → C
+  /-- The coboundary from the line of `s` to the line of a stratum `t > s` of one dimension
+  more. -/
+  coboundary ⦃s t : S⦄ (hst : s < t) (hdim : dim t = dim s + 1) : line s ≅ line t
+  /-- The composites of coboundaries through two distinct strata of a diamond differ by the
+  sign `-1`. -/
+  coboundary_comp_coboundary ⦃s t t' u : S⦄ (hst : s < t) (htu : t < u) (hst' : s < t')
+    (ht'u : t' < u) (hne : t ≠ t') (hs : dim t = dim s + 1) (hu : dim u = dim t + 1)
+    (hs' : dim t' = dim s + 1) (hu' : dim u = dim t' + 1) :
+    (coboundary hst hs).hom ≫ (coboundary htu hu).hom =
+      -((coboundary hst' hs').hom ≫ (coboundary ht'u hu').hom)
+
+variable {M : Type w} [TopologicalSpace M] (σ : M → S) (p : M)
+
+/-- The pair `(M^{≤s}, M^{≤s} \ {p})` of the closed stratum of `s` and its complement of `p`. -/
+abbrev stratumPair (s : S) : TopPair.{w} :=
+  TopPair.ofInclusion (X := TopCat.of M) (sdiff_subset : σ ⁻¹' Iic s \ {p} ⊆ σ ⁻¹' Iic s)
+
+/-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M^{≤t}, M^{≤t} \ {p})` for `s ≤ t`. -/
+def stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPair σ p t :=
+  TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
+    fun _ hx ↦ sdiff_subset_sdiff_left (preimage_mono (Iic_subset_Iic.2 hst)) hx
+
+@[reassoc (attr := simp)]
+theorem stratumPairMap_comp_stratumPairMap {s t u : S} (hst : s ≤ t) (htu : t ≤ u) :
+    stratumPairMap σ p hst ≫ stratumPairMap σ p htu = stratumPairMap σ p (hst.trans htu) := by
+  rw [stratumPairMap, stratumPairMap, stratumPairMap, ← TopPair.ofInclusionMap_comp]
+  rfl
+
+section Preadditive
+
+variable [HasCoproducts.{w} C] [Preadditive C]
+
+/-- The relative singular chains of `(M^{≤s}, M^{≤s} \ {p})` with coefficients in `R`. -/
+abbrev stratumChains (R : C) (s : S) : ChainComplex C ℕ :=
+  ((TopPair.singularChainComplexFunctor C).obj R).obj (stratumPair σ p s)
+
+variable {dim C} (L : StratumLines dim C)
+
+/-- The map from the chains of `s` to those of `t`, for `s < t` with `dim t = dim s + 1`: the
+coboundary on the coefficients, followed by the map induced by the inclusion `M^{≤s} ⊆ M^{≤t}`. -/
+def stratumChainsMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+    stratumChains C σ p (L.line s) s ⟶ stratumChains C σ p (L.line t) t :=
+  ((TopPair.singularChainComplexFunctor C).map (L.coboundary hst hdim).hom).app _ ≫
+    ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map (stratumPairMap σ p hst.le)
+
+/-- The composite of two stratum maps is the map induced by the inclusion `M^{≤s} ⊆ M^{≤u}` and
+the composite of the coboundaries. -/
+theorem stratumChainsMap_comp_stratumChainsMap {s t u : S} (hst : s < t) (htu : t < u)
+    (hs : dim t = dim s + 1) (hu : dim u = dim t + 1) :
+    stratumChainsMap σ p L hst hs ≫ stratumChainsMap σ p L htu hu =
+      ((TopPair.singularChainComplexFunctor C).map
+          ((L.coboundary hst hs).hom ≫ (L.coboundary htu hu).hom)).app _ ≫
+        ((TopPair.singularChainComplexFunctor C).obj (L.line u)).map
+          (stratumPairMap σ p (hst.trans htu).le) := by
+  simp only [stratumChainsMap, Category.assoc, Functor.map_comp, NatTrans.comp_app]
+  rw [((TopPair.singularChainComplexFunctor C).map (L.coboundary htu hu).hom).naturality_assoc,
+    ← Functor.map_comp, stratumPairMap_comp_stratumPairMap]
+
+variable {σ} {p} in
+/-- The chains of an empty stratum of a cell-like stratification vanish, since its closed
+stratum is empty. -/
+theorem isZero_stratumChains (h : TauCeti.IsCellLike σ dim) {s : S} (hs : σ ⁻¹' {s} = ∅)
+    (R : C) : IsZero (stratumChains C σ p R s) := by
+  dsimp only [stratumChains]
+  rw [TopPair.singularChainComplexFunctor_obj_obj]
+  refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ?_
+  have hx : (x : σ ⁻¹' Iic s).val ∈ σ ⁻¹' Iic s := (x : σ ⁻¹' Iic s).property
+  exact (eq_empty_iff_forall_notMem.1 ((h.preimage_Iic_eq_empty_iff).2 hs) _ hx).elim
+
+end Preadditive
+
+section Abelian
+
+variable {dim C} [HasCoproducts.{w} C] [Abelian C] (L : StratumLines dim C) (d : ℤ)
+
+attribute [local instance] Abelian.hasFiniteBiproducts
+
+/-- The column of index `i` of the double complex: the sum over the strata of codimension `i`,
+those with `dim s = d - i`, of their chains with coefficients in their lines. -/
+abbrev stratifiedChainsColumn [Finite S] (i : ℕ) : ChainComplex C ℕ :=
+  ⨁ fun s : {s : S // dim s = d - i} ↦ stratumChains C σ p (L.line s.val) s.val
+
+/-- The first differential of the double complex, from the column of codimension `i + 1` to that
+of codimension `i`: the matrix of the stratum maps. -/
+def stratifiedChainsColumnD [Finite S] (i : ℕ) :
+    stratifiedChainsColumn σ p L d (i + 1) ⟶ stratifiedChainsColumn σ p L d i :=
+  open scoped Classical in
+  biproduct.matrix fun (s : {s : S // dim s = d - ↑(i + 1)}) (t : {t : S // dim t = d - ↑i}) ↦
+    if hst : s.val < t.val then
+      stratumChainsMap σ p L hst (by have := s.property; have := t.property; push_cast at *; omega)
+    else 0
+
+open scoped Classical in
+/-- The component of the first differential from the chains of `s` to those of `t` is the
+stratum map when `s < t`, and zero otherwise. -/
+@[reassoc]
+theorem ι_stratifiedChainsColumnD_π [Finite S] (i : ℕ)
+    (s : {s : S // dim s = d - ↑(i + 1)}) (t : {s : S // dim s = d - i}) :
+    biproduct.ι _ s ≫ stratifiedChainsColumnD σ p L d i ≫ biproduct.π _ t =
+      if hst : s.val < t.val then stratumChainsMap σ p L hst
+        (by have := s.property; have := t.property; push_cast at *; omega)
+      else 0 := by
+  rw [stratifiedChainsColumnD, biproduct.matrix_π, biproduct.ι_desc]
+
+variable {σ} in
+/-- The first differential of the double complex squares to zero. -/
+theorem stratifiedChainsColumnD_comp [Finite S] (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
+    stratifiedChainsColumnD σ p L d (i + 1) ≫ stratifiedChainsColumnD σ p L d i = 0 := by
+  classical
+  have := Fintype.ofFinite S
+  refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun u ↦ ?_
+  rw [comp_zero, zero_comp, ← Category.id_comp (stratifiedChainsColumnD σ p L d i),
+    ← biproduct.total]
+  simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc,
+    ι_stratifiedChainsColumnD_π_assoc, ι_stratifiedChainsColumnD_π]
+  -- If the stratum of `s` is empty, its chains vanish.
+  by_cases hs0 : σ ⁻¹' {s.val} = ∅
+  · exact (isZero_stratumChains h hs0 _).eq_of_src _ _
+  obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 hs0
+  rw [mem_preimage, mem_singleton_iff] at hx
+  by_cases hsu : s.val < u.val
+  swap
+  · refine Finset.sum_eq_zero fun t _ ↦ ?_
+    split_ifs with h₁ h₂
+    · exact absurd (h₁.trans h₂) hsu
+    all_goals simp
+  have hdim : dim u.val = dim (σ x) + 2 := by
+    have := s.property; have := u.property; rw [hx]; push_cast at *; omega
+  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1 (h.ncard_Ioo_eq_two (hx ▸ hsu) hdim)
+  rw [hx] at hIoo
+  have ha : a ∈ Ioo s.val u.val := hIoo ▸ mem_insert a {b}
+  have hb : b ∈ Ioo s.val u.val := hIoo ▸ mem_insert_of_mem a rfl
+  have hda := h.dim_eq_add_one_of_mem_Ioo (hx ▸ ha) hdim
+  have hdb := h.dim_eq_add_one_of_mem_Ioo (hx ▸ hb) hdim
+  rw [hx] at hda hdb
+  have hs := s.property
+  have hu := u.property
+  let a' : {s : S // dim s = d - ↑(i + 1)} := ⟨a, by push_cast at *; omega⟩
+  let b' : {s : S // dim s = d - ↑(i + 1)} := ⟨b, by push_cast at *; omega⟩
+  rw [Fintype.sum_eq_add a' b' (fun e ↦ hab (congrArg Subtype.val e)) fun t ht ↦ ?_]
+  · rw [hx] at hdim
+    simp only [a', b', ha.1, ha.2, hb.1, hb.2, ↓reduceDIte]
+    rw [stratumChainsMap_comp_stratumChainsMap, stratumChainsMap_comp_stratumChainsMap,
+      ← Preadditive.add_comp, ← NatTrans.app_add, ← Functor.map_add,
+      L.coboundary_comp_coboundary ha.1 ha.2 hb.1 hb.2 hab, neg_add_cancel, Functor.map_zero,
+      NatTrans.app_zero, zero_comp]
+    all_goals omega
+  · have htIoo : t.val ∉ Ioo s.val u.val := by
+      rw [hIoo]
+      rintro (e | e)
+      · exact ht.1 (Subtype.ext e)
+      · exact ht.2 (Subtype.ext e)
+    split_ifs with h₁ h₂
+    · exact absurd ⟨h₁, h₂⟩ htIoo
+    all_goals simp
+
+variable [Finite S]
+
+variable {σ} in
+/-- The double complex of stratified relative chains at `p`: its column of index `i` is the sum
+of the relative chains of the strata of codimension `i`, those with `dim s = d - i`, with
+coefficients in their lines, and its first differential is given by the stratum maps. -/
+@[expose] def stratifiedChainsDoubleComplex (h : TauCeti.IsCellLike σ dim) :
+    HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) :=
+  ChainComplex.of (stratifiedChainsColumn σ p L d) (stratifiedChainsColumnD σ p L d)
+    (stratifiedChainsColumnD_comp p L d h)
+
+variable {σ}
+
+/-- The column of index `i` of `stratifiedChainsDoubleComplex` is `stratifiedChainsColumn`. -/
+def stratifiedChainsDoubleComplexXIso (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
+    (stratifiedChainsDoubleComplex p L d h).X i ≅ stratifiedChainsColumn σ p L d i :=
+  Iso.refl _
+
+/-- The first differential of `stratifiedChainsDoubleComplex` is the matrix of stratum maps
+`stratifiedChainsColumnD`. -/
+theorem stratifiedChainsDoubleComplex_d (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
+    (stratifiedChainsDoubleComplex p L d h).d (i + 1) i =
+      (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).hom ≫
+        stratifiedChainsColumnD σ p L d i ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv := by
+  -- `stratifiedChainsDoubleComplexXIso` is the identity, so this is `ChainComplex.of_d`.
+  exact (ChainComplex.of_d _ _ i).trans (Category.id_comp _).symm |>.trans
+    (congrArg _ (Category.comp_id _).symm)
+
+/-- The stratified relative singular chains of `(M, M \ {p})` (Pardon, Example 6.2.1): the total
+complex of `stratifiedChainsDoubleComplex`, with Mathlib's signs. -/
+abbrev stratifiedChains (h : TauCeti.IsCellLike σ dim) : ChainComplex C ℕ :=
+  (stratifiedChainsDoubleComplex p L d h).total (ComplexShape.down ℕ)
+
+/-- The inclusion of the degree-`j` chains of a stratum `s` of codimension `i` into the degree
+`n = i + j` of the stratified chains. -/
+def stratifiedChainsι (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ) (hs : dim s = d - i)
+    (hn : i + j = n) :
+    (stratumChains C σ p (L.line s) s).X j ⟶ (stratifiedChains p L d h).X n :=
+  (biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
+      ⟨s, hs⟩).f j ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j ≫
+    (stratifiedChainsDoubleComplex p L d h).ιTotal (ComplexShape.down ℕ) i j n hn
+
+/-- The degree `n` of the stratified chains is the sum of the degree-`j` chains of the strata of
+codimension `i`, over `i + j = n`: morphisms out of it agree when they agree on each of these
+pieces. -/
+theorem stratifiedChains_hom_ext (h : TauCeti.IsCellLike σ dim) {n : ℕ} {A : C}
+    {f g : (stratifiedChains p L d h).X n ⟶ A}
+    (H : ∀ (s : S) (i j : ℕ) (hs : dim s = d - i) (hn : i + j = n),
+      stratifiedChainsι p L d h s i j n hs hn ≫ f = stratifiedChainsι p L d h s i j n hs hn ≫ g) :
+    f = g := by
+  refine HomologicalComplex₂.total.hom_ext _ fun i j hn ↦ ?_
+  classical
+  have := Fintype.ofFinite S
+  let F := fun s : {s : S // dim s = d - ↑i} ↦ stratumChains C σ p (L.line s.val) s.val
+  let e := stratifiedChainsDoubleComplexXIso p L d h i
+  have hid : 𝟙 (((stratifiedChainsDoubleComplex p L d h).X i).X j) =
+      ∑ s, e.hom.f j ≫ (biproduct.π F s).f j ≫ (biproduct.ι F s).f j ≫ e.inv.f j := by
+    have h₁ : 𝟙 ((stratifiedChainsDoubleComplex p L d h).X i) =
+        e.hom ≫ (∑ s, biproduct.π F s ≫ biproduct.ι F s) ≫ e.inv := by
+      rw [biproduct.total, Category.id_comp, Iso.hom_inv_id]
+    simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc] at h₁
+    simpa using congrArg (fun φ ↦ φ.f j) h₁ |>.trans
+      ((HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_sum _ Finset.univ)
+  rw [← Category.id_comp (HomologicalComplex₂.ιTotal _ _ i j n hn ≫ f),
+    ← Category.id_comp (HomologicalComplex₂.ιTotal _ _ i j n hn ≫ g), hid]
+  simp only [Preadditive.sum_comp, Category.assoc]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  refine congrArg _ (congrArg _ ?_)
+  simpa only [stratifiedChainsι, Category.assoc] using H s.val i j s.property hn
+
+/-- **The vertical sign.** On the degree-`(j + 1)` chains of a stratum `s` of codimension `i`,
+the part of the differential of the stratified chains that comes from the relative chains of `s`
+is `(-1) ^ i` times their boundary. -/
+theorem stratifiedChainsι_D₂ (h : TauCeti.IsCellLike σ dim) (s : S) (i j n n' : ℕ)
+    (hs : dim s = d - i) (hn : i + (j + 1) = n) (hn' : i + j = n') :
+    stratifiedChainsι p L d h s i (j + 1) n hs hn ≫
+        (stratifiedChainsDoubleComplex p L d h).D₂ (ComplexShape.down ℕ) n n' =
+      ((-1 : ℤ) ^ i) • ((stratumChains C σ p (L.line s) s).d (j + 1) j ≫
+        stratifiedChainsι p L d h s i j n' hs hn') := by
+  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₂]
+  rw [
+    HomologicalComplex₂.d₂_eq _ _ _ (by simp : (ComplexShape.down ℕ).Rel (j + 1) j) _ hn']
+  rw [Units.smul_def, Preadditive.comp_zsmul, Preadditive.comp_zsmul,
+    HomologicalComplex.Hom.comm_assoc, HomologicalComplex.Hom.comm_assoc]
+  congr 1
+
+/-- On the degree-`0` chains, the part of the differential of the stratified chains that comes
+from the relative chains vanishes. -/
+theorem stratifiedChainsι_D₂_zero (h : TauCeti.IsCellLike σ dim) (s : S) (i n n' : ℕ)
+    (hs : dim s = d - i) (hn : i + 0 = n) :
+    stratifiedChainsι p L d h s i 0 n hs hn ≫
+        (stratifiedChainsDoubleComplex p L d h).D₂ (ComplexShape.down ℕ) n n' = 0 := by
+  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₂]
+  rw [
+    HomologicalComplex₂.d₂_eq_zero _ _ _ _ _ (by simp), comp_zero, comp_zero]
+
+open scoped Classical in
+/-- **The horizontal sign.** On the degree-`j` chains of a stratum `s` of codimension `i + 1`,
+the part of the differential of the stratified chains that comes from the first differential is
+the sum, with no sign, of the stratum maps to the strata `t > s` of codimension `i`. -/
+theorem stratifiedChainsι_D₁ [Fintype S] (h : TauCeti.IsCellLike σ dim) (s : S) (i j n n' : ℕ)
+    (hs : dim s = d - ↑(i + 1)) (hn : i + 1 + j = n) (hn' : i + j = n') :
+    stratifiedChainsι p L d h s (i + 1) j n hs hn ≫
+        (stratifiedChainsDoubleComplex p L d h).D₁ (ComplexShape.down ℕ) n n' =
+      ∑ t : {t : S // dim t = d - i},
+        (if hst : s < t.val then
+          (stratumChainsMap σ p L hst (by have := t.property; push_cast at *; omega)).f j
+        else 0) ≫ stratifiedChainsι p L d h t.val i j n' t.property hn' := by
+  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₁]
+  rw [
+    HomologicalComplex₂.d₁_eq _ _ (by simp : (ComplexShape.down ℕ).Rel (i + 1) i) _ _ hn']
+  have hε : (ComplexShape.down ℕ).ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (i + 1, j) = 1 :=
+    rfl
+  have hinv : (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).inv.f j ≫
+      (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).hom.f j = 𝟙 _ := by
+    rw [← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f]
+  rw [hε, one_smul, stratifiedChainsDoubleComplex_d, HomologicalComplex.comp_f,
+    HomologicalComplex.comp_f, Category.assoc, reassoc_of% hinv, Category.assoc,
+    ← HomologicalComplex.comp_f_assoc, stratifiedChainsColumnD, biproduct.ι_matrix,
+    biproduct.lift_eq,
+    ← HomologicalComplex.eval_map, Functor.map_sum, Preadditive.sum_comp]
+  refine Finset.sum_congr (by congr) fun t _ ↦ ?_
+  split_ifs <;> simp
+
+/-- On the chains of a stratum of codimension `0`, the part of the differential of the
+stratified chains that comes from the first differential vanishes. -/
+theorem stratifiedChainsι_D₁_zero (h : TauCeti.IsCellLike σ dim) (s : S) (j n n' : ℕ)
+    (hs : dim s = d - ↑(0 : ℕ)) (hn : 0 + j = n) :
+    stratifiedChainsι p L d h s 0 j n hs hn ≫
+        (stratifiedChainsDoubleComplex p L d h).D₁ (ComplexShape.down ℕ) n n' = 0 := by
+  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₁]
+  rw [
+    HomologicalComplex₂.d₁_eq_zero _ _ _ _ _ (by simp), comp_zero, comp_zero]
+
+end Abelian
+
+end SymplecticGeometry
+
+end
