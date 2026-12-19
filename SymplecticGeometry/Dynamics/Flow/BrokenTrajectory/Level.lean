@@ -167,7 +167,8 @@ private theorem mem_chain_apply_flow (hf : Continuous f)
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j) (hz j) zero_lt_one)
     fun b hb ↦ hdense ⟨(hends 1).1.trans hb.1, hb.2.trans (hends 0).2⟩
-  obtain ⟨s, hs⟩ := exists_apply_eq_of_mem_Ioo hf (antitone_apply_of_strictAnti hstrict) hz hw
+  obtain ⟨s, hs⟩ :=
+    exists_apply_eq_of_mem_Ioo hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz hw
     ⟨(hj 1).1.trans hi.1, hi.2.trans (hj 0).2⟩
   obtain ⟨-, j', s', hs'⟩ := hw' i
   refine Or.inr ⟨j', t - s + s', ?_⟩
@@ -228,7 +229,7 @@ include hf hstrict
 omit [T2Space M] in
 private theorem IsLevelPoint.mem_Icc (h : IsLevelPoint φ f p r c w a m) : a ∈ Icc (f r) (f p) := by
   obtain ⟨k, x, z, rfl, rfl, -, -, hz, -, hm, rfl⟩ := h
-  exact value_mem_Icc_of_chain hf (antitone_apply_of_strictAnti hstrict) hz hm
+  exact value_mem_Icc_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz hm
 
 /-- **The point on a level of a recorded broken trajectory is unique**, for a record on levels
 dense between the levels of its ends. -/
@@ -267,7 +268,8 @@ private theorem isLevelPoint_brokenTrajectoryLevelPoint
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (a : ℝ) :
     IsLevelPoint φ f p r c w (max (f r) (min a (f p)))
       (φ.brokenTrajectoryLevelPoint f p r c w a) := by
-  have hrp := value_le_of_mem_brokenTrajectoryRecords hf (antitone_apply_of_strictAnti hstrict) hw
+  have hrp :=
+    value_le_of_mem_brokenTrajectoryRecords hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hw
   obtain ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw
   unfold brokenTrajectoryLevelPoint
   split_ifs with h₁ h₂ h₃
@@ -289,7 +291,9 @@ theorem brokenTrajectoryLevelPoint_of_le_apply [T1Space M]
     φ.brokenTrajectoryLevelPoint f p r c w a = r := by
   by_cases hp : f p ≤ a
   · -- Then `f p = f r`, and the point is `p`, which is also the point on the level of `r`.
-    have hrp := value_le_of_mem_brokenTrajectoryRecords hf (antitone_apply_of_strictAnti hstrict) hw
+    have hrp :=
+      value_le_of_mem_brokenTrajectoryRecords hf
+        (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hw
     have h' := isLevelPoint_brokenTrajectoryLevelPoint hf hstrict hw a
     rw [min_eq_right hp, max_eq_right hrp] at h'
     obtain ⟨k, x, z, -, hxk, -, hxne, hz, -, hm, hfm⟩ := h'
@@ -508,7 +512,7 @@ orbit of `z j` is either on the forward orbit of `u`, or at most at the level of
 private theorem chain_forward {j : Fin k} {s : ℝ} {m : M}
     (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hlt : f m < f (φ s (z j))) :
     (∃ t, 0 ≤ t ∧ φ t (φ s (z j)) = m) ∨ f m ≤ f (x j.succ) := by
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   have hu := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j s
   rcases hm with ⟨l, rfl⟩ | ⟨j', t', rfl⟩
   · refine Or.inr (hanti ?_)
@@ -529,7 +533,7 @@ of that orbit. -/
 private theorem chain_backward {j : Fin k} {s : ℝ} {m : M}
     (hm : (∃ l, x l = m) ∨ ∃ j t, φ t (z j) = m) (hgt : f (φ s (z j)) < f m) :
     (∃ t, 0 ≤ t ∧ φ (-t) (φ s (z j)) = m) ∨ f (x j.castSucc) ≤ f m := by
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   have hu := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j s
   rcases hm with ⟨l, rfl⟩ | ⟨j', t', rfl⟩
   · refine Or.inr (hanti ?_)
@@ -587,7 +591,7 @@ private theorem exists_lt_apply_mem_of_succ (hdense : Ioo (f r) (f p) ⊆ closur
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (hlim.eventually_mem hV)
   set g := fun t ↦ f (φ t (z j))
   have hT₀l := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j T₀
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (lt_min hT₀l.1 (lt_add_of_pos_right _ hδ))
     fun b hb ↦ hdense ⟨by rw [← hxk]; exact (hanti (Fin.le_last _)).trans_lt hb.1,
@@ -609,7 +613,7 @@ private theorem exists_apply_lt_mem_of_castSucc (hdense : Ioo (f r) (f p) ⊆ cl
   obtain ⟨T₀, hT₀⟩ := eventually_atBot.1 (hlim.eventually_mem hV)
   set g := fun t ↦ f (φ t (z j))
   have hT₀l := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j T₀
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
+  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (max_lt hT₀l.2 (sub_lt_self _ hδ))
     fun b hb ↦ hdense
@@ -664,7 +668,7 @@ private theorem IsLevelPoint.mem_or_exists_of_lt (h : IsLevelPoint φ f p r c w 
   have hyU : x j.succ ∈ U := hU.mem_of_tendsto (mem_stableSet.1 hst)
     (eventually_atTop.2 ⟨0, fun t ht ↦ hstep t ht (hle.trans
       (le_of_mem_stableSet_of_antitone (isInvariant_stableSet _ _ t hst)
-        hf.continuousAt (antitone_apply_of_strictAnti hstrict _)))⟩)
+        hf.continuousAt (antitone_apply_of_strictAnti (hstrict _))))⟩)
   by_cases heq : f m = f (x j.succ)
   · exact Or.inl (eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨_, rfl⟩) heq ▸ hyU)
   · exact Or.inr ⟨_, hyU, hxc _, lt_of_le_of_ne hle heq⟩
@@ -689,7 +693,7 @@ private theorem IsLevelPoint.mem_or_exists_of_gt (h : IsLevelPoint φ f p r c w 
     ((mem_unstableSet.1 hun).comp tendsto_neg_atTop_atBot)
     (eventually_atTop.2 ⟨0, fun t ht ↦ hstep t ht
       ((le_of_mem_unstableSet_of_antitone (isInvariant_unstableSet _ _ (-t) hun)
-        hf.continuousAt (antitone_apply_of_strictAnti hstrict _)).trans hle)⟩)
+        hf.continuousAt (antitone_apply_of_strictAnti (hstrict _))).trans hle)⟩)
   by_cases heq : f m = f (x j.castSucc)
   · exact Or.inl (eq_of_value_eq_of_chain hf hstrict hxne hz hm (Or.inl ⟨_, rfl⟩) heq ▸ hyU)
   · exact Or.inr ⟨_, hyU, hxc _, lt_of_le_of_ne hle (Ne.symm heq)⟩
@@ -723,7 +727,7 @@ private theorem tendsto_of_isLevelPoint_of_flow (hdense : Ioo (f r) (f p) ⊆ cl
     (inter_mem hU ((isClosed_setOf_forall_apply_eq φ).compl_mem_nhds
       fun h ↦ hmove.elim fun s hs ↦ hs (h s)))
   obtain ⟨V, hV, ε, hε, hVU⟩ := exists_mem_nhds_forall_apply_mem_of_sub_le hf
-    (antitone_apply_of_strictAnti hstrict) (hstrict _ hmove) hU₁
+    (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) (hstrict _ hmove) hU₁
   obtain ⟨i, hi, hwi⟩ := exists_lt_apply_mem_of_flow hf hstrict hxne hz hw₀ hdense hx0 hxk
     (interior_mem_nhds.2 hV) (half_pos hε)
   filter_upwards [hm, (tendsto_pi_nhds.1 hw i).eventually_mem (isOpen_interior.mem_nhds hwi),

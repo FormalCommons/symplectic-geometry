@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.FlatSections
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Hypercohomology
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap
-import SymplecticGeometry.Topology.Sheaves.Cech.HypercohomologyAugmentation
+import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.Augmentation
 
 /-!
 # Čech cohomology of flat sections and singular cohomology with local coefficients
