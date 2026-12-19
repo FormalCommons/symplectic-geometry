@@ -31,8 +31,8 @@ automorphisms to isomorphisms between two graphs, with the same proof.
   at each distance from the first, up to the distance between them.
 * `TauCeti.SerreGraph.IsBetween.trans_left_right`: if `x` lies between `a` and `b`, and `m` between
   `a` and `x`, then `x` lies between `m` and `b`.
-* `TauCeti.SerreGraph.IsAcyclic.crosses_src_tgt`: in an acyclic graph, a dart is crossed from its
-  source to its target.
+* `TauCeti.SerreGraph.crosses_src_tgt`: a dart that is not a loop is crossed from its source to
+  its target.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
@@ -88,9 +88,12 @@ theorem IsAcyclic.exists_crosses_of_dist_eq_succ (h : Γ.IsAcyclic) (hx : Γ.IsB
   obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx hxb
   exact ⟨e, he, rfl, h.eq_of_isBetween_of_dist_eq he.isBetween_tgt hy (he.dist_tgt.trans hxy.symm)⟩
 
-/-- In an acyclic graph, a dart is crossed from its source to its target. -/
-theorem IsAcyclic.crosses_src_tgt (h : Γ.IsAcyclic) (e : Γ.E) : Γ.Crosses (Γ.src e) (Γ.tgt e) e :=
-  (h.crosses_iff_mem_darts (Path.isReduced_toPath Γ (Γ.dart e))).2 (by simp)
+/-- A dart that is not a loop is crossed from its source to its target. -/
+theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.src e) (Γ.tgt e) e := by
+  have hp : Nonempty (Γ.Path (Γ.src e) (Γ.tgt e)) := ⟨(Γ.dart e).toPath⟩
+  have h0 := mt (dist_eq_zero_iff hp).1 h
+  have h1 := dist_src_tgt_le_one e
+  exact crosses_iff.2 ⟨isBetween_left hp, isBetween_right hp, by rw [dist_self]; lia⟩
 
 end TauCeti.SerreGraph
 

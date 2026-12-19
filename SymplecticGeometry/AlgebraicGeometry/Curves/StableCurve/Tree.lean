@@ -42,12 +42,13 @@ labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
 with one component and no node, which is stable exactly when `L` has at least three elements.
 
-For a component `v` and a label `i`, `TreeCurve.pointToward v i` is the projection of the mark of
-`i` onto `v`: the mark itself when it lies on `v`, and otherwise the flag point on `v` of the
-branch out of `v` that starts the path in the tree from `v` to the component of the mark, that
-is, the branch crossed from `v` to that component in the sense of Tau Ceti's
-`TauCeti.SerreGraph.Crosses`. Onto a component that lies between the components of two marks,
-the projections of these marks are distinct, so onto the median of the components of three marks
+For components `u ≠ w`, `TreeCurve.flagPointToward u w` is the flag point on `u` of the branch
+out of `u` that starts the path in the tree from `u` to `w`, that is, the branch crossed from `u`
+to `w` in the sense of Tau Ceti's `TauCeti.SerreGraph.Crosses`. For a component `v` and a label
+`i`, `TreeCurve.pointToward v i` is the projection of the mark of `i` onto `v`: the mark itself
+when it lies on `v`, and otherwise the flag point on `v` toward the component of the mark. Onto a
+component that lies between the components of two marks, the projections of these marks are
+distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
@@ -290,31 +291,81 @@ section PointToward
 variable (C)
 
 open Classical in
+/-- **The flag point toward a component.** For two components `u` and `w`, `C.flagPointToward u w`
+is the flag point on `u` of the branch out of `u` that starts the path in the tree from `u` to `w`
+(`flagPointToward_eq_flagPoint_iff`). For `u = w` there is no such branch, and its value `∞`
+carries no meaning. -/
+def flagPointToward (u w : C.V) : OnePoint ℂ :=
+  if h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e then
+    (flagPoint C.data h.choose).2
+  else OnePoint.infty
+
+open Classical in
+/-- The definition of the flag point toward a component. -/
+theorem flagPointToward_def (u w : C.V) : C.flagPointToward u w =
+    if h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e then
+      (flagPoint C.data h.choose).2
+    else OnePoint.infty :=
+  (rfl)
+
 /-- **The projection of a mark onto a component.** For a component `v` and a label `i`,
 `C.pointToward v i` is the position of the mark of `i` when that mark lies on `v`; otherwise it is
 the flag point on `v` of the branch out of `v` through which the path in the tree leads from `v`
 to the component of the mark of `i` (`pointToward_eq_flagPoint_iff`). -/
 def pointToward (v : C.V) (i : L) : OnePoint ℂ :=
   if (C.marking.point i).1 = v then (C.marking.point i).2
-  else if h : ∃ e, (serreGraph C.data).src e = v ∧
-      (serreGraph C.data).Crosses v (C.marking.point i).1 e then (flagPoint C.data h.choose).2
-  else OnePoint.infty
+  else C.flagPointToward v (C.marking.point i).1
 
-open Classical in
 /-- The definition of the projection of a mark onto a component. -/
 theorem pointToward_def (v : C.V) (i : L) : C.pointToward v i =
     if (C.marking.point i).1 = v then (C.marking.point i).2
-    else if h : ∃ e, (serreGraph C.data).src e = v ∧
-        (serreGraph C.data).Crosses v (C.marking.point i).1 e then (flagPoint C.data h.choose).2
-    else OnePoint.infty :=
+    else C.flagPointToward v (C.marking.point i).1 :=
   (rfl)
 
 variable {C}
+
+/-- If the branch `e` out of `u` lies on the path in the tree from `u` to `w`, the flag point on
+`u` toward `w` is the flag point of `e`. -/
+theorem flagPointToward_eq_flagPoint {u w : C.V} {e : (serreGraph C.data).E}
+    (hu : (serreGraph C.data).src e = u) (he : (serreGraph C.data).Crosses u w e) :
+    C.flagPointToward u w = (flagPoint C.data e).2 := by
+  have h : ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e := ⟨e, hu, he⟩
+  have hc : h.choose = e :=
+    C.isTree.isAcyclic.eq_of_crosses_of_src_eq h.choose_spec.2 he (h.choose_spec.1.trans hu.symm)
+  rw [flagPointToward_def, dite_eq_left_of_eq_true (eq_true h), hc]
+
+/-- A component `u` other than `w` is the source of a branch on the path in the tree from `u` to
+`w`. -/
+theorem exists_crosses_of_ne {u w : C.V} (h : u ≠ w) :
+    ∃ e, (serreGraph C.data).src e = u ∧ (serreGraph C.data).Crosses u w e := by
+  obtain ⟨e, he, hs⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left (C.isTree.nonempty_path u w)) h
+  exact ⟨e, hs, he⟩
+
+/-- **The flag point toward a component is characterized by the path in the tree.** For
+components `u ≠ w`, the flag point on `u` toward `w` is the flag point of a branch `e` out of `u`
+exactly when `e` lies on the path in the tree from `u` to `w`. -/
+theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
+    (huw : u ≠ w) (hu : (serreGraph C.data).src e = u) :
+    C.flagPointToward u w = (flagPoint C.data e).2 ↔ (serreGraph C.data).Crosses u w e := by
+  refine ⟨fun h ↦ ?_, flagPointToward_eq_flagPoint hu⟩
+  obtain ⟨e', hu', he'⟩ := exists_crosses_of_ne (C := C) huw
+  rw [flagPointToward_eq_flagPoint hu' he'] at h
+  obtain rfl : e' = e := flagPoint_injective C.data <|
+    Sigma.ext ((serreGraph_src e').symm.trans (hu'.trans (hu.symm.trans (serreGraph_src e))))
+      (heq_of_eq h)
+  exact he'
 
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :
     C.pointToward v i = (C.marking.point i).2 := by
   rw [pointToward_def, ite_eq_left_of_eq_true _ _ (eq_true h)]
+
+/-- Off the component of a mark, the projection of the mark is the flag point toward the component
+of the mark. -/
+theorem pointToward_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 ≠ v) :
+    C.pointToward v i = C.flagPointToward v (C.marking.point i).1 := by
+  rw [pointToward_def, ite_eq_right_of_eq_false _ _ (eq_false h)]
 
 /-- The projection of the mark of `i` onto its own component is its position. -/
 @[simp]
@@ -330,22 +381,15 @@ theorem pointToward_eq_flagPoint {v : C.V} {i : L} {e : (serreGraph C.data).E}
     C.pointToward v i = (flagPoint C.data e).2 := by
   have hne : (C.marking.point i).1 ≠ v := by
     rintro rfl
-    exact he.dist_pos.ne' (SerreGraph.dist_self (Γ := serreGraph C.data) _)
-  have h : ∃ e, (serreGraph C.data).src e = v ∧
-      (serreGraph C.data).Crosses v (C.marking.point i).1 e := ⟨e, hv, he⟩
-  have hc : h.choose = e :=
-    C.isTree.isAcyclic.eq_of_crosses_of_src_eq h.choose_spec.2 he (h.choose_spec.1.trans hv.symm)
-  rw [pointToward_def, ite_eq_right_of_eq_false _ _ (eq_false hne),
-    dite_eq_left_of_eq_true (eq_true h), hc]
+    exact SerreGraph.not_crosses_self _ e he
+  rw [pointToward_of_fst_ne hne, flagPointToward_eq_flagPoint hv he]
 
 /-- A component other than that of the mark of `i` is the source of a branch on the path in the
 tree from it to the component of that mark. -/
 theorem exists_crosses_of_fst_ne {v : C.V} {i : L} (h : (C.marking.point i).1 ≠ v) :
     ∃ e, (serreGraph C.data).src e = v ∧
-      (serreGraph C.data).Crosses v (C.marking.point i).1 e := by
-  obtain ⟨e, he, hs⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (C.isTree.nonempty_path v _)) h.symm
-  exact ⟨e, hs, he⟩
+      (serreGraph C.data).Crosses v (C.marking.point i).1 e :=
+  exists_crosses_of_ne (Ne.symm h)
 
 /-- **The projection of a mark onto a component is characterized by the path in the tree.** The
 projection of the mark of `i` onto `v` is the flag point of a branch `e` out of `v` exactly when `e`
@@ -360,13 +404,7 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
       (hi ▸ SerreGraph.not_crosses_self _ e)
     rw [pointToward_of_fst_eq hi] at h
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
-  refine ⟨fun h ↦ ?_, pointToward_eq_flagPoint hv⟩
-  obtain ⟨e', hv', he'⟩ := exists_crosses_of_fst_ne hi
-  rw [pointToward_eq_flagPoint hv' he'] at h
-  obtain rfl : e' = e := flagPoint_injective C.data <|
-    Sigma.ext ((serreGraph_src e').symm.trans (hv'.trans (hv.symm.trans (serreGraph_src e))))
-      (heq_of_eq h)
-  exact he'
+  rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :

@@ -324,28 +324,19 @@ theorem attachedIndex_cylinders (i : Fin (D.length + 1)) : D.attachedIndex (D.cy
 the dual tree lies on the path toward `v`. -/
 theorem exists_crosses_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) :
     ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
-      (serreGraph D.data).Crosses (D.attachedCylinder v) v e := by
-  obtain ⟨e, he, hs⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (D.isTree.nonempty_path (D.attachedCylinder v) v))
-    (mt D.attachedCylinder_eq_self_iff.1 hv)
-  exact ⟨e, hs, he⟩
+      (serreGraph D.data).Crosses (D.attachedCylinder v) v e :=
+  TreeCurve.exists_crosses_of_ne (mt D.attachedCylinder_eq_self_iff.1 hv)
 
-open Classical in
 /-- **The point of attachment of a component.** For a component `v` that is not a cylinder, the
 flag point, on the cylinder to which `v` is attached, of the branch of the dual tree out of that
 cylinder toward `v` (`attachmentPoint_eq_flagPoint`). On a cylinder its value `∞` carries no
 meaning. -/
 def attachmentPoint (v : D.V) : OnePoint ℂ :=
-  if h : ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
-      (serreGraph D.data).Crosses (D.attachedCylinder v) v e then (flagPoint D.data h.choose).2
-  else ∞
+  D.flagPointToward (D.attachedCylinder v) v
 
-open Classical in
 /-- The definition of the point of attachment. -/
-theorem attachmentPoint_def (v : D.V) : D.attachmentPoint v =
-    if h : ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
-      (serreGraph D.data).Crosses (D.attachedCylinder v) v e then (flagPoint D.data h.choose).2
-    else ∞ :=
+theorem attachmentPoint_def (v : D.V) :
+    D.attachmentPoint v = D.flagPointToward (D.attachedCylinder v) v :=
   (rfl)
 
 /-- If a branch `e` out of the cylinder to which `v` is attached leads toward `v`, the point of
@@ -354,11 +345,7 @@ theorem attachmentPoint_eq_flagPoint {v : D.V} {e : (serreGraph D.data).E}
     (hs : (serreGraph D.data).src e = D.attachedCylinder v)
     (he : (serreGraph D.data).Crosses (D.attachedCylinder v) v e) :
     D.attachmentPoint v = (flagPoint D.data e).2 := by
-  have h : ∃ e, (serreGraph D.data).src e = D.attachedCylinder v ∧
-      (serreGraph D.data).Crosses (D.attachedCylinder v) v e := ⟨e, hs, he⟩
-  have hc : h.choose = e :=
-    D.isTree.isAcyclic.eq_of_crosses_of_src_eq h.choose_spec.2 he (h.choose_spec.1.trans hs.symm)
-  rw [attachmentPoint_def, dite_eq_left_of_eq_true (eq_true h), hc]
+  rw [attachmentPoint_def, TreeCurve.flagPointToward_eq_flagPoint hs he]
 
 /-- **The point of attachment differs from the projections of the marks.** On the cylinder to
 which a component `v` that is not a cylinder is attached, the point of attachment of `v` is not
@@ -400,7 +387,8 @@ theorem attachedCylinder_tgt_of_src_mem_range {e : (serreGraph D.data).E}
   -- From the component of either mark, the path to the target of `e` goes through `e`.
   have hl (l : Fin 2) : (serreGraph D.data).IsBetween (D.marking.point l).1
       ((serreGraph D.data).src e) ((serreGraph D.data).tgt e) := by
-    refine ((D.isTree.isAcyclic.crosses_or_crosses (D.isTree.isAcyclic.crosses_src_tgt e)
+    refine ((D.isTree.isAcyclic.crosses_or_crosses
+      (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
       (D.isTree.nonempty_path _ (D.marking.point l).1)).resolve_left fun h ↦ ht ?_).isBetween_src
     refine D.mem_range_cylinders_iff.2 ?_
     fin_cases l
@@ -416,7 +404,8 @@ theorem attachmentPoint_tgt_of_src_mem_range {e : (serreGraph D.data).E}
     (ht : (serreGraph D.data).tgt e ∉ range D.cylinders) :
     D.attachmentPoint ((serreGraph D.data).tgt e) = (flagPoint D.data e).2 := by
   have hc := D.attachedCylinder_tgt_of_src_mem_range hs ht
-  exact D.attachmentPoint_eq_flagPoint hc.symm (hc ▸ D.isTree.isAcyclic.crosses_src_tgt e)
+  exact D.attachmentPoint_eq_flagPoint hc.symm
+    (hc ▸ SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
 
 /-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: when the paths from the
 components of both marks to the target of a branch `e` go through `e`, the two ends of `e` are
@@ -449,7 +438,7 @@ private theorem attached_tgt {e : (serreGraph D.data).E}
           D.attachmentPoint ((serreGraph D.data).src e)) := by
   -- For each mark, the dart `e` leads toward the mark or away from it.
   have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
-    (D.isTree.isAcyclic.crosses_src_tgt e)
+    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
     (D.isTree.nonempty_path _ (D.marking.point l).1)
   -- It cannot lead toward one mark and away from the other, since its source is not a cylinder.
   have hmix (l l' : Fin 2) (hll' : l ≠ l')
