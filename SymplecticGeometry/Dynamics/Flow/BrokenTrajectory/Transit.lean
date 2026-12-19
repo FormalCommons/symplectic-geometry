@@ -207,8 +207,8 @@ variable [T2Space M] (hf : Continuous f)
 include hf hstrict
 
 omit [T2Space M] in
-/-- The transit time of a recorded broken trajectory from the level `a` to a lower level `b`,
-between the levels of its ends, is positive. -/
+/-- The transit time of a recorded broken trajectory from a level `a` between the levels of its
+ends to a lower level `b` is positive. -/
 theorem brokenTrajectoryTransitTime_pos (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     (ha : a ∈ Icc (f r) (f p)) (hba : b < a) :
     0 < φ.brokenTrajectoryTransitTime f p r c w a b :=
