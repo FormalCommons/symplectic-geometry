@@ -67,7 +67,7 @@ def Hom.locallyConstantModuleCatComap :
   hom :=
     { app U := ConcreteCategory.ofHom
         ((locallyConstantModuleCatSheafObjEquiv X k M
-            ((Opens.map f).op.obj U)).toLinearMap ∘ₗ
+            (op ((Opens.map f).obj U.unop))).toLinearMap ∘ₗ
           LocallyConstant.comapₗ k (f.hom.restrictPreimage U.unop) ∘ₗ
             (locallyConstantModuleCatSheafObjEquiv Y k M U).symm.toLinearMap)
       naturality U V i := by
@@ -76,13 +76,13 @@ def Hom.locallyConstantModuleCatComap :
         -- The sections of the pushforward over `V` are those of the sheaf on `X` over `f⁻¹(V)`,
         -- but `simp` does not see through the pushforward in the implicit arguments of
         -- composition; restate the goal on the sheaf on `X`.
-        change locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj V)
+        change locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj V.unop))
             (LocallyConstant.comap (f.hom.restrictPreimage V.unop)
               ((locallyConstantModuleCatSheafObjEquiv Y k M V).symm
                 ((locallyConstantModuleCatSheaf Y k M).presheaf.map i
                   (locallyConstantModuleCatSheafObjEquiv Y k M U g)))) =
-          (locallyConstantModuleCatSheaf X k M).presheaf.map ((Opens.map f).op.map i)
-            (locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)
+          (locallyConstantModuleCatSheaf X k M).presheaf.map ((Opens.map f).map i.unop).op
+            (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
               (LocallyConstant.comap (f.hom.restrictPreimage U.unop)
                 ((locallyConstantModuleCatSheafObjEquiv Y k M U).symm
                   (locallyConstantModuleCatSheafObjEquiv Y k M U g))))
@@ -101,11 +101,11 @@ theorem Hom.locallyConstantModuleCatComap_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
     (g : LocallyConstant U.unop M) :
     (f.locallyConstantModuleCatComap k M).hom.app U
         (locallyConstantModuleCatSheafObjEquiv Y k M U g) =
-      locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)
+      locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
         (g.comap (f.hom.restrictPreimage U.unop)) := by
   -- The component is, by definition, the composite of the inverse of the equivalence on `Y`,
   -- composition with `f`, and the equivalence on `X`.
-  change locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)
+  change locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))
       (((locallyConstantModuleCatSheafObjEquiv Y k M U).symm
         (locallyConstantModuleCatSheafObjEquiv Y k M U g)).comap
           (f.hom.restrictPreimage U.unop)) = _
@@ -117,7 +117,7 @@ function of `t` composed with the restriction of `f` to `f⁻¹(U) ⟶ U`. -/
 @[simp↓]
 theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app
     (U : (Opens Y)ᵒᵖ) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
-    (locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)).symm
+    (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))).symm
         ((f.locallyConstantModuleCatComap k M).hom.app U t) =
       ((locallyConstantModuleCatSheafObjEquiv Y k M U).symm t).comap
         (f.hom.restrictPreimage U.unop) := by
@@ -138,12 +138,30 @@ the value at `x` that the function of `t` takes at `f x`. -/
 theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply
     (U : (Opens Y)ᵒᵖ) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj U)
     (x : (Opens.map f).obj U.unop) :
-    (locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)).symm
+    (locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop))).symm
         ((f.locallyConstantModuleCatComap k M).hom.app U t) x =
       (locallyConstantModuleCatSheafObjEquiv Y k M U).symm t ⟨f x, x.property⟩ := by
   rw [locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app]
   -- `x` is a point of `f⁻¹(U)`, the domain of the restriction of `f`, once `Opens.map` is unfolded
   exact LocallyConstant.coe_comap_apply _ _ x
+
+/-- The function of the image of a section `t` under `f.locallyConstantModuleCatComap k M` takes
+the value at `x` that the function of `t` takes at `f x`; the open of `X` is written
+`(Opens.map f).op.obj U`. -/
+-- The open of `X` can be written in two ways that are equal by definition but not syntactically:
+-- the simp lemmas of Mathlib's pushforward give `op ((Opens.map f).obj U.unop)`, the form of
+-- `Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply`,
+-- while the equivalence written with `_` elaborates to `(Opens.map f).op.obj U`. The type of the
+-- equivalence depends on the open, so `simp` cannot rewrite one form into the other there, and a
+-- lemma for each form is needed.
+@[simp↓]
+theorem Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply'
+    (U : (Opens Y)ᵒᵖ) (t : (locallyConstantModuleCatSheaf Y k M).presheaf.obj U)
+    (x : (Opens.map f).obj U.unop) :
+    (locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U)).symm
+        ((f.locallyConstantModuleCatComap k M).hom.app U t) x =
+      (locallyConstantModuleCatSheafObjEquiv Y k M U).symm t ⟨f x, x.property⟩ :=
+  locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply k M f U t x
 
 /-- Composition with an inducing map `f` with dense range is an isomorphism from the sheaf of
 locally constant functions on `Y` to the pushforward of that on `X`, when every point of `Y` has
@@ -156,7 +174,7 @@ theorem Hom.isIso_locallyConstantModuleCatComap (hf : IsInducing f) (hd : DenseR
       have hc := LocallyConstant.comap_restrictPreimage_bijective_of_isPreconnected_inter_range
         (M := M) f.hom hf hd h U.unop.isOpen
       have key : ⇑(ConcreteCategory.hom ((f.locallyConstantModuleCatComap k M).hom.app U)) =
-          locallyConstantModuleCatSheafObjEquiv X k M ((Opens.map f).op.obj U) ∘
+          locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop)) ∘
             LocallyConstant.comap (f.hom.restrictPreimage U.unop) ∘
               (locallyConstantModuleCatSheafObjEquiv Y k M U).symm := by
         funext t
