@@ -33,6 +33,8 @@ homology commute with the universe lift of the pair and of the coefficient modul
   to the universe lift of modules and to the map of short exact sequences of pairs that composes
   `SSetPair.chainComplexShortComplexMapIso` with the relabellings `SSet.chainComplexUliftIso` and
   `SSetPair.chainComplexUliftIso`.
+* The comparison commutes with the maps from the homology of the larger simplicial set to relative
+  homology (`SSetPair.map_homologyπ_comp_uliftHomologyIso_hom`).
 
 ## References
 
@@ -157,6 +159,18 @@ lemma map_homologyδ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat
     chainComplexShortComplexMapIso_hom_τ₃, HomologicalComplex.homologyMap_comp, Functor.id_obj,
     Category.assoc] using hδ
 
+
+/-- The comparison `SSetPair.uliftHomologyIso` commutes with the maps from the homology of the
+larger simplicial set to relative homology, the former being compared by `SSet.uliftHomologyIso`. -/
+@[reassoc]
+lemma map_homologyπ_comp_uliftHomologyIso_hom (P : SSetPair.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (P.homologyπ M n) ≫ (P.uliftHomologyIso M n).hom =
+      (SSet.uliftHomologyIso.{w, v, u} P.right M n).hom ≫
+        (uliftFunctor.{v, u}.obj P).homologyπ _ n := by
+  rw [uliftHomologyIso_hom, SSet.uliftHomologyIso_hom,
+    map_homologyπ_comp_homologyMapCoefficientsIso_hom_assoc, Category.assoc, homologyπ, homologyπ,
+    ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
+    chainComplexπ_comp_chainComplexUliftIso_hom]
 end SSetPair
 
 end

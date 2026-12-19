@@ -21,7 +21,9 @@ homology commutes with this change of universe: the universe lift of `Hₙ(P; M)
 the singular homology of a space (`TopCat.uliftSingularHomologyIso`, natural in the space by
 `TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom`) it commutes with the connecting
 morphisms of the long exact sequences
-(`TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom`).
+(`TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom`) and with the maps from the
+homology of the ambient space to relative homology
+(`TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom`).
 
 The comparison is built in two steps.
 
@@ -357,6 +359,25 @@ lemma map_singularHomologyδ_comp_uliftSingularHomologyIso_hom (P : TopPair.{v})
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans
     ((Category.assoc _ _ _).trans ((congrArg (((toSSetPair.obj P).uliftHomologyIso M n).hom ≫ ·)
       h₂).trans (Category.assoc _ _ _).symm)))
+
+
+/-- The comparison `TopPair.uliftSingularHomologyIso` commutes with the maps from the singular
+homology of the ambient space to relative singular homology, the former being compared by
+`TopCat.uliftSingularHomologyIso`. -/
+@[reassoc]
+lemma map_singularHomologyπ_comp_uliftSingularHomologyIso_hom (P : TopPair.{v})
+    (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyπ M n) ≫
+        (P.uliftSingularHomologyIso M n).hom =
+      (TopCat.uliftSingularHomologyIso.{w, v, u} P.fst M n).hom ≫
+        (uliftFunctor.{v, u}.obj P).singularHomologyπ _ n := by
+  rw [uliftSingularHomologyIso_hom, TopCat.uliftSingularHomologyIso_hom,
+    SSetPair.map_homologyπ_comp_uliftHomologyIso_hom_assoc]
+  -- The homology of the singular simplicial set of the lifted ambient space is its singular
+  -- homology only up to unfolding, so the naturality square is composed as a term.
+  exact (congrArg (_ ≫ ·)
+    (SSetPair.homologyπ_naturality (toSSetPairUliftIso P).inv _ n).symm).trans
+    (Category.assoc _ _ _).symm
 
 end TopPair
 
