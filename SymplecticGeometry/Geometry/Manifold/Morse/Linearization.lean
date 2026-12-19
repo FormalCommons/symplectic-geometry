@@ -138,7 +138,7 @@ For the negative gradient, `-grad f = grad (-f)` (Tau Ceti's `mgradient_neg`) is
 for `-f` by `isGradientLike_mgradient`, and differentiable at `p` by Tau Ceti's
 `mdifferentiableAt_mgradient`; its linearization is its chart derivative by
 `TauCeti.sectionLinearization_eq_vectorFieldChartDerivative`
-(`IsManifoldNondegenerateCriticalPoint.exists_isGradientLike_neg_of_neg_mgradient`). The results
+(`ContMDiffAt.exists_isGradientLike_neg_of_neg_mgradient`). The results
 above for `-f` then give the dichotomy, the positivity of the Hessian of `f` on the stable
 subspace, and the dimension of the range, and Tau Ceti's
 `IsManifoldNondegenerateCriticalPoint.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank`
@@ -633,12 +633,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
 
 /-- **The negative gradient is a gradient-like field for `-f`.** For a smooth Riemannian metric
-`g`, let `p` be a nondegenerate critical point of `f`, and let `A` be the chart derivative at `p`
-of the negative gradient of `f`. Then there is a field `X`, gradient-like for `-f` and
-differentiable at `p`, whose linearization at `p` is `A`: the gradient of `-f`. This is how the
-results on gradient-like fields at a nondegenerate critical point apply to `-grad f`. -/
-theorem exists_isGradientLike_neg_of_neg_mgradient
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+`g`, let `f` be `C²` at `p`, and let `A` be the chart derivative at `p` of the negative gradient
+of `f`. Then there is a field `X`, gradient-like for `-f` and differentiable at `p`, whose
+linearization at `p` is `A`: the gradient of `-f`. This is how the results on gradient-like fields
+at a nondegenerate critical point apply to `-grad f`. -/
+theorem _root_.ContMDiffAt.exists_isGradientLike_neg_of_neg_mgradient
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p) :
     ∃ X : (x : M) → TangentSpace 𝓘(ℝ, E) x, SymplecticGeometry.IsGradientLike (-f) X ∧
@@ -648,7 +648,7 @@ theorem exists_isGradientLike_neg_of_neg_mgradient
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   refine ⟨mgradient 𝓘(ℝ, E) (-f), SymplecticGeometry.isGradientLike_mgradient g (-f),
-    mdifferentiableAt_mgradient hp.neg.contMDiffAt, ContinuousLinearMap.coe_injective ?_⟩
+    mdifferentiableAt_mgradient hf.neg, ContinuousLinearMap.coe_injective ?_⟩
   rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, SymplecticGeometry.mgradient_neg']
 
 /-- **The negative gradient is hyperbolic at a nondegenerate critical point.** For a smooth
@@ -665,7 +665,7 @@ theorem exists_projection_exponential_bounds_neg_mgradient
     ∃ P : E →L[ℝ] E, IsIdempotentElem P ∧ Commute A P ∧ ∃ K α : ℝ≥0, 0 < K ∧ 0 < α ∧
       (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
       (∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
-  obtain ⟨X, hX, hXp, hA'⟩ := exists_isGradientLike_neg_of_neg_mgradient g hp hA
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
   exact hX.exists_projection_exponential_bounds hp.neg hXp hA'
 
 /-- **The stable dimension of the negative gradient is the Morse coindex.** For a smooth
@@ -681,7 +681,7 @@ theorem finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     finrank ℝ P.range = finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  obtain ⟨X, hX, hXp, hA'⟩ := exists_isGradientLike_neg_of_neg_mgradient g hp hA
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
   rw [hX.finrank_range_eq_manifoldMorseIndex hp.neg hXp hA' hP hAP hα hs hu,
     ← hp.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank, Nat.add_sub_cancel]
 
@@ -738,7 +738,7 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
     ∃ c > 0, ∀ v : E, c * ‖P v‖ ^ 2 ≤
       fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
         (P v) (P v) := by
-  obtain ⟨X, hX, hXp, hA'⟩ := exists_isGradientLike_neg_of_neg_mgradient g hp hA
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)

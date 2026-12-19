@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
-import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrderTaylor
+import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
