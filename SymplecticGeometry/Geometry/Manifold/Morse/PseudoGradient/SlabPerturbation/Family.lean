@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Surjective
-import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 
 /-!
 # One family of slab perturbations that spans along a compact set of orbits
@@ -105,15 +104,12 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
   classical
   have hW : IsOpen (f ⁻¹' Ioo c₁ c₂) := isOpen_Ioo.preimage hX₀.mdifferentiable.continuous
   -- The results of `Spanning.lean` compose the parameter derivative with a map `L` into the
-  -- parameter space; here `L` is the identity. The parameter derivative's domain is a tangent
-  -- space of the parameter space, which `ContinuousLinearMap.comp_id` sees as another type, so
-  -- `erw` is needed to unfold it.
+  -- parameter space; here `L` is the identity, whose range is everything.
   have hid : ∀ {k : ℕ} {s : Fin k → ℝ} {p : M}
       (A : TangentSpace 𝓘(ℝ, Fin k → ℝ) s →L[ℝ] TangentSpace 𝓘(ℝ, E) p),
       LinearMap.range (A.comp (ContinuousLinearMap.id ℝ (Fin k → ℝ))).toLinearMap =
-        LinearMap.range A.toLinearMap := fun A ↦ by
-    erw [A.comp_id]
-    rfl
+        LinearMap.range A.toLinearMap := fun A ↦
+    LinearMap.range_comp_of_range_eq_top _ LinearMap.range_id
   -- For each `x ∈ C`, a family supported in the slab whose parameter derivative at `x` is onto.
   have hpt : ∀ x : C, ∃ (n : ℕ) (Y : Fin n → (p : M) → TangentSpace 𝓘(ℝ, E) p) (K : Set M),
       IsCompact K ∧ K ⊆ f ⁻¹' Ioo c₁ c₂ ∧

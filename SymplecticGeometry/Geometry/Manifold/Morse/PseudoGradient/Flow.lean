@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Bott.Flow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
-import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 
 /-!
 # The flow of an adapted pseudo-gradient is its global and its maximal flow
@@ -125,12 +124,10 @@ theorem IsAdaptedPseudoGradient.exists_mem_Icc_apply_flowOf_mem_Ioo
       (hX₀.contMDiff_flow_uncurry.continuous.comp (continuous_id.prodMk continuous_const))
   have hgT : g T < g 0 := hanti hT
   -- A value of `(c₁, c₂)` between `g T` and `g 0`.
-  set v := (max c₁ (g T) + min c₂ (g 0)) / 2
   have hlt : max c₁ (g T) < min c₂ (g 0) := by
     rw [max_lt_iff, lt_min_iff, lt_min_iff]
     exact ⟨⟨hc, hg0 ▸ hx₁⟩, hx₂, hgT⟩
-  have hv₁ : max c₁ (g T) < v := by simp only [v]; linarith
-  have hv₂ : v < min c₂ (g 0) := by simp only [v]; linarith
+  obtain ⟨v, hv₁, hv₂⟩ := exists_between hlt
   obtain ⟨σ₀, hσ₀, hgσ₀⟩ := intermediate_value_Icc' hT.le hg.continuousOn
     ⟨(le_max_right _ _).trans hv₁.le, hv₂.le.trans (min_le_right _ _)⟩
   refine ⟨σ₀, hσ₀, ?_, fun u _ hu ↦ hanti.injective (congrArg f hu)⟩
