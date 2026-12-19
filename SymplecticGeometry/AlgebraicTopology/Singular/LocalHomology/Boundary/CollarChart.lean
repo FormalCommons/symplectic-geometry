@@ -39,8 +39,9 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
 * `SymplecticGeometry.CollarChartData`: a local collar of `B` in `Y` at `p` and a chart of `M`
   whose compact set contains `p` and the point of the collar at depth `1 / 2`.
 * `SymplecticGeometry.CollarChartData.segment`: the collar segment from `p` to the point at
-  depth `1 / 2`, as a subset of `M`; `SymplecticGeometry.CollarChartData.inter_segment_subset`:
-  it meets `B` only in `p`.
+  depth `1 / 2`, as a subset of `M`, with `mem_segment_iff`, `preimage_val_segment` (its
+  preimage in `Y` is `TauCeti.IsCollar.collarSegment`) and `isCompact_segment`;
+  `SymplecticGeometry.CollarChartData.inter_segment_subset`: it meets `B` only in `p`.
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` stating its four steps.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
@@ -143,6 +144,27 @@ def segment : Set M :=
 
 lemma segment_def : c.segment = Subtype.val '' IsCollar.collarSegment c.collar c.base :=
   (rfl)
+
+/-- A point of `M` lies on the collar segment exactly when it is the point of the collar over `p`
+at some depth `t ≤ 1 / 2`. -/
+@[simp]
+lemma mem_segment_iff {x : M} :
+    x ∈ c.segment ↔
+      ∃ t : Ico (0 : ℝ) 1, (t : ℝ) ≤ 1 / 2 ∧ ((c.collar (c.base, t) : Y) : M) = x := by
+  rw [segment_def]
+  simp only [mem_image, IsCollar.mem_collarSegment_iff, exists_exists_and_eq_and]
+
+/-- The preimage of the collar segment in `Y` is the segment
+`TauCeti.IsCollar.collarSegment c.collar c.base` of the collar in `Y`. -/
+lemma preimage_val_segment :
+    (Subtype.val ⁻¹' c.segment : Set Y) = IsCollar.collarSegment c.collar c.base := by
+  rw [segment_def]
+  exact Subtype.val_injective.preimage_image _
+
+/-- The collar segment is compact. -/
+lemma isCompact_segment : IsCompact c.segment := by
+  rw [segment_def]
+  exact (IsCollar.isCompact_collarSegment c.isCollar c.base).image continuous_subtypeVal
 
 /-- The collar segment lies in `Y`. -/
 lemma segment_subset : c.segment ⊆ Y := by
