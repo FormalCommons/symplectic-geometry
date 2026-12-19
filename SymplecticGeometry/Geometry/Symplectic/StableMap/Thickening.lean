@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
@@ -51,6 +52,15 @@ with the map groupoid, here with target `M` times the total spaces of the charts
 (`SymplecticGeometry.StableMap.ThickenedMap.toChartElements`); its API is `homMk`,
 `homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `isIsomorphic_iff`.
 
+The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
+isomorphism classes of the `A`-thickened maps of class `β` with finite automorphism group, with
+the API of `SymplecticGeometry.StableMap.moduli` (`thickened.mk`, `thickened.lift`,
+`thickened.ind`, `thickened.mk_eq_mk_iff`). Since an arrow of thickened maps preserves the
+vectors, the vector `e α` descends to the Kuranishi map
+`SymplecticGeometry.StableMap.kuranishi A α` of each datum `α` of `A`. The arrows of thickened
+maps may permute the extra marks of the markings, so the order of these marks is not part of a
+point of the thickened space. The topology of the thickened spaces is not defined here.
+
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
@@ -59,7 +69,7 @@ perturbation onto its antilinear part for the structure at hand.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1 and 9.2.3.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1, 9.2.3 and 9.2.4.
 -/
 
 public noncomputable section
@@ -597,6 +607,73 @@ theorem isIsomorphic_iff : IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧
     fun ⟨hp, he, f, hf⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk f hp he hf)⟩⟩
 
 end ThickenedMap
+
+/-! ### The thickened spaces -/
+
+/-- **The thickened space** $\overline{\mathcal M}^\beta_{g,n}(M)_A$ of a finite set `A` of
+thickening data ([Pardon2016], Definition 9.2.4): the `A`-thickened maps of class `β` whose
+automorphism group is finite, up to isomorphism. Isomorphic thickened maps have isomorphic
+automorphism groups, so one has finite automorphism group exactly when the other has
+(`CategoryTheory.Iso.finite_aut_iff`): these are the isomorphism classes of thickened maps whose
+members have finite automorphism group.
+
+Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), the thickened spaces,
+as sets. -/
+def thickened (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ) (β : secondHomology M)
+    (A : Finset (Datum I M g n)) : Type 1 :=
+  Quotient ((isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap
+    (Subtype.val : {x : ThickenedMap Jfam β A // Finite (Aut x)} → _))
+
+variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {A : Finset (Datum I M g n)} {x y : ThickenedMap Jfam β A}
+
+/-- The isomorphism class of a thickened map with finite automorphism group. -/
+def thickened.mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) : thickened Jfam g n β A :=
+  Quotient.mk _ ⟨x, hx⟩
+
+/-- A function on the thickened maps with finite automorphism group that takes the same value on
+isomorphic ones, as a function on the thickened space. -/
+def thickened.lift {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
+    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) : thickened Jfam g n β A → α :=
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ↦ hf x.val x.property y.val y.property
+
+@[simp]
+theorem thickened.lift_mk {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
+    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) (x : ThickenedMap Jfam β A)
+    (hx : Finite (Aut x)) : thickened.lift f hf (thickened.mk x hx) = f x hx :=
+  (rfl)
+
+/-- **Induction on the thickened space**: a property that holds for the class of every thickened
+map with finite automorphism group holds for every point of the thickened space. -/
+@[elab_as_elim, induction_eliminator]
+theorem thickened.ind {motive : thickened Jfam g n β A → Prop}
+    (h : ∀ x hx, motive (thickened.mk x hx)) (c : thickened Jfam g n β A) : motive c :=
+  Quotient.ind (fun x ↦ h x.val x.property) c
+
+theorem thickened.mk_surjective (c : thickened Jfam g n β A) :
+    ∃ x hx, thickened.mk x hx = c :=
+  c.ind fun x hx ↦ ⟨x, hx, rfl⟩
+
+theorem thickened.mk_eq_mk_iff {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
+    thickened.mk x hx = thickened.mk y hy ↔ IsIsomorphic x y :=
+  Quotient.eq (r := (isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap Subtype.val)
+
+/-- Isomorphic thickened maps have the same class. -/
+theorem thickened.mk_eq_mk_of_iso (e : x ≅ y) {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
+    thickened.mk x hx = thickened.mk y hy :=
+  thickened.mk_eq_mk_iff.mpr ⟨e⟩
+
+variable (A) in
+/-- **The Kuranishi map** of a datum `α` of `A` on the thickened space: the class of a thickened
+map goes to its vector `e α` of the obstruction space of `α`. -/
+def kuranishi (α : A) : thickened Jfam g n β A → α.val.E :=
+  thickened.lift (fun x _ ↦ x.e α) fun _ _ _ _ ⟨f⟩ ↦
+    congrFun (ThickenedMap.e_eq_of_hom f.hom) α
+
+@[simp]
+theorem kuranishi_mk (α : A) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
+    kuranishi A α (thickened.mk x hx) = x.e α :=
+  thickened.lift_mk _ _ x hx
 
 end ThickenedMap
 
