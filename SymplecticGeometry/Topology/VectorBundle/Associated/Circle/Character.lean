@@ -8,8 +8,10 @@ module
 public import TauCeti.Topology.VectorBundle.Associated.Circle.Character
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.MetricSpace.IsometricSMul
+public import TauCeti.Analysis.Normed.Group.BallSphere
 import all TauCeti.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import Mathlib.Topology.Homeomorph.Lemmas
 import TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic
 
 /-!
@@ -43,6 +45,11 @@ rewrites the action of `g` as multiplication by `g ^ k`
 declares the notation `𝕃 k` for this line, scoped to the namespace `SymplecticGeometry`. The
 weight `k` is read as an integer, so that `𝕃 k` for `k : ℕ` is the line of `zᵏ` with `k` cast to
 `ℤ`.
+
+The circle acts simply transitively on the unit circle of its line of weight one: for every unit
+vector `v`, the orbit map `g ↦ g • v` is a homeomorphism from `Circle` onto the unit sphere, for the
+action by isometries `TauCeti.Sphere.instMulActionOfIsIsometricSMul`
+(`TauCeti.CharacterLine.isHomeomorph_smul_sphere`).
 
 The inner products built from those of `ℂ` and the linear isometry `toComplexLIE` follow Tau
 Ceti's model of the determinant line of a `Spinᶜ` structure,
@@ -213,6 +220,34 @@ theorem toComplex_smul_id_zpow (g : Circle)
   rw [smul_def_id_zpow, map_smul, smul_eq_mul]
 
 end IdZPow
+
+/-! ### The unit circle of the line of the identity character -/
+
+/-- The line of the identity character of the circle, `𝕃 1` in `SymplecticGeometry`. -/
+local notation "𝕃₁" => CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : ℤ))
+
+/-- **The circle acts simply transitively on the unit circle of its line of weight one.** For
+every unit vector `v` of the line of the character `z ↦ z` of the circle, the orbit map
+`g ↦ g • v` is a homeomorphism from `Circle` onto the unit sphere. -/
+theorem isHomeomorph_smul_sphere (v : Metric.sphere (0 : 𝕃₁) 1) :
+    IsHomeomorph fun g : Circle ↦ g • v := by
+  have hv : toComplex _ (v : 𝕃₁) ≠ 0 := by
+    rw [← norm_ne_zero_iff, norm_toComplex, norm_eq_of_mem_sphere]
+    exact one_ne_zero
+  have hsmul (g : Circle) :
+      toComplex _ ((g • v : Metric.sphere _ 1) : 𝕃₁) = g * toComplex _ (v : 𝕃₁) := by
+    rw [Sphere.coe_smul_of_isIsometricSMul, toComplex_smul_id_zpow, zpow_one]
+  refine isHomeomorph_iff_continuous_bijective.2 ⟨continuous_id.smul continuous_const,
+    fun g h hgh ↦ Circle.ext (mul_right_cancel₀ hv ?_), fun w ↦ ?_⟩
+  · rw [← hsmul, ← hsmul]
+    exact congrArg (fun u : Metric.sphere _ 1 ↦ toComplex _ (u : 𝕃₁)) hgh
+  · have hw : ‖toComplex _ (w : 𝕃₁)‖ = 1 := by
+      rw [norm_toComplex, norm_eq_of_mem_sphere]
+    refine ⟨⟨toComplex _ (w : 𝕃₁) / toComplex _ (v : 𝕃₁),
+      mem_sphere_zero_iff_norm.2 ?_⟩, ?_⟩
+    · rw [norm_div, hw, norm_toComplex, norm_eq_of_mem_sphere, div_one]
+    · refine Subtype.ext ((toComplex _).injective ?_)
+      exact (hsmul _).trans (div_mul_cancel₀ _ hv)
 
 end CharacterLine
 
