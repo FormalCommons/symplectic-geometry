@@ -66,39 +66,31 @@ its components and nodes are seen to be those of `C`, also by instances. -/
 abbrev markAt : TreeCurve (Option L) :=
   C.withMarking (C.marking.optionElim v z hz)
 
-/-- The tree with the new mark has the gluing data of `C`. -/
-theorem markAt_data : (C.markAt v z hz).data = C.data :=
-  (rfl)
-
-/-- The marks of the tree with the new mark are those of `C` with the new mark at `z` on `v`. -/
-theorem markAt_marking : (C.markAt v z hz).marking = C.marking.optionElim v z hz :=
-  (rfl)
-
 /-- The new mark `none` is at the point `z` of the component `v`. -/
 theorem marking_point_markAt_none : (C.markAt v z hz).marking.point none = ⟨v, z⟩ := by
-  rw [markAt_marking, Marking.point_optionElim_none]
+  rw [marking_withMarking, Marking.point_optionElim_none]
 
 /-- The mark `some l` is at the mark `l` of `C`. -/
 theorem marking_point_markAt_some (l : L) :
     (C.markAt v z hz).marking.point (some l) = C.marking.point l := by
-  rw [markAt_marking, Marking.point_optionElim_some]
+  rw [marking_withMarking, Marking.point_optionElim_some]
 
 /-- The special points of a component of the tree with the new mark are those in `C`, with `z`
 added when the component is `v`. -/
 theorem specialPoints_markAt (w : C.V) :
     (C.markAt v z hz).marking.specialPoints w =
       C.marking.specialPoints w ∪ Sigma.mk (β := fun _ ↦ OnePoint ℂ) w ⁻¹' {⟨v, z⟩} := by
-  rw [markAt_marking, Marking.specialPoints_optionElim]
+  rw [marking_withMarking, Marking.specialPoints_optionElim]
 
 /-- On the component `v`, the new mark adds `z` to the special points. -/
 theorem specialPoints_markAt_self :
     (C.markAt v z hz).marking.specialPoints v = insert z (C.marking.specialPoints v) := by
-  rw [markAt_marking, Marking.specialPoints_optionElim_self]
+  rw [marking_withMarking, Marking.specialPoints_optionElim_self]
 
 /-- On a component other than `v`, the new mark does not change the special points. -/
 theorem specialPoints_markAt_of_ne {w : C.V} (hw : w ≠ v) :
     (C.markAt v z hz).marking.specialPoints w = C.marking.specialPoints w := by
-  rw [markAt_marking, Marking.specialPoints_optionElim_of_ne _ _ _ _ hw]
+  rw [marking_withMarking, Marking.specialPoints_optionElim_of_ne _ _ _ _ hw]
 
 variable {C} in
 /-- **A new mark at a point that is not special keeps a tree of spheres stable.** -/
