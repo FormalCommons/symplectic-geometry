@@ -112,9 +112,10 @@ In the namespace `Flow`:
   point on a level, lying on a trajectory from `q₁` to `q₂`, agree on every level between `f q₂`
   and `f q₁`.
 * `mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne`,
+  `exists_apply_flow_eq_brokenTrajectoryLevelPoint`,
   `exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet`: a point that `φ` moves
-  lies on a level between `f r` and `f p`, on a trajectory between two rest points of the broken
-  trajectory.
+  lies on a level between `f r` and `f p`, on one of the orbits of the broken trajectory, and on
+  a trajectory between two of its rest points.
 * `continuousOn_brokenTrajectoryLevelPoint`: for isolated rest points on a compact Hausdorff
   space, it is continuous in the record and the level together.
 * `continuousOn_brokenTrajectoryLevelPoint_level`: on a fixed level, it is continuous in the
@@ -323,9 +324,10 @@ theorem apply_brokenTrajectoryLevelPoint (hw : w ∈ φ.brokenTrajectoryRecords 
     isLevelPoint_brokenTrajectoryLevelPoint hf hstrict hw a
   rw [h, min_eq_left hb.2, max_eq_right hb.1]
 
+omit [T2Space M] in
 /-- **A level on which the flow moves the point of a recorded broken trajectory lies between the
 levels of its ends.** Above `f p` and below `f r` that point is an end, which is a rest point. -/
-theorem mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne
+theorem mem_Icc_of_apply_brokenTrajectoryLevelPoint_ne [T1Space M]
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     (hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a) :
@@ -868,9 +870,7 @@ variable {p r : M} {c : ι → ℝ} {w₀ : ι → M} [CompactSpace M]
   (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
   (hfin : {y | ∀ t, φ t y = y}.Finite) (hdense : Ioo (f r) (f p) ⊆ closure (range c))
   (hw₀ : w₀ ∈ φ.brokenTrajectoryRecords f p r c)
-include hf hstrict
-
-include hfin hdense hw₀
+include hf hstrict hfin hdense hw₀
 
 /-- **Near a recorded broken trajectory, broken trajectories pass only through its rest points.**
 Let `φ` be a flow on a compact Hausdorff space with finitely many rest points, and `f` a continuous
