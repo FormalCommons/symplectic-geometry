@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
 import SymplecticGeometry.Order.Extension.Linear
+import SymplecticGeometry.Order.Prod.Chain
 
 /-!
 # The signed staircase product of `ℤ`-valued functions on finite sets
@@ -50,6 +51,13 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
   `TauCeti.IntervalDiagram.image_ofLinearExtension_staircaseFlag_subset` and
   `TauCeti.IntervalDiagram.card_image_ofLinearExtension_staircaseFlag` describe those.
+* `SymplecticGeometry.staircaseProd_apply_staircaseFlag`: the coefficient of `f ⊠ g` at the
+  transported staircase flag of `s` and `t` along the shuffle `c` is
+  `f s * g t * sign c.shufflePerm`. A set in the supports of the terms of two pairs `(s, t)` and
+  `(s', t')` determines the pair (`SymplecticGeometry.eq_and_eq_of_mem_support_staircaseSum`),
+  since its projections are `s` and `t` (`IsChain.image_fst_eq_of_card_add_one_eq`), and the
+  term of `(s, t)` takes the value `sign c` there
+  (`TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`).
 
 ## References
 
@@ -317,6 +325,82 @@ theorem exists_image_ofLex_subset_product_of_mem_support_staircaseProd {f : Fins
     ∃ s ∈ f.support, ∃ t ∈ g.support, ρ.image ofLex ⊆ s ×ˢ t ∧ #ρ + 1 = #s + #t := by
   obtain ⟨s, hs, t, ht, hρ⟩ := exists_mem_support_staircaseSum_of_mem_support_staircaseProd hρ
   exact ⟨s, hs, t, ht, (isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ).2⟩
+
+/-- A set in the supports of the transported signed staircase sums of `s` and `t` and of `s'` and
+`t'` determines the pair: `s = s'` and `t = t'`. Read through `ofLex`, it is a chain of both grids
+`s ×ˢ t` and `s' ×ˢ t'` with as many elements as such a chain can have, so its projections are
+`s` and `s'`, and `t` and `t'` (`IsChain.image_fst_eq_of_card_add_one_eq`,
+`IsChain.image_snd_eq_of_card_add_one_eq`). -/
+theorem eq_and_eq_of_mem_support_staircaseSum {s s' : Finset α} {t t' : Finset β}
+    {ρ : Finset (α ×ₗ β)}
+    (hρ : ρ ∈ (Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
+      (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
+        (Equiv.finsetCongr linearExtensionEquiv t))).support)
+    (hρ' : ρ ∈ (Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
+      (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s')
+        (Equiv.finsetCongr linearExtensionEquiv t'))).support) :
+    s = s' ∧ t = t' := by
+  have hs : s.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
+    rw [h, Equiv.finsetCongr_apply, map_empty, staircaseSum_empty_left, map_zero] at hρ
+    simp at hρ
+  have ht : t.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
+    rw [h, Equiv.finsetCongr_apply (s := ∅), map_empty, staircaseSum_empty_right,
+      map_zero] at hρ
+    simp at hρ
+  have hs' : s'.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
+    rw [h, Equiv.finsetCongr_apply, map_empty, staircaseSum_empty_left, map_zero] at hρ'
+    simp at hρ'
+  have ht' : t'.Nonempty := ne_empty_iff_nonempty.1 fun h ↦ by
+    rw [h, Equiv.finsetCongr_apply (s := ∅), map_empty, staircaseSum_empty_right,
+      map_zero] at hρ'
+    simp at hρ'
+  obtain ⟨hc, hst, hcard⟩ := isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ
+  obtain ⟨-, hst', hcard'⟩ :=
+    isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ'
+  have hcard₀ : #(ρ.image ofLex) = #ρ := card_image_of_injective ρ ofLex.injective
+  exact ⟨(IsChain.image_fst_eq_of_card_add_one_eq hc hst ht (by omega)).symm.trans
+      (IsChain.image_fst_eq_of_card_add_one_eq hc hst' ht' (by omega)),
+    (IsChain.image_snd_eq_of_card_add_one_eq hc hst hs (by omega)).symm.trans
+      (IsChain.image_snd_eq_of_card_add_one_eq hc hst' hs' (by omega))⟩
+
+/-- The coefficients of the signed staircase product at the staircase flags: the value of
+`f ⊠ g` at the staircase flag of `s` and `t` along the `(k, l)`-shuffle `c`, carried to
+`α ×ₗ β`, is `f s * g t * sign c.shufflePerm`. Only the term of `(s, t)` in `f ⊠ g` is nonzero
+there (`eq_and_eq_of_mem_support_staircaseSum`), and its coefficient is the sign of `c`
+(`TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`). -/
+theorem staircaseProd_apply_staircaseFlag (f : Finset α →₀ ℤ) (g : Finset β →₀ ℤ)
+    {s : Finset α} {t : Finset β} {k l : ℕ}
+    (hs : #(Equiv.finsetCongr linearExtensionEquiv s) = k + 1)
+    (ht : #(Equiv.finsetCongr linearExtensionEquiv t) = l + 1) {c : Finset (Fin (k + l))}
+    (hc : #c = k) :
+    staircaseProd f g
+        (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) (staircaseFlag hs ht hc)) =
+      f s * g t * ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) := by
+  set e := Equiv.finsetCongr (linearExtensionEquiv.symm.trans (toLex : α × β ≃ α ×ₗ β))
+  have hst : Finsupp.domCongr e (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
+      (Equiv.finsetCongr linearExtensionEquiv t)) (e (staircaseFlag hs ht hc)) =
+        ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) := by
+    rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply, Equiv.symm_apply_apply,
+      staircaseSum_apply_staircaseFlag (.of_nonempty (card_pos.1 (by omega)))
+        (.of_nonempty (card_pos.1 (by omega)))]
+  -- The terms of the other pairs `(s', t')` vanish at the staircase flag.
+  have h0 (s' : Finset α) (t' : Finset β) (h : ¬(s' = s ∧ t' = t)) :
+      Finsupp.domCongr e (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s')
+        (Equiv.finsetCongr linearExtensionEquiv t')) (e (staircaseFlag hs ht hc)) = 0 := by
+    by_contra h'
+    refine h (eq_and_eq_of_mem_support_staircaseSum (Finsupp.mem_support_iff.2 h') ?_)
+    rw [Finsupp.mem_support_iff, hst]
+    exact Units.ne_zero _
+  rw [staircaseProd_apply]
+  simp only [sum_apply, smul_apply, smul_eq_mul]
+  rw [sum_eq_single s, sum_eq_single t]
+  · rw [hst]
+  · exact fun t' _ h ↦ by rw [h0 s t' fun h' ↦ h h'.2, mul_zero]
+  · intro h
+    rw [Finsupp.notMem_support_iff.1 h, mul_zero, zero_mul]
+  · exact fun s' _ h ↦ sum_eq_zero fun t' _ ↦ by rw [h0 s' t' fun h' ↦ h h'.1, mul_zero]
+  · intro h
+    simp [Finsupp.notMem_support_iff.1 h]
 
 end SymplecticGeometry
 

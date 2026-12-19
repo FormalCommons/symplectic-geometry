@@ -55,6 +55,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`: for flags `σ` and `τ`, the
+  coefficient of the signed staircase sum at the staircase flag along `c` is the sign of `c`.
 * `TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`: every set in
   the support of the signed staircase sum is a staircase flag.
 * `TauCeti.IntervalDiagram.isFlag_of_mem_support_staircaseSum`: for flags `σ` and `τ`, every set
@@ -247,6 +249,23 @@ lemma exists_eq_staircaseFlag_of_mem_support_staircaseSum {σ : Finset (LinearEx
   obtain ⟨c, -, hc⟩ := mem_biUnion.1 (Finsupp.support_finsetSum hρ)
   exact ⟨c, c.property,
     mem_singleton.1 (Finsupp.support_single_subset (Finsupp.support_smul hc))⟩
+
+/-- For flags `σ` and `τ`, the coefficient of the signed staircase sum of `σ` and `τ` at the
+staircase flag along the `(p, q)`-shuffle `c` is the sign of `c`: distinct shuffles give distinct
+staircase flags (`staircaseFlag_inj`). -/
+lemma staircaseSum_apply_staircaseFlag {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} (hσ' : IsFlag σ) (hτ' : IsFlag τ) {p q : ℕ}
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1) {c : Finset (Fin (p + q))} (hc : #c = p) :
+    staircaseSum σ τ (staircaseFlag hσ hτ hc) =
+      ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) := by
+  classical
+  rw [staircaseSum_eq hσ hτ, sum_apply,
+    sum_eq_single (⟨c, hc⟩ : {c : Finset (Fin (p + q)) // #c = p})]
+  · rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  · rintro c' - hc'
+    rw [smul_apply, Finsupp.single_eq_of_ne, smul_zero]
+    exact fun h ↦ hc' (Subtype.ext ((staircaseFlag_inj hσ' hτ' hσ hτ hc c'.property).1 h).symm)
+  · simp
 
 /-- Each set in the support of a signed staircase sum is a flag. -/
 lemma isFlag_of_mem_support_staircaseSum {σ : Finset (LinearExtension S)}
