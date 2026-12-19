@@ -175,6 +175,7 @@ lemma cechSingularBicomplexCoefficientMap_f_π (p : ℕ) (a : Fin (p + 1) → ι
   -- The column of Čech degree `p` is the object of `cechSingularCosimplicial` at `[p]`, and the
   -- map is its component there; an equation between the two is well typed only where
   -- `cechSingularBicomplex` unfolds.
+  rw [cechSingularBicomplexπ_eq_pi_π, cechSingularBicomplexπ_eq_pi_π]
   exact cechSingularCosimplicialCoefficientMap_app_π U η ⦋p⦌ a
 
 variable (L) in

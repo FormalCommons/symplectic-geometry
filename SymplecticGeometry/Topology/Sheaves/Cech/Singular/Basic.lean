@@ -217,9 +217,16 @@ lemma cechSingularBicomplex_X (p : ℕ) :
 
 /-- The projection from the column of Čech degree `p` to the factor of the tuple `a`: the
 singular cochains of `openCoverTupleIntersection U a`. -/
-@[expose] def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
+def cechSingularBicomplexπ (p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplex L U).X p ⟶ restrictCochainComplex L (openCoverTupleIntersection U a) :=
   Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a)) a
+
+/-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product, read on the
+column through the unfolding of `cechSingularBicomplex`. -/
+lemma cechSingularBicomplexπ_eq_pi_π (p : ℕ) (a : Fin (p + 1) → ι) :
+    cechSingularBicomplexπ L U p a =
+      Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
+        a := (rfl)
 
 /-- The projection `cechSingularBicomplexπ` is the projection `Pi.π` of the product that
 `cechSingularBicomplex_X` identifies with the column. -/

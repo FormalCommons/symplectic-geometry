@@ -279,6 +279,7 @@ noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
         -- steps are composed as terms.
         refine (Category.assoc _ _ _).trans ((congrArg (cechSingularSmallCoaugmentation L U ≫ ·)
           (cechSingularCosimplicial_map_π L U g b)).trans ?_)
+        rw [← cechSingularBicomplexπ_eq_pi_π L U 0 (b ∘ g.toOrderHom)]
         refine (cechSingularSmallCoaugmentation_π_assoc L U (b ∘ g.toOrderHom) _).trans ?_
         rw [smallCochainComplexOfFamilyToSubset_comp_subsetCochainComplexPullback]
         exact (Pi.lift_comp_π (fun b : Fin (i.len + 1) → ι ↦ smallCochainComplexOfFamilyToSubset L
@@ -293,8 +294,8 @@ noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
 /-- The augmentation of `cechSingularSmallAugmentedRow` is the coaugmentation by the small
 cochains in degree `q`. -/
 -- Private: its two sides have the same type only once `cechSingularBicomplex` and
--- `smallCochainComplexOfFamily` are unfolded, and other files do not see their bodies, so this
--- statement cannot be public.
+-- `smallCochainComplexOfFamily` are unfolded, and other files do not see the body of
+-- `smallCochainComplexOfFamily`, so this statement cannot be public.
 private lemma cechSingularSmallAugmentedRow_hom_app_zero (q : ℕ) :
     (cechSingularSmallAugmentedRow L U q).hom.app ⦋0⦌ = (cechSingularSmallCoaugmentation L U).f q :=
   CosimplicialObject.augment_hom_zero _ _ _ _
@@ -342,9 +343,11 @@ private lemma δ_zero_comp_cechSingularExtraCodegeneracy (n q : ℕ) :
   -- The terms of the row are the columns of the double complex only after unfolding, so the
   -- steps are composed as terms.
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
+  rw [cechSingularBicomplexπ_eq_pi_π L U (n + 1)]
   refine (congrArg (restrictCochainComplexValue L _ _ h)
     (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 0) q _ x)).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
+  rw [← cechSingularBicomplexπ_eq_pi_π L U n]
   refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (cons_comp_δ_zero _ a) _ _
     ⟨τ, rfl⟩ x).trans ?_
   exact restrictCochainComplexValue_toSSet_map_app L _ τ _
@@ -373,13 +376,17 @@ private lemma map_comp_cechSingularExtraCodegeneracy (q : ℕ) {m n : ℕ} (α :
     exact h₁
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U n q _ a τ).trans ?_
+  rw [cechSingularBicomplexπ_eq_pi_π L U (n + 1)]
   refine (congrArg (restrictCochainComplexValue L _ _ h)
     (cechSingularCosimplicial_map_f_π_apply L U α' q _ x)).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
+  rw [← cechSingularBicomplexπ_eq_pi_π L U (m + 1)]
   refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (hα _ a) _ h₁ h₂ x).trans ?_
   symm
+  rw [cechSingularBicomplexπ_eq_pi_π L U n a]
   refine (congrArg (cochainComplexEval _ q τ)
     (cechSingularCosimplicial_map_f_π_apply L U α q a _)).trans ?_
+  rw [← cechSingularBicomplexπ_eq_pi_π L U m]
   refine (subsetCochainComplexPullback_eval L
     (openCoverTupleIntersection_subset_comp U a α.toOrderHom) q
     ((cechSingularBicomplexπ L U _ (a ∘ α.toOrderHom)).f q
@@ -400,9 +407,11 @@ private lemma δ_one_comp_cechSingularExtraCodegeneracy (q : ℕ) :
   have h := exists_toSSet_map_subtypeVal_app_eq_cons_cechSingularSmallIndex U a τ
   -- As in `δ_zero_comp_cechSingularExtraCodegeneracy`, the steps are composed as terms.
   refine (cochainComplexEval_cechSingularExtraCodegeneracy L U 0 q _ a τ).trans ?_
+  rw [cechSingularBicomplexπ_eq_pi_π L U (0 + 1)]
   refine (congrArg (restrictCochainComplexValue L _ _ h)
     (cechSingularCosimplicial_map_f_π_apply L U (SimplexCategory.δ 1) q _ x)).trans ?_
   refine (restrictCochainComplexValue_subsetCochainComplexPullback L _ _ h _).trans ?_
+  rw [← cechSingularBicomplexπ_eq_pi_π L U 0]
   refine (restrictCochainComplexValue_cechSingularBicomplexπ_congr L U (cons_comp_δ_one _ a) _ _
     (exists_toSSet_map_subtypeVal_app_eq_cechSingularSmallIndex U ⟨_,
       TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
