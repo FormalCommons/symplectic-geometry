@@ -27,8 +27,8 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
   nonempty exactly when the stratum of `M` is (`Set.nonempty_preimage_restrictPreimage_iff`).
 * `SymplecticGeometry.StratumLines.coboundaryToTop L t`: the coboundaries of `L` from the strata
-  of dimension `dim t - 1` below `t` into the line of `t`, as morphisms out of the lines of
-  `L.restrictPreimage (Iio t)`. They satisfy the sign condition
+  of dimension `dim t - 1` below `t` into the line of `t`, as morphisms `L.line s ⟶ L.line t`
+  for `s : Iio t`. They satisfy the sign condition
   `SymplecticGeometry.StratumLines.IsTopSignCompatible` on the boundary `M^{<t}` at every point
   (`SymplecticGeometry.StratumLines.isTopSignCompatible_coboundaryToTop`), by the sign condition
   of `L` for the diamonds with top `t`. This is the sign that lets the chains of `M^{≤t}` be

@@ -220,27 +220,25 @@ def closedStratumColumnZeroIso (h : TauCeti.IsCellLike σ dim) :
       stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line t)
         ⟨t, le_rfl⟩ :=
   stratifiedChainsColumnZeroIsoOfIsTop (closedStratumPoint p) (L.restrictPreimage (Iic t))
-    (h.restrictPreimage (IsLowerSet.Iic t)) (t := ⟨t, le_rfl⟩) fun s ↦ s.property
+    (h.restrictPreimage (IsLowerSet.Iic t)) (t := ⟨t, le_rfl⟩)
+    -- Typed as `IsTop`, so that `stratifiedChainsColumnZeroIsoOfIsTop_hom`/`_inv` rewrite this.
+    (show IsTop _ from fun s ↦ s.property)
 
 theorem closedStratumColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim) :
     (closedStratumColumnZeroIso p L h).hom =
       biproduct.π (fun s : {s : Iic t // dim s = dim t - ↑(0 : ℕ)} ↦
           stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
             s.val)
-        ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  -- The statement of `stratifiedChainsColumnZeroIsoOfIsTop_hom` writes the lines as those of
-  -- `L.restrictPreimage (Iic t)`, not as `L.line`, so it is applied as a term.
-  stratifiedChainsColumnZeroIsoOfIsTop_hom _ _ _ _
+        ⟨⟨t, le_rfl⟩, by simp⟩ := by
+  rw [closedStratumColumnZeroIso, stratifiedChainsColumnZeroIsoOfIsTop_hom]
 
 theorem closedStratumColumnZeroIso_inv (h : TauCeti.IsCellLike σ dim) :
     (closedStratumColumnZeroIso p L h).inv =
       biproduct.ι (fun s : {s : Iic t // dim s = dim t - ↑(0 : ℕ)} ↦
           stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
             s.val)
-        ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  -- The statement of `stratifiedChainsColumnZeroIsoOfIsTop_inv` writes the lines as those of
-  -- `L.restrictPreimage (Iic t)`, not as `L.line`, so it is applied as a term.
-  stratifiedChainsColumnZeroIsoOfIsTop_inv _ _ _ _
+        ⟨⟨t, le_rfl⟩, by simp⟩ := by
+  rw [closedStratumColumnZeroIso, stratifiedChainsColumnZeroIsoOfIsTop_inv]
 
 end Columns
 
