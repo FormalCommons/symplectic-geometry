@@ -373,18 +373,28 @@ mapping cones that the shuffle maps of `TopCat.shufflePair` induce on the two su
 sign. So on both summands, on $C_p \otimes C_q(Z, Z')$ it is $(-1)^q$ times the shuffle map
 followed by the Borel homeomorphism: the cone reads the chains of $E$ and $B$ shifted by one, and
 passing that shift past the factor $C_q(Z, Z')$ gives the Koszul sign $(-1)^q$. -/
+-- The source and the target are written as the mapping cones that `(circleChains R).obj` unfolds
+-- to (`circleChains_obj`, `circleChains.bifunctor_obj`), and the first map of the cone as `▷`:
+-- the lemmas about `CochainComplex.mapBifunctorMappingCone₁Iso` and `mappingCone.map` then
+-- rewrite the goals about `crossProduct` with `rw`.
 def crossProduct :
-    (circleChains R).obj P ⊗ (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
-      (circleChains R).obj (prodObj P Q) :=
+    CochainComplex.mappingCone ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) ⊗
+        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
+      CochainComplex.mappingCone
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P Q)) :=
   (CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
-    CochainComplex.mappingCone.map _ _ (totalCross R P Q) (baseCross R P Q)
-      (borelChainMap_whiskerRight_comp_baseCross R P Q)
+    CochainComplex.mappingCone.map
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
+        (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q)) _
+      (totalCross R P Q) (baseCross R P Q) (borelChainMap_whiskerRight_comp_baseCross R P Q)
 
 lemma crossProduct_def :
     crossProduct R P Q =
       (CochainComplex.mapBifunctorMappingCone₁Iso (curriedTensor (ModuleCat.{u} R)) _ _).hom ≫
-        CochainComplex.mappingCone.map _ _ (totalCross R P Q) (baseCross R P Q)
-          (borelChainMap_whiskerRight_comp_baseCross R P Q) :=
+        CochainComplex.mappingCone.map
+          ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ▷
+            (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q)) _
+          (totalCross R P Q) (baseCross R P Q) (borelChainMap_whiskerRight_comp_baseCross R P Q) :=
   (rfl)
 
 /-- On the summand $C_\bullet(B(Y), B(Y'))$ of the cone, the cross product is the product
@@ -395,11 +405,9 @@ lemma inr_whiskerRight_crossProduct :
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫ crossProduct R P Q =
       baseCross R P Q ≫ CochainComplex.mappingCone.inr
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P Q)) := by
-  rw [crossProduct_def]
-  -- `exact` rather than `rw`: the statement identifies `(circleChains R).obj _` with a mapping
-  -- cone, which `rw` does not see through.
-  exact (CochainComplex.mapBifunctorMappingCone₁Iso_inr_whiskerRight_assoc _ _ _).trans
-    (CochainComplex.mappingCone.inr_desc _ _ _ _)
+  rw [crossProduct_def, CochainComplex.mapBifunctorMappingCone₁Iso_inr_whiskerRight_assoc,
+    CochainComplex.mappingCone.map_eq_mapOfHomotopy,
+    CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂]
 
 /-- Followed by the third map of the mapping cone triangle, the map to the shifted chains of
 $E(Y \times Z)$, the cross product is the third map of the triangle of `P` tensored with the
@@ -413,15 +421,12 @@ lemma crossProduct_triangle_mor₃ :
           (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
         (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat.{u} R)) 1).hom ≫
           (totalCross R P Q)⟦(1 : ℤ)⟧' := by
-  have h := (CochainComplex.mappingCone.triangleMap _ _ _ _
-    (borelChainMap_whiskerRight_comp_baseCross R P Q)).comm₃
-  rw [crossProduct_def]
-  -- `refine` rather than `rw`: the statement identifies `(circleChains R).obj _` with a mapping
-  -- cone, which `rw` does not see through; the closing `exact` also reads the component
-  -- `(triangleMap …).hom₁` of `h` as `totalCross R P Q`.
-  refine (Category.assoc _ _ _).trans
-    ((congrArg ((CochainComplex.mapBifunctorMappingCone₁Iso _ _ _).hom ≫ ·) h.symm).trans ?_)
-  exact CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight_assoc _ _ _
+  rw [crossProduct_def, Category.assoc, CochainComplex.mappingCone.map_eq_mapOfHomotopy,
+    CochainComplex.mappingCone.triangleMapOfHomotopy_comm₃,
+    CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight_assoc]
+  -- The lemma writes the first factor of `mapBifunctorShift₁Iso` as the source of the Borel
+  -- projection, and the statement as the first object of its cone triangle.
+  dsimp only [CochainComplex.mappingCone.triangle_obj₁]
 
 section Naturality
 
@@ -470,19 +475,27 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
         ((𝟙 _, f') : (ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q'))) ≫
         crossProduct R P' Q' =
       crossProduct R P Q ≫ (circleChains R).map (prodMap f f') := by
-  rw [circleChains_map, circleChains_map, bifunctor_map, bifunctor_map, crossProduct_def,
-    crossProduct_def]
-  -- `refine` rather than `rw`: the statement identifies `(circleChains R).obj _` with a mapping
-  -- cone, which `rw` does not see through.
-  refine
-    (CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc
-      _ _ _ _ _ _ _).trans ?_
-  refine (congrArg (_ ≫ ·) (CochainComplex.mappingCone.map_comp _ _ _ _ _ _ _ _ _).symm).trans
-    (Eq.trans (congrArg (_ ≫ ·) ?_) (Category.assoc _ _ _).symm)
-  refine Eq.trans ?_ (CochainComplex.mappingCone.map_comp _ _ _ _ _ _ _ _ _)
-  congr 1
-  · exact totalCross_naturality R f f'
-  · exact baseCross_naturality R f f'
+  -- The same equation, with its objects written as the mapping cones of the type of
+  -- `crossProduct` rather than as `(circleChains R).obj _`, so that `rw` matches the lemmas
+  -- about mapping cones.
+  have h : ((circleChains R).map f ⊗ₘ (chainsFunctorZero (ModuleCat.{u} R)).map
+        ((𝟙 _, f') : (ModuleCat.of R R, Q) ⟶ (ModuleCat.of R R, Q')) :
+        CochainComplex.mappingCone ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) ⊗
+            _ ⟶
+          CochainComplex.mappingCone
+              ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P')) ⊗ _) ≫
+        crossProduct R P' Q' =
+      (crossProduct R P Q ≫ (circleChains R).map (prodMap f f') : _ ⟶
+        CochainComplex.mappingCone
+          ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P' Q'))) := by
+    rw [circleChains_map, circleChains_map, bifunctor_map, bifunctor_map, crossProduct_def,
+      crossProduct_def, CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
+      Category.assoc, ← CochainComplex.mappingCone.map_comp,
+      ← CochainComplex.mappingCone.map_comp]
+    congr 2
+    · exact totalCross_naturality R f f'
+    · exact baseCross_naturality R f f'
+  exact h
 
 end Naturality
 
@@ -642,8 +655,8 @@ theorem transfer_crossProduct :
   rw [transfer_app, transfer_app, bifunctorTransfer_app, bifunctorTransfer_app]
   -- Reduce the projections `(M, P).1` and `(M, P).2` that `bifunctorTransfer_app` leaves.
   dsimp only
-  -- The cone is presented as `(bifunctor _).obj (M, P)` here and as `(circleChains R).obj P` in
-  -- `crossProduct_triangle_mor₃`, so `rw` cannot match it.
+  -- The cone is presented as `(bifunctor _).obj (M, P)` here and as the mapping cone of the
+  -- Borel projection in `crossProduct_triangle_mor₃`, so `rw` cannot match it.
   erw [comp_whiskerRight, Category.assoc, crossProduct_triangle_mor₃_assoc, Category.assoc,
     Category.assoc]
   rw [← CategoryTheory.Functor.map_comp, totalCross_comp_chainsFunctor_map_proj,
