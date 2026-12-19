@@ -94,13 +94,6 @@ lemma isSplitMono_chainComplexMap_f [Mono f.right]
   refine ⟨⟨ρ, (cancel_epi ((P.chainComplexπ R).f n)).1 ?_⟩⟩
   rw [reassoc_of% hπ, hρ, reassoc_of% chainComplexMap_f_ambientRetraction, Category.comp_id]
 
-lemma mono_chainComplexMap_f [Mono f.right]
-    (hf : ∀ (n : ℕ) (x : P.right _⦋n⦌), f.right.app (op ⦋n⦌) x ∈ Set.range (P'.hom.app (op ⦋n⦌)) →
-      x ∈ Set.range (P.hom.app (op ⦋n⦌))) (n : ℕ) :
-    Mono ((chainComplexMap f R).f n) :=
-  have := isSplitMono_chainComplexMap_f f R hf n
-  inferInstance
-
 end SSetPair
 
 end

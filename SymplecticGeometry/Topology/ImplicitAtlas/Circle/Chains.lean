@@ -454,14 +454,10 @@ lemma totalSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.
 /-- An injective equivariant map of pairs induces an injective map of orbit spaces. -/
 lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.map f))) :
     Function.Injective (baseSpaceMap f) := by
-  intro x y h
-  obtain ⟨x, rfl⟩ := quotientMap_surjective P x
-  obtain ⟨y, rfl⟩ := quotientMap_surjective P y
-  rw [baseSpaceMap_quotientMap_apply, baseSpaceMap_quotientMap_apply,
-    quotientMap_eq_quotientMap_iff] at h
-  obtain ⟨g, hg⟩ := h
-  rw [← totalSpaceMap_smul] at hg
-  exact (quotientMap_eq_quotientMap_iff P).2 ⟨g, totalSpaceMap_injective hf hg⟩
+  rw [show ⇑(baseSpaceMap f) = (totalSpaceMulActionHom f).orbitRelQuotientMap from
+    funext (baseSpaceMap_apply f)]
+  exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
+    (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
 
 end circleBorel
 
@@ -521,13 +517,15 @@ noncomputable def circleChains (R : Type u) [Ring R] :
     CirclePair.{u} ⥤ CochainComplex (ModuleCat.{u} R) ℤ :=
   Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ circleChains.bifunctor (ModuleCat.{u} R)
 
+open CategoryTheory in
+lemma circleChains_def (R : Type u) [Ring R] :
+    circleChains R =
+      Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ circleChains.bifunctor (ModuleCat.{u} R) :=
+  (rfl)
+
 namespace circleChains
 
 open CategoryTheory Limits CirclePair
-
-lemma circleChains_def (R : Type u) [Ring R] :
-    circleChains R = Prod.sectR (ModuleCat.of R R) CirclePair.{u} ⋙ bifunctor (ModuleCat.{u} R) :=
-  (rfl)
 
 variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
   [HasBinaryBiproducts C] {G : Type*} [Monoid G]
@@ -633,8 +631,9 @@ theorem mono_map_of_subset (R : Type u) [Ring R]
     (hf : Function.Injective (TopPair.Hom.fst (forget.map f)))
     (hA : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
       y ∈ Set.range (forget.obj P).map) (n : ℤ) :
-    Mono (((circleChains R).map f).f n) :=
-  mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
+    Mono (((circleChains R).map f).f n) := by
+  rw [circleChains_def, Functor.comp_map, Prod.sectR_map]
+  exact mono_bifunctor_map_f (ModuleCat.of R R) hf hA n
 
 end circleChains
 
