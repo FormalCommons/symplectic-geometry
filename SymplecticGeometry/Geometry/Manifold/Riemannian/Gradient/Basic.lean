@@ -59,6 +59,7 @@ theorem continuousAt_norm_sq_mgradient
 
 /-- The gradient of `-f` is the opposite of the gradient of `f`, as vector fields: Tau Ceti's
 pointwise `TauCeti.Manifold.mgradient_neg` for whole functions. -/
+@[simp]
 theorem mgradient_neg' {f : M → ℝ} : mgradient I (-f) = -mgradient I f :=
   funext fun _ ↦ mgradient_neg
 
