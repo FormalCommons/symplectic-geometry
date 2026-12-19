@@ -9,10 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.DiskSphere
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.CoordinateClass
 public import TauCeti.Algebra.Category.ModuleCat.ULift
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
--- Not used by the statements: imported publicly so that files importing this one get the
--- `simp` lemmas `ULift.eq_up_iff` and `ULift.eq_ofNat_iff`, which close the arithmetic in
--- `ULift ℤ` that the evaluations below leave.
-public import SymplecticGeometry.Algebra.Ring.ULift
+import SymplecticGeometry.Algebra.Ring.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.DiskMapCoefficients
 
 /-!
@@ -273,7 +270,9 @@ theorem diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass (m : ℕ) :
 
 With `ULift.eq_up_iff` and its neighbours, plain `simp` evaluates the identification on sums and
 integer multiples of the two classes, in the dimensions `m + 1` and for numerals, down to an
-equality in `ℤ`. -/
+equality in `ℤ`. One case ends in an identity of `ℤ` that `simp` does not normalize: the sum of
+`uliftIntCoordinateDiskClass (m + 1)` with itself, set against `ULift.up (2 * s)` with `s` the
+sign, comes down to `s + s = 2 * s`, which `simp [two_mul]` closes. -/
 
 example (m : ℕ) :
     (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
@@ -300,6 +299,12 @@ example (m : ℕ) (k : ℤ) :
       (k • uliftIntCoordinateDiskClass.{u} (m + 1)) =
         ULift.up (k * (-1) ^ ((m + 1) * (m + 1 + 1) / 2)) := by
   simp
+
+example (m : ℕ) :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
+      (uliftIntCoordinateDiskClass.{u} (m + 1) + uliftIntCoordinateDiskClass.{u} (m + 1)) =
+        ULift.up (2 * (-1) ^ ((m + 1) * (m + 1 + 1) / 2)) := by
+  simp [two_mul]
 
 example :
     (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom

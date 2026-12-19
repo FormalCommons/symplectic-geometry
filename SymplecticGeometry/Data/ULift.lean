@@ -17,8 +17,9 @@ may be able to finish, for instance by evaluating arithmetic in `ℤ`, which it 
 
 The lemma needs the right side to be `ULift.up b`, and does not apply to an equality `a = b` of
 any two elements of `ULift α`. That broader rewrite would undo core's `simp` lemma
-`ULift.down_inj`, and `simp` would loop. `SymplecticGeometry.Algebra.Ring.ULift` has the same
-lemma with a numeral or a cast on the right.
+`ULift.down_inj`, and `simp` would loop. `SymplecticGeometry.Algebra.Group.ULift` has the same
+lemma with `0` or `1` on the right, and `SymplecticGeometry.Algebra.Ring.ULift` with a numeral
+from `2` on or a cast.
 
 ## Main results
 

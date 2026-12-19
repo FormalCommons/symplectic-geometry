@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Ring.ULift
 public import SymplecticGeometry.Data.ULift
 
 /-!
-# Equalities with a numeral or a cast in `ULift R`
+# Equalities with a numeral from `2` on or a cast in `ULift R`
 
 `simp` does arithmetic on numerals and integer casts in `ℤ` itself, with its simprocs, but not in
 `ULift ℤ`. So it cannot prove goals such as `(ULift.up 1 : ULift ℤ) + ULift.up 1 = ULift.up 2`
@@ -19,12 +19,14 @@ lemmas `ULift.add_down`, `ULift.mul_down`, `ULift.one_down` and their neighbours
 computation. Mathlib's `simp` lemmas `ULift.up_ofNat`, `ULift.up_natCast` and `ULift.up_intCast`
 rewrite `ULift.up` of a numeral or of a cast to a numeral or a cast in `ULift R` before that
 lemma is tried. This file gives the matching lemmas for an equality with such a right side:
-`ULift.eq_ofNat_iff`, `ULift.eq_natCast_iff` and `ULift.eq_intCast_iff`.
+`ULift.eq_ofNat_iff`, `ULift.eq_natCast_iff` and `ULift.eq_intCast_iff`. The numerals `0` and
+`1` are not of this kind; `SymplecticGeometry.Algebra.Group.ULift` has `ULift.eq_zero_iff` and
+`ULift.eq_one_iff` for them.
 
 ## Main results
 
 * `ULift.eq_ofNat_iff`, `ULift.eq_natCast_iff`, `ULift.eq_intCast_iff`: an element of `ULift R`
-  equals a numeral, or the cast of a natural number or of an integer, if and only if the
+  equals a numeral from `2` on, or the cast of a natural number or of an integer, if and only if the
   element under it equals that numeral or cast in `R`.
 -/
 
