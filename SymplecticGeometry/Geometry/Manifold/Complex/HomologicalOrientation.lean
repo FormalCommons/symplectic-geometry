@@ -15,6 +15,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.FundamentalClass
 
 /-!
@@ -183,11 +184,9 @@ theorem complexManifoldHomologicalOrientationOfFinrankZero_eq_ofUnits (hE : finr
     complexManifoldHomologicalOrientationOfFinrankZero E M hE =
       HomologicalOrientation.ofUnits
         (finrank_real_of_finrank_complex_eq_zero hE) (1 : M → ℤˣ) := by
-  rw [complexManifoldHomologicalOrientationOfFinrankZero_def,
-    Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits]
-  congr 1
-  funext x
-  rw [ite_eq_left (orientationAt_reindex_complexManifoldOrientation_of_isEmpty _ x), Pi.one_apply]
+  rw [complexManifoldHomologicalOrientationOfFinrankZero_def]
+  exact Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits_one _
+    (orientationAt_reindex_complexManifoldOrientation_of_isEmpty _)
 
 /-- **The evaluation on the fundamental class of a zero-dimensional complex manifold**,
 `c ↦ ⟨c, [M]⟩`. For a compact complex manifold `M` modelled on `𝓘(ℂ, E)`, with

@@ -442,8 +442,8 @@ defines nothing.
   Chern–Weil formula).
 - Recorded: $s=-1$. For `p` in the interior of `fullSimplex 2`, the class
   of the standard simplex in $H_2(\mathbb R^2,\mathbb R^2\setminus\{p\})$ is
-  minus the local orientation at `p` of
-  `(Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation`
+  minus the local orientation at `p` of `HomologicalOrientation.euclideanSpace 2`,
+  which is `(Manifold.Orientation.euclideanSpace 2).toHomologicalOrientation`
   (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, and
   `TopPair.relClass_fullSimplex_eq_neg_localOrientationOfOrientedChart` for
   the identity chart), in `LocalHomology/Orientation/StdSimplex.lean`. So the

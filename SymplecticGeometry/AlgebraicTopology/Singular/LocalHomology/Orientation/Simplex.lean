@@ -178,7 +178,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
     rw [map_neg, Manifold.Orientation.localHomologyMap_toHomologicalOrientation hE2 hE2 ι hι hU',
       TopPair.relClass_localHomologyMap_apply R ι hι _ hσU hstd
         (toSSet_map_app_simplexOn_subtypeVal hU),
-      TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation hp hstd]
+      TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation hp hstd,
+      HomologicalOrientation.euclideanSpace_succ]
     -- `ι p'` is `p`, and the two proofs of `finrank ℝ ℝ² = 2` agree.
     rfl
   have hmap := TopPair.relClass_localHomologyMap_apply R f (T := {g p}) hf (simplexOn hU) hσU
