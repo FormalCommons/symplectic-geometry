@@ -84,7 +84,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
       fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1)))) :
     ∃ f : W → ℝ, ∃ c : ℝ, IsWeinsteinDomain σ Y f c ∧ ∃ a > 0, (∀ x, H x < a → f x = φ x) ∧
       ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x), H x < a := by
-  have hS := ((𝓡∂ (n + 1)).isOpen_interior (M := W) one_ne_zero).isOpenEmbedding_subtypeVal
+  have hS := (𝓡∂ (n + 1)).isOpenEmbedding_subtypeVal_interior W
   have hbdry {x : W} (hx : x ∉ (𝓡∂ (n + 1)).interior W) : x ∈ (𝓡∂ (n + 1)).boundary W := by
     rwa [← mem_compl_iff, ModelWithCorners.compl_interior] at hx
   -- The cutoff `χ`, `0` on `(-∞, w]` and `1` on `[2w, ∞)`.

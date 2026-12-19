@@ -42,7 +42,7 @@ second derivative of `log ‖F‖²` (`SymplecticGeometry.fderiv_fderiv_log_norm
 
 ## References
 
-* J. Milnor, *Morse Theory*, Princeton University Press, 1963.
+* [J. Milnor, *Morse Theory*][Milnor1963], Princeton University Press, 1963.
 -/
 
 public section
