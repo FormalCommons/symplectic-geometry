@@ -104,8 +104,8 @@ theorem stratifiedChainsHomologyIso_hom_homologyMap_stratifiedChainsToPointCompl
           (e (σ p) hp)) j ≫
         eqToHom (by rw [zero_add]) := by
   have hd := stratifiedChainsDoubleComplex_d_eq_zero p L d h (i := 0) (by omega)
-  -- The same identity in a degree `n` with `0 + n = n`, where no identification of degrees is
-  -- needed.
+  -- The same identity for any degree `n` equal to `j`: once `n` is replaced by `j`, the
+  -- identification of the degrees is the identity.
   have key (n : ℕ) (hn : (ComplexShape.embeddingDownNatAdd 0).f j = n) :
       HomologicalComplex.homologyMap
           ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero 0 hd) n ≫
