@@ -62,7 +62,10 @@ namespace TauCeti
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
   [HasCoproducts.{w} C] [HasCoproducts.{w} D] (F : C ⥤ D) [F.Additive]
   [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [F.PreservesHomology] (R : C)
-  {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+section Normed
+
+variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- `F` applied to the inverse of the identification of the reduced homology of the zero-sphere
 `{p, -p}` with `R`, followed by the comparison `F (H̃₀(S; R)) ≅ H̃₀(S; F R)`, is the inverse of the
@@ -92,6 +95,12 @@ lemma reducedSingularHomologySphereZeroIso_hom_functor_naturality (h : finrank �
   rw [← cancel_epi (F.map (reducedSingularHomologySphereZeroIso R h p).inv),
     reducedSingularHomologySphereZeroIso_inv_functor_naturality_assoc, Iso.inv_hom_id,
     ← F.map_comp, Iso.inv_hom_id, F.map_id]
+
+end Normed
+
+section InnerProduct
+
+variable {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- **The suspension isomorphism `H̃ₖ₊₁(S) ≅ H̃ₖ(S ∩ pᗮ)` commutes with an exact functor of
 coefficients**: it carries the comparison `F (H̃ₖ₊₁(S; R)) ≅ H̃ₖ₊₁(S; F R)` to the comparison
@@ -155,6 +164,8 @@ theorem reducedSingularHomologyTopCatSphereIso_hom_functor_naturality (n : ℕ) 
   -- of the homeomorphism and the statement for the unit sphere are composed as terms.
   exact ((reassoc_of% h) _).symm.trans ((congrArg (_ ≫ ·)
     (reducedSingularHomologySphereIso_hom_functor_naturality F R _)).trans (F.map_comp _ _).symm)
+
+end InnerProduct
 
 end TauCeti
 
