@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.TotalComplex
 public import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Coefficients
 public import TauCeti.Topology.Sheaves.Cech.Hypercohomology
 public import TauCeti.Topology.Sheaves.Cech.LocallyZero
-import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
+public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.Total.ConcentratedNaturality
 import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 import TauCeti.Algebra.Category.ModuleCat.AB
@@ -221,22 +221,16 @@ lemma cechHypercohomologyIsoCechCohomologyHomologyZero_hom_naturality
   exact CochainComplex.truncLEXIsoHomology_hom_naturality _ (φ.app V) 0
 
 /-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` of the degree `0` cohomology, which is the kernel of the
-first differential since `Q(V)` vanishes in negative degrees, as a morphism of presheaves. -/
+first differential since `Q(V)` vanishes in negative degrees, as a morphism of presheaves. On an
+open `V` it is `CochainComplex.homologyToX`. -/
 def homologyZeroToEvalZero : Q ⋙ homologyFunctor _ _ 0 ⟶ Q ⋙ HomologicalComplex.eval _ _ 0 where
-  app V := ((Q.obj V).isoHomologyπ (-1) 0 (by simp)
-    ((Q.obj V).isZero_of_isStrictlyGE 0 (-1) (by omega) |>.eq_of_src _ _)).inv ≫
-      (Q.obj V).iCycles 0
-  naturality V W f := by
-    dsimp
-    rw [isoHomologyπ_inv_naturality_assoc, cyclesMap_i, Category.assoc]
+  app V := (Q.obj V).homologyToX 0
+  naturality _ _ f := CochainComplex.homologyMap_comp_homologyToX (Q.map f) 0
 
-/-- On an open `V`, `homologyZeroToEvalZero` is the inverse of the identification of the
-cycles in degree `0` with `H^0(Q(V))`, followed by the inclusion of the cycles. -/
+/-- On an open `V`, `homologyZeroToEvalZero` is the inclusion `CochainComplex.homologyToX` of
+`H^0(Q(V))` into `Q(V)^0`. -/
 lemma homologyZeroToEvalZero_app (V : (Opens X)ᵒᵖ) :
-    (homologyZeroToEvalZero Q).app V =
-      ((Q.obj V).isoHomologyπ (-1) 0 (by simp)
-        ((Q.obj V).isZero_of_isStrictlyGE 0 (-1) (by omega) |>.eq_of_src _ _)).inv ≫
-        (Q.obj V).iCycles 0 :=
+    (homologyZeroToEvalZero Q).app V = (Q.obj V).homologyToX 0 :=
   (rfl)
 
 /-- The inclusion `H^0(Q(V)) ⟶ Q(V)^0` is the inverse of `truncLEXIsoHomology` followed by the
@@ -246,7 +240,7 @@ private lemma truncLESequenceX₁IsoHomologyZero_inv_comp :
         Functor.whiskerRight (truncLESequence Q).f (HomologicalComplex.eval _ _ 0) =
       homologyZeroToEvalZero Q := by
   ext V : 2
-  exact (Q.obj V).truncLEXIsoHomology_inv_comp_ιTruncLE_f 0 (-1) (by simp)
+  exact (Q.obj V).truncLEXIsoHomology_inv_comp_ιTruncLE_f 0
 
 variable {ι : Type u} (U : ι → Opens X)
 
@@ -334,9 +328,7 @@ lemma homologyZeroToEvalZero_naturality (φ : Q ⟶ Q') :
     Functor.whiskerRight φ (homologyFunctor _ _ 0) ≫ homologyZeroToEvalZero Q' =
       homologyZeroToEvalZero Q ≫ Functor.whiskerRight φ (HomologicalComplex.eval _ _ 0) := by
   ext V : 2
-  simp only [NatTrans.comp_app, Functor.whiskerRight_app, homologyZeroToEvalZero_app,
-    homologyFunctor_map, HomologicalComplex.eval_map]
-  rw [isoHomologyπ_inv_naturality_assoc, cyclesMap_i, Category.assoc]
+  exact CochainComplex.homologyMap_comp_homologyToX (φ.app V) 0
 
 /-- The chain map `cechComplexHomologyZeroToCechTotalComplex` is natural in the presheaf of
 complexes `Q`. -/

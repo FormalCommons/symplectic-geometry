@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 public import TauCeti.Algebra.Homology.Embedding.CochainComplex
+public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
 # Canonical truncations of cochain complexes bounded above in cohomology
@@ -22,10 +23,13 @@ the cohomology `H^n(K)` (`CochainComplex.truncLETruncGEXIsoHomology`), naturally
 composes Tau Ceti's `CochainComplex.truncLEXIsoHomology`, for the complex `K.truncGE n`, with the
 isomorphism that `K ⟶ K.truncGE n` induces on cohomology in degree `n`.
 
-For a complex `K` strictly bounded below by `n`, Tau Ceti's
-`CochainComplex.truncLEXIsoHomology` identifies the degree `n` term of `K.truncLE n` with
-`H^n(K)`; followed by the inclusion of the truncation, its inverse is the inclusion of `H^n(K)`,
-the cycles in degree `n`, into `K.X n` (`CochainComplex.truncLEXIsoHomology_inv_comp_ιTruncLE_f`).
+For a complex `K` strictly bounded below by `n`, the cycles in degree `n` are `H^n(K)`, and
+`CochainComplex.homologyToX` is the resulting inclusion `H^n(K) ⟶ K.X n`. It is natural in `K`
+(`CochainComplex.homologyMap_comp_homologyToX`), by Tau Ceti's
+`HomologicalComplex.isoHomologyπ_inv_naturality`. Tau Ceti's `CochainComplex.truncLEXIsoHomology`
+identifies the degree `n` term of `K.truncLE n` with `H^n(K)`; followed by the inclusion of the
+truncation, its inverse is `CochainComplex.homologyToX`
+(`CochainComplex.truncLEXIsoHomology_inv_comp_ιTruncLE_f`).
 
 For a functor `F : J ⥤ A ⥤ CochainComplex C ℤ`, the instance
 `CochainComplex.isStrictlyLE_comp_evaluation_obj_obj` passes a bound `≤ N` on the terms of
@@ -47,6 +51,33 @@ instance isStrictlyLE_comp_evaluation_obj_obj {C : Type*} [Category* C] [HasZero
     ((F ⋙ (evaluation A _).obj a).obj j).IsStrictlyLE N :=
   inferInstanceAs (((F.obj j).obj a).IsStrictlyLE N)
 
+section HasZeroMorphisms
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C]
+
+/-- For a complex `K` strictly bounded below by `n`, the inclusion `H^n(K) ⟶ K.X n`: the inverse
+of the identification of the cycles in degree `n` with `H^n(K)`, which holds as `K.X (n - 1)` is
+zero, followed by the inclusion of the cycles. -/
+noncomputable def homologyToX (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n]
+    [K.HasHomology n] : K.homology n ⟶ K.X n :=
+  (K.isoHomologyπ (n - 1) n (by simp)
+    ((K.isZero_of_isStrictlyGE n (n - 1)).eq_of_src _ _)).inv ≫ K.iCycles n
+
+lemma homologyToX_def (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n] [K.HasHomology n] :
+    K.homologyToX n = (K.isoHomologyπ (n - 1) n (by simp)
+      ((K.isZero_of_isStrictlyGE n (n - 1)).eq_of_src _ _)).inv ≫ K.iCycles n :=
+  (rfl)
+
+/-- The inclusion `CochainComplex.homologyToX` of `H^n` into the degree `n` term is natural. -/
+@[reassoc]
+lemma homologyMap_comp_homologyToX {K L : CochainComplex C ℤ} (φ : K ⟶ L) (n : ℤ)
+    [K.IsStrictlyGE n] [L.IsStrictlyGE n] [K.HasHomology n] [L.HasHomology n] :
+    HomologicalComplex.homologyMap φ n ≫ L.homologyToX n = K.homologyToX n ≫ φ.f n := by
+  rw [homologyToX_def, homologyToX_def, HomologicalComplex.isoHomologyπ_inv_naturality_assoc,
+    HomologicalComplex.cyclesMap_i, Category.assoc]
+
+end HasZeroMorphisms
+
 variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
 
 /-- The canonical truncation `K.truncGE a` of a complex whose cohomology vanishes above `b` has no
@@ -63,14 +94,12 @@ instance isLE_truncGE (K : CochainComplex C ℤ) [∀ i, K.HasHomology i] (a b :
 
 /-- For a complex strictly bounded below by `n`, the inverse of
 `CochainComplex.truncLEXIsoHomology` followed by the inclusion of the truncation in degree `n`
-is the inclusion of `H^n(K)`, the cycles in degree `n`, into `K.X n`. -/
+is the inclusion `CochainComplex.homologyToX` of `H^n(K)` into `K.X n`. -/
 @[reassoc]
 lemma truncLEXIsoHomology_inv_comp_ιTruncLE_f (K : CochainComplex C ℤ) [∀ i, K.HasHomology i]
-    (n : ℤ) [K.IsStrictlyGE n] (i : ℤ) (hi : i + 1 = n) :
-    (K.truncLEXIsoHomology n).inv ≫ (K.ιTruncLE n).f n =
-      (K.isoHomologyπ i n (by simp; omega)
-        ((K.isZero_of_isStrictlyGE n i (by omega)).eq_of_src _ _)).inv ≫ K.iCycles n := by
-  rw [Iso.inv_comp_eq, ← cancel_epi ((K.truncLE n).iCycles n),
+    (n : ℤ) [K.IsStrictlyGE n] :
+    (K.truncLEXIsoHomology n).inv ≫ (K.ιTruncLE n).f n = K.homologyToX n := by
+  rw [homologyToX_def, Iso.inv_comp_eq, ← cancel_epi ((K.truncLE n).iCycles n),
     iCycles_truncLEXIsoHomology_hom_assoc,
     HomologicalComplex.homologyπ_naturality_assoc, HomologicalComplex.isoHomologyπ_hom_inv_id_assoc,
     HomologicalComplex.cyclesMap_i]
