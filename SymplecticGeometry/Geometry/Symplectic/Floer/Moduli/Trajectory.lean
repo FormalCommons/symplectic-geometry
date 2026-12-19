@@ -899,6 +899,23 @@ theorem sigmaAlongCylinders_def (c : Fin (D.length + 1) → ℝ → X) (x : Σ _
     D.sigmaAlongCylinders c x = c (D.attachedIndex x.1) (D.sigmaCylinderCoord x).1 :=
   (rfl)
 
+/-- On the `i`-th cylinder, a family of curves read along the cylinders, on the normalization, is
+the curve `c i` at the first cylindrical coordinate. -/
+@[simp]
+theorem sigmaAlongCylinders_cylinders (c : Fin (D.length + 1) → ℝ → X) (i : Fin (D.length + 1))
+    (z : OnePoint ℂ) :
+    D.sigmaAlongCylinders c ⟨D.cylinders i, z⟩ = c i (OnePoint.cylinderCoord z).1 := by
+  rw [sigmaAlongCylinders_def, attachedIndex_cylinders, sigmaCylinderCoord_cylinders]
+
+/-- On a component that is not a cylinder, a family of curves read along the cylinders, on the
+normalization, is the curve of its attached cylinder at the first cylindrical coordinate of its
+point of attachment. -/
+theorem sigmaAlongCylinders_of_notMem_range (c : Fin (D.length + 1) → ℝ → X)
+    {x : Σ _ : D.V, OnePoint ℂ} (hx : x.1 ∉ range D.cylinders) :
+    D.sigmaAlongCylinders c x =
+      c (D.attachedIndex x.1) (OnePoint.cylinderCoord (D.attachmentPoint x.1)).1 := by
+  rw [sigmaAlongCylinders_def, D.sigmaCylinderCoord_of_notMem_range hx]
+
 /-- A family of curves read along the cylinders takes the same value at the two flag points of a
 node of the punctured domain. -/
 theorem sigmaAlongCylinders_flagPoint_not (c : Fin (D.length + 1) → ℝ → X) {p : D.Flag × Bool}
@@ -941,6 +958,7 @@ theorem alongCylinders_mk (c : Fin (D.length + 1) → ℝ → X) (x : Σ _ : D.V
 
 /-- On the punctured domain, a family of curves read along the cylinders is given by its value on
 the normalization. -/
+@[simp]
 theorem alongCylinders_mk_of_mem_punctured (c : Fin (D.length + 1) → ℝ → X)
     {x : Σ _ : D.V, OnePoint ℂ} (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
     D.alongCylinders c (Quotient.mk _ x) = D.sigmaAlongCylinders c x := by
@@ -957,6 +975,7 @@ theorem alongCylinders_mk_eq (c : Fin (D.length + 1) → ℝ → X) {x : Σ _ : 
 
 /-- Off the punctured domain, a family of curves read along the cylinders takes the value
 `c 0 0`. -/
+@[simp]
 theorem alongCylinders_of_notMem_punctured (c : Fin (D.length + 1) → ℝ → X)
     {y : GluedCurve D.data} (hy : y ∉ D.punctured) : D.alongCylinders c y = c 0 0 := by
   induction y using Quotient.inductionOn with
