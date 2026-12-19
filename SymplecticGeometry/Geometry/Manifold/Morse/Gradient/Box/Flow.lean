@@ -113,13 +113,10 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   let q' := q.transHomeomorph ι.toHomeomorph
   have hq' (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
       (q' ∘ φ t ∘ q'.symm) z = (q ∘ φ t ∘ q.symm) z := by
-    simp only [q', ι, Function.comp_apply, OpenPartialHomeomorph.transHomeomorph_apply,
-      OpenPartialHomeomorph.transHomeomorph_symm_apply, ContinuousLinearEquiv.coe_toHomeomorph,
-      ContinuousLinearEquiv.coe_symm_toHomeomorph, ContinuousLinearEquiv.symm_symm,
-      tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
+    simp [q', ι, tangentSpaceCastModel_apply, tangentSpaceCastModel_symm_apply]
     -- `simp` leaves the right side folded, since `z` is a tangent vector while `q.symm` takes a
-    -- vector of `E`.
-    exact Function.comp_apply.symm
+    -- vector of `E`; `rfl` closes it through the definitional equality `TangentSpace _ c = E`.
+    rfl
   have hE : IsCompl Eₛ Eᵤ := by
     have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
       SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
