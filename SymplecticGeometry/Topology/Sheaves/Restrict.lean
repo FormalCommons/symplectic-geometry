@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.ConstantSheaf
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
@@ -46,6 +47,10 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
   `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` followed by restriction to `U` is
   isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
   components on opens (`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app`).
+* `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`: restriction of sheaves to `U` is left
+  adjoint to the pushforward along the inclusion of `U`.
+* `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
+  to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
   that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
@@ -53,6 +58,9 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
   restriction of a constant sheaf; `locallyConstantSieve_opensGrothendieckTopology_iff` says the
   same of a single inclusion `V ⟶ U`.
+* `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff'` and
+  `locallyConstantSieve_opensGrothendieckTopology_iff'`: the same, with the constant sheaf on the
+  smaller open in place of the restriction of the constant sheaf on `X`.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -66,6 +74,12 @@ The two lemmas on local constancy are the counterparts, for the site of opens, o
 `CategoryTheory.Sheaf.isLocallyConstantIn_smallEtaleTopology_iff`, and their proofs follow the
 same steps: Mathlib's `TopologicalSpace.Opens.sheafRestrictSheafEquivOver` takes the place of the
 equivalence between sheaves over an étale `V` and étale sheaves on `V`.
+The primed forms pass through `constantSheafCompSheafRestrictIso`, which plays the part of Tau
+Ceti's `AlgebraicGeometry.Scheme.Hom.smallEtalePullbackConstantSheafIso` there. Unlike that
+isomorphism, which Tau Ceti obtains from `CategoryTheory.Functor.sheafPullbackConstantSheafIso`,
+it is built directly by the uniqueness of left adjoints: the constant sheaf functor on `X`
+followed by restriction to `U`, and the constant sheaf functor on `U`, are both left adjoint to
+taking sections over `U`.
 -/
 
 public section
@@ -224,6 +238,101 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
 
 end RestrictPreimage
 
+section ConstantSheaf
+
+variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
+
+/-- Restriction of sheaves to an open subset `U` is left adjoint to the pushforward along the
+inclusion of `U`. This is Mathlib's `Adjunction.sheafPushforwardContinuous` applied to the
+adjunction `IsOpenMap.adjunction` between taking images and taking preimages of opens. -/
+noncomputable def sheafRestrictPushforwardAdjunction :
+    U.sheafRestrict ⊣ TopCat.Sheaf.pushforward A
+      (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
+  haveI H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+    TopCat.of U ⟶ X)) := U.isOpenEmbedding
+  haveI := H.functor_isContinuous
+  haveI : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
+      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
+    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
+      (coverPreserving_opens_map _)
+  H.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
+
+variable {A}
+
+/-- On an open `W` of `X`, the unit of `sheafRestrictPushforwardAdjunction` at a sheaf `F` is the
+restriction map of `F` from `W` to `W ∩ U`, the image of the preimage of `W` in `U`. -/
+lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
+    (F : Sheaf (Opens.grothendieckTopology X) A) (W : Opens X) :
+    ((U.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
+      F.obj.map (homOfLE (Set.image_preimage_subset _ _) :
+        U.isOpenEmbedding.isOpenMap.functor.obj
+          ((Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj W) ⟶
+            W).op := by
+  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+    TopCat.of U ⟶ X)) := U.isOpenEmbedding
+  have := H.functor_isContinuous
+  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
+      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
+    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
+      (coverPreserving_opens_map _)
+  exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app H.isOpenMap.adjunction _ _ F (op W)
+
+/-- On an open `V` of `U`, the counit of `sheafRestrictPushforwardAdjunction` at a sheaf `G` on
+`U` is the restriction map of `G` from the preimage of the image of `V` to `V`. -/
+lemma sheafRestrictPushforwardAdjunction_counit_app_hom_app
+    (G : Sheaf (Opens.grothendieckTopology U) A) (V : Opens U) :
+    ((U.sheafRestrictPushforwardAdjunction A).counit.app G).hom.app (op V) =
+      G.obj.map (homOfLE (Set.subset_preimage_image _ _) : V ⟶
+        (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj
+          (U.isOpenEmbedding.isOpenMap.functor.obj V)).op := by
+  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+    TopCat.of U ⟶ X)) := U.isOpenEmbedding
+  have := H.functor_isContinuous
+  have : (Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).IsContinuous
+      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of U)) :=
+    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
+      (coverPreserving_opens_map _)
+  exact Adjunction.sheafPushforwardContinuous_counit_app_hom_app H.isOpenMap.adjunction _ _ G
+    (op V)
+
+variable (A) [HasWeakSheafify (Opens.grothendieckTopology X) A]
+  [HasWeakSheafify (Opens.grothendieckTopology U) A]
+
+/-- Restricting to an open subset `U` the constant sheaf on `X` with value `M` gives the constant
+sheaf on `U` with value `M`, naturally in `M`. Both functors are left adjoint to taking sections
+over `U` (`constantSheafAdj` and `sheafRestrictPushforwardAdjunction`), so they agree by the
+uniqueness of left adjoints. -/
+noncomputable def constantSheafCompSheafRestrictIso :
+    constantSheaf (Opens.grothendieckTopology X) A ⋙ U.sheafRestrict ≅
+      constantSheaf (Opens.grothendieckTopology U) A :=
+  ((constantSheafAdj _ A Limits.isTerminalTop).comp
+      (U.sheafRestrictPushforwardAdjunction A)).leftAdjointUniq
+    (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U)))
+
+variable {A}
+
+/-- On global sections, `constantSheafCompSheafRestrictIso` sends the restriction to `U` of the
+global section of the constant sheaf on `X` given by `M` to the global section of the constant
+sheaf on `U` given by `M`, both being the units of the adjunctions `constantSheafAdj`. -/
+@[reassoc]
+lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_hom (M : A) :
+    (constantSheafAdj _ A Limits.isTerminalTop).unit.app M ≫
+      ((constantSheaf (Opens.grothendieckTopology X) A).obj M).obj.map
+        (homOfLE le_top : U.isOpenEmbedding.isOpenMap.functor.obj ⊤ ⟶ ⊤).op ≫
+      ((U.constantSheafCompSheafRestrictIso A).hom.app M).hom.app (op ⊤) =
+    (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U))).unit.app M := by
+  have := Adjunction.unit_leftAdjointUniq_hom_app
+    ((constantSheafAdj _ A Limits.isTerminalTop).comp (U.sheafRestrictPushforwardAdjunction A))
+    (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U))) M
+  rw [Adjunction.comp_unit_app, Category.assoc] at this
+  simp only [Functor.flip_obj_map, ObjectProperty.ι_map, Functor.comp_map,
+    TopCat.Sheaf.pushforward_map, sheafRestrictPushforwardAdjunction_unit_app_hom_app,
+    TopCat.Presheaf.pushforward_map_app] at this
+  rw [constantSheafCompSheafRestrictIso]
+  exact this
+
+end ConstantSheaf
+
 section Stalks
 
 variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} (U : Opens X)
@@ -288,5 +397,36 @@ lemma isLocallyConstantIn_opensGrothendieckTopology_iff
   simp only [locallyConstantSieve_opensGrothendieckTopology_iff]
   exact ⟨fun h x ↦ (h x trivial).elim fun U ⟨_, hU, hx⟩ ↦ ⟨U, hx, hU⟩,
     fun h x _ ↦ (h x).elim fun U ⟨hx, hU⟩ ↦ ⟨U, homOfLE le_top, hU, hx⟩⟩
+
+/-- On the site of opens of `X`, an inclusion `V ⟶ U` belongs to `F.locallyConstantSieve P U`
+if and only if the restriction of `F` to `V` is isomorphic to the constant sheaf on `V` with value
+some `M` satisfying `P`. This is `locallyConstantSieve_opensGrothendieckTopology_iff` with the
+constant sheaf on `V` in place of the restriction of the constant sheaf on `X`. -/
+lemma locallyConstantSieve_opensGrothendieckTopology_iff'
+    (F : Sheaf (Opens.grothendieckTopology X) A) (P : ObjectProperty A) {U V : Opens X}
+    (g : V ⟶ U) [HasWeakSheafify (Opens.grothendieckTopology V) A] :
+    F.locallyConstantSieve P U g ↔ ∃ M, P M ∧ Nonempty (V.sheafRestrict.obj F ≅
+      (constantSheaf (Opens.grothendieckTopology V) A).obj M) := by
+  rw [locallyConstantSieve_opensGrothendieckTopology_iff]
+  exact exists_congr fun M ↦ and_congr_right fun _ ↦
+    ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ (V.constantSheafCompSheafRestrictIso A).app M⟩,
+      fun ⟨i⟩ ↦ ⟨i ≪≫ ((V.constantSheafCompSheafRestrictIso A).app M).symm⟩⟩
+
+/-- A sheaf `F` on a topological space `X` is locally constant with values in `P` if and only if
+every point of `X` has an open neighbourhood `U` such that the restriction of `F` to `U` is
+isomorphic to the constant sheaf on `U` with value some `M` satisfying `P`. This is
+`isLocallyConstantIn_opensGrothendieckTopology_iff` with the constant sheaf on `U` in place of the
+restriction of the constant sheaf on `X`. -/
+lemma isLocallyConstantIn_opensGrothendieckTopology_iff'
+    (F : Sheaf (Opens.grothendieckTopology X) A) (P : ObjectProperty A)
+    [∀ U : Opens X, HasWeakSheafify (Opens.grothendieckTopology U) A] :
+    F.IsLocallyConstantIn (Opens.grothendieckTopology X) P ↔
+      ∀ x : X, ∃ U : Opens X, x ∈ U ∧ ∃ M, P M ∧ Nonempty (U.sheafRestrict.obj F ≅
+        (constantSheaf (Opens.grothendieckTopology U) A).obj M) := by
+  rw [isLocallyConstantIn_opensGrothendieckTopology_iff]
+  exact forall_congr' fun x ↦ exists_congr fun U ↦ and_congr_right fun _ ↦
+    exists_congr fun M ↦ and_congr_right fun _ ↦
+      ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ (U.constantSheafCompSheafRestrictIso A).app M⟩,
+        fun ⟨i⟩ ↦ ⟨i ≪≫ ((U.constantSheafCompSheafRestrictIso A).app M).symm⟩⟩
 
 end CategoryTheory.Sheaf
