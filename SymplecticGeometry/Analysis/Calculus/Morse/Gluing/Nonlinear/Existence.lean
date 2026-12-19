@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
-import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
@@ -23,12 +22,6 @@ broken pair `(g₀ 0, 0)`, `(0, h₀ 0)` as `t → ∞`, uniformly over the disc
 
 ## Main results
 
-* `SymplecticGeometry.norm_fst_flow_le_and_pow_mul_norm_snd_le`: along an orbit segment in the
-  box, `n` steps of the time-one map multiply the stable coordinate by at most `k ^ n` and the
-  unstable one by at least `m ^ n`.
-* `SymplecticGeometry.eventually_norm_snd_le_and_norm_fst_flow_le`: an orbit segment over
-  `[0, t]` in the box starts with a small unstable coordinate and ends with a small stable
-  coordinate, uniformly in the segment, as `t → ∞`.
 * `SymplecticGeometry.exists_forall_flow_mem_box_and_flow_mem_graph`: for every long enough `t`,
   some point of each entrance disc has its orbit segment over `[0, t]` in the box and `Φ t` of it
   on the exit disc.
@@ -40,13 +33,15 @@ broken pair `(g₀ 0, 0)`, `(0, h₀ 0)` as `t → ∞`, uniformly over the disc
 For the existence, the λ-lemma gives a `τ`-Lipschitz map `g` over the whole ball of `Eᵤ` whose
 graph lies in the time-`t` image of the entrance disc; a point of the exit disc on that graph is
 a fixed point of `y ↦ h₀ (g y)`, a contraction once `S' * τ < 1`, so Banach's fixed point theorem
-(`ContractingWith.exists_fixedPoint'`) provides it. This keeps the contraction of the proof of
-Tau Ceti's `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs`, with the explicit
+(`ContractingWith.exists_fixedPoint'`) provides it. This keeps the contraction of the proofs of
+Tau Ceti's `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` and
+`TauCeti.exists_setOf_mem_splitPassage_source_graph_eq_image`, with the explicit
 passage map `TauCeti.splitPassage_toLp_smul` of the linear box replaced by the λ-lemma.
 
 The limit does not use the λ-lemma, which only describes a part of the time-`t` image of a disc:
-it follows from the estimates of the time-one map on the two axes of the box, at the integer
-times of the segment.
+it follows from `SymplecticGeometry.eventually_norm_snd_le_of_forall_flow_mem` and
+`SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`, which use the estimates of the
+time-one map on the two axes of the box at the integer times of the segment.
 
 ## References
 
@@ -64,89 +59,6 @@ namespace SymplecticGeometry
 
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
-
-/-- Along an orbit segment of a semiflow on the box `‖x‖, ‖y‖ ≤ r`, whose points at the times
-`j + b`, `j ≤ n`, lie in the box, the time-one map multiplies the stable coordinate by at most `k`
-and the unstable one by at least `m` at each step, when it keeps both axes and satisfies the box
-estimates (`SymplecticGeometry.BoxEstimates`) with `m + ε ≤ ‖B⁻¹‖⁻¹`. So
-`‖(Φ (n + b) p).1‖ ≤ k ^ n ‖(Φ b p).1‖` and `m ^ n ‖(Φ b p).2‖ ≤ ‖(Φ (n + b) p).2‖`. -/
-theorem norm_fst_flow_le_and_pow_mul_norm_snd_le [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
-    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hm : 0 < m)
-    (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
-    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b)
-    {n : ℕ} (h : ∀ j ≤ n, Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    ‖(Φ (n + b) p).1‖ ≤ k ^ n * ‖(Φ b p).1‖ ∧ m ^ n * ‖(Φ b p).2‖ ≤ ‖(Φ (n + b) p).2‖ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    obtain ⟨ih₁, ih₂⟩ := ih fun j hj ↦ h j (by omega)
-    have hn := h n (by omega)
-    have heq : Φ ((n + 1 : ℕ) + b) p = Φ 1 (Φ (n + b) p) := by
-      rw [Nat.cast_succ, add_comm (n : ℝ) 1, add_assoc,
-        hadd 1 zero_le_one _ (add_nonneg n.cast_nonneg hb) p hp hn]
-    rw [heq, pow_succ, pow_succ]
-    constructor
-    · calc ‖(Φ 1 (Φ (n + b) p)).1‖ ≤ k * ‖(Φ (n + b) p).1‖ :=
-            norm_fst_apply_le_mul_norm_fst hΦ₁.fst_apply_zero_left hΦ₁.norm_fst_sub_le hn
-        _ ≤ k * (k ^ n * ‖(Φ b p).1‖) := by gcongr
-        _ = k ^ n * k * ‖(Φ b p).1‖ := by ring
-    · calc (m : ℝ) ^ n * m * ‖(Φ b p).2‖ = m * (m ^ n * ‖(Φ b p).2‖) := by ring
-        _ ≤ m * ‖(Φ (n + b) p).2‖ := by gcongr
-        _ ≤ ‖(Φ 1 (Φ (n + b) p)).2‖ :=
-            mul_norm_snd_le_norm_snd_apply hΦ₁.snd_apply_zero_right hΦ₁.norm_snd_sub_sub_le hm
-              hmε hn
-
-/-- **Orbit segments through the box tend to the two axes.** Let `Φ` be a semiflow on the box
-`‖x‖, ‖y‖ ≤ r` whose time-one map keeps both axes and satisfies the box estimates
-(`SymplecticGeometry.BoxEstimates`) with `k < 1 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`. Then for every
-`δ > 0`, for all large enough `t`, every orbit segment over `[0, t]` that starts at a point of
-the box and lies in the box starts at a point whose unstable coordinate has norm at most `δ` and
-ends at a point whose stable coordinate has norm at most `δ`. -/
-theorem eventually_norm_snd_le_and_norm_fst_flow_le [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
-    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
-    (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ t in atTop, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        ‖p.2‖ ≤ δ ∧ ‖(Φ t p).1‖ ≤ δ := by
-  -- For all large `n`, `r ≤ m ^ n * δ` and `k ^ n * r < δ`.
-  have hmn : ∀ᶠ n : ℕ in atTop, r / δ ≤ (m : ℝ) ^ n :=
-    (tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast hm)).eventually_ge_atTop _
-  have hkn : ∀ᶠ n : ℕ in atTop, (k : ℝ) ^ n * r < δ :=
-    ((tendsto_pow_atTop_nhds_zero_of_lt_one k.coe_nonneg (by exact_mod_cast hk)).mul_const
-      r).eventually (gt_mem_nhds (by simpa using hδ))
-  filter_upwards [tendsto_nat_floor_atTop.eventually (hmn.and hkn), eventually_ge_atTop 0]
-    with t ⟨hmt, hkt⟩ ht p hp hseg
-  set n := ⌊t⌋₊
-  have hnt : (n : ℝ) ≤ t := Nat.floor_le ht
-  have hmpos : (0 : ℝ) < (m : ℝ) ^ n := pow_pos (zero_lt_one.trans (by exact_mod_cast hm)) n
-  constructor
-  · -- The unstable coordinate grows by `m` at each of the `n` integer times of the segment.
-    have hseg₀ : ∀ j ≤ n, Φ (j + 0) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-      fun j hj ↦ hseg _ ⟨by positivity, by
-        rw [add_zero]; exact (Nat.cast_le.2 hj).trans hnt⟩
-    have h₂ := (norm_fst_flow_le_and_pow_mul_norm_snd_le hadd hΦ₁ (zero_lt_one.trans hm) hmε hp
-      le_rfl hseg₀).2
-    rw [hΦ₀ p hp, add_zero] at h₂
-    have hr : ‖(Φ n p).2‖ ≤ r := mem_closedBall_zero_iff.1 (hseg _ ⟨by positivity, hnt⟩).2
-    rw [div_le_iff₀ hδ] at hmt
-    exact le_of_mul_le_mul_left (by linarith) hmpos
-  · -- The stable coordinate shrinks by `k` at each of the last `n` integer times.
-    have hb : 0 ≤ t - n := sub_nonneg.2 hnt
-    have hsegb : ∀ j ≤ n, Φ (j + (t - n)) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-      fun j hj ↦ hseg _ ⟨by positivity, by linarith [(Nat.cast_le (α := ℝ)).2 hj]⟩
-    have h₁ := (norm_fst_flow_le_and_pow_mul_norm_snd_le hadd hΦ₁ (zero_lt_one.trans hm) hmε hp
-      hb hsegb).1
-    rw [add_sub_cancel] at h₁
-    have hr : ‖(Φ (t - n) p).1‖ ≤ r :=
-      mem_closedBall_zero_iff.1 (hseg _ ⟨hb, by linarith [n.cast_nonneg (α := ℝ)]⟩).1
-    calc ‖(Φ t p).1‖ ≤ k ^ n * ‖(Φ (t - n) p).1‖ := h₁
-      _ ≤ k ^ n * r := by gcongr
-      _ ≤ δ := hkt.le
 
 /-- **Existence of orbit segments through the box for every long transit time.** Under the
 hypotheses of the continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`,
@@ -234,9 +146,13 @@ theorem eventually_dist_le_of_flow_mem_graph [NormedSpace ℝ Eᵤ] [CompleteSpa
   -- Both distances are at most `(S + S' + 1)` times `‖w‖` or `‖z‖`.
   set C : ℝ := S + S' + 1
   have hC : 0 < C := by positivity
-  filter_upwards [eventually_norm_snd_le_and_norm_fst_flow_le hΦ₀ hadd hΦ₁ hk hm hmε
-    (div_pos hδ hC)] with t ht g₀ hg₀ hg₀r h₀ hh₀ w hw z hz hseg heq
-  obtain ⟨hw', hz'⟩ := ht _ ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩ hseg
+  filter_upwards [eventually_norm_snd_le_of_forall_flow_mem hΦ₀ hadd hΦ₁ hm hmε (div_pos hδ hC),
+    eventually_norm_fst_flow_le_of_forall_flow_mem hadd hΦ₁ hk (div_pos hδ hC)]
+    with t hst hun g₀ hg₀ hg₀r h₀ hh₀ w hw z hz hseg heq
+  have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
+  have hw' := hst _ hp hseg
+  have hz' := hun _ hp hseg
   rw [heq] at hz'
   simp only at hw' hz'
   have hw0 : (0 : Eᵤ) ∈ closedBall 0 ρ₀ := mem_closedBall_self (nonneg_of_mem_closedBall hw)
