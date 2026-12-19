@@ -15,9 +15,9 @@ public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
 public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 
 /-!
@@ -179,10 +179,42 @@ def orientationRelBoundarySheafRestrictIso :
       (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding (Module.finrank ℝ E) ≪≫
       eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
         ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
-  (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+  U.sheafRestrict.mapIso (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
+    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
     (TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
       (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M))).inverse.mapIso φ ≪≫
-    (U.sheafRestrictPushforwardIso _).symm
+    (U.sheafRestrictPushforwardIso _).symm ≪≫
+    U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M _)).symm
+
+/-- The isomorphism `orientationRelBoundarySheafRestrictIso` unfolds the relative orientation sheaf,
+compares its restriction with the sheaf of the pullback of its K-sheaf, applies excision to that
+pullback, and identifies the restriction of the orientation sheaf, unfolded by
+`orientationSheaf_def`, with the sheaf of the orientation K-sheaf of the interior. -/
+theorem orientationRelBoundarySheafRestrictIso_def :
+    orientationRelBoundarySheafRestrictIso k M hf =
+      haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+      haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+      let U : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
+      haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
+        inferInstanceAs (LocallyCompactSpace ((f.halfSpaceModelWithCorners hf).interior M))
+      let φ : (TopCat.KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj
+            ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+              TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ ≅
+          TauCeti.orientationKSheaf (ModuleCat.of k k)
+            ((f.halfSpaceModelWithCorners hf).interior M) E :=
+        ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+          (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding
+            (Module.finrank ℝ E) ≪≫
+          eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+            ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
+      U.sheafRestrict.mapIso (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
+        (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+        (TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+          (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M))).inverse.mapIso φ ≪≫
+        (U.sheafRestrictPushforwardIso _).symm ≪≫
+        U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M _)).symm :=
+  (rfl)
 
 /-- At a point outside the interior of `M`, a boundary point, the stalk of the relative orientation
 sheaf vanishes: it is the local homology `Hₙ(M, M ∖ {x}; k)`, which vanishes at boundary points. -/
@@ -227,6 +259,17 @@ def orientationRelBoundarySheafIso :
       (orientationRelBoundarySheaf k M hf))
       (isIso_extendByZeroAdjunction_counit_app_orientationRelBoundarySheaf k M hf)).symm ≪≫
     (Opens.extendByZero _ _).mapIso (orientationRelBoundarySheafRestrictIso k M hf)
+
+/-- The isomorphism `orientationRelBoundarySheafIso` is the inverse of the counit of the
+adjunction between extension by zero and restriction, followed by the extension by zero of
+`orientationRelBoundarySheafRestrictIso`. -/
+theorem orientationRelBoundarySheafIso_def :
+    orientationRelBoundarySheafIso k M hf =
+      (@asIso _ _ _ _ ((Opens.extendByZeroAdjunction _ _).counit.app
+          (orientationRelBoundarySheaf k M hf))
+          (isIso_extendByZeroAdjunction_counit_app_orientationRelBoundarySheaf k M hf)).symm ≪≫
+        (Opens.extendByZero _ _).mapIso (orientationRelBoundarySheafRestrictIso k M hf) :=
+  (rfl)
 
 /-- The inverse of `orientationRelBoundarySheafIso` is the extension by zero of the inverse of
 `orientationRelBoundarySheafRestrictIso`, followed by the counit of the adjunction between
