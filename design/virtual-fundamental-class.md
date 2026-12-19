@@ -950,33 +950,76 @@ is Tau Ceti and Mathlib, as listed above, the comparison of compact-cover
 
 In an order in which they can be done, each with what it waits for:
 
-1. **Orientation sheaves of manifolds with boundary.**
+- **1. Orientation sheaves of manifolds with boundary.**
    `LocalHomology/OrientationSheaf.lean`, then the boundary map in the six
    steps of its section, in their order. Waits for nothing, except step 4
    of the boundary map, which waits for #18613 and #18615.
-2. **Local orientability with boundary.** `LocallyOrientable/Boundary.lean`.
-   Waits for 1.
-3. **The virtual orientation sheaf.** `ImplicitAtlas/OrientationSheaf.lean`.
-   Waits for 2.
-4. **Singular and Čech cohomology.** `Cech/Singular/`. Waits for
+- **2a. The predicate of local orientability with boundary.**
+   `LocallyOrientable/Boundary.lean`: `IsLocallyOrientable` with
+   `isLocallyOrientable_iff`,
+   `isLocallyOrientable_toImplicitAtlasWithBoundary_iff`,
+   `IsLocallyOrientable.boundaryAtlas`,
+   `isLocallyOrientable_of_forall_eq_one` and
+   `isLocallyOrientable_of_subsingleton`. Waits for nothing: both halves of
+   the predicate of *Decisions* are Tau Ceti's condition, and neither uses
+   an orientation sheaf.
+- **3a. The chart sheaves.** `ImplicitAtlas/OrientationSheaf.lean`:
+   `chartOrientationSheaf 𝒜 k I`, with its definition lemma and the
+   description of its sections. Waits for nothing: the definition needs
+   neither local orientability nor `hΓ`, and uses only `orientationSheaf`
+   and `orientationSheafPushforwardIso`, applied to the interior of $X_I$,
+   which $\Gamma_I$ preserves. Its issue gives $X_I^{\rm reg}$ the charts
+   that `orientationSheaf` takes, from the atlas's charts at `J = I`, the
+   dimension `0` and the empty case included.
+- **2. Local orientability with boundary.** The rest of
+   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk`, the
+   one declaration of the file that compares stalks at boundary points.
+   Waits for 1, 2a and 3a: its statement takes the stalks of
+   `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.
+- **3. The virtual orientation sheaf.** The rest of
+   `ImplicitAtlas/OrientationSheaf.lean`, from `chartOrientationSheafIso`
+   and its cocycle identity on. Waits for 2 and 3a.
+- **4. Singular and Čech cohomology.** `Cech/Singular/`. Waits for
    nothing.
-5. **Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
+- **5. Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
    for 3 and for *Homotopy K-sheaves*' duality.
-6. **Calculation of virtual cohomology.** `VirtualCohomology.lean`. Waits for
+- **6. Calculation of virtual cohomology.** `VirtualCohomology.lean`. Waits for
    5 and for *Homotopy K-sheaves*' gluing.
-7. **Enlargement maps.** `VirtualComplex/Chains.lean`, then
+- **7. Enlargement maps.** `VirtualComplex/Chains.lean`, then
    `VirtualComplex/Enlarge.lean`; its issue may put `Chains.lean` in an
    issue of its own. The chain maps wait for #17530, for the `cross_comm`
    of `IndexedChains.singular`; `virtualCohomologyIso_enlarge` waits for 6.
-8. **The virtual class.** `VirtualClass/Basic.lean`. Waits for 4 and 6.
-9. **Unions of atlases with one index set.** `Union.lean`. Waits for 3.
-10. **Shrinkings.** `Shrinking.lean`. Waits for 3.
-11. **Properties of the class.** `VirtualClass/Properties.lean`. Waits for 7,
-    8, 9 and 10.
-12. **The half-space implicit function theorem.** `HalfSpace.lean`. Waits
+- **8. The virtual class.** `VirtualClass/Basic.lean`. Waits for 4 and 6.
+- **9a. The union with one index set.** `Union.lean`:
+   `TauCeti.ImplicitAtlasWithBoundary.union` and its `@[simp]` lemmas for
+   the data. Waits for nothing.
+- **9b. Local orientability of the union.** `IsLocallyOrientable.union`.
+   Waits for 2a and 9a.
+- **9. The orientation sheaf of a union.** `virtualOrientationSheafUnionIso`.
+   Waits for 3, 9a and 9b.
+- **10a. Shrinkings.** `Shrinking.lean`:
+   `TauCeti.ImplicitAtlas.Core.Shrinking` and
+   `TauCeti.ImplicitAtlasWithBoundary.Shrinking` with their fields,
+   `Shrinking.refl`, `Shrinking.trans`, `Shrinking.restrictRegLocus`,
+   `Shrinking.thickeningMap_mem_kuranishiZeroSet` and
+   `Shrinking.footprint_subset`. Waits for nothing.
+- **10b. Local orientability under shrinking.**
+   `IsLocallyOrientable.of_shrinking`, which needs the shrinking induced
+   between the boundary atlases. Waits for 2a and 10a.
+- **10c. The map of virtual complexes of a shrinking.**
+   `Shrinking.deformationEmbedding`, `virtualComplexShrinking` with its
+   absolute form, and `virtualComplexShrinking_comp_globalTrace`, whose
+   coefficients are orientation lines of the obstruction spaces only.
+   Waits for 10a.
+- **10. The orientation sheaf of a shrinking.**
+   `virtualOrientationSheafShrinkingIso`. Waits for 3, 10a and 10b.
+- **11. Properties of the class.** `VirtualClass/Properties.lean`. Waits for 7,
+    8, 9, 10 and 10c.
+- **12. The half-space implicit function theorem.** `HalfSpace.lean`. Waits
     for nothing.
-13. **The atlas of a section.** `ZeroSet/Atlas.lean`. Waits for 12.
-14. **The class of a zero set.** `ZeroSet/EulerClass.lean`. Waits for 11 and
+- **13. The atlas of a section.** `ZeroSet/Atlas.lean`. Waits for 12 and 2a,
+    for `isLocallyOrientable_of_subsingleton`.
+- **14. The class of a zero set.** `ZeroSet/EulerClass.lean`. Waits for 11 and
     13.
 
 ## References
