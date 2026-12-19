@@ -484,6 +484,20 @@ theorem simplexFlowField_eq_zero_iff {x : Fin n → ℝ} (hx : x ∈ orderPolyto
   rw [simplexFlowField_apply, Pi.zero_apply] at this
   nlinarith [pi_pos]
 
+/-- For `0 ≤ u`, the number `(2 / π) arctan u` lies in `[0, 1)`. -/
+theorem two_div_pi_mul_arctan_mem_Ico {u : ℝ} (hu : 0 ≤ u) :
+    2 / π * arctan u ∈ Ico (0 : ℝ) 1 := by
+  have hpi := pi_pos
+  have h2 := arctan_lt_pi_div_two u
+  refine ⟨mul_nonneg (by positivity) (arctan_nonneg.2 hu), ?_⟩
+  rw [div_mul_eq_mul_div, div_lt_one hpi]
+  linarith
+
+/-- The map `y ↦ tan (π y / 2)` takes `(2 / π) arctan u` to `u`. -/
+theorem tan_pi_mul_two_div_pi_mul_arctan_div_two (u : ℝ) :
+    tan (π * (2 / π * arctan u) / 2) = u := by
+  rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
+
 /-- The coordinates of the flow on the simplex: the solution at time `s` of `ẏ = -π sin (π y)`
 with initial value `y ∈ [0, 1]` (`hasDerivAt_simplexFlowCoord`). It is
 `(2 / π) arctan (exp (-π² s) tan (π y / 2))` for `y ≠ 1`, and the constant `1` for `y = 1`, where
@@ -511,13 +525,8 @@ theorem simplexFlowCoord_mem_Ico (s : ℝ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1
     simplexFlowCoord s y ∈ Ico (0 : ℝ) 1 := by
   have hpi := pi_pos
   rw [simplexFlowCoord_of_ne_one s hy.2.ne]
-  have ha : 0 ≤ arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) :=
-    arctan_nonneg.2 (mul_nonneg (exp_pos _).le
-      (tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [hy.1]) (by nlinarith [hy.2])))
-  have h2 := arctan_lt_pi_div_two (exp (-π ^ 2 * s) * tan (π * y / 2))
-  refine ⟨by positivity, ?_⟩
-  rw [div_mul_eq_mul_div, div_lt_one hpi]
-  linarith
+  exact two_div_pi_mul_arctan_mem_Ico (mul_nonneg (exp_pos _).le
+    (tan_nonneg_of_nonneg_of_le_pi_div_two (by nlinarith [hy.1]) (by nlinarith [hy.2])))
 
 theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord s y ∈ Icc (0 : ℝ) 1 := by
@@ -528,8 +537,7 @@ theorem simplexFlowCoord_mem_Icc (s : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1
 /-- Along the flow, `tan (π y / 2)` is multiplied by `exp (-π² s)`. -/
 theorem tan_pi_mul_simplexFlowCoord_div_two (s : ℝ) {y : ℝ} (hy : y ≠ 1) :
     tan (π * simplexFlowCoord s y / 2) = exp (-π ^ 2 * s) * tan (π * y / 2) := by
-  have : ∀ a : ℝ, π * (2 / π * a) / 2 = a := fun a ↦ by field_simp
-  rw [simplexFlowCoord_of_ne_one s hy, this, tan_arctan]
+  rw [simplexFlowCoord_of_ne_one s hy, tan_pi_mul_two_div_pi_mul_arctan_div_two]
 
 theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
@@ -1084,12 +1092,6 @@ theorem tan_pi_mul_apply_div_two_pos (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fi
   have := pi_pos
   exact tan_pos_of_pos_of_lt_pi_div_two (by positivity) (ℓ.pi_mul_apply_div_two_mem_Ioo h1).2
 
-/-- The coordinate `k` of a flow line moves, that is, it is neither `0` nor `1`, exactly when
-`n - ℓ.startVertex ≤ k < n - ℓ.endVertex`. -/
-theorem apply_pos_and_ne_one_iff (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) :
-    (0 < ℓ s k ∧ ℓ s k ≠ 1) ↔ n ≤ ℓ.startVertex + k ∧ ¬n ≤ ℓ.endVertex + k := by
-  rw [ℓ.apply_pos_iff_le_startVertex_add, ne_eq, ℓ.apply_eq_one_iff_le_endVertex_add]
-
 /-- The ratio of a flow line at the place `j` is positive exactly when both coordinates `j` and
 `j + 1` move along the line, that is, when `n - ℓ.startVertex ≤ j` and
 `j + 1 < n - ℓ.endVertex`. -/
@@ -1178,14 +1180,15 @@ theorem exists_vadd_eq_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
   -- the first moving coordinate fixes the time `t`
   set a : ℕ := (ℓ₁.startVertex : ℕ)
   set b : ℕ := (ℓ₁.endVertex : ℕ)
-  set T₁ : Fin n → ℝ := fun k ↦ tan (π * ℓ₁ 0 k / 2)
-  set T₂ : Fin n → ℝ := fun k ↦ tan (π * ℓ₂ 0 k / 2)
+  obtain ⟨T₁, hT₁def⟩ : ∃ T : Fin n → ℝ, ∀ k, T k = tan (π * ℓ₁ 0 k / 2) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨T₂, hT₂def⟩ : ∃ T : Fin n → ℝ, ∀ k, T k = tan (π * ℓ₂ 0 k / 2) := ⟨_, fun _ ↦ rfl⟩
   have hT₁ (k : Fin n) (h0 : n ≤ a + k) (h1 : ¬n ≤ b + k) : 0 < T₁ k :=
-    ℓ₁.tan_pi_mul_apply_div_two_pos ((ℓ₁.apply_pos_and_ne_one_iff 0 k).2 ⟨h0, h1⟩).1
-      ((ℓ₁.apply_pos_and_ne_one_iff 0 k).2 ⟨h0, h1⟩).2
+    hT₁def k ▸ ℓ₁.tan_pi_mul_apply_div_two_pos ((ℓ₁.apply_pos_iff_le_startVertex_add 0 k).2 h0)
+      (mt (ℓ₁.apply_eq_one_iff_le_endVertex_add 0 k).1 h1)
   have hT₂ (k : Fin n) (h0 : n ≤ a + k) (h1 : ¬n ≤ b + k) : 0 < T₂ k :=
-    ℓ₂.tan_pi_mul_apply_div_two_pos ((ℓ₂.apply_pos_and_ne_one_iff 0 k).2 ⟨hs ▸ h0, he ▸ h1⟩).1
-      ((ℓ₂.apply_pos_and_ne_one_iff 0 k).2 ⟨hs ▸ h0, he ▸ h1⟩).2
+    hT₂def k ▸ ℓ₂.tan_pi_mul_apply_div_two_pos
+      ((ℓ₂.apply_pos_iff_le_startVertex_add 0 k).2 (hs ▸ h0))
+      (mt (ℓ₂.apply_eq_one_iff_le_endVertex_add 0 k).1 (he ▸ h1))
   have hk₀ : n - a < n := by omega
   set c := T₂ ⟨n - a, hk₀⟩ / T₁ ⟨n - a, hk₀⟩
   have hc : 0 < c := div_pos (hT₂ _ (by simp only; omega) (by simp only; omega))
@@ -1206,19 +1209,18 @@ theorem exists_vadd_eq_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
     | succ m ih =>
       intro hm
       have hr' := congrFun hr ⟨n - a + m, by omega⟩
-      simp only [ratio_def] at hr'
+      simp only [ratio_def, ← hT₁def, ← hT₂def] at hr'
       have h₁ := hT₁ ⟨n - a + m, by omega⟩ (by simp only; omega) (by simp only; omega)
       have h₁' := hT₁ ⟨n - a + m + 1, by omega⟩ (by simp only; omega) (by simp only; omega)
       have h₂' := hT₂ ⟨n - a + m + 1, by omega⟩ (by simp only; omega) (by simp only; omega)
       have ih' := ih (by omega)
-      change T₁ _ / T₁ _ = T₂ _ / T₂ _ at hr'
       rw [div_eq_div_iff h₁'.ne' h₂'.ne', ← ih'] at hr'
       have : T₁ ⟨n - a + m, by omega⟩ * T₂ ⟨n - a + m + 1, by omega⟩ =
           T₁ ⟨n - a + m, by omega⟩ * (exp (-π ^ 2 * t) * T₁ ⟨n - a + m + 1, by omega⟩) := by
         linear_combination hr'
       exact (mul_left_cancel₀ h₁.ne' this).symm
   have hk : k = ⟨n - a + (k - (n - a)), by omega⟩ := Fin.ext (by simp only; omega)
-  rw [hk]
+  rw [hk, ← hT₁def, ← hT₂def]
   exact key _ (by omega)
 
 /-- Two flow lines that are not constant, with the same end vertices and the same ratios, differ
@@ -1229,48 +1231,24 @@ theorem existsUnique_vadd_eq {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁.sta
   obtain ⟨t, ht⟩ := exists_vadd_eq_iff.2 ⟨hs, he, hr⟩
   exact ⟨t, ht, fun t' ht' ↦ vadd_left_injective h (ht'.trans ht.symm)⟩
 
-/-- For `b < a`, any ratios in `(0, 1]` at the places strictly between the coordinates that move
-on a line from the vertex `a` to the vertex `b`, that is, at the places `j` with
-`n - a ≤ j` and `j + 1 < n - b`, are the ratios there of a flow line from `a` to `b`. -/
-theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b < a)
-    (r : Fin (n - 1) → ℝ)
-    (hr : ∀ j : Fin (n - 1), n ≤ (a : ℕ) + j → (j : ℕ) + 2 + b ≤ n → r j ∈ Set.Ioc 0 1) :
+/-- For `b ≤ a`, given positive values `T k` at the coordinates `k` with `n - a ≤ k < n - b`,
+increasing in `k`, some flow line runs from the vertex `a` to the vertex `b`, and its point `x` at
+time `0` has `tan (π x_k / 2) = T k` at each of these coordinates. -/
+theorem exists_startVertex_eq_endVertex_eq_tan_eq {a b : Fin (n + 1)} (hab : b ≤ a)
+    (T : Fin n → ℝ) (hT : ∀ k : Fin n, n ≤ (a : ℕ) + k → ¬n ≤ (b : ℕ) + k → 0 < T k)
+    (hmono : ∀ k k' : Fin n, k ≤ k' → n ≤ (a : ℕ) + k → ¬n ≤ (b : ℕ) + k' → T k ≤ T k') :
     ∃ ℓ : SimplexFlowLine n, ℓ.startVertex = a ∧ ℓ.endVertex = b ∧
-      ∀ j : Fin (n - 1), n ≤ (a : ℕ) + j → (j : ℕ) + 2 + b ≤ n → ℓ.ratio j = r j := by
-  have hpi := pi_pos
-  -- the line has `tan (π x_k / 2) = ∏_{k ≤ i < n - b - 1} r_i` at its moving coordinates `k`
-  set f : ℕ → ℝ := fun i ↦ if h : i < n - 1 then r ⟨i, h⟩ else 1
-  have hf (i : ℕ) (h0 : n ≤ a + i) (h1 : i + 2 + b ≤ n) : f i ∈ Set.Ioc 0 1 := by
-    simp only [f, show i < n - 1 by omega, ↓reduceDIte]
-    exact hr _ h0 h1
-  set T : ℕ → ℝ := fun k ↦ ∏ i ∈ Finset.Ico k (n - b - 1), f i
-  have hT (k : ℕ) (h0 : n ≤ a + k) : T k ∈ Set.Ioc 0 1 := by
-    have hf' (i : ℕ) (hi : i ∈ Finset.Ico k (n - b - 1)) : f i ∈ Set.Ioc 0 1 := by
-      rw [Finset.mem_Ico] at hi
-      exact hf i (by omega) (by omega)
-    exact ⟨prod_pos fun i hi ↦ (hf' i hi).1,
-      prod_le_one₀ (fun i hi ↦ (hf' i hi).1.le) fun i hi ↦ (hf' i hi).2⟩
-  have hTmono (k k' : ℕ) (h0 : n ≤ a + k) (hkk' : k ≤ k') (hk' : k' + b < n) : T k ≤ T k' := by
-    simp only [T]
-    rw [← prod_Ico_consecutive f hkk' (by omega : k' ≤ n - b - 1)]
-    refine mul_le_of_le_one_left (hT k' (by omega)).1.le
-      (prod_le_one₀ (fun i hi ↦ ?_) fun i hi ↦ ?_)
-    all_goals rw [Finset.mem_Ico] at hi
-    · exact (hf i (by omega) (by omega)).1.le
-    · exact (hf i (by omega) (by omega)).2
-  have hTsucc (k : ℕ) (hk : k + 2 + b ≤ n) : T k = f k * T (k + 1) :=
-    prod_eq_prod_Ico_succ_bot (by omega) f
-  have harc (k : ℕ) (h0 : n ≤ a + k) :
-      0 < 2 / π * arctan (T k) ∧ 2 / π * arctan (T k) < 1 := by
-    have h1 := arctan_pos.2 (hT k h0).1
-    have h2 := arctan_lt_pi_div_two (T k)
-    refine ⟨by positivity, ?_⟩
-    rw [div_mul_eq_mul_div, div_lt_one hpi]
-    linarith
-  have htan (u : ℝ) : tan (π * (2 / π * arctan u) / 2) = u := by
-    rw [show π * (2 / π * arctan u) / 2 = arctan u by field_simp, tan_arctan]
+      ∀ k : Fin n, n ≤ (a : ℕ) + k → ¬n ≤ (b : ℕ) + k → tan (π * ℓ 0 k / 2) = T k := by
+  have := pi_pos
+  have : (b : ℕ) ≤ a := Fin.le_iff_val_le_val.1 hab
+  -- the point is `1` from `n - b` on, `(2 / π) arctan (T k)` from `n - a` to `n - b`, and `0`
+  -- before `n - a`
   set x : Fin n → ℝ := fun k ↦
     if n ≤ b + k then 1 else if n ≤ a + k then 2 / π * arctan (T k) else 0
+  have harc (k : Fin n) (h0 : n ≤ a + k) (h1 : ¬n ≤ b + k) :
+      0 < 2 / π * arctan (T k) ∧ 2 / π * arctan (T k) < 1 :=
+    ⟨mul_pos (by positivity) (arctan_pos.2 (hT k h0 h1)),
+      (two_div_pi_mul_arctan_mem_Ico (hT k h0 h1).le).2⟩
   have hxmov (k : Fin n) (h1 : ¬n ≤ b + k) (h0 : n ≤ a + k) :
       x k = 2 / π * arctan (T k) := by
     simp only [x, h1, h0, ↓reduceIte]
@@ -1278,7 +1256,7 @@ theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b
     simp only [x]
     split_ifs with h1 h0
     · norm_num
-    · exact ⟨(harc k h0).1.le, (harc k h0).2.le⟩
+    · exact ⟨(harc k h0 h1).1.le, (harc k h0 h1).2.le⟩
     · norm_num
   have hx : x ∈ orderPolytope (Fin n) := by
     refine mem_orderPolytope.2 ⟨hI, fun k k' hkk' ↦ ?_⟩
@@ -1288,7 +1266,7 @@ theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b
       exact (hI k).2
     by_cases h0 : n ≤ a + k
     · rw [hxmov k (by omega) h0, hxmov k' h1' (by omega)]
-      exact mul_le_mul_of_nonneg_left (arctan_le_arctan_iff.2 (hTmono k k' h0 this (by omega)))
+      exact mul_le_mul_of_nonneg_left (arctan_le_arctan_iff.2 (hmono k k' hkk' h0 h1'))
         (by positivity)
     · simp only [x, show ¬n ≤ b + k by omega, h0, ↓reduceIte]
       exact (hI k').1
@@ -1297,24 +1275,52 @@ theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b
     split_ifs with h1 h0
     · simp only [zero_lt_one, true_iff]
       omega
-    · simp only [(harc k h0).1, h0]
+    · simp only [(harc k h0 h1).1, h0]
     · simp [h0]
   have hone (k : Fin n) : x k = 1 ↔ n ≤ b + k := by
     simp only [x]
     split_ifs with h1 h0
     · simp [h1]
-    · simp only [(harc k h0).2.ne, h1]
+    · simp only [(harc k h0 h1).2.ne, h1]
     · simp [h1]
   have hv {i j : Fin (n + 1)} (h : ∀ k : Fin n, n ≤ i + k ↔ n ≤ j + k) : i = j :=
     simplexVertex_injective n (funext fun k ↦ by simp only [simplexVertex_apply, h])
-  refine ⟨through x hx, hv fun k ↦ ?_, hv fun k ↦ ?_, fun j h0 h1 ↦ ?_⟩
+  refine ⟨through x hx, hv fun k ↦ ?_, hv fun k ↦ ?_, fun k h0 h1 ↦ ?_⟩
   · rw [← (through x hx).apply_pos_iff_le_startVertex_add 0 k, through_apply_zero, hpos]
   · rw [← (through x hx).apply_eq_one_iff_le_endVertex_add 0 k, through_apply_zero, hone]
-  · rw [ratio_def, through_apply_zero, hxmov _ (by simp only; omega) (by simp only; omega),
-      hxmov _ (by simp only; omega) (by simp only; omega), htan, htan]
-    simp only
-    rw [hTsucc j h1, mul_div_cancel_right₀ _ (hT (j + 1) (by omega)).1.ne']
-    simp only [f, j.isLt, ↓reduceDIte]
+  · rw [through_apply_zero, hxmov k h1 h0, tan_pi_mul_two_div_pi_mul_arctan_div_two]
+
+/-- For `b < a`, any ratios in `(0, 1]` at the places strictly between the coordinates that move
+on a line from the vertex `a` to the vertex `b`, that is, at the places `j` with
+`n - a ≤ j` and `j + 1 < n - b`, are the ratios there of a flow line from `a` to `b`. -/
+theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b < a)
+    (r : Fin (n - 1) → ℝ)
+    (hr : ∀ j : Fin (n - 1), n ≤ (a : ℕ) + j → (j : ℕ) + 2 + b ≤ n → r j ∈ Set.Ioc 0 1) :
+    ∃ ℓ : SimplexFlowLine n, ℓ.startVertex = a ∧ ℓ.endVertex = b ∧
+      ∀ j : Fin (n - 1), n ≤ (a : ℕ) + j → (j : ℕ) + 2 + b ≤ n → ℓ.ratio j = r j := by
+  -- the line has `tan (π x_k / 2) = ∏_{k ≤ i < n - b - 1} r_i` at its moving coordinates `k`;
+  -- these values are positive and, as the factors are at most `1`, increasing in `k`
+  set f : ℕ → ℝ := fun i ↦ if h : i < n - 1 then r ⟨i, h⟩ else 1
+  have hf (k i : ℕ) (h0 : n ≤ a + k) (hi : i ∈ Finset.Ico k (n - b - 1)) :
+      f i ∈ Set.Ioc 0 1 := by
+    rw [Finset.mem_Ico] at hi
+    simp only [f, show i < n - 1 by omega, ↓reduceDIte]
+    exact hr _ (by simp only; omega) (by simp only; omega)
+  set T : ℕ → ℝ := fun k ↦ ∏ i ∈ Finset.Ico k (n - b - 1), f i
+  have hT (k : ℕ) (h0 : n ≤ a + k) : 0 < T k := prod_pos fun i hi ↦ (hf k i h0 hi).1
+  have hTsucc (k : ℕ) (hk : k + 2 + b ≤ n) : T k = f k * T (k + 1) :=
+    prod_eq_prod_Ico_succ_bot (by omega) f
+  obtain ⟨ℓ, hs, he, htan⟩ := exists_startVertex_eq_endVertex_eq_tan_eq hab.le (fun k ↦ T k)
+    (fun k h0 _ ↦ hT k h0) fun k k' hkk' h0 _ ↦
+      prod_le_prod_of_subset_of_le_one₀ (Finset.Ico_subset_Ico_left hkk')
+        (fun i hi ↦ (hf k i h0 hi).1.le) fun i hi _ ↦ (hf k i h0 hi).2
+  -- the ratio at `j` is then the quotient of two consecutive products, that is `r j`
+  refine ⟨ℓ, hs, he, fun j h0 h1 ↦ ?_⟩
+  rw [ratio_def, htan _ (by simp only; omega) (by simp only; omega),
+    htan _ (by simp only; omega) (by simp only; omega)]
+  simp only
+  rw [hTsucc j h1, mul_div_cancel_right₀ _ (hT (j + 1) (by omega)).ne']
+  simp only [f, j.isLt, ↓reduceDIte]
 
 end Ratio
 
