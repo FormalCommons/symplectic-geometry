@@ -114,7 +114,7 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
     -- The coordinate reading of `ξ` is its image under the trivialization at `u 0 ⟨i, x⟩`.
     have hc := DFunLike.congr_fun (TangentBundle.continuousLinearMapAt_trivializationAt (𝕜 := ℝ)
       (I := I) (x₀ := u 0 ⟨i, x⟩) h2) (ξ (ψ.symm w))
-    rw [Function.comp_apply, ← hf]
+    rw [Function.comp_apply, ← hf (ψ.symm w)]
     exact ((Manifold.sectionCoord_apply (𝕜 := ℝ) (F := E') (V := TangentSpace I)
       f ξ (u 0 ⟨i, x⟩) (ψ.symm w)).trans hc).symm
   have hj : (ContinuousLinearMap.lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
