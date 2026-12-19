@@ -93,7 +93,10 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
   `TauCeti.IntervalDiagram.staircaseFlag_insert_map_succAboveEmb_zero_erase_zero` and their
   companions for `τ`), and the removed vertex is not a corner of the new path
   (`TauCeti.IntervalDiagram.mem_insert_map_succAboveEmb_staircaseStep`,
-  `TauCeti.IntervalDiagram.notMem_map_succAboveEmb_staircaseStep_compl`).
+  `TauCeti.IntervalDiagram.notMem_map_succAboveEmb_staircaseStep_compl`). Conversely, a position `k`
+  of `Fin (n + 1)` that, if it is one of `Fin n`, lies in `c` is the step
+  `staircaseStep hc j` for `j = staircaseFst c k`
+  (`TauCeti.IntervalDiagram.staircaseStep_staircaseFst`).
 
 ## References
 
@@ -285,6 +288,32 @@ lemma mem_of_val_eq_staircaseStep (hc : #c = m) (j : Fin (m + 1)) {l : Fin n}
   · rw [Fin.val_castSucc, ← Fin.ext_iff] at hl
     exact hl ▸ orderEmbOfFin_mem c hc _
   · exact absurd hl (by simp [l.isLt.ne])
+
+/-- A position `k` of `Fin (n + 1)` that, if it is a position of `Fin n`, lies in `c`, is the
+step `staircaseStep hc j` for `j = staircaseFst c k`, the number of elements of `c` before it. -/
+lemma staircaseStep_staircaseFst (hc : #c = m) (k : Fin (n + 1))
+    (hk : ∀ l : Fin n, l.val = k.val → l ∈ c) :
+    staircaseStep hc ⟨staircaseFst c k,
+      Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)⟩ = k := by
+  rw [staircaseStep_def]
+  split_ifs with h
+  · have hk' : k.val < n := by
+      by_contra h'
+      have := staircaseFst_of_le c (k := k.val) (by omega)
+      simp only at h
+      omega
+    rw [(orderEmbOfFin_eq_iff c hc ⟨_, h⟩ ⟨k, hk'⟩).2
+      ⟨hk _ rfl, by simp [staircaseFst_def, Fin.lt_def]⟩]
+    exact Fin.ext (Fin.val_castSucc _)
+  · refine Fin.ext ?_
+    rw [Fin.val_last]
+    by_contra h'
+    have hk' : k.val < n := by omega
+    have h₁ := (mem_iff_staircaseFst_succ c ⟨k, hk'⟩).1 (hk _ rfl)
+    simp only at h₁
+    have := staircaseFst_le_card c (k.val + 1)
+    simp only [not_lt] at h
+    omega
 
 /-- Inserting a position at `k = staircaseStep hc j` into `c` gives a set that has both `k` and
 `k + 1`, when that is a position: for a shuffle, the vertex after `k + 1` steps of the new path
