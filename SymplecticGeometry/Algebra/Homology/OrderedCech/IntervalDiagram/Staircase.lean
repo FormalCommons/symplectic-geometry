@@ -9,6 +9,7 @@ public import Mathlib.Data.Finset.Sort
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
+public import SymplecticGeometry.GroupTheory.Perm.Shuffle
 import TauCeti.Data.Fin.PrefixCount
 
 /-!
@@ -45,6 +46,15 @@ the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/Pr
 * `TauCeti.IntervalDiagram.prodEquiv_flagInterval_staircaseFlag`: it spans the interval of
   `S × T` that corresponds to the pair of intervals spanned by `σ` and `τ`.
 * `TauCeti.IntervalDiagram.staircaseFlag_inj`: distinct shuffles give distinct staircase flags.
+* `TauCeti.IntervalDiagram.staircaseFst_map_swap`, `TauCeti.IntervalDiagram.staircaseSnd_map_swap`:
+  exchanging the steps `k` and `k + 1` keeps the counts after `j` steps for `j ≠ k + 1`; with
+  `Finset.sign_shufflePerm_map_swap`, it changes the sign of a shuffle whose steps `k` and `k + 1`
+  are taken in different factors.
+* `TauCeti.IntervalDiagram.staircaseFst_insert_map_succAboveEmb` and its three companions: the
+  counts after a step is inserted at position `k`, in either factor.
+* `TauCeti.IntervalDiagram.sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd`,
+  `TauCeti.IntervalDiagram.sign_shufflePerm_map_succAboveEmb_eq_staircaseFst`: the sign of the
+  shuffle after a step is inserted at position `k`, in terms of the counts of `c` at `k`.
 
 ## References
 
@@ -163,6 +173,104 @@ lemma staircaseFst_injective : Function.Injective (staircaseFst (n := n)) :=
     simp only [← staircaseFst_def, h]
 
 end Count
+
+/-! ### Exchanging two adjacent steps and inserting a step -/
+
+section Shuffle
+
+variable {n : ℕ}
+
+/-- Exchanging the positions `k` and `k + 1` keeps the count of the first factor after `j` steps
+for every `j ≠ k + 1`. -/
+lemma staircaseFst_map_swap (c : Finset (Fin (n + 1))) (k : Fin n) {j : ℕ}
+    (hj : j ≠ k.val + 1) :
+    staircaseFst (c.map (Equiv.swap k.castSucc k.succ).toEmbedding) j = staircaseFst c j := by
+  rw [staircaseFst_def, staircaseFst_def, filter_map, card_map]
+  refine congrArg card (filter_congr fun l _ ↦ ?_)
+  simp only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.swap_apply_def]
+  split_ifs <;> subst_vars <;> simp only [Fin.val_castSucc, Fin.val_succ] <;> omega
+
+/-- Exchanging the positions `k` and `k + 1` keeps the count of the second factor after `j` steps
+for every `j ≠ k + 1`. -/
+lemma staircaseSnd_map_swap (c : Finset (Fin (n + 1))) (k : Fin n) {j : ℕ}
+    (hj : j ≠ k.val + 1) :
+    staircaseSnd (c.map (Equiv.swap k.castSucc k.succ).toEmbedding) j = staircaseSnd c j := by
+  rw [staircaseSnd_def, staircaseSnd_def, staircaseFst_map_swap c k hj]
+
+/-- Inserting a step at position `k` taken in the second factor: the counts of the first factor
+are those of `c` up to `k`, and those of `c` one step earlier after `k`. -/
+lemma staircaseFst_map_succAboveEmb (c : Finset (Fin n)) (k : Fin (n + 1)) (j : ℕ) :
+    staircaseFst (c.map k.succAboveEmb) j =
+      if j ≤ k then staircaseFst c j else staircaseFst c (j - 1) := by
+  trans staircaseFst c (if j ≤ k then j else j - 1)
+  swap
+  · split_ifs <;> rfl
+  rw [staircaseFst_def, filter_map, card_map, staircaseFst_def]
+  refine congrArg card (filter_congr fun l _ ↦ ?_)
+  simp only [Function.comp_apply, Fin.coe_succAboveEmb]
+  rcases lt_or_ge l.castSucc k with h | h
+  · rw [Fin.succAbove_of_castSucc_lt _ _ h]
+    rw [Fin.lt_def, Fin.val_castSucc] at h
+    simp only [Fin.val_castSucc]
+    split_ifs <;> omega
+  · rw [Fin.succAbove_of_le_castSucc _ _ h]
+    rw [Fin.le_def, Fin.val_castSucc] at h
+    split_ifs <;> simp only [Fin.val_succ] <;> omega
+
+/-- Inserting a step at position `k` taken in the first factor: the counts of the first factor
+are those of `c` up to `k`, and one more than those of `c` one step earlier after `k`. -/
+lemma staircaseFst_insert_map_succAboveEmb (c : Finset (Fin n)) (k : Fin (n + 1)) (j : ℕ) :
+    staircaseFst (insert k (c.map k.succAboveEmb)) j =
+      if j ≤ k then staircaseFst c j else staircaseFst c (j - 1) + 1 := by
+  have e := staircaseFst_map_succAboveEmb c k j
+  rw [staircaseFst_def] at e
+  rw [staircaseFst_def, filter_insert]
+  split_ifs at e ⊢ <;>
+    first
+    | omega
+    | rw [card_insert_of_notMem (by simp [Fin.succAbove_ne]), e]
+
+/-- Inserting a step at position `k` taken in the first factor: the counts of the second factor
+are those of `c` up to `k`, and those of `c` one step earlier after `k`. -/
+lemma staircaseSnd_insert_map_succAboveEmb (c : Finset (Fin n)) (k : Fin (n + 1)) (j : ℕ) :
+    staircaseSnd (insert k (c.map k.succAboveEmb)) j =
+      if j ≤ k then staircaseSnd c j else staircaseSnd c (j - 1) := by
+  have := staircaseFst_le_self c (j - 1)
+  rw [staircaseSnd_def, staircaseFst_insert_map_succAboveEmb, staircaseSnd_def, staircaseSnd_def]
+  split_ifs <;> omega
+
+/-- Inserting a step at position `k` taken in the second factor: the counts of the second factor
+are those of `c` up to `k`, and one more than those of `c` one step earlier after `k`. -/
+lemma staircaseSnd_map_succAboveEmb (c : Finset (Fin n)) (k : Fin (n + 1)) (j : ℕ) :
+    staircaseSnd (c.map k.succAboveEmb) j =
+      if j ≤ k then staircaseSnd c j else staircaseSnd c (j - 1) + 1 := by
+  have := staircaseFst_le_self c (j - 1)
+  rw [staircaseSnd_def, staircaseFst_map_succAboveEmb, staircaseSnd_def, staircaseSnd_def]
+  split_ifs <;> omega
+
+/-- Inserting a step at position `k` taken in the first factor multiplies the sign of the
+shuffle by `-1` for each step of `c` before `k` taken in the second factor. -/
+lemma sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd (c : Finset (Fin n))
+    (k : Fin (n + 1)) :
+    Equiv.Perm.sign (insert k (c.map k.succAboveEmb)).shufflePerm =
+      (-1) ^ staircaseSnd c k * Equiv.Perm.sign c.shufflePerm := by
+  rw [sign_shufflePerm_insert_map_succAboveEmb, staircaseSnd_eq_card c (Nat.lt_succ_iff.1 k.isLt)]
+  simp only [Fin.lt_def, Fin.val_castSucc]
+
+/-- Inserting a step at position `k` taken in the second factor multiplies the sign of the
+shuffle by `-1` for each step of `c` at or after `k` taken in the first factor. -/
+lemma sign_shufflePerm_map_succAboveEmb_eq_staircaseFst (c : Finset (Fin n))
+    (k : Fin (n + 1)) :
+    Equiv.Perm.sign (c.map k.succAboveEmb).shufflePerm =
+      (-1) ^ (#c - staircaseFst c k) * Equiv.Perm.sign c.shufflePerm := by
+  have h := card_filter_add_card_filter_not (s := c) (fun a : Fin n ↦ a.val < k.val)
+  have e : #{a ∈ c | k ≤ a.castSucc} = #{a ∈ c | ¬a.val < k.val} := by
+    simp only [Fin.le_def, Fin.val_castSucc, not_lt]
+  rw [sign_shufflePerm_map_succAboveEmb, e, staircaseFst_def]
+  congr 2
+  omega
+
+end Shuffle
 
 /-! ### Flags as chains of vertices -/
 
