@@ -15,6 +15,8 @@ public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+-- Public, so that files importing this one have `FundamentalGroupoid.map_obj` in `simp`, which
+-- the value lemmas of flat sections of a pullback need (see the implementation notes).
 public import SymplecticGeometry.AlgebraicTopology.FundamentalGroupoid.Basic
 import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
