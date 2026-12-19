@@ -154,6 +154,16 @@ theorem stratumPairMap_comp_stratumPairMap {s t u : S} (hst : s ≤ t) (htu : t 
   rw [stratumPairMap, stratumPairMap, stratumPairMap, ← TopPair.ofInclusionMap_comp]
   simp only [ContinuousMap.inclusion_comp_inclusion]
 
+/-- The inclusion of pairs of closed strata for `s ≤ t`, followed by the inclusion of the pair of
+`t` into `(M, M \ {p})`, is the inclusion of the pair of `s` into `(M, M \ {p})`. -/
+@[reassoc (attr := simp)]
+theorem stratumPairMap_comp_restrictPreimagePairMap {s t : S} (hst : s ≤ t) :
+    stratumPairMap σ p hst ≫
+        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t) =
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) := by
+  rw [stratumPairMap_def,
+    TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst)]
+
 section Preadditive
 
 variable [HasCoproducts.{w} C] [Preadditive C]
@@ -495,8 +505,7 @@ theorem stratumChainsMap_comp_stratumChainsToPointCompl {s t : S} (hst : s < t)
   simp only [stratumChainsMap, stratumChainsToPointCompl, Category.assoc, Functor.map_comp,
     NatTrans.comp_app]
   rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc, ← Functor.map_comp,
-    stratumPairMap_def,
-    TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst.le)]
+    stratumPairMap_comp_restrictPreimagePairMap]
 
 end Preadditive
 
