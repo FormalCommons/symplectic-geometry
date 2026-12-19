@@ -16,7 +16,6 @@ import SymplecticGeometry.Topology.Constructions.ULift
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -58,13 +57,15 @@ local collar of `B` at `p` (`TauCeti.IsManifoldBoundaryPair.exists_isCollar_of_m
 a point `q ∉ B` and the compact segment `K` of the collar from `p` to `q`, which meets `B` only
 at `p`. The homology of `(X, X ∖ K)` vanishes, the connecting morphism of the triple
 `(X, X ∖ {q}, X ∖ K)` is an isomorphism, and so is the map induced by the inclusion
-`(B, B ∖ {p}) ⟶ (X ∖ {q}, X ∖ K)`. The first two facts and the isomorphism from `(D, D ∖ {p})`,
-for the base `D` of the collar, are `TauCeti.IsCollar.isZero_localHomology_collarSegment`,
+`(B, B ∖ {p}) ⟶ (X ∖ {q}, X ∖ K)`. These three facts are
+`TauCeti.IsCollar.isZero_localHomology_collarSegment`,
 `TauCeti.IsCollar.isIso_singularHomologyδ_collarSegmentTriple` and
-`TauCeti.IsCollar.isIso_singularHomologyMap_collarSegmentTripleInnerMap`, which adapt the steps
-of Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` for a global collar. The
-passage from `D` to `B` is the excision of Tau Ceti's
-`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding`, `D` being open in `B`. This is
+`TauCeti.IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap`, proved in
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/Triple.lean` for any
+Hausdorff space and a collar of a subset `D ⊆ B` open in `B`; the last of them also gives the
+collar suspension isomorphism `TauCeti.IsCollar.localHomologyCollarSuspensionIso` for a given
+local collar, natural in the coefficients. They adapt the steps of Tau Ceti's collar suspension
+`TauCeti.IsCollar.localHomologySuccIso` for a global collar. This is
 the boundary step in Pardon's proof of Proposition 6.2.3 [Pardon2016]. The Hausdorff hypothesis
 is needed: in the half-line with a doubled origin, the homology of `(X, X ∖ K)` does not vanish
 in degree `1`.
@@ -233,39 +234,21 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
           (compl_subset_compl.2 (singleton_subset_iff.2 hqK))).hom) R k) := by
   obtain ⟨D, c, hDB, hpD, hDo, hc, hcV, hcB⟩ := h.exists_isCollar_of_mem_nhds hp hV
   set z : D := ⟨p, hpD⟩
-  have hcz : c (z, ⟨0, by norm_num⟩) = p := hc.apply_zero z
+  have hKB := IsCollar.inter_collarSegment_subset hc z hcB
   have hpK : p ∈ IsCollar.collarSegment c z := IsCollar.coe_mem_collarSegment hc z
-  have hqB : c (z, CollarModel.half) ∉ B := fun hq ↦ by
-    have := hcB _ hq
-    rw [CollarModel.coe_half] at this
-    norm_num at this
-  have hKB : IsCollar.collarSegment c z ∩ B = {p} := by
-    refine Subset.antisymm ?_ (singleton_subset_iff.2 ⟨hpK, hp⟩)
-    rintro x ⟨hxK, hxB⟩
-    obtain ⟨t, -, rfl⟩ := (IsCollar.mem_collarSegment_iff c z).1 hxK
-    have ht : t = ⟨0, by norm_num⟩ := Subtype.ext (hcB _ hxB)
-    rw [ht, hcz, mem_singleton_iff]
-  refine ⟨_, _, IsCollar.apply_half_mem_collarSegment c z, hqB, hKB, hpK,
+  refine ⟨_, _, IsCollar.apply_half_mem_collarSegment c z,
+    IsCollar.apply_half_notMem_of_inter_collarSegment_subset hc z hKB,
+    Subset.antisymm (fun x hx ↦ hKB ⟨hx.2, hx.1⟩) (singleton_subset_iff.2 ⟨hpK, hp⟩), hpK,
     (IsCollar.collarSegment_def c z ▸ image_subset_range _ _).trans hcV,
     IsCollar.isCompact_collarSegment hc z,
     IsCollar.isZero_localHomology_collarSegment hc z R,
     IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R, fun k ↦ ?_⟩
-  -- The inclusion of `(D, D ∖ {p})` into `(B, B ∖ {p})` is an excision, since `D` is open in `B`.
-  have hjp : ContinuousMap.inclusion hDB ⁻¹' {⟨p, hp⟩} ⊆ {z} := fun x hx ↦ by
-    simpa [Subtype.ext_iff, z] using hx
-  have : IsIso (localHomologyMap R _ hjp k) :=
-    isIso_localHomologyMap_singleton_of_isOpenEmbedding R (ContinuousMap.inclusion hDB)
-      (IsOpenEmbedding.inclusion hDB hDo) (a := z) rfl hjp k
-  -- The inclusion of `(D, D ∖ {p})` into the inner pair of the triple factors through it.
-  refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
-  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
-    TopPair.hom_ext_of_fst (_ ≫ _) (g := IsCollar.collarSegmentTripleInnerMap hc z) ?_]
-  · exact IsCollar.isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
-  · simp only [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
-      TopPair.ofSubsetPreimageValIso_hom_fst, Category.comp_id]
-    ext x
+  rw [TopPair.hom_ext_of_fst (_ ≫ _) (g := IsCollar.boundaryCollarSegmentMap hc z hDB hKB) ?_]
+  · exact IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hKB R hDo k
+  · ext x
     apply Subtype.ext
-    rw [IsCollar.collarSegmentTripleInnerMap_fst_apply, ConcreteCategory.comp_apply]
+    rw [IsCollar.boundaryCollarSegmentMap_fst_apply, TopPair.Hom.fst_comp,
+      TopPair.ofSubsetPreimageValIso_hom_fst, Category.comp_id]
     -- The rewrite with `TopPair.hom_ext_of_fst` gave the map `B ⟶ X ∖ {q}` the types of the inner
     -- pair of `collarSegmentTriple c z`, which `rw` does not match with those of this lemma.
     erw [TopPair.ofSubsetMap_fst_apply]

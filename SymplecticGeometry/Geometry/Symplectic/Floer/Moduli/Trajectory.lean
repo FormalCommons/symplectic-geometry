@@ -48,6 +48,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   attachment. They descend, through Tau Ceti's `NodalGluing.GluedCurve.lift`, from the map
   `SymplecticGeometry.Floer.TrajectoryDomain.sigmaCylinderCoord` on the disjoint union of the
   components.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint`: the point of a cylinder with given
+  coordinates `(s, t)`, and a point of a component that is not a cylinder, in the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders`: for one curve `c i : ℝ → X` per
   cylinder, the map on the glued curve that sends a point of the punctured domain to `c i s`, with
   `i` the index of its attached cylinder and `s` its first coordinate. It is the lift through
@@ -103,6 +106,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   a cylinder, and on a component that is not a cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_cylinderCoord`: the coordinates are
   continuous on the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
+  `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_flagPoint_not`: the two sides of a
   node in the punctured domain are attached to the same cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
@@ -848,6 +853,65 @@ theorem continuousOn_cylinderCoord :
   -- no lemma for this, so `cylinderCoord_mk` is matched up to unfolding it.
   exact fun x hx ↦ (D.continuousAt_sigmaCylinderCoord hx).continuousWithinAt.congr
     (fun y _ ↦ D.cylinderCoord_mk y) (D.cylinderCoord_mk x)
+
+/-! ### Points of the punctured domain on the cylinders and on the trees -/
+
+/-- **The point of a cylinder with coordinates `(s, t)`**: the class of
+`e^{2π(s + i t)} = Complex.cylinderExp (s, t)` on the cylinder `i`, a point of the punctured
+domain (`mk_coe_mem_punctured`). It is `1`-periodic in `t` (`cylinderPoint_add_one`) and its
+coordinates are `(s, t)` (`cylinderCoord_cylinderPoint`). -/
+def cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) : D.punctured :=
+  ⟨Quotient.mk _ ⟨D.cylinders i,
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩,
+    D.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)⟩
+
+theorem coe_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    (D.cylinderPoint i p : GluedCurve D.data) = Quotient.mk _ ⟨D.cylinders i,
+      ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :=
+  (rfl)
+
+/-- The point of a cylinder with coordinates `(s, t)` is `1`-periodic in `t`. -/
+@[simp]
+theorem cylinderPoint_add_one (i : Fin (D.length + 1)) (s t : ℝ) :
+    D.cylinderPoint i (s, t + 1) = D.cylinderPoint i (s, t) := by
+  ext1
+  rw [coe_cylinderPoint, coe_cylinderPoint, AddCircle.coe_add_period]
+
+/-- The points of a cylinder with coordinates `(s, 0)` and `(s, 1)` agree. -/
+@[simp]
+theorem cylinderPoint_one (i : Fin (D.length + 1)) (s : ℝ) :
+    D.cylinderPoint i (s, 1) = D.cylinderPoint i (s, 0) := by
+  simpa using D.cylinderPoint_add_one i s 0
+
+/-- The point of a cylinder with coordinates `(s, t)` depends continuously on `(s, t)`. -/
+@[fun_prop]
+theorem continuous_cylinderPoint (i : Fin (D.length + 1)) : Continuous (D.cylinderPoint i) := by
+  refine Continuous.subtype_mk ?_ _
+  exact continuous_quot_mk.comp (continuous_sigmaMk.comp (OnePoint.continuous_coe.comp
+    (Complex.continuous_cylinderExp.comp (continuous_fst.prodMk
+      ((AddCircle.continuous_mk' 1).comp continuous_snd)))))
+
+/-- The coordinates of the point of a cylinder with coordinates `(s, t)` are `(s, t)`. -/
+@[simp]
+theorem cylinderCoord_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    D.cylinderCoord (D.cylinderPoint i p) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
+  rw [coe_cylinderPoint, cylinderCoord_mk_cylinders, Complex.cylinderCoord_cylinderExp]
+
+/-- **The point `z` of a component `v` that is not a cylinder**, a point of the punctured domain
+(`mk_mem_punctured_of_notMem_range`). -/
+def spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) : D.punctured :=
+  ⟨Quotient.mk _ ⟨v, z⟩, D.mk_mem_punctured_of_notMem_range hv z⟩
+
+theorem coe_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    (D.spherePoint hv z : GluedCurve D.data) = Quotient.mk _ ⟨v, z⟩ :=
+  (rfl)
+
+/-- The point `z` of a component that is not a cylinder depends continuously on `z`. -/
+@[fun_prop]
+theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
+    Continuous (D.spherePoint hv) :=
+  (continuous_quot_mk.comp (continuous_sigmaMk (σ := fun _ : D.V ↦ OnePoint ℂ) (i := v))).subtype_mk
+    fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
 
 /-! ### Curves read along the cylinders -/
 
