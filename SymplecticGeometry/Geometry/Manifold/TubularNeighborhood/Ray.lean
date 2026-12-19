@@ -44,7 +44,8 @@ balls inside a neighbourhood of `ℝ × {0}`, which Tau Ceti's
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Theorem 7.3.1.
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963.
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963.
 -/
 
 public section

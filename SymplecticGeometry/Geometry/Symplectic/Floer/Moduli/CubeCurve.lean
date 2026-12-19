@@ -12,6 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import TauCeti.Topology.ContinuousOn.ClosedGraph
 
 /-!
 # The curve of a point of the cube in the simplex
@@ -47,6 +48,12 @@ curve's equation is closed in `(x, y)`. The point is `Floer.cubeCurvePoint x c`
 (`Floer.existsUnique_mem_cubeCurve_sum_eq`, `Floer.cubeCurvePoint_mem`,
 `Floer.sum_cubeCurvePoint`, `Floer.eq_cubeCurvePoint`); for `n = 1` it is the point `c`
 (`Floer.cubeCurvePoint_one`).
+
+The point `Floer.cubeCurvePoint x c` is jointly continuous in `(x, c)` on the cube times
+`[0, n]` (`Floer.continuousOn_cubeCurvePoint`): its values lie in the compact simplex, and its
+graph is cut out by the closed conditions of lying on the curve and having coordinate sum `c`,
+so Tau Ceti's closed graph theorem on a set, `TauCeti.continuousOn_of_closure_graphOn_inter_subset`,
+applies.
 
 ## References
 
@@ -442,6 +449,34 @@ theorem cubeCurvePoint_one (x : Fin (1 - 1) → ℝ) {c : ℝ} (hc : c ∈ Icc (
     exact mem_orderPolytope.2 ⟨fun _ ↦ hc, monotone_const⟩
   have hx : ∀ j, 0 ≤ x j := fun j ↦ j.elim0
   simpa using cubeCurvePoint_sum hx hmem
+
+/-! ### Continuity of the point with a given coordinate sum -/
+
+/-- The point of the curve of `x` whose coordinates sum to `c` depends continuously on `(x, c)`
+in the cube `[0, 1]^(n - 1)` times `[0, n]`. -/
+theorem continuousOn_cubeCurvePoint :
+    ContinuousOn (fun p : (Fin (n - 1) → ℝ) × ℝ ↦ cubeCurvePoint p.1 p.2)
+      ({x | ∀ j, x j ∈ Icc 0 1} ×ˢ Icc 0 (n : ℝ)) := by
+  -- The closed set of `((x, c), y)` with `y` on the curve of `x` and coordinate sum `c`.
+  set C := {q : ((Fin (n - 1) → ℝ) × ℝ) × (Fin n → ℝ) | q.2 ∈ cubeCurve q.1.1 ∧
+    ∑ i, q.2 i = q.1.2}
+  have hC : IsClosed C :=
+    (isClosed_setOfPred_mem_cubeCurve.preimage
+      (f := fun q : ((Fin (n - 1) → ℝ) × ℝ) × (Fin n → ℝ) ↦ (q.1.1, q.2)) (by fun_prop)).inter
+      (isClosed_eq (by fun_prop) (by fun_prop))
+  refine TauCeti.continuousOn_of_closure_graphOn_inter_subset ?_ isCompact_orderPolytope
+    fun p hp ↦ cubeCurve_subset_orderPolytope _ (cubeCurvePoint_mem hp.1 hp.2)
+  -- The graph lies in `C`, hence so does its closure; on the domain, `C` lies in the graph.
+  have hsub : closure (Set.graphOn (fun p : (Fin (n - 1) → ℝ) × ℝ ↦ cubeCurvePoint p.1 p.2)
+      ({x | ∀ j, x j ∈ Icc 0 1} ×ˢ Icc 0 (n : ℝ))) ⊆ C := by
+    refine closure_minimal ?_ hC
+    intro q hq
+    obtain ⟨⟨hx, hc⟩, h⟩ := mem_graphOn.1 hq
+    rw [mem_ofPred_eq, ← h]
+    exact ⟨cubeCurvePoint_mem hx hc, sum_cubeCurvePoint hx hc⟩
+  rintro ⟨⟨x, c⟩, y⟩ ⟨hq, ⟨hx, hc⟩, -⟩
+  obtain ⟨hy, hsum⟩ := hsub hq
+  exact mem_graphOn.2 ⟨⟨hx, hc⟩, (eq_cubeCurvePoint (fun j ↦ (hx j).1) hy hsum).symm⟩
 
 end Floer
 

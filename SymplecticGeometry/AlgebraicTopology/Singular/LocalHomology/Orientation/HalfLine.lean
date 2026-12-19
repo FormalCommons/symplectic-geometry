@@ -88,7 +88,7 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
       ((x : normalIioOpens ε) : EuclideanHalfSpace 1).val 0)
     (h₁ : ((x : normalIioOpens ε) : EuclideanHalfSpace 1).val 0 <
       (τ 1 : EuclideanHalfSpace 1).val 0) :
-    (((𝓡∂ 1).isOpen_interior one_ne_zero).isOpenEmbedding_subtypeVal.localOrientationEquiv x 1
+    (((𝓡∂ 1).isOpenEmbedding_subtypeVal_interior _).localOrientationEquiv x 1
         (((normalIioOpensOrientation ε).restrict
           ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior.toHomologicalOrientation
           (by simp) x)).val =
@@ -101,7 +101,7 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
         (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
-  have hι := ((𝓡∂ 1).isOpen_interior (M := normalIioOpens ε) one_ne_zero).isOpenEmbedding_subtypeVal
+  have hι := (𝓡∂ 1).isOpenEmbedding_subtypeVal_interior (normalIioOpens ε)
   -- The depth of `[0, ε)`, an injective map.
   set d : C(normalIioOpens ε, ℝ) :=
     ⟨fun s ↦ (s : EuclideanHalfSpace 1).val 0, by fun_prop⟩
@@ -159,7 +159,7 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ
   obtain ⟨γ, hγ, hγx⟩ := hg.exists_path_forall_lt_and_lt isCompact_singleton
     isPreconnected_singleton (Set.singleton_nonempty x) (Set.singleton_subset_iff.2 hx)
   obtain ⟨h₀, h₁⟩ := hγx x rfl
-  have hι := ((𝓡∂ 1).isOpen_interior (M := normalIioOpens ε) one_ne_zero).isOpenEmbedding_subtypeVal
+  have hι := (𝓡∂ 1).isOpenEmbedding_subtypeVal_interior (normalIioOpens ε)
   apply (hι.localOrientationEquiv x 1).injective
   apply Subtype.ext
   rw [coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom x
