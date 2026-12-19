@@ -366,6 +366,20 @@ theorem nonempty_and_nonempty_of_mem_support_staircaseProdFinset {s : Finset α}
   rw [Equiv.finsetCongr_apply, map_nonempty] at hs ht
   exact ⟨hs, ht⟩
 
+/-- Every set in the support of the signed staircase product of `f : Finset α →₀ ℤ` and
+`g : Finset β →₀ ℤ` is nonempty. -/
+theorem nonempty_of_mem_support_staircaseProd {f : Finset α →₀ ℤ} {g : Finset β →₀ ℤ}
+    {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) : ρ.Nonempty := by
+  obtain ⟨s, -, t, -, hρ'⟩ :=
+    exists_mem_support_staircaseProdFinset_of_mem_support_staircaseProd hρ
+  obtain ⟨-, -, hc⟩ :=
+    isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset hρ'
+  obtain ⟨hs0, ht0⟩ := nonempty_and_nonempty_of_mem_support_staircaseProdFinset hρ'
+  rw [← card_pos]
+  have := hs0.card_pos
+  have := ht0.card_pos
+  omega
+
 /-- A set in the supports of `staircaseProdFinset s t` and of `staircaseProdFinset s' t'`
 determines the pair: `s = s'` and `t = t'`. Read through `ofLex`, it is a chain of both grids
 `s ×ˢ t` and `s' ×ˢ t'` with as many elements as such a chain can have, so its projections are
