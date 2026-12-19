@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.FlatSections
 public import SymplecticGeometry.Topology.Sheaves.Cech.Hypercohomology.DegreeZero
-import SymplecticGeometry.Topology.Sheaves.Cech.LocallyContractible
+public import SymplecticGeometry.Topology.Sheaves.Cech.LocallyContractible
 
 /-!
 # Čech cohomology of flat sections and Čech hypercohomology of twisted cochains
@@ -29,6 +29,12 @@ in `L`
 (`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality`),
 by the naturality of the general comparison and that of
 `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`.
+The identification of the cohomology presheaf in degree `0` with the flat sections that it uses is
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyZeroIso`, from
+`SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.FlatSections`, and
+`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom` and
+`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_inv` unfold the
+isomorphism through it.
 
 Together with `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology`, which holds on
 every space, this compares the Čech cohomology of the sheaf of flat sections with the singular
@@ -68,7 +74,33 @@ def cechHypercohomologyIsoCechCohomologyFlatSections (hY : LocallyContractibleSp
   Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
       (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m) n ≪≫
     (Topology.cechCohomology Y (ModuleCat.{u} k) n).mapIso
-      (restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L)
+      (restrictIntCochainComplexPresheafHomologyZeroIso L)
+
+/-- The isomorphism `cechHypercohomologyIsoCechCohomologyFlatSections` is
+`TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero` followed by the map of Čech
+cohomology given by `restrictIntCochainComplexPresheafHomologyZeroIso L`. -/
+lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom (hY : LocallyContractibleSpace Y)
+    (n : ℕ) :
+    (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).hom =
+      (Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
+          (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m)
+          n).hom ≫
+        (Topology.cechCohomology Y (ModuleCat.{u} k) n).map
+          (restrictIntCochainComplexPresheafHomologyZeroIso L).hom :=
+  (rfl)
+
+/-- The inverse of `cechHypercohomologyIsoCechCohomologyFlatSections` is the map of Čech
+cohomology given by the inverse of `restrictIntCochainComplexPresheafHomologyZeroIso L`, followed
+by the inverse of `TauCeti.Topology.cechHypercohomologyIsoCechCohomologyHomologyZero`. -/
+lemma cechHypercohomologyIsoCechCohomologyFlatSections_inv (hY : LocallyContractibleSpace Y)
+    (n : ℕ) :
+    (cechHypercohomologyIsoCechCohomologyFlatSections L hY n).inv =
+      (Topology.cechCohomology Y (ModuleCat.{u} k) n).map
+          (restrictIntCochainComplexPresheafHomologyZeroIso L).inv ≫
+        (Topology.cechHypercohomologyIsoCechCohomologyHomologyZero _
+          (fun _ hq m ↦ isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m)
+          n).inv :=
+  (rfl)
 
 /-- The isomorphism `cechHypercohomologyIsoCechCohomologyFlatSections` is natural in the local
 system: it takes the map of Čech hypercohomology given by a morphism `η : L ⟶ K` of local systems
@@ -88,6 +120,8 @@ lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality
         isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m),
     Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
+  rw [restrictIntCochainComplexPresheafHomologyZeroIso_def,
+    restrictIntCochainComplexPresheafHomologyZeroIso_def]
   -- `(α ≪≫ β).hom` is `α.hom ≫ β.hom` by definition; `Iso.trans_hom` does not rewrite here, since
   -- the two isomorphisms meet at `restrictCohomologyPresheaf _ 0` in two universe forms
   exact (restrictIntCochainComplexPresheafHomologyIso_hom_naturality_assoc _ η 0 _).trans
