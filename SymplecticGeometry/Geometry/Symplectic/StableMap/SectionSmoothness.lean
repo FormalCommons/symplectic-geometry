@@ -35,9 +35,9 @@ It also shows that this smoothness is carried along an isomorphism of nodal curv
 `e : TauCeti.NodalGluing.Iso 𝓘(ℂ) ∞ d d'`: if `s` is a section along `v : (Σ j, C' j) → M` that
 is smooth on every component, then `z ↦ s (e z) ∘ de_z`, a section along `v ∘ e`, is smooth on
 every component (`SymplecticGeometry.StableMap.contMDiff_totalSpace_comp_iso`). Since `e` may
-send one component `C i` into several components `C' j`, this is the case of the tangent bundles
-of `TauCeti.contMDiff_comp_mfderiv_of_sigma` (`SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma`),
-which handles a smooth map of disjoint unions.
+send one component `C i` into several components `C' j`, this applies
+`TauCeti.contMDiff_comp_mfderiv_into_sigma` (`SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma`),
+which handles a smooth map into a disjoint union, to the restriction of `e` to `C i`.
 
 ## References
 
@@ -104,10 +104,10 @@ theorem contMDiff_totalSpace_comp_iso (e : TauCeti.NodalGluing.Iso 𝓘(ℂ) ∞
   obtain rfl : u₀ = v ∘ e := funext huv
   have he : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
     simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
-  simp only [TauCeti.NodalGluing.Iso.realMFDeriv_def]
-  exact TauCeti.contMDiff_comp_mfderiv_of_sigma he
+  simp only [TauCeti.NodalGluing.Iso.realMFDeriv_def, TauCeti.mfderiv_sigma]
+  exact TauCeti.contMDiff_comp_mfderiv_into_sigma (he.comp (TauCeti.contMDiff_sigmaMk i))
     (Φ := fun w : TangentBundle 𝓘(ℝ, ℂ) (Σ j, C' j) ↦
-      (⟨v w.proj, s w.proj w.snd⟩ : TangentBundle I M)) hs (by simp) i
+      (⟨v w.proj, s w.proj w.snd⟩ : TangentBundle I M)) hs (by simp)
 
 end StableMap
 
