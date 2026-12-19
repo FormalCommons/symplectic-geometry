@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DiamondBridgeBridge.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.StableRange
 
 /-!
@@ -125,9 +126,8 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge (hp₁ : (p₁ 0
       first
         | simpa [flagPoint_contractBridge_none, Subtype.ext_iff] using hon
         | simpa [flagPoint_contractBridge_none, Subtype.ext_iff] using hA
-  · rw [flagPoint_selfClutch_some]
-    have h := coe_fst_flagPoint_deleteComponent (d := d) (v := v₁) (f, b)
-    simp only [Prod.mk.injEq, Option.some.injEq, Subtype.ext_iff, reduceCtorEq,
+  · have h := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge₁ hp₁ f b)
+    simp only [Sigma.map, Prod.mk.injEq, Option.some.injEq, Subtype.ext_iff, reduceCtorEq,
       false_and, false_or] at h ⊢
     rw [h, ← Prod.mk.injEq, Prod.mk.eta, hbridge₂]
     -- The node `k` of `v₂` is the node `j` of `v₁`, which does not survive.
@@ -307,8 +307,7 @@ private theorem exists_contractionStep_contractBridge_iso_of_eq
     all_goals cases b
   all_goals
     try intro l
-    simp [flagPoint_selfClutch_some, sigmaMap_flagPoint_deleteComponent, adjacentBridgeFlagPoints,
-      Marking.sigmaMap_point_contractBridge]
+    simp [adjacentBridgeFlagPoints, Marking.sigmaMap_point_contractBridge]
 
 /-- **Two adjacent bridges can be contracted in either order.** Let `v₁ ≠ v₂` be bridges of genus
 zero of `C`, carrying no mark, such that one attaching point of `v₁` lies on `v₂` and the other
