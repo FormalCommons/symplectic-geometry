@@ -67,7 +67,6 @@ namespace MorseChart
 variable (φ : MorseChart E f x) {c : ℝ} (h : ∀ y ∈ φ.toChart.source, g y = f y + c)
 
 /-- The coordinates of negative weight of `φ.congrAddConst h` are those of `φ`. -/
-@[simp]
 theorem congrAddConst_negativeCoord : (φ.congrAddConst h).negativeCoord = φ.negativeCoord := by
   ext v i
   exact (MorseBottChart.negativeCoord_apply _ v i).trans (φ.negativeCoord_apply v i).symm
@@ -85,7 +84,6 @@ theorem congrAddConst_negativeExtend :
       (coord_negativeExtend_of_not_weight_neg φ v hi).symm
 
 /-- The linear flow of `φ.congrAddConst h` is that of `φ`. -/
-@[simp]
 theorem congrAddConst_linearFlow : (φ.congrAddConst h).linearFlow = φ.linearFlow := by
   ext t z i
   simp
