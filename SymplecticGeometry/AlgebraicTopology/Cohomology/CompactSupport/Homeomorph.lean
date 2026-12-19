@@ -25,8 +25,9 @@ invariant under homeomorphisms of arbitrary spaces.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3, cohomology
-  with compact supports.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, cohomology with
+  compact supports.
 -/
 
 public section

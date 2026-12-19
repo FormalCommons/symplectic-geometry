@@ -50,8 +50,7 @@ proof of continuity of the inverse of `TauCeti.AssociatedBundle.prodHomeomorphOf
 
 * I. Kolář, P. W. Michor, J. Slovák, *Natural Operations in Differential Geometry*, Springer,
   1993, §10.7 (associated bundles and their trivializations).
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §9 (associated
-  bundles).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §9 (associated bundles).
 -/
 
 public section

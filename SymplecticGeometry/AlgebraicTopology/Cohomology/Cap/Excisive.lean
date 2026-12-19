@@ -74,8 +74,9 @@ coefficient naturality of the pairing on relative chains
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3, the cap product `Hₙ(X, A ∪ B) × Hᵖ(X, A) ⟶ H_{n - p}(X, B)`.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, the cap product `Hₙ(X,
+  A ∪ B) × Hᵖ(X, A) ⟶ H_{n - p}(X, B)`.
 -/
 
 public section
