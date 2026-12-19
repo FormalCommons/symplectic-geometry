@@ -133,17 +133,18 @@ variable {S : Type} [PartialOrder S] (dim : S → ℤ) (C : Type u) [Category.{v
 
 /-- The pair `(M^{≤s}, M^{≤s} \ {p})` of the closed stratum of `s` and its complement of `p`. -/
 abbrev stratumPair (s : S) : TopPair.{w} :=
-  TopPair.ofInclusion (X := TopCat.of M) (sdiff_subset : σ ⁻¹' Iic s \ {p} ⊆ σ ⁻¹' Iic s)
+  TopPair.ofInclusion (X := TopCat.of M)
+    (inter_subset_left : σ ⁻¹' Iic s ∩ {p}ᶜ ⊆ σ ⁻¹' Iic s)
 
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M^{≤t}, M^{≤t} \ {p})` for `s ≤ t`. -/
 def stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPair σ p t :=
   TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-    fun _ hx ↦ sdiff_subset_sdiff_left (preimage_mono (Iic_subset_Iic.2 hst)) hx
+    fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx
 
 theorem stratumPairMap_def {s t : S} (hst : s ≤ t) :
     stratumPairMap σ p hst =
       TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-        fun _ hx ↦ sdiff_subset_sdiff_left (preimage_mono (Iic_subset_Iic.2 hst)) hx :=
+        fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx :=
   (rfl)
 
 /-- The inclusions of pairs of closed strata compose. -/
@@ -192,15 +193,22 @@ theorem stratumChainsMap_comp_stratumChainsMap {s t u : S} (hst : s < t) (htu : 
     ← Functor.map_comp, stratumPairMap_comp_stratumPairMap]
 
 variable {p} in
+/-- The relative chains of `(M^{≤t}, M^{≤t} \ {p})` vanish when `p` does not lie in the closed
+stratum of `t`. -/
+theorem isZero_stratumChains_of_not_le {t : S} (ht : ¬σ p ≤ t) (X : C) :
+    IsZero (stratumChains C σ p X t) := by
+  dsimp only [stratumChains]
+  rw [TopPair.singularChainComplexFunctor_obj_obj]
+  refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
+  exact ⟨x.property, fun hx ↦ ht (mem_singleton_iff.1 hx ▸ x.property)⟩
+
+variable {p} in
 /-- The chains of an empty stratum of a cell-like stratification vanish, since its closed
 stratum is empty. -/
 theorem isZero_stratumChains (h : TauCeti.IsCellLike σ dim) {s : S} (hs : σ ⁻¹' {s} = ∅)
-    (R : C) : IsZero (stratumChains C σ p R s) := by
-  dsimp only [stratumChains]
-  rw [TopPair.singularChainComplexFunctor_obj_obj]
-  refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ?_
-  have hx : (x : σ ⁻¹' Iic s).val ∈ σ ⁻¹' Iic s := (x : σ ⁻¹' Iic s).property
-  exact (eq_empty_iff_forall_notMem.1 ((h.preimage_Iic_eq_empty_iff).2 hs) _ hx).elim
+    (R : C) : IsZero (stratumChains C σ p R s) :=
+  isZero_stratumChains_of_not_le
+    (fun hps ↦ (h.preimage_Iic_eq_empty_iff.2 hs).subset (mem_preimage.2 hps)) R
 
 end Preadditive
 
@@ -475,16 +483,6 @@ theorem stratumChainsToPointCompl_add (t : S) {X R : C} (f g : X ⟶ R) :
       stratumChainsToPointCompl σ p t f + stratumChainsToPointCompl σ p t g := by
   simp [stratumChainsToPointCompl, Preadditive.add_comp]
 
-variable {σ p} in
-/-- The relative chains of `(M^{≤t}, M^{≤t} \ {p})` vanish when `p` does not lie in the closed
-stratum of `t`. -/
-theorem isZero_stratumChains_of_not_le {t : S} (ht : ¬σ p ≤ t) (X : C) :
-    IsZero (stratumChains C σ p X t) := by
-  dsimp only [stratumChains]
-  rw [TopPair.singularChainComplexFunctor_obj_obj]
-  refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
-  exact ⟨x.property, fun hx ↦ ht (mem_singleton_iff.1 hx ▸ x.property)⟩
-
 variable {σ} (L : StratumLines σ dim C)
 
 /-- A stratum map followed by the map to the relative chains of `(M, M \ {p})` is the map to them
@@ -496,15 +494,9 @@ theorem stratumChainsMap_comp_stratumChainsToPointCompl {s t : S} (hst : s < t)
       stratumChainsToPointCompl σ p s ((L.coboundary hst hdim).hom ≫ f) := by
   simp only [stratumChainsMap, stratumChainsToPointCompl, Category.assoc, Functor.map_comp,
     NatTrans.comp_app]
-  have h : stratumPairMap σ p hst.le ≫
-      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t) =
-        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) :=
-    TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst.le)
-  rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc]
-  -- `rw [← Functor.map_comp]` fails: `stratumPair σ p t` is the source of
-  -- `TopCat.restrictPreimagePairMap` only up to `A \ B = A ∩ Bᶜ`, which is not reducible.
-  exact congrArg (fun g ↦ _ ≫ _ ≫ g)
-    ((((TopPair.singularChainComplexFunctor C).obj R).map_comp _ _).symm.trans (congrArg _ h))
+  rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc, ← Functor.map_comp,
+    stratumPairMap_def,
+    TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst.le)]
 
 end Preadditive
 
