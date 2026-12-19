@@ -164,11 +164,12 @@ theorem mdifferentiable_flowOf_add_sum_smul (hn : 1 ≤ n) [IsManifold I n M]
       (ENat.one_le_iff_ne_zero_withTop.1 (mod_cast hn))
 
 /-- **The parameter derivative of a family written through another.** On a compact Hausdorff
-boundaryless `C¹` manifold, let `X₀` and every `Y i` be `C¹` vector fields, `Z : κ → _` a finite
-family of vector fields and `R : (κ → ℝ) →L[ℝ] (ι → ℝ)` a continuous linear map with
-`∑ k, r k • Z k = ∑ i, R r i • Y i` for every `r`. Then for every time `T`, point `x` and
-parameter `r`, the derivative at `R r` of `s ↦ flowOf (X₀ + ∑ i, s i • Y i) T x`, composed with
-`R`, is the derivative at `r` of `r' ↦ flowOf (X₀ + ∑ k, r' k • Z k) T x`. For instance, if
+boundaryless `C¹` manifold modelled on a complete space, let `X₀` and every `Y i` be `C¹` vector
+fields, `Z : κ → _` a finite family of vector fields and `R : (κ → ℝ) →L[ℝ] (ι → ℝ)` a
+continuous linear map with `∑ k, r k • Z k = ∑ i, R r i • Y i` for every `r`. Then for every
+time `T`, point `x` and parameter `r`, the derivative at `R r` of
+`s ↦ flowOf (X₀ + ∑ i, s i • Y i) T x`, composed with `R`, is the derivative at `r` of
+`r' ↦ flowOf (X₀ + ∑ k, r' k • Z k) T x`. For instance, if
 `Y = Sum.elim W Z` and `R` extends a parameter of `Z` by zero on the parameters of `W`, then at
 `r = 0` the derivative at `0` for the whole family `Y`, restricted to the parameters of `Z`, is the
 derivative at `0` for `Z`. -/
