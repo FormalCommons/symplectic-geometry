@@ -400,7 +400,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 - `structure Stratum (t : Triple P)`: the vertices `j`, the cut points `a`,
   the generators `p` with the endpoint conditions; `Stratum.factors` (a
   list of triples), `Stratum.codim`, `Stratum.top`, the order
-  (`instPartialOrder`, in `Stratum/Order.lean`), `Stratum.le_iff`,
+  (`instPartialOrder`, in `Stratum/Order.lean`), `Stratum.le_iff` (in `Stratum/Order.lean`),
   `Stratum.codim_lt_of_lt` (in `Stratum/Order.lean`),
   `Stratum.isGreatest_top` (in `Stratum/Order.lean`), `Stratum.codim_eq_zero_iff`; the strata of a
   module `FlowModule.strata W t` with `Stratum.prod` and `Stratum.face`
