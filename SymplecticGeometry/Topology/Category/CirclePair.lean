@@ -388,6 +388,12 @@ lemma forget_obj_prodObj :
     forget.obj (prodObj P Q) = TopPair.ofSubset ((forget.obj P).prodSubspace Q) :=
   (rfl)
 
+/-- The subspace of the pair underlying `prodObj P Q` is `TopPair.prodSubspace`. -/
+@[simp]
+lemma range_forget_obj_prodObj_map :
+    Set.range (forget.obj (prodObj P Q)).map = (forget.obj P).prodSubspace Q :=
+  TopPair.range_ofSubset_map
+
 /-- On `prodObj P Q`, an element `g` of `Circle` acts by `(y, z) ↦ (g • y, z)`, where `g • y` is
 the action of `g` on `P`. -/
 @[simp]
@@ -491,12 +497,6 @@ section Assoc
 
 variable (P : CirclePair.{u}) (Q Q' : TopPair.{u})
 
-/-- The subspace of the pair underlying `prodObj P Q` is `TopPair.prodSubspace`. -/
-@[simp]
-lemma range_forget_obj_prodObj_map :
-    Set.range (forget.obj (prodObj P Q)).map = (forget.obj P).prodSubspace Q :=
-  TopPair.range_ofSubset_map
-
 /-- For a circle pair `P` with pair `(Y, Y')` and pairs `Q = (Z, Z')`, `Q' = (W, W')`, a point
 `((y, z), w)` lies in the subspace `(Y' × Z ∪ Y × Z') × W ∪ (Y × Z) × W'` of
 `prodObj (prodObj P Q) Q'` exactly when its image `(y, (z, w))` under the associator lies in the
@@ -506,40 +506,8 @@ lemma mem_prodSubspace_prodObj_iff (x : ((forget.obj (prodObj P Q)).fst ⊗ Q'.f
     x ∈ (forget.obj (prodObj P Q)).prodSubspace Q' ↔
       (α_ (forget.obj P).fst Q.fst Q'.fst).hom x ∈
         (forget.obj P).prodSubspace (TopPair.ofSubset (Q.prodSubspace Q')) := by
-  rcases x with ⟨⟨y, z⟩, w⟩
-  -- Both sides are unions of preimages under the projections, and the associator sends
-  -- `((y, z), w)` to `(y, (z, w))`, so they unfold to these memberships; `simp` cannot unfold
-  -- them, since the ambient space of `prodObj P Q` is `Y ⊗ Z` only by definition.
-  change (y, z) ∈ Set.range (forget.obj (prodObj P Q)).map ∨ w ∈ Set.range Q'.map ↔
-    y ∈ Set.range (forget.obj P).map ∨
-      (z, w) ∈ Set.range (TopPair.ofSubset (Q.prodSubspace Q')).map
-  rw [range_forget_obj_prodObj_map, TopPair.range_ofSubset_map]
-  exact or_assoc
-
-/-- The map of pairs induced by the associator commutes with the actions of `Circle`; the
-equivariance of `prodAssoc`. -/
-private lemma act_comp_ofSubsetMap_associator_hom (g : Circle) :
-    act (prodObj (prodObj P Q) Q') g ≫ TopPair.ofSubsetMap (α_ (forget.obj P).fst Q.fst Q'.fst).hom
-        (fun x ↦ (mem_prodSubspace_prodObj_iff P Q Q' x).1) =
-      TopPair.ofSubsetMap (α_ (forget.obj P).fst Q.fst Q'.fst).hom
-        (fun x ↦ (mem_prodSubspace_prodObj_iff P Q Q' x).1) ≫
-          act (prodObj P (TopPair.ofSubset (Q.prodSubspace Q'))) g := by
-  refine TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ ?_
-  have h₁ : (α_ (forget.obj P).fst Q.fst Q'.fst).hom
-      (TopPair.Hom.fst (act (prodObj (prodObj P Q) Q') g) x) =
-        (α_ (forget.obj P).fst Q.fst Q'.fst).hom ((TopPair.Hom.fst (act P g) x.1.1, x.1.2), x.2) :=
-    (congrArg _ (act_prodObj_fst_apply _ _ g x)).trans
-      (congrArg (fun p ↦ (α_ (forget.obj P).fst Q.fst Q'.fst).hom (p, x.2))
-        (act_prodObj_fst_apply P Q g x.1))
-  have h₂ : (α_ (forget.obj P).fst Q.fst Q'.fst).hom
-      ((TopPair.Hom.fst (act P g) x.1.1, x.1.2), x.2) =
-        TopPair.Hom.fst (act (prodObj P (TopPair.ofSubset (Q.prodSubspace Q'))) g)
-          ((α_ (forget.obj P).fst Q.fst Q'.fst).hom x) :=
-    TopCat.associator_hom_apply.trans
-      (act_prodObj_fst_apply P (TopPair.ofSubset (Q.prodSubspace Q'))
-      g ((α_ (forget.obj P).fst Q.fst Q'.fst).hom x)).symm
-  exact (TopPair.ofSubsetMap_fst_apply _ _ _).trans <| (h₁.trans h₂).trans
-    (congrArg _ (TopPair.ofSubsetMap_fst_apply _ _ x)).symm
+  simp only [TopPair.prodSubspace, range_forget_obj_prodObj_map, TopPair.range_ofSubset_map]
+  exact (Set.ext_iff.1 (TopCat.preimage_associator_hom_preimage_union _ _ _ _ _ _) x).symm
 
 /-- The associator of the product of a circle pair with two topological pairs: for a circle pair
 `P` with pair `(Y, Y')` and pairs `Q = (Z, Z')`, `Q' = (W, W')`, the isomorphism of circle pairs
@@ -559,7 +527,22 @@ def prodAssoc :
         (Iso.hom_inv_id _)).trans (TopPair.ofSubsetMap_id _)
       inv_hom_id := (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (Set.mapsTo_id _)
         (Iso.inv_hom_id _)).trans (TopPair.ofSubsetMap_id _) }
-    fun g ↦ (act_comp_ofSubsetMap_associator_hom P Q Q' g :)
+    -- The equivariance is that of `ofHom` of the associator: `Circle` acts on the factor `Y` only.
+    fun g ↦
+      letI := prodMulAction (prodObj P Q) Q'
+      letI := prodContinuousSMul (prodObj P Q) Q'
+      letI := prodMulAction P (TopPair.ofSubset (Q.prodSubspace Q'))
+      letI := prodContinuousSMul P (TopPair.ofSubset (Q.prodSubspace Q'))
+      (ofHom (S := (forget.obj (prodObj P Q)).prodSubspace Q')
+        (T := (forget.obj P).prodSubspace (TopPair.ofSubset (Q.prodSubspace Q')))
+        (hS := mapsTo_prodMulAction_smul (prodObj P Q) Q')
+        (hT := mapsTo_prodMulAction_smul P (TopPair.ofSubset (Q.prodSubspace Q')))
+        (α_ (forget.obj P).fst Q.fst Q'.fst).hom
+        (fun g x ↦ by
+          simp only [prodMulAction_smul]
+          exact (congrArg (fun p ↦ (α_ (forget.obj P).fst Q.fst Q'.fst).hom (p, x.2))
+            (act_prodObj_fst_apply P Q g x.1)).trans TopCat.associator_hom_apply)
+        fun x ↦ (mem_prodSubspace_prodObj_iff P Q Q' x).1).hom.comm g
 
 -- Not `@[simp]`, as for `forget_map_ofHom`.
 /-- The map of pairs underlying `(prodAssoc P Q Q').hom` is induced by the associator of
