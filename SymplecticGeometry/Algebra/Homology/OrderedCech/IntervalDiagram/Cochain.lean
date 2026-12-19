@@ -10,7 +10,9 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
+import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
+import TauCeti.Algebra.Homology.Embedding.TruncLE
 import TauCeti.Algebra.Homology.TotalComplex.MappingCone
 
 /-!
@@ -73,6 +75,21 @@ rows.
   `TauCeti.IntervalDiagram.quasiIso_flagComplexMap_f`, there for chain complexes indexed by `ℕ`.
   Tau Ceti's `HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals` then concludes, the
   flag bicomplex having finitely many nonzero columns.
+* `TauCeti.IntervalDiagram.isIso_hocolimMap_f`: the degree `n` term of the homotopy colimit only
+  involves the values in the degrees `n, …, n + Nat.card S - 1`, so a map of interval diagrams
+  that is an isomorphism in those degrees induces an isomorphism in degree `n`.
+* `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι`,
+  `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι_top`: the value at a greatest vertex
+  computes the homotopy colimit (Pardon, Lemma A.7.3), in the relative form of Tau Ceti's
+  `TauCeti.IntervalDiagram.quasiIso_vertexι`, to which the proof reduces rather than repeating
+  it. In a given degree `n`, the canonical truncation
+  `(ComplexShape.embeddingUpIntLE N).truncLEFunctor` for `N = n + Nat.card S + 1` keeps the
+  hypotheses, since it does not change cohomology in the degrees at most `N`, and it turns `A`
+  into the extension of a diagram of chain complexes indexed by `ℕ`, to which Tau Ceti's theorem
+  applies through `hocolimExtendIso`. The inclusion of the truncation is a quasi-isomorphism in
+  degree `n` on the vertex, and by `isIso_hocolimMap_f` an isomorphism of homotopy colimits in
+  the degrees `n - 1`, `n` and `n + 1`; it commutes with the vertex maps
+  (`vertexHocolimι_hocolimMap`), which concludes.
 
 ## References
 
@@ -342,6 +359,26 @@ lemma hocolimMap_zero : hocolimMap (0 : A ⟶ B) = 0 := by
 instance : (hocolimFunctor S D).PreservesZeroMorphisms where
   map_zero _ _ := hocolimMap_zero
 
+/-- The map of homotopy colimits induced by `α` is an isomorphism in degree `n` when every
+component of `α` is an isomorphism in the degrees `q` with `n ≤ q < n + Nat.card S`: these are the
+degrees of the values that the degree `n` term of the homotopy colimit sums over. -/
+lemma isIso_hocolimMap_f (α : A ⟶ B) (n : ℤ)
+    (hα : ∀ I q, n ≤ q → q < n + Nat.card S → IsIso ((α.app I).f q)) :
+    IsIso ((hocolimMap α).f n) := by
+  have := Fintype.ofFinite (LinearExtension S)
+  have h (s : Finset (LinearExtension S)) (hs : IsFlag s) (p : ℕ) (hp : #s = p + 1) (q : ℤ)
+      (hq : n + p = q) : IsIso ((α.app (op (flagInterval hs))).f q) := by
+    have : #s ≤ Nat.card S := (card_le_univ s).trans_eq Nat.card_eq_fintype_card.symm
+    exact hα _ q (by omega) (by omega)
+  refine ⟨B.hocolimDesc fun s hs p hp q hq ↦ have := h s hs p hp q hq
+    inv ((α.app (op (flagInterval hs))).f q) ≫ A.hocolimι hs hp n q hq, ?_, ?_⟩
+  · refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
+    have := h s hs p hp q hq
+    simp
+  · refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
+    have := h s hs p hp q hq
+    simp
+
 end Map
 
 section Vertex
@@ -572,6 +609,92 @@ theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = -k := ⟨(-p).toNat, by omega⟩
     rw [HomologicalComplex.extendMap_f _ _ (embeddingUpIntLE_zero_f k)]
     infer_instance
+
+/-- **The value at a greatest vertex computes the homotopy colimit** (Pardon, Lemma A.7.3,
+relative to an order-connected subset). Let `T ⊆ S` be order-connected with a greatest element
+`m`, and let `A` be an interval diagram of cochain complexes on `S` which is acyclic on the
+intervals `[s, t]` not contained in `T` and whose arrows `A[s, t] ⟶ A[s, t']` shrinking an interval
+in `T` at its upper end are quasi-isomorphisms. Then the inclusion of `A[m, m]` in the homotopy
+colimit of `A` is a quasi-isomorphism. -/
+theorem quasiIso_vertexHocolimι (A : IntervalDiagram S (CochainComplex D ℤ)) {T : Set S} {m : S}
+    (hT : T.OrdConnected) (hm : IsGreatest T m)
+    (hA₀ : ∀ I : NonemptyInterval S, ¬ (I.fst ∈ T ∧ I.snd ∈ T) → (A.obj (op I)).Acyclic)
+    (hA : ∀ ⦃I J : NonemptyInterval S⦄ (h : I ≤ J), I.fst = J.fst → J.fst ∈ T → J.snd ∈ T →
+      QuasiIso (A.map (homOfLE h).op)) :
+    QuasiIso (A.vertexHocolimι m) := by
+  rw [quasiIso_iff]
+  intro n
+  -- Truncate `A` above a degree `N` so large that the truncation does not change the homotopy
+  -- colimit in the degrees `n - 1`, `n` and `n + 1`.
+  let N := n + Nat.card S + 1
+  let e := ComplexShape.embeddingUpIntLE N
+  let A' : IntervalDiagram S (ChainComplex D ℕ) := A ⋙ e.truncLE'Functor D
+  have hA'₀ (I : NonemptyInterval S) (hI : ¬ (I.fst ∈ T ∧ I.snd ∈ T)) :
+      (A'.obj (op I)).Acyclic := fun i ↦
+    (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
+      (((hA₀ I hI) (e.f i)).isZero_homology.of_iso
+        ((A.obj (op I)).truncLE'HomologyIso e i))
+  have hA' ⦃I J : NonemptyInterval S⦄ (h : I ≤ J) (h₁ : I.fst = J.fst) (h₂ : J.fst ∈ T)
+      (h₃ : J.snd ∈ T) : QuasiIso (A'.map (homOfLE h).op) := by
+    have := hA h h₁ h₂ h₃
+    rw [quasiIso_iff]
+    intro i
+    rw [quasiIsoAt_iff_isIso_homologyMap, Functor.comp_map,
+      ComplexShape.Embedding.truncLE'Functor_map, (Iso.eq_comp_inv _).2
+        (HomologicalComplex.truncLE'HomologyIso_hom_naturality (A.map (homOfLE h).op) i)]
+    infer_instance
+  -- The truncated diagram comes from a diagram of chain complexes, where Tau Ceti's theorem
+  -- applies.
+  have h₁ : QuasiIso (vertexHocolimι (A' ⋙ e.extendFunctor D) m) := by
+    rw [← quasiIso_iff_comp_right _ (hocolimExtendIso A' N).hom,
+      vertexHocolimι_hocolimExtendIso_hom, ComplexShape.Embedding.extendFunctor_map,
+      HomologicalComplex.quasiIso_extendMap_iff]
+    exact quasiIso_vertexι A' hT hm hA'₀ hA'
+  let ι : A' ⋙ e.extendFunctor D ⟶ A :=
+    (Functor.isoWhiskerLeft A (NatIso.ofComponents (fun K ↦ K.truncLEIso e)
+      fun φ ↦ HomologicalComplex.truncLEIso_hom_naturality φ :
+        e.truncLEFunctor D ≅ e.truncLE'Functor D ⋙ e.extendFunctor D)).inv ≫
+        Functor.whiskerLeft A (e.ιTruncLENatTrans D)
+  -- `ι` is defined by its components, so this holds by definition.
+  have hι (I) :
+      ι.app I = ((A.obj I).truncLEIso e).inv ≫ HomologicalComplex.ιTruncLE (A.obj I) e := (rfl)
+  have hk : e.f (Nat.card S + 1) = n := by simp [e, N]
+  have h₂ : QuasiIsoAt (ι.app (op (NonemptyInterval.pure m))) n := by
+    rw [hι, quasiIsoAt_iff_comp_left]
+    exact HomologicalComplex.quasiIsoAt_ιTruncLE _ _ hk
+  have h₃ : QuasiIsoAt (hocolimMap ι) n := by
+    have hiso (j : ℤ) (hj : j ≤ n + 1) : IsIso ((hocolimMap ι).f j) := by
+      refine isIso_hocolimMap_f ι j fun I q _ hq ↦ ?_
+      have hq'' : e.f (N - q).toNat = q := by simp [e]; omega
+      have := HomologicalComplex.isIso_ιTruncLE_f (A.obj I) e hq''
+        (by rw [ComplexShape.boundaryLE_embeddingUpIntLE_iff]; omega)
+      rw [hι, HomologicalComplex.comp_f]
+      infer_instance
+    rw [quasiIsoAt_iff' _ (n - 1) n (n + 1) (by simp) (by simp)]
+    let φ := (HomologicalComplex.shortComplexFunctor' D _ (n - 1) n (n + 1)).map (hocolimMap ι)
+    -- The components of `φ` are those of `hocolimMap ι`.
+    have : IsIso φ.τ₁ := hiso (n - 1) (by omega)
+    have : IsIso φ.τ₂ := hiso n (by omega)
+    have : IsIso φ.τ₃ := hiso (n + 1) le_rfl
+    have := ShortComplex.isIso_of_isIso φ
+    infer_instance
+  have h₄ := quasiIsoAt_comp (vertexHocolimι (A' ⋙ e.extendFunctor D) m) (hocolimMap ι) n
+  rw [vertexHocolimι_hocolimMap] at h₄
+  exact (quasiIsoAt_iff_comp_left _ _ n).1 h₄
+
+/-- **The top value of an interval diagram computes its homotopy colimit** (Pardon, Lemma A.7.3).
+Let `S` be a finite partially ordered set with a greatest element `⊤`, and let `A` be an interval
+diagram of cochain complexes on `S` whose arrows `A[s, t] ⟶ A[s, t']` shrinking an interval at
+its upper end are quasi-isomorphisms. Then the inclusion of `A[⊤, ⊤]` in the homotopy colimit of
+`A` is a quasi-isomorphism.
+
+Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the second statement. -/
+theorem quasiIso_vertexHocolimι_top [OrderTop S] (A : IntervalDiagram S (CochainComplex D ℤ))
+    (hA : ∀ ⦃I J : NonemptyInterval S⦄ (h : I ≤ J), I.fst = J.fst →
+      QuasiIso (A.map (homOfLE h).op)) :
+    QuasiIso (A.vertexHocolimι ⊤) :=
+  quasiIso_vertexHocolimι A Set.ordConnected_univ isGreatest_univ
+    (fun _ h ↦ (h ⟨Set.mem_univ _, Set.mem_univ _⟩).elim) fun _ _ h h' _ _ ↦ hA h h'
 
 end IntervalDiagram
 

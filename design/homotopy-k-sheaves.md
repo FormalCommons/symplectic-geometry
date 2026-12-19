@@ -177,7 +177,7 @@ finite poset. Variables: `{S : Type w} [PartialOrder S] [Finite S]`,
   one of Tau Ceti's `quasiIso_flagComplexMap_f` for another value
   category; the module docstring credits it.
 - `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι [Abelian D]
-  (hT : T.OrdConnected) (hm : IsGreatest T m) (hA : …) (hq : …)`: the
+  (hT : T.OrdConnected) (hm : IsGreatest T m) (hA₀ : …) (hA : …)`: the
   relative form, with the hypotheses of Tau Ceti's `quasiIso_vertexι`
   (acyclic on the intervals not contained in `T`, quasi-isomorphisms on
   the arrows that shrink an interval of `T` at its upper end), and
