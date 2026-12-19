@@ -98,7 +98,7 @@ The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transf
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
 cone to the shifted source with Mathlib's sign, through `-CochainComplex.mappingCone.fst`),
 followed by the map of chains that the projection $E(Y) \to Y$ induces
-(`circleChains.transfer_app_eq_triangleMor₃_comp`). It is natural in the
+(`circleChains.transfer_app`). It is natural in the
 coefficient object and the circle pair (`circleChains.bifunctorTransfer`, built from the
 map `g` of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`), so it commutes with
 the maps that equivariant maps of pairs induce (`circleChains.transfer_naturality`) and, for twisted
@@ -670,10 +670,14 @@ lemma totalSpaceProdHomeomorph_apply (y : (forget.obj P).fst) (z : Q.fst)
     totalSpaceProdHomeomorph P Q ((y, z), e) = ((y, e), z) :=
   (rfl)
 
+-- The coordinates of `x.1`, a point of the ambient space of `forget.obj (prodObj P Q)`, are read
+-- through `prodObjHomeomorph`, the form in which `act_prodObj_fst_apply'` and
+-- `forget_map_prodMap_fst_apply'` leave them, so that `ext <;> simp` closes equations such as
+-- `totalSpaceProdHomeomorph_smul`.
 @[simp]
 lemma totalSpaceProdHomeomorph_fst_fst (x : totalSpace (prodObj P Q)) :
-    (totalSpaceProdHomeomorph P Q x).1.1 = x.1.1 :=
-  (rfl)
+    (totalSpaceProdHomeomorph P Q x).1.1 = (prodObjHomeomorph P Q x.1).1 :=
+  (fst_prodObjHomeomorph P Q x.1).symm
 
 @[simp]
 lemma totalSpaceProdHomeomorph_fst_snd (x : totalSpace (prodObj P Q)) :
@@ -682,49 +686,37 @@ lemma totalSpaceProdHomeomorph_fst_snd (x : totalSpace (prodObj P Q)) :
 
 @[simp]
 lemma totalSpaceProdHomeomorph_snd (x : totalSpace (prodObj P Q)) :
-    (totalSpaceProdHomeomorph P Q x).2 = x.1.2 :=
-  (rfl)
+    (totalSpaceProdHomeomorph P Q x).2 = (prodObjHomeomorph P Q x.1).2 :=
+  (snd_prodObjHomeomorph P Q x.1).symm
 
 lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (x, z) = ((x.1, z), x.2) :=
   (rfl)
 
+-- The point of the ambient space of `forget.obj (prodObj P Q)` is given through
+-- `prodObjHomeomorph`, so that `simp` cancels it against the `prodObjHomeomorph` of
+-- `totalSpaceProdHomeomorph_fst_fst` and `totalSpaceProdHomeomorph_snd`.
 @[simp]
-lemma totalSpaceProdHomeomorph_symm_fst_fst (x : totalSpace P × Q.fst) :
-    ((totalSpaceProdHomeomorph P Q).symm x).1.1 = x.1.1 :=
-  (rfl)
-
-@[simp]
-lemma totalSpaceProdHomeomorph_symm_fst_snd (x : totalSpace P × Q.fst) :
-    ((totalSpaceProdHomeomorph P Q).symm x).1.2 = x.2 :=
-  (rfl)
+lemma totalSpaceProdHomeomorph_symm_fst (x : totalSpace P × Q.fst) :
+    ((totalSpaceProdHomeomorph P Q).symm x).1 = (prodObjHomeomorph P Q).symm (x.1.1, x.2) :=
+  (prodObjHomeomorph_symm_apply P Q (x.1.1, x.2)).symm
 
 @[simp]
 lemma totalSpaceProdHomeomorph_symm_snd (x : totalSpace P × Q.fst) :
     ((totalSpaceProdHomeomorph P Q).symm x).2 = x.1.2 :=
   (rfl)
 
-/-- On $E(Y \times Z)$, `g : Circle` acts by `((y, z), e) ↦ ((g • y, z), g • e)`. -/
-private lemma smul_prodObj_mk (g : Circle) (y : (forget.obj P).fst) (z : Q.fst)
-    (e : ULift.{u} circleUniversalSpace) :
-    (g • (((y, z), e) : totalSpace (prodObj P Q))) =
-      (((TopPair.Hom.fst (act P g) y, z), g • e) : totalSpace (prodObj P Q)) :=
-  Prod.ext ((smul_fst _ g _).trans (act_prodObj_fst_apply P Q g (y, z))) rfl
-
 /-- The homeomorphism $E(Y \times Z) \cong E(Y) \times Z$ is equivariant, for the action of
 `Circle` on the factor $E(Y)$ of the target. -/
 lemma totalSpaceProdHomeomorph_smul (g : Circle) (x : totalSpace (prodObj P Q)) :
     totalSpaceProdHomeomorph P Q (g • x) =
       (g • (totalSpaceProdHomeomorph P Q x).1, (totalSpaceProdHomeomorph P Q x).2) := by
-  obtain ⟨⟨y, z⟩, e⟩ := x
-  exact (congrArg (totalSpaceProdHomeomorph P Q) (smul_prodObj_mk P Q g y z e)).trans <|
-    Prod.ext (Prod.ext (smul_fst P g (y, e)).symm rfl) rfl
+  ext <;> simp
 
 lemma totalSpaceProdHomeomorph_symm_smul (g : Circle) (x : totalSpace P × Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (g • x.1, x.2) =
       g • (totalSpaceProdHomeomorph P Q).symm x :=
-  (totalSpaceProdHomeomorph P Q).injective <| by
-    rw [Homeomorph.apply_symm_apply, totalSpaceProdHomeomorph_smul, Homeomorph.apply_symm_apply]
+  (totalSpaceProdHomeomorph P Q).injective (by ext <;> simp)
 
 /-- Two points of $E(Y \times Z)$ lie in one orbit exactly when their images in $B(Y) \times Z$
 under `totalSpaceProdHomeomorph` followed by the quotient map of $E(Y)$ agree. -/
@@ -902,13 +894,7 @@ lemma totalSpaceProdHomeomorph_totalSpaceMap_prodMap (f : P ⟶ P') (f' : Q ⟶ 
     totalSpaceProdHomeomorph P' Q' (totalSpaceMap (prodMap f f') x) =
       (totalSpaceMap f (totalSpaceProdHomeomorph P Q x).1,
         TopPair.Hom.fst f' (totalSpaceProdHomeomorph P Q x).2) := by
-  obtain ⟨⟨y, z⟩, e⟩ := x
-  rw [totalSpaceMap_apply (prodMap f f') ((y, z), e), totalSpaceProdHomeomorph_apply,
-    totalSpaceMap_apply]
-  simp only [forget_map_prodMap_fst_apply]
-  -- Both sides are `((f y, e), f' z)`; `rw [totalSpaceProdHomeomorph_apply]` does not apply to the
-  -- left side, whose argument is typed as a point of `((Y × Z) × ES¹)` and not of `E(Y × Z)`.
-  rfl
+  ext <;> simp
 
 /-- The homeomorphism $B(Y \times Z) \cong B(Y) \times Z$ is natural in the circle pair `P` and in
 the pair `Q`. -/
@@ -1398,22 +1384,18 @@ noncomputable def transfer :
   Functor.whiskerLeft (Prod.sectR (ModuleCat.of R R) CirclePair.{u})
     (bifunctorTransfer (ModuleCat.{u} R))
 
-@[simp]
-lemma transfer_app (P : CirclePair.{u}) :
-    (transfer R).app P = (bifunctorTransfer (ModuleCat.{u} R)).app (ModuleCat.of R R, P) :=
-  (rfl)
-
 /-- The transfer is the third map `circleChains.triangleMor₃` of the mapping cone triangle,
 followed by the map that the projection $E(Y) \to Y$ induces on chains, shifted by one. -/
-lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
+@[simp]
+lemma transfer_app (P : CirclePair.{u}) :
     (transfer R).app P =
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R) 1).map
-        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' := by
-  rw [transfer_app]
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' :=
+  -- `(transfer R).app P` is `(bifunctorTransfer _).app (ModuleCat.of R R, P)` by definition, and
   -- `triangleMor₃ R P` is `bifunctorTriangleMor₃ _ (ModuleCat.of R R, P)` with its source written
-  -- as `(circleChains R).obj P`, and the shifted map has its objects written through `(R, P)`;
-  -- the two sides agree up to these definitional equalities, which `exact` sees through.
-  exact bifunctorTransfer_app _ _
+  -- as `(circleChains R).obj P`, so `bifunctorTransfer_app` states this up to the way the two
+  -- sides write their objects.
+  bifunctorTransfer_app _ _
 
 /-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes
 with the map of cones and the map of chains that `f` induces. -/
