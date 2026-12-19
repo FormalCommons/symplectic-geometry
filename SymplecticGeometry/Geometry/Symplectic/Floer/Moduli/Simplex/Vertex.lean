@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import SymplecticGeometry.AlgebraicTopology.SimplexCategory.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
 
@@ -309,14 +310,12 @@ theorem exists_forall_pullback_δ_eq (σ : Fin (n + 2) → JHSimplex ω n)
         exact (σ _).compatible _
       nondegenerate := fun v ↦ by
         simpa only [hHw v] using (σ (v.succAbove 0)).nondegenerate (w v) }, fun i ↦ ?_⟩
-  -- `⇑(δ i).toOrderHom` is `i.succAbove` by `SimplexCategory.coe_δ`, which holds by `rfl`; its
-  -- instance arguments differ syntactically from the goal's, so it does not rewrite here.
   ext : 1 <;> funext x
-  · rw [pullback_J]
+  · rw [pullback_J, SimplexCategory.coe_toOrderHom_δ]
     exact hJσ'' i x
   · rw [pullback_H]
     dsimp only
-    rw [coe_simplexCoordsRestrict]
+    rw [coe_simplexCoordsRestrict, SimplexCategory.coe_toOrderHom_δ]
     exact hHσ'' i x
 
 end SymplecticGeometry.Floer.JHSimplex

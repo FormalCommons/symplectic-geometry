@@ -15,13 +15,15 @@ import Mathlib.Data.Subtype
 states this only on pairs written out (`Sigma.map_mk`), so `simp` cannot reduce the first or the
 second component of `Sigma.map f₁ f₂ x` for a pair `x` that is not of that form. This file adds the
 two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`. It also records that
-restricting the index of a dependent pair type twice to subtypes, by `Sigma.map Subtype.val`, is
-injective.
+restricting the index of a dependent pair type to a subtype, by `Sigma.map Subtype.val`, is
+injective, once or twice over.
 
 ## Main results
 
 * `Sigma.fst_map`: `(Sigma.map f₁ f₂ x).1 = f₁ x.1`.
 * `Sigma.snd_map`: `(Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2`.
+* `Sigma.map_val_injective`: a point of a dependent pair type whose index is restricted to a
+  subtype is determined by its image in the original one.
 * `Sigma.map_val_map_val_injective`: a point of a twice restricted dependent pair type is
   determined by its image in the original one.
 -/
@@ -42,6 +44,12 @@ lemma fst_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)
 lemma snd_map (f₁ : α₁ → α₂) (f₂ : ∀ a, β₁ a → β₂ (f₁ a)) (x : Sigma β₁) :
     (Sigma.map f₁ f₂ x).2 = f₂ x.1 x.2 := rfl
 
+/-- **A point of a disjoint union restricted to a subtype of the index is determined by its image
+in the original one.** -/
+theorem map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Prop} :
+    Function.Injective (Sigma.map (Subtype.val : Subtype P → ι) fun i ↦ (id : X i → X i)) :=
+  Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+
 /-- **A point of a twice restricted disjoint union is determined by its image in the original
 one.** -/
 theorem map_val_map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Prop}
@@ -49,7 +57,6 @@ theorem map_val_map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Pr
     Function.Injective fun x : Σ j : Subtype Q, X j.val.val ↦
       Sigma.map Subtype.val (fun _ ↦ id)
         (Sigma.map Subtype.val (fun _ ↦ id) x : Σ j : Subtype P, X j) :=
-  (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).comp
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
+  map_val_injective.comp map_val_injective
 
 end Sigma

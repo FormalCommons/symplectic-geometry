@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplexCategory.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Extension
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Vertex
 import TauCeti.AlgebraicTopology.SimplicialSet.BoundaryColimits
@@ -78,10 +79,7 @@ private theorem faces_apply_eq_apply {X : Type*} {n : ℕ} (f : (∂Δ[n + 1] : 
   rw [stdSimplex.yonedaEquiv_δ_comp, stdSimplex.yonedaEquiv_δ_comp, SimplicialObject.δ_def,
     SimplicialObject.δ_def] at hf
   have := congrArg (fun τ ↦ d τ w) (congrArg (jhObjEquiv ω m) hf)
-  simp only [jhObjEquiv_map_apply, hd] at this
-  -- `⇑(δ k).toOrderHom` is `k.succAbove` by definition (`SimplexCategory.coe_δ`); the instance
-  -- arguments of `coe_δ` differ syntactically from those here, so it does not rewrite
-  exact this
+  simpa only [jhObjEquiv_map_apply, hd, SimplexCategory.coe_toOrderHom_δ] using this
 
 /-- **Maps from the boundary of a simplex into the simplicial set of Floer data extend to the
 simplex.** For a nondegenerate two-form `ω` on a compact boundaryless Hausdorff manifold `M`,
