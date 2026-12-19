@@ -31,8 +31,9 @@ existential; `SymplecticGeometry.IsPrestableDomain.arithmeticGenus_eq` computes 
 other choice of them.
 
 The predicate is used by `SymplecticGeometry.IsStableDomainCurve`, which adds the stability of
-every component, and is satisfied by the curve of every
-`SymplecticGeometry.StableMap` (`SymplecticGeometry.StableMap.isPrestableDomain`).
+every component, and is satisfied by the curve of every smooth map from a prestable domain, so of
+every stable map and every thickened map
+(`SymplecticGeometry.StableMap.SmoothNodalMap.isPrestableDomain`).
 
 ## Main definitions
 

@@ -363,7 +363,8 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
 
 /-! ### Isomorphisms of thickened maps -/
 
--- Exposed and reducible as `toElements`, so that `x.toChartElements.obj` is `x.curve`.
+-- Exposed and reducible as `SmoothNodalMap.toElements`, so that `x.toChartElements.obj` is
+-- `x.curve`.
 /-- The map of a thickened map together with its points in the charts of the data, as an object
 of Tau Ceti's map groupoid with target `M × ((α : A) → α.val.chart.X)`. An arrow of this
 groupoid intertwines both the maps and the isomorphisms to the charts. -/
