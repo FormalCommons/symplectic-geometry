@@ -288,10 +288,11 @@ choices.
 - **Why not `TauCeti.PLStructure`.** A `PLStructure` asks that the
   triangulating complex be a combinatorial manifold: every vertex link is
   a combinatorial sphere or ball. Pardon's proofs never use links, and
-  Tau Ceti does not show that this condition passes to products, which
-  would need joins of combinatorial spheres and balls; the conditions
-  above are checked directly on the staircase simplices of an ordered
-  product. Cells also carry strata and a vertex order, which a
+  Tau Ceti does not show that this condition passes to products: it has
+  joins of combinatorial spheres and balls
+  (`SimplicialComplex/Join/Combinatorial.lean`), but no product of
+  `PLStructure`s. The conditions above are checked directly on the
+  staircase simplices of an ordered product. Cells also carry strata and a vertex order, which a
   `PLStructure` does not.
 - **PL maps are Tau Ceti's.** A map of cells is PL when, read in
   barycentric coordinates through the two homeomorphisms, it is the
