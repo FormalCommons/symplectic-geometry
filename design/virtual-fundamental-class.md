@@ -377,11 +377,13 @@ a half-space form of the same lemma, which the part adds.
 For a Hausdorff `M` charted on the half-space `{x | 0 ≤ f x}` of a real
 normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
 
-- `orientationRelBoundarySheaf k M : TopCat.Sheaf (ModuleCat k) (TopCat.of M)`,
+- `orientationRelBoundarySheaf k M hf : TopCat.Sheaf (ModuleCat k) (TopCat.of M)`,
   the sheaf of Tau Ceti's K-sheaf `localHomologyKPresheaf` in degree `n`
   (`isKSheaf_localHomologyKPresheaf_halfSpace`), with
   `orientationRelBoundarySheaf_def`;
-- `orientationSheaf k M`, the pushforward along `interior M → M` of the
+- `orientationSheaf k M I`, for any model with corners `I` on a
+  finite-dimensional real normed space, the
+  pushforward along `I.interior M → M` of the
   sheaf of `TauCeti.orientationKSheaf` of the interior, with
   `orientationSheaf_def`; for a boundaryless `M`, `orientationSheafIso`
   with the sheaf of `orientationKSheaf` itself;
