@@ -195,7 +195,8 @@ theorem coe_sphereBundleHomeomorph_apply (x : totalSpace P) :
         (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x))
         ((CharacterLine.toComplex _).symm 1)⟩ :=
   (toLineBundle_apply P x).trans
-    (AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (p₁ := ⟨x, rfl⟩)
+    (AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
+      (B := MulAction.orbitRel.Quotient Circle (totalSpace P)) (p₁ := ⟨x, rfl⟩)
       (p₂ := ⟨x, (quotientMap_apply P x).symm⟩) rfl _)
 
 /-- The homeomorphism `sphereBundleHomeomorph` lies over the quotient map $E(Y) \to B(Y)$. -/
@@ -260,75 +261,79 @@ where `f(x)` is `circleBorel.totalSpaceMap f x`. It lies over `baseSpaceMap f`
 (`circleBorel.lineBundleMap_eq_lineBundleMapEquiv`). -/
 def lineBundleMap (f : P ⟶ Q) :
     TotalSpace (𝕃 1) (lineBundle P) → TotalSpace (𝕃 1) (lineBundle Q) :=
-  AssociatedBundle.totalSpaceBaseMap (baseSpaceMap f).hom
-    (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f))
-    (OrbitFiber.map_op_smul _ (baseSpaceMap_mk f))
+  AssociatedBundle.totalSpaceBaseMap (orbitSpaceMap f)
+    (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f))
+    (OrbitFiber.map_op_smul _ (orbitSpaceMap_mk f))
 
 /-- The map of Borel line bundles is Tau Ceti's map of associated bundles induced by the map of
 principal bundles `OrbitFiber.map (totalSpaceMulActionHom f)` over `baseSpaceMap f`. -/
 theorem lineBundleMap_def (f : P ⟶ Q) :
     lineBundleMap f =
-      AssociatedBundle.totalSpaceBaseMap (baseSpaceMap f).hom
-        (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f))
-        (OrbitFiber.map_op_smul _ (baseSpaceMap_mk f)) :=
+      AssociatedBundle.totalSpaceBaseMap (orbitSpaceMap f)
+        (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f))
+        (OrbitFiber.map_op_smul _ (orbitSpaceMap_mk f)) :=
   (rfl)
 
 /-- The map of Borel line bundles sends `[x, z]` over `b` to `[f(x), z]` over
-`baseSpaceMap f b`. -/
+`orbitSpaceMap f b`, the point `baseSpaceMap f b`. -/
 @[simp]
-theorem lineBundleMap_mk (f : P ⟶ Q) {b : baseSpace P} (x : fiber P b) (z : 𝕃 1) :
+theorem lineBundleMap_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
+    (x : fiber P b) (z : 𝕃 1) :
     lineBundleMap f ⟨b, AssociatedBundle.mk Circle x z⟩ =
-      ⟨baseSpaceMap f b,
+      ⟨orbitSpaceMap f b,
         AssociatedBundle.mk Circle
-          (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f) b x) z⟩ := by
+          (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z⟩ := by
   rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_mk]
 
 /-- The map of Borel line bundles lies over `baseSpaceMap f`. -/
 @[simp]
 theorem proj_lineBundleMap (f : P ⟶ Q) (v : TotalSpace (𝕃 1) (lineBundle P)) :
     (lineBundleMap f v).proj = baseSpaceMap f v.proj := by
-  rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_proj]
+  rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_proj, coe_orbitSpaceMap]
 
 /-- The map of Borel line bundles on the fibre over `b`: the complex linear isomorphism
 `[x, z] ↦ [f(x), z]` from the fibre of `lineBundle P` over `b` to the fibre of `lineBundle Q`
-over `baseSpaceMap f b`. -/
-def lineBundleMapEquiv (f : P ⟶ Q) (b : baseSpace P) :
-    lineBundle P b ≃L[ℂ] lineBundle Q (baseSpaceMap f b) :=
-  AssociatedBundle.baseMapContinuousLinearEquiv ℂ (baseSpaceMap f).hom
-    (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f))
-    (OrbitFiber.map_op_smul _ (baseSpaceMap_mk f)) b
+over `orbitSpaceMap f b`, the point `baseSpaceMap f b`. -/
+def lineBundleMapEquiv (f : P ⟶ Q) (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    lineBundle P b ≃L[ℂ] lineBundle Q (orbitSpaceMap f b) :=
+  AssociatedBundle.baseMapContinuousLinearEquiv ℂ (orbitSpaceMap f)
+    (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f))
+    (OrbitFiber.map_op_smul _ (orbitSpaceMap_mk f)) b
 
 /-- The linear isomorphism of fibres is Tau Ceti's isomorphism of fibres of associated bundles
 induced by the map of principal bundles `OrbitFiber.map (totalSpaceMulActionHom f)` over
 `baseSpaceMap f`. -/
-theorem lineBundleMapEquiv_def (f : P ⟶ Q) (b : baseSpace P) :
+theorem lineBundleMapEquiv_def (f : P ⟶ Q) (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
     lineBundleMapEquiv f b =
-      AssociatedBundle.baseMapContinuousLinearEquiv ℂ (baseSpaceMap f).hom
-        (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f))
-        (OrbitFiber.map_op_smul _ (baseSpaceMap_mk f)) b :=
+      AssociatedBundle.baseMapContinuousLinearEquiv ℂ (orbitSpaceMap f)
+        (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f))
+        (OrbitFiber.map_op_smul _ (orbitSpaceMap_mk f)) b :=
   (rfl)
 
 /-- The linear isomorphism of fibres sends `[x, z]` to `[f(x), z]`. -/
 @[simp]
-theorem lineBundleMapEquiv_mk (f : P ⟶ Q) {b : baseSpace P} (x : fiber P b) (z : 𝕃 1) :
+theorem lineBundleMapEquiv_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
+    (x : fiber P b) (z : 𝕃 1) :
     lineBundleMapEquiv f b (AssociatedBundle.mk Circle x z) =
       AssociatedBundle.mk Circle
-        (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f) b x) z :=
+        (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z :=
   AssociatedBundle.baseMapContinuousLinearEquiv_mk _ _ _ x z
 
 /-- The inverse of the linear isomorphism of fibres sends `[f(x), z]` to `[x, z]`. -/
 @[simp]
-theorem lineBundleMapEquiv_symm_mk (f : P ⟶ Q) {b : baseSpace P} (x : fiber P b) (z : 𝕃 1) :
+theorem lineBundleMapEquiv_symm_mk (f : P ⟶ Q)
+    {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
+    (x : fiber P b) (z : 𝕃 1) :
     (lineBundleMapEquiv f b).symm
         (AssociatedBundle.mk Circle
-          (OrbitFiber.map (totalSpaceMulActionHom f) (baseSpaceMap_mk f) b x) z) =
+          (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z) =
       AssociatedBundle.mk Circle x z :=
   AssociatedBundle.baseMapContinuousLinearEquiv_symm_mk _ _ _ x z
 
 /-- The map of Borel line bundles is the linear isomorphism `lineBundleMapEquiv f b` on the
 fibre over each point `b`. -/
 theorem lineBundleMap_eq_lineBundleMapEquiv (f : P ⟶ Q) (v : TotalSpace (𝕃 1) (lineBundle P)) :
-    lineBundleMap f v = ⟨baseSpaceMap f v.proj, lineBundleMapEquiv f v.proj v.snd⟩ := by
+    lineBundleMap f v = ⟨orbitSpaceMap f v.proj, lineBundleMapEquiv f v.proj v.snd⟩ := by
   obtain ⟨b, w⟩ := v
   obtain ⟨x, z, rfl⟩ := AssociatedBundle.exists_mk w
   rw [lineBundleMap_mk, lineBundleMapEquiv_mk]
@@ -365,9 +370,10 @@ Borel line bundles induced by `f` restricts to `circleBorel.totalSpaceMap f`. -/
 theorem lineBundleMap_sphereBundleHomeomorph (f : P ⟶ Q) (x : totalSpace P) :
     lineBundleMap f (sphereBundleHomeomorph P x) =
       (sphereBundleHomeomorph Q (totalSpaceMap f x) : TotalSpace (𝕃 1) (lineBundle Q)) := by
-  rw [coe_sphereBundleHomeomorph_apply, coe_sphereBundleHomeomorph_apply, lineBundleMap_mk]
+  rw [coe_sphereBundleHomeomorph_apply, coe_sphereBundleHomeomorph_apply]
+  refine (lineBundleMap_mk f (b := quotientMap P x) _ _).trans ?_
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
-    (by rw [OrbitFiber.coe_map, coe_totalSpaceMulActionHom]) _
+    ((OrbitFiber.coe_map _ _ _ _).trans (congrFun (coe_totalSpaceMulActionHom f) x)) _
 
 /-- **The map along an embedding.** If `baseSpaceMap f` is an embedding, as for the inclusion of
 an invariant subspace, the map of Borel line bundles is an embedding: the Borel line bundle of `P`
@@ -375,7 +381,7 @@ is the restriction of that of `Q`. -/
 theorem isEmbedding_lineBundleMap (f : P ⟶ Q) (hf : Topology.IsEmbedding (baseSpaceMap f)) :
     Topology.IsEmbedding (lineBundleMap f) := by
   rw [lineBundleMap_def]
-  exact AssociatedBundle.isEmbedding_totalSpaceBaseMap _ hf
+  exact AssociatedBundle.isEmbedding_totalSpaceBaseMap _ ((isEmbedding_orbitSpaceMap_iff f).2 hf)
     (OrbitFiber.continuous_map _ _ (continuous_totalSpaceMulActionHom f))
 
 end Naturality

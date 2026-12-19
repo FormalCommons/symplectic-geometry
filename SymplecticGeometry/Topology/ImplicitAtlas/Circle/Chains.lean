@@ -343,22 +343,43 @@ lemma continuous_totalSpaceMulActionHom (f : P ⟶ Q) : Continuous (totalSpaceMu
   rw [coe_totalSpaceMulActionHom]
   exact (totalSpaceMap f).hom.continuous
 
+/-- The map of orbit spaces induced by a morphism of circle pairs `f`, as a continuous map between
+the orbit spaces as types, with their quotient topologies: the map underlying `baseSpaceMap f`.
+The fibres `circleBorel.fiber P` of the quotient map, and the bundles built from them, are indexed
+by these types, and Tau Ceti's maps of bundles over a continuous map of bases take this form. -/
+def orbitSpaceMap (f : P ⟶ Q) :
+    C(MulAction.orbitRel.Quotient Circle (totalSpace P),
+      MulAction.orbitRel.Quotient Circle (totalSpace Q)) :=
+  ⟨(totalSpaceMulActionHom f).orbitRelQuotientMap,
+    (totalSpaceMulActionHom f).continuous_orbitRelQuotientMap (totalSpaceMap f).hom.continuous⟩
+
+lemma orbitSpaceMap_apply (f : P ⟶ Q) (y : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    orbitSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
+  (rfl)
+
+/-- The continuous map of orbit spaces sends the orbit of `x` to the orbit of its image under
+the equivariant map `totalSpaceMulActionHom f`. -/
+lemma orbitSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
+    orbitSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) :=
+  (orbitSpaceMap_apply f _).trans (MulActionHom.orbitRelQuotientMap_mk _ x)
+
 /-- The map $B(Y) \to B(Z)$ induced on orbit spaces by a morphism of circle pairs `f`. -/
 def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
-  TopCat.ofHom ⟨(totalSpaceMulActionHom f).orbitRelQuotientMap,
-    (totalSpaceMulActionHom f).continuous_orbitRelQuotientMap (totalSpaceMap f).hom.continuous⟩
+  TopCat.ofHom (orbitSpaceMap f)
+
+@[simp]
+lemma coe_orbitSpaceMap (f : P ⟶ Q) : ⇑(orbitSpaceMap f) = baseSpaceMap f :=
+  (rfl)
+
+/-- `orbitSpaceMap f` is an embedding exactly when `baseSpaceMap f` is one. -/
+lemma isEmbedding_orbitSpaceMap_iff (f : P ⟶ Q) :
+    Topology.IsEmbedding (orbitSpaceMap f) ↔ Topology.IsEmbedding (baseSpaceMap f) :=
+  Iff.rfl
 
 lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
     baseSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
   (rfl)
 
-/-- The map of orbit spaces sends the orbit of `x` to the orbit of its image under the
-equivariant map `totalSpaceMulActionHom f`. -/
-lemma baseSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
-    baseSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) := by
-  rw [baseSpaceMap_apply, MulActionHom.orbitRelQuotientMap_mk]
-
-@[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :
     baseSpaceMap f (quotientMap P x) = quotientMap Q (totalSpaceMap f x) := by
   rw [baseSpaceMap_apply, quotientMap_apply, quotientMap_apply,
