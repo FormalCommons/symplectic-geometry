@@ -293,9 +293,9 @@ noncomputable def cechSingularSmallAugmentedRow (q : ℕ) :
 
 /-- The augmentation of `cechSingularSmallAugmentedRow` is the coaugmentation by the small
 cochains in degree `q`. -/
--- Private: its two sides have the same type only once `cechSingularBicomplex` and
--- `smallCochainComplexOfFamily` are unfolded, and other files do not see the body of
--- `smallCochainComplexOfFamily`, so this statement cannot be public.
+-- Private: its two sides have the same type only once `cechSingularSmallAugmentedRow` is
+-- unfolded, and a public statement cannot see the body of that definition, which is not
+-- exposed, so this statement cannot be public.
 private lemma cechSingularSmallAugmentedRow_hom_app_zero (q : ℕ) :
     (cechSingularSmallAugmentedRow L U q).hom.app ⦋0⦌ = (cechSingularSmallCoaugmentation L U).f q :=
   CosimplicialObject.augment_hom_zero _ _ _ _
