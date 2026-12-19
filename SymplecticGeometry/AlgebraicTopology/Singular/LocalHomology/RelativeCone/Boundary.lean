@@ -69,6 +69,11 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
   `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
   monomorphism when `H_p(M, M ∖ Z K)` vanishes, and an isomorphism when `H_k(M, M ∖ Z K)` vanishes
   too.
+* `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint_hom_naturality`: for `L' ≤ L` with
+  `Z L` disjoint from `N`, `relativeConeHomologyZeroIsoOfDisjoint` turns the restriction of the
+  cone from `L` to `L'` into the restriction `H_(k+1)(M, M ∖ Z L) ⟶ H_(k+1)(M, M ∖ Z L')`; so
+  one is an isomorphism exactly when the other is
+  (`SymplecticGeometry.isIso_homologyMap_relativeConeKPresheafOf_map_iff`).
 * `SymplecticGeometry.relativeConeHomologyZeroδ_comp_singularHomologyMap`: the comparison with the
   connecting morphism of the triple `(M, M ∖ Z L, M ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroδ_collarSegment`: its case `K = σ`, `L = {p}` for
@@ -259,7 +264,7 @@ lemma homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom {L : Compac
   have := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
   rw [relativeConeHomologyZeroIsoOfDisjoint_def]
   -- the values of the cone are mapping cones only once `relativeConeKPresheafOf` is unfolded
-  show homologyMap _ 0 ≫ homologyMap (inv _) 0 ≫ _ = _
+  change homologyMap _ 0 ≫ homologyMap (inv _) 0 ≫ _ = _
   rw [← homologyMap_comp_assoc, IsIso.hom_inv_id, homologyMap_id, Category.id_comp]
 
 variable {N Z} in
