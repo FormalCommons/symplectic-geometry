@@ -46,6 +46,15 @@ endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be check
   (`EquivariantStructure.invariantPushforward_map_apply_coe`). For the trivial action it is `p_* F`
   (`EquivariantStructure.invariantPushforwardTrivialIso`).
 
+## Implementation notes
+
+The inclusion `TopCat.Sheaf.fixedPointsι`, its `Mono` instance, the lift
+`TopCat.Sheaf.fixedPointsLift` and `TopCat.Sheaf.fixedPointsLift_comp_fixedPointsι` adapt
+`CategoryTheory.Sheaf.supportedSubmoduleι`, `CategoryTheory.Sheaf.mono_supportedSubmoduleι`,
+`CategoryTheory.Sheaf.supportedSubmoduleLift` and `CategoryTheory.Sheaf.supportedSubmoduleLift_ι`
+of Tau Ceti's `TauCeti/Topology/Sheaves/SupportedCohomology/Sections.lean`, from the subsheaf of
+sections with support in a closed set to the subsheaf of fixed sections, with the same steps.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
