@@ -11,13 +11,15 @@ public import Mathlib.Topology.Sets.Opens
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 
 /-!
 # The open half-space inside the closed half-space
 
 For a real normed space `E` and a continuous linear functional `f` on `E`, consider the closed
 half-space `H = {x : E | 0 ≤ f x}` with the subspace topology, and its part `{x : H | 0 < f x}`
-where `f` is positive. This part is dense in `H` when `f ≠ 0`, and every point of `H` has
+where `f` is positive. This part is dense in `H` when `f ≠ 0`, since its closure in `E` is `H`
+(`ContinuousLinearMap.closure_setOfPred_pos`), and every point of `H` has
 arbitrarily small neighbourhoods, the traces on `H` of open balls, whose parts where `f` is
 positive are convex, hence preconnected.
 
@@ -31,8 +33,6 @@ uniquely to the closed one (`LocallyConstant.comap_bijective_of_isPreconnected_i
 
 ## Main results
 
-* `ContinuousLinearMap.closure_setOfPred_pos`: for `f ≠ 0`, the closure of `{x | 0 < f x}` in
-  `E` is `{x | 0 ≤ f x}`; this holds on any real topological vector space.
 * `ContinuousLinearMap.dense_openHalfSpace`: the open half-space is dense in the closed one.
 * `ContinuousLinearMap.exists_isPreconnected_inter_openHalfSpace`: every point of the closed
   half-space has arbitrarily small neighbourhoods whose traces on the open half-space are
@@ -44,16 +44,6 @@ public section
 open Set Topology
 
 namespace ContinuousLinearMap
-
-/-- The closure of the set where a nonzero continuous linear functional `f` is positive is the
-set where it is nonnegative. -/
-theorem closure_setOfPred_pos {E : Type*} [AddCommGroup E] [TopologicalSpace E]
-    [ContinuousAdd E] [Module ℝ E] [ContinuousSMul ℝ E] (f : StrongDual ℝ E) (hf : f ≠ 0) :
-    closure {x : E | 0 < f x} = {x : E | 0 ≤ f x} := by
-  have h₁ : {x : E | 0 < f x} = f ⁻¹' Ioi 0 := rfl
-  have h₂ : {x : E | 0 ≤ f x} = f ⁻¹' Ici 0 := rfl
-  rw [h₁, h₂, ← (f.isOpenMap_of_ne_zero hf).preimage_closure_eq_closure_preimage f.continuous,
-    closure_Ioi]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : StrongDual ℝ E)
 
