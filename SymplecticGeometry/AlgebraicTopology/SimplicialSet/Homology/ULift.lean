@@ -24,7 +24,8 @@ simplicial chains and homology commute with this change of universe.
 * The universe lift of modules preserves coproducts and is exact, so it commutes with homology
   (`SSet.homologyMapCoefficientsIso`); followed by the map on homology of
   `SSet.chainComplexUliftIso`, this gives the comparison of homology `SSet.uliftHomologyIso`,
-  natural in the simplicial set (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`).
+  natural in the simplicial set (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`), and sending
+  the class of a vertex to the class of its lift (`SSet.map_ιHomology₀_comp_uliftHomologyIso_hom`).
 
 The universe lift of simplicial sets also preserves monomorphisms (`SSet.mono_uliftFunctor_map`),
 so that it lifts pairs of simplicial sets, and colimits of shapes in `Type`, such as pushouts
@@ -132,6 +133,17 @@ lemma map_homologyMap_comp_uliftHomologyIso_hom {X Y : SSet.{v}} (f : X ⟶ Y)
   rw [uliftHomologyIso_hom, uliftHomologyIso_hom, homologyMapCoefficientsIso_hom_naturality_assoc,
     Category.assoc, SSet.homologyMap, SSet.homologyMap, ← HomologicalComplex.homologyMap_comp,
     ← HomologicalComplex.homologyMap_comp, chainComplexMap_comp_chainComplexUliftIso_hom]
+
+/-- The comparison `SSet.uliftHomologyIso` sends the universe lift of the class of a vertex `x` to
+the class of the vertex `ULift.up x` of the lifted simplicial set. -/
+@[reassoc]
+lemma map_ιHomology₀_comp_uliftHomologyIso_hom (X : SSet.{v}) (M : ModuleCat.{v} k)
+    (x : X _⦋0⦌) :
+    (ModuleCat.uliftFunctor.{u} k).map (ιHomology₀ M x) ≫ (X.uliftHomologyIso M 0).hom =
+      ιHomology₀ ((ModuleCat.uliftFunctor.{u} k).obj M) (X.uliftFunctorObjEquiv _ x) := by
+  rw [uliftHomologyIso_hom, map_ιHomology₀_comp_homologyMapCoefficientsIso_hom_assoc,
+    ιHomology₀_def, ιHomology₀_def, Category.assoc, HomologicalComplex.homologyπ_naturality,
+    HomologicalComplex.liftCycles_comp_cyclesMap_assoc, ιChainComplex_chainComplexUliftIso_hom_f]
 
 end Module
 
