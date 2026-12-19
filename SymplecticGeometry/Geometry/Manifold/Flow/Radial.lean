@@ -38,7 +38,7 @@ and `IsMIntegralCurveOn.globalFlow_sub_apply_eq_apply` (`Flow/Basic.lean`) pushe
 
 ## References
 
-* [J. Milnor, *Morse Theory*], §3
+* [J. Milnor, *Morse Theory*][Milnor1963], §3
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   the proof of Proposition 13.12
 -/

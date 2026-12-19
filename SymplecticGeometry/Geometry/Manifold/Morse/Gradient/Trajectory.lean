@@ -11,12 +11,11 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Dynamics.Flow.ConnectingOrbit
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.PullbackGroupoid
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -52,9 +51,8 @@ For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
   critical points;
 * so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
   embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
-  (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`): a map into an embedded slice is
-  smooth when its composite with the inclusion is
-  (`Manifold.IsSmoothEmbedding.contMDiff_iff_comp`);
+  (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), an instance of the library's
+  `Flow.levelSliceDiffeomorph` (`SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing`);
 * the structures that the space of unparametrized trajectories gets from the two slices agree:
   the identity is a diffeomorphism between them
   (`SymplecticGeometry.exists_diffeomorph_orbitQuotient_eq_id`).
@@ -236,36 +234,6 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
     ((hfn.of_le le_self_add) _)
     (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
 
-/-- Following the negative gradient flow from the level slice at `c` to the one at `c'` is `C^n`
-for any `C^n` structures on the two slices for which their inclusions into `M` are smooth
-embeddings. -/
-private theorem contMDiff_levelSliceHomeomorph
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
-    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-      {x | f x = c})]
-    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
-      (negGradientFlow g hf).stableSet b ∩ {x | f x = c'})]
-    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
-      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
-        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) → M))
-    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
-      (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
-        (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
-    ContMDiff I J n (Flow.levelSliceHomeomorph
-      ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
-      hf.continuous.continuousOn
-      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
-        hc).exists)
-      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
-        hc').exists)) := by
-  rw [hι'.contMDiff_iff_comp]
-  intro y
-  refine ((contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab y.property.1 hc').comp y
-    (hι.contMDiff y)).congr_of_eventuallyEq (Eventually.of_forall fun x ↦ ?_)
-  exact Flow.coe_levelSliceHomeomorph _ _ _ _ _ x
-
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
 `a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
 `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` and `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}` of the negative gradient flow `φ` of
@@ -294,19 +262,16 @@ noncomputable def negGradientFlowLevelSliceDiffeomorph
     ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
         {x | f x = c}) ≃ₘ^n⟮I, J⟯
       ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-        {x | f x = c'}) where
-  toEquiv := (Flow.levelSliceHomeomorph
-    ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+        {x | f x = c'}) :=
+  Flow.levelSliceDiffeomorph ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
     (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
       hc).exists)
     (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
-      hc').exists)).toEquiv
-  contMDiff_toFun := contMDiff_levelSliceHomeomorph g hf hn hfn hab hc hc' hι hι'
-  contMDiff_invFun := by
-    rw [Homeomorph.coe_symm_toEquiv, Flow.levelSliceHomeomorph_symm]
-    exact contMDiff_levelSliceHomeomorph g hf hn hfn hab hc' hc hι' hι
+      hc').exists) hι hι'
+    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab hy.1 hc')
+    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab hy.1 hc)
 
 /-- The flow diffeomorphism between level slices sends a point of the slice at `c` to the point of
 its orbit on the level `{f = c'}`. -/
@@ -327,8 +292,8 @@ theorem coe_negGradientFlowLevelSliceDiffeomorph_apply
     (y : ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})) :
     (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι' y : M) =
-      negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y :=
-  Flow.coe_levelSliceHomeomorph _ _ _ _ _ y
+      negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y := by
+  rw [negGradientFlowLevelSliceDiffeomorph, Flow.coe_levelSliceDiffeomorph_apply]
 
 /-- The homeomorphism underlying the flow diffeomorphism between level slices is Tau Ceti's
 `Flow.levelSliceHomeomorph` for the negative gradient flow. -/
@@ -353,10 +318,8 @@ theorem toHomeomorph_negGradientFlowLevelSliceDiffeomorph
         (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab
           hz hc).exists)
         (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab
-          hz hc').exists) :=
-  Homeomorph.ext fun y ↦ Subtype.ext <|
-    (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hab hc hc' hι hι' y).trans
-      (Flow.coe_levelSliceHomeomorph _ _ _ _ _ y).symm
+          hz hc').exists) := by
+  rw [negGradientFlowLevelSliceDiffeomorph, Flow.toHomeomorph_levelSliceDiffeomorph]
 
 /-- The inverse of the flow diffeomorphism from the level slice at `c` to the one at `c'` is the
 flow diffeomorphism from the slice at `c'` to the one at `c`. -/
@@ -374,12 +337,9 @@ theorem negGradientFlowLevelSliceDiffeomorph_symm
       (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
         (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
     (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').symm =
-      negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc' hc hι' hι :=
-  Diffeomorph.ext fun y ↦ by
-    rw [← Diffeomorph.coe_toHomeomorph, Diffeomorph.symm_toHomeomorph,
-      toHomeomorph_negGradientFlowLevelSliceDiffeomorph, Flow.levelSliceHomeomorph_symm,
-      ← toHomeomorph_negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc' hc hι' hι,
-      Diffeomorph.coe_toHomeomorph]
+      negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc' hc hι' hι := by
+  rw [negGradientFlowLevelSliceDiffeomorph, negGradientFlowLevelSliceDiffeomorph,
+    Flow.levelSliceDiffeomorph_symm]
 
 /-- The inverse of the flow diffeomorphism between level slices sends a point of the slice at
 `c'` to the point of its orbit on the level `{f = c}`. -/
