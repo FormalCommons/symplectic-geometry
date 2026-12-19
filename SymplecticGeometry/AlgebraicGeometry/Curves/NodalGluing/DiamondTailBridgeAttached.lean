@@ -318,7 +318,7 @@ theorem exists_contractionStep_iso_of_tail_of_bridge
   obtain ⟨k, hk⟩ : ∃ k, p k = (p₀.1, !p₀.2) := by
     rcases (hbridge _).mp hatt with h | h
     exacts [⟨0, h.symm⟩, ⟨1, h.symm⟩]
-  exact ⟨_, _, .tail _ _ _ hg₂, .tail _ _ _ hg₁,
+  exact ⟨_, _, .of_contractTail _ _ _ hg₂, .of_contractTail _ _ _ hg₁,
     ⟨C.contractTailBridgeIso htail hm₁ hbridge hp hm₂ hk⟩⟩
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve

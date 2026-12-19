@@ -156,12 +156,14 @@ private theorem mem_chain_apply_flow (hf : Continuous f)
     (hw : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z j) = w i)
     (hw' : ∀ i, f (w i) = c i ∧ ∃ j t, φ t (z' j) = w i) (j : Fin k) (t : ℝ) :
     (∃ l, x' l = φ t (z j)) ∨ ∃ j' t', φ t' (z' j') = φ t (z j) := by
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_strictAnti hstrict) hz
-  have h0 := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j 0
-  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range (h0.1.trans h0.2)
-    fun b hb ↦ hdense ⟨hxk ▸ (hanti (Fin.le_last _)).trans_lt hb.1,
-      hx0 ▸ hb.2.trans_le (hanti (Fin.zero_le _))⟩
-  obtain ⟨s, hs⟩ := exists_apply_eq_of_mem_Ioo hf (antitone_apply_of_strictAnti hstrict) hz hw hi
+  -- A recorded level between the values of `f` at times `1` and `0` on the orbit of `z j`.
+  have hends := value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j
+  have hj := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j
+  obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+    (strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j) (hz j) zero_lt_one)
+    fun b hb ↦ hdense ⟨(hends 1).1.trans hb.1, hb.2.trans (hends 0).2⟩
+  obtain ⟨s, hs⟩ := exists_apply_eq_of_mem_Ioo hf (antitone_apply_of_strictAnti hstrict) hz hw
+    ⟨(hj 1).1.trans hi.1, hi.2.trans (hj 0).2⟩
   obtain ⟨-, j', s', hs'⟩ := hw' i
   refine Or.inr ⟨j', t - s + s', ?_⟩
   rw [map_add, hs', ← hs, ← map_add, sub_add_cancel]
