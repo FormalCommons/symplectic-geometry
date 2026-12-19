@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Algebra.Category.ModuleCat.Products
+public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.BandCells
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
 # The oriented cell basis of the homology of a band
@@ -16,26 +18,29 @@ Let `f` be a Morse function on a Hausdorff, finite-dimensional, boundaryless man
 on `E`, with orientation data `𝔬 : TauCeti.MorseOrientation f X`, and write `M_a = {f ≤ a}`. Let
 `a < c < b` be such that the band `f⁻¹[a, b]` is compact and every critical point of `f` in it lies
 on the level `c`. This file gives the relative homology `Hₘ(M_b, M_a; ℤ)` a basis indexed by the
-critical points of index `m` on the level `c`, with the sign of each basis vector fixed by `𝔬`.
+critical points of index `m` on the level `c`. The basis vector of `p` is the class of the cell of
+`p`, read through the generator `TauCeti.diskFundamentalClass` of the disc pair, times the sign
+`TauCeti.MorseOrientation.normalizedSign` of `𝔬` at `p`.
 
 The construction depends on explicit choices, collected in
 `TauCeti.MorseOrientation.BandCellChoice`: a width `0 < ε ≤ min (c - a) (b - c)` and, at
-each critical point `p`, an open set `U p` to which the normalized Morse chart
+each critical point `p` on the level `c`, an open set `U p` to which the normalized Morse chart
 `TauCeti.MorseChart.normalizedChart (𝔬.chart p)` is restricted, so that the restricted
 charts of the level have pairwise disjoint sources and contain the closed ball of radius `√(2ε)`
-in their targets. The characteristic map of the cell of `p`
+in their targets. Such choices exist (`TauCeti.MorseOrientation.BandCellChoice.nonempty`): the
+finitely many critical points of the level have disjoint open neighbourhoods, and a small `ε` fits
+the ball into each chart. The characteristic map of the cell of `p`
 (`OpenPartialHomeomorph.morseCharacteristicPairMap`), followed by the inclusion
-`(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`, sends the fundamental class of `(Dᵐ, ∂Dᵐ)`
-(`TauCeti.diskFundamentalClass`) to a class of `Hₘ(M_b, M_{c-ε}; ℤ)`; since the inclusion
-`(M_b, M_a) ⟶ (M_b, M_{c-ε})` induces an isomorphism, that class comes from a unique class of
-`Hₘ(M_b, M_a; ℤ)`, the class of the cell of `p` (`TauCeti.MorseOrientation.bandCellClass`).
-Both isomorphisms are those of
+`(M_{c+ε}, M_{c-ε}) ⟶ (M_b, M_{c-ε})`, sends the generator of `Hₘ(Dᵐ, ∂Dᵐ; ℤ)` to a class of
+`Hₘ(M_b, M_{c-ε}; ℤ)`; since the inclusion `(M_b, M_a) ⟶ (M_b, M_{c-ε})` induces an isomorphism,
+that class comes from a unique class of `Hₘ(M_b, M_a; ℤ)`, the class of the cell of `p`
+(`TauCeti.MorseOrientation.bandCellClass`). Both isomorphisms are those of
 `TauCeti.isIso_sigmaDesc_singularHomologyMap_morseCharacteristicPairMap_comp_inclusion` and
 `TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue`.
 
 The isomorphism `Hₘ(M_b, M_a; ℤ) ≃ₗ[ℤ] (cells of index m →₀ ℤ)`
 (`TauCeti.MorseOrientation.bandCellEquiv`) sends the class of the cell of `p`, multiplied by the
-sign `TauCeti.MorseOrientation.normalizedSign` of `𝔬` at `p`, to `Finsupp.single p 1`
+sign of `𝔬` at `p`, to `Finsupp.single p 1`
 (`TauCeti.MorseOrientation.bandCellEquiv_symm_single`). The coproduct of copies of the
 coefficients is identified with finitely supported functions by Tau Ceti's
 `ModuleCat.coprodLinearEquivFinsupp`.
@@ -43,16 +48,27 @@ coefficients is identified with finitely supported functions by Tau Ceti's
 Homology is taken with coefficients in `ModuleCat.of ℤ (ULift.{u} ℤ)`, in the universe `u` of `M`,
 since singular homology of spaces in `Type u` needs coproducts indexed by `Type u`.
 
-Milnor (§7) takes the oriented descending discs of the critical points as a basis of the relative
-homology of the band, as here; the identification of that homology with the cells across the
+## The orientation of the basis vectors
+
+The sign `normalizedSign` compares `𝔬` with the coordinate orientation of the normalized chart,
+and the characteristic map keeps the coordinates. But `TauCeti.diskFundamentalClass` is the
+preimage of `1` under `TauCeti.singularHomologyDiskBoundaryPairIso`, which, with the coefficients
+`ℤ`, is `(-1) ^ (m (m + 1) / 2)` times the coordinate disc class
+(`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`). So the basis vector of `p` is the
+descending disc of `p` oriented by `𝔬` times that sign: the disc with the orientation of `𝔬` for
+`m ≡ 0, 3 (mod 4)`, and with the opposite one for `m ≡ 1, 2 (mod 4)`, index `1` included. This
+file does not prove that comparison with the coefficients `ULift.{u} ℤ`.
+
+Milnor (§7) takes the descending discs of the critical points, oriented, as a basis of the
+relative homology of the band; the basis here agrees with his up to the sign
+`(-1) ^ (m (m + 1) / 2)` above. The identification of that homology with the cells across the
 critical level is Milnor's Theorem 3.2 of *Morse Theory*.
 
 ## Main declarations
 
-* `TauCeti.diskFundamentalClass`: the generator of `Hₘ(Dᵐ, ∂Dᵐ; ℤ)` that Tau Ceti's
-  `TauCeti.singularHomologyDiskBoundaryPairIso` sends to `1`.
 * `TauCeti.MorseOrientation.BandCellChoice`: a width and restrictions of the normalized Morse
-  charts, with the charts `TauCeti.MorseOrientation.BandCellChoice.chart`.
+  charts, with the charts `TauCeti.MorseOrientation.BandCellChoice.chart`, and
+  `TauCeti.MorseOrientation.BandCellChoice.nonempty`.
 * `TauCeti.MorseOrientation.bandCellClass`: the class of the cell of `p` in `Hₘ(M_b, M_a; ℤ)`, with
   `TauCeti.MorseOrientation.singularHomologyMap_bandCellClass` and
   `TauCeti.MorseOrientation.eq_bandCellClass_iff`, which characterize it.
@@ -71,28 +87,11 @@ public section
 noncomputable section
 
 open CategoryTheory Function Limits Set Metric Module
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold Topology
 
 universe u
 
 namespace TauCeti
-
-/-- The **fundamental class of the disc pair** `(Dᵐ, ∂Dᵐ)` with integer coefficients: the class that
-Tau Ceti's identification `TauCeti.singularHomologyDiskBoundaryPairIso` of `Hₘ(Dᵐ, ∂Dᵐ; ℤ)` with
-`ℤ` sends to `1`. For `m = 0` it is the class of the point; for `m = k + 1` its image under the
-connecting map is Tau Ceti's standard generator of the reduced homology of the sphere `Sᵏ`
-(`TauCeti.reducedSingularHomologyTopCatSphereIso`). -/
-def diskFundamentalClass (m : ℕ) :
-    (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} ℤ)
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) m :=
-  (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).inv (ULift.up 1)
-
-/-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends the fundamental class to `1`. -/
-@[simp]
-theorem singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass (m : ℕ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom
-      (diskFundamentalClass.{u} m) = ULift.up 1 := by
-  rw [diskFundamentalClass, Iso.inv_hom_id_apply]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type u} [TopologicalSpace M]
   [ChartedSpace E M] [FiniteDimensional ℝ E] {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
@@ -102,16 +101,17 @@ namespace MorseOrientation
 variable (𝔬 : MorseOrientation f X) (a b c : ℝ)
 
 /-- **Choices for the cells of a band.** For a band `f⁻¹[a, b]` whose critical points lie on the
-level `c`: a width `0 < ε ≤ min (c - a) (b - c)` and open sets `U p`, such that the normalized
-Morse charts of `𝔬` at the critical points `p` on the level `c`, restricted to `U p`, have pairwise
-disjoint sources, and each contains the closed ball of radius `√(2ε)` about `0` in its target. -/
+level `c`: a width `0 < ε ≤ min (c - a) (b - c)` and, at each critical point `p` on the level
+`c`, an open set `U p`, such that the normalized Morse charts of `𝔬` at these points, restricted to
+`U p`, have pairwise disjoint sources, and each contains the closed ball of radius `√(2ε)` about
+`0` in its target. -/
 structure BandCellChoice where
   /-- The width of the narrow band `f⁻¹[c - ε, c + ε]`. -/
   ε : ℝ
   ε_pos : 0 < ε
   ε_le : ε ≤ min (c - a) (b - c)
   /-- The open set to which the normalized Morse chart at `p` is restricted. -/
-  U : criticalPoints 𝓘(ℝ, E) f → Set M
+  U : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} → Set M
   isOpen_U : ∀ p, IsOpen (U p)
   pairwise_disjoint : Pairwise (Disjoint on
     fun p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} ↦ (𝔬.chart p).toChart.source ∩ U p)
@@ -127,24 +127,24 @@ variable (D : 𝔬.BandCellChoice a b c)
 
 /-- The chart of a choice at `p`: the normalized Morse chart of `𝔬` at `p`, restricted to
 `D.U p`. -/
-def chart (p : criticalPoints 𝓘(ℝ, E) f) :
+def chart (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin (finrank ℝ E))) M
       (EuclideanSpace ℝ (Fin (finrank ℝ E))) ∞ :=
   (𝔬.chart p).normalizedChart.restrOpen (D.U p) (D.isOpen_U p)
 
 @[simp]
-theorem chart_source (p : criticalPoints 𝓘(ℝ, E) f) :
+theorem chart_source (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     (D.chart p).source = (𝔬.chart p).toChart.source ∩ D.U p := by
   rw [chart, PartialDiffeomorph.restrOpen_source, MorseChart.normalizedChart_source]
 
 @[simp]
-theorem chart_target (p : criticalPoints 𝓘(ℝ, E) f) :
+theorem chart_target (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     (D.chart p).target = (𝔬.chart p).normalizedChart.target ∩
       (𝔬.chart p).normalizedChart.toPartialEquiv.symm ⁻¹' D.U p := by
   rw [chart, PartialDiffeomorph.restrOpen_target]
 
 @[simp]
-theorem coe_chart (p : criticalPoints 𝓘(ℝ, E) f) :
+theorem coe_chart (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     ⇑(D.chart p) = (𝔬.chart p).normalizedChart := by
   rw [chart, PartialDiffeomorph.coe_restrOpen]
 
@@ -198,19 +198,45 @@ end BandCellChoice
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
 
-omit [FiniteDimensional ℝ E] [T2Space M] in
-/-- A Morse function whose band `f⁻¹[a, b]` is compact has finitely many critical points on a level
-`c` strictly between `a` and `b`. -/
-theorem _root_.TauCeti.IsMorse.finite_criticalPoints_level (hf : IsMorse 𝓘(ℝ, E) f)
-    (hcompact : IsCompact (f ⁻¹' Icc a b)) (hac : a < c) (hcb : c < b) :
-    Finite {p : criticalPoints 𝓘(ℝ, E) f // f p = c} := by
-  have h := (hf.finite_criticalPoints_inter_level (c := c) (δ := min (c - a) (b - c))
-    (le_min (by linarith) (by linarith))
-    (Icc_subset_and_isCompact_preimage_Icc hf.contMDiff.continuous hcompact le_rfl).2).to_subtype
-  refine Finite.of_injective (fun p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} ↦
-    (⟨p, p.val.property, p.property⟩ : ↥(criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' {c}))) fun p q h ↦ ?_
-  have h' := congrArg Subtype.val h
-  exact Subtype.ext (Subtype.ext h')
+/-- **Choices for the cells of a band exist**, for a Morse function on a Hausdorff manifold whose
+band `f⁻¹[a, b]` is compact, and a level `c` strictly between `a` and `b`. -/
+theorem BandCellChoice.nonempty (hf : IsMorse 𝓘(ℝ, E) f) (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (hac : a < c) (hcb : c < b) : Nonempty (𝔬.BandCellChoice a b c) := by
+  have := hf.finite_criticalPoints_level hcompact ⟨hac.le, hcb.le⟩
+  -- Separate the finitely many critical points of the level by open sets `V`.
+  obtain ⟨V, hV, hdisj⟩ := ((hf.finite_criticalPoints_inter hcompact).subset
+    (inter_subset_inter_right _ (preimage_mono (singleton_subset_iff.2
+      ⟨hac.le, hcb.le⟩)))).t2_separation
+  -- In each normalized chart, the points sent into `V p` form a neighbourhood of `0`.
+  have hW (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
+      (𝔬.chart p).normalizedChart.target ∩
+        (𝔬.chart p).normalizedChart.toPartialEquiv.symm ⁻¹' V p ∈ 𝓝 0 := by
+    have hs : (p : M) ∈ (𝔬.chart p).normalizedChart.source := by
+      rw [MorseChart.normalizedChart_source]
+      exact (𝔬.chart p).mem_source
+    have hp := (𝔬.chart p).normalizedChart.map_source hs
+    rw [MorseChart.normalizedChart_apply_self] at hp
+    have h0 : (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) ∈
+        (𝔬.chart p).normalizedChart.toPartialEquiv.symm ⁻¹' V p := by
+      rw [mem_preimage, MorseChart.normalizedChart_symm_apply, map_zero,
+        ← (𝔬.chart p).apply_self, (𝔬.chart p).toChart.left_inv (𝔬.chart p).mem_source]
+      exact (hV p).1
+    exact ((𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.isOpen_inter_preimage_symm
+      (hV p).2).mem_nhds ⟨hp, h0⟩
+  obtain ⟨r, hr, hsub⟩ := nhds_basis_closedBall.mem_iff.1 (Filter.iInter_mem.2 hW)
+  refine ⟨{ ε := min (min (c - a) (b - c)) (r ^ 2 / 2)
+            ε_pos := lt_min (lt_min (by linarith) (by linarith)) (by positivity)
+            ε_le := min_le_left _ _
+            U := fun p ↦ V p
+            isOpen_U := fun p ↦ (hV p).2
+            pairwise_disjoint := fun p q hpq ↦ ?_
+            closedBall_subset := fun p ↦ ?_ }⟩
+  · exact (hdisj ⟨p.val.property, p.property⟩ ⟨q.val.property, q.property⟩
+      fun h ↦ hpq (Subtype.ext (Subtype.ext h))).mono inter_subset_right inter_subset_right
+  · have hε : √(2 * min (min (c - a) (b - c)) (r ^ 2 / 2)) ≤ r := by
+      rw [Real.sqrt_le_left hr.le]
+      linarith [min_le_right (min (c - a) (b - c)) (r ^ 2 / 2)]
+    exact ((closedBall_subset_closedBall hε).trans hsub).trans (iInter_subset _ p)
 
 variable (D : 𝔬.BandCellChoice a b c) (m : ℕ)
 
@@ -255,8 +281,8 @@ theorem isIso_sigmaDesc_bandCellMap (hf : IsMorse 𝓘(ℝ, E) f)
     (hcompact : IsCompact (f ⁻¹' Icc a b))
     (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) :
     IsIso (Sigma.desc (bandCellMap D m)) := by
-  have := hf.finite_criticalPoints_level (c := c) hcompact (by linarith [D.le_sub_ε, D.ε_pos])
-    (by linarith [D.add_ε_le, D.ε_pos])
+  have := hf.finite_criticalPoints_level (c := c) hcompact
+    ⟨by linarith [D.le_sub_ε, D.ε_pos], by linarith [D.add_ε_le, D.ε_pos]⟩
   exact isIso_sigmaDesc_singularHomologyMap_morseCharacteristicPairMap_comp_inclusion
     hf.contMDiff hcompact hcrit D.ε_pos D.ε_le
     (fun p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} ↦ D.chart p) D.pairwise_disjoint_chart_source
@@ -315,7 +341,9 @@ a width and of restrictions of the normalized Morse charts of `𝔬`, the linear
 `Hₘ(M_b, M_a; ℤ)` and the finitely supported integer functions on the critical points of index `m`
 on the level `c` that sends the sign `TauCeti.MorseOrientation.normalizedSign` of `𝔬` at `p`
 times the class of the cell of `p` to `Finsupp.single p 1`
-(`TauCeti.MorseOrientation.bandCellEquiv_symm_single`). -/
+(`TauCeti.MorseOrientation.bandCellEquiv_symm_single`). The class of the cell is read through
+the generator `TauCeti.diskFundamentalClass` of the disc pair, which is not the coordinate
+orientation of the disc in every degree; see the module docstring. -/
 def bandCellEquiv :
     (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
         (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≃ₗ[ℤ]
@@ -330,9 +358,12 @@ def bandCellEquiv :
     ModuleCat.coprodLinearEquivFinsupp.{0, u, 0} _ _ ≪≫ₗ
     Finsupp.mapRange.linearEquiv ULift.moduleEquiv
 
-/-- **The basis vector of a critical point is its signed cell.** The inverse of
+/-- **The basis vector of a critical point.** The inverse of
 `TauCeti.MorseOrientation.bandCellEquiv` sends `Finsupp.single p 1` to the sign of `𝔬` at `p`
-times the class of the cell of `p`. -/
+times the class of the cell of `p`, the image of the generator `TauCeti.diskFundamentalClass`.
+With the coefficients `ℤ`, that generator is `(-1) ^ (m (m + 1) / 2)` times the coordinate disc
+class (`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`), so this vector is the
+descending disc of `p` oriented by `𝔬` only up to that sign. -/
 theorem bandCellEquiv_symm_single
     (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}) :
@@ -342,7 +373,7 @@ theorem bandCellEquiv_symm_single
   simp only [bandCellEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
     Finsupp.mapRange.linearEquiv_symm, Finsupp.mapRange.linearEquiv_apply, Finsupp.mapRange_single]
   rw [ULift.moduleEquiv_symm_apply]
-  erw [ModuleCat.coprodLinearEquivFinsupp_symm_single]
+  rw [ModuleCat.coprodLinearEquivFinsupp_symm_single]
   rw [Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, ← ConcreteCategory.comp_apply]
   simp only [Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, asIso_hom, asIso_inv, Category.assoc,
     Sigma.ι_mapIso_inv_assoc, Sigma.ι_comp_desc_assoc, ConcreteCategory.comp_apply]
@@ -352,7 +383,7 @@ theorem bandCellEquiv_symm_single
       (ULift.up 1 : ULift.{u} ℤ) = ((𝔬.normalizedSign p.val.val)⁻¹ : ℤˣ) • ULift.up 1 :=
     (rfl)
   rw [h2, Int.units_inv_eq_self, Units.smul_def, LinearMap.map_smul, LinearMap.map_smul,
-    LinearMap.map_smul, bandCellClass, asIso_inv, diskFundamentalClass]
+    LinearMap.map_smul, bandCellClass, asIso_inv, diskFundamentalClass_def]
   -- The left side multiplies by the module structure, the right side by `zsmul`.
   exact int_smul_eq_zsmul _ _ _
 
