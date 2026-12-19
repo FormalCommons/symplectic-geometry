@@ -51,8 +51,8 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
   shuffle of `σ` and `τ.erase tⱼ` at the start for `j = 0`, and otherwise where that shuffle
   takes its step from `t_(j - 1)` (`TauCeti.IntervalDiagram.staircaseStep`); the face of the new
   staircase flag at the vertex after the inserted step is the old flag.
-  `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_of_forall_notMem_of_card_eq_one`: when `τ`
-  has one vertex and `p ≥ 1`, there are no such faces.
+  `TauCeti.IntervalDiagram.sum_erase_staircaseVertex_of_forall_notMem_eq_zero_of_card_eq_one`:
+  when `τ` has one vertex and `p ≥ 1`, there are no such faces, so their sum is `0`.
 
 ## References
 
@@ -295,20 +295,21 @@ theorem sum_erase_staircaseVertex_of_forall_notMem (hσ : #σ = p + 1) (hτ : #�
     exact forall_congr' fun l ↦ imp_congr_left ⟨fun h ↦ by omega, fun h ↦ by omega⟩
 
 /-- When `τ` has a single vertex and `σ` has `p + 1 ≥ 2` vertices, every step of a staircase is
-in the first factor, so every vertex of a staircase flag lies next to such a step: the sum of
-`sum_erase_staircaseVertex_of_forall_notMem` has no terms. -/
-theorem sum_erase_staircaseVertex_of_forall_notMem_of_card_eq_one (hσ : #σ = p + 1)
-    (hτ : #τ = 1) (hp : 1 ≤ p) :
-    ∑ c : {c : Finset (Fin p) // #c = p},
-      ∑ k ∈ univ.filter fun k : Fin (p + 1) ↦
-          ∀ l : Fin p, l.val + 1 = k.val ∨ l.val = k.val → l ∉ c.val,
+in the first factor, so every vertex of a staircase flag lies next to such a step. Hence the
+terms `(c, k)` of `flagFaceSum_staircaseSum` at `q = 0` where neither of the steps `k - 1` and
+`k` of `c` (those that exist) is in the first factor sum to `0`: there are none. -/
+theorem sum_erase_staircaseVertex_of_forall_notMem_eq_zero_of_card_eq_one (hσ : #σ = p + 1)
+    (hτ : #τ = 0 + 1) (hp : 1 ≤ p) :
+    ∑ c : {c : Finset (Fin (p + 0)) // #c = p},
+      ∑ k ∈ univ.filter fun k : Fin (p + 0 + 1) ↦
+          ∀ l : Fin (p + 0), l.val + 1 = k.val ∨ l.val = k.val → l ∉ c.val,
         ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ (k : ℕ) •
           Finsupp.single ((staircaseFlag hσ hτ c.property).erase
             (staircaseVertex hσ hτ c.property k)) (1 : ℤ)) = 0 := by
   refine sum_eq_zero fun c _ ↦ ?_
   rw [filter_false_of_mem, sum_empty]
   intro k _ hk
-  have hc : c.val = univ := eq_univ_of_card _ (by rw [c.property, Fintype.card_fin])
+  have hc : c.val = univ := eq_univ_of_card _ (by rw [c.property, Fintype.card_fin, add_zero])
   rcases Nat.lt_or_ge k.val p with h | h
   · exact hk ⟨k, h⟩ (Or.inr rfl) (hc ▸ mem_univ _)
   · exact hk ⟨k - 1, by omega⟩ (Or.inl (by simp only; have := k.isLt; omega)) (hc ▸ mem_univ _)
