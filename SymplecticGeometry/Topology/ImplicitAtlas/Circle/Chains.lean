@@ -1348,6 +1348,30 @@ lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ Ci
     (diagonalActionTransfer L P).app Y = (bifunctorTransfer C).app (L.obj Y, P.obj Y) :=
   (rfl)
 
+/-- **Naturality of the transfer with twisted coefficients**: for an equivariant map `τ : P ⟶ Q`
+of actions of `G` on circle pairs, the transfers `circleChains.diagonalActionTransfer` of `P` and
+of `Q` commute with the map of cones and with the map of relative chains, extended and shifted,
+that `τ` induces. -/
+@[reassoc]
+lemma diagonalActionTransfer_naturality (L : SingleObj G ⥤ C)
+    {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q) :
+    (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C) :
+        diagonalAction L P ⟶ diagonalAction L Q) ≫ diagonalActionTransfer L Q =
+      diagonalActionTransfer L P ≫ Functor.whiskerRight
+        (TopPair.diagonalChainActionMap L (Functor.whiskerRight τ forget))
+        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
+          shiftFunctor (CochainComplex C ℤ) (1 : ℤ)) := by
+  ext Y : 2
+  have := (bifunctorTransfer C).naturality
+    ((𝟙 (L.obj Y), τ.app Y) : (L.obj Y, P.obj Y) ⟶ (L.obj Y, Q.obj Y))
+  rw [Functor.comp_map, Functor.comp_map, Functor.prod_map, Functor.id_map,
+    chainsFunctor_map_id_prod, ← Functor.whiskerRight_app τ forget Y,
+    ← TopPair.diagonalChainActionMap_app] at this
+  -- The two sides of the goal are the components at `Y` of the composites, and `this` states
+  -- them with the components unfolded; `rw` cannot split the composites of the goal, whose first
+  -- map is typed by `L.prod' P ⋙ bifunctor C` rather than by `diagonalAction L P`.
+  exact this
+
 end circleChains
 
 /-! ### The Borel projection is a principal bundle -/
