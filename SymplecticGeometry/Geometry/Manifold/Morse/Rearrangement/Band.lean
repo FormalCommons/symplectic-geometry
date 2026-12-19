@@ -267,7 +267,6 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
       (hX.flow.stableSet p) := by
   set O := {x | ∃ t, f (hX.flow t x) = a}
   set S := O ∩ hX.levelPoint a ⁻¹' D
-  have hcont : Continuous f := hX.mdifferentiable.continuous
   -- A point of `S` on a trajectory of a point `c` of `P` would have its level point in `D ∩ K P`.
   have hS : ∀ c ∈ P, ∀ x ∈ S, x ∉ hX.flow.unstableSet c ∧ x ∉ hX.flow.stableSet c := by
     intro c hc x hx
@@ -297,13 +296,8 @@ theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(
   rcases lt_or_gt_of_ne (fun h : f r = a ↦ ha.mfderiv_ne_zero h hr) with hra | hra
   · -- The orbit of `z` runs from above `a` near `p` to below `a` near `r`, so `z ∈ O ∩ closure S`,
     -- which is `S`.
-    have hγ : Continuous fun t ↦ f (hX.flow t z) :=
-      hcont.comp (hX.flow.continuous continuous_id continuous_const)
-    have hzO : z ∈ O := mem_range_of_exists_le_of_exists_ge hγ
-      (((hcont.tendsto r).comp (Flow.mem_stableSet.1 hzr)).eventually
-        (ge_mem_nhds hra)).exists
-      (((hcont.tendsto p).comp (Flow.mem_unstableSet.1 hz.2)).eventually
-        (le_mem_nhds (hP hp).2.1)).exists
+    have hzO : z ∈ O := (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet
+      ⟨hz.2, hzr⟩ hra (hP hp).2.1).exists
     have hzS : z ∈ S := (hX.closure_inter_preimage_levelPoint_inter ha hD).subset ⟨hz.1, hzO⟩
     exact (hS p hp z hzS).1 hz.2
   · -- `r` lies in `P`, and has fewer critical points below it.
