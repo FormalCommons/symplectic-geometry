@@ -175,6 +175,8 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
     rw [← reducedSingularHomologySphereIsoOfOrientation_eq M o hE b hb,
       ← singularHomologyComplSingletonIsoOfOrientation_refl_inv_reducedSingularHomologyδ_assoc,
       hι, reducedSingularHomologyδ_ι_homologyMap_complZero]
+    -- The two sides differ only in how the homology of the punctured space is written, as that of
+    -- the subspace of the pair or as that of the space.
     rfl
   -- The same composite for `F`, after the comparison and the map of pairs.
   have key : (ModuleCat.uliftFunctor.{u} k).map
