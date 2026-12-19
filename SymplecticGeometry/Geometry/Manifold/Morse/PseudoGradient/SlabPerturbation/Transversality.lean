@@ -9,8 +9,8 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Spanning
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Local
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -156,7 +156,8 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
       (contMDiff_snd.prodMk (contMDiff_const.prodMk (hea.contMDiff.comp contMDiff_fst)))
   -- The open set of `(u, s)` with `‖s‖ < δ`, `e_a u ∈ O'`, `F (u, s) ∈ O` and spanning.
   have hS := isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
-    hX₀.contMDiff hY (ContinuousLinearMap.id ℝ (ι → ℝ))
+    (hX₀.contMDiff.of_le (by simp)) (fun i ↦ (hY i).of_le (by simp))
+    (ContinuousLinearMap.id ℝ (ι → ℝ))
   set W : Set (La × (ι → ℝ)) := {p | ‖p.2‖ < δ} ∩ (ea ∘ Prod.fst) ⁻¹' O' ∩ F ⁻¹' O ∩
     (fun p ↦ ((T, ea p.1, p.2) : ℝ × M × (ι → ℝ))) ⁻¹' {q : ℝ × M × (ι → ℝ) |
       LinearMap.range ((mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
