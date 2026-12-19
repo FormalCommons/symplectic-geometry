@@ -559,7 +559,7 @@ Definitions 10.2.1–10.2.3):
 
 - `Floer.trajectoryDiagram ω`: the $\pi$-equivariant flow category diagram
   over the simplicial set $\mathcal{JH}$ of *Floer trajectories*
-  (`Moduli/Simplex.lean`) whose generators over a vertex $(J,H)$ are the
+  (`Moduli/Simplex/Basic.lean`) whose generators over a vertex $(J,H)$ are the
   capped orbits $\mathcal P_H$ (`Moduli/Orbit.lean`) and whose flow spaces
   are the stable trajectories of `Moduli/Trajectory.lean` with the Gromov
   topology (`GromovTopology.lean`), in the structure of a flow category
@@ -665,7 +665,7 @@ simplices of a vertex.
   (it does not depend on the edge), `Floer.floerComplexIso_trans` and
   `Floer.floerComplexIso_symm`, from the extension of maps
   $\partial\Delta^n\to\mathcal{JH}$ (*Floer trajectories*,
-  `Simplex.lean`).
+  `Simplex/Basic.lean`).
 - `Floer.floerCohomology ω`: $HF^\bullet(M)$, the cohomology of the object
   of a chosen vertex, with `Floer.floerCohomologyIso ω z`: its
   isomorphism with the cohomology at any vertex `z`.
@@ -806,7 +806,7 @@ second is the plan's "in particular".
   (`Topology/ImplicitAtlas/Circle/Basic.lean`) and the theorem on homology
   groups with a circle action (`AlgebraicTopology/FlowCategory/Circle.lean`).
 - *Floer trajectories* (part 73): $\mathcal{JH}$ and the flow lines on a
-  simplex (`Simplex.lean`), capped orbits, action, grading and the action
+  simplex (`Simplex/Basic.lean`), capped orbits, action, grading and the action
   of $\pi$ (`Orbit.lean`), stable and thickened trajectories
   (`Trajectory.lean`) with their thickening data `Floer.ThickeningDatum`,
   the Gromov topology, Hausdorffness and compactness. The part does not
