@@ -57,8 +57,8 @@ by the pieces, nor their manifold instances.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Graduate Texts in Mathematics
-  218, Springer (2013), Chapter 15 (orientations, and their pullbacks along local
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Graduate Texts in
+  Mathematics 218, Springer (2013), Chapter 15 (orientations, and their pullbacks along local
   diffeomorphisms).
 -/
 

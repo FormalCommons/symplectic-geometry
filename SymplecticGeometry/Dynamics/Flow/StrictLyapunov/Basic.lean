@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.Topology.Order.MonotoneConvergence
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
@@ -35,6 +37,11 @@ compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Br
   `a` and `b`, takes there only values strictly between `g b` and `g a`
   (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`), by Mathlib's `StrictAnti.lt_of_tendsto`
   and `StrictAnti.gt_of_tendsto`.
+* If `g` is continuous and strictly decreasing along the orbit of each point that `φ` moves, and
+  `c` is a level strictly between `g b` and `g a`, the orbit of a point `y` of `Wᵘ(a) ∩ Wˢ(b)`
+  meets `c`, and the points where orbits passing near `y` meet `c` converge to such a point
+  (`Flow.exists_tendsto_flow_of_mem_unstableSet_inter_stableSet`). No separation axiom is needed:
+  the level shows that `φ` moves `y`.
 * If `g` is continuous and decreases strictly along the forward orbits of a compact set `C` on
   the level `c₃`, then for `c < c₃` some time `T > 0` carries `C` into `{c < g < c₁}`, for a level
   `c₁` strictly between `c` and `c₃` (`Flow.exists_pos_exists_forall_apply_mem_Ioo`).
@@ -48,7 +55,12 @@ of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.eq_of_mem_unstableSet_inter_stabl
 with a strict Lyapunov function. The short descent from a level follows the proof of Tau Ceti's
 `TauCeti.exists_pos_exists_forall_value_negativeGradientFlow_mem_Ioo`
 (`TauCeti/Analysis/Calculus/Morse/CompactSublevel.lean`), for any flow and a function that
-decreases strictly along the orbits of `C` in place of the negative gradient flow.
+decreases strictly along the orbits of `C` in place of the negative gradient flow. The convergence
+of level crossings along a connecting orbit generalizes Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_tendsto_flow_of_tendsto`
+(`TauCeti/Geometry/Manifold/Morse/Stable/LevelSlice.lean`) from the flow of an adapted
+pseudo-gradient of a Morse function to any flow with a continuous strict Lyapunov function, and
+follows its proof, with `Flow.tendsto_flow_of_tendsto_flow` for the convergence.
 
 ## References
 
@@ -193,6 +205,37 @@ theorem mem_Ioo_of_mem_unstableSet_inter_stableSet {a b x : α}
       hanti.gt_of_tendsto (hga.tendsto.comp (mem_unstableSet.1 hx.1)) 0⟩
 
 end Order
+
+/-! ### Level crossings along a connecting orbit -/
+
+/-- **Level crossings converge along orbits converging to a point of a connecting orbit.** Let `g`
+be continuous and strictly decreasing along the orbit of each point that `φ` moves, `y` a point of
+`Wᵘ(a) ∩ Wˢ(b)` and `c` a level strictly between `g b` and `g a`. If the orbits of the points
+`w i` pass, at the times `s i`, through points tending to `y`, and meet the level `c` at the times
+`τ i`, then the points `φ (τ i) (w i)` tend to a point where the orbit of `y` meets the level `c`.
+
+This is Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.exists_tendsto_flow_of_tendsto` for any flow
+with a continuous strict Lyapunov function, with points of orbits tending to `y` in place of points
+tending to `y`. -/
+theorem exists_tendsto_flow_of_mem_unstableSet_inter_stableSet {ι : Type*} {l : Filter ι}
+    (hg : Continuous g) (hstrict : ∀ x, (∃ t, φ t x ≠ x) → StrictAnti fun t ↦ g (φ t x))
+    {a b y : α} (hy : y ∈ unstableSet φ a ∩ stableSet φ b) {c : ℝ} (hc : c ∈ Ioo (g b) (g a))
+    {w : ι → α} {s τ : ι → ℝ} (hw : Tendsto (fun i ↦ φ (s i) (w i)) l (𝓝 y))
+    (hτ : ∀ i, g (φ (τ i) (w i)) = c) :
+    ∃ σ : ℝ, g (φ σ y) = c ∧ Tendsto (fun i ↦ φ (τ i) (w i)) l (𝓝 (φ σ y)) := by
+  -- The flow moves `y`: along a rest point, `g` would be constant, with limits `g a` and `g b`.
+  have hmove : ∃ t, φ t y ≠ y := by
+    by_contra! hfix
+    have ha := hg.continuousAt.tendsto.comp (mem_unstableSet.mp hy.1)
+    have hb := hg.continuousAt.tendsto.comp (mem_stableSet.mp hy.2)
+    simp only [Function.comp_def, hfix] at ha hb
+    linarith [hc.1, hc.2, tendsto_nhds_unique tendsto_const_nhds ha,
+      tendsto_nhds_unique tendsto_const_nhds hb]
+  obtain ⟨σ, hσ⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hg.comp (φ.continuous continuous_id continuous_const)) hg.continuousAt hg.continuousAt hy
+    ⟨hc.1, hc.2⟩
+  exact ⟨σ, hσ, tendsto_flow_of_tendsto_flow hg (antitone_apply_of_strictAnti hstrict)
+    (hstrict y hmove) hσ hw hτ⟩
 
 end Flow
 
