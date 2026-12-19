@@ -43,10 +43,11 @@ subtype `{c : Finset (Fin (p + q)) // #c = p}`.
 * `TauCeti.IntervalDiagram.flagFaceSum_staircaseSum`: the faces of the signed staircase sum, as a
   sum over the shuffles `c` and the vertices `k` of the staircase flag, with the sign
   `sign c * (-1) ^ k`: exactly `k` vertices of a staircase flag lie before its `k`-th vertex.
-* `TauCeti.IntervalDiagram.sum_sum_corner_staircaseFlag_erase`: the terms of that sum at the inner
-  corners of the staircases cancel in pairs, between the two shuffles that differ by exchanging
-  the two steps at the corner. Tau Ceti's boundary formula for `SSet.shuffleChain` obtains the
-  same cancellation by an induction over cones; the proof here pairs the shuffles directly.
+* `TauCeti.IntervalDiagram.sum_sum_corner_staircaseFlag_erase_eq_zero`: the terms of that sum at
+  the inner corners of the staircases cancel in pairs, between the two shuffles that differ by
+  exchanging the two steps at the corner. Tau Ceti's boundary formula for `SSet.shuffleChain`
+  obtains the same cancellation by an induction over cones; the proof here pairs the shuffles
+  directly.
 
 ## References
 
@@ -184,7 +185,7 @@ and exactly one of them is in `c`. Summed over the shuffles `c` and their corner
 of the expansion `flagFaceSum_staircaseSum` vanish: the face at `k` along `c` is the face at `k`
 along the shuffle that exchanges the positions `k - 1` and `k` (`erase_staircaseFlag_map_swap`),
 which has the opposite sign (`Finset.sign_shufflePerm_map_swap`). -/
-theorem sum_sum_corner_staircaseFlag_erase {σ : Finset (LinearExtension S)}
+theorem sum_sum_corner_staircaseFlag_erase_eq_zero {σ : Finset (LinearExtension S)}
     {τ : Finset (LinearExtension T)} {p q : ℕ} (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
     ∑ c : {c : Finset (Fin (p + q)) // #c = p},
       ∑ k ∈ {k : Fin (p + q + 1) | ∃ l l' : Fin (p + q), l.val + 1 = k.val ∧ l'.val = k.val ∧
