@@ -60,6 +60,10 @@ the case of the diamond of two steps in which both steps contract the same compo
   its auxiliary marks forgotten, by contraction steps, and admitting no further step
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.reflTransGen_contractionStep_stabilize`,
   `TauCeti.NodalGluing.AuxiliaryMarkedCurve.not_contractionStep_stabilize`).
+* `TauCeti.NodalGluing.Marking.IsContractibleTail`, `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`:
+  a component is a tail with at most one mark, or a bridge of two different nodes with no mark;
+  the chosen flag points of `IsContractibleTail.flag` and `IsUnmarkedBridge.flags` give the
+  hypotheses of Tau Ceti's `Marking.contractTail` and `Marking.contractBridge`.
 * `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
   other than `v`, between the data `FlagPairData.deleteComponent`, whose diffeomorphism is
   `Iso.deleteComponentDiffeomorph`, the `Diffeomorph.sigmaCongr` of the restricted component map
@@ -95,6 +99,10 @@ the case of the diamond of two steps in which both steps contract the same compo
   bridges of the dual graph into tails and bridges of the curve is
   `TauCeti.NodalGluing.isRationalTail_dualGraph_iff` and
   `TauCeti.NodalGluing.isRationalBridge_dualGraph_iff`.
+  With the conditions on marks, these are
+  `TauCeti.NodalGluing.isRationalTail_dualGraph_and_numMarkings_le_one_iff` and
+  `TauCeti.NodalGluing.isRationalBridge_dualGraph_and_forall_marking_ne_iff`, in terms of
+  `Marking.IsContractibleTail` and `Marking.IsUnmarkedBridge`.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_iso`: if `C` has a step to `C'`
   and `e : C ⟶ D` is an arrow of the groupoid `unorderedAuxiliaryIsomorphismGroupoid` between
   curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
@@ -449,6 +457,87 @@ end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
 namespace TauCeti.NodalGluing
 
+/-! ### Tails and bridges to contract -/
+
+section TailBridge
+
+variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
+
+namespace Marking
+
+/-- A component `v` of a marked nodal curve is a **tail with at most one mark** when exactly one
+flag point lies on `v` and at most one mark does. These are the hypotheses under which Tau Ceti's
+`TauCeti.NodalGluing.Marking.contractTail` contracts `v`. -/
+structure IsContractibleTail (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly one flag point lies on `v`. -/
+  exists_flagPoint_fst_eq_iff : ∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀
+  /-- At most one mark lies on `v`. -/
+  subsingleton_marks : {l | (m.point l).1 = v}.Subsingleton
+
+/-- A component `v` of a marked nodal curve is an **unmarked bridge** when exactly two flag
+points lie on `v`, of two different nodes, and no mark does. These are the hypotheses under which
+Tau Ceti's `TauCeti.NodalGluing.Marking.contractBridge` contracts `v`. -/
+structure IsUnmarkedBridge (m : Marking d L) (v : ι) : Prop where
+  /-- Exactly two flag points lie on `v`, and they belong to two different nodes. -/
+  exists_flagPoint_fst_eq_iff : ∃ p : Fin 2 → Flag × Bool,
+    (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1
+  /-- No mark lies on `v`. -/
+  point_fst_ne : ∀ l, (m.point l).1 ≠ v
+
+variable {m : Marking d L} {v : ι}
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsContractibleTail`. -/
+theorem isContractibleTail_iff : m.IsContractibleTail v ↔
+    (∃ p₀ : Flag × Bool, ∀ p, (flagPoint d p).1 = v ↔ p = p₀) ∧
+      {l | (m.point l).1 = v}.Subsingleton :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.subsingleton_marks⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- Unfolding `TauCeti.NodalGluing.Marking.IsUnmarkedBridge`. -/
+theorem isUnmarkedBridge_iff : m.IsUnmarkedBridge v ↔
+    (∃ p : Fin 2 → Flag × Bool,
+      (∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1) ∧
+      ∀ l, (m.point l).1 ≠ v :=
+  ⟨fun h ↦ ⟨h.exists_flagPoint_fst_eq_iff, h.point_fst_ne⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+namespace IsContractibleTail
+
+/-- The flag point on a tail with at most one mark. -/
+def flag (h : m.IsContractibleTail v) : Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on a tail with at most one mark are its chosen flag point `h.flag`: this is
+the hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractTail`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsContractibleTail v) (p : Flag × Bool) :
+    (flagPoint d p).1 = v ↔ p = h.flag :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec p
+
+end IsContractibleTail
+
+namespace IsUnmarkedBridge
+
+/-- The two flag points on an unmarked bridge. -/
+def flags (h : m.IsUnmarkedBridge v) : Fin 2 → Flag × Bool :=
+  h.exists_flagPoint_fst_eq_iff.choose
+
+/-- The flag points on an unmarked bridge are its two chosen flag points `h.flags 0` and
+`h.flags 1`: this is the first hypothesis on flag points of
+`TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem flagPoint_fst_eq_iff (h : m.IsUnmarkedBridge v) (q : Flag × Bool) :
+    (flagPoint d q).1 = v ↔ q = h.flags 0 ∨ q = h.flags 1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.1 q
+
+/-- The two chosen flag points of an unmarked bridge belong to two different nodes: this is the
+second hypothesis on flag points of `TauCeti.NodalGluing.Marking.contractBridge`. -/
+theorem fst_flags_zero_ne_fst_flags_one (h : m.IsUnmarkedBridge v) :
+    (h.flags 0).1 ≠ (h.flags 1).1 :=
+  h.exists_flagPoint_fst_eq_iff.choose_spec.2
+
+end IsUnmarkedBridge
+
+end Marking
+
+end TailBridge
+
 section DualGraph
 
 universe u
@@ -511,6 +600,21 @@ mark. -/
 theorem numMarkings_dualGraph_le_one_iff [Fintype L] :
     (dualGraph g m).numMarkings v ≤ 1 ↔ {l | (m.point l).1 = v}.Subsingleton := by
   simp [DualGraph.numMarkings_def, Finset.card_le_one, Set.Subsingleton]
+
+/-- A component is a rational tail of the dual graph with at most one marking exactly when its
+genus label is zero and it is a tail with at most one mark. -/
+theorem isRationalTail_dualGraph_and_numMarkings_le_one_iff [Fintype L] :
+    ((dualGraph g m).IsRationalTail v ∧ (dualGraph g m).numMarkings v ≤ 1) ↔
+      g v = 0 ∧ m.IsContractibleTail v := by
+  rw [isRationalTail_dualGraph_iff, numMarkings_dualGraph_le_one_iff,
+    Marking.isContractibleTail_iff, and_assoc]
+
+/-- A component is a rational bridge of the dual graph carrying no marking exactly when its genus
+label is zero and it is an unmarked bridge. -/
+theorem isRationalBridge_dualGraph_and_forall_marking_ne_iff :
+    ((dualGraph g m).IsRationalBridge v ∧ ∀ l, (dualGraph g m).marking l ≠ v) ↔
+      g v = 0 ∧ m.IsUnmarkedBridge v := by
+  rw [isRationalBridge_dualGraph_iff, Marking.isUnmarkedBridge_iff, and_assoc]
 
 /-- **Contracting a tail of genus label zero is a stabilization step of the dual graph**, when the
 tail carries at most one mark. -/
