@@ -96,7 +96,7 @@ def locallyConstantSMulHom : TopCat.locallyConstantModuleCatSheaf X k k ⟶ F wh
 /-- The image of a section `t` over `U` is the locally constant function of `t` times the
 restriction of `s` to `U`. -/
 @[simp]
-theorem locallyConstantSMulHom_hom_app (U : (Opens X)ᵒᵖ)
+theorem locallyConstantSMulHom_hom_app_apply (U : (Opens X)ᵒᵖ)
     (t : (TopCat.locallyConstantModuleCatSheaf X k k).presheaf.obj U) :
     (F.locallyConstantSMulHom s).hom.app U t =
       (TopCat.locallyConstantModuleCatSheafObjEquiv X k k U).symm t •
@@ -104,30 +104,30 @@ theorem locallyConstantSMulHom_hom_app (U : (Opens X)ᵒᵖ)
   simp [locallyConstantSMulHom, locallyConstantSMulₗ]
 
 /-- The image of the section of a locally constant function `f` on `U` is `f • s|_U`. -/
-theorem locallyConstantSMulHom_hom_app_apply (U : (Opens X)ᵒᵖ)
+theorem locallyConstantSMulHom_hom_app_objEquiv (U : (Opens X)ᵒᵖ)
     (f : LocallyConstant U.unop k) :
     (F.locallyConstantSMulHom s).hom.app U
         (TopCat.locallyConstantModuleCatSheafObjEquiv X k k U f) =
       f • F.presheaf.map (homOfLE le_top).op s := by
-  rw [locallyConstantSMulHom_hom_app, LinearEquiv.symm_apply_apply]
+  rw [locallyConstantSMulHom_hom_app_apply, LinearEquiv.symm_apply_apply]
 
 /-- The germ at `x` of the image of a section `t` over `U` is the value at `x` of the locally
 constant function of `t`, times `sₓ`. -/
-theorem germ_locallyConstantSMulHom_hom_app (U : Opens X)
+theorem germ_locallyConstantSMulHom_hom_app_apply (U : Opens X)
     (t : (TopCat.locallyConstantModuleCatSheaf X k k).presheaf.obj (op U)) (x : X) (hx : x ∈ U) :
     F.presheaf.germ U x hx ((F.locallyConstantSMulHom s).hom.app (op U) t) =
       (TopCat.locallyConstantModuleCatSheafObjEquiv X k k (op U)).symm t ⟨x, hx⟩ •
         F.presheaf.germ ⊤ x _root_.trivial s := by
-  rw [locallyConstantSMulHom_hom_app]
+  rw [locallyConstantSMulHom_hom_app_apply]
   exact germ_locallyConstantSMulₗ F s U _ x hx
 
 /-- The germ at `x` of the image of a locally constant function `f` is `f x • sₓ`. -/
-theorem germ_locallyConstantSMulHom_hom_app_apply (U : Opens X) (f : LocallyConstant U k)
+theorem germ_locallyConstantSMulHom_hom_app_objEquiv (U : Opens X) (f : LocallyConstant U k)
     (x : X) (hx : x ∈ U) :
     F.presheaf.germ U x hx ((F.locallyConstantSMulHom s).hom.app (op U)
         (TopCat.locallyConstantModuleCatSheafObjEquiv X k k (op U) f)) =
       f ⟨x, hx⟩ • F.presheaf.germ ⊤ x _root_.trivial s := by
-  rw [germ_locallyConstantSMulHom_hom_app, LinearEquiv.symm_apply_apply]
+  rw [germ_locallyConstantSMulHom_hom_app_apply, LinearEquiv.symm_apply_apply]
 
 variable {F s}
 
@@ -141,8 +141,8 @@ theorem bijective_locallyConstantSMulHom_hom_app
     (TopCat.locallyConstantModuleCatSheafObjEquiv X k k (op U)).bijective]
   refine ⟨fun f g hfg ↦ LocallyConstant.ext fun ⟨x, hx⟩ ↦ (hs x).1 ?_, fun t ↦ ?_⟩
   · have := congrArg (F.presheaf.germ U x hx) hfg
-    exact (germ_locallyConstantSMulHom_hom_app_apply F s U f x hx).symm.trans
-      (this.trans (germ_locallyConstantSMulHom_hom_app_apply F s U g x hx))
+    exact (germ_locallyConstantSMulHom_hom_app_objEquiv F s U f x hx).symm.trans
+      (this.trans (germ_locallyConstantSMulHom_hom_app_objEquiv F s U g x hx))
   · -- the coefficient of `t` at each point of `U`
     let e (x : X) : k ≃ F.presheaf.stalk x := Equiv.ofBijective _ (hs x)
     let c (x : U) : k := (e x).symm (F.presheaf.germ U x x.property t)
@@ -160,7 +160,7 @@ theorem bijective_locallyConstantSMulHom_hom_app
         ← Presheaf.germ_res_apply F.presheaf iW y hy,
         ← Presheaf.germ_res_apply F.presheaf jW y hy, ← hW, map_smul, map_smul]
     refine ⟨⟨c, hlc⟩, Presheaf.section_ext F _ _ _ fun x hx ↦ ?_⟩
-    rw [Function.comp_apply, germ_locallyConstantSMulHom_hom_app_apply]
+    rw [Function.comp_apply, germ_locallyConstantSMulHom_hom_app_objEquiv]
     exact hc ⟨x, hx⟩
 
 /-- If a global section `s` of a sheaf of `k`-modules freely generates every stalk, that is if
@@ -214,7 +214,7 @@ theorem germ_eq_locallyConstantSMulEquiv_symm_apply_smul
     F.presheaf.germ U x hx t =
       (locallyConstantSMulEquiv hs U).symm t ⟨x, hx⟩ • F.presheaf.germ ⊤ x _root_.trivial s := by
   conv_lhs => rw [← (locallyConstantSMulEquiv hs U).apply_symm_apply t]
-  rw [locallyConstantSMulEquiv_apply, germ_locallyConstantSMulHom_hom_app_apply]
+  rw [locallyConstantSMulEquiv_apply, germ_locallyConstantSMulHom_hom_app_objEquiv]
 
 /-- On the sections over `U`, the inverse of `locallyConstantSMulIso` is the inverse of
 `locallyConstantSMulEquiv`, which sends a section to its coefficient function. -/
