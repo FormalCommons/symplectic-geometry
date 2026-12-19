@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import Mathlib.CategoryTheory.Comma.Arrow
 import Mathlib.CategoryTheory.MorphismProperty.Basic
-import SymplecticGeometry.Algebra.Homology.Embedding.Extend
+import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported
 import Mathlib.Algebra.Homology.Embedding.HomEquiv
 import TauCeti.Algebra.Homology.Embedding.HomEquiv
 
@@ -25,7 +25,8 @@ in degree `n + k` is `f n` followed by the identification of that degree of the 
 `L.X n` (`ChainComplex.liftExtendDownNatAdd_f`).
 
 A chain map into `L.extend (embeddingDownNatAdd k)` is determined by its components in the
-degrees `n + k` (`HomologicalComplex.hom_ext_extend`), so `liftExtendDownNatAdd` is the only
+degrees `n + k`, since Mathlib's instance makes it strictly supported on the embedding
+(`HomologicalComplex.hom_ext_of_isStrictlySupported`), so `liftExtendDownNatAdd` is the only
 chain map with components `f n` (`ChainComplex.eq_liftExtendDownNatAdd`), and it is natural in
 `K` and `L` (`ChainComplex.comp_liftExtendDownNatAdd`,
 `ChainComplex.liftExtendDownNatAdd_comp_extendMap`). In a degree `m = n + k` its component is
@@ -111,7 +112,7 @@ lemma eq_liftExtendDownNatAdd {ψ : K ⟶ L.extend (embeddingDownNatAdd k)}
     (h : ∀ n, ψ.f (n + k) ≫
       (L.extendXIso (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)).hom = f n) :
     ψ = liftExtendDownNatAdd k f comm :=
-  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+  HomologicalComplex.hom_ext_of_isStrictlySupported (embeddingDownNatAdd k) fun n ↦ by
     rw [embeddingDownNatAdd_f,
       ← cancel_mono (L.extendXIso (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)).hom, h,
       liftExtendDownNatAdd_f_comp_extendXIso_hom]
@@ -123,7 +124,7 @@ lemma comp_liftExtendDownNatAdd {K' : ChainComplex C ℕ} (α : K' ⟶ K) :
     α ≫ liftExtendDownNatAdd k f comm =
       liftExtendDownNatAdd k (fun n ↦ α.f (n + k) ≫ f n)
         (fun n ↦ by rw [← α.comm_assoc, comm, Category.assoc]) :=
-  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+  HomologicalComplex.hom_ext_of_isStrictlySupported (embeddingDownNatAdd k) fun n ↦ by
     rw [embeddingDownNatAdd_f]
     simp [liftExtendDownNatAdd_f]
 
@@ -134,7 +135,7 @@ lemma liftExtendDownNatAdd_comp_extendMap {L' : ChainComplex C ℕ} (β : L ⟶ 
     liftExtendDownNatAdd k f comm ≫ HomologicalComplex.extendMap β (embeddingDownNatAdd k) =
       liftExtendDownNatAdd k (fun n ↦ f n ≫ β.f n)
         (fun n ↦ by rw [reassoc_of% (comm n), Category.assoc, β.comm]) :=
-  HomologicalComplex.hom_ext_extend _ fun n ↦ by
+  HomologicalComplex.hom_ext_of_isStrictlySupported (embeddingDownNatAdd k) fun n ↦ by
     rw [embeddingDownNatAdd_f]
     simp [liftExtendDownNatAdd_f,
       HomologicalComplex.extendMap_f β (embeddingDownNatAdd k) (embeddingDownNatAdd_f k n)]
