@@ -29,8 +29,9 @@ invariance of singular homology in place of that of cohomology.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, Corollary 2.11
-  (homotopy invariance) and Proposition 2.8 (the homology of a point).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, Corollary 2.11 (homotopy
+  invariance) and Proposition 2.8 (the homology of a point).
 -/
 
 public section

@@ -39,9 +39,10 @@ is obtained outside the annulus by composing `f` with Tau Ceti's radial retracti
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, proof of Proposition 0.16
-  (the homotopy extension property of the pair `(Dⁿ, Sⁿ⁻¹)`), from which the criterion that a map
-  out of a sphere is null-homotopic exactly when it extends over the ball follows.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), proof of Proposition 0.16 (the
+  homotopy extension property of the pair `(Dⁿ, Sⁿ⁻¹)`), from which the criterion that a map out of
+  a sphere is null-homotopic exactly when it extends over the ball follows.
 -/
 
 public section

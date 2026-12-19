@@ -39,8 +39,8 @@ homeomorphism that does so carries the fundamental class of the one to that of t
 
 * J. W. Milnor, *Topology from the Differentiable Viewpoint*, University Press of Virginia, 1965,
   §5.
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3.
 -/
 
 public section
