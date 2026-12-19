@@ -348,7 +348,6 @@ theorem diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass (m : ℕ) :
   ext
   simp [← mul_pow]
 
-
 /-! ### Examples
 
 `simp` takes the homology out of sums and multiples of the two classes in dimensions `n + 1` and
@@ -358,6 +357,12 @@ map. -/
 section Examples
 
 variable (n : ℕ) (k : ℤ) (j : ℕ)
+
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom
+        (k • diskFundamentalClass.{u} (n + 1) + uliftIntCoordinateDiskClass.{u} (n + 1)) =
+      k • ULift.up 1 + ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+  simp
 
 example :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
@@ -388,6 +393,7 @@ example :
   simp
 
 end Examples
+
 end TauCeti
 
 end
