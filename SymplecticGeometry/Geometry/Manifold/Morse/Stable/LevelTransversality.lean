@@ -71,7 +71,7 @@ theorem IsMorseSmale.span_mtangentConeAt_inf_ker_sup_eq_ker {hX : IsAdaptedPseud
     have hker : LinearMap.ker (mvfderiv 𝓘(ℝ, E) f y : TangentSpace 𝓘(ℝ, E) y →ₗ[ℝ] ℝ) = ⊤ :=
       LinearMap.ker_eq_top.2 (by
         rw [mvfderiv_eq_zero_iff.2 hdf, ContinuousLinearMap.toLinearMap_zero])
-    exact inf_sup_inf_eq_of_codisjoint (codisjoint_iff.2 hUS) 
+    exact inf_sup_inf_eq_of_codisjoint (codisjoint_iff.2 hUS)
       (codisjoint_iff.2 (top_unique (hker.ge.trans le_sup_right)))
   · -- At a regular point, `X y` is tangent to both sets and `df_y (X y) < 0`.
     exact Submodule.inf_ker_sup_inf_ker_eq_ker hUS _

@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Span.Basic
 import SymplecticGeometry.Order.ModularLattice
 
 /-!
-# Two subspaces spanning a space meet a hyperplane in subspaces spanning it
+# Two spanning subspaces whose intersection is not in a hyperplane meet it in spanning subspaces
 
 Let `U` and `S` be subspaces of a vector space `V` with `U ⊔ S = ⊤`, and `φ` a linear form on `V`.
 If `U ⊓ S` has a vector `x` with `φ x ≠ 0`, then `U ⊓ ker φ` and `S ⊓ ker φ` together span the
