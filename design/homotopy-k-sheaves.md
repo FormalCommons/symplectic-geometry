@@ -317,9 +317,9 @@ through `KSheaf/Equivalence.lean`; no statement needs the sheaf form.
 The third statement of `JWDR3@1`, Pardon's Proposition A.5.4 for a complex
 of pure homotopy K-sheaves. Variables: `X` a compact Hausdorff space, `R`
 a ring, `G : KPresheaf (HomologicalComplex₂ (ModuleCat R) (up ℤ) (up ℤ)) X`
-with `[∀ K, (G.obj K).HasTotal (up ℤ)]`, whose columns
-`G ⋙ eval _ _ p` vanish for `p ∉ [0, n]` and are pure for `p ∈ [0, n]`:
-the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan.
+(over modules every such double complex has a total complex), whose columns
+`G ⋙ eval _ _ p` vanish for `p ∉ [a, b]` and are pure for `p ∈ [a, b]`:
+the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan when `[a, b] = [0, n]`.
 
 - `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology (m : ℤ) :
   ((G.totalComplex (up ℤ)).obj (op ⊤)).homology m ≅
@@ -351,7 +351,8 @@ the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan.
   `private` steps of `homologyIsoCompactCoverCechCohomology`, so they are
   not available; the module docstring says that they follow those steps.
 - `homologyTotalComplexIsoCompactCoverCechHypercohomology_naturality`, in
-  `G`.
+  `G`, for a map to a second such `G'`, whose columns may lie in another
+  interval.
 
 The first, second and fourth statements are Tau Ceti's declarations
 listed above; the file adds nothing for them. For the second, Tau Ceti's
@@ -370,7 +371,7 @@ boundary (`TauCeti.boundaryChartedSpace`). No second
 countability is assumed, as in the plan. `X ⊆ M` is closed and
 `N ⊆ ∂M`.
 
-- `SymplecticGeometry.IsTameBoundarySubset (N : Set M) : Prop`, a
+- `SymplecticGeometry.IsTameBoundarySubset (n : ℕ) (N : Set M) : Prop`, a
   structure: `N` is closed, contained in the boundary, and every point of
   the boundary has a partial homeomorphism of the boundary onto an open
   subset of `EuclideanSpace ℝ (Fin n)` that carries `N` to the trace of
@@ -393,7 +394,7 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
 - `isHomotopyKSheaf_relativeConeKPresheaf`, from
   `isHomotopyKSheaf_localChainKPresheaf` twice and
   `isHomotopyKSheaf_mappingConeFunctor`.
-- `isPure_relativeConeKPresheaf (hN : IsTameBoundarySubset N)`: the
+- `isPure_relativeConeKPresheaf (hN : IsTameBoundarySubset n N)`: the
   stalk at `x` has cohomology `R` in degree `0` if `x` lies in the
   interior of `M` or in the interior of `N` in `∂M`, and none otherwise;
   in the half-space case of `N`, the local homology of `N` at its boundary
@@ -424,7 +425,7 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
 Pardon's Lemma A.6.4.
 
 - `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology
-  (hN : IsTameBoundarySubset N) (k : ℕ)`: the cohomology in degree `k` of
+  (hN : IsTameBoundarySubset n N) (k : ℕ)`: the cohomology in degree `k` of
   the global sections of `relativeConeKPresheaf R X N (n + 1)` (the mapping cone of
   the plan, on `X`) is isomorphic to
   `(compactCoverCechCohomology (OnePoint X) _ k).obj` of the K-presheaf
