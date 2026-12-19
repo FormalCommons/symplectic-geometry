@@ -42,7 +42,8 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
 The conditions on `φ` are those of `mkHomToSingle` and `mkHomFromSingle`. For the identity of
 `K.X i₀` they follow from `K.d (i₀ + 1) i₀ = 0`, respectively `K.d i₀ (i₀ - 1) = 0`
 (`HomologicalComplex.d_eq_zero_of_d_add_one_eq_zero`,
-`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`).
+`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`, both in
+`SymplecticGeometry.Algebra.Homology.TotalComplex.DownNat`).
 
 ## Proof
 
@@ -62,27 +63,6 @@ total complex of the one-column double complex is identified with that of its co
 public section
 
 open CategoryTheory Limits ComplexShape HomologicalComplex
-
-namespace HomologicalComplex
-
-variable {V : Type*} [Category* V] [HasZeroMorphisms V] (K : HomologicalComplex V (down ℕ))
-  (i₀ : ℕ)
-
-/-- If the differential `K.d (i₀ + 1) i₀` of a complex indexed by `down ℕ` vanishes, then so does
-every differential `K.d k i₀`. -/
-lemma d_eq_zero_of_d_add_one_eq_zero (h : K.d (i₀ + 1) i₀ = 0) (k : ℕ) (hk : (down ℕ).Rel k i₀) :
-    K.d k i₀ = 0 := by
-  obtain rfl : i₀ + 1 = k := hk
-  exact h
-
-/-- If the differential `K.d i₀ (i₀ - 1)` of a complex indexed by `down ℕ` vanishes, then so does
-every differential `K.d i₀ k`. -/
-lemma d_eq_zero_of_d_sub_one_eq_zero (h : K.d i₀ (i₀ - 1) = 0) (k : ℕ) (hk : (down ℕ).Rel i₀ k) :
-    K.d i₀ k = 0 := by
-  obtain rfl : k + 1 = i₀ := hk
-  simpa using h
-
-end HomologicalComplex
 
 namespace HomologicalComplex₂
 

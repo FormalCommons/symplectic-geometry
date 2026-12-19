@@ -27,6 +27,12 @@ the columns `< i₀` do (`HomologicalComplex₂.isZero_total_X_of_isZero_of_lt`)
 (`HomologicalComplex₂.exactAt_total_of_isZero_of_lt`), and its homology in degree `i₀ + j` is that
 of `K.X i₀` in degree `j` (`HomologicalComplex₂.homologyIsoTotalOfIsZero`).
 
+The file begins with facts about a single complex indexed by `down ℕ`: the differentials out of
+or into degree `i₀` vanish as soon as `K.d i₀ (i₀ - 1)`, respectively `K.d (i₀ + 1) i₀`, does
+(`HomologicalComplex.d_eq_zero_of_d_sub_one_eq_zero`,
+`HomologicalComplex.d_eq_zero_of_d_add_one_eq_zero`), and `K.d i₀ (i₀ - 1)` vanishes when every
+term other than `K.X i₀` is zero (`HomologicalComplex.d_sub_one_eq_zero_of_isZero`).
+
 ## Signs
 
 On the column `i₀` the total differential is `(-1) ^ i₀` times the differential of `K.X i₀`, the
@@ -53,6 +59,35 @@ public section
 
 open CategoryTheory Limits ComplexShape
 
+namespace HomologicalComplex
+
+variable {V : Type*} [Category* V] [HasZeroMorphisms V] (K : HomologicalComplex V (down ℕ))
+  (i₀ : ℕ)
+
+/-- If the differential `K.d (i₀ + 1) i₀` of a complex indexed by `down ℕ` vanishes, then so does
+every differential `K.d k i₀`. -/
+lemma d_eq_zero_of_d_add_one_eq_zero (h : K.d (i₀ + 1) i₀ = 0) (k : ℕ) (hk : (down ℕ).Rel k i₀) :
+    K.d k i₀ = 0 := by
+  obtain rfl : i₀ + 1 = k := hk
+  exact h
+
+/-- If the differential `K.d i₀ (i₀ - 1)` of a complex indexed by `down ℕ` vanishes, then so does
+every differential `K.d i₀ k`. -/
+lemma d_eq_zero_of_d_sub_one_eq_zero (h : K.d i₀ (i₀ - 1) = 0) (k : ℕ) (hk : (down ℕ).Rel i₀ k) :
+    K.d i₀ k = 0 := by
+  obtain rfl : k + 1 = i₀ := hk
+  simpa using h
+
+/-- If the terms `K.X i` with `i ≠ i₀` of a complex indexed by `down ℕ` vanish, then so does the
+differential `K.d i₀ (i₀ - 1)`: for `i₀ = 0` it is not a differential of `down ℕ`, and otherwise
+its target is zero. -/
+lemma d_sub_one_eq_zero_of_isZero (hK : ∀ i, i ≠ i₀ → IsZero (K.X i)) : K.d i₀ (i₀ - 1) = 0 := by
+  rcases Nat.eq_zero_or_pos i₀ with rfl | hi
+  · exact K.shape _ _ (by simp)
+  · exact (hK _ (by omega)).eq_of_tgt _ _
+
+end HomologicalComplex
+
 namespace HomologicalComplex₂
 
 variable {C : Type*} [Category* C] [Preadditive C]
@@ -76,9 +111,7 @@ differential on the column `i₀`. -/
 lemma d₁_eq_zero_of_d_sub_one_eq_zero (h : K.d i₀ (i₀ - 1) = 0) (j n : ℕ) :
     K.d₁ (down ℕ) i₀ j n = 0 := by
   by_cases hr : (down ℕ).Rel i₀ ((down ℕ).next i₀)
-  · have hd : K.d i₀ ((down ℕ).next i₀) = 0 := by
-      rwa [show (down ℕ).next i₀ = i₀ - 1 by rw [down_Rel] at hr; omega]
-    simp [d₁_eq' _ _ hr, hd]
+  · simp [d₁_eq' _ _ hr, K.d_eq_zero_of_d_sub_one_eq_zero i₀ h _ hr]
   · exact d₁_eq_zero _ _ _ _ _ hr
 
 /-- If `K.d i₀ (i₀ - 1) = 0`, a cycle of the column `i₀` in degree `j`, followed by the inclusion
@@ -97,14 +130,6 @@ lemma iCycles_ιTotal_d (h : K.d i₀ (i₀ - 1) = 0) (j n m : ℕ) (hn : i₀ +
 variable (hK : ∀ i, i ≠ i₀ → IsZero (K.X i))
 
 include hK
-
-omit [K.HasTotal (down ℕ)] in
-/-- If the columns `i ≠ i₀` vanish, then so does the differential `K.d i₀ (i₀ - 1)`: for `i₀ = 0`
-it is not a differential of `down ℕ`, and otherwise its target is a zero column. -/
-lemma d_sub_one_eq_zero_of_isZero : K.d i₀ (i₀ - 1) = 0 := by
-  rcases Nat.eq_zero_or_pos i₀ with rfl | hi
-  · exact K.shape _ _ (by simp)
-  · exact (hK _ (by omega)).eq_of_tgt _ _
 
 /-- The inclusion of the term `(i₀, j)` is an isomorphism onto the term of degree `i₀ + j` of the
 total complex. -/
