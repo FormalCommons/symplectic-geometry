@@ -11,6 +11,7 @@ public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
@@ -112,12 +113,12 @@ and `ρ_q` sends the class of the cell of `q` to the image of `TauCeti.diskFunda
 under the inclusion (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self`).
 Against the generator of the target this is the sign `+1`. For `m = 0` the image is the class
 of the point `0` of `ℝ⁰`
-(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_zero`).
-For `m = n + 1`, Tau Ceti's
-`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`
-identifies it with the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_zero`, by
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero`).
+For `m = n + 1` it is the generator `(TauCeti.stdULiftLocalHomologyIso _ n).inv 1` of
 `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0}; ℤ)` of Tau Ceti's standard local orientation
-(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_succ`). Measured
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_self_succ`, by
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`). Measured
 instead against the image of the coordinate disc class `TauCeti.uliftIntCoordinateDiskClass`, the
 sign is `(-1) ^ (m (m + 1) / 2)`, which is `-1` for `m ≡ 1, 2 (mod 4)`: by
 `TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`,
@@ -747,12 +748,8 @@ theorem normalSliceMap_bandCellClass_self_zero
           (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
         (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
-  rw [normalSliceMap_bandCellClass_self, diskFundamentalClass_def,
-    singularHomologyDiskBoundaryPairIso_zero_inv, ← ConcreteCategory.comp_apply]
-  -- The homology of `ofSubset` and of the target of `diskBoundaryPairToComplZero` agree only up to
-  -- unfolding, so the point-class lemma is applied with `exact` rather than rewritten with.
-  exact ConcreteCategory.congr_hom (TopPair.singularHomology₀Section_singularHomologyMap _ _ _ _ _
-    (PiLp.ext fun j ↦ j.down.elim0)) _
+  rw [normalSliceMap_bandCellClass_self,
+    singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero]
 
 /-- **The normal-slice map of a critical point on its own cell, in positive index.** For a
 critical point `q` of index `n + 1` on the level `c`, `ρ_q` sends the class of the cell of `q` to
@@ -768,8 +765,8 @@ theorem normalSliceMap_bandCellClass_self_succ {n : ℕ}
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
         (bandCellClass D (n + 1) hfs hcompact hcrit q) =
       (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
-  rw [normalSliceMap_bandCellClass_self, diskFundamentalClass_def, ← ConcreteCategory.comp_apply,
-    singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
+  rw [normalSliceMap_bandCellClass_self,
+    singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ]
 
 /-- **`σ_q` kills the cells of the other critical points**: for a critical point `q' ≠ q` of index
 `m` on the level `c`, the map `TauCeti.MorseOrientation.bandCellMap` of the cell of `q'`, followed
