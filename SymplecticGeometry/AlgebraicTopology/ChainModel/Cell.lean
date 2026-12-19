@@ -6,10 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
-public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
+import TauCeti.Data.Set.Restrict
 
 /-!
 # Cells
@@ -29,6 +30,16 @@ circle actions. Pardon [Pardon2016, §8.7.1] asks the closed strata to be PL man
 boundary; the pseudomanifold conditions are weaker (see
 `SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Pseudomanifold.lean`).
 
+The **face** `SymplecticGeometry.PLCell.face X s` of a cell `X` at a stratum `s` is the closed
+stratum `X.stratum ⁻¹' Iic s`, triangulated by the restriction of the triangulation of `X` to the
+subcomplex of `s` (`SymplecticGeometry.OrderedTriangulation.restrict`) and stratified by the
+strata below `s`, indexed by `Iic s`. Its pseudomanifold conditions are those of `X`, moved to
+the vertices of the subcomplex of `s`
+(`PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`,
+`PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`), and its stratification is that
+of `X` restricted to the closed stratum (`TauCeti.IsStratification.restrictPreimage`). The
+inclusion of a face is piecewise linear and maps strata onto strata.
+
 An **isomorphism of cells** (`SymplecticGeometry.PLCell.Iso`) is a piecewise-linear homeomorphism
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph`) that maps strata to strata along an
 order isomorphism of the index posets. Isomorphisms form a groupoid.
@@ -46,6 +57,7 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 ## Main definitions
 
 * `SymplecticGeometry.PLCell`: cells.
+* `SymplecticGeometry.PLCell.face`: the face of a cell at a stratum.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
@@ -55,6 +67,7 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
+* `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear.
 * `SymplecticGeometry.PLCell.Iso.ext`: an isomorphism of cells is determined by its map of
   points.
 
@@ -180,6 +193,130 @@ theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
   have h := X.nonempty_preimage_Iic s
   rw [← X.closure_preimage_singleton s] at h
   exact closure_nonempty_iff.mp h
+
+/-! ### Faces -/
+
+/-- The vertices of the subcomplex of the stratum `s` of a cell: the vertices `v` of the
+triangulation with `{v}` in the subcomplex of `s`. -/
+abbrev faceVertices (s : X.Idx) : Set X.triangulation.ι :=
+  {v | ({v} : Finset X.triangulation.ι) ∈ X.subcomplex s}
+
+/-- For `t ≤ s`, every vertex of the subcomplex of `t` is a vertex of the subcomplex of `s`. -/
+theorem mem_faceVertices_of_le {s t : X.Idx} (hts : t ≤ s) (v : X.triangulation.ι)
+    (hv : ({v} : Finset X.triangulation.ι) ∈ X.subcomplex t) : v ∈ X.faceVertices s :=
+  X.subcomplex_mono hts hv
+
+/-- The **face** of a cell `X` at a stratum `s`: the closed stratum `X.stratum ⁻¹' Iic s`,
+triangulated by the restriction of the triangulation of `X` to the subcomplex of `s`, and
+stratified by the strata of `X` below `s`, indexed by `Iic s` (`Set.restrictPreimage`). The
+subcomplex of `t ≤ s` is that of `t` in `X`, on the vertices of the subcomplex of `s`, and its
+dimension is that of `t` in `X`. The body is exposed so that the underlying space and the index
+poset are the closed stratum and `Iic s` by definition. -/
+@[expose]
+def face (s : X.Idx) : PLCell.{u} where
+  carrier := X.stratum ⁻¹' Iic s
+  triangulation := X.triangulation.restrict (X.subcomplex s) (X.subcomplex_le s)
+    (X.stratum ⁻¹' Iic s) fun x => X.stratum_le_iff x s
+  Idx := Iic s
+  stratum := (Iic s).restrictPreimage X.stratum
+  subcomplex t := (X.subcomplex t).restrict (X.faceVertices s)
+  subcomplex_le t σ hσ :=
+    (OrderedTriangulation.mem_restrict_K_iff _ _ _ σ).mpr <| X.subcomplex_mono t.property <|
+      (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
+  stratum_le_iff x t := by
+    refine Subtype.coe_le_coe.symm.trans ((X.stratum_le_iff x t).trans ?_)
+    rw [← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
+      (A := X.stratum ⁻¹' Iic s) (fun x => X.stratum_le_iff x s) x]
+    exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm
+  closure_preimage_singleton t := by
+    rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image,
+      image_val_preimage_restrictPreimage, image_singleton, X.closure_preimage_singleton,
+      preimage_restrictPreimage_Iic]
+  dim t := X.dim t
+  isPseudomanifold t :=
+    (PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff
+      (X.mem_faceVertices_of_le t.property)).mpr (X.isPseudomanifold t)
+  mem_pseudomanifoldBoundary_iff t σ :=
+    (SetLike.ext_iff.mp (PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
+      (k := X.dim t) (X.mem_faceVertices_of_le t.property)) σ).trans <|
+      (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).trans <|
+      (X.mem_pseudomanifoldBoundary_iff t _).trans
+        ⟨fun ⟨u, hu, hσ⟩ => ⟨⟨u, hu.le.trans t.property⟩, Subtype.mk_lt_mk.mpr hu,
+            (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mpr hσ⟩,
+          fun ⟨u, hu, hσ⟩ => ⟨u, Subtype.coe_lt_coe.mpr hu,
+            (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ⟩⟩
+
+section Face
+
+variable {X} {s : X.Idx}
+
+/-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
+the subcomplex of `s`. -/
+theorem face_triangulation :
+    (X.face s).triangulation = X.triangulation.restrict (X.subcomplex s) (X.subcomplex_le s)
+      (X.stratum ⁻¹' Iic s) fun x => X.stratum_le_iff x s :=
+  (rfl)
+
+/-- The stratification of the face of `X` at `s` is that of `X`, restricted to the closed stratum
+of `s`. -/
+theorem face_stratum_eq :
+    (X.face s).stratum = ((Iic s).restrictPreimage X.stratum : X.face s → (X.face s).Idx) :=
+  (rfl)
+
+/-- The greatest stratum of the face of `X` at `s` is `s`. -/
+@[simp]
+theorem coe_top_face : (⊤ : (X.face s).Idx).val = s :=
+  (rfl)
+
+/-- The stratum of a point of the face of `X` at `s` is its stratum in `X`. -/
+@[simp]
+theorem face_stratum (x : X.face s) : ((X.face s).stratum x).val = X.stratum x.val :=
+  (rfl)
+
+/-- The subcomplex of the stratum `t` of the face of `X` at `s` is the subcomplex of `t` in `X`,
+on the vertices of the subcomplex of `s`. -/
+theorem face_subcomplex (t : (X.face s).Idx) :
+    (X.face s).subcomplex t = (X.subcomplex t.val).restrict (X.faceVertices s) :=
+  (rfl)
+
+/-- A simplex of the face of `X` at `s` lies in the subcomplex of the stratum `t` of the face
+exactly when its image in the vertices of `X` lies in the subcomplex of `t` in `X`. -/
+@[simp]
+theorem mem_face_subcomplex_iff (t : (X.face s).Idx) (σ : Finset (X.face s).triangulation.ι) :
+    σ ∈ (X.face s).subcomplex t ↔
+      σ.map (Function.Embedding.subtype _) ∈ X.subcomplex t.val :=
+  PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _
+
+/-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
+@[simp]
+theorem face_dim (t : (X.face s).Idx) : (X.face s).dim t = X.dim t.val :=
+  (rfl)
+
+/-- A point of the face of `X` at `s` lies in the closed stratum of `t` of the face exactly when
+it lies in that of `t` in `X`. -/
+@[simp]
+theorem face_stratum_le_iff {x : X.face s} {t : (X.face s).Idx} :
+    (X.face s).stratum x ≤ t ↔ X.stratum x.val ≤ t.val :=
+  Subtype.coe_le_coe.symm
+
+/-- The stratification of the face of `X` at `s` is the restriction of the stratification of `X`
+to the closed stratum of `s` (`TauCeti.IsStratification.restrictPreimage`). -/
+theorem isStratification_face :
+    (X.face s).isStratification = X.isStratification.restrictPreimage (Iic s) :=
+  (rfl)
+
+/-- The inclusion of the face of `X` at `s` into `X` is piecewise linear. -/
+theorem isPLMap_face_val :
+    (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
+  X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) fun x => X.stratum_le_iff x s
+
+/-- The inclusion of the face of `X` at `s` into `X` maps the stratum of index `t` of the face
+onto the stratum of index `t` of `X`. -/
+theorem image_val_face_preimage_singleton (t : (X.face s).Idx) :
+    (Subtype.val : X.face s → X) '' ((X.face s).stratum ⁻¹' {t}) = X.stratum ⁻¹' {t.val} :=
+  (image_val_preimage_restrictPreimage _).trans (congrArg _ (image_singleton (a := t)))
+
+end Face
 
 /-! ### Isomorphisms of cells -/
 
