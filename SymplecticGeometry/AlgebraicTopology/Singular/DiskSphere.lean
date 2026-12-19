@@ -52,7 +52,9 @@ The last two proofs follow those of Tau Ceti's
   classes.
 * `TauCeti.singularHomologyDiskBoundaryPairIso_hom_add` and its neighbours: the linearity of
   `TauCeti.singularHomologyDiskBoundaryPairIso`, as `simp↓` lemmas, so that `simp` also evaluates
-  it on sums and multiples of the two classes in every dimension.
+  it on sums and multiples of the two classes in every dimension; with
+  `TauCeti.singularHomologyDiskBoundaryPairIso_hom_hom_add` and its neighbours, also where the
+  identification is applied as its underlying linear map.
 
 ## References
 
@@ -136,6 +138,86 @@ theorem singularHomologyDiskBoundaryPairIso_hom_smul (k : S) :
   map_smul _ k x
 
 end Linear
+
+section LinearMap
+
+variable {S : Type v} [Ring S] (M : Type u) [AddCommGroup M] [Module S M] (m : ℕ)
+  (x y : (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} S) (ModuleCat.of S M) m)
+
+/-! ### Linearity of the identification as a linear map, for `simp` before it unfolds
+
+Goals may also apply the identification as its underlying linear map, `(…).hom.hom`, into the
+coefficient module `M`, as the evaluations on the classes of the disc below are stated. The lemmas
+above do not match such a goal: in the index of `simp`, the codomain `M` differs from the carrier
+of `ModuleCat.of S M` that a statement for a general `R : ModuleCat S` would have there. So these
+forms are stated for the coefficients `ModuleCat.of S M`, with the map into `M`, and tagged
+`simp↓` for the same reason as those above. -/
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` sends a sum to the sum
+of the images. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_add :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (x + y) =
+      DFunLike.coe (F := _ →ₗ[S] M)
+          (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x +
+        DFunLike.coe (F := _ →ₗ[S] M)
+          (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom y :=
+  map_add _ x y
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` sends a negative to the
+negative of the image. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_neg :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (-x) =
+      -DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x :=
+  map_neg _ x
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` sends a difference to
+the difference of the images. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_sub :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (x - y) =
+      DFunLike.coe (F := _ →ₗ[S] M)
+          (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x -
+        DFunLike.coe (F := _ →ₗ[S] M)
+          (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom y :=
+  map_sub _ x y
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with
+multiplication by a natural number. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_nsmul (k : ℕ) :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (k • x) =
+      k • DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x :=
+  map_nsmul _ k x
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with
+multiplication by an integer. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_zsmul (k : ℤ) :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (k • x) =
+      k • DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x :=
+  map_zsmul _ k x
+
+/-- The linear map underlying `TauCeti.singularHomologyDiskBoundaryPairIso` commutes with
+multiplication by a scalar. -/
+@[simp↓]
+theorem singularHomologyDiskBoundaryPairIso_hom_hom_smul (k : S) :
+    DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom (k • x) =
+      k • DFunLike.coe (F := _ →ₗ[S] M)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of S M) m).hom.hom x :=
+  map_smul _ k x
+
+end LinearMap
 
 /-- The **fixed generator of the homology of the disc pair** `(Dᵐ, ∂Dᵐ)` with integer coefficients:
 the class that Tau Ceti's identification `TauCeti.singularHomologyDiskBoundaryPairIso` of
@@ -315,6 +397,52 @@ example (k : ℤ) :
     (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
       (k • uliftIntCoordinateDiskClass.{u} 3) = ULift.up k := by
   simp
+
+/-! ### Examples
+
+`simp` takes the homology out of sums and multiples of the two classes in dimensions `n + 1` and
+at numerals, whether the identification is applied as a morphism of modules or as its linear
+map. -/
+
+section Examples
+
+variable (n : ℕ) (k : ℤ) (j : ℕ)
+
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom
+        (k • diskFundamentalClass.{u} (n + 1) + uliftIntCoordinateDiskClass.{u} (n + 1)) =
+      k • ULift.up 1 + ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+  simp
+
+example :
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom.hom
+        (diskFundamentalClass.{u} (n + 1) + uliftIntCoordinateDiskClass.{u} (n + 1)) =
+      ULift.up 1 + ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+  simp
+
+example :
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom.hom
+        (k • diskFundamentalClass.{u} (n + 1) - j • uliftIntCoordinateDiskClass.{u} (n + 1)) =
+      k • ULift.up 1 - j • ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+  simp
+
+example :
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom.hom
+        (diskFundamentalClass.{u} 3 + -uliftIntCoordinateDiskClass.{u} 3) =
+      ULift.up 1 + -ULift.up ((-1) ^ (3 * (3 + 1) / 2)) := by
+  simp
+
+example :
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom.hom
+        (k • uliftIntCoordinateDiskClass.{u} 3 + j • diskFundamentalClass.{u} 3) =
+      k • ULift.up ((-1) ^ (3 * (3 + 1) / 2)) + j • ULift.up 1 := by
+  simp
+
+end Examples
 
 end TauCeti
 

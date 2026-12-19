@@ -481,12 +481,8 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 @[simp]
 theorem deformationCirclePairRestriction_refl (hJB : J ⊆ B) :
     𝒮.deformationCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
-  let := 𝒮.deformationMulAction I hJB
-  have := 𝒮.deformationContinuousSMul I hJB
-  have := 𝒮.deformationSMulCommClass I hJB
-  rw [deformationCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_refl (TopCat.of (𝒜.deformationSpace I hJB))
-    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _
+  ext Y p
+  simp
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (hJB : J ⊆ B)
@@ -494,17 +490,8 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairRestriction (
     𝒮.deformationCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationCirclePairRestriction hK hL I hJB h₁ =
       𝒮.deformationCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
-  let := 𝒮.deformationMulAction I hJB
-  have := 𝒮.deformationContinuousSMul I hJB
-  have := 𝒮.deformationSMulCommClass I hJB
-  rw [deformationCirclePairRestriction_def, deformationCirclePairRestriction_def,
-    deformationCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap
-    (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.mapsTo_smul_compl_deformationSupport hM I hJB)
-    (𝒮.mapsTo_smul_compl_deformationSupport hL I hJB)
-    (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) _ _ _
-    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₂))
-    (Set.compl_subset_compl.2 (Core.deformationSupport_mono h₁))
+  ext Y p
+  simp
 
 @[reassoc]
 theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' : I ⊆ I')
