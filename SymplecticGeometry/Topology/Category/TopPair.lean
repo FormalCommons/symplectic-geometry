@@ -29,6 +29,10 @@ pairs, and where isomorphisms of pairs of the form `(X, A)` send points.
   `X ∖ A` into `Y ∖ B`.
 * `TopPair.iso_ofSubset_compl_singleton_hom_fst_apply`: in particular, an isomorphism of pairs
   `(M, M ∖ {x}) ≅ (N, N ∖ {y})` sends `x` to `y`.
+* `TopPair.ofSubsetComplSingletonIso`: for `y ∈ Y ⊆ X`, the pair `(Y, Y ∖ {y})` of the space `Y`
+  is the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`. It is built from Tau Ceti's
+  `TopPair.ofSubsetIso` and `TopPair.ofSubsetPreimageValIso`, and like them it is the identity
+  on points (`TopPair.ofSubsetComplSingletonIso_hom_fst_apply` and its companions).
 
 ## References
 
@@ -108,6 +112,53 @@ theorem iso_ofSubset_compl_singleton_hom_fst_apply {M N : Type w}
     Hom.fst e.hom x = y := by
   by_contra h
   exact iso_ofSubset_hom_fst_mapsTo_compl e (fun h => h rfl) h
+
+section ComplSingleton
+
+variable {Y : Set X} {y : X}
+
+/-- For `y ∈ Y ⊆ X`, the pair of the space `Y` and the complement of `y` in it is the pair
+`(Y, Y ∩ {y}ᶜ)` of subsets of `X`. -/
+noncomputable def ofSubsetComplSingletonIso (hy : y ∈ Y) :
+    ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
+      ofInclusion (Set.inter_subset_left : Y ∩ {y}ᶜ ⊆ Y) :=
+  ofSubsetIso (Homeomorph.refl _) (fun z ↦ by simp [Subtype.ext_iff]) ≪≫
+    ofSubsetPreimageValIso _
+
+/-- The map of spaces of `ofSubsetComplSingletonIso` is the identity of `Y`. -/
+lemma ofSubsetComplSingletonIso_hom_fst_apply (hy : y ∈ Y) (x : Y) :
+    Hom.fst (ofSubsetComplSingletonIso hy).hom x = x := by
+  rw [ofSubsetComplSingletonIso, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom]
+  exact (ofSubsetMap_fst_apply _ _ _).trans (by simp)
+
+/-- `ofSubsetComplSingletonIso` sends a point of `Y ∖ {y}` to the same point of `Y ∩ {y}ᶜ`. -/
+lemma ofSubsetComplSingletonIso_hom_snd_apply (hy : y ∈ Y)
+    (x : (ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y))).snd) :
+    (Hom.snd (ofSubsetComplSingletonIso hy).hom x).val = x.val.val := by
+  rw [ofSubsetComplSingletonIso, Iso.trans_hom, ofSubsetIso_hom]
+  exact (ofSubsetPreimageValIso_hom_snd_apply _).trans
+    ((congrArg Subtype.val (ofSubsetMap_snd_apply _ _ x)).trans (by simp))
+
+/-- The map of spaces of the inverse of `ofSubsetComplSingletonIso` is the identity of `Y`. -/
+lemma ofSubsetComplSingletonIso_inv_fst_apply (hy : y ∈ Y) (x : Y) :
+    Hom.fst (ofSubsetComplSingletonIso hy).inv x = x := by
+  rw [ofSubsetComplSingletonIso, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv]
+  exact (ofSubsetMap_fst_apply _ _ _).trans (by simp)
+
+/-- The inverse of `ofSubsetComplSingletonIso` sends a point of `Y ∩ {y}ᶜ` to the same point
+of `Y ∖ {y}`. -/
+lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
+    (x : (ofInclusion (Set.inter_subset_left : Y ∩ {y}ᶜ ⊆ Y)).snd) :
+    (Hom.snd (ofSubsetComplSingletonIso hy).inv x).val = ⟨x.val, x.property.1⟩ := by
+  rw [ofSubsetComplSingletonIso, Iso.trans_inv, ofSubsetIso_inv]
+  refine (ofSubsetMap_snd_apply _ _ _).trans ?_
+  simp only [Homeomorph.refl_symm, TopCat.hom_ofHom, Homeomorph.toContinuousMap_refl,
+    ContinuousMap.id_apply]
+  exact ofSubsetPreimageValIso_inv_snd_apply x
+
+end ComplSingleton
 
 end TopPair
 
