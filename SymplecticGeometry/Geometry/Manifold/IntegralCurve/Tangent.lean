@@ -58,7 +58,7 @@ criterion on `U`,
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Chapter 9, on gradient-like vector fields and Lyapunov functions.
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 8 (restriction of tangent vector fields).
 -/
 

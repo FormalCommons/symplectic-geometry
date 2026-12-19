@@ -29,7 +29,7 @@ equivalence embeds `F` linearly into `E'`, so `F` is finite-dimensional when `E'
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218 (2013),
   Chapter 4.
 -/
 

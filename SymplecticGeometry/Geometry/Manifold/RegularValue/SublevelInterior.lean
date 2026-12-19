@@ -45,8 +45,8 @@ interior (`TauCeti.isLocalDiffeomorphAt_coe_coe_scalarRegularSublevel`).
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 4.5 (the inverse function theorem for manifolds) and Proposition 5.47
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorem 4.5 (the inverse function theorem for manifolds) and Proposition 5.47
   (regular sublevel sets are regular domains).
 -/
 

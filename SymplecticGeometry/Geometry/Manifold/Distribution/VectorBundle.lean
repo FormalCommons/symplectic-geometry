@@ -35,8 +35,8 @@ bundle structure of a distribution to its pull-backs along smooth maps.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapters 10
-  and 19, for local frames of subbundles and of distributions.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapters 10 and 19, for local frames of subbundles and of distributions.
 -/
 
 public section

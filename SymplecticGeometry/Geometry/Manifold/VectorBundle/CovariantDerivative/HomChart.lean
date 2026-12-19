@@ -71,8 +71,9 @@ reading in `e` of `∇ʲB (dψ⁻¹ u₁, …, dψ⁻¹ u_j) (dψ⁻¹ v)` is
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), the tangent
-  bundle and its local trivializations (Chapter 3) and bundles of homomorphisms (Chapter 10).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013), the
+  tangent bundle and its local trivializations (Chapter 3) and bundles of homomorphisms (Chapter
+  10).
 * J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Springer GTM 176 (2018), connections
   on tensor bundles and their components in local frames (Chapter 4).
 -/

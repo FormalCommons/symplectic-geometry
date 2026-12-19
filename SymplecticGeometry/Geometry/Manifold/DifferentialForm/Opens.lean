@@ -169,7 +169,7 @@ smooth form vanishing off a compact set `K` forward to a smooth form on `M'` van
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Chapter 14.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Chapter 14.
 -/
 
 public section

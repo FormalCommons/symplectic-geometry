@@ -43,8 +43,8 @@ product field `(1, 0)` above (`SymplecticGeometry.coe_timeField_eq_prodVectorFie
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 8
-  (vector fields).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 8 (vector fields).
 -/
 
 public section
