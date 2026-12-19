@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+import SymplecticGeometry.Topology.Constructions.ULift
 
 /-!
 # Charts on the regular loci of an implicit atlas with boundary
@@ -143,3 +144,99 @@ private theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
       (fun v ↦ Or.inr (hpos v)) (fun v ↦ (hpos v).le)
 
 end SymplecticGeometry
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open SymplecticGeometry
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- The dimension of the regular locus `X_I^reg`: the expected dimension `d + m_I`,
+`m_I = ∑_(α ∈ I) dim E_α`, as a natural number, and `0` where it is negative (then `X_I^reg` is
+empty, `TauCeti.ImplicitAtlasWithBoundary.regLocus_eq_empty_of_neg`). -/
+noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A) : ℕ :=
+  (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+
+theorem regLocusDim_def (I : Finset A) :
+    𝒜.regLocusDim I = (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :=
+  (rfl)
+
+/-- At a regular point, the atlas's product model at `J = I` is a chart of dimension `d + m_I`,
+either missing the boundary or a half-space chart in which the boundary is `x₀ = 0`. -/
+private theorem exists_openPartialHomeomorph_self {I : Finset A} {x : T I}
+    (hx : x ∈ 𝒜.regLocus I) :
+    (∃ n : ℕ, (n : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) ∧
+        ∃ e : OpenPartialHomeomorph (T I) (EuclideanSpace ℝ (Fin n)),
+          x ∈ e.source ∧ Disjoint e.source (𝒜.boundary I)) ∨
+      (∃ n : ℕ, (n + 1 : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) ∧
+        ∃ e : OpenPartialHomeomorph (T I) (EuclideanHalfSpace (n + 1)),
+          x ∈ e.source ∧ ∀ y ∈ e.source, y ∈ 𝒜.boundary I ↔ (e y).val 0 = 0) := by
+  have hψ : 𝒜.footprintMap (subset_refl I) ⟨x, mem_kuranishiZeroSet_self _ x⟩ ∈ 𝒜.regLocus I := by
+    rwa [𝒜.footprintMap_self]
+  have : IsEmpty ↥(I \ I) := ⟨fun α ↦ by simpa using α.property⟩
+  rcases 𝒜.exists_openPartialHomeomorph (subset_refl I) _ hψ with
+    ⟨n, hn, e, hxe, hdisj, -⟩ | ⟨n, hn, e, hxe, hbd, -⟩
+  · exact Or.inl ⟨n, hn, e.transHomeomorph (Homeomorph.prodUnique _ _), hxe, hdisj⟩
+  · exact Or.inr ⟨n, hn, e.transHomeomorph (Homeomorph.prodUnique _ _), hxe, hbd⟩
+
+/-- The expected dimension `d + m_I` is nonnegative wherever the regular locus `X_I^reg` is
+nonempty. -/
+theorem nonneg_of_mem_regLocus {I : Finset A} {x : T I} (hx : x ∈ 𝒜.regLocus I) :
+    0 ≤ d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) := by
+  rcases 𝒜.exists_openPartialHomeomorph_self hx with ⟨n, hn, -⟩ | ⟨n, hn, -⟩ <;> omega
+
+/-- The regular locus `X_I^reg` is empty when the expected dimension `d + m_I` is negative. -/
+theorem regLocus_eq_empty_of_neg {I : Finset A}
+    (hI : d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) < 0) : 𝒜.regLocus I = ∅ :=
+  eq_empty_of_forall_notMem fun _ hx ↦ (𝒜.nonneg_of_mem_regLocus hx).not_gt hI
+
+/-- Each point of `X_I^reg` lies in the source of a chart of `X_I^reg` on the model space of
+dimension `regLocusDim I`, in which a point lies on the boundary `∂X_I` exactly when the model
+does not send it into the interior of its range. -/
+private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
+    ∃ e : OpenPartialHomeomorph (𝒜.regLocus I) (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)),
+      x ∈ e.source ∧ ∀ y ∈ e.source, ((y : T I) ∈ 𝒜.boundary I ↔
+        modelWithCornersHalfSpaceOrSelf _ (e y) ∉
+          interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) := by
+  let U : Opens (T I) := ⟨_, 𝒜.isOpen_regLocus I⟩
+  have hU : Nonempty U := ⟨x⟩
+  rcases 𝒜.exists_openPartialHomeomorph_self x.property with
+    ⟨n, hn, e, hxe, hdisj⟩ | ⟨n, hn, e, hxe, hbd⟩
+  · obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} n
+    have hN : 𝒜.regLocusDim I = n := by rw [regLocusDim_def]; omega
+    rw [hN]
+    refine ⟨(e.subtypeRestr (s := U) hU).trans (hj.toOpenPartialHomeomorph j), ?_, fun y hy ↦ ?_⟩
+    · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
+    · simp only [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.subtypeRestr_source,
+        Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, preimage_univ, inter_univ,
+        mem_preimage] at hy
+      rw [modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
+      simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+        Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
+      exact iff_of_false (disjoint_left.1 hdisj hy) (not_not.2 (hjpos _))
+  · have hN : 𝒜.regLocusDim I = n + 1 := by rw [regLocusDim_def]; omega
+    rw [hN]
+    let h : EuclideanHalfSpace (n + 1) ≃ₜ HalfSpaceOrSelf.{w} (n + 1) :=
+      Homeomorph.ulift.symm.subtype fun z ↦ by simp [Homeomorph.coe_ulift_symm]
+    refine ⟨(e.subtypeRestr (s := U) hU).trans h.toOpenPartialHomeomorph, ?_, fun y hy ↦ ?_⟩
+    · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
+    · simp only [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.subtypeRestr_source,
+        Homeomorph.toOpenPartialHomeomorph_source, preimage_univ, inter_univ,
+        mem_preimage] at hy
+      rw [modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff, hbd _ hy]
+      have := (e y).property
+      simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+        Homeomorph.toOpenPartialHomeomorph_apply, h,
+        halfSpaceFunctionalOrZero_succ, euclideanHalfSpaceFunctional_apply,
+        Nat.add_one_ne_zero, false_or, not_lt]
+      rw [Homeomorph.subtype_apply_coe, Homeomorph.coe_ulift_symm,
+        ULift.down_up, OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
+      exact ⟨le_of_eq, fun h' ↦ le_antisymm h' this⟩
+
+end TauCeti.ImplicitAtlasWithBoundary
