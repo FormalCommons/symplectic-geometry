@@ -7,7 +7,11 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Closure
 public import TauCeti.Geometry.Manifold.RegularValue
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.LevelProjection
+import TauCeti.Data.Set.Card
 import TauCeti.Dynamics.Flow.Lyapunov
+import TauCeti.Geometry.Manifold.Morse.Stable.Breaking
 
 /-!
 # The trajectories of two unlinked sets of critical points in a band
@@ -32,6 +36,17 @@ regular value and `f` decreases along the chain; as no trajectory runs from `P` 
 stays in `P`. The stable sets are treated in the same way, with
 `TauCeti.IsAdaptedPseudoGradient.closure_stableSet_subset` and chains ending in `P`.
 
+The file also proves the step of Milnor's construction that makes the function constant along the
+trajectories locally constant near the stable sets of `P`. Let `D` be a closed set disjoint from
+`K P`, and `S` the set of points whose orbits meet the regular level `{f = a}` at a point of `D`.
+If `S` accumulated on `W^s(p)` for some `p ∈ P`, the limit would break at `p` (by Tau Ceti's
+`IsAdaptedPseudoGradient.exists_mem_closure_inter_unstableSet_of_mem_closure_inter_stableSet`)
+and the closure of `S` would meet `W^u(p)` at a point `z ≠ p` tending to a critical point `r`. If
+`f r > a`, then `r ∈ P` and one goes on from `r`; if `f r < a`, the orbit of `z` crosses the level,
+so `z ∈ S`, and the level point of `z` lies in `D ∩ K P`. The induction on the number of critical
+points below follows the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.reflTransGen_of_mem_closure_stableSet`.
+
 ## Main definitions
 
 * `TauCeti.IsAdaptedPseudoGradient.bandTrajectorySet`: the points of the band `f⁻¹[a, b]` on the
@@ -49,10 +64,14 @@ stays in `P`. The stable sets are treated in the same way, with
 * `TauCeti.IsAdaptedPseudoGradient.isCompact_bandTrajectorySet_inter_preimage_singleton`: the trace
   of `K P` on a level is compact.
 * `TauCeti.IsAdaptedPseudoGradient.disjoint_bandTrajectorySet`: `K P` and `K Q` are disjoint.
+* `TauCeti.IsAdaptedPseudoGradient.disjoint_closure_inter_preimage_levelPoint_stableSet`: the orbits
+  through a closed subset of the level `a` disjoint from `K P` do not accumulate on the stable set
+  of a point of `P`.
 
 ## References
 
 * [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], §4.
+* [M. Audin, M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
 -/
 
 public section
@@ -231,6 +250,68 @@ theorem disjoint_bandTrajectorySet (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f)
   · exact disjoint_left.1 (hPQ p hp q hq) hxp hxq
   · exact disjoint_left.1 (hQP p hp q hq) hxq hxp
   · exact disjoint_left.1 (Flow.disjoint_stableSet hne) hxp hxq
+
+/-- **Orbits through a closed part of the lower level away from `K P` stay away from the stable
+sets of `P`.** Let `a` be a regular value of a Morse function `f`, let the critical points of `f`
+in `f⁻¹(a, b)` lie in `P ∪ Q`, with `P` a set of critical points in `f⁻¹(a, b)`, and suppose that
+no trajectory runs from a point of `P` to a point of `Q`. Let `D` be a closed set disjoint from
+`K P`, and `S` the set of points whose orbits meet the level `{f = a}` at a point of `D`. Then the
+closure of `S` is disjoint from the stable set of every point of `P`. -/
+theorem disjoint_closure_inter_preimage_levelPoint_stableSet (hf : IsMorse 𝓘(ℝ, E) f)
+    (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a)
+    (hcrit : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b ⊆ P ∪ Q)
+    (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b)
+    (hPQ : ∀ p ∈ P, ∀ q ∈ Q, Disjoint (hX.flow.unstableSet p) (hX.flow.stableSet q))
+    {D : Set M} (hD : IsClosed D) (hDK : Disjoint D (hX.bandTrajectorySet a b P)) (hp : p ∈ P) :
+    Disjoint (closure ({x | ∃ t, f (hX.flow t x) = a} ∩ hX.levelPoint a ⁻¹' D))
+      (hX.flow.stableSet p) := by
+  set O := {x | ∃ t, f (hX.flow t x) = a}
+  set S := O ∩ hX.levelPoint a ⁻¹' D
+  have hcont : Continuous f := hX.mdifferentiable.continuous
+  -- A point of `S` on a trajectory of a point `c` of `P` would have its level point in `D ∩ K P`.
+  have hS : ∀ c ∈ P, ∀ x ∈ S, x ∉ hX.flow.unstableSet c ∧ x ∉ hX.flow.stableSet c := by
+    intro c hc x hx
+    have hab : a ∈ Icc a b := ⟨le_rfl, ((hP hc).2.1.trans (hP hc).2.2).le⟩
+    have hmem (h : hX.levelPoint a x ∈ hX.flow.unstableSet c ∨
+        hX.levelPoint a x ∈ hX.flow.stableSet c) : False :=
+      disjoint_left.1 hDK hx.2 (mem_bandTrajectorySet_iff.2
+        ⟨(hX.apply_levelPoint hx.1).symm ▸ hab, c, hc, h⟩)
+    refine ⟨fun h ↦ hmem (.inl ((hX.levelPoint_mem_unstableSet_iff a).2 h)), fun h ↦ hmem ?_⟩
+    rw [levelPoint_def]
+    exact .inr ((Flow.apply_mem_stableSet_iff _ _).2 h)
+  have hSinv : IsInvariant hX.flow S := fun t x hx ↦
+    ⟨Flow.isInvariant_setOf_exists_apply_eq hX.flow f a t hx.1, by
+      rw [mem_preimage, hX.levelPoint_flow_of_isRegularValue ha hx.1]; exact hx.2⟩
+  -- Induct on the number of critical points below `p`.
+  induction hn : {c ∈ criticalPoints 𝓘(ℝ, E) f | f c < f p}.ncard
+    using Nat.strong_induction_on generalizing p with
+  | _ n ih =>
+  refine disjoint_left.2 fun y hyS hyp ↦ ?_
+  -- Break the limit at `p` and follow the outgoing orbit to the next critical point `r`.
+  obtain ⟨z, hz, hzp⟩ := hX.exists_mem_closure_inter_unstableSet_of_mem_closure_inter_stableSet
+    hf hSinv (disjoint_left.2 fun x hxS hx ↦ (hS p hp x hxS).2 hx) ⟨hyS, hyp⟩
+  obtain ⟨r, hr, hzr⟩ := hX.exists_tendsto_atTop z
+  have hzr : z ∈ hX.flow.stableSet r := Flow.mem_stableSet.2 hzr
+  have hpr : p ≠ r := fun hpr ↦ hzp (hX.eq_of_mem_unstableSet_inter_stableSet ⟨hz.2, hpr ▸ hzr⟩)
+  have hzI := hX.mem_Ioo_of_mem_unstableSet_inter_stableSet hpr ⟨hz.2, hzr⟩
+  rcases lt_or_gt_of_ne (fun h : f r = a ↦ ha.mfderiv_ne_zero h hr) with hra | hra
+  · -- The orbit of `z` runs from above `a` near `p` to below `a` near `r`, so `z ∈ O ∩ closure S`,
+    -- which is `S`.
+    have hγ : Continuous fun t ↦ f (hX.flow t z) :=
+      hcont.comp (hX.flow.continuous continuous_id continuous_const)
+    have hzO : z ∈ O := mem_range_of_exists_le_of_exists_ge hγ
+      (((hcont.tendsto r).comp (Flow.mem_stableSet.1 hzr)).eventually
+        (ge_mem_nhds hra)).exists
+      (((hcont.tendsto p).comp (Flow.mem_unstableSet.1 hz.2)).eventually
+        (le_mem_nhds (hP hp).2.1)).exists
+    have hzS : z ∈ S := (hX.closure_inter_preimage_levelPoint_inter ha hD).subset ⟨hz.1, hzO⟩
+    exact (hS p hp z hzS).1 hz.2
+  · -- `r` lies in `P`, and has fewer critical points below it.
+    have hrP := mem_of_reflTransGen_of_lt_apply hcrit (fun c hc ↦ (hP hc).2.2) hPQ hp
+      (.single (flowsTo_iff.2 ⟨z, hz.2, hzr⟩)) hra
+    have hlt := Set.ncard_sep_lt_lt_ncard_sep_lt (mem_criticalPoints_iff_mfderiv_eq_zero.2 hr)
+      (hzI.1.trans hzI.2) (hf.finite_criticalPoints.subset (sep_subset _ _))
+    exact disjoint_left.1 (ih _ (hn ▸ hlt) hrP rfl) hz.1 hzr
 
 end IsAdaptedPseudoGradient
 
