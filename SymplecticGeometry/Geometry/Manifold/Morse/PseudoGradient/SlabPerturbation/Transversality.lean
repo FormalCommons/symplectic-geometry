@@ -69,7 +69,7 @@ Parametrize `W^u_{X₀}(a)` and `W^s_{X₀}(b)` by smooth embeddings `e_a` and `
 family `F (u, s) = φₛ(T, e_a u)` (`TauCeti.contMDiff_flowOf_add_sum_smul`) on the open set `W` of
 the `(u, s)` with `‖s‖ < δ`, `e_a u ∈ O'`, `F (u, s) ∈ O` and the spanning condition at
 `(T, e_a u, s)`, which is open
-(`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top`). There `F` is
+(`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top`). There `F` is
 transverse to `e_b`: the range of its derivative contains that of the parameter derivative; the
 range of the derivative of `e_b` is the tangent space of `W^s_{X₀}(b)`
 (`TauCeti.IsAdaptedPseudoGradient.range_mfderiv_eq_span_mtangentConeAt_stableSet`); and this
@@ -155,13 +155,11 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
     (contMDiff_flowOf_add_sum_smul le_top hX₀.contMDiff hY).comp
       (contMDiff_snd.prodMk (contMDiff_const.prodMk (hea.contMDiff.comp contMDiff_fst)))
   -- The open set of `(u, s)` with `‖s‖ < δ`, `e_a u ∈ O'`, `F (u, s) ∈ O` and spanning.
-  have hS := isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
-    hX₀.contMDiff hY (ContinuousLinearMap.id ℝ (ι → ℝ))
+  have hS := isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top hX₀.contMDiff hY
   set W : Set (La × (ι → ℝ)) := {p | ‖p.2‖ < δ} ∩ (ea ∘ Prod.fst) ⁻¹' O' ∩ F ⁻¹' O ∩
     (fun p ↦ ((T, ea p.1, p.2) : ℝ × M × (ι → ℝ))) ⁻¹' {q : ℝ × M × (ι → ℝ) |
-      LinearMap.range ((mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
-          (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2).comp
-            (ContinuousLinearMap.id ℝ (ι → ℝ))).toLinearMap ⊔
+      LinearMap.range (mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E)
+          (fun s ↦ flowOf (X₀ + ∑ i, s i • Y i) q.1 q.2.1) q.2.2).toLinearMap ⊔
         (ℝ ∙ (X₀ + ∑ i, q.2.2 i • Y i) (flowOf (X₀ + ∑ i, q.2.2 i • Y i) q.1 q.2.1)) = ⊤}
   have heac : Continuous ea := hea.contMDiff.continuous
   have hW : IsOpen W :=

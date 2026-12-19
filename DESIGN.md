@@ -4355,7 +4355,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 73. Floer trajectories (needs `design/floer-trajectories.md`)
 
-- **Files:** under `Geometry/Symplectic/Floer/Moduli/`: `Simplex/Basic.lean`
+- **Files:** under `Geometry/Symplectic/Floer/Moduli/`: `Simplex/`
   (the simplicial set $\mathcal{JH}$ of families of almost complex
   structures and Hamiltonians, and the broken flow lines on a simplex),
   `Orbit.lean` (capped periodic orbits $\mathcal P_H$ with their action
