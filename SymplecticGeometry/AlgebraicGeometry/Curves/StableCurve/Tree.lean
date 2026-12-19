@@ -649,6 +649,30 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
   exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
     hd).elim hfst hsnd
 
+/-- The flag point on the first end of a node toward its second end is the point of the node on
+the first end. -/
+theorem flagPointToward_data_fst_data_snd (f : C.Flag) :
+    C.flagPointToward (C.data.fst f) (C.data.snd f) = (fstPoint C.data f).2 := by
+  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
+    rw [serreGraph_src, flagPoint_false, fstPoint_def]
+  have ht : (serreGraph C.data).tgt (f, false) = C.data.snd f := by
+    rw [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
+      Bool.not_false, flagPoint_true, sndPoint_def]
+  rw [flagPointToward_eq_flagPoint hs (hs ▸ ht ▸ SerreGraph.crosses_src_tgt
+    (by rw [hs, ht]; exact data_fst_ne_data_snd f)), flagPoint_false]
+
+/-- The flag point on the second end of a node toward its first end is the point of the node on
+the second end. -/
+theorem flagPointToward_data_snd_data_fst (f : C.Flag) :
+    C.flagPointToward (C.data.snd f) (C.data.fst f) = (sndPoint C.data f).2 := by
+  have hs : (serreGraph C.data).src (f, true) = C.data.snd f := by
+    rw [serreGraph_src, flagPoint_true, sndPoint_def]
+  have ht : (serreGraph C.data).tgt (f, true) = C.data.fst f := by
+    rw [SerreGraph.tgt_def (serreGraph C.data) (f, true), serreGraph_rev, serreGraph_src,
+      Bool.not_true, flagPoint_false, fstPoint_def]
+  rw [flagPointToward_eq_flagPoint hs (hs ▸ ht ▸ SerreGraph.crosses_src_tgt
+    (by rw [hs, ht]; exact (data_fst_ne_data_snd f).symm)), flagPoint_true]
+
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     C.pointToward v i ∈ C.marking.specialPoints v := by
