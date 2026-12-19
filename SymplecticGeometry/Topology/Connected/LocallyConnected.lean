@@ -36,7 +36,6 @@ theorem ContinuousEval.eventually_forall_mem_connectedComponent {𝓕 X Y : Type
     [FunLike 𝓕 X Y] [TopologicalSpace 𝓕] [TopologicalSpace X] [TopologicalSpace Y]
     [ContinuousEval 𝓕 X Y] [CompactSpace X] [LocallyConnectedSpace Y] (f : 𝓕) :
     ∀ᶠ g in 𝓝 f, ∀ x, g x ∈ connectedComponent (f x) := by
-  have := ConnectedComponents.discreteTopology_iff.2 fun y : Y ↦ isOpen_connectedComponent
   have hc : Continuous fun p : 𝓕 × X ↦
       ((p.1 p.2 : ConnectedComponents Y), (f p.2 : ConnectedComponents Y)) :=
     (ConnectedComponents.continuous_coe.comp continuous_eval).prodMk
