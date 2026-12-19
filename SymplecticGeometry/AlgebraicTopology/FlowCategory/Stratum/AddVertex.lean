@@ -33,6 +33,10 @@ the same cut pairs [Pardon2016, §7.1].
   `s`, except at that index, where `Stratum.isFace_factor_addVertex`
   makes the factor of `s` the source of a face map into the factor of `s.addVertex hv`, its source
   `Triple.face` (`Stratum.factor_eq_face_factor_addVertex`).
+* `Stratum.addVertex_comm`: adding two vertices in either order gives the same stratum.
+  `Stratum.addVertexIndex_addVertex` and `Stratum.val_indexAbove_addVertex` say how adding one
+  vertex changes the factor and the index of the other, and `Stratum.factor_addVertex_comm` and
+  `Stratum.factors_addVertex_addVertex_of_lt` give the factors of the result.
 
 ## References
 
@@ -378,6 +382,136 @@ lemma factors_addVertex_of_eq_append {pre post : List (Triple P)} {u : Triple P}
       pre ++ (s.addVertex hv).factor (s.addVertexIndex hv) :: post := by
   rw [factors_addVertex, hs, ← hpre, List.take_left' rfl, List.drop_length_add_append,
     List.drop_succ_cons, List.drop_zero]
+
+/-- The factors of `s.addVertex hv` up to the one that receives `v` are those of `s`. -/
+lemma take_factors_addVertex_of_le {c : ℕ} (hc : c ≤ s.addVertexIndex hv) :
+    (s.addVertex hv).factors.take c = s.factors.take c := by
+  rw [factors_addVertex, List.take_append_of_le_length (by simpa using hc), List.take_take,
+    min_eq_left hc]
+
+/-- The factors of `s.addVertex hv` after the one that receives `v` are those of `s`. -/
+lemma drop_factors_addVertex_of_lt {d : ℕ} (hd : (s.addVertexIndex hv : ℕ) < d) :
+    (s.addVertex hv).factors.drop d = s.factors.drop d := by
+  have hc : (s.addVertexIndex hv : ℕ) ≤ s.m := (s.addVertexIndex hv).isLt.le
+  rw [factors_addVertex, List.drop_append, List.drop_eq_nil_of_le (by simp; omega),
+    List.nil_append, List.length_take, length_factors, min_eq_left hc,
+    show d - s.addVertexIndex hv = d - s.addVertexIndex hv - 1 + 1 by omega, List.drop_succ_cons,
+    List.drop_drop]
+  congr 1; omega
+
+/-- The factors of `s.addVertex hv` before the one that receives `v` are those of `s`. -/
+@[simp]
+lemma take_factors_addVertex :
+    (s.addVertex hv).factors.take (s.addVertexIndex hv) =
+      s.factors.take (s.addVertexIndex hv) :=
+  s.take_factors_addVertex_of_le hv le_rfl
+
+/-- The factors of `s.addVertex hv` after the one that receives `v` are those of `s`. -/
+@[simp]
+lemma drop_factors_addVertex :
+    (s.addVertex hv).factors.drop (s.addVertexIndex hv + 1) =
+      s.factors.drop (s.addVertexIndex hv + 1) :=
+  s.drop_factors_addVertex_of_lt hv (Nat.lt_succ_self _)
+
+/-- The factor `s.addVertexIndex hv` starts at a kept vertex below `v`. -/
+lemma j_a_castSucc_addVertexIndex_lt : s.j (s.a (s.addVertexIndex hv).castSucc) < v :=
+  (s.j_lt_iff_lt_indexAbove hv _).2 (s.a_addVertexIndex_lt_indexAbove hv)
+
+/-- The factor `s.addVertexIndex hv` ends at a kept vertex above `v`. -/
+lemma lt_j_a_succ_addVertexIndex : v < s.j (s.a (s.addVertexIndex hv).succ) :=
+  lt_of_le_of_ne (not_lt.1 fun h ↦ (s.indexAbove_le_a_addVertexIndex hv).not_gt
+    ((s.j_lt_iff_lt_indexAbove hv _).1 h)) fun h ↦ hv (h ▸ s.j_mem_vertices _)
+
+/-- The factor that receives `v` is the factor whose end vertices surround `v`. -/
+lemma addVertexIndex_eq_of_j_lt_of_lt_j {c : Fin s.m} (h₀ : s.j (s.a c.castSucc) < v)
+    (h₁ : v < s.j (s.a c.succ)) : s.addVertexIndex hv = c :=
+  (s.addVertexIndex_eq_iff hv c).2 ⟨(s.j_lt_iff_lt_indexAbove hv _).1 h₀,
+    not_lt.1 fun h ↦ h₁.not_gt ((s.j_lt_iff_lt_indexAbove hv _).2 h)⟩
+
+/-! ### Two added vertices -/
+
+variable {w : Fin (t.n + 1)} (hw : w ∉ s.vertices)
+include hw
+
+/-- Adding a vertex `v` does not change the factor that receives another vertex `w`. -/
+lemma addVertexIndex_addVertex (hw' : w ∉ (s.addVertex hv).vertices) :
+    (s.addVertex hv).addVertexIndex hw' = s.addVertexIndex hw :=
+  (s.addVertex hv).addVertexIndex_eq_of_j_lt_of_lt_j hw'
+    ((s.j_addVertex_succAbove hv _).trans_lt (s.j_a_castSucc_addVertexIndex_lt hw))
+    ((s.lt_j_a_succ_addVertexIndex hw).trans_eq (s.j_addVertex_succAbove hv _).symm)
+
+/-- The index of a vertex that is not kept grows with the vertex. -/
+lemma indexAbove_le_indexAbove (hvw : v ≤ w) : s.indexAbove hv ≤ s.indexAbove hw :=
+  Fin.find_mono fun _ h ↦ hvw.trans_lt h
+
+/-- Adding a vertex `v` moves the index of another vertex `w` up by one if `v < w`, and leaves
+it if `w < v`. -/
+lemma val_indexAbove_addVertex (hw' : w ∉ (s.addVertex hv).vertices) :
+    ((s.addVertex hv).indexAbove hw' : ℕ) = s.indexAbove hw + if v < w then 1 else 0 := by
+  have hvw : v ≠ w := fun h ↦ hw' (by simp [h])
+  have hle : v < w → (s.indexAbove hv : ℕ) ≤ s.indexAbove hw := fun h ↦
+    Fin.le_def.1 (s.indexAbove_le_indexAbove hv hw h.le)
+  have hge : w < v → (s.indexAbove hw : ℕ) ≤ s.indexAbove hv := fun h ↦
+    Fin.le_def.1 (s.indexAbove_le_indexAbove hw hv h.le)
+  have hi : (s.indexAbove hw : ℕ) + (if v < w then 1 else 0) < s.ℓ + 1 + 1 := by
+    split_ifs <;> omega
+  suffices (s.addVertex hv).indexAbove hw' = ⟨_, hi⟩ from congrArg Fin.val this
+  refine ((s.addVertex hv).indexAbove_eq_iff hw' _).2 fun k ↦ ?_
+  have hvw' := Fin.val_ne_of_ne hvw
+  refine Iff.trans ?_ (Fin.lt_def.trans (by rw [Fin.val_mk])).symm
+  rcases Fin.eq_self_or_eq_succAbove (s.indexAbove hv).castSucc k with rfl | ⟨k, rfl⟩
+  · rw [j_addVertex_indexAbove, Fin.val_castSucc]
+    simp only [Fin.lt_def] at hle hge ⊢
+    split_ifs <;> omega
+  · rw [j_addVertex_succAbove, s.j_lt_iff_lt_indexAbove hw]
+    have hkv := s.j_lt_iff_lt_indexAbove hv k
+    have := Fin.val_ne_of_ne fun h : s.j k = v ↦ hv (h ▸ s.j_mem_vertices k)
+    have := Fin.val_ne_of_ne fun h : s.j k = w ↦ hw (h ▸ s.j_mem_vertices k)
+    have hkw := s.j_lt_iff_lt_indexAbove hw k
+    simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succAbove] at hkv hkw hle hge ⊢
+    split_ifs <;> omega
+
+/-- Two vertices added to a stratum, one after the other, give the same stratum in either
+order. -/
+theorem addVertex_comm (hw' : w ∉ (s.addVertex hv).vertices)
+    (hv' : v ∉ (s.addVertex hw).vertices) :
+    (s.addVertex hv).addVertex hw' = (s.addVertex hw).addVertex hv' :=
+  ext_of_vertices_cuts (by simp only [vertices_addVertex, Set.insert_comm]) (by simp)
+
+/-- `Stratum.addVertex_comm`, factor by factor: the factors of the two strata are equal at each
+index. -/
+lemma factor_addVertex_comm (hw' : w ∉ (s.addVertex hv).vertices)
+    (hv' : v ∉ (s.addVertex hw).vertices) (i : Fin s.m) :
+    ((s.addVertex hv).addVertex hw').factor i = ((s.addVertex hw).addVertex hv').factor i := by
+  have := s.addVertex_comm hv hw hw' hv'
+  grind
+
+/-- The factors of the stratum with two added vertices `v` and `w` in different factors
+`c < d` of `s`: those of `s`, except the `c`-th, which is that of `s.addVertex hv`, and the
+`d`-th, which is that of `s.addVertex hw`. -/
+lemma factors_addVertex_addVertex_of_lt (hw' : w ∉ (s.addVertex hv).vertices)
+    (hv' : v ∉ (s.addVertex hw).vertices) (hcd : s.addVertexIndex hv < s.addVertexIndex hw) :
+    ((s.addVertex hv).addVertex hw').factors =
+      s.factors.take (s.addVertexIndex hv) ++ (s.addVertex hv).factor (s.addVertexIndex hv) ::
+        ((s.factors.drop (s.addVertexIndex hv + 1)).take
+            (s.addVertexIndex hw - (s.addVertexIndex hv + 1)) ++
+          (s.addVertex hw).factor (s.addVertexIndex hw) ::
+            s.factors.drop (s.addVertexIndex hw + 1)) := by
+  have : (s.addVertexIndex hv : ℕ) < s.addVertexIndex hw := hcd
+  have hd : (s.addVertex hv).addVertexIndex hw' = s.addVertexIndex hw :=
+    s.addVertexIndex_addVertex hv hw hw'
+  have hc : (s.addVertex hw).addVertexIndex hv' = s.addVertexIndex hv :=
+    s.addVertexIndex_addVertex hw hv hv'
+  rw [← ((s.addVertex hv).addVertex hw').take_append_factor_cons_append_factor_cons_drop hcd,
+    (s.addVertex hv).take_factors_addVertex_of_le hw' (by omega),
+    s.take_factors_addVertex_of_le hv le_rfl, List.take_drop,
+    (s.addVertex hv).take_factors_addVertex_of_le hw' (by omega), ← List.take_drop,
+    s.drop_factors_addVertex_of_lt hv (by omega),
+    (s.addVertex hv).drop_factors_addVertex_of_lt hw' (by omega),
+    s.drop_factors_addVertex_of_lt hv (by omega),
+    (s.addVertex hv).factor_addVertex_of_lt hw' (c := s.addVertexIndex hv) (hd ▸ hcd),
+    s.factor_addVertex_comm hv hw hw' hv',
+    (s.addVertex hw).factor_addVertex_of_gt hv' (c := s.addVertexIndex hw) (hc ▸ hcd)]
 
 end Stratum
 
