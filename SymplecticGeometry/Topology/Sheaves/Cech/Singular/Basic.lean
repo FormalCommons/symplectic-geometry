@@ -66,6 +66,11 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso` for evaluation in
   degree `q`, and lets results on alternating coface map complexes, such as Tau Ceti's
   `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row.
+  Its components keep the factor at each tuple
+  (`pi_π_f_cechSingularBicomplexRowIso_hom_f_apply`,
+  `cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply`), and elements of the
+  terms of the cosimplicial module are compared through their factors by
+  `cechSingularCosimplicial_obj_X_ext`.
 * `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
   singular differential in bidegree `(p, q)`.
 * `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
@@ -418,7 +423,6 @@ lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
 /-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
 tuple `a`: it sends the component `(cechSingularBicomplexπ L U p a).f q x` of an element `x` of
 the double complex to the component of the product at `a`. -/
-@[simp]
 lemma pi_π_f_cechSingularBicomplexRowIso_hom_f_apply (q p : ℕ) (a : Fin (p + 1) → ι)
     (x : ((cechSingularBicomplex L U).X p).X q) :
     (Pi.π (fun a : Fin (p + 1) → ι ↦ restrictCochainComplex L (openCoverTupleIntersection U a))
@@ -430,7 +434,6 @@ lemma pi_π_f_cechSingularBicomplexRowIso_hom_f_apply (q p : ℕ) (a : Fin (p + 
 
 /-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
 factor at each tuple `a`. -/
-@[simp]
 lemma cechSingularBicomplexπ_f_cechSingularBicomplexRowIso_inv_f_apply (q p : ℕ)
     (a : Fin (p + 1) → ι) (x : ((cechSingularCosimplicial L U).obj ⦋p⦌).X q) :
     (cechSingularBicomplexπ L U p a).f q ((cechSingularBicomplexRowIso L U q).inv.f p x) =

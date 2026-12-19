@@ -47,7 +47,10 @@ a member of the family for each small simplex) and
 `TauCeti.TopCat.openCoverSmallSingularAugmentationRowHomotopyEquiv` (the homotopy equivalence of a
 row that it gives), in `AlgebraicTopology/Singular/Cech/SmallChains.lean`. Here the extra
 codegeneracy is not the image of one under a functor, since its components choose an index for
-each simplex separately; it is built from values on simplices and checked on them.
+each simplex separately; it is built from values on simplices and checked on them. The augmented
+row is the cosimplicial module of `cechSingularCosimplicial` in degree `q`, while
+`cechSingularExtraCodegeneracy` and `cechSingularSmallRetraction` act on the terms of the double
+complex, so the extra codegeneracy reads them through `cechSingularBicomplexRowIso`.
 
 The proof of `quasiIso_cechSingularAugmentation` follows Tau Ceti's
 `TauCeti.TopCat.quasiIso_openCoverSingularTotalAugmentation`
@@ -265,7 +268,8 @@ lemma cechSingularBicomplexπ_f_cechSingularSmallCoaugmentation_f_apply (a : Fin
     (cechSingularSmallCoaugmentation_π L U a)
 
 /-- The value on a simplex of `Y` of the component at `b` of an element of a term of
-`cechSingularCosimplicial`, depends only on the tuple `b`. -/
+`cechSingularCosimplicial` depends only on the tuple `b`: the cosimplicial counterpart of
+`restrictCochainComplexValue_cechSingularBicomplexπ_congr`. -/
 lemma restrictCochainComplexValue_pi_π_congr {p q : ℕ}
     {b b' : Fin (p + 1) → ι} (e : b = b') (σ : (TopCat.toSSet.obj Y) _⦋q⦌)
     (hb : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
