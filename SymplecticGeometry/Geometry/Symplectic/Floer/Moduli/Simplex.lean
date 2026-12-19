@@ -35,7 +35,8 @@ asks for it, so that the data can be handed to Tau Ceti's theorems. Tau Ceti's
 manifold of parameters. Since the families are indexed by
 the simplex alone, two families are equal exactly when their data are (`Floer.JHSimplex.ext`);
 smoothness is asked of an extension to `Fin n → ℝ`, which `ContDiffOn` sees only on the simplex.
-A family pulls back along `simplexCoordsMap f` (`Floer.JHSimplex.pullback`), functorially,
+A family pulls back along `simplexCoordsMap f.toOrderHom`, for a morphism `f` of
+`SimplexCategory` (`Floer.JHSimplex.pullback`), functorially,
 and the families form the simplicial set `Floer.jh ω`. The number `Floer.JHSimplex.variation σ`
 is the sum over the coordinates of the suprema of the partial derivatives of `H` along the
 simplex.
@@ -141,40 +142,43 @@ theorem compatible_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) :
   σ.compatible i
 
 /-- The **pullback** of a family of Floer data over the `n`-simplex along the affine map
-`simplexCoordsMap f` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family over the
-`m`-simplex whose data at `x` are those of `σ` at `simplexCoordsMap f x`. Its vertex `i` carries
-the data of `σ` at the vertex `f i` (`vertexJ_pullback`, `vertexH_pullback`). -/
+`simplexCoordsMap f.toOrderHom` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family
+over the `m`-simplex whose data at `x` are those of `σ` at `simplexCoordsMap f.toOrderHom x`. Its
+vertex `i` carries the data of `σ` at the vertex `f i` (`vertexJ_pullback`, `vertexH_pullback`). -/
 noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n) :
     JHSimplex ω m where
-  J x := σ.J (simplexCoordsRestrict f x)
-  H x := σ.H (simplexCoordsRestrict f x)
+  J x := σ.J (simplexCoordsRestrict f.toOrderHom x)
+  H x := σ.H (simplexCoordsRestrict f.toOrderHom x)
   tames x := σ.tames _
   periodic x := σ.periodic _
   exists_contDiffOn_J := by
     obtain ⟨J', hJ', hJ⟩ := σ.exists_contDiffOn_J
-    refine ⟨fun z ↦ J' (simplexCoordsMap f z), fun x ↦ ?_, fun α ↦ ?_⟩
+    refine ⟨fun z ↦ J' (simplexCoordsMap f.toOrderHom z), fun x ↦ ?_, fun α ↦ ?_⟩
     · simpa only [coe_simplexCoordsRestrict] using
-        hJ' (simplexCoordsRestrict f x)
+        hJ' (simplexCoordsRestrict f.toOrderHom x)
     exact Floer.contDiffOn_almostComplexInChartAt_comp
-      (J := fun z ↦ (J' z).almostComplexStructureAt) (hJ α) (contDiff_simplexCoordsMap f)
-      fun q hq ↦ ⟨mapsTo_simplexCoordsMap f hq.1, hq.2⟩
+      (J := fun z ↦ (J' z).almostComplexStructureAt) (hJ α)
+      (contDiff_simplexCoordsMap f.toOrderHom) fun q hq ↦
+        ⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1, hq.2⟩
   exists_contMDiffOn_H := by
     obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-    refine ⟨fun z ↦ H' (simplexCoordsMap f z), fun x ↦ ?_, ?_⟩
+    refine ⟨fun z ↦ H' (simplexCoordsMap f.toOrderHom z), fun x ↦ ?_, ?_⟩
     · simpa only [coe_simplexCoordsRestrict] using
-        hH' (simplexCoordsRestrict f x)
+        hH' (simplexCoordsRestrict f.toOrderHom x)
     have hg : ContMDiff (𝓘(ℝ, (Fin m → ℝ) × ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I)
         (⊤ : ℕ∞)
-        (fun q : ((Fin m → ℝ) × ℝ) × M ↦ ((simplexCoordsMap f q.1.1, q.1.2), q.2)) :=
-      ((contDiff_simplexCoordsMap f).prodMap contDiff_id).contMDiff.prodMap contMDiff_id
+        (fun q : ((Fin m → ℝ) × ℝ) × M ↦
+          ((simplexCoordsMap f.toOrderHom q.1.1, q.1.2), q.2)) :=
+      ((contDiff_simplexCoordsMap f.toOrderHom).prodMap contDiff_id).contMDiff.prodMap
+        contMDiff_id
     exact hH.comp hg.contMDiffOn fun q hq ↦
-      ⟨⟨mapsTo_simplexCoordsMap f hq.1.1, mem_univ _⟩, mem_univ _⟩
+      ⟨⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1.1, mem_univ _⟩, mem_univ _⟩
   eventually_J_eq i := by
     simpa only [simplexCoordsRestrict_vertex] using
-      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_J_eq _)
+      (tendsto_simplexCoordsRestrict_vertex f.toOrderHom i).eventually (σ.eventually_J_eq _)
   eventually_H_eq i := by
     simpa only [simplexCoordsRestrict_vertex] using
-      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_H_eq _)
+      (tendsto_simplexCoordsRestrict_vertex f.toOrderHom i).eventually (σ.eventually_H_eq _)
   compatible i := by
     simpa only [simplexCoordsRestrict_vertex] using σ.compatible (f.toOrderHom i)
   nondegenerate i := by
@@ -182,12 +186,14 @@ noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (
 
 @[simp]
 theorem pullback_J (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n)
-    (x : orderPolytope (Fin m)) : (σ.pullback f).J x = σ.J (simplexCoordsRestrict f x) :=
+    (x : orderPolytope (Fin m)) :
+    (σ.pullback f).J x = σ.J (simplexCoordsRestrict f.toOrderHom x) :=
   (rfl)
 
 @[simp]
 theorem pullback_H (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (σ : JHSimplex ω n)
-    (x : orderPolytope (Fin m)) : (σ.pullback f).H x = σ.H (simplexCoordsRestrict f x) :=
+    (x : orderPolytope (Fin m)) :
+    (σ.pullback f).H x = σ.H (simplexCoordsRestrict f.toOrderHom x) :=
   (rfl)
 
 @[simp]

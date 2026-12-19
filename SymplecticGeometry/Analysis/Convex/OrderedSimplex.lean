@@ -6,21 +6,25 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
-public import Mathlib.AlgebraicTopology.SimplexCategory.Defs
+public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Data.Fin.Tuple.Spacing
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
+public import TauCeti.Geometry.Convex.FullSimplex
+import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import TauCeti.LinearAlgebra.Fin.PartialSums
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Ordered coordinates on the simplex
 
-This file describes the vertices of the `n`-simplex in ordered coordinates and the action of
-`SimplexCategory` on it by affine maps. In these coordinates the simplex is Tau Ceti's order
+This file describes the vertices of the `n`-simplex in ordered coordinates and the affine maps
+between simplices given by maps of vertices. In these coordinates the simplex is Tau Ceti's order
 polytope `TauCeti.orderPolytope (Fin n)`, the set of `x : Fin n → ℝ` with
 `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`; it is convex and compact with nonempty interior
 (`TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope` and
@@ -29,9 +33,10 @@ Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coo
 to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
 all coordinates `1`.
 
-A morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory` gives the affine map
-`simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`.
-It is defined on the whole space, so that it is smooth, and it maps `orderPolytope (Fin m)` into
+A map of vertices `f : Fin (m + 1) → Fin (n + 1)`, monotone or not, gives the affine map
+`simplexCoordsMap f : (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` that sends vertex `i` to vertex `f i`; a
+morphism `f` of `SimplexCategory` acts through `simplexCoordsMap f.toOrderHom`. It is defined
+on the whole space, so that it is smooth, and it maps `orderPolytope (Fin m)` into
 `orderPolytope (Fin n)` (`mapsTo_simplexCoordsMap`). These maps are functorial
 (`simplexCoordsMap_id`, `simplexCoordsMap_comp`).
 
@@ -50,6 +55,16 @@ injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `orderPolytope (F
 nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
 `sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`).
 
+So the simplex is the convex hull of its vertices (`convexHull_range_simplexVertex`), and the
+barycentric coordinates give a homeomorphism `orderPolytopeHomeomorphStdSimplex n` with Mathlib's
+standard simplex `Convexity.StdSimplex ℝ (Fin (n + 1))`, which sends vertex `i` to the point mass
+at `i` and intertwines `simplexCoordsRestrict f` with `Convexity.StdSimplex.map f`. Finally, the
+affine map `simplexCoordsToCorner n` keeps the barycentric coordinates of the vertices other
+than `0`, and so passes to Tau Ceti's corner coordinates: it sends vertex `i` to vertex `i` of
+`TauCeti.fullSimplex n` (`simplexCoordsToCorner_simplexVertex`) and conjugates
+`simplexCoordsMap f` to `TauCeti.simplexMapAmbient f`, for the same `f`
+(`simplexCoordsToCorner_simplexCoordsMap`).
+
 The ordered coordinates are those in which families of data over simplices are written in Floer
 theory, for instance the families of Floer data that index the thickened moduli spaces of Floer
 trajectories.
@@ -58,7 +73,9 @@ trajectories.
 
 * `simplexVertex n i`;
 * `simplexCoordsToBary n`, `baryToSimplexCoords n`;
-* `simplexCoordsMap f`, and its restriction `simplexCoordsRestrict f` to the simplices.
+* `simplexCoordsMap f`, and its restriction `simplexCoordsRestrict f` to the simplices;
+* `orderPolytopeHomeomorphStdSimplex n`;
+* `simplexCoordsToCorner n`.
 
 ## References
 
@@ -68,7 +85,7 @@ trajectories.
 
 public section
 
-open CategoryTheory Finset Set TauCeti
+open Convexity Finset Set TauCeti
 
 namespace SymplecticGeometry
 
@@ -226,28 +243,39 @@ theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ
       (monotone_filter_right _ fun i _ h ↦ by omega)
       fun i _ _ ↦ hy₀ i
 
-/-! ### The affine maps of morphisms of `SimplexCategory` -/
+/-! ### The affine maps of maps of vertices -/
 
-/-- The affine map `(Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of
-`SimplexCategory`: in barycentric coordinates it is `FunOnFinite.linearMap ℝ ℝ f`, so it sends
-the vertex `i` to the vertex `f i` (`simplexCoordsMap_vertex`). -/
-noncomputable def simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+/-- The affine map `(Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ)` of a map of vertices
+`f : Fin (m + 1) → Fin (n + 1)`: in barycentric coordinates it is `FunOnFinite.linearMap ℝ ℝ f`,
+so it sends the vertex `i` to the vertex `f i` (`simplexCoordsMap_vertex`). For a morphism
+`f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`, take `simplexCoordsMap f.toOrderHom`. -/
+noncomputable def simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
     (Fin m → ℝ) →ᵃ[ℝ] (Fin n → ℝ) :=
   (baryToSimplexCoords n).toAffineMap.comp
-    ((FunOnFinite.linearMap ℝ ℝ f.toOrderHom).toAffineMap.comp (simplexCoordsToBary m))
+    ((FunOnFinite.linearMap ℝ ℝ f).toAffineMap.comp (simplexCoordsToBary m))
 
-theorem simplexCoordsMap_apply {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (x : Fin m → ℝ) : simplexCoordsMap f x =
-      baryToSimplexCoords n (FunOnFinite.linearMap ℝ ℝ f.toOrderHom (simplexCoordsToBary m x)) :=
+theorem simplexCoordsMap_apply {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (x : Fin m → ℝ) :
+    simplexCoordsMap f x =
+      baryToSimplexCoords n (FunOnFinite.linearMap ℝ ℝ f (simplexCoordsToBary m x)) :=
   (rfl)
 
+/-- The barycentric coordinates of `simplexCoordsMap f x` are those of `x` summed over the
+fibres of `f`. -/
+theorem simplexCoordsToBary_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
+    (x : Fin m → ℝ) : simplexCoordsToBary n (simplexCoordsMap f x) =
+      FunOnFinite.linearMap ℝ ℝ f (simplexCoordsToBary m x) := by
+  classical
+  rw [simplexCoordsMap_apply, simplexCoordsToBary_baryToSimplexCoords]
+  simp only [FunOnFinite.linearMap_apply_apply]
+  rw [sum_fiberwise univ f (simplexCoordsToBary m x), sum_simplexCoordsToBary]
+
 @[simp]
-theorem simplexCoordsMap_vertex {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (i : Fin (m + 1)) : simplexCoordsMap f (simplexVertex m i) = simplexVertex n (f.toOrderHom i) :=
-  by rw [simplexCoordsMap_apply, simplexCoordsToBary_simplexVertex, FunOnFinite.linearMap_piSingle,
+theorem simplexCoordsMap_vertex {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) (i : Fin (m + 1)) :
+    simplexCoordsMap f (simplexVertex m i) = simplexVertex n (f i) := by
+  rw [simplexCoordsMap_apply, simplexCoordsToBary_simplexVertex, FunOnFinite.linearMap_piSingle,
     baryToSimplexCoords_single]
 
-theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
     MapsTo (simplexCoordsMap f) (orderPolytope (Fin m)) (orderPolytope (Fin n)) := fun x hx ↦ by
   rw [simplexCoordsMap_apply]
   exact baryToSimplexCoords_mem_orderPolytope (fun i ↦ by
@@ -258,28 +286,23 @@ theorem mapsTo_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ Simple
 
 @[simp]
 theorem simplexCoordsMap_id (n : ℕ) :
-    simplexCoordsMap (𝟙 (SimplexCategory.mk n)) = AffineMap.id ℝ (Fin n → ℝ) := by
+    simplexCoordsMap (id : Fin (n + 1) → Fin (n + 1)) = AffineMap.id ℝ (Fin n → ℝ) := by
   ext x : 1
-  rw [simplexCoordsMap_apply, SimplexCategory.id_toOrderHom, OrderHom.id_coe,
-    FunOnFinite.linearMap_id, LinearMap.id_apply, baryToSimplexCoords_simplexCoordsToBary,
-    AffineMap.id_apply]
+  rw [simplexCoordsMap_apply, FunOnFinite.linearMap_id, LinearMap.id_apply,
+    baryToSimplexCoords_simplexCoordsToBary, AffineMap.id_apply]
 
-theorem simplexCoordsMap_comp {m n p : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (g : SimplexCategory.mk n ⟶ SimplexCategory.mk p) :
-    simplexCoordsMap (f ≫ g) = (simplexCoordsMap g).comp (simplexCoordsMap f) := by
+theorem simplexCoordsMap_comp {m n p : ℕ} (f : Fin (m + 1) → Fin (n + 1))
+    (g : Fin (n + 1) → Fin (p + 1)) :
+    simplexCoordsMap (g ∘ f) = (simplexCoordsMap g).comp (simplexCoordsMap f) := by
   ext x : 1
-  have hsum : ∑ i, FunOnFinite.linearMap ℝ ℝ f.toOrderHom (simplexCoordsToBary m x) i = 1 := by
-    simp
-  rw [AffineMap.comp_apply, simplexCoordsMap_apply f, simplexCoordsMap_apply g,
-    simplexCoordsToBary_baryToSimplexCoords hsum, simplexCoordsMap_apply,
-    SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, FunOnFinite.linearMap_comp,
-    LinearMap.comp_apply]
+  rw [AffineMap.comp_apply, simplexCoordsMap_apply g, simplexCoordsToBary_simplexCoordsMap,
+    simplexCoordsMap_apply, FunOnFinite.linearMap_comp, LinearMap.comp_apply]
 
-theorem continuous_simplexCoordsMap {m n : ℕ}
-    (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) : Continuous (simplexCoordsMap f) :=
+theorem continuous_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1)) :
+    Continuous (simplexCoordsMap f) :=
   (simplexCoordsMap f).continuous_of_finiteDimensional
 
-theorem contDiff_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+theorem contDiff_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
     {k : WithTop ℕ∞} : ContDiff ℝ k (simplexCoordsMap f) :=
   (⟨simplexCoordsMap f, continuous_simplexCoordsMap f⟩ :
     (Fin m → ℝ) →ᴬ[ℝ] (Fin n → ℝ)).contDiff
@@ -294,46 +317,168 @@ variable {m n p : ℕ}
 
 /-- The map `orderPolytope (Fin m) → orderPolytope (Fin n)` that `simplexCoordsMap f` restricts
 to. -/
-noncomputable def simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+noncomputable def simplexCoordsRestrict (f : Fin (m + 1) → Fin (n + 1)) :
     orderPolytope (Fin m) → orderPolytope (Fin n) :=
   (mapsTo_simplexCoordsMap f).restrict _ _ _
 
 @[simp]
-theorem coe_simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (x : orderPolytope (Fin m)) :
+theorem coe_simplexCoordsRestrict (f : Fin (m + 1) → Fin (n + 1)) (x : orderPolytope (Fin m)) :
     (simplexCoordsRestrict f x : Fin n → ℝ) = simplexCoordsMap f x :=
   (rfl)
 
-theorem continuous_simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+theorem continuous_simplexCoordsRestrict (f : Fin (m + 1) → Fin (n + 1)) :
     Continuous (simplexCoordsRestrict f) :=
   (continuous_simplexCoordsMap f).restrict (mapsTo_simplexCoordsMap f)
 
 @[simp]
-theorem simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (i : Fin (m + 1)) :
-    simplexCoordsRestrict f (simplexVertexPt m i) = simplexVertexPt n (f.toOrderHom i) :=
+theorem simplexCoordsRestrict_vertex (f : Fin (m + 1) → Fin (n + 1)) (i : Fin (m + 1)) :
+    simplexCoordsRestrict f (simplexVertexPt m i) = simplexVertexPt n (f i) :=
   Subtype.ext (simplexCoordsMap_vertex f i)
 
 /-- Near the vertex `i` of the `m`-simplex, `simplexCoordsRestrict f` tends to the vertex `f i`
 of the `n`-simplex. -/
-theorem tendsto_simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (i : Fin (m + 1)) :
+theorem tendsto_simplexCoordsRestrict_vertex (f : Fin (m + 1) → Fin (n + 1)) (i : Fin (m + 1)) :
     Filter.Tendsto (simplexCoordsRestrict f) (nhds (simplexVertexPt m i))
-      (nhds (simplexVertexPt n (f.toOrderHom i))) :=
+      (nhds (simplexVertexPt n (f i))) :=
   (continuous_simplexCoordsRestrict f).tendsto' _ _ (simplexCoordsRestrict_vertex f i)
 
 @[simp]
 theorem simplexCoordsRestrict_id (x : orderPolytope (Fin n)) :
-    simplexCoordsRestrict (𝟙 (SimplexCategory.mk n)) x = x :=
+    simplexCoordsRestrict (id : Fin (n + 1) → Fin (n + 1)) x = x :=
   Subtype.ext (by rw [coe_simplexCoordsRestrict, simplexCoordsMap_id, AffineMap.id_apply])
 
-theorem simplexCoordsRestrict_comp (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (g : SimplexCategory.mk n ⟶ SimplexCategory.mk p) (x : orderPolytope (Fin m)) :
-    simplexCoordsRestrict (f ≫ g) x = simplexCoordsRestrict g (simplexCoordsRestrict f x) :=
+theorem simplexCoordsRestrict_comp (f : Fin (m + 1) → Fin (n + 1))
+    (g : Fin (n + 1) → Fin (p + 1)) (x : orderPolytope (Fin m)) :
+    simplexCoordsRestrict (g ∘ f) x = simplexCoordsRestrict g (simplexCoordsRestrict f x) :=
   Subtype.ext (by rw [coe_simplexCoordsRestrict, simplexCoordsMap_comp, AffineMap.comp_apply,
     coe_simplexCoordsRestrict, coe_simplexCoordsRestrict])
 
 end Restrict
+
+/-! ### The standard simplex -/
+
+/-- A point is the combination of the vertices with its barycentric coordinates as weights. -/
+theorem baryToSimplexCoords_eq_sum (n : ℕ) (y : Fin (n + 1) → ℝ) :
+    baryToSimplexCoords n y = ∑ i, y i • simplexVertex n i := by
+  conv_lhs => rw [← univ_sum_single y]
+  rw [map_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← baryToSimplexCoords_single, ← map_smul, ← Pi.single_smul', smul_eq_mul, mul_one]
+
+/-- The simplex `orderPolytope (Fin n)` is the convex hull of its vertices. -/
+theorem convexHull_range_simplexVertex (n : ℕ) :
+    convexHull ℝ (range (simplexVertex n)) = orderPolytope (Fin n) := by
+  refine Subset.antisymm (convexHull_min (range_subset_iff.2 (simplexVertex_mem n))
+    convex_orderPolytope) fun x hx ↦ ?_
+  rw [← baryToSimplexCoords_simplexCoordsToBary n x, baryToSimplexCoords_eq_sum]
+  exact (convex_convexHull ℝ _).sum_mem (fun i _ ↦ simplexCoordsToBary_nonneg hx i)
+    (sum_simplexCoordsToBary n x) fun i _ ↦ subset_convexHull ℝ _ (mem_range_self i)
+
+/-- The homeomorphism between the simplex `orderPolytope (Fin n)` and Mathlib's standard simplex
+`StdSimplex ℝ (Fin (n + 1))` given by the barycentric coordinates `simplexCoordsToBary n`, with
+inverse `baryToSimplexCoords n`. -/
+noncomputable def orderPolytopeHomeomorphStdSimplex (n : ℕ) :
+    orderPolytope (Fin n) ≃ₜ StdSimplex ℝ (Fin (n + 1)) where
+  toFun x :=
+    { weights := Finsupp.equivFunOnFinite.symm (simplexCoordsToBary n x)
+      nonneg := fun i ↦ by simpa using simplexCoordsToBary_nonneg x.property i
+      total := by simp [Finsupp.sum_fintype] }
+  invFun w := ⟨baryToSimplexCoords n w.weights,
+    baryToSimplexCoords_mem_orderPolytope (fun i ↦ w.weights_nonneg i) w.total_of_fintype⟩
+  left_inv x := Subtype.ext (by simp)
+  right_inv w := by
+    ext i
+    simp [simplexCoordsToBary_baryToSimplexCoords w.total_of_fintype]
+  continuous_toFun := (StdSimplex.isEmbedding_toFun_comp_weights ℝ _).continuous_iff.2 <| by
+    simpa [Function.comp_def] using
+      (simplexCoordsToBary n).continuous_of_finiteDimensional.comp continuous_subtypeVal
+  continuous_invFun := Continuous.subtype_mk
+    ((baryToSimplexCoords n).continuous_of_finiteDimensional.comp
+      (StdSimplex.isEmbedding_toFun_comp_weights ℝ _).continuous) _
+
+@[simp]
+theorem orderPolytopeHomeomorphStdSimplex_weights (n : ℕ) (x : orderPolytope (Fin n))
+    (i : Fin (n + 1)) : (orderPolytopeHomeomorphStdSimplex n x).weights i =
+      simplexCoordsToBary n x i :=
+  (rfl)
+
+@[simp]
+theorem coe_orderPolytopeHomeomorphStdSimplex_symm (n : ℕ) (w : StdSimplex ℝ (Fin (n + 1))) :
+    ((orderPolytopeHomeomorphStdSimplex n).symm w : Fin n → ℝ) =
+      baryToSimplexCoords n w.weights :=
+  (rfl)
+
+/-- The vertex `i` of `orderPolytope (Fin n)` corresponds to the point mass at `i`. -/
+@[simp]
+theorem orderPolytopeHomeomorphStdSimplex_simplexVertexPt (n : ℕ) (i : Fin (n + 1)) :
+    orderPolytopeHomeomorphStdSimplex n (simplexVertexPt n i) = StdSimplex.single i := by
+  ext j
+  simp [Pi.single_apply, Finsupp.single_apply, eq_comm]
+
+/-- The homeomorphism `orderPolytopeHomeomorphStdSimplex` intertwines `simplexCoordsRestrict f`
+with Mathlib's `StdSimplex.map f`. -/
+theorem orderPolytopeHomeomorphStdSimplex_simplexCoordsRestrict {m n : ℕ}
+    (f : Fin (m + 1) → Fin (n + 1)) (x : orderPolytope (Fin m)) :
+    orderPolytopeHomeomorphStdSimplex n (simplexCoordsRestrict f x) =
+      (orderPolytopeHomeomorphStdSimplex m x).map f := by
+  classical
+  ext j
+  rw [StdSimplex.weights_map_apply]
+  simp only [orderPolytopeHomeomorphStdSimplex_weights, coe_simplexCoordsRestrict,
+    simplexCoordsToBary_simplexCoordsMap, FunOnFinite.linearMap_apply_apply]
+
+/-! ### Corner coordinates -/
+
+/-- The affine map from ordered coordinates to Tau Ceti's corner coordinates on
+`EuclideanSpace ℝ (Fin n)`, those of `TauCeti.fullSimplex n`: its coordinate `k` is the
+barycentric coordinate `simplexCoordsToBary n x k.succ`. -/
+noncomputable def simplexCoordsToCorner (n : ℕ) : (Fin n → ℝ) →ᵃ[ℝ] EuclideanSpace ℝ (Fin n) :=
+  ((EuclideanSpace.equiv (Fin n) ℝ).symm.toLinearMap ∘ₗ
+    LinearMap.funLeft ℝ ℝ Fin.succ).toAffineMap.comp (simplexCoordsToBary n)
+
+theorem simplexCoordsToCorner_apply (n : ℕ) (x : Fin n → ℝ) (k : Fin n) :
+    simplexCoordsToCorner n x k = simplexCoordsToBary n x k.succ :=
+  (rfl)
+
+/-- `simplexCoordsToCorner n` sends the vertex `i` of `orderPolytope (Fin n)` to the vertex `i`
+of `TauCeti.fullSimplex n`, the image of the point mass at `i` under
+`(TauCeti.fullSimplexEquivStdSimplex n).symm`. -/
+theorem simplexCoordsToCorner_simplexVertex (n : ℕ) (i : Fin (n + 1)) :
+    simplexCoordsToCorner n (simplexVertex n i) =
+      ((fullSimplexEquivStdSimplex n).symm (StdSimplex.single i)).val := by
+  ext k
+  simp [simplexCoordsToCorner_apply, Pi.single_apply, Finsupp.single_apply, eq_comm]
+
+@[simp]
+theorem simplexCoordsToCorner_simplexVertex_zero (n : ℕ) :
+    simplexCoordsToCorner n (simplexVertex n 0) = 0 := by
+  ext k
+  simp [simplexCoordsToCorner_apply, Fin.succ_ne_zero]
+
+@[simp]
+theorem simplexCoordsToCorner_simplexVertex_succ (n : ℕ) (i : Fin n) :
+    simplexCoordsToCorner n (simplexVertex n i.succ) = EuclideanSpace.single i 1 := by
+  ext k
+  simp [simplexCoordsToCorner_apply, Pi.single_apply, eq_comm]
+
+/-- `simplexCoordsToCorner` conjugates `simplexCoordsMap f` to Tau Ceti's
+`TauCeti.simplexMapAmbient f`, for the same map of vertices `f`. -/
+theorem simplexCoordsToCorner_simplexCoordsMap {m n : ℕ} (f : Fin (m + 1) → Fin (n + 1))
+    (x : Fin m → ℝ) :
+    simplexCoordsToCorner n (simplexCoordsMap f x) =
+      simplexMapAmbient f (simplexCoordsToCorner m x) := by
+  classical
+  ext j
+  rw [simplexCoordsToCorner_apply, simplexCoordsToBary_simplexCoordsMap,
+    FunOnFinite.linearMap_apply_apply, simplexMapAmbient_apply]
+  refine sum_congr rfl fun i _ ↦ ?_
+  cases i using Fin.cases with
+  | zero =>
+    have h := sum_simplexCoordsToBary m x
+    rw [Fin.sum_univ_succ] at h
+    simp only [Fin.cons_zero, simplexCoordsToCorner_apply]
+    linarith
+  | succ i => simp [simplexCoordsToCorner_apply]
 
 end SymplecticGeometry
 
