@@ -381,6 +381,7 @@ lemma prodMap_id : prodMap (𝟙 P) (𝟙 Q) = 𝟙 (prodObj P Q) := by
   let := prodContinuousSMul P Q
   unfold prodMap
   simp only [CategoryTheory.Functor.map_id, TopPair.Hom.fst_id, id_tensorHom_id]
+  -- `prodObj P Q` is `of _ _ _` by definition, and `ofHom_id` is stated for `of`.
   exact ofHom_id _ _
 
 @[reassoc]
