@@ -97,7 +97,7 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   as frontier the slice `{0} × ∂W` of the end.
 * `SymplecticGeometry.IsStrongFilling.isCompact_setOfPred_completionHeight_le`: when `W` is compact,
   every sublevel `{f ≤ T}` is compact, and so is the subtype
-  (`SymplecticGeometry.IsStrongFilling.compactSpace_setOf_completionHeight_le`). For `T ≥ 0` the
+  (`SymplecticGeometry.IsStrongFilling.compactSpace_setOfPred_completionHeight_le`). For `T ≥ 0` the
   sublevel is the image of `W` together with a compact slab of the end, and for smaller `T` it is
   a closed subset of `{f ≤ 0}`.
 * `SymplecticGeometry.IsStrongFilling.interior_setOfPred_completionHeight_le`,
@@ -599,7 +599,7 @@ theorem isCompact_setOfPred_completionHeight_le {h : IsStrongFilling σ U Y} (T 
 
 /-- When `W` is compact, every truncation `{f ≤ T}` of the completion, `f = completionHeight`,
 is a compact space. -/
-instance compactSpace_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
+instance compactSpace_setOfPred_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
     CompactSpace {z | h.completionHeight z ≤ T} :=
   isCompact_iff_compactSpace.1 (isCompact_setOfPred_completionHeight_le T)
 
