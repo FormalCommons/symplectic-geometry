@@ -28,7 +28,7 @@ complexes.
 
 * `deformationBoundaryHomeomorph`: the inclusion `D^∂ → D_(I,J,B)`
   (`deformationBoundaryInclusion`), a closed embedding onto `∂ₓD`, as a homeomorphism
-  `D^∂ ≃ₜ ∂ₓD`.
+  `D^∂ ≃ₜ ∂ₓD`, which is `Γ_B`-equivariant (`deformationBoundaryHomeomorph_smul`).
 * `boundaryDeformationPairIso`: the induced isomorphism of `Γ_B`-equivariant pairs between
   `K ↦ (D^∂, D^∂ ∖ Z^∂_(K ∩ ∂X))` and `K ↦ (∂ₓD, ∂ₓD ∖ Z_K)` (`boundaryPairPresheaf`), natural in
   `K`. Followed by the inclusion `∂ₓD ⊆ D_(I,J,B)` (`boundaryPairInclusion`), it is the inclusion
@@ -89,6 +89,14 @@ theorem coe_deformationBoundaryHomeomorph_apply (I : Finset A) {J B : Finset A} 
       𝒜.deformationBoundaryInclusion I hJB p :=
   (rfl)
 
+/-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` is `Γ_B`-equivariant. -/
+theorem deformationBoundaryHomeomorph_smul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (g : (α : B) → Γ α) (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
+    𝒜.deformationBoundaryHomeomorph I hJB (g • p) =
+      g • 𝒜.deformationBoundaryHomeomorph I hJB p :=
+  Subtype.ext ((deformationBoundaryInclusion_deformationAction g p).trans
+    (deformationSpace_smul_def g _).symm)
+
 /-- The inclusion `D^∂_(I,J,B) → D_(I,J,B)` sends the inverse of the homeomorphism
 `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` at a point of `∂ₓD_(I,J,B)` back to that point. -/
 @[simp]
@@ -129,8 +137,7 @@ def boundaryDeformationPairFunctorIso (I : Finset A) {J B : Finset A} (hJB : J �
       refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
         fun p ↦ ?_) ..
       rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
-      exact Subtype.ext ((deformationBoundaryInclusion_deformationAction g p).trans
-        (deformationSpace_smul_def g _).symm)
+      exact 𝒜.deformationBoundaryHomeomorph_smul I hJB g p
 
 /-- The components of the isomorphism of pairs of `K` are the maps of pairs induced by the
 homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)`. -/
