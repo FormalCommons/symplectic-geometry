@@ -405,22 +405,23 @@ variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y 
 
 /-- The endomorphism of the pushforward `p_* F` by which `g` acts, for a map `p` with
 `p ∘ ρ g = p`: on sections over `U`, it identifies `F(p⁻¹ U)` with `F(ρ(g)⁻¹ (p⁻¹ U))` and applies
-the isomorphism of `g`. -/
+the isomorphism of `g`. It is an endomorphism of the underlying presheaf of the sheaf `p_* F`,
+the form that `TopCat.Sheaf.fixedPoints` takes. -/
 def pushforwardAction (hp : ∀ g y, p (ρ g y) = p y) (g : G) :
-    (Presheaf.pushforward _ p).obj F.obj ⟶ (Presheaf.pushforward _ p).obj F.obj :=
-    (Presheaf.pushforwardEq (actionHom_comp_eq p hp g).symm F.obj).hom ≫
-      (Presheaf.Pushforward.comp (actionHom ρ g) p F.obj).hom ≫
-      (Presheaf.pushforward _ p).map (e.iso g).hom
+    ((Sheaf.pushforward _ p).obj F).obj ⟶ ((Sheaf.pushforward _ p).obj F).obj where
+  app U := F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U.unop).symm)) ≫
+    (e.iso g).hom.app (op ((Opens.map p).obj U.unop))
+  naturality U V f := by
+    dsimp only [Sheaf.pushforward_obj_val, Presheaf.pushforward_obj_map]
+    rw [← Category.assoc, ← Functor.map_comp, Category.assoc, ← (e.iso g).hom.naturality,
+      Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc]
+    exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
 
 theorem pushforwardAction_hom_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Opens X) :
     (e.pushforwardAction p hp g).app (op U) =
       F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
-        (e.iso g).hom.app (op ((Opens.map p).obj U)) := by
-  simp only [pushforwardAction, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
-    Presheaf.Pushforward.comp_hom_app]
-  erw [Category.id_comp]
-  -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
-  rfl
+        (e.iso g).hom.app (op ((Opens.map p).obj U)) :=
+  (rfl)
 
 /-- The unit of `G` acts on `p_* F` as the identity. -/
 @[simp]
@@ -438,9 +439,11 @@ theorem pushforwardAction_mul (hp : ∀ g y, p (ρ g y) = p y) (g h : G) :
       e.pushforwardAction p hp h ≫ e.pushforwardAction p hp g := by
   ext U : 2
   rw [NatTrans.comp_app, pushforwardAction_hom_app, pushforwardAction_hom_app,
-    pushforwardAction_hom_app, iso_mul_hom_app, Category.assoc,
-    ← (e.iso h).hom.naturality_assoc, Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc,
-    ← Functor.map_comp_assoc]
+    pushforwardAction_hom_app]
+  -- write the sections of `p_* F` over `U` as those of `F` over `p⁻¹ U`, as they are defined
+  dsimp only [Sheaf.pushforward_obj_val, Presheaf.pushforward_obj_obj, Functor.op_obj]
+  rw [iso_mul_hom_app, Category.assoc, ← (e.iso h).hom.naturality_assoc,
+    Presheaf.pushforward_obj_map, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
   exact congrArg (· ≫ _) (congrArg F.obj.map (Subsingleton.elim _ _))
 
 /-- The action of `G` on the sheaf `p_* F`, as a monoid hom to its endomorphisms. Through
