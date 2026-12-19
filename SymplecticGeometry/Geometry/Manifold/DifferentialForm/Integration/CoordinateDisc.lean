@@ -53,8 +53,8 @@ to any orientation-preserving open embedding, so no comparison with the charts o
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §2.7 (the first Chern number as the integral of a curvature form).
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Proposition 16.6 (integration of top
-  forms through orientation-preserving parametrizations).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Proposition 16.6 (integration
+  of top forms through orientation-preserving parametrizations).
 -/
 
 public section

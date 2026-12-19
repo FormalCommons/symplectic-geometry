@@ -58,8 +58,8 @@ the map of the end piece into the collar; the boundary immersion changes models 
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §3.5, p. 148.
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Chapter 1 (the smooth manifold chart lemma).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218,
+  2013, Chapter 1 (the smooth manifold chart lemma).
 -/
 
 public section

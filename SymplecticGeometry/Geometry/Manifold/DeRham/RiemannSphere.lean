@@ -43,7 +43,7 @@ compact, preconnected, boundaryless, Hausdorff oriented manifold.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
   Theorem 17.21 (the de Rham cohomology of spheres).
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §5.
 -/

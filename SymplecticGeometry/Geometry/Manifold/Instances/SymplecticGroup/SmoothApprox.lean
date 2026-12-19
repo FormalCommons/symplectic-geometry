@@ -28,8 +28,8 @@ group do not import Whitney approximation.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218, 2013, Theorem 6.26
-  (Whitney approximation).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218, 2013, Theorem
+  6.26 (Whitney approximation).
 -/
 
 public section

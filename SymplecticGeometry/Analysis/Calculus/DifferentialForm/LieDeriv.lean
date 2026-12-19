@@ -30,7 +30,8 @@ derivative (`fderivWithin_const_smul_field`). These proofs follow Tau Ceti's
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 14
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 14
 -/
 
 public section

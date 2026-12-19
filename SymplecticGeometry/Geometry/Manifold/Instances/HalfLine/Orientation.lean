@@ -45,8 +45,8 @@ restriction of this orientation carried to Tau Ceti's charted interior
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Chapter 15 (orientations, and the orientation of an open subset).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218,
+  2013, Chapter 15 (orientations, and the orientation of an open subset).
 -/
 
 public section

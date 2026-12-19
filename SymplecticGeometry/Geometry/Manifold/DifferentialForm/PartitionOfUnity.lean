@@ -48,7 +48,8 @@ Ceti's `SmoothPartitionOfUnity.mvfderiv_finsum_smul_pos`.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
   Theorem 6.1.4.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Chapters 2 and 14.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer, 2013, Chapters 2 and
+  14.
 -/
 
 public section

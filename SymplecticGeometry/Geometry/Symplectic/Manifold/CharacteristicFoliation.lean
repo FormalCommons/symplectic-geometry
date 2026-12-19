@@ -90,8 +90,8 @@ example.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4
   (Exercise 3.4.9, characteristic foliations of coisotropic submanifolds)
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Theorem 19.12
-  (the Frobenius theorem)
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Theorem 19.12 (the Frobenius theorem)
 -/
 
 public section
