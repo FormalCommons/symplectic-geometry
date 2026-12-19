@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableDisc
-import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The normal-slice map on a class pushed into the narrow band
@@ -21,8 +20,9 @@ the map `ν_q : (V_q, V_q ∖ S_q) ⟶ (ℝᵐ, ℝᵐ ∖ {0})` and the normal-
 Let `g : Y ⟶ M_{c+ε}` be a continuous map from any space. Its preimages `K = g⁻¹(S_q)` and
 `W = g⁻¹(V_q)` are closed and open in `Y`, with `K ⊆ W`, so excision gives
 `Hₙ(W, W ∖ K) ≅ Hₙ(Y, Y ∖ K)`
-(`TauCeti.MorseOrientation.BandCellChoice.preimageStableDiscExcisionIso`), and `g` restricts to a
-map of pairs `(W, W ∖ K) ⟶ (V_q, V_q ∖ S_q)`
+(`TauCeti.MorseOrientation.BandCellChoice.preimageStableDiscExcisionIso`, an instance of
+`TopPair.singularHomologyExcisionIso`), and `g` restricts to a map of pairs
+`(W, W ∖ K) ⟶ (V_q, V_q ∖ S_q)`
 (`TauCeti.MorseOrientation.BandCellChoice.preimageStableDiscPairMap`). We show that `ρ_q` of the
 image in `Hₘ(M_b, M_a)` of a class `β ∈ Hₘ(Y)` under `g` is obtained from `β` by the map to
 `Hₘ(Y, Y ∖ K)`, the inverse of that excision, and the map of `ν_q ∘ g`
@@ -39,7 +39,7 @@ in `StableDisc.lean`, which does the same for the cell of `q`: `ρ_q` factors th
 normal-slice map `ρ'_q` of the narrow band
 (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_eq_comp`), and the excision maps are
 natural in the excision data (Tau Ceti's `TopPair.interPairMap_comp_excisionMap`), and so are their
-inverses (`TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`).
+inverses (`TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`).
 
 ## References
 
@@ -108,16 +108,22 @@ closed and `K ⊆ W`. -/
 def preimageStableDiscExcisionIso (n : ℕ) :
     (D.preimageStableDiscPair q g).singularHomology R n ≅
       (D.preimageComplStableDiscPair q g).singularHomology R n :=
-  haveI := isIso_singularHomologyMap_excisionMap_of_isClosed_subset R
-    ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
+  singularHomologyExcisionIso R ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
     (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage g.hom.continuous)
     (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n
-  asIso (TopPair.singularHomologyMap (excisionMap _ _) R n)
+
+theorem preimageStableDiscExcisionIso_def (n : ℕ) :
+    D.preimageStableDiscExcisionIso q R g n =
+      singularHomologyExcisionIso R
+        ((D.isOpen_stableDiscNeighborhood q).preimage g.hom.continuous)
+        (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage g.hom.continuous)
+        (preimage_mono (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q))) n :=
+  (rfl)
 
 theorem preimageStableDiscExcisionIso_hom (n : ℕ) :
     (D.preimageStableDiscExcisionIso q R g n).hom =
       TopPair.singularHomologyMap (excisionMap _ _) R n :=
-  (rfl)
+  singularHomologyExcisionIso_hom R _ _ _ n
 
 /-- The inverse of the excision onto `(W, W ∖ K)`, followed by the map of `g` into
 `(V_q, V_q ∖ S_q)`, is the map of `g` into `(M_{c+ε}, M_{c+ε} ∖ S_q)`, followed by the inverse of
@@ -128,13 +134,8 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap (n : ℕ) :
         TopPair.singularHomologyMap (D.preimageStableDiscPairMap q g) R n =
       TopPair.singularHomologyMap (D.preimageComplStableDiscPairMap q g) R n ≫
         (D.stableDiscExcisionIso q R n).inv := by
-  have h₁ := (D.preimageStableDiscExcisionIso q R g n).isIso_hom
-  have h₂ := (D.stableDiscExcisionIso q R n).isIso_hom
-  rw [preimageStableDiscExcisionIso_hom] at h₁
-  rw [stableDiscExcisionIso_hom] at h₂
-  simp only [← IsIso.Iso.inv_hom, preimageStableDiscExcisionIso_hom, stableDiscExcisionIso_hom,
-    preimageStableDiscPairMap_def]
-  exact TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap R g _ _ n
+  rw [preimageStableDiscPairMap_def, preimageStableDiscExcisionIso_def, stableDiscExcisionIso_def]
+  exact singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap R _ _ _ _ _ _ g _ _ n
 
 /-- **The normal-slice map of the narrow band on a class pushed into it.** For a map
 `g : Y ⟶ M_{c+ε}`, the map `Hₘ(Y) ⟶ Hₘ(M_{c+ε}, M_{c-ε})` of `g`, followed by `ρ'_q`, is the map

@@ -7,12 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
+public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
-import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
 /-!
@@ -55,7 +55,8 @@ For `m = 0` the map `ν_q` goes to a point and `V_q = S_q`
 With these pieces, a class of the band is read in the normal slice of `S_q`. Since `V_q` is open in
 `M_{c+ε}` and contains the closed set `S_q`, excision gives
 `Hₙ(V_q, V_q ∖ S_q) ≅ Hₙ(M_{c+ε}, M_{c+ε} ∖ S_q)`
-(`TauCeti.MorseOrientation.BandCellChoice.stableDiscExcisionIso`), and `ν_q` maps
+(`TauCeti.MorseOrientation.BandCellChoice.stableDiscExcisionIso`, an instance of
+`TopPair.singularHomologyExcisionIso`), and `ν_q` maps
 `(V_q, V_q ∖ S_q)` to `(ℝᵐ, ℝᵐ ∖ {0})`
 (`TauCeti.MorseOrientation.BandCellChoice.negativeCoordPairMap`). The normal-slice map of the
 narrow band, `ρ'_q : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`
@@ -554,15 +555,21 @@ homology, since `V_q` is open in `M_{c+ε}` and contains the closed set `S_q`. -
 def stableDiscExcisionIso (n : ℕ) :
     (D.stableDiscNeighborhoodPair q).singularHomology R n ≅
       (D.complStableDiscPair q).singularHomology R n :=
-  haveI := isIso_singularHomologyMap_excisionMap_of_isClosed_subset R
-    (X := TopCat.of {y | f y ≤ c + D.ε}) (D.isOpen_stableDiscNeighborhood q)
-    ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
+  singularHomologyExcisionIso R (X := TopCat.of {y | f y ≤ c + D.ε})
+    (D.isOpen_stableDiscNeighborhood q) ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
     (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)) n
-  asIso (TopPair.singularHomologyMap (excisionMap _ _) R n)
+
+theorem stableDiscExcisionIso_def (n : ℕ) :
+    D.stableDiscExcisionIso q R n =
+      singularHomologyExcisionIso R (X := TopCat.of {y | f y ≤ c + D.ε})
+        (D.isOpen_stableDiscNeighborhood q)
+        ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
+        (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)) n :=
+  (rfl)
 
 theorem stableDiscExcisionIso_hom (n : ℕ) :
     (D.stableDiscExcisionIso q R n).hom = TopPair.singularHomologyMap (excisionMap _ _) R n :=
-  (rfl)
+  singularHomologyExcisionIso_hom R _ _ _ n
 
 /-- The **normal-slice map of the narrow band**
 `ρ'_q : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})` of a critical point `q` of index `m` on the
