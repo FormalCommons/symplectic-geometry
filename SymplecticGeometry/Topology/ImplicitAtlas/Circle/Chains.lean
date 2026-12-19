@@ -218,8 +218,8 @@ lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
 /-- Two points of $E(Y)$ have the same image in $B(Y)$ exactly when they lie in one orbit. -/
 lemma quotientMap_eq_quotientMap_iff {x y : totalSpace P} :
     quotientMap P x = quotientMap P y ↔ ∃ g : Circle, g • y = x := by
-  rw [quotientMap_apply, quotientMap_apply, Quotient.eq, MulAction.orbitRel_apply,
-    MulAction.mem_orbit_iff]
+  rw [quotientMap_apply, quotientMap_apply, eq_comm]
+  exact TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq
 
 lemma coe_quotientMap : ⇑(quotientMap P) = Quotient.mk _ := funext (quotientMap_apply P)
 
