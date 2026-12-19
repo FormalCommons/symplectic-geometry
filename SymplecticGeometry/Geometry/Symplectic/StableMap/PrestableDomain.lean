@@ -123,6 +123,11 @@ theorem mk [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag] [DecidableEq C.Fla
     IsPrestableDomain g C :=
   ⟨_, _, _, _, inferInstance, inferInstance, inferInstance, inferInstance, _, hg⟩
 
+/-- A prestable domain has finitely many components. -/
+theorem finite_ι (h : IsPrestableDomain g C) : Finite C.ι := by
+  obtain ⟨_, -⟩ := h
+  infer_instance
+
 /-- The components of a prestable domain are Hausdorff. -/
 theorem t2Space (h : IsPrestableDomain g C) (i : C.ι) : T2Space (C.X i) := by
   obtain ⟨_, _, _, _, h, -⟩ := h

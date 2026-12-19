@@ -308,8 +308,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   dual graphs, and in the stable range a dual graph that admits no step is
   stable (Tau Ceti's `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`);
   no analytic input is needed. The class of the result does not depend on the order
-  (`stabilize_iso`), which gives
-  `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
+  (`IsPrestableDomain.nonempty_hom_stabilize`), which gives
+  `curveModuli.forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0`.
 - `DeligneMumfordHypothesis g n`: for every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
