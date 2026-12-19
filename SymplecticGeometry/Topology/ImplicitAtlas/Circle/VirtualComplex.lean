@@ -29,7 +29,9 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   `K ⊆ L` (`deformationCirclePairRestriction`), and for `I ⊆ I' ⊆ J' ⊆ J ⊆ B` the comparison map
   of deformation spaces, which commutes with the circle, is a map of these functors
   (`deformationCirclePairArrow`), as Tau Ceti's `deformationPairArrow` is.
-* **Invariant equivariant chains.** For an action `L` of a group `G` on a coefficient object and
+  The comparison map, with no new obstruction coordinates, is packaged as a morphism of `TopCat`,
+  `TauCeti.ImplicitAtlas.Core.deformationMapHom`, in the namespace of Tau Ceti's atlases.
+* **Invariant equivariant chains.** For an action `L` of a monoid `G` on a coefficient object and
   an action `P` of `G` on a circle pair, the limit of `circleChains.diagonalAction L P` is the
   complex of `G`-invariant equivariant chains; it is a functor of `P`
   (`SymplecticGeometry.circleChains.invariantFunctor`), the analogue of Tau Ceti's
@@ -79,6 +81,57 @@ open CategoryTheory Limits Opposite TopologicalSpace Module Set
 open TauCeti TauCeti.ImplicitAtlas Pointwise
 
 universe u
+
+/-! ### Comparison maps of deformation spaces as maps of spaces -/
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- The action of `g ∈ Γ_B` on `D_(I,J,B)` preserves the complement of the support of `K`. -/
+theorem mapsTo_deformationAction_compl (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (g : (α : B) → Γ α) (K : Set X) :
+    Set.MapsTo (TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap)
+      (𝒜.deformationSupport I hJB K)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
+  fun p hp h ↦ hp ((deformationAction_mem_deformationSupport_iff g p).1 h)
+
+/-- For `K ⊆ L`, the identity of `D_(I,J,B)` sends the complement of the support of `L` into the
+complement of the support of `K`. -/
+theorem mapsTo_id_compl_deformationSupport (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    {K L : Set X} (h : K ⊆ L) :
+    Set.MapsTo (𝟙 (TopCat.of (𝒜.deformationSpace I hJB)) : _ ⟶ _)
+      (𝒜.deformationSupport I hJB L)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
+  fun _ hp ↦ Set.compl_subset_compl.2 (deformationSupport_mono h) hp
+
+/-- The comparison map `D_(I,J,B) ⟶ D_(I',J',B)`, with no new obstruction coordinates, as a
+morphism of `TopCat`. -/
+def deformationMapHom {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (hJB : J ⊆ B) :
+    TopCat.of (𝒜.deformationSpace I hJB) ⟶ TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB)) :=
+  TopCat.ofHom ⟨fun p ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0,
+    continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩
+
+@[simp]
+theorem deformationMapHom_apply {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (p : 𝒜.deformationSpace I hJB) :
+    𝒜.deformationMapHom hII' hI'J' hJ'J hJB p =
+      𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0 :=
+  (rfl)
+
+/-- The comparison map of deformation spaces sends the complement of the support of `K` into the
+complement of its support. -/
+theorem mapsTo_deformationMapHom {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (K : Set X) :
+    Set.MapsTo (𝒜.deformationMapHom hII' hI'J' hJ'J hJB) (𝒜.deformationSupport I hJB K)ᶜ
+      (𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ :=
+  fun p hp h ↦ hp ((deformationMap_mem_deformationSupport_iff p 0).1 h).1
+
+end TauCeti.ImplicitAtlas.Core
 
 namespace SymplecticGeometry
 
@@ -145,6 +198,7 @@ abbrev deformationMulAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     MulAction Circle (TopCat.of (𝒜.deformationSpace I hJB)) :=
   MulAction.compHom _ (𝒮.deformationCircleAction I hJB)
 
+/-- Under `deformationMulAction`, `z • p` is `deformationCircleAction I hJB z p`. -/
 theorem deformation_smul_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle)
     (p : TopCat.of (𝒜.deformationSpace I hJB)) :
     (letI := 𝒮.deformationMulAction I hJB; z • p) = 𝒮.deformationCircleAction I hJB z p :=
@@ -158,28 +212,13 @@ theorem deformationContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B
   letI := 𝒮.deformationMulAction I hJB
   ⟨𝒮.continuous_deformationCircleAction I hJB⟩
 
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- The action of `g ∈ Γ_B` on `D_(I,J,B)` preserves the complement of the support of `K`. -/
-theorem mapsTo_deformationAction_compl (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
-    (g : (α : B) → Γ α) (K : Set X) :
-    Set.MapsTo (TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap)
-      (𝒜.deformationSupport I hJB K)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
-  fun p hp h ↦ hp ((Core.deformationAction_mem_deformationSupport_iff g p).1 h)
-
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- For `K ⊆ L`, the identity of `D_(I,J,B)` sends the complement of the support of `L` into the
-complement of the support of `K`. -/
-theorem mapsTo_id_compl_deformationSupport (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
-    {K L : Set X} (h : K ⊆ L) :
-    Set.MapsTo (𝟙 (TopCat.of (𝒜.deformationSpace I hJB)) : _ ⟶ _)
-      (𝒜.deformationSupport I hJB L)ᶜ (𝒜.deformationSupport I hJB K)ᶜ :=
-  fun _ hp ↦ Set.compl_subset_compl.2 (Core.deformationSupport_mono h) hp
-
 section Pairs
 
 variable {K L : Set X} (hK : ∀ z : Circle, z • K = K) (hL : ∀ z : Circle, z • L = L)
 
 include hK in
+/-- For a set `K` invariant under the circle, the circle preserves the complement of the support
+of `K` in `D_(I,J,B)`. -/
 theorem mapsTo_smul_compl_deformationSupport (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (z : Circle) :
     letI := 𝒮.deformationMulAction I hJB
@@ -221,7 +260,7 @@ def deformationCirclePairAct (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (g 
   haveI := 𝒮.deformationContinuousSMul I hJB
   CirclePair.ofHom (TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap)
     (𝒮.deformationAction_smul I hJB g)
-    (mapsTo_deformationAction_compl I hJB g K)
+    (𝒜.mapsTo_deformationAction_compl I hJB g K)
 
 theorem deformationCirclePairAct_one (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     𝒮.deformationCirclePairAct hK I hJB 1 = 𝟙 _ := by
@@ -282,7 +321,7 @@ def deformationCirclePairRestriction (I : Finset A) {J B : Finset A} (hJB : J �
     letI := 𝒮.deformationMulAction I hJB
     haveI := 𝒮.deformationContinuousSMul I hJB
     CirclePair.ofHom (𝟙 _) (𝒮.id_smul_deformation I hJB)
-      (mapsTo_id_compl_deformationSupport I hJB h)
+      (𝒜.mapsTo_id_compl_deformationSupport I hJB h)
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
@@ -300,7 +339,7 @@ theorem deformationCirclePairRestriction_app (I : Finset A) {J B : Finset A} (hJ
       letI := 𝒮.deformationMulAction I hJB
       haveI := 𝒮.deformationContinuousSMul I hJB
       CirclePair.ofHom (𝟙 _) (𝒮.id_smul_deformation I hJB)
-        (mapsTo_id_compl_deformationSupport I hJB h) :=
+        (𝒜.mapsTo_id_compl_deformationSupport I hJB h) :=
   (rfl)
 
 /-- The comparison map `D_(I,J,B) ⟶ D_(I',J',B)` of deformation spaces, with no new obstruction
@@ -317,40 +356,15 @@ theorem deformationMap_deformationCircleAction {I I' J J' B : Finset A} (hII' : 
   · simp only [val_deformationCircleAction_apply, Core.val_deformationMap_snd_snd]
     exact 𝒮.footprintMap_circleAct hJ'J z ⟨_, _⟩ _
 
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- The comparison map `D_(I,J,B) ⟶ D_(I',J',B)`, with no new obstruction coordinates, as a
-morphism of `TopCat`. -/
-def deformationMapHom {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
-    (hJB : J ⊆ B) :
-    TopCat.of (𝒜.deformationSpace I hJB) ⟶ TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB)) :=
-  TopCat.ofHom ⟨fun p ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0,
-    Core.continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩
-
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-@[simp]
-theorem deformationMapHom_apply {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
-    (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (p : 𝒜.deformationSpace I hJB) :
-    deformationMapHom (𝒜 := 𝒜) hII' hI'J' hJ'J hJB p =
-      𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0 :=
-  (rfl)
-
 /-- The comparison map of deformation spaces commutes with the circle, written with the actions
 `deformationMulAction`. -/
 theorem deformationMapHom_smul {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
     (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (z : Circle) (p : TopCat.of (𝒜.deformationSpace I hJB)) :
     letI := 𝒮.deformationMulAction I hJB
     letI := 𝒮.deformationMulAction I' (hJ'J.trans hJB)
-    deformationMapHom hII' hI'J' hJ'J hJB (z • p) = z • deformationMapHom hII' hI'J' hJ'J hJB p :=
+    𝒜.deformationMapHom hII' hI'J' hJ'J hJB (z • p) =
+      z • 𝒜.deformationMapHom hII' hI'J' hJ'J hJB p :=
   𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB z p
-
-omit [MulAction Circle X] [ContinuousSMul Circle X] in
-/-- The comparison map of deformation spaces sends the complement of the support of `K` into the
-complement of its support. -/
-theorem mapsTo_deformationMapHom {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
-    (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (K : Set X) :
-    Set.MapsTo (deformationMapHom (𝒜 := 𝒜) hII' hI'J' hJ'J hJB) (𝒜.deformationSupport I hJB K)ᶜ
-      (𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ :=
-  fun p hp h ↦ hp ((Core.deformationMap_mem_deformationSupport_iff p 0).1 h).1
 
 /-- **The comparison of deformation circle pairs.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and an invariant set
 `K`, the comparison map `D_(I,J,B) ⟶ D_(I',J',B)` is an equivariant map of circle pairs, as in Tau
@@ -364,14 +378,14 @@ def deformationCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J'
     haveI := 𝒮.deformationContinuousSMul I hJB
     letI := 𝒮.deformationMulAction I' (hJ'J.trans hJB)
     haveI := 𝒮.deformationContinuousSMul I' (hJ'J.trans hJB)
-    CirclePair.ofHom (deformationMapHom hII' hI'J' hJ'J hJB)
+    CirclePair.ofHom (𝒜.deformationMapHom hII' hI'J' hJ'J hJB)
       (𝒮.deformationMapHom_smul hII' hI'J' hJ'J hJB)
-      (mapsTo_deformationMapHom hII' hI'J' hJ'J hJB K)
+      (𝒜.mapsTo_deformationMapHom hII' hI'J' hJ'J hJB K)
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
     have h : TopCat.ofHom (𝒜.deformationAction I hJB g).toContinuousMap ≫
-        deformationMapHom hII' hI'J' hJ'J hJB = deformationMapHom hII' hI'J' hJ'J hJB ≫
+        𝒜.deformationMapHom hII' hI'J' hJ'J hJB = 𝒜.deformationMapHom hII' hI'J' hJ'J hJB ≫
           TopCat.ofHom (𝒜.deformationAction I' (hJ'J.trans hJB) g).toContinuousMap := by
       refine ConcreteCategory.hom_ext _ _ fun p ↦ ?_
       have h := 𝒜.deformationMap_deformationAction (hII' := hII') (hIJ' := hII'.trans hI'J')
@@ -396,9 +410,9 @@ theorem deformationCirclePairArrow_app {I I' J J' B : Finset A} (hII' : I ⊆ I'
       haveI := 𝒮.deformationContinuousSMul I hJB
       letI := 𝒮.deformationMulAction I' (hJ'J.trans hJB)
       haveI := 𝒮.deformationContinuousSMul I' (hJ'J.trans hJB)
-      CirclePair.ofHom (deformationMapHom hII' hI'J' hJ'J hJB)
+      CirclePair.ofHom (𝒜.deformationMapHom hII' hI'J' hJ'J hJB)
         (𝒮.deformationMapHom_smul hII' hI'J' hJ'J hJB)
-        (mapsTo_deformationMapHom hII' hI'J' hJ'J hJB K) :=
+        (𝒜.mapsTo_deformationMapHom hII' hI'J' hJ'J hJB K) :=
   (rfl)
 
 end Pairs
@@ -452,7 +466,7 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' :
 @[simp]
 theorem deformationCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     𝒮.deformationCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
-  have h : deformationMapHom (𝒜 := 𝒜) subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
+  have h : 𝒜.deformationMapHom subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
     refine ConcreteCategory.hom_ext _ _ fun p ↦ ?_
     exact Core.deformationMap_self hIJ p 0
   refine NatTrans.ext (funext fun Y ↦ ?_)
@@ -470,9 +484,9 @@ theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆
     𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
         𝒮.deformationCirclePairArrow hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
       𝒮.deformationCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB := by
-  have h : deformationMapHom (𝒜 := 𝒜) hII' hI'J' hJ'J hJB ≫
-      deformationMapHom hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
-        deformationMapHom (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB := by
+  have h : 𝒜.deformationMapHom hII' hI'J' hJ'J hJB ≫
+      𝒜.deformationMapHom hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
+        𝒜.deformationMapHom (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB := by
     refine ConcreteCategory.hom_ext _ _ fun p ↦ ?_
     exact 𝒜.deformationMap_deformationMap _ _ _ subset_rfl p 0 0 0 rfl rfl
   refine NatTrans.ext (funext fun Y ↦ ?_)
