@@ -8,7 +8,6 @@ module
 public import TauCeti.Topology.VectorBundle.Associated.Metric
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
-public import TauCeti.Analysis.Normed.Operator.LinearIsometryEquiv.Prod
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 

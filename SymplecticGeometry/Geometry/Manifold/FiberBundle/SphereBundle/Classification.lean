@@ -45,8 +45,9 @@ fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle` of
 since rotations are Möbius transformations. The fixed points `0` and `∞` of the rotations give
 its two pole sections `x ↦ [p, 0]` and `x ↦ [p, ∞]`, the sections
 Tau Ceti's `TauCeti.AssociatedBundle.fixedPointSection`.
-Along them the vertical bundle is a power of `P` (`Power/Basic.lean`): the rotation by `u` has
-derivative `u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
+Along them the vertical bundle is a power of `P`
+(`Topology/VectorBundle/Associated/Circle/Power.lean`): the rotation by `u` has derivative
+`u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
 `TauCeti.AssociatedBundle.fixedPointVerticalEquiv` of the model `ℂ` identify
 `SymplecticGeometry.PowerBundle P (-1)` with the vertical bundle along the section through `0`, and
 `PowerBundle P 1` with the one along the section through `∞`. For the unitary frames `P` of a
