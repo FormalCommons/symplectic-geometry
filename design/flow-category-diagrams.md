@@ -328,7 +328,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | `Cofibrant.lean` | cofibrant flow modules, the replacement $Q$, lifting lemmas | 500 lines |
 | `Resolution.lean` | systems of chains, the resolution | 450 lines |
 | `Extension.lean` | the resolution is a trivial fibration | 700 lines |
-| `Novikov.lean` | the Novikov completion of a graded set, and of a group | 450 lines |
+| `Novikov.lean` | the Novikov completion of a group | 450 lines |
 | `Homology.lean` | the diagram on the resolution, descents, the homology groups and their properties | 700 lines |
 | `Transverse.lean` | the count when every flow space is regular | 450 lines |
 
@@ -511,7 +511,8 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 
 ### `Novikov.lean`
 
-- `novikovCompletion R gr a : Submodule R (TauCeti.NovikovModule R (-a))`
+- In `RingTheory/NovikovModule/FinitelyGraded.lean`:
+  `novikovCompletion R gr a : Submodule R (TauCeti.NovikovModule R (-a))`
   for a type `T` with `gr : T → ℤ` and `a : T → ℝ`, with
   `mem_novikovCompletion_iff` (finitely many degrees), `single_mem`, the
   graded pieces and the decomposition of an element into finitely many of
