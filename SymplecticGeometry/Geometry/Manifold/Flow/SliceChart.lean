@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Dynamics.Flow.Diffeomorph
 public import TauCeti.Dynamics.Flow.Stable
-public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 import TauCeti.Geometry.Manifold.PullbackGroupoid
 
@@ -30,11 +29,11 @@ point by a slice chart becomes one near every point whose orbit passes through `
 * `Flow.exists_isSliceChart_of_mem`: if moreover `e` lies in the maximal `C^n` atlas and
   `D ⊆ e.source`, every point whose orbit is in `D` at some time is in the source of a chart of
   the maximal `C^n` atlas that is a slice chart for `W`.
-* `TauCeti.exists_isSliceChart_of_globalFlow_mem`: the case of the flow `TauCeti.globalFlow` of a
-  complete `C^n` vector field, `1 ≤ n`, on a Hausdorff boundaryless manifold, and
-  `TauCeti.exists_isSliceChart_stableSet_of_globalFlow_mem`,
-  `TauCeti.exists_isSliceChart_unstableSet_of_globalFlow_mem`: its case of the stable and the
-  unstable set of a point.
+
+`Flow.exists_isSliceChart_of_mem` applies to the flow `TauCeti.globalFlow` of a complete `C^n`
+vector field, `1 ≤ n`, on a Hausdorff boundaryless manifold, whose time maps are `C^n` by
+`TauCeti.contMDiff_globalFlow_apply`; and to the stable and unstable sets of a point, which are
+invariant by `Flow.isInvariant_stableSet` and `Flow.isInvariant_unstableSet`.
 
 The regularity `n` is a parameter, so that the results apply to the charts of finite regularity
 that local stable manifold theorems give. These results generalize
@@ -100,66 +99,5 @@ theorem exists_isSliceChart_of_mem [IsManifold I n M] (hg : ∀ t, ContMDiff I I
   simpa [hD.interior_eq] using ⟨hDs hT, hT⟩
 
 end Flow
-
-namespace TauCeti
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 1 M]
-  [BoundarylessManifold I M]
-  {v : (x : M) → TangentSpace I x} (hcomplete : IsCompleteVectorField v)
-  (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-  {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
-  (hvn : ContMDiff I I.tangent n (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-
-include hn hvn in
-/-- **Slice charts along the flow of a complete vector field.** Let `W` be a set invariant under
-the flow of a complete `C^n` vector field, `1 ≤ n`, and `e` a chart of the maximal `C^n` atlas
-that flattens `W` onto a set `L` on an open subset `D` of its source. Then every point whose orbit
-is in `D` at some time lies in the source of a chart of the maximal `C^n` atlas that is a slice
-chart for `W` with slice `L`. This is `Flow.exists_isSliceChart_of_mem` for
-`TauCeti.globalFlow`. -/
-theorem exists_isSliceChart_of_globalFlow_mem {e : OpenPartialHomeomorph M H}
-    (he : e ∈ IsManifold.maximalAtlas I n M) {L : Set H} {W D : Set M}
-    (hW : IsInvariant (globalFlow v hv hcomplete) W)
-    (hD : IsOpen D) (hDs : D ⊆ e.source) (hDW : ∀ y ∈ D, y ∈ W ↔ e y ∈ L) {y : M}
-    {T : ℝ} (hT : globalFlow v hv hcomplete T y ∈ D) :
-    ∃ q : OpenPartialHomeomorph M H, y ∈ q.source ∧
-      q ∈ IsManifold.maximalAtlas I n M ∧ IsSliceChart q L W :=
-  Flow.exists_isSliceChart_of_mem (contMDiff_globalFlow_apply hcomplete hn hvn) he hW hD hDs hDW hT
-
-include hn hvn in
-/-- **Slice charts of a stable set.** Let `p` be a point, such as a rest point, of a manifold
-with a complete `C^n` vector field, and `e` a chart of the maximal `C^n` atlas that flattens the
-stable set of `p` onto a set `L` on an open subset `D` of its source. Then every point whose orbit
-is in `D` at some time lies in the source of a chart of the maximal `C^n` atlas that flattens the
-stable set of `p` onto `L`. -/
-theorem exists_isSliceChart_stableSet_of_globalFlow_mem {e : OpenPartialHomeomorph M H}
-    (he : e ∈ IsManifold.maximalAtlas I n M) {L : Set H} {D : Set M} {p : M} (hD : IsOpen D)
-    (hDs : D ⊆ e.source)
-    (hDW : ∀ y ∈ D, y ∈ Flow.stableSet (globalFlow v hv hcomplete) p ↔ e y ∈ L) {y : M} {T : ℝ}
-    (hT : globalFlow v hv hcomplete T y ∈ D) :
-    ∃ q : OpenPartialHomeomorph M H, y ∈ q.source ∧ q ∈ IsManifold.maximalAtlas I n M ∧
-      IsSliceChart q L (Flow.stableSet (globalFlow v hv hcomplete) p) :=
-  Flow.exists_isSliceChart_of_mem (contMDiff_globalFlow_apply hcomplete hn hvn) he
-    (Flow.isInvariant_stableSet _ p) hD hDs hDW hT
-
-include hn hvn in
-/-- **Slice charts of an unstable set.** Let `p` be a point, such as a rest point, of a manifold
-with a complete `C^n` vector field, and `e` a chart of the maximal `C^n` atlas that flattens the
-unstable set of `p` onto a set `L` on an open subset `D` of its source. Then every point whose
-orbit is in `D` at some time lies in the source of a chart of the maximal `C^n` atlas that
-flattens the unstable set of `p` onto `L`. -/
-theorem exists_isSliceChart_unstableSet_of_globalFlow_mem {e : OpenPartialHomeomorph M H}
-    (he : e ∈ IsManifold.maximalAtlas I n M) {L : Set H} {D : Set M} {p : M} (hD : IsOpen D)
-    (hDs : D ⊆ e.source)
-    (hDW : ∀ y ∈ D, y ∈ Flow.unstableSet (globalFlow v hv hcomplete) p ↔ e y ∈ L) {y : M} {T : ℝ}
-    (hT : globalFlow v hv hcomplete T y ∈ D) :
-    ∃ q : OpenPartialHomeomorph M H, y ∈ q.source ∧ q ∈ IsManifold.maximalAtlas I n M ∧
-      IsSliceChart q L (Flow.unstableSet (globalFlow v hv hcomplete) p) :=
-  Flow.exists_isSliceChart_of_mem (contMDiff_globalFlow_apply hcomplete hn hvn) he
-    (Flow.isInvariant_unstableSet _ p) hD hDs hDW hT
-
-end TauCeti
 
 end
