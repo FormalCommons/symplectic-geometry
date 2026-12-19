@@ -216,8 +216,7 @@ theorem continuous_brokenSimplexFlowLineEquivCube_symm :
 homeomorphic to the cube `[0, 1]ⁿ⁻¹`, by `brokenSimplexFlowLineEquivCube n`: a broken flow line
 goes to the ratios of its levels, and its coordinate at the place `j`, between the coordinates
 `j` and `j + 1` of the simplex, is `0` exactly when it breaks at the vertex `n - 1 - j`. For
-`n = 0` both spaces are points. The inverse of the bijection is continuous, and a continuous
-bijection from a compact space to a Hausdorff space is a homeomorphism.
+`n = 0` both spaces are points.
 
 [Pardon2016] has the same cube with the coordinate `1` at a break; the two differ by `t ↦ 1 - t`
 in each coordinate.
