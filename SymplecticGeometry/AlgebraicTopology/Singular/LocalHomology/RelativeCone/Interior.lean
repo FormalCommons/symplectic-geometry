@@ -47,6 +47,27 @@ along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identifies this 
   sections: the component on a compact `L` of the image of a section over an open `V ⊇ L` of `M°`
   is the component of the section on `L` followed by the K-sheaf isomorphism at `L`.
 
+Since the orientation sheaf is the pushforward from `M°` of its restriction there, the last
+isomorphism extends to a morphism on all of `M`:
+
+* `SymplecticGeometry.relativeConeHomologyZeroSheafToOrientationSheaf`: the morphism from
+  `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` to `orientationSheaf k M (𝓡∂ (n + 1))`
+  that corresponds to `relativeConeHomologyZeroSheafRestrictIso` under the adjunction between
+  restriction to `M°` and pushforward along `M° → M`
+  (`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`): the unit of the adjunction
+  followed by the pushforward of the isomorphism. Its restriction to `M°` is that isomorphism
+  (`SymplecticGeometry.sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf`), so it
+  is an isomorphism on the stalks at the points of `M°`
+  (`SymplecticGeometry.isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf`).
+* `SymplecticGeometry.interiorUnionInteriorOpens n M N`: the open set `W = M° ∪ int N`, with
+  `int N` the image in `M` of the interior of `N` in `∂M`. Outside `W` the stalks of the
+  cohomology sheaf vanish (`SymplecticGeometry.isZero_stalk_relativeConeHomologyZeroSheaf`); on
+  `W` the comparison map is the restriction of the one above, and restricting it further to `M°`
+  gives back `relativeConeHomologyZeroSheafRestrictIso`
+  (`sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map_sheafRestrict_map`).
+  The restriction of the orientation sheaf to `W` is the pushforward along `M° → W` of its
+  restriction to `M°` (`SymplecticGeometry.orientationSheafRestrictIsoPushforward`).
+
 For `N = ∅` the sheaf is the orientation sheaf of `M` relative to its boundary, and the
 construction follows that of `SymplecticGeometry.orientationRelBoundarySheafRestrictIso`.
 
@@ -218,6 +239,52 @@ theorem inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app
 
 end Interior
 
+section InteriorUnion
+
+variable {n : ℕ} {M : Type w} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+variable (n M) in
+/-- The union `M° ∪ int N` of the interior of `M` and of the image in `M` of the interior of
+`N ∩ ∂M` in the boundary `∂M`, as an open subset of `M`: its complement is the image of the
+closed subset `∂M ∖ int N` of the closed subspace `∂M`. -/
+def interiorUnionInteriorOpens (N : Set M) : Opens M where
+  carrier := (𝓡∂ (n + 1)).interior M ∪
+    (↑) '' interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N)
+  is_open' := by
+    rw [← isClosed_compl_iff]
+    suffices h : ((𝓡∂ (n + 1)).interior M ∪
+        (↑) '' interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N))ᶜ =
+        (↑) '' (interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N))ᶜ by
+      rw [h]
+      exact ((𝓡∂ (n + 1)).isClosed_boundary_of_finiteDimensional M).isClosedEmbedding_subtypeVal
+        |>.isClosedMap _ isOpen_interior.isClosed_compl
+    ext x
+    simp only [mem_compl_iff, mem_union, mem_image, not_or, not_exists, not_and]
+    constructor
+    · rintro ⟨hx, h⟩
+      have hb : x ∈ (𝓡∂ (n + 1)).boundary M := by
+        rw [← ModelWithCorners.compl_interior]
+        exact hx
+      exact ⟨⟨x, hb⟩, fun hm ↦ h _ hm rfl, rfl⟩
+    · rintro ⟨b, hb, rfl⟩
+      exact ⟨fun hi ↦ (ModelWithCorners.disjoint_interior_boundary (I := 𝓡∂ (n + 1))).le_bot
+        ⟨hi, b.property⟩, fun c hc hcb ↦ hb (Subtype.ext hcb ▸ hc)⟩
+
+/-- The points of `interiorUnionInteriorOpens n M N` are those of the interior of `M` and of the
+image in `M` of the interior of `N ∩ ∂M` in `∂M`. -/
+@[simp]
+lemma coe_interiorUnionInteriorOpens (N : Set M) :
+    (interiorUnionInteriorOpens n M N : Set M) = (𝓡∂ (n + 1)).interior M ∪
+      (↑) '' interior (((↑) : (𝓡∂ (n + 1)).boundary M → M) ⁻¹' N) :=
+  (rfl)
+
+/-- The interior `M°` lies in `M° ∪ int N`. -/
+lemma interiorOpens_le_interiorUnionInteriorOpens (N : Set M) :
+    (𝓡∂ (n + 1)).interiorOpens M ≤ interiorUnionInteriorOpens n M N :=
+  fun _ ↦ Or.inl
+
+end InteriorUnion
+
 section Orientation
 
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [T2Space M]
@@ -371,6 +438,95 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict (hN : IsTameB
     (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL
       (relativeConeHomologyZeroKSheafPullbackIso (ModuleCat.of k k) hN).hom)
   exact h.trans h'
+
+/-! ### The comparison map with the orientation sheaf on `M` -/
+
+/-- **The comparison map from the cohomology sheaf of the relative cone to the orientation
+sheaf.** For a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and a
+ring `k`, the morphism of sheaves on `M` from `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
+to `orientationSheaf k M (𝓡∂ (n + 1))` that corresponds, under the adjunction between
+restriction to the interior `M°` and pushforward along `M° → M`
+(`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`), to the isomorphism
+`relativeConeHomologyZeroSheafRestrictIso` of their restrictions to `M°`, the orientation sheaf
+being the pushforward from `M°` of its restriction there. It is the unit
+`𝒢 ⟶ ι_* (𝒢|_M°)` of the adjunction followed by the pushforward of that isomorphism. -/
+def relativeConeHomologyZeroSheafToOrientationSheaf (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN ⟶ orientationSheaf k M (𝓡∂ (n + 1)) :=
+  haveI := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin (n + 1)))
+    ((𝓡∂ (n + 1)).interior M)
+  let U : Opens (TopCat.of M) := (𝓡∂ (n + 1)).interiorOpens M
+  (U.sheafRestrictPushforwardAdjunction _).homEquiv _ _
+      (((relativeConeHomologyZeroSheafRestrictIso k hN).hom ≫
+        U.sheafRestrict.map (eqToHom (orientationSheaf_def k M (𝓡∂ (n + 1))))) ≫
+        (U.sheafRestrictPushforwardIso _).hom) ≫
+    eqToHom (orientationSheaf_def k M (𝓡∂ (n + 1))).symm
+
+/-- The morphism `relativeConeHomologyZeroSheafToOrientationSheaf` is the adjoint transpose of
+`relativeConeHomologyZeroSheafRestrictIso`, read through `orientationSheaf_def`. -/
+lemma relativeConeHomologyZeroSheafToOrientationSheaf_def (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheafToOrientationSheaf k hN =
+      haveI := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin (n + 1)))
+        ((𝓡∂ (n + 1)).interior M)
+      let U : Opens (TopCat.of M) := (𝓡∂ (n + 1)).interiorOpens M
+      (U.sheafRestrictPushforwardAdjunction _).homEquiv _ _
+          (((relativeConeHomologyZeroSheafRestrictIso k hN).hom ≫
+            U.sheafRestrict.map (eqToHom (orientationSheaf_def k M (𝓡∂ (n + 1))))) ≫
+            (U.sheafRestrictPushforwardIso _).hom) ≫
+        eqToHom (orientationSheaf_def k M (𝓡∂ (n + 1))).symm :=
+  (rfl)
+
+/-- **The comparison map restricts to the isomorphism on the interior.** The restriction to the
+interior `M°` of `relativeConeHomologyZeroSheafToOrientationSheaf k hN` is
+`relativeConeHomologyZeroSheafRestrictIso`. -/
+theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
+    (hN : IsTameBoundarySubset n N) :
+    ((𝓡∂ (n + 1)).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+        (relativeConeHomologyZeroSheafToOrientationSheaf k hN) =
+      (relativeConeHomologyZeroSheafRestrictIso k hN).hom := by
+  have := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin (n + 1)))
+    ((𝓡∂ (n + 1)).interior M)
+  rw [relativeConeHomologyZeroSheafToOrientationSheaf_def, Functor.map_comp]
+  -- `erw`: the lemma is stated for sheaves on `TopCat.of U`, the orientation sheaf is pushed
+  -- forward from sheaves on `TopCat.of (interior M)`, which agree only by unfolding
+  -- `interiorOpens`
+  erw [Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom]
+  rw [Category.assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The comparison map `relativeConeHomologyZeroSheafToOrientationSheaf` is an isomorphism on the
+stalks at the points of the interior of `M`. -/
+theorem isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf
+    (hN : IsTameBoundarySubset n N) {x : M} (hx : x ∈ (𝓡∂ (n + 1)).interior M) :
+    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
+      (relativeConeHomologyZeroSheafToOrientationSheaf k hN).hom) := by
+  have : IsIso (((𝓡∂ (n + 1)).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+      (relativeConeHomologyZeroSheafToOrientationSheaf k hN)) := by
+    rw [sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf]
+    infer_instance
+  exact Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map ((𝓡∂ (n + 1)).interiorOpens M) _
+    (ModelWithCorners.mem_interiorOpens_iff_mem_interior.2 hx)
+
+/-! ### The comparison map over `M° ∪ int N` -/
+
+/-- **The comparison map over `M° ∪ int N` restricts to the isomorphism on the interior.**
+Restricting the comparison map `relativeConeHomologyZeroSheafToOrientationSheaf k hN` to the open
+set `W = M° ∪ int N` and then to `M°`, the sheaves on `M°` being identified with the restrictions
+from `M` by Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`, gives
+`relativeConeHomologyZeroSheafRestrictIso`. -/
+theorem sheafRestrictionCompositionIso_inv_app_comp_restrictAlongInclusion_map_sheafRestrict_map
+    (hN : IsTameBoundarySubset n N) :
+    (Opens.sheafRestrictionCompositionIso (interiorOpens_le_interiorUnionInteriorOpens N)).inv.app
+          (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) ≫
+        (Opens.restrictAlongInclusion (interiorOpens_le_interiorUnionInteriorOpens N)).map
+          ((interiorUnionInteriorOpens n M N : Opens (TopCat.of M)).sheafRestrict.map
+            (relativeConeHomologyZeroSheafToOrientationSheaf k hN)) ≫
+        (Opens.sheafRestrictionCompositionIso
+          (interiorOpens_le_interiorUnionInteriorOpens N)).hom.app
+          (orientationSheaf k M (𝓡∂ (n + 1))) =
+      (relativeConeHomologyZeroSheafRestrictIso k hN).hom := by
+  rw [← sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf]
+  rw [← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom]
+  exact (Opens.sheafRestrictionCompositionIso _).hom.naturality _
 
 end Orientation
 
