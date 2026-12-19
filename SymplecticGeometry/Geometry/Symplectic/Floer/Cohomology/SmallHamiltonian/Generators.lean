@@ -39,6 +39,16 @@ and describes the generators of the Floer complex of `H` for small `ε`:
   `SymplecticGeometry.Floer.DiscCappedOrbit.exists_pos_forall_grading_const_eq_manifoldMorseIndex`
   and the recapping law `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`.
 
+The bijection with `Crit(f) × π` and the grading of `(x, h)` adapt the proof of Tau Ceti's
+`TauCeti.Floer.CappedOrbit.exists_pos_forall_encard_grading_eq_encard`
+(`TauCeti/Geometry/Symplectic/Floer/Cap/ConstantOrbit.lean`) from orbit caps and the period group
+to `SymplecticGeometry.Floer.DiscCappedOrbit` and spherical classes: the same map, sending `(x, h)`
+to the constant orbit at `x` with `h +ᵥ` the class of the constant disc, the same inverse
+`q -ᵥ const`, the same injectivity argument (constant orbits agreeing at time `0` are equal, and
+the translation cancels), and the same grading computation from the recapping law and the
+normalization for constant orbits. Where Tau Ceti's theorem counts the capped orbits of each
+grading on a path-connected `M`, the statements here give the bijection itself.
+
 For `ε ≠ 0` the critical points of `H t = ε f` are those of `f`, and their Morse indices for
 `ε > 0` are the same, so the statements may be read with `H` in place of `f`. None of them needs
 `M` to be connected.
@@ -80,8 +90,11 @@ namespace SymplecticGeometry.Floer.SmallHamiltonian
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M]
-  {ω : SmoothTwoForm I M} {f : M → ℝ}
+
+section Orbits
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
 
 omit [FiniteDimensional ℝ E] in
 /-- The Hamiltonian vector fields `X_{H_t} = ω.hamiltonianVectorField (-H_t)` of `H t = ε f` are
@@ -91,8 +104,6 @@ theorem hamiltonianVectorField_neg_eq {Ham : ℝ → M → ℝ} {ε : ℝ}
     (hHε : ∀ t, Ham t = ε • f) :
     (fun t ↦ ω.hamiltonianVectorField (-Ham t)) = fun _ ↦ ω.hamiltonianVectorField (ε • -f) :=
   funext fun t ↦ by rw [hHε, smul_neg]
-
-section Orbits
 
 variable [I.Boundaryless] [T2Space M] [CompactSpace M]
 
@@ -146,7 +157,9 @@ end Orbits
 
 section CappedOrbit
 
-variable {ε : ℝ} {Ham : ℝ → M → ℝ}
+variable {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
+  {ε : ℝ} {Ham : ℝ → M → ℝ}
 
 /-- The **constant orbit** at a critical point `x` of `f`: for `ε ≠ 0` and `H t = ε f`, the constant
 loop at `x` is a contractible `1`-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)`. -/
@@ -179,6 +192,22 @@ theorem cappedOrbit_def (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ 
     cappedOrbit hω hε hHε x h =
       ⟨constOrbit hω hε hHε x, h +ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
         (fun t ↦ by rw [constOrbit_apply, constOrbit_apply])).homotopyClass⟩ :=
+  (rfl)
+
+/-- The orbit of the capped orbit of `(x, h)` is the constant orbit at `x`. -/
+@[simp]
+theorem cappedOrbit_fst (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : criticalPoints I f) (h : sphericalClasses M 1) :
+    (cappedOrbit hω hε hHε x h).1 = constOrbit hω hε hHε x :=
+  (rfl)
+
+/-- The disc class of the capped orbit of `(x, h)` is the class of the constant disc at `x`
+translated by `h`. -/
+@[simp]
+theorem cappedOrbit_snd (hω : ω.IsNondegenerate) (hε : ε ≠ 0) (hHε : ∀ t, Ham t = ε • f)
+    (x : criticalPoints I f) (h : sphericalClasses M 1) :
+    (cappedOrbit hω hε hHε x h).2 = h +ᵥ DiscClass.mk (isSmoothBasedCap_orbitLoop_const
+      (fun t ↦ by rw [cappedOrbit_fst, constOrbit_apply, constOrbit_apply])).homotopyClass :=
   (rfl)
 
 /-- Translating the capped orbit of `(x, h)` by a spherical class `h'` gives that of
@@ -229,7 +258,9 @@ end CappedOrbit
 
 section Grading
 
-variable [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsSymplectic)
+variable {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {ω : SmoothTwoForm I M} {f : M → ℝ}
+  [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsSymplectic)
   (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ)
   (hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a)
