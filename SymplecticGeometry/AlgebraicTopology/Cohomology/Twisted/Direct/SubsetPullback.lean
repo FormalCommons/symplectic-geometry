@@ -7,6 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
+import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # Restriction and pullback of twisted cochains between subsets
@@ -31,6 +34,12 @@ and is compatible with composition of maps, up to Tau Ceti's identifications
 of pulled back systems. Its definition follows Tau Ceti's `subsetCochainComplexPullback`, and
 these lemmas are proved, like those above, from its evaluation lemma
 `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback_eval`.
+
+Finally, `TauCeti.LocalCoefficientSystem.restrictCochainComplexValue` evaluates a cochain of a
+subset `A` on a singular simplex of `X` whose image lies in `A`, through the unique simplex of `A`
+that it comes from (`restrictCochainComplexValue_eq`). Unlike `cochainComplexEval`, it compares
+cochains of different subsets on the same simplex of `X`: restriction to a smaller subset keeps
+these values (`restrictCochainComplexValue_subsetCochainComplexPullback`).
 -/
 
 public section
@@ -267,6 +276,74 @@ lemma restrictCochainComplexPullback_comp {Z : TopCat.{v}} (g : X ⟶ Z)
   rfl
 
 end Along
+
+section Value
+
+/-! ### Values of the cochains of a subset on simplices of `X` -/
+
+/-- The value of a cochain `c` of a subset `A` of `X` on a singular simplex `σ` of `X` whose image
+lies in `A`: the value of `c` on the singular simplex of `A` that `σ` comes from. -/
+noncomputable def restrictCochainComplexValue (A : Set X) {q : ℕ} (σ : (TopCat.toSSet.obj X) _⦋q⦌)
+    (hσ : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ) :
+    (restrictCochainComplex L A).X q →ₗ[R] L.obj (initialVertex σ) :=
+  (eqToHom (congrArg (fun σ ↦ L.obj (initialVertex σ)) hσ.choose_spec)).hom ∘ₗ
+    cochainComplexEval _ q hσ.choose
+
+/-- The value of a cochain of `A` on two equal simplices of `A`, transported to the same fibre. -/
+private lemma eqToHom_cochainComplexEval_congr (A : Set X) {q : ℕ} {σ : (TopCat.toSSet.obj X) _⦋q⦌}
+    {τ₁ τ₂ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌} (e : τ₁ = τ₂)
+    (h₁ : (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ₁ = σ)
+    (h₂ : (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ₂ = σ)
+    (c : (restrictCochainComplex L A).X q) :
+    eqToHom (congrArg (fun σ ↦ L.obj (initialVertex σ)) h₁) (cochainComplexEval _ q τ₁ c) =
+      eqToHom (congrArg (fun σ ↦ L.obj (initialVertex σ)) h₂) (cochainComplexEval _ q τ₂ c) := by
+  subst e
+  rfl
+
+/-- The value of a cochain of `A` on a simplex `σ` of `X` is its value on any simplex of `A` that
+`σ` comes from. -/
+lemma restrictCochainComplexValue_eq (A : Set X) {q : ℕ} (σ : (TopCat.toSSet.obj X) _⦋q⦌)
+    (hσ : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ)
+    (τ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌)
+    (hτ : (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ)
+    (c : (restrictCochainComplex L A).X q) :
+    restrictCochainComplexValue L A σ hσ c =
+      eqToHom (congrArg (fun σ ↦ L.obj (initialVertex σ)) hτ) (cochainComplexEval _ q τ c) := by
+  have : Mono (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))) :=
+    Functor.map_mono _ _
+  have hinj : Function.Injective
+      ((TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app (Opposite.op ⦋q⦌)) :=
+    (mono_iff_injective _).1 inferInstance
+  exact eqToHom_cochainComplexEval_congr L A (hinj (hσ.choose_spec.trans hτ.symm)) hσ.choose_spec
+    hτ c
+
+/-- The value of a cochain of `A` on the image in `X` of a simplex `τ` of `A` is its value on
+`τ`. -/
+@[simp]
+lemma restrictCochainComplexValue_toSSet_map_app (A : Set X) {q : ℕ}
+    (τ : (TopCat.toSSet.obj (TopCat.of A)) _⦋q⦌) (c : (restrictCochainComplex L A).X q) :
+    restrictCochainComplexValue L A _ ⟨τ, rfl⟩ c = cochainComplexEval _ q τ c :=
+  (restrictCochainComplexValue_eq L A _ _ τ rfl c).trans
+    (eq_of_heq (TauCeti.eqToHom_apply_heq _ _))
+
+/-- The restriction of a cochain of `B` to `A ⊆ B` has the same values on the simplices of `X`
+that lie in `A`. -/
+@[simp]
+lemma restrictCochainComplexValue_subsetCochainComplexPullback {A B : Set X} (h : A ⊆ B) {q : ℕ}
+    (σ : (TopCat.toSSet.obj X) _⦋q⦌)
+    (hA : ∃ τ, (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal A))).app _ τ = σ)
+    (c : (restrictCochainComplex L B).X q) :
+    restrictCochainComplexValue L A σ hA ((subsetCochainComplexPullback L h).f q c) =
+      restrictCochainComplexValue L B σ
+        (TopCat.exists_toSSet_map_subtypeVal_app_eq_of_subset h hA) c := by
+  obtain ⟨τ, rfl⟩ := hA
+  rw [restrictCochainComplexValue_toSSet_map_app, subsetCochainComplexPullback_eval,
+    restrictCochainComplexValue_eq L B _ _ _
+      (TopCat.toSSet_map_subtypeVal_app_toSSet_map_inclusion_app h τ)]
+  -- The two fibres agree only once unfolded, so `eqToHom_refl` does not rewrite here.
+  exact (eq_of_heq (TauCeti.eqToHom_apply_heq _ _)).symm
+
+end Value
 
 end TauCeti.LocalCoefficientSystem
 

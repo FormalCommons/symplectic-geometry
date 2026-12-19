@@ -100,9 +100,10 @@ critical level is Milnor's Theorem 3.2 of *Morse Theory*.
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
-  Theorem 3.2.
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963, Theorem 3.2.
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965],
+  Princeton University Press, 1965, §7.
 -/
 
 public section

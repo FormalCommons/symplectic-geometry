@@ -96,8 +96,10 @@ another. `S_q` is the part of the right-hand disc of `q` that lies in the chart 
 
 ## References
 
-* J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1 (excision).
+* [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965],
+  Princeton University Press, 1965, §7.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Cambridge University Press, 2002,
+  §2.1 (excision).
 -/
 
 public section
