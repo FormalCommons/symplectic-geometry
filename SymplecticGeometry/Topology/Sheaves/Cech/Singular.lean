@@ -372,6 +372,7 @@ lemma cechSingularBicomplex_X_X_ext {p q : ℕ} {x y : ((cechSingularBicomplex L
 
 /-- Maps from a module into the term of bidegree `(p, q)` of the double complex agree if they
 agree after the component at every tuple. -/
+@[ext]
 lemma cechSingularBicomplex_X_X_hom_ext {p q : ℕ} {M : ModuleCat.{max v w} R}
     {f g : M ⟶ ((cechSingularBicomplex L U).X p).X q}
     (h : ∀ a,
