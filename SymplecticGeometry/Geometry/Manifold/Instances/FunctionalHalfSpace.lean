@@ -335,9 +335,9 @@ variable {m}
 
 /-- The homeomorphism `euclideanHalfSpaceHomeomorph m` sends `x` to `ULift.up x`. -/
 @[simp]
-lemma euclideanHalfSpaceHomeomorph_apply_down (x : EuclideanHalfSpace m) :
-    ((euclideanHalfSpaceHomeomorph.{w} m x : ULift _).down : EuclideanSpace ℝ (Fin m)) =
-      Subtype.val x := by
+lemma coe_euclideanHalfSpaceHomeomorph_apply (x : EuclideanHalfSpace m) :
+    (euclideanHalfSpaceHomeomorph.{w} m x : ULift (EuclideanSpace ℝ (Fin m))) =
+      ULift.up (Subtype.val x) := by
   rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_apply_coe, Homeomorph.coe_ulift_symm]
 
 /-- The inverse of `euclideanHalfSpaceHomeomorph m` sends `x` to `x.down`. -/
@@ -390,7 +390,7 @@ lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
       Subtype.val (chartAt (EuclideanHalfSpace m) x y) := by
   rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp, OpenPartialHomeomorph.coe_trans,
     Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
-    euclideanHalfSpaceHomeomorph_apply_down]
+    coe_euclideanHalfSpaceHomeomorph_apply, ULift.down_up]
 
 end HalfSpace
 
