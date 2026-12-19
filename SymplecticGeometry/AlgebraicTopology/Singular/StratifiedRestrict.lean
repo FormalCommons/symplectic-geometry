@@ -27,8 +27,8 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
   nonempty exactly when the stratum of `M` is (`Set.nonempty_preimage_restrictPreimage_iff`).
 * `SymplecticGeometry.StratumLines.coboundaryToTop L t`: the coboundaries of `L` from the strata
-  of dimension `dim t - 1` below `t` into the line of `t`, as morphisms out of the lines of
-  `L.restrictPreimage (Iio t)`. They satisfy the sign condition
+  of dimension `dim t - 1` below `t` into the line of `t`, as morphisms `L.line s ⟶ L.line t`
+  for `s : Iio t`. They satisfy the sign condition
   `SymplecticGeometry.StratumLines.IsTopSignCompatible` on the boundary `M^{<t}` at every point
   (`SymplecticGeometry.StratumLines.isTopSignCompatible_coboundaryToTop`), by the sign condition
   of `L` for the diamonds with top `t`. This is the sign that lets the chains of `M^{≤t}` be
@@ -107,7 +107,9 @@ variable [Preadditive C]
 `T.restrictPreimage σ` of `σ ⁻¹' T` by `T`: the lines of the strata in `T`, with the same
 coboundaries. It is exposed so that the lines and coboundaries of the restriction are those of `L`
 by definition, as the chains of the restriction are compared with those of `M`, and reducible so
-that rewriting sees the chains of a stratum for both lines as the same complex. -/
+that rewriting sees the chains of a stratum for both lines as the same complex. As `simp` unfolds
+`(L.restrictPreimage T).line s` to `L.line ↑s`, statements about the restriction write its lines in
+that form, so that a lemma and its `@[reassoc]` form agree. -/
 @[expose, reducible]
 def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
     StratumLines (T.restrictPreimage σ) (fun t ↦ dim t) C where
@@ -118,23 +120,12 @@ def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
       (Subtype.coe_lt_coe.2 hst) (Subtype.coe_lt_coe.2 htu) (Subtype.coe_lt_coe.2 hst')
       (Subtype.coe_lt_coe.2 ht'u) (Subtype.coe_injective.ne hne) hs hu hs' hu'
 
-variable (L : StratumLines σ dim C) (T : Set S)
-
-@[simp]
-theorem StratumLines.restrictPreimage_line (t : T) : (L.restrictPreimage T).line t = L.line t :=
-  (rfl)
-
-@[simp]
-theorem StratumLines.restrictPreimage_coboundary {s t : T} (hst : s < t)
-    (hdim : dim t = dim s + 1) :
-    (L.restrictPreimage T).coboundary hst hdim = L.coboundary (Subtype.coe_lt_coe.2 hst) hdim :=
-  (rfl)
+variable (L : StratumLines σ dim C)
 
 /-- The coboundaries into the line of a stratum `t` from the lines of the strata `s < t` of one
-dimension less, as morphisms out of the lines of the restriction of `L` to the boundary
-`σ ⁻¹' Iio t` of the closed stratum of `t`. -/
+dimension less, indexed by the strata of the boundary `σ ⁻¹' Iio t` of the closed stratum of `t`. -/
 def StratumLines.coboundaryToTop (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
-    (L.restrictPreimage (Iio t)).line s ⟶ L.line t :=
+    L.line s ⟶ L.line t :=
   (L.coboundary (mem_Iio.1 s.property) (by omega)).hom
 
 theorem StratumLines.coboundaryToTop_def (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
@@ -181,6 +172,7 @@ def stratumPairRestrictPreimageIso (s : T) :
 
 /-- The map of ambient spaces of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the
 inclusion of `σ ⁻¹' T` into `M`, on the closed stratum of `s`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom =
       TopCat.ofHom
@@ -188,6 +180,9 @@ theorem stratumPairRestrictPreimageIso_hom_fst (s : T) :
           mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩, by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
+/-- The map of ambient spaces of the inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso`
+sends a point of the closed stratum of `s` in `M` to the same point of `σ ⁻¹' T`. -/
+@[simp]
 theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
     TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv =
       TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
@@ -195,18 +190,16 @@ theorem stratumPairRestrictPreimageIso_inv_fst (s : T) :
         by fun_prop⟩ :=
   TopPair.ofInclusionMap_fst _ _
 
-@[simp]
+/-- `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_hom_fst_apply (s : T)
     (x : (T.restrictPreimage σ ⁻¹' Iic s : Set (σ ⁻¹' T))) :
     (TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).hom x).val = x.val.val := by
-  rw [stratumPairRestrictPreimageIso_hom_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
-@[simp]
+/-- The inverse of `SymplecticGeometry.stratumPairRestrictPreimageIso` is the identity on points. -/
 theorem stratumPairRestrictPreimageIso_inv_fst_apply (s : T) (x : (σ ⁻¹' Iic (s : S) : Set M)) :
     ((TopPair.Hom.fst (stratumPairRestrictPreimageIso hT p s).inv x).val).val = x.val := by
-  rw [stratumPairRestrictPreimageIso_inv_fst]
-  rfl
+  rw [stratumPairRestrictPreimageIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 /-- The isomorphism of pairs of closed strata commutes with the inclusions of closed strata. -/
 @[reassoc (attr := simp)]
