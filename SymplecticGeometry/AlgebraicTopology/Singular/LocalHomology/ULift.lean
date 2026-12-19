@@ -237,6 +237,38 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
   simp only [Category.assoc] at key ⊢
   rw [reassoc_of% key, Iso.inv_hom_id]
 
+/-- **The class of the origin across universes.** For a linear isometry `f : E →ₗᵢ[ℝ] F` from a
+real inner product space `E : Type v` to one `F : Type (max v u)`, the universe lift of the class
+in `H₀(E, E ∖ {0}; M)` of the point `0`, followed by the comparison
+`TopPair.uliftSingularHomologyIso` and the map of pairs `f.uliftComplZeroPairHom`, is the class in
+`H₀(F, F ∖ {0}; M')` of the point `0`, where `M'` is the universe lift of `M`. -/
+@[reassoc]
+theorem map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom
+    (f : E →ₗᵢ[ℝ] F) :
+    (ModuleCat.uliftFunctor.{u} k).map (singularHomology₀Section M (0 : TopCat.of E) ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ M 0) ≫
+      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).uliftSingularHomologyIso M 0).hom ≫
+        TopPair.singularHomologyMap f.uliftComplZeroPairHom _ 0 =
+      singularHomology₀Section ((ModuleCat.uliftFunctor.{u} k).obj M) (0 : TopCat.of F) ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularHomologyπ _ 0 := by
+  -- The class of a point lives in the homology of the space, which is the source of the map to
+  -- relative homology only up to unfolding, so the steps are composed as terms.
+  refine (Functor.map_comp_assoc (ModuleCat.uliftFunctor.{u} k)
+    (singularHomology₀Section M (0 : TopCat.of E))
+    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomologyπ M 0) _).trans ((congrArg (_ ≫ ·)
+    (TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc
+      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) M 0 _)).trans ?_)
+  refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
+    (TopPair.singularHomologyπ_naturality (R := (ModuleCat.uliftFunctor.{u} k).obj M)
+      (f := f.uliftComplZeroPairHom) 0).symm))).trans ?_
+  refine (Category.assoc _ _ _).symm.trans
+    ((TopCat.map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom_assoc.{w, v, u}
+      (TopCat.of E) M 0 _).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    (singularHomology₀Section_naturality (R := (ModuleCat.uliftFunctor.{u} k).obj M)
+      (TopPair.Hom.fst f.uliftComplZeroPairHom) _)).trans ?_)
+  exact congrArg (fun x ↦ singularHomology₀Section _ x ≫ _) f.map_zero
+
 end TauCeti
 
 end
