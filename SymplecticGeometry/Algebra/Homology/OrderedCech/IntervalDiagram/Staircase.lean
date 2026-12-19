@@ -10,6 +10,9 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
 public import SymplecticGeometry.GroupTheory.Perm.Shuffle
+public import TauCeti.Data.Finset.Sort
+import SymplecticGeometry.Data.Finset.Sort
+import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.PrefixCount
 
 /-!
@@ -27,6 +30,9 @@ the set `c : Finset (Fin (p + q))` of its steps taken in `S`, with `#c = p`. Aft
 path has taken `i = #{l ∈ c | l < k}` steps in `S` (`staircaseFst c k`) and `k - i` steps in `T`
 (`staircaseSnd c k`), so it stands at `(sᵢ, t_(k - i))` (`staircaseVertex`). The lemmas on
 the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/PrefixCount.lean`.
+For `k ≤ p + q` the second count is Tau Ceti's `Finset.collapse c k`
+(`TauCeti.IntervalDiagram.staircaseSnd_eq_collapse`), and its lemmas for such `k` come from Tau
+Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
 
 ## Main definitions
 
@@ -59,6 +65,13 @@ the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/Pr
 * `TauCeti.IntervalDiagram.sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd`,
   `TauCeti.IntervalDiagram.sign_shufflePerm_map_succAboveEmb_eq_staircaseFst`: the sign of the
   shuffle after a step is inserted at position `k`, in terms of the counts of `c` at `k`.
+* `TauCeti.IntervalDiagram.staircaseFlag_map_succAboveEmb_erase_succ`,
+  `TauCeti.IntervalDiagram.staircaseFlag_map_succAboveEmb_erase_castSucc`: a face of a staircase
+  flag that removes a vertex next to an inserted step in `T`, inside a run of steps in `T`, is the
+  staircase flag of `σ` and of a face of `τ`.
+* `TauCeti.IntervalDiagram.staircaseFlag_insert_map_succAboveEmb_erase_succ`,
+  `TauCeti.IntervalDiagram.staircaseFlag_insert_map_succAboveEmb_erase_castSucc`: the same for an
+  inserted step in `S`, with a face of `σ`.
 
 ## References
 
@@ -91,8 +104,9 @@ def staircaseFst (k : ℕ) : ℕ :=
   #{l ∈ c | l.val < k}
 
 /-- For a set `c` of positions in `Fin n`, the number `k - #{l ∈ c | l < k}`. For `k ≤ n` it is
-the number of positions before `k` that are not in `c` (`staircaseSnd_eq_card`); for the shuffle
-`c` of a staircase, the number of steps taken in the second factor among the first `k` steps. -/
+the number `Finset.collapse c k` of positions before `k` that are not in `c`
+(`staircaseSnd_eq_collapse`); for the shuffle `c` of a staircase, the number of steps taken in the
+second factor among the first `k` steps. -/
 def staircaseSnd (k : ℕ) : ℕ :=
   k - staircaseFst c k
 
@@ -132,14 +146,31 @@ lemma staircaseFst_succ (k : Fin n) :
     staircaseFst c (k.val + 1) = staircaseFst c k.val + if k ∈ c then 1 else 0 :=
   card_filter_val_lt_add_one c k
 
+/-- For `k ≤ n`, `staircaseSnd c k` is Tau Ceti's `Finset.collapse c k`, the number of positions
+before `k` that are not in `c`. For `k > n` the two differ: `staircaseSnd c k = k - #c`
+(`staircaseSnd_of_le`), while `Finset.collapse c k = #cᶜ`. -/
+lemma staircaseSnd_eq_collapse {k : ℕ} (hk : k ≤ n) : staircaseSnd c k = c.collapse k := by
+  have := card_filter_val_lt_add_card_compl_filter_val_lt c hk
+  rw [staircaseSnd_def, staircaseFst_def, collapse_def]
+  omega
+
+lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ :=
+  (staircaseSnd_eq_collapse c hk).trans_le (collapse_le_card c k)
+
 /-- One more step adds one to the count of the second factor if it is not a position of `c`,
 and nothing otherwise. -/
 lemma staircaseSnd_succ (k : Fin n) :
     staircaseSnd c (k.val + 1) = staircaseSnd c k.val + if k ∈ c then 0 else 1 := by
-  have h₁ := staircaseFst_add_staircaseSnd c k.val
-  have h₂ := staircaseFst_add_staircaseSnd c (k.val + 1)
-  rw [staircaseFst_succ] at h₂
-  split_ifs at h₂ ⊢ <;> omega
+  rw [staircaseSnd_eq_collapse c k.isLt, staircaseSnd_eq_collapse c k.isLt.le]
+  split_ifs with h
+  · exact collapse_succ_of_mem h
+  · exact collapse_succ_of_notMem h
+
+/-- At a position outside `c`, the count of the second factor goes up by one. -/
+lemma staircaseSnd_succ_of_notMem {k : Fin n} (hk : k ∉ c) :
+    staircaseSnd c (k.val + 1) = staircaseSnd c k.val + 1 := by
+  rw [staircaseSnd_eq_collapse c k.isLt, staircaseSnd_eq_collapse c k.isLt.le]
+  exact collapse_succ_of_notMem hk
 
 lemma staircaseFst_succ_le (k : ℕ) : staircaseFst c (k + 1) ≤ staircaseFst c k + 1 := by
   simpa only [staircaseFst_def, Nat.add_sub_cancel_left] using card_filter_val_lt_le_add c k (k + 1)
@@ -154,17 +185,6 @@ lemma monotone_staircaseSnd : Monotone (staircaseSnd c) := by
   have := staircaseFst_succ_le c k
   omega
 
-/-- For `k ≤ n`, `staircaseSnd c k` counts the positions before `k` that are not in `c`. -/
-lemma staircaseSnd_eq_card {k : ℕ} (hk : k ≤ n) :
-    staircaseSnd c k = #{l ∈ cᶜ | l.val < k} := by
-  have := card_filter_val_lt_add_card_compl_filter_val_lt c hk
-  rw [staircaseSnd_def, staircaseFst_def]
-  omega
-
-lemma staircaseSnd_le_card_compl {k : ℕ} (hk : k ≤ n) : staircaseSnd c k ≤ #cᶜ := by
-  rw [staircaseSnd_eq_card c hk]
-  exact card_filter_le _ _
-
 /-- A position is in `c` exactly when the count of the first factor goes up there. -/
 lemma mem_iff_staircaseFst_succ (k : Fin n) :
     k ∈ c ↔ staircaseFst c (k.val + 1) = staircaseFst c k.val + 1 := by
@@ -175,6 +195,16 @@ lemma mem_iff_staircaseFst_succ (k : Fin n) :
 lemma staircaseFst_injective : Function.Injective (staircaseFst (n := n)) :=
   fun _ _ h ↦ card_filter_val_lt_injective <| funext fun k ↦ by
     simp only [← staircaseFst_def, h]
+
+/-- Renaming the positions along an equality `n = m` keeps the counts of the first factor. -/
+lemma staircaseFst_map_finCongr {m : ℕ} (h : n = m) (j : ℕ) :
+    staircaseFst (c.map (finCongr h).toEmbedding) j = staircaseFst c j := by
+  simp [staircaseFst_def, filter_map]
+
+/-- Renaming the positions along an equality `n = m` keeps the counts of the second factor. -/
+lemma staircaseSnd_map_finCongr {m : ℕ} (h : n = m) (j : ℕ) :
+    staircaseSnd (c.map (finCongr h).toEmbedding) j = staircaseSnd c j := by
+  rw [staircaseSnd_def, staircaseSnd_def, staircaseFst_map_finCongr]
 
 end Count
 
@@ -258,7 +288,8 @@ lemma sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd (c : Finset (Fin 
     (k : Fin (n + 1)) :
     Equiv.Perm.sign (insert k (c.map k.succAboveEmb)).shufflePerm =
       (-1) ^ staircaseSnd c k * Equiv.Perm.sign c.shufflePerm := by
-  rw [sign_shufflePerm_insert_map_succAboveEmb, staircaseSnd_eq_card c (Nat.lt_succ_iff.1 k.isLt)]
+  rw [sign_shufflePerm_insert_map_succAboveEmb,
+    staircaseSnd_eq_collapse c (Nat.lt_succ_iff.1 k.isLt), collapse_def]
   simp only [Fin.lt_def, Fin.val_castSucc]
 
 /-- Inserting a step at position `k` taken in the second factor multiplies the sign of the
@@ -507,6 +538,140 @@ lemma erase_staircaseFlag_map_swap (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) (
   exact image_congr fun j hj ↦ staircaseVertex_map_swap hσ hτ hc k hc' (ne_of_mem_erase hj)
 
 end Corner
+
+/-! ### Faces inside a run of steps in one factor -/
+
+/-- Removing the `k`-th vertex of a staircase flag leaves the vertices numbered `k.succAbove l`. -/
+lemma staircaseFlag_erase_staircaseVertex (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p)
+    (k : Fin (p + q + 1)) :
+    (staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc k) =
+      univ.image fun l ↦ staircaseVertex hσ hτ hc (k.succAbove l) := by
+  rw [staircaseFlag_def, ← image_erase (staircaseVertex_injective hσ hτ hc), ← compl_singleton,
+    ← Fin.image_succAbove_univ, image_image, Function.comp_def]
+
+/-- Inserting a step in the second factor at position `k` into a `(p, q)`-shuffle `c` whose
+step `k`, if there is one, is also in the second factor, and removing the vertex after the
+inserted step from the staircase flag along the new shuffle, gives the staircase flag along `c`
+of `σ` and of `τ` with its vertex `t_(j + 1)` removed, `j` being `staircaseSnd c k`. -/
+theorem staircaseFlag_map_succAboveEmb_erase_succ (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1)
+    (hc : #c = p) (k : Fin (p + q + 1)) (hk : ∀ l : Fin (p + q), l.val = k.val → l ∉ c)
+    (hc' : #(c.map k.succAboveEmb) = p)
+    (hτ' : #(τ.erase (τ.orderEmbOfFin hτ
+      ⟨staircaseSnd c k + 1, Nat.succ_lt_succ (staircaseSnd_lt hc k)⟩)) = q + 1) :
+    (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' k.succ) =
+      staircaseFlag hσ hτ' hc := by
+  rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def]
+  congr 1
+  funext l
+  rw [staircaseVertex_def, staircaseVertex_def, orderEmbOfFin_erase_orderEmbOfFin]
+  have h₁ : l.val ≤ k.val → staircaseSnd c l ≤ staircaseSnd c k := fun h ↦
+    monotone_staircaseSnd c h
+  have h₂ : k.val < l.val → staircaseSnd c k + 1 ≤ staircaseSnd c l := fun h ↦ by
+    have hk' : k.val < p + q := lt_of_lt_of_le h (Nat.lt_succ_iff.1 l.isLt)
+    rw [← staircaseSnd_succ_of_notMem c (hk ⟨k, hk'⟩ rfl)]
+    exact monotone_staircaseSnd c h
+  congr 4 <;> refine Fin.ext ?_ <;>
+    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_succ] <;>
+    split_ifs <;> first | rfl | omega
+
+/-- Inserting a step in the second factor at position `k` into a `(p, q)`-shuffle `c` whose
+step `k - 1`, if there is one, is also in the second factor, and removing the vertex before the
+inserted step from the staircase flag along the new shuffle, gives the staircase flag along `c`
+of `σ` and of `τ` with its vertex `t_j` removed, `j` being `staircaseSnd c k`. -/
+theorem staircaseFlag_map_succAboveEmb_erase_castSucc (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1)
+    (hc : #c = p) (k : Fin (p + q + 1)) (hk : ∀ l : Fin (p + q), l.val + 1 = k.val → l ∉ c)
+    (hc' : #(c.map k.succAboveEmb) = p)
+    (hτ' : #(τ.erase (τ.orderEmbOfFin hτ
+      ⟨staircaseSnd c k, Nat.lt_succ_of_lt (staircaseSnd_lt hc k)⟩)) = q + 1) :
+    (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' k.castSucc) =
+      staircaseFlag hσ hτ' hc := by
+  rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def]
+  congr 1
+  funext l
+  rw [staircaseVertex_def, staircaseVertex_def, orderEmbOfFin_erase_orderEmbOfFin]
+  have h₁ : k.val ≤ l.val → staircaseSnd c k ≤ staircaseSnd c l := fun h ↦
+    monotone_staircaseSnd c h
+  have h₂ : l.val < k.val → staircaseSnd c l + 1 ≤ staircaseSnd c k := fun h ↦ by
+    have hk' : k.val - 1 < p + q := by omega
+    have e := staircaseSnd_succ_of_notMem c
+      (hk ⟨k.val - 1, hk'⟩ (show k.val - 1 + 1 = k.val by omega))
+    simp only [show k.val - 1 + 1 = k.val by omega] at e
+    rw [e]
+    exact Nat.succ_le_succ (monotone_staircaseSnd c (show l.val ≤ k.val - 1 by omega))
+  congr 4 <;> refine Fin.ext ?_ <;>
+    simp only [staircaseFst_map_succAboveEmb, staircaseSnd_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_castSucc] <;>
+    split_ifs <;> first | rfl | omega
+
+/-- Inserting a step in the first factor at position `k` into a `(p, q)`-shuffle `c` whose
+step `k`, if there is one, is also in the first factor, and removing the vertex after the
+inserted step from the staircase flag along the new shuffle, gives the staircase flag along `c`
+of `σ` with its vertex `s_(i + 1)` removed and of `τ`, `i` being `staircaseFst c k`. The new
+shuffle is a subset of `Fin (p + q + 1)`, renamed into `Fin (p + 1 + q)` by `finCongr`. -/
+theorem staircaseFlag_insert_map_succAboveEmb_erase_succ (hσ : #σ = p + 1 + 1)
+    (hτ : #τ = q + 1) (hc : #c = p) (k : Fin (p + q + 1))
+    (hk : ∀ l : Fin (p + q), l.val = k.val → l ∈ c)
+    (hc' : #((insert k (c.map k.succAboveEmb)).map
+      (finCongr (Nat.add_right_comm p q 1)).toEmbedding) = p + 1)
+    (hσ' : #(σ.erase (σ.orderEmbOfFin hσ
+      ⟨staircaseFst c k + 1, Nat.succ_lt_succ (staircaseFst_lt hc k)⟩)) = p + 1) :
+    (staircaseFlag hσ hτ hc').erase
+        (staircaseVertex hσ hτ hc' (Fin.cast (by omega) k.succ)) =
+      staircaseFlag hσ' hτ hc := by
+  rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def,
+    ← map_univ_equiv (finCongr (Nat.add_right_comm p q 1)), map_eq_image _ univ, image_image]
+  congr 1
+  funext l
+  simp only [Function.comp_apply, Equiv.coe_toEmbedding]
+  rw [staircaseVertex_def, staircaseVertex_def, orderEmbOfFin_erase_orderEmbOfFin]
+  have h₁ : l.val ≤ k.val → staircaseFst c l ≤ staircaseFst c k := fun h ↦
+    monotone_staircaseFst c h
+  have h₂ : k.val < l.val → staircaseFst c k + 1 ≤ staircaseFst c l := fun h ↦ by
+    have hk' : k.val < p + q := lt_of_lt_of_le h (Nat.lt_succ_iff.1 l.isLt)
+    rw [← (mem_iff_staircaseFst_succ c _).1 (hk ⟨k, hk'⟩ rfl)]
+    exact monotone_staircaseFst c h
+  congr 4 <;> refine Fin.ext ?_ <;>
+    simp only [staircaseFst_map_finCongr, staircaseSnd_map_finCongr,
+      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_succ, Fin.val_cast, finCongr_apply] <;>
+    split_ifs <;> first | rfl | omega
+
+/-- Inserting a step in the first factor at position `k` into a `(p, q)`-shuffle `c` whose
+step `k - 1`, if there is one, is also in the first factor, and removing the vertex before the
+inserted step from the staircase flag along the new shuffle, gives the staircase flag along `c`
+of `σ` with its vertex `s_i` removed and of `τ`, `i` being `staircaseFst c k`. The new shuffle
+is a subset of `Fin (p + q + 1)`, renamed into `Fin (p + 1 + q)` by `finCongr`. -/
+theorem staircaseFlag_insert_map_succAboveEmb_erase_castSucc (hσ : #σ = p + 1 + 1)
+    (hτ : #τ = q + 1) (hc : #c = p) (k : Fin (p + q + 1))
+    (hk : ∀ l : Fin (p + q), l.val + 1 = k.val → l ∈ c)
+    (hc' : #((insert k (c.map k.succAboveEmb)).map
+      (finCongr (Nat.add_right_comm p q 1)).toEmbedding) = p + 1)
+    (hσ' : #(σ.erase (σ.orderEmbOfFin hσ
+      ⟨staircaseFst c k, Nat.lt_succ_of_lt (staircaseFst_lt hc k)⟩)) = p + 1) :
+    (staircaseFlag hσ hτ hc').erase
+        (staircaseVertex hσ hτ hc' (Fin.cast (by omega) k.castSucc)) =
+      staircaseFlag hσ' hτ hc := by
+  rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def,
+    ← map_univ_equiv (finCongr (Nat.add_right_comm p q 1)), map_eq_image _ univ, image_image]
+  congr 1
+  funext l
+  simp only [Function.comp_apply, Equiv.coe_toEmbedding]
+  rw [staircaseVertex_def, staircaseVertex_def, orderEmbOfFin_erase_orderEmbOfFin]
+  have h₁ : k.val ≤ l.val → staircaseFst c k ≤ staircaseFst c l := fun h ↦
+    monotone_staircaseFst c h
+  have h₂ : l.val < k.val → staircaseFst c l + 1 ≤ staircaseFst c k := fun h ↦ by
+    have hk' : k.val - 1 < p + q := by omega
+    have e := (mem_iff_staircaseFst_succ c _).1
+      (hk ⟨k.val - 1, hk'⟩ (show k.val - 1 + 1 = k.val by omega))
+    simp only [show k.val - 1 + 1 = k.val by omega] at e
+    rw [e]
+    exact Nat.succ_le_succ (monotone_staircaseFst c (show l.val ≤ k.val - 1 by omega))
+  congr 4 <;> refine Fin.ext ?_ <;>
+    simp only [staircaseFst_map_finCongr, staircaseSnd_map_finCongr,
+      staircaseFst_insert_map_succAboveEmb, staircaseSnd_insert_map_succAboveEmb, Fin.val_succAbove,
+      Fin.val_castSucc, Fin.val_cast, finCongr_apply] <;>
+    split_ifs <;> first | rfl | omega
 
 end IntervalDiagram
 

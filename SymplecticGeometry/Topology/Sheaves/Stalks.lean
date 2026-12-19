@@ -142,6 +142,20 @@ theorem pullbackPushforwardUnit_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α :
   -- `(pullback A f ⋙ pushforward A f).obj G`, which is the codomain above only by unfolding
   congrArg (fun φ ↦ φ.hom) ((pullbackPushforwardAdjunction A f).unit.naturality α)
 
+/-- `pullbackPushforwardUnit` characterizes the adjoint transpose: for a morphism of sheaves
+`g : F ⟶ f_* G`, the unit of `F` followed by the pushforward of the morphism `f^* F ⟶ G` that the
+adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` gives for `g` is `g`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_comp_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A} {G : X.Sheaf A}
+    (g : F ⟶ (pushforward A f).obj G) :
+    pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map
+        (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom = g.hom := by
+  have h := congrArg (fun φ ↦ φ.hom)
+    (((pullbackPushforwardAdjunction A f).homEquiv F G).apply_symm_apply g)
+  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom] at h
+  rw [pullbackPushforwardUnit_def]
+  exact h
+
 /-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
 pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
 by the pushforward of the sheafification map of the presheaf pullback, and of Mathlib's
