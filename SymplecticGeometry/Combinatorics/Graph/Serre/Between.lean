@@ -29,6 +29,10 @@ automorphisms to isomorphisms between two graphs, with the same proof.
 
 * `TauCeti.SerreGraph.exists_isBetween_and_dist_eq`: between two joined vertices there is a vertex
   at each distance from the first, up to the distance between them.
+* `TauCeti.SerreGraph.IsBetween.trans_left_right`: if `x` lies between `a` and `b`, and `m` between
+  `a` and `x`, then `x` lies between `m` and `b`.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_src_tgt`: in an acyclic graph, a dart is crossed from its
+  source to its target.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
@@ -59,6 +63,18 @@ theorem exists_isBetween_and_dist_eq (hab : Nonempty (Γ.Path a b)) {n : ℕ}
     obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx (by rintro rfl; lia)
     exact ⟨Γ.tgt e, he.isBetween_tgt, by rw [he.dist_tgt, hxn]⟩
 
+/-- If `x` lies between `a` and `b`, and `m` lies between `a` and `x`, then `x` lies between `m`
+and `b`. -/
+theorem IsBetween.trans_left_right {m : Γ.V} (h₁ : Γ.IsBetween a x b) (h₂ : Γ.IsBetween a m x) :
+    Γ.IsBetween m x b := by
+  refine isBetween_iff.2 ⟨h₂.nonempty_path_right, h₁.nonempty_path_right, ?_⟩
+  have := h₁.dist_add_dist
+  have := h₂.dist_add_dist
+  have := dist_triangle h₂.nonempty_path_right h₁.nonempty_path_right
+  have := dist_triangle h₂.nonempty_path_left
+    ⟨h₂.nonempty_path_right.some.comp h₁.nonempty_path_right.some⟩
+  lia
+
 /-- **Consecutive vertices between two vertices of an acyclic graph.** If `x` and `y` lie between
 `a` and `b`, and `y` is one step farther from `a` than `x`, then some dart crossed from `a` to `b`
 goes from `x` to `y`. -/
@@ -71,6 +87,10 @@ theorem IsAcyclic.exists_crosses_of_dist_eq_succ (h : Γ.IsAcyclic) (hx : Γ.IsB
     lia
   obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx hxb
   exact ⟨e, he, rfl, h.eq_of_isBetween_of_dist_eq he.isBetween_tgt hy (he.dist_tgt.trans hxy.symm)⟩
+
+/-- In an acyclic graph, a dart is crossed from its source to its target. -/
+theorem IsAcyclic.crosses_src_tgt (h : Γ.IsAcyclic) (e : Γ.E) : Γ.Crosses (Γ.src e) (Γ.tgt e) e :=
+  (h.crosses_iff_mem_darts (Path.isReduced_toPath Γ (Γ.dart e))).2 (by simp)
 
 end TauCeti.SerreGraph
 
