@@ -108,6 +108,7 @@ def stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPai
   TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
     fun _ hx ↦ sdiff_subset_sdiff_left (preimage_mono (Iic_subset_Iic.2 hst)) hx
 
+/-- The inclusions of pairs of closed strata compose. -/
 @[reassoc (attr := simp)]
 theorem stratumPairMap_comp_stratumPairMap {s t u : S} (hst : s ≤ t) (htu : t ≤ u) :
     stratumPairMap σ p hst ≫ stratumPairMap σ p htu = stratumPairMap σ p (hst.trans htu) := by
