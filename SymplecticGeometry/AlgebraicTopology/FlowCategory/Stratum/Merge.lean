@@ -78,8 +78,10 @@ variable (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
 @[simp]
 lemma ℓ_merge : (s.merge i h₀ h₁).ℓ = s.ℓ := (rfl)
 
+/-- The vertices of the merged stratum are those of `s`. -/
 @[simp]
-lemma j_merge : (s.merge i h₀ h₁).j = s.j := (rfl)
+lemma j_merge_apply (k : Fin ((s.merge i h₀ h₁).ℓ + 1)) :
+    (s.merge i h₀ h₁).j k = s.j (k.cast (by simp)) := (rfl)
 
 @[simp]
 lemma m_merge : (s.merge i h₀ h₁).m = s.m - 1 := (rfl)
@@ -110,9 +112,9 @@ lemma codim_merge : (s.merge i h₀ h₁).codim + 1 = s.codim := by
 /-- Merging two factors keeps the vertices. -/
 @[simp]
 lemma vertices_merge : (s.merge i h₀ h₁).vertices = s.vertices := by
-  rw [vertices_def, vertices_def]
-  -- `(s.merge i h₀ h₁).j` is `s.j` (`j_merge`), but over `Fin ((s.merge i h₀ h₁).ℓ + 1)`
-  exact congrArg Set.range (congrArg DFunLike.coe (j_merge s i h₀ h₁))
+  rw [vertices_def, vertices_def,
+    ← (finCongr (by simp : (s.merge i h₀ h₁).ℓ + 1 = _)).surjective.range_comp s.j]
+  exact congrArg Set.range (funext fun k ↦ by simp)
 
 /-- The cut pairs of the merged stratum are those of `s` at the indices other than `i`. -/
 @[simp]
