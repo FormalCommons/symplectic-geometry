@@ -35,13 +35,15 @@ flag total of the boundary partial complexes to the relative virtual complex
   isomorphism, Tau Ceti's restriction `virtualComplexToAbsolute` from the relative to the absolute
   virtual complex is the inclusion `mappingCone.inr` of the relative virtual complex into the cone.
 
-The isomorphism is the map of flag totals of Tau Ceti's absolute diagram to the cone diagram
+The isomorphism is the isomorphism of flag totals `TopCat.KPresheaf.intervalDiagramTotalMapIso`
+induced by the identification of Tau Ceti's absolute diagram with the cone diagram
 (`absolutePartialVirtualDiagramIsoMappingCone`), followed by the commutation of flag totals with
 mapping cones, `TopCat.KPresheaf.intervalDiagramTotalMappingConeIso`, which rests on Tau Ceti's
-`HomologicalComplex₂.totalMappingConeIso`. The instances
+`HomologicalComplex₂.totalMappingConeIso`. The bound `≤ d + m_B` on the degrees of the values that
+the latter needs comes from the instances
 `TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` and
-`TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` give the bound
-`≤ d + m_B` on the degrees of the values that the latter needs.
+`TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` of
+`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram`.
 
 ## References
 
@@ -66,35 +68,11 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {X : Type u} [TopologicalSpace X]
   (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
 
-namespace TauCeti.ImplicitAtlas.Core
-
-variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (d : ℤ)
-
-/-- The partial virtual complexes of `B` in virtual dimension `d` are concentrated in the cochain
-degrees `≤ d + m_B`, as complexes of invariant chains. -/
-instance isStrictlyLE_partialVirtualDiagram_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
-    (((𝒜.partialVirtualDiagram k hΓ d B).obj x).obj K).IsStrictlyLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) := by
-  rw [partialVirtualDiagram_obj, partialVirtualComplex, Functor.comp_obj]
-  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
-
-end TauCeti.ImplicitAtlas.Core
-
 namespace TauCeti.ImplicitAtlasWithBoundary
 
 open ImplicitAtlas ImplicitAtlas.Core
 
 variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- The boundary partial complexes of `B` are concentrated in the cochain degrees `≤ d + m_B`,
-as complexes of invariant chains. -/
-instance isStrictlyLE_boundaryPartialComplexDiagram_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
-    (((𝒜.boundaryPartialComplexDiagram k hΓ B).obj x).obj K).IsStrictlyLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) := by
-  rw [boundaryPartialComplexDiagram_obj, boundaryPartialComplex_def, Functor.comp_obj]
-  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
 
 /-- Tau Ceti's restriction `virtualComplexToAbsolute` from the relative to the absolute virtual
 complex is the map of flag totals induced by the map of interval diagrams
@@ -118,18 +96,7 @@ def absoluteVirtualComplexIsoMappingCone :
     𝒜.absoluteVirtualComplex k hΓ B ≅
       NatTrans.mappingConeFunctor (intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
         (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B)) :=
-  -- The absolute virtual complex is by definition the flag total of
-  -- `absolutePartialVirtualDiagram`, the source of the first isomorphism.
-  ({ hom := intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-       (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom
-     inv := intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-       (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).inv
-     hom_inv_id := by
-       rw [← intervalDiagramTotalMap_comp, Iso.hom_inv_id, intervalDiagramTotalMap_id]
-     inv_hom_id := by
-       rw [← intervalDiagramTotalMap_comp, Iso.inv_hom_id, intervalDiagramTotalMap_id] } :
-      intervalDiagramTotal (𝒜.absolutePartialVirtualDiagram k hΓ B) _ ≅
-        intervalDiagramTotal _ _) ≪≫
+  intervalDiagramTotalMapIso _ (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B) ≪≫
     intervalDiagramTotalMappingConeIso _ _
 
 /-- The isomorphism `absoluteVirtualComplexIsoMappingCone` is the map of flag totals induced by
@@ -140,6 +107,8 @@ theorem absoluteVirtualComplexIsoMappingCone_hom :
       intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
           (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom ≫
         (intervalDiagramTotalMappingConeIso _ _).hom :=
+  -- `Iso.trans_hom` and `intervalDiagramTotalMapIso_hom` do not rewrite here: the source is written
+  -- `absoluteVirtualComplex`, which is by definition the flag total they mention.
   (rfl)
 
 /-- **The restriction to the absolute complex is the inclusion into the cone.** Under
