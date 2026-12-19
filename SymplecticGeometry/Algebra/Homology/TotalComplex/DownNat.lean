@@ -67,7 +67,7 @@ This is the analogue for `down ℕ` of Tau Ceti's `HomologicalComplex₂.shiftIs
 cochain double complexes indexed by `ℤ × ℤ`, and its proof follows that one: in each degree the
 comparison map is an isomorphism by Tau Ceti's `HomologicalComplex₂.isIso_ιTotal_of_isZero`.
 There the comparison map commutes with the differentials because the horizontal part of the total
-differential lands in a zero column; here a weaker condition suffices, as explained below. Here
+differential lands in a zero column; here a weaker condition suffices, as explained below, and
 the comparison map is built from the total complex to the extended column,
 by `ChainComplex.liftExtendDownNatAdd` from its components in the degrees `≥ i₀`. These
 components are defined, by Mathlib's `HomologicalComplex₂.totalDesc`, for any `K`: on the
@@ -75,9 +75,9 @@ term `(i₀, j)` they are `(-1) ^ (i₀ * j)` times the identity and they vanish
 columns. They commute with the differentials as soon as `K.d (i₀ + 1) i₀ = 0`, since the
 horizontal part of the total differential then never lands in the column `i₀`; this gives
 `totalToExtendOfDToEqZero`, and `extendIsoTotalOfIsZero` is its inverse when the other
-columns vanish. For
-`i₀ = 0` the components of the inverse correspond, under `HomologicalComplex.extendXIso`, to those
-of Tau Ceti's augmentation `HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
+columns vanish. For `i₀ = 0` the components of `totalToExtendOfDToEqZero` correspond, under
+`HomologicalComplex.extendXIso`, to those of Tau Ceti's augmentation
+`HomologicalComplex₂.totalAugmentation` of the identity of `K.X 0`.
 -/
 
 public section
@@ -110,6 +110,11 @@ lemma d_sub_one_eq_zero_of_isZero (hK : ∀ i, i ≠ i₀ → IsZero (K.X i)) : 
   rcases Nat.eq_zero_or_pos i₀ with rfl | hi
   · exact K.shape _ _ (by simp)
   · exact (hK _ (by omega)).eq_of_tgt _ _
+
+/-- If the terms `K.X i` with `i ≠ i₀` of a complex indexed by `down ℕ` vanish, then so does the
+differential `K.d (i₀ + 1) i₀`, whose source is zero. -/
+lemma d_add_one_eq_zero_of_isZero (hK : ∀ i, i ≠ i₀ → IsZero (K.X i)) : K.d (i₀ + 1) i₀ = 0 :=
+  (hK _ (by omega)).eq_of_src _ _
 
 variable [HasZeroObject V]
 
@@ -320,9 +325,9 @@ private lemma totalToXf_eq_of_isZero (j : ℕ) :
 variable [HasZeroObject C]
 
 private lemma isIso_totalToExtendOfDToEqZero :
-    IsIso (K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _)) := by
+    IsIso (K.totalToExtendOfDToEqZero i₀ (K.d_add_one_eq_zero_of_isZero i₀ hK)) := by
   have (n : ℕ) :
-      IsIso ((K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _)).f n) := by
+      IsIso ((K.totalToExtendOfDToEqZero i₀ (K.d_add_one_eq_zero_of_isZero i₀ hK)).f n) := by
     by_cases hn : n < i₀
     · exact isIso_of_source_target_iso_zero _
         (K.isZero_total_X_of_isZero_of_lt i₀ (fun i hi ↦ hK i (by omega)) hn).isoZero
@@ -341,13 +346,13 @@ column `i₀` placed `i₀` degrees higher. Its inverse is the projection `total
 noncomputable def extendIsoTotalOfIsZero :
     (K.X i₀).extend (embeddingDownNatAdd i₀) ≅ K.total (down ℕ) :=
   have := K.isIso_totalToExtendOfDToEqZero i₀ hK
-  (asIso (K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _))).symm
+  (asIso (K.totalToExtendOfDToEqZero i₀ (K.d_add_one_eq_zero_of_isZero i₀ hK))).symm
 
 /-- The inverse of `extendIsoTotalOfIsZero` is the projection `totalToExtendOfDToEqZero` of the
 total complex onto the column `i₀`. -/
 lemma extendIsoTotalOfIsZero_inv :
     (K.extendIsoTotalOfIsZero i₀ hK).inv =
-      K.totalToExtendOfDToEqZero i₀ ((hK (i₀ + 1) (by omega)).eq_of_src _ _) := by
+      K.totalToExtendOfDToEqZero i₀ (K.d_add_one_eq_zero_of_isZero i₀ hK) := by
   simp [extendIsoTotalOfIsZero]
 
 /-- On the term `(i₀, j)`, the inverse of `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
