@@ -208,6 +208,30 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
       (by rw [h0]; simp only [Pi.neg_apply]; linarith) t ht
     exact hδS _ hts (htr.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hδ)))
 
+omit [FiniteDimensional ℝ E] in
+/-- A step of `exists_mem_maximalAtlas_negGradientFlow_mem_iff`: let `P` and `Q` be continuous
+linear maps with `P + Q = 1` and `P` idempotent, `G₁` with values in the kernel of `P`, `G₂`
+vanishing at `0`, and `Θ` an open partial homeomorphism with `Θ z = z + G₁ (P z) + G₂ (Q z)`. For
+a point `z` of the source of `Θ` with `‖P z‖ < ρ` and `P (Θ z)` in the source of `Θ`, the point
+`Θ z` lies on the graph of `G₁` over the range of `P` exactly when `z` lies in the range of `P`. -/
+private theorem exists_eq_add_iff_mem_range {P Q : E →L[ℝ] E} (hP : IsIdempotentElem P)
+    (hPQ : ∀ v, P v + Q v = v) {G₁ G₂ : E → E} (hPG₁ : ∀ v, P (G₁ v) = 0) (hG₂0 : G₂ 0 = 0)
+    {Θ : OpenPartialHomeomorph E E} (hΘ : ∀ z, Θ z = z + G₁ (P z) + G₂ (Q z)) {z : E}
+    (hz : z ∈ Θ.source) {ρ : ℝ} (hzρ : ‖P z‖ < ρ) (hPΘ : P (Θ z) ∈ Θ.source) :
+    (∃ w ∈ range P ∩ closedBall 0 ρ, Θ z = w + G₁ w) ↔ z ∈ range P := by
+  have hPz {v : E} (hv : v ∈ range P) : P v = v :=
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)).1 (LinearMap.mem_range.2 hv)
+  have hQz {v : E} (hv : v ∈ range P) : Q v = 0 := by simpa [hPz hv] using hPQ v
+  constructor
+  · rintro ⟨w, hw, hwz⟩
+    have hPw : P (Θ z) = w := by rw [hwz, map_add, hPG₁, add_zero, hPz hw.1]
+    have : w = z := Θ.injOn (hPw ▸ hPΘ) hz (by rw [hwz, hΘ, hPz hw.1, hQz hw.1, hG₂0, add_zero])
+    exact this ▸ hw.1
+  · intro hzP
+    exact ⟨z, ⟨hzP, mem_closedBall_zero_iff.2 (hPz hzP ▸ hzρ.le)⟩,
+      by rw [hΘ, hPz hzP, hQz hzP, hG₂0, add_zero]⟩
+
 /-- **A chart at a critical point straightening the local stable and unstable sets.** Let `g` be
 a smooth Riemannian metric on a compact boundaryless manifold, `1 ≤ n < ∞`, `f` a `C^(n+1)`
 function, `a` a nondegenerate critical point of `f`, `A` the chart derivative at `a` of `-∇f` and
@@ -255,9 +279,6 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       hP.one_sub ((Commute.one_right _).sub_right hAP).neg_left hα hs' hu'
   have hQ' : IsIdempotentElem Q := hP.one_sub
   have hPQ (v : E) : P v + Q v = v := by simp [hQ]
-  have hPz {v : E} (hv : v ∈ range P) : P v = v :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)).1 (LinearMap.mem_range.2 hv)
   have hQz {v : E} (hv : v ∈ range Q) : Q v = v :=
     (LinearMap.IsIdempotentElem.mem_range_iff
       (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hQ')).1 (LinearMap.mem_range.2 hv)
@@ -351,40 +372,23 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
     hzμ.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   constructor
   · rw [hSs _ hy (hκy ▸ hzη.trans_le (min_le_left _ _)), hκy]
-    constructor
-    · rintro ⟨w, hw, hwz⟩
-      have hPw : P (Θ z) = w := by rw [hwz, map_add, hPGs, add_zero, hPz hw.1]
-      have hQw : Q w = 0 := by simp [hQ, hPz hw.1]
-      have hwΘ : w ∈ Θ.source := hδΘ (mem_ball_zero_iff.2 (hPw ▸ hsmall P hμP))
-      have : w = z := Θ.injOn hwΘ hzΘ (by rw [hwz, hΘz, hPz hw.1, hQw, hGu0, add_zero])
-      exact this ▸ hw.1
-    · intro hzP
-      have hQz0 : Q z = 0 := by simp [hQ, hPz hzP]
-      refine ⟨z, ⟨hzP, mem_closedBall_zero_iff.2 ?_⟩, ?_⟩
-      · rw [← hPz hzP]; exact hzs.1.le
-      · rw [hΘz, hPz hzP, hQz0, hGu0, add_zero]
+    exact exists_eq_add_iff_mem_range hP hPQ hPGs hGu0 hΘz hzΘ hzs.1
+      (hδΘ (mem_ball_zero_iff.2 (hsmall P hμP)))
   · have hrev : (∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ S) ↔
         ∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ S := by
       rw [negGradientFlow_neg hf hf.neg]
       simp only [Flow.reverse_apply]
       exact ⟨fun h t ht ↦ h (-t) (by linarith), fun h t ht ↦ by
         simpa using h (-t) (by linarith)⟩
-    rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), hκy]
+    rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), hκy, ← hQ,
+      exists_eq_add_iff_mem_range hQ' (fun v ↦ by rw [add_comm, hPQ]) hQGu hGs0
+        (fun v ↦ by rw [hΘz, add_right_comm]) hzΘ hzs.2
+        (hδΘ (mem_ball_zero_iff.2 (hsmall Q hμQ)))]
     constructor
-    · rintro ⟨w, hw, hwz⟩
-      have hQw : Q (Θ z) = w := by rw [hwz, map_add, hQGu, add_zero, hQz hw.1]
-      have hPw : P w = 0 := by
-        have := hPQ w
-        rw [hQz hw.1] at this
-        simpa using this
-      have hwΘ : w ∈ Θ.source := hδΘ (mem_ball_zero_iff.2 (hQw ▸ hsmall Q hμQ))
-      have : w = z := Θ.injOn hwΘ hzΘ (by rw [hwz, hΘz, hPw, hQz hw.1, hGs0, add_zero])
-      exact this ▸ hPw
+    · intro hzQ
+      simpa [hQz hzQ] using hPQ z
     · intro hzP
-      have hQz' : Q z = z := by simp [hQ, hzP]
-      refine ⟨z, ⟨⟨z, hQz'⟩, mem_closedBall_zero_iff.2 ?_⟩, ?_⟩
-      · rw [← hQz']; exact hzs.2.le
-      · rw [hΘz, hzP, hQz', hGs0, add_zero]
+      exact ⟨z, by simp [hQ, hzP]⟩
 
 end SymplecticGeometry
 
