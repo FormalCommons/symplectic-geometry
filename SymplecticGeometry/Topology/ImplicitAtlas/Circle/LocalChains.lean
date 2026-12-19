@@ -239,11 +239,11 @@ private lemma isHomotopyKSheaf_of_iso_complPairDiagram {N : Type u} [Topological
     (e : G ⋙ Φ ≅ TauCeti.complPairDiagram (K := fun K : (Compacts X)ᵒᵖ ↦ W K.unop)
       (fun _ _ h ↦ W.monotone (leOfHom h.unop))) :
     TopCat.KPresheaf.IsHomotopyKSheaf ((G ⋙ Prod.sectR (ModuleCat.of R R) _) ⋙ (𝟭 _).prod Φ ⋙
-      circleChains.chainsFunctor (ModuleCat.{u} R)) :=
+      circleChains.chainsFunctor (ModuleCat.{u} R) 1) :=
   ((hW.of_iso (TauCeti.complPairDiagramChainsIso _ W 1).symm).of_iso
     (Functor.isoWhiskerRight e.symm _)).of_iso
     (Functor.isoWhiskerLeft (G ⋙ Φ)
-      (circleChains.sectRCompChainsFunctorIso (ModuleCat.{u} R) _).symm)
+      (circleChains.sectRCompChainsFunctorIso (ModuleCat.{u} R) 1 _).symm)
 
 variable [WeaklyLocallyCompactSpace X]
 
