@@ -149,7 +149,7 @@ be levels such that no critical value of `f` lies in `[d, c]`. Then the level po
 theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelPoint (isRegularValue_of_forall_notMem_Icc hdc hgap)).mono
+  (hX.continuousOn_levelPoint (isRegularValue_of_forall_notMem hgap ⟨le_rfl, hdc⟩)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is continuous.** Let
@@ -158,7 +158,7 @@ the orbit of a point of `W^u(p) ∩ {f = c}` crosses the level `d` is continuous
 theorem continuousOn_levelCrossingTime_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
     ContinuousOn (Flow.levelCrossingTime hX.flow f d) (hX.flow.unstableSet p ∩ {x | f x = c}) :=
-  (hX.continuousOn_levelCrossingTime (isRegularValue_of_forall_notMem_Icc hdc hgap)).mono
+  (hX.continuousOn_levelCrossingTime (isRegularValue_of_forall_notMem hgap ⟨le_rfl, hdc⟩)).mono
     (hX.unstableSet_inter_level_subset_setOfPred_exists_apply_flow_eq hdc hcp hgap)
 
 /-- **The crossing time between level slices of an unstable manifold is nonnegative.** Let
