@@ -34,7 +34,9 @@ differential of `E[I]` (`TauCeti.IntervalDiagram.hocolimFlagSum_d`), by
 ## Main results
 
 * `TauCeti.IntervalDiagram.hocolimFlagSum_single`,
-  `TauCeti.IntervalDiagram.hocolimFlagSum_single_eq_zero`: its value on `Finsupp.single s k`.
+  `TauCeti.IntervalDiagram.hocolimFlagSum_single_eq_zero`: its value on `Finsupp.single s k`;
+  in particular `TauCeti.IntervalDiagram.hocolimι_eq_hocolimFlagSum_single`, the inclusion of a
+  summand.
 * `TauCeti.IntervalDiagram.map_f_hocolimFlagSum`: precomposition with the arrow `E[J] ⟶ E[I]` of
   `E`, for `I ≤ J`, turns `hocolimFlagSum E I` into `hocolimFlagSum E J` on functions such that
   each flag with `p + 1` vertices in their support has its interval in `I`.
@@ -90,6 +92,14 @@ lemma hocolimFlagSum_single {s : Finset (LinearExtension S)} (hs : IsFlag s) {p 
     hocolimFlagSum E I p n q h (Finsupp.single s k) =
       k • ((E.map (homOfLE hsI).op).f q ≫ E.hocolimι hs hp n q h) := by
   simp [hocolimFlagSum, hs, hp, hsI]
+
+/-- The inclusion of the summand of a flag `s` with `p + 1` vertices is the value of
+`hocolimFlagSum` on `Finsupp.single s 1`, on the interval of `s`. -/
+lemma hocolimι_eq_hocolimFlagSum_single {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ}
+    (hp : #s = p + 1) (n q : ℤ) (h : n + p = q) :
+    E.hocolimι hs hp n q h = hocolimFlagSum E (flagInterval hs) p n q h (Finsupp.single s 1) := by
+  rw [hocolimFlagSum_single E _ hs hp le_rfl, one_smul]
+  simp
 
 /-- `hocolimFlagSum` vanishes on `Finsupp.single s k` unless `s` is a flag with `p + 1` vertices
 whose interval lies in `I`. -/
