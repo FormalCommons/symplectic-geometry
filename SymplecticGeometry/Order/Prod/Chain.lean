@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Order.Interval.Finset.Nat
@@ -21,7 +22,9 @@ shows that every such chain extends to one with `#s + #t - 1` elements, a lattic
 `(min s, min t)` to `(max s, max t)` that moves one step in one coordinate at a time. This is
 the step behind the purity of the staircase triangulation of a product of simplices. It also shows
 that the coordinates of a chain of that length run through all of `s` and `t`, and that adding
-one element `a` to `s` lengthens such a chain in exactly one way. The bound on the size of a
+one element `a` to `s` lengthens such a chain in exactly one way, while a chain with one element
+fewer whose coordinates still run through all of `s` and `t` lengthens in exactly two ways, the
+two corners of its one diagonal step. The bound on the size of a
 chain and the facts about its top corner and its coordinates hold for partial orders.
 
 ## Main results
@@ -40,6 +43,10 @@ chain and the facts about its top corner and its coordinates hold for partial or
 * `IsChain.existsUnique_insert_superset_card_eq`: for `a ∉ s`, such a chain lies in exactly one
   chain of `(insert a s) ×ˢ t` with one element more, and
   `IsChain.exists_mem_insert_eq_of_card_eq_add_one` says that it adds a point `(a, b)`.
+* `IsChain.exists_superset_card_eq_eq_pair`: a chain of `s ×ˢ t` with `#s + #t - 2` elements
+  whose projections are `s` and `t` has a step `u → v` that moves both coordinates, and the chains
+  of `s ×ˢ t` with one element more that contain it add `(u.1, v.2)` or `(v.1, u.2)`;
+  `IsChain.ncard_superset_card_eq_two` counts them.
 
 ## References
 
@@ -345,5 +352,194 @@ theorem IsChain.existsUnique_insert_superset_card_eq {s : Finset α} {t : Finset
   rw [card_insert_of_notMem hbσ, card_insert_of_notMem (fun h => hfst _ h rfl),
     card_insert_of_notMem ha] at hlen
   omega
+
+/-- Let the projections of `τ` be `s` and `t`, and let every element of `τ` lie below `u` or above
+`v`. Then a point of `s ×ˢ t` between `u` and `v`, other than them, is `(u.1, v.2)` or
+`(v.1, u.2)`. -/
+private theorem eq_or_eq_of_forall_le_or_le {s : Finset α} {t : Finset β}
+    {τ : Finset (α × β)} {u v p : α × β} (hfst : τ.image Prod.fst = s)
+    (hsnd : τ.image Prod.snd = t) (hside : ∀ w ∈ τ, w ≤ u ∨ v ≤ w) (hp : p ∈ s ×ˢ t)
+    (hup : u ≤ p) (hpv : p ≤ v) (hpu : p ≠ u) (hpv' : p ≠ v) :
+    p = (u.1, v.2) ∨ p = (v.1, u.2) := by
+  obtain ⟨w₁, hw₁, hw₁p⟩ := mem_image.mp (hfst ▸ (mem_product.mp hp).1)
+  obtain ⟨w₂, hw₂, hw₂p⟩ := mem_image.mp (hsnd ▸ (mem_product.mp hp).2)
+  have hp₁ : p.1 = u.1 ∨ p.1 = v.1 := (hside w₁ hw₁).imp
+    (fun h => le_antisymm (hw₁p.ge.trans h.1) hup.1) fun h =>
+      le_antisymm hpv.1 (h.1.trans hw₁p.le)
+  have hp₂ : p.2 = u.2 ∨ p.2 = v.2 := (hside w₂ hw₂).imp
+    (fun h => le_antisymm (hw₂p.ge.trans h.2) hup.2) fun h =>
+      le_antisymm hpv.2 (h.2.trans hw₂p.le)
+  rcases hp₁ with h | h <;> rcases hp₂ with h' | h'
+  · exact absurd (Prod.ext h h') hpu
+  · exact Or.inl (Prod.ext h h')
+  · exact Or.inr (Prod.ext h h')
+  · exact absurd (Prod.ext h h') hpv'
+
+/-- A chain `τ` of `s ×ˢ t` with `#s + #t - 2` elements whose projections are `s` and `t` has two
+elements `u` and `v` with `u.1 < v.1` and `u.2 < v.2` such that every element of `τ` lies below
+`u` or above `v`: `τ` is a lattice path with one step `u → v` that moves both coordinates. -/
+private theorem IsChain.exists_lt_lt_forall_le_or_le {s : Finset α} {t : Finset β}
+    {τ : Finset (α × β)} (hτ : IsChain (· ≤ ·) (τ : Set (α × β)))
+    (hcard : τ.card + 2 = s.card + t.card) (hfst : τ.image Prod.fst = s)
+    (hsnd : τ.image Prod.snd = t) :
+    ∃ u ∈ τ, ∃ v ∈ τ, u.1 < v.1 ∧ u.2 < v.2 ∧ ∀ w ∈ τ, w ≤ u ∨ v ≤ w := by
+  have hτst : τ ⊆ s ×ˢ t := hfst ▸ hsnd ▸ subset_product
+  rcases τ.eq_empty_or_nonempty with rfl | hτne
+  · simp only [image_empty] at hfst hsnd
+    simp [← hfst, ← hsnd] at hcard
+  -- Extend `τ` by one point `P` to a chain with `#s + #t - 1` elements.
+  obtain ⟨ρ, hτρ, hρst, hρ, hρc⟩ := hτ.exists_superset_subset_product_card_eq hτst
+    (hfst ▸ hτne.image _) (hsnd ▸ hτne.image _)
+  obtain ⟨P, hPτ, rfl⟩ := exists_eq_insert_iff.mpr ⟨hτρ, by omega⟩
+  have hne : ∀ w ∈ τ, w ≠ P := fun w hw h => hPτ (h ▸ hw)
+  have hcomp : ∀ w ∈ τ, w ≤ P ∨ P ≤ w := fun w hw =>
+    hρ.total (mem_coe.mpr (mem_insert_of_mem hw)) (mem_coe.mpr (mem_insert_self _ _))
+  have hP := mem_product.mp (hρst (mem_insert_self _ _))
+  obtain ⟨w₁, hw₁, h₁⟩ := mem_image.mp (hfst ▸ hP.1)
+  obtain ⟨w₂, hw₂, h₂⟩ := mem_image.mp (hsnd ▸ hP.2)
+  -- Some element of `τ` lies below `P`, and some above: otherwise `w₁` and `w₂` are not
+  -- comparable.
+  have hbelow : (τ.filter (· ≤ P)).Nonempty := by
+    by_contra hb
+    have hb' : ∀ w ∈ τ, P ≤ w := fun w hw => (hcomp w hw).resolve_left fun h =>
+      hb ⟨w, mem_filter.mpr ⟨hw, h⟩⟩
+    rcases hτ.total (mem_coe.mpr hw₁) (mem_coe.mpr hw₂) with h | h
+    · exact hne w₁ hw₁ (Prod.ext h₁ (le_antisymm (h.2.trans h₂.le) (hb' w₁ hw₁).2))
+    · exact hne w₂ hw₂ (Prod.ext (le_antisymm (h.1.trans h₁.le) (hb' w₂ hw₂).1) h₂)
+  have habove : (τ.filter (P ≤ ·)).Nonempty := by
+    by_contra hb
+    have hb' : ∀ w ∈ τ, w ≤ P := fun w hw => (hcomp w hw).resolve_right fun h =>
+      hb ⟨w, mem_filter.mpr ⟨hw, h⟩⟩
+    rcases hτ.total (mem_coe.mpr hw₁) (mem_coe.mpr hw₂) with h | h
+    · exact hne w₂ hw₂ (Prod.ext (le_antisymm (hb' w₂ hw₂).1 (h₁.ge.trans h.1)) h₂)
+    · exact hne w₁ hw₁ (Prod.ext h₁ (le_antisymm (hb' w₁ hw₁).2 (h₂.ge.trans h.2)))
+  -- `u` is the greatest element of `τ` below `P`, and `v` the least above it.
+  obtain ⟨u, hu, humax⟩ := exists_maximal hbelow
+  obtain ⟨v, hv, hvmin⟩ := exists_minimal habove
+  obtain ⟨huτ, huP⟩ := mem_filter.mp hu
+  obtain ⟨hvτ, hPv⟩ := mem_filter.mp hv
+  have hside : ∀ w ∈ τ, w ≤ u ∨ v ≤ w := fun w hw => by
+    rcases hcomp w hw with h | h
+    · exact Or.inl ((hτ.total (mem_coe.mpr hw) (mem_coe.mpr huτ)).elim id
+        fun h' => humax (mem_filter.mpr ⟨hw, h⟩) h')
+    · exact Or.inr ((hτ.total (mem_coe.mpr hvτ) (mem_coe.mpr hw)).elim id
+        fun h' => hvmin (mem_filter.mpr ⟨hw, h⟩) h')
+  -- `P` is a corner `(u.1, v.2)` or `(v.1, u.2)`, so `u` and `v` differ in both coordinates.
+  have hPc := eq_or_eq_of_forall_le_or_le hfst hsnd hside (hρst (mem_insert_self _ _)) huP hPv
+    (hne u huτ).symm (hne v hvτ).symm
+  rcases hPc with rfl | rfl
+  · exact ⟨u, huτ, v, hvτ, hPv.1.lt_of_ne fun h => hne v hvτ (Prod.ext h.symm rfl),
+      huP.2.lt_of_ne fun h => hne u huτ (Prod.ext rfl h), hside⟩
+  · exact ⟨u, huτ, v, hvτ, huP.1.lt_of_ne fun h => hne u huτ (Prod.ext h rfl),
+      hPv.2.lt_of_ne fun h => hne v hvτ (Prod.ext rfl h.symm), hside⟩
+
+/-- Let `τ` be a chain of `s ×ˢ t` with `#s + #t - 2` elements whose projections are `s` and `t`.
+Then `τ` has elements `u` and `v` with `u.1 < v.1` and `u.2 < v.2` such that the chains of
+`s ×ˢ t` that contain `τ` and have one element more are exactly `insert (u.1, v.2) τ` and
+`insert (v.1, u.2) τ`. -/
+theorem IsChain.exists_superset_card_eq_eq_pair {s : Finset α} {t : Finset β}
+    {τ : Finset (α × β)} (hτ : IsChain (· ≤ ·) (τ : Set (α × β)))
+    (hcard : τ.card + 2 = s.card + t.card) (hfst : τ.image Prod.fst = s)
+    (hsnd : τ.image Prod.snd = t) :
+    ∃ u ∈ τ, ∃ v ∈ τ, u.1 < v.1 ∧ u.2 < v.2 ∧
+      {ρ : Finset (α × β) | τ ⊆ ρ ∧ ρ ⊆ s ×ˢ t ∧ IsChain (· ≤ ·) (ρ : Set (α × β)) ∧
+        ρ.card = τ.card + 1} = {insert (u.1, v.2) τ, insert (v.1, u.2) τ} := by
+  have hτst : τ ⊆ s ×ˢ t := hfst ▸ hsnd ▸ subset_product
+  obtain ⟨u, hu, v, hv, h₁, h₂, hside⟩ := hτ.exists_lt_lt_forall_le_or_le hcard hfst hsnd
+  refine ⟨u, hu, v, hv, h₁, h₂, ?_⟩
+  have hus := mem_product.mp (hτst hu)
+  have hvs := mem_product.mp (hτst hv)
+  -- A point between `u` and `v` is comparable with every element of `τ`, and is in `τ` only if it
+  -- is `u` or `v`.
+  have hcomp : ∀ p, u ≤ p → p ≤ v → ∀ w ∈ τ, p ≠ w → p ≤ w ∨ w ≤ p := fun p hup hpv w hw _ =>
+    (hside w hw).symm.imp hpv.trans (·.trans hup)
+  have hnot : ∀ p, p ≠ u → p ≠ v → u ≤ p → p ≤ v → p ∉ τ := fun p hpu hpv hup hpv' hp =>
+    (hside p hp).elim (fun h => hpu (le_antisymm h hup)) fun h => hpv (le_antisymm hpv' h)
+  have hR₁ : (u.1, v.2) ∈ s ×ˢ t := mem_product.mpr ⟨hus.1, hvs.2⟩
+  have hR₂ : (v.1, u.2) ∈ s ×ˢ t := mem_product.mpr ⟨hvs.1, hus.2⟩
+  have hR₁u : ((u.1, v.2) : α × β) ≠ u := fun h => h₂.ne' (Prod.ext_iff.mp h).2
+  have hR₁v : ((u.1, v.2) : α × β) ≠ v := fun h => h₁.ne (Prod.ext_iff.mp h).1
+  have hR₂u : ((v.1, u.2) : α × β) ≠ u := fun h => h₁.ne' (Prod.ext_iff.mp h).1
+  have hR₂v : ((v.1, u.2) : α × β) ≠ v := fun h => h₂.ne (Prod.ext_iff.mp h).2
+  have huR₁ : u ≤ (u.1, v.2) := ⟨le_rfl, h₂.le⟩
+  have hR₁v' : ((u.1, v.2) : α × β) ≤ v := ⟨h₁.le, le_rfl⟩
+  have huR₂ : u ≤ (v.1, u.2) := ⟨h₁.le, le_rfl⟩
+  have hR₂v' : ((v.1, u.2) : α × β) ≤ v := ⟨le_rfl, h₂.le⟩
+  -- Adding a point between `u` and `v`, other than them, gives a chain with one element more.
+  have hfill : ∀ p ∈ s ×ˢ t, p ≠ u → p ≠ v → u ≤ p → p ≤ v →
+      τ ⊆ insert p τ ∧ insert p τ ⊆ s ×ˢ t ∧
+        IsChain (· ≤ ·) ((insert p τ : Finset (α × β)) : Set (α × β)) ∧
+        (insert p τ).card = τ.card + 1 := fun p hp hpu hpv hup hpv' =>
+    ⟨subset_insert _ _, insert_subset hp hτst, by
+      rw [coe_insert]; exact hτ.insert fun w hw => hcomp p hup hpv' w (mem_coe.mp hw),
+      card_insert_of_notMem (hnot p hpu hpv hup hpv')⟩
+  -- A point `p ≠ (u.1, v.2)` comparable with `(u.1, v.2)` and with `τ` leaves room for
+  -- `(u.1, v.2)` too, and gives a chain that is too long.
+  have hlong : ∀ p ∈ s ×ˢ t, p ∉ τ →
+      IsChain (· ≤ ·) ((insert p τ : Finset (α × β)) : Set (α × β)) → p ≠ (u.1, v.2) →
+      ¬ (p ≤ (u.1, v.2) ∨ (u.1, v.2) ≤ p) := by
+    intro p hp hpτ hch hpR hcmp
+    have hRp : ((u.1, v.2) : α × β) ∉ insert p τ := by
+      rw [mem_insert, not_or]
+      exact ⟨Ne.symm hpR, hnot _ hR₁u hR₁v huR₁ hR₁v'⟩
+    have hch' : IsChain (· ≤ ·)
+        ((insert (u.1, v.2) (insert p τ) : Finset (α × β)) : Set (α × β)) := by
+      rw [coe_insert]
+      refine hch.insert fun w hw hne => ?_
+      rcases mem_insert.mp (mem_coe.mp hw) with rfl | hw
+      · exact hcmp.symm
+      · exact hcomp _ huR₁ hR₁v' w hw hne
+    have := hch'.card_le_of_subset_product (insert_subset hR₁ (insert_subset hp hτst))
+    rw [card_insert_of_notMem hRp, card_insert_of_notMem hpτ] at this
+    omega
+  -- So a chain with one element more adds a point between `u` and `v`.
+  have hbetween : ∀ p ∈ s ×ˢ t, p ∉ τ →
+      IsChain (· ≤ ·) ((insert p τ : Finset (α × β)) : Set (α × β)) → u ≤ p ∧ p ≤ v := by
+    intro p hp hpτ hch
+    have hle : ∀ w ∈ τ, w ≤ p ∨ p ≤ w := fun w hw =>
+      hch.total (mem_coe.mpr (mem_insert_of_mem hw)) (mem_coe.mpr (mem_insert_self _ _))
+    constructor
+    · rcases hle u hu with h | h
+      · exact h
+      · refine absurd (Or.inl (h.trans huR₁)) (hlong p hp hpτ hch fun e => ?_)
+        subst e
+        exact h₂.not_ge h.2
+    · rcases hle v hv with h | h
+      · refine absurd (Or.inr (hR₁v'.trans h)) (hlong p hp hpτ hch fun e => ?_)
+        subst e
+        exact h₁.not_ge h.1
+      · exact h
+  ext ρ
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨hτρ, hρst, hρ, hρc⟩
+    obtain ⟨p, hpτ, rfl⟩ := exists_eq_insert_iff.mpr ⟨hτρ, hρc.symm⟩
+    have hp := hρst (mem_insert_self _ _)
+    obtain ⟨hup, hpv⟩ := hbetween p hp hpτ hρ
+    rcases eq_or_eq_of_forall_le_or_le hfst hsnd hside hp hup hpv (fun h => hpτ (by rwa [h]))
+      (fun h => hpτ (by rwa [h])) with rfl | rfl
+    exacts [Or.inl rfl, Or.inr rfl]
+  · rintro (rfl | rfl)
+    exacts [hfill _ hR₁ hR₁u hR₁v huR₁ hR₁v', hfill _ hR₂ hR₂u hR₂v huR₂ hR₂v']
+
+/-- A chain of `s ×ˢ t` with `#s + #t - 2` elements whose projections are `s` and `t` lies in
+exactly two chains of `s ×ˢ t` with one element more. -/
+theorem IsChain.ncard_superset_card_eq_two {s : Finset α} {t : Finset β}
+    {τ : Finset (α × β)} (hτ : IsChain (· ≤ ·) (τ : Set (α × β)))
+    (hcard : τ.card + 2 = s.card + t.card) (hfst : τ.image Prod.fst = s)
+    (hsnd : τ.image Prod.snd = t) :
+    {ρ : Finset (α × β) | τ ⊆ ρ ∧ ρ ⊆ s ×ˢ t ∧ IsChain (· ≤ ·) (ρ : Set (α × β)) ∧
+      ρ.card = τ.card + 1}.ncard = 2 := by
+  obtain ⟨u, -, v, -, h₁, -, hset⟩ := hτ.exists_superset_card_eq_eq_pair hcard hfst hsnd
+  -- The chain `insert (u.1, v.2) τ` has one element more than `τ`, so `(u.1, v.2) ∉ τ`.
+  have hnot : (u.1, v.2) ∉ τ := fun h => by
+    have hmem : insert (u.1, v.2) τ ∈ {ρ : Finset (α × β) | τ ⊆ ρ ∧ ρ ⊆ s ×ˢ t ∧
+        IsChain (· ≤ ·) (ρ : Set (α × β)) ∧ ρ.card = τ.card + 1} :=
+      hset ▸ Set.mem_insert _ _
+    have := hmem.2.2.2
+    rw [insert_eq_of_mem h] at this
+    omega
+  rw [hset, Set.ncard_pair fun h : insert (u.1, v.2) τ = insert (v.1, u.2) τ =>
+    h₁.ne (Prod.ext_iff.mp ((insert_inj hnot).mp h)).1]
 
 end LinearOrder

@@ -186,7 +186,7 @@ into a nodal domain or follow data that vary along a broken flow line.
 
 ## Files
 
-### `Simplex/Basic.lean`: the simplicial set $\mathcal{JH}$ and flow lines on a simplex
+### `Simplex/`: the simplicial set $\mathcal{JH}$ and flow lines on a simplex
 
 Imports Mathlib's `SSet` and Tau Ceti's almost complex structures and
 periodic orbits; nothing of this library but *Compatible structure space*
@@ -224,14 +224,14 @@ periodic orbits; nothing of this library but *Compatible structure space*
   constant near the vertices, fills in `J` using contractibility of the tame
   structures (*Compatible structure space*) and keeps the
   given data on the boundary.
-- The flow on a simplex: `Floer.simplexFlowField n : (Fin n → ℝ) → (Fin n → ℝ)`,
+- The flow on a simplex (in `Simplex/Flow.lean`): `Floer.simplexFlowField n : (Fin n → ℝ) → (Fin n → ℝ)`,
   $x\mapsto(-\pi\sin(\pi x_i))_i$, with `simplexFlowField_eq_zero_iff`
   (zero on `orderPolytope (Fin n)` exactly at the vertices) and invariance of
   every face. Each coordinate solves $\dot y=-\pi\sin(\pi y)$, which has the
   explicit solution $y(s)=\tfrac2\pi\arctan(e^{-\pi^2 s}\tan(\pi y_0/2))$, so the
   flow is global and preserves the order of the coordinates; the issue
   proves it from this formula rather than from a general ODE theorem.
-- `Floer.SimplexFlowLine n` (a flow line, possibly constant at a vertex)
+- `Floer.SimplexFlowLine n` (in `Simplex/FlowLine.lean`: a flow line, possibly constant at a vertex)
   and `Floer.BrokenSimplexFlowLine n` (in `BrokenFlowLine.lean`: a finite
   chain of non-constant flow lines from vertex `n` to vertex `0`, each ending
   where the next starts and counted up to translation), with the quotient

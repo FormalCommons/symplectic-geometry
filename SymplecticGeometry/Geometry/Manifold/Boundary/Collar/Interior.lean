@@ -170,7 +170,7 @@ theorem isOpenEmbedding_interiorMap : IsOpenEmbedding c.interiorMap := by
     ((𝓡∂ (n + 1)).isOpenEmbedding_subtypeVal_interior W) ?_
   rw [subtypeVal_comp_interiorMap]
   exact c.isOpenEmbedding.comp (IsOpenEmbedding.id.prodMap
-    ((𝓡∂ 1).isOpen_interior one_ne_zero).isOpenEmbedding_subtypeVal)
+    ((𝓡∂ 1).isOpenEmbedding_subtypeVal_interior _))
 
 /-- The collar on positive depth is `C^k` between the boundaryless models `ℝⁿ × ℝ¹` and
 `ℝⁿ⁺¹`. -/

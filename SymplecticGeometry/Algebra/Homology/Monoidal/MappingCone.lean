@@ -7,10 +7,12 @@ module
 
 public import Mathlib.Algebra.Homology.BifunctorShift
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import Mathlib.Algebra.Homology.Monoidal
 public import SymplecticGeometry.Algebra.Homology.Bifunctor
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.Monoidal.Basic
 import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 
 /-!
@@ -53,6 +55,14 @@ The isomorphism is compatible with
 * the maps of mapping cones induced by commutative squares, together with morphisms in the
   second variable (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality`).
 These are checked on the summands of the total complex, from the formula in each degree.
+
+For the tensor product, `CochainComplex.mapBifunctorMappingCone₁Iso_inr_whiskerRight`,
+`CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight` and
+`CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom` state these three
+compatibilities with `▷` and `⊗ₘ` in place of `mapBifunctorMap`, so that they apply by `rw` to
+morphisms written in the monoidal notation. Likewise,
+`CochainComplex.inr_mapBifunctorMappingCone₁Iso_inv_whiskerRight` gives the inverse of the
+isomorphism on `inr (φ ▷ M)`.
 -/
 
 public section
@@ -209,5 +219,68 @@ lemma mapBifunctorMappingCone₁Iso_hom_naturality {K₁ L₁ K₂ L₂ : Cochai
     ι_mapBifunctorMappingCone₁Iso_hom_f, ι_mapBifunctorMappingCone₁Iso_hom_f_assoc, comp_add,
     add_comp, assoc, inl_v_map_f, inr_f_map_f, NatTrans.naturality_assoc,
     ← NatTrans.comp_app_assoc, ← F.map_comp, map_f_fst_v, map_f_snd_v]
+
+section Monoidal
+
+/-! ### The tensor product
+
+For `F = curriedTensor C`, the lemmas above restated with `▷` and `⊗ₘ` in place of
+`mapBifunctorMap`. -/
+
+open MonoidalCategory
+
+variable {C : Type*} [Category* C] [MonoidalCategory C] [Preadditive C] [HasBinaryBiproducts C]
+  [(curriedTensor C).Additive] [∀ X₁ : C, ((curriedTensor C).obj X₁).Additive] [HasZeroObject C]
+  [∀ X₁ X₂ : GradedObject ℤ C, GradedObject.HasTensor X₁ X₂]
+  [∀ X₁ X₂ X₃ : GradedObject ℤ C, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ X₁ X₂ X₃ : GradedObject ℤ C, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+
+/-- `mapBifunctorMappingCone₁Iso_inr` for the tensor product: the isomorphism
+`mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)` sends `inr φ ▷ M` to `inr (φ ▷ M)`. -/
+@[reassoc (attr := simp)]
+lemma mapBifunctorMappingCone₁Iso_inr_whiskerRight {K L : CochainComplex C ℤ} (φ : K ⟶ L)
+    (M : CochainComplex C ℤ) :
+    inr φ ▷ M ≫ (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).hom = inr (φ ▷ M) := by
+  simpa only [whiskerRight_eq_mapBifunctorMap] using mapBifunctorMappingCone₁Iso_inr _ φ M
+
+/-- `inr_mapBifunctorMappingCone₁Iso_inv` for the tensor product: the inverse of the isomorphism
+`mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)` sends `inr (φ ▷ M)` to `inr φ ▷ M`. -/
+@[reassoc (attr := simp)]
+lemma inr_mapBifunctorMappingCone₁Iso_inv_whiskerRight {K L : CochainComplex C ℤ} (φ : K ⟶ L)
+    (M : CochainComplex C ℤ) :
+    inr (φ ▷ M) ≫ (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).inv = inr φ ▷ M := by
+  simpa only [whiskerRight_eq_mapBifunctorMap] using inr_mapBifunctorMappingCone₁Iso_inv _ φ M
+
+/-- `mapBifunctorMappingCone₁Iso_hom_triangle_mor₃` for the tensor product: the isomorphism
+`mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)` is compatible with the third morphisms of the
+standard triangles of `φ` and of `φ ▷ M`, through `mapBifunctorShift₁Iso`. -/
+@[reassoc]
+lemma mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight {K L : CochainComplex C ℤ}
+    (φ : K ⟶ L) (M : CochainComplex C ℤ) :
+    (mapBifunctorMappingCone₁Iso (curriedTensor C) φ M).hom ≫ (triangle (φ ▷ M)).mor₃ =
+      (triangle φ).mor₃ ▷ M ≫ (mapBifunctorShift₁Iso K M (curriedTensor C) 1).hom := by
+  simpa only [whiskerRight_eq_mapBifunctorMap] using
+    mapBifunctorMappingCone₁Iso_hom_triangle_mor₃ _ φ M
+
+/-- `mapBifunctorMappingCone₁Iso_hom_naturality` for the tensor product: for a commutative
+square `φ₁ ≫ b = a ≫ φ₂` and a morphism `g : M ⟶ M'`, the isomorphisms
+`mappingCone φᵢ ⊗ M ≅ mappingCone (φᵢ ▷ M)` intertwine `mappingCone.map φ₁ φ₂ a b comm ⊗ₘ g`
+with the map of mapping cones induced by `a ⊗ₘ g` and `b ⊗ₘ g`. -/
+@[reassoc]
+lemma mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom {K₁ L₁ K₂ L₂ : CochainComplex C ℤ}
+    (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+    {M M' : CochainComplex C ℤ} (g : M ⟶ M') :
+    (map φ₁ φ₂ a b comm ⊗ₘ g) ≫ (mapBifunctorMappingCone₁Iso (curriedTensor C) φ₂ M').hom =
+      (mapBifunctorMappingCone₁Iso (curriedTensor C) φ₁ M).hom ≫
+        map (φ₁ ▷ M) (φ₂ ▷ M') (a ⊗ₘ g) (b ⊗ₘ g)
+          (by
+            rw [whiskerRight_eq_mapBifunctorMap, whiskerRight_eq_mapBifunctorMap,
+              ← tensorHom_eq_mapBifunctorMap, ← tensorHom_eq_mapBifunctorMap,
+              HomologicalComplex.tensorHom_comp_tensorHom,
+              HomologicalComplex.tensorHom_comp_tensorHom, comm, id_comp, comp_id]) := by
+  simp only [tensorHom_eq_mapBifunctorMap, whiskerRight_eq_mapBifunctorMap]
+  exact mapBifunctorMappingCone₁Iso_hom_naturality φ₁ φ₂ a b comm g
+
+end Monoidal
 
 end CochainComplex
