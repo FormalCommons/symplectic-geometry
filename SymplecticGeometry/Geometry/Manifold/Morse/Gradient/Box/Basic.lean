@@ -8,11 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
-import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
@@ -46,10 +46,11 @@ The construction has two steps.
   gives the unstable graph, since the flow for `-f` is the flow for `f` reversed
   (`SymplecticGeometry.negGradientFlow_neg`).
 * With the stable graph `G_s` and the unstable graph `G_u`, the map
-  `Φ z = z + G_s (P z) + G_u ((1 - P) z)` is `C^n` near `0` with derivative the identity at `0`.
-  Tau Ceti's inverse function theorem `ContDiffOn.exists_openPartialHomeomorph` makes it a local
-  diffeomorphism `Θ`, and the chart is `κ` followed by `Θ⁻¹`. It sends the stable graph onto the
-  range of `P` and the unstable graph onto the kernel of `P`.
+  `Φ z = z + G_s (P z) + G_u ((1 - P) z)` is `C^n` near `0` with derivative the identity at `0`,
+  so it is a local diffeomorphism `Θ` by the inverse function theorem
+  (`ContinuousLinearMap.exists_openPartialHomeomorph_add_comp_add_comp`). The chart is `κ`
+  followed by `Θ⁻¹`. It sends the stable graph onto the range of `P` and the unstable graph onto
+  the kernel of `P`.
 
 ## Main declarations
 
@@ -62,9 +63,12 @@ The construction has two steps.
 
 The first step follows the proof of the library's
 `SymplecticGeometry.exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image`, with confinement
-to a set `S` in place of membership in the stable set. The second step replaces the graph chart
-`ContinuousLinearMap.exists_projectionGraphChart_ball`, which straightens one graph, by the
-inverse of a map that adds both graphs, so that the inverse function theorem is needed.
+to a set `S` in place of membership in the stable set. As there, the passage from a confined
+integral curve to the stable set follows Tau Ceti's private
+`TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
+(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). The second step replaces the
+graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball`, which straightens one graph,
+by the inverse of a map that adds both graphs, which comes from the inverse function theorem.
 
 ## References
 
@@ -93,8 +97,8 @@ variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace
 smooth Riemannian metric on a compact boundaryless manifold, `1 ≤ n < ∞`, `f` a `C^(n+1)`
 function, `a` a nondegenerate critical point of `f`, `A` the chart derivative at `a` of `-∇f` and
 `P` a projection commuting with `A` giving an exponential dichotomy of `A`. Write `κ` for the
-centred chart at `a`. There are `ρ > 0` and a continuous map `G : E → E`, vanishing with derivative
-zero at `0`, with values in the kernel of `P` and `C^n` on the closed ball of radius `ρ`, and a
+centred chart at `a`. There are `ρ > 0` and a map `G : E → E`, vanishing with derivative zero
+at `0`, with values in the kernel of `P` and `C^n` on the closed ball of radius `ρ`, and a
 radius `R > 0`, with the following property. For every set `S` of points of the form `κ.symm v`
 with `‖v‖ ≤ R`, that contains every point `y` of the source of `κ` with `‖κ y‖ < δ` for some
 `δ > 0`, there is `η > 0` such that a point `y` of the source of `κ` with `‖κ y‖ < η` has its
@@ -257,41 +261,19 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   have hQz {v : E} (hv : v ∈ range Q) : Q v = v :=
     (LinearMap.IsIdempotentElem.mem_range_iff
       (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hQ')).1 (LinearMap.mem_range.2 hv)
-  -- The map adding both graphs, `C^n` near `0` with derivative the identity at `0`.
-  set Φ : E → E := fun z ↦ z + Gs (P z) + Gu (Q z) with hΦ
-  set s : Set E := {z | ‖P z‖ < ρs} ∩ {z | ‖Q z‖ < ρu}
-  have hso : IsOpen s := (isOpen_lt (by fun_prop) continuous_const).inter
-    (isOpen_lt (by fun_prop) continuous_const)
-  have h0s : (0 : E) ∈ s := ⟨by simpa using hρs, by simpa using hρu⟩
-  have hΦn : ContDiffOn ℝ n Φ s := fun z hz ↦
-    ((contDiffAt_id.add ((hGsn _ (mem_closedBall_zero_iff.2 hz.1.le)).comp z
-      P.contDiff.contDiffAt)).add ((hGun _ (mem_closedBall_zero_iff.2 hz.2.le)).comp z
-      Q.contDiff.contDiffAt)).contDiffWithinAt
-  have hΦd : HasFDerivAt Φ (ContinuousLinearMap.id ℝ E) 0 := by
-    have h1 : HasFDerivAt (Gs ∘ P) (0 : E →L[ℝ] E) 0 := by
-      simpa using (show HasFDerivAt Gs (0 : E →L[ℝ] E) (P 0) by simpa using hGsd).comp 0
-        P.hasFDerivAt
-    have h2 : HasFDerivAt (Gu ∘ Q) (0 : E →L[ℝ] E) 0 := by
-      simpa using (show HasFDerivAt Gu (0 : E →L[ℝ] E) (Q 0) by simpa using hGud).comp 0
-        Q.hasFDerivAt
-    have h := ((hasFDerivAt_id (0 : E)).add h1).add h2
-    rw [add_zero, add_zero] at h
-    exact h
-  obtain ⟨Θ, hΘ, h0Θ, hΘs, hΘsymm⟩ := hΦn.exists_openPartialHomeomorph hso h0s
-    (by exact_mod_cast hn) (e := ContinuousLinearEquiv.refl ℝ E)
-    (by rw [hΦd.fderiv, ContinuousLinearEquiv.coe_refl])
-  have hΘ0 : Θ 0 = 0 := by simp [hΘ, hΦ, hGs0, hGu0]
+  -- The map adding both graphs, a local diffeomorphism near `0` tangent to the identity.
+  obtain ⟨Θ, hΘz, h0Θ, hΘs, hΘn, hΘsymm, hΘd⟩ :=
+    P.exists_openPartialHomeomorph_add_comp_add_comp Q (by exact_mod_cast hn) hρs hρu hGsn hGun
+      hGsd hGud
+  have hΘ0 : Θ 0 = 0 := by simp [hΘz, hGs0, hGu0]
   have hΘs0 : Θ.symm 0 = 0 := by simpa [hΘ0] using Θ.left_inv h0Θ
   have h0t : (0 : E) ∈ Θ.target := hΘ0 ▸ Θ.map_source h0Θ
-  have hΘz (z : E) : Θ z = z + Gs (P z) + Gu (Q z) := by rw [hΘ]
   -- The chart: the centred chart at `a` followed by the inverse of `Θ`.
   set q := κ.trans Θ.symm with hq
   have hqm : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M :=
-    TauCeti.trans_mem_maximalAtlas_of_contDiffAt (centeredExtChartAt_mem_maximalAtlas a)
-      (fun z hz ↦ (hΘsymm z hz).contDiffAt (Θ.open_target.mem_nhds hz))
-      (fun z hz ↦ by
-        rw [OpenPartialHomeomorph.symm_symm, hΘ]
-        exact (hΦn z (hΘs hz)).contDiffAt (hso.mem_nhds (hΘs hz)))
+    TauCeti.trans_mem_maximalAtlas_of_contDiffAt (centeredExtChartAt_mem_maximalAtlas a) hΘsymm
+      (by simpa only [OpenPartialHomeomorph.symm_symm, OpenPartialHomeomorph.symm_target]
+        using hΘn)
   have hκa : κ a = 0 := centeredExtChartAt_self _ a
   have haq : a ∈ q.source := by
     rw [hq, OpenPartialHomeomorph.trans_source]
@@ -303,7 +285,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   have hd : HasFDerivAt (q ∘ e.symm) (ContinuousLinearMap.id ℝ E) (e a) := by
     have hΘd : HasFDerivAt Θ.symm (ContinuousLinearMap.id ℝ E) 0 := by
       have := Θ.hasFDerivAt_symm h0t (f' := ContinuousLinearEquiv.refl ℝ E)
-        (by rw [hΘs0, ContinuousLinearEquiv.coe_refl, hΘ]; exact hΦd)
+        (by rw [hΘs0, ContinuousLinearEquiv.coe_refl]; exact hΘd)
       simpa using this
     have hsub : HasFDerivAt (fun v ↦ v - e a) (ContinuousLinearMap.id ℝ E) (e a) :=
       (hasFDerivAt_id _).sub_const _

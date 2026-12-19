@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 
 /-!
 # Regularity of graphs over the range of a projection
@@ -23,6 +24,15 @@ range of `P`, and `G` is differentiable at `v₀`, then `G` is `C^n` at `v₀`
 at the points of the range of `P` in a set `s` is smooth at every point that `P` sends into `s`
 (`ContinuousLinearMap.contDiffAt_infty_of_forall_nat_mem_range`).
 
+Two graph maps `G₁` and `G₂` with derivative zero at the origin, read through continuous linear
+maps `L₁` and `L₂` (typically a projection and its complement), give a local diffeomorphism
+`z ↦ z + G₁ (L₁ z) + G₂ (L₂ z)` near the origin, tangent there to the identity
+(`ContinuousLinearMap.exists_openPartialHomeomorph_add_comp_add_comp`). This is Tau Ceti's
+inverse function theorem `TauCeti.ContDiffOn.exists_openPartialHomeomorph`, with a `C^n` inverse
+on the whole target. Unlike Tau Ceti's graph chart
+`ContinuousLinearMap.exists_projectionGraphChart_ball`, which straightens one graph by an
+explicit shear, this map has no explicit inverse.
+
 ## Proof
 
 Let `ψ` be the local inverse of `φ` at `x₀` (Mathlib's `HasStrictFDerivAt.localInverse`), which
@@ -34,7 +44,7 @@ is `C^n` at `φ x₀` by `ContDiffAt.to_localInverse`. The maps
 
 public section
 
-open Filter Topology
+open Filter Metric Topology
 open scoped ContDiff
 
 namespace ContDiffAt
@@ -122,6 +132,55 @@ theorem contDiffAt_infty_of_forall_nat_mem_range (P : E →L[𝕜] E) {G : E →
     ContDiffAt 𝕜 ∞ G x :=
   contDiffAt_infty.2 fun n ↦ ((hG n (P x) ⟨⟨x, rfl⟩, hx⟩).comp x P.contDiff.contDiffAt)
     |>.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ (hGP y).symm)
+
+section TwoGraphs
+
+variable {𝕂 : Type*} [RCLike 𝕂] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕂 E]
+  [CompleteSpace E]
+
+/-- **A local diffeomorphism that adds two graphs.** Let `L₁` and `L₂` be continuous linear
+endomorphisms of a Banach space `E` over `ℝ` or `ℂ`, `1 ≤ n`, and `G₁`, `G₂ : E → E` maps with
+derivative zero at `0`, `C^n` on the closed balls of radii `ρ₁ > 0` and `ρ₂ > 0`. Then the map
+`z ↦ z + G₁ (L₁ z) + G₂ (L₂ z)` is the coercion of an open partial homeomorphism `Θ` of `E`,
+whose source contains `0` and lies in the set where `‖L₁ z‖ < ρ₁` and `‖L₂ z‖ < ρ₂`, which is
+`C^n` on its source with `C^n` inverse on its target, and has derivative the identity at `0`. -/
+theorem exists_openPartialHomeomorph_add_comp_add_comp (L₁ L₂ : E →L[𝕂] E) {G₁ G₂ : E → E}
+    {n : WithTop ℕ∞} (hn : 1 ≤ n) {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂)
+    (hG₁ : ∀ v ∈ closedBall (0 : E) ρ₁, ContDiffAt 𝕂 n G₁ v)
+    (hG₂ : ∀ v ∈ closedBall (0 : E) ρ₂, ContDiffAt 𝕂 n G₂ v)
+    (hG₁d : HasFDerivAt G₁ (0 : E →L[𝕂] E) 0) (hG₂d : HasFDerivAt G₂ (0 : E →L[𝕂] E) 0) :
+    ∃ Θ : OpenPartialHomeomorph E E, (∀ z, Θ z = z + G₁ (L₁ z) + G₂ (L₂ z)) ∧ 0 ∈ Θ.source ∧
+      Θ.source ⊆ {z | ‖L₁ z‖ < ρ₁} ∩ {z | ‖L₂ z‖ < ρ₂} ∧
+      (∀ z ∈ Θ.source, ContDiffAt 𝕂 n Θ z) ∧ (∀ z ∈ Θ.target, ContDiffAt 𝕂 n Θ.symm z) ∧
+      HasFDerivAt Θ (ContinuousLinearMap.id 𝕂 E) 0 := by
+  set Φ : E → E := fun z ↦ z + G₁ (L₁ z) + G₂ (L₂ z)
+  set s : Set E := {z | ‖L₁ z‖ < ρ₁} ∩ {z | ‖L₂ z‖ < ρ₂}
+  have hso : IsOpen s := (isOpen_lt (by fun_prop) continuous_const).inter
+    (isOpen_lt (by fun_prop) continuous_const)
+  have h0s : (0 : E) ∈ s := ⟨by simpa using hρ₁, by simpa using hρ₂⟩
+  have hΦn : ContDiffOn 𝕂 n Φ s := fun z hz ↦
+    ((contDiffAt_id.add ((hG₁ _ (mem_closedBall_zero_iff.2 hz.1.le)).comp z
+      L₁.contDiff.contDiffAt)).add ((hG₂ _ (mem_closedBall_zero_iff.2 hz.2.le)).comp z
+      L₂.contDiff.contDiffAt)).contDiffWithinAt
+  have hΦd : HasFDerivAt Φ (ContinuousLinearMap.id 𝕂 E) 0 := by
+    have h₁ : HasFDerivAt (G₁ ∘ L₁) (0 : E →L[𝕂] E) 0 := by
+      simpa using (show HasFDerivAt G₁ (0 : E →L[𝕂] E) (L₁ 0) by simpa using hG₁d).comp 0
+        L₁.hasFDerivAt
+    have h₂ : HasFDerivAt (G₂ ∘ L₂) (0 : E →L[𝕂] E) 0 := by
+      simpa using (show HasFDerivAt G₂ (0 : E →L[𝕂] E) (L₂ 0) by simpa using hG₂d).comp 0
+        L₂.hasFDerivAt
+    have h := ((hasFDerivAt_id (0 : E)).add h₁).add h₂
+    rw [add_zero, add_zero] at h
+    exact h
+  obtain ⟨Θ, hΘ, h0Θ, hΘs, hΘsymm⟩ :=
+    TauCeti.ContDiffOn.exists_openPartialHomeomorph hΦn hso h0s hn
+    (e := ContinuousLinearEquiv.refl 𝕂 E) (by rw [hΦd.fderiv, ContinuousLinearEquiv.coe_refl])
+  refine ⟨Θ, fun z ↦ by rw [hΘ], h0Θ, hΘs, fun z hz ↦ ?_,
+    fun z hz ↦ (hΘsymm z hz).contDiffAt (Θ.open_target.mem_nhds hz), hΘ ▸ hΦd⟩
+  rw [hΘ]
+  exact (hΦn z (hΘs hz)).contDiffAt (hso.mem_nhds (hΘs hz))
+
+end TwoGraphs
 
 end ContinuousLinearMap
 
