@@ -104,9 +104,13 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   maps of all charts.
 * `SymplecticGeometry.CurveChart.classifyQuotient`: the injective map from the quotient of the
   base of a chart by its group to `curveModuli` induced by `classify`.
+* `SymplecticGeometry.curveModuli.forgetStabilize`: the map
+  `curveModuli g n r → curveModuli g n 0`, for `2 < 2g + n`, induced by
+  `TauCeti.NodalGluing.AuxiliaryMarkedCurve.stabilize`, which forgets the auxiliary marks and
+  contracts genus-zero tails and bridges until no contraction step applies.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
   Deligne–Mumford spaces assumed here: charts cover the stable curves, their classifying maps are
-  open, and `curveModuli g n 0` is compact and Hausdorff.
+  open, `curveModuli g n 0` is compact and Hausdorff, and `forgetStabilize` is continuous.
 
 ## Main results
 
@@ -128,6 +132,16 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   curve is stable: forgetting the auxiliary marks and contracting until no step applies gives a
   curve whose components all satisfy `2 gᵢ - 2 + nᵢ > 0`
   (`IsPrestableDomain.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary`).
+* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_stabilize`: in the stable range
+  `2 < 2g + n`, the stabilization of a prestable domain of genus `g` is a stable domain curve of
+  genus `g`.
+* `SymplecticGeometry.curveModuli.forgetStabilize_mk`,
+  `SymplecticGeometry.curveModuli.forgetStabilize_mk_eq_mk`: `curveModuli.forgetStabilize` sends
+  the class of a stable curve to the class of any curve reached from it, with its auxiliary marks
+  forgotten, by contraction steps and admitting no further step. It is well defined since
+  isomorphic prestable domains have isomorphic stabilizations
+  (`SymplecticGeometry.IsPrestableDomain.nonempty_stabilize_hom_stabilize`), and the order of the
+  contractions does not matter (`SymplecticGeometry.IsPrestableDomain.nonempty_hom_stabilize`).
 * `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
   `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
   smooth locus is open.
@@ -155,7 +169,7 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1 and Definition 9.2.1.
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1, Definition 9.2.1 and §9.3.
 * [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
   J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §3.
 -/
@@ -294,9 +308,10 @@ satisfies `2 gᵢ - 2 + nᵢ > 0`. With `IsPrestableDomain.of_reflTransGen_contr
 gives that `D` is a prestable domain of genus `g`, this says that `D` is stable. -/
 theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_reflTransGen_forgetAuxiliary
     {N R : Type} [Finite N] {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R}
-    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N Empty} (h : IsPrestableDomain g C)
+    {R' : Type} [IsEmpty R'] {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R'}
+    (h : IsPrestableDomain g C)
     (hr : 2 < 2 * g + Nat.card N)
-    (hs : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep C.forgetAuxiliary D)
+    (hs : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep (C.forgetAuxiliary R') D)
     (hD : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') (i : D.ι) :
     0 < 2 * (surfaceGenus (D.X i) : ℤ) - 2 + (D.marking.specialPoints i).ncard :=
   two_mul_surfaceGenus_sub_two_add_ncard_pos_of_forall_not_contractionStep
@@ -355,6 +370,69 @@ theorem mk_eq_mk_of_hom (hC : IsStableDomainCurve g C) (hC' : IsStableDomainCurv
   mk_eq_mk_iff.mpr ⟨asIso e⟩
 
 end curveModuli
+
+section Stabilization
+
+/-! ### Stabilization -/
+
+variable {g n r : ℕ}
+
+/-- **The stabilization of a prestable domain is stable**: if `C` is a prestable domain of genus
+`g` with `2 < 2g + n`, then its stabilization `C.stabilize (Fin 0)` is a stable domain curve of
+genus `g`. -/
+theorem IsPrestableDomain.isStableDomainCurve_stabilize
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} [Finite C.ι]
+    (h : IsPrestableDomain g C) (hr : 2 < 2 * g + n) :
+    IsStableDomainCurve g (C.stabilize (Fin 0)) :=
+  (h.stabilize (R' := Fin 0)).isStableDomainCurve_of_forall_not_contractionStep (by simpa using hr)
+    (C.not_contractionStep_stabilize (Fin 0))
+
+namespace curveModuli
+
+/-- **Forgetting the auxiliary marks and stabilizing**, on classes: the class of a stable curve
+with `r` auxiliary marks goes to the class of its stabilization `C.stabilize (Fin 0)`,
+a stable curve without auxiliary marks when `2 < 2g + n`. It is well defined since isomorphic
+curves have isomorphic stabilizations
+(`IsPrestableDomain.nonempty_stabilize_hom_stabilize`). -/
+def forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0 :=
+  Quotient.lift
+    (fun C : StableDomainCurve g n r ↦
+      haveI := C.property.isPrestableDomain.finite_ι
+      mk (C.obj.stabilize (Fin 0)) (C.property.isPrestableDomain.isStableDomainCurve_stabilize hr))
+    fun C C' ⟨e⟩ ↦ by
+      have := C.property.isPrestableDomain.finite_ι
+      have := C'.property.isPrestableDomain.finite_ι
+      obtain ⟨f⟩ := C.property.isPrestableDomain.nonempty_stabilize_hom_stabilize (R' := Fin 0)
+        C'.property.isPrestableDomain (by simpa using hr) ((ObjectProperty.ι _).map e.hom)
+      exact mk_eq_mk_of_hom _ _ f
+
+/-- **The class of a curve after forgetting its auxiliary marks and stabilizing** is the class of
+its stabilization. -/
+theorem forgetStabilize_mk (hr : 2 < 2 * g + n)
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (hC : IsStableDomainCurve g C)
+    [Finite C.ι] :
+    forgetStabilize hr (mk C hC) =
+      mk (C.stabilize (Fin 0)) (hC.isPrestableDomain.isStableDomainCurve_stabilize hr) :=
+  (rfl)
+
+/-- **The class after forgetting the auxiliary marks and stabilizing, by any order of the
+contractions**: if `D` is reached from the stable curve `C`, with its auxiliary marks forgotten,
+by finitely many contraction steps, and admits no further step, then `forgetStabilize` sends the
+class of `C` to the class of `D`. -/
+theorem forgetStabilize_mk_eq_mk (hr : 2 < 2 * g + n)
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (hC : IsStableDomainCurve g C)
+    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin 0)} (hDs : IsStableDomainCurve g D)
+    (hD : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep (C.forgetAuxiliary (Fin 0)) D)
+    (hD' : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') :
+    forgetStabilize hr (mk C hC) = mk D hDs := by
+  have := hC.isPrestableDomain.finite_ι
+  obtain ⟨f⟩ := hC.isPrestableDomain.nonempty_hom_stabilize (by simpa using hr) hD hD'
+  rw [forgetStabilize_mk]
+  exact (mk_eq_mk_of_hom _ _ f).symm
+
+end curveModuli
+
+end Stabilization
 
 section NodalCurveFamily
 
@@ -976,7 +1054,9 @@ them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.
   `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
   base by the group of the chart onto its range, an open set
   (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
-* The stable curves without auxiliary marks form a compact Hausdorff space. -/
+* The stable curves without auxiliary marks form a compact Hausdorff space.
+* For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing,
+  `curveModuli.forgetStabilize : curveModuli g n r → curveModuli g n 0`, is continuous. -/
 structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
   /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
   some chart. -/
@@ -988,6 +1068,10 @@ structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
   compactSpace : CompactSpace (curveModuli g n 0)
   /-- The stable curves without auxiliary marks form a Hausdorff space. -/
   t2Space : T2Space (curveModuli g n 0)
+  /-- For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing is
+  continuous. -/
+  continuous_forgetStabilize : ∀ r (hr : 2 < 2 * g + n),
+    Continuous (curveModuli.forgetStabilize (r := r) hr)
 
 namespace StableMap.DeligneMumfordHypothesis
 
