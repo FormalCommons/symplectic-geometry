@@ -86,12 +86,17 @@ theorem diskFundamentalClass_def (m : ℕ) :
       (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).inv (ULift.up 1) :=
   (rfl)
 
+-- The map is applied as a linear map into `ULift.{u} ℤ`, not into the carrier of
+-- `ModuleCat.of ℤ (ULift.{u} ℤ)`. Stated with that carrier, the lemma's key in the `simp` index
+-- keeps it as a projection of `ModuleCat.of`, while goals have `ULift.{u} ℤ` there, and `simp`
+-- never tries the lemma.
 /-- `TauCeti.singularHomologyDiskBoundaryPairIso` sends the fixed generator to `1`. -/
 @[simp]
 theorem singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass (m : ℕ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+      (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom.hom
       (diskFundamentalClass.{u} m) = ULift.up 1 := by
-  rw [diskFundamentalClass_def, Iso.inv_hom_id_apply]
+  simp only [diskFundamentalClass_def, Iso.inv_hom_id_apply]
 
 /-- The **coordinate disc class** `[Dᵐ, ∂Dᵐ]` with the coefficients `ULift.{u} ℤ` taken as a
 `ℤ`-module: the class that the change of coefficients along `ℤ →+* ULift.{u} ℤ`, an isomorphism,
@@ -133,8 +138,12 @@ theorem restrictScalarsHomologyMap_uliftIntCoordinateDiskClass (m : ℕ) :
 `TauCeti.singularHomologyDiskBoundaryPairIso`, `TauCeti.uliftIntCoordinateDiskClass m` is
 `(-1) ^ (m (m + 1) / 2)`, as over a ring
 (`TauCeti.singularHomologyDiskBoundaryPairIso_hom_coordinateDiskClass`). -/
+-- Stated with a map into `ULift.{u} ℤ` so that `simp` uses it, as
+-- `TauCeti.singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass` is.
+@[simp]
 theorem singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass (m : ℕ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom
+    DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
+      (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom.hom
       (uliftIntCoordinateDiskClass.{u} m) = ULift.up ((-1) ^ (m * (m + 1) / 2)) := by
   rw [← ModuleCat.restrictScalarsUliftIso_inv_apply.{u} (R := ℤ) (ULift.{u} ℤ)
       ((singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom _),
