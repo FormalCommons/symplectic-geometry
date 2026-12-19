@@ -80,8 +80,7 @@ unmarked bridge, contracted at its chosen flag points, then a component `v₁ �
 marks before and after. -/
 theorem Marking.setOf_fst_point_contractBridge_eq {L : Type*} {m : Marking d L}
     (hv : m.IsUnmarkedBridge v₂) (hne : v₁ ≠ v₂) :
-    {l | ((m.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
-        hv.point_fst_ne).point l).1 = ⟨v₁, hne⟩} = {l | (m.point l).1 = v₁} := by
+    {l | ((m.contractBridgeOf hv).point l).1 = ⟨v₁, hne⟩} = {l | (m.point l).1 = v₁} := by
   ext l
   simp [Marking.point_contractBridge, Subtype.ext_iff]
 
@@ -91,7 +90,7 @@ after the contraction exactly when it does before. -/
 theorem Marking.fst_point_contractTail_eq_iff {L : Type*} {m : Marking d L} {v : ι}
     (hv : m.IsContractibleTail v) {w : ι} (hw : w ≠ v)
     (hatt : (flagPoint d (hv.flag.1, !hv.flag.2)).1 ≠ w) (l : L) :
-    ((m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks).point l).1 = ⟨w, hw⟩ ↔
+    ((m.contractTailOf hv).point l).1 = ⟨w, hw⟩ ↔
       (m.point l).1 = w := by
   by_cases hl : (m.point l).1 = v
   · rw [Marking.point_contractTail_of_fst_eq _ m _ hl, fst_attachPoint, hl, Subtype.mk.injEq]
@@ -112,9 +111,8 @@ carries at most one mark. -/
 theorem subsingleton_contractBridge_of_subsingleton (C : AuxiliaryMarkedCurve I n N R)
     {v₁ v₂ : C.ι} (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton)
     (hv : C.marking.IsUnmarkedBridge v₂) (hne : v₁ ≠ v₂) :
-    {l | ((C.contractBridge hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one
-        hv.point_fst_ne).marking.point l).1 = ⟨v₁, hne⟩}.Subsingleton := by
-  rwa [contractBridge_marking, Marking.setOf_fst_point_contractBridge_eq hv]
+    {l | ((C.contractBridgeOf hv).marking.point l).1 = ⟨v₁, hne⟩}.Subsingleton := by
+  rwa [contractBridgeOf_marking, Marking.setOf_fst_point_contractBridge_eq hv]
 
 end AuxiliaryMarkedCurve
 
