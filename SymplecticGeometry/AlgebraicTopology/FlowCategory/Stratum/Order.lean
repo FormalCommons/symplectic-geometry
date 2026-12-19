@@ -20,12 +20,14 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 
 * `Stratum.Step s s'`: `s'` is obtained from `s` by one merge or by adding one vertex;
   `Stratum.Step.codim_add_one`: a step lowers the codimension by one.
-* `Stratum.instPartialOrder`: `s ≤ s'` when `s'` is reached from `s` by finitely many steps
-  (`Stratum.le_def`).
-* `Stratum.codim_le_of_le`, `Stratum.codim_lt_of_lt`: the codimension is antitone, and strictly
-  so; `Stratum.eq_of_le_of_codim_eq`.
-* `Stratum.vertices_subset_of_le`, `Stratum.cuts_subset_of_le`: going up in the order, the
-  vertices can only grow and the cut pairs can only shrink.
+* `Stratum.instPreorder`, `Stratum.instPartialOrder`: `s ≤ s'` when `s'` is reached from `s` by
+  finitely many steps (`Stratum.le_def`).
+* `Stratum.codim_antitone`, `Stratum.codim_strictAnti` (unbundled: `Stratum.codim_le_of_le`,
+  `Stratum.codim_lt_of_lt`): the codimension is antitone, and strictly so;
+  `Stratum.eq_of_le_of_codim_le`.
+* `Stratum.vertices_mono`, `Stratum.cuts_antitone` (unbundled: `Stratum.vertices_subset_of_le`,
+  `Stratum.cuts_subset_of_le`): going up in the order, the vertices can only grow and the cut
+  pairs can only shrink.
 
 ## Implementation notes
 
@@ -67,37 +69,25 @@ lemma Step.codim_add_one (h : Step s s') : s'.codim + 1 = s.codim := by
   | merge i h₀ h₁ => exact s.codim_merge i h₀ h₁
   | addVertex hv => exact s.codim_addVertex hv
 
-/-- Along a step, the vertices of `s` are vertices of `s'`, and the cut pairs of `s'` are cut
-pairs of `s`. -/
-lemma Step.vertices_subset_and_cuts_subset (h : Step s s') :
-    s.vertices ⊆ s'.vertices ∧ s'.cuts ⊆ s.cuts := by
+/-- Along a step, the vertices of `s` are vertices of `s'`. -/
+lemma Step.vertices_subset (h : Step s s') : s.vertices ⊆ s'.vertices := by
   cases h with
-  | merge i h₀ h₁ => exact ⟨(s.vertices_merge i h₀ h₁).ge, s.cuts_merge_subset i h₀ h₁⟩
-  | addVertex hv => exact ⟨(s.vertices_addVertex hv).symm ▸ Set.subset_insert _ _,
-      (s.cuts_addVertex hv).le⟩
+  | merge i h₀ h₁ => exact (s.vertices_merge i h₀ h₁).ge
+  | addVertex hv => exact (s.vertices_addVertex hv).symm ▸ Set.subset_insert _ _
 
-/-- Along a chain of steps the codimension does not increase. -/
-lemma codim_le_of_reflTransGen (h : ReflTransGen Step s s') : s'.codim ≤ s.codim := by
-  induction h with
-  | refl => exact le_rfl
-  | tail _ hstep ih => have := hstep.codim_add_one; omega
+/-- Along a step, the cut pairs of `s'` are cut pairs of `s`. -/
+lemma Step.cuts_subset (h : Step s s') : s'.cuts ⊆ s.cuts := by
+  cases h with
+  | merge i h₀ h₁ => exact s.cuts_merge_subset i h₀ h₁
+  | addVertex hv => exact (s.cuts_addVertex hv).le
 
-/-- A chain of steps is empty or lowers the codimension. -/
-lemma eq_or_codim_lt_of_reflTransGen (h : ReflTransGen Step s s') :
-    s = s' ∨ s'.codim < s.codim := by
-  rcases h.cases_head with rfl | ⟨s'', hstep, h⟩
-  · exact .inl rfl
-  · exact .inr <| (codim_le_of_reflTransGen h).trans_lt (by have := hstep.codim_add_one; omega)
-
-/-- The order on the strata of a triple [Pardon2016, §7.1]: `s ≤ s'` when `s'` is obtained from
-`s` by finitely many merges of adjacent factors and additions of vertices (`le_def`). It is
-antisymmetric since each step lowers the codimension. -/
-instance instPartialOrder : PartialOrder (Stratum t) where
+/-- The preorder on the strata of a triple [Pardon2016, §7.1]: `s ≤ s'` when `s'` is obtained
+from `s` by finitely many merges of adjacent factors and additions of vertices (`le_def`).
+`instPartialOrder` shows that it is antisymmetric. -/
+instance instPreorder : Preorder (Stratum t) where
   le s s' := ReflTransGen Step s s'
   le_refl _ := .refl
   le_trans _ _ _ := .trans
-  le_antisymm _ _ h h' :=
-    (eq_or_codim_lt_of_reflTransGen h).resolve_right (codim_le_of_reflTransGen h').not_gt
 
 /-- The order on strata is the reflexive-transitive closure of `Step`. -/
 lemma le_def : s ≤ s' ↔ ReflTransGen Step s s' := Iff.rfl
@@ -114,30 +104,58 @@ lemma le_addVertex (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     s ≤ s.addVertex hv :=
   (Step.addVertex s hv).le
 
-/-- The codimension is antitone. -/
-lemma codim_le_of_le (h : s ≤ s') : s'.codim ≤ s.codim := codim_le_of_reflTransGen (le_def.1 h)
+/-- If `s ≤ s'`, then `s'` has codimension at most that of `s`. -/
+lemma codim_le_of_le (h : s ≤ s') : s'.codim ≤ s.codim := by
+  rw [le_def] at h
+  induction h with
+  | refl => exact le_rfl
+  | tail _ hstep ih => have := hstep.codim_add_one; omega
 
-/-- Two comparable strata of the same codimension are equal. -/
-lemma eq_of_le_of_codim_eq (h : s ≤ s') (hc : s'.codim = s.codim) : s = s' :=
-  (eq_or_codim_lt_of_reflTransGen (le_def.1 h)).resolve_right hc.not_lt
+/-- If `s ≤ s'`, then `s = s'` or `s'` has smaller codimension than `s`. -/
+lemma eq_or_codim_lt_of_le (h : s ≤ s') : s = s' ∨ s'.codim < s.codim := by
+  rcases (le_def.1 h).cases_head with rfl | ⟨s'', hstep, h⟩
+  · exact .inl rfl
+  · exact .inr <| (codim_le_of_le (le_def.2 h)).trans_lt (by have := hstep.codim_add_one; omega)
+
+/-- If `s ≤ s'` and `s` has codimension at most that of `s'`, then `s = s'`. -/
+lemma eq_of_le_of_codim_le (h : s ≤ s') (hc : s.codim ≤ s'.codim) : s = s' :=
+  (eq_or_codim_lt_of_le h).resolve_right hc.not_gt
+
+/-- The order on the strata of a triple is a partial order, since each step lowers the
+codimension. -/
+instance instPartialOrder : PartialOrder (Stratum t) where
+  le_antisymm _ _ h h' := eq_of_le_of_codim_le h (codim_le_of_le h')
+
+/-- If `s < s'`, then `s'` has smaller codimension than `s`. -/
+lemma codim_lt_of_lt (h : s < s') : s'.codim < s.codim :=
+  (eq_or_codim_lt_of_le h.le).resolve_left h.ne
+
+/-- The codimension is antitone. -/
+lemma codim_antitone : Antitone (codim : Stratum t → ℕ) := fun _ _ ↦ codim_le_of_le
 
 /-- The codimension is strictly antitone. -/
-lemma codim_lt_of_lt (h : s < s') : s'.codim < s.codim :=
-  (eq_or_codim_lt_of_reflTransGen (le_def.1 h.le)).resolve_left h.ne
+lemma codim_strictAnti : StrictAnti (codim : Stratum t → ℕ) := fun _ _ ↦ codim_lt_of_lt
 
 /-- The vertices of a stratum are vertices of every stratum above it. -/
 lemma vertices_subset_of_le (h : s ≤ s') : s.vertices ⊆ s'.vertices := by
   rw [le_def] at h
   induction h with
   | refl => exact subset_rfl
-  | tail _ hstep ih => exact ih.trans hstep.vertices_subset_and_cuts_subset.1
+  | tail _ hstep ih => exact ih.trans hstep.vertices_subset
 
 /-- The cut pairs of a stratum are cut pairs of every stratum below it. -/
 lemma cuts_subset_of_le (h : s ≤ s') : s'.cuts ⊆ s.cuts := by
   rw [le_def] at h
   induction h with
   | refl => exact subset_rfl
-  | tail _ hstep ih => exact hstep.vertices_subset_and_cuts_subset.2.trans ih
+  | tail _ hstep ih => exact hstep.cuts_subset.trans ih
+
+/-- The set of vertices is monotone in the stratum. -/
+lemma vertices_mono : Monotone (vertices : Stratum t → Set (Fin (t.n + 1))) :=
+  fun _ _ ↦ vertices_subset_of_le
+
+/-- The set of cut pairs is antitone in the stratum. -/
+lemma cuts_antitone : Antitone (cuts : Stratum t → Set _) := fun _ _ ↦ cuts_subset_of_le
 
 end Stratum
 
