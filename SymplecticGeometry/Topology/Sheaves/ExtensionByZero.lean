@@ -28,7 +28,11 @@ that the counit restricts to an isomorphism on `U`, hence on stalks at points of
 
 The file also compares the sheaves `j_{V!} j_V^* F` for nested open subsets. For `V ≤ W`, the
 restriction to `V` of the counit `j_{W!} j_W^* F → F` is an isomorphism
-(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so the
+(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so is
+the counit on the sections over `V`
+(`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app_hom_app`) and, on the K-presheaves,
+on the compact subsets of `W`
+(`TopologicalSpace.Opens.isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app`). The
 adjunction for `V` gives a morphism `j_{V!} j_V^* F → j_{W!} j_W^* F`
 (`TopologicalSpace.Opens.extendByZeroRestrictMap`), the only one whose composite with the counit
 of `W` is the counit of `V` (`TopologicalSpace.Opens.extendByZeroRestrictMap_comp_counit`,
@@ -72,11 +76,12 @@ theorem isIso_extendByZeroAdjunction_counit_app_hom_app {V W : Opens X} (h : V �
     IsIso (((W.extendByZeroAdjunction D).counit.app F).hom.app (Opposite.op V)) := by
   have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app h F
   -- the sections over `V` are those of the restriction to `V` over its top open subset
-  have : IsIso (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)).hom :=
-    by infer_instance
+  have : IsIso (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)).hom := by
+    infer_instance
   have := NatIso.isIso_app_of_isIso
     (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)).hom (Opposite.op ⊤)
   rw [sheafRestrict_map_hom_app] at this
+  -- the image of the top open subset of `V` is `V`, though not by definition
   exact (fun Y (hY : Y = V) (hc : IsIso (((W.extendByZeroAdjunction D).counit.app F).hom.app
     (Opposite.op Y))) ↦ hY ▸ hc) _
     (Opens.ext (Set.image_univ.trans Subtype.range_coe)) this

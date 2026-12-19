@@ -427,7 +427,7 @@ private theorem hocolimHomologyZeroHom_app (s : S) (K : Compacts X) (hK : (K : S
 each of its three factors is. -/
 private theorem isIso_hocolimHomologyZeroHom : IsIso (hocolimHomologyZeroHom F hF hU e) := by
   refine IsKSheaf.isIso_of_forall_isIso_app_singleton
-    (Presheaf.IsSheaf.isKSheaf_toKPresheaf G.2)
+    (Presheaf.IsSheaf.isKSheaf_toKPresheaf G.property)
     (isPure_comp_hocolimFunctor F hF G hU e).isKSheaf_homology_zero _ fun x ↦ ?_
   have hx : x ∈ ⨆ s, U s := by rw [hU.iSup_eq_top]; trivial
   obtain ⟨m, hm⟩ := SupClosed.exists_isGreatest (s := {s | x ∈ U s})
