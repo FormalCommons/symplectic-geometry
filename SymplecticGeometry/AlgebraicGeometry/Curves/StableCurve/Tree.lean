@@ -842,9 +842,9 @@ section Iso
 variable {C' : TreeCurve L}
 
 /-- On a component `v`, an isomorphism `e : C.Iso C'` acts by its restriction
-`e.toIso.componentDiffeomorph v`. A step of `Iso.flagPointToward_vertexEquiv` and
-`Iso.pointToward_vertexEquiv`. -/
-private theorem Iso.apply_eq_mk_componentDiffeomorph (e : C.Iso C') {v : C.V}
+`e.toIso.componentDiffeomorph v`: it sends a point `x` of `v` to the point
+`e.toIso.componentDiffeomorph v x.2` of `e.toIso.vertexEquiv v`. -/
+theorem Iso.apply_eq_mk_componentDiffeomorph (e : C.Iso C') {v : C.V}
     (x : Σ _ : C.V, OnePoint ℂ) (hx : x.1 = v) :
     e.toIso x = ⟨e.toIso.vertexEquiv v, e.toIso.componentDiffeomorph v x.2⟩ := by
   rw [NodalGluing.Iso.mk_componentDiffeomorph_apply]
