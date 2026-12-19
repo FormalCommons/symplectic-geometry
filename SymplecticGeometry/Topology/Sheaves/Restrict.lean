@@ -10,13 +10,18 @@ public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 
 /-!
-# Restricting a pushforward along an open inclusion
+# Restricting sheaves to an open subset
 
 Let `U` be an open subset of a topological space `X`, with inclusion `ι : U → X`. For a sheaf `G`
 on `U`, the sections of `ι_* G` on an open `W ⊆ X` are `G(ι⁻¹ W)`, and restricting `ι_* G` back to
 `U` evaluates them on the images `ι(V)` of opens `V ⊆ U`. Since `ι` is injective, `ι⁻¹(ι(V)) = V`,
 so the restriction of `ι_* G` to `U` is `G` again. This file records this as a natural
 isomorphism, first for any open embedding in place of `ι`.
+
+The file also compares stalks: a morphism of sheaves whose restriction to `U` is an isomorphism
+is an isomorphism on the stalks at the points of `U`. The injectivity half of the proof follows
+Mathlib's `TopCat.Presheaf.stalkFunctor_map_injective_of_app_injective`, with sections shrunk
+into `U`.
 
 ## Main declarations
 
@@ -30,6 +35,10 @@ isomorphism, first for any open embedding in place of `ι`.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`).
+* `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
+  that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`,
+  since the opens inside `U` are cofinal among the neighbourhoods of such a point
+  (`TopologicalSpace.Opens.isIso_app_of_isIso_sheafRestrict_map` gives its components on them).
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to

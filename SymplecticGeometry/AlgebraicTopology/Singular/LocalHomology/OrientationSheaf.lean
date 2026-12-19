@@ -41,6 +41,20 @@ finite-dimensional real normed space `E`, for a nonzero continuous linear functi
 
 Each comes with the lemma `_def` that states its construction.
 
+On the interior `M°` the two sheaves agree: excision along the open inclusion `j : M° → M`
+(`TauCeti.localHomologyKPresheafPullbackIso`) identifies the restriction of the first, the sheaf of
+the pullback of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), with the
+restriction of the second (`TopologicalSpace.Opens.sheafRestrictPushforwardIso`); this is
+`SymplecticGeometry.orientationRelBoundarySheafRestrictIso`. At a boundary point the stalk of the
+relative orientation sheaf is the local homology `Hₙ(M, M ∖ {x}; k)` (`TopCat.KSheaf.stalkIso`),
+which vanishes there
+(`TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero`). So the relative
+orientation sheaf is the extension by zero of its restriction to `M°`
+(`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app`), and
+`SymplecticGeometry.orientationRelBoundarySheafIso` identifies it with `j_! j^* 𝔬_M`, `𝔬_M` the
+orientation sheaf, as Pardon does in Definition A.6.2. Tau Ceti states this comparison in the
+docstring of `TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace` without proving it.
+
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
 and its inclusion is a homeomorphism (`Homeomorph.subtypeUnivEquiv`). Then
 `SymplecticGeometry.orientationSheafIso` identifies `orientationSheaf k M 𝓘(ℝ, E)` with the sheaf
