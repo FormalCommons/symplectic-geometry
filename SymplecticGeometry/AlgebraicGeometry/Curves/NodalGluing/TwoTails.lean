@@ -35,8 +35,8 @@ attached to each other; that argument is not made here.
   tail not attached to it is deleted.
 * `TauCeti.NodalGluing.Marking.fst_point_contractTail_eq_iff`: contracting a tail does not change
   which marks lie on a component that the tail is not attached to.
-* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.subsingleton_point_contractTail_of_tail`: a
-  component keeps at most one mark when a tail not attached to it is contracted.
+* `TauCeti.NodalGluing.Marking.IsContractibleTail.contractTail`: a tail carrying at most one
+  mark stays one when another such tail, with a different node, is contracted.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_contractTail_iso`: two tails of
   genus zero carrying at most one mark each, with different nodes, can be contracted in either
   order: there are contraction steps out of the two curves with one tail contracted whose results
@@ -104,19 +104,34 @@ end TwoTails
 
 namespace Marking
 
-variable {v : ι} {p₀ : Flag × Bool} (htail : ∀ p, (flagPoint d p).1 = v ↔ p = p₀) {L : Type*}
-  (m : Marking d L) (hm : {l | (m.point l).1 = v}.Subsingleton)
+variable {L : Type*} {m : Marking d L}
 
 /-- **Contracting a tail does not move marks onto or off a far component.** On a component `w`
-that is neither the tail nor the component that the tail is attached to, a mark lies on `w` after
-the contraction exactly when it does before. -/
-theorem fst_point_contractTail_eq_iff {w : ι} (hw : w ≠ v)
-    (hatt : (flagPoint d (p₀.1, !p₀.2)).1 ≠ w) (l : L) :
-    ((m.contractTail htail hm).point l).1 = ⟨w, hw⟩ ↔ (m.point l).1 = w := by
+that is neither the tail `v` nor the component that the tail is attached to, a mark lies on `w`
+after the contraction exactly when it does before. -/
+theorem fst_point_contractTail_eq_iff {v : ι} (hv : m.IsContractibleTail v) {w : ι} (hw : w ≠ v)
+    (hatt : (flagPoint d (hv.flag.1, !hv.flag.2)).1 ≠ w) (l : L) :
+    ((m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks).point l).1 = ⟨w, hw⟩ ↔
+      (m.point l).1 = w := by
   by_cases hl : (m.point l).1 = v
-  · rw [point_contractTail_of_fst_eq htail m hm hl, fst_attachPoint, hl, Subtype.mk.injEq]
+  · rw [point_contractTail_of_fst_eq _ m _ hl, fst_attachPoint, hl, Subtype.mk.injEq]
     exact iff_of_false hatt hw.symm
-  · rw [point_contractTail_of_fst_ne htail m hm hl, Subtype.mk.injEq]
+  · rw [point_contractTail_of_fst_ne _ m _ hl, Subtype.mk.injEq]
+
+/-- **A tail stays a tail when a tail not attached to it is contracted.** If `v₁ ≠ v₂` are tails
+carrying at most one mark each, whose flag points belong to different nodes, then `v₂` is still a
+tail carrying at most one mark after `v₁` is contracted. -/
+theorem IsContractibleTail.contractTail {v₁ v₂ : ι} (hv₁ : m.IsContractibleTail v₁)
+    (hv₂ : m.IsContractibleTail v₂) (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1) :
+    (m.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).IsContractibleTail
+      ⟨v₂, hne.symm⟩ where
+  exists_flagPoint_fst_eq_iff := ⟨_, fst_flagPoint_deleteComponent_eq_iff_of_tail
+    hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff hne hp⟩
+  subsingleton_marks := by
+    simp only [fst_point_contractTail_eq_iff hv₁ hne.symm
+      ((fst_ne_fst_iff_of_tail_of_tail hv₁.flagPoint_fst_eq_iff hv₂.flagPoint_fst_eq_iff hne).mp
+        hp)]
+    exact hv₂.subsingleton_marks
 
 end Marking
 
@@ -128,84 +143,69 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
   {N R : Type*}
 
-/-- **A component keeps at most one mark when a tail not attached to it is contracted.** Let `v₁`
-be a tail of `C` with flag point `p₁`, carrying at most one mark, and let `v₂ ≠ v₁` be a component
-that does not contain the attaching point of `v₁` and carries at most one mark. Then `v₂` carries
-at most one mark of the curve with `v₁` contracted. -/
-theorem subsingleton_point_contractTail_of_tail (C : AuxiliaryMarkedCurve I n N R) {v₁ v₂ : C.ι}
-    {p₁ : C.Flag × Bool} (htail₁ : ∀ p, (flagPoint C.data p).1 = v₁ ↔ p = p₁)
-    (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton) (hne : v₁ ≠ v₂)
-    (hatt : (flagPoint C.data (p₁.1, !p₁.2)).1 ≠ v₂)
-    (hm₂ : {l | (C.marking.point l).1 = v₂}.Subsingleton) :
-    {l | ((C.contractTail htail₁ hm₁).marking.point l).1 = ⟨v₂, hne.symm⟩}.Subsingleton := by
-  simp only [Marking.fst_point_contractTail_eq_iff htail₁ C.marking hm₁ hne.symm hatt]
-  exact hm₂
-
 variable (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v₁ v₂ : C.ι}
-  {p₁ p₂ : C.Flag × Bool}
-  (htail₁ : ∀ p, (flagPoint C.data p).1 = v₁ ↔ p = p₁)
-  (hm₁ : {l | (C.marking.point l).1 = v₁}.Subsingleton)
-  (htail₂ : ∀ p, (flagPoint C.data p).1 = v₂ ↔ p = p₂)
-  (hm₂ : {l | (C.marking.point l).1 = v₂}.Subsingleton)
+  (hv₁ : C.marking.IsContractibleTail v₁) (hv₂ : C.marking.IsContractibleTail v₂)
 
 open scoped Classical in
-include htail₂ hm₂ in
 /-- The marks of the curve with the tails `v₁` and then `v₂` contracted, in the normalization of
 `C`: a mark of `v₁` or `v₂` is at the attaching point of its tail, and the other marks stay where
 they are. -/
 private theorem sigmaMap_sigmaMap_point_contractTail_contractTail (hne : v₁ ≠ v₂)
-    (hp : p₁.1 ≠ p₂.1) (l : N ⊕ R) :
+    (hp : hv₁.flag.1 ≠ hv₂.flag.1) (l : N ⊕ R) :
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-      (((C.contractTail htail₁ hm₁).contractTail
-        (fst_flagPoint_deleteComponent_eq_iff_of_tail htail₁ htail₂ hne hp)
-        (C.subsingleton_point_contractTail_of_tail htail₁ hm₁ hne
-          ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp) hm₂)).marking.point
-          l)) =
-      if (C.marking.point l).1 = v₁ then flagPoint C.data (p₁.1, !p₁.2)
-      else if (C.marking.point l).1 = v₂ then flagPoint C.data (p₂.1, !p₂.2)
+      (((C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).contractTail
+        (fst_flagPoint_deleteComponent_eq_iff_of_tail hv₁.flagPoint_fst_eq_iff
+          hv₂.flagPoint_fst_eq_iff hne hp)
+        (hv₁.contractTail hv₂ hne hp).subsingleton_marks).marking.point l)) =
+      if (C.marking.point l).1 = v₁ then flagPoint C.data (hv₁.flag.1, !hv₁.flag.2)
+      else if (C.marking.point l).1 = v₂ then flagPoint C.data (hv₂.flag.1, !hv₂.flag.2)
       else C.marking.point l := by
-  have hatt := (fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp
+  have hatt := (fst_ne_fst_iff_of_tail_of_tail hv₁.flagPoint_fst_eq_iff
+    hv₂.flagPoint_fst_eq_iff hne).mp hp
   by_cases h₁ : (C.marking.point l).1 = v₁
-  · have h₁' : ((C.marking.contractTail htail₁ hm₁).point l).1 ≠ ⟨v₂, hne.symm⟩ := by
-      rw [Marking.point_contractTail_of_fst_eq htail₁ _ hm₁ h₁, fst_attachPoint, Ne,
-        Subtype.mk.injEq]
+  · have h₁' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
+        l).1 ≠ ⟨v₂, hne.symm⟩ := by
+      rw [Marking.point_contractTail_of_fst_eq _ _ _ h₁, fst_attachPoint, Ne, Subtype.mk.injEq]
       exact hatt
     rw [Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ h₁',
-      Marking.point_contractTail_of_fst_eq htail₁ _ hm₁ h₁, sigmaMap_attachPoint]
+      Marking.point_contractTail_of_fst_eq _ _ _ h₁, sigmaMap_attachPoint]
     simp [h₁]
-  · have h₁' := Marking.sigmaMap_point_contractTail_of_fst_ne htail₁ C.marking hm₁ h₁
+  · have h₁' := Marking.sigmaMap_point_contractTail_of_fst_ne hv₁.flagPoint_fst_eq_iff C.marking
+      hv₁.subsingleton_marks h₁
     by_cases h₂ : (C.marking.point l).1 = v₂
-    · have h₂' : ((C.marking.contractTail htail₁ hm₁).point l).1 = ⟨v₂, hne.symm⟩ := by
-        rw [Marking.fst_point_contractTail_eq_iff htail₁ _ hm₁ hne.symm hatt]
+    · have h₂' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
+          l).1 = ⟨v₂, hne.symm⟩ := by
+        rw [Marking.fst_point_contractTail_eq_iff hv₁ hne.symm hatt]
         exact h₂
       rw [Marking.point_contractTail_of_fst_eq _ _ _ h₂', sigmaMap_attachPoint,
         sigmaMap_flagPoint_deleteComponent]
       simp [h₂, hne.symm]
-    · have h₂' : ((C.marking.contractTail htail₁ hm₁).point l).1 ≠ ⟨v₂, hne.symm⟩ := by
-        rw [Ne, Marking.fst_point_contractTail_eq_iff htail₁ _ hm₁ hne.symm hatt]
+    · have h₂' : ((C.marking.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks).point
+          l).1 ≠ ⟨v₂, hne.symm⟩ := by
+        rw [Ne, Marking.fst_point_contractTail_eq_iff hv₁ hne.symm hatt]
         exact h₂
       rw [Marking.sigmaMap_point_contractTail_of_fst_ne _ _ _ h₂', h₁']
       simp [h₁, h₂]
 
 /-- **Two tails not attached to each other can be contracted in either order.** Let `v₁ ≠ v₂` be
-components of genus zero of `C` that are tails, with flag points `p₁` and `p₂` of different nodes,
-each carrying at most one mark. Then there are contraction steps out of `C` with `v₁` contracted
-and out of `C` with `v₂` contracted whose results are isomorphic.
+components of genus zero of `C` that are tails carrying at most one mark each, whose flag points
+belong to different nodes. Then there are contraction steps out of `C` with `v₁` contracted and
+out of `C` with `v₂` contracted whose results are isomorphic.
 
 The proof takes the steps that contract `v₂` and `v₁` respectively, and builds the isomorphism as
 the identity on the normalization of the components left over, with no permutation of the
 auxiliary labels; the statement keeps none of this. -/
-theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁.1 ≠ p₂.1)
+theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : hv₁.flag.1 ≠ hv₂.flag.1)
     (hg₁ : surfaceGenus (C.X v₁) = 0) (hg₂ : surfaceGenus (C.X v₂) = 0) :
-    ∃ D₁ D₂, ContractionStep (C.contractTail htail₁ hm₁) D₁ ∧
-      ContractionStep (C.contractTail htail₂ hm₂) D₂ ∧
+    ∃ D₁ D₂, ContractionStep (C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks) D₁ ∧
+      ContractionStep (C.contractTail hv₂.flagPoint_fst_eq_iff hv₂.subsingleton_marks) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
-  have htail₂' := fst_flagPoint_deleteComponent_eq_iff_of_tail htail₁ htail₂ hne hp
-  have htail₁' := fst_flagPoint_deleteComponent_eq_iff_of_tail htail₂ htail₁ hne.symm hp.symm
-  have hm₂' := C.subsingleton_point_contractTail_of_tail htail₁ hm₁ hne
-    ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mp hp) hm₂
-  have hm₁' := C.subsingleton_point_contractTail_of_tail htail₂ hm₂ hne.symm
-    ((fst_ne_fst_iff_of_tail_of_tail htail₂ htail₁ hne.symm).mp hp.symm) hm₁
+  have htail₂' := fst_flagPoint_deleteComponent_eq_iff_of_tail hv₁.flagPoint_fst_eq_iff
+    hv₂.flagPoint_fst_eq_iff hne hp
+  have htail₁' := fst_flagPoint_deleteComponent_eq_iff_of_tail hv₂.flagPoint_fst_eq_iff
+    hv₁.flagPoint_fst_eq_iff hne.symm hp.symm
+  have hm₂' := (hv₁.contractTail hv₂ hne hp).subsingleton_marks
+  have hm₁' := (hv₂.contractTail hv₁ hne.symm hp.symm).subsingleton_marks
   refine ⟨_, _, .of_contractTail _ htail₂' hm₂' (by simpa only [contractTail_X] using hg₂),
     .of_contractTail _ htail₁' hm₁' (by simpa only [contractTail_X] using hg₁), ⟨?_⟩⟩
   -- The flag pairs left over are the same subtype of `C.Flag` in the two nested orders.
@@ -220,14 +220,15 @@ theorem exists_contractionStep_contractTail_iso (hne : v₁ ≠ v₂) (hp : p₁
   -- The marks of the twice contracted curves, compared in the normalization of `C`.
   have hmark (l : N ⊕ R) :
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-        ((C.contractTail htail₁ hm₁ |>.contractTail htail₂' hm₂').marking.point l) :
+        ((C.contractTail hv₁.flagPoint_fst_eq_iff hv₁.subsingleton_marks |>.contractTail htail₂'
+          hm₂').marking.point l) :
           Σ i : {i // i ≠ v₁}, C.X i) =
         Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
-          ((C.contractTail htail₂ hm₂ |>.contractTail htail₁' hm₁').marking.point l) :
+          ((C.contractTail hv₂.flagPoint_fst_eq_iff hv₂.subsingleton_marks |>.contractTail htail₁'
+            hm₁').marking.point l) :
             Σ i : {i // i ≠ v₂}, C.X i) := by
-    have h₁ := C.sigmaMap_sigmaMap_point_contractTail_contractTail htail₁ hm₁ htail₂ hm₂ hne hp l
-    have h₂ := C.sigmaMap_sigmaMap_point_contractTail_contractTail htail₂ hm₂ htail₁ hm₁ hne.symm
-      hp.symm l
+    have h₁ := C.sigmaMap_sigmaMap_point_contractTail_contractTail hv₁ hv₂ hne hp l
+    have h₂ := C.sigmaMap_sigmaMap_point_contractTail_contractTail hv₂ hv₁ hne.symm hp.symm l
     refine h₁.trans (h₂.trans ?_).symm
     split_ifs <;> simp_all
   exact AuxiliaryIso.ofSubtypeNeSubtypeNe hne φ
