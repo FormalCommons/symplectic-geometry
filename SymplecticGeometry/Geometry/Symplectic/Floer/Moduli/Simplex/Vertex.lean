@@ -11,7 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.CayleyFamily
 
 /-!
-# Floer data over a simplex made constant near its vertices
+# Floer data over a simplex with given faces
 
 A tame family of almost complex structures over the `(n + 1)`-simplex, smooth in the charts of
 `M` and restricting on each face to the structures of a family of Floer data `Floer.JHSimplex`,
@@ -210,8 +210,6 @@ theorem exists_forall_pullback_δ_eq (σ : Fin (n + 2) → JHSimplex ω n)
   have hJw (v : Fin (n + 2)) :
       J'' (simplexVertexPt (n + 1) v) = (σ (v.succAbove 0)).J (simplexVertexPt n (w v)) := by
     rw [(hJv v).self_of_nhds, ← hJσ, simplexCoordsRestrict_vertex, hw]
-  have hδ (i : Fin (n + 2)) : ⇑(SimplexCategory.δ i).toOrderHom = i.succAbove :=
-    funext (SimplexCategory.δ_apply i)
   refine ⟨{
       J := J''
       H := fun x ↦ H'' x
@@ -231,12 +229,14 @@ theorem exists_forall_pullback_δ_eq (σ : Fin (n + 2) → JHSimplex ω n)
         exact (σ _).compatible _
       nondegenerate := fun v ↦ by
         simpa only [hHw v] using (σ (v.succAbove 0)).nondegenerate (w v) }, fun i ↦ ?_⟩
+  -- `⇑(δ i).toOrderHom` is `i.succAbove` by `SimplexCategory.coe_δ`, which holds by `rfl`; its
+  -- instance arguments differ syntactically from the goal's, so it does not rewrite here.
   ext : 1 <;> funext x
-  · rw [pullback_J, hδ]
+  · rw [pullback_J]
+    exact hJσ'' i x
+  · rw [pullback_H]
     dsimp only
-    rw [hJσ'']
-  · rw [pullback_H, hδ]
-    dsimp only
-    rw [coe_simplexCoordsRestrict, hHσ'']
+    rw [coe_simplexCoordsRestrict]
+    exact hHσ'' i x
 
 end SymplecticGeometry.Floer.JHSimplex
